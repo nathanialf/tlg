@@ -432,8 +432,9 @@ template <class T> class Array05943280 /* derived name */
     {
         if (capacity < size) {
             capacity = size;
-            data = static_cast<T *>(
-                reallocateBlock(data, size * sizeof(T), alignof(T), D_5943280[allocator]));
+            const unsigned bytes = size * sizeof(T);
+            Owner05943280 *first = D_5943280[allocator];
+            data = static_cast<T *>(reallocateBlock(data, bytes, alignof(T), first));
         }
     }
 
@@ -550,15 +551,25 @@ template <class T> class Array05943280 /* derived name */
         return false;
     }
 
+    /* whether no element equals `key`: a value of its own, true until the
+     * search finds one (FUN_00968aa0: `mov r14b, 1` at 0x968bbb, `xor r14d,
+     * r14d` on the found exit, 0x968bef, tested after the key's release) */
+    template <class K> bool lacks(const K &key) const /* derived name */
+    {
+        return !contains(key);
+    }
+
     /* the element at `index` destroyed and the ones after it moved down;
      * the source is the element's own address plus one (`lea rsi,
      * [rax+r15*8+8]` at 0xf7093f and 0x617b8f, formed from the 32-bit index
      * widened, not from index + 1), the block read again after the
-     * destruction and before the count (0xf70934, 0x617b84) */
+     * destruction and before the count (0xf70934, 0x617b84), and before the
+     * index is widened where an element has no destructor (`mov rax, [r14];
+     * mov ecx, ebx` at 0xc1a53d; 0x134eb2b) */
     void removeAt(unsigned index) /* derived name */
     {
-        data[index].~T();
-        memmove(&data[index], &data[index] + 1, (count - index - 1) * unsigned(sizeof(T)));
+        (data + index)->~T();
+        memmove(data + index, data + index + 1, (count - index - 1) * unsigned(sizeof(T)));
         --count;
     }
 
@@ -709,9 +720,11 @@ template <class T> class Array05943280 /* derived name */
             reallocateBlock(data, target * sizeof(T), alignof(T), D_5943280[allocator]));
     }
 
-  private:
     /* grow() through reallocateOwnedBlock (provisional: see its comment;
-     * pushUnique, FUN_00ce22e0, and pushOwned, FUN_008ed120, are its users) */
+     * pushUnique, FUN_00ce22e0, and pushOwned, FUN_008ed120, are its users).
+     * The byte count and the owner are worked out before the block is read,
+     * as in resize() (FUN_008b5da0: `shl eax, 3; mov edx, [rsi+0x178]; mov
+     * rsi, [r13+0x168]` at 0x8b5f56; 0xb1db26 in FUN_00b1d970) */
     void growOwned(unsigned size) /* derived name */
     {
         unsigned step = size / 2 + 1;
@@ -719,11 +732,11 @@ template <class T> class Array05943280 /* derived name */
         unsigned target = size + step;
         target = target < 0x1fffffffu ? target : 0x1fffffffu;
         capacity = target;
-        data = static_cast<T *>(
-            reallocateOwnedBlock(data, target * sizeof(T), alignof(T), D_5943280[allocator]));
+        const unsigned bytes = target * sizeof(T);
+        Owner05943280 *first = D_5943280[allocator];
+        data = static_cast<T *>(reallocateOwnedBlock(data, bytes, alignof(T), first));
     }
 
-  protected:
     T *data;            /* +0x0 */
     unsigned count;     /* +0x8 */
     unsigned capacity;  /* +0xc */

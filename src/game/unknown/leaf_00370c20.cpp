@@ -19,8 +19,7 @@ Name *FUN_00370c20(Slots00370c20 *slots)
         if (!(slots->used & bit)) {
             slots->used |= bit;
             Slot00370c20 slot;
-            String01331840 text;
-            FUN_01331840(&text, "%s_%d", slots->base.string(), number);
+            String01331840 text("%s_%d", slots->base.string(), number);
             slot.name = Name(text);
             slot.number = number;
             const unsigned index = slots->slots.size();

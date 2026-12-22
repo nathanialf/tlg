@@ -7,21 +7,10 @@
 #include "tlg_types.h"
 #include "tlg_game_array01343a80.h"
 #include "tlg_game_node.h"
+#include "tlg_game_object00d24b20.h"
+#include "tlg_game_object016b8300.h"
 #include "tlg_game_object016b9108.h"
 #include "tlg_math.h"
-
-/* derived names: one of the frame's 64 blocks, 0xa60 bytes (its constructor
- * and its destructor called on +0x5d0 and each 0xa60 bytes from there, last
- * to first by the destructor). Neither is written */
-class alignas(16) Object00d24b20 /* derived name */
-{
-  public:
-    Object00d24b20();  /* 0xd24b20 */
-    ~Object00d24b20(); /* 0x13b5a10 */
-
-  private:
-    u8 unknown0[0xa60];
-};
 
 /* derived names: the counted objects the frame's four arrays refer to: the
  * frame's destructor holds the arrays' destructors in line, where an array of
@@ -80,7 +69,6 @@ class Object00d25a10 /* derived name */
     u8 *cursor;
     u8 *end;
 
-  private:
     Object00d24b20 blocks[64]; /* +0x5d0 */
 
     /* +0x29dd0 to +0x31e30: zeroed by the constructor and at the start of
@@ -106,7 +94,9 @@ class Object00d25a10 /* derived name */
     Array01343a80<Ref00503fb0<Item00d25a10b>> items31e48; /* +0x31e48 */
     Array01343a80<Ref00503fb0<Item00d25a10c>> items31e60; /* +0x31e60 */
     Array01343a80<Ref00503fb0<Item00d25a10d>> items31e78; /* +0x31e78 */
-    AtomicRef0045c470<Object016b9108> held31e90;          /* +0x31e90 */
+    /* +0x31e90: its two parts at +0x28 and +0x58 emptied and the five
+     * pointers from +0x88 cleared at the start of each frame (0xd2730e) */
+    AtomicRef0045c470<Object016b8300> held31e90;
     void *pointer31e98;
     float unknown31ea0;
     u32 count31ea4;
@@ -117,17 +107,14 @@ class Object00d25a10 /* derived name */
     Float4A boundsMin;
     Float4A boundsMax;
 
-  public:
     /* +0x31ed0: the buffer object "renderframe_forcebuf_%p" FUN_00d273a0
      * makes for it (kind 1, 0x80 elements of 0x40 bytes) */
     AtomicRef0045c470<Object016b9108> forcedBuffer;
 
-  private:
     /* +0x31ed8: pointers the frame does not own (8 bytes each, 0xb99853) */
     Array01343a80<void *> pointers31ed8;
     void *pointer31ef0;
 
-  public:
     /* +0x31ef8: stored 3, 2 and 0 by FUN_00b97280, FUN_00b98890 and
      * FUN_00d25a10 (0xb980a5, 0xb9946f, 0xd25eb7); read only in the wait,
      * anew each turn */
@@ -137,7 +124,9 @@ class Object00d25a10 /* derived name */
     int unknown31efc; /* +0x31efc: read by FUN_00b98890 (0xb99421) */
 };
 
-/* hands the object to what uses its block (not written) */
+/* the frame made ready to be filled: the block's cursor back at its start,
+ * the 64 blocks reset, the arrays of references and the object at +0x31e90
+ * emptied (leaf_00d26810.cpp) */
 void FUN_00d26810(Object00d25a10 *object); /* derived name */
 
 /* the forced buffer made and a block of `size` bytes taken from the game's

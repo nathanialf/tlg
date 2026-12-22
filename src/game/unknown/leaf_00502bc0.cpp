@@ -23,12 +23,10 @@ void Object016aaa40::slot27()
          component;
          component = static_cast<GameObjectExt *>(node->nextComponent(D_581b510, next))) {
         Dispatcher00c644d0 *events = D_5938c40->links;
-        String01331840 enter;
-        FUN_01331840(&enter, "GameObject.%s.enterVolume", D_17ac870[component->name.index].string0);
+        String01331840 enter("GameObject.%s.enterVolume", D_17ac870[component->name.index].string0);
         FUN_00c633b0(events, Name(enter), node->name, held120);
         events = D_5938c40->links;
-        String01331840 leave;
-        FUN_01331840(&leave, "GameObject.%s.leaveVolume", D_17ac870[component->name.index].string0);
+        String01331840 leave("GameObject.%s.leaveVolume", D_17ac870[component->name.index].string0);
         FUN_00c633b0(events, Name(leave), node->name, held120);
     }
 }

@@ -1,0 +1,113 @@
+#!/usr/bin/env bash
+# Runs `tools/build.sh gate-all` (then `progress-all`) on a faster build host,
+# on a copy of this working tree that is proven byte-identical first. The
+# pre-commit hook calls it for its gate step and falls back to the local gate
+# when the host cannot be used.
+#
+#   exit 0    the gate passed on the build host (the progress files were
+#             fetched back into this tree)
+#   exit 1    the gate ran there and FAILED: a failure, never a fallback
+#   exit 75   the host could not be used (unreachable, tree or compilers not
+#             identical after the sync, the run was cut off): the caller runs
+#             the gate here instead
+#
+# The host is a WSL distro reached through ssh: TLG_GATE_HOST (default
+# `reach`), TLG_GATE_DISTRO (default `tlge`), TLG_GATE_USER (default `player`),
+# with this repository at the same absolute path. TLG_GATE_HOST=none skips it.
+# Nothing is trusted from the host but the gate's own exit status: the sources,
+# configuration, tools and compiler binaries are hashed on both sides and must
+# agree before the gate starts, and the base files are verified by the gate
+# itself against config/sha256sums.<slug>.txt.
+set -u
+
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+HOST="${TLG_GATE_HOST:-reach}"
+DISTRO="${TLG_GATE_DISTRO:-tlge}"
+RUSER="${TLG_GATE_USER:-player}"
+UNUSABLE=75
+
+[ "$HOST" = none ] && exit $UNUSABLE
+
+say() { echo "gate_remote: $*"; }
+remote() { ssh -o BatchMode=yes -o ConnectTimeout=8 "$HOST" wsl.exe -d "$DISTRO" -u "$RUSER" -- "$@"; }
+
+# The paths the gate reads, apart from the compilers and the base files
+# (tools/ghidra, a local install no gate step runs, is left out).
+manifest_cmd='cd "$1" && { find src config tools docs \( -path tools/cc -o -path tools/ghidra \) -prune -o -type f ! -name "*.pyc" -print0; printf "%s\0" build.ninja build.sh README.md .clang-format; } | LC_ALL=C sort -z | xargs -0 sha256sum'
+compilers_cmd='cd "$1" && find tools/cc/llvm-3.3-src/bin tools/cc/llvm-3.7.1-src/bin tools/cc/llvm-3.7.1-src-tools/bin tools/cc/llvm-3.7.1/bin tools/cc/shim -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | sha256sum'
+
+TMP="$(mktemp -d)"
+trap 'rm -rf "$TMP"' EXIT
+
+if ! remote true >/dev/null 2>&1; then
+    say "$HOST is not reachable: the gate runs here"
+    exit $UNUSABLE
+fi
+
+bash -c "$manifest_cmd" _ "$ROOT" > "$TMP/local.txt" || exit $UNUSABLE
+if ! printf '%s\n' "$manifest_cmd" | remote bash -s "$ROOT" > "$TMP/remote.txt" 2> "$TMP/remote.err"; then
+    say "no tree at $ROOT on $HOST: the gate runs here"
+    grep -av 'screen size is bogus' "$TMP/remote.err" | head -n 5 | sed 's/^/gate_remote:   /'
+    exit $UNUSABLE
+fi
+
+# Files to send (new or changed here) and to remove (only there).
+# A file sent takes the time of its arrival (tar -m), not its time here: the
+# host's objects may be newer than an edit made here before the last sync, and
+# ninja would then keep an object of the old text.
+awk 'NR==FNR { r[$2] = $1; next } r[$2] != $1 { print $2 }' "$TMP/remote.txt" "$TMP/local.txt" > "$TMP/send.txt"
+awk 'NR==FNR { l[$2] = 1; next } !($2 in l) { print $2 }' "$TMP/local.txt" "$TMP/remote.txt" > "$TMP/drop.txt"
+say "sync to $HOST: $(wc -l < "$TMP/send.txt") file(s) sent, $(wc -l < "$TMP/drop.txt") removed"
+if [ -s "$TMP/drop.txt" ]; then
+    { printf 'cd "$1" || exit 1\n'; sed "s/'/'\\\\''/g; s/.*/rm -f -- '&'/" "$TMP/drop.txt"; } |
+        remote bash -s "$ROOT" || exit $UNUSABLE
+fi
+if [ -s "$TMP/send.txt" ]; then
+    (cd "$ROOT" && tar -cf - -T "$TMP/send.txt") | remote tar -xmf - -C "$ROOT" || exit $UNUSABLE
+fi
+
+# Proof that the host gates this tree with these compilers.
+printf '%s\n' "$manifest_cmd" | remote bash -s "$ROOT" > "$TMP/remote2.txt" 2>/dev/null
+if ! cmp -s "$TMP/local.txt" "$TMP/remote2.txt"; then
+    say "the tree on $HOST is not identical after the sync: the gate runs here"
+    exit $UNUSABLE
+fi
+LC="$(bash -c "$compilers_cmd" _ "$ROOT")"
+RC="$(printf '%s\n' "$compilers_cmd" | remote bash -s "$ROOT" 2>/dev/null)"
+if [ -z "$LC" ] || [ "$LC" != "$RC" ]; then
+    say "the compilers on $HOST are not identical to these: the gate runs here"
+    exit $UNUSABLE
+fi
+say "tree and compilers identical on $HOST ($(sha256sum < "$TMP/local.txt" | cut -c1-16)); gate-all there ..."
+
+printf 'cd "$1" || exit 1\nTLG_JOBS=${TLG_GATE_JOBS:-20} TLG_LOAD=${TLG_GATE_LOAD:-40} tools/build.sh gate-all\necho "TLG_GATE_EXIT=$?"\n' |
+    remote bash -s "$ROOT" 2>&1 | tee "$TMP/gate.log"
+RESULT="$(grep -a '^TLG_GATE_EXIT=' "$TMP/gate.log" | tail -n 1 | tr -d '\r')"
+case "$RESULT" in
+    TLG_GATE_EXIT=0) ;;
+    TLG_GATE_EXIT=*)
+        say "GATE FAILED on $HOST (${RESULT#TLG_GATE_EXIT=})"
+        exit 1
+        ;;
+    *)
+        say "the run on $HOST was cut off before the gate reported: the gate runs here"
+        exit $UNUSABLE
+        ;;
+esac
+
+# The tree must not have changed here while the gate ran there.
+bash -c "$manifest_cmd" _ "$ROOT" > "$TMP/local2.txt"
+if ! cmp -s "$TMP/local.txt" "$TMP/local2.txt"; then
+    say "this tree changed while the gate ran on $HOST: the gate runs here"
+    exit $UNUSABLE
+fi
+
+# The progress files come from the gate's build, which is there.
+if printf 'cd "$1" || exit 1\nTLG_JOBS=${TLG_GATE_JOBS:-20} TLG_LOAD=${TLG_GATE_LOAD:-40} tools/build.sh progress-all >/dev/null 2>&1 || exit 1\ntar -cf - README.md docs/*/PROGRESS.md docs/*/progress.json\n' |
+    remote bash -s "$ROOT" > "$TMP/progress.tar" 2>/dev/null && [ -s "$TMP/progress.tar" ]; then
+    tar -xf "$TMP/progress.tar" -C "$ROOT" && say "progress files fetched from $HOST"
+else
+    say "progress refresh on $HOST failed (non-fatal)"
+fi
+say "gate passed on $HOST"
+exit 0

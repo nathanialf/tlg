@@ -44,10 +44,11 @@ class Object016be878 : public Object00cef230 /* derived name */
     u32 constraintId; /* +0x34, in the base's tail padding */
 };
 
-// NONMATCHING: the complete destructor only (the deleting one is equal): in the module the
-// world's index (+0x30) is loaded after the constraint's id is tested where the base loads
-// it before the test (0xeb1a4d), and the lock's pushfq/popfq pair (D88); the base's vptr store after
-// the unlock is in place (the member ListSlot, tlg_game_listslot.h).
+// NONMATCHING: the complete destructor only (the deleting one is equal), 56/97 by position, 80/96
+// aligned (mini, round 2152C; the lock's flag copies and the vptr store after the unlock are in
+// place). The base loads the world's index (+0x30) before the test of the constraint's id
+// (0xeb1a4d) and forms `&constraintId` before the lock, keeping it in the frame; here the load
+// is sunk below the test (InstCombine). An inline member taking the world's index does not change it.
 Object016be878::~Object016be878()
 {
     if (constraintId != 0x7fffffff) {

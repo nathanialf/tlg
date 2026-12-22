@@ -49,21 +49,7 @@ int FUN_00a85720(ScriptCall00c89e80 *base) /* derived name */
     return 0;
 }
 
-/* derived name: Lua's lua_settop, as leaf_00b75960.cpp has it: nil pushed
- * up to the frame's base plus the index, which becomes the top; a negative
- * index counts from the top */
-static inline void setTopAt(lua_State *state, int index)
-{
-    HksObject *top = state->top;
-    if (index >= 0) {
-        HksObject *newTop = state->base + index;
-        for (; top < newTop; ++top)
-            top->type = 0;
-        state->top = newTop;
-    } else {
-        state->top = top + (index + 1);
-    }
-}
+void lua_settop(lua_State *L, int index); /* hks_lua_settop.cpp */
 
 /* derived names: slot 3 of the class of leaf_00311c20.cpp (0x16b2898):
  * FUN_00b75960 for the owner's one script name: the script function of that
@@ -71,22 +57,6 @@ static inline void setTopAt(lua_State *state, int index)
  * script functions' lock; the value it leaves on the stack's top read as an
  * int (3 when it gives 0) into the event's +0x24, and the stack's top put
  * back. An owner with no name gives 3. The first argument is not read. */
-// NONMATCHING: 98/109, 418 bytes for 419 single-unit (round 1585C, 2 compiles): every instruction the
-// base's to the settop's arms; the base stores the new top in each arm (0xa8568f, 0xa856b3) and joins at
-// the unlock, this build moves the negative arm's value into the positive's register and stores once at
-// the join: FUN_00b75960's residual (leaf_00b75960.cpp). The top read in each arm instead of before the
-// test gives the same bytes.
-// Round 1684E (1 compile, taken back): the settop as a member of the call record in Lua's own form
-// (`while (state->top < state->base + index) (state->top++)->type = 0;`, the state read through the
-// record in each arm) keeps a store in each arm, as the base, but the loop then reloads the record's
-// state after every nil (a pointer store may alias it): 65/119 at 455 bytes. Reading for the next
-// attempt: the base's negative arm is `add rcx, rdx; mov [rax+0x48], rcx`, not the folded
-// `add [rax+0x48], rcx` of func_008ed750.cpp's form, so at selection the top's LOAD stood before the
-// branch while the two stores still had two addresses (two GEPs neither dominating the other; one
-// GEP and InstCombine merges the stores, as here). So the state and the top were read in each arm in
-// the unit's IR and hoisted late (SimplifyCFG's HoistThenElseCodeToIf needs both arms with a single
-// predecessor: not while the positive arm begins at an unrotated loop's header), after the last
-// InstCombine that could merge. The source that delays that hoist is not found.
 int FUN_00a85560(void *unknown, Sender00b75960 *sender, Owner00b75960 *owner,
                  Event00b75960 *event) /* derived name */
 {
@@ -107,7 +77,7 @@ int FUN_00a85560(void *unknown, Sender00b75960 *sender, Owner00b75960 *owner,
         if (result == 0)
             result = 3;
         event->index = result;
-        setTopAt(call.state, top);
+        lua_settop(call.state, top);
         D_5938c40->functions->mutex.unlock();
     } else {
         event->index = 3;

@@ -173,8 +173,10 @@ class Object016d5ac0 : public Object016d5a48 /* derived name */
      * then its third and fourth frames the two given (FUN_014622f0's body,
      * func_011af640.cpp) */
     virtual void FUN_01413df0(const Frame016c1128 &target, const Frame016c1128 &next);
-    virtual void slot7(); /* derived name; not traced */
-    virtual void slot8(); /* derived name; not traced */
+    /* slot 7, FUN_01413fe0: FUN_013ff4e0's body
+     * (Object016d5760's slot 7, func_0108cf60.cpp) */
+    virtual void slot7(const Frame016c1128 &target); /* derived name */
+    virtual void slot8();                            /* derived name; not traced */
     /* slot 9, FUN_01414a10: the frame between two about a pivot,
      * FUN_01401a00's body with unknown114 and unknown118 as its two factors
      * (written beside slot 5 in its file since round 1942C) */
@@ -226,7 +228,14 @@ class Object016d5a10 : public Object016d5a48 /* derived name */
         unknown124 = 0.995f;
     }
 
-    virtual void FUN_01432050(); /* slot 3, not written */
+    /* slot 1, FUN_0140fd80 (leaf_0140fd80.cpp): key 1's rotation made frame60's
+     * turned by the rotation of its frame `unknown9c`, then the keys taken
+     * relative, keys 6 to 2 each to the one before, key 0 to key 1 and key 1 to
+     * frame60, each stored as frame `index` of its set */
+    virtual void toLocal(int index); /* derived name */
+    /* slot 3, FUN_01432050 (leaf_01432050.cpp; one body for seven vtables):
+     * frame `index` of the keys' sets posed under a frame */
+    virtual void FUN_01432050(const Frame016c1128 &under, int index);
     virtual void FUN_01411f00(); /* slot 4, not written */
 
   protected:
@@ -434,8 +443,10 @@ class Object016d5c40 : public Object016d5bc8 /* derived name */
      * then its third and fourth frames the two given (FUN_014622f0's body,
      * func_011af640.cpp) */
     virtual void FUN_0141bbb0(const Frame016c1128 &target, const Frame016c1128 &next);
-    virtual void slot7(); /* derived name; not traced */
-    virtual void slot8(); /* derived name; not traced */
+    /* slot 7, FUN_01418700: FUN_013ff4e0's body
+     * (Object016d5760's slot 7, func_0108cf60.cpp) */
+    virtual void slot7(const Frame016c1128 &target); /* derived name */
+    virtual void slot8();                            /* derived name; not traced */
     /* slot 9, FUN_0141bda0: the frame between two about a pivot,
      * FUN_01401a00's body with unknown114 and unknown118 as its two factors
      * (written beside slot 5 in its file since round 1942C) */
@@ -529,7 +540,14 @@ class Object016d5b90 : public Object016d5bc8 /* derived name */
         unknown124 = 0.995f;
     }
 
-    virtual void FUN_01432050(); /* slot 3, not written */
+    /* slot 1, FUN_01419910 (leaf_01419910.cpp): key 1's rotation made frame60's
+     * turned by the rotation of its frame `unknown9c`, then the keys taken
+     * relative, keys 6 to 2 each to the one before, key 0 to key 1 and key 1 to
+     * frame60, each stored as frame `index` of its set */
+    virtual void toLocal(int index); /* derived name */
+    /* slot 3, FUN_01432050 (leaf_01432050.cpp; one body for seven vtables):
+     * frame `index` of the keys' sets posed under a frame */
+    virtual void FUN_01432050(const Frame016c1128 &under, int index);
     virtual void FUN_01419cc0(); /* slot 4, not written */
 
   protected:
@@ -786,8 +804,10 @@ class Object016d5dc0 : public Object016d5ce0 /* derived name */
      * then its third and fourth frames the two given (FUN_014622f0's body,
      * func_011af640.cpp) */
     virtual void FUN_01434330(const Frame016c1128 &target, const Frame016c1128 &next);
-    virtual void slot7(); /* derived name; not traced */
-    virtual void slot8(); /* derived name; not traced */
+    /* slot 7, FUN_01434520: FUN_013ff4e0's body
+     * (Object016d5760's slot 7, func_0108cf60.cpp) */
+    virtual void slot7(const Frame016c1128 &target); /* derived name */
+    virtual void slot8();                            /* derived name; not traced */
     /* slot 9, FUN_01434f50: the frame between two about a pivot,
      * FUN_01401a00's body with unknown114 and unknown118 as its two factors
      * (written beside slot 5 in its file since round 1942C) */
@@ -1024,7 +1044,14 @@ class Object016d5d38 : public Object016d5ce0 /* derived name */
         unknown124 = 0.995f;
     }
 
-    virtual void slot3(); /* derived name; not traced */
+    /* slot 1, FUN_01431ca0 (leaf_01431ca0.cpp): key 1's rotation made frame60's
+     * turned by the rotation of its frame `unknown9c`, then the keys taken
+     * relative, keys 6 to 2 each to the one before, key 0 to key 1 and key 1 to
+     * frame60, each stored as frame `index` of its set */
+    virtual void toLocal(int index); /* derived name */
+    /* slot 3, FUN_01432050 (leaf_01432050.cpp; one body for seven vtables):
+     * frame `index` of the keys' sets posed under a frame */
+    virtual void FUN_01432050(const Frame016c1128 &under, int index);
     virtual void slot4(); /* derived name; not traced */
 
   protected:

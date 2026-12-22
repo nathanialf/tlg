@@ -59,7 +59,11 @@ struct Type00503fb0 { /* derived name */
       public:
         Iterator(const Type00503fb0 *owner) : type(owner), entry(0), bucket(0)
         {
-            nextBucket();
+            while (bucket < type->bucketCount) {
+                entry = type->buckets[bucket++];
+                if (entry)
+                    break;
+            }
         }
 
         bool done() const
@@ -71,21 +75,12 @@ struct Type00503fb0 { /* derived name */
         {
             Entry *current = entry;
             entry = current->next;
-            if (!entry)
-                nextBucket();
+            while (!entry && bucket < type->bucketCount)
+                entry = type->buckets[bucket++];
             return current->object;
         }
 
       private:
-        void nextBucket()
-        {
-            while (bucket < type->bucketCount) {
-                entry = type->buckets[bucket++];
-                if (entry)
-                    break;
-            }
-        }
-
         const Type00503fb0 *type;
         Entry *entry;
         unsigned bucket;
@@ -117,7 +112,10 @@ struct Type00503fb0 { /* derived name */
      * no table for a count of 0), a parent's looked up after */
     struct PropertyNode00cb7e20 **properties;
     unsigned propertyChains; /* +0x40 */
-    unsigned char unknown44[0x1c];
+    unsigned char unknown44[0x14];
+    /* +0x58: the properties of the type and of its parents (FUN_00cb89b0) */
+    unsigned propertyCount;
+    unsigned char unknown5c[0x4];
     /* +0x60: the objects' table, chains by the name's index modulo the
      * count of chains at +0x68 (FUN_00cbb0e0 sets the count at 0xcbb324) */
     Entry **buckets;

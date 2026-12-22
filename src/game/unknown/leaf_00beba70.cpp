@@ -229,6 +229,7 @@ int Object016b7c08::FUN_00beb3b0(const Entry00bebd10 *entry, Object016b85e0 *nod
             property.isArray = 0;
             property.unknown17 = 0;
             property.unknown8 = 0;
+            property.index = 0;
             property.offset = 0;
             property.name14.release();
             property.className.release();

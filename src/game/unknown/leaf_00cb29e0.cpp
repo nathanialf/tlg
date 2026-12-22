@@ -27,8 +27,7 @@ Object016baa48 *FUN_00cb29e0(unsigned count, unsigned stride, const void *data, 
     Object016baa48 *buffer = 0;
     if (count) {
         Object05945a38 *objects = D_5945a38;
-        String01331840 text;
-        FUN_01331840(&text, "VertexCluster.create_steambuffer%08x", D_594584c++);
+        String01331840 text("VertexCluster.create_steambuffer%08x", D_594584c++);
         buffer = static_cast<Object016baa48 *>(objects->object(Name(text), D_5949608));
         FUN_00d662a0(buffer, dynamic ? (kind2 ? 2 : 1) : 0, count, stride, data, 0, 0, 1);
         if (flag4)

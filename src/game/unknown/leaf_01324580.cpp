@@ -23,10 +23,10 @@ Object016c3c30::~Object016c3c30()
         JsDevice *owner = D_5adaaa8;
         if (state19c == 3) {
             FUN_0131e2d0(owner->unknown100e8, entry30);
-            __sync_fetch_and_add(&owner->unknown100b0, 1);
+            __sync_fetch_and_add(&owner->m_onionDeallocateCount, 1);
         } else {
             FUN_0131e2d0(owner->unknown100b8, entry30);
-            __sync_fetch_and_add(&owner->unknown100a0, 1);
+            __sync_fetch_and_add(&owner->m_garlicDeallocateCount, 1);
         }
     }
     returnEntry(entry40);

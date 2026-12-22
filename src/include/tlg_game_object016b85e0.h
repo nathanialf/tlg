@@ -199,21 +199,9 @@ class Object016b85e0 : public Object016b9108 /* derived name */
     /* the same search under lockRead and unlockRead: the drop forms the
      * count's address from the node again, so the first drop of a scan
      * folds it (`lock dec dword ptr [r14+0x30]`) and a later one shares the
-     * register the address was kept in (0x503785, 0x503805) */
-    Object01343880 *nextComponent(const Type00503fb0 *type, unsigned &next) /* derived name */
-    {
-        lockRead();
-        Object01343880 *found = 0;
-        for (unsigned i = next; i < components.size(); ++i) {
-            if (::isKindOf(componentAt(i)->type, type)) {
-                found = componentAt(i);
-                next = i + 1;
-                break;
-            }
-        }
-        unlockRead();
-        return found;
-    }
+     * register the address was kept in (0x503785, 0x503805). Defined out
+     * of line (object016b85e0_nextcomponent.cpp): the link inlines it */
+    Object01343880 *nextComponent(const Type00503fb0 *type, unsigned &next); /* derived name */
 
     /* the first component whose type is `type` or derives from it */
     Object01343880 *findComponent(const Type00503fb0 *type) /* derived name */

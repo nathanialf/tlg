@@ -7,7 +7,9 @@
 #include "tlg_types.h"
 #include "tlg_game_array.h"
 #include "tlg_game_array01343a80.h"
+#include "tlg_math.h"
 #include "tlg_simd.h"
+#include "tlg_game_compiledshader.h"
 #include "tlg_game_creation.h"
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
@@ -28,7 +30,10 @@
  * lock, the last entry moved into its place; then the members' destructors
  * run, last first, and the base's. FUN_00c9bef0, slot 1, is the deleting
  * one. The classes derived from it tail-call that destructor from their own
- * (leaf_00cca6c0.cpp). The other slots are not traced. */
+ * (leaf_00cca6c0.cpp). The other slots are not traced. The type registers
+ * as "MaterialDefinition" (0x593ab28, FUN_00c93c40 0xc99cf3: 0x1f0 bytes,
+ * parent RenderResource); the names CustomShader, customTextureUsage and
+ * customParamArray are the registration's. */
 /* derived names: an index and its weight, -1 and 1 when made (the
  * constructor's member stores at +0x98, +0x1a8 and +0x1b0) */
 struct Weight00c9ac00 { /* derived name */
@@ -53,7 +58,11 @@ class Object016b8b70 : public Object016ba268 /* derived name */
     /* +0x40 to +0x90: eleven counted references, released last first by
      * the destructor (0xc9b93d to 0xc9bec2) */
     Ref00503fb0<Object016b9108> reference40; /* +0x40 */
-    Ref00503fb0<Object016b9108> reference48; /* +0x48 */
+
+  public:
+    Ref00503fb0<Object016b9108> CustomShader; /* +0x48 */
+
+  private:
     Ref00503fb0<Object016b9108> reference50; /* +0x50 */
     Ref00503fb0<Object016b9108> reference58; /* +0x58 */
     Ref00503fb0<Object016b9108> reference60; /* +0x60 */
@@ -73,33 +82,52 @@ class Object016b8b70 : public Object016ba268 /* derived name */
     u8 unknowne8[0x8];
     float unknownf0[8]; /* +0xf0: 1, 1, 0, 0, 1, 1, 0, 0 from the constructor */
     u8 unknown110[0x20];
-    Vec4 unknown130;     /* +0x130: zero from the constructor (an aligned store) */
-    Vec4 unknown140;     /* +0x140: 1 in each lane from the constructor (an aligned store) */
-    float unknown150;    /* +0x150: 1.0 from the constructor */
-    int unknown154;      /* +0x154: zero from the constructor */
-    float unknown158[4]; /* +0x158 */
-    int unknown168;      /* +0x168 */
+    Vec4 unknown130;  /* +0x130: zero from the constructor (an aligned store) */
+    Vec4 unknown140;  /* +0x140: 1 in each lane from the constructor (an aligned store) */
+    float unknown150; /* +0x150: 1.0 from the constructor */
+    int unknown154;   /* +0x154: zero from the constructor */
+
+  public:
+    int blendType;      /* +0x158: registered, "None" 0 */
+    int renderPass;     /* +0x15c: registered, "Deferred" 0 to "Emissive" 4 */
+    int renderPriority; /* +0x160: registered */
+    u32 shaderFlags;    /* +0x164: the `m` flags of its shaders' names (0xbc4efc) */
+
+  private:
+    int unknown168; /* +0x168 */
 
   public:
     /* +0x16c: the object's entry in the table at 0x593b140, 0xffffffff
      * while it has none (0xc9b684) */
     u32 number;
 
-  private:
-    int unknown170; /* +0x170: 1 from the constructor */
+    /* +0x170: 1 from the constructor; the stages FUN_00bd53d0 gives the
+     * textures below to, bit 0 stage 1, bit 1 stage 0 */
+    int customTextureUsage;
     u8 unknown174[0x4];
     /* +0x178: an array of vectors (emptied by the constructor with a block
      * alignment of 16); the destructor gives back only its block (0xc9b8fc) */
-    Array01343a80<Vec4> values178;
-    Array01343a80<Ref00503fb0<Object016b9108>> references190; /* +0x190: torn down by 0x134f620 */
-    Weight00c9ac00 weight1a8;                                 /* +0x1a8 */
-    Weight00c9ac00 weight1b0;                                 /* +0x1b0 */
-    int unknown1b8;                                           /* +0x1b8 */
-    Name name1bc;                                             /* +0x1bc */
-    float unknown1c0;                         /* +0x1c0: 0.04 from the constructor */
-    float unknown1c4;                         /* +0x1c4: 1.0 from the constructor */
-    float unknown1c8;                         /* +0x1c8: 1.0 from the constructor */
-    void *unknown1d0;                         /* +0x1d0 */
+    Array01343a80<Float4A> customParamArray;
+    Array01343a80<Ref00503fb0<Object016b9108>>
+        customTextures; /* +0x190: "Texture", torn down by 0x134f620 */
+
+  private:
+    Weight00c9ac00 weight1a8; /* +0x1a8 */
+    Weight00c9ac00 weight1b0; /* +0x1b0 */
+    int unknown1b8;           /* +0x1b8 */
+
+  public:
+    Name name1bc; /* +0x1bc */
+
+  private:
+    float unknown1c0; /* +0x1c0: 0.04 from the constructor */
+    float unknown1c4; /* +0x1c4: 1.0 from the constructor */
+    float unknown1c8; /* +0x1c8: 1.0 from the constructor */
+
+  public:
+    CompiledShader *compiled; /* +0x1d0: the shaders it was last drawn with (0xbc50b6) */
+
+  private:
     Ref00503fb0<Object016b9108> reference1d8; /* +0x1d8 */
     int unknown1e0;                           /* +0x1e0: zero from the constructor */
     int unknown1e4;                           /* +0x1e4: zero from the constructor */

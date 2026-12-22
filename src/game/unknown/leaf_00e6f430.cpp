@@ -19,19 +19,15 @@
 // reads and alignment padding.
 // Excluded by bytes: the search's last occurrence declared before its start (the two
 // initial values made in the other order at 0xe6f82c).
-// FORM TO REVIEW: the pattern formatted inside the listing's argument by a comma expression
-// (the base loads the listing's slot before the format's call, 0xe6f503).
 int FUN_00e6f430(lua_State *state) /* derived name */
 {
     const char *directory = stringAtUnchecked(state, 1);
     Array002e2940<Entry00e70120> entries;
     Source00e70120 *source = D_5938c40->unknown38->unknownB8;
     void *unknown = source ? source->slot2() : 0;
-    String01331840 path;
     D_5938c40->files->list(
-        (FUN_01331840(&path, "%s/%s/*", D_17ac870[D_5938c40->unknownE8->name90.index].string0,
-                      directory),
-         path.text),
+        String01331840("%s/%s/*", D_17ac870[D_5938c40->unknownE8->name90.index].string0, directory)
+            .text,
         0, &entries, unknown);
     FUN_00d91880(state, 1, 0);
     int index = 1;

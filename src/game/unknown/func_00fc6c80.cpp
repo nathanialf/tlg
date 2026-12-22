@@ -128,16 +128,8 @@ void FUN_013e4c20(Float4A *out, const Float4A *in) /* derived name */
  * of half of each of the four lanes (the fourth lane's are computed and not
  * used), x's two held in every lane of a vector each and taken lane by lane
  * by VECTOR_MASK_XY (cosine, cosine, sine, sine and the reverse), read
- * through the address chosen. FUN_00fbecb0 calls it. */
-// NONMATCHING: 97/130, the base's 534 bytes (rounds 1689E, 1806S, 1808S). The base's in kind and
-// order: the four halves, the eight calls, x's sine and cosine spilled as vectors and held in every
-// lane, VECTOR_MASK_XY read as two 8-byte integers (the mask by value), the eight picks (`cmove` of
-// the two vectors' addresses, `or` 4, 8, 12), every scalar pair product (z's by y's), the two vector
-// products and the `vaddsubps`. Left: (1) the vector products' operands: the base multiplies the
-// pairs by the picks (`vmulps xmm0, xmm0, xmm1`), here the picks by the pairs, and the IR has it so
-// before Reassociate whichever way the source writes the product (round 1808S: `_mm_mul_ps(select,
-// pairs)` gives the same object); (2) the spill slots (the base puts y's sine at -0x50 and z's at
-// -0x54 and the two broadcast vectors at -0x70 and -0x80); (3) the picks' registers after both.
+ * through the address chosen, before the products of y's and z's they are
+ * multiplied by are made (0xfc6fb2 to 0xfc6ff5). FUN_00fbecb0 calls it. */
 void FUN_00fc6e40(Float4A *out, const Float4A *degrees) /* derived name */
 {
     Vec4 half;
@@ -149,18 +141,19 @@ void FUN_00fc6e40(Float4A *out, const Float4A *degrees) /* derived name */
         sine[i] = sinf(lane(half, i));
         cosine[i] = cosf(lane(half, i));
     }
-    const Vector4 sineX(sine[0], sine[0], sine[0], sine[0]);
-    const Vector4 cosineX(cosine[0], cosine[0], cosine[0], cosine[0]);
+    const Float4A sineX(sine[0], sine[0], sine[0], sine[0]);
+    const Float4A cosineX(cosine[0], cosine[0], cosine[0], cosine[0]);
+    const Float4A first = select(sineX, cosineX, VECTOR_MASK_XY);
     const float sineY = sine[1];
     const float cosineY = cosine[1];
     const float sineZ = sine[2];
     const float cosineZ = cosine[2];
-    const Vec4 a =
-        _mm_mul_ps(_mm_setr_ps(sineY * sineZ, sineY * cosineZ, sineY * cosineZ, sineY * sineZ),
-                   select(sineX.v, cosineX.v, VECTOR_MASK_XY));
-    const Vec4 b = _mm_mul_ps(
-        _mm_setr_ps(cosineY * cosineZ, cosineY * sineZ, cosineY * sineZ, cosineY * cosineZ),
-        select(cosineX.v, sineX.v, VECTOR_MASK_XY));
+    const Vec4 a = _mm_setr_ps(sineY * sineZ, sineY * cosineZ, sineY * cosineZ, sineY * sineZ) *
+                   _mm_setr_ps(first.x, first.y, first.z, first.w);
+    const Float4A second = select(cosineX, sineX, VECTOR_MASK_XY);
+    const Vec4 b =
+        _mm_setr_ps(cosineY * cosineZ, cosineY * sineZ, cosineY * sineZ, cosineY * cosineZ) *
+        _mm_setr_ps(second.x, second.y, second.z, second.w);
     const Vec4 r = _mm_addsub_ps(b, a);
     out->x = lane(r, 0);
     out->y = lane(r, 1);

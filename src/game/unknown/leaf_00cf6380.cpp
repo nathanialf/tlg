@@ -52,10 +52,9 @@ void FUN_00cf6380(void *, Object016b9b20 *resource) /* derived name */
     }
 }
 
-// NONMATCHING: the complete and deleting destructors (0xcf6440, 0xcf6670; whole module, D1
-// 319 bytes against 344, D0 28 against 344): the base keeps both runs of the buffer's stores (the
-// undo's reset, then the buffer destructor's, `mov qword [rbx+0x28], 0` twice) and inlines the
-// whole of D1 into D0; this build drops the first run and D0 calls D1
+/* derived names: the complete destructor (0xcf6440; 0xcf6670 is the deleting
+ * one): the set-up undone, then the buffer destroyed (its second reset) and
+ * the base's destructor */
 Object016b9b20::~Object016b9b20()
 {
     FUN_00cf65a0(this);

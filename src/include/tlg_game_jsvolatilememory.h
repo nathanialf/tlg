@@ -15,6 +15,12 @@ class JsVolatileMemory
   public:
     u64 AllocateInArc(u32 size, u32 alignment);
 
+    /* derived name: the block itself, given back by the device (0x1305456) */
+    void *memory() const
+    {
+        return reinterpret_cast<void *>(m_base);
+    }
+
   private:
     u32 m_size;           /* +0x0 */
     u32 m_head;           /* +0x4 */

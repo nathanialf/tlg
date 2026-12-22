@@ -12,20 +12,30 @@
  * 0x30` before operator new in the creator). Its own fields are traced
  * where its creator FUN_005a81d0 sets them and its destructor FUN_005aac20
  * tears them down. */
+/* derived name: a motor's two values, copied whole (`mov rcx, [r8+0x28];
+ * mov [rax+rbx*8], rcx` at 0x135bc0d, FUN_0135b640); the names of the
+ * fields are the registration's */
+struct Motor016ab968 { /* derived name */
+
+    Motor016ab968(float Stiffness, float Damping) : Stiffness(Stiffness), Damping(Damping) {}
+
+    float Stiffness;
+    float Damping;
+};
+
 class Object016ab968 : public Object016b9108 /* derived name */
 {
   public:
     /* inlined in the creator: the base built from the name, the vptr, `movabs rdx,
      * 0xbf80000000000000` stored at +0x24 (the name and -1.0), `mov dword
      * [r15+0x2c], 0x3f000000` (0.5) */
-    Object016ab968(const Name &name) : Object016b9108(name), unknown28(-1.0f), unknown2c(0.5f) {}
+    Object016ab968(const Name &name) : Object016b9108(name), motor(-1.0f, 0.5f) {}
 
     virtual ~Object016ab968();
 
-  private:
-    Name name24;     /* +0x24: empty from the constructor, released by the destructor */
-    float unknown28; /* +0x28: -1.0 from the constructor; not traced */
-    float unknown2c; /* +0x2c: 0.5 from the constructor; not traced */
+    /* +0x24: registered: empty from the constructor, released by the destructor */
+    Name RdNodeBoneName;
+    Motor016ab968 motor; /* +0x28: registered Stiffness and Damping (derived name) */
 };
 
 /* derived name: the complete destructor FUN_005aac20: the body is empty; the

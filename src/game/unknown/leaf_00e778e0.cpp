@@ -177,11 +177,11 @@ static inline const char *toString(lua_State *state, int argument)
  * registration (lea at 0xe78201): with one to three arguments, the first
  * holding an object, the path "_backup/" and the second argument's string
  * (with exactly two arguments) or else the object's name is formatted into
- * a local string through FUN_01331840 and not used further. Pushes 0 and
- * returns 1 in every case. */
+ * a temporary string by FUN_01331840 and not used further (its slot is its
+ * own, `lea rdi, [rbp-0x1030]` at 0xe761fa above the first argument's
+ * locals). Pushes 0 and returns 1 in every case. */
 int FUN_00e76100(lua_State *state) /* derived name */
 {
-    String01331840 path;
     int count = ((char *)state->top - (char *)state->base) / sizeof(HksObject);
     if (count >= 1 && count <= 3) {
         Object016b9108 *object = objectArgument(state, 0);
@@ -190,7 +190,7 @@ int FUN_00e76100(lua_State *state) /* derived name */
             pushInteger(state, 0);
             if (!name)
                 name = D_17ac870[object->name.index].string0;
-            FUN_01331840(&path, "_backup/%s", name);
+            String01331840("_backup/%s", name);
             return 1;
         }
     }

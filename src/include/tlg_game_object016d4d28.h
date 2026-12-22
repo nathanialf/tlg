@@ -184,12 +184,43 @@ class Object016d4c68 : public Track013e7a50 /* derived name */
 class Object016d4d50 : public Object016d4d28 /* derived name */
 {
   public:
-    virtual void slot3(); /* derived name; not traced */
-    virtual void slot4(); /* derived name; not traced */
+    /* slot 1, FUN_013e7680 (leaf_013e7680.cpp): key 1's rotation made frame60's
+     * turned by the rotation of its frame `unknown9c`, then the keys taken
+     * relative, keys 5 to 2 each to the one before, key 0 to key 1 and key 1 to
+     * frame60, each stored as frame `index` of its set */
+    virtual void toLocal(int index); /* derived name */
+    virtual void slot3();            /* derived name; not traced */
+    /* slot 4, FUN_013e6620 (leaf_013e6620.cpp): the lengths of the six keys'
+     * positions in frame `index` of their sets, then the keys placed: key 1
+     * under frame60, keys 2 to 5 each under the one before, key 0 under
+     * key 1 */
+    virtual void toWorld(int index); /* derived name */
 
   private:
+    int unknown9c; /* +0x9c: in the base's tail padding, a frame of key 1's set (0x13e76bb) */
     u8 unknowna0[0x8];
-    OwnedBlock05943280 blocka8; /* +0xa8 */
+    OwnedBlock05943280 blocka8; /* +0xa8: two frames, the third key's and the last's */
+
+    /* derived name: the block's frames, set by slot 4 */
+    Frame016c1128 *ends() const
+    {
+        return static_cast<Frame016c1128 *>(blocka8.get());
+    }
+
+    /* derived name: the last key's frame, handed back by value (slot 4 keeps
+     * the copy's rotation on its stack, 0x13e6c27's `vmovaps [rsp+0x60]`) */
+    Frame016c1128 lastFrame() const
+    {
+        return frames40.at(5);
+    }
+
+    /* derived name: the last key's frame and the third's kept at +0xa8, slot
+     * 4's last step (in line there, its copy in the placed frame's slot) */
+    void keepEnds()
+    {
+        ends()[1] = lastFrame();
+        ends()[0] = frames40.at(2);
+    }
 };
 
 /* derived names: the class whose vtable is at 0x16d56e8 (three slots), the
@@ -354,8 +385,10 @@ class Object016d56b0 : public Object016d56e8 /* derived name */
      * frame60's, then the keys taken relative as toLocal does, keys 2 to 6
      * each to the one before, key 0 to key 1 and key 1 to frame60 */
     virtual void toLocal(int index); /* derived name */
-    virtual void slot3();            /* derived name; not traced */
-    virtual void slot4();            /* derived name; not traced */
+    /* slot 3, FUN_01432050 (leaf_01432050.cpp; one body for seven vtables):
+     * frame `index` of the keys' sets posed under a frame */
+    virtual void FUN_01432050(const Frame016c1128 &under, int index);
+    virtual void slot4(); /* derived name; not traced */
 
   protected:
     int unknown9c;                     /* +0x9c: in the base's tail padding */
@@ -387,7 +420,7 @@ class Object016d57d0 : public Object016d56e8 /* derived name */
   public:
     Object016d57d0()
         : Object016d56e8(26), unknowna0(), unknown114(0), unknown130(0), unknown150(25),
-          unknown154(0), unknown158(0)
+          unknown154(0), unknown158(0), axis180(0.0f, 0.0f, 0.0f, 0.0f)
     {
         values118.resize(26);
         weights138.resize(26);
@@ -402,6 +435,9 @@ class Object016d57d0 : public Object016d56e8 /* derived name */
         unknown110 = 3;
     }
 
+    /* slot 0, FUN_01404b20 (leaf_01404b20.cpp): the frame kept, the first
+     * key's frame `unknown114` placed under it kept at +0x160 with its x axis */
+    virtual void FUN_013e7660(const Frame016c1128 &frame);
     virtual void slot3(); /* derived name; not traced */
 
   protected:
@@ -417,7 +453,7 @@ class Object016d57d0 : public Object016d56e8 /* derived name */
     int unknown154;                  /* +0x154: 0 */
     int unknown158;                  /* +0x158: 0 */
     Frame016c1128 frame160;          /* +0x160 */
-    ZeroVector013ef6b0 vector180;    /* +0x180 */
+    Float4A axis180; /* +0x180: zero; slot 0 keeps the x axis of the rotation at +0x170 */
 };
 
 /* derived names: a joint's position and rotation, the first cleared and the
@@ -493,8 +529,10 @@ class Object016d5760 : public Object016d56e8 /* derived name */
     /* slot 6 (FUN_01403470, func_0108cf60.cpp): FUN_014622f0's body over
      * this class's entries */
     virtual void FUN_01403470(const Frame016c1128 &target, const Frame016c1128 &next);
-    virtual void slot7(); /* derived name; not traced */
-    virtual void slot8(); /* derived name; not traced */
+    /* slot 7, FUN_013ff4e0 (func_0108cf60.cpp): the entry's middle frames
+     * swung and stretched so that its last frame meets the target */
+    virtual void slot7(const Frame016c1128 &target); /* derived name */
+    virtual void slot8();                            /* derived name; not traced */
     /* slot 9, FUN_01403660: the frame between two about a pivot,
      * FUN_01401a00's body with unknown114 and unknown118 as its two factors
      * (written beside slot 5 in its file since round 1942C) */

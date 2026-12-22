@@ -23,9 +23,8 @@ extern Name D_59396f8;
  * receiver kept it */
 void FUN_00aa9e70(unsigned first, unsigned second) /* derived name */
 {
-    String01331840 call;
-    FUN_01331840(&call, "Ai2.Interests.LvlCalcs.OnRegisterInterest(\"%s\",\"%s\")\n",
-                 D_17ac870[first].string0, D_17ac870[second].string0);
+    String01331840 call("Ai2.Interests.LvlCalcs.OnRegisterInterest(\"%s\",\"%s\")\n",
+                        D_17ac870[first].string0, D_17ac870[second].string0);
     Object016c7268 message(D_59396f8, Name(), Name(), call.text);
     Dispatcher00c644d0 *dispatcher = D_5938c40->unknownd0;
     Object016c7268 *copy = new Object016c7268(message);

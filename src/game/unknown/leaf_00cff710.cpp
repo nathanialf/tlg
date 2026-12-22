@@ -45,8 +45,7 @@ void FUN_00cff710() /* derived name */
     for (;;) {
         char name[32];
         scePthreadGetname(scePthreadSelf(), name);
-        String01331840 path;
-        FUN_01331840(&path, "/app0/%s", name);
+        String01331840 path("/app0/%s", name);
         sceSystemServiceLoadExec(path.text, arguments);
         sleepFor(100000);
     }

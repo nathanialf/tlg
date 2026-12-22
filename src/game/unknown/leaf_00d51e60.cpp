@@ -16,8 +16,7 @@ extern Type00503fb0 *D_5949608;
 void Owner00c69e10::FUN_00d51e60(const Source00d51e60 *source)
 {
     Object05945a38 *objects = D_5945a38;
-    String01331840 text;
-    FUN_01331840(&text, "%s_blur", name.string());
+    String01331840 text("%s_blur", name.string());
     Object016baa48 *blur =
         static_cast<Object016baa48 *>(objects->object(Name(text), D_5949608)); /* derived name */
     FUN_00d662a0(blur, 0, source->count, 2, 0, 0, 3, 0);

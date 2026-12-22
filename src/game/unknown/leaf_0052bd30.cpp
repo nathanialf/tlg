@@ -34,9 +34,8 @@ void Object016ab238::slot15()
         if (isSoundMarkerOff &&
             static_cast<Object016b7c98 *>(reference.get())->marker == Name("Sound", false))
             continue;
-        String01331840 text;
-        FUN_01331840(&text, "Marker.%s.leave",
-                     static_cast<Object016b7c98 *>(reference.get())->marker.string());
+        String01331840 text("Marker.%s.leave",
+                            static_cast<Object016b7c98 *>(reference.get())->marker.string());
         D_5938c40->links->sendCopy(Object016a7620(
             Name(text), node->name, static_cast<Object016b7c98 *>(reference.get())->eventArg));
     }
@@ -48,9 +47,8 @@ void Object016ab238::slot15()
         if (isSoundMarkerOff &&
             static_cast<Object016b7c98 *>(reference.get())->marker == Name("Sound", false))
             continue;
-        String01331840 text;
-        FUN_01331840(&text, "Marker.%s.enter",
-                     static_cast<Object016b7c98 *>(reference.get())->marker.string());
+        String01331840 text("Marker.%s.enter",
+                            static_cast<Object016b7c98 *>(reference.get())->marker.string());
         D_5938c40->links->sendCopy(Object016a7620(
             Name(text), node->name, static_cast<Object016b7c98 *>(reference.get())->eventArg));
     }

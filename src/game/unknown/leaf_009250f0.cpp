@@ -66,6 +66,15 @@ struct Made00925490 : Object016b9108 { /* derived name */
     unsigned flags34; /* +0x34 */
 };
 
+/* derived names: a job queued on the node below, in the locked array at
+ * +0x240 (tlg_game_job0137c420.h's, queued by FUN_0137c420): a counted
+ * object whose slot 3 is run with the node (FUN_00925770) */
+class Held016c79e0_240 : public Counted00c14bc0 /* derived name */
+{
+  public:
+    virtual void slot3(class Object016b0d90 *node); /* derived name */
+};
+
 /* derived names: the type of the components FUN_00925490 takes out (as
  * Object01343880's) and the type of the object made for +0x268 */
 extern const Type00503fb0 *D_58218b8; /* derived name */
@@ -151,7 +160,7 @@ class Object016b0d90 : public Object016c79e0 /* derived name */
     virtual void slot11();          /* derived name; not traced */
     virtual void slot12();          /* derived name; not traced */
     virtual void slot13();          /* derived name; not traced */
-    virtual void slot14();          /* derived name; not traced */
+    virtual void slot14(int value); /* derived name; FUN_0137c760 */
     virtual void slot15();          /* derived name; not traced */
     virtual void slot16();          /* derived name; not traced */
     virtual void slot17();          /* derived name; not traced */
@@ -165,6 +174,7 @@ class Object016b0d90 : public Object016c79e0 /* derived name */
     virtual void slot25();          /* derived name; FUN_009253a0 */
     virtual void slot26();          /* FUN_009253e0 */
     virtual int slot27();           /* FUN_00925490 */
+    virtual void slot28();          /* FUN_00925770 */
 
     int FUN_0092ac70(); /* derived name */
 
@@ -299,6 +309,63 @@ int Object016b0d90::slot27()
     flags274 = (flags274 & 0xf0000000) | 1;
     unknown494 = 1;
     return 1;
+}
+
+/* derived names: slot 28 of the vtable at 0x16b0d90: the command left in
+ * the node carried out by its slot (1 to 3 slots 10 to 12, 5 slot 13, 6 and
+ * 7 slot 14 with 0 and 1, 10 slot 17; the slots queue jobs, 0x137c3e0) and
+ * cleared; then, when flag bit 28 says a job was queued or the array holds
+ * one, under the array's lock with bit 26 set (which refuses new jobs) every
+ * job run with the node, the array emptied and both bits cleared */
+// NONMATCHING: 132/182 by position, 728 of 728 bytes, every instruction the base's in a mini;
+// everything left is one cause, the compiler's (round 2154C): with a no-byte instruction on each side of
+// every locked instruction, put into the linked IR by hand, the registers are the base's,
+// and none of 47 rowed functions changes. See leaf_00b527b0.cpp.
+void Object016b0d90::slot28()
+{
+    if (Command) {
+        switch (Command) {
+        case 1:
+            slot10();
+            break;
+        case 2:
+            slot11();
+            break;
+        case 3:
+            slot12();
+            break;
+        case 5:
+            slot13();
+            break;
+        case 6:
+            slot14(0);
+            break;
+        case 7:
+            slot14(1);
+            break;
+        case 10:
+            slot17();
+            break;
+        }
+        Command = 0;
+    }
+    if (!(flags274 & 0x10000000) && references240.size() == 0)
+        return;
+    references240.lock.lock();
+    flags274 |= 0x4000000;
+    const unsigned count = references240.size();
+    if (count == 0) {
+        references240.lock.unlock();
+        return;
+    }
+    for (unsigned i = 0; i < count; ++i) {
+        Held016c79e0_240 *job = references240.at(i).get();
+        if (job)
+            job->slot3(this);
+    }
+    references240.removeAll();
+    flags274 &= ~0x14000000;
+    references240.lock.unlock();
 }
 
 /* derived names: called by slot 20: the node at +0x258 attached to this one

@@ -1,7 +1,7 @@
 /* src/include/tlg_game_assert.h: the engine's assertion. A failed check
  * formats "<file>(<line>): <function>() ASSERT(<expression>)" into a 512-byte
  * buffer, hands it to the report handler with the kind "ASSERT" when one is
- * set, else prints it, then traps (`__builtin_debugtrap()`, `int 0x41` on the
+ * set, else prints it, then traps (`DEBUG_BREAK()`, `int 0x41` on the
  * game's target): the sites of 0x139ddf0, 0x139ded0 and FUN_00b8a480. The
  * file and line are the original source's, as its strings name them (the
  * tree's paths and lines are not the original's), so they are the macro's
@@ -25,6 +25,7 @@
 #ifndef TLG_GAME_ASSERT_H
 #define TLG_GAME_ASSERT_H
 
+#include "tlg_debug_break.h"
 #include "tlg_types.h"
 
 #include "tlg_libc.h"
@@ -45,7 +46,7 @@ void AnzuAssertFailed(const char *file, long line, const char *function, const c
     do {                                                                                           \
         if (!(condition)) {                                                                        \
             AnzuAssertFailed(file, line, __FUNCTION__, #condition);                                \
-            __builtin_debugtrap();                                                                 \
+            DEBUG_BREAK();                                                                         \
         }                                                                                          \
     } while (0)
 

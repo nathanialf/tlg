@@ -24,8 +24,15 @@ class Object016cb958 : public Object016b9108, public Base016cb958 /* derived nam
     /* inlined in the creator FUN_007a2150: the bases (Base016cb958's fields before the vptr), the vptr, the empty name */
     Object016cb958(const Name &name) : Object016b9108(name) {}
 
+    /* the object as this class, or null, as Object016cba00's; out of line
+     * (leaf_007a2150.cpp) */
+    static Object016cb958 *cast(Object016b9108 *object); /* derived name */
+
+    /* +0x74: released by the destructor (`mov eax, [rbx+0x74]; shl 5`); what
+     * FUN_00726d00 looks the object up by */
+    Name name74;
+
   private:
-    Name name74;       /* +0x74: released by the destructor (`mov eax, [rbx+0x74]; shl 5`) */
     u8 unknown78[0x8]; /* the rest of the 0x80 bytes the creator allocates; not traced */
 };
 

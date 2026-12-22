@@ -41,11 +41,6 @@ void FUN_00819d60(Object016ae890 *objects, Object016b9108 *object);
  * registered first), the held references released and their block let go,
  * every object only the table still holds taken out (each type's objects
  * from the last), then the table emptied */
-// NONMATCHING: 732 bytes against 716 single-unit (round 1337C, 1 compile): FUN_008edad0's residual
-// (leaf_008edad0.cpp): the first search of the buckets walks them with a pointer in the base (`lea rax,
-// [r15+0x28]`, `mov r14, [rax]; add rax, 8`, the entry's 0 set before it and tested after it), the build
-// indexes the table and threads the end; the release loop, the block's reallocation, the second search,
-// the objects' loop and the table's clear are the base's
 void Object016ae890::FUN_008193f0()
 {
     FUN_00c89a10(D_5938c40->functions, "GetNumGameObject");

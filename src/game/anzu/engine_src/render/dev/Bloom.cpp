@@ -12,9 +12,9 @@
     do {                                                                                           \
         const int hr = (call);                                                                     \
         if (hr < 0) {                                                                              \
-            String01331840 text;                                                                   \
-            FUN_01331840(&text, "%s:%u DirectX call failed, hr=%08x\n",                            \
-                         "D:\\trico\\engine\\anzu\\engine_src\\render\\dev\\Bloom.cpp", line, hr); \
+            String01331840 text("%s:%u DirectX call failed, hr=%08x\n",                            \
+                                "D:\\trico\\engine\\anzu\\engine_src\\render\\dev\\Bloom.cpp",     \
+                                line, hr);                                                         \
         }                                                                                          \
     } while (0)
 

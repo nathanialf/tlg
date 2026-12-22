@@ -35,8 +35,8 @@ struct Arguments00963d70 { /* derived name */
 };
 
 /* derived names: the holder's object at +0x88 */
-struct Maker00963d70 : Maker00969010 {                                 /* derived name */
-    virtual Counted00969010 *make(const Arguments00963d70 &arguments); /* derived name; slot 9 */
+struct Maker00963d70 : Maker00969010 {                              /* derived name */
+    virtual Made00963d70 *make(const Arguments00963d70 &arguments); /* derived name; slot 9 */
 };
 
 extern const Type00503fb0 *D_5821200; /* derived name: the maker's type */

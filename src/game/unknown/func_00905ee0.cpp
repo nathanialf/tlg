@@ -74,7 +74,7 @@ void FUN_00906400(Object016b85e0 *node, Box00906400 *box) /* derived name */
     for (Object01343880 *found = node->nextComponent(D_5948180, next); found;
          found = node->nextComponent(D_5948180, next)) {
         Renderable008f3650 *renderable = static_cast<Renderable008f3650 *>(found);
-        if (renderable->type == D_59385b8 || (renderable->flags38 & 0x101))
+        if (renderable->type == D_59385b8 || (renderable->renderableFlags & 0x101))
             continue;
         Object016b85e0 *shown = renderable->node;
         if (!shown || !shown->unknown21c)

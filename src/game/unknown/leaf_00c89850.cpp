@@ -4,6 +4,7 @@
 #include "tlg_game_block.h"
 #include "tlg_game_log.h"
 #include "tlg_game_mutex.h"
+#include "tlg_game_scriptcall00c89e80.h"
 #include "tlg_hks.h"
 
 /* the script VM's thread the game's functions run on and the script
@@ -48,9 +49,6 @@ struct Object05938c40 { /* derived name */
 
 extern Object05938c40 *D_5938c40;
 
-extern const char D_15b37e6[]; /* "\nLUAERR: %s\n" */
-extern const char D_15b37d4[]; /* "Lua unknown error" */
-
 /* derived names: the loader of a buffer under the compiler's settings
  * (FUN_00dd4dd0) and Lua's lua_pcall (FUN_00d95600); their bodies not
  * written */
@@ -81,12 +79,6 @@ static inline int hksi_luaL_loadbuffer(lua_State *s, const char *buffer, size_t 
  * and logged as the script's ("\nLUAERR: %s\n", "Lua unknown error" when it
  * reads as no string). FUN_00ebf3f0 and FUN_00c831d0 are inlined and seen
  * by the link (the log's unused first argument is not passed). derived name */
-// NONMATCHING: 449 bytes for 440 in a mini with leaf_00c831d0.cpp and leaf_00ebf3f0.cpp (round 926E, 1 compile):
-// every instruction is the base's but for the registers. The base keeps the stack guard's address in r14 for
-// the whole function, the registry in r13 and the file's block in rbx (after the thread's id); this build has
-// the registry in r14 and the block in r13, and the guard's address is loaded in rbx at the entry and again
-// before the unlock (its range split where the thread's id takes rbx). Lead: not derived (no allocator dump
-// made); cookbook 17981.
 void FUN_00c89850(Member05938c40_40 *member, const char *path)
 {
     if (member->unknown710c != 0)
@@ -98,11 +90,9 @@ void FUN_00c89850(Member05938c40_40 *member, const char *path)
     if (buffer) {
         const int error = hksi_luaL_loadbuffer(s, buffer, size, path);
         FUN_00ebf3f0(buffer);
-        if (error != 0 || FUN_00d95600(s, 0, 0, 0) != 0) {
-            HksObject *top = s->top - 1;
-            const char *message = top < s->base ? 0 : FUN_00db6b20(s, top, 0);
-            pop(s, 1);
-            FUN_00c831d0(s, D_15b37e6, message ? message : D_15b37d4);
-        }
+        if (error != 0)
+            logScriptError(s);
+        else if (FUN_00d95600(s, 0, 0, 0) != 0)
+            logScriptError(s);
     }
 }

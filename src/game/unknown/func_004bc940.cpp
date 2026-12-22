@@ -54,8 +54,7 @@ static int stateOf(const Name &name) /* derived name */
 // the build reads them back from their slots (FUN_001b3ac0's class; neither callee is written)
 void FUN_004bc570(unsigned soldier, int state, bool force) /* derived name */
 {
-    String01331840 text;
-    FUN_01331840(&text, "soldier.%s", D_17ac870[soldier].string0);
+    String01331840 text("soldier.%s", D_17ac870[soldier].string0);
     Name key(text);
     Name value(state < 0 || state > 3 ? D_57d8750 : D_57d8730[state].name);
     Name saved = D_57c9390->unknown108->GameProgress.get()->FUN_00a18810(key);
@@ -70,8 +69,7 @@ void FUN_004bc570(unsigned soldier, int state, bool force) /* derived name */
  * key "soldier.<name>": 0 for none (FUN_0046c710 and FUN_00457a30) */
 int FUN_004bc7c0(unsigned soldier) /* derived name */
 {
-    String01331840 text;
-    FUN_01331840(&text, "soldier.%s", D_17ac870[soldier].string0);
+    String01331840 text("soldier.%s", D_17ac870[soldier].string0);
     Name key(text);
     Name saved = D_57c9390->unknown108->GameProgress.get()->FUN_00a18810(key);
     return stateOf(saved);

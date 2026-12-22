@@ -14,12 +14,10 @@ void FUN_00cbc0d0(Object05945a38 *self, Object016b9108 *object); /* derived name
  * entered again under the new name (FUN_00cbb990), the listener asked for
  * a name when the one given is empty (slot 4) and told the name it had
  * before (slot 5) */
-// NONMATCHING: 761 bytes against 717 in a mini with func_00cbb000.cpp (2 compiles): the base keeps the
-// given name's index in a register across FUN_00cbb990 (`xor r15d, r15d` after slot 4, the release
-// tested on r15d), so the assignment from slot 4 skips the old name's compare and release; this build
-// reloads it from the stack (the name's address passed to FUN_00cbb990 may be written). Next: FUN_00cbb990's
-// body in the module (its name parameter inferred readonly), then the usable test's form
-// (`movzx r14d, word [rax+0x16]` before the thread-local, `xor al, 1; test al, 1`)
+// NONMATCHING: 747 bytes against 717 in a mini with FUN_00cbb990's body (round 2154B, scratch), leaf_00cbc5a0.cpp
+// and func_00cbb000.cpp: every block and test the base's (the given name's index kept in r15d over FUN_00cbb990,
+// the usable test in place). Left: the name table's address, in rbx from 0xcbc37b to the end in the base, here in
+// rdx with a copy round every call, and the order of the two arms, which follows from it
 int FUN_00cbc2d0(Object05945a38 *owner, Object016b9108 *object, const Name &name) /* derived name */
 {
     if (!object)
@@ -29,7 +27,9 @@ int FUN_00cbc2d0(Object05945a38 *owner, Object016b9108 *object, const Name &name
     if (strchr(name.string(), ' '))
         return 0;
     MutexLock013847e0 lock(owner->lock201028);
-    if (usableNamed(name))
+    const Object016b9108 *named =
+        static_cast<const Object016b9108 *>(D_17ac870[name.index].record18);
+    if (named && ((named->flags16 & 4) || D_16dc098))
         return 0;
     Name previous(object->name);
     Type00503fb0 *type = const_cast<Type00503fb0 *>(object->type);

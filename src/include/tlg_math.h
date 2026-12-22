@@ -152,6 +152,13 @@ struct alignas(16) Float4A { /* derived name */
     {
         return *reinterpret_cast<const Float4Data *>(this);
     }
+
+    /* the same lanes to write, x, y and z summed on the plain data
+     * (tlg_game_object014068b0.h's add). A named member, as Vector4::data() */
+    Float4Data &data() /* derived name */
+    {
+        return *reinterpret_cast<Float4Data *>(this);
+    }
 };
 
 /* derived name: a rotation, its four lanes (x, y, z, then w) the aligned

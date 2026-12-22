@@ -109,9 +109,8 @@ void FUN_00d44b30(const char *name, const char *extension,
     if (saved->index != 2)
         D_16dc090 = D_5943280[3];
     FileSystem00d44b30 *fileSystem = D_5938c40->fileSystem;
-    String01331840 path;
-    FUN_01331840(&path, "%s/%s.%s", D_17ac870[D_5938c40->unknownE8->directory.index].string0, name,
-                 extension);
+    String01331840 path("%s/%s.%s", D_17ac870[D_5938c40->unknownE8->directory.index].string0, name,
+                        extension);
     if (fileSystem->exists(path.text)) {
         void *file = fileSystem->open(path.text, 0);
         DataHeader00d44b30 header;

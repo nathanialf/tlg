@@ -13,6 +13,7 @@
 #include "tlg_math.h"
 #include "tlg_game_matrix010c25d0.h"
 #include "tlg_game_object00774560.h"
+#include "tlg_game_reach013ff4e0.h"
 
 /* derived names: FUN_0113d440 is this file's static initializer. It builds
  * the vector constants of tlg_game_vector.h into the file's own copies
@@ -413,11 +414,37 @@ struct Axes014310d0 { /* derived name */
     Float4A w;
 };
 
+struct Locator014310d0;
+
+/* derived names: what a locator of kind 2 follows: the link, else the parent
+ * of the skeleton's bone, from the poses when given (FUN_014310d0) */
+struct Follow014310d0 { /* derived name */
+
+    Follow014310d0() : skeleton(0), bone(-1), link(0), poses(0) {}
+
+    FadeSkeleton013ce2d0 *skeleton; /* +0x0 */
+    int bone;                       /* +0x8 */
+    Locator014310d0 *link;          /* +0x10 */
+    Frame016c1128 *poses;           /* +0x18 */
+};
+
+/* derived names: what a locator of kind 1 is fixed to: the held object,
+ * else the skeleton's joint (FUN_014310d0); the last word is not traced. Its
+ * nulls at +0x10 are cleared together ahead of the locator's kind
+ * (0x1430055 in FUN_0142ff60) */
+struct Attachment014310d0 { /* derived name */
+
+    Attachment014310d0() : skeleton(0), joint(-1), held(0), unknown18(0) {}
+
+    FadeSkeleton013ce2d0 *skeleton; /* +0x0 */
+    int joint;                      /* +0x8 */
+    const Held014310d0 *held;       /* +0x10 */
+    u64 unknown18;                  /* +0x18 */
+};
+
 /* derived names: a locator (FUN_01430ae0, FUN_01430f20 ask it for its
- * parent's pose, FUN_014310d0): kind 2 follows the link at +0xd8 or takes the
- * parent of the skeleton's bone at +0xd0, from the poses at +0xe0 when
- * given; kind 1 the held object's pose or the skeleton's joint at +0xf0;
- * kind 0 no turn at the origin. The rest is not traced. */
+ * parent's pose, FUN_014310d0): kind 2 takes the pose of what it follows,
+ * kind 1 of what it is attached to, kind 0 no turn at the origin. The rest is not traced. */
 struct Locator014310d0 { /* derived name */
 
     /* no turn at the origin, linked to nothing (in FUN_0142ff60 twice, and
@@ -425,7 +452,6 @@ struct Locator014310d0 { /* derived name */
      * default first, then both frames and both sets of axes from the unit's
      * vectors */
     Locator014310d0()
-        : skeleton(0), bone(-1), link(0), poses(0), skeleton2(0), joint(-1), held(0), unknown100(0)
     {
         kind = 0;
         pose.position = VECTOR_W;
@@ -447,16 +473,8 @@ struct Locator014310d0 { /* derived name */
     Axes014310d0 localAxes; /* +0x80 */
     int kind;               /* +0xc0 */
     u8 unknownc4[0x4];
-    FadeSkeleton013ce2d0 *skeleton; /* +0xc8 */
-    int bone;                       /* +0xd0 */
-    u8 unknownd4[0x4];
-    Locator014310d0 *link;           /* +0xd8 */
-    Frame016c1128 *poses;            /* +0xe0 */
-    FadeSkeleton013ce2d0 *skeleton2; /* +0xe8 */
-    int joint;                       /* +0xf0 */
-    u8 unknownf4[0x4];
-    const Held014310d0 *held; /* +0xf8 */
-    u64 unknown100;           /* +0x100 */
+    Follow014310d0 follow;         /* +0xc8 */
+    Attachment014310d0 attachment; /* +0xe8 */
 
     /* derived name: a locator of kind 2 hands both its frames to its link,
      * or its local frame to the poses at its bone; then FUN_014303e0. The
@@ -476,23 +494,23 @@ struct Locator014310d0 { /* derived name */
 void FUN_014310d0(const Locator014310d0 *self, Frame016c1128 *out) /* derived name */
 {
     if (self->kind == 2) {
-        if (self->link) {
-            FUN_014310d0(self->link, out);
+        if (self->follow.link) {
+            FUN_014310d0(self->follow.link, out);
         } else {
-            FadeSkeleton013ce2d0 *skeleton = self->skeleton;
-            const int parent = skeleton->bone(self->bone)->parent;
-            if (self->poses) {
-                *out = self->poses[parent];
+            FadeSkeleton013ce2d0 *skeleton = self->follow.skeleton;
+            const int parent = skeleton->bone(self->follow.bone)->parent;
+            if (self->follow.poses) {
+                *out = self->follow.poses[parent];
             } else {
                 FUN_013ce2d0(skeleton, &out->unknown0, parent, skeleton->poses);
                 FUN_013ce660(skeleton, &out->unknown10, parent, skeleton->poses);
             }
         }
     } else if (self->kind == 1) {
-        const int joint = self->joint;
-        const Held014310d0 *held = self->held;
+        const int joint = self->attachment.joint;
+        const Held014310d0 *held = self->attachment.held;
         if (joint >= 0 && !held) {
-            FadeSkeleton013ce2d0 *skeleton = self->skeleton2;
+            FadeSkeleton013ce2d0 *skeleton = self->attachment.skeleton;
             FUN_013ce2d0(skeleton, &out->unknown0, joint, skeleton->poses);
             FUN_013ce660(skeleton, &out->unknown10, joint, skeleton->poses);
         } else if (held) {
@@ -515,13 +533,13 @@ void FUN_014303e0(Locator014310d0 *self);                /* derived name; not wr
 inline void Locator014310d0::handDown()
 {
     if (kind == 2) {
-        if (link) {
-            link->localPose.position = localPose.position;
-            link->localPose.rotation = localPose.rotation;
-            link->pose.position = pose.position;
-            link->pose.rotation = pose.rotation;
-        } else if (poses) {
-            poses[bone] = Frame016c1128(localPose.position, localPose.rotation.xyzw);
+        if (follow.link) {
+            follow.link->localPose.position = localPose.position;
+            follow.link->localPose.rotation = localPose.rotation;
+            follow.link->pose.position = pose.position;
+            follow.link->pose.rotation = pose.rotation;
+        } else if (follow.poses) {
+            follow.poses[follow.bone] = Frame016c1128(localPose.position, localPose.rotation.xyzw);
         }
     }
     FUN_014303e0(this);
@@ -954,6 +972,85 @@ Frame016c1128 Object016d5d70::slot5(float t, const Frame016c1128 &from, const Fr
     return result;
 }
 
+/* slot 7, FUN_01434520: FUN_013ff4e0's body (func_0108cf60.cpp) */
+void Object016d5dc0::slot7(const Frame016c1128 &target)
+{
+    const Float4A &goal = target.unknown0;                          /* derived name */
+    const Float4A &root = entries.at(unknowne8).frames[1].unknown0; /* derived name */
+    Float4 toEnd(relativeTo(entries.at(unknowne8).frames[3].unknown0, root.x, root.y,
+                            root.z));                                         /* derived name */
+    Float4 toGoal(goal.x - root.x, goal.y - root.y, goal.z - root.z, goal.w); /* derived name */
+    const float endLength = sqrtf(lengthSquared(toEnd.x, toEnd.y, toEnd.z));
+    const float goalLength = sqrtf(lengthSquared(toGoal.x, toGoal.y, toGoal.z));
+    if (endLength > 1e-10f) {
+        const float scale = 1.0f / endLength;
+        const float x = scale * toEnd.x, y = scale * toEnd.y, z = scale * toEnd.z;
+        toEnd.x = x;
+        toEnd.y = y;
+        toEnd.z = z;
+    }
+    if (goalLength > 1e-10f) {
+        const float scale = 1.0f / goalLength;
+        const float x = scale * toGoal.x, y = scale * toGoal.y, z = scale * toGoal.z;
+        toGoal.x = x;
+        toGoal.y = y;
+        toGoal.z = z;
+    }
+    const float stretch = endLength <= 1e-10f ? 1.0f : goalLength / endLength; /* derived name */
+    {
+        Float4A turn;
+        FUN_01401f60(&turn, &toEnd, toGoal);
+        FUN_013cf1d0(&entries.at(unknowne8).frames[1].unknown10.xyzw, turn);
+        takeOff(entries.at(unknowne8).frames[2].unknown0, entries.at(unknowne8).frames[1].unknown0);
+        turnBy(entries.at(unknowne8).frames[2].unknown0, turn);
+        scaleBy(entries.at(unknowne8).frames[2].unknown0, stretch);
+        putOn(entries.at(unknowne8).frames[2].unknown0, entries.at(unknowne8).frames[1].unknown0);
+        FUN_013cf1d0(&entries.at(unknowne8).frames[2].unknown10.xyzw, turn);
+    }
+    FUN_014341e0(entries.at(unknowne8).frames, 2, goal);
+    Frame016c1128 &middle = entries.at(unknowne8).frames[2];      /* derived name */
+    const AxisValue01353470 along = axisX(middle.unknown10.xyzw); /* derived name */
+    const float backX = values80[4] * along.x, backY = values80[4] * along.y,
+                backZ = values80[4] * along.z; /* derived names */
+    middle.unknown0 = Float4A(goal.x - backX, goal.y - backY, goal.z - backZ, goal.w);
+    if (endLength > 1e-10f) {
+        const float part = (stretch - 1.0f) * 0.5f + 1.0f;                /* derived name */
+        const Float4A &first = entries.at(unknowne8).frames[1].unknown0;  /* derived name */
+        const Float4A &second = entries.at(unknowne8).frames[2].unknown0; /* derived name */
+        const Float4 start(first);                                        /* derived name */
+        const float dx = second.x - start.x, dy = second.y - start.y, dz = second.z - start.z;
+        const float x = dx * part, y = dy * part, z = dz * part;
+        Float4 toPole;                                                           /* derived name */
+        const Float4A stretched(first.x + x, first.y + y, first.z + z, first.w); /* derived name */
+        const Float4 origin(goal);                                               /* derived name */
+        toPole = direction(origin, stretched);
+        Float4 toMiddle(second.x - goal.x, second.y - goal.y, second.z - goal.z,
+                        second.w); /* derived name */
+        makeUnit(toMiddle);
+        const Float4 from(toMiddle); /* derived name */
+        const float cosine = toPole.x * from.x + toPole.y * from.y + toPole.z * from.z;
+        const float angle =
+            acosf(cosine < -1.0f ? -1.0f : (cosine < 1.0f ? cosine : 1.0f)) * 57.295776f;
+        Float4A bend; /* derived name */
+        if (angle > 12.0f) {
+            const float eased = softLimit01403bc0(angle, 12.0f, 20.0f); /* derived name */
+            FUN_01401f60(&bend, &from, toPole);
+            bend = scaledTurn(bend, eased / angle);
+            toPole = turned(bend, toMiddle);
+        }
+        const Float4A swung(toPole);                           /* derived name */
+        Frame016c1128 &bent = entries.at(unknowne8).frames[2]; /* derived name */
+        const float outX = values80[4] * swung.x, outY = values80[4] * swung.y,
+                    outZ = values80[4] * swung.z; /* derived names */
+        bent.unknown0 = Float4A(goal.x + outX, goal.y + outY, goal.z + outZ, goal.w);
+        const AxisValue01353470 axis = axisX(entries.at(unknowne8).frames[2].unknown10.xyzw);
+        FUN_01401f60(&bend, &axis, reversed(swung));
+        FUN_013cf1d0(&entries.at(unknowne8).frames[2].unknown10.xyzw, bend);
+    }
+    FUN_014341e0(entries.at(unknowne8).frames, 1, entries.at(unknowne8).frames[2].unknown0);
+    setFrame(entries.at(unknowne8).frames[3], target);
+}
+
 /* slot 9, FUN_01434f50: FUN_01401a00's body (func_0108cf60.cpp) with this file's VECTOR_W */
 Frame016c1128 Object016d5dc0::slot9(float t, const Frame016c1128 &from, const Frame016c1128 &to,
                                     const Float4A &pivot)
@@ -1073,12 +1170,6 @@ struct Place0142ff60 { /* derived name */
 };
 
 /* FUN_0142ff60: the locator made, then made anew (0x14301a7 on) */
-// NONMATCHING: 213 of 214 instructions, size equal (round 2148C, three compiles): the store of the
-// kind (0x143005b) is one place early, before the 16-byte zero store at +0x108: MemCpyOpt's scan for
-// zero stores goes on through `kind = 0` and puts the memset of the held object and the word after it.
-// Lead, not compiled: the base's memset is there before the kind is stored, so from a constructor of
-// its own: {skeleton, bone, link, poses} and {skeleton2, joint, held, unknown100} are two records of
-// one shape (a pointer, -1, two nulls).
 Place0142ff60::Place0142ff60()
 {
     locator = Locator014310d0();

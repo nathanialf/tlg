@@ -59,12 +59,10 @@ Animation013cfde0 FUN_013cfde0(Object013cfde0 *self, Holder013cfde0 *holder,
         entry = findNamed<Object016cd4a0>(*name, D_5822310);
         if (entry)
             name = &entry->name24;
-        String01331840 packed;
-        FUN_01331840(&packed, "%s_packed_anim", name->string());
+        String01331840 packed("%s_packed_anim", name->string());
         animation = findNamedOf<Object016b9108>(Name(packed), D_58b6458);
         if (!animation) {
-            String01331840 text;
-            FUN_01331840(&text, "%s_anim", name->string());
+            String01331840 text("%s_anim", name->string());
             animation = findNamedOf<Object016b9108>(Name(text), D_58b6450);
         }
     }

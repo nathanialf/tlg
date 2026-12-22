@@ -63,14 +63,14 @@ class Object016c3c80 : public Object0130acb0 /* derived name */
 Object016c3c80::~Object016c3c80()
 {
     JsDevice *owner = D_5adaaa8;
-    void **object = owner->objects48;
-    while (object != owner->objects48End && *object != this) {
+    void **object = owner->objects48.first;
+    while (object != owner->objects48.last && *object != this) {
         ++object;
     }
-    if (object != owner->objects48End) {
+    if (object != owner->objects48.last) {
         *object = 0;
-        memmove(object, object + 1, (owner->objects48End - (object + 1)) * sizeof(void *));
-        --owner->objects48End;
+        memmove(object, object + 1, (owner->objects48.last - (object + 1)) * sizeof(void *));
+        --owner->objects48.last;
     }
     stage0.releaseResources(false);
     stage1.releaseResources(false);

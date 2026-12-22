@@ -156,11 +156,11 @@ int FUN_00ab1d60(lua_State *state)
  * 0, then at level 1, each instruction's name (one Name assigned per entry,
  * as FUN_00aac990) holding the float at its +0x8; returns 2, 0 when an
  * argument is missing or of another type */
-// NONMATCHING: 1365 bytes for 1333 in the mini pab1d60.sh (round 1466C, 2 compiles): the reads, the checks,
-// the interest kept in a register across the first table's making (a typed local, as the base: no reload
-// of the argument's slot) and both levels' finds are the base's; left the iterator's first search of the
-// buckets (indexed here, by pointer from an entry of 0 tested after the loop in the base: FUN_00aac990's
-// and FUN_00aaadc0's open residual) and the registers from it (the state in r14 for r12)
+// NONMATCHING: 315 of 318 instructions, 1333 bytes for 1333 in a mini with func_00503fb0.cpp, leaf_0139e0d0.cpp,
+// leaf_00c91140.cpp, leaf_00c8d380.cpp, leaf_00c8c290.cpp and func_00cbb000.cpp (round 2154B: the Name declared
+// before the walk). Left: the last block's load of the stack guard's address, two instructions later in the base
+// (0xab2675). With the callees' units (leaf_013aacc0.cpp, leaf_00d66e30.cpp) the name's index is spilled as 64
+// bits here (1334 bytes), 32 in the base
 int FUN_00ab2190(lua_State *state)
 {
     Object016b9108 *ai = 0;
@@ -178,8 +178,8 @@ int FUN_00ab2190(lua_State *state)
     Links00aabe40 *links = holder->links;
     FUN_00d91880(state, 16, 0);
     if (Interest00aaadc0 *entry = links->level0.find(interest->name.index)) {
-        NameTable<Instruction00aaadc0, 16>::Iterator each(*entry->instructions);
         Name name;
+        NameTable<Instruction00aaadc0, 16>::Iterator each(*entry->instructions);
         while (Instruction00aaadc0 *instruction = each.next()) {
             name = instruction->name;
             pushString(state, name.string());
@@ -189,8 +189,8 @@ int FUN_00ab2190(lua_State *state)
     }
     FUN_00d91880(state, 16, 0);
     if (Interest00aaadc0 *entry = links->level1.find(interest->name.index)) {
-        NameTable<Instruction00aaadc0, 16>::Iterator each(*entry->instructions);
         Name name;
+        NameTable<Instruction00aaadc0, 16>::Iterator each(*entry->instructions);
         while (Instruction00aaadc0 *instruction = each.next()) {
             name = instruction->name;
             pushString(state, name.string());

@@ -56,7 +56,7 @@ class Mutex013847e0 /* derived name */
      * handle pool, 0xe5bb5e) */
     void lock()
     {
-        pthread_t thread = scePthreadSelf();
+        const u64 thread = reinterpret_cast<u64>(scePthreadSelf());
         if (owner != thread) {
             scePthreadMutexLock(&mutex);
             owner = thread;
@@ -79,9 +79,13 @@ class Mutex013847e0 /* derived name */
     /* volatile: shared between threads as RecursiveLock05945a38's are
      * (tlg_game_object05945a38.h): the owner compared before the mutex is
      * held, the depth tested again after its decrement (0xe5bbbc). */
-    pthread_t volatile owner; /* +0x8 */
-    volatile int depth;       /* +0x10 */
-    int created;              /* +0x14 */
+    /* the owning thread's id held as a number (a pointer's compare is
+     * guessed unequal, 20 of 32, and the allocator then keeps the lock's
+     * address in a register up to the count: FUN_00cb7f50 spills it where it
+     * is formed, 0xcb7fb0, as 34 of the executable's 49 such sites do) */
+    u64 volatile owner; /* +0x8 */
+    volatile int depth; /* +0x10 */
+    int created;        /* +0x14 */
 };
 
 /* derived name: the mutex held for a scope: locked when it is made and

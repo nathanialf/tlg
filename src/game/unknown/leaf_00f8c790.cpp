@@ -39,8 +39,7 @@ static inline Object016cd3f8 *makeTarget(Ref00503fb0<Object016cd3f8> *reference,
 void FUN_00f8c790(Ref00503fb0<Object016cd3f8> *reference, int kind) /* derived name */
 {
     Object05945a38 *objects = D_5945a38;
-    String01331840 text;
-    FUN_01331840(&text, "HangTarget%s", (unsigned)kind < 4 ? D_16c2ae0[kind] : 0);
+    String01331840 text("HangTarget%s", (unsigned)kind < 4 ? D_16c2ae0[kind] : 0);
     Object016cd3f8 *target = makeTarget(reference, objects, Name(text));
     target->allowPAOverwrite = 1;
     target->isWristPos = 0;

@@ -67,8 +67,7 @@ int FUN_00a90590(lua_State *state) /* derived name */
     if (object && object->isKindOf(D_57da740)) {
         Edge00a90590 *edge = static_cast<Edge00a90590 *>(object);
         if (edge->function.index) {
-            String01331840 call;
-            FUN_01331840(&call, "%s()\n", edge->function.string());
+            String01331840 call("%s()\n", edge->function.string());
             Object016c7268 message(D_59396f8, Name(), Name(), call.text);
             Dispatcher00c644d0 *dispatcher = D_5938c40->unknownd0;
             Object016c7268 *copy = new Object016c7268(message);

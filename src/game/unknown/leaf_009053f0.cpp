@@ -24,11 +24,9 @@ extern Type00503fb0 *D_5949608;
  * buffer's flags set and 1 at its +0x10, bit 0 of +0x80, put in slot 12 */
 Owner00c69e10 *Owner00c69e10::FUN_009053f0(const char *name, unsigned count)
 {
-    Object05945a38 *objects = D_5945a38;
-    String01331840 copyName; /* derived name */
-    FUN_01331840(&copyName, "%s_wetGBuf", name);
     Owner00c69e10 *copy = /* derived name */
-        static_cast<Owner00c69e10 *>(objects->object(Name(copyName), D_593a510));
+        static_cast<Owner00c69e10 *>(
+            D_5945a38->object(Name(String01331840("%s_wetGBuf", name)), D_593a510));
     if (!count)
         count = vertices48.get()->num;
     copy->flags16 |= 1;
@@ -46,11 +44,9 @@ Owner00c69e10 *Owner00c69e10::FUN_009053f0(const char *name, unsigned count)
     for (unsigned i = 0; i < slots.size(); ++i)
         FUN_00c69e10(copy, i, slot(i));
 
-    objects = D_5945a38;
-    String01331840 wetName; /* derived name */
-    FUN_01331840(&wetName, "%s_wetbuf", copy->name.string());
     Object016baa48 *wet = /* derived name */
-        static_cast<Object016baa48 *>(objects->object(Name(wetName), D_5949608));
+        static_cast<Object016baa48 *>(
+            D_5945a38->object(Name(String01331840("%s_wetbuf", copy->name.string())), D_5949608));
     FUN_00d662a0(wet, 0, count, 2, 0, 0, 3, 0);
     wet->buffer.flags |= 0xc;
     wet->buffer.unknown10 = 1;

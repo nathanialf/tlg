@@ -1,5 +1,10 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
-/* NONMATCHING FUN_00ae6380: the creation lock's wait loop: the base copies the exchange's flags (`pushfq; pop rax; push rax; popfq`) before the branch; no source form gives it and the barrier that did was removed (docs/DECISIONS.md D88). After it, the base clears +0xc8, +0xcc, +0xd0 and +0xd4 with four 4-byte stores where this build makes them one 16-byte memset (MemCpyOpt at the unit stage). */
+/* NONMATCHING FUN_00ae6380: 65/96 (mini, round 2152C; the lock's flag copies are in place). One
+ * divergence: the base clears +0xc8, +0xcc, +0xd0 and +0xd4 with four 4-byte stores, this build with
+ * one 16-byte store (MemCpyOpt at the unit stage merges four adjacent simple stores). A store among
+ * the four that is not simple would keep them apart (a lock's word in an array's tail at +0xd4 does
+ * in other classes); no function was found that takes one there. The registration names the class
+ * "AnimationExtraTrack", 0xd8 bytes. */
 #include <new>
 
 #include "tlg_game_creation.h"

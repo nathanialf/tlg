@@ -13,8 +13,8 @@ struct Arguments00963120 { /* derived name */
 };
 
 /* derived names: the holder's object at +0x98 */
-struct Maker00963120 : Maker00969010 {                                 /* derived name */
-    virtual Counted00969010 *make(const Arguments00963120 &arguments); /* derived name; slot 9 */
+struct Maker00963120 : Maker00969010 {                              /* derived name */
+    virtual Made00963120 *make(const Arguments00963120 &arguments); /* derived name; slot 9 */
 };
 
 extern const Type00503fb0 *D_58207b0; /* derived name: the maker's type */
@@ -28,7 +28,7 @@ void FUN_00963120(Holder00963120 *holder, Record00963120 *record) /* derived nam
 {
     Maker00969010 *maker = holder->maker98;
     if (maker && maker->isKindOf(D_58207b0)) {
-        Counted00969010 *made = static_cast<Maker00963120 *>(maker)->make(
+        Made00963120 *made = static_cast<Maker00963120 *>(maker)->make(
             Arguments00963120(record->owner->unknown38, record->unknown8));
         record->made18 = made;
         record->objects.push(Ref00503fb0<Counted00969010>(made));

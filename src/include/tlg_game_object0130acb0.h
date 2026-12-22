@@ -25,7 +25,7 @@ class Object0130acb0 : public JsUnknown /* derived name */
         privateData20 = nullptr;
         delay = 0;
         unknown2c = -1;
-        __atomic_fetch_add(&D_5adaaa8->unknown10090, 1, __ATOMIC_RELAXED);
+        __atomic_fetch_add(&D_5adaaa8->m_childCount, 1, __ATOMIC_RELAXED);
     }
 
     /* leaf_0130acb0.cpp: the private data handed back, then JsUnknown's */

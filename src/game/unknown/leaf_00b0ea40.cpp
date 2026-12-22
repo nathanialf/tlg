@@ -32,12 +32,12 @@ struct Object05938c40 { /* derived name: the object, seen from here */
 extern Object05938c40 *D_5938c40;
 
 /* derived names: the objects an Object016cc130 holds counted references to,
- * as leaf_00869ec0.cpp's: slot 5 takes an int and a quad, the int at +0x48
- * is read after it */
+ * as leaf_00869ec0.cpp's: slot 5 takes an int and an object, the int at
+ * +0x48 is read after it */
 class Child00b0ec20 : public Object016b9108 /* derived name */
 {
   public:
-    virtual void slot5(int value, u64 argument); /* derived name */
+    virtual void slot5(int value, Object016b9108 *object); /* derived name */
 
     u8 unknown24[0x24];
     int unknown48; /* +0x48 */
@@ -47,7 +47,7 @@ class Child00b0ec20 : public Object016b9108 /* derived name */
  * the five nodes, a quarter turn each from straight up (the cosine clamped
  * to -1..1, its arc cosine times 4 / pi rounded); without one 0. The node's
  * children's slot 5 run with the int at +0x1a8 of the object at 0x5938c40
- * and the argument's first quad, noting whether any is on (the int at
+ * and the argument's object, noting whether any is on (the int at
  * +0x48) and whether any is off; none on, or mixed while the node's bit 1
  * is set, gives 0; otherwise 1 when its bit 0 is set, else its own slot 5
  * (leaf_00869ec0.cpp's step for one child) */
@@ -68,7 +68,7 @@ int Object016b4c60::slot5(Argument016cc130 *argument)
     int off = 0;
     for (unsigned j = 0; j < number; ++j) {
         static_cast<Child00b0ec20 *>(references.at(j).get())
-            ->slot5(D_5938c40->unknown1a8, argument->unknown0);
+            ->slot5(D_5938c40->unknown1a8, argument->object);
         if (static_cast<Child00b0ec20 *>(references.at(j).get())->unknown48)
             on = 1;
         else

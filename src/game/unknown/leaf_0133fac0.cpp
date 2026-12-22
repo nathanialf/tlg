@@ -6,22 +6,17 @@
  * tlg_game_object016c81c0.h; written as FUN_0133f330 is, without the object,
  * which it does not read): unless the float at +0x19c of the object the
  * pointer at 0x5938c40 holds is below 0.00001, hands it by address to
- * FUN_0080fb80 for each entry of the list the pointer at 0x581abf8 holds
+ * FUN_0080fb80 for each object of the type the pointer at 0x581abf8 holds
  * (FUN_00cb8490). No lock here, unlike FUN_0133f330. */
 struct Object05938c40 { /* derived name */
     u8 unknown0[0x19c];
     float unknown19c; /* +0x19c */
 };
 
-struct List0581abf8;   /* derived name */
-struct Object0080fb80; /* derived name: the callback's object */
-
 extern Object05938c40 *D_5938c40;
-extern List0581abf8 *D_581abf8;
+extern Type00503fb0 *D_581abf8;
 
-int FUN_0080fb80(Object0080fb80 *entry, const float *value); /* derived name */
-void FUN_00cb8490(List0581abf8 *list, int (*callback)(Object0080fb80 *entry, const float *value),
-                  const float *value); /* derived name */
+int FUN_0080fb80(Object016b9108 *object, void *argument); /* derived name */
 
 void FUN_0133fac0() /* derived name */
 {

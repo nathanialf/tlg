@@ -33,21 +33,7 @@ extern const char D_15b37d4[]; /* "Lua unknown error" */
 /* derived name: Lua's lua_pcall (FUN_00d95600, its body not written) */
 int FUN_00d95600(lua_State *s, int nargs, int nresults, int errfunc);
 
-/* derived name: Lua's lua_settop, as leaf_00ad11a0.cpp has it: nil pushed
- * up to the frame's base plus the index, which becomes the top; a negative
- * index counts from the top */
-static inline void setTopAt(lua_State *state, int index)
-{
-    HksObject *top = state->top;
-    if (index >= 0) {
-        HksObject *newTop = state->base + index;
-        for (; top < newTop; ++top)
-            top->type = 0;
-        state->top = newTop;
-    } else {
-        state->top = top + (index + 1);
-    }
-}
+void lua_settop(lua_State *L, int index); /* hks_lua_settop.cpp */
 
 /* derived name: whether the stack's top value is a function (tags 9 and
  * 10; false for an empty frame), as leaf_00ad11a0.cpp has it */
@@ -67,11 +53,11 @@ static inline bool topIsFunction(lua_State *state)
  * result; a failed call's message logged ("Lua unknown error" when it reads
  * as no string); the stack's top is put back to where it was. The thread is
  * read without a test for none. Called from FUN_008bfc30 and FUN_008b7080. */
-// NONMATCHING: 70/176, 622 bytes against 638 (round 1093D, 2 compiles): the callback's name pushed in
-// each arm (the base's tail-merged `mov rdi, rbx; call`; a ternary gives a cmov and `lea rdx, [rax*4+0x1f]`).
-// Left: the system's boolean, which the base branches on (`test cl, cl`, 1 or 0 stored at +8 in each arm, the
-// tag 1 shared), here a `movzx` store; registers follow (the count kept in r13 here as in the base, the
-// pushed object at rsi for rax). Lead: the source of a branch on a bool argument at a push.
+// NONMATCHING: 638 bytes as the base, registers and spill slots only (round 2156B, 2 compiles; the value pushed
+// as true or false in two arms, `mov [rax+8], 1` and `0` at 0x8bffde and 0x8c0108). Left: the not-a-function
+// test's slot in rax (0x8c007a) where the build has rsi, the globals' tag and value in r15 and r12, and the two
+// strings read into rdi and copied to r15 only where they are not null (0x8c0099, 0x8c00ec): FUN_008ee400
+// (leaf_008e0cb0.cpp) has the same three
 void FUN_008bffb0(const char *name, bool value, bool system, const char *string,
                   int flag) /* derived name */
 {
@@ -89,10 +75,14 @@ void FUN_008bffb0(const char *name, bool value, bool system, const char *string,
     state->top = slot + 1;
     if (topIsFunction(state)) {
         pushString(state, name);
-        if (system)
-            pushBoolean(state, value);
-        else
+        if (system) {
+            if (value)
+                pushBoolean(state, true);
+            else
+                pushBoolean(state, false);
+        } else {
             pushString(state, string);
+        }
         pushBoolean(state, flag != 0);
         if (FUN_00d95600(state, 3, 0, 0)) {
             HksObject *value = state->top - 1;
@@ -101,6 +91,6 @@ void FUN_008bffb0(const char *name, bool value, bool system, const char *string,
             FUN_00c831d0(state, D_15b37e6, error ? error : D_15b37d4);
         }
     }
-    setTopAt(state, top);
+    lua_settop(state, top);
     D_5938c40->functions->mutex.unlock();
 }

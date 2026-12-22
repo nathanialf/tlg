@@ -3,10 +3,9 @@
 
 #include "tlg_game_log.h"
 #include "tlg_game_mutex.h"
+#include "tlg_game_task00c3e720.h"
 #include "tlg_hks.h"
 #include "tlg_hks_string.h"
-
-class Object013a6a50; /* derived name: leaf_013a5560.cpp */
 
 /* the script VM's thread the game's functions run on and the script
  * functions' registry (+0x40 of the game), as leaf_00ad11a0.cpp has them,
@@ -66,8 +65,8 @@ static inline bool topIsFunction(lua_State *state)
     return type == 9 || type == 10;
 }
 
-/* FUN_013a64a0: a slot of the vtables whose slot 0 is Object013a6a50's
- * destructor (its pointer at 0x16d1068): under the script functions' lock,
+/* FUN_013a64a0: slot 5 of "LuaTickTask" (vtable 0x16d1030, its address at
+ * 0x16d1068), the task's own: under the script functions' lock,
  * the script's global "Tick" called with the game's values at +0x19c and
  * +0x194 (a failed call's message logged, "Lua unknown error" when it reads
  * as no string), the word at +0x7128 set around it when bit 3 of the flags
@@ -83,7 +82,7 @@ static inline bool topIsFunction(lua_State *state)
 // written the other way round (pop first) gives 509 bytes; `hksi_lua_type(..., -1) == 6` tests tag 6
 // too (bt 0x640), not the base's 9/10. Lead: the edge weights of the pop block (two predecessors).
 // The log's unused first argument (`mov rdi, rbx`) is module-only (leaf_00c831d0.cpp).
-void FUN_013a64a0(Object013a6a50 *) /* derived name */
+void Object016d1030::slot5()
 {
     ScriptFunctions05938c40 *functions = D_5938c40->functions;
     MutexLock013847e0 lock(functions->mutex);

@@ -7,10 +7,23 @@
 #include "tlg_game_creation.h"
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
+#include "tlg_game_object013d35e0.h"
 #include "tlg_game_object016c81c0.h"
 #include "tlg_game_object016cae70.h"
 
 class Object016aa4d0; /* tlg_game_object016aa4d0.h */
+
+/* derived names: the kind of pool the class below refers to, and the class of
+ * the objects its array at +0xb0 holds: nothing of them is traced but their
+ * bases. The destructor tears that array down in line, an instantiation of
+ * its own (0x507cb3 to 0x507db2), beside the calls of the shared 0x134f620 */
+class Pool016aad50 : public Object016a76f8 /* derived name */
+{
+};
+
+class Item016aad50_b0 : public Object016b9108 /* derived name */
+{
+};
 
 /* derived names: the class whose vtable is at 0x16aad50
  * (config/vtables.derived.base.txt, stored by FUN_005073e0 FUN_005077d0), 0x190 bytes
@@ -19,7 +32,8 @@ class Object016aa4d0; /* tlg_game_object016aa4d0.h */
  * with the colour 0xffffffff, group 0 and id 0). The fields named are the
  * type registration's (the field records before the FUN_00cbb0e0 call that
  * registers FUN_00507280: kind 0x0c at +0x98, kind 4 at +0xcc, kind 0 at
- * +0x184). The destructor (0x5077d0, not written) releases the arrays at
+ * +0x184). The destructor (0x5077d0) gives the pool
+ * at +0x188 up, clears each navigation point under their lock, then releases the arrays at
  * +0x98, +0x118, +0x138 and +0x150 with 0x134f620, the references of the
  * one at +0xb0 in line, frees the blocks of +0xd8, +0xf8 and +0x168 with no
  * pass over them, and drops the references at +0x110 and +0x188. It is the
@@ -36,7 +50,7 @@ class Object016aad50 : public Object016c81c0 /* derived name */
     virtual ~Object016aad50();
 
     Array01343a80<Ref00503fb0<Object016b9108>> SmallAnimalNaviPoint; /* +0x98 */
-    Array01343a80<Ref00503fb0<Object016b9108>> refsb0;               /* +0xb0 */
+    Array01343a80<Ref00503fb0<Item016aad50_b0>> refsb0;              /* +0xb0 */
     int unknownc8;              /* +0xc8: 0 from the constructor */
     float condorInterrestRange; /* +0xcc: 4 from the constructor */
     int unknownd0;              /* +0xd0: 0 from the constructor */
@@ -59,7 +73,7 @@ class Object016aad50 : public Object016c81c0 /* derived name */
     Array01343a80<u32> array168;                         /* +0x168 */
     int unknown180;                                      /* +0x180: 0 from the constructor */
     int smallAnimalDebugDisp;                            /* +0x184: 0 from the constructor */
-    Ref00503fb0<Object016b9108> unknown188;              /* +0x188 */
+    PoolRef01343090<Pool016aad50> pool188;               /* +0x188 */
 };
 
 #endif

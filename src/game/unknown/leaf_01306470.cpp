@@ -14,25 +14,20 @@ void *FUN_0131e0c0(Gomalloc012fe750 *heap, u64 size, u64 alignment, u32 label); 
 void FUN_00f1a460(const char *format, ...);                                     /* derived name */
 void FUN_012fdf60(Gomalloc012fe750 *heap, int value);                           /* derived name */
 
-/* AllocateGarlicMemory (the report's name for the function, 0x15cc76c; the
- * method keeps its row's name until the row lands): a block of the
- * garlic heap at +0x100b8, tried 200 times; between two tries the device's
+/* AllocateGarlicMemory (the report's name for the function, 0x15cc76c;
+ * FUN_01305e90): a block of the garlic heap at +0x100b8, tried 200 times; between two tries the device's
  * mutex, which the caller holds, is let go for 50 ms with the flag at
  * +0x10234 set (the first failure reported, "wait for 10 secs"). The
  * allocations counted atomically at +0x10098 either way; when the heap has
  * none at the end, both heaps are dumped as AllocateOnionMemory does and
  * the check fails. */
-// NONMATCHING: 206/208 at 948 bytes in a module with anzu_assert.cpp, leaf_00b8a440.cpp and func_00b8a480.cpp (the
-// check's handler inlined there, as AllocateOnionMemory's; single-unit the report stays a call). Left: the last check's
-// `xor eax, eax` (the null returned) comes before its `int 0x41` in the base, after it here. Next: what puts the
-// return value's copy above the trap (the block the trap ends, read from a machine dump).
-void *JsDevice::FUN_01305e90(u32 size, u32 alignment, u32 label)
+void *JsDevice::AllocateGarlicMemory(u32 size, u32 alignment, u32 label)
 {
     void *p = nullptr;
     for (int retry = 0; retry < 200; ++retry) {
         p = FUN_0131e0c0(unknown100b8, size, alignment, label);
         if (p != nullptr) {
-            __sync_fetch_and_add(&garlicAllocations, 1);
+            __sync_fetch_and_add(&m_garlicAllocateCount, 1);
             return p;
         }
         garlicWaiting = true;
@@ -43,7 +38,7 @@ void *JsDevice::FUN_01305e90(u32 size, u32 alignment, u32 label)
         m_mutex.Lock();
         garlicWaiting = false;
     }
-    __sync_fetch_and_add(&garlicAllocations, 1);
+    __sync_fetch_and_add(&m_garlicAllocateCount, 1);
     puts("########## garlic ##########");
     FUN_012fdf60(unknown100b8, 1);
     puts("########## onion ##########");
@@ -60,7 +55,7 @@ void *JsDevice::FUN_01305e90(u32 size, u32 alignment, u32 label)
 void *JsDevice::AllocateOnionMemory(u32 size, u32 alignment, u32 label)
 {
     void *p = FUN_0131e0c0(unknown100e8, size, alignment, label);
-    __sync_fetch_and_add(&onionAllocations, 1);
+    __sync_fetch_and_add(&m_onionAllocateCount, 1);
     if (p == nullptr) {
         puts("########## garlic ##########");
         FUN_012fdf60(unknown100b8, 1);

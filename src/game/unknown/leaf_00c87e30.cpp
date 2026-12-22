@@ -4,29 +4,10 @@
 #include "tlg_game_array.h"
 #include "tlg_game_mutex.h"
 #include "tlg_game_name.h"
+#include "tlg_game_object01388080.h"
+#include "tlg_game_object016b89c8.h"
 #include "tlg_hks.h"
 #include "tlg_hks_string.h"
-
-/* the script VM's thread the game's functions run on and the script
- * functions' registry (+0x40 of the game), as leaf_00c89a10.cpp has them,
- * with the descriptions of the functions registered at +0x7110 */
-struct ScriptThread00ad4580 { /* derived name */
-    u8 unknown0[0x8];
-    lua_State *state; /* +0x8 */
-};
-
-struct ScriptFunctions05938c40 { /* derived name */
-    u8 unknown0[0x8];
-    Mutex013847e0 mutex;          /* +0x8 */
-    ScriptThread00ad4580 *thread; /* +0x20 */
-    u8 unknown28[0x70e8];
-    Array05943280<Name> descriptions; /* +0x7110 */
-
-    lua_State *state() const /* derived name */
-    {
-        return thread ? thread->state : 0;
-    }
-};
 
 /* derived name: the closure of a C function with a name pushed (its body
  * not written; the arguments after the name are zeros at this site) */
@@ -73,12 +54,7 @@ static inline void lua_setglobal(lua_State *s, const char *name)
 /* FUN_00c87e30: a C function registered as a script global under its name
  * under the registry's lock, and its description, when there is one, kept
  * as a name; returns 1. derived name */
-// NONMATCHING: 692 bytes for 690, the structure the base's (the thread read again after the
-// push, the description's name appended in line): the base keeps the description in r15 and
-// spills the mutex's address ([rbp-0x48], read for the lock and the unlock); the build spills the
-// description and keeps the mutex in r15, moving it to r14 after the store. Next: what makes the
-// description's range the heavier one in the base.
-int FUN_00c87e30(ScriptFunctions05938c40 *functions, const char *name, int (*function)(lua_State *),
+int FUN_00c87e30(Object016b89c8 *functions, const char *name, int (*function)(lua_State *),
                  const char *description)
 {
     MutexLock013847e0 lock(functions->mutex);

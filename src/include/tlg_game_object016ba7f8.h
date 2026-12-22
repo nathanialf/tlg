@@ -58,9 +58,16 @@ class Object016ba7f8 : public Object01343880, public Base016d2068 /* derived nam
     void *unknown58;                              /* +0x58 */
     Name xfade;                                   /* +0x60: registered */
     int xfadeIdx;                                 /* +0x64: registered */
-    void *unknown68;                              /* +0x68 */
-    Ref00503fb0<Object016b9108> Sound;            /* +0x70: registered */
-    Name soundFx;                                 /* +0x78: registered */
+
+  public:
+    /* +0x68: 1 from Object016b67f0's slot 9 before it gives the emitter up
+     * (`mov dword [rax+0x68], 1` at 0xb515b8) */
+    int unknown68;
+
+  private:
+    int unknown6c;                     /* +0x6c: zero from the constructor */
+    Ref00503fb0<Object016b9108> Sound; /* +0x70: registered */
+    Name soundFx;                      /* +0x78: registered */
 
   public:
     /* +0x7c: registered; the derived class's slot 7 (FUN_00b4b730) puts
@@ -120,7 +127,11 @@ class Object016ba7f8 : public Object01343880, public Base016d2068 /* derived nam
     Float4 direction; /* +0x140: registered */
     int unknown150;   /* +0x150 */
     u8 unknown154[0x1c];
-    Name parent_orgName;     /* +0x170: registered */
+
+  public:
+    Name parent_orgName; /* +0x170: registered */
+
+  private:
     int mute;                /* +0x174: registered */
     float darkness_distance; /* +0x178: registered */
     int category_id;         /* +0x17c: registered */

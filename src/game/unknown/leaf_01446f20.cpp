@@ -15,7 +15,6 @@ struct Object01446f20 { /* derived name */
 /* derived name: the object's name made from its two ints, "first:second" */
 void FUN_01446f20(Object01446f20 *self) /* derived name */
 {
-    String01331840 text;
-    FUN_01331840(&text, "%d:%d", self->unknown14, self->unknown18);
+    String01331840 text("%d:%d", self->unknown14, self->unknown18);
     self->name54 = Name(text);
 }

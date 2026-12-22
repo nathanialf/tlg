@@ -5,9 +5,6 @@
  * type at 0x5833be8 handed to the world (FUN_01370460), the components
  * scanned under the reader count, then slot 47 with 0: the destructor's
  * body without the teardown */
-// NONMATCHING: 87/89 in a probe with func_00503fb0.cpp, one residual: the base calls slot 47 and returns
-// (`call [rax+0x178]; ...; ret`), here a tail jump: the destructor's class (leaf_00b4a0f0.cpp; cookbook 2126):
-// in the base the scan's `next` escaped into an out-of-line nextComponent when stage 1 marked tail calls
 void Object016b62b0::slot9()
 {
     unsigned next = 0;

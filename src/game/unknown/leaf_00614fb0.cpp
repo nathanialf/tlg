@@ -118,8 +118,7 @@ void FUN_00612220(Camera00614fb0 *camera, int level, const char *format, ...)
     if (vsnprintf(message, sizeof message - 1, format, args) < 0)
         message[sizeof message - 1] = 0;
     va_end(args);
-    String01331840 text;
-    FUN_01331840(&text, "CameraManager.AddMsg:%s:%d", message, level);
+    String01331840 text("CameraManager.AddMsg:%s:%d", message, level);
     const Name name(text);
     new (camera->names.append()) Name(name);
 }

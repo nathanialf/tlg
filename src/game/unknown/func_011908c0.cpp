@@ -8,6 +8,7 @@
 #include "tlg_libc.h"
 #include "tlg_game_matrix010c25d0.h"
 #include "tlg_game_object00774560.h"
+#include "tlg_game_reach013ff4e0.h"
 
 /* derived names: FUN_011908c0 is this file's static initializer. It builds
  * the vector constants of tlg_game_vector.h into the file's own copies
@@ -230,6 +231,85 @@ Frame016c1128 Object016d6298::slot5(float t, const Frame016c1128 &from, const Fr
     result.unknown0.z = z;
     result.unknown10.xyzw = slerp(a.unknown10.xyzw, b.unknown10.xyzw, 1.0f - turnWeight);
     return result;
+}
+
+/* slot 7, FUN_01455350: FUN_013ff4e0's body (func_0108cf60.cpp) */
+void Object016d62e8::slot7(const Frame016c1128 &target)
+{
+    const Float4A &goal = target.unknown0;                          /* derived name */
+    const Float4A &root = entries.at(unknowne8).frames[1].unknown0; /* derived name */
+    Float4 toEnd(relativeTo(entries.at(unknowne8).frames[3].unknown0, root.x, root.y,
+                            root.z));                                         /* derived name */
+    Float4 toGoal(goal.x - root.x, goal.y - root.y, goal.z - root.z, goal.w); /* derived name */
+    const float endLength = sqrtf(lengthSquared(toEnd.x, toEnd.y, toEnd.z));
+    const float goalLength = sqrtf(lengthSquared(toGoal.x, toGoal.y, toGoal.z));
+    if (endLength > 1e-10f) {
+        const float scale = 1.0f / endLength;
+        const float x = scale * toEnd.x, y = scale * toEnd.y, z = scale * toEnd.z;
+        toEnd.x = x;
+        toEnd.y = y;
+        toEnd.z = z;
+    }
+    if (goalLength > 1e-10f) {
+        const float scale = 1.0f / goalLength;
+        const float x = scale * toGoal.x, y = scale * toGoal.y, z = scale * toGoal.z;
+        toGoal.x = x;
+        toGoal.y = y;
+        toGoal.z = z;
+    }
+    const float stretch = endLength <= 1e-10f ? 1.0f : goalLength / endLength; /* derived name */
+    {
+        Float4A turn;
+        FUN_01401f60(&turn, &toEnd, toGoal);
+        FUN_013cf1d0(&entries.at(unknowne8).frames[1].unknown10.xyzw, turn);
+        takeOff(entries.at(unknowne8).frames[2].unknown0, entries.at(unknowne8).frames[1].unknown0);
+        turnBy(entries.at(unknowne8).frames[2].unknown0, turn);
+        scaleBy(entries.at(unknowne8).frames[2].unknown0, stretch);
+        putOn(entries.at(unknowne8).frames[2].unknown0, entries.at(unknowne8).frames[1].unknown0);
+        FUN_013cf1d0(&entries.at(unknowne8).frames[2].unknown10.xyzw, turn);
+    }
+    FUN_01455d80(entries.at(unknowne8).frames, 2, goal);
+    Frame016c1128 &middle = entries.at(unknowne8).frames[2];      /* derived name */
+    const AxisValue01353470 along = axisX(middle.unknown10.xyzw); /* derived name */
+    const float backX = values80[4] * along.x, backY = values80[4] * along.y,
+                backZ = values80[4] * along.z; /* derived names */
+    middle.unknown0 = Float4A(goal.x - backX, goal.y - backY, goal.z - backZ, goal.w);
+    if (endLength > 1e-10f) {
+        const float part = (stretch - 1.0f) * 0.5f + 1.0f;                /* derived name */
+        const Float4A &first = entries.at(unknowne8).frames[1].unknown0;  /* derived name */
+        const Float4A &second = entries.at(unknowne8).frames[2].unknown0; /* derived name */
+        const Float4 start(first);                                        /* derived name */
+        const float dx = second.x - start.x, dy = second.y - start.y, dz = second.z - start.z;
+        const float x = dx * part, y = dy * part, z = dz * part;
+        Float4 toPole;                                                           /* derived name */
+        const Float4A stretched(first.x + x, first.y + y, first.z + z, first.w); /* derived name */
+        const Float4 origin(goal);                                               /* derived name */
+        toPole = direction(origin, stretched);
+        Float4 toMiddle(second.x - goal.x, second.y - goal.y, second.z - goal.z,
+                        second.w); /* derived name */
+        makeUnit(toMiddle);
+        const Float4 from(toMiddle); /* derived name */
+        const float cosine = toPole.x * from.x + toPole.y * from.y + toPole.z * from.z;
+        const float angle =
+            acosf(cosine < -1.0f ? -1.0f : (cosine < 1.0f ? cosine : 1.0f)) * 57.295776f;
+        Float4A bend; /* derived name */
+        if (angle > 12.0f) {
+            const float eased = softLimit01403bc0(angle, 12.0f, 20.0f); /* derived name */
+            FUN_01401f60(&bend, &from, toPole);
+            bend = scaledTurn(bend, eased / angle);
+            toPole = turned(bend, toMiddle);
+        }
+        const Float4A swung(toPole);                           /* derived name */
+        Frame016c1128 &bent = entries.at(unknowne8).frames[2]; /* derived name */
+        const float outX = values80[4] * swung.x, outY = values80[4] * swung.y,
+                    outZ = values80[4] * swung.z; /* derived names */
+        bent.unknown0 = Float4A(goal.x + outX, goal.y + outY, goal.z + outZ, goal.w);
+        const AxisValue01353470 axis = axisX(entries.at(unknowne8).frames[2].unknown10.xyzw);
+        FUN_01401f60(&bend, &axis, reversed(swung));
+        FUN_013cf1d0(&entries.at(unknowne8).frames[2].unknown10.xyzw, bend);
+    }
+    FUN_01455d80(entries.at(unknowne8).frames, 1, entries.at(unknowne8).frames[2].unknown0);
+    setFrame(entries.at(unknowne8).frames[3], target);
 }
 
 /* slot 9, FUN_01457f70: FUN_01401a00's body (func_0108cf60.cpp) with this file's VECTOR_W */

@@ -1,4 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_object00d6eeb0.h"
 #include "tlg_game_object016b8b70.h"
 #include "tlg_game_object016bda38.h"
 
@@ -48,14 +49,14 @@ Object016b8b70::Object016b8b70(const Name &name) : Object016ba268(name), unknown
     unknownd4[2] = 0.0f;
     unknownd4[3] = 0.0f;
     unknowne4 = 0;
-    unknown158[0] = 0.0f;
-    unknown158[1] = 0.0f;
-    unknown158[2] = 0.0f;
-    unknown158[3] = 0.0f;
+    blendType = 0;
+    renderPass = 0;
+    renderPriority = 0;
+    shaderFlags = 0;
     unknown168 = 0;
-    values178.clear();
-    references190.clear();
-    unknown170 = 1;
+    customParamArray.clear();
+    customTextures.clear();
+    customTextureUsage = 1;
     weight1a8.index = -1;
     weight1a8.weight = 1.0f;
     weight1b0.index = -1;
@@ -65,7 +66,7 @@ Object016b8b70::Object016b8b70(const Name &name) : Object016ba268(name), unknown
     unknown1c0 = 0.04f;
     unknown1c4 = 1.0f;
     unknown1c8 = 1.0f;
-    unknown1d0 = 0;
+    compiled = 0;
     unknown1e4 = 0;
 }
 

@@ -15,8 +15,7 @@ int FUN_001b0f50(lua_State *state) /* derived name */
     u32 length = strlen(string);
     for (u32 i = 0; i < length; ++i)
         hash = (hash ^ string[i]) * 0x1000193;
-    String01331840 text;
-    FUN_01331840(&text, "%08x", hash);
+    String01331840 text("%08x", hash);
     pushString(state, text.text);
     return 1;
 }

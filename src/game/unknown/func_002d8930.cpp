@@ -11,11 +11,7 @@ struct Named002d8930 { /* derived name */
  * handle's name, the target and the value (0x2d89d7 to 0x2d8a28); 0 for a
  * null target or an empty handle, 1 once queued or dropped (an int: `xor
  * ebx, ebx`, `mov ebx, 1`, `mov eax, ebx`); the queue is read before the
- * name is copied (0x2d895b) (derived name)
- * NONMATCHING (round 609C): the base keeps the value in r14 from the entry
- * and the lock's address in a stack slot, this build the reverse; at the
- * lock (0x2d8a19) stock 3.7.1 takes `mov esi, r15d` before the store at
- * 0x2d89f9 where the base stores first. */
+ * name is copied (0x2d895b) (derived name) */
 int FUN_002d8930(Named002d8930 **handle, void *target, int value) /* derived name */
 {
     int queued = 0;

@@ -52,6 +52,11 @@ class Object016a7ea8 : public Object016b85e0 /* derived name */
   public:
     Object016a7ea8(const Name &name); /* 0x2ae3c0, its row named after it (D15) */
     virtual ~Object016a7ea8();
+    /* slot 7, FUN_002af320, and slot 8, FUN_002af5f0 (leaf_002af5f0.cpp): the
+     * volume entered in the volume entity it is a child of, and taken out
+     * again */
+    virtual void FUN_00c59010();
+    virtual void slot8(); /* derived name */
 
     /* the marker's events "Marker.%s.enter" and "Marker.%s.leave" for the
      * name at +0x29c linked to the reference (FUN_00c633b0), the name kept
@@ -72,6 +77,16 @@ class Object016a7ea8 : public Object016b85e0 /* derived name */
         Name first;             /* +0x0 */
         Name second;            /* +0x4 */
         Object016b9108 *object; /* +0x8: the object whose name is `second` (FUN_002afe60) */
+    };
+
+    /* derived name: a point of a path of the array at +0x328, 0x50 bytes
+     * (FUN_002d9720: `lea rsi, [rsi+rsi*4]; shl rsi, 4`, the kind compared
+     * with 1 and the position copied) */
+    struct PathPoint {
+        Float4A position; /* +0x0 */
+        u8 unknown10[0x34];
+        int kind; /* +0x44 */
+        u8 unknown48[0x8];
     };
 
     /* FUN_002afe60: the entry of the object an event names taken out
@@ -135,9 +150,14 @@ class Object016a7ea8 : public Object016b85e0 /* derived name */
   private:
     Array05943280<Name> names2f0; /* +0x2f0 */
     Object0134f620 references308; /* +0x308 */
-    Name name320;                 /* +0x320 */
-    u8 unknown324[0x4];
-    Array05943280<Array05943280<u32>> arrays328; /* +0x328: elements' values not traced */
+
+  public:
+    /* +0x320, +0x328: read by FUN_002d9720: the volume of mode 2 named here,
+     * and its paths */
+    Name name320;
+    Array05943280<Array05943280<PathPoint>> arrays328;
+
+  private:
     u8 unknown340[0x10];
     Object0134f620 references350; /* +0x350 */
     Array05943280<u32> values368; /* +0x368: elements not traced */

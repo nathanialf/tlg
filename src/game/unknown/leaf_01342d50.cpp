@@ -4,24 +4,19 @@
 
 /* derived names: as FUN_0133f330 (leaf_0133f330.cpp): unless the float at
  * +0x19c of the object the pointer at 0x5938c40 holds is below 0.00001, hands
- * it by address to FUN_00422b60 for each entry of the list the pointer at
+ * it by address to FUN_00422b60 for each object of the type the pointer at
  * 0x57d3a90 holds (FUN_00cb8490),
  * under the recursive lock of the object at 0x5945a38. Its parameters, if
- * any, are not read; the list's entries are not traced. */
+ * any, are not read. */
 struct Object05938c40 { /* derived name */
     u8 unknown0[0x19c];
     float unknown19c; /* +0x19c */
 };
 
-struct List057d3a90;   /* derived name */
-struct Object00422b60; /* derived name: the callback's object */
-
 extern Object05938c40 *D_5938c40;
-extern List057d3a90 *D_57d3a90;
+extern Type00503fb0 *D_57d3a90;
 
-int FUN_00422b60(Object00422b60 *self); /* derived name */
-void FUN_00cb8490(List057d3a90 *list, int (*callback)(Object00422b60 *self),
-                  const float *value); /* derived name */
+int FUN_00422b60(Object016b9108 *object, void *argument); /* derived name */
 
 void FUN_01342d50() /* derived name */
 {

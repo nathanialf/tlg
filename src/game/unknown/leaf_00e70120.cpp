@@ -4,12 +4,6 @@
 #include "tlg_hks_string.h"
 #include "tlg_game_array01343a80.h"
 
-static inline const char *patternIn(String01331840 *path, const char *directory)
-{
-    FUN_01331840(path, "%s//*", directory);
-    return path->text;
-}
-
 /* FUN_00e70120: the script's "EnumerateDataFiles" (the name FUN_00e705b0
  * registers it under): a new table of the names of the files in the data
  * directory, stored from the index 1. derived name */
@@ -24,10 +18,10 @@ int FUN_00e70120(lua_State *state) /* derived name */
 {
     Source00e70120 *source = D_5938c40->unknown38->unknownB8;
     void *unknown = source ? source->slot2() : 0;
-    String01331840 path;
     Array002e2940<Entry00e70120> entries;
-    D_5938c40->files->list(patternIn(&path, D_17ac870[D_5938c40->unknownE8->name90.index].string0),
-                           1, &entries, unknown);
+    D_5938c40->files->list(
+        String01331840("%s//*", D_17ac870[D_5938c40->unknownE8->name90.index].string0).text, 1,
+        &entries, unknown);
     FUN_00d91880(state, 1, 0);
     int index = 1;
     const int table = argumentCount(state);

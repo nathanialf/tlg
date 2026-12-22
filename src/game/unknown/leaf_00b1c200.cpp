@@ -5,10 +5,12 @@
 #include "tlg_game_array01343a80.h"
 #include "tlg_game_block.h"
 #include "tlg_game_creation.h"
+#include "tlg_game_entry008e3780.h"
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object0134f620.h"
 #include "tlg_game_object016b9108.h"
+#include "tlg_game_target004ad600.h"
 
 /* derived names: the class whose vtable is at 0x16b4e70
  * (config/vtables.derived.base.txt, stored by FUN_00b1bff0 FUN_00b1c200):
@@ -17,7 +19,7 @@
  * Its destructor FUN_00b1c200 releases the members, last first, and ends
  * with Object016b9108's (the vtable 0x16b9108 stored, the Names at +0x10 and
  * +0xc released). Slots 7 (0xb1d970) and 8 (0xb1dc60) are its own, slot 9
- * (0xb1c600) is new here; their bodies are not written. */
+ * (0xb1c600) is new here; the last two's bodies are not written. */
 class Object016b4e70 : public Object01343880 /* derived name */
 {
   public:
@@ -37,7 +39,9 @@ class Object016b4e70 : public Object01343880 /* derived name */
     virtual void slot8();
 
   private:
-    int unknown34;                                        /* +0x34 */
+    /* +0x34: 1 once slot 7 has entered the object in the manager's
+     * generators */
+    int unknown34;
     int unknown38;                                        /* +0x38 */
     int signal;                                           /* +0x3c */
     int skip;                                             /* +0x40 */
@@ -76,4 +80,19 @@ Object016b9108 *FUN_00b1bff0(void *, const Name &name)
     D_59458a4.lock();
     D_59458a8 = D_5832a88;
     return new (memory) Object016b4e70(name);
+}
+
+/* derived name: slot 7: an object not registered yet, while the record at
+ * +0x80 of the object at 0x57c9390 exists, is entered in the record's
+ * generators once (the record's registerGenerator) and marked registered
+ * (the twin of Object016aff88's, leaf_008b5da0.cpp) */
+void Object016b4e70::FUN_001af750()
+{
+    if (unknown34)
+        return;
+    Manager008e1020 *manager = D_57c9390->unknown80;
+    if (!manager)
+        return;
+    manager->registerGenerator(this);
+    unknown34 = 1;
 }

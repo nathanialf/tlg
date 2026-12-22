@@ -10,7 +10,7 @@ struct Object05938c40 { /* derived name: the object, seen from here */
 extern Object05938c40 *D_5938c40;
 
 /* slot 5: for each child, its children's slot 5 run with the int at +0x1a8
- * of the object at 0x5938c40 and the argument's first quad, noting whether
+ * of the object at 0x5938c40 and the argument's object, noting whether
  * any of them is on (the int at +0x48) and whether any is off; a child
  * none of whose children is on, or whose children are mixed while its bit 1
  * is set, gives 0; otherwise 1 when its bit 0 is set, else its own slot 5.
@@ -27,7 +27,7 @@ int Object016af078::slot5(Argument016cc130 *argument)
         int off = 0;
         for (unsigned j = 0; j < number; ++j) {
             static_cast<Child00869ec0 *>(references.at(j).get())
-                ->slot5(D_5938c40->unknown1a8, argument->unknown0);
+                ->slot5(D_5938c40->unknown1a8, argument->object);
             if (static_cast<Child00869ec0 *>(references.at(j).get())->unknown48)
                 on = 1;
             else

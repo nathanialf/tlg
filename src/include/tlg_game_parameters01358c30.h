@@ -47,9 +47,13 @@ struct Parameter01358c30 { /* derived name */
  * F32, S32, Bool): an entry of kind F32 keeps its value at +0x20 (1.0f and
  * 0.5f, FUN_005b2010), one of kind S32 at +0x24 (FUN_0057c6a0). The four
  * lanes at +0x10 are a copy of the unit's VECTOR_W in every entry. The
- * constructor is in tlg_game_value016cb108.h, which sees that constant. */
+ * constructors (no value; an S32, an F32, a Bool) are in
+ * tlg_game_value016cb108.h, which sees that constant. */
 struct Value016cb108 { /* derived name */
+    Value016cb108();
     Value016cb108(int value);
+    Value016cb108(float value);
+    Value016cb108(bool value);
 
     Float4A vector;   /* +0x0 */
     Float4A rotation; /* +0x10 */

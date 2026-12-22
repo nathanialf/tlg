@@ -6,15 +6,15 @@
  * (config/vtables.derived.base.txt): its base's constructor FUN_014068b0 (its
  * row named for it, D15) with 6, which stores the same vtable (the base's
  * and the class's identical, one copy kept by the linker); then
- * the vtable, the int at +0x64 zeroed and the 300 words at +0x70 in a loop
+ * the vtable, the int at +0x64 zeroed and the 300 floats at +0x70 in a loop
  * (LoopIdiom makes it a memset after TailCallElim has run, so the call is
  * not a tail call). The vtable's first two slots are not destructors.
  * The fields' meaning is not traced. */
 
 NOINLINE Object01406b30::Object01406b30() : Object014068b0(6)
 {
-    unknown64 = 0;
+    side = 0;
     for (int i = 0; i < 300; ++i) {
-        unknown70[i] = 0;
+        offsets[i] = 0.0f;
     }
 }

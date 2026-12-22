@@ -25,16 +25,10 @@ struct Values006dddf0 {   /* derived name */
 /* derived names: every value of the table that is not above zero is
  * negated, every value above zero (or not a number) is taken out by its
  * name (the name copied first, the table read again for each removal) */
-// NONMATCHING: 523 bytes against 538, every block in the base's order; the iterator's first walk
-// of the buckets (its constructor) comes out indexed (`mov eax, ebx; mov r13, [rsi+rax*8]`)
-// where the base walks a pointer from the table (`mov rax, r8; ... add rax, 8`, LSR's other
-// formula, as the walk in next() has in both) and clears the entry first (`xor r13d, r13d`);
-// then registers only (the entry and its predecessor r14/r15 swapped, the name table's address
-// r8 against rsi)
 void FUN_006dddf0(Values006dddf0 *self) /* derived name */
 {
-    Table006ddc30::Iterator it(*self->table);
     Name name;
+    Table006ddc30::Iterator it(*self->table);
     while (Entry006ddc30 *entry = it.next()) {
         name = entry->name;
         if (entry->value <= 0.0f)

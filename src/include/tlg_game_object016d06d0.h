@@ -23,8 +23,9 @@ class Object016d06d0 : public Object016b9108 /* derived name */
   public:
     Object016d06d0(const Name &name); /* FUN_00c24000 */
 
+    Name path; /* +0x24: registered; released by the destructor (`mov eax, [rbx+0x24]; shl 5`) */
+
   private:
-    Name name24;   /* +0x24: released by the destructor (`mov eax, [rbx+0x24]; shl 5`) */
     int unknown28; /* +0x28: zero from the constructor's body; not traced */
     u8 unknown2c[0x4];
     int unknown30; /* +0x30: zero from the constructor's body, before +0x28; not traced */

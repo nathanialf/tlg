@@ -100,7 +100,7 @@ static inline float softLimit01403bc0(float value, float limit, float end)
             }
             float t2 = t * t;
             float t3 = t2 * t;
-            float points = (2.0f * t3 - 3.0f * t2 + 1.0f) * p0 + t2 * (3.0f - 2.0f * t) * p1;
+            float points = (2.0f * t3 - 3.0f * t2 + 1.0f) * p0 + (3.0f * t2 - 2.0f * t3) * p1;
             float tangents = (t3 - 2.0f * t2 + t) * m0 + (t3 - t2) * m1;
             curve = points + tangents;
         }

@@ -4,9 +4,9 @@
 
 /* derived names: as FUN_0133f330 (leaf_0133f330.cpp): hands the int at +0x1a8 of
  * the object the pointer at 0x5938c40 holds by address to FUN_00a2e930 for
- * each entry of the list the pointer at 0x5827328 holds (FUN_00cb8490),
+ * each object of the type the pointer at 0x5827328 holds (FUN_00cb8490),
  * under the recursive lock of the object at 0x5945a38. Its parameters, if
- * any, are not read; the list's entries are not traced. */
+ * any, are not read. */
 struct Object05938c40 { /* derived name */
     u8 unknown0[0x19c];
     float unknown19c; /* +0x19c: FUN_0133f330's */
@@ -14,15 +14,10 @@ struct Object05938c40 { /* derived name */
     int unknown1a8; /* +0x1a8 */
 };
 
-struct List05827328;   /* derived name */
-struct Holder00a2e930; /* derived name: the callback's object */
-
 extern Object05938c40 *D_5938c40;
-extern List05827328 *D_5827328;
+extern Type00503fb0 *D_5827328;
 
-int FUN_00a2e930(Holder00a2e930 *self, const int *event); /* derived name */
-void FUN_00cb8490(List05827328 *list, int (*callback)(Holder00a2e930 *self, const int *event),
-                  const int *value); /* derived name */
+int FUN_00a2e930(Object016b9108 *object, void *argument); /* derived name */
 
 void FUN_01331f60() /* derived name */
 {

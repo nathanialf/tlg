@@ -75,13 +75,12 @@ static const float kMaximumZValue = 16383.0f; /* derived name */
 void FUN_0131d690(CommandBuffer01496a80 *buffer, const DepthRenderTarget01499280 *target,
                   Htile0131d690 htile);
 
-/* derived name: the target's tiles cleared to one depth (from FUN_01310920
+/* ClearHtileSurface (the reports' name for the function, 0x15cd5a4;
+ * FUN_0131cc50): the target's tiles cleared to one depth (from FUN_01310920
  * at 0x1311178 and 0x1311362): bit 29 of the stencil word disables the
  * stencil's tiles (JsDeviceContext.cpp:287 to 298) */
-// NONMATCHING: 75/87, same size: in the second report of each arm the base reloads the spilled double
-// (`vmovsd xmm0, [rbp-0x30]`) first, before the format's lea and the other arguments; this build reloads it last.
-void FUN_0131cc50(CommandBuffer01496a80 *buffer, const DepthRenderTarget01499280 *target,
-                  float depth)
+void ClearHtileSurface(CommandBuffer01496a80 *buffer, const DepthRenderTarget01499280 *target,
+                       float depth)
 {
     Htile0131d690 htile;
     htile.asInt = 0;

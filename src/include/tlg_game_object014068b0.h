@@ -10,6 +10,7 @@
 #include "tlg_math.h"
 #include "tlg_game_array01343a80.h"
 #include "tlg_game_frame.h"
+#include "tlg_game_placeframe.h"
 #include "tlg_game_rows01406e50.h"
 
 /* derived names: a pose of the model the object reads, 0x40 bytes: a
@@ -55,10 +56,127 @@ struct Model014068b0 { /* derived name */
     Pose014068b0 *poses; /* +0x140 */
 };
 
+/* derived names: one side's amounts, 0x38 bytes, by which the classes over
+ * the base scale their offsets (FUN_01408b10 to FUN_0140bda0) */
+struct Side014068b0 { /* derived name */
+    u8 unknown0[0x8];
+    float amounts[12]; /* +0x8 */
+};
+
 struct Owner014068b0 { /* derived name */
     u8 unknown0[0x8];
     Model014068b0 *model; /* +0x8 */
+    u8 unknown10[0xc0];
+    Side014068b0 sides[2]; /* +0xd0 */
+    float amount140;       /* +0x140 */
+    u8 unknown144[0x28];
+    float amount16c; /* +0x16c */
 };
+
+/* derived names: a vector's x, y and z moved by an amount of another: the
+ * three sums made before any is stored, so the next term finds z where the
+ * last store left it and x and y in memory (FUN_01409bf0: z's sums hold their
+ * operands the other way round, 0x1409cde and 0x1409daf) */
+inline void addScaled(Float4A &sum, float amount, const Float4Data &by) /* derived name */
+{
+    const float dx = amount * by.x;
+    const float dy = amount * by.y;
+    const float dz = amount * by.z;
+    const float x = sum.x + dx;
+    const float y = sum.y + dy;
+    const float z = sum.z + dz;
+    sum.x = x;
+    sum.y = y;
+    sum.z = z;
+}
+
+/* derived names: the same on three floats */
+inline void addScaled(float &x, float &y, float &z, float amount,
+                      const Float4Data &by) /* derived name */
+{
+    const float dx = amount * by.x;
+    const float dy = amount * by.y;
+    const float dz = amount * by.z;
+    x += dx;
+    y += dy;
+    z += dz;
+}
+
+/* derived names: x, y and z by an amount, by value (FUN_01409390) */
+inline Float4A scaled(const Float4Data &by, float amount) /* derived name */
+{
+    return Float4A(amount * by.x, amount * by.y, amount * by.z, 0.0f);
+}
+
+/* derived names: x, y and z added, the three sums made before any is stored */
+inline void add(Float4A &sum, const Float4A &by) /* derived name */
+{
+    const float x = sum.x + by.x;
+    const float y = sum.y + by.y;
+    const float z = sum.z + by.z;
+    sum.x = x;
+    sum.y = y;
+    sum.z = z;
+}
+
+/* derived names: the same on the plain data (Float4A::data()): FUN_01408b10,
+ * FUN_01409850 and FUN_0140b920, whose last join stores each of the angles'
+ * sums where it is made and has the three before the position's (0x1408e57,
+ * 0x1409a6b, 0x140bbfd); in FUN_01409390 the third follows them (0x14096ef) */
+inline void add(Float4Data &sum, const Float4Data &by) /* derived name */
+{
+    const float x = sum.x + by.x;
+    const float y = sum.y + by.y;
+    const float z = sum.z + by.z;
+    sum.x = x;
+    sum.y = y;
+    sum.z = z;
+}
+
+/* derived names: x, y and z part of the way from one vector to another, by
+ * value: the two weighted offsets added (FUN_01408b10) */
+inline Float4A blended(const Float4Data &from, const Float4Data &to, float t) /* derived name */
+{
+    Float4A sum = scaled(from, 1.0f - t);
+    add(sum.data(), scaled(to, t));
+    return sum;
+}
+
+/* derived names: the same by one of two vectors after the amount's sign, a
+ * negative amount made positive */
+inline void addSigned(float &x, float &y, float &z, float amount, const Float4Data &up,
+                      const Float4Data &down) /* derived name */
+{
+    if (amount >= 0.0f)
+        addScaled(x, y, z, amount, up);
+    else
+        addScaled(x, y, z, -amount, down);
+}
+
+/* derived names: a side's offsets: a position and three angles in degrees */
+struct Turn014068b0 {    /* derived name */
+    Float4Data position; /* +0x0 */
+    Float4Data angles;   /* +0x10 */
+};
+
+/* derived names: the offsets of FUN_0140bda0, one for each side */
+struct Reach014068b0 { /* derived name */
+    Turn014068b0 rest; /* +0x0: by the owner's amount at +0x16c */
+    Float4Data up;     /* +0x20 */
+    Float4Data down;   /* +0x30 */
+};
+
+/* derived names: the offsets of FUN_0140b920, one for each side: three
+ * amounts, each with a position and angles up and down */
+struct Swing014068b0 {       /* derived name */
+    Float4Data positionUp;   /* +0x0 */
+    Float4Data positionDown; /* +0x10 */
+    Float4Data anglesUp;     /* +0x20 */
+    Float4Data anglesDown;   /* +0x30 */
+};
+
+/* derived name: a rotation from three angles in degrees (func_00fc6c80.cpp) */
+void FUN_00fc6e40(Float4A *out, const Float4A *degrees); /* derived name */
 
 /* derived names: the base of the class whose vtable is at 0x16d5878
  * (FUN_01406b30, leaf_01406b30.cpp) and of the one at 0x16d5850: slot 0
@@ -124,6 +242,9 @@ class Object016d5850 : public Object014068b0 /* derived name */
   public:
     void FUN_01408960(); /* slot 2 */
 
+    /* FUN_0140b920 (func_010c30a0.cpp): a side's frame moved and turned */
+    void swingFrame(int bone, int side); /* derived name */
+
   private:
     u8 unknown64[0xc];
     Float4A unknown70; /* +0x70 */
@@ -167,7 +288,8 @@ class Object016d5850 : public Object014068b0 /* derived name */
     Rows01406e50 rows7b0;
     Rows01406e50 rows7e8;
     Rows01406e50 rows820;
-    u8 unknown858[0x188];
+    u8 unknown858[0x8];
+    Swing014068b0 swings[2][3]; /* +0x860: three for each side */
 };
 
 /* derived names: the same over Object0148c070, vtable 0x16d7c30 (stored by
@@ -177,6 +299,9 @@ class Object016d7c30 : public Object0148c070 /* derived name */
   public:
     void FUN_0148d930(); /* slot 2 */
 
+    /* FUN_01490570 (func_012cef10.cpp): a side's frame moved and turned */
+    void swingFrame(int bone, int side); /* derived name */
+
   private:
     u8 unknown64[0xc];
     Float4A unknown70; /* +0x70 */
@@ -220,7 +345,15 @@ class Object016d7c30 : public Object0148c070 /* derived name */
     Rows01406e50 rows7b0;
     Rows01406e50 rows7e8;
     Rows01406e50 rows820;
-    u8 unknown858[0x188];
+    u8 unknown858[0x8];
+    Swing014068b0 swings[2][3]; /* +0x860: three for each side */
+};
+
+/* derived names: what the classes with four indices hold at +0x68: an angle
+ * or amount at +0xc8 read by their second frame */
+struct Turned014068b0 { /* derived name */
+    u8 unknown0[0xc8];
+    float amountc8; /* +0xc8 */
 };
 
 /* derived names: the class whose vtable is at 0x16d5878, over Object014068b0
@@ -232,10 +365,24 @@ class Object01406b30 : public Object014068b0 /* derived name */
   public:
     Object01406b30();
 
+    /* FUN_01409bf0, FUN_01409f10, FUN_0140a480 and FUN_0140acd0 (func_010c30a0.cpp):
+     * the first frame, the second, the third with the fourth and the fifth
+     * with the sixth moved and turned by the side's amounts */
+    void moveFirst();      /* derived name */
+    void moveSecond();     /* derived name */
+    void moveSecondPair(); /* derived name */
+    void moveThirdPair();  /* derived name */
+
   private:
-    int unknown64; /* +0x64 */
+    /* derived name: one of the 75 four-float offsets */
+    const Float4Data &offset(int index) const
+    {
+        return reinterpret_cast<const Float4Data &>(offsets[index * 4]);
+    }
+
+    int side; /* +0x64 */
     u8 unknown68[8];
-    u32 unknown70[300]; /* +0x70 */
+    float offsets[300]; /* +0x70 */
 };
 
 /* derived names: the same over Object0148c070 (vtable 0x16d7c58,
@@ -245,10 +392,24 @@ class Object0148c2f0 : public Object0148c070 /* derived name */
   public:
     Object0148c2f0();
 
+    /* FUN_0148eb80, FUN_0148eea0, FUN_0148f410 and FUN_0148fc60 (func_012cef10.cpp):
+     * the first frame, the second, the third with the fourth and the fifth
+     * with the sixth moved and turned by the side's amounts */
+    void moveFirst();      /* derived name */
+    void moveSecond();     /* derived name */
+    void moveSecondPair(); /* derived name */
+    void moveThirdPair();  /* derived name */
+
   private:
-    int unknown64; /* +0x64 */
+    /* derived name: one of the 75 four-float offsets */
+    const Float4Data &offset(int index) const
+    {
+        return reinterpret_cast<const Float4Data &>(offsets[index * 4]);
+    }
+
+    int side; /* +0x64 */
     u8 unknown68[8];
-    u32 unknown70[300]; /* +0x70 */
+    float offsets[300]; /* +0x70 */
 };
 
 /* derived names: the other classes over each base that add no slot and only
@@ -270,14 +431,31 @@ class Member014068b0x170 : public Object014068b0 /* derived name: three indices 
 
 class Member014068b0x260 : public Object014068b0 /* derived name: nine indices */
 {
+  public:
+    /* FUN_0140bda0 (func_010c30a0.cpp): a side's frame moved and turned */
+    void reachFrame(u8 bone, u64 side); /* derived name */
+
   private:
-    u8 unknown68[0x260 - 0x68];
+    u8 unknown64[0x6c];
+    Reach014068b0 reaches[2]; /* +0xd0 */
+    u8 unknown150[0x260 - 0x150];
 };
 
 class Member014068b0x390 : public Object014068b0 /* derived name: four indices */
 {
+  public:
+    /* FUN_01408b10, FUN_01408fe0, FUN_01409390 and FUN_01409850
+     * (func_010c30a0.cpp): each of the four frames moved and turned by the
+     * side's amounts */
+    void moveFirst();  /* derived name */
+    void moveSecond(); /* derived name */
+    void moveThird();  /* derived name */
+    void moveFourth(); /* derived name */
+
   private:
-    u8 unknown68[0x390 - 0x68];
+    int side;               /* +0x64 */
+    Turned014068b0 *turned; /* +0x68 */
+    Float4Data offsets[50]; /* +0x70 */
 };
 
 class Member0148c070x1d0 : public Object0148c070 /* derived name: seven indices */
@@ -294,14 +472,31 @@ class Member0148c070x170 : public Object0148c070 /* derived name: three indices 
 
 class Member0148c070x260 : public Object0148c070 /* derived name: nine indices */
 {
+  public:
+    /* FUN_014909f0 (func_012cef10.cpp): a side's frame moved and turned */
+    void reachFrame(u8 bone, u64 side); /* derived name */
+
   private:
-    u8 unknown68[0x260 - 0x68];
+    u8 unknown64[0x6c];
+    Reach014068b0 reaches[2]; /* +0xd0 */
+    u8 unknown150[0x260 - 0x150];
 };
 
 class Member0148c070x390 : public Object0148c070 /* derived name: four indices */
 {
+  public:
+    /* FUN_0148daa0, FUN_0148df70, FUN_0148e320 and FUN_0148e7e0
+     * (func_012cef10.cpp): each of the four frames moved and turned by the
+     * side's amounts */
+    void moveFirst();  /* derived name */
+    void moveSecond(); /* derived name */
+    void moveThird();  /* derived name */
+    void moveFourth(); /* derived name */
+
   private:
-    u8 unknown68[0x390 - 0x68];
+    int side;               /* +0x64 */
+    Turned014068b0 *turned; /* +0x68 */
+    Float4Data offsets[50]; /* +0x70 */
 };
 
 #endif

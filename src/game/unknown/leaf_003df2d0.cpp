@@ -36,9 +36,8 @@ void FUN_003df2d0(Object003df2d0 *self, void *, void *, const float *angle) /* d
     const unsigned count = self->count;
     for (unsigned i = 0; i < count; ++i) {
         const Stretch003df2d0 &stretch = self->stretches[i];
-        String01331840 text;
-        FUN_01331840(&text, "Very narrow navmesh space is detected ! %.1fm width need",
-                     stretch.width);
+        String01331840 text("Very narrow navmesh space is detected ! %.1fm width need",
+                            stretch.width);
         const unsigned points = stretch.count;
         for (unsigned j = 0; j < points; ++j) {
             const PathPoint &point = stretch.points[j];

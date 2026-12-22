@@ -13,7 +13,7 @@ extern const char D_15b068b[15];
 
 /* derived names: the definitions of the simulation's options set in the
  * flags, each defined as D_15b303f */
-void FUN_00bd31e0(Defines00bd31e0 *defines, u32 flags) /* derived name */
+void FUN_00bd31e0(ShaderDefines *defines, u32 flags) /* derived name */
 {
     if (flags & 1)
         defines->add(D_15b065d, D_15b303f);

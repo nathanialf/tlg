@@ -33,11 +33,9 @@ int FUN_00a45d90(lua_State *state) /* derived name */
                 static_cast<Component00a45d90 *>(node->findComponent(D_5946a58))) {
             const float *v = component->velocity;
             float impulse = sqrtf(v[0] * v[0] + v[1] * v[1] + v[2] * v[2]);
-            String01331840 text;
-            FUN_01331840(&text, "Impulse.Sound.enter");
+            String01331840 text("Impulse.Sound.enter");
             Name event(text);
-            String01331840 valueText;
-            FUN_01331840(&valueText, "%s|%.3f", "chainHangerGate_01", impulse);
+            String01331840 valueText("%s|%.3f", "chainHangerGate_01", impulse);
             Name value(valueText);
             D_5938c40->links->post(event, component->node->name, value);
         }

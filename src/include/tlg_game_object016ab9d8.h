@@ -42,10 +42,10 @@ class Object016ab9d8 : public Object016b9108 /* derived name */
 
     virtual ~Object016ab9d8();
 
-  private:
-    int unknown24;   /* +0x24: zero from the constructor, twice; not traced */
-    Name name28;     /* +0x28: released by the destructor (`mov eax, [rbx+0x28]; shl 5`) */
-    Name name2c;     /* +0x2c: released by the destructor (`mov eax, [rbx+0x2c]; shl 5`) */
+    int unknown24; /* +0x24: zero from the constructor, twice; not traced */
+    Name
+        RdNodeBoneName; /* +0x28: registered; released by the destructor (`mov eax, [rbx+0x28]; shl 5`) */
+    Name name2c;        /* +0x2c: released by the destructor (`mov eax, [rbx+0x2c]; shl 5`) */
     int unknown30;   /* +0x30: zero from the constructor; not traced */
     int unknown34;   /* +0x34: zero from the constructor; not traced */
     int unknown38;   /* +0x38: zero from the constructor; not traced */

@@ -18,7 +18,7 @@ inline void returnEntry(void *entry) /* derived name */
     if (entry) {
         JsDevice *owner = D_5adaaa8;
         FUN_0131e2d0(owner->unknown100b8, entry);
-        __sync_fetch_and_add(&owner->unknown100a0, 1);
+        __sync_fetch_and_add(&owner->m_garlicDeallocateCount, 1);
     }
 }
 

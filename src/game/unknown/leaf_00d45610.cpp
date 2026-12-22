@@ -26,9 +26,6 @@ static inline void readRecord(Record00c71690 *record, const char *path, Object00
  * (bit 4 of the flags sets the record's word at +0x540) and handed with
  * the object to FUN_00c74fd0; the object, as that left it, is returned.
  * No caller and no table names it. */
-// NONMATCHING: equal in a mini with leaf_00ebf3f0.cpp (round 1165D); at the gate (land1182) its call of
-// Record00c71690's destructor has no address in the base: the destructor's entry in
-// config/functions.base.txt must carry the base's call target (the call at +0x18a of this function)
 Object00d45610 *FUN_00d45610(Object00d45610 *object, void *, const char *path,
                              u32 flags) /* derived name */
 {
@@ -36,7 +33,7 @@ Object00d45610 *FUN_00d45610(Object00d45610 *object, void *, const char *path,
     fileSystem->lock();
     Record00c71690 record;
     if (flags & 0x10)
-        record.block.unknown440 = 1;
+        record.unknown540 = 1;
     readRecord(&record, path, &object);
     fileSystem->unlock();
     return object;

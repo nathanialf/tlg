@@ -19,8 +19,7 @@ int FUN_00d273a0(Object00d25a10 *self, unsigned size)
 {
     ThreadHeapScope05943280 scope(D_5943280[0]);
     Object05945a38 *objects = D_5945a38;
-    String01331840 text;
-    FUN_01331840(&text, "renderframe_forcebuf_%p", self);
+    String01331840 text("renderframe_forcebuf_%p", self);
     Object016baa48 *buffer =
         static_cast<Object016baa48 *>(objects->object(Name(text), D_5949608)); /* derived name */
     FUN_00d662a0(buffer, 1, 0x80, 0x40, 0, 0, 0, 0);

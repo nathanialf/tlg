@@ -2,6 +2,7 @@
 #include "tlg_game_name.h"
 #include "tlg_game_vector.h"
 #include "tlg_game_aim010c25d0.h"
+#include "tlg_game_record01490c60.h"
 
 /* derived names: FUN_012dfed0 is this file's static initializer. It builds
  * the vector constants of tlg_game_vector.h into the file's own copies
@@ -48,5 +49,38 @@ void FUN_012de010(Vector4Loop &rotation, const Corner010d21a0 &corner) /* derive
     } else {
         const Float4A w(VECTOR_W);
         rotation.set(w.x, w.y, w.z, w.w);
+    }
+}
+
+/* derived names: FUN_01490c60, the constructor of the 0x2d0-byte record
+ * FUN_012d2630 builds three of at a time (tlg_game_record01490c60.h), out of
+ * line here: the vectors it copies are this file's VECTOR_W (0x5ad9db0),
+ * VECTOR_Y (0x5ad9dc0) and VECTOR_X (0x5ad9e70). FUN_0140c1c0's source in
+ * the second unit. */
+Record01490c60::Record01490c60()
+    : unknown0(0), unknown8(-1), unknown28(0), unknown2c(), unknown90(0), unknowne4(0),
+      unknowne8(0), unknownf0(), unknown120(_mm_setzero_ps()),
+      unknown130(Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_Y))),
+      unknown140(_mm_setzero_ps()),
+      unknown150(Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_Y))), unknown170(0.0f),
+      unknown174(0), unknown178(0),
+      unknown180(Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_W))),
+      unknown190(unknown180), unknown2a0(_mm_setzero_ps())
+{
+    values10.resize(4);
+    framesc0.resize(4);
+    frames1a0.resize(4);
+    values1d0.resize(4);
+    units1b8.resize(4);
+    for (int i = 0; i < 5; ++i) {
+        for (int j = 0; j < 5; ++j)
+            unknown2c[i][j] = 0;
+        unknown1e8[i] = 0;
+    }
+    for (int i = 0; i < 4; ++i) {
+        unknown2b0[i] = 0;
+        unknown2c0[i] = 0;
+        slots210.unknown0[i].v = _mm_setzero_ps();
+        setLanes(slots210.unknown40[i].v, VECTOR_X);
     }
 }

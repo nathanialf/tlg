@@ -46,25 +46,30 @@
  * That is a decision about the link stage, not about this header, so the
  * destructors stay declared here, each a key function (leaf_01370c30.cpp,
  * leaf_0138fd60.cpp), until it is taken. */
-/* derived names: the argument of slot 5 of the family: its first quad
- * handed on to the children's slot 5 (FUN_00869ec0), a direction at +0x20
- * (FUN_00b0ec20), a kind at +0x38 (FUN_0085e5b0 compares it with 0x20 and
- * 8) */
-struct Argument016cc130 { /* derived name */
-    u64 unknown0;         /* +0x0 */
+/* derived names: the argument of slot 5 of the family: the object the
+ * effect is run on, handed on to the children's slot 5 (FUN_00869ec0) and
+ * whose name is posted (FUN_00871930: `mov rbx, [rbx]; ...; mov ecx,
+ * [rbx+0xc]`), a direction at +0x20 (FUN_00b0ec20) and its length at +0x30
+ * (FUN_00871930 compares it with its minimum velocities), a kind at +0x38
+ * (FUN_0085e5b0 compares it with 0x20 and 8): the first fields of
+ * tlg_game_object01347c00.h's context */
+struct Argument016cc130 {   /* derived name */
+    Object016b9108 *object; /* +0x0 */
     u8 unknown8[0x18];
     float directionX, directionY, directionZ; /* +0x20 */
-    u8 unknown2c[0xc];
+    u8 unknown2c[0x4];
+    float length; /* +0x30 */
+    u8 unknown34[0x4];
     int kind38; /* +0x38 */
 };
 
 /* derived names: the objects Object016cc130 holds counted references to,
- * seen from slot 5 (FUN_00869ec0): their slot 5 takes an int and a quad,
- * the int at +0x48 is read after it. */
+ * seen from slot 5 (FUN_00869ec0): their slot 5 takes an int and the
+ * argument's object, the int at +0x48 is read after it. */
 class Child00869ec0 : public Object016b9108 /* derived name */
 {
   public:
-    virtual void slot5(int value, u64 argument); /* derived name */
+    virtual void slot5(int value, Object016b9108 *object); /* derived name */
 
     u8 unknown24[0x24];
     int unknown48; /* +0x48 */

@@ -20,11 +20,25 @@ struct Counted008e3850 : Object016b9108 { /* derived name */
 
 typedef Array05943280<Ref00503fb0<Counted008e3850>> Array008e3850; /* derived name */
 
+/* derived name: the type of the object FUN_008e1200 makes
+ * (`mov rsi, [0x581f4d0]` before FUN_00cbc5a0) */
+extern Type00503fb0 *D_581f4d0;
+
 /* derived names: the object that holds the array at +0x1d0; the rest of it
  * is not traced */
 struct Holder008e1200 { /* derived name */
     u8 unknown0[0x1d0];
     Array008e3850 objects1d0; /* +0x1d0 */
+
+    /* the reference appended to the array (an empty one for null), and its
+     * object handed back read from it: the count's address is one value for
+     * the caller's release of the reference and its raise (r13 from 0x8e12a3
+     * on, `mov r13d, 8` for null at 0x8e133a) */
+    Counted008e3850 *add(const Ref00503fb0<Counted008e3850> &reference) /* derived name */
+    {
+        objects1d0.push(reference);
+        return reference.get();
+    }
 };
 
 /* derived names: the object FUN_008e1200 is asked about: the object at
@@ -33,9 +47,5 @@ struct Source008e1200 { /* derived name */
     u8 unknown0[0x98];
     Object016b9108 *object98; /* +0x98 */
 };
-
-/* derived name: the type of the object FUN_008e1200 makes
- * (`mov rsi, [0x581f4d0]` before FUN_00cbc5a0) */
-extern Type00503fb0 *D_581f4d0;
 
 #endif

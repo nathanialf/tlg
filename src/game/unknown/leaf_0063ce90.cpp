@@ -75,8 +75,7 @@ Object016b9108 *FUN_0063ce90(Camera0063ce90 *camera, const Name &name) /* derive
         FUN_00cb8ac0(defaults->type, 1, defaults, __sync_add_and_fetch(&D_5945a14, 1));
     if (!copy)
         return 0;
-    String01331840 text;
-    FUN_01331840(&text, "gamecamera_param_%s", name.string());
+    String01331840 text("gamecamera_param_%s", name.string());
     FUN_00cbc2d0(D_5945a38, copy, Name(text));
     ScriptArgument00a2efa0 arguments[3];
     arguments[0].set(3, 1);

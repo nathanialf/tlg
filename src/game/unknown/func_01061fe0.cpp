@@ -6,6 +6,7 @@
 #include "tlg_game_object016d5570.h"
 #include "tlg_game_object016d5528.h"
 #include "tlg_game_name.h"
+#include "tlg_game_placeframe.h"
 #include "tlg_game_object016c0f78.h"
 #include "tlg_game_rotation.h"
 #include "tlg_game_vector.h"
@@ -191,9 +192,9 @@ struct Slot013f7390 { /* derived name */
 /* derived names: the object FUN_01053020 resets with FUN_013f7390 (its
  * fields' meaning is not traced) */
 struct Object013f7390 { /* derived name */
-    Vec4 unknown0;      /* +0x0 */
+    Float4A unknown0;   /* +0x0 */
     u8 unknown10[0x30];
-    Vec4 unknown40; /* +0x40 */
+    Float4A unknown40; /* +0x40 */
     u8 unknown50[0x30];
     Slot013f7390 slots[2]; /* +0x80 */
 };
@@ -204,49 +205,55 @@ void FUN_013f7390(Object013f7390 *self) /* derived name */
 {
     self->slots[0].reset();
     self->slots[1].reset();
-    self->unknown0 = _mm_setzero_ps();
-    reinterpret_cast<Float4A &>(self->unknown40) = VECTOR_W;
+    self->unknown0 = Float4A(0.0f, 0.0f, 0.0f, 0.0f);
+    self->unknown40 = VECTOR_W;
 }
 
-/* derived name: a rotation multiplied on the right by another in place
- * (leaf_00616e70.cpp) */
-void FUN_00616e70(Float4A *q, const Float4A *r); /* derived name */
+/* derived name: tlg_game_placeframe.h's place with the placed frame written
+ * to the caller's one member after the other (the rotation read at 0x13f78a8
+ * after the position is stored, where place reads both first) */
+static inline void placeInto(Frame016c1128 *out, const Frame016c1128 &under,
+                             const Frame016c1128 &local) /* derived name */
+{
+    Float4A offset;
+    const Frame016c1128 parent(static_cast<const Float4Data &>(under.unknown0),
+                               static_cast<const Float4Data &>(under.unknown10.xyzw));
+    Frame016c1128 placed(static_cast<const Float4Data &>(parent.unknown0),
+                         static_cast<const Float4Data &>(parent.unknown10.xyzw));
+    offset = static_cast<const Float4Data &>(local.unknown0);
+    FUN_0134b990(&placed.unknown10.xyzw, &offset);
+    const float x = parent.unknown0.x + offset.x;
+    const float y = parent.unknown0.y + offset.y;
+    const float z = parent.unknown0.z + offset.z;
+    placed.unknown0.x = x;
+    placed.unknown0.y = y;
+    placed.unknown0.z = z;
+    FUN_00616e70(&placed.unknown10.xyzw, &local.unknown10.xyzw);
+    out->unknown0 = Float4A(static_cast<const Float4Data &>(placed.unknown0));
+    out->unknown10.xyzw = Float4A(static_cast<const Float4Data &>(placed.unknown10.xyzw));
+}
 
-/* derived names: the first slot's frame as a pose into out: the vector at
- * +0x0 turned by the frame's rotation (FUN_0134b990) and added to its
- * position, the rotation multiplied by the vector at +0x40 (FUN_00616e70);
- * with the slot's int zero, the zero position and this file's VECTOR_W */
-// NONMATCHING: 290 bytes for 361, 4/86 single-unit (round 1902C; 245 bytes in round 1806F, 2 compiles): the flow, the calls, their arguments and the
-// slots are the base's; out is not a returned value (no `mov rax, rbx` before 0x13f78f6). Left: the base
-// copies the slot's frame (+0x80) as ONE 32-byte move (`vmovups ymm0, [rsi+0x80]` at 0x13f7800) into the
-// pose, keeps it whole (a 32-byte spill, the stack aligned to 32) and takes the position's three lanes from
-// it as integers (`vpextrd`, 0x13f784d) for the sums; the vector at +0x0 is copied whole to the frame
-// (0x13f77ea) and then lane by lane as two qwords into the point FUN_0134b990 turns; out is written as four
-// qword loads and eight dword stores from the pose (0x13f788e), the zero arm's VECTOR_W as two qwords
-// read before the zero is stored. All of it is the pose copied as plain data (memcpy and SROA's integer
-// slices), the pose-class question of FUN_013d95f0 (leaf_013d95f0.cpp); here the frame is Vec4 and the
-// pose Float4A, stored by halves.
+/* derived names: the first slot's frame as a pose into out: the vectors at
+ * +0x0 and +0x40, a position and a rotation, placed under it; with the slot's
+ * int zero, the zero position and this file's VECTOR_W */
+// NONMATCHING: 354 bytes for 361, 82 of 83 lines aligned. Solved (round 2156D): the base's function is a file-local
+// one that returns the frame by value. The link's ArgumentPromotion (3.7.1, :209 to :261) turns `sret` into `noalias`
+// for a function of local linkage whose uses are all direct calls, so nothing goes back in rax and the scheduler may
+// move the loads of the placed frame over the stores into the result. This text's own final IR with `noalias` on the
+// first parameter gives every one of the base's 85 instructions. Its three callers are all in FUN_010532f0 (0x105709e,
+// 0x10573b3, 0x10589e9), not written: until that is in this file the static function would be discarded, so the
+// result stays an out pointer here.
 void FUN_013f77a0(Frame016c1128 *out, const Object013f7390 *self) /* derived name */
 {
     const Slot013f7390 &slot = self->slots[0];
     if (slot.count == 0) {
+        const Float4A unit(VECTOR_W);
         out->unknown0 = Float4A(0.0f, 0.0f, 0.0f, 0.0f);
-        out->unknown10.xyzw = Float4A(VECTOR_W);
+        out->unknown10.xyzw.set(unit.x, unit.y, unit.z, unit.w);
         return;
     }
-    const Frame016c1128 frame = slot.frame;
-    Float4A offset;
-    _mm_store_ps(&offset.x, self->unknown0);
-    Float4A turn;
-    _mm_store_ps(&turn.x, self->unknown40);
-    Frame016c1128 pose(frame.unknown0, frame.unknown10.xyzw); /* derived name */
-    Float4A point(offset);
-    FUN_0134b990(&pose.unknown10.xyzw, &point);
-    pose.unknown0.x = frame.unknown0.x + point.x;
-    pose.unknown0.y = frame.unknown0.y + point.y;
-    pose.unknown0.z = frame.unknown0.z + point.z;
-    FUN_00616e70(&pose.unknown10.xyzw, &turn);
-    *out = pose;
+    const Frame016c1128 local(self->unknown0, self->unknown40);
+    placeInto(out, slot.frame, local);
 }
 
 /* derived names: the class whose vtable is at 0x16d55b8 (leaf_013f9340.cpp,

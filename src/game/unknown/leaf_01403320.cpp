@@ -14,7 +14,7 @@
  * (`shl rbx, 5` at 0x1403344); the point is taken by value: each caller
  * copies a frame's position whole into a 16-byte aligned slot just before
  * the call (`vmovaps [rbp-0xa0]` at 0x14032ad, `[rbp-0xf0]` at 0x10f175d) */
-void FUN_01403320(Frame016c1128 *frames, unsigned index, Float4A target)
+void FUN_01403320(Frame016c1128 *frames, unsigned index, Position01403320 target)
 {
     Frame016c1128 &frame = frames[index];
     Float4 forward;

@@ -16,9 +16,9 @@ void FUN_00c57220(Object016b85e0 *node); /* derived name; not traced */
  * nothing is done when a parent runs out. Returns 1. Both walks are in
  * line (isKindOfInLine): the first walk's not-found exit goes on to the
  * null test and the node's type is read again after D_5939080. */
-int FUN_00e6ed60(Object016b9108 *object, const int *levels) /* derived name */
+int FUN_00e6ed60(Object016b9108 *object, void *argument) /* derived name */
 {
-    int count = *levels;
+    int count = *static_cast<const int *>(argument);
     if (object->isKindOfInLine(D_59391e0)) {
         if (count == 0) {
             FUN_00c5a160(static_cast<Object01343880 *>(object));

@@ -37,11 +37,38 @@ NOINLINE inline void Entries008e3780::push(const Entry008e3780 &entry)
 }
 
 /* derived names: the record at +0x80 of the object at 0x57c9390, as far as
- * Object016b0468's slot 7 reads it: the locked array of entries at +0x250
- * (its lock at +0x264, 0x8ee13d) */
+ * the slots 7 that register an object with it read it: the locked arrays of
+ * the breakables at +0x168 (Object016aff88's, its lock at +0x17c, 0x8b5dec)
+ * and of the entity generators at +0x1b0 (Object016b4e70's, its lock at
+ * +0x1c4, 0xb1d9bc), each object in its array once, and of the entries at
+ * +0x250 (Object016b0468's, its lock at +0x264, 0x8ee13d) */
 struct Manager008e1020 { /* derived name */
-    u8 unknown0[0x250];
+    u8 unknown0[0x168];
+    Array01343a80<AtomicRef0045c470<Object016b9108>> breakables; /* +0x168 */
+    u8 unknown180[0x1b0 - 0x180];
+    Array01343a80<AtomicRef0045c470<Object016b9108>> generators; /* +0x1b0 */
+    u8 unknown1c8[0x250 - 0x1c8];
     Entries008e3780 entries250; /* +0x250 */
+
+    /* an object entered once in the breakables under the array's lock (0x8b5dea
+     * to 0x8b605c in FUN_008b5da0, its one caller, which holds it in line):
+     * the array searched first, its block grown through the owner its header
+     * names (0x8b5f6b) */
+    void registerBreakable(Object016b9108 *object) /* derived name */
+    {
+        breakables.lock.lock();
+        breakables.pushUnique(AtomicRef0045c470<Object016b9108>(object));
+        breakables.lock.unlock();
+    }
+
+    /* the same for the entity generators (0xb1d9ba to 0xb1dc2c in
+     * FUN_00b1d970, its one caller) */
+    void registerGenerator(Object016b9108 *object) /* derived name */
+    {
+        generators.lock.lock();
+        generators.pushUnique(AtomicRef0045c470<Object016b9108>(object));
+        generators.lock.unlock();
+    }
 
     /* an object appended to the entries with the value 1 under the array's
      * lock (0x8ee135 to 0x8ee2c4 in FUN_008ee0f0, its one caller, which

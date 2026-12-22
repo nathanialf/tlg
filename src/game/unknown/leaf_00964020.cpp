@@ -18,10 +18,6 @@ struct Arguments00964020 { /* derived name */
     void *unknown20;        /* +0x20: the owner's +0x8 */
 };
 
-/* derived names: the object made: a base at +0x28 behind the root class's
- * part */
-struct Made00964020 : Counted00969010, Part00969010_90 {}; /* derived name */
-
 /* derived names: the holder's object at +0xa0 */
 struct Maker00964020 : Maker00969010 {                              /* derived name */
     virtual Made00964020 *make(const Arguments00964020 &arguments); /* derived name; slot 9 */

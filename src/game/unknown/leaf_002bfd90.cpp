@@ -1,5 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
-#include "tlg_game_object016a80b0.h"
+#include "tlg_game_ai2volumeentity.h"
 #include "tlg_game_object05945a38.h"
 
 /* derived name: the type of the object the constructor makes (the record
@@ -21,8 +21,8 @@ struct Value002bfd90 : Object016b9108 {
  * and the two arrays empty, the reference set to an object of the type at
  * 0x57cb850 made under the empty name (mode 0), then bit 0 of the root's
  * flags set (Object016a9800's shape, leaf_00407c50.cpp) */
-Object016a80b0::Object016a80b0(const Name &name) : Object016b85e0(name)
+Ai2VolumeEntity::Ai2VolumeEntity(const Name &name) : Object016b85e0(name)
 {
-    held238.set(Value002bfd90::make());
+    Ai2VolumeSensors.set(Value002bfd90::make());
     flags16 |= 1;
 }

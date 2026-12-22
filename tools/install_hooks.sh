@@ -27,7 +27,10 @@ cat > "$HOOK" <<'EOF2'
 #                                   asm, register pins, codegen attributes and
 #                                   pragmas, empty do-while, unexplained volatile)
 #   3. tools/format.sh --check      staged C/C++ must be clang-formatted
-#   4. tools/build.sh gate-all      for EVERY configured target: its base files
+#   4. tools/gate_remote.sh         the gate below on the build host, on a copy
+#                                   of this tree proven identical; when the host
+#                                   cannot be used (exit 75), here:
+#      tools/build.sh gate-all      for EVERY configured target: its base files
 #                                   are required, then setup, ninja and the
 #                                   match gate (tools/check_elf.py --gate, with
 #                                   its cache of answers keyed by the hashes of
@@ -82,20 +85,36 @@ if [[ -n "$DIVERGED" ]]; then
     exit 1
 fi
 
-echo "pre-commit: tools/build.sh gate-all ..."
-if ! "$ROOT/tools/build.sh" gate-all; then
+# The gate runs on the build host when it can be used (tools/gate_remote.sh:
+# a copy of this tree proven byte-identical there, the same compilers), and
+# here otherwise. A gate that ran there and failed is a failure, never a
+# reason to run it again here.
+gate_failed() {
     echo "" >&2
     echo "pre-commit: GATE FAILED: a configured target's base files are missing," >&2
     echo "  or a function listed as matched no longer matches. Fix before committing;" >&2
     echo "  bypass with \`git commit --no-verify\` only if you understand why." >&2
     exit 1
-fi
-
-echo "pre-commit: tools/build.sh progress-all (refresh + stage progress) ..."
-if "$ROOT/tools/build.sh" progress-all >/dev/null 2>&1; then
+}
+echo "pre-commit: tools/gate_remote.sh (gate-all on the build host) ..."
+set +e
+"$ROOT/tools/gate_remote.sh"
+REMOTE_RC=$?
+set -e
+if [[ $REMOTE_RC -eq 0 ]]; then
+    # the progress files were refreshed there and fetched back
     (cd "$ROOT" && git add README.md docs/*/PROGRESS.md docs/*/progress.json) 2>/dev/null || true
+elif [[ $REMOTE_RC -eq 75 ]]; then
+    echo "pre-commit: tools/build.sh gate-all ..."
+    "$ROOT/tools/build.sh" gate-all || gate_failed
+    echo "pre-commit: tools/build.sh progress-all (refresh + stage progress) ..."
+    if "$ROOT/tools/build.sh" progress-all >/dev/null 2>&1; then
+        (cd "$ROOT" && git add README.md docs/*/PROGRESS.md docs/*/progress.json) 2>/dev/null || true
+    else
+        echo "pre-commit: progress regen failed (non-fatal): commit proceeds" >&2
+    fi
 else
-    echo "pre-commit: progress regen failed (non-fatal): commit proceeds" >&2
+    gate_failed
 fi
 
 # The tree about to be committed is exactly the staged index; the gate passed

@@ -1,37 +1,26 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_hks.h"
 
-/* derived name: Lua's type of each of the VM's tags 0 to 8 (nil 0, boolean
- * 1, light userdata 6, number 2, string 3, table 4, function 5, userdata 7,
- * thread 8) */
-extern const int D_151e510[9];
+/* derived name: Lua's type of a VM type (leaf_00c91140.cpp, out of line:
+ * the link inlines it) */
+int scriptKind(int type);
+
+void lua_pushboolean(lua_State *L, int b); /* hks_lua_pushboolean.cpp */
 
 /* derived name: Lua's lua_lessthan by its values (FUN_00db7230,
  * leaf_00db7230.cpp) */
 int FUN_00db7230(lua_State *s, const HksObject *left, const HksObject *right);
 
-/* derived name: Lua's lua_type: an argument's type in Lua's numbering, -1
- * past the frame's top or for a tag past 8 */
-static inline int luaType(lua_State *state, int argument)
+/* derived name: Lua's lua_lessthan: 0 when either index is outside the
+ * frame, both looked up first (`setae al; cmp rdx, r8; setae cl; or cl, al`
+ * at 0x47cd4c) */
+static inline int lessThan(lua_State *s, int index1, int index2)
 {
-    const int type = typeOf(state, argument);
-    return (unsigned)type <= 8 ? D_151e510[type] : -1;
-}
-
-/* derived name: an argument's slot, null past the frame's top */
-static inline const HksObject *slotOf(lua_State *state, int argument)
-{
-    const HksObject *slot = state->base + (argument - 1);
-    return slot < state->top ? slot : 0;
-}
-
-/* derived name: Lua's lua_lessthan: 0 when either argument is past the
- * frame's top */
-static inline int lessThan(lua_State *state, int first, int second)
-{
-    const HksObject *left = slotOf(state, first);
-    const HksObject *right = slotOf(state, second);
-    return left == 0 || right == 0 ? 0 : FUN_00db7230(state, left, right);
+    HksObject *o1;
+    HksObject *o2;
+    const int outside1 = indexToHksObjectSafe(s, index1, &o1);
+    const int outside2 = indexToHksObjectSafe(s, index2, &o2);
+    return outside1 || outside2 ? 0 : FUN_00db7230(s, o1, o2);
 }
 
 /* derived name: Lua's lua_topointer: an argument's object for a table (5),
@@ -70,15 +59,16 @@ static inline const void *pointerOf(lua_State *state, int argument)
  * numbers before every other type, other types by Lua's numbering; within
  * a type false before true, numbers and strings by value, objects by
  * address; pushes the answer, returns 1 */
-// NONMATCHING: 58/186, 600 bytes against 610 (three compiles): the types, the jump table, the
-// pointer case and the false-before-true case are the base's (registers aside); the base lays
-// the push right after the test of two different types, the boolean, number and string cases
-// after it (here the push is last), and tests both strings' slots before one branch (`setae;
-// setae; or; je`) where this build branches on each.
+// NONMATCHING: 61/186, 613 bytes for 610 in a mini with leaf_00c91140.cpp and hks_lua_pushboolean.cpp
+// (round 2158B, two compiles): every block and test is the base's. Left: (1) the push is laid after the
+// pointer case's compare where the base has it after the test of two different types (the shared `setl` at
+// 0x47ccd7); (2) lua_lessthan's first slot is `cmovb` over the zero in the base (0x47cda6), `cmovae` here: the
+// select of leaf_00dee190.cpp's first lookup, the same open class; the two lookups as `a || b` in one test
+// lose the pair of `setae`
 int FUN_0047cbc0(lua_State *state) /* derived name */
 {
-    const int first = luaType(state, 1);
-    const int second = luaType(state, 2);
+    const int first = scriptKind(hksi_lua_type(state, 1));
+    const int second = scriptKind(hksi_lua_type(state, 2));
     int before = 0;
     if (first == second) {
         switch (first) {
@@ -104,6 +94,6 @@ int FUN_0047cbc0(lua_State *state) /* derived name */
     } else if (second != 2) {
         before = first < second;
     }
-    pushBoolean(state, before);
+    lua_pushboolean(state, before);
     return 1;
 }

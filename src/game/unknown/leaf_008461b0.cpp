@@ -62,13 +62,9 @@ void FUN_008461b0(Object016ae7e0 *self)
  * index are taken out of the three arrays, each under its array's lock; then
  * the slot 8 of 0x16ae7e0 (FUN_00818e90: Flags_Temp zeroed, in line at
  * 0x846ace). */
-// NONMATCHING: 328/336, 1348 bytes for 1348 (round 1840C, single-unit and in the mini with
-// leaf_00818e60.cpp and leaf_0139e0d0.cpp): only the index's and the object's spills (`mov
-// [rbp-0x84], esi; mov [rbp-0x98], rdi`, 0x8466a6) stored after the lock's `mov r13d, 1; xor eax,
-// eax` where the base stores them first: FUN_00b739c0's and FUN_00c14bc0's residual
-// (func_00b74520.cpp, func_00c15880.cpp). Class (S), a compiler residual (round 1842C): the
-// register allocator leaves the base's order and the post-RA scheduler moves the stores, its
-// store-to-barrier edge (the cmpxchg) having latency 0 where 3.9's addPredBarrier gives 1.
+// NONMATCHING: 332/336, 1348 bytes for 1348 (round 2156B, in a mini): one instruction earlier than the base,
+// the load of the stack guard's address (0x846a61) before the inputs of the last name's lock xadd, a tie of
+// the post-RA scheduler that FUN_00ab2190 has too (func_00ab26d0.cpp)
 void FUN_008465b0(Object016ae7e0 *self)
 {
     if (Record057c9390_8 *record = D_57c9390->unknown8) {

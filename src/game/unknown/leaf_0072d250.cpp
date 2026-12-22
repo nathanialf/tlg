@@ -45,6 +45,9 @@ static inline Object016b9108 *findList(const Object016cb9c8 *list, const Named00
 // each call). With the list a local read once under `if (named)` the order is the base's, but
 // the first part's exits skip the second null test and share the list (379 bytes). Wanted: the
 // null test where it cannot be threaded and the list read once after it.
+// Round 2158E: the walk in line (isKindOfInLine) gives the same 98; with it and `if (named) return
+// findList(self->list1c78, named);` the last loop's reads are in the base's order and the exits still
+// skip the test (379 bytes); the classes' cast() tests its answer again after each walk (383).
 Object016b9108 *FUN_0072d250(Object0072d250 *self, const Named0072d250 *group,
                              const Named0072d250 *named) /* derived name */
 {

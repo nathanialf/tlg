@@ -26,7 +26,7 @@ static inline bool holds(Object016cc130 *group, Argument016cc130 *argument)
 /* slot 5: nothing while bit 1 of the flags at +0x70 is set; with bit 2 the
  * argument's kind must agree with bits 3 and 4 (0x20 wants 8 of them, 8
  * either, any other kind bit 4); the object's own children run with the
- * int at +0x1a8 of the object at 0x5938c40 and the argument's first quad,
+ * int at +0x1a8 of the object at 0x5938c40 and the argument's object,
  * one of them on; one group of +0x78 whose conditions all hold
  * (FUN_0086db30); then 1 with bit 6, else the children of +0x58 asked as
  * Object016af078's slot 5 asks them: with bit 0 the first that answers
@@ -57,7 +57,7 @@ int Object016af038::slot5(Argument016cc130 *argument)
         int on = 0;
         for (unsigned i = 0; i < number; ++i) {
             static_cast<Child00869ec0 *>(own.at(i).get())
-                ->slot5(D_5938c40->unknown1a8, argument->unknown0);
+                ->slot5(D_5938c40->unknown1a8, argument->object);
             if (static_cast<Child00869ec0 *>(own.at(i).get())->unknown48)
                 on = 1;
         }
@@ -83,7 +83,7 @@ int Object016af038::slot5(Argument016cc130 *argument)
             int off = 0;
             for (unsigned j = 0; j < number; ++j) {
                 static_cast<Child00869ec0 *>(references.at(j).get())
-                    ->slot5(D_5938c40->unknown1a8, argument->unknown0);
+                    ->slot5(D_5938c40->unknown1a8, argument->object);
                 if (static_cast<Child00869ec0 *>(references.at(j).get())->unknown48)
                     on = 1;
                 else
@@ -105,7 +105,7 @@ int Object016af038::slot5(Argument016cc130 *argument)
         int off = 0;
         for (unsigned j = 0; j < number; ++j) {
             static_cast<Child00869ec0 *>(references.at(j).get())
-                ->slot5(D_5938c40->unknown1a8, argument->unknown0);
+                ->slot5(D_5938c40->unknown1a8, argument->object);
             if (static_cast<Child00869ec0 *>(references.at(j).get())->unknown48)
                 on = 1;
             else

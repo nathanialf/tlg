@@ -5,3 +5,8 @@
  * are torn down, last first. FUN_00c83850, slot 1, is the deleting one. The
  * destructor is the class's key function, so this file emits the vtable. */
 Object016b89c8::~Object016b89c8() {}
+
+lua_State *Object016b89c8::state() const
+{
+    return thread ? thread->state : 0;
+}

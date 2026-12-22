@@ -33,30 +33,20 @@ static inline void getField(lua_State *state, HksObject table, const char *key,
  * called with the object as `me` and `count` arguments, its int result
  * through `result` (FUN_00a2f370 gives the lock back). Code that does not
  * compile or run is logged, the stack put back and 0 returned. */
-// NONMATCHING: 121/326, 1266 bytes against 1269 in a mini with leaf_0047cbc0.cpp (the table at
-// 0x151e510 defined there from its generated contents, so the two type tests fold to the tag as the
-// base's `cmp eax, 5` and `cmp eax, 6`; single-unit 1296 bytes, the table a stand-in). The lock, the
-// hash loop, the getfields, the loads, the calls and both error paths are the base's. Left: (1) the
-// thread's state is read twice in the base, once unconditionally for the stack's depth and once under
-// the thread's null test (`xor ebx, ebx; test rax, rax; je; mov rbx, [rax+8]`), not CSE'd: here the
-// second is a cmov of the first (both one ScriptThread00ad4580 field); (2) the log's first argument
-// is set here (`mov rdi, rbx`), undef in the base (module DeadArgumentElimination).
 int FUN_00a2eaa0(Object016b9108 *self, const char *code, int count,
                  const ScriptArgument00a2efa0 *arguments, int *result) /* derived name */
 {
     D_5938c40->functions->mutex.lock();
-    lua_State *thread = D_5938c40->functions->thread->state;
+    lua_State *thread = D_5938c40->functions->state();
     const int top = argumentCount(thread);
     lua_State *state = D_5938c40->functions->state();
     unsigned hash = 0x811c9dc5;
     const unsigned length = strlen(code);
     for (unsigned i = 0; i < length; ++i)
         hash = (hash ^ code[i]) * 0x1000193;
-    String01331840 name;
-    FUN_01331840(&name, D_15a43cf, hash);
+    String01331840 name(D_15a43cf, hash);
     getField(state, state->globalTable, D_15a43d5, sizeof D_15a43d5 - 1);
-    if (luaType(hksi_lua_type(state, -1)) !=
-        4) { /* not a table (Lua's 4: the table at 0x151e510) */
+    if (scriptKind(hksi_lua_type(state, -1)) != 4) { /* not a table (Lua's 4) */
         if (FUN_00dd5370(state, &state->global->compilerSettings, D_15a43df))
             logScriptError(state);
         if (FUN_00d95600(state, 0, 0, 0))
@@ -64,12 +54,16 @@ int FUN_00a2eaa0(Object016b9108 *self, const char *code, int count,
         getField(state, state->globalTable, D_15a43d5, sizeof D_15a43d5 - 1);
     }
     getField(state, state->top[-1], name.text);
-    if (luaType(hksi_lua_type(state, -1)) != 5) { /* not a function (Lua's 5) */
-        String01331840 definition;
-        FUN_01331840(&definition, D_15a43ee, name.text, code);
-        if (FUN_00dd5370(state, &state->global->compilerSettings, definition.text) ||
-            FUN_00d95600(state, 0, 0, 0)) {
+    if (scriptKind(hksi_lua_type(state, -1)) != 5) { /* not a function (Lua's 5) */
+        String01331840 definition(D_15a43ee, name.text, code);
+        bool failed = true;
+        if (FUN_00dd5370(state, &state->global->compilerSettings, definition.text))
             logScriptError(state);
+        else if (FUN_00d95600(state, 0, 0, 0))
+            logScriptError(state);
+        else
+            failed = false;
+        if (failed) {
             const char *error = stringAtUnchecked(state, -1);
             FUN_00c831d0(state, D_15a4426, error ? error : D_15a4418, code);
             giveBack(top);

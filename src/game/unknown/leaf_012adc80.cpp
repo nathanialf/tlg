@@ -17,8 +17,7 @@ extern Tables00c1ac70 D_5ad90a8;
 static Value00f2b550 *paObject(const Name &name) /* derived name */
 {
     Object05945a38 *objects = D_5945a38;
-    String01331840 text;
-    FUN_01331840(&text, "_PaObj_%s", name.string());
+    String01331840 text("_PaObj_%s", name.string());
     return static_cast<Value00f2b550 *>(objects->object(Name(text), D_5ad90a8.second));
 }
 

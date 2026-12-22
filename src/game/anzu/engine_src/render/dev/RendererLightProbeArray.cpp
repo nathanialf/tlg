@@ -21,11 +21,10 @@ extern Object05835fb0 *D_5835fb0;
     do {                                                                                           \
         const int hr = (call);                                                                     \
         if (hr < 0) {                                                                              \
-            String01331840 text;                                                                   \
-            FUN_01331840(&text, "%s:%u DirectX call failed, hr=%08x\n",                            \
-                         "D:\\trico\\engine\\anzu\\engine_src\\render\\dev\\"                      \
-                         "RendererLightProbeArray.cpp",                                            \
-                         line, hr);                                                                \
+            String01331840 text("%s:%u DirectX call failed, hr=%08x\n",                            \
+                                "D:\\trico\\engine\\anzu\\engine_src\\render\\dev\\"               \
+                                "RendererLightProbeArray.cpp",                                     \
+                                line, hr);                                                         \
         }                                                                                          \
     } while (0)
 

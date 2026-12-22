@@ -70,8 +70,11 @@ class Object016aea40 : public Object016b85e0 /* derived name */
             slot11();
     }
 
+    /* +0x238: not set by the constructor; Object016a8748's sets it
+     * (0x3442a0), an edge's slot 10 sets its bit 1 (FUN_00822740) */
+    int unknown238;
+
   protected:
-    int unknown238; /* +0x238: not set by the constructor; Object016a8748's sets it (0x3442a0) */
     u8 unknown23c[0x4];
     PoolRef01343090<Pool00822250>
         pool240; /* +0x240: Object016a8910's slot 13 resets its word at +0x48 */

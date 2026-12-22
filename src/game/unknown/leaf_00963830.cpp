@@ -4,7 +4,7 @@
 /* derived names: the holder's object at +0x40: slot 9 makes an object from
  * nothing */
 struct Maker00963830 : Maker00969010 { /* derived name */
-    virtual Counted00969010 *make();   /* derived name; slot 9 */
+    virtual Made00963830 *make();      /* derived name; slot 9 */
 };
 
 extern const Type00503fb0 *D_58219f8; /* derived name: the maker's type */
@@ -17,7 +17,7 @@ void FUN_00963830(Holder00963120 *holder, Record00963120 *record) /* derived nam
 {
     Maker00969010 *maker = holder->maker40;
     if (maker && maker->isKindOf(D_58219f8)) {
-        Counted00969010 *made = static_cast<Maker00963830 *>(maker)->make();
+        Made00963830 *made = static_cast<Maker00963830 *>(maker)->make();
         record->objects.push(Ref00503fb0<Counted00969010>(made));
         record->made28 = made;
     }

@@ -241,8 +241,7 @@ void FUN_00454c70(Object016b85e0 *node, int mode) /* derived name */
         if (!component)
             continue;
         if (mode == 1) {
-            String01331840 text;
-            FUN_01331840(&text, D_156aef3, node->name.string());
+            String01331840 text(D_156aef3, node->name.string());
             const Name target(text);
             component->target3c = target;
             component->flags |= 1;

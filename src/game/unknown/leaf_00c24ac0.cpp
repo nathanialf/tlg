@@ -34,8 +34,7 @@ int FUN_00c24ac0(lua_State *state) /* derived name */
             Name name(Name::intern(path));
             FUN_00d44120(record, &found, name, 0);
         } else {
-            String01331840 text;
-            FUN_01331840(&text, "game/materials/%s", path);
+            String01331840 text("game/materials/%s", path);
             Name name(text);
             FUN_00d44120(record, &found, name, 0);
         }

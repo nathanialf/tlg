@@ -15,10 +15,8 @@ void Object016a7ea8::linkMarker(AtomicRef0045c470<Object016bdb18> &reference)
 {
     if (!reference.get() || !name29c.index)
         return;
-    String01331840 enter;
-    FUN_01331840(&enter, "Marker.%s.enter", name29c.string());
-    String01331840 leave;
-    FUN_01331840(&leave, "Marker.%s.leave", name29c.string());
+    String01331840 enter("Marker.%s.enter", name29c.string());
+    String01331840 leave("Marker.%s.leave", name29c.string());
     FUN_00c633b0(D_5938c40->links, Name(enter), Name(), reference);
     FUN_00c633b0(D_5938c40->links, Name(leave), Name(), reference);
     name2a0 = name29c;
@@ -34,10 +32,8 @@ void Object016a7ea8::unlinkMarker(AtomicRef0045c470<Object016bdb18> &reference)
 {
     if (!reference.get() || !name2a0.index)
         return;
-    String01331840 enter;
-    FUN_01331840(&enter, "Marker.%s.enter", name2a0.string());
-    String01331840 leave;
-    FUN_01331840(&leave, "Marker.%s.leave", name2a0.string());
+    String01331840 enter("Marker.%s.enter", name2a0.string());
+    String01331840 leave("Marker.%s.leave", name2a0.string());
     FUN_00c63970(D_5938c40->links, Name(enter), Name(), reference);
     FUN_00c63970(D_5938c40->links, Name(leave), Name(), reference);
     name2a0 = Name();

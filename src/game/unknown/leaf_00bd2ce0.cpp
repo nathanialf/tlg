@@ -18,7 +18,7 @@ extern const char D_15b064f[14];
 /* derived names: the definitions of the post effects' options set in the
  * flags (SSAO, SCATTERING, FOG_VOLUME, SSR, LIGHT_VOLUME, BLOOM,
  * CAMERA_BLUR, TMSRGBL, TWO_PASS_POST), each defined as D_15b303f */
-void FUN_00bd2ce0(Defines00bd31e0 *defines, u32 flags) /* derived name */
+void FUN_00bd2ce0(ShaderDefines *defines, u32 flags) /* derived name */
 {
     if (flags & 1)
         defines->add(D_15b5e3d, D_15b303f);

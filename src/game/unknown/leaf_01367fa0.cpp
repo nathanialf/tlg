@@ -5,7 +5,12 @@
  * the counter read up to the one written, under the ring's lock; the ring
  * left empty (0x1367fa0 to 0x136816b: the counter read again at the top of
  * each pass and stored one up before the slot is masked by the capacity) */
-// NONMATCHING: every instruction the base's but the region-wide `pushfq; pop rax; push rax; popfq` after the lock's two `lock cmpxchg` (D88, tlg_game_node.h's OPEN; 480 bytes against 496)
+// NONMATCHING: registers only, 94/124 at size in a mini;
+// everything left is one cause, the compiler's (round 2154C): with a no-byte instruction on each side of
+// every locked instruction, put into the linked IR by hand, the registers are the base's
+// (leaf_00b527b0.cpp).
+// The drain as a member of the ring is refuted: two callers, it stays out of line at the link,
+// declared `inline` too (over 325; round 2152C).
 void FUN_01367fa0(Object016bdb18 *receiver)
 {
     RefRing00e5b150 &ring = receiver->queued10;

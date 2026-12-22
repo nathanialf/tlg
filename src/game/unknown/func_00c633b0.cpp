@@ -10,27 +10,30 @@
  * new route when the key has none) and, once, to the dispatcher's linked
  * references. The names are copied under the lock and released before it is
  * given back (0xc6342c to 0xc63455, 0xc638e8 to 0xc63953). */
-// NONMATCHING: draft, 17/377, 1389 bytes against 1465 single-unit (round 1274C): the appends to
-// the object's links and to the route's receivers now pushOwned() (the base's `cmp edx, 0xa; jne`
-// at 0xc6366f and 0xc6375e), the linked references' through push() (0xc6387b); the frame is
-// already smaller (`sub rsp, 0x28` for 0x38): the body's locals are not the base's yet
+// NONMATCHING: 1490 bytes for 1465 in a mini with leaf_0139e0d0.cpp (currentHeapIndex; round 2156B, 2
+// compiles): every block and call is the base's, the registers are not. The base merges the address of the
+// key's receivers itself over the two ways it is had (`lea rax, [r15 + 0x10]; mov [rbp - 0x58], rax` at
+// 0xc634ae for a route found and at 0xc635a3 for a new one), the count and the capacity being read through the
+// route: the table's lookup and its insertion return the receivers, not the route (InstCombine takes the
+// field addresses back to a merged route and leaves the block's own). Not compiled: findRoute and addRoute
+// giving `&route->receivers` or null
 int FUN_00c633b0(Dispatcher00c644d0 *links, const Name &first, const Name &second,
                  AtomicRef0045c470<Object016bdb18> &reference) /* derived name */
 {
     if (!reference.get())
         return 0;
-    u64 key;
+    u64 key = 0;
     if (first.index)
         key = u64(second.index) << 32 | first.index;
     else if (second.index)
         key = u64(second.index) | 0x8000000000000000ull;
-    else
+    if (!key)
         return 0;
 
     MutexLock013847e0 lock(links->mutex);
     Link00c63970 link = {first, second, 1};
     Object016bdb18 *linked = reference.get();
-    for (int i = 0; i < linked->links.size(); ++i) {
+    for (unsigned i = 0; i < linked->links.size(); ++i) {
         Link00c63970 &existing = linked->links.at(i);
         if (existing.first == link.first && existing.second == link.second) {
             ++existing.count;

@@ -1,0 +1,85 @@
+/* src/include/tlg_game_objectlist_update.h: the lists of objects of the
+ * queue at +0xb0 of the object at 0x5938c40 brought up to date
+ * (game region; docs/TARGETS.md). Every name here is derived. */
+#ifndef TLG_GAME_OBJECTLIST_UPDATE_H
+#define TLG_GAME_OBJECTLIST_UPDATE_H
+
+#include "tlg_game_collector00ce2470.h"
+#include "tlg_game_object01388080.h"
+#include "tlg_game_object013b3a80.h"
+#include "tlg_game_objectlist.h"
+#include "tlg_sce_kernel.h"
+
+/* derived names: the queue's removers of a component's and a shape's body
+ * (leaf_013b0460.cpp) */
+void FUN_013b0460(CommandQueue05938c40 *queue, Object00cef230 *object);
+void FUN_013b0910(CommandQueue05938c40 *queue, Object00cef210 *object);
+
+/* derived names: the body made for a component or a shape detached from it
+ * and handed to the queue's remover (0x13af937 and 0xce329c) */
+inline void releaseBody(PhysicsExt *component)
+{
+    if (Object00cef230 *body = component->body) {
+        body->detach();
+        FUN_013b0460(D_5938c40->queue, body);
+    }
+}
+
+inline void releaseBody(Node00ce2470 *shape)
+{
+    if (Object00cef210 *body = shape->body) {
+        body->detach();
+        FUN_013b0910(D_5938c40->queue, body);
+    }
+}
+
+/* the objects sorted by who holds them, under the array's lock: an object
+ * whose last reference is the second list's is dropped there, one that has
+ * been taken again goes to the third list and the array; those added since
+ * the last time go to the second or the third; those of the array that only
+ * it still holds go back to the second list, the array's last object put in
+ * their place (the object sixteen places on fetched ahead) */
+template <class T> void ObjectList00ce2900<T>::update() /* derived name */
+{
+    array.lock.lock();
+    Object016b9108 *next;
+    for (T *object = static_cast<T *>(unshared); object; object = static_cast<T *>(next)) {
+        next = nextOf(*object);
+        unlink(*object);
+        if (object->references == 1) {
+            releaseBody(object);
+            dropReference(object);
+        } else {
+            linkFirst(shared, object);
+            array.push(object);
+        }
+    }
+    lock.lock();
+    for (T *object = static_cast<T *>(head); object; object = static_cast<T *>(next)) {
+        next = nextOf(*object);
+        unlink(*object);
+        if (object->references == 1) {
+            addFirst(unshared, object);
+        } else {
+            addShared(object);
+        }
+    }
+    lock.unlock();
+    unsigned count = array.size();
+    for (unsigned i = 0, ahead = 16; i < count; ++i, ++ahead) {
+        if (ahead < count)
+            _mm_prefetch(reinterpret_cast<const char *>(array.at(ahead)), _MM_HINT_NTA);
+        T *object = array.at(i);
+        if (object->references == 1) {
+            unlink(*object);
+            linkFirst(unshared, object);
+            array.removeSwap(i);
+            --count;
+            --i;
+        }
+    }
+    updated = array.size();
+    array.lock.unlock();
+}
+
+#endif

@@ -34,7 +34,7 @@ static void giveBack(void *entry)
     JsDevice *owner = D_5adaaa8;
     if (entry) {
         FUN_0131e2d0(owner->unknown100e8, entry);
-        __sync_fetch_and_add(&owner->unknown100b0, 1);
+        __sync_fetch_and_add(&owner->m_onionDeallocateCount, 1);
     }
 }
 

@@ -20,3 +20,8 @@ Object016b9108 *FUN_007a24b0(void *, const Name &name)
     D_59458a8 = D_58187d0;
     return new (memory) Object016cb9c8(name);
 }
+
+Object016cb9c8 *Object016cb9c8::cast(Object016b9108 *object)
+{
+    return object && object->isKindOf(D_58187d0) ? static_cast<Object016cb9c8 *>(object) : 0;
+}

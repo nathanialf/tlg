@@ -28,8 +28,12 @@
 // from the entry's end, r2024/t/s11_pregvn.ll). z first with x still from memory asks for y
 // beyond the scan in iteration 0 and within it in iteration 1: an entry longer after the stores,
 // shortened by GVN's own first iteration. Reading z first gives the registers but moves the sum's
-// tree (round 2022C probe p3, 220/228); (2) one operand order of the Hermite's sum (0x1403edf
-// `vaddss xmm2, xmm5, xmm2`, the m1 term first). The Hermite inside the soft limit gives the
+// tree (round 2022C probe p3, 220/228). Read again in round 2156F: a copy's loads are forwarded
+// twice, once by the unit's own pipeline and once at the link, so z alone could come from the
+// first; but the unit forwards none of them while FUN_01401f60 is opaque to it, and both y and z
+// with its body and FUN_013d0100's in the unit (the stores at 100, 97 and 94). (2) one operand
+// order of the Hermite's sum (0x1403edf `vaddss xmm2, xmm5, xmm2`, the m1 term first): the ease
+// header's weight since writes that order (the link's IR; not compiled). The Hermite inside the soft limit gives the
 // base's phi order (r2020/m2r.py: PromoteMem2Reg's order, checked on the rowed FUN_00f6ed30);
 // written as a separate inline it does not.
 void Object016d5760::slot11()

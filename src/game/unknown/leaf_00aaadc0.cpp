@@ -74,6 +74,27 @@ int FUN_00aaac60(Links00aabe40 *links, Object016b85e0 *node, const Name *name, i
     return 1;
 }
 
+/* derived name: the instructions of one interest whose object, named by
+ * `name`, is a usable one of D_582a300's type (or one derived from it): the
+ * value at +0x20 and the int at +0x24 cleared where the int at +0x28 is
+ * set. A function of its own, in line in its one caller: the caller's last
+ * release of the name is a plain call (0xaab065), as after a Name handed
+ * over by reference */
+inline void resetInstructions(Interest00aaadc0 *interest, const Name &name)
+{
+    if (!findNamed<Object00aabe40>(name, D_582a300))
+        return;
+    Name instructionName;
+    NameTable<Instruction00aaadc0, 16>::Iterator each(*interest->instructions);
+    while (Instruction00aaadc0 *instruction = each.next()) {
+        instructionName = instruction->name;
+        if (instruction->data.unknown28) {
+            instruction->data.value = 0;
+            instruction->data.unknown24 = 0;
+        }
+    }
+}
+
 /* derived name: every instruction of every object of the level's table
  * whose name names a usable object of D_582a300's type (or one derived from
  * it) has its value at +0x20 and its int at +0x24 cleared when its int at
@@ -81,11 +102,10 @@ int FUN_00aaac60(Links00aabe40 *links, Object016b85e0 *node, const Name *name, i
  * Ai2InterestSystem_ResetAllInstructionLevel, FUN_00aae230, calls it for
  * levels 0 and 1). The names are walked through one Name each, assigned per
  * entry. */
-// NONMATCHING: in a probe with func_00503fb0.cpp and leaf_0139e0d0.cpp 711 bytes for 697 (round
-// 1424C: the object typed Object00aabe40 gives the base's null test after the walk): the first
-// search of the buckets is leaf_008edad0.cpp's open residual (the base walks them with a pointer,
-// `mov rax, rdi; ... mov r13, [rax]; add rax, 8`, from an entry of 0 tested after the loop; the build
-// indexes the table and leaves on `ja` to the end), the frame 0x18 for 0x28 with it
+// NONMATCHING: 187 of 200 instructions, 711 bytes for 697 in a mini with func_00503fb0.cpp, leaf_0139e0d0.cpp
+// and func_00cbb000.cpp (round 2154B): every block, register and slot the base's. Left: the last release, a
+// plain call in the base (0xaab065) and a tail call here (the name does not escape: FunctionAttrs marks the
+// reference nocapture), and the order of the three spills at 0xaaaed7
 void FUN_00aaadc0(Links00aabe40 *links, int level)
 {
     Interests00aaadc0 &interests = level == 0 ? links->level0 : links->level1;
@@ -93,16 +113,6 @@ void FUN_00aaadc0(Links00aabe40 *links, int level)
     Name name;
     while (Interest00aaadc0 *interest = it.next()) {
         name = interest->name;
-        if (findNamed<Object00aabe40>(name, D_582a300)) {
-            NameTable<Instruction00aaadc0, 16>::Iterator each(*interest->instructions);
-            Name instructionName;
-            while (Instruction00aaadc0 *instruction = each.next()) {
-                instructionName = instruction->name;
-                if (instruction->data.unknown28) {
-                    instruction->data.value = 0;
-                    instruction->data.unknown24 = 0;
-                }
-            }
-        }
+        resetInstructions(interest, name);
     }
 }

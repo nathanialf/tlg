@@ -6,12 +6,25 @@
 
 #include "tlg_game_array01343a80.h"
 #include "tlg_game_fade013d2490.h"
+#include "tlg_game_joint013eb0a0.h"
 #include "tlg_game_name.h"
 #include "tlg_types.h"
 
 /* derived name: this unit's fade entry: one element type per unit, as the
  * base holds one resize of an array of them per unit */
 struct FadeEntry01015800 : FadeEntry013d2490 { /* derived name */
+};
+
+/* derived names: the model of this unit's fading states, the class whose
+ * vtable is at 0x16c0b40 (its maker FUN_01006780 is the update of
+ * tlg_game_object016c0b40.h's object): the node it moves with, null from the
+ * constructor, and its frame from that node (zero and VECTOR_W from the
+ * constructor) */
+struct FadeModel01006780 : FadeModelBase013d4610 { /* derived name */
+    u8 unknown1c0[0x70];
+    const Node013eb0a0 *node; /* +0x230 */
+    u8 unknown238[0xa8];
+    Frame016c1128 frame2e0; /* +0x2e0 */
 };
 
 /* derived names: the class of the vtable at 0x16d51e0
@@ -40,7 +53,7 @@ class Object016d51e0 /* derived name */
      * when it has run), not written */
     int FUN_013ed980(); /* derived name */
 
-    FadeModel013d4610 *model;                 /* +0x8 */
+    FadeModel01006780 *model;                 /* +0x8 */
     FadeOwner013d2490 *owner;                 /* +0x10 */
     Array01343a80<FadeEntry01015800> entries; /* +0x18 */
     Name unknown30;                           /* +0x30 */

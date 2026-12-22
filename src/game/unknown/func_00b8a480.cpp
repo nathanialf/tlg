@@ -73,7 +73,7 @@ void FUN_00bc1c90(Renderer00b8a480 *renderer);
  *     owner registered ("JsDevice"), the Garlic and Onion heaps
  *     (FUN_0131da70), the device mutex ("JsDeviceMutex", util/mutex.h's
  *     Create), the compute queue (sceGnmMapComputeQueue, JsComputeQueue's
- *     "map"), the contexts (FUN_012ffc30, FUN_01305e90, FUN_01306470), the
+ *     "map"), the contexts (FUN_012ffc30, AllocateGarlicMemory, FUN_01306470), the
  *     46 FUN_01303ee0 resources, the private data (DeallocatePrivateData,
  *     misc.h's SetPointer), and the swap chain (JsSwapChain.cpp's Initialize:
  *     sceVideoOutOpen, sceKernelIsNeoMode, sceVideoOutSetFlipRate, its back

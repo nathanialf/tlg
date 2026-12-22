@@ -40,7 +40,7 @@ static inline bool sameRegisters(const u32 *registers, const u32 *previous, int 
  * it is known to be null the register is stored (0x132ba84, 0x132bb80), not
  * the constant FUN_0132c0a0 stores at 0x132c2c2 */
 template <typename T>
-static inline void keepShader(Member01313f00 *member, const T *&kept, const T *const &shader)
+static inline void keepShader(Member01313f00 *member, T &kept, const T &shader)
 {
     kept = shader;
     member->unknowne480 = 0;

@@ -46,16 +46,10 @@ static inline void getField(lua_State *state, HksObject table, const char *key) 
     state->top = slot + 1;
 }
 
-/* derived name: Lua's type of each of the VM's tags 0 to 8 (nil 0, boolean
- * 1, light userdata 6, number 2, string 3, table 4, function 5, userdata 7,
- * thread 8; leaf_0047cbc0.cpp) */
-extern const int D_151e510[9];
-
-/* derived name: Lua's lua_type of a VM type, -1 for none */
-static inline int luaType(int type) /* derived name */
-{
-    return (unsigned)type <= 8 ? D_151e510[type] : -1;
-}
+/* derived name: Lua's type of a VM type (leaf_00c91140.cpp, out of line:
+ * the link inlines it, so its range test stays before a test against one
+ * type, `cmp eax, 8; ja; cmp eax, 5; je` at 0xa2ebed) */
+int scriptKind(int type);
 
 /* derived name: the stack put back to `top` and the script functions'
  * lock given back */

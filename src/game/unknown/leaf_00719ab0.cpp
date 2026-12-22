@@ -16,8 +16,7 @@ void Object016ac7c8::FUN_001af750()
         const char *name = namedbf8->name.string();
         const char *nodeName = node->name.string();
         if (!strstr(name, nodeName)) {
-            String01331840 text;
-            FUN_01331840(&text, "%s_%s", name, nodeName);
+            String01331840 text("%s_%s", name, nodeName);
             FUN_00cbc2d0(D_5945a38, namedbf8, Name(text));
         }
     }

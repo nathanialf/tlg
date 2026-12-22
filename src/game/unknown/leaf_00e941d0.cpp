@@ -90,7 +90,6 @@ int FUN_00e941d0(int force) /* derived name */
     int i = objects.size();
     unsigned replaced = 0;
     int changed = 0;
-    String01331840 text;
     while (i > 0) {
         Texture016ba268 *object = objects.at(--i);
         Texture00e941d0 *texture = object->texture();
@@ -99,7 +98,7 @@ int FUN_00e941d0(int force) /* derived name */
             const unsigned size = texture->size;
             if (replaced != 0 && budget < size)
                 continue;
-            FUN_01331840(&text, "%s,mip1", object->name.string());
+            String01331840 text("%s,mip1", object->name.string());
             Texture00e941d0 *smaller = FUN_00bd9e30(texture, arg, 1);
             if (smaller) {
                 room = room - size + smaller->size;

@@ -21,15 +21,13 @@ extern const Type00503fb0 *D_581cb60; /* derived name: the senders' type */
 // null object on each miss of the sender's lookup; here the misses are dropped as undefined.
 void Object016aa8e0::slot25(Message016aaa40 *const *message)
 {
-    String01331840 enter;
-    FUN_01331840(&enter, "GameObject.%s.enterVolume", D_17ac870[D_57d9b3c.index].string0);
+    String01331840 enter("GameObject.%s.enterVolume", D_17ac870[D_57d9b3c.index].string0);
     if ((*message)->name == Name(enter)) {
         Counted007262a0 *sender = findNamed<Counted007262a0>((*message)->sender, D_581cb60);
         if (sender->slot16() == D_57d9b40)
             names258.addUnique((*message)->sender);
     }
-    String01331840 leave;
-    FUN_01331840(&leave, "GameObject.%s.leaveVolume", D_17ac870[D_57d9b3c.index].string0);
+    String01331840 leave("GameObject.%s.leaveVolume", D_17ac870[D_57d9b3c.index].string0);
     if ((*message)->name == Name(leave)) {
         Counted007262a0 *sender = findNamed<Counted007262a0>((*message)->sender, D_581cb60);
         if (sender->slot16() == D_57d9b40) {

@@ -14,7 +14,7 @@ struct RecursiveLock05945a38 { /* derived name */
 
     void lock()
     {
-        pthread_t thread = scePthreadSelf();
+        const u64 thread = reinterpret_cast<u64>(scePthreadSelf());
         if (owner != thread) {
             scePthreadMutexLock(&mutex);
             owner = thread;
@@ -35,9 +35,11 @@ struct RecursiveLock05945a38 { /* derived name */
     /* volatile: the state the recursive lock shares between threads, as
      * FUN_00ea2bd0's (cookbook 1205): the owner is compared with the calling
      * thread before the mutex is held (the base reads it into a register of
-     * its own), the depth tested again after its decrement. */
-    pthread_t volatile owner; /* +0x8 */
-    volatile int depth;       /* +0x10 */
+     * its own), the depth tested again after its decrement. The owner is
+     * the thread's id held as a number, as Mutex013847e0's
+     * (tlg_game_mutex.h). */
+    u64 volatile owner; /* +0x8 */
+    volatile int depth; /* +0x10 */
 };
 
 /* the lock held for a scope (0xcb8281: the lock's address kept for the

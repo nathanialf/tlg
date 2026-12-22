@@ -34,7 +34,24 @@ class Object016aeb28 : public Object016c81c0 /* derived name */
     int FUN_008293f0(const char *name);
 
   private:
-    u8 unknown98[0x8];                              /* +0x98: not traced */
+    u8 unknown98[0x8]; /* +0x98: not traced */
+
+    /* the reference at +0xc8 emptied when it holds one, then each node of
+     * the array handed to FUN_00822b10 and its reference emptied, under the
+     * array's lock; the destructor's work (its addresses are formed apart
+     * from the members' own releases after it: 0x826cc9, 0x826f4f) */
+    void tearDown() /* derived name */
+    {
+        if (heldc8.get())
+            heldc8.clear();
+        nodes.lock.lock();
+        for (unsigned i = 0; i < nodes.size(); ++i) {
+            FUN_00822b10(nodes.at(i).get());
+            nodes.at(i).clear();
+        }
+        nodes.lock.unlock();
+    }
+
     Array01343a80<Ref00503fb0<Node00822b10>> nodes; /* +0xa0 */
     Ref00503fb0<Object016b9108> heldb8;             /* +0xb8: a node's child (FUN_008293f0) */
     Name namec0;                                    /* +0xc0 */

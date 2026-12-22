@@ -5,6 +5,7 @@
 #define TLG_GAME_OBJECTLIST_H
 
 #include "tlg_types.h"
+#include "tlg_game_array01343a80.h"
 #include "tlg_game_base016cbbf8.h"
 #include "tlg_game_creation.h"
 #include "tlg_game_object016b9108.h"
@@ -13,8 +14,10 @@
  * next object, the link that points at the object; tlg_game_base016cbbf8.h),
  * the newest first; 0x38 bytes with its lock at +0x34. The holder keeps them
  * one after another (heads at +0x1b8, +0x1f0 and +0x228, locks 0x34 after
- * each: FUN_00ce2780, FUN_00ce2900, FUN_00ce2160). The fields between the
- * head and the lock are not traced. */
+ * each: FUN_00ce2780, FUN_00ce2900, FUN_00ce2160). An object is added to
+ * the first list from any thread; update() (0xce3150) then moves it to the
+ * second when the list holds its last reference, or to the third and the
+ * array beside it (the objects a job runs over) while another holds one. */
 template <class T>
 struct ObjectList00ce2900 /* derived name */
 {
@@ -40,9 +43,62 @@ struct ObjectList00ce2900 /* derived name */
         lock.unlock();
     }
 
-    Object016b9108 *head; /* +0x0 */
-    u8 unknown8[0x2c];
-    Lock059458a4 lock; /* +0x34 */
+    void update(); /* derived name; tlg_game_objectlist_update.h */
+
+    /* the object put first in one of the three lists through its link, as
+     * add() does under the lock */
+    static void linkFirst(Object016b9108 *&first, T *object) /* derived name */
+    {
+        Base016d2068 &link = *object;
+        if (first)
+            static_cast<T *>(first)->pprev = &link.next;
+        link.next = first;
+        link.pprev = &first;
+        first = &static_cast<T &>(link);
+    }
+
+    /* a new object put first in one of the lists: the head is the object
+     * itself (0xce357d, 0xce35ac) */
+    static void addFirst(Object016b9108 *&first, T *object) /* derived name */
+    {
+        if (first)
+            static_cast<T *>(first)->pprev = &object->next;
+        object->next = first;
+        object->pprev = &first;
+        first = object;
+    }
+
+    /* a new object that is held elsewhere */
+    void addShared(T *object) /* derived name */
+    {
+        addFirst(shared, object);
+        array.push(object);
+    }
+
+    /* the object after one of a list */
+    static Object016b9108 *nextOf(const Base016d2068 &link) /* derived name */
+    {
+        return link.next;
+    }
+
+    /* an object taken out of the list it is in: the next one's link and the
+     * link that points at it joined, its own cleared (0xce3260 to 0xce328c) */
+    static void unlink(Base016d2068 &link) /* derived name */
+    {
+        if (link.next)
+            static_cast<T *>(link.next)->pprev = link.pprev;
+        if (link.pprev)
+            *link.pprev = link.next;
+        link.next = 0;
+        link.pprev = 0;
+    }
+
+    Object016b9108 *head;     /* +0x0: the objects added since the last update() */
+    Object016b9108 *unshared; /* +0x8: those the list holds the last reference to */
+    Object016b9108 *shared;   /* +0x10: those another reference is held to */
+    Array01343a80<T *> array; /* +0x18: the third list's objects */
+    u32 updated;              /* +0x30: their count after the last update() */
+    Lock059458a4 lock;        /* +0x34 */
 };
 
 #endif

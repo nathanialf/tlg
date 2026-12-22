@@ -29,11 +29,9 @@ void FUN_004eadf0(Object004eadf0 *self) /* derived name */
 {
     FUN_00502bc0(self);
     Dispatcher00c644d0 *events = D_5938c40->links;
-    String01331840 enter;
-    FUN_01331840(&enter, "GameObject.%s.enterVolume", D_17ac870[D_57d94ec.index].string0);
+    String01331840 enter("GameObject.%s.enterVolume", D_17ac870[D_57d94ec.index].string0);
     FUN_00c633b0(events, Name(enter), self->unknown28->name, self->unknown120);
     events = D_5938c40->links;
-    String01331840 leave;
-    FUN_01331840(&leave, "GameObject.%s.leaveVolume", D_17ac870[D_57d94ec.index].string0);
+    String01331840 leave("GameObject.%s.leaveVolume", D_17ac870[D_57d94ec.index].string0);
     FUN_00c633b0(events, Name(leave), self->unknown28->name, self->unknown120);
 }

@@ -152,17 +152,31 @@ struct ClipList013fa6f0 {       /* derived name */
     int count;                  /* +0x8 */
 };
 
+/* derived names: a time in seconds and in frames, 30 a second, written as one
+ * value (FUN_0059cc80 chooses the frame's word on the integer side, `vmovd
+ * ecx, xmm0; cmove ecx, edx` at 0x59cffc) */
+struct ClipTime013fa6f0 { /* derived name */
+
+    ClipTime013fa6f0() {}
+
+    explicit ClipTime013fa6f0(float time) : time(time) {}
+
+    ClipTime013fa6f0(float time, float frame) : time(time), frame(frame) {}
+
+    float time;
+    float frame;
+};
+
 /* derived names: where a clip is, handed to the applier (24 bytes): its
  * frames, the clip's +0x120, the time in the clip and the frame (the time at
  * thirty frames a second); the time starts at -1 */
 struct ClipPosition013fa6f0 { /* derived name */
 
-    ClipPosition013fa6f0() : time(-1.0f) {}
+    ClipPosition013fa6f0() : at(-1.0f) {}
 
     ClipFrames013fa6f0 *frames;
     u8 *unknown8;
-    float time;
-    float frame;
+    ClipTime013fa6f0 at;
 };
 
 #endif

@@ -206,9 +206,9 @@ void FUN_008ee400(MissionProc008e0cb0 *proc, const char *function, int unknown1,
             if (FUN_00d95600(state, 5, 3, 0)) {
                 logError(state);
             } else {
-                const int first = luaType(typeAtUnchecked(state, -1));
-                const int second = luaType(typeAtUnchecked(state, -2));
-                const int third = luaType(typeAtUnchecked(state, -3));
+                const int first = scriptKind(typeAtUnchecked(state, -1));
+                const int second = scriptKind(typeAtUnchecked(state, -2));
+                const int third = scriptKind(typeAtUnchecked(state, -3));
                 if (first == 1 && second == 0 && third == 0)
                     proc->unknown40 = 1;
             }

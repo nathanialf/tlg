@@ -40,6 +40,13 @@ class Object016b8300 : public Object016b9108 /* derived name */
      * cleared (the body: their stores after the calls) */
     Object016b8300(const Name &name) : Object016b9108(name)
     {
+        reset();
+    }
+
+    /* both parts emptied, then the five pointers cleared: the constructor's
+     * body, and the frame's at the start of each frame (0xd2731a) */
+    void reset() /* derived name */
+    {
         part28.FUN_013a2620();
         part58.FUN_013a2620();
         unknown88 = 0;

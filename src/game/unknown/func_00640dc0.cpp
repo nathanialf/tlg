@@ -16,6 +16,8 @@
 #include "tlg_game_vector.h"
 #include "tlg_hks.h"
 
+void lua_pushboolean(lua_State *L, int b); /* hks_lua_pushboolean.cpp */
+
 /* derived names: FUN_00640dc0 is this file's static initializer. It builds
  * the vector constants of tlg_game_vector.h into the file's own copies
  * (config/header_statics.base.txt), then 7 names from strings, each
@@ -461,25 +463,13 @@ static inline bool isListed(Name name)
 /* derived names: a script C function: reads its first argument as a Name
  * (FUN_00c91140) and pushes whether it is one of the record's names;
  * returns 1 */
-// NONMATCHING: 45/89, 331 bytes against 323 (round 604D). Left: the base joins the two tests of
-// the name's index (the copy's release, then the name's) in one flag (`mov al, 1; sete r15b; je`,
-// then `test al, al; jne` after the push) where the build threads the empty name's path and copies
-// the push; the guard's pointer then not kept in r15 (the base loads it again at the end). Measured
-// (round 606D, scratch d606/f20x.pa.txt): the link stage's late SimplifyCFG inserts the flag's phi
-// (SimplifyCondBranchToCondBranch, SimplifyCFG.cpp:2376) and FoldCondBranchOnPHI (:1710) threads it when the
-// push block, phi included, holds 11 instructions or fewer; the build's holds 10, so the base's held 12: two IR
-// instructions more there that emit nothing of their own. Round 1705E, a diagnostic taken back: with the
-// push written in place and the top advanced in integers (`(HksObject *)((unsigned long)top + sizeof(HksObject))`:
-// ptrtoint, add, inttoptr for the one gep, the two instructions) the function is EQUAL 87/87 at 323 in a mini with
-// leaf_00c91140.cpp, so the count is the whole residue; the developers' form that adds two is not found
-// (pushBoolean's own form is the rows'; a second form for this site is not written)
 int FUN_00641f20(lua_State *state) /* derived name */
 {
     Name name;
     ArgumentReader00c8c290 reader(state);
     FUN_00c91140(&reader, &name);
     bool listed = isListed(name);
-    pushBoolean(state, listed);
+    lua_pushboolean(state, listed);
     return 1;
 }
 

@@ -86,6 +86,11 @@ class Object016a76f8 : public Object00c254e0 /* derived name */
 
     virtual ~Object016a76f8();
 
+    /* slots 7 and 8: put on the list of them all once, and taken off it
+     * (leaf_00204450.cpp) */
+    virtual void FUN_001af750(); /* FUN_00204450 */
+    virtual void slot8();        /* derived name; FUN_002046d0 */
+
     /* derived name: the layer made 16 less bit 1 of the flags
      * (FUN_00f3dc10, FUN_00344450 and the pool holders' destructors,
      * 0x325f0f: `bextr ecx, [rax+0x100], 0x101; sub edx, ecx`) */

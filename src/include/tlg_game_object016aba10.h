@@ -22,11 +22,12 @@ class Object016aba10 : public Object016b9108 /* derived name */
 
     virtual ~Object016aba10();
 
-  private:
-    Name name24;   /* +0x24: empty from the constructor, released by the destructor */
-    Name name28;   /* +0x28: empty from the constructor, released by the destructor */
-    int unknown2c; /* +0x2c: zero from the constructor; not traced */
-    int unknown30; /* +0x30: zero from the constructor; not traced */
+    Name
+        RdNodeBoneName; /* +0x24: registered; empty from the constructor, released by the destructor */
+    Name
+        TargetBoneName; /* +0x28: registered; empty from the constructor, released by the destructor */
+    int unknown2c;      /* +0x2c: zero from the constructor; not traced */
+    int unknown30;      /* +0x30: zero from the constructor; not traced */
 };
 
 /* derived name: the complete destructor FUN_005ab060: the body is empty; the

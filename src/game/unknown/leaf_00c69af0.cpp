@@ -37,8 +37,7 @@ void Owner00c69e10::FUN_00c69af0(int format, int kind, unsigned count, Object016
     unknown38 = 0;
     Object05945a38 *objects = D_5945a38;
     const unsigned size = D_151e4e0[format]; /* derived name */
-    String01331840 text;
-    FUN_01331840(&text, "%s_verts", name.string());
+    String01331840 text("%s_verts", name.string());
     vertices48.set(objects->object(Name(text), D_5949608));
     FUN_00d662a0(vertices48.get(), kind, count, size, 0, 0, 0, unknown7);
     source50.set(source);

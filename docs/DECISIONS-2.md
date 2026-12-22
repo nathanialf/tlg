@@ -1710,3 +1710,71 @@ objdiff covers every row symbol of the module; the IR stages do not use this fil
 
 **What it leaves.** The 16 base reload-first sites are block or region tops whose load is not known to be a spill
 (in the written functions both are named locals). The GOT-load order at 0xa930ed and 0xce5361 (allocation).
+
+## D126. The break of a failed check is an assembly statement, `int 0x41`, not the builtin: `DEBUG_BREAK()` (2026-12-22)
+
+**The question.** At 55 traps in 11 functions the base has a register copy ahead of `int 0x41` where this build has it
+after (round 2150F, tree f: CreateResoruce FUN_01323610, 741/774 at the base's size, 14 such places). The tree writes
+the trap as `__builtin_debugtrap()`. Tree f's lead was the register splitter's last split point.
+
+**It is not the splitter.** Census of every `int 0x41` of the game region (round 1932X, `x1932/q1/cen41.py`,
+`t/cen41.txt`): what stands ahead of the trap is not only split copies. 0x149a185 `mov rdi, r14` is a call's argument,
+0x130e3aa `xor eax, eax` a constant; the `shr` that reads the copy of 0x149a182 stays below the trap. Where a load or
+a store follows the trap in its block the trap goes first and an independent copy after it (0x13165e7, 0x130811b).
+That is the post-allocation list scheduler with the trap at height 0.
+
+**The mechanism (LLVM 3.7.1, read).** The builtin selects `INT` (X86InstrSystem.td:73). Its pattern makes it load and
+store, its class WriteSystem has latency 100 on btver2 (X86ScheduleBtVer2.td:339), and a loading instruction with no
+register successor and a latency above 1 gets an artificial edge of latency - 1 to the region's exit
+(ScheduleDAGInstrs.cpp, buildSchedGraph). So it has height 99 and is always first. An assembly statement without
+operands does not load and has no scheduling class: height 0.
+
+**The source form reaches it.** `__asm__ __volatile__("int $0x41")`:
+
+| | builtin | assembly | assembly with a "memory" clobber |
+|---|---|---|---|
+| FUN_0149a140 (IR swap, code generation) | 74/84 | 84/84 | 74/84 |
+
+**What separates it from a compiler rule.** A rule that lowers the builtin's latency would give the same order. It
+would not keep two equal traps apart: BranchFolding ends a common tail at an assembly statement
+(BranchFolding.cpp:360) and merges two `INT`. FUN_01303570's note (round 1106S) had recorded that the base keeps both
+of its last traps where this build merges them; with the assembly it has the base's five traps and the base's size
+(66/186 at 821 B to 180/186 at 828 B). One form gives both facts, so no rule is proposed.
+
+**The decision.** `src/include/tlg_debug_break.h` defines `DEBUG_BREAK()` (derived name) as the statement; the game's
+three check headers (tlg_game_assert.h, tlg_game_gnm.h, tlg_game_jsbuffer.h) and three units use it. It emits the
+instruction it names, as the ruled `rdtsc` statements do (D34), so it steers nothing. `tools/dev_native_allow.txt`
+needs its line. The library's `HK_BREAKPOINT` (`int3`, D19) is not touched.
+
+**The measurement.** Tree x at origin/main 2e695072, the installed compiler, the units recompiled from source and the
+module relinked (`x1932/q1/mod.sh`, `t/objdiff_q1.txt`): 6 functions change, 0 rows. Equal in the module: FUN_0149a140
+(84/84), FUN_0131cc50 (87/87), JsVolatileMemory::AllocateInArc 0x1305ce0 (110/110), FUN_01305e90 (208/208). In a mini,
+tree f's FUN_01323610: 774/774 (3,946 B). Nearer: FUN_01303570. FUN_00df4890 is a far draft (17/164 before and after).
+Instruction equality is by match_check's compare; the gate was not run.
+
+**What it leaves.** Whether Sony's header spells its break this way is not shown by a source; the bytes are the
+evidence. `int 0x41` no longer dates the game's compiler: D2's item 3 and the `int 0x41 / int3` line of
+`tools/fingerprint.py` read it as the builtin's lowering in 3.7 or later, and an assembly statement gives it under any
+release.
+
+
+
+## D133. The pre-commit gate may run on a faster build host, on a tree proven identical (2026-12-22)
+
+**The question.** The gate is the project's one proof, and on the four-core machine the matching trees share it
+takes over an hour a landing (measured 2026-12-22: 65 minutes for the row comparison of 11,893 game rows on one
+contended core, 3 minutes for the compile). A second machine (20 threads) compiles the whole game module from nothing
+in 243 s. May the hook's gate run there?
+
+**The decision.** Yes, through `tools/gate_remote.sh`, called by the pre-commit hook (`tools/install_hooks.sh`),
+under three conditions that keep the proof what it was. (1) The host gates this tree: the script sends the changed
+files and then compares a sha256 manifest of every path the gate reads (`src`, `config`, `tools`, `docs`,
+`build.ninja`, `build.sh`, `README.md`, `.clang-format`) and of the compiler binaries on both sides; any difference and
+the gate runs here. The base files are verified by the gate itself against `config/sha256sums.base.txt`, there as here.
+(2) A gate that ran there and failed is a failure (exit 1), never a reason to run it here. (3) When the host cannot be
+used (unreachable, not identical, the run cut off, this tree changed while it ran), the script exits 75 and the hook
+runs `tools/build.sh gate-all` here, as before. Nothing but the gate's exit status is taken from the host; the
+progress files it refreshes are generated by the same tools from the same tree.
+
+**Not changed.** The gate's tools, its rows and its cache key. D123 to D132 are numbers of study records not yet
+landed.

@@ -23,13 +23,13 @@ class Object016c3b18 : public Object0130acb0 /* derived name */
 Object016c3b18::~Object016c3b18()
 {
     JsDevice *owner = D_5adaaa8;
-    void **object = owner->objects28;
-    while (object != owner->objects28End && *object != this) {
+    void **object = owner->objects28.first;
+    while (object != owner->objects28.last && *object != this) {
         ++object;
     }
-    if (object != owner->objects28End) {
+    if (object != owner->objects28.last) {
         *object = 0;
-        memmove(object, object + 1, (owner->objects28End - (object + 1)) * sizeof(void *));
-        --owner->objects28End;
+        memmove(object, object + 1, (owner->objects28.last - (object + 1)) * sizeof(void *));
+        --owner->objects28.last;
     }
 }

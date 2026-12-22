@@ -30,10 +30,10 @@ extern Game00822740 *D_57c9390;
  * marked */
 void Object016aeab0::slot10(int)
 {
-    Marked00822740 *first = held238.get();
+    Object016aea40 *first = held238.get();
     if (!first)
         return;
-    Marked00822740 *second = held240.get();
+    Object016aea40 *second = held240.get();
     if (!second)
         return;
     Current00822740 *current = D_57c9390->unknown68->current;
@@ -42,6 +42,6 @@ void Object016aeab0::slot10(int)
     if (unknown24c == 0 && !(first->name == current->name) && !(second->name == current->name))
         return;
     debugDrawValue(sin(D_5938c40->unknown18c * 5.0f));
-    held238.get()->flags238 |= 2;
-    held240.get()->flags238 |= 2;
+    held238.get()->unknown238 |= 2;
+    held240.get()->unknown238 |= 2;
 }

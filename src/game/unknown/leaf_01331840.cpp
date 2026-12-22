@@ -3,15 +3,15 @@
 #include "tlg_libc.h"
 #include <stdarg.h>
 
-/* derived name: the text (tlg_game_string01331840.h) formatted from the
- * arguments, its last byte cleared first, at most 0xfff characters, the
+/* derived name: the text (tlg_game_string01331840.h; FUN_01331840) formatted
+ * from the arguments, its last byte cleared first, at most 0xfff characters, the
  * length the one vsnprintf gives or 0xfff when it fails */
-void FUN_01331840(String01331840 *string, const char *format, ...)
+String01331840::String01331840(const char *format, ...)
 {
-    string->text[sizeof string->text - 1] = '\0';
+    text[sizeof text - 1] = '\0';
     va_list args;
     va_start(args, format);
-    int written = vsnprintf(string->text, sizeof string->text - 1, format, args);
+    int written = vsnprintf(text, sizeof text - 1, format, args);
     va_end(args);
-    string->length = written < 0 ? sizeof string->text - 1 : written;
+    length = written < 0 ? sizeof text - 1 : written;
 }

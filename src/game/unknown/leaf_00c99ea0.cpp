@@ -100,8 +100,7 @@ void FUN_00c9a770(void *, Object00c99ea0 *object) /* derived name */
         const Float4A &rect = layer->rect30;
         layer->rect30 = Float4A(rect.x, rect.y, (layer->clears40[0] != 0.0f ? zero : rect).z,
                                 (layer->clears40[1] != 0.0f ? zero : rect).w);
-        String01331840 text;
-        FUN_01331840(&text, "%s_layer", object->name.string());
+        String01331840 text("%s_layer", object->name.string());
         FUN_00cbc2d0(D_5945a38, layer, Name(text));
     }
 }

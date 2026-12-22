@@ -1,39 +1,42 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_axis01353470.h"
 #include "tlg_game_object016d6730.h"
-#include "tlg_game_rotation.h"
+#include "tlg_game_placeframe.h"
 
-/* derived name: the rotation multiplied on the right by another
- * (leaf_00616e70.cpp) */
-void FUN_00616e70(Float4A *q, const Float4A *r); /* derived name */
+/* derived name: tlg_game_placeframe.h's place with the local position read
+ * whole, one unaligned vector (`vmovups xmm0, [r13+r12]` at 0x1471fab, where
+ * FUN_01404b20, the same slot of Object016d57d0, copies four lanes) */
+static inline void placeRoot(Frame016c1128 &frame, const Frame016c1128 &under,
+                             const Frame016c1128 &root) /* derived name */
+{
+    Float4A offset;
+    const Frame016c1128 parent(static_cast<const Float4Data &>(under.unknown0),
+                               static_cast<const Float4Data &>(under.unknown10.xyzw));
+    Frame016c1128 placed(static_cast<const Float4Data &>(parent.unknown0),
+                         static_cast<const Float4Data &>(parent.unknown10.xyzw));
+    _mm_store_ps(&offset.x, static_cast<const Float4Data &>(root.unknown0).vector());
+    FUN_0134b990(&placed.unknown10.xyzw, &offset);
+    const float x = parent.unknown0.x + offset.x;
+    const float y = parent.unknown0.y + offset.y;
+    const float z = parent.unknown0.z + offset.z;
+    placed.unknown0.x = x;
+    placed.unknown0.y = y;
+    placed.unknown0.z = z;
+    FUN_00616e70(&placed.unknown10.xyzw, &root.unknown10.xyzw);
+    frame = Frame016c1128(static_cast<const Float4Data &>(placed.unknown0),
+                          static_cast<const Float4Data &>(placed.unknown10.xyzw));
+}
 
 /* derived name: slot 0 of the class whose vtable is at 0x16d6730, its key
  * function: the frame kept at +0x60 (as slot 0 of its base does), then the
- * first list's element `root114` placed on the frame: its position turned by
- * the frame's rotation and moved by the frame's position, its rotation
- * multiplied onto the frame's; the result kept at +0x160 lane by lane and
- * the rotation's x axis at +0x180 */
-// NONMATCHING: 352 bytes for 388 (round 1252S, one compile). The base keeps the frame's 32 bytes as one
-// value across the first call (`vmovups ymm0, [rsi]` stored to the copy and spilled to a 32-byte aligned
-// slot, hence the realigned frame) and takes the position's lanes from it (`vmovd`, `vpextrd`), where this
-// build reads them back from the copy: GVN forwards the copy's lanes over FUN_0134b990 only where the call
-// is known not to write the copy (its rotation argument readonly and nocapture, its body seen by the link
-// without being inlined: the FUN_0134b990 signature OPEN in leaf_0134b990.cpp). Module: FUN_01353470 is
-// inlined there (class K). The body is what the link needs: it defines the class's vtable, so the member
-// at +0x4a0 of FUN_011cf340 stores one vtable address for both classes (equal in a module of the two).
+ * first list's element `root114` placed on the frame, kept at +0x160, and the
+ * x axis of its rotation at +0x180. The body is what the link needs: it
+ * defines the class's vtable, so the member at +0x4a0 of FUN_011cf340 stores
+ * one vtable address for both classes. */
 void Object016d6730::slot0(const Frame016c1128 *frame)
 {
     frame60 = *frame;
-    Frame016c1128 placed = *frame;
-    const Frame016c1128 &root = lists28[0].at(root114);
-    Float4A point = reinterpret_cast<const Float4Data &>(root.unknown0);
-    FUN_0134b990(&placed.unknown10.xyzw, &point);
-    Float4Data &position = reinterpret_cast<Float4Data &>(placed.unknown0);
-    position.x += point.x;
-    position.y += point.y;
-    position.z += point.z;
-    FUN_00616e70(&placed.unknown10.xyzw, &root.unknown10.xyzw);
-    setAxis(position160, reinterpret_cast<const AxisValue01353470 &>(placed.unknown0));
-    setAxis(rotation170, reinterpret_cast<const AxisValue01353470 &>(placed.unknown10));
-    setAxis(axis180, axisX(reinterpret_cast<const Float4A &>(rotation170)));
+    placeRoot(frame160, *frame, lists28.at(0).at(root114));
+    const AxisValue01353470 axis = axisX(frame160.unknown10.xyzw);
+    axis180.set(axis.x, axis.y, axis.z, axis.w);
 }

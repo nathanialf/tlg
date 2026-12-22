@@ -111,6 +111,12 @@ class VolumeExt : public PhysicsExt
 
     virtual ~VolumeExt();
 
+    /* the reference to the shape let go (leaf_013671a0.cpp, the class's own
+     * unit): only the link puts it in line, so its exchange still reads the
+     * pointer in one block with the loop's test when the unit turns its
+     * loops (0xcf55fa to 0xcf5622, entered at the exchange) */
+    void clearPhysicsShape(); /* derived name */
+
   protected:
     /* a change to either sets the root's flag bit 2 (`or byte [r14+0x20],
      * 4` only where the value differs, 0x7b2a4a and 0x7b2a5e), as the state

@@ -71,8 +71,8 @@ bool FUN_00aba610(const Object00aba610 *self) /* derived name */
         Object003319f0 *owner = member->unknown900->unknown10;
         Node00aba610 *node = static_cast<Node00aba610 *>(member->unknown8d8->node().get());
         if (owner && node && FUN_002c2580(owner, node->names60, item->name)) {
-            Target003319f0 *target = owner->record->target;
-            found = target && target->item == item;
+            const Object00aabe40 *target = owner->record->target.get();
+            found = target && target->node28.get() == item;
         }
     }
     return found;

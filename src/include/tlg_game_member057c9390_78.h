@@ -48,7 +48,7 @@ struct Member057c9390_78 : public Counted00c14bc0 { /* derived name */
     ObjectList00ce2900<Object016b1d98> objects1d0; /* +0x1d0: its lock at +0x204, 0xa514e0 */
     u8 unknown208[0x18];
     /* +0x220: the sound volumes in use, their lock at +0x234 (FUN_00a537e0
-     * appends one through FUN_00a51bc0, 0xa53a05) */
+     * appends one through FUN_00a51bc0, the array's push, 0xa53a05) */
     Array01343a80<Ref00503fb0<Object016b20d0>> volumes220;
     u8 unknown238[0x8];
     Array01343a80<Ref00503fb0<Object016b64f8>> objects240; /* +0x240 */
@@ -57,6 +57,27 @@ struct Member057c9390_78 : public Counted00c14bc0 { /* derived name */
     u8 unknown288[0x358 - 0x288];
     Array01343a80<Ref00503fb0<Object016b1d98>> objects358; /* +0x358: lock 0xa50eb1 */
     Array01343a80<Ref00503fb0<Object016b1d98>> objects370; /* +0x370: lock 0xa51091 */
+
+    /* a sound volume put in use under the array's lock and the member
+     * marked (0xa538f0 to 0xa53a8c in FUN_00a537e0, its one caller, which
+     * holds it in line) */
+    void addVolume(Object016b20d0 *volume) /* derived name */
+    {
+        volumes220.lock.lock();
+        volumes220.push(Ref00503fb0<Object016b20d0>(volume));
+        volumes220.lock.unlock();
+        unknown98 = 1;
+    }
+
+    /* an object with a line appended to the array at +0x258 under the
+     * array's lock (0xb4b78a to 0xb4b917 in FUN_00b4b730, its one caller,
+     * which holds it in line) */
+    void addLine(Object016b64f8 *object) /* derived name */
+    {
+        objects258.lock.lock();
+        objects258.push(Ref00503fb0<Object016b64f8>(object));
+        objects258.lock.unlock();
+    }
 };
 
 static_assert(__builtin_offsetof(Member057c9390_78, unknown98) == 0x98, "the field's offset");

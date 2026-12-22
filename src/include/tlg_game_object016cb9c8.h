@@ -29,6 +29,10 @@ class Object016cb9c8 : public Object016b9108 /* derived name */
      * heap and its state */
     Object016cb9c8(const Name &name) : Object016b9108(name) {}
 
+    /* the object as this class, or null, as Object016cba00's; out of line
+     * (leaf_007a24b0.cpp) */
+    static Object016cb9c8 *cast(Object016b9108 *object); /* derived name */
+
     Name name24; /* +0x24: empty from the constructor, released by the destructor */
     Array01343a80<Ref00503fb0<Object016b9108>> record28; /* +0x28: an array of counted references */
 };

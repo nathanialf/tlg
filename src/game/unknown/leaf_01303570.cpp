@@ -8,7 +8,11 @@
 #include "tlg_game_object016c3be0.h"
 #include "tlg_libc.h"
 
-// NONMATCHING: FUN_01303570 183/186 in a probe with anzu_assert.cpp (round 1106S): the dimension's trap (`int 0x41; jmp`) is tail-merged into the bind flag's (the base keeps both, the dimension's after the 616 report's handler call; written early-return or as the else, the same); the command buffer path's registers (the mask in edi for r8d, `lea rcx, [rbx+2]` for `mov rcx, rbx; add rcx, 2`) and `xor ebx, ebx` after the 626 trap where the base has it before.
+// NONMATCHING: 180/186 at the base's size, 828 bytes, in a module with anzu_assert.cpp, leaf_00b8a440.cpp,
+// func_00b8a480.cpp and leaf_01305ce0.cpp (round 2156F). With DEBUG_BREAK() the two traps stay apart as in the
+// base. Left, one pair in allocateFromCommandBuffer (tlg_game_commandbuffer.h): the base makes the data's words
+// plus the padding first (`lea edx, [rbx + rdi]`, 0x1303778), then the packet's (`add ecx, edi`); here the other
+// way round.
 /* The checks name the method and its parameters (JsComputeContext.cpp:604,
  * 616 and 626). The resource is stamped with the context's stamp. Only a
  * constant buffer is updated: its new memory comes from the device's
@@ -28,7 +32,7 @@ void JsComputeContext::UpdateSubresource(Object016c3be0 *pDstResource, u32 DstSu
         ANZU_ASSERT(JS_COMPUTE_CONTEXT_CPP, 616, DstSubresource == 0);
         JsBuffer *buffer = static_cast<JsBuffer *>(pDstResource);
         if (!(buffer->m_desc.BindFlags & JS_BIND_CONSTANT_BUFFER)) {
-            __builtin_debugtrap();
+            DEBUG_BREAK();
             return;
         }
         void *p;
@@ -47,6 +51,6 @@ void JsComputeContext::UpdateSubresource(Object016c3be0 *pDstResource, u32 DstSu
         buffer->descriptor[2] = elements;
         buffer->serial = __sync_fetch_and_add(&D_5adaaa8->bufferSerial, 1);
     } else {
-        __builtin_debugtrap();
+        DEBUG_BREAK();
     }
 }

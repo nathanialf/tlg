@@ -8,15 +8,8 @@
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object013d35e0.h"
+#include "tlg_game_object016aea40.h"
 #include "tlg_game_object016b85e0.h"
-
-/* derived names: the objects the class below holds at +0x238 and +0x240:
- * scene nodes with an int of bits at +0x238 */
-class Marked00822740 : public Object016b85e0 /* derived name */
-{
-  public:
-    int flags238; /* +0x238: bit 1 set by FUN_00822740 */
-};
 
 /* derived name: the kind of pool the class below refers to at +0x250;
  * nothing of it is traced but its base */
@@ -40,18 +33,18 @@ class Object016aeab0 : public Object016b85e0 /* derived name */
   public:
     /* every field cleared, then the int's 3 in the body: the base's
      * one store clears +0x248 with the others before the 3 */
-    Object016aeab0(const Name &name) : Object016b85e0(name), unknown248(0), unknown24c(0)
+    Object016aeab0(const Name &name) : Object016b85e0(name), attr(0), unknown24c(0)
     {
-        unknown248 = 3;
+        attr = 3;
     }
 
     /* the derived classes' constructor: the same, then the int at +0x258
      * after the 3 (0x670560's Object016ac108 and 0x344670's Object016a87b8:
      * `mov dword [r15+0x248], 3; mov dword [r15+0x258], -1` before their
      * vptr; their destructors tail-call 0x822440, so no class lies between) */
-    Object016aeab0(const Name &name, int value) : Object016b85e0(name), unknown248(0), unknown24c(0)
+    Object016aeab0(const Name &name, int value) : Object016b85e0(name), attr(0), unknown24c(0)
     {
-        unknown248 = 3;
+        attr = 3;
         unknown258 = value;
     }
 
@@ -94,24 +87,40 @@ class Object016aeab0 : public Object016b85e0 /* derived name */
     }
 
     /* the two objects the edge joins (FUN_0034c810 reads them in line) */
-    Marked00822740 *first() const /* derived name */
+    Object016aea40 *first() const /* derived name */
     {
         return held238.get();
     }
 
-    Marked00822740 *second() const /* derived name */
+    Object016aea40 *second() const /* derived name */
     {
         return held240.get();
     }
 
+    /* the two objects put in (Object016c7948's slot 13, 0x823766 to
+     * 0x8238cf: each by compare-and-swap) */
+    void join(Object016aea40 *from, Object016aea40 *to) /* derived name */
+    {
+        held238.set(from);
+        held240.set(to);
+    }
+
+    /* bit 0 of "attr", set by the constructor: FUN_003512a0 passes over an
+     * edge without it */
+    bool isOpen() const /* derived name */
+    {
+        return (attr & 1) != 0;
+    }
+
   protected:
-    /* the derived classes' destructors take the two objects' children out
+    /* the two ends, registered "PathNode"; the derived classes'
+     * destructors take the two objects' children out
      * (FUN_00510e10) */
-    Ref00503fb0<Marked00822740> held238; /* +0x238 */
-    Ref00503fb0<Marked00822740> held240; /* +0x240 */
+    Ref00503fb0<Object016aea40> held238; /* +0x238 */
+    Ref00503fb0<Object016aea40> held240; /* +0x240 */
 
   private:
-    int unknown248; /* +0x248: 3 from the constructor */
+    int attr;       /* +0x248: registered; 3 from the constructor */
     int unknown24c; /* +0x24c: 0 from the constructor; slot 12 (0x822740) tests it */
     PoolRef01343090<Pool00822600> pool250; /* +0x250 */
 

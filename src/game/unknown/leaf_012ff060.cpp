@@ -18,7 +18,7 @@ JsBuffer::~JsBuffer()
     } else if (entry30) {
         JsDevice *owner = D_5adaaa8;
         FUN_0131e2d0(owner->unknown100e8, entry30);
-        __sync_fetch_and_add(&owner->unknown100b0, 1);
+        __sync_fetch_and_add(&owner->m_onionDeallocateCount, 1);
     }
     entry30 = 0;
 }
@@ -41,7 +41,7 @@ inline void JsBuffer::Initialize(const JsBufferDesc *pDesc, const JsSubresourceD
             memory = const_cast<void *>(pInitialData->pSysMem);
             ANZU_ASSERT(JS_BUFFER_CPP, 50, size == pInitialData->SysMemSlicePitch);
         } else {
-            memory = D_5adaaa8->FUN_01305e90(size, 0x40, 3);
+            memory = D_5adaaa8->AllocateGarlicMemory(size, 0x40, 3);
         }
     } else {
         ANZU_ASSERT(JS_BUFFER_CPP, 56, (m_desc.MiscFlags & JS_RESOURCE_MISC_EXTERNAL_DMEM) == 0);

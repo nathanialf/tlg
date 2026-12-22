@@ -298,7 +298,9 @@ struct Edge00f7c7a0 {    /* derived name */
     u8 unknown90[0x50];
 };
 
-struct FadeModel013d4610 { /* derived name */
+/* derived names: what the models of every fading state have in common, the
+ * skeleton; each unit's states read the rest of their own model's class */
+struct FadeModelBase013d4610 { /* derived name */
 
     /* the pose of an index, the model read before the index (FUN_013ce050:
      * `mov rcx, [r15+8]` before `mov rbx, [r14+0x28]`) */
@@ -309,7 +311,11 @@ struct FadeModel013d4610 { /* derived name */
 
     u8 unknown0[0x40];
     FadeSkeleton013ce2d0 skeleton; /* +0x40 */
-    u8 unknown148[0x1c4 - 0x40 - sizeof(FadeSkeleton013ce2d0)];
+    u8 unknown180[0x1c0 - 0x40 - sizeof(FadeSkeleton013ce2d0)];
+};
+
+struct FadeModel013d4610 : FadeModelBase013d4610 { /* derived name */
+    u8 unknown1c0[0x4];
     /* +0x1c4: the word of the fading states of func_01025ef0.cpp and
      * func_012766f0.cpp, its address kept at the state's +0x50 (FUN_013f18d0,
      * FUN_014836d0) */
@@ -414,7 +420,7 @@ static inline void normalizeRotation(Float4A &rotation)
  * rotation (each read again from the skeleton's poses: a vector stored may
  * alias the pointer), the rotation turned to w not negative (FUN_013d2570,
  * FUN_013d1440, FUN_013fccf0 and their copies) */
-inline void takePose(Frame016c1128 &frame, const FadeModel013d4610 *model,
+inline void takePose(Frame016c1128 &frame, const FadeModelBase013d4610 *model,
                      int index) /* derived name */
 {
     frame.unknown0 = model->skeleton.poses[index].position;

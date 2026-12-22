@@ -3,8 +3,7 @@
 #include "tlg_game_object016c1128.h"
 #include "tlg_game_vector.h"
 #include "tlg_game_fadeparam013f9ca0.h"
-#include "tlg_game_clipapply013f9e20.h"
-#include "tlg_game_mover0059d4e0.h"
+#include "tlg_game_clipposition01475660.h"
 
 /* derived names: FUN_01067d40 is this file's static initializer. It builds
  * the vector constants of tlg_game_vector.h into the file's own copies
@@ -90,12 +89,8 @@ void FUN_013f9ca0(ParamOwner013f9ca0 *owner, ParamTarget013f9ca0 *target,
  * (leaf_013f9e20.cpp): the owner, a mode (1 here), a key, the clip's
  * position, the weight */
 void FUN_013f9e20(ClipOwner013f9e20 *owner, const int &mode, u64 key,
-                  const ClipPosition013fa6f0 &position, float weight);
+                  const ClipPosition013fa6f0 *position, float weight);
 
-// NONMATCHING: 40/120 single-unit at 474 bytes (module-only: the applier must be defined in
-// the module, cookbook 17222). In a probe module with leaf_013f9e20.cpp (round 924S): 468
-// bytes against 468, 25/120: the loop's offset starts at 8 with the clip at `[entries + i]`
-// and the time at -8 (base: from 0, the clip at +8), and registers after it.
 /* derived name: each clip of the list at its time, the time brought into
  * the clip's span (wrapped when it loops, else held at its ends), handed to
  * the applier with the weight; a clip without frames is handed as all zero */
@@ -106,47 +101,7 @@ void FUN_013fa6f0(ClipOwner013f9e20 *owner, const ClipList013fa6f0 *clips,
     for (int i = 0; i < count; ++i) {
         ClipPosition013fa6f0 position;
         const ClipEntry013fa6f0 &entry = clips->entries[i];
-        Target0059d4e0 *clip = entry.clip;
-        if (clip && clip->frames) {
-            ClipFrames013fa6f0 *frames = clip->frames;
-            const int firstSet = clip->first;
-            const int lastFrame = frames->count - 1;
-            const int lastSet = clip->last;
-            const float now = *entry.time;
-            unsigned first = firstSet < 0 ? 0 : firstSet;
-            unsigned last = lastSet < 0 ? lastFrame : lastSet;
-            float length = ((float)last - (float)first) * (1.0f / 30.0f);
-            float time = 0.0f;
-            if (length != 0.0f) {
-                const unsigned loops = clip->flags & 1;
-                float begin = (float)first * (1.0f / 30.0f);
-                float end = (float)last * (1.0f / 30.0f);
-                if (now < end) {
-                    if (now < begin) {
-                        float before = begin - now;
-                        float cycles = loops ? before / length : 1.0f;
-                        float wrapped = end + (floorf(cycles) * length - before);
-                        time = loops ? wrapped : begin;
-                    } else {
-                        time = now;
-                    }
-                } else {
-                    float after = now - begin;
-                    float cycles = loops ? after / length : 1.0f;
-                    float wrapped = (after - floorf(cycles) * length) + begin;
-                    time = loops ? wrapped : end;
-                }
-            }
-            position.frames = frames;
-            position.unknown8 = clip->unknown120;
-            position.time = time;
-            position.frame = time * 30.0f;
-        } else {
-            position.frames = 0;
-            position.unknown8 = 0;
-            position.time = 0.0f;
-            position.frame = 0.0f;
-        }
-        FUN_013f9e20(owner, 1, (u64)entry.time + (u64)entry.clip, position, weight);
+        placeClip(&position, entry.time, entry.clip);
+        FUN_013f9e20(owner, 1, clipKey(clips->entries[i]), &position, weight);
     }
 }

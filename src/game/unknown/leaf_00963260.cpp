@@ -20,17 +20,6 @@ struct Arguments00963260 { /* derived name */
     int flags;              /* +0x30: the holder's flags at +0xa8 */
 };
 
-/* derived names: the object made: bases at +0x30, +0x38 and +0x40 behind
- * the root class's part and 0xc bytes not traced */
-struct Head00963260 : Counted00969010 { /* derived name */
-    u8 unknown24[0xc];
-};
-
-struct Made00963260 : Head00963260,
-                      Part00963260_30,
-                      Part00969010_60,
-                      Part00969010_78 {}; /* derived name */
-
 /* derived names: the holder's object at +0x78 */
 struct Maker00963260 : Maker00969010 {                              /* derived name */
     virtual Made00963260 *make(const Arguments00963260 &arguments); /* derived name; slot 9 */

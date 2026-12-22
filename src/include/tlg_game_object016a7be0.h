@@ -21,6 +21,21 @@ struct Entry016a7be0_220 { /* derived name */
     Ref00503fb0<Object016b9108> reference68; /* +0x68 */
 };
 
+/* derived names: a locked array that is put on another heap while it has no
+ * block: the heap its blocks come from, the thread's own for null (slot 9,
+ * FUN_0029ce80: `cmp [r14+0x124], 0; jne; test rax, rax; je; mov eax,
+ * [rax+0x18]`, stored at the array's +0x10, for eight arrays). Kept beside
+ * its only user: which class of the array's line holds the member is not
+ * traced. */
+template <class T> struct HeapArray0029ce80 : Array01343a80<T> { /* derived name */
+
+    void setHeap(const Owner05943280 *heap) /* derived name */
+    {
+        if (this->capacity == 0)
+            this->allocator = heap ? heap->index : currentHeapIndex();
+    }
+};
+
 /* derived names: the class whose vtable is at 0x16a7be0
  * (config/vtables.derived.base.txt, stored by FUN_0029b9c0 FUN_0029c360), 0x3b0 bytes
  * (`mov edi, 0x3b0` before operator new in its creator FUN_00297ae0),
@@ -54,6 +69,10 @@ class Object016a7be0 : public Object01343880 /* derived name */
     Object016a7be0(const Name &name); /* FUN_0029b9c0 */
     virtual ~Object016a7be0();
 
+    /* once: another surface made for the reference at +0x238, of this one's
+     * asset, and the eight arrays emptied and put on the AI's heap */
+    virtual void slot9(); /* derived name; FUN_0029ce80 */
+
     Name assetName; /* +0x34: "assetName" */
 
   private:
@@ -82,20 +101,20 @@ class Object016a7be0 : public Object01343880 /* derived name */
 
   private:
     u8 unknown114[0x4];
-    Array01343a80<Vec4> vectors118; /* +0x118 */
-    Array01343a80<u32> values130;   /* +0x130: elements not traced */
-    Array01343a80<u32> values148;   /* +0x148: elements not traced */
-    Array01343a80<u32> values160;   /* +0x160: elements not traced */
-    Array01343a80<u32> values178;   /* +0x178: elements not traced */
-    Array01343a80<u32> values190;   /* +0x190: elements not traced */
-    Array01343a80<u32> values1a8;   /* +0x1a8: elements not traced */
+    HeapArray0029ce80<Vec4> vectors118; /* +0x118 */
+    Array01343a80<u32> values130;       /* +0x130: elements not traced */
+    HeapArray0029ce80<u32> values148;   /* +0x148: elements not traced */
+    HeapArray0029ce80<u32> values160;   /* +0x160: elements not traced */
+    HeapArray0029ce80<u32> values178;   /* +0x178: elements not traced */
+    HeapArray0029ce80<u32> values190;   /* +0x190: elements not traced */
+    HeapArray0029ce80<u32> values1a8;   /* +0x1a8: elements not traced */
 
   public:
     /* +0x1c0 and +0x1d8: two tracks of levels, one per step (FUN_002a2030,
      * FUN_002a1b60); indexed through at(int) under an unsigned counter
      * (`movsxd` at 0x2a21c0 and 0x2a1d6e) */
-    Array01343a80<float> levels1c0;
-    Array01343a80<float> levels1d8;
+    HeapArray0029ce80<float> levels1c0;
+    HeapArray0029ce80<float> levels1d8;
 
     /* the lowest level of the first track between two times, the highest
      * one left (its own slot beside the readers', 0x2a163d: an inlined

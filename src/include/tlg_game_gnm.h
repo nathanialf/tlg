@@ -1,13 +1,14 @@
 /* src/include/tlg_game_gnm.h: the graphics library's inline record setters
  * the game emits, as far as they are traced. Each checks its argument and
  * reports a failure through FUN_012fbca0 (file, line, function, format and
- * values) followed by a debug trap (`__builtin_debugtrap()`, `int 0x41` on
+ * values) followed by a debug trap (`DEBUG_BREAK()`, `int 0x41` on
  * the game's target); the file and line are the library header's, named
  * here, since the reports name the library's header and not the unit
  * (DepthRenderTarget's from 0x1499280, 0x149a140 and 0x1496af0). */
 #ifndef TLG_GAME_GNM_H
 #define TLG_GAME_GNM_H
 
+#include "tlg_debug_break.h"
 #include "tlg_format_table.h"
 #include "tlg_game_commandbuffer.h"
 #include "tlg_game_format012fd300.h"
@@ -24,7 +25,7 @@ void FUN_012fbca0(
     do {                                                                                           \
         if (!(condition)) {                                                                        \
             FUN_012fbca0(header, line, __FUNCTION__, __VA_ARGS__);                                 \
-            __builtin_debugtrap();                                                                 \
+            DEBUG_BREAK();                                                                         \
         }                                                                                          \
     } while (0)
 
@@ -248,7 +249,7 @@ struct RenderTarget0149a070 { /* derived name, from the header's file name */
         if (reinterpret_cast<u64>(baseAddr) & 0xff) {
             FUN_012fbca0(RENDER_TARGET_HEADER, 250, "setBaseAddress",
                          "baseAddr (0x%p) must be 256-byte-aligned!", baseAddr);
-            __builtin_debugtrap();
+            DEBUG_BREAK();
         }
         FUN_012fbf40(this, static_cast<u32>(reinterpret_cast<u64>(baseAddr) >> 8));
     }
@@ -258,7 +259,7 @@ struct RenderTarget0149a070 { /* derived name, from the header's file name */
         if (reinterpret_cast<u64>(cmaskAddr) & 0xff) {
             FUN_012fbca0(RENDER_TARGET_HEADER, 491, "setCmaskAddress",
                          "cmaskAddr (0x%p) must be 256-byte-aligned!", cmaskAddr);
-            __builtin_debugtrap();
+            DEBUG_BREAK();
         }
         cmaskAddress = static_cast<u32>(reinterpret_cast<u64>(cmaskAddr) >> 8);
     }
@@ -268,7 +269,7 @@ struct RenderTarget0149a070 { /* derived name, from the header's file name */
         if (reinterpret_cast<u64>(fmaskAddr) & 0xff) {
             FUN_012fbca0(RENDER_TARGET_HEADER, 535, "setFmaskAddress",
                          "fmaskAddr (0x%p) must be 256-byte-aligned!", fmaskAddr);
-            __builtin_debugtrap();
+            DEBUG_BREAK();
         }
         FUN_012fc330(this, static_cast<u32>(reinterpret_cast<u64>(fmaskAddr) >> 8));
     }
@@ -282,7 +283,7 @@ struct RenderTarget0149a070 { /* derived name, from the header's file name */
         if (enable && (attributes & 0x1f) == 8) {
             FUN_012fbca0(RENDER_TARGET_HEADER, 329, "setCmaskFastClearEnable",
                          "Can not enable CMASK if tile mode is kTileModeDisplay_LinearAligned");
-            __builtin_debugtrap();
+            DEBUG_BREAK();
         }
         colorInfo = (colorInfo & ~0x2000u) | (enable ? 0x2000u : 0);
     }
@@ -302,20 +303,20 @@ struct RenderTarget0149a070 { /* derived name, from the header's file name */
             FUN_012fbca0(RENDER_TARGET_HEADER, 261, "setArrayView",
                          "baseArraySliceIndex (%u) must be in the range [0..2047].",
                          baseArraySliceIndex);
-            __builtin_debugtrap();
+            DEBUG_BREAK();
         }
         if (!(lastArraySliceIndex < 2048)) {
             FUN_012fbca0(RENDER_TARGET_HEADER, 262, "setArrayView",
                          "lastArraySliceIndex (%u) must be in the range [0..2047].",
                          lastArraySliceIndex);
-            __builtin_debugtrap();
+            DEBUG_BREAK();
         }
         if (!(baseArraySliceIndex <= lastArraySliceIndex)) {
             FUN_012fbca0(
                 RENDER_TARGET_HEADER, 263, "setArrayView",
                 "baseArraySliceIndex (%u) must not be larger than lastArraySliceIndex (%u)",
                 baseArraySliceIndex, lastArraySliceIndex);
-            __builtin_debugtrap();
+            DEBUG_BREAK();
         }
         view = (view & 0xff001800) | (baseArraySliceIndex & 0x7ff) |
                (lastArraySliceIndex & 0x7ff) << 13;
@@ -468,6 +469,19 @@ void FUN_012fb8d0(CommandBuffer01496a80 *buffer, u32 slot, const RenderTarget014
 #define TEXTURE_HEADER /* derived name */                                                          \
     "C:\\Program Files (x86)\\SCE\\ORBIS SDKs\\3.500\\target\\include_common\\gnm/texture.h"
 
+/* derived names: the types of a texture (bits 28 to 31 of its fourth
+ * register), as CreateResoruce's switch tells them apart (JsTex.cpp) */
+enum {
+    TEXTURE_TYPE_1D = 8,
+    TEXTURE_TYPE_2D = 9,
+    TEXTURE_TYPE_3D = 10,
+    TEXTURE_TYPE_CUBEMAP = 11,
+    TEXTURE_TYPE_1D_ARRAY = 12,
+    TEXTURE_TYPE_2D_ARRAY = 13,
+    TEXTURE_TYPE_2D_MSAA = 14,
+    TEXTURE_TYPE_2D_ARRAY_MSAA = 15,
+};
+
 struct Texture01499fa0 { /* derived name, from the header's file name */
     void setArrayView(u32 baseArraySliceIndex, u32 lastArraySliceIndex);
 
@@ -521,6 +535,40 @@ struct Texture01499fa0 { /* derived name, from the header's file name */
     u32 numFragmentsLog2() const
     {
         return (word0c >> 28) >= 14 ? (word0c >> 16) & 0xf : 0;
+    }
+
+    /* the height, the depth and the last slice, named by CreateResoruce's
+     * checks (0x15ce5f0, 0x15ce605, 0x15ce5ce); the others derived names:
+     * a multisampled type has one level: it counts its fragments where the
+     * others keep their last level */
+    u32 getType() const
+    {
+        return word0c >> 28;
+    }
+
+    u32 getWidth() const
+    {
+        return (word8 & 0x3fff) + 1;
+    }
+
+    u32 getHeight() const
+    {
+        return (word8 >> 14 & 0x3fff) + 1;
+    }
+
+    u32 getDepth() const
+    {
+        return (word10 & 0x1fff) + 1;
+    }
+
+    u32 getLastArraySliceIndex() const
+    {
+        return sliceView >> 13 & 0x1fff;
+    }
+
+    u32 getLastMipLevelIndex() const
+    {
+        return getType() >= TEXTURE_TYPE_2D_MSAA ? 0 : word0c >> 16 & 0xf;
     }
 
     u32 baseAddress256; /* +0x0: the base address's low 32 bits in 256-byte blocks */

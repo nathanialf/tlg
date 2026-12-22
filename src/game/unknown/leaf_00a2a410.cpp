@@ -39,8 +39,7 @@ void Object016c7c78::update(int active, const Object016b9108 *owner) /* derived 
     if (target ? time >= enterTime : time >= leaveTime) {
         state = target;
         if (unknown28 & 4) {
-            String01331840 text;
-            FUN_01331840(&text, "Condition.%s.%s", name24.string(), target ? "enter" : "leave");
+            String01331840 text("Condition.%s.%s", name24.string(), target ? "enter" : "leave");
             const Event00a2a410 message(Name(text), owner->name, Name());
             D_5938c40->links->send(message.event, message.sender, message.value);
         }

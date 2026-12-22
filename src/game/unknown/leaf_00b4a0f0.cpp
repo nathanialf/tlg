@@ -7,10 +7,6 @@
  * with 0, the members released, last first, and Object016aed28's
  * destructor. FUN_00b4a370, slot 1, is the deleting one. The destructor is
  * the class's key function, so this file emits the vtable. */
-// NONMATCHING: 151/160 in the module (0.944), one residual: the base calls Object016aed28's destructor and returns
-// (`call 0x83df00; ...; ret`), here a tail jump: in the base a local's address (the scan's `next`) escaped when
-// the unit marked tail calls, so the scan was out of line in the unit and inlined only by the link (NOTES:
-// TailRecursionElimination, two-stage build); the D0 FUN_00b4a370 is equal.
 Object016b62b0::~Object016b62b0()
 {
     unsigned next = 0;

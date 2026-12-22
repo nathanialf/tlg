@@ -7,7 +7,7 @@
 /* derived name: turns a joint toward a point: FUN_01403320's bytes at
  * another address (leaf_01403320.cpp has the reading), one of that
  * function's 18 copies. */
-void FUN_014584d0(Frame016c1128 *frames, unsigned index, Float4A target)
+void FUN_014584d0(Frame016c1128 *frames, unsigned index, Position01403320 target)
 {
     Frame016c1128 &frame = frames[index];
     Float4 forward;

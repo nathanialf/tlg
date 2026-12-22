@@ -46,14 +46,12 @@ static inline u32 hashOf(const char *text, u32 length)
 // that both bodies stay measurable.
 Name FUN_00cbabf0(const Object016b9108 *object, int number) /* derived name */
 {
-    String01331840 text;
-    FUN_01331840(&text, "%s", object->name.string());
+    String01331840 text("%s", object->name.string());
     const int mark = find(text, "_#");
     if (mark >= 0)
         truncate(text, mark);
-    String01331840 key;
-    FUN_01331840(&key, "%d%s%d%p", number, D_5938c40->unknown160.string(), D_5938c40->unknown15c,
-                 object);
+    String01331840 key("%d%s%d%p", number, D_5938c40->unknown160.string(), D_5938c40->unknown15c,
+                       object);
     FUN_01346a00(&text, "_#%08x", hashOf(key.text, key.length));
     return Name(text);
 }

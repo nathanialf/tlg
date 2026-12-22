@@ -163,7 +163,7 @@ inline bool sampleClip(const ClipPosition013fa6f0 &position, int index, float *o
     const unsigned channelCount = channels->count;
     if (frameCount <= 0 || channelCount == 0)
         return false;
-    const float frame = (float)timing->rate * position.time;
+    const float frame = (float)timing->rate * position.at.time;
     const ClipChannel013f9e20 *channel = channels->list() + index;
     const unsigned whole = (unsigned)frame;
     const float part = frame - (float)whole;
@@ -202,7 +202,7 @@ inline bool sampleClip(const ClipPosition013fa6f0 &position, int index, s8 *out)
         *out = (s8)channel->constant.whole;
         return true;
     }
-    const unsigned whole = (unsigned)((float)timing->rate * position.time);
+    const unsigned whole = (unsigned)((float)timing->rate * position.at.time);
     const unsigned last = frameCount - 1;
     const unsigned here = whole < last ? whole : last;
     *out = *reinterpret_cast<const s8 *>(channels->values(*channel) + here * channels->stride);
@@ -404,7 +404,7 @@ inline void applyClip013f9e20(Owner *owner, const int &mode, u64 key,
                     const int curve = findClipCurve(position, record->name);
                     if (curve >= 0) {
                         value = FUN_01331a00(clipCurves(position)->at(curve)->curve,
-                                             30.0f * position.time);
+                                             30.0f * position.at.time);
                     } else {
                         const int channel = FUN_00be3e10(frames, record->group, record->name);
                         if (channel < 0)
@@ -472,7 +472,7 @@ inline void applyClip013f9e20(Owner *owner, const int &mode, u64 key,
                     const int curve = findClipCurve(position, record->name);
                     if (curve >= 0) {
                         value = FUN_01331a00(clipCurves(position)->at(curve)->curve,
-                                             30.0f * position.time);
+                                             30.0f * position.at.time);
                     } else {
                         const int channel = FUN_00be3e10(frames, record->group, record->name);
                         if (channel < 0)

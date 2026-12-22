@@ -11,9 +11,7 @@
 // by the selection rule (tools/patches/llvm-3.7.1-cvtzero-01-extload-cvtss2sd-zero-passthrough.patch, D95).
 void FUN_00c8ada0(lua_State *state, const Matrix01343890 *matrix) /* derived name */
 {
-    String01331840 text;
-    FUN_01331840(
-        &text,
+    String01331840 text(
         "%.4f %.4f %.4f %.4f   %.4f %.4f %.4f %.4f   %.4f %.4f %.4f %.4f   %.4f %.4f %.4f %.4f",
         matrix->rows[0].x, matrix->rows[0].y, matrix->rows[0].z, matrix->rows[0].w,
         matrix->rows[1].x, matrix->rows[1].y, matrix->rows[1].z, matrix->rows[1].w,

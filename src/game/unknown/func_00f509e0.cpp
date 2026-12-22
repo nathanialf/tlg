@@ -276,14 +276,12 @@ extern const char *D_16c2ae0[4];
 void FUN_00f3bc70(Ref00503fb0<Object016cd3f8> *target, Object016beeb0 *owner,
                   int kind) /* derived name */
 {
-    String01331840 text;
     AtomicRef0045c470<Object016cd3f8> &slot = owner->refs268[kind];
     if (!slot.get()) {
-        Object05945a38 *objects = D_5945a38;
-        FUN_01331840(&text, "ChoiceTarget%s%s", owner->unknown240->name.string(),
-                     (unsigned)kind < 4 ? D_16c2ae0[kind] : 0);
-        Ref00503fb0<Object016cd3f8> made(
-            static_cast<Object016cd3f8 *>(objects->object(Name(text), D_58222f8)));
+        Ref00503fb0<Object016cd3f8> made(static_cast<Object016cd3f8 *>(D_5945a38->object(
+            Name(String01331840("ChoiceTarget%s%s", owner->unknown240->name.string(),
+                                (unsigned)kind < 4 ? D_16c2ae0[kind] : 0)),
+            D_58222f8)));
         made.get()->unknowna0 = D_5938c40->world;
         made.get()->allowPAOverwrite = 1;
         slot.set(made.get());

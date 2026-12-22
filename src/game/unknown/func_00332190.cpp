@@ -265,8 +265,8 @@ int Object016a8650::FUN_0032f230(const Object003319f0 *holder) const
         FUN_00aa9b10(holder->record, &objects, D_57cdccc.index, 0, 1);
         found = objects.size();
     } else if (!holder->heldOff()) {
-        const Linked00aabe40 *linked = holder->record->unknown28;
-        if (linked && linked->name40 == D_57cdccc)
+        const Object00aabe40 *linked = holder->record->unknown28.get();
+        if (linked && linked->type == D_57cdccc)
             found = 1;
     }
     return found != 0;

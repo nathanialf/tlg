@@ -90,7 +90,11 @@ class ObjectsByType008192d0 /* derived name */
       public:
         explicit Iterator(const ObjectsByType008192d0 &table) : table(table), bucket(0), entry(0)
         {
-            nextBucket();
+            while (bucket < 256) {
+                entry = table.buckets[bucket++];
+                if (entry)
+                    break;
+            }
         }
 
         ObjectsByType008192d0Entry *next()
@@ -98,19 +102,13 @@ class ObjectsByType008192d0 /* derived name */
             ObjectsByType008192d0Entry *current = entry;
             if (current) {
                 entry = current->next;
-                if (!entry)
-                    nextBucket();
+                while (!entry && bucket < 256)
+                    entry = table.buckets[bucket++];
             }
             return current;
         }
 
       private:
-        void nextBucket()
-        {
-            while (!entry && bucket < 256)
-                entry = table.buckets[bucket++];
-        }
-
         const ObjectsByType008192d0 &table;
         unsigned bucket;
         ObjectsByType008192d0Entry *entry;

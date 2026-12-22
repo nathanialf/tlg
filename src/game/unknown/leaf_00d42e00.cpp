@@ -15,8 +15,7 @@ extern const char D_15b6c88[23]; /* "system/textures/%s_tex" */
 static void makeTexture(AtomicRef0045c470<Object016b9108> &texture, Object05945a38 *owner,
                         const char *name)
 {
-    String01331840 path;
-    FUN_01331840(&path, D_15b6c88, name);
+    String01331840 path(D_15b6c88, name);
     Name textureName(path);
     texture.set(static_cast<Texture00d42e00 *>(FUN_00cbc5a0(owner, D_5989e80, textureName, 1)));
 }

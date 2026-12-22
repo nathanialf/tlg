@@ -7,17 +7,8 @@
  * (`movsxd r14, r12d`) against the unsigned count (`jb`), passed on, and its
  * reference emptied by exchange at the array read again. FUN_008271c0, the
  * deleting destructor, calls it and frees the object.
- * NONMATCHING FUN_00826c90: the array lock's wait loop: the base copies the
- * exchange's flags (`pushfq; pop rax; push rax; popfq`) before the branch; no
- * source form gives it (docs/DECISIONS.md D88). */
+ * The work is the class's inline tearDown(). */
 Object016aeb28::~Object016aeb28()
 {
-    if (heldc8.get())
-        heldc8.clear();
-    nodes.lock.lock();
-    for (int i = 0; i < nodes.size(); ++i) {
-        FUN_00822b10(nodes.begin()[i].get());
-        nodes.begin()[i].clear();
-    }
-    nodes.lock.unlock();
+    tearDown();
 }

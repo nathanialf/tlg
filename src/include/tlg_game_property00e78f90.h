@@ -47,7 +47,8 @@ struct Property00e78f90 { /* derived name */
     unsigned unknown10 : 6;
     unsigned isArray : 1; /* bit 16 */
     unsigned unknown17 : 15;
-    u64 unknown8; /* +0x8 */
+    u32 unknown8; /* +0x8 */
+    int index;    /* +0xc: the property's place in the type's list (FUN_00cb89b0, 0xcb8a93) */
     /* +0x10: the field's offset in the object (FUN_013ca090: `mov r10d,
      * [r14+0x10]; add r10, r8`) */
     unsigned offset;

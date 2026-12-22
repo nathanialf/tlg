@@ -103,7 +103,7 @@ int FUN_00aac0d0(lua_State *state)
     ArgumentReader00c8c290 fourth(state, 3);
     FUN_00c8c570(&fourth, &all, 0);
     Array01343a80<Object016b9108 *> objects;
-    objects.clear(holder->links->unknowna8);
+    objects.clear(holder->links->objects.size());
     FUN_00aa9b10(holder->links, &objects, name.index, unknown, all);
     const unsigned count = objects.size();
     if (count) {
@@ -135,7 +135,7 @@ int FUN_00aaf170(lua_State *state)
         FUN_00c91140(&second, &name);
         if (name.index) {
             Array01343a80<Object016b9108 *> objects;
-            objects.clear(holder->links->unknowna8);
+            objects.clear(holder->links->objects.size());
             FUN_00aa9b10(holder->links, &objects, name.index, 0, 1);
             for (unsigned i = 0; i < objects.size(); ++i)
                 static_cast<Object00aabe40 *>(objects.at(i))->requestRemove = 1;
@@ -173,7 +173,7 @@ int FUN_00aaf3e0(lua_State *state)
     ArgumentReader00c8c290 second(state, 1);
     FUN_00c8d380(&second, &range);
     Array01343a80<Object016b9108 *> objects;
-    objects.clear(holder->links->unknowna8);
+    objects.clear(holder->links->objects.size());
     FUN_00aa9b10(holder->links, &objects, heightSoldierName().index, 0, 0);
     int found = 0;
     for (unsigned i = 0; i < objects.size(); ++i) {
@@ -232,7 +232,7 @@ int FUN_00aaf7a0(lua_State *state)
     if (!first)
         return 0;
     Array01343a80<Object016b9108 *> objects;
-    objects.clear(holder->links->unknowna8);
+    objects.clear(holder->links->objects.size());
     FUN_00aa9b10(holder->links, &objects, closeSoldierName().index, 0, 0);
     int found = 0;
     for (unsigned i = 0; i < objects.size(); ++i) {
@@ -288,7 +288,7 @@ int FUN_00ab0250(lua_State *state)
     ArgumentReader00c8c290 second(state, 1);
     FUN_00c8d380(&second, &range);
     Array01343a80<Object016b9108 *> objects;
-    objects.clear(holder->links->unknowna8);
+    objects.clear(holder->links->objects.size());
     FUN_00aa9b10(holder->links, &objects, nearSoldierName().index, 0, 0);
     int found = 0;
     for (unsigned i = 0; i < objects.size(); ++i) {
@@ -298,7 +298,7 @@ int FUN_00ab0250(lua_State *state)
         const float dz = other->pos.z - holder->z;
         if (sqrtf(dx * dx + dy * dy + dz * dz) < range) {
             const Component00469b70 *component =
-                static_cast<Component00469b70 *>(other->node28->component(D_57d4a68));
+                static_cast<Component00469b70 *>(other->node28.get()->component(D_57d4a68));
             if (component && component->unknown47c == 0) {
                 if (found++ == 0)
                     FUN_00d91880(state, 0, 0);
@@ -340,7 +340,7 @@ int FUN_00ab06d0(lua_State *state)
         return 0;
     Holder00aabe40 *holder = static_cast<Holder00aabe40 *>(object);
     Array01343a80<Object016b9108 *> objects;
-    objects.clear(holder->links->unknowna8);
+    objects.clear(holder->links->objects.size());
     FUN_00aa9b10(holder->links, &objects, soldierName().index, 0, 0);
     Name nearest;
     float best = 3.4028235e38f;

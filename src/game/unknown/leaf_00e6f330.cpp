@@ -39,13 +39,6 @@ extern Object05938c40 *D_5938c40;
 
 extern const char D_15b6d40[6]; /* derived name: the format of a path in a directory */
 
-/* derived name: the path of a file in a directory, formed into the text */
-static inline const char *pathIn(String01331840 *path, const char *directory, const char *name)
-{
-    FUN_01331840(path, D_15b6d40, directory, name);
-    return path->text;
-}
-
 int FUN_00e6f330(lua_State *state) /* derived name */
 {
     const char *name = 0;
@@ -53,11 +46,11 @@ int FUN_00e6f330(lua_State *state) /* derived name */
         name = FUN_00db6b20(state, state->base, 0);
     Files00e6f330 *files = D_5938c40->files;
     bool exists = true;
-    if (!files->exists(name)) {
-        String01331840 path;
-        exists = files->exists(pathIn(&path, D_17ac870[D_5938c40->unknownE8->name90.index].string0,
-                                      name)) != 0;
-    }
+    if (!files->exists(name))
+        exists = files->exists(String01331840(D_15b6d40,
+                                              D_17ac870[D_5938c40->unknownE8->name90.index].string0,
+                                              name)
+                                   .text) != 0;
     pushBoolean(state, exists);
     return 1;
 }

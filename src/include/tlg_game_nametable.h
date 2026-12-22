@@ -284,13 +284,21 @@ template <class E, size_t N> class NameTable /* derived name */
     /* derived names: a walk over every entry, bucket by bucket from the
      * first: next() answers the entry it stands on, null at the end, and
      * moves on first, to the entry's next or the first of the buckets after
-     * it (FUN_008edad0) */
+     * it (FUN_008edad0). The two searches are two loops: the first ends in
+     * one test of the entry, reached with the entry's first 0 when the
+     * buckets run out, and walks them with a pointer (`xor r12d, r12d` at
+     * 0xc72069, `mov r12, [rax]; inc ebx; add rax, 8`, `test r12, r12` at
+     * 0xc72083), the second in a constant 0 (`xor r12d, r12d` at 0xc720d5) */
     class Iterator
     {
       public:
         explicit Iterator(const NameTable &table) : table(table), bucket(0), entry(0)
         {
-            nextBucket();
+            while (bucket < N) {
+                entry = table.buckets[bucket++];
+                if (entry)
+                    break;
+            }
         }
 
         E *next()
@@ -298,19 +306,13 @@ template <class E, size_t N> class NameTable /* derived name */
             E *current = entry;
             if (current) {
                 entry = current->next;
-                if (!entry)
-                    nextBucket();
+                while (!entry && bucket < N)
+                    entry = table.buckets[bucket++];
             }
             return current;
         }
 
       private:
-        void nextBucket()
-        {
-            while (!entry && bucket < N)
-                entry = table.buckets[bucket++];
-        }
-
         const NameTable &table;
         unsigned bucket;
         E *entry;

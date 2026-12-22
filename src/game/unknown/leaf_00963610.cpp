@@ -19,14 +19,6 @@ struct Arguments00963610 { /* derived name */
     void *unknown28;         /* +0x28: the +0x30 of the record's owner */
 };
 
-/* derived names: the object made: the base at +0x38 behind the root
- * class's part and 0x14 bytes not traced */
-struct Head00963610 : Counted00969010 { /* derived name */
-    u8 unknown24[0x14];
-};
-
-struct Made00963610 : Head00963610, Part00969010_60 {}; /* derived name */
-
 /* derived names: the holder's object at +0x80 */
 struct Maker00963610 : Maker00969010 {                              /* derived name */
     virtual Made00963610 *make(const Arguments00963610 &arguments); /* derived name; slot 9 */

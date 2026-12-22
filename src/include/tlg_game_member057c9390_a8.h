@@ -66,6 +66,29 @@ struct Member057c9390_a8 { /* derived name */
     /* +0x21c0: the nodes entered (1) and taken out (0) waiting to be
      * handled, a reference each (FUN_009481a0, FUN_009483a0) */
     Ring016b0f48 ring;
+
+    /* a set put among the waiting ones once, under the array's lock
+     * (0x968ad6 to 0x968d17 in FUN_00968aa0, its one caller, which holds it
+     * in line) */
+    void addPending(Object016ccdf0 *set) /* derived name */
+    {
+        pending70.lock.lock();
+        if (pending70.lacks(Ref00503fb0<Object016ccdf0>(set)))
+            pending70.push(Ref00503fb0<Object016ccdf0>(set));
+        pending70.lock.unlock();
+    }
+
+    /* a renderable's reference taken out, when it is there, under the
+     * array's lock (0x958c6e on in FUN_00958c20, its one caller, which holds
+     * it in line) */
+    void removeRenderable(Object016ba190 *renderable) /* derived name */
+    {
+        renderables40.lock.lock();
+        const int index = renderables40.indexOf(Ref00503fb0<Object016ba190>(renderable));
+        if (index != -1)
+            renderables40.removeAt(index);
+        renderables40.lock.unlock();
+    }
 };
 
 static_assert(__builtin_offsetof(Member057c9390_a8, renderables40) == 0x40, "the field's offset");

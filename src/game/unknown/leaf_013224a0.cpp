@@ -27,7 +27,7 @@ Object016c3c08::~Object016c3c08()
     if (unknown30) {
         JsDevice *owner = D_5adaaa8;
         FUN_0131e2d0(owner->unknown100e8, unknown30);
-        __sync_fetch_and_add(&owner->unknown100b0, 1);
+        __sync_fetch_and_add(&owner->m_onionDeallocateCount, 1);
     }
-    D_5adaaa8->release();
+    D_5adaaa8->Release();
 }

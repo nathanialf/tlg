@@ -54,13 +54,20 @@ class Part008113a0 : public Object016b9108 /* derived name */
 class Renderable008f3650 : public Object01343880 /* derived name */
 {
   public:
+    /* a flag of renderableFlags set or cleared: the value is read before the
+     * word (the word's part is the first operand of the `or`, 0xcf5b83) */
+    void setRenderableFlag(unsigned flag, int enabled) /* derived name */
+    {
+        renderableFlags = (renderableFlags & ~flag) | (enabled ? flag : 0);
+    }
+
     int unknown34; /* +0x34: at most 1 for the shapes FUN_00e7c590 makes */
     /* +0x38: "renderableFlags": FUN_00906400 passes over a renderable with
-     * bit 0 or 8 set (`movzx ecx, word [rax+0x38]; test cx, 0x101`) */
-    u16 flags38;
-    /* +0x3a: flags; FUN_00cf56b0 clears flag 2 */
-    u8 flags3a;
-    u8 unknown3b[0x5];
+     * bit 0 or 8 set (`test cx, 0x101`, the compiler's narrowing); bit 17 is
+     * cleared by FUN_00cf56b0 (`and byte [rdi+0x3a], 0xfd`) and set or
+     * cleared by FUN_00cf5b00, which stores the whole word (0xcf5b87) */
+    unsigned renderableFlags;
+    u8 unknown3c[0x4];
     int unknown40; /* +0x40: "decalId"; set to 1 where it is 0 by FUN_00cf56b0 */
     u8 unknown44[0x24];
     Array05943280<AtomicRef0045c470<Part008113a0>> parts; /* +0x68 */
@@ -68,7 +75,7 @@ class Renderable008f3650 : public Object01343880 /* derived name */
     AtomicRef0045c470<WaterTarget008f3650> waterTarget; /* +0x98 */
 };
 
-static_assert(offsetof(Renderable008f3650, flags38) == 0x38 &&
+static_assert(offsetof(Renderable008f3650, renderableFlags) == 0x38 &&
                   offsetof(Renderable008f3650, unknown40) == 0x40 &&
                   offsetof(Renderable008f3650, parts) == 0x68 &&
                   offsetof(Renderable008f3650, waterTarget) == 0x98,

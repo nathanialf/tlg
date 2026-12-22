@@ -57,17 +57,9 @@ void Object016c7b78::FUN_001af750()
  * back to the renderer's record (FUN_00b88940), then the object's reference
  * taken out of the registry's renderables under the array's lock, when it
  * is there */
-// NONMATCHING: 27/188 704 B (base 720): the lock's fast path; the base's (0x958c89) sets the null
-// flag (`test r14, r14; sete al`) and jumps to the raise past its null test, ours folds the flag to 0
-// (FUN_00b4b730's and FUN_00506cb0's class)
 void Object016c7b78::slot8()
 {
     sortID = -1.0f;
     FUN_00b88940(&D_5835fb0->record45f0, unknown104);
-    Member057c9390_a8 *registry = D_57c9390->unknowna8;
-    registry->renderables40.lock.lock();
-    const int index = registry->renderables40.indexOf(Ref00503fb0<Object016ba190>(this));
-    if (index != -1)
-        registry->renderables40.removeAt(index);
-    registry->renderables40.lock.unlock();
+    D_57c9390->unknowna8->removeRenderable(this);
 }

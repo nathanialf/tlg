@@ -44,18 +44,27 @@ inline void vm_call(lua_State *s, int nargs, int nresults, const void *pc)
     FUN_00dd60c0(s, nargs, nresults, pc);
 }
 
+/* derived name: a metamethod and its two operands pushed (the head of Lua's
+ * callTMres), inlined: both operands read before a slot is written, as an
+ * operand may be one of the frame's own values below the top. The copies
+ * end with it: the call after it is the caller's last (`jmp` at 0xdbc2b2) */
+static inline void pushMethodCall(lua_State *s, HksObject method, const HksObject *left,
+                                  const HksObject *right) /* derived name */
+{
+    HksObject *top = s->top;
+    const HksObject a = *left;
+    const HksObject b = *right;
+    top[0] = method;
+    top[1] = a;
+    top[2] = b;
+    s->top = top + 3;
+}
+
 /* derived name: an operator's metamethod called for two operands (Lua's
  * call_binTM): the left operand's, else the right's (events 10 and 11 are
  * the unary operators, whose message names one operand), else the error
  * "operator %s is not supported for ..."; then the method and both operands
  * pushed and called for one result */
-// NONMATCHING: 538 bytes for 537, single-unit (round 1332E, 3 compiles): every instruction the base's
-// up to the end; the call of FUN_00dd60c0 is a tail call in the base (`jmp` after the guard's check) and a
-// call here: the operands' copies' llvm.lifetime.end follow the call (isInTailCallPosition refuses).
-// Round 1338E: Lua's callTMres as a static helper copying straight from the operands (no copies)
-// gives the tail jump but loses the stack copies and the guard (481 bytes): the base's copies are
-// temporaries with no lifetime.end after the call (clang's argument temporaries or an inlined byval
-// copy carry none). Next: the operands handed over as such a temporary
 void FUN_00dbc140(lua_State *s, const HksObject *left, const HksObject *right, int event,
                   const char *op, const void *pc)
 {
@@ -71,12 +80,6 @@ void FUN_00dbc140(lua_State *s, const HksObject *left, const HksObject *right, i
             FUN_00d9cfb0(s, "operator %s is not supported for %s %s %s", op, leftName, op,
                          hksi_lua_typename(s, right->type & 0xf));
     }
-    HksObject *top = s->top;
-    const HksObject a = *left;
-    const HksObject b = *right;
-    top[0] = method;
-    top[1] = a;
-    top[2] = b;
-    s->top = top + 3;
+    pushMethodCall(s, method, left, right);
     vm_call(s, 2, 1, pc);
 }

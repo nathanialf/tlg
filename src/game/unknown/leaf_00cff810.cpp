@@ -22,8 +22,6 @@ void FUN_00cff810(Object00cff810 *self)
  * each given-back module whose users count was already below zero closed
  * and taken out of the pool (the others counted down), and slot 11 of the
  * object at +0x50 */
-// NONMATCHING: 122/126, 490 bytes both: in the removal the base reads the pool's block into rax and widens the
-// index into rcx (`mov ecx, ebx; lea rdi, [rax + rcx*8]`), here the other way round (registers only)
 void FUN_00cff9f0(Object00cff810 *self)
 {
     if (self->unknown1f8)

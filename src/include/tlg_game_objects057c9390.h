@@ -28,10 +28,19 @@ class Navmesh : public Object016b85e0
  * objects) and that list's lock at +0x118 */
 struct Objects057c9390 { /* derived name */
     u8 unknown0[0x98];
-    Array05943280<Object016b0b80 *> objects98;     /* +0x98 */
-    Array05943280<Ref00503fb0<Navmesh>> objectsb0; /* +0xb0 */
+    Array05943280<Object016b0b80 *> objects98;           /* +0x98 */
+    Array05943280<AtomicRef0045c470<Navmesh>> objectsb0; /* +0xb0 */
     u8 unknownc8[0x50];
     Lock00911230 *lock118; /* +0x118 */
+
+    /* a navmesh added to the list unless it is there (0x911256 to 0x9113cd
+     * in FUN_00911230): the caller's reference is given up at the end of the
+     * call, before the list's lock is */
+    void add(AtomicRef0045c470<Navmesh> navmesh) /* derived name */
+    {
+        if (!objectsb0.contains(navmesh))
+            objectsb0.push(navmesh);
+    }
 };
 
 static_assert(__builtin_offsetof(Objects057c9390, objectsb0) == 0xb0, "the field's offset");

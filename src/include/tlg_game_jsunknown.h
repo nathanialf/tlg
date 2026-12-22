@@ -55,6 +55,13 @@ class JsUnknown
         return m_referenceCount;
     }
 
+    /* derived name: whether every reference was dropped (0x130581a, before
+     * the device deletes an object of its list) */
+    bool isReleased() const
+    {
+        return m_referenceCount == 0;
+    }
+
   protected:
     /* +0x8: checked to be 0 by the destructor; volatile: the count other
      * threads take and drop while this one releases (read again after the

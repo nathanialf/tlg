@@ -6,6 +6,8 @@
 extern const char D_15b37e6[]; /* "\nLUAERR: %s\n" */
 extern const char D_15b37d4[]; /* "Lua unknown error" */
 
+void lua_pushboolean(lua_State *L, int b); /* hks_lua_pushboolean.cpp */
+
 /* derived name: Lua's lua_pcall (FUN_00d95600, its body not written) */
 int FUN_00d95600(lua_State *s, int nargs, int nresults, int errfunc);
 
@@ -17,17 +19,6 @@ int FUN_00d95600(lua_State *s, int nargs, int nresults, int errfunc);
  * asked for, is the number made an int or the boolean (0 for any other
  * type), and 1 returned. Either way the stack is put back to `top` and the
  * script functions' lock given back. */
-// NONMATCHING: 731 bytes for 738 in a mini with leaf_00c831d0.cpp (round 1803E, 2 compiles): the
-// pushes, the call, both logs and the stack given back are the base's in kind. Left: (1) the loop's
-// blocks: the base lays the int, float and boolean pushes (0xa2f3c5..0xa2f412) above the switch's jump
-// (entered by `jmp 0xa2f420`) and the boolean's push ends in the shared `add rax, 0x10` tail with the int's
-// and nil's (its top in rax, the boolean in ecx); here they follow the nil push and the boolean keeps its
-// own tail (top in rcx, the boolean in eax) falling into the latch; (2) the result's switch: the base
-// tests nil first (`test edx, edx; je` to the shared zero store, 0xa2f5a1), then 2, then 1; here 2, 1,
-// then a dead `test` for nil (its two edges one block). `case 0:` written with the default's store gives
-// 1 then 2 and no nil test (SimplifyCFG drops a case whose block is the default's). Lead: the case
-// weights of the lowered switch (nil first means its edge counted twice: its block and the default's
-// one block when the switch is lowered but not when SimplifyCFG last ran).
 int FUN_00a2f370(int count, const ScriptArgument00a2efa0 *arguments, int *result, int extra,
                  int top)
 {
@@ -48,7 +39,7 @@ int FUN_00a2f370(int count, const ScriptArgument00a2efa0 *arguments, int *result
             pushNumber(state, argument.value.number);
             break;
         case 5:
-            pushBoolean(state, argument.value.boolean != 0);
+            lua_pushboolean(state, argument.value.boolean);
             break;
         default:
             pushNil(state);
@@ -66,15 +57,15 @@ int FUN_00a2f370(int count, const ScriptArgument00a2efa0 *arguments, int *result
         return 0;
     }
     if (result) {
-        switch (luaType(typeAtUnchecked(state, -1))) {
-        case 0: /* nil */
-            *result = 0;
+        switch (scriptKind(typeAtUnchecked(state, -1))) {
+        case 1: /* a boolean */
+            *result = booleanAtUnchecked(state, -1);
             break;
         case 2: /* a number */
             *result = (int)numberAtUnchecked(state, -1);
             break;
-        case 1: /* a boolean */
-            *result = booleanAtUnchecked(state, -1);
+        case 0: /* nil */
+            *result = 0;
             break;
         default:
             *result = 0;

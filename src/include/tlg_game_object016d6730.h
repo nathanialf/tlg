@@ -30,15 +30,15 @@ class Object016d6708 /* derived name */
     virtual void FUN_001af750();     /* slot 2; not traced */
 
   protected:
-    u8 unknown8[0x8];
+    struct FadeModel013d4610 *model; /* +0x8: kept by the class below's slot 3 */
     Array05943280<u32>
         values10; /* +0x10: 4-byte values, made one for each key (the count at +0x98) */
     Array05943280<List013e72e0<Frame016c1128>> lists28; /* +0x28: tlg_game_object016d7eb0.h */
     Array05943280<Frame016c1128> pairs40;               /* +0x40: made one for each key */
     u8 unknown58[0x8];
-    Frame016c1128 frame60;       /* +0x60: the frame slot 0 is given */
-    Array05943280<u32> values80; /* +0x80: 4-byte values, made one for each key */
-    unsigned count;              /* +0x98: the number of keys */
+    Frame016c1128 frame60;         /* +0x60: the frame slot 0 is given */
+    Array05943280<float> values80; /* +0x80: one for each key, the lengths of their positions */
+    unsigned count;                /* +0x98: the number of keys */
     u8 unknown9c[0x78];
     int root114; /* +0x114: the element of the first list slot 0 places the frame on */
 };
@@ -55,19 +55,43 @@ class Object016d6730 : public Object016d6708 /* derived name */
      * element `root114` placed on it kept at +0x160 with its x axis */
     virtual void slot0(const Frame016c1128 *frame); /* derived name */
     /* slot 3: the model kept, then each key's frame set made `frames` frames
-     * long; written over the poser's fields as a function of
-     * func_011e4930.cpp, the unit of the VECTOR_W its frames are built from */
+     * long (func_011e4930.cpp, the unit of the VECTOR_W its frames are built
+     * from) */
     virtual void FUN_014741f0(struct FadeModel013d4610 *model, unsigned frames);
+
+    /* derived name: frame `index` of the keys' lists posed in the world, then
+     * the 26 lengths' sum and each one's share of its rest length
+     * (leaf_01471b70.cpp; called by FUN_011d38f0 and FUN_011dd5c0) */
+    void toWorld(int index);
+
+    /* derived name: the frame made the model's pose of the bone at +0x198,
+     * the root element and its axis with it, as slot 0 does for a frame it
+     * is given (FUN_011dd3c0, func_011e4930.cpp) */
+    void takeBonePose();
 
   private:
     OwnedBlock05943280 block118; /* +0x118 */
-    u8 unknown120[0x18];
+    u8 unknown120[0x14];
+    float length134;             /* +0x134: the lengths' sum but the first */
     OwnedBlock05943280 block138; /* +0x138 */
     u8 unknown140[0x20];
-    Float4 position160; /* +0x160: the root element placed on the frame */
-    Float4 rotation170; /* +0x170 */
-    Float4 axis180;     /* +0x180: the x axis of the rotation at +0x170 */
-    u8 unknown190[0x30];
+    Frame016c1128 frame160; /* +0x160: the root element placed on the frame */
+    Float4A axis180;        /* +0x180: the x axis of the rotation at +0x170 */
+    u8 unknown190[0x8];
+    int bone198; /* +0x198: the bone whose pose the frame is made (FUN_011dd3c0) */
+    u8 unknown19c[0x24];
+
+    /* derived names: the blocks' floats, one for each key: the rest lengths
+     * (+0x118) and the lengths' shares of them (+0x138) */
+    const float *restLengths() const
+    {
+        return static_cast<const float *>(block118.get());
+    }
+
+    float *shares() const
+    {
+        return static_cast<float *>(block138.get());
+    }
 };
 
 /* derived names: the member at +0x4a0 of the class whose destructor is

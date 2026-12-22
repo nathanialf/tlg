@@ -23,8 +23,7 @@ void FUN_00cb5f90(Trophies00cb5f90 *trophies, const char *name); /* derived name
 void FUN_00a1cb50(Array05943280<int> *counts, int index, const char *trophy)
 {
     if ((unsigned)index >= counts->size()) {
-        String01331840 text;
-        FUN_01331840(&text, D_15a3e94, counts->size(), index, trophy);
+        String01331840 text(D_15a3e94, counts->size(), index, trophy);
         return;
     }
     int before = counts->at(index)++;

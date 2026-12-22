@@ -38,21 +38,7 @@ extern const char D_15b37d4[]; /* "Lua unknown error" */
 /* derived name: Lua's lua_pcall (FUN_00d95600, its body not written) */
 int FUN_00d95600(lua_State *s, int nargs, int nresults, int errfunc);
 
-/* derived name: Lua's lua_settop, as leaf_00ad11a0.cpp has it: nil pushed
- * up to the frame's base plus the index, which becomes the top; a negative
- * index counts from the top */
-static inline void setTopAt(lua_State *state, int index)
-{
-    HksObject *top = state->top;
-    if (index >= 0) {
-        HksObject *newTop = state->base + index;
-        for (; top < newTop; ++top)
-            top->type = 0;
-        state->top = newTop;
-    } else {
-        state->top = top + (index + 1);
-    }
-}
+void lua_settop(lua_State *L, int index); /* hks_lua_settop.cpp */
 
 /* derived name: whether the stack's top value is a function (tags 9 and
  * 10; false for an empty frame), as leaf_00ad11a0.cpp has it */
@@ -90,16 +76,6 @@ static inline bool topToBoolean(lua_State *state)
  * a boolean, false when there is no such function or the call failed; the
  * stack's top is put back to where it was. Called from FUN_008e1680 and
  * FUN_008e18e0. */
-// NONMATCHING: 611 bytes as the base (in a mini with leaf_00c831d0.cpp, round 1807E). The result an
-// int whose zero is the state's null's (one zero: `mov ebx, 0` at 0x8e1458 as the base) and the
-// truth an 8-bit join widened once (topToBoolean: the success arm 0x8e15c3..0x8e15ec instruction
-// for instruction bar registers). Left: (a) the base keeps that zero in r14 from 0x8e1455 to the
-// two not-a-function exits and spills the name (-0x40); here the name has r14 and the zero is
-// made again on the exits' shared block; (b) the stack's top for the settop: the base reads it in
-// the join (0x8e15f0), here GVN's load PRE gives the join the success arm's top and reloads it on
-// the error path (0x1ae), so the join is a phi (load PRE needs one predecessor without the value:
-// the base had two or more). booleanAtUnchecked (int join) widens on each arm; toBoolean extended
-// to index -1 moves its 24 positive callers (rule 4, taken back).
 int FUN_008e1410(Name name, const char *string) /* derived name */
 {
     D_5938c40->functions->mutex.lock();
@@ -124,7 +100,7 @@ int FUN_008e1410(Name name, const char *string) /* derived name */
             result = topToBoolean(state);
         }
     }
-    setTopAt(state, top);
+    lua_settop(state, top);
     D_5938c40->functions->mutex.unlock();
     return result;
 }

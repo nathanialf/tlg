@@ -17,10 +17,10 @@ struct Object0083d5c0 { /* derived name */
     /* a reference to the node, unless the array holds it already: the
      * elements compared first with the count read once, then the append
      * (FUN_0083d2d0: `mov r13d, [r15+0x58]` before the search, `lea ecx,
-     * [r13+1]; mov [r15+0x58], ecx` after it) */
-    void add(Object016b85e0 *found) /* derived name */
+     * [r13+1]; mov [r15+0x58], ecx` after it); the caller's reference is
+     * given up at the end of the call (0x83d472 to 0x83d517) */
+    void add(AtomicRef0045c470<Object016b85e0> node) /* derived name */
     {
-        Ref00503fb0<Object016b85e0> node(found);
         if (!nodes.contains(node))
             nodes.push(node);
     }
@@ -28,7 +28,7 @@ struct Object0083d5c0 { /* derived name */
     u8 unknown0[0x28];
     Object016b85e0 *root28; /* +0x28: the node the search starts from */
     u8 unknown30[0x20];
-    Array05943280<Ref00503fb0<Object016b85e0>> nodes; /* +0x50: the nodes found */
+    Array05943280<AtomicRef0045c470<Object016b85e0>> nodes; /* +0x50: the nodes found */
 };
 
 void FUN_0083d2d0(Object0083d5c0 *self, Object016b85e0 *node); /* derived name */

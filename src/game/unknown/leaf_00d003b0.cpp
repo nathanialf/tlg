@@ -26,8 +26,7 @@ int Object016b9d90::startWorker(Worker00d003b0 *worker)
     scePthreadAttrSetstacksize(&attr, 0x80000);
     scePthreadAttrSetguardsize(&attr, 0x1000);
     scePthreadAttrSetaffinity(&attr, (index & 4) ? 0x70 : 0xf);
-    String01331840 name;
-    FUN_01331840(&name, "workerThread%d", index);
+    String01331840 name("workerThread%d", index);
     pthread_t thread;
     scePthreadCreate(&thread, &attr, FUN_00d6d090, worker, name.text);
     worker->number = index + 1;

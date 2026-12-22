@@ -16,3 +16,9 @@ VolumeExt::VolumeExt(const Name &name, int physicsType)
 {
     selfFilter = 2;
 }
+
+/* derived name: the reference to the shape let go */
+void VolumeExt::clearPhysicsShape()
+{
+    PhysicsShape.clear();
+}

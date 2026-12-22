@@ -18,17 +18,11 @@ struct Buffer00d650e0 { /* derived name */
         reset();
     }
 
-    /* releases an owned block and resets the rest; a holder may reset it
-     * before its destructor runs (0x13b9950: the stores twice) */
-    void reset() /* derived name */
-    {
-        if (!(flags & 1))
-            FUN_00ebf3f0(block);
-        block = 0;
-        count = 0;
-        flags &= 0x10;
-        unknown10 = 0;
-    }
+    /* releases an owned block and resets the rest (leaf_00c24d20.cpp); a
+     * holder may reset it before its destructor runs: the stores of both runs
+     * stay (0xcf64d4 to 0xcf6523, 0x13b99ae to 0x13b99e3), so the callers
+     * have the function in line from the link, not from their own unit */
+    void reset(); /* derived name */
 
     void *block;    /* +0x0 */
     int count;      /* +0x8: bytes, FUN_00c24e60 */

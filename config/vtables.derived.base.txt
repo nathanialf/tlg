@@ -449,7 +449,7 @@ _ZTV14Object016a7f88 0x16a7f88 Object016a7f88 derived ctor FUN_002bbb10 # stored
 _ZTV14Object016a7fc0 0x16a7fc0 Object016a7fc0 derived ctor FUN_002bbed0 # stored by FUN_002bbed0 FUN_002bc150
 _ZTV14Object016a7ff8 0x16a7ff8 Object016a7ff8 derived ctor FUN_002bc420 # stored by FUN_002bc420 FUN_002bc5b0
 _ZTV14Object016a8030 0x16a8030 Object016a8030 derived ctor FUN_002bf920 # stored by FUN_002bf920 FUN_002bfaa0 FUN_002bfb60
-_ZTV14Object016a80b0 0x16a80b0 Object016a80b0 derived ctor FUN_002bfd90 # stored by FUN_002bfd90 FUN_002bff40
+_ZTV15Ai2VolumeEntity 0x16a80b0 Ai2VolumeEntity derived ctor FUN_002bfd90 # stored by FUN_002bfd90 FUN_002bff40
 _ZTV14Object016a8110 0x16a8110 Object016a8110 derived ctor FUN_002c0ad0 # stored by FUN_002c0ad0 FUN_002c1720
 _ZTV14Object016a8178 0x16a8178 Object016a8178 derived ctor FUN_002dba90 # stored by FUN_002dba90 FUN_002dbc50
 _ZTV14Object016a8228 0x16a8228 Object016a8228 derived ctor FUN_002e2940 # stored by FUN_002e2940 FUN_002e2aa0
@@ -1110,7 +1110,7 @@ _ZTV14Object016c3760 0x16c3760 Object016c3760 derived ctor FUN_012f9ec0 # stored
 _ZTV14Object016c3798 0x16c3798 Object016c3798 derived ctor FUN_012fa430 # stored by FUN_012fa430 FUN_012fb3c0
 _ZTV8JsBuffer 0x16c37e0 JsBuffer derived ctor FUN_012ff060 # the class of the file its reports name (JsBuffer.cpp, 0x15cbc61: its destructors 0x12ff060 and 0x12ff1a0 store this vtable first and check IsGarlic, its constructor FUN_012ff2f0 reports CreateBuffer and Initialize there), as JsUnknown.cpp holds ~JsUnknown and JsView.cpp ~JsView; stored by FUN_012ff060 FUN_012ff1a0 FUN_012ff2f0
 _ZTV16JsComputeContext 0x16c3808 JsComputeContext derived ctor FUN_012ffc30 # the class its constructor's report names ("JsComputeContext", 0x15cbee5, at 0x1300095); stored by FUN_012ffc30 FUN_013001f0 FUN_013002e0
-_ZTV14Object016c3968 0x16c3968 Object016c3968 derived ctor FUN_00b8a480 # stored by FUN_00b8a480 FUN_01305420
+_ZTV8JsDevice 0x16c3968 JsDevice derived ctor FUN_00b8a480 # stored by FUN_00b8a480 FUN_01305420
 _ZTV15JsDeviceContext 0x16c39b8 JsDeviceContext derived ctor FUN_0130c660 # the class its constructor's report names ("JsDeviceContext", 0x15ccae0, at 0x130cf28); stored by FUN_0130c660 FUN_0130dea0
 _ZTV14Object016c3b18 0x16c3b18 Object016c3b18 derived ctor FUN_0131e9d0 # stored by FUN_0131e9d0 FUN_0131f080
 _ZTV14Object016c3c30 0x16c3c30 Object016c3c30 derived ctor FUN_01307080 # stored by FUN_01307080 FUN_01324580

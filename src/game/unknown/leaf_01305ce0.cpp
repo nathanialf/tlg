@@ -9,7 +9,6 @@
 #define JS_VOLATILE_MEMORY_H /* derived name */                                                    \
     "D:\\trico\\engine\\anzu\\engine_src\\render\\ps4/JsVolatileMemory.h"
 
-// NONMATCHING: 108 of 110: after the check's trap the base reloads m_head before the stack guard's address (`mov eax, [r14+4]; mov rdi, [guard]`); here the guard's reload comes first (the block after the trap, the post-RA order; not traced)
 /* AllocateInArc (the report's name for the function): the request grown by
  * 0x400 and rounded to 64 bytes; the ring wrapped when it does not fit; the
  * block aligned; reaching the next frame's bound prints the ring and fails

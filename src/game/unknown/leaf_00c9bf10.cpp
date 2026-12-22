@@ -1,4 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_object00d6eeb0.h"
 #include "tlg_game_object016bda38.h"
 
 /* derived names: an object of the functions FUN_00bc4970 and FUN_00c99f90

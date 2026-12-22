@@ -2,6 +2,7 @@
 #include "tlg_hks.h"
 #include "tlg_hks_string.h"
 #include "tlg_game_object05945a38.h"
+#include "tlg_game_task00c3e720.h"
 
 extern "C" unsigned long sceKernelReadTsc(void); /* the time stamp counter */
 
@@ -57,8 +58,6 @@ void FUN_013a66a0() /* derived name */
     host->lock.unlock();
 }
 
-class Object013a6a50; /* derived name: leaf_013a5560.cpp */
-
 extern const char D_15b3814[10]; /* "OnRestart" */
 
 /* derived names: Lua's lua_pcall (FUN_00d95600, its body not written) */
@@ -82,7 +81,10 @@ static inline bool topToBoolean(lua_State *state)
 
 /* derived name: the script's global "OnRestart" called with the two
  * numbers: its one result's truth when the call fails; a global that is not
- * a function popped; otherwise a full collection (LUA_GCCOLLECT) and 1 */
+ * a function popped; otherwise a full collection (LUA_GCCOLLECT) and 1. A
+ * function of its own, handed the state: the host's null state is made and
+ * kept in the base (`xor ebx, ebx; test rax, rax; je` at 0x13a6360), where a
+ * state read and used in one body loses the null arm to its first use */
 static int callOnRestart(lua_State *state, int first, int second)
 {
     const HksObject globals = state->globalTable;
@@ -104,15 +106,13 @@ static int callOnRestart(lua_State *state, int first, int second)
     return 1;
 }
 
-/* FUN_013a6310: slot 5 of the vtable at 0x16d1000 (slot 0 Object013a6a50's
- * destructor): the script's "OnRestart" run under the host's lock */
-// NONMATCHING: 394 bytes for 397, every block the base's: the register allocation alone (the base keeps the first
-// number in r15d and spills the mutex's address, this build spills both numbers and keeps the address in r15).
-int FUN_013a6310(Object013a6a50 *, int first, int second) /* derived name */
+/* derived names: slot 6 of "ScriptMgrTask" (vtable 0x16d0fe8, its address at
+ * 0x16d1028), the task's run: the script's "OnRestart" under the host's lock */
+int Object016d0fe8::run(int argument, int resume)
 {
     Host013a66a0 *host = D_5938c40->host;
     host->lock.lock();
-    const int result = callOnRestart(host->state(), first, second);
+    const int result = callOnRestart(host->state(), argument, resume);
     host->lock.unlock();
     return result;
 }

@@ -26,19 +26,15 @@ struct Lists00c24300 { /* derived name */
  * 0x16b8350): the names of the objects of both lists joined one after
  * another into one name, whose 32-bit FNV-1a hash (each character signed)
  * is kept at +0x68 of the lists; the object itself is not read */
-/* the first loop's text is the function's (its slot at -0x1038 is kept to
- * the end), the second loop's its own (-0x2040): two slots, 0x2028 bytes */
+/* the first loop's text is a temporary (its slot at -0x1038 is shared with
+ * nothing), the second loop's a local of its body (-0x2040): 0x2028 bytes */
 void FUN_00c24300(Object016b8300 *, Lists00c24300 *lists)
 {
     Name joined; /* derived name */
-    String01331840 text;
-    for (unsigned i = 0; i < lists->first.size(); ++i) {
-        FUN_01331840(&text, "%s%s", joined.string(), lists->first.at(i)->name24.string());
-        joined = Name(text);
-    }
+    for (unsigned i = 0; i < lists->first.size(); ++i)
+        joined = Name(String01331840("%s%s", joined.string(), lists->first.at(i)->name24.string()));
     for (unsigned i = 0; i < lists->second.size(); ++i) {
-        String01331840 text;
-        FUN_01331840(&text, "%s%s", joined.string(), lists->second.at(i)->name24.string());
+        String01331840 text("%s%s", joined.string(), lists->second.at(i)->name24.string());
         joined = Name(text);
     }
     const char *string = joined.string();

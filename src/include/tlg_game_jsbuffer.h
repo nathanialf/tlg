@@ -7,6 +7,7 @@
 #ifndef TLG_GAME_JSBUFFER_H
 #define TLG_GAME_JSBUFFER_H
 
+#include "tlg_debug_break.h"
 #include "tlg_types.h"
 
 #include "tlg_game_assert.h"
@@ -51,7 +52,7 @@ void AnzuAssertFailedMessage(const char *file, long line, const char *function,
     do {                                                                                           \
         if (!(condition)) {                                                                        \
             AnzuAssertFailedMessage(file, line, __FUNCTION__, #condition, __VA_ARGS__);            \
-            __builtin_debugtrap();                                                                 \
+            DEBUG_BREAK();                                                                         \
         }                                                                                          \
     } while (0)
 

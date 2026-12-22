@@ -32,17 +32,13 @@ void FUN_0063d130(Camera0063d130 *camera, const char *first, const char *second,
 {
     const int overwriting = camera->overwriting;
     Array05943280<Name> &overwrites = camera->owner->overwrites;
-    String01331840 full;
-    String01331840 text;
     if (third) {
-        FUN_01331840(&full, "GameCamera.OverwriteParam:%d:%s:%s:%s:%s", overwriting,
-                     camera->objectA8->name.string(), first, second, third);
-        Name name(full);
+        Name name(String01331840("GameCamera.OverwriteParam:%d:%s:%s:%s:%s", overwriting,
+                                 camera->objectA8->name.string(), first, second, third));
         overwrites.push(name);
     } else {
-        FUN_01331840(&text, "GameCamera.OverwriteParam:%d:%s:%s:%s", overwriting,
-                     camera->objectA8->name.string(), first, second);
-        Name name(text);
+        Name name(String01331840("GameCamera.OverwriteParam:%d:%s:%s:%s", overwriting,
+                                 camera->objectA8->name.string(), first, second));
         overwrites.push(name);
     }
     camera->overwriting = 0;

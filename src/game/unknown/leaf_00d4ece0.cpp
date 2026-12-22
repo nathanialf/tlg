@@ -29,8 +29,7 @@ void Object00d4ece0::FUN_00d4ece0()
             return;
         Object05945a38 *objects = D_5945a38;
         const unsigned count = source->count;
-        String01331840 text;
-        FUN_01331840(&text, "%s_animBuf", mesh->name.string());
+        String01331840 text("%s_animBuf", mesh->name.string());
         Object016baa48 *made = static_cast<Object016baa48 *>(
             objects->object(Name(text), D_5949608)); /* derived name */
         FUN_00d662a0(made, 0, count, 4, 0, 0, 0, 0);

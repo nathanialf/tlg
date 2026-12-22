@@ -3,6 +3,7 @@
 #include "tlg_game_name.h"
 #include "tlg_game_vector.h"
 #include "tlg_game_array.h"
+#include "tlg_game_ragdollparameters0135b640.h"
 
 /* derived names: FUN_005a4140 is this file's static initializer. It builds
  * the vector constants of tlg_game_vector.h into the file's own copies
@@ -12,41 +13,6 @@
 extern const char D_1585712[30];
 
 Name D_57fc988(D_1585712, false);
-
-/* derived names: a 0x80-byte element of the arrays FUN_005a0730 and
- * FUN_005a10c0 fill (the file names "Ragdoll_ImmediateInvalidation"):
- * nine floats at +0x0 copied as one block (the copy's 32-byte move and
- * the word at +0x20), then two four-lane values at +0x30 and +0x40, three
- * floats at +0x50 copied as one block, and two four-lane values at +0x60
- * and +0x70 that start as this file's own VECTOR_W (its copy at 0x57fca40,
- * read as two 64-bit words and stored lane by lane). Not traced further. */
-struct Element0135b560 { /* derived name */
-
-    Element0135b560()
-        : unknown0(0.0f), unknown4(0.0f), unknown8(0.0f), unknownc(0.0f), unknown10(1.0f),
-          unknown14(1.0f), unknown18(0.99f), unknown1c(200.0f), unknown20(100.0f),
-          unknown30(-1.0f, -1.0f, -1.0f, 1.0f), unknown40(1.0f, 1.0f, 1.0f, 1.0f), unknown50(0.2f),
-          unknown54(0.3f), unknown58(1.0f), unknown60(VECTOR_W), unknown70(VECTOR_W)
-    {
-    }
-
-    float unknown0;
-    float unknown4;
-    float unknown8;
-    float unknownc;
-    float unknown10;
-    float unknown14;
-    float unknown18;
-    float unknown1c;
-    float unknown20;   /* +0x20 */
-    Float4A unknown30; /* +0x30 */
-    Float4A unknown40; /* +0x40 */
-    float unknown50;   /* +0x50 */
-    float unknown54;   /* +0x54 */
-    float unknown58;   /* +0x58 */
-    Float4A unknown60; /* +0x60 */
-    Float4A unknown70; /* +0x70 */
-};
 
 /* derived names: every element of the array made anew, the array's block
  * and count read again for each (`mov rsi, [rdi]` in the loop, `cmp eax,

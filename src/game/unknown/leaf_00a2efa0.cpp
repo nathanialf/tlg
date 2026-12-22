@@ -5,14 +5,14 @@
  * called under the script functions' lock with `count` arguments, its int
  * result through `result` (FUN_00a2f370 gives the lock back); a name that
  * does not lead to a function leaves the stack as it was and gives 0 */
-// NONMATCHING: 604 bytes for 615 single-unit (rounds 1342C to 1357C; 5 compiles; 1357C: the nil test as
-// its own early `giveBack(top); return 0;` ahead of the switch gave two tails, 688 bytes): equal to the
-// getfield's call (0xa2f0f2); the switch on the kind gives the base's one failure tail (0xa2f183, the
-// return's 0 set at its top). Left: (1) the base tests the kind for 0 before 5 (`test eax, eax; je`), here
-// the nil case is folded into the default (same block) and only 5 is tested; (2) the 9/10 to 6 mapping is
-// a cmov here where the base branches straight to the lookup (0xa2f127) and tests the tag against 9
-// before the dot, the -1 of an unknown tag threaded to the failure. Next: what keeps the nil case its own
-// edge until the switch is lowered (a case 0 whose body differs from the default's in the IR)
+// NONMATCHING: 594 bytes for 615, equal to the getfield's call (0xa2f0f2) in a mini with leaf_00c91140.cpp
+// (scriptKind inlined at the link; round 2156B, 2 compiles). Left: (1) the loop: the base tests the tag's
+// range before the dot (`cmp eax, 9; jae` at 0xa2f129) and reads the table after the loop, so its loop asks
+// the whole lua_type for a table (Lua's type of the stack's top out of line, `!= 4`), not the VM's type for 5;
+// (2) the read kind is tested for nil, then for a function (0xa2f154): a switch at the link's end whose nil
+// way has a block of its own that leaves no code (`case 0:` with the default's body is dropped and the one
+// case left folds to the tag). Two ways out that each give the lock back make two tails (688 bytes): the
+// unlock's decrement stops the tail merge
 int FUN_00a2efa0(const char *name, int count, const ScriptArgument00a2efa0 *arguments, int *result)
 {
     D_5938c40->functions->mutex.lock();
@@ -36,7 +36,7 @@ int FUN_00a2efa0(const char *name, int count, const ScriptArgument00a2efa0 *argu
             break;
         part = dot + 1;
     }
-    switch (luaType(type)) {
+    switch (scriptKind(type)) {
     case 0: /* nothing under the name */
         break;
     case 5: /* a function */

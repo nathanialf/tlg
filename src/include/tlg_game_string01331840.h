@@ -8,19 +8,25 @@
 #include "tlg_libc.h"
 #include "tlg_game_name.h"
 
-/* derived names: FUN_01331840 formats into the text with vsnprintf at most
- * 0xfff characters (the last byte cleared first) and stores the length it
- * gives, 0xfff for an error, at +0x1000; the callers read the text back with
- * strlen. 0x1008 bytes on the callers' frames (`lea rdi, [rbp-0x1028]` with
- * the guard at -0x20, FUN_001b0f50), the last four not traced. */
+/* derived names: the constructor (FUN_01331840) formats into the text with
+ * vsnprintf at most 0xfff characters (the last byte cleared first) and
+ * stores the length it gives, 0xfff for an error, at +0x1000; the callers
+ * read the text back with strlen. 0x1008 bytes on the callers' frames
+ * (`lea rdi, [rbp-0x1028]` with the guard at -0x20, FUN_001b0f50), the last
+ * four not traced. A text made in an expression keeps its own stack slot
+ * (FUN_009629c0, FUN_00c24300). */
 struct String01331840 { /* derived name */
+
+    String01331840() {}
+
+    explicit String01331840(const char *format, ...);
+
     char text[0x1000];
     int length;      /* +0x1000 */
     int unknown1004; /* +0x1004: not traced */
 };
 
-void FUN_01331840(String01331840 *string, const char *format, ...); /* derived name */
-/* the same without the last byte cleared first (leaf_00317070.cpp) */
+/* the constructor's body without the last byte cleared first (leaf_00317070.cpp) */
 void FUN_00317070(String01331840 *string, const char *format, ...); /* derived name */
 /* the arguments formatted after the text (leaf_01346a00.cpp) */
 void FUN_01346a00(String01331840 *string, const char *format, ...); /* derived name */

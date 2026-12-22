@@ -258,7 +258,7 @@ void JsVertexShader::CreateVsVs(const void *binary, size_t size)
         reinterpret_cast<const VsShader *>(static_cast<const u8 *>(binary) + kShaderOffset);
     const void *code = shader->getCode();
     const u32 codeSize = shader->m_common.computeShaderCodeSize();
-    void *gpuAddress = D_5adaaa8->FUN_01305e90(codeSize, 0x100, 5);
+    void *gpuAddress = D_5adaaa8->AllocateGarlicMemory(codeSize, 0x100, 5);
     VsShader *pShader =
         static_cast<VsShader *>(D_5adaaa8->AllocateOnionMemory(shader->computeSize(), 0x100, 5));
     memcpy(gpuAddress, code, codeSize);
@@ -284,7 +284,7 @@ void JsVertexShader::CreateVsEs(const void *binary, size_t size)
         reinterpret_cast<const EsShader *>(static_cast<const u8 *>(binary) + kShaderOffset);
     const void *code = shader->getCode();
     const u32 codeSize = shader->m_common.computeShaderCodeSize();
-    void *gpuAddress = D_5adaaa8->FUN_01305e90(codeSize, 0x100, 5);
+    void *gpuAddress = D_5adaaa8->AllocateGarlicMemory(codeSize, 0x100, 5);
     EsShader *pShader =
         static_cast<EsShader *>(D_5adaaa8->AllocateOnionMemory(shader->computeSize(), 0x100, 5));
     memcpy(gpuAddress, code, codeSize);
@@ -310,7 +310,7 @@ void JsVertexShader::CreateVsLs(const void *binary, size_t size)
         reinterpret_cast<const LsShader *>(static_cast<const u8 *>(binary) + kShaderOffset);
     const void *code = shader->getCode();
     const u32 codeSize = shader->m_common.computeShaderCodeSize();
-    void *gpuAddress = D_5adaaa8->FUN_01305e90(codeSize, 0x100, 5);
+    void *gpuAddress = D_5adaaa8->AllocateGarlicMemory(codeSize, 0x100, 5);
     LsShader *pShader =
         static_cast<LsShader *>(D_5adaaa8->AllocateOnionMemory(shader->computeSize(), 0x100, 5));
     memcpy(gpuAddress, code, codeSize);

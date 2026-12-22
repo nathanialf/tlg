@@ -32,12 +32,9 @@ class Source00cf5530 : public Object016b9108 /* derived name */
     unsigned index; /* +0xd4 */
 };
 
-struct Setting00cf5b00 { /* derived name */
-    int enabled;         /* +0x0 */
-};
-
-void FUN_00cf5b00(Object016b85e0 *node,
-                  const Setting00cf5b00 *setting); /* derived name; leaf_00cf5b00.cpp */
+/* derived name (leaf_00cf5b00.cpp): the int by reference: the caller keeps
+ * it four bytes wide beside the guard (0xcf55d2) */
+void FUN_00cf5b00(Object016b85e0 *node, const int &enabled);
 
 /* derived name: the complete destructor: the body is empty; the members are released, last first, then the base's
  * destructor FUN_013671a0 runs as a tail call. FUN_013b3430, slot 1, is
@@ -48,7 +45,7 @@ RigidBodyExt::~RigidBodyExt() {}
 /* derived name: slot 8: the first component of the node at +0x28 (the
  * pointer slot 6 of Object01343880 sets) whose type
  * is the one the pointer at 0x5948180 holds or derives from it (the node's
- * reader count not taken): its flag 2 at +0x3a cleared and its int at +0x40
+ * reader count not taken): its flag bit 17 cleared and its int at +0x40
  * set to 1 where it is 0. */
 void RigidBodyExt::slot8()
 {
@@ -63,7 +60,7 @@ void RigidBodyExt::slot8()
     }
     if (found) {
         Renderable008f3650 *component = static_cast<Renderable008f3650 *>(found);
-        component->flags3a &= ~2;
+        component->setRenderableFlag(0x20000, 0);
         if (component->unknown40 == 0)
             component->unknown40 = 1;
     }
@@ -74,10 +71,6 @@ void RigidBodyExt::slot8()
  * entries, is let go (+0x58 cleared, flag bit 0 set) and the slot ends;
  * then the node's position and rotation copied, and its components given
  * the flag +0xac when it is set */
-// NONMATCHING: 51/100 single-unit, 390 bytes for 374: the setting at -0x30 where the base has it at -0x2c
-// beside the guard; the reference's emptying peels its first exchange (the null test after it threaded
-// away on the known source, where the base enters the loop at the exchange and tests); the thread flag
-// read through __tls_get_addr single-unit (initial-exec in the base)
 void RigidBodyExt::FUN_001af750()
 {
     PhysicsExt::FUN_001af750();
@@ -85,7 +78,7 @@ void RigidBodyExt::FUN_001af750()
     if (source && source->kind == 6 && (volumeFlags & 0x20)) {
         Entry00cf5530 *entries = source->table->entries;
         if (!entries) {
-            PhysicsShape.clear();
+            clearPhysicsShape();
             setActive(0);
             return;
         }
@@ -94,8 +87,7 @@ void RigidBodyExt::FUN_001af750()
     Object016b85e0 *node = this->node;
     originalPosition = node->position;
     originalRotation = node->rotation;
-    Setting00cf5b00 setting;
-    setting.enabled = unknownac != 0;
-    if (setting.enabled)
-        FUN_00cf5b00(node, &setting);
+    const int enabled = unknownac != 0; /* derived name */
+    if (enabled)
+        FUN_00cf5b00(node, enabled);
 }

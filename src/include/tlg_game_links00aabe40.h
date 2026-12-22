@@ -8,6 +8,7 @@
 #include "tlg_game_array.h"
 #include "tlg_game_name.h"
 #include "tlg_game_nametable.h"
+#include "tlg_game_node.h"
 #include "tlg_game_object016b9108.h"
 #include "tlg_math.h"
 
@@ -18,7 +19,7 @@ struct GameObjectExt; /* tlg_game_gameobjectext.h */
  * key's index is its hash, its low byte the bucket) */
 struct Link00aabe40 {   /* derived name */
     unsigned hash;      /* +0x0 */
-    Name key;           /* +0x4 */
+    Name name;          /* +0x4: the key */
     Name target;        /* +0x8 */
     Link00aabe40 *next; /* +0x10 */
 };
@@ -41,19 +42,6 @@ struct ListLink00aa9b10 {         /* derived name */
     unsigned key;                 /* +0x4 */
     Array05943280<Name> *targets; /* +0x8 */
     ListLink00aa9b10 *next;       /* +0x10 */
-};
-
-/* the object at +0x28 of the links: its name at +0x40 (FUN_0032f230) */
-struct Linked00aabe40 { /* derived name */
-    u8 unknown0[0x40];
-    Name name40; /* +0x40 */
-};
-
-/* the target at +0x30 of the links (Object003319f0's record at +0x138):
- * its item at +0x28 (FUN_00aba610 compares it with its own) */
-struct Target003319f0 { /* derived name */
-    u8 unknown0[0x28];
-    Object016b9108 *item; /* +0x28 */
 };
 
 /* what an instruction holds (+0x8 of it, 0x28 bytes, cleared whole when
@@ -101,27 +89,41 @@ typedef NameTable<Interest00aaadc0, 64> Interests00aaadc0; /* derived name */
  * (FUN_00aad580; Object016a9518's slot 7 hands it Object003319f0's +0x138),
  * which reads the buckets at +0x120 and the tables at +0x1988/+0x1ba8
  * through one register (0xaaac92, 0xaaad44) */
+class Object00aabe40; /* Ai2InterestObject, below */
+
 struct Links00aabe40 { /* derived name */
 
     const Link00aabe40 *find(const Name &key) const
     {
-        for (const Link00aabe40 *link = buckets[key.index & 0xff]; link; link = link->next) {
-            if (link->hash == key.index && link->key == key)
+        for (const Link00aabe40 *link = links.buckets[key.index & 0xff]; link; link = link->next) {
+            if (link->hash == key.index && link->name == key)
                 return link;
         }
         return 0;
     }
 
     u8 unknown0[0x28];
-    const Linked00aabe40 *unknown28; /* +0x28 */
-    Target003319f0 *target;          /* +0x30: the target (FUN_00aba610) */
-    u8 unknown38[0x70];
-    unsigned unknowna8; /* +0xa8: room enough for any list's objects (FUN_00aac0d0) */
-    u8 unknownac[0x3c];
+    /* +0x28 to +0x60: eight references to interest objects, each emptied when
+     * its object is taken out (FUN_00aa91f0: `cmp qword [r15+0x28], r12` and
+     * the exchange at 0xaa93c1, seven more after it) */
+    AtomicRef0045c470<Object00aabe40> unknown28; /* +0x28: its type read by FUN_0032f230 */
+    AtomicRef0045c470<Object00aabe40> target;    /* +0x30: the target (FUN_00aba610) */
+    AtomicRef0045c470<Object00aabe40> unknown38;
+    AtomicRef0045c470<Object00aabe40> unknown40;
+    AtomicRef0045c470<Object00aabe40> unknown48;
+    AtomicRef0045c470<Object00aabe40> unknown50;
+    AtomicRef0045c470<Object00aabe40> unknown58;
+    AtomicRef0045c470<Object00aabe40> unknown60;
+    u8 unknown68[0x38];
+    /* +0xa0: every interest object, held (FUN_00aa91f0 takes one out); its
+     * count is room enough for any list's objects (FUN_00aac0d0) */
+    Array05943280<Ref00503fb0<Object00aabe40>> objects;
+    u8 unknownb8[0x30];
     int unknowne8; /* +0xe8: tested by FUN_0032f230 */
     u8 unknownec[0x34];
-    Link00aabe40 *buckets[256]; /* +0x120 */
-    u8 unknown920[0x20];
+    /* +0x120: the links from an entity's name (Ai2InterestObject's
+     * "sensorEntityName") */
+    NameTable<Link00aabe40, 256> links;
     ListLink00aa9b10 *listBuckets[256]; /* +0x940 */
     u8 unknown1140[0x20];
     NameTable<Entry00ab2b50, 256> table1160; /* +0x1160: a third table, set by FUN_00aace90 */
@@ -144,6 +146,10 @@ class Holder00aabe40 : public Object016b9108 /* derived name */
     void *unknown430;    /* +0x430: put in the path's +0x260 (FUN_00ab68f0) */
 };
 
+static_assert(__builtin_offsetof(Links00aabe40, objects) == 0xa0, "the objects' offset");
+static_assert(__builtin_offsetof(Links00aabe40, unknowne8) == 0xe8, "the int's offset");
+static_assert(__builtin_offsetof(Links00aabe40, listBuckets) == 0x940, "the lists' offset");
+static_assert(__builtin_offsetof(Links00aabe40, level0) == 0x1988, "the levels' offset");
 static_assert(__builtin_offsetof(Holder00aabe40, links) == 0x138, "the links' offset");
 static_assert(__builtin_offsetof(Holder00aabe40, record320) == 0x320, "the record's offset");
 static_assert(__builtin_offsetof(Holder00aabe40, unknown430) == 0x430, "the pointer's offset");
@@ -158,8 +164,8 @@ class Object00aabe40 : public Object016b9108 /* derived name */
     u8 unknown24[0x4];
     /* +0x28: "Entity", the node whose component FUN_00ab0250 looks up
      * (0xab0528) */
-    Object016b85e0 *node28;
-    GameObjectExt *gameObjectExt; /* +0x30: "GameObjectExt", a reference */
+    AtomicRef0045c470<Object016b85e0> node28;
+    AtomicRef0045c470<GameObjectExt> gameObjectExt; /* +0x30: "GameObjectExt" */
     /* +0x38: "sensorEntityName", the name FUN_00ab06d0 pushes */
     Name sensorEntityName;
     Name gameObjectName; /* +0x3c: "gameObjectName" */

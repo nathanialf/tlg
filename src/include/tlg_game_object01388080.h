@@ -12,6 +12,7 @@
 #include "tlg_game_node.h"
 #include "tlg_game_object00c20c00.h"
 #include "tlg_game_object016b85e0.h"
+#include "tlg_game_object01367090.h"
 #include "tlg_game_readlock.h"
 #include "tlg_game_mutex.h"
 #include "tlg_game_task00ce9460.h"
@@ -383,6 +384,15 @@ struct World05938c40_2e0; /* derived name: the object at +0x2e0 of the world, no
 
 void FUN_00d8f040(World05938c40 *world); /* derived name: lockWrite() */
 
+/* derived names: an entry of the world's array at +0x8338, 24 bytes (`lea
+ * rcx, [r14 + r14*2]` over 8-byte steps, 0xc5709b): a pair of references
+ * (its destructor FUN_01367090) and an int, appended by FUN_00c56e70; its
+ * reader not traced */
+struct Event00c56e70 {   /* derived name */
+    Object01367090 pair; /* +0x0 */
+    int kind;            /* +0x10 */
+};
+
 /* The registrations name the class World (type 0x598a9f0, 0x8360 bytes,
  * parent Entity: FUN_00e10cd0, 0xe47511) and its fields Camera +0x2c8,
  * Light +0x2d0, Environment +0x2e0 and +0x2e8, ForceEmitter +0x2b0 and
@@ -456,6 +466,10 @@ struct World05938c40 : public Object016b85e0 { /* derived name */
      * world under the array's lock (FUN_013bbee0, the lock word at +0x31c,
      * 0x13bbf11) */
     Array01343a80<Ref00503fb0<Object016b9108>> references;
+    u8 unknown320[0x8338 - 0x320]; /* +0x320: not traced */
+    /* +0x8338: the entries FUN_00c56e70 appends under the array's lock
+     * (+0x834c, 0xc56ec2) */
+    Array01343a80<Event00c56e70> events;
 };
 
 static_assert(offsetof(World05938c40, readers) == 0x23c &&
@@ -554,11 +568,9 @@ class Object00d6eeb0; /* tlg_game_object00d6eeb0.h */
  * 0xc69f24, the new pointer first) */
 class Object016baa48;
 
-/* derived names: the classes of the objects it holds at +0x38 and +0x50,
- * each over the root (FUN_00c92730 sets counted references to them, `cmp
- * rcx, rbx` after each exchange, the new pointer first); not traced */
-struct Object05938c40_38_38 : Object016b9108 {};
-
+/* derived names: the class of the object it holds at +0x50, over the root
+ * (FUN_00c92730 sets counted references to it and to the texture at +0x38,
+ * `cmp rcx, rbx` after each exchange, the new pointer first); not traced */
 struct Object05938c40_38_50 : Object016b9108 {};
 
 /* derived names: a game command, its name first, in the list of its bucket
@@ -600,7 +612,7 @@ struct Member05938c40_38 { /* derived name */
     Object016baa48 *unknown20; /* +0x20 */
     u8 unknown28[0x8];
     Object00d6eeb0 *unknown30;       /* +0x30 */
-    Object05938c40_38_38 *unknown38; /* +0x38 */
+    Object00d6eeb0 *unknown38;       /* +0x38: a texture, FUN_00bd53d0 */
     Object016b9108 *unknown40;       /* +0x40: compared with a texture by FUN_00df21c0 */
     Object016b9108 *unknown48;       /* +0x48 */
     Object05938c40_38_50 *unknown50; /* +0x50 */

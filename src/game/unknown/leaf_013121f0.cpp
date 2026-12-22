@@ -38,7 +38,7 @@ void JsDeviceContext::UpdateSubresource(Object016c3be0 *pDstResource, u32 DstSub
         ANZU_ASSERT(JS_DEVICE_CONTEXT_CPP, 3134, DstSubresource == 0);
         JsBuffer *buffer = static_cast<JsBuffer *>(pDstResource);
         if (!(buffer->m_desc.BindFlags & JS_BIND_CONSTANT_BUFFER)) {
-            __builtin_debugtrap();
+            DEBUG_BREAK();
             return;
         }
         u64 address = D_5adaaa8->volatileMemory->AllocateInArc(buffer->m_desc.ByteWidth, 16);

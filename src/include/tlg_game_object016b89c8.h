@@ -88,11 +88,10 @@ class Object016b89c8 /* derived name */
         requests70f0.pushOwned(request);
     }
 
-    /* derived name: the state of the VM's thread, none without one */
-    lua_State *state() const
-    {
-        return thread ? thread->state : 0;
-    }
+    /* derived name: the state of the VM's thread, none without one
+     * (leaf_00c832f0.cpp, out of line: the link inlines it, so two calls stay
+     * two reads, 0xa2eb19 and 0xa2eb35) */
+    lua_State *state() const;
 
     /* +0x8: the lock the game's calls into scripts take (tlg_game_scripteval00a2efa0.h) */
     Mutex013847e0 mutex;
@@ -111,9 +110,11 @@ class Object016b89c8 /* derived name */
     Array05943280<Element70d8016b89c8> array70d8; /* +0x70d8 */
     Array05943280<Holder00c8b1f0 *> requests70f0; /* +0x70f0 */
     u8 unknown7108[0x8];
-    Array05943280<Name> names7110; /* +0x7110 */
 
   public:
+    /* +0x7110: the descriptions of the functions registered, kept as names
+     * (FUN_00c87e30) */
+    Array05943280<Name> descriptions; /* derived name */
     /* +0x7128: set while the script's "Tick" function runs
      * (leaf_013a64a0.cpp), cleared by FUN_00c32940 (0xc3349a) */
     int ticking; /* derived name */

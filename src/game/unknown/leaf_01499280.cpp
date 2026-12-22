@@ -13,19 +13,19 @@ void DepthRenderTarget01499280::setArrayView(u32 baseArraySliceIndex, u32 lastAr
         FUN_012fbca0(DEPTH_TARGET_HEADER, 386, "setArrayView",
                      "baseArraySliceIndex (%u) must be in the range [0..2047].",
                      baseArraySliceIndex);
-        __builtin_debugtrap();
+        DEBUG_BREAK();
     }
     if (!(lastArraySliceIndex < 2048)) {
         FUN_012fbca0(DEPTH_TARGET_HEADER, 387, "setArrayView",
                      "lastArraySliceIndex (%u) must be in the range [0..2047].",
                      lastArraySliceIndex);
-        __builtin_debugtrap();
+        DEBUG_BREAK();
     }
     if (!(baseArraySliceIndex <= lastArraySliceIndex)) {
         FUN_012fbca0(DEPTH_TARGET_HEADER, 388, "setArrayView",
                      "baseArraySliceIndex (%u) must not be larger than lastArraySliceIndex (%u)",
                      baseArraySliceIndex, lastArraySliceIndex);
-        __builtin_debugtrap();
+        DEBUG_BREAK();
     }
     sliceView = (sliceView & 0xff001800) | (baseArraySliceIndex & 0x7ff) |
                 ((lastArraySliceIndex << 13) & 0xffe000);
@@ -37,19 +37,19 @@ void Texture01499fa0::setArrayView(u32 baseArraySliceIndex, u32 lastArraySliceIn
         FUN_012fbca0(TEXTURE_HEADER, 488, "setArrayView",
                      "baseArraySliceIndex (%u) must be in the range [0..8191].",
                      baseArraySliceIndex);
-        __builtin_debugtrap();
+        DEBUG_BREAK();
     }
     if (!(lastArraySliceIndex < 8192)) {
         FUN_012fbca0(TEXTURE_HEADER, 489, "setArrayView",
                      "lastArraySliceIndex (%u) must be in the range [0..8191].",
                      lastArraySliceIndex);
-        __builtin_debugtrap();
+        DEBUG_BREAK();
     }
     if (!(baseArraySliceIndex <= lastArraySliceIndex)) {
         FUN_012fbca0(TEXTURE_HEADER, 490, "setArrayView",
                      "baseArraySliceIndex (%u) must be <= lastArraySliceIndex (%u).",
                      baseArraySliceIndex, lastArraySliceIndex);
-        __builtin_debugtrap();
+        DEBUG_BREAK();
     }
     sliceView = (sliceView & 0xfc000000) | (baseArraySliceIndex & 0x1fff) |
                 ((lastArraySliceIndex << 13) & 0x3ffe000);

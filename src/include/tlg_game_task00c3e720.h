@@ -294,6 +294,8 @@ class Object016d0fe8 : public Object016c81c0 /* derived name */
     Object016d0fe8(const Name &name) : Object016c81c0(name, 0xff00ffff, 7, 964) {}
 
     virtual ~Object016d0fe8();
+    /* slot 6 (0x16d1028): the script's "OnRestart" (leaf_013a66a0.cpp) */
+    virtual int run(int argument, int resume);
 };
 
 /* "LuaTickTask" (its creator FUN_00c3d220) */
@@ -303,6 +305,8 @@ class Object016d1030 : public Object016c81c0 /* derived name */
     Object016d1030(const Name &name) : Object016c81c0(name, 0xff00ffff, 7, 965) {}
 
     virtual ~Object016d1030();
+    /* slot 5 (0x16d1068): the script's "Tick" (leaf_013a64a0.cpp) */
+    virtual void slot5();
 };
 
 /* "ScriptMgrGcTask" (its creator FUN_00c3d3a0) */

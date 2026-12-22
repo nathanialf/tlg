@@ -14,7 +14,7 @@
  * Object016a8dd8 holds, over the root (not traced). The array at +0x50
  * holds plain references to the root: the destructor tears it down through
  * the shared 0x134f620, where the one at +0x38, an instantiation of its
- * own, is inlined (as Object016a80b0's at +0x258) */
+ * own, is inlined (as Ai2VolumeEntity's at +0x258) */
 class Item016a8dd8_38 : public Object016b9108 /* derived name */
 {
 };

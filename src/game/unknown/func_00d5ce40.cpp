@@ -41,8 +41,8 @@ int FUN_00d62c90(List00d62e30 *list, AtomicRef0045c470<Object016b9108> object);
  * bit 0 of the flags set. The array's lock word at +0xb4 is a store of its
  * own (0xd5be1c) before the 32-byte clear of +0xb8 to +0xd7. */
 Object016ba7f8::Object016ba7f8(const Name &name)
-    : Object01343880(name), unknown48(0), unknown58(0), xfadeIdx(0), unknown68(0), has_line(0),
-      unknown80(0), unknown84(true), target88(0.0f), level8c(0.0f), unknown90(true),
+    : Object01343880(name), unknown48(0), unknown58(0), xfadeIdx(0), unknown68(0), unknown6c(0),
+      has_line(0), unknown80(0), unknown84(true), target88(0.0f), level8c(0.0f), unknown90(true),
       target94(100.0f), level98(100.0f), unknownD0(0), flags(0), gain(1.0f), pitch(1.0f),
       maxDistance(10.0f), distanceMultiplier(1.0f), fadeTime(0.0f), loop(0), unknownf0(0),
       staticPoint(0), scale(0.0f), speed(0.0f), ang_speed(0.0f), unknown110(lanes(VECTOR_W)),

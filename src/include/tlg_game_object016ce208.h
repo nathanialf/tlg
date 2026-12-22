@@ -22,19 +22,11 @@ extern Type00503fb0 *D_5826ea0;
  * GetBreakableState pushes, FUN_001b3fd0) and the statuses at +0x40 (given
  * `rdi + 0x40` by FUN_00a181f0): records of either type are looked up in
  * the one array by name, so each has both sets. Made under the empty name,
- * mode 0, with the making as its own inline functions (the registry read
- * before the type, 0xa17537), as Value00d7ee10's
- * (tlg_game_value00d7ee10.h); not traced otherwise. */
+ * mode 0 (0xa17537, 0xa1833a); not traced otherwise. */
 struct Record016ce208 : Object016b9108 { /* derived name */
-
-    static Record016ce208 *makeStatus()
-    {
-        return static_cast<Record016ce208 *>(FUN_00cbc5a0(D_5945a38, D_5826ea0, Name(), 0));
-    }
-
-    Name name;                    /* +0x24 */
-    Array05943280<Name> states;   /* +0x28 */
-    Array05943280<Name> statuses; /* +0x40 */
+    Name name;                           /* +0x24 */
+    Array05943280<Name> states;          /* +0x28 */
+    Array05943280<Name> statuses;        /* +0x40 */
 };
 
 /* the append of a Name to a record's set, unless it is there: the
@@ -68,11 +60,13 @@ class Object016ce208 : public Object016b9108 /* derived name */
 
     /* the same for the statuses, with records of the second type: inline,
      * its one caller FUN_00a181f0 (SetBreakableStatus's) holds it in line
-     * (the walk at 0xa182fa, `add rdi, 0x40`) */
+     * (the walk at 0xa182fa, `add rdi, 0x40`), written as FUN_00a174c0 is:
+     * the reference made from the factory's call, the record read from it */
     void addStatus(const Name &name, const Name &value) /* derived name */
     {
+        unsigned i;
         int found = 0;
-        for (unsigned i = 0; i < array28.size(); ++i) {
+        for (i = 0; i < array28.size(); ++i) {
             Record016ce208 *record = array28.at(i);
             if (record->name == name) {
                 record->statuses.addUnique(value);
@@ -81,8 +75,9 @@ class Object016ce208 : public Object016b9108 /* derived name */
         }
         if (found)
             return;
-        Record016ce208 *record = Record016ce208::makeStatus();
-        Ref00503fb0<Record016ce208> reference(record);
+        Ref00503fb0<Record016ce208> reference(
+            static_cast<Record016ce208 *>(FUN_00cbc5a0(D_5945a38, D_5826ea0, Name(), 0)));
+        Record016ce208 *record = reference.get();
         record->name = name;
         record->statuses.addUnique(value);
         array28.push(reference);

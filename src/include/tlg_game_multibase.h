@@ -805,9 +805,10 @@ class Object016b59a0 : public Object016cf1c0 /* derived name */
     int FUN_00004340(int mask) const; /* FUN_00b3e130 */
     void *slot9(void *context);       /* FUN_00b3de50; not traced */
 
-  private:
-    /* +0x58: an array with its lock: the lock word at +0x6c made free last
-     * (0xb3ddb0) */
+    /* +0x58: the swings ("ParticlePositionSwing", regs FUN_0092ddb0
+     * 0x944255), an array with its lock: the lock word at +0x6c made free
+     * last (0xb3ddb0); FUN_009629c0 sets its elements by compare-and-swap
+     * (0x962eb6) */
     Array01343a80<Ref00503fb0<Object016b9108>> unknown58;
 };
 

@@ -36,11 +36,10 @@ struct ArgumentReader00c8c290 { /* derived name */
  * a user value (full or light) holding an object handle gives the object's
  * own name. Any other type leaves the name as it is. 86 calls in 65
  * functions, each with a reader of its frame and a Name of its own (0x641e40).
- * The text is the function's (the frame keeps it apart from the string's
+ * The text is a temporary (the frame keeps it apart from the string's
  * HashedString: 0x1020 bytes); the user value's cases tested light first */
 void FUN_00c91140(ArgumentReader00c8c290 *reader, Name *name)
 {
-    String01331840 text;
     HksObject *value;
     if (indexToHksObjectUnchecked(reader->state, reader->index, &value))
         return;
@@ -56,8 +55,7 @@ void FUN_00c91140(ArgumentReader00c8c290 *reader, Name *name)
         float number = indexToHksObjectUnchecked(state, reader->index, &value)
                            ? 0
                            : FUN_00db6f40(state, value);
-        FUN_01331840(&text, "%g", number);
-        *name = Name(text);
+        *name = Name(String01331840("%g", number));
         break;
     }
     case 4:

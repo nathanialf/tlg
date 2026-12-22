@@ -34,22 +34,20 @@ void FUN_0057d360(CustomAnimationClip *self); /* derived name */
  * with the names differing, FUN_0057d360; returns whether it succeeded.
  * The names are compared before anything is called. Class and method
  * unknown. */
-// NONMATCHING: the names' comparison: the base sets it as a flag before the tests (`cmp edx, ecx;
-// sete r15b` on each path) and keeps it across the calls, testing the count first, then the
-// argument, then the names again (`setne al`); the build folds the argument and the names into one
-// `or` before the count and spills the two indices, comparing them after the base's slot 9
-// (self in rbx where the base has r13). Nested tests give the same
 int CustomAnimationClip::slot9(Object016b85e0 *node)
 {
-    bool same = boundName == animName;
     Object016c7fb0 *bound = dataBind.get();
-    if (bound && bound->unknown8c > 0 && (!node || same))
+    const int uses = bound ? bound->unknown8c : 0;
+    const bool same = boundName == animName;
+    if (uses > 0) {
+        const bool rebind = node && !same;
+        if (!rebind)
+            return 0;
+    }
+    MutexLock013847e0 lock(D_5938c40->unknownb8->mutex);
+    if (!AnimationClip::slot9(node))
         return 0;
-    Mutex013847e0 &mutex = D_5938c40->unknownb8->mutex;
-    mutex.lock();
-    int result = AnimationClip::slot9(node);
-    if (result && !same)
+    if (!same)
         FUN_0057d360(this);
-    mutex.unlock();
-    return result != 0;
+    return 1;
 }

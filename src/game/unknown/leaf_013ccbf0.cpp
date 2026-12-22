@@ -8,16 +8,6 @@
  * name "SoundMarker." and the marker's name, its second the second name of
  * the message it answers, its third a number. Built by FUN_00eb6840 and
  * FUN_00eb6be0 (not written). The rest is not traced. */
-/* derived names: the text of a sound marker's name, "SoundMarker." and the
- * marker's own name, formatted by its constructor */
-struct MarkerText013ccbf0 : String01331840 { /* derived name */
-
-    explicit MarkerText013ccbf0(const char *marker)
-    {
-        FUN_01331840(this, "SoundMarker.%s", marker);
-    }
-};
-
 class Object016d3628 : public Object016a7620 /* derived name */
 {
   public:
@@ -28,9 +18,8 @@ class Object016d3628 : public Object016a7620 /* derived name */
 /* FUN_013ccbf0: the base built from the marker's name, the message's first
  * name and the empty name, then the number's text made the third name */
 Object016d3628::Object016d3628(const Object016a7620 &message, const char *marker, int number)
-    : Object016a7620(Name(MarkerText013ccbf0(marker)), message.first(), Name())
+    : Object016a7620(Name(String01331840("SoundMarker.%s", marker)), message.first(), Name())
 {
-    String01331840 text;
-    FUN_01331840(&text, "%d", number);
+    String01331840 text("%d", number);
     unknown14 = Name(text);
 }

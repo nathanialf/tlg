@@ -28,6 +28,12 @@ class Object016a87b8 : public Object016aeab0 /* derived name */
     Object016a87b8(const Name &name); /* 0x344670 */
     virtual ~Object016a87b8();
 
+    /* whether the edge has one of the flags (FUN_003512a0) */
+    bool hasAiFlags(u64 flags) const /* derived name */
+    {
+        return (aiFlags & flags) != 0;
+    }
+
   private:
     u8 unknown25c[0x4];
     /* +0x260: aligned four-float values, emptied by the constructor with a

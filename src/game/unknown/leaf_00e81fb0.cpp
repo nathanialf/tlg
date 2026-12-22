@@ -25,10 +25,9 @@ struct PropertyColor {
     f32 r, g, b, a;
 };
 
-/* derived name: the properties of a type and of its parents, each at the
- * index the property keeps, put in `properties` (its count the type's
- * count of properties at +0x58) */
-void FUN_00cb89b0(const Type00503fb0 *type, Array01343a80<const Property00e78f90 *> *properties);
+/* derived name: a type's properties listed by the index each keeps
+ * (leaf_00cb89b0.cpp) */
+void FUN_00cb89b0(const Type00503fb0 *type, Array05943280<const Property00e78f90 *> *properties);
 
 /* derived name: constructs the properties of an object just made of its
  * type (FUN_00e82750 and its two siblings call it after the object's

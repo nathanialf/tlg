@@ -37,7 +37,8 @@ class Object016d7a28 /* derived name */
      * cleared (the file's own VECTOR_W) */
     explicit Object016d7a28(unsigned count);
 
-    virtual void slot0(); /* derived name: slot 0, FUN_013e7660 here; not traced */
+    /* slot 0 (FUN_013e7660's body, leaf_013e7660.cpp): the frame kept at +0x60 */
+    virtual void FUN_013e7660(const Frame016c1128 &frame);
     /* slot 1, FUN_01486d60 (leaf_01486d60.cpp): Object016d4d28's toLocal, the
      * same bytes */
     virtual void toLocal(int index); /* derived name */
@@ -65,16 +66,46 @@ class Object016d7a28 /* derived name */
 class Object016d7a50 : public Object016d7a28 /* derived name */
 {
   public:
-    virtual void toLocal(int index); /* derived name: slot 1, FUN_01487000 here; not traced */
+    /* slot 1, FUN_01487000 (leaf_01487000.cpp): key 1's rotation made frame60's
+     * turned by the rotation of its frame `unknown9c`, then the six keys'
+     * frames made relative, keys 5 to 2 each to the one before, key 0 to
+     * key 1 and key 1 to frame60, each stored as frame `index` of its set */
+    virtual void toLocal(int index); /* derived name */
     /* slot 3: the model and two values kept, then each key's frame set
      * made `frames` frames long (func_0128dc30.cpp, the unit of the VECTOR_W
      * its frames are built from) */
     virtual void FUN_014873b0(FadeModel013d4610 *model, unsigned frames, int value9c, int valuea0);
+    /* slot 4, FUN_01487570 (leaf_01487570.cpp): the lengths of the six keys'
+     * positions in frame `index` of their sets, then the keys placed: key 1
+     * under frame60, keys 2 to 5 each under the one before, key 0 under
+     * key 1 */
+    virtual void toWorld(int index); /* derived name */
 
   private:
     int unknowna0; /* +0xa0: set by slot 3 */
     u8 unknowna4[0x4];
-    OwnedBlock05943280 blocka8; /* +0xa8 */
+    OwnedBlock05943280 blocka8; /* +0xa8: two frames, the third key's and the last's */
+
+    /* derived name: the block's frames, set by slot 4 */
+    Frame016c1128 *ends() const
+    {
+        return static_cast<Frame016c1128 *>(blocka8.get());
+    }
+
+    /* derived name: the last key's frame, handed back by value (slot 4 keeps
+     * the copy's rotation on its stack, 0x1487b77's `vmovaps [rsp+0x60]`) */
+    Frame016c1128 lastFrame() const
+    {
+        return frames40.at(5);
+    }
+
+    /* derived name: the last key's frame and the third's kept at +0xa8, slot
+     * 4's last step (in line there, its copy in the placed frame's slot) */
+    void keepEnds()
+    {
+        ends()[1] = lastFrame();
+        ends()[0] = frames40.at(2);
+    }
 };
 
 /* derived names: the class whose vtable is at 0x16d7a88
@@ -110,7 +141,8 @@ class Object016d5498 /* derived name */
      * cleared (the file's own VECTOR_W) */
     explicit Object016d5498(unsigned count);
 
-    virtual void slot0(); /* derived name: slot 0, FUN_013e7660 here; not traced */
+    /* slot 0 (FUN_013e7660's body, leaf_013e7660.cpp): the frame kept at +0x60 */
+    virtual void FUN_013e7660(const Frame016c1128 &frame);
     /* slot 1, FUN_013f5820 (leaf_013f5820.cpp): Object016d4d28's toLocal, the
      * same bytes */
     virtual void toLocal(int index); /* derived name */
@@ -138,16 +170,46 @@ class Object016d5498 /* derived name */
 class Object016d54c0 : public Object016d5498 /* derived name */
 {
   public:
-    virtual void toLocal(int index); /* derived name: slot 1, FUN_013f5ac0 here; not traced */
+    /* slot 1, FUN_013f5ac0 (leaf_013f5ac0.cpp): key 1's rotation made frame60's
+     * turned by the rotation of its frame `unknown9c`, then the six keys'
+     * frames made relative, keys 5 to 2 each to the one before, key 0 to
+     * key 1 and key 1 to frame60, each stored as frame `index` of its set */
+    virtual void toLocal(int index); /* derived name */
     /* slot 3: the model and two values kept, then each key's frame set
      * made `frames` frames long (func_01046bb0.cpp, the unit of the VECTOR_W
      * its frames are built from) */
     virtual void FUN_013f5e70(FadeModel013d4610 *model, unsigned frames, int value9c, int valuea0);
+    /* slot 4, FUN_013f6030 (leaf_013f6030.cpp): the lengths of the six keys'
+     * positions in frame `index` of their sets, then the keys placed: key 1
+     * under frame60, keys 2 to 5 each under the one before, key 0 under
+     * key 1 */
+    virtual void toWorld(int index); /* derived name */
 
   private:
     int unknowna0; /* +0xa0: set by slot 3 */
     u8 unknowna4[0x4];
-    OwnedBlock05943280 blocka8; /* +0xa8 */
+    OwnedBlock05943280 blocka8; /* +0xa8: two frames, the third key's and the last's */
+
+    /* derived name: the block's frames, set by slot 4 */
+    Frame016c1128 *ends() const
+    {
+        return static_cast<Frame016c1128 *>(blocka8.get());
+    }
+
+    /* derived name: the last key's frame, handed back by value (slot 4 keeps
+     * the copy's rotation on its stack, 0x13f6637's `vmovaps [rsp+0x60]`) */
+    Frame016c1128 lastFrame() const
+    {
+        return frames40.at(5);
+    }
+
+    /* derived name: the last key's frame and the third's kept at +0xa8, slot
+     * 4's last step (in line there, its copy in the placed frame's slot) */
+    void keepEnds()
+    {
+        ends()[1] = lastFrame();
+        ends()[0] = frames40.at(2);
+    }
 };
 
 /* derived names: the class whose vtable is at 0x16d54f8
@@ -183,7 +245,8 @@ class Object016d52c8 /* derived name */
      * cleared (the file's own VECTOR_W) */
     explicit Object016d52c8(unsigned count);
 
-    virtual void slot0(); /* derived name: slot 0, FUN_013e7660 here; not traced */
+    /* slot 0 (FUN_013e7660's body, leaf_013e7660.cpp): the frame kept at +0x60 */
+    virtual void FUN_013e7660(const Frame016c1128 &frame);
     /* slot 1, FUN_013f0120 (leaf_013f0120.cpp): Object016d4d28's toLocal, the
      * same bytes */
     virtual void toLocal(int index); /* derived name */
@@ -211,16 +274,46 @@ class Object016d52c8 /* derived name */
 class Object016d52f0 : public Object016d52c8 /* derived name */
 {
   public:
-    virtual void toLocal(int index); /* derived name: slot 1, FUN_013f03c0 here; not traced */
+    /* slot 1, FUN_013f03c0 (leaf_013f03c0.cpp): key 1's rotation made frame60's
+     * turned by the rotation of its frame `unknown9c`, then the six keys'
+     * frames made relative, keys 5 to 2 each to the one before, key 0 to
+     * key 1 and key 1 to frame60, each stored as frame `index` of its set */
+    virtual void toLocal(int index); /* derived name */
     /* slot 3: the model and two values kept, then each key's frame set
      * made `frames` frames long (func_0101dcc0.cpp, the unit of the VECTOR_W
      * its frames are built from) */
     virtual void FUN_013f0770(FadeModel013d4610 *model, unsigned frames, int value9c, int valuea0);
+    /* slot 4, FUN_013f0930 (leaf_013f0930.cpp): the lengths of the six keys'
+     * positions in frame `index` of their sets, then the keys placed: key 1
+     * under frame60, keys 2 to 5 each under the one before, key 0 under
+     * key 1 */
+    virtual void toWorld(int index); /* derived name */
 
   private:
     int unknowna0; /* +0xa0: set by slot 3 */
     u8 unknowna4[0x4];
-    OwnedBlock05943280 blocka8; /* +0xa8 */
+    OwnedBlock05943280 blocka8; /* +0xa8: two frames, the third key's and the last's */
+
+    /* derived name: the block's frames, set by slot 4 */
+    Frame016c1128 *ends() const
+    {
+        return static_cast<Frame016c1128 *>(blocka8.get());
+    }
+
+    /* derived name: the last key's frame, handed back by value (slot 4 keeps
+     * the copy's rotation on its stack, 0x13f0f37's `vmovaps [rsp+0x60]`) */
+    Frame016c1128 lastFrame() const
+    {
+        return frames40.at(5);
+    }
+
+    /* derived name: the last key's frame and the third's kept at +0xa8, slot
+     * 4's last step (in line there, its copy in the placed frame's slot) */
+    void keepEnds()
+    {
+        ends()[1] = lastFrame();
+        ends()[0] = frames40.at(2);
+    }
 };
 
 /* derived names: the class over Object016d52c8 whose vtable is at 0x16d5288
@@ -234,6 +327,12 @@ class Object016d5288 : public Object016d52c8 /* derived name */
      * frames are built from) */
     virtual void FUN_013f0fa0(FadeModel013d4610 *model, int value9c, unsigned frames, int valuea0,
                               int valuea4);
+    /* slot 4, FUN_013ef880 (leaf_013ef880.cpp): the lengths of the keys' positions
+     * in frame `index` of their sets, then the keys placed, the first under
+     * frame60 and each other under the one before; then the frames at +0xb0:
+     * the second the first key's position turned toward the third key's
+     * (FUN_0101e490), the third and the fourth those keys' own */
+    virtual void toWorld(int index); /* derived name */
 
     /* FUN_013efd30 (func_0101dcc0.cpp; called by FUN_01017500): FUN_013e63b0's copy
      * (Object016d4c68, tlg_game_object016d4d28.h), the same bytes */
@@ -257,7 +356,7 @@ class Object016d5288 : public Object016d52c8 /* derived name */
     int unknowna0;             /* +0xa0: set by slot 3 */
     int unknowna4;             /* +0xa4: set by slot 3 */
     Frame016c1128 framesb0[4]; /* +0xb0: as Object016d4c68's */
-    int unknown130;            /* +0x130 */
+    float reach130;            /* +0x130: the first key's distance to the third */
     int unknown134;            /* +0x134 */
 };
 
@@ -272,6 +371,12 @@ class Object016d5458 : public Object016d5498 /* derived name */
      * frames are built from) */
     virtual void FUN_013f66a0(FadeModel013d4610 *model, int value9c, unsigned frames, int valuea0,
                               int valuea4);
+    /* slot 4, FUN_013f44a0 (leaf_013f44a0.cpp): the lengths of the keys' positions
+     * in frame `index` of their sets, then the keys placed, the first under
+     * frame60 and each other under the one before; then the frames at +0xb0:
+     * the second the first key's position turned toward the third key's
+     * (FUN_01047730), the third and the fourth those keys' own */
+    virtual void toWorld(int index); /* derived name */
 
     /* FUN_013f51e0 (func_01046bb0.cpp; called by FUN_01035ba0 and FUN_01039fe0): FUN_013e63b0's copy
      * (Object016d4c68, tlg_game_object016d4d28.h), the same bytes */
@@ -295,7 +400,7 @@ class Object016d5458 : public Object016d5498 /* derived name */
     int unknowna0;             /* +0xa0: set by slot 3 */
     int unknowna4;             /* +0xa4: set by slot 3 */
     Frame016c1128 framesb0[4]; /* +0xb0: as Object016d4c68's */
-    int unknown130;            /* +0x130 */
+    float reach130;            /* +0x130: the first key's distance to the third */
     int unknown134;            /* +0x134 */
 };
 
@@ -310,6 +415,12 @@ class Object016d79e8 : public Object016d7a28 /* derived name */
      * frames are built from) */
     virtual void FUN_01487be0(FadeModel013d4610 *model, int value9c, unsigned frames, int valuea0,
                               int valuea4);
+    /* slot 4, FUN_01485940 (leaf_01485940.cpp): the lengths of the keys' positions
+     * in frame `index` of their sets, then the keys placed, the first under
+     * frame60 and each other under the one before; then the frames at +0xb0:
+     * the second the first key's position turned toward the third key's
+     * (FUN_0128e690), the third and the fourth those keys' own */
+    virtual void toWorld(int index); /* derived name */
 
     /* FUN_01486680 (func_0128dc30.cpp; called by FUN_01282210): FUN_013e63b0's copy
      * (Object016d4c68, tlg_game_object016d4d28.h), the same bytes */
@@ -333,7 +444,7 @@ class Object016d79e8 : public Object016d7a28 /* derived name */
     int unknowna0;             /* +0xa0: set by slot 3 */
     int unknowna4;             /* +0xa4: set by slot 3 */
     Frame016c1128 framesb0[4]; /* +0xb0: as Object016d4c68's */
-    int unknown130;            /* +0x130 */
+    float reach130;            /* +0x130: the first key's distance to the third */
     int unknown134;            /* +0x134 */
 };
 

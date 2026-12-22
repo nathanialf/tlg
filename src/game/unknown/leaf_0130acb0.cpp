@@ -22,7 +22,7 @@ Object0130acb0::~Object0130acb0()
         data = next;
     }
     privateData20 = nullptr;
-    __sync_fetch_and_sub(&D_5adaaa8->unknown10090, 1);
+    __sync_fetch_and_sub(&D_5adaaa8->m_childCount, 1);
 }
 
 void Object0130acb0::Destroy()
