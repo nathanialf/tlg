@@ -1,4 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_fadeframe013eb270.h"
 #include "tlg_game_object016d3ef8.h"
 #include "tlg_types.h"
 
@@ -34,22 +35,12 @@ static inline Vec4 vector3(float x, float y, float z) /* derived name */
     return v;
 }
 
-// NONMATCHING: 38/44, 174 bytes as the base (single file). Left, as in FUN_013e27f0: two registers swapped: the
-// bone's index is in r15 and the owner's pose address in r14 in the base (0x13e269a, 0x13e26a4).
 void FUN_013e2650(Object013e2650 *self) /* derived name */
 {
     self->Object016d3ef8::slot2();
     self->unknown70.unknown0 = vector3(0.0f, 0.0f, 0.0f);
     self->unknown70.unknown10 = vector3(0.0f, 0.0f, 0.0f);
-    FadeTarget013d2490 *target = self->owner->target;
-    FadeTargetEntry013d2490 &entry = target->entries[0];
-    if (!entry.unknown90) {
-        const int index = target->unknown28[0];
-        FadeModel013d4610 *model = self->model;
-        FUN_013ce2d0(&model->skeleton, &entry.unknown50.unknown0, index, model->skeleton.poses);
-        FUN_013ce660(&model->skeleton, &entry.unknown50.unknown10, index, model->skeleton.poses);
-        entry.unknown90 = 1;
-    }
+    const FadeTargetEntry013d2490 &entry = fadeEntry(self, 0);
     self->unknown90 = _mm_load_ps(&entry.unknown50.unknown0.x);
     self->unknowne0 = 1;
 }

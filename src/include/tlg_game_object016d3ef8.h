@@ -52,7 +52,9 @@ class Object016d3ef8 /* derived name */
      * when it has run), not written */
     int FUN_013e0310(); /* derived name */
 
-    FadeModel013d4610 *model;                 /* +0x8 */
+    /* +0x8: its skeleton is all the state itself reads; a state that reads
+     * more of it knows the unit's own model (Object016c00a0::slot4) */
+    FadeModelBase013d4610 *model;
     FadeOwner013d2490 *owner;                 /* +0x10 */
     Array01343a80<FadeEntry00fba4b0> entries; /* +0x18 */
     Name unknown30;                           /* +0x30 */

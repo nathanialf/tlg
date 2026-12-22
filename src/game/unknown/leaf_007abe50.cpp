@@ -13,11 +13,10 @@ extern const Type00503fb0 *D_5946a58; /* derived name: the type registered "Rigi
  * while the sensor's flag is not set), when there is a sensor and a node;
  * the node's parent kept, the rest as RagdollNodeConstraintParent's with
  * axes of its own */
-// NONMATCHING: 149/271, 1263 bytes for 1210 (2 compiles, round 2218B): both compiles lacked the
-// unit that defines FLOAT4_X (float4_points.cpp), so the first and the last axis are read from
-// memory here where the base has their values (0x7ac174, 0x7ac2c8); every other block is the
-// base's but for r14 and r15, `this` and `offset`, which change places. Lead: this text measured
-// with that unit
+// NONMATCHING: 223/256, 1210 bytes as the base (round 2220B, with float4_points.cpp in the mini):
+// every instruction and its order are the base's; `this` is in r15 and `offset` in r14 here, the
+// other way round in the base (0x7abe66, 0x7abe69), and the node of the second lookup follows
+// `offset`. The guard with or without its local gives the same bytes (round 2218B)
 void RagdollNodeConstraintDirect::slot5(Object016b85e0 *character, Object016b85e0 *, float elapsed,
                                         const Float4A &, const Float4A &, const Float4A &offset)
 {

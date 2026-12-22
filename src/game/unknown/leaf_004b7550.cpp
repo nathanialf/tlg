@@ -1,6 +1,6 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_array01343a80.h"
-#include "tlg_game_counted004b7b20.h"
+#include "tlg_game_holder004b6fe0.h"
 #include "tlg_game_object0046bf30.h"
 #include "tlg_game_object016b85e0.h"
 
@@ -14,7 +14,7 @@ extern Type00503fb0 *D_57d79c0; /* derived name: the found object's type */
  * FUN_004b7700 appends its made objects to (0x4b78e1, FUN_004b7170);
  * FUN_00482460 asks with the node of the object at its +0xf8 first
  * (0x4824bf). */
-Object0046bf30 *FUN_004b7550(Array01343a80<Ref00503fb0<Counted004b7b20>> *objects,
+Object0046bf30 *FUN_004b7550(Array01343a80<Ref00503fb0<SoldierTarget>> *objects,
                              const Object016b85e0 *node)
 {
     if (node) {

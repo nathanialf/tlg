@@ -10,7 +10,7 @@
  * the vector constants of tlg_game_vector.h into the file's own copies, then
  * its names, among them the empty name D_57d7e9c, and two lists that end with
  * a copy of it, each destroyed by the array destructor the compiler writes for
- * it (0x4b4c60, 0x4b4cd0). The first is read by Object016aa1b0's constructor. */
+ * it (0x4b4c60, 0x4b4cd0). The first is read by SoldierTargetCondor's constructor. */
 
 // NONMATCHING: 703 of 705, 3552 bytes as the base (round 2162E): one pair at the first copy of the
 // empty name, `mov dword [0x57d7c4c], 3; lea r15, [0x17ac870]` in the base (0x4b4587), the name
@@ -150,7 +150,7 @@ static const int D_14effb0[6] = {2, 3, 4, 5, 6, 7}; /* derived name */
  * each with a GameObjectExt whose type is D_57d7c58 and whose subtype is its
  * kind's name; then the table of the first list, the first of two equal
  * names kept */
-Object016aa1b0::Object016aa1b0(const Name &name) : Object016aa0d0(name)
+SoldierTargetCondor::SoldierTargetCondor(const Name &name) : SoldierTarget(name)
 {
     unknown68 = false;
     objects530.clear(19);

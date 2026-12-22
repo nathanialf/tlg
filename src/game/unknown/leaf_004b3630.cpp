@@ -52,7 +52,7 @@ static inline float nearestOnChain(const Float4A &point, const Float4A &from, co
 // the sum of squares named before the half (else the half is multiplied before the sums). Not
 // tried: the reach's test as two nested ifs (two IR branches for the merged `or`: other block
 // frequencies for the split), and the second float argument read.
-bool Object016aa1b0::chainsApart(const Float4A &point, float reach, float unused) const
+bool SoldierTargetCondor::chainsApart(const Float4A &point, float reach, float unused) const
 {
     const float length = D_57c9390->world38->soldiers900->unknown4c;
     if (length > 0.0f && unknown68) {

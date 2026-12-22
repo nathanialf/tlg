@@ -285,7 +285,7 @@ struct References005c63e5 /* derived name */
  * before the references ahead of it (0x5c641d), then four arrays whose
  * elements have no destructor, each with its lock word (the constructor stores
  * each owner's index and a free lock at +0x10 and +0x14 of it); the element
- * types are not traced */
+ * types of the first three are not traced */
 struct Values005c641d /* derived name */
 {
     Values005c641d() : unknown0() {}
@@ -294,7 +294,10 @@ struct Values005c641d /* derived name */
     Array01343a80<u32> values10; /* +0x10 */
     Array01343a80<u32> values28; /* +0x28 */
     Array01343a80<u32> values40; /* +0x40 */
-    Array01343a80<u32> values58; /* +0x58 */
+    /* +0x58: registered "FootContact_velo" in both classes (+0x18f8 of
+     * "SoldierPaVariableExt", +0x1e88 of "PlayerPaVariableExt"): the feet's
+     * velocities (FUN_0147f100, FUN_013e8d20) */
+    Array01343a80<Float4A> footContactVelo;
 };
 
 class Object016abc58 : public PaVariableExt,
@@ -326,6 +329,8 @@ class Object016abc58 : public PaVariableExt,
     Name name1878;                             /* +0x1878 */
     u32 unknown187c[0x6];                      /* +0x187c: zero */
     u8 unknown1894[0xc];
+
+  public:
     Values005c641d values18a0; /* +0x18a0 */
 };
 

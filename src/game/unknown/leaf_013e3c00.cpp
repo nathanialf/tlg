@@ -3,6 +3,8 @@
 #include "tlg_game_object016ca608.h"
 #include "tlg_game_object016ca768.h"
 #include "tlg_game_object016d3ef8.h"
+#include "tlg_game_fademodel00f9ab50.h"
+#include "tlg_game_record013dfcb0.h"
 #include "tlg_math.h"
 
 /* derived name: the complete destructor (slot 0 of 0x16d3ef8): the body is
@@ -44,6 +46,21 @@ void Object016d3f40::slot2()
     array70.clear();
 }
 
+/* derived names: the data of the records Object016c00a0 makes, one object
+ * at its +0x70 (its address is the record's second pointer, 0xfb940f): three
+ * owned blocks, then the joint worked on and the model */
+struct RecordData016c00a0 { /* derived name */
+    u8 unknown0[0x8];
+    OwnedBlock05943280 block8; /* +0x8 */
+    u8 unknown10[0x10];
+    OwnedBlock05943280 block20; /* +0x20 */
+    u8 unknown28[0x10];
+    OwnedBlock05943280 block38; /* +0x38 */
+    u8 unknown40[0x18];
+    u32 joint;                    /* +0x58 */
+    FadeModelBase013d4610 *model; /* +0x60 */
+};
+
 /* derived names: the class whose vtable is at 0x16c00a0
  * (config/vtables.derived.base.txt; made by FUN_00f9ab50), derived from
  * Object016d3ef8 with three owned blocks 0x18 bytes apart (+0x78, +0x90,
@@ -52,22 +69,38 @@ void Object016d3f40::slot2()
  * FUN_013e3f30 releases them last first, then runs the base's destructor,
  * inlined (this unit defines it); FUN_013e40a0, slot 1, is the deleting
  * one. The destructor is the class's key function, so this file emits the
- * vtable. The other members are not traced. */
+ * vtable. Slot 4 (FUN_00fb9310) hands the records it makes the object at
+ * +0xd8 (its vptr 0x16c0080 stored by FUN_00f9ab50, 0xfa0f98) and the data
+ * from +0x70 on, the last of it the joint it works on and the model. The
+ * other members are not traced. */
 class Object016c00a0 : public Object016d3ef8 /* derived name */
 {
   public:
     virtual ~Object016c00a0();
+    virtual void slot4(); /* derived name */
 
   private:
-    u8 unknown70[0x8];
-    OwnedBlock05943280 block78; /* +0x78 */
-    u8 unknown80[0x10];
-    OwnedBlock05943280 block90; /* +0x90 */
-    u8 unknown98[0x10];
-    OwnedBlock05943280 blocka8; /* +0xa8 */
+    RecordData016c00a0 data70; /* +0x70 */
+    u8 unknownd8[0x8];         /* +0xd8: an object of its own, its vptr first */
 };
 
 Object016c00a0::~Object016c00a0() {}
+
+/* derived name: a record made of the target's first joint under the name
+ * "Update" and appended to the model's solver while it holds no more than 32
+ * (0xfb94bc) */
+void Object016c00a0::slot4()
+{
+    Array01343a80<u32> joints;
+    const u32 joint = owner->target->unknown28[0];
+    joints.push(joint);
+    data70.model = model;
+    data70.joint = joint;
+    Record013dfcb0 *record = Record013dfcb0::create(joints, unknownd8, &data70, Name("Update"));
+    Solver00f9ab50 *solver = static_cast<FadeModel00f9ab50 *>(model)->solver;
+    if (solver->records.size() <= 32)
+        solver->records.push(record);
+}
 
 /* derived names: the class whose vtable is at 0x16ca5b8
  * (config/vtables.derived.base.txt; made by FUN_00fba720), derived from

@@ -1,5 +1,7 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_component0043c0c0.h"
 #include "tlg_game_object00abf490.h"
+#include "tlg_game_object016aa320.h"
 #include "tlg_game_object016b9108.h"
 #include "tlg_game_states00abf490.h"
 
@@ -94,63 +96,6 @@ struct Object057c9390 { /* derived name */
 
 extern Object057c9390 *D_57c9390;
 
-/* the controller of a part: an object (its type tested) */
-class Controller00abf840 : public Object016b9108 /* derived name */
-{
-  public:
-    u8 unknown24[0x38 - 0x24]; /* from the end of Object016b9108's fields */
-    int kind38;                /* +0x38 */
-    u8 unknown3c[0x4e8 - 0x3c];
-    Name name4e8; /* +0x4e8 */
-    u8 unknown4ec[0x5a8 - 0x4ec];
-    int unknown5a8; /* +0x5a8 */
-    u8 unknown5ac[0x5c0 - 0x5ac];
-    Node00abf840 *node5c0; /* +0x5c0 */
-};
-
-struct Part00abf840 { /* derived name */
-    u8 unknown0[0x50];
-    Controller00abf840 *controller50; /* +0x50 */
-    u8 unknown58[0x87 - 0x58];
-    bool active87; /* +0x87 */
-};
-
-struct Body00abf840 { /* derived name */
-    u8 unknown0[0x40];
-    Part00abf840 *part40; /* +0x40 */
-    u8 unknown48[0x8];
-    Part00abf840 *part50; /* +0x50 */
-};
-
-struct State00abf840 { /* derived name */
-    u8 unknown0[0x38];
-    bool unknown38; /* +0x38 */
-    bool unknown39; /* +0x39 */
-};
-
-/* the owner (an Object016a9a38) as FUN_00abf840 reads it */
-class Soldier00abf840 : public Object016b9108 /* derived name */
-{
-  public:
-    Node00abf840 *node28; /* +0x28 */
-    u8 unknown30[0x350 - 0x30];
-    Body00abf840 *body350; /* +0x350 */
-    u8 unknown358[0x390 - 0x358];
-    State00abf840 *state390; /* +0x390 */
-    u8 unknown398[0x47c - 0x398];
-    int unknown47c; /* +0x47c */
-    u8 unknown480[0x48e - 0x480];
-    bool unknown48e; /* +0x48e */
-    bool unknown48f; /* +0x48f */
-    u8 unknown490[0x520 - 0x490];
-    float unknown520; /* +0x520 */
-    u8 unknown524[0x9dc - 0x524];
-    bool unknown9dc; /* +0x9dc */
-};
-
-/* the kind of controller the parts' tests want */
-extern const Type00503fb0 *D_57d84e0;
-
 /* five names a controller's name at +0x4e8 is looked up in, func_0045f8f0.cpp's
  * list (an entry of 8 bytes, the name first) */
 struct Listed00abf840 { /* derived name */
@@ -160,10 +105,10 @@ struct Listed00abf840 { /* derived name */
 
 extern Listed00abf840 D_57d5340[5];
 
-bool FUN_004590c0(const Soldier00abf840 *self); /* derived name */
+bool FUN_004590c0(const Component0043c0c0 *soldier); /* derived name */
 
 /* whether the soldier is the game's player */
-static inline bool isPlayer(const Soldier00abf840 *soldier,
+static inline bool isPlayer(const Component0043c0c0 *soldier,
                             const Game00abf840 *game) /* derived name */
 {
     return soldier && game->playerName == soldier->name;
@@ -193,7 +138,7 @@ static inline bool isClimbing(int kind) /* derived name */
  * parts' type tests are the link's inline walk (func_00503fb0.cpp). */
 State00abf750 *Object00abf490::FUN_00abf840()
 {
-    Soldier00abf840 *soldier = static_cast<Soldier00abf840 *>(owner);
+    Component0043c0c0 *soldier = static_cast<Component0043c0c0 *>(owner);
     if (soldier->unknown47c != 0)
         return unknown70;
     if (isPlayer(soldier, D_57c9390->unknown38->game900))
@@ -204,21 +149,20 @@ State00abf750 *Object00abf490::FUN_00abf840()
     Object057c9390 *world = D_57c9390;
     Game00abf840 *game = world->unknown38->game900;
     Target00abf840 *target = game->holder50->target18;
-    if (target && soldier->node28 && target->node5b8 &&
-        target->node5b8->name == soldier->node28->name)
+    if (target && soldier->node && target->node5b8 && target->node5b8->name == soldier->node->name)
         return unknown60;
 
-    Part00abf840 *part = soldier->body350->part40;
-    if (part && part->active87 && part->controller50) {
-        Controller00abf840 *controller = part->controller50;
-        if (isA(controller, D_57d84e0) && controller->node5c0 &&
-            controller->node5c0->name == soldier->node28->name && isListed(controller->name4e8))
+    const SoldierTargetInfo *info = soldier->targetInfo->target40;
+    if (info && info->taken87 && info->soldierTarget.get()) {
+        SoldierTargetPlayer *player = static_cast<SoldierTargetPlayer *>(info->soldierTarget.get());
+        if (isA(player, D_57d84e0) && player->reference5c0.get() &&
+            player->reference5c0.get()->name == soldier->node->name && isListed(player->name4e8))
             return unknown68;
     }
 
-    State00abf840 *state = soldier->state390;
+    State004590c0 *state = soldier->state390;
     if (state && (state->unknown38 || state->unknown39)) {
-        if (soldier->unknown520 <= 5.0f && !(world->padb8->buttons60 & 2)) {
+        if (soldier->time520 <= 5.0f && !(world->padb8->buttons60 & 2)) {
             unknown81 = 1;
             return unknown10;
         }
@@ -229,13 +173,13 @@ State00abf750 *Object00abf490::FUN_00abf840()
         }
     }
 
-    part = soldier->body350->part50;
-    if (part && part->active87 && part->controller50) {
-        Controller00abf840 *controller = part->controller50;
-        int kind = controller->kind38;
+    info = soldier->targetInfo->target50;
+    if (info && info->taken87 && info->soldierTarget.get()) {
+        SoldierTargetPlayer *player = static_cast<SoldierTargetPlayer *>(info->soldierTarget.get());
+        int kind = player->kind;
         if (!isClimbing(kind)) {
             if (kind == 0) {
-                bool held = isA(controller, D_57d84e0) && controller->unknown5a8 != 0;
+                bool held = isA(player, D_57d84e0) && player->unknown5a8 != 0;
                 if (world->unknown38->game900->playerName.index != 0)
                     return unknown48;
                 if (!held && (soldier->unknown48e || soldier->unknown48f))

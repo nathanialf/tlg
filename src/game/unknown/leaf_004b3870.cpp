@@ -15,10 +15,10 @@ extern const unsigned D_14effd0[5]; /* derived name: the entry of each pick */
 // read into a local before the mask is updated, the entry's address formed at the return, puts the two
 // selects and the table's `lea` and load in the base's order and the address after the mask's store).
 // Left: registers only, the shared zero of the two `cmove esi` in edi where the base has edx (0x4b3954).
-const Float4A *Object016aa1b0::pickPoint() /* derived name */
+const Float4A *SoldierTargetCondor::pickPoint() /* derived name */
 {
     if (!unknown68)
-        return &unknown40;
+        return &position;
     unsigned used = used640;
     const unsigned first = (unsigned)rand() % 5;
     unsigned pick = 0;
@@ -59,10 +59,11 @@ const Float4A *Object016aa1b0::pickPoint() /* derived name */
 // static member: the answer's address is the first argument and is not returned): the point at
 // +0x40 goes through a Float4 (one 16-byte unaligned copy; assigned lane by lane it is four dword
 // pairs); each axis's start and difference read in turn (x, dx, y, dy, z, dz) scores 100/141.
-void Object016aa1b0::pickPointOnSegment(Float4 *out, Object016aa1b0 *self) /* derived name */
+void SoldierTargetCondor::pickPointOnSegment(Float4 *out,
+                                             SoldierTargetCondor *self) /* derived name */
 {
     if (!self->unknown68) {
-        *out = Float4(self->unknown40);
+        *out = Float4(self->position);
         return;
     }
     unsigned used = self->used640;

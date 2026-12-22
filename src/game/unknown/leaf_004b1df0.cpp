@@ -8,7 +8,7 @@ void FUN_00c57220(Object016b85e0 *node); /* derived name (leaf_00c57120.cpp) */
  * table's entries back on its free list and its blocks freed, the
  * references, the array), and the base's destructor (FUN_004af8a0, a tail
  * call) */
-Object016aa1b0::~Object016aa1b0()
+SoldierTargetCondor::~SoldierTargetCondor()
 {
     for (int i = 0; i < 6; ++i) {
         if (nodes610[i].get())

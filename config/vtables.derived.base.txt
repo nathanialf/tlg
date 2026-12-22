@@ -511,11 +511,11 @@ _ZTV14Object016a9f58 0x16a9f58 Object016a9f58 derived ctor FUN_004a9fb0 # stored
 _ZTV14Object016a9f90 0x16a9f90 Object016a9f90 derived ctor FUN_004aa2e0 # stored by FUN_004aa2e0 FUN_004aa510
 _ZTV14Object016a9fe8 0x16a9fe8 Object016a9fe8 derived ctor FUN_004aad20 # stored by FUN_004aad20 FUN_004aafd0
 _ZTV14Object016aa140 0x16aa140 Object016aa140 derived ctor FUN_004b0570 # stored by FUN_004b0570 FUN_004b0b10
-_ZTV14Object016aa1b0 0x16aa1b0 Object016aa1b0 derived ctor FUN_004b16e0 # stored by FUN_004b16e0 FUN_004b1df0
-_ZTV14Object016aa220 0x16aa220 Object016aa220 derived ctor FUN_004b4ea0 # stored by FUN_004b4ea0 FUN_004b5010
+_ZTV19SoldierTargetCondor 0x16aa1b0 SoldierTargetCondor derived ctor FUN_004b16e0 # stored by FUN_004b16e0 FUN_004b1df0
+_ZTV17SoldierTargetInfo 0x16aa220 SoldierTargetInfo derived ctor FUN_004b4ea0 # stored by FUN_004b4ea0 FUN_004b5010
 _ZTV14Object016aa258 0x16aa258 Object016aa258 derived ctor FUN_004b51d0 # stored by FUN_004b51d0 FUN_004b5390
-_ZTV14Object016aa290 0x16aa290 Object016aa290 derived ctor FUN_004b60b0 # stored by FUN_004b60b0 FUN_004b6250
-_ZTV14Object016aa320 0x16aa320 Object016aa320 derived ctor FUN_004b7d80 # stored by FUN_004b7d80 FUN_004b8390
+_ZTV17SoldierTargetItem 0x16aa290 SoldierTargetItem derived ctor FUN_004b60b0 # stored by FUN_004b60b0 FUN_004b6250
+_ZTV19SoldierTargetPlayer 0x16aa320 SoldierTargetPlayer derived ctor FUN_004b7d80 # stored by FUN_004b7d80 FUN_004b8390
 _ZTV14Object016aa3c8 0x16aa3c8 Object016aa3c8 derived ctor FUN_004bf730 # stored by FUN_004bf730 FUN_004bfb50
 _ZTV14Object016aa4d0 0x16aa4d0 Object016aa4d0 derived ctor FUN_004d00b0 # stored by FUN_004d00b0 FUN_004d05c0
 _ZTV14Object016aa5d8 0x16aa5d8 Object016aa5d8 derived ctor FUN_004e1910 # stored by FUN_004e1910 FUN_004e1d20
@@ -1480,7 +1480,7 @@ _ZTV14Object016a9e30 0x16a9e30 Object016a9e30 derived ctor FUN_0047a6e0 # stored
 _ZTV14Object016a9ed0 0x16a9ed0 Object016a9ed0 derived ctor FUN_004820a0 # stored by FUN_004820a0
 _ZTV14Object016a9ef0 0x16a9ef0 Object016a9ef0 derived ctor FUN_00482180 # stored by FUN_00482180
 _ZTV14Object016a9f10 0x16a9f10 Object016a9f10 derived ctor FUN_004829d0 # stored by FUN_004829d0
-_ZTV14Object016aa0d0 0x16aa0d0 Object016aa0d0 derived ctor FUN_004af700 # stored by FUN_004af700 FUN_004af8a0 FUN_004b16e0 FUN_004b7d80
+_ZTV13SoldierTarget 0x16aa0d0 SoldierTarget derived ctor FUN_004af700 # stored by FUN_004af700 FUN_004af8a0 FUN_004b16e0 FUN_004b7d80
 _ZTV14Object016aa300 0x16aa300 Object016aa300 derived ctor FUN_004a2de0 # stored by FUN_004a2de0
 _ZTV14Object016aae78 0x16aae78 Object016aae78 derived ctor FUN_0050b980 # stored by FUN_0050b980
 _ZTV14Object016aaf60 0x16aaf60 Object016aaf60 derived ctor FUN_00510130 # stored by FUN_00510130

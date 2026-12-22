@@ -1,17 +1,8 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_array01343a80.h"
 #include "tlg_game_name.h"
+#include "tlg_game_record013dfcb0.h"
 #include "tlg_game_step00fb5c50.h"
-
-/* derived names: the record FUN_013dfcb0 builds (leaf_013dfcb0.cpp) */
-struct Record013dfcb0 { /* derived name */
-    Record013dfcb0(const Array01343a80<u32> &values, void *first, void *second, const Name &name);
-
-    void *unknown0;            /* +0x0 */
-    Array01343a80<u32> values; /* +0x8 */
-    void *unknown20;           /* +0x20 */
-    Name name;                 /* +0x28 */
-};
 
 /* derived names: the model a stepper holds at +0x10: its mesh at +0x40,
  * whose map from the table's corners to vertices is at +0x28 */
@@ -87,8 +78,8 @@ void FUN_01246b00(Stepper00fb5c50 *stepper) /* derived name */
         self->triangles[i][2] = c;
     }
     FixFootQueue01246b00 *queue = static_cast<FootOwner01246b00 *>(self->owner)->queue;
-    Record013dfcb0 *record = new Record013dfcb0(self->corners, self->unknown4f8, self->unknown468,
-                                                Name("AddFixFootQueue"));
+    Record013dfcb0 *record = Record013dfcb0::create(self->corners, self->unknown4f8,
+                                                    self->unknown468, Name("AddFixFootQueue"));
     if (queue->records.size() > 32)
         return;
     queue->records.push(record);

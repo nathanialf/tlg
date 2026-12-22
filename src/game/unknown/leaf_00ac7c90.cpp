@@ -31,7 +31,8 @@ struct Object057c9390 { /* derived name: the object, seen from here */
 };
 
 extern Object057c9390 *D_57c9390;
-extern const Type00503fb0 *D_57d8258; /* derived name: Object016aa290's type (leaf_004b60b0.cpp) */
+extern const Type00503fb0
+    *D_57d8258; /* derived name: SoldierTargetItem's type (leaf_004b60b0.cpp) */
 extern const Source00459a00 D_14f084c;
 
 int FUN_00abfac0(Handle00acd950 *handle); /* derived name */
@@ -80,11 +81,11 @@ void FUN_00ac7c90(Mode00ac7c90 *self, float step) /* derived name */
     State00acd950 *state = owner->unknown380;
     state->unknown4 = state->unknown0 == value ? -1 : value;
     owner->source = &D_14f084c;
-    Target0043c0c0 *target = owner->targetInfo->target50;
+    SoldierTargetInfo *target = owner->targetInfo->target50;
     if (!target)
         return;
     if (target->unknown78 >= 6) {
-        const SoldierTarget *model = target->activeModel();
+        const SoldierTarget *model = target->activeTarget();
         if (model && (model->kind == 9 || model->kind == 10) && FUN_00441580(owner, owner->pos))
             target->aiRecognitionFlags |= 1;
     }
@@ -99,12 +100,12 @@ void FUN_00ac7c90(Mode00ac7c90 *self, float step) /* derived name */
     if (part->unknown58 != 2 || part->unknownd0 != 0 || !isFree(owner) || owner->unknown360)
         return;
     bool ready = self->unknown8->owner->unknown468 == 1 && target->unknown78 < 4;
-    SoldierTarget *model = target->activeModel();
+    SoldierTarget *model = target->activeTarget();
     if (model && isA(model, D_57d8258))
-        ready = FUN_004b63e0(static_cast<Object004b63a0 *>(model));
+        ready = FUN_004b63e0(static_cast<SoldierTargetItem *>(model));
     if (!ready)
         return;
-    if (const SoldierTarget *sent = target->activeModel()) {
+    if (const SoldierTarget *sent = target->activeTarget()) {
         if (sent->kind == 9)
             sendTarget(self, 9);
         else if (sent->kind == 10)

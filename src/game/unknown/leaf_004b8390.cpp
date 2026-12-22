@@ -8,7 +8,7 @@
 // NONMATCHING: 465/469 instructions in a mini module: the reference's address (`lea r15, [r14+0x5c8]`) is formed
 // inside the arm in the base, before the test in the build (the get()'s load bitcasts the member's GEP, which then
 // serves the arm's calls and the member's own destructor: one more callee-saved register, r13)
-Object016aa320::~Object016aa320()
+SoldierTargetPlayer::~SoldierTargetPlayer()
 {
     if (linked5c8.get()) {
         FUN_00c63970(D_5938c40->links, D_57d84f4, D_57d84f8, linked5c8);

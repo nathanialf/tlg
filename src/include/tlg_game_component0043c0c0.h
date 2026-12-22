@@ -11,6 +11,7 @@
 #include "tlg_game_joints0148a5e0.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object00abf490.h"
+#include "tlg_game_object016aa220.h"
 #include "tlg_game_object016b85e0.h"
 #include "tlg_game_request00912740.h"
 #include "tlg_game_source00459a00.h"
@@ -58,93 +59,38 @@ struct Part0043c0c0_348 { /* derived name */
     int unknownd0; /* +0xd0 */
 };
 
-/* a target's model (+0x50), the type registered as "SoldierTarget"
- * (FUN_00490100 at 0x4969bf, 0x60 bytes, over the root object: its type
- * at +0x18 walked by FUN_004560f0): when it answers slot 5 and holds a
- * component (+0x30) that is hidden (its byte at +0x3c, or bit 0 of the
- * component's "Flags"), the
- * target is not shown; its position at +0x40 (FUN_00430580) */
-class SoldierTarget : public Object016b9108
-{
-  public:
-    virtual bool slot5(); /* derived name */
-
-    u8 unknown24[0x4];
-    Object016b85e0 *target; /* +0x28: the node (tlg_game_object004b63a0.h) */
-    GameObjectExt *part;    /* +0x30 */
-    int kind;               /* +0x38: 9 and 10 the soldier climbs for (FUN_00ac7c90) */
-    bool hidden;            /* +0x3c */
-    u8 unknown3d[0x3];
-    Float4A position; /* +0x40 */
-};
-
-/* the player as a soldier's target, registered as "SoldierTargetPlayer"
- * (0x5f0 bytes, FUN_00490100 at 0x496d95, derived from "SoldierTarget"):
- * two points at +0x70 and +0x80, the upper and the lower by their y
- * (FUN_004560f0 places the soldier's height between them) */
-class SoldierTargetPlayer : public SoldierTarget
-{
-  public:
-    u8 unknown50[0x20];
-    Float4A upper; /* +0x70 (derived name) */
-    Float4A lower; /* +0x80 (derived name) */
+/* derived names: the state at +0x390: a byte at +0x2f (`cmp byte
+ * [rax+0x2f], 0` at 0x4590db) */
+struct State004590c0 { /* derived name */
+    u8 unknown0[0x2f];
+    bool enabled; /* +0x2f */
+    u8 unknown30[0x8];
+    /* +0x38, +0x39: either set, FUN_00abf840 weighs the distance and the pad */
+    bool unknown38;
+    bool unknown39;
 };
 
 extern const Type00503fb0 *D_57d84e0; /* SoldierTargetPlayer's type */
 
-/* derived names: a target of the record at +0x350, the type registered as
- * "SoldierTargetInfo" (0x90 bytes, FUN_00490100 at 0x49866f: its fields
- * "recognitionFlags" +0x58, "aiRecognitionFlags" +0x5c and "SoldierTarget"
- * +0x50), bit 7 of its recognitionFlags tested (FUN_00ac1020).
- * FUN_00430580 reads the one at +0x40: shown by bit 0 of recognitionFlags
- * when bit 3 of aiRecognitionFlags is set, otherwise bit 0 with neither bit
- * 8 of it nor bits 0 and 1 of aiRecognitionFlags (and not when its model
- * hides it); its position its own at +0x30 when bit 7 of recognitionFlags
- * is set, its model's otherwise */
-struct Target0043c0c0 : Object016b9108 { /* derived name */
-    u8 unknown24[0xc];
-    Float4A position; /* +0x30 */
-    u8 unknown40[0x10];
-    SoldierTarget *model; /* +0x50: "SoldierTarget" */
-    /* +0x58: a word, its bit 7 tested a byte wide (`test byte [rax+0x58], 0x80`) */
-    unsigned recognitionFlags;
-    u32 aiRecognitionFlags; /* +0x5c */
-    u8 unknown60[0x18];
-    int unknown78; /* +0x78: compared with 4 and 6 (FUN_00ac7c90) */
-    u8 unknown7c[0xb];
-    bool unknown87; /* +0x87: set for FUN_004560f0 to place the soldier by the player's points */
-
-    /* the model while the target takes it (+0x87) */
-    SoldierTarget *activeModel() const /* derived name */
-    {
-        return unknown87 ? model : 0;
-    }
-
-    bool shown() const
-    {
-        SoldierTarget *shown = model;
-        if (shown->slot5() && shown->part && (shown->hidden || (shown->part->flags5c & 1)))
-            return false;
-        bool enabled = recognitionFlags & 1;
-        if (aiRecognitionFlags & 8)
-            return enabled;
-        return enabled && !(recognitionFlags & 0x100) && !(aiRecognitionFlags & 3);
-    }
-
-    const Float4A &worldPosition() const
-    {
-        if (recognitionFlags & 0x80)
-            return position;
-        return model->position;
-    }
-};
-
 /* derived names: the record at +0x350 and its two targets at +0x40 and +0x50 */
 struct TargetInfo0043c0c0 { /* derived name */
     u8 unknown0[0x40];
-    Target0043c0c0 *target40; /* +0x40 */
-    u8 unknown48[0x8];
-    Target0043c0c0 *target50; /* +0x50 */
+    SoldierTargetInfo *target40; /* +0x40 */
+    SoldierTargetInfo *target48; /* +0x48: tested as target40 is (FUN_004590c0, 0x459197) */
+    SoldierTargetInfo *target50; /* +0x50 */
+
+    /* the target at +0x40 while it is shown (FUN_00430580, FUN_004560f0:
+     * read again after its test and tested again, 0x430605, 0x4561d0) */
+    SoldierTargetInfo *shownTarget() const /* derived name */
+    {
+        return target40 && target40->shown() ? target40 : 0;
+    }
+
+    /* the target at +0x48 likewise (FUN_004590c0, read again at 0x4591ee) */
+    SoldierTargetInfo *shownTarget48() const /* derived name */
+    {
+        return target48 && target48->shown() ? target48 : 0;
+    }
 };
 
 /* derived names: an entry of the list FUN_00abc5b0 appends to: an int key
@@ -163,7 +109,7 @@ struct List00abc5b0 { /* derived name */
 };
 
 /* derived name: a target appended to the list under a key (leaf_00abc5b0.cpp) */
-void FUN_00abc5b0(List00abc5b0 *list, int key, Target0043c0c0 *value);
+void FUN_00abc5b0(List00abc5b0 *list, int key, SoldierTargetInfo *value);
 
 struct Component0043c0c0;
 
@@ -216,19 +162,24 @@ struct Component0043c0c0 : Object01343880 { /* derived name */
     Handle00acd950 *modes;     /* +0x370 */
     List00abc5b0 *list;        /* +0x378 */
     State00acd950 *unknown380; /* +0x380 */
-    u8 unknown388[0x78];
+    u8 unknown388[0x8];
+    State004590c0 *state390; /* +0x390 */
+    u8 unknown398[0x68];
     Array05943280<u32> codes; /* +0x400 */
     u8 unknown418[0x18];
     const Source00459a00 *source; /* +0x430 */
     Target00459a00 *target;       /* +0x438 */
     u8 unknown440[0x28];
     int unknown468; /* +0x468: 0 and 1 the way FUN_00ac7c90's time runs */
-    u8 unknown46c[0x1a];
+    u8 unknown46c[0x10];
+    int unknown47c; /* +0x47c: the soldier busy (FUN_00abf840) */
+    u8 unknown480[0x6];
     bool unknown486; /* +0x486: with the next, FUN_00ac7c90 sends nothing while set */
     bool unknown487; /* +0x487: the s_Pickup events (leaf_00ad11a0.cpp) */
     u8 unknown488[0x3];
     bool unknown48b; /* +0x48b */
-    u8 unknown48c[0x3];
+    u8 unknown48c[0x2];
+    bool unknown48e; /* +0x48e */
     bool unknown48f; /* +0x48f */
     u8 unknown490[0x90];
     float time520; /* +0x520: a time (FUN_00ac1020 notes it and compares with it) */
@@ -236,12 +187,10 @@ struct Component0043c0c0 : Object01343880 { /* derived name */
     int unknown53c; /* +0x53c */
     u8 unknown540[0x470];
     Array05943280<Float4A> history; /* +0x9b0: 16-byte points, the last one read */
+    u8 unknown9c8[0x14];
+    bool unknown9dc; /* +0x9dc (FUN_00abf840) */
 };
 
-static_assert(offsetof(Target0043c0c0, model) == 0x50 &&
-                  offsetof(Target0043c0c0, aiRecognitionFlags) == 0x5c &&
-                  offsetof(Target0043c0c0, unknown87) == 0x87,
-              "Target0043c0c0");
 static_assert(offsetof(Component0043c0c0, pos) == 0x50 &&
                   offsetof(Component0043c0c0, skeleton) == 0xc0 &&
                   offsetof(Component0043c0c0, shownPosition) == 0x280 &&
@@ -252,9 +201,13 @@ static_assert(offsetof(Component0043c0c0, pos) == 0x50 &&
                   offsetof(Component0043c0c0, codes) == 0x400 &&
                   offsetof(Component0043c0c0, source) == 0x430 &&
                   offsetof(Component0043c0c0, unknown468) == 0x468 &&
+                  offsetof(Component0043c0c0, unknown47c) == 0x47c &&
                   offsetof(Component0043c0c0, unknown487) == 0x487 &&
+                  offsetof(Component0043c0c0, unknown48e) == 0x48e &&
                   offsetof(Component0043c0c0, time520) == 0x520 &&
-                  offsetof(Component0043c0c0, history) == 0x9b0,
+                  offsetof(Component0043c0c0, state390) == 0x390 &&
+                  offsetof(Component0043c0c0, history) == 0x9b0 &&
+                  offsetof(Component0043c0c0, unknown9dc) == 0x9dc,
               "Component0043c0c0");
 
 void FUN_0043c0c0(Component0043c0c0 *self, u32 code); /* derived name */

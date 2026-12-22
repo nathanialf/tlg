@@ -311,6 +311,8 @@ class Object016abb00 : public PaVariableExt,
     Name name1e08;                              /* +0x1e08 */
     u32 unknown1e0c[0x6];                       /* +0x1e0c: zero */
     u8 unknown1e24[0xc];
+
+  public:
     Values005c641d values1e30; /* +0x1e30 */
 };
 

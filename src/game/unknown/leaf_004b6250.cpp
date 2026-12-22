@@ -4,4 +4,4 @@
 /* derived name: the complete destructor: the body is empty; the members are released, last first, then the base's
  * destructor (FUN_004af8a0) runs. FUN_004b6380, slot 1, is the deleting one. The destructor is the class's key function, so this
  * file emits the vtable. */
-Object016aa290::~Object016aa290() {}
+SoldierTargetItem::~SoldierTargetItem() {}

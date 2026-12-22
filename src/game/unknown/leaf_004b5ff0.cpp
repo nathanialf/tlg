@@ -7,4 +7,4 @@
  * executable: the member instantiated here. The body is FUN_001b59d0's byte
  * for byte. Called from 2 sites in FUN_004b5760. */
 template void
-Array05943280<Ref00503fb0<Counted004b5ff0>>::push(const Ref00503fb0<Counted004b5ff0> &);
+Array05943280<Ref00503fb0<SoldierTargetInfo>>::push(const Ref00503fb0<SoldierTargetInfo> &);

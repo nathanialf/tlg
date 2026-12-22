@@ -5,7 +5,7 @@
  * by compare-and-swap, then the members and the base released.
  * FUN_004b51b0, slot 1, is the deleting one. The destructor is the class's
  * key function, so this file emits the vtable. */
-Object016aa220::~Object016aa220()
+SoldierTargetInfo::~SoldierTargetInfo()
 {
-    SoldierTarget.clear();
+    soldierTarget.clear();
 }

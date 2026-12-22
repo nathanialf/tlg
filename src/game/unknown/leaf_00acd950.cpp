@@ -160,7 +160,7 @@ void FUN_00ac1020(Mode00ac1020 *self) /* derived name */
     const float time = owner->time520;
     if (!owner->unknown48b)
         self->start = time;
-    Target0043c0c0 *target = owner->targetInfo->target40;
+    SoldierTargetInfo *target = owner->targetInfo->target40;
     if (target && (target->recognitionFlags & 0x80)) {
         self->marked = true;
         self->markedAt = time;
@@ -186,7 +186,7 @@ void FUN_00ac1020(Mode00ac1020 *self) /* derived name */
     state->unknown4 = state->unknown0 == value ? -1 : value;
     owner->source = &D_14f09d8;
     owner->unknown53c = 10;
-    Target0043c0c0 *other = owner->targetInfo->target50;
+    SoldierTargetInfo *other = owner->targetInfo->target50;
     if (other && !(other->recognitionFlags & 0x80)) {
         Member00acd5b0_900 *world = D_57c9390->unknown38->unknown900;
         if (!world->unknown13c && !world->unknown13f && self->ready &&

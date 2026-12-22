@@ -488,20 +488,16 @@ void FUN_004a6bf0(const Name &first, const Name &second, const Name &third); /* 
  * weapon handed to FUN_00431100 with its kind (8 first posting the record of
  * the owner's node under D_57d6d38 through FUN_004a6bf0, 8 and 9 marking
  * the kind's record). Whether it was taken. */
-// NONMATCHING: 308 bytes of 305, single-unit, the blocks, calls and the answer's `and` of two
-// flags the base's (round 1702E: the second record as the if statement's own variable, the
-// returns inside it and `return false;` after it: the statement's exit number is the base's
-// r12b, set behind the null test, the returned value its bl). Left: on the null record's way the
-// base's bl still holds the held weapon's compare (`cmp rax, r13; sete bl` at 0x45c54b in the
-// entry block, live across the calls; here that way's value is undefined, the compare stands in
-// the held arm and the flags are bl and al), and the kind is in ebx where this build has r13d.
-// A local for the compare before the held test changes nothing (InstCombine sinks it). An inline
-// helper for the kind's part with `record && taken` gives one flag (round 1137E).
+// NONMATCHING: mini 313 bytes of 305, 52/93 (round 2164S): the blocks, the calls, the held weapon's
+// compare kept in the return slot over both lookups and the last `and` of the scope's exit number with
+// it are the base's. Left: the answer shares the exit number's register for the whole function (one
+// `mov al` at the return) where the base keeps it in al (`mov al, bl` 0x45c556, `mov al, 1` 0x45c56e,
+// `mov al, r12b` 0x45c64f) and sets the number again after the hand-over (0x45c643).
 bool FUN_0045c530(Object01343880 *component, Object016b9108 *weapon) /* derived name */
 {
     Object00431030 *self = static_cast<Object00431030 *>(component);
-    if (self->weapon)
-        return self->weapon == weapon;
+    if (const Object016b9108 *held = self->weapon)
+        return held == weapon;
     self->unknown36c = self->unknown520;
     if (!weapon)
         return true;

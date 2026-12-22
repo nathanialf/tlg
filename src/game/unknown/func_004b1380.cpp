@@ -29,7 +29,7 @@ Object01343880 *Object016aa140::linked()
     Object01343880 *held = held80.get();
     if (!held || !held->unknown30) {
         held80.clear();
-        Object016b85e0 *node = held28.get();
+        Object016b85e0 *node = entity.get();
         if (node && (node->unknown24 & 1)) {
             Object01343880 *found = 0;
             Object016b85e0 *root = node->parent->parent;

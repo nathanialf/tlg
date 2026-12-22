@@ -34,20 +34,16 @@ extern Object057c9390 *D_57c9390;
 
 /* derived name: slot 11 of the vtable at 0x16cb1a0; the object is not read.
  * Whether the current record has bit 3 of its flag byte set and its record at
- * +0x21c0 is in state 2 */
-// NONMATCHING: 12 of 18: the record is loaded into rcx here (the 0 of the first
-// test stays in eax over it) and into rax in the base, whose inner failures
-// set eax again in one block (0x5b04ee).
+ * +0x21c0 is in state 2: one test of four, whose every failure reaches the
+ * last return's 0 (0x5b04ee; the missing owner's is the entry's own) */
 int Object016cb1a0::slot11() const
 {
     const Member057c9390_40 *owner = D_57c9390->unknown40;
     if (!owner)
         return 0;
     const Member005b04b0_1a0 *record = owner->unknown1a0;
-    if (record && (record->unknown2421 & 8)) {
-        const Member005b04b0_21c0 *member = record->unknown21c0;
-        if (member && member->unknown2c == 2)
-            return 1;
-    }
+    if (record && (record->unknown2421 & 8) && record->unknown21c0 &&
+        record->unknown21c0->unknown2c == 2)
+        return 1;
     return 0;
 }

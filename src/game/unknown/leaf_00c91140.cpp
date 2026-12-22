@@ -5,8 +5,13 @@
 #include "tlg_game_object05945a38.h"
 #include "tlg_game_property00e78f90.h"
 #include "tlg_game_string01331840.h"
+#include "tlg_game_words00c90d90.h"
 #include "tlg_hks.h"
+#include "tlg_hks_gameapi.h"
+#include "tlg_hks_string.h"
+#include "tlg_libc.h"
 #include "tlg_lua_bindings.h"
+#include "tlg_math.h"
 
 /* derived names: a reader of one argument of the frame (as
  * leaf_003e7260.cpp's): the state, a null pointer, the argument as an index
@@ -379,4 +384,153 @@ int FUN_00c8b2d0(lua_State *state, Object016b9108 *object) /* derived name */
     }
     setTopAt(state, top);
     return count;
+}
+
+/* derived name: Lua's lua_getfield without its assertion (hksi_lua_getfield,
+ * tlg_hks_string.h): the table at an index read before the key is pushed,
+ * the key replaced by its value */
+static inline void getField(lua_State *s, int index, const char *k) /* derived name */
+{
+    const HksObject table = *indexToHksObjectFastUnasserted(s, index);
+    pushString(s, k);
+    const HksObject field = FUN_00db8210(s, table, s->top[-1]);
+    HksObject *top = s->top - 1;
+    *top = field;
+    s->top = top + 1;
+}
+
+/* derived names: Lua's lua_isnil, lua_isnumber and lua_tointeger without
+ * their assertions: nil by the value's own tag (0xc8f53a: `test byte [rsi],
+ * 0xf`, with none of lua_type's tests of 9 and 10), the number truncated
+ * where it is read (`xor eax, eax` outside the frame, 0xc8fa4f) */
+static inline bool isNilAtUnchecked(lua_State *s, int index) /* derived name */
+{
+    HksObject *value;
+    if (indexToHksObjectUnchecked(s, index, &value))
+        return false;
+    return (value->type & 0xf) == 0;
+}
+
+static inline int isNumberAtUnchecked(lua_State *s, int index) /* derived name */
+{
+    HksObject *value;
+    if (indexToHksObjectUnchecked(s, index, &value))
+        return 0;
+    return FUN_00db70c0(s, value);
+}
+
+static inline int integerAtUnchecked(lua_State *s, int index) /* derived name */
+{
+    HksObject *value;
+    if (indexToHksObjectUnchecked(s, index, &value))
+        return 0;
+    return (int)FUN_00db6f40(s, value);
+}
+
+/* derived name: Lua's lua_touserdata without its assertion */
+static inline void *userdataAtUnchecked(lua_State *s, int index) /* derived name */
+{
+    HksObject *value;
+    if (indexToHksObjectUnchecked(s, index, &value))
+        return 0;
+    return userdataOf(value);
+}
+
+/* derived name: reads the reader's argument as a vector, by its type: a
+ * number (alone in the frame, the four lanes; else the first of up to four
+ * numbers, a lane each), a string of up to four words, a table (its fields
+ * X, Y, Z and W, then, without a W, the numbers at its integer keys, the
+ * first after the last field found) or a userdata, copied whole. A lane that
+ * is not given is left as it was. In this unit: nextEntryAt is inlined at the
+ * unit stage (its loop is not rotated, the lookup at its head once,
+ * 0xc8f94c), as in FUN_00c8bd40. */
+void FUN_00c8edb0(ArgumentReader00c8c290 *reader, Float4A *vector)
+{
+    switch (typeAtUnchecked(reader->state, reader->index)) {
+    case 3: {
+        vector->x = numberAtUnchecked(reader->state, reader->index);
+        const int count = argumentCount(reader->state);
+        if (count == 1) {
+            vector->y = numberAtUnchecked(reader->state, reader->index);
+            vector->z = numberAtUnchecked(reader->state, reader->index);
+            vector->w = numberAtUnchecked(reader->state, reader->index);
+        } else {
+            if (count >= 2 && typeAtUnchecked(reader->state, reader->index + 1) == 3)
+                vector->y = numberAtUnchecked(reader->state, reader->index + 1);
+            if (count >= 3 && typeAtUnchecked(reader->state, reader->index + 2) == 3)
+                vector->z = numberAtUnchecked(reader->state, reader->index + 2);
+            if (count >= 4 && typeAtUnchecked(reader->state, reader->index + 3) == 3)
+                vector->w = numberAtUnchecked(reader->state, reader->index + 3);
+        }
+        break;
+    }
+    case 4: {
+        const Words00c90d90 words(stringAtUnchecked(reader->state, reader->index));
+        if (words.count > 0)
+            vector->x = atof(words[0]);
+        if (words.count > 1)
+            vector->y = atof(words[1]);
+        if (words.count > 2)
+            vector->z = atof(words[2]);
+        if (words.count > 3)
+            vector->w = atof(words[3]);
+        break;
+    }
+    case 5: {
+        int found = 0;
+        getField(reader->state, reader->index, "X");
+        if (!isNilAtUnchecked(reader->state, -1)) {
+            vector->x = numberAtUnchecked(reader->state, -1);
+            found = 1;
+        }
+        pop(reader->state, 1);
+        getField(reader->state, reader->index, "Y");
+        if (!isNilAtUnchecked(reader->state, -1)) {
+            vector->y = numberAtUnchecked(reader->state, -1);
+            found = 2;
+        }
+        pop(reader->state, 1);
+        getField(reader->state, reader->index, "Z");
+        if (!isNilAtUnchecked(reader->state, -1)) {
+            vector->z = numberAtUnchecked(reader->state, -1);
+            found = 3;
+        }
+        pop(reader->state, 1);
+        getField(reader->state, reader->index, "W");
+        if (!isNilAtUnchecked(reader->state, -1)) {
+            vector->w = numberAtUnchecked(reader->state, -1);
+            pop(reader->state, 1);
+            return;
+        }
+        pop(reader->state, 1);
+        /* the table one further from the top, under the key */
+        pushNil(reader->state);
+        while (nextEntryAt(reader->state, reader->index - 1)) {
+            if (isNumberAtUnchecked(reader->state, -2)) {
+                switch (found + integerAtUnchecked(reader->state, -2)) {
+                case 1:
+                    vector->x = numberAtUnchecked(reader->state, -1);
+                    break;
+                case 2:
+                    vector->y = numberAtUnchecked(reader->state, -1);
+                    break;
+                case 3:
+                    vector->z = numberAtUnchecked(reader->state, -1);
+                    break;
+                case 4:
+                    vector->w = numberAtUnchecked(reader->state, -1);
+                    break;
+                default:
+                    pop(reader->state, 2);
+                    return;
+                }
+            }
+            pop(reader->state, 1);
+        }
+        break;
+    }
+    case 7:
+        *vector = *static_cast<const Float4A *>(userdataAtUnchecked(reader->state, reader->index));
+        break;
+    }
 }

@@ -7,7 +7,9 @@
 #include "tlg_game_array01343a80.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object0134a810.h"
+#include "tlg_game_object016c7348.h"
 #include "tlg_game_object016c7cb8.h"
+#include "tlg_math.h"
 
 /* derived names: the counted objects the arrays of references of the class
  * below refer to, one class each (+0x160, +0x250, +0x268, +0x280); nothing of them
@@ -33,11 +35,14 @@ class Item016a8110d : public Object016b9108 /* derived name */
  * (config/vtables.derived.base.txt, stored by FUN_002c0ad0 FUN_002c1720), 0x3d0 bytes
  * (`mov edi, 0x3d0` before operator new in its creator FUN_002c0970),
  * derived from Object016c7cb8 (its destructor ends in a jump to that class's,
- * FUN_00ab92c0). Its constructor FUN_002c0ad0 is not written; its fields are
- * traced where the destructor (leaf_002c1720.cpp, the class's key function,
- * so that unit emits the vtable) tears them down: arrays of values with no
- * destructor (their elements not traced) and arrays of counted references,
- * two references, three names and the object at +0x180. */
+ * FUN_00ab92c0), registered as "Ai2VolumeSensors" (FUN_002370b0 at 0x23c7a5,
+ * the type's record at 0x57cb850), whose seven registered names its fields
+ * from +0x118 to +0x160 carry. The others are traced where the constructor
+ * FUN_002c0ad0 sets them and the destructor tears them down
+ * (leaf_002c1720.cpp, the class's key function, so that unit emits the
+ * vtable): arrays of values with no destructor (their elements not traced)
+ * and arrays of counted references, two references, three names and the
+ * objects at +0x180 and +0x210. */
 class Object016a8110 : public Object016c7cb8 /* derived name */
 {
   public:
@@ -61,21 +66,36 @@ class Object016a8110 : public Object016c7cb8 /* derived name */
      * traced */
     void FUN_002c1f50(); /* derived name */
 
-    Name name64; /* +0x64 */
-    Name name68; /* +0x68 */
-    Name name6c; /* +0x6c */
-    u8 unknown70[0x68];
+    Name name64;   /* +0x64 */
+    Name name68;   /* +0x68 */
+    Name name6c;   /* +0x6c */
+    int unknown70; /* +0x70: zero from the constructor */
+    u8 unknown74[0xc];
+    /* +0x80 to +0xd3: zero from the constructor, one run (0x2c1377 to
+     * 0x2c138d); not traced further */
+    Float4A unknown80;
+    Float4A unknown90;
+    Float4A unknowna0;
+    Float4A unknownb0;
+    Float4A unknownc0;
+    int unknownd0;
+    u8 unknownd4[0x4];
     Array01343a80<Ref00503fb0<Object016b9108>> referencesd8; /* +0xd8 */
     Array01343a80<u32> valuesf0;                             /* +0xf0 */
-    Ref00503fb0<Object016b9108> held108;                     /* +0x108 */
-    Ref00503fb0<Object016b9108> held110;                     /* +0x110 */
-    u8 unknown118[0x28];
-    Array01343a80<Ref00503fb0<Object016b9108>> references140; /* +0x140 */
-    u8 unknown158[0x8];
-    Array01343a80<Ref00503fb0<Item016a8110a>> references160; /* +0x160 */
+    AtomicRef0045c470<Object016b9108> held108; /* +0x108: emptied by exchange (0x2c13a6) */
+    AtomicRef0045c470<Object016b9108> held110; /* +0x110: the same (0x2c1437) */
+    int pathSpaceCheckProcNumPerFrame;         /* +0x118 */
+    int unknown11c;                            /* +0x11c */
+    int warpOccurred;                          /* +0x120 */
+    float warpDistance;                        /* +0x124: 1 from the constructor */
+    int warpWaitFrame;                         /* +0x128 */
+    Float4A unknown130;                        /* +0x130: a point (FUN_002c6900, 0x2c6ab9) */
+    Array01343a80<Ref00503fb0<Object016b9108>> Ai2ImpulseSensor;       /* +0x140 */
+    float spaceCheckObjectSearchRange;                                 /* +0x158 */
+    Array01343a80<Ref00503fb0<Item016a8110a>> Ai2SpaceCheckObjectData; /* +0x160 */
     u8 unknown178[0x8];
-    Object0134a810 object180; /* +0x180 */
-    u8 unknown210[0x40];
+    Object0134a810 object180;                                 /* +0x180 */
+    Object016c7348 object210;                                 /* +0x210 */
     Array01343a80<Ref00503fb0<Item016a8110b>> references250;  /* +0x250 */
     Array01343a80<Ref00503fb0<Item016a8110c>> references268;  /* +0x268 */
     Array01343a80<Ref00503fb0<Item016a8110d>> references280;  /* +0x280 */

@@ -12,10 +12,10 @@ static const float EPSILON = 1e-5f; /* derived name: as leaf_00206a90.cpp's */
  * flattened to the ground plane and of unit length (w 1), as
  * Object016a9990's slot 17 makes its own (FUN_0042da30). The heading is
  * stored in the object itself (`[rdi + 0x50]` at 0x4b0080), not through the
- * second address, which Object016aa1b0's own slot 11 writes (0x4b3306). */
-void Object016aa0d0::slot11(Float4A *position, Float4A *)
+ * second address, which SoldierTargetCondor's own slot 11 writes (0x4b3306). */
+void SoldierTarget::slot11(Float4A *position, Float4A *)
 {
-    if (Object016b85e0 *node = held28.get()) {
+    if (Object016b85e0 *node = entity.get()) {
         *position = node->unknown120;
         const Float4A front = rotationFront(node->unknown140);
         const Float4A flat(front.x, 0.0f, front.z, front.w);

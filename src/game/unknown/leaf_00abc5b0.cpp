@@ -5,7 +5,7 @@
 /* derived name: appends an entry, the count raised first, then the key and
  * the reference stored (no bound test); called from 0x4473f2, 0xac0cf1 and
  * ten more sites */
-void FUN_00abc5b0(List00abc5b0 *list, int key, Target0043c0c0 *value)
+void FUN_00abc5b0(List00abc5b0 *list, int key, SoldierTargetInfo *value)
 {
     Entry00abc5b0 &entry = list->entries[list->count++];
     entry.key = key;

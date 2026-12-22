@@ -288,7 +288,6 @@ struct FadeListenerEntry013d4610 { /* derived name */
     u8 unknown14[0x4];
 };
 
-struct FadeState013e8d20; /* derived name (tlg_game_foot013e8d20.h) */
 struct FadeFrame0140ef50; /* derived name (leaf_0140ef50.cpp) */
 
 class Object016cd3f8; /* derived name (tlg_game_object016b9108_inline.h): "HomingHandTarget" */
@@ -341,9 +340,7 @@ struct FadeModel013d4610 : FadeModelBase013d4610 { /* derived name */
     u32 unknown1f4[2];
     u8 unknown1fc[0x4];
     u32 unknown200[2];
-    u8 unknown208[0x8];
-    FadeState013e8d20 *state; /* +0x210: the feet's velocities (FUN_013e8d20) and contacts */
-    u8 unknown218[0x4];
+    u8 unknown208[0x14];
     u32 unknown21c[2];
     u8 unknown224[0x250 - 0x224];
     FadeFrame0140ef50 *frame250; /* +0x250: two rows copied out whole by FUN_0140ef50 */

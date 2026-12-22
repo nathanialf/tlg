@@ -3,7 +3,7 @@
 
 /* derived name: a copy of FUN_013d2490 (leaf_013d2490.cpp, where the fade's
  * update is described) over its own unit's constants (1e-5 and 1.0, as
- * there); slot 5 of Object016bfc70 (leaf_013d9d50.cpp). */
+ * there); slot 5 of Object016bfc70 (leaf_013d8b70.cpp). */
 void Object016d3d88::slot5()
 {
     FadeTarget013d2490 *target = owner->target;

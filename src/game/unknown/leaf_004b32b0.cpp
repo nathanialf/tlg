@@ -2,4 +2,4 @@
 #include "tlg_game_object016aa1b0.h"
 
 /* slot 10 of 0x16aa1b0: empty */
-void Object016aa1b0::slot10() {}
+void SoldierTargetCondor::slot10() {}

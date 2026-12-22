@@ -2,7 +2,7 @@
 #include "tlg_game_object016aa320.h"
 
 /* slot 8 of 0x16aa320: the point at +0xa0, whatever the index */
-Float4 Object016aa320::slot8(int) const
+Float4 SoldierTargetPlayer::slot8(int) const
 {
-    return unknowna0;
+    return Float4(unknowna0);
 }

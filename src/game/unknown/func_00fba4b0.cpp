@@ -6,6 +6,7 @@
 #include "tlg_game_frames00f3bf40.h"
 #include "tlg_game_joint013eb0a0.h"
 #include "tlg_game_record00f51f20.h"
+#include "tlg_game_record00f52000.h"
 #include "tlg_game_object016d3ef8.h"
 #include "tlg_game_object016ca608.h"
 #include "tlg_game_object016ca768.h"
@@ -596,6 +597,67 @@ void FUN_00fb2500(Float4A *point, const Source00fb33a0 *source, float level) /* 
             point->x = movedX;
             point->y = movedY;
             point->z = movedZ;
+        }
+    }
+}
+
+/* derived names: two names of a source's list: the one a rotation is kept
+ * under and the one of the frame it is turned by (0xfb19f4, 0xfb1a29) */
+struct NamePair00fb1990 { /* derived name */
+    int first;            /* +0x0 */
+    int second;           /* +0x4 */
+};
+
+/* derived names: what slot 2 of Object016bff50 reads: two tables of frames
+ * under names, whether it keeps rotations (0) or gives them back (1), the
+ * rotations kept and the names it goes through */
+struct Source00fb1990 { /* derived name */
+    u8 unknown0[0x8];
+    FrameTable012444b0 table8;  /* +0x8 */
+    FrameTable012444b0 table20; /* +0x20 */
+    u8 unknown38[0x20];
+    int mode58;                               /* +0x58 */
+    Array05943280<Record00f52000> *rotations; /* +0x60 */
+    Array05943280<NamePair00fb1990> pairs;    /* +0x68 */
+};
+
+/* derived names: the class whose vtable is at 0x16bff50
+ * (config/vtables.derived.base.txt, stored by FUN_00fba720). Its slot 3 is
+ * an empty function; its fields are not traced */
+class Object016bff50 /* derived name */
+{
+  public:
+    virtual ~Object016bff50();
+    virtual void slot2(Array05943280<Record00f52000> *records,
+                       const Source00fb1990 *source); /* derived name */
+};
+
+/* derived names: FUN_00fb1990, slot 2: the rotations of the source's names
+ * kept, each its frame's in the second table, or each one kept given back:
+ * turned by the frame of the pair's second name in the first table
+ * (FUN_013439c0) and appended under the pair's first */
+void Object016bff50::slot2(Array05943280<Record00f52000> *records, const Source00fb1990 *source)
+{
+    if (source->mode58 == 0) {
+        for (const NamePair00fb1990 &pair : source->pairs) {
+            Record00f52000 kept;
+            kept.unknown10 = source->table20.frame(pair.first).rotation;
+            kept.unknown0 = pair.first;
+            source->rotations->pushOwned(kept);
+        }
+    } else if (source->mode58 == 1) {
+        for (const NamePair00fb1990 &pair : source->pairs) {
+            for (const Record00f52000 &kept : *source->rotations) {
+                if (kept.unknown0 == pair.first) {
+                    Record00f52000 record;
+                    Float4A rotation;
+                    rotation = product(source->table8.frame(pair.second).rotation, kept.unknown10);
+                    record.unknown0 = pair.first;
+                    record.unknown10 = rotation;
+                    records->push(record);
+                    break;
+                }
+            }
         }
     }
 }

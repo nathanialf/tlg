@@ -8,23 +8,24 @@
 #include "tlg_game_nametable.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object0134f620.h"
+#include "tlg_game_object016a8430.h"
 #include "tlg_game_object016aa0d0.h"
 #include "tlg_game_object016b85e0.h"
 
-/* derived names: the class whose vtable is at 0x16aa1b0
+/* registered as "SoldierTargetCondor" (0x4970e5): the class whose vtable is at 0x16aa1b0
  * (config/vtables.derived.base.txt, stored by FUN_004b16e0 FUN_004b1df0), 0x700 bytes
  * (`mov edi, 0x700` before operator new in its creator FUN_004b1580),
- * derived from Object016aa0d0 (its constructor stores that class's vtable
+ * derived from SoldierTarget (its constructor stores that class's vtable
  * first); slots 9 and 11 are its own too (0x4b2270, 0x4b32c0), not declared here.
- * Registered as SoldierTargetCondor (0x4970e5). Its constructor
+ * Its constructor
  * FUN_004b16e0 is in func_004b3c80.cpp, whose lists it reads; its fields
  * are traced there and where its destructor (FUN_004b1df0, the key
  * function; FUN_004b2170 the deleting one) tears them down. */
-class Object016aa1b0 : public Object016aa0d0 /* derived name */
+class SoldierTargetCondor : public SoldierTarget
 {
   public:
-    Object016aa1b0(const Name &name); /* FUN_004b16e0 */
-    virtual ~Object016aa1b0();
+    SoldierTargetCondor(const Name &name); /* FUN_004b16e0 */
+    virtual ~SoldierTargetCondor();
     int slot7() const;             /* FUN_004b3bd0: four points */
     Float4 slot8(int index) const; /* FUN_004b3be0 */
     void slot10();                 /* FUN_004b32b0, empty */
@@ -33,11 +34,14 @@ class Object016aa1b0 : public Object016aa0d0 /* derived name */
     /* slot 11, FUN_004b32c0 (leaf_004b32c0.cpp): the two vectors of the
      * object held at +0x60 */
     void slot11(Float4A *first, Float4A *second);
+    /* FUN_004b2190 (leaf_004b2190.cpp): the condor held at +0x60 and its
+     * node handed to setNode() */
+    void setCondor(Object016a8430 *condor); /* derived name */
     /* FUN_004b3870 and FUN_004b3990 (leaf_004b3870.cpp) */
     const Float4A *pickPoint(); /* derived name */
     /* the answer's address comes first and nothing is returned (no `mov
      * rax` of it at 0x4b3bb6): not a member's hidden result */
-    static void pickPointOnSegment(Float4 *out, Object016aa1b0 *self); /* derived name */
+    static void pickPointOnSegment(Float4 *out, SoldierTargetCondor *self); /* derived name */
 
   private:
     /* the points slot 8 hands back: 32-byte entries from +0x2d0, the first
@@ -59,16 +63,15 @@ class Object016aa1b0 : public Object016aa0d0 /* derived name */
         Entry004b1df0 *next; /* +0x10 */
     };
 
-    /* derived name: what +0x60 holds, as slot 11 reads it: two vectors at
-     * +0x50 and +0x70; its class is not traced */
-    struct Held004b32c0 : Object016b9108 {
-        u8 unknown24[0x2c];
-        Float4A unknown50; /* +0x50 */
-        u8 unknown60[0x10];
-        Float4A unknown70; /* +0x70 */
-    };
+    /* derived name: the condor held at +0x60 */
+    const Object016a8430 *condor() const
+    {
+        return static_cast<const Object016a8430 *>(held60.get());
+    }
 
-    Ref00503fb0<Held004b32c0> held60; /* +0x60 */
+    /* +0x60: the condor ("CondorAi2Ext"), set by setCondor(): of the root
+     * class (the value compared first, 0x4b21c4) */
+    AtomicRef0045c470<Object016b9108> held60;
     bool
         unknown68; /* +0x68: FUN_004b3630 answers false without it; slot 11 and the picks read the entries with it */
     u8 unknown69[0x7];

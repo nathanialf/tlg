@@ -2,7 +2,7 @@
 #include "tlg_game_object016aa1b0.h"
 
 /* slot 7 of 0x16aa1b0: four points */
-int Object016aa1b0::slot7() const
+int SoldierTargetCondor::slot7() const
 {
     return 4;
 }

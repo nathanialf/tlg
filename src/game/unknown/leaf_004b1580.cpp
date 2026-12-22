@@ -9,15 +9,15 @@
  * constructor's call) */
 extern Type059458a8 *D_57d7b20;
 
-/* derived name: the creator of Object016aa1b0, of FUN_002188b0's shape and
+/* derived name: the creator of SoldierTargetCondor, of FUN_002188b0's shape and
  * signature (the first argument is not used): the object's 0x700 bytes are
  * allocated, the creation lock taken, the type's record left for
  * Object016b9108's constructor, and the object constructed in place by its
  * constructor FUN_004b16e0, which is not inlined. */
 Object016b9108 *FUN_004b1580(void *, const Name &name)
 {
-    void *memory = operator new(sizeof(Object016aa1b0));
+    void *memory = operator new(sizeof(SoldierTargetCondor));
     D_59458a4.lock();
     D_59458a8 = D_57d7b20;
-    return new (memory) Object016aa1b0(name);
+    return new (memory) SoldierTargetCondor(name);
 }

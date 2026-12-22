@@ -4,13 +4,13 @@
 
 extern Name D_57d7890; /* derived name: the empty name (func_004b0100.cpp) */
 
-/* derived name: the type of Object016aa290 (leaf_004b60b0.cpp) */
+/* derived name: the type of SoldierTargetItem (leaf_004b60b0.cpp) */
 extern Type00503fb0 *D_57d8258;
 
 /* derived name: the object of the source held by the part's slot whose
  * index is the ended one: the holder must have taken the source (+0x87),
  * the source's component be named `name` (any for 0), the source be of the
- * type D_57d8258 points to (Object016aa290, an Object004b63a0: its check
+ * type D_57d8258 points to (SoldierTargetItem: its check
  * FUN_004b63e0 asked) and its object lie within 0.5 of the component
  * (the squared distance at most 0.25); else null */
 // NONMATCHING: 313 bytes against 313 in a mini with func_00503fb0.cpp (round 1103E, 2 compiles), 70/78:
@@ -23,19 +23,21 @@ Object016b9108 *FUN_0045cb70(Component00469b70 *component, unsigned name) /* der
 {
     Part00469b70 *part = component->part;
     const int index = part->endedIndex();
-    Counted004b5ff0 *held = 0;
+    SoldierTargetInfo *held = 0;
     for (int i = 0; i < 2; ++i) {
         Slot00469b70 &slot = part->slots[i];
         if (slot.state24 && slot.index == index && (held = slot.held10.get()))
             break;
     }
     if (held && held->taken87) {
-        if (SoldierTarget *source = held->source50.get()) {
-            if (name && (source->part ? source->part->name58 : D_57d7890).index != name)
+        if (SoldierTarget *source = held->soldierTarget.get()) {
+            if (name &&
+                (source->component.get() ? source->component.get()->name58 : D_57d7890).index !=
+                    name)
                 return 0;
             if (source->isKindOf(D_57d8258) &&
-                FUN_004b63e0(static_cast<Object004b63a0 *>(source))) {
-                if (Object016b85e0 *object = source->target) {
+                FUN_004b63e0(static_cast<SoldierTargetItem *>(source))) {
+                if (Object016b85e0 *object = source->entity.get()) {
                     /* the distance across the ground, then the height */
                     const float dx = object->unknown120.x - component->position.x;
                     const float dz = object->unknown120.z - component->position.z;

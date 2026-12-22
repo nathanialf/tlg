@@ -7,9 +7,9 @@ extern const Type00503fb0 *D_5948eb8; /* derived name: the parent type that fail
 
 /* derived name: the rotation of the target at +0x140, read whole; false for
  * no target or one that is not usable */
-static inline bool targetRotation(const Object004b63a0 *self, Float4A &rotation)
+static inline bool targetRotation(const SoldierTargetItem *self, Float4A &rotation)
 {
-    const Object016b85e0 *target = self->target;
+    const Object016b85e0 *target = self->entity.get();
     if (!target || !(target->unknown24 & 1))
         return false;
     const Float4Data &turn = target->unknown140;
@@ -22,7 +22,7 @@ static inline bool targetRotation(const Object004b63a0 *self, Float4A &rotation)
  * than a quarter (`jbe` on, 0x4b6470). A function of its own: its two early
  * exits leave the rotation's scope through one block (0x4b6414), where the
  * tests that follow it leave by an exit each (0x4b6485, 0x4b6489) */
-static inline bool isTargetTilted(const Object004b63a0 *self)
+static inline bool isTargetTilted(const SoldierTargetItem *self)
 {
     Float4A rotation;
     if (!targetRotation(self, rotation))
@@ -36,7 +36,7 @@ static inline bool isTargetTilted(const Object004b63a0 *self)
  * usable and not tilted, the target (read again) is usable and its parent is
  * not of the type D_5948eb8 points to; then the second half (FUN_004b67d0)
  * decides */
-bool FUN_004b63e0(Object004b63a0 *self)
+bool FUN_004b63e0(SoldierTargetItem *self)
 {
     if (!FUN_004b65c0(self))
         return false;

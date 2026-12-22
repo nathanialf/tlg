@@ -14,8 +14,8 @@ int FUN_0046bc50(lua_State *state) /* derived name */
     Object016b9108 *object = objectArgument(state, D_57d4a68);
     Component0043c0c0 *component = static_cast<Component0043c0c0 *>(object);
     if (object && component->unknown30 != 0) {
-        Target0043c0c0 *target = component->targetInfo->target50;
-        FUN_00c89360(state, target ? target->model->target : 0);
+        SoldierTargetInfo *target = component->targetInfo->target50;
+        FUN_00c89360(state, target ? target->soldierTarget.get()->entity.get() : 0);
     } else {
         FUN_00c89360(state, 0);
     }

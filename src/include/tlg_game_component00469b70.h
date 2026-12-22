@@ -17,7 +17,7 @@
 struct Slot00469b70 { /* derived name */
     int index;        /* +0x0 */
     u8 unknown4[0xc];
-    AtomicRef0045c470<Counted004b5ff0> held10; /* +0x10 */
+    AtomicRef0045c470<SoldierTargetInfo> held10; /* +0x10 */
     u8 unknown18[0x4];
     int order1c; /* +0x1c: the lower of two running slots is the current one (FUN_00f3bf40) */
     u8 unknown20[0x4];

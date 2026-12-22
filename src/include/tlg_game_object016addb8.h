@@ -21,8 +21,7 @@ class Object016addb8 : public RagdollNodeConstraint /* derived name */
     Object016addb8(const Name &name); /* 0x7aa1d0, its row named after it (D15) */
     virtual ~Object016addb8();
 
-    /* slots 5 to 7, the base's pure ones, this class's own (bodies not
-     * written) */
+    /* 0x7aa900 and 0x7ab6c0 (neither written), 0x7abb80 */
     virtual void slot5(Object016b85e0 *character, Object016b85e0 *parent, float elapsed,
                        const Float4A &rotation, const Float4A &position, const Float4A &offset);
     virtual void slot6(const Float4A &rotation, const Float4A &position, float elapsed);

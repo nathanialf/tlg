@@ -3,7 +3,7 @@
 
 /* slot 7 of 0x16aa0d0 (and of 0x16aa140 and 0x16aa290, which keep it): no
  * points */
-int Object016aa0d0::slot7() const
+int SoldierTarget::slot7() const
 {
     return 0;
 }

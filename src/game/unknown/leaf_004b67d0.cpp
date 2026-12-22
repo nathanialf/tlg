@@ -14,10 +14,10 @@ extern Name D_57d826c; /* derived name: the key (func_004b6900.cpp) */
  * r14`), else the usable target's
  * record of the key at 0x57d826c found and kept (false for none); true when
  * that record's flag 0x1 at +0x5c is clear and it is live */
-bool FUN_004b67d0(Object004b63a0 *self)
+bool FUN_004b67d0(SoldierTargetItem *self)
 {
     GameObjectExt *record = static_cast<GameObjectExt *>(self->record78.get());
-    Object016b85e0 *target = self->target;
+    Object016b85e0 *target = self->entity.get();
     if (!record || !record->unknown30 || record->node != target) {
         if (!target || !(target->unknown24 & 1))
             return false;

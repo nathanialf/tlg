@@ -3,9 +3,9 @@
 
 /* slot 9 of the vtable at 0x16aa290 (the class's header) */
 
-void FUN_004b63a0(Object004b63a0 *self, int check) /* derived name */
+void FUN_004b63a0(SoldierTargetItem *self, int check) /* derived name */
 {
     self->unknown60 = self->position;
-    self->slot11(&self->position, &self->unknown50);
+    self->slot11(&self->position, &self->direction);
     self->hidden = !check || !FUN_004b63e0(self);
 }

@@ -5,4 +5,4 @@
  * destructor is inlined (its vptr store, then the two names). FUN_004afa40, slot 1, is
  * the deleting one. The destructor is the class's key function, so this file
  * emits the vtable. */
-Object016aa0d0::~Object016aa0d0() {}
+SoldierTarget::~SoldierTarget() {}

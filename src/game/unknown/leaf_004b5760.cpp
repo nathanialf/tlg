@@ -13,14 +13,14 @@
 // r14 and rbx (one register for both loads of the guard's address). An
 // early return for the null arm gives the same; the making as an inline
 // member of the made class 76 of 135.
-Counted004b5ff0 *FUN_004b5760(Holder004b5760 *holder, SoldierTarget *source) /* derived name */
+SoldierTargetInfo *FUN_004b5760(Holder004b5760 *holder, SoldierTarget *source) /* derived name */
 {
-    Counted004b5ff0 *object = 0;
+    SoldierTargetInfo *object = 0;
     if (source && source->slot5()) {
-        object = static_cast<Counted004b5ff0 *>(FUN_00cbc5a0(D_5945a38, D_57d7ea8, Name(), 1));
-        object->source50.set(source);
+        object = static_cast<SoldierTargetInfo *>(FUN_00cbc5a0(D_5945a38, D_57d7ea8, Name(), 1));
+        object->soldierTarget.set(source);
         object->taken87 = source->slot5();
-        holder->objects28.push(Ref00503fb0<Counted004b5ff0>(object));
+        holder->objects28.push(Ref00503fb0<SoldierTargetInfo>(object));
     }
     return object;
 }
