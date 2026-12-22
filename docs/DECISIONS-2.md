@@ -1845,3 +1845,212 @@ to do.`; with those lines taken out the two streams are the same file. Open: 86 
 **Not changed.** What is compared, the rows, the cache's keys and `config/`. The cache's keys hold the digest of
 `tools/`, so the first gate after this change computes everything once, and `tools/base_elf.py` is an input of the
 game module's edge, so ninja links the module once more.
+
+## D135. The game region was built with debug information (2026-12-22)
+
+**The question.** D30 gave the library line `-g` on the refused load folds of LLVM 3.3 and left the game line without
+it: the game region had one such site, and 3.7.1's peephole counts `hasOneNonDBGUse` (PeepholeOptimizer.cpp:1097), so
+that mark says nothing about the game. Tree c reported two drafts that become equal under `-g`, FUN_00f548a0 and
+FUN_00e03530 (`c2174/STATE.txt`). Round 1942X asks whether the game line is a `-g` line.
+
+**Where debug information reaches the bytes (3.7.1 with main's patches, `tools/cc/src/llvm-3.7.1.src/lib`).** Under
+`-g` a named local or parameter becomes a `dbg.value` and, in the machine function, a DBG_VALUE instruction. Seven
+places do not step over it, six in code generation and one in the loop vectoriser:
+
+| | pass | what the DBG_VALUE does | mark in the bytes |
+|---|---|---|---|
+| 1 | CodeGen/MachineCopyPropagation.cpp, CopyPropagateBlock, the operand loop | its register counts as a read, so the copy leaves the list of copies that may be dead | a register copy nobody reads, before `ret` |
+| 2 | CodeGen/BranchFolding.cpp:146, OptimizeImpDefsBlock (called at :216) | the block must begin with IMPLICIT_DEF; a DBG_VALUE in front ends the scan and the block is not emptied | a block that is one `jmp`, or a `jmp` to the next instruction |
+| 3 | CodeGen/StackSlotColoring.cpp, RemoveDeadStores | the reload and the store back to the same slot must be neighbours | `mov r, [slot]; mov [slot], r` |
+| 4 | Target/X86/X86ISelLowering.cpp:19894, EmitLoweredSelect | the second CMOV of a pair must be the next instruction | two selects lowered apart |
+| 5 | CodeGen/OptimizePHIs.cpp:147, IsDeadPHICycle | `use_instructions` counts it, so an unused induction variable stays | a counter nobody reads |
+| 6 | CodeGen/SelectionDAG/SelectionDAGBuilder.cpp:904, `++SDNodeOrder` | a dbg.value takes a source order number, so a block's last instruction no longer ties with the constants the next block's phis take (ScheduleDAGRRList.cpp:2443, 2518) | at a loop's entry the load selected before the zero: `xor ecx, ecx; mov rax, [p]` for `xor eax, eax; mov rcx, [p]` |
+| 7 | Transforms/Vectorize/LoopVectorize.cpp:4817-4875, calculateRegisterUsage | an interval ends at the next instruction's number (:4834); when that is a dbg.value, which has no user, :4857 skips it before :4864 closes the interval, so the usage is higher | a lower interleave count of a vectorised loop |
+
+Mechanism 1 is a known defect: LLVM bugs 50580 and 49446, fixed in 2021 by e90c6f559637 ("Fix differences in code gen
+when compiling with -g", https://reviews.llvm.org/D104394). The function of mechanism 2 was removed upstream for
+another reason (r284036, 2016-10-12, https://reviews.llvm.org/D25478): 4.0.0 has no OptimizeImpDefsBlock. Mechanism 6
+was reported and fixed in 2017 ("Do not increment SDNodeOrder for debug intrinsics", https://reviews.llvm.org/D27261,
+r292485); 4.0.0 (:940) still has it. The general report is https://llvm.org/bz37728.
+
+The passes the round read and found careful (they skip DBG_VALUE or debug intrinsics): BranchFolding's tail merge and
+empty block test (:345-400, :1136), TailDuplication (:269, :347, :614), PeepholeOptimizer (:1097), RegisterCoalescer,
+LiveVariables, TwoAddressInstructionPass (:453 counts physical registers only), the machine schedulers,
+RegisterScavenging, SimplifyCFG, JumpThreading (:262), InlineCost (:945), LoopRotation (:216). Two IR block size tests
+do count debug intrinsics, LoopIdiomRecognize.cpp:294 and MergedLoadStoreMotion.cpp:362, 532. The list is a reading,
+not a proof that nothing else reacts; the whole module below is the test.
+
+**The marks traced to the pass.** The installed compiler's sources with a switch each that makes one pass blind to debug
+values (`x1942/sw/`, `-tlg-dbgfix=<mask>`, a study build, never a candidate). Single units, text bytes:
+
+| function | without `-g` | `-g` | `-g`, that pass blind | `-g`, the other passes blind | base |
+|---|---|---|---|---|---|
+| FUN_00f548a0 (1) | 344 | 352 | 344 | 352 | 352, every byte equal under `-g` |
+| FUN_00e03530 (2) | 246 | 248 | 246 | 248 | 248, every byte equal under `-g` |
+| FUN_008e1680's draft less one early return (2) | 553 | 555 | 553 | not run | the same `jmp; jmp` tail at 0x8e18a3 |
+| FUN_00358220 (6) | counter eax, pointer rcx | counter ecx, pointer rax | as without `-g` | as with `-g` | ecx and rax at 0x358538 |
+| FUN_00904990 (7) | 677, 16 records a pass | 533, 8 a pass | 677 | 533 | 533, 8 a pass (0x904ae0) |
+
+FUN_00f548a0 (`t/f548g.txt`): both `return value` paths hold `XMM3 = COPY XMM0; DBG_VALUE XMM3 "value"; XMM0 = COPY
+XMM3; RETQ`. The second copy goes as a nop; the first is dead, and the DBG_VALUE keeps it: the base's `vmovaps xmm3,
+xmm0; ret` at 0xf5492a and 0xf5492f. FUN_00e03530 (`t/e03530g.txt`): `vector` and `rotation` are unwritten when the
+loop is never entered; that way in is a block of IMPLICIT_DEFs, left as `jmp` to the next instruction at 0xe035cd.
+FUN_008e1680 was predicted before it was compiled: a jump-only block with `-g`, none without; both held. FUN_00904990's
+note (round 1846S) already named the interleave count as its one cause; with `-g` 125 of its 131 instructions are the
+base's (`idiff.py`; r12 and r14 stay exchanged).
+
+**The kind of debug information.** `-g`, `-g -fstandalone-debug` and `-gdwarf-2` give FUN_00e03530's mark.
+`-gline-tables-only` gives none of the marks: FUN_00e03530, FUN_00f548a0, FUN_00358220 and FUN_00904990 compile to the
+bytes they have without `-g`, and so do 940 functions of 472 sampled units. Line tables describe no variables, so there
+is no debug value (CompilerInvocation.cpp:396-410). The setting is one that describes variables.
+
+**Census of the base, independent of our source.** The game region (0x1a3e00 to 0x14c0000, 16,344 functions) against
+the module without `-g` (16,127 functions) and with it. Scripts `x1942/{deadcp2,jmpjmp,jmpnext,prehdr}.py`, sites in
+`x1942/t/`.
+
+| mark | base | ours without `-g` | ours with `-g` |
+|---|---|---|---|
+| 1: a register copy nobody reads before `ret` | 14 in 7 functions | 0 | 4 in 2, both the base's |
+| 2: `jmp` to the next instruction, less tail calls and the float parity shape | 1 (0xe035cd) | 0 | 2, the base's and one in a far draft (FUN_00963d70, 497 bytes of 681) |
+| 2: a block that is one `jmp`, less the float parity shape | 3 | 0 | 2, in FUN_00db98e0 and FUN_00dbdc20 (below) |
+| 6: `xor c, c; mov p, [rbp - x]` at a loop's entry, counter ecx and pointer rax | 9 | 0 | 5 |
+| 6: the same, counter eax and pointer rcx | 0 | 5 | 0 |
+
+The last two lines are the plainest: the base has the one form only, the module without `-g` the other only, the module
+with `-g` the base's only. The base's nine are 0x2ddd44, 0x358538, 0x5a25c8, 0x5a299e, 0x5a2ce8, 0xaf8296, 0xb50d66,
+0xe633a4 and 0xfb22e1. Ours are FUN_00358220 and the destructors of Object016b67f0 and Object016bddf0 (each compiled
+twice, D1 and D2), the base's 0x358538, 0xb50d66 and 0xe633a4. None is in a row.
+
+**A second mark of mechanism 6, weaker** (tree c's scan `c2180/r2180/pre.py`; here `x1942/leaimm.py`, `t/leaimm_*.txt`):
+a frame address and a constant before a loop, `lea r, [slot]; mov r32, imm` or the reverse.
+
+| | base | ours without `-g` | ours with `-g` |
+|---|---|---|---|
+| `lea` first | 20 in 11 functions, no row | 2 (one constructor, twice) | the same 2 |
+| of these, the constant is the loop's counter | 5 (0x57b6bd, 0xdcf257, 0x11afbc4, 0x11c4182, 0x11c9d44) | 0 | 0 |
+| constant first | 41, 16 in rows | 18, 16 in rows | the same 18 |
+
+The base has both orders, so this mark does not separate the settings by itself, and `-g` moves none of our sites. All
+16 rows with a site keep it under `-g`. Of the five counters two are written, FUN_011afaa0 and FUN_011c9c20, and
+both need `-g` (below). In the fifteen others the constant is 0xdeadc0de, not a counter; our one
+constructor has that form without `-g`, so they say nothing.
+
+`tools/fingerprint.py --obj` gives the two modules the same figure on every line but the instruction total (1,909,667
+without, 1,909,655 with): none of D30's or the generation's marks moves (`x1942/fp/`).
+
+**The whole module both ways (origin/main 49a29d15, 9,597 units, tree x; every unit and the link stage built twice,
+the second time with ` -g` on the three 3.7.1 lines of `config/flags.base.txt`).** 0 units fail, the stand-in log and
+the one-definition list are the same.
+
+- The unit stage: with the debug data stripped, 9,595 of 9,597 units' optimised IR is the same text; one differs in the
+  order of its declarations only (leaf_00ca2f80.cpp), one in code (FUN_00904990, mechanism 7).
+- The link stage: 14,527 functions a side; the code of one differs, FUN_00904990.
+- The object: 16,064 functions common by name (63 a side differ in the number the link gives an array's destructor).
+  The bytes differ in 20: 3 rows, 9 drafts, 8 without a name in the base's list. 11,960 rows keep every byte and every
+  relocation's place.
+- The nine drafts all move toward the base, none away (`gaincheck.py`, equal instructions of the aligned listings):
+
+| draft | equal, without | with | of | mechanism |
+|---|---|---|---|---|
+| FUN_002bca80 | 147 | EQUAL | 156 | 6 |
+| FUN_00358220 | 266 | EQUAL | 279 | 6 |
+| FUN_00e03530 | 60 | EQUAL | 61 | 2 |
+| FUN_00f548a0 | 70 | EQUAL | 72 | 1 |
+| FUN_002d7a90 | 102 | 107 | 137 | 6 |
+| FUN_00904990 | 104 | 120 | 128 | 7 |
+| FUN_0075ec90 | 84 | 89 | 144 | 6 |
+| FUN_00963d70 | 79 | 80 | 188 | 2 |
+| FUN_00f6ebc0 | 57 | 59 | 72 | 1 |
+
+  The notes of four of them, written rounds before this one, name exactly what `-g` cures as all that was left:
+  FUN_00358220 (1741E, 1743E: the copy loop counts in ecx and keeps the block in rax), FUN_002bca80 (the loop's rsi and
+  edi), FUN_00f548a0 (the dead copies), FUN_00904990 (1846S, the interleave count).
+
+  The eight without a name are the two copies each of the destructors of Object016b4408, Object016b67f0 and
+  Object016bddf0 (the base's FUN_00af7eb0, FUN_00b50cd0, FUN_00e63200: 28, 6 and 6 instructions nearer) and of
+  ObjectRef0075eae0's constructor (inlined in FUN_0075ec90).
+- The cause of each of the 20, by code-generating the `-g` module's own bitcode with one pass at a time blind to debug
+  values (`masks.sh`, `t/class_g.txt`): mechanism 6 alone gives 13 back their control's bytes, mechanism 2 four,
+  mechanism 1 two; the last, FUN_00904990, no code generation switch does (it is the vectoriser's, mechanism 7).
+- `src/sce/`: 124 functions of 84 units, none changes a byte.
+
+**The three rows lost, and why they are not evidence against `-g`.** Each was written to fit a compiler without debug
+values, and in each the mark is the debug value of a local our text names. A form without that local is equal with `-g`
+and without it (`mini.py`, the forms in `x1942/v/`):
+
+| row | first difference under `-g` | mechanism | the form equal both ways |
+|---|---|---|---|
+| FUN_001b0680 (leaf_001b0680.cpp) | +0x8, `push r12` (the constant 2 of `slot = 2` selected after the compare, one more saved register) | 6 | the slot chosen by an inline function: `if (count < 2) return 0; if (name == tailSupport) return 2; return 0;` (`1b0680j.cpp`) |
+| FUN_00db98e0 (leaf_00db98e0.cpp) | the `jbe` to 0xdb9997 goes to a `jmp` at 0xdb997f instead | 2 (`result`) | `if (!node)` returns the nil entry, then `return nextNode(table, node + 1, key);` (`db98e0b.cpp`) |
+| FUN_00dbdc20 (leaf_00dbdc20.cpp) | the `je` to 0xdbdccc goes to a `jmp` at 0xdbdc8f instead | 2 (`i`) | `unsigned i = key->type & 0xf ? static_cast<int>(key->value.number) : 0;` (`dbdc20a.cpp`) |
+
+  No second setting is needed. `-gline-tables-only` keeps the three rows as they are and gives none of the gains
+  (`mini.py l` for three; FUN_00358220's unit compiles to its bytes without `-g`): it is the line without `-g`.
+
+**The module as it would be installed** (`g2.sh`, `obj/g2.o`: `-g`, the three rows in the new forms, everything else as
+main has it). Against the module without `-g`, 17 functions change bytes: the nine drafts and the eight without a name
+above, and no row. All 11,963 rows that have a module symbol keep every byte and every relocation's place
+(`count_base.py g2`; FUN_0042da30 has no symbol under its own name in either), and 11,942 of them equal the base with
+the linker's fields masked, the same number as without `-g` (`eqctl.py g2`; the 21 others are shared
+`__cxx_global_array_dtor` names, compared between our two modules only). The `.bss` order of the link's local names
+moves, so many targets are written with another number; resolved to the variable each lands in, all 383,601 relocations
+of the 16,047 unchanged functions reach the same symbol at the same offset (`tgt.py ctl g2`, `t/tgt_g2.txt`; the numbers
+the link adds to a name are dropped, so for the array destructors this says the kind and not which one: the gate must).
+
+The seven functions, out of that object by the gate's own comparison (`match_check.compare`, its targets and
+`constant_reads`; `proof7.py g2`): FUN_002bca80 159/159, FUN_00358220 285/285, FUN_00e03530 63/63, FUN_00f548a0 72/72,
+FUN_001b0680 122/122, FUN_00dbdc20 59/59, FUN_00db98e0 71/71, no wrong target and no wrong constant. The gate itself
+(`tools/build.sh gate-all`, the layout and the data) was not run on it.
+
+**Eight more drafts, written in tree c while this ran.** They are not in the module above. Each unit compiled alone
+with its stand-ins (`mini.py`, copies in `x1942/v/c11/`), instructions equal by position:
+
+| draft | without `-g` | with | mechanism |
+|---|---|---|---|
+| FUN_011afaa0, FUN_011c9c20 | 146 of 148 | EQUAL | 6: the base has `lea r12, [slot]; mov r13d, 1` before the loop (0x11afbc4), ours the reverse |
+| FUN_00f6ebc0, FUN_00fbd880, FUN_01015f70, FUN_01215490, FUN_01227330, FUN_0124bbe0 | 23 of 72 (70 aligned) | EQUAL | 1: FUN_00f548a0's text in its six copies |
+
+The first two were written with one difference left, and their note put it down to mechanism 6 before `-g` was tried.
+`-gline-tables-only` leaves them at 146.
+
+**What this does not show.** The witnesses are few. The seven dead copy functions are one source function in seven
+units, so mark 1 rests on one function, though all seven are now equal; mark 2 rests on two, FUN_00e03530 (equal) and FUN_008e1680 (the site only).
+FUN_004422b0's 0x446e62 fits (cl and dl are unwritten there and read at 0x446e82 and 0x446e8b) but is not written, and
+a small model of it (`t/m4422.cpp`) gave no such block either way, so it is a reading, not a witness. Mark 6
+rests on FUN_00358220, FUN_002bca80 and the nine census sites, which are one inlined loop in seven functions (an array's
+elements copied after its count is set), mark 7 on FUN_00904990. The four belong to four passes
+that share nothing but the debug value. The census of mark 6 is cut to pointers reloaded from the frame, a cut made after
+the first count: over every pointer the zero stands first at 174 base sites (12 with the counter in the lower register),
+43 of ours without `-g` (11) and 43 with it (6), where other causes mix in. Not counted: FUN_002266a0's jump-only block 0x2270ef
+(its register is already written there, so it is no IMPLICIT_DEF block; what holds it is not settled, a model,
+`t/m2266.cpp`, has no such block either way); the three of
+FUN_00ec18b0 and the `jmp` to the next instruction of FUN_00ede120 (the float parity shape `jne; jnp; jmp`, ours without
+`-g` too); the two tail calls to the next function (0x2e367b, 0xa118fb); the 73 copies overwritten before a read (the
+pass never deletes those); and the 69 reload and store back pairs in 52 functions (mark 3): the ten of those functions
+that have a definition in the tree compile to the same bytes singly with and without `-g`, so the pairs have another
+cause. The library, built with `-g` by 3.3 (D30), has none of marks 1 and 2 in 3,353 functions, so their rarity says
+nothing against `-g`. Which `-g` option the developers passed is open between those that describe variables. The
+sound prefix `src/game/sndx/` and `src/sce/` have no witness of their own.
+
+**The decision.** The game line carries `-g`, as the library line does
+since D30: the region was built with debug information that describes variables. Exact change, `config/flags.base.txt`:
+
+- the line that begins `src/game/ cxx=3.7.1-src` (line 209): append ` -g` after `-Isrc/include`;
+- the line that begins `src/game/sndx/ cxx=3.7.1-src` (line 210): the same, since its units are part of the same module
+  and the module was measured so (its 258 functions do not change singly);
+- the line `src/sce/` (line 211): no byte says either way (0 of 124 functions change). It was measured with `-g` too;
+  leaving it as it is claims nothing. It is left.
+- the comment on `src/game/` (line 31 on): one sentence, "-g since D135: the region was built with debug information,
+  which four of 3.7.1's passes read as code (a dead copy, an emptied block, the source order, the interleave count)."
+
+With it, in one commit: the three rows' forms above, and the rows gained: four in main's
+sources (lines in `x1942/t/newrows.txt`), eight more with tree c's units. The source and flag edits are
+`x1942/install.patch` (`git apply --check` passes at 49a29d15). No compiler change, no patch.
+
+**Costs.** `module.lto.bc` 91 MB for 25, `module.o` 112 MB for 24, the game's build directory 1.4 GB for 0.6. One latent
+point in `tools/game_module.py:427` (untaken_uses): it reads every textual IR line that names the variable, and a unit
+that defines an untaken variable would name it on a `!DIGlobalVariable` line; none does today (the four are only
+declared), so nothing is refused now; the mirror ran with `and not line.startswith("!")` added there.
+
+**Trigger to revisit.** A row no native form of which is equal under `-g` and which is equal without it; or a base site
+of mechanism 6 with the form that only a line without debug values gives.

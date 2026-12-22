@@ -31,9 +31,7 @@ static inline HksObject nextNode(const HksTable *table, const HksNode *from, Hks
  * written to `key`; nil past the last entry */
 HksObject FUN_00dbdc20(HksTable *table, HksObject *key)
 {
-    unsigned i = 0;
-    if (key->type & 0xf)
-        i = static_cast<int>(key->value.number);
+    unsigned i = key->type & 0xf ? static_cast<int>(key->value.number) : 0;
     for (; i < table->arraySize; ++i)
         if (table->array[i].type & 0xf)
             break;

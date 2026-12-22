@@ -23,15 +23,22 @@ static inline const Name &tailSupportName()
  * of the static is read before the release and compared after it (`cmp
  * ebx, r14d` at 0x1b07ac); under `count >= 2 &&` the comparison is a phi
  * of the condition and is made before the release. */
+/* derived name: the speed the call sets: the third when the second
+ * argument names it, else the first */
+static inline int speedSlot(lua_State *state, int count)
+{
+    if (count < 2)
+        return 0;
+    if (nameArgument(state, 2) == tailSupportName())
+        return 2;
+    return 0;
+}
+
 int FUN_001b0680(lua_State *state) /* derived name */
 {
     const int count = argumentCount(state);
     const float speed = toNumber(state, 1);
-    int slot = 0;
-    if (count >= 2) {
-        if (nameArgument(state, 2) == tailSupportName())
-            slot = 2;
-    }
+    const int slot = speedSlot(state, count);
     D_57c9390->setSpeed(slot, speed);
     return 0;
 }

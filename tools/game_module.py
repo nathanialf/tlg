@@ -424,7 +424,7 @@ def untaken_uses(units: list[Unit], name: str) -> list[tuple[str, str]]:
     out = []
     for u in units:
         for line in u.path.read_text().splitlines():
-            if re.search(q + r"\b", line) and not ok.match(line):
+            if re.search(q + r"\b", line) and not line.startswith("!") and not ok.match(line):
                 out.append((u.tu, line.strip()))
     return out
 

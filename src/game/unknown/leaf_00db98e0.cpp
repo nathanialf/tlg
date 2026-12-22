@@ -56,10 +56,12 @@ HksObject FUN_00db98e0(HksTable *table, HksObject *key)
 {
     if ((key->type & 0xf) == 0 || inArrayPart(table, key))
         return FUN_00dbdc20(table, key);
-    HksObject result;
-    result.type = 0;
-    result.value.pointer = 0;
-    if (const HksNode *node = FUN_00dbd610(table, key))
-        result = nextNode(table, node + 1, key);
-    return result;
+    const HksNode *node = FUN_00dbd610(table, key);
+    if (!node) {
+        HksObject result;
+        result.type = 0;
+        result.value.pointer = 0;
+        return result;
+    }
+    return nextNode(table, node + 1, key);
 }
