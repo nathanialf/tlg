@@ -1,6 +1,11 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_object016d2178.h"
 
+/* The class has no virtual of its own, so its vtable and its implicit
+ * destructor come out here with the constructor: FUN_013b4d70 the body, the
+ * members released last first; FUN_013b4d40 (slot 0) a jump to it and
+ * FUN_013b4d50 (slot 1) the deleting one. */
+
 /* FUN_00d0df00: the constructor: the scene node's (0xc55320), the members
  * in order (each array reads the thread's heap for its owner's index, the
  * reference at +0x4b0 cleared with the first table's bytes in one call),

@@ -1125,7 +1125,7 @@ _ZTV14Object016c7348 0x16c7348 Object016c7348 derived ctor FUN_0029b9c0 # stored
 _ZTV14Object016c7528 0x16c7528 Object016c7528 derived ctor FUN_003387b0 # stored by FUN_003387b0 FUN_0039de50
 _ZTV14Object016c7540 0x16c7540 Object016c7540 derived ctor FUN_0033b1d0 # stored by FUN_0033b1d0 FUN_003eadc0
 _ZTV14Object016c7560 0x16c7560 Object016c7560 derived ctor FUN_0033e000 # stored by FUN_0033e000 FUN_0134cb30
-_ZTV14Object016c76a0 0x16c76a0 Object016c76a0 derived ctor FUN_003518e0 # stored by FUN_003518e0 FUN_0134dc10 FUN_0134dd20
+_ZTV21CondorCmnPathSpchkVol 0x16c76a0 CondorCmnPathSpchkVol derived ctor FUN_003518e0 # stored by FUN_003518e0 FUN_0134dc10 FUN_0134dd20
 _ZTV14Object016c77b8 0x16c77b8 Object016c77b8 derived ctor FUN_006180c0 # stored by FUN_006180c0 FUN_006187d0
 _ZTV13ControllerExt 0x16c7810 ControllerExt derived ctor FUN_0069b4c0 # stored by FUN_0069b4c0 FUN_006e1270 FUN_006e1350
 _ZTV21RagdollNodeConstraint 0x16c7880 RagdollNodeConstraint derived ctor FUN_007a7110 # stored by FUN_007a7110 FUN_007a7960

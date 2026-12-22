@@ -1,4 +1,6 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include <float.h>
+
 #include "tlg_game_mover0059d4e0.h"
 #include "tlg_game_front0042da30.h"
 #include "tlg_game_object0136a700.h"
@@ -92,4 +94,33 @@ float FUN_00751a30(const Heading00751a30 *from, int index) /* derived name */
     FUN_0134ab60(&angles, &turned);
     const float heading = angles.y >= 0.0f ? angles.y : angles.y + 360.0f;
     return heading < 0.0f ? 0.0f : (heading < 360.0f ? heading : 360.0f);
+}
+
+/* the references' emptying is compiled once, in its own unit (leaf_0134f620.cpp) */
+extern template void Array05943280<Ref00503fb0<Object016b9108>>::clear(unsigned);
+
+/* derived name: FUN_0136a700: the records reset, the points the w axis and
+ * the arrays emptied */
+void Object0136a700::reset()
+{
+    record0.reset();
+    recordC0.reset();
+    wall.clearDetection();
+    wall.point90 = VECTOR_W;
+    wall.impulseRawMS = VECTOR_W;
+    wall.impulseAppliedMS = VECTOR_W;
+    collider.reset();
+    captureCollider.reset();
+    impactor.reset();
+    volume.directionIsDetect = 0;
+    volume.directionAngle = 0.0f;
+    volume.crouchIsDetect = 0;
+    volume.crouchAngle = 0.0f;
+    volume.aimIsDetect = 0;
+    volume.point20 = VECTOR_W;
+    volume.aimBias = 0.0f;
+    volume.nearestSensor = 0;
+    volume.nearestSensorDistance = FLT_MAX;
+    held538.clear(0);
+    names550.clear(0);
 }

@@ -139,3 +139,74 @@ void Record01361d60::reset()
     distance118 = FLT_MAX;
     indices11c = Indices01361d60(0, -1);
 }
+
+/* derived name: the ground's record built: its members, the name of the type
+ * looked for, the reset and the two free points and the int restart() sets
+ * too (0x13613c0 to 0x1361435) */
+inline Record01364830::Record01364830() : continuationDirectionTime(0.0f)
+{
+    rigidBodyObjectType = Name("RigidBodyObjectType", false);
+    reset();
+    point40 = VECTOR_W;
+    point50 = VECTOR_W;
+    unknown1e8 = 0;
+}
+
+inline WallSensor::WallSensor()
+{
+    clearDetection();
+    point90 = VECTOR_W;
+    impulseRawMS = VECTOR_W;
+    impulseAppliedMS = VECTOR_W;
+}
+
+inline VolumeSensor::VolumeSensor()
+{
+    directionIsDetect = 0;
+    directionAngle = 0.0f;
+    crouchIsDetect = 0;
+    crouchAngle = 0.0f;
+    aimIsDetect = 0;
+    point20 = VECTOR_W;
+    aimBias = 0.0f;
+    nearestSensor = 0;
+    nearestSensorDistance = FLT_MAX;
+}
+
+/* FUN_01360fd0: the seven records built and reset one after the other, the
+ * arrays empty, then the whole reset once more */
+Object0136a700::Object0136a700()
+{
+    restart();
+}
+
+/* derived name: FUN_01364e80, FUN_0136a700's reset (func_00751590.cpp) with
+ * the second record's two free points and its int set besides, and the two
+ * arrays emptied with their blocks kept (no capacity test after the counts'
+ * clearing, 0x13651cf and 0x1365235) */
+void Object0136a700::restart()
+{
+    record0.reset();
+    recordC0.reset();
+    recordC0.point40 = VECTOR_W;
+    recordC0.point50 = VECTOR_W;
+    recordC0.unknown1e8 = 0;
+    wall.clearDetection();
+    wall.point90 = VECTOR_W;
+    wall.impulseRawMS = VECTOR_W;
+    wall.impulseAppliedMS = VECTOR_W;
+    collider.reset();
+    captureCollider.reset();
+    impactor.reset();
+    volume.directionIsDetect = 0;
+    volume.directionAngle = 0.0f;
+    volume.crouchIsDetect = 0;
+    volume.crouchAngle = 0.0f;
+    volume.aimIsDetect = 0;
+    volume.point20 = VECTOR_W;
+    volume.aimBias = 0.0f;
+    volume.nearestSensor = 0;
+    volume.nearestSensorDistance = FLT_MAX;
+    held538.removeAll();
+    names550.removeAll();
+}

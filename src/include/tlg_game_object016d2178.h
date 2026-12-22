@@ -32,20 +32,21 @@ struct Entry016d2178 { /* derived name */
  * (+0x240), parentIndices (+0x260), Constraint (+0x278),
  * constraintDataIndices (+0x290), enforceBones (+0x2a8) and
  * excludeEnforceBoneNames (+0x2c0); those names are facts, every other name
- * here is derived. The elements are typed by the destructor: references
- * released one by one at +0x240, the root's references at +0x278 (0x134f620),
- * names at +0x2c0, the other arrays' blocks given back with no element
- * destructor (their elements not traced where the registration does not
- * say). */
+ * here is derived. The destructor is implicit: its three bodies (FUN_013b4d70,
+ * the jump to it at 0x13b4d40 and the deleting one at 0x13b4d50, slots 0 and
+ * 1) come from the constructor's unit, which emits the vtable. The elements
+ * are typed by it: references to RdNodes at +0x240, a type no other array
+ * has (their release in line, 0x13b5492, where every array of the root's
+ * references calls 0x134f620), the root's references at +0x278, names at
+ * +0x2c0, the other arrays' blocks given back with no element destructor
+ * (their elements not traced where the registration does not say). */
 class Object016d2178 : public Object016b85e0 /* derived name */
 {
   public:
     Object016d2178(const Name &name); /* FUN_00d0df00, leaf_00d0df00.cpp */
-    virtual ~Object016d2178();        /* FUN_013b4d70, not written */
 
-    /* the registered RdNode array (+0x240): each a counted reference to an
-     * RdNode */
-    const Array01343a80<Ref00503fb0<Object016b9108>> &rdNodes() const /* derived name */
+    /* the registered RdNode array (+0x240) */
+    const Array01343a80<Ref00503fb0<class RdNode>> &rdNodes() const /* derived name */
     {
         return RdNode;
     }
@@ -53,7 +54,7 @@ class Object016d2178 : public Object016b85e0 /* derived name */
     int active; /* +0x238: tested by RagdollConstraintController's slot 10 (0x7acfae) */
 
   private:
-    Array01343a80<Ref00503fb0<Object016b9108>> RdNode;     /* +0x240 */
+    Array01343a80<Ref00503fb0<class RdNode>> RdNode;       /* +0x240 */
     Ref00503fb0<Object016b9108> held258;                   /* +0x258 */
     Array01343a80<int> parentIndices;                      /* +0x260 */
     Array01343a80<Ref00503fb0<Object016b9108>> Constraint; /* +0x278 */

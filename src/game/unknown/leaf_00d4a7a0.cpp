@@ -106,7 +106,7 @@ void FUN_00d4a7a0(Model0148a5e0 *model, const Object016d2178 *ragdoll, Lists013b
         boneNames.at(i) = joint->name210;
     }
 
-    const Array01343a80<Ref00503fb0<Object016b9108>> &nodes = ragdoll->rdNodes();
+    const Array01343a80<Ref00503fb0<RdNode>> &nodes = ragdoll->rdNodes();
     Array01343a80<int> nodeBones;
     Array01343a80<int> nodeParents;
     Array01343a80<Name> nodeNames;
@@ -115,7 +115,7 @@ void FUN_00d4a7a0(Model0148a5e0 *model, const Object016d2178 *ragdoll, Lists013b
     nodeParents[0] = -1;
     nodeNames.setSize(nodes.size());
     for (unsigned i = 0; i < nodes.size(); ++i) {
-        const RdNode *node = static_cast<const RdNode *>(nodes.at(i).get());
+        const RdNode *node = nodes.at(i).get();
         nodeBones.at(i) = skeleton.jointIndex(node->boneName);
         nodeNames.at(i) = node->boneName;
     }
