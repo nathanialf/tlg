@@ -5,9 +5,7 @@
 #include "tlg_game_transform00c587f0.h"
 #include "tlg_game_view01336680.h"
 
-/* derived names: the scene node's walks (leaf_00c56950.cpp's under its own
- * model; FUN_00c569b0 as leaf_0092c9d0.cpp declares it) */
-int FUN_00c56950(Object016b85e0 *node);            /* derived name */
+/* derived names: the scene node's walk, as leaf_0092c9d0.cpp declares it */
 int FUN_00c569b0(Object016b85e0 *node, int value); /* derived name */
 
 /* derived name: a float's bits */

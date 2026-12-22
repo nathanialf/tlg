@@ -2,9 +2,6 @@
 #include "tlg_game_creation.h"
 #include "tlg_game_object016b85e0.h"
 
-int FUN_01351240(Array05943280<Ref00503fb0<Object016b9108>> *children,
-                 int index); /* derived name */
-
 /* derived names: the node's components and children brought in line with it
  * when bit 3 of its flags is set (0xc55082), the bit cleared at the end
  * (0xc552ef). Under the node's lock taken as the writer (0xc5508d..0xc5514c),
@@ -51,7 +48,7 @@ void FUN_00c55060(Object016b85e0 *node)
                 continue;
             }
         }
-        FUN_01351240(&node->children, i);
+        node->children.removeSwap(i);
     }
     for (unsigned i = 0; i < node->children.size(); ++i)
         node->children.at(i)->index = i;

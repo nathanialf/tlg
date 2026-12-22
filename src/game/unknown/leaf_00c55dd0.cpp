@@ -4,11 +4,8 @@
 #include "tlg_game_object016b85e0.h"
 #include "tlg_game_transform00c587f0.h"
 
-int FUN_01351240(Array05943280<Ref00503fb0<Object016b9108>> *children,
-                 int index);                       /* derived name */
 void FUN_00c56590(Object016b85e0 *node);           /* derived name */
 void FUN_00c56780(Object016b85e0 *node);           /* derived name */
-int FUN_00c56950(Object016b85e0 *node);            /* derived name */
 int FUN_00c569b0(Object016b85e0 *node, int value); /* derived name */
 
 /* derived names: a node given another parent (null: none), under the
@@ -32,7 +29,7 @@ void FUN_00c55dd0(Object016b85e0 *node, Object016b85e0 *parent, int flags) /* de
     if (old) {
         old->flags |= 2;
         const int index = node->index;
-        if (FUN_01351240(&old->children, index))
+        if (old->children.removeSwap(index))
             old->children.at(index)->index = index;
     }
     if (parent) {

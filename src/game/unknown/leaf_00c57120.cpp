@@ -14,8 +14,6 @@
  * index -1 from its constructor). */
 
 void FUN_00c56780(Object016b85e0 *node); /* derived name */
-int FUN_01351240(Array05943280<Ref00503fb0<Object016b9108>> *children,
-                 int index); /* derived name */
 
 void FUN_00c57120(Object016b85e0 *self) /* derived name */
 {
@@ -25,7 +23,7 @@ void FUN_00c57120(Object016b85e0 *self) /* derived name */
         FUN_00c56780(self);
         parent->flags |= 2;
         int index = self->index;
-        if (FUN_01351240(&parent->children, index))
+        if (parent->children.removeSwap(index))
             parent->children.at(index)->index = index;
         self->parent = 0;
         self->index = -1;

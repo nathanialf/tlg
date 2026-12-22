@@ -53,11 +53,11 @@ class Object016a7ea8 : public Object016b85e0 /* derived name */
   public:
     Object016a7ea8(const Name &name); /* 0x2ae3c0, its row named after it (D15) */
     virtual ~Object016a7ea8();
-    /* slot 7, FUN_002af320, and slot 8, FUN_002af5f0 (leaf_002af5f0.cpp): the
+    /* slot 8, FUN_002af320, and slot 9, FUN_002af5f0 (leaf_002af5f0.cpp): the
      * volume entered in the volume entity it is a child of, and taken out
      * again */
-    virtual void FUN_00c59010();
     virtual void slot8(); /* derived name */
+    virtual void slot9(); /* derived name */
 
     /* the marker's events "Marker.%s.enter" and "Marker.%s.leave" for the
      * name at +0x29c linked to the reference (FUN_00c633b0), the name kept

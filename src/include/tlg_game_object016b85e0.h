@@ -74,9 +74,9 @@ class Object016b85e0 : public Object016b9108 /* derived name */
      * the world's write lock (FUN_00b44ec0, FUN_00b45280) */
     virtual void addChild(Object016b9108 *child);    /* derived name; FUN_00c573b0 */
     virtual void removeChild(Object016b9108 *child); /* derived name; FUN_00c575d0 */
-    virtual void FUN_00c59010();                     /* slot 7 (D15) */
-    virtual void slot8();                            /* derived name; 0x1af750 */
-    virtual void slot9();                            /* derived name; 0x1af750 */
+    virtual int FUN_00c59010(); /* slot 7 (D15): 1 or 0 (0xc59ec9), added up by FUN_00c56950 */
+    virtual void slot8();       /* derived name; 0x1af750 */
+    virtual void slot9();       /* derived name; 0x1af750 */
 
     /* the component at a signed index (`movsxd` at each use under an unsigned
      * counter: 0x9f54b0, 0x5065f0) */
@@ -332,5 +332,9 @@ void FUN_00c57c10(Object016b85e0 *node, const Float4A *point);
  * (0xab1ccb, 0xe6d3b9), which it reads aligned (`vmovaps xmm0, [rsi]` at
  * 0xc5817e). The one declaration of it. */
 void FUN_00c57f00(Object016b85e0 *node, const Float4A *rotation);
+
+/* derived name: slot 7 run on the node and on every node under it; the sum
+ * of what each returned (leaf_00c56950.cpp) */
+int FUN_00c56950(Object016b85e0 *node);
 
 #endif

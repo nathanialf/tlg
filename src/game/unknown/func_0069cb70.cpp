@@ -1,5 +1,6 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_types.h"
+#include "tlg_game_object016b85e0.h"
 #include "tlg_game_readlock.h"
 #include "tlg_sce_kernel.h"
 #include <functional>
@@ -36,15 +37,12 @@ struct Target0069d410 { /* derived name */
     int unknown194; /* +0x194 */
 };
 
-class Node00c56950; /* derived name: leaf_00c56950.cpp */
-
 struct Arg0069d410 { /* derived name */
     u8 unknown0[8];
-    Target0069d410 *unknown8; /* +0x8 */
-    Node00c56950 *unknown10;  /* +0x10 */
+    Target0069d410 *unknown8;  /* +0x8 */
+    Object016b85e0 *unknown10; /* +0x10 */
 };
 
-int FUN_00c56950(Node00c56950 *node);     /* derived name */
 void FUN_00d501d0(Target0069d410 *, int); /* derived name */
 
 /* the 0x50-byte object (its vtable's row in config/vtables.derived.base.txt
@@ -73,7 +71,7 @@ Object013606c0::~Object013606c0() {}
 void FUN_0069cb70(Object013606c0 *task) /* derived name */
 {
     task->callback = std::function<void(Arg0069d410 &)>([](Arg0069d410 &arg) {
-        Node00c56950 *record = arg.unknown10;
+        Object016b85e0 *record = arg.unknown10;
         Lock0069d410 *lock = D_5938c40->unknown108;
         if (scePthreadSelf() != lock->owner)
             FUN_01331c10(&lock->readers);

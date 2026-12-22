@@ -479,14 +479,24 @@ inline T *findNamed(const Name &name, const Type00503fb0 *type) /* derived name 
  * (0x8eba90: each own-type match threaded past the test of the found
  * object) */
 template <class T>
-inline T *findNamedInLine(const Name &name, const Type00503fb0 *type) /* derived name */
+inline Object016b9108 *findRootNamedInLine(const Name &name,
+                                           const Type00503fb0 *type) /* derived name */
 {
     if (type) {
         T *object = static_cast<T *>(D_17ac870[name.index].record18);
         if (object && ((object->flags16 & 4) || D_16dc098))
-            return static_cast<T *>(kindOfInLine(object, type));
+            return kindOfInLine(object, type);
     }
     return 0;
+}
+
+/* the same as the class the caller asks for, as findNamed: the whole
+ * lookup's result is converted (the nulls and the walk's two hits meet in
+ * one test of it, 0xc588c8) */
+template <class T>
+inline T *findNamedInLine(const Name &name, const Type00503fb0 *type) /* derived name */
+{
+    return static_cast<T *>(findRootNamedInLine<T>(name, type));
 }
 
 /* the same for an object whose type is `type` itself, its parents not

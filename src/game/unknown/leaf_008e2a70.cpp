@@ -1,6 +1,6 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_array01343a80.h"
-#include "tlg_game_value01351240.h"
+#include "tlg_game_node.h"
 
 /* derived names: an object with a locked array of references another thread
  * may replace at +0x30 (its spin lock at +0x44); FUN_008e2a70 finds the
@@ -9,13 +9,10 @@
  * FUN_00c57120 calls it). The class is not traced. */
 struct Object008e2a70 { /* derived name */
     u8 unknown0[0x30];
-    Array01343a80<AtomicRef0045c470<Value01351240>> references; /* +0x30 */
+    Array01343a80<Ref00503fb0<Object016b9108>> references; /* +0x30 */
 };
 
-int FUN_01351240(Array05943280<AtomicRef0045c470<Value01351240>> *array,
-                 int index); /* derived name */
-
-void FUN_008e2a70(Object008e2a70 *self, Value01351240 *value) /* derived name */
+void FUN_008e2a70(Object008e2a70 *self, Object016b9108 *value) /* derived name */
 {
     self->references.lock.lock();
     int index = -1;
@@ -26,6 +23,6 @@ void FUN_008e2a70(Object008e2a70 *self, Value01351240 *value) /* derived name */
         }
     }
     if (index >= 0)
-        FUN_01351240(&self->references, index);
+        self->references.removeSwap(index);
     self->references.lock.unlock();
 }
