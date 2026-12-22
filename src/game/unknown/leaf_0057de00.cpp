@@ -45,8 +45,7 @@ void CustomAnimationClip::slot8()
  * unknown. */
 int CustomAnimationClip::slot9(Object016b85e0 *node)
 {
-    Object016c7fb0 *bound = dataBind.get();
-    const int uses = bound ? bound->unknown8c : 0;
+    const int uses = dataBindUses();
     const bool same = boundName == animName;
     if (uses > 0) {
         const bool rebind = node && !same;

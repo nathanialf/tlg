@@ -107,6 +107,14 @@ class AnimationClip : public BhvNode
      * the unit's loops were rotated) */
     Object016c7fb0 *getDataBind() const; /* derived name */
 
+    /* the count at +0x8c of the data bind held, 0 for none: both slot 9s
+     * begin with it (0xbe0c54 to 0xbe0c6c, 0x57de11 to 0x57de2f) */
+    int dataBindUses() const /* derived name */
+    {
+        const Object016c7fb0 *bound = dataBind.get();
+        return bound ? bound->unknown8c : 0;
+    }
+
     Name animName; /* +0x28 */
     /* +0x2c: not registered: the name the data bind at +0x60 was found
      * for (slot 9), released by the destructor */
