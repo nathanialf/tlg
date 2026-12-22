@@ -7,7 +7,7 @@
 /* derived name: the type slot 8 looks for among the node's components */
 extern Type00503fb0 *D_5948180;
 
-/* derived names: the object of kind 6 (+0xb0) the reference at +0x68 may
+/* derived names: the shape of type 6 (+0xb0) the reference at +0x68 may
  * hold: a table at +0xc8 whose entries (0x40 bytes each, at +0x70) it
  * indexes by its +0xd4 */
 struct Entry00cf5530 { /* derived name */
@@ -21,15 +21,12 @@ struct Table00cf5530 { /* derived name */
     Entry00cf5530 *entries; /* +0x70 */
 };
 
-class Source00cf5530 : public Object016b9108 /* derived name */
+class PhysicsShapeRawMesh : public PhysicsShape
 {
   public:
-    u8 unknown24[0x8c];
-    int kind; /* +0xb0 */
-    u8 unknownb4[0x14];
-    Table00cf5530 *table; /* +0xc8 */
-    u8 unknownd0[0x4];
-    unsigned index; /* +0xd4 */
+    Table00cf5530 *PhysicsMeshBuffer; /* +0xc8: "PhysicsMeshBuffer" */
+    int meshIndex;                    /* +0xd0: "meshIndex" */
+    unsigned physicsShapeIndex;       /* +0xd4: "physicsShapeIndex" */
 };
 
 /* derived name (leaf_00cf5b00.cpp): the int by reference: the caller keeps
@@ -74,15 +71,15 @@ void RigidBodyExt::slot8()
 void RigidBodyExt::FUN_001af750()
 {
     PhysicsExt::FUN_001af750();
-    Source00cf5530 *source = static_cast<Source00cf5530 *>(PhysicsShape.get());
-    if (source && source->kind == 6 && (volumeFlags & 0x20)) {
-        Entry00cf5530 *entries = source->table->entries;
+    PhysicsShapeRawMesh *source = static_cast<PhysicsShapeRawMesh *>(PhysicsShape.get());
+    if (source && source->shapeType == 6 && (volumeFlags & 0x20)) {
+        Entry00cf5530 *entries = source->PhysicsMeshBuffer->entries;
         if (!entries) {
             clearPhysicsShape();
             setActive(0);
             return;
         }
-        setSelfFilter(entries[source->index].value);
+        setSelfFilter(entries[source->physicsShapeIndex].value);
     }
     Object016b85e0 *node = this->node;
     originalPosition = node->position;

@@ -5,6 +5,7 @@
 #ifndef TLG_GAME_FADEPARAM013F9CA0_H
 #define TLG_GAME_FADEPARAM013F9CA0_H
 
+#include "tlg_game_object016c7fb0.h"
 #include "tlg_types.h"
 
 /* derived name: four floats copied as one block (an unaligned 16-byte copy
@@ -60,6 +61,15 @@ struct ParamElement013f9ca0 { /* derived name */
     int id;     /* +0x1c */
 };
 
+struct LayerPose013fd770; /* derived name (tlg_game_layerposer013fcfd0.h) */
+
+/* derived names: a layer of the elements' owner, 0xa8 bytes, its pose first
+ * (FUN_013fd770 reads the fifth's: `mov rdi, [rdi+0x2a0]` at 0x13fd885) */
+struct ParamLayer013fd770 {        /* derived name */
+    const LayerPose013fd770 *pose; /* +0x0 */
+    u8 unknown8[0xa0];
+};
+
 /* derived names: the elements an owner holds at its +0x28 */
 struct ParamElementSet013f9ca0 { /* derived name */
 
@@ -79,7 +89,10 @@ struct ParamElementSet013f9ca0 { /* derived name */
         return found ? found : &own;
     }
 
-    u8 unknown0[0x148];
+    u8 unknown0[0xf8];
+    ParamLayer013fd770 *layers; /* +0xf8 */
+    unsigned layerCount; /* +0x100: compared unsigned (`cmp [rbx+0x100], 5; jb`, 0x13fd871) */
+    u8 unknown104[0x44];
     ParamElement013f9ca0 own; /* +0x148 */
     u8 unknown168[0x8];
     ParamElement013f9ca0 **elements; /* +0x170 */
@@ -92,26 +105,36 @@ struct ParamOwner013f9ca0 { /* derived name */
     ParamElementSet013f9ca0 *set; /* +0x28 */
 };
 
+/* derived name: a value of any of a record's kinds written at an address */
+template <class Value> inline void setParam(u64 address, const Value &value)
+{
+    *reinterpret_cast<Value *>(address) = value;
+}
+
 /* derived name: the record's value written at its offset from the address
  * `base` (an integer sum: the base's `[offset + base]` operand order, which
- * a pointer's subscript gives the other way round, FUN_01474b40) */
+ * a pointer's subscript gives the other way round, FUN_01474b40). The
+ * address is made before the value is read: the int cases then share the
+ * store alone, which merges only where the last falls through to the next
+ * record (0x13f9df5; the three at 0x13f9da7, 0x13f9db3 and 0x13f9dbf stay
+ * apart) */
 inline void writeParam(const ParamRecord013f9ca0 &record, u64 base)
 {
     switch (record.kind) {
     case 0:
-        *reinterpret_cast<ParamValue4 *>(base + record.offset) = record.value30;
+        setParam(base + record.offset, record.value30);
         break;
     case 1:
-        *reinterpret_cast<ParamValue4 *>(base + record.offset) = record.value40;
+        setParam(base + record.offset, record.value40);
         break;
     case 2:
-        *reinterpret_cast<int *>(base + record.offset) = record.value50;
+        setParam(base + record.offset, record.value50);
         break;
     case 3:
-        *reinterpret_cast<int *>(base + record.offset) = record.value54;
+        setParam(base + record.offset, record.value54);
         break;
     case 4:
-        *reinterpret_cast<int *>(base + record.offset) = record.value58;
+        setParam(base + record.offset, record.value58);
         break;
     }
 }
@@ -127,13 +150,6 @@ inline ParamElement013f9ca0 *findParamElement(ParamOwner013f9ca0 *owner, const i
     }
     return 0;
 }
-
-/* derived names: a clip's frames: the count at +0x94 (the clip's last frame
- * when it names none) */
-struct ClipFrames013fa6f0 { /* derived name */
-    u8 unknown0[0x94];
-    int count; /* +0x94 */
-};
 
 /* derived name: a clip played on a time (FUN_013fa6f0 and its copies): the
  * object a body's slots refer to (tlg_game_mover0059d4e0.h: FUN_0059cc80
@@ -163,6 +179,14 @@ struct ClipTime013fa6f0 { /* derived name */
 
     ClipTime013fa6f0(float time, float frame) : time(time), frame(frame) {}
 
+    /* the frame written on its own, after the time (0x59cfea, then
+     * 0x59d006): through a reference, so the choice against zero is made on
+     * the word copied */
+    void setFrame(const float &value) /* derived name */
+    {
+        frame = value;
+    }
+
     float time;
     float frame;
 };
@@ -174,7 +198,7 @@ struct ClipPosition013fa6f0 { /* derived name */
 
     ClipPosition013fa6f0() : at(-1.0f) {}
 
-    ClipFrames013fa6f0 *frames;
+    Object016c7fb0 *frames;
     u8 *unknown8;
     ClipTime013fa6f0 at;
 };

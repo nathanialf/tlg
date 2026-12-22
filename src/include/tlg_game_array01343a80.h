@@ -98,8 +98,26 @@ template <class T> class Array01343a80 : public Array05943280<T> /* derived name
         return *this;
     }
 
+    /* takes the element at `index` out of an array of references without
+     * keeping the order, as RefArray0134f620's below, over the array's own
+     * element: out of line (0x8298d0, called at 0x829794 and 0x828f2f on the
+     * graphs' array, whose destructor stands in line at 0x8270a8: not the
+     * typed layer's shared one) */
+    void removeUnordered(unsigned index); /* derived name */
+
     Lock059458a4 lock; /* +0x14 */
 };
+
+template <class T> void Array01343a80<T>::removeUnordered(unsigned index)
+{
+    unsigned last = this->count - 1;
+    if (index < last) {
+        T &element = this->data[index];
+        element = this->data[last];
+    }
+    this->data[this->count - 1].release();
+    --this->count;
+}
 
 /* derived name: an array reset to its own capacity with the same lock in
  * its tail at +0x14, a store of its own after the owner's index, never
@@ -141,9 +159,19 @@ class RefArray0134f620 : public Array01343a80<Ref00503fb0<Object016b9108>> /* de
 {
   public:
     void clear();
+    /* the shared array's clear(size) as the layer's own: held in line by
+     * FUN_002ae3c0, whose array of entities is made room for ten (0x2ae92f
+     * to 0x2aea55: `mov dword [r14+0x310], 0; cmp dword [r14+0x314], 0xa;
+     * je` after the releases) */
+    void clear(unsigned size);
     void setSize(unsigned size); /* derived name */
     template <class U> void push(const Ref00503fb0<U> &value);
     void removeUnordered(unsigned index); /* derived name */
+
+    /* appends the reference unless the array holds one to the same object
+     * (0xd6dd50 over the tasks, called four times: 0xd6ca3a, 0xd6caa1,
+     * 0xd6cc0a, 0xd6cc71) */
+    template <class U> void addUnique(const Ref00503fb0<U> &value); /* derived name */
 
     /* every reference dropped and the block given back, the array left
      * empty: the layer's own, like clear(), not the shared array's release()
@@ -151,6 +179,11 @@ class RefArray0134f620 : public Array01343a80<Ref00503fb0<Object016b9108>> /* de
      * The node's destructor holds it in line for both of its arrays
      * (0xc55550) with no copy of it left in the executable */
     void release(); /* derived name */
+
+    /* clear() with the block given back through the owner its header names:
+     * the layer's own, one copy for each element class (FUN_01332270 holds
+     * the volumes' in line, with the references of the root class) */
+    void clearOwned(); /* derived name */
 
     /* appends the references of another array of the layer: room made for
      * both counts first, the block reallocated through the owner its header
@@ -191,6 +224,32 @@ template <class T> void RefArray0134f620<T>::clear()
         capacity = 0;
         data = static_cast<Ref00503fb0<Object016b9108> *>(
             reallocateBlock(data, 0, alignof(Ref00503fb0<Object016b9108>), D_5943280[allocator]));
+    }
+}
+
+template <class T> void RefArray0134f620<T>::clearOwned()
+{
+    for (unsigned i = 0; i < count; ++i)
+        data[i].~Ref00503fb0();
+    count = 0;
+    if (capacity != 0) {
+        capacity = 0;
+        data = static_cast<Ref00503fb0<Object016b9108> *>(reallocateOwnedBlock(
+            data, 0, alignof(Ref00503fb0<Object016b9108>), D_5943280[allocator]));
+    }
+}
+
+template <class T> void RefArray0134f620<T>::clear(unsigned size)
+{
+    for (unsigned i = 0; i < count; ++i)
+        data[i].~Ref00503fb0();
+    count = 0;
+    if (capacity != size) {
+        capacity = size;
+        const unsigned bytes = size * sizeof(Ref00503fb0<Object016b9108>);
+        Owner05943280 *first = D_5943280[allocator];
+        data = static_cast<Ref00503fb0<Object016b9108> *>(
+            reallocateBlock(data, bytes, alignof(Ref00503fb0<Object016b9108>), first));
     }
 }
 
@@ -259,6 +318,19 @@ template <class T>
 template <class U>
 NOINLINE void RefArray0134f620<T>::push(const Ref00503fb0<U> &value)
 {
+    unsigned index = count++;
+    if (count > capacity)
+        grow(count);
+    new (&data[index]) Ref00503fb0<Object016b9108>(value);
+}
+
+template <class T>
+template <class U>
+void RefArray0134f620<T>::addUnique(const Ref00503fb0<U> &value)
+{
+    for (unsigned i = 0; i < count; ++i)
+        if (data[i].get() == value.get())
+            return;
     unsigned index = count++;
     if (count > capacity)
         grow(count);

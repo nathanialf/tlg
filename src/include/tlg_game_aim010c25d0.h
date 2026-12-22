@@ -18,9 +18,9 @@
 /* derived names: a bone's position and rotation (FUN_010c1ce0 copies the
  * first, FUN_010c25d0 the second, FUN_010c2a50 the third, each with two
  * aligned vector moves) */
-struct Bone010c25d0 { /* derived name */
-    Float4A position; /* +0x0 */
-    Float4A rotation; /* +0x10: a quaternion */
+struct Bone010c25d0 {  /* derived name */
+    Float4A position;  /* +0x0 */
+    Rotation rotation; /* +0x10: handed whole to FUN_0135b050 (0x10c1d7e) */
 
     /* derived name: the point an offset in the bone's frame reaches */
     Float4A pointAt(float x, float y, float z);
@@ -41,8 +41,11 @@ struct Limit010c25d0 { /* derived name */
 struct Settings010c25d0 { /* derived name */
     u8 unknown0[0xd8];
     Limit010c25d0 limits[3]; /* +0xd8 */
-    u8 unknown180[0x264 - 0x180];
+    Float4A directions[3];   /* +0x180: the first bone's, by the aimer's index */
+    u8 unknown1b0[0x264 - 0x1b0];
     float weights[3]; /* +0x264 */
+    u8 unknown270[0x528 - 0x270];
+    float unknown528; /* +0x528: the share the aim's direction moves by */
 };
 
 /* derived names: the offsets one bone is aimed by, at +0xe0 and +0x140 of
@@ -77,13 +80,46 @@ void FUN_00fbd0c0(Float4A *rotation, int axis, Turn00fbd0c0 *turn); /* derived n
 inline Float4A Bone010c25d0::pointAt(float x, float y, float z)
 {
     Float4A offset(x, y, z, 0.0f);
-    FUN_0134b990(&rotation, &offset);
+    FUN_0134b990(&rotation.xyzw, &offset);
     return Float4A(offset.x + position.x, offset.y + position.y, offset.z + position.z, 0.0f);
+}
+
+/* derived names: a point turned back by a rotation (leaf_0135b050.cpp); the
+ * value four limits give for a direction's angle about the x axis
+ * (leaf_013e8270.cpp) */
+Float4A *FUN_0135b050(const Rotation *rotation, Float4A *point);   /* derived name */
+float FUN_013e8270(const Float4 &direction, const Float4 &values); /* derived name */
+
+/* derived names: a direction taken into the rotation's frame, and out of
+ * it: turned in a local of the helper's own (both at [rbp-0x40], 0x10c1d5b
+ * and 0x10c211f), its four floats read back whole without the vector's
+ * alignment (`vmovdqu`, 0x10c1d83 and 0x10c2148) */
+inline Float4 turnedBack(const Rotation &rotation, const Float4Data &direction)
+{
+    Float4A point(direction);
+    const Float4Data &back = *FUN_0135b050(&rotation, &point);
+    return Float4(back);
+}
+
+inline Float4A turnedBy(const Rotation &rotation, const Float4 &direction)
+{
+    Float4A point(direction);
+    const Float4Data &reached = *FUN_0134b990(&rotation.xyzw, &point);
+    return Float4A(reached);
+}
+
+/* derived name: the angle the limits drawn in to a share of themselves give
+ * for a direction */
+inline float limitWithin(const Float4 &direction, const Float4 &limits, float share)
+{
+    const Float4 inner(limits.x * share, limits.y * share, limits.z * share, limits.w * share);
+    return FUN_013e8270(direction, inner);
 }
 
 class Aimer010c25d0 /* derived name */
 {
   public:
+    void aimBase();  /* derived name */
     void aimFirst(); /* derived name */
 
     u8 unknown0[0x10];
@@ -94,9 +130,14 @@ class Aimer010c25d0 /* derived name */
     Pose010c25d0 *source; /* +0x48 */
     u8 unknown50[0x64 - 0x50];
     int index; /* +0x64 */
-    u8 unknown68[0xc0 - 0x68];
-    float unknownc0; /* +0xc0 */
-    float unknownc4; /* +0xc4 */
+    u8 unknown68[0x70 - 0x68];
+    Float4A direction70; /* +0x70: the settings' direction of the index */
+    Float4A direction80; /* +0x80 */
+    Float4A direction90; /* +0x90: the direction aimed at, last the one reached */
+    u8 unknowna0[0xb0 - 0xa0];
+    Float4 limits;   /* +0xb0: the angles FUN_013e8270 blends */
+    float unknownc0; /* +0xc0: the direction's z */
+    float unknownc4; /* +0xc4: the direction's y */
     float lifts[2];  /* +0xc8 */
     u8 unknownd0[0xe0 - 0xd0];
     Aim010c25d0 aims[2]; /* +0xe0 */

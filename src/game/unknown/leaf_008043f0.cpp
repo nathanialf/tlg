@@ -25,40 +25,37 @@ extern const Type00503fb0 *D_58143e0; /* the type of CharacterControllerExt */
 /* derived name: whether a slot of `slots` is named `name`; the first such
  * slot is left in `slot` */
 static inline bool findSlot(const Array05943280<Ref00503fb0<Object016b9108>> &slots,
-                            const Name &name, Object016b9108 *&slot) /* derived name */
+                            const Name &name, Slot016ae1c0 *&slot) /* derived name */
 {
     for (unsigned i = 0; i < slots.size(); ++i) {
         if (slots.at(i).get()->name == name) {
-            slot = slots.at(i).get();
+            slot = Slot016ae1c0::of(slots.at(i).get());
             return true;
         }
     }
     return false;
 }
 
-// NONMATCHING: 593 bytes for 591 in a mini with func_00503fb0.cpp (isKindOf is the link's inline; round
-// 1342C, 3 compiles): the blocks and the branches are the base's (the second search runs only when the
-// first finds nothing, the found slot then tested); left: register assignment (this in r12 for r15, the
-// loops' counters and arrays swapped) and the reader count's address kept in r15 across FUN_01331c10 where
-// the base forms it again (`lock dec dword ptr [r12+0x30]`, 0x8044f8). Next: the node's live range over the
-// lock call (the base keeps the node, here the count's address)
+// NONMATCHING: 138/155 at size (591 bytes) in a mini with func_00503fb0.cpp and func_00c14bc0.cpp: left,
+// the two searches' registers only: the base finds the slot in rbx with the array in rdx and the counter in
+// edi / esi, the build finds it in rdx with the array in rsi and the counter in ebx / edi. The slot found as
+// its own class or as the root class gives the same code.
 void Object016ae1c0::FUN_008043f0(int index) /* derived name */
 {
-    if (Reference008043f0 *reference =
-            static_cast<Reference008043f0 *>(references348.at(index).get())) {
-        Object016b9108 *found;
-        if ((findSlot(table260->slotsd8, reference->slotName, found) ||
-             findSlot(slots298, reference->slotName, found)) &&
-            found) {
-            Slot016ae1c0 *slot = Slot016ae1c0::of(found);
-            if (Object016b85e0 *node = static_cast<Object016b85e0 *>(slot->unknown80.get())) {
+    if (Reference008043f0 *reference = references348.at(index)) {
+        Slot016ae1c0 *slot;
+        if ((findSlot(table260->DemoUseChara, reference->slotName, slot) ||
+             findSlot(slots298, reference->slotName, slot)) &&
+            slot) {
+            if (Object016b85e0 *node = slot->unknown80.get()) {
                 Component008043f0 *component = static_cast<Component008043f0 *>(
                     static_cast<Object016b9108 *>(node->component(D_57db090)));
                 if (component) {
-                    const int at = table260->entries550.find(component);
+                    Object016ae088 *table = table260;
+                    const int at = table->entries550.find(component);
                     if (at != -1) {
                         component->flags4d &= ~4;
-                        table260->entries550.removeAt(at);
+                        table->entries550.removeAt(at);
                     }
                 }
             }
@@ -71,24 +68,17 @@ void Object016ae1c0::FUN_008043f0(int index) /* derived name */
  * for in the table's list (null or not); with no entry there, its name and
  * the name of the node's component of the type D_58143e0 points to are
  * emptied (the node read again for the second search) */
-// NONMATCHING: 641 bytes for 657 in a mini with func_00503fb0.cpp (round 1347C, 2 compiles): the blocks,
-// both searches, the list's find and the two names' emptying are the base's; left FUN_008043f0's residual:
-// the first search's reader count address is kept across FUN_01331c10 and spilled (`mov [rbp-0x38],
-// rdi`, frame 0x18 for the base's 8) where the base keeps the node and forms `lock dec [r13+0x30]`
-// again (0x7f4d58; the second search does fold here), so every register after it is renamed. Next: why
-// the first unlock's address is the lock's value here (CodeGenPrepare does not sink an atomicrmw's
-// address in 3.7.1; the per-unit IR of the two searches compared)
-void Slot016ae1c0::FUN_007f4cd0(Table016ae1c0 *table)
+void Slot016ae1c0::FUN_007f4cd0(Object016ae088 *table)
 {
-    if (Object016b85e0 *node = static_cast<Object016b85e0 *>(unknown80.get())) {
+    if (Object016b85e0 *node = unknown80.get()) {
         if (table) {
             Component008043f0 *component = static_cast<Component008043f0 *>(
                 static_cast<Object016b9108 *>(node->component(D_57db090)));
             if (table->entries550.find(component) == -1) {
                 if (component)
                     component->name88 = Name();
-                CharacterControllerExt *other = static_cast<CharacterControllerExt *>(
-                    static_cast<Object016b85e0 *>(unknown80.get())->component(D_58143e0));
+                CharacterControllerExt *other =
+                    static_cast<CharacterControllerExt *>(unknown80.get()->component(D_58143e0));
                 if (other)
                     other->demoGraphName = Name();
             }

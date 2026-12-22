@@ -1,4 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_guide00b10ec0.h"
 #include "tlg_game_object058325c8.h"
 
 /* derived names: the flags at 0x583260c, 0x583260d and 0x583260e (direct
@@ -26,7 +27,7 @@ static bool D_583260e;
 // Measured: a 1-byte variable stored between cannot alias a 4-byte read
 // (BasicAA's object-size test) and GVN forwards it; declared extern with its
 // size unknown, stage 1 keeps the reload and the link's GVN forwards it.
-bool FUN_00b10510() /* derived name */
+bool Guide00b10ec0::FUN_00b10510() /* derived name */
 {
     const Object058325c8 *object = D_58325c8;
     if (object->unknown20a0 != 0) {
@@ -56,7 +57,7 @@ bool FUN_00b10510() /* derived name */
     return false;
 }
 
-bool FUN_00b10610() /* derived name */
+bool Guide00b10ec0::FUN_00b10610() /* derived name */
 {
     if (D_583260d) {
         const Object058325c8 *object = D_58325c8;
@@ -70,7 +71,7 @@ bool FUN_00b10610() /* derived name */
     return false;
 }
 
-bool FUN_00b10660() /* derived name */
+bool Guide00b10ec0::FUN_00b10660() /* derived name */
 {
     if (D_583260e) {
         const Object058325c8 *object = D_58325c8;

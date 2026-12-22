@@ -5,6 +5,7 @@
 #include "tlg_math.h"
 #include "tlg_game_array01343a80.h"
 #include "tlg_game_creation.h"
+#include "tlg_game_kindcollect.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object016b8d40.h"
 #include "tlg_game_object0134f620.h"
@@ -87,16 +88,20 @@ class Object016b8ea0 : public Object016b8d40 /* derived name */
 
     virtual ~Object016b8ea0();
 
+    /* slot 7, FUN_00caf450: the meshes under the node gathered again */
+    virtual void FUN_001af750();
+
   private:
     /* registered fields of "VertexCluster" (FUN_00cac080 at 0xcadbc3, 0x140
      * bytes, parent Modifier) */
-    u32 simFlags;                       /* +0x54 */
-    float simFadeLength;                /* +0x58 */
-    float simFadeDemoLength;            /* +0x5c */
-    float simFadeSpeed;                 /* +0x60 */
-    float simFadeValue;                 /* +0x64 */
-    Float4A simFadeCenter;              /* +0x70 */
-    Ref00503fb0<Object016b9108> held80; /* +0x80 */
+    u32 simFlags;            /* +0x54 */
+    float simFadeLength;     /* +0x58 */
+    float simFadeDemoLength; /* +0x5c */
+    float simFadeSpeed;      /* +0x60 */
+    float simFadeValue;      /* +0x64 */
+    Float4A simFadeCenter;   /* +0x70 */
+    /* +0x80: handed to every component of the node's tree (FUN_00caf450) */
+    Ref00503fb0<Object016b9108> held80;
     Ref00503fb0<Object016b9108> held88; /* +0x88: registered "StreamBuffer" */
     Ref00503fb0<Object016b9108> held90; /* +0x90: registered "StreamBuffer" */
     Ref00503fb0<Object016b9108> held98; /* +0x98: registered "StreamBuffer" */
@@ -107,7 +112,7 @@ class Object016b8ea0 : public Object016b8d40 /* derived name */
     Owned00cadd70 *owned;                    /* +0x100 */
     Ref00503fb0<Object016b9108> held108;     /* +0x108: registered "VertexClusterParam" */
     Array01343a80<Element00cadd70> centers;  /* +0x110 */
-    RefArray0134f620<Object016b9108> meshes; /* +0x128: registered "Mesh" */
+    RefArray0134f620<Object016d16a0> meshes; /* +0x128: registered "Mesh" */
 };
 
 static_assert(sizeof(Object016b8ea0) == 0x140, "Object016b8ea0");
@@ -131,6 +136,19 @@ Object016b8ea0::~Object016b8ea0()
     }
     blockF8 = -1;
     blockFC = -1;
+}
+
+/* derived name: slot 7 (0xcaf450): the object at +0x80, when there is one,
+ * set in every component of the node's tree, then the tree's meshes gathered
+ * into the array afresh, under its lock */
+void Object016b8ea0::FUN_001af750()
+{
+    if (held80.get())
+        FUN_01370670(node, FUN_00ca4360, held80.get());
+    meshes.lock.lock();
+    meshes.setSize(0);
+    FUN_013ad030(node, &meshes);
+    meshes.lock.unlock();
 }
 
 /* derived name: the type of Object016b8ea0 ("VertexCluster") */

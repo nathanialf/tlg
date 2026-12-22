@@ -5,7 +5,7 @@ extern const Name D_57d6b70; /* derived name */
 
 /* derived name: a soldier's bit cleared from a mask, the word exchanged until
  * no other thread changed it between the read and the exchange */
-static inline void clearBit(u64 *mask, int number)
+static inline void clearBit(volatile u64 *mask, int number)
 {
     const u64 bit = 1ull << (number & 31);
     s64 old;

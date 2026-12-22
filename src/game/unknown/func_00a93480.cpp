@@ -11,10 +11,6 @@
  * (0xa948e0, 0xa94ac0, 0xa94ca0, 0xa94da0, 0xa94e10). What reads them is not
  * traced. */
 
-// NONMATCHING: the file's initializer (FUN_00a93480) is equal in bytes, but it
-// registers the 10-name list's destructor (0xa94da0), a loop in the base that
-// the build unrolls (596 bytes against 99), so no row places it.
-
 extern const char D_15a6457[10];
 extern const char D_15a6461[28];
 extern const char D_15a647d[39];

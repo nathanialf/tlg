@@ -5,8 +5,8 @@
  * table (Lua's nilK, as sethvalue) */
 static int nilConstant(Object016bb0c0 *self)
 {
-    Constant016bb0c0 constant;
-    constant.object = self->functions.top->unknown10;
+    HksObject constant;
+    constant.value.pointer = self->functions.top->unknown10;
     constant.type = 5;
     return FUN_00da9130(self, &constant);
 }
@@ -14,8 +14,8 @@ static int nilConstant(Object016bb0c0 *self)
 /* derived name: the index of a boolean constant (Lua's boolK, as setbvalue) */
 static int boolConstant(Object016bb0c0 *self, int b)
 {
-    Constant016bb0c0 constant;
-    constant.boolean = b;
+    HksObject constant;
+    constant.value.boolean = b;
     constant.type = 1;
     return FUN_00da9130(self, &constant);
 }

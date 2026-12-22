@@ -91,8 +91,8 @@ int FUN_00c02870(DeviceOwner583950 *self, Node585ec0 *node) /* derived name */
         State00c02870 *state = new (slot) State00c02870;
         FUN_00bde500(node, state, &state->first, &state->second);
     }
-    Child585ec0 **end = node->children + static_cast<unsigned>(node->count);
-    for (Child585ec0 **child = node->children; child != end; ++child)
-        self->dispatch(reinterpret_cast<Node583950 *>(*child));
+    const Ref00503fb0<Child585ec0> *end = node->children + static_cast<unsigned>(node->count);
+    for (const Ref00503fb0<Child585ec0> *child = node->children; child != end; ++child)
+        self->dispatch(reinterpret_cast<Node583950 *>(child->get()));
     return 0;
 }

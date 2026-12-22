@@ -19,6 +19,8 @@ struct Triple00d0da20 { /* derived name */
 
     Triple00d0da20() {}
 
+    Triple00d0da20(float x_, float y_, float z_) : x(x_), y(y_), z(z_) {}
+
     Triple00d0da20(const Triple00d0da20 &o) : x(o.x), y(o.y), z(o.z) {}
 
     Triple00d0da20 &operator=(const Triple00d0da20 &o)

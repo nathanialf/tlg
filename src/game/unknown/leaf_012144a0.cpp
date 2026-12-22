@@ -1,15 +1,66 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_libc.h"
 #include "tlg_math.h"
+#include "tlg_types.h"
 
-/* FUN_00f530e0's text again (leaf_00f530e0.cpp): the base's copy at
- * 0x12144a0 calls its own copies of the three callees, 0x1215740 (of
- * 0xf53980), 0x1215830 (of 0xf526f0, leaf_01215830.cpp) and 0x1212f60 (of
- * 0xf51880), as each unit keeps its own. */
-int FUN_01215740(Float4A *point, float x, float y, float z, float originX, float originY,
-                 float originZ); /* derived name */
-int FUN_01215830(float px, float py, float pz, float ax, float ay, float az, float bx, float by,
-                 float bz, float cx, float cy, float cz); /* derived name */
+/* derived names: this unit's own copies of a point moved onto a plane and of
+ * the test for a point inside a triangle, and the nearest point of a
+ * triangle. FUN_00f530e0's unit (leaf_00f530e0.cpp) holds the same three
+ * bodies. */
+
+/* derived names: a point moved onto a plane, the plane's normal and a point
+ * on it given; the normal is normalized first by the reciprocal of its
+ * length. 0, the point untouched, when every lane of the normal is under
+ * 1e-10 in magnitude. The new point is built whole, then stored; its w is
+ * left as it is. Local to its unit (the base holds one copy per unit), the
+ * normal and the origin by reference: the link passes their lanes in xmm0 to
+ * xmm5. Never inlined (D106): its one call is a call (0x12145f3). */
+static NOINLINE int FUN_01215740(Float4A *point, const Float4A &normal,
+                                 const Float4A &origin) /* derived name */
+{
+    if (fabsf(normal.x) < 1e-10f && fabsf(normal.y) < 1e-10f && fabsf(normal.z) < 1e-10f)
+        return 0;
+    const float scale =
+        1.0f / sqrtf(normal.x * normal.x + normal.y * normal.y + normal.z * normal.z);
+    const float x = normal.x * scale;
+    const float y = normal.y * scale;
+    const float z = normal.z * scale;
+    const float d = -(point->x * x + point->y * y + point->z * z);
+    const float distance = (x * origin.x + y * origin.y + z * origin.z) + d;
+    const Float4A move(distance * x, distance * y, distance * z, 0.0f);
+    *point = Float4A(point->x + move.x, point->y + move.y, point->z + move.z, point->w);
+    return 1;
+}
+
+/* derived name: the dot product of two vectors' first three lanes. A
+ * function of its own: simplified there first, its sum starts from y's
+ * product (0x121591b, 0x1215947); the plain sum of the same three products
+ * starts from x's (86 of 88 instructions) */
+static inline float dot(const Float4A &a, const Float4A &b) /* derived name */
+{
+    return a.x * b.x + a.y * b.y + a.z * b.z;
+}
+
+/* derived names: whether a point lies inside the triangle (a, b, c). Local
+ * to its unit, the four by reference (the link passes their lanes: twelve
+ * floats, four of them on the stack). Never inlined (D106): its one call is
+ * a call (0x121466a). */
+static NOINLINE int FUN_01215830(const Float4A &point, const Float4A &a, const Float4A &b,
+                                 const Float4A &c) /* derived name */
+{
+    const Float4A v(b.x - a.x, b.y - a.y, b.z - a.z, 0.0f);
+    const Float4A u(c.x - a.x, c.y - a.y, c.z - a.z, 0.0f);
+    const Float4A w(point.x - a.x, point.y - a.y, point.z - a.z, 0.0f);
+    const Float4A n(v.y * u.z - v.z * u.y, v.z * u.x - v.x * u.z, v.x * u.y - v.y * u.x, 0.0f);
+    const Float4A r(n.y * v.z - n.z * v.y, n.z * v.x - n.x * v.z, n.x * v.y - n.y * v.x, 0.0f);
+    const Float4A q(n.y * u.z - n.z * u.y, n.z * u.x - n.x * u.z, n.x * u.y - n.y * u.x, 0.0f);
+    const float s = dot(q, w) / dot(q, v);
+    const float t = dot(r, w) / dot(r, u);
+    if (s < 0.0f || s > 1.0f || t < 0.0f || t > 1.0f || s + t > 1.0f)
+        return 0;
+    return 1;
+}
+
 float FUN_01212f60(Float4A &point, const Float4A &start, float ex, float ey,
                    float ez); /* derived name */
 
@@ -19,41 +70,40 @@ float FUN_01212f60(Float4A &point, const Float4A &start, float ex, float ey,
  * (FUN_01215830), onto the nearest of its three edges (FUN_01212f60 each
  * from the plane's point). Nothing for a triangle with an edge from a under
  * 1e-30 squared, or a normal FUN_01215740 refuses. */
-// NONMATCHING: 134/155, 693 bytes for 692 (round 1814C), the same as FUN_00f530e0: its note holds the divergence.
 void FUN_012144a0(Float4A &point, const Float4A &a, const Float4A &b,
                   const Float4A &c) /* derived name */
 {
-    const float ux = c.x - a.x;
-    const float uy = c.y - a.y;
-    const float uz = c.z - a.z;
+    const Float4A from(a);
+    const float ux = c.x - from.x;
+    const float uy = c.y - from.y;
+    const float uz = c.z - from.z;
     const float ulength2 = ux * ux + uy * uy + uz * uz;
+    if (ulength2 < 1e-30f)
+        return;
+    const float vx = b.x - from.x;
+    const float vy = b.y - from.y;
+    const float vz = b.z - from.z;
+    const float vlength2 = vx * vx + vy * vy + vz * vz;
+    if (vlength2 < 1e-30f)
+        return;
     const float us = 1.0f / sqrtf(ulength2);
     const float nux = us * ux;
     const float nuy = us * uy;
     const float nuz = us * uz;
-    const float vx = b.x - a.x;
-    const float vy = b.y - a.y;
-    const float vz = b.z - a.z;
-    const float vlength2 = vx * vx + vy * vy + vz * vz;
     const float vs = 1.0f / sqrtf(vlength2);
     const float nvx = vs * vx;
     const float nvy = vs * vy;
     const float nvz = vs * vz;
-    if (ulength2 < 1e-30f || vlength2 < 1e-30f)
+    const Float4A normal(nuy * nvz - nuz * nvy, nuz * nvx - nux * nvz, nux * nvy - nuy * nvx, 0.0f);
+    if (!FUN_01215740(&point, normal, a))
         return;
-    if (!FUN_01215740(&point, nuy * nvz - nuz * nvy, nuz * nvx - nux * nvz, nux * nvy - nuy * nvx,
-                      a.x, a.y, a.z))
-        return;
-    const float bx = b.x;
-    const float by = b.y;
-    const float bz = b.z;
-    if (FUN_01215830(point.x, point.y, point.z, a.x, a.y, a.z, bx, by, bz, c.x, c.y, c.z))
+    if (FUN_01215830(point, a, b, c))
         return;
     const Float4Data start = point;
     float nearest = 3.4028235e38f;
     Float4A moved;
     moved = start;
-    float distance = FUN_01212f60(moved, a, bx, by, bz);
+    float distance = FUN_01212f60(moved, a, b.x, b.y, b.z);
     if (distance < nearest) {
         nearest = distance;
         point = moved;

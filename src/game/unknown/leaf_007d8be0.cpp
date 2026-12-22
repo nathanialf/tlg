@@ -60,6 +60,13 @@ int FUN_007d8be0(lua_State *state) /* derived name */
     return 0;
 }
 
+/* the object when it is a character, else null: a choice of the pointer
+ * handed in, made before the function is held in line (cookbook 16862) */
+static inline Character007d8be0 *castCharacter(Object016b9108 *object) /* derived name */
+{
+    return isA(object, D_5814e08) ? static_cast<Character007d8be0 *>(object) : 0;
+}
+
 /* derived names: the script C functions "CharacterResetProxyCaptureTarget"
  * ("reset the character proxy capture target", FUN_007d6930) and
  * "CharacterResetProxyAttachOwner" ("reset the character proxy attach
@@ -70,19 +77,18 @@ int FUN_007d8be0(lua_State *state) /* derived name */
  * first by the caller as by FUN_01367790 (FUN_01366b90) itself, then the
  * character handed to FUN_00b06100; returns 1, else 0. The C functions' own
  * names are unknown. */
-// NONMATCHING: 24/123 in the mini (round 908E), 493 bytes against 497, the walks the base's. The object is read
-// from its slot (the copy of the slot that gave 56/123 was a statement with no instruction of its own and is
-// removed by ruling): the reader's slots are laid out otherwise from instruction 8 on. Under that, the lock's wait
-// loop, where the base copies the exchange's flags (`pushfq; pop rax; push rax; popfq`, 0x7d6a0f and 0x7d6ac1;
-// docs/DECISIONS.md D88). The same in FUN_007d6f50. Not worked further.
+// NONMATCHING: 120 of 123, 497 bytes as the base, in a mini with func_00503fb0.cpp and
+// argumentreader00c8c290.cpp (round 2172B, one compile; the cast a function of its own over isA). Left, one
+// order: the guard's address is read again above `mov eax, 1; xor ecx, ecx` before the lock is given back, in
+// the base under them (0x7d6af1 and 0x7d7111; 97 sites of the base so, 38 the other way:
+// scratch-archive/b2172/r2172/log/guardord.txt). The same in FUN_007d6f50.
 int FUN_007d6930(lua_State *state) /* derived name */
 {
     Object016b9108 *argument = 0;
     ArgumentReader00c8c290 reader(state);
     FUN_00c8c290(&reader, &argument);
     if (argument && isA(argument, D_5814e08)) {
-        Character007d8be0 *character =
-            isA(argument, D_5814e08) ? static_cast<Character007d8be0 *>(argument) : 0;
+        Character007d8be0 *character = castCharacter(argument);
         character->lock.lock();
         character->unknown5ad0.unknown70 = 0;
         FUN_01367790(&character->unknown5ad0);
@@ -99,8 +105,7 @@ int FUN_007d6f50(lua_State *state) /* derived name */
     ArgumentReader00c8c290 reader(state);
     FUN_00c8c290(&reader, &argument);
     if (argument && isA(argument, D_5814e08)) {
-        Character007d8be0 *character =
-            isA(argument, D_5814e08) ? static_cast<Character007d8be0 *>(argument) : 0;
+        Character007d8be0 *character = castCharacter(argument);
         character->lock.lock();
         character->unknown5a90.unknown20 = 0;
         FUN_01366b90(&character->unknown5a90);

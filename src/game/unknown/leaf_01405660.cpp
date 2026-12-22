@@ -46,6 +46,11 @@ void FUN_00517a50(Float4 *point, Float4 *tangent, const Float4Data *from, const 
 // stored whole into the copy's slot, the shape of GVN forwarding a lane load from a 16-byte vector store
 // (getStoreValueForLoad's integer coercion, then InstCombine's extract); a memcpy copy is never forwarded. Lead: each
 // copy a whole vector value stored into the local (an unaligned load: `vmovdqu`), its lanes read from the local.
+// Round 2178C (read, not compiled): FUN_00517a50 takes its four vectors by reference, and the link promotes the two
+// tangents to six floats (both read whole at 0x1405784 and 0x14057c2, their fourth lanes unused), as FUN_010efc00's in
+// func_010ef520.cpp, where the same form is equal: the copies are Float4 locals (the lane constructor), stored whole
+// by the unit stage and gone after the promotion. One copy, called from three units: an inline of a header. The link
+// makes it local only when a second caller is written (D118): this one waits on FUN_013304f0 (0x1330ce3).
 void FUN_01405660(Path01405660 *path, Float4A *value, Float4 *point, Float4 *offset,
                   Float4 *direction, float t) /* derived name */
 {

@@ -4,9 +4,6 @@
 #include "tlg_game_object016b1e98.h"
 #include "tlg_game_object016c8208.h"
 
-/* derived name: the object handed to the object at 0x5989c08 (not traced) */
-void FUN_00d6c930(Object016c8208 *owner, Object016b9108 *object);
-
 /* the fourteen script functions (leaf_00a44df0.cpp and its neighbours) */
 int FUN_00a44df0(lua_State *state); /* derived name */
 int FUN_00a44f20(lua_State *state); /* derived name */
@@ -62,7 +59,7 @@ extern Name D_5826494; /* derived name: the name the links go under */
  * with an empty second name, as Object016b3a20::slot5 (leaf_00ad5e20.cpp) */
 void Object016b1e98::setUp()
 {
-    FUN_00d6c930(D_5989c08, this);
+    D_5989c08->addTask(this);
     FUN_00c87e30(D_5938c40->functions, D_15a4769, FUN_00a44df0, D_15a477d);
     FUN_00c87e30(D_5938c40->functions, D_15a4793, FUN_00a44f20, D_15a47a6);
     FUN_00c87e30(D_5938c40->functions, D_15a47c3, FUN_00a44f70, D_15a47d6);

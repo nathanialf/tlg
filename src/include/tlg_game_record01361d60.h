@@ -57,12 +57,13 @@ struct Record01361d60 { /* derived name */
     Float4 point20;                           /* +0x20 */
     Pair01361d60 pair30;                      /* +0x30 */
     u8 unknown38[0x8];
-    Float4 point40;      /* +0x40 */
-    float extent50[4];   /* +0x50 */
-    float distance60;    /* +0x60 */
-    int unknown64;       /* +0x64 */
-    Pair01361d60 pair68; /* +0x68 */
-    int unknown70;       /* +0x70 */
+    Float4 point40;    /* +0x40 */
+    float extent50[4]; /* +0x50 */
+    float distance60;  /* +0x60 */
+    float distance64;  /* +0x64: a computed float at 0x73cec8 (Object016ac670 +0x5844) */
+    int unknown68;     /* +0x68: an int, set to 1 at 0x767204 (Object016ac670 +0x5848) */
+    float distance6c;  /* +0x6c */
+    float distance70;  /* +0x70: a computed float at 0x73cf4b (Object016ac670 +0x5850) */
     u8 unknown74[0xc];
     Float4 point80;     /* +0x80 */
     Float4 point90;     /* +0x90 */

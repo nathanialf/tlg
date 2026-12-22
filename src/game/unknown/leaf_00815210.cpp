@@ -19,7 +19,7 @@ void FUN_00815210(Object016ae630 *object)
     }
     object->alive = 0;
     releaseAndClear(object->shared2f0);
-    object->shared270.reset();
+    object->constants240.buffer.reset();
     object->reference2c0.clear();
     object->mutex.unlock();
 }

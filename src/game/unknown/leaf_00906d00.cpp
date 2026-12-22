@@ -7,20 +7,12 @@
 
 bool FUN_00b25540(const float *point, const float *corners, const int count, float *distances,
                   float *fractions); /* derived name: leaf_00b25540.cpp */
-bool FUN_00b25440(float *height, float x, float z, float ax, float ay, float az, float bx, float by,
-                  float bz, float cx, float cy, float cz); /* derived name: leaf_00b25440.cpp */
 
 /* derived names: the searcher's own copy of FUN_00b26840 (the mesh's),
  * given the face itself: the point of the face nearest a point, a
  * shortcut's taken on its segment, any other's clamped into the face across
  * and its height taken from the fine triangles. Called by FUN_009073b0 and
  * FUN_009174c0. */
-// NONMATCHING: in the whole module the shortcut's segment is the base's (the square root
-// out of line at the unit stage, navSquareRoot) but the link inlines FUN_00b25440 here (its
-// coordinates already floats, a small callee), where the base calls it: the base's link saw
-// it with pointer arguments (the point's y never read) and promoted them after its inliner,
-// which needs the definition local; an externally defined function is never made local in
-// the module (game_module.py 3a, D50's addendum). A region question, not this function's
 void FUN_00906d00(const Entry016b5608 *tile, const Face016b5608 *face, const float *point,
                   float *nearest) /* derived name */
 {
@@ -69,8 +61,7 @@ void FUN_00906d00(const Entry016b5608 *tile, const Face016b5608 *face, const flo
                                            3];
         }
         float height;
-        if (FUN_00b25440(&height, point[0], point[2], v[0][0], v[0][1], v[0][2], v[1][0], v[1][1],
-                         v[1][2], v[2][0], v[2][1], v[2][2])) {
+        if (Table016b5608::triangleHeight(point, v[0], v[1], v[2], height)) {
             nearest[1] = height;
             break;
         }

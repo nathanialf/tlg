@@ -1,5 +1,6 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_device_thunk.h"
+#include "tlg_game_ease_curve.h"
 #include "tlg_types.h"
 
 int FUN_00e03630(void *vm, const CallArguments583950 *arguments); /* derived name */
@@ -43,18 +44,12 @@ static inline float clamp(float value, float low, float high) /* derived name */
 static inline float blendWeight(float time, float duration, int mode) /* derived name */
 {
     switch (mode) {
-    case 0: {
-        const float f = clamp(clamp(time, 0.0f, duration) / duration, 0.0f, 1.0f);
-        return f * f * ((1.0f - f) * 3.0f + f);
-    }
-    case 1: {
-        const float f = clamp(clamp(time, 0.0f, duration) / duration, 0.0f, 1.0f);
-        return f * f * f;
-    }
-    case 2: {
-        const float f = clamp(clamp(time, 0.0f, duration) / duration, 0.0f, 1.0f);
-        return f * ((1.0f - f) * 3.0f + f * f);
-    }
+    case 0:
+        return easeCurve(clamp(clamp(time, 0.0f, duration) / duration, 0.0f, 1.0f), 0.0f, 1.0f);
+    case 1:
+        return easeCurve(clamp(clamp(time, 0.0f, duration) / duration, 0.0f, 1.0f), 0.0f, 0.0f);
+    case 2:
+        return easeCurve(clamp(clamp(time, 0.0f, duration) / duration, 0.0f, 1.0f), 1.0f, 1.0f);
     }
     return time / duration;
 }
@@ -64,15 +59,6 @@ static inline float blendWeight(float time, float duration, int mode) /* derived
  * blend (FUN_00e03630) with its weight at the time given as a share of the
  * duration; without one, FUN_00c09610. Called by FUN_0058a580 and
  * FUN_00c11a00. */
-// NONMATCHING: in a mini with leaf_00c09610.cpp and leaf_00e03630.cpp 110/111, 448 bytes as the
-// base's: the cases written in ascending order give the base's tests (2, 1, then 0: cookbook 1720
-// and 22340); left is mode 2's last multiply, `vmulss xmm0, xmm0, xmm1` (the fraction times the
-// sum) in the base, the sum times the fraction here. Compiled (round 1316D): the factors swapped and
-// the sum of products `(1 - f) * 3 * f + f * f * f` give the same object: Reassociate (-ffast-math)
-// rewrites a two-operand product with the higher-ranked operand (the sum) on the left
-// (Reassociate.cpp:785), as mode 0's three-factor product shows in the base. A product with the
-// fraction on the left is made after Reassociate (InstCombine's factorization puts the factor
-// first); the next lead is what keeps mode 2's expression out of Reassociate's reach
 void FUN_00c10900(CallFrame583950 *frame, void *node, int depth, float duration, float share,
                   Target00c10900 *target, Source00c10900 *source, int count,
                   int mode) /* derived name */

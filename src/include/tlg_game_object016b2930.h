@@ -11,6 +11,7 @@
 #include "tlg_game_block.h"
 #include "tlg_game_command003e4440.h"
 #include "tlg_game_creation.h"
+#include "tlg_game_holder00a8d620.h"
 #include "tlg_game_mesh00912740.h"
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
@@ -24,34 +25,6 @@
 class Object016a96d0;
 class Object016a9ba8;
 class Object016b2930;
-
-/* derived names: the state at +0x28 of the object's controller: slot 11
- * reads +0x30 and +0x40 and sets +0x40 */
-struct ControllerState00471a40 {
-    u8 unknown0[0x30];
-    int unknown30; /* +0x30 */
-    u8 unknown34[0xc];
-    int active; /* +0x40: 1 once slot 11 starts the controller, else 0 */
-};
-
-/* derived names: the object at +0x310, made by the constructor (FUN_00cbc5a0
- * with the type at 0x57cad78) and handed the object at once (its slot 8);
- * its slots 6 and 9 are given the object by slot 11 of the class at
- * 0x16a9ba8 (FUN_00471a40), the others are not traced */
-class Controller00471a40 : public Object016b9108 /* derived name */
-{
-  public:
-    virtual void slot5();                       /* derived name; not traced */
-    virtual void slot6(Object016a9ba8 *object); /* derived name; not traced */
-    virtual void slot7();                       /* derived name; not traced */
-    virtual void slot8(Object016b2930 *object); /* derived name; not traced */
-    virtual void slot9(Object016a9ba8 *object); /* derived name; not traced */
-
-    u8 unknown24[0x4];
-    ControllerState00471a40 *state; /* +0x28 */
-    u8 unknown30[0x3c];
-    int unknown6c; /* +0x6c: set to 1 when the state's +0x30 or +0x40 is clear */
-};
 
 extern Type00503fb0 *D_5828c68; /* derived name: "Ai2ApproachData"'s type */
 
@@ -126,6 +99,11 @@ struct Holder00a8fd10 { /* derived name */
     {
         return count && entries[0] ? entries[0] : 0;
     }
+
+    /* what the first entry plays (demo_state.cpp): the link inlines both at
+     * slot 24 and the executable keeps no copy */
+    bool isDemoPlaying() const; /* derived name: kind 36 to 38 */
+    bool isKind1() const;       /* derived name */
 };
 
 struct Source00a8fd10 { /* derived name */
@@ -162,6 +140,9 @@ class Object016b2930 : public Object016a9990 /* derived name */
     Object016b2930(const Name &name); /* FUN_00a8b610 */
     virtual ~Object016b2930();        /* FUN_00a8c1d0 */
 
+    /* slot 7's body is FUN_00a8d620 (leaf_00a8d620.cpp), not declared here:
+     * its name in Object01343880 resolves to 0x1af750 */
+    virtual void slot8();                       /* FUN_00a8d6f0 (leaf_00a8d620.cpp) */
     virtual void reset();                       /* slot 9; FUN_00a8d960, not traced */
     virtual void slot10(float step);            /* FUN_00a8e090 */
     virtual void slot11(float step);            /* FUN_00a8e410 */

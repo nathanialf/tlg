@@ -1,12 +1,12 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_types.h"
+#include "tlg_game_axis01353470.h"
 #include "tlg_game_name.h"
 #include "tlg_libc.h"
 #include "tlg_game_object016a8430.h"
 #include "tlg_game_rotation.h"
 #include "tlg_game_vector.h"
 #include "tlg_math.h"
-#include "tlg_game_quaternion.h"
 
 /* derived names: FUN_00315310 is this file's static initializer. It builds
  * the vector constants of tlg_game_vector.h into the file's own copies
@@ -45,15 +45,15 @@ Name D_57cd0d0(D_15646bf, false);
 // until the stores, as the base loads everything first); left the load
 // order (base x, z, w, y; here w, x, z, y) and with it every register and
 // each product's operand order (base w*x in xmm4*xmm0)
-void FUN_0134b910(Float4 *out, const Quaternion *q) /* derived name */
+void FUN_0134b910(Float4A *out, const Float4A &q) /* derived name */
 {
     const Vector4 &axis = VECTOR_Z;
-    const float wx = q->w * q->x;
-    const float zx = q->z * q->x;
-    const float xx = q->x * q->x;
-    const float yy = q->y * q->y;
-    const float wy = q->w * q->y;
-    const float zy = q->z * q->y;
+    const float wx = q.w * q.x;
+    const float zx = q.z * q.x;
+    const float xx = q.x * q.x;
+    const float yy = q.y * q.y;
+    const float wy = q.w * q.y;
+    const float zy = q.z * q.y;
     const float x = 2.0f * (wy + zx) + lane(axis.v, 0);
     const float y = 2.0f * (zy - wx) + lane(axis.v, 1);
     const float z = 2.0f * (-xx - yy) + lane(axis.v, 2);
@@ -66,25 +66,15 @@ void FUN_0134b910(Float4 *out, const Quaternion *q) /* derived name */
 
 /* FUN_002f9860, the constructor: the base (Object016b2930's, 0xa8b610),
  * the members in order (the arrays' owner from the calling thread's heap,
- * the block at +0x7c8 cleared with memset), this unit's VECTOR_W (0x57cd070,
+ * the table at +0x7c8 emptied with memset), this unit's VECTOR_W (0x57cd070,
  * config/header_statics.base.txt: the constructor's unit is this one) set
  * lane by lane at +0x1a70 and copied from there to +0x1a60, then
  * FUN_002f9ed0 (a tail call) */
-// NONMATCHING: 1642 bytes in a probe module (c1083/p9860.sh, with currentHeapIndex's unit) against
-// 1645, 270 of 283 instructions equal (round 1083C): (a) the pointers at +0x6b8 and the slot at
-// +0x708: the base stores +0x6b8 (ymm) before +0x708 (xmm) and +0x718 after the heap's TLS address,
-// here +0x708 and +0x718 come first; (b) +0x17d8 and +0x17dc (0x200, 0x18) stay two dword stores in
-// the base, merged here into one qword (MergeConsecutiveStores reaches them from the end of the
-// store run; eight named slots in place of the array give the same).
-// Round 1741E (single unit, not the probe module): with +0x708 a reference of its own and the control
-// modes' array at +0x710 a member (tlg_game_object016a8430.h) the stores of (a) stand in the base's
-// order (`vmovups ymmword [rbx+0x6b8]` then `vmovups xmmword [rbx+0x708]`, 0x2f9a2b); (b) stands.
 Object016a8430::Object016a8430(const Name &name)
     : Object016b2930(name), CondorAi2Controller(), CondorAi2SlideController(), unknown6c8(0),
       CondorPathGen(), areaInformation(0), unknown728(0), unknown72c(0), unknown730(0), part738(),
       unknown740(0), unknown748(0), unknown750(0), unknown758(0), unknown768(0), unknown770(0),
-      unknown778(0), unknown780(0), unknown790(0), block7c8(), unknown17d8(0x200),
-      unknown17dc(0x18), unknown17e0(0), unknown18f0(0), unknown18f4(0), unknown1a40(0),
+      unknown778(0), unknown780(0), unknown790(0), unknown18f0(0), unknown18f4(0), unknown1a40(0),
       unknown1a50(0.0f, 0.0f, 0.0f, 0.0f)
 {
     setLanes(unknown1a70, VECTOR_W);
@@ -144,7 +134,7 @@ NOINLINE void FUN_0134b9f0(Rows00315840 *rows, const Float4Data &q) /* derived n
 // loads and 32-bit stores, reads VECTOR_Y as integers (`mov rax; mov edx; vmovd`), copies the
 // second turn the same way and stores the result once with `vmovaps` from both paths; here the
 // copies are vector moves and the product is copied out in 32-bit pieces.
-Float4A FUN_00315840(const Float4Data &point, float x, float y, float z) /* derived name */
+Float4A FUN_00315840(float x, float y, float z, Float4A point) /* derived name */
 {
     const Vector4 &axis = VECTOR_Z;
     Object0020d4b0 turn;

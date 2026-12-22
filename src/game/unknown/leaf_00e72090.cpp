@@ -25,9 +25,9 @@ static inline bool numberField(lua_State *state, int argument, const char *key, 
     return true;
 }
 
-// NONMATCHING: equal single-unit (round 1144B), 102/343 in the whole module at the gate (land1162): the layout
-// finds its four assertion strings at other offsets (+0x94, +0x106, +0x17f, +0x1f2), so inlined callees
-// come out differently with the module's other units present; not looked at further
+// NONMATCHING: equal single-unit; 102/343 in the whole module at the gate (land1162).
+// The cause, measured in a mini (round 2164E): the link inlines FUN_01343bb0 (leaf_01343bb0.cpp) here once it is
+// defined beside this unit, where the base calls it. Open with that function's own note
 int FUN_00e72090(lua_State *state) /* derived name */
 {
     float x, y, z, w, ax, ay, az;

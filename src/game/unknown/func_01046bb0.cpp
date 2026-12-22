@@ -6,7 +6,9 @@
 #include "tlg_game_object00774560.h"
 #include "tlg_game_frames013fb310.h"
 #include "tlg_game_pose013e58c0.h"
+#include "tlg_game_object016c0ed8.h"
 #include "tlg_game_object016d7a28.h"
+#include "tlg_game_reachframe.h"
 
 /* derived names: FUN_01046bb0 is this file's static initializer. It builds
  * the vector constants of tlg_game_vector.h into the file's own copies
@@ -29,12 +31,6 @@ void FUN_013f4370(Poser013e58c0 *self) /* derived name */
         self->bones[i].frames->keep();
     }
 }
-
-/* derived name: this file's frame record (tlg_game_frames013fb310.h), its
- * frames made with this file's VECTOR_W */
-struct FrameRecord01046bb0 : FrameRecord013ef6b0 { /* derived name */
-    FrameRecord01046bb0();
-};
 
 /* FUN_013f3d10 */
 FrameRecord01046bb0::FrameRecord01046bb0()
@@ -139,4 +135,78 @@ void Object016d5458::FUN_013f51e0()
     layKey(1);
     layKey(2);
     layKey(3);
+}
+
+/* derived name: a point held within the longest reach of a root: past 0.995 of
+ * it the distance is eased toward the whole, the point's w kept (Object016d4c68's, the same bytes) */
+inline void Object016d5458::holdWithin(Float4A &point, const Float4A &root)
+{
+    const float x = point.x;
+    const float y = point.y;
+    const float z = point.z;
+    const float rootX = root.x;
+    const float rootY = root.y;
+    const float rootZ = root.z;
+    const float limit = longestReach * 0.995f;
+    const float distance = sqrtf(lengthSquared(rootX - x, rootY - y, rootZ - z));
+    if (distance > limit) {
+        const float held = softLimit01403bc0(distance, limit, longestReach);
+        const float offsetX = point.x - root.x;
+        const float offsetY = point.y - root.y;
+        const float offsetZ = point.z - root.z;
+        const float scale = held / distance;
+        point.x = offsetX * scale;
+        point.y = offsetY * scale;
+        point.z = offsetZ * scale;
+        const float placedX = root.x + point.x;
+        const float placedY = root.y + point.y;
+        const float placedZ = root.z + point.z;
+        point.x = placedX;
+        point.y = placedY;
+        point.z = placedZ;
+    }
+}
+
+/* slot 5 of the class at 0x16d5458 (FUN_013e7cf0's body with this file's VECTOR_W): the first frame at +0xb0 set to
+ * the target; the fourth taken under the third, the third set to the target
+ * with its position held within the longest reach of the second's, the second
+ * turned so that its x axis points at it, and the fourth placed under the
+ * third again */
+void Object016d5458::reachTo(const Frame016c1128 &target)
+{
+    framesb0[0] = target;
+    takeUnder(framesb0[3], framesb0[2]);
+    framesb0[2] = target;
+    holdWithin(framesb0[2].unknown0, framesb0[1].unknown0);
+    aimAt(framesb0[1], framesb0[2].unknown0);
+    placeWhole(framesb0[3], framesb0[2], framesb0[3]);
+}
+
+/* derived name: the name the object is made under */
+extern const char D_15c6730[16];
+
+/* derived name: the complete constructor (called by the creator
+ * FUN_010305e0): Object016c2e58's form (func_0128dc30.cpp) with this class's
+ * fields and what follows them */
+Object016c0ed8::Object016c0ed8(const Name &name)
+    : Object00c1b7f0(name), unknown194(), DebugFlag(0), DisableFlag(0), _3rays_velo_threshold(0.5f),
+      _sloperunDeform_rate(2.2f), _pred_up_delay(4.0f), _pred_down_delay(2.0f),
+      _pred_pos_dist_scale(0.15f), _pred_plane_check_angle(10.0f), _inside_cage_body_coef(0.5f),
+      _pred_after_threshold(0.03f), _ray_offs_land(0.035f), _ray_length_diff_P(0.2f),
+      _ray_length_diff_M(0.35f), _ray_length_stand_P(0.35f), _ray_length_stand_M(0.35f),
+      _ray_length_run_P(0.45f), _ray_length_run_M(0.475f), _ray_length_land_P(0.45f),
+      _ray_length_land_M(0.35f), _ray_length_edge_P(0.4f), _ray_length_edge_M(0.4f),
+      _ray_length_cage_P(0.5f), _ray_length_squat_P(0.2f), unknownfe0(0.0f, 0.0f, 0.0f, 0.0f),
+      unknownff0(0.0f, 0.0f, 0.0f, 0.0f), unknown1040(0.0f, 0.0f, 0.0f, 0.0f),
+      unknown1050(0.0f, 0.0f, 0.0f, 0.0f)
+{
+    unknown220 = false;
+    unknown224 = -1;
+    unknown228 = -1;
+    active22c = 0;
+    unknown230 = 0;
+    name21c = Name(D_15c6730, false);
+    registry = 0;
+    unknown250 = 0;
+    unknown258 = 0;
 }

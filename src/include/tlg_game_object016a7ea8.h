@@ -16,6 +16,7 @@
 #include "tlg_game_object016b85e0.h"
 
 class Object016bdb18; /* tlg_game_object016bdb18.h */
+class Value002ae3c0;  /* derived name: the class the references at +0x350 are to, not traced */
 
 /* derived names: the holder an event points to at +0x20, its object at
  * +0x28 (FUN_002afe60) */
@@ -99,15 +100,19 @@ class Object016a7ea8 : public Object016b85e0 /* derived name */
     void FUN_002af640(const Name &name, const Entry *entry); /* derived name */
 
   private:
-    Name name238; /* +0x238 */
-    Name name23c; /* +0x23c */
-    Name name240; /* +0x240 */
-    Name name244; /* +0x244 */
-    u8 unknown248[0x8];
+    /* the names of the fields here are the registration's (FUN_002aa7b0,
+     * "Ai2VolumeObject"), but for the ones ending in their offset. Every
+     * array has the lock word in its tail (cleared by the constructor:
+     * +0x264, +0x27c, +0x304, +0x31c, +0x33c, +0x364, +0x37c) */
+    Name actionName;           /* +0x238 */
+    Name spaceCheckActionName; /* +0x23c */
+    Name includeStateKey;      /* +0x240 */
+    Name excludeStateKey;      /* +0x244 */
+    u8 unknown248[0x8];        /* +0x248: "offset", not stored by the constructor */
 
   public:
-    Array05943280<Name> names250;    /* +0x250 */
-    Array05943280<Entry> entries268; /* +0x268 */
+    Array01343a80<Name> names250;    /* +0x250: "objectNames" */
+    Array01343a80<Entry> entries268; /* +0x268 */
     /* +0x280: how an event's object is found: 1 by the event's name at
      * +0x14 (an object of D_5939080's type), 0 and 3 through the event's
      * holder (FUN_002afe60, FUN_002af640) */
@@ -121,10 +126,10 @@ class Object016a7ea8 : public Object016b85e0 /* derived name */
      * on the next pass, 0x200 set by slot 8 under the owner's int at +0x60
      * (FUN_002c5880) */
     unsigned flags288;
-    Name name28c; /* +0x28c */
+    Name parentBoneAssetName; /* +0x28c */
 
   private:
-    u8 unknown290[0x8];
+    void *Bone;   /* +0x290: the bone's node, its position read at +0x120 (0x2d2420) */
     Name name298; /* +0x298 */
 
   public:
@@ -133,12 +138,16 @@ class Object016a7ea8 : public Object016b85e0 /* derived name */
     Name name29c;
 
   private:
-    Name name2a0; /* +0x2a0 */
-    Name name2a4; /* +0x2a4 */
-    u8 unknown2a8[0x4];
-    Name name2ac; /* +0x2ac */
-    Name name2b0; /* +0x2b0 */
-    u8 unknown2b4[0x1c];
+    Name name2a0;                /* +0x2a0 */
+    Name initialFunctionName;    /* +0x2a4 */
+    int isInitialFunctionCalled; /* +0x2a8 */
+    Name OnEnter;                /* +0x2ac */
+    Name name2b0;                /* +0x2b0: "OnLeave" */
+    int isRunning;               /* +0x2b4 */
+    int isIntersect;             /* +0x2b8 */
+    int isIgnore;                /* +0x2bc */
+    int stopUpdateTransform;     /* +0x2c0 */
+    u8 unknown2c4[0xc];
 
   public:
     /* +0x2d0, +0x2e0: two rows copied in by the owner's slot 8 (FUN_002c4300)
@@ -148,20 +157,26 @@ class Object016a7ea8 : public Object016b85e0 /* derived name */
     Float4A row2e0;
 
   private:
-    Array05943280<Name> names2f0; /* +0x2f0 */
-    Object0134f620 references308; /* +0x308 */
+    Array01343a80<Name> isInVolumeSubType_CheckTypes; /* +0x2f0 */
+    RefArray0134f620<Object016b85e0> Entity;          /* +0x308 */
 
   public:
     /* +0x320, +0x328: read by FUN_002d9720: the volume of mode 2 named here,
      * and its paths */
-    Name name320;
-    Array05943280<Array05943280<PathPoint>> arrays328;
+    Name requestName;
+    int state324; /* +0x324: 1 to 4 (0x2ced75, 0x2cedd5) */
+    Array01343a80<Array05943280<PathPoint>> arrays328;
 
   private:
-    u8 unknown340[0x10];
-    Object0134f620 references350; /* +0x350 */
-    Array05943280<u32> values368; /* +0x368: elements not traced */
-    u8 unknown380[0x10];
+    /* +0x340: the points the space check goes through and how many are left
+     * (0x2c7aba, 0x2c7ad7) */
+    void *points340;
+    int count348;
+    int pathSpaceCheckNavMeshWidthFailure;      /* +0x34c */
+    RefArray0134f620<Value002ae3c0> objects350; /* +0x350 */
+    Array01343a80<void *> values368;            /* +0x368: 8-byte elements, not traced */
+    unsigned shapeCastFilter;                   /* +0x380 */
+    u8 unknown384[0xc];
     Object0134a810 shape390; /* +0x390 (vptr 0x16c7338) */
 };
 

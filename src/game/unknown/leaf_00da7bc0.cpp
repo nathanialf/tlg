@@ -78,9 +78,9 @@ void FUN_00da7bc0(Object016bb0c0 *self, HksString *name, Expression016bb0c0 *var
                     --fs;
             }
             if (!fs) {
-                Constant016bb0c0 constant;
+                HksObject constant;
                 constant.type = 4;
-                constant.object = name;
+                constant.value.pointer = name;
                 initExpression(var, 8, FUN_00da9130(self, &constant), -1);
                 return;
             }

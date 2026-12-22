@@ -1,5 +1,6 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_lua_bindings.h"
+#include "tlg_game_rotationproduct.h"
 
 /* LuaBindings::QuatMul (the name FUN_00e80560's registration gives the VM
  * for it under the key "__mul", lea at 0xe8165a): with two arguments that are
@@ -8,7 +9,6 @@
  * pushed (FUN_00c8ab10) and 1 is returned; else 0 (no results). The row keeps
  * its FUN_ name until a ruling, as leaf_00e7e520.cpp's. derived names
  * otherwise. */
-void FUN_013439c0(void *product, const void *first, const void *second); /* derived name */
 
 namespace LuaBindings
 {

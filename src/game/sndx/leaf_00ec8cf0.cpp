@@ -170,10 +170,6 @@ extern const char D_15c1f9e[40]; /* "Failed to sceAudio3dObjectReserve (%X)\n" *
  * channel (an error of the pool returned), each traced; the voices taken;
  * the first channel voice given the waveform type and, for an object of the
  * 3D audio port, an object reserved for it (its result returned) */
-// NONMATCHING: 754 bytes for 747 in a mini with leaf_00eccf50.cpp (2 compiles; single-unit the report's
-// and the trace's unread arguments are set): every instruction equal but the 3D audio flag's test, the base's
-// `mov al, byte [D_5a8df98]; and al, 1; je` against the build's `movzx eax; and eax, 1; cmp eax, 1; jne`
-// (FUN_00ec6090's base has the build's form for the same flag)
 int FUN_00ec62a0(SndxPart00f0b5d0 *part, const Start00ec8cf0 *start) /* derived name */
 {
     if (part->state || part->pending)
@@ -239,12 +235,13 @@ int FUN_00ec62a0(SndxPart00f0b5d0 *part, const Start00ec8cf0 *start) /* derived 
         SndxVoice00f0b5d0 *voice = request.part->others[0];
         voice->waveform = start->waveform;
         if (start->unknown0 == 1 && voice->object == static_cast<u32>(-1)) {
-            if (D_5a8df98) {
+            /* the library's absence first: its report is line 2436, the reserve's 2440 */
+            if (!D_5a8df98) {
+                FUN_00ecc3c0(part->source ? part->source->id : -7, 0, 2436, D_15c1f5a);
+            } else {
                 result = sceAudio3dObjectReserve(D_179ef90, &voice->object);
                 if (result < 0)
                     FUN_00ecc3c0(result, 0, 2440, D_15c1f9e, result);
-            } else {
-                FUN_00ecc3c0(part->source ? part->source->id : -7, 0, 2436, D_15c1f5a);
             }
         }
     }

@@ -70,16 +70,46 @@ union Htile0131d690 { /* derived name */
 /* the largest depth the tile word holds (16383, at 0x14e2ecc) */
 static const float kMaximumZValue = 16383.0f; /* derived name */
 
-/* derived name: the target's tiles cleared to a tile word (JsDeviceContext.cpp:272
- * checks the target's tile address) */
-void FUN_0131d690(CommandBuffer01496a80 *buffer, const DepthRenderTarget01499280 *target,
-                  Htile0131d690 htile);
+/* derived name: memory filled by a compute shader with a pattern of the words
+ * given, repeated (not written) */
+void FUN_0131c450(DrawCommands01330140 *context, u32 *address, u32 dwords, const u32 *pattern,
+                  u64 patternDwords);
+
+/* derived name: the bytes one slice of a depth target's tiles takes
+ * (leaf_0149a140.cpp) */
+u32 htileSliceSize(const DepthRenderTarget01499280 *target);
+
+/* ClearHtileSurface (the name its report gives, 0x15cd5a4; FUN_0131d690):
+ * the target's tiles cleared to a tile word: the event 0x2c, the word put in
+ * the command buffer and copied over the slices of the view by a compute
+ * shader, then the wait for it */
+void ClearHtileSurface(DrawCommands01330140 *context, const DepthRenderTarget01499280 *target,
+                       Htile0131d690 htile)
+{
+    JS_ASSERT_MSG(272, target->word24, "depthTarget (0x%p) has no HTILE surface.", target);
+    CommandBuffer01496a80 &commands = context->commands;
+    if (commands.remaining() >= 2 || commands.reserve(&commands, 2, commands.userData)) {
+        u32 *packet = commands.cursor;
+        packet[0] = 0xc0004600;
+        packet[1] = 0x72c;
+        commands.cursor += 2;
+    }
+    u32 *tiles = reinterpret_cast<u32 *>(static_cast<u64>(target->word24) << 8);
+    const u32 firstSlice = target->sliceView & 0x7ff;
+    const u32 slices = (target->sliceView >> 13 & 0x7ff) - firstSlice + 1;
+    u32 *address = tiles + firstSlice * htileSliceSize(target) * slices / 4;
+    const u32 dwords = htileSliceSize(target) * slices / 4;
+    u32 *pattern = static_cast<u32 *>(commands.allocateFromCommandBuffer(sizeof(u32), 2));
+    *pattern = htile.asInt;
+    FUN_0131c450(context, address, dwords, pattern, 1);
+    COMMAND_BUFFER_WAIT_FOR_COMPUTE(commands, 0xc40000);
+}
 
 /* ClearHtileSurface (the reports' name for the function, 0x15cd5a4;
  * FUN_0131cc50): the target's tiles cleared to one depth (from FUN_01310920
  * at 0x1311178 and 0x1311362): bit 29 of the stencil word disables the
  * stencil's tiles (JsDeviceContext.cpp:287 to 298) */
-void ClearHtileSurface(CommandBuffer01496a80 *buffer, const DepthRenderTarget01499280 *target,
+void ClearHtileSurface(DrawCommands01330140 *context, const DepthRenderTarget01499280 *target,
                        float depth)
 {
     Htile0131d690 htile;
@@ -100,7 +130,7 @@ void ClearHtileSurface(CommandBuffer01496a80 *buffer, const DepthRenderTarget014
         htile.hiZhiS.zMask = 0;
         htile.hiZhiS.maxZ = static_cast<u32>(floorf(depth * kMaximumZValue));
     }
-    FUN_0131d690(buffer, target, htile);
+    ClearHtileSurface(context, target, htile);
 }
 
 /* the depth target cleared by a draw: the colour targets masked off, the
@@ -109,12 +139,6 @@ void ClearHtileSurface(CommandBuffer01496a80 *buffer, const DepthRenderTarget014
  * viewport the target's size (its word at +0x30, the width in the low
  * half), the draw of three indices; then the colour mask and the render
  * control register restored */
-// NONMATCHING: 85/194, 802 bytes of 804, every instruction before the embedded data's tail equal
-// (the NOP's header too, round 1353S): the base keeps the data's address in rcx and the cursor in
-// rdx (`lea edx, [rcx + 6]`, the data's `lea` before the marker's store), this build the
-// reverse (`mov rdx, rcx; add ecx, 6`, both `lea`s after); then the descriptor's two constant
-// words, which the base stores before its second word's `and`/`or`, here after the `lea` of the
-// local. 5 compiles.
 void ClearDepthStencil(DrawCommands01330140 *context, const DepthRenderTarget01499280 *target)
 {
     JS_ASSERT(207, JsDevice::GetNativeShader(D_5ada928), "JsDevice::GetNativeShader( g_pClearPs )");
@@ -126,16 +150,12 @@ void ClearDepthStencil(DrawCommands01330140 *context, const DepthRenderTarget014
     memset(constants, 0, 16);
     Buffer0132acd0 buffer;
     buffer.initAsConstantBuffer(constants, 16);
+    buffer.setMemoryTypeReadOnly();
     FUN_0132acd0(&member, 1, 0, buffer.regs);
-    FUN_0132f5c0(context, 0, 0, target->word30 & 0xffff, target->word30 >> 16, kMaximumZValue,
-                 kMaximumZValue);
+    FUN_0132f5c0(context, 0, 0, target->word30 & 0xffff, target->word30 >> 16, 0.5f, 0.5f);
     FUN_0132e330(&member);
     FUN_01330140(context);
-    if (member.flagse55d & 1) {
-        member.writeMarker();
-        member.flagse55d = 0;
-        member.unknowne55e = true;
-    }
+    context->writeOwedMarker();
     member.unknowne554 = 0;
     context->commands.setContextRegister(0x8e, 0xf);
     context->commands.setContextRegister(0, 0);

@@ -164,14 +164,6 @@ inline Part01353240_90::Part01353240_90() : unknown20(VECTOR_W)
     unknown20 = VECTOR_W;
 }
 
-/* derived names: the record made (its frames, its names, its part, its
- * vectors cleared and +0x110 VECTOR_W), then set back by its reset
- * (called, 0x4bfa2b) */
-inline Record01353240::Record01353240() : unknown110(VECTOR_W)
-{
-    reset();
-}
-
 /* derived names: both frames made, then set back */
 inline Frames016aa3c8_3a0::Frames016aa3c8_3a0()
 {
@@ -182,11 +174,6 @@ inline Frames016aa3c8_3a0::Frames016aa3c8_3a0()
 /* FUN_004bf730: the base's constructor, the fields made (the arrays each
  * read the thread's heap for their owner's index, the record reset by its
  * call), the kind of character set (12), then slot 9 (reset()) called */
-// NONMATCHING: in a mini with leaf_0139e0d0.cpp (the heap index inlined)
-// every store is in the base's order but the two names at +0x220: the
-// base merges them into one qword store before +0x230 and the record's
-// first store (+0x260) after +0x250; here they stay two dword stores and
-// +0x260 is stored before +0x230. Mini 67/178, object 1054, base 1045.
 Object016aa3c8::Object016aa3c8(const Name &name)
     : Object016aaa40(name), flyStartOrigin(_mm_setzero_ps()), flyEndOrigin(_mm_setzero_ps()),
       originsRead(false), unknown3e0(0), unknown3e4(0), unknown3e8(0), unknown3f0(_mm_setzero_ps()),

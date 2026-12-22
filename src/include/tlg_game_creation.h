@@ -44,9 +44,9 @@ inline void sleepMicroseconds(unsigned microseconds) /* derived name */
 {
     SceKernelTimespec time;
     time.tv_sec = 0;
-    SceKernelUseconds timeout = microseconds;
     const unsigned timer = microseconds > 999999 ? 999999 : microseconds;
     time.tv_nsec = microseconds < 100 ? 100000 : timer * 1000;
+    SceKernelUseconds timeout = microseconds;
     SceKernelEqueue queue = D_16dc0a8;
     if (sceKernelAddHRTimerEvent(queue, 0, &time, 0) == 0) {
         SceKernelEvent event;

@@ -10,15 +10,16 @@ HksObject FUN_00dc7750(lua_State *s, HksObject object, const HksObject *key, voi
 /* derived names: the metamethod of an event that a metatable gives: a
  * structure's (the low bit set) through FUN_00dc74e0, a table's under the
  * global's name of the event */
-static inline HksObject metamethod(lua_State *s, const u64 metatable, int event)
+static inline HksObject metamethod(lua_State *s, const void *metatable, int event)
 {
     HksObject method;
-    if (metatable & 1)
-        method =
-            FUN_00dc74e0(s->global, reinterpret_cast<const HksStruct *>(metatable & ~1ull), event);
-    else
-        method =
-            getKey(reinterpret_cast<const HksTable *>(metatable), s->global->unknown208[event]);
+    const u64 word = reinterpret_cast<u64>(metatable);
+    if (word & 1) {
+        const HksStruct *structure = reinterpret_cast<const HksStruct *>(word & ~1ull);
+        method = FUN_00dc74e0(s->global, structure, event);
+    } else {
+        method = getKey(static_cast<const HksTable *>(metatable), s->global->unknown208[event]);
+    }
     return method;
 }
 
@@ -52,36 +53,31 @@ inline const char *hksi_lua_typename(lua_State *s, int tp)
  * structure's own metatable, else the one the registry keeps for the
  * value's type (a structure's word marked by its low bit); "attempt to
  * index a %s value" without a metatable or a method. derived name */
-// NONMATCHING: 818 bytes for 804, 14/214 single-unit (round 1363E, 1 compile): FUN_00dc7fd0's residual
-// (leaf_00dc7cd0.cpp), the same body: the base keeps the object's whole type word in r12 to the call of
-// FUN_00dc7750 and loads the guard's address again at the end; this build keeps the guard's address in r12
-// and spills the type word in each branch; with it the no-metatable error is laid out after the method's
-// lookup (the base falls into the error from the registry's test). Next: FUN_00dc7fd0's lead, what raises
-// the type word's spill weight above the guard's in the base.
 HksObject FUN_00dc79a0(lua_State *s, HksObject object, const HksObject *key, void *unknown,
                        int depth)
 {
     const int type = object.type & 0xf;
-    u64 metatable;
+    const void *metatable;
     if (type == 5) {
-        metatable = reinterpret_cast<u64>(object.value.table->metatable);
+        metatable = object.value.table->metatable;
     } else if (type == 7) {
-        metatable =
-            reinterpret_cast<u64>(static_cast<HksUserdata *>(object.value.pointer)->metatable);
+        metatable = static_cast<HksUserdata *>(object.value.pointer)->metatable;
     } else if (type == 12) {
-        metatable = reinterpret_cast<u64>(object.value.structure->metatable);
+        metatable = object.value.structure->metatable;
     } else {
         HksGlobal *global = s->global;
-        const HksObject found = getKey(global->registry.value.table, global->unknown208[type + 27]);
+        const HksObject name = global->unknown208[type + 27];
+        const HksObject found = getKey(global->registry.value.table, name);
         switch (found.type & 0xf) {
         case 0:
             metatable = 0;
             break;
         case 12:
-            metatable = reinterpret_cast<u64>(found.value.structure) | 1;
+            metatable =
+                reinterpret_cast<const void *>(reinterpret_cast<u64>(found.value.structure) | 1);
             break;
         default:
-            metatable = reinterpret_cast<u64>(found.value.table);
+            metatable = found.value.table;
             break;
         }
     }

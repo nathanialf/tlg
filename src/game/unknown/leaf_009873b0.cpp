@@ -45,11 +45,12 @@ struct Object009873b0 { /* derived name */
 
 struct Source009873b0; /* derived name: the argument FUN_009f38d0 reads the span from */
 
-/* the file's own objects, built by its static initializer 0x98ba40 after
- * the vector constants of tlg_game_vector.h: a grey (0.85, 0.85, 0.85, 1)
- * and three names from strings, each registered with Name's destructor */
-static const Vector4 D_5822030(0.85f, 0.85f, 0.85f, 1.0f);
-
+/* the file's own objects, built by its static initializer (0x98ba40) after
+ * the vector constants of tlg_game_vector.h, in this order: three names from
+ * strings, each registered with Name's destructor (0x1331800), the drawn
+ * colours, and the three axes as float values, copied lane by lane from the
+ * header's vectors (0x98bc2d, 0x98bc8f, 0x98bcd5) and read by other files
+ * too (0x10ed646, 0x1381f29, 0x134265b) */
 extern const char D_15cb5dd[9];
 extern const char D_15cb5e6[13];
 extern const char D_15ca420[7];
@@ -57,6 +58,15 @@ extern const char D_15ca420[7];
 Name D_5822110(D_15cb5dd, false);
 Name D_5822114(D_15cb5e6, false);
 Name D_5821fb0(D_15ca420, false);
+
+Vector4 D_5821f80(0.0f, 0.0f, 0.0f, 0.0f);
+Float4A D_5822000(VECTOR_X);
+Vector4 D_5822020(1.0f, 1.0f, 1.0f, 1.0f);
+Vector4 D_5821ff0(1.0f, 0.0f, 1.0f, 1.0f);
+Vector4 D_5822120(1.0f, 1.0f, -1.0f, 1.0f);
+Float4A D_5822010(VECTOR_Y);
+static const Vector4 D_5822030(0.85f, 0.85f, 0.85f, 1.0f);
+Float4A D_5821f70(VECTOR_Z);
 
 void FUN_009f38d0(const Source009873b0 *source, Span009873b0 *span, int mode, float distance,
                   Vector4 color); /* derived name */

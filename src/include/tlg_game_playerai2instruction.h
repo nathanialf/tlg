@@ -4,7 +4,7 @@
 #ifndef TLG_GAME_PLAYERAI2INSTRUCTION_H
 #define TLG_GAME_PLAYERAI2INSTRUCTION_H
 
-#include "tlg_simd.h"
+#include "tlg_math.h"
 #include "tlg_types.h"
 #include "tlg_game_object016b9108.h"
 
@@ -18,7 +18,7 @@ class PlayerAi2Instruction : public Object016b9108
     u8 unknown24[0x3c];
 
   public:
-    Vec4 basePos; /* +0x60 */
+    Float4A basePos; /* +0x60 */
 };
 
 static_assert(__builtin_offsetof(PlayerAi2Instruction, basePos) == 0x60,

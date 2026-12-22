@@ -1,4 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_guide00b10ec0.h"
 #include "tlg_game_object058325c8.h"
 
 /* derived names: two conditions FUN_00b10ec0 registers in its table (the
@@ -16,7 +17,7 @@
  * objects' other fields are not traced. */
 static bool D_58325eb;
 
-bool FUN_00b10220() /* derived name */
+bool Guide00b10ec0::FUN_00b10220() /* derived name */
 {
     if (D_58325c0->unknown54c == 0)
         return false;
@@ -26,7 +27,7 @@ bool FUN_00b10220() /* derived name */
     return true;
 }
 
-bool FUN_00b10250() /* derived name */
+bool Guide00b10ec0::FUN_00b10250() /* derived name */
 {
     if (D_58325eb) {
         if (D_58325d8->unknown1c18 == 8)

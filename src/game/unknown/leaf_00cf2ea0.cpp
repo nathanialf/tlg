@@ -1,19 +1,33 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include <new>
+
 #include "tlg_game_array01343a80.h"
 #include "tlg_game_block.h"
+#include "tlg_game_creation.h"
 #include "tlg_game_name.h"
 #include "tlg_game_object016b9108.h"
 #include "tlg_game_object016b9a90.h"
 #include "tlg_game_object016c72e0.h"
 #include "tlg_game_object05945a38.h"
 #include "tlg_game_record002033c0.h"
+#include "tlg_game_rigidbodyext.h"
+#include "tlg_game_vector.h"
 
-/* derived names: the creator and the deleter the registration hands the
- * registry when its caller gives none (FUN_00cf2bb0 not written yet;
- * leaf_00cf2e90.cpp),
- * and the registry's entry of a new type (func_00a06650.cpp) */
+// NONMATCHING: the initializer FUN_00cf5710 is 184/200 (round 2080C): the table's constructor is not held
+// in line by the unit, so its destructor's registration is a tail call here. With the class this file's own
+// (an anonymous namespace, the table static and handed out by a function) the constructor is in line and the
+// initializer is 200/200, 1003 bytes (round 2164E), but the registered destructor is then
+// Object016c73a8's own body (0x134ae30) where the base registers the class's (0xcf5c20): the compiler replaces
+// a file-local complete destructor by its base's (structor-01 covers weak ones only, docs/DECISIONS.md D45)
+/* the motion types' table (the unit's initializer FUN_00cf5710, after the
+ * vector statics; its complete destructor 0xcf5c20 registered with
+ * __cxa_atexit at 0xcf5ad3) */
+Object016b9a90 D_5946a60;
+
+/* derived names: the deleter the registration hands the registry when its
+ * caller gives none (leaf_00cf2e90.cpp), and the registry's entry of a new
+ * type (func_00a06650.cpp) */
 class Object00cb65f0;
-Object016b9108 *FUN_00cf2bb0(void *, const Name &name);
 void FUN_00cf2e90(Object00cb65f0 *object);
 
 Type00503fb0 *FUN_00cbb0e0(Object05945a38 *registry, const Name &name, unsigned parent,
@@ -23,6 +37,43 @@ Type00503fb0 *FUN_00cbb0e0(Object05945a38 *registry, const Name &name, unsigned 
 
 /* the registered type of RigidBodyExt */
 extern Type00503fb0 *D_5946a58;
+
+/* the defaults of a new RigidBodyExt (the creator's stores, 0xcf2cbd to
+ * 0xcf2e5c): physicsType 0 (inside the 16-byte zero at +0x44, -1 and 1
+ * after it at +0x54); mass to inverseInertia.y one 32-byte constant
+ * (0x14e8540: 1, 1, 1, 0.99, 200, 100, -1, -1), inverseInertia.z -1,
+ * inverseInertia.w and inverseInertiaRatio 1 (0x15451e0, 1 at +0xec),
+ * the reference null, the four vectors this unit's VECTOR_W (0x5946aa0, read
+ * as two 8-byte halves), isSleeping and errorResetCount 0; then, in the body
+ * (stored after errorResetCount, 0xcf2e47 and 0xcf2e55), restitution 0.2
+ * (0x3e4ccccd), friction 0.5 and dynfric_coeff 1 (one 8-byte store) */
+RigidBodyExt::RigidBodyExt(const Name &name)
+    : VolumeExt(name, 0), unknownac(0), simulation(1), useBodyQuality(0), mass(1.0f),
+      gravityFactor(1.0f), linearDamping(1.0f), angularDamping(0.99f), maxLinearVelocity(200.0f),
+      maxAngularVelocity(100.0f), inverseInertia(-1.0f, -1.0f, -1.0f, 1.0f),
+      inverseInertiaRatio(1.0f, 1.0f, 1.0f, 1.0f), originalPosition(VECTOR_W),
+      originalRotation(VECTOR_W), velocity(VECTOR_W), angularVelocity(VECTOR_W), isSleeping(0),
+      errorResetCount(0)
+{
+    restitution = 0.2f;
+    friction = 0.5f;
+    dynfric_coeff = 1.0f;
+}
+
+// NONMATCHING: FUN_00cf2bb0: 141/143, 724 bytes both (round 2080C): the base splits the constant run at
+// +0xd8 (dword) / +0xdc (16 bytes) / +0xec where the build gives +0xd8 (16) / +0xe8 / +0xec: SLP's
+// 16-store chunk (the link's block holds two stores more than the base's before +0xd8)
+/* derived name: the creator of RigidBodyExt (the creator shape: the first
+ * argument is not used): its bytes allocated, the creation lock taken, the
+ * type's record left (0xcf2ca0), and the object constructed in place, the
+ * root's constructor (0xcb6310) out of line, the rest inlined */
+Object016b9108 *FUN_00cf2bb0(void *, const Name &name)
+{
+    void *memory = operator new(sizeof(RigidBodyExt));
+    D_59458a4.lock();
+    D_59458a8 = D_5946a58;
+    return new (memory) RigidBodyExt(name);
+}
 
 /* derived names: guarded name statics (0x57c9dc8 (guard 0x57c9dc0), 0x59465d0 (guard 0x59465c8), 0x57cd9e0 (guard 0x57cd9d8), 0x5945c10 (guard 0x5945c08)), each registered with
  * Name's destructor 0x1331800 */
@@ -64,18 +115,6 @@ inline Object016c72e0 &simulationNames05946ae8() /* derived name */
     return D_5946ae8;
 }
 
-// NONMATCHING: EQUAL (2004 instructions, 9730 bytes) in round 2080C's mini once the creator
-// FUN_00cf2bb0 is defined in the module (it needs RigidBodyExt's constructor declared in
-// tlg_game_rigidbodyext.h: 421 rowed includers to hash). Drafts in scratch c2080/r2080/new (*.m6):
-// with the table D_5946a60 defined here (Object016b9a90's constructor appending the four motion
-// types, with the inline keyword in its header) and this unit's 19 header statics rowed, VECTOR_W
-// stays a load and the creator is 141/143 (724 = 724 B): restitution, friction and dynfric_coeff are
-// set in the constructor's body (stored after errorResetCount, 0xcf2e47); left: the base splits the
-// constant run at +0xd8 (dword) / +0xdc (16 bytes) / +0xec where the build gives +0xd8 (16) / +0xe8 /
-// +0xec: SLP's 16-store chunk (the link's block holds two stores more than the base's before +0xd8).
-// The initializer FUN_00cf5710 is 184/200 (1002 for 1003 B): all equal but the table's __cxa_atexit,
-// which the build tail-calls after the canary (the constructor is not inlined at the unit stage, so
-// no temporary escapes before the registration and TailCallElim marks it tail).
 /* derived names: the registration of the class "RigidBodyExt" under "VolumeExt" (0x160 bytes), once, on the heap of the table's third owner
  * (the thread's heap switched and put back in line, as FUN_00d457d0):its
  * fields, each set on one record and appended to a locked local array under

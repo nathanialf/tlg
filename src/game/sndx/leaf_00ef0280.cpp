@@ -3,15 +3,6 @@
 #include "tlg_sndx_player00ef0800.h"
 #include "tlg_types.h"
 
-/* derived name: a ramp and the ramps started on top of it put on the list
- * `free` */
-static inline void rampFree(RampLink00ef0280 *free, Ramp00ef0280 *ramp) /* derived name */
-{
-    while (Ramp00ef0280 *child = ramp->children.prev->ramp)
-        linkMove(free, &child->link);
-    linkMove(free, &ramp->link);
-}
-
 /* derived names: starts a ramp of a parameter of the player (the kinds and
  * ids FUN_00ef0050 sets) from its value now to `to`. 'F' to 'I' are 'B' to
  * 'E' as a ramp on top of the one in progress, which takes its place on

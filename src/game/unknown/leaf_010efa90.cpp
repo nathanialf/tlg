@@ -10,7 +10,7 @@
 /* derived names: poses the chain from a root: each segment's pose (the
  * given frame of its set) placed under the one before it, the first under
  * the root, into the frames at +0x40 */
-void Chain010efa90::FUN_013e7a70(const Frame016c1128 *root, int pose)
+void Object016d4d28::FUN_013e7a70(const Frame016c1128 *root, int pose)
 {
     place(frames40.at(0), *root, sets28.at(0).frames.at(pose));
     for (unsigned i = 1; i < count; ++i)
@@ -34,18 +34,12 @@ void Chain010efa90::FUN_010efa90()
  * `pose` of each list a straight offset of the segment's length turned by
  * the record's rotation, the rest pose and the length, then the stretches;
  * called by 0x111ce41, 0x11308f5 and 0x1132d09 */
-// NONMATCHING: 375 bytes against 369 (round 1198S, three compiles): only the position's constant lanes differ; the
-// base stores y alone and merges z and w into one 8-byte store (movabs of 0x3f80000000000000 kept in r8, which costs
-// it the rbx push), here y and z merge and w is stored alone. MergeConsecutiveStores (DAGCombiner.cpp:10835) takes
-// candidates of one memory type sorted by offset: the base's y is not of z and w's type (stored as an i32 with x?).
 void Chain010efa90::FUN_01431450(int pose, const Segments01431450 &segments)
 {
     for (int i = 0; i < 7; ++i) {
         sets28.at(i).frames.at(pose).unknown0.set(segments.first[i].length, 0.0f, 0.0f, 1.0f);
         sets28.at(i).frames.at(pose).unknown10.xyzw = segments.first[i].rotation;
-        const Frame016c1128 &rest = segments.first[i].rest;
-        Frame016c1128 &restFrame = frames40.at(i); /* derived name */
-        restFrame = rest;
+        frames40.at(i) = segments.first[i].rest;
         values80.at(i) = segments.first[i].length;
     }
     updateStretches();

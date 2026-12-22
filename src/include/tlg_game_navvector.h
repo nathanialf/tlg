@@ -49,6 +49,20 @@ inline void navInterpolate(float *destination, const float *from, const float *t
     destination[2] = from[2] + (to[2] - from[2]) * t;
 }
 
+/* derived name: the difference of two points */
+inline void navDifference(float *result, const float *to, const float *from) /* derived name */
+{
+    result[0] = to[0] - from[0];
+    result[1] = to[1] - from[1];
+    result[2] = to[2] - from[2];
+}
+
+/* derived name: the product of two differences across (x and z) */
+inline float navDotAcross(const float *first, const float *second) /* derived name */
+{
+    return first[0] * second[0] + first[2] * second[2];
+}
+
 /* derived name: two points closer than 1/16384. The threshold is a guarded
  * static (0x581fdf8, its guard 0x581fdf0) made on first use, its value
  * 0x31800000 stored by the guard's block, shared by every inlined copy

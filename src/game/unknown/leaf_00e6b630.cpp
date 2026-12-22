@@ -53,7 +53,7 @@ int FUN_00e6b630(lua_State *state) /* derived name */
                 if (node)
                     static_cast<Object016b85e0 *>(found)->unknown24 |= 0x80;
                 else
-                    FUN_01370460(D_5938c40->world, static_cast<Object01343880 *>(found));
+                    FUN_01370460(D_5938c40->world.get(), static_cast<Object01343880 *>(found));
             } else if (node) {
                 FUN_00c57220(found);
             } else if (found->isKindOf(D_59391e0)) {

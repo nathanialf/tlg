@@ -1,6 +1,7 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_math.h"
 #include "tlg_types.h"
+#include "tlg_game_rotationproduct.h"
 
 /* derived names: a joint as FUN_005a8050 reads it: its parent's index at
  * +0x27a, negative for a root */
@@ -28,9 +29,7 @@ struct Rows0134b9f0 { /* derived name */
     Float4Data rows[4];
 };
 
-/* derived names: the product of two rotations (tlg_game_object00774560.h)
- * and a rotation as four rows (func_010ef520.cpp); neither written */
-void FUN_013439c0(void *product, const void *first, const void *second); /* derived name */
+/* derived name: a rotation as four rows (func_010ef520.cpp), not written */
 void FUN_0134b9f0(Rows0134b9f0 *rows, const Float4Data &q); /* derived name: func_00315310.cpp */
 
 /* derived names: a joint's pose made whole from its parent's (called by

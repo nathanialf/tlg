@@ -1,13 +1,21 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_event00a104a0.h"
 #include "tlg_game_name.h"
+#include "tlg_game_vector.h"
 
 /* derived names: the table of eleven event handlers at 0x5826b70, each a
  * name made from a string and the function called for it. FUN_00a104a0, this
- * file's static initializer, fills it from 0xa10655 on (its statics before
- * that are not written yet) and registers FUN_00a117f0, the array's
- * destructor, which drops the eleven names from the last to the first.
+ * file's static initializer, builds the vector constants of
+ * tlg_game_vector.h (config/header_statics.base.txt) and two names, fills
+ * the table and registers FUN_00a117f0, the array's destructor, which drops
+ * the eleven names from the last to the first.
  * FUN_00a092d0 reads the table. */
+extern const char D_15cb5dd[9];
+extern const char D_15cb5e6[13];
+
+Name D_5826d50(D_15cb5dd, false);
+Name D_5826d54(D_15cb5e6, false);
+
 extern const char D_15a31fc[32];
 extern const char D_15a321c[48];
 extern const char D_15a324c[43];
@@ -40,7 +48,6 @@ struct Entry00a104a0 {       /* derived name */
     Handler00a104a0 handler; /* +0x8 */
 };
 
-// NONMATCHING: FUN_00a104a0 (this file's static initializer): only the table's part is written.
 static Entry00a104a0 D_5826b70[] = {
     {Name(D_15a31fc), FUN_00a11860}, {Name(D_15a321c), FUN_00a11ee0},
     {Name(D_15a324c), FUN_00a11f90}, {Name(D_15a3277), FUN_00a12040},

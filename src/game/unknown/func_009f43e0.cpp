@@ -9,6 +9,7 @@
 #include "tlg_game_object01384a30.h"
 #include "tlg_game_object016b9108_inline.h"
 #include "tlg_game_object016cd430.h"
+#include "tlg_game_object016cde08.h"
 #include "tlg_game_object016cde78.h"
 #include "tlg_game_vector.h"
 
@@ -173,13 +174,6 @@ Object016b9108 *FUN_009959a0(void *, const Name &name)
     return new (memory) Object016cd510(name);
 }
 
-// NONMATCHING FUN_009a5af0: module only, 182 of 189 at the base's 956 bytes in the mini {this,
-// leaf_0139e0d0, leaf_00cbc5a0} (round 2066C: in this unit, VECTOR_W copied lane by lane, both
-// halves read once; FUN_00cbc5a0's body lets the empty name's release fold away). Left: the fifth
-// copy's y lane (+0xf4) is read again (`mov edi, [VECTOR_W+4]` hoisted to 0x123; the base keeps it
-// from the first 64-bit load, 0x9a5c33): GVN does not forward it, the earlier lanes are, a
-// dependence walk at about MemoryDependenceAnalysis's BlockScanLimit (100) from the first load
-// (a hypothesis: not measured); with it the 0x5945a38 load and the +0x108 store pairing move.
 /* derived name: the record of the class's type, left for Object016b9108's
  * constructor (`mov rax, [0x5822340]; mov [0x59458a8], rax` before the
  * constructor's call) */
@@ -196,4 +190,22 @@ Object016b9108 *FUN_009a5af0(void *, const Name &name)
     D_59458a4.lock();
     D_59458a8 = D_5822340;
     return new (memory) Object016cde78(name);
+}
+
+/* derived name: the record of the class's type, left for Object016b9108's
+ * constructor (`mov rax, [0x5822430]; mov [0x59458a8], rax` before the
+ * constructor's call) */
+extern Type059458a8 *D_5822430;
+
+/* derived name: the creator of Object016cde08, of FUN_002188b0's
+ * signature (the first argument is not used): the object's 0x1d0 bytes
+ * are allocated, the creation lock taken, the type's record left for
+ * Object016b9108's constructor, and the object constructed in place: the
+ * root's constructor 0xcb6310 a call, the class's own inlined after it. */
+Object016b9108 *FUN_009b64b0(void *, const Name &name)
+{
+    void *memory = operator new(sizeof(Object016cde08));
+    D_59458a4.lock();
+    D_59458a8 = D_5822430;
+    return new (memory) Object016cde08(name);
 }

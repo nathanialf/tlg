@@ -21,6 +21,14 @@ static inline float clampUnit(float value)
     return value < 0.0f ? 0.0f : (value < 1.0f ? value : 1.0f);
 }
 
+/* derived name: where a time lies between two others, 0 at the first and 1
+ * at the second; by reference: the three are read after both arrays'
+ * blocks, the time first (0xe0343a to 0xe03443, 0xe0346f) */
+static inline float fraction(const float &time, const float &from, const float &to)
+{
+    return (time - from) / (to - from);
+}
+
 /* derived names: a handler of the 'XAQL' owner (kind 39): when the node is in
  * the owner's list, FUN_00bde500 picks the two children its position falls
  * between, each is dispatched (the table read first), and the two values
@@ -28,11 +36,10 @@ static inline float clampUnit(float value)
  * they left above the stack's height before them; the value pushed is the
  * first's eased to the second's by where the time falls in the first child's
  * span (to the second's start when its end is negative). Returns 0. */
-// NONMATCHING: 970 bytes for 981, 219 of 272 by an aligned diff (round 1469E, 3 compiles): the two
-// children's references are FUN_00585ec0's class (the base keeps the child in a register of its own,
-// `mov r12, rcx` on every edge through the raise and the drop, and compares `cmp eax, [rbx+0x30]`; here
-// the child shares the reference's register and the compare is `cmp [rbx+0x30], eax`); then the time
-// read before the span's arrays in the second arm and a loop's alignment
+// NONMATCHING: 986 bytes for 981, 255 of 272 by an aligned diff (round 2164B, 3 compiles): the
+// children's reads are the base's (Node585ec0::child). Left: the first child's register (a copy
+// `mov rsi, r13` before its slot 22), and the order in which the two arms number the time, the
+// start and the length (`vmovss xmm4, [rsi]` first at 0xe0343a, its difference first)
 int FUN_00e03100(QlOwner00e03100 *self, Node585ec0 *node)
 {
     Handler583950 *handlers = self->handlers;
@@ -44,8 +51,8 @@ int FUN_00e03100(QlOwner00e03100 *self, Node585ec0 *node)
     int first = -1;
     int second = -1;
     FUN_00bde500(node, position, &first, &second);
-    Node583950 *a = reinterpret_cast<Node583950 *>(node->child(first).get());
-    Node583950 *b = reinterpret_cast<Node583950 *>(node->child(second).get());
+    Node583950 *a = reinterpret_cast<Node583950 *>(node->child(first));
+    Node583950 *b = reinterpret_cast<Node583950 *>(node->child(second));
     if (a && a->kind) {
         if (Handler583950 handler = handlers[a->kind])
             handler(self, a);
@@ -71,10 +78,9 @@ int FUN_00e03100(QlOwner00e03100 *self, Node585ec0 *node)
                 const float *end = &node->ends[i];
                 if (*end < 0.0f)
                     end = &node->starts[position->second];
-                weight = clampUnit((position->time - start) / (*end - start));
+                weight = clampUnit(fraction(position->time, start, *end));
             } else if (i > position->second) {
-                weight = clampUnit((position->time - node->starts[i]) /
-                                   (node->ends[i] - node->starts[i]));
+                weight = clampUnit(fraction(position->time, node->starts[i], node->ends[i]));
             }
         }
         self->values[++self->top] = from + (to - from) * weight;

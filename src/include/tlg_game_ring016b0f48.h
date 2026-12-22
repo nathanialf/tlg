@@ -70,7 +70,7 @@ struct Ring016b0f48 { /* derived name */
      * again for the slot after the comparison (0x94829f, 0x9482ba), the read
      * count after its comparison by the drain (0x94d537, 0x94d54b) and by
      * clear() (0x94971f, 0x949740), as the queue at 0x581bdd0 (its counts
-     * D_581c5d0 / D_581c5d4, tlg_game_queue0581bdd0.h) */
+     * readCount / writeCount, tlg_game_queue0581bdd0.h) */
     volatile u32 read;  /* +0x8000 */
     volatile u32 write; /* +0x8004 */
     Lock059458a4 lock;  /* +0x8008 */

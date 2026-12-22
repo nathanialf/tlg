@@ -60,8 +60,7 @@ int FUN_00e771a0(lua_State *state) /* derived name */
         FUN_00c8c290(&reader, &read);
         Object016b9108 *object = read;
         if (object && typeOf(state, 2) == 4) {
-            HashedString key;
-            FUN_00e81bd0(&key, state, 2);
+            HashedString key(state, 2);
             if (key.string[0] == '_') {
                 if (key.hash == 0x93647398 || strcmp(key.string, D_15c056f) == 0) {
                     pushString(state, object->name.string());

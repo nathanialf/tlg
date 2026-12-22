@@ -2,6 +2,7 @@
 #include "tlg_game_array.h"
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
+#include "tlg_game_object00eb2af0.h"
 #include "tlg_game_rigidbodyext.h"
 #include "tlg_hk_reflect.h"
 #include "tlg_simd.h"
@@ -159,5 +160,5 @@ void FUN_00ea20b0(Object00ea20b0 *self, const Argument00ea20b0 *argument) /* der
     query->stamp = world->unknown1b8->stamp;
     query->filter = argument->filter;
     query->userValue = argument->userValue;
-    query->bodyId = body->bodyIds[0].value;
+    query->bodyId = static_cast<const Object00eb2af0 *>(body)->bodyIds[0].value;
 }

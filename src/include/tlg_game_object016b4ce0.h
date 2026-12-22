@@ -188,7 +188,12 @@ struct Entry016b4ce0 : Counted00c14bc0 /* derived name */
                      at 0x875360) */
     int levelD8; /* +0xd8 */
     int limitDC; /* +0xdc */
-    u8 unknownE0[0xf];
+    /* +0xe0, +0xe4, +0xe8: the keys of the guide's three sorts
+     * (tlg_game_guidesort.h): unsigned (`jb` at 0xb19a00, 0xb19e30, 0xb195d0) */
+    unsigned orderE0;
+    unsigned orderE4;
+    unsigned orderE8;
+    u8 unknownEC[0x3];
     u8 alphaEF; /* +0xef */
     /* derived names: five more alphas cleared with it by a fade out of no
      * time (FUN_00b1aad0) */
@@ -329,9 +334,16 @@ class Object016b4ce0 /* derived name */
      * appended to the array at +0xa0 (leaf_00b15640.cpp) */
     friend void FUN_00b15640(Object016b4ce0 *self, lua_State *state);
 
-    /* 0xb13e80: the list at +0x80 sorted (FUN_00b16f00) and its entries
+    /* 0xb13e80: the list at +0x80 sorted (0xb16f00) and its entries
      * moved to their places (leaf_00b13e80.cpp) */
-    void arrange(); /* derived name */
+    void arrange();
+
+    /* each list of +0x38 sorted by its entries' +0xe8, then the entries at
+     * +0x20 by their +0xe0 (Guide_Mediate holds it in line: 0x875a10 to
+     * 0x875a34, its one caller; the sorts themselves stand with the guide's
+     * functions, 0xb188a0 and 0xb17bd0) */
+    void sortLists(); /* derived name */
+                      /* derived name */
 
     /* 0xb16780: the entry of the name counted down and shown again */
     void countDown(const Name &name); /* derived name */
@@ -444,18 +456,12 @@ void FUN_013907f0(Object016b4ce0 *self, Entry016b4ce0 *entry, bool shown);
  * 0x13906e9), whose destructor is the one over the root class's references
  * (0x134f620); its users name its explicit instantiation declaration */
 
-/* derived names: the list at +0x80 sorted, its begin and end (not written) */
-void FUN_00b16f00(Ref00503fb0<Object016b9108> *begin, Ref00503fb0<Object016b9108> *end);
-
 /* derived names: an entry moved to a place (func_00b1acf0.cpp): a faded
  * entry (state 4) moves from where it is and is marked moving (6) when it
  * moves; a shown one (2) either takes the place at once with its parts and
  * moves from there, or comes in from across (the settings' +0x64) and is
  * marked coming in (3) */
 void FUN_00b1a810(Entry016b4ce0 *entry, const Place016b4ce0 &place);
-
-/* derived names: the guide's list sorted, its begin and end (not written) */
-void FUN_01390fd0(Ref00503fb0<Object016b9108> *begin, Ref00503fb0<Object016b9108> *end);
 
 /* derived names: the guide while it lives (the script functions of
  * FUN_00874ec0 read it) */

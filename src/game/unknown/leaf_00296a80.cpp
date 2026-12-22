@@ -72,12 +72,11 @@ static void callScript(const Name &function, const Name &first, const Name &seco
 // compare and spill slot the base's; registers only: the base keeps the message in r15, the name at
 // +0x64 in ebx, the sensor in r13 and reloads `this` into rbx after the thread flag's call; here
 // the three callee-saved registers are permuted (message r13, name r15, sensor rbx).
-void Object016a79e8::slot7(void *argument, Object016b9108 *item)
+void Object016a79e8::slot7(void *argument, Object016a7620 *item)
 {
     if (!item)
         return;
-    const Object016a7620 *message =
-        static_cast<const Object016a7620 *>(static_cast<Counted00c14bc0 *>(item));
+    const Object016a7620 *message = item;
     if (!(message->first() == name64 || message->first() == name68))
         return;
     Object016a7a50 *sensor = findNamed<Object016a7a50>(message->second(), D_57cada0);

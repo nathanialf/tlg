@@ -24,6 +24,17 @@ class Object016c7598 : public Object016aea40 /* derived name */
 
     virtual ~Object016c7598();
 
+    /* whether the edge at an index of the graph's PathEdge is in the node's
+     * list (the elements read through at(int): `movsxd rdx, ecx; cmp
+     * [rax+rdx*4], ebx; je` at 0x134d180) */
+    bool hasEdge(int index) const /* derived name */
+    {
+        for (unsigned i = 0; i < edges.size(); ++i)
+            if (edges.at(i) == index)
+                return true;
+        return false;
+    }
+
     /* +0x248: the indices of the node's edges in its graph's PathEdge
      * (FUN_0034c810: `movsxd rax, dword [rcx+rax*4]`, then the graph's
      * edge at that index) */

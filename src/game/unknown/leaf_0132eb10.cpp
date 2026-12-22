@@ -23,6 +23,12 @@ void FUN_0132cb90(Member01313f00 *member, u32 stage);
 // the link, as writeData is). The ACQUIRE_MEM packet is the base's since round 1778D (acquireMem(), out of line in
 // command_buffer.cpp: words 0 and 1 apart, `vmovd xmm0, ecx` of 1 for words 2 to 5). Next: what makes writeDataL2
 // cheaper by 10 or more at the link (two instructions of its body).
+// Round 2160F, two compiles: (1) the packet's control word given as its three fields (destination, cache policy,
+// confirmation: the base has 0x4100500, 0x4000500 and 0x100200), three constant arguments more: in line, 974
+// bytes, 165/237 aligned: left is the vector loop of one trip, folded in the base (0x132ecf6), and with it the
+// member's register (r15 in the base, rbx here). (2) writeDataL2 in line in the unit: 1362 bytes, the 48 words
+// unrolled one by one. So the base vectorised the loop where an unroller still followed, and did not unroll it
+// before: the graphics library's file again, whose loops are tested at the top (leaf_0132a410.cpp's functions).
 void FUN_0132eb10(Member01313f00 *member)
 {
     member->flagse55d = 0;

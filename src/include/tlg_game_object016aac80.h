@@ -9,13 +9,6 @@
 #include "tlg_game_name.h"
 #include "tlg_game_object016b85e0.h"
 
-struct Target00507f80; /* derived name */
-class Object016aac80;
-
-/* called with the object by slot 9 and by the destructor when the pointer
- * at +0xc8 of the object at 0x57c9390 is set; not traced */
-void FUN_00507f80(Target00507f80 *target, Object016aac80 *object); /* derived name */
-
 /* derived names: the class whose vtable is at 0x16aac80
  * (config/vtables.derived.base.txt, stored by its factory FUN_00506af0, which
  * allocates 0x290 bytes, and by its destructor FUN_00506ef0), derived from
@@ -29,12 +22,11 @@ class Object016aac80 : public Object016b85e0, public Base016d2068 /* derived nam
   public:
     /* inlined in its creator FUN_00506af0 after the base's 0xc55320: the
      * Names' constructors (+0x278's store first, 0x506c22), the fields set
-     * in the body (0x506c17..0x506c64), then bit 4 of the flags at +0x20 */
+     * in the body (0x506c2c to 0x506c64: +0x280 before the sixteen bytes
+     * from +0x24c, which hold Tag's own zero, +0x27c after them), then bit 4
+     * of the flags at +0x20 */
     Object016aac80(const Name &name) : Object016b85e0(name)
     {
-        unknown24c = 0;
-        unknown250 = 0;
-        naviType = 0;
         flags25c = 2;
         color = 0xffff0000;
         unknown264 = 1.0f;
@@ -42,8 +34,11 @@ class Object016aac80 : public Object016b85e0, public Base016d2068 /* derived nam
         halfHeight = 1.0f;
         halfWidth = 1.0f;
         halfDepth = 1.0f;
-        specialFlag = 0;
         unknown280 = 0;
+        unknown24c = 0;
+        unknown250 = 0;
+        naviType = 0;
+        specialFlag = 0;
         flags |= 0x10;
     }
 

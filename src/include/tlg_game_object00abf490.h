@@ -13,10 +13,30 @@
  * (`call 0xabf750; mov rdi, rbx; call operator delete`). The destructor
  * clears the owner and deletes the fourteen states from +0x8 to +0x70 in
  * their order, each through its deleting destructor (slot 1). */
+class Object00abf490;
+
+/* derived names: a soldier AI mode: eight slots, the first two the
+ * destructor's (empty: the shared 0x1af750 and 0x21a00 in thirteen of the
+ * fourteen vtables); slot 2 the mode to go to or null, slot 3 the mode's
+ * name ("AIMODE_SOL_Init", leaf_00ac7410.cpp), slot 4 empty in all but one
+ * (0xacab50), slot 5 entered with the mode before, slot 6 run, slot 7 left */
 class State00abf750 /* derived name */
 {
   public:
-    virtual ~State00abf750();
+    State00abf750(Object00abf490 *holder, int kind) : holder(holder), kind(kind), unknown14(0.0f) {}
+
+    virtual ~State00abf750() {}
+
+    virtual State00abf750 *slot2() = 0;      /* derived name */
+    virtual const char *slot3() const = 0;   /* derived name */
+    virtual void slot4();                    /* derived name; FUN_001af750, the empty body */
+    virtual void slot5(State00abf750 *) = 0; /* derived name */
+    virtual void slot6() = 0;                /* derived name */
+    virtual void slot7(State00abf750 *) = 0; /* derived name */
+
+    Object00abf490 *holder; /* +0x8 */
+    int kind;               /* +0x10: 0 to 13, the mode's place in the holder */
+    float unknown14;        /* +0x14: compared with a float in 0xac65b9 */
 };
 
 class Object016a9a38;
@@ -26,7 +46,9 @@ class Object016a9a38;
 class Object00abf490 /* derived name */
 {
   public:
-    Object00abf490(Object016a9a38 *owner); /* FUN_00abf490 */
+    /* 0xabf490 (leaf_00abf750.cpp): the fields cleared, the fourteen
+     * states made, each at its kind's place */
+    Object00abf490(Object016a9a38 *owner);
     ~Object00abf490();
 
     /* the state the owner is in now, chosen from the owner's fields and the
@@ -48,11 +70,14 @@ class Object00abf490 /* derived name */
     State00abf750 *unknown60; /* +0x60 */
     State00abf750 *unknown68; /* +0x68 */
     State00abf750 *unknown70; /* +0x70 */
-    u8 unknown78[0x8];
-    u8 flag80; /* +0x80: set to 1 by FUN_0042dd90 once the object is built */
+    State00abf750 *unknown78; /* +0x78: a fifteenth, cleared and never made */
+    u8 flag80;                /* +0x80: set to 1 by FUN_0042dd90 once the object is built */
     /* +0x81: set by FUN_00abf840 when it takes the state at +0x10 for the
      * owner's state at +0x390, cleared when it leaves it */
     u8 unknown81;
+    int unknown84; /* +0x84: -1 once the states are made */
 };
+
+static_assert(sizeof(Object00abf490) == 0x88, "Object00abf490");
 
 #endif

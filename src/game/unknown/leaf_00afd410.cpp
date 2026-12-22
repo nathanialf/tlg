@@ -19,7 +19,7 @@ Object016c7d08::~Object016c7d08()
 {
     freeEntries();
     if (D_57c9390 && D_57c9390->cameras40)
-        D_57c9390->cameras40->camera(index30).clear();
+        D_57c9390->cameras40->removeCamera(index30);
 }
 
 /* the 0xb0-byte entries at +0x48 (an array new's count 8 bytes before the

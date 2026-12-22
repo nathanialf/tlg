@@ -1,24 +1,6 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_source004afdb0.h"
-
-/* derived names: the table at 0x57d6b00 of a value for each kind, ended by
- * kind 0 (0x4aff2b: the first kind read at +0x4, the next at +0xc) */
-struct KindValue004afdb0 /* derived name */
-{
-    int value;
-    int kind;
-};
-
-extern KindValue004afdb0 D_57d6b00[];
-
-/* derived name: the table's value for a kind, -1 for a kind it lacks */
-static inline int valueOfKind(int kind)
-{
-    for (const KindValue004afdb0 *entry = D_57d6b00; entry->kind != 0; ++entry)
-        if (entry->kind == kind)
-            return entry->value;
-    return -1;
-}
+#include "tlg_game_soldierkind.h"
 
 /* derived names: the object FUN_004b7xxx (0x4b78d6) hands a source to:
  * the source's object and the source held at +0x28 and +0x30, and an int

@@ -6,14 +6,8 @@
  * direct address here */
 static int D_58352e0;
 
-/* derived name: the three animations of each kind of sprite. The base
- * reaches it with a `lea` (0xb66cc9): it is this file's own (D17), twelve
- * records to be generated (D18: `D_14f0eb0 AnimationSet00b659c0 12
- * src/include/tlg_game_sprite00b659c0.h` in config/data_schema.base.txt and
- * its row in config/data.base.txt, then `static const` over
- * gen/D_14f0eb0.inc; equal single-unit that way apart from the residual of
- * FUN_00b66bf0). Declared only while the function is a draft, so no data
- * row rides on it. */
+/* derived name: the three animations of each kind of sprite, twelve records
+ * (read here, by FUN_00b62340 and by FUN_00a5ede0) */
 extern const AnimationSet00b659c0 D_14f0eb0[12];
 
 /* derived names: two floats copied whole (one 8-byte store at 0xb66dda) */
@@ -38,7 +32,9 @@ struct Object05827ee0 { /* derived name */
 extern Object05827ee0 *D_5827ee0;
 
 /* derived name: the animation `which` of the sprite's kind played from its
- * first frame at the rate */
+ * first frame at the rate; the row is taken from the cell before the column
+ * at every site (0xb66ce0, 0xb626a5, 0xb63496, 0xa5fe5a, 0xa600c4), where
+ * showCell's sites take the column first (0xb65a72) */
 inline void Sprite00b659c0::play(int which, float playRate, bool loop)
 {
     playing = true;
@@ -47,7 +43,12 @@ inline void Sprite00b659c0::play(int which, float playRate, bool loop)
     timer = 1.0f / 15.0f;
     frame = 0;
     animation = D_14f0eb0[id].animations[which];
-    showCell(animation.firstCell);
+    const int row = animation.firstCell / 16;
+    const int column = animation.firstCell % 16;
+    left = column * D_5835324;
+    right = left + D_5835324;
+    top = row * D_5835328;
+    bottom = top + D_5835328;
     looping = loop;
 }
 
@@ -85,10 +86,6 @@ void FUN_00b65b10(Node0139c910 *node) /* derived name */
  * the free list; then the fields from +0x8 given their first values. In
  * this file for the group number (D_58352e0, this file's own) the parting
  * hands out. */
-// NONMATCHING: 128/139, 739/747 bytes single-unit (2 compiles): the lists' walk, the inlined parting, the
-// emptying and the free list's appends are the base's; left: the stores at +0x48 (200) and +0x4c (0) are
-// merged into one 8-byte store here, two 4-byte stores in the base (0xb61c94), as +0x6c and +0x70 are
-// merged in both
 void Object016b6b30::reset()
 {
     freePieces80.removeAll();
@@ -107,14 +104,14 @@ void Object016b6b30::reset()
     unknown8 = false;
     unknowna = false;
     unknown18 = -1;
-    unknown38[0] = 0;
-    unknown38[1] = 0;
-    unknown38[2] = 0;
-    unknown38[3] = 0;
+    unknown38 = 0.0f;
+    unknown3c = 0.0f;
+    unknown40 = 0.0f;
+    unknown44 = 0;
     unknown48 = 200;
-    unknown4c = 0;
-    unknown6c = 0;
-    unknown70 = 0;
+    unknown4c = 0.0f;
+    unknown6c = 0.0f;
+    unknown70 = 0.0f;
 }
 
 /* derived names: the end `index` of the node joined to the socket
@@ -122,15 +119,11 @@ void Object016b6b30::reset()
  * (and not on it): both sockets joined, the end counted, and a new group
  * number handed to the node (when it had no link before) and the nodes
  * below the other, or to the node's tree. Called from FUN_00b6b670. */
-// NONMATCHING: 70/76 at the base's 431 bytes: the radius (+0xf0) is loaded
-// before the two index extensions, the base loads it after them (schedule);
-// with the radius in the test it comes after the sum, between: after the
-// subtraction
 bool FUN_00b66730(Node0139c910 *node, int index, Node0139c910 *other,
                   int otherIndex) /* derived name */
 {
     const Point0139c660 &from = node->ends[index].position;
-    const Point0139c660 &to = other->sockets[otherIndex].position;
+    const Point0139c660 to(other->sockets[otherIndex].position);
     const float reach = node->radius * node->radius;
     const float dx = to.x - from.x;
     const float dy = to.y - from.y;
@@ -157,10 +150,6 @@ bool FUN_00b66730(Node0139c910 *node, int index, Node0139c910 *other,
  * parted from all, the node's third animation played at twice the rate
  * once, its scale doubled from +0x45c, and a record at the owner's
  * position added to D_5827ee0's eight; false when not in those states */
-// NONMATCHING: at 513 bytes the cell's corners differ in one copy: the base
-// copies the byte (mov cl, al) for the row and masks the column in eax, the
-// build copies the dword for the column; the table is extern while a draft
-// (a GOT load where the base has its lea)
 bool FUN_00b66bf0(Piece00b66bf0 *owner) /* derived name */
 {
     if (owner->state != 1 && owner->state != 2)

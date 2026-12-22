@@ -20,14 +20,17 @@ static inline Object016b9108 *findObject(Object016b85e0 *node, const Name &name)
     if (!node)
         return 0;
     unsigned next = 0;
-    for (Object01343880 *found = node->nextComponent(D_581b510, next); found;
-         found = node->nextComponent(D_581b510, next)) {
-        GameObjectExt *component = static_cast<GameObjectExt *>(found);
+    for (GameObjectExt *component =
+             static_cast<GameObjectExt *>(node->nextComponent(D_581b510, next));
+         component;
+         component = static_cast<GameObjectExt *>(node->nextComponent(D_581b510, next))) {
         if ((component->flags5c & 1) || component->unknown30 == 0 || !(component->name == name))
             continue;
-        for (unsigned i = 0; i < component->attributes.size(); ++i)
-            if (::isKindOf(component->attributes[i]->type, D_5826740))
-                return component->attributes[i];
+        for (unsigned i = 0; i < component->attributes.size(); ++i) {
+            Object016b9108 *attribute = component->attributes.at(i);
+            if (::isKindOf(attribute->type, D_5826740))
+                return attribute;
+        }
     }
     return 0;
 }
@@ -38,10 +41,10 @@ static inline Object016b9108 *findObject(Object016b85e0 *node, const Name &name)
  * is stored once, the pointer then its count raised, or 0). Its two
  * callers (FUN_0073be10, FUN_007684b0) pass the node and a Name at +0x269c
  * of their object. */
-// NONMATCHING: 113/126 at the base's 419 bytes in the whole module (round 1537C, the attributes'
-// offsets now GameObjectExt's): in the objects' search the base counts in edi and finds into rdx,
-// the build counts in edx and finds into rdi; FUN_0075e950's loop (an unsigned counter through
-// at(), the object cleared at each miss) is the lead
+// NONMATCHING: 115/126 at the base's 419 bytes in a mini with func_00503fb0.cpp (round 2118S, 3
+// compiles; the attribute cleared at each miss as in FUN_0075e950: 430 bytes): in the objects' search the base counts in edi and finds into rdx,
+// the build counts in edx and finds into rdi; the find returned as its registered class,
+// Object016ce0b0, is the lead
 struct ObjectRef0075eae0 : Ref00503fb0<Object016b9108> { /* derived name */
     ObjectRef0075eae0(Object016b85e0 *node, const Name &name);
 };

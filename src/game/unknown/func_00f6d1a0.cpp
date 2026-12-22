@@ -4,11 +4,14 @@
 #include "tlg_game_fade013d2490.h"
 #include "tlg_game_fade013e7030.h"
 #include "tlg_game_object016d3ad0.h"
+#include "tlg_game_object016d4d28.h"
 #include "tlg_game_object016bf378.h"
 #include "tlg_game_name.h"
 #include "tlg_libc.h"
 #include "tlg_game_rotation.h"
 #include "tlg_game_vector.h"
+#include "tlg_game_axis01353470.h"
+#include "tlg_game_unit_x.h"
 
 /* derived names: FUN_00f6d1a0 is this file's static initializer. It builds
  * the vector constants of tlg_game_vector.h into the file's own copies
@@ -128,7 +131,20 @@ static inline FadeTargetEntry013d2490 &joint(Object016d3ad0 *fade, const int &i)
  * when there is none) and sets the rotation of the fade's fifth entry's
  * second frame from it, relative to the joint of the fifth target entry's
  * parent */
+class Object016bf620 : public Object016ca148 /* derived name */
+{
+  public:
+    virtual void slot4();
+};
+
 class Object016bf670 : public Object016ca148 /* derived name */
+{
+  public:
+    virtual void slot4();
+};
+
+/* derived name: the one of the vtable at 0x16bf6c0, for kinds 5, 6 and 7 */
+class Object016bf6c0 : public Object016ca148 /* derived name */
 {
   public:
     virtual void slot4();
@@ -154,15 +170,35 @@ class Object016bf7b0 : public Object016ca148 /* derived name */
     virtual void slot4();
 };
 
+/* derived name: the last of the thirteen, the vtable at 0x16bf800, for kind
+ * 17: it sets the source's float at +0xe40 from the fade's weight first */
+class Object016bf800 : public Object016ca148 /* derived name */
+{
+  public:
+    virtual void slot4();
+};
+
+/* FUN_00f68e60: the record of kind 3, taken as a frame into the space of the
+ * joint of the fourth target entry's parent, is the fade's fourth entry's
+ * second frame: its rotation, then its position */
+void Object016bf620::slot4()
+{
+    FUN_00f67000(this, 1, 3);
+    const Record00f691a0 record = recordOf(3);
+    const FadeTargetEntry013d2490 &parent = joint(this, owner->target->entries[3].parent);
+    const Frame016c1128 local =
+        underParent(offsetFrom(Frame016c1128(record.position.lanes, record.turn.rotation.lanes),
+                               parent.unknown50),
+                    parent.unknown50);
+    entries.at(3).unknown20.unknown10 = local.unknown10;
+    entries.at(3).unknown40 |= 4;
+    unknown6c = 1;
+    entries.at(3).unknown20.unknown0 = local.unknown0;
+    entries.at(3).unknown40 |= 8;
+    unknown6c = 1;
+}
+
 /* FUN_00f691a0 */
-// NONMATCHING: 556 bytes against 569 (round 2058S: the record's copy and the static's VECTOR_W
-// loads are the base's, its two vectors copying themselves, tlg_game_object016d3ad0.h); left, the
-// same in each of the four: (1) the static's three zero ints, last after the rotation's lanes, stored
-// one by one in the base, a qword and a dword here: MergeConsecutiveStores' walk up from the last
-// zero stops before the lane stores here (with the zeros first they stay three dwords, compiled), in
-// the base it reaches them and gives up on the non-constant lowest; lead: the lanes' store type at
-// isel (-print-after=codegenprepare / the DAG's visit order); (2) the stack guard's register (r14
-// here, r15 in the base) and `lea rdx` before the copy's first store, registers after (1)
 void Object016bf670::slot4()
 {
     FUN_00f67000(this, 0, 4);
@@ -171,21 +207,44 @@ void Object016bf670::slot4()
     Float4A rotation;
     const Float4A inverse(-parent.unknown50.unknown10.xyzw.x, -parent.unknown50.unknown10.xyzw.y,
                           -parent.unknown50.unknown10.xyzw.z, parent.unknown50.unknown10.xyzw.w);
-    FUN_013439c0(&rotation, &inverse, &record.rotation);
+    record.turn.after(inverse, &rotation);
     entries.at(4).unknown20.unknown10.xyzw = rotation;
     entries.at(4).unknown40 |= 4;
     unknown6c = 1;
 }
 
+/* FUN_00f693e0: a chain of three: the rotation of kind 5 relative to the
+ * joint of the sixth target entry's parent, then those of kinds 6 and 7 each
+ * relative to the one before, for the sixth, seventh and eighth entries */
+void Object016bf6c0::slot4()
+{
+    FUN_00f67000(this, 0, 5);
+    const Record00f691a0 first = recordOf(5);
+    const FadeTargetEntry013d2490 &parent = joint(this, owner->target->entries[5].parent);
+    Float4A rotation;
+    const Float4A inverse5(-parent.unknown50.unknown10.xyzw.x, -parent.unknown50.unknown10.xyzw.y,
+                           -parent.unknown50.unknown10.xyzw.z, parent.unknown50.unknown10.xyzw.w);
+    first.turn.after(inverse5, &rotation);
+    entries.at(5).unknown20.unknown10.xyzw = rotation;
+    entries.at(5).unknown40 |= 4;
+    unknown6c = 1;
+    const Record00f691a0 second = recordOf(6);
+    const Float4A inverse6(-first.turn.rotation.lanes.x, -first.turn.rotation.lanes.y,
+                           -first.turn.rotation.lanes.z, first.turn.rotation.lanes.w);
+    second.turn.after(inverse6, &rotation);
+    entries.at(6).unknown20.unknown10.xyzw = rotation;
+    entries.at(6).unknown40 |= 4;
+    unknown6c = 1;
+    const Record00f691a0 third = recordOf(7);
+    const Float4A inverse7(-second.turn.rotation.lanes.x, -second.turn.rotation.lanes.y,
+                           -second.turn.rotation.lanes.z, second.turn.rotation.lanes.w);
+    third.turn.after(inverse7, &rotation);
+    entries.at(7).unknown20.unknown10.xyzw = rotation;
+    entries.at(7).unknown40 |= 4;
+    unknown6c = 1;
+}
+
 /* FUN_00f69920 */
-// NONMATCHING: 556 bytes against 569 (round 2058S: the record's copy and the static's VECTOR_W
-// loads are the base's, its two vectors copying themselves, tlg_game_object016d3ad0.h); left, the
-// same in each of the four: (1) the static's three zero ints, last after the rotation's lanes, stored
-// one by one in the base, a qword and a dword here: MergeConsecutiveStores' walk up from the last
-// zero stops before the lane stores here (with the zeros first they stay three dwords, compiled), in
-// the base it reaches them and gives up on the non-constant lowest; lead: the lanes' store type at
-// isel (-print-after=codegenprepare / the DAG's visit order); (2) the stack guard's register (r14
-// here, r15 in the base) and `lea rdx` before the copy's first store, registers after (1)
 void Object016bf710::slot4()
 {
     FUN_00f67000(this, 0, 7);
@@ -194,21 +253,13 @@ void Object016bf710::slot4()
     Float4A rotation;
     const Float4A inverse(-parent.unknown50.unknown10.xyzw.x, -parent.unknown50.unknown10.xyzw.y,
                           -parent.unknown50.unknown10.xyzw.z, parent.unknown50.unknown10.xyzw.w);
-    FUN_013439c0(&rotation, &inverse, &record.rotation);
+    record.turn.after(inverse, &rotation);
     entries.at(8).unknown20.unknown10.xyzw = rotation;
     entries.at(8).unknown40 |= 4;
     unknown6c = 1;
 }
 
 /* FUN_00f69b60 */
-// NONMATCHING: 556 bytes against 569 (round 2058S: the record's copy and the static's VECTOR_W
-// loads are the base's, its two vectors copying themselves, tlg_game_object016d3ad0.h); left, the
-// same in each of the four: (1) the static's three zero ints, last after the rotation's lanes, stored
-// one by one in the base, a qword and a dword here: MergeConsecutiveStores' walk up from the last
-// zero stops before the lane stores here (with the zeros first they stay three dwords, compiled), in
-// the base it reaches them and gives up on the non-constant lowest; lead: the lanes' store type at
-// isel (-print-after=codegenprepare / the DAG's visit order); (2) the stack guard's register (r14
-// here, r15 in the base) and `lea rdx` before the copy's first store, registers after (1)
 void Object016bf760::slot4()
 {
     FUN_00f67000(this, 0, 7);
@@ -217,21 +268,13 @@ void Object016bf760::slot4()
     Float4A rotation;
     const Float4A inverse(-parent.unknown50.unknown10.xyzw.x, -parent.unknown50.unknown10.xyzw.y,
                           -parent.unknown50.unknown10.xyzw.z, parent.unknown50.unknown10.xyzw.w);
-    FUN_013439c0(&rotation, &inverse, &record.rotation);
+    record.turn.after(inverse, &rotation);
     entries.at(12).unknown20.unknown10.xyzw = rotation;
     entries.at(12).unknown40 |= 4;
     unknown6c = 1;
 }
 
 /* FUN_00f69da0 */
-// NONMATCHING: 556 bytes against 569 (round 2058S: the record's copy and the static's VECTOR_W
-// loads are the base's, its two vectors copying themselves, tlg_game_object016d3ad0.h); left, the
-// same in each of the four: (1) the static's three zero ints, last after the rotation's lanes, stored
-// one by one in the base, a qword and a dword here: MergeConsecutiveStores' walk up from the last
-// zero stops before the lane stores here (with the zeros first they stay three dwords, compiled), in
-// the base it reaches them and gives up on the non-constant lowest; lead: the lanes' store type at
-// isel (-print-after=codegenprepare / the DAG's visit order); (2) the stack guard's register (r14
-// here, r15 in the base) and `lea rdx` before the copy's first store, registers after (1)
 void Object016bf7b0::slot4()
 {
     FUN_00f67000(this, 0, 16);
@@ -240,9 +283,26 @@ void Object016bf7b0::slot4()
     Float4A rotation;
     const Float4A inverse(-parent.unknown50.unknown10.xyzw.x, -parent.unknown50.unknown10.xyzw.y,
                           -parent.unknown50.unknown10.xyzw.z, parent.unknown50.unknown10.xyzw.w);
-    FUN_013439c0(&rotation, &inverse, &record.rotation);
+    record.turn.after(inverse, &rotation);
     entries.at(16).unknown20.unknown10.xyzw = rotation;
     entries.at(16).unknown40 |= 4;
+    unknown6c = 1;
+}
+
+/* FUN_00f69fe0 */
+void Object016bf800::slot4()
+{
+    FUN_00f67000(this, 0, 17);
+    FadeSource00f6b880 *source = model->source;
+    source->unknowne40 = weight() * 0.5f + 0.5f;
+    const Record00f691a0 record = recordOf(17);
+    const FadeTargetEntry013d2490 &parent = joint(this, owner->target->entries[17].parent);
+    Float4A rotation;
+    const Float4A inverse(-parent.unknown50.unknown10.xyzw.x, -parent.unknown50.unknown10.xyzw.y,
+                          -parent.unknown50.unknown10.xyzw.z, parent.unknown50.unknown10.xyzw.w);
+    record.turn.after(inverse, &rotation);
+    entries.at(17).unknown20.unknown10.xyzw = rotation;
+    entries.at(17).unknown40 |= 4;
     unknown6c = 1;
 }
 
@@ -410,4 +470,56 @@ Object016bf378::Object016bf378(const Name &name)
     registry = 0;
     unknown2d8 = 0;
     unknown2e0 = 0;
+}
+
+/* derived name: the same text as FUN_00f54500 (func_00f509e0.cpp) over this
+ * file's constants: a vector turned toward this file's VECTOR_X or away from
+ * it by the curve of its angle from that axis. */
+int FUN_00f6e820(Float4A *vector, float (*curve)(float, float, float), float end,
+                 float start) /* derived name */
+{
+    const Float4 forward(unitX());
+    const float length =
+        sqrtf(vector->x * vector->x + vector->y * vector->y + vector->z * vector->z);
+    if (fabsf(length) <= 1e-10f)
+        return -1;
+    const float lengths =
+        sqrtf(forward.x * forward.x + forward.y * forward.y + forward.z * forward.z) * length;
+    float degrees = 0.0f;
+    if (lengths >= 1e-10f) {
+        const float cosine =
+            (vector->x * forward.x + vector->y * forward.y + vector->z * forward.z) / lengths;
+        degrees = acosf(cosine < -1.0f ? -1.0f : (cosine < 1.0f ? cosine : 1.0f)) * 57.295776f;
+    }
+    degrees = curve(degrees, end, start);
+    if (degrees == 0.0f)
+        return 0;
+    Float4 axis(forward.y * vector->z - forward.z * vector->y,
+                forward.z * vector->x - forward.x * vector->z,
+                forward.x * vector->y - forward.y * vector->x, 0.0f);
+    const float square = axis.x * axis.x + axis.y * axis.y + axis.z * axis.z;
+    if (square < 1e-6f) {
+        axis = Float4(VECTOR_Z);
+    } else {
+        const float scale = 1.0f / sqrtf(square);
+        axis = Float4(axis.x * scale, axis.y * scale, axis.z * scale, 0.0f);
+    }
+    Float4A turn;
+    _mm_store_ps(&turn.x, VECTOR_W.v);
+    const Vector4 &half = VECTOR_HALF;
+    const float backX = degrees * lane(half.v, 0) - 90.0f;
+    const float backY = degrees * lane(half.v, 1) - 90.0f;
+    const float backZ = degrees * lane(half.v, 2) - 90.0f;
+    const float hx = backX * 0.017453292f;
+    const float hy = backY * 0.017453292f;
+    const float hz = backZ * 0.017453292f;
+    const float hw = degrees * 0.017453292f * lane(half.v, 3);
+    const float sx = cosf(hx);
+    const float sy = cosf(hy);
+    const float sz = cosf(hz);
+    const float cw = cosf(hw);
+    turn.set(axis.x * sx, axis.y * sy, axis.z * sz, cw);
+    const AxisValue01353470 turned = axisX(turn);
+    vector->set(length * turned.x, length * turned.y, length * turned.z, turned.w);
+    return 1;
 }

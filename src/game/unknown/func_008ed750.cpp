@@ -218,8 +218,7 @@ int FUN_008e5710(lua_State *state) /* derived name */
  * string read through FUN_00e81bd0 */
 static inline Name argumentName(lua_State *state, int argument)
 {
-    HashedString string;
-    FUN_00e81bd0(&string, state, argument);
+    HashedString string(state, argument);
     return Name(string);
 }
 
@@ -659,8 +658,7 @@ int FUN_008e6be0(lua_State *state) /* derived name */
         char message[128];
         sprintf(message, "%s needs %d parameters", "MSC_HasState", 1);
     }
-    HashedString string;
-    FUN_00e81bd0(&string, state, 1);
+    HashedString string(state, 1);
     Name wanted(string);
     bool found = false;
     for (unsigned i = 0; i < D_581f740->states.size(); ++i) {
@@ -835,8 +833,7 @@ int FUN_008e81d0(lua_State *state) /* derived name */
         char message[128];
         sprintf(message, "%s needs %d parameters", "MSC_GetIncludeCurrentState", 1);
     }
-    HashedString string;
-    FUN_00e81bd0(&string, state, 1);
+    HashedString string(state, 1);
     Name wanted(string);
     for (unsigned i = 0; i < D_581f740->states.size(); ++i) {
         if (D_581f740->states.at(i) == wanted) {

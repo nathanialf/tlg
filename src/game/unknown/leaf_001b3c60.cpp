@@ -23,11 +23,6 @@ extern Object057c9390 *D_57c9390;
  * table at +0x38 (FUN_00a18810) when false; the found Name's string is
  * pushed (nil for none), 1 result. FUN_001b3ac0 is the setter of the same
  * pair. */
-// NONMATCHING: 513 bytes against 537, the slots as the base's (the found Names temporaries: no
-// lifetime markers, so their own slots), registers only: the base keeps the key's index in r14
-// and each found index in r15/r13 across the calls and their releases, the build reads them
-// back from their slots; FUN_001b3ac0's and FUN_001b3e80's class (the callees' reference
-// parameters read-only in the module): FUN_00a1c590 and FUN_00a18810 (0x192 each) not written
 int FUN_001b3c60(lua_State *state) /* derived name */
 {
     if (argumentCount(state) != 2)

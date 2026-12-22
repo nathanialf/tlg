@@ -1,8 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_charactercontrollerext.h"
 
-/* derived names: an empty virtual method, slot 9 of the vtable at 0x16ac5b0
- * (its pointer at 0x16ac608), the vtable stored by FUN_0069b4c0 FUN_0069b740.
- * Class and method unknown. */
-struct Object0069bb00;
-
-void FUN_0069bb00(Object0069bb00 *self) /* derived name */ {}
+/* slot 9: an empty body (its pointer at 0x16ac608) */
+void CharacterControllerExt::FUN_0069bb00() {}

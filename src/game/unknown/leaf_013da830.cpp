@@ -1,6 +1,7 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_collection00214e10.h"
 #include "tlg_game_node.h"
+#include "tlg_game_query013da830.h"
 #include "tlg_game_vector.h"
 
 /* derived names: a query from a component or a second one, made into the
@@ -13,46 +14,17 @@ extern Type00503fb0 *D_5946a58; /* derived name */
 extern Type00503fb0 *D_5945e10; /* derived name */
 extern Type00503fb0 *D_5948180; /* derived name */
 
-struct Range013da830 { /* derived name: 8-aligned (copied with vmovups) */
-
-    Range013da830() : unknown0(0), unknown8(0), unknownc(-1) {}
-
-    u64 unknown0; /* +0x0 */
-    int unknown8; /* +0x8 */
-    int unknownc; /* +0xc */
-};
-
 /* derived name: the caller's description of the query */
 struct QuerySource013da830 {
     Object01343880 *component;  /* +0x0: preferred */
     Object01343880 *component8; /* +0x8: used when there is no first */
     Range013da830 range;        /* +0x10: taken with the second */
-    Vec4 unknown20;             /* +0x20 */
-    Vec4 unknown30;             /* +0x30 */
-    Vec4 unknown40;             /* +0x40: taken with the first */
+    Float4A unknown20;          /* +0x20 */
+    Float4A unknown30;          /* +0x30 */
+    Float4A unknown40;          /* +0x40: taken with the first */
     int unknown50;              /* +0x50 */
     int unknown54;              /* +0x54 */
     int unknown58;              /* +0x58 */
-};
-
-/* derived name: FUN_00f91500's input */
-struct Query013da830 {
-    Query013da830()
-        : valid(0), kind(0), component(0), node(0), unknown60(-1), unknown64(0), unknown68(0)
-    {
-    }
-
-    int valid;                 /* +0x0 */
-    int kind;                  /* +0x4 */
-    Object01343880 *component; /* +0x8 */
-    Object016b85e0 *node;      /* +0x10 */
-    Range013da830 range;       /* +0x18 */
-    Vec4 unknown30;            /* +0x30 */
-    Vec4 unknown40;            /* +0x40 */
-    Vec4 unknown50;            /* +0x50 */
-    int unknown60;             /* +0x60 */
-    int unknown64;             /* +0x64 */
-    int unknown68;             /* +0x68 */
 };
 
 /* derived name: the results, a count and the set FUN_00214e10 empties */

@@ -25,12 +25,8 @@ int FUN_00e6c620(lua_State *state) /* derived name */
 {
     int results = 0;
     if (argumentCount(state) == 2) {
-        HashedString first;
-        FUN_00e81bd0(&first, state, 1);
-        Name nodeName(first);
-        HashedString second;
-        FUN_00e81bd0(&second, state, 2);
-        Name typeName(second);
+        Name nodeName = Name(HashedString(state, 1));
+        Name typeName = Name(HashedString(state, 2));
         Object016b85e0 *node = static_cast<Object016b85e0 *>(D_17ac870[nodeName.index].record18);
         Object01343880 *found = 0;
         if (node && ((node->flags16 & 4) || threadMayUse()) && node->isKindOf(D_5939080))

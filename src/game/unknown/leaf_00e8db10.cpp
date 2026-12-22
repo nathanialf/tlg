@@ -1,11 +1,11 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_name.h"
-#include "tlg_game_object00ced6d0.h"
 #include "tlg_game_object01388080.h"
 #include "tlg_game_object016b85e0.h"
 #include "tlg_game_object05945a38.h"
+#include "tlg_game_rigidbodyext.h"
 
-extern Type00503fb0 *D_5945fa0; /* derived name: the type of the holder's object */
+extern Type00503fb0 *D_5945fa0; /* derived name: the type registered "OverlapSensorExt" */
 extern Type00503fb0 *D_5946cb0; /* derived name: the type of the object that one refers to */
 
 /* derived names: what the node's +0x310 points to, as far as the float at
@@ -26,14 +26,8 @@ class Node00e8db10 : public Object016b85e0 /* derived name */
 /* derived names: the holder FUN_00e88da0 finds at +0x98 of its object, as
  * far as the counted reference at +0x80 */
 struct Holder00e8db10 { /* derived name */
-
-    Object00ced6d0 *object() const /* derived name */
-    {
-        return static_cast<Object00ced6d0 *>(object80.get());
-    }
-
     u8 unknown0[0x80];
-    AtomicRef0045c470<Object016b9108> object80; /* +0x80 */
+    AtomicRef0045c470<OverlapSensorExt> sensor; /* +0x80; derived name */
 };
 
 /* derived name: once the node's settings have a value above 0 at +0x64,
@@ -48,18 +42,18 @@ struct Holder00e8db10 { /* derived name */
 // in r13, this the object in r13, the zero in rbx and the child in r15
 void FUN_00e8db10(Holder00e8db10 *holder, Node00e8db10 *node) /* derived name */
 {
-    if (node->settings->unknown64 <= 0.0f || holder->object80.get())
+    if (node->settings->unknown64 <= 0.0f || holder->sensor.get())
         return;
-    holder->object80.set(static_cast<Object00ced6d0 *>(D_5945a38->object(Name(), D_5945fa0)));
-    holder->object()->flags16 |= 1;
-    Object00ced6d0 *object = holder->object();
-    object->unknownac &= ~1;
-    object->flags |= 4;
-    holder->object()->set5c(2);
-    holder->object()->set60(2);
-    FUN_00ced6d0(holder->object(),
-                 static_cast<Value00ced6d0 *>(D_5945a38->object(Name(), D_5946cb0)));
-    Object00ced6d0 *child = holder->object();
+    holder->sensor.set(static_cast<OverlapSensorExt *>(D_5945a38->object(Name(), D_5945fa0)));
+    holder->sensor.get()->flags16 |= 1;
+    OverlapSensorExt *sensor = holder->sensor.get();
+    sensor->sensorFlags &= ~1;
+    sensor->flags |= 4;
+    holder->sensor.get()->setSelfFilter(2);
+    holder->sensor.get()->setTargetFilter(2);
+    holder->sensor.get()->setPhysicsShape(
+        static_cast<PhysicsShape *>(D_5945a38->object(Name(), D_5946cb0)));
+    OverlapSensorExt *child = holder->sensor.get();
     D_5938c40->world->lockWrite();
     node->addChild(child);
     D_5938c40->world->unlockWrite();

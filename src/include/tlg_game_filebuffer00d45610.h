@@ -7,7 +7,6 @@
 #include "tlg_types.h"
 
 #include "tlg_game_block.h"
-#include "tlg_game_object013b3a80.h"
 #include "tlg_game_object016b9108.h"
 #include "tlg_libc.h"
 
@@ -16,20 +15,19 @@
  * this object's to release, and its path (256 bytes) */
 struct FileBuffer00d45610 { /* derived name */
 
-    explicit FileBuffer00d45610(const char *path) : owned(1), path()
-    {
-        data = 0;
-        offset = 0;
-        size = 0;
-        data = D_5938c40->fileSystem->readFile(path, &size);
-        offset = 0;
-        strlcpy(this->path, path, sizeof(this->path));
-    }
+    /* the file read (tlg_game_fileread00d45610.h) */
+    explicit FileBuffer00d45610(const char *path);
 
+    /* the block released when it is this object's, the bytes forgotten
+     * (0xc672e4 to 0xc67332: the three fields cleared as one, also when
+     * there was no block to release; on the stack those stores are dead) */
     ~FileBuffer00d45610()
     {
         if (owned && data)
             FUN_00ebf3f0(data);
+        data = 0;
+        offset = 0;
+        size = 0;
     }
 
     char *data;     /* +0x0 */

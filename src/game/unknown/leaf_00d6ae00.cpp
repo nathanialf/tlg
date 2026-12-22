@@ -8,7 +8,7 @@
 void Object016c8208::removeLeaving()
 {
     for (unsigned i = 0; i < references40.size(); ++i) {
-        Object016c81c0 *task = static_cast<Object016c81c0 *>(references40.at(i).get());
+        Object016c81c0 *task = references40.at(i);
         int index = references28.indexOf(Ref00503fb0<Object016b9108>(task));
         if (index >= 0) {
             task->flags84 &= 0x7fffffff;

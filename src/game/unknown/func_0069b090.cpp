@@ -25,13 +25,11 @@ Name D_58143c0(D_15ca420, false);
 /* PointingCamera's constructor (tlg_game_pointingcamera.h): Object016c7d08
  * with index 3, the members in their order, the three objects at +0x530 by
  * their constructor (FUN_00615670), then slot 5, Init, through the vtable */
-// NONMATCHING: 82 of 139, the size equal: VECTOR_W's eight copies read each 64-bit half right
-// before its two stores in the base where setLanes reads both halves first (cookbook 18022, open);
-// and +0x304/+0x330 are zeroed by memsets MemCpyOpt makes in PointingCamera's constructor (placed
-// before the 3 at +0x3d4) where here Object016cb5f0's own constructor makes them (before +0x350).
 PointingCamera::PointingCamera(const Name &name)
-    : Object016c7d08(name, 3), unknown350(0), unknown4e0(0.0f, 0.0f, 0.0f, 0.0f),
-      unknown4f0(0.0f, 0.0f, 0.0f, 0.0f), unknown500(0.0f, 0.0f, 0.0f, 0.0f), unknown510(0)
+    : Object016c7d08(name, 3), step(0), unknown308(0), unknown30c(0.0f), unknown310(0),
+      unknown330(0.0f, 0.0f, 0.0f, 0.0f), isChasePulse(0), isImpactPulse(0),
+      unknown4e0(0.0f, 0.0f, 0.0f, 0.0f), unknown4f0(0.0f, 0.0f, 0.0f, 0.0f),
+      unknown500(0.0f, 0.0f, 0.0f, 0.0f), unknown510(0)
 {
     Init();
 }
@@ -45,7 +43,7 @@ Joint0148a5e0 *FUN_00613520(Cameras057c9390 *self, u32 slot, const Name *name); 
 /* derived names: sets up the object's path from the first point to the
  * second (1418 bytes, not written; the drawer of func_007253f0.cpp is the
  * same object): the kind, an owner, two ints */
-void FUN_0135ead0(Object016cb318 *object, const Float4A &from, const Vec4 &to, const Float4A &up,
+void FUN_0135ead0(Object016cb318 *object, const Float4A &from, const Float4A &to, const Float4A &up,
                   int kind, void *owner, int unknown, int unknown2); /* derived name */
 
 /* derived names: the point of the joint the name names in the model of the
@@ -60,7 +58,8 @@ static inline Float4A jointPoint(Cameras057c9390 *cameras, u32 slot, const Name 
 
 /* derived names: the object's sphere given the radius, then its path set
  * from the one point to the other, this file's VECTOR_W the third */
-static inline void follow(Object016cb318 &object, const Float4A &from, const Vec4 &to, float radius)
+static inline void follow(Object016cb318 &object, const Float4A &from, const Float4A &to,
+                          float radius)
 {
     object.setRadius(radius);
     FUN_0135ead0(&object, from, to, Float4A(VECTOR_W), 0x400, 0, 0, 1);
@@ -81,15 +80,11 @@ static inline void follow(Object016cb318 &object, const Float4A &from, const Vec
 // duplicated into it), between them here.
 void PointingCamera::FUN_00691620()
 {
-    object190.unknownF0[0] = instruction528->basePos;
+    object190.unknownF0 = instruction528->basePos;
     const Float4A neck = jointPoint(cameras28, 0, Name(D_15cb254));
-    follow(members530[2], neck, object190.unknownF0[0], param()->Common_collRadius + 0.01f);
+    follow(members530[2], neck, object190.unknownF0, param()->Common_collRadius + 0.01f);
     if (members530[2].hasPoint()) {
         const Float4 point = members530[2].point();
-        Vec4 &target = object190.unknownF0[0];
-        lane(target, 0) = point.x;
-        lane(target, 1) = point.y;
-        lane(target, 2) = point.z;
-        lane(target, 3) = point.w;
+        object190.unknownF0.set(point.x, point.y, point.z, point.w);
     }
 }

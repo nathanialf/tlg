@@ -71,7 +71,7 @@ static inline JsShaderResourceView *textureView(Object00d6eeb0 *asset)
 void FUN_00bd53d0(Object05835fb0 *renderer, JsDeviceContext *context, Object016b8b70 *material,
                   Binder00bd53d0 *binder)
 {
-    if (!binder && !material->name1bc.index && !material->CustomShader.get())
+    if (!binder && !material->customDefinition.index && !material->CustomShader.get())
         return;
     JsShaderResourceView *view = textureView(D_5938c40->unknown38->unknown30);
     JsShaderResourceView *textures[8];

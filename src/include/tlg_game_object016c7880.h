@@ -7,37 +7,13 @@
 
 #include "tlg_types.h"
 #include "tlg_game_array01343a80.h"
+#include "tlg_game_constraint.h"
 #include "tlg_game_node.h"
+#include "tlg_game_object00774560.h"
 #include "tlg_game_object01343880.h"
 #include "tlg_game_object016b9108.h"
 #include "tlg_game_object016b85e0.h"
 #include "tlg_game_object016d1b90.h"
-
-/* derived names: the component at +0xb0 of the classes below (handed to
- * FUN_00c5a160 when its node at +0x28 is set): two counted references
- * another thread may replace, at +0x68 and +0x70; emptying one sets bit 3
- * of the root class's flags (`or byte [r15+0x20], 8` after each, through
- * the object read before the exchange) */
-class Node016c7880 : public Object01343880 /* derived name */
-{
-  public:
-    void clearUnknown68() /* derived name */
-    {
-        unknown68.clear();
-        flags |= 8;
-    }
-
-    void clearUnknown70() /* derived name */
-    {
-        unknown70.clear();
-        flags |= 8;
-    }
-
-  private:
-    u8 unknown34[0x34];
-    AtomicRef0045c470<Object016b9108> unknown68; /* +0x68 */
-    AtomicRef0045c470<Object016b9108> unknown70; /* +0x70 */
-};
 
 /* derived names: the node the classes below follow at +0x40: the first of
  * the references in its array at +0x240 (FUN_007a88e0) */
@@ -47,19 +23,16 @@ class Leader016c7880 : public Object016b85e0 /* derived name */
     u8 unknown238[0x8];
     Array01343a80<Ref00503fb0<Object016b85e0>> followed; /* +0x240 */
 
-    /* the first node followed, or none (FUN_007a88e0: the reference copied
-     * and dropped around the read) */
-    Ref00503fb0<Object016b85e0> first() const /* derived name */
+    /* the first node followed, or null, read under a copy of its reference
+     * (FUN_007a88e0: raised and dropped around the read, 0x7a8951 to
+     * 0x7a8a62) */
+    Object016b85e0 *first() const /* derived name */
     {
-        return followed.size() ? followed.at(0) : Ref00503fb0<Object016b85e0>();
+        if (!followed.size())
+            return 0;
+        const Ref00503fb0<Object016b85e0> held(followed.at(0));
+        return held.get();
     }
-};
-
-/* derived names: a vector added to a position (FUN_007a88e0) */
-struct Offset016c7880 { /* derived name */
-    float x;
-    float y;
-    float z;
 };
 
 /* RagdollNodeConstraint: the class whose vtable is at 0x16c7880
@@ -70,8 +43,8 @@ struct Offset016c7880 { /* derived name */
  * its field records'. Counted references at +0x38, +0x40, +0x48, +0xa8,
  * +0xc0 and +0xd8 and the node at +0xb0, held by one more. Its destructor
  * (leaf_007a7960.cpp) and the destructors of the classes over it each begin
- * by letting the node go: its two references emptied, then the node handed
- * to FUN_00c5a160 when its pointer at +0x28 is set (`cmp qword [rdi+0x28],
+ * by letting the constraint go: its two bodies emptied, then the constraint
+ * handed to FUN_00c5a160 when its node at +0x28 is set (`cmp qword [rdi+0x28],
  * 0` before the call at 0x7a9ba9), the node read again from +0xb0 after each
  * reference is emptied; then the references are released, the last first.
  * The destructor is the class's key function, so that unit emits the vtable
@@ -90,7 +63,7 @@ class RagdollNodeConstraint : public Object016b9108
      * node's +0x120, then moved by the mode at +0xcc: 3 by the offset, 2 by
      * the velocity of the first followed node's component times the time,
      * 1 by the node's own the same way */
-    void move(float time, const Offset016c7880 *offset);
+    void move(float time, const Vector0077bac0 *offset);
 
   protected:
     float transitTime; /* +0x24: "TransitTime" */
@@ -116,10 +89,11 @@ class RagdollNodeConstraint : public Object016b9108
   protected:
     Ref00503fb0<Object016d1b90> constraintRagdoll; /* +0xa8: "ConstraintRagdoll" */
 
-    /* +0xb0: the node each destructor of this family lets go first: its
-     * two references emptied, then the node handed to FUN_00c5a160 when its
-     * pointer at +0x28 is set */
-    Ref00503fb0<Node016c7880> unknownb0; /* +0xb0 */
+    /* +0xb0: derived name: the constraint each destructor of this family
+     * lets go first: its two bodies emptied, then the constraint handed to
+     * FUN_00c5a160 when its node at +0x28 is set. The constructor 0x7a8b20
+     * puts its body in it at 1 (Constraint::setBody, 0x7a8f4d) */
+    Ref00503fb0<Constraint> constraint;
 
   private:
     u8 unknownb8[0x8];

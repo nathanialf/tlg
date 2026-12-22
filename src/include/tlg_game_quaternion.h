@@ -7,9 +7,9 @@
 
 /* derived names: a rotation as a quaternion, x, y, z and w: written as a
  * 16-byte store by FUN_01343600 (leaf_013435f0.cpp), read lane by lane by
- * FUN_0134b910 (func_00315310.cpp) and FUN_00790530. 16-byte aligned: a
- * local one is read as two quadwords (0xaec4fa, 0xaec518), which the
- * compiler makes of the four lanes only when the alignment allows it */
+ * FUN_00790530. 16-byte aligned: a local one is read as two quadwords
+ * (0xaec4fa, 0xaec518), which the compiler makes of the four lanes only when
+ * the alignment allows it */
 struct alignas(16) Quaternion { /* derived name */
     float x, y, z, w;
 

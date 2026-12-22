@@ -9,6 +9,7 @@
 #include "tlg_game_matrix010c25d0.h"
 #include "tlg_game_axis01353470.h"
 #include "tlg_game_restpose013fc8f0.h"
+#include "tlg_game_limb01459630.h"
 #include "tlg_game_object00774560.h"
 #include "tlg_game_reach013ff4e0.h"
 
@@ -178,37 +179,6 @@ void FUN_011b0780(Vector4Loop *out, const Float4A *target, const Float4A *vector
     }
 }
 
-/* derived name: a rotation multiplied on the right by another in place
- * (leaf_00616e70.cpp) */
-void FUN_00616e70(Float4A *q, const Float4A *r); /* derived name */
-
-/* derived name: a frame takes the rest pose of the index of the model's
- * skeleton data, rotation then position (each read again through the
- * skeleton's data: a vector stored may alias the pointer); takePose's form
- * (tlg_game_fade013d2490.h) without the turn to w not negative; the set's
- * frame at `side` taken inside, after the arguments (the side's extension
- * left in the loop's preheader and the bypass, 0x1459e1c and 0x1459e88) */
-static inline void takeRestPose(FrameSet00fda5c0 &set, int side, const FadeModel013d4610 *model,
-                                int index) /* derived name */
-{
-    Frame016c1128 &frame = set.frames.at(side);
-    _mm_store_ps(&frame.unknown10.xyzw.x, model->skeleton.data->restPoses[index].frame.rotation.v);
-    _mm_store_ps(&frame.unknown0.x,
-                 _mm_load_ps(&model->skeleton.data->restPoses[index].frame.position.x));
-}
-
-/* derived name: the length of a frame's position */
-static inline float length(const Float4A &v) /* derived name */
-{
-    return sqrtf(v.x * v.x + v.y * v.y + v.z * v.z);
-}
-
-/* derived name: the distance between two frames' positions */
-static inline float distance(const Float4A &a, const Float4A &b) /* derived name */
-{
-    return sqrtf(lengthSquared(a.x - b.x, a.y - b.y, a.z - b.z));
-}
-
 /* derived names: the side's frame of every key's set taken from the
  * skeleton's rest pose of the key, the five lengths of the first five
  * frames' positions, two sums of them, the chain of frames40 placed from the
@@ -225,18 +195,12 @@ static inline float distance(const Float4A &a, const Float4A &b) /* derived name
 // before its three stores (the parent's lanes extracted together, 0x145a168); the rotation's destination is
 // named, as the float pointer the store takes, before the calls (its address idx * 0x90 made there, 0x145a2a2:
 // a `Float4A &` with `.x` at the store gives a GEP that InstCombine merges into one after FUN_011b0780).
-// NONMATCHING: 1764 bytes, base 1764, 349/357 single-unit (round 2102C). LEFT: only the first loop's rbx/rdi
-// exchanged (0x1459e38..0x1459e5c): the same values (values10's data then index << 6 in the base's rbx; i * 3
-// then the rest poses' pointer in its rdi) in the same instructions, the two registers swapped. The allocator
-// takes the local ranges in instruction order (rounds 2104C, 2106C): the base's loop comes from IR with the
-// set's element address (i * 24) made right after the sets' data load, before values10's, and the index's
-// extension before the frames' data load; ours has InstCombine's one merged GEP at the frames' data load and
-// the extension after it. A derived set class (a bitcast between) and a 64-bit index (at the accessor or the
-// helper) leave the merged GEP there (stage-1 IR, round 2106C).
 void Object016d6468::FUN_01459de0(int side)
 {
-    for (unsigned i = 0; i < count; ++i)
-        takeRestPose(sets28.at(i), side, model, values10.at(i));
+    for (unsigned i = 0; i < count; ++i) {
+        FrameSet00fda5c0 &set = sets28.at(i);
+        takeRestPose(model, set.frames.at(side), values10.at(i));
+    }
     for (int k = 0; k < 5; ++k)
         valuesf0.at(k) = length(sets28.at(k).frames.at(side).unknown0);
     unknown108 = valuesf0.at(2) + valuesf0.at(3);
@@ -295,13 +259,12 @@ void Object016d6468::FUN_01459de0(int side)
 // axes in the placed frame's slot; the sums before the stores; each rotation's destination named before its
 // calls, 0x1459ace and 0x1459bac); the turn reads the rotation through a copy, x to w in order, before the
 // four stores (z before w, 0x1459c7d).
-// NONMATCHING: 1953 bytes, base 1953, 376/384 single-unit (round 2102C). LEFT: only FUN_01459de0's register
-// pair, the first loop's rbx/rdi swapped (same values, same instructions), from the same IR order (the set's
-// element address before values10's load, the index's extension before the frames' data load: FUN_01459de0).
 void Object016d64d8::FUN_01459630(int side)
 {
-    for (unsigned i = 0; i < count; ++i)
-        takeRestPose(sets28.at(i), side, model, values10.at(i));
+    for (unsigned i = 0; i < count; ++i) {
+        FrameSet00fda5c0 &set = sets28.at(i);
+        takeRestPose(model, set.frames.at(side), values10.at(i));
+    }
     for (int k = 0; k < 5; ++k)
         arrayf0.at(k) = length(sets28.at(k).frames.at(side).unknown0);
     unknown108[0] = arrayf0.at(1) + arrayf0.at(2);

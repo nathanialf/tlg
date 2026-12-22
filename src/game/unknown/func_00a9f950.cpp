@@ -19,7 +19,10 @@ Name D_582a790(D_15cb5dd, false);
 Name D_582a794(D_15cb5e6, false);
 Name D_582a798(D_15ca420, false);
 
-/* NONMATCHING FUN_00a9adc0: 91/101 single-file (422 bytes = base; round 1880F). pos is a value-initialised Float4Data (a memset of its own, left in place by MemCpyOpt as a one-store range): its 16-byte store now precedes the 32-byte zero at +0x28 as the base's (0xa9aef3). Left: the base stores the 0x98..0xc0 run (0xa9af1c, 0xa9af24) before the 0x70..0x94 run (0xa9af2f, 0xa9af34), the build both in address order, and the base loads VECTOR_W's second half early (0xa9aed4). In one scan (3.7.1 tryMergingIntoMemset) the memsets go in at the scan's end in address order, so the base's 0x98 run is either a memset already in the IR (one-store range, as pos: a value-initialised block holding the Ref at +0x98, whose constructor's own zero store would rejoin the range) or the end of an earlier scan (a memory read or call between the two runs in the IR). Lead: the IR of each form; the rowed destructor (leaf_00a9e9c0.cpp) fixes the Ref's type. */
+// NONMATCHING FUN_00a9adc0: 97/101 at 422 bytes (round 2122S, a mini with leaf_0139e0d0.cpp). Left: the base clears
+// +0x98 to +0xc0 (0xa9af1c) before +0x70 to +0x94 (0xa9af2f), the build in address order. In tryMergingIntoMemset's
+// one scan only a range of ONE store keeps its place before the new memsets, so +0x98 to +0xc0 is one memset
+// already in the IR with no store of its own for the reference at +0x98.
 /* derived name: the creator of Object016b2d48 (the creator shape: the first
  * argument is not used), in this file for the VECTOR_W it copies (this
  * unit's, at 0x582a310): its bytes allocated, the creation lock taken, the

@@ -2,6 +2,7 @@
 #include "tlg_libc.h"
 
 #include "tlg_game_object016b85e0.h"
+#include "tlg_game_object016ba730.h"
 
 extern Type00503fb0 *D_5948f08; /* derived name: a shape component's type (leaf_00e7c590.cpp) */
 
@@ -12,18 +13,13 @@ extern Type00503fb0 *D_5948f08; /* derived name: a shape component's type (leaf_
  * count (the first drop `lock dec dword ptr [r14+0x30]`, the later ones
  * through the address kept at rbp-0x30), then each child in turn (+0x40,
  * count +0x48) by the same call */
-// NONMATCHING: 65/149 in a probe with func_00503fb0.cpp, 538 bytes as the base (single-unit
-// isKindOf is a call): the base keeps set()'s null test of the component before its count is raised
-// (`test r15, r15; je` at 0x53738f), which this build folds because the component is dereferenced
-// (its node at +0x28) in the block before, where it is live in (LazyValueInfo's dereference rule);
-// everything else is the base's (round 1119C, 2 compiles: Ref00503fb0 or AtomicRef0045c470 the same)
-void FUN_005372b0(Object016b85e0 *node, AtomicRef0045c470<Object016b9108> *found) /* derived name */
+void FUN_005372b0(Object016b85e0 *node, AtomicRef0045c470<Object016ba730> *found) /* derived name */
 {
     unsigned next = 0;
-    for (Object01343880 *component = node->nextComponent(D_5948f08, next); component;
-         component = node->nextComponent(D_5948f08, next)) {
-        if (strstr(component->node->name.string(), "skinShape"))
-            found->set(component);
+    for (Object016ba730 *skin = static_cast<Object016ba730 *>(node->nextComponent(D_5948f08, next));
+         skin; skin = static_cast<Object016ba730 *>(node->nextComponent(D_5948f08, next))) {
+        if (strstr(skin->node->name.string(), "skinShape"))
+            found->set(skin);
     }
     for (unsigned i = 0; i < node->children.size(); ++i)
         FUN_005372b0(node->childAt(i), found);

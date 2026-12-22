@@ -53,11 +53,10 @@ void FUN_00da7fc0(Object016bb0c0 *self, Expression016bb0c0 *e)
         }
         e->info = codeABx(self, self->unknown30 ? 0x5b : 6, 0, index);
         ScriptFunction016bb0c0 *fs = self->functions.top;
-        Constant016bb0c0 key;
+        HksObject key;
         key.type = 2;
-        key.integer = index;
-        HksObject found = FUN_00d9bf30(static_cast<HksTable *>(fs->unknown10),
-                                       reinterpret_cast<const HksObject *>(&key));
+        key.value.integer = index;
+        HksObject found = FUN_00d9bf30(static_cast<HksTable *>(fs->unknown10), &key);
         u32 slot;
         if ((found.type & 0xf) == 2) {
             slot = found.value.boolean;
@@ -65,16 +64,14 @@ void FUN_00da7fc0(Object016bb0c0 *self, Expression016bb0c0 *e)
             slot = fs->constants.count;
             fs->constants.free->type = 0;
             fs->constants.push();
-            Constant016bb0c0 nil;
+            HksObject nil;
             nil.type = 0;
             self->functions.top->constants.push(nil);
-            Constant016bb0c0 value;
+            HksObject value;
             value.type = 2;
-            value.integer = slot;
+            value.value.integer = slot;
             FUN_00d9c0e0(static_cast<HksTable *>(fs->unknown10),
-                         reinterpret_cast<lua_State *>(self->state),
-                         reinterpret_cast<const HksObject *>(&key),
-                         reinterpret_cast<const HksObject *>(&value));
+                         reinterpret_cast<lua_State *>(self->state), &key, &value);
         }
         codeABx(self, 0x4c, 0x14, slot);
         e->kind = 12;
@@ -90,7 +87,7 @@ void FUN_00da7fc0(Object016bb0c0 *self, Expression016bb0c0 *e)
             freeRegister(self, e->aux);
         }
         if (kind == 9 && (e->keyConstant.type & 0xf) == 4) {
-            HksString *name = static_cast<HksString *>(e->keyConstant.object);
+            HksString *name = static_cast<HksString *>(e->keyConstant.value.pointer);
             TypeResult016bb0c0 result;
             int check = FUN_00db1200(self, e->keyStructure, name, &result);
             if (check == 0) {

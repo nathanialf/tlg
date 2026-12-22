@@ -5,6 +5,7 @@
 #include "tlg_game_mover0059d4e0.h"
 #include "tlg_game_object00c1b7f0.h"
 #include "tlg_game_rig00ca30a0.h"
+#include "tlg_game_rotationproduct.h"
 
 extern Type00503fb0 *D_59453d8;
 
@@ -48,8 +49,6 @@ static void bindContext(Object013cd320 *self) /* derived name */
     self->position100 = &context->topTransform()->position;
     self->count10 = context->transforms[context->transformTop]->unknown0;
 }
-
-void FUN_013439c0(void *product, const void *first, const void *second); /* derived name */
 
 /* derived names: the product of two rotations, the inverse of one, and a
  * point turned by one, each returned (temporaries of the statement: each in

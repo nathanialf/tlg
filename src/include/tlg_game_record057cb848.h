@@ -9,6 +9,7 @@
 #define TLG_GAME_RECORD057CB848_H
 
 #include "tlg_game_array.h"
+#include "tlg_game_array01343a80.h"
 #include "tlg_game_name.h"
 #include "tlg_game_object016b85e0.h"
 #include "tlg_game_sensors002dab30.h"
@@ -30,8 +31,10 @@ struct Entry057cb848 /* derived name */
 
 struct Record057cb848 : Object016b85e0 /* derived name */
 {
-    Sensors002dab30 *sensors; /* +0x238 */
-    u8 unknown240[0x18];
+    Sensors002dab30 *sensors; /* +0x238: "Ai2VolumeSensors" */
+    /* +0x240: "Ai2VolumeObject": the volume objects under the entity, each
+     * entered by its slot 8 (FUN_002af320) under the array's lock */
+    Array01343a80<AtomicRef0045c470<Object016b9108>> volumeObjects;
     Array05943280<Entry057cb848 *> entries; /* +0x258 */
 
     /* the entry of a name, the first entry for a name it does not hold, none
@@ -48,6 +51,7 @@ struct Record057cb848 : Object016b85e0 /* derived name */
 };
 
 static_assert(offsetof(Record057cb848, sensors) == 0x238 &&
+                  offsetof(Record057cb848, volumeObjects) == 0x240 &&
                   offsetof(Record057cb848, entries) == 0x258,
               "Record057cb848");
 

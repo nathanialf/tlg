@@ -12,13 +12,11 @@ static void open(Object016ce308 *state, const Name &name) /* derived name */
         state->treasures.addUnique(name);
 }
 
-// NONMATCHING: 298/303 at 1099 bytes (single unit, round 798C): the base loads both globals first and walks the two
-// chains interleaved (`mov rcx, [D_57c9390]; mov rax, [D_5827190]; mov rcx, [rcx+0x108]; mov eax, [rax+0x40]`), the
-// build walks the state's chain whole first
 int FUN_00a27400(lua_State *) /* derived name */
 {
+    TreasureTable05827190 *table = D_5827190;
     Object016ce308 *state = D_57c9390->unknown108->PerpetualData.get();
-    state->treasurePoint = D_5827190->treasures.size();
+    state->treasurePoint = table->treasures.size();
     open(state, Name("treasureId_boy00"));
     open(state, Name("treasureId_boy01"));
     open(state, Name("treasureId_boy02"));

@@ -193,7 +193,7 @@ struct Object01350fa0; /* derived name */
 /* derived names: the object of the target's map at +0x108 under the name, or
  * null */
 Object01350fa0 *FUN_004ab790(Object016a9fe8 *target, const Name &name); /* derived name */
-void FUN_01352bb0(Float4A &value, Object01350fa0 *self);                /* derived name */
+void FUN_01352bb0(Float4 &value, Object01350fa0 *self);                 /* derived name */
 void FUN_004ae010(Manager004ae010 *manager, const Float4A &value,
                   Object016b9108 *object); /* derived name */
 

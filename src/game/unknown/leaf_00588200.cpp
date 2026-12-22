@@ -1,18 +1,6 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_device_thunk.h"
-
-/* derived names: a node of the kind FUN_00588200 is given: the node whose
- * state it resets and hands on at +0x28, the nodes it walks at +0x60 */
-struct ListNode588200 { /* derived name */
-    u8 unknown0[0x28];
-    Node583950 *child; /* +0x28 */
-    u8 unknown30[0x30];
-    Node583950 **children; /* +0x60 */
-    unsigned count;        /* +0x68 */
-};
-
-void FUN_00c0c640(ListNode588200 *node, void *argument); /* derived name */
-int FUN_00c059a0(ValueOwner583950 *self, void *node);    /* derived name */
+#include "tlg_device_listnode00588200.h"
 
 /* derived names: a handler of the table at +0x9a0 of FUN_00525530's object
  * (kind 32): when its node is in the list, the node's state 0 becomes 1 and
@@ -41,23 +29,10 @@ int FUN_00588200(FrameOwner583950 *self, void *arg) /* derived name */
         *state = 1;
         self->clearState(child);
     }
-    case 1: {
+    case 1:
         FUN_00c0c640(node, self->unknown100);
-        const int depth = ++*value;
-        HandlerTable583950 table;
-        Handler583950 *handlers = self->valueHandlers;
-        if (!handlers) {
-            table.setValueDefaults();
-            handlers = table.handlers;
-        }
-        Node583950 **const end = node->children + node->count;
-        for (Node583950 **it = node->children; it != end; ++it) {
-            Node583950 *walked = *it;
-            ValueOwner583950 owner(*self, handlers, depth);
-            FUN_00c059a0(&owner, walked);
-        }
+        walkValues<ValueOwner583950>(*self, node, ++*value);
         break;
-    }
     }
     self->dispatch(child);
     return 0;

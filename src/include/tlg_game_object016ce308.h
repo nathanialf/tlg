@@ -47,12 +47,24 @@ class Object016ce308 : public Object016b9108 /* derived name */
     void FUN_00a1c9b0(unsigned count); /* condorUsedPeepHole */
     void FUN_00a1ca80(unsigned count); /* condorTouched */
 
-    /* derived names: the table at +0x118 under the lock at +0x348
-     * (leaf_00a1c420.cpp): a key given its value where the table does not
-     * hold the key yet, and the value a key has (the empty name for none;
-     * not written yet: leaf_001b3c60.cpp and leaf_008eed30.cpp call it) */
-    void FUN_00a1c420(const Name &key, const Name &value);
-    Name FUN_00a1c590(const Name &key);
+    /* a key given its value in the table at +0x118 where the table does not
+     * hold the key yet, under the lock at +0x348 (leaf_00a1c420.cpp) */
+    void FUN_00a1c420(const Name &key, const Name &value); /* derived name */
+
+    /* the value a key has in the table (the empty name for none), read
+     * under the lock: GameProgress's FUN_00a18810 on this class's table, in
+     * the class and never in line for the same reasons (no result pointer
+     * handed back; both its calls are calls, 0x1b3d22 and 0x8eeda8, and the
+     * lock at +0x348 is taken nowhere else but in FUN_00a1c420 and
+     * 0x138b18c) */
+    NOINLINE Name FUN_00a1c590(const Name &key) /* derived name */
+    {
+        lock348.lock();
+        Entry00a18f00 *entry = table118.find(key.index);
+        Name value = entry ? entry->value : Name();
+        lock348.unlock();
+        return value;
+    }
 
     /* the fields below carry their registered names (the type at 0x58270c8,
      * "PerpetualData"), each with the type its readers read it with; a field

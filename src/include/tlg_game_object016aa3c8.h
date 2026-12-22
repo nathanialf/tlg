@@ -28,10 +28,20 @@ struct Part01353240_90 { /* derived name */
 };
 
 /* derived names: a record of the class below, at its +0x260 (its
- * constructor builds the members, then calls reset); 0x140 bytes. Its
- * fields' meanings are not traced. */
+ * constructor builds the members, then calls reset); 0x140 bytes. The
+ * registration names the member flyModeWork and its float at +0x7c
+ * testRotDeg; the other fields' meanings are not traced. */
 struct Record01353240 { /* derived name */
-    Record01353240();
+
+    /* the record made (its frames, its names, its part, its vectors cleared
+     * and +0x110 VECTOR_W), then set back by its reset (called, 0x4bfa2b):
+     * the link puts it in line, the unit does not (the zeros before it in
+     * the class's constructor are one memset of their own, 0x4bf89a) */
+    Record01353240() : unknown110(VECTOR_W)
+    {
+        reset();
+    }
+
     void reset(); /* derived name */
 
     Frame016c1128 frame0;  /* +0x0 */

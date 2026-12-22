@@ -19,16 +19,16 @@ struct Record00205cc0 { /* derived name */
 
 extern Record00205cc0 *D_5938c40;
 
-void FUN_00205cc0(const TextStyle00205810 *style, int align, const char *format, float x, float y,
+void FUN_00205cc0(float x, float y, const TextStyle00205810 &style, int align, const char *format,
                   ...)
 {
     va_list args;
-    va_start(args, y);
+    va_start(args, format);
     if (D_5938c40->unknown200 == 0) {
         const Screen00205cc0 *screen = D_5938c40->screen;
         x = screen->left + x;
         y = screen->top + y;
     }
-    FUN_00205810(style, align, format, args, x, y);
+    FUN_00205810(&style, align, format, args, x, y);
     va_end(args);
 }

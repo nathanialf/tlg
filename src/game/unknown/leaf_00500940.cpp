@@ -1,6 +1,6 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_object016aaa40.h"
-#include "tlg_game_object016aad50.h"
+#include "tlg_game_smallanimalnavipointmanager.h"
 #include "tlg_game_object016c7d08.h"
 #include "tlg_game_object05945a38.h"
 #include "tlg_game_object016ab1d8.h"

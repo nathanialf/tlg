@@ -224,8 +224,7 @@ void FUN_008ee400(MissionProc008e0cb0 *proc, const char *function, int unknown1,
  * string read through FUN_00e81bd0 */
 static inline Name argumentName(lua_State *state, int argument)
 {
-    HashedString string;
-    FUN_00e81bd0(&string, state, argument);
+    HashedString string(state, argument);
     return Name(string);
 }
 

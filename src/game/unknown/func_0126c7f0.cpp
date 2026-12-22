@@ -4,9 +4,12 @@
 #include "tlg_game_fade013d2490.h"
 #include "tlg_game_object016d7840.h"
 #include "tlg_game_object016d7510.h"
+#include "tlg_game_ground00ff6070.h"
+#include "tlg_game_aimslot00fef530.h"
 #include "tlg_game_joint013eb0a0.h"
 #include "tlg_game_name.h"
 #include "tlg_game_object016c25a0.h"
+#include "tlg_game_object01257180.h"
 #include "tlg_game_rotation.h"
 #include "tlg_game_vector.h"
 #include "tlg_game_axes01000aa0.h"
@@ -14,6 +17,7 @@
 #include "tlg_game_axis01353470.h"
 #include "tlg_game_matrix010c25d0.h"
 #include "tlg_game_object016d5140.h"
+#include "tlg_game_object013e99e0.h"
 #include "tlg_game_blend013d43c0.h"
 
 /* derived names: FUN_0126c7f0 is this file's static initializer. It builds
@@ -304,90 +308,158 @@ Object016c25a0::Object016c25a0(const Name &name)
     unknown260 = 0;
 }
 
-/* derived names: the two vectors of a joint, 32 bytes each after a 32-byte
- * head (the table at +0x8 of the vtables at 0x16c27d0 and 0x16c0628; slot 4,
- * FUN_0125aa30, reads them) */
-struct Joint01260be0 { /* derived name */
-    Float4A position;
-    Float4A rotation; /* +0x10 */
-};
-
-struct Joints01260be0 { /* derived name */
-    u8 unknown0[0x20];
-    Joint01260be0 joints[1]; /* +0x20 */
-};
-
-/* derived name: the rotation this slot measures against, read at +0x210 */
-struct Reference01260be0 { /* derived name */
-    u8 unknown0[0x210];
-    Float4A rotation; /* +0x210 */
-};
-
-/* derived names: the object of the vtables at 0x16c27d0 (FUN_01260be0) and
- * 0x16c0628 (FUN_00ff4510, the same bytes), as slot 6 reads it */
+/* derived names: three classes that place one joint of the lift each, the
+ * joint picked by the slots' argument (config/vtables.derived.base.txt); the
+ * other slots are not traced */
 struct Object01260be0 { /* derived name */
     u8 unknown0[0x8];
     Joints01260be0 *joints;       /* +0x8 */
     Joint013eb0a0 *root;          /* +0x10 */
     Reference01260be0 *reference; /* +0x18 */
+    Contact00ff5660 contacts[2];  /* +0x20 */
+    u8 unknown80[0x10];
+    int unknown90; /* +0x90 */
 };
 
-/* derived name: the z axis of a rotation (func_00315310.cpp) */
-void FUN_0134b910(Float4 *out, const Float4A *rotation);
-/* derived name: a rotation's quaternion from its matrix */
-void FUN_013cee80(Float4A *rotation, const Matrix010c25d0 *matrix);
-
-/* derived name: slot 6: the joint's rotation set to the one that turns the
- * root's frame toward the target entry the joint selects (of {11, 1, 0}, its
- * pose made first), relative to the reference */
-// NONMATCHING: 230 instructions for 230, 1188 bytes for 1212 (round 1798F, 5 compiles; FUN_01260be0 in
-// func_0126c7f0.cpp and FUN_00ff4510 in func_01000ba0.cpp, the units whose VECTOR_W the base reads). The root's
-// frame (jointFrame), the entry's lazy pose, the axes, the matrix arms and the product are the base's. Left:
-// (1) the index table {11, 1, 0}: the base builds it on the stack (`movabs rax, 0x100000000b` at 0x1260d2d,
-// `mov dword [rbp-0x78], 0`) and indexes it there; the array initialized from constants is read from a
-// constant global here (InstCombine's copy-from-constant fold): the base's initializer is not a constant one;
-// (2) the down axis: the base negates the four lanes in integer registers and stores them one by one
-// (0x1260eb7..0x1260ee2); here SLP makes one vector of them; (3) the z axis's result shares the y axis's slot
-// in the base ([rbp-0x70] for both calls, 0x1260e3a and 0x1260e5d: a temporary of a by-value getter, as
-// axisY); here a local of its own. Calls FUN_013439c0, FUN_013533f0 (class K) out of line single-unit.
-void FUN_01260be0(Object01260be0 *self, Object016d5140 *fade, void *unused, int joint)
+/* FUN_0125bc00: the joint's rotation set to the one looking along the joint's own
+ * position, turned by the reference, with its up along the x axis of the
+ * target entry the joint selects, relative to the reference */
+// NONMATCHING: 184 of 197 lines aligned, 1012 bytes for 1015 (round 2182D). One thing left: the
+// address of the pose's rotation is one value kept for the copy and for axisX (`lea r15`, 0xfef650;
+// 0xfef709), which also swaps r12 and r15 before it.
+void FUN_0125bc00(Object01260be0 *self, Object016d5140 *fade, void *, int joint) /* derived name */
 {
-    JointFrame013eb0a0 root = jointFrame(self->root);
-    int entries[3] = {11, 1, 0};
-    const Float4A reference = self->reference->rotation;
-    FadeTarget013d2490 *target = fade->owner->target;
-    const int index = entries[joint];
-    FadeTargetEntry013d2490 &entry = target->entries[index];
-    if (!entry.unknown90) {
-        FadeSkeleton013ce2d0 &skeleton = fade->model->skeleton;
-        const int pose = target->unknown28[index];
-        FUN_013ce2d0(&skeleton, &entry.unknown50.unknown0, pose, skeleton.poses);
-        FUN_013ce660(&skeleton, &entry.unknown50.unknown10, pose, skeleton.poses);
-        entry.unknown90 = 1;
-    }
-    Float4A rotation;
-    rotation = reinterpret_cast<const Float4A &>(VECTOR_W);
-    Float4 front;
-    FUN_0134b910(&front, &root.rotation);
-    const float x = front.x;
-    const float y = front.y;
-    const float z = front.z;
+    EntryIndices00fef530 entries;
+    entries.indices[0] = 11;
+    entries.indices[1] = 16;
+    const JointFrame013eb0a0 reference(self->reference->position, self->reference->rotation);
+    const Frame016c1128 pose(posedEntry(fade, entries.indices[joint]).unknown50);
+    const Float4 toward =
+        turnedInPlace(reference.rotation, self->joints->joints[joint].position.unaligned());
+    Vector4Loop rotation;
+    _mm_store_ps(rotation.v, VECTOR_W.v);
+    const float lengthSquared = toward.x * toward.x + toward.y * toward.y + toward.z * toward.z;
+    const float scale =
+        lengthSquared - VECTOR_EPSILON_SQ_VALUE > 0.0f ? 1.0f / sqrtf(lengthSquared) : 0.0f;
+    const Float4 direction(toward.x * scale, toward.y * scale, toward.z * scale, toward.w);
+    const AxisValue01353470 up = axisX(pose.unknown10.xyzw);
+    look(rotation, up, direction, 16);
+    self->joints->joints[joint].rotation =
+        product(Float4A(-reference.rotation.x, -reference.rotation.y, -reference.rotation.z,
+                        reference.rotation.w),
+                rotation);
+}
+
+/* derived names: the search for the goal the joint takes (FUN_0125c000), the
+ * joint's frame at the goal (FUN_01257f80) and the frame its parent has then
+ * (FUN_01259b50); -1 when there is no goal. The arguments not named are handed on
+ * and not traced */
+int FUN_0125c000(Object01260be0 *self, JointPose00fef530 *poses, Object016d5140 *fade, int joint,
+                 void *, Contact00ff5660 **, Object016b85e0 *, void *);
+void FUN_01257f80(JointFrame013eb0a0 *out, void *, const Joint013eb0a0 *root, Object016d5140 *fade,
+                  const void *, int joint);
+void FUN_01259b50(JointFrame013eb0a0 *out, Object016d5140 *fade, const JointFrame013eb0a0 *goal);
+
+/* FUN_01260770: the goal looked for, then the joint's rotation set to the one of
+ * the root's frame, its up turned down, relative to its parent's at the goal;
+ * the goal's index handed back */
+// NONMATCHING: 179 of 222 lines aligned, 1108 bytes for 1124 (round 2182D). Left, all of them the
+// allocator's places: the guard's address in r13 and loaded again in both arms (0xff43e1, 0xff4442),
+// the joint split into r12 and r13 (0xff4105), the poses in rbx.
+int FUN_01260770(Object01260be0 *self, JointPose00fef530 *poses, Object016d5140 *fade, int joint,
+                 void *a, Contact00ff5660 **contacts, Object016b85e0 *node,
+                 void *d) /* derived name */
+{
+    const int found = FUN_0125c000(self, poses, fade, joint, a, contacts, node, d);
+    if (found == -1)
+        return found;
+    JointFrame013eb0a0 root(Float4A(0.0f, 0.0f, 0.0f, 0.0f),
+                            reinterpret_cast<const Float4A &>(VECTOR_W));
+    placeAgainst(root, self->root);
+    JointFrame013eb0a0 goal;
+    FUN_01257f80(&goal, self->reference->unknown220, self->root, fade, self->reference->unknown30,
+                 joint);
+    JointFrame013eb0a0 parent;
+    FUN_01259b50(&parent, fade, &goal);
+    Vector4Loop &rotation = poses[joint].rotation;
+    const Float4A unit(VECTOR_W);
+    rotation.set(unit.x, unit.y, unit.z, unit.w);
+    const Float4 front = frontAxis(root.rotation);
     const AxisValue01353470 up = axisY(root.rotation);
-    const Float4A down(-up.x, -up.y, -up.z, -up.w);
-    Matrix010c25d0 matrix;
-    if (FUN_00f52470(&matrix, &down, 0.0f, 0.0f, 0.0f, x, y, z, 1)) {
-        Float4A q;
-        FUN_013cee80(&q, &matrix);
-        makeWPositive(q);
-        rotation = q;
-    } else {
-        const Float4A unit(VECTOR_W);
-        rotation.set(unit.x, unit.y, unit.z, unit.w);
-    }
-    const Float4A inverse(-reference.x, -reference.y, -reference.z, reference.w);
-    Float4A result;
-    FUN_013439c0(&result, &inverse, &rotation);
-    self->joints->joints[joint].rotation = result;
+    const Float4A down(-up.x, -up.y, -up.z, up.w);
+    look(rotation, down, front, 1);
+    rotation = product(
+        Float4A(-parent.rotation.x, -parent.rotation.y, -parent.rotation.z, parent.rotation.w),
+        rotation);
+    return found;
+}
+
+/* derived names: the search for the contact nearest a point (FUN_0125aaf0) and the
+ * joint's frame at the contact kept (FUN_012610a0) */
+int FUN_0125aaf0(Object01260be0 *self, const Float4A *offset, Object016d5140 *fade,
+                 const Float4A *point, int joint, void *, void *);
+JointFrame013eb0a0 FUN_012610a0(Object01260be0 *self, Object016d5140 *fade, int joint);
+
+/* FUN_01261d30: slot 4 of the third class: a node that can be held (its state 2
+ * when it has one) and will do for the reference: the contact nearest the
+ * target entry the joint selects is kept in the node's space and the joint
+ * placed at it; the contact's index, -1 without one */
+int FUN_01261d30(Object01260be0 *self, JointPose00fef530 *poses, Object016d5140 *fade, int joint,
+                 void *a, Contact00ff5660 **contacts, Object016b85e0 *node,
+                 void *d) /* derived name */
+{
+    if (!node)
+        return -1;
+    Component00ff5660 *component = static_cast<Component00ff5660 *>(node->component(D_5946a58));
+    if (!component)
+        return -1;
+    State00ff5660 *state = component->state68;
+    if (state && state->state != 2)
+        return -1;
+    self->unknown90 = state->unknowncc;
+    const Reference01260be0 *reference = self->reference;
+    if (!reference->asked1e8 ||
+        !reference->asked1e8->slot8(node, reference->unknown1c, reference->unknown20))
+        return -1;
+    EntryIndices00fef530 entries;
+    entries.indices[0] = 11;
+    entries.indices[1] = 16;
+    const FadeTargetEntry013d2490 &entry = posedEntry(fade, entries.indices[joint]);
+    const Float4A offset(0.0f, 0.0f, 0.0f, 0.0f);
+    Float4A point;
+    point = entry.unknown50.unknown0;
+    const int found = FUN_0125aaf0(self, &offset, fade, &point, joint, a, d);
+    if (found == -1)
+        return -1;
+    const Frame016c1128 frame(node->unknown120, node->unknown140);
+    const Contact00ff5660 &contact = (*contacts)[found];
+    self->contacts[joint].set(pointInto(frame, contact.from), pointInto(frame, contact.to),
+                              directionInto(frame, contact.normal));
+    poses[joint] = FUN_012610a0(self, fade, joint);
+    return found;
+}
+
+/* FUN_01260be0: the joint's rotation set to the one of the root's frame, its up
+ * turned down, relative to the reference; the target entry the joint selects
+ * has its pose made first */
+void FUN_01260be0(Object01260be0 *self, Object016d5140 *fade, void *, int joint) /* derived name */
+{
+    JointFrame013eb0a0 root(Float4A(0.0f, 0.0f, 0.0f, 0.0f),
+                            reinterpret_cast<const Float4A &>(VECTOR_W));
+    placeAgainst(root, self->root);
+    EntryIndices00fef530 entries;
+    entries.indices[0] = 11;
+    entries.indices[1] = 16;
+    const Float4 reference(self->reference->rotation);
+    posedEntry(fade, entries.indices[joint]);
+    Vector4Loop rotation;
+    _mm_store_ps(rotation.v, VECTOR_W.v);
+    const Float4 front = frontAxis(root.rotation);
+    const AxisValue01353470 up = axisY(root.rotation);
+    const Float4A down(-up.x, -up.y, -up.z, up.w);
+    look(rotation, down, front, 1);
+    self->joints->joints[joint].rotation =
+        product(Float4A(-reference.x, -reference.y, -reference.z, reference.w), rotation);
 }
 
 /* derived names: a slot of the class whose vtable's address point 0x16c29c8
@@ -401,13 +473,6 @@ void FUN_01260be0(Object01260be0 *self, Object016d5140 *fade, void *unused, int 
  * the C library's kernel at run time, 0x12626f2): whether the turned segment
  * is at least 45 degrees off the y axis. The object and the third argument
  * are not read; the types are not traced. */
-// NONMATCHING: 64/75, 332 bytes as the base (round 1874S). The point is read once by value (x, y, z
-// loaded in turn after the call, 0x1262647..0x1262650) and every instruction is in the base's order;
-// only the registers differ: here x, y, z take xmm1, xmm2, xmm0 and the cosine's last add writes z's
-// register (`vaddss xmm0, xmm1, xmm0`), the base x, y, z in xmm0, xmm1, xmm2 and the last add into the
-// first sum's (0x12626bf `vaddss xmm0, xmm0, xmm2`): the greedy allocator's choice for the value
-// hinted to xmm0. Read through a reference (71/75 under the 2026-12-13 compiler) z is loaded after
-// the first add, where the base loads all three first.
 struct Segment012625f0 { /* derived name */
     u8 unknown0[0x10];
     Float4 start; /* +0x10 */
@@ -428,65 +493,126 @@ int FUN_012625f0(Object016c29c8 *, const Segment012625f0 *segment, void *,
                       segment->end.z - segment->start.z, segment->end.w);
     const Float4A turned = *FUN_0134b990(&holder->rotation, &direction);
     const float lengthSquared = turned.x * turned.x + turned.y * turned.y + turned.z * turned.z;
-    const float scale = lengthSquared - 1e-10f > 0.0f ? 1.0f / sqrtf(lengthSquared) : 0.0f;
+    const float scale =
+        lengthSquared - VECTOR_EPSILON_SQ_VALUE > 0.0f ? 1.0f / sqrtf(lengthSquared) : 0.0f;
+    const Float4A unit(turned.x * scale, turned.y * scale, turned.z * scale, turned.w);
     const Vec4 &up = VECTOR_Y.v;
-    const float cosine =
-        (turned.x * lane(up, 0) + turned.y * lane(up, 1) + turned.z * lane(up, 2)) * scale;
+    const float cosine = unit.x * lane(up, 0) + unit.y * lane(up, 1) + unit.z * lane(up, 2);
     static const float D_5ad7d70 = cos(0.785398185f);
     return fabsf(cosine) <= D_5ad7d70;
 }
 
-/* derived names: the record FUN_01257180's holder points to: a rotation
- * blended from +0x1a0 toward a target into +0x1b0 */
-struct Record01257180 { /* derived name */
-    u8 unknown0[0x1a0];
-    Blend013d43c0<Vector4Loop> blend1a0; /* +0x1a0 */
+/* derived name: a vector less its part along a unit normal */
+void FUN_0126ece0(Float4 &out, const Float4 &v, float nx, float ny, float nz);
+
+/* derived name: the same handed back by value, the normal an axis */
+static inline Float4 across(const Float4 &v, const AxisValue01353470 &normal)
+{
+    Float4 flat;
+    FUN_0126ece0(flat, v, normal.x, normal.y, normal.z);
+    return flat;
+}
+
+/* derived name: a condition on the ground the character stands on (its
+ * siblings, slot 2 of the classes on either side, are in leaf_01262740.cpp);
+ * false without a character or ground */
+class Object016c2a18 /* derived name */
+{
+  public:
+    virtual ~Object016c2a18() {}
+
+    virtual int slot2(const Segment00ff6070 *segment, void *unused,
+                      const JointFrame013eb0a0 *frame); /* derived name */
+
+  private:
+    u8 unknown8[0x8];
+    Placer00ff6070 *placer; /* +0x10 */
+    Holder00ff6070 *holder; /* +0x18 */
 };
 
-/* derived names: the target an Object01257180 blends toward (+0x230) */
-struct Target01257180 { /* derived name */
-    u8 unknown0[0xd0];
-    Vector4Loop rotationd0; /* +0xd0 */
-};
+/* FUN_01262930: whether the segment's direction, placed by the last argument's
+ * rotation and laid in the plane across the joint's y axis, is within 45
+ * degrees of the ground's normal, the normal turned out of its node's space.
+ * The cosine is a static of the function (its guard at 0x5ad7d78) */
+int Object016c2a18::slot2(const Segment00ff6070 *segment, void *, const JointFrame013eb0a0 *frame)
+{
+    JointFrame013eb0a0 joint(Float4A(0.0f, 0.0f, 0.0f, 0.0f),
+                             reinterpret_cast<const Float4A &>(VECTOR_W));
+    placeAgainst(joint, placer->joint);
+    const Float4A &direction = turned(frame->rotation, segment->direction);
+    const AxisValue01353470 up = axisY(joint.rotation);
+    const Float4 &flat = across(direction.unaligned(), up);
+    const float lengthSquared = flat.x * flat.x + flat.y * flat.y + flat.z * flat.z;
+    const float scale =
+        lengthSquared - VECTOR_EPSILON_SQ_VALUE > 0.0f ? 1.0f / sqrtf(lengthSquared) : 0.0f;
+    const Float4A unit(flat.x * scale, flat.y * scale, flat.z * scale, flat.w);
+    Character00ff6070 *character = holder->owner->character();
+    if (!character || !character->ground.node)
+        return 0;
+    const Ground00ff6070 &ground = character->ground;
+    const Float4A normal = turnedCopy(ground.node->unknown140, ground.normal);
+    const float cosine = unit.x * normal.x + unit.y * normal.y + unit.z * normal.z;
+    static const float D_5ad7d80 = cos(0.785398185f);
+    return cosine >= D_5ad7d80;
+}
 
-/* derived names: the model an Object01257180 reads its bone from: the
- * skeleton at +0x40 and the bones' indices at +0x2a0 */
-struct Model01257180 { /* derived name */
-    u8 unknown0[0x40];
-    FadeSkeleton013ce2d0 skeleton; /* +0x40 */
-    u8 unknown148[0x2a0 - 0x40 - sizeof(FadeSkeleton013ce2d0)];
-    const int *bones; /* +0x2a0 */
-};
+/* derived name: a quaternion's sign chosen against a reference
+ * (leaf_013e94f0.cpp) */
+void FUN_013e94f0(Vector4Loop *result, const Float4Data &reference, const Vector4Loop &rotation);
 
-/* derived names: the object of FUN_01257180 */
-struct Object01257180 { /* derived name */
-    u8 unknown0[0x10];
-    Model01257180 *model; /* +0x10 */
-    int bone;             /* +0x18 */
-    u8 unknown1c[0x14];
-    Float4A offset30; /* +0x30 */
-    u8 unknown40[0x1b0 - 0x40];
-    Float4A rotation1b0; /* +0x1b0 */
-    u8 unknown1c0[0x230 - 0x1c0];
-    Target01257180 *target230; /* +0x230 */
-    u8 unknown238[0x8];
-    Record01257180 **record240; /* +0x240 */
-    u8 unknown248[0x478 - 0x248];
-    float time478; /* +0x478: the blend's time */
-};
+/* FUN_01256eb0: FUN_00fea7e0 (func_01000ba0.cpp) over again, with this file's
+ * axes: the rotation nearest a reference among those whose rows are the axes'
+ * directions */
+void FUN_01256eb0(Vector4Loop *best, Matrix010c25d0 *matrix, float *bestDot,
+                  const Float4Data *reference, int step, const Axes01000aa0 *axes, int all,
+                  int depth) /* derived name */
+{
+    const int row = axes->rows[step];
+    for (int i = 0; i < 6; ++i) {
+        if ((all && step == 2) || (axes->allowed[row] >> i & 1)) {
+            matrix->rows[row] = _mm_load_ps(&axes->directions[i].x);
+            lane(matrix->rows[row], 3) = 0.0f;
+            if (step < 2) {
+                FUN_01256eb0(best, matrix, bestDot, reference, step + 1, axes, all, depth + 1);
+            } else {
+                const Vec4 &x = matrix->rows[0];
+                const Vec4 &y = matrix->rows[1];
+                const Vec4 &z = matrix->rows[2];
+                const float crossX = lane(x, 1) * lane(y, 2) - lane(x, 2) * lane(y, 1);
+                const float crossY = lane(x, 2) * lane(y, 0) - lane(x, 0) * lane(y, 2);
+                const float crossZ = lane(x, 0) * lane(y, 1) - lane(x, 1) * lane(y, 0);
+                const float determinant =
+                    crossX * lane(z, 0) + crossY * lane(z, 1) + crossZ * lane(z, 2);
+                if (determinant >= 1.0f) {
+                    Vector4Loop rotation;
+                    matrix->getRotation(rotation);
+                    Vector4Loop chosen;
+                    FUN_013e94f0(&chosen, *reference, rotation);
+                    rotation = chosen;
+                    const float dot = reference->x * rotation.v[0] + reference->y * rotation.v[1] +
+                                      reference->z * rotation.v[2] + reference->w * rotation.v[3];
+                    if (dot > *bestDot) {
+                        *bestDot = dot;
+                        *best = rotation;
+                    }
+                }
+            }
+        }
+    }
+}
 
 /* derived name: the frame of an Object01257180 under a parent frame: its
  * offset (moved by the rotation its record blends toward the target, when it
  * has one) turned by the parent's rotation and placed at its position, the
  * rotation the bone's rotation in the model's skeleton turned by +0x1b0.
  * Called from 6 sites in 5 functions. */
-// NONMATCHING: 520 bytes for 520, 66/118 (round 1832F, 6 compiles). The offset is a local of its own
-// (its lanes integer phis through the blend, 0x12571de..0x12572c4, as the base), the turned point
-// another, the frame set in place (no return value: no `mov rax`). Left: (1) the turned point's slot
-// is the frame's first (-0x40) above the rotation (-0x50): an inlined callee's local (cookbook 16021),
-// not found; the registers of the blend arm follow from it; (2) the sums after FUN_0134b990 fold the
-// turned lanes and load the parent's (0x12572fd); (3) the w copied after the three frame stores
-// (0x125734c).
+// NONMATCHING: 520 bytes for 520, 100 of 131 lines, registers aside (round 2180D, one compile; its
+// copy FUN_00feaab0 the same). The turned point is placed()'s, as the base's. Left: (1) the frame's
+// start: the base reads VECTOR_W before the zero is stored and makes no temporary, as a result no
+// one else can see: a function local to its unit that returns the frame by value (cookbook 1713E-4;
+// the base writes nothing to rax either), which needs two written calls to stay a function:
+// FUN_01257f80 and FUN_01259b50; (2) the product keeps a slot of its own (-0x60): product() by
+// value.
 void FUN_01257180(JointFrame013eb0a0 *frame, Object01257180 *self,
                   const JointFrame013eb0a0 &parent) /* derived name */
 {
@@ -504,18 +630,60 @@ void FUN_01257180(JointFrame013eb0a0 *frame, Object01257180 *self,
         position.y += moved.v[1];
         position.z += moved.v[2];
     }
-    Float4A turned(position);
-    frame->position.set(0.0f, 0.0f, 0.0f, 0.0f);
-    frame->rotation = reinterpret_cast<const Float4A &>(VECTOR_W);
-    FUN_0134b990(&parent.rotation, &turned);
-    const float x = parent.position.x + turned.x;
-    const float y = parent.position.y + turned.y;
-    const float z = parent.position.z + turned.z;
-    turned.x = x;
-    turned.y = y;
-    turned.z = z;
-    frame->position.set(turned.x, turned.y, turned.z, turned.w);
+    *frame = JointFrame013eb0a0(Float4A(0.0f, 0.0f, 0.0f, 0.0f),
+                                reinterpret_cast<const Float4A &>(VECTOR_W));
+    frame->position = placed(parent.position, parent.rotation, position.unaligned());
     Float4A product;
     FUN_013439c0(&product, &rotation.xyzw, &self->rotation1b0);
     frame->rotation = product;
+}
+
+/* FUN_0147f830: the array emptied and filled from the triangles of the
+ * node's mesh, or of its child's of the type D_59453d0 when the node has
+ * none: a triangle the filter's tester refuses is kept as a passed-over
+ * one (kind 0, its points far away), any other is taken (kind 1, its three
+ * corners as points) when it belongs to one of the slots named; whether
+ * anything was kept. derived names */
+// NONMATCHING: 180/191, 746 bytes as the base (round 2138S). Every call, store, slot and branch is the base's, and
+// with componentInLine() in meshOf() the first copy's registers too. Left: the second copy's two registers (the
+// child's mesh), the answer in rax and the count in ecx in the base (0x147f92a), rcx and eax here: the allocator's two
+// ranges tie or differ by one slot there (608 and 592 measured with component()). Lead, not compiled: what makes the
+// base's second answer live longer than its count, after `xor r12d, r12d` (0x147f968) and the unlock.
+int Object0147fb20::fill(Object016b85e0 *node, const char *slots, const Filter013e96f0 &filter)
+{
+    triangles.clear();
+    const Mesh05945e10 *mesh = meshOf(node);
+    if (!mesh) {
+        Object016b85e0 *child = FUN_00c57870(node, D_59453d0, 0);
+        if (!child)
+            return 0;
+        mesh = meshOf(child);
+        if (!mesh)
+            return 0;
+    }
+    const unsigned count = mesh->triangleCount;
+    const Triangle05945e10 *meshTriangles = mesh->triangles;
+    const u32 bits = D_5945e00->bits(slots);
+    for (unsigned i = 0; i < count; ++i) {
+        const Triangle05945e10 &triangle = meshTriangles[i];
+        if (filter && !filter(i)) {
+            Entry013e9a00 entry;
+            entry.kind = 0;
+            entry.points[0] = entry.points[1] = entry.points[2] =
+                Vector0145a690(1e9f, 1e9f, 1e9f, 1.0f);
+            entry.unknown40 = 0;
+            triangles.push(entry);
+            continue;
+        }
+        if (triangle.slots & bits) {
+            Entry013e9a00 entry;
+            entry.kind = 1;
+            for (int k = 0; k < 3; ++k)
+                entry.points[k] = Vector0145a690(triangle.corners[k][0], triangle.corners[k][1],
+                                                 triangle.corners[k][2], 1.0f);
+            entry.unknown40 = 0;
+            triangles.push(entry);
+        }
+    }
+    return triangles.size() != 0;
 }

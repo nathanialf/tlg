@@ -47,25 +47,17 @@ struct Query002ee330 { /* derived name */
     int unknown48;    /* +0x48 */
 };
 
-/* derived name: a value kept to [low, high] */
-static inline float clamp002ee330(float value, float low, float high)
-{
-    if (value > high)
-        return high;
-    if (value < low)
-        return low;
-    return value;
-}
-
 /* derived name: the score of a candidate for the query (FUN_002e9ef0 keeps
  * the best): the candidate's own value, costs for its height against the
  * query's, for facing away and for lying outside the query's cone */
-// NONMATCHING: 35/163, 700 bytes for 732 (2 compiles; the raised test outermost gives the base's
-// first blocks). Left: (a) the base loads the query's height at the top (`vmovss xmm1, [rbx+0x14]`
-// after the raised flag's load), here in the height block; (b) the facing dot's sum rewritten
-// (x+z)+y before its folded compare where the base keeps (y+x)+z (cookbook 3265); (c) the bonus'
-// selects scheduled after the 6-test; (d) the cone's clamp folded to one select/min (the base keeps
-// `ja`/`jae` branches, FUN_002ee610's open residual) and the squared distance summed z first
+// NONMATCHING: 732 bytes as the base, 163 instructions, 100 of them aligned (round 2168B, 3 compiles).
+// The cone's clamp is the base's. Left: (a) the query's height is loaded at the top (0x2ee36b) and
+// the query's operands come second in the facing dot (both measured right with `float top =
+// query->height;` before the raised test and the product written query first); (b) the bonus' first
+// test is a mask of `cost <= 2` (`vcmpless`, 0x2ee4ca: `bonus = cost <= 2.0f ? bonus : 0.0f`; with
+// it the arms of the 6 lose the base's branches); (c) the direction is scaled lane by lane and not
+// factored (0x2ee55f): tlg_game_heading.h's normalizeXZ, a function of another file (measured
+// right with it).
 float FUN_002ee330(Candidate002ee330 *candidate, const Query002ee330 *query) /* derived name */
 {
     float score =
@@ -123,8 +115,11 @@ float FUN_002ee330(Candidate002ee330 *candidate, const Query002ee330 *query) /* 
     const float scale = lengthSquared - 1e-10f > 0.0f ? 1.0f / sqrtf(lengthSquared) : 0.0f;
     dx = scale * dx;
     dz = scale * dz;
-    const float cosine =
-        clamp002ee330(dx * candidate->direction.x + dz * candidate->direction.z, -1.0f, 1.0f);
+    float cosine = dx * candidate->direction.x + dz * candidate->direction.z;
+    if (cosine > 1.0f)
+        cosine = 1.0f;
+    else if (cosine < -1.0f)
+        cosine = -1.0f;
     const float angle = acosf(cosine < -1.0f ? -1.0f : (cosine < 1.0f ? cosine : 1.0f)) * 57.29578f;
     const float facing = query->angle * 0.5f < angle ? -15.0f : -total;
     return bonus + score + facing;

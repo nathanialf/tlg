@@ -9,8 +9,36 @@
 Object016be610::~Object016be610()
 {
     entries8.clear();
-    for (int i = 3; i >= 0; --i)
-        if (references1028[i])
-            references1028[i]->removeReference();
+    if (bodyQualities1040)
+        bodyQualities1040->removeReference();
+    if (motionProperties1038)
+        motionProperties1038->removeReference();
+    if (materials1030)
+        materials1030->removeReference();
+    if (pages1028)
+        pages1028->removeReference();
     delete[] buffer1048;
+}
+
+/* derived name: the buffer of 0x2000 bytes, a page allocator of 0x300000
+ * bytes, the two libraries (an initial capacity of 16 each) and the body
+ * qualities, set up from a default description (0xea50b7, 0xea50c6) */
+int Object016be610::FUN_00ea4f80()
+{
+    buffer1048 = new u8[0x2000];
+    pages1028 = new PageAllocator(0x300000);
+    if (!pages1028)
+        return 0;
+    materials1030 = new hknpMaterialLibrary(16);
+    if (!materials1030)
+        return 0;
+    motionProperties1038 = new hknpMotionPropertiesLibrary(16);
+    if (!motionProperties1038)
+        return 0;
+    bodyQualities1040 = new hknpBodyQualityLibrary;
+    if (!bodyQualities1040)
+        return 0;
+    hknpBodyQualityLibraryCinfo cinfo;
+    bodyQualities1040->FUN_00071330(cinfo);
+    return 1;
 }

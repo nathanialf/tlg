@@ -83,11 +83,14 @@ class Object016d7eb0 /* derived name */
  * (config/vtables.derived.base.txt): slot 1 is its own (FUN_01495e30), slot
  * 3 too (FUN_01496290). Its destructor, inlined twice in FUN_012ec7e0
  * (`mov [r14+0x390], rax` and `mov [r14+0x220], rax`), stores that vtable and releases the block at +0xb8 and the
- * array at +0xa0 (24-byte elements, each a block) before its base's. Slots
- * 4 and 6 are not written; the rest is not traced. */
+ * array at +0xa0 (24-byte elements, each a block) before its base's. Slot
+ * 6 is not written; the rest is not traced. */
 class Object016d7e68 : public Object016d7eb0 /* derived name */
 {
   public:
+    /* FUN_01495350 (out of line, not written): five keys */
+    Object016d7e68();
+
     /* slot 1, FUN_01495e30 (leaf_01495e30.cpp): Object016d5668's toLocal
      * (leaf_01404020.cpp) over these fields, the same bytes */
     virtual void toLocal(int index); /* derived name */
@@ -95,7 +98,9 @@ class Object016d7e68 : public Object016d7eb0 /* derived name */
      * these fields, in func_012f51e0.cpp, the unit of the VECTOR_W its pairs
      * are made with */
     virtual void FUN_01496290(FadeModel013d4610 *model, int value, unsigned count);
-    virtual void slot4(); /* derived name; FUN_014965f0, not written */
+    /* slot 4, FUN_014965f0 (func_012f51e0.cpp): Object016d5668's slot 4
+     * (FUN_01404660) over these fields, the same bytes */
+    virtual void slot4(int frame); /* derived name */
     /* slot 5, FUN_014715d0: the element `from` of each of the five lists at
      * +0x28 and at +0xa0 copied over the element `to` */
     virtual void slot5(int to, int from); /* derived name */
@@ -110,7 +115,11 @@ class Object016d7e68 : public Object016d7eb0 /* derived name */
      * block's release the destructor holds) */
     Array05943280<ZeroVector013ef6b0> vectorsb8;
     Vec4 unknownd0; /* +0xd0: the first key's divisors in slot 1 */
-    u8 unknowne0[0x90];
+    /* +0xe0 to +0x15f: each made by the constructor (0x1495733) */
+    Frame016c1128 framee0;
+    Frame016c1128 frame100;
+    Frame016c1128 frame120;
+    Frame016c1128 frame140;
 };
 
 #endif

@@ -15,8 +15,7 @@ int FUN_00e774f0(lua_State *state) /* derived name */
         FUN_00c8c290(&reader, &read);
         Object016b9108 *object = read;
         if (object && typeOf(state, 2) == 4) {
-            HashedString string;
-            FUN_00e81bd0(&string, state, 2);
+            HashedString string(state, 2);
             Name name(string);
             const Property00e78f90 *property = findProperty(object->type, name);
             if (property && !property->unknown9 && !property->isArray) {

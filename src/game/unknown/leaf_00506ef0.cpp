@@ -9,5 +9,5 @@
 Object016aac80::~Object016aac80()
 {
     if (D_57c9390->smallAnimals())
-        FUN_00507f80(D_57c9390->smallAnimals(), this);
+        D_57c9390->smallAnimals()->FUN_00507f80(this);
 }

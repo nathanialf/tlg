@@ -7,7 +7,7 @@
  * the arrays, each with the calling thread's heap (0x8b5279 on) */
 Object016aff88::Object016aff88(const Name &name)
     : Object01343880(name), need_initialize(0), initialized(0), activated(-1), unknown5c(0),
-      sync_msext(0), unknown64(0), unknown68(0), object_id(0), unknown8c(0), delay_frame(0)
+      sync_msext(0), entered(0), unknown68(0), object_id(0), unknown8c(0), delay_frame(0)
 {
 }
 

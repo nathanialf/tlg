@@ -10,12 +10,14 @@
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object004ba970.h"
+#include "tlg_game_object0134a810.h"
 #include "tlg_game_object016b1c18.h"
 #include "tlg_game_object016b85e0.h"
 #include "tlg_game_object057d6660.h"
 #include "tlg_game_rigidbodyext.h"
 #include "tlg_game_segment002a4840.h"
 #include "tlg_game_trophysetting.h"
+#include "tlg_game_vector.h"
 #include "tlg_hks.h"
 #include "tlg_hks_string.h"
 
@@ -119,11 +121,19 @@ struct Part057d4a68_388 { /* derived name */
 
 struct Component057d4a68 : Object01343880 /* derived name */
 {
-    u8 unknown34[0x8c];
+    u8 unknown34[0x1c];
+    Float4 position; /* derived name: +0x50 (FUN_00acf3a0) */
+    u8 unknown60[0x10];
+    Float4 offset70; /* derived name: +0x70, added to the position by FUN_00acf3a0 */
+    u8 unknown80[0x40];
     Skeleton0148a5e0 skeleton; /* +0xc0: the model whose joints FUN_00ad2770 finds by name */
     u8 unknownc8[0x10];
     Array05943280<Name> namesd8; /* +0xd8: 0xad06d0 adds the event's second name */
-    u8 unknownf0[0x250];
+    u8 unknownf0[0x20];
+    Filter00b36600 *filter110[1]; /* +0x110: its address handed to the search (0xacf695) */
+    u8 unknown118[0x110];
+    Mesh00912740 *navmesh; /* derived name: +0x228 */
+    u8 unknown230[0x110];
     Part057d4a68_340 *part340; /* +0x340 */
     Part057d4a68_348 *part348; /* +0x348 */
     u8 unknown350[0x18];
@@ -138,9 +148,10 @@ struct Component057d4a68 : Object01343880 /* derived name */
     u8 unknown3e4[0x88];
     /* +0x46c: bit 0 inside a capture volume, bit 1 an up one, bit 2 a down
      * one (the s_CaptureVolume, s_CaptureUpVolume and s_CaptureDownVolume
-     * events: `or byte` and `and byte` at 0xace281 to 0xace781) */
-    u8 captureVolumes; /* derived name */
-    u8 unknown46d[0xf];
+     * events: `or byte` and `and byte` at 0xace281 to 0xace781); an int,
+     * read whole by FUN_00ad2030 (`mov eax, [rdi+0x46c]` at 0xad2165) */
+    u32 captureVolumes; /* derived name */
+    u8 unknown470[0xc];
     /* +0x47c: how it died, set once: 7 for "PulseDead", 9 for "FallDead"
      * (FUN_00ad0280), 1 to 4 for the "DeadType_" names (FUN_00ad0a80).
      * volatile: every read is made, two in a row with nothing between in
@@ -376,6 +387,13 @@ struct Member057c9390_38_900_50 { /* derived name */
     Object004ba970 *unknown18; /* +0x18 */
 };
 
+/* what a grab of the record is: 1 at +0x24 for the test of FUN_004562f0,
+ * else FUN_00455740's */
+struct Grab00ad2030 { /* derived name */
+    u8 unknown0[0x24];
+    int kind; /* derived name: +0x24 */
+};
+
 struct Member057c9390_38_900 { /* derived name */
     u8 unknown0[0x18];
     Component057d4a68 **components18; /* +0x18: the components (FUN_00ad0280) */
@@ -393,8 +411,15 @@ struct Member057c9390_38_900 { /* derived name */
     Name namee8; /* +0xe8: a component's name (FUN_00ad1cc0) */
     u8 unknownec[0x89];
     u8 unknown175; /* +0x175: clear for FUN_00ad2770 to act */
-    u8 unknown176[0x70];
-    u8 unknown1e6; /* +0x1e6: the same */
+    u8 unknown176[0x2];
+    /* +0x178, +0x180: the grab with both hands and the one of a run
+     * (FUN_00ad2030) */
+    Grab00ad2030 *grab;    /* derived name */
+    Grab00ad2030 *runGrab; /* derived name */
+    u8 unknown188[0x5e];
+    u8 unknown1e6; /* +0x1e6: the same as +0x175 */
+    u8 unknown1e7[0x21];
+    u8 unknown208; /* +0x208 */
 };
 
 struct Member057c9390_38 { /* derived name */
@@ -822,25 +847,65 @@ void FUN_00acfac0(MarkerEvent00ad3090 *event) /* derived name */
     }
 }
 
+/* this file's names, in the order FUN_00ad3090 (the file's initializer) makes
+ * them (0xad31e6 to 0xad37f4) */
+extern const char D_15a813c[37];
+extern const char D_15a8161[21];
+extern const char D_15a8176[25];
+extern const char D_15a818f[33];
+extern const char D_15a81b0[36];
+extern const char D_15a81d4[31];
+extern const char D_15a81f3[18];
+extern const char D_15a8205[24];
+extern const char D_15a821d[17];
+extern const char D_15a822e[18];
 extern const char D_15a8240[7];
 extern const char D_15a8247[14];
-extern const char D_15a8255[10];
-extern const char D_15a825f[9];
-
-/* this file's names "Charge", "DeathInBattle", "PulseDead" and "FallDead"
- * (FUN_00ad3090 makes them, 0xad3409 to 0xad354e) */
-static Name D_582c754(D_15a8240, false);
-static Name D_582c758(D_15a8247, false);
-
-/* the joints FUN_00ad2770 finds, "jt_Hand_Rt" and "jt_ArmLow_Rt"
- * (FUN_00ad3090 makes them here, 0xad3479 and 0xad34b1) */
 extern const char D_15cb026[11];
 extern const char D_15cb031[13];
+extern const char D_15a8255[10];
+extern const char D_15a825f[9];
+extern const char D_15a8268[40];
+extern const char D_15a8290[15];
+extern const char D_15a829f[17];
+extern const char D_15a82b0[19];
+extern const char D_15a82c3[13];
+extern const char D_15a82d0[13];
+extern const char D_15a82dd[15];
+extern const char D_15a82ec[22];
+extern const char D_15a8302[24];
+extern const char D_15a831a[26];
+extern const char D_15a8334[8];
+extern const char D_15a833c[5];
+
+static Name D_582c770(D_15a813c, false);
+static Name D_582c7b4(D_15a8161, false);
+static Name D_582c7bc(D_15a8176, false);
+static Name D_582c7a8(D_15a818f, false);
+static Name D_582c7a4(D_15a81b0, false);
+static Name D_582c7a0(D_15a81d4, false);
+static Name D_582ccd0(D_15a81f3, false);
+static Name D_582c774(D_15a8205, false);
+static Name D_582c778(D_15a821d, false);
+static Name D_582c77c(D_15a822e, false);
+static Name D_582c754(D_15a8240, false);
+static Name D_582c758(D_15a8247, false);
 static Name D_582c7ac(D_15cb026, false);
 static Name D_582c7b0(D_15cb031, false);
-
 static Name D_582c75c(D_15a8255, false);
 static Name D_582c760(D_15a825f, false);
+static Name D_582ccd4(D_15a8268, false);
+static Name D_582c78c(D_15a8290, false);
+static Name D_582c790(D_15a829f, false);
+static Name D_582c794(D_15a82b0, false);
+static Name D_582c784(D_15a82c3, false);
+static Name D_582c79c(D_15a82d0, false);
+static Name D_582c7b8(D_15a82dd, false);
+static Name D_582c780(D_15a82ec, false);
+static Name D_582c798(D_15a8302, false);
+static Name D_582c788(D_15a831a, false);
+static Name D_582c750(D_15a8334, false);
+static Name D_582c764(D_15a833c, false);
 
 /* the time at +0x28 of the part at +0x388 of every other component of the
  * record's changed by `change`, 0 at least */
@@ -892,14 +957,13 @@ void FUN_00ad2bc0(MarkerEvent00ad3090 *event) /* derived name */
     }
 }
 
-/* derived names: the two tables FUN_00ad3090 (this file's static initializer,
- * not written beyond them) builds: each event's name, copied into the name
+/* derived names: the two tables FUN_00ad3090 (this file's static initializer)
+ * builds: each event's name, copied into the name
  * table (literal false), and its handler, the second table's second entry
  * a copy of the name at 0x582c770 (which three of this file's functions
  * read: FUN_00ad1cc0, FUN_00ad2030, FUN_00ad2770). Each is destroyed by the
  * array destructor the compiler writes for it: FUN_00ad4a80 and FUN_00ad4af0
  * (registered at 0xad40d8 and 0xad4430). */
-extern const char D_15a813c[37];
 extern const char D_15a8341[29];
 extern const char D_15a835e[29];
 extern const char D_15a837b[31];
@@ -987,28 +1051,6 @@ void FUN_00ad2770(MarkerEvent00ad3090 *event); /* derived name */
 void FUN_00ad2bc0(MarkerEvent00ad3090 *event); /* derived name */
 void FUN_00ad2df0(MarkerEvent00ad3090 *event); /* derived name */
 
-static Name D_582c770(D_15a813c, false);
-
-/* "S_attach_hand_boy_leg_MK", handed on by FUN_00ad2770 (FUN_00ad3090 makes
- * it after the name at 0x582c7b4, 0xad3249) */
-extern const char D_15a8176[25];
-static Name D_582c7bc(D_15a8176, false);
-
-extern const char D_15a8205[24];
-extern const char D_15a821d[17];
-extern const char D_15a822e[18];
-
-/* this file's names "S_shoulder_end_shock_MK", "S_drop_spear_MKE" and
- * "S_drop_shield_MKE" (FUN_00ad3090 makes them, 0xad3361 to 0xad33fe) */
-static Name D_582c774(D_15a8205, false);
-static Name D_582c778(D_15a821d, false);
-static Name D_582c77c(D_15a822e, false);
-
-/* "s_CaptureDown1", the part's name FUN_00ad2770 acts for (FUN_00ad3090
- * makes it at 0xad36a9) */
-extern const char D_15a82dd[15];
-static Name D_582c7b8(D_15a82dd, false);
-
 MarkerHandlerEntry00ad3090 D_582c7c0[] = {
     {Name(D_15a8341, false), FUN_00ace1a0},
     {Name(D_15a835e, false), FUN_00ace2a0},
@@ -1076,6 +1118,17 @@ MarkerHandlerEntry00ad3090 D_582ca90[] = {
     {Name(D_15a89fe, false), FUN_00ad2df0},
     {Name(), 0},
 };
+
+/* the names made after the tables (0xad4478 to 0xad4577) */
+extern const char D_15a8a1d[24];
+extern const char D_15a8a35[20];
+extern const char D_15a8a6c[13];
+
+static Name D_582c76c(D_15a8a1d, false);
+static Name D_582c768(D_15a8a35, false);
+static Name D_582ccd8(D_15a82ec, false);
+static Name D_582ccdc(D_15a8302, false);
+static Name D_582cce0(D_15a8a6c, false);
 
 /* unless the byte at +0x3f of the component's part at +0x390 is set: the
  * count at +0x54 raised, and a defeat within a quarter second of the
@@ -1255,6 +1308,215 @@ void FUN_00ad2770(MarkerEvent00ad3090 *event) /* derived name */
                             component->captureVolumes &= ~4;
                         }
                     }
+                }
+            }
+        }
+    }
+}
+
+/* the point `time` ahead of the holder (leaf_004ba640 not written): its
+ * point moved by the mean of its last velocities */
+Float4A FUN_004ba640(const Object004ba970 *holder, float time, float window); /* derived name */
+
+/* derived name: the angle in degrees at the component between a point and
+ * the holder's */
+static inline float angleBetween(const Component057d4a68 *component, const Float4A &point,
+                                 const Object004ba970 *holder)
+{
+    const Float4 &from = component->position;
+    float cosine = (holder->position.x - from.x) * (point.x - from.x) +
+                   (holder->position.y - from.y) * (point.y - from.y) +
+                   (holder->position.z - from.z) * (point.z - from.z);
+    if (cosine > 1.0f)
+        cosine = 1.0f;
+    else if (cosine < -1.0f)
+        cosine = -1.0f;
+    return acosf(cosine < -1.0f ? -1.0f : (cosine < 1.0f ? cosine : 1.0f)) * 57.29578f;
+}
+
+/* derived name: how far the way from the holder to a point is free on the
+ * component's navigation mesh: the point itself, where the search was
+ * stopped, or the holder's when there is no answer */
+static inline Float4A reachable(const Component057d4a68 *component, const Object004ba970 *holder,
+                                const Float4A &point)
+{
+    if (component->navmesh) {
+        Object016c7368 request(holder->position, point);
+        request.unknown30 = const_cast<Filter00b36600 **>(component->filter110);
+        FUN_00912740(component->navmesh, &request);
+        if (request.unknown70) {
+            if (!request.found)
+                return point;
+            const Float4 &from = holder->position;
+            return Float4A(from.x + request.hitTime * (point.x - from.x),
+                           from.y + request.hitTime * (point.y - from.y),
+                           from.z + request.hitTime * (point.z - from.z), from.w);
+        }
+    }
+    return holder->position;
+}
+
+/* derived name: the part's point set and the int before it raised */
+static inline void setPoint(Component057d4a68 *component, const Float4A &point)
+{
+    component->part348->unknown68 = 1;
+    component->part348->unknown70 = point;
+}
+
+/* the part's point at +0x70 set to where the component goes for the record's
+ * holder: its own point moved by the vector at +0x70 without one; for the
+ * second name "capture" where the holder is in 0.5 (0.2 with the record's
+ * byte at +0x208), else in 0.5 unless the way passes the component within
+ * 0.5; the holder's own point when that is more than 90 degrees from it */
+// NONMATCHING: FUN_00acf3a0: 2017 bytes for 1820, 0.47 of the instructions in order (round 2164E, 1 compile):
+// the way's point is copied whole into the request in the base (`vmovaps xmm0, [rbp-0x100]` at 0xacf6b1)
+// where this build takes it lane by lane, and the cosine's first clamp stays three branches in the base
+// (0xacf60e to 0xacf62a), FUN_002ee610's open question
+void FUN_00acf3a0(MarkerEvent00ad3090 *event) /* derived name */
+{
+    if (event) {
+        if (Object01343880 *found = markerComponent(event)) {
+            Component057d4a68 *component = static_cast<Component057d4a68 *>(found);
+            Member057c9390_38_900 *record = D_57c9390->unknown38->unknown900;
+            Object004ba970 *holder = record->unknown50->unknown18;
+            if (!holder) {
+                const Float4 &from = component->position;
+                const Float4 &offset = component->offset70;
+                setPoint(component,
+                         Float4A(from.x + offset.x, from.y + offset.y, from.z + offset.z, from.w));
+            } else if (event->unknown14 == D_582c750) {
+                const Float4A ahead = FUN_004ba640(holder, record->unknown208 ? 0.2f : 0.5f, 0.5f);
+                if (angleBetween(component, ahead, holder) > 90.0f)
+                    setPoint(component, holder->position);
+                else
+                    setPoint(component, reachable(component, holder, ahead));
+            } else {
+                const Float4A ahead = FUN_004ba640(holder, 0.5f, 0.5f);
+                Float4A nearest;
+                if (FUN_002a4840(reinterpret_cast<const Float4A &>(component->position), ahead,
+                                 reinterpret_cast<const Float4A &>(holder->position),
+                                 &nearest) < 0.5f &&
+                    angleBetween(component, ahead, holder) > 90.0f) {
+                    setPoint(component, holder->position);
+                } else {
+                    nearest = reachable(component, holder, ahead);
+                    setPoint(component, nearest);
+                }
+            }
+        }
+    }
+}
+
+/* derived names: the tests of a grab from the component to a point, with
+ * both hands or not; the second leaves a vector behind */
+bool FUN_004562f0(Component057d4a68 *component, const Float4 &point, bool both);
+bool FUN_00455740(Component057d4a68 *component, const Float4 &point, bool both, int unknown,
+                  Float4A *out);
+Float4A FUN_0043c530(Component057d4a68 *component, int unknown); /* derived name */
+
+/* whether the holder can be grabbed now: it is not escaping, the component's
+ * byte at +0x494 is set and the record's at +0x175 and +0x1e6 are clear */
+static inline bool canGrab(const Component057d4a68 *component,
+                           const Object004ba970 *holder) /* derived name */
+{
+    return !FUN_004ba970(holder) && component->unknown494 &&
+           !D_57c9390->unknown38->unknown900->unknown175 &&
+           !D_57c9390->unknown38->unknown900->unknown1e6;
+}
+
+/* a component in a capture volume (bit 0) or an up one (bit 1) whose part
+ * is of one of their names. With the record's byte at +0x208 set, a grab in
+ * a capture volume leaves both volumes; the record's grab is tried from the
+ * component to the holder's point and the event at 0x582c770 is handed on
+ * with the name for a run, for standing with both hands up or for standing.
+ * Else the right hand's and lower arm's joints are updated under the world's
+ * read lock, and when the component's point is within 0.2 of the segment
+ * between them (at the point's height, kept to theirs, in a capture volume)
+ * the event is handed on with "S_attach_hand_boy_MK". The record's byte at
+ * +0x41 stops all of it. */
+// NONMATCHING: FUN_00ad2030: 1698 bytes for 1856, 0.53 of the instructions in order (round 2164E, 1 compile,
+// a mini without the joint lookup's unit, so its two calls stand here); left open: the names' tests are a
+// chain of branches in the base (0xad21d5 to 0xad21ff), and FUN_00ad2770's residuals (1) and (2)
+void FUN_00ad2030(MarkerEvent00ad3090 *event) /* derived name */
+{
+    if (event && !D_57c9390->unknown38->unknown900->unknown41) {
+        Name &name = event->unknown10;
+        if (Object01343880 *found = markerComponentOf(name)) {
+            Component057d4a68 *component = static_cast<Component057d4a68 *>(found);
+            bool other = true;
+            bool run = false;
+            bool standUp = false;
+            bool up = false;
+            if (component->captureVolumes & 1) {
+                const Name &part = component->part340->unknown24;
+                if (part == D_582c780 || part == D_582c784) {
+                    run = true;
+                    other = false;
+                } else if (part == D_582c788) {
+                    standUp = true;
+                    other = false;
+                } else if (part == D_582c78c || part == D_582c790 || part == D_582c794 ||
+                           part == D_582c798) {
+                    other = false;
+                }
+            } else if (component->captureVolumes & 2) {
+                other = !(component->part340->unknown24 == D_582c79c);
+                up = true;
+            }
+            if (!up && D_57c9390->unknown38->unknown900->unknown208)
+                component->captureVolumes &= ~3;
+            if (other)
+                return;
+            if (!up && D_57c9390->unknown38->unknown900->unknown208) {
+                component->captureVolumes &= ~3;
+                Member057c9390_38_900 *record = D_57c9390->unknown38->unknown900;
+                Object004ba970 *holder = record->unknown50->unknown18;
+                if (!holder)
+                    return;
+                const Grab00ad2030 *grab = run ? record->runGrab : record->grab;
+                Float4A out;
+                const bool can = grab->kind == 1
+                                     ? FUN_004562f0(component, holder->position, !run)
+                                     : FUN_00455740(component, holder->position, !run, 1, &out);
+                if (can && canGrab(component, holder)) {
+                    const Name &part = component->part340->unknown24;
+                    component->unknown3e0 = !(part == D_57d5190 || part == D_57d5198);
+                    Name reaction;
+                    if (run)
+                        reaction = D_582c7a0;
+                    else if (standUp)
+                        reaction = D_582c7a4;
+                    else
+                        reaction = D_582c7a8;
+                    FUN_00ad4580(&D_582c770, &name, &reaction);
+                }
+                return;
+            }
+            Joint0148a5e0 *hand = jointNamed(component->skeleton, D_582c7ac);
+            Joint0148a5e0 *arm = jointNamed(component->skeleton, D_582c7b0);
+            if (hand && arm) {
+                D_5938c40->world->lockRead();
+                FUN_00c59ef0(hand);
+                D_5938c40->world->unlockRead();
+                D_5938c40->world->lockRead();
+                FUN_00c59ef0(arm);
+                D_5938c40->world->unlockRead();
+                if (Object004ba970 *holder =
+                        D_57c9390->unknown38->unknown900->unknown50->unknown18) {
+                    const Float4A point = FUN_0043c530(component, 1);
+                    Float4A start = hand->unknown120;
+                    Float4A end = arm->unknown120;
+                    if (component->captureVolumes & 1) {
+                        const float low = start.y > end.y ? end.y : start.y;
+                        const float high = start.y > end.y ? start.y : end.y;
+                        const float y = point.y < low ? low : (point.y > high ? high : point.y);
+                        start.y = y;
+                        end.y = y;
+                    }
+                    Float4A nearest;
+                    if (FUN_002a4840(point, start, end, &nearest) <= 0.2f &&
+                        canGrab(component, holder))
+                        FUN_00ad4580(&D_582c770, &name, &D_582c7b4);
                 }
             }
         }

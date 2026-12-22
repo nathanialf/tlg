@@ -22,8 +22,7 @@ class Object016be430 : public Object016b85e0 /* derived name */
      * vptr, the members, then the local bounds set from the size around the
      * origin and bits 1 and 2 of the root's flags set to 2 (0xe989cd to
      * 0xe98abf) */
-    Object016be430(const Name &name)
-        : Object016b85e0(name), size(1.0f, 1.0f, 1.0f, 1.0f), radius(1.0f)
+    Object016be430(const Name &name) : Object016b85e0(name), size(1.0f), radius(1.0f)
     {
         localMin.set(size.x * -0.5f, size.y * -0.5f, size.z * -0.5f, size.w);
         localMax.set(size.x * 0.5f, size.y * 0.5f, size.z * 0.5f, size.w);

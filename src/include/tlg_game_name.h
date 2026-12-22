@@ -41,18 +41,31 @@ struct lua_State;
 
 /* derived names: a string as the script VM hands an argument over: the
  * string, its hash and length, and a mark set when the argument held no
- * string (the string then the empty one). FUN_00e81bd0 fills one from an argument of
- * a state (the string at +0x14 of the VM's string object, the hash at +0x10,
- * the length at +0x8). 16 bytes. */
+ * string (the string then the empty one). 16 bytes. */
 struct HashedString /* derived name */
 {
+    /* no string: the empty one, marked (0xe759e8 to 0xe759f6) */
+    HashedString() : string(""), hash(0), length(0), unknownE(1) {}
+
+    /* a literal with its hash and length (0xe76048 to 0xe76068: the empty
+     * literal, its hash the seed), the mark set as for the empty string */
+    HashedString(const char *string_, u32 hash_, u16 length_, bool literal)
+        : string(string_), hash(hash_), length(length_), unknownE(literal)
+    {
+    }
+
+    /* FUN_00e81bd0: an argument of a state (the string at +0x14 of the VM's
+     * string object, the hash at +0x10, the length at +0x8). It returns
+     * nothing (rax holds the guard at its end, 0xe81f82), and a name made
+     * from one has its stack slot before the string's (0xe7cc98, 0xe759a2,
+     * 0xe70a2c): the string is a temporary of the name's initialiser */
+    HashedString(lua_State *state, int argument);
+
     const char *string; /* +0x0 */
     u32 hash;           /* +0x8 */
     u16 length;         /* +0xc */
     u16 unknownE;       /* +0xe */
 };
-
-void FUN_00e81bd0(HashedString *string, lua_State *state, int argument); /* derived name */
 
 /* derived names: an interned name, the 4-byte index of its entry. Built from
  * a string array its length is the array's (the callers pass a constant,
@@ -168,6 +181,14 @@ class Name /* derived name */
                                  : 0;
     }
 
+    /* the same from a hashed string by its fields, each read at the call: an
+     * empty string made in the other arm of a choice hands its constants on
+     * (0xe759e8 to 0xe759f6) */
+    static unsigned intern(const HashedString &string) /* derived name */
+    {
+        return FUN_013baad0(string.string, string.hash, string.length, string.unknownE);
+    }
+
     /* a name over an index whose reference is already taken (intern()'s):
      * the index worked out before the name is made is stored once, the
      * empty name's 0 made on each path into the store (0x87546f to
@@ -177,14 +198,13 @@ class Name /* derived name */
     unsigned index; /* +0x0 */
 };
 
-/* the name a script argument holds as a hashed string (FUN_00e81bd0), the
+/* the name a script argument holds as a hashed string, the
  * string's own storage given up once the name is made (FUN_001b5740: the
  * copy of the name it hands on takes the string's stack slot). derived
  * name */
 inline Name nameArgument(lua_State *state, int argument)
 {
-    HashedString string;
-    FUN_00e81bd0(&string, state, argument);
+    HashedString string(state, argument);
     return Name(string);
 }
 

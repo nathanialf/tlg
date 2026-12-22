@@ -24,22 +24,21 @@ extern Type00503fb0 *D_581fe00; /* derived name: the navigation mesh's type (lea
  * by a counted reference: the query from one point to the other handed to
  * the mesh, its answer cleared first; the value it found goes to `result`
  * when it found one. Called three times by FUN_002ca480. */
-// NONMATCHING: a mini with func_00503fb0.cpp (kindOf in line): 525 bytes' code but the base's
-// second null test of the mesh after the type walk's loop finds it (`test rdi, rdi; je` at
-// 0x2d4b82, not on the walk's first compare) and the object moved through rcx around the
-// release (`mov rcx, rbx` at 0x2d4be2); the build knows it non-null there. The thread flag's
-// fs:[0] reads and __dso_handle's lea are the module's (the mini has no definition of them).
+// NONMATCHING: 137/139, 525 bytes as the base, in a mini with func_00503fb0.cpp (round 2116S): the
+// mesh found by its own class keeps the base's second null test after the type walk (0x2d4b82). Left:
+// the object moved through rcx around the release (`mov rcx, rbx` at 0x2d4be2, `mov rbx, rcx` at
+// 0x2d4bf6): two values of one pointer there, one here
 void FUN_002d4a60(const Vec4 &from, const Vec4 &to, int *result,
                   Query002d4a60 *query) /* derived name */
 {
     static const Name D_57cb9c8("condor_nm", false);
-    Ref00503fb0<Object016b9108> navmesh(findNamed<Object016b9108>(D_57cb9c8, D_581fe00));
+    Ref00503fb0<Mesh00912740> navmesh(findNamed<Mesh00912740>(D_57cb9c8, D_581fe00));
     if (navmesh.get()) {
         query->from = from;
         query->to = to;
         query->found = 0;
         query->value = 0;
-        FUN_00912740(static_cast<Mesh00912740 *>(navmesh.get()), query);
+        FUN_00912740(navmesh.get(), query);
         if (query->found == 1)
             *result = query->value;
     }

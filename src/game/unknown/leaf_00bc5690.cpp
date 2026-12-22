@@ -137,7 +137,7 @@ void ShaderCache::release()
         delete records18b0.at(i);
     records18b0.clear();
     for (int i = 0; i < 4; ++i) {
-        Array01343a80<Record00bc5bd4 *> &records = pools1480[i].records18;
+        Array01343a80<SystemShader *> &records = pools1480[i].records18;
         for (unsigned j = 0; j < records.size(); ++j)
             delete records.at(j);
         records.clear();

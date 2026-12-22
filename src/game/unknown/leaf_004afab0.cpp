@@ -2,27 +2,10 @@
 #include "tlg_game_gameobjectext.h"
 #include "tlg_game_object016aa0d0.h"
 #include "tlg_game_object016b85e0.h"
+#include "tlg_game_soldierkind.h"
 
-/* derived names: the table at 0x57d6b00 of a value for each kind, ended by
- * kind 0 (leaf_004afdb0.cpp's) */
-struct KindValue004afdb0 /* derived name */
-{
-    int value;
-    int kind;
-};
-
-extern KindValue004afdb0 D_57d6b00[];
 extern Type00503fb0 *D_581b510; /* derived name: the source's type */
 extern const Name D_57d788c;    /* derived name: the source's name */
-
-/* derived name: the table's value for a kind, -1 for a kind it lacks */
-static inline int valueOfKind(int kind)
-{
-    for (const KindValue004afdb0 *entry = D_57d6b00; entry->kind != 0; ++entry)
-        if (entry->kind == kind)
-            return entry->value;
-    return -1;
-}
 
 void Object016aa0d0::setNode(Object016b85e0 *node)
 {

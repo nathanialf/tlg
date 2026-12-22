@@ -6,6 +6,7 @@
 
 #include "tlg_math.h"
 #include "tlg_simd.h"
+#include "tlg_game_color0134a530.h"
 #include "tlg_game_name.h"
 #include "tlg_game_nametable.h"
 #include "tlg_game_array01343a80.h"
@@ -24,20 +25,6 @@ struct Entry016aed28 { /* derived name */
     float value;       /* +0x8 */
     u8 unknownC[0x4];
     Entry016aed28 *next; /* +0x10 */
-};
-
-/* derived names: 8 bytes copied as one, alignment 4 (FUN_0134a530: `mov
- * rax, [rsi]`): the type registration's "Color" of the class below (kind
- * 9): a colour word and a float, made (0xffffffff, 1) by default (0x83dd23)
- * and set (0xffc0c0c0, 1) field by field by the class's constructor (the
- * word a store of its own, the float in one vector with the three floats
- * after it, 0x83dd9a) */
-struct Value0134a530 { /* derived name */
-
-    Value0134a530() : color(0xffffffff), scale(1.0f) {}
-
-    u32 color;   /* +0x0 */
-    float scale; /* +0x4 */
 };
 
 /* derived names: the two ends of a link, a class between the scene node and

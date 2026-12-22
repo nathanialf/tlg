@@ -220,13 +220,13 @@ void Object016a8650::placeAhead(const Object003319f0 *holder)
     float reach;
     switch (D_57c9390->unknown38->unknown8f8->stage) {
     case 0:
-        reach = reach2778[0];
+        reach = param_tailSrcZOffsetShort;
         break;
     case 1:
-        reach = reach2778[1];
+        reach = param_tailSrcZOffsetMiddle;
         break;
     case 2:
-        reach = reach2778[2];
+        reach = param_tailSrcZOffsetLong;
         break;
     default:
         reach = 0.0f;
@@ -234,7 +234,8 @@ void Object016a8650::placeAhead(const Object003319f0 *holder)
     }
     const Float4A side = rotationSide(joint->unknown140);
     const Float4 &position = joint->position();
-    unknownA0.set(side.x * reach + position.x, position.y, side.z * reach + position.z, position.w);
+    tailSrcPos = FieldVector(side.x * reach + position.x, position.y, side.z * reach + position.z,
+                             position.w);
 }
 
 /* leaf_00aa9b10.cpp: the objects listed from a key */
@@ -260,7 +261,7 @@ void FUN_00aa9b10(Links00aabe40 *links, Array05943280<Object016b9108 *> *found, 
 int Object016a8650::FUN_0032f230(const Object003319f0 *holder) const
 {
     unsigned found = 0;
-    if (unknown24 ? unknown2c == 1 || unknown2c == 2 : unknown30 || unknown34) {
+    if (state ? mode2 == 1 || mode2 == 2 : reqFreeMode || reqBattleMode) {
         Array05943280<Object016b9108 *> objects;
         FUN_00aa9b10(holder->record, &objects, D_57cdccc.index, 0, 1);
         found = objects.size();
@@ -283,20 +284,20 @@ void FUN_002307d0(Object016a7978 *self); /* derived name */
  * reset (a jump to FUN_0032f0b0) */
 void Object016a8650::release(Object003319f0 *holder)
 {
-    if (unknown4c)
+    if (isPlayingPulseAnim)
         holder->names.add(D_57cdd04);
-    if (unknown60 > 0.0f)
+    if (liftTailElapsedTime > 0.0f)
         holder->names.add(D_57cdcc4);
     FUN_002307d0(D_57c9390->unknown38->unknown8c8);
     FUN_00331db0(holder);
     holder->flags &= ~1;
-    if (unknown24 == 2 && FUN_0032f230(holder)) {
-        unknown2720 = unknown26f0;
-        unknown2730 = holder->position;
+    if (state == 2 && FUN_0032f230(holder)) {
+        targetPosAtCancel = targetPos;
+        aiPosAtCancel = holder->position;
     } else {
-        unknown2720.set(0.0f, 0.0f, 0.0f, 0.0f);
-        unknown2730.set(0.0f, 0.0f, 0.0f, 0.0f);
+        targetPosAtCancel = FieldVector(0.0f, 0.0f, 0.0f, 0.0f);
+        aiPosAtCancel = FieldVector(0.0f, 0.0f, 0.0f, 0.0f);
     }
-    unknown40 = 0.0f;
+    finishedElapsedTime = 0.0f;
     reset();
 }

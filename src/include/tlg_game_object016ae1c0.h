@@ -7,9 +7,11 @@
 #include "tlg_game_base016cbbf8.h"
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
+#include "tlg_game_object016ae088.h"
 #include "tlg_game_object016b85e0.h"
 #include "tlg_game_slots0136efa0.h"
 #include "tlg_game_step00802be0.h"
+#include "tlg_game_value00326670.h"
 
 /* derived names: the objects the array at +0x280 of the class below
  * holds: six counted references another thread may replace from +0x40,
@@ -30,45 +32,18 @@ class Entry016ae1c0 : public Object016b9108 /* derived name */
     AtomicRef0045c470<Object016b9108> unknown58; /* +0x58 */
     AtomicRef0045c470<Object016b9108> unknown60; /* +0x60 */
     AtomicRef0045c470<Object016b9108> unknown68; /* +0x68 */
+    u8 unknown70[0x8];
+    /* +0x78: emptied by FUN_00326670 (0x7f9ee5) */
+    RefArray0134f620<Value00326670> values78;
+    Slots0136efa0 slots90; /* +0x90: cleared by the same (0x7f9ef4) */
 };
-
-/* derived names: the component of the type D_57db090 points to, as far
- * as FUN_008043f0 writes it (leaf_008043f0.cpp) */
-struct Component008043f0; /* derived name */
-
-class Object016ae1c0;
 
 /* derived names: what the references of the array at +0x348 point to
  * (leaf_008043f0.cpp) */
 struct Reference008043f0; /* derived name */
 
-/* derived names: an entry of 24 bytes of the table's list at +0x550,
- * found by its component */
-struct Entry008043f0 { /* derived name */
-
-    bool operator==(const Component008043f0 *other) const
-    {
-        return component == other;
-    }
-
-    Component008043f0 *component; /* +0x0 */
-    Object016ae1c0 *sequence;     /* +0x8: the sequence that put it there (FUN_00803ed0) */
-    Object016b9108 *reference;    /* +0x10: the reference it was put there for */
-};
-
-/* derived names: what the pointer at +0x260 points to (FUN_007fa080 stores
- * it): the slots at +0xd8 and the list at +0x550 FUN_008043f0 reads, and
- * the flags of the 32-bit word at +0x2e94 (bit 0 and bit 1 read by
- * FUN_008028b0, bit 2 at 0x7fd345, bit 3 turns on FUN_007f3190's log,
- * bit 4 at 0x7ef13e) */
-struct Table016ae1c0 { /* derived name */
-    u8 unknown0[0xd8];
-    Array05943280<Ref00503fb0<Object016b9108>> slotsd8; /* +0xd8 */
-    u8 unknownf0[0x460];
-    Array05943280<Entry008043f0> entries550; /* +0x550 */
-    u8 unknown568[0x292c];
-    u32 flags2e94; /* +0x2e94 */
-};
+/* what the references of the array at +0x330 point to; not traced */
+class Value008056c0; /* derived name */
 
 /* derived names: the objects the array at +0x298 holds: the two names at
  * +0x2c and +0x30 (FUN_00804df0 gathers both), the links at +0x70
@@ -87,7 +62,7 @@ class Slot016ae1c0 : public Object016b9108 /* derived name */
      * their names, unless the table's list holds the first (the table may
      * be null), then the reference is emptied; the slots at +0xa0 cleared
      * in any case (FUN_007f1290, FUN_007f9b40; leaf_008043f0.cpp) */
-    void FUN_007f4cd0(Table016ae1c0 *table); /* derived name */
+    void FUN_007f4cd0(Object016ae088 *table); /* derived name */
 
     u8 unknown24[0x8];
     Name name2c; /* +0x2c */
@@ -95,7 +70,7 @@ class Slot016ae1c0 : public Object016b9108 /* derived name */
     u8 unknown34[0x3c];
     Links00804df0 *links70; /* +0x70 */
     u8 unknown78[0x8];
-    AtomicRef0045c470<Object016b9108> unknown80; /* +0x80 */
+    AtomicRef0045c470<Object016b85e0> unknown80; /* +0x80: the slot's node */
     u8 unknown88[0x18];
     Slots0136efa0 slotsa0; /* +0xa0 */
 };
@@ -144,11 +119,21 @@ class Object016ae1c0 : public Object016b85e0, public Base016d2068 /* derived nam
      * else the next step's +0x24, else the empty name (leaf_00802be0.cpp) */
     Name FUN_00802be0(Step00802be0 *step) const; /* derived name */
 
-  private:
-    /* called first by the destructor with the object (0x7f938b); not
-     * traced */
+    /* the name at +0x268, handed back with a reference of its own (0x885f60
+     * to 0x885f77, dropped at 0x885fae and 0x886287) */
+    Name stateName() const /* derived name */
+    {
+        return name268;
+    }
+
+    /* puts the object back in its first state: as FUN_007ff680, with the
+     * entries' values and slots and the slots' nodes let go too, the name
+     * at +0x26c emptied and the one at +0x268 the unit's (the destructor
+     * calls it first, 0x7f938b, and FUN_007f1290 on every object of its
+     * list; leaf_007f9b40.cpp) */
     void FUN_007f9b40(); /* derived name */
 
+  private:
     /* every entry's six references emptied in turn (FUN_007f9b40,
      * FUN_007fa080 and FUN_007ff680 call it) */
     void FUN_00804850(); /* derived name */
@@ -173,7 +158,7 @@ class Object016ae1c0 : public Object016b85e0, public Base016d2068 /* derived nam
      * object */
   public:
     Array01343a80<Ref00503fb0<Object016b9108>> references248; /* +0x248 */
-    Table016ae1c0 *table260;                                  /* +0x260 */
+    Object016ae088 *table260;                                 /* +0x260 */
     Name name268;                                             /* +0x268 */
     Name name26c;                                             /* +0x26c */
     Name name270;                                             /* +0x270 */
@@ -190,18 +175,23 @@ class Object016ae1c0 : public Object016b85e0, public Base016d2068 /* derived nam
     Float4A unknown2d0;
     Float4A unknown2e0;
     Float4A unknown2f0;
-    Array01343a80<Name> names300;                             /* +0x300 */
-    Name name318;                                             /* +0x318 */
-    int unknown31c;                                           /* +0x31c: 7 from the constructor */
-    Step00802be0 *step320;                                    /* +0x320: the current step */
-    Target016ae1c0 *unknown328;                               /* +0x328 */
-    Array01343a80<Ref00503fb0<Object016b9108>> references330; /* +0x330 */
-    Array01343a80<Ref00503fb0<Object016b9108>> references348; /* +0x348 */
-    Array01343a80<Name> names360;                             /* +0x360 */
-    Array01343a80<Name> names378;                             /* +0x378 */
-    Array01343a80<Name> names390;                             /* +0x390 */
-    Array01343a80<Name> names3a8;                             /* +0x3a8 */
-    int unknown3c0;                                           /* +0x3c0: 0 from the constructor */
+    Array01343a80<Name> names300; /* +0x300 */
+    Name name318;                 /* +0x318 */
+    int unknown31c;               /* +0x31c: 7 from the constructor */
+    Step00802be0 *step320;        /* +0x320: the current step */
+    Target016ae1c0 *unknown328;   /* +0x328 */
+    /* +0x330 and +0x348: each its class's typed layer: the emptying of each
+     * is a function of its own (0x8056c0, 0x805800), called by FUN_007ff680
+     * and FUN_007f9b40, and the destructor the shared one (0x134f620) */
+    RefArray0134f620<Value008056c0> references330;
+    RefArray0134f620<Reference008043f0> references348;
+    Array01343a80<Name> names360; /* +0x360 */
+    Array01343a80<Name> names378; /* +0x378 */
+    Array01343a80<Name> names390; /* +0x390 */
+    Array01343a80<Name> names3a8; /* +0x3a8 */
+    /* +0x3c0: 0 from the constructor; the time an opening credit's is
+     * compared with (0x885f8e) */
+    float time3c0; /* derived name */
     /* +0x3c4: the flags set this pass (bits 0 to 3, FUN_007fa080), +0x3c8
      * the last pass's (FUN_007fa080 copies one into the other) */
     u32 flags3c4;

@@ -2,13 +2,13 @@
 #include "tlg_game_clipposition01475660.h"
 
 /* derived name: the applier FUN_0148a400 calls, with FUN_013f9e20's bytes */
-void FUN_01489ca0(ClipOwner013f9e20 *owner, const int &mode, u64 key,
+void FUN_01489ca0(ClipOwner01489ca0 *owner, const int &mode, u64 key,
                   const ClipPosition013fa6f0 *position, float weight);
 
 /* derived name: FUN_013fa6f0's copy over FUN_01489ca0: each clip of the list at
  * its time handed to the applier with the weight; a clip without frames is
  * handed as all zero */
-void FUN_0148a400(ClipOwner013f9e20 *owner, const ClipList013fa6f0 *clips,
+void FUN_0148a400(ClipOwner01489ca0 *owner, const ClipList013fa6f0 *clips,
                   float weight) /* derived name */
 {
     const int count = clips->count;

@@ -7,6 +7,8 @@
 #include "tlg_game_node.h"
 #include "tlg_game_object016b9108.h"
 
+class Record013a2620; /* derived name: the class the part's references hold, not traced */
+
 /* derived names: a part of 0x30 bytes holding an array of counted
  * references at +0x18 (its lock at +0x2c). FUN_013a2620 empties it: the 16
  * bytes and the int at +0x10 cleared, every reference released, the array's
@@ -20,8 +22,9 @@ struct Part013a2620 /* derived name */
     u64 unknown8;
     int unknown10;
     u8 unknown14[0x4];
-    /* +0x18: torn down by the holder's destructor (`lea rdi, [rbx+0x40]; call 0x134f620`) */
-    Array01343a80<Ref00503fb0<Object016b9108>> records;
+    /* +0x18: torn down by the holder's destructor (`lea rdi, [rbx+0x40]; call 0x134f620`); its
+     * emptying is the typed layer's, in line in its one caller (FUN_013a2620, 0x13a2642) */
+    RefArray0134f620<Record013a2620> records;
 };
 
 /* derived names: the class whose vtable is at 0x16b8300

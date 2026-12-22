@@ -6,6 +6,7 @@
 
 #include "tlg_types.h"
 #include "tlg_game_node.h"
+#include "tlg_game_fadeframe013eb270.h"
 
 /* derived names: the class whose vtable is at 0x16d75d0
  * (config/vtables.derived.base.txt): ten slots, no base that its destructor
@@ -21,14 +22,17 @@ class Object016d75d0 /* derived name */
     virtual void slot3(); /* derived name; FUN_0002abc0, not traced */
     virtual void slot4(); /* derived name; FUN_000042d0, not traced */
     virtual void slot5(); /* derived name; FUN_001af750, not traced */
-    virtual void slot6(); /* derived name; FUN_01481080, not traced */
+    /* the node at +0x10 placed at a joint's frame relative to its fade
+     * entry, when its parent is the link's joint (leaf_01483110.cpp) */
+    virtual void FUN_01481080(Object016d3ef8 *fade, const Link013eb270 *link,
+                              const Frame013eb270 *frame); /* derived name */
     virtual void slot7(); /* derived name; FUN_01481320, not traced */
     virtual void slot8(); /* derived name; FUN_013eb1f0, not traced */
     virtual void slot9(); /* derived name; FUN_00013e90, not traced */
 
   private:
     u8 unknown8[0x8];
-    Ref00503fb0<Object016b9108> held10; /* +0x10: released by the destructor */
+    Ref00503fb0<Object016b85e0> held10; /* +0x10: a scene node, released by the destructor */
 };
 
 /* derived names: the class whose vtable is at 0x16d7690

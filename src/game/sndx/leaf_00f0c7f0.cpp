@@ -22,7 +22,7 @@ static inline float clamp(float value, float low, float high) /* derived name */
 /* a spread of -1 to 1 as the panning takes it (0x4000 is 1) */
 static inline s32 panSpread(float spread) /* derived name */
 {
-    return (s32)(clamp(spread, -1.0f, 1.0f) * 16384.0f);
+    return (s32)(spread * 16384.0f);
 }
 
 /* a turn of 2 as the panning takes it (0x2000 a turn) */
@@ -34,37 +34,31 @@ static inline s32 panAngle(float angle) /* derived name */
 /* derived name: the levels of the eight speakers for the sound `index` of
  * `pan`: one pass with both angles, or, when the depth is panned apart, the
  * width's pass multiplied by the depth's own levels */
-// NONMATCHING: 66/108, the same size (506), three compiles: the frame, the
-// blocks, every operation and the tail are the base's; the residual is the
-// order inside the three runs of arithmetic before the calls (scheduling).
-// The base converts the spread beside the angles, after its scaling (`vmulss
-// 16384; vmulss [+0x34]; vmulss [+0x2c]; store; vcvttss2si` three times at
-// 0xf0c862), the build converts it at once (`vmulss 16384; vcvttss2si eax`
-// before the angles); before the second call the base clamps the spread,
-// then takes the angle, then scales the spread. Lead, not compiled: the
-// spread kept as a float (the clamped product) ahead of the angles and
-// scaled and converted where the call takes it.
+// NONMATCHING: 96/108, the same size (506; round 2170C, one compile): the spread clamped first and
+// converted in the call gives the base's first two calls. Left, the third call's run: the base takes the
+// depth's angle after the clamp's minimum (0xf0c918, 0xf0c924) and converts it before the spread is
+// scaled (0xf0c929, 0xf0c92d); here the angle's product stands before the clamp's compare. The angle
+// taken in the third call's argument (round 2172C) is further off (89/108: the fills come first)
 void FUN_00f0c7f0(Pan00f0c7f0 *pan, u32 index, Speakers00f0cdd0 *layout,
                   float *levels) /* derived name */
 {
     if (!(pan->flags & kPanSplit)) {
-        const s32 spread = panSpread(pan->depthSpread * (pan->spreadScale * pan->spread));
-        const s32 angle = panAngle(pan->angle);
-        const s32 depthAngle = panAngle(pan->depthAngle);
-        FUN_00f0c9f0(pan, index, layout, angle, depthAngle, spread, levels);
+        const float spread =
+            clamp(pan->depthSpread * (pan->spreadScale * pan->spread), -1.0f, 1.0f);
+        FUN_00f0c9f0(pan, index, layout, panAngle(pan->angle), panAngle(pan->depthAngle),
+                     panSpread(spread), levels);
     } else {
-        const s32 spread = panSpread(pan->spreadScale * pan->spread);
-        const s32 angle = panAngle(pan->angle);
-        FUN_00f0c9f0(pan, index, layout, angle, 0, spread, levels);
+        const float spread = clamp(pan->spreadScale * pan->spread, -1.0f, 1.0f);
+        FUN_00f0c9f0(pan, index, layout, panAngle(pan->angle), 0, panSpread(spread), levels);
+        const float depthSpread = clamp(pan->spreadScale * pan->depthSpread, -1.0f, 1.0f);
         const s32 depthAngle = panAngle(pan->depthAngle);
-        const s32 depthSpread = panSpread(pan->spreadScale * pan->depthSpread);
         float depth[kSpeakerCount];
         float scales[kSpeakerCount];
         for (u32 i = 0; i < kSpeakerCount; ++i)
             scales[i] = 1.0f;
         for (u32 i = 0; i < kSpeakerCount; ++i)
             depth[i] = 0.0f;
-        FUN_00f0cca0(layout, depthAngle, depthSpread, depth, scales, 1.0f);
+        FUN_00f0cca0(layout, depthAngle, panSpread(depthSpread), depth, scales, 1.0f);
         for (u32 i = 0; i < kSpeakerCount; ++i) {
             if (i != kSpeakerLow)
                 depth[i] = scales[i] * depth[i];

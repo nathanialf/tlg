@@ -1,9 +1,12 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_math.h"
 #include "tlg_game_name.h"
 #include "tlg_game_vector.h"
 #include "tlg_game_axis01353470.h"
 #include "tlg_game_fade013d2490.h"
+#include "tlg_game_frames013fb310.h"
 #include "tlg_game_object016d6730.h"
+#include "tlg_game_rotation.h"
 #include "tlg_game_placeframe.h"
 
 /* derived names: FUN_011e4930 is this file's static initializer. It builds
@@ -32,21 +35,22 @@ void Object016d6730::FUN_014741f0(FadeModel013d4610 *newModel, unsigned frames)
         lists28.at(i).resize(frames);
 }
 
-/* derived name: tlg_game_placeframe.h's place for a parent nothing writes
- * meanwhile: it is read where it is used, without a copy of its own. Each
- * lane goes into the placed frame as it is read (0x11dd46f..0x11dd4a6), and
- * the position's are added after the turn (0x11dd4d4..0x11dd4fb) */
+/* derived name: tlg_game_placeframe.h's place with only the parent's position
+ * kept in a copy: the placed frame is built from it and from the parent's
+ * rotation, each lane an integer (0x11dd46f..0x11dd4a6), and the position's
+ * lanes are added after the turn from the copy (0x11dd4d4..0x11dd4fb) */
 static inline void placeOn(Frame016c1128 &frame, const Frame016c1128 &parent,
                            const Frame016c1128 &local) /* derived name */
 {
     Float4A offset;
-    Frame016c1128 placed(static_cast<const Float4Data &>(parent.unknown0),
+    const Float4A origin(static_cast<const Float4Data &>(parent.unknown0));
+    Frame016c1128 placed(static_cast<const Float4Data &>(origin),
                          static_cast<const Float4Data &>(parent.unknown10.xyzw));
     offset = static_cast<const Float4Data &>(local.unknown0);
     FUN_0134b990(&placed.unknown10.xyzw, &offset);
-    const float x = parent.unknown0.x + offset.x;
-    const float y = parent.unknown0.y + offset.y;
-    const float z = parent.unknown0.z + offset.z;
+    const float x = origin.x + offset.x;
+    const float y = origin.y + offset.y;
+    const float z = origin.z + offset.z;
     placed.unknown0.x = x;
     placed.unknown0.y = y;
     placed.unknown0.z = z;
@@ -59,14 +63,12 @@ static inline void placeOn(Frame016c1128 &frame, const Frame016c1128 &parent,
  * position then its rotation, and kept as the frame at +0x60; the first
  * list's element `root114` placed on it and the x axis of its rotation, as
  * slot 0 keeps them (leaf_01471f40.cpp) */
-// NONMATCHING: 499 bytes for 510, 109 of 120 (round 2158D, three compiles): the flow, the reads' order and
-// the lanes' order are the base's. Left: the base adds all three of the parent's lanes from the integers it
-// stored into the placed frame (y the shifted half, 0x11dd4d4), here y is read from memory again after the
-// call: GVN joins x's and y's reads into one of 64 bits, and a later read of y is not forwarded from the wider
-// one (MemoryDependenceAnalysis.cpp, the disabled partial-alias case). So the base's position is a copy taken
-// lane by lane together with the stores. A copy of the parent first (tlg_game_placeframe.h's place) reads
-// all eight lanes before the first store (106 of 123); a copy taken from the placed frame is floats before
-// the call (96 of 125).
+// NONMATCHING: 110 of 122 aligned, 512 bytes for 510 (rounds 2158D and 2160D, four compiles): the parent's
+// three lanes are now added from the integers stored into the placed frame, as the base adds them. Left: the
+// base spills the x, y half of the position over the call (0x11dd46f) and keeps z's in r14, here the halves
+// are the other way round. In the link stage's IR the base's choice follows from x and y being stored into
+// the placed frame before z and w are read; here the copy reads all four lanes first. The order the halves
+// are read in changes nothing.
 void Object016d6730::takeBonePose()
 {
     Frame016c1128 frame;
@@ -78,4 +80,48 @@ void Object016d6730::takeBonePose()
     placeOn(frame160, frame, lists28.at(0).at(root114));
     const AxisValue01353470 axis = axisX(frame160.unknown10.xyzw);
     axis180.set(axis.x, axis.y, axis.z, axis.w);
+}
+
+/* derived name: the keys' frames made from their positions in the world: the
+ * first at its point, each other a length (+0x80) along the direction
+ * between its two points (the direction before it where they meet), and
+ * each frame's rotation the one before it turned by the arc between the two
+ * directions, from the root's kept at +0x170; the last frame takes the
+ * rotation of the one before it */
+void Object016d6730::turnAlong(const Array05943280<Float4A> &points)
+{
+    const AxisValue01353470 forward = axisX(frame160.unknown10.xyzw);
+    pairs40.at(0).unknown0 = points.at(0);
+    Float4A previous(forward);
+    Float4A last;
+    _mm_store_ps(&last.x, static_cast<const Float4Data &>(frame160.unknown10.xyzw).vector());
+    Float4A direction(0.0f, 0.0f, 0.0f, 0.0f);
+    Float4A turn;
+    _mm_store_ps(&turn.x, VECTOR_W.v);
+    for (int i = 1; i < 26; ++i) {
+        const Float4A &from = points.at(i - 1);
+        const Float4A &to = points.at(i);
+        direction.set(to.x - from.x, to.y - from.y, to.z - from.z, to.w);
+        const float x = direction.x;
+        const float y = direction.y;
+        const float z = direction.z;
+        const float length = sqrtf(x * x + y * y + z * z);
+        if (length < 1e-10f) {
+            direction = previous;
+        } else {
+            const float scale = 1.0f / length;
+            direction.x = x * scale;
+            direction.y = y * scale;
+            direction.z = z * scale;
+        }
+        const float reach = values80.at(i);
+        const Float4A &start = pairs40.at(i - 1).unknown0;
+        pairs40.at(i).unknown0.set(start.x + direction.x * reach, start.y + direction.y * reach,
+                                   start.z + direction.z * reach, start.w);
+        FUN_01401f60(&turn, &previous, direction.unaligned());
+        pairs40.at(i - 1).unknown10.xyzw = product(turn, last);
+        last = pairs40.at(i - 1).unknown10.xyzw;
+        previous = direction;
+    }
+    pairs40.at(25).unknown10.xyzw = pairs40.at(24).unknown10.xyzw;
 }

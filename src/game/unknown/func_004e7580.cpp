@@ -88,8 +88,8 @@ Name D_57d947c(D_1570079);
  * D_57d92d4, D_57d92d8 and D_57d92dc the name at +0x424 is */
 void Object016aa5d8::FUN_004e31c0()
 {
-    _mm_store_ps(&frames380.frame20.unknown0.x, _mm_setr_ps(0.0f, 0.0f, 0.0f, 1.0f));
-    _mm_store_ps(&frames380.frame20.unknown10.xyzw.x, VECTOR_W.v);
+    _mm_store_ps(&flight380.frame20.unknown0.x, _mm_setr_ps(0.0f, 0.0f, 0.0f, 1.0f));
+    _mm_store_ps(&flight380.frame20.unknown10.xyzw.x, VECTOR_W.v);
     if (playingAnimState == D_57d92e4 || playingAnimState == D_57d92e8) {
         if (name424 == D_57d92d0) {
             reqCtrlCmds.add(D_57d92ec);
@@ -108,12 +108,12 @@ void Object016aa5d8::FUN_004e31c0()
  * VECTOR_W, then set back as its reset does, the array emptied through the
  * owner its block's header names (0x4e1b55: `movzx ecx, byte [rsi-0x10];
  * xor edi, edi; cmp ecx, 0xa; jne`) */
-inline Part016aa5d8_2f0::Part016aa5d8_2f0() : unknown20(VECTOR_W.v)
+inline Part016aa5d8_2f0::Part016aa5d8_2f0() : unknown20(VECTOR_W)
 {
     unknown0 = 0;
     unknown4 = 0;
-    values8.clearOwned(0);
-    unknown20 = VECTOR_W.v;
+    values8.clearOwned();
+    unknown20 = VECTOR_W;
 }
 
 /* the part's two ints cleared, its array emptied to no capacity, then
@@ -122,60 +122,41 @@ inline void Part016aa5d8_2f0::reset() /* derived name */
 {
     unknown0 = 0;
     unknown4 = 0;
-    values8.clear(0);
-    unknown20 = VECTOR_W.v;
-}
-
-/* derived names: the member made with its vectors cleared and VECTOR_W,
- * then set back by its reset (called, 0x4e1bfa) */
-inline Member016aa5d8_260::Member016aa5d8_260()
-    : unknown0(_mm_setzero_ps()), offset(0.0f, 0.0f, 0.0f, 0.0f),
-      rotation(reinterpret_cast<const Float4A &>(VECTOR_W)), unknown60(), unknownc0()
-{
-    reset();
+    values8.clear();
+    unknown20 = VECTOR_W;
 }
 
 /* FUN_01353c60: the member's fields set back, its array emptied to no
- * capacity between them */
-void Member016aa5d8_260::reset() /* derived name */
+ * capacity between them. Kept out of line (NOINLINE, D106): the base calls
+ * it at both its sites (0x4e1bfa in the class's constructor, 0x4e33a8 in
+ * slot 30) and holds no inlined copy of its body, which costs 180 against
+ * the unit's threshold of 225 */
+NOINLINE void Member016aa5d8_260::reset() /* derived name */
 {
-    unknown0 = _mm_setr_ps(0.0f, 0.0f, 1.0f, 1.0f);
+    unknown0 = Vector4(0.0f, 0.0f, 1.0f, 1.0f);
     unknown10 = 0;
-    offset = Float4A(0.0f, 0.0f, 0.0f, 0.0f);
-    rotation = reinterpret_cast<const Float4A &>(VECTOR_W);
+    frame20.reset();
     unknown40 = 0;
     unknown48[0] = 0;
     unknown48[1] = 0;
     unknown48[2] = 0;
     part90.reset();
-    for (int i = 0; i < 3; ++i)
-        unknown60[i] = _mm_setzero_ps();
-    for (int i = 0; i < 4; ++i)
-        unknownc0[i] = _mm_setzero_ps();
+    unknown60 = Vector4();
+    unknown70 = Vector4();
+    unknown80 = Vector4();
+    unknownc0 = Vector4();
+    unknownd0 = Vector4();
+    unknowne0 = Vector4();
+    unknownf0 = Vector4();
     unknown100 = 0;
 }
 
-/* derived names: both frames made, then set back */
-inline Frames016aa5d8_380::Frames016aa5d8_380()
-{
-    frame0.reset();
-    frame20.reset();
-}
-
-/* FUN_004e1910: the base's constructor, the fields made (the arrays each
+/* 0x4e1910: the base's constructor, the fields made (the arrays each
  * read the thread's heap for their owner's index, the member reset by its
  * call), the kind of character set (14), then slot 9 (reset()) called */
-// NONMATCHING: the member's reset (FUN_01353c60) is inlined here where the
-// base calls it (0x4e1bfa); single-unit the heap index is a call (inlined
-// in a mini with leaf_0139e0d0.cpp). Mini 88/218, object 1280, base 1035:
-// the 245 more are the inlined reset. Every store before it is in the
-// base's order (r15/r14 swapped from 0x4e1a2b, the reset's live pointer).
-// Round 1902C (Float4A's subscript constructor): single-unit 1138 bytes, 9/185 (the mini not
-// re-measured).
 Object016aa5d8::Object016aa5d8(const Name &name)
     : Object016aaa40(name), flyStartOrigin(_mm_setzero_ps()), flyEndOrigin(_mm_setzero_ps()),
-      originsRead(false), unknown3c0(0), unknown3c4(0), unknown3c8(0), unknown3d0(_mm_setzero_ps()),
-      unknown3e0(0), unknown3f0(0), unknown3f4{1.0f, 1.0f, 1.0f, 4.0f}, unknown404(0.1f),
+      originsRead(false), unknown3f0(0), unknown3f4{1.0f, 1.0f, 1.0f, 4.0f}, unknown404(0.1f),
       unknown408(0), unknown40c{10.0f, 40.0f, 10.0f, 30.0f}, unknown41c(1.7f), unknown420(5.0f)
 {
     charaType = 0xe;

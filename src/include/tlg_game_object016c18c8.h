@@ -9,17 +9,46 @@
 #include "tlg_game_object00c1b7f0.h"
 #include "tlg_game_object0143e060.h"
 
+/* derived names: what the two tracks' contexts point to at +0x8 and that at
+ * +0x220: one flag read (0x144f31b..0x144f326) */
+struct Rig0144f1b0 { /* derived name */
+    u8 unknown0[0x71b0];
+    int unknown71b0; /* +0x71b0 */
+};
+
+struct Owner0144f1b0 { /* derived name */
+    u8 unknown0[0x220];
+    Rig0144f1b0 *unknown220; /* +0x220 */
+};
+
+/* derived names: what a track points to at +0x128: the frame its own is
+ * taken into, the direction its x axis is leant away from (0x144bf83) and
+ * how far it follows (FUN_0144f1b0) */
+struct Context0144bdb0 { /* derived name */
+    u8 unknown0[0x8];
+    Owner0144f1b0 *owner; /* +0x8 */
+    u8 unknown10[0x10];
+    Frame016c1128 frame20; /* +0x20 */
+    u8 unknown40[0x10];
+    Float4A unknown50; /* +0x50 */
+    u8 unknown60[0xc];
+    int unknown6c; /* +0x6c */
+    u8 unknown70[0x28];
+    int unknown98;   /* +0x98 */
+    float unknown9c; /* +0x9c: 0 to 1 */
+};
+
 /* derived names: the members at +0x1430 and +0x15e0 of Object016c18c8: a
  * class over Object016d6298 that adds no slot (its vtable 0x16d6298's
  * constant, merged): every frame set four frames long (FUN_01449480), three
  * records, then the fields after the part, 0x1b0 bytes (Track016d5d70's
  * form, tlg_game_object016c1640.h, with this family's callees and fields;
- * the stores from +0x128 before the frame sets are made (0x1176af5 to
- * 0x1176b61) are not all written) */
+ * the stores from +0x128 before the frame sets are made: 0x1176af5 to
+ * 0x1176b61, those from +0x190 not written) */
 class Track016d6298 : public Object016d6298 /* derived name */
 {
   public:
-    Track016d6298() : unknown138(0), unknown150(0), unknown154(0), unknown180(0), unknown1a8(0)
+    Track016d6298() : context(0), unknown150(0), unknown154(0), held(0), unknown1a8(0)
     {
         unknownc0 = 0;
         unknownc4 = 2;
@@ -30,15 +59,30 @@ class Track016d6298 : public Object016d6298 /* derived name */
         unknown184 = 0.6403787f;
     }
 
+    /* FUN_0144ef80 (leaf_0144ef80.cpp; FUN_01184060 calls it for both
+     * members, 0x11901f7 and 0x1190507): the bend's limits raised */
+    void FUN_0144ef80();
+
+    /* FUN_0144bdb0 (leaf_0144bdb0.cpp; FUN_01184060 calls it for each of the
+     * two): the frame at +0xa0 leant in its parent's space */
+    void FUN_0144bdb0(const Frame016c1128 &parent, float rate, float blend); /* derived name */
+
+    /* FUN_0144f1b0 (func_011908c0.cpp; FUN_01184060 calls it for each of the
+     * two): the frame at +0xa0 held back to the kept one */
+    void FUN_0144f1b0(); /* derived name */
+
   private:
-    u8 unknown120[0x18];
-    void *unknown138; /* +0x138: null from the constructor */
-    u8 unknown140[0x10];
-    int unknown150; /* +0x150: 0 from the constructor */
-    int unknown154; /* +0x154: 0 from the constructor */
-    u8 unknown158[0x28];
-    int unknown180;   /* +0x180: 0 from the constructor */
-    float unknown184; /* +0x184: 0x3f23efdc from the constructor */
+    /* +0x120, +0x124: an angle in degrees and one 5 above it, raised by
+     * FUN_0144ef80 when the fifth joint turns further */
+    float unknown120;
+    float unknown124;
+    Context0144bdb0 *context; /* +0x128 */
+    Frame016c1128 frame130;   /* +0x130 */
+    int unknown150;           /* +0x150: 0 from the constructor */
+    int unknown154;           /* +0x154: 0 from the constructor */
+    Frame016c1128 kept;       /* +0x160: in the context's frame (FUN_0144f1b0) */
+    int held;                 /* +0x180: 0 from the constructor; the kept frame is blended in */
+    float unknown184;         /* +0x184: 0x3f23efdc from the constructor */
     u8 unknown188[0x20];
     void *unknown1a8; /* +0x1a8: null from the constructor */
 };
@@ -48,12 +92,13 @@ class Track016d6298 : public Object016d6298 /* derived name */
  * FUN_01175460 after the part's constructor FUN_01449710 stored 0x16d62e8),
  * over Object016d62e8: the members at +0x1790 and +0x1960 of Object016c18c8,
  * four frames, four frame entries, 0x1d0 bytes (the stores from +0x128
- * before the frame sets are made, 0x1176cee to 0x1176d44, are not all
- * written) */
+ * before the frame sets are made, 0x1176cee to 0x1176d44: those from +0x170
+ * are not all written) */
 class Object016d6200 : public Object016d62e8 /* derived name */
 {
   public:
-    Object016d6200() : unknown160(0), unknown164(0), unknown180(0)
+    Object016d6200()
+        : context(0), unknown130(0), unknown134(0), held(0), unknown164(0), unknown180(0)
     {
         unknownc0 = 0;
         unknownc4 = 2;
@@ -65,10 +110,18 @@ class Object016d6200 : public Object016d62e8 /* derived name */
 
     virtual void slot7(); /* derived name; 0x1456da0, not traced */
 
+    /* FUN_01450960 (func_011908c0.cpp): Track016d6298's FUN_0144f1b0 with
+     * this class's fields and limit */
+    void FUN_01450960(); /* derived name */
+
   private:
-    u8 unknown11c[0x44];
-    int unknown160; /* +0x160: 0 from the constructor */
-    int unknown164; /* +0x164: 0 from the constructor */
+    u8 unknown11c[0xc];
+    Context0144bdb0 *context; /* +0x128 */
+    int unknown130;           /* +0x130: 0 from the constructor */
+    int unknown134;           /* +0x134: 0 from the constructor */
+    Frame016c1128 kept;       /* +0x140: in the context's frame (FUN_01450960) */
+    int held;                 /* +0x160: 0 from the constructor; the kept frame is blended in */
+    int unknown164;           /* +0x164: 0 from the constructor */
     u8 unknown168[0x18];
     void *unknown180; /* +0x180: null from the constructor */
     u8 unknown188[0x48];

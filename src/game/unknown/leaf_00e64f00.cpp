@@ -102,8 +102,7 @@ bool FUN_00e64f00(lua_State *state, Array05943280<CurveKey00e64f00> *keys) /* de
             u16 type = 0;
             int spline = 0;
             if (isStringFromTop(state, -1)) {
-                HashedString name;
-                FUN_00e81bd0(&name, state, -1);
+                HashedString name(state, -1);
                 if (name.hash == 0x404336f6 || strcmp(name.string, D_15c0003) == 0) {
                     type = 1;
                     ok = 1;

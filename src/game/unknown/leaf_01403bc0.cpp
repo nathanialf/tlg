@@ -15,27 +15,18 @@
  * twistStart it is held softly toward twistEnd, and the last frame is set
  * to the twist about x that takes the difference back, its sense from the
  * side the turned up axis lies on. */
-// NONMATCHING: 223/228, 1113 bytes = 1113, in the mini {leaf_01401f60, leaf_013439c0,
-// func_004cd040, leaf_00fbd3b0, leaf_013d0100, func_00f509e0} (round 2024C; not single-unit: the
+// NONMATCHING: 224/228, 1113 bytes = 1113, in the mini {leaf_01401f60, leaf_013439c0,
+// func_004cd040, leaf_00fbd3b0, leaf_013d0100, func_00f509e0} (round 2162D; not single-unit: the
 // module's knowledge that FUN_01401f60 does not write `forward` keeps its y and z in r12/r13 from
 // the axis words, as the base). `current` is the getter's returned object itself, so its lanes
 // are copied straight out of the getter's Float4A and its second qword is read after the first
-// two stores, as the base (0x1403ca9..0x1403cd1). Left, in order: (1) forward's z made a float
-// before its y in the base (`vmovd xmm12, r13d` then `vmovd xmm14, r12d`, 0x1403dac): the link's
-// GVN materialises the forwarded lanes at the entry's end in the order it forwards them; here, in
-// iteration 0, forward.x's store is past MemoryDependenceAnalysis's block scan limit (100) and y
-// and z are forwarded in that order (r2024/t/n1.gvn.txt: the stores at 99, 96 and 93 instructions
-// from the entry's end, r2024/t/s11_pregvn.ll). z first with x still from memory asks for y
-// beyond the scan in iteration 0 and within it in iteration 1: an entry longer after the stores,
-// shortened by GVN's own first iteration. Reading z first gives the registers but moves the sum's
-// tree (round 2022C probe p3, 220/228). Read again in round 2156F: a copy's loads are forwarded
-// twice, once by the unit's own pipeline and once at the link, so z alone could come from the
-// first; but the unit forwards none of them while FUN_01401f60 is opaque to it, and both y and z
-// with its body and FUN_013d0100's in the unit (the stores at 100, 97 and 94). (2) one operand
-// order of the Hermite's sum (0x1403edf `vaddss xmm2, xmm5, xmm2`, the m1 term first): the ease
-// header's weight since writes that order (the link's IR; not compiled). The Hermite inside the soft limit gives the
-// base's phi order (r2020/m2r.py: PromoteMem2Reg's order, checked on the rowed FUN_00f6ed30);
-// written as a separate inline it does not.
+// two stores, as the base (0x1403ca9..0x1403cd1). The soft limit is the base's to the last
+// instruction. Left: forward's z made a float before its y (`vmovd xmm12, r13d` then `vmovd xmm14,
+// r12d`, 0x1403dac): the link's GVN writes the forwarded lanes at the entry's end in the order it
+// forwards them, y then z here. z first needs y's store beyond MemoryDependenceAnalysis's scan of 100
+// in its first iteration and inside it in the second: an entry with three to five more instructions
+// after the stores, some of them duplicates that iteration removes. Reading z first gives the registers
+// but moves the sum's tree (round 2022C, 220/228).
 void Object016d5760::slot11()
 {
     const Float4A relative = product(entries.at(unknowne8).frames[2].unknown10.xyzw,

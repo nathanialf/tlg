@@ -1,4 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_guide00b10ec0.h"
 #include "tlg_game_object058325c8.h"
 
 /* derived names: a callback whose address FUN_00b10ec0 takes (lea at
@@ -10,7 +11,7 @@
  * not traced. The fields' meaning is not traced. */
 extern bool D_583260c;
 
-bool FUN_00b105c0() /* derived name */
+bool Guide00b10ec0::FUN_00b105c0() /* derived name */
 {
     if (D_583260c) {
         if (D_58325c8->unknown20a0 != 0 && D_58325d8->unknown67c == 15 &&

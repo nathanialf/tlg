@@ -2,7 +2,17 @@
 #include <new>
 
 #include "tlg_game_creation.h"
+#include "tlg_game_object01388080.h"
 #include "tlg_game_object016b99b0.h"
+#include "tlg_game_object016b9a08.h"
+
+/* derived name: in line in the creator: the object added to the game's
+ * snoopers last (0xceffc4) */
+inline Object016b99b0::Object016b99b0(const Name &name)
+    : LinkedExt013b2e90(name), enable(1), flags(0)
+{
+    D_5938c40->snoopers->add(this);
+}
 
 /* the record of the type "RBSnoopExt" (regs.txt: 0x5946918), left for the
  * root's constructor (`mov rax, [0x5946918]; mov [0x59458a8], rax` before

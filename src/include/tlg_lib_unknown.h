@@ -1843,6 +1843,9 @@ class PageAllocator : public hkReferencedObject /* derived name */
      * members. */
     virtual ~PageAllocator();
 
+    /* The class allocator, inline: the thread's heap (0xea4fb2). */
+    static void *operator new(unsigned long numBytes);
+
     /* The reference-counted class delete (freeReferencedObject). */
     static void operator delete(void *object, unsigned long numBytes);
 
@@ -6070,6 +6073,11 @@ inline void hkxBlobMeshShape::operator delete(void *object, unsigned long numByt
     freeReferencedObject(object, numBytes);
 }
 
+inline void *hknpMotionPropertiesLibrary::operator new(unsigned long numBytes)
+{
+    return D_16dc070->temp58->blockAlloc(static_cast<int>(numBytes));
+}
+
 inline void hknpMotionPropertiesLibrary::operator delete(void *object, unsigned long numBytes)
 {
     freeReferencedObject(object, numBytes);
@@ -6183,6 +6191,11 @@ inline void XmlCharacters::operator delete(void *object, unsigned long numBytes)
 inline void FileImageSource::operator delete(void *object, unsigned long numBytes)
 {
     freeReferencedObject(object, numBytes);
+}
+
+inline void *hknpBodyQualityLibrary::operator new(unsigned long numBytes)
+{
+    return D_16dc070->temp58->blockAlloc(static_cast<int>(numBytes));
 }
 
 inline void hknpBodyQualityLibrary::operator delete(void *object, unsigned long numBytes)
@@ -7884,6 +7897,11 @@ inline void hkGeometry::operator delete(void *object, unsigned long numBytes)
     freeReferencedObject(object, numBytes);
 }
 
+inline void *hknpMaterialLibrary::operator new(unsigned long numBytes)
+{
+    return D_16dc070->temp58->blockAlloc(static_cast<int>(numBytes));
+}
+
 inline void hknpMaterialLibrary::operator delete(void *object, unsigned long numBytes)
 {
     freeReferencedObject(object, numBytes);
@@ -7947,6 +7965,11 @@ inline void hknpVehicleLinearCastWheelCollide::operator delete(void *object, uns
 inline void hkxIndexBuffer::operator delete(void *object, unsigned long numBytes)
 {
     freeReferencedObject(object, numBytes);
+}
+
+inline void *PageAllocator::operator new(unsigned long numBytes)
+{
+    return D_16dc070->temp58->blockAlloc(static_cast<int>(numBytes));
 }
 
 inline void PageAllocator::operator delete(void *object, unsigned long numBytes)

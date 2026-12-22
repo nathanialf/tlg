@@ -48,16 +48,10 @@ static PathPoint0051b980 *pointAlong(PathPoint0051b980 *point, float along, floa
  * one's, scaled to length 1, the path cut to its lengths (FUN_0051b380),
  * then the turn (FUN_00517010). Returns 1 when it was made, moved and
  * turned. Its caller is FUN_003c42d0 (twice). */
-// NONMATCHING: 118/146 single-unit, 664 bytes as the base's (round 1571B, 3 compiles). Everything is
-// the base's but the two classes FUN_0051afa0's draft has at the same code (the base's two copies
-// are identical, register for register): (1) the next point's lerp schedules the from-z load early
-// and next-z late where the base has next-z early, from-z late and the offset's `vmovd` third
-// (the offset read first in the source moves the x pair first instead); (2) the squared length is
-// reassociated y*y + (x*x + z*z) (cookbook 3265: the sum's first use is the load-folded add);
-// with `1.0f / sqrtf` computed above the test the sum and every register after the join are the
-// base's, but CodeGenPrepare sinks the one-use fdiv alone into a branch (vcmpeqss/vandnps for the
-// sqrt, then a vdivss). The base needs the select kept to the DAG with its compare used twice
-// (X86 LowerSELECT forms the diamond only for a compare of more than one use).
+// NONMATCHING: 130/144 single-unit, 664 bytes as the base's (round 2174D). The squared length and the scaling
+// are the base's with x, y and z named after the length. Left: the next point's lerp: the base reads next's y, from's y, the
+// offset, next's x, from's x, next's z, and from's z only after y's sum (0x521bbd to 0x521c0b); here from's
+// z is read with next's. 7,000 orders of the block's final IR through the code generator: none gives it.
 int FUN_00521a80(Object016ab1d8 *path, const Array01343a80<Float4A> *points, void *unknown,
                  float distance, float step)
 {
@@ -83,10 +77,12 @@ int FUN_00521a80(Object016ab1d8 *path, const Array01343a80<Float4A> *points, voi
         const float epsilon = 1e-5f;
         const float lengthSquared =
             direction.x * direction.x + direction.y * direction.y + direction.z * direction.z;
+        const float x = direction.x;
+        const float y = direction.y;
+        const float z = direction.z;
         const float scale =
             lengthSquared - epsilon * epsilon > 0.0f ? 1.0f / sqrtf(lengthSquared) : 0.0f;
-        path->BaseDir =
-            Float4(scale * direction.x, scale * direction.y, scale * direction.z, direction.w);
+        path->BaseDir = Float4(scale * x, scale * y, scale * z, direction.w);
         FUN_0051b380(path);
         result = made;
     }

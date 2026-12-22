@@ -41,8 +41,6 @@ struct Object0085dd70 { /* derived name */
     }
 };
 
-// NONMATCHING: two stores in two arms where the build sinks one (inputs 2 and 3: the base
-// stores the flag or 0, the pointer or null, in each arm and returns from each)
 void FUN_0085dd70(Object0085dd70 *self, int input, int flag, void *target) /* derived name */
 {
     switch (input) {
@@ -58,12 +56,14 @@ void FUN_0085dd70(Object0085dd70 *self, int input, int flag, void *target) /* de
         else
             self->pairAny = flag;
         break;
-    case 3:
-        if (flag && !self->disabled)
+    case 3: {
+        const int disabled = self->disabled;
+        if (flag && !disabled)
             self->single = target;
         else
             self->single = nullptr;
         break;
+    }
     case 4:
         self->setValue(0, flag, target);
         break;

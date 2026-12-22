@@ -15,13 +15,7 @@ struct ParamBlockTarget01474b40 { /* derived name */
  * block at +0x188 for destination 0: the records of one of the target's
  * groups applied in order, each into that block or into the owner's element
  * it names. The group is `groups + group` (the array read before the index
- * is extended; a subscript extends it first and swaps rax and rcx). The
- * same bytes: 0x1489b20, 0x148aaf0, 0x148b5b0.
- * NONMATCHING: the int cases only (100 instructions, 340 bytes against 372),
- * FUN_013f9ca0's residual: here both writes share one extension of the
- * offset and one store after the three cases; the base writes the block's
- * three apart and the element's with the extension in each case and one
- * shared store. */
+ * is extended; a subscript extends it first and swaps rax and rcx). */
 void FUN_01474b40(ParamOwner013f9ca0 *owner, ParamBlockTarget01474b40 *target,
                   int group) /* derived name */
 {

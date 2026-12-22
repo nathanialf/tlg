@@ -55,7 +55,17 @@ struct Object00978050 /* derived name */
 static inline float inverseLength00978050(const float *v) /* derived name */
 {
     const float lengthSquared = v[0] * v[0] + v[1] * v[1] + v[2] * v[2];
-    return lengthSquared - 1e-10f > 0.0f ? 1.0f / sqrtf(lengthSquared) : 0.0f;
+    const float epsilon = 1e-5f;
+    return lengthSquared - epsilon * epsilon > 0.0f ? 1.0f / sqrtf(lengthSquared) : 0.0f;
+}
+
+/* derived name: a direction scaled to the length 1 (0 for one of no length) */
+static inline void normalise00978050(float *v) /* derived name */
+{
+    const float inverse = inverseLength00978050(v);
+    v[0] *= inverse;
+    v[1] *= inverse;
+    v[2] *= inverse;
 }
 
 /* derived names: 1 when the state at +0x280 is set and in state 1, the
@@ -64,21 +74,24 @@ static inline float inverseLength00978050(const float *v) /* derived name */
  * (acosf of their normalised dot product, clamped to [-1, 1], in degrees)
  * is over the one at +0x480, else 0. Called by FUN_00301ea0 (twice) and
  * FUN_00373310. */
-// NONMATCHING: the dot product and its scaling only (381 bytes against 382, the rest equal): the base
-// sums (x + z) + y and multiplies by inverseA, then inverseB; this build sums (x + y) + z and
-// multiplies inverseA by inverseB first (inverseB * inverseA * dot, or the dot taken before
-// inverseB, disturb the whole function)
+// NONMATCHING: 73/77 at 382 bytes of 382 (round 2174D): both directions normalised in copies and the plain
+// dot product give the base's factored form (the sum times one inverse length, then the other: 0x978188,
+// 0x97818c). Left: the sum's order, (x + z) + y in the base (0x978178, 0x978184), (y + z) + x here. The unit's
+// Reassociate puts the lowest-ranked product last, a load's rank its place in the block: here x is read first,
+// in the base y. The terms written y, x, z change nothing in the sum (compiled).
 int FUN_00978050(Object00978050 *self) /* derived name */
 {
     if (self->state280 && self->mode1d0 == 3 && self->state280->unknown13c == 1 &&
         self->unknown47c > self->unknown478) {
-        const float *a = self->body1c0->direction2c0;
-        const float inverseA = inverseLength00978050(a);
-        const float *b = self->other1b8->direction2c0;
-        const float inverseB = inverseLength00978050(b);
-        float cosine = (b[0] * a[0] + b[1] * a[1] + b[2] * a[2]) * inverseA * inverseB;
+        const float *front = self->body1c0->direction2c0;
+        float a[3] = {front[0], front[1], front[2]};
+        normalise00978050(a);
+        const float *otherFront = self->other1b8->direction2c0;
+        float b[3] = {otherFront[0], otherFront[1], otherFront[2]};
+        normalise00978050(b);
+        float cosine = b[0] * a[0] + b[1] * a[1] + b[2] * a[2];
         cosine = cosine < -1.0f ? -1.0f : (cosine < 1.0f ? cosine : 1.0f);
-        if (acosf(cosine) * 57.29578f > self->angle480)
+        if (acosf(cosine) * 57.295776f > self->angle480)
             return 1;
     }
     return 0;
@@ -94,15 +107,6 @@ static inline void xAxis00978050(const Float4 &q, float *axis) /* derived name *
     axis[2] = 2.0f * (q.x * q.z - q.w * q.y) * inverse;
 }
 
-/* derived name: a direction scaled to the length 1 (0 for one of no length) */
-static inline void normalise00978050(float *v) /* derived name */
-{
-    const float inverse = inverseLength00978050(v);
-    v[0] *= inverse;
-    v[1] *= inverse;
-    v[2] *= inverse;
-}
-
 /* derived names: 1 unless the mode at +0x1d0 is 4 and the int at +0x3e0 is
  * not 1; then 1 when the two points are as far apart as the limit's
  * distance, or the x axes of the two rotations are as far apart as the
@@ -111,7 +115,7 @@ static inline void normalise00978050(float *v) /* derived name */
  * (the distance from +0x450 to +0x440 times +0x8fc, at most +0x8f8) is
  * +0x8f4 or more, else the one at +0xa0. Called by FUN_00978a10 and
  * FUN_010eab40. */
-// NONMATCHING: 157/178 at 839 bytes of 839 (round 1767E, four compiles). The two directions
+// NONMATCHING: 171/178 at 839 bytes of 839 (round 2174D, the text of round 1767E: (1) below is gone). The two directions
 // normalised in place and the plain dot product give the base's factored form (the sum times one
 // inverse length, then the other: 0x9784b7, 0x9784bc); the products written over the unnormalised
 // axes with the two inverses gave (x + y) + z. What remains, in the function's order: (1) the
@@ -161,7 +165,7 @@ int FUN_009781d0(Object00978050 *self, const Float4 &from, const Float4 &to,
         (speed >= self->speedLimit8f4 ? self->fastLimit.distance : self->slowLimit.distance)) {
         float cosine = axisB[0] * axisA[0] + axisB[1] * axisA[1] + axisB[2] * axisA[2];
         cosine = cosine < -1.0f ? -1.0f : (cosine < 1.0f ? cosine : 1.0f);
-        if (acosf(cosine) * 57.29578f <
+        if (acosf(cosine) * 57.295776f <
             (speed >= self->speedLimit8f4 ? self->fastLimit.angle : self->slowLimit.angle))
             return 0;
     }

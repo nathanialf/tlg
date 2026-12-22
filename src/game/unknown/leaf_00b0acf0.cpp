@@ -6,8 +6,8 @@
  * marks of the owner (+0x5580, +0x4ba0, +0x5e30, +0x3ad0 for 1, 2, 4, 5); when
  * the owner has its body (+0x28), the object's mark at +0x10 becomes the
  * owner's less the body's position (+0x120), its int taken from the owner's,
- * and FUN_00b0a9f0 runs on the object with that int (a tail call), as
- * FUN_00b0adf0 does with its points. What the modes and the int mean is not
+ * and FUN_00b0a9f0 runs on the object (a tail call), as FUN_00b0adf0 does
+ * with its points. What the modes and the int mean is not
  * traced. */
 void FUN_00b0acf0(Object00b0a9f0 *self, const Reference00b0a9f0 *reference) /* derived name */
 {
@@ -34,6 +34,6 @@ void FUN_00b0acf0(Object00b0a9f0 *self, const Reference00b0a9f0 *reference) /* d
         Mark00b0a9f0 offset = {mark.x - body->unknown120.x, mark.y - body->unknown120.y,
                                mark.z - body->unknown120.z, mark.id};
         self->offset = offset;
-        FUN_00b0a9f0(self, reference, mark.id);
+        FUN_00b0a9f0(self, reference);
     }
 }

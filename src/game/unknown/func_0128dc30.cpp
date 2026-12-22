@@ -6,7 +6,9 @@
 #include "tlg_game_object00774560.h"
 #include "tlg_game_frames013fb310.h"
 #include "tlg_game_pose013e58c0.h"
+#include "tlg_game_object016c2e58.h"
 #include "tlg_game_object016d7a28.h"
+#include "tlg_game_reachframe.h"
 
 /* derived names: FUN_0128dc30 is this file's static initializer. It builds
  * the vector constants of tlg_game_vector.h into the file's own copies
@@ -29,12 +31,6 @@ void FUN_01485810(Poser013e58c0 *self) /* derived name */
         self->bones[i].frames->keep();
     }
 }
-
-/* derived name: this file's frame record (tlg_game_frames013fb310.h), its
- * frames made with this file's VECTOR_W */
-struct FrameRecord0128dc30 : FrameRecord013ef6b0 { /* derived name */
-    FrameRecord0128dc30();
-};
 
 /* FUN_01485320 */
 FrameRecord0128dc30::FrameRecord0128dc30()
@@ -139,4 +135,74 @@ void Object016d79e8::FUN_01486680()
     layKey(1);
     layKey(2);
     layKey(3);
+}
+
+/* derived name: a point held within the longest reach of a root: past 0.995 of
+ * it the distance is eased toward the whole, the point's w kept (Object016d4c68's, the same bytes) */
+inline void Object016d79e8::holdWithin(Float4A &point, const Float4A &root)
+{
+    const float x = point.x;
+    const float y = point.y;
+    const float z = point.z;
+    const float rootX = root.x;
+    const float rootY = root.y;
+    const float rootZ = root.z;
+    const float limit = longestReach * 0.995f;
+    const float distance = sqrtf(lengthSquared(rootX - x, rootY - y, rootZ - z));
+    if (distance > limit) {
+        const float held = softLimit01403bc0(distance, limit, longestReach);
+        const float offsetX = point.x - root.x;
+        const float offsetY = point.y - root.y;
+        const float offsetZ = point.z - root.z;
+        const float scale = held / distance;
+        point.x = offsetX * scale;
+        point.y = offsetY * scale;
+        point.z = offsetZ * scale;
+        const float placedX = root.x + point.x;
+        const float placedY = root.y + point.y;
+        const float placedZ = root.z + point.z;
+        point.x = placedX;
+        point.y = placedY;
+        point.z = placedZ;
+    }
+}
+
+/* slot 5 of the class at 0x16d79e8 (FUN_013e7cf0's body with this file's VECTOR_W): the first frame at +0xb0 set to
+ * the target; the fourth taken under the third, the third set to the target
+ * with its position held within the longest reach of the second's, the second
+ * turned so that its x axis points at it, and the fourth placed under the
+ * third again */
+void Object016d79e8::reachTo(const Frame016c1128 &target)
+{
+    framesb0[0] = target;
+    takeUnder(framesb0[3], framesb0[2]);
+    framesb0[2] = target;
+    holdWithin(framesb0[2].unknown0, framesb0[1].unknown0);
+    aimAt(framesb0[1], framesb0[2].unknown0);
+    placeWhole(framesb0[3], framesb0[2], framesb0[3]);
+}
+
+/* derived name: the name the object is made under */
+extern const char D_15ca11b[20];
+
+/* derived name: the complete constructor (called by the creator
+ * FUN_01280cd0): Object00c1b7f0's and the part's constructors inlined, the
+ * vptr, the fields after the part, the members, then the name set and the
+ * pointers after it cleared (Object016c0ce0's form, func_0101dcc0.cpp) */
+Object016c2e58::Object016c2e58(const Name &name)
+    : Object00c1b7f0(name), unknown194(), _disp_param_2d(1), _disp_raycast(0),
+      _disp_contactPoint(0), _disp_footPlane(1), _disp_pose(1), _disp_axis(1),
+      _ray_offs_land(0.035f), _ray_length_stand_P(0.38f), _ray_length_stand_M(0.38f),
+      _ray_length_run_P(0.45f), _ray_length_run_M(0.475f), _ray_length_land_P(0.275f),
+      _ray_length_land_M(0.05f)
+{
+    unknown1f8 = false;
+    unknown1fc = -1;
+    unknown200 = -1;
+    active204 = 0;
+    unknown208 = 0;
+    name1f4 = Name(D_15ca11b, false);
+    registry = 0;
+    unknown228 = 0;
+    unknown230 = 0;
 }

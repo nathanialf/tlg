@@ -1,6 +1,8 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
-#include "tlg_game_node00822b10.h"
 #include "tlg_game_object016b02e0.h"
+#include "tlg_game_object016b85e0.h"
+
+void FUN_00c57220(Object016b85e0 *node); /* derived name (leaf_00c57120.cpp) */
 
 /* derived names: under the entry's lock, its word at +0x28 cleared, each of
  * its nodes handed to FUN_00c57220 (the index unsigned, made an int by at():

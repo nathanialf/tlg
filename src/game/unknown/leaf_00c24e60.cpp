@@ -34,10 +34,6 @@ extern Object05938c40 *D_5938c40;
  * table's first heap as the thread's for the allocation (from the member at
  * +0x48 of 0x5938c40 when bit 1 of the flags is set), the old contents
  * copied, the rest cleared, and the old block released */
-// NONMATCHING: 112/116 in a mini with leaf_00ebf3f0.cpp (the release inlined) and leaf_0139e0d0.cpp,
-// 404 vs 400 bytes: on the malloc path the thread's heap is set to the known-null heap as a constant
-// (`mov qword [rax], 0`), where the base stores the register holding the table's first entry
-// (`mov [rax], rbx`, 0xc24f25): the null not propagated into that store in the base
 void FUN_00c24e60(Buffer00d650e0 *buffer, unsigned size)
 {
     char *old = static_cast<char *>(buffer->block);
@@ -48,7 +44,7 @@ void FUN_00c24e60(Buffer00d650e0 *buffer, unsigned size)
         if (buffer->flags & 2)
             buffer->block = D_5938c40->unknown48->slot11(size, 0x10);
         else
-            buffer->block = allocateBlock(size, 0x10);
+            buffer->block = allocateHeapBlock(size, 0x10);
         if (buffer->block) {
             buffer->count = size;
             data = static_cast<char *>(buffer->block);

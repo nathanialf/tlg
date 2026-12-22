@@ -10,6 +10,7 @@
 #include "tlg_game_object016ab9d8.h"
 #include "tlg_game_object016aba10.h"
 #include "tlg_game_object016d2178.h"
+#include "tlg_game_rotation.h"
 #include "tlg_game_vector.h"
 #include "tlg_math.h"
 
@@ -27,9 +28,9 @@ struct Element0135b560 { /* derived name */
     Element0135b560()
         : unknown0(0.0f), unknown4(0.0f), targetFilter(0), nonContactGroup(0), mass(1.0f),
           linearDamping(1.0f), angularDamping(0.99f), maxLinearVelocity(200.0f),
-          maxAngularVelocity(100.0f), inverseInertia(-1.0f, -1.0f, -1.0f, 1.0f),
-          inverseInertiaRatio(1.0f, 1.0f, 1.0f, 1.0f), restitution(0.2f), friction(0.3f),
-          gravityFactor(1.0f), shapeTranslation(VECTOR_W), shapeRotation(VECTOR_W)
+          maxAngularVelocity(100.0f), inverseInertia(-1.0f, -1.0f, -1.0f, FLOAT_ONE),
+          inverseInertiaRatio(FLOAT4_ONE), restitution(0.2f), friction(0.3f), gravityFactor(1.0f),
+          shapeTranslation(lanes(VECTOR_W)), shapeRotation(lanes(VECTOR_W))
     {
     }
 

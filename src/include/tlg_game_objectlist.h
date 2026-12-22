@@ -21,6 +21,12 @@
 template <class T>
 struct ObjectList00ce2900 /* derived name */
 {
+    /* empty: the three heads cleared with the array's block, its count and
+     * its capacity (one clear of 0x28 bytes), then the owner's index and
+     * three dwords of their own, the two locks each a volatile store
+     * (FUN_00cd7ee0, ten lists: 0xcd7f5c to 0xcd8289; FUN_00ca74d0, two) */
+    ObjectList00ce2900() : head(0), unshared(0), shared(0), updated(0) {}
+
     /* the object put first under the lock; the caller has given the list
      * its reference first (FUN_00a50a90: the raise at 0xa50af1 after the
      * holder's lock, then this lock; written inside this function the
@@ -30,8 +36,12 @@ struct ObjectList00ce2900 /* derived name */
      * link's address formed, the old head's link set, the head read again
      * for the object's next) and the head is the object found again from
      * its link (`add rax, -0x28` at 0xce2a34, -0x38 at 0x13b0ebf): a pointer
-     * cast there keeps a null test (`cmove`), the reference cast none */
-    void add(T *object)
+     * cast there keeps a null test (`cmove`), the reference cast none. The
+     * object is of the element's class or of one over it, each class with
+     * an instance of its own: RBRelocateExt's and RBSnoopExt's lists share
+     * one clear (FUN_013b2e90), and each holder has the add in line
+     * (0xa07cb8, 0xcf1dd8), which one shared instance would leave a call */
+    template <class U> void add(U *object)
     {
         lock.lock();
         Base016d2068 &link = *object;

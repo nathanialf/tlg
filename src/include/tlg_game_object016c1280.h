@@ -12,34 +12,39 @@ class Base016b4560;     /* tlg_game_base016b4560.h */
 struct Context016b4560; /* tlg_game_base016b4560.h */
 #include "tlg_game_object016d4d28.h"
 
-/* derived names: a vector its constructor makes the unit's VECTOR_W (the
- * elements of Pose013fa9b0's first array) */
+/* derived names: four floats its constructor makes the unit's VECTOR_W, one
+ * aligned store (the elements of Pose013fa9b0's first array, whose lanes
+ * FUN_013fa9b0 then sets to zero) */
 struct UnitVector013fa9b0 { /* derived name */
 
-    UnitVector013fa9b0() : v(VECTOR_W.v) {}
+    UnitVector013fa9b0()
+    {
+        _mm_store_ps(&v.x, VECTOR_W.v);
+    }
 
-    Vec4 v;
+    Float4A v;
 };
 
 /* derived names: the 0xc0-byte record Object016d5638 holds seven of, built
- * by FUN_013fa9b0 (in line in func_0108cf60.cpp, out of line in the base
- * beside the file's other track constructors): seven vectors the unit's
- * VECTOR_W, the fourth copied lane by lane (two 64-bit loads, four 32-bit
+ * by FUN_013fa9b0 (func_0108cf60.cpp, whose VECTOR_W it reads and whose
+ * Object016c1280 constructor calls it seven times): seven vectors the unit's
+ * VECTOR_W, the fourth a rotation built from a copy (two 64-bit loads, four 32-bit
  * stores), then 25 vectors made zero and 25 weights of 1/30; the blocks at
  * +0x78 and +0x90 released by the holder's destructor */
 struct Pose013fa9b0 { /* derived name */
 
-    Pose013fa9b0()
-        : unknown0(VECTOR_W.v), unknown10(VECTOR_W.v), unknown20(VECTOR_W.v),
-          unknown30(Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_W))),
-          unknown40(VECTOR_W.v), unknown50(VECTOR_W.v), unknown60(VECTOR_W.v), unknown70(0),
-          unknownac(0), unknownb0(0), unknownb8(0)
+    Pose013fa9b0(); /* FUN_013fa9b0 (func_0108cf60.cpp) */
+
+    /* the vectors made zero and the weights 1/30, from the first: a member
+     * of its own (its reads address the arrays from the pose, `mov rdx,
+     * [rbx+0x78]` at 0x13fabf0, where the constructor's resizes hold their
+     * address in a register, 0x13faace), in line for each of the seven
+     * poses at 0x107dfbd..0x107e18c in FUN_0107b510 */
+    void clear() /* derived name */
     {
-        vectors.resize(25);
-        weights.resize(25);
         unknowna8 = 0;
         for (int i = 0; i < 25; ++i) {
-            vectors[i].v = _mm_setzero_ps();
+            vectors[i].v.set(0.0f, 0.0f, 0.0f, 0.0f);
             weights[i] = 1.0f / 30.0f;
         }
     }
@@ -47,7 +52,7 @@ struct Pose013fa9b0 { /* derived name */
     Vec4 unknown0;                             /* +0x0 */
     Vec4 unknown10;                            /* +0x10 */
     Vec4 unknown20;                            /* +0x20 */
-    Float4A unknown30;                         /* +0x30 */
+    Rotation unknown30;                        /* +0x30 */
     Vec4 unknown40;                            /* +0x40 */
     Vec4 unknown50;                            /* +0x50 */
     Vec4 unknown60;                            /* +0x60 */

@@ -10,11 +10,11 @@
  * (FUN_008b6370) undoes */
 void Object016aff88::FUN_001af750()
 {
-    if (unknown64)
+    if (entered)
         return;
     Manager008e1020 *manager = D_57c9390->unknown80;
     if (!manager)
         return;
     manager->registerBreakable(this);
-    unknown64 = 1;
+    entered = 1;
 }

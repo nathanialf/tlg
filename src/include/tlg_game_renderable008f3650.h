@@ -24,6 +24,18 @@ class WaterTarget008f3650 : public Object016b9108 /* derived name */
     virtual void setRenderable(Ref00503fb0<Renderable008f3650> renderable); /* derived name */
 };
 
+struct Target00e64950; /* derived name (leaf_00e64950.cpp) */
+
+/* derived names: the counted object a renderable holds at +0xa0, told
+ * through its slot 5 of the target FUN_00e64950 puts it in */
+class Listener00e64950 : public Counted00c14bc0 /* derived name */
+{
+  public:
+    virtual void slot3();                        /* derived name */
+    virtual void slot4();                        /* derived name */
+    virtual void attach(Target00e64950 *target); /* derived name */
+};
+
 /* derived names: a part of a renderable: the node it shows at +0x28, or
  * the one at +0x38 in its place when that is set (FUN_008113a0 replaces the
  * one at +0x28) */
@@ -73,12 +85,18 @@ class Renderable008f3650 : public Object01343880 /* derived name */
     Array05943280<AtomicRef0045c470<Part008113a0>> parts; /* +0x68 */
     u8 unknown80[0x18];
     AtomicRef0045c470<WaterTarget008f3650> waterTarget; /* +0x98 */
+    AtomicRef0045c470<Listener00e64950> listener;       /* +0xa0: set by FUN_00e64950 */
 };
+
+/* derived name: the first renderable in the tree under a node, the node's
+ * own first (leaf_00e64be0.cpp) */
+Renderable008f3650 *FUN_00e64be0(Object016b85e0 *node);
 
 static_assert(offsetof(Renderable008f3650, renderableFlags) == 0x38 &&
                   offsetof(Renderable008f3650, unknown40) == 0x40 &&
                   offsetof(Renderable008f3650, parts) == 0x68 &&
-                  offsetof(Renderable008f3650, waterTarget) == 0x98,
+                  offsetof(Renderable008f3650, waterTarget) == 0x98 &&
+                  offsetof(Renderable008f3650, listener) == 0xa0,
               "Renderable008f3650");
 
 #endif

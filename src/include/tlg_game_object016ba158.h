@@ -6,6 +6,7 @@
 #define TLG_GAME_OBJECT016BA158_H
 
 #include "tlg_types.h"
+#include "tlg_libc.h"
 #include "tlg_game_name.h"
 #include "tlg_game_nametable.h"
 #include "tlg_game_node.h"
@@ -29,13 +30,17 @@ struct Entry00d1f7d0 {
 class Object016ba158 : public Object016b9108 /* derived name */
 {
   public:
-    /* inlined in the creator FUN_00d1f600: every field zero but the
-     * table's bucket count and entry size (0xd1f71f to 0xd1f790; +0x24 and
-     * +0x64 are not stored) */
-    Object016ba158(const Name &name)
-        : Object016b9108(name), unknown40(0), unknown48(0), primType(0), start(0), numTris(0),
-          unknownc8(0), unknownd0(0), unknownd8(0)
+    /* inlined in the creator FUN_00d1f600: the references and the table
+     * empty, then the body: the three registered numbers 0 (0xd1f76e), and
+     * the two pointer arrays each cleared whole (0xd1f77d, then 0xd1f790
+     * last); +0x24 and +0x64 are not stored */
+    Object016ba158(const Name &name) : Object016b9108(name)
     {
+        primType = 0;
+        start = 0;
+        numTris = 0;
+        memset(unknownc8, 0, sizeof(unknownc8));
+        memset(unknown40, 0, sizeof(unknown40));
     }
 
     virtual ~Object016ba158();
@@ -45,16 +50,13 @@ class Object016ba158 : public Object016b9108 /* derived name */
     Ref00503fb0<Object016b9108> held28;  /* +0x28: registered "MaterialDefinition" */
     Ref00503fb0<Object016b9108> held30;  /* +0x30: registered "MaterialDefinition" */
     Ref00503fb0<Object016b9108> held38;  /* +0x38: registered "MaterialDefinition" */
-    void *unknown40;                     /* +0x40: null from the constructor; not traced */
-    void *unknown48;                     /* +0x48: null from the constructor; not traced */
+    void *unknown40[2];                  /* +0x40: null from the constructor; not traced */
     Ref00503fb0<Object016b9108> held50;  /* +0x50: registered "Material" */
     int primType;                        /* +0x58: registered */
     u32 start;                           /* +0x5c: registered */
     u32 numTris;                         /* +0x60: registered */
     NameTable<Entry00d1f7d0, 8> table68; /* +0x68 */
-    void *unknownc8;                     /* +0xc8: null from the constructor; not traced */
-    void *unknownd0;                     /* +0xd0: null from the constructor; not traced */
-    void *unknownd8;                     /* +0xd8: null from the constructor; not traced */
+    void *unknownc8[3];                  /* +0xc8: null from the constructor; not traced */
 };
 
 extern Type00503fb0 *D_5948178;

@@ -12,6 +12,7 @@
 #include "tlg_game_array01343a80.h"
 #include "tlg_game_multibase.h"
 #include "tlg_game_object016cc6c0.h"
+#include "tlg_game_object016cf9f8.h"
 
 /* derived names: the 16-byte node FUN_009232e0 allocates for +0x50 of the
  * class (`mov edi, 0x10; call operator new`), cleared, its first word the
@@ -99,7 +100,9 @@ class Object016c7d80 /* derived name */
     inline virtual ~Object016c7d80();
     int slot0(Context01375860 *context); /* derived name; FUN_01375590 (the argument not read) */
     void FUN_00b3d280();                 /* derived name; not traced here */
-    virtual void reset();                /* derived name; FUN_00b3d320 */
+    /* FUN_00b3d320; inline, defined below the class: its thunk 0xb3d480 holds
+     * the body (cookbook 17100) */
+    inline virtual void reset(); /* derived name */
     /* Slot 6, pure here; FUN_01376230 in the class at 0x16cc478. */
     virtual void FUN_01376230() = 0; /* derived name; parameters not traced */
 
@@ -114,5 +117,23 @@ class Object016c7d80 /* derived name */
 };
 
 inline Object016c7d80::~Object016c7d80() {}
+
+/* derived names: slot 5 and, through the thunk 0xb3d480 (this - 0x40, the
+ * body inlined into it), the one slot of the base at +0x40: the state
+ * cleared; the rig's records cleared and chained into one free list, its
+ * groups' lists emptied; the pair let go and one entry of the pool pushed
+ * for each pose of the rig */
+inline void Object016c7d80::reset()
+{
+    unknown48 = 0;
+    unknown7c = 0;
+    unknown80 = 0;
+    unknown78 = 0;
+    static_cast<Records016cf9f8 *>(unknown20.get())->reset();
+    const int count = static_cast<Records016cf9f8 *>(unknown20.get())->stride;
+    queue50.clear();
+    for (int i = 0; i < count; ++i)
+        queue50.push_back(i);
+}
 
 #endif

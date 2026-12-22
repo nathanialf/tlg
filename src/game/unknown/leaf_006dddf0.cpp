@@ -14,6 +14,9 @@ struct Entry006ddc30 {   /* derived name */
 
 typedef NameTable<Entry006ddc30, 32> Table006ddc30; /* derived name */
 
+/* FUN_006ddc30 */
+template void Table006ddc30::set<float>(const Name &name, unsigned hash, float value);
+
 /* derived names: what FUN_006d9db0 hands it on its frame: the table's
  * address and a float (`mov [rbp-0x50], r14; vmovss [rbp-0x48], xmm1` at
  * 0x6da690), the float not read here */

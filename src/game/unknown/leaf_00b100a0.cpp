@@ -1,18 +1,14 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_guide00b10ec0.h"
 #include "tlg_types.h"
 
 /* derived names: FUN_00b100a0 sets and FUN_00b100b0 clears the file's own flag at
  * 0x58325e9 (direct RIP-relative stores: internal linkage, docs/DECISIONS.md D17);
  * FUN_00b100c0 beside them reads it. FUN_00b10ec0, the file's initializer, stores
  * the three addresses (lea at 0xb1171f, 0xb1173c and 0xb117eb), each followed by a zero
- * 8-byte word (pointers to member functions, the adjustment 0), in the
- * descriptor whose int at 0x5831eb0 holds a FUN_013baad0 id. The three take the
- * object in rdi; the setters do not use it. Owner and meaning unknown. */
-struct Object00b100c0 { /* derived name */
-    u8 unknown0[0x74];
-    int unknown74;
-};
-
+ * 8-byte word (pointers to member functions, the adjustment 0: tlg_game_guide00b10ec0.h), in the
+ * descriptor whose int at 0x5831eb0 holds a FUN_013baad0 id. The setters
+ * do not use the guide. */
 /* derived names: a script call's argument, a 32-bit type code and its value. */
 struct ScriptArgument00a2efa0 {
     /* the value read before the type is stored (`mov eax,
@@ -45,14 +41,19 @@ int FUN_00a2efa0(const char *name, int count, const ScriptArgument00a2efa0 *argu
 
 static bool D_58325e9;
 
-void FUN_00b100a0(Object00b100c0 *) /* derived name */
+void clearFlag58325e9()
+{
+    D_58325e9 = false;
+}
+
+void Guide00b10ec0::FUN_00b100a0() /* derived name */
 {
     D_58325e9 = true;
 }
 
-void FUN_00b100b0(Object00b100c0 *) /* derived name */
+void Guide00b10ec0::FUN_00b100b0() /* derived name */
 {
-    D_58325e9 = false;
+    clearFlag58325e9();
 }
 
 /* derived names: when the flag is set, the result of the script function
@@ -60,14 +61,14 @@ void FUN_00b100b0(Object00b100c0 *) /* derived name */
  * of the record at 0x5938c40 (type 4); false otherwise. Not a row of this
  * round: written so the flag's loads keep the setters' stores (GlobalOpt
  * deletes the stores of a never-loaded bool). */
-bool FUN_00b100c0(const Object00b100c0 *self) /* derived name */
+bool Guide00b10ec0::FUN_00b100c0() /* derived name */
 {
     if (!D_58325e9) {
         return false;
     }
     int result = 0;
     ScriptArgument00a2efa0 arguments[2];
-    arguments[0].set(3, self->unknown74);
+    arguments[0].set(3, unknown74);
     arguments[1].set(4, D_5938c40->unknown19c);
     int ok = FUN_00a2efa0("GuideSystem.checkDisp", 2, arguments, &result);
     return result != 0 && ok != 0;

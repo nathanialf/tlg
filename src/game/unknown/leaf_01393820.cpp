@@ -68,20 +68,23 @@ class Object05832eb0 : public Object016b9108 /* derived name */
     float unknown28; /* +0x28 */
 };
 
+/* the source's three values, copied as they are (integer moves, 0x13938f2
+ * to 0x139390d; the last read back for the division) */
+inline void Object016cefb0::keepSource(const Object05832ea8 *source)
+{
+    unknown70 = source->unknown28;
+    unknown78 = source->unknown30;
+    unknown74 = source->unknown24;
+}
+
 /* derived names: slot 4 of the vtable at 0x16cefb0 and, through the thunk
  * 0x1393790 (this - 0x30), the base at +0x30's one slot: the flags at +0x60
  * added to the object at +0x48's and handed to the one at +0x40; then, as
  * the object at +0x58's state and target say, the target's values kept and
  * slot 17 of the object at +0x48 called; returns 1 */
-// NONMATCHING: 84 of 89 with func_00503fb0.cpp (isKindOf inlined as the base has it; a call single-unit): the base loads the
-// target's +0x24 once as an int (`mov eax; vmovd xmm1, eax; mov [rdi+0x74], eax`) and keeps 1/x as its own divide before
-// `* 4 * inverse` (here a float load, and InstCombine folds (1/x)*4 to 4/x: InstCombineMulDivRem.cpp:497, one use), the
-// +0x48 pointer in rcx from it; the type of +0x24 (a copy as an integer, forwarded by GVN as a bitcast) is the next lead
-// Round 1711E (1 compile, mini): `unknown74 = source->unknown24; inverse = 1.0f / source->unknown24;` gives the copy as
-// ints (`mov edx, [rax+0x24]; mov [rdi+0x74], edx`) but a second float load in the divide (365 bytes): the store to +0x74
-// may alias the source, so GVN does not forward. The base's `vmovd xmm1, eax` is the stored member read back (forwarded with
-// a bitcast), which needs the copy already an int pair when the unit's EarlyCSE runs: a copy made in an inline callee
-// optimised alone (FINDING 1705E-1), not written here (no such member is known).
+// NONMATCHING: 85 of 89, 383 bytes for 383, with func_00503fb0.cpp and leaf_0139e0d0.cpp: only the state 3 arm is left: the base
+// holds the object at +0x48 in rcx (0x1393853) and reads the one at +0x40 into rax before the +0x330 test (0x139397a), here
+// after it, both in rax; the +0x40 object in a local before the test lays the two arms out otherwise (371 bytes)
 int Object016cefb0::FUN_01393820()
 {
     int flags = unknown48->unknown348;
@@ -105,12 +108,9 @@ int Object016cefb0::FUN_01393820()
             if (!target || !target->isKindOf(D_5832ea8))
                 return 1;
             Object05832ea8 *source = static_cast<Object05832ea8 *>(target);
-            unknown70 = source->unknown28;
-            unknown78 = source->unknown30;
-            float scale = source->unknown24;
-            unknown74 = scale;
-            float inverse = 1.0f / scale;
-            unknown68 = fabsf(generator->unknown34 * 4.0f * inverse + generator->unknown30);
+            keepSource(source);
+            unknown68 =
+                fabsf(generator->unknown34 * 4.0f * (1.0f / unknown74) + generator->unknown30);
         } else {
             if (!target || !target->isKindOf(D_5832eb0))
                 return 1;

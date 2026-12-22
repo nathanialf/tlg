@@ -32,7 +32,7 @@ void FUN_00f7c7a0(Ref00503fb0<Object016cd3f8> *target, FadeModel013d4610 *model,
         Ref00503fb0<Object016cd3f8> made(static_cast<Object016cd3f8 *>(D_5945a38->object(
             Name(String01331840("HangEdgeTarget%s", (unsigned)kind < 4 ? D_16c2ae0[kind] : 0)),
             D_58222f8)));
-        made.get()->unknowna0 = D_5938c40->world;
+        made.get()->unknowna0 = D_5938c40->world.get();
         made.get()->allowPAOverwrite = 1;
         made.get()->isWristPos = 1;
         made.get()->absoluteRatio = 1.0f;

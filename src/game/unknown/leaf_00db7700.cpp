@@ -28,19 +28,25 @@ static inline bool sameMethod(const HksObject &a, const HksObject &b)
     return (a.type & 0xf) == (b.type & 0xf) && a.value.boolean == b.value.boolean;
 }
 
+/* derived name: a value read as a condition: every one but nil and
+ * false does (leaf_00db7230.cpp's) */
+static inline bool isTrue(HksObject value)
+{
+    const int type = value.type & 0xf;
+    bool truth = false;
+    if (type != 0) {
+        truth = true;
+        if (type == 1)
+            truth = value.value.boolean != 0;
+    }
+    return truth;
+}
+
 /* derived names: whether two values are equal, Lua's lua_equal by its
  * operands, the call timed: raw equal values are, values of two types are
  * not, two others of one type by their "__eq" metamethod (event 13), which
  * both must have and share, called with both and its result read as a
  * condition */
-// NONMATCHING: 716 bytes for 744, 37/185 single-unit and in a mini with leaf_00ddc390.cpp (round 965E, 2
-// compiles): the timer, the raw compare, the two lookups and the call are the base's in order. Residual: (1) the
-// base keeps the right value's type from the raw compare in ebx for the second lookup (no reload after the
-// first: FUN_00ddc390 known not to write, a module fact the mini does not give) and the state in r13, the
-// global in r15 (here the other way round); (2) the result: the base reads the popped value's second word
-// whole (`mov rax, [rcx-8]`, `test eax, eax` in its own block) and joins a bool (`movzx` at the timer's test),
-// this build narrows the read and speculates it (`setne; or`). Lead: the popped value as a whole 8-byte read
-// (an out-of-line helper's by-value return inlined at the link would give it).
 int FUN_00db7700(lua_State *s, const HksObject *left, const HksObject *right)
 {
     HksApiTimer timer(s);
@@ -66,12 +72,5 @@ int FUN_00db7700(lua_State *s, const HksObject *left, const HksObject *right)
     FUN_00d95e60(s, 2, 1);
     const HksObject value = s->top[-1];
     --s->top;
-    const int tag = value.type & 0xf;
-    bool truth = false;
-    if (tag != 0) {
-        truth = true;
-        if (tag == 1)
-            truth = value.value.boolean != 0;
-    }
-    return truth;
+    return isTrue(value);
 }

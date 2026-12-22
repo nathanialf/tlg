@@ -133,6 +133,12 @@ struct Object05945a38 : TypeTable05945a38 { /* derived name */
      * [0x580dfe0]`). derived name */
     inline Object016b9108 *object(const Name &name, Type00503fb0 *type);
 
+    /* a new object of a type under a name (FUN_00cbc5a0 with mode 1: an
+     * older object of the name gives it up); the registry first, then the
+     * name, then the type, as object()'s (0xc1e4ed, 0xc1e55b, the camera's
+     * cascade settings). derived name */
+    inline Object016b9108 *newObject(const Name &name, Type00503fb0 *type);
+
     /* the object, under a name, of the type a name names: the chain of the
      * type name's index walked as type() walks it and the object made with
      * the found entry's type; null, and nothing made, when no entry has the
@@ -170,6 +176,11 @@ Object016b9108 *FUN_00cbc5a0(Object05945a38 *owner, Type00503fb0 *type, const Na
 inline Object016b9108 *Object05945a38::object(const Name &name, Type00503fb0 *type)
 {
     return FUN_00cbc5a0(this, type, name, 0);
+}
+
+inline Object016b9108 *Object05945a38::newObject(const Name &name, Type00503fb0 *type)
+{
+    return FUN_00cbc5a0(this, type, name, 1);
 }
 
 inline Object016b9108 *Object05945a38::object(const Name &typeName, const Name &name)

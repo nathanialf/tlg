@@ -6,6 +6,7 @@
 #include <stddef.h>
 
 #include "tlg_game_array01343a80.h"
+#include "tlg_game_linkedext.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object016b85e0.h"
 #include "tlg_game_object016b9108.h"
@@ -16,12 +17,9 @@
  * (+0x120) taken by RBRelocater_Prepare (+0x60, +0x70) and whether they were
  * (+0x80); the rigid bodies registered, moved with the node by
  * RBRelocater_Do (FUN_00b48a80) */
-class Relocater00a089f0 : public Object016b9108 /* derived name */
+class Relocater00a089f0 : public LinkedExt013b2e90 /* derived name */
 {
   public:
-    u8 unknown24[0x4];
-    Object016b85e0 *node; /* +0x28 */
-    u8 unknown30[0x18];
     /* +0x48: the rigid bodies registered, a locked array: FUN_00b48a80
      * takes its lock (+0x5c: `lock cmpxchg [r14+0x5c]` at 0xb48b73) */
     Array01343a80<Ref00503fb0<Object01343880>> bodies;

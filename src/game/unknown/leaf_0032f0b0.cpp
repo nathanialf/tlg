@@ -8,22 +8,26 @@
  * FUN_0032f430 (a jump at its end). */
 void Object016a8650::reset()
 {
-    unknown24 = 0;
-    unknown2c = 0;
-    unknown38 = 0;
-    unknown3c = 0;
-    unknown44 = 0;
-    unknown48 = 0;
-    unknown70 = 0;
-    unknown74 = 0;
-    unknown78 = 0;
-    unknown80 = 0;
-    unknownA0.set(0.0f, 0.0f, 0.0f, 0.0f);
-    unknownB0 = -1;
-    unknown2610 = 0;
+    state = 0;
+    mode2 = 0;
+    shotWaitElapesedTime = 0;
+    afterShotLoopElapesedTime = 0;
+    isStartEffect = 0;
+    repeatCount = 0;
+    motionType = 0;
+    isAfterStandby = 0;
+    requestFatigue = 0;
+    fatigueElapsedTime = 0;
+    tailSrcPos = FieldVector(0.0f, 0.0f, 0.0f, 0.0f);
+    tailDstId = -1;
+    secondRaysNum = 0;
     points2618.removeAll();
-    unknown2630 = 0;
-    unknownD0 = Float4(0.0f, 0.0f, 0.0f, 0.0f);
-    unknownE0 = 0;
+    isPenetrationBasePoint = 0;
+    isTailDstSwitching = 0;
+    isTailDstLock = 0;
+    isCheck2ndRayWithRagdoll = 0;
+    aimSearchRemainingTime = 0.0f;
+    tailDstFailureTime = 0.0f;
+    rayCastState = 0;
     member2640.reset();
 }

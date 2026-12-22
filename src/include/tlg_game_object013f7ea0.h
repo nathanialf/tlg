@@ -13,17 +13,18 @@
  * where a member is destroyed: the part at +0x300 of Member0129f5b0
  * (tlg_game_object016d6730.h) and the member at +0x5590 of Object016c1520,
  * whose constructor (FUN_010d9730) builds the record, then sets the list to
- * it, full. */
+ * it, full; the holder sets +0x14 anew (0x2000 in FUN_0129ea30 at 0x129f4b5,
+ * after the constructor's -1 at 0x129f3b3). */
 class Object013f7ea0 : public Object013cf780 /* derived name */
 {
   public:
     Object013f7ea0()
     {
-        items = &member30;
         count = 1;
         capacity = 1;
+        items = &member30;
         unknown10 = -1;
-        unknown14 = 0x4000;
+        unknown14 = -1;
         unknown20 = 0;
     }
 

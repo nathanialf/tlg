@@ -21,40 +21,39 @@ extern const float FLOAT_ZERO;
  * 0x69a0. A member at +0x3a0 of Object016aa8e0 (leaf_004f3df0.cpp),
  * destroyed there by a call of the destructor. 0x140 bytes (the member at
  * +0x3a0 is followed by a field at +0x4e0); its constructor is FUN_013534f0
- * (the member's, 0x4f3d7a; its row named for it, D15), not written. The
- * fields are traced only where the destructor tears them down, the last
- * first: two counted references at +0x130 and +0x128, the second set by an
+ * (the member's, 0x4f3d7a; leaf_01353b00.cpp). The destructor tears down
+ * two counted references, at +0x130 then at +0x128, the second set by an
  * atomic exchange in the constructor (0x1353686) to a new Object016c70d0. */
+
+/* derived name: no rotation, a constant each unit sees, as
+ * tlg_game_object016b3c10.h's: its copy is four integers when the unit is
+ * compiled, never joined with the floats beside it (0x135352f, 0x135356e) */
+static const Float4Data BLOCK_IDENTITY = {0.0f, 0.0f, 0.0f, 1.0f}; /* derived name */
+
 /* derived names: a block of Object016cae48, two of them at +0x60 and +0xb0,
- * 0x50 bytes: a flag, an aligned vector, two words, two floats, an aligned
- * vector, two floats and a word. FUN_01353730 writes them lane by lane: (0,0,0,1)
- * at +0x10, (0,1) at +0x28, (0,0,0,1) at +0x30 and (0,0) at +0x40, the float
- * stores merged across (`vmovups [r14+0x88], ymm1` between the integer zeros
- * at +0x84 and +0xa8) */
+ * 0x50 bytes: a flag, three aligned vectors, two floats and a word.
+ * FUN_013325c0 copies each vector whole (`vmovaps xmm0, [r14+0x70]`,
+ * `[r14+0x80]`, `[r14+0x90]` at 0x1332cbd to 0x1332ce6) and FUN_00508530
+ * reads their lanes as floats (0x5087d9 to 0x508857). */
 struct Block016cae48 { /* derived name */
 
-    /* made with the first values copied from the engine's constants:
-     * Object016cae48's constructor stores each block's +0x10 to +0x4b as
-     * one run of 4-byte stores (ymm at +0x10, xmm at +0x30, three dwords;
-     * 0x1353524 to 0x1353598), the copies integer stores like the words,
-     * where reset()'s literals keep the floats apart from the words
-     * (FUN_01353730: xmm at +0x10, two dwords, ymm at +0x28) */
+    /* Object016cae48's constructor: the first two vectors one run of eight
+     * floats, the third a vector of its own (`vmovups [r14+0x70], ymm0;
+     * vmovaps [r14+0x90], xmm1`, 0x1353529; the same at 0x508887) */
     Block016cae48()
-        : flag0(false), vector10(FLOAT_ZERO, FLOAT_ZERO, FLOAT_ZERO, FLOAT_ONE), word20(0),
-          word24(0), unknown28(FLOAT_ZERO), unknown2c(FLOAT_ONE), vector30(0.0f, 0.0f, 0.0f, 1.0f),
-          unknown40(0.0f), unknown44(0.0f), word48(0)
+        : flag0(false), vector10(0.0f, 0.0f, 0.0f, 1.0f), vector20(0.0f, 0.0f, 0.0f, 1.0f),
+          vector30(BLOCK_IDENTITY), unknown40(0.0f), unknown44(0.0f), word48(0)
     {
     }
 
-    /* derived name: the block put back */
+    /* derived name: the block put back: the second vector's x and y are
+     * copies of FLOAT_ZERO as the first point's of the class below
+     * (FUN_01353730: xmm at +0x10, two dwords, ymm at +0x28) */
     void reset()
     {
         flag0 = false;
         vector10.set(0.0f, 0.0f, 0.0f, 1.0f);
-        word20 = 0;
-        word24 = 0;
-        unknown28 = 0.0f;
-        unknown2c = 1.0f;
+        vector20.set(FLOAT_ZERO, FLOAT_ZERO, 0.0f, 1.0f);
         vector30.set(0.0f, 0.0f, 0.0f, 1.0f);
         unknown40 = 0.0f;
         unknown44 = 0.0f;
@@ -63,15 +62,11 @@ struct Block016cae48 { /* derived name */
 
     bool flag0;       /* +0x0 */
     Float4A vector10; /* +0x10 */
-    u32 word20;       /* +0x20 */
-    u32 word24;       /* +0x24 */
-    float unknown28;  /* +0x28 */
-    float unknown2c;  /* +0x2c */
-    /* +0x30: stored aligned by the constructor (0x135352f, 0x135356e) */
-    Float4A vector30;
-    float unknown40; /* +0x40 */
-    float unknown44; /* +0x44 */
-    u32 word48;      /* +0x48 */
+    Float4A vector20; /* +0x20 */
+    Float4A vector30; /* +0x30 */
+    float unknown40;  /* +0x40 */
+    float unknown44;  /* +0x44 */
+    u32 word48;       /* +0x48 */
 };
 
 /* A counted object (its count at +0x8, its slot 2 hkReferencedObject's

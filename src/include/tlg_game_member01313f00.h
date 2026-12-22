@@ -125,8 +125,17 @@ struct Buffer0132acd0 {
         const u64 address = reinterpret_cast<u64>(baseAddr);
         regs[0] = static_cast<u32>(address);
         regs[1] = (static_cast<u32>(address >> 32) & 0xfff) | 0x100000;
-        regs[2] = size / 16;
         regs[3] = 0x20077fac;
+        regs[2] = size / 16;
+    }
+
+    /* derived name: the memory type of a buffer the GPU only reads (word 3's
+     * bits 27 to 29 at 4, word 1's bits 12 to 15 at 0; JsBuffer's constructor
+     * gives it to an immutable buffer) */
+    void setMemoryTypeReadOnly()
+    {
+        regs[3] = (regs[3] & ~0x38000000u) | 0x20000000;
+        regs[1] = regs[1] & ~0xf000u;
     }
 };
 

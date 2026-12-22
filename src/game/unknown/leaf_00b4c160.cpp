@@ -2,7 +2,7 @@
 #include "tlg_game_object016b85e0.h"
 #include "tlg_game_object05945a38.h"
 #include "tlg_game_soundgeneratorext.h"
-#include "tlg_game_soundsource.h"
+#include "tlg_game_soundsourceliner.h"
 
 /* With a liner made (its name kept in entity_name), only its distance bias
  * is set; before that the time is counted and past half a second the liner
@@ -37,9 +37,9 @@ void SoundGeneratorExt::FUN_00b4c160(float elapsed)
         static_cast<SoundSourceLiner *>(D_5945a38->object(Name("SoundSourceLiner"), Name()));
     if (!liner)
         return;
-    liner->unknown258 = 2;
-    liner->unknown25c = speedType;
-    liner->name268 = file;
+    liner->type = 2;
+    liner->speedtype = speedType;
+    liner->file = file;
     liner->request = request;
     liner->flags16 |= 1;
     FUN_00c55dd0(liner, owner, 0);

@@ -34,11 +34,9 @@ typedef Object00ccfd00 ConstraintData;
 class ConstraintPivot : public ConstraintData
 {
   public:
-    ConstraintPivot(const Name &name, int type)
-        : ConstraintData(name, type),
-          pivots{Float4(0.0f, 0.0f, 0.0f, 1.0f), Float4(0.0f, 0.0f, 0.0f, 1.0f)}
-    {
-    }
+    /* out of line (constraintpivot.cpp), inlined by the link: FUN_00cd3940's stores after it
+     * are paired in sixteens from the vptr's (0xcd3a82), so its unit did not see the pivots' */
+    ConstraintPivot(const Name &name, int type);
 
     /* derived names: a body's point taken when one of its x, y and z is
      * 0.0001 or more from the given one's, the object then marked (bit 0 of
@@ -107,32 +105,43 @@ class Constraint : public PhysicsExt
     /* the two bodies (FUN_00eadcb0 compares them with a pair's) */
     RigidBodyExt *bodyA() const /* derived name */
     {
-        return body0.get();
+        return bodies[0].get();
     }
 
     RigidBodyExt *bodyB() const /* derived name */
     {
-        return body1.get();
+        return bodies[1].get();
     }
 
     /* derived names: a body let go by compare-and-swap, the constraint then
      * marked (bit 3 of its flags; FUN_0076c070 at 0x76c4d0 and 0x76c580) */
     void clearBodyA()
     {
-        body0.clear();
+        bodies[0].clear();
         flags |= 8;
     }
 
     void clearBodyB()
     {
-        body1.clear();
+        bodies[1].clear();
+        flags |= 8;
+    }
+
+    void setData(ConstraintData *value);               /* derived name; FUN_0134c610 */
+    void setBody(unsigned index, RigidBodyExt *value); /* derived name; FUN_0134c6f0 */
+
+    /* the body at an index let go, the same bit set (the ragdoll node
+     * constraints' destructors, tlg_game_object016c7880.h: `or byte
+     * [r15+0x20], 8` after each of the two) */
+    void clearBody(unsigned index) /* derived name */
+    {
+        bodies[index].clear();
         flags |= 8;
     }
 
     u8 unknown5c[0x4];
-    Ref00503fb0<ConstraintData> data; /* +0x60: "ConstraintData" */
-    Ref00503fb0<RigidBodyExt> body0;  /* +0x68: "RigidBodyExt"; derived name */
-    Ref00503fb0<RigidBodyExt> body1;  /* +0x70: "RigidBodyExt"; derived name */
+    AtomicRef0045c470<ConstraintData> data;    /* +0x60: "data" */
+    AtomicRef0045c470<RigidBodyExt> bodies[2]; /* +0x68: "body0", +0x70: "body1" */
     AtomicRef0045c470<ConstraintTargetExt>
         targets[2];    /* +0x78: "ConstraintTargetExt"; derived name */
     int broken;        /* +0x88: "broken" (record kind 0) */

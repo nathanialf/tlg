@@ -20,16 +20,6 @@ struct Object014176d0 { /* derived name */
  * FUN_013e7030 (leaf_013e7030.cpp) rising only while the flag at +0x70 is
  * set, the time stepped only while it is within [0, 1], then clamped. The
  * class is not traced. */
-// NONMATCHING: the direction only (408 bytes, base 412; round 525C): the base
-// compares the direction before the flag's test and keeps a branch (`sete
-// cl; cmp [rbx+0x70], 0; je; movzx r14d, cl`, an int phi); here the two are
-// one `and` of bytes (SimplifyCFG's select of the two entries, then
-// InstCombine). The time's guard and clamp are the base's since round 525C:
-// out of range the time is set to the bound, else stepped and clamped, from
-// a local (FUN_0141e7f0's form: JumpThreading factors the two zero paths
-// into one block). Lead: what keeps the phi of the zero-extended compare
-// from being folded into a select (FoldTwoEntryPHINode refuses when an arm
-// holds an instruction it cannot hoist) with the compare above the branch.
 void FUN_014176d0(Object014176d0 *self) /* derived name */
 {
     if (self->control->restart) {
@@ -56,5 +46,5 @@ void FUN_014176d0(Object014176d0 *self) /* derived name */
         self->value = easeInSine(t * 2.0f) * 0.5f;
     else
         self->value = easeOutSine((t - 0.5f) * 2.0f) * 0.5f + 0.5f;
-    self->control->state = rising ? 1 : self->value > 1e-8f ? 2 : 0;
+    self->control->state = rising == 0 ? (self->value > 1e-8f ? 2 : 0) : 1;
 }

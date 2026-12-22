@@ -3,23 +3,18 @@
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
 #include "tlg_game_array01343a80.h"
+#include "tlg_game_object00c29c00.h"
 #include "tlg_game_object016b85e0.h"
 
 extern Type00503fb0 *D_5939080; /* derived name: the node's type */
 extern Type00503fb0 *D_5938708; /* derived name: the decal holder's type */
 
-/* derived names: a node of D_5938708's type: its decals, an array of
- * counted references with its own lock at +0x24c (FUN_00c2a2e0 takes it),
- * right after the node's fields */
-class Decals00c87990 : public Object016b85e0 /* derived name */
+/* derived name: the object as a decal holder, null when it is not one (the
+ * walk's answer a flag, `mov dl, 1` at 0xc87ad8, tested at 0xc87ae9) */
+static inline Object00c29c00 *castDecals(Object016b9108 *object)
 {
-  public:
-    Array01343a80<Ref00503fb0<Object016b9108>> decals; /* +0x238 */
-};
-
-/* derived name: the holder's decals replaced by a copy of `decals` under
- * the array's lock (its body not written) */
-void FUN_00c2a2e0(Decals00c87990 *holder, const Array01343a80<Ref00503fb0<Object016b9108>> &decals);
+    return isA(object, D_5938708) ? static_cast<Object00c29c00 *>(object) : 0;
+}
 
 /* derived name: an argument's string, null past the frame's top */
 static inline const char *stringArgument(lua_State *state, int argument)
@@ -35,29 +30,27 @@ static inline const char *stringArgument(lua_State *state, int argument)
  * that drops the first one when all sixteen are taken. No result. The
  * holder is looked up a second time as a usable named object (the node's
  * walk has no null test: its result is used). */
-// NONMATCHING: in a probe module (this unit, func_00503fb0.cpp, func_00cbb000.cpp, func_00c14bc0.cpp,
-// leaf_0139e0d0.cpp) every block is the base's (989 bytes for 979; the string at -0x40 and the copy at
-// -0x60 as the base has them, the copy's counter 32-bit with `movsxd`). Left: the node's walk keeps the
-// type in rax and walks a copy in rdx where the build reloads it after the loop; the copy's destructor
-// reads its block again at each element where the base holds it in r15; the probe's thread flags are
-// general-dynamic calls (a third spill, frame 0x58 for 0x48), not the module's form.
+// NONMATCHING: round 2164C, 2 compiles, mini of 15 units: 204 of the build's instructions in the base's
+// order but for registers up to FUN_00c2a2e0's call: the node's walk keeps the type in rax (0xc87a03) and the
+// holder's cast answers a flag (`mov dl, 1` at 0xc87ad8). Left: the copy's destructor, a call to 0x134f620
+// here, stands in line in the base (0xc87c23 to 0xc87d23, the block held in r15, the count read again): the
+// copy's array is an instance of its own with one caller, though FUN_00c2a2e0 hands its elements by
+// address to FUN_0138e360, the shared array's append (0xc2a3f9): its element type is not found. The
+// registers (r12 for r15, the frame's two spills) follow from the destructor's.
 int FUN_00c87990(lua_State *state)
 {
-    HashedString string;
-    FUN_00e81bd0(&string, state, 1);
-    Name name(string);
-    Object016b85e0 *node = static_cast<Object016b85e0 *>(
-        kindOf(static_cast<Object016b9108 *>(D_17ac870[name.index].record18), D_5939080));
+    Name name = Name(HashedString(state, 1));
+    Object016b9108 *object = static_cast<Object016b9108 *>(D_17ac870[name.index].record18);
+    Object016b9108 *node = object->isKindOfInLine(D_5939080) ? object : 0;
     if (isA(node, D_5938708)) {
         stringArgument(state, 2);
         stringArgument(state, 3);
-        Object016b9108 *object = usableNamed(name);
-        Decals00c87990 *holder =
-            object ? static_cast<Decals00c87990 *>(kindOf(object, D_5938708)) : 0;
+        Object016b9108 *usable = usableNamed(name);
+        Object00c29c00 *holder = usable ? castDecals(usable) : 0;
         Array01343a80<Ref00503fb0<Object016b9108>> decals;
-        for (unsigned i = holder->decals.size() == 16; i < holder->decals.size(); ++i)
-            decals.push(holder->decals.at(i));
-        FUN_00c2a2e0(holder, decals);
+        for (unsigned i = holder->Decal.size() == 16; i < holder->Decal.size(); ++i)
+            decals.push(holder->Decal.at(i));
+        holder->FUN_00c2a2e0(decals);
     }
     return 0;
 }

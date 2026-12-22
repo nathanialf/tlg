@@ -4,7 +4,7 @@
 #ifndef TLG_GAME_OBJECT016BA190_H
 #define TLG_GAME_OBJECT016BA190_H
 
-#include "tlg_game_array.h"
+#include "tlg_game_array01343a80.h"
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object01343880.h"
@@ -51,16 +51,17 @@ class Object016ba190 : public Object01343880 /* derived name */
      * makes it 16 (0x20418d), and its holders 16 less the pool's bit 1 at
      * +0x100 before they close the pool (0x325f1a) */
     int layer;
-    u8 unknown4c[0x4];         /* +0x4c: zero from the constructor (0xd23599) */
+    int unknown4c;             /* +0x4c: zero from the constructor (0xd23599) */
     unsigned baseVertexIndex;  /* +0x50 */
     unsigned baseElemIndex;    /* +0x54 */
     unsigned numVerts;         /* +0x58 */
     unsigned numElems;         /* +0x5c: the four zero, one 16-byte store (0xd2358d) */
     unsigned shapeIndex;       /* +0x60: ~0 from the constructor */
     float shadowBiasCanceller; /* +0x64: zero from the constructor */
-    /* +0x68: the registration's "RenderBatch" array of references, released
-     * by the destructor last (0xd23d40 on) */
-    Array05943280<AtomicRef0045c470<Object016b9108>> references68;
+    /* +0x68: the registration's "RenderBatch" array of references with its
+     * lock (+0x7c cleared, 0xd23500), released by the destructor last
+     * (0xd23d40 on) */
+    Array01343a80<AtomicRef0045c470<Object016b9108>> references68;
     /* +0x80 to +0xa8: six references the destructor releases last first,
      * registered as two "GeometryBuffer" (+0x80, +0x88), a third (+0x90),
      * a "ModifierTarget" (+0x98), an "InstanceBuffer2" (+0xa0) and a
@@ -79,10 +80,10 @@ class Object016ba190 : public Object01343880 /* derived name */
      * aligned moves (0xd2d09f, 0xd2d0ac) */
     Float4A bboxMin;
     Float4A bboxMax;
-    /* +0xe0: the registration's "ObjectArray": references the destructor
-     * releases first, each slot cleared before its release (0xd2392d to
+    /* +0xe0: the registration's "ObjectArray": references with their lock
+     * (+0xf4 cleared, 0xd23562), which the destructor releases first, each slot cleared before its release (0xd2392d to
      * 0xd23a2b) */
-    Array05943280<AtomicRef0045c470<Object016b9108>> referencese0;
+    Array01343a80<AtomicRef0045c470<Object016b9108>> referencese0;
 };
 
 static_assert(sizeof(Object016ba190) == 0x100, "Object016ba190: the registered size");

@@ -140,7 +140,7 @@ void FUN_00da61c0(Object016bb0c0 *self, Expression016bb0c0 *var,
             code(self, SCRIPT_ABC(0x14, var->info, var->aux, e));
             break;
         }
-        HksString *name = static_cast<HksString *>(var->keyConstant.object);
+        HksString *name = static_cast<HksString *>(var->keyConstant.value.pointer);
         TypeResult016bb0c0 result;
         int found = FUN_00db0520(self, var->keyStructure, name, &result);
         if (found == 0) {

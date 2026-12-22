@@ -14,6 +14,7 @@
 #include "tlg_game_name.h"
 #include "tlg_game_array01343a80.h"
 #include "tlg_game_creation.h"
+#include "tlg_game_float2.h"
 #include "tlg_game_object0134f620.h"
 #include "tlg_game_object016b8d40.h"
 #include "tlg_game_object016b85e0.h"
@@ -144,6 +145,11 @@ void FUN_00b21930(Object01392d50 **simulation, const Ripple008f2f80 *ripple); /*
 bool FUN_00b21c00(Object01392d50 **simulation, Object016b54b8 *modifier,
                   bool resized); /* derived name */
 
+/* derived name: the default tessellation, plain data each unit sees: copied,
+ * its two floats are integer constants, in one 16-byte store with the three
+ * ints before them (0xb2048d, {0, 0, 0, 64.0} at +0x54) */
+static const Float2Data CUSTOM_WATER_TESSELLATION = {64.0f, 64.0f}; /* derived name */
+
 /* "CustomWaterModifier" (FUN_008f61f0 at 0x8f8168, size 0x110, parent
  * Modifier, which is Object016b8d40): the class whose vtable is at 0x16b54b8
  * (config/vtables.derived.base.txt), stored by its constructor FUN_00b20380
@@ -159,7 +165,7 @@ class Object016b54b8 : public Object016b8d40 /* derived name */
      * pointer cleared */
     Object016b54b8(const Name &name)
         : Object016b8d40(name), unknown54(0), unknown58(0), unknown5c(0),
-          tessellation{64.0f, 64.0f}, gridSpace(1.0f), speed(1.0f), viscosity(0.0f),
+          tessellation(CUSTOM_WATER_TESSELLATION), gridSpace(1.0f), speed(1.0f), viscosity(0.0f),
           viscosity74(-1.0f), dampingRate(0.001f), inWallDampingRate(0.05f),
           reflectionWallBias(-0.5f), randomForce{0.0f, 0.0f}, randomNoiseStamp{0.0f, 0.0f},
           randomForceFreq(0.0f), noiseSmoothness(10.0f), noiseAttenuation(0.5f), warmupFrames(0.0f),
@@ -199,7 +205,7 @@ class Object016b54b8 : public Object016b8d40 /* derived name */
     unsigned unknown54;         /* +0x54: the grid's width, a power of two */
     unsigned unknown58;         /* +0x58: its height */
     unsigned unknown5c;         /* +0x5c: bit 4 the caustics */
-    float tessellation[2];      /* +0x60 (kind 5) */
+    Float2 tessellation;        /* +0x60 (kind 5) */
     float gridSpace;            /* +0x68 */
     float speed;                /* +0x6c */
     float viscosity;            /* +0x70 */

@@ -1,6 +1,7 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_object016d6b08.h"
 #include "tlg_math.h"
+#include "tlg_game_rotationproduct.h"
 
 /* derived names: the two entry indices each class's slot 2 reads, ints of
  * the maker's unit (FUN_0122be10's, written there; FUN_0123ed80 reads them
@@ -13,9 +14,6 @@ extern int D_5ad795c;
 extern int D_5ad7960;
 extern int D_5ad7970;
 extern int D_5ad7974;
-
-/* derived name: the product of two rotations (leaf_013439c0.cpp) */
-void FUN_013439c0(void *product, const void *first, const void *second); /* derived name */
 
 /* derived names: the class whose vtable is at 0x16d7078
  * (config/vtables.derived.base.txt, stored by FUN_0122be10), derived from

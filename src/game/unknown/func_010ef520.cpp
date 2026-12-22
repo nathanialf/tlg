@@ -12,6 +12,7 @@
 #include "tlg_game_object05945a38.h"
 #include "tlg_device_thunk.h"
 #include "tlg_sce_kernel.h"
+#include "tlg_game_aim010c25d0.h"
 #include "tlg_game_axis01353470.h"
 #include "tlg_game_matrix010c25d0.h"
 #include "tlg_game_rotation.h"
@@ -20,6 +21,7 @@
 #include "tlg_game_clamp.h"
 #include "tlg_game_object00774560.h"
 #include "tlg_game_reach013ff4e0.h"
+#include "tlg_game_limb01459630.h"
 
 /* derived names: FUN_010ef520 is this file's static initializer. It builds
  * the vector constants of tlg_game_vector.h into the file's own copies
@@ -84,14 +86,15 @@ Object016d5a48::Object016d5a48(unsigned count) : model(0), count(count)
  * cleared, two records, then slot 6 (FUN_01415cb0's body with this file's
  * part and element). Called twice by the holder's constructor FUN_010d9730 */
 Object016d5a70::Object016d5a70()
-    : Object016d5a48(5), unknown9c(0), unknownc0(0), unknownc4(0), unknown108(0)
+    : Object016d5a48(5), unknown9c(0), unknownc0(0), unknownc4(0), unknown108()
 {
     reinterpret_cast<FrameValue013fac20 &>(frame60) = FrameValue013fac20();
     valuesf0.resize(5);
     for (int i = 0; i < 5; ++i)
-        valuesf0[i] = 0;
+        valuesf0[i] = 0.0f;
     unknowne8 = 1;
     unknowne0 = 2;
+    unknowne4 = 0;
     recordsc8.resize(2);
     unknown110[0] = 0.98f;
     unknown110[1] = 0.992f;
@@ -103,14 +106,15 @@ Object016d5a70::Object016d5a70()
 /* FUN_0140d6a0: the same over the other class, two frame entries, then
  * slot 10 (FUN_01415fc0's body) */
 Object016d5ac0::Object016d5ac0()
-    : Object016d5a48(5), unknownc0(0), unknownc4(0), unknown108(0.0f), unknown10c(0), unknown110(0)
+    : Object016d5a48(5), unknownc0(0), unknownc4(0), unknown108(0.0f), unknown10c()
 {
     reinterpret_cast<FrameValue013fac20 &>(frame60) = FrameValue013fac20();
     valuesf0.resize(5);
     for (int i = 0; i < 5; ++i)
-        valuesf0[i] = 0;
+        valuesf0[i] = 0.0f;
     unknowne8 = 1;
     unknowne0 = 2;
+    unknowne4 = 0;
     entries.resize(2);
     unknown114 = 0.25f;
     unknown118 = 0.35f;
@@ -424,97 +428,146 @@ void FUN_014119e0(Joint016c1520 *joints, int count, float degrees)
     }
 }
 
-/* derived names: a reach of three lengths toward a direction (leaf_010efc00.cpp) */
-float FUN_010efc00(float ax, float ay, float az, float bx, float by, float bz); /* derived name */
-/* derived name: a point turned back by a rotation in place (leaf_0135b050.cpp) */
-Float4A *FUN_0135b050(const Rotation *rotation, Float4A *point); /* derived name */
+/* The magnitude written out, not fabsf: the library call's fold of
+ * fabsf(x * x) to x * x (SimplifyLibCalls) would drop the base's mask of
+ * each square; the select becomes the mask in code generation. */
+static inline float absolute(float x) /* derived name */
+{
+    return x > 0.0f ? x : -x;
+}
 
-/* derived names: the current record's frame pulled toward a goal held at a
- * fixed offset from the object's frame (the literal at 0x154f330 turned by
- * its rotation): the record's distance from the goal eased toward the reach
- * FUN_010efc00 gives for the direction turned back (the ease of
- * leaf_01401530.cpp, softness 0.1), its rotation aimed from the tip six
- * units along its y axis toward its +0x40 point, then blended with the frame
- * it had by the weight below 0.99999 and its joint turned toward the result.
- * Nothing when the weight is below 1e-5 or the goal is reached. */
-// NONMATCHING: 1660 bytes for 1602, first difference at instruction 7 (round 1822F; 18/297); 1692
-// bytes single-unit since round 2108C, the joint call handed the record's first frame and its second
-// frame's position by value (the base's whole aligned copy at 0x10f1753: lane by lane in a single unit,
-// one aligned move in a module, as FUN_01402e30's at 0x14032a3).
-// The two frame copies (the record's at 0x10f11a3, the object's at 0x10f1270) are the base's two
-// whole moves with Frame016c1128's own copy constructor, and the direction is turned back in a copy
-// of its own (`turned`): its lanes are kept in spills across FUN_0135b050 and read from there after
-// (0x10f13a1, -0x104..-0x10c), as the base does. Left, in order: (1) the stack (0xe8 in the base,
-// 0x118 here): the base gives the axis, the frame and the matrix one slot (-0x70) and the goal and
-// the turned copy another (-0x80), so each of the axis, the frame, the goal and the copy ends before
-// the next is made: all of them have lifetime markers here (the IR's llvm.lifetime.start on the
-// 16-byte goal) but end with the function's scope; a shared placing helper over Float4A
-// (round 1822F, placeUnder in tlg_game_rotation.h) cannot take this frame's Vec4 position by
-// reference, and its form with the position copied gave 1693 bytes; (2) the goal's literal is one
-// `vmovaps` from the pool (0x154f330) where Float4A's four-float constructor gives four float stores
-// in the IR and two `movabs` here; (3) FUN_0135b050's result read whole (`vmovdqu [rax]`, lanes by
-// vmovd/vpextrd, 0x10f13c1); `const Float4A back = *FUN_0135b050(...)` gives the same three float
-// loads as the pointer (round 1822F); (4) the rotation: FUN_013cee80 into a Float4A and
-// makeWPositive(Float4A &) (one `vxorps` negation, 0x10f1636), where the header's FUN_013cee80
-// takes a Vector4Loop (getRotation: four negations).
+static inline float quotientSquared(float n, float d) /* derived name */
+{
+    const float dd = d * d;
+    return absolute(dd) > 1e-10f ? n * n / dd : 0.0f;
+}
+
+/* derived names: a reach of three lengths toward a direction: the reciprocal
+ * length of the direction divided by the lengths component by component (a
+ * copy of FUN_00fdad10, leaf_00fdad10.cpp, over this unit's constants).
+ * Local to its unit, the two by reference: the link passes their lanes in
+ * xmm0 to xmm5. Never inlined (D106): every call site a call (0x10ea946,
+ * 0x10ea96e, 0x10f13f9, 0x140fbf5, 0x1415581, 0x141579b). */
+static NOINLINE float FUN_010efc00(const Float4 &lengths,
+                                   const Float4 &direction) /* derived name */
+{
+    if (!(absolute(lengths.x * direction.x + lengths.y * direction.y + lengths.z * direction.z) >
+          1e-10f))
+        return 0.0f;
+    const float qx = quotientSquared(direction.x, lengths.x);
+    const float qy = quotientSquared(direction.y, lengths.y);
+    const float qz = quotientSquared(direction.z, lengths.z);
+    const float sum = qx + qy + qz;
+    if (!(absolute(sum) > 1e-10f))
+        return 0.0f;
+    return 1.0f / sqrtf(sum < 0.0f ? 0.0f : sum);
+}
+
+/* derived name: a joint turned toward a point (leaf_01411710.cpp) */
+void FUN_01411710(Frame016c1128 *frames, unsigned index, Float4A target); /* derived name */
+
+/* derived name: the point at a distance along a frame's y axis (the axis in
+ * a slot the frame below takes over: [rbp-0x70] at 0x10f119b and 0x10f1277) */
+static inline Float4A pointAlong(const Frame016c1128 &frame, float distance) /* derived name */
+{
+    Float4A axis;
+    FUN_013533f0(&axis, frame.unknown10.xyzw);
+    return Float4A(frame.unknown0.x + distance * axis.x, frame.unknown0.y + distance * axis.y,
+                   frame.unknown0.z + distance * axis.z, frame.unknown0.w);
+}
+
+/* derived name: a frame moved by an offset along its own axes (the offset
+ * one vector of the pool, 0x10f1225; turned and added in a slot the
+ * direction turned back takes over, [rbp-0x80] at 0x10f1283 and 0x10f138a) */
+static inline void moveBy(Frame016c1128 &frame, const Vector4 &offset) /* derived name */
+{
+    Float4A point;
+    _mm_store_ps(&point.x, offset.v);
+    FUN_0134b990(&frame.unknown10.xyzw, &point);
+    const float x = point.x + frame.unknown0.x;
+    const float y = point.y + frame.unknown0.y;
+    const float z = point.z + frame.unknown0.z;
+    point.x = x;
+    point.y = y;
+    point.z = z;
+    frame.unknown0 = static_cast<const Float4Data &>(point);
+}
+
+/* derived name: where a hand is held by the reach from its shoulder: the
+ * shoulder at a fixed offset in the body's frame, the distance past the
+ * reach FUN_010efc00 gives for the direction eased in (softness 0.1); false
+ * when the hand is on the shoulder. The shoulder's frame ends here: the
+ * matrix after it has its slot ([rbp-0x70], 0x10f157f) */
+static inline bool heldByReach(Float4A &held, const Frame016c1128 &body,
+                               const Float4A &hand) /* derived name */
+{
+    Frame016c1128 shoulder = body; /* derived name */
+    moveBy(shoulder, Vector4(0.529f, -0.509f, 0.0f, 1.0f));
+    const Float4A from = shoulder.unknown0; /* derived name */
+    const float dx = hand.x - from.x;
+    const float dy = hand.y - from.y;
+    const float dz = hand.z - from.z;
+    const float length = sqrtf(dx * dx + dy * dy + dz * dz);
+    if (length < 1e-10f)
+        return false;
+    const float scale = 1.0f / length;
+    const Float4A direction(scale * dx, scale * dy, scale * dz, hand.w);
+    const Float4 back = turnedBack(shoulder.unknown10, direction);
+    const float reach = FUN_010efc00(Float4(1.386f, 1.1f, 0.84f, 0.0f), back);
+    const float distance = soften01401530(length - reach, 0.1f) + reach; /* derived name */
+    held = Float4A(from.x + distance * direction.x, from.y + distance * direction.y,
+                   from.z + distance * direction.z, from.w);
+    return true;
+}
+
+/* derived name: the rotation that looks from a point to another with its up
+ * toward a third, or this file's VECTOR_W when the matrix cannot be made
+ * (func_00f909f0.cpp's lookAlong) */
+static inline void lookAt(Float4A &rotation, const Float4A &up, const Float4A &from,
+                          const Float4A &to, int axes) /* derived name */
+{
+    Matrix010c25d0 matrix;
+    if (FUN_00f52470(&matrix, &up, from.x, from.y, from.z, to.x, to.y, to.z, axes)) {
+        Vector4Loop q;
+        matrix.getRotation(q);
+        _mm_store_ps(&rotation.x, q.vector());
+    } else {
+        const Float4A unit(VECTOR_W);
+        rotation.set(unit.x, unit.y, unit.z, unit.w);
+    }
+}
+
+/* derived names: the current record's second joint held by the reach from
+ * the shoulder and turned toward its third from there, its up a point six
+ * units along its y axis; then blended with the frame it had by the weight
+ * below 0.99999 and the first joint turned toward the result. Nothing when
+ * the weight is below 1e-5 or the joint is on the shoulder. */
+// NONMATCHING: 1602 bytes as the base, 229/297 by position, 251 of 296 aligned, in a mini module with
+// leaf_01411710.cpp (round 2182C, 3 compiles; 1660 bytes, 18/297 before). The stack, every call and its
+// arguments, the goal's pool vector (0x10f1225), the share multiplied out (0x10f149a) and all from
+// 0x10f15a8 are the base's. Left: (1) registers of the three sums and the direction from 0x10f12a4: x, y,
+// z in xmm6, xmm7, xmm0 there, xmm2, xmm6, xmm7 here, and the spills of the direction's lanes in the
+// opposite order; (2) the ease's last sum: the base adds m1's term, p1's, then p0's, then m0's
+// (0x10f1524 to 0x10f1531), the text of FUN_00f54a10 the points and the tangents apart; (3) the
+// negative size's block after the first piece (`jb`, 0x10f1421), before it here.
 void Object016d5a70::FUN_010f1150(float weight)
 {
     if (weight < 1e-5f)
         return;
     const Frame016c1128 saved = recordsc8.at(unknowne8).frame20;
-    Float4A axis;
-    FUN_013533f0(&axis, recordsc8.at(unknowne8).frame20.unknown10.xyzw);
-    const Element0140d5c0 &record = recordsc8.at(unknowne8);
-    const Float4A tip(record.frame20.unknown0.x + 6.0f * axis.x,
-                      record.frame20.unknown0.y + 6.0f * axis.y,
-                      record.frame20.unknown0.z + 6.0f * axis.z, record.frame20.unknown0.w);
-    const Float4A position(
-        recordsc8.at(unknowne8).frame20.unknown0.x, recordsc8.at(unknowne8).frame20.unknown0.y,
-        recordsc8.at(unknowne8).frame20.unknown0.z, recordsc8.at(unknowne8).frame20.unknown0.w);
-    Frame016c1128 frame = frame60;
-    Float4A goal(0.529f, -0.509f, 0.0f, 1.0f);
-    FUN_0134b990(&frame.unknown10.xyzw, &goal);
-    goal.x = frame.unknown0.x + goal.x;
-    goal.y = frame.unknown0.y + goal.y;
-    goal.z = frame.unknown0.z + goal.z;
-    frame.unknown0.x = goal.x;
-    frame.unknown0.y = goal.y;
-    frame.unknown0.z = goal.z;
-    frame.unknown0.w = goal.w;
-    const float dx = position.x - goal.x;
-    const float dy = position.y - goal.y;
-    const float dz = position.z - goal.z;
-    const float length = sqrtf(dx * dx + dy * dy + dz * dz);
-    if (length < 1e-10f)
+    const Float4A tip = pointAlong(recordsc8.at(unknowne8).frame20, 6.0f); /* derived name */
+    const Float4A position = recordsc8.at(unknowne8).frame20.unknown0;
+    Float4A held; /* derived name */
+    if (!heldByReach(held, frame60, position))
         return;
-    const float scale = 1.0f / length;
-    Float4A direction(scale * dx, scale * dy, scale * dz, position.w);
-    Float4A turned(direction);
-    const Float4A *back = FUN_0135b050(&frame.unknown10, &turned);
-    const float reach = FUN_010efc00(1.386f, 1.1f, 0.84f, back->x, back->y, back->z);
-    const float excess = soften01401530(length - reach, 0.1f);
-    const float pulled = excess + reach;
-    Element0140d5c0 &placed = recordsc8.at(unknowne8);
-    placed.frame20.unknown0.x = goal.x + pulled * direction.x;
-    placed.frame20.unknown0.y = goal.y + pulled * direction.y;
-    placed.frame20.unknown0.z = goal.z + pulled * direction.z;
-    placed.frame20.unknown0.w = goal.w;
+    recordsc8.at(unknowne8).frame20.unknown0 = static_cast<const Float4Data &>(held);
     Element0140d5c0 &aimed = recordsc8.at(unknowne8);
-    Matrix010c25d0 matrix;
-    if (FUN_00f52470(&matrix, &tip, aimed.frame20.unknown0.x, aimed.frame20.unknown0.y,
-                     aimed.frame20.unknown0.z, aimed.frame40.unknown0.x, aimed.frame40.unknown0.y,
-                     aimed.frame40.unknown0.z, 1)) {
-        Vector4Loop q;
-        matrix.getRotation(q);
-        aimed.frame20.unknown10.xyzw.set(q.v[0], q.v[1], q.v[2], q.v[3]);
-    } else {
-        aimed.frame20.unknown10.xyzw = Float4A(VECTOR_W);
-    }
+    lookAt(aimed.frame20.unknown10.xyzw, tip, held, aimed.frame40.unknown0, 1);
     if (weight < 0.99999f) {
         Element0140d5c0 &blended = recordsc8.at(unknowne8);
-        Frame016c1128 between;
+        JointFrame013eb0a0 between;
         FUN_00f861d0(between, saved, blended.frame20, weight);
-        blended.frame20 = between;
+        setFrame(blended.frame20, between);
     }
     Element0140d5c0 &last = recordsc8.at(unknowne8);
     FUN_01411710(&last.frame0, 0, last.frame20.unknown0);
@@ -547,8 +600,8 @@ struct Context0140fb50 { /* derived name */
  * (FUN_010ddf10 passes elements 0 to 4) */
 struct Element0140fb50 { /* derived name */
     u8 unknown0[0x10];
-    Rotation rotation10; /* +0x10 */
-    Float4Data offset20; /* +0x20: read whole as four floats (0x140fbb4) */
+    Rotation rotation10;  /* +0x10 */
+    Float4Data lengths20; /* +0x20: the reach along each axis, copied whole (0x140fbb4) */
     u8 unknown30[0x4];
     float unknown34; /* +0x34: added to the reach */
     u8 unknown38[0x8];
@@ -563,25 +616,13 @@ struct Element0140fb50 { /* derived name */
  * the angle the line between them makes with the vertical (35 to 85
  * degrees), else the reach itself; then eased into +0x4c (at once when the
  * scene says so). Called from 5 sites in FUN_010ddf10. */
-// NONMATCHING: 517 bytes for 553 (round 1832F; 18/122 by the gate, 86/122 aligned). The rest is
-// the base's (the clamps, the weight's select, the start's y kept, the easing's tail) except:
-// (1) the offset at +0x20 and FUN_0135b050's result are each read whole (`vmovdqu`, 0x140fbb4 and
-// 0x140fbb9) and their lanes taken through GPRs (vpextrd/vmovd) into FUN_010efc00's six floats;
-// here three float loads each. Neither an implicit copy into a four-byte aligned local
-// (`const Float4Data offset = self->offset20;`, or a Float4 member assigned to a Float4 with its
-// implicit operator=) gives the whole read: both are memcpys that SROA splits into float slices;
-// the base's form needs a 16-byte unsplittable access over the copy (an i128 partition), not
-// found. (2) VECTOR_Y's two qwords both loaded before the four stores (0x140fb8d); (3) the dot
-// product's and the squared length's schedule (0x140fc4c on).
 void FUN_0140fb50(Element0140fb50 *self, const Float4 &from, const Float4 &to, int aimed,
                   Context0140fb50 *context) /* derived name */
 {
     self->aimed40 = 0;
-    Float4A up(VECTOR_Y);
-    const Float4A *turned = FUN_0135b050(&self->rotation10, &up);
-    const Float4Data offset = self->offset20;
-    const Float4Data back = *turned;
-    const float reach = FUN_010efc00(offset.x, offset.y, offset.z, back.x, back.y, back.z);
+    const Float4 back = turnedBack(self->rotation10, Float4A(VECTOR_Y));
+    const Float4 lengths(self->lengths20);
+    const float reach = FUN_010efc00(lengths, back);
     self->reach44 = reach + 7.5f + self->unknown34;
     float height;
     if (aimed) {
@@ -589,10 +630,11 @@ void FUN_0140fb50(Element0140fb50 *self, const Float4 &from, const Float4 &to, i
         const float dx = to.x - start.x;
         const float dy = to.y - start.y;
         const float dz = to.z - start.z;
+        const float length = sqrtf(dx * dx + dy * dy + dz * dz);
         const float dot =
             dx * lane(VECTOR_Y.v, 0) + dy * lane(VECTOR_Y.v, 1) + dz * lane(VECTOR_Y.v, 2);
-        const float cosine = std::max(dot / sqrtf(dx * dx + dy * dy + dz * dz), 0.0f);
-        const float degrees = acosf(clampTo(cosine, -1.0f, 1.0f)) * 57.29578f;
+        const float cosine = std::max(dot / length, 0.0f);
+        const float degrees = acosf(clampTo(cosine, -1.0f, 1.0f)) * 57.295776f;
         self->aimed40 = 1;
         height = (clampTo(degrees, 35.0f, 85.0f) - 35.0f) / 50.0f * reach + start.y;
     } else {
@@ -610,12 +652,6 @@ void FUN_0140fb50(Element0140fb50 *self, const Float4 &from, const Float4 &to, i
 /* derived names: the two bones' turns about an axis for their lengths (a,
  * b) and the distance to reach (c) (func_00f509e0.cpp) */
 int FUN_00f53f00(float a, float b, float c, const Float4 &axis, Float4A &first, Float4A &second);
-
-/* derived name: the distance between two positions (FUN_0140f370's) */
-static inline float distance(const Float4A &a, const Float4A &b) /* derived name */
-{
-    return sqrtf(lengthSquared(a.x - b.x, a.y - b.y, a.z - b.z));
-}
 
 /* the keys set from the current record: its two lengths measured again (as
  * FUN_0140f370 ends), the first and second keys' rotations solved by
@@ -896,4 +932,130 @@ void Object016d5ac0::FUN_014113d0()
     layKey(2);
     layKey(3);
     layKey(4);
+}
+
+/* derived names: FUN_01459630's body (func_011af640.cpp) over this file's
+ * class and record */
+void Object016d5a70::FUN_0140de30(int side)
+{
+    for (unsigned i = 0; i < count; ++i) {
+        FrameSet00fda5c0 &set = sets28.at(i);
+        takeRestPose(model, set.frames.at(side), values10.at(i));
+    }
+    for (int k = 0; k < 5; ++k)
+        valuesf0.at(k) = length(sets28.at(k).frames.at(side).unknown0);
+    unknown108[0] = valuesf0.at(1) + valuesf0.at(2);
+    unknown108[1] = valuesf0.at(3) + valuesf0.at(4);
+    frames40.at(0) = sets28.at(0).frames.at(side);
+    Float4A offset;
+    for (int i = 1; i < 5; ++i) {
+        Frame016c1128 &frame = frames40.at(i);
+        const Frame016c1128 parent(frames40.at(i - 1));
+        const Frame016c1128 &local = sets28.at(i).frames.at(side);
+        Frame016c1128 placed(static_cast<const Float4Data &>(parent.unknown0),
+                             static_cast<const Float4Data &>(parent.unknown10.xyzw));
+        offset = static_cast<const Float4Data &>(local.unknown0);
+        FUN_0134b990(&placed.unknown10.xyzw, &offset);
+        const float px = parent.unknown0.x;
+        const float py = parent.unknown0.y;
+        const float pz = parent.unknown0.z;
+        const float x = px + offset.x;
+        const float y = py + offset.y;
+        const float z = pz + offset.z;
+        placed.unknown0.x = x;
+        placed.unknown0.y = y;
+        placed.unknown0.z = z;
+        FUN_00616e70(&placed.unknown10.xyzw, &local.unknown10.xyzw);
+        frame = Frame016c1128(static_cast<const Float4Data &>(placed.unknown0),
+                              static_cast<const Float4Data &>(placed.unknown10.xyzw));
+    }
+    recordsc8.at(unknowne4).frame0.unknown0 = frames40.at(0).unknown0;
+    float *rotation0 = &recordsc8.at(unknowne4).frame0.unknown10.xyzw.x;
+    const float x0 = frames40.at(0).unknown0.x;
+    const float y0 = frames40.at(0).unknown0.y;
+    const float z0 = frames40.at(0).unknown0.z;
+    Vector4Loop aimed0;
+    Float4A to0;
+    _mm_store_ps(&to0.x, frames40.at(2).unknown0.vector());
+    Float4A up0;
+    _mm_store_ps(&up0.x, frames40.at(1).unknown0.vector());
+    const AxisValue01353470 axis0 = axisY(frames40.at(0).unknown10.xyzw);
+    FUN_010f1e40(&aimed0, &to0, &up0, x0, y0, z0, axis0.x, axis0.y, axis0.z);
+    _mm_store_ps(rotation0, _mm_load_ps(aimed0.v));
+    recordsc8.at(unknowne4).frame20.unknown0 = frames40.at(2).unknown0;
+    float *rotation1 = &recordsc8.at(unknowne4).frame20.unknown10.xyzw.x;
+    const float x1 = frames40.at(2).unknown0.x;
+    const float y1 = frames40.at(2).unknown0.y;
+    const float z1 = frames40.at(2).unknown0.z;
+    Vector4Loop aimed1;
+    Float4A to1;
+    _mm_store_ps(&to1.x, frames40.at(4).unknown0.vector());
+    Float4A up1;
+    _mm_store_ps(&up1.x, frames40.at(3).unknown0.vector());
+    const AxisValue01353470 axis1 = axisY(frames40.at(2).unknown10.xyzw);
+    FUN_010f1e40(&aimed1, &to1, &up1, x1, y1, z1, axis1.x, axis1.y, axis1.z);
+    _mm_store_ps(rotation1, _mm_load_ps(aimed1.v));
+    Float4A &turned = recordsc8.at(unknowne4).frame20.unknown10.xyzw;
+    const Float4A aim(turned);
+    turned.set(aim.w, aim.z, -aim.y, -aim.x);
+    recordsc8.at(unknowne4).frame40 = frames40.at(4);
+    Element0140d5c0 &entry = recordsc8.at(unknowne4);
+    entry.lengths[0] = distance(entry.frame20.unknown0, entry.frame0.unknown0);
+    entry.lengths[1] = distance(entry.frame40.unknown0, entry.frame20.unknown0);
+}
+
+/* derived names: FUN_01459de0's body (func_011af640.cpp) over this file's
+ * class and frame entry */
+void Object016d5ac0::FUN_0140e5e0(int side)
+{
+    for (unsigned i = 0; i < count; ++i) {
+        FrameSet00fda5c0 &set = sets28.at(i);
+        takeRestPose(model, set.frames.at(side), values10.at(i));
+    }
+    for (int k = 0; k < 5; ++k)
+        valuesf0.at(k) = length(sets28.at(k).frames.at(side).unknown0);
+    unknown108 = valuesf0.at(2) + valuesf0.at(3);
+    unknown10c[1] = unknown108 + valuesf0.at(4);
+    frames40.at(0) = sets28.at(0).frames.at(side);
+    Float4A offset;
+    for (int i = 1; i < 5; ++i) {
+        Frame016c1128 &frame = frames40.at(i);
+        const Frame016c1128 parent(frames40.at(i - 1));
+        const Frame016c1128 &local = sets28.at(i).frames.at(side);
+        Frame016c1128 placed(static_cast<const Float4Data &>(parent.unknown0),
+                             static_cast<const Float4Data &>(parent.unknown10.xyzw));
+        offset = static_cast<const Float4Data &>(local.unknown0);
+        FUN_0134b990(&placed.unknown10.xyzw, &offset);
+        const float px = parent.unknown0.x;
+        const float py = parent.unknown0.y;
+        const float pz = parent.unknown0.z;
+        const float x = px + offset.x;
+        const float y = py + offset.y;
+        const float z = pz + offset.z;
+        placed.unknown0.x = x;
+        placed.unknown0.y = y;
+        placed.unknown0.z = z;
+        FUN_00616e70(&placed.unknown10.xyzw, &local.unknown10.xyzw);
+        frame = Frame016c1128(static_cast<const Float4Data &>(placed.unknown0),
+                              static_cast<const Float4Data &>(placed.unknown10.xyzw));
+    }
+    entries.at(unknowne4).frames[0] = frames40.at(0);
+    entries.at(unknowne4).frames[1].unknown0 = frames40.at(1).unknown0;
+    float *rotation = &entries.at(unknowne4).frames[1].unknown10.xyzw.x;
+    const float x = frames40.at(1).unknown0.x;
+    const float y = frames40.at(1).unknown0.y;
+    const float z = frames40.at(1).unknown0.z;
+    Vector4Loop aimed;
+    Float4A to;
+    _mm_store_ps(&to.x, frames40.at(3).unknown0.vector());
+    Float4A up;
+    _mm_store_ps(&up.x, frames40.at(2).unknown0.vector());
+    const AxisValue01353470 axis = axisY(frames40.at(2).unknown10.xyzw);
+    FUN_010f1e40(&aimed, &to, &up, x, y, z, axis.x, axis.y, axis.z);
+    _mm_store_ps(rotation, _mm_load_ps(aimed.v));
+    entries.at(unknowne4).frames[2] = frames40.at(3);
+    entries.at(unknowne4).frames[3] = frames40.at(4);
+    FrameEntry010ef520 &record = entries.at(unknowne4);
+    unknown10c[0] = distance(record.frames[1].unknown0, record.frames[3].unknown0);
+    record.unknown80 = distance(record.frames[2].unknown0, record.frames[1].unknown0);
 }

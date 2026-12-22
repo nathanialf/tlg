@@ -63,10 +63,10 @@ Type00503fb0 *FUN_00cbb0e0(Object05945a38 *registry, const Name &name, unsigned 
 
 /* derived names: the debug flag tables, built by the file's static
  * initializer FUN_004a0450 (vtable 0x16c7020 stored at 0x4a0684 and on) */
-Object016c7020 D_57d6668;
-Object016c7020 D_57d6788;
-Object016c7020 D_57d68a8;
-Object016c7020 D_57d69c8;
+extern Object016c7020 D_57d6668;
+extern Object016c7020 D_57d6788;
+extern Object016c7020 D_57d68a8;
+extern Object016c7020 D_57d69c8;
 
 /* the names of the soldier's flag fields the tables take their names from,
  * built by the file's static initializer (0x4a2bb1 to 0x4a2c4f: "debugDisp",

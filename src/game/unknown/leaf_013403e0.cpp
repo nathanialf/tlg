@@ -27,6 +27,8 @@ class Object013a6a50; /* derived name */
 // is a call at the unit stage (the local array's destructor inlined there, its fields in SSA); left:
 // register assignment from 0x1340827 (r12 / r15 / r13 in each other's places) and `xor esi, esi`
 // where this build has `mov rsi, rbx` (0x1340ab4)
+// Round 2118S: with findChild returning the child as the node it is (tlg_game_findnode.h's returns the root
+// class) the component's search is the base's (`lock dec [rbx+0x30]`) and everything before 0x1340827 equal
 void FUN_013403e0(Object013a6a50 *) /* derived name */
 {
     Tracking00830610 *tracking = D_57c9390->tracking();

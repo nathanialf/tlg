@@ -8,6 +8,7 @@
 #include <stddef.h>
 
 #include "tlg_math.h"
+#include "tlg_game_loader013b7c50.h"
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object00c20c00.h"
@@ -579,8 +580,10 @@ struct Object05938c40_38_50 : Object016b9108 {};
 class Command05938c40 /* derived name */
 {
   public:
-    virtual void slot0();                 /* derived name; not traced */
-    virtual void slot1();                 /* derived name; not traced */
+    /* slots 0 and 1: empty (0x1af750 and 0x21a00 in the vtable at
+     * 0x16d1dc0, tlg_game_object016d1dc0.h) */
+    virtual ~Command05938c40() {}
+
     virtual int run(const char *command); /* derived name */
 };
 
@@ -608,6 +611,23 @@ int FUN_013a2c70(Commands05938c40 *commands, const char *name, Command05938c40 *
  * at +0xf8 handed to FUN_00e96620 (0xe70094), the int at +0x100 set before
  * each request (0xe70072) */
 struct Member05938c40_38 { /* derived name */
+
+    /* a request for the resource a name names, the flag set first */
+    Request00e96620 *request(const Name &name, RequestDone00e96620 done, void *argument,
+                             int unknown, int second) /* derived name */
+    {
+        requested = 1;
+        return FUN_00e96620(loader, name, done, argument, unknown, second);
+    }
+
+    /* the same by the name's text: the name made before the flag is set and
+     * released on return, before the caller goes on (0xe7006f to 0xe700c8) */
+    Request00e96620 *request(const char *name, RequestDone00e96620 done, void *argument,
+                             int unknown, int second) /* derived name */
+    {
+        return request(Name(Name::intern(name)), done, argument, unknown, second);
+    }
+
     u8 unknown0[0x20];
     Object016baa48 *unknown20; /* +0x20 */
     u8 unknown28[0x8];
@@ -616,9 +636,11 @@ struct Member05938c40_38 { /* derived name */
     Object016b9108 *unknown40;       /* +0x40: compared with a texture by FUN_00df21c0 */
     Object016b9108 *unknown48;       /* +0x48 */
     Object05938c40_38_50 *unknown50; /* +0x50 */
-    u8 unknown58[0xa0];
-    void *loader;  /* +0xf8 */
-    int requested; /* +0x100 */
+    u8 unknown58[0x8];
+    Object00d6eeb0 *unknown60; /* +0x60: PostProcessSettings' first two textures (0xd0b026) */
+    u8 unknown68[0x90];
+    Loader013b7c50 *loader; /* +0xf8: handed to FUN_00e96620 (0xb73dd2) */
+    int requested;          /* +0x100: 1 before each request (0xb73dc8, 0xb73866) */
 };
 
 /* derived name: the object at +0xf70 of the game object: its string at
@@ -627,7 +649,8 @@ struct Trophies00cb5f90; /* derived name: what the game object holds at +0xf68 *
 struct Pool00cb5ce0;     /* tlg_game_module00cb57e0.h */
 
 struct Object05938c40_f70 { /* derived name */
-    u8 unknown0[0x8];
+    u8 unknown0[0x4];
+    int language;        /* +0x4: the index of the save's texts (0xd45c74); derived name */
     const char *string8; /* +0x8 */
 };
 

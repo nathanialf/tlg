@@ -7,6 +7,7 @@
 
 #include "tlg_types.h"
 #include "tlg_game_node.h"
+#include "tlg_game_object013cf780.h"
 
 /* derived names: the 0xb0-byte element: the reference at +0x98 is released
  * when the element is destroyed (0x140ccf3: `mov rbx, [rax-0x18]` with rax
@@ -34,26 +35,37 @@ class Object0140ccc0 /* derived name */
     Element0140ccc0 elements[24]; /* +0x30 */
 };
 
-/* derived names: the member with four of them (the destructor FUN_013e8670
- * releases the references at +0x2d8, +0x228, +0x178 and +0xc8, then the one
- * at +0x18). Four members, not an array of four: each release in the
- * destructor is laid out as the first is (the thread's flag tested `movzx
- * eax, byte [rax]; and eax, 1; cmp eax, 1; jne` at 0x13e8745, 0x13e87c5 and
- * 0x13e8845 as at 0x13e86c0), where the copies the compiler makes of an
- * unrolled array loop test it `mov al, [rax]; and al, 1; je`. */
-class Object013e8670 /* derived name */
+/* derived names: the list of tlg_game_object013cf780.h with its own four
+ * records at +0x30, as Object0140c070's 24 (leaf_0140c070.cpp): its
+ * constructor, inlined in FUN_00fdb6d0, builds the four, sets the list to
+ * them, full (0xfdbba7), and its two ints and the int at +0x20 as the
+ * empty list's. The destructor FUN_013e8670 releases the references at
+ * +0x2d8, +0x228, +0x178 and +0xc8, then the one at +0x18. Four members, not
+ * an array of four: each release in the destructor is laid out as the first
+ * is (the thread's flag tested `movzx eax, byte [rax]; and eax, 1; cmp eax,
+ * 1; jne` at 0x13e8745, 0x13e87c5 and 0x13e8845 as at 0x13e86c0), where the
+ * copies the compiler makes of an unrolled array loop test it `mov al,
+ * [rax]; and al, 1; je`. */
+class Object013e8670 : public Object013cf780 /* derived name */
 {
   public:
+    Object013e8670()
+    {
+        count = 4;
+        capacity = 4;
+        items = &member30;
+        unknown10 = -1;
+        unknown14 = -1;
+        unknown20 = 0;
+    }
+
     ~Object013e8670();
 
   private:
-    u8 unknown0[0x18];
-    Ref00503fb0<Object016b9108> ref18; /* +0x18 */
-    u8 unknown20[0x10];
-    Element0140ccc0 element30;  /* +0x30 */
-    Element0140ccc0 elemente0;  /* +0xe0 */
-    Element0140ccc0 element190; /* +0x190 */
-    Element0140ccc0 element240; /* +0x240 */
+    Member013455b0 member30;  /* +0x30 */
+    Member013455b0 membere0;  /* +0xe0 */
+    Member013455b0 member190; /* +0x190 */
+    Member013455b0 member240; /* +0x240 */
 };
 
 #endif

@@ -14,24 +14,28 @@ extern Type00503fb0 *D_5948b00; /* derived name: the type of a node that scopes 
  * object of D_59453d8's type itself gives the joint of its model with the
  * name, a node the child with the name; when none has it, the named scene
  * node, else the scope (the node for a child). */
-// NONMATCHING: in a probe with func_00503fb0.cpp, leaf_0139e0d0.cpp and src/game/joints.cpp 581 bytes
-// for 603, every block in the base's order; the base keeps `up` in a slot and the name's address in
-// r15 (the build the reverse), reads the scope's type again after the parent walk (`mov rax, [r12 +
-// 0x18]` at 0x869d90, the build reuses the walk's first load), and the named node is set inside the
-// kind walk (`mov rbx, r13` before each compare, kindOf's form) where the build sets it on the exits
+// NONMATCHING: 603 bytes, the base's size, in a mini with func_00503fb0.cpp, func_00c14bc0.cpp,
+// leaf_0139e0d0.cpp and src/game/joints.cpp (round 2118S, 3 compiles): left: after a match of the
+// parents' walk the base tests the scope for null again and reads its type again (0x869d87, 0x869d90),
+// the build makes that test inside the walk; the registers follow (the base's named node rbx, scope
+// r12). The walk by isKindOf, or as a function of another unit: 611 bytes, the test threaded away
 Object016b9108 *FUN_00869c60(Object016b85e0 *node, const Name &name, int up)
 {
     if (!name.index)
         return node;
-    Object016b9108 *named = findNamed<Object016b9108>(name, D_5939080);
+    Object016b85e0 *named = findNamed<Object016b85e0>(name, D_5939080);
     if (!node)
         return named;
     D_5938c40->world->lockRead();
     Object016b9108 *found;
     Object016b85e0 *scope = node;
     if (up) {
-        while (scope && !scope->isKindOf(D_5948b00))
-            scope = scope->parent;
+        for (; scope; scope = scope->parent) {
+            if (Object016b9108 *root = kindOf(scope, D_5948b00)) {
+                scope = static_cast<Object016b85e0 *>(root);
+                break;
+            }
+        }
     }
     if (!scope) {
         found = node;

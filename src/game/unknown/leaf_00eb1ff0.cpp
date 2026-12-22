@@ -1,64 +1,18 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
-#include "tlg_lib_unknown.h"
+#include "tlg_game_object016be878.h"
 
-/* derived names: the argument of the slot (leaf_00eb2f70.cpp's): an index at +0xc */
-struct Argument00eb1ff0 { /* derived name */
-    u8 unknown0[0xc];
-    u32 unknownC; /* +0xc */
-};
-
-/* derived names: the physics record at +0x28 (leaf_00eb1a20.cpp): its worlds at +0x38 */
-struct Record00eb1ff0 { /* derived name */
-    u8 unknown0[0x38];
-    hknpWorld *worlds; /* +0x38 */
-};
-
-/* derived names: the object that holds a body id per world from +0x34 (leaf_00eb2f70.cpp) */
-struct Bodies00eb1ff0 { /* derived name */
-    u8 unknown0[0x34];
-    int bodyIds[1]; /* +0x34 */
-};
-
-/* derived names: one end of the constraint: its bodies at +0x48 and a word at +0xac */
-struct End00eb1ff0 { /* derived name */
-    u8 unknown0[0x48];
-    Bodies00eb1ff0 *bodies; /* +0x48 */
-    u8 unknown50[0x5c];
-    u32 unknownAc; /* +0xac */
-};
-
-/* derived names: the owner at +0x20 (leaf_00eadb10.cpp's, whose int at +0x88 that one sets):
- * its two ends at +0x68 */
-struct Owner00eb1ff0 { /* derived name */
-    u8 unknown0[0x58];
-    int unknown58; /* +0x58 */
-    u8 unknown5c[0xc];
-    End00eb1ff0 *ends[2]; /* +0x68 */
-    u8 unknown78[0x10];
-    int unknown88; /* +0x88 */
-};
-
-/* derived names: the constraint object of leaf_00eb1a20.cpp (its constraint id at +0x34), with
- * what this slot refreshes after it */
-struct Object00eb1ff0 { /* derived name */
-    u8 unknown0[0x20];
-    Owner00eb1ff0 *owner;   /* +0x20 */
-    Record00eb1ff0 *record; /* +0x28 */
-    u32 worldIndex;         /* +0x30 */
-    u32 constraintId;       /* +0x34 */
-    bool enabled;           /* +0x38: the constraint exists and is not disabled */
-    bool endInWorld[2];     /* +0x39: each end's body is in the world */
-    u32 endValue[2];        /* +0x3c: each end's word at +0xac */
-};
-
-/* derived name: whether the body the object holds for a world is valid there and in its broad
- * phase (the test of leaf_00eb2f70.cpp) */
-static inline bool bodyInWorld(const hknpWorld &world, const Bodies00eb1ff0 *bodies, u32 index)
+/* derived name: whether a body is valid in a world and in its broad phase (the test of
+ * leaf_00eb2f70.cpp) */
+static inline bool bodyInWorld(const hknpWorld &world, int bodyId)
 {
-    if (!bodies)
-        return false;
-    const int bodyId = bodies->bodyIds[index];
     return world.isBodyValid(bodyId) && world.bodyManager.bodies[bodyId].broadPhaseId != u32(-1);
+}
+
+/* derived name: the same of the body the object holds for a world */
+static inline bool bodyInWorld(const hknpWorld &world, const Object00cef230 *body, u32 index)
+{
+    return body &&
+           bodyInWorld(world, static_cast<const Object00eb2af0 *>(body)->bodyIds[index].value);
 }
 
 /* derived name: whether an id names a constraint in use (a free slot keeps the invalid id in
@@ -69,32 +23,124 @@ static inline bool constraintInUse(const hknpWorld &world, u32 constraintId)
            world.constraintManager.constraints[constraintId].bodyIdA != 0x7fffffff;
 }
 
+/* derived name: an end's body taken into a constraint's description: whether it is another than
+ * the description's, and whether it is in the world; an end without a body leaves all three */
+static inline void takeBody(const hknpWorld &world, const RigidBodyExt *end, u32 index,
+                            u32 &descriptionBody, hkBool &changed, hkBool32 &valid)
+{
+    if (!end)
+        return;
+    const Object00eb2af0 *body = static_cast<const Object00eb2af0 *>(end->body);
+    if (!body)
+        return;
+    const u32 bodyId = body->bodyIds[index].value;
+    changed = descriptionBody != bodyId;
+    descriptionBody = bodyId;
+    valid = bodyInWorld(world, bodyId);
+}
+
+/* derived names: the constraint brought up to its component under the
+ * record's lock: made again when the component's data or a body is not what
+ * it was made from (the comparisons are with a fresh description, whose
+ * bodies are the invalid id and whose data is null: any end's body and any
+ * data count as a change), without effect (flag 4) unless the component is
+ * active and both bodies are in the world; otherwise enabled or disabled by
+ * the same. Its user data is this object, and its motors follow its data. */
+// NONMATCHING: two instructions of 279 trade places (round 2158C, seven compiles): the base compares
+// the description's data with the component's before it tests `changed` (0xeb1e13, 0xeb1e1a), this
+// build after. The rest is equal.
+void Object016be878::synchronize()
+{
+    Record00eb2af0 *record = record28;
+    ScopedLock00eb1bd0 guard(record->lock);
+    const Constraint *constraint = owner();
+    hkpConstraintData *data = 0;
+    if (const ConstraintData *source = constraint->data.get())
+        data = source->peer40->constraintData;
+    hknpConstraintCinfo cinfo;
+    const RigidBodyExt *endA = constraint->bodyA();
+    const RigidBodyExt *endB = constraint->bodyB();
+    const u32 index = unknown30;
+    hknpWorld &world = record->world[index];
+    hkBool32 validA = false;
+    hkBool32 validB = false;
+    hkBool changed = false;
+    takeBody(world, endA, index, cinfo.bodyA, changed, validA);
+    takeBody(world, endB, index, cinfo.bodyB, changed, validB);
+    const bool create = cinfo.constraintData.pntr != data || changed;
+    const bool wanted = constraint->active != 0 && validA && validB;
+    cinfo.constraintData = data;
+    if (create) {
+        disable(world);
+        world.FUN_0004d4b0(&constraintId, 1);
+        if (!wanted)
+            cinfo.flags = 4;
+        constraintId.value = world.FUN_0004d0a0(cinfo, false);
+    } else if (wanted) {
+        enable(world);
+    } else {
+        disable(world);
+    }
+    world.constraintManager.constraints[constraintId.value].userData = reinterpret_cast<u64>(this);
+    switchMotors(false);
+}
+
 /* derived name: refreshes the object's view of its constraint: 0 when the argument's index is
  * below the object's world index; otherwise 1, with each end's body state and word taken while
  * the owner is live (its +0x58 set, its +0x88 clear) and whether the constraint is enabled */
-int FUN_00eb1ff0(Object00eb1ff0 *self, const Argument00eb1ff0 *argument) /* derived name */
+int Object016be878::refresh(const Argument00eb2af0 *argument)
 {
-    const u32 index = self->worldIndex;
-    if (argument->unknownC < index)
+    const u32 index = unknown30;
+    if (argument->index < index)
         return 0;
-    self->endInWorld[0] = false;
-    self->endInWorld[1] = false;
-    self->endValue[0] = 0;
-    self->endValue[1] = 0;
-    const hknpWorld &world = self->record->worlds[index];
-    const Owner00eb1ff0 *owner = self->owner;
-    if (owner->unknown58 != 0 && owner->unknown88 == 0) {
-        if (const End00eb1ff0 *end = owner->ends[0]) {
-            self->endInWorld[0] = bodyInWorld(world, end->bodies, index);
-            self->endValue[0] = end->unknownAc;
+    bodyValid[0] = false;
+    bodyValid[1] = false;
+    bodyUnknown[0] = 0;
+    bodyUnknown[1] = 0;
+    const hknpWorld &world = record28->world[index];
+    const Constraint *object = owner();
+    if (object->active != 0 && object->broken == 0) {
+        if (const RigidBodyExt *end = object->bodyA()) {
+            bodyValid[0] = bodyInWorld(world, end->body, index);
+            bodyUnknown[0] = end->unknownac;
         }
-        if (const End00eb1ff0 *end = owner->ends[1]) {
-            self->endInWorld[1] = bodyInWorld(world, end->bodies, index);
-            self->endValue[1] = end->unknownAc;
+        if (const RigidBodyExt *end = object->bodyB()) {
+            bodyValid[1] = bodyInWorld(world, end->body, index);
+            bodyUnknown[1] = end->unknownac;
         }
     }
-    const u32 constraintId = self->constraintId;
-    self->enabled = constraintInUse(world, constraintId) &&
-                    !(world.constraintManager.constraints[constraintId].flags & 4);
+    const u32 id = constraintId.value;
+    enabled = constraintInUse(world, id) && !(world.constraintManager.constraints[id].flags & 4);
+    return 1;
+}
+
+/* derived names: the constraint kept enabled in the argument's world while
+ * both ends' bodies are in it and one end's word is 1 or 3, disabled otherwise,
+ * each change under the record's lock; an enabled one's motors are switched
+ * again. 0 when the argument's index is below the object's world index */
+int Object016be878::update(const Argument00eb2af0 *argument)
+{
+    const u32 index = argument->index;
+    if (index < unknown30)
+        return 0;
+    Record00eb2af0 *record = record28;
+    hknpWorld &world = record->world[index];
+    if (bodyValid[0] && bodyValid[1]) {
+        const bool wanted = bodyUnknown[0] == 1 || bodyUnknown[0] == 3 || bodyUnknown[1] == 1 ||
+                            bodyUnknown[1] == 3;
+        if (enabled) {
+            if (!wanted) {
+                ScopedLock00eb1bd0 guard(record->lock);
+                disable(world);
+            }
+        } else if (wanted) {
+            ScopedLock00eb1bd0 guard(record->lock);
+            enable(world);
+            switchMotors(true);
+        }
+    } else if (enabled) {
+        ScopedLock00eb1bd0 guard(record->lock);
+        disable(world);
+    }
     return 1;
 }

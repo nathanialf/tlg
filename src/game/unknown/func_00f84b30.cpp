@@ -216,32 +216,34 @@ struct EdgeFrame00f844f0 { /* derived name */
 };
 
 /* derived name: the rotation turned toward the side's edge from the root
- * joint's position; its body is not written */
-void FUN_00f7ca60(FadeModel013d4610 *model, Float4A *rotation, const Float4A *root,
+ * joint's frame (its rotation at +0x10 is read at 0xf7ce92); its body is not
+ * written */
+void FUN_00f7ca60(FadeModel013d4610 *model, Float4A *rotation, const Frame016c1128 *root,
                   int side); /* derived name */
 
 /* derived names: the frame of the side's edge for a joint: the joint's
  * rotation turned by FUN_00f7ca60 from the root joint's position, and the
  * edge's position moved a little along its y axis */
-// NONMATCHING: 2 compiles, 499 bytes for 489: one class left, the root joint's position: GVN's
-// scalar PRE turns `&root.unknown50.unknown0` after the second joint() into a phi of the computed path's
-// `lea rsi, [rbx+0x50]` and an `add rbx, 0x50` on the skip path (that address spilled across the
-// two calls, the frame 0x58 for 0x48); the base adds 0x50 once after the join (no phi: either no
-// PRE, or InstCombine's FoldPHIArgGEPIntoPHI, which needs the computed path's GEP to have one use)
+// NONMATCHING: 109/114, 489 bytes as the base (round 2176B). Left: the last copy: the base reads the
+// rotation (0xf846a0) between the position's first and second lanes' stores and stores it aligned
+// (`vmovaps`, 0xf846b5); here it is read after them and stored with `vmovups`.
 void FUN_00f844f0(EdgeFrame00f844f0 *out, Object016d3d88 *fade, int index,
                   int side) /* derived name */
 {
     const FadeTargetEntry013d2490 &entry = joint(fade, index);
     const FadeTargetEntry013d2490 &root = joint(fade, 0);
-    Float4A rotation = entry.unknown50.unknown10.xyzw;
-    FUN_00f7ca60(fade->model, &rotation, &root.unknown50.unknown0, side);
-    Float4Data position = fade->model->edges[side].position;
+    Float4A rotation;
+    rotation = entry.unknown50.unknown10.xyzw;
+    FUN_00f7ca60(fade->model, &rotation, &root.unknown50, side);
+    const FadeModel013d4610 *model = fade->model;
+    EdgeFrame00f844f0 frame;
+    frame.position = model->edges[side].position;
     const AxisValue01353470 axis = axisY(rotation);
-    position.x += 0.02f * axis.x;
-    position.y += 0.02f * axis.y;
-    position.z += 0.02f * axis.z;
-    out->position = position;
-    out->rotation = rotation;
+    frame.position.x += 0.02f * axis.x;
+    frame.position.y += 0.02f * axis.y;
+    frame.position.z += 0.02f * axis.z;
+    frame.rotation = rotation;
+    *out = frame;
 }
 
 /* derived name: the frame between two at a fraction: the position along the
@@ -249,63 +251,28 @@ void FUN_00f844f0(EdgeFrame00f844f0 *out, Object016d3d88 *fade, int index,
  * the nearer way round: by the angle between them when their dot is under
  * 0.95, else along the line between them and made a unit again (no turn
  * when it has no length) */
-// NONMATCHING: 865 bytes for 1004, 18 of 223 instructions single-unit (rounds 1770F and 1772F, 4 compiles).
-// The signature is the base's now (the frame a parameter: rax holds the stack guard's word at the `ret`,
-// 0xf8659f to 0xf865b5), so the frame may be `from` or `to`: the position stored twice with `from` read
-// again between (0xf86210 to 0xf86218) and the dot's lanes read back from the frame's four stores as
-// integers (`vmovd xmm2, r8d`, 0xf8632b) are the base's. Left, in the function's order, one cause: the
-// base works a FOUR-FLOAT type lane by lane where this model has vectors (Vec4): (1) `to`'s position is
-// read with a float's alignment (`vmovups xmm1, [rdx]`, 0xf86201) and the product is `splat * difference`
-// (`vmulps xmm1, xmm8, xmm1`: not the source's order, measured: both orders compile to the other one; the
-// lanes' own products made a vector by SLP); (2) `frame.rotation = to.rotation` is a whole copy the lanes'
-// read is NOT forwarded from (`vmovaps [rdi+0x10], xmm1` then `vmovups xmm5, [rdi+0x10]`, 0xf86221: a
-// memcpy of an aggregate, not a vector store); (3) `from`'s rotation is copied to the stack lane by lane as
-// integers (`vmovdqu` then `vmovd` / three `vpextrd` to [rbp-0x40], 0xf862aa); (4) the start and the end
-// are made vectors from their eight scalars (`vpinsrd`, 0xf8633b to 0xf86355) where this build reads the
-// frame and the stack back. The four-float type question (held with fea7e0 / 1256eb0): Frame016c1128's
-// two members (tlg_game_frame.h) as that type, every user hashed. The callers' side of the same question:
-// the base's callers do not construct the frame they pass (FUN_01431a70: `lea rdi, [rbp-0x50]` at
-// 0x1431aa2 and no store to it before the call at 0x1431ada), so the type's default constructor writes
-// nothing there, where Frame016c1128's writes zero and VECTOR_W.
-void FUN_00f861d0(Frame016c1128 &frame, const Frame016c1128 &from, const Frame016c1128 &to,
+// NONMATCHING: 143 of 223 aligned, 1029 bytes for 1004 (round 2162F, two compiles). The position's two steps, both
+// sign choices, the dot product from the picks' integers, the arc and the straight line are the base's. One cause
+// left: the further rotation is one vector there, built from its four lanes before the dot product (0xf86358 to
+// 0xf86364) and negated whole (0xf863a7); slerp's target is four floats here, so the build is sunk into both arms.
+// The registers from 0xf8620c on follow from it. Next: the slerp over whole vectors (func_00f6d1a0.cpp's, its target
+// a Vec4) on the same two lane copies.
+void FUN_00f861d0(JointFrame013eb0a0 &frame, const Frame016c1128 &from, const Frame016c1128 &to,
                   float fraction) /* derived name */
 {
-    _mm_store_ps(&frame.unknown0.x, (_mm_load_ps(&to.unknown0.x) - _mm_load_ps(&from.unknown0.x)) *
-                                        _mm_set1_ps(fraction));
-    _mm_store_ps(&frame.unknown0.x, _mm_load_ps(&frame.unknown0.x) + _mm_load_ps(&from.unknown0.x));
-    frame.unknown10 = to.unknown10;
-    makeWPositive(frame.unknown10.xyzw);
-    Vec4 start = _mm_load_ps(&from.unknown10.xyzw.x);
-    makeWPositive(start);
-    const float dot =
-        frame.unknown10.xyzw.x * lane(start, 0) + frame.unknown10.xyzw.y * lane(start, 1) +
-        frame.unknown10.xyzw.z * lane(start, 2) + frame.unknown10.xyzw.w * lane(start, 3);
-    Vec4 end = _mm_load_ps(&frame.unknown10.xyzw.x);
-    if (dot < 0.0f)
-        end = -end;
-    const float cosine = fabsf(dot);
-    Vec4 rotation;
-    if (cosine < 0.95f) {
-        const float angle = acosf(cosine < -1.0f ? -1.0f : cosine > 1.0f ? 1.0f : cosine);
-        const float scale = 1.0f / sqrtf(1.0f - cosine * cosine);
-        const float startWeight = sinf(angle * (1.0f - fraction)) * scale;
-        const float endWeight = sinf(angle * fraction) * scale;
-        rotation = _mm_set1_ps(startWeight) * start + _mm_set1_ps(endWeight) * end;
-    } else {
-        const float lineDot = lane(end, 0) * lane(start, 0) + lane(end, 1) * lane(start, 1) +
-                              lane(end, 2) * lane(start, 2) + lane(end, 3) * lane(start, 3);
-        if (lineDot < 0.0f)
-            end = -end;
-        rotation = (end - start) * _mm_set1_ps(fraction) + start;
-        const float lengthSquared =
-            lane(rotation, 0) * lane(rotation, 0) + lane(rotation, 1) * lane(rotation, 1) +
-            lane(rotation, 2) * lane(rotation, 2) + lane(rotation, 3) * lane(rotation, 3);
-        if (lengthSquared > 1e-10f)
-            rotation = rotation * _mm_set1_ps(1.0f / sqrtf(lengthSquared));
-        else
-            rotation = VECTOR_W.v;
-    }
-    _mm_store_ps(&frame.unknown10.xyzw.x, rotation);
+    const Float4Data &start = from.unknown0;
+    const Float4Data &end = to.unknown0;
+    frame.position = Float4A((end.x - start.x) * fraction, (end.y - start.y) * fraction,
+                             (end.z - start.z) * fraction, (end.w - start.w) * fraction);
+    frame.position = Float4A(frame.position.x + start.x, frame.position.y + start.y,
+                             frame.position.z + start.z, frame.position.w + start.w);
+    frame.rotation = to.unknown10.xyzw;
+    makeWPositive(frame.rotation);
+    Float4A rotation(static_cast<const Float4Data &>(from.unknown10.xyzw));
+    makeWPositive(rotation);
+    const Rotation nearer(rotation);
+    const Rotation further(frame.rotation);
+    frame.rotation = slerp(nearer.xyzw, further.xyzw, fraction);
 }
 
 /* the name Object016bfba8's constructor sets */
@@ -348,16 +315,23 @@ class Object016d3df0 /* derived name */
      * stored, 0x13d940b), the fields cleared, the point copied */
     Object016d3df0() : unknown20(0), unknown28(0), unknown30(VECTOR_W.v)
     {
-        holder10.reset();
+        letGo();
     }
 
     virtual ~Object016d3df0();
+
+    /* what the member holds dropped: the constructor, restart() and the
+     * destructor each begin or end with it */
+    void letGo() /* derived name */
+    {
+        holder10.reset();
+    }
 
     /* the member emptied again, +0x40 cleared and +0x44 set (one 8-byte
      * store after the second exchange loop, 0x13d9540) */
     void restart() /* derived name */
     {
-        holder10.reset();
+        letGo();
         unknown40 = 0;
         unknown44 = 1;
     }
@@ -373,13 +347,11 @@ class Object016d3df0 /* derived name */
     u8 unknown48[0x8];
 };
 
-// NONMATCHING: the member's address (this + 0x10) is formed after the exchange loop and kept
-// across the release (`add r14, 0x10` before `test rbx, rbx`; the deleting destructor keeps
-// it in r12 beside this); the base forms it at the call (`add r14, 0x10` / `lea rdi,
-// [r14 + 0x10]` after the release). 25 of 55 equal.
+/* derived names: FUN_013d8d70 and the deleting one, FUN_013d8fa0: the member
+ * emptied, then its own destructor (0x13d8e40), a tail call in the first */
 Object016d3df0::~Object016d3df0()
 {
-    holder10.reset();
+    letGo();
 }
 
 /* derived name: the owner of an array of Object016d3df0 at +0x8 (its

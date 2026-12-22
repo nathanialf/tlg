@@ -7,8 +7,7 @@
  * string read through FUN_00e81bd0 (as leaf_008d6160.cpp's) */
 static inline Name argumentName(lua_State *state, int argument)
 {
-    HashedString string;
-    FUN_00e81bd0(&string, state, argument);
+    HashedString string(state, argument);
     return Name(string);
 }
 

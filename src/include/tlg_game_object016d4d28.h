@@ -48,18 +48,18 @@ inline Frame016c1128 underParent(Frame016c1128 frame,
  * row of config/vtables.derived.base.txt names it), stored by its
  * constructor FUN_013e5230 and by FUN_00fcd3c0. The slots are not traced.
  * The constructor is FUN_013ef390's body with func_00fda5c0.cpp's VECTOR_W,
- * not written: defined there (equal alone in the whole module), that
- * file's copy of FUN_013e71b0, the first the link meets, inlines
- * FrameSet00fda5c0's constructor (cost 210, the unit's threshold 225),
- * which the base calls. The base's copy and both constructors lie in the
- * file's stretch of inline functions, so they were inline there; the
- * reading, not compiled: the inliner's check for an outer inline it would
- * spoil (Inliner.cpp:351-394 of 3.7.1, a linkonce_odr caller) kept the
- * call, with the constructor inline and its caller FUN_00fcc550 written. */
+ * defined there with FUN_013e71b0 declared only: with that body in the file,
+ * the file's copy, the first the link meets, inlines FrameSet00fda5c0's
+ * constructor (cost 210, the unit's threshold 225), which the base calls.
+ * OPEN: the base's copy and both constructors lie in the file's stretch of
+ * inline functions, so they were inline there; the reading, not compiled:
+ * the inliner's check for an outer inline it would spoil
+ * (Inliner.cpp:351-394 of 3.7.1, a linkonce_odr caller) kept the call, with
+ * the constructor inline and its caller FUN_00fcc550 written. */
 class Object016d4d28 /* derived name */
 {
   public:
-    /* FUN_013e5230 (not written, above): each array made one element for
+    /* FUN_013e5230 (func_00fda5c0.cpp): each array made one element for
      * each key, then every key cleared (the file's own VECTOR_W) */
     explicit Object016d4d28(unsigned count);
 
@@ -69,6 +69,12 @@ class Object016d4d28 /* derived name */
      * `index` of its set */
     virtual void toLocal(int index); /* derived name */
     virtual void slot2();            /* derived name; not traced */
+
+    /* FUN_013e7a70 (leaf_010efa90.cpp): frame `pose` of each key's set placed
+     * under the key before it, the first under the root, into the keys'
+     * frames; called on every class over this one (0x13e5e19, 0x13e6259,
+     * 0x10efb37) */
+    void FUN_013e7a70(const Frame016c1128 *root, int pose);
 
   protected:
     FadeModel013d4610 *model;               /* +0x8: null from the constructor */
@@ -94,11 +100,24 @@ class Track013e7a50 : public Object016d4d28 /* derived name */
   public:
     explicit Track013e7a50(unsigned count); /* in FUN_00fcc550, not written */
 
-    virtual void slot3(); /* derived name; FUN_013e7a50 */
-    virtual void slot4(); /* derived name; not traced */
-    virtual void slot5(); /* derived name; not traced */
+    virtual void slot3();            /* derived name; FUN_013e7a50 */
+    virtual void toWorld(int index); /* derived name: slot 4 */
+    /* slot 5: empty for the class at 0x16d4be0 (0x1af750) */
+    virtual void reachTo(const Frame016c1128 &target); /* derived name */
 
   protected:
+    /* derived name: slot 4's first step: the length of each key's position
+     * in frame `index` of its set kept, then the keys posed under frame60 */
+    void poseKeys(int index)
+    {
+        for (unsigned i = 0; i < count; ++i) {
+            const Float4A &position = sets28.at(i).frames.at(index).unknown0;
+            values80.at(i) =
+                sqrtf(position.x * position.x + position.y * position.y + position.z * position.z);
+        }
+        FUN_013e7a70(&frame60, index);
+    }
+
     /* derived name: key `index`'s position laid out from the one before
      * it, moved along that key's x axis by the length between them, its w
      * kept. In line in FUN_013e63b0 (three times) and FUN_013e5f70 (twice):
@@ -134,7 +153,10 @@ class Object016d4be0 : public Track013e7a50 /* derived name */
   public:
     explicit Object016d4be0(unsigned count); /* in FUN_00fcc550, not written */
 
-    virtual void slot4(); /* derived name; FUN_013e5d50, not traced */
+    /* slot 4, FUN_013e5d50 (func_00fda5c0.cpp): the keys posed from frame
+     * `index` of their sets, then the reach between the second and the last
+     * and the three frames at +0xb0 taken from them */
+    virtual void toWorld(int index); /* derived name */
 
     /* FUN_013e5f70 (func_00fda5c0.cpp; FUN_00fce150 calls it on both
      * members at 0xfd4cf7 and 0xfd4d47): the keys' frames set from the
@@ -145,7 +167,7 @@ class Object016d4be0 : public Track013e7a50 /* derived name */
 
   protected:
     Frame016c1128 framesb0[3]; /* +0xb0: zero and VECTOR_W from the constructor */
-    int unknown110;            /* +0x110: 0 from the constructor */
+    float reach;               /* derived name; +0x110: 0 from the constructor, set by slot 4 */
     int unknown114;            /* +0x114: 0 from the constructor */
 };
 
@@ -161,8 +183,14 @@ class Object016d4c68 : public Track013e7a50 /* derived name */
   public:
     explicit Object016d4c68(unsigned count); /* in FUN_00fcc550, not written */
 
-    virtual void slot4(); /* derived name; FUN_013e6190, not traced */
-    virtual void slot5(); /* derived name; FUN_013e7cf0, not traced */
+    /* slot 4, FUN_013e6190 (func_00fda5c0.cpp): the same for the first and
+     * third keys and the last three of the four frames at +0xb0 */
+    virtual void toWorld(int index); /* derived name */
+    /* slot 5, FUN_013e7cf0 (func_00fda5c0.cpp): the end of the limb brought to
+     * a target: the first and third frames at +0xb0 the target, the third's
+     * position held within the longest reach of the second's, the second
+     * turned toward it and the fourth kept where it was under the third */
+    virtual void reachTo(const Frame016c1128 &target); /* derived name */
 
     /* FUN_013e63b0 (func_00fda5c0.cpp; FUN_00fce150 calls it at 0xfd4db6
      * and 0xfd4e22): the keys' frames set from the four frames at +0xb0, the
@@ -171,9 +199,15 @@ class Object016d4c68 : public Track013e7a50 /* derived name */
     void FUN_013e63b0();
 
   protected:
+    /* derived name: a point held within `longestReach` of a root; inline in
+     * the unit of slot 5, its only caller, and in line there in the base. A
+     * method of each class: one function shared by the four classes would
+     * have four callers and stay a call. */
+    void holdWithin(Float4A &point, const Float4A &root);
+
     Frame016c1128 framesb0[4]; /* +0xb0: zero and VECTOR_W from the constructor */
-    int unknown130;            /* +0x130: 0 from the constructor */
-    int unknown134;            /* +0x134: 0 from the constructor */
+    float reach;               /* derived name; +0x130: 0 from the constructor, set by slot 4 */
+    float longestReach;        /* derived name; +0x134: 0 from the constructor, read by slot 5 */
 };
 
 /* derived names: the class whose vtable is at 0x16d4d50 (five slots: slot 1
@@ -513,6 +547,10 @@ class Object016d5760 : public Object016d56e8 /* derived name */
     Object016d5760();
     ~Object016d5760();
 
+    /* the current record set from the rest pose of the side
+     * (func_0108cf60.cpp): FUN_01459de0's body */
+    void FUN_013fc200(int side);
+
     /* FUN_01400700 (func_0108cf60.cpp; FUN_01088040 calls it at
      * 0x108c5e5 and 0x108ca45): the keys' frames set from the current entry's, the two
      * middle keys' rotations solved by FUN_00f53f00 and each key's position
@@ -549,14 +587,15 @@ class Object016d5760 : public Object016d56e8 /* derived name */
     int unknownc0;                             /* +0xc0: 0 from the constructor */
     int unknownc4;                             /* +0xc4: 0 from the constructor */
     Array01343a80<FrameEntry0108cf60> entries; /* +0xc8: two (FUN_013fb310) */
-    u64 unknowne0;                             /* +0xe0: 2 from the constructor */
-    int unknowne8;                             /* +0xe8: 1 from the constructor */
-    Array01343a80<int> valuesf0;               /* +0xf0: five, cleared */
-    float unknown108;                          /* +0x108: 0 from the constructor */
-    int unknown10c;                            /* +0x10c: 0 from the constructor */
-    int unknown110;                            /* +0x110: 0 from the constructor */
-    float unknown114;                          /* +0x114: 0.25 from the constructor */
-    float unknown118;                          /* +0x118: 0.35 from the constructor */
+    int unknowne0;                 /* +0xe0: 2 from the constructor (one qword store with +0xe4) */
+    int unknowne4;                 /* +0xe4: 0 from the constructor; the current record */
+    int unknowne8;                 /* +0xe8: 1 from the constructor */
+    Array01343a80<float> valuesf0; /* +0xf0: five, cleared */
+    float unknown108;              /* +0x108: 0 from the constructor */
+    float
+        unknown10c[2]; /* +0x10c: zeros from the constructor; a distance and a sum of the lengths */
+    float unknown114;  /* +0x114: 0.25 from the constructor */
+    float unknown118;  /* +0x118: 0.35 from the constructor */
     /* +0x11c, +0x120: the twist (degrees) slot 11 starts to ease at and the
      * one it eases toward (`vmovss xmm3, [r15+0x11c]` at 0x1403d91, `[r15+0x120]`
      * at 0x1403dd6); in the tail padding the class over it builds on (its
@@ -575,6 +614,10 @@ class Object016d5710 : public Object016d56e8 /* derived name */
   public:
     Object016d5710();
     ~Object016d5710();
+
+    /* the current record set from the rest pose of the side
+     * (func_0108cf60.cpp): FUN_01459630's body */
+    void FUN_013fba50(int side);
 
     /* FUN_013fd250 (leaf_013fd250.cpp): the current record's limb set from
      * the frames (called by FUN_0107b510 at 0x107c0aa and 0x107c25b) */
@@ -595,11 +638,12 @@ class Object016d5710 : public Object016d56e8 /* derived name */
     int unknownc0;                           /* +0xc0: 0 from the constructor */
     int unknownc4;                           /* +0xc4: 0 from the constructor */
     Array01343a80<Record013fb000> recordsc8; /* +0xc8: two (FUN_013fb000) */
-    u64 unknowne0;                           /* +0xe0: 2 from the constructor */
-    int unknowne8;                           /* +0xe8: 1 from the constructor */
-    Array01343a80<int> valuesf0;             /* +0xf0: five, cleared */
-    void *unknown108;                        /* +0x108: null from the constructor */
-    float unknown110[4];                     /* +0x110: 0.98, 0.992, 0.25, 0.35 */
+    int unknowne0;                 /* +0xe0: 2 from the constructor (one qword store with +0xe4) */
+    int unknowne4;                 /* +0xe4: 0 from the constructor; the current record */
+    int unknowne8;                 /* +0xe8: 1 from the constructor */
+    Array01343a80<float> valuesf0; /* +0xf0: five, cleared */
+    float unknown108[2];           /* +0x108: zeros from the constructor; two sums of the lengths */
+    float unknown110[4];           /* +0x110: 0.98, 0.992, 0.25, 0.35 */
 };
 
 /* derived names: the class whose vtable is at 0x16d5668 (seven slots: slot 3
@@ -618,9 +662,15 @@ class Object016d5668 : public Object016d56e8 /* derived name */
     /* slot 1, FUN_01404020 (leaf_01404020.cpp): toLocal over the keys'
      * sizes at +0xb8, declared after the key function */
     virtual void toLocal(int index); /* derived name */
-    virtual void slot4();            /* derived name; not traced */
-    virtual void slot5();            /* derived name; not traced */
-    virtual void slot6();            /* derived name; not traced */
+    /* slot 4, FUN_01404660 (func_0108cf60.cpp): the frame of each of the five
+     * poses' frame sets and the vector of its vector set take the model's
+     * pose */
+    virtual void slot4(int frame); /* derived name */
+    virtual void slot5();          /* derived name; not traced */
+    /* slot 6, FUN_014047f0 (func_0108cf60.cpp): the frame of each of the five
+     * poses' frame sets the one between two of its frames at a fraction, and
+     * the vector of its vector set the same mix of the two */
+    virtual void slot6(int frame, int from, int to, float fraction); /* derived name */
 
   private:
     int unknown9c;                               /* +0x9c: in the base's tail padding */
@@ -714,6 +764,21 @@ class Object01446550 : public Object016d6130 /* derived name */
 {
   public:
     Object01446550();
+
+    void FUN_01447490(); /* derived name */
+
+    /* derived names: a frame of one of the first set's poses, and of one of
+     * the second set's joints (FUN_01448dd0, a function of the unit's own,
+     * reads both through the object) */
+    const Frame016c1128 &poseFrame(int pose, int frame) const
+    {
+        return sets28.at(pose).frames.at(frame);
+    }
+
+    Frame016c1128 &jointFrame(int joint, int frame)
+    {
+        return sets170.at(joint).frames.at(frame);
+    }
 
   private:
     int unknown160[4];                       /* +0x160: -1 */

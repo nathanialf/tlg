@@ -1,5 +1,10 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
-/* NONMATCHING FUN_00b78e50: 75/113 in its mini (with float4_points, leaf_00b7cab0, leaf_00847290): the four (0, 1, 0, 0) vectors copied from the unit's VECTOR_Y now merge with the ints before them, from +0x14c and +0x18c as the base's (0xb78fb0, 0xb78ff0), but as one 32-byte store each where the base makes two 16-byte ones (+0x14c, +0x15c; +0x18c then dwords), and +0x1ac..+0x1cc one 32-byte store where the base has a 16-byte zero at +0x1a8 and a 16-byte store at +0x1b8: the merge width of these integer-typed runs (store merging class). */
+/* NONMATCHING FUN_00b78e50: 111/113 at the base's 589 bytes in its mini (leaf_00b7cab0, leaf_00847290,
+ * leaf_0139e0d0): the base joins +0x1b8..+0x1c4 in one 16-byte store (0xb7901e) and leaves +0x1c8 alone,
+ * here +0x1b8 is alone and +0x1bc..+0x1c8 joined. The SLP vectoriser takes an object's stores sixteen at a
+ * time: the vptr to +0x158 are the first sixteen, and +0x15c to +0x1a4 must be the second, where the zeros
+ * at +0x174..+0x180 (a memset by then) leave fifteen. Lead: one more store there, or those four zeros not
+ * yet a memset in the unit. */
 #include <new>
 
 #include "tlg_game_creation.h"

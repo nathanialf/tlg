@@ -30,8 +30,9 @@ class PointingCameraParam : public Object016b9108
  * whose VECTOR_W it reads) builds Object016c7d08 with index 3, then the
  * members in their order (the objects of the family of Object016cb3e8 in
  * line, the three at +0x530 by their constructor), and calls slot 5, Init
- * (FUN_006910d0, leaf_006910d0.cpp, with the destructors). The other fields
- * are not traced. The name at +0xc is the root class's, through
+ * (FUN_006910d0, leaf_006910d0.cpp, with the destructors). mode, step,
+ * isChasePulse and isImpactPulse are the type's registration's names
+ * (FUN_005fb1d0, 0x60199d). The other fields are not traced. The name at +0xc is the root class's, through
  * Object016c7d08 (tlg_game_object016c7d08.h). */
 class PointingCamera : public Object016c7d08
 {
@@ -64,7 +65,24 @@ class PointingCamera : public Object016c7d08
     Object016cb3e8 object90;             /* +0x90 */
     Object016cb448 object110;            /* +0x110 */
     Object016cb5f0 object190;            /* +0x190 */
-    int unknown350;                      /* +0x350 */
+    int mode;                            /* +0x300 */
+    int step;                            /* +0x304: 1, 3, 4 (0x692de1, 0x691950, 0x691526) */
+    int unknown308;                      /* +0x308: compared with the step (0x69196d) */
+    float unknown30c;                    /* +0x30c: a time, clamped (0x693bb5) */
+    int unknown310;                      /* +0x310: a count (`inc` at 0x693ce3) */
+    float unknown314;                    /* +0x314 */
+    float unknown318;                    /* +0x318 */
+    float unknown31c;                    /* +0x31c */
+    float unknown320;                    /* +0x320 */
+    float unknown324;                    /* +0x324 */
+    int unknown328;                      /* +0x328: 0, 2, 3, 4 (0x691384) */
+    float unknown32c;                    /* +0x32c */
+    Float4 unknown330;                   /* +0x330: four-byte aligned (0x690cf2, 0x698721) */
+    float unknown340;                    /* +0x340 */
+    int unknown344;                      /* +0x344 */
+    int unknown348;                      /* +0x348 */
+    int isChasePulse;                    /* +0x34c */
+    int isImpactPulse;                   /* +0x350 */
     Ref00503fb0<Object016b9108> held358; /* +0x358 */
     Object016cb448 object360;            /* +0x360 */
     Object016cb3e8 object3e0;            /* +0x3e0 */

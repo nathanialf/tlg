@@ -345,7 +345,6 @@ extern const char D_15a15d1[5];
  * points to whose name at +0x4c is the one at 0x15a15d1, and the object
  * hasState looks up is there with the float at +0xf98 off zero by more than
  * 5 or the one at +0xf90 above 5 */
-// NONMATCHING: 33 of 160: the component search as FUN_00644f70's.
 bool FUN_00645500() /* derived name */
 {
     World057c9390 *list = D_57c9390->world38;
@@ -355,15 +354,17 @@ bool FUN_00645500() /* derived name */
     if (!first)
         return false;
     CharacterControllerExt *component =
-        static_cast<CharacterControllerExt *>(first->owner->findComponent(D_58143e0));
+        static_cast<CharacterControllerExt *>(first->owner->component(D_58143e0));
     if (!component)
         return false;
-    if (component->mode.index != Name(D_15a15d1, false).index)
+    if (!(component->mode == Name(D_15a15d1, false)))
         return false;
     Named006442f0 *object = findNamed<Named006442f0>(Name(D_15aba40), D_5814678);
     if (!object)
         return false;
-    return fabsf(object->unknownf98) > 5.0f || object->unknownf90 > 5.0f;
+    const float turn = fabsf(object->unknownf98);
+    const float lean = object->unknownf90;
+    return lean > 5.0f || turn > 5.0f;
 }
 
 /* derived names: with the object hasState looks up there and the settings

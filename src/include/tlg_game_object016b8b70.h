@@ -11,6 +11,7 @@
 #include "tlg_simd.h"
 #include "tlg_game_compiledshader.h"
 #include "tlg_game_creation.h"
+#include "tlg_game_float2.h"
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object00d30550.h"
@@ -54,15 +55,16 @@ class Object016b8b70 : public Object016ba268 /* derived name */
     Object016b8b70(const Name &name);
     virtual ~Object016b8b70();
 
-  private:
     /* +0x40 to +0x90: eleven counted references, released last first by
-     * the destructor (0xc9b93d to 0xc9bec2) */
+     * the destructor (0xc9b93d to 0xc9bec2); Object016b91f0's constructor
+     * sets +0x60 again (0xcca118), and FUN_009690d0, FUN_00969330,
+     * FUN_009694b0 and FUN_00969670 read +0x50, +0x58, +0x78 and +0x60 for
+     * what an empty slot of its arrays gets */
     Ref00503fb0<Object016b9108> reference40; /* +0x40 */
 
   public:
     Ref00503fb0<Object016b9108> CustomShader; /* +0x48 */
 
-  private:
     Ref00503fb0<Object016b9108> reference50; /* +0x50 */
     Ref00503fb0<Object016b9108> reference58; /* +0x58 */
     Ref00503fb0<Object016b9108> reference60; /* +0x60 */
@@ -72,26 +74,42 @@ class Object016b8b70 : public Object016ba268 /* derived name */
     Ref00503fb0<Object016b9108> reference80; /* +0x80 */
     Ref00503fb0<Object016b9108> reference88; /* +0x88 */
     Ref00503fb0<Object016b9108> reference90; /* +0x90 */
-    Weight00c9ac00 weight98;                 /* +0x98 */
-    float unknowna0[7]; /* +0xa0: 0.04, 1, 1, 1, 0.5, 0.3, 0.05 from the constructor */
-    float unknownbc[4]; /* +0xbc: 0, -1, 0, 0 from the constructor */
-    int unknowncc;      /* +0xcc */
-    int unknownd0;      /* +0xd0 */
-    float unknownd4[4]; /* +0xd4 */
-    int unknowne4;      /* +0xe4 */
-    u8 unknowne8[0x8];
-    float unknownf0[8]; /* +0xf0: 1, 1, 0, 0, 1, 1, 0, 0 from the constructor */
+
+  private:
+    /* the names from +0x98 on are the registration's (FUN_00c93c40,
+     * MaterialDefinition), the types its kinds: 7 a vector, 9 a colour, 5 a
+     * pair of floats */
+    Weight00c9ac00 color;              /* +0x98 */
+    float specularIntensity;           /* +0xa0 */
+    float roughnessScale;              /* +0xa4 */
+    float bumpScale;                   /* +0xa8 */
+    float emissiveIntensity;           /* +0xac */
+    float alphaThreshold;              /* +0xb0 */
+    float refractionAmount;            /* +0xb4 */
+    float refractionScale;             /* +0xb8 */
+    float incidenceAngleRampIntensity; /* +0xbc */
+    float incidenceAngleMaxIntensity;  /* +0xc0 */
+    float incidenceAngleRampRange;     /* +0xc4 */
+    float incidenceAngleYupCutoff;     /* +0xc8 */
+    float bloomIntensityOffset;        /* +0xcc */
+    int uvSelect;                      /* +0xd0 */
+    unsigned materialFlags;            /* +0xd4 */
+    unsigned extStreamFlags;           /* +0xd8 */
+    int twoSidedFlip;                  /* +0xdc */
+    Float2 parallax;                   /* +0xe0 */
+    Float4A texTilePan;                /* +0xf0: copied whole to +0x110 (0xc99eb1) */
+    Float4A detailTilePan;             /* +0x100: copied whole to +0x120 (0xc99f1d) */
     u8 unknown110[0x20];
-    Vec4 unknown130;  /* +0x130: zero from the constructor (an aligned store) */
-    Vec4 unknown140;  /* +0x140: 1 in each lane from the constructor (an aligned store) */
-    float unknown150; /* +0x150: 1.0 from the constructor */
-    int unknown154;   /* +0x154: zero from the constructor */
+    Float4A uvScrollSpeed; /* +0x130 */
+    Float4A uvScrollSnap;  /* +0x140: read lane by lane (0xc99ec9 to 0xc99f35) */
+    float detailBumpScale; /* +0x150 */
+    int detailUvSelect;    /* +0x154 */
 
   public:
-    int blendType;      /* +0x158: registered, "None" 0 */
-    int renderPass;     /* +0x15c: registered, "Deferred" 0 to "Emissive" 4 */
-    int renderPriority; /* +0x160: registered */
-    u32 shaderFlags;    /* +0x164: the `m` flags of its shaders' names (0xbc4efc) */
+    int blendType;           /* +0x158: "None" 0 */
+    int renderPass;          /* +0x15c: "Deferred" 0 to "Emissive" 4 */
+    unsigned renderPriority; /* +0x160 */
+    u32 shaderFlags;         /* +0x164: the `m` flags of its shaders' names (0xbc4efc) */
 
   private:
     int unknown168; /* +0x168 */
@@ -103,7 +121,7 @@ class Object016b8b70 : public Object016ba268 /* derived name */
 
     /* +0x170: 1 from the constructor; the stages FUN_00bd53d0 gives the
      * textures below to, bit 0 stage 1, bit 1 stage 0 */
-    int customTextureUsage;
+    unsigned customTextureUsage;
     u8 unknown174[0x4];
     /* +0x178: an array of vectors (emptied by the constructor with a block
      * alignment of 16); the destructor gives back only its block (0xc9b8fc) */
@@ -112,17 +130,17 @@ class Object016b8b70 : public Object016ba268 /* derived name */
         customTextures; /* +0x190: "Texture", torn down by 0x134f620 */
 
   private:
-    Weight00c9ac00 weight1a8; /* +0x1a8 */
-    Weight00c9ac00 weight1b0; /* +0x1b0 */
-    int unknown1b8;           /* +0x1b8 */
+    Weight00c9ac00 color2; /* +0x1a8 */
+    Weight00c9ac00 color3; /* +0x1b0 */
+    int unknown1b8;        /* +0x1b8 */
 
   public:
-    Name name1bc; /* +0x1bc */
+    Name customDefinition; /* +0x1bc */
 
   private:
-    float unknown1c0; /* +0x1c0: 0.04 from the constructor */
-    float unknown1c4; /* +0x1c4: 1.0 from the constructor */
-    float unknown1c8; /* +0x1c8: 1.0 from the constructor */
+    float wetSpecularIntensity; /* +0x1c0 */
+    float wetRoughnessScale;    /* +0x1c4 */
+    float wetBumpScale;         /* +0x1c8 */
 
   public:
     CompiledShader *compiled; /* +0x1d0: the shaders it was last drawn with (0xbc50b6) */
@@ -130,7 +148,7 @@ class Object016b8b70 : public Object016ba268 /* derived name */
   private:
     Ref00503fb0<Object016b9108> reference1d8; /* +0x1d8 */
     int unknown1e0;                           /* +0x1e0: zero from the constructor */
-    int unknown1e4;                           /* +0x1e4: zero from the constructor */
+    int connectedToBatch;                     /* +0x1e4 */
 };
 
 /* derived names: the table of 0x1000 objects by number at 0x593b140, its

@@ -1,4 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_guide00b10ec0.h"
 #include "tlg_types.h"
 #include "tlg_game_object016b1c18.h"
 
@@ -21,7 +22,7 @@ struct Object057c9390 { /* derived name */
 
 extern Object057c9390 *D_57c9390;
 
-bool FUN_00b10d50() /* derived name */
+bool Guide00b10ec0::FUN_00b10d50() /* derived name */
 {
     if (D_58325c0->unknown5cc != 0 &&
         D_57c9390->unknown108->GameProgress.get()->HaveColorSpray != 0)

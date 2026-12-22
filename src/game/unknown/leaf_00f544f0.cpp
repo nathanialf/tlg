@@ -5,15 +5,16 @@
  * copied to the stack and two floats. It calls FUN_00f54500 with the vector,
  * the function FUN_00f548a0 (float (float, float, float), as FUN_00f54500
  * calls it at 0xf54686 and tests the result) and the two floats, as a tail
- * call. FUN_00f54500 reads the floats at +0, +4 and +8 of the vector; its
- * return type is not traced. Owner and meaning unknown. */
-struct Vector00f54500; /* derived name */
+ * call. FUN_00f54500 reads the floats at +0, +4 and +8 of the vector
+ * and returns -1, 0 or 1; the result is not read here. Owner and meaning
+ * unknown. */
+struct Float4A; /* derived name (tlg_math.h) */
 
 float FUN_00f548a0(float, float, float); /* derived name */
-void FUN_00f54500(Vector00f54500 *vector, float (*function)(float, float, float), float,
-                  float); /* derived name */
+int FUN_00f54500(Float4A *vector, float (*function)(float, float, float), float,
+                 float); /* derived name */
 
-NOINLINE void FUN_00f544f0(Vector00f54500 *vector, float a, float b) /* derived name */
+NOINLINE void FUN_00f544f0(Float4A *vector, float a, float b) /* derived name */
 {
     FUN_00f54500(vector, FUN_00f548a0, a, b);
 }

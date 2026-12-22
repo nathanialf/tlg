@@ -82,12 +82,27 @@ class Object016ce240 : public Object016b9108 /* derived name */
     void FUN_00a181f0(const Name &value, const Name &status);
     int FUN_00a184a0(const Name &value, const Name &status);
 
-    /* derived names: the value a key has in the table at +0xa8 (the empty
-     * name for none; not written yet), and a key's value set
-     * (leaf_00a18640.cpp), each under the same lock (0xa1884c, 0xa18678);
-     * func_004bc940.cpp calls them */
-    Name FUN_00a18810(const Name &key);
-    void FUN_00a18640(const Name &key, const Name &value);
+    /* the value a key has in the table at +0xa8 (the empty name for none),
+     * read under the same lock (0xa1884c): the key's entry looked up by its
+     * index (`cmp [rax], ecx; jne; cmp [rax+4], ecx` at 0xa18939). In the
+     * class: the base's copy hands no result pointer back (no `mov rax,
+     * rdi` before 0xa1899b), which the link does to a local function
+     * returning an object, all its calls direct. Never in line (D106): each
+     * of its three calls is a call (0x1b3d67, 0x4bc651, 0x4bc86a) and no
+     * function holds its body (the lock at +0x30c is taken at six places,
+     * each in a function of its own), where this build has it in line in
+     * FUN_001b3c60 */
+    NOINLINE Name FUN_00a18810(const Name &key) /* derived name */
+    {
+        lock30c.lock();
+        Entry00a18f00 *entry = tablea8.find(key.index);
+        Name value = entry ? entry->value : Name();
+        lock30c.unlock();
+        return value;
+    }
+
+    /* a key's value set under the lock (0xa18678; leaf_00a18640.cpp) */
+    void FUN_00a18640(const Name &key, const Name &value); /* derived name */
 
     /* the scene's name, by value (FUN_006459b0: the copy's `lock inc` at
      * 0x6459e4 before the name it is compared with is made) */

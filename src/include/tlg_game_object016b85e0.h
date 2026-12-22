@@ -131,14 +131,10 @@ class Object016b85e0 : public Object016b9108 /* derived name */
     }
 
     /* the same under lockRead and unlockRead (0x61bf20, 0xff0ab0, 0x644f70:
-     * the drop's address folded) */
-    Object01343880 *component(const Type00503fb0 *type) /* derived name */
-    {
-        lockRead();
-        Object01343880 *found = componentLocked(type);
-        unlockRead();
-        return found;
-    }
+     * the drop's address folded). Defined out of line beside
+     * nextComponent, inlined by the link: a caller that converts the answer
+     * keeps the converted pointer apart from the one it tests (0xe64c44) */
+    Object01343880 *component(const Type00503fb0 *type); /* derived name */
 
     /* componentLocked and component over the walk in line (tlg_game_type.h's
      * isKindOfInLine): the form of the units whose own passes see the walk

@@ -34,14 +34,12 @@ class StepTarget00fb5c50 : public Object016b9108
     float unknown1cc; /* +0x1cc */
 };
 
-/* the holder of the target, which hands it out as a counted reference of
- * its own (the count raised, then dropped once the pointer is taken:
- * 0x13e2200). derived name */
+/* the holder of the target. derived name */
 struct StepHolder00fb5c50 {
-    AtomicRef0045c470<StepTarget00fb5c50> target() const
-    {
-        return target160;
-    }
+    /* the target, read under a reference of its own (the count raised, then
+     * dropped once the pointer is taken: 0x13e2200); defined out of line
+     * (stepholder00fb5c50_target.cpp) */
+    StepTarget00fb5c50 *target() const;
 
     u8 unknown0[0x160];
     AtomicRef0045c470<StepTarget00fb5c50> target160; /* +0x160 */

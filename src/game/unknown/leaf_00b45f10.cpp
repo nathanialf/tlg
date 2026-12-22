@@ -5,6 +5,7 @@
 #include "tlg_game_object0134f620.h"
 #include "tlg_game_object016b9108.h"
 #include "tlg_game_array01343a80.h"
+#include "tlg_game_array058339c0.h"
 
 extern const char D_15ad598[56];
 
@@ -36,6 +37,14 @@ class Object016b6138 : public Counted00c14bc0 /* derived name */
 Object016b6138::~Object016b6138()
 {
     FUN_00b45f80();
+}
+
+/* derived name: the references of the shared array at 0x58339c0 dropped and
+ * its block let go, then the object's own at +0x10 */
+void Object016b6138::FUN_00b45f80()
+{
+    D_58339c0.clear();
+    unknown10.clear();
 }
 
 /* derived name: a new object of the class (called from FUN_001bd010) */

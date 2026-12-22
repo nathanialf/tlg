@@ -10,11 +10,6 @@
  * 0x42c380, 0x42c3f0, 0x42c460, 0x42c560, 0x42c5d0). What reads them is not
  * traced. */
 
-// NONMATCHING: the file's initializer (FUN_0042b390) is equal in bytes, but it
-// registers the destructors of its three 11-name lists (0x42c310, 0x42c380,
-// 0x42c3f0), loops in the base that the build unrolls (655 bytes against 99),
-// so no row places it.
-
 extern const char D_156ac0e[184];
 extern const char D_156acc6[24];
 extern const char D_156acde[20];

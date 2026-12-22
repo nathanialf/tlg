@@ -1,14 +1,20 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_gameobjectext.h"
 #include "tlg_game_name.h"
+#include "tlg_game_vector.h"
+#include "tlg_game_object01388080.h"
+#include "tlg_game_object016aa1b0.h"
+#include "tlg_game_object05945a38.h"
 
 /* derived names: FUN_004b3c80 is this file's static initializer. It builds
  * the vector constants of tlg_game_vector.h into the file's own copies, then
  * its names, among them the empty name D_57d7e9c, and two lists that end with
  * a copy of it, each destroyed by the array destructor the compiler writes for
- * it (0x4b4c60, 0x4b4cd0). What reads the lists is not traced. */
+ * it (0x4b4c60, 0x4b4cd0). The first is read by Object016aa1b0's constructor. */
 
-// NONMATCHING: only the empty name and the lists are written (the initializer FUN_004b3c80, 0xde0
-// bytes, also builds the vector constants and the file's other names, not written here).
+// NONMATCHING: 703 of 705, 3552 bytes as the base (round 2162E): one pair at the first copy of the
+// empty name, `mov dword [0x57d7c4c], 3; lea r15, [0x17ac870]` in the base (0x4b4587), the name
+// table's address first here.
 
 /* a name with a value (1, 2 or 3; 0 at the end) */
 struct Pair004b3c80 { /* derived name */
@@ -23,7 +29,23 @@ struct Triple004b3c80 { /* derived name */
     float unknown8;     /* +0x8 */
 };
 
+extern const char D_15cb5dd[9];
+extern const char D_15cb5e6[13];
+
+Name D_57d7e90(D_15cb5dd, false);
+Name D_57d7e94(D_15cb5e6, false);
+
+extern const char D_15ca420[7];
+
+Name D_57d7e98(D_15ca420, false);
 static Name D_57d7e9c; /* derived name */
+Name D_57d7c58(D_15cb5dd, false);
+
+extern const char D_156ee02[19];
+extern const char D_1596e00[7];
+
+Name D_57d7ea0(D_156ee02, false);
+Name D_57d7d50(D_1596e00, false);
 
 extern const char D_156ee15[24];
 extern const char D_156ee2d[22];
@@ -106,3 +128,55 @@ static Triple004b3c80 D_57d7c60[] = {
     {14, Name(D_15cb137, false), 0.33f}, {15, Name(D_15cb18f, false), 0.66f},
     {16, Name(D_15cb1d1, false), 1.0f},  {17, Name(D_15cafec, false), -1.0f},
     {18, Name(D_15cb03e, false), -1.0f}, {19, Name(D_57d7e9c), -1.0f}};
+
+extern Name D_57d6b8c;          /* derived name: the name of the nodes' parent */
+extern Type00503fb0 *D_57d6660; /* derived name: the parent's type */
+extern Type00503fb0 *D_5939080; /* derived name: the node's type */
+extern Type00503fb0 *D_581b510; /* derived name: GameObjectExt's type */
+
+/* a kind and its name, as in func_004a0450.cpp's list */
+struct Valued004a0450 { /* derived name */
+    int value;
+    Name name; /* +0x4 */
+};
+
+extern Valued004a0450 D_57d6b00[]; /* derived name */
+
+/* the kinds of the six nodes */
+static const int D_14effb0[6] = {2, 3, 4, 5, 6, 7}; /* derived name */
+
+/* the constructor of SoldierTargetCondor (tlg_game_object016aa1b0.h):
+ * nineteen empty references; six nodes made under the node D_57d6b8c names,
+ * each with a GameObjectExt whose type is D_57d7c58 and whose subtype is its
+ * kind's name; then the table of the first list, the first of two equal
+ * names kept */
+Object016aa1b0::Object016aa1b0(const Name &name) : Object016aa0d0(name)
+{
+    unknown68 = false;
+    objects530.clear(19);
+    objects530.setSize(19);
+    Object016b85e0 *parent = findNamedOf<Object016b85e0>(D_57d6b8c, D_57d6660);
+    for (int i = 0; i < 6; ++i) {
+        Object016b85e0 *node =
+            static_cast<Object016b85e0 *>(FUN_00cbc5a0(D_5945a38, D_5939080, Name(), 1));
+        nodes610[i].set(node);
+        GameObjectExt *ext =
+            static_cast<GameObjectExt *>(FUN_00cbc5a0(D_5945a38, D_581b510, Name(), 1));
+        ext->name = D_57d7c58;
+        ext->name58 = D_57d6b00[D_14effb0[i]].name;
+        D_5938c40->world->lockWrite();
+        node->addChild(ext);
+        D_5938c40->world->unlockWrite();
+        node->unknown24 |= 2;
+        FUN_00c55dd0(node, parent, 0);
+    }
+    used640 = 0;
+    unknown6f0 = 0;
+    unknown6f8 = false;
+    for (int i = 0; D_57d7b40[i].name.index; ++i) {
+        const Pair004b3c80 &pair = D_57d7b40[i];
+        /* the value read where it is stored, after the name's raise (0x4b1d8b) */
+        if (!table650.findByHash(pair.name.index))
+            table650.setByHash<const int &>(pair.name, pair.name.index, pair.value);
+    }
+}

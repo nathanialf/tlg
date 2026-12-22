@@ -52,12 +52,6 @@ int FUN_0059d7d0(DeviceOwner583950 *self, Node583950 *node) /* derived name */
  * the object it constructs (index 18 of the table at +0xfa8): a node found
  * in the owner's list has the pair its value holds destroyed in place.
  * Returns 0. Handler unknown. */
-// NONMATCHING: 95/104 in the module, 389 bytes against 378: the second
-// object's pointer fields (+0x38 to +0x58) are addressed in the base from
-// its own address, the destructor's argument (`mov rax, [r14+0x38]`,
-// `vmovups [r14+0x40]`), its ints from the pair's (`[rbx+0x78]`); the build
-// folds all of them off the pair (`[rbx+0x90]`). The pair as an array of two
-// reset in a loop loses the second's address altogether. Not traced.
 int FUN_0059d8f0(Owner583950 *self, Node583950 *node) /* derived name */
 {
     if (self->cursor.select(node)) {

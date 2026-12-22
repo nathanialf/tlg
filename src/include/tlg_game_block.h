@@ -94,17 +94,21 @@ unsigned currentHeapIndex();
 /* derived names: the calling thread's heap (the table's first when the
  * thread has none yet, kept from then on) replaced by another for a scope,
  * put back when the scope ends (FUN_00301db0 and FUN_003fcfb0: the new heap
- * is read before the thread's, as the constructor's argument) */
+ * is read before the thread's, as the constructor's argument). The thread's
+ * heap is made sure of in a local before the member takes it (FUN_00c24d20:
+ * the new heap stays a pointer, so its test at 0xc24df1 is predicted as one
+ * and the arm that uses it comes first) */
 class ThreadHeapScope05943280
 {
   public:
     explicit ThreadHeapScope05943280(Owner05943280 *heap)
     {
-        saved = D_16dc090;
-        if (!saved) {
-            saved = D_5943280[0];
-            D_16dc090 = saved;
+        Owner05943280 *previous = D_16dc090; /* derived name */
+        if (!previous) {
+            previous = D_5943280[0];
+            D_16dc090 = previous;
         }
+        saved = previous;
         D_16dc090 = heap;
     }
 
@@ -134,6 +138,13 @@ inline void *allocateBlock(unsigned size, unsigned alignment)
     }
     return heap->slot4(size, alignment, 1);
 }
+
+/* derived name: the same as a function of its own (leaf_0139e0d0.cpp, with
+ * currentHeapIndex): a unit calls it and the link inlines it, so where the
+ * caller has just set the thread's heap the null arm stores that heap again
+ * (`mov [rax], r12; call malloc` at 0xc24e23; the same at the twelve base
+ * sites that take a block inside a scope) */
+void *allocateHeapBlock(unsigned size, unsigned alignment);
 
 inline void releaseBlock(void *block) /* derived name */
 {

@@ -12,6 +12,7 @@
 #ifndef TLG_GAME_OBJECT016B9108_INLINE_H
 #define TLG_GAME_OBJECT016B9108_INLINE_H
 
+#include "tlg_game_color0134a530.h"
 #include "tlg_game_base016cbbf8.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object01343880.h"
@@ -26,11 +27,6 @@ class Object016b85e0;  /* tlg_game_object016b85e0.h */
  * creator FUN_00371bc0 copies member by member (`mov dword; shr rax, 0x20;
  * mov dword` from 0x57d0000) */
 extern Value004af700 D_57d0000;
-
-/* derived name: the value Object016cd4d8, Object016cd510 and Object016cdd18
- * start with, copied member by member by their creators FUN_009957e0,
- * FUN_009959a0 and FUN_009b62f0 (from 0x5822b10) */
-extern Value004af700 D_5822b10;
 
 /* derived names: the class whose vtable is at 0x16c7700
  * (config/vtables.derived.base.txt, stored by FUN_0036ac20): its slots 2 to
@@ -47,14 +43,17 @@ class Object016c7700 : public Object016b9108 /* derived name */
     /* inlined in the creator FUN_0036ac20: the base built from the name, then
      * zero at +0x24, then six floats (one 16-byte constant and one eight-byte immediate) */
     Object016c7700(const Name &name)
-        : Object016b9108(name), unknown24(0), unknown28(0.0f), unknown2c(1.0f), unknown30(0.1f),
-          unknown34(0.1f), unknown38(0.1f), unknown3c(0.1f)
+        : Object016b9108(name), color(0, 0.0f), unknown2c(1.0f), unknown30(0.1f), unknown34(0.1f),
+          unknown38(0.1f), unknown3c(0.1f)
     {
     }
 
+    /* +0x24: registered "color" (the class is "CondorTailLight"), set by
+     * CondorTailLightControl's constructor on the last one it makes
+     * (Object016a8b90, 0x36b5ed) */
+    Value0134a530 color;
+
   private:
-    int unknown24;   /* +0x24: 0 from the constructor */
-    float unknown28; /* +0x28: 0.0 from the constructor */
     float unknown2c; /* +0x2c: 1.0 from the constructor */
     float unknown30; /* +0x30: 0.1 from the constructor */
     float unknown34; /* +0x34: 0.1 from the constructor */

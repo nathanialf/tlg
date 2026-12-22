@@ -28,6 +28,19 @@ struct ArgumentReader00c8c290 { /* derived name */
     int unknown18;    /* +0x18 */
 };
 
+/* derived names: the two numbers, copied by FUN_008302e0 as one value (`mov
+ * rax, [r15]` at 0x830341); valid when neither is negative: one test of its
+ * own here, both compares in one block (0x830c84, 0x830c96) */
+struct Range00830b30 {
+    float first;  /* +0x0 */
+    float second; /* +0x4 */
+
+    bool isValid() const /* derived name */
+    {
+        return first >= 0.0f && second >= 0.0f;
+    }
+};
+
 struct Tracking00830b30; /* derived name; not traced */
 
 struct Game00830b30 { /* derived name: the record at 0x57c9390 */
@@ -41,29 +54,27 @@ extern Type00503fb0 *D_5939080; /* derived name: the tracked object's class */
 void FUN_00c8c990(ArgumentReader00c8c290 *reader, s64 *value);              /* derived name */
 void FUN_00c8d380(ArgumentReader00c8c290 *reader, float *value);            /* derived name */
 void FUN_00c8c290(ArgumentReader00c8c290 *reader, Object016b9108 **object); /* derived name */
-void FUN_008302e0(Tracking00830b30 *tracking, s64 id, const float *range,
+void FUN_008302e0(Tracking00830b30 *tracking, s64 id, const Range00830b30 *range,
                   Object016b9108 *object); /* derived name */
 
-// NONMATCHING: the two numbers' tests: the base compares the first with zero in memory form
-// (`vxorps; vucomiss xmm0, [rbp-0xa8]; ja`) and loads the second (`vucomiss xmm1, xmm0; jb`),
-// the build the other way round (written `!(x < 0)` or `x >= 0`, the same); the rest equal
 int FUN_00830b30(lua_State *state) /* derived name */
 {
     if (argumentCount(state) == 4) {
         s64 id = -1;
-        float range[2] = {-1.0f, -1.0f};
+        Range00830b30 range = {-1.0f, -1.0f};
         Object016b9108 *object = 0;
         ArgumentReader00c8c290 first(state);
         FUN_00c8c990(&first, &id);
         ArgumentReader00c8c290 second(state, 1);
-        FUN_00c8d380(&second, &range[0]);
+        FUN_00c8d380(&second, &range.first);
         ArgumentReader00c8c290 third(state, 2);
-        FUN_00c8d380(&third, &range[1]);
+        FUN_00c8d380(&third, &range.second);
         ArgumentReader00c8c290 fourth(state, 3);
         FUN_00c8c290(&fourth, &object);
-        if (id >= 0 && range[0] >= 0.0f && range[1] >= 0.0f && object &&
-            object->isKindOf(D_5939080))
-            FUN_008302e0(D_57c9390->tracking138, id, range, object);
+        if (id < 0 || !range.isValid())
+            return 0;
+        if (object && object->isKindOf(D_5939080))
+            FUN_008302e0(D_57c9390->tracking138, id, &range, object);
     }
     return 0;
 }

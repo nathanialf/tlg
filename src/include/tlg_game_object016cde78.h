@@ -22,33 +22,35 @@ extern Type00503fb0 *D_5822338;
  * (config/vtables.derived.base.txt, stored by its creator FUN_009a5af0,
  * leaf_009a5af0.cpp, and its destructor FUN_01383cb0), derived from
  * Object016b9108: its five slots are the two destructors and the base's
- * three. 0x170 bytes: from the constructor: an empty Name at +0x24, 0.5
- * at +0x28, zeros from +0x2c to +0x44, six records of a point and a word
- * from +0x50, 0x20 bytes apart (the point a copy of the one at 0x5822b10
- * but in the fifth, which is zero), (0, 1, 0, 1) and 0 from +0x100, zeros
- * from +0x120 to +0x13c, 10, 0, 0.1, 0, -0.03, 0, 0.05 and 0 from +0x13c,
- * then a counted reference another thread may replace at +0x160, set in
- * the body to an object of the type at 0x5822338 the registry makes, and
- * 0 at +0x168. The destructor is written in the class: it empties the
- * reference first; the complete one, FUN_01383ca0, is a jump to the
- * base-object one, FUN_01383cb0 (the reference emptied, then released with
- * the members, the Name, then the root's destructor in line), and the
- * deleting one, FUN_01383ea0, calls it (cost 485 at the unit stage, over
- * the 225 of a body written in the class). The class has no key function,
- * so the creator's unit emits the vtable with them. */
+ * three. Registered as "HomingHandAdjustParam" (FUN_009c42e0, 0x9cc55b,
+ * 0x170 bytes, its fields' names and kinds: a value and the int "_DF" after
+ * it): the spines and liftOffsetQ are copies of the point at 0x5822b10, the
+ * offsets zero, then a counted reference another thread may replace, set in
+ * the body to an object of the type at 0x5822338 the registry makes. The
+ * destructor is written in the class: it empties the reference first; the
+ * complete one, FUN_01383ca0, is a jump to the base-object one,
+ * FUN_01383cb0 (the reference emptied, then released with the members, the
+ * Name, then the root's destructor in line), and the deleting one,
+ * FUN_01383ea0, calls it (cost 485 at the unit stage, over the 225 of a
+ * body written in the class). The class has no key function, so the
+ * creator's unit emits the vtable with them. */
 class Object016cde78 : public Object016b9108 /* derived name */
 {
   public:
     Object016cde78(const Name &name)
-        : Object016b9108(name), unknown28(0.5f), unknown2c(), unknown50(VECTOR_W.data()),
-          unknown60(0), unknown70(VECTOR_W.data()), unknown80(0), unknown90(VECTOR_W.data()),
-          unknowna0(0), unknownb0(VECTOR_W.data()), unknownc0(0), unknownd0(0.0f, 0.0f, 0.0f, 0.0f),
-          unknowne0(0), unknownf0(VECTOR_W.data()), unknown100(0), unknown104(1.0f),
-          unknown108(0.0f), unknown10c(1.0f), unknown110(0), unknown120(), unknown13c(10.0f),
-          unknown140(0), unknown144(0.1f), unknown148(0), unknown14c(-0.03f), unknown150(0),
-          unknown154(0.05f), unknown158(0), unknown168(0)
+        : Object016b9108(name), paramInterpTime(0.5f), paramInterpTime_DF(0),
+          rootOffset(0.0f, 0.0f, 0.0f, 0.0f), rootOffset_DF(0), spine(Float4Data(VECTOR_W.data())),
+          spine_DF(0), spine1(Float4Data(VECTOR_W.data())), spine1_DF(0),
+          spine2(Float4Data(VECTOR_W.data())), spine2_DF(0), spine3(Float4Data(VECTOR_W.data())),
+          spine3_DF(0), liftOffset(0.0f, 0.0f, 0.0f, 0.0f), liftOffset_DF(0),
+          liftOffsetQ(Float4Data(VECTOR_W.data())), liftOffsetQ_DF(0), attachJointScale(1.0f),
+          attachJointScale_DF(0), paSpineControl(1.0f), paSpineControl_DF(0),
+          handOffset(0.0f, 0.0f, 0.0f, 0.0f), handOffset_DF(0), inertiaAffectPower(0.0f),
+          inertiaAffectPower_DF(0), inertiaRecip(10.0f), inertiaRecip_DF(0), inertiaLimitXZ(0.1f),
+          inertiaLimitXZ_DF(0), inertiaLimitMinusY(-0.03f), inertiaLimitMinusY_DF(0),
+          inertiaLimitPlusY(0.05f), inertiaLimitPlusY_DF(0), paParameter_DF(0)
     {
-        unknown160.set(D_5945a38->object(Name(), D_5822338));
+        homingHandParam.set(D_5945a38->object(Name(), D_5822338));
     }
 
     /* the reference at +0x160 emptied by compare-and-swap before the
@@ -56,48 +58,54 @@ class Object016cde78 : public Object016b9108 /* derived name */
      * 0x1383ce6) */
     virtual ~Object016cde78()
     {
-        unknown160.clear();
+        homingHandParam.clear();
     }
 
   private:
-    Name name24;      /* +0x24 */
-    float unknown28;  /* +0x28: 0.5 from the constructor */
-    int unknown2c[6]; /* +0x2c: zeros from the constructor; not traced */
+    Name defaultName;       /* +0x24: registered "default" */
+    float paramInterpTime;  /* +0x28 */
+    int paramInterpTime_DF; /* +0x2c */
+    Float4 rootOffset;      /* +0x30 */
+    int rootOffset_DF;      /* +0x40 */
     u8 unknown44[0xc];
-    Float4 unknown50; /* +0x50: a copy of VECTOR_W */
-    int unknown60;    /* +0x60: 0 from the constructor */
+    Float4 spine; /* +0x50 */
+    int spine_DF; /* +0x60 */
     u8 unknown64[0xc];
-    Float4 unknown70; /* +0x70: a copy of VECTOR_W */
-    int unknown80;    /* +0x80: 0 from the constructor */
+    Float4 spine1; /* +0x70 */
+    int spine1_DF; /* +0x80 */
     u8 unknown84[0xc];
-    Float4 unknown90; /* +0x90: a copy of VECTOR_W */
-    int unknowna0;    /* +0xa0: 0 from the constructor */
+    Float4 spine2; /* +0x90 */
+    int spine2_DF; /* +0xa0 */
     u8 unknowna4[0xc];
-    Float4 unknownb0; /* +0xb0: a copy of VECTOR_W */
-    int unknownc0;    /* +0xc0: 0 from the constructor */
+    Float4 spine3; /* +0xb0 */
+    int spine3_DF; /* +0xc0 */
     u8 unknownc4[0xc];
-    Float4 unknownd0; /* +0xd0: zero from the constructor */
-    int unknowne0;    /* +0xe0: 0 from the constructor */
+    Float4 liftOffset; /* +0xd0 */
+    int liftOffset_DF; /* +0xe0 */
     u8 unknowne4[0xc];
-    Float4 unknownf0; /* +0xf0: a copy of VECTOR_W */
-    int unknown100;   /* +0x100: 0 from the constructor */
-    float unknown104; /* +0x104: 1 from the constructor */
-    float unknown108; /* +0x108: 0 from the constructor */
-    float unknown10c; /* +0x10c: 1 from the constructor */
-    int unknown110;   /* +0x110: 0 from the constructor */
+    Float4 liftOffsetQ;      /* +0xf0 */
+    int liftOffsetQ_DF;      /* +0x100 */
+    float attachJointScale;  /* +0x104 */
+    int attachJointScale_DF; /* +0x108 */
+    float paSpineControl;    /* +0x10c */
+    int paSpineControl_DF;   /* +0x110 */
     u8 unknown114[0xc];
-    int unknown120[7]; /* +0x120: zeros from the constructor; not traced */
-    float unknown13c;  /* +0x13c: 10 from the constructor */
-    int unknown140;    /* +0x140: 0 from the constructor */
-    float unknown144;  /* +0x144: 0.1 from the constructor */
-    int unknown148;    /* +0x148: 0 from the constructor */
-    float unknown14c;  /* +0x14c: -0.03 from the constructor */
-    int unknown150;    /* +0x150: 0 from the constructor */
-    float unknown154;  /* +0x154: 0.05 from the constructor */
-    int unknown158;    /* +0x158: 0 from the constructor */
+    Float4 handOffset;         /* +0x120 */
+    int handOffset_DF;         /* +0x130 */
+    float inertiaAffectPower;  /* +0x134 */
+    int inertiaAffectPower_DF; /* +0x138 */
+    float inertiaRecip;        /* +0x13c */
+    int inertiaRecip_DF;       /* +0x140 */
+    float inertiaLimitXZ;      /* +0x144 */
+    int inertiaLimitXZ_DF;     /* +0x148 */
+    float inertiaLimitMinusY;  /* +0x14c */
+    int inertiaLimitMinusY_DF; /* +0x150 */
+    float inertiaLimitPlusY;   /* +0x154 */
+    int inertiaLimitPlusY_DF;  /* +0x158 */
     u8 unknown15c[0x4];
-    AtomicRef0045c470<Object016b9108> unknown160; /* +0x160 */
-    int unknown168;                               /* +0x168: 0 from the constructor */
+    /* +0x160: registered "HomingHandParam" (kind 12) */
+    AtomicRef0045c470<Object016b9108> homingHandParam;
+    int paParameter_DF; /* +0x168 */
     u8 unknown16c[0x4];
 };
 

@@ -29,13 +29,6 @@ struct Object016ab4e8; /* tlg_game_object016ab4e8.h */
  * its last '/' and before "_#", and lookup3's hash of it (FUN_00c6a3b0 from
  * the state 0xdeadbeef three times, then the final mix) is kept at +0x15c.
  * self is not used. Class and method unknown. */
-// NONMATCHING: the file-name search: the base tests the first strchr before the loop (`test rax,
-// rax; je` to `mov rbx, r15`), then enters the loop at its own test with the name 0 (`xor ebx,
-// ebx; jmp` to `mov r15, rax; test r15, r15; jne`), the first test kept; the build threads that
-// test away and rotates the loop (rbx and r15 swapped from 0x534372 on). Five forms measured:
-// the loop with the name from the path, the last slash then `last ? last + 1 : path`, the name
-// from 0 then `if (name == 0)` (the base's loop entry, the final test a select), an inline
-// helper with an early return, and this if/else
 void FUN_00534330(Object016ab4e8 *, Object00534330 *target) /* derived name */
 {
     Named00534330 *object = target->unknown28;
@@ -43,14 +36,12 @@ void FUN_00534330(Object016ab4e8 *, Object00534330 *target) /* derived name */
         const char *string = D_17ac870[object->unknown210.index].string0;
         if (*string == 0)
             string = D_17ac870[object->name.index].string0;
-        const char *name = 0;
-        const char *slash = strchr(string, '/');
-        if (slash == 0) {
-            name = string;
-        } else {
-            while (slash) {
-                name = slash + 1;
-                slash = strchr(name, '/');
+        const char *name = string;
+        if (strchr(string, '/')) {
+            name = 0;
+            while (string) {
+                name = string + 1;
+                string = strchr(name, '/');
             }
         }
         char buffer[512];

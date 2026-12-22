@@ -29,3 +29,21 @@ unsigned currentHeapIndex()
 {
     return D_16dc090 ? D_16dc090->index : 0;
 }
+
+/* derived name: the calling thread's heap, set on first use to the first
+ * heap of the table */
+static inline Owner05943280 *currentHeap()
+{
+    if (!D_16dc090)
+        D_16dc090 = D_5943280[0];
+    return D_16dc090;
+}
+
+void *allocateHeapBlock(unsigned size, unsigned alignment)
+{
+    if (!size)
+        return 0;
+    if (Owner05943280 *heap = currentHeap())
+        return heap->slot4(size, alignment, 1);
+    return malloc(size);
+}

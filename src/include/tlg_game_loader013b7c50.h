@@ -1,0 +1,82 @@
+/* The loader's requests (FUN_00e96620, FUN_00e95a80, FUN_013b7c50): the
+ * object at +0xf8 of the game's member at +0x38. All names derived. */
+#ifndef TLG_GAME_LOADER013B7C50_H
+#define TLG_GAME_LOADER013B7C50_H
+
+#include "tlg_game_array01343a80.h"
+#include "tlg_game_creation.h"
+#include "tlg_game_name.h"
+#include "tlg_game_node.h"
+#include "tlg_sce_kernel.h"
+
+/* derived name: the function called when a request is done: what was found,
+ * the request's argument and the name (`mov rsi, [r14+0x10]; call [r14+8]`
+ * at 0xe964eb) */
+typedef void (*RequestDone00e96620)(void *, void *, const Name &);
+
+/* derived names: a request for the resource a name names, 0x40 bytes from
+ * operator new (0xe9663b) */
+struct Request00e96620 { /* derived name */
+
+    Request00e96620(const Name &name, RequestDone00e96620 done, void *argument, int unknown)
+        : name(name), done(done), argument(argument), unknown18(unknown), unknown1c(0)
+    {
+    }
+
+    Name name;                          /* +0x0 */
+    RequestDone00e96620 done;           /* +0x8 */
+    void *argument;                     /* +0x10 */
+    int unknown18;                      /* +0x18 */
+    int unknown1c;                      /* +0x1c */
+    Ref00503fb0<Object016b9108> object; /* +0x20: released before the request is freed (0xe95caf) */
+    Array01343a80<Ref00503fb0<Object016b9108>>
+        objects; /* +0x28: its destructor's call at 0xe95caa */
+};
+
+/* derived names: a ring queue of requests, the read and write counts taken
+ * modulo 4096 (0x8010 bytes, the loader's two at +0x38 and +0x8048) */
+struct Queue013b7c50 { /* derived name */
+
+    /* a request put in, dropped when the queue is full */
+    void push(Request00e96620 *request)
+    {
+        lock.lock();
+        if (write - read < 0x1000)
+            requests[write++ & 0xfff] = request;
+        lock.unlock();
+    }
+
+    /* what is queued, under the lock: the write count less the read count */
+    int pending()
+    {
+        lock.lock();
+        const int count = write - read;
+        lock.unlock();
+        return count;
+    }
+
+    Request00e96620 *requests[0x1000];
+    /* volatile: shared between the threads that put requests in and the
+     * loader's threads that take them out; the write count is read again
+     * after the test of it with nothing stored between (0xe9688b, 0xe968af),
+     * the read count at 0xe95c6b and 0xe95c7d */
+    volatile int read;  /* +0x8000 */
+    volatile int write; /* +0x8004 */
+    Lock059458a4 lock;  /* +0x8008 */
+};
+
+/* derived name: the loader, as far as its requests are traced */
+struct Loader013b7c50 { /* derived name */
+    u8 unknown0[0x20];
+    SceKernelSema semaphores[2]; /* +0x20: one a queue, signalled for each request (0xe968e2) */
+    int unknown30;               /* +0x30 */
+    Lock059458a4 lock;           /* +0x34: held while a request is put in */
+    Queue013b7c50 queues[2];     /* +0x38 */
+};
+
+/* derived name: a request for the resource a name names, with the function
+ * called for it (leaf_00e96620.cpp) */
+Request00e96620 *FUN_00e96620(Loader013b7c50 *loader, const Name &name, RequestDone00e96620 done,
+                              void *argument, int unknown, int second);
+
+#endif

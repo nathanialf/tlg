@@ -7,8 +7,10 @@
 #include "tlg_game_effectrenderer.h"
 #include "tlg_game_mutex.h"
 #include "tlg_game_node.h"
+#include "tlg_game_jsdevicecontext.h"
 #include "tlg_game_object016b85e0.h"
 #include "tlg_game_shared.h"
+#include "tlg_math.h"
 
 /* derived names: a node of the list at +0x298 of Object016ae630, 0x10
  * bytes: a reference and the next node. The constructor makes the first
@@ -19,6 +21,28 @@
 struct Node00814e10 {                            /* derived name */
     AtomicRef0045c470<Object016b9108> reference; /* +0x0 */
     Node00814e10 *next;                          /* +0x8 */
+};
+
+/* derived names: the constants of one electricity effect, 0x30 bytes, as
+ * FUN_00815930 fills them from the effect's settings before the buffer's
+ * update (slot 26 of the context with the buffer at +0x270 and the address of
+ * +0x240, 0x8177e0 to 0x8177f6): the colour times its intensity (0x81778c),
+ * the scaled bloom offset (0x8177a7), three words of zero (0x8177b1,
+ * 0x8177bd) and the attenuation (0x8177d9). Zero from the constructor. */
+struct ElectricityConstants { /* derived name */
+
+    ElectricityConstants()
+        : colour(0.0f, 0.0f, 0.0f, 0.0f), bloomOffset(0.0f), unknown14(0), unknown18(0),
+          unknown1c(0), attenuation(0.0f, 0.0f, 0.0f, 0.0f)
+    {
+    }
+
+    Float4A colour;      /* +0x0 */
+    float bloomOffset;   /* +0x10 */
+    int unknown14;       /* +0x14 */
+    int unknown18;       /* +0x18 */
+    int unknown1c;       /* +0x1c */
+    Float4A attenuation; /* +0x20 */
 };
 
 /* derived names: the class whose vtable is at 0x16ae630
@@ -41,7 +65,7 @@ class Object016ae630 : public EffectRenderer /* derived name */
      * (0xc55320): the members in their order, bit 2 of the flags set, then
      * the list's first node made empty and held at both ends (0x814da6 to
      * 0x814dd0) */
-    Object016ae630(const Name &name) : EffectRenderer(name), unknown240(), shared2f0(0)
+    Object016ae630(const Name &name) : EffectRenderer(name), shared2f0(0)
     {
         flags |= 4;
         tail = head = new Node00814e10();
@@ -49,9 +73,8 @@ class Object016ae630 : public EffectRenderer /* derived name */
 
     virtual ~Object016ae630();
 
-    u8 unknown240[0x30];
-    SharedRef00901550<JsUnknown> shared270; /* +0x270 */
-    u8 unknown278[0x8];
+    /* +0x240: sent to its buffer, +0x270, before each effect is drawn */
+    JsConstants<ElectricityConstants> constants240;
     Array01343a80<Ref00503fb0<Object016b9108>> references280; /* +0x280 */
     Node00814e10 *head;                                       /* +0x298 */
     Node00814e10 *tail;                                       /* +0x2a0 */

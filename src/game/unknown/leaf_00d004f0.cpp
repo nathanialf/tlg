@@ -10,8 +10,6 @@ void *FUN_00d6db10(ThreadStart00d6db10 *start);
  * argument through the game's thread entry, with the stack size, the
  * priority and the name given and a guard of 4 KiB; its start kept in the
  * array at +0x130, or deleted when the thread cannot be made (then 0) */
-// NONMATCHING: 113/115, size equal: the base reloads the name (r8, [rbp-0x50]) before the entry's
-// `lea rdx` for scePthreadCreate, this build after it; the entry typed void *(void *) gives the same
 pthread_t Object016b9d90::createThread(unsigned stackSize, void (*function)(void *argument),
                                        void *argument, int priority, const char *name)
 {

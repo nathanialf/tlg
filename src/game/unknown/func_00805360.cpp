@@ -131,7 +131,7 @@ Object016ae1c0::Object016ae1c0(const Name &name)
     : Object016b85e0(name), table260(0), name268(D_5819a00), unknown274(5), unknown278(0),
       unknown2d0(0.0f, 0.0f, 0.0f, 0.0f), unknown2e0(0.0f, 0.0f, 0.0f, 0.0f),
       unknown2f0(Float4Data(reinterpret_cast<const Float4Data &>(VECTOR_W))), unknown31c(7),
-      step320(0), unknown328(0), unknown3c0(0), flags3c4(0), flags3c8(0), unknown3d0(0),
+      step320(0), unknown328(0), time3c0(0.0f), flags3c4(0), flags3c8(0), unknown3d0(0),
       unknown408(1), unknown40c(0), unknown410(0), unknown414(0), unknown41c(0), unknown420(0),
       unknown430(-1.0f), unknown434(0), unknown438(0)
 {

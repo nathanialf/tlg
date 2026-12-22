@@ -2,6 +2,61 @@
 #include "tlg_game_object00eb2af0.h"
 #include "tlg_game_object016b85e0.h"
 
+/* derived names: a node's position and rotation as Havok takes them: w 0, and
+ * unit length; given by value (each is bound to its call from a slot of its
+ * own, -0x80 and -0x90 in FUN_00eb34d0) */
+static inline Vec4 havokPosition(const Object016b85e0 *node) /* derived name */
+{
+    return loadXYZ_0(&node->unknown120.x);
+}
+
+static inline hkQuaternion havokRotation(const Object016b85e0 *node) /* derived name */
+{
+    hkQuaternion rotation;
+    rotation.vec = loadUnaligned4(&node->unknown140.x);
+    rotation.normalize();
+    return rotation;
+}
+
+/* derived name: slot 4 of the vtable at 0x16be950: under the record's lock,
+ * with the count at +0x30 zero, the first world's body put at the node's
+ * position (+0x120, w 0) and orientation (+0x140, normalized) and stopped
+ * (both velocities zero), and three of its flags set by the component's
+ * "volumeFlags": 0x10 without bit 3, 0x40 with bit 0, 0x80 with bit 1. Then
+ * the second world's id is cleared */
+// NONMATCHING: 637 bytes for 643 (round 2188E, two compiles, D_14b4360 and D_14b4390 taken as the library's
+// objects, which every reference of the base shows: config/modules.base.txt has them in the game's run):
+// (1) the base loads D_14b4390 before the first call and keeps it in the frame (0xeb35d2 to 0xeb35f2), as if
+// the rotation had been worked out there too and dropped; (2) each flag is in edx before its branch
+// (0xeb36a8, 0xeb36d1, 0xeb36fa), here in both arms; the registers of the object and the node follow
+void Object016be950::slot4()
+{
+    Record00eb2af0 *record = record28;
+    record->lock.lock();
+    if (unknown30 == 0) {
+        const CharacterBodyExt *ext = static_cast<CharacterBodyExt *>(ext20);
+        const Object016b85e0 *node = ext->node;
+        hknpWorld *world = record->world;
+        world->FUN_0005d130(bodyIds[0].value, havokPosition(node), 0);
+        world->FUN_0005d330(bodyIds[0].value, havokRotation(node), 0, 0);
+        world->FUN_0005dc50(bodyIds[0].value, D_14b2060[2], D_14b2060[2]);
+        if (!(ext->volumeFlags & 8))
+            world->FUN_000601e0(bodyIds[0], 0x10, 0);
+        else
+            world->FUN_00060310(bodyIds[0], 0x10, 0);
+        if (!(ext->volumeFlags & 1))
+            world->FUN_00060310(bodyIds[0], 0x40, 0);
+        else
+            world->FUN_000601e0(bodyIds[0], 0x40, 0);
+        if (!(ext->volumeFlags & 2))
+            world->FUN_00060310(bodyIds[0], 0x80, 0);
+        else
+            world->FUN_000601e0(bodyIds[0], 0x80, 0);
+    }
+    unknown38 = 0;
+    record->lock.unlock();
+}
+
 /* derived name: slot 8 of the vtable at 0x16be950: 1 at once for an
  * argument whose int at +0x8 is set; 0 when the argument's index is below
  * the count at +0x30 or its body is not valid in the index's world and in
@@ -10,19 +65,6 @@
  * "angularVelocity" (w 1); for a later index the body is given the
  * transform of the component's node (its position at +0x120, w 0, and its
  * rotation at +0x140, normalized); 1. */
-// NONMATCHING: 47/97 single-unit at 437 bytes of 446 (round 1684E, 3 compiles and 1 diagnostic): the
-// body is the base's; two things are left. (1) The frame: the base keeps the transform in a slot of its
-// own BELOW the two velocities (0x70 bytes: -0x40 velocity and orientation, -0x50 angular velocity,
-// -0x90 transform); a scoped local shares the velocity's slot (0x60 bytes, this form), one declared
-// before the arms comes first in the frame. So the transform is a TEMPORARY made in the second arm (no
-// lifetime, allocated after the velocities): a transform built by value from the node's rotation and
-// position and bound to the call (Havok's setBodyTransform takes a const reference; the tree declares
-// FUN_0005d6b0 with a pointer). Diagnostic, not kept (scratch e1684/leaf_00eb3aa0.cpp.temporary: a
-// unit-local inline function returning the transform, bound to a const reference): the frame and every
-// instruction the base's but (2): the two constants of normalize() read through `lea reg, [rip + D]`,
-// which the matched row FUN_00ea0a90 differs by in the same way outside the whole module (they are
-// the library's objects there). A ruling is needed on where the by-value transform lives (a
-// constructor of hkTransform, or a function of the game's), and on the downcast of ext20.
 int Object016be950::isValid(const Argument00eb2af0 *argument) const
 {
     if (argument->unknown8 != 0)
@@ -46,13 +88,7 @@ int Object016be950::isValid(const Argument00eb2af0 *argument) const
         ext->angularVelocity.set(component<0>(angularVelocity), component<1>(angularVelocity),
                                  component<2>(angularVelocity), 1.0f);
     } else {
-        const Object016b85e0 *node = ext->node;
-        hkTransform transform;
-        transform.translation = loadXYZ_0(&node->unknown120.x);
-        hkQuaternion orientation;
-        orientation.vec = loadUnaligned4(&node->unknown140.x);
-        orientation.normalize();
-        transform.rotation.FUN_0000bd30(orientation);
+        const hkTransform &transform = nodeTransform(ext->node);
         FUN_0005d6b0(&world, bodyId, &transform, 0);
     }
     return 1;

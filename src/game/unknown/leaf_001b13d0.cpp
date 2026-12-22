@@ -42,14 +42,12 @@ static inline HashedString popString(lua_State *state)
     if (!indexToHksObjectUnchecked(state, -1, &value)) {
         const int type = value->type & 0xf;
         if (type == 3 || type == 4) {
-            HashedString string;
-            FUN_00e81bd0(&string, state, -1);
+            HashedString string(state, -1);
             pop(state, 1);
             return string;
         }
     }
-    const HashedString empty = {"", 0, 0, 1};
-    return empty;
+    return HashedString();
 }
 
 /* the script C function "InitLedgeBits" (FUN_001bd010 registers it): unless

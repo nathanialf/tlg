@@ -13,6 +13,12 @@ class Follower01441fd0 /* derived name */
   public:
     virtual void reset();
 
+    /* derived name: whether the target is taken at once */
+    bool immediate() const
+    {
+        return rate < 0.0f || threshold < 0.0f;
+    }
+
     void FUN_01441fd0(float target, float step);
 
     float blend;        /* +0x8: the weight of the new velocity, one when settled */
@@ -30,22 +36,12 @@ class Follower01441fd0 /* derived name */
 
 /* FUN_01441fd0: the value moved toward the target for a step
  * of time (FUN_0143f480 calls it last, FUN_0114f910 too) */
-// NONMATCHING: 271 vs 275 bytes, two rank-order classes only: the base tests the weight
-// before the speed, the constant 0.99999 in a register as ucomiss's first operand (`vmovss
-// xmm7, [k]; vucomiss xmm7, xmm4; jae`), and adds the step's growth as `vaddss xmm1, xmm4,
-// xmm1`; here the speed test comes first, the constant folded (`vucomiss xmm4, [k]; jbe`),
-// and the add's operands swapped, whatever the source order of either (both orders
-// compiled; Reassociate's ranks are the lead). Round 1470S (1 compile): `weight = blend` read at
-// the entry puts the weight test first (its rank below the speed test's) but loses the base's
-// `vmovss xmm7, [k]; vucomiss xmm7, xmm4; jae`: that form is TranslateX86CC's flip of a compare
-// whose left side is a load in the same block (X86ISelLowering.cpp 3853), so the base loads blend
-// in the test's block and still tests it first: the `and` is formed after stage 1's Reassociate.
 void Follower01441fd0::FUN_01441fd0(float target, float step)
 {
     const float current = value;
     float toTarget = (target - current) / step;
     speed = fabsf(toTarget);
-    if (rate < 0.0f || threshold < 0.0f) {
+    if (immediate()) {
         value = target;
         if (bounded)
             value = clampTo(value, low, high);
@@ -53,22 +49,20 @@ void Follower01441fd0::FUN_01441fd0(float target, float step)
         blend = 1.0f;
         return;
     }
-    float weight = blend;
-    if (0.99999f < weight && threshold < speed) {
-        weight = step * blendRate;
-        blend = weight;
+    if (blend > 0.99999f && threshold < speed) {
+        blend = step * blendRate;
         lastVelocity = velocity;
     }
-    if (weight >= 1.0f) {
+    if (blend >= 0.99999f) {
         value = target;
-        weight = 1.0f;
+        velocity = toTarget;
+        blend = 1.0f;
     } else {
-        toTarget = (1.0f - weight) * lastVelocity + weight * toTarget;
+        toTarget = (1.0f - blend) * lastVelocity + blend * toTarget;
         value = toTarget * step + current;
-        weight = weight + step * blendRate;
+        velocity = toTarget;
+        blend += step * blendRate;
     }
-    velocity = toTarget;
-    blend = weight;
     if (bounded)
         value = clampTo(value, low, high);
 }

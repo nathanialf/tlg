@@ -4,6 +4,7 @@
 #ifndef TLG_GAME_OBJECT003319F0_H
 #define TLG_GAME_OBJECT003319F0_H
 
+#include "tlg_game_fieldvector.h"
 #include "tlg_game_array.h"
 #include "tlg_game_joints0148a5e0.h"
 #include "tlg_game_links00aabe40.h"
@@ -50,7 +51,7 @@ struct Object003319f0 /* derived name */
     u8 unknown30[0x18];
     int kind48; /* +0x48: which of the world's five tables FUN_004070b0 reads */
     u8 unknown4c[0x4];
-    Float4A position; /* +0x50 */
+    FieldVector position; /* +0x50: copied aligned by FUN_0032f430 (0x32f4c0) */
     u8 unknown60[0x60];
     Skeleton0148a5e0 skeleton; /* +0xc0 */
     u8 unknownc8[0x10];

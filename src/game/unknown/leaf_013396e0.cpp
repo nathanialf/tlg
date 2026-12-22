@@ -9,14 +9,6 @@
  * is set, then each animated component held for its turn and handed the
  * step time through slot 10 while its +0x30 is set; the time read before
  * the sleep (0x1338c17), the array's ends once (`lea r12, [r15+rax*8]`) */
-// NONMATCHING: 116/168 in a mini with func_00503fb0.cpp, 657 bytes as the base. The base
-// tests the held component for null again before its release (`test rbx, rbx; je` at
-// 0x1338cff) after `cmp dword [rbx+0x30], 0` and the slot's call through it; the build's
-// stage 1 folds that test: Jump Threading, LazyValueInfo taking the pointer non-null in the
-// blocks that load through it (with the loop's reference a copy, Early CSE merges the two
-// tests first). FUN_01338dc0 keeps the same test after the same field (0x1338ff8, 0x1339206);
-// no function of the base was found that folds a held reference's release test this way.
-// Then the lock's retry orders `xor eax, eax` before the lock's reload (0x1338bff).
 void Object016c6580::slot5()
 {
     Owner01336680 *owner = D_57c9390->viewOwner();
@@ -25,10 +17,9 @@ void Object016c6580::slot5()
     const float time = owner->time24;
     if (delay != 0)
         sleepMicroseconds(delay * 1000);
-    for (Anim01338b20 *component : owner->anims58) {
-        Ref00503fb0<Anim01338b20> held(component);
-        if (component->unknown30)
-            component->slot10(time);
+    for (Ref00503fb0<Anim01338b20> component : owner->anims58) {
+        if (component.get()->unknown30)
+            component.get()->slot10(time);
     }
     owner->lock38.unlock();
 }

@@ -21,13 +21,8 @@ struct Holder00c8b1f0 {                         /* derived name */
     int unknown10;                              /* +0x10 */
 };
 
-/* derived name: the class of the value given, over the holder's (the value
- * compared first, `cmp rdi, rbx`); not traced */
-class Value00c8b1f0 : public Object016b9108 /* derived name */
-{
-};
-
-/* derived name: the request's callback (leaf_00c8b1f0.cpp) */
-void FUN_00c8b1f0(Value00c8b1f0 *value, Holder00c8b1f0 *holder);
+/* derived name: the request's callback (leaf_00c8b1f0.cpp), called by the
+ * loader (RequestDone00e96620): what was loaded, the request, the name */
+void FUN_00c8b1f0(void *value, void *argument, const Name &name);
 
 #endif

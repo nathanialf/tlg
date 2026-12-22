@@ -5,6 +5,23 @@
 extern const Type00503fb0 *D_5814678;
 extern const Type00503fb0 *D_5814e08;
 
+static inline Float4A conjugate(const Float4A &q) /* derived name */
+{
+    return Float4A(-q.x, -q.y, -q.z, q.w);
+}
+
+/* derived name: a rotation made unit length, or none (0, 0, 0, 1) when it is
+ * shorter than the epsilon (as leaf_00764ff0.cpp's) */
+static inline Float4A normalized(const Float4A &q) /* derived name */
+{
+    const float lengthSquared = q.x * q.x + q.y * q.y + q.z * q.z + q.w * q.w;
+    if (lengthSquared > 1e-10f) {
+        const float scale = 1.0f / sqrtf(lengthSquared);
+        return Float4A(q.x * scale, q.y * scale, q.z * scale, q.w * scale);
+    }
+    return Float4A(0.0f, 0.0f, 0.0f, 1.0f);
+}
+
 /* derived names: the body turned about x toward the mover's tilt: a tilt
  * no larger than the target's dead zone is none, the rest clamped to
  * [-1, 1] and taken as the sine of the angle (degrees), the angle held to
@@ -12,9 +29,6 @@ extern const Type00503fb0 *D_5814e08;
  * and applied to the body's (rotateBy). Only while the mover's +0x1b4 is
  * above the dead zone; returns 1 without a mover, a target or its limits,
  * else 0. */
-// NONMATCHING: 85/173 in the module, 720 bytes against 751: from the return's 1 on (the base
-// sets it in r14 before the slot's read, as FUN_005a4e70 does), and the link inlines
-// FUN_00206950 (one signature: leaf_00208b90.cpp's open class) where the base calls it
 int FUN_0059d4e0(void *vm, const CallArguments583950 *arguments) /* derived name */
 {
     Stacks00c09610 *self = static_cast<Stacks00c09610 *>(vm);
@@ -22,28 +36,19 @@ int FUN_0059d4e0(void *vm, const CallArguments583950 *arguments) /* derived name
     const float step = self->step;
     Body0059d4e0 *body = self->body;
     Mover0059d4e0 *mover = static_cast<Mover0059d4e0 *>(node->component(D_5814678));
-    Target0059d4e0 *target = body->currentTarget().get();
+    Target0059d4e0 *target = body->currentTarget();
     Limits0059d4e0 *limits = target ? target->firstLimits() : 0;
     if (!mover || !limits)
         return 1;
-    if (!(mover->unknown1b4 > limits->deadZone))
+    const float deadZone = limits->deadZone;
+    if (!(mover->unknown1b4 > deadZone))
         return 0;
-    float sine = fabsf(mover->tilt) > limits->deadZone ? mover->tilt : 0.0f;
+    float sine = fabsf(mover->tilt) > deadZone ? mover->tilt : 0.0f;
     sine = sine < -1.0f ? -1.0f : (sine < 1.0f ? sine : 1.0f);
     float angle = asinf(sine) * 57.29577f;
     const float rate = step * limits->turnRate;
     angle = angle < -rate ? -rate : (angle < rate ? angle : rate);
-    Object00206a90 turn;
-    FUN_00206950(&turn, 1.0f, 0.0f, 0.0f, angle);
-    const Float4A &q = turn.rotation;
-    const float lengthSquared = q.x * q.x + q.y * q.y + q.z * q.z + q.w * q.w;
-    Float4A by;
-    if (lengthSquared > 1e-10f) {
-        const float scale = 1.0f / sqrtf(lengthSquared);
-        by = Float4A(q.x * scale, q.y * scale, q.z * scale, q.w * scale);
-    } else {
-        by = Float4A(0.0f, 0.0f, 0.0f, 1.0f);
-    }
+    const Float4A by = normalized(Object00206a90(1.0f, 0.0f, 0.0f, angle).rotation);
     rotateBy(body->rotation, by);
     return 0;
 }
@@ -53,10 +58,12 @@ int FUN_0059d4e0(void *vm, const CallArguments583950 *arguments) /* derived name
  * speed) over the step and the target's +0x74; returns 1 without a mover
  * of the type at 0x5814e08 with +0x14d8 set, a target or its limits, or
  * for a normal near the vertical, else 0. */
-// NONMATCHING: 23/133 in the module, 566 bytes against 571: the base keeps the return value in
-// eax, set after the limits' lookup (four callee-saved registers, no r13), and keeps the lookup's
-// null paths apart (`xor ecx, ecx` twice, the target tested again after the reference's release)
-// where the build threads them; the base's height test survives (`vucomiss; jb`)
+// NONMATCHING: 23/133, 575 bytes against 571 in a mini with body0059d4e0_currenttarget.cpp: the
+// lookup of the target is the base's (FUN_005a4e70's). Left: the base keeps the limits' null ways
+// joined (`xor ecx, ecx` before the target's test and before the count's) and tests the slider,
+// the limits and the flag in turn after them, with the 1 set at 0x5a4c3f; the build's last jump
+// threading sends the null ways straight to the return (as the base itself does in FUN_005a6110,
+// whose gate is the slider and the limits alone)
 int FUN_005a4b00(void *vm, const CallArguments583950 *arguments) /* derived name */
 {
     Stacks00c09610 *self = static_cast<Stacks00c09610 *>(vm);
@@ -64,7 +71,7 @@ int FUN_005a4b00(void *vm, const CallArguments583950 *arguments) /* derived name
     const float step = self->step;
     Body0059d4e0 *body = self->body;
     Slider0059d4e0 *slider = static_cast<Slider0059d4e0 *>(node->component(D_5814e08));
-    Target0059d4e0 *target = body->currentTarget().get();
+    Target0059d4e0 *target = body->currentTarget();
     Limits0059d4e0 *limits = target ? target->firstLimits() : 0;
     if (!slider || !limits || !slider->unknown14d8)
         return 1;
@@ -84,11 +91,6 @@ int FUN_005a4b00(void *vm, const CallArguments583950 *arguments) /* derived name
 /* derived names: the body moved by the mover's velocity over the step while
  * the mover's +0x1b4 is above the target's +0x48; returns 1 without a mover,
  * a target or its limits, else 0. */
-// NONMATCHING: 105/107 aligned, 446 bytes against 455: the temporary reference's two residuals
-// (FUN_00a8d620's): the count read after the raise through the raise's address (`cmp [rbx]`,
-// the base `cmp [r12+8]`), and the target's null test after the release folded (the base keeps
-// `test r12, r12; je` at 0x5a4f93). The move is the base's (a Vector0077bac0 sum: the three
-// products, the three sums, then the three stores)
 int FUN_005a4e70(void *vm, const CallArguments583950 *arguments) /* derived name */
 {
     Stacks00c09610 *self = static_cast<Stacks00c09610 *>(vm);
@@ -96,7 +98,7 @@ int FUN_005a4e70(void *vm, const CallArguments583950 *arguments) /* derived name
     const float step = self->step;
     Body0059d4e0 *body = self->body;
     Mover0059d4e0 *mover = static_cast<Mover0059d4e0 *>(node->component(D_5814678));
-    Target0059d4e0 *target = body->currentTarget().get();
+    Target0059d4e0 *target = body->currentTarget();
     Limits0059d4e0 *limits = target ? target->firstLimits() : 0;
     if (!mover || !limits)
         return 1;
@@ -111,8 +113,8 @@ int FUN_005a4e70(void *vm, const CallArguments583950 *arguments) /* derived name
  * body's rotation, the slope taken back through that rotation and flattened
  * to x and z (its sign by the argument's node's +0x48), the arc's angle held
  * to the target's +0x58 over the step; the same gates as FUN_005a4b00. */
-// NONMATCHING: first draft, 1080 bytes against 1095 single-unit; in the module (1360) the link inlines
-// FUN_00208b90, FUN_01343bb0 and FUN_00206950 (one signature each: their open class) where the base calls them
+// NONMATCHING: 1125 bytes against 1095 in the same mini: FUN_005a4b00's gate; the slots, the arc's
+// copy and the turn's are the base's (FUN_005a6110's, equal)
 int FUN_005a5b90(void *vm, const CallArguments583950 *arguments) /* derived name */
 {
     Stacks00c09610 *self = static_cast<Stacks00c09610 *>(vm);
@@ -121,37 +123,34 @@ int FUN_005a5b90(void *vm, const CallArguments583950 *arguments) /* derived name
     const float step = self->step;
     Body0059d4e0 *body = self->body;
     Slider0059d4e0 *slider = static_cast<Slider0059d4e0 *>(node->component(D_5814e08));
-    Target0059d4e0 *target = body->currentTarget().get();
+    Target0059d4e0 *target = body->currentTarget();
     Limits0059d4e0 *limits = target ? target->firstLimits() : 0;
     if (!slider || !limits || !slider->unknown14d8)
         return 1;
-    const float height = fabsf(slider->normal[1]);
+    const float normalY = slider->normal[1];
+    const float height = normalY < 0.0f ? -normalY : normalY;
     if (!(height >= 0.0f && height < 0.99999f))
         return 1;
     const Float4A top = self->topRotation();
-    const Float4A nodeRotation = node->unknown140;
-    Float4A turned;
-    FUN_013439c0(&turned, &nodeRotation, &top);
-    Float4A world;
-    FUN_013439c0(&world, &turned, &body->rotation);
+    const Float4Data &lanes = node->unknown140;
+    const Float4A nodeRotation(lanes.x, lanes.y, lanes.z, lanes.w);
+    const Float4A world = product(product(nodeRotation, top), body->rotation);
     const float x = slider->normal[0];
     const float y = slider->normal[1];
     const float z = slider->normal[2];
     const Float4A slope(y * -x, z * z + x * x, -(z * y), 0.0f);
-    const Float4A inverse(-world.x, -world.y, -world.z, world.w);
     Float4A local;
-    FUN_01343bb0(&local, slope, inverse);
+    FUN_01343bb0(&local, slope, conjugate(world));
     const float scale = 1.0f / sqrtf(local.z * local.z + local.x * local.x);
     const float sign = argument->unknown48 ? -1.0f : 1.0f;
-    Object0020d4b0 arc;
-    FUN_00208b90(&arc, 0.0f, 0.0f, 1.0f, local.x * scale * sign, 0.0f, local.z * scale * sign);
-    const Float4A rotation(arc.rotation);
+    Object00206a90 turn(
+        Object0020d4b0(0.0f, 0.0f, 1.0f, local.x * scale * sign, 0.0f, local.z * scale * sign)
+            .rotation);
     Float4A axis;
-    float angle = FUN_0134bb20(rotation, axis);
+    float angle = FUN_0134bb20(turn.rotation, axis);
     const float rate = step * limits->unknown58;
     angle = angle < -rate ? -rate : (angle < rate ? angle : rate);
-    Object00206a90 turn;
-    FUN_00206950(&turn, axis.x, axis.y, axis.z, angle);
+    turn.set(axis.x, axis.y, axis.z, angle);
     rotateBy(body->rotation, turn.rotation);
     return 0;
 }
@@ -161,7 +160,9 @@ int FUN_005a5b90(void *vm, const CallArguments583950 *arguments) /* derived name
  * rotations and by the body's rotation), the arc's angle held to the
  * target's +0x58 over the step; returns 1 without a mover of the type at
  * 0x5814e08, a target or its limits, else 0. */
-// NONMATCHING: first draft, 1237 bytes against 861: as FUN_005a5b90
+// NONMATCHING: equal (185 instructions, 861 bytes) in a mini with FUN_005a4e70's copy and the
+// callees but FUN_01343bb0; with that draft's body in the mini the link takes it in line (1009 bytes) where the base
+// calls it: FUN_01343bb0's open class (leaf_01343bb0.cpp), the one thing left
 int FUN_005a6110(void *vm, const CallArguments583950 *arguments) /* derived name */
 {
     Stacks00c09610 *self = static_cast<Stacks00c09610 *>(vm);
@@ -169,28 +170,22 @@ int FUN_005a6110(void *vm, const CallArguments583950 *arguments) /* derived name
     const float step = self->step;
     Body0059d4e0 *body = self->body;
     Slider0059d4e0 *slider = static_cast<Slider0059d4e0 *>(node->component(D_5814e08));
-    Target0059d4e0 *target = body->currentTarget().get();
+    Target0059d4e0 *target = body->currentTarget();
     Limits0059d4e0 *limits = target ? target->firstLimits() : 0;
     if (!slider || !limits)
         return 1;
     const Float4A top = self->topRotation();
-    const Float4A nodeRotation = node->unknown140;
-    Float4A turned;
-    FUN_013439c0(&turned, &nodeRotation, &top);
-    Float4A world;
-    FUN_013439c0(&world, &turned, &body->rotation);
-    const Float4A inverse(-world.x, -world.y, -world.z, world.w);
+    const Float4Data &lanes = node->unknown140;
+    const Float4A nodeRotation(lanes.x, lanes.y, lanes.z, lanes.w);
+    const Float4A world = product(product(nodeRotation, top), body->rotation);
     Float4A local;
-    FUN_01343bb0(&local, slider->up, inverse);
-    Object0020d4b0 arc;
-    FUN_00208b90(&arc, 0.0f, 0.0f, 1.0f, local.x, local.y, local.z);
-    const Float4A rotation(arc.rotation);
+    FUN_01343bb0(&local, slider->up, conjugate(world));
+    Object00206a90 turn(Object0020d4b0(0.0f, 0.0f, 1.0f, local.x, local.y, local.z).rotation);
     Float4A axis;
-    float angle = FUN_0134bb20(rotation, axis);
+    float angle = FUN_0134bb20(turn.rotation, axis);
     const float rate = step * limits->unknown58;
     angle = angle < -rate ? -rate : (angle < rate ? angle : rate);
-    Object00206a90 turn;
-    FUN_00206950(&turn, axis.x, axis.y, axis.z, angle);
+    turn.set(axis.x, axis.y, axis.z, angle);
     rotateBy(body->rotation, turn.rotation);
     return 0;
 }

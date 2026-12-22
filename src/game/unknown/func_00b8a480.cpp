@@ -1,4 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_object016d0228.h"
 #include "tlg_types.h"
 
 #include "tlg_game_assert.h"
@@ -48,7 +49,8 @@ class Renderer00b8a480 /* derived name */
 extern u64 D_5946da0, D_5946db0, D_5946d98, D_5946da8;
 extern u32 D_5948904;
 extern void (*D_5adac90)(void *);
-extern u8 D_5835fc0[], D_5835fd0[];
+extern Object016d0228 D_5835fc0; /* derived name: the renderer's owner */
+extern u8 D_5835fd0[];
 void FUN_00b98790(void *);          /* derived name */
 void *FUN_00b98890(void *argument); /* derived name: the render thread's entry */
 void FUN_00bbc0d0(Renderer00b8a480 *renderer);
@@ -99,7 +101,7 @@ Renderer00b8a480 *CreateDevice()
     renderer->desc.m_onionMemorySize = D_5946da8;
     renderer->callback = FUN_00b98790;
     renderer->priority = 0x100;
-    renderer->owner = D_5835fc0;
+    renderer->owner = &D_5835fc0;
     D_5adac90 = FUN_00b98790;
 
     JsDeviceDesc00b8a480 desc = renderer->desc;

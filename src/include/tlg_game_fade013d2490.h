@@ -111,7 +111,10 @@ struct FadeSkeletonData013ce050 { /* derived name */
     u8 unknown150[0xe8];
     FadeBone013ce050 **bones; /* +0x238: one per pose */
     u8 unknown240[0x10];
-    const RestPose013fc8f0 *restPoses; /* +0x250: 0x40 bytes per pose (FUN_013fc8f0) */
+    /* +0x250: 0x40 bytes per pose (FUN_013fc8f0), an array as the bones 0x18
+     * before it: the skeleton's data is loaded before the index is widened
+     * (FUN_01459de0: the index in rbx from 0x1459e46) */
+    Array05943280<RestPose013fc8f0> restPoses;
 };
 
 struct ParamElementSet013f9ca0; /* derived name (tlg_game_fadeparam013f9ca0.h) */
@@ -241,7 +244,9 @@ class FadeSource00f6b880 : public FadeSourceBase00f6b880, public FadeHold00f6b88
     float unknown5c8; /* +0x5c8: handed to slot 7 by FUN_00f6b4a0 */
     u8 unknown5cc[0x114];
     int unknown6e0; /* +0x6e0: handed to slot 7 by FUN_00f6b4a0 */
-    u8 unknown6e4[0x1618];
+    u8 unknown6e4[0x75c];
+    float unknowne40; /* +0xe40: half and half a fade's weight (FUN_00f69fe0) */
+    u8 unknowne44[0xeb8];
     int unknown1cfc; /* +0x1cfc: nonzero, FUN_00f66cb0's weight is 1 */
 };
 
@@ -315,12 +320,16 @@ struct FadeModelBase013d4610 { /* derived name */
 };
 
 struct FadeModel013d4610 : FadeModelBase013d4610 { /* derived name */
-    u8 unknown1c0[0x4];
-    /* +0x1c4: the word of the fading states of func_01025ef0.cpp and
-     * func_012766f0.cpp, its address kept at the state's +0x50 (FUN_013f18d0,
-     * FUN_014836d0) */
-    u32 unknown1c4;
-    u8 unknown1c8[0x1c];
+    /* +0x1c0 to +0x1cc: two weights, each with the most degrees it may turn
+     * (FUN_01447490 reads the four as floats, 0x14477a6, 0x1447c2b and
+     * 0x1447d3b). +0x1c4 is also the word of the fading states of
+     * func_01025ef0.cpp and func_012766f0.cpp, its address kept at the
+     * state's +0x50 (FUN_013f18d0, FUN_014836d0) */
+    float unknown1c0;
+    float unknown1c4;
+    float unknown1c8;
+    float unknown1cc;
+    u8 unknown1d0[0x14];
     /* +0x1e4: one word per fading state of func_01000ba0.cpp, each keeping
      * its word's address at its +0x50 (0xff688c: +0x1e4, 0xff879c: +0x1e8,
      * 0xffde8f: +0x1ec) */

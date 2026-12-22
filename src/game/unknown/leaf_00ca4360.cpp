@@ -1,11 +1,12 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
-#include "tlg_game_node.h"
+#include "tlg_game_kindcollect.h"
 
-/* derived names: sets the counted reference at +0x88 of the object to
- * another object, by compare-and-swap. The owner and the referenced object's
- * class are not traced. */
-struct Object00ca4360 { /* derived name */
-    u8 unknown0[0x88];
+/* derived names: a component of the type D_5948180, as far as the counted
+ * reference at +0x88; not traced past it */
+class Object00ca4360 : public Object01343880 /* derived name */
+{
+  public:
+    u8 unknown38[0x88 - 0x38];
     AtomicRef0045c470<Object016b9108> unknown88; /* +0x88 */
 };
 
@@ -15,10 +16,10 @@ class Value00ca4360 : public Object016b9108 /* derived name */
 {
 };
 
-/* OPEN (FINISHING rule 6): its callers declare it under another signature; with one signature
- * the link inlines it into 0 rowed callers where the base calls it (round 513D: not measured;
- * the declared parameters cannot be cast to the definition's, so the link's call stays indirect) */
-void FUN_00ca4360(Object00ca4360 *self, Value00ca4360 *value) /* derived name */
+/* derived name: a callback FUN_00caf450 and FUN_008f5570 hand to
+ * FUN_01370670 with the object to set: the component's reference at +0x88 set
+ * to it, by compare-and-swap */
+void FUN_00ca4360(Object01343880 *component, void *context)
 {
-    self->unknown88.set(value);
+    static_cast<Object00ca4360 *>(component)->unknown88.set(static_cast<Value00ca4360 *>(context));
 }

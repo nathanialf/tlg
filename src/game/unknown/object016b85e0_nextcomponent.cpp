@@ -1,5 +1,21 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_array01343a80.h"
+#include "tlg_game_gameobjectext.h"
+#include "tlg_game_name.h"
+#include "tlg_game_node.h"
+#include "tlg_game_object01388080.h"
 #include "tlg_game_object016b85e0.h"
+
+extern Type00503fb0 *D_581b510; /* derived name: GameObjectExt's type */
+
+/* the search of tlg_game_object016b85e0.h, no address of its own either */
+Object01343880 *Object016b85e0::component(const Type00503fb0 *type)
+{
+    lockRead();
+    Object01343880 *found = componentLocked(type);
+    unlockRead();
+    return found;
+}
 
 /* the scan of tlg_game_object016b85e0.h. It has no address of its own: the
  * link inlines it at every call; out of line, `next` escapes in its caller,
@@ -18,4 +34,31 @@ Object01343880 *Object016b85e0::nextComponent(const Type00503fb0 *type, unsigned
     }
     unlockRead();
     return found;
+}
+
+/* derived names: in the tree under `node`, each node's first component of
+ * the type D_581b510 points to ("GameObjectExt") named `name` appended to
+ * `found` (a reference to it); the children are walked under the world's
+ * reader lock */
+void FUN_0075d2f0(Object016b85e0 *node, const Name &name,
+                  RefArray0134f620<GameObjectExt> *found) /* derived name */
+{
+    if (node) {
+        unsigned next = 0;
+        for (GameObjectExt *component =
+                 static_cast<GameObjectExt *>(node->nextComponent(D_581b510, next));
+             component;
+             component = static_cast<GameObjectExt *>(node->nextComponent(D_581b510, next))) {
+            if (component->name == name) {
+                found->push(Ref00503fb0<Object016b9108>(component));
+                break;
+            }
+        }
+    }
+    D_5938c40->world->lockRead();
+    for (const Ref00503fb0<Object016b9108> *child = node->children.begin(),
+                                           *end = child + node->children.size();
+         child != end; ++child)
+        FUN_0075d2f0(static_cast<Object016b85e0 *>(child->get()), name, found);
+    D_5938c40->world->unlockRead();
 }

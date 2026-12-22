@@ -11,15 +11,16 @@ HksObject FUN_00dbbc10(lua_State *s, HksObject object, HksObject key, void *unkn
 /* derived names: the metamethod of an event that a metatable gives: a
  * structure's (the low bit set) through FUN_00dc74e0, a table's under the
  * global's name of the event */
-static inline HksObject metamethod(lua_State *s, const u64 metatable, int event)
+static inline HksObject metamethod(lua_State *s, const void *metatable, int event)
 {
     HksObject method;
-    if (metatable & 1)
-        method =
-            FUN_00dc74e0(s->global, reinterpret_cast<const HksStruct *>(metatable & ~1ull), event);
-    else
-        method =
-            getKey(reinterpret_cast<const HksTable *>(metatable), s->global->unknown208[event]);
+    const u64 word = reinterpret_cast<u64>(metatable);
+    if (word & 1) {
+        const HksStruct *structure = reinterpret_cast<const HksStruct *>(word & ~1ull);
+        method = FUN_00dc74e0(s->global, structure, event);
+    } else {
+        method = getKey(static_cast<const HksTable *>(metatable), s->global->unknown208[event]);
+    }
     return method;
 }
 
@@ -32,7 +33,7 @@ HksObject FUN_00dc7cd0(lua_State *s, HksObject object, HksObject key, void *unkn
     HksObject result;
     result.type = 0;
     result.value.pointer = 0;
-    if (const u64 metatable = reinterpret_cast<u64>(object.value.table->metatable)) {
+    if (const void *metatable = object.value.table->metatable) {
         const HksObject method = metamethod(s, metatable, 1);
         if (method.type & 0xf)
             result = FUN_00dbbc10(s, object, key, unknown, method, depth);
@@ -46,7 +47,7 @@ HksObject FUN_00dc7e50(lua_State *s, HksObject object, HksObject key, void *unkn
     HksObject result;
     result.type = 0;
     result.value.pointer = 0;
-    if (const u64 metatable = reinterpret_cast<u64>(object.value.structure->metatable)) {
+    if (const void *metatable = object.value.structure->metatable) {
         const HksObject method = metamethod(s, metatable, 1);
         if (method.type & 0xf)
             result = FUN_00dbbc10(s, object, key, unknown, method, depth);
@@ -83,36 +84,31 @@ inline const char *hksi_lua_typename(lua_State *s, int tp)
  * userdata's or a structure's own metatable (FUN_00d96dd0's order), else the one the registry
  * keeps for the value's type (a structure's word marked by its low bit);
  * "attempt to index a %s value" without a metatable or a method */
-// NONMATCHING: 808 bytes for 814, single-unit (round 1338E, 3 compiles): the checks in FUN_00d96dd0's
-// order give the base's 12, 7, 5, the registry's metatable as its switch (FUN_00dc8830's form); register
-// allocation: the base keeps the object's
-// whole type word in r12 to the call of FUN_00dbbc10 and loads the guard's address again at the end
-// (as FUN_00dc7cd0's residual, the other way round); this build keeps the guard's address in r12 and
-// spills the type word in each branch. Next: what raises the type word's weight in the base
 HksObject FUN_00dc7fd0(lua_State *s, HksObject object, HksObject key, void *unknown,
                        int depth) /* derived name */
 {
     const int type = object.type & 0xf;
-    u64 metatable;
+    const void *metatable;
     if (type == 5) {
-        metatable = reinterpret_cast<u64>(object.value.table->metatable);
+        metatable = object.value.table->metatable;
     } else if (type == 7) {
-        metatable =
-            reinterpret_cast<u64>(static_cast<HksUserdata *>(object.value.pointer)->metatable);
+        metatable = static_cast<HksUserdata *>(object.value.pointer)->metatable;
     } else if (type == 12) {
-        metatable = reinterpret_cast<u64>(object.value.structure->metatable);
+        metatable = object.value.structure->metatable;
     } else {
         HksGlobal *global = s->global;
-        const HksObject found = getKey(global->registry.value.table, global->unknown208[type + 27]);
+        const HksObject name = global->unknown208[type + 27];
+        const HksObject found = getKey(global->registry.value.table, name);
         switch (found.type & 0xf) {
         case 0:
             metatable = 0;
             break;
         case 12:
-            metatable = reinterpret_cast<u64>(found.value.structure) | 1;
+            metatable =
+                reinterpret_cast<const void *>(reinterpret_cast<u64>(found.value.structure) | 1);
             break;
         default:
-            metatable = reinterpret_cast<u64>(found.value.table);
+            metatable = found.value.table;
             break;
         }
     }

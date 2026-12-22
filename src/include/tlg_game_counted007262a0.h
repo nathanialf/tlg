@@ -49,6 +49,4 @@ struct Counted007262a0 : Object016b9108 { /* derived name */
     virtual void setFlags(u32 flags); /* derived name; slot 35 */
 };
 
-typedef Array05943280<Ref00503fb0<Counted007262a0>> Array007262a0; /* derived name */
-
 #endif

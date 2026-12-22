@@ -33,10 +33,12 @@ void FUN_00205720(const Float4 &point, const TextStyle00205810 &style, int align
 
 /* derived name: draws debug text at a position of the screen, offset by
  * the screen's corner unless the display flag at +0x200 of the game's
- * record is set: the style, the alignment, a printf format and the two
- * coordinates, then the format's arguments (variadic: `mov al, 2` at its
- * callers, 0x205cc0); 12 callers. */
-void FUN_00205cc0(const TextStyle00205810 *style, int align, const char *format, float x, float y,
+ * record is set: the two coordinates, then the style, the alignment and a
+ * printf format as FUN_00205720 takes them after its point, then the
+ * format's arguments (variadic: `mov al, 2` at its callers, 0x205cc0). The
+ * coordinates are the first two arguments: FUN_003e3d70 loads them before
+ * the style's colour is made (0x3e3d93). 12 callers. */
+void FUN_00205cc0(float x, float y, const TextStyle00205810 &style, int align, const char *format,
                   ...); /* derived name */
 
 #endif

@@ -100,10 +100,9 @@ void FUN_01341190() /* derived name */
 {
     if (D_5827650.get()) {
         D_5938c40->functions->lock.lock();
-        Ref00503fb0<Object016b9108> item;
+        Ref00503fb0<Object016a7620> item;
         while (FUN_0134d990(D_5827650.get(), &item)) {
-            Message01341190 *message =
-                static_cast<Message01341190 *>(static_cast<Counted00c14bc0 *>(item.get()));
+            Message01341190 *message = static_cast<Message01341190 *>(item.get());
             if (message->first() == D_59396fc) {
                 Handler01341190 *handler = D_59396d0->find(message->key);
                 if (handler && handler->function)

@@ -681,13 +681,14 @@ void FUN_0088b4e0(Owner0088b4e0 *self) /* derived name */
     FUN_008ac880(
         sliders, label, help,
         [&unknown970, &unknown968](float delta) -> float {
-            Settings057c9390 *settings = D_57c9390->unknown100;
+            const Object057c9390 *game = D_57c9390;
+            Settings057c9390 *settings = game->unknown100;
             float percent = (fabsf(settings->unknown40) - 0.5f) * 100.0f + delta;
             percent = percent < 0.0f ? 0.0f : percent;
             percent = percent > 100.0f ? 100.0f : percent;
             float speed = percent * 0.01f + 0.5f;
             settings->unknown40 = settings->unknown40 > 0.0f ? speed : -speed;
-            settings = D_57c9390->unknown100;
+            settings = game->unknown100;
             settings->unknown44 = settings->unknown44 <= 0.0f ? -speed : speed;
             return percent;
         },

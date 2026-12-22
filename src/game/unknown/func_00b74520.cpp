@@ -1,8 +1,9 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_array01343a80.h"
 #include "tlg_game_creation.h"
+#include "tlg_game_loader013b7c50.h"
 #include "tlg_game_node.h"
-#include "tlg_game_object0139d240.h"
+#include "tlg_game_object01388080.h"
 #include "tlg_game_object016b6bc8.h"
 #include "tlg_game_subtitlesystem00b753d0.h"
 #include "tlg_game_vector.h"
@@ -18,39 +19,14 @@ Lock059458a4 D_58354b4;
 // _ZN13Array05943280I11Ref00503fb0I14Object016b9108EED1Ev): no row resolves it.
 Array01343a80<Ref00503fb0<Object0139d500>> D_58354c0;
 
-/* derived names: what the game at 0x5938c40 holds at +0x38, seen from
- * here: the loader FUN_00e96620 is given (+0xf8) and the flag set before
- * each request (+0x100, `mov dword [rax+0x100], 1` at 0xb73dc8 and
- * 0xb73866); the rest is not traced */
-struct Loader05938c40 { /* derived name */
-    u8 unknown0[0xf8];
-    void *loader;  /* +0xf8 */
-    int requested; /* +0x100 */
-};
+/* derived names: calls the script function its name gives with count
+ * arguments, its int result through the last pointer; nonzero on success
+ * (leaf_00a2efa0.cpp). */
+struct ScriptArgument00a2efa0; /* derived name */
+int FUN_00a2efa0(const char *name, int count, const ScriptArgument00a2efa0 *arguments, int *result);
 
-struct Game05938c40 { /* derived name */
-    u8 unknown0[0x38];
-    Loader05938c40 *unknown38; /* +0x38 */
-};
-
-extern Game05938c40 *D_5938c40;
-
-/* derived names: a request for the resource a name names, with the
- * function called for it (0x40 bytes from operator new hold the name, the
- * function at +0x8 and its argument at +0x10, 0xe9667a); the two last
- * arguments and the result are not traced */
-void *FUN_00e96620(void *loader, const Name &name, void (*done)(void *, void *, const Name &),
-                   void *argument, int unknown, int unknown2);
-
-/* derived name: a request for the resource a name names, the loader's
- * flag set first (FUN_00b73b40, FUN_00b73700: the argument read before the
- * flag's store, 0xb7385b) */
-static void *request(const Name &name, void (*done)(void *, void *, const Name &), void *argument)
-{
-    Loader05938c40 *loader = D_5938c40->unknown38;
-    loader->requested = 1;
-    return FUN_00e96620(loader->loader, name, done, argument, 1, 1);
-}
+void FUN_00b753d0(SubtitleSystem00b753d0 *self);                             /* leaf_00b753d0.cpp */
+void FUN_00b75130(SubtitleSystem00b753d0 *self, Subtitle00b75130 *subtitle); /* leaf_00b75130.cpp */
 
 /* derived name: the subtitles (Object016b22e0's member at +0x98, stored at
  * 0xa6429c) */
@@ -69,9 +45,9 @@ void Object016b6bc8::FUN_00b728c0()
     heldA0.clear();
 }
 
-// NONMATCHING: 93/99, 384 bytes for 384 (round 1822D, with tryLock's flags copy in place): only
-// the two saved arguments stored after `mov r12d, 1; xor eax, eax` where the base stores them
-// first (0xb73a1d). The search (an element pointer to the array's
+// NONMATCHING: 97/99, 384 bytes for 384 (round 2162C, in a mini): only the byte at +0x8 stored
+// after the stack guard's load where the base stores it first (0xb73b05), ahead of the unlock's
+// exchange. The search (an element pointer to the array's
 // end, the base's `shl rax, 3` byte count) and the rest are equal (round 960B). Class (S), a
 // compiler residual of the post-RA scheduler (round 1842C, FUN_008465b0's note, leaf_008461b0.cpp).
 void Object016b6bc8::FUN_00b739c0(const Name &name)
@@ -106,7 +82,7 @@ Object016d0130 *Object016b6bc8::FUN_00b73b40(const Name &name)
     subtitle->name = name;
     FUN_00b746b0(Ref00503fb0<Object0139d500>(subtitle));
     array88.pushOwned(Ref00503fb0<Object016d0130>(subtitle));
-    subtitle->unknown10 = request(name, FUN_00b74cf0, subtitle);
+    subtitle->unknown10 = D_5938c40->unknown38->request(name, FUN_00b74cf0, subtitle, 1, 1);
     return subtitle;
 }
 
@@ -122,7 +98,7 @@ void Object016b6bc8::FUN_00b73700(const Name &name)
     FUN_00b746b0(Ref00503fb0<Object0139d500>(heldA0.get()));
     heldA0.get()->name = name;
     heldA0.get()->requested = 1;
-    heldA0.get()->unknown10 = request(name, FUN_00b74790, heldA0.get());
+    heldA0.get()->unknown10 = D_5938c40->unknown38->request(name, FUN_00b74790, heldA0.get(), 1, 1);
 }
 
 // NONMATCHING: 1367 bytes for 1367, 296/333 in common in a mini with func_00503fb0.cpp, leaf_00b746b0.cpp
@@ -142,8 +118,7 @@ void Object016b6bc8::FUN_00b74790(void *answer, void *argument, const Name &name
             Object016b6bc8 *subtitles = D_58354b8;
             Object016d0108 *held = subtitles->heldA0.get();
             if (held->unknown1d) {
-                /* the same object, as FUN_0139d240's view of it (tlg_game_object0139d240.h) */
-                FUN_0139d240(reinterpret_cast<Object0139d240 *>(held));
+                held->FUN_0139d240();
                 subtitles->emptiedC8 = true;
             } else {
                 Object016b9108 *node = static_cast<Object016b9108 *>(answer);
@@ -181,17 +156,92 @@ void Object016b6bc8::FUN_00b74cf0(void *answer, void *argument, const Name &name
         Object016b6bc8 *subtitles = D_58354b8;
         Object016b9108 *node = static_cast<Object016b9108 *>(answer);
         subtitle->unknown20.set(node && node->isKindOf(D_5828440) ? node : 0);
-        unsigned count = static_cast<Subtitle00b75130 *>(subtitle->unknown20.get())->lines.size();
-        for (unsigned i = 0; i < count; ++i) {
-            Object016b9108 *object =
-                static_cast<Subtitle00b75130 *>(subtitle->unknown20.get())->lines.at(i).get();
-            Line00b75130 *line =
-                object->isKindOf(D_5828438) ? static_cast<Line00b75130 *>(object) : 0;
-            if (line->name24.index) {
-                subtitles->namesB0.add(line->name24);
-                subtitles->emptiedC8 = true;
-            }
-        }
+        subtitles->addNames(subtitle);
     }
     D_58354b4.unlock();
+}
+
+/* derived names: the script function "Subtitle_End" (FUN_00a645a0): the
+ * system ended, the subtitles made and the subtitle at +0xa0 emptied, the
+ * waiting names released */
+void Object016b6bc8::FUN_00b73640()
+{
+    FUN_00b753d0(&system10);
+    FUN_00b72dd0();
+    heldA0.get()->FUN_0139d240();
+    emptiedC8 = false;
+    namesB0.removeAll();
+    loaded8 = false;
+    changed9 = true;
+    stateC = 0;
+}
+
+/* derived names: the script function "Subtitle_Start" (FUN_00a644b0), under
+ * the lock at 0x58354b4: nothing when the current subtitle has the name;
+ * else what is shown is ended, the subtitle a name names made the current
+ * one (one already made found by its name, else every other dropped and a
+ * new one asked for), and, when its answer is there, started at once if its
+ * first line has no name or the subtitle at +0xa0 holds that name; if not,
+ * the names of the subtitles answered from this one on are gathered and the
+ * first asked for (FUN_00b73700). Answers whether a subtitle was started. */
+bool Object016b6bc8::FUN_00b73e10(const Name &name)
+{
+    bool started = false;
+    D_58354b4.lock();
+    if (!held78.get() || !(held78.get()->name == name)) {
+        if (system10.shown.unknown0) {
+            FUN_00b753d0(&system10);
+        } else if (stateC == 1) {
+            if (FUN_00a2efa0("SubtitleSystem.CB_End", 0, 0, 0))
+                stateC = 0;
+            held78.clear();
+        }
+        current80 = indexOf(name);
+        if (current80 < 0) {
+            FUN_00b72dd0();
+            held78.set(FUN_00b73b40(name));
+        } else {
+            held78 = array88.at(current80);
+        }
+        stateC = 0;
+        if (held78.get()->unknown1c) {
+            Subtitle00b75130 *subtitle =
+                static_cast<Subtitle00b75130 *>(held78.get()->unknown20.get());
+            if (subtitle->lines.size()) {
+                /* the line's type is tested twice: once where it is taken from
+                 * the subtitle, once where its name is (0xb74241 to 0xb74271,
+                 * 0xb74274 to 0xb74286) */
+                Line00b75130 *line = asLine(subtitle->lines.at(0).get());
+                const Line00b75130 *named = line->isKindOfInLine(D_5828438) ? line : 0;
+                Name first(named->name24);
+                if (first.index == 0 || (heldA0.get()->requested && first == heldA0.get()->name)) {
+                    stateC = 2;
+                    FUN_00b75130(&system10,
+                                 static_cast<Subtitle00b75130 *>(held78.get()->unknown20.get()));
+                }
+            }
+        }
+        if (stateC == 0) {
+            stateC = 1;
+            if (heldA0.get()->unknown10)
+                heldA0.get()->unknown1d = 1;
+            else
+                emptyA0();
+            unknowna8 = 0;
+            namesB0.removeAll();
+            for (unsigned i = current80; i < array88.size(); ++i) {
+                Object016d0130 *waiting = array88.at(i).get();
+                if (!waiting->unknown1c)
+                    break;
+                addNames(waiting);
+            }
+            if (namesB0.size())
+                FUN_00b73700(namesB0[0]);
+        }
+        loaded8 = true;
+        changed9 = true;
+        started = true;
+    }
+    D_58354b4.unlock();
+    return started;
 }

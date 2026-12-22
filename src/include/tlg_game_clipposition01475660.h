@@ -18,7 +18,7 @@ float timeInSpan(float played, const unsigned &first, const unsigned &last, cons
 
 /* derived name: the position's frames, curves and time written, and the
  * frame the time falls on */
-inline void setClipPosition(ClipPosition013fa6f0 *position, ClipFrames013fa6f0 *frames, u8 *curves,
+inline void setClipPosition(ClipPosition013fa6f0 *position, Object016c7fb0 *frames, u8 *curves,
                             float time)
 {
     position->frames = frames;
@@ -36,7 +36,7 @@ inline void placeClip(ClipPosition013fa6f0 *position, const float *const &played
         const unsigned loops = clip->flags & 1;
         const int firstSet = clip->first;
         const unsigned first = firstSet < 0 ? 0 : firstSet;
-        const int count = clip->frames->count;
+        const int count = clip->frames->frames;
         const int lastSet = clip->last;
         const unsigned last = lastSet < 0 ? count - 1 : lastSet;
         const float time = timeInSpan(now, first, last, loops);

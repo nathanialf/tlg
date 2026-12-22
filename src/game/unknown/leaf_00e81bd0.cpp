@@ -12,7 +12,7 @@
 // the result and the value in r14, r12 and r13 where the base has r12, r13 and r14; the base sends
 // an index outside the frame straight to the four stores with their constants (si 1, the empty
 // text) and spills the strings' table before the hash (frame 0x118 against 0x108)
-void FUN_00e81bd0(HashedString *string, lua_State *state, int argument)
+HashedString::HashedString(lua_State *state, int argument)
 {
     HksString *found = 0;
     HksObject *value;
@@ -32,8 +32,8 @@ void FUN_00e81bd0(HashedString *string, lua_State *state, int argument)
             break;
         }
     }
-    string->string = found ? found->data : "";
-    string->hash = found ? found->hash : 0;
-    string->length = found ? found->lengthAndFlags : 0;
-    string->unknownE = found == 0;
+    string = found ? found->data : "";
+    hash = found ? found->hash : 0;
+    length = found ? found->lengthAndFlags : 0;
+    unknownE = found == 0;
 }

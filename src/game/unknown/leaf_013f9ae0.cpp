@@ -47,10 +47,10 @@ struct Owner013f9ae0 { /* derived name */
  * more entries gives its last one: the value's float where it is not
  * negative (-1 for no value), else the node's, and the entry's float.
  * 0 and -1 when no ring has two. */
-// NONMATCHING: 25/110 single-unit, 446 vs 438 bytes: the walked test, the first index read on both
-// paths and the three loops are the base's; the first two loops are guarded `count != 0` (`je`)
-// where the base guards `last + 1 > first` (`sub r14d, ebx; jbe`), and the base spills `level`
-// (`mov [rbp-0x178], rsi`); lead: loop 1 as a range over [first, last + 1).
+// NONMATCHING: 97/104, the base's 438 bytes (round 2170D, two compiles): the three loops walk from the first
+// index to one past the last, the first two under the walked test. Left: the compare's operands (0x13f9b52,
+// the walked index on the left: as written here, seen in the reading build only) and the third loop's
+// registers, its pointer in rdi and its value in eax (0x13f9bdb to 0x13f9c01), here rax and ecx.
 void FUN_013f9ae0(Owner013f9ae0 *self, float *level, float *weight) /* derived name */
 {
     *level = 0.0f;
@@ -61,11 +61,17 @@ void FUN_013f9ae0(Owner013f9ae0 *self, float *level, float *weight) /* derived n
         RingNode013f9ae0 *nodes[16];
         RingValue013f9ae0 *values[16];
         float weights[16];
-        const unsigned count = ring->walked == ring->last ? 0 : ring->last + 1 - ring->first;
-        for (unsigned k = 0; k < count; ++k)
-            nodes[k] = ring->nodes[(ring->first + k) & 15];
-        for (unsigned k = 0; k < count; ++k)
-            values[k] = ring->values[(ring->first + k) & 15];
+        unsigned count = 0;
+        const unsigned last = ring->last;
+        if (ring->walked != last) {
+            count = last + 1 - ring->first;
+            unsigned taken = 0;
+            for (unsigned k = ring->first; k < ring->last + 1; ++k)
+                nodes[taken++] = ring->nodes[k & 15];
+            taken = 0;
+            for (unsigned k = ring->first; k < ring->last + 1; ++k)
+                values[taken++] = ring->values[k & 15];
+        }
         unsigned taken = 0;
         for (unsigned k = ring->first; k < ring->last + 1; ++k)
             weights[taken++] = ring->weights[k & 15];

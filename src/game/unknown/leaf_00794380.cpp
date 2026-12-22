@@ -24,5 +24,5 @@ Object016ad6d8::~Object016ad6d8() {}
 void Object016ad6d8::slot14(Pose0077bac0 *pose)
 {
     followFromHome(pose);
-    unknown3c = unknown68->unknown1b0c;
+    unknown24.unknown18 = unknown68->unknown1b0c;
 }

@@ -1,7 +1,12 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_fade013d2490.h"
 #include "tlg_game_name.h"
 #include "tlg_game_vector.h"
+#include "tlg_game_object016c17c0.h"
 #include "tlg_game_object016d4d28.h"
+#include "tlg_game_rotation.h"
+#include "tlg_game_reach013ff4e0.h"
+#include "tlg_game_matrix010c25d0.h"
 
 /* derived names: FUN_01174d00 is this file's static initializer. It builds
  * the vector constants of tlg_game_vector.h into the file's own copies
@@ -71,10 +76,6 @@ void Object016d6130::FUN_01448740(FadeModel013d4610 *model, int value, unsigned 
  * and the vector of the vector set at `frame` take the model's pose: its
  * position and its rotation turned to w not negative, then its vector at
  * +0x20 */
-// NONMATCHING: 59/97, 393 bytes as the base: FUN_01404660's residual (func_0108cf60.cpp), register
-// assignment and order only: the base keeps the counter in rax and the sets' block in rsi where this
-// has rcx and rax, and stores the stack guard before the frame's offsets. The index read through
-// pose(int) for the vector (a u32 index zero-extended it: 55/97)
 void Object016d6130::FUN_01447300(int frame)
 {
     for (int i = 0; i < 5; ++i) {
@@ -91,11 +92,11 @@ void Object016d6130::FUN_01447300(int frame)
 // product first) are the base's, and the entry's vector half since the remainder is taken before the
 // splats (the base loads 1.0 before it splats the fraction, 0x1448ac6). Left: FUN_014047f0's residual
 // (func_0108cf60.cpp's note: the frame's model, then `from` and `to` in rbx and r15).
-// Round 1772F: FUN_00f861d0 takes the frame as a parameter (its own bytes: nothing handed back at
-// 0xf8659f), so the frame between is a local here, and Frame016c1128's constructor (zero, VECTOR_W) now
-// runs in the loop: 355 bytes for 801, 8 of 167 single-unit (was 805, 104 of 167 with the result by value); the loop is not unrolled. The base does not construct it (no store to
-// the frame before the call, FUN_01431a70 at 0x1431aa2 to 0x1431ada): the type's default constructor
-// writes nothing at these sites = the model question of tlg_game_frame.h, not this unit's.
+// Round 2162F: the frame between is a position and a rotation left unset (JointFrame013eb0a0) and the target bound
+// before the call: 141 of 167 aligned at 810 bytes for 801, two compiles. One cause left: the base has `from` in rbx
+// and `to` in r15 over the first call, this build `from` in r15 and `to` in a slot with rbx idle until the second
+// frame block (its three slots move with it). Not the order the three indices are widened in: with the weights made
+// in the loop `frame` is widened before the first splat as the base's (0x1448ad4) and the slot stays.
 void Object016d6130::FUN_01448aa0(int frame, int from, int to, float fraction)
 {
     const float rest = 1.0f - fraction;
@@ -103,10 +104,189 @@ void Object016d6130::FUN_01448aa0(int frame, int from, int to, float fraction)
     const Vec4 fromWeight = _mm_set1_ps(rest);
     for (int i = 0; i < 5; ++i) {
         Array01343a80<Frame016c1128> &frames = sets28.at(i).frames;
-        Frame016c1128 between;
+        Frame016c1128 &target = frames.at(frame);
+        JointFrame013eb0a0 between;
         FUN_00f861d0(between, frames.at(from), frames.at(to), fraction);
-        setFrame(frames.at(frame), between);
+        setFrame(target, between);
         Array01343a80<Vector4> &vectors = vectorSets.at(i).vectors;
         vectors.at(frame).v = fromWeight * vectors.at(from).v + toWeight * vectors.at(to).v;
     }
+}
+
+/* derived names: the second frame of a joint of the second set laid at its
+ * first frame's position, turned by half the turn that takes the second
+ * frame of the first set's pose back to its first (the rotation halfway
+ * between the two by the second's conjugate), and handed back. The unit's
+ * own function: rax is not set at the `ret` (0x1449151), the link having
+ * dropped the hidden pointer's sret from a local function (cookbook
+ * 1713E-4); its four callers are in FUN_01447490. */
+// NONMATCHING: 182/190 at the base's 921 bytes (round 2160F, six compiles with its caller's three): every
+// instruction in its place, three registers apart in the slerp's first dot product (0x1448e21 to 0x1448e85): the
+// second rotation's z and w in xmm4 and xmm5 and x + y's sum in xmm3 in the base, xmm5, xmm3 and xmm4 here.
+static Frame016c1128 FUN_01448dd0(Object01446550 *self, int pose, int joint) /* derived name */
+{
+    const Float4A rest(self->poseFrame(pose, 1).unknown10.xyzw);
+    const Rotation from(self->poseFrame(pose, 0).unknown10);
+    const Rotation to(self->poseFrame(pose, 1).unknown10);
+    Float4A own;
+    own = self->jointFrame(joint, 0).unknown10.xyzw;
+    Rotation turn(slerp(from.xyzw, to.xyzw, 0.5f));
+    turn.xyzw = product(Float4A(-rest.x, -rest.y, -rest.z, rest.w), turn.xyzw);
+    const Float4A rotation = product(turn.xyzw, own);
+    self->jointFrame(joint, 1).unknown0 = self->jointFrame(joint, 0).unknown0;
+    self->jointFrame(joint, 1).unknown10.xyzw = rotation;
+    return self->jointFrame(joint, 1);
+}
+
+/* derived name: the vector with its part along the unit normal taken away
+ * (leaf_011752b0.cpp) */
+void FUN_011752b0(Float4A &out, const Float4A &v, float nx, float ny, float nz);
+
+/* derived name: a value held between two others */
+static inline float clamp(float value, float low, float high) /* derived name */
+{
+    return value < low ? low : (value < high ? value : high);
+}
+
+/* derived name: the arc cosine in degrees, its argument held in -1 to 1 */
+static inline float arcCosine(float cosine) /* derived name */
+{
+    return acosf(clamp(cosine, -1.0f, 1.0f)) * 57.295776f;
+}
+
+/* derived name: a direction laid into the plane of a normal and made a unit
+ * vector; the direction itself when nothing of it is left */
+static inline Float4A inPlane(const Float4A &direction, const Float4A &normal) /* derived name */
+{
+    Float4A r;
+    FUN_011752b0(r, direction, normal.x, normal.y, normal.z);
+    const float length = sqrtf(r.x * r.x + r.y * r.y + r.z * r.z);
+    if (length < 1e-10f) {
+        r = direction;
+    } else {
+        const float scale = 1.0f / length;
+        const float x = scale * r.x, y = scale * r.y, z = scale * r.z;
+        r.x = x;
+        r.y = y;
+        r.z = z;
+    }
+    return r;
+}
+
+/* derived name: the turn from one direction to another (leaf_01401f60.cpp) */
+static inline void turnBetween(Float4A &turn, const Float4A &from,
+                               const Float4A &to) /* derived name */
+{
+    FUN_01401f60(&turn, &from, to.unaligned());
+}
+
+/* derived name: the angle from one unit vector to another in degrees,
+ * negative when their turn is against the axis; zero when they lie along
+ * one line */
+static inline float signedAngle(const Float4A &from, const Float4A &to, const Float4A &axis)
+{
+    const float angle = arcCosine(from.x * to.x + from.y * to.y + from.z * to.z);
+    const float x = to.z * from.y - from.z * to.y;
+    const float y = from.z * to.x - to.z * from.x;
+    const float z = to.y * from.x - from.y * to.x;
+    if (lengthSquared(x, y, z) < 1e-10f)
+        return 0.0f;
+    return x * axis.x + y * axis.y + z * axis.z < 0.0f ? -angle : angle;
+}
+
+/* derived names: FUN_01447490: the four joints of the second set laid from
+ * the first set's poses, the first and the third held back where they bend
+ * past the plane of their own y axis: each turned part of the way into it,
+ * by the model's weight, no further than the model's limit in degrees; the
+ * third's weight falls away as its bend from the x axis straightens. The
+ * two halves are the same steps under the same names, each in a block of its
+ * own: the base gives the frame, both rotations and the direction one slot
+ * for the two (-0x60 to -0x90), and each half's by-value results their own
+ * (-0xb0 to -0x100, -0x110 to -0x160). */
+void Object01446550::FUN_01447490()
+{
+    {
+        Frame016c1128 frame = FUN_01448dd0(this, 1, 0);
+        Float4A start, end;
+        FUN_013439c0(&start, &sets28.at(1).frames.at(0).unknown10.xyzw,
+                     &sets170.at(0).frames.at(0).unknown10.xyzw);
+        FUN_013439c0(&end, &sets28.at(1).frames.at(1).unknown10.xyzw, &frame.unknown10.xyzw);
+        const AxisValue01353470 normal = axisY(start);
+        const AxisValue01353470 front = axisZ(start);
+        const Float4A along(axisX(end));
+        const Float4A flat = inPlane(along, normal);
+        const float angle = signedAngle(along, flat, front);
+        if (angle > 0.0f) {
+            float weight = model->unknown1c0;
+            if (weight * angle > model->unknown1c4)
+                weight = model->unknown1c4 / angle;
+            Float4A turn;
+            turnBetween(turn, along, flat);
+            turn = scaledTurn(turn, weight);
+            end = product(turn, end);
+            const Float4A &rest = sets28.at(1).frames.at(1).unknown10.xyzw;
+            frame.unknown10.xyzw = product(Float4A(-rest.x, -rest.y, -rest.z, rest.w), end);
+        }
+        Frame016c1128 &laid = sets170.at(0).frames.at(2);
+        laid.unknown0 = frame.unknown0;
+        laid.unknown10.xyzw = frame.unknown10.xyzw;
+        sets170.at(1).frames.at(2) = FUN_01448dd0(this, 2, 1);
+    }
+    {
+        Frame016c1128 frame = FUN_01448dd0(this, 3, 2);
+        Float4A start, end;
+        FUN_013439c0(&start, &sets28.at(3).frames.at(0).unknown10.xyzw,
+                     &sets170.at(2).frames.at(0).unknown10.xyzw);
+        FUN_013439c0(&end, &sets28.at(3).frames.at(1).unknown10.xyzw, &frame.unknown10.xyzw);
+        const AxisValue01353470 normal = axisY(start);
+        const AxisValue01353470 front = axisZ(start);
+        const Float4A along(axisX(end));
+        const Float4A flat = inPlane(along, normal);
+        const float angle = signedAngle(along, flat, front);
+        if (angle > 0.0f) {
+            float weight = model->unknown1c8;
+            const float before = axisX(sets28.at(3).frames.at(0).unknown10.xyzw).x;
+            const float now = axisX(sets28.at(3).frames.at(1).unknown10.xyzw).x;
+            const float whole = arcCosine(-before);
+            const float bend = arcCosine(-now) / whole;
+            weight *= (clamp(bend, 0.4f, 0.75f) - 0.4f) / 0.35f;
+            if (weight * angle > model->unknown1cc)
+                weight = model->unknown1cc / angle;
+            Float4A turn;
+            turnBetween(turn, along, flat);
+            turn = scaledTurn(turn, weight);
+            end = product(turn, end);
+            const Float4A &rest = sets28.at(3).frames.at(1).unknown10.xyzw;
+            frame.unknown10.xyzw = product(Float4A(-rest.x, -rest.y, -rest.z, rest.w), end);
+        }
+        Frame016c1128 &laid = sets170.at(2).frames.at(2);
+        laid.unknown0 = frame.unknown0;
+        laid.unknown10.xyzw = frame.unknown10.xyzw;
+        sets170.at(3).frames.at(2) = FUN_01448dd0(this, 4, 3);
+    }
+}
+
+/* derived name: the name the object is made under */
+extern const char D_15c8089[20];
+
+/* derived name: the complete constructor (called by the creator
+ * FUN_01166a20): Object00c1b7f0's and the part's constructors inlined, the
+ * vptr, the fields after the part, the members, then the name set and the
+ * pointers after it cleared (Object016c0ce0's form, func_0101dcc0.cpp) */
+Object016c17c0::Object016c17c0(const Name &name)
+    : Object00c1b7f0(name), unknown194(), _WingMid_ArmUp_FixRatio(0.75f),
+      _WingMid_ArmUp_AngleLimit(25.0f), _WingMid_Hand_FixRatio(0.5f),
+      _WingMid_Hand_AngleLimit(20.0f), DisableFlag(0), Disp2D(0), Disp3D(0)
+{
+    for (int i = 0; i < 4; ++i)
+        slotsb80[i].reset();
+    unknown1e0 = false;
+    unknown1e4 = -1;
+    unknown1e8 = -1;
+    active1ec = 0;
+    unknown1f0 = 0;
+    name1dc = Name(D_15c8089, false);
+    registry = 0;
+    unknown210 = 0;
+    unknown218 = 0;
 }

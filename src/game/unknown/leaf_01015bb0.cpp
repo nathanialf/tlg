@@ -6,13 +6,13 @@
  * function FUN_01016220 (float (float, float, float)), the float and 0.0f, as
  * a tail call, as FUN_010160d0 does with FUN_010160e0 and two floats. Class
  * and method unknown. */
-struct Vector01015bd0; /* derived name */
+struct Float4A; /* derived name (tlg_math.h) */
 
 float FUN_01016220(float, float, float); /* derived name */
-int FUN_01015bd0(Vector01015bd0 *vector, float (*function)(float, float, float), float,
+int FUN_01015bd0(Float4A *vector, float (*function)(float, float, float), float,
                  float); /* derived name */
 
-NOINLINE int FUN_01015bb0(Vector01015bd0 *vector, float a) /* derived name */
+NOINLINE int FUN_01015bb0(Float4A *vector, float a) /* derived name */
 {
     return FUN_01015bd0(vector, FUN_01016220, a, 0.0f);
 }

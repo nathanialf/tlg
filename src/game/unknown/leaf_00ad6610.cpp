@@ -2,6 +2,7 @@
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object016a7a50.h"
+#include "tlg_game_object016b85e0.h"
 
 extern Type00503fb0 *D_57cada0; /* derived name: Object016a7a50's type */
 extern Type00503fb0 *D_5939080; /* derived name: the target's type */
@@ -55,23 +56,20 @@ static inline int charaTypeOf(int kind)
  * sensor's character type is the sender kind's, get the target added
  * (D_582cf54) or the target's name taken out of the sensor's targets
  * (D_582cf58) */
-// NONMATCHING: in a mini with func_00503fb0.cpp, 534 bytes for 543 (round 1220C, 2 compiles): everything the
-// base's but its second null test of the target after the sensor's (`test r15, r15; je` at 0xad672b, the
-// target's walk landing on the sensor's test); the build drops it, the target known found on that edge
 void FUN_00ad6610(Sender00ad6610 *sender, Message00ad6610 *message) /* derived name */
 {
     if (!message)
         return;
     const int kind = sender->kind;
     Object016a7a50 *sensor = findNamed<Object016a7a50>(message->sensor, D_57cada0);
-    Object016b9108 *target = findNamed<Object016b9108>(message->target, D_5939080);
+    Object016b85e0 *target = findNamed<Object016b85e0>(message->target, D_5939080);
     if (!sensor || !target)
         return;
     if (charaTypeOf(kind) != sensor->charaType)
         return;
-    if (message->name == D_582cf54) {
+    if (D_582cf54 == message->name) {
         FUN_00297590(sensor, target);
-    } else if (message->name == D_582cf58) {
+    } else if (D_582cf58 == message->name) {
         for (unsigned i = 0; i < sensor->names580.size(); ++i) {
             if (sensor->names580.at(i) == target->name) {
                 sensor->names580.removeAt(i);

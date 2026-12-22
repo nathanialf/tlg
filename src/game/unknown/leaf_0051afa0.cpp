@@ -71,14 +71,14 @@ static PathPoint0051b980 *pointAlong(PathPoint0051b980 *point, float along, int 
  * cut to its lengths (FUN_0051b380). TestReset -1 empties it first, 1 makes
  * it again (FUN_00515cd0); then drawn (FUN_0051b500). Returns 1 when the
  * move and both turns were made. */
-// NONMATCHING: 129/220 single-unit, 1022 bytes against 991 (round 1563B). Every block's shape is
+// NONMATCHING: 159/219 single-unit, 1022 bytes against 991 (round 2174D). Every block's shape is
 // the base's (the switch's order from case 1 written first: SelectionDAGBuilder swaps the cluster
 // whose block is laid out next; the `& 1`s from `result = 1` and `&=` over int returns; the walk
-// split by bySteps outermost). Left: (1) the path in r12 and bySteps in r13 where the base has them
-// the other way round (every [r12+disp] a byte longer); (2) the squared length reassociated
-// zz+xx, then yy (MachineCombiner, cookbook 3265: the folded compare is the sum's first use);
-// computing 1/sqrtf before the test gives the base's sum but CodeGenPrepare sinks the one-use fdiv
-// into a branch, splitting it from the sqrt (a sqrt estimate and a vdivss).
+// split by bySteps outermost), and the squared length and the scaling with x, y and z named after the
+// length. Left: (1) the path in r12 and bySteps in r13 where the base has them the other way round
+// (every [r12+disp] a byte longer); (2) the next point's lerp: the base reads next's y, from's y, the
+// offset, next's x, from's x, next's z, and from's z only after y's sum (0x51b204 to 0x51b252); here from's
+// z is read with next's. 7,000 orders of the block's final IR through the code generator: none gives it.
 int FUN_0051afa0(Object016ab1d8 *path, int bySteps, int flag, float distance)
 {
     if (!path->Navmesh.get())
@@ -119,10 +119,12 @@ int FUN_0051afa0(Object016ab1d8 *path, int bySteps, int flag, float distance)
             const float epsilon = 1e-5f;
             const float lengthSquared =
                 direction.x * direction.x + direction.y * direction.y + direction.z * direction.z;
+            const float x = direction.x;
+            const float y = direction.y;
+            const float z = direction.z;
             const float scale =
                 lengthSquared - epsilon * epsilon > 0.0f ? 1.0f / sqrtf(lengthSquared) : 0.0f;
-            path->BaseDir =
-                Float4(scale * direction.x, scale * direction.y, scale * direction.z, direction.w);
+            path->BaseDir = Float4(scale * x, scale * y, scale * z, direction.w);
             FUN_0051b380(path);
         } else {
             result = 0;

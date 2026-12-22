@@ -11,8 +11,10 @@
 #ifndef TLG_GAME_OBJECT0139B6B0_H
 #define TLG_GAME_OBJECT0139B6B0_H
 
+#include "tlg_game_pose0145a690.h"
 #include "tlg_types.h"
 #include "tlg_game_array.h"
+#include "tlg_game_array01343a80.h"
 #include "tlg_game_name.h"
 #include "tlg_math.h"
 #include "tlg_game_node.h"
@@ -26,17 +28,6 @@ struct Entry0139b6b0 /* derived name */
 };
 
 typedef Array05943280<Entry0139b6b0> Object0139b6b0; /* derived name */
-
-/* 16 bytes, a name at +0x0 and the reference at +0x8 (0x13730a0: `shl r13,
- * 4; mov r15, [r12+r13+8]`, then the name at [r12+r13] released after the
- * reference; the arrays of FUN_00882f30, FUN_00885840 and FUN_00886300) */
-struct Entry013730a0 /* derived name */
-{
-    Name name0;                           /* +0x0 */
-    Ref00503fb0<Object016b9108> unknown8; /* +0x8 */
-};
-
-typedef Array05943280<Entry013730a0> Object013730a0; /* derived name */
 
 /* 160 bytes, a name at +0x0 and the reference at +0x8, its block aligned to
  * 16 (0x72bbc0, the array emptied: `lea r13, [rbx+rbx*4]; shl r13, 5`, the
@@ -74,8 +65,9 @@ struct Object0135f390 /* derived name */
     Float4A unknown0;  /* +0x0 */
     Float4A unknown10; /* +0x10 */
     u8 unknown20[0x10];
-    Object0135f4e0 entries30; /* +0x30 */
-    void *unknown48;          /* +0x48 */
+    /* +0x30: with its lock (+0x44, cleared at 0x6156de) */
+    Array01343a80<Entry0135f4e0> entries30;
+    void *unknown48; /* +0x48 */
 };
 
 /* 64 bytes, the reference at +0x30 (0x13e9b40: `shl rax, 6; mov r15,
@@ -94,15 +86,18 @@ typedef Array05943280<Entry013e9b40> Object013e9b40; /* derived name */
  * and Object0147fb20 (leaf_013e99e0.cpp, leaf_0147fb20.cpp), which
  * FUN_013e96f0 empties through FUN_01005130 (clear) and fills through
  * FUN_01005270 (push), so those two and the copy FUN_010053b0 are this
- * record's array's members (leaf_01005130.cpp, leaf_01005270.cpp): a kind at
+ * record's array's members (tlg_game_object013e99e0.h, leaf_01005270.cpp): a kind at
  * +0x0 (1 for a triangle FUN_013e96f0 takes from a mesh, 0 for one it
  * passes over), three 16-byte aligned points (w 1; a passed-over
  * triangle's three are (1e9, 1e9, 1e9, 1)), an int at +0x40 (0 there) and
- * a counted reference at +0x48, empty there. */
+ * a counted reference at +0x48, empty there. The points are of the class
+ * that is cleared when made: all three where the entry is then written lane
+ * by lane (0x13e98bf), two where the third is stored whole (0xff202a), none
+ * where all are (0x13e9940). */
 struct Entry013e9a00 /* derived name */
 {
     int kind;                              /* +0x0 (derived name) */
-    Float4A points[3];                     /* +0x10 (derived name) */
+    Vector0145a690 points[3];              /* +0x10 (derived name) */
     int unknown40;                         /* +0x40 */
     Ref00503fb0<Object016b9108> unknown48; /* +0x48 */
 };

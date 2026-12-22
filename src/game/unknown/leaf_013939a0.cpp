@@ -21,7 +21,7 @@ void Object016cefb0::FUN_013939a0()
         const Array05943280<unsigned> &list = record.list(records()->variant ^ 1);
         unsigned size = list.size();
         const unsigned *indices = list.begin();
-        for (unsigned j = record.start; j < size; ++j) {
+        for (unsigned j = record.cursor.start; j < size; ++j) {
             Entry0137c090 *element = &elements[indices[j]];
             if (!element)
                 continue;

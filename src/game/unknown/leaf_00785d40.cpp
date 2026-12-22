@@ -45,7 +45,7 @@ void FUN_00785d40(Object00785d40 *self, const Start00774760 *start) /* derived n
     self->unknown24.unknown4 = 1;
     self->unknown24.unknown8 = 1;
     self->unknown24.unknownc = 1;
-    self->unknown24.unknown20 = 1;
+    self->unknown24.requested = 1;
     self->unknown24.unknown24 = 1;
     self->unknown24.unknown28 = 1;
     self->unknown24.unknown2c = 1;

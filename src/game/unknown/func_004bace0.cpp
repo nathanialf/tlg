@@ -116,3 +116,28 @@ bool FUN_004ba110(Owner00481010 *owner)
     owner->names508.lock.unlock();
     return index >= 0;
 }
+
+/* derived names: how far the owner is in the pose the six names of the
+ * second list (D_57d8570) are of: 2 when its name (+0x4e8, a copy held to
+ * the end) is one of them (compared in turn from 0x4ba321), else, under the
+ * lock of its names (+0x508), 1 when those hold one (0x4ba470 to 0x4ba574)
+ * and 0 when none; FUN_004b8c60 steps its state at +0x5ac by it (0x4ba063,
+ * 0x4ba0d4) */
+// NONMATCHING: 189/192, 773 bytes as the base (one compile): only the result's 0, stored to its
+// slot before the lock's 1 and 0 are made here, after them in the base (0x4ba37e)
+int FUN_004ba2e0(Owner00481010 *owner)
+{
+    const Name name = owner->name4e8;
+    for (const Entry004bace0 &entry : D_57d8570)
+        if (entry.name == name)
+            return 2;
+    int result = 0;
+    owner->names508.lock.lock();
+    for (const Entry004bace0 &entry : D_57d8570)
+        if (owner->names508.indexOf(entry.name) >= 0) {
+            result = 1;
+            break;
+        }
+    owner->names508.lock.unlock();
+    return result;
+}

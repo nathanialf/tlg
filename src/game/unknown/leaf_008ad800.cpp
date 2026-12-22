@@ -1,6 +1,7 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
+#include "tlg_game_object00d6eeb0.h"
 #include "tlg_math.h"
 #include "tlg_types.h"
 
@@ -25,7 +26,6 @@ struct Object05938c40 { /* derived name */
 };
 
 extern Object05938c40 *D_5938c40;
-extern Type00503fb0 *D_5989e80; /* derived name: the nodes' type */
 extern const char D_15b6d9e[15];
 
 void FUN_00c67c10(Gui00c67ff0 *gui, const Name &name, Object016b9108 *first, Object016b9108 *second,
@@ -36,19 +36,15 @@ void FUN_00c67ff0(Gui00c67ff0 *gui, unsigned colour, float x, float y, float wid
 /* derived name: the node named "_white_texture" added to the current list,
  * then a light grey line one pixel high drawn with it, 900 pixels long from
  * (116, 242) of a 1920 by 1080 screen */
-// NONMATCHING: 44/125 in a mini with func_00503fb0.cpp (kindOf inlined) and
-// leaf_00c67c10.cpp (the empty name's release gone), 502 bytes for 492: the
-// base keeps the screen's sizes zero-extended to 64 bits on the frame (`mov
-// qword [rbp-0x68], rcx`: CodeGenPrepare's ext moved to its load, so the IR
-// had a zext; a size_t local folds back to the 32-bit conversion); the
-// kindOf walk's result set in the loop in the base (`mov rbx, r12` before
-// each compare); the mini's thread-local flag a call where the module has it
-// initial-exec. Single-unit 42/127.
+// NONMATCHING: 70/123 in a mini with func_00503fb0.cpp and leaf_00c67c10.cpp (round 2118S), 500 bytes
+// for 492: the texture's walk is the base's with its registered class; left: the base keeps the screen's
+// sizes zero-extended to 64 bits on the frame (`mov qword [rbp-0x68], rcx`, then `vcvtsi2ss` from the
+// qword), the build as 32-bit words extended at the conversion; a size_t local folds back
 void FUN_008ad800()
 {
     const unsigned width = D_5938c40->screen->width;
     const unsigned height = D_5938c40->screen->height;
-    Object016b9108 *texture = findNamed<Object016b9108>(Name(D_15b6d9e), D_5989e80);
+    Object00d6eeb0 *texture = findNamed<Object00d6eeb0>(Name(D_15b6d9e), D_5989e80);
     if (!texture)
         return;
     const float scaleY = height / 1080.0f;

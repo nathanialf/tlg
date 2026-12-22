@@ -58,8 +58,11 @@ static int crossing(Float4A &hit, const Float4 &end, const Float4 &point, const 
  * the first two cross), gathered in order into a cleared array, and the cut
  * when exactly two cross; 0 otherwise.
  * Called by FUN_00f4de30 (three times); the same function is at 0x1210b70. */
-// NONMATCHING: 94/141, 579 against 581 bytes: the count of hits in ecx where the base has eax, so the
-// return's 0 is materialised before `cmp ecx, 2` where the base gives it a block of its own
+// NONMATCHING: 589 bytes against 581, 140 of 141 instructions aligned (round 2166B): the array lives in the
+// scope of the test, whose lifetime.end keeps the last `return 0` a block of its own (0xf4ddfa); left: the
+// first hit's store goes through `lea rax, [rsp + 0x40]` (base folded, 0xf4dd6d): the copy's i8* is shared
+// with the two threaded lifetime.starts. A copy through the register (hit.vector() into a vector's array)
+// folds it; the cut must then read the array's lanes as plain floats. Text ready: not compiled.
 int FUN_00f4dbe0(Cut00f4dbe0 &cut, const Float4 *corners, const Float4 &normal,
                  const Float4 &point) /* derived name */
 {
@@ -69,7 +72,6 @@ int FUN_00f4dbe0(Cut00f4dbe0 &cut, const Float4 *corners, const Float4 &normal,
     Float4A hit0(0.0f, 0.0f, 0.0f, 0.0f);
     Float4A hit1(0.0f, 0.0f, 0.0f, 0.0f);
     Float4A hit2(0.0f, 0.0f, 0.0f, 0.0f);
-    Float4A hits[3];
     int crossed = 0;
     if (crossing(hit0, b, point, normal, a))
         crossed |= 1;
@@ -77,18 +79,20 @@ int FUN_00f4dbe0(Cut00f4dbe0 &cut, const Float4 *corners, const Float4 &normal,
         crossed |= 2;
     if (crossed != 3 && crossing(hit2, a, point, normal, c))
         crossed |= 4;
-    if (crossed == 0)
-        return 0;
-    memset(hits, 0, sizeof(hits));
-    unsigned count = 0;
-    if (crossed & 1)
-        hits[count++] = hit0;
-    if (crossed & 2)
-        hits[count++] = hit1;
-    if (crossed & 4)
-        hits[count++] = hit2;
-    if (count != 2)
-        return 0;
-    cut = Cut00f4dbe0(hits[0], hits[1]);
-    return 1;
+    if (crossed != 0) {
+        Float4A hits[3];
+        memset(hits, 0, sizeof(hits));
+        unsigned count = 0;
+        if (crossed & 1)
+            hits[count++] = hit0;
+        if (crossed & 2)
+            hits[count++] = hit1;
+        if (crossed & 4)
+            hits[count++] = hit2;
+        if (count == 2) {
+            cut = Cut00f4dbe0(hits[0], hits[1]);
+            return 1;
+        }
+    }
+    return 0;
 }

@@ -5,6 +5,7 @@
 #define TLG_GAME_OBJECT016BDE80_H
 
 #include "tlg_types.h"
+#include "tlg_libc.h"
 #include "tlg_game_name.h"
 #include "tlg_game_block.h"
 #include "tlg_game_node.h"
@@ -36,15 +37,18 @@ class Object016bde80 : public Object016b85e0 /* derived name */
 {
   public:
     /* inlined in the creator: the base built from the name, the references
-     * empty, the three blocks cleared (`vmovups` of 32 bytes at +0x248 and
-     * +0x268, eight at +0x288), no array, an empty box at +0x2b0, the size
-     * (8, 8, 8, 1) and the two words at +0x2e0 zero */
+     * empty (sixteen bytes at +0x238 and at +0x290), an empty box at +0x2b0,
+     * the size (8, 8, 8, 1) and the flags zero; then in the body no array,
+     * the word at +0x2e4 zero and the three blocks cleared whole, last (0x48
+     * bytes from +0x248, 0xe64045 to 0xe64055) */
     Object016bde80(const Name &name)
-        : Object016b85e0(name), buffers248(), data2a0(0),
-          minimum(1000000000.0f, 1000000000.0f, 1000000000.0f, 1.0f),
+        : Object016b85e0(name), minimum(1000000000.0f, 1000000000.0f, 1000000000.0f, 1.0f),
           maximum(-1000000000.0f, -1000000000.0f, -1000000000.0f, 1.0f),
-          size(8.0f, 8.0f, 8.0f, 1.0f), flags(0), unknown2e4(0)
+          size(8.0f, 8.0f, 8.0f, 1.0f), flags(0)
     {
+        data2a0 = 0;
+        unknown2e4 = 0;
+        memset(buffers248, 0, sizeof(buffers248));
     }
 
     virtual ~Object016bde80();

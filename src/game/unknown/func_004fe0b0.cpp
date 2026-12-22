@@ -5,6 +5,7 @@
 #include "tlg_game_object016aa8e0.h"
 #include "tlg_game_vector.h"
 #include "tlg_math.h"
+#include "tlg_game_rotationproduct.h"
 
 /* derived names: FUN_004fe0b0 is this file's static initializer. It builds
  * the vector constants of tlg_game_vector.h into the file's own copies
@@ -126,21 +127,19 @@ Name D_57d9b64(D_15704c8);
  * read the thread's heap for their owner's index), the part at +0x2f0 made
  * and reset, the member at +0x3a0 made, the kind of character set (11) and
  * the culling distance (40), then slot 9 (reset()) tail-called */
-// NONMATCHING: the part's reset() inlines its array's clear() (hinted, cost
-// 320 under 325), where the base calls FUN_004fef10 (0x4f3d35, no `esi`):
-// that is a clear of an array of counted references of another element
-// class (the row's Value004fef10) while the destructor releases the same
-// member through 0x134f620, over Object016b9108. Object 1106 bytes, base
-// 792: the 314 more are that inlined body; the rest not yet compared.
+// NONMATCHING: 124/134, 791 bytes for 792 (round 2166B, 3 compiles, in a mini with FUN_004fef10,
+// FUN_00503fb0 and FUN_0139e0d0): every instruction the base's; left: the three kept addresses
+// (+0x2f0, +0x300, +0x330) in r14, r12, r13 for r13, r14, r12, and the zero of +0x330 stored after the
+// two spills where the base has it before them. Next, not compiled: the part's unknown40 a Vector4 (as it
+// was in the second compile, where that store came first), unknown0 and unknown60 staying Float4A.
 Object016aa8e0::Object016aa8e0(const Name &name)
     : Object016aaa40(name), turnSpeedRatio(1.0f), param_FallOkHeight(2.0f),
-      param_HillClimingAngle(40.0f), param_LiveryPower(1.0f), unknown1b0(), baseMotionRatio(1.0f),
+      param_HillClimingAngle(40.0f), param_LiveryPower(1.0f), positions1b0(),
+      rotations200{VECTOR_W, VECTOR_W, VECTOR_W, VECTOR_W, VECTOR_W}, baseMotionRatio(1.0f),
       unknown274(false), unknown290(VECTOR_W), unknown2a0(VECTOR_W), unknown380(0),
       unknown384(1.0f), bUseRideTrico(0), bUseShockBall(0), unknown390(false), unknown4f0(VECTOR_W),
       unknown510(false), unknown530(0), unknown534(0), bDbgPadControl(0), enableDebugDisp(0)
 {
-    for (int i = 0; i < 5; ++i)
-        unknown200[i] = VECTOR_W;
     charaType = 0xb;
     cullingPlayerDistance = 40.0f;
     reset();
@@ -212,7 +211,6 @@ struct JointSet01353d70 {  /* derived name */
 
 void FUN_01353fd0(JointSet01353d70 *set, int index); /* derived name: resolves a joint */
 void FUN_01343bb0(Float4A *out, const Float4A &point, const Float4A &q); /* derived name */
-void FUN_013439c0(void *product, const void *first, const void *second); /* derived name */
 
 // NONMATCHING: (in this unit since round 2066C: its VECTOR_W; 547 bytes in the mini with
 // leaf_0139e0d0.cpp, the copies still load in place; the base reads VECTOR_W three times, all

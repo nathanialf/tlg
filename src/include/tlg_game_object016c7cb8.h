@@ -24,8 +24,8 @@
  * whose ring is a queue of items (FUN_0134d990 gives one up under the
  * ring's lock at +0x24, its read and write indices at +0x1c and +0x20). */
 /* derived name: the next item of the queue an object holds, put in the
- * reference; 0 when the queue is empty (635 bytes, not written) */
-int FUN_0134d990(Object016bdb18 *queue, Ref00503fb0<Object016b9108> *item);
+ * reference; 0 when the queue is empty (leaf_0134d990.cpp) */
+int FUN_0134d990(Object016bdb18 *queue, Ref00503fb0<Object016a7620> *item);
 
 struct Object003319f0; /* tlg_game_object003319f0.h */
 class Object016a7ea8;  /* tlg_game_object016a7ea8.h */
@@ -45,7 +45,7 @@ class Object016c7cb8 : public Object016b9108 /* derived name */
     virtual void slot6(void *argument); /* derived name */
     /* slots 7 to 9 are pure: the vtable's words are zero in the file (the
      * dynamic relocations fill them) */
-    virtual void slot7(void *argument, Object016b9108 *item) = 0; /* derived name */
+    virtual void slot7(void *argument, Object016a7620 *item) = 0; /* derived name */
     /* slots 8 and 9 are given an object with children, the argument and
      * one of its volumes (FUN_002c5880 of Object016a8110 calls them) */
     virtual void slot8(Object003319f0 *object, void *argument,

@@ -29,10 +29,6 @@ extern int D_58235a8;
  * when it has none) for the value's object, the worker woken when the value
  * asks, and the machine handed to each object of the node's second list
  * (slot 5). Returns 0. */
-// NONMATCHING: 354/368 at the base's 1534 bytes in a mini with clip_time.cpp, wrap_time.cpp and leaf_00ebf3f0.cpp (round
-// 2108S). Left, both read on the link's IR (with them changed there every instruction is the base's): (1) the walk's index
-// minus one is made between the vector's and the rotation's pops (`lea rdx, [rcx - 1]` at 0x59ce62; here after both);
-// (2) the time is stored before its product with 30 is made (0x59cfea, 0x59cff0; here the product comes first).
 int FUN_0059cc80(void *vm, const CallArguments583950 *arguments) /* derived name */
 {
     Context016b4560 *context = static_cast<Context016b4560 *>(vm);
@@ -41,7 +37,7 @@ int FUN_0059cc80(void *vm, const CallArguments583950 *arguments) /* derived name
     Node59d280 *node = static_cast<Node59d280 *>(arguments->node);
     Object59d280 *object = value->object;
     object->clearRecords();
-    for (int i = node->count38; i > 0; --i) {
+    for (int i = node->count38; i-- > 0;) {
         Transform00c09610 *transform = context->popTransform();
         if (Holder00c09610 *holder = context->popHolder()) {
             FUN_00ebf3f0(holder->block);
@@ -49,7 +45,7 @@ int FUN_0059cc80(void *vm, const CallArguments583950 *arguments) /* derived name
         }
         context->popVector();
         context->popRotation();
-        Record59d280 &record = object->records[i - 1];
+        Record59d280 &record = object->records[i];
         record.block = transform;
         for (unsigned j = 0; j < record.clipCount; ++j) {
             RecordClip59d280 &placed = record.clips[j];
@@ -58,7 +54,7 @@ int FUN_0059cc80(void *vm, const CallArguments583950 *arguments) /* derived name
             placed.entry = entry;
             const float *now = entry->time;
             Target0059d4e0 *clip = entry->clip;
-            ClipFrames013fa6f0 *frames = clip->frames;
+            Object016c7fb0 *frames = clip->frames;
             u8 *unknown8 = clip->unknown120;
             float time = 0.0f;
             if (now) {
@@ -68,14 +64,15 @@ int FUN_0059cc80(void *vm, const CallArguments583950 *arguments) /* derived name
                 unsigned first = firstSet < 0 ? 0 : firstSet;
                 unsigned last = 0;
                 if (frames)
-                    last = frames->count - 1;
+                    last = frames->frames - 1;
                 if (clip->last >= 0)
                     last = clip->last;
                 time = timeInSpan(played, first, last, flags & 1);
             }
             placed.position.frames = frames;
             placed.position.unknown8 = unknown8;
-            placed.position.at = ClipTime013fa6f0(time, frames ? time * 30.0f : 0.0f);
+            placed.position.at.time = time;
+            placed.position.at.setFrame(frames ? time * 30.0f : 0.0f);
             placed.records.limits = 0;
             placed.records.second = 0;
             if (clip) {

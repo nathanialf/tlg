@@ -3,6 +3,7 @@
 #include "tlg_libc.h"
 #include "tlg_sce_kernel.h"
 #include "tlg_game_block.h"
+#include "tlg_game_mutex00bed400.h"
 #include "tlg_game_node.h"
 
 /* The PlayGo types as the calls in the base pass them: the handle 32-bit,
@@ -31,30 +32,6 @@ int scePlayGoGetLocus(ScePlayGoHandle handle, const ScePlayGoChunkId *chunkIds, 
                       ScePlayGoLocus *outLoci);
 }
 
-/* derived names: a recursive mutex and whether it was made, its count
- * cleared when it is allocated (the mutex's handle cleared as it is made) */
-struct CriticalSection00d006b0 { /* derived name */
-
-    CriticalSection00d006b0() : depth(0), created(0) {}
-
-    /* a recursive (type 3) mutex named "critsec" */
-    void create() /* derived name */
-    {
-        mutex = 0;
-        pthread_mutexattr_t attr;
-        scePthreadMutexattrInit(&attr);
-        scePthreadMutexattrSettype(&attr, 3);
-        scePthreadMutexattrSetprotocol(&attr, 0);
-        const int result = scePthreadMutexInit(&mutex, &attr, "critsec");
-        scePthreadMutexattrDestroy(&attr);
-        created = result == 0;
-    }
-
-    pthread_mutex_t mutex; /* +0x0 */
-    int depth;             /* +0x8 */
-    int created;           /* +0xc */
-};
-
 enum { PLAYGO_CHUNKS = 27 }; /* derived name */
 
 /* derived names: the game's PlayGo state (0x58 bytes, made by FUN_00cfeed0
@@ -76,11 +53,11 @@ class PlayGo00d006b0 /* derived name */
     ScePlayGoLocus loci[PLAYGO_CHUNKS]; /* +0x14 */
     u64 unknown30;                      /* +0x30 */
     SceKernelSema sema;                 /* +0x38 */
-    CriticalSection00d006b0 *lock;      /* +0x40 */
+    Mutex00bed400 *lock;                /* +0x40 */
     /* +0x48: the request's state (2 ends the thread), set by the threads
      * that wake this one and taken back to 0 by it with a compare-and-swap
-     * (`lock cmpxchg` at 0xd009e5): shared between threads, so volatile */
-    volatile int state;
+     * (`lock cmpxchg` at 0xd009e5), each read after a barrier */
+    int state;
     u8 unknown4c[0x4];
     u64 unknown50; /* +0x50 */
 };
@@ -88,14 +65,10 @@ class PlayGo00d006b0 /* derived name */
 /* derived name: the lock and the semaphore made, the PlayGo modules loaded,
  * the library given its buffer and opened, and the loci of the chunks read;
  * a package with no chunks has them all on the fast local storage */
-// NONMATCHING: the base clears +0x3c..+0x4b (the volatile state among them) in one 16-byte store
-// (0xd006f4), which the volatile state splits here; and the base clears the new lock's mutex handle (+0x0) before
-// storing the lock at +0x40, unmerged with the count and flag stores (+0x8, +0xc) before it; here
-// the handle's store follows the lock's (create() clears it), and beside them it would be one memset
 PlayGo00d006b0::PlayGo00d006b0()
     : unknown0c(0), unknown10(0), unknown30(0), sema(0), lock(0), state(0), unknown50(0)
 {
-    lock = new CriticalSection00d006b0;
+    lock = new Mutex00bed400;
     lock->create();
     if (!sema)
         sceKernelCreateSema(&sema, "sema", 0, 0, 0x7fffffff, 0);
@@ -162,6 +135,14 @@ struct Object05938c40 { /* derived name */
 
 extern Object05938c40 *D_5938c40;
 
+/* derived name: a word other threads write, read once as compareAndSwap takes
+ * it (tlg_game_node.h): through a volatile pointer, the word itself plain
+ * (`mov eax, [r12 + 0x48]; cmp eax, 2` at 0xd00914, not folded) */
+static inline int readShared(const volatile int *value) /* derived name */
+{
+    return *value;
+}
+
 /* derived names: at each wake of the semaphore, until the state is 2, the
  * loci of the chunks not yet on the fast local storage read again (the
  * member at +0x28 of 0x5938c40 told when there were any) and the state set
@@ -170,7 +151,7 @@ void PlayGo00d006b0::update()
 {
     sceKernelWaitSema(sema, 1, 0);
     __sync_synchronize();
-    while (state != 2) {
+    while (readShared(&state) != 2) {
         ScePlayGoChunkId chunks[PLAYGO_CHUNKS] = {};
         ScePlayGoLocus read[PLAYGO_CHUNKS] = {};
         int count = 0;
@@ -187,7 +168,7 @@ void PlayGo00d006b0::update()
         }
         int old;
         do {
-            old = state;
+            old = readShared(&state);
         } while (compareAndSwap(&state, old, 0) != old);
         sceKernelWaitSema(sema, 1, 0);
         __sync_synchronize();

@@ -7,6 +7,7 @@
 
 #include "tlg_game_array01343a80.h"
 #include "tlg_game_creation.h"
+#include "tlg_game_float2.h"
 #include "tlg_game_object016b9108.h"
 #include "tlg_game_readlock.h"
 #include "tlg_lua_bindings.h"
@@ -33,15 +34,6 @@ class Object016d0300 : public Object016b9108 /* derived name */
     float fps;                 /* +0x40: "fps" */
     float maxTime;             /* +0x44: "maxTime" */
     int unknown48;             /* +0x48: zero from the constructor */
-};
-
-/* derived name: two floats, the element of the Vec2 curve: aligned to 4
- * (FUN_013a0090, the clear() the Vec2 curve shares with the float, Vec3 and
- * colour curves, reallocates its blocks with the alignment 4: `mov ecx, 4`
- * at 0x13a01a9 and 0x13a020b) */
-struct Float2Data { /* derived name */
-    float x;
-    float y;
 };
 
 /* derived names: the class whose vtable is at 0x16d0338

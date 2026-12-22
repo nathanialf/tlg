@@ -91,31 +91,25 @@ void Object016b7c08::FUN_00beba70(const Name &name)
     columns->flags[i] = -1;
 }
 
-/* derived name: whether an entry's name is a property of the node, or one
- * of the four names the columns know without one (markers and layerMarkers
- * answered before the path is made) */
-// NONMATCHING: the second test (after the property lookup fails) is `or` of
-// two sete in the build, `setne; setne; and; xor 1` in the base (the and of
-// the two inequalities inverted to an int): the branch polarity of the name
-// test not found; 373 against 377 bytes, the rest the base's (3 compiles,
-// round 1037E). Round 1040E: beb050's chain (`else if (A || B) known = 1;
-// else known = 0;`) keeps the short-circuit branch (`je; cmp; sete`, 370
-// bytes) and moves `found` above the property in the frame; the base's
-// zext-then-xor is InstCombine's form of `zext (xor i1 (and ne ne), true)`,
-// a negated and of two inequalities made before the zext (1 compile)
+/* derived name: whether an entry's name is neither a property of the node
+ * nor one of the two names the columns know without one */
+static inline int isUnknownColumn(const Entry00bebd10 *entry, Object016b85e0 *node)
+{
+    PropertyPath00bec050 path(entry->name, node);
+    Property00e78f90 property;
+    Object016b9108 *found = 0;
+    if (FUN_00cbc910(path.name.string(), &property, &found))
+        return 0;
+    return !(D_5949970 == entry->name || D_594996c == entry->name);
+}
+
+/* derived name: whether the columns take an entry: markers and
+ * layerMarkers, or a name known to them (isUnknownColumn) */
 int FUN_00bebd10(const Entry00bebd10 *entry, Object016b85e0 *node)
 {
-    int known = 1;
-    if (!(D_58b65e8 == entry->name || D_58b65ec == entry->name)) {
-        PropertyPath00bec050 path(entry->name, node);
-        Object016b9108 *found = 0;
-        Property00e78f90 property;
-        if (FUN_00cbc910(path.name.string(), &property, &found))
-            known = 1;
-        else
-            known = D_594996c == entry->name || D_5949970 == entry->name;
-    }
-    return known;
+    if (D_58b65e8 == entry->name || D_58b65ec == entry->name)
+        return 1;
+    return !isUnknownColumn(entry, node);
 }
 
 /* derived names: the class whose vtable is at 0x16b7be8

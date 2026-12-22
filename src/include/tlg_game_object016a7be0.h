@@ -58,6 +58,12 @@ template <class T> struct HeapArray0029ce80 : Array01343a80<T> { /* derived name
  * the script functions that read them (leaf_002a1b60.cpp). */
 class Object016a7be0;
 
+/* the average level of a track between two times (not traced further: it
+ * clamps both to [0, length] and answers 0 unless the mode is 1 and the
+ * first is below the second) */
+int FUN_0029e4a0(int mode, const Array01343a80<float> *levels, float *average, float length,
+                 float from, float to, float step); /* derived name */
+
 /* the lowest and the highest level of a track between two times (not
  * traced further) */
 int FUN_0029e280(Object016a7be0 *track, const Array01343a80<float> *levels, float *minimum,
@@ -132,6 +138,15 @@ class Object016a7be0 : public Object01343880 /* derived name */
     {
         float minimum = 0.0f;
         return FUN_0029e280(this, &levels1c0, &minimum, maximum, 1, from, to, step78);
+    }
+
+    /* the average level of the first track between two times at a step: the
+     * caller reads the step with the times, before the mode and the length
+     * read here (0x2a1f7f, then 0x2a1f84 and 0x2a1f8a; FUN_002a1e10) */
+    int averageLevel(const Array01343a80<float> &levels, float from, float to, float step,
+                     float *average) /* derived name */
+    {
+        return FUN_0029e4a0(unknown110, &levels, average, length1f0, from, to, step);
     }
 
     /* the lowest level of the second track between two times floored to a

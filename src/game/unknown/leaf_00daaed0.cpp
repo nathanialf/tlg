@@ -37,10 +37,10 @@ int FUN_00daaed0(Object016bb0c0 *self, HksStructurePrototype *structure, Express
         return 3;
     }
     case 4: {
-        const Constant016bb0c0 &constant = self->functions.top->constants.at(key->info);
+        const HksObject &constant = self->functions.top->constants.at(key->info);
         if ((constant.type & 0xf) != 4)
             break;
-        HksString *name = static_cast<HksString *>(constant.object);
+        HksString *name = static_cast<HksString *>(constant.value.pointer);
         for (u64 i = 0; i < structure->slotCount; ++i) {
             HksStructSlot *slot = &structure->slots[i];
             if (slot->name == name) {

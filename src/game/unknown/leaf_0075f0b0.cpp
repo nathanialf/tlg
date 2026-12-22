@@ -36,7 +36,7 @@ void FUN_0075f0b0(Object0075f0b0 *self, const Object0075f0b0 *other)
 
 /* the colour into +0x50 and the vector into +0x40 when a lane is off by the
  * tolerance or more */
-inline void Object0075f0b0::takeVectors(Float4Data colour, const Float4A &vector)
+inline void Object0075f0b0::takeVectors(const Float4A &colour, const Float4A &vector)
 {
     if (difference(vector50.x, colour.x) >= kTolerance ||
         difference(vector50.y, colour.y) >= kTolerance ||
@@ -67,22 +67,15 @@ struct Source0075ee90 { /* derived name */
  * another object: kind 2 takes +0x20 times the third factor and +0x24 times
  * the second, kind 0 +0x24 times the second; the colour into +0x50, the
  * scaled vector into +0x40 */
-// NONMATCHING: 4/111, 542 bytes for 534: the arms as the base has them (each
-// arm's loads before its first comparison, the tails merged; compile 2, with
-// the work in members called from each arm; computed once before a second
-// kind test the work stays shared, 488 bytes, compile 3). Left: the colour,
-// one 16-byte load in the base with its lanes taken out by vmovd/vpextrd (an
-// i128 local: a Float4Data copy that SROA cannot split), here two 8-byte
-// loads (by value it is coerced to two <2 x float>)
 void FUN_0075ee90(const Source0075ee90 *source, Object0075f0b0 *self, float scale, float second,
                   float third)
 {
     if (self->kind == 2)
-        self->set(source->value20 * third, source->value24 * second, source->colour,
+        self->set(source->value20 * third, source->value24 * second, Float4A(source->colour),
                   Float4A(source->vector.x * scale, source->vector.y * scale,
                           source->vector.z * scale, source->vector.w));
     else if (self->kind == 0)
-        self->set(source->value24 * second, source->colour,
+        self->set(source->value24 * second, Float4A(source->colour),
                   Float4A(source->vector.x * scale, source->vector.y * scale,
                           source->vector.z * scale, source->vector.w));
 }

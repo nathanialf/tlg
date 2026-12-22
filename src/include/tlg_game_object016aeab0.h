@@ -86,7 +86,14 @@ class Object016aeab0 : public Object016b85e0 /* derived name */
             slot11();
     }
 
-    /* the two objects the edge joins (FUN_0034c810 reads them in line) */
+    /* the edge's index in its graph's PathEdge (0x134d14e: stored before the
+     * index is put in the lists of its two nodes) */
+    void setIndex(int index) /* derived name */
+    {
+        unknown258 = index;
+    }
+
+    /* the two nodes the edge joins (FUN_0034c810 reads them in line) */
     Object016aea40 *first() const /* derived name */
     {
         return held238.get();
@@ -125,7 +132,7 @@ class Object016aeab0 : public Object016b85e0 /* derived name */
     PoolRef01343090<Pool00822600> pool250; /* +0x250 */
 
   protected:
-    /* +0x258: set only by the derived classes' constructors; Object016ab0c8's
+    /* +0x258: set only by the derived classes' constructors and by setIndex(); Object016ab0c8's
      * type registration names it "Hash" */
     int unknown258;
 };

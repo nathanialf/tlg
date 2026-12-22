@@ -5,12 +5,7 @@
  * the name "_tasks" (its temporary released before the vtable's store), the
  * members in their order, then the flag 8 at +0x100 set (0xd693ab: `or byte
  * [rbx+0x100], 8`, after the members' stores) */
-// NONMATCHING: not shown equal: the clear of +0xe8 ends at +0x110 as the base's (+0x110 and +0x114 volatile,
-// each from its lock-prefixed update; +0x118 plain, round 1518D: ymm at +0xe8, qword at +0x108, then the dwords
-// in place, every store from the vptr to +0x1b8 as the base in a mini with leaf_0139e0d0.cpp); the mini differs
-// only before and around them:
-// the name's temporary reloaded from its slot where the base keeps it in r14, and the thread's heap read through
-// __tls_get_addr (the mini's form; the module's is initial-exec); the whole module not measured this round
+/* module-only (round 2114S): equal in the whole module */
 Object016c8208::Object016c8208()
     : Object016b9108(Name("_tasks")), mainThread(0), threadStarted(0), threadEnded(0), flags(0),
       unknown101(), unknown104(0), unknown108(0), unknown10c(0), waits(0), workers(0), stopping(0),

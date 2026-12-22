@@ -4,6 +4,8 @@
 #ifndef TLG_GAME_TEXT01342F30_H
 #define TLG_GAME_TEXT01342F30_H
 
+#include <stdarg.h>
+
 #include "tlg_libc.h"
 
 /* derived names: a text of at most 511 characters in a 512-byte buffer
@@ -13,9 +15,27 @@
 struct Text01342f30 {                     /* derived name */
     void format(const char *format, ...); /* derived name */
 
-    /* derived name: the arguments formatted after the text
-     * (leaf_013cba10.cpp) */
-    void append(const char *format, ...);
+    /* derived name: the arguments formatted after the text while it has
+     * room, at most 0x1ff characters in all: the length grows by what
+     * vsnprintf gives, or becomes 0x1ff when it fails (FUN_013cba10). In the
+     * class: the base's body holds its one caller's format as a constant
+     * (`lea rdx` at 0x13cbaa1, the register not saved) and that caller hands
+     * none (0xe6f904, 0xe6fb1f), which the link does to a local function
+     * only; a function of variable arguments is never taken in line */
+    void append(const char *format, ...)
+    {
+        if (unsigned(length) >= 0x1ff)
+            return;
+        va_list arguments;
+        va_start(arguments, format);
+        const unsigned used = length;
+        const int added = vsnprintf(text + used, 0x1ff - used, format, arguments);
+        int total = 0x1ff;
+        if (added >= 0)
+            total = length + added;
+        length = total;
+        va_end(arguments);
+    }
 
     /* derived name: whether the text's last occurrence of `suffix` is its
      * end (FUN_00e6f430: strstr from one past each occurrence until none

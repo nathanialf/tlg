@@ -53,7 +53,7 @@ class Object016b0b80 : public Object016b85e0 /* derived name */
         regionMinSize = settings.unknown18;
         agentDisableRadiusOnTheCliff = pathfinder240.getUnknowne0();
         idle = 0;
-        FUN_00c55dd0(this, D_5938c40->world, 0);
+        FUN_00c55dd0(this, D_5938c40->world.get(), 0);
     }
 
     virtual ~Object016b0b80();

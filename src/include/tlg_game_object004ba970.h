@@ -6,6 +6,7 @@
 #define TLG_GAME_OBJECT004BA970_H
 
 #include "tlg_game_name.h"
+#include "tlg_math.h"
 #include "tlg_types.h"
 
 class Object016b9108; /* tlg_game_object016b9108.h */
@@ -22,7 +23,9 @@ struct Value004ba970 { /* derived name */
  * the object at +0x5b8 FUN_00ad1cc0 compares by name with a component's
  * node (leaf_00ad11a0.cpp) */
 struct Object004ba970 { /* derived name */
-    u8 unknown0[0x4e0];
+    u8 unknown0[0x40];
+    Float4 position; /* derived name: +0x40 (FUN_004ba640) */
+    u8 unknown50[0x490];
     Value004ba970 *unknown4e0; /* +0x4e0 */
     int unknown4e8;            /* +0x4e8 */
     u8 unknown4ec[0x1c];

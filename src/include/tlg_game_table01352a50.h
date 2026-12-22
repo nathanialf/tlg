@@ -31,11 +31,7 @@ template <size_t N> class Table01352a50 /* derived name */
     /* the buckets, the chain and the free list cleared (one 0x2010-byte
      * memset for 1,024 buckets, GameCamera's constructor at 0x6339fa), then
      * the bucket count, the entry size and the count (+0x2010 to +0x2018) */
-    Table01352a50()
-        : buckets(), blocks(0), freeList(0), bucketCount(N), entrySize(sizeof(TableEntry01352a50)),
-          count(0)
-    {
-    }
+    Table01352a50() : buckets(), count(0) {}
 
     /* with entries left they are emptied by clear(), a call (the 1,024
      * buckets' FUN_0135fae0 from GameCamera's destructor at 0x6350f3),
@@ -45,9 +41,9 @@ template <size_t N> class Table01352a50 /* derived name */
     {
         if (count)
             clear();
-        while (blocks) {
-            NameTableBlock *block = blocks;
-            blocks = block->next;
+        while (pool.blocks) {
+            NameTableBlock *block = pool.blocks;
+            pool.blocks = block->next;
             free(block);
         }
     }
@@ -80,16 +76,28 @@ template <size_t N> class Table01352a50 /* derived name */
     void release(TableEntry01352a50 *entry) /* derived name */
     {
         entry->~TableEntry01352a50();
-        entry->next = freeList;
-        freeList = entry;
+        entry->next = pool.freeList;
+        pool.freeList = entry;
     }
 
+    /* derived name: the blocks the entries come from, NameTable's member of
+     * the same layout (tlg_game_nametable.h). The bucket count and the entry
+     * size are two dword stores here (0xca7530 and 0xca753a, 0x633a1a and
+     * 0x633a24) and in the constructors that hold a NameTable of other
+     * entries: 0x4b17f6 (16 buckets), 0x83dcfb (64), 0xaaaa21 (16 of
+     * 0x38-byte entries), 0x948d6a (1,024) */
+    struct Pool {
+        Pool() : blocks(0), freeList(0), bucketCount(N), entrySize(sizeof(TableEntry01352a50)) {}
+
+        NameTableBlock *blocks;       /* +0x0 */
+        TableEntry01352a50 *freeList; /* +0x8 */
+        u32 bucketCount;              /* +0x10: N */
+        u32 entrySize;                /* +0x14 */
+    };
+
     TableEntry01352a50 *buckets[N];
-    NameTableBlock *blocks;       /* +N*8 */
-    TableEntry01352a50 *freeList; /* +N*8 + 0x8 */
-    u32 bucketCount;              /* +N*8 + 0x10 */
-    u32 entrySize;                /* +N*8 + 0x14 */
-    u32 count;                    /* +N*8 + 0x18 */
+    Pool pool; /* +N*8 */
+    u32 count; /* +N*8 + 0x18 */
 };
 
 #endif

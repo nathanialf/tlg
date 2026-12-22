@@ -170,11 +170,12 @@ struct Member01302150 { /* derived name */
     }
 
     /* derived name: a shader and its resource offsets set, marked dirty when
-     * it is another (FUN_013032d0, 0x13033ad to 0x13033dd) */
+     * it is another; of the mark only bit 0 is kept, the bit FUN_0132f9a0
+     * tests (FUN_013032d0, 0x13033ad to 0x13033dd: `and dl, 1; or dl, cl`) */
     void setCsShader(const CsShader013032d0 *shader, const ResourceOffsets013032d0 *offsets)
     {
         unknown18b1 = true;
-        shaderDirty18b0 |= shader1898 != shader;
+        shaderDirty18b0 = (shaderDirty18b0 & 1) | (shader1898 != shader);
         offsets18a8 = offsets;
         shader1898 = shader;
     }
@@ -185,6 +186,11 @@ struct Member01302150 { /* derived name */
 struct Buffer013032d0 {
     u32 regs[4];
 };
+
+/* derived names: a buffer of 32-bit words over `bytes` at `address`, and the
+ * memory type of a buffer the GPU writes (buffer_descriptor.cpp) */
+void initAsWords(Buffer013032d0 *buffer, const void *address, u32 bytes);
+void setMemoryTypeGC(Buffer013032d0 *buffer);
 
 /* derived names: the start slot and one buffer given to the member as read
  * (FUN_0132fee0) and as read-write (FUN_01330010) resources; the count is
@@ -318,27 +324,6 @@ class JsComputeContext : public JsContext
     inline void setBuffers(int startSlot, const Buffer013032d0 *buffer);
     inline void setRwBuffers(int startSlot, const Buffer013032d0 *buffer);
     inline void dispatch(u32 groupsX, u32 groupsY, u32 groupsZ); /* derived name */
-
-    /* derived names: an entry handed back to the object 0x5adaaa8 points
-     * at, the pointer read before the entry's test (to its list at +0x100e8
-     * or +0x100b8) */
-    static void returnEntryE8(void *entry)
-    {
-        JsDevice *owner = D_5adaaa8;
-        if (entry) {
-            FUN_0131e2d0(owner->unknown100e8, entry);
-            __sync_fetch_and_add(&owner->m_onionDeallocateCount, 1);
-        }
-    }
-
-    static void returnEntryB8(void *entry)
-    {
-        JsDevice *owner = D_5adaaa8;
-        if (entry) {
-            FUN_0131e2d0(owner->unknown100b8, entry);
-            __sync_fetch_and_add(&owner->m_garlicDeallocateCount, 1);
-        }
-    }
 
     u64 unknown40; /* +0x40 */
     u32 unknown48; /* +0x48: 1 after the reset */

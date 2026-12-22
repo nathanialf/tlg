@@ -7,6 +7,7 @@
 #include "tlg_types.h"
 #include "tlg_game_name.h"
 #include "tlg_game_object016b85e0.h"
+#include "tlg_game_vector.h"
 
 /* derived names: the class whose vtable is at 0x16b2c50
  * (config/vtables.derived.base.txt), derived from Object016b85e0: three Names (+0x23c, +0x248,
@@ -19,9 +20,10 @@
  * "Entity", FUN_002370b0 0x24fc77), every field named there; its creator
  * FUN_00a99d90 inlines the constructor after the base's 0xc55320. */
 /* derived names: the defaults the constructor copies: a Name (its count
- * raised, 0xa99ec6) and a vector (two eight-byte loads, four dword stores) */
+ * raised, 0xa99ec6) and the rotation, the unit's VECTOR_W (func_00a9ac20.cpp holds it), a vector
+ * of 16-byte alignment: read as two eight-byte loads, stored as four dwords (0xa99ed1 to 0xa99f2d) */
 extern Name D_5829de8;
-extern Float4 D_5829df0;
+extern const Vector4 D_5829df0;
 
 class Object016b2c50 : public Object016b85e0 /* derived name */
 {
@@ -30,8 +32,8 @@ class Object016b2c50 : public Object016b85e0 /* derived name */
      * (0xa99eb8..0xa99f44), then bit 1 of +0x24 set */
     Object016b2c50(const Name &name)
         : Object016b85e0(name), aiType(0), locatorName(D_5829de8), attributes(0), subAttributes(0),
-          offsetPos(0.0f, 0.0f, 0.0f, 0.0f), offsetRot(D_5829df0), angle(0.0f), priority(0),
-          parentBoneIndex(-1), systemAttributes(0)
+          offsetPos(0.0f, 0.0f, 0.0f, 0.0f), offsetRot(Float4Data(D_5829df0.data())), angle(0.0f),
+          priority(0), parentBoneIndex(-1), systemAttributes(0)
     {
         unknown24 |= 2;
     }

@@ -7,9 +7,9 @@
  * reading it again after the call (0x4f4c20), which needs this body in the
  * module (measured in a mini of the three units). Five call sites:
  * FUN_004d1bc0 and FUN_013325c0 twice each, FUN_004f4b80 once. */
-void FUN_005082d0(Object016aad50 *holder, const Ref00503fb0<Counted00c14bc0> &value)
+void FUN_005082d0(SmallAnimalNaviPointManager *holder, const Ref00503fb0<Counted00c14bc0> &value)
 {
     holder->lock130.lock();
-    FUN_00509d60(&holder->held138, value);
+    holder->held138.push(value);
     holder->lock130.unlock();
 }

@@ -34,17 +34,10 @@ static inline u32 hashOf(const char *text, u32 length)
  * 32-bit FNV-1a hash of the number, the game's name at +0x160, its int at
  * +0x15c and the object's address written out. FUN_00cb8ac0 makes one on
  * its frame (0xcb8ae4) and reads it as a name. */
-// NONMATCHING: 95/96 single-unit: all equal but the result's address returned (`mov rax, r14` before the epilogue, which
-// the base does not have). Round 1713E (one diagnostic: the unit's linked IR with `sret` taken off the result and its
-// `noalias` kept, through the code generator alone: every instruction the base's): the base's function is a Name
-// returned by value whose `sret` the link replaced by `noalias` (ArgumentPromotion.cpp:248-261 of 3.7.1), which it
-// does only for a function with local linkage whose every use is a direct call (:209, :232). Round 1717E: its one
-// caller FUN_00cb8ac0 is written below (the only call in the base's text is 0xcb8af5), and with `static` here the
-// inliner takes this body into it (InlineCost.cpp:1114, a local function with one use: FUN_00cb8ac0 927 bytes for
-// 648, this function gone), where the base keeps the call. So the base's function is local AND refused by the
-// inliner with one direct caller: the never-inline question (held for the maintainer); it is left external here so
-// that both bodies stay measurable.
-Name FUN_00cbabf0(const Object016b9108 *object, int number) /* derived name */
+// kept out of line (NOINLINE, D106): its one caller calls it (0xcb8af5, the only site), and it is local to its file
+// (no result address in rax before the epilogue: the link's ArgumentPromotion takes the `sret` off a local function
+// only, ArgumentPromotion.cpp:248-261 of 3.7.1), so without the mark the inliner takes it into that caller.
+static NOINLINE Name FUN_00cbabf0(const Object016b9108 *object, int number) /* derived name */
 {
     String01331840 text("%s", object->name.string());
     const int mark = find(text, "_#");

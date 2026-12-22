@@ -4,6 +4,7 @@
 #define TLG_GAME_RANGES013989C0_H
 
 #include "tlg_libc.h"
+#include "tlg_math.h"
 #include "tlg_types.h"
 
 /* derived names throughout: four ranges, each a centre and a half extent in
@@ -42,6 +43,11 @@ inline Vector2013989c0 operator-(Vector2013989c0 a, Vector2013989c0 b)
     return Vector2013989c0(a.x - b.x, a.y - b.y);
 }
 
+inline Vector2013989c0 operator*(Vector2013989c0 a, Vector2013989c0 b)
+{
+    return Vector2013989c0(a.x * b.x, a.y * b.y);
+}
+
 struct Range013989c0 {
     Vector2013989c0 centre; /* +0x0 */
     Vector2013989c0 extent; /* +0x8 */
@@ -75,6 +81,9 @@ struct Draw013989c0 {
     Vector2013989c0 rate3c;    /* +0x3c: two pi over the period drawn from the sixth range */
 };
 
+/* no angles: FUN_013989c0 copies it into the draw's (float4_points.cpp) */
+extern const Float3Data FLOAT3_ZERO; /* derived name */
+
 /* in (0, 1] */
 static inline float randomUnit013989c0()
 {
@@ -96,9 +105,9 @@ static inline float randomIn013989c0(float centre, float extent)
 static inline Vector2013989c0 randomBetween013989c0(const Vector2013989c0 &low,
                                                     const Vector2013989c0 &high)
 {
-    float x = randomUnit013989c0();
-    float y = randomUnit013989c0();
-    return Vector2013989c0(low.x + (high.x - low.x) * x, low.y + (high.y - low.y) * y);
+    const float x = randomUnit013989c0();
+    const float y = randomUnit013989c0();
+    return low + (high - low) * Vector2013989c0(x, y);
 }
 
 static inline Vector2013989c0 randomIn013989c0(const Range013989c0 &range)

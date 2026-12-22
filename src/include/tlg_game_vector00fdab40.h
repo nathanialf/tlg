@@ -48,6 +48,15 @@ struct alignas(16) Vector4Loop { /* derived name */
             v[i] = o.v[i];
     }
 
+    /* from a rotation held as a Float4A: one aligned vector copied whole
+     * (FUN_00ff5660 keeps a joint's frame so: `vmovaps` at 0xff5ae0 and
+     * 0xff5ae8; FUN_00ff4510's product at 0xff49a4) */
+    Vector4Loop &operator=(const Float4A &o)
+    {
+        _mm_store_ps(v, o.vector());
+        return *this;
+    }
+
     /* lane `index` of the four */
     float operator[](int index) const
     {

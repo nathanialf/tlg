@@ -19,11 +19,8 @@ static Object016b86a0 *D_5939840[256]; /* derived name */
 static unsigned D_593a044;             /* derived name: the count */
 
 /* FUN_00c64d20: the fields set, then under the registry's lock cleared again
- * and the object appended while there is room */
-// NONMATCHING: D88: the registry lock's wait keeps `pushfq; pop rax; push rax; popfq` after the exchange in the base.
-// Also open: reset()'s stores (the base: +0x3c alone, then `vmovdqu [+0x40]` and a qword at +0x50, as three 8-byte
-// units after a word; the build merges +0x3c..+0x57 into two 16-byte stores) and the append's order (the base
-// stores the table entry before the count)
+ * (the range at +0x3c before the intensity: its word at 0xc64e4e stands
+ * apart from the six from +0x40) and the object appended while there is room */
 Object016b86a0::Object016b86a0(const Name &name)
     : Object016b9108(name), index(-1), unknown28(0.0f), fogCanceller(0.0f), saoCanceller(0.0f),
       blue(0xff), green(0xff), red(0xff), alpha(0xff), intensity(1.0f)
@@ -32,7 +29,8 @@ Object016b86a0::Object016b86a0(const Name &name)
     reset();
     if (D_593a044 < sizeof(D_5939840) / sizeof(D_5939840[0])) {
         index = D_593a044;
-        D_5939840[D_593a044++] = this;
+        D_5939840[D_593a044] = this;
+        ++D_593a044;
     }
     D_593a040.unlock();
 }

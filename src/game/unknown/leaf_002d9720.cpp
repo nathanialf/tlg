@@ -20,7 +20,7 @@ int FUN_002d9720(const Name &name, Object003319f0 *object, Float4A *position) /*
     unsigned count = entity->FUN_002c0420();
     for (unsigned i = 0; i < count; ++i) {
         Object016a7ea8 *volume = static_cast<Object016a7ea8 *>(entity->FUN_002c0550(i));
-        if (volume && volume->mode280 == 2 && volume->name320 == name) {
+        if (volume && volume->mode280 == 2 && volume->requestName == name) {
             if (volume->arrays328.size() == 0)
                 return 0;
             const Array05943280<Object016a7ea8::PathPoint> &list = volume->arrays328[0];

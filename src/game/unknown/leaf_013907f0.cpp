@@ -1,5 +1,24 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include <algorithm>
 #include "tlg_game_object016b4ce0.h"
+
+namespace
+{
+/* the order of the sort by name, highest index first (unsigned: `ja` at
+ * 0x1391f3a): its worker is std::sort's instance 0x1390fd0, its heap
+ * adjustment 0x1391ee0 (four calls) */
+// NONMATCHING: 0x1390fd0: 3096 bytes for 3324, as the guide's other three sorts (leaf_00b13e80.cpp's note)
+struct ByNameFalling { /* derived name */
+
+    bool operator()(const Ref00503fb0<Object016b9108> &a,
+                    const Ref00503fb0<Object016b9108> &b) const
+    {
+        const Object016b9108 *first = a.get();
+        const Object016b9108 *second = b.get();
+        return first->name.index > second->name.index;
+    }
+};
+} // namespace
 
 extern template void
 Array05943280<Ref00503fb0<Object016b9108>>::push(const Ref00503fb0<Object016b9108> &);
@@ -28,7 +47,7 @@ int FUN_00a2efa0(const char *name, int count, const ScriptArgument00a2efa0 *argu
  * with a count goes into its list (+0x68 for an entry with the int at +0xc4
  * set, else +0x50) when it is not there, is marked shown (its handler at
  * +0x38 run, and "GuideSystem.CallEnter" called with its id when +0x82 is
- * set) and the list sorted (FUN_01390fd0); a hidden entry of state 2 and up
+ * set) and the list sorted (0x1390fd0); a hidden entry of state 2 and up
  * is faded out (FUN_00b1aad0), else it is taken out of its list and marked
  * hidden (the handler at +0x48, "GuideSystem.CallExit" when +0x83 is set). */
 // NONMATCHING: 64/415, 1578 against 1686 bytes; to the first search the base's. Two classes left.
@@ -69,7 +88,7 @@ void FUN_013907f0(Object016b4ce0 *self, Entry016b4ce0 *entry, bool shown) /* der
                     FUN_00a2efa0("GuideSystem.CallEnter", 1, &argument, 0);
                 }
             }
-            FUN_01390fd0(list.begin(), list.end());
+            std::sort(list.begin(), list.end(), ByNameFalling());
         }
         return;
     }

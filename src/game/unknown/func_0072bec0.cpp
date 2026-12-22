@@ -55,8 +55,7 @@ extern const Type00503fb0 *D_5946918; /* derived name: the snooper's type */
  * the owner has the parameter D_5816f38 or the other's first element has
  * bit 0 of +0x24 set, resumed (FUN_00cf1630) when neither holds; bit 0x1000
  * of +0xae4 keeps which was done last. The snooper is a component of the
- * node; tlg_game_object00cf14d0.h's class is not yet traced as one, so it is
- * converted through the root class. */
+ * node. */
 void FUN_0072bd40(Owner0072bd40 *self, Other0072bd40 *other) /* derived name */
 {
     Element0072bd40 *first = other && other->elements.size() ? other->elements[0] : 0;
@@ -67,11 +66,11 @@ void FUN_0072bd40(Owner0072bd40 *self, Other0072bd40 *other) /* derived name */
         if (suspended) {
             self->flagsae4 &= ~0x1000;
             if (Object01343880 *snooper = self->node->component(D_5946918))
-                FUN_00cf1630(static_cast<Object00cf14d0 *>(static_cast<Object016b9108 *>(snooper)));
+                FUN_00cf1630(static_cast<Object00cf14d0 *>(snooper));
         }
     } else if (!suspended) {
         self->flagsae4 |= 0x1000;
         if (Object01343880 *snooper = self->node->component(D_5946918))
-            FUN_00cf14d0(static_cast<Object00cf14d0 *>(static_cast<Object016b9108 *>(snooper)));
+            FUN_00cf14d0(static_cast<Object00cf14d0 *>(snooper));
     }
 }

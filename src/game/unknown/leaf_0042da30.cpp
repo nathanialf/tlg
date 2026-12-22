@@ -23,34 +23,30 @@ static const float EPSILON = 1e-5f; /* derived name: as leaf_00206a90.cpp's */
  * CharacterControllerExt; then the accepted commands emptied and the
  * requested ones (reqCtrlCmds) that name a ControlCommand requested of the
  * controller and made the accepted ones; the requested ones emptied. */
-// NONMATCHING: mini (func_00503fb0.cpp, func_00cbb000.cpp) 967 bytes against 962, 40/240: the
-// thread flag D_16dc098 is read through __tls_get_addr here (`lea rdi; call`) where the base adds
-// the initial-exec offset (`mov rax, fs:[0]; add rax, [rip]`), which moves this from r12 to r13
-// around the call; and the found object is not tested again after the kind walk (base `test r15,
-// r15; je` at 0x42d79f and 0x42d96f: findNamed's open residual, leaf_002a5610.cpp). The command
-// read through one reference for both calls (`mov rsi, r13` twice) is the base's. Round 1645B.
 void Object016a9990::FUN_0042d660()
 {
     if (suspend) {
         if (Object016b85e0 *node = this->node) {
             CharacterControllerExt *controller =
-                static_cast<CharacterControllerExt *>(node->findComponent(D_58143e0));
-            for (unsigned i = 0; i < suspendControlCommands.size(); ++i) {
+                static_cast<CharacterControllerExt *>(node->component(D_58143e0));
+            const unsigned count = suspendControlCommands.size();
+            for (unsigned i = 0; i < count; ++i) {
                 const Name &command = suspendControlCommands.at(i);
-                if (findNamed<Object016b9108>(command, D_5814dc8))
+                if (findNamed<Counted00474a20>(command, D_5814dc8))
                     controller->requestControlCommands.addUnique(command);
             }
         }
     }
     acceptCtrlCmds.removeAll();
     if (Object016b85e0 *node = this->node) {
-        CharacterControllerExt *controller =
-            static_cast<CharacterControllerExt *>(node->findComponent(D_58143e0));
-        for (unsigned i = 0; i < reqCtrlCmds.size(); ++i) {
-            const Name &command = reqCtrlCmds.at(i);
-            if (findNamed<Object016b9108>(command, D_5814dc8)) {
-                controller->requestControlCommands.addUnique(command);
-                acceptCtrlCmds.add(command);
+        if (CharacterControllerExt *controller =
+                static_cast<CharacterControllerExt *>(node->component(D_58143e0))) {
+            for (unsigned i = 0; i < reqCtrlCmds.size(); ++i) {
+                const Name &command = reqCtrlCmds.at(i);
+                if (findNamed<Counted00474a20>(command, D_5814dc8)) {
+                    controller->requestControlCommands.addUnique(command);
+                    acceptCtrlCmds.add(command);
+                }
             }
         }
     }

@@ -7,19 +7,19 @@
 #define TLG_GAME_OBJECT016B8D40_H
 
 #include "tlg_game_name.h"
-#include "tlg_game_object01343880.h"
+#include "tlg_game_linkedext.h"
 
 /* derived names: the class of the vtable at 0x16b8d40, whose complete
  * destructor is 0xca38f0 (its row named for it, D15), over Object01343880:
  * its slots 5 to 8 are that class's (0x58a0, 0x1343880, 0x1af750 twice) and
  * its constructor clears that class's +0x28 and +0x30 with its own fields.
- * The constructor (0xca34c0, not written) finds the object registered
+ * The constructor (0xca34c0, leaf_00ca34c0.cpp) finds the object registered
  * under the name of the type (the table at +0xf8 of the object at
  * 0x5938c40), links this object at the head of that object's list at
  * +0x38 and calls its slot 7; the destructor (leaf_00ca38f0.cpp) finds it
  * again and calls its slot 8 with this object. The classes derived from it
  * tail-call that destructor from their own. */
-class Object016b8d40 : public Object01343880 /* derived name */
+class Object016b8d40 : public LinkedExt013b2e90 /* derived name */
 {
   public:
     Object016b8d40(
@@ -40,11 +40,6 @@ class Object016b8d40 : public Object01343880 /* derived name */
     virtual void slot12(float step); /* derived name */
 
   private:
-    /* +0x38: the next object of the list the found object holds at its
-     * +0x38 (the constructor links this object at the head) */
-    Object016b8d40 *next38;
-    /* +0x40: the pointer that points to this object in that list */
-    Object016b8d40 **link40;
     u64 unknown48; /* +0x48: 1 from the constructor; not traced */
 
   public:

@@ -11,97 +11,80 @@ Object016b3c10::~Object016b3c10() {}
 
 /* derived names: the constructor (FUN_00ae5ad0): the names empty and the two
  * records made, then the name "DEFAULT" and the fields set in this order */
-// NONMATCHING: 745 bytes against 773 single-unit (round 1337C, 2 compiles): every store's value and the
-// Name work are the base's; the vector chunks differ (cookbook 13180, SLP's chunks of 16 in program
-// order): the base stores each Float4A (+0x30, +0xe0, +0xf0, the records' +0x10) as one aligned 16-byte
-// store and the record's two points apart (`vmovups [+0x1a0]`, `vmovaps [+0x1b0]`), with ymm runs only at
-// +0xb0 and +0x110 (0x110..0x12c: 0, 0, 0, 1.0f, 0, 0, 1, 0 in one 32-byte constant); here the lanes join
-// their neighbours (ymm at +0x28, +0xec, +0x1a0, +0x1d0). Next: which stores are one vector in the IR
-// (the Float4A values) and the int/float split of +0x110..+0x13c that lets one chain cover +0x110..+0x12c.
-// Round 1342C (no compile): the member list is refuted for +0x30, +0xe0, +0xf0 by the base's order: their
-// stores (0xae5c59, 0xae5cbb, 0xae5ce5) follow the "DEFAULT" Name's calls (0xae5b8c to 0xae5c16), which a
-// member-list store could not pass; only the records' points are member-list stores (before 0xae5b8c)
 Object016b3c10::Object016b3c10(const Name &name)
-    : Object016b9108(name), record1a0(0.57f, 0.05f, 0.37f, 0.2f),
-      record1d0(0.55f, 0.13f, 0.6f, 0.4f)
+    : Object016b9108(name), Proxy(0.57f, 0.05f, 0.37f, 0.2f), FrontSensor(0.55f, 0.13f, 0.6f, 0.4f)
 {
-    name24 = Name("DEFAULT");
-    unknown28 = 0.0f;
-    unknown2c = -1.0f;
-    unknown30 = Float4A(0.0f, 0.0f, 0.0f, 1.0f);
-    unknown40 = -1.0f;
-    unknown44 = -1.0f;
-    unknown48 = 0.2f;
-    unknown4c[0] = 0.0f;
-    unknown4c[1] = 0.0f;
-    unknown4c[2] = 0.0f;
-    unknown4c[3] = 0.0f;
-    unknown5c = 1.0f;
-    unknown60 = 0.0f;
-    unknown64 = FLT_MAX;
-    unknown68 = 0.2f;
-    unknown6c = FLT_MAX;
-    unknown70 = FLT_MAX;
-    unknown74 = FLT_MAX;
-    unknown78 = 1.0f;
-    unknown7c[0] = 0.0f;
-    unknown7c[1] = 0.0f;
-    unknown7c[2] = 0.0f;
-    unknown7c[3] = 0.0f;
-    unknown90[0] = 0.0f;
-    unknown90[1] = 0.0f;
-    unknown90[2] = 0.0f;
-    unknown90[3] = 0.0f;
-    unknowna0 = 0.0f;
-    unknowna4 = 1.5f;
-    unknowna8 = 1.2f;
-    unknownac = 10;
-    unknownb0 = FLT_MAX;
-    unknownb4 = FLT_MAX;
-    unknownb8 = FLT_MAX;
-    unknownbc = 1.0f;
-    unknownc0 = 1.0f;
-    unknownc4 = 1.0f;
-    unknownc8 = 0.2f;
-    unknowncc = -1.0f;
-    unknownd0 = -1.0f;
-    unknowne0 = Float4A(0.0f, 0.0f, 0.0f, -1.0f);
-    unknownf0 = Float4A(1.0f, 0.0f, 1.0f, 1.0f);
-    unknown100 = 0.0f;
-    unknown104 = -1.0f;
-    unknown108 = 0.0f;
-    unknown110[0] = 0.0f;
-    unknown110[1] = 0.0f;
-    unknown110[2] = 0.0f;
-    unknown11c = 1.0f;
-    unknown120 = 0.0f;
-    unknown124 = 0.0f;
-    unknown128 = 1;
-    unknown12c = 0;
-    unknown130 = 1;
-    unknown134 = 0;
-    unknown138 = 1;
-    unknown13c = 0;
-    unknown140 = 1.0f;
-    unknown144 = 1.0f;
-    unknown148 = 1;
-    unknown14c = 0;
-    unknown204 = 0;
-    unknown158[0] = 0.0f;
-    unknown158[1] = 0.0f;
-    unknown158[2] = 0.0f;
-    unknown158[3] = 0.0f;
-    unknown168 = 0;
-    unknown200 = -1.0f;
-    name208.release();
-    unknown20c = 0;
-    unknown170 = 2;
-    unknown174[0] = 0;
-    unknown174[1] = 0;
-    unknown174[2] = 0;
-    unknown180 = 0.2f;
-    unknown184 = 3.0f;
-    unknown188 = 1.0f;
-    unknown18c = 0.0f;
-    unknown190 = 0;
+    ControlMode = Name("DEFAULT");
+    ProxyState = 0;
+    DynamicsTransitTime = -1.0f;
+    GroundDetectRayOffsetMs = ASSOCIATION_IDENTITY;
+    GroundDetectRayStartOffset = -1.0f;
+    GroundDetectRayEndOffset = -1.0f;
+    YawRotationValidThreshold = 0.2f;
+    YawRotationSpace = 0;
+    YawRotateOperation = 0;
+    YawRotationDirection = 0;
+    YawRotationLimitAngularVelocity = 0.0f;
+    YawRotationInertialDumper = 1.0f;
+    YawRotationAngularAcceleration = 0.0f;
+    YawRotationInitialAngularVelocity = FLT_MAX;
+    PitchRotationValidThreshold = 0.2f;
+    PitchRotationLimitAngularVelocity = 0.0f;
+    PitchLimitAngle = 0.0f;
+    SlopeSlipLimitVelocity = 0.0f;
+    SlopeSlipDamping = -1.0f;
+    IsSlopeSlipScaleByInput = 0;
+    IsSlopeUseTrackingPointYAxis = 0;
+    AttractedHelmetSlipVelocity = 0.0f;
+    GeneralSensorOffsetByBoneUseSampledPose = 0;
+    Ledge_ValidAttribute = 0;
+    Ledge_Valid2ndAttribute = 0;
+    Ledge_SelectedSensor = 0;
+    Ledge_EnableContactSolve = 0;
+    Ledge_EnableStabilizeBaseCoord = 0;
+    terrainDifferenceOffset = 1.5f;
+    terrainDifferenceHeight = 1.2f;
+    terrainDifferenceDiv = 10;
+    Aerial_InheritMaxVelocityMs = Float4A(FLT_MAX, FLT_MAX, FLT_MAX, 1.0f);
+    Aerial_InheritVelocityHorizontalRatio = 1.0f;
+    Aerial_InheritVelocityVerticalRatio = 1.0f;
+    Aerial_InheritLerpTime = 0.2f;
+    Aerial_FallMaxVelocityMs = Float4A(FLT_MAX, FLT_MAX, FLT_MAX, 1.0f);
+    Aerial_GravityAccelerationConvergeToZeroTime = -1.0f;
+    Aerial_GravityLerpTime = -1.0f;
+    Aerial_ProxyCommandXzTranslationVelocityMs = Float4A(1.0f, 0.0f, 1.0f, 1.0f);
+    ForceMove_LimitYawAngle = 0.0f;
+    Deformable_SearchAngle = -1.0f;
+    Chain_SelectedSensor = 0;
+    Chain_ImpulseOffsetMs = ASSOCIATION_IDENTITY;
+    Rope_SelectedSensor = 0;
+    Hang_SelectedSensor = 0;
+    Hang_EnableStabilizeBaseCoord = 1;
+    Hang_StabilizeAxis = 0;
+    Hang_EnableUpdateNonContact = 1;
+    Hang_CorrectPosDeltaImmediateApply = 0;
+    Hang_EnableContactSolveOfMeshSection = 1;
+    XzFitSlip_GrabbableOnlyAtRigidBody = 0;
+    Swim_InheritVelocityHorizontalRatio = 1.0f;
+    Swim_InheritVelocityVerticalRatio = 1.0f;
+    Lift_SelectedSensor = 1;
+    Ladder_FeatureFlags = 0;
+    Collider_FeatureFlags = 0;
+    Attach_ParentType = 0;
+    Attach_FeatureFlags = 0;
+    Ragdoll_TrunkTarget = 0;
+    CameraMode = 0;
+    XZProgress = 0;
+    ColliderRigidBodyShapeInterpolateTime = -1.0f;
+    GlobalDemo_RegionName.release();
+    Demo_FeatureFlags = 0;
+    DetectSpace_UpAxis = 2;
+    DetectSpace_FrontAxis = 0;
+    ValidWindForce = 0;
+    ValidWaterForce = 0;
+    EaseImpulseStart = 0.2f;
+    EaseImpulseTime = 3.0f;
+    EaseImpulseOutStart = 1.0f;
+    EaseImpulseOutTime = 0.0f;
+    CarryConstraintUseLowerSensor = 0;
 }

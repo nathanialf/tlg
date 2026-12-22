@@ -11,7 +11,7 @@
  * its global variable set; "DopplerValue" is also kept at +0x2e8 */
 void Object00eb3c90::FUN_00ebe2a0(const char *name, float value)
 {
-    for (Entry013b9d70 *entry = entries98; entry; entry = entry->next) {
+    for (Entry013b9d70 *entry = list88.entries; entry; entry = entry->next) {
         Sound013b9d70 *sound = entry->sound;
         if (!sound)
             continue;

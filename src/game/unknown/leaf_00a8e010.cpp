@@ -39,22 +39,15 @@ void Object016b2930::beforeInterestTick()
  * whether the holder's first entry is of kind 36 to 38 into +0x1b0, of
  * kind 1 into +0x1b8 (both 0 without a holder), whether +0x1b0 was set
  * before and is not now into +0x1b4, then slot 28 */
-// NONMATCHING: the store to +0x1b4: the build folds the test of the new
-// +0x1b0 into its phi (`mov cl, 1` before the holder's test), the base keeps
-// the phi of the value (`xor edx, edx` first) and tests it at the end
-// (`test edx, edx; sete cl; test eax, eax; jne`); both spellings of the &&
-// compile the same
 void Object016b2930::slot24(const Source00a8fd10 *source)
 {
     const int was = isDemoPlaying;
     isDemoPlaying = 0;
     unknown1b8 = 0;
     if (const Holder00a8fd10 *holder = source->holder) {
-        const Entry00a8fd10 *entry = holder->first();
-        isDemoPlaying = entry && entry->kind >= 36 && entry->kind <= 38;
-        entry = holder->first();
-        unknown1b8 = entry && entry->kind == 1;
+        isDemoPlaying = holder->isDemoPlaying();
+        unknown1b8 = holder->isKind1();
     }
-    onDemoEnd = !isDemoPlaying && was;
+    onDemoEnd = was && !isDemoPlaying;
     slot28(source);
 }

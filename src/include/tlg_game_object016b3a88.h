@@ -61,6 +61,14 @@ class Object016b3a88 : public Object016b85e0 /* derived name */
         unknown238.clear(0);
     }
 
+    /* the node an entry refers to (the entries are nodes: FUN_00c57220
+     * takes them, FUN_00ad6b20 searches their components); the array holds
+     * them as the root class, its clear the shared FUN_0138c8d0 */
+    Object016b85e0 *entryAt(int index) const /* derived name */
+    {
+        return static_cast<Object016b85e0 *>(unknown238.at(index).get());
+    }
+
   private:
     Array01343a80<Ref00503fb0<Object016b9108>> unknown238; /* +0x238 */
     /* +0x250: one pointer per entry of the first seven of +0x238, cleared

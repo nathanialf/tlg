@@ -1,5 +1,6 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_types.h"
+#include "tlg_game_rotationproduct.h"
 
 /* derived names: slot 2 of the vtable at 0x16d45d8 (its pointer at
  * 0x16d45f8; stored by FUN_00fbb0f0), over slot 2 of the vtable before it
@@ -55,8 +56,7 @@ struct Pair013e3840 { /* derived name */
 
 extern Pair013e3840 D_5acef60[4]; /* derived: the four pairs of entry indices */
 
-void FUN_013dfda0(Object013e3840 *self);                                 /* derived name */
-void FUN_013439c0(void *product, const void *first, const void *second); /* derived name */
+void FUN_013dfda0(Object013e3840 *self); /* derived name */
 
 // The fourth float passes through unchanged and is read first (`const float w`): the base loads it
 // into edx while both address registers are still live and forms the third argument's address last.

@@ -6,6 +6,8 @@
 #include "tlg_game_object016c0b40.h"
 #include "tlg_game_rotation.h"
 #include "tlg_game_vector.h"
+#include "tlg_game_axis01353470.h"
+#include "tlg_game_unit_x.h"
 
 /* derived names: FUN_01015800 is this file's static initializer. It builds
  * the vector constants of tlg_game_vector.h into the file's own copies
@@ -109,4 +111,56 @@ Object016c0b40::Object016c0b40(const Name &name)
     registry = 0;
     unknown230 = 0;
     unknown238 = 0;
+}
+
+/* derived name: the same text as FUN_00f54500 (func_00f509e0.cpp) over this
+ * file's constants: a vector turned toward this file's VECTOR_X or away from
+ * it by the curve of its angle from that axis. */
+int FUN_01015bd0(Float4A *vector, float (*curve)(float, float, float), float end,
+                 float start) /* derived name */
+{
+    const Float4 forward(unitX());
+    const float length =
+        sqrtf(vector->x * vector->x + vector->y * vector->y + vector->z * vector->z);
+    if (fabsf(length) <= 1e-10f)
+        return -1;
+    const float lengths =
+        sqrtf(forward.x * forward.x + forward.y * forward.y + forward.z * forward.z) * length;
+    float degrees = 0.0f;
+    if (lengths >= 1e-10f) {
+        const float cosine =
+            (vector->x * forward.x + vector->y * forward.y + vector->z * forward.z) / lengths;
+        degrees = acosf(cosine < -1.0f ? -1.0f : (cosine < 1.0f ? cosine : 1.0f)) * 57.295776f;
+    }
+    degrees = curve(degrees, end, start);
+    if (degrees == 0.0f)
+        return 0;
+    Float4 axis(forward.y * vector->z - forward.z * vector->y,
+                forward.z * vector->x - forward.x * vector->z,
+                forward.x * vector->y - forward.y * vector->x, 0.0f);
+    const float square = axis.x * axis.x + axis.y * axis.y + axis.z * axis.z;
+    if (square < 1e-6f) {
+        axis = Float4(VECTOR_Z);
+    } else {
+        const float scale = 1.0f / sqrtf(square);
+        axis = Float4(axis.x * scale, axis.y * scale, axis.z * scale, 0.0f);
+    }
+    Float4A turn;
+    _mm_store_ps(&turn.x, VECTOR_W.v);
+    const Vector4 &half = VECTOR_HALF;
+    const float backX = degrees * lane(half.v, 0) - 90.0f;
+    const float backY = degrees * lane(half.v, 1) - 90.0f;
+    const float backZ = degrees * lane(half.v, 2) - 90.0f;
+    const float hx = backX * 0.017453292f;
+    const float hy = backY * 0.017453292f;
+    const float hz = backZ * 0.017453292f;
+    const float hw = degrees * 0.017453292f * lane(half.v, 3);
+    const float sx = cosf(hx);
+    const float sy = cosf(hy);
+    const float sz = cosf(hz);
+    const float cw = cosf(hw);
+    turn.set(axis.x * sx, axis.y * sy, axis.z * sz, cw);
+    const AxisValue01353470 turned = axisX(turn);
+    vector->set(length * turned.x, length * turned.y, length * turned.z, turned.w);
+    return 1;
 }

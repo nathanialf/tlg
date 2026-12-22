@@ -49,11 +49,6 @@ extern Type00503fb0 *D_57d49c0; /* derived name: the component's type */
 void FUN_00c8c290(ArgumentReader00c8c290 *reader, Object016b9108 **object); /* derived name */
 void FUN_004889c0(Settings057c9390 *settings, Object01343880 *component);   /* derived name */
 
-// NONMATCHING: in a probe with func_00503fb0.cpp's isKindOf, 388 bytes against 372, every block the
-// base's (the argument's truth read first, the settings' loads threaded into each of its three
-// outcomes): the null for a false boolean is made before its compare (`xor esi, esi; cmp dword
-// [rax+8], 0`) where the base splits that edge into a block of its own (`xor esi, esi; jmp`,
-// tail-merged with the nil outcome's at 0x468b7f); the loop's alignment padding follows
 int FUN_00468ac0(lua_State *state) /* derived name */
 {
     Object016b9108 *object = 0;
@@ -61,9 +56,10 @@ int FUN_00468ac0(lua_State *state) /* derived name */
     FUN_00c8c290(&reader, &object);
     if (object && object->isKindOf(D_5939080)) {
         Object016b85e0 *node = static_cast<Object016b85e0 *>(object);
-        bool capture = toBoolean(state, 2);
-        FUN_004889c0(D_57c9390->unknown38->unknown900,
-                     capture ? node->findComponent(D_57d49c0) : 0);
+        if (toBoolean(state, 2))
+            FUN_004889c0(D_57c9390->unknown38->unknown900, node->findComponent(D_57d49c0));
+        else
+            FUN_004889c0(D_57c9390->unknown38->unknown900, 0);
     }
     return 0;
 }

@@ -7,10 +7,6 @@
  * is in the owner's first list, FUN_00bde500 picks two of its children from
  * its value, and the two are dispatched, the first then the second.
  * Returns 0. Handler unknown. */
-// NONMATCHING: 0x3cbaf0's class: the base keeps each child apart from its reference's
-// register (r15: 0 on the null and out-of-range edges, `mov r15, r12` on every edge through the
-// reference's raise and drop) and compares the index first (`cmp eax, [rbx+0x30]`); the
-// build merges the child with the reference's register
 int FUN_00585ec0(Owner583950 *self, Node585ec0 *node) /* derived name */
 {
     const void *value = self->cursor.select(node) ? self->cursor.value() : 0;
@@ -19,8 +15,8 @@ int FUN_00585ec0(Owner583950 *self, Node585ec0 *node) /* derived name */
     int first = -1;
     int second = -1;
     FUN_00bde500(node, value, &first, &second);
-    Child585ec0 *a = node->child(first).get();
-    Child585ec0 *b = node->child(second).get();
+    Child585ec0 *a = node->child(first);
+    Child585ec0 *b = node->child(second);
     self->dispatch(reinterpret_cast<Node583950 *>(a));
     self->dispatch(reinterpret_cast<Node583950 *>(b));
     return 0;

@@ -9,7 +9,7 @@ static inline bool negateNumbers(HksObject left, HksObject right, HksObject *res
     HksValue number;
     float a;
     float b;
-    if (!operandNumber(left, &number.number, &a) || !operandNumber(right, &number.number, &b))
+    if (!operandNumber(left, &number.number, &a) || !secondOperandNumber(right, &number.number, &b))
         return false;
     number.number = -a;
     result->type = 3;

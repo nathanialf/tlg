@@ -256,3 +256,5 @@ D_15cf6f0 src/game/command_buffer.cpp
 D_14f01b0 src/game/unknown/leaf_006442f0.cpp
 D_14f0190 src/game/unknown/func_00640dc0.cpp
 D_14f0170 src/game/unknown/func_00640dc0.cpp
+D_14effb0 src/game/unknown/func_004b3c80.cpp
+D_151f0a0 src/game/unknown/leaf_00dbca50.cpp

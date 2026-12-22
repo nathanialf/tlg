@@ -1,6 +1,11 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_array.h"
+#include "tlg_game_ease01401530.h"
 #include "tlg_game_fade013d2490.h"
+#include "tlg_game_frames00f3bf40.h"
+#include "tlg_game_frames013fb310.h"
+#include "tlg_game_joint013eb0a0.h"
+#include "tlg_game_record00f51f20.h"
 #include "tlg_game_object016ca768.h"
 #include "tlg_game_object016d6b08.h"
 #include "tlg_game_object016c23e0.h"
@@ -9,7 +14,11 @@
 #include "tlg_game_vector.h"
 #include "tlg_game_array01343a80.h"
 #include "tlg_game_record00fbd1d0.h"
+#include "tlg_game_blend0147b1d0.h"
 #include "tlg_math.h"
+#include "tlg_types.h"
+#include "tlg_game_axis01353470.h"
+#include "tlg_game_unit_x.h"
 
 /* derived names: FUN_01249ca0 is this file's static initializer. It builds
  * the vector constants of tlg_game_vector.h into the file's own copies
@@ -99,27 +108,9 @@ void FUN_0147cc20(Object016d6de0 *self) /* derived name */
     }
 }
 
-/* derived names: the blend a fade's step reads at +0xf0 of its owner
- * (FUN_01247070) and at other offsets (FUN_01239790, FUN_01243810,
- * FUN_01245b60): a target rotation at +0x60 (read unaligned by the slerp,
- * which reads every operand so), an offset at +0x70 and the fraction at
- * +0x80; the rest not traced */
-struct Blend0147b1d0 { /* derived name */
-    u8 unknown0[0x60];
-    Float4A target; /* +0x60 */
-    Float4A offset; /* +0x70 */
-    float t;        /* +0x80 */
-};
-
 /* derived names: the rotation followed by the blend's offset (FUN_013439c0),
- * turned toward the blend's target by its fraction (slerp, tlg_game_vector.h) */
-// NONMATCHING: 143/147 (665 bytes, the base's) in a mini with leaf_013439c0 (round 1944C, the
-// target read whole by slerp as its own type): left only the entry dot's lane extracts, the target's
-// before the product's (base: the product's first, 0x147b21b). The unit's SLP makes them in the
-// order its store-rooted tree meets them; the arc's `from` is a reload of the product there (its
-// address passed to FUN_013439c0), so the target's lanes come first. The base's unit had the arc's
-// four `from` lanes as the entry load's (round 1944C, scratch c1944/r1944).
-// Byte twin: FUN_013df3c0 (665 bytes, the unit of VECTOR_W at 0x5acefc0).
+ * turned toward the blend's target by its fraction (slerp, tlg_game_vector.h).
+ * FUN_013df3c0 is func_00fba4b0.cpp's copy. */
 void FUN_0147b1d0(Float4A *out, const Blend0147b1d0 *blend,
                   const Float4A *rotation) /* derived name */
 {
@@ -236,10 +227,28 @@ void FUN_0123d660(Object016d6b08 *fade, Array01343a80<Record00fbd1d0> &segments,
         FUN_0123d660(fade, segments, node.children.at(i), node);
 }
 
-/* the point moved onto the plane through the given point along the given
- * normal (leaf_0124b740.cpp) */
-void FUN_0124b740(Float4 *point, float nx, float ny, float nz, float px, float py,
-                  float pz); /* derived name */
+/* derived names: a point moved onto a plane given by its normal and a point
+ * of it, along the normal made unit length; nothing is done for a normal
+ * whose three components are all under 1e-10 in size. Local to this file
+ * (the base holds one copy per file that uses it), the normal and the
+ * plane's point by reference: the link passes their lanes in xmm0 to xmm5.
+ * Never inlined (D106): every call site a call (0x123dd44, 0x123dd70,
+ * 0x123df64, 0x123df90). */
+static NOINLINE void FUN_0124b740(Float4 *point, const Float4Data &normal,
+                                  const Float4Data &origin) /* derived name */
+{
+    if (fabsf(normal.x) < 1e-10f && fabsf(normal.y) < 1e-10f && fabsf(normal.z) < 1e-10f)
+        return;
+    const float scale =
+        1.0f / sqrtf(normal.x * normal.x + normal.y * normal.y + normal.z * normal.z);
+    const float x = normal.x * scale;
+    const float y = normal.y * scale;
+    const float z = normal.z * scale;
+    const float d = -(point->x * x + point->y * y + point->z * z);
+    const float distance = (x * origin.x + y * origin.y + z * origin.z) + d;
+    const Float4 move(distance * x, distance * y, distance * z, 0.0f);
+    *point = Float4(point->x + move.x, point->y + move.y, point->z + move.z, point->w);
+}
 
 /* derived names: the bones under node as segments (FUN_0123d660, from a
  * parent of index 0), each end scaled (w kept) and moved onto the plane
@@ -248,6 +257,7 @@ void FUN_0124b740(Float4 *point, float nx, float ny, float nz, float px, float p
 void FUN_0123dbd0(Object016d6b08 *fade, const TreeNode0147ba30 &node,
                   float scale) /* derived name */
 {
+    const Float4Data origin = {0.0f, 0.0f, 0.0f, 0.0f};
     Array01343a80<Record00fbd1d0> segments;
     FUN_0123d660(fade, segments, node, TreeNode0147ba30());
     for (unsigned i = 0; i < segments.size(); ++i) {
@@ -255,10 +265,8 @@ void FUN_0123dbd0(Object016d6b08 *fade, const TreeNode0147ba30 &node,
         Float4 from(segment.from.x * scale, segment.from.y * scale, segment.from.z * scale,
                     segment.from.w);
         Float4 to(segment.to.x * scale, segment.to.y * scale, segment.to.z * scale, segment.to.w);
-        FUN_0124b740(&from, VECTOR_Y.data().x, VECTOR_Y.data().y, VECTOR_Y.data().z, 0.0f, 0.0f,
-                     0.0f);
-        FUN_0124b740(&to, VECTOR_Y.data().x, VECTOR_Y.data().y, VECTOR_Y.data().z, 0.0f, 0.0f,
-                     0.0f);
+        FUN_0124b740(&from, VECTOR_Y.data(), origin);
+        FUN_0124b740(&to, VECTOR_Y.data(), origin);
     }
 }
 
@@ -267,6 +275,7 @@ void FUN_0123dbd0(Object016d6b08 *fade, const TreeNode0147ba30 &node,
 void FUN_0123ddf0(Object016d6b08 *fade, const TreeNode0147ba30 &node,
                   float scale) /* derived name */
 {
+    const Float4Data origin = {0.0f, 0.0f, 0.0f, 0.0f};
     Array01343a80<Record00fbd1d0> segments;
     FUN_0123d660(fade, segments, node, TreeNode0147ba30());
     for (unsigned i = 0; i < segments.size(); ++i) {
@@ -274,10 +283,8 @@ void FUN_0123ddf0(Object016d6b08 *fade, const TreeNode0147ba30 &node,
         Float4 from(segment.from.x * scale, segment.from.y * scale, segment.from.z * scale,
                     segment.from.w);
         Float4 to(segment.to.x * scale, segment.to.y * scale, segment.to.z * scale, segment.to.w);
-        FUN_0124b740(&from, VECTOR_Z.data().x, VECTOR_Z.data().y, VECTOR_Z.data().z, 0.0f, 0.0f,
-                     0.0f);
-        FUN_0124b740(&to, VECTOR_Z.data().x, VECTOR_Z.data().y, VECTOR_Z.data().z, 0.0f, 0.0f,
-                     0.0f);
+        FUN_0124b740(&from, VECTOR_Z.data(), origin);
+        FUN_0124b740(&to, VECTOR_Z.data(), origin);
     }
 }
 
@@ -328,4 +335,258 @@ Object016c23e0::Object016c23e0(const Name &name)
     registry = 0;
     unknown268 = 0;
     unknown270 = 0;
+}
+
+/* the append, compiled once in leaf_00f51f20.cpp (the row FUN_00f51f20) */
+extern template void Array05943280<Record00f51f20>::push(const Record00f51f20 &);
+
+/* derived names: a vector less its part along the axis given by its three
+ * lanes, its w kept (FUN_0124b6f0) */
+void FUN_0124b6f0(Float4 *out, const Float4 *vector, float x, float y, float z);
+
+/* derived names: a leg of what FUN_012444b0 is given: where its end is to be,
+ * the turn and the offset the end is carried by, and the joints' names */
+struct Leg012444b0 {   /* derived name */
+    Float4 target;     /* +0x0 */
+    Float4 rotation;   /* +0x10 */
+    Name end;          /* +0x20 */
+    Name middle;       /* +0x24 */
+    Name carried;      /* +0x28 */
+    float weight;      /* +0x2c */
+    float length;      /* +0x30 */
+    u8 unknown34[0xc]; /* +0x34 */
+    Float4 offset;     /* +0x40 */
+    u8 unknown50[8];
+    int isCarried; /* +0x58 */
+    u8 unknown5c[0xd0 - 0x5c];
+};
+
+/* derived names: what slot 3 is given: two tables of frames under names, the
+ * two legs, the root's names and how far a leg reaches */
+struct Source012444b0 { /* derived name */
+    u8 unknown0[0x8];
+    FrameTable012444b0 joints;  /* +0x8 */
+    FrameTable012444b0 carried; /* +0x20 */
+    u8 unknown38[0x28];
+    Leg012444b0 legs[2]; /* +0x60 */
+    u8 unknown200[0x3b0 - 0x200];
+    Name root;   /* +0x3b0: the frame moved */
+    Name facing; /* +0x3b4: the frame whose level the pull keeps to */
+    float reach; /* +0x3b8 */
+    u8 unknown3bc[0x3d0 - 0x3bc];
+    Float4 axis; /* +0x3d0 */
+    u8 unknown3e0[8];
+    float weight; /* +0x3e8 */
+    int isRigid;  /* +0x3ec: a leg shorter than its reach pulls too */
+};
+
+/* derived names: the settings at +0x280 of the joint of slot 3 below */
+struct Settings012444b0 { /* derived name */
+    u8 unknown0[0xbf0];
+    float level; /* +0xbf0: how much of the pull's height is kept */
+};
+
+/* derived names: the class whose vtable is at 0x16c6490: slots 0 and 2 the
+ * shared empty function 0x1af750, slot 1 the shared deleting destructor */
+class Object016c6490 /* derived name */
+{
+  public:
+    virtual ~Object016c6490();
+    virtual void slot2(); /* derived name */
+    virtual void slot3(Array05943280<Record00f51f20> *records,
+                       const Source012444b0 *source); /* derived name */
+
+  private:
+    const Joint013eb0a0 *joint; /* +0x8 */
+};
+
+/* derived name: a value whose size is past a limit held softly between the
+ * limit and an end by the ease's curve, its sign kept (tlg_game_ease01401530.h) */
+static inline float softLimit(float value, float limit, float end) /* derived name */
+{
+    const float size = value > 0.0f ? value : -value;
+    if (size >= limit && fabsf(size) > 1e-10f) {
+        const float span = end - limit;
+        value = copySign01401530(ease01401530((size - limit) / span) * span + limit, value);
+    }
+    return value;
+}
+
+/* derived name: a vector turned by a rotation (tlg_game_rotation.h's turned),
+ * its four lanes read whole (`vmovupd`, 0x1244d8d) */
+static inline Vec4 turnedLanes(const Float4A &rotation, const Float4 &vector) /* derived name */
+{
+    Float4A point(vector);
+    return static_cast<const Float4Data &>(*FUN_0134b990(&rotation, &point)).vector();
+}
+
+/* derived name: a vector turned back by a rotation, copied whole from the
+ * pointer the turn returns (`vmovups`, 0x1244d29) */
+static inline void turnBack(Float4 &out, const Rotation &rotation, const Float4A &vector)
+{
+    Float4A point(vector);
+    out = *FUN_0135b050(&rotation, &point);
+}
+
+/* derived name: tlg_game_vector.h's normalized with what a length under the
+ * epsilon gives handed in: the caller's zero is made before the lengths and
+ * each call has its own (rbp-0xb0 and rbp-0xe0), the lengths and the quotient
+ * share theirs */
+template <class V>
+static inline Vec4 normalizedOr(const V &v, const Vec4 &otherwise) /* derived name */
+{
+    const float length = sqrtf(v[0] * v[0] + v[1] * v[1] + v[2] * v[2]);
+    const Vector4 lengths(length, length, length, length);
+    const Vec4 divisor = selectLess(lengths.v, VECTOR_EPSILON.v, VECTOR_ONE.v, lengths.v);
+    const float x = v[0] / lane(divisor, 0);
+    const float y = v[1] / lane(divisor, 1);
+    const float z = v[2] / lane(divisor, 2);
+    const float w = v[3] / lane(divisor, 3);
+    Vec4 quotient;
+    lane(quotient, 0) = x;
+    lane(quotient, 1) = y;
+    lane(quotient, 2) = z;
+    lane(quotient, 3) = w;
+    return selectLess(lengths.v, VECTOR_EPSILON.v, otherwise, quotient);
+}
+
+/* derived names: the root's position moved after the legs that do not reach
+ * their targets. Each leg's target is taken from where its end is (carried by
+ * its turn when it has one); past the reach the root is pulled along the
+ * difference, level with the facing frame but for the part the settings keep,
+ * by a length held to 0.3 and the weights. A function of its own: its facing
+ * frame and the joint's in slot 3 share their place (rbp-0x90). The middle
+ * joint's frame is looked up and not used (0x1244813). */
+static inline Float4A pulledRoot(const Source012444b0 *source, float level) /* derived name */
+{
+    Float4A position = source->joints.frame(source->root.index).position;
+    const JointFrame013eb0a0 &facingFrame = source->joints.frame(source->facing.index);
+    const Frame016c1128 facing(facingFrame.position, facingFrame.rotation);
+    const Leg012444b0 *legs = source->legs;
+    Float4A pull(0.0f, 0.0f, 0.0f, 0.0f);
+    for (int i = 0; i < 2; ++i) {
+        const Float4A end = source->joints.frame(legs[i].end.index).position;
+        const Float4A middle = source->joints.frame(legs[i].middle.index).position;
+        const Float4A carried = source->carried.frame(legs[i].carried.index).position;
+        Float4A target(legs[i].target);
+        const Float4A rotation(legs[i].rotation);
+        if (legs[i].isCarried) {
+            const Float4A moved =
+                turned(rotation, Float4(carried.x + pull.x + legs[i].offset.x,
+                                        carried.y + pull.y + legs[i].offset.y,
+                                        carried.z + pull.z + legs[i].offset.z, carried.w));
+            target.x -= moved.x;
+            target.y -= moved.y;
+            target.z -= moved.z;
+        }
+        const float reach = source->reach - 0.0005f;
+        const Float4A difference(target.x - (end.x + pull.x), target.y - (end.y + pull.y),
+                                 target.z - (end.z + pull.z), target.w);
+        const float length = sqrtf(difference.x * difference.x + difference.y * difference.y +
+                                   difference.z * difference.z);
+        const float slack = reach - length;
+        const bool isPast = reach < length;
+        const bool isOff = (slack > 0.0f ? slack : -slack) > 1e-05f;
+        if (source->isRigid == 0 ? isPast : isOff) {
+            const Vec4 unit = normalizedOr(difference, Vector4().v);
+            Float4A direction(lane(unit, 0), lane(unit, 1), lane(unit, 2), difference.w);
+            Float4 inFacing;
+            turnBack(inFacing, facing.unknown10, direction);
+            Float4 flat;
+            FUN_0124b6f0(&flat, &inFacing, lane(VECTOR_Y.v, 0), lane(VECTOR_Y.v, 1),
+                         lane(VECTOR_Y.v, 2));
+            const Vec4 along = normalizedOr(turnedLanes(facing.unknown10.xyzw, flat), Vector4().v);
+            direction.x = (direction.x - lane(along, 0)) * level + lane(along, 0);
+            direction.y = (direction.y - lane(along, 1)) * level + lane(along, 1);
+            direction.z = (direction.z - lane(along, 2)) * level + lane(along, 2);
+            const float amount = softLimit(length - reach, 0.2f, 0.3f);
+            const float weight = source->weight * legs[i].weight;
+            pull.x = amount * direction.x * weight;
+            pull.y = amount * direction.y * weight;
+            pull.z = amount * direction.z * weight;
+            position.x += pull.x;
+            position.y += pull.y;
+            position.z += pull.z;
+        }
+    }
+    return position;
+}
+
+/* derived names: FUN_012444b0, slot 3: the root's position after the legs'
+ * pull (pulledRoot), moved on along the source's axis, turned by the joint's
+ * frame, by the legs' mean length, appended under the root's name */
+// NONMATCHING: 3,757 bytes against 3,710, 737 instructions against 734 (round 2162F, three compiles in a
+// mini with leaf_00f51f20.cpp and leaf_00ffe820.cpp); 549 of the 723 that are not nops in the base's order
+// with the registers left out. Every block and call is there. Left: the legs' address (base: r14 = source +
+// 0x60 kept beside the leg's offset in rbx, 0x12446c1 and 0x12446e4; here both fold into source + offset, the
+// address written once or at each use alike), the source in r15 for rdx, the unit direction's lanes read as
+// integers (0x1244d06; here floats), the level vector's copy by two 8-byte loads (0x1244d60; here one of 16:
+// in the first compile, with `flat` a Float4A copied in the body, it was the base's), and both weights
+// multiplied before the direction's load. Refuted: the search's compare with the name first (its operands
+// turn round), the frame made before it is set.
+void Object016c6490::slot3(Array05943280<Record00f51f20> *records, const Source012444b0 *source)
+{
+    Float4A position = pulledRoot(source, joint->settings->level);
+    const float length = (source->legs[0].length + source->legs[1].length) * 0.5f;
+    const JointFrame013eb0a0 frame = jointFrame(joint);
+    const Float4A moved = turned(frame.rotation, source->axis);
+    position.x += length * moved.x;
+    position.y += length * moved.y;
+    position.z += length * moved.z;
+    Record00f51f20 record;
+    record.unknown0 = source->root.index;
+    record.unknown10 = position;
+    records->push(record);
+}
+
+/* derived name: the same text as FUN_00f54500 (func_00f509e0.cpp) over this
+ * file's constants: a vector turned toward this file's VECTOR_X or away from
+ * it by the curve of its angle from that axis. */
+int FUN_0124b840(Float4A *vector, float (*curve)(float, float, float), float end,
+                 float start) /* derived name */
+{
+    const Float4 forward(unitX());
+    const float length =
+        sqrtf(vector->x * vector->x + vector->y * vector->y + vector->z * vector->z);
+    if (fabsf(length) <= 1e-10f)
+        return -1;
+    const float lengths =
+        sqrtf(forward.x * forward.x + forward.y * forward.y + forward.z * forward.z) * length;
+    float degrees = 0.0f;
+    if (lengths >= 1e-10f) {
+        const float cosine =
+            (vector->x * forward.x + vector->y * forward.y + vector->z * forward.z) / lengths;
+        degrees = acosf(cosine < -1.0f ? -1.0f : (cosine < 1.0f ? cosine : 1.0f)) * 57.295776f;
+    }
+    degrees = curve(degrees, end, start);
+    if (degrees == 0.0f)
+        return 0;
+    Float4 axis(forward.y * vector->z - forward.z * vector->y,
+                forward.z * vector->x - forward.x * vector->z,
+                forward.x * vector->y - forward.y * vector->x, 0.0f);
+    const float square = axis.x * axis.x + axis.y * axis.y + axis.z * axis.z;
+    if (square < 1e-6f) {
+        axis = Float4(VECTOR_Z);
+    } else {
+        const float scale = 1.0f / sqrtf(square);
+        axis = Float4(axis.x * scale, axis.y * scale, axis.z * scale, 0.0f);
+    }
+    Float4A turn;
+    _mm_store_ps(&turn.x, VECTOR_W.v);
+    const Vector4 &half = VECTOR_HALF;
+    const float backX = degrees * lane(half.v, 0) - 90.0f;
+    const float backY = degrees * lane(half.v, 1) - 90.0f;
+    const float backZ = degrees * lane(half.v, 2) - 90.0f;
+    const float hx = backX * 0.017453292f;
+    const float hy = backY * 0.017453292f;
+    const float hz = backZ * 0.017453292f;
+    const float hw = degrees * 0.017453292f * lane(half.v, 3);
+    const float sx = cosf(hx);
+    const float sy = cosf(hy);
+    const float sz = cosf(hz);
+    const float cw = cosf(hw);
+    turn.set(axis.x * sx, axis.y * sy, axis.z * sz, cw);
+    const AxisValue01353470 turned = axisX(turn);
+    vector->set(length * turned.x, length * turned.y, length * turned.z, turned.w);
+    return 1;
 }

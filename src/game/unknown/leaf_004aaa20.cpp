@@ -5,4 +5,14 @@
  * Name released (the array and the count read again at each one), the
  * count cleared, then a capacity that is not zero cleared and the block
  * reallocated to no bytes */
-template void Array05943280<Entry004aaa20>::clear();
+void Entries004aaa20::clear()
+{
+    for (unsigned i = 0; i < count; ++i)
+        data[i].~Entry004aaa20();
+    count = 0;
+    if (capacity != 0) {
+        capacity = 0;
+        data = static_cast<Entry004aaa20 *>(
+            reallocateBlock(data, 0, alignof(Entry004aaa20), D_5943280[allocator]));
+    }
+}

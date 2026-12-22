@@ -57,8 +57,9 @@ template <class T> struct Vector0131f170 { /* derived name */
     void reallocate(size_t count) /* derived name */
     {
         T *block = allocate(count);
-        memmove(block, first, (last - first) * sizeof(T));
-        size_t size = this->size();
+        const size_t bytes = this->size() * sizeof(T);
+        memmove(block, first, bytes);
+        const size_t size = this->size();
         if (first)
             operator delete(first);
         end = block + count;
@@ -86,22 +87,11 @@ struct Object01326a40 { /* derived name */
     Vector0131f170<Item01326a40 *> items; /* +0x8, derived name */
 };
 
-// NONMATCHING: 211 bytes against 206, the instructions the base's but for the null block of the
-// path with no allocation: the base makes one zero (`xor r15d, r15d`) that is both the grown
-// capacity's zero (`cmovb rbx, r15`) and the block of that path, which jumps straight to the move;
-// here that path goes through a block of its own (`xor r12d, r12d`, the other path's `jmp` over
-// it), the capacity's zero apart (`cmovae r13, rdx`). Measured in the IR (round 941C): first is
-// read as an i64 before the allocation (its one use the capacity's subtraction) and as a pointer
-// after it, so GVN's load PRE clones the address cast into the allocating path, its scalar PRE
-// splits the other edge for the cast (.pre3) and instcombine sinks the inttoptr there; the block
-// then holds the null. The base's source reads first with one type on both paths (lead: what
-// uses first before and after the allocation; last, an i64 on both, makes no such block).
 void FUN_0131f170(Object0131f170 *self) /* derived name */
 {
     self->items.reserveMore(1);
 }
 
-// NONMATCHING: FUN_0131f170's residual (the null block's path)
 void FUN_01326a40(Object01326a40 *self) /* derived name */
 {
     self->items.reserveMore(1);

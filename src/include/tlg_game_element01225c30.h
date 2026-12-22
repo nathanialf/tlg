@@ -25,12 +25,9 @@ struct Triple01225c30 { /* derived name */
     int unknown8;
 };
 
-/* derived name: a rotation as four floats on a 16-byte boundary with no
- * constructor: a copy is the whole of it (`vmovaps`), and a local copy of
- * one stays in the frame when the object it is then assigned to is read
- * after the copy is made (0x12250e3 to 0x12250f8: the two copies are block
- * copies and the read between them may alias the first's source, which
- * stops MemCpyOpt, MemCpyOptimizer.cpp:805) */
+/* derived name: four floats on a 16-byte boundary with no constructor: a
+ * copy is the whole of it (`vmovaps`) and a value-initialised one is zero
+ * (FUN_013609d0's array of them, leaf_01364310.cpp) */
 struct alignas(16) Rotation01225c30 { /* derived name */
     float x;
     float y;
@@ -58,14 +55,17 @@ struct Value01225c30 { /* derived name */
         unknown20.unknown8 = 0;
     }
 
-    Value01225c30(const Value01225c30 &other)
-        : unknown0(other.unknown0), rotation(other.rotation), unknown20(other.unknown20)
+    /* copied member by member, the rotation assigned whole (0x1225cd8), as
+     * Frame016c1128's copy is (tlg_game_frame.h) */
+    Value01225c30(const Value01225c30 &other) : unknown0(other.unknown0)
     {
+        rotation = other.rotation;
+        unknown20 = other.unknown20;
     }
 
-    hkVector4 unknown0;        /* +0x0 */
-    Rotation01225c30 rotation; /* +0x10: copied to the fade entry of the element's kind */
-    Triple01225c30 unknown20;  /* +0x20 */
+    hkVector4 unknown0;       /* +0x0 */
+    Float4A rotation;         /* +0x10: copied to the fade entry of the element's kind */
+    Triple01225c30 unknown20; /* +0x20 */
 };
 
 /* derived names: the element FUN_01225c30 appends (six sites of

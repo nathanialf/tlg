@@ -8,13 +8,13 @@
  * call; FUN_00fbd9e0 passes FUN_00fbd9f0 instead. FUN_00fbd4e0 reads the
  * floats at +0, +4 and +8 of the vector, writes +0xc, and returns -1, 0 or 1
  * (ebx at 0xfbd506 and after). Owner and meaning unknown. */
-struct Vector00fbd4e0; /* derived name */
+struct Float4A; /* derived name (tlg_math.h) */
 
 float FUN_00fbd880(float, float, float); /* derived name */
-int FUN_00fbd4e0(Vector00fbd4e0 *vector, float (*function)(float, float, float), float,
+int FUN_00fbd4e0(Float4A *vector, float (*function)(float, float, float), float,
                  float); /* derived name */
 
-NOINLINE int FUN_00fbd4d0(Vector00fbd4e0 *vector, float a, float b) /* derived name */
+NOINLINE int FUN_00fbd4d0(Float4A *vector, float a, float b) /* derived name */
 {
     return FUN_00fbd4e0(vector, FUN_00fbd880, a, b);
 }

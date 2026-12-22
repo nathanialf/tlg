@@ -14,15 +14,6 @@
  * is not traced. */
 extern Object016b6bc8 *D_5828450; /* the subtitles (tlg_game_object016b6bc8.h) */
 
-// NONMATCHING: the name's keep (module, 194 bytes against 191): the base keeps its index in ebx across FUN_00b739c0
-// and the release's `lock xadd`; the build reloads it from the slot, the only difference left. Round 960B: the
-// callee is written (func_00b74520.cpp, a draft for D88's flags copy) and the probe of the two units still
-// reloads: the callee hands the name on to FUN_00b73b40. Round 969B: FUN_00b73b40 written (a draft in
-// func_00b74520.cpp); a probe with it still reloads: it hands the name to FUN_00e96620 (0x2fa, not written,
-// a D88 spin lock's wait loop), so the link cannot mark it read-only. The name is made once from its index
-// (Name::intern), as FUN_00875410's.
-// The base keeps the name's index in ebx across FUN_00b739c0 and the release's `lock xadd`
-// by the memory dependence rule (tools/patches/llvm-3.7.1-atomic-01-ordered-rmw-uncaptured-local.patch).
 int FUN_00a645c0(lua_State *state) /* derived name */
 {
     const char *string = 0;

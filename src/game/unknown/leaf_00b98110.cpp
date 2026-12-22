@@ -2,6 +2,10 @@
 #include "tlg_math.h"
 #include "tlg_types.h"
 
+/* derived name: zeros, float4_points.cpp's: copied, so the null arm keeps
+ * its own 16-byte store (0xb98185) */
+extern const Float4Data FLOAT4_ZERO;
+
 /* derived names: slot 15 of the vtable at 0x16b7148 (its pointer at
  * 0x16b71c0, the class Object016b7148 of config/vtables.derived.base.txt):
  * the place of a cell in a square of n by n cells (n at +0x3d0, the cell's
@@ -24,14 +28,11 @@ struct Object00b98110 { /* derived name */
     Grid00b98110 *grid; /* +0x3de8, derived name */
 };
 
-// NONMATCHING: the base keeps two returns (the null arm one 16-byte zero store, the other x and y
-// then `mov qword [rdi+8], 0`); the build sinks the two arms' stores into one tail with a phi of
-// x and y (SimplifyCFG's sinking of the returned Float4's stores)
 Float4 FUN_00b98110(const Object00b98110 *self) /* derived name */
 {
     const Grid00b98110 *grid = self->grid;
     if (!grid)
-        return Float4(0, 0, 0, 0);
+        return FLOAT4_ZERO;
     int n = self->cells;
     int cell = self->cell % (n * n);
     return Float4(2.0f * (cell % n) / (grid->width * n), 2.0f * (cell / n) / (grid->height * n), 0,

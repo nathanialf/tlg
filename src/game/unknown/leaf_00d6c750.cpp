@@ -26,7 +26,7 @@ int Object016c8208::runTasks(int argument, int resume) /* derived name */
 {
     const unsigned count = references28.size();
     for (unsigned i = 0; i < count; ++i) {
-        Object016c81c0 *task = static_cast<Object016c81c0 *>(references28.at(i).get());
+        Object016c81c0 *task = references28.at(i);
         task->mode = 0;
         if (!resume)
             task->done = 0;

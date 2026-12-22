@@ -14,10 +14,6 @@ extern Type059458a8 *D_581b1f8;
  * allocated, the creation lock taken, the type's record left, and the
  * object constructed in place: Object016b85e0's constructor (0xc55320) out
  * of line, the rest inlined */
-// NONMATCHING: 128/133 in a mini with leaf_0139e0d0.cpp, leaf_00cb65f0.cpp and leaf_00814e10.cpp:
-// the 16-byte clear of the array at +0x280 is scheduled before the two 32-byte clears from +0x240
-// (the base: after them, 0x814cc3); the rest equal. Lead: what +0x240 to +0x277 are (here a
-// value-initialised byte run, one memset with the reference at +0x270).
 Object016b85e0 *FUN_00814b80(void *, const Name &name)
 {
     void *memory = operator new(sizeof(Object016ae630));

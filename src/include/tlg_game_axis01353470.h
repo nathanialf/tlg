@@ -7,13 +7,16 @@
 #include "tlg_math.h"
 #include "tlg_types.h"
 
-/* derived names: the x and y axes of a rotation (x, y, z, w), each written
+/* derived names: the x, y and z axes of a rotation (x, y, z, w), each written
  * to four floats at the first argument (rdi, never handed back in rax: not a
  * hidden return pointer, 0x13534ea; its w the unit vector's, stored as a
- * word), the rotation read from the second (rsi). Defined in
- * func_004cd040.cpp. */
+ * word), the rotation read from the second (rsi). The first two are defined
+ * in func_004cd040.cpp, the third in func_00315310.cpp: its out is a slot
+ * at a multiple of 16 at every one of its calls that hands it the stack
+ * (0x1447544, 0x1447994), its rotation likewise. */
 void FUN_01353470(Float4A *axis, const Float4A &rotation); /* derived name: the rotation's x axis */
 void FUN_013533f0(Float4A *axis, const Float4A &rotation); /* derived name: the rotation's y axis */
+void FUN_0134b910(Float4A *axis, const Float4A &rotation); /* derived name: the rotation's z axis */
 
 /* derived name: an axis by value, copied lane by lane (Float4A's own copy
  * constructor) out of the getter's 16-aligned Float4A (its slot a multiple
@@ -45,6 +48,13 @@ static inline AxisValue01353470 axisY(const Float4A &rotation) /* derived name *
 {
     Float4A axis;
     FUN_013533f0(&axis, rotation);
+    return axis;
+}
+
+static inline AxisValue01353470 axisZ(const Float4A &rotation) /* derived name */
+{
+    Float4A axis;
+    FUN_0134b910(&axis, rotation);
     return axis;
 }
 

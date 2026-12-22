@@ -28,10 +28,12 @@ void FUN_00818e60(Object016ae7e0 *self); /* derived name */
  * compared with D_581f904; every component of the node of the type
  * D_581b510 points to named D_581f908 gets its flags at +0x5c set to that
  * answer (1 or 0: the loop unswitched on it). */
-// NONMATCHING: in a probe with leaf_00818e60.cpp, func_00503fb0.cpp and leaf_0139e0d0.cpp, 133/170,
-// 659 bytes for 659 (round 1320C: the answer an int, `sete; movzx r12d` as the base): left the
-// looked-up name's index read once for the compare and the release call (`mov edi, [rbp-0x38]`,
-// `mov rax, rdi` before the `lock xadd`) where Name::release reads it again after (eax, then edi).
+// NONMATCHING: mini of 33 units with FUN_00a1c590 a call (round 2164C, 3 compiles): 134/170, 659 bytes
+// for 659, all but two places the base's: the compare's answer is kept as a byte over the found name's
+// release and widened after it (`sete bl` at 0x8eedb6, `movzx r12d, bl` at 0x8eede7) where the build
+// widens it at once; and the last loop's `xor eax, eax; jmp` block stands twice here, once in the base
+// (0x8eef80). Written as a bool answered by an inline member (the compare in its own function) the link
+// moves the compare after the release: 22/172.
 void FUN_008eed30(Object016ae7e0 *self)
 {
     FUN_00818e60(self);

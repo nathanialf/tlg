@@ -5,9 +5,9 @@
  * directory up to and with "util/", before including this. m_initialized is
  * named by Lock's check (0x130a965); the methods by their reports. The
  * destructors run Destory, inline: every unit that destroys one inlines it
- * with its own path (0x149aa20). Mutex0139ddf0 and ConditionVariable0139ded0
- * (leaf_0139ddf0.cpp, leaf_0139ded0.cpp) are the same types as the out-of-line
- * copies a props unit emits; they keep their own definitions there. */
+ * with its own path (0x149aa20). The out-of-line copies, 0x139ddf0 and
+ * 0x139ded0, are those of the props unit whose static instances register them
+ * (func_00b98590.cpp). */
 #ifndef TLG_GAME_RENDER_MUTEX_H
 #define TLG_GAME_RENDER_MUTEX_H
 

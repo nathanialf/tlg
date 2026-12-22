@@ -7,10 +7,11 @@
  * returned: rax is not set). Called and never inlined in the base: defined
  * over its own parameter types, tlg_game_object00774560.h's declaration is
  * of another name. */
-// NONMATCHING: 6/66 (65 instructions, base 66): the diagonals are the base's shared terms
-// (ww - zz and xx - yy for the first two, -xx - yy then zz + ww for the third, zz + ww also
-// in the squared length), the doubled sums (A + p * d) + A as the base; the schedule differs
-// from the first product on (the base: zx, wx, yx, wy, zy, wz), FUN_01343890's open class
+// NONMATCHING: 292 bytes for 293, 66 instructions as the base (round 2174D, 2 compiles): every
+// operand order, both spills and the balanced squared length are the base's, and the instructions
+// after the products stand in its order; left: the registers, and x*y made after w*y. The operand
+// orders fix the form (Reassociate's ranks): the division first, then the point read z, y, x, each
+// row its two doubled terms in cyclic order and its diagonal last.
 /* OPEN (FINISHING rule 6): its callers declare it under another signature; with one signature
  * the link inlines it into 6 rowed callers where the base calls it (round 513D: cause not found;
  * not its address range, its callers' count, its cost or its unit: a single block, cost 195 to
@@ -30,12 +31,10 @@ void FUN_01343bb0(Float4A *out, const Float4A &point, const Float4A &q) /* deriv
     float wz = q.w * q.z;
     float wwzz = ww - zz;
     float xxyy = xx - yy;
-    float zzww = zz + ww;
-    float inv = 1.0f / (xx + yy + zzww);
+    float inv = 1.0f / (xx + yy + zz + ww);
     *out = Float4A(
-        ((wwzz + xxyy) * point.x + 2.0f * (xy - wz) * point.y + 2.0f * (xz + wy) * point.z) * inv,
-        (2.0f * (xy + wz) * point.x + (wwzz - xxyy) * point.y + 2.0f * (yz - wx) * point.z) * inv,
-        (2.0f * (xz - wy) * point.x + 2.0f * (yz + wx) * point.y + (zzww - xx - yy) * point.z) *
-            inv,
+        (2.0f * ((xz + wy) * point.z + (xy - wz) * point.y) + (wwzz + xxyy) * point.x) * inv,
+        (2.0f * ((xy + wz) * point.x + (yz - wx) * point.z) + (wwzz - xxyy) * point.y) * inv,
+        (2.0f * ((yz + wx) * point.y + (xz - wy) * point.x) + (zz - xx - yy + ww) * point.z) * inv,
         point.w);
 }

@@ -10,6 +10,7 @@
 #include "tlg_game_object016bda38.h"
 #include "tlg_game_quaternion.h"
 #include "tlg_lua_bindings.h"
+#include "tlg_game_rotationproduct.h"
 
 /* derived name: the cooled colour's default, copied whole (an 8-byte copy:
  * one 64-bit immediate, `movabs rax, 0x3f80000000000000` at 0x7d93a0, stored
@@ -105,9 +106,8 @@ struct Object0020d4b0 { /* derived name */
 void FUN_00208b90(Object0020d4b0 *self, float ax, float ay, float az, float bx, float by,
                   float bz); /* derived name */
 
-void FUN_0134b900(Quaternion *out, float degrees); /* derived name; leaf_0134b900.cpp */
-void FUN_013439c0(void *product, const void *first, const void *second); /* derived name */
-void FUN_0134ab60(Float4A *angles, const Float4A *rotation);             /* derived name */
+void FUN_0134b900(Quaternion *out, float degrees);           /* derived name; leaf_0134b900.cpp */
+void FUN_0134ab60(Float4A *angles, const Float4A *rotation); /* derived name */
 
 /* the group's frame: the material found by its name the first time (the
  * frame does nothing without it); the decals emptied when flag bit 0 asks;

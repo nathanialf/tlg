@@ -32,6 +32,7 @@ struct HksObject {
         int boolean;                 /* derived name */
         float number;                /* derived name */
         void *pointer;               /* derived name */
+        u64 integer;                 /* derived name: tag 2 (FUN_00da9020), a constant's index */
         struct HksTable *table;      /* derived name: tag 5 */
         struct HksStruct *structure; /* derived name: tag 12 */
     } value;                         /* derived name */
@@ -1365,9 +1366,16 @@ inline void hksi_lua_pop(lua_State *s, int n)
 
 /* hksi_lua_xmove (the name from its assertion messages), inlined: n values
  * moved from one thread's stack's top to another's of the same global
- * state */
+ * state. The first of them is found from the one read of the top that the
+ * count's check uses, and the loop runs until its index is n, not while it
+ * is below (three sites in 0xded540: `test r15d, r15d; je`, two pointers
+ * and a 64-bit index, 0xded5ff) */
 inline void hksi_lua_xmove(lua_State *from, lua_State *to, int n)
 {
+    if (!(from != 0)) {
+        hksAssertFailed(0xc00f238a, "from != NULL", "hksi_lua_xmove",
+                        "Parameter 'from' must be a valid state pointer", HKS_LUA_IMPL_FILE, 1455);
+    }
     if (!(to != 0)) {
         hksAssertFailed(0xc00f238f, "to != NULL", "hksi_lua_xmove",
                         "Parameter 'to' must be a valid state pointer", HKS_LUA_IMPL_FILE, 1456);
@@ -1379,14 +1387,15 @@ inline void hksi_lua_xmove(lua_State *from, lua_State *to, int n)
                         "Parameters 'from' and 'to' must be threads of the same global state",
                         HKS_LUA_IMPL_FILE, 1463);
     }
+    const HksObject *source = from->top - n;
     if (!(argumentCount(from) >= n)) {
         hksAssertFailed(0xab090581, "hksi_lua_gettop(from) >= n", "hksi_lua_xmove",
                         "There must be at least 'n' items on the stack", HKS_LUA_IMPL_FILE, 1464);
     }
-    for (int i = 0; i < n; ++i) {
-        *to->top = from->top[i - n];
-        ++to->top;
-    }
+    HksObject *target = to->top;
+    for (size_t i = 0; i < static_cast<size_t>(n); ++i)
+        *target++ = *source++;
+    to->top += n;
     from->top -= n;
 }
 

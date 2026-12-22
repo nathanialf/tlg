@@ -1,5 +1,6 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_types.h"
+#include "tlg_game_item011b62f0.h"
 #include "tlg_libc.h"
 #include "tlg_math.h"
 
@@ -8,18 +9,6 @@ struct Points011b62f0 { /* derived name */
     Float4A *points;    /* +0x0 */
     int count;          /* +0x8 */
 };
-
-/* derived names: a point with a flag before it (0x20 bytes), the element
- * FUN_011b86b0 works on; made a zero point, its flag not set */
-struct Item011b62f0 { /* derived name */
-
-    Item011b62f0() : point(0.0f, 0.0f, 0.0f, 0.0f) {}
-
-    bool used;     /* +0x0 */
-    Float4A point; /* +0x10 */
-};
-
-int FUN_011b86b0(Item011b62f0 *items, int last, float unknown); /* derived name */
 
 /* derived name: FUN_011b86b0's result over a copy of the points from the
  * first one (after the first) whose w is not at most -2, every copy
@@ -45,7 +34,7 @@ int FUN_011b62f0(Points011b62f0 *self) /* derived name */
     Item011b62f0 *items = new Item011b62f0[left];
     for (int i = 0; i < left; ++i) {
         items[i].point = self->points[first + i];
-        items[i].used = true;
+        items[i].state = 1;
     }
     const int result = FUN_011b86b0(items, left - 1, 10.0f);
     delete[] items;
@@ -77,11 +66,11 @@ int FUN_011b86b0(Item011b62f0 *items, int last, float unknown) /* derived name *
     const float slopeLimit = sinLimit / cosLimit;
     const float reach = 1.0f / steep > cosLimit ? 1.0f / steep : cosLimit;
     for (int i = 0; i <= last; ++i) {
-        if (!items[i].used)
+        if (!items[i].state)
             continue;
         bool compared = false;
         for (int j = i + 1; j <= last; ++j) {
-            if (!items[j].used)
+            if (!items[j].state)
                 continue;
             const float rise = items[j].point.y - items[i].point.y;
             const float run = step * (j - i);

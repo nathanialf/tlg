@@ -4,6 +4,7 @@
 #define TLG_GAME_OBJECT016AE088_H
 
 #include "tlg_types.h"
+#include "tlg_math.h"
 #include "tlg_game_array01343a80.h"
 #include "tlg_game_block.h"
 #include "tlg_game_creation.h"
@@ -15,6 +16,27 @@
 #include "tlg_game_object013d35e0.h"
 #include "tlg_game_object016b85e0.h"
 #include "tlg_game_object016c81c0.h"
+
+/* derived names: the component of the type D_57db090 points to, as far
+ * as FUN_008043f0 writes it (leaf_008043f0.cpp) */
+struct Component008043f0; /* derived name */
+
+class Object016ae1c0;
+
+/* derived names: an entry of 24 bytes of the array at +0x550 of
+ * Object016ae088,
+ * found by its component */
+struct Entry008043f0 { /* derived name */
+
+    bool operator==(const Component008043f0 *other) const
+    {
+        return component == other;
+    }
+
+    Component008043f0 *component; /* +0x0 */
+    Object016ae1c0 *sequence;     /* +0x8: the sequence that put it there (FUN_00803ed0) */
+    Object016b9108 *reference;    /* +0x10: the reference it was put there for */
+};
 
 /* derived names: an entry of a table of 1024 buckets whose value is a
  * node held by a reference another thread may replace: the hash, the
@@ -172,8 +194,9 @@ class Pool007ec5a0 : public Object016a76f8 /* derived name */
 /* derived names: the class whose vtable is at 0x16ae088
  * (config/vtables.derived.base.txt, stored by FUN_007eab50 FUN_007eb4f0), 0x2ea0 bytes
  * (`mov edi, 0x2ea0` before operator new in its creator FUN_007dfa30),
- * derived from Object016c81c0 (its constructor 0x7eab50 first calls 0xd68470, that
- * class's constructor). Its constructor is not written. The members are
+ * registered as "DemoManager" over "Task" (its fields' names below are the
+ * registration's where they carry no address), derived from Object016c81c0 (its constructor 0x7eab50 first calls 0xd68470, that
+ * class's constructor). The members are
  * typed from the complete destructor 0x7eb4f0 (leaf_007eb4f0.cpp, the
  * class's key function), which first has FUN_007ec5a0 give the pool up and
  * empty the list (leaf_007ec5a0.cpp), then tears the members down last
@@ -185,10 +208,15 @@ class Object016ae088 : public Object016c81c0 /* derived name */
     Object016ae088(const Name &name); /* 0x7eab50, its row named after it (D15) */
     virtual ~Object016ae088();
 
+    /* the constructor's second step, as FUN_007ec5a0 is the destructor's
+     * first: the skins' and the characters' names, the characters' stands,
+     * the pool made */
+    void initialize(); /* derived name */
+
     Name name98;                                             /* +0x98 */
-    Name name9c;                                             /* +0x9c */
+    Name defValue;                                           /* +0x9c */
     List0138c3b0 lista0;                                     /* +0xa0 */
-    Array01343a80<Ref00503fb0<Object016b9108>> referencesd8; /* +0xd8: 0x134f620 */
+    Array01343a80<Ref00503fb0<Object016b9108>> DemoUseChara; /* +0xd8: 0x134f620 */
     Array01343a80<u32> valuesf0;                             /* +0xf0: its block alone */
     AtomicRef0045c470<Object016b9108> held108;               /* +0x108 */
     AtomicRef0045c470<Object016b9108> held110;               /* +0x110 */
@@ -196,41 +224,60 @@ class Object016ae088 : public Object016c81c0 /* derived name */
     AtomicRef0045c470<Object016b9108> held120;               /* +0x120 */
     AtomicRef0045c470<Object016b9108> held128;               /* +0x128 */
     Table0134fb80 table130;                                  /* +0x130 */
-    Array01343a80<u32> values550;                            /* +0x550: its block alone */
-    u32 unknown568; /* +0x568: zero from the constructor; not traced */
+    /* +0x550: the components whose names the sequences keep (leaf_008043f0.cpp) */
+    Array01343a80<Entry008043f0> entries550;
+    int playingCharaNum; /* +0x568 */
     u8 unknown56c[0x4];
     Table016ae088 table570;               /* +0x570 */
-    Array01343a80<Name> names990;         /* +0x990 */
+    Array01343a80<Name> equipmentList;    /* +0x990 */
     Table0134fb80 table9a8;               /* +0x9a8 */
     Array01343a80<Name> namesdc8;         /* +0xdc8 */
     NameTable<Entry007f2ba0, 1024> nodes; /* +0xde0 */
-    u32 unknown2e00;                      /* +0x2e00: 1 from the constructor; not traced */
-    u32 unknown2e04;                      /* +0x2e04: zero from the constructor; not traced */
+    int playable;                         /* +0x2e00 */
+    int forcePlayable;                    /* +0x2e04 */
     /* +0x2e08: sixteen names, released last first (0x7eb632 to 0x7eba10) */
-    Name name2e08; /* +0x2e08 */
-    Name name2e0c; /* +0x2e0c */
-    Name name2e10; /* +0x2e10 */
-    Name name2e14; /* +0x2e14 */
-    Name name2e18; /* +0x2e18 */
-    Name name2e1c; /* +0x2e1c */
-    Name name2e20; /* +0x2e20 */
-    Name name2e24; /* +0x2e24 */
-    Name name2e28; /* +0x2e28 */
-    Name name2e2c; /* +0x2e2c */
-    Name name2e30; /* +0x2e30 */
-    Name name2e34; /* +0x2e34 */
-    Name name2e38; /* +0x2e38 */
-    Name name2e3c; /* +0x2e3c */
-    Name name2e40; /* +0x2e40 */
-    Name name2e44; /* +0x2e44 */
-    u8 unknown2e48[0x28];
+    Name name2e08;        /* +0x2e08 */
+    Name Arico_MshName;   /* +0x2e0c */
+    Name Soldier_MshName; /* +0x2e10 */
+    Name name2e14;        /* +0x2e14 */
+    Name name2e18;        /* +0x2e18 */
+    Name name2e1c;        /* +0x2e1c */
+    Name name2e20;        /* +0x2e20 */
+    Name Arico_SklName;   /* +0x2e24 */
+    Name Soldier_SklName; /* +0x2e28 */
+    Name name2e2c;        /* +0x2e2c */
+    Name name2e30;        /* +0x2e30 */
+    Name name2e34;        /* +0x2e34 */
+    Name name2e38;        /* +0x2e38 */
+    Name name2e3c;        /* +0x2e3c */
+    Name name2e40;        /* +0x2e40 */
+    Name regionName;      /* +0x2e44 */
+    u8 unknown2e48[0x8];
+    Float4A regionOffsetPos;                    /* +0x2e50 */
+    Float4A regionOffsetRot;                    /* +0x2e60 */
     AtomicRef0045c470<Object016b9108> held2e70; /* +0x2e70 */
-    u64 unknown2e78[4];                         /* +0x2e78: zero from the constructor; not traced */
-    PoolRef01343090<Pool007ec5a0> pool2e98;     /* +0x2e98 */
+    int unknown2e78;                            /* +0x2e78: counted up at 0x7efbfc */
+    int unknown2e7c;                            /* +0x2e7c: the last +0x2e80 seen (0x7f1076) */
+    int unknown2e80;                            /* +0x2e80: 1 set at 0x800223, 0 at 0x7fd749 */
+    int cmdToScript;                            /* +0x2e84 */
+    int setupByScript;                          /* +0x2e88 */
+    int isBoyAnimePlaying;                      /* +0x2e8c: 0 again once FUN_007f1290 has run */
+    /* +0x2e90: bit 0 set by the script function "MSC_Demo_Stop" (0x8d8e50),
+     * tested at 0x7ef9a6 */
+    int flags;
+    /* +0x2e94: bit 0 and bit 1 read by FUN_008028b0, bit 2 at 0x7fd345,
+     * bit 3 turns on FUN_007f3190's log, bit 4 at 0x7ef13e */
+    int dbgFlags;
+    PoolRef01343090<Pool007ec5a0> pool2e98; /* +0x2e98 */
 };
 
 /* derived name: the pool given up and the list emptied, the first step of
  * the destructor (leaf_007ec5a0.cpp) */
 void FUN_007ec5a0(Object016ae088 *self); /* derived name */
+
+/* derived name: every sequence and every slot let go, the tables of the
+ * components emptied (leaf_007f1290.cpp); the script function
+ * "MSC_Demo_Stop" calls it (leaf_008d8e50.cpp) */
+void FUN_007f1290(Object016ae088 *self); /* derived name */
 
 #endif

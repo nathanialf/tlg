@@ -1,90 +1,78 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
-#include "tlg_types.h"
-#include "tlg_math.h"
-#include "tlg_game_node.h"
-#include "tlg_game_object016b85e0.h"
-#include "tlg_game_rotation.h"
-
-extern Type00503fb0 *D_5814e08; /* derived name: the character's type */
+#include "tlg_game_ground00ff6070.h"
 
 /* derived name: the nearest point of a segment (the copy of FUN_00f51880's
- * body this family calls out of line) */
+ * body this file calls out of line): the point moved there, how far it
+ * moved returned */
 float FUN_01002940(Float4A &point, const Float4A &start, float ex, float ey,
                    float ez); /* derived name */
 
-/* derived names: the ground a character stands on: a count at +0x57e0 (none
- * when 0) and a point of the ground at +0x5860 */
-struct Ground00ff6070 { /* derived name */
-    int count;
-    u8 unknown4[0x7c];
-    Float4A point; /* +0x80 */
-};
+/* derived name: how far a point lies from a segment given by its start and
+ * the vector along it: the point copied, the copy moved (0xff67f2) */
+static inline float distance(const Float4A &point, const Float4A &start,
+                             const Float4A &along) /* derived name */
+{
+    Float4A nearest;
+    nearest = point;
+    return FUN_01002940(nearest, start, start.x + along.x, start.y + along.y, start.z + along.z);
+}
 
-/* derived name: the component of the character's type */
-struct Character00ff6070 : Object01343880 { /* derived name */
-    u8 unknown34[0x57a8];
-    Ground00ff6070 ground; /* +0x57e0 */
-};
+/* derived names: slot 2 of two classes, the vtables at 0x16c0890 and
+ * 0x16c08e0: their slots 0 and 1 are the shared empty function 0x1af750 and the
+ * shared deleting destructor 0x21a00 */
 
-/* derived names: the chain from the object to the node whose character it
- * tests (+0x18, +0x10, +0x258) */
-struct Owner00ff6070 { /* derived name */
-    u8 unknown0[0x258];
-    Object016b85e0 *node; /* +0x258 */
-};
-
-struct Holder00ff6070 { /* derived name */
-    u8 unknown0[0x10];
-    Owner00ff6070 *owner; /* +0x10 */
-};
-
-struct Object016c08b8 { /* derived name */
-    u8 unknown0[0x18];
-    Holder00ff6070 *holder; /* +0x18 */
-};
-
-/* derived names: a segment from a to b, and the frame it is placed by */
-struct Segment00ff6070 { /* derived name */
-    u8 unknown0[0x10];
-    Float4Data a; /* +0x10 */
-    Float4Data b; /* +0x20 */
-};
-
-struct Frame00ff6070 { /* derived name */
-    Float4 position;   /* +0x0 */
-    Float4A rotation;  /* +0x10 */
-};
-
-/* derived name: whether the point of the segment, placed by the frame,
- * nearest the character's ground point lies at or above it; false without
- * a node, a character or ground */
-// NONMATCHING: draft, 2 compiles (round 1493D). Single unit the component search calls isKindOf
-// (the link inlines it from func_00503fb0.cpp). In a mini with func_00503fb0.cpp and
-// leaf_0134b990.cpp the type walk is inlined as in the base, but the
-// link inlines FUN_0134b990 into this body (calls FUN_00315a10), where the base calls it: the OPEN
-// in leaf_0134b990.cpp; the row waits on it. 13/118 in that mini, 445 bytes against 488.
-bool FUN_00ff6070(Object016c08b8 *self, const Segment00ff6070 *segment, void *unused,
-                  const Frame00ff6070 *frame) /* derived name */
+/* whether the point of the segment, placed by the frame, nearest the
+ * character's ground point lies at or above it; 0 without a node, a
+ * character or ground */
+int FUN_00ff6070(Object00ff6070 *self, const Segment00ff6070 *segment, void *,
+                 const Frame016c1128 *frame) /* derived name */
 {
     Object016b85e0 *node = self->holder->owner->node;
     if (!node)
-        return false;
+        return 0;
     Character00ff6070 *character = static_cast<Character00ff6070 *>(node->component(D_5814e08));
     if (!character || !character->ground.count)
-        return false;
-    Ground00ff6070 &ground = character->ground;
+        return 0;
+    const Ground00ff6070 &ground = character->ground;
     Float4A nearest;
     nearest = ground.point;
-    Float4A v;
-    v = segment->a;
-    FUN_0134b990(&frame->rotation, &v);
-    v.x += frame->position.x;
-    v.y += frame->position.y;
-    v.z += frame->position.z;
-    const Float4A start(v);
-    v.set(segment->b.x - segment->a.x, segment->b.y - segment->a.y, segment->b.z - segment->a.z,
-          segment->b.w);
-    const Float4A *along = FUN_0134b990(&frame->rotation, &v);
-    FUN_01002940(nearest, start, start.x + along->x, start.y + along->y, start.z + along->z);
+    const Float4A start = placed(*frame, segment->a);
+    const Float4A along = turned(frame->unknown10.xyzw, segment->along());
+    FUN_01002940(nearest, start, start.x + along.x, start.y + along.y, start.z + along.z);
     return nearest.y - ground.point.y >= 0.0f;
+}
+
+/* whether the segment, placed by the node the character's ground is of,
+ * comes nearer the ground's point than the object's reach; 0 without a
+ * node, a character or ground */
+// NONMATCHING: 117/137, 584 bytes for 584 (round 2186E, 3 compiles): everything but the segment's
+// lanes before the first turn: the base reads a.x, b.x, a.y, a.z, b.w (0xff66d5), then makes and spills x,
+// reads b.y, makes and spills y, reads b.z; the build reads b.x first and sinks y past z. The same with
+// Segment00ff6070::along() read b.x, a.x, a.y, a.z, b.w with every later instruction the base's kind and
+// order (a copy of the start in a Float4A makes its lanes one integer vector). Lead: the start's three
+// lanes read as floats before the end's.
+int FUN_00ff65e0(Object00ff6070 *self, const Segment00ff6070 *segment) /* derived name */
+{
+    Object016b85e0 *node = self->holder->owner->node;
+    if (!node)
+        return 0;
+    Character00ff6070 *character = static_cast<Character00ff6070 *>(node->component(D_5814e08));
+    if (!character)
+        return 0;
+    const Ground00ff6070 &ground = character->ground;
+    const Object016b85e0 *floor = ground.node;
+    const int count = ground.count;
+    if (!floor || !count)
+        return 0;
+    const Frame016c1128 frame(floor->unknown120, floor->unknown140);
+    const float fromX = segment->a.x;
+    const float x = segment->b.x - fromX;
+    const float fromY = segment->a.y;
+    const float y = segment->b.y - fromY;
+    const float fromZ = segment->a.z;
+    const float z = segment->b.z - fromZ;
+    const Float4 vector(x, y, z, segment->b.w);
+    const Float4A start = placed(frame, segment->a);
+    const Float4A along = turned(frame.unknown10.xyzw, vector);
+    return distance(ground.point, start, along) < self->reach;
 }

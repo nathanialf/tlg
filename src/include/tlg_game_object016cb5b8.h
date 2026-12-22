@@ -6,31 +6,8 @@
 #include "tlg_game_object016b9108.h"
 #include "tlg_game_float2.h"
 #include "tlg_game_name.h"
+#include "tlg_game_pointing_spring.h"
 #include "tlg_math.h"
-
-/* derived names: a spring of the pointing camera: a kind (+0x0, not
- * registered: 1, or 3 for the camera's direction), then the registered
- * "_Str", "_Range" and "_Fric" (0x690560: each spring's four stores) */
-struct PointingSpring { /* derived name */
-
-    PointingSpring(float Str, float rangeX, float rangeY, float fricX, float fricY)
-        : kind(1), Str(Str), Range(rangeX, rangeY), Fric(fricX, fricY)
-    {
-    }
-
-    /* a spring of another kind: built as the first, then its kind set
-     * (the stores of 3 at +0x60 and +0x280 follow the spring's others) */
-    PointingSpring(int kind, float Str, float rangeX, float rangeY, float fricX, float fricY)
-        : PointingSpring(Str, rangeX, rangeY, fricX, fricY)
-    {
-        this->kind = kind;
-    }
-
-    int kind;     /* +0x0 */
-    float Str;    /* +0x4 */
-    Float2 Range; /* +0x8 */
-    Float2 Fric;  /* +0x10 */
-};
 
 /* the registered "Base_Pointing_*" fields and their three twins
  * (OnCondor, Trigger, TriggerOnCondor), 0x50 bytes each from +0x28, with

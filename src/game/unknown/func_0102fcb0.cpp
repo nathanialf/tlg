@@ -1,5 +1,6 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_name.h"
+#include "tlg_game_object016c0e28.h"
 #include "tlg_game_vector.h"
 #include "tlg_game_rotation.h"
 #include "tlg_libc.h"
@@ -110,6 +111,67 @@ void FUN_013f3850(Vec4 &out, const Vec4 &rotation) /* derived name */
         result[i] = lane(w >= lane(VECTOR_ONE.v, i) ? VECTOR_W.v : scaled, i);
     for (int i = 0; i < 4; ++i)
         lane(out, i) = result[i];
+}
+
+/* derived names: a rotation's turn scaled (`value`, read whole and unaligned,
+ * 0x13f3690; the result stored unaligned, 0x13f37e9): the rotation taken lane
+ * by lane from itself, or from its opposite where its w is under this file's
+ * VECTOR_ZERO's lane; near no turn (w from 0.99999 on) the straight line from
+ * no turn, made of unit length; else its w the cosine of the scaled angle and
+ * the vector part FUN_013f3850's. Called by FUN_013f33a0 alone (0x13f33a4),
+ * which hands the scale on by reference: its call is no sibling call. */
+/* `inline`, in the file of its one caller: the link makes it local and turns the scale's address into
+ * its value (0x13f3770 multiplies by xmm0 as it came); kept out of line (NOINLINE): the base calls it
+ * at its only site, 0x13f33a4 */
+NOINLINE inline void FUN_013f3670(void *result, const void *value,
+                                  const float &scale) /* derived name */
+{
+    const Float4Data &rotation = *static_cast<const Float4Data *>(value);
+    const Vec4 lanes = rotation.vector();
+    const float w = lane(lanes, 3);
+    /* the four lanes compared before the opposite is made: lane 0's bound is read in its compare
+     * (0x13f36bd), the opposite's store after it (0x13f36c5) */
+    const bool turnedX = w < lane(VECTOR_ZERO.v, 0); /* derived name */
+    const bool turnedY = w < lane(VECTOR_ZERO.v, 1); /* derived name */
+    const bool turnedZ = w < lane(VECTOR_ZERO.v, 2); /* derived name */
+    const bool turnedW = w < lane(VECTOR_ZERO.v, 3); /* derived name */
+    const Vec4 negated = -lanes;
+    const Float4Data opposite = {lane(negated, 0), lane(negated, 1), lane(negated, 2),
+                                 lane(negated, 3)};
+    const float x = (turnedX ? opposite : rotation).x;
+    const float y = (turnedY ? opposite : rotation).y;
+    const float z = (turnedZ ? opposite : rotation).z;
+    const float kept = (turnedW ? opposite : rotation).w; /* derived name */
+    Vec4 turn;
+    lane(turn, 0) = x;
+    lane(turn, 1) = y;
+    lane(turn, 2) = z;
+    lane(turn, 3) = kept;
+    const float cosine = lane(turn, 3);
+    if (cosine >= 0.99999f) {
+        const Float4A line(scale * lane(turn, 0), scale * lane(turn, 1), scale * lane(turn, 2),
+                           scale * cosine + (1.0f - scale));
+        const float inverse =
+            1.0f / sqrtf(line.x * line.x + line.y * line.y + line.z * line.z + line.w * line.w);
+        *static_cast<Float4 *>(result) =
+            Float4(line.x * inverse, line.y * inverse, line.z * inverse, line.w * inverse);
+        return;
+    }
+    if (cosine >= 0.999999f)
+        lane(turn, 3) =
+            cosine >= 1.0f ? 1.0f : std::min(cosine * scale + (1.0f - scale), 0.99999994f);
+    else
+        lane(turn, 3) =
+            cosf(acosf(cosine < -1.0f ? -1.0f : (cosine < 1.0f ? cosine : 1.0f)) * scale);
+    FUN_013f3850(*static_cast<Vec4 *>(result), turn);
+}
+
+/* derived name: FUN_013f3670 under the name its 133 callers use. `call; pop rbp;
+ * ret` with no frame slot: the scale's address left the function in this file,
+ * so the call is no tail call, and the link then handed the value on */
+NOINLINE void FUN_013f33a0(void *result, const void *value, float scale) /* derived name */
+{
+    FUN_013f3670(result, value, scale);
 }
 
 /* derived name: the axis of a direction's smallest lane, x, y or z: the
@@ -252,4 +314,32 @@ void FUN_0102ff00(Float4A *out, const Float4 *from, const Float4 *to, float t) /
     out->set(a.x, a.y, a.z, a.w);
     FUN_0134b990(&reinterpret_cast<const Float4A &>(turn), out);
     out->set(length * out->x, length * out->y, length * out->z, out->w);
+}
+
+/* derived name: the name the object is made under */
+extern const char D_15c64c0[13];
+
+/* derived name: the complete constructor (called by the creator
+ * FUN_01026650): Object00c1b7f0's and the part's constructors inlined, the
+ * vptr, the fields after the part, the five arrays given their sizes, then
+ * the name set and the pointers after it cleared (FUN_00f6f220's form) */
+Object016c0e28::Object016c0e28(const Name &name)
+    : Object00c1b7f0(name), unknown194(), DisableFlag(0), _bank_max_angle(10.0f),
+      _axis_offset_y(0.58f), _bank_interp_lv(4.5f), _recover_interp_lv(7.0f), _enable_4dir_bank(0),
+      _disp_axis(1), _disp_pose(1), unknown3b0(0), unknown4d0(VECTOR_W.v), unknown4e0(VECTOR_W.v)
+{
+    frames410.resizeOwned(2);
+    frames428.resizeOwned(4);
+    frames440.resizeOwned(4);
+    values458.resizeOwned(4);
+    values470.resizeOwned(4);
+    unknown230 = false;
+    unknown234 = -1;
+    unknown238 = -1;
+    active23c = 0;
+    unknown240 = 0;
+    name22c = Name(D_15c64c0, false);
+    registry = 0;
+    unknown260 = 0;
+    unknown268 = 0;
 }

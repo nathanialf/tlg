@@ -13,7 +13,7 @@
 static inline void stepCacheAndSeed(HksTable *table)
 {
     const u32 word = table->seed;
-    table->seed = (word >> 1 & 0x7ffffff0) | (word >> 4 ^ word >> 6) << 31;
+    table->seed = (word >> 1 | (word >> 4 ^ word >> 6) << 31) & ~0xfu;
 }
 
 /* derived name: the floor of the base-2 logarithm of the bytes 0 to 255,

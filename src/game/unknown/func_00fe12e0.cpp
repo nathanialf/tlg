@@ -13,22 +13,8 @@ extern const char D_15cb5e6[13];
 Name D_5acf730(D_15cb5dd, false);
 Name D_5acf734(D_15cb5e6, false);
 
-#include "tlg_game_array01343a80.h"
+#include "tlg_game_object016c02b0.h"
 #include "tlg_math.h"
-
-/* derived names: the record FUN_00fdb6d0 makes two of: an array of three
- * values with its lock at +0x8, 32 cleared bytes from +0x20 and this file's
- * VECTOR_W at +0x40, a Float4 built from it and assigned whole (two 8-byte
- * loads, four 4-byte stores, 0x13e85d3); the first eight bytes are left to
- * the caller. Not traced. */
-struct Record013e8590 { /* derived name */
-    Record013e8590();
-
-    u8 unknown0[0x8];
-    Array01343a80<u32> values; /* +0x8 */
-    u32 unknown20[8];          /* +0x20 */
-    Float4 unknown40;          /* +0x40: VECTOR_W */
-};
 
 /* FUN_013e8590 */
 Record013e8590::Record013e8590() : unknown20()
@@ -137,4 +123,29 @@ void FUN_00fe1740(Bend00fe1740 *self) /* derived name */
     Float4A bent(reinterpret_cast<const Float4Data &>(VECTOR_W));
     FUN_00fbd0c0(&bent, 2, &turn);
     self->model->poses[self->joints->target].rotation = normalizedRotation(bent);
+}
+
+/* derived name: the name the object is made under */
+extern const char D_15c5ed7[17];
+
+/* derived name: the complete constructor (called by the creator
+ * FUN_00fdb570): Object00c1b7f0's and the part's constructors inlined, the
+ * vptr, the members, then the name set and the pointers after it cleared
+ * (FUN_00f6f220's form) */
+// NONMATCHING: 2197 bytes for 1717 (round 2176B). Every instruction is the base's but the two records at
+// +0x330 and +0x380: the base calls FUN_013e8590 for each (0xfdba1d, 0xfdba29), here the unit's inliner
+// takes it: its price is 215 against -O2's 225. The record's constructor lacks some 10 of price that
+// leave no byte in its own row.
+Object016c02b0::Object016c02b0(const Name &name)
+    : Object00c1b7f0(name), unknown194(), _debug_disp_contact_ray(0), _debug_disp_pin(1)
+{
+    unknown1cc = false;
+    unknown1d0 = -1;
+    unknown1d4 = -1;
+    active1d8 = 0;
+    unknown1dc = 0;
+    name1c8 = Name(D_15c5ed7, false);
+    registry = 0;
+    unknown1f8 = 0;
+    unknown200 = 0;
 }

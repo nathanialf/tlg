@@ -7,6 +7,7 @@
 
 #include "tlg_lib_unknown.h"
 #include "tlg_game_object00cef230.h"
+#include "tlg_game_object016b85e0.h"
 #include "tlg_game_rigidbodyext.h"
 
 /* derived name: what slots 6 and 8 of the class below are given: the index
@@ -17,6 +18,21 @@ struct Argument00eb2af0 { /* derived name */
     unsigned index; /* +0xc */
 };
 
+/* derived name: a node's place as the physics takes it: its position
+ * (+0x120) with w 0 and its rotation (+0x140) made a unit; by value (slot 8
+ * at 0xeb3aa0 and at 0xeb0f20 keep it below every other local) */
+inline hkTransform nodeTransform(const Object016b85e0 *node)
+{
+    const Vec4 position = loadXYZ_0(&node->unknown120.x);
+    hkQuaternion orientation;
+    orientation.vec = loadUnaligned4(&node->unknown140.x);
+    orientation.normalize();
+    hkTransform transform;
+    transform.translation = position;
+    transform.rotation.FUN_0000bd30(orientation);
+    return transform;
+}
+
 /* derived names: the class whose vtable is at 0x16be8f8
  * (config/vtables.derived.base.txt, stored by FUN_00eb2af0 only). Its
  * complete destructor FUN_00eb2af0: under the record's lock, with a body
@@ -24,9 +40,7 @@ struct Argument00eb2af0 { /* derived name */
  * data and removes it from the world (hknpWorld::FUN_0004e980 with the one
  * id and 0), then runs its base's destructor (the base's vtable stored).
  * FUN_00eb2c70, slot 1, is the deleting one. The class is named after its
- * destructor's row (D15; leaf_013cc9e0.cpp derives from it), while the
- * vtable's row names Object016be8f8: one of the two is renamed when the
- * complete destructor is claimed. */
+ * destructor's row (D15; leaf_013cc9e0.cpp derives from it). */
 class Object00eb2af0 : public Object00cef230 /* derived name */
 {
   public:
@@ -34,12 +48,16 @@ class Object00eb2af0 : public Object00cef230 /* derived name */
     /* derived names: slot 2 (0xeb2f20), slot 6 (0xeb2f70) and slot 8
      * (0xeb3470), defined in leaf_00eb2f70.cpp */
     virtual int hasNoBody();
-    virtual void slot3(); /* derived name; 0xeb2c90, not traced */
+    virtual void slot3(); /* derived name; 0xeb2c90 (leaf_00eb2c90.cpp) */
     virtual void slot4(); /* derived name; an empty body here, not traced */
     virtual void slot5(); /* derived name; 0xeb2de0, not traced */
     virtual int updateValid(const Argument00eb2af0 *argument);
     virtual void slot7(); /* derived name; 0xeb2fe0, not traced */
     virtual int isValid(const Argument00eb2af0 *argument) const;
+
+    /* +0x34: the first world's body, the next ones following: the slots
+     * index the ids by the argument's world (0xeb2f70, 0xeae860) */
+    hknpBodyId bodyIds[1];
 
   protected:
     /* +0x38: the second world's id, reached through the base's ids indexed
@@ -56,7 +74,9 @@ class Object00eb2af0 : public Object00cef230 /* derived name */
 class Object016be950 : public Object00eb2af0 /* derived name */
 {
   public:
-    virtual void slot4(); /* derived name; 0xeb34d0, not traced */
+    virtual ~Object016be950();
+    /* slot 4 (0xeb34d0, leaf_00eb3aa0.cpp): the body put where the node is */
+    virtual void slot4(); /* derived name */
     virtual void slot7(); /* derived name; 0xeb3760, not traced */
     virtual int isValid(const Argument00eb2af0 *argument) const; /* 0xeb3aa0 */
 };

@@ -7,21 +7,35 @@
 #include "tlg_types.h"
 #include "tlg_game_array.h"
 #include "tlg_game_block.h"
+#include "tlg_game_fade013e7030.h"
+#include "tlg_game_fadetrack013e8390.h"
 #include "tlg_game_object0140ccc0.h"
 #include "tlg_game_axis01353470.h"
 #include "tlg_game_frames013fb310.h"
 #include "tlg_game_object016d7eb0.h"
 
-/* derived names: the member whose complete destructor is 0x13f4200 (its row
- * named for it, D15): at +0xe0 of the classes below. Not polymorphic; not
- * written, and its fields are not traced. */
-class Object013f4200 /* derived name */
+/* derived names: the list of tlg_game_object013cf780.h with its own six
+ * records at +0x30, as Object013e8670's four (tlg_game_object0140ccc0.h): its
+ * constructor is in line in FUN_01280e30 (+0x330) and FUN_01034670 (+0x350).
+ * The complete destructor is 0x13f4200 (its row named for it, D15): a loop
+ * over an array of six (leaf_013f4200.cpp). */
+class Object013f4200 : public Object013cf780 /* derived name */
 {
   public:
+    Object013f4200()
+    {
+        count = 6;
+        capacity = 6;
+        items = members30;
+        unknown10 = -1;
+        unknown14 = -1;
+        unknown20 = 0;
+    }
+
     ~Object013f4200();
 
   private:
-    u8 unknown0[0x450];
+    Member013455b0 members30[6]; /* +0x30 */
 };
 
 /* derived names: the class whose vtable is at 0x16d7a28
@@ -55,17 +69,24 @@ class Object016d7a28 /* derived name */
      * as floats (FUN_013e63b0's copies) */
     Array01343a80<float> values80;
     unsigned count; /* +0x98: the number of keys */
-    int unknown9c;  /* +0x9c: set by slot 3 */
 };
 
 /* derived names: the class over it whose vtable is at 0x16d7a50
  * (config/vtables.derived.base.txt): slot 1 its own (FUN_01487000), slot 3
- * too (FUN_014873b0). Its destructor, inlined in FUN_01281820 (the member at
- * +0xc40), stores that vtable and releases the block at +0xa8 before its
- * base's. The slots are not written; the rest is not traced. */
+ * too (FUN_014873b0), slot 4 (FUN_01487570). Its destructor, inlined in FUN_01281820 (the
+ * member at +0xc40), stores that vtable and releases the block at +0xa8 before
+ * its base's. The rest is not traced. */
 class Object016d7a50 : public Object016d7a28 /* derived name */
 {
   public:
+    /* in line in FUN_01280e30 with six keys: the two frames made, the frame
+     * at +0x60 assigned anew (Object016d52f0's) */
+    explicit Object016d7a50(unsigned count) : Object016d7a28(count), unknown9c(0), unknowna0(0)
+    {
+        framesa8.resizeOwned(2);
+        frame60 = Frame016c1128(Float4A(0.0f, 0.0f, 0.0f, 0.0f), VECTOR_W.floats());
+    }
+
     /* slot 1, FUN_01487000 (leaf_01487000.cpp): key 1's rotation made frame60's
      * turned by the rotation of its frame `unknown9c`, then the six keys'
      * frames made relative, keys 5 to 2 each to the one before, key 0 to
@@ -82,14 +103,15 @@ class Object016d7a50 : public Object016d7a28 /* derived name */
     virtual void toWorld(int index); /* derived name */
 
   private:
-    int unknowna0; /* +0xa0: set by slot 3 */
-    u8 unknowna4[0x4];
-    OwnedBlock05943280 blocka8; /* +0xa8: two frames, the third key's and the last's */
+    int unknown9c; /* +0x9c: in the base's tail padding; 0 from the constructor, set by slot 3 */
+    int unknowna0; /* +0xa0: 0 from the constructor, set by slot 3 */
+    /* +0xa8: two from the constructor: the third key's and the last's */
+    Array01343a80<Frame016c1128> framesa8;
 
-    /* derived name: the block's frames, set by slot 4 */
-    Frame016c1128 *ends() const
+    /* derived name: the two frames, set by slot 4 */
+    Frame016c1128 *ends()
     {
-        return static_cast<Frame016c1128 *>(blocka8.get());
+        return framesa8.begin();
     }
 
     /* derived name: the last key's frame, handed back by value (slot 4 keeps
@@ -108,25 +130,107 @@ class Object016d7a50 : public Object016d7a28 /* derived name */
     }
 };
 
-/* derived names: the class whose vtable is at 0x16d7a88
- * (config/vtables.derived.base.txt; slots FUN_013e8390, FUN_013e84b0,
- * FUN_001af750, FUN_01486be0): its destructor, inlined in FUN_01281820 (the
- * member at +0x250), stores the vtable and destroys the parts at +0x530
- * (FUN_013e8670) and +0xe0 (FUN_013f4200). The slots are not written; the
- * rest is not traced. */
-class Object016d7a88 /* derived name */
+/* derived names: the member FUN_01280e30 builds at +0xc40: the class over
+ * Object016d7a50 whose vtable is at 0x16d79a8 (config/vtables.derived.base.txt),
+ * with a slot 5 of its own (FUN_01485810, func_0128dc30.cpp) and its fields */
+class Object016d79a8 : public Object016d7a50 /* derived name */
 {
   public:
-    virtual void FUN_013e8390(); /* slot 0; not traced */
-    virtual void FUN_013e84b0(); /* slot 1; not traced */
-    virtual void FUN_001af750(); /* slot 2; not traced */
-    virtual void FUN_01486be0(); /* slot 3; not traced */
+    Object016d79a8()
+        : Object016d7a50(6), unknownc8(0), unknownd0(0), unknowne0(0.0f, 0.0f, 0.0f, 0.0f)
+    {
+    }
+
+    /* slot 5: each bone takes its pose from the model; the body is a function
+     * of func_0128dc30.cpp */
+    virtual void FUN_01485810();
+
+    void *
+        owner; /* +0xc0: not set by the constructor; the track at +0x250, set by FUN_01287fd0 (0x1288daa) */
+    void *
+        unknownc8; /* +0xc8: null from the constructor; both set by FUN_01287fd0 (0x1289266, 0x128926d) */
+    void *unknownd0; /* +0xd0: null from the constructor */
 
   private:
-    u8 unknown8[0xd8];
-    Object013f4200 parte0;  /* +0xe0 */
-    Object013e8670 part530; /* +0x530 */
+    Float4A unknowne0; /* +0xe0: zero from the constructor; not traced */
 };
+
+/* derived names: the fading track whose vtable is at 0x16d7a88
+ * (config/vtables.derived.base.txt; slots FUN_013e8390, FUN_013e84b0,
+ * FUN_001af750, FUN_01486be0): Object016d74b8's fields and constructor
+ * (tlg_game_object016c2520.h) */
+class Object016d7a88 : public FadeTrack013e8390 /* derived name */
+{
+  public:
+    Object016d7a88()
+        : owner(0), control(0), unknown18(0), unknown20(_mm_setzero_ps()), unknown30(VECTOR_W.v),
+          unknown40(), value(0.0f), time(0.0f), duration(0.75f), restarted(0)
+    {
+    }
+
+    /* slot 3: one step of the sine fade (leaf_01486be0.cpp) */
+    virtual void FUN_01486be0();
+
+  protected:
+    Owner013fca70 *owner;         /* +0x8: null from the constructor */
+    FadeControl013e7030 *control; /* +0x10: null from the constructor */
+    int unknown18;                /* +0x18: zero from the constructor */
+    Vec4 unknown20;               /* +0x20: zero from the constructor */
+    Vec4 unknown30;               /* +0x30: VECTOR_W from the constructor */
+    u8 unknown40[0x20];           /* +0x40: zero from the constructor */
+    float value;                  /* +0x60 */
+    float time;                   /* +0x64 */
+    float duration;               /* +0x68: 0.75 from the constructor */
+    int restarted;                /* +0x6c */
+};
+
+/* derived names: the member FUN_01280e30 builds at +0x250: a class over
+ * Object016d7a88 that adds no slot (its vtable's constant, merged, stored
+ * again after the part's fields) and what the foot's steps keep: two lists
+ * whose destructors FUN_01281820 calls (FUN_013e8670, FUN_013f4200), last first.
+ * The fields' types are FUN_01282210's reads. */
+class Track016d7a88 : public Object016d7a88 /* derived name */
+{
+  public:
+    Track016d7a88()
+        : unknown70(0), unknown74(-1), unknown78(-1), unknown7c(0), unknown80(0.0f),
+          unknown8c(1.0f), unknowna0(0.0f, 0.0f, 0.0f, 0.0f), unknownb0(0.0f, 0.0f, 0.0f, 0.0f),
+          unknownc0(0.0f, 0.0f, 0.0f, 0.0f)
+    {
+        unknownd4 = unknownd8 = 0.0f;
+        unknown84 = unknown88 = 0.0f;
+        unknown90 = unknown94 = 0.0f;
+        liste0.unknown10 = -1;
+        liste0.unknown14 = 0x410002;
+        liste0.unknown20 = 0;
+        list530.unknown10 = -1;
+        list530.unknown14 = 0x410002;
+        list530.unknown20 = 0;
+    }
+
+  private:
+    int unknown70;   /* +0x70: zero from the constructor */
+    int unknown74;   /* +0x74: -1 from the constructor */
+    int unknown78;   /* +0x78: -1 from the constructor */
+    int unknown7c;   /* +0x7c: zero from the constructor, 0 or 1 */
+    float unknown80; /* +0x80: zero from the constructor */
+    float unknown84; /* +0x84: zero from the constructor */
+    float unknown88; /* +0x88: zero from the constructor */
+    float unknown8c; /* +0x8c: 1.0 from the constructor */
+    float unknown90; /* +0x90: zero from the constructor */
+    float unknown94; /* +0x94: zero from the constructor */
+    u8 unknown98[0x8];
+    Float4A unknowna0;      /* +0xa0: the three vectors zero from the constructor */
+    Float4A unknownb0;      /* +0xb0 */
+    Float4A unknownc0;      /* +0xc0 */
+    float unknownd0;        /* +0xd0: not set by the constructor */
+    float unknownd4;        /* +0xd4: zero from the constructor */
+    float unknownd8;        /* +0xd8: zero from the constructor */
+    Object013f4200 liste0;  /* +0xe0: six records */
+    Object013e8670 list530; /* +0x530: four records */
+};
+
+static_assert(sizeof(Track016d7a88) == 0x820, "Track016d7a88: 0x820 bytes");
 
 /* derived names: the class whose vtable is at 0x16d5498
  * (config/vtables.derived.base.txt): three slots (FUN_013e7660,
@@ -159,17 +263,24 @@ class Object016d5498 /* derived name */
      * as floats (FUN_013e63b0's copies) */
     Array01343a80<float> values80;
     unsigned count; /* +0x98: the number of keys */
-    int unknown9c;  /* +0x9c: set by slot 3 */
 };
 
 /* derived names: the class over it whose vtable is at 0x16d54c0
  * (config/vtables.derived.base.txt): slot 1 its own (FUN_013f5ac0), slot 3
- * too (FUN_013f5e70). Its destructor, inlined in FUN_010351b0 (the member at
- * +0xc60), stores that vtable and releases the block at +0xa8 before its
- * base's. The slots are not written; the rest is not traced. */
+ * too (FUN_013f5e70), slot 4 (FUN_013f6030). Its destructor, inlined in FUN_010351b0 (the
+ * member at +0xc60), stores that vtable and releases the block at +0xa8 before
+ * its base's. The rest is not traced. */
 class Object016d54c0 : public Object016d5498 /* derived name */
 {
   public:
+    /* in line in FUN_01034670 with six keys: the two frames made, the frame
+     * at +0x60 assigned anew (Object016d52f0's) */
+    explicit Object016d54c0(unsigned count) : Object016d5498(count), unknown9c(0), unknowna0(0)
+    {
+        framesa8.resizeOwned(2);
+        frame60 = Frame016c1128(Float4A(0.0f, 0.0f, 0.0f, 0.0f), VECTOR_W.floats());
+    }
+
     /* slot 1, FUN_013f5ac0 (leaf_013f5ac0.cpp): key 1's rotation made frame60's
      * turned by the rotation of its frame `unknown9c`, then the six keys'
      * frames made relative, keys 5 to 2 each to the one before, key 0 to
@@ -186,14 +297,15 @@ class Object016d54c0 : public Object016d5498 /* derived name */
     virtual void toWorld(int index); /* derived name */
 
   private:
-    int unknowna0; /* +0xa0: set by slot 3 */
-    u8 unknowna4[0x4];
-    OwnedBlock05943280 blocka8; /* +0xa8: two frames, the third key's and the last's */
+    int unknown9c; /* +0x9c: in the base's tail padding; 0 from the constructor, set by slot 3 */
+    int unknowna0; /* +0xa0: 0 from the constructor, set by slot 3 */
+    /* +0xa8: two from the constructor: the third key's and the last's */
+    Array01343a80<Frame016c1128> framesa8;
 
-    /* derived name: the block's frames, set by slot 4 */
-    Frame016c1128 *ends() const
+    /* derived name: the two frames, set by slot 4 */
+    Frame016c1128 *ends()
     {
-        return static_cast<Frame016c1128 *>(blocka8.get());
+        return framesa8.begin();
     }
 
     /* derived name: the last key's frame, handed back by value (slot 4 keeps
@@ -212,25 +324,105 @@ class Object016d54c0 : public Object016d5498 /* derived name */
     }
 };
 
-/* derived names: the class whose vtable is at 0x16d54f8
- * (config/vtables.derived.base.txt; slots FUN_013e8390, FUN_013e84b0,
- * FUN_001af750, FUN_013f56a0): its destructor, inlined in FUN_010351b0 (the
- * member at +0x270), stores the vtable and destroys the parts at +0x530
- * (FUN_013e8670) and +0xe0 (FUN_013f4200). The slots are not written; the
- * rest is not traced. */
-class Object016d54f8 /* derived name */
+/* derived names: the member FUN_01034670 builds at +0xc60: the class over
+ * Object016d54c0 whose vtable is at 0x16d5418 (config/vtables.derived.base.txt),
+ * with a slot 5 of its own (FUN_013f4370, func_01046bb0.cpp) and its fields */
+class Object016d5418 : public Object016d54c0 /* derived name */
 {
   public:
-    virtual void FUN_013e8390(); /* slot 0; not traced */
-    virtual void FUN_013e84b0(); /* slot 1; not traced */
-    virtual void FUN_001af750(); /* slot 2; not traced */
-    virtual void FUN_013f56a0(); /* slot 3; not traced */
+    Object016d5418()
+        : Object016d54c0(6), unknownc8(0), unknownd0(0), unknowne0(0.0f, 0.0f, 0.0f, 0.0f)
+    {
+    }
+
+    /* slot 5: each bone takes its pose from the model; the body is a function
+     * of func_01046bb0.cpp */
+    virtual void FUN_013f4370();
+
+    void *owner;     /* +0xc0: not set by the constructor; not traced */
+    void *unknownc8; /* +0xc8: null from the constructor; not traced */
+    void *unknownd0; /* +0xd0: null from the constructor */
 
   private:
-    u8 unknown8[0xd8];
-    Object013f4200 parte0;  /* +0xe0 */
-    Object013e8670 part530; /* +0x530 */
+    Float4A unknowne0; /* +0xe0: zero from the constructor; not traced */
 };
+
+/* derived names: the fading track whose vtable is at 0x16d54f8
+ * (config/vtables.derived.base.txt; slots FUN_013e8390, FUN_013e84b0,
+ * FUN_001af750, FUN_013f56a0): Object016d74b8's fields and constructor
+ * (tlg_game_object016c2520.h) */
+class Object016d54f8 : public FadeTrack013e8390 /* derived name */
+{
+  public:
+    Object016d54f8()
+        : owner(0), control(0), unknown18(0), unknown20(_mm_setzero_ps()), unknown30(VECTOR_W.v),
+          unknown40(), value(0.0f), time(0.0f), duration(0.75f), restarted(0)
+    {
+    }
+
+    /* slot 3: one step of the sine fade (leaf_013f56a0.cpp) */
+    virtual void FUN_013f56a0();
+
+  protected:
+    Owner013fca70 *owner;         /* +0x8: null from the constructor */
+    FadeControl013e7030 *control; /* +0x10: null from the constructor */
+    int unknown18;                /* +0x18: zero from the constructor */
+    Vec4 unknown20;               /* +0x20: zero from the constructor */
+    Vec4 unknown30;               /* +0x30: VECTOR_W from the constructor */
+    u8 unknown40[0x20];           /* +0x40: zero from the constructor */
+    float value;                  /* +0x60 */
+    float time;                   /* +0x64 */
+    float duration;               /* +0x68: 0.75 from the constructor */
+    int restarted;                /* +0x6c */
+};
+
+/* derived names: the member FUN_01034670 builds at +0x270: a class over
+ * Object016d54f8 that adds no slot (its vtable's constant, merged, stored
+ * again after the part's fields) and what the foot's steps keep: two lists
+ * whose destructors FUN_010351b0 calls (FUN_013e8670, FUN_013f4200), last first.
+ * The fields' types are FUN_01039fe0's reads. */
+class Track016d54f8 : public Object016d54f8 /* derived name */
+{
+  public:
+    Track016d54f8()
+        : unknown70(0), unknown74(-1), unknown78(-1), unknown7c(0), unknown80(0.0f),
+          unknown8c(1.0f), unknowna0(0.0f, 0.0f, 0.0f, 0.0f), unknownb0(0.0f, 0.0f, 0.0f, 0.0f),
+          unknownc0(0.0f, 0.0f, 0.0f, 0.0f)
+    {
+        unknownd4 = unknownd8 = 0.0f;
+        unknown84 = unknown88 = 0.0f;
+        unknown90 = unknown94 = 0.0f;
+        liste0.unknown10 = -1;
+        liste0.unknown14 = 0x410002;
+        liste0.unknown20 = 0;
+        list530.unknown10 = -1;
+        list530.unknown14 = 0x410002;
+        list530.unknown20 = 0;
+    }
+
+  private:
+    int unknown70;   /* +0x70: zero from the constructor */
+    int unknown74;   /* +0x74: -1 from the constructor */
+    int unknown78;   /* +0x78: -1 from the constructor */
+    int unknown7c;   /* +0x7c: zero from the constructor, 0 or 1 */
+    float unknown80; /* +0x80: zero from the constructor */
+    float unknown84; /* +0x84: zero from the constructor */
+    float unknown88; /* +0x88: zero from the constructor */
+    float unknown8c; /* +0x8c: 1.0 from the constructor */
+    float unknown90; /* +0x90: zero from the constructor */
+    float unknown94; /* +0x94: zero from the constructor */
+    u8 unknown98[0x8];
+    Float4A unknowna0;      /* +0xa0: the three vectors zero from the constructor */
+    Float4A unknownb0;      /* +0xb0 */
+    Float4A unknownc0;      /* +0xc0 */
+    float unknownd0;        /* +0xd0: not set by the constructor */
+    float unknownd4;        /* +0xd4: zero from the constructor */
+    float unknownd8;        /* +0xd8: zero from the constructor */
+    Object013f4200 liste0;  /* +0xe0: six records */
+    Object013e8670 list530; /* +0x530: four records */
+};
+
+static_assert(sizeof(Track016d54f8) == 0x820, "Track016d54f8: 0x820 bytes");
 
 /* derived names: the class whose vtable is at 0x16d52c8
  * (config/vtables.derived.base.txt): three slots (FUN_013e7660,
@@ -263,7 +455,6 @@ class Object016d52c8 /* derived name */
      * as floats (FUN_013e63b0's copies) */
     Array01343a80<float> values80;
     unsigned count; /* +0x98: the number of keys */
-    int unknown9c;  /* +0x9c: set by slot 3 */
 };
 
 /* derived names: the class over it whose vtable is at 0x16d52f0
@@ -274,6 +465,14 @@ class Object016d52c8 /* derived name */
 class Object016d52f0 : public Object016d52c8 /* derived name */
 {
   public:
+    /* in line in FUN_01016390 with six keys: the two frames made, the frame
+     * at +0x60 assigned anew */
+    explicit Object016d52f0(unsigned count) : Object016d52c8(count), unknown9c(0), unknowna0(0)
+    {
+        framesa8.resizeOwned(2);
+        frame60 = Frame016c1128(Float4A(0.0f, 0.0f, 0.0f, 0.0f), VECTOR_W.floats());
+    }
+
     /* slot 1, FUN_013f03c0 (leaf_013f03c0.cpp): key 1's rotation made frame60's
      * turned by the rotation of its frame `unknown9c`, then the six keys'
      * frames made relative, keys 5 to 2 each to the one before, key 0 to
@@ -290,14 +489,15 @@ class Object016d52f0 : public Object016d52c8 /* derived name */
     virtual void toWorld(int index); /* derived name */
 
   private:
-    int unknowna0; /* +0xa0: set by slot 3 */
-    u8 unknowna4[0x4];
-    OwnedBlock05943280 blocka8; /* +0xa8: two frames, the third key's and the last's */
+    int unknown9c; /* +0x9c: in the base's tail padding; 0 from the constructor, set by slot 3 */
+    int unknowna0; /* +0xa0: 0 from the constructor, set by slot 3 */
+    /* +0xa8: two from the constructor: the third key's and the last's */
+    Array01343a80<Frame016c1128> framesa8;
 
-    /* derived name: the block's frames, set by slot 4 */
-    Frame016c1128 *ends() const
+    /* derived name: the two frames, set by slot 4 */
+    Frame016c1128 *ends()
     {
-        return static_cast<Frame016c1128 *>(blocka8.get());
+        return framesa8.begin();
     }
 
     /* derived name: the last key's frame, handed back by value (slot 4 keeps
@@ -316,12 +516,33 @@ class Object016d52f0 : public Object016d52c8 /* derived name */
     }
 };
 
+/* derived names: the member FUN_01016390 builds at +0x2b0: a class over
+ * Object016d52f0 that adds no slot (its vtable 0x16d52f0's constant, merged,
+ * stored again after the part's constructor, 0x101677c) and a pointer
+ * (Track016d5eb8's form, tlg_game_object01439e30.h) */
+class Track016d52f0 : public Object016d52f0 /* derived name */
+{
+  public:
+    Track016d52f0() : Object016d52f0(6), owner(0) {}
+
+    void *owner; /* +0xc0: null from the constructor, set by FUN_01017500 (0x1017cd4) */
+};
+
 /* derived names: the class over Object016d52c8 whose vtable is at 0x16d5288
  * (config/vtables.derived.base.txt): slot 1 its base's, slot 3 its own
  * (FUN_013f0fa0). The rest is not traced. */
 class Object016d5288 : public Object016d52c8 /* derived name */
 {
   public:
+    /* in line twice in FUN_01016390 with four keys: the fields cleared, the
+     * frame at +0x60 assigned anew */
+    explicit Object016d5288(unsigned count)
+        : Object016d52c8(count), unknown9c(0), unknowna0(0), unknowna4(0), reach130(0.0f),
+          longestReach(0.0f)
+    {
+        frame60 = Frame016c1128(Float4A(0.0f, 0.0f, 0.0f, 0.0f), VECTOR_W.floats());
+    }
+
     /* slot 3: the model and three values kept, then each key's frame set
      * made `frames` frames long (func_0101dcc0.cpp, the unit of the VECTOR_W its
      * frames are built from) */
@@ -333,12 +554,18 @@ class Object016d5288 : public Object016d52c8 /* derived name */
      * the second the first key's position turned toward the third key's
      * (FUN_0101e490), the third and the fourth those keys' own */
     virtual void toWorld(int index); /* derived name */
+    /* slot 5, FUN_013f1170 (func_0101dcc0.cpp): Object016d4c68's reachTo
+     * (tlg_game_object016d4d28.h), the same bytes */
+    virtual void reachTo(const Frame016c1128 &target); /* derived name */
 
     /* FUN_013efd30 (func_0101dcc0.cpp; called by FUN_01017500): FUN_013e63b0's copy
      * (Object016d4c68, tlg_game_object016d4d28.h), the same bytes */
     void FUN_013efd30();
 
   protected:
+    /* derived name: Object016d4c68's holdWithin (tlg_game_object016d4d28.h) */
+    void holdWithin(Float4A &point, const Float4A &root);
+
     /* derived name: Object016d4c68's layKey, in line three times in FUN_013efd30 */
     void layKey(int index)
     {
@@ -353,11 +580,26 @@ class Object016d5288 : public Object016d52c8 /* derived name */
     }
 
   private:
-    int unknowna0;             /* +0xa0: set by slot 3 */
-    int unknowna4;             /* +0xa4: set by slot 3 */
+    int unknown9c; /* +0x9c: in the base's tail padding; 0 from the constructor, set by slot 3 */
+    int unknowna0; /* +0xa0: 0 from the constructor, set by slot 3 */
+    int unknowna4; /* +0xa4: 0 from the constructor, set by slot 3 */
     Frame016c1128 framesb0[4]; /* +0xb0: as Object016d4c68's */
-    float reach130;            /* +0x130: the first key's distance to the third */
-    int unknown134;            /* +0x134 */
+    /* +0x130: the first key's distance to the third; 0 from the constructor, set by FUN_013ef880 (0x13efc1f) */
+    float reach130;
+    /* derived name; +0x134: 0 from the constructor, read by FUN_013f1170 (0x13f12c4) */
+    float longestReach;
+};
+
+/* derived names: the members FUN_01016390 builds at +0x380 and +0x4c0: a
+ * class over Object016d5288 that adds no slot (its vtable 0x16d5288's
+ * constant, merged, stored again after the part's constructor, 0x1016869)
+ * and a pointer, as Track016d52f0. 0x140 bytes. */
+class Track016d5288 : public Object016d5288 /* derived name */
+{
+  public:
+    Track016d5288() : Object016d5288(4), owner(0) {}
+
+    void *owner; /* +0x138: null from the constructor, set by FUN_01017500 (0x1017cdb, 0x1017ce2) */
 };
 
 /* derived names: the class over Object016d5498 whose vtable is at 0x16d5458
@@ -366,6 +608,15 @@ class Object016d5288 : public Object016d52c8 /* derived name */
 class Object016d5458 : public Object016d5498 /* derived name */
 {
   public:
+    /* in line twice in FUN_01034670 with four keys: the fields cleared, the
+     * frame at +0x60 assigned anew (Object016d5288's) */
+    explicit Object016d5458(unsigned count)
+        : Object016d5498(count), unknown9c(0), unknowna0(0), unknowna4(0), reach130(0.0f),
+          longestReach(0.0f)
+    {
+        frame60 = Frame016c1128(Float4A(0.0f, 0.0f, 0.0f, 0.0f), VECTOR_W.floats());
+    }
+
     /* slot 3: the model and three values kept, then each key's frame set
      * made `frames` frames long (func_01046bb0.cpp, the unit of the VECTOR_W its
      * frames are built from) */
@@ -377,12 +628,18 @@ class Object016d5458 : public Object016d5498 /* derived name */
      * the second the first key's position turned toward the third key's
      * (FUN_01047730), the third and the fourth those keys' own */
     virtual void toWorld(int index); /* derived name */
+    /* slot 5, FUN_013f6870 (func_01046bb0.cpp): Object016d4c68's reachTo
+     * (tlg_game_object016d4d28.h), the same bytes */
+    virtual void reachTo(const Frame016c1128 &target); /* derived name */
 
     /* FUN_013f51e0 (func_01046bb0.cpp; called by FUN_01035ba0 and FUN_01039fe0): FUN_013e63b0's copy
      * (Object016d4c68, tlg_game_object016d4d28.h), the same bytes */
     void FUN_013f51e0();
 
   protected:
+    /* derived name: Object016d4c68's holdWithin (tlg_game_object016d4d28.h) */
+    void holdWithin(Float4A &point, const Float4A &root);
+
     /* derived name: Object016d4c68's layKey, in line three times in FUN_013f51e0 */
     void layKey(int index)
     {
@@ -397,11 +654,26 @@ class Object016d5458 : public Object016d5498 /* derived name */
     }
 
   private:
-    int unknowna0;             /* +0xa0: set by slot 3 */
-    int unknowna4;             /* +0xa4: set by slot 3 */
+    int unknown9c; /* +0x9c: in the base's tail padding; 0 from the constructor, set by slot 3 */
+    int unknowna0; /* +0xa0: 0 from the constructor, set by slot 3 */
+    int unknowna4; /* +0xa4: 0 from the constructor, set by slot 3 */
     Frame016c1128 framesb0[4]; /* +0xb0: as Object016d4c68's */
-    float reach130;            /* +0x130: the first key's distance to the third */
-    int unknown134;            /* +0x134 */
+    /* +0x130: the first key's distance to the third; 0 from the constructor, set by FUN_013f44a0 (0x13f483f) */
+    float reach130;
+    /* derived name; +0x134: 0 from the constructor, read by FUN_013f6870 (0x13f69c4) */
+    float longestReach;
+};
+
+/* derived names: the members FUN_01034670 builds at +0xd50 and +0xe90: a
+ * class over Object016d5458 that adds no slot (its vtable's constant,
+ * merged, stored again after the part's constructor) and a pointer, as
+ * Track016d5288. 0x140 bytes. */
+class Track016d5458 : public Object016d5458 /* derived name */
+{
+  public:
+    Track016d5458() : Object016d5458(4), owner(0) {}
+
+    void *owner; /* +0x138: null from the constructor */
 };
 
 /* derived names: the class over Object016d7a28 whose vtable is at 0x16d79e8
@@ -410,6 +682,15 @@ class Object016d5458 : public Object016d5498 /* derived name */
 class Object016d79e8 : public Object016d7a28 /* derived name */
 {
   public:
+    /* in line twice in FUN_01280e30 with four keys: the fields cleared, the
+     * frame at +0x60 assigned anew (Object016d5288's) */
+    explicit Object016d79e8(unsigned count)
+        : Object016d7a28(count), unknown9c(0), unknowna0(0), unknowna4(0), reach130(0.0f),
+          longestReach(0.0f)
+    {
+        frame60 = Frame016c1128(Float4A(0.0f, 0.0f, 0.0f, 0.0f), VECTOR_W.floats());
+    }
+
     /* slot 3: the model and three values kept, then each key's frame set
      * made `frames` frames long (func_0128dc30.cpp, the unit of the VECTOR_W its
      * frames are built from) */
@@ -421,12 +702,18 @@ class Object016d79e8 : public Object016d7a28 /* derived name */
      * the second the first key's position turned toward the third key's
      * (FUN_0128e690), the third and the fourth those keys' own */
     virtual void toWorld(int index); /* derived name */
+    /* slot 5, FUN_01487db0 (func_0128dc30.cpp): Object016d4c68's reachTo
+     * (tlg_game_object016d4d28.h), the same bytes */
+    virtual void reachTo(const Frame016c1128 &target); /* derived name */
 
     /* FUN_01486680 (func_0128dc30.cpp; called by FUN_01282210): FUN_013e63b0's copy
      * (Object016d4c68, tlg_game_object016d4d28.h), the same bytes */
     void FUN_01486680();
 
   protected:
+    /* derived name: Object016d4c68's holdWithin (tlg_game_object016d4d28.h) */
+    void holdWithin(Float4A &point, const Float4A &root);
+
     /* derived name: Object016d4c68's layKey, in line three times in FUN_01486680 */
     void layKey(int index)
     {
@@ -441,11 +728,77 @@ class Object016d79e8 : public Object016d7a28 /* derived name */
     }
 
   private:
-    int unknowna0;             /* +0xa0: set by slot 3 */
-    int unknowna4;             /* +0xa4: set by slot 3 */
+    int unknown9c; /* +0x9c: in the base's tail padding; 0 from the constructor, set by slot 3 */
+    int unknowna0; /* +0xa0: 0 from the constructor, set by slot 3 */
+    int unknowna4; /* +0xa4: 0 from the constructor, set by slot 3 */
     Frame016c1128 framesb0[4]; /* +0xb0: as Object016d4c68's */
-    float reach130;            /* +0x130: the first key's distance to the third */
-    int unknown134;            /* +0x134 */
+    /* +0x130: the first key's distance to the third; 0 from the constructor, set by FUN_01485940 (0x1485cdf) */
+    float reach130;
+    /* derived name; +0x134: 0 from the constructor, read by FUN_01487db0 (0x1487f04) */
+    float longestReach;
+};
+
+/* derived names: the members FUN_01280e30 builds at +0xd30 and +0xe70: a
+ * class over Object016d79e8 that adds no slot (its vtable's constant,
+ * merged, stored again after the part's constructor) and a pointer, as
+ * Track016d5288. 0x140 bytes. */
+class Track016d79e8 : public Object016d79e8 /* derived name */
+{
+  public:
+    Track016d79e8() : Object016d79e8(4), owner(0) {}
+
+    void *owner; /* +0x138: null from the constructor */
+};
+
+/* derived names: the member FUN_01280e30 builds at +0xa90 and FUN_01034670 at
+ * +0xab0, 0xb0 bytes (the array before it ends 8 bytes short of it): the track
+ * (0x1288d73), two pointers (0x1289981, 0x1289988), three frames and the
+ * floats of FUN_01282210's steps. The two floats at +0x90 are read by foot
+ * (`[r + r*4 + 0xb20]`) and cleared after the members that follow them
+ * (0x1281300 after 0x12812f6), so by the constructor's body: the class is one
+ * of its own. */
+class Slope01281273 /* derived name */
+{
+  public:
+    Slope01281273()
+        : track(0), unknown8(0), unknown10(0), unknown60(0.0f), unknown64(0.0f), unknowna0(0.0f),
+          unknowna4(0.0f), unknowna8(0.0f)
+    {
+        for (int i = 0; i < 2; ++i)
+            unknown90[i] = 0.0f;
+    }
+
+    void *track;     /* +0x0: null from the constructor */
+    void *unknown8;  /* +0x8: null from the constructor */
+    void *unknown10; /* +0x10: null from the constructor */
+
+  private:
+    Frame016c1128 frame20; /* +0x20 */
+    Frame016c1128 frame40; /* +0x40 */
+    float unknown60;       /* +0x60 */
+    float unknown64;       /* +0x64 */
+    Frame016c1128 frame70; /* +0x70 */
+    float unknown90[2];    /* +0x90: one for each foot */
+    float unknown98;       /* +0x98: not set by the constructor */
+    float unknown9c;       /* +0x9c: not set by the constructor */
+    float unknowna0;       /* +0xa0 */
+    float unknowna4;       /* +0xa4 */
+    float unknowna8;       /* +0xa8 */
+};
+
+/* derived names: the 0x30-byte element of the holders' array after the two
+ * frame records (two from FUN_01287fd0, zero, 0x1288cff) */
+struct Entry01288cff { /* derived name */
+
+    Entry01288cff()
+        : unknown0(0.0f, 0.0f, 0.0f, 0.0f), unknown10(0.0f, 0.0f, 0.0f, 0.0f),
+          unknown20(0.0f, 0.0f, 0.0f, 0.0f)
+    {
+    }
+
+    Float4A unknown0;  /* +0x0 */
+    Float4A unknown10; /* +0x10 */
+    Float4A unknown20; /* +0x20 */
 };
 
 #endif

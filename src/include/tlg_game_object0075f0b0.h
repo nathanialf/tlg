@@ -35,10 +35,11 @@ class Object0075f0b0 : public Object016b9108 /* derived name */
      * tolerance, the change marked */
     void follow(float &value, float target); /* derived name */
 
-    void takeVectors(Float4Data colour, const Float4A &vector); /* derived name */
+    void takeVectors(const Float4A &colour, const Float4A &vector); /* derived name */
 
     /* kind 2's values, then the vectors */
-    void set(float first, float second, Float4Data colour, const Float4A &vector) /* derived name */
+    void set(float first, float second, const Float4A &colour,
+             const Float4A &vector) /* derived name */
     {
         follow(valuec8, first);
         follow(valuecc, second);
@@ -46,7 +47,7 @@ class Object0075f0b0 : public Object016b9108 /* derived name */
     }
 
     /* kind 0's value, then the vectors */
-    void set(float first, Float4Data colour, const Float4A &vector) /* derived name */
+    void set(float first, const Float4A &colour, const Float4A &vector) /* derived name */
     {
         follow(valuec8, first);
         takeVectors(colour, vector);

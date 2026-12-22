@@ -10,6 +10,7 @@
 #include "tlg_game_base016cbbf8.h"
 #include "tlg_game_object00cef230.h"
 #include "tlg_game_node.h"
+#include "tlg_game_physicsshape.h"
 #include "tlg_math.h"
 
 /* FUN_00ceb0b0 registers it (FUN_00cbb0e0 at 0xcebc99: the name
@@ -117,10 +118,15 @@ class VolumeExt : public PhysicsExt
      * loops (0xcf55fa to 0xcf5622, entered at the exchange) */
     void clearPhysicsShape(); /* derived name */
 
-  protected:
+    /* another shape put in by compare-and-swap, out of line (FUN_00ced6d0,
+     * leaf_00ced6d0.cpp): FUN_00e8db10 hands an OverlapSensorExt's one, the
+     * constructor 0x7a8b20 a RigidBodyExt's */
+    void setPhysicsShape(class PhysicsShape *value); /* derived name */
+
     /* a change to either sets the root's flag bit 2 (`or byte [r14+0x20],
-     * 4` only where the value differs, 0x7b2a4a and 0x7b2a5e), as the state
-     * of tlg_game_object00774560.h does at +0x60 and +0x64 */
+     * 4` only where the value differs, 0x7b2a4a and 0x7b2a5e; the makers of
+     * a volume set them on it from outside: 0xe8dc4f, 0x7a8da3), as the
+     * state of tlg_game_object00774560.h does at +0x60 and +0x64 */
     void setSelfFilter(unsigned value) /* derived name */
     {
         if (selfFilter != value) {
@@ -137,7 +143,6 @@ class VolumeExt : public PhysicsExt
         }
     }
 
-  public:
     unsigned selfFilter;   /* +0x5c: "selfFilter" */
     unsigned targetFilter; /* +0x60: "targetFilter"; a change sets flag 4 of `flags` (0x48f788) */
     /* +0x64: "nonContactGroup"; bit 28 is set by FUN_00abb6d0 and cleared
@@ -145,7 +150,7 @@ class VolumeExt : public PhysicsExt
      * 0xefffffff; cmp edx, ecx; je` at 0xabbc7a) */
     unsigned nonContactGroup;
     /* +0x68: "PhysicsShape"; emptied by Object016b9a30's slot 7 */
-    Ref00503fb0<Object016b9108> PhysicsShape;
+    AtomicRef0045c470<class PhysicsShape> PhysicsShape;
     Ref00503fb0<Object016b9108> held70; /* +0x70 */
     u8 unknown78[0x8];
     Float4 centerOfMass;     /* +0x80: "centerOfMass" */
@@ -166,6 +171,11 @@ class VolumeExt : public PhysicsExt
 class RigidBodyExt : public VolumeExt
 {
   public:
+    /* out of line with the creator FUN_00cf2bb0, which holds it in line
+     * (0xcf2cbd to 0xcf2e5c; leaf_00cf2ea0.cpp, the unit whose VECTOR_W it
+     * copies) */
+    RigidBodyExt(const Name &name);
+
     virtual ~RigidBodyExt();
     /* slot 5: 0xcf54b0; not traced */
     virtual int FUN_000058a0(Object016b85e0 *node);
@@ -173,6 +183,24 @@ class RigidBodyExt : public VolumeExt
     virtual void FUN_001af750();
     /* slot 8: 0xcf56b0 */
     virtual void slot8();
+
+    void setUnknownac(int value) /* derived name */
+    {
+        if (unknownac != value) {
+            unknownac = value;
+            flags |= 0x10;
+        }
+    }
+
+    /* a mass that differs by more than 0.0001 is set and marked in bit 1
+     * (0x7a8dcb, the constructor 0x7a8b20) */
+    void setMass(float value) /* derived name */
+    {
+        if (fabsf(mass - value) > 0.0001f) {
+            mass = value;
+            flags |= 2;
+        }
+    }
 
     /* +0xac: a field record with no name (an int); a change sets flag 0x10
      * of `flags` (0x48f771, 0xac50c0); slot 7 hands the node's components
@@ -301,7 +329,7 @@ static_assert(offsetof(CharacterBodyExt, velocity) == 0xb0 &&
 
 static_assert(offsetof(PhysicsExt, body) == 0x48 && offsetof(PhysicsExt, physicsType) == 0x50 &&
                   offsetof(PhysicsExt, active) == 0x58 && sizeof(PhysicsExt) == 0x60 &&
-                  offsetof(Object00cef230, bodyIds) == 0x34 && sizeof(Object00cef230) == 0x38 &&
+                  offsetof(Object00cef230, unknown30) == 0x30 && sizeof(Object00cef230) == 0x38 &&
                   offsetof(VolumeExt, selfFilter) == 0x5c &&
                   offsetof(VolumeExt, nonContactGroup) == 0x64 &&
                   offsetof(VolumeExt, PhysicsShape) == 0x68 &&

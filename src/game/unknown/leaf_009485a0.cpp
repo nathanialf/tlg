@@ -8,6 +8,7 @@
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object01347c00.h"
+#include "tlg_game_object016b85e0.h"
 #include "tlg_game_object016b9108.h"
 
 extern Type00503fb0 *D_5939080; /* derived name: the node's type */
@@ -33,8 +34,8 @@ class Emitter009485a0 : public Object016b9108 /* derived name */
  * the emitter run with a context that holds the node and the emitter, and
  * a table of the names it put out, from 1, pushed; 0 when the first name
  * is empty, else 1 */
-// NONMATCHING: written once from the base's order (round 1922S) so that FUN_00949e10's
-// registration sees its handler defined (cookbook 13580); not compared
+// NONMATCHING: 1536 bytes for 1606 in a mini with func_00503fb0.cpp (round 2118S, one compile, the node of
+// its registered class); its divergences not worked
 int FUN_009485a0(lua_State *state) /* derived name */
 {
     if (argumentCount(state) < 2)
@@ -43,7 +44,7 @@ int FUN_009485a0(lua_State *state) /* derived name */
     Name nodeName = nameArgument(state, 2);
     if (emitterName.index == 0)
         return 0;
-    Object016b9108 *node = findNamed<Object016b9108>(nodeName, D_5939080);
+    Object016b85e0 *node = findNamed<Object016b85e0>(nodeName, D_5939080);
     Emitter009485a0 *emitter = findNamed<Emitter009485a0>(emitterName, D_581d9e8);
     if (emitter) {
         emitter->names40.lock.lock();

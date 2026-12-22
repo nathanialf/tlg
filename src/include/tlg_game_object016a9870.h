@@ -15,6 +15,52 @@ class Pool016a9870 : public Object016a76f8 /* derived name */
 {
 };
 
+/* derived names: the two groups the registration's names tell apart
+ * ("Stamina_CurVal" to "Stamina_Flags", then "Oxygen_CurVal" to
+ * "Oxygen_Flags"), each a run of fields in the same order; leaf_00423720.cpp's
+ * registration has both 0x2c bytes apart too (+0x1d8 and +0x204). Oxygen's
+ * constructor is why the class's stores are in the base's order: its last
+ * four zeros are one 16-byte clear of its own (0x423154), before the null of
+ * the pool that follows it (0x423159). */
+struct Stamina016a9870 { /* derived name */
+
+    /* the current and added values and +0x10 are left to the holder */
+    Stamina016a9870()
+        : FixVal(1.0f), WaitTime(1.0f), unknown14(0.0f), DispWaitTime(3.0f), unknown1c(0.0f),
+          DispFadeSpd(3.0f), SetCt(0), Flags(0)
+    {
+    }
+
+    float CurVal;       /* +0x0: registered */
+    float AddVal;       /* +0x4: registered */
+    float FixVal;       /* +0x8: registered */
+    float WaitTime;     /* +0xc: registered */
+    float unknown10;    /* +0x10: not traced */
+    float unknown14;    /* +0x14: not traced */
+    float DispWaitTime; /* +0x18: registered */
+    float unknown1c;    /* +0x1c: not traced */
+    float DispFadeSpd;  /* +0x20: registered */
+    u32 SetCt;          /* +0x24: registered */
+    u32 Flags;          /* +0x28: registered */
+};
+
+struct Oxygen016a9870 { /* derived name */
+
+    Oxygen016a9870()
+        : CurVal(1.0f), AddVal(0.0f), FixVal(1.0f), WaitTime(0.0f), unknown10(0.0f), SetCt(0),
+          Flags(0)
+    {
+    }
+
+    float CurVal;    /* +0x0: registered */
+    float AddVal;    /* +0x4: registered */
+    float FixVal;    /* +0x8: registered */
+    float WaitTime;  /* +0xc: registered */
+    float unknown10; /* +0x10: not traced */
+    u32 SetCt;       /* +0x14: registered */
+    u32 Flags;       /* +0x18: registered */
+};
+
 /* derived names: the class whose vtable is at 0x16a9870
  * (config/vtables.derived.base.txt, stored by its constructor, inlined in
  * FUN_00422ff0, and its complete destructor FUN_004231c0), derived from
@@ -33,15 +79,11 @@ class Object016a9870 : public Object016b9108 /* derived name */
      * reference null, then the stamina's current value, its added value and
      * +0x34 (stored after the reference, 0x423161 to 0x42316f), a pool made
      * for no parent (`call 0x2054d0`) and bit 1 of its flags cleared */
-    Object016a9870(const Name &name)
-        : Object016b9108(name), Stamina_FixVal(1.0f), Stamina_WaitTime(1.0f), unknown38(0.0f),
-          Stamina_DispWaitTime(3.0f), unknown40(0.0f), Stamina_DispFadeSpd(3.0f), Stamina_SetCt(0),
-          Stamina_Flags(0), Oxygen_CurVal(1.0f), Oxygen_AddVal(0.0f), Oxygen_FixVal(1.0f),
-          Oxygen_WaitTime(0.0f), unknown60(0.0f), Oxygen_SetCt(0), Oxygen_Flags(0)
+    Object016a9870(const Name &name) : Object016b9108(name)
     {
-        Stamina_CurVal = 1.0f;
-        Stamina_AddVal = 0.0f;
-        unknown34 = 0.0f;
+        stamina.CurVal = 1.0f;
+        stamina.AddVal = 0.0f;
+        stamina.unknown10 = 0.0f;
         pool.make(0, 0);
         pool.get()->flags &= ~2u;
     }
@@ -49,24 +91,8 @@ class Object016a9870 : public Object016b9108 /* derived name */
     virtual ~Object016a9870();
 
   private:
-    float Stamina_CurVal;       /* +0x24: registered */
-    float Stamina_AddVal;       /* +0x28: registered */
-    float Stamina_FixVal;       /* +0x2c: registered */
-    float Stamina_WaitTime;     /* +0x30: registered */
-    float unknown34;            /* +0x34: not traced */
-    float unknown38;            /* +0x38: not traced */
-    float Stamina_DispWaitTime; /* +0x3c: registered */
-    float unknown40;            /* +0x40: not traced */
-    float Stamina_DispFadeSpd;  /* +0x44: registered */
-    u32 Stamina_SetCt;          /* +0x48: registered */
-    u32 Stamina_Flags;          /* +0x4c: registered */
-    float Oxygen_CurVal;        /* +0x50: registered */
-    float Oxygen_AddVal;        /* +0x54: registered */
-    float Oxygen_FixVal;        /* +0x58: registered */
-    float Oxygen_WaitTime;      /* +0x5c: registered */
-    float unknown60;            /* +0x60: not traced */
-    u32 Oxygen_SetCt;           /* +0x64: registered */
-    u32 Oxygen_Flags;           /* +0x68: registered */
+    Stamina016a9870 stamina; /* +0x24: "Stamina_..." (derived name) */
+    Oxygen016a9870 oxygen;   /* +0x50: "Oxygen_..." (derived name) */
     u8 unknown6c[0x4];
     PoolRef01343090<Pool016a9870> pool; /* +0x70 */
 };

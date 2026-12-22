@@ -5,12 +5,8 @@
  * its four channels at +0x6 */
 /* derived name: extends the sign of each of four channel values from the
  * channel's width in the format to 32 bits (no direct caller) */
-// NONMATCHING: 252 bytes as the base, the order only: the base loads the
-// next channel's width before it stores the channel (`movzx r8d, [rdx+7];
-// mov [rdi], r9d`), the build after; in the IR the store comes first (the
-// width a char load that may alias the store), so the base's IR had the
-// width's load above it
-void FUN_01328780(float *values, const u32 *in, const Format01327490 *format) /* derived name */
+void FUN_01328780(float *__restrict values, const u32 *__restrict in,
+                  const Format01327490 *__restrict format) /* derived name */
 {
     u32 *out = reinterpret_cast<u32 *>(values); /* the signed values written as they are */
     for (int i = 0; i < 4; ++i) {

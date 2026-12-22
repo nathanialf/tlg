@@ -32,6 +32,77 @@ template <class T, int N, int Kept = 2> struct ChunkStack {
         Chunk() : start(reinterpret_cast<T *>(elements)), next(0), prev(0) {}
     };
 
+    /* derived name: a place in a walk of the stack from its first element
+     * up: the element, untyped as the stacks of every element type share
+     * it, and its chunk; both null past the last element. The step hands
+     * back the element it moves to, which the walk compares with the next
+     * free one: the base keeps that value beside the place's own through
+     * the join (three zeros on the null chunk's edge, 0xdac1be, 0xdac71b;
+     * `mov rax, r14` 0xdac713) */
+    struct Iterator {
+        ChunkStack *stack;
+        void *element;
+        Chunk *chunk;
+
+        explicit Iterator(ChunkStack *stack) : stack(stack), element(0), chunk(0)
+        {
+            if (stack->top) {
+                chunk = stack->first;
+                element = chunk->start;
+            }
+        }
+
+        T *get() const
+        {
+            return static_cast<T *>(element);
+        }
+
+        /* derived name: steps to the next element, the next chunk's first
+         * after a chunk's last; null after the last chunk */
+        T *next()
+        {
+            T *e = get();
+            if (e == chunk->start + (N - 1)) {
+                chunk = chunk->next;
+                if (!chunk) {
+                    element = 0;
+                    return 0;
+                }
+                e = chunk->start;
+            } else
+                ++e;
+            element = e;
+            return e;
+        }
+
+        /* derived name: steps back to the element before, the last of the
+         * chunk before from a chunk's first; null before the first chunk; a
+         * null place stays (`test rdx, rdx` on the free element, 0xdb1e0d) */
+        void prev()
+        {
+            T *e = get();
+            if (e) {
+                if (e == chunk->start) {
+                    chunk = chunk->prev;
+                    element = chunk ? chunk->start + (N - 1) : 0;
+                } else
+                    element = e - 1;
+            }
+        }
+
+        /* derived name: the walk's end: the stack's next free element */
+        T *end() const
+        {
+            return stack->free;
+        }
+
+        void clear()
+        {
+            element = 0;
+            chunk = 0;
+        }
+    };
+
     lua_State *heap; /* +0x0 */
     Chunk chunk0;    /* +0x8 */
     Chunk *first;
@@ -51,6 +122,24 @@ template <class T, int N, int Kept = 2> struct ChunkStack {
         current = &chunk0;
         free = chunk0.start;
         capacity = N;
+    }
+
+    Iterator begin()
+    {
+        return Iterator(this);
+    }
+
+    /* derived name: the place of the element on top: the next free one's,
+     * stepped back; null for an empty stack */
+    Iterator last()
+    {
+        Iterator it(this);
+        if (top) {
+            it.chunk = current;
+            it.element = free;
+            it.prev();
+        }
+        return it;
     }
 
     /* derived name: pushes an element, the next free one moving to the next
@@ -83,11 +172,13 @@ template <class T, int N, int Kept = 2> struct ChunkStack {
     }
 
     /* derived name: pushes a copy of a value: the value copied into the
-     * next free element before it is pushed */
-    void push(const T &value)
+     * next free element before it is pushed; returns its index (the count
+     * read before its increment, 0xda9287: a constant's index, Lua's addk) */
+    u32 push(const T &value)
     {
         *free = value;
         push();
+        return count - 1;
     }
 
     /* derived name: pops the element on top (its destructor not run: the

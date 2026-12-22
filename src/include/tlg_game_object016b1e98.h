@@ -6,6 +6,8 @@
 
 #include "tlg_types.h"
 #include "tlg_game_array01343a80.h"
+#include "tlg_game_creation.h"
+#include "tlg_game_list0138c3b0.h"
 #include "tlg_game_mutex.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object016c81c0.h"
@@ -19,19 +21,8 @@ class Item016b1e98 : public Object016b9108 /* derived name */
 {
 };
 
-/* derived names: an array of elements with no destructor and two ints after
- * it, 0x20 bytes, all cleared by the constructor 0xa43660 (the allocator's
- * index at +0x10, the lock word at +0x14, then `mov dword [r15+0xe8], 0;
- * mov dword [r15+0xec], 0`); only the block is given back. The element
- * type is not traced. */
-struct Table016b1e98 /* derived name */
-{
-    Array01343a80<u32> values; /* +0x0 */
-    u32 unknown18;             /* +0x18 */
-    u32 unknown1c;             /* +0x1c */
-};
-
-/* derived names: the class whose vtable is at 0x16b1e98
+/* the class whose vtable is at 0x16b1e98 ("SoundTaskManager", over "Task":
+ * its registration at 0xa31d25)
  * (config/vtables.derived.base.txt, stored by its constructor FUN_00a43660
  * and its complete destructor FUN_00a43ff0), over Object016c81c0 (0x98
  * bytes). The one object is held by the pointer at 0x5827b50, which the
@@ -46,28 +37,22 @@ struct Table016b1e98 /* derived name */
 class Object016b1e98 : public Object016c81c0 /* derived name */
 {
   public:
-    Object016b1e98(const Name &name); /* FUN_00a43660, not written */
+    Object016b1e98(const Name &name); /* FUN_00a43660 */
     virtual ~Object016b1e98();
     /* its fourteen script functions registered, then its links made
      * (FUN_00a44ab0, leaf_00a44ab0.cpp; called by FUN_001db8b0) */
     void setUp(); /* derived name */
 
   private:
-    u32 unknown98;         /* +0x98 */
-    u32 unknown9c;         /* +0x9c */
-    Mutex013847e0 mutex;   /* +0xa0 */
-    u8 unknownb8[0x18];    /* +0xb8: made by FUN_0138c3b0 in the constructor; not traced */
-    Table016b1e98 tabled0; /* +0xd0 */
-    u8 unknownf0[0x18];
-    Table016b1e98 table108; /* +0x108 */
-    u8 unknown128[0x18];
-    Table016b1e98 table140; /* +0x140 */
-    u8 unknown160[0x18];
-    Table016b1e98 table178; /* +0x178 */
-    u8 unknown198[0x18];
-    Table016b1e98 table1b0; /* +0x1b0 */
-    u8 unknown1d0[0x18];
-    Table016b1e98 table1e8;                                   /* +0x1e8 */
+    int debugFlagChanged; /* +0x98: set by Sound_SetDebugFlag (0xa44f5b) */
+    int debugFlag;        /* +0x9c: Sound_SetDebugFlag's argument */
+    Mutex013847e0 mutex;  /* +0xa0: "sndtaskmgrMutex" */
+    List0138c3b0 listb8;  /* +0xb8: emptied by the constructor */
+    List0138c3b0 listf0;  /* +0xf0 */
+    List0138c3b0 list128; /* +0x128 */
+    List0138c3b0 list160; /* +0x160 */
+    List0138c3b0 list198; /* +0x198 */
+    List0138c3b0 list1d0; /* +0x1d0: emptied by the constructor */
     Array01343a80<Ref00503fb0<Object016b9108>> references208; /* +0x208 */
     Array01343a80<Ref00503fb0<Item016b1e98>> items220;        /* +0x220 */
     /* +0x238: the links setUp makes, set by compare-and-swap and linked by
@@ -83,9 +68,12 @@ class Object016b1e98 : public Object016c81c0 /* derived name */
     Array01343a80<Ref00503fb0<Object016b9108>> references370; /* +0x370 */
     u8 unknown388[0x8];
     Member013455b0 members390[128]; /* +0x390 */
-    u8 unknown5b90[0x18];
-    /* the strings of leaf_00a45c20.cpp (their count at +0x5bb0) */
-    Array01343a80<u32> strings5ba8;          /* +0x5ba8 */
+    char *text;                     /* +0x5b90: the file's bytes (Sound_LoadCSV, FUN_00a45980) */
+    char *cursor;                   /* +0x5b98: where the next line is cut from */
+    int position;                   /* +0x5ba0: Sound_GetCSV's */
+    unsigned size;                  /* +0x5ba4: the file's size */
+    /* the strings Sound_GetCSV reads (leaf_00a45c20.cpp) */
+    Array01343a80<const char *> strings;     /* +0x5ba8 */
     Ref00503fb0<Object016b9108> held5bc0[5]; /* +0x5bc0 */
     /* emptied to no capacity first by the destructor; 8-byte elements
      * with no destructor (the reallocation's alignment of 8) */
@@ -94,9 +82,9 @@ class Object016b1e98 : public Object016c81c0 /* derived name */
     u8 unknown5c18[0x8];
     Member013455b0 members5c20[4]; /* +0x5c20 */
     u8 unknown5ee0[0x40];
-    u32 unknown5f20; /* +0x5f20: zero from the constructor */
-    u8 unknown5f24[0x4];
-    AtomicRef0045c470<Object016b9108> held5f28; /* +0x5f28 */
+    Lock059458a4 lock5f20; /* +0x5f20: taken at 0xa501ec */
+    /* +0x5f28: the object "__SoundFileCache", made by the constructor */
+    AtomicRef0045c470<Object016b9108> held5f28;
 };
 
 #endif

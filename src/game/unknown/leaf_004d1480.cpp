@@ -2,7 +2,7 @@
 #include "tlg_game_array.h"
 #include "tlg_game_gameobjectext.h"
 #include "tlg_game_object016aa4d0.h"
-#include "tlg_game_object016aad50.h"
+#include "tlg_game_smallanimalnavipointmanager.h"
 #include "tlg_game_object016b85e0.h"
 
 void FUN_00c57220(Object016b85e0 *node); /* derived name (leaf_00c57120.cpp) */
@@ -11,7 +11,7 @@ void FUN_00c57220(Object016b85e0 *node); /* derived name (leaf_00c57120.cpp) */
  * sees it: the object at +0xc8, whose array at +0xf8 holds this one */
 struct Game004d1480 { /* derived name */
     u8 unknown0[0xc8];
-    Object016aad50 *list; /* +0xc8 */
+    SmallAnimalNaviPointManager *list; /* +0xc8 */
 };
 
 extern Game004d1480 *D_57c9390;
@@ -61,7 +61,7 @@ extern Type00503fb0 *D_581b510;
  * animation states and given the flag at +0x460 in eight others */
 void Object016aa4d0::slot26(float step)
 {
-    if (flags4bc & 4)
+    if (debugFlags & 4)
         return;
     if (sensor1a0.get()) {
         sensor1a0.get()->setRange(naviSensorRangeR);
@@ -85,7 +85,7 @@ void Object016aa4d0::slot26(float step)
     if (cleared)
         static_cast<GameObjectExt *>(held478.get()->component(D_581b510))->flags5c &= ~1;
     if (listed) {
-        bool flag = unknown460;
+        bool flag = flight3d0.unknown90;
         GameObjectExt *component =
             static_cast<GameObjectExt *>(held478.get()->component(D_581b510));
         if (flag)

@@ -46,7 +46,7 @@ class Object016a8110 : public Object016c7cb8 /* derived name */
 
     /* slots 6 to 9 in place of the base's, slot 10 its own: not traced */
     virtual void slot6(void *argument);                       /* derived name; FUN_002c5b40 */
-    virtual void slot7(void *argument, Object016b9108 *item); /* derived name; FUN_002d4390 */
+    virtual void slot7(void *argument, Object016a7620 *item); /* derived name; FUN_002d4390 */
     virtual void slot8(Object003319f0 *object, void *argument,
                        Object016a7ea8 *volume); /* derived name; FUN_002c4300 */
     virtual void slot9(Object003319f0 *object, void *argument,

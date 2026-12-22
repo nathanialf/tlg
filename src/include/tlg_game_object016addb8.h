@@ -24,7 +24,7 @@ class Object016addb8 : public RagdollNodeConstraint /* derived name */
   private:
     /* +0xf8: handed to FUN_00c5a160 by the destructor before the node at
      * +0xb0 is let go, then released */
-    Ref00503fb0<Object01343880> heldf8;
+    Ref00503fb0<RigidBodyExt> heldf8;
     Ref00503fb0<Object016b9108> held100; /* +0x100 */
     u8 unknown108[0x8];
     Object00214e10 object110; /* +0x110: destroyed through its complete destructor */

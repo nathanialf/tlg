@@ -1,5 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
-#include "tlg_game_object016b67f0.h"
+#include "tlg_game_soundsourceliner.h"
 
 void FUN_00c57220(Object016b85e0 *node); /* derived name (leaf_00c57120.cpp) */
 
@@ -14,7 +14,7 @@ void FUN_00c57220(Object016b85e0 *node); /* derived name (leaf_00c57120.cpp) */
 // FUN_00925770, FUN_01367fa0 and FUN_00e5b150, and one such instruction on each side of every
 // locked instruction gives all four and changes none of 47 rowed functions: a question for the
 // compiler, not for this source.
-void Object016b67f0::FUN_00b527b0()
+void SoundSourceLiner::FUN_00b527b0()
 {
     elements.lock.lock();
     volumes.lock.lock();
@@ -25,7 +25,7 @@ void Object016b67f0::FUN_00b527b0()
     for (unsigned i = 0; i < volumes.size(); ++i)
         FUN_00c57220(volumes.at(i).get());
     volumes.clear(0);
-    unknown324 = 0;
+    reset = 0;
     volumes.lock.unlock();
     elements.lock.unlock();
 }

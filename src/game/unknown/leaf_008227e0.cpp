@@ -33,11 +33,11 @@ extern Game00822e90 *D_57c9390;
  * 0x57c9390 has a current object with bit 0 of its +0x68 set, every node's
  * and edge's pool made when missing and reset and slot 11 run on the
  * active ones, else every pool there is reset */
-void Object016c7948::slot11()
+void Object016c7948::slot11(float)
 {
     unknown28c = 1;
-    if (Object016b9108 *geometry = held290.get())
-        static_cast<Object016a76f8 *>(geometry)->resetLayer();
+    if (Pool00822b10 *geometry = pool290.get())
+        geometry->resetLayer();
     Record00822e90 *record = D_57c9390->unknown68;
     Current00822e90 *current = record ? record->current : 0;
     if (current && (current->flags68 & 1)) {

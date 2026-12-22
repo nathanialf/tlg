@@ -4,6 +4,20 @@
 #include "tlg_game_object016b9108.h"
 #include "tlg_game_object05945a38.h"
 
+/* derived name: a reference to an object just made kept in the registry's
+ * list while its word at +0x1024 is set. A function of its own, as the
+ * thread's list has one (FUN_00cbd1a0): the constructor reads the registry
+ * once, behind the thread's flag (0xcb63ef), and the word again in each arm
+ * (0xcb6400, 0xcb642a), where one body's two reads become one. */
+static inline void keepObject(Object05945a38 *registry, Object016b9108 *object)
+{
+    if (registry->keepMade) {
+        registry->released.lock.lock();
+        registry->released.add(Ref00503fb0<Object016b9108>(object));
+        registry->released.lock.unlock();
+    }
+}
+
 /* derived names: the constructor of Object016b9108 (vtable 0x16b9108), called
  * by the creators of every derived class after they allocate the object, take
  * the lock at 0x59458a4 and leave the type at 0x59458a8 (FUN_002188b0): the
@@ -13,11 +27,6 @@
  * registry's word at +0x1024 is set a reference to the object is kept: in the
  * thread's own list on a thread whose flag is set (FUN_00cbd1a0, a tail
  * call), else in the registry's list under its lock. */
-// NONMATCHING: 702 bytes for 731, the first 48 instructions equal: D88's pushfq after the list lock's two exchanges
-// (0xcb644f, 0xcb6508); the word at +0x1024 is loaded once before the thread flag's branch (`mov edi, [r15+0x1024]`)
-// where the base reads it in each arm (0xcb6400, `cmp [rcx+0x1024], 0` at 0xcb642a); after the append the build
-// reads the reference's pointer back from its slot and tests it, where the base keeps the object in rbx and tests
-// it once before the append (0xcb6519; the lock's fast path jumps past the test, 0xcb6460)
 Object016b9108::Object016b9108(const Name &name) : name10(), unknown14(0)
 {
     /* bit 6 and the high byte survive the construction, the other bits are
@@ -30,16 +39,10 @@ Object016b9108::Object016b9108(const Name &name) : name10(), unknown14(0)
     D_59458a4.unlock();
     this->name = name;
     type = made;
-    Object05945a38 *registry = D_5945a38;
-    if (D_16dc098) {
-        FUN_00cbd1a0(registry->keepMade, this);
-        return;
-    }
-    if (registry->keepMade) {
-        registry->released.lock.lock();
-        registry->released.add(Ref00503fb0<Object016b9108>(this));
-        registry->released.lock.unlock();
-    }
+    if (D_16dc098)
+        FUN_00cbd1a0(D_5945a38->keepMade, this);
+    else
+        keepObject(D_5945a38, this);
 }
 
 /* derived names: the complete destructor of Object016b9108 (vtable

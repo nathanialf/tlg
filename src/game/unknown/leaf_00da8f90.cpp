@@ -10,8 +10,8 @@
 void FUN_00da8f90(Object016bb0c0 *self, HksString *string) /* derived name */
 {
     Expression016bb0c0 *e = self->functions.top->expressions.top;
-    Constant016bb0c0 constant;
-    constant.object = string;
+    HksObject constant;
+    constant.value.pointer = string;
     constant.type = 4;
     initExpression(e, 4, FUN_00da9130(self, &constant), 4);
 }

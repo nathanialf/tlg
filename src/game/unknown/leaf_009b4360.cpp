@@ -34,6 +34,8 @@ Object01382e60 Object016b1898::slot6(Object016b85e0 *node, void *)
     Component009f0ae0 *component =
         static_cast<Component009f0ae0 *>(static_cast<Object016b9108 *>(node->component(D_57fd340)));
     if (component && component->slot9() == unknown38)
-        return Object01382e60(1, held28, held30);
-    return Object01382e60(0, held30, held28);
+        return Object01382e60(1, Ref00503fb0<Object016b9108>(held28.get()),
+                              Ref00503fb0<Object016b9108>(held30.get()));
+    return Object01382e60(0, Ref00503fb0<Object016b9108>(held30.get()),
+                          Ref00503fb0<Object016b9108>(held28.get()));
 }

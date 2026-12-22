@@ -7,6 +7,7 @@
 #include "tlg_types.h"
 #include "tlg_math.h"
 #include "tlg_game_frame.h"
+#include "tlg_game_name.h"
 #include "tlg_game_rotation.h"
 
 /* derived names: a node whose position (+0x120) and rotation (+0x140) a
@@ -15,11 +16,22 @@
  * FUN_00c52960 at 0xc54e20), one class: FUN_013d95f0 copies each as two
  * 64-bit loads (0x13d9622..0x13d9631) */
 struct Node013eb0a0 { /* derived name */
-    u8 unknown0[0x120];
+    u8 unknown0[0xc];
+    Name name; /* +0xc: held by the slots of FUN_013f74d0 */
+    u8 unknown10[0x110];
     Float4A position; /* +0x120 */
     u8 unknown130[0x10];
     Float4A rotation; /* +0x140 */
 };
+
+/* derived names: what a joint holds at +0x2a0, as far as FUN_00fb3150 reads
+ * it (0xfb318a) */
+struct Setting00fb3150 { /* derived name */
+    u8 unknown0[0xc10];
+    float unknownc10; /* +0xc10 */
+};
+
+struct Settings012444b0; /* func_01249ca0.cpp */
 
 /* derived names: a joint: its node at +0x40, its offset from the node's
  * position at +0x80 and its own rotation at +0x90 */
@@ -29,6 +41,10 @@ struct Joint013eb0a0 { /* derived name */
     u8 unknown48[0x38];
     Vec4 offset;      /* +0x80 */
     Float4A rotation; /* +0x90 */
+    u8 unknowna0[0x1e0];
+    const Settings012444b0 *settings; /* +0x280 (FUN_012444b0) */
+    u8 unknown288[0x18];
+    Setting00fb3150 *unknown2a0; /* +0x2a0 */
 };
 
 /* derived names: the frame returned for a joint: a position and a
@@ -80,16 +96,11 @@ inline JointFrame013eb0a0 nodeFrame(const Placed013eb210 *self) /* derived name 
     return JointFrame013eb0a0::identity();
 }
 
-/* derived name: the joint's frame: the node's position moved by the offset
- * (its w the offset's own), and the product of the joint's rotation and the
- * node's (FUN_013439c0) turned to w not negative. The same body is slot 2
- * of vtables in each of two units (FUN_013eb0a0, FUN_013eb510,
- * FUN_013eb6f0; FUN_01480ed0, FUN_01481320, FUN_01481470): `self` is not
- * read. */
-inline JointFrame013eb0a0 jointFrame(const Joint013eb0a0 *joint) /* derived name */
+/* derived name: a frame set to a joint's: the node's position moved by the
+ * offset (its w the offset's own), and the product of the joint's rotation
+ * and the node's (FUN_013439c0) turned to w not negative */
+inline void placeAgainst(JointFrame013eb0a0 &frame, const Joint013eb0a0 *joint) /* derived name */
 {
-    JointFrame013eb0a0 frame(Float4A(0.0f, 0.0f, 0.0f, 0.0f),
-                             reinterpret_cast<const Float4A &>(VECTOR_W));
     const Node013eb0a0 *node = joint->node;
     const float x = node->position.x + lane(joint->offset, 0);
     const float y = node->position.y + lane(joint->offset, 1);
@@ -103,7 +114,54 @@ inline JointFrame013eb0a0 jointFrame(const Joint013eb0a0 *joint) /* derived name
     FUN_013439c0(&product, &joint->rotation, &node->rotation);
     frame.rotation = product;
     makeWPositive(frame.rotation);
+}
+
+/* derived name: the same for a frame whose rotation is the class
+ * FUN_0135b050 takes: the product is one too and copied whole, so the
+ * rotation's address is one value from the copy to the calls (FUN_00fb33a0:
+ * `lea r15, [rbp-0x80]` at 0xfb33c6, handed on at 0xfb35d3 and 0xfb3612) */
+inline void placeAgainst(Frame016c1128 &frame, const Joint013eb0a0 *joint) /* derived name */
+{
+    const Node013eb0a0 *node = joint->node;
+    const float x = node->position.x + lane(joint->offset, 0);
+    const float y = node->position.y + lane(joint->offset, 1);
+    const float z = node->position.z + lane(joint->offset, 2);
+    const float w = lane(joint->offset, 3);
+    frame.unknown0.x = x;
+    frame.unknown0.y = y;
+    frame.unknown0.z = z;
+    frame.unknown0.w = w;
+    Rotation product;
+    FUN_013439c0(&product.xyzw, &joint->rotation, &node->rotation);
+    frame.unknown10 = product;
+    makeWPositive(frame.unknown10.xyzw);
+}
+
+/* derived name: the joint's frame, made the identity first. The same body is
+ * slot 2 of vtables in each of two units (FUN_013eb0a0, FUN_013eb510,
+ * FUN_013eb6f0; FUN_01480ed0, FUN_01481320, FUN_01481470): `self` is not
+ * read. */
+inline JointFrame013eb0a0 jointFrame(const Joint013eb0a0 *joint) /* derived name */
+{
+    JointFrame013eb0a0 frame(Float4A(0.0f, 0.0f, 0.0f, 0.0f),
+                             reinterpret_cast<const Float4A &>(VECTOR_W));
+    placeAgainst(frame, joint);
     return frame;
+}
+
+/* derived name: a point taken out of a frame: turned in place by its
+ * rotation, then moved by its position (0xff6156..0xff61b2) */
+inline Float4 placed(const Float4A &position, const Float4A &rotation, const Float4 &source)
+{
+    Float4A point(source);
+    FUN_0134b990(&rotation, &point);
+    const float x = point.x + position.x;
+    const float y = point.y + position.y;
+    const float z = point.z + position.z;
+    point.x = x;
+    point.y = y;
+    point.z = z;
+    return Float4(point);
 }
 
 #endif

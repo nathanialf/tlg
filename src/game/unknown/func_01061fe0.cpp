@@ -5,6 +5,8 @@
 #include "tlg_game_fade013d2490.h"
 #include "tlg_game_object016d5570.h"
 #include "tlg_game_object016d5528.h"
+#include "tlg_game_joint013eb0a0.h"
+#include "tlg_game_localframe.h"
 #include "tlg_game_name.h"
 #include "tlg_game_placeframe.h"
 #include "tlg_game_object016c0f78.h"
@@ -194,7 +196,9 @@ struct Slot013f7390 { /* derived name */
 struct Object013f7390 { /* derived name */
     Float4A unknown0;   /* +0x0 */
     u8 unknown10[0x30];
-    Float4A unknown40; /* +0x40 */
+    /* +0x40: a rotation: the second factor FUN_00616e70 multiplies onto the
+     * slot's (a copy of it, 0x13f75d8 and 0x13f7683), written back whole */
+    Rotation unknown40;
     u8 unknown50[0x30];
     Slot013f7390 slots[2]; /* +0x80 */
 };
@@ -206,7 +210,31 @@ void FUN_013f7390(Object013f7390 *self) /* derived name */
     self->slots[0].reset();
     self->slots[1].reset();
     self->unknown0 = Float4A(0.0f, 0.0f, 0.0f, 0.0f);
-    self->unknown40 = VECTOR_W;
+    self->unknown40.xyzw = VECTOR_W;
+}
+
+/* derived name: the first slot set to an entity's place, its name held. When
+ * the second slot is set and is another entity's, the vectors at +0x0 and
+ * +0x40, a position and a rotation given under that entity, are given under
+ * the new one instead: placed by the second slot's frame, then taken into
+ * the first's */
+void FUN_013f74d0(Object013f7390 *self, const Node013eb0a0 *entity) /* derived name */
+{
+    if (!entity)
+        return;
+    Slot013f7390 &slot = self->slots[0];
+    slot.frame.unknown0 = entity->position;
+    slot.frame.unknown10.xyzw = entity->rotation;
+    slot.name = entity->name;
+    slot.count = 1;
+    if (self->slots[1].count != 0 && !(slot.name == self->slots[1].name)) {
+        Frame016c1128 world;
+        place(world, self->slots[1].frame, Frame016c1128(self->unknown0, self->unknown40.xyzw));
+        const Frame016c1128 local =
+            underRotation(offsetFrom(world, slot.frame.unknown0), slot.frame.unknown10);
+        self->unknown0 = local.unknown0;
+        self->unknown40 = local.unknown10;
+    }
 }
 
 /* derived name: tlg_game_placeframe.h's place with the placed frame written
@@ -252,30 +280,29 @@ void FUN_013f77a0(Frame016c1128 *out, const Object013f7390 *self) /* derived nam
         out->unknown10.xyzw.set(unit.x, unit.y, unit.z, unit.w);
         return;
     }
-    const Frame016c1128 local(self->unknown0, self->unknown40);
+    const Frame016c1128 local(self->unknown0, self->unknown40.xyzw);
     placeInto(out, slot.frame, local);
 }
 
 /* derived names: the class whose vtable is at 0x16d55b8 (leaf_013f9340.cpp,
  * where its destructor emits the vtable), 0x350 bytes (`mov edi, 0x350`
- * before operator new at 0x13f791d): the collection at +0x8 (its count at
+ * before operator new at 0x13f791d): the collection at +0x10 (its count at
  * +0x10, its object at +0x20 made by 0x2148f0 with two zeros), three frames
  * from +0x2e0, then two ints (one qword store of 0x100000000 at +0x340; the
  * caller FUN_010532f0 tests the one at +0x344 on the list's last entry). */
 struct Collection013f9340 { /* derived name */
 
-    Collection013f9340() : unknown18(0, 0) {}
+    Collection013f9340() : unknown10(0, 0) {}
 
     void clear()
     {
-        count8 = 0;
-        FUN_00214e10(&unknown18);
+        count0 = 0;
+        FUN_00214e10(&unknown10);
     }
 
-    u8 unknown0[8];
-    int count8; /* +0x8 */
-    u8 unknownC[0xc];
-    Object00214e10 unknown18; /* +0x18 */
+    int count0; /* +0x0 */
+    u8 unknown4[0xc];
+    Object00214e10 unknown10; /* +0x10 */
 };
 
 class Object013f9340 /* derived name */
@@ -284,7 +311,7 @@ class Object013f9340 /* derived name */
     /* the collection cleared, then reset() clears it again with the ints */
     Object013f9340()
     {
-        unknown8.clear();
+        unknown10.clear();
         reset();
     }
 
@@ -292,29 +319,29 @@ class Object013f9340 /* derived name */
 
     void reset() /* derived name */
     {
-        unknown8.clear();
+        unknown10.clear();
         unknown340 = 0;
         unknown344 = 1;
     }
 
   private:
-    Collection013f9340 unknown8; /* +0x8 */
-    Frame016c1128 frames[3];     /* +0x2e0 */
-    int unknown340;              /* +0x340 */
-    int unknown344;              /* +0x344 */
+    Collection013f9340 unknown10; /* +0x10 */
+    Frame016c1128 frames[3];      /* +0x2e0 */
+    int unknown340;               /* +0x340 */
+    int unknown344;               /* +0x344 */
 };
 
 /* derived name: a new entry made and added at the end of the list
  * (FUN_010532f0 at 0x1058a55, when the list is empty or its last entry's
  * int at +0x344 is clear), the entry returned */
-// NONMATCHING: 22 of 82 single-unit (318 bytes, base 337): the base loads this file's VECTOR_W again
+// NONMATCHING: 321 bytes for 337, the list at +0x8 the base's: only the base loads this file's VECTOR_W again
 // before each frame's second vector (three `vmovaps xmm1, [rip+..]`), where the operator new's result
 // (noalias in the unit's IR) lets GVN keep one load; what hides the object from alias analysis in the
-// base is not found; past that point not compared.
-Object013f9340 *FUN_013f7910(Array05943280<Object013f9340 *> *list) /* derived name */
+// base is not found.
+Object013f9340 *Object016d5528::FUN_013f7910()
 {
     Object013f9340 *entry = new Object013f9340;
-    *list->append() = entry;
+    *entries.append() = entry;
     return entry;
 }
 

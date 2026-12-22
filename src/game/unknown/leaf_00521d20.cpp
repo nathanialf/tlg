@@ -12,21 +12,19 @@ int FUN_005206b0(Object016ab1d8 *path, PathPoint0051b980 *point, int flag, float
  * the other path made (FUN_005206b0) and what it leaves walked from the
  * tail, then the turn (FUN_00517010) when that ends within the path's
  * length. Returns 1 when the step was made. */
-// NONMATCHING: 69/88 single-unit, 372 bytes as the base's (round 1467S: the turn's result
-// taken only when the walk ends, `result ? ... : 0`, keeps the two tests apart in the base's
-// order: the 0 is the phi's constant, so SimplifyCFG cannot fold them into one `and`, which
-// Reassociate's rank had put result first). Left: (1) the base loads the 0.01 first and stores
-// the distance for the call after the four clamps (the build stores it at the entry); (2) the
-// distance's test `vucomiss d, 0; jbe` in the base, `vucomiss 0, d; jae` here (an early
-// `if (!(distance > 0.0f)) return 1;` gives the same).
+// NONMATCHING: 86/88 (round 2172B): all but the operands of the test before the walk: `vucomiss xmm1, xmm2;
+// jbe` in the base, `vucomiss xmm2, xmm1; jae` here. The code generator swaps the two when the left one is a
+// load of the same block (X86ISelLowering's TranslateX86CC), so the base's load of the distance and its test
+// are in two blocks of the IR.
 int FUN_00521d20(Object016ab1d8 *path, Object016ab1d8 *other, int *index, float distance)
 {
     path->holdLengths();
-    if (FUN_005206b0(path, other->unknown270, 0, &distance, index))
+    float left = distance;
+    if (FUN_005206b0(path, other->unknown270, 0, &left, index))
         return 1;
     int result = 1;
-    if (distance > 0.0f) {
-        result = walkFromTail(path, distance);
+    if (left > 0.0f) {
+        result = walkFromTail(path, left);
         if (!(path->FrontLen > path->FrontRest))
             result = result ? FUN_00517010(path, 0.0f, 0) : 0;
     }

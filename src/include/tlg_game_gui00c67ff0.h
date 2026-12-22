@@ -5,11 +5,13 @@
 #define TLG_GAME_GUI00C67FF0_H
 
 #include "tlg_game_array01343a80.h"
+#include "tlg_game_filebuffer00d45610.h"
 #include "tlg_libc.h"
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object00d6eeb0.h"
 #include "tlg_game_object016b9108.h"
+#include "tlg_game_record013a9af0.h"
 #include "tlg_math.h"
 #include "tlg_types.h"
 
@@ -31,8 +33,12 @@ struct Quad00c67c10 {   /* derived name */
  * set by compare-and-swap (the argument compared first: 0xc67e44), two vectors at +0x60 and +0x70, a name at
  * +0x80 and the blend mode at +0x84 (leaf_00e70e10.cpp: 0 blend, 1 add, 2
  * subtract). The element types of the arrays at +0x0 and +0x30 are not
- * traced: FUN_00c67c10 only empties them. */
-struct Layer00c67c10 {                             /* derived name */
+ * traced: FUN_00c67c10 only empties them. Its destructor is a function of
+ * its own (0x13a9c40, called by FUN_00c67250 and FUN_00d392f0). */
+struct Layer00c67c10 { /* derived name */
+
+    ~Layer00c67c10();
+
     Array01343a80<Quad00c67c10> unknown0;          /* +0x0 */
     Array01343a80<Quad00c67c10> quads;             /* +0x18 */
     Array01343a80<Quad00c67c10> unknown30;         /* +0x30 */
@@ -66,19 +72,29 @@ struct Font00e71790 { /* derived name */
 };
 
 /* derived names: a GUI: its layers from +0x0, the last one appended at
- * +0x18, which FUN_00c67ff0 draws into (leaf_00e71080.cpp, leaf_00e70e10.cpp) */
+ * +0x18, which FUN_00c67ff0 draws into (leaf_00e71080.cpp, leaf_00e70e10.cpp).
+ * FUN_00c67530 fills it (not written): the two objects at +0x30 and +0x38
+ * (the second a GeometryBuffer named "_gameui_gbuf_%p"), the font's file and
+ * its texture. FUN_00c68570 draws the records at +0x40 */
 class Gui00c67ff0 /* derived name */
 {
   public:
+    /* FUN_00c67250: the members released, last first */
+    ~Gui00c67ff0();
+
     Array05943280<Layer00c67c10> layers; /* +0x0 */
     Layer00c67c10 *current;              /* +0x18 */
     u8 unknown20[0x4];
     int quadCount; /* +0x24: raised for each rectangle drawn, derived name */
-    u8 unknown28[0x148];
+    u8 unknown28[0x8];
+    AtomicRef0045c470<Object016b9108> held30; /* +0x30 */
+    AtomicRef0045c470<Object016b9108> held38; /* +0x38 */
+    Array05943280<Record013a9af0> records;    /* +0x40 */
+    FileBuffer00d45610 fontFile;              /* +0x58 */
     float fontHeight; /* +0x170: a line's height in pixels before the scale (FUN_00e71790) */
     u8 unknown174[0x24];
-    Font00e71790 *font;          /* +0x198 */
-    Object00d6eeb0 *fontTexture; /* +0x1a0 */
+    Font00e71790 *font;                            /* +0x198: in the font's file */
+    AtomicRef0045c470<Object00d6eeb0> fontTexture; /* +0x1a0 */
 
     void setTexture(Object016b9108 *texture); /* derived name */
     void drawText(float x, float y, float scaleX, float scaleY, unsigned colour,
@@ -108,9 +124,9 @@ inline void Gui00c67ff0::setTexture(Object016b9108 *texture)
 inline void Gui00c67ff0::drawText(float x, float y, float scaleX, float scaleY, unsigned colour,
                                   const char *text)
 {
-    setTexture(fontTexture);
-    const float width = fontTexture->pixelWidth();
-    const float height = fontTexture->pixelHeight();
+    setTexture(fontTexture.get());
+    const float width = fontTexture.get()->pixelWidth();
+    const float height = fontTexture.get()->pixelHeight();
     if (!text)
         return;
     const unsigned length = strlen(text);

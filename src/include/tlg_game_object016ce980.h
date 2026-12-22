@@ -7,6 +7,7 @@
 #include "tlg_game_name.h"
 #include "tlg_game_nametable.h"
 #include "tlg_game_object016b9108.h"
+#include "tlg_game_readlock.h"
 
 /* derived names: an entry of the table of Object016ce980, 0x30 bytes:
  * Names at +0x4, +0x18 and +0x1c (released last to first when the entry is
@@ -28,7 +29,7 @@ struct Entry016ce980 {
  * three. 0xd8 bytes: a table of 16 buckets of 0x30-byte entries at +0x28
  * (NameTable: the buckets and its two lists one memset from the
  * constructor, 16 and 0x30 after them, the count at +0xc0), two empty
- * Names at +0xc8 and +0xcc and 0 at +0xd0 and +0xd4, all from the
+ * Names at +0xc8 and +0xcc, 0 at +0xd0 and the lock free at +0xd4, all from the
  * constructor. The destructor is implicit: the complete one,
  * FUN_0138e830, is a jump to the base-object one, FUN_0138e840 (the two
  * Names, the table emptied and its blocks freed, then the root's
@@ -38,7 +39,7 @@ struct Entry016ce980 {
 class Object016ce980 : public Object016b9108 /* derived name */
 {
   public:
-    Object016ce980(const Name &name) : Object016b9108(name), unknownd0(0), unknownd4(0) {}
+    Object016ce980(const Name &name) : Object016b9108(name), unknownd0(0), readers{0} {}
 
   private:
     u8 unknown24[0x4];
@@ -46,7 +47,9 @@ class Object016ce980 : public Object016b9108 /* derived name */
     Name namec8;                          /* +0xc8 */
     Name namecc;                          /* +0xcc */
     int unknownd0;                        /* +0xd0: 0 from the constructor */
-    int unknownd4;                        /* +0xd4: 0 from the constructor */
+    /* +0xd4: the table's readers, taken by the lookup FUN_00ae6540 (`lea r13, [rbx+0xd4]`
+     * handed to 0x1331c10 at 0xae6583, `lock dec [r13]` at 0xae665c) */
+    ReadLock01331c10 readers;
 };
 
 #endif

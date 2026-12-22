@@ -8,12 +8,6 @@
  * argument is not used): its bytes allocated, the creation lock taken, the
  * type's record left, and the object constructed in place: the root's
  * constructor (0xcb6310) out of line, the pool made by FUN_002054d0, the rest inlined */
-// NONMATCHING: 103/105 in its mini with leaf_0139e0d0 and leaf_002054d0 (2
-// compiles): the base stores the 16 bytes at +0x5c (0x423154) before the
-// reference's null at +0x70 (0x423159); here after it. The rest as the base
-// (the three body stores after the reference, 0x423161 to 0x42316f). +0x60
-// as an int gives the same. Lead: what places the merged +0x5c run ahead of
-// the member after it.
 Object016b9108 *FUN_00422ff0(void *, const Name &name)
 {
     void *memory = operator new(sizeof(Object016a9870));

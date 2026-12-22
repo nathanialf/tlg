@@ -7,7 +7,7 @@
  * called from 0x96a00a and two more sites */
 void FUN_00969250(Object009690d0 *self, Value009690d0 *value, int index)
 {
-    Target009690d0 *target = self->target;
-    if (target && unsigned(index) < target->slots200.size())
-        target->slots200.at(index).set(value);
+    Object016b91f0 *target = self->target;
+    if (target && unsigned(index) < target->array200.size())
+        target->array200.at(index).set(value);
 }

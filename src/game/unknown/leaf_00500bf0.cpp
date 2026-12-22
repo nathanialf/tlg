@@ -2,11 +2,6 @@
 #include "tlg_game_object016a7650.h"
 #include "tlg_game_object016aaa40.h"
 
-/* called with the object by the destructor when the pointer at +0xc8 of
- * the object at 0x57c9390 is set, as FUN_00507f80 is for Object016aac80;
- * not traced */
-void FUN_00507e10(Target00507f80 *target, Object016aaa40 *object); /* derived name */
-
 /* derived name: the complete destructor: the object taken out of what the
  * object at 0x57c9390 holds at +0xc8, the two pools given up (the one at
  * +0x198 first), the path at +0x128, when there is one, stopped and
@@ -16,8 +11,8 @@ void FUN_00507e10(Target00507f80 *target, Object016aaa40 *object); /* derived na
  * function, so this file emits the vtable. */
 Object016aaa40::~Object016aaa40()
 {
-    if (Target00507f80 *target = D_57c9390->smallAnimals())
-        FUN_00507e10(target, this);
+    if (SmallAnimalNaviPointManager *manager = D_57c9390->smallAnimals())
+        manager->FUN_00507e10(this);
     pool198.shutdown();
     pool190.shutdown();
     if (path.get()) {

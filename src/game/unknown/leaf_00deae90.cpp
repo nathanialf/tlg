@@ -9,13 +9,17 @@ int FUN_00dbf960(lua_State *s, int argument);
  * value pushed; null without one (leaf_00d96010.cpp) */
 const char *FUN_00d96010(lua_State *s, const lua_Debug *ar, int n);
 
-/* derived name: Lua's getthread: the thread argument 1 names (the
- * arguments after it shifted by one), else the running one */
-static inline lua_State *getThread(lua_State *state, int *argument)
+/* derived name: Lua's getthread: the thread argument 1 names, else the
+ * running one; true when argument 1 is the thread, the arguments after it
+ * then one further on */
+static inline bool getThread(lua_State *state, lua_State **thread)
 {
-    const bool thread = hksi_lua_type(state, 1) == 8;
-    *argument = thread;
-    return thread ? toThread(state, 1) : state;
+    if (hksi_lua_type(state, 1) == 8) {
+        *thread = toThread(state, 1);
+        return true;
+    }
+    *thread = state;
+    return false;
 }
 
 /* derived name: Lua's db_getlocal, the debug library's "getlocal" (its
@@ -23,13 +27,16 @@ static inline lua_State *getThread(lua_State *state, int *argument)
  * the call at a level of a thread; nothing for a negative level, an
  * argument error for a level past the stack's bottom or none for a local
  * it does not have */
-// NONMATCHING: getthread: the base branches on `type == 8` then on `type - 9 < 2` (hksi_lua_type's
-// mapping) with the argument a phi of 0 and 1 (`xor eax, eax`, `mov al, 1`, `movzx r15d, al`); here
-// the function test comes first and the argument is `sete`; then the level and n held in other registers (the thread spilled) and the size off by 39 bytes
+// NONMATCHING: 892 bytes for 872, 10 of 198 (round 2180E, 3 compiles): the entry, the calls and every
+// block are the base's. Left: past the argument error (0xdeafed) the base jumps to the exit with ebx as
+// the loop left it, so the value returned there is undefined: `return` of FUN_00dd3450's result with that
+// result undefined before the link's constant propagation (its definition here returns nothing; returning
+// FUN_00d9cfb0's result through it leaves the value real in this function, 893 bytes). The zero then
+// lives from the entry in ebx and the other registers follow
 int FUN_00deae90(lua_State *state) /* derived name */
 {
-    int argument;
-    lua_State *thread = getThread(state, &argument);
+    lua_State *thread;
+    const int argument = getThread(state, &thread);
     const int level = FUN_00dbf960(state, argument + 1);
     const int n = FUN_00dbf960(state, argument + 2);
     if (level < 0)

@@ -38,7 +38,7 @@ struct Words0057ca430 { /* derived name */
 
     unsigned *words() const /* derived name */
     {
-        return (!source || unsigned(mode - 1) < 2) ? own : source->table->words;
+        return (source && mode != 1 && mode != 2) ? source->table->words : own;
     }
 
     /* the word at an index (zero-extended at 0x75e923) */

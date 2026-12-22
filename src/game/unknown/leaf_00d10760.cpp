@@ -3,6 +3,7 @@
 #include "tlg_math.h"
 #include "tlg_game_array.h"
 #include "tlg_game_object00c14000.h"
+#include "tlg_game_rotationproduct.h"
 
 /* derived names: an element of the list below: an entity's world position,
  * scale and rotation at +0x120, +0x130 and +0x140 (the rotation read as one
@@ -29,11 +30,6 @@ struct Object00d10760 { /* derived name */
 /* derived name: a point turned by a rotation (its body is not written;
  * tlg_game_object00774560.h declares the rotation a Float4A) */
 Float4A FUN_01343bb0(const Float4A &point, const Float4 &rotation); /* derived name */
-
-/* derived name: the product of two rotations, written to its first argument
- * (leaf_013439c0.cpp: its definition's signature, as func_00fda5c0.cpp
- * declares it) */
-void FUN_013439c0(void *product, const void *first, const void *second); /* derived name */
 
 /* derived name: each enabled joint's world transform taken into the frame
  * of a root transform: the position less the root's, turned by the root's

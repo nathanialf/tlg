@@ -4,6 +4,7 @@
 #define TLG_GAME_OBJECT01372E50_H
 
 #include "tlg_types.h"
+#include "tlg_game_array.h"
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object016b85e0.h"
@@ -25,6 +26,10 @@
 class Object016cc378 /* derived name */
 {
   public:
+    /* the references empty and the offset 0 (0x885d16 to 0x885d2a: the
+     * vptr, 32 bytes cleared at +0x8, then 8 at +0x28) */
+    Object016cc378() : offset() {}
+
     virtual ~Object016cc378();
 
     Ref00503fb0<Object016cc308> item;   /* +0x8: the item the entry shows */
@@ -34,15 +39,32 @@ class Object016cc378 /* derived name */
     Vec2 offset;                        /* +0x28: added to the position the entry is given */
 };
 
-/* derived names: 64 bytes, a name, a time, a counted reference and an
- * Object016cc378 (0x1372960: `shl rbx, 6`, the member at +0x10 destroyed
- * first by 0x1372e50, then the reference at +0x8 and the name) */
+/* derived names: an opening credit as FUN_00885840 and FUN_00886300 collect
+ * it, 16 bytes: the demo state it starts in, the time it starts at and the
+ * menu item made for it. The elements of their lists (the append, 0x8a9550,
+ * at 0x885bf6 and 0x8866b6; the lists' destructor, 0x13730a0) and the start
+ * of the entries below, assigned one from the other (0x885d5d, 0x88681d). */
+struct Credit008a9640 /* derived name */
+{
+    /* 0x8a9640: the name, the time and the reference assigned in turn */
+    void operator=(const Credit008a9640 &other);
+
+    Name stateName;                   /* +0x0: a credit's "startDemoStateName" */
+    float playTime;                   /* +0x4: its "startDemoPlayTime" */
+    Ref00503fb0<Object016cc308> item; /* +0x8 */
+};
+
+/* the append (0x8a9550, leaf_008a9550.cpp) is a call where the credits are
+ * collected (0x885bf6, 0x8866b6) */
+extern template void Array05943280<Credit008a9640>::push(const Credit008a9640 &);
+
+/* derived names: 64 bytes, a credit and the menu entry that shows it
+ * (0x1372960: `shl rbx, 6`, the member at +0x10 destroyed first by
+ * 0x1372e50, then the reference at +0x8 and the name) */
 struct Entry01372960 /* derived name */
 {
-    Name name0;      /* +0x0 */
-    float playTime4; /* +0x4: an opening credit's "startDemoPlayTime" (FUN_00882f30) */
-    Ref00503fb0<Object016b9108> unknown8; /* +0x8 */
-    Object016cc378 unknown10;             /* +0x10 */
+    Credit008a9640 credit; /* +0x0 */
+    Object016cc378 entry;  /* +0x10 */
 };
 
 #endif

@@ -5,9 +5,6 @@
 #include "tlg_game_object05945a38.h"
 #include "tlg_game_object016c8208.h"
 
-/* derived name: the object handed to the object at 0x5989c08 (not traced) */
-void FUN_00d6c930(Object016c8208 *owner, Object016b9108 *object);
-
 /* the game menu's script functions (leaf_00880be0.cpp and its neighbours) */
 int FUN_00880be0(lua_State *state); /* derived name */
 int FUN_00881560(lua_State *state); /* derived name */
@@ -47,7 +44,7 @@ extern Name D_581e7a0;          /* derived name: the name the menu's links go un
 // linker-filled fields, so the difference is the module's (not traced).
 void Object016af2d8::slot8()
 {
-    FUN_00d6c930(D_5989c08, this);
+    D_5989c08->addTask(this);
     FUN_00c87e30(D_5938c40->functions, D_1599e34, FUN_00880be0, 0);
     FUN_00c87e30(D_5938c40->functions, D_1599e4a, FUN_00881560, 0);
     FUN_00c87e30(D_5938c40->functions, D_1599e59, FUN_00881670, 0);

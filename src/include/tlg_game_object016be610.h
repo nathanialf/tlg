@@ -6,7 +6,7 @@
 #include "tlg_types.h"
 #include "tlg_game_name.h"
 #include "tlg_game_nametable.h"
-#include "tlg_game_referenced.h"
+#include "tlg_lib_unknown.h"
 
 /* derived names: an entry of the table at +0x8 of Object016be610, 0x18
  * bytes (`movabs rax, 0x1800000200` in the creator: 512 buckets of 0x18
@@ -31,18 +31,28 @@ class Object016be610 /* derived name */
     /* inlined in the creator: the vptr, the table empty (its buckets and
      * lists in one memset of 0x1010 bytes from +0x8), then everything from
      * +0x1028 to +0x1052 zero */
-    Object016be610() : references1028(), buffer1048(0), unknown1050(0) {}
+    Object016be610()
+        : pages1028(0), materials1030(0), motionProperties1038(0), bodyQualities1040(0),
+          buffer1048(0), unknown1050(0)
+    {
+    }
 
     virtual ~Object016be610();
 
-    /* called by the creator on the new object (a tail call); not traced */
-    void FUN_00ea4f80(); /* derived name */
+    /* called by the creator on the new object (a tail call): the buffer and
+     * the four library objects made, the qualities set up from a default
+     * description; 1, or 0 once one could not be had */
+    int FUN_00ea4f80(); /* derived name */
 
   private:
     NameTable<Entry016be610, 512> entries8; /* +0x8 */
-    /* +0x1028: four referenced objects, dropped by the destructor from the
-     * last, with no null test */
-    Referenced00eaaec0 *references1028[4];
+    /* +0x1028: four library objects, their constructors' calls in
+     * FUN_00ea4f80 (0xea4fdf, 0xea5024, 0xea5066, 0xea509f), each dropped by
+     * the destructor when set, the last first */
+    PageAllocator *pages1028;
+    hknpMaterialLibrary *materials1030;
+    hknpMotionPropertiesLibrary *motionProperties1038;
+    hknpBodyQualityLibrary *bodyQualities1040;
     u8 *buffer1048;  /* +0x1048: deleted (operator delete[]) by the destructor */
     u16 unknown1050; /* +0x1050: 0 from the constructor; not traced */
 };

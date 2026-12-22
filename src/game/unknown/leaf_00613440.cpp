@@ -32,3 +32,8 @@ Joint0148a5e0 *FUN_00613520(Cameras057c9390 *self, u32 slot, const Name *name) /
         return 0;
     return FUN_00613440(static_cast<Object059453d8 *>(kindOf(object, D_59453d8)), name);
 }
+
+void Cameras057c9390::removeCamera(int index)
+{
+    camera(index).clear();
+}

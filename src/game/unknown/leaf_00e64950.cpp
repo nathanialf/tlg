@@ -1,6 +1,7 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_object016b85e0.h"
 #include "tlg_game_object016bda38.h"
+#include "tlg_game_renderable008f3650.h"
 
 extern const Type00503fb0 *D_5948b00; /* derived name: a group of nodes */
 extern int D_5945a14;                 /* derived name: a counter of the objects made */
@@ -9,27 +10,7 @@ extern int D_5945a14;                 /* derived name: a counter of the objects 
  * (not traced; leaf_00c24ac0.cpp) */
 int FUN_00d44120(Member05938c40_38 *record, Object016b9108 **found, const Name &entry, int mode);
 Object016b9108 *FUN_00cb8ac0(const Type00503fb0 *type, int unknown, Object016b9108 *source,
-                             int serial);           /* derived name */
-Object01343880 *FUN_00e64be0(Object016b85e0 *node); /* derived name */
-
-struct Target00e64950; /* derived name */
-
-/* derived names: the counted object at +0x48 of the target, told of the
- * target through its slot 5 */
-class Listener00e64950 : public Counted00c14bc0 /* derived name */
-{
-  public:
-    virtual void slot3();                        /* derived name */
-    virtual void slot4();                        /* derived name */
-    virtual void attach(Target00e64950 *target); /* derived name */
-};
-
-/* derived names: the component of the renderable's class the group's tree
- * holds (FUN_00e64be0), the listener held at +0xa0 */
-struct Component00e64950 : Object01343880 { /* derived name */
-    u8 unknown34[0x6c];
-    AtomicRef0045c470<Listener00e64950> listener; /* +0xa0 */
-};
+                             int serial); /* derived name */
 
 /* derived names: what slot 1 is handed: the node a made group is put under
  * (+0x28), the group held at +0x38, the name of the object it is copied
@@ -73,8 +54,7 @@ void FUN_00e64950(Object00e64950 *, Target00e64950 *target) /* derived name */
             return;
     }
     FUN_00c55dd0(target->group.get(), target->parent, 0);
-    Component00e64950 *component =
-        static_cast<Component00e64950 *>(FUN_00e64be0(target->group.get()));
-    component->listener.set(target->listener);
+    Renderable008f3650 *renderable = FUN_00e64be0(target->group.get());
+    renderable->listener.set(target->listener);
     target->listener->attach(target);
 }

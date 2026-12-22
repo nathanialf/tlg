@@ -8,24 +8,24 @@
 class Member05938c40_100 /* derived name */
 {
   public:
-    virtual void slot0();         /* derived name; not traced */
-    virtual void slot1();         /* derived name; not traced */
-    virtual void slot2();         /* derived name; not traced */
-    virtual void slot3();         /* derived name; not traced */
-    virtual void slot4();         /* derived name; not traced */
-    virtual void slot5();         /* derived name; not traced */
-    virtual void slot6();         /* derived name; not traced */
-    virtual void slot7();         /* derived name; not traced */
-    virtual void slot8();         /* derived name; not traced */
-    virtual void slot9();         /* derived name; not traced */
-    virtual void slot10();        /* derived name; not traced */
-    virtual void slot11();        /* derived name; not traced */
-    virtual void slot12();        /* derived name; not traced */
-    virtual void slot13();        /* derived name; not traced */
-    virtual void slot14();        /* derived name; not traced */
-    virtual void slot15();        /* derived name; not traced */
-    virtual void slot16();        /* derived name; not traced */
-    virtual void slot17(bool on); /* derived name */
+    virtual void slot0();        /* derived name; not traced */
+    virtual void slot1();        /* derived name; not traced */
+    virtual void slot2();        /* derived name; not traced */
+    virtual void slot3();        /* derived name; not traced */
+    virtual void slot4();        /* derived name; not traced */
+    virtual void slot5();        /* derived name; not traced */
+    virtual void slot6();        /* derived name; not traced */
+    virtual void slot7();        /* derived name; not traced */
+    virtual void slot8();        /* derived name; not traced */
+    virtual void slot9();        /* derived name; not traced */
+    virtual void slot10();       /* derived name; not traced */
+    virtual void slot11();       /* derived name; not traced */
+    virtual void slot12();       /* derived name; not traced */
+    virtual void slot13();       /* derived name; not traced */
+    virtual void slot14();       /* derived name; not traced */
+    virtual void slot15();       /* derived name; not traced */
+    virtual void slot16();       /* derived name; not traced */
+    virtual void slot17(int on); /* derived name */
 };
 
 struct Object05938c40 { /* derived name */
@@ -35,8 +35,13 @@ struct Object05938c40 { /* derived name */
 
 extern Object05938c40 *D_5938c40;
 
-// NONMATCHING: greedy's assignment, FUN_00a44f20's: the argument pointer and the zero of the
-// select swapped (rcx/rax against the base's rax/rcx), the rest the same shape
+/* derived name: hands the flag on. The flag is its int argument, widened
+ * before the member's object is read, as FUN_00a44f20's setDebugFlag. */
+static void setFlag(int on)
+{
+    D_5938c40->unknown100->slot17(on);
+}
+
 int FUN_00a462e0(lua_State *state) /* derived name */
 {
     const HksObject *value = state->base < state->top ? state->base : 0;
@@ -47,6 +52,6 @@ int FUN_00a462e0(lua_State *state) /* derived name */
         if (type == 1)
             on = value->value.boolean != 0;
     }
-    D_5938c40->unknown100->slot17(on);
+    setFlag(on);
     return 0;
 }

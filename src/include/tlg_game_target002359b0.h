@@ -4,6 +4,7 @@
 #define TLG_GAME_TARGET002359B0_H
 
 #include "tlg_types.h"
+#include "tlg_game_float2.h"
 #include "tlg_game_object016b9108.h"
 
 /* derived names: two words copied together (`mov rcx, [r15]; mov [rax+0x24],
@@ -13,14 +14,18 @@ struct Pair002359b0 { /* derived name */
     int second;
 };
 
-/* derived names: the record at +0x90 of the object: the pair at +0x24 and
- * two floats at +0x30 */
-struct Record002359b0 { /* derived name */
-    u8 unknown0[0x24];
-    Pair002359b0 pair; /* +0x24 */
-    u8 unknown2c[0x4];
-    float unknown30; /* +0x30 */
-    float unknown34; /* +0x34 */
+/* derived name: the object at +0x90 of the control: a "CondorTailLight" (the
+ * registration at 0x25e93d: 0x40 bytes under the root class; the field names
+ * in quotes are its). The shift time is one record of kind 5, two floats
+ * (the constant at 0x1527220), and is stored whole: the light is read once
+ * for both (0x235a5d) */
+class Record002359b0 : public Object016b9108 /* derived name */
+{
+  public:
+    Pair002359b0 color;       /* +0x24: "color" */
+    int materialParam;        /* +0x2c: "materialParam"; not read here, its type not traced */
+    Float2 colorShiftTime;    /* +0x30: "colorShiftTime" */
+    Float2 materialShiftTime; /* +0x38: "materialShiftTime" */
 };
 
 /* derived names: the object Object016aad98 holds at +0x128 and the condor

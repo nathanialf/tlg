@@ -1,7 +1,7 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_object016b85e0.h"
 #include "tlg_game_object05945a38.h"
-#include "tlg_game_soundsource.h"
+#include "tlg_game_soundsourceliner.h"
 #include "tlg_hks.h"
 #include "tlg_hks_string.h"
 
@@ -25,7 +25,7 @@ extern const char D_15adb15[17];
 // sixth argument's truth is kept as a byte (spilled whole at 0xa464b5) and `movzx; add eax, 3`
 // is at the store (0xa4670a), here the sum is formed in the choice's arms; (3) the state in r12
 // and the bextr mask in rbx (r14 / r15 here). Round 1777E (two compiles): the node is
-// SoundSourceLiner (tlg_game_soundsource.h; its fields were at the wrong offsets before: the base
+// SoundSourceLiner (tlg_game_soundsourceliner.h; its fields were at the wrong offsets before: the base
 // stores at +0x258, 0xa46710); the sixth written `bool sixth = false; if (count == 6) sixth = ...`
 // still forms the sum at the choice (`movzx r15d, cl; add r15d, 3` then a slot), no change: taken
 // back.
@@ -46,9 +46,9 @@ int FUN_00a46330(lua_State *state) /* derived name */
         if (node) {
             node->flags16 |= 1;
             node->unknown24 |= 0x800;
-            node->unknown258 = sixth + 3;
-            node->unknown25c = 4;
-            node->name268 = fourth;
+            node->type = sixth + 3;
+            node->speedtype = 4;
+            node->file = fourth;
             node->request = fifth;
             FUN_00b51aa0(node, a);
             FUN_00b51aa0(node, b);

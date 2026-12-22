@@ -51,16 +51,39 @@ static inline float copySign01401530(float value, float sign)
 
 /* derived name: an excess past a distance eased by a softness: kept as it is
  * when it is zero, otherwise its size taken as a share of the softness (the
- * size itself for no softness), eased and put back on the softness with the
- * excess's sign */
+ * size itself for no softness), eased by the cubic Hermite curve in two
+ * pieces, up to 2.9 and from 2.9 to 10 (0.99999 beyond; the four terms in
+ * one sum), and put back on the softness with the excess's sign */
 static inline float soften01401530(float excess, float softness)
 {
     const float size = excess > 0.0f ? excess : -excess;
     if (size >= 0.0f && fabsf(size) > 1e-10f) {
-        float x = size;
-        if (fabsf(softness) > 1e-10f)
-            x /= softness;
-        excess = copySign01401530(ease01401530(x) * softness, excess);
+        const float share = fabsf(softness) > 1e-10f ? size / softness : size;
+        float curve;
+        if (share >= 10.0f) {
+            curve = 0.99999f;
+        } else {
+            float t, p0, p1, m0, m1;
+            if (share < 2.9f) {
+                t = share * 0.344828f;
+                p0 = 0.0f;
+                m0 = 1.4143474f;
+                p1 = 0.76543f;
+                m1 = 0.3402686f;
+            } else {
+                t = (share - 2.9f) * 0.140845f;
+                p0 = 0.76543f;
+                m0 = 0.8330714f;
+                p1 = 0.993262f;
+                m1 = 0.0245305f;
+            }
+            const float start = (t * t * t * 2.0f - t * t * 3.0f + 1.0f) * p0;
+            const float finish = t * t * (3.0f - 2.0f * t) * p1;
+            const float startSlope = (t * t * t - t * t * 2.0f + t) * m0;
+            const float finishSlope = (t * t * t - t * t) * m1;
+            curve = start + startSlope + finish + finishSlope;
+        }
+        excess = copySign01401530(curve * softness, excess);
     }
     return excess;
 }

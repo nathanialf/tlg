@@ -105,12 +105,13 @@ struct Stacks00c09610 {
     }
 
     /* the rotation at the top, the identity when there is none
-     * (FUN_005a5b90, FUN_005a6110) */
+     * (FUN_005a5b90, FUN_005a6110), read as four plain floats: `vmovups` at
+     * 0x5a5d6f and 0x5a62ad */
     Float4A topRotation() const
     {
         if (rotationTop < 0)
             return Float4A(0.0f, 0.0f, 0.0f, 1.0f);
-        return rotations[rotationTop];
+        return static_cast<const Float4Data &>(rotations[rotationTop]);
     }
 
     Float4A popRotation()

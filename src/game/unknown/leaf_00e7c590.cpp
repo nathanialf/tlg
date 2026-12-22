@@ -40,7 +40,7 @@ int FUN_00e7c590(lua_State *state)
     if (!object || !object->isKindOf(D_5939080))
         return 0;
     Object016b85e0 *entity = static_cast<Object016b85e0 *>(object);
-    if (entity->findComponent(D_5948f08))
+    if (entity->component(D_5948f08))
         return 0;
     unsigned counted = 0;
     for (unsigned i = 0; i < entity->children.size(); ++i)

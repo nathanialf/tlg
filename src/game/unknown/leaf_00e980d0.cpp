@@ -23,11 +23,11 @@ Object016be3a8::~Object016be3a8()
  * size, format and bytes per pixel, the levels of each layer that has all of
  * them copied one layer after another, up to the first that differs; the
  * count of layers copied at +0x60 */
-// NONMATCHING: 433 bytes against 433 (4 compiles): the unsigned counter through at(int) keeps the
-// copy count 32-bit as the base (`movsxd rax, r14d`, `cmp r14d, r12d`); left: the layer count and the
-// level count swap r12/r13, the pixel size selects take their two leas in the other order, and the
-// base forms the copy's byte count in 32 bits (`mov eax, r13d; shl eax, 5`) where the build has
-// `count * sizeof(Level00d6eeb0)` in 64
+// NONMATCHING: 84/123, 433 bytes both (round 2176E, 5 compiles in all): the unsigned counter through at(int)
+// keeps the copy count 32-bit as the base (`movsxd rax, r14d`, `cmp r14d, r12d`) and the copy's size, an
+// unsigned of its own, is the base's `shl eax, 5` (0xe982c0). Left: registers (the layer count and the level
+// count swap r12/r13) and the second select's two addresses; the base reads the first layer's pixels
+// (+0x68, 0xe98229) before its level count (+0x58, 0xe98234), so the sizes may come before the count
 void Object016be3a8::FUN_00e981c0()
 {
     if (!(Object016b9108::flags & 1))
@@ -49,6 +49,7 @@ void Object016be3a8::FUN_00e981c0()
         delete[] levels;
     Level00d6eeb0 *const made = new Level00d6eeb0[total];
     levels = made;
+    const unsigned bytes = count * sizeof(Level00d6eeb0);
     unsigned copied;
     for (copied = 0; copied < layers.size(); ++copied) {
         const Object00d6eeb0 *layer = layers.at(copied).get();
@@ -56,7 +57,7 @@ void Object016be3a8::FUN_00e981c0()
             layer->levelCount != count || layer->format != firstFormat ||
             layer->bytesPerPixel != firstBytesPerPixel)
             break;
-        memcpy(&made[copied * count], layer->levels, count * sizeof(Level00d6eeb0));
+        memcpy(&made[copied * count], layer->levels, bytes);
     }
     format = firstFormat;
     bytesPerPixel = first->bytesPerPixel;

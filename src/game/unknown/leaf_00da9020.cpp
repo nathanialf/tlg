@@ -9,14 +9,14 @@
  * others */
 void FUN_00da9020(Object016bb0c0 *self, u64 value, int token) /* derived name */
 {
-    Constant016bb0c0 constant;
+    HksObject constant;
     constant.type = 0;
-    constant.integer = 0;
+    constant.value.integer = 0;
     int type = 0;
     if (token == 0x400020) {
         if (!(self->options & 1))
             self->lexer->error("int literals not enabled in compiler options");
-        constant.integer = value;
+        constant.value.integer = value;
         constant.type = 2;
         type = 2;
     } else if (token == 0x400021) {

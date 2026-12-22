@@ -18,7 +18,7 @@
  * out-of-line acquireMem() (tlg_game_commandbuffer.h), inlined by the link. */
 void JsDeviceContext::waitForCompute()
 {
-    COMMAND_BUFFER_WAIT_FOR_COMPUTE(commands);
+    COMMAND_BUFFER_WAIT_FOR_COMPUTE(commands, 0x80400000);
 }
 
 /* derived name: slot 10: slot 11's dispatch (leaf_01313f00.cpp), then the
@@ -51,7 +51,7 @@ void JsDeviceContext::DispatchAndWait(u32 groupsX, u32 groupsY, u32 groupsZ)
         member4aa8.flagse55d = 0;
         member4aa8.unknowne55e = true;
     }
-    COMMAND_BUFFER_WAIT_FOR_COMPUTE(buffer);
+    COMMAND_BUFFER_WAIT_FOR_COMPUTE(buffer, 0x80400000);
     ++dispatches;
     groups += groupsX * groupsY * groupsZ;
 }

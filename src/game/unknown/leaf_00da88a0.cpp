@@ -9,7 +9,7 @@ struct IndexedExpression00da88a0 { /* derived name */
     u8 unknown0[0xc];
     int key;                          /* +0xc */
     HksStructurePrototype *structure; /* +0x10 */
-    Constant016bb0c0 constant;        /* +0x18 */
+    HksObject constant;               /* +0x18 */
 };
 
 /* derived name: the declared type of a structure's slot of a name: 0 when
@@ -34,13 +34,14 @@ void FUN_00da88a0(Object016bb0c0 *self, Expression016bb0c0 *top,
     if (top->type == 12) {
         switch (popped->kind) {
         case 4: {
-            const Constant016bb0c0 constant = self->functions.top->constants.at(popped->info);
+            const HksObject constant = self->functions.top->constants.at(popped->info);
             top->kind = 9;
             indexed->constant = constant;
             indexed->structure = top->structure;
             if ((constant.type & 0xf) == 4) {
                 TypeResult016bb0c0 result;
-                if (!FUN_00db1200(self, top->structure, constant.object, result) && result.valid) {
+                if (!FUN_00db1200(self, top->structure, constant.value.pointer, result) &&
+                    result.valid) {
                     top->type = result.type;
                     top->structure = result.structure;
                     return;
@@ -52,16 +53,16 @@ void FUN_00da88a0(Object016bb0c0 *self, Expression016bb0c0 *top,
         case 3:
         case 5: {
             top->kind = 9;
-            Constant016bb0c0 constant;
+            HksObject constant;
             if (popped->kind == 2) {
                 constant.type = 1;
-                constant.boolean = 1;
+                constant.value.boolean = 1;
             } else if (popped->kind == 3) {
                 constant.type = 1;
-                constant.boolean = 0;
+                constant.value.boolean = 0;
             } else {
                 constant.type = 3;
-                constant.number = popped->number;
+                constant.value.number = popped->number;
             }
             indexed->constant = constant;
             indexed->structure = top->structure;

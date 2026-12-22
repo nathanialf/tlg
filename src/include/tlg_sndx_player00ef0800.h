@@ -202,16 +202,34 @@ struct Ramp00ef0280 {          /* derived name */
     float to;        /* +0x48 */
 };
 
-/* derived names: the object at 0x5a8e0a8: the ramps not in use at +0x18,
- * 32 levels at +0x5c */
-struct Bus05a8e0a8 { /* derived name */
-    u8 unknown0[0x18];
+/* derived names: the object at 0x5a8e0a8: the nodes not in use at +0x0
+ * (0xee82be), the ramps not in use at +0x18, 32 levels at +0x5c */
+struct Bus05a8e0a8 {            /* derived name */
+    NodeLink00ef0050 freeNodes; /* +0x0 */
     RampLink00ef0280 freeRamps; /* +0x18 */
     u8 unknown30[0x5c - 0x30];
     float levels[32]; /* +0x5c */
 };
 
 extern Bus05a8e0a8 *D_5a8e0a8;
+
+/* derived name: a ramp and the ramps started on top of it put on the list
+ * `free` */
+static inline void rampFree(RampLink00ef0280 *free, Ramp00ef0280 *ramp) /* derived name */
+{
+    while (Ramp00ef0280 *child = ramp->children.prev->ramp)
+        linkMove(free, &child->link);
+    linkMove(free, &ramp->link);
+}
+
+struct Player00ef0800;
+
+/* derived names: a link of a list of these players (0xee8247) */
+struct PlayerLink00ef0800 {   /* derived name */
+    PlayerLink00ef0800 *next; /* +0x0 */
+    PlayerLink00ef0800 *prev; /* +0x8 */
+    Player00ef0800 *player;   /* +0x10 */
+};
 
 /* derived names: the player whose parameters FUN_00ef0050 sets and
  * FUN_00ef0280 ramps, and whose groups FUN_00eeaed0 steps. Its owner (the
@@ -221,7 +239,9 @@ struct Player00ef0800 {   /* derived name */
     Owner00edd500 *owner; /* +0x0 */
     u8 unknown8[0xa0 - 0x8];
     Object00efb0a0 *object; /* +0xa0 */
-    u8 unknownA8[0x410 - 0xa8];
+    u8 unknownA8[0x3f0 - 0xa8];
+    PlayerLink00ef0800 link; /* +0x3f0: taken off its list as it stops (FUN_00ee81b0) */
+    u8 unknown408[0x8];
     Evaluator00eeaed0 evaluator; /* +0x410 */
     float levels[8];             /* +0x458 */
     Frame00eeaed0 frames[4];     /* +0x478 */
@@ -268,5 +288,9 @@ struct Player00ef0800 {   /* derived name */
 
 void FUN_00ef0800(Player00ef0800 *player, u32 group, bool set);           /* derived name */
 void FUN_00ef0050(Player00ef0800 *player, int kind, u32 id, float value); /* derived name */
+
+/* derived name: a formatted line of a player's trace, after its owner's id
+ * (leaf_00eeb160.cpp) */
+void FUN_00eeb160(const Player00ef0800 *player, const char *format, ...);
 
 #endif

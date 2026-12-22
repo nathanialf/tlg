@@ -11,6 +11,8 @@ Object01382e60 Object016cd6e0::slot5(Object016b85e0 *node, void *second)
 {
     Object01382e60 result = slot6(node, second);
     if (inverted)
-        return Object01382e60(result.status == 0, result.unknown10, result.unknown8);
+        return Object01382e60(result.status == 0,
+                              Ref00503fb0<Object016b9108>(result.unknown10.get()),
+                              Ref00503fb0<Object016b9108>(result.unknown8.get()));
     return result;
 }

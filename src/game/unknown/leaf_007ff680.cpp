@@ -17,7 +17,8 @@ struct Object057c9390 { /* derived name: the object, seen from here */
 
 extern Object057c9390 *D_57c9390;
 
-// NONMATCHING: the two arrays of references at +0x330 and +0x348 emptied in line (clear(), cost 320 under the hint's 325); the base calls its copies FUN_008056c0 and FUN_00805800 (every one of the 18 copies of that body has two or more call sites: the clear() not inlined at stage 1 and inlined at the link only into a single site, a header-wide question; making clear() out of line changed 43 matched rows, round 804D)
+/* derived name: the first state again; the arrays' emptyings are the typed
+ * layer's, one function per class of reference (tlg_game_object016ae1c0.h) */
 void Object016ae1c0::FUN_007ff680() /* derived name */
 {
     Record057c9390_40 *record = D_57c9390->unknown40;
@@ -31,9 +32,9 @@ void Object016ae1c0::FUN_007ff680() /* derived name */
     FUN_00804c70();
     names378.clear(0);
     names390.clear(0);
+    unknown408 = 1;
     step320 = 0;
     unknown328 = 0;
-    unknown408 = 1;
     name26c = Name("reset");
     flags3c4 = 0;
     flags3c8 = 0;

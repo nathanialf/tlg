@@ -10,14 +10,15 @@ extern int D_57fd4a0;
 /* FUN_005b05b0: the bases made (the second in line, its own base first),
  * the own members empty, then the tables handed to the first base (the
  * first object binds their names) */
-// NONMATCHING: module probe (with leaf_0135c800, leaf_0135c520, leaf_0135d010, leaf_0135d360, leaf_01358c30,
-// leaf_0139e0d0) 136/515, size equal: the base loads 0x16cb1b0 once (`lea r12`) for both vptr stores at +0x190, the
-// two classes' identical vtables merged (vtables.derived `merges`); the placeholder virtual destructor of
-// Object016cb1a0 keeps them different. With the vtables identical (a throwaway probe) 411/515, first residual Object016abc58's:
-// `lea rdi, [rbx+0x720]` before the `vpxor` after the call of 0x135c800 (round 1138B)
+// NONMATCHING: one pair left: the two -1 quadwords at +0x1b18 are one vector in the
+// base (0x5b0f9d). They are parted in the constructor of Records005b0d3d's own
+// unit in both (the block at +0x1b00 takes the word at +0x1b10 only) and joined
+// at the link when both fall in one chunk of 16 stores: here they are the 191st
+// and 193rd. Part016abb00's second parted pair (+0x1870) moves them: a class of
+// its own for +0x1600..+0x185f, its constructor a call, would leave it whole.
 Object016abb00::Object016abb00(const Name &name)
-    : PaVariableExt(name), unknown1cb0(), unknown1cd0(0), unknown1ce0(), unknown1d00(), state1d04(),
-      value1d08(), unknown1d0c(), unknown1d10(3), unknown1d60(), unknown1e0c(), unknown1e30()
+    : PaVariableExt(name), unknown1cc0(), unknown1cd0(0), state1ce0(), unknown1d10(3),
+      unknown1d60(), unknown1e0c()
 {
     attachParameters(0, D_17a8330, 41, D_17a85c0, 103, &D_57fd4a0);
 }

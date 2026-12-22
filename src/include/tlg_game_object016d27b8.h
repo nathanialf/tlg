@@ -25,7 +25,7 @@ class Object016d27b8 : public Object016b9108 /* derived name */
   public:
     Object016d27b8(const Name &name) : Object016b9108(name), flags(0)
     {
-        FUN_013bbee0(D_5938c40->world, this);
+        FUN_013bbee0(D_5938c40->world.get(), this);
     }
 
     virtual ~Object016d27b8() {}

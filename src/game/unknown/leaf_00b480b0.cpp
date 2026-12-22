@@ -2,7 +2,18 @@
 #include <new>
 
 #include "tlg_game_creation.h"
+#include "tlg_game_object016a7650.h"
+#include "tlg_game_object016b1bc8.h"
 #include "tlg_game_object016b6208.h"
+
+/* derived name: in line in the creator: the object handed to the game's
+ * relocaters last (0xb4823d) */
+inline Object016b6208::Object016b6208(const Name &name)
+    : LinkedExt013b2e90(name), unknown60(0.0f, 0.0f, 0.0f, 1.0f), unknown70(0.0f, 0.0f, 0.0f, 1.0f),
+      unknown80(0)
+{
+    D_57c9390->relocaters()->add(this);
+}
 
 /* the record of the type "RBRelocateExt" (regs.txt: 0x5833b28), left for
  * the root's constructor (`mov rax, [0x5833b28]; mov [0x59458a8], rax` at

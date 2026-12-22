@@ -21,6 +21,12 @@ const Float3Data FLOAT3_LIMITS_90 = {-90.0f, 90.0f, 90.0f};
  * (FUN_003e7730 at 0x3e7852) */
 extern const Float4Data FLOAT4_ZERO;
 const Float4Data FLOAT4_ZERO = {0.0f, 0.0f, 0.0f, 0.0f};
+/* derived name: three zeros, copied float by float into the angles of
+ * FUN_013989c0's draw: the values reach the link as integers, whose lowest
+ * two merge (0x13989d1 stores 8 bytes at +0x0, then 4 at +0x8; three float
+ * stores give 4 then 8, docs/DECISIONS-2.md D113) */
+extern const Float3Data FLOAT3_ZERO;
+const Float3Data FLOAT3_ZERO = {0.0f, 0.0f, 0.0f};
 /* derived name: a zero vector with the 16-byte alignment, initialised by its
  * constructor (the link evaluates it and folds every copy: FUN_00afa2f0's
  * zero at +0xa0, a copy turned into a store of zero in place) */

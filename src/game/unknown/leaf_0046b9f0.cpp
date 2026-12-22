@@ -2,6 +2,7 @@
 #include "tlg_game_command003e4440.h"
 #include "tlg_game_component002a45c0.h"
 #include "tlg_game_object016b9108.h"
+#include "tlg_game_soldierkind.h"
 
 /* derived names: the script C function "SoldierMission_StartInterest"
  * (FUN_002212a0's registration, lea at 0x223312): reads its first argument as an object
@@ -49,15 +50,6 @@ struct Record057c9390 { /* derived name */
     Record057c9390_38 *unknown38; /* +0x38 */
 };
 
-/* derived names: the table at 0x57d6b00 of a value for each kind, ended by
- * kind 0 (leaf_004afdb0.cpp's) */
-struct KindValue004afdb0 /* derived name */
-{
-    int value;
-    int kind;
-};
-
-extern KindValue004afdb0 D_57d6b00[];
 extern Record057c9390 *D_57c9390;
 extern Type00503fb0 *D_57d4a68; /* derived name: the component's type */
 extern Type00503fb0 *D_5939080; /* derived name: the node's type */
@@ -75,15 +67,6 @@ static inline Object016b9108 *objectArgument(lua_State *state, int argument)
     ArgumentReader00c8c290 reader(state, argument);
     FUN_00c8c290(&reader, &object);
     return object;
-}
-
-/* derived name: the table's value for a kind, -1 for a kind it lacks */
-static inline int valueOfKind(int kind)
-{
-    for (const KindValue004afdb0 *entry = D_57d6b00; entry->kind != 0; ++entry)
-        if (entry->kind == kind)
-            return entry->value;
-    return -1;
 }
 
 int FUN_0046b9f0(lua_State *state) /* derived name */

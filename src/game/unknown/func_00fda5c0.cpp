@@ -10,6 +10,7 @@
 #include "tlg_game_frames013fb310.h"
 #include "tlg_game_rotation.h"
 #include "tlg_game_object016d4d28.h"
+#include "tlg_game_reachframe.h"
 
 /* derived names: FUN_00fda5c0 is this file's static initializer. It builds
  * the vector constants of tlg_game_vector.h into the file's own copies
@@ -22,10 +23,33 @@ extern const char D_15cb5e6[13];
 Name D_5acf490(D_15cb5dd, false);
 Name D_5acf494(D_15cb5e6, false);
 
+/* OPEN: declared, its body in leaf_013e71b0.cpp. The base calls the
+ * constructor below from the resize (0x13e72bd); with the resize's body made
+ * in this file, the constructor inlines into it. The addresses (0x13e5230,
+ * 0x13e71b0, 0x13e72e0) say that the base's copy was made in this file, so
+ * this declaration stands for a call the inliner kept, not for a known fact
+ * of the file (tlg_game_object016d4d28.h) */
+extern template void Array05943280<FrameSet00fda5c0>::resize(unsigned);
+
 /* FUN_013e72e0 */
 FrameSet00fda5c0::FrameSet00fda5c0()
 {
     frames.resize(2);
+}
+
+/* FUN_013e5230: FUN_013ef390's body (func_0101dcc0.cpp) with this file's VECTOR_W */
+Object016d4d28::Object016d4d28(unsigned count) : model(0), count(count)
+{
+    values10.resize(count);
+    sets28.resize(count);
+    frames40.resize(count);
+    values80.resize(count);
+    for (u8 key = 0; key < count; ++key) {
+        values10[key] = 0;
+        values80[key] = 0;
+        frames40[key].unknown0 = Float4A(0.0f, 0.0f, 0.0f, 0.0f);
+        frames40[key].resetSecond();
+    }
 }
 
 /* derived name: slot 5 of the vtable at 0x16d4ba0: each of the six bones
@@ -89,6 +113,64 @@ void FUN_013e5560(FramePoser013fccf0 *self, int count) /* derived name */
         self->sets.at(i).frames.resize(count);
 }
 
+void FUN_00fdaf50(Vector4Loop *out, const Float4A *target, const Float4A *vector, float x, float y,
+                  float z, float axisX, float axisY, float axisZ); /* derived name */
+
+/* derived name: the rotation of a frame aimed at a second frame's position
+ * and bent toward a third's, about the y axis of the frame's rotation
+ * (leaf_013fd250.cpp's without a side): the position read and the two
+ * others copied out whole before the axis is taken (0x13e5eb7..0x13e5ee8) */
+static inline Vector4Loop aim(const Frame016c1128 &from, const Frame016c1128 &target,
+                              const Frame016c1128 &bend) /* derived name */
+{
+    const float x = from.unknown0.x;
+    const float y = from.unknown0.y;
+    const float z = from.unknown0.z;
+    Float4A to;
+    _mm_store_ps(&to.x, _mm_load_ps(&target.unknown0.x));
+    Float4A toward;
+    _mm_store_ps(&toward.x, _mm_load_ps(&bend.unknown0.x));
+    const AxisValue01353470 axis = axisY(from.unknown10.xyzw);
+    Vector4Loop result;
+    FUN_00fdaf50(&result, &to, &toward, x, y, z, axis.x, axis.y, axis.z);
+    return result;
+}
+
+/* derived name: the distance between two positions */
+static inline float distance(const Float4A &a, const Float4A &b) /* derived name */
+{
+    return sqrtf(lengthSquared(a.x - b.x, a.y - b.y, a.z - b.z));
+}
+
+/* slot 4 of the class at 0x16d4be0: the keys posed, the reach between the
+ * second and the fourth, then the first frame the first key's, the second
+ * at the second key aimed at the fourth and bent toward the third, the
+ * third the fourth key's */
+void Object016d4be0::toWorld(int index)
+{
+    poseKeys(index);
+    reach = distance(frames40.at(3).unknown0, frames40.at(1).unknown0);
+    framesb0[0] = frames40.at(0);
+    framesb0[1].unknown0 = frames40.at(1).unknown0;
+    _mm_store_ps(&framesb0[1].unknown10.xyzw.x,
+                 _mm_load_ps(aim(frames40.at(1), frames40.at(3), frames40.at(2)).v));
+    framesb0[2] = frames40.at(3);
+}
+
+/* slot 4 of the class at 0x16d4c68: the same for the first and third keys,
+ * the second frame at the first key bent toward the second, then the third
+ * and fourth keys' frames */
+void Object016d4c68::toWorld(int index)
+{
+    poseKeys(index);
+    reach = distance(frames40.at(2).unknown0, frames40.at(0).unknown0);
+    framesb0[1].unknown0 = frames40.at(0).unknown0;
+    _mm_store_ps(&framesb0[1].unknown10.xyzw.x,
+                 _mm_load_ps(aim(frames40.at(0), frames40.at(2), frames40.at(1)).v));
+    framesb0[2] = frames40.at(2);
+    framesb0[3] = frames40.at(3);
+}
+
 /* derived names: the two bones' turns about an axis for their lengths (a,
  * b) and the distance to reach (c) (func_00f509e0.cpp) */
 int FUN_00f53f00(float a, float b, float c, const Float4 &axis, Float4A &first, Float4A &second);
@@ -116,6 +198,51 @@ void Object016d4c68::FUN_013e63b0()
     layKey(1);
     layKey(2);
     layKey(3);
+}
+
+/* derived name: a point held within the longest reach of a root: past 0.995 of
+ * it the distance is eased toward the whole, the point's w kept (in line in slot 5, 0x13e7e14..0x13e80a6) */
+inline void Object016d4c68::holdWithin(Float4A &point, const Float4A &root)
+{
+    const float x = point.x;
+    const float y = point.y;
+    const float z = point.z;
+    const float rootX = root.x;
+    const float rootY = root.y;
+    const float rootZ = root.z;
+    const float limit = longestReach * 0.995f;
+    const float distance = sqrtf(lengthSquared(rootX - x, rootY - y, rootZ - z));
+    if (distance > limit) {
+        const float held = softLimit01403bc0(distance, limit, longestReach);
+        const float offsetX = point.x - root.x;
+        const float offsetY = point.y - root.y;
+        const float offsetZ = point.z - root.z;
+        const float scale = held / distance;
+        point.x = offsetX * scale;
+        point.y = offsetY * scale;
+        point.z = offsetZ * scale;
+        const float placedX = root.x + point.x;
+        const float placedY = root.y + point.y;
+        const float placedZ = root.z + point.z;
+        point.x = placedX;
+        point.y = placedY;
+        point.z = placedZ;
+    }
+}
+
+/* slot 5 of the class at 0x16d4c68: the first frame at +0xb0 set to
+ * the target; the fourth taken under the third, the third set to the target
+ * with its position held within the longest reach of the second's, the second
+ * turned so that its x axis points at it, and the fourth placed under the
+ * third again */
+void Object016d4c68::reachTo(const Frame016c1128 &target)
+{
+    framesb0[0] = target;
+    takeUnder(framesb0[3], framesb0[2]);
+    framesb0[2] = target;
+    holdWithin(framesb0[2].unknown0, framesb0[1].unknown0);
+    aimAt(framesb0[1], framesb0[2].unknown0);
+    placeWhole(framesb0[3], framesb0[2], framesb0[3]);
 }
 
 /* derived names: the same for the three frames of the class at 0x16d4be0:
@@ -175,6 +302,11 @@ struct Entry00fd91a0 { /* derived name */
 
 struct Entries00fd91a0 { /* derived name */
     Entry00fd91a0 *entries;
+
+    const Entry00fd91a0 &at(int index) const /* derived name */
+    {
+        return entries[index];
+    }
 };
 
 struct Scale00fd91a0 { /* derived name */
@@ -206,6 +338,17 @@ struct Object00fd91a0 { /* derived name */
     float angle;          /* +0x190 */
 };
 
+/* derived name: a direction turned back by a rotation and handed back by
+ * value, as turned() (tlg_game_rotation.h) turns one: the copy in the helper's
+ * own local (-0x40, 0xfd9319..0xfd9331), read back through the pointer the
+ * call returns (`vmovups xmm0, [rax]`, 0xfd933a) */
+static inline Float4A turnedBack(const Rotation &rotation, const Float4 &vector)
+{
+    Float4A point(vector.x, vector.y, vector.z, vector.w);
+    const Float4A &moved = *FUN_0135b050(&rotation, &point);
+    return Float4A(moved[0], moved[1], moved[2], moved[3]);
+}
+
 /* derived names: the owner's speed (the length of its velocity, 10 or -10
  * times it by +0x9c) eased into the angle at +0x190 (FUN_00fdac40, held at 0
  * while the owner is stopped), the rotation at +0xc0 turned about y by it;
@@ -213,37 +356,29 @@ struct Object00fd91a0 { /* derived name */
  * entry's rotation, kept within the limits at +0x120 (turned back when
  * FUN_013e6c90 moved it); then the point at the rotation's x axis times the
  * distance from the origin at +0xb0, its move added to +0xf0 */
-// NONMATCHING: 727 bytes for 695, 62/156 single-unit (round 1495E: the one-call helper that gave
-// the base's 0x58 frame is gone, ruled a wrapper; written inline the frame differs from the 7th
-// instruction). Left: the frame; the turned vector's copy from FUN_0135b050's result is one
-// `vmovups` load and `vmovaps` store in the base (a 16-byte memcpy of an align-4 source), four
-// integer moves here (Float4A's lane-wise copy constructor, as leaf_00f530e0.cpp's start); and the
-// velocity's z loaded after the first two squares (base: three loads first).
 void FUN_00fd91a0(Object00fd91a0 *self) /* derived name */
 {
     Owner00fd91a0 *owner = self->owner;
     const Float4 &velocity = owner->velocity;
-    const float speed =
-        sqrtf(velocity.x * velocity.x + velocity.y * velocity.y + velocity.z * velocity.z);
-    const float sign = self->reverse != 0 ? 10.0f : -10.0f;
+    const float length = sqrtf(lengthSquared(velocity.x, velocity.y, velocity.z));
+    const float speed = (self->reverse != 0 ? 10.0f : -10.0f) * length;
     if (owner->stopped != 0)
         self->angle = 0.0f;
-    FUN_00fdac40(&self->angle, sign * speed, 8.0f, owner->clock->step);
+    FUN_00fdac40(&self->angle, speed, 8.0f, owner->clock->step);
     const float angle = self->angle * 0.017453292f;
     FUN_00fbd3b0(&self->rotation, sinf(angle), cosf(angle), 1);
 
     Float4 direction;
     setAxis(direction, axisX(self->rotation));
     Rotation turn;
-    FUN_013439c0(&turn.xyzw, &self->rotation70, &self->table->entries[self->index].rotation);
-    Float4A point(direction.x, direction.y, direction.z, direction.w);
-    Float4A turned = *FUN_0135b050(&turn, &point);
-    if (FUN_013e6c90(&turned, self->limits) == 1) {
-        FUN_0134b990(&turn.xyzw, &turned);
-        Vector4 back = VECTOR_W;
-        FUN_013d0100(reinterpret_cast<Float4A &>(back), &direction,
-                     reinterpret_cast<const Float4 &>(turned));
-        FUN_013cf1d0(&self->rotation, reinterpret_cast<const Float4A &>(back));
+    FUN_013439c0(&turn.xyzw, &self->rotation70, &self->table->at(self->index).rotation);
+    Float4A kept = turnedBack(turn, direction);
+    if (FUN_013e6c90(&kept, self->limits) == 1) {
+        FUN_0134b990(&turn.xyzw, &kept);
+        Float4A back;
+        _mm_store_ps(&back.x, VECTOR_W.v);
+        FUN_013d0100(back, &direction, kept.unaligned());
+        FUN_013cf1d0(&self->rotation, back);
     }
 
     const AxisValue01353470 forward = axisX(self->rotation);

@@ -6,7 +6,7 @@
  * position (applyClip013f9e20). */
 // NONMATCHING: 113/522 at 2012 bytes against 1884, as FUN_013f9e20 (leaf_013f9e20.cpp has the
 // mechanism)
-void FUN_0148b730(ClipOwner013f9e20 *owner, const int &mode, u64 key,
+void FUN_0148b730(ClipOwner0148b730 *owner, const int &mode, u64 key,
                   const ClipPosition013fa6f0 *position, float weight) /* derived name */
 {
     applyClip013f9e20(owner, mode, key, *position, weight);

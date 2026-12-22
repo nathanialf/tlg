@@ -35,6 +35,6 @@ void Object016ad548::slot14(Pose0077bac0 *pose)
             }
         }
     }
-    unknown3c = found;
-    unknown40 = found;
+    unknown24.unknown18 = found;
+    unknown24.unknown1c = found;
 }

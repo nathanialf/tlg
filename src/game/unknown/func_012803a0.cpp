@@ -1,5 +1,6 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_name.h"
+#include "tlg_game_object016c2da8.h"
 #include "tlg_game_vector.h"
 #include "tlg_libc.h"
 #include "tlg_game_rotation.h"
@@ -96,4 +97,32 @@ void FUN_012805f0(Float4A *out, const Float4 *from, const Float4 *to, float t) /
     out->set(a.x, a.y, a.z, a.w);
     FUN_0134b990(&reinterpret_cast<const Float4A &>(turn), out);
     out->set(length * out->x, length * out->y, length * out->z, out->w);
+}
+
+/* derived name: the name the object is made under */
+extern const char D_15c9ffc[17];
+
+/* derived name: the complete constructor (called by the creator
+ * FUN_01276d60): Object00c1b7f0's and the part's constructors inlined, the
+ * vptr, the fields after the part, the five arrays given their sizes, then
+ * the name set and the pointers after it cleared (FUN_00f6f220's form) */
+Object016c2da8::Object016c2da8(const Name &name)
+    : Object00c1b7f0(name), unknown194(), DisableFlag(0), _bank_max_angle(10.0f),
+      _axis_offset_y(0.58f), _bank_interp_lv(4.5f), _recover_interp_lv(7.0f), _enable_4dir_bank(0),
+      _disp_axis(1), _disp_pose(1), unknown3b0(0), unknown4d0(VECTOR_W.v), unknown4e0(VECTOR_W.v)
+{
+    frames410.resizeOwned(2);
+    frames428.resizeOwned(4);
+    frames440.resizeOwned(4);
+    values458.resizeOwned(4);
+    values470.resizeOwned(4);
+    unknown230 = false;
+    unknown234 = -1;
+    unknown238 = -1;
+    active23c = 0;
+    unknown240 = 0;
+    name22c = Name(D_15c9ffc, false);
+    registry = 0;
+    unknown260 = 0;
+    unknown268 = 0;
 }

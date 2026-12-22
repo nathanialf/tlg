@@ -425,8 +425,17 @@ class Member014068b0x1d0 : public Object014068b0 /* derived name: seven indices 
 
 class Member014068b0x170 : public Object014068b0 /* derived name: three indices */
 {
+  public:
+    /* FUN_01406b70 (func_010c30a0.cpp): how far the model's three
+     * rotations have turned from the rests, the largest of the three */
+    void measureTurn(); /* derived name */
+
   private:
-    u8 unknown68[0x170 - 0x68];
+    u8 unknown64[0xcc];
+    Float4A rests[3]; /* +0x130: a rotation for each index */
+    int turned160;    /* +0x160: whether the turn is over 18 degrees */
+    float share164;   /* +0x164: the turn's share of 45 degrees, 1 at most */
+    u8 unknown168[0x8];
 };
 
 class Member014068b0x260 : public Object014068b0 /* derived name: nine indices */
@@ -466,8 +475,17 @@ class Member0148c070x1d0 : public Object0148c070 /* derived name: seven indices 
 
 class Member0148c070x170 : public Object0148c070 /* derived name: three indices */
 {
+  public:
+    /* FUN_0148c330 (func_012cef10.cpp): how far the model's three
+     * rotations have turned from the rests, the largest of the three */
+    void measureTurn(); /* derived name */
+
   private:
-    u8 unknown68[0x170 - 0x68];
+    u8 unknown64[0xcc];
+    Float4A rests[3]; /* +0x130: a rotation for each index */
+    int turned160;    /* +0x160: whether the turn is over 18 degrees */
+    float share164;   /* +0x164: the turn's share of 45 degrees, 1 at most */
+    u8 unknown168[0x8];
 };
 
 class Member0148c070x260 : public Object0148c070 /* derived name: nine indices */

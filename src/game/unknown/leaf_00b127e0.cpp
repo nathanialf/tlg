@@ -1,21 +1,6 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_guide00b10ec0.h"
 #include "tlg_game_object016b4ce0.h"
-
-/* derived names: the handlers' objects of the guide's conditions (their
- * files' own; the clears do not read them) */
-struct Object00b100c0;
-struct Object00b10180;
-
-/* derived names: the clears of the flags of the guide's conditions, in
- * their own files (leaf_00b100a0.cpp, leaf_00b10160.cpp, leaf_00b10220.cpp,
- * leaf_00b10510.cpp, leaf_00b108b0.cpp), held in line at the link */
-void FUN_00b100b0(Object00b100c0 *);
-void FUN_00b10170(Object00b10180 *);
-void clearFlag58325eb();
-void clearFlags583260c();
-void FUN_00b108c0();
-void FUN_00b10c10();
-void FUN_00b10d40();
 
 /* derived name: not traced */
 void FUN_00b0fbc0();
@@ -36,13 +21,13 @@ void FUN_00b127e0(Object016b4ce0 *self, bool stopping)
     for (unsigned i = 0; i < self->arrays38.size(); ++i)
         self->arrays38.at(i).release();
     self->arrays38.release();
-    FUN_00b100b0(0);
-    FUN_00b10170(0);
+    clearFlag58325e9();
+    clearFlag58325ea();
     clearFlag58325eb();
     clearFlags583260c();
-    FUN_00b108c0();
-    FUN_00b10c10();
-    FUN_00b10d40();
+    clearFlag583262c();
+    clearFlags583265c();
+    clearFlags583266d();
     FUN_00b0fbc0();
     D_58325e8 = false;
     self->fadeB8.active = 0;

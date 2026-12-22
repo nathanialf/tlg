@@ -30,7 +30,6 @@ class Object016be490 : public Object016b93f8 /* derived name */
     Object016be490(); /* leaf_00e98f30.cpp */
     virtual ~Object016be490();
 
-    u8 unknown3d0[0x10];
     void *unknown3e0[7]; /* +0x3e0: null from the constructor; not traced */
     /* +0x418: the ray queries queued for the work (FUN_00ea1330 appends
      * one for each request, 0x60 bytes, the block 16-byte aligned) */

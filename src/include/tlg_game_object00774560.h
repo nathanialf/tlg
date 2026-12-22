@@ -16,6 +16,7 @@
 #include "tlg_simd.h"
 #include "tlg_game_object0136b4f0.h"
 #include "tlg_game_record0136a480.h"
+#include "tlg_game_rotationproduct.h"
 
 /* derived names: a three-float vector, added lane by lane into a new value
  * (0x77bb12 to 0x77bb52: the three loads of one operand and the three adds
@@ -71,11 +72,6 @@ inline Float4A operator+(const Vector0077bac0 &v, const Float4A &point)
 {
     return Float4A(v.x + point.x, v.y + point.y, v.z + point.z, point.w);
 }
-
-/* the product of two rotations, stored at `product` (the product's slot in
- * rdi, the two operands in rsi and rdx; the body leaves rax alone:
- * leaf_013439c0.cpp) */
-void FUN_013439c0(void *product, const void *first, const void *second); /* derived name */
 
 /* derived name: a point turned by a rotation, returned through the hidden
  * pointer as a whole point, its w the point's (0x1343bc3: `mov eax, [rsi+0xc]`,
@@ -536,6 +532,35 @@ struct Object0136b6f0 { /* derived name */
     AtomicRef0045c470<Object016b9108> ref100;
 };
 
+/* derived names: the block at +0x24 of Object00774560, 0x40 bytes the
+ * constructor clears whole before anything else (0x77438c, 0x774391: a
+ * value-initialised member, the names' zeros after it) and slot 6 clears
+ * whole again (FUN_00774760), with the ints the overrides set after it */
+struct Block00774760 { /* derived name */
+    /* +0x24: whether FUN_00774c00 found its member last time */
+    int unknown0;
+    int unknown4; /* +0x28 */
+    int unknown8; /* +0x2c */
+    int unknownc; /* +0x30 */
+    u8 unknown10[0x4];
+    int unknown14; /* +0x38 */
+    /* +0x3c, +0x40: both set by Object016ad548's slot 14 (FUN_00790150) to
+     * whether the pose's group holds a member of this object's name; +0x3c
+     * by Object016ad6d8's (FUN_007950a0) to the body's int at +0x1b0c */
+    int unknown18;
+    int unknown1c;
+    /* +0x44: 1 when slot 20 queued a request (FUN_00774950; FUN_00762d20
+     * sets and clears it) */
+    int requested;
+    int unknown24; /* +0x48 */
+    int unknown28; /* +0x4c */
+    int unknown2c; /* +0x50 */
+    int unknown30; /* +0x54 */
+    int unknown34; /* +0x58 */
+    u8 unknown38[0x4];
+    int unknown3c; /* +0x60 */
+};
+
 /* derived names: the class whose vtable is at 0x16acd78
  * (config/vtables.derived.base.txt, stored by FUN_00774370 and its two
  * destructors), derived from Object016b9108: its slots 2 to 4 are the
@@ -627,17 +652,7 @@ class Object00774560 : public Object016b9108 /* derived name */
         unknown68->rotation = unknown68->unknown13e0;
     }
 
-    int unknown24; /* +0x24: whether FUN_00774c00 found its member last time */
-    u8 unknown28[0x14];
-    /* +0x3c, +0x40: both set by Object016ad548's slot 14 (FUN_00790150) to
-     * whether the pose's group holds a member of this object's name; +0x3c
-     * by Object016ad6d8's (FUN_007950a0) to the body's int at +0x1b0c */
-    int unknown3c;
-    int unknown40;
-    /* +0x44: zero from the constructor; 1 when slot 20 queued a request
-     * (FUN_00774950; FUN_00762d20 sets and clears it) */
-    int requested;
-    u8 unknown48[0x1c]; /* +0x48: zero from the constructor */
+    Block00774760 unknown24; /* +0x24 */
     u8 unknown64[0x4];
     Body0077bac0 *unknown68;   /* +0x68 */
     Object0136b6f0 *unknown70; /* +0x70 */

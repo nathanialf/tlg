@@ -8,13 +8,13 @@
  * was given. */
 void FUN_009694b0(Object009690d0 *self, Value009690d0 *value, int index) /* derived name */
 {
-    Target009690d0 *target = self->target;
+    Object016b91f0 *target = self->target;
     if (target) {
-        if (index < target->slots230.size()) {
+        if (index < target->array230.size()) {
             if (value)
-                target->slots230.at(index).set(value);
+                target->array230.at(index).set(value);
             else
-                target->slots230.at(index).set(target->default78);
+                target->array230.at(index).set(target->reference78.get());
         }
         self->unknown70 = index != 0 || value != 0;
     }

@@ -18,6 +18,15 @@
 
 class Counted00c14bc0;
 
+/* derived names: the three words after a record's lists, a member of its own:
+ * FUN_00b3d320 clears them last to first (0xb3d3f2 to 0xb3d402), no two of
+ * the stores merged, as the parts of a nested member are not */
+struct Cursor016cf9f8 {
+    int unknown0;
+    int unknown4;
+    unsigned start; /* +0x8: where FUN_013939a0 starts in the other variant's list */
+};
+
 /* One of the 64-byte records the object at +0x20 keeps: the index lists of
  * its variants, the one at the holder's +0x10 chosen (FUN_01399e90: `lea
  * r8, [rcx+rcx*2]; mov ecx, [rdi+r8*8+8]`); how many and the rest not
@@ -35,10 +44,7 @@ struct Record016cf9f8 /* derived name */
     }
 
     Array05943280<unsigned> lists[2]; /* +0x0 */
-    int unknown30;                    /* +0x30: cleared by FUN_00b3d320 */
-    int unknown34;                    /* +0x34: cleared by FUN_00b3d320 */
-    /* +0x38: where FUN_013939a0 starts in the other variant's list */
-    unsigned start;
+    Cursor016cf9f8 cursor;            /* +0x30 */
     u8 unknown3c[4];
 };
 
@@ -122,6 +128,31 @@ struct Records016cf9f8 : Counted00c14bc0 /* derived name */
     const Array05943280<unsigned> &list(int record) const /* derived name */
     {
         return records.at(record).list(variant);
+    }
+
+    /* the source entries cleared and chained into one free list, every
+     * record's lists emptied (FUN_00b3d320) */
+    void reset() /* derived name */
+    {
+        if (stride == 0)
+            return;
+        Entry0137c090 *entries = table->source;
+        const unsigned size = stride * sizeof(Entry0137c090);
+        memset(entries, 0, size);
+        const unsigned last = stride - 1;
+        for (unsigned i = 0; i < last; ++i)
+            entries[i].next = i + 1;
+        entries[last].next = -1;
+        freeRecord = 0;
+        const unsigned count = records.size();
+        if (count == 0)
+            return;
+        for (unsigned i = 0; i < count; ++i) {
+            Record016cf9f8 &record = records.at(i);
+            record.lists[0].removeAll();
+            record.lists[1].removeAll();
+            record.cursor.unknown0 = record.cursor.unknown4 = record.cursor.start = 0;
+        }
     }
 
     unsigned stride;      /* +0xc: the items of one level (FUN_01395e80, FUN_01396060) */
@@ -415,11 +446,24 @@ class Object016cfb98 /* derived name */
     void FUN_0139b070(float *buffer, int, int record);
     /* Slot 8 of the primary vtable (its pointer at 0x16cfbe8). */
     void simulate(float dt); /* derived name */
+    /* Slot 14 of the primary vtable (its pointer at 0x16cfc18): the entries
+     * drawn anew by the kind at +0x94; the override of the one slot of the
+     * base at +0x40 (its thunk 0x1397c00 holds this body inlined). */
+    void scatter(); /* derived name */
     /* One step of the bodies of two points and a third velocity by the kind
      * at +0x94 (FUN_00b425b0, FUN_00b427d0, FUN_00b429f0, FUN_00b42c10). */
     template <int Kind> void step(float dt, float steps); /* derived name */
 
   private:
+    /* derived name: a draw of one entry from the ranges (FUN_0139a520 and its
+     * three copies) */
+    typedef void (*Draw)(const Object016cfb98 *object, Entry016cfb98 *entry);
+
+    /* every entry the other variant's list of each record names, from the
+     * record's start on, given to the draw (leaf_0139a520.cpp, in line in
+     * scatter() and its thunk) */
+    void scatterEach(Draw draw); /* derived name */
+
     int active;      /* +0x60: simulate does nothing while it is zero */
     unsigned offset; /* +0x64: where the records FUN_0139b070 writes start, in floats */
     unsigned stride; /* +0x68: the floats from one record to the next */

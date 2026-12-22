@@ -438,6 +438,11 @@ struct Owner583950 {
         return cursor.selectState(node);
     }
 
+    /* selectState's byte, 0 for a node not in the list (node_state.cpp): the
+     * link inlines it at FUN_0059a680 and the executable keeps no copy.
+     * derived name */
+    u8 stateOf(void *node);
+
     /* clears the state byte of a node of the list, the current node put
      * back after it; nothing is stored for a node not in the list
      * (FUN_00584700, FUN_00584070). derived name */
@@ -805,23 +810,20 @@ struct alignas(16) Value583950 {
     float lanes[4];
 };
 
+struct FrameOwnerBase583950;
+
 /* An owner with a current value ('XFIT', built by FUN_00588200 from an
- * 'XAIT' owner's +0x158): the handlers of the tables at +0x42a0 and +0x44a0
+ * 'XAIT' owner's +0x158), as far as FUN_00c0e250 and FUN_00c0ec50 build it
+ * from an 'XAIT' owner without the machine at +0x1b0: 0x120 bytes on their
+ * stacks (the owner at -0x550 under the table at -0x430), where FUN_00588200
+ * and FUN_005890d0 have 0x130 (-0x560). The handlers of the tables at +0x42a0 and +0x44a0
  * of FUN_00525530's object (the value at +0xf0 read by its type at +0x100:
  * 0 an int, 4 a float, 7 three floats, FUN_0058fc10). derived name */
-struct ValueOwner583950 : Owner583950 {
+struct ValueOwnerBase583950 : Owner583950 {
     /* an owner built from an 'XAIT' one, to walk its nodes with the given
-     * handlers (FUN_00588200, FUN_005890d0). derived name */
-    inline ValueOwner583950(const FrameOwner583950 &builder, Handler583950 *table, int depth);
-
-    /* runs a node's conditions in the node's mode under an 'XAIT' owner
-     * built back from this one, which lives for the run only: the node's
-     * mode, conditions and their count are read after the owner is built
-     * (0x5939f1, 0x59403c), and FUN_005938b0 keeps the value it saves
-     * after the run in the owner's place on its stack (-0x210). Two
-     * sites, FUN_005938b0 and FUN_00593e30, whose nodes hold the three at
-     * different places. Defined below the 'XAIT' owner. derived name */
-    template <class Node> inline int runConditions(const Node *node) const;
+     * handlers. derived name */
+    inline ValueOwnerBase583950(const FrameOwnerBase583950 &builder, Handler583950 *table,
+                                int depth);
 
     union {
         int intValue;
@@ -835,8 +837,26 @@ struct ValueOwner583950 : Owner583950 {
     void *unknown108;                /* +0x108: the 'XAIT' builder's +0x100 */
     Array05943280<Name> *unknown110; /* +0x110: the 'XAIT' builder's +0x120 */
     int unknown118;                  /* +0x118: 0 when built */
-    int depth;        /* +0x11c: the count the builder's node value keeps (derived name) */
-    void *unknown120; /* +0x120: the 'XAIT' builder's +0x180 */
+    int depth; /* +0x11c: the count the builder's node value keeps (derived name) */
+};
+
+/* The same owner with the two pointers of a builder that has the machine
+ * (FUN_00588200, FUN_005890d0). derived name */
+struct ValueOwner583950 : ValueOwnerBase583950 {
+    /* an owner built from an 'XAIT' one, to walk its nodes with the given
+     * handlers (FUN_00588200, FUN_005890d0). derived name */
+    inline ValueOwner583950(const FrameOwner583950 &builder, Handler583950 *table, int depth);
+
+    /* runs a node's conditions in the node's mode under an 'XAIT' owner
+     * built back from this one, which lives for the run only: the node's
+     * mode, conditions and their count are read after the owner is built
+     * (0x5939f1, 0x59403c), and FUN_005938b0 keeps the value it saves
+     * after the run in the owner's place on its stack (-0x210). Two
+     * sites, FUN_005938b0 and FUN_00593e30, whose nodes hold the three at
+     * different places. Defined below the 'XAIT' owner. derived name */
+    template <class Node> inline int runConditions(const Node *node) const;
+
+    void *unknown120;            /* +0x120: the 'XAIT' builder's +0x180 */
     Machine005888f0 *unknown128; /* +0x128: the 'XAIT' builder's +0x1b0 */
 };
 
@@ -980,8 +1000,8 @@ static_assert(sizeof(FrameOwnerBase583950) == 0x190,
 static_assert(sizeof(SecondCursorOwner583950) == 0x1a0,
               "SecondCursorOwner583950: 0x1a0 bytes on FUN_00aeffb0's stack");
 
-inline ValueOwner583950::ValueOwner583950(const FrameOwner583950 &builder, Handler583950 *table,
-                                          int depth_)
+inline ValueOwnerBase583950::ValueOwnerBase583950(const FrameOwnerBase583950 &builder,
+                                                  Handler583950 *table, int depth_)
     : Owner583950(fourCharCode('X', 'F', 'I', 'T'), fourCharCode('X', 'A', 'I', 'T'),
                   builder.cursor.list, builder.unknown18, table, builder.unknown28),
       unknown118(0), depth(depth_)
@@ -989,6 +1009,15 @@ inline ValueOwner583950::ValueOwner583950(const FrameOwner583950 &builder, Handl
     timeStep = builder.timeStep;
     unknown108 = builder.unknown100;
     unknown110 = builder.unknown120;
+}
+
+static_assert(sizeof(ValueOwnerBase583950) == 0x120,
+              "ValueOwnerBase583950: 0x120 bytes on FUN_00c0e250's stack");
+
+inline ValueOwner583950::ValueOwner583950(const FrameOwner583950 &builder, Handler583950 *table,
+                                          int depth_)
+    : ValueOwnerBase583950(builder, table, depth_)
+{
     unknown120 = builder.unknown180;
     unknown128 = builder.unknown1b0;
 }

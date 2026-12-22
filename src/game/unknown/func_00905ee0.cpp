@@ -16,17 +16,13 @@
 extern const Type00503fb0 *D_581b798; /* derived name */
 extern Type00503fb0 *D_5948180;       /* derived name */
 
-// NONMATCHING: the reader count's exits: the base leaves the component search
-// through one `lock dec dword [r14+0x30]` block (its address formed again
-// after `lea rdi, [r14+0x30]` for FUN_01331c10) with the found component
-// tested after it; this build keeps the address in r15 and threads the null
-// result through a decrement of its own on each exit (the brief's class of
-// the count's address formed twice); 17/140, 492 bytes against 508. The
-// same in FUN_009060e0.
+// NONMATCHING: 508 bytes as the base, 118 of 139 by an aligned diff (round 2164B): component()
+// drops the reader count as the base does. Left: two registers exchanged (the base keeps the
+// array in r13 and the component in r15). The same in FUN_009060e0.
 void FUN_00905ee0(Array05943280<Object01343880 *> *found, Object016b85e0 *node) /* derived name */
 {
     if (node) {
-        if (Object01343880 *component = node->findComponent(D_581b798))
+        if (Object01343880 *component = node->component(D_581b798))
             found->push(component);
     }
     for (Ref00503fb0<Object016b9108> *child = node->children.begin(),
@@ -40,7 +36,7 @@ void FUN_00905ee0(Array05943280<Object01343880 *> *found, Object016b85e0 *node) 
 void FUN_009060e0(Array05943280<Object01343880 *> *found, Object016b85e0 *node) /* derived name */
 {
     if (node) {
-        if (Object01343880 *component = node->findComponent(D_5948180))
+        if (Object01343880 *component = node->component(D_5948180))
             found->push(component);
     }
     for (Ref00503fb0<Object016b9108> *child = node->children.begin(),

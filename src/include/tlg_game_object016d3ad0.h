@@ -5,9 +5,11 @@
 #define TLG_GAME_OBJECT016D3AD0_H
 
 #include "tlg_game_array01343a80.h"
+#include "tlg_game_fade013e7030.h"
 #include "tlg_game_fade013d2490.h"
 #include "tlg_game_name.h"
-#include "tlg_game_record00217500.h"
+#include "tlg_game_rotationproduct.h" /* FUN_013439c0 */
+#include "tlg_math.h"
 #include "tlg_simd.h"
 #include "tlg_types.h"
 
@@ -45,46 +47,89 @@ class Object016d3ad0 /* derived name */
      * when it has run), not written */
     int FUN_013d4aa0(); /* derived name */
 
+    /* the sine ease of the owner's length times the level, times the word
+     * the state points at and its own factor, as the large update has it;
+     * none while either is under 1e-9 (0xf6a00e to 0xf6a118) */
+    float weight() const /* derived name */
+    {
+        if (level < 1e-9f || owner->length < 1e-9f)
+            return 0.0f;
+        const float t = owner->length * level;
+        const float eased = t < 0.5f ? fade013e7030::easeInSine(t * 2.0f) * 0.5f
+                                     : fade013e7030::easeOutSine((t - 0.5f) * 2.0f) * 0.5f + 0.5f;
+        return eased * *unknown50 * unknown60;
+    }
+
     FadeModel013d4610 *model;                 /* +0x8 */
     FadeOwner013d2490 *owner;                 /* +0x10 */
     Array01343a80<FadeEntry00f6d1a0> entries; /* +0x18 */
     Name unknown30;                           /* +0x30 */
     u8 unknown34[0x1c];
-    void *unknown50; /* +0x50: the model's address plus 0x1c4 (the constructor) */
-    int state;       /* +0x58: 1 fading in, 2 full, 3 fading out, 0 off */
-    float level;     /* +0x5c */
-    u32 unknown60;
-    float fadeIn;  /* +0x64: the fade-in's length */
-    float fadeOut; /* +0x68: the fade-out's length */
-    int unknown6c; /* +0x6c: cleared by the update */
+    const float *unknown50; /* +0x50: the model's +0x1c4 (the constructor) */
+    int state;              /* +0x58: 1 fading in, 2 full, 3 fading out, 0 off */
+    float level;            /* +0x5c */
+    float unknown60;        /* +0x60: a factor of the weight */
+    float fadeIn;           /* +0x64: the fade-in's length */
+    float fadeOut;          /* +0x68: the fade-out's length */
+    int unknown6c;          /* +0x6c: cleared by the update */
+};
+
+/* derived names: a vector of the records below: four floats copied whole by
+ * its own copy constructor (one aligned 16-byte move each in FUN_00f691a0,
+ * 0xf69293; where the copy stays in registers its lanes are read one by one,
+ * FUN_00f68e60 at 0xf68f57), so a class holding it copies it on its own */
+struct Vector00f691a0 { /* derived name */
+
+    Vector00f691a0(float x, float y, float z, float w) : lanes(x, y, z, w) {}
+
+    Vector00f691a0(const Vector00f691a0 &other)
+    {
+        lanes = other.lanes;
+    }
+
+    Float4A lanes;
+};
+
+/* derived names: the second half of the record below: a rotation, made the
+ * unit's VECTOR_W (copied lane by lane: two 64-bit loads and four 32-bit
+ * stores), then three ints made zero. The three stay three stores
+ * (0xf69269, 0xf69273, 0xf6927d): the code generator's merge of them walks
+ * back over the rotation's lanes only when the lanes and the ints are
+ * addressed from one object, so the four are one struct at +0x10 */
+struct Turn00f691a0 { /* derived name */
+
+    Turn00f691a0()
+        : rotation(lane(VECTOR_W.v, 0), lane(VECTOR_W.v, 1), lane(VECTOR_W.v, 2),
+                   lane(VECTOR_W.v, 3)),
+          unknown10(0), unknown14(0), unknown18(0)
+    {
+    }
+
+    /* derived name: another rotation followed by this one, the address
+     * handed on being the record half's own, the one the copy was stored
+     * through (`lea rdx` once in the first block, 0xf69297) */
+    void after(const Float4A &first, Float4A *result) const
+    {
+        FUN_013439c0(result, &first, &rotation.lanes);
+    }
+
+    Vector00f691a0 rotation; /* +0x0 */
+    int unknown10;           /* +0x10 */
+    int unknown14;           /* +0x14 */
+    int unknown18;           /* +0x18 */
 };
 
 /* derived names: a record of the table at +0x128 of Object016ca148, 0x2c
- * bytes of data: a position, a rotation and three ints, made zero, the
- * unit's VECTOR_W (copied lane by lane: two 64-bit loads and four 32-bit
- * stores) and zeros (the static fallback of the slot-4 overrides,
- * FUN_00f691a0 and its siblings). The two vectors copy themselves through
- * their own constructors: a copy of the record is one aligned 16-byte move
- * for each, then the three ints as one 12-byte copy (0xf69293..0xf692b4; a
- * record copied whole is two overlapping 32-byte moves, and a rotation
- * copied with the ints an overlapping pair of 16-byte moves, round 2058S) */
+ * bytes of data: a position, made zero, and the half above (the static
+ * fallback of the slot-4 overrides, FUN_00f691a0 and its siblings). A copy
+ * is one aligned 16-byte move for each vector, then the three ints as one
+ * 12-byte copy (0xf69293..0xf692b4) */
 struct Record00f691a0 { /* derived name */
 
-    Record00f691a0()
-    {
-        position.set(0.0f, 0.0f, 0.0f, 0.0f);
-        rotation.set(lane(VECTOR_W.v, 0), lane(VECTOR_W.v, 1), lane(VECTOR_W.v, 2),
-                     lane(VECTOR_W.v, 3));
-        unknown20 = 0;
-        unknown24 = 0;
-        unknown28 = 0;
-    }
+    Record00f691a0() : position(0.0f, 0.0f, 0.0f, 0.0f) {}
 
-    Vector00217500 position; /* +0x0 */
-    Vector00217500 rotation; /* +0x10 */
-    int unknown20;           /* +0x20 */
-    int unknown24;           /* +0x24 */
-    int unknown28;           /* +0x28 */
+    Vector00f691a0 position; /* +0x0 */
+    Turn00f691a0 turn;       /* +0x10 */
 };
 
 /* derived names: an entry of that table, 0x70 bytes: its kind at +0x0 (the

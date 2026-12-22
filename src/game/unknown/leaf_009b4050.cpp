@@ -35,13 +35,17 @@ Object01382e60 Object016b1808::slot6(Object016b85e0 *node, void *second)
             static_cast<Object016cd698 *>(references40.at(i).get())->slot5(node, second);
         if (mode == 1) {
             if (result.status)
-                return Object01382e60(1, held28, held30);
+                return Object01382e60(1, Ref00503fb0<Object016b9108>(held28.get()),
+                                      Ref00503fb0<Object016b9108>(held30.get()));
         } else if (mode == 0) {
             if (!result.status)
-                return Object01382e60(0, held30, held28);
+                return Object01382e60(0, Ref00503fb0<Object016b9108>(held30.get()),
+                                      Ref00503fb0<Object016b9108>(held28.get()));
         }
     }
     if (mode == 1)
-        return Object01382e60(0, held30, held28);
-    return Object01382e60(1, held28, held30);
+        return Object01382e60(0, Ref00503fb0<Object016b9108>(held30.get()),
+                              Ref00503fb0<Object016b9108>(held28.get()));
+    return Object01382e60(1, Ref00503fb0<Object016b9108>(held28.get()),
+                          Ref00503fb0<Object016b9108>(held30.get()));
 }

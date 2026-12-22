@@ -9,17 +9,16 @@ extern template void Array05943280<Ref00503fb0<Object016b9108>>::clear(unsigned)
  * arrays at +0x78 and +0x90 emptied (FUN_00a837b0) and the one at +0x138
  * emptied with no room kept; the members' destructors and the base's
  * follow */
-// NONMATCHING: the base calls the three empties (0xa837b0 twice, 0x138c8d0 with 0) and the references'
-// array destructor five times (0x134f620). With the arrays at +0x78 and +0x90 on the typed layer (round
-// 1761E) their empties are the calls of 0xa837b0; in a module of this unit with leaf_00a837b0,
-// leaf_0134f620, func_00c14bc0, leaf_00d66e30 and leaf_00ebf3f0 the destructor is 1219 bytes against
-// 1118 (50/293, first difference at instruction 8): not compared further.
 Object016b2468::~Object016b2468()
 {
-    delete[] entriesa8;
-    entriesa8 = 0;
-    delete[] blockb0;
-    blockb0 = 0;
+    if (entriesa8) {
+        delete[] entriesa8;
+        entriesa8 = 0;
+    }
+    if (blockb0) {
+        delete[] blockb0;
+        blockb0 = 0;
+    }
     references78.clear();
     references90.clear();
     references138.Object0134f620::clear(0);

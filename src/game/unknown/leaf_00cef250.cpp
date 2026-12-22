@@ -1,6 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
-#include "tlg_types.h"
-#include "tlg_game_listslot.h"
+#include "tlg_game_object00cef230.h"
 
 /* derived names: returns whether the unsigned 32-bit value at +0xc of its
  * argument is at least the one at +0x30 of the object, as an int (setae,
@@ -9,18 +8,8 @@
  * vtable at 0x16be768 (its pointer at 0x16be7a8), the vtable stored by
  * FUN_00eadb60; slot 17 of the vtable at 0x16d3578 (its pointer at 0x16d3610),
  * the vtable stored by FUN_00e9a5f0 FUN_00ea53a0 FUN_00ea5be0. FUN_00cef250,
- * FUN_00cef260 and FUN_00cef270 (slots 6 to 8) have the same body. Class,
- * argument and method unknown. */
-class Object00cef230 /* derived name */
-{
-  public:
-    virtual ~Object00cef230();
-
-    ListLink<Object00cef230> slot; /* +0x8 */
-    u8 unknown18[0x30 - 0x18];
-    u32 unknown30;
-};
-
+ * FUN_00cef260 and FUN_00cef270 (slots 6 to 8) have the same body. The
+ * class is tlg_game_object00cef230.h's. */
 struct
     Argument00cef250 { /* derived name: the argument of FUN_00cef250, FUN_00cef260 and FUN_00cef270 */
     u8 unknown0[0xc];

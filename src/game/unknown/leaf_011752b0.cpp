@@ -6,10 +6,10 @@
  * v with its component along the unit normal (nx, ny, nz) removed, the fourth
  * word copied, written through out; one helper per unit, called from its own
  * neighbourhood. */
-NOINLINE void FUN_011752b0(Float4 &out, const Float4 &v, float nx, float ny,
+NOINLINE void FUN_011752b0(Float4A &out, const Float4A &v, float nx, float ny,
                            float nz) /* derived name */
 {
-    Float4 r(v);
+    Float4A r(v);
     const float d = v.x * nx + v.y * ny + v.z * nz;
     r.x = v.x - d * nx;
     r.y = v.y - d * ny;

@@ -92,15 +92,6 @@ struct Grid0033b1d0 {                  /* derived name */
  * caller forces it, the grid takes the found box, recentred in height on
  * the owner's position, and its cells are made again when there is no room
  * for size * size of them. Called three times by FUN_0033cb50. */
-// NONMATCHING: 128/129, 539 bytes for 539 (round 1531B, four compiles): the base adds the high
-// end's y as `vaddss xmm1, xmm1(high), xmm2(offset)`, the build `xmm2, xmm1` (the low end's add is
-// the base's). A fast-math fadd is ordered by Reassociate's ranks (docs/COOKBOOK.md 36945): the
-// high y reloaded after the low y's store must outrank the offset, so one more load or call lies
-// between the centre's loads and that reload in the base. Written `offset + high` it is unchanged.
-// Round 1651E (one compile): the ranks in the block are low.y 1, high.y 2, position.y 3, the sum
-// 3, the product 4, the offset 5, the high y's reload 4: ONE more load or call between
-// position.y's load and the reload makes 5 against 5. Excluded by bytes: both ends moved by a
-// vector (0, offset, 0) lane by lane: the x, z and w lanes are stored back (38/139, 571 bytes).
 void FUN_0033b1d0(Grid0033b1d0 *self, Owner0033b1d0 *owner,
                   const Setup0033b1d0 *setup) /* derived name */
 {
@@ -131,13 +122,15 @@ void FUN_0033b1d0(Grid0033b1d0 *self, Owner0033b1d0 *owner,
     self->size = size;
     self->low = request.low;
     self->high = request.high;
-    const float offset = owner->position.y - (self->low.y + self->high.y) * 0.5f;
+    const float centre = (self->low.y + self->high.y) * 0.5f;
+    const float offset = owner->position.y - centre;
+    const int found = request.id != 0;
     self->low.y += offset;
     self->high.y += offset;
     self->unknown38 = 0;
     self->unknown40 = 0;
     self->unknown44 = 0;
-    self->found = id != 0;
+    self->found = found;
     const unsigned count = size * size;
     self->count = count;
     if (count > self->cells.reserved())

@@ -7,25 +7,33 @@
 extern u32 D_594996c;
 extern u32 D_5949970;
 
+/* derived name: whether the node is in the list, and its index */
+static inline bool findNode(const NodeList583950 *list, const Node583950 *node, unsigned *index)
+{
+    for (unsigned i = 0; i < list->count; ++i) {
+        if (list->items[i] == node) {
+            *index = i;
+            return true;
+        }
+    }
+    return false;
+}
+
 /* derived name: the two words a node's list holds for it written into the
  * owner's property table (+0x100), at the slots named D_594996c and D_5949970 */
-// NONMATCHING: 295 bytes against the base's 327 (round 1027E, 1 compile): two classes. (1) The map's
-// `i != 0 && i < count` test on the found index is kept in the base (`cmp ecx, -1; je; lea eax, [rcx+1];
-// cmp eax, r8d; jae`, LSR's IV i-1) and folded here (the loop's own `i < count` dominates the inlined find's
-// found block before rotation): the base's found index likely leaves the loop through a phi first. (2) After
-// each property store the base reloads only the table's count, not the cursor's index or table (this build
-// reloads all three): the stored word's type aliases the count and not the index. Round 1404D: written
-// on the thunk header's owner and list (FUN_00c10330's call), the same 10/100 and 295 bytes.
+// NONMATCHING: 98 instructions against 100, 295 bytes against 327 in a mini with leaf_0139eae0.cpp (round
+// 2172B). The search is an inline function (its loop is rotated before it is taken in line, so the index's
+// test against the count in valueAt stays, 0x11d56), and with FUN_0139e980 in the module the table's count
+// alone is read again after a store. Left: the search's counter is the index less one in the base
+// (`mov ecx, -1; lea eax, [rcx + 1]`, LoopStrengthReduce's choice); the table's keys are loaded before the wanted key,
+// its data before the stored word (references for both in the cursor's members changed nothing).
 void FUN_00c11cf0(FrameOwnerBase583950 *self, Node583950 *node,
                   NodeList583950 *list) /* derived name */
 {
-    const u32 *values = 0;
-    for (unsigned i = 0; i < list->count; ++i) {
-        if (list->items[i] == node) {
-            values = reinterpret_cast<const u32 *>(list->valueAt(i));
-            break;
-        }
-    }
+    unsigned index;
+    if (!findNode(list, node, &index))
+        return;
+    const u32 *values = reinterpret_cast<const u32 *>(list->valueAt(index));
     if (!values)
         return;
     PropertyCursor0139e980 cursor;

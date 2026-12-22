@@ -72,8 +72,7 @@ int FUN_0046fb90(lua_State *state) /* derived name */
     Object016b9108 *object = objectArgument(state);
     if (object && object->isKindOf(D_5939080)) {
         Soldier0046fb90 *soldier = static_cast<Soldier0046fb90 *>(object);
-        HashedString string;
-        FUN_00e81bd0(&string, state, 2);
+        HashedString string(state, 2);
         Name name(string);
         FUN_00a92c30(D_57c9390->world->kickJudge, &soldier->name, &name, true);
     }

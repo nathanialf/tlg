@@ -9,8 +9,8 @@
  * setnvalue */
 int numberConstant(Object016bb0c0 *self, float number)
 {
-    Constant016bb0c0 constant;
-    constant.number = number;
+    HksObject constant;
+    constant.value.number = number;
     constant.type = 3;
     return FUN_00da9130(self, &constant);
 }
@@ -18,8 +18,8 @@ int numberConstant(Object016bb0c0 *self, float number)
 /* derived name: as setsvalue */
 int stringConstant(Object016bb0c0 *self, void *string)
 {
-    Constant016bb0c0 constant;
-    constant.object = string;
+    HksObject constant;
+    constant.value.pointer = string;
     constant.type = 4;
     return FUN_00da9130(self, &constant);
 }

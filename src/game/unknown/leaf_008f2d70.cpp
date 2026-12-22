@@ -30,8 +30,8 @@ void Object016b0788::FUN_008f2d70(const Float4A *position)
         width = float(unknown54);
         height = float(unknown58);
     } else {
-        width = tessellation[0] < 1.0f ? 1.0f : tessellation[0];
-        height = tessellation[1] < 1.0f ? 1.0f : tessellation[1];
+        width = tessellation.x < 1.0f ? 1.0f : tessellation.x;
+        height = tessellation.y < 1.0f ? 1.0f : tessellation.y;
     }
     float cellSize = gridSpace > 0.001f ? gridSpace : 0.001f;
     width *= cellSize;

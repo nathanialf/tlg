@@ -24,7 +24,7 @@ void Object016acb20::slot14(Pose0077bac0 *)
         if (unknown100.unknown8)
             unknown100.FUN_00216780();
         goHome();
-        unknown3c = unknown68->unknown1b0c;
+        unknown24.unknown18 = unknown68->unknown1b0c;
     }
 }
 

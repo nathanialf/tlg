@@ -14,18 +14,11 @@ struct Node00c0a9f0 { /* derived name */
 
 /* derived names: a handler whose address FUN_00be6da0 takes (lea at
  * 0xbe7528): the node's two arrays are brought to its count, each new
- * entry -1. Where the arrays are longer than the count, both counts are
- * lowered by the difference worked out as count minus length, as the base
- * does (0xc0ab57 to 0xc0ab69: the new length is twice the old less the
- * count). Returns 0. Handler unknown. */
-// NONMATCHING: 10/118 in the module (387 bytes against 397), the count
-// shifted from the entry on; side by side only the count kept in eax at the
-// entry and the shrinking arm differ: the
-// base keeps the count in eax and lowers each array's count as its own
-// (count + length) - wanted (`mov ecx, [rbx+0x68]; add ecx, r15d; add r15d,
-// r15d; sub r15d, eax; sub ecx, eax`), where the build reuses the difference
-// the growing loop counts down (`sub r15d, r14d`). The difference written out
-// at each use is shared by EarlyCSE as well, and loses the loop's guard.
+ * entry -1. Where the arrays are longer than the count, one entry at a time
+ * is taken off both, `added` times as in the growing arm: the difference is
+ * negative there and wraps, so the counts end at twice the old length less
+ * the wanted one (0xc0ab57 to 0xc0ab69), the original's own error. Returns
+ * 0. Handler unknown. */
 int FUN_00c0a9f0(DeviceOwner583950 *self, Node00c0a9f0 *node) /* derived name */
 {
     const unsigned size = node->values48.size();
@@ -36,8 +29,10 @@ int FUN_00c0a9f0(DeviceOwner583950 *self, Node00c0a9f0 *node) /* derived name */
             node->values60.push(-1.0f);
         }
     } else if (node->count < size) {
-        node->values48.removeLast(added);
-        node->values60.removeLast(added);
+        for (unsigned i = 0; i < added; ++i) {
+            node->values48.removeLast(1);
+            node->values60.removeLast(1);
+        }
     }
     return 0;
 }

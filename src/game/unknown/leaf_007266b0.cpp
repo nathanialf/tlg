@@ -2,6 +2,6 @@
 #include "tlg_game_value007266b0.h"
 
 /* derived names: FUN_007266b0 empties an array of counted references and
- * gives its block back (tlg_game_array.h's clear), out of line: the array's
- * own member, instantiated here. */
-template void Array05943280<Ref00503fb0<Value007266b0>>::clear();
+ * gives its block back: the typed layer's clear()
+ * (tlg_game_array01343a80.h), out of line, called by FUN_013665e0. */
+template void RefArray0134f620<Value007266b0>::clear();

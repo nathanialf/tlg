@@ -5,6 +5,17 @@
 
 #include "tlg_game_node.h"
 #include "tlg_game_object01343880.h"
+#include "tlg_lua_bindings.h"
+
+/* a material: the type registered "MaterialDefinition" (0x1f0 bytes under
+ * "RenderResource"; leaf_00c93c40.cpp), as far as the classes that include
+ * this header read it */
+class MaterialDefinition : public Object016b9108
+{
+  public:
+    u8 pad0[0x74];
+    Color00c8abb0 color; /* +0x98: registered "color" */
+};
 
 /* derived names: the class whose vtable is at 0x16ae478
  * (config/vtables.derived.base.txt, stored by FUN_00810b60 FUN_00810ce0
@@ -28,31 +39,33 @@ class Object016ae478 : public Object01343880 /* derived name */
      * carries the base's name); not traced */
     virtual void FUN_001af750();
 
-  private:
+    /* the eight references from +0x38 registered "MaterialDefinition" (the
+     * type registered "CloneMaterialExt"); FUN_008799e0 colours the one at
+     * +0x58 */
     /* +0x38: a counted reference, empty from the constructor, released by
      * the destructor */
-    Ref00503fb0<Object016b9108> held38;
+    Ref00503fb0<MaterialDefinition> held38;
     /* +0x40: a counted reference, empty from the constructor, released by
      * the destructor */
-    Ref00503fb0<Object016b9108> held40;
+    Ref00503fb0<MaterialDefinition> held40;
     /* +0x48: a counted reference, empty from the constructor, released by
      * the destructor */
-    Ref00503fb0<Object016b9108> held48;
+    Ref00503fb0<MaterialDefinition> held48;
     /* +0x50: a counted reference, empty from the constructor, released by
      * the destructor */
-    Ref00503fb0<Object016b9108> held50;
+    Ref00503fb0<MaterialDefinition> held50;
     /* +0x58: a counted reference, empty from the constructor, released by
      * the destructor */
-    Ref00503fb0<Object016b9108> held58;
+    Ref00503fb0<MaterialDefinition> held58;
     /* +0x60: a counted reference, empty from the constructor, released by
      * the destructor */
-    Ref00503fb0<Object016b9108> held60;
+    Ref00503fb0<MaterialDefinition> held60;
     /* +0x68: a counted reference, empty from the constructor, released by
      * the destructor */
-    Ref00503fb0<Object016b9108> held68;
+    Ref00503fb0<MaterialDefinition> held68;
     /* +0x70: a counted reference, empty from the constructor, released by
      * the destructor */
-    Ref00503fb0<Object016b9108> held70;
+    Ref00503fb0<MaterialDefinition> held70;
     /* +0x78: a counted reference, empty from the constructor, released by
      * the destructor */
     Ref00503fb0<Object016b9108> held78;

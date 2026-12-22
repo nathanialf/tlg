@@ -8,14 +8,7 @@
 #include "tlg_game_node.h"
 #include "tlg_game_object016b9108.h"
 #include "tlg_game_object01343880.h"
-#include "tlg_game_object01388080.h"
-#include "tlg_game_base016cbbf8.h"
-
-class Object016b99b0;
-
-/* derived name: adds an RBSnoopExt to the game's snoopers (0xceffc4); not
- * traced */
-void FUN_00cf1d70(Object016b9a08 *snoopers, Object016b99b0 *ext);
+#include "tlg_game_linkedext.h"
 
 /* derived names: the class whose vtable is at 0x16b99b0
  * (config/vtables.derived.base.txt, stored by its creator FUN_00cefe40 and
@@ -25,17 +18,19 @@ void FUN_00cf1d70(Object016b9a08 *snoopers, Object016b99b0 *ext);
  * Its destructor is its key function (defined out of line,
  * leaf_00cf0c70.cpp): the deleting one FUN_00cf0e40 calls it. The
  * constructor is inlined in the creator after the root's (0xcb6310):
- * +0x28 and +0x30 cleared, the link at +0x38 (Base016d2068, the second
- * base: one 16-byte store of zero BEFORE the vptr, 0xceff68, as
- * PhysicsExt's), the vptr, enable 1, flags and the array cleared, then
- * the object added to the snoopers (0xceff58..0xceffc4). */
-class Object016b99b0 : public Object01343880, public Base016d2068 /* derived name */
+ * +0x28 and +0x30 cleared, the link at +0x38 (LinkedExt013b2e90's: one
+ * 16-byte store of zero BEFORE the vptr, 0xceff68, as PhysicsExt's), the
+ * vptr, enable 1, flags and the array cleared, then the object added to the
+ * snoopers (0xceff58..0xceffc4). Object00cf14d0
+ * (tlg_game_object00cf14d0.h) is the script functions' view of the same
+ * type; not merged: its array's elements are typed, where the destructor
+ * here tears the array down through the plain references' 0x134f620. */
+class Object016b99b0 : public LinkedExt013b2e90 /* derived name */
 {
   public:
-    Object016b99b0(const Name &name) : Object01343880(name), enable(1), flags(0)
-    {
-        FUN_00cf1d70(D_5938c40->snoopers, this);
-    }
+    /* defined in the creator's unit, its one user (leaf_00cefe40.cpp): it
+     * reaches the holder, whose header includes this one */
+    inline Object016b99b0(const Name &name);
 
     virtual ~Object016b99b0();
 

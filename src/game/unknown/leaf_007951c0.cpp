@@ -31,8 +31,9 @@ void FUN_01343bb0(Float4A *out, const Float4A &point, const Float4A &q); /* deri
 /* derived names: the request set: the direction turned back by the rotation
  * (its conjugate) gives the heading, atan2 of its x over its z in degrees
  * plus 90, the one turn asked for; then the other values */
-// NONMATCHING: equal single-unit (round 1183C), 7/113 in the whole module at the gate (land1196): its float
-// constants are read from other pool entries there and the body differs; not looked at further
+// NONMATCHING: equal single-unit; 7/113 in the whole module at the gate (land1196).
+// The cause, measured in a mini (round 2164E): the link inlines FUN_01343bb0 (leaf_01343bb0.cpp) here once it is
+// defined beside this unit, where the base calls it. Open with that function's own note
 void Request007951c0::set(const Float4 &rotation, const Float4 &direction, int first, int second,
                           void *object, float value, float other)
 {

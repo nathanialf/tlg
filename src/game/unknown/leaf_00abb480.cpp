@@ -49,19 +49,13 @@ struct Component00abb480 : Object01343880 { /* derived name */
  * one of the numbers of the object's node's component of D_5814678's type;
  * else the flag 4 at +0xac of the object of D_582a300's type the name links
  * to in the object's links at +0x138, 0 when there is none */
-// NONMATCHING: 591 bytes as the base's in a mini with func_00503fb0.cpp, func_00c14bc0.cpp and
-// func_00cbb000.cpp (c1456/pabb480.sh; 3 compiles), every instruction the base's but registers:
-// the base keeps `object` in r15 and spills `name` across the reference's release (`mov [rbp-0x30],
-// rsi`), the node in r12 and the player in r13; here `object` is spilled and `name` kept, the
-// node in r13 and the player in r12, and the search's count in r11d where the base has edx
 int FUN_00abb480(Object003319f0 *object, const Name *name)
 {
     Object016b85e0 *node = object->unknown28;
     Holder00abb480 *holder = D_57c9390->unknown38->holder8d8;
     Player00abb480 *player = holder ? holder->player().get() : 0;
     if (node) {
-        Component00abb480 *component =
-            static_cast<Component00abb480 *>(node->findComponent(D_5814678));
+        Component00abb480 *component = static_cast<Component00abb480 *>(node->component(D_5814678));
         if (player && component) {
             for (unsigned i = 0; i < player->ids48.size(); ++i) {
                 if (component->ids14e0.contains(player->ids48.at(i)))

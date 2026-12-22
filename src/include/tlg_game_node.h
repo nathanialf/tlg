@@ -274,6 +274,18 @@ template <class T> class Ref00503fb0 /* derived name */
      * instructions 210 */
     Ref00503fb0(const Ref00503fb0 &other) : object(other.object)
     {
+        raise();
+    }
+
+    /* the count raised, behind the null test: a member of its own, so the
+     * copy's pointer is only stored where it is read. FUN_008bfc30 shows
+     * it: a reference copied out of an object is tested for null again
+     * before its release (0x8bfe3e) though the object was read through it
+     * (0x8bfdf0), where the reference made from a pointer there is not
+     * (0x8bff30): the copied word is an integer to the unit's optimiser,
+     * and the pointer made from it is not the value the test asks about */
+    void raise() const /* derived name */
+    {
         if (object)
             raiseReference(object);
     }
@@ -568,6 +580,11 @@ template <class T> class AtomicRef0045c470 /* derived name */
     }
 
     T *get() const
+    {
+        return static_cast<T *>(object);
+    }
+
+    T *operator->() const
     {
         return static_cast<T *>(object);
     }

@@ -11,20 +11,20 @@ extern Type00503fb0 *D_581b510; /* derived name: the "AreaFx" component's type *
  * points to whose name at +0x54 is one of `names`; with `skipMarked` only
  * one with bit 0 of its flags (+0x5c) clear and its int at +0x30 non-zero
  * counts (FUN_002a45c0's tests); false without a node */
-// NONMATCHING: in a mini with func_00503fb0.cpp, 575 bytes for 569 (round 1220C, 2 compiles), every block in the
-// base's order (the first search before the unswitched loops, nextComponent's folded first drop): the
-// allocation of the found component and skipMarked swapped, the base keeps the found one in its frame slot
-// (`mov [rbp-0x30], rax` stored on each way out, one `cmp [rbp-0x30], 0` at the end) and skipMarked in r14d,
-// the build the other way; FUN_002a45c0's residual class
+// NONMATCHING: 573 bytes for 569 in a mini with func_00503fb0.cpp (round 2118S, 3 compiles): every
+// value in the base's register and slot; the two loops' hits store the found component each in a block
+// of its own where the base has one (0x75d96b), and its first store stands one instruction late. `found`
+// as the root class: 517 bytes
 int FUN_0075d750(Object016b85e0 *node, const Array05943280<Name> *names,
                  int skipMarked) /* derived name */
 {
     Object01343880 *found = 0;
     if (node) {
         unsigned next = 0;
-        for (Object01343880 *each = node->nextComponent(D_581b510, next); each;
-             each = node->nextComponent(D_581b510, next)) {
-            GameObjectExt *component = static_cast<GameObjectExt *>(each);
+        for (GameObjectExt *component =
+                 static_cast<GameObjectExt *>(node->nextComponent(D_581b510, next));
+             component;
+             component = static_cast<GameObjectExt *>(node->nextComponent(D_581b510, next))) {
             if (skipMarked && ((component->flags5c & 1) || component->unknown30 == 0))
                 continue;
             if (names->contains(component->name)) {

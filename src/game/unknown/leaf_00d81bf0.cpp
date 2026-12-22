@@ -7,3 +7,5 @@
  * call. FUN_00d826a0, slot 1, is the deleting one. The destructor is the
  * class's key function, so this file emits the vtable. */
 Object016bac50::~Object016bac50() {}
+
+FurScroll016bac50::FurScroll016bac50() : unknown0(0) {}

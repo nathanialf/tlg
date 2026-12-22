@@ -2,9 +2,6 @@
 #include "tlg_game_axis01353470.h"
 #include "tlg_math.h"
 
-/* derived name: the z axis of a rotation (FUN_0134b910, func_00315310.cpp) */
-void FUN_0134b910(Float4 *out, const Float4A *rotation);
-
 /* derived name: the larger of two */
 static inline float larger(float a, float b) /* derived name */
 {
@@ -32,8 +29,7 @@ void FUN_010efdf0(Float4 *out, const Float4A &rotation, const Float4 &extent) /*
     const AxisValue01353470 axisYValue = axisY(rotation);
     const Float4 y(extent.y * axisYValue.x, extent.y * axisYValue.y, extent.y * axisYValue.z,
                    axisYValue.w);
-    Float4 axisZValue;
-    FUN_0134b910(&axisZValue, &rotation);
+    const AxisValue01353470 axisZValue = axisZ(rotation);
     const Float4 z(extent.z * axisZValue.x, extent.z * axisZValue.y, extent.z * axisZValue.z,
                    axisZValue.w);
     /* the eight corners, the x axis's sign turning fastest and z's slowest */

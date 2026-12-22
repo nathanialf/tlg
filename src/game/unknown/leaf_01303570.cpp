@@ -8,11 +8,6 @@
 #include "tlg_game_object016c3be0.h"
 #include "tlg_libc.h"
 
-// NONMATCHING: 180/186 at the base's size, 828 bytes, in a module with anzu_assert.cpp, leaf_00b8a440.cpp,
-// func_00b8a480.cpp and leaf_01305ce0.cpp (round 2156F). With DEBUG_BREAK() the two traps stay apart as in the
-// base. Left, one pair in allocateFromCommandBuffer (tlg_game_commandbuffer.h): the base makes the data's words
-// plus the padding first (`lea edx, [rbx + rdi]`, 0x1303778), then the packet's (`add ecx, edi`); here the other
-// way round.
 /* The checks name the method and its parameters (JsComputeContext.cpp:604,
  * 616 and 626). The resource is stamped with the context's stamp. Only a
  * constant buffer is updated: its new memory comes from the device's

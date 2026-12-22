@@ -77,6 +77,29 @@ template <class T> class Array05943280 /* derived name */
         new (&data[index]) T(value);
     }
 
+    /* appends a reference to an object held by pointer, made in the slot
+     * (FUN_007267f0, FUN_00b00e00, FUN_00cf0e60: the raise and the release
+     * of the reference the search was given share the count's address,
+     * `lea rbx, [r15+8]` at 0x7269c8 and 0x726996, so both are made from the
+     * object's pointer; pushUnique's element is made the same way) */
+    template <class U> void pushObject(U *value) /* derived name */
+    {
+        unsigned index = count++;
+        if (count > capacity)
+            grow(count);
+        new (&data[index]) T(value);
+    }
+
+    /* pushObject() unless an element holds the object, a reference to it
+     * held meanwhile and dropped after the append (0x20462c, 0x91136a,
+     * 0xbe8a39): pushUnique() with the plain growth */
+    template <class U> void pushObjectOnce(U *value) /* derived name */
+    {
+        const T held(value);
+        if (!contains(held))
+            pushObject(value);
+    }
+
     /* puts a copy of the value before the first element: an empty array
      * appends it, else the count is raised, the block grown when it is full
      * and the elements moved up one (FUN_006e0240, over floats: the bytes
@@ -457,6 +480,9 @@ template <class T> class Array05943280 /* derived name */
      * reallocated to no bytes (FUN_00326670 and its copies, one for each
      * element class: `mov [r14+8], 0; cmp [r14+0xc], 0; je; mov [r14+0xc],
      * 0`, then the reallocation with `xor edx, edx` or `xor esi, esi`).
+     * The owner is worked out before the block is read, as resize() and the
+     * copy do (0xae94fb: the table's address formed, then the holder's
+     * pointer copied for the call, then the block's load).
      * Declared inline: with the hint (threshold 325) the body over counted
      * references (cost 320) is inlined into the twenty holders' destructors
      * that the base shows with it (0xae7530, 0xaeae40, 0x57edc0: `mov
@@ -470,7 +496,8 @@ template <class T> class Array05943280 /* derived name */
         count = 0;
         if (capacity != 0) {
             capacity = 0;
-            data = static_cast<T *>(reallocateBlock(data, 0, alignof(T), D_5943280[allocator]));
+            Owner05943280 *first = D_5943280[allocator];
+            data = static_cast<T *>(reallocateBlock(data, 0, alignof(T), first));
         }
     }
 

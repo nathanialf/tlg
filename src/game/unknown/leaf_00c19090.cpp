@@ -37,10 +37,7 @@ struct Item00c193c0 : Item0138e140 { /* derived name */
  * ends it. The node's references and then the state's are filled again when
  * their names changed; the state's held node runs, else the node's, and the
  * state takes the one that ran's state (2 when neither is there) */
-// NONMATCHING: in a mini with the get's units (scratch c1400/p93c0.sh) 1191 bytes for 1175, every
-// instruction the base's but the heap's default in the get's scope: the base takes it in r15 and loads
-// the stack guard's address again after (`mov r15, [0x16d80c0]`, 0xc19435), the build moves r12 to the
-// stack and r13 and r15 aside around it (7 instructions, the split of the guard's interval; 3 compiles)
+/* module-only (round 2114S): equal in the whole module */
 void Object016b7f00::slot5(Holder00c19e60 *holder)
 {
     Cache0138e140 *cache = holder->cache;

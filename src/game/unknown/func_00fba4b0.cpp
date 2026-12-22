@@ -13,8 +13,12 @@
 #include "tlg_game_rotation.h"
 #include "tlg_game_vector.h"
 #include "tlg_game_array01343a80.h"
+#include "tlg_game_blend0147b1d0.h"
 #include "tlg_math.h"
+#include "tlg_types.h"
 #include "tlg_game_record00fbd1d0.h"
+#include "tlg_game_axis01353470.h"
+#include "tlg_game_unit_x.h"
 
 /* derived names: FUN_00fba4b0 is this file's static initializer. It builds
  * the vector constants of tlg_game_vector.h into the file's own copies
@@ -101,6 +105,17 @@ void FUN_013e12e0(Object016d4318 *self) /* derived name */
         FUN_013ce660(&model->skeleton, &entry.unknown50.unknown10, index, model->skeleton.poses);
         takePose(entry.unknown70, self->model, target->unknown28[i]);
     }
+}
+
+/* derived names: the rotation followed by the blend's offset (FUN_013439c0),
+ * turned toward the blend's target by its fraction: this file's copy of
+ * FUN_0147b1d0 (func_01249ca0.cpp) */
+void FUN_013df3c0(Float4A *out, const Blend0147b1d0 *blend,
+                  const Float4A *rotation) /* derived name */
+{
+    Float4A product;
+    FUN_013439c0(&product, rotation, &blend->offset);
+    *out = slerp(product, blend->target, blend->t);
 }
 
 /* derived names: a 32-byte tree node of this file: the index of its joint
@@ -221,10 +236,12 @@ void FUN_00faab20(Object016d3ef8 *fade, Array01343a80<Record00fbd1d0> &segments,
 /* derived names: the box of the bones under node (FUN_00faab20's segments
  * from a node of no joint): its centre, and the smaller of the scales of two
  * of its axes (200 over the box's size along each, the axes picked by index) */
-// NONMATCHING: 13/145 single-unit, 498 bytes against 592 (1 compile): FUN_00fab090's residual,
-// the module-only inlining of the heap index and of the block's release (94 bytes here, 98 there),
-// and the frame's order (the base: the scales nearest the guard, the segments at -0x60, the parent
-// node at -0x80)
+// NONMATCHING: 120/145 by an aligned diff in a mini with the heap index's units (round 2166B, 3 compiles;
+// 600 bytes for 592). READ: the base sets no rax to the result, but orders its stores as a noalias result's:
+// ArgumentPromotion took `sret` off, so an argument was promoted: the fade is read from a closure. This is a
+// lambda of FUN_00fac240 (its two calls: axes 2, 0 and 0, 1; that function is not written), its copy
+// FUN_0123d980 one of FUN_0123ed80. LEFT: the order of the loop's statements (the base loads y, z, x, x').
+// The bounds are indexed at each use: a reference local after them moves minX to the front of the phis.
 Float4A FUN_00faae40(Object016d3ef8 *fade, const TreeNode013dfc20 &node, int first,
                      int second) /* derived name */
 {
@@ -237,36 +254,53 @@ Float4A FUN_00faae40(Object016d3ef8 *fade, const TreeNode013dfc20 &node, int fir
     float maxY = -1e9f;
     float maxZ = -1e9f;
     for (unsigned i = 0; i < segments.size(); ++i) {
-        const Record00fbd1d0 &segment = segments.at(i);
-        minX = minX < segment.from.x ? minX : segment.from.x;
-        maxX = maxX > segment.from.x ? maxX : segment.from.x;
-        minY = minY < segment.from.y ? minY : segment.from.y;
-        maxY = maxY > segment.from.y ? maxY : segment.from.y;
-        minZ = minZ < segment.from.z ? minZ : segment.from.z;
-        maxZ = maxZ > segment.from.z ? maxZ : segment.from.z;
-        minX = minX < segment.to.x ? minX : segment.to.x;
-        maxX = maxX > segment.to.x ? maxX : segment.to.x;
-        minY = minY < segment.to.y ? minY : segment.to.y;
-        maxY = maxY > segment.to.y ? maxY : segment.to.y;
-        minZ = minZ < segment.to.z ? minZ : segment.to.z;
-        maxZ = maxZ > segment.to.z ? maxZ : segment.to.z;
+        minX = minX < segments.at(i).from.x ? minX : segments.at(i).from.x;
+        minY = minY < segments.at(i).from.y ? minY : segments.at(i).from.y;
+        minZ = minZ < segments.at(i).from.z ? minZ : segments.at(i).from.z;
+        maxX = maxX > segments.at(i).from.x ? maxX : segments.at(i).from.x;
+        maxY = maxY > segments.at(i).from.y ? maxY : segments.at(i).from.y;
+        maxZ = maxZ > segments.at(i).from.z ? maxZ : segments.at(i).from.z;
+        minX = minX < segments.at(i).to.x ? minX : segments.at(i).to.x;
+        minY = minY < segments.at(i).to.y ? minY : segments.at(i).to.y;
+        minZ = minZ < segments.at(i).to.z ? minZ : segments.at(i).to.z;
+        maxX = maxX > segments.at(i).to.x ? maxX : segments.at(i).to.x;
+        maxY = maxY > segments.at(i).to.y ? maxY : segments.at(i).to.y;
+        maxZ = maxZ > segments.at(i).to.z ? maxZ : segments.at(i).to.z;
     }
-    Float4A result;
-    result.x = (maxX + minX) * 0.5f;
-    result.y = (maxY + minY) * 0.5f;
-    result.z = (maxZ + minZ) * 0.5f;
     float scales[3];
     scales[0] = 200.0f / (maxX - minX);
     scales[1] = 200.0f / (maxY - minY);
     scales[2] = 200.0f / (maxZ - minZ);
+    Float4A result;
+    result.x = (maxX + minX) * 0.5f;
+    result.y = (maxY + minY) * 0.5f;
+    result.z = (maxZ + minZ) * 0.5f;
     result.w = scales[first] < scales[second] ? scales[first] : scales[second];
     return result;
 }
 
-/* the point moved onto the plane through the given point along the given
- * normal (leaf_00fbd2c0.cpp) */
-void FUN_00fbd2c0(Float4 *point, float nx, float ny, float nz, float px, float py,
-                  float pz); /* derived name */
+/* derived names: a point moved onto a plane given by its normal and a point
+ * of it, along the normal made unit length; nothing is done for a normal
+ * whose three components are all under 1e-10 in size. Local to this file
+ * (the base holds one copy per file that uses it), the normal and the
+ * plane's point by reference: the link passes their lanes in xmm0 to xmm5.
+ * Never inlined (D106): every call site a call (0xfab204, 0xfab230, 0xfab424,
+ * 0xfab450, 0xfb922f). */
+static NOINLINE void FUN_00fbd2c0(Float4 *point, const Float4Data &normal,
+                                  const Float4Data &origin) /* derived name */
+{
+    if (fabsf(normal.x) < 1e-10f && fabsf(normal.y) < 1e-10f && fabsf(normal.z) < 1e-10f)
+        return;
+    const float scale =
+        1.0f / sqrtf(normal.x * normal.x + normal.y * normal.y + normal.z * normal.z);
+    const float x = normal.x * scale;
+    const float y = normal.y * scale;
+    const float z = normal.z * scale;
+    const float d = -(point->x * x + point->y * y + point->z * z);
+    const float distance = (x * origin.x + y * origin.y + z * origin.z) + d;
+    const Float4 move(distance * x, distance * y, distance * z, 0.0f);
+    *point = Float4(point->x + move.x, point->y + move.y, point->z + move.z, point->w);
+}
 
 /* derived names: the bones under node as segments (FUN_00faab20, from a
  * parent of index 0), each end scaled (w kept) and moved onto the plane
@@ -275,6 +309,7 @@ void FUN_00fbd2c0(Float4 *point, float nx, float ny, float nz, float px, float p
 void FUN_00fab090(Object016d3ef8 *fade, const TreeNode013dfc20 &node,
                   float scale) /* derived name */
 {
+    const Float4Data origin = {0.0f, 0.0f, 0.0f, 0.0f};
     Array01343a80<Record00fbd1d0> segments;
     FUN_00faab20(fade, segments, node, TreeNode013dfc20());
     for (unsigned i = 0; i < segments.size(); ++i) {
@@ -282,10 +317,8 @@ void FUN_00fab090(Object016d3ef8 *fade, const TreeNode013dfc20 &node,
         Float4 from(segment.from.x * scale, segment.from.y * scale, segment.from.z * scale,
                     segment.from.w);
         Float4 to(segment.to.x * scale, segment.to.y * scale, segment.to.z * scale, segment.to.w);
-        FUN_00fbd2c0(&from, VECTOR_Y.data().x, VECTOR_Y.data().y, VECTOR_Y.data().z, 0.0f, 0.0f,
-                     0.0f);
-        FUN_00fbd2c0(&to, VECTOR_Y.data().x, VECTOR_Y.data().y, VECTOR_Y.data().z, 0.0f, 0.0f,
-                     0.0f);
+        FUN_00fbd2c0(&from, VECTOR_Y.data(), origin);
+        FUN_00fbd2c0(&to, VECTOR_Y.data(), origin);
     }
 }
 
@@ -294,6 +327,7 @@ void FUN_00fab090(Object016d3ef8 *fade, const TreeNode013dfc20 &node,
 void FUN_00fab2b0(Object016d3ef8 *fade, const TreeNode013dfc20 &node,
                   float scale) /* derived name */
 {
+    const Float4Data origin = {0.0f, 0.0f, 0.0f, 0.0f};
     Array01343a80<Record00fbd1d0> segments;
     FUN_00faab20(fade, segments, node, TreeNode013dfc20());
     for (unsigned i = 0; i < segments.size(); ++i) {
@@ -301,10 +335,8 @@ void FUN_00fab2b0(Object016d3ef8 *fade, const TreeNode013dfc20 &node,
         Float4 from(segment.from.x * scale, segment.from.y * scale, segment.from.z * scale,
                     segment.from.w);
         Float4 to(segment.to.x * scale, segment.to.y * scale, segment.to.z * scale, segment.to.w);
-        FUN_00fbd2c0(&from, VECTOR_Z.data().x, VECTOR_Z.data().y, VECTOR_Z.data().z, 0.0f, 0.0f,
-                     0.0f);
-        FUN_00fbd2c0(&to, VECTOR_Z.data().x, VECTOR_Z.data().y, VECTOR_Z.data().z, 0.0f, 0.0f,
-                     0.0f);
+        FUN_00fbd2c0(&from, VECTOR_Z.data(), origin);
+        FUN_00fbd2c0(&to, VECTOR_Z.data(), origin);
     }
 }
 
@@ -369,19 +401,40 @@ Object016bfea0::Object016bfea0(const Name &name)
     unknown290 = 0;
 }
 
-/* derived names: what slot 3 of Object016bffb0 reads: its frames under
- * names and the name of the one it takes (+0x3b0), handed on with the point */
+/* derived names: what slot 3 of Object016bff80 and of Object016bffb0 reads:
+ * its frames under names, two lengths, the name of the frame it takes
+ * (+0x3b0), handed on with the point, and a direction */
 struct Source00fb33a0 : Frames00f3bf40 { /* derived name */
-    u8 unknown20[0x390];
-    Name name3b0; /* +0x3b0 */
+    u8 unknown20[0x70];
+    float unknown90; /* +0x90 */
+    u8 unknown94[0xcc];
+    float unknown160; /* +0x160 */
+    u8 unknown164[0x24c];
+    int name3b0; /* +0x3b0 */
+    u8 unknown3b4[0x1c];
+    Float4 unknown3d0; /* +0x3d0 */
 };
 
 /* derived name: a point of the source (FUN_00fb2500, not traced; the float
- * is 0 here) */
+ * is 0 in one of its two callers here) */
 void FUN_00fb2500(Float4A *point, const Source00fb33a0 *source, float unknown);
 
-/* the append, compiled once in leaf_00f51f20.cpp (the row FUN_00f51f20) */
-extern template void Array05943280<Record00f51f20>::push(const Record00f51f20 &);
+/* derived names: the class whose vtable is at 0x16bff80
+ * (config/vtables.derived.base.txt, stored by FUN_00f9ab50); its joint at
+ * +0x8 */
+class Object016bff80 /* derived name */
+{
+  public:
+    virtual ~Object016bff80();
+    virtual void slot2(); /* derived name */
+    virtual void slot3(Array05943280<Record00f51f20> *records,
+                       const Source00fb33a0 *source); /* derived name */
+
+  private:
+    void fill(Record00f51f20 &record, const Source00fb33a0 *source) const; /* derived name */
+
+    Joint013eb0a0 *joint8; /* +0x8 */
+};
 
 /* derived names: the class whose vtable is at 0x16bffb0
  * (config/vtables.derived.base.txt, stored by FUN_00f9ab50); its joint at
@@ -395,40 +448,133 @@ class Object016bffb0 /* derived name */
                        const Source00fb33a0 *source); /* derived name */
 
   private:
+    void fill(Record00f51f20 &record, const Source00fb33a0 *source) const; /* derived name */
+
     Joint013eb0a0 *joint8; /* +0x8 */
 };
+
+/* derived name: a record filled with the source's name and its point moved
+ * along the source's direction, turned by the joint's rotation, by half the
+ * sum of its two lengths. A member: the joint is read again from the object
+ * after the first call (0xfb31a8) */
+inline void Object016bff80::fill(Record00f51f20 &record, const Source00fb33a0 *source) const
+{
+    Float4A point;
+    FUN_00fb2500(&point, source, joint8->unknown2a0->unknownc10);
+    const float half = (source->unknown90 + source->unknown160) * 0.5f;
+    const JointFrame013eb0a0 frame = jointFrame(joint8);
+    const Float4A along = turned(frame.rotation, source->unknown3d0);
+    const float x = point.x + half * along.x;
+    const float y = point.y + half * along.y;
+    const float z = point.z + half * along.z;
+    point.x = x;
+    point.y = y;
+    point.z = z;
+    record.unknown0 = source->name3b0;
+    record.unknown10 = point;
+}
+
+/* FUN_00fb3150, slot 3: the source's point moved along its direction,
+ * appended with the name */
+void Object016bff80::slot3(Array05943280<Record00f51f20> *records, const Source00fb33a0 *source)
+{
+    Record00f51f20 record;
+    fill(record, source);
+    records->push(record);
+}
+
+/* derived name: a direction turned back by a rotation and handed back by
+ * value, read through the pointer the call returns (0xfb3605) */
+static inline Float4A turnedBack(const Rotation &rotation, const Float4 &vector)
+{
+    Float4A point(vector.x, vector.y, vector.z, vector.w);
+    const Float4 &moved = *FUN_0135b050(&rotation, &point);
+    return Float4A(moved.x, moved.y, moved.z, moved.w);
+}
+
+/* derived name: a record filled with the source's name and its point brought
+ * into the plane across the joint's x axis through the source's own frame.
+ * The point is this helper's own local: its slot is the one the joint's
+ * product had (-0x70, 0xfb33eb and 0xfb3588) */
+inline void Object016bffb0::fill(Record00f51f20 &record, const Source00fb33a0 *source) const
+{
+    Frame016c1128 frame;
+    placeAgainst(frame, joint8);
+    const Float4A position = source->frame(source->name3b0).position;
+    Float4A point;
+    FUN_00fb2500(&point, source, 0.0f);
+    const Float4A back =
+        turnedBack(frame.unknown10, Float4(point.x - position.x, point.y - position.y,
+                                           point.z - position.z, point.w));
+    const Float4A flat = turned(frame.unknown10.xyzw, Float4(0.0f, back.y, back.z, back.w));
+    point.x = position.x + flat.x;
+    point.y = position.y + flat.y;
+    point.z = position.z + flat.z;
+    point.w = position.w;
+    record.unknown0 = source->name3b0;
+    record.unknown10 = point;
+}
 
 /* derived names: FUN_00fb33a0, slot 3: the source's point (FUN_00fb2500)
  * taken relative to the frame of the name at +0x3b0, turned back by the
  * joint's rotation (FUN_0135b050), its x dropped, turned again
  * (FUN_0134b990) and put back at the frame's position; appended with the
  * name (FUN_00f3bf40's form) */
-// NONMATCHING: 823 bytes for 769 single-unit since round 1972C (779 before): FUN_0135b050 takes the
-// class, the frame's rotation (Float4A: FUN_013eb670's bytes, 0x13eb6b6) is handed to it as a
-// Rotation built for the call, a copy (whether the base makes one is not read). Lead: the
-// type of jointFrame's rotation in this caller. Round 1540D (3 compiles): every block is the base's
-// (jointFrame, the shared search, the two turns). Left: one register spill more (the records
-// pointer, `mov [rbp-0xa8], r14` around the search's guard) and the stack slots in another order
-// (the base: the frame lowest at rbp-0x90, the point at -0x70, the relative point and the flat one
-// sharing -0x60); the search's array loaded before its name as in FUN_00f3bf40. Writing
-// `name == frames.at(i).name` reverses the compare instead (tried, reverted)
 void Object016bffb0::slot3(Array05943280<Record00f51f20> *records, const Source00fb33a0 *source)
 {
-    JointFrame013eb0a0 frame = jointFrame(joint8);
-    const Float4A position = source->frame(source->name3b0).position;
-    Float4A point;
-    FUN_00fb2500(&point, source, 0.0f);
-    Float4A relative(point.x - position.x, point.y - position.y, point.z - position.z, point.w);
-    const Rotation rotation(frame.rotation);
-    const Float4 *back = FUN_0135b050(&rotation, &relative);
-    Float4A flat(0.0f, back->y, back->z, back->w);
-    const Float4A *turned = FUN_0134b990(&frame.rotation, &flat);
-    point.x = position.x + turned->x;
-    point.y = position.y + turned->y;
-    point.z = position.z + turned->z;
-    point.w = position.w;
     Record00f51f20 record;
-    record.unknown0 = source->name3b0.index;
-    record.unknown10 = point;
+    fill(record, source);
     records->push(record);
+}
+
+/* derived name: the same text as FUN_00f54500 (func_00f509e0.cpp) over this
+ * file's constants: a vector turned toward this file's VECTOR_X or away from
+ * it by the curve of its angle from that axis. */
+int FUN_00fbd4e0(Float4A *vector, float (*curve)(float, float, float), float end,
+                 float start) /* derived name */
+{
+    const Float4 forward(unitX());
+    const float length =
+        sqrtf(vector->x * vector->x + vector->y * vector->y + vector->z * vector->z);
+    if (fabsf(length) <= 1e-10f)
+        return -1;
+    const float lengths =
+        sqrtf(forward.x * forward.x + forward.y * forward.y + forward.z * forward.z) * length;
+    float degrees = 0.0f;
+    if (lengths >= 1e-10f) {
+        const float cosine =
+            (vector->x * forward.x + vector->y * forward.y + vector->z * forward.z) / lengths;
+        degrees = acosf(cosine < -1.0f ? -1.0f : (cosine < 1.0f ? cosine : 1.0f)) * 57.295776f;
+    }
+    degrees = curve(degrees, end, start);
+    if (degrees == 0.0f)
+        return 0;
+    Float4 axis(forward.y * vector->z - forward.z * vector->y,
+                forward.z * vector->x - forward.x * vector->z,
+                forward.x * vector->y - forward.y * vector->x, 0.0f);
+    const float square = axis.x * axis.x + axis.y * axis.y + axis.z * axis.z;
+    if (square < 1e-6f) {
+        axis = Float4(VECTOR_Z);
+    } else {
+        const float scale = 1.0f / sqrtf(square);
+        axis = Float4(axis.x * scale, axis.y * scale, axis.z * scale, 0.0f);
+    }
+    Float4A turn;
+    _mm_store_ps(&turn.x, VECTOR_W.v);
+    const Vector4 &half = VECTOR_HALF;
+    const float backX = degrees * lane(half.v, 0) - 90.0f;
+    const float backY = degrees * lane(half.v, 1) - 90.0f;
+    const float backZ = degrees * lane(half.v, 2) - 90.0f;
+    const float hx = backX * 0.017453292f;
+    const float hy = backY * 0.017453292f;
+    const float hz = backZ * 0.017453292f;
+    const float hw = degrees * 0.017453292f * lane(half.v, 3);
+    const float sx = cosf(hx);
+    const float sy = cosf(hy);
+    const float sz = cosf(hz);
+    const float cw = cosf(hw);
+    turn.set(axis.x * sx, axis.y * sy, axis.z * sz, cw);
+    const AxisValue01353470 turned = axisX(turn);
+    vector->set(length * turned.x, length * turned.y, length * turned.z, turned.w);
+    return 1;
 }

@@ -3,31 +3,27 @@
 #include "tlg_game_object00cf14d0.h"
 #include "tlg_game_object016b85e0.h"
 
-/* derived names: four functions set a word of every element of the
+/* derived names: four functions set a word of every rigid body of the
  * snooper's locked array (tlg_game_object00cf14d0.h) under the lock and mark
- * the element's flags at +0x20; FUN_00cf1630 and FUN_00cf14d0 are reached by
+ * the body's flags; FUN_00cf1630 and FUN_00cf14d0 are reached by
  * tail calls at 0x72be3a and 0x72beb6 and by the script functions
  * RBSnooper_Resume and RBSnooper_Suspend. */
 void FUN_00cf1790(Object00cf14d0 *self) /* derived name */
 {
-    if (self->unknown48) {
+    if (self->enable) {
         self->elements.lock.lock();
-        for (Element00cf14d0 *element : self->elements) {
-            element->unknown58 = 1;
-            element->flags20 |= 1;
-        }
+        for (const AtomicRef0045c470<RigidBodyExt> &element : self->elements)
+            element.get()->setActive(1);
         self->elements.lock.unlock();
     }
 }
 
 void FUN_00cf18e0(Object00cf14d0 *self) /* derived name */
 {
-    if (self->unknown48) {
+    if (self->enable) {
         self->elements.lock.lock();
-        for (Element00cf14d0 *element : self->elements) {
-            element->unknown58 = 0;
-            element->flags20 |= 1;
-        }
+        for (const AtomicRef0045c470<RigidBodyExt> &element : self->elements)
+            element.get()->setActive(0);
         self->elements.lock.unlock();
     }
 }
@@ -37,12 +33,13 @@ void FUN_00cf18e0(Object00cf14d0 *self) /* derived name */
  * link, over its threshold of 175: one signature changes no row) */
 void FUN_00cf1630(Object00cf14d0 *self) /* derived name */
 {
-    if (self->unknown48) {
+    if (self->enable) {
         self->elements.lock.lock();
-        for (Element00cf14d0 *element : self->elements) {
-            if (element->unknownb0 != 1) {
-                element->unknownb0 = 1;
-                element->flags20 |= 0x40;
+        for (const AtomicRef0045c470<RigidBodyExt> &element : self->elements) {
+            RigidBodyExt *body = element.get();
+            if (body->simulation != 1) {
+                body->simulation = 1;
+                body->flags |= 0x40;
             }
         }
         self->elements.lock.unlock();
@@ -51,12 +48,13 @@ void FUN_00cf1630(Object00cf14d0 *self) /* derived name */
 
 void FUN_00cf14d0(Object00cf14d0 *self) /* derived name */
 {
-    if (self->unknown48) {
+    if (self->enable) {
         self->elements.lock.lock();
-        for (Element00cf14d0 *element : self->elements) {
-            if (element->unknownb0 != 0) {
-                element->unknownb0 = 0;
-                element->flags20 |= 0x40;
+        for (const AtomicRef0045c470<RigidBodyExt> &element : self->elements) {
+            RigidBodyExt *body = element.get();
+            if (body->simulation != 0) {
+                body->simulation = 0;
+                body->flags |= 0x40;
             }
         }
         self->elements.lock.unlock();

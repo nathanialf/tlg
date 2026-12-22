@@ -11,12 +11,9 @@ class Child00beae10 : public Object016b9108 /* derived name */
     Object016b9108 *owner; /* +0x30 */
 };
 
-// NONMATCHING: the base holds the array's emptying inlined (the loop over the references, then the block given
-// back with no capacity); the module calls Array05943280<Ref00503fb0<Object016b9108>>::clear(), which has other
-// callers, and the deleting destructor then inlines this one (leaf_00ae7530.cpp's residual)
 Object016b7ba0::~Object016b7ba0()
 {
-    for (int i = 0; i < children.size(); ++i)
+    for (unsigned i = 0; i < children.size(); ++i)
         static_cast<Child00beae10 *>(children.at(i).get())->owner = 0;
     children.clear();
 }

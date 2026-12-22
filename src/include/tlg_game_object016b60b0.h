@@ -37,10 +37,21 @@ class Object059385b8 : public Object016b9108 /* derived name */
 class Object016b60b0 : public Object016b85e0 /* derived name */
 {
   public:
-    Object016b60b0(const Name &name); /* FUN_00b44ec0, not written */
+    /* "PADebugEntity" (regs FUN_009c42e0 0x9ee1a7: 0x260 bytes, parent
+     * Entity), 0xb44ec0, in the class's unit (leaf_00b45280.cpp) */
+    Object016b60b0(const Name &name);
     virtual ~Object016b60b0();
 
   private:
+    /* a child added under the world's write lock, read before the lock is
+     * taken (`mov rbx, [r14+0x250]` before `call 0xd8f040`, 0xb45018) */
+    void addLocked(Object059385b8 *child) /* derived name */
+    {
+        D_5938c40->world->lockWrite();
+        addChild(child);
+        D_5938c40->world->unlockWrite();
+    }
+
     /* the child taken out under the world's write lock: the child is read
      * before the lock is taken (`mov r14, [r15+0x250]` before `call
      * 0xd8f040`) */
@@ -51,7 +62,9 @@ class Object016b60b0 : public Object016b85e0 /* derived name */
         D_5938c40->world->unlockWrite();
     }
 
-    u8 unknown238[0xc];
+    bool unknown238;                            /* +0x238: cleared by the constructor, twice */
+    int unknown23c;                             /* +0x23c: -1 from the constructor, twice */
+    int unknown240;                             /* +0x240: -1 from the constructor */
     int type;                                   /* +0x244: registered "type" */
     Name label;                                 /* +0x248: registered "label" */
     AtomicRef0045c470<Object059385b8> child250; /* +0x250 */

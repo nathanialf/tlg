@@ -2,6 +2,7 @@
 #include "tlg_types.h"
 
 #include "tlg_game_assert.h"
+#include "tlg_game_devicememory.h"
 #include "tlg_game_object05adaaa8.h"
 
 /* The render device's source file, as the report names it (0x15cc515). */
@@ -64,4 +65,22 @@ void *JsDevice::AllocateOnionMemory(u32 size, u32 alignment, u32 label)
     }
     ANZU_ASSERT(JS_DEVICE_CPP, 697, p != nullptr);
     return p;
+}
+
+void deallocateGarlic(void *address)
+{
+    JsDevice *owner = D_5adaaa8;
+    if (address) {
+        FUN_0131e2d0(owner->unknown100b8, address);
+        __sync_fetch_and_add(&owner->m_garlicDeallocateCount, 1);
+    }
+}
+
+void deallocateOnion(void *address)
+{
+    JsDevice *owner = D_5adaaa8;
+    if (address) {
+        FUN_0131e2d0(owner->unknown100e8, address);
+        __sync_fetch_and_add(&owner->m_onionDeallocateCount, 1);
+    }
 }

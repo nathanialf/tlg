@@ -139,28 +139,15 @@ int FUN_00e7d3d0(lua_State *state) /* derived name */
  * registration): the sound the first argument names played (FUN_00d62fe0)
  * with the second argument's name and the third's volume (1 without one),
  * the number it answers pushed; -1 for no name. Returns 1. */
-// NONMATCHING: single unit 581 bytes for 517 (round 1256B): the second name's assignment, the store of
-// 0 not forwarded across the argument's calls while FUN_00d62fe0's body is unseen (&other escapes).
-// In a module with leaf_00d62fe0.cpp (round 1297D) 118/131, 517 bytes, the two hashed strings sharing one slot.
-// Round 1302D: the first string a local of the function's scope (alive across the second, so two slots):
-// 116/131, 517 bytes, frame 0x38 as the base; left the slot order: here string2 -0x40, string1 -0x50,
-// name -0x58, other -0x60 (string2 an inlined alloca, spliced to the entry's front); the base has name
-// -0x38, string1 -0x48, other -0x50, string2 -0x60, i.e. allocas in the order name, string1, other, string2
-// Round 1778D (one compile, a measurement, taken back): both names made from HashedString temporaries
-// filled by FUN_00e81bd0 (`Name name = Name(<temporary>(state, 1))`, `other = Name(<temporary>(state, 2))`)
-// are EQUAL (131/131, 517 bytes) in the mini with leaf_00d62fe0.cpp. The form needs FUN_00e81bd0 declared
-// as HashedString's constructor (the shared header, 28 call sites): not made here.
 int FUN_00e7cc70(lua_State *state) /* derived name */
 {
     const int count = argumentCount(state);
-    HashedString string;
-    FUN_00e81bd0(&string, state, 1);
-    Name name(string);
+    Name name = Name(HashedString(state, 1));
     if (name.index != 0) {
         Name other;
         float volume = 1.0f;
         if (count >= 2) {
-            other = nameArgument(state, 2);
+            other = Name(HashedString(state, 2));
             if (count >= 3)
                 volume = toNumber(state, 3);
         }

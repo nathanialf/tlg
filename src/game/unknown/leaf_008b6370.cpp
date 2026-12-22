@@ -33,6 +33,6 @@ void Object016aff88::FUN_008b6370()
     initialized = 0;
     activated = -1;
     delay_frame = 0;
-    if (unknown64 && D_57c9390->unknown80)
-        unknown64 = 0;
+    if (entered && D_57c9390->unknown80)
+        entered = 0;
 }

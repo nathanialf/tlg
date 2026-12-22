@@ -58,7 +58,7 @@ int FUN_003508f0(lua_State *state) /* derived name */
             const float cosine =
                 sx * segmentScale * (dir.x * dirScale) + sz * segmentScale * (dir.z * dirScale);
             const float angle =
-                acosf(cosine < -1.0f ? -1.0f : (cosine < 1.0f ? cosine : 1.0f)) * 57.29578f;
+                acosf(cosine < -1.0f ? -1.0f : (cosine < 1.0f ? cosine : 1.0f)) * 57.295776f;
             finish = angle <= 30.0f ? 1.0f : 0.0f;
         }
     }

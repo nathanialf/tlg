@@ -6,9 +6,33 @@
 #include "tlg_types.h"
 #include "tlg_libc.h"
 #include "tlg_game_node.h"
+#include "tlg_game_object01345900.h"
 #include "tlg_game_physicsshape.h"
 #include "tlg_game_object0139b6b0.h"
 #include "tlg_game_state0134b090.h"
+
+/* FUN_0135f390 (leaf_0135f390.cpp): the path's pointer cleared and its
+ * entries emptied to no capacity */
+void FUN_0135f390(Object0135f390 *object);
+
+/* derived names: the state of a path's query, State0134b090's shape over
+ * the path: an int, a pointer and the path at +0x10, reset by the
+ * constructor (0x6156e9 to 0x6156ff). 0x60 bytes. */
+struct PathState016cb318 { /* derived name */
+
+    PathState016cb318()
+    {
+        unknown0 = 0;
+        unknown8 = 0;
+        FUN_0135f390(&path10);
+    }
+
+    int unknown0;          /* +0x0 */
+    void *unknown8;        /* +0x8 */
+    Object0135f390 path10; /* +0x10: its entries at +0x40 */
+};
+
+static_assert(sizeof(PathState016cb318) == 0x60, "PathState016cb318");
 
 /* derived name: the class whose vtable is at 0x16cb318
  * (config/vtables.derived.base.txt, stored by FUN_00615670, FUN_007204d0
@@ -19,7 +43,8 @@
  * (leaf_006910d0.cpp, destroyed last first, the array's start kept for the
  * last call). 0x1f0 bytes: the array's stride. Its fields are traced only
  * where the destructor (leaf_0135f4d0.cpp) tears them down, the last
- * first: three counted references at +0x1e0, +0x1c8 and +0x1a8, an array
+ * first: counted references at +0x1e0 and +0x1c8, the query at +0x100 (its
+ * reference at +0x1a8), an array
  * of 64-byte entries at +0xe0 (its destructor FUN_0135f4e0 out of line)
  * and the state at +0x10 (tlg_game_state0134b090.h; its part's counted
  * reference at +0x88), built by FUN_00615670's call of its constructor.
@@ -27,6 +52,13 @@
 class Object016cb318 /* derived name */
 {
   public:
+    /* inlined in the constructor of the class over it (0x615670): the three
+     * queries built, the references empty, the state's part reset again */
+    Object016cb318() : unknown1d4(0)
+    {
+        state10.part10.reset();
+    }
+
     virtual ~Object016cb318();
 
     /* derived names: whether the object has a point now: with its entries
@@ -45,8 +77,8 @@ class Object016cb318 /* derived name */
     Float4 point() const /* derived name */
     {
         if (unknown1c4)
-            return lerpPoint(pathb0.unknown0, pathb0.unknown10,
-                             pathb0.entries30.at(unknown1d8).unknown20);
+            return lerpPoint(statea0.path10.unknown0, statea0.path10.unknown10,
+                             statea0.path10.entries30.at(unknown1d8).unknown20);
         return state10.part().point();
     }
 
@@ -61,27 +93,26 @@ class Object016cb318 /* derived name */
      * 0.0001, the sphere then marked (bit 0 of its flags, 0x691729) */
     void setRadius(float radius) /* derived name */
     {
-        PhysicsShapeSphere *sphere = held1e0.get();
-        if (fabsf(sphere->radius - radius) > 0.0001f) {
-            sphere->radius = radius;
-            sphere->flags |= 1;
-        }
+        held1e0.get()->setRadius(radius);
     }
 
   private:
     u8 unknown8[0x8];
-    State0134b090 state10; /* +0x10: its part's reference at +0x88 */
-    u8 unknowna0[0x10];
-    Object0135f390 pathb0; /* +0xb0: its entries at +0xe0 */
-    u8 unknown100[0xa8];
-    Ref00503fb0<Object016b9108> held1a8; /* +0x1a8 */
-    u8 unknown1b0[0x14];
+    State0134b090 state10;               /* +0x10: its part's reference at +0x88 */
+    PathState016cb318 statea0;           /* +0xa0: its path's entries at +0xe0 */
+    Object01345900 query100;             /* +0x100: its member's reference at +0x1a8 */
+    int unknown1c0;                      /* +0x1c0: not traced */
     int unknown1c4;                      /* +0x1c4: the entries are in use */
     Ref00503fb0<Object016b9108> held1c8; /* +0x1c8 */
-    u8 unknown1d0[0x8];
+    u8 unknown1d0[0x4];
+    int unknown1d4; /* +0x1d4: zero from the constructor */
     int unknown1d8; /* +0x1d8: the entry picked, none when negative */
     u8 unknown1dc[0x4];
+
+  protected:
     Ref00503fb0<PhysicsShapeSphere> held1e0; /* +0x1e0: the sphere */
+
+  private:
     u8 unknown1e8[0x8];
 };
 
@@ -96,7 +127,7 @@ static_assert(sizeof(Object016cb318) == 0x1f0, "Object016cb318");
 class Object016cb358 : public Object016cb318 /* derived name */
 {
   public:
-    Object016cb358(); /* FUN_00615670 */
+    Object016cb358(); /* 0x615670 (leaf_00615670.cpp) */
 };
 
 /* derived name: the class whose vtable is at 0x16cb7b0

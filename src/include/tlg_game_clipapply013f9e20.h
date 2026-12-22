@@ -6,6 +6,8 @@
 #define TLG_GAME_CLIPAPPLY013F9E20_H
 
 #include "tlg_game_fadeparam013f9ca0.h"
+#include "tlg_game_name.h"
+#include "tlg_game_object016c7fb0.h"
 #include "tlg_types.h"
 
 /* derived names: a value blended toward a new one when the handle it
@@ -45,64 +47,6 @@ struct Blend013fa580 { /* derived name */
 /* derived name: the blend stepped and its value given (leaf_013fa580.cpp) */
 void FUN_013fa580(Blend013fa580 *self, float step, float *out);
 
-/* derived names: the frames' timing (the frames' +0x98): the frames a
- * second and the count of frames */
-struct ClipTiming013f9e20 { /* derived name */
-    int rate;               /* +0x0: frames a second */
-    u8 unknown4[0x8];
-    int frames; /* +0xc */
-};
-
-/* derived names: one channel of the frames (16 bytes): where its values
- * start in a frame's row, or negative for a channel that keeps one value,
- * held here */
-struct ClipChannel013f9e20 { /* derived name */
-    u8 unknown0[0x6];
-    s16 data; /* +0x6: the value's place in a row; negative: constant */
-
-    union {
-        float number; /* +0x8 */
-        int whole;    /* +0x8: a byte channel's value, kept as an int */
-    } constant;
-
-    u8 unknownc[0x4];
-};
-
-/* derived names: the frames' channels (the frames' +0xa0): the channels
- * and the rows of values lie at offsets from this header, a row for each
- * frame */
-struct ClipChannels013f9e20 { /* derived name */
-
-    /* derived name: the first channel; the others follow it */
-    const ClipChannel013f9e20 *list() const
-    {
-        return reinterpret_cast<const ClipChannel013f9e20 *>(reinterpret_cast<u64>(this) +
-                                                             channels);
-    }
-
-    /* derived name: the address of a channel's value in the first row */
-    u64 values(const ClipChannel013f9e20 &of) const
-    {
-        return reinterpret_cast<u64>(this) + rows + of.data;
-    }
-
-    u8 unknown0[0x4];
-    unsigned count; /* +0x4 */
-    u8 unknown8[0x4];
-    unsigned channels; /* +0xc: the channels' offset */
-    unsigned rows;     /* +0x10: the rows' offset */
-    unsigned stride;   /* +0x14: a row's size */
-};
-
-/* derived name: a clip's frames with their timing and channels */
-struct ClipFrameData013f9e20 : ClipFrames013fa6f0 { /* derived name */
-    const ClipTiming013f9e20 *timing;               /* +0x98 */
-    const ClipChannels013f9e20 *channels;           /* +0xa0 */
-};
-
-/* derived name: the channel a group's name has in the frames, or negative */
-int FUN_00be3e10(ClipFrameData013f9e20 *frames, const int *group, const int *name);
-
 struct Curve01331a00; /* derived name */
 
 /* derived name: the curve's value at a frame */
@@ -111,7 +55,7 @@ float FUN_01331a00(Curve01331a00 *curve, float frame);
 /* derived names: a named curve of a clip */
 struct ClipCurve013f9e20 { /* derived name */
     u8 unknown0[0x24];
-    int name;             /* +0x24 */
+    u32 name;             /* +0x24: a name's index */
     Curve01331a00 *curve; /* +0x28 */
 };
 
@@ -127,12 +71,6 @@ struct ClipCurves013f9e20 { /* derived name */
     unsigned count;             /* +0x8 */
 };
 
-/* derived name: the position's frames with their timing and channels */
-inline ClipFrameData013f9e20 *clipFrames(const ClipPosition013fa6f0 &position)
-{
-    return static_cast<ClipFrameData013f9e20 *>(position.frames);
-}
-
 /* derived name: the curves of the position's clip */
 inline const ClipCurves013f9e20 *clipCurves(const ClipPosition013fa6f0 &position)
 {
@@ -140,12 +78,12 @@ inline const ClipCurves013f9e20 *clipCurves(const ClipPosition013fa6f0 &position
 }
 
 /* derived name: the index of the clip's curve of the name, or -1 */
-inline int findClipCurve(const ClipPosition013fa6f0 &position, const int *name)
+inline int findClipCurve(const ClipPosition013fa6f0 &position, const Name *name)
 {
     const ClipCurves013f9e20 *curves = clipCurves(position);
     if (curves) {
         for (unsigned i = 0; i < curves->count; ++i) {
-            if (*name == curves->at(i)->name)
+            if (name->index == curves->at(i)->name)
                 return i;
         }
     }
@@ -156,7 +94,7 @@ inline int findClipCurve(const ClipPosition013fa6f0 &position, const int *name)
  * frame's value and the next one's; false when the frames hold nothing */
 inline bool sampleClip(const ClipPosition013fa6f0 &position, int index, float *out)
 {
-    const ClipFrameData013f9e20 *frames = clipFrames(position);
+    const Object016c7fb0 *frames = position.frames;
     const ClipTiming013f9e20 *timing = frames->timing;
     const ClipChannels013f9e20 *channels = frames->channels;
     const int frameCount = timing->frames;
@@ -190,7 +128,7 @@ inline bool sampleClip(const ClipPosition013fa6f0 &position, int index, float *o
  * frames hold nothing */
 inline bool sampleClip(const ClipPosition013fa6f0 &position, int index, s8 *out)
 {
-    const ClipFrameData013f9e20 *frames = clipFrames(position);
+    const Object016c7fb0 *frames = position.frames;
     const ClipTiming013f9e20 *timing = frames->timing;
     const ClipChannels013f9e20 *channels = frames->channels;
     const int frameCount = timing->frames;
@@ -220,9 +158,9 @@ struct ClipRecord013f9e20 { /* derived name */
     u8 unknown10[0x8];
     int offset; /* +0x18: the field's byte offset */
     u8 unknown1c[0x4];
-    const int *group; /* +0x20: the channel's group */
+    const Name *group; /* +0x20: the channel's group */
     u8 unknown28[0x8];
-    const int *name; /* +0x30: the channel's and the curve's name */
+    const Name *name; /* +0x30: the channel's and the curve's name */
     u8 unknown38[0x18];
     int disabled;    /* +0x50: the record is skipped unless zero */
     int blendOffset; /* +0x54: the byte offset of the number's Blend013fa580 */
@@ -245,8 +183,28 @@ struct ClipRecordSet013f9e20 { /* derived name */
     int count;                       /* +0x178 */
 };
 
-/* derived name: the object whose +0x28 holds the records */
+/* derived names: the objects whose +0x28 holds the records, one class for each
+ * component that applies clips. The base holds the applier's body once for each,
+ * called by that component's update and its clip list alone: 0x13f9e20 by
+ * FUN_01064c30 (Object016c1160), 0x1489ca0 by FUN_012964f0 (Object016c2fc0),
+ * 0x148ac70 by FUN_012a81e0 (Object016c31d8), 0x148b730 by FUN_012aea00
+ * (Object016c3300) */
 struct ClipOwner013f9e20 { /* derived name */
+    u8 unknown0[0x28];
+    ClipRecordSet013f9e20 *set; /* +0x28 */
+};
+
+struct ClipOwner01489ca0 { /* derived name */
+    u8 unknown0[0x28];
+    ClipRecordSet013f9e20 *set; /* +0x28 */
+};
+
+struct ClipOwner0148ac70 { /* derived name */
+    u8 unknown0[0x28];
+    ClipRecordSet013f9e20 *set; /* +0x28 */
+};
+
+struct ClipOwner0148b730 { /* derived name */
     u8 unknown0[0x28];
     ClipRecordSet013f9e20 *set; /* +0x28 */
 };
@@ -393,11 +351,11 @@ inline void applyClip013f9e20(Owner *owner, const int &mode, u64 key,
                 switch (record->kind) {
                 case 0:
                 case 1:
-                    if (clipFrames(position))
-                        FUN_00be3e10(clipFrames(position), record->group, record->name);
+                    if (position.frames)
+                        position.frames->FUN_00be3e10(*record->group, *record->name);
                     break;
                 case 2: {
-                    ClipFrameData013f9e20 *frames = clipFrames(position);
+                    Object016c7fb0 *frames = position.frames;
                     if (!frames)
                         break;
                     float value;
@@ -406,7 +364,7 @@ inline void applyClip013f9e20(Owner *owner, const int &mode, u64 key,
                         value = FUN_01331a00(clipCurves(position)->at(curve)->curve,
                                              30.0f * position.at.time);
                     } else {
-                        const int channel = FUN_00be3e10(frames, record->group, record->name);
+                        const int channel = frames->FUN_00be3e10(*record->group, *record->name);
                         if (channel < 0)
                             break;
                         sampleClip(position, channel, &value);
@@ -418,11 +376,11 @@ inline void applyClip013f9e20(Owner *owner, const int &mode, u64 key,
                     break;
                 }
                 case 3: {
-                    ClipFrameData013f9e20 *frames = clipFrames(position);
+                    Object016c7fb0 *frames = position.frames;
                     if (!frames)
                         break;
                     int *field = reinterpret_cast<int *>(block + record->offset);
-                    const int channel = FUN_00be3e10(frames, record->group, record->name);
+                    const int channel = frames->FUN_00be3e10(*record->group, *record->name);
                     if (channel < 0)
                         break;
                     s8 value;
@@ -431,11 +389,11 @@ inline void applyClip013f9e20(Owner *owner, const int &mode, u64 key,
                     break;
                 }
                 case 4: {
-                    ClipFrameData013f9e20 *frames = clipFrames(position);
+                    Object016c7fb0 *frames = position.frames;
                     if (!frames)
                         break;
                     int *field = reinterpret_cast<int *>(block + record->offset);
-                    const int channel = FUN_00be3e10(frames, record->group, record->name);
+                    const int channel = frames->FUN_00be3e10(*record->group, *record->name);
                     if (channel < 0)
                         break;
                     s8 value;
@@ -461,11 +419,11 @@ inline void applyClip013f9e20(Owner *owner, const int &mode, u64 key,
                 switch (record->kind) {
                 case 0:
                 case 1:
-                    if (clipFrames(position))
-                        FUN_00be3e10(clipFrames(position), record->group, record->name);
+                    if (position.frames)
+                        position.frames->FUN_00be3e10(*record->group, *record->name);
                     break;
                 case 2: {
-                    ClipFrameData013f9e20 *frames = clipFrames(position);
+                    Object016c7fb0 *frames = position.frames;
                     if (!frames)
                         break;
                     float value;
@@ -474,7 +432,7 @@ inline void applyClip013f9e20(Owner *owner, const int &mode, u64 key,
                         value = FUN_01331a00(clipCurves(position)->at(curve)->curve,
                                              30.0f * position.at.time);
                     } else {
-                        const int channel = FUN_00be3e10(frames, record->group, record->name);
+                        const int channel = frames->FUN_00be3e10(*record->group, *record->name);
                         if (channel < 0)
                             break;
                         sampleClip(position, channel, &value);
@@ -486,12 +444,12 @@ inline void applyClip013f9e20(Owner *owner, const int &mode, u64 key,
                     break;
                 }
                 case 3: {
-                    ClipFrameData013f9e20 *frames = clipFrames(position);
+                    Object016c7fb0 *frames = position.frames;
                     if (!frames)
                         break;
                     int *field =
                         reinterpret_cast<int *>(reinterpret_cast<u64>(element) + record->offset);
-                    const int channel = FUN_00be3e10(frames, record->group, record->name);
+                    const int channel = frames->FUN_00be3e10(*record->group, *record->name);
                     if (channel < 0)
                         break;
                     s8 value;
@@ -500,12 +458,12 @@ inline void applyClip013f9e20(Owner *owner, const int &mode, u64 key,
                     break;
                 }
                 case 4: {
-                    ClipFrameData013f9e20 *frames = clipFrames(position);
+                    Object016c7fb0 *frames = position.frames;
                     if (!frames)
                         break;
                     int *field =
                         reinterpret_cast<int *>(reinterpret_cast<u64>(element) + record->offset);
-                    const int channel = FUN_00be3e10(frames, record->group, record->name);
+                    const int channel = frames->FUN_00be3e10(*record->group, *record->name);
                     if (channel < 0)
                         break;
                     s8 value;

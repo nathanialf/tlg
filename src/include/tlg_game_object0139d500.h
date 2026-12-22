@@ -35,10 +35,7 @@ class Object0139d500 : public Counted00c14bc0 /* derived name */
      * traced */
     void *unknown10;
 
-  private:
-    u32 unknown18; /* +0x18 */
-
-  public:
+    u32 unknown18; /* +0x18: cleared with the rest by FUN_0139d240 */
     /* +0x1c: set when the request's answer is for the subtitle's own name
      * (FUN_00b74790, `mov byte [rbx+0x1c], 1` at 0xb748a2) */
     u8 unknown1c;
@@ -78,6 +75,11 @@ class Object016d0108 : public Object0139d500 /* derived name */
     Object016d0108() : unknown1d(0), requested(0) {}
 
     ~Object016d0108();
+
+    /* put back to empty: the two bytes at +0x1d and +0x1e cleared (one
+     * 16-bit store), the reference at +0x20 emptied, the name released, then
+     * the base's fields cleared (leaf_0139d240.cpp) */
+    void FUN_0139d240(); /* derived name */
 
     u8 unknown1d; /* +0x1d */
     /* +0x1e: set when the subtitle is requested (FUN_00b73700) */

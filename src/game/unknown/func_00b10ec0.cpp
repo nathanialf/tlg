@@ -1,15 +1,21 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_guide00b10ec0.h"
 #include "tlg_game_name.h"
+#include "tlg_game_record01390030.h"
+#include "tlg_game_vector.h"
 
-/* derived names: FUN_00b10ec0 is this file's static initializer (5458
- * bytes, not written yet beyond the list below). Among its objects, a list
- * of four names at 0x5831c30: three guide sets, each the name of a function's
- * own static built on its first use (guards at 0x5832820, 0x5832828 and
- * 0x5832830, the names at 0x58327b8, 0x58327bc and 0x58327c0, each
- * registered with Name's destructor), copied into the list, and the empty
- * name; the list is destroyed by the array destructor the compiler writes
- * for it, FUN_00b12420 (registered at 0xb111f3). What reads the list is not
- * traced. */
+/* derived names: FUN_00b10ec0 is this file's static initializer: the
+ * vectors of tlg_game_vector.h, two names, a list of four names at 0x5831c30
+ * (three guide sets, each the name of a function's own static built on its
+ * first use, and the empty name; destroyed by the array destructor the
+ * compiler writes for it, FUN_00b12420, registered at 0xb111f3), the table of
+ * the guide sets and the record of the objects the conditions read. */
+extern const char D_15cb5dd[9];
+extern const char D_15cb5e6[13];
+
+Name D_58327b0(D_15cb5dd, false);
+Name D_58327b4(D_15cb5e6, false);
+
 static const Name &guideSetBasicThrow() /* derived name */
 {
     static const Name D_58327b8("GuideSet_Basic_Throw", false);
@@ -168,56 +174,56 @@ static const Name &guideSetChangeSprayColor() /* derived name */
     return D_583281c;
 }
 
-// NONMATCHING: the initializer FUN_00b10ec0 is not written beyond this list (round 850E)
 Name D_5831c30[] = {guideSetBasicThrow(), guideSetBasicLet(), guideSetBasicPut(), Name()};
 
-/* derived names: the 23 guide sets at 0x5831c40, 0x68 bytes each: the set's name and six
- * 16-byte pairs of a function's address and a zero word (pointers to member functions, the
- * adjustment 0: leaf_00b100a0.cpp), at +0x8 to +0x58. The initializer copies each name from
- * its function's static and stores the functions (leaf_00b0ffe0.cpp to leaf_00b10d80.cpp);
- * only the names are written here. The array is destroyed by FUN_00b12520 (registered at
- * 0xb1236a), which releases each set's name from the last to the first. */
-struct Guide00b10ec0; /* derived name */
-
-struct GuideSet00b10ec0 { /* derived name */
+/* derived names: the 23 guide sets at 0x5831c40, 0x68 bytes each: the set's
+ * name and six pointers to a guide's functions, the first two of them
+ * conditions (al tested; the later ones only set and clear the files' flags),
+ * those left out null (each null written: stored after the set's name and not
+ * by a clear of the whole set first, 0xb11802 to 0xb1182a). The sets' names are statics of their own functions:
+ * the list's three are made again for the sets (entries 17 to 19). The array
+ * is destroyed by FUN_00b12520 (registered at 0xb1236a), which releases each
+ * set's name from the last to the first. */
+struct GuideSet00b10ec0 {
     Name name;
-    void (Guide00b10ec0::*unknown8)();
-    void (Guide00b10ec0::*unknown18)();
-    void (Guide00b10ec0::*unknown28)();
-    void (Guide00b10ec0::*unknown38)();
-    void (Guide00b10ec0::*unknown48)();
-    void (Guide00b10ec0::*unknown58)();
+    bool (Guide00b10ec0::*unknown8)();  /* +0x8 */
+    bool (Guide00b10ec0::*unknown18)(); /* +0x18 */
+    void (Guide00b10ec0::*unknown28)(); /* +0x28 */
+    void (Guide00b10ec0::*unknown38)(); /* +0x38 */
+    void (Guide00b10ec0::*unknown48)(); /* +0x48 */
+    void (Guide00b10ec0::*unknown58)(); /* +0x58 */
 };
 
-// NONMATCHING: the initializer FUN_00b10ec0 again: the sets' functions are not written (round 896E)
-// Round 1711E: each function's static is named by its address in the base (guards 0x5832820 to
-// 0x58328e8, the names 0x58327b8 to 0x583281c, read from FUN_00b10ec0's bytes). The base has 26, not
-// 23: the sets' Throw, Let and Put (entries 17 to 19) are their own statics at 0x5832808, 0x583280c
-// and 0x5832810 (guards 0x58328c0, 0x58328c8, 0x58328d0; built at 0xb11ecc, 0xb11fb1, 0xb12068),
-// apart from the list's three at 0x58327b8 to 0x58327c0: a static for each use, not for each name.
-// Round 1717E: the three are written (setBasicThrow, setBasicLet, setBasicPut): 26 statics.
 GuideSet00b10ec0 D_5831c40[] = {
-    {guideSetOPMove()},
-    {guideSetBasicMove()},
-    {guideSetBasicCamera()},
-    {guideSetBasicMoveOnLedgeHang()},
-    {guideSetBasicMoveOnLedge()},
-    {guideSetBasicMoveChain()},
-    {guideSetGestureCallCondor()},
-    {guideSetGestureAll()},
-    {guideSetBasicGestureJump()},
-    {guideSetATPushBox()},
-    {guideSetATAttack()},
-    {guideSetBasicApSpear()},
-    {guideSetBasicPullSpear()},
-    {guideSetBasicCatchObj()},
-    {guideSetBasicPullObj()},
-    {guideSetBasicPushPull()},
-    {guideSetBasicPull()},
-    {setBasicThrow()},
-    {setBasicLet()},
-    {setBasicPut()},
-    {guideSetBasicReleaseLedge()},
-    {guideSetBasicReleaseCondor()},
-    {guideSetChangeSprayColor()},
+    {guideSetOPMove(), 0, &Guide00b10ec0::FUN_00b0ffe0, 0, 0, 0, 0},
+    {guideSetBasicMove(), 0, &Guide00b10ec0::FUN_00b0ffe0, 0, 0, 0, 0},
+    {guideSetBasicCamera(), 0, &Guide00b10ec0::FUN_00b10040, 0, 0, 0, 0},
+    {guideSetBasicMoveOnLedgeHang(), 0, &Guide00b10ec0::FUN_00b0ffe0, 0, 0, 0, 0},
+    {guideSetBasicMoveOnLedge(), 0, &Guide00b10ec0::FUN_00b0ffe0, 0, 0, 0, 0},
+    {guideSetBasicMoveChain(), 0, &Guide00b10ec0::FUN_00b0ffe0, 0, 0, 0, 0},
+    {guideSetGestureCallCondor(), 0, 0, &Guide00b10ec0::FUN_00b100a0, &Guide00b10ec0::FUN_00b100b0,
+     0, 0},
+    {guideSetGestureAll(), &Guide00b10ec0::FUN_00b100c0, 0, 0, 0, 0, 0},
+    {guideSetBasicGestureJump(), &Guide00b10ec0::FUN_00b100c0, 0, 0, 0, 0, 0},
+    {guideSetATPushBox(), 0, 0, &Guide00b10ec0::FUN_00b10160, &Guide00b10ec0::FUN_00b10170, 0, 0},
+    {guideSetATAttack(), &Guide00b10ec0::FUN_00b10180, 0, 0, 0, 0, 0},
+    {guideSetBasicApSpear(), &Guide00b10ec0::FUN_00b10220, 0, 0, 0, 0, 0},
+    {guideSetBasicPullSpear(), &Guide00b10ec0::FUN_00b10250, 0, 0, 0, 0, 0},
+    {guideSetBasicCatchObj(), &Guide00b10ec0::FUN_00b10280, &Guide00b10ec0::FUN_00b10510, 0, 0, 0,
+     0},
+    {guideSetBasicPullObj(), &Guide00b10ec0::FUN_00b105c0, 0, 0, 0, 0, 0},
+    {guideSetBasicPushPull(), &Guide00b10ec0::FUN_00b10610, 0, 0, 0, 0, 0},
+    {guideSetBasicPull(), &Guide00b10ec0::FUN_00b10660, 0, 0, 0, 0, 0},
+    {setBasicThrow(), &Guide00b10ec0::FUN_00b106c0, 0, 0, 0, &Guide00b10ec0::FUN_00b108b0,
+     &Guide00b10ec0::FUN_00b108c0},
+    {setBasicLet(), &Guide00b10ec0::FUN_00b108d0, 0, 0, 0, 0, 0},
+    {setBasicPut(), &Guide00b10ec0::FUN_00b108e0, 0, 0, 0, 0, 0},
+    {guideSetBasicReleaseLedge(), &Guide00b10ec0::FUN_00b10a30, &Guide00b10ec0::FUN_00b10bf0, 0, 0,
+     0, &Guide00b10ec0::FUN_00b10c10},
+    {guideSetBasicReleaseCondor(), &Guide00b10ec0::FUN_00b10c20, &Guide00b10ec0::FUN_00b10d20, 0, 0,
+     0, &Guide00b10ec0::FUN_00b10d40},
+    {guideSetChangeSprayColor(), &Guide00b10ec0::FUN_00b10d50, &Guide00b10ec0::FUN_00b10d80, 0, 0,
+     0, 0},
 };
+
+Record01390030 D_5832598; /* derived name: its last five are 0x58325c0 to 0x58325e0 */

@@ -11,6 +11,12 @@
 #include "tlg_game_object016aaa40.h"
 #include "tlg_game_vector.h"
 
+/* derived name: the class of the references the part below holds
+ * (FUN_004fef10's array). Not traced. */
+class Value004fef10 : public Object016b9108 /* derived name */
+{
+};
+
 /* derived names: the part at +0x2f0 of Object016aa8e0, 0x90 bytes: two
  * vectors set by the constructor, the rest by reset(), which the
  * constructor runs and FUN_004f52d0 inlines too (0x4f63f5: its array
@@ -19,7 +25,9 @@
  * traced. */
 struct Part004f3ad0 /* derived name */
 {
-    Part004f3ad0() : unknown10(VECTOR_W)
+    Part004f3ad0()
+        : unknown0(0.0f, 0.0f, 0.0f, 0.0f), unknown10(VECTOR_W), unknown40(0.0f, 0.0f, 0.0f, 0.0f),
+          unknown60(0.0f, 0.0f, 0.0f, 0.0f)
     {
         reset();
     }
@@ -28,29 +36,29 @@ struct Part004f3ad0 /* derived name */
      * from +0x40 merge into one store each (`vmovups [r12+9]` over +0x49) */
     void reset() /* derived name */
     {
-        unknown0 = Vector4();
+        unknown0.set(0.0f, 0.0f, 0.0f, 0.0f);
         unknown10 = VECTOR_W;
         unknown20 = Float4(0.0f, 0.0f, 0.0f, 0.0f);
         unknown30 = false;
-        unknown40 = Vector4();
+        unknown40.set(0.0f, 0.0f, 0.0f, 0.0f);
         unknown50 = 0;
         unknown54 = 0;
         unknown58 = false;
-        unknown60 = Vector4();
+        unknown60.set(0.0f, 0.0f, 0.0f, 0.0f);
         references.clear();
         unknown88 = 0;
     }
 
-    Vector4 unknown0;  /* +0x0 */
+    Float4A unknown0;  /* +0x0: zeroed lane by lane, as +0x40 and +0x60 */
     Vector4 unknown10; /* +0x10 */
     Float4 unknown20;
     bool unknown30;
-    Vector4 unknown40;
+    Float4A unknown40;
     int unknown50;
     int unknown54;
     bool unknown58;
-    Vector4 unknown60;
-    Array01343a80<Ref00503fb0<Object016b9108>> references; /* +0x70 */
+    Float4A unknown60;
+    RefArray0134f620<Value004fef10> references; /* +0x70 */
     int unknown88;
 };
 
@@ -80,12 +88,14 @@ class Object016aa8e0 : public Object016aaa40 /* derived name */
     virtual void slot25(Message016aaa40 *const *message); /* derived name */
 
   private:
-    float turnSpeedRatio;                /* +0x1a0 */
-    float param_FallOkHeight;            /* +0x1a4 */
-    float param_HillClimingAngle;        /* +0x1a8 */
-    float param_LiveryPower;             /* +0x1ac */
-    u8 unknown1b0[0x50];                 /* +0x1b0: zero from the constructor */
-    Vector4 unknown200[5];               /* +0x200: each VECTOR_W */
+    float turnSpeedRatio;         /* +0x1a0 */
+    float param_FallOkHeight;     /* +0x1a4 */
+    float param_HillClimingAngle; /* +0x1a8 */
+    float param_LiveryPower;      /* +0x1ac */
+    /* +0x1b0, +0x200: five pairs, read together (0x4f428a to 0x4f434b); the
+     * constructor makes the first of each zero and the second VECTOR_W */
+    Vector4 positions1b0[5];             /* derived name */
+    Vector4 rotations200[5];             /* derived name */
     Ref00503fb0<Object016b9108> held250; /* +0x250 */
     Array01343a80<Name> names258;        /* +0x258 */
     float baseMotionRatio;               /* +0x270 */

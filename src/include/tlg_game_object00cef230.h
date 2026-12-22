@@ -30,9 +30,9 @@ struct Record00eb2af0 { /* derived name */
  * 0xea9f09), the component at +0x20 with its link back (+0x48), the record
  * at +0x28 and 0 at +0x30; then each class's own tail, the first id at
  * +0x34 (0x7fffffff, the invalid id, 0xea85c3; the 0x38-byte body a word
- * of a counter, 0xea9f69). The ids run on in the derived
- * classes that keep one for each world (indexed by the argument's world at
- * 0xeb2f70 and 0xeae860). */
+ * of a counter, 0xea9f69). The word at
+ * +0x34 is each class's own, in this one's tail padding: a body's id
+ * (tlg_game_object00eb2af0.h), a constraint's (tlg_game_object016be878.h). */
 class Object00cef230 /* derived name */
 {
   public:
@@ -48,7 +48,6 @@ class Object00cef230 /* derived name */
     PhysicsExt *ext20; /* +0x20: the component whose body this is (slot 8 at 0xeb3aa0 reads it) */
     Record00eb2af0 *record28; /* +0x28 */
     u32 unknown30;
-    hknpBodyId bodyIds[1]; /* +0x34: the first world's body; a derived class's next ones follow */
 };
 
 #endif

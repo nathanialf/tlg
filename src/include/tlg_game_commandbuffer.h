@@ -172,13 +172,16 @@ struct CommandBuffer01496a80 /* derived name */
         if (remaining() < needed && !reserve(this, needed, userData))
             return nullptr;
         u32 *packet = cursor;
-        u32 *data = reinterpret_cast<u32 *>((reinterpret_cast<u64>(packet + 2) + (alignBytes - 1)) &
-                                            ~static_cast<u64>(alignBytes - 1));
+        const u64 alignMask = alignBytes - 1; /* derived name */
+        u32 *data =
+            reinterpret_cast<u32 *>((reinterpret_cast<u64>(packet + 2) + alignMask) & ~alignMask);
         const u32 padding = static_cast<u32>(data - (packet + 2));
-        packet[0] = 0xc0001000 | static_cast<u32>(dwords + padding) << 16;
+        const u32 total = static_cast<u32>(packetDwords) + padding; /* derived name */
+        packet[0] = 0xc0001000 | (dwords + padding) << 16;
         packet[1] = 0x68750000 | alignment << 12;
-        cursor = packet + static_cast<u32>(packetDwords + padding);
-        return packet + 2 + padding;
+        u32 *room = packet + 2 + padding; /* derived name */
+        cursor = packet + total;
+        return room;
     }
 
     /* derived name: an embedded-data packet (the type-3 NOP 0xc0008100, the
@@ -202,11 +205,12 @@ struct CommandBuffer01496a80 /* derived name */
 /* derived name: the wait for the compute shaders as JsDeviceContext's slot
  * 15 writes it and the functions that end a dispatch with it inline it
  * (0x1313790, 0x131a010, 0x131b8b0, 0x131c450, 0x131d690, 0xbc3110): see
- * leaf_01314030.cpp. A macro: the base has the sequence whole in slot 15 and
+ * leaf_01314030.cpp. The control word of its last packet is the caller's
+ * (0x80400000 in slot 15, 0xc40000 at 0x131d9b0). A macro: the base has the sequence whole in slot 15 and
  * at every one of those sites, and as an inline member function of the
  * buffer (round 1081S) the -O2 inliner leaves it out of line in slot 15 (a
  * tail jump to it) */
-#define COMMAND_BUFFER_WAIT_FOR_COMPUTE(commands)                                                  \
+#define COMMAND_BUFFER_WAIT_FOR_COMPUTE(commands, control)                                         \
     {                                                                                              \
         u64 *label = nullptr;                                                                      \
         if (commands.remaining() >= 7 || commands.reserve(&commands, 7, commands.userData)) {      \
@@ -255,7 +259,7 @@ struct CommandBuffer01496a80 /* derived name */
             commands.cursor += 7;                                                                  \
         }                                                                                          \
                                                                                                    \
-        commands.acquireMem(0x80400000);                                                           \
+        commands.acquireMem(control);                                                              \
     }
 
 #endif

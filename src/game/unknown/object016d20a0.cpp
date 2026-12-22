@@ -7,9 +7,5 @@
  * creator FUN_00cfe310, where the link inlines it) */
 Object016d20a0::Object016d20a0(const Name &name) : Object016b9ba0(name, 0), radius(1.0f)
 {
-    unknown90 = -radius;
-    unknown94 = -radius;
-    unknown98 = -radius;
-    unknown9c = 1.0f;
-    unknowna0 = Float4(radius, radius, radius, 1.0f);
+    setBounds(FieldVector(radius, radius, radius, FLOAT_ONE));
 }

@@ -10,18 +10,26 @@ HksObject FUN_00db75c0(lua_State *s, const HksObject *left, const HksObject *rig
 /* hksi_lua_call (leaf_00d95e60.cpp) */
 void FUN_00d95e60(lua_State *s, int nargs, int nresults);
 
+/* derived name: whether a value counts as true: every one but nil and
+ * false does */
+static inline bool isTrue(HksObject value)
+{
+    const int type = value.type & 0xf;
+    bool truth = false;
+    if (type != 0) {
+        truth = true;
+        if (type == 1)
+            truth = value.value.boolean != 0;
+    }
+    return truth;
+}
+
 /* derived names: whether one value is less than another, Lua's
  * luaV_lessthan, the call timed: two strings by their characters, two
  * numbers by their values, two other values of one type by their "__lt"
  * metamethod (called with both and its result read as a condition); 0 for
  * values of two types or two nils. Called from FUN_0047cbc0 and
  * FUN_00ddfa00. */
-// NONMATCHING: 61/151 single-unit (577 bytes); 127/151, 585 bytes against 596 in a mini with
-// leaf_00db7490.cpp (round 1469E): there the timer's end is the base's (l_strcmp known not to write
-// memory, the stored 0 at +0xc4 reaches the end on every path but the metamethod's, and its test is
-// threaded away; single-unit the call may write it). Left: the metamethod's result: the base reads the
-// popped value's both words before the tests (`mov rax, [rcx-8]`) and keeps the truth in a byte
-// (`mov cl, 1; ...; setne cl` and `movzx ecx, cl` at the end); here the word is read under the test.
 int FUN_00db7230(lua_State *s, const HksObject *left, const HksObject *right)
 {
     HksApiTimer timer(s);
@@ -50,13 +58,9 @@ int FUN_00db7230(lua_State *s, const HksObject *left, const HksObject *right)
             top[2] = b;
             s->top = top + 3;
             FUN_00d95e60(s, 2, 1);
-            const HksObject value = *--s->top;
-            const int tag = value.type & 0xf;
-            if (tag != 0) {
-                result = 1;
-                if (tag == 1)
-                    result = value.value.boolean != 0;
-            }
+            const HksObject answer = s->top[-1];
+            --s->top;
+            result = isTrue(answer);
             break;
         }
         }

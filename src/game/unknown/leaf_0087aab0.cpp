@@ -51,13 +51,6 @@ static inline float panelWidth(Object016b85e0 *panel)
     return panel ? textWidth(panel) : 0.0f;
 }
 
-/* derived name: a point of the menu in the panel's screen space: x from
- * -0.96, y down from 0.54, a thousandth of a unit each */
-static inline Float4A screenPoint(float x, float y, float z)
-{
-    return Float4A(x * 0.001f - 0.96f, 0.54f - y * 0.001f, z, 1.0f);
-}
-
 /* derived name: the entry placed at a position: with a node to place, the
  * three nodes reset to the origin, the node placed at the position (with
  * the entry's offset, a thousandth of a unit) plus the layout component's
@@ -65,12 +58,6 @@ static inline Float4A screenPoint(float x, float y, float z)
  * component aligns it (2 left, 1 right); without one, the text's panel
  * placed in screen space as the item aligns it (2, 1 and 0; any other
  * alignment at the origin), its depth kept */
-// NONMATCHING: 1110 bytes for 1103, 186/225 in a module with func_00503fb0.cpp (single unit the type
-// walk of component() is a call): the base keeps the w store and the flag's `or` of the last two
-// placements in one tail (0x87aa94: `mov dword [rax+0xfc], 1.0; or byte [rax+0x20], 1`, the layout
-// node's 0 at +0xf4 and +0xf8 stored apart); here the layout node's +0xf8 and +0xfc are merged into
-// one quadword store and each placement keeps its own tail; and the zero point's two registers are
-// made in the other order (round 1297D, 4 compiles)
 void FUN_0087a660(Object016cc378 *entry, const Vec2 *position)
 {
     if (entry->root.get()) {
@@ -94,17 +81,24 @@ void FUN_0087a660(Object016cc378 *entry, const Vec2 *position)
     if (!entry->panel.get())
         return;
     const float z = entry->panel.get()->position.z;
-    Float4A point(0.0f, 0.0f, z, 1.0f);
+    /* the panel's screen space: x from -0.96, y down from 0.54, a thousandth of a unit each */
+    Vec2 screen = {0.0f, 0.0f};
     const int align = entry->item.get()->aligment;
-    if (align == 0)
-        point = screenPoint(position->x + entry->offset.x, position->y + entry->offset.y, z);
-    else if (align == 1)
-        point = screenPoint(position->x + entry->offset.x + textWidth(entry->panel.get()) * 500.0f,
-                            position->y + entry->offset.y, z);
-    else if (align == 2)
-        point = screenPoint(position->x + entry->offset.x - textWidth(entry->panel.get()) * 500.0f,
-                            position->y + entry->offset.y, z);
-    entry->panel.get()->setPosition(point);
+    if (align == 0) {
+        screen.x = (position->x + entry->offset.x) * 0.001f - 0.96f;
+        screen.y = 0.54f - (position->y + entry->offset.y) * 0.001f;
+    } else if (align == 1) {
+        screen.x =
+            (position->x + entry->offset.x + textWidth(entry->panel.get()) * 500.0f) * 0.001f -
+            0.96f;
+        screen.y = 0.54f - (position->y + entry->offset.y) * 0.001f;
+    } else if (align == 2) {
+        screen.x =
+            (position->x + entry->offset.x - textWidth(entry->panel.get()) * 500.0f) * 0.001f -
+            0.96f;
+        screen.y = 0.54f - (position->y + entry->offset.y) * 0.001f;
+    }
+    entry->panel.get()->setPosition(Float4A(screen.x, screen.y, z, 1.0f));
 }
 
 /* derived name: the entry's item looked up again by its name among the

@@ -28,7 +28,7 @@ class Pool016b6440 : public Object016a76f8 /* derived name */
  * Registered as "GrassSourceEntity" (regs.txt: 0x260 bytes, parent
  * "Entity", FUN_00a31aa0 0xa434b9); its creator FUN_00b4a640 inlines the
  * constructor after the base's 0xc55320. The link Base016d2068 at +0x238,
- * as in Object016b1d98 and Object016b67f0 (Entity's other classes with a
+ * as in Object016b1d98 and SoundSourceLiner (Entity's other classes with a
  * list link there): its 16-byte store of zero comes before the vptr's
  * (0xb4a75f, vptr 0xb4a768), which only a base constructed before the
  * vptr gives; the members' 16 bytes after it are a store of their own

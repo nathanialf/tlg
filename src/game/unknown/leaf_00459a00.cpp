@@ -9,6 +9,22 @@
 Float4 FUN_0044e770(Object00459a00 *self, const Float4 &position, u8 *unknown270,
                     Source00459a00 *source);
 
+/* derived name: whether the mesh finds a point: false without the mesh at
+ * +0x228; else an Object0134a810 made from the point given, (0.01, 2, 0.01,
+ * 1) and the point at +0x110 is handed to FUN_00912740, and the answer is
+ * whether its int at +0x44 is not zero. In line in FUN_0044e520 (0x44e67c to
+ * 0x44e728) and called by FUN_00ac7c90 (0xac7d11), another file's. */
+bool FUN_00441580(Object00459a00 *self, const Float4A &point) /* derived name */
+{
+    if (Mesh00912740 *mesh = self->mesh) {
+        const Float4A extent(0.01f, 2.0f, 0.01f, 1.0f);
+        Object0134a810 query(point, extent, &self->point110);
+        FUN_00912740(mesh, &query);
+        return query.unknown44Value() != 0;
+    }
+    return false;
+}
+
 /* derived name: the target set from the object where it stands: the nine
  * values' defaults, the object's position and direction (and the opposite
  * direction), no names, and whether the mesh finds the position

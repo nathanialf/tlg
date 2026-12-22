@@ -1,5 +1,6 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_node.h"
+#include "tlg_game_object016ba888.h"
 #include "tlg_hks.h"
 #include "tlg_libc.h"
 
@@ -14,7 +15,7 @@
  * the classes are not traced. */
 struct Sound00e7d1a0 { /* derived name */
     u8 unknown0[0x160];
-    Object016b9108 *listener; /* +0x160 */
+    Object016ba888 *listener; /* +0x160 */
 };
 
 struct Game00e7d1a0 { /* derived name */
@@ -23,12 +24,13 @@ struct Game00e7d1a0 { /* derived name */
 };
 
 extern Game00e7d1a0 *D_5938c40;
-extern const Type00503fb0 *D_5949500; /* derived name: the listener's type */
+extern Type00503fb0 *D_5949500; /* derived name: the listener's type */
 
-// NONMATCHING: the found object's copies: the base moves the object into rcx before each of the
-// walk's compares (`mov rcx, r12`) and keeps the flags word in r13d; the build splits the walk's
-// exit edges for the copies and spills the flags word (`mov [rbp-0x2c], eax`). The name is made from
-// its index (Name::intern), as FUN_00875410's: its part, to the store of +0x160, is unchanged by it
+// NONMATCHING: 343 bytes against 374 in a mini with func_00503fb0.cpp (round 2116S, one compile): with
+// the listener found by its own class the object is moved before each of the walk's compares (`mov
+// rcx, r12` twice) as in the base. Left: the base tests the name's index again before the release
+// where the walk ends (`test r14d, r14d` at 0xe7d2a9) and keeps the flags word in r13d; the build
+// folds that test, the lookup standing under `name.index != 0` in this unit, and spills the word
 int FUN_00e7d1a0(lua_State *state) /* derived name */
 {
     int count = state->top - state->base;
@@ -40,7 +42,7 @@ int FUN_00e7d1a0(lua_State *state) /* derived name */
         Name name(interned);
         Sound00e7d1a0 *sound = D_5938c40->sound;
         if (name.index != 0)
-            sound->listener = findNamed<Object016b9108>(name, D_5949500);
+            sound->listener = findNamed<Object016ba888>(name, D_5949500);
         else
             sound->listener = 0;
     }

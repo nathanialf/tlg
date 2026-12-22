@@ -1,6 +1,4 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
-/* NONMATCHING FUN_004aa510: the entries' clear() (FUN_004aaa20) is a call in the base, which has two callers of it (this and the constructor inlined in the creator FUN_004aa2e0); the build inlines it into both (mini with leaf_004aaa20.cpp, round 2040S), so the caller count is not the cause. */
-/* NONMATCHING FUN_004aa2e0: the same: the base calls clear() on the new entries (0x4aa4d0); the build inlines it and folds it away (467 bytes for 541); every other store as the base's (mini, round 2040S). */
 #include <new>
 
 #include "tlg_types.h"
@@ -43,11 +41,12 @@ class Object016a9f90 : public Object01343880 /* derived name */
     virtual ~Object016a9f90();
 
   private:
-    Name targetInfoName;                                         /* +0x34 */
-    Array05943280<Ref00503fb0<Element004aa510>> SpearTargetInfo; /* +0x38 */
+    Name targetInfoName; /* +0x34 */
+    /* its lock word is stored on its own (0x4aa473) */
+    Array01343a80<Ref00503fb0<Element004aa510>> SpearTargetInfo; /* +0x38 */
     FieldVector lockPos;                                         /* +0x50 */
     int targetIndex;                                             /* +0x60 */
-    Array05943280<Entry004aaa20> entries68;                      /* +0x68 */
+    Entries004aaa20 entries68;                                   /* +0x68 */
 };
 
 /* derived name: FUN_004aa510: the references emptied with no room kept

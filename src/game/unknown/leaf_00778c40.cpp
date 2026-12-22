@@ -18,5 +18,5 @@ void Object016acfd0::slot14(Pose0077bac0 *pose)
             5e-5f)
             unknown68->move(position - unknown68->unknown1440);
     }
-    unknown3c = unknown68->unknown1b0c;
+    unknown24.unknown18 = unknown68->unknown1b0c;
 }

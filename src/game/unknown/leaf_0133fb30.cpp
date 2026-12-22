@@ -6,15 +6,15 @@
  * is set, else to FUN_0082bb10 */
 void FUN_0133fb30() /* derived name */
 {
-    D_581c5d8.lock();
+    D_581bdd0.lock.lock();
     bool empty = true;
     Request0581bdd0 request;
-    if (D_581c5d0 != D_581c5d4) {
-        request = D_581bdd0[D_581c5d0 & 127];
-        ++D_581c5d0;
+    if (D_581bdd0.readCount != D_581bdd0.writeCount) {
+        request = D_581bdd0.requests[D_581bdd0.readCount & 127];
+        ++D_581bdd0.readCount;
         empty = false;
     }
-    D_581c5d8.unlock();
+    D_581bdd0.lock.unlock();
     if (!empty) {
         if (request.kind)
             FUN_0082b220(request.object);

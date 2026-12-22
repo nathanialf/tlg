@@ -12,20 +12,6 @@ void FUN_00c8af90(lua_State *state, const Property00e78f90 *property);
  * as a table (FUN_00c8af90) and 1 returned, else 0. The string's HashedString
  * is the block's (with nameArgument stack colouring gives it the property's
  * slot; the base keeps them apart) */
-// NONMATCHING: 175/185, 804 bytes as the base (round 606D). Left: the name and the HashedString in each other's
-// slots (base: the name at rbp-0x70 above the string at rbp-0x80; the build the reverse), and at the handle's
-// end the empty name's `lock inc` placed before the `lea` and `mov edx, -1` the base puts above it (the other
-// tree's class, as FUN_00e79280). Round 1774D (no compile): the base's slot order (the name
-// above the string) is the order of a name declared first with the string a temporary of its
-// initialiser; nameArgument() (tlg_game_name.h) does not give it (an inlined callee's local is
-// placed before the caller's); the form that would is FUN_00e81bd0 as the string's constructor
-// from (state, argument), a change of its one declaration and its 28 call sites in 24 units: not made here.
-// Round 1778D (one compile, a measurement, taken back): the name initialised from a HashedString temporary
-// (`Name name = Name(<temporary filled by FUN_00e81bd0(this, state, 2)>)`) gives the base's slot order
-// (the name 16 bytes above the string; every slot then 8 below the base's only by the missing `push r13`).
-// The score stays 5/185 single-unit: left is the other class: the base keeps the handle's name in r12d
-// and the made name's index in a spill (`mov [rbp-0xac], eax` at the store, `mov ebx, [rbp-0xac]` before
-// each release), one more callee-saved register and 8 more bytes of frame.
 int FUN_00e793a0(lua_State *state) /* derived name */
 {
     if (argumentCount(state) < 2)
@@ -35,9 +21,7 @@ int FUN_00e793a0(lua_State *state) /* derived name */
     FUN_00c91760(&reader, &handle);
     Type00503fb0 *type = D_5945a38->type(handle.name);
     if (type && typeOf(state, 2) == 4) {
-        HashedString string;
-        FUN_00e81bd0(&string, state, 2);
-        Name name(string);
+        Name name = Name(HashedString(state, 2));
         Property00e78f90 property;
         if (FUN_00cb7e20(type, &name, &property)) {
             FUN_00c8af90(state, &property);

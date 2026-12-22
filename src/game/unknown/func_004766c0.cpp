@@ -9,11 +9,6 @@
  * 0x4775e0, 0x477650, 0x477870, 0x4778e0, 0x477950). What reads them is not
  * traced. */
 
-// NONMATCHING: the file's initializer (FUN_004766c0): the register assignment
-// after the first registration (rbx and r14 exchanged, 0x4768f7); it also
-// registers the destructors of two 11-name lists (0x477570, 0x4775e0), loops
-// in the base that the build unrolls (655 bytes against 99).
-
 extern const char D_156d60e[13];
 extern const char D_156d61b[29];
 extern const char D_156d638[8];

@@ -10,9 +10,5 @@
 Object016d1ee8::Object016d1ee8(const Name &name)
     : Object016b9ba0(name, 1), halfSize(1.0f, 1.0f, 1.0f, 0.0001f)
 {
-    unknown90 = -halfSize.v[0];
-    unknown94 = -halfSize.v[1];
-    unknown98 = -halfSize.v[2];
-    unknown9c = halfSize.v[3];
-    unknowna0 = Float4(halfSize.v[0], halfSize.v[1], halfSize.v[2], halfSize.v[3]);
+    setBounds(halfSize);
 }

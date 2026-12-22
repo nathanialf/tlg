@@ -56,6 +56,17 @@ struct DrawCommands01330140 /* derived name */
     u8 unknown120[0x2e8 - 0x120];
     Member01313f00 member; /* +0x2e8 */
 
+    /* derived name: the marker packet owed after a draw, written into the
+     * buffer the member keeps */
+    void writeOwedMarker()
+    {
+        if (member.flagse55d & 1) {
+            member.writeMarker();
+            member.flagse55d = 0;
+            member.unknowne55e = true;
+        }
+    }
+
     /* the library's vertex shader, 29 words, kept only when it succeeds */
     void setEmbeddedVsShader(int shaderId, u32 modifier)
     {

@@ -153,6 +153,19 @@ struct Member0135d010 /* derived name */
     Entry0135de10 entry1c0; /* +0x1c0 */
 };
 
+/* derived names: the two records at +0x530 and +0x550 of Object016cb260,
+ * 0x20 bytes: a 16-byte value and a word, made zero by a constructor of
+ * their own (each one 20-byte clear before the address of the next member
+ * is taken: 0x5c61f3 to 0x5c6218) */
+struct Value005c61fe /* derived name */
+{
+    Value005c61fe() : unknown0(), unknown10(0) {}
+
+    u64 unknown0[0x2]; /* +0x0 */
+    int unknown10;     /* +0x10 */
+    u8 unknown14[0xc];
+};
+
 /* derived names: the class whose vtable is at 0x16cb260
  * (config/vtables.derived.base.txt, stored by FUN_005c6060 FUN_005c6620),
  * the second base of Object016abc58, at +0x190 of it (both store its vptr
@@ -182,7 +195,7 @@ class Object016cb260 : public Base016cb260 /* derived name */
   public:
     Object016cb260()
         : unknown20(0), unknown24(0), entry28(1, 0, 0), entry60(1, 0, 0), entry98(1, 0, 0),
-          unknown530(), unknown540(0), unknown550(), unknown560(0)
+          value530(), value550()
     {
     }
 
@@ -196,16 +209,12 @@ class Object016cb260 : public Base016cb260 /* derived name */
     WeightedEntry0135de10 entry60; /* +0x60 */
     WeightedEntry0135de10 entry98; /* +0x98 */
     Member0135c800 memberd0;       /* +0xd0 */
-    u64 unknown530[0x2];           /* +0x530 */
-    int unknown540;                /* +0x540 */
-    u8 unknown544[0xc];
-    u64 unknown550[0x2]; /* +0x550 */
-    int unknown560;      /* +0x560 */
-    u8 unknown564[0xc];
-    Member0135d010 member570;  /* +0x570 */
-    Member0135d360 member760;  /* +0x760 */
-    Member0135d360 memberd30;  /* +0xd30 */
-    Object016cb240 member1300; /* +0x1300: its destructor 0x135c520 called */
+    Value005c61fe value530;        /* +0x530 */
+    Value005c61fe value550;        /* +0x550 */
+    Member0135d010 member570;      /* +0x570 */
+    Member0135d360 member760;      /* +0x760 */
+    Member0135d360 memberd30;      /* +0xd30 */
+    Object016cb240 member1300;     /* +0x1300: its destructor 0x135c520 called */
 };
 
 /* derived names: the class whose vtable is at 0x16abc58
@@ -220,19 +229,32 @@ class Object016cb260 : public Base016cb260 /* derived name */
  * run last first, then the second base's in line, then the first base's.
  * FUN_005c6e80, slot 1, is the deleting one. Members from the destructor's
  * releases; the rest is not traced. */
+/* derived names: the first piece of Part016abc58: a 16-byte value made zero,
+ * then a record whose weight the constructor's body alone stores, as
+ * Member0135d010's (0x5c6260, the record from 0x5c626c, the weight after it
+ * at 0x5c62c4) */
+struct Piece005c6260 /* derived name */
+{
+    Piece005c6260() : unknown0(), entry18(5, 0.2f)
+    {
+        weight10 = 0;
+    }
+
+    u64 unknown0[0x2]; /* +0x0 */
+    float weight10;    /* +0x10 */
+    u8 unknown14[0x4];
+    Entry0135de10 entry18; /* +0x18: 5 and 0.2 */
+};
+
 /* derived names: the third base of Object016abc58, at +0x15e0 of it, 0x140
  * bytes without virtuals: FUN_005c6060 makes its fields before it stores
  * the class's two vptrs (0x5c6260 to 0x5c63b1), as a base's constructor
  * runs first; the members of Object016abc58 come after them. */
 struct Part016abc58 /* derived name */
 {
-    Part016abc58()
-        : unknown0(), entry10(5, 0.2f), unknown50(0), unknown70(0), entryd0(0, 0), entry108(0, 0)
-    {
-    }
+    Part016abc58() : unknown50(0), unknown70(0), entryd0(0, 0), entry108(0, 0) {}
 
-    u64 unknown0[0x2];             /* +0x0 (+0x15e0) */
-    WeightedEntry0135de10 entry10; /* +0x10: 5 and 0.2 */
+    Piece005c6260 piece0; /* +0x0 (+0x15e0) */
     u8 unknown48[0x8];
     int unknown50; /* +0x50 */
     u8 unknown54[0x1c];
@@ -240,6 +262,39 @@ struct Part016abc58 /* derived name */
     u8 unknown74[0x5c];
     WeightedEntry0135de10 entryd0;  /* +0xd0 */
     WeightedEntry0135de10 entry108; /* +0x108 */
+};
+
+/* derived names: the eight counted references at +0x1788 of Object016abc58, a
+ * class of their own: its constructor clears them as one block before the
+ * members after them (0x5c63e5, 0x5c63ed), the destructor releases them last
+ * first (0x5c6882 on) */
+struct References005c63e5 /* derived name */
+{
+    Ref00503fb0<Object016b9108> reference0;  /* +0x0 */
+    Ref00503fb0<Object016b9108> reference8;  /* +0x8 */
+    Ref00503fb0<Object016b9108> reference10; /* +0x10 */
+    Ref00503fb0<Object016b9108> reference18; /* +0x18 */
+    Ref00503fb0<Object016b9108> reference20; /* +0x20 */
+    Ref00503fb0<Object016b9108> reference28; /* +0x28 */
+    Ref00503fb0<Object016b9108> reference30; /* +0x30 */
+    Ref00503fb0<Object016b9108> reference38; /* +0x38 */
+};
+
+/* derived names: the member at +0x18a0 of Object016abc58, a class of its own:
+ * a 16-byte value made zero, cleared with the first array's words as one block
+ * before the references ahead of it (0x5c641d), then four arrays whose
+ * elements have no destructor, each with its lock word (the constructor stores
+ * each owner's index and a free lock at +0x10 and +0x14 of it); the element
+ * types are not traced */
+struct Values005c641d /* derived name */
+{
+    Values005c641d() : unknown0() {}
+
+    u64 unknown0[0x2];           /* +0x0 */
+    Array01343a80<u32> values10; /* +0x10 */
+    Array01343a80<u32> values28; /* +0x28 */
+    Array01343a80<u32> values40; /* +0x40 */
+    Array01343a80<u32> values58; /* +0x58 */
 };
 
 class Object016abc58 : public PaVariableExt,
@@ -250,6 +305,10 @@ class Object016abc58 : public PaVariableExt,
     Object016abc58(const Name &name); /* FUN_005c6060 */
     virtual ~Object016abc58();
 
+    /* derived name: the int at +0x19c (0x135e490, slot 9 of 0x16abc58 and of
+     * Object016abb00's 0x16abb00) */
+    virtual int paSlot9() const;
+
   private:
     u64 unknown1720[0x4]; /* +0x1720 */
     int unknown1740;      /* +0x1740 */
@@ -258,15 +317,7 @@ class Object016abc58 : public PaVariableExt,
     u64 unknown1750[0x6]; /* +0x1750 */
     float unknown1780;    /* +0x1780: 3 */
     u8 unknown1784[0x4];
-    /* +0x1788 to +0x17c0: eight counted references, released last first */
-    Ref00503fb0<Object016b9108> reference1788; /* +0x1788 */
-    Ref00503fb0<Object016b9108> reference1790; /* +0x1790 */
-    Ref00503fb0<Object016b9108> reference1798; /* +0x1798 */
-    Ref00503fb0<Object016b9108> reference17a0; /* +0x17a0 */
-    Ref00503fb0<Object016b9108> reference17a8; /* +0x17a8 */
-    Ref00503fb0<Object016b9108> reference17b0; /* +0x17b0 */
-    Ref00503fb0<Object016b9108> reference17b8; /* +0x17b8 */
-    Ref00503fb0<Object016b9108> reference17c0; /* +0x17c0 */
+    References005c63e5 references1788; /* +0x1788 */
     u8 unknown17c8[0x8];
     u32 unknown17d0[0x25]; /* +0x17d0..+0x1863: zero */
     u8 unknown1864[0x4];
@@ -275,15 +326,7 @@ class Object016abc58 : public PaVariableExt,
     Name name1878;                             /* +0x1878 */
     u32 unknown187c[0x6];                      /* +0x187c: zero */
     u8 unknown1894[0xc];
-    u64 unknown18a0[0x2]; /* +0x18a0: zero */
-    /* +0x18b0 to +0x18f8: four arrays whose elements have no destructor,
-     * each with its lock word (the constructor stores each owner's index and
-     * a free lock at +0x10 and +0x14 of it); the element types are not
-     * traced */
-    Array01343a80<u32> values18b0;
-    Array01343a80<u32> values18c8;
-    Array01343a80<u32> values18e0;
-    Array01343a80<u32> values18f8;
+    Values005c641d values18a0; /* +0x18a0 */
 };
 
 #endif

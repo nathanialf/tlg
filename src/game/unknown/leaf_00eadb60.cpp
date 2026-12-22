@@ -1,20 +1,7 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
-#include "tlg_types.h"
-#include "tlg_game_listslot.h"
+#include "tlg_game_object00cef230.h"
 #include "tlg_game_block.h"
 #include "tlg_game_referenced.h"
-
-/* derived names: the base whose vtable is at 0x16b97f8 (leaf_00cef230.cpp,
- * its destructor defined empty there; the fields from leaf_00cef250.cpp) */
-class Object00cef230 /* derived name */
-{
-  public:
-    virtual ~Object00cef230();
-
-    ListLink<Object00cef230> slot; /* +0x8 */
-    u8 unknown18[0x30 - 0x18];
-    u32 unknown30;
-};
 
 /* derived name: the object held at +0x38, destroyed through slot 0 of its
  * vtable (the complete destructor) before its block is released */

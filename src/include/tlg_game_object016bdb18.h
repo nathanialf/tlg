@@ -9,9 +9,13 @@
 #include "tlg_game_creation.h"
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
+#include "tlg_game_object016a7620.h"
 #include "tlg_game_object016b9108.h"
 
-/* derived names: a ring of counted references, its slots a power of two
+/* derived names: a ring of references to messages (FUN_0134d990 assigns a
+ * slot to the item of its callers, whose load the base keeps apart from the
+ * item's release, 0xab9780 and 0xab97a0: a class over the counted base, and
+ * what slot 7 of 0x16a79e8 reads in it is a message), its slots a power of two
  * (FUN_00c63220 rounds the capacity up and clears the block), read and
  * written at two counters masked by the capacity less one, under its own
  * spin lock: the block at +0x0, the capacity at +0x8, the counter read at
@@ -38,14 +42,14 @@ struct RefRing00e5b150 { /* derived name */
         count |= count >> 8;
         count |= count >> 16;
         ++count;
-        Ref00503fb0<Counted00c14bc0> *block = static_cast<Ref00503fb0<Counted00c14bc0> *>(
-            allocateBlock(count * sizeof(Ref00503fb0<Counted00c14bc0>), 0x20));
+        Ref00503fb0<Object016a7620> *block = static_cast<Ref00503fb0<Object016a7620> *>(
+            allocateBlock(count * sizeof(Ref00503fb0<Object016a7620>), 0x20));
         slots = block;
         if (!block)
             return false;
         capacity = count;
         for (unsigned i = 0; i != count; ++i)
-            new (&block[i]) Ref00503fb0<Counted00c14bc0>;
+            new (&block[i]) Ref00503fb0<Object016a7620>;
         return true;
     }
 
@@ -55,7 +59,7 @@ struct RefRing00e5b150 { /* derived name */
      * release) */
     ~RefRing00e5b150()
     {
-        Ref00503fb0<Counted00c14bc0> *block = slots;
+        Ref00503fb0<Object016a7620> *block = slots;
         int count = capacity;
         for (int i = 0; i != count; ++i)
             block[i].release();
@@ -66,7 +70,7 @@ struct RefRing00e5b150 { /* derived name */
      * block (0xe5b31e to 0xe5b433) */
     void reset() /* derived name */
     {
-        Ref00503fb0<Counted00c14bc0> *block = slots;
+        Ref00503fb0<Object016a7620> *block = slots;
         int count = capacity;
         for (int i = 0; i != count; ++i)
             block[i].release();
@@ -77,8 +81,8 @@ struct RefRing00e5b150 { /* derived name */
         written = 0;
     }
 
-    Ref00503fb0<Counted00c14bc0> *slots; /* +0x0 */
-    int capacity;                        /* +0x8 */
+    Ref00503fb0<Object016a7620> *slots; /* +0x0 */
+    int capacity;                       /* +0x8 */
     /* the counters volatile: the threads that queue and the one that drains
      * move them, and the program reads them as such: FUN_0134d990 reads the
      * counter read at 0x134da79, compares it with the one written and reads
@@ -116,15 +120,20 @@ class Object016bdb18 : public Counted00c14bc0 /* derived name */
   public:
     /* the count cleared, the ring and the links empty, then +0x40 and +0x48
      * (0xc63257 to 0xc632b9; made only by FUN_00c63220) */
-    Object016bdb18() : unknown40(1), unknown48(0) {}
+    Object016bdb18() : active(1), unknown44(0), unknown48(0) {}
 
     virtual ~Object016bdb18();
 
     RefRing00e5b150 queued10;          /* +0x10 */
     Array01343a80<Link00c63970> links; /* +0x28 */
 
+    /* +0x40: 1 from FUN_00c63220 (with the int after it one 8-byte store);
+     * a controller's is set and cleared by slot 11 of the class at 0x16a9ba8
+     * (`mov dword [rax+0x40], 0` at 0x471a6c) */
+    int active; /* derived name */
+
   private:
-    u64 unknown40; /* +0x40: 1 from FUN_00c63220; not traced */
+    int unknown44; /* +0x44: 0 from FUN_00c63220; not traced */
     int unknown48; /* +0x48: 0 from FUN_00c63220; not traced */
 };
 

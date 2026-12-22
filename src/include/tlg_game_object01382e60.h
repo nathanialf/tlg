@@ -14,11 +14,14 @@
  * referenced objects' classes are not traced. */
 struct Object01382e60 /* derived name */
 {
-    /* a result over a counted reference: the word 0, the reference copied
-     * from the argument, the second reference empty (0x9f3822 to 0x9f383c:
-     * `mov dword [r13], 0; mov [r13+8], r14`, the count raised, `mov qword
-     * [r13+0x10], 0`, then the argument's reference dropped) */
-    Object01382e60(Ref00503fb0<Object016b9108> object) : status(0), unknown8(object) {}
+    /* a result over an object held by pointer: the word, the first
+     * reference made from the pointer, the second empty (0x9f3822 to
+     * 0x9f383c: `mov dword [r13], 0; mov [r13+8], r14`, the count raised,
+     * `mov qword [r13+0x10], 0`; the same with 1 at 0xf51d25). The caller's
+     * null way stores the zero it tested (0x9f38a8, 0xf51dab), so the
+     * reference is made from the caller's pointer, not copied from the
+     * memory of another reference */
+    Object01382e60(int status, Object016b9108 *object) : status(status), unknown8(object) {}
 
     /* a result made whole: the word and the two references, each copied
      * (FUN_01384830) */

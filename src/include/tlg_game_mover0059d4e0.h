@@ -44,7 +44,7 @@ struct Target0059d4e0 : Object016b9108 {
     int first; /* +0x38: negative counts as 0 */
     int last;  /* +0x3c: negative counts as the frames' last */
     u8 unknown40[0x20];
-    ClipFrames013fa6f0 *frames; /* +0x60 */
+    Object016c7fb0 *frames; /* +0x60 */
     u8 unknown68[0x40];
     Limits0059d4e0 **limits; /* +0xa8 */
     unsigned limitCount;     /* +0xb0 */
@@ -88,14 +88,8 @@ struct Body0059d4e0 {
     Float4A rotation;        /* +0x460 */
     Vector0077bac0 position; /* +0x470 */
 
-    /* the target of the last slot, a reference of its own (the slot's
-     * index a signed int: `dec eax; cdqe`); empty without a slot */
-    Ref00503fb0<Target0059d4e0> currentTarget() const
-    {
-        if (!slotCount)
-            return Ref00503fb0<Target0059d4e0>();
-        return slots[int(slotCount - 1)].target;
-    }
+    /* the target of the last slot, null without one (body0059d4e0_currenttarget.cpp) */
+    Target0059d4e0 *currentTarget() const;
 };
 
 /* derived names: the node's component of the type at 0x5814678, as
@@ -129,14 +123,24 @@ struct Argument0059d4e0 {
 };
 
 /* derived names: the rotation between two directions (FUN_00208b90,
- * leaf_00208b90.cpp), its four lanes as plain floats (copied into a
- * Float4A by two 64-bit loads and four 32-bit stores at 0x5a5f0a) */
-struct Object0020d4b0 {
-    Float4Data rotation;
-};
-
+ * leaf_00208b90.cpp), 16-byte aligned: a copy of it lane by lane is two
+ * 64-bit loads and four 32-bit stores (0x5a639a to 0x5a63d3, 0x5a5f0a to
+ * 0x5a5f43), the first of each pair of loads widened over the second, which
+ * takes an alignment of eight at least */
+struct Object0020d4b0;
 void FUN_00208b90(Object0020d4b0 *self, float ax, float ay, float az, float bx, float by,
                   float bz); /* derived name */
+
+struct Object0020d4b0 {
+    Object0020d4b0() {}
+
+    Object0020d4b0(float ax, float ay, float az, float bx, float by, float bz)
+    {
+        FUN_00208b90(this, ax, ay, az, bx, by, bz);
+    }
+
+    Float4A rotation;
+};
 
 /* derived names: a point turned by a rotation (leaf_01343bb0.cpp) */
 void FUN_01343bb0(Float4A *out, const Float4A &point, const Float4A &q); /* derived name */
@@ -147,11 +151,28 @@ float FUN_0134bb20(const Float4A &rotation, Float4A &axis); /* derived name */
 /* derived names: a rotation of `angle` degrees about the axis (x, y, z)
  * (FUN_00206950, leaf_00206950.cpp; its body FUN_00206a90 normalizes the
  * axis and stores the four lanes) */
+struct Object00206a90;
+void FUN_00206950(Object00206a90 *self, float x, float y, float z, float angle); /* derived name */
+
 struct Object00206a90 {
+    Object00206a90() {}
+
+    explicit Object00206a90(const Float4A &lanes) : rotation(lanes) {}
+
+    Object00206a90(float x, float y, float z, float angle)
+    {
+        set(x, y, z, angle);
+    }
+
+    /* made over in place (FUN_005a5b90: the address the rotation was read
+     * at, `mov rdi, r14` at 0x5a5f1f, is the one written at 0x5a5f8d) */
+    void set(float x, float y, float z, float angle) /* derived name */
+    {
+        FUN_00206950(this, x, y, z, angle);
+    }
+
     Float4A rotation;
 };
-
-void FUN_00206950(Object00206a90 *self, float x, float y, float z, float angle); /* derived name */
 
 /* derived names: the five calls (leaf_0059d4e0.cpp) */
 int FUN_0059d4e0(void *vm, const CallArguments583950 *arguments); /* derived name */

@@ -22,11 +22,6 @@ extern template void Array05943280<Name>::addUnique(const Name &);
  * ControlCommand (the type D_5814dc8 points to, or one derived from it) this
  * thread may use. Returns 1, also
  * for any other first argument. */
-// NONMATCHING: 500 bytes against 505 in a mini with func_00503fb0.cpp (round 1103E, 2 compiles), 98/137:
-// the base tests the found object again after the parent walk (`test rbx, rbx; je` at 0x2a579f,
-// tlg_game_node.h's findNamed) where the build threads it away; the thread flag read through a
-// call in the mini (stand-in) where the base adds the TLS offset; the name's release keeps its
-// index in edi from the test on (`mov edi, [rbp-0x80]; test rdi, rdi; mov rax, rdi`)
 int FUN_002a5610(lua_State *state) /* derived name */
 {
     Object016b9108 *object = 0;
@@ -39,7 +34,7 @@ int FUN_002a5610(lua_State *state) /* derived name */
     ArgumentReader00c8c290 second(state, 1);
     FUN_00c91140(&second, &name);
     Object01343880 *component = node->findComponent(D_58143e0);
-    if (findNamed<Object016b9108>(name, D_5814dc8))
+    if (findNamed<Counted00474a20>(name, D_5814dc8))
         static_cast<CharacterControllerExt *>(component)->requestControlCommands.addUnique(name);
     return 1;
 }

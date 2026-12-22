@@ -17,4 +17,7 @@ struct Record00f51f20 { /* derived name */
     Float4A unknown10;  /* +0x10 */
 };
 
+/* the append, compiled once in leaf_00f51f20.cpp (the row FUN_00f51f20) */
+extern template void Array05943280<Record00f51f20>::push(const Record00f51f20 &);
+
 #endif

@@ -31,7 +31,7 @@ int FUN_003b0f80(Object016ab1d8 *self, Object016ab1d8 *other, int toOther, Float
                 result = result ? FUN_00517010(self, 0.0f, 0) : 0;
         }
         if (!result) {
-            const Float4A &tail = self->tail288->point;
+            const Float4Data &tail = self->tail288->point;
             point->set(tail.x, tail.y, tail.z, tail.w);
         }
         self->FrontLen = saved;

@@ -62,26 +62,6 @@ struct Body00774760 { /* derived name */
     int unknown3928; /* +0x3928 */
 };
 
-/* derived names: the block at +0x24 slot 6 clears, with the ints the
- * overrides set after it */
-struct Block00774760 { /* derived name */
-    int unknown0;      /* +0x24 */
-    int unknown4;      /* +0x28 */
-    int unknown8;      /* +0x2c */
-    int unknownc;      /* +0x30 */
-    u8 unknown10[0x4];
-    int unknown14; /* +0x38 */
-    u8 unknown18[0x8];
-    int unknown20; /* +0x44 */
-    int unknown24; /* +0x48 */
-    int unknown28; /* +0x4c */
-    int unknown2c; /* +0x50 */
-    int unknown30; /* +0x54 */
-    int unknown34; /* +0x58 */
-    u8 unknown38[0x4];
-    int unknown3c; /* +0x60 */
-};
-
 struct Object00774760 { /* derived name */
     u8 unknown0[0x24];
     Block00774760 unknown24; /* +0x24 */

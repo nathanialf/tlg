@@ -66,12 +66,17 @@ class Object016b6b30 /* derived name */
     u8 unknown10[0x8];
     int unknown18; /* +0x18: -1 */
     u8 unknown1c[0x1c];
-    int unknown38[4]; /* +0x38 */
-    int unknown48;    /* +0x48: 200, the pieces' count */
-    int unknown4c;    /* +0x4c */
+    /* +0x38 to +0x70: FUN_00b62340 reads the floats with vmovss, and writes
+     * at +0x4c the count at +0x44 over the one at +0x48 (0xb62420) */
+    float unknown38; /* +0x38 */
+    float unknown3c; /* +0x3c */
+    float unknown40; /* +0x40 */
+    int unknown44;   /* +0x44 */
+    int unknown48;   /* +0x48: 200, the pieces' count */
+    float unknown4c; /* +0x4c */
     u8 unknown50[0x1c];
-    int unknown6c; /* +0x6c */
-    int unknown70; /* +0x70 */
+    float unknown6c; /* +0x6c */
+    float unknown70; /* +0x70 */
     u8 unknown74[0xc];
     Array01343a80<Piece00b66bf0 *> freePieces80; /* +0x80: the pieces not in a list */
     /* +0x98: twelve lists of pieces (reset() walks them in one loop,

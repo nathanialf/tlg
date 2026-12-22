@@ -45,7 +45,6 @@ class Chain010efa90 : public Object016d4d28 /* derived name */
 {
   public:
     void FUN_010efa90();                                           /* derived name */
-    void FUN_013e7a70(const Frame016c1128 *root, int pose);        /* derived name */
     void FUN_01431450(int pose, const Segments01431450 &segments); /* derived name */
     void FUN_014362f0(int pose);                                   /* derived name */
     void FUN_01445ff0(int index);                                  /* derived name */

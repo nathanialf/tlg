@@ -37,32 +37,30 @@ class Object00a05f50 : public Object016b9108 /* derived name */
         }
     }
 
-    /* every lane compared */
-    void setUnknown50(const Float4A &value) /* derived name */
+    /* the other shape's rotation, every lane compared, then its translation, x, y and z
+     * compared and the whole vector copied: both read from the shape itself (its lanes at
+     * their offsets from the object, 0xa060a3; the copy's two addresses formed at the
+     * copy, 0xa0611a) */
+    void setTransform(const Object00a05f50 *shape) /* derived name */
     {
-        if (!(distance00a05f50(unknown50.x, value.x) < 1e-4f &&
-              distance00a05f50(unknown50.y, value.y) < 1e-4f &&
-              distance00a05f50(unknown50.z, value.z) < 1e-4f &&
-              distance00a05f50(unknown50.w, value.w) < 1e-4f)) {
-            unknown50 = value;
+        if (!(distance00a05f50(rotation.x, shape->rotation.x) < 1e-4f &&
+              distance00a05f50(rotation.y, shape->rotation.y) < 1e-4f &&
+              distance00a05f50(rotation.z, shape->rotation.z) < 1e-4f &&
+              distance00a05f50(rotation.w, shape->rotation.w) < 1e-4f)) {
+            rotation = shape->rotation;
             flags |= 1;
         }
-    }
-
-    /* x, y and z compared, the whole vector copied */
-    void setUnknown40(const Float4A &value) /* derived name */
-    {
-        if (!(distance00a05f50(unknown40.x, value.x) < 1e-4f &&
-              distance00a05f50(unknown40.y, value.y) < 1e-4f &&
-              distance00a05f50(unknown40.z, value.z) < 1e-4f)) {
-            unknown40 = value;
+        if (!(distance00a05f50(translation.x, shape->translation.x) < 1e-4f &&
+              distance00a05f50(translation.y, shape->translation.y) < 1e-4f &&
+              distance00a05f50(translation.z, shape->translation.z) < 1e-4f)) {
+            translation = shape->translation;
             flags |= 1;
         }
     }
 
     u8 unknown24[0x1c];
-    Float4A unknown40; /* +0x40 */
-    Float4A unknown50; /* +0x50 */
+    Float4A translation; /* +0x40: registered (PhysicsShape) */
+    Float4A rotation;    /* +0x50: registered */
     u8 unknown60[0x50];
     int kind; /* +0xb0: 0 or 2 here (FUN_00a05e80's kinds) */
     u8 unknownb4[0x14];
@@ -75,14 +73,12 @@ class Object00a05f50 : public Object016b9108 /* derived name */
  * the object's +0xcc; with mode 2 and an object of kind 0, a new object of kind 2 with +0xc8 set to
  * 0.001 and +0xcc from the object's +0xc8; both then take the object's vectors at +0x50 and +0x40
  * and are handed to FUN_00cf8120. Null otherwise. */
-// NONMATCHING: 663 bytes for 667 in a mini with leaf_00a05e80.cpp, leaf_00cbc5a0.cpp and
-// leaf_00cf8120.cpp (the empty names' releases go only there), 59/142: all is the base's to the
-// vectors' sets; there the base reads the source's lanes at their offsets from the object
-// (`vmovss xmm2, [r14 + 0x54]`) and forms the copy's two addresses at the copy (`lea rax,
-// [r14 + 0x50]; lea rcx, [rbx + 0x50]`, `add r14, 0x40; mov rax, rbx; add rax, 0x40`), where the
-// build forms the source vector's address before the compares and reads the lanes through it.
-// The compares as a helper and the copies written in the function give the same bytes (round
-// 1484C, 4 compiles)
+// NONMATCHING: 664 bytes for 667 in a mini with leaf_00a05e80.cpp, leaf_00cbc5a0.cpp and
+// leaf_00cf8120.cpp, 117/142 (round 2166F, 1 compile: the other shape's vectors read as its members;
+// through a `const Float4A &` the build formed their address before the compares, 59/142). Left: the
+// two copies' destinations. The base holds the first copy's source in rax and its destination in rcx
+// (here the other way round) and makes the second's with `mov rax, rbx; add rax, 0x40` (0xa061b2)
+// where the build has one `lea rax, [rbx + 0x40]`: the destination comes from a copy of the pointer.
 Object016b9108 *FUN_00a05f50(Object016b9108 *object_, int mode) /* derived name */
 {
     Object00a05f50 *object = static_cast<Object00a05f50 *>(object_);
@@ -98,8 +94,7 @@ Object016b9108 *FUN_00a05f50(Object016b9108 *object_, int mode) /* derived name 
     } else {
         return nullptr;
     }
-    made->setUnknown50(object->unknown50);
-    made->setUnknown40(object->unknown40);
+    made->setTransform(object);
     FUN_00cf8120(made);
     return made;
 }

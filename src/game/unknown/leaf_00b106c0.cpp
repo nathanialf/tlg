@@ -1,4 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_guide00b10ec0.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object058325c8.h"
 
@@ -13,7 +14,7 @@ extern const char D_15ab9f4[12];
  * at +0x2520 of the first object is zero. The names are statics of the
  * function, interned once as copies (literal false), each 8 bytes above its
  * guard. Their meaning is not traced. */
-bool FUN_00b106c0() /* derived name */
+bool Guide00b10ec0::FUN_00b106c0() /* derived name */
 {
     const Object058325c8 *object = D_58325c8;
     static Name D_5832618(D_15c9e32, false);

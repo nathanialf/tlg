@@ -1,6 +1,6 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_object05945a38.h"
-#include "tlg_game_soundsource.h"
+#include "tlg_game_soundsourceliner.h"
 
 /* called twice by FUN_00a46330 with its second and third entities */
 void FUN_00b51aa0(SoundSourceLiner *liner, Object016b85e0 *entity) /* derived name */

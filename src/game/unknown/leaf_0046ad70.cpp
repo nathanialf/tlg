@@ -74,8 +74,7 @@ int FUN_0046ad70(lua_State *state) /* derived name */
         Object016b9108 *object = objectArgument(state);
         Object016b85e0 *typed =
             object && isA(object, D_5939080) ? static_cast<Object016b85e0 *>(object) : 0;
-        HashedString string;
-        FUN_00e81bd0(&string, state, 2);
+        HashedString string(state, 2);
         Name name(string);
         FUN_004899a0(D_57c9390->unknown38->unknown900, typed, name);
     }

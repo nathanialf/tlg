@@ -5,10 +5,14 @@
 #include "tlg_game_vector.h"
 #include "tlg_game_object0143e060.h"
 #include "tlg_game_object016c18c8.h"
+#include "tlg_game_object016d4d28.h" /* offsetFrom, underParent */
+#include "tlg_game_placeframe.h"
+#include "tlg_game_clamp.h"
 #include "tlg_libc.h"
 #include "tlg_game_matrix010c25d0.h"
 #include "tlg_game_object00774560.h"
 #include "tlg_game_reach013ff4e0.h"
+#include "tlg_game_limb01459630.h"
 
 /* derived names: FUN_011908c0 is this file's static initializer. It builds
  * the vector constants of tlg_game_vector.h into the file's own copies
@@ -65,14 +69,15 @@ Object016d6270::Object016d6270(unsigned count) : model(0), count(count)
  * with this file's part and element). Called twice by the holder's
  * constructor FUN_01175460 */
 Object016d6298::Object016d6298()
-    : Object016d6270(5), unknown9c(0), unknownc0(0), unknownc4(0), unknown108(0)
+    : Object016d6270(5), unknown9c(0), unknownc0(0), unknownc4(0), unknown108()
 {
     reinterpret_cast<FrameValue013fac20 &>(frame60) = FrameValue013fac20();
     valuesf0.resize(5);
     for (int i = 0; i < 5; ++i)
-        valuesf0[i] = 0;
+        valuesf0[i] = 0.0f;
     unknowne8 = 1;
     unknowne0 = 2;
+    unknowne4 = 0;
     recordsc8.resize(2);
     unknown110[0] = 0.98f;
     unknown110[1] = 0.992f;
@@ -84,14 +89,15 @@ Object016d6298::Object016d6298()
 /* FUN_01449710: the same over the other class, two frame entries, then
  * slot 10 (FUN_0143dc50's bytes) */
 Object016d62e8::Object016d62e8()
-    : Object016d6270(5), unknownc0(0), unknownc4(0), unknown108(0.0f), unknown10c(0), unknown110(0)
+    : Object016d6270(5), unknownc0(0), unknownc4(0), unknown108(0.0f), unknown10c()
 {
     reinterpret_cast<FrameValue013fac20 &>(frame60) = FrameValue013fac20();
     valuesf0.resize(5);
     for (int i = 0; i < 5; ++i)
-        valuesf0[i] = 0;
+        valuesf0[i] = 0.0f;
     unknowne8 = 1;
     unknowne0 = 2;
+    unknowne4 = 0;
     entries.resize(2);
     unknown114 = 0.25f;
     unknown118 = 0.35f;
@@ -360,6 +366,89 @@ Frame016c1128 Object016d62e8::slot9(float t, const Frame016c1128 &from, const Fr
     return result;
 }
 
+/* FUN_0144f1b0: the frame at +0xa0 taken into the context's frame and blended
+ * from the kept one by how far the track follows (the height straight, the
+ * rotation by slerp), its height drawn up to the kept one's (at most
+ * 0.34037873) while it follows by less than all, then placed again */
+// NONMATCHING: 1651 bytes for 1646, 226 of 295 instructions aligned (round 2182C, a mini with
+// leaf_0144bdb0.cpp): frame and slots the base's. Left: the base inlines slerp in the unit stage
+// (VECTOR_W as two qwords, 0x144f5d5); here it costs 570 against 568 (`from` in the object, `to` a
+// local), so it waits for the link: FUN_013e4e30's question (func_00fc6c80.cpp)
+void Track016d6298::FUN_0144f1b0()
+{
+    Frame016c1128 local = underParent(offsetFrom(framea0, context->frame20), context->frame20);
+    if (context->unknown6c != 0 || context->unknown9c > 0.99999f) {
+        kept = local;
+        held = 0;
+        return;
+    }
+    if (context->owner->unknown220->unknown71b0 != 0 && context->unknown98 != 0 &&
+        unknown154 == 1) {
+        held = 1;
+        if (context->unknown9c < 1.0f) {
+            const float height = kept.unknown0.y; /* derived name */
+            kept = local;
+            kept.unknown0.y = height;
+        }
+    }
+    if (held != 0) {
+        const float follow = context->unknown9c; /* derived name */
+        local.unknown0.y = local.unknown0.y * follow + kept.unknown0.y * (1.0f - follow);
+        local.unknown10.xyzw = slerp(kept.unknown10.xyzw, local.unknown10.xyzw, follow);
+    }
+    if (unknown154 == 0)
+        kept = local;
+    const float lowest =
+        kept.unknown0.y < 0.34037873f ? kept.unknown0.y : 0.34037873f; /* derived name */
+    if (local.unknown0.y < lowest) {
+        const float follow = context->unknown9c; /* derived name */
+        const float share =                      /* derived name */
+            1.0f - (clampTo(follow, 0.9f, 1.0f) - 0.9f) / (1.0f - 0.9f);
+        local.unknown0.y += (lowest - local.unknown0.y) * share;
+    }
+    kept.unknown0.y = lowest;
+    place(framea0, context->frame20, local);
+}
+
+/* FUN_01450960: FUN_0144f1b0's body over this class's fields, the limit
+ * 0.44685483 */
+// NONMATCHING: as FUN_0144f1b0, the same counts
+void Object016d6200::FUN_01450960()
+{
+    Frame016c1128 local = underParent(offsetFrom(framea0, context->frame20), context->frame20);
+    if (context->unknown6c != 0 || context->unknown9c > 0.99999f) {
+        kept = local;
+        held = 0;
+        return;
+    }
+    if (context->owner->unknown220->unknown71b0 != 0 && context->unknown98 != 0 &&
+        unknown134 == 1) {
+        held = 1;
+        if (context->unknown9c < 1.0f) {
+            const float height = kept.unknown0.y; /* derived name */
+            kept = local;
+            kept.unknown0.y = height;
+        }
+    }
+    if (held != 0) {
+        const float follow = context->unknown9c; /* derived name */
+        local.unknown0.y = local.unknown0.y * follow + kept.unknown0.y * (1.0f - follow);
+        local.unknown10.xyzw = slerp(kept.unknown10.xyzw, local.unknown10.xyzw, follow);
+    }
+    if (unknown134 == 0)
+        kept = local;
+    const float lowest =
+        kept.unknown0.y < 0.44685483f ? kept.unknown0.y : 0.44685483f; /* derived name */
+    if (local.unknown0.y < lowest) {
+        const float follow = context->unknown9c; /* derived name */
+        const float share =                      /* derived name */
+            1.0f - (clampTo(follow, 0.9f, 1.0f) - 0.9f) / (1.0f - 0.9f);
+        local.unknown0.y += (lowest - local.unknown0.y) * share;
+    }
+    kept.unknown0.y = lowest;
+    place(framea0, context->frame20, local);
+}
+
 /* derived names: the two bones' turns about an axis for their lengths (a,
  * b) and the distance to reach (c) (func_00f509e0.cpp) */
 int FUN_00f53f00(float a, float b, float c, const Float4 &axis, Float4A &first, Float4A &second);
@@ -387,12 +476,6 @@ void Object016d62e8::FUN_0144ec40()
     layKey(4);
 }
 
-/* derived name: the distance between two positions (FUN_0140f370's) */
-static inline float distance(const Float4A &a, const Float4A &b) /* derived name */
-{
-    return sqrtf(lengthSquared(a.x - b.x, a.y - b.y, a.z - b.z));
-}
-
 /* FUN_01410130's twin over this file's record and VECTOR_Z: the keys set
  * from the current record (func_010ef520.cpp) */
 void Object016d6298::FUN_0144ccb0()
@@ -417,4 +500,130 @@ void Object016d6298::FUN_0144ccb0()
     layKey(2);
     layKey(3);
     layKey(4);
+}
+
+/* derived names: FUN_01459630's body (func_011af640.cpp) over this file's
+ * class and record */
+void Object016d6298::FUN_0144a060(int side)
+{
+    for (unsigned i = 0; i < count; ++i) {
+        FrameSet00fda5c0 &set = sets28.at(i);
+        takeRestPose(model, set.frames.at(side), values10.at(i));
+    }
+    for (int k = 0; k < 5; ++k)
+        valuesf0.at(k) = length(sets28.at(k).frames.at(side).unknown0);
+    unknown108[0] = valuesf0.at(1) + valuesf0.at(2);
+    unknown108[1] = valuesf0.at(3) + valuesf0.at(4);
+    frames40.at(0) = sets28.at(0).frames.at(side);
+    Float4A offset;
+    for (int i = 1; i < 5; ++i) {
+        Frame016c1128 &frame = frames40.at(i);
+        const Frame016c1128 parent(frames40.at(i - 1));
+        const Frame016c1128 &local = sets28.at(i).frames.at(side);
+        Frame016c1128 placed(static_cast<const Float4Data &>(parent.unknown0),
+                             static_cast<const Float4Data &>(parent.unknown10.xyzw));
+        offset = static_cast<const Float4Data &>(local.unknown0);
+        FUN_0134b990(&placed.unknown10.xyzw, &offset);
+        const float px = parent.unknown0.x;
+        const float py = parent.unknown0.y;
+        const float pz = parent.unknown0.z;
+        const float x = px + offset.x;
+        const float y = py + offset.y;
+        const float z = pz + offset.z;
+        placed.unknown0.x = x;
+        placed.unknown0.y = y;
+        placed.unknown0.z = z;
+        FUN_00616e70(&placed.unknown10.xyzw, &local.unknown10.xyzw);
+        frame = Frame016c1128(static_cast<const Float4Data &>(placed.unknown0),
+                              static_cast<const Float4Data &>(placed.unknown10.xyzw));
+    }
+    recordsc8.at(unknowne4).frame0.unknown0 = frames40.at(0).unknown0;
+    float *rotation0 = &recordsc8.at(unknowne4).frame0.unknown10.xyzw.x;
+    const float x0 = frames40.at(0).unknown0.x;
+    const float y0 = frames40.at(0).unknown0.y;
+    const float z0 = frames40.at(0).unknown0.z;
+    Vector4Loop aimed0;
+    Float4A to0;
+    _mm_store_ps(&to0.x, frames40.at(2).unknown0.vector());
+    Float4A up0;
+    _mm_store_ps(&up0.x, frames40.at(1).unknown0.vector());
+    const AxisValue01353470 axis0 = axisY(frames40.at(0).unknown10.xyzw);
+    FUN_01191070(&aimed0, &to0, &up0, x0, y0, z0, axis0.x, axis0.y, axis0.z);
+    _mm_store_ps(rotation0, _mm_load_ps(aimed0.v));
+    recordsc8.at(unknowne4).frame20.unknown0 = frames40.at(2).unknown0;
+    float *rotation1 = &recordsc8.at(unknowne4).frame20.unknown10.xyzw.x;
+    const float x1 = frames40.at(2).unknown0.x;
+    const float y1 = frames40.at(2).unknown0.y;
+    const float z1 = frames40.at(2).unknown0.z;
+    Vector4Loop aimed1;
+    Float4A to1;
+    _mm_store_ps(&to1.x, frames40.at(4).unknown0.vector());
+    Float4A up1;
+    _mm_store_ps(&up1.x, frames40.at(3).unknown0.vector());
+    const AxisValue01353470 axis1 = axisY(frames40.at(2).unknown10.xyzw);
+    FUN_01191070(&aimed1, &to1, &up1, x1, y1, z1, axis1.x, axis1.y, axis1.z);
+    _mm_store_ps(rotation1, _mm_load_ps(aimed1.v));
+    Float4A &turned = recordsc8.at(unknowne4).frame20.unknown10.xyzw;
+    const Float4A aim(turned);
+    turned.set(aim.w, aim.z, -aim.y, -aim.x);
+    recordsc8.at(unknowne4).frame40 = frames40.at(4);
+    Element01449630 &entry = recordsc8.at(unknowne4);
+    entry.lengths[0] = distance(entry.frame20.unknown0, entry.frame0.unknown0);
+    entry.lengths[1] = distance(entry.frame40.unknown0, entry.frame20.unknown0);
+}
+
+/* derived names: FUN_01459de0's body (func_011af640.cpp) over this file's
+ * class and frame entry */
+void Object016d62e8::FUN_0144a810(int side)
+{
+    for (unsigned i = 0; i < count; ++i) {
+        FrameSet00fda5c0 &set = sets28.at(i);
+        takeRestPose(model, set.frames.at(side), values10.at(i));
+    }
+    for (int k = 0; k < 5; ++k)
+        valuesf0.at(k) = length(sets28.at(k).frames.at(side).unknown0);
+    unknown108 = valuesf0.at(2) + valuesf0.at(3);
+    unknown10c[1] = unknown108 + valuesf0.at(4);
+    frames40.at(0) = sets28.at(0).frames.at(side);
+    Float4A offset;
+    for (int i = 1; i < 5; ++i) {
+        Frame016c1128 &frame = frames40.at(i);
+        const Frame016c1128 parent(frames40.at(i - 1));
+        const Frame016c1128 &local = sets28.at(i).frames.at(side);
+        Frame016c1128 placed(static_cast<const Float4Data &>(parent.unknown0),
+                             static_cast<const Float4Data &>(parent.unknown10.xyzw));
+        offset = static_cast<const Float4Data &>(local.unknown0);
+        FUN_0134b990(&placed.unknown10.xyzw, &offset);
+        const float px = parent.unknown0.x;
+        const float py = parent.unknown0.y;
+        const float pz = parent.unknown0.z;
+        const float x = px + offset.x;
+        const float y = py + offset.y;
+        const float z = pz + offset.z;
+        placed.unknown0.x = x;
+        placed.unknown0.y = y;
+        placed.unknown0.z = z;
+        FUN_00616e70(&placed.unknown10.xyzw, &local.unknown10.xyzw);
+        frame = Frame016c1128(static_cast<const Float4Data &>(placed.unknown0),
+                              static_cast<const Float4Data &>(placed.unknown10.xyzw));
+    }
+    entries.at(unknowne4).frames[0] = frames40.at(0);
+    entries.at(unknowne4).frames[1].unknown0 = frames40.at(1).unknown0;
+    float *rotation = &entries.at(unknowne4).frames[1].unknown10.xyzw.x;
+    const float x = frames40.at(1).unknown0.x;
+    const float y = frames40.at(1).unknown0.y;
+    const float z = frames40.at(1).unknown0.z;
+    Vector4Loop aimed;
+    Float4A to;
+    _mm_store_ps(&to.x, frames40.at(3).unknown0.vector());
+    Float4A up;
+    _mm_store_ps(&up.x, frames40.at(2).unknown0.vector());
+    const AxisValue01353470 axis = axisY(frames40.at(2).unknown10.xyzw);
+    FUN_01191070(&aimed, &to, &up, x, y, z, axis.x, axis.y, axis.z);
+    _mm_store_ps(rotation, _mm_load_ps(aimed.v));
+    entries.at(unknowne4).frames[2] = frames40.at(3);
+    entries.at(unknowne4).frames[3] = frames40.at(4);
+    FrameEntry011908c0 &record = entries.at(unknowne4);
+    unknown10c[0] = distance(record.frames[1].unknown0, record.frames[3].unknown0);
+    record.unknown80 = distance(record.frames[2].unknown0, record.frames[1].unknown0);
 }

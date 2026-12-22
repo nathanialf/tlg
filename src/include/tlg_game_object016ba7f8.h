@@ -60,7 +60,7 @@ class Object016ba7f8 : public Object01343880, public Base016d2068 /* derived nam
     int xfadeIdx;                                 /* +0x64: registered */
 
   public:
-    /* +0x68: 1 from Object016b67f0's slot 9 before it gives the emitter up
+    /* +0x68: 1 from SoundSourceLiner's slot 9 before it gives the emitter up
      * (`mov dword [rax+0x68], 1` at 0xb515b8) */
     int unknown68;
 

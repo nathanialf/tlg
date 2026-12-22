@@ -40,6 +40,28 @@ static inline bool operandNumber(const HksObject &value, float *converted, float
     return false;
 }
 
+/* derived name: the second operand's number: the value taken as a number
+ * before its tag is tested, then replaced by the converted one when the
+ * operand is a string. The base has the first operand's number in the arm of
+ * its tag (its string tested first, `cmp esi, 4; jne` at 0x13beafb) and the
+ * second's ahead of the tests (the number tested first and straight to the
+ * operation, `cmp r14d, 3; je` at 0x13beb29) in every binary operator */
+static inline bool secondOperandNumber(const HksObject &value, float *converted, float *number)
+{
+    *number = value.value.number;
+    const int type = value.type & 0xf;
+    if (type == 3)
+        return true;
+    if (type == 4) {
+        const HksString *string = static_cast<const HksString *>(value.value.pointer);
+        if (FUN_00d9f310(string->data, string->length(), converted)) {
+            *number = *converted;
+            return true;
+        }
+    }
+    return false;
+}
+
 /* derived name: an operator's metamethod called with three values' room
  * and its result taken off the stack (the operators' slow path) */
 static inline HksObject operatorMetamethod(lua_State *s, const HksObject *left,

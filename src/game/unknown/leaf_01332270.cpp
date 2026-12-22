@@ -15,7 +15,7 @@ void Object016c6148::slot5()
     const float elapsed = D_5938c40->unknown19c;
     if (elapsed <= 0.0f)
         return;
-    Target00507f80 *manager = D_57c9390->smallAnimals();
+    SmallAnimalNaviPointManager *manager = D_57c9390->smallAnimals();
     manager->animalsd8.lock.lock();
     for (unsigned i = 0; i < manager->animalsd8.size(); ++i)
         manager->animalsd8.at(i)->slot19(elapsed);
@@ -26,7 +26,7 @@ void Object016c6148::slot5()
             FUN_00c57220(animal->node);
     }
     for (unsigned i = 0; i < manager->volumes150.size(); ++i) {
-        Counted007262a0 *volume = manager->volumes150.at(i).get();
+        Counted007262a0 *volume = manager->volumes150.at(i);
         volume->setFlags(volume->flags() | 1);
     }
     manager->volumes150.clearOwned();

@@ -15,6 +15,6 @@ Object016a76f8::~Object016a76f8()
 {
     for (int i = 0; i < 0x80; ++i)
         for (Entry01343090 *entry = table.buckets[i]; entry; entry = entry->next)
-            FUN_002049f0(2, false, entry->unknown0, entry->unknown10);
+            FUN_002049f0(2, false, entry->key, entry->unknown10);
     table.FUN_01343090();
 }

@@ -1,6 +1,9 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_node.h"
+#include "tlg_game_object016b7e18.h"
 #include "tlg_game_object016b85e0.h"
+#include "tlg_game_object016d25b0.h"
+#include "tlg_game_rigidbodyext.h"
 
 /* derived names: FUN_0083c7f0, FUN_0083c9f0 and FUN_0083cc00 (called by
  * FUN_008380b0 at 0x8385ac, 0x8385c5, 0x83945a and 0x839556, each only
@@ -15,16 +18,12 @@ extern const Type00503fb0 *D_58b70f8; /* derived name */
 extern const Type00503fb0 *D_598a010; /* derived name */
 extern const Type00503fb0 *D_5946a58; /* derived name */
 
-// NONMATCHING: the reader count's exits (the class of FUN_00905ee0): the
-// base's first search, peeled from the loop, leaves through one `lock dec
-// dword [r13+0x30]`, the later ones through `lock dec [r15]`; this build
-// spills the count's address before the first call (`mov [rbp-0x30], r15`)
-// and keeps the node in r14 where the base has r13: 12/144, 410 bytes
-// against 506. The same in FUN_0083c9f0 and FUN_0083cc00.
 void FUN_0083c7f0(Object016b85e0 *node, AtomicRef0045c470<Object01343880> *found) /* derived name */
 {
     unsigned next = 0;
-    while (Object01343880 *component = node->findComponent(D_58b70f8, next))
+    for (Object016b7e18 *component =
+             static_cast<Object016b7e18 *>(node->nextComponent(D_58b70f8, next));
+         component; component = static_cast<Object016b7e18 *>(node->nextComponent(D_58b70f8, next)))
         found->set(component);
     for (unsigned i = 0; i < node->children.size(); ++i)
         FUN_0083c7f0(node->childAt(i), found);
@@ -33,7 +32,9 @@ void FUN_0083c7f0(Object016b85e0 *node, AtomicRef0045c470<Object01343880> *found
 void FUN_0083c9f0(Object016b85e0 *node, AtomicRef0045c470<Object01343880> *found) /* derived name */
 {
     unsigned next = 0;
-    while (Object01343880 *component = node->findComponent(D_598a010, next))
+    for (Object016d25b0 *component =
+             static_cast<Object016d25b0 *>(node->nextComponent(D_598a010, next));
+         component; component = static_cast<Object016d25b0 *>(node->nextComponent(D_598a010, next)))
         found->set(component);
     for (unsigned i = 0; i < node->children.size(); ++i)
         FUN_0083c9f0(node->childAt(i), found);
@@ -42,7 +43,9 @@ void FUN_0083c9f0(Object016b85e0 *node, AtomicRef0045c470<Object01343880> *found
 void FUN_0083cc00(Object016b85e0 *node, AtomicRef0045c470<Object01343880> *found) /* derived name */
 {
     unsigned next = 0;
-    while (Object01343880 *component = node->findComponent(D_5946a58, next))
+    for (RigidBodyExt *component =
+             static_cast<RigidBodyExt *>(node->nextComponent(D_5946a58, next));
+         component; component = static_cast<RigidBodyExt *>(node->nextComponent(D_5946a58, next)))
         found->set(component);
     for (unsigned i = 0; i < node->children.size(); ++i)
         FUN_0083cc00(node->childAt(i), found);

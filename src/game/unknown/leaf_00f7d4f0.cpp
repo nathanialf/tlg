@@ -2,6 +2,7 @@
 #include "tlg_types.h"
 #include "tlg_math.h"
 #include "tlg_simd.h"
+#include "tlg_game_rotationproduct.h"
 
 /* derived names: one of the segments a search walks (0x90 bytes): its two
  * ends; the rest is not traced */
@@ -16,7 +17,6 @@ struct Path00f7d4f0 { /* derived name */
     Segment00f7d4f0 *segments; /* +0xa0 */
 };
 
-void FUN_013439c0(void *product, const void *first, const void *second); /* derived name */
 /* derived name: a point moved onto the segment between two points (the
  * second arrives as its three floats); its distance from where it was
  * (leaf_00f85810.cpp), not read here */

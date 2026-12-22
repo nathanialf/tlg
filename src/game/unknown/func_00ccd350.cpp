@@ -6,16 +6,13 @@
  * (`mov rsi, [0x5945c20]` before FUN_00cbc5a0) */
 extern Type00503fb0 *D_5945c20;
 
-/* derived name: the constructor: the base built from the name, its int at
- * +0x50 set to 4 (the base's 8 left dead, as 0xcd6690 leaves its three),
- * the references and the ints cleared, then each target made as an object
- * of its type under the empty name and pointed back at this object */
-// NONMATCHING: the unroll class: the unit stage unrolls the two-target loop fully (687 bytes, the base 411 with the
-// loop kept: `inc r13; cmp r13, 2; jne`); everything else as the base. The unrolled cost there is within 150
-// (LoopUnrollPass.cpp:820 of 3.7.1), the base's was not: some part of the body was larger at its unit stage
-Constraint::Constraint(const Name &name) : PhysicsExt(name), broken(0), userData(0)
+/* derived name: the constructor: the base built from the name with the
+ * physicsType 4 ("Constraint", FUN_00ceb0b0's table; stored with the base's
+ * fields, before the vptr, 0xccd3ad), the references and the ints cleared,
+ * then each target made as an object of its type under the empty name and
+ * pointed back at this object */
+Constraint::Constraint(const Name &name) : PhysicsExt(name, 4), broken(0), userData(0)
 {
-    physicsType = 4;
     for (int i = 0; i < 2; ++i) {
         targets[i].set(D_5945a38->object(Name(), D_5945c20));
         targets[i].get()->constraint = this;

@@ -56,20 +56,6 @@ struct ExpressionText016bb0c0 { /* derived name */
     }
 };
 
-/* derived names: a constant handed to FUN_00da9130 to be found or added in
- * the function's constants: its type (3 a number, 4 a string) and value */
-struct Constant016bb0c0 { /* derived name */
-    int type;             /* +0x0 */
-    u8 unknown4[4];
-
-    union {
-        float number; /* +0x8 */
-        int boolean;  /* +0x8 */
-        void *object; /* +0x8 */
-        u64 integer;  /* +0x8 */
-    };
-};
-
 struct HksStructurePrototype;
 
 /* derived names: an expression of 0x70 bytes: its kind (13 a value in a
@@ -87,7 +73,7 @@ struct Expression016bb0c0 { /* derived name */
 
     int aux; /* +0xc: the key of an indexed value (kind 10, FUN_00da6c10) */
     HksStructurePrototype *keyStructure; /* +0x10: of a structure's slot (kind 9), the structure */
-    Constant016bb0c0 keyConstant;        /* +0x18: of kind 9, the key's constant (FUN_00da88a0) */
+    HksObject keyConstant;               /* +0x18: of kind 9, the key's constant (FUN_00da88a0) */
     int unknown28;                       /* +0x28: cleared when a name is resolved (FUN_00da7bc0) */
     u8 unknown2c[0xc];
     int trueJumps;               /* +0x38 */
@@ -221,9 +207,9 @@ struct ScriptFunction016bb0c0 { /* derived name */
     lua_State *state; /* +0x0: the script state, a table pushed on it while compiling */
     void *unknown8;   /* +0x8 */
     void *unknown10;  /* +0x10: the table's object */
-    ChunkStack<Constant016bb0c0, 32> constants; /* +0x18: its count Lua's nk (FUN_00da9130) */
-    ChunkStack<BlockScope016bb0c0, 16> scopes;  /* +0x260 */
-    ChunkStack<u32, 256> code;                  /* +0x3a8: its count the pc */
+    ChunkStack<HksObject, 32> constants;       /* +0x18: its count Lua's nk (FUN_00da9130) */
+    ChunkStack<BlockScope016bb0c0, 16> scopes; /* +0x260 */
+    ChunkStack<u32, 256> code;                 /* +0x3a8: its count the pc */
     ChunkStack<int, 256> lines; /* +0x7f0: the line of each instruction (FUN_00db1aa0) */
     HksString *name;            /* +0xc38: the function's name, null for none (FUN_00da3370) */
     int pendingJumps;           /* +0xc40 */
@@ -299,7 +285,7 @@ static inline HksObject findString(const HksTable *table, const HksString *key)
         u64 k = reinterpret_cast<u64>(key);
         HksNode *node = &nodes[table->mask & (k ^ (k >> 5) ^ (k >> 8))];
         do {
-            if (node->key.value.pointer == key && (node->key.type & 0xf) == 4)
+            if ((node->key.value.pointer == key) & ((node->key.type & 0xf) == 4))
                 return node->value;
             node = reinterpret_cast<HksNode **>(nodes)[~(node - nodes)];
         } while (node);
@@ -589,9 +575,9 @@ int FUN_00db1aa0(Object016bb0c0 *self, u32 instruction, int line); /* derived na
 void FUN_00da7fc0(Object016bb0c0 *self, Expression016bb0c0 *e);    /* derived name */
 void FUN_00da77f0(Object016bb0c0 *self,
                   Expression016bb0c0 *e); /* derived name: Lua's luaK_setoneret */
-void FUN_00db01b0(Object016bb0c0 *self, Expression016bb0c0 *e, int reg);  /* derived name */
-int FUN_00da9130(Object016bb0c0 *self, const Constant016bb0c0 *constant); /* derived name */
-void FUN_00daa450(Object016bb0c0 *self, Expression016bb0c0 *e);           /* derived name */
+void FUN_00db01b0(Object016bb0c0 *self, Expression016bb0c0 *e, int reg); /* derived name */
+int FUN_00da9130(Object016bb0c0 *self, const HksObject *constant);       /* derived name */
+void FUN_00daa450(Object016bb0c0 *self, Expression016bb0c0 *e);          /* derived name */
 void FUN_00da61c0(Object016bb0c0 *self, Expression016bb0c0 *top,
                   Expression016bb0c0 *popped); /* derived name */
 void FUN_00da88a0(Object016bb0c0 *self, Expression016bb0c0 *top,

@@ -74,6 +74,17 @@ class Interface016c9f40 : public hkReferencedObject /* derived name */
     virtual void slot7(); /* derived name; not traced */
 };
 
+/* derived names: the object the class below holds at +0x50: a counted
+ * object of the physics library with a body of its own, its id and its
+ * world (0xeb0fd5, 0xeb0fd9) */
+class HeldBody016c9f40 : public Referenced00eaaec0 /* derived name */
+{
+  public:
+    int bodyId; /* +0xc */
+    u8 unknown10[0x8];
+    hknpWorld *world; /* +0x18 */
+};
+
 /* derived names: the class whose vtables are at 0x16c9f40
  * (config/vtables.derived.base.txt: the address points 0x16c9f50 and, for the
  * base at +0x40, 0x16c9fa8), 0x68 bytes, over the physics object of
@@ -92,7 +103,7 @@ class Object016c9f40 : public Object00eb2af0, public Interface016c9f40 /* derive
     virtual int hasNoBody(); /* 0xeb0290 */
     virtual void slot4();    /* derived name; 0xeb02f0, not traced */
     virtual void slot7();    /* derived name; 0xeb0840, not traced */
-    virtual int isValid(const Argument00eb2af0 *argument) const; /* 0xeb0f20, not traced */
+    virtual int isValid(const Argument00eb2af0 *argument) const; /* 0xeb0f20 */
 
     /* the reference-counted classes' delete (freeReferencedObject: the
      * thread's router read before the size). */
@@ -112,7 +123,7 @@ class Object016c9f40 : public Object00eb2af0, public Interface016c9f40 /* derive
     }
 
   private:
-    Referenced00eaaec0 *unknown50; /* +0x50 */
+    HeldBody016c9f40 *unknown50;   /* +0x50 */
     u16 unknown58;                 /* +0x58 */
     Referenced00eaaec0 *unknown60; /* +0x60 */
 };
@@ -142,4 +153,48 @@ int Object016c9f40::hasNoBody()
         return 0;
     }
     return Object00eb2af0::hasNoBody();
+}
+
+/* derived name: slot 8 (FUN_00eb0f20): 0 when the argument's index is below
+ * the count at +0x30 or its body is not valid in the index's world and in
+ * its broad phase. Then, for the index that is the count, the component's
+ * node is put where the held object's body is and the component's
+ * "velocity" and "angularVelocity" read back from the body (w 1); for a
+ * later index the body is given the node's transform; 1. */
+int Object016c9f40::isValid(const Argument00eb2af0 *argument) const
+{
+    const unsigned index = argument->index;
+    if (index < unknown30)
+        return 0;
+    const int bodyId = bodyIds[index].value;
+    if (bodyId == 0x7fffffff)
+        return 0;
+    hknpWorld &world = record28->world[index];
+    if (!(world.isBodyValid(bodyId) && world.bodyManager.bodies[bodyId].broadPhaseId != u32(-1)))
+        return 0;
+    CharacterBodyExt *ext = static_cast<CharacterBodyExt *>(ext20);
+    Object016b85e0 *node = ext->node;
+    if (index == unknown30) {
+        const hkTransform &held = unknown50->world->bodyManager.bodies[unknown50->bodyId].transform;
+        const Vec4 translation = held.translation;
+        hkQuaternion orientation;
+        orientation.FUN_0001a1c0(held.rotation);
+        Vec4 velocity;
+        Vec4 angularVelocity;
+        world.FUN_0005dbc0(bodyIds[index].value, velocity, angularVelocity);
+        const Float4A position(component<0>(translation), component<1>(translation),
+                               component<2>(translation), 1.0f);
+        FUN_00c57c10(node, &position);
+        Float4A rotation;
+        _mm_store_ps(&rotation.x, orientation.vec);
+        FUN_00c57f00(node, &rotation);
+        ext->velocity.set(component<0>(velocity), component<1>(velocity), component<2>(velocity),
+                          1.0f);
+        ext->angularVelocity.set(component<0>(angularVelocity), component<1>(angularVelocity),
+                                 component<2>(angularVelocity), 1.0f);
+    } else {
+        const hkTransform &transform = nodeTransform(node);
+        FUN_0005d6b0(&world, bodyId, &transform, 0);
+    }
+    return 1;
 }

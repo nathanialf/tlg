@@ -4,12 +4,11 @@
 /* derived name: the constructor, out of line in the class's unit as
  * Object016d1f68's is (object016d1f68.cpp; no copy of it is left in the
  * executable): FUN_00c32940 holds it in line at 0xc336ad, after `operator
- * new(0x58)`: the count, the vptr, the mutex not made, the record and the
- * array empty (two 32-byte clears from +0x1c and +0x28), the array's owner
- * the calling thread's heap, three ints cleared (the one at +0x4c is
- * not modelled: the header). With it the class's
+ * new(0x58)`: the count, the vptr, the mutex not made, the list empty (two
+ * 32-byte clears from +0x1c and +0x28), its array's owner the calling
+ * thread's heap, three ints cleared (the header). With it the class's
  * vtable and its inline destructors are emitted here. */
-Object016b9a08::Object016b9a08() : record20(), unknown50(0), unknown54(0) {}
+Object016b9a08::Object016b9a08() : snoopers() {}
 
 /* derived name: under the mutex, each snooper's requests (+0x4c) carried
  * out in the order of their bits: a pending suspension (bit 0) cleared,
@@ -20,7 +19,8 @@ Object016b9a08::Object016b9a08() : record20(), unknown50(0), unknown54(0) {}
 void Object016b9a08::serviceRequests()
 {
     lock();
-    for (Object00cf14d0 *snooper : snoopers) {
+    for (LinkedExt013b2e90 *ext : snoopers.array) {
+        Object00cf14d0 *snooper = static_cast<Object00cf14d0 *>(ext);
         if (snooper->requests4c & 1) {
             snooper->requests4c &= ~1u;
             FUN_00cf14d0(snooper);
@@ -35,5 +35,17 @@ void Object016b9a08::serviceRequests()
         if (snooper->requests4c & 0x20)
             FUN_00cf18e0(snooper);
     }
+    unlock();
+}
+
+/* derived name: the extension put in the list under the mutex, the list
+ * taking a reference of its own (raised once the mutex is held), as
+ * FUN_00a50a90 does under its holder's lock; Object016b99b0's constructor
+ * passes itself (0xceffc4) */
+void Object016b9a08::add(Object016b99b0 *ext)
+{
+    lock();
+    addReference(ext);
+    snoopers.add(ext);
     unlock();
 }

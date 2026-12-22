@@ -1,4 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_axes00b3f660.h"
 #include "tlg_game_block.h"
 #include "tlg_game_creation.h"
 #include "tlg_game_name.h"
@@ -7,10 +8,14 @@
 
 /* derived names: FUN_009518b0 is this file's static initializer. It builds the
  * vector constants of tlg_game_vector.h into the file's own copies
- * (config/header_statics.base.txt), then 16 names from strings, in this order,
+ * (config/header_statics.base.txt), then the default
+ * axes (tlg_game_axes00b3f660.h), then 16 names from strings, in this order,
  * each registered with Name's destructor (0x1331800), then the file's lock
  * (taken and given back by FUN_009515f0 and FUN_00951740) and its counted
  * reference, registered with its destructor (0x1346b00). */
+
+/* the axes used where there is no camera, copied lane by lane (0x951951) */
+Axes00b3f660 D_5821090(VECTOR_X, VECTOR_Y, VECTOR_Z, VECTOR_W);
 
 extern const char D_159e2fa[20];
 extern const char D_159e30e[20];
@@ -29,10 +34,6 @@ extern const char D_159e425[22];
 extern const char D_159e43b[26];
 extern const char D_159e455[26];
 
-// NONMATCHING: the file's initializer (FUN_009518b0): the names, the lock and the reference are
-// written; not yet the eight 8-byte pairs it copies among the vector stores from other .bss
-// pairs (`mov rax, [rip+X]; mov [Y], eax; shr rax, 32; mov [Y+4], eax`, FUN_0098ba40's shape),
-// 1274 bytes against 1458. leaf_009515f0.cpp declares D_5821088 as a raw pointer.
 Name D_5821040(D_159e2fa, false);
 Name D_5821044(D_159e30e, false);
 Name D_5821048(D_159e322, false);

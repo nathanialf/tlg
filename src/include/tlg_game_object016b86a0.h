@@ -29,8 +29,8 @@ class Object016b86a0 : public Object016b9108 /* derived name */
         green = 0xff;
         red = 0xff;
         alpha = 0xff;
-        intensity = 1.0f;
         backlightRange = 0.0f;
+        intensity = 1.0f;
         rampRange = 0.0f;
         rampIntensity = 0.0f;
         albedoRatio = 0.0f;

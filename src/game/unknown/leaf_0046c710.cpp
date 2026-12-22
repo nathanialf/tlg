@@ -30,11 +30,13 @@ static inline void pushBooleanInt(lua_State *state, int b)
     state->top = top + 1;
 }
 
-// NONMATCHING: the state's name: the base loads the index once and branches on it (`mov eax,
-// [rdx]; test rax, rax; jne`, the table's first index loaded on the other arm), the build keeps
-// a select (`test eax, eax; cmove eax, [rip]`: the load has two uses, so CodeGenPrepare keeps
-// the cmov); the name chosen by reference gives a branch on `cmp dword [rcx], 0` and a second
-// load. The rest is the base's
+/* derived name: pushes a name's string by the length its entry keeps */
+static inline void pushName(lua_State *state, const Name &name)
+{
+    const NameTableEntry017ac870 &entry = D_17ac870[name.index];
+    FUN_013aacc0(state, entry.string0, entry.length14);
+}
+
 int FUN_0046c710(lua_State *state) /* derived name */
 {
     const Name name = nameArgument(state, 1);
@@ -60,11 +62,10 @@ int FUN_0046c710(lua_State *state) /* derived name */
         break;
     }
     const Name &stateName = saved < 0 || saved > 3 ? D_57d8750 : D_57d8730[saved].name;
-    unsigned shown = stateName.index;
-    if (shown == 0)
-        shown = D_57d8730[0].name.index;
-    const NameTableEntry017ac870 &entry = D_17ac870[shown];
-    FUN_013aacc0(state, entry.string0, entry.length14);
+    if (stateName.index != 0)
+        pushName(state, stateName);
+    else
+        pushName(state, D_57d8730[0].name);
     pushBooleanInt(state, known);
     pushBooleanInt(state, first);
     pushBooleanInt(state, second);

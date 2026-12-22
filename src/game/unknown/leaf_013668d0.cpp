@@ -38,7 +38,6 @@ struct Member013668d0 { /* derived name */
     Record01361d60 record10;                   /* +0x10 */
     u8 unknown138[0x8];                        /* +0x138 */
     AtomicRef0045c470<Object016b9108> held140; /* +0x140 */
-    u8 unknown144[0x4];                        /* +0x144 */
     float distance148;                         /* +0x148 */
     u32 flags14c;                              /* +0x14c */
     u32 flags150;                              /* +0x150 */
@@ -49,8 +48,6 @@ struct Member013668d0 { /* derived name */
 /* FUN_013668d0: the name set (a copy of the string, literal false), the
  * flag bits looked up by name, the reference emptied and the distance the
  * largest float */
-// NONMATCHING: 154/164, 702 bytes as the base's: only the two strings kept across the calls (0x15a2fb8,
-// 0x15a2fc5) are in r13 and r12 where the base has r12 and r13 (the same in a mini with the callees' units)
 Member013668d0::Member013668d0()
 {
     unknown0 = 0;

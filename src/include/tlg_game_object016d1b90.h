@@ -3,6 +3,7 @@
 #ifndef TLG_GAME_OBJECT016D1B90_H
 #define TLG_GAME_OBJECT016D1B90_H
 
+#include "tlg_game_axes_data.h"
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object00cef280.h"
@@ -35,16 +36,18 @@
 class Object016d1b90 : public ConstraintPivot /* derived name */
 {
   public:
+    /* inlined in the creator FUN_00cd3940: the four axes set in the body,
+     * after the limits, the angle, the torque and the factor (the +0xf0 run
+     * at 0xcd3ab4 before the +0xac run at 0xcd3ae2) */
     Object016d1b90(const Name &name)
-        : ConstraintPivot(name, 6), motorAngle(0.0f, 0.0f, 0.0f, 1.0f),
-          planeAxis0(0.0f, 0.0f, 1.0f, 0.0f), planeAxis1(0.0f, 0.0f, 1.0f, 0.0f),
-          twistAxis0(0.0f, 1.0f, 0.0f, 0.0f), twistAxis1(0.0f, 1.0f, 0.0f, 0.0f),
-          coneHalfAngle(30.0f), maxFrictionTorque(0.0f), angularLimitsTauFactor(0.8f)
+        : ConstraintPivot(name, 6), motorAngle(FLOAT4_IDENTITY), planeAngleLimits{-90.0f, 90.0f},
+          twistAngleLimits{-90.0f, 90.0f}, coneHalfAngle(30.0f), maxFrictionTorque(0.0f),
+          angularLimitsTauFactor(0.8f)
     {
-        planeAngleLimits[0] = -90.0f;
-        planeAngleLimits[1] = 90.0f;
-        twistAngleLimits[0] = -90.0f;
-        twistAngleLimits[1] = 90.0f;
+        planeAxis0 = FLOAT4_Z;
+        planeAxis1 = FLOAT4_Z;
+        twistAxis0 = FLOAT4_Y;
+        twistAxis1 = FLOAT4_Y;
     }
 
     /* derived name: the plane angle limits taken when either differs from

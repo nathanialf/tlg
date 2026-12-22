@@ -16,11 +16,6 @@ struct Mover00b0ac30 : Object01343880 { /* derived name */
  * the pointer at 0x5814678 holds, the object's offset becomes that
  * component's mark at +0xf0 and FUN_00b0a9f0 runs on the object (a tail
  * call). */
-// NONMATCHING: one divergence: the base sets no third argument (rdx still the component), which
-// the build gives only with FUN_00b0a9f0 defined in the module, where FUN_00b0adf0's family loses
-// its load (tlg_game_object00b0a9f0.h); a `xor edx, edx` (2 bytes) is the whole residual in a mini
-// with isKindOf's unit (round 1228D: 175 against 173 bytes). The aligned copy is the base's since
-// the mark became a 16-byte aligned type.
 void FUN_00b0ac30(Object00b0a9f0 *self, const Reference00b0a9f0 *reference) /* derived name */
 {
     if (const Owner00b0a9f0 *owner = reference->owner) {
@@ -28,7 +23,7 @@ void FUN_00b0ac30(Object00b0a9f0 *self, const Reference00b0a9f0 *reference) /* d
             Mover00b0ac30 *mover = static_cast<Mover00b0ac30 *>(body->component(D_5814678));
             if (mover) {
                 self->offset = mover->unknownf0;
-                FUN_00b0a9f0(self, reference, 0);
+                FUN_00b0a9f0(self, reference);
             }
         }
     }

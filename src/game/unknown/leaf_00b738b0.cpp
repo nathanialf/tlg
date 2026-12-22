@@ -39,10 +39,12 @@ void Object016b6bc8::FUN_00b738b0()
     const float height = game->screen->height;
     const float scaleX = width * (1.0f / 1920.0f);
     const float scaleY = height * (1.0f / 1080.0f);
-    if (state10 < 4 || state10 > 6 || !held40.get())
+    if (system10.shown.unknown0 < 4 || system10.shown.unknown0 > 6 || !system10.unknown30.get())
         return;
-    FUN_00c67c10(game->guis[game->currentGui], Name(), held40.get(), held40.get(),
-                 Float4A(0.0f, 0.0f, 0.0f, 0.0f), Float4A(0.0f, 0.0f, 0.0f, 0.0f));
-    FUN_00c67ff0(D_5938c40->guis[D_5938c40->currentGui], colour48, scaleX * x50, scaleY * y54,
-                 scaleX * width58, scaleY * height5c, 0.0f, 0.0f, 1.0f, 1.0f);
+    FUN_00c67c10(game->guis[game->currentGui], Name(), system10.unknown30.get(),
+                 system10.unknown30.get(), Float4A(0.0f, 0.0f, 0.0f, 0.0f),
+                 Float4A(0.0f, 0.0f, 0.0f, 0.0f));
+    FUN_00c67ff0(D_5938c40->guis[D_5938c40->currentGui], system10.unknown38.packed,
+                 scaleX * system10.unknown40, scaleY * system10.unknown44,
+                 scaleX * system10.unknown48, scaleY * system10.unknown4c, 0.0f, 0.0f, 1.0f, 1.0f);
 }

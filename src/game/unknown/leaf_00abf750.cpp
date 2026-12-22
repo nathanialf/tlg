@@ -1,6 +1,32 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_object00abf490.h"
 #include "tlg_game_object016b9108.h"
+#include "tlg_game_states00abf490.h"
+
+/* 0xabf490: the states' pointers and the flags cleared, the owner kept, the
+ * fourteen states made, the one of kind 1 between the kinds 7 and 8 */
+Object00abf490::Object00abf490(Object016a9a38 *owner)
+    : unknown8(0), unknown10(0), unknown18(0), unknown20(0), unknown28(0), unknown30(0),
+      unknown38(0), unknown40(0), unknown48(0), unknown50(0), unknown58(0), unknown60(0),
+      unknown68(0), unknown70(0), unknown78(0), flag80(0), unknown81(0)
+{
+    this->owner = owner;
+    unknown8 = new Object016b3730(this);
+    unknown18 = new Object016b3780(this);
+    unknown20 = new Object016b37d0(this);
+    unknown28 = new Object016b3820(this);
+    unknown30 = new Object016b3640(this);
+    unknown38 = new Object016b35a0(this);
+    unknown40 = new Object016b3550(this);
+    unknown10 = new Object016b3960(this);
+    unknown48 = new Object016b35f0(this);
+    unknown50 = new Object016b38c0(this);
+    unknown58 = new Object016b36e0(this);
+    unknown60 = new Object016b3910(this);
+    unknown68 = new Object016b3870(this);
+    unknown70 = new Object016b3690(this);
+    unknown84 = -1;
+}
 
 /* FUN_00abf750 */
 Object00abf490::~Object00abf490()
@@ -165,7 +191,6 @@ static inline bool isClimbing(int kind) /* derived name */
  * FUN_004590c0. The kinds 9 and 10 are the else of the others (the compare
  * kept `cmp 2; jae`: the arm laid out after them, cookbook 31580). The
  * parts' type tests are the link's inline walk (func_00503fb0.cpp). */
-// NONMATCHING: waits on D_57d5340's linkage (gate proof of the array destructor)
 State00abf750 *Object00abf490::FUN_00abf840()
 {
     Soldier00abf840 *soldier = static_cast<Soldier00abf840 *>(owner);

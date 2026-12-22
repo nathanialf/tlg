@@ -6751,13 +6751,15 @@ inline void hkQuaternion::setFromRotation(const hkMatrix3 &r)
     vec = _mm_load_ps(lanes);
 }
 
+/* Made a unit: the product with the squared length is made before the 3 is
+ * read (0xea0b05, 0xeb1113: the 3 takes the register after the product's). */
 inline void hkQuaternion::normalize()
 {
     const Vec4 lengthSquared = _mm_dp_ps(vec, vec, 0xff);
     const Vec4 e = _mm_rsqrt_ps(lengthSquared);
-    const Vec4 invLength =
-        _mm_mul_ps(_mm_mul_ps(e, _mm_load_ps(D_14b4360)),
-                   _mm_sub_ps(_mm_load_ps(D_14b4390), _mm_mul_ps(lengthSquared, _mm_mul_ps(e, e))));
+    const Vec4 halfE = _mm_mul_ps(e, _mm_load_ps(D_14b4360));
+    const Vec4 square = _mm_mul_ps(lengthSquared, _mm_mul_ps(e, e));
+    const Vec4 invLength = _mm_mul_ps(halfE, _mm_sub_ps(_mm_load_ps(D_14b4390), square));
     vec = _mm_mul_ps(vec, invLength);
 }
 
@@ -11887,6 +11889,16 @@ struct hknpMaterialLibrary : public hkReferencedObject {
      * (cookbook 187). */
     inline virtual ~hknpMaterialLibrary() {}
 
+    /* The class allocator, inline: the thread's heap (0xea4ff7;
+     * tlg_lib_unknown.h); placement stays available beside it (the finish
+     * callback). */
+    static void *operator new(unsigned long numBytes);
+
+    static void *operator new(unsigned long, void *where)
+    {
+        return where;
+    }
+
     /* The reference-counted class delete (freeReferencedObject in
      * tlg_lib_unknown.h). */
     static void operator delete(void *object, unsigned long numBytes);
@@ -12693,7 +12705,7 @@ struct hknpWorld {
     /* Constraints destroyed by id (0x4d4b0): for each, the removed signal
      * fired when it is enabled, then the destroyed signal, then its
      * removal from the manager (0x16df30). derived name. */
-    void FUN_0004d4b0(const u32 *constraintIds, int numConstraintIds);
+    void FUN_0004d4b0(const hknpConstraintId *constraintIds, int numConstraintIds);
     /* A body's quality set when it changes (0x5fcf0; the qualities'
      * modifier 0x16ef20 and the game call it): the body's collision caches
      * rebuilt unless asked not to (FUN_0005bf80, mode 0), then the body
@@ -12767,6 +12779,10 @@ struct hknpWorld {
      * given a scheduled change with bit 2; the body's flag 0x400 set.
      * derived name. */
     void FUN_0005bf80(int bodyId);
+    /* A body's shape set (0x5f5a0; the game's one call, 0xeb2da0): the body
+     * at the id, 0x90 bytes each, whose old shape's count is held over the
+     * change (0x5f5eb). derived name. */
+    void FUN_0005f5a0(int bodyId, const hknpShape *shape);
     /* The collision caches of pairs of bodies rebuilt (0x5c120; the pair
      * filter's enabling of a pair, 0x167953, with one pair). derived
      * name. */
@@ -13466,6 +13482,16 @@ struct hknpMotionPropertiesLibrary : public hkReferencedObject {
      * signals; the deleting destructor (0x36cf0, slot 1) runs it and frees
      * through the class's delete. */
     virtual ~hknpMotionPropertiesLibrary();
+
+    /* The class allocator, inline: the thread's heap (0xea5039;
+     * tlg_lib_unknown.h); placement stays available beside it (the finish
+     * callback). */
+    static void *operator new(unsigned long numBytes);
+
+    static void *operator new(unsigned long, void *where)
+    {
+        return where;
+    }
 
     /* The reference-counted class delete (tlg_lib_unknown.h). */
     static void operator delete(void *object, unsigned long numBytes);
@@ -15030,6 +15056,16 @@ struct hknpBodyQualityLibrary : public hkReferencedObject {
      * caching supported as the cinfo asks, then the presets' flags and
      * thresholds. derived name. */
     void FUN_00071330(const struct hknpBodyQualityLibraryCinfo &cinfo);
+
+    /* The class allocator, inline: the thread's heap (0xea5077;
+     * tlg_lib_unknown.h); placement stays available beside it (the finish
+     * callback). */
+    static void *operator new(unsigned long numBytes);
+
+    static void *operator new(unsigned long, void *where)
+    {
+        return where;
+    }
 
     /* The reference-counted class delete (tlg_lib_unknown.h): its deleting
      * destructor 0x70f70 frees at the recorded size, 0x220 by default. */
@@ -16835,12 +16871,16 @@ inline void hknpShapeInstance::setEmpty(hknpShapeInstance &instance, int next)
 extern const hkClassEnum *D_16dc650;
 
 struct hknpConstraintCinfo {
+    /* Inline (the game's 0xeb1bd0, before the name's call at 0xeb1d12): no
+     * data, both bodies the invalid id, no flags. */
+    hknpConstraintCinfo() : bodyA(0x7fffffff), bodyB(0x7fffffff), flags(0) {}
+
     hknpConstraintCinfo(hkFinishLoadedObjectFlag flag) : constraintData(flag), name(flag) {}
 
     hkRefPtr<hkpConstraintData> constraintData;
     u32 bodyA;
     u32 bodyB;
-    u32 flags;
+    u8 flags; /* the record's storage TYPE_UINT8: `mov byte [rbp-0x58], 4` at 0xeb1f12 */
     hkStringPtr name;
 };
 

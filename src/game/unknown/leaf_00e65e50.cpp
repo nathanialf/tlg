@@ -57,10 +57,8 @@ extern const char D_15c0035[8]; /* "EndLoop" */
 int FUN_00e65e50(lua_State *state) /* derived name */
 {
     if (argumentCount(state) == 2) {
-        HashedString name;
-        FUN_00e81bd0(&name, state, 1);
-        HashedString command;
-        FUN_00e81bd0(&command, state, 2);
+        HashedString name(state, 1);
+        HashedString command(state, 2);
         const u32 hash = command.hash;
         if (hash == 0x886fd6c0 || strcmp(command.string, D_15c2935) == 0)
             D_5938c40->curves->command(Name(name), 1);

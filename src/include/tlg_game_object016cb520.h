@@ -34,6 +34,21 @@ class Object016cb520 : public Object016c7948 /* derived name */
 
     virtual void setTypes() {}
 
+    /* slot 11: Object016c7948's, then the nodes' lists of their edges made
+     * again when the int at +0x298 or bit 4 of the flags at +0x20 is set, and
+     * both cleared (FUN_01360370) */
+    virtual void slot11(float elapsed); /* derived name */
+    /* slots 13 to 16: Object016c7948's, then the lists made again
+     * (FUN_013603b0, FUN_013603e0, FUN_01360410, FUN_01360430) */
+    virtual const char *slot13(Object016aea40 *from, Object016aea40 *to); /* derived name */
+    virtual const char *slot14(Object016aeab0 *edge);                     /* derived name */
+    virtual void removeEdge(int index);                                   /* derived name */
+    virtual int removeEdgeNamed(const char *string);                      /* derived name */
+
+    /* the edges' indices, as Object016c7608's: the executable holds one body
+     * for the two classes, as it does for their destructors */
+    void FUN_0134d0e0(); /* derived name */
+
   protected:
     int unknown298; /* +0x298 */
 };

@@ -1,13 +1,12 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_object016a7650.h"
 
-/* derived names: slot 9 of the vtable at 0x16aac80 (Object016aac80): calls
- * the object's own slot 23 with 0, then, when the pointer at +0xc8 of the
- * object at 0x57c9390 is set, FUN_00507f80 with it and the object, as a tail
- * call. Method unknown. */
-void FUN_00506eb0(Object016aac80 *self) /* derived name */
+/* derived name: slot 9 of the vtable at 0x16aac80: the object's own slot 23
+ * with 0, then the object taken out of the manager's points when there is a
+ * manager (0x506ede: a tail call) */
+void Object016aac80::slot9()
 {
-    self->slot23(0);
+    slot23(0);
     if (D_57c9390->smallAnimals())
-        FUN_00507f80(D_57c9390->smallAnimals(), self);
+        D_57c9390->smallAnimals()->FUN_00507f80(this);
 }

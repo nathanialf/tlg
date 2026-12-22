@@ -61,6 +61,14 @@ class Vector4 /* derived name */
         return *reinterpret_cast<const Float4Data *>(this);
     }
 
+    /* the four lanes as four aligned floats: a Float4A assigned from a unit
+     * constant whole, one 16-byte copy (FUN_01406b70: VECTOR_W read again
+     * for the second of two locals, 0x1406bb1 and 0x1406bd6) */
+    const Float4A &floats() const /* derived name */
+    {
+        return *reinterpret_cast<const Float4A *>(this);
+    }
+
     Vec4 v;
 };
 

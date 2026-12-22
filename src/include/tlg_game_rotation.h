@@ -8,10 +8,7 @@
 #include "tlg_simd.h"
 #include "tlg_game_vector.h"
 #include "tlg_game_vector00fdab40.h"
-
-/* derived name: the product of two rotations, written to its first
- * argument (1,442 calls) */
-void FUN_013439c0(void *product, const void *first, const void *second); /* derived name */
+#include "tlg_game_rotationproduct.h"
 
 /* derived name: a point turned in place by a rotation and returned
  * (leaf_0134b990.cpp; 1,111 calls, never inlined in the base) */
@@ -111,12 +108,13 @@ inline void makeWPositiveRecord(Float4A &q) /* derived name */
  * `vmovss` into a 16-byte aligned slot where the lanes come from four
  * registers: FUN_013cee80's tail at 0x13cf15b), and each lane is read from
  * the one picked, the negation or the rotation (FUN_010c25d0, FUN_013eb0a0
- * and their copies) */
+ * and their copies). The limited lane, w, is read first: its address is made
+ * before y's and z's where they are kept (FUN_01404660, 0x140474f) */
 inline void makeWPositive(Float4A &q) /* derived name */
 {
     const Float4Data &value = q;
-    const Float4Data v = {value.x, value.y, value.z, value.w};
-    const float w = v.w;
+    const float w = value.w;
+    const Float4Data v = {value.x, value.y, value.z, w};
     bool below[4];
     for (int k = 0; k < 4; ++k)
         below[k] = w < lane(VECTOR_ZERO.v, k);

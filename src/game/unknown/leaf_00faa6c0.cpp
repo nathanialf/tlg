@@ -21,6 +21,13 @@ static const float EPSILON = 1e-5f; /* derived name */
 // build keeps 0x5943280 in r13 and the count in r12 (the base's FUN_00fa67e0 form exactly), the base keeps the
 // count in r13 and the target in r12, forms 0x5943280 again at each use (three `lea`), and places the skip's
 // block (`mov r14, [rbp-0x48]; jmp`) right after the size's compare (`jbe` to the append)
+// Round 2178D (one compile, the append inside `if (size >= EPSILON)`: the same 514 bytes): the cause is read.
+// The base loads the array's data once before the loop and hands it to the destructor (r14 beside the loop's
+// rbx); the build reads it again after the pushes. Kept across them, it is one more value over the calls, the
+// table's address finds no register and is made again at each use (the three `lea`). A call can leave the
+// array alone only if its address did not escape in FUN_00fa6c50: that function DEFINED in the module, its
+// planes argument inferred nocapture (cookbook 2291). It is not written (0x3a6b bytes); so this body and its
+// copies (FUN_00faa8f0 over the second record; FUN_0123d200 and FUN_0123d430 over FUN_01239790) wait on it
 void FUN_00faa6c0(Object00faa6c0 *self, Argument00faa6c0 *argument) /* derived name */
 {
     const InfoRecord00faa6c0 &info = argument->info->records[0];

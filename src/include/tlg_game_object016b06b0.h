@@ -15,6 +15,22 @@
 #include "tlg_game_object016b8db8.h"
 #include "tlg_game_array01343a80.h"
 
+/* derived names: the lowest and highest heights kept at +0xb8: empty while
+ * the top is short of the bottom by 1e-5 or more (0x14d7d84), as the
+ * constructor leaves it (1, -1). The box's heights are integers in the
+ * registers where they are stored into it (0x8ef9aa, 0x8f139f) and floats made
+ * before the test (0x8ef994): read again behind a call of its own */
+struct HeightRange { /* derived name */
+
+    bool isEmpty() const
+    {
+        return top + 1e-5f < bottom;
+    }
+
+    float bottom; /* +0x0 */
+    float top;    /* +0x4 */
+};
+
 /* derived names: the class whose vtable is at 0x16b06b0
  * (config/vtables.derived.base.txt, stored by FUN_008ef8a0 FUN_008efe80),
  * registered "CustomWaterTarget" (regs FUN_008f61f0 0x8f9914: 0x100 bytes,
@@ -66,14 +82,14 @@ class Object016b06b0 : public Object016b8db8 /* derived name */
         Float4 high = target->bboxMax;
         const float boxBottom = low.y; /* derived name */
         const float boxTop = high.y;   /* derived name */
-        if (heightRange[1] + 1e-5f < heightRange[0]) {
-            heightRange[0] = boxBottom;
-            heightRange[1] = boxTop;
+        if (heightRange.isEmpty()) {
+            heightRange.bottom = low.y;
+            heightRange.top = high.y;
         }
         const float waterTop = std::max(maxSimHeight + 0.5f, 1.0f) + maxBaseHeight;
         const float waterBottom = maxBaseHeight - depth;
-        float bottom = heightRange[0];
-        float top = heightRange[1];
+        float bottom = heightRange.bottom;
+        float top = heightRange.top;
         if (waterTop > top)
             top = waterTop;
         if (waterBottom < bottom)
@@ -86,6 +102,13 @@ class Object016b06b0 : public Object016b8db8 /* derived name */
             if (Object016b85e0 *node = target->node)
                 node->flags |= 2;
         }
+    }
+
+    /* derived name: the first of the two held objects, null without one
+     * (FUN_00900dc0 reads its flags: 0x900e9d) */
+    const Object008f3ab0 *first() const
+    {
+        return held40.get();
     }
 
   private:
@@ -114,7 +137,7 @@ class Object016b06b0 : public Object016b8db8 /* derived name */
     /* +0xb8: the lowest and highest heights the render target's box is
      * widened to, empty (1, -1) from the constructor: the box's own when
      * the range is empty (FUN_008ef8a0). derived name */
-    float heightRange[2];
+    HeightRange heightRange;
     float depth; /* +0xc0: registered "depth" (kind 4) */
     /* +0xc4: registered "maxSimHeight"; the grid's largest value
      * (FUN_008f2900's job) */

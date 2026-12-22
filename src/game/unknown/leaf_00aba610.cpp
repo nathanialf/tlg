@@ -1,5 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
-#include "tlg_game_node.h"
+#include "tlg_game_member057c9390_8d8.h"
 #include "tlg_game_object003319f0.h"
 
 /* derived names: whether the object's item at +0x28 is the item of the
@@ -19,16 +19,6 @@ class Node00aba610 : public Object016b9108 /* derived name */
 struct Member057c9390_38_900 { /* derived name */
     u8 unknown0[0x10];
     Object003319f0 *unknown10; /* +0x10 */
-};
-
-struct Member057c9390_38_8d8 { /* derived name */
-    u8 unknown0[0x28];
-    Ref00503fb0<Object016b9108> unknown28; /* +0x28 */
-
-    Ref00503fb0<Object016b9108> node() const /* derived name */
-    {
-        return unknown28;
-    }
 };
 
 struct Member057c9390_38 { /* derived name */
@@ -53,27 +43,18 @@ struct Object00aba610 { /* derived name */
 int FUN_002c2580(Object003319f0 *object, const Array05943280<Name> &names,
                  const Name &name); /* derived name */
 
-// NONMATCHING: 8/78, 259 bytes for 278. The base keeps the result in r15d (`xor r15d, r15d` at the
-// entry, `mov r15d, 1; je; xor r15d, r15d` at the end: a phi of the constants reaching one return)
-// and tests the node for null again after its reference is dropped (`test r13, r13` at 0xaba6d8);
-// the build returns from each arm and folds the second test into the first. The early-return form
-// and the result-variable form give the same bytes.
-// Round 560C: the base's result is an int phi (`mov eax, r15d` at the return), the same class as
-// FUN_005b0500's (one block of 0 every failure joins), with the node's re-test after the release on
-// top; not compiled.
-// Tried (672C): an int return: the tail still `sete` (single file, 257 bytes); reverted.
-bool FUN_00aba610(const Object00aba610 *self) /* derived name */
+int FUN_00aba610(const Object00aba610 *self) /* derived name */
 {
-    bool found = false;
     Member057c9390_38 *member = D_57c9390->unknown38;
-    if (member->unknown8d8) {
-        Object016b9108 *item = self->unknown28;
-        Object003319f0 *owner = member->unknown900->unknown10;
-        Node00aba610 *node = static_cast<Node00aba610 *>(member->unknown8d8->node().get());
-        if (owner && node && FUN_002c2580(owner, node->names60, item->name)) {
-            const Object00aabe40 *target = owner->record->target.get();
-            found = target && target->node28.get() == item;
-        }
-    }
-    return found;
+    if (!member->unknown8d8)
+        return 0;
+    Object016b9108 *item = self->unknown28;
+    Object003319f0 *owner = member->unknown900->unknown10;
+    Node00aba610 *node = static_cast<Node00aba610 *>(member->unknown8d8->node());
+    if (!owner || !node || !FUN_002c2580(owner, node->names60, item->name))
+        return 0;
+    const Object00aabe40 *target = owner->record->target.get();
+    if (target && target->node28.get() == item)
+        return 1;
+    return 0;
 }

@@ -5,6 +5,7 @@
 #ifndef TLG_GAME_OBJECT016B5608_H
 #define TLG_GAME_OBJECT016B5608_H
 
+#include "tlg_game_navvector.h"
 #include "tlg_types.h"
 #include "tlg_game_name.h"
 #include "tlg_sce_kernel.h"
@@ -231,6 +232,40 @@ struct Table016b5608 { /* derived name */
 
     static void nearestPointOnFace(const Entry016b5608 *tile, u32 face, const float *point,
                                    float *nearest); /* derived name */
+
+    /* derived names: the height at a point of the plane (x, z) on the
+     * triangle of the points a, b and c: the point's barycentric coordinates
+     * over the edges from a to c (u) and from a to b (v); when the point is
+     * in the triangle within 0.0001, the height a's y plus u times the rise
+     * to c and v times the rise to b, and the answer true. FUN_00b25440, a
+     * call at its three sites (0x90711e, 0x91743b, 0xb26c9f), each
+     * coordinate loaded by the caller into a register of its own: the
+     * link's argument promotion of the four points, which it does for a
+     * function local to the link only (ArgumentPromotion.cpp:209 of 3.7.1) */
+    static bool triangleHeight(const float *point, const float *a, const float *b, const float *c,
+                               float &height) /* derived name */
+    {
+        float toC[3];
+        float toB[3];
+        float toPoint[3];
+        navDifference(toC, c, a);
+        navDifference(toB, b, a);
+        navDifference(toPoint, point, a);
+        const float cc = navDotAcross(toC, toC);
+        const float cb = navDotAcross(toC, toB);
+        const float cp = navDotAcross(toC, toPoint);
+        const float bb = navDotAcross(toB, toB);
+        const float bp = navDotAcross(toB, toPoint);
+        const float inverse = 1.0f / (cc * bb - cb * cb);
+        const float u = (bb * cp - cb * bp) * inverse;
+        const float v = (cc * bp - cb * cp) * inverse;
+        const float tolerance = 0.0001f;
+        if (u >= -tolerance && v >= -tolerance && u + v <= 1.0f + tolerance) {
+            height = a[1] + toC[1] * u + toB[1] * v;
+            return true;
+        }
+        return false;
+    }
 
     /* derived names: a cell's place in the lookup (two odd multipliers, the
      * sum masked), the tiles chained there that sit at the cell, and the

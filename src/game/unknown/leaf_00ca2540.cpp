@@ -32,10 +32,9 @@ void *FUN_00ca2540(Owner05943280 *self, unsigned size, unsigned alignment, int) 
  * an allocation (slot 4, inlined); a block whose rounded size is the same is
  * kept; else the block with its header is moved by the C library's
  * reallocalign for an alignment over 32 and by realloc otherwise, and the
- * header is written again. */
-// NONMATCHING: register assignment only: the base copies the size to eax first and keeps the
-// alignment in the copy (rdx, passed to memalign as `mov rdi, rdx`) with the mask negated in
-// edi; the build negates the copy and passes `mov edi, edi`
+ * header is written again. The alignment is a size_t here (widened where it is
+ * chosen, `mov edx, edi` at 0xca25de), an unsigned in slot 4 (`mov edi, eax`
+ * at memalign's call, 0xca2571). */
 void *FUN_00ca25c0(Owner05943280 *self, void *block, unsigned size, unsigned alignment,
                    int flags) /* derived name */
 {
@@ -44,7 +43,7 @@ void *FUN_00ca25c0(Owner05943280 *self, void *block, unsigned size, unsigned ali
             free(static_cast<BlockHeader05943280 *>(block) - 1);
         return 0;
     }
-    unsigned align = alignment > 32 ? alignment : 32;
+    size_t align = alignment > 32 ? alignment : 32;
     unsigned rounded = (size + align - 1) & -align;
     if (!block)
         return FUN_00ca2540(self, rounded, alignment, flags);

@@ -8,21 +8,17 @@
 
 #include "tlg_game_array01343a80.h"
 #include "tlg_game_compiledshader.h"
+#include "tlg_game_jsdevicecontext.h"
 #include "tlg_game_jsunknown.h"
 #include "tlg_game_name.h"
 #include "tlg_game_object016b8b70.h"
 #include "tlg_game_shared.h"
+#include "tlg_game_systemshader.h"
 #include "tlg_sce_kernel.h"
 
-/* derived names: records of the cache's arrays, each deleted by release():
- * three shaders, and three with a name (0xbc5a3a: the name, then the
- * objects from the last to the first) */
-struct Record00bc5bd4 { /* derived name */
-    ShaderSlot first0;
-    ShaderSlot second10; /* +0x10 */
-    ShaderSlot third20;  /* +0x20 */
-};
-
+/* derived names: records of one of the cache's arrays, each deleted by
+ * release(): three shaders with a name (0xbc5a3a: the name, then the objects
+ * from the last to the first) */
 struct Record00bc5a3a { /* derived name */
     ShaderSlot first0;
     ShaderSlot second10; /* +0x10 */
@@ -39,12 +35,17 @@ struct Entry00bc5e7a { /* derived name */
     u8 unknown10[0x48];
 };
 
-/* derived names: records kept for one use, 0x38 bytes (`imul rax, rax,
- * 0x38` at 0xbc5b94) */
+/* derived names: a pass's shaders, one entry for each set of options it was
+ * asked for (0x38 bytes, `imul rax, rax, 0x38` at 0xbc5b94), read from the
+ * files of its name and profile, and the cache's own shaders bound where
+ * they are missing (FUN_00bd1860) */
 struct Pool00bc5b90 { /* derived name */
-    u8 unknown0[0x18];
-    Array01343a80<Record00bc5bd4 *> records18; /* +0x18 */
-    u8 unknown30[0x8];
+    u8 unknown0[0x8];
+    const char *name;                        /* +0x8 */
+    const char *profile;                     /* +0x10 */
+    Array01343a80<SystemShader *> records18; /* +0x18 */
+    u32 vertexShader;                        /* +0x30: into the cache's vertexShaders */
+    u32 pixelShader;                         /* +0x34: into its pixelShaders */
 };
 
 /* derived names: a variant the cache has compiled a shader for: its name's
@@ -82,12 +83,32 @@ class ShaderCache
                                  u32 extraFlags, const Name &variant,
                                  int immediate); /* derived name */
     void release();                              /* derived name */
+    void FUN_00bd1860(JsDeviceContext *context, u32 pass,
+                      const SystemShaderSetup *setup); /* derived name */
     static void CompileShader(void *argument);
 
   private:
     /* the shader read from its files by FUN_00bd0d10 or FUN_00bd1030, or given
      * the cache's own where they are missing, and entered in `shaders` */
     void FUN_00bd08f0(CompiledShader *shader, int particle); /* derived name */
+
+    /* derived names: a pass's shaders bound: the entry's, its vertex shader
+     * the cache's own where the setup leaves it out, or both the cache's */
+    void bind(JsDeviceContext *context, u32 pass, const SystemShaderSetup *setup,
+              const SystemShader *shader) const
+    {
+        const ShaderSlot &vertex = setup->flags & SystemShaderSetup::NO_VERTEX_SHADER
+                                       ? vertexShaders[pools1480[pass].vertexShader]
+                                       : shader->vertex;
+        context->setUnknown4698(vertex.object);
+        context->setUnknown4690(shader->pixel.object);
+    }
+
+    void bindOwn(JsDeviceContext *context, u32 pass) const
+    {
+        context->setUnknown4698(vertexShaders[pools1480[pass].vertexShader].object);
+        context->setUnknown4690(pixelShaders[pools1480[pass].pixelShader].object);
+    }
 
     u8 unknown0[0x8];
     ShaderSlot vertexShaders[79]; /* +0x8 */

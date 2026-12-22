@@ -26,11 +26,11 @@ class Object016b7e70 /* derived name */
     /* an empty object (inlined twice in FUN_0059d7d0): the vptr, the flags
      * and the reference with the array's block cleared, the array made
      * (its owner's index at +0x28, the lock word's own store at +0x2c), then
-     * the count at +0x30 and the 32 bytes from +0x38 cleared */
-    Object016b7e70()
-        : flags8(0), count(0), entries38(0), entries40(0), marks(0), first(0), second(0)
-    {
-    }
+     * the count at +0x30 and the 32 bytes from +0x38 cleared. Out of line in the
+     * destructor's unit (leaf_00c13c70.cpp), inlined by the link: in RagdollDriver's
+     * (FUN_00d11e80) its stores are not among the 16 the vectoriser groups before the
+     * eight floats at +0x10c (one 32-byte store, 0xd120cf) */
+    Object016b7e70();
 
     /* FUN_00c13820 (leaf_00c13820.cpp): an object over a model's joints:
      * the empty object's stores in line, the parents taken from the model
@@ -43,23 +43,11 @@ class Object016b7e70 /* derived name */
 
     virtual ~Object016b7e70();
 
-    /* the fields emptied (0xc13c84 to 0xc13cee): the own block given back
-     * first, then the sizes, the flags and the words from +0x40; the
-     * pair FUN_0059d8f0 destroys empties both of its objects first */
-    void reset() /* derived name */
-    {
-        if ((flags8 & 2) && entries38) {
-            FUN_00ebf3f0(entries38);
-            entries38 = 0;
-        }
-        parents.removeAll();
-        count = 0;
-        flags8 = 0;
-        entries40 = 0;
-        marks = 0;
-        first = 0;
-        second = 0;
-    }
+    /* the fields emptied, in the destructor's file (leaf_00c13c70.cpp): the
+     * pair FUN_0059d8f0 destroys empties both of its objects first, the
+     * second's fields read from its own address (`mov rax, [r14+0x38]`,
+     * 0x59d9e3) */
+    void reset(); /* derived name */
 
     unsigned flags8; /* +0x8: 2 from FUN_00c13de0 */
     /* +0x10: the heap the tables come from, the calling thread's when

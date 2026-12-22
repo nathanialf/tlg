@@ -13,10 +13,9 @@ struct Object008bc810 { /* derived name */
     Object016b9108 *unknownc0; /* +0xc0 */
 };
 
-/* derived names: the types of the two classes, left for Object016b9108's
- * constructor by their creators (FUN_008b2700, FUN_008c05b0) */
-extern Type00503fb0 *D_581f030; /* Object016aff88's */
-extern Type00503fb0 *D_581f050; /* Object016b00d0's */
+/* derived name: the type of Object016b00d0, left for Object016b9108's
+ * constructor by its creator (FUN_008c05b0) */
+extern Type00503fb0 *D_581f050;
 
 /* derived names: the object Object016aff88 holds at +0x70, as far as this
  * file reads it: a name at +0x2c, handed out as a copy */
@@ -33,13 +32,16 @@ struct Target008bfc30 : Object016b9108 { /* derived name */
 void FUN_008bffb0(const char *name, bool value, bool system, const char *string,
                   int flag); /* derived name */
 
+/* derived name: the usable Object016aff88 a name names (object016aff88_find.cpp) */
+Object016aff88 *findBreakable(const Name &name); /* derived name */
+
 /* derived names: whether the group takes the source: a group with no names
  * takes every source, else one whose held object's name is among them */
 static inline bool accepts(const Object016b00d0 *group, const Object016aff88 *source)
 {
     if (group->names().size() == 0)
         return true;
-    for (int i = 0; i < group->names().size(); ++i)
+    for (unsigned i = 0; i < group->names().size(); ++i)
         if (group->names().at(i) ==
             static_cast<Target008bfc30 *>(source->held().get())->targetName())
             return true;
@@ -51,17 +53,10 @@ static inline bool accepts(const Object016b00d0 *group, const Object016aff88 *so
  * Object016b00d0 has the script's callback (FUN_008bffb0) called with its own
  * name; a group that takes the source has it called with the name of each of
  * its objects at +0x28. FUN_008bc810 hands the object over by value. */
-// NONMATCHING: draft (round 1284D, 4 compiles): 55/257, 892 bytes against 882 in a mini with
-// func_00503fb0.cpp, func_00c14bc0.cpp and func_00cbb000.cpp; every block and call the base's in order.
-// Left: (1) the base makes no tail call (FUN_008bffb0 on the other class's path, the last release's
-// destroy and FUN_00c14bc0: cookbook 2126, an alloca whose address escaped at the unit stage; this build
-// has none); (2) the two loops index with `movsxd` each pass in the base (the build widens the index);
-// (3) the first loop's held object is null-tested again before its release in the base (here the read of
-// +0x2c proves it). Its callers: FUN_008bc810, here (0x8bc867), which needs this body in its unit.
 void FUN_008bfc30(const char *name, bool set, Ref00503fb0<Object016b9108> object,
                   int value) /* derived name */
 {
-    const Object016aff88 *source = findNamed<Object016aff88>(Name(Name::intern(name)), D_581f030);
+    const Object016aff88 *source = findBreakable(Name(Name::intern(name)));
     if (!source)
         return;
     Object016b9108 *target = object.get();
@@ -72,7 +67,7 @@ void FUN_008bfc30(const char *name, bool set, Ref00503fb0<Object016b9108> object
     const Ref00503fb0<Object016b00d0> group(static_cast<Object016b00d0 *>(target));
     if (!accepts(group.get(), source))
         return;
-    for (int i = 0; i < group.get()->records().size(); ++i)
+    for (unsigned i = 0; i < group.get()->records().size(); ++i)
         FUN_008bffb0(name, set, false, group.get()->records().at(i).get()->name.string(), value);
 }
 

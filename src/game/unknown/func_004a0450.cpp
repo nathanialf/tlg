@@ -3,7 +3,10 @@
 #include "tlg_game_findnode.h"
 #include "tlg_game_name.h"
 #include "tlg_game_object00431030.h"
+#include "tlg_game_object016c7020.h"
 #include "tlg_game_target004ad600.h"
+#include "tlg_game_valued004a0450.h"
+#include "tlg_game_vector.h"
 
 /* derived names: FUN_004a0450 is this file's static initializer. It builds
  * the vector constants of tlg_game_vector.h into the file's own copies, then
@@ -11,13 +14,26 @@
  * the compiler writes for it, in this order. What reads the lists is not
  * traced. */
 
-// NONMATCHING: only the lists are written (the initializer FUN_004a0450, 0x2825 bytes, also builds
-// the vector constants, the empty name D_57d6b70 that the lists copy, and the file's other
-// objects, not written here). The two ten-name lists' destructors (FUN_004a6f60, FUN_004a6fd0)
-// are loops in the base, where the build unrolls them (the class of func_0042b390.cpp).
+// NONMATCHING: the initializer is equal in a mini with the five lists of values external (0x57d6b00, 0x57d6bb0,
+// 0x57d6bf0, 0x57d6c20, 0x57d6d40): static, their values are not stored where no code reads them (the base
+// stores them, 0x4a22e7 on for the first). The gate proves an array destructor's name by a static array only.
+
+extern const char D_15cb5dd[9];
+extern const char D_15cb5e6[13];
+extern const char D_15ca420[7];
+
+Name D_57d7130(D_15cb5dd, false);
+Name D_57d7134(D_15cb5e6, false);
+Name D_57d7138(D_15ca420, false);
+
+/* derived names: the debug flag tables FUN_00490100 fills */
+Object016c7020 D_57d6668;
+Object016c7020 D_57d6788;
+Object016c7020 D_57d68a8;
+Object016c7020 D_57d69c8;
 
 /* the empty name the lists copy (leaf_00accd20.cpp) */
-extern const Name D_57d6b70; /* derived name */
+Name D_57d6b70; /* derived name */
 
 /* an entry of 8 bytes, the name first: the initializer stores the name only
  * (the second word not traced) */
@@ -29,12 +45,6 @@ struct Entry004a0450 { /* derived name */
 
     Name name;    /* +0x0 */
     u32 unknown4; /* +0x4 */
-};
-
-/* a value with a name; the lists that end with -1 and the empty name */
-struct Valued004a0450 { /* derived name */
-    int value;          /* +0x0 */
-    Name name;          /* +0x4 */
 };
 
 /* a name with a value */
@@ -194,9 +204,55 @@ extern const char D_15c8db4[7];
 extern const char D_15c9dee[6];
 extern const char D_15cb414[7];
 
+extern const char D_156d7eb[9];
+extern const char D_156d80b[10];
+extern const char D_15b1dea[7];
+extern const char D_156d815[27];
+extern const char D_156d830[14];
+extern const char D_156d83e[16];
+extern const char D_15abfc2[8];
+extern const char D_15a647d[39];
+extern const char D_156d84e[46];
+extern const char D_156d87c[49];
+extern const char D_156d8ad[15];
+extern const char D_156d8bc[11];
+extern const char D_15be009[5];
+extern const char D_15bdfea[6];
+extern const char D_14ccd02[6];
+extern const char D_14cccfe[4];
+extern const char D_15cb21f[8];
+extern const char D_156d8c7[15];
+extern const char D_15a8d8d[7];
+extern const char D_156d8d6[20];
+
+Name D_57d6b8c(D_156d7eb, false);
+Name D_57d6b88(D_156d80b, false);
+Name D_57d713c(D_15cb414, false);
+Name D_57d6ee4(D_15b1dea, false);
+Name D_57d6b90(D_156d815, false);
+Name D_57d6b9c(D_156d830, false);
+Name D_57d6ba0(D_156d83e, false);
+Name D_57d6d38(D_15abfc2, false);
+Name D_57d6b7c(D_15a647d, false);
+Name D_57d6b80(D_156d84e, false);
+Name D_57d6b84(D_156d87c, false);
+Name D_57d6be8(D_156d8ad, false);
+Name D_57d6cc0(D_156d8bc, false);
+Name D_57d6b98(D_15be009, false);
+Name D_57d6b94(D_15bdfea, false);
+Name D_57d6c08(D_14ccd02, false);
+Name D_57d6c0c(D_14cccfe, false);
+Name D_57d6d60(D_15cb21f, false);
+Name D_57d6c10(D_156d8c7, false);
+Name D_57d6fdc(D_15a8d8d, false);
+Name D_57d6fe0(D_156d8d6, false);
+
 /* destroyed by FUN_004a6e30 */
 static Name D_57d6dd0[] = {Name(D_156d8ea, false), Name(D_156d8fd, false), Name(D_156d910, false),
                            Name(D_156d923, false), Name(D_156d8fd, false)};
+
+Name D_57d6b74(D_15cb5dd, false);
+Name D_57d6b78(D_15a8d8d, false);
 
 /* destroyed by FUN_004a6f60 (one loop over the ten names); five pairs,
  * the first names searched first (FUN_0048fc20) */
@@ -211,6 +267,14 @@ static Name D_57d6da0[] = {Name(D_156da1e, false), Name(D_156da3b, false), Name(
                            Name(D_156da75, false), Name(D_156da92, false), Name(D_156daaf, false),
                            Name(D_156dacc, false), Name(D_156dae9, false), Name(D_156da58, false),
                            Name(D_156da75, false)};
+
+extern const char D_156db06[15];
+extern const char D_156db15[16];
+extern const char D_15cb266[10];
+
+Name D_57d7140(D_156db06, false);
+Name D_57d6fe8(D_156db15, false);
+Name D_57d7144(D_15cb266, false);
 
 /* destroyed by FUN_004a7040 */
 static Name D_57d6ef0[] = {
@@ -235,6 +299,10 @@ static Entry004a0450 D_57d6fc0[] = {
 
 /* destroyed by FUN_004a71b0 */
 static Name D_57d6ed8[] = {Name(D_156e109, false), Name(D_156e11a, false), Name(D_57d6b70)};
+
+extern const char D_156e12b[26];
+
+Name D_57d6fe4(D_156e12b, false);
 
 /* destroyed by FUN_004a7270 */
 static Entry004a0450 D_57d6df0[] = {
@@ -298,6 +366,16 @@ static Valued004a0450 D_57d6c20[] = {{0, Name(D_156e54e, false)}, {1, Name(D_156
                                      {4, Name(D_156e79a, false)}, {5, Name(D_156e590, false)},
                                      {6, Name(D_156e59e, false)}};
 
+extern const char D_156e5b2[10];
+extern const char D_156e5bc[17];
+extern const char D_156e5cd[13];
+extern const char D_156e5da[13];
+
+Name D_57d6fec(D_156e5b2, false);
+Name D_57d6ff0(D_156e5bc, false);
+Name D_57d6ff4(D_156e5cd, false);
+Name D_57d6ff8(D_156e5da, false);
+
 extern Type00503fb0 *D_5939080; /* derived name: the soldier node's type (leaf_0046a770.cpp) */
 extern Type00503fb0 *D_581b510; /* derived name: GameObjectExt's type (func_00503fb0.cpp) */
 
@@ -305,8 +383,6 @@ extern Type00503fb0 *D_581b510; /* derived name: GameObjectExt's type (func_0050
  * let go at once: two of this file's objects (the initializer builds them at
  * 0x4a0dd9 and 0x4a0e17, from strings of 8 and 6 characters), not written
  * here with the initializer's other objects */
-extern const Name D_57d6b74; /* derived name */
-extern const Name D_57d6b78; /* derived name */
 
 void FUN_0048af30(Object016b85e0 *entity, bool on, int unknown); /* derived name */
 
@@ -360,7 +436,6 @@ extern Type00503fb0 *D_57db090; /* derived name: the component's type (leaf_0045
  * D_57d6df0, from a string of 25 characters), not written here with the
  * initializer's other objects: a definition here would renumber the lists'
  * destructors the rows name */
-extern const Name D_57d6fe4; /* derived name */
 
 /* derived names: the component of the type D_57db090 points to, as far as
  * FUN_0048f8f0 reads and writes it: a name at +0x88 (Component008043f0's,
@@ -401,9 +476,7 @@ void FUN_0048f8f0(Object016b85e0 *entity) /* derived name */
 
 extern const Name D_57d549c; /* derived name */
 extern const Name D_57d52a0; /* derived name: the key of the weapon's kind record */
-extern const Name D_57d6d38; /* derived name: the key looked up (leaf_00accd20.cpp) */
 extern const Name D_57d6d1c; /* derived name */
-extern const Name D_57d6b88; /* derived name (leaf_004af420.cpp) */
 
 void FUN_004a6bf0(const Name &first, const Name &second, const Name &third); /* derived name */
 

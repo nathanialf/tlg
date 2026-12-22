@@ -98,7 +98,7 @@ void FUN_00612db0(Machine00612db0 *machine, unsigned state)
 {
     if (State00612db0 *leaving = machine->states[machine->current])
         leaving->leave(machine->node);
-    World05938c40 *world = D_5938c40->world;
+    World05938c40 *world = D_5938c40->world.get();
     if (state == 5) {
         world->setFocus(machine->other);
     } else {

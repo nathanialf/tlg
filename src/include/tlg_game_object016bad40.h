@@ -33,13 +33,15 @@ class Object016bad40 : public Object01343880 /* derived name */
      * carries the base's name); not traced */
     virtual void slot8();
 
-  private:
+    /* read by the hook of the class's type (FUN_00d85680) as well as by its
+     * own slot 7 */
     u8 unknown34[0x4];
     Array01343a80<Ref00503fb0<Object016b9108>> record38; /* +0x38: an array of counted references */
-    /* +0x50: an array whose elements need no destructor: the destructor
-     * only releases its block (`mov rax, [rbx+0x50]; ... cmp ecx, 0xa`) */
+    /* +0x50: the key of the object each reference goes to; an array whose
+     * elements need no destructor: the destructor only releases its block
+     * (`mov rax, [rbx+0x50]; ... cmp ecx, 0xa`) */
     Array01343a80<u32> array50;
-    int unknown68; /* +0x68: zero from the constructor; not traced */
+    int unknown68; /* +0x68: zero from the constructor, 2 once slot 7 has handed the references out */
     u8 unknown6c[0x4];
 };
 

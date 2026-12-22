@@ -5,6 +5,7 @@
 #define TLG_GAME_OBJECT00CCFD00_H
 
 #include "tlg_types.h"
+#include "tlg_hk_reflect.h"
 
 #include "tlg_game_name.h"
 #include "tlg_game_object016b9108.h"
@@ -13,14 +14,16 @@
 class Object00ccfd00;
 
 /* derived names: the object the pointer at +0x40 names; its pointer at
- * +0x20 names the holder back. Only that field is traced (the holder's
- * destructor clears both ends). */
+ * +0x20 names the holder back (the holder's destructor clears both ends),
+ * the Havok data it makes for the holder at +0x28 (FUN_00eb14f0 hands it the
+ * holder's limits; 0xeb1cf0). */
 struct Peer00ccfd00 /* derived name */
 {
     inline void detach(); /* derived name */
 
     u8 unknown0[0x20];
-    Object00ccfd00 *holder20; /* +0x20 */
+    Object00ccfd00 *holder20;          /* +0x20 */
+    hkpConstraintData *constraintData; /* +0x28; derived name */
 };
 
 /* derived names: the class whose complete destructor is 0xccfd00 (its row
@@ -38,10 +41,10 @@ class Object00ccfd00 : public Object016b9108, public Base016d2068 /* derived nam
         int kind); /* 0xccfbe0, its row named after it (D15): the derived classes' creators call it (FUN_00e90cb0 passes 4) */
     virtual ~Object00ccfd00();
 
-  private:
-    friend struct Peer00ccfd00;
+    /* +0x38: the constructor's argument, the registered "type": 4 a limited
+     * hinge, 5 a prismatic, 6 a ragdoll (the Havok data 0xeb18b0 calls) */
+    int kind;
 
-    int kind; /* +0x38: the constructor's argument */
     u8 unknown3c[0x4];
     Peer00ccfd00 *peer40; /* +0x40: detached by the destructor */
                           /* 0x58 bytes: the class at 0x16d3248 has its counted reference at +0x58

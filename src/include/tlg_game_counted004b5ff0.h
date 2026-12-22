@@ -32,13 +32,14 @@ extern Type00503fb0 *D_57d7ea8;
 struct Point004b5960 { /* derived name */
     float x;           /* +0x0 */
     float y;           /* +0x4 */
-};
 
-inline Point004b5960 operator+(Point004b5960 a, Point004b5960 b)
-{
-    const Point004b5960 sum = {a.x + b.x, a.y + b.y};
-    return sum;
-}
+    Point004b5960 &operator+=(const Point004b5960 &o)
+    {
+        x += o.x;
+        y += o.y;
+        return *this;
+    }
+};
 
 /* derived names: one of the root class's, made by FUN_004b5760 as an
  * object of the type at 0x57d7ea8 under the empty name (mode 1); it holds

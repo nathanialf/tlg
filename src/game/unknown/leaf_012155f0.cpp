@@ -8,13 +8,13 @@
  * tail call; FUN_012150e0 passes FUN_01215490 instead. FUN_012150f0 reads the
  * floats at +0, +4 and +8 of the vector, writes +0xc, and returns -1, 0 or 1
  * (ebx at 0x1215116 and after). Owner and meaning unknown. */
-struct Vector012150f0; /* derived name */
+struct Float4A; /* derived name (tlg_math.h) */
 
 float FUN_01215600(float, float, float); /* derived name */
-int FUN_012150f0(Vector012150f0 *vector, float (*function)(float, float, float), float,
+int FUN_012150f0(Float4A *vector, float (*function)(float, float, float), float,
                  float); /* derived name */
 
-NOINLINE int FUN_012155f0(Vector012150f0 *vector, float a, float b) /* derived name */
+NOINLINE int FUN_012155f0(Float4A *vector, float a, float b) /* derived name */
 {
     return FUN_012150f0(vector, FUN_01215600, a, b);
 }

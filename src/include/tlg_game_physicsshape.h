@@ -5,15 +5,21 @@
 #define TLG_GAME_PHYSICSSHAPE_H
 
 #include "tlg_types.h"
+#include "tlg_libc.h"
 #include "tlg_game_array.h"
 #include "tlg_game_object016b9108.h"
 
 /* "PhysicsShape" (FUN_00cf67f0 registers it at 0xcf7df9, the type D_5946c48,
  * 0xd0 bytes): its fields from +0x40 (translation, rotation, scale and on)
- * are not traced. The shapes over it put their own fields from +0xc8. */
+ * are not traced but the one at +0xb0, registered "type": RigidBodyExt's
+ * slot 7 tests it for 6 (0xcf5530). The shapes over it put their own fields
+ * from +0xc8. */
 class PhysicsShape : public Object016b9108
 {
-    u8 unknown24[0xa4];
+  public:
+    u8 unknown24[0x8c];
+    int shapeType; /* +0xb0: "type" (the root class has a `type` of its own); derived name */
+    u8 unknownb4[0x14];
 };
 
 /* "PhysicsShapeSphere" (FUN_00cfe520 at 0xcfe969, the type D_5946d70, 0xd0
@@ -22,6 +28,16 @@ class PhysicsShape : public Object016b9108
 class PhysicsShapeSphere : public PhysicsShape
 {
   public:
+    /* a radius that differs by more than 0.0001 is set and the shape marked
+     * (0x61580e to 0x61583a, 0x691729) */
+    void setRadius(float value) /* derived name */
+    {
+        if (fabsf(radius - value) > 0.0001f) {
+            radius = value;
+            flags |= 1;
+        }
+    }
+
     float radius; /* +0xc8 */
 };
 

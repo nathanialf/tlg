@@ -1,14 +1,8 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_object016a96d0.h"
 
-/* derived names: a virtual method that passes its arguments on to FUN_00a8d6f0
- * as a tail call; slot 8 of the vtable at 0x16a96d0 (stored by FUN_003fbc60
- * FUN_003fc620). The record is the one FUN_00a8d6f0 works on; the return type
- * is not traced. */
-struct Object00a8d6f0; /* derived name */
-
-void FUN_00a8d6f0(Object00a8d6f0 *self); /* derived name */
-
-void FUN_003fcc50(Object00a8d6f0 *self) /* derived name */
+/* slot 8: Object016b2930's slot 8 (FUN_00a8d6f0) as a tail call */
+void Object016a96d0::slot8()
 {
-    FUN_00a8d6f0(self);
+    Object016b2930::slot8();
 }

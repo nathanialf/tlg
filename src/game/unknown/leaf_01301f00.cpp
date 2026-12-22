@@ -9,11 +9,6 @@
  * set to 0x11, the end-of-shader RELEASE_MEM (0xc0054902) that has the GPU
  * write 0x10 to it, the WAIT_REG_MEM (0xc0053c00) for that value, then
  * the WRITE_DATA of 0x10 to it again, each packet when there is room. */
-// NONMATCHING: 155 instructions each in a probe with command_buffer.cpp (round 1106S), DispatchAndWait's residual
-// (leaf_01301c00.cpp): the release packet's header store is scheduled before the high word's shift, and the wait's
-// mask is selected into esi from 0xffff where the base selects into edx and makes 0xfffffffc from the 0xffffffff
-// kept in r13d (`add r13d, -3`). Written with allocateFromCommandBuffer the reserve's failure path (the label
-// stored through null) is folded away; the label written out here keeps it as the base does.
 void JsComputeContext::waitForCompute()
 {
     u64 *label = nullptr;
@@ -32,12 +27,14 @@ void JsComputeContext::waitForCompute()
     const u64 address = reinterpret_cast<u64>(label);
 
     if (commands.remaining() >= 7 || commands.reserve(&commands, 7, commands.userData)) {
+        const u32 low = u32(address);
+        const u32 high = u32(address >> 32);
         u32 *packet = commands.cursor;
         packet[0] = 0xc0054902;
         packet[1] = 0x3862f;
         packet[2] = 0x43000000;
-        packet[3] = u32(address);
-        packet[4] = u32(address >> 32);
+        packet[3] = low;
+        packet[4] = high;
         packet[5] = 1;
         packet[6] = 0;
         commands.cursor += 7;
@@ -45,12 +42,14 @@ void JsComputeContext::waitForCompute()
 
     if (commands.remaining() >= 7 || commands.reserve(&commands, 7, commands.userData)) {
         const bool memory = address > 0xffff;
-        const u32 mask = memory ? 0xfffffffc : 0xffff;
+        const u64 mask = memory ? 0xfffffffc : 0xffff;
+        const u32 low = u32(address & mask);
+        const u32 high = u16(address >> 32);
         u32 *packet = commands.cursor;
         packet[0] = 0xc0053c00;
         packet[1] = u32(memory) << 4 | 3;
-        packet[2] = u32(address) & mask;
-        packet[3] = u16(address >> 32);
+        packet[2] = low;
+        packet[3] = high;
         packet[4] = 1;
         packet[5] = 0xffffffff;
         packet[6] = 0xa;

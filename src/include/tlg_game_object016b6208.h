@@ -8,14 +8,7 @@
 #include "tlg_math.h"
 #include "tlg_game_object016b9108.h"
 #include "tlg_game_object01343880.h"
-#include "tlg_game_object016a7650.h"
-#include "tlg_game_base016cbbf8.h"
-
-class Object016b6208;
-
-/* derived name: adds an RBRelocateExt to the holder of every relocater
- * (0xb4823d); not traced */
-void FUN_00a07c50(Object016b1bc8 *relocaters, Object016b6208 *ext);
+#include "tlg_game_linkedext.h"
 
 /* derived names: the class whose vtable is at 0x16b6208
  * (config/vtables.derived.base.txt, stored by its creator FUN_00b480b0 and
@@ -25,19 +18,20 @@ void FUN_00a07c50(Object016b1bc8 *relocaters, Object016b6208 *ext);
  * twice). Its destructor is its key function (defined out of line,
  * leaf_00b48890.cpp): the deleting one FUN_00b48a60 calls it. The
  * constructor is inlined in the creator after the root's (0xcb6310): +0x28
- * and +0x30 cleared, the link at +0x38 (Base016d2068, the second base: one
+ * and +0x30 cleared, the link at +0x38 (LinkedExt013b2e90's: one
  * 16-byte store of zero BEFORE the vptr, 0xb481d8), the vptr, the array,
  * the two four-floats (0, 0, 0, 1) from one constant and +0x80 cleared,
- * then the object handed to the game's relocaters (0xb481c8..0xb4823d). */
-class Object016b6208 : public Object01343880, public Base016d2068 /* derived name */
+ * then the object handed to the game's relocaters (0xb481c8..0xb4823d).
+ * Relocater00a089f0 (tlg_game_relocater00a089f0.h) is the script functions'
+ * view of the same type; not merged: its array's elements are typed, where
+ * the destructor here tears the array down through the plain references'
+ * 0x134f620. */
+class Object016b6208 : public LinkedExt013b2e90 /* derived name */
 {
   public:
-    Object016b6208(const Name &name)
-        : Object01343880(name), unknown60(0.0f, 0.0f, 0.0f, 1.0f),
-          unknown70(0.0f, 0.0f, 0.0f, 1.0f), unknown80(0)
-    {
-        FUN_00a07c50(D_57c9390->relocaters(), this);
-    }
+    /* defined in the creator's unit, its one user (leaf_00b480b0.cpp): it
+     * reaches the holder, whose header includes this one */
+    inline Object016b6208(const Name &name);
 
     virtual ~Object016b6208();
 

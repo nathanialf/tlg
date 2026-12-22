@@ -39,9 +39,6 @@ struct Subtype00accf60 { /* derived name */
     float second; /* +0x8 */
 };
 
-// NONMATCHING: the file's initializer (FUN_00accf60): each entry's two angles are stored
-// as one 8-byte constant (MergeConsecutiveStores) where the base keeps two 4-byte stores
-// (cookbook 2142's open {name, a, b} case).
 static Subtype00accf60 D_582c190[] = {
     {Name(D_15a7f68, false), -175.0f, -60.0f}, {Name(D_15a7f75, false), 180.0f, -180.0f},
     {Name(D_15a7f82, false), -150.0f, -65.0f}, {Name(D_15a7f8f, false), 180.0f, -180.0f},

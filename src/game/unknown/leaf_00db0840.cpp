@@ -19,7 +19,6 @@ struct StructureValue00db0840 { /* derived name */
  * another structure. The value's type is its kind's (a boolean, a number,
  * a constant's own type with the structure of an instance) or the one the
  * expression carries */
-// NONMATCHING: equal in a mini; the layout refuses it (land949): the string literal read at +0x130 is not a string of the base.
 int FUN_00db0840(Object016bb0c0 *self, HksString *name, const Expression016bb0c0 *value,
                  TypeResult016bb0c0 *expected) /* derived name */
 {
@@ -39,10 +38,10 @@ int FUN_00db0840(Object016bb0c0 *self, HksString *name, const Expression016bb0c0
         type = 1;
         break;
     case 4: {
-        const Constant016bb0c0 &constant = self->functions.top->constants.at(value->info);
+        const HksObject &constant = self->functions.top->constants.at(value->info);
         type = constant.type & 0xf;
         if (type == 12)
-            structure = static_cast<StructureValue00db0840 *>(constant.object)->structure;
+            structure = static_cast<StructureValue00db0840 *>(constant.value.pointer)->structure;
         break;
     }
     default:

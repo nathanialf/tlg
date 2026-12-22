@@ -7,12 +7,10 @@
 #include "tlg_game_mutex.h"
 #include "tlg_libc.h"
 
-struct FileHandle00e5b7e0 /* derived name */
+union FileHandle00e5b7e0 /* derived name */
 {
-    union {
-        FILE *file; /* +0x0 */
-        u32 next;   /* +0x0: the next free handle's index, while it is free */
-    };
+    FILE *file; /* the stream, while the handle is in use */
+    u32 next;   /* the next free handle's index, while it is free */
 };
 
 /* derived names: the class's 32 handles and their free list under a
@@ -37,11 +35,14 @@ struct HandlePool00e5b7e0 /* derived name */
         return &handles[index];
     }
 
+    /* the entry's address is formed before the list's head is read (slot 4: the
+     * index's mask at 0xe5bb92, the head at 0xe5bb9c; slot 3: 0xe5bad9, 0xe5bae3) */
     void release(FileHandle00e5b7e0 *handle)
     {
         lock.lock();
         const u32 index = u32(handle - handles);
-        handles[index].next = firstFree;
+        FileHandle00e5b7e0 &entry = handles[index];
+        entry.next = firstFree;
         firstFree = index;
         --used;
         lock.unlock();

@@ -8,23 +8,23 @@
 void FUN_00a8e440(Object016a9ba8 *self); /* derived name */
 
 /* derived names: nothing while bit 0 of +0x44c is set; else, with +0x30 set and +0x90
- * clear, the controller's state made active (the controller's +0x6c set to 1
- * first when the state's +0x30 or +0x40 is clear) and its slots 9 and 6
- * given the object; otherwise the state made inactive. Then the base class's
+ * clear, the controller's receiver made active (the controller's +0x6c set to 1
+ * first when the receiver has no link or is not active) and its slots 9 and 6
+ * given the object; otherwise the receiver made inactive. Then the base class's
  * slot 11. */
 void Object016a9ba8::slot11(float)
 {
     if (flags44c & 1)
         return;
     if (unknown30 && !suspend) {
-        ControllerState00471a40 *controllerState = controller.get()->state;
-        if (!controllerState->unknown30 || !controllerState->active)
+        Object016bdb18 *receiver = controller.get()->target28.get();
+        if (!receiver->links.size() || !receiver->active)
             controller.get()->unknown6c = 1;
-        controllerState->active = 1;
+        receiver->active = 1;
         controller.get()->slot9(this);
         controller.get()->slot6(this);
     } else {
-        controller.get()->state->active = 0;
+        controller.get()->target28.get()->active = 0;
     }
     FUN_00a8e440(this);
 }

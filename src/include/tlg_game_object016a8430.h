@@ -7,9 +7,11 @@
 #include "tlg_game_array01343a80.h"
 #include "tlg_game_block.h"
 #include "tlg_game_condorai2slidecontroller.h"
+#include "tlg_game_entry0134b7a0.h"
 #include "tlg_game_object016b2930.h"
 #include "tlg_game_object016b2468.h"
 #include "tlg_game_object016b9108.h"
+#include "tlg_libc.h"
 #include "tlg_math.h"
 #include "tlg_simd.h"
 #include "tlg_game_name.h"
@@ -54,25 +56,59 @@ struct Space003c6b30 {       /* derived name */
     u8 unknown4[0xb0 - 0x4]; /* not traced */
 };
 
-/* derived names: one sample of the holder's wall scan: two vectors, then a
- * float and the distance the scan reached at it. 0x30 bytes. Its copy is
- * written member by member (the vectors one aligned 16-byte move each, the
- * two floats one 8-byte move at 0x3cc865, no 32-byte block move) */
+/* derived names: a direction on the ground */
+struct Heading003cc240 {
+    float x;
+    float z;
+
+    /* made of unit length, zero for one of no length (the epsilon the square
+     * of 1e-5f, 0x14d4944) */
+    void normalize() /* derived name */
+    {
+        const float lengthSquared = x * x + z * z;
+        const float scale =
+            lengthSquared - 1e-5f * 1e-5f > 0.0f ? 1.0f / sqrtf(lengthSquared) : 0.0f;
+        x = scale * x;
+        z = scale * z;
+    }
+
+    /* the angle in degrees to another one, the cosine kept to [-1, 1] here
+     * (three branches, 0x3cc53e to 0x3cc54e) and by the arc cosine's own
+     * bounds (the minimum and the select at 0x3cc556) */
+    float degreesTo(const Heading003cc240 &other) const /* derived name */
+    {
+        float cosine = x * other.x + z * other.z;
+        if (cosine > 1.0f)
+            cosine = 1.0f;
+        else if (cosine < -1.0f)
+            cosine = -1.0f;
+        return acosf(cosine < -1.0f ? -1.0f : (cosine < 1.0f ? cosine : 1.0f)) * 57.29578f;
+    }
+};
+
+/* derived names: a sample's two floats, copied together (one 8-byte move,
+ * 0x3cc865): one not traced and the distance the scan reached */
+struct WallReach003cc680 { /* derived name */
+    float unknown0;        /* +0x0 */
+    float distance;        /* +0x4 */
+};
+
+/* derived names: one sample of the holder's wall scan: two vectors, then
+ * the pair above. 0x30 bytes. Its copy is written member by member (the
+ * vectors one aligned 16-byte move each, no 32-byte block move) */
 struct WallSample003cc680 { /* derived name */
 
     WallSample003cc680 &operator=(const WallSample003cc680 &other)
     {
         position = other.position;
         normal = other.normal;
-        unknown20 = other.unknown20;
         reach = other.reach;
         return *this;
     }
 
-    Float4A position; /* +0x0 */
-    Float4A normal;   /* +0x10 */
-    float unknown20;  /* +0x20 */
-    float reach;      /* +0x24 */
+    Float4A position;        /* +0x0 */
+    Float4A normal;          /* +0x10 */
+    WallReach003cc680 reach; /* +0x20 */
 };
 
 /* derived name: builds a path from a line of points; its body is not
@@ -88,6 +124,47 @@ int FUN_00ab2fb0(Array05943280<Float4A> *line, Object016ab1d8 *path, Array059432
  * at +0xb0. The registered "CondorPathGen" (0x3c50 bytes; the quoted
  * names are its registration's) */
 struct Holder00301740 : Counted00c14bc0 { /* derived name */
+    /* the wall scan's answer for a distance: whether two samples in a row
+     * fall short of it, and the length walked to them (or past the last);
+     * defined with the path generator (condorpathgen_wallscan.cpp), held in
+     * line by its one caller, FUN_003cc680 */
+    int wallScanResult(const float &distance, float *length); /* derived name */
+
+    /* whether the line at +0x588 (three points or more) can be walked for a
+     * distance: no turn on the ground of more than 120 degrees before it. A
+     * body in the class: over the inliner's cost in FUN_003cc240's unit, held
+     * in line there by the link (its answer is an integer up to 0x3cc63e) */
+    int canAlongLine(const float &distance) const /* derived name */
+    {
+        const float firstX = line588.at(0).x;
+        const float firstZ = line588.at(0).z;
+        float x = line588.at(1).x;
+        float z = line588.at(1).z;
+        Heading003cc240 heading = {x - firstX, z - firstZ};
+        heading.normalize();
+        const float dx = firstX - x;
+        const float dz = firstZ - z;
+        float length = sqrtf(dx * dx + dz * dz);
+        const int last = line588.size() - 1;
+        for (int i = 2; i <= last; ++i) {
+            const float nextX = line588.at(i).x;
+            const float nextZ = line588.at(i).z;
+            Heading003cc240 next = {nextX - x, nextZ - z};
+            next.normalize();
+            if (next.degreesTo(heading) > 120.0f)
+                return 0;
+            const float stepX = line588.at(i - 1).x - nextX;
+            const float stepZ = line588.at(i - 1).z - nextZ;
+            length += sqrtf(stepX * stepX + stepZ * stepZ);
+            if (length > distance)
+                return 1;
+            heading = next;
+            x = nextX;
+            z = nextZ;
+        }
+        return 1;
+    }
+
     u8 unknownc[0x80];
     float unknown8c;   /* +0x8c */
     float unknown90;   /* +0x90 */
@@ -105,7 +182,10 @@ struct Holder00301740 : Counted00c14bc0 { /* derived name */
     u8 unknown458[0x4f8 - 0x458];
     /* +0x4f8: the line FUN_003ce380 builds from with no third argument */
     Array05943280<Float4A> line4f8;
-    u8 unknown510[0x638 - 0x510];
+    u8 unknown510[0x588 - 0x510];
+    /* +0x588: the line "CondorCanAlongLinePath" asks about (FUN_003cc240) */
+    Array05943280<Float4A> line588;
+    u8 unknown5a0[0x638 - 0x5a0];
     Object016ab1d8 *unknown638; /* +0x638 */
     Object016ab1d8 *unknown640; /* +0x640 */
     u8 unknown648[0x10];
@@ -405,13 +485,12 @@ class Object016a8430 : public Object016b2930 /* derived name */
     u8 unknown788[0x8];
     void *unknown790; /* +0x790: null from the constructor; not traced */
     u8 unknown798[0x2c];
-    int performLevel;    /* +0x7c4: registered; FUN_003a7c40 leaves the path alone at 1 */
-    u8 block7c8[0x1010]; /* +0x7c8: cleared by the constructor (memset); not traced */
-    int unknown17d8;     /* +0x17d8: 0x200 from the constructor; not traced */
-    int unknown17dc;     /* +0x17dc: 0x18 from the constructor; not traced */
-    int unknown17e0;     /* +0x17e0: zero from the constructor; not traced */
-    u8 unknown17e4[0x4];
-    int isAutoGearChangeEnable; /* +0x17e8: "isAutoGearChangeEnable" */
+    int performLevel; /* +0x7c4: registered; FUN_003a7c40 leaves the path alone at 1 */
+    /* +0x7c8: from the constructor's stores (the 512 buckets and the pool's lists cleared, 0x200
+     * buckets of 0x18-byte entries, no entries) and the destructor's call of the table's clear()
+     * (0x134b7a0) when it holds any (0x2ff7d7) */
+    NameTable<Entry0134b7a0, 512> table7c8; /* derived name */
+    int isAutoGearChangeEnable;             /* +0x17e8: "isAutoGearChangeEnable" */
 
   public:
     u32 approachFlags; /* +0x17ec: "approachFlags" */

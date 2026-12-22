@@ -55,26 +55,19 @@ static inline void vm_call(lua_State *s, int nargs, int nresults, const void *pc
 /* derived names: the metamethod of an event that a metatable gives: a
  * structure's (the low bit set) through FUN_00dc74e0, a table's under the
  * global's name of the event (vm-core.cpp's) */
-static inline HksObject metamethod(lua_State *s, const u64 metatable, int event)
+static inline HksObject metamethod(lua_State *s, const void *metatable, int event)
 {
     HksObject method;
-    if (metatable & 1)
-        method =
-            FUN_00dc74e0(s->global, reinterpret_cast<const HksStruct *>(metatable & ~1ull), event);
-    else
-        method =
-            getKey(reinterpret_cast<const HksTable *>(metatable), s->global->unknown208[event]);
+    const u64 word = reinterpret_cast<u64>(metatable);
+    if (word & 1) {
+        const HksStruct *structure = reinterpret_cast<const HksStruct *>(word & ~1ull);
+        method = FUN_00dc74e0(s->global, structure, event);
+    } else {
+        method = getKey(static_cast<const HksTable *>(metatable), s->global->unknown208[event]);
+    }
     return method;
 }
 
-// NONMATCHING: 1794 bytes for 1826, 188/450 single-unit; by an aligned diff only 8 lines inserted or
-// deleted, the rest registers, relocations and alignment nops (round 1782D, 2 compiles; written from
-// FUN_00dc9270's source in vm-core.cpp, the key a value). Left, FUN_00dc9270's class: the object's word
-// is kept in r8 in the base (the value argument's register, spilled first), r9 here; and the registry
-// lookup's found block (`mov rsi, [rcx]; cmp eax, 12; jne` to the userdata's null test; `or rsi, 1`)
-// laid out before the metamethod test here, after it (0xdc8fae) in the base. The registry's metatable as
-// an if-chain (0 unless a type; | 1 for a structure) instead of the switch: worse (a select, the
-// metamethod lookup duplicated), taken back
 /* derived names: Lua's luaV_settable for a key of any type (FUN_00dc9270's
  * for any key): a structure's or a table's store when the key is there or
  * the metatable has no method of event 2 (newindex); a function method
@@ -95,7 +88,7 @@ void FUN_00dc8b40(lua_State *s, HksObject object, const HksObject *key, const Hk
                 FUN_00d9c0e0(table, s, key, value);
                 return;
             }
-            method = metamethod(s, reinterpret_cast<u64>(table->metatable), 2);
+            method = metamethod(s, table->metatable, 2);
             if (!(method.type & 0xf)) {
                 FUN_00d9c0e0(table, s, key, value);
                 return;
@@ -106,29 +99,29 @@ void FUN_00dc8b40(lua_State *s, HksObject object, const HksObject *key, const Hk
                 FUN_013be510(structure, s, key, value);
                 return;
             }
-            method = metamethod(s, reinterpret_cast<u64>(structure->metatable), 2);
+            method = metamethod(s, structure->metatable, 2);
             if (!(method.type & 0xf)) {
                 FUN_013be510(structure, s, key, value);
                 return;
             }
         } else {
-            u64 metatable;
+            const void *metatable;
             if (type == 7) {
-                metatable = reinterpret_cast<u64>(
-                    static_cast<HksUserdata *>(object.value.pointer)->metatable);
+                metatable = static_cast<HksUserdata *>(object.value.pointer)->metatable;
             } else {
                 HksGlobal *global = s->global;
-                const HksObject found =
-                    getKey(global->registry.value.table, global->unknown208[type + 27]);
+                const HksObject name = global->unknown208[type + 27];
+                const HksObject found = getKey(global->registry.value.table, name);
                 switch (found.type & 0xf) {
                 case 0:
                     metatable = 0;
                     break;
                 case 12:
-                    metatable = reinterpret_cast<u64>(found.value.structure) | 1;
+                    metatable = reinterpret_cast<const void *>(
+                        reinterpret_cast<u64>(found.value.structure) | 1);
                     break;
                 default:
-                    metatable = reinterpret_cast<u64>(found.value.table);
+                    metatable = found.value.table;
                     break;
                 }
             }

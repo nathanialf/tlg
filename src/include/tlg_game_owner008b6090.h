@@ -4,7 +4,7 @@
 #ifndef TLG_GAME_OWNER008B6090_H
 #define TLG_GAME_OWNER008B6090_H
 
-#include "tlg_game_array.h"
+#include "tlg_game_array01343a80.h"
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
 #include "tlg_types.h"
@@ -27,8 +27,9 @@ struct Entry008b6090 { /* derived name */
  * at +0x48 and its entries at +0x78 */
 struct Group008b6090 { /* derived name */
     u8 unknown0[0x30];
-    Array05943280<Ref00503fb0<Value008c1c70>> values30; /* +0x30 */
-    Array05943280<Name> names48;                        /* +0x48 */
+    /* +0x30: emptied by the typed layer's clear() (FUN_008c1c70, 0x8b6293) */
+    RefArray0134f620<Value008c1c70> values30;
+    Array05943280<Name> names48; /* +0x48 */
     u8 unknown60[0x18];
     Array05943280<Entry008b6090 *> entries78; /* +0x78 */
 };

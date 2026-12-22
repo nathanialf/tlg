@@ -1,6 +1,9 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_gui00c67ff0.h"
 
+/* FUN_00c67250: called by FUN_00c36a80 for the two GUIs it deletes */
+Gui00c67ff0::~Gui00c67ff0() {}
+
 /* derived names: a layer appended to the GUI and made the current one: its
  * name, its two objects and its two vectors from the arguments, the blend
  * mode 0 and its arrays empty */

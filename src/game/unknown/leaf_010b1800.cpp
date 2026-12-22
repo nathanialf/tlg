@@ -7,7 +7,6 @@
  * destructor FUN_00c1b7f0 runs as a tail call. FUN_010b36f0, slot 1, is the
  * deleting one. The destructor is the class's key function, so this file
  * emits the vtable. */
-// NONMATCHING: the list's destructor (NamedValueList013883d0<10>) stays a call, unrolled out of line; the base inlines it as a rolled loop (`[r14+rbx+0x30c]; add rbx, -8; cmp rbx, -0x50`), D58's unroll question (cookbook 1262); 7835 of 7905 bytes, everything else in the base's order
 Object016c1400::~Object016c1400()
 {
     if (registry)

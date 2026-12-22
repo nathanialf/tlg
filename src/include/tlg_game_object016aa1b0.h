@@ -3,6 +3,7 @@
 #ifndef TLG_GAME_OBJECT016AA1B0_H
 #define TLG_GAME_OBJECT016AA1B0_H
 
+#include "tlg_game_array01343a80.h"
 #include "tlg_game_name.h"
 #include "tlg_game_nametable.h"
 #include "tlg_game_node.h"
@@ -14,10 +15,11 @@
  * (config/vtables.derived.base.txt, stored by FUN_004b16e0 FUN_004b1df0), 0x700 bytes
  * (`mov edi, 0x700` before operator new in its creator FUN_004b1580),
  * derived from Object016aa0d0 (its constructor stores that class's vtable
- * first); slots 9 and 11 are its own too (0x4b2270, 0x4b32c0), not declared here. Its constructor
- * FUN_004b16e0 is not written; its fields are traced where its destructor
- * (FUN_004b1df0, the key function; FUN_004b2170 the deleting one) tears
- * them down. */
+ * first); slots 9 and 11 are its own too (0x4b2270, 0x4b32c0), not declared here.
+ * Registered as SoldierTargetCondor (0x4970e5). Its constructor
+ * FUN_004b16e0 is in func_004b3c80.cpp, whose lists it reads; its fields
+ * are traced there and where its destructor (FUN_004b1df0, the key
+ * function; FUN_004b2170 the deleting one) tears them down. */
 class Object016aa1b0 : public Object016aa0d0 /* derived name */
 {
   public:
@@ -49,11 +51,12 @@ class Object016aa1b0 : public Object016aa0d0 /* derived name */
     };
 
     /* derived name: an entry of the table at +0x650: the hash, a Name, a
-     * value with no destructor, the next entry (0x18 bytes) */
+     * value (the int beside the name in the constructor's list), the next
+     * entry (0x18 bytes) */
     struct Entry004b1df0 {
         u32 hash;            /* +0x0 */
         Name name;           /* +0x4 */
-        void *value;         /* +0x8: not traced */
+        int value;           /* +0x8 */
         Entry004b1df0 *next; /* +0x10 */
     };
 
@@ -74,7 +77,9 @@ class Object016aa1b0 : public Object016aa0d0 /* derived name */
      * +0x530 begins; FUN_004b3630 reads the entries 2, 14, 15 and 16 of each) */
     Entry004b3be0 entries70[19];
     Entry004b3be0 entries[19]; /* +0x2d0 */
-    Object0134f620 objects530; /* +0x530 */
+    /* +0x530: one for each of the nineteen entries; the lock word in its
+     * tail cleared by the constructor (0x4b17ab) */
+    Array01343a80<Ref00503fb0<Object016b9108>> objects530;
     u8 unknown548[0xc8];
     /* +0x610: six nodes, each handed to FUN_00c57220 and emptied by the
      * destructor's body */
@@ -83,7 +88,9 @@ class Object016aa1b0 : public Object016aa0d0 /* derived name */
     u8 unknown644[0x4];
     Ref00503fb0<Object016b9108> held648;   /* +0x648 */
     NameTable<Entry004b1df0, 16> table650; /* +0x650 */
-    u8 unknown6f0[0x10];
+    int unknown6f0;                        /* +0x6f0: set with +0x6f8 by slot 9 (0x4b312d) */
+    float unknown6f4;                      /* +0x6f4: added to by slot 9 (0x4b313e) */
+    bool unknown6f8;                       /* +0x6f8 */
 };
 
 #endif

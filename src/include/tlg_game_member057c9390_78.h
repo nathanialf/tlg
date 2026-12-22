@@ -12,7 +12,7 @@
 #include "tlg_game_object016b20d0.h"
 #include "tlg_game_object016b64f8.h"
 #include "tlg_game_object016b6590.h"
-#include "tlg_game_object016b67f0.h"
+#include "tlg_game_soundsourceliner.h"
 #include "tlg_game_object016b6a28.h"
 #include "tlg_game_object016b6ac8.h"
 #include "tlg_game_object016b9108.h"
@@ -20,7 +20,7 @@
 #include "tlg_game_recursivelock.h"
 
 /* derived names: its recursive lock at +0xa0 (leaf_00a53160.cpp) and the
- * lists of the Object016b67f0 at +0xb8 (its lock at +0xec, 0xb5144c), the
+ * lists of the SoundSourceLiner at +0xb8 (its lock at +0xec, 0xb5144c), the
  * Object016b6ac8 at +0xf0 (its lock at +0x124, 0xa50b20), the Object016b6a28
  * at +0x128, the Object016b2060 at +0x160 (its lock at +0x194, 0xa52ff5), the
  * Object016b6590 at +0x198 (its lock at +0x1cc, 0xb4c5df) and the
@@ -37,15 +37,15 @@
  * SoundTagSet is handed to it when there is one (0xb55481). */
 struct Member057c9390_78 : public Counted00c14bc0 { /* derived name */
     u8 unknownc[0x8c];
-    int unknown98; /* +0x98: 1 once a sound volume is added to +0x220 (0xa53a8c) */
-    u8 unknown9c[0x4];
-    RecursiveLock05945a38 lock;                    /* +0xa0 */
-    ObjectList00ce2900<Object016b67f0> objectsb8;  /* +0xb8 */
-    ObjectList00ce2900<Object016b6ac8> objectsf0;  /* +0xf0 */
-    ObjectList00ce2900<Object016b6a28> objects128; /* +0x128: its lock at +0x15c, 0xa512d0 */
-    ObjectList00ce2900<Object016b2060> objects160; /* +0x160 */
-    ObjectList00ce2900<Object016b6590> objects198; /* +0x198 */
-    ObjectList00ce2900<Object016b1d98> objects1d0; /* +0x1d0: its lock at +0x204, 0xa514e0 */
+    int unknown98;              /* +0x98: 1 once a sound volume is added to +0x220 (0xa53a8c) */
+    int unknown9c;              /* +0x9c: the liners' debug view on (0xb52b5d) */
+    RecursiveLock05945a38 lock; /* +0xa0 */
+    ObjectList00ce2900<SoundSourceLiner> objectsb8; /* +0xb8 */
+    ObjectList00ce2900<Object016b6ac8> objectsf0;   /* +0xf0 */
+    ObjectList00ce2900<Object016b6a28> objects128;  /* +0x128: its lock at +0x15c, 0xa512d0 */
+    ObjectList00ce2900<Object016b2060> objects160;  /* +0x160 */
+    ObjectList00ce2900<Object016b6590> objects198;  /* +0x198 */
+    ObjectList00ce2900<Object016b1d98> objects1d0;  /* +0x1d0: its lock at +0x204, 0xa514e0 */
     u8 unknown208[0x18];
     /* +0x220: the sound volumes in use, their lock at +0x234 (FUN_00a537e0
      * appends one through FUN_00a51bc0, the array's push, 0xa53a05) */

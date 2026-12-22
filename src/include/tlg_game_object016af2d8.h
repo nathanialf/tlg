@@ -16,9 +16,10 @@
 #include "tlg_game_object016bdb18.h"
 
 /* derived names: the groups at +0xa0 and +0xc0 of the class below, 0x20 bytes
- * each: a pointer cleared and the entries emptied by the constructor
+ * each: two ints cleared and the entries emptied by the constructor
  * (`mov qword [r12+0xa0], 0` then FUN_01372960 on +0xa8, the same for
- * +0xc0 and +0xc8); the destructor empties the second group's entries,
+ * +0xc0 and +0xc8), the first the state the group is in (0, 100 or 200:
+ * FUN_00885840, FUN_00886300); the destructor empties the second group's entries,
  * then the first's, each in line (0x8808f2, 0x880a4f) */
 struct Group00880310 /* derived name */
 {
@@ -28,16 +29,18 @@ struct Group00880310 /* derived name */
         reset();
     }
 
-    /* the pointer cleared, then the entries emptied to no capacity (slot 11,
+    /* the two ints cleared, then the entries emptied to no capacity (slot 11,
      * FUN_00882c10, in its cases 0 and 1: `mov qword [r14+0xa0], 0; ...
      * call 0x1372960`, the call kept) */
     void reset() /* derived name */
     {
-        unknown0 = 0;
+        state = 0;
+        unknown4 = 0;
         entries.clear(0);
     }
 
-    void *unknown0;                       /* +0x0 */
+    int state;                            /* +0x0 (derived name) */
+    int unknown4;                         /* +0x4 */
     Array01343a80<Entry01372960> entries; /* +0x8 */
 };
 
@@ -83,7 +86,6 @@ class Object016af2d8 : public Object016c81c0 /* derived name */
     Object016af2d8(const Name &name); /* 0x87fe50, its row named after it (D15) */
     virtual ~Object016af2d8();
     virtual void slot5(); /* derived name; FUN_00881ef0 */
-    virtual void slot6(); /* derived name; not traced */
     virtual void slot7(); /* derived name; the empty FUN_008817c0 */
     /* derived name; FUN_008817d0 (leaf_008817d0.cpp): the game menu's script
      * functions registered, its two resources fetched by name and its links
@@ -99,9 +101,15 @@ class Object016af2d8 : public Object016c81c0 /* derived name */
      * FUN_00d6caf0 and the references at +0x1a0 and +0x1a8 emptied */
     friend void FUN_00881c80(Object016af2d8 *self);
 
-    /* derived name: slot 11 (leaf_00882c10.cpp): the mode set from the
+    /* derived name: slot 11 (func_0087fe50.cpp): the mode set from the
      * case and, when asked, the case's member reset */
     friend void FUN_00882c10(Object016af2d8 *self, int mode, bool reset);
+
+    /* derived names: slots 19 and 20 (func_0087fe50.cpp): the opening
+     * credits of the first and the second group stepped through their
+     * states */
+    friend bool FUN_00885840(Object016af2d8 *self);
+    friend bool FUN_00886300(Object016af2d8 *self);
 
     /* derived name: slot 18 (leaf_00882f30.cpp): the entries of the state's
      * case placed again */

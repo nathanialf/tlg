@@ -118,6 +118,10 @@ class Object016d5a70 : public Object016d5a48 /* derived name */
     Object016d5a70();
     ~Object016d5a70();
 
+    /* the current record set from the rest pose of the side
+     * (func_010ef520.cpp): FUN_01459630's body */
+    void FUN_0140de30(int side);
+
     virtual void slot3(); /* derived name; not traced */
     virtual void slot4(); /* derived name; not traced */
     /* slot 5, FUN_014123d0 (func_010ef520.cpp): the frame between two about a pivot,
@@ -143,11 +147,12 @@ class Object016d5a70 : public Object016d5a48 /* derived name */
     int unknownc0;                            /* +0xc0: 0 from the constructor */
     int unknownc4;                            /* +0xc4: 0 from the constructor */
     Array01343a80<Element0140d5c0> recordsc8; /* +0xc8: two (FUN_0140d5c0) */
-    u64 unknowne0;                            /* +0xe0: 2 from the constructor */
-    int unknowne8;                            /* +0xe8: 1 from the constructor */
-    Array01343a80<int> valuesf0;              /* +0xf0: five, cleared */
-    void *unknown108;                         /* +0x108: null from the constructor */
-    float unknown110[4];                      /* +0x110: 0.98, 0.992, 0.25, 0.35 */
+    int unknowne0;                 /* +0xe0: 2 from the constructor (one qword store with +0xe4) */
+    int unknowne4;                 /* +0xe4: 0 from the constructor; the current record */
+    int unknowne8;                 /* +0xe8: 1 from the constructor */
+    Array01343a80<float> valuesf0; /* +0xf0: five, cleared */
+    float unknown108[2];           /* +0x108: zeros from the constructor; two sums of the lengths */
+    float unknown110[4];           /* +0x110: 0.98, 0.992, 0.25, 0.35 */
 };
 
 /* derived names: the class whose vtable is at 0x16d5ac0 (twelve slots;
@@ -162,6 +167,10 @@ class Object016d5ac0 : public Object016d5a48 /* derived name */
   public:
     Object016d5ac0();
     ~Object016d5ac0();
+
+    /* the current record set from the rest pose of the side
+     * (func_010ef520.cpp): FUN_01459de0's body */
+    void FUN_0140e5e0(int side);
 
     /* FUN_014113d0 (func_010ef520.cpp; FUN_010ddf10 calls it twice): FUN_01400700's form */
     void FUN_014113d0();
@@ -190,14 +199,15 @@ class Object016d5ac0 : public Object016d5a48 /* derived name */
     int unknownc0;                             /* +0xc0: 0 from the constructor */
     int unknownc4;                             /* +0xc4: 0 from the constructor */
     Array01343a80<FrameEntry010ef520> entries; /* +0xc8: two (FUN_0140d8d0) */
-    u64 unknowne0;                             /* +0xe0: 2 from the constructor */
-    int unknowne8;                             /* +0xe8: 1 from the constructor */
-    Array01343a80<int> valuesf0;               /* +0xf0: five, cleared */
-    float unknown108;                          /* +0x108: 0 from the constructor */
-    int unknown10c;                            /* +0x10c: 0 from the constructor */
-    int unknown110;                            /* +0x110: 0 from the constructor */
-    float unknown114;                          /* +0x114: 0.25 from the constructor */
-    float unknown118;                          /* +0x118: 0.35 from the constructor */
+    int unknowne0;                 /* +0xe0: 2 from the constructor (one qword store with +0xe4) */
+    int unknowne4;                 /* +0xe4: 0 from the constructor; the current record */
+    int unknowne8;                 /* +0xe8: 1 from the constructor */
+    Array01343a80<float> valuesf0; /* +0xf0: five, cleared */
+    float unknown108;              /* +0x108: 0 from the constructor */
+    float
+        unknown10c[2]; /* +0x10c: zeros from the constructor; a distance and a sum of the lengths */
+    float unknown114;  /* +0x114: 0.25 from the constructor */
+    float unknown118;  /* +0x118: 0.35 from the constructor */
 };
 
 /* derived names: the class whose vtable is at 0x16d5a10 (five slots; stored
@@ -433,6 +443,10 @@ class Object016d5c40 : public Object016d5bc8 /* derived name */
     Object016d5c40();
     ~Object016d5c40();
 
+    /* the current record set from the rest pose of the side
+     * (func_010fee00.cpp): FUN_01459de0's body */
+    void FUN_01416fe0(int side);
+
     /* FUN_01419130 (func_010fee00.cpp; FUN_010f7430 calls it twice): FUN_01400700's form */
     void FUN_01419130();
 
@@ -460,14 +474,15 @@ class Object016d5c40 : public Object016d5bc8 /* derived name */
     int unknownc0;                             /* +0xc0: 0 from the constructor */
     int unknownc4;                             /* +0xc4: 0 from the constructor */
     Array01343a80<FrameEntry010fee00> entries; /* +0xc8: two (FUN_014161f0) */
-    u64 unknowne0;                             /* +0xe0: 2 from the constructor */
-    int unknowne8;                             /* +0xe8: 1 from the constructor */
-    Array01343a80<int> valuesf0;               /* +0xf0: five, cleared */
-    float unknown108;                          /* +0x108: 0 from the constructor */
-    int unknown10c;                            /* +0x10c: 0 from the constructor */
-    int unknown110;                            /* +0x110: 0 from the constructor */
-    float unknown114;                          /* +0x114: 0.25 from the constructor */
-    float unknown118;                          /* +0x118: 0.35 from the constructor */
+    int unknowne0;                 /* +0xe0: 2 from the constructor (one qword store with +0xe4) */
+    int unknowne4;                 /* +0xe4: 0 from the constructor; the current record */
+    int unknowne8;                 /* +0xe8: 1 from the constructor */
+    Array01343a80<float> valuesf0; /* +0xf0: five, cleared */
+    float unknown108;              /* +0x108: 0 from the constructor */
+    float
+        unknown10c[2]; /* +0x10c: zeros from the constructor; a distance and a sum of the lengths */
+    float unknown114;  /* +0x114: 0.25 from the constructor */
+    float unknown118;  /* +0x118: 0.35 from the constructor */
 };
 
 /* derived names: the class whose vtable is at 0x16d5bf0 (eight slots), over
@@ -481,6 +496,10 @@ class Object016d5bf0 : public Object016d5bc8 /* derived name */
   public:
     Object016d5bf0();
     ~Object016d5bf0();
+
+    /* the current record set from the rest pose of the side
+     * (func_010fee00.cpp): FUN_01459630's body */
+    void FUN_01416830(int side);
 
     virtual void slot3(); /* derived name; not traced */
     virtual void slot4(); /* derived name; not traced */
@@ -505,11 +524,12 @@ class Object016d5bf0 : public Object016d5bc8 /* derived name */
     int unknownc0;                            /* +0xc0: 0 from the constructor */
     int unknownc4;                            /* +0xc4: 0 from the constructor */
     Array01343a80<Element01415ee0> recordsc8; /* +0xc8: two (FUN_01415ee0) */
-    u64 unknowne0;                            /* +0xe0: 2 from the constructor */
-    int unknowne8;                            /* +0xe8: 1 from the constructor */
-    Array01343a80<int> valuesf0;              /* +0xf0: five, cleared */
-    void *unknown108;                         /* +0x108: null from the constructor */
-    float unknown110[4];                      /* +0x110: 0.98, 0.992, 0.25, 0.35 */
+    int unknowne0;                 /* +0xe0: 2 from the constructor (one qword store with +0xe4) */
+    int unknowne4;                 /* +0xe4: 0 from the constructor; the current record */
+    int unknowne8;                 /* +0xe8: 1 from the constructor */
+    Array01343a80<float> valuesf0; /* +0xf0: five, cleared */
+    float unknown108[2];           /* +0x108: zeros from the constructor; two sums of the lengths */
+    float unknown110[4];           /* +0x110: 0.98, 0.992, 0.25, 0.35 */
 };
 
 /* derived names: the class whose vtable is at 0x16d5b90 (five slots; stored
@@ -750,6 +770,10 @@ class Object016d5d70 : public Object016d5ce0 /* derived name */
     Object016d5d70();
     ~Object016d5d70();
 
+    /* the current record set from the rest pose of the side
+     * (func_0113d440.cpp): FUN_01459630's body */
+    void FUN_0141d950(int side);
+
     virtual void slot3(); /* derived name; not traced */
     virtual void slot4(); /* derived name; not traced */
     /* slot 5, FUN_014328f0 (func_0113d440.cpp): the frame between two about a pivot,
@@ -773,11 +797,12 @@ class Object016d5d70 : public Object016d5ce0 /* derived name */
     int unknownc0;                            /* +0xc0: 0 from the constructor */
     int unknownc4;                            /* +0xc4: 0 from the constructor */
     Array01343a80<Element0141d000> recordsc8; /* +0xc8: two (FUN_0141d000) */
-    u64 unknowne0;                            /* +0xe0: 2 from the constructor */
-    int unknowne8;                            /* +0xe8: 1 from the constructor */
-    Array01343a80<int> valuesf0;              /* +0xf0: five, cleared */
-    void *unknown108;                         /* +0x108: null from the constructor */
-    float unknown110[4];                      /* +0x110: 0.98, 0.992, 0.25, 0.35 */
+    int unknowne0;                 /* +0xe0: 2 from the constructor (one qword store with +0xe4) */
+    int unknowne4;                 /* +0xe4: 0 from the constructor; the current record */
+    int unknowne8;                 /* +0xe8: 1 from the constructor */
+    Array01343a80<float> valuesf0; /* +0xf0: five, cleared */
+    float unknown108[2];           /* +0x108: zeros from the constructor; two sums of the lengths */
+    float unknown110[4];           /* +0x110: 0.98, 0.992, 0.25, 0.35 */
 };
 
 /* derived names: the class whose vtable is at 0x16d5dc0 (twelve slots;
@@ -793,6 +818,10 @@ class Object016d5dc0 : public Object016d5ce0 /* derived name */
   public:
     Object016d5dc0();
     ~Object016d5dc0();
+
+    /* the current record set from the rest pose of the side
+     * (func_0113d440.cpp): FUN_01459de0's body */
+    void FUN_0141e100(int side);
 
     /* FUN_0142fc20 (func_0113d440.cpp; FUN_01114f30 calls it twice): FUN_01400700's form */
     void FUN_0142fc20();
@@ -821,14 +850,15 @@ class Object016d5dc0 : public Object016d5ce0 /* derived name */
     int unknownc0;                             /* +0xc0: 0 from the constructor */
     int unknownc4;                             /* +0xc4: 0 from the constructor */
     Array01343a80<FrameEntry0113d440> entries; /* +0xc8: two (FUN_0141d310) */
-    u64 unknowne0;                             /* +0xe0: 2 from the constructor */
-    int unknowne8;                             /* +0xe8: 1 from the constructor */
-    Array01343a80<int> valuesf0;               /* +0xf0: five, cleared */
-    float unknown108;                          /* +0x108: 0 from the constructor */
-    int unknown10c;                            /* +0x10c: 0 from the constructor */
-    int unknown110;                            /* +0x110: 0 from the constructor */
-    float unknown114;                          /* +0x114: 0.25 from the constructor */
-    float unknown118;                          /* +0x118: 0.35 from the constructor */
+    int unknowne0;                 /* +0xe0: 2 from the constructor (one qword store with +0xe4) */
+    int unknowne4;                 /* +0xe4: 0 from the constructor; the current record */
+    int unknowne8;                 /* +0xe8: 1 from the constructor */
+    Array01343a80<float> valuesf0; /* +0xf0: five, cleared */
+    float unknown108;              /* +0x108: 0 from the constructor */
+    float
+        unknown10c[2]; /* +0x10c: zeros from the constructor; a distance and a sum of the lengths */
+    float unknown114;  /* +0x114: 0.25 from the constructor */
+    float unknown118;  /* +0x118: 0.35 from the constructor */
 };
 
 /* derived names: the member at +0xf40 of Object016c1640, under

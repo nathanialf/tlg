@@ -120,12 +120,13 @@ class Object013752a0 /* derived name */
 
 /* The class whose vtable is at 0x16cc478 (config/vtables.derived.base.txt),
  * over the one above: slots 3 and 6 overridden (FUN_01375860,
- * FUN_01376230), slots 9 to 15 its own. Its destructor (FUN_013755d0, the
- * deleting one FUN_01375710) is its key function. */
+ * FUN_01376230), slots 9 to 15 its own. Its destructor (FUN_013755d0; the
+ * deleting one, FUN_01375710, holds the whole of it) is inline: slot 3 is
+ * its key function, whose file emits both and the vtable. */
 class Object016cc478 : public Object013752a0 /* derived name */
 {
   public:
-    virtual ~Object016cc478();
+    inline virtual ~Object016cc478();
     int slot0(Context01375860 *context); /* slot 3, FUN_01375860 */
     /* Slot 6, FUN_01376230. */
     void FUN_01376230();
@@ -143,5 +144,15 @@ class Object016cc478 : public Object013752a0 /* derived name */
     virtual void slot14(); /* derived name; not traced */
     virtual void slot15(); /* derived name; not traced */
 };
+
+/* derived name: when the array at +0x390 holds any, its references are
+ * dropped, first to last, and the count cleared (an empty array's count is
+ * not stored: `cmp dword [r14+0x398], 0; je 0x13756fa`, past the store);
+ * then the base's destructor 0x13752a0 runs as a tail call */
+inline Object016cc478::~Object016cc478()
+{
+    if (array390.size())
+        array390.removeAll();
+}
 
 #endif

@@ -6,11 +6,7 @@
 
 #include "tlg_types.h"
 #include "tlg_game_node.h"
-#include "tlg_game_object016b85e0.h"
-
-class Object016d3ef8;
-struct Link013eb270;
-struct Frame013eb270;
+#include "tlg_game_fadeframe013eb270.h"
 
 /* derived names: the class whose vtable is at 0x16d4ed0
  * (config/vtables.derived.base.txt): ten slots, no base that its destructor

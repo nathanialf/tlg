@@ -9,6 +9,7 @@
 #include "tlg_game_object016b9108.h"
 #include "tlg_game_object016cc398.h"
 #include "tlg_game_shared.h"
+#include "tlg_math.h"
 
 /* derived names: the object the class below owns at +0xb0, deleted by its
  * destructor: four shared objects held at +0x60, +0x78, +0x90 and +0xa8;
@@ -38,6 +39,16 @@ struct BlockList016b8f60 {
     int count;  /* +0x8 */
 };
 
+/* derived names: a buffer of constants FUN_00cb0290 hands the device, two of them in the class
+ * below: 0x20 bytes each (`lea rax, [r13+0xc0]` with the size 0x20 at 0xcb0b5f, +0xe0 at
+ * 0xcb0ba9); FUN_00cb13e0 sets the first two words and the float at +0x10 (0xcb1fb8 to 0xcb1fde) */
+struct Constants016b8f60 { /* derived name */
+    int count;             /* +0x0: rounded up to groups of 64 (0xcb22ab) */
+    int unknown4;          /* +0x4: a count too (0xcb1fd8) */
+    u8 unknown8[0x8];      /* not traced */
+    Float4 unknown10;      /* +0x10: x set and y read (0xcb1fde, 0xcb1fe6) */
+};
+
 /* derived names: the class whose vtable is at 0x16b8f60
  * (config/vtables.derived.base.txt, stored by its constructor FUN_00caf730
  * and its destructor FUN_00cafd10), derived from Object016cc398: the
@@ -56,14 +67,13 @@ class Object016b8f60 : public Object016cc398 /* derived name */
 {
   public:
     /* inlined in the creator FUN_00caf730 (0xcaf83d to 0xcaf8d7): the
-     * base's constructor (0xca3bd0) out of line, the references, the int
+     * base's constructor (0xca3bd0) out of line, the references, the lock
      * at +0xa8, the owned object, the lists and the array; then the object
      * made the one (D_59455b8) and the 64 bytes at +0xc0 cleared */
-    Object016b8f60(const Name &name)
-        : Object016cc398(name), unknownA8(0), ownedB0(0), blocks100(0), blocks108(0)
+    Object016b8f60(const Name &name) : Object016cc398(name), ownedB0(0), blocks100(0), blocks108(0)
     {
         D_59455b8 = this;
-        memset(unknownC0, 0, sizeof(unknownC0));
+        memset(constants, 0, sizeof(constants));
     }
 
     virtual ~Object016b8f60();
@@ -75,15 +85,17 @@ class Object016b8f60 : public Object016cc398 /* derived name */
     Ref00503fb0<Object016b9108> held90; /* +0x90 */
     Ref00503fb0<Object016b9108> held98; /* +0x98 */
     Ref00503fb0<Object016b9108> heldA0; /* +0xa0 */
-    int unknownA8;                      /* +0xa8: zero from the constructor */
+    /* +0xa8: taken by FUN_00cb0d40 (`lock cmpxchg [rdi+0xa8]` at 0xcb0d71) and FUN_00cb13e0
+     * (0xcb2065) */
+    Lock059458a4 lock;
     u8 unknownAc[0x4];
     OwnedB0016b8f60 *ownedB0; /* +0xb0 */
     u8 unknownB8[0x8];
-    u8 unknownC0[0x40];           /* +0xc0: zero from the constructor's body */
-    BlockList016b8f60 *blocks100; /* +0x100 */
-    BlockList016b8f60 *blocks108; /* +0x108 */
-    Array01343a80<u32> array110;  /* +0x110: elements not traced */
-    u8 unknown128[0x18];          /* not stored by the constructor */
+    Constants016b8f60 constants[2]; /* +0xc0: zero from the constructor's body */
+    BlockList016b8f60 *blocks100;   /* +0x100 */
+    BlockList016b8f60 *blocks108;   /* +0x108 */
+    Array01343a80<u32> array110;    /* +0x110: elements not traced */
+    u8 unknown128[0x18];            /* not stored by the constructor */
 };
 
 /* derived name: the complete destructor: the owned object is deleted, the
@@ -110,14 +122,6 @@ extern Type00503fb0 *D_59455b0;
  * allocated, the creation lock taken, the type left for Object016b9108's
  * constructor (`mov [0x59458a8], rax` at 0xcaf836) and the object
  * constructed in place */
-// NONMATCHING: 53/103 in a mini with leaf_0139e0d0.cpp and leaf_00cb65f0.cpp (round 1888C, 1
-// compile): the zero int at +0xa8 joins the six references' run here (one memset of 0x34 bytes);
-// the base clears the references as one 48-byte run (two overlapping ymm stores, +0x78 and +0x88)
-// and stores the int (0xcaf869) and the owned pointer (0xcaf875) apart, and keeps the object in a
-// second register with +0xc0 added for the body's clear (`mov r12, r14; add r14, 0xc0`). Not an
-// array of six (round 1890C, 1 compile): the destructor's row FUN_00cafd10 releases +0xa0 down to
-// +0x78 unrolled in the base, an array's destroy loop did not (7/338), and the creator stayed
-// 53/103 with the int still merged; the six are separate members
 Object016b9108 *FUN_00caf730(void *, const Name &name)
 {
     void *memory = operator new(sizeof(Object016b8f60));

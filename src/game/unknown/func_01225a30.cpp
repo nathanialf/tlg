@@ -10,6 +10,8 @@
 #include "tlg_game_rig00ca30a0.h"
 #include "tlg_game_constraint.h"
 #include "tlg_game_object016d1b90.h"
+#include "tlg_game_axis01353470.h"
+#include "tlg_game_unit_x.h"
 
 /* derived names: FUN_01225a30 is this file's static initializer. It builds
  * the vector constants of tlg_game_vector.h into the file's own copies
@@ -128,8 +130,9 @@ class Object016c2348 : public Object016ca810 /* derived name */
 void Object016c2258::slot4()
 {
     FUN_012231b0(this, 0, 5);
-    const Rotation01225c30 rotation = valueOf(5).rotation;
-    reinterpret_cast<Rotation01225c30 &>(entries.at(5).unknown0.unknown10) = rotation;
+    Float4A rotation;
+    rotation = valueOf(5).rotation;
+    entries.at(5).unknown0.unknown10.xyzw = rotation;
     entries.at(5).unknown40 |= 1;
     unknown6c = 1;
 }
@@ -138,8 +141,9 @@ void Object016c2258::slot4()
 void Object016c22f8::slot4()
 {
     FUN_012231b0(this, 0, 17);
-    const Rotation01225c30 rotation = valueOf(17).rotation;
-    reinterpret_cast<Rotation01225c30 &>(entries.at(17).unknown0.unknown10) = rotation;
+    Float4A rotation;
+    rotation = valueOf(17).rotation;
+    entries.at(17).unknown0.unknown10.xyzw = rotation;
     entries.at(17).unknown40 |= 1;
     unknown6c = 1;
 }
@@ -148,8 +152,9 @@ void Object016c22f8::slot4()
 void Object016c2348::slot4()
 {
     FUN_012231b0(this, 0, 18);
-    const Rotation01225c30 rotation = valueOf(18).rotation;
-    reinterpret_cast<Rotation01225c30 &>(entries.at(18).unknown0.unknown10) = rotation;
+    Float4A rotation;
+    rotation = valueOf(18).rotation;
+    entries.at(18).unknown0.unknown10.xyzw = rotation;
     entries.at(18).unknown40 |= 1;
     unknown6c = 1;
 }
@@ -167,16 +172,19 @@ class Object016c22a8 : public Object016ca810 /* derived name */
 void Object016c22a8::slot4()
 {
     FUN_012231b0(this, 0, 6);
-    const Rotation01225c30 rotation8 = valueOf(8).rotation;
-    reinterpret_cast<Rotation01225c30 &>(entries.at(8).unknown0.unknown10) = rotation8;
+    Float4A rotation8;
+    rotation8 = valueOf(8).rotation;
+    entries.at(8).unknown0.unknown10.xyzw = rotation8;
     entries.at(8).unknown40 |= 1;
     unknown6c = 1;
-    const Rotation01225c30 rotation7 = valueOf(7).rotation;
-    reinterpret_cast<Rotation01225c30 &>(entries.at(7).unknown0.unknown10) = rotation7;
+    Float4A rotation7;
+    rotation7 = valueOf(7).rotation;
+    entries.at(7).unknown0.unknown10.xyzw = rotation7;
     entries.at(7).unknown40 |= 1;
     unknown6c = 1;
-    const Rotation01225c30 rotation6 = valueOf(6).rotation;
-    reinterpret_cast<Rotation01225c30 &>(entries.at(6).unknown0.unknown10) = rotation6;
+    Float4A rotation6;
+    rotation6 = valueOf(6).rotation;
+    entries.at(6).unknown0.unknown10.xyzw = rotation6;
     entries.at(6).unknown40 |= 1;
     unknown6c = 1;
 }
@@ -282,4 +290,56 @@ Object016c2098::Object016c2098(const Name &name)
     registry = 0;
     unknown298 = 0;
     unknown2a0 = 0;
+}
+
+/* derived name: the same text as FUN_00f54500 (func_00f509e0.cpp) over this
+ * file's constants: a vector turned toward this file's VECTOR_X or away from
+ * it by the curve of its angle from that axis. */
+int FUN_01226f90(Float4A *vector, float (*curve)(float, float, float), float end,
+                 float start) /* derived name */
+{
+    const Float4 forward(unitX());
+    const float length =
+        sqrtf(vector->x * vector->x + vector->y * vector->y + vector->z * vector->z);
+    if (fabsf(length) <= 1e-10f)
+        return -1;
+    const float lengths =
+        sqrtf(forward.x * forward.x + forward.y * forward.y + forward.z * forward.z) * length;
+    float degrees = 0.0f;
+    if (lengths >= 1e-10f) {
+        const float cosine =
+            (vector->x * forward.x + vector->y * forward.y + vector->z * forward.z) / lengths;
+        degrees = acosf(cosine < -1.0f ? -1.0f : (cosine < 1.0f ? cosine : 1.0f)) * 57.295776f;
+    }
+    degrees = curve(degrees, end, start);
+    if (degrees == 0.0f)
+        return 0;
+    Float4 axis(forward.y * vector->z - forward.z * vector->y,
+                forward.z * vector->x - forward.x * vector->z,
+                forward.x * vector->y - forward.y * vector->x, 0.0f);
+    const float square = axis.x * axis.x + axis.y * axis.y + axis.z * axis.z;
+    if (square < 1e-6f) {
+        axis = Float4(VECTOR_Z);
+    } else {
+        const float scale = 1.0f / sqrtf(square);
+        axis = Float4(axis.x * scale, axis.y * scale, axis.z * scale, 0.0f);
+    }
+    Float4A turn;
+    _mm_store_ps(&turn.x, VECTOR_W.v);
+    const Vector4 &half = VECTOR_HALF;
+    const float backX = degrees * lane(half.v, 0) - 90.0f;
+    const float backY = degrees * lane(half.v, 1) - 90.0f;
+    const float backZ = degrees * lane(half.v, 2) - 90.0f;
+    const float hx = backX * 0.017453292f;
+    const float hy = backY * 0.017453292f;
+    const float hz = backZ * 0.017453292f;
+    const float hw = degrees * 0.017453292f * lane(half.v, 3);
+    const float sx = cosf(hx);
+    const float sy = cosf(hy);
+    const float sz = cosf(hz);
+    const float cw = cosf(hw);
+    turn.set(axis.x * sx, axis.y * sy, axis.z * sz, cw);
+    const AxisValue01353470 turned = axisX(turn);
+    vector->set(length * turned.x, length * turned.y, length * turned.z, turned.w);
+    return 1;
 }

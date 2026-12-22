@@ -24,7 +24,7 @@ class Object016b0be0 : public Object016c81c0 /* derived name */
     {
     }
 
-    virtual ~Object016b0be0();
+    inline virtual ~Object016b0be0();
 
   private:
     friend void FUN_0090cfa0(Object016b0be0 *self);
@@ -49,9 +49,9 @@ void FUN_0090cfa0(Object016b0be0 *self);
 /* derived names: the complete destructor: FUN_0090cfa0 first, then each
  * semaphore deleted where there is one and its handle cleared, the later
  * one first; then the members, last first, and the base's destructor as a
- * tail call. FUN_0090d290, slot 1, is the deleting one. The destructor is the
- * class's key function, so this file emits the vtable. */
-Object016b0be0::~Object016b0be0()
+ * tail call. FUN_0090d290, slot 1, is the deleting one, which holds this whole
+ * body: the destructor is inline. The creator below emits the vtable. */
+inline Object016b0be0::~Object016b0be0()
 {
     FUN_0090cfa0(this);
     if (sema110) {

@@ -11,16 +11,15 @@
 #include "tlg_math.h"
 
 /* FUN_00e57ec0 */
-// NONMATCHING: 52/75 at 506 against 493 in a mini (this unit, member00e57ec0.cpp,
-// leaf_00c55320.cpp, leaf_0139e0d0.cpp; round 1808B). The zero Float4 at +0x300 is stored in
-// field order (0xe57f72) since the member at +0x310 has its constructor out of line (the call
-// ends MemCpyOpt's scan at the unit stage). Two classes left: (2) +0x3a0 and +0x3a4
-// merged into one movabs where the base stores +0x3a0 alone and +0x3a4/+0x3a8 as one qword
-// (an i64 store or a copy at +0x3a4 in the original: a separate store sequence); (3) the
-// flags' `|= 9` is taken by load PRE at the link (`mov eax, 9` on the null path) where the
-// base keeps `or byte [rbx+0x238], 9`: memdep's 100-instruction block scan
-// (MemoryDependenceAnalysis.cpp:52) finds the zero store here (94 instructions) and not in
-// the base, so the base's entry block holds at least six instructions more at the link.
+// NONMATCHING: 65/75 at 506 against 493 in a mini (this unit, member00e57ec0.cpp,
+// leaf_00c55320.cpp, leaf_0139e0d0.cpp; measured again in round 2176D). The zero Float4 at +0x300
+// is stored in field order (0xe57f72) since the member at +0x310 has its constructor out of line
+// (the call ends MemCpyOpt's scan at the unit stage), and +0x3a0 alone with +0x3a4/+0x3a8 as one
+// qword is the base's too. One class left: the flags' `|= 9` is taken by load PRE at the link
+// (`mov eax, 9` on the null path) where the base keeps `or byte [rbx+0x238], 9`: memdep's
+// 100-instruction block scan (MemoryDependenceAnalysis.cpp:52) finds the zero store here (91
+// instructions counted) and not in the base, so the base's entry block holds at least nine more
+// at the link.
 Object016bd958::Object016bd958(const Name &name)
     : FlaggedNode00e57ec0(name), unknown250(0.8f, 0.81f, 1.0f, 1.0f),
       unknown260(1.0f, 1.0f, 0.0f, 1.0f), unknown270(0.2f, 0.3f, 0.42f, 1.0f), unknown290(70.0f),

@@ -1,58 +1,11 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_aimslot00fef530.h"
 #include "tlg_game_axis01353470.h"
+#include "tlg_game_frame.h"
 #include "tlg_game_object016b85e0.h"
 #include "tlg_math.h"
 
-Object016b85e0 *FUN_0126eb60(Object016b85e0 *node);              /* derived name */
-Float4A *FUN_0135b050(const Rotation *rotation, Float4A *point); /* derived name */
-
-/* derived names: a position and a rotation, copied whole (two aligned
- * 16-byte moves at 0x125d2ab); the position's lanes are read from the copy
- * (0x125d30e), the rotation handed on by its address */
-struct Frame0125d200 { /* derived name */
-
-    Frame0125d200(const Frame0125d200 &other)
-    {
-        position = other.position;
-        rotation = other.rotation;
-    }
-
-    Float4A position;  /* +0x0 */
-    Rotation rotation; /* +0x10 */
-};
-
-/* derived names: what the owner's lookup at +0x1e8 answers through its slot
- * 8: a pointer for a node and the owner's two ints at +0x1c and +0x20 */
-class Lookup0125d200 /* derived name */
-{
-  public:
-    virtual void slot0();                         /* derived name; not traced */
-    virtual void slot1();                         /* derived name; not traced */
-    virtual void slot2();                         /* derived name; not traced */
-    virtual void slot3();                         /* derived name; not traced */
-    virtual void slot4();                         /* derived name; not traced */
-    virtual void slot5();                         /* derived name; not traced */
-    virtual void slot6();                         /* derived name; not traced */
-    virtual void slot7();                         /* derived name; not traced */
-    virtual void *find(void *node, int a, int b); /* derived name */
-};
-
-/* derived names: the object the record below points to at +0x18 */
-struct Owner0125d200 { /* derived name */
-    u8 unknown0[0x1c];
-    int unknown1c; /* +0x1c */
-    int unknown20; /* +0x20 */
-    u8 unknown24[0x1c4];
-    Lookup0125d200 *lookup; /* +0x1e8 */
-    u8 unknown1f0[0x10];
-    Frame0125d200 frame; /* +0x200 */
-};
-
-/* derived names: an entry of the array FUN_0125d200 fills, 32 bytes */
-struct Entry0125d200 { /* derived name */
-    Float4 position;   /* +0x0 */
-    u8 unknown10[0x10];
-};
+Object016b85e0 *FUN_0126eb60(Object016b85e0 *node); /* derived name */
 
 /* derived names: the record FUN_0125c000 works on: slot 3 of the vtable at
  * 0x16c26e0 (FUN_0125d170) and slot 3 of the one at 0x16c2730
@@ -69,7 +22,7 @@ class Object0125c000 /* derived name */
     virtual void slot6(void *b, void *found, int index); /* derived name */
 
     u8 unknown8[0x10];
-    Owner0125d200 *owner; /* +0x18 */
+    Reference01260be0 *owner; /* +0x18: what the slots measure against */
 };
 
 /* derived names: FUN_0125c000 takes seven arguments after the record:
@@ -92,16 +45,13 @@ int FUN_0125d170(Object0125c000 *self, void *a, void *b, int c, void *d, void *e
 
 /* derived names: slot 3 of the vtable at 0x16c2730: FUN_0125c000's answer,
  * and for an index other than 1 and a node, the entry's position set from
- * the node FUN_0126eb60 finds: its point at +0x120 moved 0.62 along the x
- * axis of its rotation at +0x140 (the constant at 0x14e9f34), taken relative
- * to the owner's frame (its w the point's), then the owner's lookup's answer
- * for the node handed to slot 6; -1 when FUN_0125c000 or the search finds
- * nothing. FUN_00ff0b30's body (leaf_00ff0aa0.cpp) over this unit's callees */
-// NONMATCHING: 107/109, 442 bytes both (round 1834F, 1 compile): FUN_00ff0b30's two instructions, the
-// second call's argument addresses made in the other order after the first call (base `lea rsi,
-// [rbp-0x40]; lea rdi, [rbp-0x50]` at 0x125d2d9): the scheduler's tie of leaf_00ff0aa0.cpp's note
-int FUN_0125d200(Object0125c000 *self, Entry0125d200 *entries, void *b, int index, void *d, void *e,
-                 Object016b85e0 *node, void *g) /* derived name */
+ * the node FUN_0126eb60 finds: its point at +0x120 moved a tenth (0x14e1f34)
+ * along the x axis of its rotation at +0x140, taken into the reference's
+ * frame, then what the reference is asked for the node handed to slot 6; -1
+ * when FUN_0125c000 or the search finds nothing. FUN_00ff0b30's body
+ * (leaf_00ff0aa0.cpp) over this unit's callees */
+int FUN_0125d200(Object0125c000 *self, JointPose00fef530 *entries, void *b, int index, void *d,
+                 void *e, Object016b85e0 *node, void *g) /* derived name */
 {
     if (index == 1 || !node)
         return -1;
@@ -111,20 +61,16 @@ int FUN_0125d200(Object0125c000 *self, Entry0125d200 *entries, void *b, int inde
     Object016b85e0 *found = FUN_0126eb60(node);
     if (!found)
         return -1;
-    Float4 &position = entries[index].position;
-    Float4A point;
-    Frame0125d200 frame = self->owner->frame;
-    FUN_01353470(&point, found->unknown140);
-    point.set(found->unknown120.x + point.x * 0.62f, found->unknown120.y + point.y * 0.62f,
-              found->unknown120.z + point.z * 0.62f, found->unknown120.w);
-    point.x -= frame.position.x;
-    point.y -= frame.position.y;
-    point.z -= frame.position.z;
-    FUN_0135b050(&frame.rotation, &point);
-    position = Float4(point.x, point.y, point.z, point.w);
-    Owner0125d200 *owner = self->owner;
-    if (owner->lookup) {
-        if (void *answer = owner->lookup->find(node, owner->unknown1c, owner->unknown20))
+    Float4A &position = entries[index].position;
+    const Frame016c1128 frame(self->owner->position, self->owner->rotation);
+    const AxisValue01353470 along = axisX(found->unknown140);
+    const AxisValue01353470 place = pointInto(
+        frame, Float4A(found->unknown120.x + along.x * 0.1f, found->unknown120.y + along.y * 0.1f,
+                       found->unknown120.z + along.z * 0.1f, found->unknown120.w));
+    position.set(place.x, place.y, place.z, place.w);
+    const Reference01260be0 *owner = self->owner;
+    if (owner->asked1e8) {
+        if (void *answer = owner->asked1e8->slot8(node, owner->unknown1c, owner->unknown20))
             self->slot6(b, answer, index);
     }
     return result;

@@ -70,7 +70,7 @@ void FUN_00da8a80(Object016bb0c0 *self, HksString *name) /* derived name */
     if (rk >= 0x100 && e->type == 12 &&
         (self->functions.top->constants.at(rk & ~0x100).type & 0xf) == 4) {
         HksString *string =
-            static_cast<HksString *>(self->functions.top->constants.at(rk & ~0x100).object);
+            static_cast<HksString *>(self->functions.top->constants.at(rk & ~0x100).value.pointer);
         coded = codeStructureSelf(self, e, func, string);
     }
     if (!coded)

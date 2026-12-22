@@ -28,7 +28,6 @@ struct Object00ea0a90 { /* derived name */
     Record00ea0a90 *unknown268;
 };
 
-// NONMATCHING: the Newton step's constants: the base forms both addresses with `lea` (0xea0ae2) before the dot product, the single-file module reads them RIP-relative; then loadXYZ_0's zero lane, as leaf_00ea0b80.cpp
 void FUN_00ea0a90(Object00ea0a90 *self, Argument00ea0a90 *argument, const float *position,
                   const float *rotation, int unknown) /* derived name */
 {

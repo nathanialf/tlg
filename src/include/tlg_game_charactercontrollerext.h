@@ -59,6 +59,16 @@ class CharacterControllerExt : public ControllerExt
 
     virtual ~CharacterControllerExt();
 
+    /* slots 9 to 11, the class's own (0x16ac608 to 0x16ac618), named as
+     * their addresses' rows name them (D15): an empty body; the requested
+     * commands emptied, their block kept; and, for a time that is not zero,
+     * the command asked for by hand added to the requested ones (bit 1 of
+     * the flags), the line of script run (unless bit 0 is set) and the
+     * requested commands copied to the current ones under their lock */
+    virtual void FUN_0069bb00();
+    virtual void FUN_0069bb10();
+    virtual void FUN_0069bb80(float time);
+
     unsigned characterControllerFlags; /* +0x44: "CharacterControllerFlags" */
     Name type;                         /* +0x48: "Type" */
     /* +0x4c: "Mode" (FUN_00645500 compares its index with a name's) */

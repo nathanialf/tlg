@@ -15,14 +15,27 @@ struct Ints01330380 /* derived name */
 
 /* derived names: the array's 64-byte element, its block aligned 16 (`mov
  * ecx, 0x10` at 0x1330446): only the two sets of ints are written here;
- * the 16-byte parts before and after them are not traced (a vector stands
- * for the first, for the alignment) */
+ * the 16-byte parts before and after them are not traced (each a vector:
+ * the append copies neither, 0x13304ba to 0x13304dc) */
 struct Entry01330380 /* derived name */
 {
+    /* from the two sets, int by int; the untraced parts are left as they are */
+    Entry01330380(Ints01330380 first_, Ints01330380 second_)
+    {
+        first.unknown0 = first_.unknown0;
+        first.unknown4 = first_.unknown4;
+        first.unknown8 = first_.unknown8;
+        first.unknownc = first_.unknownc;
+        second.unknown0 = second_.unknown0;
+        second.unknown4 = second_.unknown4;
+        second.unknown8 = second_.unknown8;
+        second.unknownc = second_.unknownc;
+    }
+
     Float4A unknown0;    /* +0x0 */
     Ints01330380 first;  /* +0x10 */
     Ints01330380 second; /* +0x20 */
-    u8 unknown30[0x10];
+    Float4A unknown30;   /* +0x30 */
 };
 
 /* derived names: the object FUN_01330380 is called on, as far as it reads
@@ -35,15 +48,7 @@ struct Object01330380 /* derived name */
     /* a new entry of the two sets, each taken by value */
     void addEntry(Ints01330380 first, Ints01330380 second)
     {
-        Entry01330380 *entry = entries.appendOwned();
-        entry->first.unknown0 = first.unknown0;
-        entry->first.unknown4 = first.unknown4;
-        entry->first.unknown8 = first.unknown8;
-        entry->first.unknownc = first.unknownc;
-        entry->second.unknown0 = second.unknown0;
-        entry->second.unknown4 = second.unknown4;
-        entry->second.unknown8 = second.unknown8;
-        entry->second.unknownc = second.unknownc;
+        entries.pushOwned(Entry01330380(first, second));
     }
 };
 
@@ -51,10 +56,10 @@ static const unsigned kMaxEntries = 16; /* derived name */
 
 /* derived names: an entry of the two sets of ints appended, unless the
  * array holds 16 already. */
-// NONMATCHING: 280 bytes against 368 (265 before the growth went through appendOwned, which now gives
-// the base's owner lookup with its null arm, `movzx edx, byte [rsi-0x10]; xor edi, edi; cmp edx, 0xa`).
-// Left: the base splits the four words' high halves (`shr`) before the growth and keeps all eight across
-// the call (a 0x28-byte frame), where the unit keeps the four 64-bit words and splits each at its store.
+// NONMATCHING: 85/103, 368 bytes as the base (round 2174B): every instruction the base's, the entry made whole
+// from the two sets and then appended. Left: the registers of the eight ints (r8, rdi, r11, r10 in the
+// base for the four quadwords, r10, r9, r8, rdi here; their high halves in r9, r15, r12, r13 against
+// r11, r13, r12, r15), an allocation order.
 void FUN_01330380(Object01330380 *self, const Ints01330380 &first,
                   const Ints01330380 &second) /* derived name */
 {

@@ -45,20 +45,26 @@ static int stateOf(const Name &name) /* derived name */
     return -1;
 }
 
-/* derived name: a soldier's saved state set by the name of its state in
- * the table under the key "soldier.<name>" (the empty name past the four
- * states), unless the state saved is the same, or a later one and the
- * change is not forced (FUN_00ac5eb0 and four more callers) */
-// NONMATCHING: 569 bytes against 581, the base's structure: the base keeps the names' indexes in registers
-// across FUN_00a18810 and FUN_00a18640 (their reference parameters read-only in its module) and spills `force`;
-// the build reads them back from their slots (FUN_001b3ac0's class; neither callee is written)
-void FUN_004bc570(unsigned soldier, int state, bool force) /* derived name */
+/* derived name: the key a soldier's state is saved under, "soldier.<name>".
+ * The text's scope ends here: the state's name of FUN_004bc570 has its slot
+ * (`mov [rbp-0x1038], ebx` at 0x4bc640), where FUN_004bc7c0 keeps its own
+ * text to its end (no slot shared, 0x4bc84b and 0x4bc851) */
+static Name soldierKey(unsigned soldier)
 {
     String01331840 text("soldier.%s", D_17ac870[soldier].string0);
-    Name key(text);
+    return Name(text);
+}
+
+/* derived name: a soldier's saved state set by the name of its state in
+ * the table (the empty name past the four states), unless the state saved
+ * is the same, or a later one and the change is not forced (FUN_00ac5eb0
+ * and four more callers) */
+void FUN_004bc570(unsigned soldier, int state, bool force) /* derived name */
+{
+    Name key = soldierKey(soldier);
     Name value(state < 0 || state > 3 ? D_57d8750 : D_57d8730[state].name);
     Name saved = D_57c9390->unknown108->GameProgress.get()->FUN_00a18810(key);
-    if (saved == value)
+    if (value == saved)
         return;
     int current = stateOf(saved);
     if (current != state && (current <= state || force))

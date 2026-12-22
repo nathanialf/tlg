@@ -2,7 +2,7 @@
 #include "tlg_types.h"
 
 #include "tlg_game_block.h"
-#include "tlg_game_filebuffer00d45610.h"
+#include "tlg_game_fileread00d45610.h"
 #include "tlg_game_object05945a38.h"
 #include "tlg_game_record00c71690.h"
 #include "tlg_libc.h"

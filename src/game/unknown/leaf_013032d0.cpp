@@ -2,7 +2,6 @@
 #include "tlg_sce_gnm.h"
 #include "tlg_types.h"
 
-#include "tlg_game_format012fd300.h"
 #include "tlg_game_gnm.h"
 #include "tlg_game_jscomputecontext.h"
 
@@ -29,30 +28,6 @@ struct Object05adaa90 {
 extern Object05adaa90 *D_5adaa90;
 
 void FUN_0132f9a0(Member01302150 *member); /* derived name */
-
-/* derived names: a buffer of `count` 32-bit words at `address` (the first
- * descriptor words, the stride the format's bytes per element, the count, the
- * word format: kind 4, unsigned, one channel) */
-static inline void initAsWords(Buffer013032d0 *buffer, const void *address, u32 count)
-{
-    Format012fd300 format;
-    format.asInt = 0x4404;
-    const u64 bits = reinterpret_cast<u64>(address);
-    buffer->regs[0] = static_cast<u32>(bits);
-    buffer->regs[1] = static_cast<u32>(bits >> 32) & 0xfff;
-    buffer->regs[3] = 0x20000000;
-    buffer->regs[1] = (buffer->regs[1] & ~0x3fff0000u) | (FUN_012fd390(&format) << 16);
-    buffer->regs[2] = count;
-    buffer->regs[3] = (buffer->regs[3] & ~0x7ffffu) | 0x24004;
-}
-
-/* derived name: the memory type the copy's buffers take (word 1's bits 12 to
- * 14, word 3's bits 27 to 29) */
-static inline void setMemoryTypeGC(Buffer013032d0 *buffer)
-{
-    buffer->regs[1] = (buffer->regs[1] & ~0x7000u) | 0x7000;
-    buffer->regs[3] = (buffer->regs[3] & ~0x38000000u) | 0x18000000;
-}
 
 inline void JsComputeContext::setCsShader(const CsShader013032d0 *shader,
                                           const ResourceOffsets013032d0 *offsets)
@@ -89,35 +64,20 @@ inline void JsComputeContext::dispatch(u32 groupsX, u32 groupsY, u32 groupsZ)
     }
 }
 
-// NONMATCHING: 146/158 aligned single-unit (17 in order), 640 bytes against 659 (round 1126S, one compile).
-// The base keeps 14 stores building the descriptors where this keeps one a word (DSE): word 1 hi,
-// hi+0x40000, hi|0x47000 and word 3 0x20000000, 0x18024004 for each, i.e. something the optimiser could not
-// see through sat after the first words
-// and after the stride (word 3's format and memory type are one store); no pointer store and no copy lies between
-// them in the base, so the lead is a split block (a check whose report folds away later; no buffer.h string is
-// in the executable). Also the dirty flag: `mov dl, [+0x1950]; and dl, 1; or dl, cl` (the bool loaded without
-// its range) where this has `or byte [+0x1950], cl`, and `this` in r12 for rbx.
-// The ACQUIRE_MEM packet through acquireMemZeroed (command_buffer.cpp): in a mini with that unit
-// the base's seven-word sequence at 0x1303493; 640 bytes as before (round 1780D).
-// The stride (666 bytes in a mini without the table's unit, round 1784D) as the format's bytes per element (FUN_012fd390 on 0x4404) with the table at 0x15253d0
-// defined with its contents (leaf_00d6fa40.cpp, D18): in a mini with that unit, command_buffer.cpp and
-// leaf_012fd390.cpp the link folds it to 0x40000: 640 bytes, 17/158, the code of the literal 4 (round
-// 1786D); the dead stores above remain the divergence. Round 1788D: the base has no initialiser out
-// of line (the immediates 0x20000000 and 0x18024004 are stored only in this function, 0x131b8b0,
-// 0x131c450 and 0x131d4b0, each the same sequence inlined, and in three large unrelated functions).
-// A probe with initAsWords and setMemoryTypeGC defined in another unit (inlined at the link only;
-// d1788/i1/probe_1788d.cpp): 660 bytes, w1 = hi and w3 = 0x20000000 kept as the base's (the
-// call to FUN_012fd390 is a boundary when the buffer is a parameter, not a local that has not
-// escaped), but w1 = hi + 0x40000 still dead: the base has a second boundary between the stride's
-// store (with the count's) and word 3's format store, not found.
+// NONMATCHING: 649 bytes against 659 (round 2162F, a mini with buffer_descriptor.cpp, command_buffer.cpp,
+// leaf_012fd390.cpp and leaf_00d6fa40.cpp): all 14 stores of the two descriptors are the base's. Left there:
+// the count in ecx for r14d, and the registers that follow. The base's count is one value with its reload
+// (0x13034b5): where the packet's room is refused (`je`, 0x130348d) it is taken as known, so the calls before
+// it do not write the descriptor, i.e. the link had FUN_01330010's body (its buffer read only, not captured).
+// With a body of one buffer and no loop in the mini both setters go in line (968 bytes); the base's keep a loop
+// tested at the top over a count of one, the graphics library's question for the whole region (round 2160F).
 void JsComputeContext::FUN_013032d0(void *destination, const void *source, u32 size)
 {
-    const u32 words = (size + 3) / 4;
     Buffer013032d0 written;
-    initAsWords(&written, destination, words);
+    initAsWords(&written, destination, size + 3);
     setMemoryTypeGC(&written);
     Buffer013032d0 read;
-    initAsWords(&read, source, words);
+    initAsWords(&read, source, size + 3);
     setMemoryTypeGC(&read);
 
     const Object05adaa90 *owner = D_5adaa90;
@@ -128,5 +88,5 @@ void JsComputeContext::FUN_013032d0(void *destination, const void *source, u32 s
 
     commands.acquireMemZeroed(0x8c40000);
 
-    dispatch((words + 63) / 64, 1, 1);
+    dispatch((written.regs[2] + 63) / 64, 1, 1);
 }

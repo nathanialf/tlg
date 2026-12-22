@@ -4,6 +4,7 @@
 #ifndef TLG_GAME_OBJECT016B9A90_H
 #define TLG_GAME_OBJECT016B9A90_H
 
+#include "tlg_game_name.h"
 #include "tlg_game_object016c73a8.h"
 
 /* derived names: the class whose vtable is at 0x16b9a90
@@ -18,6 +19,18 @@
 class Object016b9a90 : public Object016c73a8 /* derived name */
 {
   public:
+    /* the four motion types appended (FUN_00cf5710, the initializer of
+     * leaf_00cf2ea0.cpp, holds it in line: the vtable stored at 0xcf5868,
+     * the first name appended in line, the other three through slot 2; the
+     * names read at 0x15b7f4a, 0x15b7f51, 0x15b63e4, 0x15b63ee) */
+    Object016b9a90()
+    {
+        add(Name("Static"), 0);
+        add(Name("Dynamic"), 1);
+        add(Name("Kinematic"), 2);
+        add(Name("Ragdoll"), 3);
+    }
+
     virtual ~Object016b9a90();
 };
 

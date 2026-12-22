@@ -1,5 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
-#include "tlg_game_object009690d0.h"
+#include "tlg_game_object016b91f0.h"
 
 /* derived names: the object's five lists of counted references at +0x1e8,
  * +0x200, +0x218, +0x230 and +0x248 are given a new size: nothing when the
@@ -12,13 +12,13 @@
  * (tlg_game_object009690d0.h). */
 // NONMATCHING: only the five lists' clear to the new capacity is written
 // (the counts, the nulled entries and the object at +0x5b0 are not).
-void FUN_00cca460(Target009690d0 *target, unsigned size)
+void FUN_00cca460(Object016b91f0 *target, unsigned size)
 {
-    if (target->slots1e8.size() == size)
+    if (target->array1e8.size() == size)
         return;
-    target->slots1e8.clear(size);
-    target->slots200.clear(size);
-    target->slots218.clear(size);
-    target->slots230.clear(size);
-    target->slots248.clear(size);
+    target->array1e8.clear(size);
+    target->array200.clear(size);
+    target->array218.clear(size);
+    target->array230.clear(size);
+    target->array248.clear(size);
 }

@@ -15,7 +15,7 @@ void FUN_004ad190(Object004ad600 *self, Object016a9fe8 *target) /* derived name 
         Object016b9108 *object = manager->unknowna8.get();
         if (object) {
             Float4A value;
-            FUN_01352bb0(value, found);
+            FUN_01352bb0(value.unaligned(), found);
             FUN_004ae010(manager, value, object);
         }
     }

@@ -1,14 +1,10 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_axes00b3f660.h"
 #include "tlg_game_object016b5ae8.h"
 #include "tlg_libc.h"
 
 /* derived names: the camera at +0xa8 of the object the pointer at 0x57c9390
- * holds, as far as its axes at +0x20b0 (x and z read), and the axes used
- * when there is no camera */
-struct Axes00b3f660 { /* derived name */
-    Float4A axes[3];
-};
-
+ * holds, as far as its axes at +0x20b0 (x and z read) */
 struct Camera00b3f660 { /* derived name */
     u8 unknown0[0x20b0];
     Axes00b3f660 view; /* +0x20b0 */
@@ -20,7 +16,6 @@ struct Game00b3f660 { /* derived name */
 };
 
 extern Game00b3f660 *D_57c9390;
-extern Axes00b3f660 D_5821090; /* derived name */
 
 /* derived names: the frame of each of 8 directions (index 1), each of 16
  * (index 2), and the frames and the mirror signs of the 8 and 16 directions

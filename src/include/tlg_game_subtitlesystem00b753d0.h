@@ -53,13 +53,30 @@ struct Shown00b753d0 { /* derived name */
     int unknown4;      /* +0x4 */
 };
 
+/* derived name: a colour, set whole (`mov dword [r14+0x38], -1` at 0xb752b9)
+ * and handed whole to the GUI (`mov esi, [r14+0x48]`, FUN_00b738b0), its
+ * alpha set by itself (0xb752d8) */
+union Colour00b753d0 { /* derived name */
+    u8 channels[4];
+    unsigned packed;
+};
+
 struct SubtitleSystem00b753d0 { /* derived name */
-    Shown00b753d0 shown;        /* +0x0 */
-    int unknown8;               /* +0x8: the index of the last line with a name, or -1 */
-    int unknownc;               /* +0xc */
-    int unknown10;              /* +0x10 */
-    int unknown14;              /* +0x14 */
-    float unknown18;            /* +0x18: the line's float at +0x30 when it is above zero */
+
+    SubtitleSystem00b753d0()
+        : shown(), unknown8(0), unknownc(0), unknown10(0), unknown14(0), unknown18(0.0f),
+          unknown20(), unknown28(0), unknown30(), unknown38{{0xff, 0xff, 0xff, 0xff}},
+          unknown3c(1.0f), unknown40(0.0f), unknown44(0.0f), unknown48(0.0f), unknown4c(0.0f),
+          unknown50(), unknown60(0.0f), unknown64(0.0f)
+    {
+    }
+
+    Shown00b753d0 shown; /* +0x0 */
+    int unknown8;        /* +0x8: the index of the last line with a name, or -1 */
+    int unknownc;        /* +0xc */
+    int unknown10;       /* +0x10 */
+    int unknown14;       /* +0x14 */
+    float unknown18;     /* +0x18: the line's float at +0x30 when it is above zero */
     u8 unknown1c[0x4];
     AtomicRef0045c470<Object016b9108> unknown20; /* +0x20: the subtitle shown */
     Line00b75130 *unknown28;                     /* +0x28: its first line */
@@ -67,7 +84,7 @@ struct SubtitleSystem00b753d0 { /* derived name */
     /* +0x38: four bytes made 0xff together (`mov dword [r14+0x38], -1`),
      * the last cleared again for a line whose float at +0x30 is above zero
      * (0xb752d8) */
-    u8 unknown38[4];
+    Colour00b753d0 unknown38;
     float unknown3c; /* +0x3c */
     float unknown40; /* +0x40 */
     float unknown44; /* +0x44 */

@@ -20,8 +20,7 @@ void FUN_008e1d10(Object016b85e0 *node);
 // to null) is selnull-01's (tools/patches/llvm-3.7.1-selnull-01-bool-phi-select-null-first.patch, D98).
 int FUN_008d6590(lua_State *state) /* derived name */
 {
-    HashedString string;
-    FUN_00e81bd0(&string, state, 1);
+    HashedString string(state, 1);
     Name name(string);
     Object016b85e0 *node = static_cast<Object016b85e0 *>(D_17ac870[name.index].record18);
     if (node && ((node->flags16 & 4) || threadMayUse())) {

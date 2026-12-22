@@ -6,11 +6,11 @@
  * when none is given; nothing without a target or past the array's count. */
 void FUN_00969330(Object009690d0 *self, Value009690d0 *value, int index) /* derived name */
 {
-    Target009690d0 *target = self->target;
-    if (target && index < target->slots218.size()) {
+    Object016b91f0 *target = self->target;
+    if (target && index < target->array218.size()) {
         if (value)
-            target->slots218.at(index).set(value);
+            target->array218.at(index).set(value);
         else
-            target->slots218.at(index).set(target->default58);
+            target->array218.at(index).set(target->reference58.get());
     }
 }

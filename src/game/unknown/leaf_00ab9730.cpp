@@ -9,10 +9,10 @@
 void Object016c7cb8::slot6(void *argument)
 {
     if (held28.get()) {
-        Ref00503fb0<Object016b9108> item;
+        Ref00503fb0<Object016a7620> item;
         while (FUN_0134d990(held28.get(), &item)) {
-            Object016b9108 *object = item.get();
-            slot7(argument, object);
+            Object016a7620 *message = item.get();
+            slot7(argument, message);
         }
     }
 }

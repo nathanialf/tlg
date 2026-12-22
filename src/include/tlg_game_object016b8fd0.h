@@ -28,9 +28,9 @@
  * release, and stores 32 zero bytes there, 0xcb34a4) */
 struct Grid016b8fd0 { /* derived name */
 
-    /* empty: the sizes and the blocks cleared (the creator FUN_00cb2fb0,
-     * 0xcb30ee..0xcb3125) */
-    Grid016b8fd0() : width(0), height(0), pairs(0), unknown10(0), cells(0) {}
+    /* the sizes and the cells cleared (the creator FUN_00cb2fb0, 0xcb30ee
+     * to 0xcb3104); the two pointers between them are its owner's to set */
+    Grid016b8fd0() : width(0), height(0), cells(0) {}
 
     void release() /* derived name */
     {
@@ -54,12 +54,18 @@ class Object016b8fd0 : public Object016b8d40 /* derived name */
 {
   public:
     /* inlined in the creator FUN_00cb2fb0 (0xcb30bd..0xcb312e): the base's
-     * constructor (0xca34c0) out of line, then the registered defaults */
+     * constructor (0xca34c0) out of line, then the registered defaults; the
+     * grid's two pointers are cleared in the body, after the four floats at
+     * +0xa8 (0xcb3125: one 16-byte zero of their own, where the sizes, the
+     * cells and the first float are single stores: in one run with them all
+     * would be one memset) */
     Object016b8fd0(const Name &name)
         : Object016b8d40(name), tessellation{63.0f, 63.0f}, waveLength(1.0f), waveLength60(1.0f),
           velDamping{0.0f, 0.0f}, velDamping6c(0.001f), sharpness(1.0f), force{0.0f, 1.0f},
           forceFrequency(10.0f), warmup(0.0f), unknowna8(0.0f, 1.0f, 0.0f, 0.0f)
     {
+        grid.pairs = 0;
+        grid.unknown10 = 0;
     }
 
     virtual ~Object016b8fd0();

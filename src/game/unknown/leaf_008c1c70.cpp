@@ -2,8 +2,7 @@
 #include "tlg_game_owner008b6090.h"
 
 /* derived names: FUN_008c1c70 empties an array of counted references and
- * gives its block back (tlg_game_array.h's clear), out of line: the array's
- * own member, instantiated here until a caller of it is written. The
- * referenced class (tlg_game_owner008b6090.h) is not traced. */
-
-template void Array05943280<Ref00503fb0<Value008c1c70>>::clear();
+ * gives its block back: the typed layer's clear()
+ * (tlg_game_array01343a80.h), out of line (FUN_008b6090 and FUN_008b6970
+ * call it). The referenced class (tlg_game_owner008b6090.h) is not traced. */
+template void RefArray0134f620<Value008c1c70>::clear();

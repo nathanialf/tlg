@@ -15,9 +15,6 @@ void FUN_0132f9a0(Member01302150 *member); /* derived name */
  * with the reference 1 for its 0x10) waits for it to read 1, and a
  * WRITE_DATA packet writes 0x10 into it; then the dispatch counted as
  * Dispatch counts it. A packet with no room is dropped. */
-// NONMATCHING: 764 bytes against 765 (round 761B, a module of its units: writeData's loop now compares 32 bits as
-// the base): the buffer (this + 0x60) is kept in a stack slot and groupsX in r13 where the base keeps the buffer
-// in r13 and spills groupsX; the release packet's header store is scheduled before the high word's shift.
 void JsComputeContext::DispatchAndWait(u32 groupsX, u32 groupsY, u32 groupsZ)
 {
     FUN_01300e30(this);
@@ -49,12 +46,14 @@ void JsComputeContext::DispatchAndWait(u32 groupsX, u32 groupsY, u32 groupsZ)
     const u64 address = reinterpret_cast<u64>(label);
 
     if (commands.remaining() >= 7 || commands.reserve(&commands, 7, commands.userData)) {
+        const u32 low = u32(address);
+        const u32 high = u32(address >> 32);
         u32 *packet = commands.cursor;
         packet[0] = 0xc0054902;
         packet[1] = 0x3862f;
         packet[2] = 0x43000000;
-        packet[3] = u32(address);
-        packet[4] = u32(address >> 32);
+        packet[3] = low;
+        packet[4] = high;
         packet[5] = 1;
         packet[6] = 0;
         commands.cursor += 7;
@@ -62,12 +61,14 @@ void JsComputeContext::DispatchAndWait(u32 groupsX, u32 groupsY, u32 groupsZ)
 
     if (commands.remaining() >= 7 || commands.reserve(&commands, 7, commands.userData)) {
         const bool memory = address > 0xffff;
-        const u32 mask = memory ? 0xfffffffc : 0xffff;
+        const u64 mask = memory ? 0xfffffffc : 0xffff;
+        const u32 low = u32(address & mask);
+        const u32 high = u16(address >> 32);
         u32 *packet = commands.cursor;
         packet[0] = 0xc0053c00;
         packet[1] = u32(memory) << 4 | 3;
-        packet[2] = u32(address) & mask;
-        packet[3] = u16(address >> 32);
+        packet[2] = low;
+        packet[3] = high;
         packet[4] = 1;
         packet[5] = 0xffffffff;
         packet[6] = 0xa;

@@ -398,35 +398,35 @@ inline const Name &entityExtName() /* derived name */
  * heap of the table's third owner: its six fields, each a value of a table
  * of named values, appended to a locked local array under the array's
  * lock, then the registry's entry. Called by FUN_001bd010. */
-// NONMATCHING: 18/632 by position, 586/632 in common: the calls, their
-// arguments and their order are the base's, and each field's block is; left: the
-// creator's and deleter's defaults are GOT loads under cmove (FUN_00a064d0 not
-// in the module; the base's lea then cmovne), the two lock-wait loops lack the
-// base's pushfq/popfq pair, the first two arguments' registers are swapped
-// (r13 and the slot at rbp-0xd8), the heap index is a call single-unit
 void FUN_00a06650(Object016b9108 *(*create)(void *, const Name &),
                   void (*destroy)(Object00cb65f0 *), int flags)
 {
-    ThreadHeapScope05943280 scope(D_5943280[2]);
-    if (D_5826b50)
-        return;
-    Array01343a80<Record002033c0> fields;
-    Record002033c0 field;
-    fields.lock.lock();
-    field.setNamed(0xc, 0x1000000, &FUN_00a64740(), Name("material", false), 0x34);
-    fields.push(field);
-    field.setNamed(0xc, 0x1000000, &FUN_00a65190(), Name("action", false), 0x38);
-    fields.push(field);
-    field.setNamed(0xc, 0x1000000, &FUN_00a653b0(), Name("grip", false), 0x44);
-    fields.push(field);
-    field.setNamed(0xc, 0x1000000, &FUN_00a65650(), Name("stair", false), 0x48);
-    fields.push(field);
-    field.setNamed(0xc, 0x1000000, &FUN_00a657a0(), Name("beam", false), 0x3c);
-    fields.push(field);
-    field.setNamed(0xc, 0x1000000, &FUN_00a65bd0(), Name("bgParts", false), 0x40);
-    fields.push(field);
-    fields.lock.unlock();
-    D_5826b50 =
-        FUN_00cbb0e0(D_5945a38, typeName(), entityExtName().index, 0x50, &fields, flags,
-                     create ? create : FUN_00a064d0, destroy ? destroy : FUN_00a06640, 0, 0);
+    Owner05943280 *saved = D_16dc090;
+    if (!saved) {
+        saved = D_5943280[0];
+        D_16dc090 = saved;
+    }
+    D_16dc090 = D_5943280[2];
+    if (!D_5826b50) {
+        Array01343a80<Record002033c0> fields;
+        Record002033c0 field;
+        fields.lock.lock();
+        field.setNamed(0x0, 0x0, &FUN_00a64740(), Name("material", false), 0x34);
+        fields.push(field);
+        field.setNamed(0x0, 0x0, &FUN_00a65190(), Name("action", false), 0x38);
+        fields.push(field);
+        field.setNamed(0x0, 0x0, &FUN_00a653b0(), Name("grip", false), 0x44);
+        fields.push(field);
+        field.setNamed(0x0, 0x0, &FUN_00a65650(), Name("stair", false), 0x48);
+        fields.push(field);
+        field.setNamed(0x0, 0x0, &FUN_00a657a0(), Name("beam", false), 0x3c);
+        fields.push(field);
+        field.setNamed(0x0, 0x0, &FUN_00a65bd0(), Name("bgParts", false), 0x40);
+        fields.push(field);
+        fields.lock.unlock();
+        D_5826b50 =
+            FUN_00cbb0e0(D_5945a38, typeName(), entityExtName().index, 0x50, &fields, flags,
+                         create ? create : FUN_00a064d0, destroy ? destroy : FUN_00a06640, 0, 0);
+    }
+    D_16dc090 = saved;
 }

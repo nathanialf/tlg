@@ -88,9 +88,9 @@ struct Owner01336680 : Counted00c14bc0 { /* derived name */
     Lock059458a4 lock38; /* +0x38: taken by the delayed tasks (0x1339731) */
     u8 unknown3c[0x1c];
     /* +0x58: the animated components (FUN_01338b20: `mov r15, [r14+0x58]`,
-     * the count at +0x60), each held by a reference for its turn of the
-     * loop */
-    Array05943280<Anim01338b20 *> anims58;
+     * the count at +0x60), each a reference, copied for its turn of the
+     * loop (the copy tested again at its release, 0x1338cff) */
+    Array05943280<Ref00503fb0<Anim01338b20>> anims58;
     u8 unknown70[0x18];
     /* +0x88: the sensors (FUN_01339550: `mov rdx, [r14+0x88]`, the count
      * at +0x90) */

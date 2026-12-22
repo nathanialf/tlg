@@ -10,7 +10,7 @@
 #include "tlg_game_record002033c0.h"
 
 /* derived names: the creator and the deleter the registration hands the
- * registry when its caller gives none (leaf_009b64b0.cpp, leaf_009b6a50.cpp),
+ * registry when its caller gives none (func_009f43e0.cpp, leaf_009b6a50.cpp),
  * and the registry's entry of a new type (func_00a06650.cpp) */
 class Object00cb65f0;
 Object016b9108 *FUN_009b64b0(void *, const Name &name);

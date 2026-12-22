@@ -8,19 +8,17 @@
  * object to FUN_00881d80, hands the names of two script functions (the
  * volume viewer's mode) to FUN_00c89a10 with the object at +0x40 of the one
  * the pointer at 0x5938c40 holds (read again for the second), passes the
- * object to FUN_00d6caf0 with the one the pointer at 0x5989c08 holds, then
+ * object to the task manager's removeTask() (0xd6caf0), then
  * empties the counted reference at +0x1a0 by compare-and-swap and the array
  * of counted references at +0x1a8 (FUN_0138c8d0 with 0). The class is
  * Object016af2d8 (tlg_game_object016af2d8.h); what the callees do is not
  * traced. */
-void FUN_00d6caf0(Object016c8208 *owner, Object016af2d8 *object); /* derived name */
-
 void FUN_00881c80(Object016af2d8 *self) /* derived name */
 {
     FUN_00881d80(self);
     FUN_00c89a10(D_5938c40->functions, "GetVolumeViewerModeSw");
     FUN_00c89a10(D_5938c40->functions, "SwitchVolumeViewerMode");
-    FUN_00d6caf0(D_5989c08, self);
+    D_5989c08->removeTask(self);
     self->held1a0.clear();
     self->refs1a8.clear(0);
 }

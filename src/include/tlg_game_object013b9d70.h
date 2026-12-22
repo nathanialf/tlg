@@ -5,6 +5,7 @@
 
 #include "tlg_types.h"
 #include "tlg_game_array.h"
+#include "tlg_game_array01343a80.h"
 #include "tlg_game_block.h"
 #include "tlg_game_mutex.h"
 #include "tlg_game_mutex00bed400.h"
@@ -39,10 +40,28 @@ struct Named013b9d70 {                        /* derived name */
     u8 unknownc[0x14];
 };
 
+/* derived names: one of the four lists from +0x18, 0x38 bytes apart: three
+ * pointers, the last (+0x10) the first entry of the one at +0x88, a locked
+ * array of pointers to entries (8 bytes each, 0xd61819), and a word with a
+ * lock of its own (0xd5feb8, 0xd60397). Built empty (0xd5f811 to 0xd5f94f). */
+template <class T> struct SoundList013b9d70 { /* derived name */
+
+    SoundList013b9d70() : unknown0(0), unknown8(0), entries(0), unknown30(0) {}
+
+    void *unknown0;              /* +0x0 */
+    void *unknown8;              /* +0x8 */
+    T *entries;                  /* +0x10 */
+    Array01343a80<T *> values18; /* +0x18 */
+    int unknown30;               /* +0x30 */
+    Lock059458a4 lock34;         /* +0x34 */
+};
+
+static_assert(sizeof(SoundList013b9d70<void>) == 0x38, "SoundList013b9d70");
+
 class Object016ba8e0 /* derived name */
 {
   public:
-    /* FUN_00d5f7d0 (not written): the members in their order, then the
+    /* 0xd5f7d0 (leaf_013b9d60.cpp): the members in their order, then the
      * mutex at +0x170 made under the name "mutex"; the derived classes'
      * constructors call it (0xeb3ca1) */
     Object016ba8e0();
@@ -76,25 +95,34 @@ class Object016ba8e0 /* derived name */
     virtual void FUN_00ebe2a0(const char *name, float value);    /* derived name; slot 24 */
 
   private:
-    Mutex00bed400 mutex8; /* +0x8 */
-    u8 unknown18[0x18];
-    Array05943280<u32> values30; /* +0x30 */
-    u8 unknown48[0x20];
-    Array05943280<u32> values68; /* +0x68 */
-    u8 unknown80[0x18];
+    Mutex00bed400 mutex8;           /* +0x8 */
+    SoundList013b9d70<void> list18; /* +0x18: its entries not traced */
+    SoundList013b9d70<void> list50; /* +0x50: its entries not traced */
 
   protected:
-    /* +0x98: the sounds Object00eb3c90's slot 24 walks, linked through +0x28 */
-    Entry013b9d70 *entries98;
+    /* +0x88: its first entry, at +0x98, starts the sounds Object00eb3c90's
+     * slot 24 walks, linked through +0x28 */
+    SoundList013b9d70<Entry013b9d70> list88;
 
   private:
-    Array05943280<u32> valuesA0; /* +0xa0 */
-    u8 unknownb8[0x20];
-    Array05943280<u32> valuesD8; /* +0xd8 */
-    u8 unknownf0[0x8];
-    Array05943280<Named013b9d70> namedF8; /* +0xf8 */
-    Array05943280<Name> names110;         /* +0x110 */
-    u8 unknown128[0x40];
+    SoundList013b9d70<void> listc0;       /* +0xc0: its entries not traced */
+    Array01343a80<Named013b9d70> namedF8; /* +0xf8 */
+    Array01343a80<Name> names110;         /* +0x110 */
+    int unknown128;                       /* +0x128 */
+    float unknown12c;                     /* +0x12c: 1 from the constructor */
+    bool unknown130;                      /* +0x130 */
+    bool unknown131;                      /* +0x131 */
+    int unknown134;                       /* +0x134 */
+    bool unknown138;                      /* +0x138 */
+    int unknown13c;                       /* +0x13c: slots 11 and 12 */
+    int unknown140;                       /* +0x140: slot 20 */
+    float unknown144;                     /* +0x144: slots 20 and 21; the constructor leaves it */
+    float unknown148;                     /* +0x148: slots 22 and 23; the constructor leaves it */
+    int unknown14c;                       /* +0x14c: slots 13 and 14 */
+    int unknown150;                       /* +0x150: slots 13 and 15 */
+    int unknown154;                       /* +0x154: slots 13 and 16 */
+    int unknown158;                       /* +0x158: slots 17 and 18 */
+    void *unknown160;                     /* +0x160 */
 
   protected:
     /* +0x168: a counted reference to a heap of the table, another thread
@@ -106,7 +134,8 @@ class Object016ba8e0 /* derived name */
 
   private:
     Mutex013847e0 mutex170; /* +0x170 */
-    u8 unknown188[0x110];
+    int unknown188;         /* +0x188: cleared once the mutex is made (0xd5faa8) */
+    u8 unknown18c[0x10c];
 };
 
 #endif

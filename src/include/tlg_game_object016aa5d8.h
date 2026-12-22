@@ -31,13 +31,13 @@ struct Part016aa5d8_2f0 { /* derived name */
     Part016aa5d8_2f0();
     void reset();
 
-    int unknown0;                /* +0x0 */
-    int unknown4;                /* +0x4 */
-    Array01343a80<Vec4> values8; /* +0x8: emptied to no capacity by the reset */
-    Vec4 unknown20;              /* +0x20: VECTOR_W */
+    int unknown0;                   /* +0x0 */
+    int unknown4;                   /* +0x4 */
+    Array01343a80<Vector4> values8; /* +0x8: emptied to no capacity by the reset */
+    Vector4 unknown20;              /* +0x20: VECTOR_W */
 };
 
-/* derived names: the member at +0x260 of the class below, 0x108 bytes:
+/* derived names: the member at +0x260 of the class below, 0x120 bytes:
  * its reset (FUN_01353c60, func_004e7580.cpp, the unit whose VECTOR_W it
  * reads) is called by the constructor (0x4e1bfa) and by slot 30
  * (0x4e33a8). 0x120 bytes (16-byte aligned: the reset's vmovaps), so the
@@ -45,38 +45,69 @@ struct Part016aa5d8_2f0 { /* derived name */
  * reset's reallocation passes 0x10); the other fields are named by offset,
  * their meaning not traced. */
 struct Member016aa5d8_260 { /* derived name */
-    Member016aa5d8_260();
-    void reset();
 
-    Vec4 unknown0; /* +0x0: (0, 0, 1, 1) from the reset */
-    int unknown10; /* +0x10 */
-    u8 unknown14[0xc];
-    /* +0x20: added to the position by slot 22 in the flying states (read
-     * lane by lane, its w copied), cleared by the reset */
-    Float4A offset; /* derived name */
-    /* +0x30: VECTOR_W from the reset; slot 22 turns the rotation by it
-     * (FUN_013439c0) */
-    Float4A rotation; /* derived name */
-    int unknown40;    /* +0x40 */
+    Member016aa5d8_260()
+    {
+        reset();
+    }
+
+    void reset(); /* derived name; FUN_01353c60 */
+
+    Vector4 unknown0; /* +0x0: (0, 0, 1, 1) from the reset */
+    int unknown10;    /* +0x10 */
+    /* +0x20: the offset added to the position by slot 22 in the flying
+     * states (read lane by lane, its w copied) and the rotation it turns
+     * the rotation by (FUN_013439c0) */
+    Frame016c1128 frame20;
+    int unknown40; /* +0x40 */
     u8 unknown44[0x4];
-    u64 unknown48[3];        /* +0x48 */
-    Vec4 unknown60[3];       /* +0x60 */
+    u64 unknown48[3]; /* +0x48 */
+    /* +0x60 to +0x80, and +0xc0 to +0xf0 below: vectors made one by one (the
+     * constructor clears them after the block of the array that follows, 0x4e1aa8
+     * and 0x4e1bae: stores of their own until the unit joins them) */
+    Vector4 unknown60;
+    Vector4 unknown70;
+    Vector4 unknown80;
     Part016aa5d8_2f0 part90; /* +0x90 */
-    Vec4 unknownc0[4];       /* +0xc0 */
-    int unknown100;          /* +0x100 */
+    Vector4 unknownc0;       /* +0xc0 */
+    Vector4 unknownd0;
+    Vector4 unknowne0;
+    Vector4 unknownf0;
+    int unknown100; /* +0x100 */
     /* +0x108: elements not traced; the class's destructor releases its
      * block before the one at +0x98 (0x4e1df7, 0x4e1e38) */
     Array01343a80<u32> values108;
 };
 
-/* derived names: the two frames at +0x380 of the class below, made and
- * then set to the same values again (the constructor's eight stores from
- * 0x4e1c0e to 0x4e1c66, before the fields after them; func_004e7580.cpp) */
-struct Frames016aa5d8_380 { /* derived name */
-    Frames016aa5d8_380();
+/* derived names: the flight's part at +0x380 of the class below, 0x70 bytes:
+ * the first fields of the bird's (tlg_game_object016aa4d0.h's
+ * Flight016aa4d0), made and then put back by its reset in the same store
+ * order (0x4e1c0e to 0x4e1c99, as 0x4d03f9 to 0x4d043f). */
+struct Flight016aa5d8 { /* derived name */
+
+    Flight016aa5d8()
+    {
+        reset();
+    }
+
+    void reset() /* derived name */
+    {
+        frame0.reset();
+        frame20.reset();
+        unknown40 = 0.0f;
+        unknown44 = 0.0f;
+        started = false;
+        lastPosition.set(0.0f, 0.0f, 0.0f, 0.0f);
+        unknown60 = 0;
+    }
 
     Frame016c1128 frame0;  /* +0x0 */
     Frame016c1128 frame20; /* +0x20: (0, 0, 0, 1) and VECTOR_W from slot 29 */
+    float unknown40;       /* +0x40 */
+    float unknown44;       /* +0x44 */
+    bool started;          /* +0x48: the bird's name */
+    Float4A lastPosition;  /* +0x50: the bird's name */
+    u64 unknown60;         /* +0x60 */
 };
 
 class Object016aa5d8 : public Object016aaa40 /* derived name */
@@ -114,23 +145,17 @@ class Object016aa5d8 : public Object016aaa40 /* derived name */
     Vec4 flyEndOrigin;            /* derived name */
     bool originsRead;             /* +0x250: set by slot 7; derived name */
     Member016aa5d8_260 member260; /* +0x260 */
-    Frames016aa5d8_380 frames380; /* +0x380 */
-    int unknown3c0;               /* +0x3c0 */
-    int unknown3c4;               /* +0x3c4 */
-    u8 unknown3c8;                /* +0x3c8 */
-    Vec4 unknown3d0;              /* +0x3d0 */
-    u64 unknown3e0;               /* +0x3e0 */
-    u8 unknown3e8[0x8];
-    int unknown3f0;      /* +0x3f0 */
-    float unknown3f4[4]; /* +0x3f4: (1, 1, 1, 4) */
-    float unknown404;    /* +0x404: 0.1 */
-    int unknown408;      /* +0x408 */
-    float unknown40c[4]; /* +0x40c: (10, 40, 10, 30) */
-    float unknown41c;    /* +0x41c: 1.7 */
-    float unknown420;    /* +0x420: 5 */
-    Name name424;        /* +0x424 */
-    Name name428;        /* +0x428 */
-    Name name42c;        /* +0x42c */
+    Flight016aa5d8 flight380;     /* +0x380 */
+    int unknown3f0;               /* +0x3f0 */
+    float unknown3f4[4];          /* +0x3f4: (1, 1, 1, 4) */
+    float unknown404;             /* +0x404: 0.1 */
+    int unknown408;               /* +0x408 */
+    float unknown40c[4];          /* +0x40c: (10, 40, 10, 30) */
+    float unknown41c;             /* +0x41c: 1.7 */
+    float unknown420;             /* +0x420: 5 */
+    Name name424;                 /* +0x424 */
+    Name name428;                 /* +0x428 */
+    Name name42c;                 /* +0x42c */
 };
 
 #endif

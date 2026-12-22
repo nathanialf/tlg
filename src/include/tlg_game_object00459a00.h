@@ -73,28 +73,8 @@ struct Object00459a00 { /* derived name */
     Target00459a00 *target; /* +0x438 */
 };
 
-/* derived name: whether the mesh finds a point: false without the mesh at
- * +0x228; else an Object0134a810 made from the point given, (0.01, 2, 0.01,
- * 1) and the point at +0x110 is handed to FUN_00912740, and the answer is
- * whether its int at +0x44 is not zero. In line in FUN_0044e520 (0x44e67c
- * to 0x44e728: the query's destructor in line after it and `and r14b, al`),
- * its own copy at 0x441580 (229 bytes: `and bl, al` at 0x44164d), so an
- * inline function of this header. */
-// The answer is two values in the base (`mov al, 1` behind the query's destructor, `xor eax, eax`
-// without a mesh, and the test's `setne` made before the destructor: `and bl, al`): the mesh's
-// scope holds the query and its return, and the function answers false after it (round 1700E; the
-// same form as FUN_004417e0). FUN_0044e520 is equal with it in line (584 bytes). The copy of its
-// own at 0x441580 has no row: no unit of the tree calls it out of line yet (FUN_0044f9e0's).
-inline bool FUN_00441580(Object00459a00 *self, const Float4A &point) /* derived name */
-{
-    if (Mesh00912740 *mesh = self->mesh) {
-        const Float4A extent(0.01f, 2.0f, 0.01f, 1.0f);
-        Object0134a810 query(point, extent, &self->point110);
-        FUN_00912740(mesh, &query);
-        return query.unknown44Value() != 0;
-    }
-    return false;
-}
+/* derived name: whether the mesh finds a point (leaf_00459a00.cpp) */
+bool FUN_00441580(Object00459a00 *self, const Float4A &point);
 
 /* derived name: whether the mesh's path reaches a point (leaf_004417e0.cpp) */
 bool FUN_004417e0(Object00459a00 *self, const Float4A &from, const Float4A &to);

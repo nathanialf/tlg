@@ -7,6 +7,7 @@
 #include "tlg_game_constantbuffer.h"
 #include "tlg_game_element013742e0.h"
 #include "tlg_game_object016cc398.h"
+#include "tlg_game_registry00cb8240.h"
 #include "tlg_game_shared.h"
 
 /* derived names: the object the pointer at 0x5835fb0 holds
@@ -18,7 +19,31 @@ struct Object05835fb0 { /* derived name */
 
 extern Object05835fb0 *D_5835fb0;
 
-void FUN_00900dc0(Array01343a80<Element013742e0> *list); /* derived name: not traced */
+extern Type00503fb0 *D_581fa40; /* derived name: the water target's class (leaf_008f3510.cpp) */
+
+/* derived name: the function that gives a point of a water target's surface (leaf_0136afd0.cpp) */
+extern SurfacePoint013742e0 D_57adf60;
+
+/* derived name: the water targets there are added to a list with their
+ * surface's function, but for those whose first held object has no flag set
+ * or one of the two of 0x60; the list's count */
+int FUN_00900dc0(Array01343a80<Element013742e0> *list)
+{
+    Array01343a80<Object016b9108 *> objects;
+    FUN_00cb8240(D_581fa40, &objects);
+    const unsigned count = objects.size();
+    for (unsigned i = 0; i < count; ++i) {
+        Object016b9108 *object = objects.at(i);
+        Object016b06b0 *target =
+            object->isKindOf(D_581fa40) ? static_cast<Object016b06b0 *>(object) : 0;
+        const Object008f3ab0 *first = target->first();
+        if (first && (first->flags5c == 0 || (first->flags5c & 0x60)))
+            continue;
+        const Element013742e0 element = {Ref00503fb0<Object016b06b0>(target), &D_57adf60};
+        list->push(element);
+    }
+    return list->size();
+}
 
 /* derived names: the class whose vtable is at 0x16b0a98
  * (config/vtables.derived.base.txt, stored by its constructor FUN_009010e0

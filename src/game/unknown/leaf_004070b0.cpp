@@ -73,6 +73,6 @@ void FUN_004070b0(Owner004070b0 *self, Object003319f0 *context, unsigned slot) /
     float *value54 = (*inner)->findValue(self->name54.index);
     Object016abb00 *object = static_cast<Object016abb00 *>(
         static_cast<Object016b9108 *>(context->unknown28->component(D_57fd498)));
-    object->value1d08 = *value54;
-    object->state1d04 = 1;
+    object->state1ce0.value28 = *value54;
+    object->state1ce0.state24 = 1;
 }

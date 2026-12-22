@@ -20,12 +20,6 @@ void Buffer00d650e0::reset()
  * calling thread's for the allocation; the count is set when there is a
  * block. Called by FUN_00d662a0 on its member at +0x50 with an alignment of
  * 16, by FUN_00cfcfe0 and FUN_00d44b30. */
-// NONMATCHING: module-only (the release is the link's inline); in a mini with
-// leaf_00ebf3f0.cpp every instruction but one is the base's: the arm with no
-// heap stores the heap's register again before malloc (`mov [rax], r12` at
-// 0xc24e23), this build a constant 0 (GVN's equality of the tested heap,
-// propagated into the arm). allocateBlock called out of line and inlined by
-// the link gives the same 0 (measured in the mini, not kept).
 void FUN_00c24d20(Buffer00d650e0 *self, unsigned size, unsigned alignment) /* derived name */
 {
     if (self->count == int(size))
@@ -33,7 +27,7 @@ void FUN_00c24d20(Buffer00d650e0 *self, unsigned size, unsigned alignment) /* de
     self->reset();
     if (size) {
         ThreadHeapScope05943280 scope(D_5943280[0]);
-        self->block = allocateBlock(size, alignment);
+        self->block = allocateHeapBlock(size, alignment);
         if (self->block)
             self->count = size;
     }

@@ -166,6 +166,16 @@ class PaVariableExt : public Object016b9108, public Base016cb108 /* derived name
     PaVariableExt(const Name &name); /* FUN_013589f0 */
     virtual ~PaVariableExt();        /* 0x1358d70 */
 
+    /* derived names: the five virtuals the class adds to the root's (slots 5
+     * to 9 of 0x16cb108, 0x16cb140 to 0x16cb160; the classes over it hold the
+     * same ten slots): 1 returned (0x58a0), the word at +0x28 set (0x1343880),
+     * two that do nothing (0x1af750) and 0 returned (0x42d0) */
+    virtual int paSlot5() const;
+    virtual void paSlot6(u64 value);
+    virtual void paSlot7();
+    virtual void paSlot8();
+    virtual int paSlot9() const;
+
   private:
     int unknownb0; /* +0xb0: zero, stored after the vptr */
     u8 unknownb4[0x4];

@@ -4,6 +4,7 @@
 #define TLG_GAME_OBJECT016B6D10_H
 
 #include "tlg_types.h"
+#include "tlg_game_axes_data.h"
 #include "tlg_game_name.h"
 #include "tlg_game_object016aef90.h"
 #include "tlg_math.h"
@@ -24,10 +25,10 @@ class Object016b6d10 : public Object016aef90 /* derived name */
           terminalTimeY(3.0f), terminalTimeXZ(3.0f), waterLineYOffset(0.0f),
           wetAngularDampingFactor(1.0f), xzVelocityDragThreshold(0.0f), submergeRatio(0.0f),
           wetAngularDamping(1.0f), wetGravityFactor(1.0f), stabilizeMode(0),
-          stabilizeAxisLocal(VECTOR_Y), stabilizeAxisLocalNormalized(VECTOR_Y),
+          stabilizeAxisLocal(FLOAT4_Y), stabilizeAxisLocalNormalized(FLOAT4_Y),
           stabilizeTwistAxis(2), stabilizeAxisOffsetRange{0.0f, 0.0f},
           stabilizeAngleRange{0.0f, 0.0f}, stabilizeForceRange{0.02f, 0.2f}, alignMode(0),
-          alignAxisLocal(VECTOR_Y), unknown1a0(VECTOR_Y), alignAngleRange{0.0f, 0.0f},
+          alignAxisLocal(FLOAT4_Y), unknown1a0(FLOAT4_Y), alignAngleRange{0.0f, 0.0f},
           alignForceRange{0.02f, 0.2f}, waveFactor(0.0f), waveRippleEffectFactor(1.0f),
           particleThreshold{0.0f, 1.0f, 2.0f}, particle0(), particle1(), surfaceForceFactorXZ(0.0f),
           unknown1e0(0), unknown1e4(0), unknown1f0(0)

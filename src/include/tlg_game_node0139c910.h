@@ -23,7 +23,7 @@ struct Socket0139c910 {          /* derived name */
     float unknown20;             /* +0x20: 2 once parted */
     float unknown24;             /* +0x24: 1 once parted */
     Point0139c660 previous;      /* +0x28: the point at +0x38 kept when the socket parts */
-    u8 unknown30[0x8];           /* not traced */
+    Point0139c660 placed;        /* +0x30: the point under the node's placement (FUN_0139cba0) */
     Point0139c660 current;       /* +0x38: the origin once parted */
     Point0139c660 position;      /* +0x40 */
 };

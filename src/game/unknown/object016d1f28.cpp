@@ -8,9 +8,5 @@
 Object016d1f28::Object016d1f28(const Name &name)
     : Object016b9ba0(name, 2), halfHeight(1.0f), radius(1.0f)
 {
-    unknown90 = -1.0f;
-    unknown94 = -2.0f;
-    unknown98 = -1.0f;
-    unknown9c = 1.0f;
-    unknowna0 = Float4(1.0f, 2.0f, 1.0f, 1.0f);
+    setBounds(FieldVector(radius, halfHeight + radius, radius, FLOAT_ONE));
 }

@@ -2,6 +2,7 @@
 #include "tlg_types.h"
 
 #include "tlg_hks.h"
+#include "tlg_hks_string.h"
 #include "tlg_game_name.h"
 #include "tlg_game_object016b1c18.h"
 
@@ -20,21 +21,12 @@ extern Object057c9390 *D_57c9390;
  * first's truth picks where the Names the second and third strings make
  * go: to the map at +0x30 (FUN_00a1c420) when true, to the table at +0x38
  * (FUN_00a18640) when false; returns 0 (no results) */
-// NONMATCHING: single-unit, registers and the Names' indexes: the base keeps both indexes in
-// registers across the two callees (r14, ebx) and tests them 32-bit before the releases, the
-// build reads them back from their slots; FUN_001b3e80's class (the callees' attributes from
-// the module: FUN_00a1c420 and FUN_00a18640 are pushfq drafts; in a mini with their units and
-// FUN_00a18f00's, round 1765E: 418 bytes for 406, 30/115). Round 1264D: one
-// nameArgument per Name (FUN_001b3e80's form) gives 396 bytes, 34/113; the shared string 405, 46/113
 int FUN_001b3ac0(lua_State *state) /* derived name */
 {
     if (argumentCount(state) == 3) {
         bool toMap = toBoolean(state, 1);
-        HashedString string;
-        FUN_00e81bd0(&string, state, 2);
-        Name key(string);
-        FUN_00e81bd0(&string, state, 3);
-        Name value(string);
+        Name key = nameArgument(state, 2);
+        Name value = nameArgument(state, 3);
         if (toMap)
             D_57c9390->unknown108->PerpetualData.get()->FUN_00a1c420(key, value);
         else

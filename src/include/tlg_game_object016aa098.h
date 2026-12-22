@@ -22,20 +22,25 @@ struct Pair016aa098 { /* derived name */
 class Object016aa098 : public Object016b9108 /* derived name */
 {
   public:
-    /* inlined in the creator: the base built from the name, the vptr, eleven
-     * floats from +0x24 (one 32-byte constant, a four-byte and an eight-byte
-     * store), then the body: eight pairs from +0x50 in a loop, each the
-     * step's value (5 over (0.75 i + 2) / (i + 1)) by 0.75 and by 1.25 */
+    /* inlined in the creator: the base built from the name, the vptr, nine
+     * floats from +0x24 (one 32-byte constant and a four-byte store), then
+     * the body: the first of nine pairs (one eight-byte store at +0x48) and
+     * the eight after it in a loop, each the step's value (5 over
+     * (0.75 i + 2) / (i + 1)) by 0.75 and by 1.25. The loop counts in 64
+     * bits and names pair i + 1, the step's value converts a 32-bit i + 1 of
+     * its own (`lea ecx, [rax+1]` at 0x4adc65 beside `lea rax, [rax+1]` at
+     * 0x4adc94) */
     Object016aa098(const Name &name)
         : Object016b9108(name), unknown24(4.0f), unknown28(4.0f), unknown2c(45.0f), unknown30(4.0f),
           unknown34(6.0f), unknown38(20.0f), unknown3c(0.5f), unknown40(2.0f), unknown44(4.0f)
     {
-        unknown48 = 1.25f;
-        unknown4c = 0.55f;
-        for (int i = 0; i < 8; i++) {
-            float value = 5.0f / ((i * 6 / 8.0f + 2.0f) / (i + 1));
-            unknown50[i].a = value * 0.75f;
-            unknown50[i].b = value * 1.25f;
+        unknown48[0].a = 1.25f;
+        unknown48[0].b = 0.55f;
+        for (size_t i = 0; i < 8; i++) {
+            const int step = static_cast<int>(i);
+            float value = 5.0f / ((step * 6 / 8.0f + 2.0f) / (step + 1));
+            unknown48[i + 1].a = value * 0.75f;
+            unknown48[i + 1].b = value * 1.25f;
         }
     }
 
@@ -51,9 +56,7 @@ class Object016aa098 : public Object016b9108 /* derived name */
     float unknown3c;           /* +0x3c: 0.5 from the constructor */
     float unknown40;           /* +0x40: 2.0 from the constructor */
     float unknown44;           /* +0x44: 4.0 from the constructor */
-    float unknown48;           /* +0x48: 1.25 from the constructor */
-    float unknown4c;           /* +0x4c: 0.55 from the constructor */
-    Pair016aa098 unknown50[8]; /* +0x50: from the constructor's loop */
+    Pair016aa098 unknown48[9]; /* +0x48: 1.25 and 0.55, then eight from the constructor's loop */
 };
 
 #endif

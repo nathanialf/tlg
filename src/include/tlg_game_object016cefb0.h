@@ -56,6 +56,8 @@ class Base016cefb0_38 /* derived name */
     virtual int slot0() = 0; /* derived name; 0x58a0, not traced */
 };
 
+class Object05832ea8; /* leaf_01393820.cpp */
+
 class Object016cefb0 /* derived name */
     : public Object016cc6c0,
       public Base016cefb0_28,
@@ -95,6 +97,10 @@ class Object016cefb0 /* derived name */
     void FUN_0137ba70(int bits);
 
   private:
+    /* +0x70, +0x74 and +0x78 from the target when it is of the type at
+     * 0x5832ea8 (leaf_01393820.cpp) */
+    void keepSource(const Object05832ea8 *source); /* derived name */
+
     /* the request's description, held at +0x20 as the counted base
      * (Object016cf9f8's records, tlg_game_object016cf9f8.h) */
     Records016cf9f8 *records() const /* derived name */

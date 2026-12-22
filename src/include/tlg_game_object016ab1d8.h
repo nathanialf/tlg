@@ -166,9 +166,8 @@ class Object016ab1d8 : public Object016b85e0 /* derived name */
     Float4 BaseDir;   /* +0x2c0: registered (a vector); (0, 0, 1, 0) */
     /* +0x2d0 to +0x30f: copied from one path to another with aligned vector
      * moves (FUN_00ab7f20, `vmovaps` at 0xab81cc); FUN_003b0f80 and
-     * FUN_00521d20 read the point with an unaligned one (0x3b102a, 0x521deb),
-     * which these types do not give (their drafts' residual); the
-     * registration's kind (a 16-byte vector) does not settle it. +0x2d0,
+     * FUN_00521d20 read the point as four plain floats, an unaligned move
+     * (0x3b102a, 0x521deb; Float4A's conversion, tlg_math.h). +0x2d0,
      * registered "FrontGoal": where the walk from the tail starts
      * (FUN_003b0f80, FUN_00521d20) */
     Float4A FrontGoal;
@@ -353,7 +352,7 @@ inline int walkFromTail(Object016ab1d8 *path, float distance)
 {
     int index = 0;
     Float4 direction(0.0f, 0.0f, 0.0f, 0.0f);
-    Float4 at(path->FrontGoal.x, path->FrontGoal.y, path->FrontGoal.z, path->FrontGoal.w);
+    Float4 at(path->FrontGoal);
     while (distance > 0.0f) {
         const float walked = FUN_0051b980(path, &at, 1, &index, &direction, 0);
         distance -= walked;

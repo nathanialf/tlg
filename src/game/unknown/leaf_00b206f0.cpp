@@ -35,14 +35,14 @@ int Object016b54b8::slot10()
         unknown50 = 0;
     const unsigned oldWidth = unknown54;
     const unsigned oldHeight = unknown58;
-    const float columns = std::max(tessellation[0], 4.0f);
-    const float rows = std::max(tessellation[1], 4.0f);
+    const float columns = std::max(tessellation.x, 4.0f);
+    const float rows = std::max(tessellation.y, 4.0f);
     const unsigned width = powerOfTwoAtLeast((unsigned)columns - 1);
     const unsigned height = powerOfTwoAtLeast((unsigned)rows - 1);
     const float columnsUsed = (float)width;
     const bool resized = width != oldWidth || height != oldHeight;
-    tessellation[0] = columnsUsed;
-    tessellation[1] = (float)height;
+    tessellation.x = columnsUsed;
+    tessellation.y = (float)height;
     unknown54 = width;
     unknown58 = height;
     if ((unknown5c & 0x10) && (!unknownc0.held30.get() || !unknownc0.held38.get()))

@@ -1,5 +1,6 @@
 /* Havok Script's core API (vm-core.cpp, the file its assertions name:
  * HKS_VM_CORE_FILE). */
+#include "tlg_hks_call.h"
 #include "tlg_hks_gc.h"
 #include "tlg_hks_load.h"
 #include "tlg_hks_memory.h"
@@ -167,20 +168,10 @@ int FUN_00dd5b60(lua_State *s, int what, int data)
     return result;
 }
 
-extern const char D_15b947e[18]; /* "hksi_lua_typename" */
-extern const char D_15b9490[55]; /* the type's range */
-extern const char D_15b94c7[41]; /* the type parameter's message */
-extern const char D_15b942a[36]; /* "S_API_STACK_FRAMESIZE(s) >= nargs+1" */
-extern const char D_15b97a1[8];  /* "vm_call" */
-extern const char D_15b97a9[22]; /* "Parameters not passed" */
-extern const char D_15bc7ae[28]; /* "attempt to index a %s value" */
-extern const char D_15bc7ca[17]; /* "loop in settable" */
-
 /* derived name: the names of the types, from none (-1) (leaf_00dd38c0.cpp);
  * generated from the base by tools/gen_data_inc.py, docs/DECISIONS.md D18.
  * Defined here: the unit of FUN_0047dea0 (config/homes.base.txt), the
  * lowest function that reads it */
-extern const char *const D_16bbfa0[14];
 const char *const D_16bbfa0[14] = {
 #include "gen/D_16bbfa0.inc"
 };
@@ -189,56 +180,6 @@ const char *const D_16bbfa0[14] = {
  * leaf_00dbca50.cpp) raw store of a value under a string key */
 void FUN_013bf230(HksStruct *structure, lua_State *s, HksString *key, const HksObject *value);
 void FUN_00dbca50(HksTable *table, lua_State *s, HksString *key, const HksObject *value);
-
-/* derived name: the call of the function below the frame's top nargs values
- * (leaf_00dc7750.cpp) */
-void FUN_00dd60c0(lua_State *state, s64 nargs, int nresults, const void *pc);
-
-/* hksi_lua_typename (the name from its assertion messages), inlined */
-static inline const char *hksi_lua_typename(lua_State *s, int tp)
-{
-    if (!(s != 0)) {
-        printf("Havok Script Assertion [r 14332] 0x%08X failed:\n\tAssertion (%s) failed\n\tin "
-               "%s() : \"%s\"\n\tat %s(%d)\n",
-               0xa01a276, D_15b8c8e, D_15b947e, D_15b8c98, HKS_VM_CORE_FILE, 1238);
-        __builtin_trap();
-    }
-    if (!(tp >= -1 && tp < -1 + 14)) {
-        printf("Havok Script Assertion [r 14332] 0x%08X failed:\n\tAssertion (%s) failed\n\tin "
-               "%s() : \"%s\"\n\tat %s(%d)\n",
-               0xee4233, D_15b9490, D_15b947e, D_15b94c7, HKS_VM_CORE_FILE, 1239);
-        __builtin_trap();
-    }
-    return D_16bbfa0[tp + 1];
-}
-
-/* vm_call (the name from its assertion message), inlined: the function and
- * its arguments must be in the frame */
-static inline void vm_call(lua_State *s, int nargs, int nresults, const void *pc)
-{
-    if (!(argumentCount(s) >= nargs + 1)) {
-        printf("Havok Script Assertion [r 14332] 0x%08X failed:\n\tAssertion (%s) failed\n\tin "
-               "%s() : \"%s\"\n\tat %s(%d)\n",
-               0xaaabbbce, D_15b942a, D_15b97a1, D_15b97a9, HKS_VM_CORE_INL_FILE, 38);
-        __builtin_trap();
-    }
-    FUN_00dd60c0(s, nargs, nresults, pc);
-}
-
-/* derived names: the metamethod of an event that a metatable gives: a
- * structure's (the low bit set) through FUN_00dc74e0, a table's under the
- * global's name of the event */
-static inline HksObject metamethod(lua_State *s, const u64 metatable, int event)
-{
-    HksObject method;
-    if (metatable & 1)
-        method =
-            FUN_00dc74e0(s->global, reinterpret_cast<const HksStruct *>(metatable & ~1ull), event);
-    else
-        method =
-            getKey(reinterpret_cast<const HksTable *>(metatable), s->global->unknown208[event]);
-    return method;
-}
 
 /* derived name (Lua's luaH_getstr): the value under a string key in a
  * table's hash part, the nil object when there is none or no hash part */
@@ -249,7 +190,7 @@ static inline const HksObject *getString(const HksTable *table, const HksString 
         const u64 p = reinterpret_cast<u64>(key);
         const HksNode *node = &nodes[table->mask & (p ^ (p >> 5) ^ (p >> 8))];
         do {
-            if (node->key.value.pointer == key && (node->key.type & 0xf) == 4)
+            if ((node->key.value.pointer == key) & ((node->key.type & 0xf) == 4))
                 return &node->value;
             node = reinterpret_cast<HksNode *const *>(nodes)[~(node - nodes)];
         } while (node);
@@ -257,30 +198,25 @@ static inline const HksObject *getString(const HksTable *table, const HksString 
     return &D_1557370;
 }
 
-/* derived name: the type tag of a structure's value under a string key:
- * its named slot's, else its table's, nil without a table */
-static inline int structureTag(const HksStruct *structure, const HksString *key)
+/* derived name: a copy of a structure's value under a string key: its named
+ * slot's, else its table's, nil (both words 0) without a table */
+static inline HksObject structureString(const HksStruct *structure, const HksString *key)
 {
     const HksStructurePrototype *type = structure->type;
     for (size_t i = 0; i < type->slotCount; ++i) {
-        if (type->slots[i].name == key) {
-            const size_t index = type->slots[i].index;
-            return reinterpret_cast<const u8 *>(structure->words)[(index >> 3 << 6) + (index & 7)] &
-                   0xf;
-        }
+        if (type->slots[i].name == key)
+            return structure->slotValue(type->slots[i].index);
     }
-    if (const HksTable *table = structure->table)
-        return getString(table, key)->type & 0xf;
-    return 0;
+    HksObject value;
+    if (const HksTable *table = structure->table) {
+        value = *getString(table, key);
+    } else {
+        value.value.pointer = 0;
+        value.type = 0;
+    }
+    return value;
 }
 
-// NONMATCHING: 1961 bytes for 1977, 19/487 single-unit (351 of 484 by an aligned diff; round 1469E): the
-// type tests 12, 7, 5 as the base (the table's arm written first, and the loop end's table test before the
-// structure's, cookbook 36860) and the slot byte's index the base's `(i << 3) & 0x7c0` (a shift, not a
-// division: InstCombine narrows `udiv (zext i8)` to i8, visitUDiv). Left: register assignment (the
-// object's type stays in esi and is spilled at the loop top in the base, copied to r11d here; its word in
-// r9, r10 here) and the blocks after the metatable lookups (the base shares one `test byte [rcx], 0xf`
-// tail per arm; here two pointer loads), 16 bytes.
 /* derived names: Lua's luaV_settable for a string key: a structure's or a
  * table's store when the key is there or the metatable has no method of
  * event 2 (newindex); a function method called with the object, the key and
@@ -300,40 +236,40 @@ void FUN_00dc9270(lua_State *s, HksObject object, HksString *key, const HksObjec
                 FUN_00dbca50(table, s, key, value);
                 return;
             }
-            method = metamethod(s, reinterpret_cast<u64>(table->metatable), 2);
+            method = metamethod(s, table->metatable, 2);
             if (!(method.type & 0xf)) {
                 FUN_00dbca50(table, s, key, value);
                 return;
             }
         } else if (type == 12) {
             HksStruct *structure = object.value.structure;
-            if (structureTag(structure, key)) {
+            if (structureString(structure, key).type & 0xf) {
                 FUN_013bf230(structure, s, key, value);
                 return;
             }
-            method = metamethod(s, reinterpret_cast<u64>(structure->metatable), 2);
+            method = metamethod(s, structure->metatable, 2);
             if (!(method.type & 0xf)) {
                 FUN_013bf230(structure, s, key, value);
                 return;
             }
         } else {
-            u64 metatable;
+            const void *metatable;
             if (type == 7) {
-                metatable = reinterpret_cast<u64>(
-                    static_cast<HksUserdata *>(object.value.pointer)->metatable);
+                metatable = static_cast<HksUserdata *>(object.value.pointer)->metatable;
             } else {
                 HksGlobal *global = s->global;
-                const HksObject found =
-                    getKey(global->registry.value.table, global->unknown208[type + 27]);
+                const HksObject name = global->unknown208[type + 27];
+                const HksObject found = getKey(global->registry.value.table, name);
                 switch (found.type & 0xf) {
                 case 0:
                     metatable = 0;
                     break;
                 case 12:
-                    metatable = reinterpret_cast<u64>(found.value.structure) | 1;
+                    metatable = reinterpret_cast<const void *>(
+                        reinterpret_cast<u64>(found.value.structure) | 1);
                     break;
                 default:
-                    metatable = reinterpret_cast<u64>(found.value.table);
+                    metatable = found.value.table;
                     break;
                 }
             }
@@ -378,49 +314,14 @@ void FUN_00dc9270(lua_State *s, HksObject object, HksString *key, const HksObjec
     }
 }
 
-extern const char D_15bbe24[99]; /* the error for no backing table, a number key */
-
-/* derived name: a table's raw store of a value under a number key
- * (its body not written) */
-void FUN_00dbd3b0(HksTable *table, lua_State *s, const HksObject *value, float key);
-
-/* derived name: a structure's value under a number key: its table's
- * (getNumber, tlg_hks.h), the nil object without a table */
-static inline HksObject structureNumber(const HksStruct *structure, float key)
-{
-    const HksTable *table = structure->table;
-    if (table)
-        return getNumber(table, key);
-    return D_1557370;
-}
-
-/* derived name: a structure's backing table, made when it has none (an
- * error when its type allows none) */
-static inline HksTable *backingTable(lua_State *s, HksStruct *structure, float key)
-{
-    HksTable *table = structure->table;
-    if (!table) {
-        const HksStructurePrototype *type = structure->type;
-        if (!type->allowsBackingTable)
-            FUN_00d9cfb0(s, D_15bbe24, key, type->name->data);
-        table = newTable(s);
-        structure->table = table;
-        HksObject object;
-        object.value.table = table;
-        object.type = 5;
-        gcBarrier(s, reinterpret_cast<HksGcObject *>(structure), &object);
-    }
-    return table;
-}
-
 extern const char D_15bbfea[17]; /* "loop in gettable" */
 
 /* derived names: a table's (FUN_00dc8300), a structure's (FUN_00dc8710)
  * and any other value's (FUN_00dc8830) read of a number key through its
  * metatable's method of event 1 (index; leaf_00dc8300.cpp) */
-HksObject FUN_00dc8300(lua_State *s, HksObject object, void *unknown, int depth, float key);
-HksObject FUN_00dc8710(lua_State *s, HksObject object, void *unknown, int depth, float key);
-HksObject FUN_00dc8830(lua_State *s, HksObject object, void *unknown, int depth, float key);
+HksObject FUN_00dc8300(lua_State *s, HksObject object, float key, const void *pc, int depth);
+HksObject FUN_00dc8710(lua_State *s, HksObject object, float key, const void *pc, int depth);
+HksObject FUN_00dc8830(lua_State *s, HksObject object, float key, const void *pc, int depth);
 
 /* derived names: Lua's luaV_gettable's step for a number key through the
  * method of event 1 (index) the object's metatable gave: a function method
@@ -428,8 +329,8 @@ HksObject FUN_00dc8830(lua_State *s, HksObject object, void *unknown, int depth,
  * left counted down ("loop in gettable" at 0), a structure's backing table's
  * or a table's value under the key, or the method's own metatable's method
  * when there is none; any other method read through its metatable */
-HksObject FUN_00dc8420(lua_State *s, HksObject object, void *unknown, HksObject method, int depth,
-                       float key)
+HksObject FUN_00dc8420(lua_State *s, HksObject object, float key, const void *pc, HksObject method,
+                       int depth)
 {
     const int tag = method.type & 0xf;
     if (tag == 9 || tag == 10) {
@@ -443,7 +344,7 @@ HksObject FUN_00dc8420(lua_State *s, HksObject object, void *unknown, HksObject 
         top[2].type = 3;
         top[2].value.number = key;
         s->top = top + 3;
-        vm_call(s, 2, 1, unknown);
+        vm_call(s, 2, 1, pc);
         const HksObject result = s->top[-1];
         --s->top;
         return result;
@@ -455,118 +356,15 @@ HksObject FUN_00dc8420(lua_State *s, HksObject object, void *unknown, HksObject 
         const HksObject value = getNumber(method.value.table, key);
         if (value.type & 0xf)
             return value;
-        return FUN_00dc8300(s, method, unknown, depth, key);
+        return FUN_00dc8300(s, method, key, pc, depth);
     }
     if (tag == 12) {
         const HksObject value = structureNumber(method.value.structure, key);
         if (value.type & 0xf)
             return value;
-        return FUN_00dc8710(s, method, unknown, depth, key);
+        return FUN_00dc8710(s, method, key, pc, depth);
     }
-    return FUN_00dc8830(s, method, unknown, depth, key);
-}
-
-// NONMATCHING: 2949 bytes for 2951, 35/732 single-unit (400 of 720 by an aligned diff; round 1431E, 2
-// compiles, written only): every block and string the base's, the dispatch 12, 7, 5 (the table's arm written
-// first, cookbook 36860). Left: the base keeps the self call (`jmp 0xdc9a30` with the depth less one) and
-// tail-calls FUN_00dbd3b0 after each backing table's creation (one shared `jmp`); here the link stage makes
-// the recursion a loop and the three calls after the creation stay calls (TailCallElim's markTails: the
-// blocks and the barrier's object escape before them; at stage 1 (-O2 -S of the unit) the self call is
-// kept and these three are not `tail`). Next: what keeps those three `tail` in the base though the escapes
-// precede them (a call marked tail before the escapes were inlined keeps its mark: InlineFunction.cpp:1124).
-/* derived names: Lua's luaV_settable for a number key (FUN_00dc9270's for a
- * string): a structure's backing table's or a table's store when the key is
- * there or the metatable has no method of event 2 (newindex); a function
- * method called with the object, the key and the value (no result); any
- * other method stored into in turn, the depth left counted down ("loop in
- * settable" at 0); a value of another type has its metatable from its own
- * (a userdata's) or the registry's for its type, and "attempt to index a %s
- * value" without one or without a method */
-void FUN_00dc9a30(lua_State *s, HksObject object, float key, const HksObject *value, const void *pc,
-                  int depth) /* derived name */
-{
-    const int type = object.type & 0xf;
-    HksObject method;
-    if (type == 5) {
-        HksTable *table = object.value.table;
-        if (getNumber(table, key).type & 0xf) {
-            FUN_00dbd3b0(table, s, value, key);
-            return;
-        }
-        method = metamethod(s, reinterpret_cast<u64>(table->metatable), 2);
-        if (!(method.type & 0xf)) {
-            FUN_00dbd3b0(table, s, value, key);
-            return;
-        }
-    } else if (type == 12) {
-        HksStruct *structure = object.value.structure;
-        if (structureNumber(structure, key).type & 0xf) {
-            FUN_00dbd3b0(backingTable(s, structure, key), s, value, key);
-            return;
-        }
-        method = metamethod(s, reinterpret_cast<u64>(structure->metatable), 2);
-        if (!(method.type & 0xf)) {
-            FUN_00dbd3b0(backingTable(s, structure, key), s, value, key);
-            return;
-        }
-    } else {
-        u64 metatable;
-        if (type == 7) {
-            metatable =
-                reinterpret_cast<u64>(static_cast<HksUserdata *>(object.value.pointer)->metatable);
-        } else {
-            HksGlobal *global = s->global;
-            const HksObject found =
-                getKey(global->registry.value.table, global->unknown208[type + 27]);
-            switch (found.type & 0xf) {
-            case 0:
-                metatable = 0;
-                break;
-            case 12:
-                metatable = reinterpret_cast<u64>(found.value.structure) | 1;
-                break;
-            default:
-                metatable = reinterpret_cast<u64>(found.value.table);
-                break;
-            }
-        }
-        if (!metatable)
-            FUN_00d9cfb0(s, D_15bc7ae, hksi_lua_typename(s, type));
-        method = metamethod(s, metatable, 2);
-        if (!(method.type & 0xf))
-            FUN_00d9cfb0(s, D_15bc7ae, hksi_lua_typename(s, type));
-    }
-    const int tag = method.type & 0xf;
-    if (tag == 9 || tag == 10) {
-        HksObject v;
-        v.type = value->type;
-        v.value = value->value;
-        if (s->top + 4 > s->last)
-            FUN_00dbb2e0(&s->callInfos, s, 4);
-        HksObject *top = s->top;
-        top[0].type = method.type;
-        top[0].value = method.value;
-        top[1].type = object.type;
-        top[1].value = object.value;
-        top[2].type = 3;
-        top[2].value.number = key;
-        top[3].type = v.type;
-        top[3].value = v.value;
-        s->top = top + 4;
-        vm_call(s, 3, 0, pc);
-        return;
-    }
-    if (depth == 0)
-        FUN_00d9cfb0(s, D_15bc7ca);
-    if (tag == 12 && !method.value.structure->metatable) {
-        FUN_00dbd3b0(backingTable(s, method.value.structure, key), s, value, key);
-        return;
-    }
-    if (tag == 5 && !method.value.table->metatable) {
-        FUN_00dbd3b0(method.value.table, s, value, key);
-        return;
-    }
-    FUN_00dc9a30(s, method, key, value, pc, depth - 1);
+    return FUN_00dc8830(s, method, key, pc, depth);
 }
 
 extern const char D_15bbe87[58];  /* the C stack's overflow message */

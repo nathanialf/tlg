@@ -29,27 +29,22 @@ struct Matrix016b9e98 { /* derived name */
 /* derived names: the class whose vtable is at 0x16b9e98
  * (config/vtables.derived.base.txt, stored by its creator FUN_00d0b590 and by
  * FUN_00c1e120), registered as "Projector" (type record 0x5947380, 0x430
- * bytes, parent "Entity", the field names below: regs.txt). Its slots and
- * destructor are not traced. */
+ * bytes, parent "Entity", the field names below: regs.txt). Its destructor
+ * is leaf_00d0b7f0.cpp. */
 class Object016b9e98 : public Object016b85e0 /* derived name */
 {
   public:
-    /* inlined in the creator FUN_00d0b590 (leaf_00d0b590.cpp): the base's
-     * constructor 0xc55320 a call, the vptr, the four matrices the
-     * identity, the members zero but the projection's values; the body's
-     * values after them (+0x3e0 and +0x3f0 stored after +0x400, 0xd0b797,
-     * 0xd0b79f, not merged into the zero from +0x380) */
-    Object016b9e98(const Name &name)
-        : Object016b85e0(name), unknown380(), projType(0), unknown3fc(0), fov(90.0f),
-          unknown404(21.65f), unknown408(90.0f), unknown40c(21.65f), zoom(1.0f), aspect(1.0f),
-          minz(1.0f), maxz(100.0f)
-    {
-        unknown3e0 = Row016b85e0();
-        screenOffset[0] = 0.0f;
-        screenOffset[1] = 0.0f;
-        unknown420 = -1;
-        lodBias = 0.0f;
-    }
+    /* the vptr, the four matrices the identity, the members zero but the
+     * projection's values; the body's values after them (+0x3e0 and +0x3f0
+     * stored after +0x400, 0xd0b797, 0xd0b79f, not merged into the zero
+     * from +0x380). Out of line, in its creator's unit (leaf_00d0b590.cpp),
+     * so that only the link inlines it into Camera's constructor: there the
+     * unit's vectoriser takes the camera's own stores by sixteens from its
+     * vptr on (+0x430 to +0x44f, +0x460 to +0x46f, three floats alone, then
+     * +0x47c to +0x48b: 0xc1e274 to 0xc1e29e), where the projector's
+     * fourteen before them would part +0x430 from +0x438. The executable
+     * has no copy of it */
+    Object016b9e98(const Name &name);
 
     virtual ~Object016b9e98();
 

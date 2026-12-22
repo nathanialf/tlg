@@ -18,15 +18,25 @@ struct Object01407640 { /* derived name */
     float unknown60;
 };
 
-// NONMATCHING: store merging: the base clears +0x20 and +0x30 with two aligned 16-byte stores and
-// +0x40 to +0x5f with one 32-byte store, the compile merges +0x20 to +0x3f into a 32-byte store as
-// well; the source form of the two vectors that keeps them apart not found
+/* derived name: a vector of three lanes, the fourth not set. The base clears
+ * +0x20 and +0x30 with a 16-byte store each (0x1407652, 0x1407657) where the
+ * eight floats after them are one 32-byte store: zeros in all four lanes
+ * would be cleared with them, as one block */
+static inline Vec4 vector3(float x, float y, float z) /* derived name */
+{
+    Vec4 v;
+    lane(v, 0) = x;
+    lane(v, 1) = y;
+    lane(v, 2) = z;
+    return v;
+}
+
 void FUN_01407640(Object01407640 *self) /* derived name */
 {
     self->unknown10 = 0;
     self->unknown18 = 0;
-    self->unknown20 = _mm_setzero_ps();
-    self->unknown30 = _mm_setzero_ps();
+    self->unknown20 = vector3(0.0f, 0.0f, 0.0f);
+    self->unknown30 = vector3(0.0f, 0.0f, 0.0f);
     for (int i = 0; i < 8; ++i)
         self->unknown40[i] = 0.0f;
     self->unknown60 = 2.1f;

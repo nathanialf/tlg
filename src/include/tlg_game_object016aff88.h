@@ -52,9 +52,9 @@ class Object016aff88 : public Object01343880, public Base016d2068 /* derived nam
     u8 unknown54[0x8];   /* not set by the constructor */
     int unknown5c;
     int sync_msext; /* +0x60 */
-    /* +0x64: 1 once slot 7 has entered the object in the manager's
-     * breakables, cleared by FUN_008b6370 while the game's +0x80 is set */
-    int unknown64;
+    /* +0x64: set once the object is in the manager's list (FUN_008b5da0),
+     * cleared by FUN_008b6370 while the game's +0x80 is set */
+    int entered; /* derived name */
     u64 unknown68;
     Ref00503fb0<Object016b9108> BreakEvent; /* +0x70 */
     Name previous_state;                    /* +0x78 */

@@ -26,9 +26,8 @@ class Object016a8178 : public Object016a9990 /* derived name */
      * direction, this file's z axis read as two eight-byte halves and stored
      * lane by lane (tlg_game_rotation.h's lanes()) */
     Object016a8178(const Name &name)
-        : Object016a9990(name), isDemoPlaying(0), aiLclDemoPos(0.0f, 0.0f, 0.0f, 0.0f),
-          aiLclDemoDir(VECTOR_Z), reqRotAngle(0.0f), lastReqRotAngle(0.0f), unknown158(0.0f),
-          unknown15c(0)
+        : Object016a9990(name), isDemoPlaying(0), aiLclDemoPos(0.0f), aiLclDemoDir(VECTOR_Z),
+          reqRotAngle(0.0f), lastReqRotAngle(0.0f), unknown158(0.0f), unknown15c(0)
     {
     }
 

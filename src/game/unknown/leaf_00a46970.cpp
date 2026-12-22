@@ -19,8 +19,7 @@ extern const Type00503fb0 *D_5833d00; /* derived name: the object's type */
  * string read through FUN_00e81bd0 */
 static inline Name argumentName(lua_State *state, int argument)
 {
-    HashedString string;
-    FUN_00e81bd0(&string, state, argument);
+    HashedString string(state, argument);
     return Name(string);
 }
 

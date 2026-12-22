@@ -44,8 +44,7 @@ static inline bool isNamed(const Name &name, const HashedString &string)
  * own name is unknown. */
 int FUN_008453f0(lua_State *state) /* derived name */
 {
-    HashedString string;
-    FUN_00e81bd0(&string, state, 1);
+    HashedString string(state, 1);
     const Member057c9390_60 *member = D_57c9390->unknown60;
     bool found = false;
     float alpha = 0;

@@ -9,6 +9,70 @@
 #include "tlg_game_node.h"
 #include "tlg_game_name.h"
 
+/* derived names: the frames' timing (the frames' +0x98): the frames a
+ * second and the count of frames */
+struct ClipTiming013f9e20 { /* derived name */
+    int rate;               /* +0x0: frames a second */
+    u8 unknown4[0x8];
+    int frames; /* +0xc */
+};
+
+/* derived names: one channel of the frames (16 bytes): where its values
+ * start in a frame's row, or negative for a channel that keeps one value,
+ * held here */
+struct ClipChannel013f9e20 { /* derived name */
+    u8 unknown0[0x6];
+    s16 data; /* +0x6: the value's place in a row; negative: constant */
+
+    union {
+        float number; /* +0x8 */
+        int whole;    /* +0x8: a byte channel's value, kept as an int */
+    } constant;
+
+    u8 unknownc[0x4];
+};
+
+/* derived names: one group of the channels: the first of its names among the
+ * animation's channel names, and how many follow (0xbe3f7a, 0xbe3f83) */
+struct ClipGroup00be3e10 { /* derived name */
+    u8 unknown0[0x4];
+    u16 first; /* +0x4 */
+    u16 count; /* +0x6 */
+};
+
+/* derived names: the frames' channels (the frames' +0xa0): the channels
+ * and the rows of values lie at offsets from this header, a row for each
+ * frame */
+struct ClipChannels013f9e20 { /* derived name */
+
+    /* derived name: the first channel; the others follow it */
+    const ClipChannel013f9e20 *list() const
+    {
+        return reinterpret_cast<const ClipChannel013f9e20 *>(reinterpret_cast<u64>(this) +
+                                                             channels);
+    }
+
+    /* derived name: the address of a channel's value in the first row */
+    u64 values(const ClipChannel013f9e20 &of) const
+    {
+        return reinterpret_cast<u64>(this) + rows + of.data;
+    }
+
+    /* derived name: a group of the channels */
+    const ClipGroup00be3e10 &group(int index) const
+    {
+        return reinterpret_cast<const ClipGroup00be3e10 *>(reinterpret_cast<u64>(this) +
+                                                           groups)[index];
+    }
+
+    u8 unknown0[0x4];
+    unsigned count;    /* +0x4 */
+    unsigned groups;   /* +0x8: the groups' offset */
+    unsigned channels; /* +0xc: the channels' offset */
+    unsigned rows;     /* +0x10: the rows' offset */
+    unsigned stride;   /* +0x14: a row's size */
+};
+
 /* derived names: the class whose vtable is at 0x16c7fb0
  * (config/vtables.derived.base.txt, stored by FUN_00be1980 FUN_00be4000 FUN_00be4a80), derived from
  * Object016b9108: its slots 2 to 4 are the base's. Its own fields
@@ -27,15 +91,17 @@ class Object016c7fb0 : public Object016b9108 /* derived name */
      * arrays at +0xa8 and +0xc0, each array with its owner index from the
      * thread's heap and its state */
     Object016c7fb0(const Name &name)
-        : Object016b9108(name), unknown40(0), unknown44(0), unknown48(0), unknown50(0),
-          unknown88(0), unknown8c(0), unknown90(0), frames(0), unknown98(0), unknown9c(0),
-          unknowna0(0), unknowna4(0)
+        : Object016b9108(name), unknown40(0), unknown44(0), unknown50(0), unknown88(0),
+          unknown8c(0), unknown90(0), frames(0), timing(0), channels(0)
     {
     }
 
     virtual ~Object016c7fb0();
 
-  public:
+    /* derived name: the channel a group's name has in the animation, or
+     * negative (leaf_00be1980.cpp) */
+    int FUN_00be3e10(const Name &group, const Name &name);
+
     /* +0x24: the registered "animName" (AnimationDataBind, FUN_00be1050,
      * 0xbe17c5); released by the destructor (`mov eax, [rbx+0x24]; shl 5`);
      * a clip's records are kept by its index (FUN_00be3040) */
@@ -47,7 +113,8 @@ class Object016c7fb0 : public Object016b9108 /* derived name */
     Array01343a80<Ref00503fb0<Object016b9108>> record28;
     int unknown40; /* +0x40: zero from the constructor; not traced */
     int unknown44; /* +0x44: zero from the constructor; not traced */
-    int unknown48; /* +0x48: zero from the constructor; not traced */
+    /* +0x48: taken while a channel is looked for (0xbe3e5d to 0xbe3fd3) */
+    Lock059458a4 lock;
     u8 unknown4c[0x4];
     int unknown50; /* +0x50: zero from the constructor; not traced */
     u8 unknown54[0x4];
@@ -73,17 +140,16 @@ class Object016c7fb0 : public Object016b9108 /* derived name */
      * a clip's last frame one less (FUN_00586470) */
     int frames; /* derived name */
 
+    const ClipTiming013f9e20 *timing;     /* +0x98 */
+    const ClipChannels013f9e20 *channels; /* +0xa0: null without any (0xbe3e38) */
+
   private:
-    int unknown98; /* +0x98: zero from the constructor; not traced */
-    int unknown9c; /* +0x9c: zero from the constructor; not traced */
-    int unknowna0; /* +0xa0: zero from the constructor; not traced */
-    int unknowna4; /* +0xa4: zero from the constructor; not traced */
-    /* +0xa8: an array of Names (the block at +0xa8, the count at +0xb0): the destructor releases each
+    /* +0xa8: the names of the channels' groups: an array of Names (the block at +0xa8, the count at +0xb0): the destructor releases each
      * (`mov r12, [r14+0xa8]; mov ecx, [r12+rbx*4]` ... `cmp ebx, eax; jb`), then the block */
-    Array01343a80<Name> namesa8;
-    /* +0xc0: an array of Names (the block at +0xc0, the count at +0xc8): the destructor releases each
+    Array01343a80<Name> groupNames;
+    /* +0xc0: the channels' names, each group's together: an array of Names (the block at +0xc0, the count at +0xc8): the destructor releases each
      * (`mov r12, [r14+0xc0]; mov ecx, [r12+rbx*4]` ... `cmp ebx, eax; jb`), then the block */
-    Array01343a80<Name> namesc0;
+    Array01343a80<Name> channelNames;
 };
 
 #endif

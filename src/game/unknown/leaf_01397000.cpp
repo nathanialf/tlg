@@ -33,7 +33,7 @@ void Object016b5ae8::FUN_01397000()
         const Array05943280<unsigned> &list = record.list(records->variant ^ 1);
         unsigned size = list.size();
         const unsigned *indices = list.begin();
-        for (unsigned j = record.start; j < size; ++j) {
+        for (unsigned j = record.cursor.start; j < size; ++j) {
             Entry016b5ae8 *entry = &source[indices[j]];
             memset(entry, 0, sizeof(Entry016b5ae8));
             entry->unknown0 = unknowna8 == 0 ? 0 : (short)(rand() % count);

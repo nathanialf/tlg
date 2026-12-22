@@ -29,14 +29,11 @@ void FUN_00b75130(SubtitleSystem00b753d0 *self, Subtitle00b75130 *subtitle) /* d
     self->unknown40 = self->unknown60 + line->unknown3c;
     self->unknown44 = 1080.0f - self->unknown4c + self->unknown64 + line->unknown40;
     self->unknown10 = line->unknown34;
-    self->unknown38[0] = 0xff;
-    self->unknown38[1] = 0xff;
-    self->unknown38[2] = 0xff;
-    self->unknown38[3] = 0xff;
+    self->unknown38.packed = 0xffffffff;
     self->unknown3c = 1.0f;
     self->unknown14 = 0;
     if (line->unknown30 > 0.0f)
-        self->unknown38[3] = 0;
+        self->unknown38.channels[3] = 0;
     self->unknown8 = -1;
     for (int i = subtitle->lines.size() - 1; i >= 0; --i) {
         const Line00b75130 *named = asLine(subtitle->lines.at(i).get());

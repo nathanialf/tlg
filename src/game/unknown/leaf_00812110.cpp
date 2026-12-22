@@ -26,7 +26,7 @@ Object016ae578::~Object016ae578() {}
 
 /* slot 7 (0x812210): an object not linked yet is put in the list at +0x10 of
  * the record at +0xc0 of the one at 0x57c9390, the list taking a reference
- * of its own (raised before the lock, 0x812263), as Object016b67f0's slot 8
+ * of its own (raised before the lock, 0x812263), as SoundSourceLiner's slot 8
  * (leaf_00b51380.cpp) without its holder's lock */
 void Object016ae578::FUN_001af750()
 {

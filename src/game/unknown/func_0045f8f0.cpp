@@ -2,15 +2,13 @@
 #include "tlg_game_name.h"
 #include "tlg_game_findnode.h"
 #include "tlg_game_string01331840.h"
+#include "tlg_game_vector.h"
 
 /* derived names: FUN_0045f8f0 is this file's static initializer. It builds
- * the vector constants of tlg_game_vector.h into the file's own copies, then
- * its names, each registered with Name's destructor (0x1331800), and 10 lists,
- * each destroyed by the array destructor the compiler writes for it, in this
- * order. What reads the lists is not traced. */
-
-// NONMATCHING: only the lists are written (the initializer FUN_0045f8f0, 0x27a8 bytes, also builds
-// the vector constants and 98 single names, not written here).
+ * the vector constants of tlg_game_vector.h into the file's own copies
+ * (config/header_statics.base.txt), then its names, each registered with
+ * Name's destructor (0x1331800), and 10 lists, each destroyed by the array
+ * destructor the compiler writes for it, in this order. What reads the lists is not traced. */
 
 /* an entry of 8 bytes, the name first: the initializer stores the name only
  * (the second word not traced) */
@@ -138,6 +136,156 @@ extern const char D_15cb0c5[11];
 extern const char D_15cb0d0[13];
 extern const char D_15cb216[9];
 
+extern const char D_15cb5dd[9];
+extern const char D_15cb5e6[13];
+extern const char D_156afba[15];
+extern const char D_14b31ee[5];
+extern const char D_14b31f3[6];
+extern const char D_15cb21f[8];
+extern const char D_15cb031[13];
+extern const char D_15cb266[10];
+extern const char D_15cb03e[12];
+extern const char D_15cb026[11];
+extern const char D_15c97b7[16];
+extern const char D_15c97a7[16];
+extern const char D_156afc9[15];
+extern const char D_15c69de[19];
+extern const char D_15adecf[10];
+extern const char D_156afd8[6];
+extern const char D_15abfc2[8];
+extern const char D_1594000[11];
+extern const char D_156afde[19];
+extern const char D_156aff1[18];
+extern const char D_15a77d1[8];
+extern const char D_15cb414[7];
+extern const char D_15c8db4[7];
+extern const char D_15a6523[6];
+extern const char D_15a8e34[6];
+extern const char D_15a8d8d[7];
+extern const char D_156b003[3];
+extern const char D_156b006[3];
+extern const char D_156b009[3];
+extern const char D_15a7b38[22];
+extern const char D_15a7af8[16];
+extern const char D_15a813c[37];
+extern const char D_156b00c[29];
+extern const char D_15a85e3[18];
+extern const char D_15a85f5[18];
+extern const char D_15a8607[16];
+extern const char D_15a8617[27];
+extern const char D_15a8961[25];
+extern const char D_15a897a[29];
+extern const char D_15a8240[7];
+extern const char D_15a8247[14];
+extern const char D_15a8255[10];
+extern const char D_15a825f[9];
+extern const char D_156b029[13];
+extern const char D_156b036[16];
+extern const char D_15a7cc7[24];
+extern const char D_156b046[11];
+extern const char D_15a8c95[12];
+extern const char D_156b051[15];
+extern const char D_156b060[10];
+extern const char D_156b06a[12];
+extern const char D_156b076[10];
+extern const char D_156b080[14];
+extern const char D_156b08e[11];
+extern const char D_156b099[17];
+extern const char D_156b0aa[17];
+extern const char D_156b0bb[29];
+extern const char D_156b0d8[13];
+extern const char D_156b0e5[8];
+extern const char D_156b0ed[15];
+extern const char D_156b0fc[14];
+extern const char D_156b10a[15];
+extern const char D_156b119[14];
+extern const char D_15a638a[14];
+extern const char D_156b127[20];
+extern const char D_156b13b[7];
+extern const char D_156b142[21];
+extern const char D_156b157[7];
+extern const char D_156b15e[19];
+extern const char D_156b171[19];
+extern const char D_156b184[19];
+extern const char D_156b197[14];
+
+Name D_57d55e0(D_15cb5dd, false);
+Name D_57d55e4(D_15cb5e6, false);
+Name D_57d4f60;
+Name D_57d5334(D_156afba, false);
+Name D_57d536c(D_14b31ee, false);
+Name D_57d55e8(D_14b31f3, false);
+Name D_57d5368(D_15cb21f, false);
+Name D_57d537c(D_15cb216, false);
+Name D_57d5384(D_15cb031, false);
+Name D_57d5398(D_15cb266, false);
+Name D_57d5394(D_15cafec, false);
+Name D_57d5390(D_15cb03e, false);
+Name D_57d5380(D_15cb026, false);
+Name D_57d5388(D_15c97b7, false);
+Name D_57d538c(D_15c97a7, false);
+Name D_57d548c(D_156afc9, false);
+Name D_57d522c(D_15c69de, false);
+Name D_57d55ec(D_15adecf, false);
+Name D_57d5264(D_156afd8, false);
+Name D_57d5304(D_15abfc2, false);
+Name D_57d52a0(D_15cb5dd, false);
+Name D_57d549c(D_1594000, false);
+Name D_57d5498(D_156afde, false);
+Name D_57d5300(D_156aff1, false);
+Name D_57d5298(D_15a77d1, false);
+Name D_57d52f4(D_15cb414, false);
+Name D_57d52fc(D_15c8db4, false);
+Name D_57d54a4(D_15a6523, false);
+Name D_57d5490(D_15a8e34, false);
+Name D_57d5494(D_15a8d8d, false);
+Name D_57d5270(D_156b003, false);
+Name D_57d526c(D_156b006, false);
+Name D_57d5268(D_156b009, false);
+Name D_57d5320(D_15a7b38, false);
+Name D_57d5338(D_15a7af8, false);
+Name D_57d547c(D_15a813c, false);
+Name D_57d531c(D_156b00c, false);
+Name D_57d528c(D_15a85e3, false);
+Name D_57d5484(D_15a85f5, false);
+Name D_57d533c(D_15a8607, false);
+Name D_57d527c(D_15a8617, false);
+Name D_57d5284(D_15a8961, false);
+Name D_57d5288(D_15a897a, false);
+Name D_57d5480(D_15a8240, false);
+Name D_57d5478(D_15a8247, false);
+Name D_57d5488(D_15a8255, false);
+Name D_57d5290(D_15a825f, false);
+Name D_57d55f0(D_156b029, false);
+Name D_57d55f4(D_156b036, false);
+Name D_57d54e0(D_15a7cc7, false);
+Name D_57d5278(D_156b046, false);
+Name D_57d5280(D_15a8c95, false);
+Name D_57d5330(D_156b051, false);
+Name D_57d54b0(D_156b060, false);
+Name D_57d54b4(D_156b06a, false);
+Name D_57d51e8(D_156b076, false);
+Name D_57d51ec(D_156b080, false);
+Name D_57d5318(D_156b08e, false);
+Name D_57d4f80(D_156b099, false);
+Name D_57d4f84(D_156b0aa, false);
+Name D_57d5294(D_156b0bb, false);
+Name D_57d5158(D_156b0d8, false);
+Name D_57d5274(D_156b0e5, false);
+Name D_57d5250(D_156b0ed, false);
+Name D_57d5254(D_156b0fc, false);
+Name D_57d5258(D_156b10a, false);
+Name D_57d525c(D_156b119, false);
+Name D_57d54b8(D_15a638a, false);
+Name D_57d54bc(D_156b127, false);
+Name D_57d54c0(D_156b13b, false);
+Name D_57d5308(D_156b142, false);
+Name D_57d529c(D_156b157, false);
+Name D_57d55f8(D_156b15e, false);
+Name D_57d5314(D_156b171, false);
+Name D_57d5310(D_156b184, false);
+Name D_57d530c(D_156b197, false);
+
 /* destroyed by FUN_004622a0 */
 static Entry0045f8f0 D_57d52b0[] = {
     Entry0045f8f0(D_15c9da1, false), Entry0045f8f0(D_156b1a5, false),
@@ -145,6 +293,44 @@ static Entry0045f8f0 D_57d52b0[] = {
     Entry0045f8f0(D_156b1cc, false), Entry0045f8f0(D_156b1df, false),
     Entry0045f8f0(D_156b1f0, false), Entry0045f8f0(D_156b1ff, false),
     Entry0045f8f0(D_156b206, false)};
+
+extern const char D_156b212[21];
+extern const char D_156b227[7];
+extern const char D_15a8a5e[14];
+extern const char D_156b22e[17];
+extern const char D_156b23f[17];
+extern const char D_15a82dd[15];
+extern const char D_15a8a50[14];
+extern const char D_156b250[10];
+extern const char D_156b25a[11];
+extern const char D_15a16ac[5];
+extern const char D_156b265[19];
+extern const char D_156b278[28];
+extern const char D_156b294[23];
+extern const char D_156b2ab[21];
+extern const char D_156b2c0[24];
+extern const char D_156e145[3];
+extern const char D_156b2d8[30];
+extern const char D_156b2f6[32];
+
+Name D_57d5324(D_156b212, false);
+Name D_57d5328(D_156b227, false);
+Name D_57d532c(D_15a8a5e, false);
+Name D_57d55fc(D_156b22e, false);
+Name D_57d5260(D_156b23f, false);
+Name D_57d5378(D_15a82dd, false);
+Name D_57d5600(D_15a8a50, false);
+Name D_57d5604(D_156b250, false);
+Name D_57d5154(D_156b25a, false);
+Name D_57d5150(D_15a16ac, false);
+Name D_57d54a0(D_156b265, false);
+Name D_57d5230(D_156b278, false);
+Name D_57d5370(D_156b294, false);
+Name D_57d5374(D_156b2ab, false);
+Name D_57d54a8(D_156b2c0, false);
+Name D_57d54ac(D_156e145, false);
+Name D_57d5470(D_156b2d8, false);
+Name D_57d5474(D_156b2f6, false);
 
 /* destroyed by FUN_004624c0 */
 static Entry0045f8f0 D_57d5340[] = {
@@ -156,6 +342,16 @@ static Entry0045f8f0 D_57d5340[] = {
 static Entry0045f8f0 D_57d5210[] = {
     Entry0045f8f0(D_156b366, false), Entry0045f8f0(D_156b389, false),
     Entry0045f8f0(D_156b3aa, false), Entry0045f8f0(D_156b3d2, false)};
+
+extern const char D_15a7e94[19];
+extern const char D_15a7ea7[19];
+extern const char D_156b3f8[6];
+extern const char D_156b3fe[16];
+
+Name D_57d5608(D_15a7e94, false);
+Name D_57d560c(D_15a7ea7, false);
+Name D_57d52f8(D_156b3f8, false);
+Name D_57d5364(D_156b3fe, false);
 
 /* destroyed by FUN_004626f0 */
 static Name D_57d51a0[] = {Name(D_156b40e, false), Name(D_156b422, false), Name(D_156d689, false),
@@ -212,7 +408,6 @@ struct Component00454c70 : public Object016b9108 { /* derived name */
 };
 
 extern Type00503fb0 *D_581b260; /* derived name: the component's type */
-extern const Name D_57d4f60;    /* derived name: the name of no target */
 extern const char D_156aef3[];  /* derived name: the target name's format */
 
 /* derived names: for each entry of the list at 0x57d5110 whose value is 1,

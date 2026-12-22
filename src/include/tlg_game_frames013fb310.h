@@ -8,6 +8,7 @@
 #include "tlg_game_array01343a80.h"
 #include "tlg_game_fade013d2490.h"
 #include "tlg_game_frame.h"
+#include "tlg_game_joint013eb0a0.h"
 
 /* derived names: 0x90 bytes, four frames and a float cleared after them, in
  * member order (FUN_013fb310 and its seven copies, one per file: the
@@ -174,10 +175,21 @@ inline void setFrame(Frame016c1128 &frame, const Frame016c1128 &from)
     frame.unknown10 = from.unknown10;
 }
 
+/* derived name: the same from a position and a rotation just made */
+inline void setFrame(Frame016c1128 &frame, const JointFrame013eb0a0 &from)
+{
+    frame.unknown0 = from.position;
+    frame.unknown10.xyzw = from.rotation;
+}
+
 /* derived name: the frame between two at a fraction, the rotation turned to
- * w not negative, written into the frame given (a parameter, not a result:
- * the function hands nothing back, 0xf8659f; it may be one of the two) */
-void FUN_00f861d0(Frame016c1128 &frame, const Frame016c1128 &from, const Frame016c1128 &to,
+ * w not negative, written into the frame given: a parameter, not a result
+ * (its position stored at 0xf86210 and `from`'s read again before the second
+ * store at 0xf86218: the two may be one object, which a returned value's
+ * may not). The frame given is a position and a rotation left unset: its
+ * callers do not write it before the call (0x1431aa2 to 0x1431ada, 0x140482d
+ * to 0x140488e), as the joint's frame leaves them. */
+void FUN_00f861d0(JointFrame013eb0a0 &frame, const Frame016c1128 &from, const Frame016c1128 &to,
                   float fraction); /* derived name */
 
 /* derived name: the turn between two directions (derived from the object at

@@ -45,6 +45,13 @@ class Object00c29c00 : public Object016b85e0 /* derived name */
      * the count is reported instead (FUN_00c29d60, the message at 0x15b1b05) */
     void removeDecal(unsigned index); /* derived name */
 
+    /* the decals replaced by those of `decals` under the array's lock, then
+     * the bounds made again from each (leaf_00c2a2e0.cpp) */
+    void FUN_00c2a2e0(const Array01343a80<Ref00503fb0<Object016b9108>> &decals);
+
+    /* the bounds grown by a decal's (its body not written) */
+    void FUN_00c29e60(Object016b9108 *decal);
+
     Array01343a80<Ref00503fb0<Object016b9108>> Decal; /* +0x238 */
     Float4A boundsMin;                                /* +0x250 (derived name) */
     Float4A boundsMax;                                /* +0x260 (derived name) */

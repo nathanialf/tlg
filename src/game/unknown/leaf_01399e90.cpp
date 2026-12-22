@@ -33,10 +33,6 @@ void Object016cf9f8::FUN_01398150(Output016cf9f8 *output, int, int record)
  * entries, gives each entry named by the other variant's list of every
  * record, from the record's start on, two points drawn from the ranges at
  * +0xb4 and +0xc4. */
-// NONMATCHING: 112/124 at the base's 557 bytes: every instruction the base's but the spill slots
-// of each point's four values (the base's frame holds low.x, low.y, extent.y, extent.x from the
-// top; here low.y, extent.y, low.x, extent.x), the residual of FUN_013989c0's family; the thunk
-// FUN_01398030 waits on it.
 void Object016cf9f8::scatter()
 {
     Entry016cf9f8 *entries = table->source;
@@ -50,7 +46,7 @@ void Object016cf9f8::scatter()
         const Array05943280<unsigned> &list = record.list(records->variant ^ 1);
         const unsigned *indices = list.begin();
         const unsigned size = list.size();
-        for (unsigned n = record.start; n < size; ++n) {
+        for (unsigned n = record.cursor.start; n < size; ++n) {
             Entry016cf9f8 &entry = entries[indices[n]];
             const Vector2013989c0 point = randomIn013989c0(first);
             entry.unknownc = point.x;

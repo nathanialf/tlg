@@ -4,8 +4,6 @@
 #include "tlg_game_object016bda38.h"
 
 /* FUN_00c9ac00 (tlg_game_object016b8b70.h) */
-// NONMATCHING: module probe 620/624, size equal: the base stores +0x9c..+0xbb as one ymm and +0xbc..+0xcb
-// as one xmm; here the SLP vectorizer's chunk of 16 stores ends at +0xa8 (+0x9c xmm, +0xac ymm)
 Object016b8b70::Object016b8b70(const Name &name) : Object016ba268(name), unknown1e0(0)
 {
     Member05938c40_38 *defaults = D_5938c40->unknown38;
@@ -17,38 +15,31 @@ Object016b8b70::Object016b8b70(const Name &name) : Object016ba268(name), unknown
     reference78.set(defaults->unknown38);
     reference80.set(defaults->unknown50);
     reference88.set(defaults->unknown38);
-    unknownf0[0] = 1.0f;
-    unknownf0[1] = 1.0f;
-    unknownf0[2] = 0.0f;
-    unknownf0[3] = 0.0f;
-    unknownf0[4] = 1.0f;
-    unknownf0[5] = 1.0f;
-    unknownf0[6] = 0.0f;
-    unknownf0[7] = 0.0f;
-    unknown150 = 1.0f;
-    unknown154 = 0;
-    unknownd0 = 0;
-    unknown130 = _mm_setzero_ps();
-    unknown140 = _mm_set1_ps(1.0f);
-    weight98.index = -1;
-    weight98.weight = 1.0f;
-    unknowna0[0] = 0.04f;
-    unknowna0[1] = 1.0f;
-    unknowna0[2] = 1.0f;
-    unknowna0[3] = 1.0f;
-    unknowna0[4] = 0.5f;
-    unknowna0[5] = 0.3f;
-    unknowna0[6] = 0.05f;
-    unknownbc[0] = 0.0f;
-    unknownbc[1] = -1.0f;
-    unknownbc[2] = 0.0f;
-    unknownbc[3] = 0.0f;
-    unknowncc = 0;
-    unknownd4[0] = 0.0f;
-    unknownd4[1] = 0.0f;
-    unknownd4[2] = 0.0f;
-    unknownd4[3] = 0.0f;
-    unknowne4 = 0;
+    texTilePan = Float4A(1.0f, 1.0f, 0.0f, 0.0f);
+    detailTilePan = Float4A(1.0f, 1.0f, 0.0f, 0.0f);
+    detailBumpScale = 1.0f;
+    detailUvSelect = 0;
+    uvSelect = 0;
+    uvScrollSpeed = Float4A(0.0f, 0.0f, 0.0f, 0.0f);
+    uvScrollSnap = Float4A(1.0f, 1.0f, 1.0f, 1.0f);
+    color.index = -1;
+    color.weight = 1.0f;
+    specularIntensity = 0.04f;
+    roughnessScale = 1.0f;
+    bumpScale = 1.0f;
+    emissiveIntensity = 1.0f;
+    alphaThreshold = 0.5f;
+    refractionAmount = 0.3f;
+    refractionScale = 0.05f;
+    incidenceAngleRampIntensity = 0.0f;
+    incidenceAngleMaxIntensity = -1.0f;
+    incidenceAngleRampRange = 0.0f;
+    incidenceAngleYupCutoff = 0.0f;
+    bloomIntensityOffset = 0.0f;
+    materialFlags = 0;
+    extStreamFlags = 0;
+    twoSidedFlip = 0;
+    parallax = Float2(0.0f, 0.0f);
     blendType = 0;
     renderPass = 0;
     renderPriority = 0;
@@ -57,17 +48,17 @@ Object016b8b70::Object016b8b70(const Name &name) : Object016ba268(name), unknown
     customParamArray.clear();
     customTextures.clear();
     customTextureUsage = 1;
-    weight1a8.index = -1;
-    weight1a8.weight = 1.0f;
-    weight1b0.index = -1;
-    weight1b0.weight = 1.0f;
+    color2.index = -1;
+    color2.weight = 1.0f;
+    color3.index = -1;
+    color3.weight = 1.0f;
     unknown1b8 = 0;
     number = 0xffffffff;
-    unknown1c0 = 0.04f;
-    unknown1c4 = 1.0f;
-    unknown1c8 = 1.0f;
+    wetSpecularIntensity = 0.04f;
+    wetRoughnessScale = 1.0f;
+    wetBumpScale = 1.0f;
     compiled = 0;
-    unknown1e4 = 0;
+    connectedToBatch = 0;
 }
 
 /* _ZN14Object016b8b70D1Ev, the complete destructor (tlg_game_object016b8b70.h):

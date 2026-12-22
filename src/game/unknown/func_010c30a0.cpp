@@ -6,6 +6,10 @@
 #include "tlg_game_aim010c25d0.h"
 #include "tlg_game_clamp.h"
 #include "tlg_game_object014068b0.h"
+#include "tlg_game_axis01353470.h"
+#include "tlg_game_ease01401530.h"
+#include "tlg_types.h"
+#include "tlg_game_unit_x.h"
 
 /* derived names: FUN_010c30a0 is this file's static initializer. It builds
  * the vector constants of tlg_game_vector.h into the file's own copies
@@ -17,6 +21,184 @@ extern const char D_15cb5e6[13];
 
 Name D_5ad18e0(D_15cb5dd, false);
 Name D_5ad18e4(D_15cb5e6, false);
+
+/* derived names: the direction held inside the limits (FUN_013e6c90, not
+ * written: it reads and writes the direction float by float); the turn that
+ * takes the x axis to a direction (leaf_0140b340.cpp); a turn's share
+ * (leaf_013f33a0.cpp); a rotation's z axis (FUN_0134b910) */
+int FUN_013e6c90(Float4 *direction, const Float4 *limits);                        /* derived name */
+void FUN_0140b340(void *out, const Float4 &value);                                /* derived name */
+void FUN_013f33a0(void *result, const void *value, float scale);                  /* derived name */
+void FUN_0134b910(Float4A *axis, const Float4A &rotation);                        /* derived name */
+void FUN_010c38d0(Float4A *out, const Float4A *from, const Float4A *to, float t); /* derived name */
+
+/* derived names: a point moved onto a plane given by its normal and a point
+ * of it, along the normal made unit length; nothing is done for a normal
+ * whose three components are all under 1e-10 in size. Local to this file
+ * (the base holds one copy per file that uses it), the normal and the
+ * plane's point by reference: the link passes their lanes in xmm0 to xmm5.
+ * Never inlined (D106): its one call is a call (0x10c23ca). */
+static NOINLINE void FUN_010c37e0(Float4A *point, const Float4A &normal,
+                                  const Float4A &origin) /* derived name */
+{
+    if (fabsf(normal.x) < 1e-10f && fabsf(normal.y) < 1e-10f && fabsf(normal.z) < 1e-10f)
+        return;
+    const float scale =
+        1.0f / sqrtf(normal.x * normal.x + normal.y * normal.y + normal.z * normal.z);
+    const float x = normal.x * scale;
+    const float y = normal.y * scale;
+    const float z = normal.z * scale;
+    const float d = -(point->x * x + point->y * y + point->z * z);
+    const float distance = (x * origin.x + y * origin.y + z * origin.z) + d;
+    const Float4A move(distance * x, distance * y, distance * z, 0.0f);
+    *point = Float4A(point->x + move.x, point->y + move.y, point->z + move.z, point->w);
+}
+
+/* derived name: an angle's cosine back to degrees, the cosine kept between
+ * -1 and 1 */
+static inline float degreesOfCosine(float cosine)
+{
+    return acosf(cosine < -1.0f ? -1.0f : (cosine < 1.0f ? cosine : 1.0f)) * 57.295776f;
+}
+
+/* derived name: a rotation's z axis as a direction, w 0 */
+static inline Float4A directionZ(const Float4A &rotation)
+{
+    Float4A axis;
+    FUN_0134b910(&axis, rotation);
+    return Float4A(axis.x, axis.y, axis.z, 0.0f);
+}
+
+/* derived name: the angle about its own x axis that brings the rotation's y
+ * axis to the other rotation's z axis, laid into the plane across it; none
+ * under 0.02 degrees */
+static inline float rollToward(const Float4A &rotation, const Float4A &original)
+{
+    const AxisValue01353470 forward = axisX(rotation);
+    const AxisValue01353470 up = axisY(rotation);
+    Float4A laid(up);
+    FUN_010c37e0(&laid, directionZ(original), Float4A(0.0f, 0.0f, 0.0f, 0.0f));
+    const float scale = 1.0f / sqrtf(laid.x * laid.x + laid.y * laid.y + laid.z * laid.z);
+    laid.x *= scale;
+    laid.y *= scale;
+    laid.z *= scale;
+    float roll = degreesOfCosine(laid.x * up.x + laid.y * up.y + laid.z * up.z);
+    if (roll > 0.02f) {
+        const float cx = laid.y * forward.z - laid.z * forward.y;
+        const float cy = laid.z * forward.x - laid.x * forward.z;
+        const float cz = laid.x * forward.y - laid.y * forward.x;
+        if (cx * up.x + cy * up.y + cz * up.z < 0.0f)
+            roll = -roll;
+    }
+    return roll;
+}
+
+/* derived name: an angle past the inner limit let on toward the outer one
+ * along the softening curve; an angle of no size or within stays. The outer
+ * limits by value: the caller's copy (its slot is no other's) is stored
+ * before the tests (0x10c1ed3) */
+static inline float softened(const Float4 &direction, float angle, float limit, Float4 limits)
+{
+    const float size = fabsf(angle);
+    if (size > 1e-10f && size >= limit)
+        return softLimit01403bc0(angle, limit, FUN_013e8270(direction, limits));
+    return angle;
+}
+
+/* derived name: the direction held inside the limits, a copy of them */
+static inline void holdWithin(Float4 &direction, Float4 limits)
+{
+    FUN_013e6c90(&direction, &limits);
+}
+
+/* derived name: the point between two at the weight, by value */
+static inline Float4A between(const Float4A &from, const Float4A &to, float weight)
+{
+    Float4A point;
+    FUN_010c38d0(&point, &from, &to, weight);
+    return point;
+}
+
+/* derived name: a share of a turn, by value */
+static inline Float4A shareOf(const Float4A &turn, float share)
+{
+    Float4A result;
+    FUN_013f33a0(&result, &turn, share);
+    return result;
+}
+
+/* FUN_010c1ce0 (called twice by FUN_010b7c20): the pose's first bone copied
+ * from the source pose and turned to the aimed direction. The direction is
+ * taken into the bone's frame and made unit length (this unit's VECTOR_X for
+ * none), its angle from the x axis softened from 0.85 of the limits on, held
+ * inside the limits, taken back (kept at +0x90, its z and y at +0xc0), and
+ * the bone turned about y and z by its two angles; then the bone is rolled
+ * about x until its y axis is the source bone's z axis laid into the plane
+ * across it. FUN_012cdb50 is its bytes in func_012cef10.cpp. */
+// NONMATCHING: 2,268 bytes for 2,275 (round 2178C, measured in its twin FUN_012cdb50; was 2,223): every call, test and constant is the base's, in its order,
+// and the limits' copy after the join (0x10c20cd) is made lane by lane as the base's: the softening takes the limits
+// themselves, so the arm begins with the helper's local and not with the lanes' addresses. Left: (1) the direction's copy
+// (0x10c2113) is two 8-byte loads in the base, the lanes of a 16-byte aligned local; a Float4 here gives one vector.
+// The direction as a Float4A needs FUN_013e8270 and FUN_0140b340 to take one; (2) the limits' lanes y, z and w are read
+// through addresses kept in registers here, x's in the base; (3) the slots of the direction (-0x60), the moved point
+// (-0x70) and the turn (-0x90), and the registers that follow
+void Aimer010c25d0::aimBase()
+{
+    const Bone010c25d0 &original = source->bones[0];
+    Bone010c25d0 &bone = pose->bones[0];
+    bone.position = original.position;
+    bone.rotation = original.rotation;
+    direction70 = settings->directions[index];
+    direction90 = between(direction70, direction80, settings->unknown528);
+
+    Float4 direction(turnedBack(pose->bones[0].rotation, direction90));
+    const float length =
+        sqrtf(direction.x * direction.x + direction.z * direction.z + direction.y * direction.y);
+    if (length > 1e-10f) {
+        const float scale = 1.0f / length;
+        const float x = scale * direction.x, y = scale * direction.y, z = scale * direction.z;
+        direction.x = x;
+        direction.y = y;
+        direction.z = z;
+    } else {
+        direction = Float4(VECTOR_X);
+    }
+
+    const float angle = degreesOfCosine(direction.x);
+    if (angle > 0.02f) {
+        const float limit = limitWithin(direction, limits, 0.85f);
+        if (limit > angle) {
+            const float held = softened(direction, angle, limit, limits);
+            Float4A turn;
+            FUN_0140b340(&turn, direction);
+            turn = shareOf(turn, held / angle);
+            setAxis(direction, axisX(turn));
+        }
+    }
+
+    holdWithin(direction, limits);
+    const Float4 aimed(direction);
+    direction90 = turnedBy(pose->bones[0].rotation, aimed);
+    unknownc0 = direction90.z;
+    unknownc4 = direction90.y;
+
+    float yaw = 0.0f;
+    const float across = sqrtf(aimed.z * aimed.z + aimed.x * aimed.x);
+    if (fabsf(across) > 1e-10f)
+        yaw = atan2f(-aimed.z, aimed.x) * 57.295776f;
+    float pitch = 0.0f;
+    const float whole = sqrtf(aimed.y * aimed.y + aimed.x * aimed.x + aimed.z * aimed.z);
+    if (fabsf(whole) > 1e-10f)
+        pitch = atan2f(aimed.y, across) * 57.295776f;
+    FUN_00fbd3b0(&pose->bones[0].rotation.xyzw, sin(0.017453292f * yaw), cos(0.017453292f * yaw),
+                 1);
+    FUN_00fbd3b0(&pose->bones[0].rotation.xyzw, sin(0.017453292f * pitch),
+                 cos(0.017453292f * pitch), 2);
+
+    Float4A &rotation = pose->bones[0].rotation.xyzw;
+    const float roll = rollToward(rotation, source->bones[0].rotation.xyzw);
+    FUN_00fbd3b0(&rotation, sin(0.017453292f * roll), cos(0.017453292f * roll), 0);
+}
 
 /* FUN_010c25d0 (called by FUN_010b7c20 after FUN_010c1ce0): the pose's
  * second bone taken from the source pose, lifted by a value kept between -1
@@ -107,12 +289,12 @@ void Aimer010c25d0::aimFirst()
                      1)) {
         Vector4Loop q;
         matrix.getRotation(q);
-        target->bones[1].rotation.set(q.v[0], q.v[1], q.v[2], q.v[3]);
+        target->bones[1].rotation.xyzw.set(q.v[0], q.v[1], q.v[2], q.v[3]);
     } else {
-        target->bones[1].rotation = VECTOR_W;
+        target->bones[1].rotation.xyzw = VECTOR_W;
     }
 
-    FUN_00fbd3b0(&pose->bones[1].rotation, sin(0.017453292f * aims[0].angle),
+    FUN_00fbd3b0(&pose->bones[1].rotation.xyzw, sin(0.017453292f * aims[0].angle),
                  cos(0.017453292f * aims[0].angle), 0);
 }
 
@@ -174,7 +356,7 @@ void FUN_013f3530(Float4 &out, const Float4 &direction); /* derived name */
 // remains; here FUN_013f3530 is only declared, so (2) and (3) of that note apply.
 // Round 1872S: the turn is built as the Float4A FUN_0134b990 takes (no cast between models): 45/296
 // still, 1442 bytes for 1472 (1455 with the Vector4 and the cast).
-void FUN_010c38d0(Float4A *out, const Float4 *from, const Float4 *to, float t) /* derived name */
+void FUN_010c38d0(Float4A *out, const Float4A *from, const Float4A *to, float t) /* derived name */
 {
     const float fromSq = from->x * from->x + from->z * from->z + from->y * from->y;
     const float toSq = to->x * to->x + to->y * to->y + to->z * to->z;
@@ -632,4 +814,96 @@ void Member014068b0x260::reachFrame(u8 bone, u64 side)
     local.unknown0.set(x, y, z, 0.0f);
     FUN_00fc6e40(&local.unknown10.xyzw, &angles);
     place(frames30.at(bone), frames30.at(bone), local);
+}
+
+/* derived names: the turn of each of the three bones' rotations from its
+ * rest, the largest taken (the least w of the products, each made not
+ * negative): whether it is over 18 degrees, and its share of 45 */
+void Member014068b0x170::measureTurn()
+{
+    Float4A rotation;
+    rotation = VECTOR_W.floats();
+    Float4A turn;
+    turn = VECTOR_W.floats();
+    float cosine = 1.0f;
+    for (int i = 0; i < 3; ++i) {
+        rotation = owner->model->poses[indices.at(i)].rotation;
+        makeWPositive(rotation);
+        const Float4A &rest = rests[i];
+        const Float4A back(-rest.x, -rest.y, -rest.z, rest.w);
+        FUN_013439c0(&turn, &back, &rotation);
+        makeWPositive(turn);
+        cosine = turn.w < cosine ? turn.w : cosine;
+    }
+    const float angle =
+        acosf(cosine < -1.0f ? -1.0f : (cosine < 1.0f ? cosine : 1.0f)) * 2.0f * 57.295776f;
+    turned160 = angle > 18.0f;
+    const float share = angle / 45.0f;
+    share164 = share < 1.0f ? share : 1.0f;
+}
+
+/* derived name: the angle in degrees between two vectors given the product
+ * of their lengths. The two are taken by value: their lanes are read again
+ * for the dot product, x, y and z in turn, so the vector's comes first in
+ * each of its products and x's product first in the sum (0x10c3534,
+ * 0x10c3539, 0x10c353d, 0x10c356a and their twins at 0x12cf3a4).
+ * The plain statement is excluded by those bytes: written without the helper
+ * it reads the axis's lanes first (195 of FUN_012cf2a0's 200 instructions
+ * equal, 0x12cf3a4, 0x12cf3a9, 0x12cf3ad and the sum at 0x12cf3da), with it
+ * 200 of 200. */
+static inline float degreesBetween(Float4A from, Float4A to, float lengths) /* derived name */
+{
+    return degreesOfCosine((from.x * to.x + from.y * to.y + from.z * to.z) / lengths);
+}
+
+/* derived names: a vector whose angle from this file's VECTOR_X is `limit`
+ * degrees or more turned back about the cross product of the two (VECTOR_Z
+ * where they are parallel): the turn is `limit` times one and the share of
+ * the way from the limit to 180 degrees the angle is past it (the share
+ * is 0 at 180 degrees), built over VECTOR_W as FUN_00f54500's
+ * (func_00f509e0.cpp); the length is kept and w is the turned axis's.
+ * Nothing is changed for a vector shorter than 1e-5 or inside the limit. */
+void FUN_010c3430(Float4A *vector, float limit) /* derived name */
+{
+    const float length =
+        sqrtf(vector->x * vector->x + vector->y * vector->y + vector->z * vector->z);
+    const Float4 forward(unitX());
+    if (fabsf(length) <= 1e-5f)
+        return;
+    const float lengths =
+        sqrtf(forward.x * forward.x + forward.y * forward.y + forward.z * forward.z) * length;
+    float degrees = 0.0f;
+    if (lengths >= 1e-10f)
+        degrees = degreesBetween(*vector, forward, lengths);
+    if (degrees < limit)
+        return;
+    const float share = (limit - degrees) / (180.0f - limit) + 1.0f;
+    Float4 axis(forward.y * vector->z - forward.z * vector->y,
+                forward.z * vector->x - forward.x * vector->z,
+                forward.x * vector->y - forward.y * vector->x, 0.0f);
+    const float square = axis.x * axis.x + axis.y * axis.y + axis.z * axis.z;
+    if (square < 1e-5f) {
+        axis = Float4(VECTOR_Z);
+    } else {
+        const float scale = 1.0f / sqrtf(square);
+        axis = Float4(axis.x * scale, axis.y * scale, axis.z * scale, 0.0f);
+    }
+    Float4A turn;
+    _mm_store_ps(&turn.x, VECTOR_W.v);
+    const float turnDegrees = share * limit;
+    const Vector4 &half = VECTOR_HALF;
+    const float backX = turnDegrees * lane(half.v, 0) - 90.0f;
+    const float backY = turnDegrees * lane(half.v, 1) - 90.0f;
+    const float backZ = turnDegrees * lane(half.v, 2) - 90.0f;
+    const float hx = backX * 0.017453292f;
+    const float hy = backY * 0.017453292f;
+    const float hz = backZ * 0.017453292f;
+    const float hw = turnDegrees * 0.017453292f * lane(half.v, 3);
+    const float sx = cosf(hx);
+    const float sy = cosf(hy);
+    const float sz = cosf(hz);
+    const float cw = cosf(hw);
+    turn.set(axis.x * sx, axis.y * sy, axis.z * sz, cw);
+    const AxisValue01353470 turned = axisX(turn);
+    vector->set(length * turned.x, length * turned.y, length * turned.z, turned.w);
 }

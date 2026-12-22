@@ -45,15 +45,17 @@ struct Writer008f3920 { /* derived name */
     float offsetZ; /* +0x28 */
 };
 
-// NONMATCHING: 49 of 75, 315 bytes for 327: only the last tests' order. The base tests u >= 0,
-// width > u, v >= 0, height > v (`vmovss xmm2, [r8+0xb0]; vucomiss xmm2, xmm3; jbe; vxorps xmm2,
-// xmm2, xmm2; vucomiss xmm0, xmm2; jb`, 0x8f39e3); the build tests v >= 0 before width > u.
-// Round 912B, the unit's IR: SimplifyCFG folds the v >= 0 block into the width block as
-// `and (width > u), (v >= 0)` and Reassociate's canonicalizeOperands puts the lower rank first
-// (v is the entry block's, the width's load is this block's). The base's order needs v >= 0
-// ranked at or above the load when Reassociate runs (v read from memory after the width then,
-// forwarded later) or the fold made after it; the loop and the entry are the base's.
-void FUN_008f3920(Writer008f3920 *self, float x, float value, float z) /* derived name */
+/* derived name: whether a value is in a range, its end left out: the end is
+ * read before the pair of tests (0x8f39e3, 0x8f39fc) */
+static inline bool inRange(float value, float low, float high)
+{
+    return value >= low && high > value;
+}
+
+/* derived name: a value added to the map at a position: to its cell of each
+ * grid that has any, and to the whole's sum, count, least and greatest when
+ * the position is inside the rectangle */
+void FUN_008f3920(Writer008f3920 *self, float x, float value, float z)
 {
     Map008f3920 *map = self->map;
     const float u = x * self->scaleX + self->offsetX;
@@ -76,7 +78,7 @@ void FUN_008f3920(Writer008f3920 *self, float x, float value, float z) /* derive
             }
         }
     }
-    if (u >= 0.0f && map->width > u && v >= 0.0f && map->height > v) {
+    if (inRange(u, 0.0f, map->width) && inRange(v, 0.0f, map->height)) {
         const int count = map->count;
         if (count == 0) {
             map->least = value;

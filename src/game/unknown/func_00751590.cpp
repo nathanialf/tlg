@@ -1,4 +1,8 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_mover0059d4e0.h"
+#include "tlg_game_front0042da30.h"
+#include "tlg_game_object0136a700.h"
+#include "tlg_game_object016b85e0.h"
 #include "tlg_math.h"
 #include "tlg_game_name.h"
 #include "tlg_libc.h"
@@ -28,14 +32,6 @@ static inline Float4A conjugate(const Float4A &q) /* derived name */
 
 static const float EPSILON = 1e-5f; /* derived name */
 
-/* derived names: a point turned by a rotation (leaf_01343bb0.cpp) */
-void FUN_01343bb0(Float4A *out, const Float4A &point, const Float4A &q); /* derived name */
-
-/* derived names: the rotation that turns one direction into another
- * (leaf_00208b90.cpp), written into a rotation as leaf_00e7fe30.cpp's */
-void FUN_00208b90(Float4A *rotation, float ax, float ay, float az, float bx, float by,
-                  float bz); /* derived name */
-
 /* derived name: a rotation's angles */
 void FUN_0134ab60(Float4A *angles, const Float4A *rotation); /* derived name */
 
@@ -44,31 +40,56 @@ void FUN_0134ab60(Float4A *angles, const Float4A *rotation); /* derived name */
  * the epsilon squared, its w kept), turned back by the rotation, then the
  * turn from this file's z axis to it on the ground plane; the y of that
  * turn's angles */
-// NONMATCHING: 55/78 single-unit, 327 bytes as the base's (round 1183C, 3 compiles): the squared length is
-// rewritten y*y + (x*x + z*z) by the MachineCombiner (cookbook 3265: the base's first use of the sum is the
-// reciprocal square root made in the entry block; with `1.0f / sqrtf` above the test the select keeps it there but
-// the FSQRT is combined before the FDIV, a sqrt estimate and a vdivss; round 1218D measured why: with the inverse
-// computed before the test the sum stays the base's chain and the products read scale * x (Reassociate's rank of a
-// select in the entry block), but CodeGenPrepare.cpp:3975-3980 moves only the one-use fdiv into select.true.sink,
-// so the sqrt is in another block's DAG: 352 bytes; the base's arm needs the fdiv and the sqrt in one DAG with the
-// select still a branch: a second use of the compare (LowerSELECT's Cond->hasOneUse, CMOV pseudo, MachineSink)
-// is the open lead), the z lane's product `z * scale`, the
-// result's x and z read after the z axis's lanes (the base reads them first), and the turn's slot below its copy's
 float FUN_007517d0(const Float4A &direction, const Float4A &rotation) /* derived name */
 {
     const float lengthSquared =
         direction.x * direction.x + direction.y * direction.y + direction.z * direction.z;
+    const float x = direction.x;
+    const float y = direction.y;
+    const float z = direction.z;
     const float scale =
         lengthSquared - EPSILON * EPSILON > 0.0f ? 1.0f / sqrtf(lengthSquared) : 0.0f;
     Float4A local;
-    FUN_01343bb0(
-        &local, Float4A(scale * direction.x, scale * direction.y, scale * direction.z, direction.w),
-        conjugate(rotation));
+    FUN_01343bb0(&local, Float4A(scale * x, scale * y, scale * z, direction.w),
+                 conjugate(rotation));
+    const Float4A ground(local.x, 0.0f, local.z, 0.0f);
     const Vector4 &axis = VECTOR_Z;
-    Float4A turn;
-    FUN_00208b90(&turn, lane(axis.v, 0), lane(axis.v, 1), lane(axis.v, 2), local.x, 0.0f, local.z);
-    const Float4A turned(turn);
+    const Float4A turned(Object0020d4b0(lane(axis.v, 0), lane(axis.v, 1), lane(axis.v, 2), ground.x,
+                                        ground.y, ground.z)
+                             .rotation);
     Float4A angles;
     FUN_0134ab60(&angles, &turned);
     return angles.y;
+}
+
+/* derived names: what FUN_00751a30 is handed: the record whose nodes it
+ * reads (FUN_00742080 passes its own, at +0x2020 of its owner) and the
+ * rotation the headings are seen from */
+struct Heading00751a30 {
+    Object0136a700 *record;  /* +0x0 */
+    const Float4A *rotation; /* +0x8 */
+};
+
+/* derived names: the heading, from 0 to 360 degrees, of one of the record's
+ * nodes seen from the rotation: the direction the node's z axis points to,
+ * turned back by the rotation, then the y of the angles of the turn from
+ * this file's VECTOR_Z to it; 0 for an index the record does not have
+ * (called twice by FUN_00742080) */
+float FUN_00751a30(const Heading00751a30 *from, int index) /* derived name */
+{
+    if (index < 0 || unsigned(index) >= from->record->held538.size())
+        return 0.0f;
+    const Ref00503fb0<Object016b9108> held(from->record->held538.at(index));
+    const Object016b85e0 *node = static_cast<const Object016b85e0 *>(held.get());
+    const Float4A front = rotationFront(node->unknown140);
+    Float4A local;
+    FUN_01343bb0(&local, front, conjugate(*from->rotation));
+    const Vector4 &axis = VECTOR_Z;
+    const Float4A turned(
+        Object0020d4b0(lane(axis.v, 0), lane(axis.v, 1), lane(axis.v, 2), local.x, local.y, local.z)
+            .rotation);
+    Float4A angles;
+    FUN_0134ab60(&angles, &turned);
+    const float heading = angles.y >= 0.0f ? angles.y : angles.y + 360.0f;
+    return heading < 0.0f ? 0.0f : (heading < 360.0f ? heading : 360.0f);
 }

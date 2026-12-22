@@ -24,6 +24,10 @@ class Object016d5528 /* derived name */
      * emptied and its block given back (func_01061fe0.cpp) */
     void FUN_013f7290(); /* derived name */
 
+    /* a new entry made and added at the end of the list, and returned
+     * (func_01061fe0.cpp) */
+    Object013f9340 *FUN_013f7910(); /* derived name */
+
   private:
     Array05943280<Object013f9340 *> entries; /* +0x8: FUN_013f7910 adds to it */
 };

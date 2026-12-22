@@ -309,6 +309,13 @@ class Object016c8208 : public Object016b9108 /* derived name */
      * cannot be made */
     virtual int startWorker(Worker00d003b0 *worker) = 0; /* derived name */
 
+    /* 0xd6c930 (leaf_00d6c930.cpp): the task put with the tasks at +0x28,
+     * once, and marked as one of them (bit 31 of its flags) */
+    void addTask(Object016c81c0 *task); /* derived name */
+    /* 0xd6caf0 (leaf_00d6c930.cpp): the task put with the ones waiting to
+     * leave, when there is any task at all */
+    void removeTask(Object016c81c0 *task); /* derived name */
+
     /* the flags at +0x100 (the registered "flags"): bit 0 set, a job is
      * handed to FUN_00d6b750 instead of slot 14 (tlg_game_job00d680b0.h);
      * bit 1 and bit 2 keep a task of flag 8, or of no flag 0x10, from its
@@ -316,6 +323,21 @@ class Object016c8208 : public Object016b9108 /* derived name */
     u8 getFlags() const /* derived name */
     {
         return flags;
+    }
+
+    /* 0xd67e70 (leaf_00d67e70.cpp): the job held for the group (its two ids,
+     * tlg_game_job00d680b0.h), nothing when the group is gone or idle */
+    static void hold(u64 group, const JobHandle00d680b0 &handle); /* derived name */
+
+    /* the entry a group's ids name: its index in the low half, and the entry's
+     * own count of uses in the high half, which moves on when the entry is let
+     * go; null when it is another use's (0xd67e88 to 0xd67ebb) */
+    Element013bb300 *entry(u64 group) /* derived name */
+    {
+        if (!group)
+            return 0;
+        Element013bb300 &found = entriesa0.at(static_cast<int>(group));
+        return found.unknown1c == static_cast<int>(group >> 32) ? &found : 0;
     }
 
   protected:
@@ -329,8 +351,8 @@ class Object016c8208 : public Object016b9108 /* derived name */
 
     /* the arrays here hold a lock each: the constructor makes the word
      * after the owner's index free (+0x3c, +0x54, +0x9c, +0xb4, +0x144) */
-    Array01343a80<Ref00503fb0<Object016b9108>> references28; /* +0x28 */
-    Array01343a80<Ref00503fb0<Object016b9108>> references40; /* +0x40 */
+    RefArray0134f620<Object016c81c0> references28; /* +0x28: the tasks */
+    RefArray0134f620<Object016c81c0> references40; /* +0x40: the ones waiting to leave */
     /* +0x58: the tasks that wait for others, +0x68: the tasks ready to run
      * (FUN_00d6c620 appends each ordered task to one of them) */
     List00d6bce0<Object016c81c0> pending;     /* +0x58 */

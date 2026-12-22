@@ -48,13 +48,12 @@ static void append(Object016b85e0 *node)
 // node's flag 4 is tested and the byte tested in place (`test byte [rax],
 // 1; jne`); the base tests flag 4 first, then `mov al, [rax]; and al, 1;
 // je` to the default node, with the node's own call laid out first.
+// Round 2166E: threadMayUse() in a mini with func_00cbb000.cpp: 38/89, 337 bytes against 330.
 int FUN_00e70cc0(lua_State *state) /* derived name */
 {
-    HashedString string;
-    FUN_00e81bd0(&string, state, 1);
-    Name name(string);
+    Name name = Name(HashedString(state, 1));
     Object016b85e0 *node = static_cast<Object016b85e0 *>(D_17ac870[name.index].record18);
-    if (node && isUsable(node))
+    if (node && ((node->flags16 & 4) || threadMayUse()))
         append(node);
     else
         append(D_5938c40->unknown38->unknown30);
@@ -89,21 +88,9 @@ void FUN_00c8edb0(ArgumentReader00c8c290 *reader, Float4A *vector);         /* d
  * named by its first argument, of its second and third arguments when they
  * are nodes of the type D_5989e80 points to (else null), and its fourth
  * and fifth read as vectors; returns no values */
-// NONMATCHING: 137/151, 662 bytes against 659 in a mini with func_00503fb0.cpp (round 1587B): the
-// casts are the base's; left the frame (the base puts the string at -0xb8 and the name at -0xa8,
-// this build the string at -0xb0 and the name at -0xb8) and the name's release reading the index
-// twice (`mov eax` then `mov edi`, the base once into edi). A cast helper (cookbook 16862) gives
-// the same bytes (one compile).
-// Round 1778D (one compile, a measurement, taken back): the name initialised from a HashedString temporary
-// filled by FUN_00e81bd0 gives the base's frame (string -0xb8, name -0xa8): 143/151 in the same mini,
-// 662 bytes for 659; left only the release at the end (instruction 127: the base `mov edi, [rbp-0xa8];
-// test rdi, rdi; mov rax, rdi; ... shl rax, 5`, the build `mov eax`, the shift, then `mov edi` again).
-// The form needs FUN_00e81bd0 declared as HashedString's constructor (the shared header): not made here.
 int FUN_00e70a20(lua_State *state) /* derived name */
 {
-    HashedString string;
-    FUN_00e81bd0(&string, state, 1);
-    Name name(string);
+    Name name = Name(HashedString(state, 1));
     Object016b9108 *first = 0;
     ArgumentReader00c8c290 firstReader(state, 1);
     FUN_00c8c290(&firstReader, &first);

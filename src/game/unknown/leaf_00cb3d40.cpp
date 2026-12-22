@@ -10,11 +10,7 @@
  * 0x593a510) with the same source, its buffer object given the record's
  * count of elements, copied from the current owner's from the record's
  * first, and held at +0x48 with the record; 0 when no owner is made */
-// NONMATCHING: 823 bytes, equal in a mini with leaf_00cbc5a0.cpp (the name's release folded) apart from one
-// register choice in the first release's slow path: the base keeps the record's pointer in r12 and
-// reloads the stack guard's address after the call (`mov rdx, [rip]` at 0xcb3e04), this build keeps the
-// guard's address in r12 and spills the pointer to [rbp-0x40]; next: what makes the guard's interval
-// lose the callee-saved register in the base (the pointer's uses, block frequencies of the release)
+/* module-only (round 2114S): equal in the whole module */
 int Object016b9048::slot13(Target016b8db8 *const *target)
 {
     if (unknown38 == *target)

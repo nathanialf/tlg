@@ -9,6 +9,19 @@
  * constructor's call); registered as "Projector" */
 extern Type059458a8 *D_5947380;
 
+/* derived names: the constructor (tlg_game_object016b9e98.h) */
+Object016b9e98::Object016b9e98(const Name &name)
+    : Object016b85e0(name), unknown380(), projType(0), unknown3fc(0), fov(90.0f),
+      unknown404(21.65f), unknown408(90.0f), unknown40c(21.65f), zoom(1.0f), aspect(1.0f),
+      minz(1.0f), maxz(100.0f)
+{
+    unknown3e0 = Row016b85e0();
+    screenOffset[0] = 0.0f;
+    screenOffset[1] = 0.0f;
+    unknown420 = -1;
+    lodBias = 0.0f;
+}
+
 /* derived name: the creator of Object016b9e98, of FUN_002188b0's shape and
  * signature (the first argument is not used): the object's 0x430 bytes are
  * allocated, the creation lock taken, the type's record left for

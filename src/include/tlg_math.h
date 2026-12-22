@@ -93,6 +93,17 @@ struct alignas(16) Float4A { /* derived name */
 
     Float4A(float x_, float y_, float z_, float w_) : x(x_), y(y_), z(z_), w(w_) {}
 
+    /* the four lanes one value, set through the subscript, whose stores
+     * carry a float's alignment: BoundingVolume's "size", all ones, is one
+     * `vmovups` at the aligned +0x240 (0xe989df), and "aiLclDemoPos", all
+     * zeros, one at the aligned +0x120 (0x2dbbda), where four values given
+     * one by one are a `vmovaps` */
+    explicit Float4A(float value) /* derived name */
+    {
+        for (int i = 0; i < 4; ++i)
+            (*this)[i] = value;
+    }
+
     Float4A(const Float4A &o) : x(o.x), y(o.y), z(o.z), w(o.w) {}
 
     Float4A(const Float4Data &o) : x(o.x), y(o.y), z(o.z), w(o.w) {}
@@ -159,6 +170,25 @@ struct alignas(16) Float4A { /* derived name */
     {
         return *reinterpret_cast<Float4Data *>(this);
     }
+
+    /* derived name: the same four floats as the engine's four-byte aligned
+     * vector, for a function that takes a point or a direction by reference
+     * whatever its alignment: FUN_01401f60's last argument, this type's
+     * locals in FUN_01447490 (0x14477d2, 0x1447d61: each copied whole by
+     * aligned moves) and Float4's in its other rowed callers
+     * (leaf_01403320.cpp) */
+    const Float4 &unaligned() const
+    {
+        return *reinterpret_cast<const Float4 *>(this);
+    }
+
+    /* derived name: the same for a function that writes one: FUN_01352bb0
+     * stores its value unaligned (0x1352cb5) into this type's locals
+     * (FUN_004ad190 and the four beside it) */
+    Float4 &unaligned()
+    {
+        return *reinterpret_cast<Float4 *>(this);
+    }
 };
 
 /* derived name: a rotation, its four lanes (x, y, z, then w) the aligned
@@ -169,7 +199,7 @@ struct alignas(16) Float4A { /* derived name */
  * entry's rotation handed to FUN_013ce660 at 0x13d0ba3 and read again at
  * 0x13d0bd6 after the join, its address made again), and copies the class
  * whole (FUN_013d0470's frame copy at 0x13d1212). Not tlg_game_quaternion.h's
- * Quaternion (four floats, not aligned: FUN_01343600, FUN_0134b910): whether
+ * Quaternion (four floats, not aligned: FUN_01343600): whether
  * the two are one type is not read. */
 struct Rotation { /* derived name */
 

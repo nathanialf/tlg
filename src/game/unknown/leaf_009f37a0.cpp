@@ -13,5 +13,6 @@ Object01382e60 Object016b1928::slot6(Object016b85e0 *node, void *second)
         if (result.status)
             return result;
     }
-    return Object01382e60(held40);
+    Ref00503fb0<Object016b9108> otherwise(held40); /* derived name */
+    return Object01382e60(0, otherwise.get());
 }

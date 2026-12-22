@@ -71,17 +71,9 @@ struct Object00b0a9f0 { /* derived name */
 };
 
 /* derived name. The first entry of both tables, and the last call of the
- * others. Its third parameter is not read (no read of rdx before 0xb0aa2f
- * writes it), and its callers differ on it: FUN_00b0adf0 and its two twins
- * load the point's int for it (`mov edx, [rax + 0x4130]; test edx, edx`:
- * with no third argument the build compares the memory, 104 bytes against
- * 105), FUN_00b0acf0 has the mark's int in edx, FUN_00b0ac30 and
- * FUN_00b0aef0 set no rdx before their calls. Round 863E measured that a
- * definition of this function with the parameter unused, in the same unit
- * or in another unit of the module, drops the argument at every call (the
- * dead-argument pass on a function that is not local): FUN_00b0ac30's call
- * then has the base's form and the three twins lose theirs. In the
- * executable the function's address is in both tables. */
-void FUN_00b0a9f0(Object00b0a9f0 *self, const Reference00b0a9f0 *reference, int set);
+ * others: it takes the object and the reference alone (no read of rdx before
+ * 0xb0aa2f writes it, and FUN_00b0ac30 and FUN_00b0aef0 set no rdx before
+ * their calls) */
+void FUN_00b0a9f0(Object00b0a9f0 *self, const Reference00b0a9f0 *reference);
 
 #endif

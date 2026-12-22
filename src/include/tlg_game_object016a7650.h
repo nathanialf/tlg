@@ -13,7 +13,8 @@
 #include "tlg_game_object016a78c8.h"
 #include "tlg_game_object016abe10.h"
 #include "tlg_game_object016ae890.h"
-#include "tlg_game_target00507f80.h"
+#include "tlg_game_object016aeb28.h"
+#include "tlg_game_smallanimalnavipointmanager.h"
 #include "tlg_game_tracking00830610.h"
 #include "tlg_game_view01336680.h"
 
@@ -51,6 +52,13 @@ class Object016a7650 /* derived name */
     Member057c9390_78 *sounds() const /* derived name */
     {
         return held78.get();
+    }
+
+    /* the graphs' manager, at +0x68 (FUN_00822af0 adds a graph to it: `mov
+     * rdi, [rax+0x68]` at 0x822afd) */
+    Object016aeb28 *pathManager() const /* derived name */
+    {
+        return held68.get();
     }
 
     /* the holder of every relocater, at +0x118 (FUN_00b480b0 hands it a new
@@ -117,8 +125,8 @@ class Object016a7650 /* derived name */
     }
 
     /* the small animals' navigation point manager at +0xc8
-     * (tlg_game_target00507f80.h), null when there is none */
-    Target00507f80 *smallAnimals() const /* derived name */
+     * (tlg_game_smallanimalnavipointmanager.h), null when there is none */
+    SmallAnimalNaviPointManager *smallAnimals() const /* derived name */
     {
         return heldc8.get();
     }
@@ -131,46 +139,46 @@ class Object016a7650 /* derived name */
     }
 
   private:
-    Ref00503fb0<Object016b9108> held8;     /* +0x8 */
-    Ref00503fb0<Object016b9108> held10;    /* +0x10 */
-    Ref00503fb0<Object016b9108> held18;    /* +0x18 */
-    Ref00503fb0<Object016b9108> held20;    /* +0x20 */
-    Ref00503fb0<Object016b9108> held28;    /* +0x28 */
-    Ref00503fb0<Object016b9108> held30;    /* +0x30 */
-    Ref00503fb0<Object016a78c8> held38;    /* +0x38 */
-    Ref00503fb0<Cameras00617af0> held40;   /* +0x40 */
-    Ref00503fb0<Object016ae890> held48;    /* +0x48 */
-    Ref00503fb0<Object016b9108> held50;    /* +0x50 */
-    Ref00503fb0<Object016b9108> held58;    /* +0x58 */
-    Ref00503fb0<Object016b9108> held60;    /* +0x60 */
-    Ref00503fb0<Object016b9108> held68;    /* +0x68 */
-    Ref00503fb0<Object016b9108> held70;    /* +0x70 */
-    Ref00503fb0<Member057c9390_78> held78; /* +0x78 */
-    Ref00503fb0<Object016b9108> held80;    /* +0x80 */
-    Ref00503fb0<Object016b9108> held88;    /* +0x88 */
-    Ref00503fb0<List01336680> held90;      /* +0x90 */
-    Ref00503fb0<Owner01336680> held98;     /* +0x98 */
-    Ref00503fb0<Object016b9108> helda0;    /* +0xa0 */
-    Ref00503fb0<Object016b9108> helda8;    /* +0xa8 */
-    Ref00503fb0<Object016b9108> heldb0;    /* +0xb0 */
-    Ref00503fb0<Object016b9108> heldb8;    /* +0xb8 */
-    Ref00503fb0<Object016b9108> heldc0;    /* +0xc0 */
-    Ref00503fb0<Target00507f80> heldc8;    /* +0xc8 */
-    Ref00503fb0<Object016b9108> heldd0;    /* +0xd0 */
-    Ref00503fb0<Object016b9108> heldd8;    /* +0xd8 */
-    Ref00503fb0<Object016b9108> helde0;    /* +0xe0 */
-    Ref00503fb0<Object016b9108> helde8;    /* +0xe8 */
-    Ref00503fb0<Object016b9108> heldf0;    /* +0xf0 */
-    Ref00503fb0<Object016b9108> heldf8;    /* +0xf8 */
-    Ref00503fb0<Object016b9108> held100;   /* +0x100 */
-    Ref00503fb0<Object016b9108> held108;   /* +0x108 */
-    Ref00503fb0<Object016b9108> held110;   /* +0x110 */
-    Ref00503fb0<Object016b1bc8> held118;   /* +0x118 */
-    Ref00503fb0<Object00a073a0> held120;   /* +0x120 */
-    Ref00503fb0<Object016b9108> held128;   /* +0x128 */
-    Ref00503fb0<Object016b9108> held130;   /* +0x130 */
-    Ref00503fb0<Tracking00830610> held138; /* +0x138 */
-    float speeds[4];                       /* +0x140: the four speeds (Game057c9390) */
+    Ref00503fb0<Object016b9108> held8;               /* +0x8 */
+    Ref00503fb0<Object016b9108> held10;              /* +0x10 */
+    Ref00503fb0<Object016b9108> held18;              /* +0x18 */
+    Ref00503fb0<Object016b9108> held20;              /* +0x20 */
+    Ref00503fb0<Object016b9108> held28;              /* +0x28 */
+    Ref00503fb0<Object016b9108> held30;              /* +0x30 */
+    Ref00503fb0<Object016a78c8> held38;              /* +0x38 */
+    Ref00503fb0<Cameras00617af0> held40;             /* +0x40 */
+    Ref00503fb0<Object016ae890> held48;              /* +0x48 */
+    Ref00503fb0<Object016b9108> held50;              /* +0x50 */
+    Ref00503fb0<Object016b9108> held58;              /* +0x58 */
+    Ref00503fb0<Object016b9108> held60;              /* +0x60 */
+    Ref00503fb0<Object016aeb28> held68;              /* +0x68: the "PathManager" */
+    Ref00503fb0<Object016b9108> held70;              /* +0x70 */
+    Ref00503fb0<Member057c9390_78> held78;           /* +0x78 */
+    Ref00503fb0<Object016b9108> held80;              /* +0x80 */
+    Ref00503fb0<Object016b9108> held88;              /* +0x88 */
+    Ref00503fb0<List01336680> held90;                /* +0x90 */
+    Ref00503fb0<Owner01336680> held98;               /* +0x98 */
+    Ref00503fb0<Object016b9108> helda0;              /* +0xa0 */
+    Ref00503fb0<Object016b9108> helda8;              /* +0xa8 */
+    Ref00503fb0<Object016b9108> heldb0;              /* +0xb0 */
+    Ref00503fb0<Object016b9108> heldb8;              /* +0xb8 */
+    Ref00503fb0<Object016b9108> heldc0;              /* +0xc0 */
+    Ref00503fb0<SmallAnimalNaviPointManager> heldc8; /* +0xc8 */
+    Ref00503fb0<Object016b9108> heldd0;              /* +0xd0 */
+    Ref00503fb0<Object016b9108> heldd8;              /* +0xd8 */
+    Ref00503fb0<Object016b9108> helde0;              /* +0xe0 */
+    Ref00503fb0<Object016b9108> helde8;              /* +0xe8 */
+    Ref00503fb0<Object016b9108> heldf0;              /* +0xf0 */
+    Ref00503fb0<Object016b9108> heldf8;              /* +0xf8 */
+    Ref00503fb0<Object016b9108> held100;             /* +0x100 */
+    Ref00503fb0<Object016b9108> held108;             /* +0x108 */
+    Ref00503fb0<Object016b9108> held110;             /* +0x110 */
+    Ref00503fb0<Object016b1bc8> held118;             /* +0x118 */
+    Ref00503fb0<Object00a073a0> held120;             /* +0x120 */
+    Ref00503fb0<Object016b9108> held128;             /* +0x128 */
+    Ref00503fb0<Object016b9108> held130;             /* +0x130 */
+    Ref00503fb0<Tracking00830610> held138;           /* +0x138 */
+    float speeds[4];                                 /* +0x140: the four speeds (Game057c9390) */
     int unknown150;
     int unknown154;
     int unknown158;

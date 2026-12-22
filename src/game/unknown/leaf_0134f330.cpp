@@ -27,12 +27,6 @@ static const Name &center() /* derived name */
 
 /* derived name: slot 3: the first name drawn at the point, aligned 1 for
  * "LeftDown", 4 for "Center", 0 otherwise */
-// NONMATCHING: the point is a Float4A (Object016a8fe8, tlg_game_command003e4440.h: the maker's 0x40
-// bytes and FUN_00c8edb0) and FUN_00205720 takes a Float4: copied here where the base hands its address
-// (0x3e3d26). Before the retype (round 2048S): 65/87, 346 bytes for 343 (two compiles): scheduling only. The base forms the point's
-// address early (`lea rdi, [rbx+0x20]` at 0x3e3d26, before the colour's `or`), keeping this live for
-// the loads of +0xc and +0x14 after it; the build loads those first and forms the address last as
-// `add rbx, 0x20; mov rdi, rbx` (rbx dead). The statics, the alignment and the colour are the base's.
 void Object016a8fe8::slot3()
 {
     int align;
@@ -42,6 +36,6 @@ void Object016a8fe8::slot3()
         align = 4;
     else
         align = 0;
-    const TextStyle00205810 style = {unknownc | unknown10, 1.0f};
-    FUN_00205720(Float4(point20.x, point20.y, point20.z, point20.w), style, align, text14.string());
+    FUN_00205720(point20.unaligned(), TextStyle00205810(unknownc | unknown10, 1.0f), align,
+                 text14.string());
 }

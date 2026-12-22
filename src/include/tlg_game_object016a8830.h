@@ -39,6 +39,21 @@ class Object016c7608 : public Object016c7948 /* derived name */
 
     virtual void setTypes() {}
 
+    /* slot 11: Object016c7948's, then the nodes' lists of their edges made
+     * again when the int at +0x298 or bit 4 of the flags at +0x20 is set, and
+     * both cleared (FUN_0134d0a0) */
+    virtual void slot11(float elapsed); /* derived name */
+    /* slots 13 to 16: Object016c7948's, then the lists made again
+     * (FUN_0134d700, FUN_0134d730, FUN_0134d760, FUN_0134d780) */
+    virtual const char *slot13(Object016aea40 *from, Object016aea40 *to); /* derived name */
+    virtual const char *slot14(Object016aeab0 *edge);                     /* derived name */
+    virtual void removeEdge(int index);                                   /* derived name */
+    virtual int removeEdgeNamed(const char *string);                      /* derived name */
+
+    /* each edge given its index in PathEdge, and every node the list of the
+     * indices of its edges (leaf_0134d0e0.cpp) */
+    void FUN_0134d0e0(); /* derived name */
+
   protected:
     int unknown298; /* +0x298 */
 };
@@ -59,15 +74,24 @@ class Object016a8830 : public Object016c7608 /* derived name */
     virtual void setTypes(); /* slot 10: FUN_00344f60 (not written as a member) */
 
   private:
-    int unknown29c[7]; /* +0x29c */
-    Name name2b8;      /* +0x2b8 */
-    int unknown2bc;    /* +0x2bc: -1 from the constructor */
-    int unknown2c0;    /* +0x2c0: -1 from the constructor */
-    int unknown2c4;    /* +0x2c4 */
-    int unknown2c8;    /* +0x2c8 */
-    int unknown2cc;    /* +0x2cc */
-    Name name2d0;      /* +0x2d0 */
-    float unknown2d4;  /* +0x2d4: 7 from the constructor */
+    /* the fields' names and offsets are the type's registration's
+     * ("CondorCmnPath", 0x2f0 bytes, FUN_00344f90 at 0x347901); +0x29c and
+     * +0x2a0 are not registered */
+    int unknown29c;             /* +0x29c */
+    int unknown2a0;             /* +0x2a0 */
+    int isFocus;                /* +0x2a4 */
+    int pathWalk;               /* +0x2a8 */
+    int pathWalkRequest;        /* +0x2ac */
+    int pathWalkBhvPathReady;   /* +0x2b0 */
+    int pathWalkIndex;          /* +0x2b4 */
+    Name pathWalkType;          /* +0x2b8 */
+    int pathWalkStartIndex;     /* +0x2bc */
+    int pathWalkGoalIndex;      /* +0x2c0 */
+    int pathWalkIsLoop;         /* +0x2c4 */
+    int pathWalkIsGoal;         /* +0x2c8 */
+    int pathWalkIsNeckSupport;  /* +0x2cc */
+    Name pathWalkPivotSetName;  /* +0x2d0 */
+    float pathWalkLookAtLength; /* +0x2d4 */
 
   public:
     /* +0x2d8: the path's points, let go without an element's destructor;

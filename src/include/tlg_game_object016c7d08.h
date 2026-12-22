@@ -40,6 +40,11 @@ struct Cameras057c9390 { /* derived name */
         return cameras[index];
     }
 
+    /* derived name: the reference of a camera index emptied: a camera's
+     * destructor (0xafd410) gives its own up. In the manager's file
+     * (leaf_00613440.cpp); the link inlines it */
+    void removeCamera(int index);
+
     u8 unknown0[0x98];
     /* +0x98: a scene node; a camera that is terminated takes the node's
      * component of the type D_581b510 points to out of it (FUN_00635fb0) */
@@ -76,7 +81,7 @@ struct Owner057c9390 { /* derived name */
 struct Groups0067ee80; /* derived name: func_00640dc0.cpp */
 struct World057c9390;  /* derived name: the object at +0x38 (leaf_002e1b30.cpp) */
 
-class Object016aad50; /* tlg_game_object016aad50.h: the object at +0xc8 */
+class SmallAnimalNaviPointManager; /* tlg_game_smallanimalnavipointmanager.h: the object at +0xc8 */
 
 struct Source0061aeb0; /* derived name: tlg_game_fixcamera.h; what slots 7 to 9 are handed */
 
@@ -88,7 +93,7 @@ struct Game057c9390 { /* derived name */
     u8 unknown50[0x28];
     Owner057c9390 *unknown78; /* +0x78 */
     u8 unknown80[0x48];
-    Object016aad50 *managerc8; /* +0xc8 */
+    SmallAnimalNaviPointManager *managerc8; /* +0xc8 */
 };
 
 extern Game057c9390 *D_57c9390;

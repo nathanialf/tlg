@@ -1,5 +1,6 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 /* NONMATCHING FUN_00455630 (22/69, 257 bytes for 263): the base keeps the choice as a bool (`sete al; je` past the float test, `setae al`, then `test al, al`) and reads the point's first lane through the address both paths leave in r12; here JumpThreading branches on each test and the kept path reads +0x5b0 directly. Callees returning by value give the base's two temporaries (0x30 frame); the function itself is void (no `mov rax, r14`). */
+#include "tlg_game_name.h"
 #include "tlg_math.h"
 #include "tlg_types.h"
 
@@ -26,7 +27,7 @@ struct Game00455630 { /* derived name */
 extern Game00455630 *D_57c9390;
 
 /* derived name: the kind FUN_00455630 compares the part's with */
-extern int D_57d5378;
+extern const Name D_57d5378;
 
 /* derived names: the part at +0x340 of the soldier: a kind at +0x24 */
 struct Part00455630 { /* derived name */
@@ -60,7 +61,7 @@ Float4A FUN_0043c530(Soldier00455630 *soldier, int unknown); /* derived name */
 void FUN_00455630(Float4 *point, Soldier00455630 *soldier)
 {
     if (!soldier || D_57c9390->unknown38->unknown900->frameE8 != soldier->frameC) {
-        const bool near = soldier->part340->kind24 == D_57d5378 ||
+        const bool near = soldier->part340->kind24 == D_57d5378.index ||
                           soldier->unknown4cc + 0.1f >= D_57c9390->unknown38->unknown900->unknown44;
         if (near)
             soldier->point5b0 = FUN_004553c0(soldier, 0);

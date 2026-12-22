@@ -7,6 +7,7 @@
 #include "tlg_libc.h"
 #include "tlg_math.h"
 #include "tlg_types.h"
+#include "tlg_game_rotationproduct.h"
 
 /* derived names: the argument of a blend call: the weight of the second
  * pose (+0x0, FUN_00beef20's weight) and which pose is kept whole after the
@@ -159,8 +160,6 @@ int FUN_00c07990(void *vm, const Argument00c08c00 *argument) /* derived name */
     FUN_00ebf3f0(second);
     return 0;
 }
-
-void FUN_013439c0(void *product, const void *first, const void *second); /* derived name */
 
 /* derived names: a call of the machine: the three transform blocks on top
  * of its first stack (c on top, then b, then a) made into a new block for

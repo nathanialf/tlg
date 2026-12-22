@@ -1,4 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_guide00b10ec0.h"
 #include "tlg_game_object058325c8.h"
 #include "tlg_game_values0052c500.h"
 #include "tlg_libc.h"
@@ -8,21 +9,25 @@
  * FUN_00b127e0 also clears (0xb1296b). FUN_00b10ec0 stores the addresses of
  * FUN_00b108b0 and FUN_00b108c0 (lea at 0xb11f47 and 0xb11f64) and of
  * FUN_00b108d0 (lea at 0xb12037, stored at 0x5832398) into its records; none
- * of the three reads an argument, and no call shows its parameters. Owner and
- * meaning unknown. */
+ * of the three reads the guide. */
 static bool D_583262c;
 
-void FUN_00b108b0() /* derived name */
-{
-    D_583262c = true;
-}
-
-void FUN_00b108c0() /* derived name */
+void clearFlag583262c()
 {
     D_583262c = false;
 }
 
-bool FUN_00b108d0() /* derived name */
+void Guide00b10ec0::FUN_00b108b0() /* derived name */
+{
+    D_583262c = true;
+}
+
+void Guide00b10ec0::FUN_00b108c0() /* derived name */
+{
+    clearFlag583262c();
+}
+
+bool Guide00b10ec0::FUN_00b108d0() /* derived name */
 {
     return D_583262c;
 }
@@ -60,7 +65,7 @@ extern const char D_15ab9d6[20];
 // are inputs of one phi and MachineCSE joins them into the first, FUN_00deb490's residue), so the
 // guard's address moves to r15. Rounds 1347C and 1352C (3 compiles): a switch, the if chain and every
 // test as its own early return gave 668 and 683 bytes with `xor eax, eax` ahead of each compare.
-bool FUN_00b10280() /* derived name */
+bool Guide00b10ec0::FUN_00b10280() /* derived name */
 {
     const Object058325c8 *object = D_58325c8;
     if (object->unknown20a0 != 0 && (object->unknown20a4 & ~0xc7) == 0 && !D_58325e8 &&
@@ -104,7 +109,7 @@ bool FUN_00b10280() /* derived name */
  * holds a value for its first static name in the scope of the second and
  * the value is not zero (FUN_0052c500); the table's pointer is read before
  * the names are made */
-bool FUN_00b108e0() /* derived name */
+bool Guide00b10ec0::FUN_00b108e0() /* derived name */
 {
     if (D_58325c8->unknown20a0 == 0)
         return false;
@@ -139,7 +144,7 @@ extern const char D_15aba31[15];
  * name at 0x15aba12 is among the names and the int at +0x18a4 is set, which
  * marks it seen; out of it, once it was seen, whether the name at 0x15aba1e
  * is among them (the mark cleared either way) */
-bool FUN_00b10a30() /* derived name */
+bool Guide00b10ec0::FUN_00b10a30() /* derived name */
 {
     if (D_58325d8->unknown67c == 5) {
         const Object058325c8 *object = D_58325c8;
@@ -162,7 +167,7 @@ bool FUN_00b10a30() /* derived name */
     return false;
 }
 
-bool FUN_00b10bf0() /* derived name */
+bool Guide00b10ec0::FUN_00b10bf0() /* derived name */
 {
     if (D_583266c) {
         D_583266c = false;
@@ -171,16 +176,21 @@ bool FUN_00b10bf0() /* derived name */
     return false;
 }
 
-void FUN_00b10c10() /* derived name */
+void clearFlags583265c()
 {
     D_583265c = false;
     D_583266c = false;
 }
 
+void Guide00b10ec0::FUN_00b10c10() /* derived name */
+{
+    clearFlags583265c();
+}
+
 /* derived names: in state 3 (+0x1c18 of the object at 0x58325d8) true, which
  * marks it seen; out of it, once it was seen, whether the name at 0x15aba31
  * is among the names (the mark cleared either way) */
-bool FUN_00b10c20() /* derived name */
+bool Guide00b10ec0::FUN_00b10c20() /* derived name */
 {
     if (D_58325d8->unknown1c18 == 3) {
         D_583266d = true;
@@ -198,7 +208,7 @@ bool FUN_00b10c20() /* derived name */
     return false;
 }
 
-bool FUN_00b10d20() /* derived name */
+bool Guide00b10ec0::FUN_00b10d20() /* derived name */
 {
     if (D_583267c) {
         D_583267c = false;
@@ -207,8 +217,13 @@ bool FUN_00b10d20() /* derived name */
     return false;
 }
 
-void FUN_00b10d40() /* derived name */
+void clearFlags583266d()
 {
     D_583266d = false;
     D_583267c = false;
+}
+
+void Guide00b10ec0::FUN_00b10d40() /* derived name */
+{
+    clearFlags583266d();
 }

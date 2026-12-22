@@ -6,35 +6,49 @@
  * body (+0x28) and its int at +0x4130 (+0x5b24, +0x6280 in the second and
  * third) is non-zero, the object's vector at +0x10 becomes the owner's point
  * (+0x4140, +0x5b30, +0x6290) less the body's position (+0x120), its w taken
- * from the point, and FUN_00b0a9f0 runs on the object. Classes and methods
+ * from the point, and FUN_00b0a9f0 runs on the object. The int is read with
+ * the body, before either is tested (`mov edx, [rax + 0x4130]; test edx,
+ * edx` at 0xb0ae01, not a compare of the memory). Classes and methods
  * unknown. */
-static inline void place(Object00b0a9f0 *self, const Reference00b0a9f0 *reference, int set,
+static inline void place(Object00b0a9f0 *self, const Reference00b0a9f0 *reference,
                          const Mark00b0a9f0 &point) /* derived name */
 {
     const Float4A &position = reference->owner->body->unknown120;
     Mark00b0a9f0 offset = {point.x - position.x, point.y - position.y, point.z - position.z,
                            point.id};
     self->offset = offset;
-    FUN_00b0a9f0(self, reference, set);
+    FUN_00b0a9f0(self, reference);
 }
 
 void FUN_00b0adf0(Object00b0a9f0 *self, const Reference00b0a9f0 *reference) /* derived name */
 {
     const Owner00b0a9f0 *owner = reference->owner;
-    if (owner && owner->body && owner->firstSet)
-        place(self, reference, owner->firstSet, owner->firstPoint);
+    if (owner) {
+        const Object016b85e0 *body = owner->body;
+        const int set = owner->firstSet;
+        if (body && set)
+            place(self, reference, owner->firstPoint);
+    }
 }
 
 void FUN_00b0ae70(Object00b0a9f0 *self, const Reference00b0a9f0 *reference) /* derived name */
 {
     const Owner00b0a9f0 *owner = reference->owner;
-    if (owner && owner->body && owner->secondSet)
-        place(self, reference, owner->secondSet, owner->secondPoint);
+    if (owner) {
+        const Object016b85e0 *body = owner->body;
+        const int set = owner->secondSet;
+        if (body && set)
+            place(self, reference, owner->secondPoint);
+    }
 }
 
 void FUN_00b0b550(Object00b0a9f0 *self, const Reference00b0a9f0 *reference) /* derived name */
 {
     const Owner00b0a9f0 *owner = reference->owner;
-    if (owner && owner->body && owner->thirdSet)
-        place(self, reference, owner->thirdSet, owner->thirdPoint);
+    if (owner) {
+        const Object016b85e0 *body = owner->body;
+        const int set = owner->thirdSet;
+        if (body && set)
+            place(self, reference, owner->thirdPoint);
+    }
 }
