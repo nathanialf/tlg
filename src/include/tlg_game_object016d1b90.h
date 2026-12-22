@@ -67,6 +67,29 @@ class Object016d1b90 : public ConstraintPivot /* derived name */
         }
     }
 
+    /* derived names: the four axes, each taken when one of its lanes is off
+     * by a ten-thousandth or more, the object then marked (slot 5 of the
+     * ragdoll node constraints: 0x7a9497, 0x7a9e7e and 0x7ac11e on) */
+    void setPlaneAxis0(const Float4A &axis)
+    {
+        takeAxis(planeAxis0, axis);
+    }
+
+    void setPlaneAxis1(const Float4A &axis)
+    {
+        takeAxis(planeAxis1, axis);
+    }
+
+    void setTwistAxis0(const Float4A &axis)
+    {
+        takeAxis(twistAxis0, axis);
+    }
+
+    void setTwistAxis1(const Float4A &axis)
+    {
+        takeAxis(twistAxis1, axis);
+    }
+
     /* derived name: the size of a difference (the constructor at 0x7a75df:
      * both subtractions and a blend on 0 < d) */
     static float magnitude(float d)
@@ -80,14 +103,24 @@ class Object016d1b90 : public ConstraintPivot /* derived name */
     u8 unknown98[0x8];
     Float4 motorAngle;            /* +0xa0: "motorAngle" */
     Float4A planeAxis0;           /* +0xb0: "planeAxis0" (FUN_01225d40 reads it with vmovaps) */
-    Float4 planeAxis1;            /* +0xc0: "planeAxis1" */
-    Float4 twistAxis0;            /* +0xd0: "twistAxis0" */
+    Float4A planeAxis1;           /* +0xc0: "planeAxis1" (`vmovaps` at 0x7aa05f) */
+    Float4A twistAxis0;           /* +0xd0: "twistAxis0" (`vmovaps` at 0x7a9f65) */
     Float4A twistAxis1;           /* +0xe0: "twistAxis1" (an aligned store) */
     float planeAngleLimits[2];    /* +0xf0: "planeAngleLimits" (record kind 5) */
     float twistAngleLimits[2];    /* +0xf8: "twistAngleLimits" (record kind 5) */
     float coneHalfAngle;          /* +0x100: "coneHalfAngle" */
     float maxFrictionTorque;      /* +0x104: "maxFrictionTorque" */
     float angularLimitsTauFactor; /* +0x108: "angularLimitsTauFactor" */
+
+  private:
+    void takeAxis(Float4A &own, const Float4A &axis) /* derived name */
+    {
+        if (fabsf(own.x - axis.x) >= 0.0001f || fabsf(own.y - axis.y) >= 0.0001f ||
+            fabsf(own.z - axis.z) >= 0.0001f) {
+            own = axis;
+            flags |= 1;
+        }
+    }
 };
 
 static_assert(__builtin_offsetof(Object016d1b90, motorAngle) == 0xa0 &&

@@ -13,6 +13,7 @@
 #include "tlg_game_object01343880.h"
 #include "tlg_game_object016b9108.h"
 #include "tlg_game_object016b85e0.h"
+#include "tlg_game_object016b7e70.h"
 #include "tlg_game_object016d1b90.h"
 
 /* derived names: the node the classes below follow at +0x40: the first of
@@ -40,11 +41,19 @@ class Leader016c7880 : public Object016b85e0 /* derived name */
 class RdNodeConstraintParameter : public Object016b9108
 {
   public:
-    float DelayActiveTime; /* +0x24 */
-    u32 RdNodeBoneName;    /* +0x28: not traced */
-    u32 TargetBoneName;    /* +0x2c: not traced */
-    unsigned Priority;     /* +0x30: compared unsigned (`jb` at 0x7ad209) */
-    u8 unknown34[0x2c];
+    float DelayActiveTime;           /* +0x24 */
+    u32 RdNodeBoneName;              /* +0x28: not traced */
+    u32 TargetBoneName;              /* +0x2c: not traced */
+    unsigned Priority;               /* +0x30: compared unsigned (`jb` at 0x7ad209) */
+    int ConstraintTarget;            /* +0x34 */
+    int RdNodeFlags;                 /* +0x38 */
+    float DistanceFromReferenceBone; /* +0x3c */
+    u32 ReferenceBoneName;           /* +0x40: not traced */
+    float TransitTime;               /* +0x44 */
+    unsigned FeatureFlags;           /* +0x48: which of the limits below stand (FUN_007a86a0) */
+    float TwistAngleLimits[2];       /* +0x4c: bit 0 */
+    float PlaneAngleLimits[2];       /* +0x54: bit 1 */
+    float ConeHalfAngle;             /* +0x5c: bit 2 */
 };
 
 /* RagdollNodeConstraint: the class whose vtable is at 0x16c7880
@@ -84,7 +93,14 @@ class RagdollNodeConstraint : public Object016b9108
      * node's +0x120, then moved by the mode at +0xcc: 3 by the offset, 2 by
      * the velocity of the first followed node's component times the time,
      * 1 by the node's own the same way */
-    void move(float time, const Vector0077bac0 *offset);
+    void move(float time, const Float4A &offset);
+
+    /* 0x7a7ef0: the node placed; not traced */
+    void FUN_007a7ef0(const Float4A &rotation, const Float4A &position);
+
+    /* 0x7a86a0 (leaf_007a86a0.cpp): when they changed, the limits given to
+     * the ConstraintRagdoll, the parameter's where its flags say so */
+    void FUN_007a86a0();
 
     float transitTime; /* +0x24: "TransitTime" */
     float elapsedTime; /* +0x28: "ElapsedTime" */
@@ -93,7 +109,11 @@ class RagdollNodeConstraint : public Object016b9108
 
   private:
     u8 unknown34[0x4];
-    Ref00503fb0<Object016b85e0> node38;   /* +0x38 */
+
+  protected:
+    Ref00503fb0<Object016b85e0> node38; /* +0x38: "RdNode" */
+
+  private:
     Ref00503fb0<Leader016c7880> leader40; /* +0x40 */
 
   protected:
@@ -101,8 +121,9 @@ class RagdollNodeConstraint : public Object016b9108
      * destructor */
     Ref00503fb0<Object016b85e0> node48;
 
+    Float4A unknown50; /* +0x50: the node's +0x140 when the constraint starts (0x7a9cea) */
+
   private:
-    u8 unknown50[0x10];
     Float4A position60; /* +0x60 */
     u8 unknown70[0x38];
 
@@ -115,10 +136,15 @@ class RagdollNodeConstraint : public Object016b9108
      * puts its body in it at 1 (Constraint::setBody, 0x7a8f4d) */
     Ref00503fb0<Constraint> constraint;
 
+    Object016b7e70 *poseb8; /* +0xb8: derived name; the transforms slot 6 of Object016add18 reads */
+
   private:
-    u8 unknownb8[0x8];
     Ref00503fb0<Object016b9108> heldc0; /* +0xc0 */
-    u8 unknownc8[0x4];
+
+  protected:
+    unsigned jointc8; /* +0xc8: derived name; its transform's index in them */
+
+  private:
     int mode; /* +0xcc: 1, 2 or 3 (FUN_007a88e0) */
     u8 unknownd0[0x8];
 
@@ -126,7 +152,7 @@ class RagdollNodeConstraint : public Object016b9108
     Ref00503fb0<RdNodeConstraintParameter> parameter; /* +0xd8: "RdNodeConstraintParameter" */
 
   private:
-    u8 unknowne0[0x4];
+    int limitsChanged;    /* +0xe0: derived name (FUN_007a86a0 clears it) */
     float twistLimits[2]; /* +0xe4: the ConstraintRagdoll's "twistAngleLimits"; derived name */
 
   protected:
@@ -159,8 +185,7 @@ class RagdollNodeConstraintParent : public RagdollNodeConstraint
 
     virtual ~RagdollNodeConstraintParent();
 
-    /* slots 5 to 7, the base's pure ones, this class's own (bodies not
-     * written) */
+    /* 0x7a9be0, 0x7aa080, 0x7aa0a0 */
     virtual void slot5(Object016b85e0 *character, Object016b85e0 *parent, float elapsed,
                        const Float4A &rotation, const Float4A &position, const Float4A &offset);
     virtual void slot6(const Float4A &rotation, const Float4A &position, float elapsed);
@@ -180,8 +205,7 @@ class RagdollNodeConstraintDirect : public RagdollNodeConstraint
 
     virtual ~RagdollNodeConstraintDirect();
 
-    /* slots 5 to 7, the base's pure ones, this class's own (bodies not
-     * written) */
+    /* 0x7abe50, 0x7ac310, 0x7ac330 */
     virtual void slot5(Object016b85e0 *character, Object016b85e0 *parent, float elapsed,
                        const Float4A &rotation, const Float4A &position, const Float4A &offset);
     virtual void slot6(const Float4A &rotation, const Float4A &position, float elapsed);

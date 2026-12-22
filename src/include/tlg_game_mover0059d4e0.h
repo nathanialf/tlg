@@ -15,6 +15,7 @@
 #include "tlg_game_object016b85e0.h"
 #include "tlg_game_rotation.h"
 #include "tlg_game_stacks00c09610.h"
+#include "tlg_game_record006df470.h"
 #include "tlg_math.h"
 
 struct Second0059d4e0; /* derived name: what a target's array at +0xf0 holds; not traced */
@@ -101,6 +102,10 @@ struct Mover0059d4e0 : Object01343880 {
     Vector0077bac0 velocity; /* +0x130 */
     u8 unknown13c[0x78];
     float unknown1b4; /* +0x1b4 */
+    u8 unknown1b8[0x2370 - 0x1b8];
+    /* +0x2370: a flag, and at +0x2380 the rigid body a constraint of the
+     * registered "RagdollNodeConstraintDirect" ties its node to (0x7abf7e) */
+    Binding006df730 unknown2370;
 };
 
 /* derived names: the node's component of the type at 0x5814e08, as

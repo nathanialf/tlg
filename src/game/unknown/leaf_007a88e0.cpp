@@ -35,7 +35,13 @@ static inline void moveBy(Float4A &position, const Vector0077bac0 &offset) /* de
     setPoint(position, position.x + offset.x, position.y + offset.y, position.z + offset.z);
 }
 
-void RagdollNodeConstraint::move(float time, const Vector0077bac0 *offset)
+/* the same by an offset's x, y and z */
+static inline void moveBy(Float4A &position, const Float4A &offset) /* derived name */
+{
+    setPoint(position, position.x + offset.x, position.y + offset.y, position.z + offset.z);
+}
+
+void RagdollNodeConstraint::move(float time, const Float4A &offset)
 {
     position60 = node38.get()->unknown120;
     if (mode == 1) {
@@ -46,6 +52,6 @@ void RagdollNodeConstraint::move(float time, const Vector0077bac0 *offset)
         RigidBodyExt *mover = bodyOf(followed);
         moveBy(position60, scaled(mover->velocity, time));
     } else if (mode == 3) {
-        moveBy(position60, *offset);
+        moveBy(position60, offset);
     }
 }

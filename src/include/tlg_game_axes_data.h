@@ -16,4 +16,11 @@ static const Float4Data FLOAT4_Y = {0.0f, 1.0f, 0.0f, 0.0f}; /* derived name */
  * +0xa0 and +0xa4 one 8-byte store, 0xcd3a85) */
 static const Float4Data FLOAT4_IDENTITY = {0.0f, 0.0f, 0.0f, 1.0f}; /* derived name */
 
+/* derived names: an axis the other way, its w kept (the ragdoll node
+ * constraints' axes: -0, -0, -1 and a plain 0 stored lane by lane, 0x7a9ed4) */
+inline Float4A operator-(const Float4Data &axis)
+{
+    return Float4A(-axis.x, -axis.y, -axis.z, axis.w);
+}
+
 #endif
