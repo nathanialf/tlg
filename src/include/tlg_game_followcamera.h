@@ -39,7 +39,9 @@ class FollowCamera : public Object016c7d08
     /* FUN_0061c4a0, slot 7: the float at +0xa0 copied to +0x90; the source
      * is not read */
     virtual void slot7(const Source0061aeb0 *source);
-    virtual void slot8(const Source0061aeb0 *source); /* FUN_0061c4b0; not traced */
+    virtual void slot8(const Source0061aeb0 *source);  /* FUN_0061c4b0; not traced */
+    virtual void slot10(const Source0061aeb0 *source); /* FUN_0061ca10; not traced */
+    virtual void slot11(Object016b85e0 *node);         /* 0x1af750: empty */
 
     Ref00503fb0<Object016b9108> unknown60; /* +0x60: released by the destructor */
     u8 unknown68[0x8];

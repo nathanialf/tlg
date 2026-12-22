@@ -1,4 +1,4 @@
-/* src/include/tlg_game_object0139b6b0.h: five arrays of records that each
+/* src/include/tlg_game_object0139b6b0.h: four arrays of records that each
  * hold one counted reference, members of game classes (game region;
  * docs/TARGETS.md). Every name here is derived. Each is the game's growable
  * array (tlg_game_array.h) over a record whose only member with a destructor
@@ -69,21 +69,6 @@ struct Object0135f390 /* derived name */
     Array01343a80<Entry0135f4e0> entries30;
     void *unknown48; /* +0x48 */
 };
-
-/* derived names: an edge of a node, in the node's space: 64 bytes, its two
- * ends (each copied whole, `vmovaps` at 0xff3619 and 0xff3696), its normal and
- * the node, a reference at +0x30 (0x13e9b40: `shl rax, 6; mov r15,
- * [rcx+rax+0x30]`) */
-struct Entry013e9b40 /* derived name */
-{
-    Float4A from;                     /* +0x0 */
-    Float4A to;                       /* +0x10 */
-    Float4A normal;                   /* +0x20 */
-    Ref00503fb0<Object016b9108> node; /* +0x30 */
-    u8 unknown38[0x8];
-};
-
-typedef Array05943280<Entry013e9b40> Object013e9b40; /* derived name */
 
 /* 80 bytes, the reference at +0x48 (0x13e9a00: `lea rcx, [rcx+rcx*4]; shl
  * rcx, 4; mov r15, [rax+rcx+0x48]`). The array at +0x8 of Object013e99e0

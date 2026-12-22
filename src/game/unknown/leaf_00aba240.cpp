@@ -6,6 +6,8 @@
 #include "tlg_game_object016b85e0.h"
 #include "tlg_game_query01345900.h"
 
+extern const Type00503fb0 *D_5814678; /* derived name: CharacterSensorExt's type */
+
 extern Name D_582ab90; /* derived name (func_00abc0a0.cpp) */
 
 /* derived names: what a query hits, seen from here (FUN_00758bb0's): an int

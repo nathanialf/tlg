@@ -27,7 +27,7 @@ void FUN_00611fe0(Cameras057c9390 *self) /* derived name */
         self->unknown2b8 = 0;
         self->animeObj.get()->unknown24 |= 0x80;
         self->animeObj.clear();
-        self->table2f0.FUN_01343090();
+        self->table2f0.clear();
     }
     self->status = 0;
     self->command = 0;

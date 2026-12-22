@@ -8,7 +8,7 @@
 #include "tlg_types.h"
 #include "tlg_game_aimslot00fef530.h"
 #include "tlg_game_joint013eb0a0.h"
-#include "tlg_game_object0139b6b0.h"
+#include "tlg_game_edge013e9b40.h"
 #include "tlg_game_object016d5140.h"
 
 /* derived names: stored by the constructor FUN_00ffe8c0 and by the
@@ -103,6 +103,18 @@ struct Box00ff2bf0 { /* derived name */
     {
         add(high.x + x, high.y + y, high.z + z);
         add(low.x - x, low.y - y, low.z - z);
+    }
+
+    /* the box a node's state gives about the node lies outside this one: the
+     * node's lanes are read at the node's own address (0xff31f6), not through
+     * the reference to its position its caller names before (0xff3295) */
+    bool misses(const Object016b85e0 &node, const State00ff5660 &state) const /* derived name */
+    {
+        return node.unknown120.x + state.low.x > high.x ||
+               node.unknown120.z + state.high.z < low.z ||
+               node.unknown120.z + state.low.z > high.z ||
+               node.unknown120.y + state.high.y < low.y ||
+               node.unknown120.x + state.high.x < low.x || node.unknown120.y + state.low.y > high.y;
     }
 
     Float4 low;

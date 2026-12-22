@@ -75,8 +75,9 @@ void FUN_00c6a6f0(Object00c6a6f0 *object)
     object->unknown8060.clear();
     if (object->table.count) {
         for (unsigned long i = 0; i < 0x80; ++i) {
-            for (Entry01343090 *entry = object->table.buckets[i]; entry; entry = entry->next) {
-                Link00c6a6f0 *link = static_cast<Link00c6a6f0 *>(entry->unknown10);
+            for (Table01343090::Entry *entry = object->table.buckets[i]; entry;
+                 entry = entry->next) {
+                Link00c6a6f0 *link = static_cast<Link00c6a6f0 *>(entry->value);
                 while (link) {
                     Link00c6a6f0 *next = link->next;
                     delete link;
@@ -84,7 +85,7 @@ void FUN_00c6a6f0(Object00c6a6f0 *object)
                 }
             }
         }
-        object->table.FUN_01343090();
+        object->table.clear();
     }
     object->unknown8498.clear();
     object->unknown84b0.clear();

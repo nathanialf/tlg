@@ -17,13 +17,13 @@ typedef Array05943280<Ref00503fb0<Object016b9108>> List00c1c0e0; /* derived name
 Table00c1c0e0::~Table00c1c0e0()
 {
     for (unsigned long i = 0; i < 0x80; ++i) {
-        for (Entry01343090 *entry = buckets[i]; entry; entry = entry->next) {
-            List00c1c0e0 *list = static_cast<List00c1c0e0 *>(entry->unknown10);
+        for (Entry *entry = buckets[i]; entry; entry = entry->next) {
+            List00c1c0e0 *list = static_cast<List00c1c0e0 *>(entry->value);
             if (list) {
                 list->removeAll();
                 delete list;
             }
         }
     }
-    FUN_01343090();
+    clear();
 }

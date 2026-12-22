@@ -591,7 +591,7 @@ void FUN_00fef530(Object01260be0 *self, Object016d5140 *fade, void *, int joint)
     const Float4 direction(toward.x * scale, toward.y * scale, toward.z * scale, toward.w);
     const AxisValue01353470 up = axisX(pose.unknown10.xyzw);
     look(rotation, up, direction, 16);
-    self->joints->joints[joint].rotation =
+    self->joints->joints[joint].rotation.xyzw =
         product(Float4A(-reference.rotation.x, -reference.rotation.y, -reference.rotation.z,
                         reference.rotation.w),
                 rotation);
@@ -628,7 +628,7 @@ int FUN_00ff40a0(Object01260be0 *self, JointPose00fef530 *poses, Object016d5140 
                  joint);
     JointFrame013eb0a0 parent;
     FUN_00fed480(&parent, fade, &goal);
-    Vector4Loop &rotation = poses[joint].rotation;
+    Float4A &rotation = poses[joint].rotation.xyzw;
     const Float4A unit(VECTOR_W);
     rotation.set(unit.x, unit.y, unit.z, unit.w);
     const Float4 front = frontAxis(root.rotation);
@@ -705,7 +705,7 @@ void FUN_00ff4510(Object01260be0 *self, Object016d5140 *fade, void *, int joint)
     const AxisValue01353470 up = axisY(root.rotation);
     const Float4A down(-up.x, -up.y, -up.z, up.w);
     look(rotation, down, front, 1);
-    self->joints->joints[joint].rotation =
+    self->joints->joints[joint].rotation.xyzw =
         product(Float4A(-reference.x, -reference.y, -reference.z, reference.w), rotation);
 }
 
@@ -769,47 +769,6 @@ static inline Float4 pointLanesInto(const Frame016c1128 &frame, const Float4A &p
     return Float4(moved[0], moved[1], moved[2], moved[3]);
 }
 
-/* derived name: look (tlg_game_aimslot00fef530.h) into a rotation that is a
- * class without an array (its slot is far from the guard, 0xff3eae: rbp-0x150,
- * where the quaternion read from the matrix is at -0xb0) */
-static inline void look(Float4A &rotation, const Float4A &up, const Float4 &toward, int axes)
-{
-    Matrix010c25d0 matrix;
-    if (FUN_00f52470(&matrix, &up, 0.0f, 0.0f, 0.0f, toward.x, toward.y, toward.z, axes)) {
-        Vector4Loop turn;
-        matrix.getRotation(turn);
-        _mm_store_ps(&rotation.x, turn.vector());
-    } else {
-        const Float4A unit(VECTOR_W);
-        rotation.set(unit.x, unit.y, unit.z, unit.w);
-    }
-}
-
-/* derived names: a direction turned out of a frame and a point taken out of
- * it, each copied as four plain floats whole (`vmovups` at 0xff3b9a, 0xff3be2
- * and 0xff3c6f) */
-static inline Float4 turnedWhole(const Frame016c1128 &frame, const Float4Data &direction)
-{
-    Float4A turned;
-    turned.data() = direction;
-    FUN_0134b990(&frame.unknown10.xyzw, &turned);
-    return Float4(turned);
-}
-
-static inline Float4 placedWhole(const Frame016c1128 &frame, const Float4Data &point)
-{
-    Float4A moved;
-    moved.data() = point;
-    FUN_0134b990(&frame.unknown10.xyzw, &moved);
-    const float x = moved.x + frame.unknown0.x;
-    const float y = moved.y + frame.unknown0.y;
-    const float z = moved.z + frame.unknown0.z;
-    moved.x = x;
-    moved.y = y;
-    moved.z = z;
-    return Float4(moved);
-}
-
 /* derived name: a point's distance from another, squared */
 static inline float distanceSquared(const Float4A &a, const Float4 &b)
 {
@@ -827,11 +786,11 @@ static inline float distanceSquared(const Float4A &a, const Float4 &b)
  * space and sorted by x, by z when they span little; the hand takes one end
  * of the row, turned to look along the edge. With no edge the target entry's
  * own frame is taken. */
-// NONMATCHING: 4980 bytes for 5293, 865 of 997 instructions aligned with registers and slots masked
-// (round 2224D). Left: (1) the edge's direction: the node's position cancels here
-// ((p + from) - (p + to)); the base keeps both sums, `to`'s stored back into its slot (0xff3c48);
-// (2) the array's growth stands twice in the base (0xff34f2, 0xff379e), the two arms' registers
-// differing; here the two are merged after allocation.
+// NONMATCHING: 5044 bytes for 5293, 950 instructions for 997, 916 aligned with registers and slots
+// masked (round 2226D). The frame and every slot's place are the base's. Left, the allocator's places
+// alone: the fade kept in r14 (the base spills it at the entry, 0xff2c0e), the scan's end spilled in
+// place of the counter (0xff3167), the taken index kept (spilled at 0xff3a99); the two pushes' halves
+// then get the same registers and their growth is merged (0xff34c1 to 0xff3691, twice in the base).
 void Object00ff18f0::slot5(Object016d5140 *fade) /* derived name */
 {
     if (reference->node && reference->asked1e8) {
@@ -858,11 +817,11 @@ void Object00ff18f0::slot5(Object016d5140 *fade) /* derived name */
         found.reserve(4);
         const Frame016c1128 pose(posedEntry(fade, entries.indices[i]).unknown50);
         unsigned first = 0;
-        unsigned last = edges.size() - 1;
+        unsigned final = edges.size() - 1;
         int only = 0;
         if (weights.weights[i] > 0.99999f && kept[i] != -1) {
             first = kept[i];
-            last = kept[i];
+            final = kept[i];
             only = 1;
         }
         Box00ff2bf0 box;
@@ -870,8 +829,8 @@ void Object00ff18f0::slot5(Object016d5140 *fade) /* derived name */
         box.grow(0.2f, 0.1f, 0.2f);
         box.grow(0.2f, 0.1f, 0.2f);
         kept[i] = -1;
-        for (unsigned k = first; k < last + 1; ++k) {
-            Object016b85e0 *node = static_cast<Object016b85e0 *>(edges.at(k).node.get());
+        for (unsigned k = first; k < final + 1; ++k) {
+            Object016b85e0 *node = edges.at(k).node.get();
             if (!node)
                 continue;
             Component00ff5660 *component =
@@ -881,89 +840,86 @@ void Object00ff18f0::slot5(Object016d5140 *fade) /* derived name */
             const State00ff5660 *state = component->state68;
             if (!state)
                 continue;
-            if (unknown90 != 2 && (node->unknown120.x + state->low.x > box.high.x ||
-                                   node->unknown120.z + state->high.z < box.low.z ||
-                                   node->unknown120.z + state->low.z > box.high.z ||
-                                   node->unknown120.y + state->high.y < box.low.y ||
-                                   node->unknown120.x + state->high.x < box.low.x ||
-                                   node->unknown120.y + state->low.y > box.high.y))
+            const Float4A &position = node->unknown120;
+            if (unknown90 != 2 && box.misses(*node, *state))
                 continue;
-            const Frame016c1128 place(node->unknown120, node->unknown140);
-            const Entry013e9b40 &edge = edges.at(k);
+            const Frame016c1128 place(position, node->unknown140);
+            const Contact00ff5660 &edge = edges.at(k).contact;
+            const Float4A &from = edge.from;
+            const Float4A &to = edge.to;
             const Float4 point = pointLanesInto(place, pose.unknown0);
             /* the plane is across VECTOR_Y; the place's own y axis is made and not read
              * (0xff3381) */
             axisY(place.unknown10.xyzw);
             Float4A cut(0.0f, 0.0f, 0.0f, 0.0f);
             const Float4 normal(VECTOR_Y);
-            if (FUN_01003810(cut, point.x, point.y, point.z, normal.x, normal.y, normal.z,
-                             edge.from, edge.to)) {
+            if (FUN_01003810(cut, point.x, point.y, point.z, normal.x, normal.y, normal.z, from,
+                             to)) {
                 const AxisValue01353470 crossing = pointInto(frame, placed(place, cut));
                 found.push(SortEntry00ff2bf0(
                     Vector4Loop(crossing.x, crossing.y, crossing.z, crossing.w), k));
             } else if (only) {
-                if (distanceSquared(edge.from, point) < distanceSquared(edge.to, point))
-                    cut = edge.from;
+                if (distanceSquared(from, point) < distanceSquared(to, point))
+                    cut = from;
                 else
-                    cut = edge.to;
+                    cut = to;
                 const AxisValue01353470 end = pointInto(frame, placed(place, cut));
                 found.push(SortEntry00ff2bf0(Vector4Loop(end.x, end.y, end.z, end.w), k));
             }
         }
-        if (!found.size()) {
-            joints->joints[i] = underRotation(offsetFrom(pose, held.unknown0), held.unknown10);
-            continue;
-        }
-        std::sort(found.begin(), found.end(),
-                  [](const SortEntry00ff2bf0 &a, const SortEntry00ff2bf0 &b) {
-                      return a.first.v[0] < b.first.v[0];
-                  });
-        Float4 taken;
-        int index;
-        if (found.at(found.size() - 1).first.v[0] - found.at(0).first.v[0] < 0.05f) {
+        if (found.size()) {
             std::sort(found.begin(), found.end(),
                       [](const SortEntry00ff2bf0 &a, const SortEntry00ff2bf0 &b) {
-                          return a.first.v[2] < b.first.v[2];
+                          return a.first.v[0] < b.first.v[0];
                       });
-            taken = found.at(0).first;
-            index = found.at(0).second;
-        } else if (i) {
-            taken = found.at(found.size() - 1).first;
-            index = found.at(found.size() - 1).second;
+            /* the second hand takes the row's last crossing, unless the row is
+         * sorted again (0xff3906 joins the first's arm, 0xff3a70) */
+            bool last = i != 0;
+            if (found.at(found.size() - 1).first.v[0] - found.at(0).first.v[0] < 0.05f) {
+                std::sort(found.begin(), found.end(),
+                          [](const SortEntry00ff2bf0 &a, const SortEntry00ff2bf0 &b) {
+                              return a.first.v[2] < b.first.v[2];
+                          });
+                last = false;
+            }
+            /* a copy of the entry in each arm: the index's address is joined as each
+         * of the four lanes' is (0xff3a69, 0xff3a7c) */
+            const SortEntry00ff2bf0 taken = last ? SortEntry00ff2bf0(found.at(found.size() - 1))
+                                                 : SortEntry00ff2bf0(found.at(0));
+            const int index = taken.second;
+            const Float4 world = placed(frame.unknown0, frame.unknown10.xyzw, Float4(taken.first));
+            joints->joints[i].position = pointInto(held, Float4A(world));
+            const Entry013e9b40 &edge = edges.at(index);
+            const Object016b85e0 *node = edge.node.get();
+            const Frame016c1128 place(node->unknown120, node->unknown140);
+            const Contact00ff5660 reached =
+                contactOutOf(place.unknown0, place.unknown10, edge.contact);
+            Float4A rotation;
+            _mm_store_ps(&rotation.x, VECTOR_W.v);
+            const Float4 along(reached.from.x - reached.to.x, reached.from.y - reached.to.y,
+                               reached.from.z - reached.to.z, reached.from.w);
+            const float lengthSquared = along.x * along.x + along.y * along.y + along.z * along.z;
+            const float scale =
+                lengthSquared - VECTOR_EPSILON_SQ_VALUE > 0.0f ? 1.0f / sqrtf(lengthSquared) : 0.0f;
+            const Float4 direction(along.x * scale, along.y * scale, along.z * scale, along.w);
+            const AxisValue01353470 front = axisZ(frame.unknown10.xyzw);
+            look(rotation, front, direction, 1);
+            AxisValue01353470 facing = axisZ(rotation);
+            const AxisValue01353470 side = axisX(frame.unknown10.xyzw);
+            const float dot = facing.x * side.x + facing.y * side.y + facing.z * side.z;
+            if ((i == 0 && dot > 0.0f) || (i == 1 && dot < 0.0f))
+                facing = Float4A(-facing.x, -facing.y, -facing.z, facing.w);
+            Object0020d4b0 turn;
+            const AxisValue01353470 up = axisY(pose.unknown10.xyzw);
+            FUN_00208b90(&turn, up.x, up.y, up.z, facing.x, facing.y, facing.z);
+            joints->joints[i].rotation.xyzw =
+                product(product(Float4A(-held.unknown10.xyzw.x, -held.unknown10.xyzw.y,
+                                        -held.unknown10.xyzw.z, held.unknown10.xyzw.w),
+                                turn.rotation),
+                        pose.unknown10.xyzw);
+            kept[i] = index;
         } else {
-            taken = found.at(0).first;
-            index = found.at(0).second;
+            joints->joints[i] = underRotation(offsetFrom(pose, held.unknown0), held.unknown10);
         }
-        const Float4 world = placed(frame.unknown0, frame.unknown10.xyzw, taken);
-        const AxisValue01353470 position = pointInto(held, Float4A(world));
-        joints->joints[i].position.set(position.x, position.y, position.z, position.w);
-        const Entry013e9b40 &edge = edges.at(index);
-        const Object016b85e0 *node = static_cast<const Object016b85e0 *>(edge.node.get());
-        const Frame016c1128 place(node->unknown120, node->unknown140);
-        const Float4 from = placedWhole(place, edge.from);
-        const Float4 to = placedWhole(place, edge.to);
-        turnedWhole(place, edge.normal);
-        Float4A rotation;
-        _mm_store_ps(&rotation.x, VECTOR_W.v);
-        const Float4 along(from.x - to.x, from.y - to.y, from.z - to.z, from.w);
-        const float lengthSquared = along.x * along.x + along.y * along.y + along.z * along.z;
-        const float scale =
-            lengthSquared - VECTOR_EPSILON_SQ_VALUE > 0.0f ? 1.0f / sqrtf(lengthSquared) : 0.0f;
-        const Float4 direction(along.x * scale, along.y * scale, along.z * scale, along.w);
-        const AxisValue01353470 front = axisZ(frame.unknown10.xyzw);
-        look(rotation, front, direction, 1);
-        AxisValue01353470 facing = axisZ(rotation);
-        const AxisValue01353470 side = axisX(frame.unknown10.xyzw);
-        const float dot = facing.x * side.x + facing.y * side.y + facing.z * side.z;
-        if ((i == 0 && dot > 0.0f) || (i == 1 && dot < 0.0f))
-            facing = Float4A(-facing.x, -facing.y, -facing.z, facing.w);
-        const AxisValue01353470 up = axisY(pose.unknown10.xyzw);
-        const Object0020d4b0 turn(up.x, up.y, up.z, facing.x, facing.y, facing.z);
-        joints->joints[i].rotation =
-            product(product(Float4A(-held.unknown10.xyzw.x, -held.unknown10.xyzw.y,
-                                    -held.unknown10.xyzw.z, held.unknown10.xyzw.w),
-                            turn.rotation),
-                    pose.unknown10.xyzw);
-        kept[i] = index;
     }
 }

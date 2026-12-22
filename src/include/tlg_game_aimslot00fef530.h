@@ -8,6 +8,7 @@
 #define TLG_GAME_AIMSLOT00FEF530_H
 
 #include "tlg_game_axis01353470.h"
+#include "tlg_game_contact00ff5660.h"
 #include "tlg_game_joint013eb0a0.h"
 #include "tlg_game_matrix010c25d0.h"
 #include "tlg_game_object016b85e0.h"
@@ -37,19 +38,19 @@ struct JointPose00fef530 { /* derived name */
     JointPose00fef530 &operator=(const JointFrame013eb0a0 &frame)
     {
         position = frame.position;
-        rotation = frame.rotation;
+        rotation.xyzw = frame.rotation;
         return *this;
     }
 
     JointPose00fef530 &operator=(const Frame016c1128 &frame)
     {
         position = frame.unknown0;
-        rotation = frame.unknown10.xyzw;
+        rotation = frame.unknown10;
         return *this;
     }
 
-    Float4A position;     /* +0x0 */
-    Vector4Loop rotation; /* +0x10 */
+    Float4A position;  /* +0x0 */
+    Rotation rotation; /* +0x10: copied whole, as the position (0xff3a1e, 0xff3a38) */
 };
 
 /* derived names: the joints placed, after a head of 32 bytes */
@@ -78,21 +79,6 @@ class Asked00ff5660 /* derived name */
     virtual void slot6();
     virtual void slot7();
     virtual Answer00ff2bf0 *slot8(Object016b85e0 *node, int first, int second); /* derived name */
-};
-
-/* derived names: where a hand meets a node: the two ends and the normal, in
- * the node's space once the slots keep it */
-struct Contact00ff5660 { /* derived name */
-    Float4A from;        /* +0x0 */
-    Float4A to;          /* +0x10 */
-    Float4A normal;      /* +0x20 */
-
-    void set(const AxisValue01353470 &from_, const AxisValue01353470 &to_, const Float4A &normal_)
-    {
-        from.set(from_.x, from_.y, from_.z, from_.w);
-        to.set(to_.x, to_.y, to_.z, to_.w);
-        normal = normal_;
-    }
 };
 
 /* derived names: the state of a node that can be held: a box about the node's
@@ -191,6 +177,11 @@ static inline Float4A directionInto(const Frame016c1128 &frame, const Float4A &d
     return Float4A(moved[0], moved[1], moved[2], moved[3]);
 }
 
+/* derived name: a contact taken out of a node's space, the node's position and
+ * rotation given (contact00ff5660.cpp) */
+Contact00ff5660 contactOutOf(const Float4A &position, const Rotation &rotation,
+                             const Contact00ff5660 &contact);
+
 /* derived name: the product of two rotations (FUN_013439c0) by value, as
  * tlg_game_rotation.h's: the value returned is a class without an array (its
  * slot is among the frame's last, 0xff4941, not beside the guard where the
@@ -209,6 +200,22 @@ static inline void look(Vector4Loop &rotation, const Float4A &up, const Float4 &
     Matrix010c25d0 matrix;
     if (FUN_00f52470(&matrix, &up, 0.0f, 0.0f, 0.0f, toward.x, toward.y, toward.z, axes)) {
         matrix.getRotation(rotation);
+    } else {
+        const Float4A unit(VECTOR_W);
+        rotation.set(unit.x, unit.y, unit.z, unit.w);
+    }
+}
+
+/* derived name: look into a rotation that is a class without an array (its
+ * slot is far from the guard, 0xff3eae: rbp-0x150, where the quaternion read
+ * from the matrix is at -0xb0; a joint's own, 0xff4425 and 0xff442d) */
+static inline void look(Float4A &rotation, const Float4A &up, const Float4 &toward, int axes)
+{
+    Matrix010c25d0 matrix;
+    if (FUN_00f52470(&matrix, &up, 0.0f, 0.0f, 0.0f, toward.x, toward.y, toward.z, axes)) {
+        Vector4Loop turn;
+        matrix.getRotation(turn);
+        _mm_store_ps(&rotation.x, turn.vector());
     } else {
         const Float4A unit(VECTOR_W);
         rotation.set(unit.x, unit.y, unit.z, unit.w);

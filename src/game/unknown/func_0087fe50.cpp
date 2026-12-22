@@ -21,6 +21,24 @@ static inline Object016cc298 *creditOf(const Ref00503fb0<Object016b9108> &refere
     return static_cast<Object016cc298 *>(reference.get());
 }
 
+/* derived name: the demo's root a name names, when this thread may use it and
+ * it is of the type or of one derived from it, as findNamed (tlg_game_node.h)
+ * finds it; handed back as the walk does, the root class: state 100 only asks
+ * whether it is there, state 200 casts it. The two functions' four searches
+ * show it (0x8858d4, 0x885e77, 0x886394, 0x886937). With findNamed, which
+ * casts the walk's result back itself, state 100's two searches take other
+ * registers (r13 and r15 exchanged, 10 instructions each): the cast leaves
+ * the walk's exit a block of its own there */
+static inline Object016b9108 *demoRootNamed(const Name &name, const Type00503fb0 *type)
+{
+    if (type) {
+        Object016ae1c0 *object = static_cast<Object016ae1c0 *>(D_17ac870[name.index].record18);
+        if (object && ((object->flags16 & 4) || D_16dc098))
+            return kindOf(object, type);
+    }
+    return 0;
+}
+
 /* derived name: the first user datum of the state the entry's panel plays,
  * the empty name for none */
 static inline Name playingData(const Object016cc378 &entry)
@@ -107,11 +125,6 @@ void FUN_00882c10(Object016af2d8 *self, int mode, bool reset)
  * the demo's root is loaded; 200, the entries whose state is the demo's and
  * whose time has come told to start, once each ("ready", then "reqStart").
  * When asked (+0x214) the group's entries are given back. */
-// NONMATCHING: 2723 bytes for 2748 in a mini with FUN_008799e0's draft (round 2132S, 3 compiles);
-// every block is the base's. Left, all in the copying loop: the base reads the list's block again at
-// each entry (0x885d4e) and the temporary reference again behind its raise alone (0x885d98), not after
-// the call. Round 2134S: with the raise an ordered add (raiseReference, one compile) the block is read
-// again as in the base, the temporary is not
 bool FUN_00885840(Object016af2d8 *self) /* derived name */
 {
     for (;;) {
@@ -147,16 +160,15 @@ bool FUN_00885840(Object016af2d8 *self) /* derived name */
             continue;
         }
         case 100:
-            if (findNamed<Object016ae1c0>(Name("game/stages/s01_OpeningA/demo/opA_010"),
-                                          D_58199f8)) {
+            if (demoRootNamed(Name("game/stages/s01_OpeningA/demo/opA_010"), D_58199f8)) {
                 self->groupa0.state = 200;
                 self->groupa0.unknown4 = 0;
                 continue;
             }
             break;
         case 200:
-            if (Object016ae1c0 *demo = findNamed<Object016ae1c0>(
-                    Name("game/stages/s01_OpeningA/demo/opA_010"), D_58199f8)) {
+            if (Object016ae1c0 *demo = static_cast<Object016ae1c0 *>(
+                    demoRootNamed(Name("game/stages/s01_OpeningA/demo/opA_010"), D_58199f8))) {
                 for (Entry01372960 &entry : self->groupa0.entries) {
                     if (entry.credit.stateName == demo->stateName() &&
                         entry.credit.playTime <= demo->time3c0) {
@@ -184,7 +196,6 @@ bool FUN_00885840(Object016af2d8 *self) /* derived name */
  * the demo's root is loaded; 200, the entries whose state is the demo's and
  * whose time has come told to start, once each ("ready", then "reqStart").
  * When asked (+0x214) the group's entries are given back. */
-// NONMATCHING: as FUN_00885840
 bool FUN_00886300(Object016af2d8 *self) /* derived name */
 {
     for (;;) {
@@ -220,16 +231,15 @@ bool FUN_00886300(Object016af2d8 *self) /* derived name */
             continue;
         }
         case 100:
-            if (findNamed<Object016ae1c0>(Name("game/stages/s18_EndingE/demo/ed_E_010"),
-                                          D_58199f8)) {
+            if (demoRootNamed(Name("game/stages/s18_EndingE/demo/ed_E_010"), D_58199f8)) {
                 self->groupc0.state = 200;
                 self->groupc0.unknown4 = 0;
                 continue;
             }
             break;
         case 200:
-            if (Object016ae1c0 *demo = findNamed<Object016ae1c0>(
-                    Name("game/stages/s18_EndingE/demo/ed_E_010"), D_58199f8)) {
+            if (Object016ae1c0 *demo = static_cast<Object016ae1c0 *>(
+                    demoRootNamed(Name("game/stages/s18_EndingE/demo/ed_E_010"), D_58199f8))) {
                 for (Entry01372960 &entry : self->groupc0.entries) {
                     if (entry.credit.stateName == demo->stateName() &&
                         entry.credit.playTime <= demo->time3c0) {

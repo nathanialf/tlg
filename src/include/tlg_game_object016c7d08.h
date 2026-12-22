@@ -51,7 +51,11 @@ struct Cameras057c9390 { /* derived name */
     /* +0x98: a scene node; a camera that is terminated takes the node's
      * component of the type D_581b510 points to out of it (FUN_00635fb0) */
     Object016b85e0 *node98;
-    u8 unknowna0[0xf4];
+    u8 unknowna0[0xe0];
+    /* +0x180: while it is above 0 the GameCamera's debug drawing traces the
+     * rod's root (0x63a952); not traced */
+    float unknown180;
+    u8 unknown184[0x10];
     u32 status;  /* +0x194: registered */
     u32 command; /* +0x198: registered */
     u8 unknown19c[0x4];
@@ -166,6 +170,15 @@ class Object016c7d08 : public Object016b9108 /* derived name */
     virtual void slot7(const Source0061aeb0 *source) = 0; /* derived name */
     virtual void slot8(const Source0061aeb0 *source) = 0; /* derived name */
     virtual void slot9(const Source0061aeb0 *source);     /* derived name; 0xafd800 */
+
+    /* slots 10 to 12 (its words at 0x16c7d68 to 0x16c7d78: 0, 0 and the
+     * empty 0x1af750): slot 10 given the source too (FixCamera's
+     * FUN_0061bd60), slot 11 the manager's node at +0x98 (0x612de2), slot 12
+     * nothing: the manager's update calls it on each camera (0x6100d6),
+     * GameCamera's the debug drawing */
+    virtual void slot10(const Source0061aeb0 *source) = 0; /* derived name */
+    virtual void slot11(Object016b85e0 *node) = 0;         /* derived name */
+    virtual void slot12();                                 /* derived name; 0x1af750: empty */
 
     /* 0xafded0: where the count is positive, that many members (each
      * constructed, then reset) and as many records, each record's int at

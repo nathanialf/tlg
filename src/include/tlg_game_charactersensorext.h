@@ -1,32 +1,90 @@
 /* src/include/tlg_game_charactersensorext.h: the component class whose type
  * registers as "CharacterSensorExt" (game region; docs/TARGETS.md). The
- * class name is the registration's string; every other name here is
- * derived. */
+ * class name and the names without an offset are the registration's
+ * strings; every other name here is derived. */
 #ifndef TLG_GAME_CHARACTERSENSOREXT_H
 #define TLG_GAME_CHARACTERSENSOREXT_H
 
-#include "tlg_game_array.h"
 #include "tlg_game_name.h"
-#include "tlg_game_node.h"
+#include "tlg_game_nametable.h"
+#include "tlg_game_object0136a700.h"
+#include "tlg_game_object013d35e0.h"
+#include "tlg_game_object016c7810.h"
 
-/* the class of the type D_5814678 points to: FUN_0069d690 registers it
- * (0x6d2a43: the name "CharacterSensorExt", the parent "SensorExt", the
- * size 0x5500). Two arrays, the names at +0x14e0 indexing the one at
- * +0x14c8 */
-struct CharacterSensorExt : Object01343880 {
+/* derived names: the state the class below holds twice, 0x2920 bytes, not
+ * polymorphic: its complete destructor is 0x1362e30 (its row named for it,
+ * D15; called only from the class's destructor, `lea rdi, [r13+0x2be0];
+ * call 0x1362e30` first and `lea rdi, [r13+0x50]` last). Not written; of its
+ * fields only the part FUN_0136a700 resets is typed. */
+class Member01362e30 /* derived name */
+{
+  public:
+    ~Member01362e30();
+
     /* whether the name is one of the names, at an index the other array
      * reaches (0xaba7f2; the same test at 0xaba3d6 and 0xabab1e) */
     bool holds(const Name &name) const /* derived name */
     {
-        const int index = names.indexOf(name);
-        return index >= 0 && unknown14c8.size() > unsigned(index);
+        const int index = move.names550.indexOf(name);
+        return index >= 0 && move.held538.size() > unsigned(index);
     }
 
-    u8 unknown34[0x1490];
-    Array05943280<int> unknown14c8; /* +0x14c8 */
-    Array05943280<Name> names;      /* +0x14e0 */
+  private:
+    u8 unknown0[0xf40];
+    Object0136a700 move; /* +0xf40: its arrays at +0x14c8 and +0x14e0 of the class below */
+    u8 unknown14a8[0x1478];
 };
 
-extern const Type00503fb0 *D_5814678; /* derived name: CharacterSensorExt's type */
+static_assert(sizeof(Member01362e30) == 0x2920, "the second state ends the object");
+
+/* derived names: an entry of the two tables of the class below: a Name at
+ * +0x4 (released when the table is emptied), the next entry at +0x10; the
+ * rest is not traced */
+struct Entry016ac670 { /* derived name */
+    u32 hash;          /* +0x0 */
+    Name name4;        /* +0x4 */
+    u8 unknown8[0x8];
+    Entry016ac670 *next; /* +0x10 */
+};
+
+/* derived names: the kind of pool the class below refers to; nothing of it
+ * is traced but its base */
+class Pool016ac670 : public Object016a76f8 /* derived name */
+{
+};
+
+/* the class of the type D_5814678 points to: FUN_0069d690 registers it
+ * (0x6d2a43: the name "CharacterSensorExt", the parent "SensorExt", the
+ * size 0x5500, which its creator FUN_0069d530 allocates). Its vtable is at
+ * 0x16ac670 (config/vtables.derived.base.txt, stored by FUN_006d2bf0 and
+ * FUN_006d5ba0). SensorExt is Object016c78d0 (its destructor ends with a
+ * jump to that class's, FUN_007b1d50); the state at +0x50 is a second base:
+ * the constructor stores this class's vptr (0x6d4388) after that state is
+ * built and before the one at +0x2be0, a member. The other members are
+ * typed from the destructor (FUN_006d5ba0, leaf_006d5ba0.cpp, the class's
+ * key function): a pool closed and let go first, its reference at +0x2978,
+ * and two tables of 32 buckets at +0x29a0 and +0x2ac0. FUN_006d5ee0, slot 1,
+ * is the deleting destructor. */
+class CharacterSensorExt : public Object016c78d0, public Member01362e30
+{
+  public:
+    CharacterSensorExt(const Name &name); /* 0x6d2bf0, its row named after it (D15) */
+    virtual ~CharacterSensorExt();
+
+    virtual void slot9();            /* derived name; 0x6d5f00 */
+    virtual void slot10();           /* derived name; 0x6d62b0: not traced */
+    virtual void slot11(float rate); /* derived name; 0x6d9db0: not traced */
+
+  private:
+    int characterSensorFlags;               /* +0x2970: "CharacterSensorFlags" */
+    int debugPrimFlags;                     /* +0x2974: "DebugPrimFlags" */
+    PoolRef01343090<Pool016ac670> pool2978; /* +0x2978 */
+    u8 unknown2980[0x20];
+    NameTable<Entry016ac670, 32> table29a0; /* +0x29a0 */
+    NameTable<Entry016ac670, 32> table2ac0; /* +0x2ac0 */
+    Member01362e30 member2be0;              /* +0x2be0 */
+};
+
+static_assert(sizeof(CharacterSensorExt) == 0x5500, "registered with 0x5500 bytes");
 
 #endif

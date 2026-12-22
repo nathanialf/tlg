@@ -31,8 +31,9 @@ struct Object057c9390 { /* derived name */
 
 extern Object057c9390 *D_57c9390;
 
-extern Type00503fb0 *D_57cb390; /* derived name: Ai2VolumeObject's type */
-extern Type00503fb0 *D_5939080; /* derived name: the node's type */
+extern const Type00503fb0 *D_5814678; /* derived name: CharacterSensorExt's type */
+extern Type00503fb0 *D_57cb390;       /* derived name: Ai2VolumeObject's type */
+extern Type00503fb0 *D_5939080;       /* derived name: the node's type */
 
 /* derived name: the button each of the listed names is used with
  * (findListedName's place), a row for each setting */

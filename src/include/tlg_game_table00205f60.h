@@ -197,9 +197,9 @@ template <class T, unsigned N> class Table00205f60
     /* +0x8: walked by the tables' users too (FUN_00c52070 lists every
      * command, 0xc52180; FUN_0063a7c0 every trace, 0x63aa10) */
     Entry *buckets[N];
+    u32 count; /* tested by a user before its walk (FUN_00c6a6f0) */
 
   private:
-    u32 count;
     Pool00205f60<Entry, N> pool;
 };
 

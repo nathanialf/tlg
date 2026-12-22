@@ -344,7 +344,7 @@ void FUN_0125bc00(Object01260be0 *self, Object016d5140 *fade, void *, int joint)
     const Float4 direction(toward.x * scale, toward.y * scale, toward.z * scale, toward.w);
     const AxisValue01353470 up = axisX(pose.unknown10.xyzw);
     look(rotation, up, direction, 16);
-    self->joints->joints[joint].rotation =
+    self->joints->joints[joint].rotation.xyzw =
         product(Float4A(-reference.rotation.x, -reference.rotation.y, -reference.rotation.z,
                         reference.rotation.w),
                 rotation);
@@ -381,7 +381,7 @@ int FUN_01260770(Object01260be0 *self, JointPose00fef530 *poses, Object016d5140 
                  joint);
     JointFrame013eb0a0 parent;
     FUN_01259b50(&parent, fade, &goal);
-    Vector4Loop &rotation = poses[joint].rotation;
+    Float4A &rotation = poses[joint].rotation.xyzw;
     const Float4A unit(VECTOR_W);
     rotation.set(unit.x, unit.y, unit.z, unit.w);
     const Float4 front = frontAxis(root.rotation);
@@ -458,7 +458,7 @@ void FUN_01260be0(Object01260be0 *self, Object016d5140 *fade, void *, int joint)
     const AxisValue01353470 up = axisY(root.rotation);
     const Float4A down(-up.x, -up.y, -up.z, up.w);
     look(rotation, down, front, 1);
-    self->joints->joints[joint].rotation =
+    self->joints->joints[joint].rotation.xyzw =
         product(Float4A(-reference.x, -reference.y, -reference.z, reference.w), rotation);
 }
 

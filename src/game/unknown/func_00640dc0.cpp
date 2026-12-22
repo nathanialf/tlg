@@ -11,8 +11,10 @@
 #include "tlg_game_name.h"
 #include "tlg_game_nametable.h"
 #include "tlg_game_node.h"
+#include "tlg_game_object013b3a80.h"
 #include "tlg_game_object016b85e0.h"
 #include "tlg_game_object016cb3b0.h"
+#include "tlg_game_record00204260.h"
 #include "tlg_libc.h"
 #include "tlg_game_vector.h"
 #include "tlg_hks.h"
@@ -507,7 +509,7 @@ Body0067ee80 *FUN_0067ee80(const Seeker0067ee80 *self, const int *kind)
 GameCamera::GameCamera(const Name &name)
     : Object016c7d08(name, 0), name68("Default", false), unknown2184(0), unknown21c0(0),
       forceClip(0), funcFlags(231), cancelFlags(0), dispFlags(3), sphereDispFlags(0),
-      unknown2230(0), unknown2234(0), unknown22a0(0), unknown22b0(), unknown22f0(),
+      unknown2230(0.0f), unknown2234(0), unknown22a0(0), unknown22b0(), unknown22f0(),
       approachHeadRatio(0.0f), unknown2340(), unknown2390(VECTOR_W), unknown23a0(VECTOR_W),
       unknown23b0(0.0f, 0.0f, 0.0f, 0.0f), unknown23c0(VECTOR_Z),
       unknown23d0(0.0f, 0.0f, 0.0f, 0.0f), unknown2400(VECTOR_W), fov2410(70.0f), unknown2414(0.0f),
@@ -675,4 +677,51 @@ void FUN_0063ec80(Self063ec80 *self, const Vec3063ec80 *position) /* derived nam
                 object->flags24 |= 0x200;
         }
     }
+}
+
+/* derived names: a point turned by a rotation (leaf_01343bb0.cpp) */
+void FUN_01343bb0(Float4A *out, const Float4A &point, const Float4A &q);
+
+/* FUN_0063a7c0, slot 12 of GameCamera: the debug drawing, with bit 1 of the
+ * registered "cmnFlags" (+0x34) and both of the cameras' "DebugGeometry"
+ * objects there. The camera's forward direction and the rod's are made as
+ * the lines drawn from them had them (nothing draws them in this build); the
+ * ratio at +0x2230 is 1 without the avoidance ahead, else eased to 0, 0.6 or
+ * 1 by the rod's and the hit's status; the rod's root is added to its trace
+ * and every trace of the first geometry is drawn. The trace's slot stands
+ * before the forward direction's (0x63a96e, 0x63a84c), and the root's
+ * address is made with the lines' values, not at the trace (0x63a992: an
+ * instruction of its own). */
+void GameCamera::slot12()
+{
+    if (!D_5938c40->unknown1f4 || !(unknown34 & 2))
+        return;
+    Object016a76f8 *geometry = debugGeometry(0);
+    Object016a76f8 *lines = debugGeometry(1);
+    if (!geometry || !lines)
+        return;
+
+    void *trace;
+    Float4A forward;
+    FUN_01343bb0(&forward, Float4A(VECTOR_Z), rotation22d0);
+
+    const Float4A &root = frame2240.unknown10;
+    const float pitch = frame2240.unknown0.x;
+    const float yaw = frame2240.unknown0.y;
+    const float c = cosf(pitch);
+    const Float4A direction(sinf(yaw) * c, sinf(-pitch), cosf(yaw) * c, 0.0f);
+
+    if (!preAvoid || !(preAvoid->flags & 1)) {
+        unknown2230 = 1.0f;
+    } else {
+        const float goal = (statusRod & 0x20000) ? 0.0f : (statusHit & 8) ? 0.6f : 1.0f;
+        unknown2230 += (goal - unknown2230) * 0.2f;
+    }
+
+    if (cameras28->unknown180 > 0.0f && geometry->table.find("RodRootPos", &trace) && trace)
+        static_cast<Record00204260 *>(trace)->add(root);
+
+    for (int i = 0; i < 0x80; ++i)
+        for (Table01343090::Entry *entry = geometry->table.buckets[i]; entry; entry = entry->next)
+            FUN_002049f0(1, false, entry->key, entry->value);
 }

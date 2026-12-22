@@ -48,8 +48,10 @@ class AnimationCamera : public Object016c7d08
      * at +0x1b8, then the Init message */
     virtual void Init();
     virtual void slot6(); /* FUN_00afaa90: the reference at +0x1b8 emptied */
-    virtual void slot7(const Source0061aeb0 *source); /* FUN_00afab30: empty */
-    virtual void slot8(const Source0061aeb0 *source); /* FUN_00afab40; not traced */
+    virtual void slot7(const Source0061aeb0 *source);  /* FUN_00afab30: empty */
+    virtual void slot8(const Source0061aeb0 *source);  /* FUN_00afab40; not traced */
+    virtual void slot10(const Source0061aeb0 *source); /* FUN_00afc810; not traced */
+    virtual void slot11(Object016b85e0 *node);         /* FUN_00afcd30; not traced */
 
     View00afa2f0 view60; /* +0x60: a copy of the one at +0xa0, field by field */
     View00afa2f0 viewA0; /* +0xa0: 70 and 2, the vector (1.2, 30, 2, 1) */

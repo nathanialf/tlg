@@ -7,9 +7,9 @@
 /* derived name: the list of hooks kept under a type's name, null for none */
 static inline HookList00c1b410 *findHooks(HookMap00c1b410 *map, const Type00503fb0 *type)
 {
-    HookList00c1b410 *list = 0;
-    FUN_01343380(map, type->name.string(), &list);
-    return list;
+    void *list = 0;
+    map->find(type->name.string(), &list);
+    return static_cast<HookList00c1b410 *>(list);
 }
 
 /* derived names: the hooks of the step's type and of each type it derives

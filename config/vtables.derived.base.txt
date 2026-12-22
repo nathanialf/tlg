@@ -571,7 +571,7 @@ _ZTV14Object016ac3a8 0x16ac3a8 Object016ac3a8 derived ctor FUN_00684a90 # stored
 _ZTV14PointingCamera 0x16ac538 PointingCamera derived ctor FUN_00690a30 # stored by FUN_00690a30 FUN_00690db0
 _ZTV22CharacterControllerExt 0x16ac5b0 CharacterControllerExt derived ctor FUN_0069b4c0 # stored by FUN_0069b4c0 FUN_0069b740
 _ZTV14Object016ac620 0x16ac620 Object016ac620 derived ctor FUN_0069cb70 # stored by FUN_0069cb70 FUN_0069d390 FUN_0069d3d0
-_ZTV14Object016ac670 0x16ac670 Object016ac670 derived ctor FUN_006d2bf0 # stored by FUN_006d2bf0 FUN_006d5ba0
+_ZTV18CharacterSensorExt 0x16ac670 CharacterSensorExt derived ctor FUN_006d2bf0 # stored by FUN_006d2bf0 FUN_006d5ba0
 _ZTV14Object016ac6e8 0x16ac6e8 Object016ac6e8 derived ctor FUN_006e0900 # stored by FUN_006e0900 FUN_006e09c0
 _ZTV14Object016ac7c8 0x16ac7c8 Object016ac7c8 derived ctor FUN_00704230 # stored by FUN_00704230 FUN_00712f40
 _ZTV14Object016ac990 0x16ac990 Object016ac990 derived ctor FUN_00763020 # stored by FUN_00763020 FUN_007631b0

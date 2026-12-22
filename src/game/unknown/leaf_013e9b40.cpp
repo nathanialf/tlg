@@ -1,5 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
-#include "tlg_game_object0139b6b0.h"
+#include "tlg_game_edge013e9b40.h"
 
 /* The destructor of an array of 64-byte records that each hold a counted
  * reference at +0x30 (tlg_game_object0139b6b0.h): the array's own member, a

@@ -1,6 +1,7 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
+#include "tlg_game_record00204260.h"
 #include "tlg_game_vector.h"
 
 /* derived names: FUN_00205d80 is this file's static initializer. It builds
@@ -17,3 +18,9 @@ extern const char D_15cb5e6[13];
 Name D_57c9db0(D_15cb5dd, false);
 Name D_57c9db4(D_15cb5e6, false);
 AtomicRef0045c470<Object016b9108> D_57c9c80;
+
+/* derived name: a point with no rotation of its own: this file's VECTOR_W */
+void Record00204260::add(const Float4A &point)
+{
+    add(point, VECTOR_W);
+}

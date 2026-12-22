@@ -67,7 +67,9 @@ class FixCamera : public Object016c7d08
     /* FUN_0061aeb0, slot 7: the source's row at +0x120 kept at +0x60, its
      * row at +0x140 through FUN_0134ab60 at +0x70 */
     virtual void slot7(const Source0061aeb0 *source);
-    virtual void slot8(const Source0061aeb0 *source); /* FUN_0061af10; not traced */
+    virtual void slot8(const Source0061aeb0 *source);  /* FUN_0061af10; not traced */
+    virtual void slot10(const Source0061aeb0 *source); /* FUN_0061bd60 (func_0061bfa0.cpp) */
+    virtual void slot11(Object016b85e0 *node);         /* FUN_0061bf20; not traced */
 
     /* the field names are the registration's ("FixCamera", 0x580f2d8,
      * FUN_005fb1d0 0x5ffd23: 0x160 bytes, parent "BaseCamera") */

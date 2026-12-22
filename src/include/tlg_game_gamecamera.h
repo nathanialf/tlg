@@ -56,9 +56,9 @@ struct Frame0063399a { /* derived name */
     {
     }
 
-    Float4 unknown0;  /* +0x0 */
-    Float4 unknown10; /* +0x10 */
-    float unknown20;  /* +0x20 */
+    Float4A unknown0;  /* +0x0: the rod's two angles in radians in x and y (FUN_00638080) */
+    Float4A unknown10; /* +0x10: the rod's root (FUN_0063a7c0) */
+    float unknown20;   /* +0x20 */
     u8 unknown24[0xc];
 };
 
@@ -129,6 +129,15 @@ class GameCamera : public Object016c7d08
     /* FUN_00638080, slot 8: the update (leaf_00638080.cpp); the source
      * is not read */
     virtual void slot8(const Source0061aeb0 *source);
+
+    /* slot 9 is FUN_00639e60, not declared here; slot 10 FUN_00639e80
+     * (leaf_00639e80.cpp, a view of its own) */
+    virtual void slot10(const Source0061aeb0 *source);
+    virtual void slot11(Object016b85e0 *node); /* 0x1af750: empty */
+
+    /* FUN_0063a7c0, slot 12: the debug drawing (func_00640dc0.cpp: its
+     * VECTOR_Z is that file's) */
+    virtual void slot12();
 
     /* derived name: the targets let go and the manager's depth of field
      * taken, read as four floats (`vmovups` at 0x6121ee; in line in
@@ -213,15 +222,15 @@ class GameCamera : public Object016c7d08
     u32 dispFlags;                             /* +0x2204: registered; 3 */
     u32 sphereDispFlags;                       /* +0x2208: registered */
     u8 unknown220c[0x24];
-    int unknown2230; /* +0x2230 */
-    int unknown2234; /* +0x2234 */
+    float unknown2230; /* +0x2230: 1, or eased to 0, 0.6 or 1 (FUN_0063a7c0) */
+    int unknown2234;   /* +0x2234 */
     u8 unknown2238[0x8];
     Frame0063399a frame2240; /* +0x2240 */
     Frame0063399a frame2270; /* +0x2270 */
     int unknown22a0;         /* +0x22a0 */
     u8 unknown22a4[0xc];
     float unknown22b0[8]; /* +0x22b0: the first four the camera's point (FUN_0067eb60) */
-    Float4 rotation22d0;  /* +0x22d0: the camera's rotation (FUN_0067eb60) */
+    Float4A rotation22d0; /* +0x22d0: the camera's rotation (FUN_0067eb60) */
     Ref00503fb0<Object016b85e0> reference22e0; /* +0x22e0: the node FUN_0067ed00 follows */
     u8 unknown22e8[0x8];
     float unknown22f0[8]; /* +0x22f0 */

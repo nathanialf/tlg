@@ -6,7 +6,7 @@ struct alignas(16) Int4_00639e80 { /* derived name */
     int x, y, z, w;
 };
 
-/* derived names: the argument of slot 12 of GameCamera: an int at
+/* derived names: the argument of slot 10 of GameCamera: an int at
  * +0x400 and the two records at +0xf0 and +0x110 handed on (not traced) */
 struct Argument00639e80 { /* derived name */
     u8 unknown0[0xf0];
@@ -22,7 +22,7 @@ struct Record00639e80 { /* derived name */
 };
 
 /* derived names: the class whose vtable is at 0x16abfe8
- * (config/vtables.derived.base.txt), as far as slot 12 reads it: the
+ * (config/vtables.derived.base.txt), as far as slot 10 reads it: the
  * one-bit flags 5 of its bytes at +0x2422 and +0x2426 (`test byte, 0x20`),
  * an int at +0x2410, three rows from +0x30d0, 0x2c bytes from +0x3100 and
  * a three-bit field at +0x3138 */
@@ -53,10 +53,10 @@ struct Object00639e80 { /* derived name */
     unsigned unknown3138_3 : 29;
 };
 
-/* derived name: the body slot 12 ends in (2194 bytes, not written) */
+/* derived name: the body slot 10 ends in (2194 bytes, not written) */
 void FUN_00639f20(Object00639e80 *self, void *first, void *second, int unknown);
 
-/* derived names: slot 12 of the vtable at 0x16abfe8: unless either flag is
+/* derived names: slot 10 of the vtable at 0x16abfe8: unless either flag is
  * set, takes the argument's int at +0x400 into +0x2410 and the first of
  * three rows (the rest of each zero), clears the 0x2c bytes at +0x3100,
  * sets the field at +0x3138 to 3 and hands on to FUN_00639f20 */
