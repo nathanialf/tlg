@@ -653,6 +653,26 @@ order; the function is then equal, 141 of 141 instructions (hand IR, s1942/r142 
 tools/dev_native_allow.txt follows it. Measured in the whole module before landing: every established game row equal
 (land1878).
 
+**Addendum (2026-12-22): the bucket lock ends with the barrier too.** `lockBucket` (`tlg_game_namebuckets.h`) takes
+the name table's bucket by a compare-exchange in a loop, as `tryLock` takes a lock; it has two users in the game,
+FUN_013baad0 and FUN_00d66e30. FUN_013baad0 stood at 153 of 159 instructions at the base's 690 bytes: the base forms
+the bucket's address (`lea`) and spills it (`mov [rbp-0x90], r15`) after the first exchange (0x13bab42), ours before.
+Traced (scratch-archive/e2248/r2248/open_13baad0/model.md, log/ms2.txt): the IR and the list scheduler leave the `lea`
+first in either form; in the machine scheduler an instruction behind the exchange with a latency and no byte holds the
+exchange pending, the `lea` is then the only ready node and goes below it, and its spill follows. Every other
+instruction of the block is in the base's bytes, so the base had such an instruction there. Source forms without it
+were excluded by compiles: the address taken in the lock's own expression (h1: nothing moves). With
+`COMPILER_BARRIER()` behind the exchange (h2) FUN_013baad0 is equal, 159 of 159, and FUN_00d66e30 stays equal: of the
+helper's two sites one needs it and none refuses it. The reason is D108's own: the engine's lock-taking exchange
+carries the barrier; the releases (`unlockBucket`, the 1-to-0 exchange) do not, and the compiler study's module
+screens say the same from the other side (statement behind every 1-to-0 exchange: 14 rows lost; behind the count's
+drop: 4 lost; behind `compareAndSwap` at other values: 0 lost, FUN_013baad0 newly equal; x1972 STATE.txt). D108's
+census could not see this site: it counted the `pushfq` copy, which does not appear where `cmove; cmp` makes the flags
+again. The same day the statement was measured in the two reference raises and REFUSED there (each loses an
+established row by an inline decision, FUN_001b0a40 refuses it, and the copy and the assignment share a source line
+yet differ: x1974/item2_raises_note.md): the barrier is a property of the lock-taking helpers, not of the atomics.
+The module proof is the landing's gate: every established row equal with it (land2004).
+
 ## D109. The machine combiner prices a new root by every reader of its result: combuse-01, a local rule (2026-12-13)
 
 **The question.** A three-term float sum (P+Q)+R whose first reader is a load-folded compare or add in its block

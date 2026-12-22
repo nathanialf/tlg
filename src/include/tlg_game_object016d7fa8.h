@@ -33,6 +33,12 @@ struct InputElementDesc016d7fa8 { /* field names derived */
  * the static initializer 0x131e4d0 (its stores end at 0x5adac90) */
 extern Format012fd300 D_5adab00[100];
 
+/* derived name: the word of one format, by the format's unsigned number
+ * (the zero extended index of FUN_00d6fa40, FUN_00d6fc00 and FUN_00d6ff00:
+ * 0xd6fdf3, 0xd6ff4f). Defined with the table (func_0131e4d0.cpp); it has
+ * no address of its own: every call is taken in line at the link */
+Format012fd300 surfaceFormatWord(u32 format);
+
 class Object016d7fa8 : public Object0130acb0 /* derived name */
 {
   public:

@@ -27,13 +27,19 @@ void FUN_00d67820(void *block, unsigned size); /* derived name */
 
 /* derived name: the bucket taken: its word exchanged from the chain's first
  * index to the same with bit 31 set, waiting while another thread holds it;
- * the first index it held is returned */
+ * the first index it held is returned. The exchange ends with the compiler
+ * barrier, as the try-lock's does (tryLock, tlg_game_node.h): the base forms
+ * the bucket's address and spills it after the exchange (0x13bab42), which
+ * needs an instruction with a latency and no byte behind the exchange
+ * (docs/DECISIONS-2.md D108, addendum of 2026-12-22) */
 inline unsigned lockBucket(int *bucket) /* derived name */
 {
     for (;;) {
         int word = *bucket;
         unsigned first = word & 0x7fffffff;
-        if (compareAndSwap(bucket, first, word | 0x80000000) == int(first))
+        const int found = compareAndSwap(bucket, first, word | 0x80000000);
+        COMPILER_BARRIER();
+        if (found == int(first))
             return first;
         waitForLock();
     }

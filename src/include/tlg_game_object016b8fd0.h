@@ -10,6 +10,7 @@
 #include "tlg_game_object016b8d40.h"
 #include "tlg_game_object016b85e0.h"
 #include "tlg_game_array.h"
+#include "tlg_game_array01343a80.h"
 #include "tlg_game_block.h"
 #include "tlg_game_mutex.h"
 
@@ -102,6 +103,9 @@ class Object016b8fd0 : public Object016b8d40 /* derived name */
 };
 
 class Object016b8828;
+struct Registry0593a938;
+
+extern Registry0593a938 *D_593a938; /* derived name */
 
 /* derived names: the object at 0x593a938 that FUN_00c822d0 is called on with
  * an Object016b8828 being destroyed: under its recursive mutex at +0x28, the
@@ -109,25 +113,53 @@ class Object016b8828;
  * the two (+0x58 to +0x6c, indexed by the list: `[r15+rcx*8+0x58]`,
  * `[r15+rcx*4+0x68]`); the other fields are not traced */
 struct Registry0593a938 { /* derived name */
+
+    /* in line in FUN_00d37b20 (0xd37cdd to 0xd37e18): the members, then the
+     * two lists' groups and the room for their objects, each list's block
+     * made cleared, and the object at 0x593a938 set */
+    Registry0593a938()
+    {
+        unknown10 = 0;
+        unknown14 = 0;
+        unknown18 = -1;
+        listCounts[0] = 0;
+        listGroups[0] = 0x80;
+        listCapacities[0] = 64;
+        lists[0] = new Object016b8828 *[64]();
+        listCounts[1] = 0;
+        listGroups[1] = 0x200;
+        listCapacities[1] = 8;
+        lists[1] = new Object016b8828 *[8]();
+        D_593a938 = this;
+    }
+
     /* FUN_00c82450: the two lists freed and cleared, the mutex destroyed
      * and the object at 0x593a938 cleared; then the members, last first */
     ~Registry0593a938();
 
+    /* the mutex, the object at +0x20 and its set-up (0xc82620, not
+     * written); called on the registry FUN_00d37b20 has just made */
+    void FUN_00c82620(); /* derived name */
+
     /* +0x0 and +0x8: counted references, released last by the destructor */
     Ref00503fb0<Object016b9108> held0;
     Ref00503fb0<Object016b9108> held8;
-    u8 unknown10[0x18];
-    Mutex013847e0 mutex;                     /* +0x28 */
-    Array05943280<Object016b8828 *> objects; /* +0x40 */
-    Object016b8828 **lists[2];               /* +0x58 */
-    unsigned listCounts[2];                  /* +0x68 */
+    int unknown10; /* +0x10: cleared again by FUN_00c82620 (0xc82985) */
+    int unknown14; /* +0x14 */
+    int unknown18; /* +0x18: -1 from the constructor */
+    u8 unknown1c[0x4];
+    Object016b9108 *unknown20; /* +0x20: made by FUN_00c82620 (0xc826d9) */
+    Mutex013847e0 mutex;       /* +0x28 */
+    /* +0x40: with a lock of its own, made free by the constructor
+     * (0xd37d2d) */
+    Array01343a80<Object016b8828 *> objects;
+    Object016b8828 **lists[2]; /* +0x58 */
+    unsigned listCounts[2];    /* +0x68 */
     /* +0x70: each list's group, the name index its objects' group has
      * (FUN_00c829b0) */
     unsigned listGroups[2];
     unsigned listCapacities[2]; /* +0x78 */
 };
-
-extern Registry0593a938 *D_593a938; /* derived name */
 
 void FUN_00c822d0(Registry0593a938 *registry, Object016b8828 *object); /* derived name */
 void FUN_00c829b0(Registry0593a938 *registry);                         /* derived name */

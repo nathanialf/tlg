@@ -214,3 +214,8 @@ Format012fd300 D_5adab00[100] = {
     FORMAT_BC7_UNORM,
     FORMAT_BC7_SRGB,
 };
+
+Format012fd300 surfaceFormatWord(u32 format) /* derived name */
+{
+    return D_5adab00[format];
+}

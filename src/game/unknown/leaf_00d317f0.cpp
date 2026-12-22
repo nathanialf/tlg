@@ -8,12 +8,11 @@
  * made empty, the counts and the cursors cleared, the block at +0x20 made
  * and the last block cleared */
 Object00d317f0::Object00d317f0()
-    : unknown0(0), unknown8(nullptr), unknown268(0), unknown1bb28(0), unknown1bb30(0),
-      unknown1bb38(0), unknown1bb40(0)
+    : unknown0(0), unknown268(0), unknown1bb28(0), unknown1bb30(0), unknown1bb38(0), unknown1bb40(0)
 {
     unknown4 = 0;
     recordCount = 0;
-    unknown10 = 0;
+    viewport = 0;
     unknown18 = 0;
     unknown1bb48 = 0;
     unknown1bb50 = 0;

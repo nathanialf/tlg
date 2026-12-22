@@ -16,11 +16,6 @@
  * count compared is the length as 32 bits (`mov eax, eax` before the walk),
  * and the copy's terminator is stored through strncpy's result (`mov byte
  * [rax+r14], 0`). */
-// NONMATCHING: 153/159 at the base's 690 bytes: only the bucket address's spill (`mov [rbp-0x90], r15`) is
-// before the first exchange where the base has it after (0x13bab42). The DAG scheduler of the line is the source
-// list scheduler (SelectionDAGISel.cpp:296-299 of 3.7.1: x86 enables the machine scheduler), which emits the lea of
-// the address the later blocks use at the GEP's place, before the load, and the spill follows it; list-ilp,
-// list-burr and list-hybrid over the same link-stage IR give the base's bytes (c570 notes; D6's fourth addendum)
 unsigned FUN_013baad0(const char *string, unsigned hash, size_t length,
                       bool literal) /* derived name */
 {

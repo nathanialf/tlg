@@ -30,8 +30,9 @@ typedef double f64;
  * lib/Basic/Targets.cpp:2280), so it ends the flags of what stands before
  * it. It clobbers memory, as a barrier does: the stores before it stay
  * before it (the base keeps a spill ahead of the lock's address at 0xc5740c
- * and 0xc5765c; docs/DECISIONS-2.md D108, addendum). Used once, after the
- * try-lock's exchange (tryLock, tlg_game_node.h) */
+ * and 0xc5765c; docs/DECISIONS-2.md D108, addendum). Used where a
+ * lock is taken by an exchange: tryLock (tlg_game_node.h) and lockBucket
+ * (tlg_game_namebuckets.h) */
 #define COMPILER_BARRIER() __asm__ __volatile__("" ::: "memory") /* derived name */
 
 #endif

@@ -2,6 +2,8 @@
 #include "tlg_types.h"
 #include "tlg_game_format012fd300.h"
 #include "tlg_game_object00d6eeb0.h"
+#include "tlg_game_object013bb780.h"
+#include "tlg_game_object016d7fa8.h"
 #include "tlg_libc.h"
 
 void FUN_00d6e9b0(Object00d6eeb0 *self); /* derived name */
@@ -26,10 +28,6 @@ extern const unsigned D_15253d0[61];
 const unsigned D_15253d0[61] = {
 #include "gen/D_15253d0.inc"
 };
-
-/* the 100 format words of the formats, built by the static initializer
- * 0x131e4d0 (tlg_game_object016d7fa8.h) */
-extern Format012fd300 D_5adab00[100];
 
 /* derived name: the bytes of a 4 by 4 block of a block format, 0 for any
  * other */
@@ -63,8 +61,9 @@ int FUN_00d6fa40(Object00d6eeb0 *self, int flags, unsigned width, unsigned heigh
         pitch = (width + 3) / 4 * blockBytes(format);
         size = blocks * blockBytes(format);
     } else {
-        size = FUN_012fd300(&D_5adab00[static_cast<u32>(format)]) / 8 * width * height;
-        pitch = FUN_012fd300(&D_5adab00[static_cast<u32>(format)]) / 8 * width;
+        const Format012fd300 word = surfaceFormatWord(format);
+        size = FUN_012fd300(&word) / 8 * width * height;
+        pitch = FUN_012fd300(&word) / 8 * width;
     }
     self->unknown48 = flags;
     self->unknown4c = 1;
@@ -103,10 +102,6 @@ int FUN_00d6fa40(Object00d6eeb0 *self, int flags, unsigned width, unsigned heigh
  * given, the first image's level owning it: what it held let go
  * (FUN_00d6e9b0) first; a level of a block format is counted in 4 by 4
  * blocks, any other's in pixels of the format word's width. Returns 1. */
-// NONMATCHING: 136/219, 774/758 bytes in a mini with leaf_012fd390.cpp, leaf_012fd300.cpp: every block and
-// every statement the base's; left: the zero extended format, the index of the format word, stands above the
-// test of the block formats before the loops here and between the two unswitched tests in the base (0xd6fdf3),
-// and with it two spill slots and the loops' registers
 int FUN_00d6fc00(Object00d6eeb0 *self, int flags, unsigned width, unsigned height, unsigned count,
                  int format, const void *pixels) /* derived name */
 {
@@ -121,23 +116,30 @@ int FUN_00d6fc00(Object00d6eeb0 *self, int flags, unsigned width, unsigned heigh
     self->unknown60 = count;
     self->levels = new Level00d6eeb0[count];
     unsigned size;
-    if (block)
+    if (block) {
         size = (width + 3) / 4 * ((height + 3) / 4) * blockBytes(format);
-    else
-        size = FUN_012fd300(&D_5adab00[static_cast<u32>(format)]) / 8 * width * height;
+    } else {
+        const Format012fd300 word = surfaceFormatWord(format);
+        size = FUN_012fd300(&word) / 8 * width * height;
+    }
     const unsigned total = size * count;
     u8 *data = new u8[total];
     memcpy(data, pixels, total);
     self->size = total;
     for (unsigned i = 0; i < count; ++i) {
         unsigned levelSize;
+        if (block) {
+            levelSize = (height + 3) / 4 * ((width + 3) / 4) * blockBytes(format);
+        } else {
+            const Format012fd300 word = surfaceFormatWord(format);
+            levelSize = FUN_012fd300(&word) / 8 * width * height;
+        }
         unsigned pitch;
         if (block) {
-            levelSize = (width + 3) / 4 * ((height + 3) / 4) * blockBytes(format);
             pitch = (width + 3) / 4 * blockBytes(format);
         } else {
-            levelSize = FUN_012fd300(&D_5adab00[static_cast<u32>(format)]) / 8 * width * height;
-            pitch = FUN_012fd300(&D_5adab00[static_cast<u32>(format)]) / 8 * width;
+            const Format012fd300 word = surfaceFormatWord(format);
+            pitch = FUN_012fd300(&word) / 8 * width;
         }
         Level00d6eeb0 &level = self->levels[self->levelCount * i];
         level.size = levelSize;
@@ -150,4 +152,42 @@ int FUN_00d6fc00(Object00d6eeb0 *self, int flags, unsigned width, unsigned heigh
     self->flag1 = 1;
     self->flag2 = 1;
     return 1;
+}
+
+/* derived name: the image made one level over the pixels given, which are
+ * not copied: what it held let go (FUN_00d6e9b0) first; a block format's
+ * pitch counts 4 by 4 blocks, any other's pixels of the format word's
+ * width; the image is then appended to the array at 0x5989e88 under the
+ * array's lock (FUN_00d6e030 copies that array's objects out). The width is
+ * signed here (`sar ecx, 0x1f; shr ecx, 0x1e`, 0xd6ffa9). Called by
+ * FUN_008f1140 (0x8f15cb) and FUN_00cb35c0 (0xcb3abe). */
+void FUN_00d6ff00(Object00d6eeb0 *self, int width, int height, int format,
+                  u8 *pixels) /* derived name */
+{
+    FUN_00d6e9b0(self);
+    int pitch;
+    if (blockBytes(format)) {
+        pitch = (width + 3) / 4 * blockBytes(format);
+    } else {
+        const Format012fd300 word = surfaceFormatWord(format);
+        pitch = FUN_012fd300(&word) / 8 * width;
+    }
+    self->unknown4c = 1;
+    self->format = format;
+    self->bytesPerPixel = format >= 0 && format < 100 ? D_151ec30[format] : 0;
+    self->levelCount = 1;
+    self->unknown60 = 1;
+    self->size = pitch * height;
+    self->levels = new Level00d6eeb0[1];
+    Level00d6eeb0 &level = self->levels[0];
+    level.setSize(width, height);
+    level.pitch = pitch;
+    level.size = pitch * height;
+    level.data = pixels;
+    level.depth = 0;
+    self->flag0 = 1;
+    self->flag1 = 1;
+    D_5989e88.lock.lock();
+    D_5989e88.push(Ref00503fb0<Object016b9108>(self));
+    D_5989e88.lock.unlock();
 }
