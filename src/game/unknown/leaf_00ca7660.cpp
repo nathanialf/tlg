@@ -52,7 +52,7 @@ Object00ca7660::Object00ca7660()
 {
     Object013b3a80 *game = D_5938c40;
     Command05938c40 *found = 0;
-    if (!FUN_013a2c70(game->commands, "modifier", &found))
+    if (!game->commands->find("modifier", &found))
         FUN_00c521e0(game->commands, "modifier", &D_17ac7c0);
 }
 

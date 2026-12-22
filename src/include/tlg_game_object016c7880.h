@@ -8,6 +8,8 @@
 #include "tlg_types.h"
 #include "tlg_game_array01343a80.h"
 #include "tlg_game_constraint.h"
+#include "tlg_game_joints0148a5e0.h"
+#include "tlg_game_name.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object00774560.h"
 #include "tlg_game_object01343880.h"
@@ -43,12 +45,12 @@ class RdNodeConstraintParameter : public Object016b9108
   public:
     float DelayActiveTime;           /* +0x24 */
     u32 RdNodeBoneName;              /* +0x28: not traced */
-    u32 TargetBoneName;              /* +0x2c: not traced */
+    Name TargetBoneName;             /* +0x2c: the joint followed (0x7ab064) */
     unsigned Priority;               /* +0x30: compared unsigned (`jb` at 0x7ad209) */
     int ConstraintTarget;            /* +0x34 */
     int RdNodeFlags;                 /* +0x38 */
     float DistanceFromReferenceBone; /* +0x3c */
-    u32 ReferenceBoneName;           /* +0x40: not traced */
+    Name ReferenceBoneName;          /* +0x40: a joint too (0x7ab17c) */
     float TransitTime;               /* +0x44 */
     unsigned FeatureFlags;           /* +0x48: which of the limits below stand (FUN_007a86a0) */
     float TwistAngleLimits[2];       /* +0x4c: bit 0 */
@@ -83,9 +85,11 @@ class RagdollNodeConstraint : public Object016b9108
     /* derived names: slots 5 to 7, pure (0x16c78b8 to 0x16c78c8 are zero):
      * RagdollConstraintController's slot 10 starts a constraint whose delay
      * is over with slot 5 and steps a started one with slot 6 (0x7ad1df,
-     * 0x7ad17f); slot 7 has no caller traced */
-    virtual void slot5(Object016b85e0 *character, Object016b85e0 *parent, float elapsed,
-                       const Float4A &rotation, const Float4A &position, const Float4A &offset) = 0;
+     * 0x7ad17f); slot 7 has no caller traced. The time comes after the
+     * vectors: FUN_007aa900 stores xmm0 to its frame before r8 and rcx
+     * (0x7aa91f to 0x7aa92a), parameters being copied in the last first */
+    virtual void slot5(Object016b85e0 *character, Object016b85e0 *parent, const Float4A &rotation,
+                       const Float4A &position, const Float4A &offset, float elapsed) = 0;
     virtual void slot6(const Float4A &rotation, const Float4A &position, float elapsed) = 0;
     virtual void slot7() = 0;
 
@@ -138,10 +142,10 @@ class RagdollNodeConstraint : public Object016b9108
 
     Object016b7e70 *poseb8; /* +0xb8: derived name; the transforms slot 6 of Object016add18 reads */
 
-  private:
-    Ref00503fb0<Object016b9108> heldc0; /* +0xc0 */
+    /* +0xc0: derived name: the model whose joints the parameter names (its
+     * table of names at +0x260, 0x7ab072) */
+    Ref00503fb0<Model0148a5e0> model;
 
-  protected:
     unsigned jointc8; /* +0xc8: derived name; its transform's index in them */
 
   private:
@@ -186,8 +190,8 @@ class RagdollNodeConstraintParent : public RagdollNodeConstraint
     virtual ~RagdollNodeConstraintParent();
 
     /* 0x7a9be0, 0x7aa080, 0x7aa0a0 */
-    virtual void slot5(Object016b85e0 *character, Object016b85e0 *parent, float elapsed,
-                       const Float4A &rotation, const Float4A &position, const Float4A &offset);
+    virtual void slot5(Object016b85e0 *character, Object016b85e0 *parent, const Float4A &rotation,
+                       const Float4A &position, const Float4A &offset, float elapsed);
     virtual void slot6(const Float4A &rotation, const Float4A &position, float elapsed);
     virtual void slot7();
 };
@@ -206,8 +210,8 @@ class RagdollNodeConstraintDirect : public RagdollNodeConstraint
     virtual ~RagdollNodeConstraintDirect();
 
     /* 0x7abe50, 0x7ac310, 0x7ac330 */
-    virtual void slot5(Object016b85e0 *character, Object016b85e0 *parent, float elapsed,
-                       const Float4A &rotation, const Float4A &position, const Float4A &offset);
+    virtual void slot5(Object016b85e0 *character, Object016b85e0 *parent, const Float4A &rotation,
+                       const Float4A &position, const Float4A &offset, float elapsed);
     virtual void slot6(const Float4A &rotation, const Float4A &position, float elapsed);
     virtual void slot7();
 };

@@ -70,12 +70,16 @@ struct Object0135f390 /* derived name */
     void *unknown48; /* +0x48 */
 };
 
-/* 64 bytes, the reference at +0x30 (0x13e9b40: `shl rax, 6; mov r15,
+/* derived names: an edge of a node, in the node's space: 64 bytes, its two
+ * ends (each copied whole, `vmovaps` at 0xff3619 and 0xff3696), its normal and
+ * the node, a reference at +0x30 (0x13e9b40: `shl rax, 6; mov r15,
  * [rcx+rax+0x30]`) */
 struct Entry013e9b40 /* derived name */
 {
-    u8 unknown0[0x30];
-    Ref00503fb0<Object016b9108> unknown30; /* +0x30 */
+    Float4A from;                     /* +0x0 */
+    Float4A to;                       /* +0x10 */
+    Float4A normal;                   /* +0x20 */
+    Ref00503fb0<Object016b9108> node; /* +0x30 */
     u8 unknown38[0x8];
 };
 

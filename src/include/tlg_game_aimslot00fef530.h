@@ -41,6 +41,13 @@ struct JointPose00fef530 { /* derived name */
         return *this;
     }
 
+    JointPose00fef530 &operator=(const Frame016c1128 &frame)
+    {
+        position = frame.unknown0;
+        rotation = frame.unknown10.xyzw;
+        return *this;
+    }
+
     Float4A position;     /* +0x0 */
     Vector4Loop rotation; /* +0x10 */
 };
@@ -49,6 +56,13 @@ struct JointPose00fef530 { /* derived name */
 struct Joints01260be0 { /* derived name */
     u8 unknown0[0x20];
     JointPose00fef530 joints[1]; /* +0x20 */
+};
+
+/* derived names: what slot 8 below answers for a node: a word of flags at
+ * +0x28, the first tested before the hands are placed (0xff2c50) */
+struct Answer00ff2bf0 { /* derived name */
+    u8 unknown0[0x28];
+    u32 flags; /* +0x28 */
 };
 
 /* derived names: what is asked, through its slot 8, whether a node will do
@@ -63,7 +77,7 @@ class Asked00ff5660 /* derived name */
     virtual void slot5();
     virtual void slot6();
     virtual void slot7();
-    virtual void *slot8(Object016b85e0 *node, int first, int second); /* derived name */
+    virtual Answer00ff2bf0 *slot8(Object016b85e0 *node, int first, int second); /* derived name */
 };
 
 /* derived names: where a hand meets a node: the two ends and the normal, in
@@ -81,11 +95,13 @@ struct Contact00ff5660 { /* derived name */
     }
 };
 
-/* derived names: the state of a node that can be held: 2 when it is free,
- * and an int kept by the slots */
+/* derived names: the state of a node that can be held: a box about the node's
+ * position, 2 when it is free, and an int kept by the slots */
 struct State00ff5660 { /* derived name */
-    u8 unknown0[0xb0];
-    int state; /* +0xb0 */
+    u8 unknown0[0x90];
+    Float4A low;  /* +0x90 */
+    Float4A high; /* +0xa0 */
+    int state;    /* +0xb0 */
     u8 unknownb4[0x18];
     int unknowncc; /* +0xcc */
 };
@@ -101,7 +117,9 @@ extern Type00503fb0 *D_5946a58; /* derived name */
 /* derived names: what the slots measure against: a member handed on by
  * address, a frame at +0x200 and a pointer handed on */
 struct Reference01260be0 { /* derived name */
-    u8 unknown0[0x1c];
+    u8 unknown0[0x8];
+    Object016b85e0 *node; /* +0x8: the node held */
+    u8 unknown10[0xc];
     int unknown1c; /* +0x1c */
     int unknown20; /* +0x20 */
     u8 unknown24[0xc];

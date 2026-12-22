@@ -24,6 +24,7 @@
 #include "tlg_game_object016b89c8.h"
 #include "tlg_game_object00cef280.h"
 #include "tlg_game_rigidbodyext.h"
+#include "tlg_game_table00205f60.h"
 #include "tlg_game_object016b9958.h"
 #include "tlg_game_objectlist.h"
 #include "tlg_types.h"
@@ -587,22 +588,12 @@ class Command05938c40 /* derived name */
     virtual int run(const char *command); /* derived name */
 };
 
-struct CommandEntry05938c40 { /* derived name */
-    const char *name;
-    u8 unknown8[0x10];
-    CommandEntry05938c40 *next; /* +0x18 */
+/* derived names: the game's commands by name: the locked table of 64
+ * buckets (the count at +0x208, 0x13a2ca3); its find is FUN_013a2c70
+ * (leaf_013a2c70.cpp) */
+class Commands05938c40 : public Table00205f60<Command05938c40 *, 64> /* derived name */
+{
 };
-
-/* derived names: the game's commands, 64 buckets by the name's lookup3
- * hash (FUN_013a2c70 finds one), the count at +0x208 */
-struct Commands05938c40 { /* derived name */
-    u8 unknown0[0x8];
-    CommandEntry05938c40 *buckets[64]; /* +0x8 */
-    int count;                         /* +0x208 */
-};
-
-/* derived name: the command of a name, false without one */
-int FUN_013a2c70(Commands05938c40 *commands, const char *name, Command05938c40 **command);
 
 /* derived names: what the game holds at +0x38: the object at +0x30 the
  * texture effects take (Object016bda38's constructor, FUN_00c68570), the

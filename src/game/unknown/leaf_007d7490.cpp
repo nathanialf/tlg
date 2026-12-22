@@ -10,10 +10,6 @@ void FUN_00c91140(ArgumentReader00c8c290 *reader, Name *name); /* derived name *
  * argument names keeps under the name its second argument holds, pushed
  * (nil for none: FUN_00c89360 pushes nil for null); 1 result, 0 for no
  * character */
-// NONMATCHING: 395 of 395 bytes, 104/104 in a mini without leaf_00404620.cpp (round 2170S: the pointer copied from
-// its slot before the tests, the kind kept as a bool, the choice made after the name's string is read, 0x7d75a9);
-// with that unit KeptTable00724ca0::find has two callers and stays a call, FUN_00724ca0 becomes a jump to it and is
-// held in line here (402 bytes): waits on FUN_00724ca0 (951 bytes for 932 with find in line)
 int FUN_007d7490(lua_State *state)
 {
     Object016b9108 *argument = 0;

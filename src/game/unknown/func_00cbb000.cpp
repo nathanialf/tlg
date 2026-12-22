@@ -29,7 +29,7 @@ static inline void addCommand(const char *name, Command05938c40 *command)
 {
     Object013b3a80 *game = D_5938c40;
     Command05938c40 *found = 0;
-    if (!FUN_013a2c70(game->commands, name, &found))
+    if (!game->commands->find(name, &found))
         FUN_00c521e0(game->commands, name, command);
 }
 

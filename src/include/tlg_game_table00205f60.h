@@ -180,19 +180,25 @@ template <class T, unsigned N> class Table00205f60
     }
 
     void add(const char *key, T value);
-    bool find(const char *key, T &found);
+    template <class U> int find(const char *key, U *found);
     void remove(const char *key);
     void clear();
 
-  private:
     typedef Entry00205f60<T> Entry;
 
+  private:
     /* what is done with the value of an entry given up: it is taken by value,
      * a copy dropped at once (0x134fd08 to 0x134fd7d) */
     static void releaseValue(T) {}
 
     Lock059458a4 lock; /* +0x0 */
-    Entry *buckets[N]; /* +0x8 */
+
+  public:
+    /* +0x8: walked by the tables' users too (FUN_00c52070 lists every
+     * command, 0xc52180; FUN_0063a7c0 every trace, 0x63aa10) */
+    Entry *buckets[N];
+
+  private:
     u32 count;
     Pool00205f60<Entry, N> pool;
 };
@@ -253,12 +259,21 @@ template <class T, unsigned N> void Table00205f60<T, N>::add(const char *key, T 
     ++count;
 }
 
-/* the value of a key, its entry moved to its bucket's head under the lock
- * when it is not there already (in line at 0x7f0943 to 0x7f0c34) */
-template <class T, unsigned N> bool Table00205f60<T, N>::find(const char *key, T &found)
+/* the value of a key, when it is asked for, its entry moved to its bucket's
+ * head under the lock when it is not there already: 1, or 0 for no key, an
+ * empty table or no entry (in line at 0x7f0943 to 0x7f0c34 and in
+ * FUN_00724ca0 and FUN_00404620; out of line FUN_01343380, FUN_013a2c70 and
+ * FUN_013aa3d0: the answer an int, `mov eax, 1` at 0x13435b8, the value
+ * through a pointer tested first, 0x13435bd). What takes the value has a
+ * type of its own: the finds over Object016cabc8's table and Object016ae088's
+ * at +0x9a8 are each in line though the two are one table type (one clear,
+ * FUN_0134fb80, called at 0x135004c and 0x7ebc1d) */
+template <class T, unsigned N>
+template <class U>
+int Table00205f60<T, N>::find(const char *key, U *found)
 {
     if (!key || count == 0)
-        return false;
+        return 0;
     const u32 hash = hashString(key);
     const u32 bucket = hash & (N - 1);
     Entry *previous = 0;
@@ -279,7 +294,7 @@ template <class T, unsigned N> bool Table00205f60<T, N>::find(const char *key, T
         previous = entry;
     }
     if (!entry)
-        return false;
+        return 0;
     if (previous) {
         lock.lock();
         previous->next = entry->next;
@@ -287,8 +302,9 @@ template <class T, unsigned N> bool Table00205f60<T, N>::find(const char *key, T
         buckets[bucket] = entry;
         lock.unlock();
     }
-    found = entry->value;
-    return true;
+    if (found)
+        *found = entry->value;
+    return 1;
 }
 
 /* the entry of a key taken out, when there is one: found as the add finds

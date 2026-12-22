@@ -574,6 +574,21 @@ template <class T> class AtomicRef0045c470 /* derived name */
         return *this;
     }
 
+    /* the same from a reference to a class that converts to this one's, as
+     * Ref00503fb0's converting copy: the kept objects' table hands its values
+     * out so (Object016cabc8::find) */
+    template <class U> AtomicRef0045c470 &operator=(const AtomicRef0045c470<U> &other)
+    {
+        Counted00c14bc0 *old;
+        T *replacement;
+        do {
+            old = object;
+            replacement = other.get();
+        } while (compareAndSwap64((s64 *)&object, s64(old), s64(replacement)) != s64(old));
+        exchanged(old, replacement);
+        return *this;
+    }
+
     /* the reference is dropped the plain way, the pointer cleared first
      * without an exchange (`mov r12, [r15]; test; mov qword [r15], 0` at
      * 0xf1aa96, after the destructor's body emptied the same member by

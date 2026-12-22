@@ -8,11 +8,12 @@
 
 #include "tlg_game_array.h"
 #include "tlg_game_creation.h"
-#include "tlg_game_kepttable00724ca0.h"
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
+#include "tlg_game_object00774560.h"
 #include "tlg_game_object016b85e0.h"
 #include "tlg_game_rigidbodyext.h"
+#include "tlg_game_table00205f60.h"
 #include "tlg_types.h"
 
 /* derived names: the class whose vtable is at 0x16ac7c8
@@ -49,12 +50,17 @@ class Object016ac7c8 : public CharacterProxyExt /* derived name */
      * class's own unit) */
     Object016b85e0 *entity() const; /* derived name */
 
-    /* the object kept under a name, null for none (leaf_00724ca0.cpp) */
-    Object016b9108 *FUN_00724ca0(const char *name); /* derived name */
+    /* the character's dynamics whose type has a name, null for none
+     * (leaf_00724ca0.cpp) */
+    Object00774560 *FUN_00724ca0(const char *name); /* derived name */
 
-    u8 unknowne4[0x5bc];
-    KeptTable00724ca0 kept; /* +0x6a0 */
-    u8 unknownac0[0x10];
+    /* to 0x6b0: two arrays last, the one at +0x680 of the character's 26
+     * dynamics ("DynamicsCharacter" and the classes registered under it),
+     * made by the constructor (0x710561 on) */
+    u8 unknowne4[0x5cc];
+    /* +0x6b0: the same dynamics by the names of their types: filled in line
+     * by the constructor (0x711c04 to 0x712410) */
+    Table00205f60<AtomicRef0045c470<Object00774560>, 128> dynamics;
     /* +0xad0: taken around FUN_00725050 by the script function
      * FUN_007d6590 (`lock cmpxchg [rcx+0xad0]` at 0x7d67f2) and around
      * FUN_007251f0 by FUN_007d6b30 (0x7d6ddf) */
@@ -83,7 +89,7 @@ class Object016ac7c8 : public CharacterProxyExt /* derived name */
     u8 unknown5b58[0x5288];                   /* to 0xade0 */
 };
 
-static_assert(offsetof(Object016ac7c8, kept) == 0x6a0 &&
+static_assert(offsetof(Object016ac7c8, dynamics) == 0x6b0 &&
                   offsetof(Object016ac7c8, lockad0) == 0xad0 &&
                   offsetof(Object016ac7c8, unknownb38) == 0xb38 &&
                   offsetof(Object016ac7c8, Entity) == 0xbf8 &&

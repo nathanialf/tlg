@@ -33,6 +33,15 @@ struct Setting00fb3150 { /* derived name */
 
 struct Settings012444b0; /* func_01249ca0.cpp */
 
+/* derived names: what a joint holds at +0x270, as far as FUN_00ff2bf0 reads
+ * it: the two hands' weights (0xff2e21, 0xff2e27) */
+struct Weights00ff2bf0 { /* derived name */
+    u8 unknown0[0x910];
+    float unknown910; /* +0x910 */
+    u8 unknown914[0x34];
+    float unknown948; /* +0x948 */
+};
+
 /* derived names: a joint: its node at +0x40, its offset from the node's
  * position at +0x80 and its own rotation at +0x90 */
 struct Joint013eb0a0 { /* derived name */
@@ -41,7 +50,9 @@ struct Joint013eb0a0 { /* derived name */
     u8 unknown48[0x38];
     Vec4 offset;      /* +0x80 */
     Float4A rotation; /* +0x90 */
-    u8 unknowna0[0x1e0];
+    u8 unknowna0[0x1d0];
+    const Weights00ff2bf0 *weights270; /* +0x270 */
+    u8 unknown278[0x8];
     const Settings012444b0 *settings; /* +0x280 (FUN_012444b0) */
     u8 unknown288[0x18];
     Setting00fb3150 *unknown2a0; /* +0x2a0 */

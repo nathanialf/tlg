@@ -13,12 +13,13 @@ extern const Type00503fb0 *D_5946a58; /* derived name: the type registered "Rigi
  * while the sensor's flag is not set), when there is a sensor and a node;
  * the node's parent kept, the rest as RagdollNodeConstraintParent's with
  * axes of its own */
-// NONMATCHING: 223/256, 1210 bytes as the base (round 2220B, with float4_points.cpp in the mini):
-// every instruction and its order are the base's; `this` is in r15 and `offset` in r14 here, the
-// other way round in the base (0x7abe66, 0x7abe69), and the node of the second lookup follows
-// `offset`. The guard with or without its local gives the same bytes (round 2218B)
-void RagdollNodeConstraintDirect::slot5(Object016b85e0 *character, Object016b85e0 *, float elapsed,
-                                        const Float4A &, const Float4A &, const Float4A &offset)
+// NONMATCHING: 223/256, 1210 bytes as the base (round 2234B): every instruction and its order are the
+// base's; `this` is in r15 and `offset` in r14 here, the other way round in the base (0x7abe66,
+// 0x7abe69), and the node of the second lookup follows `offset`. The allocator takes `offset` before
+// the exchange's old value by 96 slots; leaf_007aa900.cpp's note is the same question
+void RagdollNodeConstraintDirect::slot5(Object016b85e0 *character, Object016b85e0 *,
+                                        const Float4A &, const Float4A &, const Float4A &offset,
+                                        float elapsed)
 {
     Mover0059d4e0 *sensor = static_cast<Mover0059d4e0 *>(character->component(D_5814678));
     const Object016b85e0 *ragdollNode = node38.get();

@@ -12,8 +12,8 @@ extern const Type00503fb0 *D_5946a58; /* derived name: the type registered "Rigi
  * once node48 is set): placed, given its two bodies and hung on its node
  * under the world's write lock, then its axes: the plane's back along z,
  * the twist's along y */
-void RagdollNodeConstraintParent::slot5(Object016b85e0 *, Object016b85e0 *parent, float elapsed,
-                                        const Float4A &, const Float4A &, const Float4A &offset)
+void RagdollNodeConstraintParent::slot5(Object016b85e0 *, Object016b85e0 *parent, const Float4A &,
+                                        const Float4A &, const Float4A &offset, float elapsed)
 {
     const Object016b85e0 *ragdollNode = node38.get();
     if (!parent || !ragdollNode)

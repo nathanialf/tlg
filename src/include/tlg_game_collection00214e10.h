@@ -26,6 +26,12 @@ class Object00214e10 /* derived name */
     virtual ~Object00214e10();
     int FUN_00216780(); /* derived name: not traced */
 
+    /* derived names: the first record filled from a hit, reset without one
+     * (0x2155f0); then the frame placed (0x215b90: +0x10 and +0x20 stored,
+     * nothing returned). Neither written */
+    int FUN_002155f0(const Result013685a0 &hit);
+    void FUN_00215b90(const Float4A &rotation, const Float4A &position);
+
     /* derived name: two points handed to the held object or the query (2 or
      * 3 at +0x8: 0x21611f), 1 when they were (0x21652a); not traced further */
     int FUN_002160f0(const Float4A &first, const Float4A &second);

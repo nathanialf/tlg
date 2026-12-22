@@ -61,7 +61,7 @@ void Object007ac460::FUN_00d15950(Object016b85e0 *ragdoll, float elapsed)
         } else {
             constraint->elapsedTime += elapsed;
             if (constraint->elapsedTime >= constraint->parameter.get()->DelayActiveTime)
-                constraint->slot5(node, parent, elapsed, rotation, position, offset);
+                constraint->slot5(node, parent, rotation, position, offset, elapsed);
         }
         if (!highest || constraint->parameter.get()->Priority >= highest->parameter.get()->Priority)
             highest = constraint;

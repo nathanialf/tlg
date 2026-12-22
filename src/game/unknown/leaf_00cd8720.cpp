@@ -18,7 +18,7 @@ Object016b93f8::Object016b93f8()
 {
     Object013b3a80 *game = D_5938c40;
     Command05938c40 *found = 0;
-    if (!FUN_013a2c70(game->commands, "physics", &found))
+    if (!game->commands->find("physics", &found))
         FUN_00c521e0(game->commands, "physics", &D_5946430);
 }
 

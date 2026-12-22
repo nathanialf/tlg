@@ -28,12 +28,12 @@ int FUN_00c52070(Object013b3a80 *game, const char *command) /* derived name */
     if (strcmp("help", name) == 0) {
         Commands05938c40 *commands = game->commands;
         for (int i = 0; i < 64; ++i)
-            for (CommandEntry05938c40 *entry = commands->buckets[i]; entry; entry = entry->next)
-                FUN_00c831d0(0, "%s\n", entry->name);
+            for (Commands05938c40::Entry *entry = commands->buckets[i]; entry; entry = entry->next)
+                FUN_00c831d0(0, "%s\n", entry->key);
         return 0;
     }
     Command05938c40 *found = 0;
-    if (!FUN_013a2c70(game->commands, name, &found))
+    if (!game->commands->find(name, &found))
         return 0;
     return found->run(command);
 }

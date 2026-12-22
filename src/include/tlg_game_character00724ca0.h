@@ -6,16 +6,16 @@
 #ifndef TLG_GAME_CHARACTER00724CA0_H
 #define TLG_GAME_CHARACTER00724CA0_H
 
-#include "tlg_game_kepttable00724ca0.h"
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object016ac7c8.h"
 #include "tlg_game_object016b9108.h"
+#include "tlg_game_object016cabc8.h"
 
 /* the holder FUN_00404620 reads, at +0x38 of the game's record */
 struct Holder00404620 { /* derived name */
     u8 unknown0[0x8f0];
-    KeptTable00724ca0 *kept; /* +0x8f0 */
+    Object016cabc8 *kept; /* +0x8f0 */
 };
 
 extern Type00503fb0 *D_5814e08; /* derived name: the character's type */

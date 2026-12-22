@@ -28,6 +28,26 @@ struct Range013da830 { /* derived name */
     int unknownc;      /* +0xc */
 };
 
+/* derived names: a vector of the record below, assigned whole by itself: the
+ * record's copy is its first 0x28 bytes as one, each vector as one 16-byte
+ * move, then the last twelve bytes as one (0x7aaf85 to 0x7aafed, 0x215721 to
+ * 0x215777): the runs a defaulted assignment makes round members with their
+ * own */
+struct Vector013685a0 : Float4A { /* derived name */
+
+    Vector013685a0 &operator=(const Float4A &other)
+    {
+        Float4A::operator=(other);
+        return *this;
+    }
+
+    Vector013685a0 &operator=(const Vector013685a0 &other)
+    {
+        Float4A::operator=(other);
+        return *this;
+    }
+};
+
 /* derived names: what FUN_013685a0 builds from a hit and FUN_013da830 from
  * its caller's description, 0x70 bytes: whether there is one, the object's
  * kind, the object and its node when it is a component, then the point, two vectors
@@ -98,13 +118,13 @@ struct Result013685a0 { /* derived name */
      * stored (FUN_013da830's test at 0x13da942 does not know its two values
      * from the tests of the components, 0x13da8a7 and 0x13da8f7) */
     Object016b9108 *object;
-    Object016b85e0 *node;  /* +0x10 */
-    Range013da830 range18; /* +0x18 */
-    Float4A point;         /* +0x30 */
-    Float4A unknown40;     /* +0x40: the up a turn is made with (queryFrame) */
-    Float4A unknown50;     /* +0x50: the direction it is turned toward */
-    Pair013685a0 pair60;   /* +0x60 */
-    float unknown68;       /* +0x68: FUN_007204d0 reads a float (0x722b6c) */
+    Object016b85e0 *node;     /* +0x10 */
+    Range013da830 range18;    /* +0x18 */
+    Vector013685a0 point;     /* +0x30 */
+    Vector013685a0 unknown40; /* +0x40: the up a turn is made with (queryFrame) */
+    Vector013685a0 unknown50; /* +0x50: the direction it is turned toward */
+    Pair013685a0 pair60;      /* +0x60 */
+    float unknown68;          /* +0x68: FUN_007204d0 reads a float (0x722b6c) */
 };
 
 #endif

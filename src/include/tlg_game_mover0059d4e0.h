@@ -16,6 +16,7 @@
 #include "tlg_game_rotation.h"
 #include "tlg_game_stacks00c09610.h"
 #include "tlg_game_record006df470.h"
+#include "tlg_game_result013685a0.h"
 #include "tlg_math.h"
 
 struct Second0059d4e0; /* derived name: what a target's array at +0xf0 holds; not traced */
@@ -93,20 +94,139 @@ struct Body0059d4e0 {
     Target0059d4e0 *currentTarget() const;
 };
 
-/* derived names: the node's component of the type at 0x5814678, as
- * FUN_0059d4e0 and FUN_005a4e70 read it */
-struct Mover0059d4e0 : Object01343880 {
-    u8 unknown34[0xf0];
-    float tilt; /* +0x124 */
-    u8 unknown128[0x8];
-    Vector0077bac0 velocity; /* +0x130 */
-    u8 unknown13c[0x78];
-    float unknown1b4; /* +0x1b4 */
-    u8 unknown1b8[0x2370 - 0x1b8];
-    /* +0x2370: a flag, and at +0x2380 the rigid body a constraint of the
+/* SensorExt: registered with 0x50 bytes (FUN_007b1760, 0x7b1ba9), a
+ * component without fields of its own */
+struct SensorExt : Object01343880 {
+    u8 unknown34[0x1c];
+};
+
+/* derived names: something the sensor has found: where, whether, and what */
+struct Found007aa900 {
+    Float4A point; /* +0x0 */
+    u8 unknown10[0x20];
+    int found; /* +0x30 */
+    u8 unknown34[0x1c];
+    Object016b9108 *object; /* +0x50 */
+    u8 unknown58[0x68];
+};
+
+/* derived names: the same of the longer record the first kind reads */
+struct FoundFar007aa900 {
+    Float4A point; /* +0x0 */
+    u8 unknown10[0x40];
+    int found; /* +0x50 */
+    u8 unknown54[0x54];
+    Object016b9108 *object; /* +0xa8 */
+};
+
+/* derived names: the record the fourth kind reads. Where it starts is not
+ * known, only that its point is not its first field: the point is read off
+ * the sensor (0x7aae43), where the other records' own addresses are made
+ * (0x7aaa40, 0x7aab92, 0x7aace4) */
+struct FoundLast007aa900 {
+    u8 unknown0[0x10];
+    Float4A point; /* +0x10 */
+    u8 unknown20[0x10];
+    int found; /* +0x30 */
+    u8 unknown34[0x44];
+    Object016b9108 *object; /* +0x78 */
+};
+
+/* derived names: the second base of the sensor below, at +0x50 (FUN_007aa900
+ * reads the records through `lea rax, [r14+0x50]`, 0x7aaa26, and the kind
+ * at +0x14c0 of the whole); the fields named by an offset have the whole's */
+struct SensorState007aa900 {
+    u8 unknown0[0xd4];
+    float tilt; /* +0xd4 */
+    u8 unknownd8[0x8];
+    Vector0077bac0 velocity; /* +0xe0 */
+    u8 unknownec[0x78];
+    float unknown1b4; /* +0x164 */
+    u8 unknown168[0x1308];
+    int targetKind; /* +0x1470: which of the records below is the target, 1 to 5 */
+    u8 unknown1474[0x3c];
+    int hasHit; /* +0x14b0 */
+    u8 unknown14b4[0x4c];
+    Result013685a0 hit; /* +0x1500 */
+    u8 unknown1570[0x2f0];
+    Found007aa900 found1860; /* +0x1860 */
+    Found007aa900 found1920; /* +0x1920 */
+    u8 unknown19e0[0x4c0];
+    FoundFar007aa900 found1ea0; /* +0x1ea0 */
+    u8 unknown1f50[0x3d0];
+    /* +0x2320: a flag, and at +0x2330 the rigid body a constraint of the
      * registered "RagdollNodeConstraintDirect" ties its node to (0x7abf7e) */
     Binding006df730 unknown2370;
+    u8 unknown2340[0x60];
+    FoundLast007aa900 found23a0; /* +0x23a0 */
+
+    /* derived name: the target seen from `position`, empty without one
+     * (FUN_007aa900: 0x7aa9d5 to 0x7ab058) */
+    Result013685a0 target(const Float4A &position) const;
 };
+
+/* derived name: the unit direction from `from` to `to`, the w kept, zero
+ * where the two are one point (four times in FUN_007aa900: 0x7aaa61,
+ * 0x7aabb3, 0x7aad05, 0x7aae54) */
+static inline Float4A directionTo(const Float4A &to, const Float4A &from)
+{
+    const Float4A delta(to.x - from.x, to.y - from.y, to.z - from.z, to.w);
+    const float lengthSquared = delta.x * delta.x + delta.y * delta.y + delta.z * delta.z;
+    const float scale = lengthSquared - 1e-10f > 0.0f ? 1.0f / sqrtf(lengthSquared) : 0.0f;
+    return Float4A(delta.x * scale, delta.y * scale, delta.z * scale, delta.w);
+}
+
+/* derived name: a result made from one of the sensor's records when it holds
+ * something, seen from `position` (four times in FUN_007aa900, at 0x7aaa33,
+ * 0x7aab85, 0x7aacd7 and 0x7aae29: the record's address made before its flag
+ * is tested) */
+template <class Found>
+static inline void takeFound(Result013685a0 &result, const Found &record, const Float4A &position)
+{
+    if (record.found) {
+        result.found = 1;
+        result.point = record.point;
+        result.unknown40 = directionTo(position, record.point);
+        result.object = record.object;
+        result.setKind();
+    }
+}
+
+inline Result013685a0 SensorState007aa900::target(const Float4A &position) const
+{
+    Result013685a0 result;
+    switch (targetKind) {
+    case 1:
+        takeFound(result, found1ea0, position);
+        break;
+    case 2:
+        takeFound(result, found1860, position);
+        break;
+    case 3:
+        takeFound(result, found1920, position);
+        break;
+    case 4:
+        takeFound(result, found23a0, position);
+        break;
+    case 5:
+        if (hasHit)
+            result = hit;
+        break;
+    }
+    return result;
+}
+
+/* the node's component of the type at 0x5814678, "CharacterSensorExt"
+ * (0x5500 bytes, parent SensorExt), as FUN_0059d4e0 and FUN_005a4e70 read it */
+struct Mover0059d4e0 : SensorExt, SensorState007aa900 { /* derived name */
+};
+
+static_assert(sizeof(SensorExt) == 0x50 && sizeof(Found007aa900) == 0xc0 &&
+                  __builtin_offsetof(SensorState007aa900, targetKind) == 0x1470 &&
+                  __builtin_offsetof(SensorState007aa900, hit) == 0x1500 &&
+                  __builtin_offsetof(SensorState007aa900, unknown2370) == 0x2320 &&
+                  __builtin_offsetof(SensorState007aa900, found23a0.object) == 0x2418,
+              "SensorState007aa900");
 
 /* derived names: the node's component of the type at 0x5814e08, as
  * FUN_005a4b00 and FUN_005a5b90 read it: a flag at +0x14d8 and a normal at

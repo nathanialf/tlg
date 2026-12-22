@@ -42,9 +42,27 @@ struct Scaled00b3e690 { /* derived name */
     float scale[3]; /* +0x100 */
 };
 
-/* derived name: the target slot 11 (FUN_01396630, leaf_01396a10.cpp) writes
- * poses to */
-struct PoseTarget016cf260;
+/* derived names: a pose of the object at +0x30 (0x50 bytes: FUN_01396630
+ * steps by `lea rax, [rax+rax*4]; shl rax, 4`): four rows copied, the fifth
+ * not read there */
+struct Pose016cf260 {
+    Vec4 rows[4];   /* +0x0 */
+    Vec4 unknown40; /* +0x40 */
+};
+
+/* derived names: an entry of the target FUN_01396630 writes, two poses' rows
+ * interleaved (0x80 bytes: `sub rdx, -0x80`): the first set's rows at
+ * [row][0], the second's at [row][1] */
+struct PosePair016cf260 {
+    Vec4 rows[4][2]; /* +0x0 */
+};
+
+/* derived names: the target slot 11 (FUN_01396630, below the class) writes
+ * poses to: its entries at +0x38 */
+struct PoseTarget016cf260 {
+    u8 unknown0[0x38];
+    PosePair016cf260 *pairs; /* +0x38 */
+};
 
 /* derived name: what slot 8 (FUN_01395e40, leaf_01395e40.cpp) is given */
 struct Argument01395e40;
@@ -165,10 +183,13 @@ class Object016cf260 /* derived name */
      * moved onto the records, the first level's over a copy of the records
      * read */
     virtual void FUN_01396060();
-    /* slot 11, FUN_01396630 (leaf_01396a10.cpp), the overrider of the base
-     * at +0x50's first (its thunk 0x1395c90 holds the body) */
-    virtual void copyPoses(PoseTarget016cf260 *target, int unused, int group); /* derived name */
-    virtual void slot12();                                                     /* derived name */
+    /* slot 11, FUN_01396630, the overrider of the base at +0x50's first.
+     * Declared inline and defined below the class: its thunk 0x1395c90 holds
+     * the body, which costs more than an unhinted call site admits (cookbook
+     * 17100); both go with the vtable (leaf_01396a10.cpp). */
+    inline virtual void copyPoses(PoseTarget016cf260 *target, int unused,
+                                  int group); /* derived name */
+    virtual void slot12();                    /* derived name */
     /* slot 13, FUN_01396750 (leaf_01396750.cpp), the overrider of
      * Object016cc450's first (its thunk 0x1395bd0 in the vtable of the base
      * at +0x10) */
@@ -208,5 +229,39 @@ class Object016cf260 /* derived name */
      * last, FUN_01395e80), its count tested by slot 11 (FUN_01396630) */
     Array002e2940<Level01395e80> levels;
 };
+
+/* slot 11 (FUN_01396630): the poses the group's current list names copied to the
+ * target's entries, the first set's rows to each entry's first column, then,
+ * when the array at +0xd0 holds anything, the second set's to the second
+ * (the list looked up again after the first copy) */
+inline void Object016cf260::copyPoses(PoseTarget016cf260 *target, int, int group)
+{
+    /* the poses: the back half of the session held (its +0x18), two sets
+     * of the description's stride (the second from the stride on) */
+    const Pose016cf260 *poses = reinterpret_cast<const Pose016cf260 *>(held.get()->back);
+    if (!poses)
+        return;
+    unsigned count = description()->list(group).size();
+    if (count == 0)
+        return;
+    const unsigned *index = description()->list(group).begin();
+    PosePair016cf260 *pair = target->pairs;
+    for (unsigned i = 0; i < count; ++i, ++index, ++pair) {
+        const Pose016cf260 &pose = poses[*index];
+        for (int row = 0; row < 4; ++row)
+            pair->rows[row][0] = pose.rows[row];
+    }
+    const Records016cf9f8 *records = description();
+    const unsigned *indices = records->list(group).begin();
+    if (levels.size() == 0)
+        return;
+    const Pose016cf260 *second = poses + records->stride;
+    PosePair016cf260 *pairs = target->pairs;
+    for (unsigned i = 0; i < count; ++i) {
+        const Pose016cf260 &pose = second[indices[i]];
+        for (int row = 0; row < 4; ++row)
+            pairs[i].rows[row][1] = pose.rows[row];
+    }
+}
 
 #endif

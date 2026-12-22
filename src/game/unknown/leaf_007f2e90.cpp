@@ -349,7 +349,7 @@ static inline void equip(Object016ae1c0 *demo, Cue00804df0 *cue)
         Object016b85e0 *item = 0;
         {
             AtomicRef0045c470<Object016b9108> source;
-            if (demo->table260->table9a8.find(words.at(0).string(), source))
+            if (demo->table260->table9a8.find(words.at(0).string(), &source))
                 item = static_cast<Object016b85e0 *>(copyOf(source.get()));
         }
         if (!item)

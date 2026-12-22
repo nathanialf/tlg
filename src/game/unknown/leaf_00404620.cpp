@@ -18,14 +18,17 @@ void FUN_00c91140(ArgumentReader00c8c290 *reader, Name *name); /* derived name *
 /* derived name: a script C function: the object the game's holder keeps
  * under the name its argument holds, pushed (nil for none); 1 result. The
  * table is read before the argument. */
-// NONMATCHING: 11/292 (round 618D): KeptTable00724ca0::find is a call here, inlined in the base (FUN_00724ca0's
-// note); its lock's wait loop is D88's open class
+// NONMATCHING: 290/292, 1146 bytes for 1146 (round 2178S). Left: the name's release takes the reload of the
+// spilled index before the table's address (0x404a4c the other way): the post-RA scheduler's tie between the two
+// (docs/DECISIONS-2.md D120 and D122 meet on the reload)
 int FUN_00404620(lua_State *state)
 {
-    KeptTable00724ca0 *table = D_57c9390->unknown38->kept;
+    Object016cabc8 *kept = D_57c9390->unknown38->kept;
     Name name;
     ArgumentReader00c8c290 reader(state);
     FUN_00c91140(&reader, &name);
-    FUN_00c89360(state, table->find(name.string()));
+    Counted00c14bc0 *object;
+    const bool found = kept->find(name.string(), &object);
+    FUN_00c89360(state, found ? static_cast<Object016b9108 *>(object) : 0);
     return 1;
 }

@@ -1,9 +1,12 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_character00724ca0.h"
 
-// NONMATCHING: the table's find is not inlined here (it costs more than the hint allows with two callers, here and
-// FUN_00404620, which the base inlines in both); its lock's wait loop is D88's open class (pushfq) either way
-Object016b9108 *Object016ac7c8::FUN_00724ca0(const char *name)
+/* derived name: the character's dynamics whose type has a name
+ * (FUN_007d7490 pushes it to the script), null for none */
+Object00774560 *Object016ac7c8::FUN_00724ca0(const char *name)
 {
-    return kept.find(name);
+    AtomicRef0045c470<Object00774560> found;
+    if (!dynamics.find(name, &found))
+        return 0;
+    return found.get();
 }
