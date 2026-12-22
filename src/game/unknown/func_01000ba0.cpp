@@ -786,11 +786,10 @@ static inline float distanceSquared(const Float4A &a, const Float4 &b)
  * space and sorted by x, by z when they span little; the hand takes one end
  * of the row, turned to look along the edge. With no edge the target entry's
  * own frame is taken. */
-// NONMATCHING: 5044 bytes for 5293, 950 instructions for 997, 916 aligned with registers and slots
-// masked (round 2226D). The frame and every slot's place are the base's. Left, the allocator's places
-// alone: the fade kept in r14 (the base spills it at the entry, 0xff2c0e), the scan's end spilled in
-// place of the counter (0xff3167), the taken index kept (spilled at 0xff3a99); the two pushes' halves
-// then get the same registers and their growth is merged (0xff34c1 to 0xff3691, twice in the base).
+// NONMATCHING: this function's own bytes are the base's (5,293, round 2234D); the two sort workers it
+// calls are not: std::sort's instances over the two orders below are 2,679 and 3,351 bytes for
+// FUN_01003940's 2,615 (the lower scan's induction variable) and FUN_01004380's 3,303 (and its median), so
+// the calls at 0xff38cb and 0xff3901 have no target yet. The three are claimed together.
 void Object00ff18f0::slot5(Object016d5140 *fade) /* derived name */
 {
     if (reference->node && reference->asked1e8) {
@@ -872,23 +871,26 @@ void Object00ff18f0::slot5(Object016d5140 *fade) /* derived name */
                       [](const SortEntry00ff2bf0 &a, const SortEntry00ff2bf0 &b) {
                           return a.first.v[0] < b.first.v[0];
                       });
-            /* the second hand takes the row's last crossing, unless the row is
-         * sorted again (0xff3906 joins the first's arm, 0xff3a70) */
-            bool last = i != 0;
-            if (found.at(found.size() - 1).first.v[0] - found.at(0).first.v[0] < 0.05f) {
+            /* a row that spans little is sorted again, by z */
+            const bool narrow =
+                found.at(found.size() - 1).first.v[0] - found.at(0).first.v[0] < 0.05f;
+            if (narrow)
                 std::sort(found.begin(), found.end(),
                           [](const SortEntry00ff2bf0 &a, const SortEntry00ff2bf0 &b) {
-                              return a.first.v[2] < b.first.v[2];
+                              return a.first.v[2] > b.first.v[2];
                           });
-                last = false;
-            }
-            /* a copy of the entry in each arm: the index's address is joined as each
-         * of the four lanes' is (0xff3a69, 0xff3a7c) */
-            const SortEntry00ff2bf0 taken = last ? SortEntry00ff2bf0(found.at(found.size() - 1))
-                                                 : SortEntry00ff2bf0(found.at(0));
+            /* both hands take the first crossing of a narrow row; of another the
+             * first hand takes the first and the second the last: a copy of the
+             * record in each of the three (0xff3906 joins the first hand's,
+             * 0xff3a70; the index's address is joined as each lane's is, 0xff3a69,
+             * 0xff3a7c) */
+            const SortEntry00ff2bf0 taken = narrow ? SortEntry00ff2bf0(found.at(0))
+                                            : i == 0
+                                                ? SortEntry00ff2bf0(found.at(0))
+                                                : SortEntry00ff2bf0(found.at(found.size() - 1));
             const int index = taken.second;
-            const Float4 world = placed(frame.unknown0, frame.unknown10.xyzw, Float4(taken.first));
-            joints->joints[i].position = pointInto(held, Float4A(world));
+            const Float4A world = pointOutOf(frame.unknown0, frame.unknown10, Float4(taken.first));
+            joints->joints[i].position = pointInto(held, world);
             const Entry013e9b40 &edge = edges.at(index);
             const Object016b85e0 *node = edge.node.get();
             const Frame016c1128 place(node->unknown120, node->unknown140);

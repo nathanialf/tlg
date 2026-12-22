@@ -1,0 +1,35 @@
+/* src/include/tlg_game_object016b1bf0.h: the holder of the physics'
+ * component lists, at +0x58 of the game's record (tlg_game_object016a7650.h)
+ * (game region; docs/TARGETS.md). Every name here is derived. */
+#ifndef TLG_GAME_OBJECT016B1BF0_H
+#define TLG_GAME_OBJECT016B1BF0_H
+
+#include "tlg_game_node.h"
+#include "tlg_game_object00b45590.h"
+#include "tlg_game_object016b19c8.h"
+#include "tlg_game_object016b9108.h"
+
+/* derived names: the class whose vtable is at 0x16b1bf0
+ * (config/vtables.derived.base.txt, stored by its constructor FUN_001bd010
+ * and its destructor FUN_00a08d00), with no base whose destructor does
+ * anything. Its fields are traced where the destructor tears them down:
+ * eleven counted references from +0x10 to +0x60. */
+class Object016b1bf0 : public Counted00c14bc0 /* derived name */
+{
+  public:
+    virtual ~Object016b1bf0();
+
+    Ref00503fb0<Object016b19c8> held10; /* +0x10: the attached components */
+    Ref00503fb0<Object016b9108> held18; /* +0x18 */
+    Ref00503fb0<Object016b9108> held20; /* +0x20 */
+    Ref00503fb0<Object016b9108> held28; /* +0x28 */
+    Ref00503fb0<Object016b9108> held30; /* +0x30 */
+    Ref00503fb0<Object00b45590> held38; /* +0x38: the components pushed after the step */
+    Ref00503fb0<Object016b9108> held40; /* +0x40 */
+    Ref00503fb0<Object016b9108> held48; /* +0x48 */
+    Ref00503fb0<Object016b9108> held50; /* +0x50 */
+    Ref00503fb0<Object016b9108> held58; /* +0x58 */
+    Ref00503fb0<Object016b9108> held60; /* +0x60 */
+};
+
+#endif

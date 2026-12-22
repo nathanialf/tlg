@@ -145,7 +145,7 @@ class Object016aa4d0 : public Object016aaa40 /* derived name */
      * slot 8 */
     virtual void slot8(); /* derived name */
 
-    /* slot 26, FUN_004d1f80 (func_004dc9e0.cpp): the sensor set from the
+    /* slot 26, FUN_004d1f80 (leaf_004d1480.cpp): the sensor set from the
      * fields, slots 29 and 30 run, then the components of the type
      * D_581b510 points to on the two nodes marked by the animation state */
     /* slot 21, FUN_004d1bc0 (leaf_004d1bc0.cpp): near the Condor and in
@@ -157,8 +157,11 @@ class Object016aa4d0 : public Object016aaa40 /* derived name */
     /* slot 27 (its pointer at 0x16aa5b8): FUN_004dc310 (func_004dc9e0.cpp):
      * the volume of the class's sensors made on the head joint, and the
      * object's links to the volumes it enters */
-    virtual void slot27();           /* derived name */
-    virtual void slot29();           /* derived name; FUN_004d2260, not traced */
+    virtual void slot27(); /* derived name */
+    /* slot 29, FUN_004d2260: takes the step (xmm0 stored before any call at
+     * 0x4d227b; slot 26 puts it back before the call at 0x4d2032); not
+     * traced */
+    virtual void slot29(float step); /* derived name */
     virtual void slot30(float step); /* derived name; FUN_004d3fc0, not traced */
 
   private:

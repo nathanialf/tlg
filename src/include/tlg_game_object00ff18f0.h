@@ -105,16 +105,19 @@ struct Box00ff2bf0 { /* derived name */
         add(low.x - x, low.y - y, low.z - z);
     }
 
-    /* the box a node's state gives about the node lies outside this one: the
-     * node's lanes are read at the node's own address (0xff31f6), not through
-     * the reference to its position its caller names before (0xff3295) */
+    /* the box a node's state gives, moved to the node, lies outside this one:
+     * the node's lanes are read at the node's own address (0xff31f6), not
+     * through the reference to its position its caller names before (0xff3295);
+     * both corners are made before the first test (the base's tests, 0xff31f6 to
+     * 0xff328f, are x low and then the other five backwards) */
     bool misses(const Object016b85e0 &node, const State00ff5660 &state) const /* derived name */
     {
-        return node.unknown120.x + state.low.x > high.x ||
-               node.unknown120.z + state.high.z < low.z ||
-               node.unknown120.z + state.low.z > high.z ||
-               node.unknown120.y + state.high.y < low.y ||
-               node.unknown120.x + state.high.x < low.x || node.unknown120.y + state.low.y > high.y;
+        const Float4 lowest(node.unknown120.x + state.low.x, node.unknown120.y + state.low.y,
+                            node.unknown120.z + state.low.z, 1.0f);
+        const Float4 highest(node.unknown120.x + state.high.x, node.unknown120.y + state.high.y,
+                             node.unknown120.z + state.high.z, 1.0f);
+        return lowest.x > high.x || lowest.y > high.y || highest.x < low.x || highest.y < low.y ||
+               lowest.z > high.z || highest.z < low.z;
     }
 
     Float4 low;

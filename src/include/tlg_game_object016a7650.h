@@ -11,6 +11,7 @@
 #include "tlg_game_object00a073a0.h"
 #include "tlg_game_object016b9108.h"
 #include "tlg_game_object016b1bc8.h"
+#include "tlg_game_object016b1bf0.h"
 #include "tlg_game_object016a78c8.h"
 #include "tlg_game_object016abe10.h"
 #include "tlg_game_object016ae890.h"
@@ -74,6 +75,13 @@ class Object016a7650 /* derived name */
     Object016a78c8 *game() const /* derived name */
     {
         return held38.get();
+    }
+
+    /* the holder of the physics' component lists, at +0x58 (FUN_01333b70,
+     * FUN_00a108d0) */
+    Object016b1bf0 *physics() const /* derived name */
+    {
+        return held58.get();
     }
 
     /* the list at +0x60 the volumes' slot 8 hands an object with no end to
@@ -161,7 +169,7 @@ class Object016a7650 /* derived name */
     Ref00503fb0<Cameras00617af0> held40;             /* +0x40 */
     Ref00503fb0<Object016ae890> held48;              /* +0x48 */
     Ref00503fb0<Object016b9108> held50;              /* +0x50 */
-    Ref00503fb0<Object016b9108> held58;              /* +0x58 */
+    Ref00503fb0<Object016b1bf0> held58;              /* +0x58 */
     Ref00503fb0<Object016b9108> held60;              /* +0x60 */
     Ref00503fb0<Object016aeb28> held68;              /* +0x68: the "PathManager" */
     Ref00503fb0<Object016b9108> held70;              /* +0x70 */

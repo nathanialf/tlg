@@ -1,5 +1,6 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_array.h"
+#include "tlg_game_birdstates057d8e74.h"
 #include "tlg_game_gameobjectext.h"
 #include "tlg_game_object016aa4d0.h"
 #include "tlg_game_smallanimalnavipointmanager.h"
@@ -33,32 +34,28 @@ void Object016aa4d0::slot8()
     Object016aaa40::slot8();
 }
 
-/* derived names: the animation states slot 26 tests (func_004dc9e0.cpp
- * makes them), and the type of the nodes' components it marks */
+/* derived names: the bird's four flying states (func_004dc9e0.cpp makes
+ * them: BRD_fly_start, BRD_fly_end, BRD_fly_loop, BRD_fly_loop_gliding), and
+ * the type of the nodes' components slot 26 marks */
 extern Name D_57d8e5c;
 extern Name D_57d8e60;
-extern Name D_57d8e74;
-extern Name D_57d8e78;
-extern Name D_57d8e7c;
-extern Name D_57d8e80;
-extern Name D_57d8e84;
-extern Name D_57d8e88;
-extern Name D_57d8e8c;
-extern Name D_57d8e90;
 extern Name D_57d8e94;
 extern Name D_57d8e98;
 extern Type00503fb0 *D_581b510;
 
-// NONMATCHING: FUN_004d1f80, 703 of 735 bytes in a mini with func_00503fb0.cpp (3 compiles): the base flattens the
-// four state compares of `cleared` into setcc's after `listed`'s branch chain is closed (`xor r12d, r12d; jmp;
-// mov r12b, 1`), here the two chains interleave; then the step's spill sits before the sensor's null test. Next:
-// how SimplifyCFG takes the `cleared` chain after the `listed` phi.
+// NONMATCHING: FUN_004d1f80, 735 of 735 bytes, 177 of 191 instructions in a mini with its callees' units
+// (round 2250C, 4 compiles): every block, call, constant and frame slot the base's. Left, in the first two
+// of the three component searches: the found pointer is rdx and the components' pointer rsi in the base,
+// swapped here. The two ranges have the same size in slots here (480), and greedy takes the lower register
+// number first; the base's found pointer is at least one slot longer. The same swap stands at every draft
+// that uses the found pointer once, untested, right after the drop (FUN_008d3550).
 /* derived name: slot 26 (its pointer at 0x16aa5b0): nothing while bit 2
  * of +0x4bc is set; the sensor given the range and the filter, slots 29
  * and 30 run, then the first component of the type D_581b510 points to
  * marked on the node at +0x480; the node at +0x478 made a child of the
- * object's node when it has no parent, its component unmarked in four
- * animation states and given the flag at +0x460 in eight others */
+ * object's node when it has no parent, its component unmarked in the
+ * flying states and given the flag at +0x460 in the standing and the
+ * walking ones */
 void Object016aa4d0::slot26(float step)
 {
     if (debugFlags & 4)
@@ -70,23 +67,24 @@ void Object016aa4d0::slot26(float step)
         if (!(*sensor1a0.get()->slot15() == naviSensorFilter))
             sensor1a0.get()->slot25(naviSensorFilter);
     }
-    slot29();
+    slot29(step);
     slot30(step);
-    bool listed = D_57d8e74 == playingAnimState || D_57d8e78 == playingAnimState ||
-                  D_57d8e7c == playingAnimState || D_57d8e80 == playingAnimState ||
-                  D_57d8e84 == playingAnimState || playingAnimState == D_57d8e88 ||
-                  playingAnimState == D_57d8e8c || playingAnimState == D_57d8e90;
-    bool cleared = playingAnimState == D_57d8e5c || playingAnimState == D_57d8e94 ||
-                   playingAnimState == D_57d8e98 || playingAnimState == D_57d8e60;
+    bool onGround = false;
+    if (isStandState(playingAnimState) || isMoveState(playingAnimState))
+        onGround = true;
+    bool flying = false;
+    if (playingAnimState == D_57d8e5c || playingAnimState == D_57d8e94 ||
+        playingAnimState == D_57d8e98 || playingAnimState == D_57d8e60)
+        flying = true;
     if (held480.get())
         static_cast<GameObjectExt *>(held480.get()->component(D_581b510))->flags5c |= 1;
     if (!held478.get())
         return;
     if (!held478.get()->parent)
         FUN_00c55dd0(held478.get(), node, 0);
-    if (cleared)
+    if (flying)
         static_cast<GameObjectExt *>(held478.get()->component(D_581b510))->flags5c &= ~1;
-    if (listed) {
+    if (onGround) {
         bool flag = flight3d0.unknown90;
         GameObjectExt *component =
             static_cast<GameObjectExt *>(held478.get()->component(D_581b510));

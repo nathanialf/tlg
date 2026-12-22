@@ -168,6 +168,23 @@ static inline AxisValue01353470 pointInto(const Frame016c1128 &frame, const Floa
     return moved;
 }
 
+/* derived name: a point taken out of a frame, given by its position and its
+ * rotation: turned by the rotation, the position added (a contact's two ends,
+ * contact00ff5660.cpp; the edge's picked point, FUN_00ff2bf0 at 0xff3aaf) */
+static inline AxisValue01353470 pointOutOf(const Float4A &position, const Rotation &rotation,
+                                           const Float4A &point)
+{
+    Float4A moved(point.unaligned());
+    FUN_0134b990(&rotation.xyzw, &moved);
+    const float x = moved.x + position.x;
+    const float y = moved.y + position.y;
+    const float z = moved.z + position.z;
+    moved.x = x;
+    moved.y = y;
+    moved.z = z;
+    return moved;
+}
+
 /* derived name: a direction taken into a frame, read back through the
  * pointer the call returns */
 static inline Float4A directionInto(const Frame016c1128 &frame, const Float4A &direction)

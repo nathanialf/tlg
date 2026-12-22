@@ -201,10 +201,10 @@ inline void median(RandomIterator first, RandomIterator mid, RandomIterator last
     }
 }
 
-/* the range parted around the run equal to its median: the run's two ends */
+/* the range parted around the run equal to its median: the run's two ends in `run` */
 template <class RandomIterator, class Compare>
-inline pair<RandomIterator, RandomIterator> partitionRange(RandomIterator first, /* derived name */
-                                                           RandomIterator last, Compare comp)
+inline void partitionRange(RandomIterator first, RandomIterator last, /* derived name */
+                           pair<RandomIterator, RandomIterator> &run, Compare comp)
 {
     RandomIterator mid = first + (last - first) / 2;
     median(first, mid, last - 1, comp);
@@ -237,8 +237,10 @@ inline pair<RandomIterator, RandomIterator> partitionRange(RandomIterator first,
             else
                 iter_swap(--pivotFirst, lessLast - 1);
         }
-        if (greaterFirst == last && lessLast == first)
-            return pair<RandomIterator, RandomIterator>(pivotFirst, pivotLast);
+        if (greaterFirst == last && lessLast == first) {
+            run = pair<RandomIterator, RandomIterator>(pivotFirst, pivotLast);
+            return;
+        }
 
         if (lessLast == first) {
             /* no room below: the run moves up */
@@ -263,7 +265,8 @@ inline void sortRange(RandomIterator first, RandomIterator last, Difference idea
 {
     Difference count;
     for (; 32 < (count = last - first) && 0 < ideal;) {
-        pair<RandomIterator, RandomIterator> mid = partitionRange(first, last, comp);
+        pair<RandomIterator, RandomIterator> mid;
+        partitionRange(first, last, mid, comp);
         ideal /= 2, ideal += ideal / 2;
 
         if (mid.first - first < last - mid.second) {

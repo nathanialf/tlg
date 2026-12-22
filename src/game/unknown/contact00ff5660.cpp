@@ -2,22 +2,6 @@
 #include "tlg_types.h"
 #include "tlg_game_aimslot00fef530.h"
 
-/* derived name: a point taken out of a node's space: turned by the node's
- * rotation, its position added */
-static inline AxisValue01353470 pointOutOf(const Float4A &position, const Rotation &rotation,
-                                           const Float4A &point)
-{
-    Float4A moved(point.unaligned());
-    FUN_0134b990(&rotation.xyzw, &moved);
-    const float x = moved.x + position.x;
-    const float y = moved.y + position.y;
-    const float z = moved.z + position.z;
-    moved.x = x;
-    moved.y = y;
-    moved.z = z;
-    return moved;
-}
-
 /* derived name: a direction taken out of a node's space, read back through the
  * pointer the call returns (0xff4ba6) */
 static inline Float4A directionOutOf(const Rotation &rotation, const Float4A &direction)
