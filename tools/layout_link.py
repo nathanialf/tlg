@@ -82,6 +82,7 @@ from tlg_version import build_dir, config_path, detect_version  # noqa: E402
 from base_elf import (BaseElf, R_X86_64_64, R_X86_64_32, R_X86_64_32S, R_X86_64_PC32,  # noqa: E402
                       R_X86_64_PLT32, R_X86_64_GOTPCREL, R_X86_64_GOTPCRELX, R_X86_64_REX_GOTPCRELX)
 import match_check as mc  # noqa: E402
+import gate_pool  # noqa: E402
 
 
 def load_matched(ver: str) -> list[tuple[str, str, str]]:
@@ -690,8 +691,12 @@ def base_dynamic_relocs(base: BaseElf) -> dict[int, tuple[int, str, int]]:
     """slot address -> (type, symbol name, addend) for every dynamic relocation
     of the base (RELATIVE slots hold the target address in the file; a
     R_X86_64_64 against an import holds 0)."""
+    if gate_pool.parallel() and getattr(base, "_dyn_by_slot", None) is not None:
+        return base._dyn_by_slot        # read, never changed, by its callers
     syms, rels = base._dynamic()
-    return {r_off: (r_type, syms[r_sym][0] if r_sym < len(syms) else "", r_add) for r_off, r_type, r_sym, r_add in rels}
+    base._dyn_by_slot = {r_off: (r_type, syms[r_sym][0] if r_sym < len(syms) else "", r_add)
+                         for r_off, r_type, r_sym, r_add in rels}
+    return base._dyn_by_slot
 
 
 def apply_relocs(base: BaseElf, obj: Path, code: bytes, relocs: list[mc.Reloc], addr: int,
@@ -866,57 +871,11 @@ def _once_proof(base: BaseElf, rows: dict[str, tuple[str, str]]) -> tuple[dict[s
     return v
 
 
-def build_image(ver: str, log=print) -> dict:
-    base = BaseElf(REPO_ROOT, ver)
-    segs = []
-    for p in base.loaded_segments():
-        name = SEGMENT_NAMES.get(p["flags"], f".seg{p['index']}")
-        img = bytearray(base.data[p["offset"]:p["offset"] + p["filesz"]])
-        segs.append({"name": name, "vaddr": p["vaddr"], "filesz": p["filesz"], "memsz": p["memsz"],
-                     "image": img, "original": bytes(img), "from_source": 0, "owned_nobits": 0,
-                     "claims": []})   # (lo, hi, name) of every object laid out
-
-    def seg_for(va: int):
-        for sg in segs:
-            if sg["vaddr"] <= va < sg["vaddr"] + sg["memsz"]:
-                return sg
-        return None
-
-    report = {"version": ver, "functions": {}, "data": {}, "errors": {}, "segments": {}}
-
-    # --- functions ------------------------------------------------------------
-    by_tu: dict[str, list[tuple[str, str]]] = {}
-    for fn, tu, sym in load_matched(ver):
-        by_tu.setdefault(tu, []).append((fn, sym))
-    objcache: dict[str, Path | None] = {}
-    jump_tables: list[tuple[int, bytes, str]] = []   # (address, bytes, function) of each claimed function's own
-
-    def compiled(tu: str) -> Path | None:
-        if tu not in objcache:
-            try:
-                objcache[tu] = mc.compile_tu(tu, ver)
-            except subprocess.CalledProcessError:
-                objcache[tu] = None
-        return objcache[tu]
-
-    # every claimed unit's object first, so a symbol one unit defines and
-    # another references resolves whatever the units' order
-    _CLAIMED_OBJECTS[:] = list(dict.fromkeys(o for o in (compiled(tu) for tu in sorted(by_tu)) if o is not None))
-    _DEFINERS.clear()
-    # a row of a compiler-given name (game_module.COMPILER_LOCAL) answers for
-    # the module symbol its alias proves (match_check.compiler_local_aliases),
-    # before any unit is laid out, so the owner's reference to it resolves
-    # through the row whatever the order: a wrong alias puts the owner's field
-    # at another address and the segment differs from the base
-    _ROW_BY_SYMBOL.clear()
-    _GUARDS.clear()
-    _GUARD_AT.clear()
-    for tu, pairs in sorted(by_tu.items()):
-        obj = compiled(tu)
-        for fn, sym in pairs:
-            if obj is not None and fn in base.func_by_name and mc.module_symbol(tu, sym, obj, ver) != sym:
-                _ROW_BY_SYMBOL[(obj, mc.module_symbol(tu, sym, obj, ver))] = base.func_by_name[fn][0]
-    for tu, pairs in sorted(by_tu.items()):
+def _lay_units(units: list, base: BaseElf, ver: str, compiled, seg_for, report: dict, jump_tables: list) -> None:
+    """build_image's functions phase for `units` ([(tu, [(function, symbol)])]):
+    every claimed function's relocations resolved, its bytes laid in its
+    segment (`seg_for`), its claim, its report and its jump tables entered."""
+    for tu, pairs in units:
         obj = compiled(tu)
         if obj is None:
             for fn, _ in pairs:
@@ -952,6 +911,146 @@ def build_image(ver: str, log=print) -> dict:
             sg["claims"].append((addr, addr + size, fn))
             report["functions"][fn] = {"tu": tu, "symbol": sym, "addr": addr, "size": size,
                                        "relocs": len(relocs), "resolved": not errs, "segment": sg["name"]}
+
+
+class _Rows:
+    """_ROW_BY_SYMBOL in a worker: the rows as they were at the fork, those the
+    unit lays itself over them, and what the unit read of the former."""
+
+    def __init__(self, given: dict):
+        self.given, self.own, self.read = given, {}, {}
+
+    def get(self, k):
+        if k in self.own:
+            return self.own[k]
+        v = self.read[k] = self.given.get(k)
+        return v
+
+    def __contains__(self, k):
+        return self.get(k) is not None
+
+    __getitem__ = get
+
+    def __setitem__(self, k, v):
+        self.own[k] = v
+
+
+class _Laid(list):
+    """A segment's image in a worker: the (offset, bytes) written, in order."""
+
+    def __setitem__(self, at: slice, data):
+        self.append((at.start, bytes(data)))
+
+
+def _lay_parallel(units: list, base: BaseElf, ver: str, compiled, segs: list, report: dict,
+                  jump_tables: list) -> None:
+    """_lay_units over every core (tools/gate_pool.py): each unit runs in a
+    worker against the state of the fork, and its writes are entered here in
+    the serial order. What a unit reads that an earlier unit writes is a row's
+    address by its module symbol (_ROW_BY_SYMBOL), a guard's address (_GUARDS,
+    _GUARD_AT) and an instantiation's vtable (BaseElf.unit_stale); nothing
+    reads the images or the claims. A unit whose reads the units before it
+    have changed, and any unit with an error, is laid here by the serial code."""
+    global _ROW_BY_SYMBOL
+    rows = _ROW_BY_SYMBOL
+
+    def seg_among(sgs: list):
+        return lambda va: next((sg for sg in sgs if sg["vaddr"] <= va < sg["vaddr"] + sg["memsz"]), None)
+
+    def one(unit):
+        global _ROW_BY_SYMBOL
+        _ROW_BY_SYMBOL = _Rows(rows)
+        _GUARDS.clear()
+        _GUARD_AT.clear()
+        base.begin_unit()
+        sgs = [{**sg, "image": _Laid(), "from_source": 0, "claims": []} for sg in segs]
+        rep, tabs = {"functions": {}, "errors": {}}, []
+        _lay_units([unit], base, ver, compiled, seg_among(sgs), rep, tabs)
+        return {"segs": [(sg["image"], sg["from_source"], sg["claims"]) for sg in sgs], "report": rep, "tables": tabs,
+                "rows": (_ROW_BY_SYMBOL.read, _ROW_BY_SYMBOL.own), "guards": dict(_GUARDS), "vtables": base.unit_state()}
+
+    def stale(v: dict) -> bool:
+        return (bool(v["report"]["errors"]) or base.unit_stale(v["vtables"])
+                or any(rows.get(k) != a for k, a in v["rows"][0].items())
+                or any(_GUARDS.get(g, (S,))[0] != S or _GUARD_AT.get(S, g) != g for g, (S, _site) in v["guards"].items()))
+
+    for answer, unit in zip(gate_pool.ordered_map(one, units), units):
+        v = answer.value
+        if stale(v):
+            _lay_units([unit], base, ver, compiled, seg_among(segs), report, jump_tables)
+            continue
+        answer.accept()
+        for sg, (laid, n, claims) in zip(segs, v["segs"]):
+            for off, blob in laid:
+                sg["image"][off:off + len(blob)] = blob
+            sg["from_source"] += n
+            sg["claims"].extend(claims)
+        report["functions"].update(v["report"]["functions"])
+        jump_tables.extend(v["tables"])
+        rows.update(v["rows"][1])
+        for g, (S, site) in v["guards"].items():
+            _GUARDS.setdefault(g, (S, site))
+            _GUARD_AT[S] = g
+        base.vtables.update(v["vtables"][0])
+
+
+def build_image(ver: str, log=print) -> dict:
+    base = BaseElf(REPO_ROOT, ver)
+    segs = []
+    for p in base.loaded_segments():
+        name = SEGMENT_NAMES.get(p["flags"], f".seg{p['index']}")
+        img = bytearray(base.data[p["offset"]:p["offset"] + p["filesz"]])
+        segs.append({"name": name, "vaddr": p["vaddr"], "filesz": p["filesz"], "memsz": p["memsz"],
+                     "image": img, "original": bytes(img), "from_source": 0, "owned_nobits": 0,
+                     "claims": []})   # (lo, hi, name) of every object laid out
+
+    def seg_for(va: int):
+        for sg in segs:
+            if sg["vaddr"] <= va < sg["vaddr"] + sg["memsz"]:
+                return sg
+        return None
+
+    report = {"version": ver, "functions": {}, "data": {}, "errors": {}, "segments": {}}
+
+    # --- functions ------------------------------------------------------------
+    by_tu: dict[str, list[tuple[str, str]]] = {}
+    for fn, tu, sym in load_matched(ver):
+        by_tu.setdefault(tu, []).append((fn, sym))
+    objcache: dict[str, Path | None] = {}
+    jump_tables: list[tuple[int, bytes, str]] = []   # (address, bytes, function) of each claimed function's own
+
+    def compiled(tu: str) -> Path | None:
+        if tu not in objcache:
+            try:
+                objcache[tu] = mc.compile_tu(tu, ver)
+            except subprocess.CalledProcessError:
+                objcache[tu] = None
+        return objcache[tu]
+
+    # every claimed unit's object first, so a symbol one unit defines and
+    # another references resolves whatever the units' order
+    if gate_pool.parallel():
+        mc.warm_module(sorted(by_tu), ver)
+    _CLAIMED_OBJECTS[:] = list(dict.fromkeys(o for o in (compiled(tu) for tu in sorted(by_tu)) if o is not None))
+    _DEFINERS.clear()
+    # a row of a compiler-given name (game_module.COMPILER_LOCAL) answers for
+    # the module symbol its alias proves (match_check.compiler_local_aliases),
+    # before any unit is laid out, so the owner's reference to it resolves
+    # through the row whatever the order: a wrong alias puts the owner's field
+    # at another address and the segment differs from the base
+    _ROW_BY_SYMBOL.clear()
+    _GUARDS.clear()
+    _GUARD_AT.clear()
+    for tu, pairs in sorted(by_tu.items()):
+        obj = compiled(tu)
+        for fn, sym in pairs:
+            if obj is not None and fn in base.func_by_name and mc.module_symbol(tu, sym, obj, ver) != sym:
+                _ROW_BY_SYMBOL[(obj, mc.module_symbol(tu, sym, obj, ver))] = base.func_by_name[fn][0]
+    units = sorted(by_tu.items())
+    if gate_pool.parallel():
+        _lay_parallel(units, base, ver, compiled, segs, report, jump_tables)
+    else:
+        _lay_units(units, base, ver, compiled, seg_for, report, jump_tables)
 
     # --- data objects -----------------------------------------------------------
     for dn, tu, sym in load_data_rows(ver):

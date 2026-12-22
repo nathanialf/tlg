@@ -29,7 +29,8 @@ cat > "$HOOK" <<'EOF2'
 #   3. tools/format.sh --check      staged C/C++ must be clang-formatted
 #   4. tools/gate_remote.sh         the gate below on the build host, on a copy
 #                                   of this tree proven identical; when the host
-#                                   cannot be used (exit 75), here:
+#                                   cannot be used (exit 75) the commit is
+#                                   refused: the gate is not run here. There:
 #      tools/build.sh gate-all      for EVERY configured target: its base files
 #                                   are required, then setup, ninja and the
 #                                   match gate (tools/check_elf.py --gate, with
@@ -86,9 +87,9 @@ if [[ -n "$DIVERGED" ]]; then
 fi
 
 # The gate runs on the build host when it can be used (tools/gate_remote.sh:
-# a copy of this tree proven byte-identical there, the same compilers), and
-# here otherwise. A gate that ran there and failed is a failure, never a
-# reason to run it again here.
+# a copy of this tree proven byte-identical there, the same compilers) and
+# nowhere else: a host that cannot be used refuses the commit, and a gate that
+# ran there and failed is a failure.
 gate_failed() {
     echo "" >&2
     echo "pre-commit: GATE FAILED: a configured target's base files are missing," >&2
@@ -105,14 +106,11 @@ if [[ $REMOTE_RC -eq 0 ]]; then
     # the progress files were refreshed there and fetched back
     (cd "$ROOT" && git add README.md docs/*/PROGRESS.md docs/*/progress.json) 2>/dev/null || true
 elif [[ $REMOTE_RC -eq 75 ]]; then
-    echo "pre-commit: tools/build.sh gate-all ..."
-    "$ROOT/tools/build.sh" gate-all || gate_failed
-    echo "pre-commit: tools/build.sh progress-all (refresh + stage progress) ..."
-    if "$ROOT/tools/build.sh" progress-all >/dev/null 2>&1; then
-        (cd "$ROOT" && git add README.md docs/*/PROGRESS.md docs/*/progress.json) 2>/dev/null || true
-    else
-        echo "pre-commit: progress regen failed (non-fatal): commit proceeds" >&2
-    fi
+    # The owner's ruling (2026-12-22): the gate is not run on this machine.
+    echo "" >&2
+    echo "pre-commit: the build host cannot be used (tools/gate_remote.sh exit 75), so" >&2
+    echo "  the gate did not run. Nothing is committed; bring the host back and commit again." >&2
+    exit 1
 else
     gate_failed
 fi

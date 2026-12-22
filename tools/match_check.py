@@ -39,6 +39,7 @@ error. --json prints the results as one JSON object per line.
 from __future__ import annotations
 
 import argparse
+import bisect
 import json
 import re
 import os
@@ -69,7 +70,7 @@ def load_functions(ver: str) -> dict[str, tuple[int, int]]:
     return out
 
 
-_TABLES_DONE: set[tuple[str, str]] = set()     # (unit, version) whose tables this process wrote
+_TABLES_DONE: dict[tuple[str, str], bool] = {}     # (unit, version) whose tables this process wrote
 
 
 def generate_tables_of(tu: str, ver: str) -> None:
@@ -108,7 +109,7 @@ def generate_tables_of(tu: str, ver: str) -> None:
                 inputs = _table_inputs(ident, row, out, ver)
                 if inputs is not None:
                     gate_cache_put("table", gate_cache_key("table", inputs), file_digest(out))
-    _TABLES_DONE.add((tu, ver))
+    _TABLES_DONE[(tu, ver)] = True
 
 
 _TABLE_INPUTS: dict[str, tuple] = {}
@@ -685,6 +686,29 @@ def _header_static_proofs(tu: str, obj: Path, ver: str) -> tuple[dict[str, str],
 _HEADER_ALIASES: dict[tuple, tuple[dict[str, str], dict[str, str]]] = {}
 
 
+def warm_module(tus: list[str], ver: str) -> None:
+    """Fill the memos every game unit of `tus` reads (the module's functions,
+    symbols and constructor table, every unit's header static proof) before
+    the gate forks its workers, which then share them; the proofs, one per
+    unit of config/header_statics.<slug>.txt, are computed over every core."""
+    tu = next((t for t in tus if is_module_tu(t) and (REPO_ROOT / t).exists()), None)
+    if tu is None:
+        return
+    try:
+        obj = compile_tu(tu, ver)
+    except subprocess.CalledProcessError:
+        return      # every game unit's own ask says so
+    object_functions(obj)
+    object_view(obj)
+    header_static_names(ver, obj)
+    init_array_targets(obj)
+    from gate_pool import ordered_map
+    todo = [u for u in sorted(load_header_statics(ver)) if (REPO_ROOT / u).exists()]
+    for answer in ordered_map(lambda u: _header_static_proofs(u, obj, ver) and None, todo):
+        answer.accept()
+    tu_functions(tu, obj, ver)
+
+
 _HEADER_NAMED: dict = {}
 
 
@@ -844,7 +868,31 @@ def _static_type(tu: str, name: str, ver: str) -> tuple[str, dict[str, str]] | s
     return r
 
 
+_SPLIT_RESULT: dict[tuple, tuple[dict, dict]] = {}
+
+
 def with_split_statics(tu: str, obj: Path, ver: str, funcs: dict) -> dict:
+    """split_statics. In the whole module its answer is every unit's when each
+    split static has a unit that defines it (symbols.txt): `tu` is read only
+    for a name with none. The gate asks once per unit, and the scan of the
+    module's every relocation was most of its time, so (gate_pool.parallel)
+    the answer is kept per object state and `funcs`."""
+    from gate_pool import parallel
+    if not parallel() or obj != object_path(tu, ver):
+        return split_statics(tu, obj, ver, funcs)
+    import game_module as gm
+    st = obj.stat()
+    key = (str(obj), st.st_mtime_ns, st.st_size, ver, id(funcs))     # `funcs` is kept, so its id names it
+    if key not in _SPLIT_RESULT:
+        pieces = [m for s in {r.symbol for _c, relocs in funcs.values() for r in relocs}
+                  if (m := SPLIT_PIECE.match(s))]
+        if not {m.group(1) for m in pieces} <= set().union(*gm.load_symbols(ver)[0].values()):
+            return split_statics(tu, obj, ver, funcs)
+        _SPLIT_RESULT[key] = (funcs, split_statics(tu, obj, ver, funcs))
+    return _SPLIT_RESULT[key][1]
+
+
+def split_statics(tu: str, obj: Path, ver: str, funcs: dict) -> dict:
     """`funcs` with every reference to a piece of a split file static
     (SPLIT_PIECE) resolved to `D_<hex>`: the static's own address plus the
     offset of the element the piece's name spells, computed from the type the
@@ -1007,6 +1055,26 @@ def named_locals(syms) -> dict[int, list[tuple[int, int, str]]]:
     return out
 
 
+_LOCAL_STARTS: dict[int, tuple[list, list | None]] = {}
+
+
+def _local_starts(locs: list | None) -> list | None:
+    """A section's named locals in address order, when no two share a byte (so
+    the one that holds an address is the first in the table that does); None
+    when two do, for a short list, or in the serial gate: reloc_symbol then
+    walks the list."""
+    from gate_pool import parallel
+    if locs is None or len(locs) < 32:
+        return None
+    if id(locs) not in _LOCAL_STARTS:       # the list is kept, so its id names it
+        if not parallel():
+            return None
+        s = sorted(locs)
+        apart = all(a[0] + max(a[1], 1) <= b[0] for a, b in zip(s, s[1:]))
+        _LOCAL_STARTS[id(locs)] = (locs, s if apart else None)
+    return _LOCAL_STARTS[id(locs)][1]
+
+
 def reloc_symbol(elf, locals_by_sec, sym, addend, tail=0) -> tuple[str, int, int, int]:
     """(name, addend, value, size) for a relocation's symbol. A section symbol
     is attributed to the named local whose extent holds the target offset,
@@ -1019,6 +1087,13 @@ def reloc_symbol(elf, locals_by_sec, sym, addend, tail=0) -> tuple[str, int, int
         return sym.name, addend, sym["st_value"], sym["st_size"]
     shndx = sym["st_shndx"]
     target = addend + tail
+    starts = _local_starts(locals_by_sec.get(shndx))
+    if starts is not None:
+        i = bisect.bisect_right(starts, (target, float("inf"))) - 1
+        if i >= 0 and target < starts[i][0] + max(starts[i][1], 1):
+            value, size, name = starts[i]
+            return name, addend - value, value, size
+        return elf.get_section(shndx).name, addend, sym["st_value"], sym["st_size"]
     for value, size, name in locals_by_sec.get(shndx, []):
         if value <= target < value + max(size, 1):
             return name, addend - value, value, size
@@ -1114,8 +1189,21 @@ def _object_functions(obj: Path, stream=None) -> dict[str, tuple[bytes, list[Rel
     return out
 
 
+_SYMBOL_INDEX: dict[int, dict[str, tuple[int, int, int]]] = {}
+
+
 def object_symbol(obj: Path, name: str) -> tuple[int, int, int] | None:
     """(section index, value, size) of a symbol the object defines, or None."""
+    from gate_pool import parallel
+    if parallel():
+        v = object_view(obj)
+        if id(v) not in _SYMBOL_INDEX:      # _OBJECT_VIEWS keeps the view, so its id names it
+            at: dict[str, tuple[int, int, int]] = {}
+            for s in v.syms:
+                if s["st_shndx"] not in ("SHN_UNDEF", "SHN_ABS"):
+                    at.setdefault(s.name, (s["st_shndx"], s["st_value"], s["st_size"]))
+            _SYMBOL_INDEX[id(v)] = at
+        return _SYMBOL_INDEX[id(v)].get(name)
     for s in object_view(obj).syms:
         if s.name == name and s["st_shndx"] not in ("SHN_UNDEF", "SHN_ABS"):
             return s["st_shndx"], s["st_value"], s["st_size"]

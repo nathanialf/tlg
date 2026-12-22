@@ -43,6 +43,7 @@ import pickle
 import re
 import subprocess
 import sys
+from collections import Counter
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -53,6 +54,7 @@ from survey_elf import read_phdrs, vaddr_to_off, PT_LOAD  # noqa: E402
 from base_elf import BaseElf  # noqa: E402
 import match_check as mc  # noqa: E402
 import layout_link  # noqa: E402
+import gate_pool  # noqa: E402
 
 VERSION = detect_version(REPO_ROOT)
 DASHBOARD = "https://nathanialf.github.io/tlg/"
@@ -71,7 +73,8 @@ def load_matched() -> list[tuple[str, str, str]]:
             if len(s) >= 2:
                 rows.append((s[0], s[1], s[2] if len(s) > 2 else s[0]))
     names = [r[0] for r in rows]
-    dups = sorted({n for n in names if names.count(n) > 1})
+    count = Counter(names).__getitem__ if gate_pool.parallel() else names.count
+    dups = sorted({n for n in names if count(n) > 1})
     if dups:   # one row per function: two claims of one address would both be laid out at it
         raise SystemExit(f"{p}: a function is claimed more than once: {', '.join(dups)}")
     return rows
@@ -91,14 +94,69 @@ def check_all() -> tuple[dict[str, dict], bool]:
     """Compile and compare every matched row. Returns ({func: result}, all_ok)."""
     funcs = {n: (a, s) for a, s, n in load_functions_ordered()}
     base = BaseElf(REPO_ROOT, VERSION)
-    data, phdrs = base.data, base.phdrs
     rows = load_matched()
     by_tu: dict[str, list[tuple[str, str]]] = {}
     for fn, tu, sym in rows:
         by_tu.setdefault(tu, []).append((fn, sym))
+    units = sorted(by_tu.items())
+    if gate_pool.parallel():
+        return _check_parallel(units, funcs, base)
+    return _check_units(units, funcs, base)
+
+
+def _check_parallel(units: list, funcs: dict, base: BaseElf) -> tuple[dict[str, dict], bool]:
+    """_check_units over every core (tools/gate_pool.py), one unit at a time
+    in a worker, its answer entered here in the serial order; a unit that
+    read a vtable an earlier one placed since is checked here instead."""
+    mc.warm_module([tu for tu, _ in units], VERSION)
+    _warm_walks(units, funcs, base)
+
+    def one(unit):
+        base.begin_unit()
+        return *_check_units([unit], funcs, base), base.unit_state()
+
     results: dict[str, dict] = {}
     ok = True
-    for tu, pairs in sorted(by_tu.items()):
+    for answer, unit in zip(gate_pool.ordered_map(one, units), units):
+        res, good, state = answer.value
+        if base.unit_stale(state):
+            res, good = _check_units([unit], funcs, base)
+        else:
+            answer.accept()
+            base.vtables.update(state[0])
+        results.update(res)
+        ok = ok and good
+    return results, ok
+
+
+def _warm_walks(units: list, funcs: dict, base: BaseElf) -> None:
+    """The constructor walks the game rows ask for (BaseElf.vptr_stores, up to
+    a minute each when the cache has none), each computed once, the longest
+    first, before the units whose workers would each compute the same ones."""
+    objfuncs = None
+    symbols: set[str] = set()
+    for tu, pairs in units:
+        if mc.is_module_tu(tu) and (REPO_ROOT / tu).exists():
+            if objfuncs is None:
+                try:
+                    objfuncs = mc.object_functions(mc.compile_tu(tu, VERSION))
+                except subprocess.CalledProcessError:
+                    return
+            for fn, sym in pairs:
+                if fn in funcs and sym in objfuncs:
+                    symbols.update(r.symbol for r in objfuncs[sym][1])
+    size = {a: s for a, s in funcs.values()}
+    walks = sorted(base.walks_asked(symbols), key=lambda a: (-size[a], a))
+    for answer in gate_pool.ordered_map(base.vptr_stores, walks, chunk=1):
+        answer.accept()
+
+
+def _check_units(units: list, funcs: dict, base: BaseElf) -> tuple[dict[str, dict], bool]:
+    """check_all's comparison of every row of `units` ([(tu, [(func, symbol)])])."""
+    data, phdrs = base.data, base.phdrs
+    results: dict[str, dict] = {}
+    ok = True
+    for tu, pairs in units:
         if not (REPO_ROOT / tu).exists():
             print(f"check_elf: {tu} does not exist (claimed by {', '.join(f for f, _ in pairs)})",
                   file=sys.stderr)
@@ -134,8 +192,8 @@ def check_all() -> tuple[dict[str, dict], bool]:
 
 
 def _resolution(base: BaseElf, sym: str, tls: bool) -> tuple:
-    """Everything match_check.compare reads of the base for a relocation's
-    symbol: where address_of places it (or the refusal it raises), its GOT
+    """What match_check.compare reads of the base for a relocation's
+    symbol, whatever the site (_site_answers has the rest): where address_of places it (or the refusal it raises), its GOT
     slot (whose presence decides the mov-to-lea relaxation, D10) and, for a
     thread-local access, the GOT slot holding its offset (D23)."""
     try:
@@ -167,6 +225,25 @@ def _source_destructor_slots(base: BaseElf, sym: str) -> tuple | None:
     return tuple((vt, base.source_vtable_slots(vt)) for vt in ("_ZTV" + enc, "_ZTVN" + enc + "E"))
 
 
+def _site_answers(base: BaseElf, relocs: list, base_bytes: bytes, addr: int) -> tuple:
+    """What match_check.verify_targets is told at each reference to a
+    destructor: BaseElf.address_of reads its hint, the address the base's own
+    field encodes, for a destructor alone (destructor_thunk,
+    folded_destructor), and the answer then rests on the class's vtable, the
+    table's functions and the base's code, none of which the address without a
+    hint shows. A vtable row removed or moved must re-run the check."""
+    out = []
+    for r in relocs:
+        if r.symbol.startswith("_ZN") and r.symbol.endswith(("D0Ev", "D1Ev", "D2Ev")) \
+                and r.type in (2, 4) and r.width == 4 and r.offset + 4 <= len(base_bytes):
+            hint = int.from_bytes(base_bytes[r.offset:r.offset + 4], "little", signed=True) + addr + r.offset - r.addend
+            try:
+                out.append((r.offset, "at", base.address_of(r.symbol, hint)))
+            except ValueError as e:
+                out.append((r.offset, "refused", str(e)))
+    return tuple(out)
+
+
 ROW_FIELDS = ("score", "equal", "obj_insns", "base_insns", "targets_ok", "bad_targets")
 
 
@@ -175,7 +252,8 @@ def compare_row(code: bytes, relocs: list, base_bytes: bytes, addr: int, base: B
     on. compare is a function of the object's bytes and relocations, the
     base's bytes and address, and what the base answers for each symbol the
     relocations name (_resolution, with the source vtable slots a
-    destructor's pair proof reads); the key is all of them, the symbols'
+    destructor's pair proof reads) and at each destructor's site
+    (_site_answers); the key is all of them, the
     resolutions computed afresh every run (a row of config/*.txt the row's
     relocations do not name changes nothing in its key)."""
     from base_elf import _MISS, gate_cache_get, gate_cache_key, gate_cache_on, gate_cache_put
@@ -185,7 +263,8 @@ def compare_row(code: bytes, relocs: list, base_bytes: bytes, addr: int, base: B
     res = tuple((s, _resolution(base, s, s in tls_syms)) for s in sorted({r.symbol for r in relocs}))
     rl = tuple((r.offset, r.width, r.type, r.symbol, r.addend, r.sym_section, r.sym_value, r.sym_size)
                for r in relocs)
-    ck = gate_cache_key("row", (code, rl, base_bytes, addr, res))
+    ck = gate_cache_key("row", (code, rl, base_bytes, addr, res,
+                                _site_answers(base, relocs, base_bytes, addr)))
     v = gate_cache_get("row", ck)
     if v is not _MISS:
         return dict(v)

@@ -50,17 +50,19 @@ _MERGE_PROOFS: dict[tuple, object] = {}   # merge refusals and source vtable slo
 import hashlib  # noqa: E402
 import os  # noqa: E402
 import pickle  # noqa: E402
+from collections import Counter  # noqa: E402
 
 _GC: dict = {"dir": None, "tables": {}, "used": {}, "dirty": set(), "files_used": {},
-             "hits": {}, "misses": {}}
+             "hits": {}, "misses": {}, "asked": {}, "walks": True}
 # kinds whose answers are large (an object file's every function): one file each
 _GC_FILE_KINDS = ("objfuncs", "objdata", "objview")
 
 
 def gate_cache_enable(path: Path | None) -> None:
-    """Turn the cache on under `path` (None: off)."""
+    """Turn the cache on under `path` (None: off, and with it the walks other
+    tools keep in vptr-walk.pickle: the gate's --full computes everything)."""
     _GC.update({"dir": path, "tables": {}, "used": {}, "dirty": set(), "files_used": {},
-                "hits": {}, "misses": {}})
+                "hits": {}, "misses": {}, "asked": {}, "walks": False})
 
 
 def gate_cache_on() -> bool:
@@ -144,6 +146,12 @@ def gate_cache_get(kind: str, key: str):
     """The answer stored under `key`, or base_elf._MISS."""
     if _GC["dir"] is None:
         return _MISS
+    v = _gate_cache_get(kind, key)
+    _GC["asked"][(kind, key)] = v is _MISS or _GC["asked"].get((kind, key), False)
+    return v
+
+
+def _gate_cache_get(kind: str, key: str):
     if kind in _GC_FILE_KINDS:
         p = _GC["dir"] / kind / f"{key}.pickle"
         try:
@@ -187,6 +195,30 @@ def gate_cache_put(kind: str, key: str, value) -> None:
     _GC["dirty"].add(kind)
 
 
+def gate_cache_mark() -> None:
+    """In a worker of tools/gate_pool.py, before a unit: forget what was asked
+    and stored so far (the tables stay), so gate_cache_delta is the unit's."""
+    _GC.update({"used": {k: {} for k in _GC["tables"]}, "dirty": set(), "files_used": {}, "asked": {}})
+
+
+def gate_cache_delta() -> dict:
+    """What the unit asked and stored since gate_cache_mark."""
+    return {k: _GC[k] for k in ("used", "dirty", "files_used", "asked")}
+
+
+def gate_cache_absorb(delta: dict) -> None:
+    """Enter a worker's gate_cache_delta in this process's tables, as if the
+    unit had asked and stored here. (An object's file is already written.)"""
+    for kind, used in delta["used"].items():
+        _gc_table(kind)
+        _GC["used"][kind].update(used)
+    _GC["dirty"] |= delta["dirty"]
+    for kind, names in delta["files_used"].items():
+        _GC["files_used"].setdefault(kind, set()).update(names)
+    for k, missed in delta["asked"].items():
+        _GC["asked"][k] = missed or _GC["asked"].get(k, False)
+
+
 def gate_cache_flush(prune: bool) -> str:
     """Write the tables back. With `prune` (a whole gate ran), keep only the
     entries this run used, and remove the per-object files it did not use.
@@ -211,6 +243,10 @@ def gate_cache_flush(prune: bool) -> str:
                             p.unlink()
                         except OSError:
                             pass
+    from gate_pool import parallel
+    if parallel():      # two workers may ask one question: each counts once, as when one process asked
+        for which, missed in (("hits", False), ("misses", True)):
+            _GC[which] = dict(Counter(kind for (kind, _key), m in _GC["asked"].items() if m == missed))
     kinds = sorted(set(_GC["hits"]) | set(_GC["misses"]))
     return "gate cache: " + (", ".join(f"{k} {_GC['hits'].get(k, 0)} reused / {_GC['misses'].get(k, 0)} computed"
                                        for k in kinds) or "empty")
@@ -258,6 +294,11 @@ class BaseElf:
         # module defines one object for the two symbols, and that object's
         # words equal the base's vtable word for word.
         self.vtables: dict[str, int] = {}
+        # what one unit of the gate may leave for the next (tools/gate_pool.py):
+        # the instantiations' vtables placed in self.vtables on demand, and the
+        # ones folded_destructor asked for while they were not there
+        self.instantiated: list[str] = []
+        self.unplaced: set[str] = set()
         self._derived: dict[str, tuple[int, str, str]] = {}
         self._merged: dict[str, str] = {}       # a second class's row -> the row holding its address
         self._proving: set[str] = set()         # rows whose merge is being proven (no destructor folds through them)
@@ -319,6 +360,22 @@ class BaseElf:
         """The file-backed segments the loader maps: the PT_LOADs and the
         PT_SCE_RELRO (which is not a PT_LOAD but is mapped like one)."""
         return [p for p in self.phdrs if p["type"] in (PT_LOAD, self.PT_SCE_RELRO)]
+
+    # --- one unit in a worker (tools/gate_pool.py) ------------------------------
+    def begin_unit(self) -> None:
+        """Before a unit in a worker: the vtables as they were at the fork."""
+        for sym in self.instantiated:
+            self.vtables.pop(sym, None)
+        self.instantiated.clear()
+        self.unplaced.clear()
+
+    def unit_state(self) -> tuple[dict[str, int], frozenset[str]]:
+        """({instantiation's vtable the unit placed: address}, those it found unplaced)."""
+        return {s: self.vtables[s] for s in self.instantiated}, frozenset(self.unplaced)
+
+    def unit_stale(self, state: tuple) -> bool:
+        """Whether a unit found unplaced what an earlier unit has placed since."""
+        return any(vt in self.vtables for vt in state[1])
 
     def segment_of(self, va: int) -> dict | None:
         for p in self.loaded_segments():
@@ -612,6 +669,8 @@ class BaseElf:
                 except ValueError:
                     addr = None
             if addr is None:
+                if self.instantiation_template(vt) is not None:
+                    self.unplaced.add(vt)
                 continue
             try:
                 target = int.from_bytes(self.read(addr + 0x10 + 8 * slot, 8), "little")
@@ -868,14 +927,14 @@ class BaseElf:
             v = gate_cache_get("vptr", ck)
             if v is not _MISS:
                 stored = v
-        else:
+        elif _GC["walks"]:
             stored = self._vptr_walk_get(fn)
         if stored is None:
             from vtable_names import Walker
             stored = frozenset(Walker(self).vptr_stores(fn))
             if ck is not None:
                 gate_cache_put("vptr", ck, stored)
-            else:
+            elif _GC["walks"]:
                 self._vptr_walk_put(fn, stored)
         _VPTR_STORES[key] = stored
         return stored
@@ -923,6 +982,27 @@ class BaseElf:
                           pickle.dumps({"tools": tools_digest(), "entries": entries}, protocol=4))
         except OSError:
             pass
+
+    def walks_asked(self, symbols: set[str]) -> set[int]:
+        """The constructors whose stores (vptr_stores) placing `symbols`
+        asks for: a derived vtable's, and that of the class of a destructor no
+        row names (address_of's order: a row's name is placed first)."""
+        import re
+        rows = self._row_symbols()
+        starts = {a for a, _s in self.func_by_name.values()}
+        out = set()
+        for sym in symbols:
+            m = re.fullmatch(r"_ZN(.+)D[012]Ev", sym)
+            if m and (sym in self.func_by_name or sym in rows or self.ctor_alias(sym) in self.func_by_name):
+                continue
+            for vt in (("_ZTV" + m.group(1), "_ZTVN" + m.group(1) + "E") if m else (sym,)):
+                if vt in self._derived:
+                    ctor = self._derived[vt][2]
+                    if ctor in self.func_by_name:
+                        out.add(self.func_by_name[ctor][0])
+                    elif re.fullmatch(r"FUN_[0-9a-f]+", ctor) and int(ctor[4:], 16) in starts:
+                        out.add(int(ctor[4:], 16))      # a row cited by address, renamed since
+        return out
 
     def _verify_derived(self, sym: str) -> int:
         """A derived vtable row holds when its symbol is the mangling of its
@@ -1247,6 +1327,7 @@ class BaseElf:
             raise ValueError(f"{sym}: its slot-0 row {rows[0][0]} stores "
                              f"{', '.join(hex(v) for v in sorted(stored)) or 'no vtable'}, not 0x{addr + 0x10:x}")
         self.vtables[sym] = addr
+        self.instantiated.append(sym)
         return addr
 
     def find_bytes(self, blob: bytes) -> list[int]:
