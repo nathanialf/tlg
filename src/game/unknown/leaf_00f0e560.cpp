@@ -44,12 +44,6 @@ class Object016beca8 : public Object00f0e560 /* derived name */
     void FUN_00f0e0d0();
     int FUN_00f0e220(void *bank, int enabled, const Name &name);
 
-    /* the handle of the sound runtime, negative for none */
-    int handle() const /* derived name */
-    {
-        return sound.id;
-    }
-
     /* marked (+0x8 set to 1, 0xebef66) and deleted */
     void discard() /* derived name */
     {
@@ -230,13 +224,16 @@ class Sound05949080 : public Object016b9108 /* derived name */
 
     /* the entry, made bound to the sound in its bank the first time; null
      * when there is no bank or it cannot be bound */
-    Object016beca8 *entry(); /* derived name */
+    Object013cd310 *entry(); /* derived name */
 
   private:
     u8 unknown24[0x38 - 0x24];
     BankHolder00ebeda0 *holder38; /* +0x38 */
     Name name40;                  /* +0x40 */
-    Object016beca8 *entry48;      /* +0x48 */
+    /* +0x48: held by the entries' base, which has the handle: the made one is
+     * converted where it is stored (its callers test the entry again on that
+     * way too, 0xebef64 to 0xebef7d and 0xebe646 to 0xebe660) */
+    Object013cd310 *entry48;
 };
 
 extern const Type00503fb0 *D_5949080;
@@ -255,7 +252,7 @@ struct Game00ebeda0 { /* derived name */
 
 extern Game00ebeda0 *D_5938c40;
 
-inline Object016beca8 *Sound05949080::entry()
+inline Object013cd310 *Sound05949080::entry()
 {
     if (!entry48) {
         const Bank00ebeda0 *source = bank();
@@ -277,26 +274,12 @@ struct Object00ebeda0; /* derived name */
 /* derived names: the name of the index-th entry of the sound a name names
  * (FUN_00efc9f0's record), null when there is no such sound, it has no
  * handle or no such index */
-// NONMATCHING: 150/151 in a mini with func_00503fb0.cpp (kindOf inlined; single unit it stays a call), 552 bytes
-// as the base: the bound entry's path jumps past the null test of the entry (`jmp` to the `js` test) where the
-// base's goes to it (0xebef64 to 0xebef7b): here JumpThreading knows the new entry is not null on that edge (LVI's
-// InstructionDereferencesPointer in the call's block, LazyValueInfo.cpp:610 of 3.7.1), in the base it does not
-// (3 compiles, round 1105D)
-// Round 1657E (the unit's and the link's IR read, no source compile): the edge is threaded by the
-// UNIT's second jump threading, after GVN made the reload of entry48 a phi (made on the bound edge,
-// the reload after discard(), the first load when the entry was there). The base threads the third
-// (`jne 0xebef82` at 0xebeeb2: the entry that was there goes past the test) and not the first, so
-// at every jump threading after that phi existed no block between the allocation and the store
-// held a store through the new entry: the constructor's stores were not yet in line at the unit
-// stage. Not tried: the constructor out of line at the unit stage (another unit's, inlined by the
-// link); the link's own jump threading would then have to leave the edge, which the same rule
-// says it does not, so the form is not predicted to work as it stands. Unfinished.
 const char *FUN_00ebeda0(Object00ebeda0 *self, const char *name, int index) /* derived name */
 {
     Sound05949080 *sound = findNamed<Sound05949080>(Name(Name::intern(name)), D_5949080);
     if (!sound)
         return 0;
-    Object016beca8 *entry = sound->entry();
+    Object013cd310 *entry = sound->entry();
     if (!entry || entry->handle() < 0)
         return 0;
     Info00efc9f0 info;
@@ -315,15 +298,12 @@ struct Object00ebe480; /* derived name */
 /* derived names: the +0x10 of the entry of a key of the sound a name names
  * (FUN_00efc7a0's index, FUN_00efc9f0's record), 0 when there is no such
  * sound, it has no handle or no such entry */
-// NONMATCHING: 158/159 in a mini with func_00503fb0.cpp and leaf_00efa740.cpp, 582 bytes as the
-// base: FUN_00ebeda0's residual (the bound entry's path jumps past the entry's null test, `jmp`
-// 0x1e5 where the base's goes to 0xebe65d)
 u64 FUN_00ebe480(Object00ebe480 *self, const char *name, const char *key) /* derived name */
 {
     Sound05949080 *sound = findNamed<Sound05949080>(Name(Name::intern(name)), D_5949080);
     if (!sound)
         return 0;
-    Object016beca8 *entry = sound->entry();
+    Object013cd310 *entry = sound->entry();
     if (!entry)
         return 0;
     const int handle = entry->handle();

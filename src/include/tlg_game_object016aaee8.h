@@ -5,7 +5,7 @@
 
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
-#include "tlg_game_entry00c8b0d0.h"
+#include "tlg_game_part0134af20.h"
 #include "tlg_game_object016aeab0.h"
 
 /* derived names: the class whose vtable is at 0x16aaee8
@@ -31,7 +31,7 @@ class Object016aaee8 : public Object016aeab0 /* derived name */
     u8 unknown274[0x4];
     /* +0x278: records made with new[] (the count in the 16-byte cookie
      * before them), freed by the destructor's body */
-    Entry00c8b0d0 *entries;
+    Member013455b0 *entries;
     int unknown280; /* +0x280: zero in the constructor */
     u8 unknown284[0xc];
 };

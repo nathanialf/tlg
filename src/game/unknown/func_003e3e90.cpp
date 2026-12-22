@@ -1,4 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_drawfan003e4230.h"
 #include "tlg_game_object016b2930.h"
 #include "tlg_game_name.h"
 #include "tlg_game_vector.h"
@@ -57,4 +58,18 @@ int FUN_003e2b80(lua_State *state) /* derived name */
         }
     }
     return 0;
+}
+
+/* derived names: slot 3 of the vtable at 0x16a90a8, the command
+ * "Ai2DrawFan" makes (FUN_003e27d0), this file's (the fan's body it calls
+ * reads the file's VECTOR_Y): the fan drawn into the target unless the int
+ * at +0x48 is set, its colour the words at +0xc and +0x10 together */
+void FUN_003e3e00(const Object016a90a8 *self, void *target) /* derived name */
+{
+    if (self->unknown48)
+        return;
+    const float radius = self->unknown40;
+    const float angle = self->unknown44;
+    FUN_003e4230(target, self->unknown20, self->unknown30, self->unknownc | self->unknown10, angle,
+                 radius);
 }

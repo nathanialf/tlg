@@ -7,6 +7,7 @@
 #include "tlg_game_joint013eb0a0.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object016b85e0.h"
+#include "tlg_game_result013685a0.h"
 #include "tlg_game_vector.h"
 #include "tlg_math.h"
 
@@ -15,20 +16,15 @@
  * is made at every call that reads both from memory (0x13da698, 0xf91581) */
 Float4A FUN_00315840(float x, float y, float z, Float4A up);
 
-struct Range013da830 { /* derived name: 8-aligned (copied with vmovups) */
-
-    Range013da830() : unknown0(0), unknown8(0), unknownc(-1) {}
-
-    u64 unknown0; /* +0x0 */
-    int unknown8; /* +0x8 */
-    int unknownc; /* +0xc */
-};
-
-/* derived name: FUN_00f91500's input */
+/* derived name: FUN_00f91500's input, as a Placer013da610 holds it: the bytes of a
+ * Result013685a0 (tlg_game_result013685a0.h) */
 struct Query013da830 {
     Query013da830()
         : valid(0), kind(0), component(0), node(0), unknown60(-1), unknown64(0), unknown68(0)
     {
+        range.unknown0 = 0;
+        range.unknown8 = 0;
+        range.unknownc = -1;
     }
 
     /* derived name: the turn's up, read whole */

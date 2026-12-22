@@ -4,7 +4,6 @@
 #define TLG_GAME_OBJECT016A88C8_H
 
 #include "tlg_game_array01343a80.h"
-#include "tlg_game_entry00c8b0d0.h"
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object0134d7b0.h"
@@ -51,6 +50,9 @@ class Object016a88c8 : public Object016b9108 /* derived name */
     /* a script's function: the records made again for a list of names
      * (leaf_00358220.cpp) */
     friend int FUN_00358220(lua_State *state);
+    /* a script's function: the edges' objects made again for a list of
+     * names (leaf_00359e50.cpp) */
+    friend int FUN_00359e50(lua_State *state);
 
   private:
     Name name24;   /* +0x24 */
@@ -71,9 +73,9 @@ class Object016a88c8 : public Object016b9108 /* derived name */
     Array01343a80<Name> names78; /* +0x78 */
     int unknown90;               /* +0x90 */
     u8 padding94[0x4];
-    Array01343a80<Entry00c8b0d0> entries98;  /* +0x98 */
-    float unknownb0;                         /* +0xb0: 0.5 */
-    int unknownb4;                           /* +0xb4: 3 */
+    Array01343a80<Member013455b0> entries98; /* +0x98 */
+    float unknownb0;                         /* +0xb0: 0.5; registered "raySpan" */
+    int unknownb4; /* +0xb4: 3; registered "rayFilter": 1 World, 2 CondorSpaceCheck */
     Array01343a80<Object0134d7b0> objectsb8; /* +0xb8 */
     Array01343a80<Name> namesd0;             /* +0xd0 */
     u8 unknowne8[0x8];

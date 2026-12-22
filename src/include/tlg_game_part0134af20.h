@@ -183,6 +183,15 @@ class Member013455b0 : public MemberBase013455b0 /* derived name */
   public:
     Member013455b0(); /* FUN_013455b0 */
 
+    /* FUN_01347e20: a function of its own (the append FUN_0035afe0 ends in a
+     * jump to it, FUN_00359e50 calls it over 192 members, 0x35a42c), in line
+     * where the member copied is one of the caller's own frame (0x35a45e,
+     * 0x35a652) */
+    Member013455b0(const Member013455b0 &other)
+        : MemberBase013455b0(other), unknowna0(other.unknowna0)
+    {
+    }
+
     void reset() /* derived name */
     {
         MemberBase013455b0::reset();

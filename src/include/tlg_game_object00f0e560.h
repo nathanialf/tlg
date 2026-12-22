@@ -32,6 +32,13 @@ class Object013cd310 /* derived name */
 
     virtual ~Object013cd310() {}
 
+    /* the handle of the sound runtime, negative for none (`mov edi,
+     * [r15+0xc]` at 0xebef82, 0xebe665) */
+    int handle() const /* derived name */
+    {
+        return sound.id;
+    }
+
   protected:
     /* +0x8: 0 when built (0xeb6d22, 0xebbc54, 0xebe5d5), 1 before the
      * entry is deleted (0xeb6cf6, 0xebe648); read and written as a dword

@@ -1,91 +1,70 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_collection00214e10.h"
-#include "tlg_game_node.h"
-#include "tlg_game_query013da830.h"
+#include "tlg_game_result013685a0.h"
 #include "tlg_game_vector.h"
 
-/* derived names: a query from a component or a second one, made into the
- * input of FUN_00f91500 and run into a result set (called by FUN_00f8d0c0,
- * FUN_010532f0 and FUN_010a2e90 with two vectors on their stack). The
- * component's kind is its type's: the classes the pointers at 0x5946a58 (1),
- * 0x5945e10 (3) and 0x5948180 (2) hold, tested in that order. Fields named
- * by offset where their meaning is not traced. */
-extern Type00503fb0 *D_5946a58; /* derived name */
-extern Type00503fb0 *D_5945e10; /* derived name */
-extern Type00503fb0 *D_5948180; /* derived name */
-
-/* derived name: the caller's description of the query */
-struct QuerySource013da830 {
+/* derived names: the caller's description of the hit a query starts from:
+ * a component, or a second one that comes with a range */
+struct QuerySource013da830 {    /* derived name */
     Object01343880 *component;  /* +0x0: preferred */
     Object01343880 *component8; /* +0x8: used when there is no first */
     Range013da830 range;        /* +0x10: taken with the second */
-    Float4A unknown20;          /* +0x20 */
+    Float4A point;              /* +0x20 */
     Float4A unknown30;          /* +0x30 */
     Float4A unknown40;          /* +0x40: taken with the first */
     int unknown50;              /* +0x50 */
     int unknown54;              /* +0x54 */
-    int unknown58;              /* +0x58 */
+    float unknown58;            /* +0x58 */
 };
 
-/* derived name: the results, a count and the set FUN_00214e10 empties */
-struct Results013da830 {
+/* derived name: the results, the mode of the query and the set FUN_00214e10
+ * empties */
+struct Results013da830 { /* derived name */
+
     void clear()
     {
-        count = 0;
+        mode = 0;
         FUN_00214e10(&set);
     }
 
     void run(const QuerySource013da830 &source, const Vector4 &from, const Vector4 &to);
 
-    int count; /* +0x0 */
+    int mode; /* +0x0: FUN_00f91500 stores its last argument (0xf91532) */
     u8 unknown4[0xc];
     Object00214e10 set; /* +0x10 */
 };
 
-void FUN_00f91500(Results013da830 *results, const Query013da830 *query, const Vector4 *from,
+/* derived name: not written (0x778 bytes) */
+void FUN_00f91500(Results013da830 *results, const Result013685a0 *hit, const Vector4 *from,
                   const Vector4 *to, int mode); /* derived name */
 
-// FUN_013da830
-// NONMATCHING: in a mini with func_00503fb0.cpp (derivesFrom inlined) all but one class is
-// equal: the three int copies (+0x50..+0x58) are sunk into the merge block here
-// (InstCombine's store merge into a two-predecessor successor, after jump threading has
-// taken the neither-component edge) where the base keeps them in each branch and retests
-// the component in the merge (`mov rcx, rax; test rcx, rcx`). Single-unit adds the
-// out-of-line derivesFrom calls.
+/* derived names: a query from the description's component or its second one,
+ * made into a hit as FUN_013685a0 makes one and run into the results
+ * (called by FUN_00f8d0c0, FUN_010532f0 and FUN_010a2e90 with two vectors on
+ * their stack); mode 2 from a first component, else 1 */
 void Results013da830::run(const QuerySource013da830 &source, const Vector4 &from, const Vector4 &to)
 {
     clear();
-    Query013da830 query;
+    Result013685a0 hit;
     if (source.component) {
-        query.valid = 1;
-        query.component = source.component;
-        query.unknown30 = source.unknown20;
-        query.unknown40 = source.unknown30;
-        query.unknown50 = source.unknown40;
-        query.unknown60 = source.unknown50;
-        query.unknown64 = source.unknown54;
-        query.unknown68 = source.unknown58;
+        hit.found = 1;
+        hit.object = source.component;
+        hit.point = source.point;
+        hit.unknown40 = source.unknown30;
+        hit.unknown50 = source.unknown40;
+        hit.pair60.unknown0 = source.unknown50;
+        hit.pair60.unknown4 = source.unknown54;
+        hit.unknown68 = source.unknown58;
     } else if (source.component8) {
-        query.valid = 1;
-        query.component = source.component8;
-        query.unknown30 = source.unknown20;
-        query.unknown40 = source.unknown30;
-        query.range = source.range;
-        query.unknown60 = source.unknown50;
-        query.unknown64 = source.unknown54;
-        query.unknown68 = source.unknown58;
+        hit.found = 1;
+        hit.object = source.component8;
+        hit.point = source.point;
+        hit.unknown40 = source.unknown30;
+        hit.range18 = source.range;
+        hit.pair60.unknown0 = source.unknown50;
+        hit.pair60.unknown4 = source.unknown54;
+        hit.unknown68 = source.unknown58;
     }
-    if (Object01343880 *component = query.component) {
-        if (isA(component, D_5946a58)) {
-            query.kind = 1;
-            query.node = component->node;
-        } else if (isA(component, D_5945e10)) {
-            query.kind = 3;
-            query.node = component->node;
-        } else if (isA(component, D_5948180)) {
-            query.kind = 2;
-            query.node = component->node;
-        }
-    }
-    FUN_00f91500(this, &query, &from, &to, source.component ? 2 : 1);
+    hit.setKind();
+    FUN_00f91500(this, &hit, &from, &to, source.component ? 2 : 1);
 }

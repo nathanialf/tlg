@@ -10,9 +10,14 @@
 #include "tlg_game_node.h"
 #include "tlg_game_object016b9108.h"
 
-/* derived names: a 64-byte block of four rows, moved unaligned */
+/* derived names: four aligned vectors, assigned whole as two unaligned
+ * 32-byte moves (FUN_00503860), copied one after the other, lane by lane, by
+ * the copy constructor of the member that holds them (FUN_01347e20) */
 struct Block00503860 { /* derived name */
-    Float4 rows[4];
+    Float4A unknown0;  /* +0x0 */
+    Float4A unknown10; /* +0x10 */
+    Float4A unknown20; /* +0x20 */
+    Float4A unknown30; /* +0x30 */
 };
 
 /* derived names: two bytes and one more, 4 bytes whole: FUN_00502600 clears
@@ -44,7 +49,8 @@ struct Record00503860 {                          /* derived name */
     Float4A unknown0; /* +0x0 */
     float unknown10;  /* +0x10 */
     int unknown14;    /* +0x14 */
-    u8 unknown18[0x8];
+    /* +0x18: padding (FUN_01347e20 copies +0x10 and +0x14 as one 8-byte
+     * move and nothing after them) */
     Block00503860 unknown20;                     /* +0x20 */
     void *unknown60;                             /* +0x60 */
     Hit00503860 unknown68;                       /* +0x68 */

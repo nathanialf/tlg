@@ -3,22 +3,23 @@
 
 /* derived name: the constructor (tlg_game_object016a91c8.h): its base
  * Object016b9108 is built from the name passed on, the Names start empty;
- * then the body: the float at +0x2c, the value at +0x30 (`vmovaps`, after
- * the zero runs), and the nine Names from +0x50 released in order. */
-// NONMATCHING: the base reloads every one of the nine Names after the zero run (`mov eax, [rbx+0x50]; test`), the build forwards the zero to the first three (released before any atomic) and reloads from +0x5c: a loop unrolled after the last GVN in the base (the late LoopUnroll) is the lead, the source form not found
+ * then the body sets every field again in the class's order: the fifteen
+ * Names emptied, DeadMinSpeed and HitRange set between them (0x3e4692,
+ * 0x3e4699). The first six are known to be empty and leave nothing; the
+ * nine from RangeAction[3] are tested (0x3e469e to 0x3e4860). */
 Object016a91c8::Object016a91c8(const Name &name) : Object016b9108(name)
 {
+    Sender.release();
+    EquipSoldierSender.release();
     DeadMinSpeed = 3.40282347e+38f;
     HitRange = Float4A(0.0f, 0.0f, 0.0f, 0.0f);
-    RangeAction[3].release();
-    RangeActionL[0].release();
-    RangeActionL[1].release();
-    RangeActionL[2].release();
-    RangeActionL[3].release();
-    RangeActionHardType[0].release();
-    RangeActionHardType[1].release();
-    RangeActionHardType[2].release();
-    RangeActionHardType[3].release();
+    ForceSamplingAssetName.release();
+    for (int i = 0; i < 4; ++i)
+        RangeAction[i].release();
+    for (int i = 0; i < 4; ++i)
+        RangeActionL[i].release();
+    for (int i = 0; i < 4; ++i)
+        RangeActionHardType[i].release();
 }
 
 /* derived name: the complete destructor: the body is empty; the members are released, last first, then the base's destructor

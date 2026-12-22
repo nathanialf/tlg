@@ -11,6 +11,7 @@
 #include "tlg_game_object0134a810.h"
 #include "tlg_game_object016c7348.h"
 #include "tlg_game_object016b9108.h"
+#include "tlg_game_heaparray0029ce80.h"
 #include "tlg_math.h"
 #include "tlg_simd.h"
 
@@ -21,21 +22,6 @@
 struct Entry016a7be0_220 { /* derived name */
     u8 unknown0[0x68];
     Ref00503fb0<Object016b9108> reference68; /* +0x68 */
-};
-
-/* derived names: a locked array that is put on another heap while it has no
- * block: the heap its blocks come from, the thread's own for null (slot 9,
- * FUN_0029ce80: `cmp [r14+0x124], 0; jne; test rax, rax; je; mov eax,
- * [rax+0x18]`, stored at the array's +0x10, for eight arrays). Kept beside
- * its only user: which class of the array's line holds the member is not
- * traced. */
-template <class T> struct HeapArray0029ce80 : Array01343a80<T> { /* derived name */
-
-    void setHeap(const Owner05943280 *heap) /* derived name */
-    {
-        if (this->capacity == 0)
-            this->allocator = heap ? heap->index : currentHeapIndex();
-    }
 };
 
 /* derived names: the class whose vtable is at 0x16a7be0
