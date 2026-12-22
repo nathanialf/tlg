@@ -24,7 +24,16 @@ CustomAnimationClip::~CustomAnimationClip()
     animationAssociationDatas.removeAll();
 }
 
-void FUN_0057d360(CustomAnimationClip *self); /* derived name */
+/* FUN_0057dd80: slot 8 of the vtable at 0x16ab758 (its pointer at
+ * 0x16ab7a8): the name at +0xa0 made the empty one, the influences at +0x120
+ * dropped and their block given back (FUN_0057e570), then the base class's
+ * slot 8 (FUN_00be09c0) */
+void CustomAnimationClip::slot8()
+{
+    namea0 = Name();
+    animationPaInfluences.clear();
+    AnimationClip::slot8();
+}
 
 /* derived names: slot 9 of the vtable at 0x16ab758 (its pointer at
  * 0x16ab7b0): with the object at +0x60 counting more than 0, nothing (0)

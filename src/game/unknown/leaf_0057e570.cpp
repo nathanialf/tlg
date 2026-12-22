@@ -1,13 +1,6 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
-#include "tlg_game_array.h"
-#include "tlg_game_node.h"
+#include "tlg_game_bhvnode.h"
 
-/* derived names: FUN_0057e570 empties an array of counted references and
- * gives its block back (tlg_game_array.h's clear), out of line: the array's
- * own member, instantiated here until a caller of it is written. The
- * referenced class is not traced. */
-class Value0057e570 : public Object016b9108 /* derived name */
-{
-};
-
-template void Array05943280<Ref00503fb0<Value0057e570>>::clear();
+/* FUN_0057e570 empties the influences of a custom clip (+0x120) and gives their
+ * block back; called by FUN_0057d360 and CustomAnimationClip's slot 8 */
+template void RefArray0057e570<Object016b3d68>::clear();

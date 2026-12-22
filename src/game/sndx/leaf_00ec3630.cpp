@@ -36,19 +36,17 @@ static inline f32 sndxParseFloat(const char *text) /* derived name */
 {
     if (!*text)
         return 0.0f;
-    int c;
+    char c;
     do
         c = *text++;
     while (c == ' ' || c == '\t');
-    f32 sign = 1.0f;
-    switch (c) {
-    case '-':
+    f32 sign;
+    if (c == '-') {
         sign = -1.0f;
-        break;
-    case '+':
-        break;
-    default:
-        --text;
+    } else {
+        if (c != '+')
+            --text;
+        sign = 1.0f;
     }
     f32 value = 0.0f;
     for (; *text >= '0' && *text <= '9'; ++text)
@@ -67,12 +65,11 @@ static inline f32 sndxParseFloat(const char *text) /* derived name */
 /* derived name: a buss FX's variables set from a list of "name=value"
  * settings parted by blanks (FUN_00ec18b0 passes each scope's and FX's
  * list); an empty token is read as "" */
-// NONMATCHING: 573 bytes for 573, 60/159 single-unit, 141 of 159 by an aligned diff (rounds 1474E and
-// 1479E, 5 compiles): the frame, the tokens and the sign (a switch, '-' written first, so '+' is tested
-// first) the base's. Left: the blank skip is two plain compares on the zero-extended char; the base
-// makes one switch of the skip and the sign (`movsx edx, cl; cmp edx, 0x1f; jle`, the low side going
-// straight to the `dec`), which the earlier `if (c != '+')` form kept and this switch loses; and the
-// 1.0/-1.0 loads sit in the arms (base: -1.0 before the '-' test, 1.0 after the `dec`).
+// NONMATCHING: 70/163 by position, 589 bytes of 573 (round 2208E, 2 compiles): the skip and the sign are the
+// base's one switch on the char (0xec3725 to 0xec3760: made by the compiler from char compares, the pivot
+// sign-extended and the equalities zero-extended). Left: the base loads 1.0 in one block after the `dec`, which
+// '+' joins (0xec3765), and -1.0 ahead of the '-' test; here each arm loads its own; the digits' loop is entered
+// by a jump to its test (0xec377b), here its test is copied ahead of it
 void FUN_00ec3630(RecordHalf05a8df90 *half, u32 scope, u32 index, const char *settings)
 {
     char value[0x20];

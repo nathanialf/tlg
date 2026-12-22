@@ -8,12 +8,8 @@
 #include "tlg_math.h"
 #include "tlg_game_array01343a80.h"
 #include "tlg_game_node.h"
-#include "tlg_game_object0134f620.h"
+#include "tlg_game_decal.h"
 #include "tlg_game_object016b85e0.h"
-
-/* derived name: run on the decals before their array's destructor
- * (FUN_00c2a490, its body not written) */
-void FUN_00c2a490(Object0134f620 *self);
 
 /* derived names: the class whose vtable is at 0x16b8488
  * (config/vtables.derived.base.txt), registered as "DecalGroup" (type record
@@ -52,9 +48,12 @@ class Object00c29c00 : public Object016b85e0 /* derived name */
     /* the bounds grown by a decal's (its body not written) */
     void FUN_00c29e60(Object016b9108 *decal);
 
-    Array01343a80<Ref00503fb0<Object016b9108>> Decal; /* +0x238 */
-    Float4A boundsMin;                                /* +0x250 (derived name) */
-    Float4A boundsMax;                                /* +0x260 (derived name) */
+    /* +0x238: "Decal": references through the typed layer, whose emptying over
+     * them is FUN_00c2a490 (0xc29c1e, 0x7da0a6, 0xc2a3e0) and whose destructor
+     * is the shared 0x134f620 */
+    RefArray0134f620<::Decal> Decal;
+    Float4A boundsMin; /* +0x250 (derived name) */
+    Float4A boundsMax; /* +0x260 (derived name) */
 };
 
 #endif

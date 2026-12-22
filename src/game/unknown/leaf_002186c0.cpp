@@ -29,12 +29,6 @@ void FUN_00cb8d50(const Type00503fb0 *type, int unknown1, Object016b9108 *object
  * flag 2 is clear has each of its sources made again, through
  * FUN_00cb8d50, for the object the source's name at +0x10 names, when this
  * thread may use that object; returns 1 to go on. */
-// NONMATCHING: 33/132 single-unit, 493 bytes as the base (two compiles; 51/131 in a mini with
-// func_00cbb000.cpp): every block the base's; left: the name table's address kept in r14 across the
-// loop (the base forms it again with `lea rcx` at each use), and the thread flag read in shape B
-// (`movzx r14d, word [r15 + 0x16]` before the flag's address) where the base tests the object's
-// byte first (`test byte [r15 + 0x16], 4; jne`, cookbook 1704 shape A) though the test is written
-// in the condition.
 int FUN_002186c0(Object002186c0 *self, const Name &name) /* derived name */
 {
     const Name key(name);
@@ -51,7 +45,7 @@ int FUN_002186c0(Object002186c0 *self, const Name &name) /* derived name */
             if (Object016b9108 *held = source.get()) {
                 Object016b9108 *object =
                     static_cast<Object016b9108 *>(D_17ac870[held->name10.index].record18);
-                if (object && ((object->flags16 & 4) || D_16dc098))
+                if (object && ((object->flags16 & 4) || threadMayUse()))
                     FUN_00cb8d50(held->type, 1, object, held, __sync_add_and_fetch(&D_5945a14, 1),
                                  1, 1);
             }

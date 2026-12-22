@@ -1,13 +1,6 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
-#include "tlg_game_array.h"
-#include "tlg_game_node.h"
+#include "tlg_game_object00c29c00.h"
 
-/* derived names: FUN_00c2a490 empties an array of counted references and
- * gives its block back (tlg_game_array.h's clear), out of line: the array's
- * own member, instantiated here until a caller of it is written. The
- * referenced class is not traced. */
-class Value00c2a490 : public Object016b9108 /* derived name */
-{
-};
-
-template void Array05943280<Ref00503fb0<Value00c2a490>>::clear();
+/* FUN_00c2a490 empties a decal group's decals and gives their block back; called
+ * from 10 sites, the groups' destructors among them */
+template void RefArray0134f620<Decal>::clear();

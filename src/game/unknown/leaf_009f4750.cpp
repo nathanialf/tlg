@@ -36,10 +36,6 @@ extern Request009f4750 D_58235c0;                 /* derived name: the request's
  * table's first heap: each request's function run on its record, then the
  * second flag waited for and the semaphore signalled, until the end flag is
  * set (cleared again on the way out) */
-// NONMATCHING: 53/71, 305 bytes against 317: only the end flag's reads: the base reads it as
-// GlobalOpt's shrunk boolean (`mov al, [D_5823546]; and al, 1` and `movzx; and eax, 1; cmp eax,
-// 1`), which needs the flag internal to the module with its writers (FUN_010c79e0's file) written;
-// against the stand-in it is `cmp byte [D_5823546], 0`. The rest is the base's.
 void FUN_009f4750() /* derived name */
 {
     ThreadHeapScope05943280 heap(D_5943280[0].get());

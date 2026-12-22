@@ -6,17 +6,31 @@
 /* derived name: the point under x and z (leaf_0136afd0.cpp) */
 Float4A FUN_008f0180(void *object, float x, float z); /* derived name */
 
+static inline Float4A conjugate(const Float4A &q) /* derived name */
+{
+    return Float4A(-q.x, -q.y, -q.z, q.w);
+}
+
+/* derived name: the product of two rotations, first then second (as FUN_013439c0's lanes) */
+static inline Float4A product(const Float4A &a, const Float4A &b)
+{
+    return Float4A(a.x * b.w + a.w * b.x - a.z * b.y + a.y * b.z,
+                   a.y * b.w + a.z * b.x + a.w * b.y - a.x * b.z,
+                   a.z * b.w - a.y * b.x + a.x * b.y + a.w * b.z,
+                   a.w * b.w - a.x * b.x - a.y * b.y - a.z * b.z);
+}
+
 /* derived names: the point on a water target's surface over a point (the
  * function the pointer at 0x57adf68 holds, leaf_0092cc60.cpp): the point
  * placed by the surface's axes and position (x and z only), the surface's
  * point there (FUN_008f0180) turned by the surface's rotation, its w kept;
  * the y axis (the constant at 0x15358b0) when the target has no active surface */
-// NONMATCHING: the rotation's operand order only (451 bytes, the base's; round 1209D, 2 compiles):
-// everything to the call and every instruction class after it are the base's; Reassociate orders
-// each product and sum by the ranks of the loads (cookbook 6370), and the base's operands give the
-// order q.y, q.z, q.w, then the point's x, then q.x, then its y and z (`vmulss xmm4, xmm0, xmm4`:
-// q.x * x where every other q lane comes second), which neither the quaternion read first (this
-// form) nor the point's lanes first reproduces.
+// NONMATCHING: 65/103, 452 bytes against 451 (round 2206E, 2 compiles): the turn is conjugate(q) *
+// v * q: every product and its operand order are the base's (q.x * x alone rotation first,
+// 0x136b114). Left: the order of the terms in the sums. The base's (0x136b0fb to 0x136b183: y the
+// term w * y last, then z * x + w * y - x * z + y * w and z * w + w * z + x * y - y * x) are the
+// ties of the lanes written w * x + x * w + y * z - z * y, w * y - x * z + y * w + z * x,
+// w * z + x * y - y * x + z * w (not compiled).
 Float4 FUN_0136b000(Object016b8db8 *target, const Float4A &point) /* derived name */
 {
     Target016b8db8 *owner = target->unknown38;
@@ -30,17 +44,10 @@ Float4 FUN_0136b000(Object016b8db8 *target, const Float4A &point) /* derived nam
                             point.y * surface->transformB0[1].z +
                             point.z * surface->transformB0[2].z + surface->transformB0[3].z;
             const Float4A found = FUN_008f0180(target, x, z);
-            const float qx = surface->unknown140.x;
-            const float qy = surface->unknown140.y;
-            const float qz = surface->unknown140.z;
-            const float qw = surface->unknown140.w;
-            const float tx = found.x * qw + found.y * qz - found.z * qy;
-            const float ty = found.y * qw + found.z * qx - found.x * qz;
-            const float tz = found.z * qw + found.x * qy - found.y * qx;
-            const float tw = qx * found.x + qy * found.y + qz * found.z;
-            return Float4(tw * qx + tx * qw + ty * qz - tz * qy,
-                          tw * qy + ty * qw + tz * qx - tx * qz,
-                          tw * qz + tz * qw + tx * qy - ty * qx, found.w);
+            const Float4A &rotation = surface->unknown140;
+            const Float4A turned = product(
+                product(conjugate(rotation), Float4A(found.x, found.y, found.z, 0.0f)), rotation);
+            return Float4(turned.x, turned.y, turned.z, found.w);
         }
     }
     return Float4(0.0f, 1.0f, 0.0f, 0.0f);

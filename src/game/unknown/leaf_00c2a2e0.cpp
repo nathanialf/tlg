@@ -10,7 +10,7 @@ void Object00c29c00::FUN_00c2a2e0(const Array01343a80<Ref00503fb0<Object016b9108
 {
     Decal.lock.lock();
     const unsigned count = decals.size();
-    FUN_00c2a490(&Decal);
+    Decal.clear();
     for (unsigned i = 0; i < count; ++i)
         Decal.add(decals.at(i));
     Decal.lock.unlock();
@@ -18,5 +18,5 @@ void Object00c29c00::FUN_00c2a2e0(const Array01343a80<Ref00503fb0<Object016b9108
     boundsMin = Float4A(1.0e9f, 1.0e9f, 1.0e9f, 1.0f);
     boundsMax = Float4A(-1.0e9f, -1.0e9f, -1.0e9f, 1.0f);
     for (unsigned i = 0; i < held; ++i)
-        FUN_00c29e60(Decal.at(i).get());
+        FUN_00c29e60(Decal.at(i));
 }

@@ -49,7 +49,7 @@ int FUN_00c87990(lua_State *state)
         Object00c29c00 *holder = usable ? castDecals(usable) : 0;
         Array01343a80<Ref00503fb0<Object016b9108>> decals;
         for (unsigned i = holder->Decal.size() == 16; i < holder->Decal.size(); ++i)
-            decals.push(holder->Decal.at(i));
+            decals.push(holder->Decal.slot(i));
         holder->FUN_00c2a2e0(decals);
     }
     return 0;

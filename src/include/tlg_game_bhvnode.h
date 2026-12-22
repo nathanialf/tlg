@@ -19,6 +19,7 @@
 #include "tlg_game_map00be3040.h"
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
+#include "tlg_game_object016b3d68.h"
 #include "tlg_game_object016b7a40.h"
 #include "tlg_game_object016b43d0.h"
 #include "tlg_game_object016b7c98.h"
@@ -100,6 +101,12 @@ class AnimationClip : public BhvNode
     virtual void slot10(Object016b85e0 *node, Object016b7a40 *found); /* derived name */
     virtual void slot11(); /* derived name; FUN_00be0c30, not traced */
 
+    /* the data bind (leaf_00be0150.cpp): a function of the class's own file,
+     * which the link takes in line (FUN_0057d360: the bind read at 0x57d473
+     * is joined to the exchange loop's own read only there, 0x57d48e, after
+     * the unit's loops were rotated) */
+    Object016c7fb0 *getDataBind() const; /* derived name */
+
     Name animName; /* +0x28 */
     /* +0x2c: not registered: the name the data bind at +0x60 was found
      * for (slot 9), released by the destructor */
@@ -156,8 +163,8 @@ class AnimationAssociationData : public Object016b9108
 };
 
 /* the registered "PhysicsAssociationData" (FUN_005ccd60, 0x5d05f7; 0x30
- * bytes), "AnimationExtraTrack" (0x5d8a5a; 0xd8) and "AnimationPaInfluence"
- * (0x5d90bd; 0x30): what a custom clip's arrays hold; not traced */
+ * bytes) and "AnimationExtraTrack" (0x5d8a5a; 0xd8): what a custom clip's
+ * arrays hold; not traced */
 class PhysicsAssociationData : public Object016b9108
 {
     u8 unknown24[0x30 - 0x24];
@@ -168,10 +175,41 @@ class AnimationExtraTrack : public Object016b9108
     u8 unknown24[0xd8 - 0x24];
 };
 
-class AnimationPaInfluence : public Object016b9108
+/* derived names: the typed layer (tlg_game_array01343a80.h's
+ * RefArray0134f620) over an array of a class's own references: the emptying
+ * and the append are members the callers call (FUN_0057e570 at 0x57d6b1 and
+ * 0x57dde5, FUN_0057e770 at 0x57d81d), the destructor is the array's own, in
+ * line in the holder's (0x57dfda to 0x57e0cb), where RefArray0134f620's is the
+ * shared 0x134f620 */
+template <class T> class RefArray0057e570 : public Array01343a80<Ref00503fb0<T>> /* derived name */
 {
-    u8 unknown24[0x30 - 0x24];
+  public:
+    void clear();
+    void push(const Ref00503fb0<T> &value);
 };
+
+template <class T> void RefArray0057e570<T>::clear()
+{
+    for (unsigned i = 0; i < this->count; ++i)
+        this->data[i].~Ref00503fb0<T>();
+    this->count = 0;
+    if (this->capacity != 0) {
+        this->capacity = 0;
+        this->data = static_cast<Ref00503fb0<T> *>(reallocateBlock(
+            this->data, 0, alignof(Ref00503fb0<T>), D_5943280[this->allocator].get()));
+    }
+}
+
+/* never in line (D106), as RefArray0134f620's push: the base's one instance is
+ * called from its one site (0x57d81d), where a local function is inlined at
+ * its last call, and no copy of its body stands in that caller */
+template <class T> NOINLINE void RefArray0057e570<T>::push(const Ref00503fb0<T> &value)
+{
+    unsigned index = this->count++;
+    if (this->count > this->capacity)
+        this->grow(this->count);
+    new (&this->data[index]) Ref00503fb0<T>(value);
+}
 
 /* the vtable at 0x16ab758 (stored by its creator FUN_0057cf50 and the
  * destructor FUN_0057def0, the class's key function: leaf_0057de00.cpp
@@ -189,7 +227,13 @@ class CustomAnimationClip : public AnimationClip
         nodeKind = 40;
     }
 
-    virtual ~CustomAnimationClip();          /* FUN_0057def0 */
+    virtual ~CustomAnimationClip(); /* FUN_0057def0 */
+    /* slot 7, FUN_0057d340 (its pointer at 0x16ab7a0): AnimationClip's, then
+     * the attributes of the data bind it found taken in (FUN_0057d360) */
+    virtual void slot7(); /* derived name */
+    /* slot 8, FUN_0057dd80 (its pointer at 0x16ab7a8): the name at +0xa0 and
+     * the influences emptied, then AnimationClip's */
+    virtual void slot8();                    /* derived name */
     virtual int slot9(Object016b85e0 *node); /* derived name: FUN_0057de00 */
 
     /* +0xa0: not registered: released by the destructor */
@@ -205,9 +249,14 @@ class CustomAnimationClip : public AnimationClip
     Array01343a80<Ref00503fb0<Object016b43d0>> paAssociationDatas;
     /* +0x108: "AnimationExtraTrack" */
     Array01343a80<Ref00503fb0<AnimationExtraTrack>> animationExtraTracks;
-    /* +0x120: "AnimationPaInfluence" */
-    Array01343a80<Ref00503fb0<AnimationPaInfluence>> animationPaInfluences;
+    /* +0x120: "AnimationPaInfluence" (Object016b3d68: its type at 0x582e848,
+     * registered at 0x5d90bd) */
+    RefArray0057e570<Object016b3d68> animationPaInfluences;
 };
+
+/* the clip's markers and influences filled from its data bind, then each
+ * marker placed on the bound animation's frames (leaf_0057d360.cpp) */
+void FUN_0057d360(CustomAnimationClip *self); /* derived name */
 
 static_assert(__builtin_offsetof(AnimationAssociationData, proxyState) == 0x28 &&
                   sizeof(AnimationAssociationData) == 0x210 &&

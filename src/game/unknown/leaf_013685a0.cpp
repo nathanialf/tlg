@@ -31,19 +31,28 @@ struct Entry013685a0 { /* derived name */
     Float4A unknown0;  /* +0x0 */
     Float4A unknown10; /* +0x10 */
     u8 unknown20[0x40];
-    int unknown60; /* +0x60 */
-    int unknown64; /* +0x64 */
-    int object;    /* +0x68 */
-    int ray;       /* +0x6c */
-    int unknown70; /* +0x70 */
+    int unknown60;   /* +0x60 */
+    float unknown64; /* +0x64 */
+    int object;      /* +0x68 */
+    int ray;         /* +0x6c */
+    int unknown70;   /* +0x70 */
     u8 unknown74[0xc];
+};
+
+/* derived names: two ints of a result copied as one: FUN_007204d0 reads a
+ * result's back as a quad (0x722b75), and clear() below stores an empty one's
+ * the same way */
+struct Pair013685a0 { /* derived name */
+
+    Pair013685a0() : unknown0(-1), unknown4(0) {}
+
+    int unknown0; /* +0x0: the hit's int at +0x70 */
+    int unknown4; /* +0x4: the hit's int at +0x60 */
 };
 
 /* derived names: what FUN_013685a0 builds, 0x70 bytes: whether a hit was
  * found, the object's kind, the object and the pointer it gives, then the
- * hit's point, its two vectors and three ints. The constructor clears the
- * first 0x24 bytes (one 32-byte store and one of 4) and sets the ints at
- * +0x24 and +0x60 to -1 */
+ * hit's point, its two vectors and three values */
 struct Hits013685a0;
 
 struct Result013685a0 { /* derived name */
@@ -54,8 +63,24 @@ struct Result013685a0 { /* derived name */
 
     Result013685a0()
         : found(0), kind(0), object(0), unknown10(0), unknown18(0), unknown20(0), unknown24(-1),
-          unknown60(-1), unknown64(0), unknown68(0)
+          unknown68(0.0f)
     {
+    }
+
+    /* made empty again: the first 0x24 bytes cleared (one 32-byte store and
+     * one of 4), -1 at +0x24, the pair an empty one's copy (one quad,
+     * 0x13685bb), the float zero */
+    void clear() /* derived name */
+    {
+        found = 0;
+        kind = 0;
+        object = 0;
+        unknown10 = 0;
+        unknown18 = 0;
+        unknown20 = 0;
+        unknown24 = -1;
+        pair60 = Pair013685a0();
+        unknown68 = 0.0f;
     }
 
     int found;              /* +0x0 */
@@ -66,12 +91,11 @@ struct Result013685a0 { /* derived name */
     int unknown20;          /* +0x20 */
     int unknown24;          /* +0x24 */
     u8 unknown28[0x8];
-    Float4 point;      /* +0x30 */
-    Float4A unknown40; /* +0x40 */
-    Float4A unknown50; /* +0x50 */
-    int unknown60;     /* +0x60 */
-    int unknown64;     /* +0x64 */
-    int unknown68;     /* +0x68 */
+    Float4 point;        /* +0x30 */
+    Float4A unknown40;   /* +0x40 */
+    Float4A unknown50;   /* +0x50 */
+    Pair013685a0 pair60; /* +0x60 */
+    float unknown68;     /* +0x68: FUN_007204d0 reads a float (0x722b6c) */
 };
 
 /* derived names: a set of hits: the rays at +0x10, the objects at +0x28 and
@@ -84,18 +108,9 @@ struct Hits013685a0 { /* derived name */
     Array05943280<Entry013685a0> entries; /* +0x58 */
 };
 
-// NONMATCHING: 74/83 in a module with func_00503fb0.cpp (isKindOf inlined), size equal. The one
-// residual is the constructor's stores: the base merges +0x60 and +0x64 (-1, 0) into one qword
-// (`mov eax, 0xffffffff; mov [rdi+0x60], rax`). DAGCombiner's MergeConsecutiveStores walks up
-// from the last store of the sequence only (+0x68) and stops at a store of another type or
-// alignment; here the i32 -1 at +0x24 joins the walk and the run starts there, so nothing
-// merges. Measured: +0x24 as two shorts merges +0x60/+0x64 (the walk stops at the i16) but
-// leaves two word stores; as four bytes, MemCpyOpt's 0xff memset takes +0x60 into its scan and
-// lands after it. The base's +0x24 is one dword store of another type or alignment ahead of +0x60.
 Result013685a0::Result013685a0(const Hits013685a0 &hits, int index)
-    : found(0), kind(0), object(0), unknown10(0), unknown18(0), unknown20(0), unknown24(-1),
-      unknown60(-1), unknown64(0), unknown68(0)
 {
+    clear();
     if (hits.entries.size() == 0)
         return;
     found = 1;
@@ -109,8 +124,8 @@ Result013685a0::Result013685a0(const Hits013685a0 &hits, int index)
                ray.origin.z + ray.direction.z * distance, ray.origin.w);
     unknown40 = entry.unknown0;
     unknown50 = entry.unknown10;
-    unknown60 = entry.unknown70;
-    unknown64 = entry.unknown60;
+    pair60.unknown0 = entry.unknown70;
+    pair60.unknown4 = entry.unknown60;
     unknown68 = entry.unknown64;
     if (hit) {
         if (hit->isKindOf(D_5946a58))

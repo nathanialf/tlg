@@ -111,7 +111,7 @@ void Object00b0d9e0::update(float time)
     Decal.lock.lock();
     for (int i = int(Decal.size()) - 1; i >= 0; --i) {
         DecalParticleSpot *spot =
-            Decal.size() > unsigned(i) ? static_cast<DecalParticleSpot *>(Decal.at(i).get()) : 0;
+            Decal.size() > unsigned(i) ? static_cast<DecalParticleSpot *>(Decal.at(i)) : 0;
         spot->alpha -= time;
         const float alpha = spot->alpha;
         const float clamped = alpha < 0.0f ? 0.0f : (alpha < 1.0f ? alpha : 1.0f);

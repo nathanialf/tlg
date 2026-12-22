@@ -11,7 +11,7 @@
  * function, so this file emits the vtable. */
 Object00c29c00::~Object00c29c00()
 {
-    FUN_00c2a490(&Decal);
+    Decal.clear();
 }
 
 /* the constructor: no copy of its own in the executable (the link inlines it

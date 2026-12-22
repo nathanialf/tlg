@@ -29,7 +29,9 @@ struct alignas(16) Mark00b0a9f0 { /* derived name */
 struct Owner00b0a9f0 { /* derived name */
     u8 unknown0[0x28];
     Object016b85e0 *body; /* +0x28 */
-    u8 unknown30[0x2550 - 0x30];
+    u8 unknown30[0xae8 - 0x30];
+    unsigned flagsae8; /* +0xae8: bit 0x20 tested by FUN_00b09d20 (0xb09f3a) */
+    u8 unknownaec[0x2550 - 0xaec];
     int mode; /* +0x2550 */
     u8 unknown2554[0x3ad0 - 0x2554];
     Mark00b0a9f0 fifthMark; /* +0x3ad0 */

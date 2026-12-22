@@ -41,14 +41,16 @@ struct Behaviour00c8b730 : Object016b9108 { /* derived name */
  * derived from it) and the second the name of a behaviour (a string or a
  * number), the behaviour's instance for the object is pushed (one result);
  * no result otherwise. */
-// NONMATCHING: 30 bytes long (547 against 517): after the Name's lookup the base keeps the index in edx/edi and the record in r15, testing flag 4 in place; the build spills the index and the record ([rbp-0x70], [rbp-0x74]).
+// NONMATCHING: 517 bytes as the base in a mini with func_00503fb0.cpp and func_00cbb000.cpp (round 2206E,
+// 2 compiles): every instruction, register and block the base's but two things: the name's hashed string
+// has a slot of its own in the base ([rbp-0x68], 0xc8b7f5; the frame 0x58), here the reader's ([rbp-0x50]),
+// given back when objectArgument() ends; and the result's zero is made again after the reader's call.
+// Reading: the string is a local of this function, not of nameArgument() (not compiled)
 int FUN_00c8b730(lua_State *state) /* derived name */
 {
     if (argumentCount(state) < 2)
         return 0;
-    ArgumentReader00c8c290 reader(state);
-    Object016b9108 *object = 0;
-    FUN_00c8c290(&reader, &object);
+    Object016b9108 *object = objectArgument(state);
     if (!object || !object->isKindOf(D_5938140))
         return 0;
     const HksObject *value = state->base + 1;
@@ -58,7 +60,8 @@ int FUN_00c8b730(lua_State *state) /* derived name */
     if (!name.index)
         return 0;
     Behaviour00c8b730 *behaviour = static_cast<Behaviour00c8b730 *>(D_17ac870[name.index].record18);
-    if (behaviour && isUsable(behaviour) && behaviour->isKindOf(D_59381a8)) {
+    if (behaviour && ((behaviour->flags16 & 4) || threadMayUse()) &&
+        behaviour->isKindOf(D_59381a8)) {
         if (Object016b9108 *instance = behaviour->instance(object->name)) {
             FUN_00c89360(state, instance);
             return 1;

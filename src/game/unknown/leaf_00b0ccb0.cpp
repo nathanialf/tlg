@@ -111,7 +111,7 @@ void Object00b0ccb0::update(float time)
     Decal.lock.lock();
     for (int i = int(Decal.size()) - 1; i >= 0; --i) {
         Object016cebe8 *print =
-            Decal.size() > unsigned(i) ? static_cast<Object016cebe8 *>(Decal.at(i).get()) : 0;
+            Decal.size() > unsigned(i) ? static_cast<Object016cebe8 *>(Decal.at(i)) : 0;
         print->alpha -= time;
         const float alpha = print->alpha;
         if (print->definition.get()->flag & 2) {

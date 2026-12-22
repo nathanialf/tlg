@@ -143,14 +143,14 @@ void Object016ae020::update(float time)
             return;
     }
     if (flags & 1) {
-        FUN_00c2a490(&Decal);
+        Decal.clear();
         unknown290 = -1;
         flags &= ~1u;
     }
     Decal.lock.lock();
     for (int i = int(Decal.size()) - 1; i >= 0; --i) {
         DecalPulseRedhot *redhot =
-            Decal.size() > unsigned(i) ? static_cast<DecalPulseRedhot *>(Decal.at(i).get()) : 0;
+            Decal.size() > unsigned(i) ? static_cast<DecalPulseRedhot *>(Decal.at(i)) : 0;
         bool alive = false;
         if (redhot->state != 3) {
             const float heatingColorStep = time / heatingColorTime;

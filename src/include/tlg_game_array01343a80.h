@@ -188,6 +188,18 @@ class RefArray0134f620 : public Array01343a80<Ref00503fb0<Object016b9108>> /* de
      * the volumes' in line, with the references of the root class) */
     void clearOwned(); /* derived name */
 
+    /* the block of an emptied array given back through the owner its header
+     * names, the capacity 0 (FUN_0057d360 after removeAll(): `mov dword
+     * [r13+0x78], 0; cmp dword [r13+0x7c], 0; je`, 0x57d621 to 0x57d699) */
+    void shrinkOwned() /* derived name */
+    {
+        if (capacity != 0) {
+            capacity = 0;
+            data = static_cast<Ref00503fb0<Object016b9108> *>(reallocateOwnedBlock(
+                data, 0, alignof(Ref00503fb0<Object016b9108>), D_5943280[allocator].get()));
+        }
+    }
+
     /* appends the references of another array of the layer: room made for
      * both counts first, the block reallocated through the owner its header
      * names (the node's destructor, 0xc55735: `mov rdx, [rbp-0x88]; mov
@@ -215,6 +227,14 @@ class RefArray0134f620 : public Array01343a80<Ref00503fb0<Object016b9108>> /* de
     T *at(int index) const
     {
         return static_cast<T *>(data[index].get());
+    }
+
+    /* the reference itself at a signed index, for another object to be put
+     * in it (0x57d8f4: `movsxd rcx, r11d`, the block read once for the read
+     * and the exchange at 0x57dc50) */
+    Ref00503fb0<Object016b9108> &slot(int index) /* derived name */
+    {
+        return data[index];
     }
 };
 

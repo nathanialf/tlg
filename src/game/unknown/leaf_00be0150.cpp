@@ -37,3 +37,9 @@ int AnimationClip::slot9(Object016b85e0 *node)
     boundName = animName;
     return 1;
 }
+
+/* derived name: what the clip's data bind holds */
+Object016c7fb0 *AnimationClip::getDataBind() const
+{
+    return dataBind.get();
+}

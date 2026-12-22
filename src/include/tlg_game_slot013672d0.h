@@ -19,14 +19,13 @@ struct Slot013672d0 { /* derived name */
     }
 
     /* the reset in field order: three vectors set to VECTOR_W, the plain
-     * fields, the name released, the floats after it (a draft: the field
-     * types from +0x30 and from +0x6c are open, func_006dbd70.cpp) */
+     * fields, the name released, the values after it */
     void FUN_01361760(); /* derived name */
 
     Float4 unknown0;    /* +0x0 */
     Float4 unknown10;   /* +0x10 */
     Float4 unknown20;   /* +0x20 */
-    float unknown30;    /* +0x30 */
+    int unknown30;      /* +0x30: tested by FUN_00f7baf0 (`cmp dword`, 0xf7bb9a) */
     float unknown34[4]; /* +0x34: FLT_MAX after the reset */
     float unknown44;    /* +0x44 */
     int unknown48;      /* +0x48: -1 after the reset */
@@ -34,11 +33,11 @@ struct Slot013672d0 { /* derived name */
     Float4 unknown58;   /* +0x58: (1, 0, 0, 0) after the reset */
     Name name68;        /* +0x68 */
     float unknown6c;    /* +0x6c */
-    float unknown70;    /* +0x70 */
-    float unknown74;    /* +0x74 */
+    int unknown70;      /* +0x70: 0, no float's (0x1361862) */
+    int unknown74;      /* +0x74 */
     float unknown78;    /* +0x78 */
-    float unknown7c;    /* +0x7c */
-    float unknown80;    /* +0x80 */
+    int unknown7c;      /* +0x7c: as +0x70 */
+    int unknown80;      /* +0x80 */
     float unknown84;    /* +0x84 */
     float unknown88;    /* +0x88 */
     float unknown8c[4]; /* +0x8c */

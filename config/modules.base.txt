@@ -14,11 +14,17 @@
 #   bss    0x57af288..0x5ae2d10: 57323 targets, 54510 game-only, 2810 with no game site, 3 both
 #          cut after 0x57c9040: 0 game-only target(s) below it stay the library's, 0 above it are carved out
 #   GOT    23 slot(s) hold a RELATIVE target; 3 data object(s) reached through them
+#          3 read-only object(s) reached through a GOT load rewritten into a lea
 #   tls    0x16dc060..0x16dc0d0: 15 variables accessed, 3 by the library
 # <lo> <hi> <owner> <area> [note]
 0x14b2048 0x14b2060 game rodata interleaved (155 runs of game and non-game targets)
 0x14b2060 0x14b2400 lib rodata 0x14b2060 reached through the GOT slot 0x16d80d8 by game+lib code
-0x14b2400 0x168a5ec game rodata interleaved (155 runs of game and non-game targets)
+0x14b2400 0x14b4360 game rodata interleaved (155 runs of game and non-game targets)
+0x14b4360 0x14b4370 lib rodata 0x14b4360 reached through a GOT load the linker rewrote (31 of 31 game site(s) read through the register, first 0xe9b8a3)
+0x14b4370 0x14b4380 game rodata interleaved (155 runs of game and non-game targets)
+0x14b4380 0x14b4390 lib rodata 0x14b4380 reached through a GOT load the linker rewrote (9 of 10 game site(s) read through the register, first 0xe9b22d)
+0x14b4390 0x14b43a0 lib rodata 0x14b4390 reached through a GOT load the linker rewrote (31 of 31 game site(s) read through the register, first 0xe9b89c)
+0x14b43a0 0x168a5ec game rodata interleaved (155 runs of game and non-game targets)
 0x168c000 0x16a75d1 lib relro
 0x16a75d1 0x16c8219 game relro
 0x16c8219 0x16c82b1 lib relro 0x16c82b0 referenced only by library code (4 site(s), first 0x17ebad)

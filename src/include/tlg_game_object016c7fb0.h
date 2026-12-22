@@ -127,10 +127,12 @@ class Object016c7fb0 : public Object016b9108 /* derived name */
      * a clip's records are kept by its index (FUN_00be3040) */
     Name animName;
 
+    /* +0x28: the registered "attributes" (AnimationDataBind): what the
+     * animation carries for a clip (FUN_0057d360 sorts them by type), torn
+     * down by the destructor (`lea rdi, [rbx+0x28]; call 0x134f620`) */
+    Array01343a80<Ref00503fb0<Object016b9108>> attributes;
+
   private:
-    /* +0x28: an array of counted references, torn down by the destructor
-     * (`lea rdi, [rbx+0x28]; call 0x134f620`) */
-    Array01343a80<Ref00503fb0<Object016b9108>> record28;
     int unknown40; /* +0x40: zero from the constructor; not traced */
     int unknown44; /* +0x44: zero from the constructor; not traced */
     /* +0x48: taken while a channel is looked for (0xbe3e5d to 0xbe3fd3) */

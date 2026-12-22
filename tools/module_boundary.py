@@ -37,7 +37,17 @@ from the base:
     5. An object the code reaches through a GOT slot (the slot's RELATIVE
        target: the base's 0x14b2060 is one, loaded by game code at
        0xea34f9) is a declaration whoever loads it: carved out as `lib`
-       from its address to the next referenced target.
+       from its address to the next referenced target. The linker may leave
+       no slot behind: it rewrites the slot's load into a `lea` of the object,
+       and the slot goes when every load of it was
+       rewritten. What stays is the shape: an object of the module's own is
+       the operand of the load itself (`vmovaps xmm, [rip+x]`), the rewritten
+       one is `lea reg, [rip+x]` and a load through `[reg]`. So a read-only
+       object that both the library and the game reference, whose every game
+       site is a `lea` and one of them at least is read through its bare
+       register next, is a declaration too (0x14b4360: 31 game sites, all
+       read so). A string both use has the `lea` alone, its address passed on,
+       and stays the game's.
     6. The thread-locals (PT_TLS, interleaved): a variable is the library's
        when a library instruction accesses it, else the game's; an access is
        the linker-relaxed `mov rax, fs:[0]; add rax, [rip+slot]` (D23), the
@@ -292,6 +302,46 @@ def census(base: BaseElf) -> tuple[list[tuple[int, int, str]], dict]:
             # the decoder stops at a byte it cannot decode (residue in a gap): step over it
             off = end + 1 if end < hi else end
     return refs, {"plt": (plt_lo, plt_hi), "tls_adds": tls_adds}
+
+
+def relaxed_loads(base: BaseElf, sites: dict[int, list[int]]) -> dict[int, tuple[int, int]]:
+    """{target: (sites read through the bare register, first of them)} for the
+    targets of `sites` (target -> the game's sites) whose every site is a
+    `lea` and one at least is next used as the bare base of a memory operand
+    that is not another `lea`: the shape of a GOT load the linker rewrote."""
+    from capstone import CS_ARCH_X86, CS_MODE_64, Cs
+    md = Cs(CS_ARCH_X86, CS_MODE_64)
+    text = base.text
+    funcs = sorted((a, s) for a, s, _n in base.functions)
+    starts = [a for a, _s in funcs]
+    decoded: dict[int, tuple[list, dict[int, int]]] = {}
+    out = {}
+    for target, where in sites.items():
+        bare = []
+        for site in where:
+            a, size = funcs[bisect.bisect_right(starts, site) - 1]
+            if a not in decoded:
+                off = text["offset"] + a - text["vaddr"]
+                insns = list(md.disasm_lite(base.data[off:off + size], a))
+                decoded[a] = insns, {ins[0]: i for i, ins in enumerate(insns)}
+            insns, index = decoded[a]
+            k = index.get(site)
+            if k is None or insns[k][2] != "lea":
+                break
+            reg = FAMILY.get(insns[k][3].split(",")[0])
+            for _addr, _size, mn, ops in insns[k + 1:k + 1 + WINDOW]:
+                used = {FAMILY.get(w) for w in re.findall(r"[a-z0-9]+", ops)}
+                if reg in used:
+                    m = re.search(r"\[([a-z0-9]+)\]", ops)
+                    if mn != "lea" and m and FAMILY.get(m.group(1)) == reg:
+                        bare.append(site)
+                    break
+                if mn == "ret" or mn == "jmp" or (mn == "call" and reg in CALL_CLOBBERED):
+                    break
+        else:
+            if bare:
+                out[target] = len(bare), min(bare)
+    return out
 
 
 WINDOW = 25
@@ -1440,6 +1490,21 @@ def build(base: BaseElf) -> list[str]:
         got_carve.append((tg, end, "lib", area, f"{hx(tg)} reached through the GOT slot "
                           f"{', '.join(hx(x) for x in slots)} by {'+'.join(sorted(loads[tg]))} code"))
     head.append(f"#   GOT    {len(rel)} slot(s) hold a RELATIVE target; {len(got_carve)} data object(s) reached through them")
+    # the same with no slot left: the linker rewrote every load of it into a `lea`
+    ro_lo, ro_hi = areas[0][1:]
+    shared: dict[int, list[int]] = {t: [] for t in alltargets
+                                    if ro_lo <= t < ro_hi and {"lib", "game"} <= by_target[t] and t not in loads}
+    for site, t, region in refs:
+        if region == "game" and t in shared:
+            shared[t].append(site)
+    relaxed = relaxed_loads(base, shared)
+    for tg, (n, site) in sorted(relaxed.items()):
+        j = bisect.bisect_right(alltargets, tg)
+        end = min(alltargets[j], ro_hi) if j < len(alltargets) else ro_hi
+        got_carve.append((tg, end, "lib", "rodata", f"{hx(tg)} reached through a GOT load the linker rewrote "
+                          f"({n} of {len(shared[tg])} game site(s) read through the register, first {hx(site)})"))
+    head.append(f"#          {len(relaxed)} read-only object(s) reached through a GOT load rewritten into a lea")
+    got_carve.sort()
     carve = got_carve + [(got_lo, got_hi, "got", "relro", "the GOT"),
              (proc["vaddr"], proc["vaddr"] + proc["memsz"], "crt", "data", "PT_SCE_PROCPARAM")]
     if tls_vars and tls_vars[0] > tls_lo:

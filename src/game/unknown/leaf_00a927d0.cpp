@@ -51,11 +51,10 @@ extern Vector4 D_5829700;             /* derived name: the zero vector (func_00a
  * of the node under the scene node a name's index names, the node found by
  * the name the world's list links to `key` (the empty name when no entry
  * has that key); the zero vector when either is missing */
-// NONMATCHING: (mini with func_00503fb0.cpp + func_00cbb000.cpp, 436 bytes as the base) the thread flag is read in shape B (`movzx ebx, word [r13+0x16]` before the flag's address, `xor al, 1; test al, 1`), the base's shape A (`test byte [r13+0x16], 4; jne`, `movzx; and 1; cmp 1; jne`, cookbook 1704); the same with the usable object set in a then-block (`root = named`, cookbook 1622's form). With it the world's lock holder is in r15 where the base has rbx (0xa928a1). The rest is the base's.
 const Vector4 *FUN_00a927d0(unsigned index, const Name &key) /* derived name */
 {
     Object016b85e0 *root = static_cast<Object016b85e0 *>(D_17ac870[index].record18);
-    if (!root || !((root->flags16 & 4) || D_16dc098) || !root->isKindOf(D_5939080))
+    if (!root || !((root->flags16 & 4) || threadMayUse()) || !root->isKindOf(D_5939080))
         return &D_5829700;
     const Name *name = &D_58296fc;
     Links00a927d0 *links = D_57c9390->world38->links8e8;
@@ -70,6 +69,17 @@ const Vector4 *FUN_00a927d0(unsigned index, const Name &key) /* derived name */
         return &D_5829700;
     Object01343880 *component = node->component(D_5946a58);
     return component ? &static_cast<Component00a927d0 *>(component)->vector130 : &D_5829700;
+}
+
+/* derived name: the index of the entry of the list that `key` looks up, -1 when none has it (a
+ * function of its own: in line in FUN_003fd0a0, 0x3fddb2, and FUN_004315b0, 0x437e21, too) */
+static inline int rowOf(const Links00a927d0 *links, const Name &key)
+{
+    for (int i = 0; i < links->count40; ++i) {
+        if (key == links->entries38[i]->key24)
+            return i;
+    }
+    return -1;
 }
 
 /* derived names: a record of the holder's ten (0x5e0 bytes each): its
@@ -98,18 +108,20 @@ struct Holder00a92990 { /* derived name */
  * FUN_00a927d0 finds it; else the vector in the column `index` of the row
  * of `key`'s link (-1 when the list has no such key) of the holder's record
  * of `name`; the zero vector when nothing is found */
-// NONMATCHING: 642 bytes for 661 in a mini with func_00503fb0.cpp + func_00cbb000.cpp (round 1357C:
-// the record pointer walk gives the base's stepped record search, `add r9, 0x10` ... one row search).
-// Left: the thread flag D_16dc098 read through __tls_get_addr where the base adds fs:0 to a GOT offset
-// (FUN_00a927d0's shape); the row's index widened by the loop (`lea rdx, [r8+r8*4]`) where the base
-// sign-extends the found int at the use (`movsxd rcx, r8d`); the node-position cmov's registers
+// NONMATCHING: 112/154, 655 bytes for 661 in a mini with func_00503fb0.cpp + func_00cbb000.cpp (round
+// 2206E, 2 compiles): the thread's flag is the base's (threadMayUse). Left: the row's index, an int of
+// its own in the base, widened again at its use (`movsxd rcx, r8d`, 0xa92bf9) after the column's
+// (0xa92bf6), here the loop's 64-bit counter taken straight; the same with the search a function of
+// another unit. FUN_003fd0a0 (0x3fde06) and FUN_004315b0 (0x437e76) hold the same search and test its
+// int with `js`: one function of the list's, -1 for none. Then the first arm's select in rax
+// (0xa92b46), here in rbx
 const Vector4 *FUN_00a92990(const Holder00a92990 *holder, const Name &name,
                             const Name &key, /* derived name */
                             int index)
 {
     if (index < 0) {
         Object016b85e0 *root = static_cast<Object016b85e0 *>(D_17ac870[name.index].record18);
-        if (!root || !((root->flags16 & 4) || D_16dc098) || !root->isKindOf(D_5939080))
+        if (!root || !((root->flags16 & 4) || threadMayUse()) || !root->isKindOf(D_5939080))
             return &D_5829700;
         const Name *linked = &D_58296fc;
         Links00a927d0 *links = D_57c9390->world38->links8e8;
@@ -131,13 +143,5 @@ const Vector4 *FUN_00a92990(const Holder00a92990 *holder, const Name &name,
     }
     if (record == records->records + 10)
         return &D_5829700;
-    int row = -1;
-    Links00a927d0 *links = D_57c9390->world38->links8e8;
-    for (int i = 0; i < links->count40; ++i) {
-        if (key == links->entries38[i]->key24) {
-            row = i;
-            break;
-        }
-    }
-    return &record->vectors[row][index];
+    return &record->vectors[rowOf(D_57c9390->world38->links8e8, key)][index];
 }
