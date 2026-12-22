@@ -26,11 +26,18 @@ void Sprite00b659c0::advance(float delta)
     }
 }
 
-/* derived name: the sprite of a row's first cell, nothing playing
- * (FUN_00b62340 makes them); the corners set left, top, right, bottom
+/* derived name: the sprite set up as a row's first cell, nothing playing
+ * (FUN_00b62340 calls it on the sprites made); the corners set left, top, right, bottom
  * (0xb6594f to 0xb65986), not in showCell's order */
-Sprite00b659c0::Sprite00b659c0(int row) : Transform0139c660(row)
+void Sprite00b659c0::setup(int row)
 {
+    id = row;
+    changed = ~0u;
+    position = Point0139c660::zero();
+    angle = 0.0f;
+    scale = 1.0f;
+    matrix = Matrix0139c660::identity();
+    FUN_0139c660();
     left = 0.0f;
     top = row * D_5835328;
     right = left + D_5835324;

@@ -1,21 +1,6 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_directionto.h"
 #include "tlg_game_record002db4b0.h"
-
-/* derived name: the unit direction from one point of a path to the next
- * (none for two points closer than 1e-5: its square the product 1e-5f * 1e-5f
- * folded in float, 0xaedbe6fe negated at 0x14d3874, one unit below 1e-10f's
- * 0x2edbe6ff), the next point's w */
-static inline Float4A directionTo(const Float4A &from, const Float4A &to)
-{
-    Float4A direction(to.x - from.x, to.y - from.y, to.z - from.z, to.w);
-    const float lengthSquared =
-        direction.x * direction.x + direction.y * direction.y + direction.z * direction.z;
-    const float scale = lengthSquared - 1e-5f * 1e-5f > 0.0f ? 1.0f / sqrtf(lengthSquared) : 0.0f;
-    direction.x *= scale;
-    direction.y *= scale;
-    direction.z *= scale;
-    return direction;
-}
 
 /* derived names: the points of a path made into the records FUN_002d8aa0
  * is given (the array emptied to room for one each): each record's point

@@ -229,9 +229,6 @@ static inline Float4A normalized(const Float4A &q) /* derived name */
  * 2): the set brought up to date with the query's own point, the frame found
  * again, and what it moved by since the last one kept beside it: 1 when it
  * was, 0 when there is nothing to place */
-// NONMATCHING: 115/119, 537 bytes as the base (round 2222B). Left: the last copy reads the frame's
-// rotation through its own address (`vmovaps xmm0, [rbp-0x50]`), the base through the register it
-// handed to FUN_013439c0 (r14, 0x13da5d6), so the 1 returned is set after it (0x13da5db).
 int Results013da830::FUN_013da3f0()
 {
     if (mode != 1 && mode != 2)
@@ -249,7 +246,9 @@ int Results013da830::FUN_013da3f0()
                 frame.unknown0.z - last2f0.unknown0.z, frame.unknown0.w);
     const Float4A back(-last2f0.unknown10.xyzw.x, -last2f0.unknown10.xyzw.y,
                        -last2f0.unknown10.xyzw.z, last2f0.unknown10.xyzw.w);
-    moved310.unknown10.xyzw = normalized(product(frame.unknown10.xyzw, back));
+    Rotation turned;
+    FUN_013439c0(&turned, &frame.unknown10, &back);
+    moved310.unknown10.xyzw = normalized(turned.xyzw);
     last2f0 = frame;
     return 1;
 }

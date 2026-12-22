@@ -1,4 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_argumentreader00c8c290.h"
 #include "tlg_game_object016ab1d8.h"
 #include "tlg_game_object016b9108.h"
 #include "tlg_hks.h"
@@ -12,23 +13,6 @@
  * (FUN_0020c3b0, as leaf_00e7fd90.cpp's), reads the third as a vector and
  * hands the path, the rotation and that vector's three floats to
  * FUN_00519da0. Returns 0. */
-struct ArgumentReader00c8c290 { /* derived name */
-
-    /* a reader at an argument of the frame (0 the first), its index taken
-     * from the top: the argument less the count of arguments */
-    explicit ArgumentReader00c8c290(lua_State *state_, int argument = 0)
-        : state(state_), unknown8(0), unknown14(0), unknown18(0)
-    {
-        index = argument - (int)((unsigned long)((char *)state_->top - (char *)state_->base) /
-                                 sizeof(HksObject));
-    }
-
-    lua_State *state; /* +0x0 */
-    void *unknown8;   /* +0x8 */
-    int index;        /* +0x10 */
-    int unknown14;    /* +0x14 */
-    int unknown18;    /* +0x18 */
-};
 
 void FUN_00c8c290(ArgumentReader00c8c290 *reader, Object016b9108 **object); /* derived name */
 void FUN_00c8edb0(ArgumentReader00c8c290 *reader, Float4A *vector);         /* derived name */

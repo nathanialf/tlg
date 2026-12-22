@@ -1,4 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_argumentreader00c8c290.h"
 #include "tlg_game_name.h"
 #include "tlg_game_object016b9108.h"
 #include "tlg_game_object0134f620.h"
@@ -12,29 +13,6 @@
 #include "tlg_libc.h"
 #include "tlg_lua_bindings.h"
 #include "tlg_math.h"
-
-/* derived names: a reader of one argument of the frame (as
- * leaf_003e7260.cpp's): the state, a null pointer, the argument as an index
- * from the top and two ints cleared. 0x20 bytes. For a property's value
- * (FUN_013ca090 hands FUN_00c8bd40 its reader) the pointer is the property
- * stored to (its class name read at +0x18: `mov rcx, [r13+8]; mov ecx,
- * [rcx+0x18]`) and the ints the operation and the element, as
- * tlg_game_property00e78f90.h's ArgumentReader00c91760 holds them. */
-struct ArgumentReader00c8c290 { /* derived name */
-
-    explicit ArgumentReader00c8c290(lua_State *state_)
-        : state(state_), property(0), operation(0), element(0)
-    {
-        index =
-            -(int)((unsigned long)((char *)state_->top - (char *)state_->base) / sizeof(HksObject));
-    }
-
-    lua_State *state;                 /* +0x0 */
-    const Property00e78f90 *property; /* +0x8 */
-    int index;                        /* +0x10 */
-    int operation;                    /* +0x14 */
-    int element;                      /* +0x18 */
-};
 
 /* derived names: reads the reader's argument as a Name into `name`: nil
  * empties it, a number is named by its "%g" text, a string is interned, and
@@ -240,17 +218,17 @@ void FUN_013ab5f0(Object0134f620 *values, const Ref00503fb0<Object016b9108> &val
 void FUN_00c8bd40(ArgumentReader00c8c290 *reader, Object0134f620 *values)
 {
     Object016b9108 *object =
-        reader->operation == 0 && reader->element >= 0 && reader->element < (int)values->size()
-            ? Ref00503fb0<Object016b9108>(values->at(reader->element)).get()
+        reader->unknown14 == 0 && reader->unknown18 >= 0 && reader->unknown18 < (int)values->size()
+            ? Ref00503fb0<Object016b9108>(values->at(reader->unknown18)).get()
             : 0;
     FUN_00c8c290(reader, &object);
     if (object) {
         if (object->isKindOf(D_5945a38->type(reader->property->className)))
-            FUN_013ab5f0(values, Ref00503fb0<Object016b9108>(object), reader->operation,
-                         reader->element);
+            FUN_013ab5f0(values, Ref00503fb0<Object016b9108>(object), reader->unknown14,
+                         reader->unknown18);
         return;
     }
-    if (typeAtUnchecked(reader->state, reader->index) != 5 || reader->operation <= 0)
+    if (typeAtUnchecked(reader->state, reader->index) != 5 || reader->unknown14 <= 0)
         return;
     pushNil(reader->state);
     while (nextEntryAt(reader->state, reader->index - 1)) {

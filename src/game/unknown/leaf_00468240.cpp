@@ -1,4 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_argumentreader00c8c290.h"
 #include "tlg_game_node.h"
 #include "tlg_hks.h"
 #include "tlg_game_object016b85e0.h"
@@ -13,21 +14,6 @@
  * the byte at +0x205 of the game's settings is too, or when the flag is
  * clear and the record's int at +0x48 is 4; returns 0 (no results). The C
  * function's own name is unknown. */
-struct ArgumentReader00c8c290 { /* derived name */
-
-    explicit ArgumentReader00c8c290(lua_State *state_)
-        : state(state_), unknown8(0), unknown14(0), unknown18(0)
-    {
-        index =
-            -(int)((unsigned long)((char *)state_->top - (char *)state_->base) / sizeof(HksObject));
-    }
-
-    lua_State *state; /* +0x0 */
-    void *unknown8;   /* +0x8 */
-    int index;        /* +0x10 */
-    int unknown14;    /* +0x14 */
-    int unknown18;    /* +0x18 */
-};
 
 /* derived names: the record at +0x390 of the component */
 struct Record00468240 { /* derived name */

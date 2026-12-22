@@ -28,46 +28,49 @@ class Object016ce340 : public Object016b9108 /* derived name */
      * vectoriser: four or eight consecutive fields of one type), the name at
      * +0x94 and the int after it in one `mov qword` (the last two stores of one type) */
     Object016ce340(const Name &name)
-        : Object016b9108(name), unknown24(0), unknown28(0), unknown2c(200), unknown30(0.0f),
-          unknown34(4), unknown38(0.0f), unknown3c(10.0f), unknown40(5.0f), unknown44(2.0f),
-          unknown48(5.0f), unknown4c(2.0f), unknown50(100), unknown54(200), unknown58(500),
-          unknown5c(1200.0f), unknown60(150.0f), unknown64(10), unknown68(0.4f), unknown6c(0.7f),
-          unknown70(0.5f), unknown74(0.5f), unknown78(2.0f), unknown7c(1.0f), unknown80(30.0f),
-          unknown84(30.0f), unknown88(1.0f), unknown8c(1.0f), unknown90(0.0f), unknown98(0)
+        : Object016b9108(name), spell_type(0), tatoo_rate(0), object_max(200), initial_num(0.0f),
+          delete_num(4), create_min(0.0f), create_max(10.0f), create_time_to_max(5.0f),
+          create_time_max(2.0f), create_time_to_min(5.0f), create_time_min(2.0f), radius_min(100),
+          radius_range(200), radius_max(500), CenterForce(1200.0f), unknown60(150.0f),
+          clear_check_num(10), fade_value_min(0.4f), fade_value_max(0.7f), fade_start_time(0.5f),
+          fade_end_time(0.5f), fade_out_time(2.0f), dizziness_bloom(1.0f), dizziness_exp(30.0f),
+          dizziness_abbr(30.0f), dizziness_blur_scale(1.0f), dizziness_blur_bias(1.0f),
+          invincible_time(0.0f), enable_guide_wait_time(0)
     {
     }
 
-  private:
-    int unknown24;   /* +0x24: zero from the constructor; not traced */
-    int unknown28;   /* +0x28: zero from the constructor; not traced */
-    int unknown2c;   /* +0x2c: 200 from the constructor; not traced */
-    float unknown30; /* +0x30: zero from the constructor; not traced */
-    int unknown34;   /* +0x34: 4 from the constructor; not traced */
-    float unknown38; /* +0x38: zero from the constructor; not traced */
-    float unknown3c; /* +0x3c: 10.0 from the constructor; not traced */
-    float unknown40; /* +0x40: 5.0 from the constructor; not traced */
-    float unknown44; /* +0x44: 2.0 from the constructor; not traced */
-    float unknown48; /* +0x48: 5.0 from the constructor; not traced */
-    float unknown4c; /* +0x4c: 2.0 from the constructor; not traced */
-    int unknown50;   /* +0x50: 100 from the constructor; not traced */
-    int unknown54;   /* +0x54: 200 from the constructor; not traced */
-    int unknown58;   /* +0x58: 500 from the constructor; not traced */
-    float unknown5c; /* +0x5c: 1200.0 from the constructor; not traced */
-    float unknown60; /* +0x60: 150.0 from the constructor; not traced */
-    int unknown64;   /* +0x64: 10 from the constructor; not traced */
-    float unknown68; /* +0x68: 0.4 from the constructor; not traced */
-    float unknown6c; /* +0x6c: 0.7 from the constructor; not traced */
-    float unknown70; /* +0x70: 0.5 from the constructor; not traced */
-    float unknown74; /* +0x74: 0.5 from the constructor; not traced */
-    float unknown78; /* +0x78: 2.0 from the constructor; not traced */
-    float unknown7c; /* +0x7c: 1.0 from the constructor; not traced */
-    float unknown80; /* +0x80: 30.0 from the constructor; not traced */
-    float unknown84; /* +0x84: 30.0 from the constructor; not traced */
-    float unknown88; /* +0x88: 1.0 from the constructor; not traced */
-    float unknown8c; /* +0x8c: 1.0 from the constructor; not traced */
-    float unknown90; /* +0x90: zero from the constructor; not traced */
-    Name name94;     /* +0x94: empty from the constructor, released by the destructor */
-    int unknown98;   /* +0x98: zero from the constructor; not traced */
+    /* the names are the registration's (type 0x5827eb0,
+     * "SpellSystemParameter"); the one at +0x60 is not registered */
+    int spell_type;             /* +0x24: zero from the constructor */
+    int tatoo_rate;             /* +0x28: zero from the constructor */
+    unsigned object_max;        /* +0x2c: 200 from the constructor */
+    float initial_num;          /* +0x30: zero from the constructor */
+    int delete_num;             /* +0x34: 4 from the constructor */
+    float create_min;           /* +0x38: zero from the constructor */
+    float create_max;           /* +0x3c: 10.0 from the constructor */
+    float create_time_to_max;   /* +0x40: 5.0 from the constructor */
+    float create_time_max;      /* +0x44: 2.0 from the constructor */
+    float create_time_to_min;   /* +0x48: 5.0 from the constructor */
+    float create_time_min;      /* +0x4c: 2.0 from the constructor */
+    int radius_min;             /* +0x50: 100 from the constructor */
+    int radius_range;           /* +0x54: 200 from the constructor */
+    int radius_max;             /* +0x58: 500 from the constructor */
+    float CenterForce;          /* +0x5c: 1200.0 from the constructor */
+    float unknown60;            /* +0x60: 150.0 from the constructor; not traced */
+    int clear_check_num;        /* +0x64: 10 from the constructor */
+    float fade_value_min;       /* +0x68: 0.4 from the constructor */
+    float fade_value_max;       /* +0x6c: 0.7 from the constructor */
+    float fade_start_time;      /* +0x70: 0.5 from the constructor */
+    float fade_end_time;        /* +0x74: 0.5 from the constructor */
+    float fade_out_time;        /* +0x78: 2.0 from the constructor */
+    float dizziness_bloom;      /* +0x7c: 1.0 from the constructor */
+    float dizziness_exp;        /* +0x80: 30.0 from the constructor */
+    float dizziness_abbr;       /* +0x84: 30.0 from the constructor */
+    float dizziness_blur_scale; /* +0x88: 1.0 from the constructor */
+    float dizziness_blur_bias;  /* +0x8c: 1.0 from the constructor */
+    float invincible_time;      /* +0x90: zero from the constructor */
+    Name enable_guide;          /* +0x94: empty from the constructor, released by the destructor */
+    int enable_guide_wait_time; /* +0x98: zero from the constructor */
     u8 unknown9c[0x4];
 };
 

@@ -12,7 +12,7 @@
 // one product under one test. The flags read once and a `made` flag set in each branch give the same one
 // product (the phi is kept, `test cl, cl`). Next: the product written in each branch (the shape that
 // duplicates it), or what keeps JumpThreading from threading the `made` phi here
-void Transform0139c660::FUN_0139c660()
+void Sprite00b659c0::FUN_0139c660()
 {
     const unsigned flags = changed;
     if (!flags)

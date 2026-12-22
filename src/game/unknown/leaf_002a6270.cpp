@@ -1,4 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_argumentreader00c8c290.h"
 #include "tlg_game_object01388080.h"
 #include "tlg_game_object016b85e0.h"
 #include "tlg_hks.h"
@@ -9,24 +10,6 @@
  * one); under the world's reader lock the node and every node below it get
  * bit 4 of their flags cleared (FUN_002a85d0) for a non-zero value, set
  * (FUN_002a8610) for zero. Returns 0 (no results). */
-/* a reader of one argument of the frame (tlg_game_command003e4440.h's,
- * whose header declares the pointer at 0x5938c40 as another class) */
-struct ArgumentReader00c8c290 { /* derived name */
-
-    explicit ArgumentReader00c8c290(lua_State *state_, int argument = 0)
-        : state(state_), unknown8(0), unknown14(0), unknown18(0)
-    {
-        index = argument - (int)((unsigned long)((char *)state_->top - (char *)state_->base) /
-                                 sizeof(HksObject));
-    }
-
-    lua_State *state; /* +0x0 */
-    void *unknown8;   /* +0x8 */
-    int index;        /* +0x10 */
-    int unknown14;    /* +0x14 */
-    int unknown18;    /* +0x18 */
-};
-
 class ValueNames00c8c570; /* tlg_game_command003e4440.h */
 
 void FUN_00c8c290(ArgumentReader00c8c290 *reader, Object016b9108 **object); /* derived name */

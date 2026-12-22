@@ -1,4 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_argumentreader00c8c290.h"
 #include "tlg_game_name.h"
 #include "tlg_hks.h"
 
@@ -9,21 +10,6 @@
  * object, drops the Name and returns 0. The reader is 0x20 bytes: the state,
  * a null pointer, the frame's first argument as an index from the top (minus
  * the count of arguments) and two ints cleared. */
-struct ArgumentReader00c8c290 { /* derived name */
-
-    explicit ArgumentReader00c8c290(lua_State *state_)
-        : state(state_), unknown8(0), unknown14(0), unknown18(0)
-    {
-        index =
-            -(int)((unsigned long)((char *)state_->top - (char *)state_->base) / sizeof(HksObject));
-    }
-
-    lua_State *state; /* +0x0 */
-    void *unknown8;   /* +0x8 */
-    int index;        /* +0x10 */
-    int unknown14;    /* +0x14 */
-    int unknown18;    /* +0x18 */
-};
 
 struct Object003ebc90; /* derived name */
 

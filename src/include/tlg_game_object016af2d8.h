@@ -122,6 +122,13 @@ class Object016af2d8 : public Object016c81c0 /* derived name */
         return MenuManagerSetting.get();
     }
 
+    /* the menu held back for a reason (a bit of +0x9c: 1 while the spells
+     * run, `or byte [rax+0x9c], 1` at 0xa5e43a; its converse at 0xb61e70) */
+    void holdBack(int reason) /* derived name */
+    {
+        unknown9c |= reason;
+    }
+
   private:
     int forceDisableTriDock;  /* +0x98 */
     int unknown9c;            /* +0x9c */

@@ -1,26 +1,12 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
-#include "tlg_game_name.h"
-#include "tlg_game_node.h"
+#include "tlg_game_character00724ca0.h"
+#include "tlg_game_object016b85e0.h"
 
-/* derived names: the object FUN_007d6b30 hands two counted objects and a
- * name (each object null when its flag is set: `cmovne rsi, r12` at
- * 0x7d6ec2). A flag at +0x5ab0 set first, the two references exchanged by
- * compare-and-swap, then the name. The owner's class is not traced. */
-struct Object007251f0 { /* derived name */
-    u8 unknown0[0x5ab0];
-    u32 unknown5ab0;                                /* +0x5ab0 */
-    AtomicRef0045c470<Counted00c14bc0> unknown5ab8; /* +0x5ab8 */
-    AtomicRef0045c470<Counted00c14bc0> unknown5ac0; /* +0x5ac0 */
-    Name unknown5ac8;                               /* +0x5ac8 */
-};
-
-/* the objects set: a class of their own over the counted one (`cmp rsi,
- * rbx` at 0x725234, the argument first: AtomicRef0045c470's set) */
-class Value007251f0 : public Counted00c14bc0 /* derived name */
-{
-};
-
-void FUN_007251f0(Object007251f0 *self, Value007251f0 *first, Value007251f0 *second,
+/* derived names: sets a pair of nodes the character refers to at +0x5ab8
+ * and +0x5ac0 and a name at +0x5ac8, and marks them set (the int at +0x5ab0
+ * becomes 1); called by the script function FUN_007d6b30 under the
+ * character's lock at +0xad0. */
+void FUN_007251f0(Character00724ca0 *self, Object016b85e0 *first, Object016b85e0 *second,
                   const Name &name) /* derived name */
 {
     self->unknown5ab0 = 1;

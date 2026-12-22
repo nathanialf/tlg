@@ -5,6 +5,7 @@
 #define TLG_GAME_OBJECT016A7650_H
 
 #include "tlg_types.h"
+#include "tlg_game_clamp.h"
 #include "tlg_game_member057c9390_78.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object00a073a0.h"
@@ -138,6 +139,17 @@ class Object016a7650 /* derived name */
         return held120.get();
     }
 
+    /* the game's menu at +0xd0, Object016af2d8 (0xa5e42e, 0xb61e64) */
+    Object016b9108 *menu() const /* derived name */
+    {
+        return heldd0.get();
+    }
+
+    /* one of the four speeds set and the game's speed made again, the first
+     * of the four that is not 1 (tlg_game_speed.h has the same over its
+     * model of the record; 0xa5e716 to 0xa5e743, 0xb61d22 to 0xb61d68) */
+    void setSpeed(int slot, float speed); /* derived name */
+
   private:
     Ref00503fb0<Object016b9108> held8;               /* +0x8 */
     Ref00503fb0<Object016b9108> held10;              /* +0x10 */
@@ -205,6 +217,18 @@ class Object016a7650 /* derived name */
 /* derived name: the pointer to the game's record (FUN_00203010 sets it, the
  * destructor FUN_001bbc30 clears it) */
 extern Object016a7650 *D_57c9390;
+
+inline void Object016a7650::setSpeed(int slot, float speed)
+{
+    speeds[slot] = clampTo(speed, 0.0f, 1.0f);
+    for (int i = 0; i < 4; ++i) {
+        if (speeds[i] != 1.0f) {
+            D_5938c40->unknown1b8 = speeds[i];
+            return;
+        }
+    }
+    D_5938c40->unknown1b8 = 1.0f;
+}
 
 /* the camera's constructor (tlg_game_object016abe10.h), here after the
  * record's class: the record read first, then the kind 4 (its store after

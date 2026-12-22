@@ -5,7 +5,7 @@
  * address in the base: the link inlines it at every site. */
 ArgumentReader00c8c290::ArgumentReader00c8c290(lua_State *state_, int argument, int unknown14_,
                                                int unknown18_)
-    : state(state_), unknown8(0), unknown14(unknown14_), unknown18(unknown18_)
+    : state(state_), property(0), unknown14(unknown14_), unknown18(unknown18_)
 {
     index = argument -
             (int)((unsigned long)((char *)state_->top - (char *)state_->base) / sizeof(HksObject));

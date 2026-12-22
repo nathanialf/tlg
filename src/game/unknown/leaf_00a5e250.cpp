@@ -17,8 +17,32 @@
  * (leaf_00a5ebe0.cpp sets it); then the member and the base are torn down.
  * FUN_00a5e380, slot 1, is the deleting one. The destructor is the class's
  * key function, so this file emits the vtable. */
+/* the script C functions registered (leaf_00a5ebc0.cpp, leaf_00a5ebe0.cpp,
+ * leaf_00a5ed70.cpp, leaf_00a5edb0.cpp) */
+int FUN_00a5e3a0(lua_State *state); /* derived name */
+int FUN_00a5ebc0(lua_State *state); /* derived name */
+int FUN_00a5ebe0(lua_State *state); /* derived name */
+int FUN_00a5ed70(lua_State *state); /* derived name */
+int FUN_00a5edb0(lua_State *state); /* derived name */
+
 extern Object016b6b30 *D_5827ee0;                   /* derived name */
 extern AtomicRef0045c470<Object016b9108> D_5827ee8; /* derived name */
+
+/* 0xa5d530: the base and the spells made, the five script functions
+ * registered, the pointer to the spells set and the table's reference
+ * emptied */
+Object016b2298::Object016b2298(const Name &name) : Object016c81c0(name, 0xffffffff, 0, 0)
+{
+    Object016b89c8 *functions = D_5938c40->functions;
+    FUN_00c87e30(functions, "Spell_Start", FUN_00a5e3a0, "Spell_Start()");
+    FUN_00c87e30(functions, "Spell_End", FUN_00a5ebc0, "Spell_End()");
+    FUN_00c87e30(functions, "Spell_SetupParameterTable", FUN_00a5ebe0,
+                 "Spell_SetupParameterTable(name)");
+    FUN_00c87e30(functions, "Spell_GetParam", FUN_00a5ed70, "Bool,Number Spell_GetParam()");
+    FUN_00c87e30(functions, "Spell_IsFinish", FUN_00a5edb0, "Bool Spell_IsFinish()");
+    D_5827ee0 = &spells;
+    D_5827ee8.clear();
+}
 
 Object016b2298::~Object016b2298()
 {

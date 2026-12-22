@@ -1,4 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_argumentreader00c8c290.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object016b85e0.h"
 #include "tlg_hks.h"
@@ -8,22 +9,6 @@
  * FUN_00c8c290, as leaf_00469710.cpp's), the record FUN_00c57870 finds in it
  * for the key at 0x581cb60 goes into the counted reference at +0x28 of the
  * treasure system the pointer at 0x5827190 holds. Returns 0. */
-struct ArgumentReader00c8c290 { /* derived name */
-
-    /* a reader at an argument of the frame (0 the first), its index taken
-     * from the top: the argument less the count of arguments */
-    explicit ArgumentReader00c8c290(lua_State *state_, int argument = 0)
-        : state(state_), unknown8(0), unknown14(0), unknown18(0)
-    {
-        index = argument - argumentCount(state_);
-    }
-
-    lua_State *state; /* +0x0 */
-    void *unknown8;   /* +0x8 */
-    int index;        /* +0x10 */
-    int unknown14;    /* +0x14 */
-    int unknown18;    /* +0x18 */
-};
 
 class Record00a27260 : public Object016b85e0 /* derived name */
 {

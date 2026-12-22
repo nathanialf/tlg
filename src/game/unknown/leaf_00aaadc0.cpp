@@ -19,7 +19,7 @@ int FUN_00aaa750(Links00aabe40 *links, Object016b85e0 *node, const Name *name, f
     const Link00aabe40 *link = links->find(node->name);
     if (!link)
         return 0;
-    Object00aabe40 *object = findNamed<Object00aabe40>(link->target, D_582a300);
+    Object00aabe40 *object = findNamed<Object00aabe40>(link->value, D_582a300);
     if (!object)
         return 0;
     Interest00aaadc0 *interest = interests.find(object->name.index);
@@ -63,7 +63,7 @@ int FUN_00aaac60(Links00aabe40 *links, Object016b85e0 *node, const Name *name, i
     if (!node)
         return 0;
     if (const Link00aabe40 *link = links->find(node->name)) {
-        if (Object00aabe40 *object = findNamed<Object00aabe40>(link->target, D_582a300)) {
+        if (Object00aabe40 *object = findNamed<Object00aabe40>(link->value, D_582a300)) {
             Interests00aaadc0 &interests = level == 0 ? links->level0 : links->level1;
             if (Interest00aaadc0 *interest = interests.find(object->name.index)) {
                 if (Instruction00aaadc0 *instruction = interest->instructions->find(name->index))

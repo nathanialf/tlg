@@ -10,19 +10,6 @@ static int D_58352e0;
  * (read here, by FUN_00b62340 and by FUN_00a5ede0) */
 extern const AnimationSet00b659c0 D_14f0eb0[12];
 
-/* derived names: two floats copied whole (one 8-byte store at 0xb66dda) */
-struct Pair05827ee0 { /* derived name */
-    float first;      /* +0x0 */
-    float second;     /* +0x4 */
-};
-
-/* derived names: a record of D_5827ee0, a position and three floats */
-struct Record05827ee0 {     /* derived name */
-    Point0139c660 position; /* +0x0 */
-    float unknown8;         /* +0x8 */
-    Pair05827ee0 unknownc;  /* +0xc */
-};
-
 struct Object05827ee0 { /* derived name */
     u8 unknown0[0x48d3c];
     Record05827ee0 records[8]; /* +0x48d3c */
@@ -71,13 +58,13 @@ static void partAll(Node0139c910 *node) /* derived name */
     node->joined = false;
 }
 
-/* derived names: slot 0 of the vtable at 0x16b6b78 (FUN_00b659b0 is slot 0
- * of its sibling 0x16b6b50; leaf_00b65860.cpp): the node parted from all
- * and its id set to -1 */
-void FUN_00b65b10(Node0139c910 *node) /* derived name */
+/* derived name: slot 0 of the vtable at 0x16b6b78: the node parted from all
+ * and its id set to -1. The class's key function, so this file emits the
+ * vtable and the deleting destructor FUN_00b65b00. */
+void Node0139c910::release()
 {
-    partAll(node);
-    node->id = -1;
+    partAll(this);
+    id = -1;
 }
 
 /* derived names: the spells reset: the free list emptied; every piece of
@@ -92,7 +79,7 @@ void Object016b6b30::reset()
     for (Array01343a80<Piece00b66bf0 *> &list : pieces98) {
         for (Piece00b66bf0 *piece : list) {
             piece->state = 0;
-            FUN_00b65b10(&piece->node);
+            piece->node.release();
         }
         list.removeAll();
     }
@@ -105,13 +92,20 @@ void Object016b6b30::reset()
     unknowna = false;
     unknown18 = -1;
     unknown38 = 0.0f;
-    unknown3c = 0.0f;
+    unknown3c = 0;
     unknown40 = 0.0f;
     unknown44 = 0;
     unknown48 = 200;
     unknown4c = 0.0f;
     unknown6c = 0.0f;
     unknown70 = 0.0f;
+}
+
+/* derived name: the groups numbered from 1 again (the spells' start,
+ * 0xa5e559) */
+void restartGroups()
+{
+    D_58352e0 = 0;
 }
 
 /* derived names: the end `index` of the node joined to the socket

@@ -1,4 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_argumentreader00c8c290.h"
 #include "tlg_game_object016b9108.h"
 #include "tlg_hks.h"
 
@@ -10,23 +11,6 @@
  * 0 and -1 when absent) into the floats at +0x84 and +0x88 of the object at
  * its +0x138 and sets the int at +0x8c to 0 (FUN_00aaf0b0 resets them).
  * Returns 0. */
-struct ArgumentReader00c8c290 { /* derived name */
-
-    /* a reader at an argument of the frame (0 the first), its index taken
-     * from the top: the argument less the count of arguments */
-    explicit ArgumentReader00c8c290(lua_State *state_, int argument = 0)
-        : state(state_), unknown8(0), unknown14(0), unknown18(0)
-    {
-        index = argument - (int)((unsigned long)((char *)state_->top - (char *)state_->base) /
-                                 sizeof(HksObject));
-    }
-
-    lua_State *state; /* +0x0 */
-    void *unknown8;   /* +0x8 */
-    int index;        /* +0x10 */
-    int unknown14;    /* +0x14 */
-    int unknown18;    /* +0x18 */
-};
 
 /* derived name: the object at +0x138 of an object of D_5829020's type */
 struct System00aaef50 {

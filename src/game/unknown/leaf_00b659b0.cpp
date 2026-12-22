@@ -1,16 +1,9 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
-#include "tlg_types.h"
+#include "tlg_game_sprite00b659c0.h"
 
-/* derived names: sets the int at +0x8 to -1; slot 0 of the vtable at 0x16b6b50
- * (its pointer at 0x16b6b60), no storing constructor listed, whose slots 1 and
- * 2 are an empty body and a 5-byte jump (the destructors' shape); the vtable
- * has no type info. Class and method unknown. */
-struct Object00b659b0 { /* derived name */
-    u8 unknown0[0x8];
-    int unknown8;
-};
-
-void FUN_00b659b0(Object00b659b0 *self) /* derived name */
+/* derived name: slot 0 of the vtable at 0x16b6b50: the sprite given back, of
+ * no kind. The class's key function, so this file emits the vtable. */
+void Sprite00b659c0::release()
 {
-    self->unknown8 = -1;
+    id = -1;
 }

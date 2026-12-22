@@ -41,9 +41,9 @@ void FUN_00aa91f0(Links00aabe40 *self, Object00aabe40 *object, unsigned index)
     self->links.remove(object->sensorEntityName.index);
 
     const unsigned type = object->type.index;
-    for (ListLink00aa9b10 *link = self->listBuckets[type & 0xff]; link; link = link->next) {
-        if (link->hash == type && link->key == type) {
-            removeFirst(*link->targets, object->name.index);
+    for (Entry01347f20 *link = self->lists.buckets[type & 0xff]; link; link = link->next) {
+        if (link->hash == type && link->name.index == type) {
+            removeFirst(*link->value, object->name.index);
             break;
         }
     }

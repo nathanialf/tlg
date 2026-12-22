@@ -23,10 +23,10 @@ void FUN_00c91140(ArgumentReader00c8c290 *reader, Name *name); /* derived name *
 void FUN_00aa9b10(Links00aabe40 *links, Array05943280<Object016b9108 *> *found, unsigned key,
                   int unknown, int all)
 {
-    for (const ListLink00aa9b10 *link = links->listBuckets[key & 0xff]; link; link = link->next) {
-        if (link->hash == key && link->key == key) {
-            for (unsigned i = 0; i < link->targets->size(); ++i) {
-                Object00aabe40 *object = findNamed<Object00aabe40>(link->targets->at(i), D_582a300);
+    for (const Entry01347f20 *link = links->lists.buckets[key & 0xff]; link; link = link->next) {
+        if (link->hash == key && link->name.index == key) {
+            for (unsigned i = 0; i < link->value->size(); ++i) {
+                Object00aabe40 *object = findNamed<Object00aabe40>(link->value->at(i), D_582a300);
                 if (!object)
                     continue;
                 if (!all && !(object->recognitionFlags & 1))
@@ -70,7 +70,7 @@ int FUN_00aabe40(lua_State *state)
     const Link00aabe40 *link = holder->links->find(name);
     if (!link)
         return 0;
-    Object00aabe40 *target = findNamed<Object00aabe40>(link->target, D_582a300);
+    Object00aabe40 *target = findNamed<Object00aabe40>(link->value, D_582a300);
     if (!target || (!any && !(target->recognitionFlags & 1)))
         return 0;
     FUN_00c89360(state, target);

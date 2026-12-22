@@ -2,13 +2,6 @@
 #include "tlg_game_object016b4ce0.h"
 #include "tlg_game_object016b6b30.h"
 
-/* derived names: what the spells hold at +0x48e10, as far as the name of
- * the guide's entry at +0x94; the class is not traced */
-struct Spell00b62150 : Object016b9108 { /* derived name */
-    u8 unknown24[0x70];
-    Name guide94; /* +0x94 */
-};
-
 /* derived names: the spells' guide started (FUN_00a5e250's object calls it
  * three times): when the held object names a guide's entry with a count
  * left, the entry is shown where the guide's level reaches the entry's,
@@ -21,7 +14,7 @@ struct Spell00b62150 : Object016b9108 { /* derived name */
 // lets the link's inliner take its 318 bytes here and not at 0x8755a2 is the lead (not compiled).
 void Object016b6b30::startGuide()
 {
-    const Name &name = static_cast<Spell00b62150 *>(held48e10.get())->guide94;
+    const Name &name = held48e10.get()->enable_guide;
     if (name.index == 0)
         return;
     Entry016b4ce0 *entry = Entry016b4ce0::of(FUN_01390e90(D_581e3a8, name));

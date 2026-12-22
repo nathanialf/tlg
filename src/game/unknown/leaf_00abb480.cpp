@@ -65,7 +65,7 @@ int FUN_00abb480(Object003319f0 *object, const Name *name)
     }
     const Link00aabe40 *link = object->record->find(*name);
     if (link) {
-        Object00aabe40 *target = findNamed<Object00aabe40>(link->target, D_582a300);
+        Object00aabe40 *target = findNamed<Object00aabe40>(link->value, D_582a300);
         if (target)
             return target->recognitionFlags & 4;
     }

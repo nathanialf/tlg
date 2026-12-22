@@ -9,6 +9,7 @@
 #include "tlg_game_localframe.h"
 #include "tlg_game_name.h"
 #include "tlg_game_placeframe.h"
+#include "tlg_game_object013f7390.h"
 #include "tlg_game_object016c0f78.h"
 #include "tlg_game_rotation.h"
 #include "tlg_game_vector.h"
@@ -168,41 +169,6 @@ Object016c0f78::Object016c0f78(const Name &name)
     unknown238 = 0;
 }
 
-/* derived names: a frame with an int and a name after it, 0x30 bytes (the
- * two at +0x80 and +0xb0 of Object013f7390) */
-struct Slot013f7390 { /* derived name */
-    Frame016c1128 frame;
-    int count; /* +0x20 */
-    Name name; /* +0x24 */
-
-    /* the frame back to zero and this file's VECTOR_W (a copy of it taken
-     * first, its lanes stored one by one: the two 64-bit loads before the
-     * zero's store, cookbook 3300), the name dropped, the int cleared */
-    void reset() /* derived name */
-    {
-        const Float4A unit(VECTOR_W);
-        frame.unknown0 = Float4A(0.0f, 0.0f, 0.0f, 0.0f);
-        frame.unknown10.xyzw.x = unit.x;
-        frame.unknown10.xyzw.y = unit.y;
-        frame.unknown10.xyzw.z = unit.z;
-        frame.unknown10.xyzw.w = unit.w;
-        name.release();
-        count = 0;
-    }
-};
-
-/* derived names: the object FUN_01053020 resets with FUN_013f7390 (its
- * fields' meaning is not traced) */
-struct Object013f7390 { /* derived name */
-    Float4A unknown0;   /* +0x0 */
-    u8 unknown10[0x30];
-    /* +0x40: a rotation: the second factor FUN_00616e70 multiplies onto the
-     * slot's (a copy of it, 0x13f75d8 and 0x13f7683), written back whole */
-    Rotation unknown40;
-    u8 unknown50[0x30];
-    Slot013f7390 slots[2]; /* +0x80 */
-};
-
 /* derived name: both slots reset, then the vector at +0x0 zero and the one
  * at +0x40 this file's VECTOR_W, lane by lane */
 void FUN_013f7390(Object013f7390 *self) /* derived name */
@@ -360,4 +326,55 @@ void Object016d5528::FUN_013f7290()
         entries.at(i) = 0;
     }
     entries.clear();
+}
+
+/* derived name: a skeleton's root frame: its data's position moved by its
+ * own (the w its own), the product of its rotation and the data's
+ * (FUN_013439c0) turned to w not negative: placeAgainst over a skeleton
+ * (tlg_game_joint013eb0a0.h) */
+static inline void placeAtRoot(Frame016c1128 &frame,
+                               const FadeSkeleton013ce2d0 &skeleton) /* derived name */
+{
+    const float x = skeleton.data->position.x + skeleton.position.x;
+    const float y = skeleton.data->position.y + skeleton.position.y;
+    const float z = skeleton.data->position.z + skeleton.position.z;
+    const float w = skeleton.position.w;
+    frame.unknown0.x = x;
+    frame.unknown0.y = y;
+    frame.unknown0.z = z;
+    frame.unknown0.w = w;
+    frame.unknown10.xyzw = product(skeleton.rotation, skeleton.data->rotation);
+    makeWPositive(frame.unknown10.xyzw);
+}
+
+inline void Object013f7070::reset(FadeModel01052d30 *model, int part, int value)
+{
+    member58.FUN_013f7290();
+    unknown54 = value;
+    unknown50 = 0;
+    unknown40 = 0;
+    unknown80 = 0;
+    FadeSkeleton013ce2d0 &skeleton = model->skeleton;
+    const int bone = model->bones[part];
+    FUN_013ce2d0(&skeleton, &unknown20.unknown0, bone, skeleton.poses);
+    FUN_013ce660(&skeleton, &unknown20.unknown10, bone, skeleton.poses);
+    unknown84 = Float4(0.0f, 0.0f, 0.0f, 0.0f);
+    unknownc0 = unknown0.unknown0;
+    FUN_013f7390(&unknown100);
+    unknown1e0 = 1;
+}
+
+/* the bones of the two members are the model's 11 and 20 (+0x2c at
+ * 0x10531bc and +0x50 at 0x1053260), their ints at +0x54 1 and 0 (0x1053184
+ * and 0x105321c) */
+void Object01052d30::FUN_01053020()
+{
+    unknown40c = 0;
+    unknown418 = 0.0f;
+    unknown4c8 = 0.0f;
+    unknown4cc = 0.0f;
+    placeAtRoot(frame4d0, model->skeleton);
+    members10[0].reset(model, 11, 1);
+    members10[1].reset(model, 20, 0);
+    model->owned->unknown1604 = 0.0f;
 }

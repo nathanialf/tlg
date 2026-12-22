@@ -1,4 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_argumentreader00c8c290.h"
 #include "tlg_game_component0045b950.h"
 #include "tlg_game_component0043c0c0.h"
 #include "tlg_game_node.h"
@@ -13,21 +14,6 @@
  * first such component is handed to FUN_0043c0c0 with 0x58 when
  * FUN_0045b950 finds something for it, else with 0x54; returns 0 (no
  * results). The C function's own name is unknown. */
-struct ArgumentReader00c8c290 { /* derived name */
-
-    explicit ArgumentReader00c8c290(lua_State *state_)
-        : state(state_), unknown8(0), unknown14(0), unknown18(0)
-    {
-        index =
-            -(int)((unsigned long)((char *)state_->top - (char *)state_->base) / sizeof(HksObject));
-    }
-
-    lua_State *state; /* +0x0 */
-    void *unknown8;   /* +0x8 */
-    int index;        /* +0x10 */
-    int unknown14;    /* +0x14 */
-    int unknown18;    /* +0x18 */
-};
 
 extern Type00503fb0 *D_5939080; /* derived name: the node's type */
 extern Type00503fb0 *D_57d4a68; /* derived name: the component's type */

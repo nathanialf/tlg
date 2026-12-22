@@ -1,4 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_argumentreader00c8c290.h"
 #include "tlg_game_node.h"
 #include "tlg_hks.h"
 #include "tlg_game_object016b1c18.h"
@@ -13,21 +14,6 @@
  * D_57d4a68 points to has its int at +0x480 set, the pulse defeats are
  * counted as leaf_00ad11a0.cpp's FUN_00ad2d70 counts them; returns 0 (no
  * results). The C function's own name is unknown. */
-struct ArgumentReader00c8c290 { /* derived name */
-
-    explicit ArgumentReader00c8c290(lua_State *state_)
-        : state(state_), unknown8(0), unknown14(0), unknown18(0)
-    {
-        index =
-            -(int)((unsigned long)((char *)state_->top - (char *)state_->base) / sizeof(HksObject));
-    }
-
-    lua_State *state; /* +0x0 */
-    void *unknown8;   /* +0x8 */
-    int index;        /* +0x10 */
-    int unknown14;    /* +0x14 */
-    int unknown18;    /* +0x18 */
-};
 
 /* derived names: the component of the type D_57d4a68 points to, as far as
  * this function reads it: an int at +0x480 (FUN_00ace7a0 acts for 1 to 5) */

@@ -9,12 +9,12 @@
 
 /* derived names: the class whose vtable is at 0x16b2298 (registered
  * "SpellSystemTask"), over Object016c81c0, with the spells' object at +0x98;
- * its constructor is FUN_00a5d530, its destructor (the class's key function)
- * in leaf_00a5e250.cpp, where it is described */
+ * its constructor 0xa5d530 and its destructor (the class's key function) are
+ * in leaf_00a5e250.cpp, where they are described */
 class Object016b2298 : public Object016c81c0 /* derived name */
 {
   public:
-    Object016b2298(const Name &name); /* FUN_00a5d530, not written */
+    Object016b2298(const Name &name); /* 0xa5d530, its row named after it (D15) */
     virtual ~Object016b2298();
 
   private:

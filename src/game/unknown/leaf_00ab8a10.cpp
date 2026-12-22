@@ -1,4 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_argumentreader00c8c290.h"
 #include "tlg_game_object016ab1d8.h"
 #include "tlg_hks.h"
 #include "tlg_hks_string.h"
@@ -11,23 +12,6 @@
  * the path at the point that distance from the current one (FUN_0051e210)
  * and pushes a table of "pos", "dir" and "interval" (the pose's +0x10);
  * returns 1, and 0 without a path. */
-struct ArgumentReader00c8c290 { /* derived name */
-
-    /* a reader at an argument of the frame (0 the first), its index taken
-     * from the top: the argument less the count of arguments */
-    explicit ArgumentReader00c8c290(lua_State *state_, int argument = 0)
-        : state(state_), unknown8(0), unknown14(0), unknown18(0)
-    {
-        index = argument - (int)((unsigned long)((char *)state_->top - (char *)state_->base) /
-                                 sizeof(HksObject));
-    }
-
-    lua_State *state; /* +0x0 */
-    void *unknown8;   /* +0x8 */
-    int index;        /* +0x10 */
-    int unknown14;    /* +0x14 */
-    int unknown18;    /* +0x18 */
-};
 
 void FUN_00c8c290(ArgumentReader00c8c290 *reader, Object016b9108 **object); /* derived name */
 void FUN_00c8d380(ArgumentReader00c8c290 *reader, float *value);            /* derived name */

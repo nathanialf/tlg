@@ -2,22 +2,24 @@
 #include "tlg_game_target004ad600.h"
 #include "tlg_hks_gettop.h"
 
+struct Property00e78f90;
+
 /* derived names: a reader of the frame's arguments (as leaf_0046f770.cpp's)
  * at a script index: from 1 counted from the first argument, made relative
  * to the top; zero or below taken as it is */
 struct ArgumentReader00c8c290 { /* derived name */
 
     ArgumentReader00c8c290(lua_State *state_, int at)
-        : state(state_), unknown8(0), index(at), unknown14(0), unknown18(0)
+        : state(state_), property(0), index(at), unknown14(0), unknown18(0)
     {
         index = index > 0 ? index - hksi_lua_gettop(state_) - 1 : index;
     }
 
-    lua_State *state; /* +0x0 */
-    void *unknown8;   /* +0x8 */
-    int index;        /* +0x10 */
-    int unknown14;    /* +0x14 */
-    int unknown18;    /* +0x18 */
+    lua_State *state;                 /* +0x0 */
+    const Property00e78f90 *property; /* +0x8 */
+    int index;                        /* +0x10 */
+    int unknown14;                    /* +0x14 */
+    int unknown18;                    /* +0x18 */
 };
 
 void FUN_00c8c290(ArgumentReader00c8c290 *reader, Object016b9108 **object); /* derived name */

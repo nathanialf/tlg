@@ -7,13 +7,18 @@
 #include "tlg_types.h"
 #include "tlg_hks.h"
 
+struct Property00e78f90; /* tlg_game_property00e78f90.h */
+
 /* derived names: a reader of one argument of the frame for the readers
- * below (as leaf_002c40a0.cpp's), its index the argument's offset from the
- * first less the count of arguments */
+ * below, its index the argument's offset from the first less the count of
+ * arguments. For a property's value (FUN_013ca090 hands FUN_00c8bd40 its
+ * reader) the pointer at +0x8 is the property stored to (its class name read
+ * at +0x18: `mov rcx, [r13+8]; mov ecx, [rcx+0x18]`), null for a plain
+ * argument */
 struct ArgumentReader00c8c290 { /* derived name */
 
     explicit ArgumentReader00c8c290(lua_State *state_, int argument = 0)
-        : state(state_), unknown8(0), unknown14(0), unknown18(0)
+        : state(state_), property(0), unknown14(0), unknown18(0)
     {
         index = argument - (int)((unsigned long)((char *)state_->top - (char *)state_->base) /
                                  sizeof(HksObject));
@@ -26,11 +31,11 @@ struct ArgumentReader00c8c290 { /* derived name */
      * 8-byte load split in two (FUN_00367eb0, 0x367f79) */
     ArgumentReader00c8c290(lua_State *state_, int argument, int unknown14_, int unknown18_);
 
-    lua_State *state; /* +0x0 */
-    void *unknown8;   /* +0x8 */
-    int index;        /* +0x10 */
-    int unknown14;    /* +0x14 */
-    int unknown18;    /* +0x18 */
+    lua_State *state;                 /* +0x0 */
+    const Property00e78f90 *property; /* +0x8 */
+    int index;                        /* +0x10 */
+    int unknown14;                    /* +0x14 */
+    int unknown18;                    /* +0x18 */
 };
 
 /* the names of an enumeration's values (tlg_game_command003e4440.h) */

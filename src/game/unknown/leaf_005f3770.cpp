@@ -1,4 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_argumentreader00c8c290.h"
 #include "tlg_game_object016b9108.h"
 #include "tlg_hks.h"
 
@@ -8,21 +9,6 @@
  * leaf_0046bc50.cpp's); when it is of the type D_57db090 points to (or one
  * derived from it) calls its slot 12; returns 0 (no results). The C
  * function's own name is unknown. */
-struct ArgumentReader00c8c290 { /* derived name */
-
-    explicit ArgumentReader00c8c290(lua_State *state_)
-        : state(state_), unknown8(0), unknown14(0), unknown18(0)
-    {
-        index =
-            -(int)((unsigned long)((char *)state_->top - (char *)state_->base) / sizeof(HksObject));
-    }
-
-    lua_State *state; /* +0x0 */
-    void *unknown8;   /* +0x8 */
-    int index;        /* +0x10 */
-    int unknown14;    /* +0x14 */
-    int unknown18;    /* +0x18 */
-};
 
 /* derived names: an object of that type: slots 5 to 12 after the root
  * class's; slot 12 takes no argument, the others are not traced */

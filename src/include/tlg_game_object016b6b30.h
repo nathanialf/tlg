@@ -5,22 +5,89 @@
 
 #include "tlg_types.h"
 #include "tlg_game_array01343a80.h"
+#include "tlg_game_float2.h"
 #include "tlg_game_name.h"
 #include "tlg_game_node0139c910.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object016b9108.h"
+#include "tlg_game_object016ce340.h"
+#include "tlg_game_sprite00b659c0.h"
+#include "tlg_lua_bindings.h"
+
+/* derived names: the class whose vtable is at 0x16b6ba0, over the sprite: the
+ * sprite a piece shows beside its node (0xa5dda8 to 0xa5de41) */
+struct PieceSprite00b65af0 : Sprite00b659c0 { /* derived name */
+    /* derived name; slot 0, FUN_00b65af0 */
+    virtual void release();
+};
 
 /* derived names: a piece, the owner of a node at +0x128 (FUN_00a5ede0
  * restarts it with FUN_00b66bf0): 0x5b8 bytes, the stride of the 200 the
  * spells keep from +0x5d8 (FUN_00b619d0) */
 struct Piece00b66bf0 { /* derived name */
-    int state;         /* +0x0 */
-    u8 unknown4[0x8];
+
+    Piece00b66bf0()
+        : state(0), unknown4(-1), unknown8(0), unknownc(0.0f), position(Point0139c660::zero()),
+          node(this)
+    {
+    }
+
+    int state;              /* +0x0 */
+    int unknown4;           /* +0x4 */
+    int unknown8;           /* +0x8 */
     float unknownc;         /* +0xc */
     Point0139c660 position; /* +0x10 */
-    u8 unknown18[0x110];
+    u8 unknown18[0x20];
+    PieceSprite00b65af0 sprite38; /* +0x38 */
+    u8 unknown118[0x10];
     Node0139c910 node; /* +0x128 */
     u8 unknown5a0[0x18];
+};
+
+/* derived names: two floats copied whole (one 8-byte store at 0xb66dda) */
+struct Pair05827ee0 { /* derived name */
+    float first;      /* +0x0 */
+    float second;     /* +0x4 */
+};
+
+/* derived names: a record of the spells, a position and three floats */
+struct Record05827ee0 {     /* derived name */
+    Point0139c660 position; /* +0x0 */
+    float unknown8;         /* +0x8 */
+    Pair05827ee0 unknownc;  /* +0xc */
+};
+
+/* derived names: a cell of the spells' grid of four by four, its centre and
+ * size, its edges and a point (0xa5e9c8 to 0xa5eb19) */
+struct Cell00a5e3a0 {       /* derived name */
+    Point0139c660 centre;   /* +0x0 */
+    Point0139c660 size;     /* +0x8 */
+    float left;             /* +0x10 */
+    float top;              /* +0x14 */
+    float right;            /* +0x18 */
+    float bottom;           /* +0x1c */
+    Point0139c660 offset20; /* +0x20: the origin at first */
+};
+
+/* derived names: what draws the pieces to a point: FUN_00b62340 compares a
+ * squared distance with +0xc (0xb643d7), then takes the distance from +0x8 */
+struct Centre00a5e3a0 {   /* derived name */
+    Point0139c660 centre; /* +0x0 */
+    float radius;         /* +0x8: the parameters' CenterForce */
+    float radiusSquared;  /* +0xc */
+    float strength;       /* +0x10: the parameters' +0x60 */
+
+    /* derived name: the two numbers are read before the point is stored
+     * (0xa5e98a, 0xa5e98f; the stores from 0xa5e992 to 0xa5e9c0), the
+     * point number by number (0xa5e984 to 0xa5e9a0) */
+    void set(const Float2 &at, float radius_, float strength_)
+    {
+        centre.x = at.x;
+        centre.y = at.y;
+        radius = radius_;
+        radiusSquared = radius_ * radius_;
+        strength = strength_;
+    }
 };
 
 /* derived names: the spells' class, whose vtable is at 0x16b6b30
@@ -35,11 +102,40 @@ struct Piece00b66bf0 { /* derived name */
 class Object016b6b30 /* derived name */
 {
   public:
+    /* the spells made empty: the pieces with no kind, the records at the origin
+     * (0xa5df89 to 0xa5e0e8: the two loops after every member) */
+    Object016b6b30()
+        : unknown8(false), unknown9(false), unknowna(false), unknownb(false), unknownc(0),
+          unknown10(0.0f), unknown18(-1), unknown20(0.0f), unknown24(0.0f), unknown28(0.0f),
+          unknown2c(0.0f), unknown30(0.0f), unknown34(0.0f), unknown38(0.0f), unknown3c(0),
+          unknown40(0.0f), unknown44(0), unknown48(200), unknown4c(0.0f), unknown50(0.0f),
+          unknown54(0.0f), unknown58(0.0f), unknown5c(0.0f), unknown60(0.0f), unknown64(0.0f),
+          unknown68(0.0f), unknown6c(0.0f), unknown70(0.0f), unknown74(0), unknown78(0),
+          count48d38(0), count48ddc(0), unknown48e04(0), unknown48e0c(-1.0f)
+    {
+        const Pair05827ee0 pair = {1.0f, 0.0f};
+        for (int i = 0; i < 200; ++i) {
+            records47d98[i].position = Point0139c660::zero();
+            records47d98[i].unknown8 = 1.0f;
+            records47d98[i].unknownc = pair;
+        }
+        for (int i = 0; i < 8; ++i) {
+            records48d3c[i].position = Point0139c660::zero();
+            records48d3c[i].unknown8 = 1.0f;
+            records48d3c[i].unknownc = pair;
+        }
+    }
+
     virtual ~Object016b6b30(); /* 0xb60680, its row named after it (D15) */
 
     /* called first by the destructor and by Object016b2298's: it stops the
      * spells; not traced */
     void FUN_00b611a0(); /* derived name */
+
+    /* the spells started with the named parameters of the table D_5827ee8
+     * holds, false while they run already (func_00b654e0.cpp; the script's
+     * "Spell_Start", FUN_00a5e3a0, holds it in line) */
+    bool start(const Name &name); /* derived name */
 
     /* 0xb61f90: the guide's entry of the name at +0x48e00 counted down and
      * hidden, "SpellSystem" faded out, the name let go (leaf_00b61f90.cpp) */
@@ -58,26 +154,41 @@ class Object016b6b30 /* derived name */
 
   private:
     /* +0x8 to +0x74: the first values reset() gives them */
-    bool unknown8; /* +0x8 */
-    u8 unknown9;
-    bool unknowna; /* +0xa */
-    u8 unknownb;
-    int unknownc; /* +0xc */
-    u8 unknown10[0x8];
-    int unknown18; /* +0x18: -1 */
-    u8 unknown1c[0x1c];
+    bool unknown8;   /* +0x8 */
+    bool unknown9;   /* +0x9: what "Spell_GetParam" tells first */
+    bool unknowna;   /* +0xa: what "Spell_IsFinish" tells */
+    bool unknownb;   /* +0xb */
+    int unknownc;    /* +0xc */
+    float unknown10; /* +0x10: the parameters' fade_start_time */
+    int unknown14;   /* +0x14 */
+    int unknown18;   /* +0x18: -1; the parameters' spell_type */
+    int unknown1c;   /* +0x1c: tatoo_rate */
+    float unknown20; /* +0x20 */
+    float unknown24; /* +0x24 */
+    float unknown28; /* +0x28 */
+    float unknown2c; /* +0x2c */
+    float unknown30; /* +0x30 */
+    float unknown34; /* +0x34 */
     /* +0x38 to +0x70: FUN_00b62340 reads the floats with vmovss, and writes
      * at +0x4c the count at +0x44 over the one at +0x48 (0xb62420) */
     float unknown38; /* +0x38 */
-    float unknown3c; /* +0x3c */
+    int unknown3c;   /* +0x3c: radius_range */
     float unknown40; /* +0x40 */
     int unknown44;   /* +0x44 */
     int unknown48;   /* +0x48: 200, the pieces' count */
     float unknown4c; /* +0x4c */
-    u8 unknown50[0x1c];
+    float unknown50; /* +0x50 */
+    float unknown54; /* +0x54 */
+    float unknown58; /* +0x58 */
+    float unknown5c; /* +0x5c */
+    float unknown60; /* +0x60 */
+    float unknown64; /* +0x64 */
+    float unknown68; /* +0x68 */
     float unknown6c; /* +0x6c */
     float unknown70; /* +0x70 */
-    u8 unknown74[0xc];
+    int unknown74;   /* +0x74 */
+    int unknown78;   /* +0x78 */
+    u8 unknown7c[0x4];
     Array01343a80<Piece00b66bf0 *> freePieces80; /* +0x80: the pieces not in a list */
     /* +0x98: twelve lists of pieces (reset() walks them in one loop,
      * 0xb61a10 to 0xb61ae2) */
@@ -85,18 +196,23 @@ class Object016b6b30 /* derived name */
     Ref00503fb0<Object016b9108> held1b8; /* +0x1b8 */
     /* +0x1c0: sixteen arrays reset() empties one after the other */
     Array01343a80<u32> values1c0[16];
-    u8 unknown340[0x298];
-    Piece00b66bf0 pieces[200]; /* +0x5d8 */
-    u8 unknown47d98[0x1048];
+    Cell00a5e3a0 cells340[16]; /* +0x340 */
+    Centre00a5e3a0 centre5c0;  /* +0x5c0 */
+    u8 unknown5d4[0x4];
+    Piece00b66bf0 pieces[200];             /* +0x5d8 */
+    Record05827ee0 records47d98[200];      /* +0x47d98 */
+    int count48d38;                        /* +0x48d38: the records of +0x47d98 in use */
+    Record05827ee0 records48d3c[8];        /* +0x48d3c */
+    int count48ddc;                        /* +0x48ddc: the records of +0x48d3c in use */
     Ref00503fb0<Object016b9108> held48de0; /* +0x48de0 */
     Ref00503fb0<Object016b9108> held48de8; /* +0x48de8 */
     Ref00503fb0<Object016b9108> held48df0; /* +0x48df0 */
-    u8 unknown48df8[0x8];
-    Name name48e00; /* +0x48e00 */
-    u8 unknown48e04[0x4];
-    Name name48e08; /* +0x48e08 */
-    u8 unknown48e0c[0x4];
-    Ref00503fb0<Object016b9108> held48e10; /* +0x48e10 */
+    Color00c8abb0 colour48df8;             /* +0x48df8: white at first (0xa5dfa9) */
+    Name name48e00;                        /* +0x48e00 */
+    int unknown48e04;                      /* +0x48e04 */
+    Name name48e08;                        /* +0x48e08 */
+    float unknown48e0c;                    /* +0x48e0c: -1.0f */
+    Ref00503fb0<Object016ce340> held48e10; /* +0x48e10: the parameters started with */
     Ref00503fb0<Object016b9108> held48e18; /* +0x48e18 */
 };
 

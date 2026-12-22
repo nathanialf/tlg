@@ -1,4 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_argumentreader00c8c290.h"
 #include "tlg_game_links00aabe40.h"
 #include "tlg_game_locator00ab1a60.h"
 #include "tlg_game_name.h"
@@ -25,24 +26,6 @@ Name D_582aa14(D_15cb5e6, false);
 Name D_582aa18(D_15ca420, false);
 Name D_582a7dc(D_15a8e19, false);
 Name D_582a7e0(D_15a8ded, false);
-
-struct ArgumentReader00c8c290 { /* derived name */
-
-    /* a reader at an argument of the frame (0 the first), its index taken
-     * from the top: the argument less the count of arguments */
-    explicit ArgumentReader00c8c290(lua_State *state_, int argument = 0)
-        : state(state_), unknown8(0), unknown14(0), unknown18(0)
-    {
-        index = argument - (int)((unsigned long)((char *)state_->top - (char *)state_->base) /
-                                 sizeof(HksObject));
-    }
-
-    lua_State *state; /* +0x0 */
-    void *unknown8;   /* +0x8 */
-    int index;        /* +0x10 */
-    int unknown14;    /* +0x14 */
-    int unknown18;    /* +0x18 */
-};
 
 /* derived names: an object of D_582a300's type (leaf_00aac4b0.cpp) and the
  * node at its +0x28 (FUN_00a9a240 takes its reader lock at +0x30, its

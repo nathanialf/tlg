@@ -2,6 +2,7 @@
 #define TLG_GAME_STEP00FB5C50_H
 
 #include "tlg_types.h"
+#include "tlg_libc.h"
 #include "tlg_game_node.h"
 
 /* The step of a state object, slot 7 of four vtables (0x16ca660,
@@ -46,20 +47,43 @@ struct StepHolder00fb5c50 {
 };
 
 /* the faded values: two floats for each value of the target, the value as
- * it was and as it is faded, at half the value's offset in the target.
+ * it was and as it is faded, at twice the value's offset in the target
+ * (counted in floats: `add r15d, r15d; and r15d, -4` at 0xfb8ba3 and
+ * 0xfb8c44, the 32-bit offset doubled, then divided by a float's size).
  * derived name */
 struct StepTable00fb5c50 {
     float *values; /* +0x0 */
 };
 
 struct StepContext00fb5c50 {
+    /* a value of the target as the context fades it, the value itself
+     * without a holder: the pair kept for it in the table (at twice the
+     * value's offset in the target) eased from its first float towards the
+     * value by (1 - cos(pi t)) / 2, kept within 0 and 1, and stored as the
+     * pair's second, whose address is the answer (0xfb8be0, 0xfb8c62;
+     * FUN_013e21c0 hands the float itself back). derived name */
+    const float *faded(const float *value) const
+    {
+        if (!holder8d8)
+            return value;
+        unsigned offset = reinterpret_cast<const char *>(value) -
+                          reinterpret_cast<const char *>(holder8d8->target160.get());
+        float *pair = &table68->values[offset * 2 / sizeof(float)];
+        float weight = (1.0f - cosf(time270 * 3.14159265f)) * 0.5f;
+        weight = weight < 0.0f ? 0.0f : (weight < 1.0f ? weight : 1.0f);
+        pair[1] = pair[0] + weight * (*value - pair[0]);
+        return &pair[1];
+    }
+
     u8 unknown0[8];
     StepInput00fb5c50 *input; /* +0x8 */
     u8 unknown10[0x58];
     StepTable00fb5c50 *table68; /* +0x68 */
     u8 unknown70[0x200];
     float time270; /* +0x270: the fade's time, from 0 to 1 */
-    u8 unknown274[0x664];
+    u8 unknown274[0x634];
+    void *sides8a8[2]; /* +0x8a8: one per side, tested only (0xfb8b50) */
+    u8 unknown8b8[0x20];
     StepHolder00fb5c50 *holder8d8; /* +0x8d8 */
 };
 

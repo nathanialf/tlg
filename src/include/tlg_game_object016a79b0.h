@@ -7,6 +7,7 @@
 #include "tlg_types.h"
 #include "tlg_game_array01343a80.h"
 #include "tlg_game_name.h"
+#include "tlg_game_namelists01347f20.h"
 #include "tlg_game_nametable.h"
 #include "tlg_game_object016b9108.h"
 
@@ -145,23 +146,6 @@ struct LinkEntry002e1b30 { /* derived name */
     LinkEntry002e1b30 *next; /* +0x10 */
 };
 
-/* derived names: an entry of the table of 256 buckets at +0x2a40 of
- * Object016a79b0: the hash, the name, a list of names of its own it deletes
- * (the names released, the block given back, then operator delete), the
- * next. The list is deleted before the name is released. */
-struct Entry01347f20 /* derived name */
-{
-    ~Entry01347f20()
-    {
-        delete value;
-    }
-
-    u32 hash;                   /* +0x0 */
-    Name name;                  /* +0x4 */
-    Array01343a80<Name> *value; /* +0x8 */
-    Entry01347f20 *next;        /* +0x10 */
-};
-
 /* derived names: the class whose vtable is at 0x16a79b0
  * (config/vtables.derived.base.txt, stored by its creator FUN_00293900 and its
  * destructor FUN_00293bf0), derived from Object016b9108. Its tables are
@@ -183,18 +167,6 @@ class Object016a79b0 : public Object016b9108 /* derived name */
     }
 
     virtual ~Object016a79b0();
-
-    /* the list of names of a name, a new empty one made for a name not
-     * there: the entry's place filled after the insert (FUN_00295d50,
-     * FUN_00aaba60: the call of FUN_01349280, then the allocation) */
-    Array01343a80<Name> *listOf(const Name &name) /* derived name */
-    {
-        if (Entry01347f20 *entry = lists2a40.find(name.index))
-            return entry->value;
-        Array01343a80<Name> **place = lists2a40.insert(name, name.index);
-        *place = new Array01343a80<Name>;
-        return *place;
-    }
 
     /* the entry of a name in the table at +0x2948, null for none (the
      * condor's slot 23, FUN_00312520: the walk of its bucket in line, the
@@ -251,10 +223,5 @@ class Object016a79b0 : public Object016b9108 /* derived name */
      * "Ai2RegisterPlayerGazeLocators", FUN_00295d50, fills them) */
     NameTable<Entry01347f20, 256> lists2a40;
 };
-
-/* the insert of the lists' table is compiled once, in its own unit
- * (leaf_01349280.cpp), and called by both its users (FUN_00295d50,
- * FUN_00aaba60) */
-extern template Array01343a80<Name> **NameTable<Entry01347f20, 256>::insert(const Name &, unsigned);
 
 #endif

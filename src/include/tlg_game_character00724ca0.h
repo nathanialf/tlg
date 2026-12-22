@@ -6,6 +6,7 @@
 
 #include "tlg_game_creation.h"
 #include "tlg_game_hash00c6a3b0.h"
+#include "tlg_game_name.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object016b9108.h"
 #include "tlg_libc.h"
@@ -83,16 +84,25 @@ class KeptTable00724ca0 /* derived name */
 class Character00724ca0 : public Object016b9108 /* derived name */
 {
   public:
-    /* the object kept under a name, null for none (FUN_00724ca0) */
-    Object016b9108 *findKept(const char *name); /* derived name */
+    /* the object kept under a name, null for none (leaf_00724ca0.cpp) */
+    Object016b9108 *FUN_00724ca0(const char *name); /* derived name */
 
     u8 unknown24[0x67c];
     KeptTable00724ca0 kept; /* +0x6a0 */
     u8 unknownac0[0x10];
     /* +0xad0: taken around FUN_00725050 by the script function
-     * FUN_007d6590 (`lock cmpxchg [rcx+0xad0]` at 0x7d67f2) */
+     * FUN_007d6590 (`lock cmpxchg [rcx+0xad0]` at 0x7d67f2) and around
+     * FUN_007251f0 by FUN_007d6b30 (0x7d6ddf) */
     Lock059458a4 lockad0;
-    u8 unknownad4[0x506c];
+    u8 unknownad4[0x4fdc];
+    int unknown5ab0; /* +0x5ab0: 1 once the three below are set (FUN_007251f0) */
+    u8 unknown5ab4[0x4];
+    /* +0x5ab8, +0x5ac0, +0x5ac8: a pair of nodes and a name FUN_007251f0
+     * sets for the script function FUN_007d6b30 */
+    AtomicRef0045c470<Object016b9108> unknown5ab8;
+    AtomicRef0045c470<Object016b9108> unknown5ac0;
+    Name unknown5ac8;
+    u8 unknown5acc[0x74];
     int pairSet; /* +0x5b40: 1 once the pair is set (FUN_00725050) */
     u8 unknown5b44[0x4];
     /* +0x5b48, +0x5b50: the pair of nodes FUN_00725050 sets; each node's
@@ -109,5 +119,14 @@ struct Holder00404620 { /* derived name */
 };
 
 extern Type00503fb0 *D_5814e08; /* derived name: the character's type */
+
+/* the object when it is a character (its type D_5814e08 or one derived from
+ * it), else null: the script functions' cast of their first argument
+ * (FUN_007d6590 at 0x7d6650 and FUN_007d6b30 at 0x7d6bf0:
+ * a second walk after the test's, its flag choosing null) */
+static inline Character00724ca0 *castCharacter(Object016b9108 *object) /* derived name */
+{
+    return isA(object, D_5814e08) ? static_cast<Character00724ca0 *>(object) : 0;
+}
 
 #endif

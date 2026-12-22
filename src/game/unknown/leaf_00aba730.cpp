@@ -19,10 +19,19 @@ struct Object057c9390 { /* derived name */
 
 extern Object057c9390 *D_57c9390;
 
-/* the found component's view: two arrays, the names at +0x14e0 indexing
- * the one at +0x14c8 */
-struct Component00aba730 { /* derived name */
-    u8 unknown0[0x14c8];
+/* the found component's view (the type registered "CharacterSensorExt"): two
+ * arrays, the names at +0x14e0 indexing the one at +0x14c8 */
+struct Component00aba730 : Object01343880 { /* derived name */
+
+    /* whether the name is one of the names, at an index the other array
+     * reaches (0xaba7f2; the same test at 0xaba3d6 and 0xabab1e) */
+    bool holds(const Name &name) const /* derived name */
+    {
+        const int index = names.indexOf(name);
+        return index >= 0 && unknown14c8.size() > unsigned(index);
+    }
+
+    u8 unknown34[0x1490];
     Array05943280<int> unknown14c8; /* +0x14c8 */
     Array05943280<Name> names;      /* +0x14e0 */
 };
@@ -50,29 +59,14 @@ struct Object00aba730 { /* derived name */
  * +0x184 and +0x1b8 are set, the int at +0x2d4 of the shared record is
  * clear, and the node's component of the type at 0x5814678 holds the name
  * "B_bhv_SD_2F" at an index its other array reaches */
-// NONMATCHING: module probe with func_00503fb0.cpp, 72 against 70 instructions (round 1057B): the tail is
-// the base's now (the last test returning the constant 1: `cmp [rcx+0x14d0], edx; mov eax, 1; ja; xor eax,
-// eax`); left, the zero of the first five tests (`xor eax, eax` in the entry) and of the null component
-// (`xor eax, eax` before the drop): those edges reach the return block directly with 0, where the base
-// sends every false path to the one `xor eax, eax` block. One condition falling to one `return 0` gives
-// the same bytes (round 1057B), so the IR is the same either way; lead: the machine level (the 0 block
-// as split critical edges tail-merged, FUN_00ff0ab0's reading)
 int FUN_00aba730(Object00aba730 *self, Argument00aba730 *argument) /* derived name */
 {
-    if (!(argument->described->name == D_582ab94))
-        return 0;
-    if (!self->unknown184 || D_57c9390->unknown108->GameProgress.get()->HaveColorSpray ||
-        !self->unknown1b8)
-        return 0;
-    Object016b85e0 *node = self->node;
-    if (!node)
-        return 0;
-    Object01343880 *found = node->component(D_5814678);
-    if (!found)
-        return 0;
-    Component00aba730 *component = reinterpret_cast<Component00aba730 *>(found);
-    int index = component->names.indexOf(D_582ab98);
-    if (index >= 0 && component->unknown14c8.size() > unsigned(index))
+    const Component00aba730 *component;
+    if (argument->described->name == D_582ab94 && self->unknown184 &&
+        !D_57c9390->unknown108->GameProgress.get()->HaveColorSpray && self->unknown1b8 &&
+        self->node &&
+        (component = static_cast<const Component00aba730 *>(self->node->component(D_5814678))) &&
+        component->holds(D_582ab98))
         return 1;
     return 0;
 }

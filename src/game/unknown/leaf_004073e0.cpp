@@ -17,7 +17,7 @@ class Interest004073e0 : public Object016b9108 /* derived name */
 };
 
 /* derived names: an entry of a table of 256 buckets whose value is a name
- * (as Entry00ab2b50, func_00ab2b50.cpp): the hash, the key's name, the
+ * (as Link00aabe40, tlg_game_links00aabe40.h): the hash, the key's name, the
  * value, the next entry */
 struct Entry004073e0 {   /* derived name */
     u32 hash;            /* +0x0 */

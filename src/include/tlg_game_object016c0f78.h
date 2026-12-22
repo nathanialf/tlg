@@ -65,8 +65,12 @@ class Object016c0f78 : public Object00c1b7f0, public Object013cd320 /* derived n
     Released0101ece0
         *object290; /* +0x290: released through its slot 3 while the object is active */
     Released0101ece0
-        *object298;            /* +0x298: released through its slot 3 while the object is active */
+        *object298; /* +0x298: released through its slot 3 while the object is active */
+
+  public:
     Object01052d30 *object2a0; /* +0x2a0: deleted while the object is active */
+
+  private:
     u8 unknown2a8[0x8];
     int unknown2b0; /* +0x2b0: 2 from the constructor; not traced */
 };

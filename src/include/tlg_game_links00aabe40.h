@@ -6,7 +6,9 @@
 #define TLG_GAME_LINKS00AABE40_H
 
 #include "tlg_game_array.h"
+#include "tlg_game_array01343a80.h"
 #include "tlg_game_name.h"
+#include "tlg_game_namelists01347f20.h"
 #include "tlg_game_nametable.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object016b9108.h"
@@ -16,32 +18,13 @@ class Object016b85e0;
 struct GameObjectExt; /* tlg_game_gameobjectext.h */
 
 /* a link from a name to another, one entry of a table of 256 buckets (the
- * key's index is its hash, its low byte the bucket) */
+ * key's index is its hash, its low byte the bucket): the tables at +0x120
+ * and +0x1160, both set by FUN_00ab2b50 (0xaabd50, 0xaacffe) */
 struct Link00aabe40 {   /* derived name */
     unsigned hash;      /* +0x0 */
     Name name;          /* +0x4: the key */
-    Name target;        /* +0x8 */
+    Name value;         /* +0x8: the name it links to */
     Link00aabe40 *next; /* +0x10 */
-};
-
-/* an entry of the third table (+0x1160 of the links): the key's hash at
- * +0x0 (its low byte picks the bucket: `movzx edx, r15b` at 0xab2b6a), the
- * key's name at +0x4, the value at +0x8, the next entry of the bucket (or
- * of the free list) at +0x10; 0x18 bytes (`lea rax, [rax+rax*2]` over
- * 8-byte words at 0xab2c15) */
-struct Entry00ab2b50 {   /* derived name */
-    u32 hash;            /* +0x0 */
-    Name name;           /* +0x4 */
-    Name value;          /* +0x8 */
-    Entry00ab2b50 *next; /* +0x10 */
-};
-
-/* a link from a name to a list of names, the same way */
-struct ListLink00aa9b10 {         /* derived name */
-    unsigned hash;                /* +0x0 */
-    unsigned key;                 /* +0x4 */
-    Array05943280<Name> *targets; /* +0x8 */
-    ListLink00aa9b10 *next;       /* +0x10 */
 };
 
 /* what an instruction holds (+0x8 of it, 0x28 bytes, cleared whole when
@@ -116,17 +99,19 @@ struct Links00aabe40 { /* derived name */
     AtomicRef0045c470<Object00aabe40> unknown60;
     u8 unknown68[0x38];
     /* +0xa0: every interest object, held (FUN_00aa91f0 takes one out); its
-     * count is room enough for any list's objects (FUN_00aac0d0) */
-    Array05943280<Ref00503fb0<Object00aabe40>> objects;
+     * count is room enough for any list's objects (FUN_00aac0d0) and at most
+     * 255 are added to (0xaabb89); its lock, at +0xb4, is held around the
+     * append (0xaabba7, 0xaabd33) */
+    Array01343a80<Ref00503fb0<Object00aabe40>> objects;
     u8 unknownb8[0x30];
     int unknowne8; /* +0xe8: tested by FUN_0032f230 */
     u8 unknownec[0x34];
     /* +0x120: the links from an entity's name (Ai2InterestObject's
      * "sensorEntityName") */
     NameTable<Link00aabe40, 256> links;
-    ListLink00aa9b10 *listBuckets[256]; /* +0x940 */
-    u8 unknown1140[0x20];
-    NameTable<Entry00ab2b50, 256> table1160; /* +0x1160: a third table, set by FUN_00aace90 */
+    /* +0x940: the interest objects' names by their type */
+    NameTable<Entry01347f20, 256> lists;
+    NameTable<Link00aabe40, 256> table1160; /* +0x1160: a third table, set by FUN_00aace90 */
     u8 unknown1980[0x8];
     Interests00aaadc0 level0; /* +0x1988: the interests of level 0 */
     Interests00aaadc0 level1; /* +0x1ba8: and of level 1 */
@@ -148,7 +133,7 @@ class Holder00aabe40 : public Object016b9108 /* derived name */
 
 static_assert(__builtin_offsetof(Links00aabe40, objects) == 0xa0, "the objects' offset");
 static_assert(__builtin_offsetof(Links00aabe40, unknowne8) == 0xe8, "the int's offset");
-static_assert(__builtin_offsetof(Links00aabe40, listBuckets) == 0x940, "the lists' offset");
+static_assert(__builtin_offsetof(Links00aabe40, lists) == 0x940, "the lists' offset");
 static_assert(__builtin_offsetof(Links00aabe40, level0) == 0x1988, "the levels' offset");
 static_assert(__builtin_offsetof(Holder00aabe40, links) == 0x138, "the links' offset");
 static_assert(__builtin_offsetof(Holder00aabe40, record320) == 0x320, "the record's offset");
@@ -215,6 +200,12 @@ static_assert(__builtin_offsetof(Object00aabe40, node28) == 0x28 &&
               "Ai2InterestObject");
 
 extern Type00503fb0 *D_582a300; /* the class asked for */
+
+/* the set of a table of links is compiled once, in its own unit
+ * (func_00ab2b50.cpp), and called by both its users (FUN_00aaba60,
+ * FUN_00aace90) */
+extern template void NameTable<Link00aabe40, 256>::setCopy<const Name &>(const Name &, unsigned,
+                                                                         const Name &);
 
 /* appends to `found` each object of the list linked from the name whose
  * index is `key` (FUN_00aa9b10) */

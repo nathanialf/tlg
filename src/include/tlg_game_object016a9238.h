@@ -38,6 +38,10 @@ class Object016a9238 : public Object01343880 /* derived name */
     /* leaf_003e8300.cpp */
     void FUN_003e8300(const Array05943280<Owner00908fb0 *> &owners, u32 types);
 
+    /* derived name: the obstacles' radii summed: in line at four sites
+     * (0x3e82c0, 0x3e849a, 0x3eafd2 and 0x3eb131, the last not stored) */
+    float sumOfRadii() const;
+
   private:
     u8 unknown34[0x4];
 

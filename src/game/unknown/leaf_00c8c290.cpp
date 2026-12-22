@@ -1,4 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_argumentreader00c8c290.h"
 #include "tlg_game_node.h"
 #include "tlg_game_property00e78f90.h"
 #include "tlg_hks.h"
@@ -9,21 +10,6 @@
  * construct, the same definition: with its constructor the class is not a
  * POD and its type carries the tail padding as a byte array, which puts the
  * reader beside the stack protector's guard, above the object (0xe77528) */
-struct ArgumentReader00c8c290 { /* derived name */
-
-    explicit ArgumentReader00c8c290(lua_State *state_)
-        : state(state_), unknown8(0), unknown14(0), unknown18(0)
-    {
-        index =
-            -(int)((unsigned long)((char *)state_->top - (char *)state_->base) / sizeof(HksObject));
-    }
-
-    lua_State *state; /* +0x0 */
-    void *unknown8;   /* +0x8 */
-    int index;        /* +0x10 */
-    int unknown14;    /* +0x14 */
-    int unknown18;    /* +0x18 */
-};
 
 /* derived name: reads the reader's argument as an object: a string names it
  * (the record of its name's entry, when this thread may use it), a user

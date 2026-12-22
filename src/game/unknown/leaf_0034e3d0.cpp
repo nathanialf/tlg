@@ -1,31 +1,11 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_argumentreader00c8c290.h"
 #include "tlg_game_array.h"
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
 #include "tlg_hks.h"
 #include "tlg_hks_string.h"
 #include "tlg_lua_bindings.h"
-
-/* derived names: a reader of a frame's argument for FUN_00c91140 (as
- * leaf_003e7260.cpp's): the argument's index from the top is its number
- * less one less the count of arguments (`neg eax` for the first, `mov ecx,
- * 1; sub ecx, eax` for the second at 0x34e50e) */
-struct ArgumentReader00c8c290 { /* derived name */
-
-    ArgumentReader00c8c290(lua_State *state_, int argument)
-        : state(state_), unknown8(0), unknown14(0), unknown18(0)
-    {
-        index =
-            argument - 1 -
-            (int)((unsigned long)((char *)state_->top - (char *)state_->base) / sizeof(HksObject));
-    }
-
-    lua_State *state; /* +0x0 */
-    void *unknown8;   /* +0x8 */
-    int index;        /* +0x10 */
-    int unknown14;    /* +0x14 */
-    int unknown18;    /* +0x18 */
-};
 
 void FUN_00c91140(ArgumentReader00c8c290 *reader, Name *name); /* derived name */
 
@@ -55,13 +35,13 @@ extern const Type00503fb0 *D_57ce900; /* derived name */
 int FUN_0034e3d0(lua_State *state) /* derived name */
 {
     Name name;
-    ArgumentReader00c8c290 reader(state, 1);
+    ArgumentReader00c8c290 reader(state, 0);
     FUN_00c91140(&reader, &name);
     Object0034e3d0 *object = findNamed<Object0034e3d0>(name, D_57ce900);
     if (!object || object->points.size() < 2)
         return 0;
     Name pointName;
-    ArgumentReader00c8c290 pointReader(state, 2);
+    ArgumentReader00c8c290 pointReader(state, 1);
     FUN_00c91140(&pointReader, &pointName);
     int index = 0;
     for (unsigned i = 0; i < object->points.size(); ++i)
