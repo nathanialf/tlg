@@ -62,50 +62,30 @@ void FUN_013e9220(Float4 *out, float cosine) /* derived name */
 #include "tlg_game_aim010c25d0.h"
 #include "tlg_game_object014068b0.h"
 
-/* derived names: the two joints a bend reads: the one it turns (+0x0) and
- * the one whose rotation it reads (+0x8) */
-struct Joints00fe1740 { /* derived name */
-    int target;         /* +0x0 */
-    int unknown4;       /* +0x4: not read here */
-    int source;         /* +0x8 */
-};
-
-/* derived names: a bend of one joint toward another's x axis, 0x28 bytes
- * (FUN_00fdf160 runs four of them, from +0x290 of its object) */
-struct Bend00fe1740 {       /* derived name */
-    Model014068b0 *model;   /* +0x0 */
-    Joints00fe1740 *joints; /* +0x8 */
-    u8 unknown10[0x20 - 0x10];
-    float amount; /* +0x20: the bend's scale */
-};
-
-/* derived name: the source joint's x axis, seen from the inverse of its
- * rotation (w not negative), added to this file's VECTOR_X and made unit
- * length (VECTOR_X when too short); its cross product with VECTOR_Z scaled
- * by the amount is a turn about z of VECTOR_W, which, made unit length, is
- * the target joint's rotation */
-// NONMATCHING: 77/188, 827 bytes against 805 (round 1551D, four compiles): the rotation's read, the
-// pick of its w-positive half and the inverse in place are the base's. Left: (1) the frame: the base
-// gives the axis its own slot (-0x50, live across the pick: it does not share the negation's slot)
-// and the turn the negation's (-0x30); here the axis takes the negation's slot (declared before the
-// rotation it gets its own slot, but its VECTOR_X stores then come first: compile 4, taken back);
-// (2) following from it, the order of the sums and their stores. Lead: the rotation's read and
-// inverse as an inlined helper returning by value, whose allocas come before the caller's in the
-// stack colouring's order
-void FUN_00fe1740(Bend00fe1740 *self) /* derived name */
+/* derived name: a joint bent toward another's x axis: the third joint's x
+ * axis seen from the inverse of its rotation (w not negative), added to this
+ * file's VECTOR_X and made unit length (VECTOR_X when too short); its cross
+ * product with VECTOR_Z scaled by the record's float is a turn about z of
+ * VECTOR_W, which, made unit length, is the first joint's rotation
+ * (FUN_00fdf160 runs the four records) */
+void FUN_00fe1740(Record016c02b0 *self) /* derived name */
 {
     Float4A rotation;
-    rotation = reinterpret_cast<const Float4A &>(VECTOR_W);
-    rotation = self->model->poses[self->joints->source].rotation;
+    Float4A axis;
+    rotation = VECTOR_W.floats();
+    rotation = self->owner->entryRotation(self->joints[2]);
     makeWPositive(rotation);
     rotation = Float4A(-rotation.x, -rotation.y, -rotation.z, rotation.w);
-    Float4A axis(reinterpret_cast<const Float4Data &>(VECTOR_X));
+    axis = Float4(VECTOR_X);
     FUN_0134b990(&rotation, &axis);
-    const Float4Data x = reinterpret_cast<const Float4Data &>(VECTOR_X);
-    axis.x = x.x + axis.x;
-    axis.y = x.y + axis.y;
-    axis.z = x.z + axis.z;
-    const float lengthSquared = axis.x * axis.x + axis.y * axis.y + axis.z * axis.z;
+    const Float4Data x = VECTOR_X.data();
+    const float sumX = x.x + axis.x;
+    const float sumY = x.y + axis.y;
+    const float sumZ = x.z + axis.z;
+    axis.x = sumX;
+    axis.y = sumY;
+    axis.z = sumZ;
+    const float lengthSquared = sumX * sumX + sumY * sumY + sumZ * sumZ;
     if (fabsf(lengthSquared) > 1e-10f) {
         const float scale = lengthSquared >= 1e-30f ? 1.0f / sqrtf(lengthSquared) : 0.0f;
         axis.x *= scale;
@@ -114,15 +94,11 @@ void FUN_00fe1740(Bend00fe1740 *self) /* derived name */
     } else {
         axis = x;
     }
-    const Vector4 &z = VECTOR_Z;
-    Turn00fbd0c0 turn;
-    turn.x = (axis.y * lane(z.v, 2) - axis.z * lane(z.v, 1)) * self->amount;
-    turn.y = (axis.z * lane(z.v, 0) - axis.x * lane(z.v, 2)) * self->amount;
-    turn.sine = 0.0f;
-    turn.cosine = 1.0f;
-    Float4A bent(reinterpret_cast<const Float4Data &>(VECTOR_W));
-    FUN_00fbd0c0(&bent, 2, &turn);
-    self->model->poses[self->joints->target].rotation = normalizedRotation(bent);
+    const Float4A across = crossProduct(axis, VECTOR_Z);
+    const Float4A &bent =
+        turnedAbout(VECTOR_W, 2, across.x * self->unknown20, across.y * self->unknown20);
+    Entry00c14000 *entries = self->owner->entries100;
+    entries[self->joints[0]].transform.rotation = normalizedRotation(bent);
 }
 
 /* derived name: the name the object is made under */

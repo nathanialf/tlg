@@ -7,6 +7,8 @@
 #include "tlg_game_rotation.h"
 #include "tlg_game_reach013ff4e0.h"
 #include "tlg_game_matrix010c25d0.h"
+#include "tlg_game_aim010c25d0.h"
+#include "tlg_game_object014068b0.h"
 
 /* derived names: FUN_01174d00 is this file's static initializer. It builds
  * the vector constants of tlg_game_vector.h into the file's own copies
@@ -27,6 +29,46 @@ Name D_5ad4c64(D_15cb5e6, false);
 void Object016d6178::FUN_013e7660(const Frame016c1128 &frame)
 {
     frame60 = frame;
+}
+
+/* derived name: a joint bent toward another's x axis: the third joint's x
+ * axis seen from the inverse of its rotation (w not negative), added to this
+ * file's VECTOR_X and made unit length (VECTOR_X when too short); its cross
+ * product with VECTOR_Z scaled by the record's float is a turn about z of
+ * VECTOR_W, which, made unit length, is the first joint's rotation
+ * (FUN_0116ef40 runs the sixteen elements; FUN_00fe1740, func_00fe12e0.cpp,
+ * is its copy) */
+void FUN_01174f80(Element016c17c0 *self) /* derived name */
+{
+    Float4A rotation;
+    Float4A axis;
+    rotation = VECTOR_W.floats();
+    rotation = self->owner->entryRotation(self->joints[2]);
+    makeWPositive(rotation);
+    rotation = Float4A(-rotation.x, -rotation.y, -rotation.z, rotation.w);
+    axis = Float4(VECTOR_X);
+    FUN_0134b990(&rotation, &axis);
+    const Float4Data x = VECTOR_X.data();
+    const float sumX = x.x + axis.x;
+    const float sumY = x.y + axis.y;
+    const float sumZ = x.z + axis.z;
+    axis.x = sumX;
+    axis.y = sumY;
+    axis.z = sumZ;
+    const float lengthSquared = sumX * sumX + sumY * sumY + sumZ * sumZ;
+    if (fabsf(lengthSquared) > 1e-10f) {
+        const float scale = lengthSquared >= 1e-30f ? 1.0f / sqrtf(lengthSquared) : 0.0f;
+        axis.x *= scale;
+        axis.y *= scale;
+        axis.z *= scale;
+    } else {
+        axis = x;
+    }
+    const Float4A across = crossProduct(axis, VECTOR_Z);
+    const Float4A &bent =
+        turnedAbout(VECTOR_W, 2, across.x * self->unknown20, across.y * self->unknown20);
+    Entry00c14000 *entries = self->owner->entries100;
+    entries[self->joints[0]].transform.rotation = normalizedRotation(bent);
 }
 
 /* FUN_01446a80: FUN_013ef390's body (func_0101dcc0.cpp) with this file's VECTOR_W */

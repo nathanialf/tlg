@@ -15749,3 +15749,5 @@ FUN_01353fd0 src/game/unknown/func_004fe0b0.cpp _ZN16JointSet01353d7012FUN_01353
 FUN_00eb3760 src/game/unknown/leaf_00eb3aa0.cpp _ZN14Object016be9505slot7EPK16Argument00eb2af0
 FUN_003f6830 src/game/unknown/func_003f6c20.cpp _Z12FUN_003f6830P14Object003f6830jRK7Float4AP14Object016b9108i
 _ZN13AnimationClip5slot9EP14Object016b85e0 src/game/unknown/leaf_00be0150.cpp
+FUN_00fe1740 src/game/unknown/func_00fe12e0.cpp _Z12FUN_00fe1740P14Record016c02b0
+FUN_01174f80 src/game/unknown/func_01174d00.cpp _Z12FUN_01174f80P15Element016c17c0

@@ -29,14 +29,10 @@ struct Pose014068b0 {  /* derived name */
  * helper's own, so the join stores four 32-bit lanes) */
 inline Float4A normalizedRotation(const Float4A &q)
 {
-    const float x = q.x;
-    const float y = q.y;
-    const float z = q.z;
-    const float w = q.w;
-    const float lengthSquared = x * x + y * y + z * z + w * w;
+    const float lengthSquared = q.x * q.x + q.y * q.y + q.z * q.z + q.w * q.w;
     if (lengthSquared > VECTOR_EPSILON_SQ_VALUE) {
         const float inverse = 1.0f / sqrtf(lengthSquared);
-        return Float4A(x * inverse, y * inverse, z * inverse, w * inverse);
+        return Float4A(q.x * inverse, q.y * inverse, q.z * inverse, q.w * inverse);
     }
     return Float4A(VECTOR_W);
 }

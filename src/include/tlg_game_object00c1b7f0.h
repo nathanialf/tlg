@@ -12,6 +12,7 @@
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object016b9108.h"
+#include "tlg_game_transform00c14000.h"
 #include "tlg_game_vector.h"
 #include "tlg_simd.h"
 
@@ -155,6 +156,13 @@ class Object013cd320 /* derived name */
         memset(array138, 7, count);
     }
 
+    /* derived name: an entry's rotation, the object read before the index
+     * (FUN_01174f80 at 0x1174fc5 to 0x1174fd0, its copy FUN_00fe1740) */
+    Float4A &entryRotation(int index) /* derived name */
+    {
+        return entries100[index].transform.rotation;
+    }
+
     /* every slot's byte set to 7 (0x10ea03a) */
     void resetSlots() /* derived name */
     {
@@ -194,7 +202,7 @@ class Object013cd320 /* derived name */
     Records013cd810 recordse0; /* +0xe0: the first records of the body's target */
     Body0059d4e0 *bodyf0;      /* +0xf0: the context's body again */
     void *unknownf8;           /* +0xf8: the context's +0x18 */
-    Float4A *position100;      /* +0x100: the position of the transform at the context's top */
+    Entry00c14000 *entries100; /* +0x100: the entries of the block at the context's top */
     Array01343a80<Element013cd320> array108; /* +0x108 */
 
   private:

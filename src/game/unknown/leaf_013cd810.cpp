@@ -37,8 +37,8 @@ inline Object016b9108 *asModelNode(Object016b9108 *node) /* derived name */
 
 /* derived names: what the object keeps of the context it holds (read once):
  * its body and +0x18, the model and rig of its node when the node is of the
- * type D_59453d8 points to, the position of the transform at the top of the
- * first stack and that transform's count */
+ * type D_59453d8 points to, the entries of the block at the top of the
+ * first stack and that block's count */
 static void bindContext(Object013cd320 *self) /* derived name */
 {
     Context016b4560 *context = self->context18;
@@ -46,7 +46,7 @@ static void bindContext(Object013cd320 *self) /* derived name */
     self->unknownf8 = context->heap18;
     self->model0 = FUN_00ca2f80(asModelNode(context->node));
     self->rig8 = FUN_00ca30a0(asModelNode(context->node));
-    self->position100 = &context->topTransform()->position;
+    self->entries100 = context->topTransform()->entries;
     self->count10 = context->transforms[context->transformTop]->unknown0;
 }
 

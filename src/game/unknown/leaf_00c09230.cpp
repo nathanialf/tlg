@@ -61,27 +61,27 @@ int FUN_00c09230(void *vm, const CallArguments583950 *arguments) /* derived name
     Float4A vector = self->popVector();
     switch (modes->position) {
     case 1:
-        transform->position.x = 0.0f;
-        transform->position.y = 0.0f;
-        transform->position.z = 0.0f;
+        transform->entries[0].transform.position.x = 0.0f;
+        transform->entries[0].transform.position.y = 0.0f;
+        transform->entries[0].transform.position.z = 0.0f;
         break;
     case 2:
-        transform->position.x = 0.0f;
-        transform->position.z = 0.0f;
+        transform->entries[0].transform.position.x = 0.0f;
+        transform->entries[0].transform.position.z = 0.0f;
         vector.y = 0.0f;
         break;
     case 3:
-        transform->position.y = 0.0f;
+        transform->entries[0].transform.position.y = 0.0f;
         vector.x = 0.0f;
         vector.z = 0.0f;
         break;
     case 4:
         break;
     case 5:
-        self->pushPosition(transform->position);
-        transform->position.x = 0.0f;
-        transform->position.y = 0.0f;
-        transform->position.z = 0.0f;
+        self->pushPosition(transform->entries[0].transform.position);
+        transform->entries[0].transform.position.x = 0.0f;
+        transform->entries[0].transform.position.y = 0.0f;
+        transform->entries[0].transform.position.z = 0.0f;
         break;
     default:
         vector = Float4A(0.0f, 0.0f, 0.0f, 0.0f);
@@ -107,11 +107,12 @@ int FUN_00c09230(void *vm, const CallArguments583950 *arguments) /* derived name
     Float4A angles = anglesOf(rotation);
     switch (modes->rotation) {
     case 1:
-        transform->rotation = reference->rotation;
+        transform->entries[0].transform.rotation = reference->rotation;
         break;
     case 2: {
-        const Float4A &own = anglesOf(transform->rotation);
-        transform->rotation = rotationFromAngles(own.x, referenceAngles.y, own.z);
+        const Float4A &own = anglesOf(transform->entries[0].transform.rotation);
+        transform->entries[0].transform.rotation =
+            rotationFromAngles(own.x, referenceAngles.y, own.z);
         angles.x = 0.0f;
         angles.z = 0.0f;
         angles.w = 1.0f;
@@ -121,8 +122,9 @@ int FUN_00c09230(void *vm, const CallArguments583950 *arguments) /* derived name
         break;
     case 4: {
         const Float4A &to = reference->rotation;
-        self->pushChange(rotationProduct(transform->rotation, Float4A(-to.x, -to.y, -to.z, to.w)));
-        transform->rotation = to;
+        self->pushChange(rotationProduct(transform->entries[0].transform.rotation,
+                                         Float4A(-to.x, -to.y, -to.z, to.w)));
+        transform->entries[0].transform.rotation = to;
         break;
     }
     default:

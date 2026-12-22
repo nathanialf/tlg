@@ -8,6 +8,7 @@
 #ifndef TLG_GAME_STACKS00C09610_H
 #define TLG_GAME_STACKS00C09610_H
 
+#include "tlg_game_transform00c14000.h"
 #include "tlg_math.h"
 #include "tlg_types.h"
 
@@ -16,13 +17,12 @@ class Owner05943280;  /* tlg_game_block.h */
 struct Body0059d4e0;  /* tlg_game_mover0059d4e0.h */
 
 /* derived names: an object of the first stack: a block of the game's heaps
- * (released through FUN_00ebf3f0) with a position at +0x10 and a rotation at
- * +0x20 */
+ * (released through FUN_00ebf3f0): a count and as many entries, the first in
+ * the block's own 0x50 bytes (FUN_0059cc80 copies `(count - 1) * 64 + 0x50`
+ * bytes) */
 struct Transform00c09610 {
-    int unknown0; /* +0x0: a count (FUN_013cd810) */
-    u8 unknown4[0xc];
-    Float4A position; /* +0x10 */
-    Float4A rotation; /* +0x20 */
+    int unknown0;             /* +0x0: the count (FUN_013cd810) */
+    Entry00c14000 entries[1]; /* +0x10 */
 };
 
 /* derived names: an entry of the second stack: a block that owns another,

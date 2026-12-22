@@ -63,19 +63,41 @@ struct Aim010c25d0 {  /* derived name */
  * sine and cosine */
 void FUN_00fbd3b0(Float4A *rotation, float sine, float cosine, int axis); /* derived name */
 
-/* derived names: a turn given as a direction in a plane; the direction's
- * sine and cosine are taken, the rotation turned by them about the axis,
- * and the direction left as its length along x. A direction too short
- * leaves the rotation as it is, the turn none (FUN_00fbd0c0; FUN_00fe1740
- * passes a direction with no turn yet, sine 0 and cosine 1) */
-struct Turn00fbd0c0 { /* derived name */
-    float x;          /* +0x0 */
-    float y;          /* +0x4 */
-    float sine;       /* +0x8 */
-    float cosine;     /* +0xc */
-};
+/* derived name: a rotation turned about an axis by a direction in the plane
+ * across it: x and y the direction, z and w its sine and cosine, taken here
+ * and left there; the direction is left as its length along x. A direction
+ * too short leaves the rotation as it is, the turn none. Every caller hands
+ * an aligned vector (x, y, 0, 1), the direction with no turn yet
+ * (0x11751aa to 0x11751c0; 0x1012f35 to 0x1012f4c); it is read here without
+ * the vector's alignment (`vmovq` of x and y, 0xfbd0cc) */
+void FUN_00fbd0c0(Float4A *rotation, int axis, Float4 *turn); /* derived name */
 
-void FUN_00fbd0c0(Float4A *rotation, int axis, Turn00fbd0c0 *turn); /* derived name */
+/* derived name: the cross product of a direction and a unit's axis constant:
+ * the constant's z times the direction's y and x first, each lane finished in
+ * turn after them. The base shows that order: the constant's z stands before
+ * axis.y and after axis.x in their products (0x117518a, 0x117518e), and the
+ * direction's z, last read for y's lane, holds xmm1 from 0x11750b0 to
+ * 0x1175170 where its y holds xmm2 (the copy: FUN_00fe1740) */
+inline Float4A crossProduct(const Float4A &a, const Vector4 &b) /* derived name */
+{
+    const float yz = a.y * lane(b.v, 2);
+    const float xz = a.x * lane(b.v, 2);
+    return Float4A(yz - a.z * lane(b.v, 1), a.z * lane(b.v, 0) - xz,
+                   a.x * lane(b.v, 1) - a.y * lane(b.v, 0), 0.0f);
+}
+
+/* derived name: a rotation returned turned about an axis by a direction in
+ * the plane across it: the rotation taken over first, then the direction with
+ * no turn yet (FUN_01011560 turns one rotation twice, 0x1012f08 and
+ * 0x1012f35) */
+inline Float4A turnedAbout(const Vector4 &rotation, int axis, float x, float y) /* derived name */
+{
+    Float4A turned;
+    turned = rotation.floats();
+    Float4A turn(x, y, 0.0f, 1.0f);
+    FUN_00fbd0c0(&turned, axis, &turn.unaligned());
+    return turned;
+}
 
 inline Float4A Bone010c25d0::pointAt(float x, float y, float z)
 {

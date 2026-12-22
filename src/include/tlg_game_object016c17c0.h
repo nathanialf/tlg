@@ -41,21 +41,23 @@ class Object016d6100 : public FadeTrack013e8390 /* derived name */
     int restarted;                /* +0x6c */
 };
 
-/* derived names: the 0x28-byte element of the array at +0x2d8 of
- * Object016c17c0 (sixteen, built in a loop by FUN_01166b80: the array at +0x8
- * made four long, the float at +0x20 one); the destructor releases each
- * array's block, unrolled (0x1167ffb up to 0x1167c82). The rest is not
- * traced. */
+class Object016c17c0;
+
+/* derived names: a joint's bend, 0x28 bytes, sixteen from +0x2d8 of
+ * Object016c17c0 (built in a loop by FUN_01166b80: the array at +0x8 made
+ * four long, the float at +0x20 one; stepped by FUN_01174f80); the destructor
+ * releases each array's block, unrolled (0x1167ffb up to 0x1167c82).
+ * Record016c02b0 (tlg_game_object016c02b0.h) is its copy. */
 struct Element016c17c0 { /* derived name */
 
     Element016c17c0() : owner(0), unknown20(1.0f)
     {
-        values8.resize(4);
+        joints.resize(4);
     }
 
-    void *owner; /* +0x0: null from the constructor, set by FUN_011681c0 (0x11683f4) */
-    Array01343a80<u32> values8; /* +0x8: four */
-    float unknown20;            /* +0x20: one */
+    Object016c17c0 *owner;     /* +0x0: the object itself (0x11683f4) */
+    Array01343a80<int> joints; /* +0x8: joints' indices, the first the one turned */
+    float unknown20;           /* +0x20: the turn's scale, one from the constructor */
 };
 
 /* derived names: the 0x70-byte record, five of them from +0x560 of

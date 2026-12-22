@@ -57,7 +57,7 @@ struct Record016c02b0 { /* derived name */
     }
 
     Object016c02b0 *owner;     /* +0x0: the object itself (0xfdc3c3) */
-    Array01343a80<u32> joints; /* +0x8: joints' indices */
+    Array01343a80<int> joints; /* +0x8: joints' indices */
     float unknown20;           /* +0x20: 1.0 from the constructor, -1.0 after (0xfdc715) */
 };
 
