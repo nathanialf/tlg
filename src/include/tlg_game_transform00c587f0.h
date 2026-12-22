@@ -7,6 +7,7 @@
 #include "tlg_game_matrix01343890.h"
 #include "tlg_game_object01388080.h"
 #include "tlg_game_object016b85e0.h"
+#include "tlg_game_quaternion.h"
 #include "tlg_math.h"
 
 /* the node's 4x4 transform: four aligned rows (Matrix01343890), the matrix
@@ -14,11 +15,10 @@
  * (rdi = r13 at 0x9ffd69, rsi = r13 at 0x9ffd94); Object016b85e0 holds it
  * at +0x70, read by FUN_0082abe0 as one (two 32-byte moves, `vmovups ymm0,
  * [r12+0x70]` and `[r12+0x90]` at 0x82b1c1) */
-/* the node's transform at +0x70 (Object016b85e0's header names only its
- * first row there) */
+/* the node's transform at +0x70 */
 inline const Matrix01343890 &localTransform(const Object016b85e0 *node) /* derived name */
 {
-    return *reinterpret_cast<const Matrix01343890 *>(&node->unknown70);
+    return node->localMatrix;
 }
 
 /* derived names: the node and its parents brought up to date
@@ -103,6 +103,30 @@ inline Matrix01343890 inverse(const Matrix01343890 &matrix)
         result.rows[3][3] = 1.0f;
     }
     return result;
+}
+
+void FUN_013435f0(Quaternion *out, const Matrix01343890 *matrix); /* derived name */
+
+/* derived name: the length of a row's first three lanes */
+static inline float lengthOf(const Float4A &row)
+{
+    return sqrtf(row.x * row.x + row.y * row.y + row.z * row.z);
+}
+
+/* derived name: a node's position, rotation and scale made again from a
+ * transform: the fourth row, the quaternion of the rotation and the three
+ * rows' lengths. In line at three sites (0xc562ec, 0xc58cd8, 0xc58e70); its
+ * rotation lies in FUN_00c55dd0's frame before that function's own
+ * temporary ([rsp+0x50] at 0xc55ff5, [rsp+0x48] at 0xc55e90), where the
+ * inliner puts a callee's locals */
+static inline void setTransform(Object016b85e0 *node, const Matrix01343890 &transform)
+{
+    node->position = transform.position();
+    Quaternion rotation;
+    FUN_013435f0(&rotation, &transform);
+    node->rotation = Float4A(rotation.x, rotation.y, rotation.z, rotation.w);
+    node->scale = Float4A(lengthOf(transform.rows[0]), lengthOf(transform.rows[1]),
+                          lengthOf(transform.rows[2]), 1.0f);
 }
 
 void FUN_00c59ef0(Object016b85e0 *node);

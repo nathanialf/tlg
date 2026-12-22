@@ -279,7 +279,7 @@ uu94irFOGpA K L func sceNgs2VoiceControl
 QwOO7vegnV8 L M func ?
 TywrFKCoLGY L M func sceSaveDataInitialize3
 cduy9v4YmT4 L M func ?
-oQySEUfgXRA L M func ?
+oQySEUfgXRA L M func sceSaveDataSetupSaveDataMemory2
 wiT9jeC7xPw L M func sceSaveDataSyncSaveDataMemory
 yKDy8S5yLA0 L M func sceSaveDataTerminate
 CdWp0oHWGr0 M N func sceUserServiceGetInitialUser
@@ -488,7 +488,7 @@ uodLYyUip20 V V func fclose
 viiwFMaNamA V V func strstr
 wLlFkwG9UcQ V V func time
 weDug8QD-lE V V func atanf
-xEszJVGpybs V V func ?
+xEszJVGpybs V V func sprintf_s
 xeYO4u7uyJ0 V V func fopen
 z+P+xCnWLBk V V func _ZdlPv
 zlfEH8FmyUA V V func _Stoul

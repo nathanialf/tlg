@@ -1,4 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_matrix01343890.h"
 #include "tlg_game_object00774560.h"
 #include "tlg_game_object00774760.h"
 #include "tlg_game_quaternion.h"
@@ -6,13 +7,8 @@
 #include "tlg_math.h"
 #include "tlg_types.h"
 
-/* derived names: a 4x4 matrix whose rows are the axes, as leaf_013435f0.cpp's */
-struct Matrix44 { /* derived name */
-    Float4A rows[4];
-};
-
 /* the quaternion of a 4x4 matrix's rotation (leaf_013435f0.cpp) */
-void FUN_013435f0(Quaternion *out, const Matrix44 *matrix); /* derived name */
+void FUN_013435f0(Quaternion *out, const Matrix01343890 *matrix); /* derived name */
 
 static const float EPSILON = 1e-5f; /* derived name */
 
@@ -45,7 +41,7 @@ void FUN_0077bec0(Object00774760 *self, const Start00774760 *start) /* derived n
     const float lengthSquared = side.x * side.x + side.y * side.y + side.z * side.z;
     const float scale =
         lengthSquared - EPSILON * EPSILON > 0.0f ? 1.0f / sqrtf(lengthSquared) : 0.0f;
-    Matrix44 matrix;
+    Matrix01343890 matrix;
     matrix.rows[0] = Float4A(side.x * scale, side.y * scale, side.z * scale, 0.0f);
     matrix.rows[1] = Float4A(0.0f, 1.0f, 0.0f, 0.0f);
     matrix.rows[2] = Float4A(direction);

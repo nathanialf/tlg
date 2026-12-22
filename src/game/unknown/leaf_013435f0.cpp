@@ -3,16 +3,13 @@
 #include "tlg_libc.h"
 #include "tlg_math.h"
 #include "tlg_game_quaternion.h"
-
-struct Matrix44 { /* derived name */
-    Float4A rows[4];
-};
+#include "tlg_game_matrix01343890.h"
 
 /* derived names: the quaternion of the rotation in a 4x4 float matrix, from
  * the trace plus one when that exceeds 1e-5, otherwise from the largest
  * diagonal entry, built in a local and stored once */
 // NONMATCHING: the third case's multiplier lanes sit in other registers, so its tail (insert, vmulps, store, ret) is duplicated instead of joining the others' (125 instructions, 128 here)
-void FUN_01343600(Quaternion *out, const Matrix44 *matrix) /* derived name */
+void FUN_01343600(Quaternion *out, const Matrix01343890 *matrix) /* derived name */
 {
     const Float4A *m = matrix->rows;
     Quaternion q;
@@ -53,7 +50,7 @@ void FUN_01343600(Quaternion *out, const Matrix44 *matrix) /* derived name */
  * quaternion of the rotation in a 4x4 float matrix (the trace from +0x0, +0x14
  * and +0x28) as a 16-byte store at its first argument. Called directly from 41
  * sites; no value returned. */
-NOINLINE void FUN_013435f0(Quaternion *out, const Matrix44 *matrix) /* derived name */
+NOINLINE void FUN_013435f0(Quaternion *out, const Matrix01343890 *matrix) /* derived name */
 {
     FUN_01343600(out, matrix);
 }

@@ -9,6 +9,7 @@
 #include "tlg_math.h"
 #include "tlg_game_array01343a80.h"
 #include "tlg_game_creation.h"
+#include "tlg_game_matrix01343890.h"
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object016b9108.h"
@@ -40,19 +41,6 @@
  * tlg_game_array01343a80.h (0x18 bytes each): the constructor stores each
  * one's block and count and capacity zero, the calling thread's heap index
  * and the free lock (0xc55320). */
-/* derived name: a row of the node's matrices, four floats as plain data
- * aligned 16, with no constructor: the constructor copies each row from a
- * constant (the identity's), and a copy from a constant initialiser is one
- * 16-byte load of a merged read-only constant (0x15573a0, 0x1557390,
- * 0x15573b0, 0x15573c0: `vmovaps` loads at 0xc553e8, 0xc5548c, 0xc5547c,
- * 0xc553f0, the same four in FUN_00c1e120), where four floats or a vector
- * constant would make the first a `vmovss` */
-struct alignas(16) Row016b85e0 { /* derived name */
-    float x;
-    float y;
-    float z;
-    float w;
-};
 
 /* derived name: the world scale's vector, one in x, y and z and the shared
  * one (FLOAT_ONE) in w: the three floats stored with their neighbours (the
@@ -268,15 +256,12 @@ class Object016b85e0 : public Object016b9108 /* derived name */
         }
     }
 
-    /* +0x70: four rows, the identity from the constructor (0xc554bd); the
-     * first not traced */
-    Row016b85e0 unknown70;
-    Row016b85e0 unknown80;
-    Row016b85e0 unknown90;
-    Row016b85e0 unknowna0;
+    /* +0x70: the node's own transform, the identity from the constructor
+     * (0xc554bd), read whole by FUN_0082abe0 (0x82ae0b, 0x82b1c1) */
+    Matrix01343890 localMatrix; /* derived name */
     /* +0xb0: a 4x4 transform, rows of x, y, z and the translation, that
      * slot 45 of Object016aed28 takes a point through (FUN_0083ff30) */
-    Row016b85e0 transformB0[4];
+    Matrix01343890 worldMatrix;   /* derived name */
     Float4A position;             /* +0xf0 (derived name) */
     Float4A scale;                /* +0x100: registered "scale", a vector; not traced */
     Float4A rotation;             /* +0x110 (derived name) */

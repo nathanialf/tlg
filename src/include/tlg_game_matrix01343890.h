@@ -5,11 +5,93 @@
 #ifndef TLG_GAME_MATRIX01343890_H
 #define TLG_GAME_MATRIX01343890_H
 
+#include "tlg_libc.h"
 #include "tlg_math.h"
 
+/* derived name: a row of the node's matrices, four floats as plain data
+ * aligned 16, with no constructor: the constructor copies each row from a
+ * constant (the identity's), and a copy from a constant initialiser is one
+ * 16-byte load of a merged read-only constant (0x15573a0, 0x1557390,
+ * 0x15573b0, 0x15573c0: `vmovaps` loads at 0xc553e8, 0xc5548c, 0xc5547c,
+ * 0xc553f0, the same four in FUN_00c1e120), where four floats or a vector
+ * constant would make the first a `vmovss` */
+struct alignas(16) Row016b85e0 { /* derived name */
+    float x;
+    float y;
+    float z;
+    float w;
+};
+
 struct Matrix01343890 { /* derived name */
+
+    Matrix01343890() {}
+
+    /* copied float by float: two 32-byte moves, each stored before the next
+     * is read (0x82b1c1 to 0x82b1de) */
+    Matrix01343890(const Matrix01343890 &o)
+    {
+        for (int i = 0; i < 4; ++i)
+            for (int j = 0; j < 4; ++j)
+                rows[i][j] = o.rows[i][j];
+    }
+
+    /* from its sixteen floats, row by row: a product's sixteen sums are all
+     * made before the first is stored (0xc55fec to 0xc562e3 reads each of
+     * b's floats once; the same run at 0xc58a04, 0xc593cb, 0x1333d8e and
+     * 0x82ae0b) */
+    Matrix01343890(float m00, float m01, float m02, float m03, float m10, float m11, float m12,
+                   float m13, float m20, float m21, float m22, float m23, float m30, float m31,
+                   float m32, float m33)
+    {
+        rows[0].set(m00, m01, m02, m03);
+        rows[1].set(m10, m11, m12, m13);
+        rows[2].set(m20, m21, m22, m23);
+        rows[3].set(m30, m31, m32, m33);
+    }
+
+    /* the position, the fourth row, its floats read by subscript: from a
+     * matrix given by address they are one unaligned load (`vmovups` at
+     * 0xc58e70), from a product just made its sums (0xc562ec, 0xc596b3) */
+    Float4A position() const /* derived name */
+    {
+        return Float4A(rows[3][0], rows[3][1], rows[3][2], rows[3][3]);
+    }
+
+    /* a row copied whole from a constant (the identity's, 0xc553e8) */
+    void setRow(int index, const Row016b85e0 &row) /* derived name */
+    {
+        memcpy(&rows[index], &row, sizeof(row));
+    }
+
     Float4A rows[4];
 };
+
+/* the product a * b: each row of a carried through b. Local to its unit: in
+ * line before the unit's vectoriser at 0xc55fec and 0xc593cb (the position
+ * read after each is its sums: `vmovss; vextractps` at 0xc562f2, 0xc596b9),
+ * and nowhere a function of its own */
+static inline Matrix01343890 operator*(const Matrix01343890 &a, const Matrix01343890 &b)
+{
+    const Float4A *m = a.rows;
+    const Float4A *n = b.rows;
+    return Matrix01343890(
+        m[0][0] * n[0][0] + m[0][1] * n[1][0] + m[0][2] * n[2][0] + m[0][3] * n[3][0],
+        m[0][0] * n[0][1] + m[0][1] * n[1][1] + m[0][2] * n[2][1] + m[0][3] * n[3][1],
+        m[0][0] * n[0][2] + m[0][1] * n[1][2] + m[0][2] * n[2][2] + m[0][3] * n[3][2],
+        m[0][0] * n[0][3] + m[0][1] * n[1][3] + m[0][2] * n[2][3] + m[0][3] * n[3][3],
+        m[1][0] * n[0][0] + m[1][1] * n[1][0] + m[1][2] * n[2][0] + m[1][3] * n[3][0],
+        m[1][0] * n[0][1] + m[1][1] * n[1][1] + m[1][2] * n[2][1] + m[1][3] * n[3][1],
+        m[1][0] * n[0][2] + m[1][1] * n[1][2] + m[1][2] * n[2][2] + m[1][3] * n[3][2],
+        m[1][0] * n[0][3] + m[1][1] * n[1][3] + m[1][2] * n[2][3] + m[1][3] * n[3][3],
+        m[2][0] * n[0][0] + m[2][1] * n[1][0] + m[2][2] * n[2][0] + m[2][3] * n[3][0],
+        m[2][0] * n[0][1] + m[2][1] * n[1][1] + m[2][2] * n[2][1] + m[2][3] * n[3][1],
+        m[2][0] * n[0][2] + m[2][1] * n[1][2] + m[2][2] * n[2][2] + m[2][3] * n[3][2],
+        m[2][0] * n[0][3] + m[2][1] * n[1][3] + m[2][2] * n[2][3] + m[2][3] * n[3][3],
+        m[3][0] * n[0][0] + m[3][1] * n[1][0] + m[3][2] * n[2][0] + m[3][3] * n[3][0],
+        m[3][0] * n[0][1] + m[3][1] * n[1][1] + m[3][2] * n[2][1] + m[3][3] * n[3][1],
+        m[3][0] * n[0][2] + m[3][1] * n[1][2] + m[3][2] * n[2][2] + m[3][3] * n[3][2],
+        m[3][0] * n[0][3] + m[3][1] * n[1][3] + m[3][2] * n[2][3] + m[3][3] * n[3][3]);
+}
 
 /* derived name: the rotation of the quaternion q (normalized by its squared
  * length) with the position as the fourth row (44 call sites). */

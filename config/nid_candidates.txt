@@ -78,6 +78,7 @@ snprintf
 vsprintf
 vsnprintf
 vsprintf_s
+sprintf_s
 printf
 vprintf
 fprintf
@@ -583,6 +584,7 @@ sceSaveDataGetMountInfo
 sceSaveDataSetupSaveDataMemory
 sceSaveDataSetSaveDataMemory
 sceSaveDataGetSaveDataMemory
+sceSaveDataSetupSaveDataMemory2
 sceSaveDataSyncSaveDataMemory
 sceSaveDataGetProgress
 sceSaveDataCheckBackupData

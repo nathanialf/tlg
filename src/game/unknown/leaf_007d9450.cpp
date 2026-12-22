@@ -184,19 +184,28 @@ void Object016ae020::update(float time)
             if (redhot->anchor) {
                 const Object016b85e0 *node = redhot->anchor->node.get();
                 const Float4A &point = redhot->anchor->position;
-                const float x = node->unknown70.x * point.x + node->unknown80.x * point.y +
-                                node->unknown90.x * point.z + node->unknowna0.x;
-                const float y = node->unknown70.y * point.x + node->unknown80.y * point.y +
-                                node->unknown90.y * point.z + node->unknowna0.y;
-                const float z = node->unknown70.z * point.x + node->unknown80.z * point.y +
-                                node->unknown90.z * point.z + node->unknowna0.z;
+                const float x = node->localMatrix.rows[0].x * point.x +
+                                node->localMatrix.rows[1].x * point.y +
+                                node->localMatrix.rows[2].x * point.z + node->localMatrix.rows[3].x;
+                const float y = node->localMatrix.rows[0].y * point.x +
+                                node->localMatrix.rows[1].y * point.y +
+                                node->localMatrix.rows[2].y * point.z + node->localMatrix.rows[3].y;
+                const float z = node->localMatrix.rows[0].z * point.x +
+                                node->localMatrix.rows[1].z * point.y +
+                                node->localMatrix.rows[2].z * point.z + node->localMatrix.rows[3].z;
                 const Float4A &normal = redhot->anchor->normal;
-                const float nx = node->unknown70.x * normal.x + node->unknown80.x * normal.y +
-                                 node->unknown90.x * normal.z + node->unknowna0.x;
-                const float ny = node->unknown70.y * normal.x + node->unknown80.y * normal.y +
-                                 node->unknown90.y * normal.z + node->unknowna0.y;
-                const float nz = node->unknown70.z * normal.x + node->unknown80.z * normal.y +
-                                 node->unknown90.z * normal.z + node->unknowna0.z;
+                const float nx = node->localMatrix.rows[0].x * normal.x +
+                                 node->localMatrix.rows[1].x * normal.y +
+                                 node->localMatrix.rows[2].x * normal.z +
+                                 node->localMatrix.rows[3].x;
+                const float ny = node->localMatrix.rows[0].y * normal.x +
+                                 node->localMatrix.rows[1].y * normal.y +
+                                 node->localMatrix.rows[2].y * normal.z +
+                                 node->localMatrix.rows[3].y;
+                const float nz = node->localMatrix.rows[0].z * normal.x +
+                                 node->localMatrix.rows[1].z * normal.y +
+                                 node->localMatrix.rows[2].z * normal.z +
+                                 node->localMatrix.rows[3].z;
                 redhot->position.x = x;
                 redhot->position.y = y;
                 redhot->position.z = z;

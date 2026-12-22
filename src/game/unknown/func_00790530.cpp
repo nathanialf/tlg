@@ -1,4 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_matrix01343890.h"
 #include "tlg_game_name.h"
 #include "tlg_math.h"
 #include "tlg_game_vector.h"
@@ -19,20 +20,15 @@ Name D_5818340(D_15955a4, false);
 Name D_5818344(D_15955b1, false);
 Name D_5818480(D_15955b9, false);
 
-/* derived names: a 4x4 matrix whose rows are the axes, as leaf_013435f0.cpp's */
-struct Matrix44 { /* derived name */
-    Float4A rows[4];
-};
-
 /* the quaternion of a 4x4 matrix's rotation (leaf_013435f0.cpp) */
-void FUN_013435f0(Quaternion *out, const Matrix44 *matrix); /* derived name */
+void FUN_013435f0(Quaternion *out, const Matrix01343890 *matrix); /* derived name */
 
 /* derived names: the rotation whose axes are a direction (turned to the
  * side of a reference direction), the up axis, and the two crosses between:
  * the matrix's rows are the cross of the direction with the up axis, the
  * cross of the up axis with that, the up axis itself and this file's w axis */
 // NONMATCHING: 21/81 single-unit, 309 bytes against 316 (round 1194C, 1 compile: the matrix now Float4A rows, 16-byte
-// aligned as the base's frame shows; leaf_013435f0.cpp's Matrix44 the same): the base copies the up axis into the third
+// aligned as the base's frame shows; leaf_013435f0.cpp's matrix the same): the base copies the up axis into the third
 // row whole (vmovaps [rsi] to [rbp-0x40]) where this writes it lane by lane; the w axis and the result are moved as
 // qwords and dwords in the base (the result two qword loads from -0x70/-0x68); the dot product's operands in the other order
 void FUN_00790760(Float4 *out, float x, float y, float z, float referenceX, float referenceY,
@@ -46,7 +42,7 @@ void FUN_00790760(Float4 *out, float x, float y, float z, float referenceX, floa
     const float sideX = up.z * y - up.y * z;
     const float sideY = up.x * z - up.z * x;
     const float sideZ = up.y * x - up.x * y;
-    Matrix44
+    Matrix01343890
         matrix; /* 16-byte aligned in the base: rows at -0x60, the up axis copied in with vmovaps (0x790760) */
     matrix.rows[0].x = sideX;
     matrix.rows[0].y = sideY;

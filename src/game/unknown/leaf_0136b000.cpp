@@ -37,12 +37,14 @@ Float4 FUN_0136b000(Object016b8db8 *target, const Float4A &point) /* derived nam
     if (owner && owner->unknown30) {
         const Object016b85e0 *surface = owner->node;
         if (surface) {
-            const float x = point.x * surface->transformB0[0].x +
-                            point.y * surface->transformB0[1].x +
-                            point.z * surface->transformB0[2].x + surface->transformB0[3].x;
-            const float z = point.x * surface->transformB0[0].z +
-                            point.y * surface->transformB0[1].z +
-                            point.z * surface->transformB0[2].z + surface->transformB0[3].z;
+            const float x = point.x * surface->worldMatrix.rows[0].x +
+                            point.y * surface->worldMatrix.rows[1].x +
+                            point.z * surface->worldMatrix.rows[2].x +
+                            surface->worldMatrix.rows[3].x;
+            const float z = point.x * surface->worldMatrix.rows[0].z +
+                            point.y * surface->worldMatrix.rows[1].z +
+                            point.z * surface->worldMatrix.rows[2].z +
+                            surface->worldMatrix.rows[3].z;
             const Float4A found = FUN_008f0180(target, x, z);
             const Float4A &rotation = surface->unknown140;
             const Float4A turned = product(

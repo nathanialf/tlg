@@ -115,7 +115,7 @@ float Object016aed28::slot45(const Float4A &point)
     const float transparency = unknown50c;
     if (transparency <= 0.0f)
         return 0.0f;
-    const Row016b85e0 *m = transformB0;
+    const Float4A *m = worldMatrix.rows;
     const float inverse = 1.0f / (point.x * m[0].w + point.y * m[1].w + point.z * m[2].w + m[3].w);
     const Float4A local((point.x * m[0].x + point.y * m[1].x + point.z * m[2].x + m[3].x) * inverse,
                         (point.x * m[0].y + point.y * m[1].y + point.z * m[2].y + m[3].y) * inverse,
