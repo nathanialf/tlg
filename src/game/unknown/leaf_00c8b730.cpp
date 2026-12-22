@@ -41,22 +41,20 @@ struct Behaviour00c8b730 : Object016b9108 { /* derived name */
  * derived from it) and the second the name of a behaviour (a string or a
  * number), the behaviour's instance for the object is pushed (one result);
  * no result otherwise. */
-// NONMATCHING: 517 bytes as the base in a mini with func_00503fb0.cpp and func_00cbb000.cpp (round 2206E,
-// 2 compiles): every instruction, register and block the base's but two things: the name's hashed string
-// has a slot of its own in the base ([rbp-0x68], 0xc8b7f5; the frame 0x58), here the reader's ([rbp-0x50]),
-// given back when objectArgument() ends; and the result's zero is made again after the reader's call.
-// Reading: the string is a local of this function, not of nameArgument() (not compiled)
 int FUN_00c8b730(lua_State *state) /* derived name */
 {
     if (argumentCount(state) < 2)
         return 0;
-    Object016b9108 *object = objectArgument(state);
+    Object016b9108 *object = 0;
+    ArgumentReader00c8c290 reader(state);
+    FUN_00c8c290(&reader, &object);
     if (!object || !object->isKindOf(D_5938140))
         return 0;
     const HksObject *value = state->base + 1;
     if (!(value < state->top) || ((value->type & 0xf) != 3 && (value->type & 0xf) != 4))
         return 0;
-    Name name = nameArgument(state, 2);
+
+    Name name = Name(HashedString(state, 2));
     if (!name.index)
         return 0;
     Behaviour00c8b730 *behaviour = static_cast<Behaviour00c8b730 *>(D_17ac870[name.index].record18);

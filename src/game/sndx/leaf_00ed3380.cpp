@@ -137,20 +137,21 @@ static inline void copyName(char *name, const char *value) /* derived name */
     if (name)
         name[7] = 0;
     unsigned long length = 0;
-    for (; *value; ++value) {
-        name[length] = *value;
-        if (length++ == 6)
-            break;
+    if (*value) {
+        do {
+            *name++ = *value;
+            if (length++ == 6)
+                break;
+        } while (*++value);
     }
     if (length != 7)
-        name[length] = 0;
+        *name = 0;
 }
 
-// NONMATCHING: FUN_00ed3380 (40 of 81, 262 bytes against 245): the loops stay rolled as in the base (the
-// pointer step makes the latch a separate block, LoopRotate rotates and the latch is the NUL test, so the unroller
-// has no trip count) and the copy is made in both arms; left: LSR keeps the count after the step (`cmp rdx, 7`,
-// the store at -1) where the base keeps the index before it (`cmp rdi, 6` in the loop and after it, the end
-// address from `lea rdx, [rdi+1]`).
+// NONMATCHING: FUN_00ed3380 (48 of 79, 250 bytes for 245; round 2212E, 3 compiles): every block of both copies is
+// the base's. Left: the end's address, which the base makes from the count after the step (`lea rdx, [rdi+1]` at
+// the loop's head, `add rcx, rdx` at 0xed342e and 0xed346e) and the build from the count before it (`lea rcx,
+// [rcx+rdx+1]`), and the registers that follow. Lead: the end written through the name plus the count.
 /* derived name: the value of a key (the default when the list has none)
  * copied as a name of at most seven characters */
 void FUN_00ed3380(Settings00ed3380 *settings, const char *key, const char *fallback,

@@ -28,7 +28,9 @@ class Element016b8a10 : public Object016b9108
  * (three counted references from +0x40 and an array of them at +0x58, its
  * owner index at +0x68 from the constructor), and from the constructor
  * FUN_00c92020 (the factory FUN_00c91dc0's 0x80 bytes): an index and its
- * weight at +0x70 and an int at +0x78. */
+ * weight at +0x70 and an int at +0x78. The factory is the one the type
+ * registered as "Material" names (FUN_00e10cd0 at 0xe40801: 0x80 bytes,
+ * "definition" at +0x50, "textures" at +0x58, "color" at +0x70). */
 class Object016b8a10 : public Object016ba268 /* derived name */
 {
   public:
@@ -38,14 +40,20 @@ class Object016b8a10 : public Object016ba268 /* derived name */
     Object016b8a10(const Name &name);
     virtual ~Object016b8a10();
 
+    /* +0x40, +0x48: an emitter's two textures (FUN_00e86d70) */
+    Ref00503fb0<Object016b9108> held40;
+    Ref00503fb0<Object016b9108> held48;
+    Ref00503fb0<Object016b9108> definition; /* +0x50: registered, a "MaterialDefinition" */
+
   private:
-    Ref00503fb0<Object016b9108> held40; /* +0x40 */
-    Ref00503fb0<Object016b9108> held48; /* +0x48 */
-    Ref00503fb0<Object016b9108> held50; /* +0x50 */
     /* +0x58: an array of references, each released, then its block */
     Array002e2940<Ref00503fb0<Element016b8a10>> array58;
     Weight00c9ac00 weight70; /* +0x70 */
-    int unknown78;           /* +0x78: zero from the constructor */
+
+  public:
+    /* +0x78: zero from the constructor; bits 0 to 2 an emitter's blend mode
+     * (FUN_00e86d70) */
+    unsigned flags78; /* derived name */
 };
 
 #endif

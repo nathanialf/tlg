@@ -258,3 +258,7 @@ D_14f0190 src/game/unknown/func_00640dc0.cpp
 D_14f0170 src/game/unknown/func_00640dc0.cpp
 D_14effb0 src/game/unknown/func_004b3c80.cpp
 D_151f0a0 src/game/unknown/leaf_00dbca50.cpp
+D_14efa70 src/game/unknown/func_0042b390.cpp
+D_14efaa0 src/game/unknown/func_0042b390.cpp
+D_14efd90 src/game/unknown/func_004766c0.cpp
+D_14efdc0 src/game/unknown/func_004766c0.cpp

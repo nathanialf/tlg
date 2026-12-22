@@ -57,14 +57,6 @@ struct RayRequests00ea1330 { /* derived name */
  * word at +0x28 is zero), the filter info and the request's address as its
  * user data. The single query of FUN_00ea2430 (leaf_00ea2430.cpp) is the
  * same for one request. Class and method unknown. */
-// NONMATCHING: 18/249 single-unit, 1118 bytes for 1134 (round 1816D, 1 compile): every block and
-// store is the base's in its order (the reserve, the checks, the append's growth, the query's six
-// stores then the ray, filter, flags, info and user data). Left: (1) the base forms the array's
-// address once (`lea r9, [r12+0x418]` at 0xea137e, spilled around the calls) and stores and reloads
-// the block through it (0xea1411, 0xea1627, 0xea1679, 0xea16cd), where the build addresses it off
-// the object; the registers after follow (the 0x1fffffff cap then made in place, 0xea15d1);
-// (2) the reciprocal's 2.0 vector reached the GOT way in the loop (`lea rdx, [D_14b4380]` at
-// 0xea1680), leaf_00ea2430.cpp's residual (the module's stand-in is reached PC-relative and hoisted).
 void FUN_00ea1330(Object016be490 *self, const RayRequests00ea1330 *argument) /* derived name */
 {
     if (self->unknown268 == 0) {
@@ -80,24 +72,24 @@ void FUN_00ea1330(Object016be490 *self, const RayRequests00ea1330 *argument) /* 
     }
     const int flags = argument->unknown28 == 0;
     self->array418.reserve(self->array418.size() + count);
-    for (const RayRequest00ea1330 *request = argument->requests; count != 0; --count, ++request) {
+    const RayRequest00ea1330 *request = argument->requests;
+    do {
         const Float4 &from = request->from;
-        if (isNan(from.x) || isNan(from.y) || isNan(from.z) || isInf(from.x) || isInf(from.y) ||
-            isInf(from.z)) {
-            continue;
+        if (!(isNan(from.x) || isNan(from.y) || isNan(from.z) || isInf(from.x) || isInf(from.y) ||
+              isInf(from.z))) {
+            const Float4 &to = request->to;
+            if (!(isNan(to.x) || isNan(to.y) || isNan(to.z) || isInf(to.x) || isInf(to.y) ||
+                  isInf(to.z))) {
+                const int index = self->array418.size();
+                new (self->array418.append()) hknpRayCastQuery;
+                hknpRayCastQuery &query = self->array418.at(index);
+                query.ray.setEndPoints(loadXYZ_0(&from.x), loadXYZ_0(&to.x));
+                query.filter = world->modifierManager->collisionFilter;
+                query.flags = flags;
+                query.filterData.collisionFilterInfo = argument->filterInfo;
+                query.filterData.userData = reinterpret_cast<u64>(request);
+            }
         }
-        const Float4 &to = request->to;
-        if (isNan(to.x) || isNan(to.y) || isNan(to.z) || isInf(to.x) || isInf(to.y) ||
-            isInf(to.z)) {
-            continue;
-        }
-        const int index = self->array418.size();
-        new (self->array418.append()) hknpRayCastQuery;
-        hknpRayCastQuery &query = self->array418.at(index);
-        query.ray.setEndPoints(loadXYZ_0(&from.x), loadXYZ_0(&to.x));
-        query.filter = world->modifierManager->collisionFilter;
-        query.flags = flags;
-        query.filterData.collisionFilterInfo = argument->filterInfo;
-        query.filterData.userData = reinterpret_cast<u64>(request);
-    }
+        ++request;
+    } while (--count != 0);
 }

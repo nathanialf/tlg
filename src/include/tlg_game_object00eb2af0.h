@@ -10,10 +10,11 @@
 #include "tlg_game_object016b85e0.h"
 #include "tlg_game_rigidbodyext.h"
 
-/* derived name: what slots 6 and 8 of the class below are given: the index
- * of a world at +0xc */
+/* derived name: what slots 6, 7 and 8 of the class below are given: a time
+ * step and the index of a world at +0xc */
 struct Argument00eb2af0 { /* derived name */
-    u8 unknown0[0x8];
+    float deltaTime;      /* derived name; +0x0: the last argument of FUN_0005e420 (0xeb3a4b) */
+    u8 unknown4[0x4];
     int unknown8;   /* +0x8: slot 8 at 0xeb3aa0 answers 1 at once when it is set */
     unsigned index; /* +0xc */
 };
@@ -52,7 +53,9 @@ class Object00eb2af0 : public Object00cef230 /* derived name */
     virtual void slot4(); /* derived name; an empty body here, not traced */
     virtual void slot5(); /* derived name; 0xeb2de0, not traced */
     virtual int updateValid(const Argument00eb2af0 *argument);
-    virtual void slot7(); /* derived name; 0xeb2fe0, not traced */
+    /* derived name; 0xeb2fe0, not traced: 0xeb3760 hands it its own
+     * argument and tests the int it gives */
+    virtual int slot7(const Argument00eb2af0 *argument);
     virtual int isValid(const Argument00eb2af0 *argument) const;
 
     /* +0x34: the first world's body, the next ones following: the slots
@@ -76,8 +79,8 @@ class Object016be950 : public Object00eb2af0 /* derived name */
   public:
     virtual ~Object016be950();
     /* slot 4 (0xeb34d0, leaf_00eb3aa0.cpp): the body put where the node is */
-    virtual void slot4(); /* derived name */
-    virtual void slot7(); /* derived name; 0xeb3760, not traced */
+    virtual void slot4();                                        /* derived name */
+    virtual int slot7(const Argument00eb2af0 *argument);         /* derived name; 0xeb3760 */
     virtual int isValid(const Argument00eb2af0 *argument) const; /* 0xeb3aa0 */
 };
 

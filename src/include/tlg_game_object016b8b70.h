@@ -97,8 +97,14 @@ class Object016b8b70 : public Object016ba268 /* derived name */
     unsigned extStreamFlags;           /* +0xd8 */
     int twoSidedFlip;                  /* +0xdc */
     Float2 parallax;                   /* +0xe0 */
-    Float4A texTilePan;                /* +0xf0: copied whole to +0x110 (0xc99eb1) */
-    Float4A detailTilePan;             /* +0x100: copied whole to +0x120 (0xc99f1d) */
+
+  public:
+    /* +0xf0: copied whole to +0x110 (0xc99eb1); an emitter's is 1 over its
+     * keyframes and orientations, then the two (FUN_00e86d70) */
+    Float4A texTilePan;
+
+  private:
+    Float4A detailTilePan; /* +0x100: copied whole to +0x120 (0xc99f1d) */
     u8 unknown110[0x20];
     Float4A uvScrollSpeed; /* +0x130 */
     Float4A uvScrollSnap;  /* +0x140: read lane by lane (0xc99ec9 to 0xc99f35) */

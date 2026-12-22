@@ -255,3 +255,7 @@ D_16bbfa0 char* 14 src/include/tlg_hks.h
 D_16bc020 char* 16 src/include/tlg_hks.h
 D_16beb00 FxType00ecd2a0 11 src/include/tlg_sndx_fxtype00ecd2a0.h
 D_151f0a0 u8 256 src/include/tlg_types.h
+D_14efa70 float 11 src/include/tlg_types.h
+D_14efaa0 float 44 src/include/tlg_types.h
+D_14efd90 float 11 src/include/tlg_types.h
+D_14efdc0 float 44 src/include/tlg_types.h

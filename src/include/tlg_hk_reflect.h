@@ -6493,15 +6493,18 @@ inline void hkcdRay::setEndPoints(const Vec4 &start, const Vec4 &end)
 {
     Vec4 dir = _mm_blend_ps(_mm_sub_ps(end, start), D_14b2060[3], 8);
     dir = _mm_andnot_ps(_mm_cmpeq_ps(dir, _mm_setzero_ps()), dir);
+    const Vec4 equalsZero = _mm_cmpeq_ps(dir, _mm_setzero_ps());
     const Vec4 r = _mm_rcp_ps(dir);
-    const Vec4 inv = _mm_mul_ps(r, _mm_sub_ps(_mm_load_ps(D_14b4380), _mm_mul_ps(r, dir)));
+    const Vec4 product = _mm_mul_ps(r, dir);
+    const Vec4 inv = _mm_mul_ps(r, _mm_sub_ps(_mm_load_ps(D_14b4380), product));
     const __m128i sign = _mm_slli_epi32(_mm_srli_epi32(_mm_castps_si128(dir), 31), 31);
     const Vec4 signedMax =
         _mm_castsi128_ps(_mm_xor_si128(sign, _mm_castps_si128(_mm_set1_ps(HK_REAL_MAX))));
-    const Vec4 safeInv = _mm_blendv_ps(inv, signedMax, _mm_cmpeq_ps(dir, _mm_setzero_ps()));
+    const Vec4 safeInv = _mm_blendv_ps(inv, signedMax, equalsZero);
     const int signs = (_mm_movemask_ps(_mm_cmple_ps(_mm_setzero_ps(), dir)) & 7) | 0x3f000000;
+    const Vec4 inverse = _mm_insert_ps(safeInv, _mm_castsi128_ps(_mm_cvtsi32_si128(signs)), 0x30);
     direction = dir;
-    invDirection = _mm_insert_ps(safeInv, _mm_castsi128_ps(_mm_cvtsi32_si128(signs)), 0x30);
+    invDirection = inverse;
     origin = start;
 }
 
@@ -21885,6 +21888,14 @@ struct hknpClosestPointsQuery : public hknpShapeQuery /* derived name */
  * whole (0x523fe to 0x52456). */
 struct hknpShapeCastQuery : public hknpShapeQuery /* derived name */
 {
+    /* No shape, no body and no ray yet (the game's queue of shape casts
+     * makes each in place this way, 0xea4c87 to 0xea4cbe). derived name. */
+    hknpShapeCastQuery() : hknpShapeQuery(HK_NULL), body(HK_NULL)
+    {
+        accuracy = 0.001f;
+        unknown64 = 0;
+    }
+
     /* A cast of a shape from a start to an end (the linear cast wheels'
      * 0x179210): no body yet, an accuracy of 0.001 at +0x60, the ray set
      * from the end points. derived names. */

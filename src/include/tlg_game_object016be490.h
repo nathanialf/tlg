@@ -34,10 +34,14 @@ class Object016be490 : public Object016b93f8 /* derived name */
     /* +0x418: the ray queries queued for the work (FUN_00ea1330 appends
      * one for each request, 0x60 bytes, the block 16-byte aligned) */
     Array01343a80<hknpRayCastQuery> array418;
-    Array01343a80<u32> array430; /* +0x430 */
+    /* +0x430: the shape casts queued (FUN_00ea17a0 appends one for each
+     * request, 0x70 bytes, 0xea1c7a) */
+    Array01343a80<hknpShapeCastQuery> array430;
     Array01343a80<u32> array448; /* +0x448 */
-    Array01343a80<u32> array460; /* +0x460 */
-    Array01343a80<u32> array478; /* +0x478 */
+    /* +0x460: the single ray queries (FUN_00ea2430 appends one, 0xea2462) */
+    Array01343a80<hknpRayCastQuery> array460;
+    /* +0x478: the single shape casts (FUN_00ea2770 appends one, 0xea2a3d) */
+    Array01343a80<hknpShapeCastQuery> array478;
     Array01343a80<u32> array490; /* +0x490 */
 };
 

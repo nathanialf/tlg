@@ -74,6 +74,7 @@ class Object013752a0 /* derived name */
 
     int FUN_01376350() const;
     int FUN_01376380() const;
+    void setPlace(Object016b9108 *place); /* derived name: leaf_013752a0.cpp */
     void FUN_00b3d280(); /* slot 4 and slot 1 of the base at +0x38, in both vtables */
 
     /* +0x130 to +0x154: the record's ripple floats and its wait (+0x90 to

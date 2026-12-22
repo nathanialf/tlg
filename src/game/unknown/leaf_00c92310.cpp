@@ -1,12 +1,12 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_object016b8a10.h"
 
-Object016b8a10::Object016b8a10(const Name &name) : Object016ba268(name), unknown78(0)
+Object016b8a10::Object016b8a10(const Name &name) : Object016ba268(name), flags78(0)
 {
     Member05938c40_38 *defaults = D_5938c40->unknown38;
     held40.set(defaults->unknown30);
     held48.set(defaults->unknown50);
-    held50.clear();
+    definition.clear();
 }
 
 /* derived name: the complete destructor: the body is empty; the members

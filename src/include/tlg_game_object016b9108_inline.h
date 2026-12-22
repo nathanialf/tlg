@@ -816,10 +816,10 @@ class Object016d3168 : public Object016b9108 /* derived name */
 
     virtual ~Object016d3168() {}
 
-  private:
-    int numKeyframes;    /* +0x24: registered */
-    int numOrientations; /* +0x28: registered */
-    float animSpeed;     /* +0x2c: registered */
+    /* read without a sign (FUN_00e86d70, 0xe870fc) */
+    unsigned numKeyframes;    /* +0x24: registered */
+    unsigned numOrientations; /* +0x28: registered */
+    float animSpeed;          /* +0x2c: registered */
 };
 
 /* derived names: the class whose vtable is at 0x16cc228

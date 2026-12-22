@@ -8,17 +8,17 @@
 // NONMATCHING: the base reloads every one of the nine Names after the zero run (`mov eax, [rbx+0x50]; test`), the build forwards the zero to the first three (released before any atomic) and reloads from +0x5c: a loop unrolled after the last GVN in the base (the late LoopUnroll) is the lead, the source form not found
 Object016a91c8::Object016a91c8(const Name &name) : Object016b9108(name)
 {
-    unknown2c = 3.40282347e+38f;
-    unknown30 = Float4A(0.0f, 0.0f, 0.0f, 0.0f);
-    name50.release();
-    name54.release();
-    name58.release();
-    name5c.release();
-    name60.release();
-    name64.release();
-    name68.release();
-    name6c.release();
-    name70.release();
+    DeadMinSpeed = 3.40282347e+38f;
+    HitRange = Float4A(0.0f, 0.0f, 0.0f, 0.0f);
+    RangeAction[3].release();
+    RangeActionL[0].release();
+    RangeActionL[1].release();
+    RangeActionL[2].release();
+    RangeActionL[3].release();
+    RangeActionHardType[0].release();
+    RangeActionHardType[1].release();
+    RangeActionHardType[2].release();
+    RangeActionHardType[3].release();
 }
 
 /* derived name: the complete destructor: the body is empty; the members are released, last first, then the base's destructor

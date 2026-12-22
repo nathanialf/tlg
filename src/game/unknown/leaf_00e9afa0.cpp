@@ -50,14 +50,6 @@ struct RayCast00e9afa0 { /* derived name */
  * either end, the world's closest hit along the ray from the first end to
  * the second (FUN_00035d40) is kept by FUN_00ea2e80 with the world's
  * bodies. Class and method unknown. */
-// NONMATCHING: single-unit 129/233, 1153 bytes for 1156 (round 1818D, 6 compiles): every block and
-// store is the base's in its order (the hit's clear, the checks, the query made empty then given the
-// ray, the zero-length guard, the collector, the cast, the hit kept). Left: (1) the reciprocal's 2.0
-// vector reached the GOT way (`lea rdx, [D_14b4380]; vmovaps xmm6, [rdx]` at 0xe9b22d, 0xe9b240),
-// leaf_00ea2430.cpp's residual: the build reads it PC-relative into xmm4 and the vector registers of
-// the reciprocal follow; (2) the release's thread test reads the TLS block by __tls_get_addr in the
-// single unit where the base has `mov rax, fs:[0]` (0xe9b016). The guard's lane written as the
-// vector subscript was a load, insert and store (1165 bytes; cookbook 50)
 void FUN_00e9afa0(Object016be490 *self, RayCast00e9afa0 *argument) /* derived name */
 {
     argument->hit.clear();

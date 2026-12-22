@@ -23,7 +23,7 @@ class hknpShape; /* tlg_hk_reflect.h */
 
 /* derived name: what the pointer at +0xb8 of the class below points to: a
  * pointer back to such an object at +0x20 and the physics world's shape at
- * +0x28 (FUN_00eb2c90 gives it to a body); the rest is not traced */
+ * +0x28 (FUN_00eb2c90 gives it to a body, 0xea1939 to a query); the rest is not traced */
 struct Link00cf7fb0 { /* derived name */
     u8 unknown0[0x20];
     Object016b9ba0 *owner20; /* +0x20 */
@@ -41,6 +41,12 @@ class Object016b9ba0 : public Object016b9108 /* derived name */
     Object016b9ba0(const Name &name, int kind);
 
     virtual ~Object016b9ba0();
+
+    /* derived name: the link at +0xb8 (0xea1929) */
+    const Link00cf7fb0 *link() const
+    {
+        return linkb8;
+    }
 
     /* the physics world's shape (0xeb2d95 to 0xeb2d9c) */
     hknpShape *shape() const /* derived name */

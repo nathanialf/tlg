@@ -47,11 +47,15 @@ class Object016ba158 : public Object016b9108 /* derived name */
 
   private:
     u8 unknown24[0x4];
-    Ref00503fb0<Object016b9108> held28;  /* +0x28: registered "MaterialDefinition" */
-    Ref00503fb0<Object016b9108> held30;  /* +0x30: registered "MaterialDefinition" */
-    Ref00503fb0<Object016b9108> held38;  /* +0x38: registered "MaterialDefinition" */
-    void *unknown40[2];                  /* +0x40: null from the constructor; not traced */
-    Ref00503fb0<Object016b9108> held50;  /* +0x50: registered "Material" */
+    Ref00503fb0<Object016b9108> held28; /* +0x28: registered "MaterialDefinition" */
+    Ref00503fb0<Object016b9108> held30; /* +0x30: registered "MaterialDefinition" */
+    Ref00503fb0<Object016b9108> held38; /* +0x38: registered "MaterialDefinition" */
+    void *unknown40[2];                 /* +0x40: null from the constructor; not traced */
+
+  public:
+    Ref00503fb0<Object016b9108> held50; /* +0x50: registered "Material" */
+
+  private:
     int primType;                        /* +0x58: registered */
     u32 start;                           /* +0x5c: registered */
     u32 numTris;                         /* +0x60: registered */

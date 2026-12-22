@@ -1,9 +1,7 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_guide00b10ec0.h"
 #include "tlg_game_object016b4ce0.h"
-
-/* derived name: not traced */
-void FUN_00b0fbc0();
+#include "tlg_game_record01390030.h"
 
 /* derived name: whether the guide catches no object (leaf_00875da0.cpp) */
 extern bool D_58325e8;

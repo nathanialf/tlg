@@ -100,9 +100,9 @@ class Object016c9f40 : public Object00eb2af0, public Interface016c9f40 /* derive
 {
   public:
     inline virtual ~Object016c9f40();
-    virtual int hasNoBody(); /* 0xeb0290 */
-    virtual void slot4();    /* derived name; 0xeb02f0, not traced */
-    virtual void slot7();    /* derived name; 0xeb0840, not traced */
+    virtual int hasNoBody();                             /* 0xeb0290 */
+    virtual void slot4();                                /* derived name; 0xeb02f0, not traced */
+    virtual int slot7(const Argument00eb2af0 *argument); /* derived name; 0xeb0840, not traced */
     virtual int isValid(const Argument00eb2af0 *argument) const; /* 0xeb0f20 */
 
     /* the reference-counted classes' delete (freeReferencedObject: the

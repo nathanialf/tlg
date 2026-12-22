@@ -7,37 +7,35 @@
 #include "tlg_game_object016b9108.h"
 #include "tlg_math.h"
 
-/* derived names: the class whose vtable is at 0x16a91c8
+/* derived name: the class whose vtable is at 0x16a91c8
  * (config/vtables.derived.base.txt, stored by FUN_003e4660 FUN_003e4870), derived from
- * Object016b9108: its slots 2 to 4 are the base's. Its own fields
- * from +0x24 are traced only where its destructor FUN_003e4870 tears them down
- * (the Names at +0x70, +0x6c, +0x68, +0x64, +0x60, +0x5c, +0x58, +0x54, +0x50, +0x4c, +0x48, +0x44, +0x40, +0x28, +0x24); the rest are not traced. */
+ * Object016b9108: its slots 2 to 4 are the base's. Its type is registered
+ * as "HitActionParams" (FUN_002370b0 at 0x27f463, 0x80 bytes, the type's
+ * record at 0x57d23f0), and its fields' names are the registration's. */
 class Object016a91c8 : public Object016b9108 /* derived name */
 {
   public:
     Object016a91c8(const Name &name); /* FUN_003e4660 */
     virtual ~Object016a91c8();
 
-  private:
-    Name name24;     /* +0x24: released by the destructor (`mov eax, [rbx+0x24]; shl 5`) */
-    Name name28;     /* +0x28: released by the destructor (`mov eax, [rbx+0x28]; shl 5`) */
-    float unknown2c; /* +0x2c: FLT_MAX from the constructor; not traced */
-    /* +0x30: zero from the constructor, one aligned store (`vmovaps
-     * [rbx+0x30]`); not traced */
-    Float4A unknown30;
-    Name name40; /* +0x40: released by the destructor (`mov eax, [rbx+0x40]; shl 5`) */
-    Name name44; /* +0x44: released by the destructor (`mov eax, [rbx+0x44]; shl 5`) */
-    Name name48; /* +0x48: released by the destructor (`mov eax, [rbx+0x48]; shl 5`) */
-    Name name4c; /* +0x4c: released by the destructor (`mov eax, [rbx+0x4c]; shl 5`) */
-    Name name50; /* +0x50: released by the destructor (`mov eax, [rbx+0x50]; shl 5`) */
-    Name name54; /* +0x54: released by the destructor (`mov eax, [rbx+0x54]; shl 5`) */
-    Name name58; /* +0x58: released by the destructor (`mov eax, [rbx+0x58]; shl 5`) */
-    Name name5c; /* +0x5c: released by the destructor (`mov eax, [rbx+0x5c]; shl 5`) */
-    Name name60; /* +0x60: released by the destructor (`mov eax, [rbx+0x60]; shl 5`) */
-    Name name64; /* +0x64: released by the destructor (`mov eax, [rbx+0x64]; shl 5`) */
-    Name name68; /* +0x68: released by the destructor (`mov eax, [rbx+0x68]; shl 5`) */
-    Name name6c; /* +0x6c: released by the destructor (`mov eax, [rbx+0x6c]; shl 5`) */
-    Name name70; /* +0x70: released by the destructor (`mov eax, [rbx+0x70]; shl 5`) */
+    /* derived name: one of the four HitRange values set. A call on the
+     * object, as the Names' assignments are: the two lists' constructors take
+     * the object before the value in each of the four (the object in rax, the
+     * value in ecx: 0x475b55 to 0x475b8d, 0x42a951 to 0x42a98d), where an
+     * assignment to the lane takes the value first */
+    void setHitRange(int index, float value) /* derived name */
+    {
+        HitRange[index] = value;
+    }
+
+    Name Sender;                 /* +0x24 */
+    Name EquipSoldierSender;     /* +0x28 */
+    float DeadMinSpeed;          /* +0x2c: FLT_MAX from the constructor */
+    Float4A HitRange;            /* +0x30 */
+    Name ForceSamplingAssetName; /* +0x40 */
+    Name RangeAction[4];         /* +0x44 */
+    Name RangeActionL[4];        /* +0x54 */
+    Name RangeActionHardType[4]; /* +0x64 */
 };
 
 #endif
