@@ -102,8 +102,10 @@ struct Links00aabe40 : Object016b9108 { /* derived name */
     /* +0xa0: every interest object, held (FUN_00aa91f0 takes one out); its
      * count is room enough for any list's objects (FUN_00aac0d0) and at most
      * 255 are added to (0xaabb89); its lock, at +0xb4, is held around the
-     * append (0xaabba7, 0xaabd33) */
-    Array01343a80<Ref00503fb0<Object00aabe40>> objects;
+     * append (0xaabba7, 0xaabd33). The typed layer's array: its append is
+     * FUN_00ab2a90, one of the layer's instances, called at both its sites
+     * (0xaabcb3 and in FUN_00aa55a0) */
+    RefArray0134f620<Object00aabe40> objects;
     u8 unknownb8[0x30];
     int unknowne8; /* +0xe8: tested by FUN_0032f230 */
     u8 unknownec[0x34];

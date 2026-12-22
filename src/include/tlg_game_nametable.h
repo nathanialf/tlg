@@ -265,6 +265,16 @@ template <class E, size_t N> class NameTable /* derived name */
      * declares it extern and calls it. */
     template <class V> void setCopy(const Name &name, unsigned hash, V value); /* derived name */
 
+    /* the same with the name's own index for its hash: the name and the
+     * value bound first, then the index read (FUN_00aaba60: `lea rsi,
+     * [r12+0x38]` at 0xaabd2e, `lea r12, [rbx+0xc]; mov rcx, r12` at
+     * 0xaabd38, `mov edx, [rbx+0x38]` at 0xaabd46; FUN_00aace90 sets the
+     * third table of the same links so, 0xaacfe6 to 0xaacff4) */
+    template <class V> void setCopy(const Name &name, V value) /* derived name */
+    {
+        setCopy<V>(name, name.index, value);
+    }
+
     /* a new entry of a name and its hash, taken and tested as set() does
      * (null when there is none to take), put at the head of its bucket and
      * counted, its value left to the caller (FUN_00a162b0: the hash and the

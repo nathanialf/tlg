@@ -33,8 +33,8 @@ void FUN_00b48a80(Relocater00a089f0 *relocater)
     const Vector0077bac0 move =
         Vector0077bac0(node->unknown120) - Vector0077bac0(relocater->unknown70);
     relocater->bodies.lock.lock();
-    for (const Ref00503fb0<Object01343880> *body = relocater->bodies.begin(),
-                                           *last = relocater->bodies.end();
+    for (const AtomicRef0045c470<RigidBodyExt> *body = relocater->bodies.begin(),
+                                               *last = relocater->bodies.end();
          body != last; ++body) {
         if (Object016b85e0 *moved = body->get()->node) {
             const Float4A rotation = product(moved->unknown140, turn);

@@ -266,6 +266,15 @@ static inline Float4A select(const Float4A &a, const Float4A &b, VectorMask mask
                    (mask.lanes[2] == 0 ? a : b).z, (mask.lanes[3] == 0 ? a : b).w);
 }
 
+/* derived name: the same by four answers already made: b's lane where the
+ * lane's answer is true, else a's (normalized()'s two choices below) */
+static inline Float4A select(const Float4A &a, const Float4A &b,
+                             const bool (&second)[4]) /* derived name */
+{
+    return Float4A((second[0] ? b : a).x, (second[1] ? b : a).y, (second[2] ? b : a).z,
+                   (second[3] ? b : a).w);
+}
+
 /* derived name: lane by lane, a's lane where x's is under limit's, else
  * b's; each lane an lvalue of one vector or the other, read through the
  * address chosen (`cmovb` of the two addresses, then the load) */
@@ -287,22 +296,25 @@ static inline Vec4 selectLess(const Vec4 &x, const Vec4 &limit, const Vec4 &a, c
  * constant's lane or the stack vector's) and the load through it, lane 0 a
  * `vblendvps` (its address is the vector's own, so the load of the select
  * folds into a select of values); the zero vector stored after the
- * quotient's lanes. */
-template <class V> static inline Vec4 normalized(const V &v) /* derived name */
+ * quotient's lanes. The length is compared with the four limits once, before
+ * it is spread over a vector, and both choices use the answers, as
+ * normalizeRotation() does (tlg_game_fade013d2490.h): the base holds the
+ * limits of lanes 0, 1 and 2 in registers together (xmm6, xmm5 and xmm4 at
+ * 0x43c379 to 0x43c3f7, xmm4, xmm3 and xmm0 at 0x2a4f7a to 0x2a4fa6) while
+ * lane 0's divisor is chosen. The lengths and the quotient are temporaries of
+ * the two choices: FUN_002a4cd0 reads its vector's four lanes as one
+ * (0x2a4d21) and folds lane 3's divisor into the vector of divisors
+ * (0x2a4e27), and a named local's lifetime would begin between the reads. */
+template <class V> static inline Float4A normalized(const V &v) /* derived name */
 {
     const float length = sqrtf(v[0] * v[0] + v[1] * v[1] + v[2] * v[2]);
-    const Vector4 lengths(length, length, length, length);
-    const Vec4 divisor = selectLess(lengths.v, VECTOR_EPSILON.v, VECTOR_ONE.v, lengths.v);
-    const float x = v[0] / lane(divisor, 0);
-    const float y = v[1] / lane(divisor, 1);
-    const float z = v[2] / lane(divisor, 2);
-    const float w = v[3] / lane(divisor, 3);
-    Vec4 quotient;
-    lane(quotient, 0) = x;
-    lane(quotient, 1) = y;
-    lane(quotient, 2) = z;
-    lane(quotient, 3) = w;
-    return selectLess(lengths.v, VECTOR_EPSILON.v, Vector4().v, quotient);
+    bool shorter[4]; /* derived name */
+    for (int i = 0; i < 4; ++i)
+        shorter[i] = length < lane(VECTOR_EPSILON.v, i);
+    const Float4A divisor =
+        select(Float4A(length, length, length, length), VECTOR_ONE.floats(), shorter);
+    return select(Float4A(v[0] / divisor.x, v[1] / divisor.y, v[2] / divisor.z, v[3] / divisor.w),
+                  Float4A(0.0f, 0.0f, 0.0f, 0.0f), shorter);
 }
 
 #endif

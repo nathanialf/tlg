@@ -272,11 +272,34 @@ struct Object0020d4b0 {
         FUN_00208b90(this, ax, ay, az, bx, by, bz);
     }
 
+    /* from two vectors, the first a copy made before the second is computed
+     * (leaf_00208b90.cpp, the unit of the constructor it calls: the callers
+     * hold a unit's VECTOR_Z as integers while the other direction is made
+     * unit: a 64-bit load of the copy's x and y and a 32-bit one of its z at
+     * 0x43c372 and 0x43c394, and the lanes handed over from integer registers
+     * at the calls of 0x31599d, 0x74dfc8, 0xa14241 and 0xb0ab1d too. Their
+     * units did not see that the copy is read as three floats, and only the
+     * link puts this body in line; the executable keeps no copy) */
+    Object0020d4b0(const Float4A &from, const Float4A &to);
+
     Float4A rotation;
 };
 
 /* derived names: a point turned by a rotation (leaf_01343bb0.cpp) */
 void FUN_01343bb0(Float4A *out, const Float4A &point, const Float4A &q); /* derived name */
+
+/* derived name: a rotation's angles in degrees (leaf_0134ab60.cpp) */
+void FUN_0134ab60(Float4A *angles, const Float4A *rotation); /* derived name */
+
+/* derived name: the same by value: the result a temporary of the caller,
+ * which shares no stack slot with the values that are dead by then
+ * (0x43c4a4, 0x75d0c1) */
+static inline Float4A anglesOf(const Float4A &rotation) /* derived name */
+{
+    Float4A angles;
+    FUN_0134ab60(&angles, &rotation);
+    return angles;
+}
 
 /* derived name: a rotation's axis and angle in degrees (leaf_0134bb20.cpp) */
 float FUN_0134bb20(const Float4A &rotation, Float4A &axis); /* derived name */

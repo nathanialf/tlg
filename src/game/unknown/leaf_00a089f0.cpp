@@ -12,7 +12,7 @@
  * the int at +0x80 set to 1; with none the int is 0. Returns 0 (no
  * results). The C function's own name is unknown. */
 extern Type00503fb0 *D_5833b28; /* derived name: the object's type */
-extern Type00503fb0 *D_5946a58; /* derived name: the rigid body's type */
+extern Type00503fb0 *D_5946a58; /* derived name: the type of RigidBodyExt */
 
 /* the object when it is a relocater (its type D_5833b28 or one derived from it), else null: the
  * answer is a choice of the pointer handed in, made before the function is held in line
@@ -22,26 +22,16 @@ static inline Relocater00a089f0 *castRelocater(Object016b9108 *object) /* derive
     return isA(object, D_5833b28) ? static_cast<Relocater00a089f0 *>(object) : 0;
 }
 
-/* the object when it is a rigid body (its type D_5946a58 or one derived from it), else null
- * (cookbook 16862) */
-static inline Object01343880 *castBody(Object016b9108 *object) /* derived name */
-{
-    return isA(object, D_5946a58) ? static_cast<Object01343880 *>(object) : 0;
-}
-
 /* derived names: the script C function "RBRelocater_Regist" ("regist rigid
  * body."; FUN_00a07af0's registration): reads its first two arguments as
  * objects through FUN_00c8c290 and, when the first is a relocater and the
  * second of the type D_5946a58 points to, adds the second to the
- * relocater's bodies unless it is there (addUnique, a temporary counted
- * reference). Returns 0 (no results). */
-// NONMATCHING: 75/201, 723 bytes as the base in a module probe with func_00503fb0.cpp and
-// func_00c14bc0.cpp (round 1587B: the relocater's cast its own inline function, cookbook 16862: the
-// walk's flag and `cmovne` are the base's, the frame and the first 36 instructions too; before it
-// 27/200 at 720 bytes; round 1590B: the body's cast its own function called as `body ? castBody(body)
-// : 0`, 68/204 before). Left: the body's cast is a pointer phi null-tested after its walk
-// (`mov r13, r8; test r8, r8`) where the base threads the walk's two ends (found: the count raised,
-// r12b 0; not found: r13 0, r12b 1), and the relocater and body registers (r15/r8 for r8/r13).
+ * relocater's bodies unless it is there, as FUN_007267f0 enters a body in
+ * the snooper's array: one counted reference holds it over the search and
+ * the append (its null test is the release's too: found 0, not found 1 in
+ * r12b at 0xa0859e and 0xa08581), both of which take the pointer. The
+ * array's address is worked out between the cast and the reference
+ * (0xa0857d, 0xa08591). Returns 0 (no results). */
 int FUN_00a08420(lua_State *state) /* derived name */
 {
     Object016b9108 *object = 0;
@@ -52,7 +42,11 @@ int FUN_00a08420(lua_State *state) /* derived name */
     FUN_00c8c290(&second, &body);
     if (object && body && isA(object, D_5833b28) && isA(body, D_5946a58)) {
         Relocater00a089f0 *relocater = castRelocater(object);
-        relocater->bodies.addUnique(Ref00503fb0<Object01343880>(body ? castBody(body) : 0));
+        RigidBodyExt *rigidBody = static_cast<RigidBodyExt *>(kindOfInLine(body, D_5946a58));
+        Array01343a80<AtomicRef0045c470<RigidBodyExt>> &bodies = relocater->bodies;
+        const AtomicRef0045c470<RigidBodyExt> held(rigidBody);
+        if (!bodies.contains(rigidBody))
+            bodies.pushObject(rigidBody);
     }
     return 0;
 }
@@ -61,10 +55,9 @@ int FUN_00a08420(lua_State *state) /* derived name */
  * rigid body."; FUN_00a07af0's registration): the same two arguments and
  * tests, the second taken out of the relocater's bodies where it is there
  * (indexOf with a temporary counted reference, then removeAt; cookbook
- * 5896). Returns 0. */
-// NONMATCHING: FUN_00a08420's residual (the relocater's cast a pointer phi, not the base's bool
-// and cmov), 57/205, 766 bytes for 752 in the same probe; castRelocater here gave 50/209, 767
-// bytes (round 1587B, one compile).
+ * 5896). The body's cast walks its types in line (0xa0883f to 0xa0885b): a
+ * match of its own type and one of a parent both raise the count with no
+ * null test (0xa08861). Returns 0. */
 int FUN_00a08700(lua_State *state) /* derived name */
 {
     Object016b9108 *object = 0;
@@ -74,10 +67,9 @@ int FUN_00a08700(lua_State *state) /* derived name */
     ArgumentReader00c8c290 second(state, 1);
     FUN_00c8c290(&second, &body);
     if (object && body && isA(object, D_5833b28) && isA(body, D_5946a58)) {
-        Relocater00a089f0 *relocater =
-            isA(object, D_5833b28) ? static_cast<Relocater00a089f0 *>(object) : 0;
-        const int index = relocater->bodies.indexOf(Ref00503fb0<Object01343880>(
-            isA(body, D_5946a58) ? static_cast<Object01343880 *>(body) : 0));
+        Relocater00a089f0 *relocater = castRelocater(object);
+        const int index = relocater->bodies.indexOf(AtomicRef0045c470<RigidBodyExt>(
+            static_cast<RigidBodyExt *>(kindOfInLine(body, D_5946a58))));
         if (index != -1)
             relocater->bodies.removeAt(index);
     }

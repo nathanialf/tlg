@@ -633,6 +633,14 @@ template <class T> class AtomicRef0045c470 /* derived name */
         return object == other.object;
     }
 
+    /* the same against an object held by pointer (FUN_00a08420's search of
+     * the relocater's bodies: the pointer itself is compared, not the word
+     * of the reference that holds the body meanwhile) */
+    bool operator==(const T *other) const
+    {
+        return get() == other;
+    }
+
     T *get() const
     {
         return static_cast<T *>(object);

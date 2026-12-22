@@ -53,7 +53,7 @@ int Object016b2430::FUN_00a7cc90(const Float4 *point, Array01343a80<float> *righ
     if (count <= 0)
         return 0;
     const Float4A flat(point->x - unknown50.x, 0.0f, point->z - unknown50.z, point->w);
-    const Vec4 toward = normalized(flat);
+    const Float4A toward = normalized(flat);
     float best = 360.0f;
     int nearest = 0;
     for (int i = 0; i < count; ++i) {
@@ -65,9 +65,8 @@ int Object016b2430::FUN_00a7cc90(const Float4 *point, Array01343a80<float> *righ
             direction.x * direction.x + direction.y * direction.y + direction.z * direction.z;
         const float scale =
             lengthSquared - VECTOR_EPSILON_SQ_VALUE > 0.0f ? 1.0f / sqrtf(lengthSquared) : 0.0f;
-        const float cosine = (direction.x * lane(toward, 0) + direction.y * lane(toward, 1) +
-                              direction.z * lane(toward, 2)) *
-                             scale;
+        const float cosine =
+            (direction.x * toward.x + direction.y * toward.y + direction.z * toward.z) * scale;
         const float angle = acosf(cosine < -1.0f ? -1.0f : (cosine < 1.0f ? cosine : 1.0f));
         if (angle < best) {
             best = angle;

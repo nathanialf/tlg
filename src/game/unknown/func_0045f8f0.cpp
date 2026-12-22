@@ -1,6 +1,7 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_name.h"
 #include "tlg_game_findnode.h"
+#include "tlg_game_mover0059d4e0.h"
 #include "tlg_game_string01331840.h"
 #include "tlg_game_vector.h"
 
@@ -445,4 +446,30 @@ void FUN_00454c70(Object016b85e0 *node, int mode) /* derived name */
             component->flags |= 1;
         }
     }
+}
+
+/* derived name: the quarter a direction lies in as the node sees it: turned
+ * back by the node's rotation, laid flat and made of unit length, the angle
+ * from this file's VECTOR_Z about y: 0 ahead (from 315 to 45 degrees) and
+ * without a node, 1, 2 and 3 the quarters after it */
+unsigned FUN_0043c2f0(const Object016b85e0 *node, const Float4A &direction) /* derived name */
+{
+    if (!node)
+        return 0;
+    const Float4A &rotation = node->unknown140;
+    Float4A local;
+    FUN_01343bb0(&local, direction, Float4A(-rotation.x, -rotation.y, -rotation.z, rotation.w));
+    const Object0020d4b0 turn(VECTOR_Z, normalized(Float4A(local.x, 0.0f, local.z, local.w)));
+    const float heading = anglesOf(turn.rotation).y;
+    const float angle = heading < 0.0f ? heading + 360.0f : heading;
+    unsigned quarter = 0;
+    if (angle < 45.0f)
+        quarter = 0;
+    else if (angle < 135.0f)
+        quarter = 1;
+    else if (angle < 225.0f)
+        quarter = 2;
+    else if (angle < 315.0f)
+        quarter = 3;
+    return quarter;
 }
