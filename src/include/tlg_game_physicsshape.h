@@ -8,16 +8,20 @@
 #include "tlg_libc.h"
 #include "tlg_game_array.h"
 #include "tlg_game_object016b9108.h"
+#include "tlg_math.h"
 
 /* "PhysicsShape" (FUN_00cf67f0 registers it at 0xcf7df9, the type D_5946c48,
- * 0xd0 bytes): its fields from +0x40 (translation, rotation, scale and on)
- * are not traced but the one at +0xb0, registered "type": RigidBodyExt's
- * slot 7 tests it for 6 (0xcf5530). The shapes over it put their own fields
+ * 0xd0 bytes): its fields from +0x40 are not traced but the first,
+ * "translation" (FUN_00aba240 turns it by a node's rotation, 0xaba42d to
+ * 0xaba44b), and the one at +0xb0, registered "type": RigidBodyExt's slot 7
+ * tests it for 6 (0xcf5530). The shapes over it put their own fields
  * from +0xc8. */
 class PhysicsShape : public Object016b9108
 {
   public:
-    u8 unknown24[0x8c];
+    u8 unknown24[0x1c];
+    Float4A translation; /* +0x40: "translation" */
+    u8 unknown50[0x60];
     int shapeType; /* +0xb0: "type" (the root class has a `type` of its own); derived name */
     u8 unknownb4[0x14];
 };

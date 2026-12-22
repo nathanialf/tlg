@@ -12,12 +12,22 @@
 void Object016ac7c8::FUN_001af750()
 {
     PhysicsExt::FUN_001af750();
-    if (unknownc00 && namedbf8 && node) {
-        const char *name = namedbf8->name.string();
+    if (unknownc00 && Entity.get() && node) {
+        const char *name = Entity.get()->name.string();
         const char *nodeName = node->name.string();
         if (!strstr(name, nodeName)) {
             String01331840 text("%s_%s", name, nodeName);
-            FUN_00cbc2d0(D_5945a38, namedbf8, Name(text));
+            FUN_00cbc2d0(D_5945a38, Entity.get(), Name(text));
         }
     }
+}
+
+/* derived name: the node held, a reference taken while it is read. It has
+ * no address of its own: the link takes it in line at its calls in
+ * FUN_00aba240 and FUN_00403630, which test the answer once more after the
+ * reference is dropped (`test r14, r14` at 0xaba3cd and at 0x403cb2) */
+Object016b85e0 *Object016ac7c8::entity() const
+{
+    Ref00503fb0<Object016b85e0> entity(Entity);
+    return entity.get();
 }

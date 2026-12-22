@@ -67,14 +67,15 @@ struct Interest00aaadc0 {                             /* derived name */
 
 typedef NameTable<Interest00aaadc0, 64> Interests00aaadc0; /* derived name */
 
-/* also the interest system: the same pointer at +0x138 of a holder of
- * D_5829020's type goes to FUN_00aaadc0 (FUN_00aae230) and to FUN_00aaac60
- * (FUN_00aad580; Object016a9518's slot 7 hands it Object003319f0's +0x138),
- * which reads the buckets at +0x120 and the tables at +0x1988/+0x1ba8
- * through one register (0xaaac92, 0xaaad44) */
+/* also the interest system, the class registered "Ai2InterestSystem" (the
+ * type D_582a7a0, FUN_00a9fcb0, under the root class): the same pointer at
+ * +0x138 of a holder of D_5829020's type goes to FUN_00aaadc0 (FUN_00aae230)
+ * and to FUN_00aaac60 (FUN_00aad580; Object016a9518's slot 7 hands it
+ * Object003319f0's +0x138), which reads the buckets at +0x120 and the
+ * tables at +0x1988/+0x1ba8 through one register (0xaaac92, 0xaaad44) */
 class Object00aabe40; /* Ai2InterestObject, below */
 
-struct Links00aabe40 { /* derived name */
+struct Links00aabe40 : Object016b9108 { /* derived name */
 
     const Link00aabe40 *find(const Name &key) const
     {
@@ -85,7 +86,7 @@ struct Links00aabe40 { /* derived name */
         return 0;
     }
 
-    u8 unknown0[0x28];
+    u8 unknown24[0x4];
     /* +0x28 to +0x60: eight references to interest objects, each emptied when
      * its object is taken out (FUN_00aa91f0: `cmp qword [r15+0x28], r12` and
      * the exchange at 0xaa93c1, seven more after it) */
@@ -211,5 +212,10 @@ extern template void NameTable<Link00aabe40, 256>::setCopy<const Name &>(const N
  * index is `key` (FUN_00aa9b10) */
 void FUN_00aa9b10(Links00aabe40 *links, Array05943280<Object016b9108 *> *found, unsigned key,
                   int unknown, int all);
+
+/* whether something stands between a node and the interest (leaf_00aba240.cpp) */
+int FUN_00aba240(Object016b85e0 *node, const Object00aabe40 *interest);
+/* whether the interest is the one another owner aims at (leaf_00aba610.cpp) */
+int FUN_00aba610(const Object00aabe40 *interest);
 
 #endif

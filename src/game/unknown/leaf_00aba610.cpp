@@ -1,6 +1,7 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_member057c9390_8d8.h"
 #include "tlg_game_object003319f0.h"
+#include "tlg_game_object016b85e0.h"
 
 /* derived names: whether the object's item at +0x28 is the item of the
  * target of the record of the owner (an Object003319f0) at +0x10 of the
@@ -35,20 +36,15 @@ struct Object057c9390 { /* derived name */
 
 extern Object057c9390 *D_57c9390;
 
-struct Object00aba610 { /* derived name */
-    u8 unknown0[0x28];
-    Object016b9108 *unknown28; /* +0x28 */
-};
-
 int FUN_002c2580(Object003319f0 *object, const Array05943280<Name> &names,
                  const Name &name); /* derived name */
 
-int FUN_00aba610(const Object00aba610 *self) /* derived name */
+int FUN_00aba610(const Object00aabe40 *interest) /* derived name */
 {
     Member057c9390_38 *member = D_57c9390->unknown38;
     if (!member->unknown8d8)
         return 0;
-    Object016b9108 *item = self->unknown28;
+    Object016b85e0 *item = interest->node28.get();
     Object003319f0 *owner = member->unknown900->unknown10;
     Node00aba610 *node = static_cast<Node00aba610 *>(member->unknown8d8->node());
     if (!owner || !node || !FUN_002c2580(owner, node->names60, item->name))

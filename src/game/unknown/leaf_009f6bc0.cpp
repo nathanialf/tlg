@@ -1,4 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_attachingprojectileext.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object016b85e0.h"
 
@@ -29,4 +30,14 @@ int FUN_009f8a90(Object016b1a48 *, Object016b85e0 *node) /* derived name */
     if (!node->component(D_5823928) && !node->hasComponent(D_5823930))
         return 1;
     return 0;
+}
+
+AttachingProjectileExt *findAttachingProjectile(Object016b85e0 *node,
+                                                bool *attached) /* derived name */
+{
+    AttachingProjectileExt *projectile =
+        static_cast<AttachingProjectileExt *>(node->component(D_5823930));
+    if (projectile)
+        *attached = projectile->attached7c != 0;
+    return projectile;
 }

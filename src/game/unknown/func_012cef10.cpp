@@ -236,6 +236,24 @@ void Object0148c070::FUN_01408ad0()
     }
 }
 
+/* FUN_0148d930: slot 2 of Object0148c070: FUN_01408960's text
+ * (func_010c30a0.cpp) over this file's VECTOR_W */
+void Object0148c070::FUN_0148d930()
+{
+    for (unsigned i = 0; i < count; i++) {
+        Model014068b0 *model = owner->model;
+        const Frame016c1128 &frame = frames30.at(i);
+        const s64 index = indices.at(i);
+        const Float4A rotation = frame.unknown10.xyzw;
+        model->poses[index].rotation = normalizedRotation(rotation);
+        Float4A position;
+        position = frame.unknown0;
+        Pose014068b0 &target = model->poses[index];
+        target.unknown0 = position;
+        target.unknown0.w = 1.0f;
+    }
+}
+
 /* derived name: the axis of a direction's smallest lane (func_0102fcb0.cpp) */
 void FUN_013f3530(Float4 &out, const Float4 &direction); /* derived name */
 

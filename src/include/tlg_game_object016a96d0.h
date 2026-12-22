@@ -124,12 +124,20 @@ class Object016a96d0 : public Object016b2930 /* derived name */
     AtomicRef0045c470<Value016a96d0_598> held598;     /* +0x598 */
     AtomicRef0045c470<Object016b9108> held5a0;        /* +0x5a0 */
     Names0134f760 names5a8;                           /* +0x5a8 */
-    Name name620;                                     /* +0x620 */
-    Name name624;                                     /* +0x624 */
-    Array01343a80<Name> names628;                     /* +0x628 */
-    int unknown640;                                   /* +0x640 */
-    int unknown644;                                   /* +0x644 */
-    Name name648;                                     /* +0x648 */
+
+  public:
+    Name name620; /* +0x620: the key of an interest's record (FUN_00aba0f0) */
+
+  private:
+    Name name624; /* +0x624 */
+
+  public:
+    Array01343a80<Name> names628; /* +0x628: the records' names passed over (FUN_00aba0f0) */
+
+  private:
+    int unknown640; /* +0x640 */
+    int unknown644; /* +0x644 */
+    Name name648;   /* +0x648 */
 };
 
 #endif

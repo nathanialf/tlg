@@ -8,6 +8,7 @@
 #include <stddef.h>
 
 #include "tlg_game_node.h"
+#include "tlg_game_object016b85e0.h"
 
 /* the class of the type D_5823930 points to: FUN_009f6ea0 registers it
  * (FUN_00cbb0e0 at 0x9f86db: the name "AttachingProjectileExt", the parent
@@ -31,5 +32,14 @@ static_assert(offsetof(AttachingProjectileExt, flags34) == 0x34 &&
                   offsetof(AttachingProjectileExt, attached7c) == 0x7c &&
                   sizeof(AttachingProjectileExt) == 0x90,
               "AttachingProjectileExt");
+
+/* the node's component of the class, and through `attached` whether it is
+ * attached to something; `attached` is left as it was for a node without one
+ * (FUN_00aba0f0: 0xaba161 to 0xaba1c9; the same search and question in
+ * FUN_004477a0 before 0x44846e and 0x44869f, not yet written). Defined in
+ * leaf_009f6bc0.cpp, beside the class's own slot that searches a node for
+ * this type */
+AttachingProjectileExt *findAttachingProjectile(Object016b85e0 *node,
+                                                bool *attached); /* derived name */
 
 #endif

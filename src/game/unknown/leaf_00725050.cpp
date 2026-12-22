@@ -5,7 +5,7 @@
 /* derived names: sets the pair of nodes the character refers to at +0x5b48
  * and +0x5b50 and marks them set (the int at +0x5b40 becomes 1); called by
  * the script function FUN_007d6590 under the character's lock at +0xad0. */
-void FUN_00725050(Character00724ca0 *self, Object016b85e0 *first,
+void FUN_00725050(Object016ac7c8 *self, Object016b85e0 *first,
                   Object016b85e0 *second) /* derived name */
 {
     self->pairSet = 1;

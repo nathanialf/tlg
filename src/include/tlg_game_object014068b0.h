@@ -217,7 +217,7 @@ class Object0148c070 /* derived name */
     Object0148c070(int size);
     virtual void FUN_0140b680(); /* slot 0 */
     virtual void FUN_01408ad0(); /* slot 1 */
-    virtual void FUN_0148d930(); /* slot 2, not written */
+    virtual void FUN_0148d930(); /* slot 2 (func_012cef10.cpp) */
 
   protected:
     u8 unknown8[0x8];

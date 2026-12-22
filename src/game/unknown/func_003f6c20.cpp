@@ -2,6 +2,7 @@
 #include "tlg_game_component002a45c0.h"
 #include "tlg_game_gameobjectext.h"
 #include "tlg_game_name.h"
+#include "tlg_game_names057d3430.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object01388080.h"
 #include "tlg_game_object016b85e0.h"
@@ -80,4 +81,15 @@ void FUN_003f6830(Object003f6830 *self, unsigned place, const Float4A &position,
         else
             record->flags5c |= 1;
     }
+}
+
+int findListedName(const Name &name, bool *listed) /* derived name */
+{
+    for (int i = 0; i < 6; ++i) {
+        if (D_57d3430[i] == name) {
+            *listed = true;
+            return i;
+        }
+    }
+    return -1;
 }

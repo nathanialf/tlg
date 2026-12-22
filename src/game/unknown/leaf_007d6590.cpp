@@ -7,7 +7,7 @@
 extern Type00503fb0 *D_5939080; /* derived name: the node's type */
 
 void FUN_00c8c290(ArgumentReader00c8c290 *reader, Object016b9108 **object); /* derived name */
-void FUN_00725050(Character00724ca0 *self, Object016b85e0 *first,
+void FUN_00725050(Object016ac7c8 *self, Object016b85e0 *first,
                   Object016b85e0 *second); /* derived name; leaf_00725050.cpp */
 
 /* derived names: a script C function: a character and two nodes from its
@@ -22,7 +22,7 @@ int FUN_007d6590(lua_State *state) /* derived name */
     FUN_00c8c290(&reader, &object);
     if (!object || !isA(object, D_5814e08))
         return 0;
-    Character00724ca0 *character = castCharacter(object);
+    Object016ac7c8 *character = castCharacter(object);
 
     Object016b9108 *firstArgument = 0;
     ArgumentReader00c8c290 firstReader(state, 1);

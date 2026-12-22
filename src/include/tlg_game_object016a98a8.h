@@ -116,8 +116,9 @@ class Object016a98a8 : public Object016c78d0, public Record00427cc0 /* derived n
     /* slot 12 (0x429090): waits until no thread holds the lock */
     virtual void slot12(); /* derived name */
 
-  private:
-    /* +0x160: the second record, copied from the first by slots 10 and 11 */
+    /* +0x160: the second record, copied from the first by slots 10 and 11;
+     * the one the class registers, its names' first field
+     * "attachingInterestName" at +0x160 (FUN_00aba730 reads two of them) */
     Record00427cc0 record160;
 };
 

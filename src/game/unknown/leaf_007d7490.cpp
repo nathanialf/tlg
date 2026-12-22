@@ -28,6 +28,6 @@ int FUN_007d7490(lua_State *state)
     FUN_00c91140(&second, &name);
     const char *key = name.string();
     FUN_00c89360(state,
-                 (isCharacter ? static_cast<Character00724ca0 *>(object) : 0)->FUN_00724ca0(key));
+                 (isCharacter ? static_cast<Object016ac7c8 *>(object) : 0)->FUN_00724ca0(key));
     return 1;
 }

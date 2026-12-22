@@ -312,24 +312,18 @@ Object014068b0::Object014068b0(int size) : owner(0), count(size)
  * 0x16d5850 and 0x16d7c30 call first): each frame of the array at +0x30
  * given to the pose of its index, the second vector normalized as the
  * pose's rotation (this unit's VECTOR_W when it is shorter than the
- * epsilon) and the first as the pose's vector with w 1. The vector is
+ * epsilon) and the first as the pose's vector with w 1. The index is
+ * widened where it is read, before the rotation (`movsxd rsi, [rdx+rax*4]`
+ * at 0x14089b3, the lanes from 0x14089bb): a 64-bit local. The vector is
  * copied through a named local, kept in the frame (the stack guard), as
  * FUN_0145a690's position is. */
-// NONMATCHING: 79/86 at 356 bytes of 356 (round 1677E, 2 compiles; 20/87 at 372 before): the rotation
-// copied to a local BEFORE the pose's index is read (found on the link-stage IR under the code generator
-// alone, e1677/var_1408960.py: with the index's load after the four lanes' the counter's extension is
-// shifted in place and x, y take the base's xmm5, xmm4). Left: z and w in each other's register (the base
-// z in xmm2, w in xmm3): the four lanes' ranges are the same length, so the order is the allocator's
-// tie; 14 further IR orders (the lanes' load order, the squares', the products', the index among the
-// lanes) and one search run do not give it. FUN_0148d930 (func_012cef10.cpp's copy, slot 2 of
-// Object0148c070, 356 bytes) is this body with that unit's VECTOR_W and waits on it.
 void Object014068b0::FUN_01408960()
 {
     for (unsigned i = 0; i < count; i++) {
         Model014068b0 *model = owner->model;
         const Frame016c1128 &frame = frames30.at(i);
+        const s64 index = indices.at(i);
         const Float4A rotation = frame.unknown10.xyzw;
-        const int index = indices.at(i);
         model->poses[index].rotation = normalizedRotation(rotation);
         Float4A position;
         position = frame.unknown0;
