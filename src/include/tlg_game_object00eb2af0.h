@@ -19,6 +19,23 @@ struct Argument00eb2af0 { /* derived name */
     unsigned index; /* +0xc */
 };
 
+/* derived names: a node's position and rotation as Havok takes them: w 0, and
+ * unit length; given by value (each is bound to its call from a slot of its
+ * own, -0x80 and -0x90 in FUN_00eb34d0; the rotation at -0xa0 in
+ * FUN_00eb2fe0) */
+inline Vec4 havokPosition(const Object016b85e0 *node) /* derived name */
+{
+    return loadXYZ_0(&node->unknown120.x);
+}
+
+inline hkQuaternion havokRotation(const Object016b85e0 *node) /* derived name */
+{
+    hkQuaternion rotation;
+    rotation.vec = loadUnaligned4(&node->unknown140.x);
+    rotation.normalize();
+    return rotation;
+}
+
 /* derived name: a node's place as the physics takes it: its position
  * (+0x120) with w 0 and its rotation (+0x140) made a unit; by value (slot 8
  * at 0xeb3aa0 and at 0xeb0f20 keep it below every other local) */
@@ -53,8 +70,9 @@ class Object00eb2af0 : public Object00cef230 /* derived name */
     virtual void slot4(); /* derived name; an empty body here, not traced */
     virtual void slot5(); /* derived name; 0xeb2de0, not traced */
     virtual int updateValid(const Argument00eb2af0 *argument);
-    /* derived name; 0xeb2fe0, not traced: 0xeb3760 hands it its own
-     * argument and tests the int it gives */
+    /* derived name; 0xeb2fe0 (leaf_00eb2f70.cpp): the index's body put in its
+     * world or taken out of it; 0xeb3760 hands it its own argument and tests
+     * the int it gives */
     virtual int slot7(const Argument00eb2af0 *argument);
     virtual int isValid(const Argument00eb2af0 *argument) const;
 
@@ -68,6 +86,10 @@ class Object00eb2af0 : public Object00cef230 /* derived name */
      * the maker (0xea85b6). The destructor removes the first id only */
     u32 unknown38;
     bool unknown3c; /* +0x3c: the flag slot 6 stores (leaf_00eb2f70.cpp) */
+
+  private:
+    /* slot 7's work for one world, in line there (leaf_00eb2f70.cpp) */
+    inline int updateAdded(Record00eb2af0 *record, unsigned index); /* derived name */
 };
 
 /* derived names: the class whose vtable is at 0x16be950 (stored by

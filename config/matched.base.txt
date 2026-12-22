@@ -15767,3 +15767,4 @@ FUN_013a2c70 src/game/unknown/leaf_013a2c70.cpp _ZN13Table00205f60IP15Command059
 FUN_01396630 src/game/unknown/leaf_01396a10.cpp _ZN14Object016cf2609copyPosesEP18PoseTarget016cf260ii
 FUN_01395c90 src/game/unknown/leaf_01396a10.cpp _ZThn80_N14Object016cf2609copyPosesEP18PoseTarget016cf260ii
 FUN_01003810 src/game/unknown/func_01000ba0.cpp _ZL12FUN_01003810R7Float4AffffffRKS_S2_
+_ZN14Object00eb2af05slot7EPK16Argument00eb2af0 src/game/unknown/leaf_00eb2f70.cpp

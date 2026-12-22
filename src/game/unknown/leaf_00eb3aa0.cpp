@@ -2,22 +2,6 @@
 #include "tlg_game_object00eb2af0.h"
 #include "tlg_game_object016b85e0.h"
 
-/* derived names: a node's position and rotation as Havok takes them: w 0, and
- * unit length; given by value (each is bound to its call from a slot of its
- * own, -0x80 and -0x90 in FUN_00eb34d0) */
-static inline Vec4 havokPosition(const Object016b85e0 *node) /* derived name */
-{
-    return loadXYZ_0(&node->unknown120.x);
-}
-
-static inline hkQuaternion havokRotation(const Object016b85e0 *node) /* derived name */
-{
-    hkQuaternion rotation;
-    rotation.vec = loadUnaligned4(&node->unknown140.x);
-    rotation.normalize();
-    return rotation;
-}
-
 /* derived name: slot 4 of the vtable at 0x16be950: under the record's lock,
  * with the count at +0x30 zero, the first world's body put at the node's
  * position (+0x120, w 0) and orientation (+0x140, normalized) and stopped

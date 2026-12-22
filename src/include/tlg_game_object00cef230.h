@@ -17,7 +17,10 @@ class PhysicsExt;
 struct Record00eb2af0 { /* derived name */
     u8 unknown0[0x38];
     hknpWorld *world; /* +0x38: the worlds, 0x720 bytes each (slot 6 indexes them) */
-    u8 unknown40[0x30];
+    /* +0x40: each world's box, 0x20 bytes: a body outside its world's is taken
+     * out of it (0xeb30a4 to 0xeb30e0) */
+    hkAabb *bounds;
+    u8 unknown48[0x28];
     Lock059458a4 lock; /* +0x70 */
 };
 
