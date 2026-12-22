@@ -57,15 +57,6 @@ void Object016be950::slot4()
     record->lock.unlock();
 }
 
-/* derived name: a transform of a position and a rotation */
-static inline hkTransform havokTransform(const Vec4 &position, const hkQuaternion &orientation)
-{
-    hkTransform transform;
-    transform.translation = position;
-    transform.rotation.FUN_0000bd30(orientation);
-    return transform;
-}
-
 /* derived name: a record's lock held for a scope. The two arms of slot 7
  * each hold a wait loop of their own behind one first exchange (0xeb384e,
  * 0xeb3868, 0xeb3998): the lock is taken through an object of each arm */
@@ -90,10 +81,9 @@ class ScopedLock00eb3760 /* derived name */
  * argument whose int at +0x8 is set; 0 when the base's slot gives 0. Then,
  * under the record's lock, the index's body is taken to the node's position
  * and rotation: over the argument's time step (FUN_0005e420), or, with the
- * int at +0x8 set since, put there and stopped (both velocities zero); 1. */
-// NONMATCHING: 832 bytes as the base (round 2210E, 2 compiles) over the module map that gives 0x14b4360 and
-// 0x14b4390 to the library: one instruction left, `cmp edx, 0` for the int at +0x8 (0xeb3856, its load folded
-// into the compare and taken out again round the exchange's flags), here `test edx, edx`
+ * int at +0x8 set since, put there and stopped (both velocities zero); 1.
+ * The int is read again once the position and the rotation are made, before
+ * the arms' locks (0xeb384a, compared at 0xeb3856). */
 int Object016be950::slot7(const Argument00eb2af0 *argument)
 {
     if (argument->unknown8 != 0)
@@ -106,10 +96,13 @@ int Object016be950::slot7(const Argument00eb2af0 *argument)
     hknpWorld &world = record->world[index];
     const Vec4 position = havokPosition(node);
     const hkQuaternion orientation = havokRotation(node);
-    if (argument->unknown8 != 0) {
+    const bool placed = argument->unknown8 != 0;
+    hkTransform transform;
+    if (placed) {
         ScopedLock00eb3760 locked(record->lock);
         const int bodyId = bodyIds[index].value;
-        const hkTransform &transform = havokTransform(position, orientation);
+        transform.translation = position;
+        transform.rotation.FUN_0000bd30(orientation);
         FUN_0005d6b0(&world, bodyId, &transform, 0);
         world.FUN_0005dc50(bodyIds[index].value, D_14b2060[2], D_14b2060[2]);
     } else {
