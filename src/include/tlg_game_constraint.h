@@ -40,6 +40,21 @@ class ConstraintPivot : public ConstraintData
     {
     }
 
+    /* derived names: a body's point taken when one of its x, y and z is
+     * 0.0001 or more from the given one's, the object then marked (bit 0 of
+     * its flags). Defined in leaf_013af040.cpp: the base's one caller,
+     * FUN_0076c070, copies the point it hands over lane by lane as integers
+     * (`mov rcx, [0x5817760]` at 0x76c370, `vmovd` for each compare), so its
+     * unit saw a call; the link inlines both */
+    void setPivot(int index, const Float4 &point);
+
+    /* derived name: the size of a difference (0x76c38a: both subtractions
+     * and a blend on 0 < d), as Object016d1b90's */
+    static float magnitude(float d)
+    {
+        return d > 0.0f ? d : -d;
+    }
+
     u8 unknown58[0x8];
     Float4 pivots[2]; /* +0x60: "pivot0", +0x70: "pivot1" */
 };
@@ -98,6 +113,20 @@ class Constraint : public PhysicsExt
     RigidBodyExt *bodyB() const /* derived name */
     {
         return body1.get();
+    }
+
+    /* derived names: a body let go by compare-and-swap, the constraint then
+     * marked (bit 3 of its flags; FUN_0076c070 at 0x76c4d0 and 0x76c580) */
+    void clearBodyA()
+    {
+        body0.clear();
+        flags |= 8;
+    }
+
+    void clearBodyB()
+    {
+        body1.clear();
+        flags |= 8;
     }
 
     u8 unknown5c[0x4];

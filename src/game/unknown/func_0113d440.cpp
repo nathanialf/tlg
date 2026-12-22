@@ -369,23 +369,83 @@ struct Held014310d0 { /* derived name */
     Float4A rotation; /* +0x30 */
 };
 
+/* derived name: a unit's vector as the aligned four floats it is, copied
+ * whole (lanes() in tlg_game_rotation.h, for a copy lane by lane) */
+static inline const Float4A &whole(const Vector4 &v)
+{
+    return reinterpret_cast<const Float4A &>(v);
+}
+
+/* derived names: a position and a rotation, no turn at the origin from the
+ * constructor; copied whole */
+struct Pose014310d0 { /* derived name */
+
+    Pose014310d0() : position(0.0f, 0.0f, 0.0f, 0.0f)
+    {
+        rotation.xyzw = whole(VECTOR_W);
+    }
+
+    Float4A position;
+    Rotation rotation;
+};
+
+/* derived names: four axes, x, y, z and w: the unit's own vectors whole from
+ * the constructor (0x142ffaa), or copied lane by lane from the four given
+ * (0x14300bd); copied whole, 64 bytes */
+struct Axes014310d0 { /* derived name */
+
+    Axes014310d0()
+    {
+        x = whole(VECTOR_X);
+        y = whole(VECTOR_Y);
+        z = whole(VECTOR_Z);
+        w = whole(VECTOR_W);
+    }
+
+    Axes014310d0(const Vector4 &x_, const Vector4 &y_, const Vector4 &z_, const Vector4 &w_)
+        : x(x_), y(y_), z(z_), w(w_)
+    {
+    }
+
+    Float4A x;
+    Float4A y;
+    Float4A z;
+    Float4A w;
+};
+
 /* derived names: a locator (FUN_01430ae0, FUN_01430f20 ask it for its
  * parent's pose, FUN_014310d0): kind 2 follows the link at +0xd8 or takes the
  * parent of the skeleton's bone at +0xd0, from the poses at +0xe0 when
  * given; kind 1 the held object's pose or the skeleton's joint at +0xf0;
  * kind 0 no turn at the origin. The rest is not traced. */
 struct Locator014310d0 { /* derived name */
+
+    /* no turn at the origin, linked to nothing (in FUN_0142ff60 twice, and
+     * in FUN_011283b0 for its locators from +0x120 on): each member its own
+     * default first, then both frames and both sets of axes from the unit's
+     * vectors */
+    Locator014310d0()
+        : skeleton(0), bone(-1), link(0), poses(0), skeleton2(0), joint(-1), held(0), unknown100(0)
+    {
+        kind = 0;
+        pose.position = VECTOR_W;
+        localPose.position = pose.position;
+        pose.rotation.xyzw = VECTOR_W;
+        localPose.rotation = pose.rotation;
+        localAxes = Axes014310d0(VECTOR_X, VECTOR_Y, VECTOR_Z, VECTOR_W);
+        axes = localAxes;
+    }
+
     /* +0x0, +0x10: the local position and rotation taken into the
      * parent's space (FUN_01430f20 stores them at 0x1430ffe) */
-    Float4A position;
-    Rotation rotation;
+    Pose014310d0 pose;
     /* +0x20, +0x30: the position and rotation FUN_01430f20 starts from,
      * each copied whole to the link (the link read again before every
      * store, 0x143102d) */
-    Float4A localPosition;
-    Rotation localRotation;
-    u8 unknown40[0x80];
-    int kind; /* +0xc0 */
+    Pose014310d0 localPose;
+    Axes014310d0 axes;      /* +0x40 */
+    Axes014310d0 localAxes; /* +0x80 */
+    int kind;               /* +0xc0 */
     u8 unknownc4[0x4];
     FadeSkeleton013ce2d0 *skeleton; /* +0xc8 */
     int bone;                       /* +0xd0 */
@@ -396,6 +456,7 @@ struct Locator014310d0 { /* derived name */
     int joint;                       /* +0xf0 */
     u8 unknownf4[0x4];
     const Held014310d0 *held; /* +0xf8 */
+    u64 unknown100;           /* +0x100 */
 
     /* derived name: a locator of kind 2 hands both its frames to its link,
      * or its local frame to the poses at its bone; then FUN_014303e0. The
@@ -455,12 +516,12 @@ inline void Locator014310d0::handDown()
 {
     if (kind == 2) {
         if (link) {
-            link->localPosition = localPosition;
-            link->localRotation = localRotation;
-            link->position = position;
-            link->rotation = rotation;
+            link->localPose.position = localPose.position;
+            link->localPose.rotation = localPose.rotation;
+            link->pose.position = pose.position;
+            link->pose.rotation = pose.rotation;
         } else if (poses) {
-            poses[bone] = Frame016c1128(localPosition, localRotation.xyzw);
+            poses[bone] = Frame016c1128(localPose.position, localPose.rotation.xyzw);
         }
     }
     FUN_014303e0(this);
@@ -521,10 +582,10 @@ void FUN_01430ae0(Locator014310d0 *self) /* derived name */
 {
     Frame016c1128 parent;
     FUN_014310d0(self, &parent);
-    Frame016c1128 frame(self->position, self->rotation.xyzw);
+    Frame016c1128 frame(self->pose.position, self->pose.rotation.xyzw);
     fromParentSpace(frame, parent);
-    self->localPosition = frame.unknown0;
-    self->localRotation = frame.unknown10;
+    self->localPose.position = frame.unknown0;
+    self->localPose.rotation = frame.unknown10;
     self->handDown();
 }
 
@@ -537,10 +598,10 @@ void FUN_01430f20(Locator014310d0 *self) /* derived name */
 {
     Frame016c1128 parent;
     FUN_014310d0(self, &parent);
-    const Frame016c1128 frame =
-        toParentSpace(Frame016c1128(self->localPosition, self->localRotation.xyzw), parent);
-    self->position = frame.unknown0;
-    self->rotation = frame.unknown10;
+    const Frame016c1128 frame = toParentSpace(
+        Frame016c1128(self->localPose.position, self->localPose.rotation.xyzw), parent);
+    self->pose.position = frame.unknown0;
+    self->pose.rotation = frame.unknown10;
     self->handDown();
 }
 
@@ -698,11 +759,11 @@ void FUN_0113e6e0(Locator014310d0 *locator, FadeSkeleton013ce2d0 *skeleton, int 
         FUN_013ce2d0(skeleton, &frame.unknown0, bone, skeleton->poses);
         FUN_013ce660(skeleton, &frame.unknown10, bone, skeleton->poses);
     }
-    locator->localPosition = frame.unknown0;
-    locator->localRotation = frame.unknown10;
+    locator->localPose.position = frame.unknown0;
+    locator->localPose.rotation = frame.unknown10;
     const Frame016c1128 pose = toParentSpace(frame, parent);
-    locator->position = pose.unknown0;
-    locator->rotation = pose.unknown10;
+    locator->pose.position = pose.unknown0;
+    locator->pose.rotation = pose.unknown10;
 }
 
 /* derived names: a vector turned from one direction toward another by the
@@ -998,4 +1059,27 @@ void Object016d5d70::FUN_0142e6c0()
     layKey(2);
     layKey(3);
     layKey(4);
+}
+
+/* derived names: what a locator is held in at +0x10 (the first of the
+ * objects FUN_011283b0, FUN_011290c0 and FUN_01129620 build, each from this
+ * constructor, and the one at +0x1170 of FUN_01129d60's); the 0x10 bytes
+ * before it are not set here */
+struct Place0142ff60 { /* derived name */
+    Place0142ff60();
+
+    u8 unknown0[0x10];
+    Locator014310d0 locator; /* +0x10 */
+};
+
+/* FUN_0142ff60: the locator made, then made anew (0x14301a7 on) */
+// NONMATCHING: 213 of 214 instructions, size equal (round 2148C, three compiles): the store of the
+// kind (0x143005b) is one place early, before the 16-byte zero store at +0x108: MemCpyOpt's scan for
+// zero stores goes on through `kind = 0` and puts the memset of the held object and the word after it.
+// Lead, not compiled: the base's memset is there before the kind is stored, so from a constructor of
+// its own: {skeleton, bone, link, poses} and {skeleton2, joint, held, unknown100} are two records of
+// one shape (a pointer, -1, two nulls).
+Place0142ff60::Place0142ff60()
+{
+    locator = Locator014310d0();
 }

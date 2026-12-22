@@ -262,9 +262,21 @@ struct State00774760 : public Object016b9108 { /* derived name */
         }
     }
 
+    /* derived name: a float with the flag bit 1, set when it differs by
+     * more than 0.0001 (FUN_0076c070 at 0x76c29f) */
+    void setUnknownb8(float value)
+    {
+        if (fabsf(unknownb8 - value) > 0.0001f) {
+            unknownb8 = value;
+            flags |= 2;
+        }
+    }
+
     u8 unknown24[0x3c];
     int unknown60; /* +0x60 */
     int unknown64; /* +0x64 */
+    u8 unknown68[0x50];
+    float unknownb8; /* +0xb8 */
 };
 
 /* derived names: what the pointer at +0x68 of the class below holds: a
@@ -319,14 +331,23 @@ struct Body0077bac0 { /* derived name */
 
     u8 unknown0[0xd0];
     float unknownd0; /* +0xd0: a scale, by slot 21's use (FUN_00774b50) */
-    u8 unknownd4[0xa34];
+    u8 unknownd4[0x58c];
+    /* +0x660: a reference emptied by compare-and-swap (FUN_0076c070) */
+    AtomicRef0045c470<Object016b9108> held660;
+    u8 unknown668[0x4a0];
     int unknownb08; /* +0xb08: masked by Object016accb0's int at +0x168 in its slot 7 */
-    u8 unknownb0c[0x84];
+    /* +0xb0c: the state's at +0x64 (the overrides of slot 6 in
+     * func_00775420.cpp); Object016acbe8's slot 7 hands it over with bit 31
+     * set (0x76aad2), its slot 9 without it */
+    int unknownb0c;
+    u8 unknownb10[0x80];
     Float4A rotation; /* +0xb90 */
     /* +0xba0: a point; slot 14 moves its x, y and z (follow(), the w left
      * as it is), FUN_0079d4a0 sets it whole from +0x13c0, one aligned copy */
     Float4A position;
-    u8 unknownbb0[0x50];
+    u8 unknownbb0[0x44];
+    float unknownbf4; /* +0xbf4: the state's at +0xb8 (FUN_0076c070) */
+    u8 unknownbf8[0x8];
     State00774760 *unknownc00; /* +0xc00 */
     u8 unknownc08[0x728];
     int unknown1330; /* +0x1330: while it is not zero slot 14 leaves the body where it put it back (FUN_0079d4a0) */
@@ -430,6 +451,8 @@ struct Body0077bac0 { /* derived name */
      * set from Object016ac990's at +0x110 and +0x118 by its slot 17 */
     AtomicRef0045c470<Object016b85e0> unknown62e0;
     AtomicRef0045c470<Object016b85e0> unknown62e8;
+    u8 unknown62f0[0x14];
+    Name name6304; /* +0x6304: emptied by FUN_0076c070 */
 };
 
 /* derived names: a member of a pose's group: a Name at +0x34; the rest is

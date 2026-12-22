@@ -16,16 +16,43 @@ struct Entry008e3780 {
     Ref00503fb0<Object016b9108> object; /* +0x8 */
 };
 
+/* derived names: the locked array of entries. Its append is FUN_008e3780
+ * (tlg_game_array.h's push), called from 4 sites in 2 functions
+ * (FUN_008e1020, FUN_008ee0f0) and never in line there (0x8e1144, 0x8e11b1,
+ * 0x8ee241, 0x8ee2ae), where this build would inline it (D106; as
+ * tlg_game_array01343a80.h's RefArray0134f620::push). Its body is seen by
+ * both callers' units: each knows that the append leaves its entry alone
+ * and keeps the entry's object in a register across the call (`cmp dword
+ * [rbx], 0xdeadc0de` at 0x8ee24e, the count's address formed before the
+ * call at 0x8ee234) */
+class Entries008e3780 : public Array01343a80<Entry008e3780> /* derived name */
+{
+  public:
+    void push(const Entry008e3780 &entry);
+};
+
+NOINLINE inline void Entries008e3780::push(const Entry008e3780 &entry)
+{
+    Array01343a80<Entry008e3780>::push(entry);
+}
+
 /* derived names: the record at +0x80 of the object at 0x57c9390, as far as
  * Object016b0468's slot 7 reads it: the locked array of entries at +0x250
  * (its lock at +0x264, 0x8ee13d) */
 struct Manager008e1020 { /* derived name */
     u8 unknown0[0x250];
-    Array01343a80<Entry008e3780> entries250; /* +0x250 */
-};
+    Entries008e3780 entries250; /* +0x250 */
 
-/* FUN_008e3780 (leaf_008e3780.cpp): a copy of an entry appended */
-void FUN_008e3780(Array05943280<Entry008e3780> *array,
-                  const Entry008e3780 &entry); /* derived name */
+    /* an object appended to the entries with the value 1 under the array's
+     * lock (0x8ee135 to 0x8ee2c4 in FUN_008ee0f0, its one caller, which
+     * holds it in line): the counterpart of FUN_008e1020, which appends it
+     * with 0 */
+    void registerEntry(Object016b9108 *object) /* derived name */
+    {
+        entries250.lock.lock();
+        entries250.push(Entry008e3780{1, Ref00503fb0<Object016b9108>(object)});
+        entries250.lock.unlock();
+    }
+};
 
 #endif

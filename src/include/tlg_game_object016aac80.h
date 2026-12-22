@@ -91,9 +91,4 @@ class Object016aac80 : public Object016b85e0, public Base016d2068 /* derived nam
 
 extern Type00503fb0 *D_57da148; /* derived name: the type of Object016aac80 */
 
-/* appends a reference to the array (the growth is tlg_game_array.h's); slot 8
- * appends the object itself under the array's lock (0x506e00) */
-void FUN_004f38b0(Array05943280<Ref00503fb0<Object016aac80>> *array,
-                  const Ref00503fb0<Object016aac80> &value); /* derived name */
-
 #endif

@@ -9,3 +9,16 @@
  * by FUN_00e903d0), slot 1 (0x13af050) the deleting destructor calling
  * 0xccfd00 before operator delete. One body for the 4 vtables. */
 Object016d1a08::~Object016d1a08() {}
+
+void ConstraintPivot::setPivot(int index, const Float4 &point)
+{
+    Float4 &pivot = pivots[index];
+    if (magnitude(pivot.x - point.x) >= 0.0001f || magnitude(pivot.y - point.y) >= 0.0001f ||
+        magnitude(pivot.z - point.z) >= 0.0001f) {
+        pivot.x = point.x;
+        pivot.y = point.y;
+        pivot.z = point.z;
+        pivot.w = point.w;
+        flags |= 1;
+    }
+}

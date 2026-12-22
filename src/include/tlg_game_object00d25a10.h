@@ -5,12 +5,46 @@
 #define TLG_GAME_OBJECT00D25A10_H
 
 #include "tlg_types.h"
+#include "tlg_game_array01343a80.h"
 #include "tlg_game_node.h"
+#include "tlg_game_object016b9108.h"
+#include "tlg_math.h"
+
+/* derived names: one of the frame's 64 blocks, 0xa60 bytes (its constructor
+ * and its destructor called on +0x5d0 and each 0xa60 bytes from there, last
+ * to first by the destructor). Neither is written */
+class alignas(16) Object00d24b20 /* derived name */
+{
+  public:
+    Object00d24b20();  /* 0xd24b20 */
+    ~Object00d24b20(); /* 0x13b5a10 */
+
+  private:
+    u8 unknown0[0xa60];
+};
+
+/* derived names: the counted objects the frame's four arrays refer to: the
+ * frame's destructor holds the arrays' destructors in line, where an array of
+ * Object016b9108 calls 0x134f620 */
+class Item00d25a10a : public Object016b9108 /* derived name */
+{
+};
+
+class Item00d25a10b : public Object016b9108 /* derived name */
+{
+};
+
+class Item00d25a10c : public Object016b9108 /* derived name */
+{
+};
+
+class Item00d25a10d : public Object016b9108 /* derived name */
+{
+};
 
 /* derived names: the object of 0x31f00 bytes Object016cb648 makes and holds
  * at +0x28, and each of the views the object at 0x5938c40 turns between
- * (FUN_013a68e0): its constructor 0xd25a10 builds its members in place (a
- * call to 0xd24b20 for each of the blocks from +0x5d0, 0xa60 bytes apart);
+ * (FUN_013a68e0): its constructor 0xd25a10 builds its members in place;
  * FUN_00d273a0 is handed it with 0x4000 after it is built (0x69c178) and
  * gives it its forced buffer and its block; FUN_00d26810 is handed it by
  * both. Nothing else of it is traced here */
@@ -18,6 +52,10 @@ class Object00d25a10 /* derived name */
 {
   public:
     Object00d25a10(); /* 0xd25a10, its row named after it (D15) */
+
+    /* 0xd25ed0: FUN_00d26810 first, then the block given back and the
+     * reference at +0x31e90 emptied by compare-and-swap */
+    ~Object00d25a10();
 
     /* spins while the state is neither 0 nor 3, counting the turns in a
      * volatile local (a delay the optimiser must keep; FUN_013a68e0, as
@@ -43,7 +81,41 @@ class Object00d25a10 /* derived name */
     u8 *end;
 
   private:
-    u8 unknown5c8[0x31ed0 - 0x5c8];
+    Object00d24b20 blocks[64]; /* +0x5d0 */
+
+    /* +0x29dd0 to +0x31e30: zeroed by the constructor and at the start of
+     * each frame (FUN_00d26810), but for the storage at +0x29e20 */
+    u32 count29dd0; /* a count FUN_00d27690 raises */
+    u32 count29dd4;
+    u32 count29dd8;
+    u32 count29ddc;
+    u32 count29de0;
+    u32 count29de4;
+    void *pointer29de8;
+    void *pointer29df0;
+    u32 count29df8;
+    void *pointer29e00;
+    void *pointer29e08;
+    void *pointer29e10;
+    void *pointer29e18;
+    u8 unknown29e20[0x8000];
+    void *pointer31e20;
+    void *pointer31e28;
+
+    Array01343a80<Ref00503fb0<Item00d25a10a>> items31e30; /* +0x31e30 */
+    Array01343a80<Ref00503fb0<Item00d25a10b>> items31e48; /* +0x31e48 */
+    Array01343a80<Ref00503fb0<Item00d25a10c>> items31e60; /* +0x31e60 */
+    Array01343a80<Ref00503fb0<Item00d25a10d>> items31e78; /* +0x31e78 */
+    AtomicRef0045c470<Object016b9108> held31e90;          /* +0x31e90 */
+    void *pointer31e98;
+    float unknown31ea0;
+    u32 count31ea4;
+    int flag31ea8;      /* +0x31ea8: 1 from FUN_00b997d0 */
+    float unknown31eac; /* +0x31eac: read when the flag is set (0xbabc35) */
+    /* +0x31eb0, +0x31ec0: the bounds of what the frame holds, made empty:
+     * the lowest (1e9, 1e9, 1e9, 1), the highest (-1e9, -1e9, -1e9, 1) */
+    Float4A boundsMin;
+    Float4A boundsMax;
 
   public:
     /* +0x31ed0: the buffer object "renderframe_forcebuf_%p" FUN_00d273a0
@@ -51,7 +123,9 @@ class Object00d25a10 /* derived name */
     AtomicRef0045c470<Object016b9108> forcedBuffer;
 
   private:
-    u8 unknown31ed8[0x20];
+    /* +0x31ed8: pointers the frame does not own (8 bytes each, 0xb99853) */
+    Array01343a80<void *> pointers31ed8;
+    void *pointer31ef0;
 
   public:
     /* +0x31ef8: stored 3, 2 and 0 by FUN_00b97280, FUN_00b98890 and
@@ -60,7 +134,7 @@ class Object00d25a10 /* derived name */
     volatile int state;
 
   private:
-    u8 unknown31efc[0x4];
+    int unknown31efc; /* +0x31efc: read by FUN_00b98890 (0xb99421) */
 };
 
 /* hands the object to what uses its block (not written) */

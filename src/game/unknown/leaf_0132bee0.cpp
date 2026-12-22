@@ -23,18 +23,27 @@ static inline u16 endRegister(u8 reg, u8 type)
     return 0;
 }
 
-/* derived name: whether the vertex shader given is there and its three
- * registers after the program's (+0x18 to +0x20) are those of the one set
- * before, so that only the program needs to be updated */
-static inline bool sameVertexShader(const VsShader0132b850 *shader,
-                                    const VsShader0132b850 *previous)
+/* derived name: whether a shader's registers are those of the one set before
+ * (the vertex shader's three from +0x18, the pixel shader's eight), so that
+ * only the program needs to be updated */
+static inline bool sameRegisters(const u32 *registers, const u32 *previous, int count)
 {
-    if (!shader)
-        return false;
     u32 difference = 0;
-    for (int i = 4; i < 7; ++i)
-        difference |= shader->registers[i] - previous->registers[i];
+    for (int i = 0; i < count; ++i)
+        difference |= registers[i] - previous[i];
     return difference == 0;
+}
+
+/* derived name: the shader kept as the one last set of its kind and the
+ * word at +0xe480 cleared: the vertex and the pixel shader's setters only
+ * (0x132b8a1, 0x132bc05). The shader is copied through the reference: where
+ * it is known to be null the register is stored (0x132ba84, 0x132bb80), not
+ * the constant FUN_0132c0a0 stores at 0x132c2c2 */
+template <typename T>
+static inline void keepShader(Member01313f00 *member, const T *&kept, const T *const &shader)
+{
+    kept = shader;
+    member->unknowne480 = 0;
 }
 
 /* derived names: the vertex shader set in the member at +0x4aa8 of the
@@ -42,17 +51,14 @@ static inline bool sameVertexShader(const VsShader0132b850 *shader,
  * 29 words; when the member's bit 2 at +0xe554 says one was set before and
  * the three registers at +0x18 to +0x20 are the ones set, only the program
  * is updated. A null shader clears the kept words and the set bit. */
-// NONMATCHING: 162 of 165, 638 of 634 bytes (round 2146C): the shader-null path's copy of the
-// two stores stores 0 to +0xe400 where the base stores r14 (0x132ba84): jump threading copies the
-// stores before GVN, which then writes the null it knows there; the rest is the base's.
 void FUN_0132b850(Member01313f00 *member, const VsShader0132b850 *shader, u32 modifier,
                   u64 fetchAddress, Member0132c860 *state)
 {
     const u32 flags = member->unknowne554;
     const VsShader0132b850 *previous = member->vsShader;
-    const bool same = (flags & 4) && previous && sameVertexShader(shader, previous);
-    member->vsShader = shader;
-    member->unknowne480 = 0;
+    const bool same = (flags & 4) && previous &&
+                      (!shader || sameRegisters(&shader->registers[4], &previous->registers[4], 3));
+    keepShader(member, member->vsShader, shader);
     if (!shader) {
         member->stageTables[2].firstRegister = 0;
         member->stageTables[2].userData = nullptr;
@@ -105,38 +111,20 @@ void FUN_0132b850(Member01313f00 *member, const VsShader0132b850 *shader, u32 mo
     member->stageTables[2].userDataEnd = end;
 }
 
-/* derived name: whether the pixel shader given and the one set before in
- * the member are both there and the program's registers (+0x18 to +0x34)
- * are the same, so that only the program needs to be updated */
-static inline bool samePixelShader(const Member01313f00 *member, const PsShader0132bad0 *shader)
-{
-    if (!shader)
-        return false;
-    const PsShader0132bad0 *previous = member->psShader;
-    if (!previous)
-        return false;
-    u32 difference = 0;
-    for (int i = 4; i < 12; ++i)
-        difference |= shader->registers[i] - previous->registers[i];
-    return difference == 0;
-}
-
 /* derived names: the pixel shader set in the member at +0x4aa8 of the
  * device context: as the compute shader's below, its registers written
  * into 40 words; when the member's bit 1 at +0xe554 says one was set before
  * and its registers after the program's (+0x18 to +0x34) are the ones set,
  * only the program is updated. A null shader writes the library's null
  * pixel shader and clears the kept words and the set bit. */
-// NONMATCHING: 164 of 169, 665 of 661 bytes (round 2146C): as FUN_0132b850's, the shader-null
-// path's copy of the two stores stores 0 to +0xe408 where the base stores r14 (0x132bb80).
 void FUN_0132bad0(Member01313f00 *member, const PsShader0132bad0 *shader, Member0132c860 *state)
 {
     const u32 flags = member->unknowne554;
-    bool same = false;
-    if (flags & 2)
-        same = samePixelShader(member, shader);
-    member->psShader = shader;
-    member->unknowne480 = 0;
+    const bool same =
+        (flags & 2) &&
+        (!shader || (member->psShader &&
+                     sameRegisters(&shader->registers[4], &member->psShader->registers[4], 8)));
+    keepShader(member, member->psShader, shader);
     if (!shader) {
         CommandBuffer01496a80 *commands = member->commands;
         if (commands->remaining() >= 40 || commands->reserve(commands, 40, commands->userData)) {

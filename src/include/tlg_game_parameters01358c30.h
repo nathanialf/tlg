@@ -5,6 +5,7 @@
 #define TLG_GAME_PARAMETERS01358C30_H
 
 #include "tlg_types.h"
+#include "tlg_math.h"
 #include "tlg_game_name.h"
 #include "tlg_sce_kernel.h"
 
@@ -41,12 +42,50 @@ struct Parameter01358c30 { /* derived name */
     u8 unknown40[0x18];
 };
 
+/* derived names: the value an entry's parameter is compared with, 0x30
+ * bytes, one member for each kind the entries' descriptions name (Vector4,
+ * F32, S32, Bool): an entry of kind F32 keeps its value at +0x20 (1.0f and
+ * 0.5f, FUN_005b2010), one of kind S32 at +0x24 (FUN_0057c6a0). The four
+ * lanes at +0x10 are a copy of the unit's VECTOR_W in every entry. The
+ * constructor is in tlg_game_value016cb108.h, which sees that constant. */
+struct Value016cb108 { /* derived name */
+    Value016cb108(int value);
+
+    Float4A vector;   /* +0x0 */
+    Float4A rotation; /* +0x10 */
+    float f32;        /* +0x20 */
+    int s32;          /* +0x24 */
+    int boolean;      /* +0x28: a word (`mov dword [0x57fb8e8], 0`) */
+};
+
+/* derived names: the kinds an entry's +0x4 holds, as the descriptions'
+ * suffixes name them (FUN_005b2010, FUN_0057c6a0) */
+enum ValueKind016cb108 /* derived name */
+{
+    VALUE_VECTOR4 = 0, /* derived name */
+    VALUE_F32 = 2,     /* derived name */
+    VALUE_S32 = 3,     /* derived name */
+    VALUE_BOOL = 4     /* derived name */
+};
+
+/* derived names: where an entry's parameter is: a member of the object, by
+ * its offset ("var: ..."), or another one's by its name ("sif: ...") */
+enum ValueSource016cb108 /* derived name */
+{
+    SOURCE_VARIABLE = 0, /* derived name */
+    SOURCE_INTERFACE = 1 /* derived name */
+};
+
 /* derived names: one entry of a name table, 0x70 bytes (`add r15, 0x70`
  * at 0xad8e2e), its name at +0x10 */
-struct NameEntry016cb108 { /* derived name */
-    u8 unknown0[0x10];
-    NameSlot01358c30 slot; /* +0x10 */
-    u8 unknown20[0x50];
+struct NameEntry016cb108 {      /* derived name */
+    int unknown0;               /* +0x0: zero in every entry read */
+    ValueKind016cb108 kind;     /* +0x4 */
+    ValueSource016cb108 source; /* +0x8 */
+    NameSlot01358c30 slot;      /* +0x10 */
+    int offset;                 /* +0x20: of the member in the object */
+    Value016cb108 value;        /* +0x30 */
+    const char *description;    /* +0x60 */
 };
 
 /* derived names: a name table and its count, 0x10 bytes (`add r15, 0x10`

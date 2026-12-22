@@ -28,6 +28,16 @@ struct Target00507f80 : public Object016c81c0 {                      /* derived 
     Array01343a80<Object016aaa40 *> animalsd8; /* +0xd8 */
     u8 unknownf0[0x60];
     Array007262a0 volumes150; /* +0x150 */
+
+    /* a navigation point appended to the points under the array's lock
+     * (0x506cee to 0x506e84 in FUN_00506cb0, its one caller, which holds it
+     * in line) */
+    void addPoint(Object016aac80 *point) /* derived name */
+    {
+        SmallAnimalNaviPoint.lock.lock();
+        SmallAnimalNaviPoint.push(Ref00503fb0<Object016aac80>(point));
+        SmallAnimalNaviPoint.lock.unlock();
+    }
 };
 
 #endif
