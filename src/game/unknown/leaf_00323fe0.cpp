@@ -11,12 +11,12 @@ extern Type00503fb0 *D_57ce8f8; /* derived name: the edge's type (FUN_00344f60) 
  * points at +0x10 and +0x20, a limit at +0x30 (-1 for none), at +0x34 set
  * for the spaces at the edge's ends rather than between the points (those
  * read from the edge's +0x278 and +0x27c), and the answers: found at +0x38,
- * the spaces above, right and left at +0x3c to +0x44 and at the ends at
+ * the spaces above, left and right at +0x3c to +0x44 and at the ends at
  * +0x60 and +0x64 */
 struct EdgeQuery00349d90 { /* derived name */
 
     EdgeQuery00349d90()
-        : kind(0), limit(-1.0f), atEnds(0), found(0), spaceTop(0), spaceRight(0), spaceLeft(0),
+        : kind(0), limit(-1.0f), atEnds(0), found(0), spaceTop(0), spaceLeft(0), spaceRight(0),
           spaceStartForward(0), spaceEndForward(0)
     {
     }
@@ -29,8 +29,8 @@ struct EdgeQuery00349d90 { /* derived name */
     int atEnds;              /* +0x34 */
     int found;               /* +0x38 */
     float spaceTop;          /* +0x3c */
-    float spaceRight;        /* +0x40 */
-    float spaceLeft;         /* +0x44 */
+    float spaceLeft;         /* +0x40: the third key's value (0x324350) */
+    float spaceRight;        /* +0x44: the second key's value (0x324313) */
     u8 unknown48[0x18];      /* +0x48: not traced */
     float spaceStartForward; /* +0x60 */
     float spaceEndForward;   /* +0x64 */
@@ -60,73 +60,62 @@ static inline void pushKnown(lua_State *state, const char (&string)[size])
  * spaces above, right and left between the two points of the third and
  * fourth arguments. A table of them when FUN_00349d90 finds them (one
  * result), else none. */
-// NONMATCHING: in a mini with func_00503fb0.cpp 959 bytes for 965, every block the base's in its
-// order (case 0 first in the source gives the base's test of 1 first: the switch's last cluster is
-// the case whose block follows) and the frame's objects in the base's order, 0x10 lower: the base
-// keeps the result's zero in r14 from before the mode's tests across FUN_00349d90 (one zero for
-// every failure after the mode is read, `xor r14d, r14d` at 0x3240ed, and r12 for the edge, one more
-// push); this build makes each zero after its test, in eax. As FUN_0031fb10's: the cases' locals end
-// their lifetimes in joins of their own, so the failures do not meet in one phi (MachineCSE leaves
-// the zeros apart). 3 compiles. Round 1293E (1 compile): the early-return form of the matched
-// sibling FUN_003ce190 (each failure `return 0`, the switch's fall-out `return 0`) keeps the zero
-// in eax per exit too, 951 bytes: the form below stays.
 int FUN_00323fe0(lua_State *state) /* derived name */
 {
-    int results = 0;
     Object016b9108 *object = 0;
     ArgumentReader00c8c290 reader(state);
     FUN_00c8c290(&reader, &object);
-    if (object && object->isKindOf(D_57ce8f8)) {
-        Object016b9108 *edge = object;
-        long mode = 0;
-        ArgumentReader00c8c290 modeReader(state, 1);
-        FUN_00c8d080(&modeReader, &mode);
-        switch (mode) {
-        case 0: {
-            Float4A from;
-            ArgumentReader00c8c290 fromReader(state, 2);
-            FUN_00c8edb0(&fromReader, &from);
-            Float4A to;
-            ArgumentReader00c8c290 toReader(state, 3);
-            FUN_00c8edb0(&toReader, &to);
-            EdgeQuery00349d90 query;
-            query.edge = edge;
-            query.from = from;
-            query.to = to;
-            FUN_00349d90(&query);
-            if (query.found) {
-                FUN_00d91880(state, 0, 0);
-                pushKnown(state, D_1564b63);
-                pushNumber(state, query.spaceTop);
-                setTable(state);
-                pushKnown(state, D_1564b6c);
-                pushNumber(state, query.spaceRight);
-                setTable(state);
-                pushKnown(state, D_1564b77);
-                pushNumber(state, query.spaceLeft);
-                setTable(state);
-                results = 1;
-            }
-            break;
+    if (!object || !object->isKindOf(D_57ce8f8))
+        return 0;
+    Object016b9108 *edge = object;
+    long mode = 0;
+    ArgumentReader00c8c290 modeReader(state, 1);
+    FUN_00c8d080(&modeReader, &mode);
+    switch (mode) {
+    case 0: {
+        Float4A from;
+        ArgumentReader00c8c290 fromReader(state, 2);
+        FUN_00c8edb0(&fromReader, &from);
+        Float4A to;
+        ArgumentReader00c8c290 toReader(state, 3);
+        FUN_00c8edb0(&toReader, &to);
+        EdgeQuery00349d90 query;
+        query.edge = edge;
+        query.from = from;
+        query.to = to;
+        FUN_00349d90(&query);
+        if (query.found) {
+            FUN_00d91880(state, 0, 0);
+            pushKnown(state, D_1564b63);
+            pushNumber(state, query.spaceTop);
+            setTable(state);
+            pushKnown(state, D_1564b6c);
+            pushNumber(state, query.spaceRight);
+            setTable(state);
+            pushKnown(state, D_1564b77);
+            pushNumber(state, query.spaceLeft);
+            setTable(state);
+            return 1;
         }
-        case 1: {
-            EdgeQuery00349d90 query;
-            query.edge = edge;
-            query.atEnds = 1;
-            FUN_00349d90(&query);
-            if (query.found) {
-                FUN_00d91880(state, 0, 0);
-                pushKnown(state, D_1564b81);
-                pushNumber(state, query.spaceStartForward);
-                setTable(state);
-                pushKnown(state, D_1564b93);
-                pushNumber(state, query.spaceEndForward);
-                setTable(state);
-                results = 1;
-            }
-            break;
-        }
-        }
+        break;
     }
-    return results;
+    case 1: {
+        EdgeQuery00349d90 query;
+        query.edge = edge;
+        query.atEnds = 1;
+        FUN_00349d90(&query);
+        if (query.found) {
+            FUN_00d91880(state, 0, 0);
+            pushKnown(state, D_1564b81);
+            pushNumber(state, query.spaceStartForward);
+            setTable(state);
+            pushKnown(state, D_1564b93);
+            pushNumber(state, query.spaceEndForward);
+            setTable(state);
+            return 1;
+        }
+        break;
+    }
+    }
+    return 0;
 }

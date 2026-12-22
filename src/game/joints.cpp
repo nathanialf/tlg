@@ -1,6 +1,7 @@
-/* src/game/joints.cpp: the lookup of a model's joint by name, out of line.
- * It has no address of its own in the base: the link inlines it at each
- * caller (tlg_game_joints0148a5e0.h). The file's name is derived. */
+/* src/game/joints.cpp: the lookup of a model's joint by name and the count
+ * of its joints, out of line. They have no address of their own in the base:
+ * the link inlines them at each caller (tlg_game_joints0148a5e0.h). The
+ * file's name is derived. */
 #include "tlg_game_joints0148a5e0.h"
 
 s16 Skeleton0148a5e0::jointIndex(const Name &name) const
@@ -17,4 +18,9 @@ s16 Skeleton0148a5e0::jointIndex(const Name &name) const
         if (joints->joints.at(i)->name210 == name)
             return i;
     return -1;
+}
+
+s16 Model0148a5e0::jointCount() const
+{
+    return joints.size();
 }

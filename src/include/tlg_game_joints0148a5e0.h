@@ -76,6 +76,14 @@ struct JointEntry0148a5e0 { /* derived name */
 class Model0148a5e0 : public Object016b85e0 /* derived name */
 {
   public:
+    /* the number of joints, 16 bits as an index is. Out of line beside
+     * jointIndex (src/game/joints.cpp): a call at the unit stage, so a
+     * caller that reads it before its range test has both halves of the test
+     * in one condition, the count's load ahead of it (FUN_01353d70: `movzx
+     * eax, word [rax+0x240]; cwde` at 0x1353e2a; FUN_004ff3a0: the load in
+     * the hash's arm at 0x4ff4bc) */
+    s16 jointCount() const; /* derived name */
+
     Array05943280<Joint0148a5e0 *> joints; /* +0x238 */
     /* +0x250: its transforms, one per joint (FUN_00be8770 hands them out) */
     Transforms00beee10 *transforms; /* derived name */

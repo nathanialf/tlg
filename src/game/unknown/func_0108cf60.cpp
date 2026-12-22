@@ -96,7 +96,7 @@ void FUN_013fc8f0(VectorPoser01404660 *self) /* derived name */
         for (int k = 0; k < 5; ++k) {
             Frame016c1128 &target = self->sets.at(i).frames.at(k);
             target.unknown0 = frame.position;
-            target.unknown10.xyzw = frame.rotation;
+            target.unknown10 = frame.rotation;
             self->vectorSets.at(i).vectors.at(k) = Vector4(1.0f, 1.0f, 1.0f, 1.0f);
         }
     }
