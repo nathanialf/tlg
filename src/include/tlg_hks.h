@@ -164,7 +164,7 @@ struct HksCollector { /* derived name */
     u8 unknown119[0x7];
     /* +0x120: the function asked before a collection, given the thread at
      * +0x48 (non-zero when it freed memory itself) */
-    int (*beforeCollect)(lua_State *state);
+    int (*beforeCollect)(void *user);
     size_t threshold; /* +0x128, the memory in use a step waits for */
     int debt;         /* +0x130, counted down by each allocation's cost */
     /* +0x134: how many slots of the old table of strings the sweep has

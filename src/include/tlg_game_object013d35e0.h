@@ -19,11 +19,26 @@
 
 void FUN_002049f0(int kind, bool flag, void *first, void *second); /* derived name; not traced */
 
+/* derived name: the class of DebugMesh's "id", whose destructor is defined
+ * in another unit (member00c254e0.cpp) with an empty body. The base shows
+ * the call at both sites that destroy a DebugMesh, 0xc254e0 and 0x204407
+ * (DebugGeometry's destructor): in the unit's own compile the member's
+ * destructor body is not visible, so clang keeps DebugMesh's vptr store
+ * (CGClass.cpp 3.7.1 lines 1356-1368, CanSkipVTablePointerInitialization,
+ * FieldHasTrivialDestructorBody), and the link inlines the empty call, as
+ * for Member01499f30 (tlg_game_object01499f30.h). */
+struct DebugMeshId00c254e0 { /* derived name */
+    ~DebugMeshId00c254e0();
+
+    unsigned value; /* derived name */
+};
+
 /* derived names: the class whose vtable is at 0x16b83f0
  * (config/vtables.derived.base.txt), derived from Object016ba190, the
  * registered "DebugMesh" (the type at 0x59385b8: 0x100 bytes, parent
  * "RenderExt", its field "id" at +0xf8): its complete destructor
  * FUN_00c254e0 stores its vptr and tail-calls the base's, its body empty
+ * and the id's destructor in another file (DebugMeshId00c254e0)
  * (leaf_00c254e0.cpp); FUN_00c254f0, slot 1, is the deleting one. 0x100
  * bytes (the base's data end at +0xf8, tlg_game_object016ba190.h): its
  * creator FUN_00c25350 allocates 0x100 (`mov edi, 0x100`) and writes +0xf8
@@ -39,7 +54,7 @@ class Object00c254e0 : public Object016ba190 /* derived name */
     {
         layer = 16;
         unknown34 = 2;
-        id = 0;
+        id.value = 0;
         unknownfc = 1.0f;
         flags16 |= 1;
         category = 1;
@@ -48,8 +63,8 @@ class Object00c254e0 : public Object016ba190 /* derived name */
 
     virtual ~Object00c254e0();
 
-    unsigned id;     /* +0xf8: zero from the creator */
-    float unknownfc; /* +0xfc: 1.0f from the creator */
+    DebugMeshId00c254e0 id; /* +0xf8: zero from the creator */
+    float unknownfc;        /* +0xfc: 1.0f from the creator */
 };
 
 static_assert(sizeof(Object00c254e0) == 0x100 && __builtin_offsetof(Object00c254e0, id) == 0xf8,

@@ -2163,3 +2163,37 @@ tool, never edited.
 and nothing else; `--self-test` and `--local` pass on the changed tool. FUN_00eb3aa0 (446 bytes) is equal with the
 map and is this landing's row for it; 24 game functions read the three. The gate over the whole tree is the proof of
 no change elsewhere.
+
+## D145. A static's guard address kept in a register across a loop is placed too (2026-12-22)
+
+**The question.** The constructor of SpellSystemTask (`_ZN14Object016b2298C1ERK4Name`, 0xa5d530, 3,357 bytes) is equal
+to the base instruction by instruction in a module of its units (tree e, round 2220E), and the gate's relocation
+step refuses its two guard references at 0xa5df85 and 0xa5e06f with "its address is taken by something other than
+`lea rdi` before a call of __cxa_guard_acquire, __cxa_guard_release, __cxa_guard_abort".
+
+**What the base holds.** A guarded static reached in a loop. The loop-invariant address of the guard is formed once
+before each loop in a register calls preserve (`lea r14, [rip + guard]` at 0xa5df82 and at 0xa5e06c) and handed over
+inside it (`mov rdi, r14` at 0xa5e08a before the acquire at 0xa5e08d, and again at 0xa5e096). It is the compiler's
+own hoist of the `lea rdi` D139 describes; no source form writes it or removes it, and a text changed to give
+`lea rdi` at each call would be steering.
+
+**The decision.** `static_guard` in `tools/layout_link.py` keeps its rule, and where it fails tries a second proof
+(`hoisted_guard`) on the base's own bytes: the instruction at the site is `lea <reg>, [rip + guard]` with rbx or r12
+to r15, ours and the base's alike; the stretch the register holds the address in runs from the lea to the next
+instruction, in address order, that writes the register in any width (another lea of the same address is not such a
+write); no jump of the function enters that stretch from outside it; the function's only indirect jumps are tail
+calls, each with the epilogue's pop of the register in the straight run before it; and inside the stretch at least
+one `mov rdi, <reg>` stands in D139's straight run (no jump, rdi unwritten) before a call of one of the three guard
+functions. The rest of the guard's proof is unchanged: the one-byte test of the guard, the address in the game's
+zero-initialised .bss, one address per guard and one guard per address. What is proven is the same as before: the
+value the relocation places is the argument of a guard routine.
+
+**Measured.** On the base (supervisor, 2026-12-22): both sites are accepted and give 0x5834448; the same site with
+one byte of the lea's head changed is refused; of the 1,180 rip-relative leas into those five registers in the 600
+functions from the table's index 9000 (0x9f7cc9 onward), the two sites are the only ones accepted (770 and more are
+refused for no hand-over to a guard routine, the others for a stretch entered from outside). The rule is reached
+only after the old rule has refused, so no reference placed before is placed differently; the gate over the whole
+tree is the proof of no change elsewhere.
+
+**Trigger to revisit.** A guard address kept in a register that is saved to the stack and reloaded, or handed over
+through a second register.

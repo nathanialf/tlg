@@ -534,6 +534,97 @@ def split_static(obj: Path, static: str) -> tuple[None, None, int] | None:
     return (None, None, sum(sizes)) if sizes else None
 
 
+GUARD_KEPT = {"rbx": ("rbx", "ebx", "bx", "bl", "bh"), "r12": ("r12", "r12d", "r12w", "r12b"),
+              "r13": ("r13", "r13d", "r13w", "r13b"), "r14": ("r14", "r14d", "r14w", "r14b"),
+              "r15": ("r15", "r15d", "r15w", "r15b")}
+_READS_FIRST = ("cmp", "test", "push", "call", "jmp", "bt")   # the first operand is read, not written
+
+
+def hoisted_guard(base: BaseElf, code: bytes, offset: int, P: int, S: int, stubs: set) -> str | None:
+    """A guard's address kept in a register across a loop (docs/DECISIONS-2.md
+    D145): `lea <reg>, [rip + guard]` with a register calls preserve, and
+    `mov rdi, <reg>` before each guard call. None when the base's function
+    proves it, else why not. Proven on the base's own bytes: the instruction
+    at the site is that lea, ours and the base's alike; the stretch the
+    register holds the address in runs from the lea to the next instruction,
+    in address order, that writes the register (in any width) otherwise;
+    no jump of the function enters that stretch from outside it, and the
+    function's only indirect jumps are tail calls (the epilogue's pop of the
+    register stands in the straight run before each); and inside it at least one
+    `mov rdi, <reg>` stands in a straight run (static_guard's own: no jump,
+    rdi unwritten) before a call of a guard routine."""
+    import bisect
+    import struct as _st
+    if offset < 3 or S is None:
+        return "no instruction before the field"
+    theirs = base.read(P - 3, 7)
+    if code[offset - 3:offset] != theirs[:3]:
+        return "the instruction differs from the base's"
+    head = mc.disasm(theirs, P - 3)
+    if not head or head[0].mnemonic != "lea" or head[0].size != 7:
+        return "not a lea"
+    reg = head[0].op_str.split(",")[0].strip()
+    if reg not in GUARD_KEPT or "rip" not in head[0].op_str:
+        return f"`lea {reg}`: not a register a call preserves"
+    names = GUARD_KEPT[reg]
+    starts = [a for a, _s, _n in base.functions]
+    i = bisect.bisect_right(starts, P) - 1
+    if i < 0:
+        return "no function holds the site"
+    fa, fs, _fn = base.functions[i]
+    if not fa <= P < fa + fs:
+        return "no function holds the site"
+    body = mc.disasm(base.read(fa, fs), fa)
+    if not body or body[-1].address + body[-1].size != fa + fs:
+        return "the base's function does not disassemble to its end"
+    # the stretch the register holds the address in: from the lea to the next
+    # instruction, in address order, that writes the register otherwise
+    lo, hi = P - 3, fa + fs
+
+    def writes(ins) -> bool:
+        ops = [o.strip() for o in ins.op_str.split(",")]
+        if ins.mnemonic.startswith(("xchg", "xadd", "cmpxchg")) and any(o in names for o in ops):
+            return True
+        if ops[0] not in names or ins.mnemonic in _READS_FIRST:
+            return False
+        return not (ins.mnemonic == "lea" and ops[0] == reg and ins.size == 7 and "rip" in ins.op_str
+                    and _st.unpack_from("<i", bytes(ins.bytes), 3)[0] + ins.address + 7 == S)
+
+    for ins in body:
+        if ins.address > lo and writes(ins):
+            hi = ins.address
+            break
+    handed = False
+    for k, ins in enumerate(body):
+        inside = lo < ins.address < hi
+        if ins.mnemonic == "jmp" or (ins.mnemonic.startswith("j") and ins.mnemonic != "jmp"):
+            if not ins.op_str.startswith("0x"):
+                # a tail call: the epilogue has popped the register in the straight run before it
+                run = []
+                for prev in reversed(body[:k]):
+                    if prev.mnemonic in ("ret", "call") or prev.mnemonic.startswith("j"):
+                        break
+                    run.append(prev)
+                if not any(q.mnemonic == "pop" and q.op_str.strip() == reg for q in run):
+                    return f"an indirect jump at 0x{ins.address:x} that is not a tail call"
+                continue
+            t = int(ins.op_str, 16)
+            if lo < t < hi and not lo <= ins.address < hi:
+                return f"the stretch 0x{lo:x} to 0x{hi:x} is entered from 0x{ins.address:x}"
+        if inside and ins.mnemonic == "mov" and [o.strip() for o in ins.op_str.split(",")] == ["rdi", reg]:
+            for nxt in body[k + 1:k + 1 + GUARD_LEA_WINDOW]:
+                if nxt.mnemonic in ("call", "jmp"):
+                    t = int(nxt.op_str, 16) if nxt.op_str.startswith("0x") else None
+                    handed = handed or t in stubs
+                    break
+                if nxt.mnemonic == "ret" or nxt.mnemonic.startswith("j") \
+                        or nxt.op_str.split(",")[0] in ("rdi", "edi", "di", "dil"):
+                    break
+    if not handed:
+        return f"no `mov rdi, {reg}` before a call of a guard routine"
+    return None
+
+
 def static_guard(base: BaseElf, obj: Path, code: bytes, r: mc.Reloc, P: int, hint: int | None,
                  tested: set[str], ver: str):
     """The guard variable of a function-local static of the game module
@@ -548,7 +639,8 @@ def static_guard(base: BaseElf, obj: Path, code: bytes, r: mc.Reloc, P: int, hin
     trusted: the function must test the guard (guard_reads: a one-byte read
     of it); a reference that only takes its address must be `lea rdi` with
     a call of __cxa_guard_acquire, _release or _abort the base's next call
-    after it, rdi unwritten between; the
+    after it, rdi unwritten between, or the address kept in a preserved
+    register for such calls (hoisted_guard, D145); the
     address must lie in the game's .bss (config/modules.<slug>.txt), in the
     zero-initialised tail of a loaded segment; every reference to one guard, in every
     claimed function, must give one address, and no two guards the same;
@@ -581,8 +673,10 @@ def static_guard(base: BaseElf, obj: Path, code: bytes, r: mc.Reloc, P: int, hin
         except Exception:  # noqa: BLE001
             target = None
         if code[r.offset - 3:r.offset] != b"\x48\x8d\x3d" or target not in stubs:
-            return (f"{where}: its address is taken at 0x{P:x} by something other than `lea rdi` before a call of "
-                    + ", ".join(GUARD_CALLS))
+            why = hoisted_guard(base, code, r.offset, P, hint, stubs)
+            if why:
+                return (f"{where}: its address is taken at 0x{P:x} by something other than `lea rdi` before a call "
+                        f"of " + ", ".join(GUARD_CALLS) + f" ({why})")
     S = hint
     lo_bss = [(sg["vaddr"] + sg["filesz"], sg["vaddr"] + sg["memsz"]) for sg in base.loaded_segments()]
     if not any(lo <= S and S + 8 <= hi for lo, hi in lo_bss) \
