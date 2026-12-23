@@ -24,11 +24,11 @@ static inline RigidBodyExt *rigidBodyOf(Object016b9108 *object)
  * manifold's flag, the contacts (the four slots past the count cleared) and
  * the impulses; pushes whether it was copied, returns 1. The C function's
  * own name is unknown. */
-// NONMATCHING: 76/190, 802 bytes = base (mini with func_00503fb0.cpp). The copy loop's
+// NONMATCHING: 91/188, 802 bytes = base (mini with func_00503fb0.cpp; round 2252C: the two
+// component searches are the base's). The copy loop's
 // preheader keeps the arrays' data addresses (LICM), so its index's zero is made
 // there (`xor eax, eax`) where the base has one zero in the block before both
-// loops; the offset reloaded into rdx and copied to r9 (base: r9), and the
-// component walks' found/element in rsi (base: rdx). Measured (round 1623C): the unit's
+// loops; the offset reloaded into rdx and copied to r9 (base: r9). Measured (round 1623C): the unit's
 // first LoopRotate (PassManagerBuilder.cpp:245) rotates the copy loop and LICM (246)
 // hoists the three arrays' data-field GEPs into the new preheader (.lr.ph12), so ISel
 // materializes the phi's zero there; CGP sinks the GEPs but runs

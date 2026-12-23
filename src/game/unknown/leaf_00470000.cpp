@@ -19,9 +19,6 @@ struct Component00470000 : Object01343880 { /* derived name */
 
 extern Type00503fb0 *D_57d4a68; /* derived name: the component's type */
 
-// NONMATCHING: in a mini with func_00503fb0.cpp 78/88 at the base's 308 bytes: the null object and
-// the failed walk now share the base's block (nodeArgument); left: the component lookup's index and
-// found swap registers (ecx and edx where the base has edx and ecx; leaf_00468c40.cpp's class)
 int FUN_00470000(lua_State *state) /* derived name */
 {
     Object016b9108 *object = nodeArgument(state);

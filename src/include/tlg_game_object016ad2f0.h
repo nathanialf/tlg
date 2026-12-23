@@ -21,15 +21,17 @@ struct Held016ad2f0 { /* derived name */
     {
         held.clear();
         unknown0 = 0;
-        unknown10 = 0;
+        unknown10 = 0.0f;
     }
 
-    void *unknown0; /* +0x0: null from the constructor; not traced */
+    u64 unknown0; /* +0x0: zero from the constructor; the value of the point's support */
     /* +0x8: a counted reference another thread may replace, emptied by
      * compare-and-swap, released by the destructor (the pointer cleared,
      * `cmp dword [r+8], 0xdeadc0de`, the count dropped) */
     AtomicRef0045c470<Object016b9108> held;
-    int unknown10; /* +0x10: zero from the class's constructor; not traced */
+    /* +0x10: zero from the class's constructor; how far along the point's
+     * side the holder is (`vmulss` at 0x77b59a, `vmovss` at 0x77b1b9) */
+    float unknown10;
 };
 
 /* derived names: the class whose vtable is at 0x16ad2f0
@@ -44,6 +46,7 @@ class Object016ad2f0 : public Object00774560 /* derived name */
   public:
     Object016ad2f0(const Name &name); /* FUN_0077a9d0 */
     virtual ~Object016ad2f0();
+    virtual void slot7(Pose0077bac0 *pose);  /* FUN_0077b4f0 */
     virtual void slot14(Pose0077bac0 *pose); /* FUN_0077bac0 */
 
   private:

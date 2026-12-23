@@ -43,12 +43,6 @@ extern Name D_57d8e94;
 extern Name D_57d8e98;
 extern Type00503fb0 *D_581b510;
 
-// NONMATCHING: FUN_004d1f80, 735 of 735 bytes, 177 of 191 instructions in a mini with its callees' units
-// (round 2250C, 4 compiles): every block, call, constant and frame slot the base's. Left, in the first two
-// of the three component searches: the found pointer is rdx and the components' pointer rsi in the base,
-// swapped here. The two ranges have the same size in slots here (480), and greedy takes the lower register
-// number first; the base's found pointer is at least one slot longer. The same swap stands at every draft
-// that uses the found pointer once, untested, right after the drop (FUN_008d3550).
 /* derived name: slot 26 (its pointer at 0x16aa5b0): nothing while bit 2
  * of +0x4bc is set; the sensor given the range and the filter, slots 29
  * and 30 run, then the first component of the type D_581b510 points to

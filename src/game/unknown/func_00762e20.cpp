@@ -1,5 +1,6 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_name.h"
+#include "tlg_game_object00774560.h"
 #include "tlg_game_vector.h"
 #include "tlg_game_vector00fdab40.h"
 #include "tlg_math.h"
@@ -105,15 +106,6 @@ void FUN_00762d20(Object00762d20 *self, const Step00762d20 *step) /* derived nam
     self->body->total += amount;
 }
 
-/* derived names: what FUN_0136b280 reads: the fraction at +0x84 and the
- * rotation at +0xc0; the rest not traced */
-struct Turn0136b280 { /* derived name */
-    u8 unknown0[0x84];
-    float weight; /* +0x84 */
-    u8 unknown88[0x38];
-    Vector4Loop rotation; /* +0xc0 */
-};
-
 /* derived name: the rotation turned toward this file's VECTOR_W by the
  * fraction (slerp, tlg_game_vector.h), returned through the hidden pointer
  * (one unaligned store, 0x136b4d1); called by nineteen functions from
@@ -130,7 +122,8 @@ struct Turn0136b280 { /* derived name */
 // slerp<Vector4Loop> costs 575 against 568 in its unit): the unit stage then stores the copy of
 // VECTOR_W into `to`'s slot as the two words, and the link's SROA builds the vector from them. Here
 // the unit stage inlines it (an alloca operand's SROA saving); which operand keeps the cost over.
-Vector4Loop FUN_0136b280(const Turn0136b280 *turn) /* derived name */
+Vector4Loop Object00774560::FUN_0136b280() const
 {
-    return slerp(turn->rotation, Float4A(VECTOR_W), turn->weight);
+    return slerp(Vector4Loop(unknownc0.x, unknownc0.y, unknownc0.z, unknownc0.w), Float4A(VECTOR_W),
+                 unknown84);
 }

@@ -225,7 +225,10 @@ extern const Type00503fb0 *D_5814678;
 static inline bool hasState(int state)
 {
     Named006442f0 *object = findNamed<Named006442f0>(Name(D_15aba40), D_5814678);
-    return object && object->unknownff8 == state;
+    bool result = false;
+    if (object && object->unknownff8 == state)
+        result = true;
+    return result;
 }
 
 /* derived name: whether the object is there with a flag of its byte at
@@ -238,13 +241,21 @@ static inline bool hasFlag(u8 flag)
 
 /* derived names: whether the int at +0xff8 of the object is one of four
  * values, the object looked up again for each */
-// NONMATCHING: 243 of 249: the last test's result is a `sete` where the base
-// tests it as the others (`mov al, 1; je`, then `xor eax, eax`).
-// Tried (666C): `if (...) return true; return false;` (the same IR); a loop over a
-// static table of the four states (not unrolled: 8/249).
 bool FUN_00643f50() /* derived name */
 {
-    return hasState(8) || hasState(9) || hasState(11) || hasState(12);
+    Named006442f0 *object = findNamed<Named006442f0>(Name(D_15aba40), D_5814678);
+    if (object && object->unknownff8 == 8)
+        return true;
+    object = findNamed<Named006442f0>(Name(D_15aba40), D_5814678);
+    if (object && object->unknownff8 == 9)
+        return true;
+    object = findNamed<Named006442f0>(Name(D_15aba40), D_5814678);
+    if (object && object->unknownff8 == 11)
+        return true;
+    object = findNamed<Named006442f0>(Name(D_15aba40), D_5814678);
+    if (object && object->unknownff8 == 12)
+        return true;
+    return false;
 }
 
 /* the states FUN_00644430 and FUN_00644570 test for, in order; read only:
@@ -254,8 +265,6 @@ static const int D_14f0170[5] = {6, 19, 21, 23, 25};
 
 /* derived names: FUN_006442f0's test (leaf_006442f0.cpp) over the five ints
  * at 0x14f0190 and at 0x14f0170 */
-// NONMATCHING: 80 of 83, as FUN_006442f0 (leaf_006442f0.cpp): the table's entry in ecx
-// for the base's eax (the constant `true` set before the compare).
 bool FUN_00644430() /* derived name */
 {
     for (unsigned i = 0; i < 5; i++) {
@@ -265,7 +274,6 @@ bool FUN_00644430() /* derived name */
     return false;
 }
 
-// NONMATCHING: 80 of 83, as FUN_00644430.
 bool FUN_00644570() /* derived name */
 {
     for (unsigned i = 0; i < 5; i++) {

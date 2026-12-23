@@ -17,13 +17,6 @@ struct Component0046f3d0 : Object01343880 { /* derived name */
     bool flag9dc; /* +0x9dc */
 };
 
-// NONMATCHING: in a mini with func_00503fb0.cpp 78/88 at the base's 308 bytes: the null object and
-// the failed walk now share the base's block (nodeArgument); left: the component lookup's index and
-// found swap registers (ecx and edx where the base has edx and ecx; leaf_00468c40.cpp's class).
-// Round 2088S (the allocator's debug output on the mini): the index and found are global ranges of
-// equal size (592 each), so the lower virtual register, the index, is assigned first and takes rcx;
-// every instruction of the region is the base's, so the base's order comes from the numbering (the
-// found value's register surviving the coalescing) or a range the source makes longer
 int FUN_0046f3d0(lua_State *state) /* derived name */
 {
     Object016b9108 *object = nodeArgument(state);

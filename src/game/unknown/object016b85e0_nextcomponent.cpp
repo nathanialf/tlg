@@ -8,13 +8,12 @@
 
 extern Type00503fb0 *D_581b510; /* derived name: GameObjectExt's type */
 
-/* the search of tlg_game_object016b85e0.h, no address of its own either */
+/* the first component of the type: nextComponent's search from the first one
+ * on, its cursor not kept. No address of its own either */
 Object01343880 *Object016b85e0::component(const Type00503fb0 *type)
 {
-    lockRead();
-    Object01343880 *found = componentLocked(type);
-    unlockRead();
-    return found;
+    unsigned next = 0;
+    return nextComponent(type, next);
 }
 
 /* the scan of tlg_game_object016b85e0.h. It has no address of its own: the

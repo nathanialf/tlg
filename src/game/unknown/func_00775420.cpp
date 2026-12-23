@@ -85,10 +85,7 @@ void FUN_0136b6f0(Object0136b6f0 *object)
 {
     object->unknown0 = 1.0f;
     memset(object->unknown4, 0, sizeof(object->unknown4));
-    object->unknown34 = -1;
-    object->unknown70 = -1;
-    object->unknown74 = 0;
-    object->unknown78 = 0;
+    object->hit.reset();
     object->unknown80 = 0;
     object->unknown90 = VECTOR_W;
     object->unknowna0 = VECTOR_W;

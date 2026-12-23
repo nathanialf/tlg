@@ -14,6 +14,7 @@
 #include "tlg_game_object016b85e0.h"
 #include "tlg_game_object016d5140.h"
 #include "tlg_game_rotation.h"
+#include "tlg_game_rotationlanes.h"
 #include "tlg_math.h"
 #include "tlg_types.h"
 
@@ -198,17 +199,6 @@ static inline Float4A directionInto(const Frame016c1128 &frame, const Float4A &d
  * rotation given (contact00ff5660.cpp) */
 Contact00ff5660 contactOutOf(const Float4A &position, const Rotation &rotation,
                              const Contact00ff5660 &contact);
-
-/* derived name: the product of two rotations (FUN_013439c0) by value, as
- * tlg_game_rotation.h's: the value returned is a class without an array (its
- * slot is among the frame's last, 0xff4941, not beside the guard where the
- * stack protector puts Vector4Loop's) */
-static inline Float4A product(const Float4A &first, const Vector4Loop &second)
-{
-    Float4A result;
-    FUN_013439c0(&result, &first, &second);
-    return result;
-}
 
 /* derived name: the rotation looking along `toward` with its up along `up`,
  * the unit's VECTOR_W when there is none */

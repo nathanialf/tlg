@@ -12,6 +12,17 @@ struct Slot00470140 { /* derived name: leaf_00ad11a0.cpp's Slot057d4a68_378 */
 };
 
 struct Part00470140_378 { /* derived name */
+
+    /* whether the slot that ended last is the one of this index (3 at
+     * 0x442646, 14 at 0xaaff76) */
+    bool hasEnded(int index) const /* derived name */
+    {
+        bool result = false;
+        if (endeda0 && endeda0->state24 == 2 && endeda0->index == index)
+            result = true;
+        return result;
+    }
+
     u8 unknown0[0xa0];
     Slot00470140 *endeda0; /* +0xa0: the slot that ended last */
 };
@@ -47,9 +58,6 @@ extern const Name D_57d5630;    /* derived name */
  * ended, or else has the name D_57d5630 at its part at +0x340 and a record
  * of kind 3 or 4 at its part at +0x370; false without a component. Returns
  * 1. */
-// NONMATCHING: in a mini with func_00503fb0.cpp 110/114 at 392 bytes: the head, the walk and the
-// null object's block are the base's; left: the last ended slot is loaded into rdx where the base
-// reuses rcx (`mov rcx, [rcx+0xa0]`, the part's register), a register choice only
 int FUN_00470140(lua_State *state) /* derived name */
 {
     bool result = false;
@@ -59,8 +67,7 @@ int FUN_00470140(lua_State *state) /* derived name */
                      static_cast<Object016b85e0 *>(object)->component(D_57d4a68))
                : 0;
     if (component) {
-        const Slot00470140 *ended = component->part378->endeda0;
-        if (ended && ended->state24 == 2 && ended->index == 14)
+        if (component->part378->hasEnded(14))
             result = true;
         else if (component->part340->unknown24 == D_57d5630) {
             const Record00470140 *record = component->part370->unknown78;

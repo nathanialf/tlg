@@ -25,23 +25,16 @@ extern const Type00503fb0 *D_5814678;
 static inline bool hasState(int state)
 {
     Named006442f0 *object = findNamed<Named006442f0>(Name(D_15aba40), D_5814678);
-    return object && object->unknownff8 == state;
+    bool result = false;
+    if (object && object->unknownff8 == state)
+        result = true;
+    return result;
 }
 
 /* the five states FUN_006442f0 tests for, in order; read only: nothing in
  * the executable writes it */
 static const int D_14f01b0[5] = {5, 6, 14, 15, 17};
 
-// NONMATCHING: 80 of 83 in a module with func_00503fb0.cpp (round 2124C). With the table
-// constant, MachineSink sinks the entry's load (read at the loop's top, as FUN_00644a70's
-// hasState(states[i])) into the compare's block as an invariant load and the peephole folds
-// the field: `cmp dword ptr [r13 + 0xff8], reg` as the base. Left: the entry in ecx for the
-// base's eax. Selection orders the phi's `mov al, 1` (its copy takes the order of the icmp, the
-// block's last instruction before the branch) before the compare's SUB (lowered at the
-// branch with the icmp's order: a tie, the copy made first), so AL is live over the entry's
-// register; the base had the compare first (an instruction between the icmp and the branch
-// would give the copy a later order). Rowed FUN_00644a70 has the same order before register
-// allocation; its constant compare leaves the post-RA scheduler free to swap them.
 bool FUN_006442f0() /* derived name */
 {
     for (unsigned i = 0; i < 5; i++) {

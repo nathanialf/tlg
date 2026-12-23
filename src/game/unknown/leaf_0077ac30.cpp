@@ -1,5 +1,7 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_object016ad2f0.h"
+#include "tlg_game_rotation.h"
+#include "tlg_game_rotationlanes.h"
 
 /* derived name: the constructor (tlg_game_object016ad2f0.h): its base
  * Object00774560 is built from the name passed on (FUN_00774370), the Name,
@@ -22,6 +24,53 @@ Object016ad2f0::Object016ad2f0(const Name &name) : Object00774560(name)
  * the deleting one. The destructor is the class's key function, so this file
  * emits the vtable. */
 Object016ad2f0::~Object016ad2f0() {}
+
+/* derived names: slot 7: the body put where the point of the path it is held
+ * to stands. The point is the one on the held object with its value; the
+ * place is it moved along its side by the held distance. The rotation is the
+ * path's facing there, then the turn left over, then the one at +0xb0, which
+ * the pose turns first; the body takes it with the pose's own taken out, and
+ * the offset that puts the named joint on the place, scaled by the fraction
+ * at +0x84. The hit at +0x70 is made of the point. */
+void Object016ad2f0::slot7(Pose0077bac0 *pose)
+{
+    const Body0077bac0 *body = unknown68;
+    const int index = indexOfPoint(body->path, held100.unknown0, held100.held.get());
+    if (index == -1)
+        return;
+    const Float4A &by = pose->rotation60;
+    const PathPoint00b0bbf0 &point = body->path.at(index);
+    const float distance = held100.unknown10;
+    const Vector0077bac0 aside(distance * point.side.x, distance * point.side.y,
+                               distance * point.side.z);
+    const Float4A place(point.position.x + aside.x, point.position.y + aside.y,
+                        point.position.z + aside.z, point.position.w);
+    const s16 joint = pose->skeleton.jointIndex(namefc);
+    Float4A direction;
+    FUN_007a5d90(&direction.x, &body->path.at(0), index, 1, 0, body->reach, distance);
+    const Float4A facing = FUN_00755ac0(point, direction);
+    const Entry00c14000 *transforms = pose->transforms;
+    const Float4Data &at = transforms[joint].transform.position;
+    const Float4A jointPoint(at.x, at.y, at.z, at.w);
+    rotateBy(unknownb0, by);
+    const Vector4Loop left = FUN_0136b280();
+    const Float4A rotation = product(product(facing, left), unknownb0);
+    const Float4A &own = pose->rotationd0;
+    const Float4A result = product(Float4A(-own.x, -own.y, -own.z, own.w), rotation);
+    const Float4A turned = FUN_01343bb0(jointPoint, rotation);
+    const Vector0077bac0 offset =
+        Vector0077bac0(place) - Vector0077bac0(turned) - Vector0077bac0(pose->pointe0);
+    const float fraction = unknown84;
+    unknown68->rotation = result;
+    unknown68->position =
+        Float4A(offset.x * fraction, offset.y * fraction, offset.z * fraction, place.w);
+    unknown70->hit.reset();
+    unknown70->hit.found = 1;
+    unknown70->hit.point = place;
+    unknown70->hit.unknown40 = unknown68->unknown4f60;
+    unknown70->hit.object = point.support.object.get();
+    unknown70->hit.setKind();
+}
 
 /* derived name: slot 14: the body at +0x68 turned by the pose's rotation (the
  * body read once for the product and its store) and moved by the pose's

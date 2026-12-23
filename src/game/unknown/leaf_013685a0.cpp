@@ -54,9 +54,8 @@ void Result013685a0::setKind()
             kind = 3;
         else if (hit->isKindOf(D_5948180))
             kind = 2;
-        else
-            return;
-        node = static_cast<Object01343880 *>(hit)->node;
+        if (kind)
+            node = static_cast<Object01343880 *>(hit)->node;
     }
 }
 

@@ -15,8 +15,13 @@
 #include "tlg_game_object016b85e0.h"
 #include "tlg_simd.h"
 #include "tlg_game_object0136b4f0.h"
+#include "tlg_game_joints0148a5e0.h"
+#include "tlg_game_path00b0bbf0.h"
 #include "tlg_game_record0136a480.h"
+#include "tlg_game_result013685a0.h"
 #include "tlg_game_rotationproduct.h"
+#include "tlg_game_transform00c14000.h"
+#include "tlg_game_vector00fdab40.h"
 
 /* derived names: a three-float vector, added lane by lane into a new value
  * (0x77bb12 to 0x77bb52: the three loads of one operand and the three adds
@@ -217,22 +222,11 @@ struct alignas(16) TrackerC00799560 { /* derived name */
     int unknown68;     /* +0x68 */
 };
 
-/* derived names: a 0x90-byte record of the body's part at +0x4f80: an
- * object at +0x78 and a value at +0x80, which Object016ad7a0's slot 17
- * matches against its first link's (FUN_00799560); the rest is not
- * traced */
-struct Record00799560 { /* derived name */
-    u8 unknown0[0x78];
-    Object016b9108 *object; /* +0x78 */
-    void *value;            /* +0x80 */
-    u8 unknown88[0x8];
-};
-
-/* derived names: the body's part at +0x4f80: its records at +0x38; the
- * rest is not traced */
+/* derived names: the body's part at +0x4f80: its records at +0x38, points
+ * of a path; the rest is not traced */
 struct Part00799560 { /* derived name */
     u8 unknown0[0x38];
-    Array05943280<Record00799560> records; /* +0x38 */
+    Array05943280<PathPoint00b0bbf0> records; /* +0x38 */
     u8 unknown50[0x10];
 };
 
@@ -391,7 +385,13 @@ struct Body0077bac0 { /* derived name */
     u8 unknown22cc[0xc4];
     Vector0077bac0
         unknown2390; /* +0x2390: the offsets of slot 20's requests added up (FUN_00774950) */
-    u8 unknown239c[0x2be4];
+    u8 unknown239c[0x2334];
+    Array05943280<PathPoint00b0bbf0> path; /* +0x46d0 */
+    u8 unknown46e8[0xc];
+    float reach; /* +0x46f4: handed to FUN_007a5d90 with the path */
+    u8 unknown46f8[0x868];
+    Float4A unknown4f60; /* +0x4f60: the up of the hit FUN_0077b4f0 makes of a point */
+    u8 unknown4f70[0x10];
     Part00799560 part4f80;     /* +0x4f80 */
     TrackerC00799560 trackerC; /* +0x4fe0 */
     u8 unknown5050[0x10];
@@ -485,11 +485,18 @@ struct Held00773d80 { /* derived name */
 struct Pose0077bac0 { /* derived name */
     u8 unknown0[0x4];
     float unknown4; /* +0x4: a step, scaled by the object's +0xe8 (FUN_00774c00) */
-    u8 unknown8[0x30];
+    u8 unknown8[0x18];
+    Skeleton0148a5e0 skeleton; /* +0x20 */
+    u8 unknown28[0x10];
     Group00790150 *group; /* +0x38 */
-    u8 unknown40[0x18];
+    u8 unknown40[0x8];
+    /* +0x48: the joints' transforms, 0x40 bytes each, by joint index
+     * (FUN_0077b4f0, FUN_007a01e0) */
+    const Entry00c14000 *transforms;
+    u8 unknown50[0x8];
     Held00773d80 *unknown58; /* +0x58 */
-    u8 unknown60[0x20];
+    Float4A rotation60;      /* +0x60: turns the object's +0xb0 (FUN_0077b4f0) */
+    u8 unknown70[0x10];
     Float4A rotation80; /* +0x80 */
     Float4A point90;    /* +0x90 */
     u8 unknowna0[0x30];
@@ -506,16 +513,12 @@ struct Pose0077bac0 { /* derived name */
  * (FUN_00773d80); the meaning of the fields is not traced */
 struct Object0136b6f0 { /* derived name */
     float unknown0;     /* +0x0: 1.0 from the reset */
-    /* +0x4: zero from the reset (two overlapping 32-byte stores); 0.01 and
-     * 0.4 in the first two from FUN_00778370 */
-    float unknown4[12];
-    int unknown34; /* +0x34: -1 from the reset */
-    u8 unknown38[0x38];
-    int unknown70; /* +0x70: -1 from the reset */
-    int unknown74; /* +0x74: 0 from the reset */
-    int unknown78; /* +0x78: 0 from the reset */
-    u8 unknown7c[0x4];
-    int unknown80; /* +0x80: 0 from the reset */
+    /* +0x4: zero from the reset (two overlapping 32-byte stores that go on
+     * through the first members of the hit); 0.01 and 0.4 in the first two
+     * from FUN_00778370 */
+    float unknown4[3];
+    Result013685a0 hit; /* +0x10: what the body is on (FUN_0077b4f0) */
+    int unknown80;      /* +0x80: 0 from the reset */
     u8 unknown84[0xc];
     Float4A unknown90; /* +0x90: VECTOR_W from the reset */
     Float4A unknowna0; /* +0xa0: VECTOR_W from the reset */
@@ -613,6 +616,11 @@ class Object00774560 : public Object016b9108 /* derived name */
     virtual int slot22(); /* derived name */
 
   protected:
+    /* FUN_0136b280: the rotation at +0xc0 turned toward VECTOR_W by the
+     * fraction at +0x84, through the hidden pointer (func_00762e20.cpp;
+     * nineteen callers from FUN_00761f10 to FUN_007a01e0) */
+    Vector4Loop FUN_0136b280() const; /* derived name */
+
     /* FUN_00774c00, called by three derived classes' slots (0x779e30,
      * 0x78ef00, 0x791820): while the pose's group holds a member of the name
      * at +0xe4, the angle at +0xe0 of the object at +0x70 is set once (the
@@ -666,7 +674,11 @@ class Object00774560 : public Object016b9108 /* derived name */
     /* +0x80 to +0x94: zero from the constructor; slot 6 sets the length
      * (FUN_00774760) */
     float unknown80;
-    float unknown84;
+
+  protected:
+    float unknown84; /* +0x84: a fraction (FUN_0136b280, FUN_0077b4f0) */
+
+  private:
     float unknown88;
     int unknown8c;
     int unknown90;
@@ -675,7 +687,11 @@ class Object00774560 : public Object016b9108 /* derived name */
     /* +0xa0 to +0xdc: four points or rotations, each this file's VECTOR_W
      * from the constructor (copied as plain floats, then lane by lane) */
     Float4 unknowna0;
-    Float4 unknownb0;
+
+  protected:
+    Float4A unknownb0; /* +0xb0: a rotation, one aligned store (0x77b72c) */
+
+  private:
     Float4 unknownc0;
     Float4 unknownd0;
 

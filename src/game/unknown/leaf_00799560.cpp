@@ -5,19 +5,11 @@
  * at +0x4f80 and its tracker at +0x4fe0 given the record found, the turn
  * and the point (FUN_00755d60 also the first link's value at +0x120, as its
  * fifth and its last argument) */
-void FUN_00755d60(Part00799560 *part, TrackerC00799560 *tracker, int index, Record00799560 *record,
-                  const Float4A &offset, const Float4A &turn, const Float4A &point,
-                  const Float4A &offset2); /* derived name */
+void FUN_00755d60(Part00799560 *part, TrackerC00799560 *tracker, int index,
+                  PathPoint00b0bbf0 *record, const Float4A &offset, const Float4A &turn,
+                  const Float4A &point, const Float4A &offset2); /* derived name */
 void FUN_007563b0(Part00799560 *part, TrackerC00799560 *tracker, const Float4A &turn,
                   const Float4A &point); /* derived name */
-
-/* derived name: a record matches a link that holds its object and its
- * value (the object compared first: `cmp [rbx+rsi+0x78], rdx; jne`, then
- * `cmp [rbx+rsi+0x80], rcx`) */
-inline bool operator==(const Record00799560 &record, const Link0079ab40 &link)
-{
-    return record.object == link.held8.get() && record.value == link.unknown0;
-}
 
 /* derived names: slot 17 of the vtable at 0x16ad7a0: the record of the
  * body's part at +0x4f80 that holds the first link's object and value is
@@ -36,17 +28,9 @@ inline bool operator==(const Record00799560 &record, const Link0079ab40 &link)
 void Object016ad7a0::slot17(Context0079c700 *context)
 {
     Body0077bac0 *body = unknown68;
-    const Link0079ab40 &link = link100;
-    int index = -1;
-    for (unsigned i = 0; i < body->part4f80.records.size(); ++i) {
-        const Record00799560 &record = body->part4f80.records.at(i);
-        if (record.object == link.held8.get() && record.value == link.unknown0) {
-            index = i;
-            break;
-        }
-    }
+    const int index = indexOfPoint(body->part4f80.records, link100.unknown0, link100.held8.get());
     if (index != -1) {
-        Record00799560 &record = body->part4f80.records.at(index);
+        PathPoint00b0bbf0 &record = body->part4f80.records.at(index);
         Float4A turn;
         FUN_013439c0(&turn, &context->rotationd0, &body->rotation);
         const Float4A point = context->pointe0 + Vector0077bac0(unknown68->position);

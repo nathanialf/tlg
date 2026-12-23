@@ -34,7 +34,7 @@ struct Link0079ab40 /* derived name */
         unknown20.set(0.0f, 0.0f, 0.0f, 1.0f);
     }
 
-    void *unknown0;                          /* +0x0 */
+    u64 unknown0;                            /* +0x0: the value of a point's support */
     AtomicRef0045c470<Target00777cb0> held8; /* +0x8: released by the holder's destructor */
     int unknown10;                           /* +0x10 */
     Float4A unknown20;                       /* +0x20 */
