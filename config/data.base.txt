@@ -266,3 +266,9 @@ D_14efa40 src/game/unknown/leaf_00aba730.cpp
 D_16c55c0 src/game/anzu/external/ps4/src/gnmx/leaf_0132c450.cpp
 D_1525f40 src/game/anzu/external/ps4/src/gnmx/leaf_0132c450.cpp
 D_1525f4a src/game/anzu/external/ps4/src/gnmx/leaf_0132c450.cpp
+D_1525740 src/game/anzu/external/ps4/src/gnmx/leaf_0132c450.cpp
+D_15257c0 src/game/anzu/external/ps4/src/gnmx/leaf_0132c450.cpp
+D_15259c0 src/game/anzu/external/ps4/src/gnmx/leaf_0132c450.cpp
+D_1525bc0 src/game/anzu/external/ps4/src/gnmx/leaf_0132c450.cpp
+D_1525dc0 src/game/anzu/external/ps4/src/gnmx/leaf_0132c450.cpp
+D_1525ec0 src/game/anzu/external/ps4/src/gnmx/leaf_0132c450.cpp

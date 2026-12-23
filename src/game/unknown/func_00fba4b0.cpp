@@ -278,10 +278,10 @@ static inline float inverseLength(const Float4A &v) /* derived name */
  * made on the heap (0xfa5cfc) with three points by reference (0xfa5d5a to
  * 0xfa5d62): its slot 2 (0xfbdbd0) gives the root's place moved along the
  * normal of the plane of the three */
-// NONMATCHING: 824 instructions for 826, 781 aligned; the frame the base's, 0x2a0 bytes and every
+// NONMATCHING: 824 instructions for 826, 784 aligned; the frame the base's, 0x2a0 bytes and every
 // slot from 0xb0 to 0x280 at its place; slot 2 of the lambda is equal. Left: &self->model held as a
-// value from 0xfa595d on (ours one definition, folded into its loads), and the registers and
-// spills behind it
+// value from 0xfa595d on (ours is folded into its loads), and the registers and spills behind it;
+// nothing else is known to differ
 void FUN_00fa5620(Object00fa5620 *self, Object016d4b58 *context,
                   Array01343a80<Plane00fbb4b0> *planes, int index) /* derived name */
 {
@@ -338,22 +338,23 @@ void FUN_00fa5620(Object00fa5620 *self, Object016d4b58 *context,
     const Float4A side(first.x - second.x, first.y - second.y, first.z - second.z, 0.0f);
     const float scale = inverseLength(side);
     const Float4A direction(scale * side.x, scale * side.y, scale * side.z, first.w);
+    const Float4A &rootTurn = root.unknown10.xyzw;
     const Float4A axis = axisX(turns.root);
     Float4A before;
-    before = product(conjugate(joint(self, 2).unknown50.unknown10.xyzw), root.unknown10.xyzw);
+    before = product(conjugate(joint(self, 2).unknown50.unknown10.xyzw), rootTurn);
     Float4A after;
     after = product(product(conjugate(joint(self, 2).unknown50.unknown10.xyzw),
                             Object0020d4b0(direction, axis).rotation),
-                    root.unknown10.xyzw);
+                    rootTurn);
     const Float4A difference = product(conjugate(before), after);
     const float size = fabsf(dot4(Vector4(difference).v, VECTOR_W.v));
     const float weight = fade013e7030::easeOutSine(
         (fade013e7030::clamp(size, 0.05f, 0.3f) - 0.05f) / (0.3f - 0.05f));
     const Float4A afterAxis = axisX(after);
     const Float4A beforeAxis = axisX(before);
-    const float limit = afterAxis.x * beforeAxis.y - afterAxis.y * beforeAxis.x < 0.0f
-                            ? context->member2b0.entry488.weight
-                            : context->member2b0.entry450.weight;
+    const float limit = afterAxis.x * beforeAxis.y - afterAxis.y * beforeAxis.x >= 0.0f
+                            ? context->member2b0.entry450.weight
+                            : context->member2b0.entry488.weight;
     float amount = 1.0f;
     if (context->holder8d8) {
         const StepTarget00fb5c50 *target = context->holder8d8->target();

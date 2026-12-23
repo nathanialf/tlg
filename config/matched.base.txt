@@ -6753,8 +6753,8 @@ FUN_0134b370 src/game/unknown/leaf_0134b370.cpp _ZN14Object0134b370D1Ev
 FUN_0134b3c0 src/game/unknown/leaf_0134b370.cpp _ZN14Object0134b370D0Ev
 FUN_0135f940 src/game/unknown/leaf_0135f940.cpp _ZN14Object0135f940D1Ev
 FUN_0135f990 src/game/unknown/leaf_0135f940.cpp _ZN14Object0135f940D0Ev
-FUN_01388080 src/game/unknown/leaf_01388080.cpp _ZN14Object01388080D1Ev
-FUN_013880d0 src/game/unknown/leaf_01388080.cpp _ZN14Object01388080D0Ev
+FUN_01388080 src/game/unknown/func_00a104a0.cpp _ZN14Object01388080D1Ev
+FUN_013880d0 src/game/unknown/func_00a104a0.cpp _ZN14Object01388080D0Ev
 FUN_0138ec40 src/game/unknown/leaf_0138ec40.cpp _ZN14Object0138ec40D1Ev
 FUN_0138ec90 src/game/unknown/leaf_0138ec40.cpp _ZN14Object0138ec40D0Ev
 FUN_0139d500 src/game/unknown/leaf_0139d500.cpp _ZN14Object0139d500D1Ev
@@ -7080,8 +7080,8 @@ FUN_003dec30 src/game/unknown/leaf_003dec30.cpp _ZN14Object016c7770D1Ev
 FUN_003decc0 src/game/unknown/leaf_003dec30.cpp _ZN14Object016c7770D0Ev
 FUN_0134f210 src/game/unknown/leaf_003dec30.cpp _ZN14Object016a8f10D1Ev
 FUN_0134f2a0 src/game/unknown/leaf_003dec30.cpp _ZN14Object016a8f10D0Ev
-FUN_01387f60 src/game/unknown/leaf_01388080.cpp _ZN14Object016cdf90D1Ev
-FUN_01387ff0 src/game/unknown/leaf_01388080.cpp _ZN14Object016cdf90D0Ev
+FUN_01387f60 src/game/unknown/func_00a104a0.cpp _ZN14Object016cdf90D1Ev
+FUN_01387ff0 src/game/unknown/func_00a104a0.cpp _ZN14Object016cdf90D0Ev
 FUN_00ff6950 src/game/unknown/leaf_00ff6950.cpp _ZN14Object016d5140D1Ev
 FUN_00ff69f0 src/game/unknown/leaf_00ff6950.cpp _ZN14Object016d5140D0Ev
 FUN_01263020 src/game/unknown/leaf_01263020.cpp _ZN14Object016d7840D1Ev
@@ -15913,3 +15913,4 @@ FUN_0079a690 src/game/unknown/leaf_0079a690.cpp _ZN14Object016ad8686slot17EP15Co
 FUN_0131cdb0 src/game/unknown/leaf_0131cdb0.cpp _ZN15JsDeviceContext12FUN_0131cdb0EjjP13Usage0131cdb0
 FUN_00516950 src/game/unknown/leaf_00516950.cpp _Z12FUN_00516950P14Object016ab1d8PK7Float4AjjRS2_iRKi
 FUN_00fbdbd0 src/game/unknown/func_00fba4b0.cpp _ZNSt14_Function_implIZ12FUN_00fa5620P14Object00fa5620P14Object016d4b58P13Array01343a80I13Plane00fbb4b0EiE3$_07Float4AJRK13Reach013df660RKS9_EE5_CallESC_SE_
+FUN_0132c860 src/game/anzu/external/ps4/src/gnmx/leaf_0132c450.cpp _Z12FUN_0132c860P14Member0132c860PK20UserDataSlot0132c860j

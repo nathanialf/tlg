@@ -87,6 +87,142 @@ void Member01313f00::FUN_0132c800(u32 index, Record0132c450 *record)
     unknowne55f = true;
 }
 
+/* derived names: the types of user data slot FUN_0132c860 tells apart, as bits of a word: a
+ * descriptor of the shader's own (0 the shader resources, 1 the samplers, 2 the constant buffers,
+ * 4 the unordered views), a word of the stage's table (6 to 8), a call's (10, 13, 24, 26, 27 and
+ * 36) and a pointer to a whole table (19, 21 to 23 and 25) */
+static const u64 kDescriptorSlots = 0x17;
+static const u64 kWordSlots = 0x1c0;
+static const u64 kCallSlots = 0x100d002400;
+static const u64 kTableSlots = 0x2e80000;
+
+/* by the slot's type, all ones where the type has none: how its slots are grouped; the places in
+ * the stage's table (Stage0132a670) of its groups, of the mask of the slots bound and of the mask
+ * of the slots set; its kind (userTables' index); and the place of the word it names. The rows are
+ * written at build time from the user's executable (docs/DECISIONS.md D18). */
+static const SlotLayout0132c860 D_1525740[64] = {
+#include "gen/D_1525740.inc"
+};
+static const u64 D_15257c0[64] = {
+#include "gen/D_15257c0.inc"
+};
+static const u64 D_15259c0[64] = {
+#include "gen/D_15259c0.inc"
+};
+static const u64 D_1525bc0[64] = {
+#include "gen/D_1525bc0.inc"
+};
+static const u32 D_1525dc0[64] = {
+#include "gen/D_1525dc0.inc"
+};
+static const u16 D_1525ec0[64] = {
+#include "gen/D_1525ec0.inc"
+};
+
+/* derived name: the bit of a table's pointer in the state's words, by the slot's type (the lookup
+ * at 0x1526010) */
+static inline u32 tableIndex(u32 type)
+{
+    switch (type) {
+    case 21:
+        return 1;
+    case 22:
+        return 2;
+    case 23:
+        return 4;
+    case 25:
+        return 3;
+    default:
+        return 0;
+    }
+}
+
+/* derived name: the entries made of a shader's user data slots, so that FUN_0132cb90 need not read
+ * the slots again: counted first, then written by kind, those in registers before those in the
+ * overflow block (a place of 16 and up): descriptors, words, descriptors and words of the overflow
+ * block, calls; a table's pointer keeps its register beside its bit */
+void FUN_0132c860(Member0132c860 *member, const UserDataSlot0132c860 *slots, u32 count)
+{
+    member->tablePointers = 0;
+    member->overflowTablePointers = 0;
+    u32 descriptors = 0;
+    u32 words = 0;
+    u32 overflowDescriptors = 0;
+    u32 overflowWords = 0;
+    u32 calls = 0;
+    for (u64 i = 0; i != count; ++i) {
+        const u8 type = slots[i].type;
+        const u8 startRegister = slots[i].startRegister;
+        const u64 typeBit = 1ull << type;
+        if (typeBit & kDescriptorSlots) {
+            if (startRegister >= 16)
+                ++overflowDescriptors;
+            else
+                ++descriptors;
+        } else if (typeBit & kWordSlots) {
+            if (startRegister >= 16)
+                ++overflowWords;
+            else
+                ++words;
+        } else if (typeBit & kCallSlots) {
+            ++calls;
+        }
+    }
+    member->descriptorsEnd = descriptors;
+    member->wordsEnd = words + member->descriptorsEnd;
+    member->overflowDescriptorsEnd = overflowDescriptors + member->wordsEnd;
+    member->overflowWordsEnd = overflowWords + member->overflowDescriptorsEnd;
+    member->callsEnd = calls + member->overflowWordsEnd;
+    u32 descriptor = 0;
+    u32 word = member->descriptorsEnd;
+    u32 overflowDescriptor = member->wordsEnd;
+    u32 overflowWord = member->overflowDescriptorsEnd;
+    u32 call = member->overflowWordsEnd;
+    for (u64 i = 0; i != count; ++i) {
+        const u8 type = slots[i].type;
+        const u8 startRegister = slots[i].startRegister;
+        const u64 index = slots[i].index;
+        const u64 typeBit = 1ull << type;
+        const bool overflow = startRegister >= 16;
+        if (typeBit & kDescriptorSlots) {
+            const SlotLayout0132c860 &layout = D_1525740[type];
+            u32 &position = overflow ? overflowDescriptor : descriptor;
+            const u32 place = overflow ? startRegister - 16 : startRegister;
+            Member0132c860::Entry &entry = member->entries[position++];
+            const u8 groupMask = layout.groupSlots - 1;
+            const u32 groupSlot = index & groupMask;
+            const bool eightDwords = slots[i].sizeLessOne & 1;
+            const u32 group = index / layout.groupSlots;
+            entry.dwords = eightDwords ? 8 : 4;
+            entry.startRegister = place;
+            entry.slotMask = 1ull << (index % 64);
+            entry.groupOffset = D_15257c0[type] + group * sizeof(Group0132a670);
+            entry.maskOffset = D_15259c0[type] + index / 64 * sizeof(u64);
+            entry.groupSlot = groupSlot * layout.descriptors;
+            entry.groupBit = 1 << (15 - groupSlot);
+            entry.slot = index;
+            entry.unknown20 = D_1525bc0[type];
+            entry.kind = D_1525dc0[type];
+            entry.tableSlot = layout.descriptors * index;
+        } else if (typeBit & kTableSlots) {
+            const u32 table = tableIndex(type);
+            u32 &pointers = overflow ? member->overflowTablePointers : member->tablePointers;
+            pointers |= 1 << table;
+            u8 *registers = !overflow ? member->tableRegisters : member->overflowTableRegisters;
+            registers[table] = overflow ? startRegister - 16 : startRegister;
+        } else if (typeBit & kWordSlots) {
+            u32 &position = overflow ? overflowWord : word;
+            Member0132c860::Entry &entry = member->entries[position++];
+            entry.word.startRegister = overflow ? startRegister - 16 : startRegister;
+            entry.word.offset = D_1525ec0[type];
+        } else if (typeBit & kCallSlots) {
+            Member0132c860::Entry &entry = member->entries[call++];
+            entry.word.offset = type * 2 | overflow;
+            entry.word.startRegister = i;
+        }
+    }
+}
+
 /* the calls that write the special slots, by the slot's type times two, one more for a place in the
  * overflow block; 128 entries for the 64 types FUN_0132c860 tests as bits of a word (the next object
  * in the base stands at 0x16c5dc0). The rows are written at build time from the user's executable

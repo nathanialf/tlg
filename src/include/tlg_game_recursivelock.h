@@ -9,27 +9,16 @@
 
 /* the recursive lock (unless the calling thread already owns it, locks the
  * mutex and becomes the owner; then counts one more level; the last unlock
- * clears the owner and unlocks the mutex) */
+ * clears the owner and unlocks the mutex). The two members are defined in a
+ * unit of their own (recursivelock05945a38.cpp) and are in line in the base
+ * all the same, put there by the link: a unit that takes the lock sees two
+ * calls, and keeps what it knows of its own locals over them (the name of a
+ * command on the stack: 0xa0cc26 to 0xa0cd53, 0x75b100 to 0x75b25d, 0x75b7e6
+ * to 0x75b981), where the volatile stores below would have it read again */
 struct RecursiveLock05945a38 { /* derived name */
 
-    void lock()
-    {
-        const u64 thread = reinterpret_cast<u64>(scePthreadSelf());
-        if (owner != thread) {
-            scePthreadMutexLock(&mutex);
-            owner = thread;
-        }
-        ++depth;
-    }
-
-    void unlock()
-    {
-        --depth;
-        if (depth == 0) {
-            owner = 0;
-            scePthreadMutexUnlock(&mutex);
-        }
-    }
+    void lock();
+    void unlock();
 
     pthread_mutex_t mutex; /* +0x0 */
     /* volatile: the state the recursive lock shares between threads, as

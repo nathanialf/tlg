@@ -65,6 +65,12 @@ struct UserDataSlot0132c860 {
     u8 sizeLessOne;   /* +0x3: the dwords of a region less one (type 10); bit 0: eight dwords */
 };
 
+/* derived names: how the slots of a descriptor's type are kept, an entry of the table at 0x1525740 */
+struct SlotLayout0132c860 {
+    u8 groupSlots;  /* +0x0 */
+    u8 descriptors; /* +0x1: of a slot */
+};
+
 /* derived names: what FUN_0131cdb0 reads of a shader's resource usage (the
  * compute shader's at +0x30): the masks of the slots the shader reads, its
  * constant buffers in the low 16 bits at +0xb0, its samplers at +0xb4, its
@@ -428,7 +434,7 @@ struct Member01313f00 {
  * (leaf_0132c450.cpp), called with the slot's index in the record's list */
 typedef void (Member01313f00::*SlotWriter0132cb90)(u32 index, Record0132c450 *record);
 
-/* derived name: the entries made of a shader's user data slots (not written) */
+/* derived name: the entries made of a shader's user data slots (leaf_0132c450.cpp) */
 void FUN_0132c860(Member0132c860 *member, const UserDataSlot0132c860 *slots, u32 count);
 void FUN_0132bd70(Member01313f00 *member, const CsShader0132bd70 *shader,
                   Member0132c860 *state); /* derived name */

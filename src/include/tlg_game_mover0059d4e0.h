@@ -8,6 +8,8 @@
 #ifndef TLG_GAME_MOVER0059D4E0_H
 #define TLG_GAME_MOVER0059D4E0_H
 
+#include "tlg_game_axisangle.h"
+#include "tlg_game_directionto.h"
 #include "tlg_device_thunk.h"
 #include "tlg_game_fadeparam013f9ca0.h"
 #include "tlg_game_node.h"
@@ -165,17 +167,6 @@ struct SensorState007aa900 {
     Result013685a0 target(const Float4A &position) const;
 };
 
-/* derived name: the unit direction from `from` to `to`, the w kept, zero
- * where the two are one point (four times in FUN_007aa900: 0x7aaa61,
- * 0x7aabb3, 0x7aad05, 0x7aae54) */
-static inline Float4A directionTo(const Float4A &to, const Float4A &from)
-{
-    const Float4A delta(to.x - from.x, to.y - from.y, to.z - from.z, to.w);
-    const float lengthSquared = delta.x * delta.x + delta.y * delta.y + delta.z * delta.z;
-    const float scale = lengthSquared - 1e-10f > 0.0f ? 1.0f / sqrtf(lengthSquared) : 0.0f;
-    return Float4A(delta.x * scale, delta.y * scale, delta.z * scale, delta.w);
-}
-
 /* derived name: a result made from one of the sensor's records when it holds
  * something, seen from `position` (four times in FUN_007aa900, at 0x7aaa33,
  * 0x7aab85, 0x7aacd7 and 0x7aae29: the record's address made before its flag
@@ -186,7 +177,7 @@ static inline void takeFound(Result013685a0 &result, const Found &record, const 
     if (record.found) {
         result.found = 1;
         result.point = record.point;
-        result.unknown40 = directionTo(position, record.point);
+        result.unknown40 = directionTo(record.point, position);
         result.object = record.object;
         result.setKind();
     }
@@ -301,35 +292,6 @@ static inline Float4A anglesOf(const Float4A &rotation) /* derived name */
     FUN_0134ab60(&angles, &rotation);
     return angles;
 }
-
-/* derived name: a rotation's axis and angle in degrees (leaf_0134bb20.cpp) */
-float FUN_0134bb20(const Float4A &rotation, Float4A &axis); /* derived name */
-
-/* derived names: a rotation of `angle` degrees about the axis (x, y, z)
- * (FUN_00206950, leaf_00206950.cpp; its body FUN_00206a90 normalizes the
- * axis and stores the four lanes) */
-struct Object00206a90;
-void FUN_00206950(Object00206a90 *self, float x, float y, float z, float angle); /* derived name */
-
-struct Object00206a90 {
-    Object00206a90() {}
-
-    explicit Object00206a90(const Float4A &lanes) : rotation(lanes) {}
-
-    Object00206a90(float x, float y, float z, float angle)
-    {
-        set(x, y, z, angle);
-    }
-
-    /* made over in place (FUN_005a5b90: the address the rotation was read
-     * at, `mov rdi, r14` at 0x5a5f1f, is the one written at 0x5a5f8d) */
-    void set(float x, float y, float z, float angle) /* derived name */
-    {
-        FUN_00206950(this, x, y, z, angle);
-    }
-
-    Float4A rotation;
-};
 
 /* derived names: the five calls (leaf_0059d4e0.cpp) */
 int FUN_0059d4e0(void *vm, const CallArguments583950 *arguments); /* derived name */

@@ -345,6 +345,11 @@ static_assert(__builtin_offsetof(Object016ab1d8, ClimbHeight) == 0x250 &&
 PathPoint0051b980 FUN_0051e210(Object016ab1d8 *path, PathPoint0051b980 *point, float offset,
                                int ahead);
 
+/* derived name: the same with the direction smoothed: on the cubic through
+ * `point`, its neighbours' mean directions its tangents (0x4cf bytes) */
+PathPoint0051b980 FUN_0051e920(Object016ab1d8 *path, PathPoint0051b980 *point, float offset,
+                               int ahead);
+
 /* derived names: the path's walk along its points from the current one
  * (FUN_0051b980: the point moved along, 1 from the tail, the point's index
  * and the direction, returns the length walked, 0 at the end), the turn
@@ -387,6 +392,33 @@ void FUN_00516460(Object016ab1d8 *path, unsigned count, const int &mode);
  * nothing is done when both are the same path */
 void FUN_005155c0(Object016ab1d8 *path, const Object016ab1d8 *source, const int &mode,
                   int withoutNavmesh);
+/* derived name: the list made again from `count` points (leaf_00516950.cpp) */
+int FUN_00516950(Object016ab1d8 *path, const Float4A *points, unsigned count, unsigned current,
+                 const Float4A &offset, int onNavmesh, const int &mode);
+/* derived name: `backCount` points over `backLength` behind the current one
+ * moved by `shift`, then `frontCount` over `frontLength` ahead; returns the
+ * current one's index, backCount - 1 */
+int FUN_00517520(Float4A *points, Object016ab1d8 *path, unsigned frontCount, unsigned backCount,
+                 float shift, float frontLength, float backLength);
+/* derived name: the path made of two others (leaf_00517c40.cpp; called by
+ * FUN_00ab7f20, FUN_003d9300, FUN_0054de60 and FUN_010910c0, the two ints by
+ * reference: a caller's temporaries each in its own slot, 0xab8187) */
+void FUN_00517c40(Object016ab1d8 *path, Object016ab1d8 *from, Object016ab1d8 *to, float fromOffset,
+                  float toOffset, float step, float blend, float extra, float frontLength,
+                  float backLength, int count, const int &mode, const int &turnKind);
+
+/* derived name: the current point and the lengths cleared and the points
+ * emptied (0x517caf, 0x517d0a, 0x519432, 0x5155e3) */
+inline void emptyPath(Object016ab1d8 *path)
+{
+    path->unknown270 = 0;
+    path->unknown278 = 0.0f;
+    path->FrontRest = 0.0f;
+    path->BackRest = 0.0f;
+    path->unknown2a0 = 0;
+    FUN_005154c0(path);
+}
+
 void FUN_00516610(Object016ab1d8 *path); /* derived name */
 int FUN_00515cd0(Object016ab1d8 *path);  /* derived name: the path made again */
 void FUN_0051b500(Object016ab1d8 *path, u32 colour, u32 flags); /* derived name: drawn */

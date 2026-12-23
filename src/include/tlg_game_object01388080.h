@@ -70,8 +70,13 @@ class Object016c7068 /* derived name */
  * (config/vtables.derived.base.txt): a command of the queue below, a name at
  * +0x10 after its header. Its complete destructor 0x1388080 stores the
  * vtable and destroys the name; the deleting one 0x13880d0 is the
- * compiler's. A command built in the queue stores its header, this vtable,
- * then its own class's vtable over it. */
+ * compiler's. Both destructors here are written in the class: the base lays
+ * them as one unit emits inline ones it uses, the derived class's pair ahead
+ * of this one's (0x1387f60, 0x1387ff0, 0x1388080, 0x13880d0, behind
+ * ~Object01387dd0's, all of them FUN_00a092d0's), and a command dropped at the
+ * end of its scope releases the name it was given without reading it again
+ * (0xa0cd53, 0x75b25d, 0x75b981). A command built in the queue stores its
+ * header, this vtable, then its own class's vtable over it. */
 class Object01388080 : public Object016c7068 /* derived name */
 {
   public:
@@ -84,7 +89,7 @@ class Object01388080 : public Object016c7068 /* derived name */
      * on the stack and filled after (0xa0cbc2 to 0xa0cc4d) */
     Object01388080(u32 kind, u32 size) : Object016c7068(kind, size) {}
 
-    virtual ~Object01388080();
+    virtual ~Object01388080() {}
 
     Name name; /* +0x10 (derived name) */
 };
@@ -104,7 +109,7 @@ class Object016cdf90 : public Object01388080 /* derived name */
     {
     }
 
-    virtual ~Object016cdf90();
+    virtual ~Object016cdf90() {}
 
   private:
     Name attachedTo;          /* +0x14 */

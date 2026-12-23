@@ -842,10 +842,13 @@ void FUN_00a092d0(Object016b1bf0 *physics) /* derived name */
             const float limited = std::min(scaled, cutOff);
             const float result = cutOff >= 0.0f ? limited : scaled;
             if (result > 0.00001f) {
+                /* a copy: its three lanes are read before the first product
+                 * (xmm0, xmm2, xmm1 at 0xa0c8ea to 0xa0c8fc) */
+                const Float4 offset(component->offset);
                 WindPush00a092d0 push;
                 push.body = body;
                 push.force = scaledBy(component->direction, result);
-                push.point = transformPoint(localTransform(node), component->offset);
+                push.point = transformPoint(localTransform(node), offset);
                 pushes.pushOwned(push);
             }
             component->result = result;

@@ -262,3 +262,9 @@ D_14efdc0 float 44 src/include/tlg_types.h
 D_16c55c0 SlotWriter0132cb90 128 src/include/tlg_game_member01313f00.h
 D_1525f40 u16 5 src/include/tlg_types.h
 D_1525f4a u16 5 src/include/tlg_types.h
+D_1525740 SlotLayout0132c860 64 src/include/tlg_game_member01313f00.h
+D_15257c0 u64 64 src/include/tlg_types.h
+D_15259c0 u64 64 src/include/tlg_types.h
+D_1525bc0 u64 64 src/include/tlg_types.h
+D_1525dc0 u32 64 src/include/tlg_types.h
+D_1525ec0 u16 64 src/include/tlg_types.h
