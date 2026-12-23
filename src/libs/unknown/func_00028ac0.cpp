@@ -168,7 +168,7 @@ hkResult FUN_000280e0(const Vec4 &v0, const Vec4 &v1, const Vec4 &v2, float mass
     return HK_SUCCESS;
 }
 
-// NONMATCHING: 16 instructions of 175 equal in place (173 of them here), 821 B of 824.
+// NONMATCHING: 163 instructions of 175 equal in place (175 of them here), 824 B of 824.
 /* derived name: a closed geometry's mass properties at a mass, one that is
  * not positive taken as one. Its triangles are integrated about the middle
  * of its bounds; a geometry with no volume has the properties of a box of
@@ -182,12 +182,14 @@ void FUN_00028780(const hkGeometry &geometry, float mass, hkMassProperties &resu
     Vec4 m = simdFromFloat(mass);
     m = _mm_blendv_ps(m, one, _mm_cmple_ps(m, _mm_setzero_ps()));
 
-    /* The vertices' bounds (0x287d0 to 0x287e5). */
+    /* The vertices' bounds (0x287d0 to 0x287e5): a vertex is read by its byte
+     * offset, an int extended at the read (0x287d0). */
     hkAabb bounds;
     bounds.setEmpty();
     const int numVertices = geometry.vertices.getSize();
     for (int i = 0; i < numVertices; i++) {
-        const Vec4 &vertex = geometry.vertices[i];
+        const Vec4 &vertex =
+            *hkAddByteOffsetConst(geometry.vertices.begin(), i * int(sizeof(Vec4)));
         bounds.min = _mm_min_ps(vertex, bounds.min);
         bounds.max = _mm_max_ps(vertex, bounds.max);
     }

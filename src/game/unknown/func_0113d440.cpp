@@ -138,24 +138,21 @@ Object016b9108 *FUN_00cb8ac0(const Type00503fb0 *type, int unknown, Object016b91
 void FUN_01343bb0(Float4A *out, const Float4A &point, const Float4A &q); /* derived name */
 void FUN_00978520(Grid0097bb30 *grid, const Float4A *point);             /* derived name */
 
-/* derived names: func_00fba4b0.cpp's choice by lanes and its vector made of unit length, another where it is shorter
- * than the epsilon, w its own (0x112c7d2 to 0x112c92e: VECTOR_W for the short one, 0x112c7ab) */
-static inline Float4A selectLess(const Vec4 &x, const Vec4 &limit, const Float4A &a,
-                                 const Float4A &b) /* derived name */
-{
-    return Float4A((lane(x, 0) < lane(limit, 0) ? a : b).x, (lane(x, 1) < lane(limit, 1) ? a : b).y,
-                   (lane(x, 2) < lane(limit, 2) ? a : b).z,
-                   (lane(x, 3) < lane(limit, 3) ? a : b).w);
-}
-
+/* derived name: normalized() (tlg_game_vector.h) with another vector where the length is under the epsilon, w its own
+ * (0x112c7d2 to 0x112c92e: VECTOR_W for the short one, 0x112c7ab). The length is compared with the four limits once, as
+ * there: those of lanes 1, 2 and 0 stand in registers together (0x112c754 to 0x112c764), each tested for the divisor and
+ * again for the choice (0x112c838 and 0x112c8b6, 0x112c853 and 0x112c8c6, 0x112c84a and 0x112c87e). */
 static inline Float4A normalizedOr(const Float4A &v, const Float4A &otherwise) /* derived name */
 {
     const float length = sqrtf(v[0] * v[0] + v[1] * v[1] + v[2] * v[2]);
-    const Vector4 lengths(length, length, length, length);
-    const Vec4 divisor = selectLess(lengths.v, VECTOR_EPSILON.v, VECTOR_ONE.v, lengths.v);
-    const Float4A unit = selectLess(lengths.v, VECTOR_EPSILON.v, otherwise,
-                                    Float4A(v[0] / lane(divisor, 0), v[1] / lane(divisor, 1),
-                                            v[2] / lane(divisor, 2), v[3] / lane(divisor, 3)));
+    bool shorter[4]; /* derived name */
+    for (int i = 0; i < 4; ++i)
+        shorter[i] = length < lane(VECTOR_EPSILON.v, i);
+    const Float4A divisor =
+        select(Float4A(length, length, length, length), VECTOR_ONE.floats(), shorter);
+    const Float4A unit =
+        select(Float4A(v[0] / divisor.x, v[1] / divisor.y, v[2] / divisor.z, v[3] / divisor.w),
+               otherwise, shorter);
     return Float4A(unit.x, unit.y, unit.z, v[3]);
 }
 
@@ -171,10 +168,10 @@ static inline Object016b9108 *copyOf(Object016b9108 *source)
  * anew; the pivot set asked for is taken (the one at +0x2e8 once, else the one at +0x2e0, else the first), and the set
  * at +0x2d8, a copy of it when there is none, moves towards it by pivotSetInterp. */
 // In this file for the vector constants it reads (0x5ad3520 to 0x5ad3580: 0x112c6ed, 0x112c754, 0x112c7ab, 0x112c830).
-// NONMATCHING: 5,406 bytes of 29,922, 587 of 5,346 instructions aligned: the first parts alone, 0x112bcd0 to 0x112cb94
+// NONMATCHING: 5,406 bytes of 29,922, 601 of 5,346 instructions aligned: the first parts alone, 0x112bcd0 to 0x112cb94
 // (3,780 bytes); the rest is not written. Open in them: the loop over the pivots' lists is unrolled by five here and
-// stands in the base (its inner body 0x112bfe1 to 0x112c13a), the order of the interpolation's loads (0x112bfed), and
-// the way's unit length (0x112c74d to 0x112c8ec), whose three epsilons the base loads ahead of the squares.
+// stands in the base (its inner body 0x112bfe1 to 0x112c13a), and the order of the interpolation's loads
+// (0x112bfed).
 void Command016c1640::FUN_0112bcd0(float step)
 {
     Object016c1640 *const gaze = owner;

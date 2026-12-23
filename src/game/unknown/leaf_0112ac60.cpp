@@ -16,18 +16,14 @@
 extern Tables00c1ac70 D_5ad2ae8;
 extern Type00503fb0 *D_5822428;
 
-/* derived name: a new pivot (0x112af98 to 0x112afc0, 0x112b940 to 0x112b961) */
-static inline Object016cdd18 *createPivot()
-{
-    return static_cast<Object016cdd18 *>(FUN_00cbc5a0(D_5945a38, D_5822428, Name(), 0));
-}
-
 /* derived name: "AddPivot": the pivot the last argument holds is looked up by its name in the five lists of the set in
  * use (the one at +0x2e0, else the one at +0x2d0), and a new pivot put between it and the one behind it (the one ahead
  * for a list's last), half way between the two; -1 for a failure.
  * INFERRED as a function of its own: its reader (-0x50), its object (-0x88) and its reference (-0x98)
  * share their slots with "CheckPivotSet"'s, and its failures meet ahead of the test of -1 (0x112ae78, 0x112bc24). The
- * object is read again for each list (0x112af03) and not after the new pivot is made (0x112afcd). */
+ * object is read again for each list (0x112af03) and not after the new pivot is made (0x112afcd). The new pivot is made
+ * in the command itself, here and in "CheckPivotSet": its empty Name stands behind the object in the frame (-0x90,
+ * -0x88), as a temporary of the same function does. */
 inline int Command016c1640::addPivot(lua_State *state)
 {
     if (argumentCount(state) < 2)
@@ -53,7 +49,8 @@ inline int Command016c1640::addPivot(lua_State *state)
                         place = j + 1;
                     }
                     beside = list.at(neighbour);
-                    Object016cdd18 *between = createPivot();
+                    Object016cdd18 *between = static_cast<Object016cdd18 *>(
+                        FUN_00cbc5a0(D_5945a38, D_5822428, Name(), 0));
                     between->param = pivot->param.lerp(beside->param, 0.5f);
                     list.insertOwned(place, Ref00503fb0<Object016b9108>(between));
                     result = 0;
@@ -121,7 +118,8 @@ inline int Command016c1640::checkPivotSet(lua_State *state)
             if (i >= 1 && i <= 3 && set->references28[i].size() <= 1) {
                 set->references28[i].clearOwned();
                 for (unsigned j = 0; j < set->references28[i - 1].size(); ++j) {
-                    Object016cdd18 *between = createPivot();
+                    Object016cdd18 *between = static_cast<Object016cdd18 *>(
+                        FUN_00cbc5a0(D_5945a38, D_5822428, Name(), 0));
                     between->param = set->references28[i - 1].at(j)->param.lerp(
                         set->references28[i + 1].at(j)->param, 0.5f);
                     set->references28[i].push(Ref00503fb0<Object016b9108>(between));
@@ -137,7 +135,7 @@ inline int Command016c1640::checkPivotSet(lua_State *state)
  * A member for the owner it reads: the class's destructor, right ahead of it (0x112a9b0), gives the script's name
  * "BirdHead_Command" back. The arguments are counted ahead of the test of the command, as FUN_00618dc0's (row) are: the
  * command, null where there is no instance, is tested again after its null has been kept (0x112ace6 to 0x112acf7). */
-// NONMATCHING: 4,285 bytes of 4,208, 875 of 943 instructions aligned. The head, "DeletePivot" and the rest of
+// NONMATCHING: 4,285 bytes of 4,208, 875 of 943 instructions aligned, the frame's slots the base's. The head, "DeletePivot" and the rest of
 // "CheckPivotSet" stand; open: "AddPivot" from 0x112af00 to 0x112b2e6 (the registers of the search and the order of the
 // interpolation's loads) and the interpolation in "CheckPivotSet" (0x112b9a1 to 0x112ba60).
 int Command016c1640::FUN_0112ac60(lua_State *state)

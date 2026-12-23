@@ -389,15 +389,18 @@ class Object016cdd18 : public Object016b9108 /* derived name */
     /* the settings of a pivot, moved as one towards another set's: a value of its own is made with the
      * defaults (the eight floats from ofs on in one store, 0x112bfe1), takes every number and is copied
      * whole, its last word the default (0x112c109 to 0x112c133). The members' names but the last are the
-     * registration's ("Param_choice" at +0x30 of "BirdHeadPivot"; regs.txt), offsets from +0x30 */
+     * registration's ("Param_choice" at +0x30 of "BirdHeadPivot"; regs.txt), offsets from +0x30.
+     * The two vectors are the aligned ones: the settings begin at +0x30 behind a root that ends at +0x24, the
+     * object is 0x90 bytes for a last field at +0x80, and a value's 40 bytes from bank on stand on a multiple of
+     * 16 with 8 unused behind them in FUN_0112ac60 (-0x80), FUN_0112bcd0 (-0x110) and FUN_009f38d0 (-0x120) */
     struct Param { /* derived name */
         Param();   /* tlg_game_object016cde08.h: the defaults */
 
         /* derived name (func_009f43e0.cpp): the settings a weight of the way to another's */
         Param lerp(const Param &to, float weight) const;
 
-        Float4 choice;       /* +0x0: "Param_choice" */
-        Float4 tip;          /* +0x10 */
+        Float4A choice;      /* +0x0: "Param_choice" */
+        Float4A tip;         /* +0x10 */
         float bank;          /* +0x20 */
         float yaw;           /* +0x24 */
         float ofs;           /* +0x28 */
@@ -419,15 +422,10 @@ class Object016cdd18 : public Object016b9108 /* derived name */
 
     virtual ~Object016cdd18() {}
 
-  private:
-    u8 unknown24[0xc];
-
-  public:
     Param param; /* +0x30 */
 
   private:
     int unknown80; /* +0x80: "ratio"; 0 from the constructor */
-    u8 unknown84[0xc];
 };
 
 /* derived names: the class whose vtable is at 0x16cdd88

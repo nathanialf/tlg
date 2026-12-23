@@ -3,6 +3,7 @@
 #ifndef TLG_GAME_OBJECT016A8688_H
 #define TLG_GAME_OBJECT016A8688_H
 
+#include "tlg_game_creation.h"
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object016b85e0.h"
@@ -40,8 +41,13 @@ class Object016a8688 : public Object016b9108 /* derived name */
     Ref00503fb0<Object016b9108> held38;
     int unknown40[4]; /* +0x40: cleared by the constructor's body */
     int unknown50;    /* +0x50: the same */
-    u8 unknown54[0x4];
-    int unknown58; /* +0x58: zero from the constructor */
+    u8 pad54[0x4];
+    /* +0x58: the creation lock's class: FUN_00301ea0 takes it with that
+     * lock's wait before it reads what +0x30 holds (`lock cmpxchg [r15+0x58],
+     * r14d` at 0x303c05, the 100000 ns timer at 0x303c20; the object is the
+     * one it hands to FUN_00332d10 at 0x303ad0); made free by the
+     * constructor (0x332bb9) */
+    Lock059458a4 lock;
     int unknown5c; /* +0x5c: zero after FUN_00332d10 in the constructor */
 };
 

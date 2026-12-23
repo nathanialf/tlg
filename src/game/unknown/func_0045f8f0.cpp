@@ -5,6 +5,7 @@
 #include "tlg_game_simplesoldierai2ext.h"
 #include "tlg_game_direction.h"
 #include "tlg_game_findnode.h"
+#include "tlg_game_heading.h"
 #include "tlg_game_links002e1b30.h"
 #include "tlg_game_links00c63970.h"
 #include "tlg_game_manager004ae010.h"
@@ -677,18 +678,6 @@ static inline Float4A directionXZ(const Float4A &from, const Float4A &to) /* der
     return direction;
 }
 
-/* the angle in degrees between two unit directions, the cosine kept to [-1, 1] here (three
- * branches, 0x441c5e to 0x441c72) and by the arc cosine's own bounds (0x441c7a to 0x441c97) */
-static inline float degreesBetween(const Float4A &a, const Float4A &b) /* derived name */
-{
-    float cosine = a.x * b.x + a.y * b.y + a.z * b.z;
-    if (cosine > 1.0f)
-        cosine = 1.0f;
-    else if (cosine < -1.0f)
-        cosine = -1.0f;
-    return acosf(cosine < -1.0f ? -1.0f : (cosine < 1.0f ? cosine : 1.0f)) * 57.295776f;
-}
-
 /* whether the soldier may throw what it holds at the target it has */
 static inline bool mayThrow(const SimpleSoldierAi2Ext *self) /* derived name */
 {
@@ -959,7 +948,7 @@ bool FUN_0043c7b0(SimpleSoldierAi2Ext *self) /* derived name */
                         if (targetKind(held) == 0 && !(held->recognitionFlags & 0x80) &&
                             held->unknown78 <= 15) {
                             reach = 8.0f;
-                            if (degreesBetween(normalizedXZ(toward), self->dirXZ) > 30.0f)
+                            if (degreesBetweenXYZ(normalizedXZ(toward), self->dirXZ) > 30.0f)
                                 reach = 6.0f;
                         }
                         self->unknown54b = distanceXZ(start, held->worldPosition()) > reach;
@@ -1453,13 +1442,13 @@ bool FUN_004417e0(SimpleSoldierAi2Ext *self, const Float4A &from,
 /* derived name: the angle in degrees between two directions laid flat */
 float FUN_00441a50(const Float4A &a, const Float4A &b) /* derived name */
 {
-    return degreesBetween(normalizedXZ(a), normalizedXZ(b));
+    return degreesBetweenXYZ(normalizedXZ(a), normalizedXZ(b));
 }
 
 /* derived name: the angle in degrees between the soldier's direction and another laid flat */
 float FUN_00441cd0(SimpleSoldierAi2Ext *self, const Float4A &direction) /* derived name */
 {
-    return degreesBetween(normalizedXZ(direction), self->dirXZ);
+    return degreesBetweenXYZ(normalizedXZ(direction), self->dirXZ);
 }
 
 /* derived names: FUN_0044e770 (4714 bytes) works out the point the object

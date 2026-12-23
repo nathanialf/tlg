@@ -23,3 +23,14 @@ float degreesBetweenXZ(const Float4 &a, const Float4 &b)
         cosine = -1.0f;
     return acosf(cosine < -1.0f ? -1.0f : (cosine < 1.0f ? cosine : 1.0f)) * 57.29578f;
 }
+
+/* the same clamps (0x441c5e to 0x441c72, 0x441c7a to 0x441c97) */
+float degreesBetweenXYZ(const Float4A &a, const Float4A &b)
+{
+    float cosine = a.x * b.x + a.y * b.y + a.z * b.z;
+    if (cosine > 1.0f)
+        cosine = 1.0f;
+    else if (cosine < -1.0f)
+        cosine = -1.0f;
+    return acosf(cosine < -1.0f ? -1.0f : (cosine < 1.0f ? cosine : 1.0f)) * 57.295776f;
+}

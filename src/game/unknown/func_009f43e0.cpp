@@ -3,7 +3,6 @@
 
 #include "tlg_game_blend013d43c0.h"
 #include "tlg_game_creation.h"
-#include "tlg_game_float4_operators.h"
 #include "tlg_game_holder01384780.h"
 #include "tlg_game_mutex.h"
 #include "tlg_game_name.h"
@@ -96,6 +95,25 @@ Object016b9108 *FUN_00991bf0(void *, const Name &name)
 }
 
 Object016cdd18::Object016cdd18(const Name &name) : Object016b9108(name), unknown80(0) {}
+
+/* derived names: tlg_game_float4_operators.h's three over the aligned vector, the operands by value: the start is read
+ * ahead of the other settings, which gives the order of the six sums in FUN_0112ac60 (0x112b9de to 0x112ba57).
+ * INFERRED: lerp() below is their one user. Not explained: FUN_0112bcd0, a draft, reads the other settings' lane first
+ * (0x112bfed ahead of 0x112bff2). */
+static inline Float4A operator-(Float4A a, Float4A b)
+{
+    return Float4A(a.x - b.x, a.y - b.y, a.z - b.z, a.w);
+}
+
+static inline Float4A operator+(Float4A a, Float4A b)
+{
+    return Float4A(a.x + b.x, a.y + b.y, a.z + b.z, a.w);
+}
+
+static inline Float4A operator*(Float4A a, float scale)
+{
+    return Float4A(a.x * scale, a.y * scale, a.z * scale, a.w);
+}
 
 /* derived name: a pivot's settings a weight of the way to another's: a value of its own, made with the defaults.
  * INFERRED: the base has it at no address and in line at four places: FUN_0112bcd0 (0x112bfe1 to 0x112c106),

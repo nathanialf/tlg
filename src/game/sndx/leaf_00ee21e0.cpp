@@ -703,11 +703,37 @@ enum Command00ee22d0 {                       /* derived name */
                        kSfxTerm = 0xff
 };
 
+/* derived name: SFX_JUMP carried out: one of two places by a condition; a place that is not given
+ * is the next command (-3), or the one behind it (-2). INFERRED as a function of the file: its four
+ * variables are written twice and stand in the order they are declared (0xee415d to 0xee41fc), which
+ * the locals of FUN_00ee22d0 itself, nearly all written once, do not keep */
+static inline int jump(Track00ee5770 *track, s64 at) /* derived name */
+{
+    const s32 condition = FUN_00ee0620(track, 0);
+    s32 kind = FUN_00ee0620(track, -1);
+    s32 target = FUN_00ee0620(track, -3);
+    s32 otherKind = FUN_00ee0620(track, -1);
+    s32 otherTarget = FUN_00ee0620(track, -3);
+    if (kind < 0 && otherKind < 0) {
+        kind = 0;
+        target = -3;
+        otherKind = 0;
+        otherTarget = -2;
+    } else if (otherKind < 0) {
+        otherKind = 0;
+        otherTarget = -3;
+    }
+    TRACK_TRACE(track, D_15c32ff, condition, kind, target, otherKind, otherTarget);
+    if (condition)
+        return FUN_00ee5770(track, kind, target, at);
+    return FUN_00ee5770(track, otherKind, otherTarget, at);
+}
+
 /* derived name: a track's next command, read and carried out; -8 when the
  * sequence ends first or the command is not known */
-// NONMATCHING: 2,356 of 2,373 lines aligned, 10,660 bytes for 10,624. The frame, the returns and the
-// commands' order are the base's; open are the block that hands on 0 (0xee47e5: SFX_WAIT, SFX_LOOP_BEGIN,
-// SFX_TERM and SFX_LET's two stores), SFX_JUMP's registers (0xee4158) and two moves at 0xee3817
+// NONMATCHING: 2,371 of 2,373 lines aligned, 10,631 bytes for 10,624. Open is one block, the word of
+// SFX_ADSR and SFX_MIDI_ADSR (0xee37b1 to 0xee388d): the last two `or` keep the word in eax in the
+// base, ours moves it to r9d and edi, and the call's first and third arguments change places
 int FUN_00ee22d0(Track00ee5770 *track, float elapsed) /* derived name */
 {
     const s64 at = track->position;
@@ -722,7 +748,8 @@ int FUN_00ee22d0(Track00ee5770 *track, float elapsed) /* derived name */
     switch (command) {
         /* what FUN_00f0f8d0 gives back to SFX_LET: the switch's own words, not the case's: each
          * keeps a place in the frame that no command's range shares (0xee3de2, 0xee3e27), and no
-         * block of the function ends with them (0xee27ce returns by a jump) */
+         * block of the function ends with them (0xee27ce returns by a jump). The place is INFERRED by
+         * exclusion: the bytes show the frame only */
         u64 length;
         u32 variable;
     case kSfxNone:
@@ -738,7 +765,9 @@ int FUN_00ee22d0(Track00ee5770 *track, float elapsed) /* derived name */
         const s32 wanted = FUN_00ee0620(track, 1);
         TRACK_TRACE(track, D_15c32ab, wanted);
         if (wanted) {
-            if (track->returnTop >= 0) {
+            if (track->returnTop < 0) {
+                track->ended = 1;
+            } else {
                 const Return00ee5770 *place = &track->returns[track->returnTop];
                 track->start = place->start;
                 track->position = place->position;
@@ -747,8 +776,6 @@ int FUN_00ee22d0(Track00ee5770 *track, float elapsed) /* derived name */
                     track->start ? track->start + reinterpret_cast<s64>(track->player.object->base)
                                  : 0;
                 --track->returnTop;
-            } else {
-                track->ended = 1;
             }
         }
         return 0;
@@ -761,26 +788,8 @@ int FUN_00ee22d0(Track00ee5770 *track, float elapsed) /* derived name */
     case kSfxLoopEnd:
         TRACK_TRACE(track, D_15c32e5);
         return FUN_00ee0190(track, at);
-    case kSfxJump: {
-        const s32 condition = FUN_00ee0620(track, 0);
-        s32 kind = FUN_00ee0620(track, -1);
-        s32 target = FUN_00ee0620(track, -3);
-        s32 otherKind = FUN_00ee0620(track, -1);
-        s32 otherTarget = FUN_00ee0620(track, -3);
-        if (kind < 0 && otherKind < 0) {
-            kind = 0;
-            target = -3;
-            otherKind = 0;
-            otherTarget = -2;
-        } else if (otherKind < 0) {
-            otherKind = 0;
-            otherTarget = -3;
-        }
-        TRACK_TRACE(track, D_15c32ff, condition, kind, target, otherKind, otherTarget);
-        if (condition)
-            return FUN_00ee5770(track, kind, target, at);
-        return FUN_00ee5770(track, otherKind, otherTarget, at);
-    }
+    case kSfxJump:
+        return jump(track, at);
     case kSfxSwitch: {
         const s32 value = FUN_00ee0620(track, 0);
         const s32 otherKind = FUN_00ee0620(track, 0);
