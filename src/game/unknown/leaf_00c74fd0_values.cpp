@@ -1,6 +1,7 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_filevalues00c74fd0.h"
 #include "tlg_game_array.h"
+#include "tlg_game_color0134a530.h"
 #include "tlg_game_fieldvector.h"
 #include "tlg_game_float2.h"
 #include "tlg_game_matrix01343890.h"
@@ -24,7 +25,9 @@ template <class T, class From> const char *readValues(u32 count, const char *dat
     values.resizeOwned(count);
     data += sizeof(count);
     for (u32 i = 0; i < count; ++i) {
-        const T &read = *reinterpret_cast<const From *>(data);
+        /* a value of its own: both words of a colour are read ahead of the
+         * array's block (0xc77730, 0xc77735, 0xc7773a) */
+        const T read = *reinterpret_cast<const From *>(data);
         values.at(i) = read;
         data += sizeof(From);
     }
@@ -64,5 +67,6 @@ template const char *readValues<u64, u64>(u32, const char *, void *);
 template const char *readValues<float, float>(u32, const char *, void *);
 template const char *readValues<Float2, Float2Data>(u32, const char *, void *);
 template const char *readValues<Float3, Float3Data>(u32, const char *, void *);
+template const char *readValues<Value0134a530Data, Value0134a530Data>(u32, const char *, void *);
 template const char *readAlignedValues<FieldVector>(u32, const char *, void *);
 template const char *readAlignedValues<FieldMatrix>(u32, const char *, void *);

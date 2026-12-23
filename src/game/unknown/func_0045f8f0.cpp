@@ -773,8 +773,9 @@ static inline bool stands(SimpleSoldierAi2Ext *self, const Float4A &pos,
  * strength and side, the motion codes of the frame, its weapon's next kind and its state's step;
  * whether it is in the state asked for. Every name here is derived. */
 // NONMATCHING: about the base's 15943 bytes, the whole text; its frame, the count of those before
-// it, the fall, the way back, the hit and the weapon but for the guard's address (0x43c7c4), the
-// slope's weights (0x43dd95), guarded (0x43e889) and the feet's ground (0x43fa1e, 0x43fc63).
+// it, the fall, the way back, the hit and the weapon but for registers, the places of blocks and three
+// ways: + 10 of the slope's last two sides is one block (0x43de3f), guarded is tested again where the
+// state sets it (0x43e891), and the target's flag behind the reach of 8 or 6 (0x43e950).
 bool FUN_0043c7b0(SimpleSoldierAi2Ext *self) /* derived name */
 {
     if (self->unknown48b) {

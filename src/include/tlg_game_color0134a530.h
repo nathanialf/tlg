@@ -23,4 +23,31 @@ struct Value0134a530 { /* derived name */
     float scale; /* +0x4 */
 };
 
+/* derived name: a colour's word and its scale as a file's array of colours
+ * holds them, and as the array read from it keeps them: FUN_00c74fd0 puts the
+ * elements straight into the member's block, with no conversion to the class
+ * above on the way (0xc7773a to 0xc77749). The array makes its elements when
+ * it is made to a size (the names' arm: 0xc771ef to 0xc77200), and no default
+ * is written here (0xc7771b to 0xc77730) */
+struct Value0134a530Data { /* derived name */
+
+    Value0134a530Data() {}
+
+    /* number by number, as a pair of floats is made and given
+     * (tlg_game_float2.h): two reads of 4 bytes (0xc77730, 0xc77735) and two
+     * stores (0xc77746, 0xc77749), where the class above is copied as one word
+     * of 8 (FUN_0134a530) */
+    Value0134a530Data(const Value0134a530Data &o) : color(o.color), scale(o.scale) {}
+
+    Value0134a530Data &operator=(const Value0134a530Data &o)
+    {
+        color = o.color;
+        scale = o.scale;
+        return *this;
+    }
+
+    u32 color;   /* +0x0 */
+    float scale; /* +0x4 */
+};
+
 #endif

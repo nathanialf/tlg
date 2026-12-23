@@ -350,7 +350,7 @@ class Command016c1640 /* derived name */
     ~Command016c1640();
 
     void FUN_0112bcd0(
-        float timeStep); /* derived name (leaf_0112bcd0.cpp): called by FUN_01114f30 (0x1119602) */
+        float timeStep); /* derived name (func_0113d440.cpp): called by FUN_01114f30 (0x1119602) */
     /* derived name (leaf_0112ac60.cpp): its script function */
     static int FUN_0112ac60(lua_State *state);
 

@@ -1875,9 +1875,8 @@ inline Vec4 transformPosition(const hkTransform &t, const Vec4 &v)
     const Vec4 x = _mm_shuffle_ps(v, v, _MM_SHUFFLE(0, 0, 0, 0));
     const Vec4 y = _mm_shuffle_ps(v, v, _MM_SHUFFLE(1, 1, 1, 1));
     const Vec4 z = _mm_shuffle_ps(v, v, _MM_SHUFFLE(2, 2, 2, 2));
-    const Vec4 rotated =
-        _mm_add_ps(_mm_mul_ps(z, t.rotation.col2),
-                   _mm_add_ps(_mm_mul_ps(x, t.rotation.col0), _mm_mul_ps(y, t.rotation.col1)));
+    const Vec4 xy = _mm_add_ps(_mm_mul_ps(x, t.rotation.col0), _mm_mul_ps(y, t.rotation.col1));
+    const Vec4 rotated = _mm_add_ps(_mm_mul_ps(z, t.rotation.col2), xy);
     return _mm_add_ps(rotated, t.translation);
 }
 

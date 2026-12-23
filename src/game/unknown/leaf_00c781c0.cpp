@@ -339,7 +339,7 @@ const char *readArray(Record00c71690 *record, const char *position, const char *
                 data = copyValues<FieldMatrix>(array, value, from);
                 break;
             case 9:
-                data = copyValues<Float2>(array, value, from);
+                data = copyValues<Value0134a530Data>(array, value, from);
                 break;
             case 10: {
                 *reinterpret_cast<Array01343a80<Name> *>(value) =
@@ -378,12 +378,8 @@ const char *readArray(Record00c71690 *record, const char *position, const char *
             case 8:
                 data = readAlignedValues<FieldMatrix>(array->count, data, value);
                 break;
-            /* the type of a colour array's element is not known: the arm is kind
-             * 5's, instruction for instruction (0xc7713f, 0xc776ec to 0xc77757),
-             * so it is read as a pair here, but the base has both arms in line,
-             * and no loop writes the colour class's default behind the growth */
             case 9:
-                data = readValues<Float2, Float2Data>(array->count, data, value);
+                data = readValues<Value0134a530Data, Value0134a530Data>(array->count, data, value);
                 break;
             case 10:
                 data = readNameValues(record, array->count, data, value);
@@ -426,9 +422,15 @@ static inline void purgeGeometry(Object00b8a230 *geometry)
     if (geometry->unknown58)
         geometry->unknown58->unknown80 |= 1;
     for (u32 i = 0; i < geometry->unknown60.size(); ++i) {
-        /* the flags read once and one store of the value chosen (0xc78127 to 0xc7813b) */
-        if (Object016baa48 *buffer = geometry->unknown60.at(i))
-            buffer->unknown80 = i < 28 ? buffer->unknown80 | 1 : buffer->unknown80 & ~1;
+        /* as FUN_0081b900 does over the same list (0x81b952 to 0x81b992): the
+         * value without the mark first, the marked one for the first 28, one
+         * store (0xc78127 to 0xc7813b) */
+        if (Object016baa48 *buffer = geometry->unknown60.at(i)) {
+            u32 flags = buffer->unknown80 & ~1u;
+            if (i < 28)
+                flags = buffer->unknown80 | 1;
+            buffer->unknown80 = flags;
+        }
     }
     FUN_00c6a1a0(geometry);
 }
@@ -459,7 +461,7 @@ static inline void addNamed(List00c71690<Ref00503fb0<Object016b9108>> *objects, 
  * (an object the reader is at already has its references read alone), and
  * the types' listeners told. The scene's root lets go of the geometry data
  * it has no more use for */
-// NONMATCHING: 12,326 bytes of 12,778, 2,486 of 2,968 instructions aligned (registers masked, round 2336E)
+// NONMATCHING: 12,935 bytes of 12,778, 2,563 of 2,968 instructions aligned (registers masked, round 2342E)
 int FUN_00c74fd0(Record00c71690 *record, const void *data, u32 size, Object016b9108 **object)
 {
     record->clear();
@@ -629,9 +631,10 @@ int FUN_00c74fd0(Record00c71690 *record, const void *data, u32 size, Object016b9
  * `referencesOnly` set only the objects referred to are looked at, with
  * `skip` set a value is passed over; the bytes after the value are handed
  * back */
-// NONMATCHING: 4,881 bytes of 5,097, 822 of 1,234 instructions aligned (registers masked, round 2334E), `name` as its index as in
+// NONMATCHING: 4,881 bytes of 5,097, 822 of 1,234 instructions aligned (registers masked, round 2342E), `name` as its index as in
 // the base (0xc781d4); 0x593a588's function is called by address
-// until FUN_001bd010 stores it; the table's test stands before referencesOnly's in the base (0xc78205);
+// until FUN_001bd010 stores it; the table's test stands before referencesOnly's in the base (0xc78205),
+// where ours are one condition whose two halves Reassociate puts the parameter's first in;
 // the first question's flag is tested the other way round (0xc783a3); the two switches' cases stand in
 // another order (0xc78baa, 0xc793a7)
 static const char *FUN_00c781c0(Record00c71690 *record, const char *data,
