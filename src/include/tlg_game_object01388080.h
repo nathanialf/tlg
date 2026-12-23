@@ -418,12 +418,21 @@ struct Event00c56e70 {   /* derived name */
     int kind;            /* +0x10 */
 };
 
+extern Type00503fb0 *D_598a9f0; /* derived name: the type registered as World */
+
 /* The registrations name the class World (type 0x598a9f0, 0x8360 bytes,
  * parent Entity: FUN_00e10cd0, 0xe47511) and its fields Camera +0x2c8,
  * Light +0x2d0, Environment +0x2e0 and +0x2e8, ForceEmitter +0x2b0 and
  * references +0x308; the world is passed straight in as an entity (the
  * parent of FUN_00c55dd0, 0xe75aaf..0xe75ac5). */
 struct World05938c40 : public Object016b85e0 { /* derived name */
+
+    /* the world of a name, made unless there is one (FUN_00cbc5a0), the type
+     * read once the name is there (0xc33061) */
+    static World05938c40 *find(Object05945a38 *owner, const Name &name) /* derived name */
+    {
+        return static_cast<World05938c40 *>(FUN_00cbc5a0(owner, D_598a9f0, name, 0));
+    }
 
     void lockWrite() /* derived name */
     {
@@ -634,6 +643,23 @@ struct DefaultTextures05938c40 {                        /* derived name */
     Array01343a80<Ref00503fb0<Object016b9108>> dummies; /* derived name */
 };
 
+struct Member05938c40_38;
+
+/* derived names: a named callback with an int: what loads a kind of file, by
+ * its extension (FUN_00c32940 registers three, "json" with 1 the first,
+ * 0xc33b1f to 0xc33b6b; FUN_00c83870 FUN_00c86230 under "lua" with 3, at
+ * 0xc84586) */
+struct Callback00d43e50 { /* derived name */
+    const char *name;     /* +0x0 */
+    int kind;             /* +0x8 */
+    void *function;       /* +0x10: of a type of its own for each kind */
+};
+
+/* registers a callback unless one of the same name is there
+ * (leaf_00d43e50.cpp) */
+void FUN_00d43e50(Member05938c40_38 *self, const char *name, int kind,
+                  void *function); /* derived name */
+
 /* derived names: the resource manager the game holds at +0x38 (its mutex is
  * "resmgrMutex", 0xc32c95): the default objects, counted references that
  * FUN_00c32940 sets by exchange to an object made under each name, which
@@ -686,15 +712,15 @@ struct Member05938c40_38 { /* derived name */
     AtomicRef0045c470<Object016b9108> extraMaterialData;  /* +0x18: "_default_exmatdata" */
     AtomicRef0045c470<Object016baa48> streamBuffer;       /* +0x20: "_null_streambuf" */
     void *unknown28; /* +0x28: FUN_00c63220's answer (0xc34d8b); not set by the constructor */
-    DefaultTextures05938c40 textures; /* +0x30 */
-    Mutex013847e0 mutex;              /* +0x98: "resmgrMutex" */
-    void *unknownb0[3];               /* +0xb0 */
-    Array01343a80<void *> arrayc8;    /* +0xc8: not traced */
-    Array01343a80<void *> arraye0;    /* +0xe0: not traced */
-    Loader013b7c50 *loader;           /* +0xf8: handed to FUN_00e96620 (0xb73dd2) */
-    int requested;                    /* +0x100: 1 before each request (0xb73dc8, 0xb73866) */
-    int unknown104;                   /* +0x104 */
-    int unknown108;                   /* +0x108 */
+    DefaultTextures05938c40 textures;          /* +0x30 */
+    Mutex013847e0 mutex;                       /* +0x98: "resmgrMutex" */
+    void *unknownb0[3];                        /* +0xb0 */
+    Array01343a80<Callback00d43e50> callbacks; /* +0xc8: FUN_00d43e50's */
+    Array01343a80<void *> arraye0;             /* +0xe0: not traced */
+    Loader013b7c50 *loader;                    /* +0xf8: handed to FUN_00e96620 (0xb73dd2) */
+    int requested;  /* +0x100: 1 before each request (0xb73dc8, 0xb73866) */
+    int unknown104; /* +0x104 */
+    int unknown108; /* +0x108 */
     /* +0x10c: volatile: flags other threads change: FUN_00d44120 sets and
      * clears them with locked instructions (`lock and` at 0xd441fe, `lock or`
      * at 0xd4422d) and reads them again after each sleep until bit 2 is set
@@ -717,8 +743,11 @@ struct Pool00cb5ce0;     /* tlg_game_module00cb57e0.h */
 
 struct Object05938c40_f70 { /* derived name */
     u8 unknown0[0x4];
-    int language;        /* +0x4: the index of the save's texts (0xd45c74); derived name */
-    const char *string8; /* +0x8 */
+    int language;         /* +0x4: the index of the save's texts (0xd45c74); derived name */
+    const char *string8;  /* +0x8 */
+    const char *string10; /* +0x10: the title's id, "<it>_00" for the trophies (0xc339d7) */
+    u8 unknown18[0x14];
+    int unknown2c; /* +0x2c: handed to the two pads' constructor (0xc32ed9) */
 };
 
 class Object016b7c28; /* tlg_game_object016b7c28.h */

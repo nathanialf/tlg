@@ -6,6 +6,9 @@
 #include "tlg_types.h"
 #include "tlg_game_array01343a80.h"
 #include "tlg_game_object01367090.h"
+#include "tlg_libc.h"
+
+extern "C" int sceUserServiceGetInitialUser(int *user);
 
 /* derived names: an element of the pad record's array, 24 bytes: a pair of
  * counted references and 8 bytes not traced (the destructor runs
@@ -38,17 +41,36 @@ struct State016b86e0 /* derived name */
 class Object016b86e0 /* derived name */
 {
   public:
+    /* in line twice in FUN_00c32940 (0xc32e4f, 0xc32f74), for the pads 0 and
+     * 1: the block made, the first pad the initial user's, the second
+     * nobody's (-1), then the block cleared, its pointer read again after the
+     * call (0xc32f61, 0xc33013) */
+    Object016b86e0(int unknown8, int index)
+    {
+        this->index = index;
+        this->unknown8 = unknown8;
+        unknownc = 1;
+        handle = 0;
+        unknown40[0] = 0;
+        unknown40[1] = 0;
+        state = new State016b86e0;
+        int initial;
+        sceUserServiceGetInitialUser(&initial);
+        user = index == 0 ? initial : -1;
+        memset(state, 0, sizeof(*state));
+    }
+
     virtual ~Object016b86e0();
 
     int unknown8;         /* +0x8 */
     int unknownc;         /* +0xc: 1 when created */
     State016b86e0 *state; /* +0x10 */
-    int unknown18;        /* +0x18: 0 when created */
+    int index;            /* +0x18: 0 and 1 for the two made; derived name */
     int user;             /* +0x1c */
     int handle;           /* +0x20: the pad library's, open when positive */
     u8 pad24[4];
     Array01343a80<Record016b86e0> records; /* +0x28 */
-    u8 unknown40[0x10];
+    void *unknown40[2];                    /* +0x40: 0 when created; not traced */
 };
 
 #endif

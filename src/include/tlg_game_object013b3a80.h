@@ -76,6 +76,41 @@ struct Input {
     u8 unknownc78[0x98];
 };
 
+class Gui00c67ff0;    /* tlg_game_gui00c67ff0.h */
+class Object016b86e0; /* tlg_game_object016b86e0.h */
+
+/* derived names: two objects of the game's with nothing in them (operator new
+ * of 1 byte, no store: 0xc337e6 and 0xc339f3) */
+class Object05938c40_c8 /* derived name */
+{
+};
+
+class Object05938c40_e0 /* derived name */
+{
+};
+
+/* derived names: the saved games' title data and its user (0xc3397f, 0x10
+ * bytes): the file read whole and the user's id */
+struct Save05938c40 { /* derived name */
+
+    Save05938c40()
+    {
+        unknownc = 0;
+        file = 0;
+    }
+
+    void *file; /* +0x0 */
+    int user;   /* +0x8: set where the user is asked for (-1 first, 0xc362fa) */
+    int unknownc;
+};
+
+/* derived names: the title's id as text, "<id>_00" (0xc33990 to 0xc339e2) */
+struct TitleId05938c40 {
+    TitleId05938c40(); /* in line in FUN_00c32940 */
+
+    char text[16];
+};
+
 class Object00c324b0 /* derived name */
 {
   public:
@@ -134,11 +169,12 @@ class Object00c324b0 /* derived name */
      * of 0x1a8 bytes after them (0xc32cc1 to 0xc32ebc) */
     View01336680 *views[2];
     Object059386f8 *printers[2]; /* +0x68 */
-    void *unknown78[2];          /* +0x78: not traced */
+    Gui00c67ff0 *guis[2];        /* +0x78 */
     u32 current;                 /* +0x88 */
     int unknown8c;               /* +0x8c, +0x90: 0 from the constructor; not traced */
     int unknown90;
-    u8 unknown94[0x14];
+    u8 unknown94[0x4];
+    Object016b86e0 *pads[2]; /* +0x98 */
     /* +0xa8: made by FUN_00c32940 (operator new of 0x1c160 bytes at
      * 0xc33167, FUN_00d317f0 at 0xc3317c, stored at 0xc33186) */
     Object00d317f0 *unknowna8;
@@ -149,14 +185,14 @@ class Object00c324b0 /* derived name */
      * (FUN_00d1dc40), null when there is none (`test rdi, rdi` at 0xd15790
      * and 0xd15801) */
     Object00d1da30 *holderc0;
-    void *unknownc8; /* +0xc8: null from the constructor; not traced */
+    Object05938c40_c8 *unknownc8; /* +0xc8 */
     /* +0xd0: the links between objects by name, the messages' dispatcher
      * (FUN_00c644d0's first argument at 0xcfedb7) */
     Dispatcher00c644d0 *links;
     /* +0xd8: the open script modules, from which FUN_00c1a0c0 takes a
      * behaviour's module (FUN_00cb58b0; tlg_game_module00cb57e0.h) */
     Pool00cb5ce0 *modules;
-    u8 unknowne0[0x8];
+    Object05938c40_e0 *unknowne0;               /* +0xe0 */
     AtomicRef0045c470<State003e4440> unknowne8; /* +0xe8 */
     /* +0xf0: the emitters, each added by its constructor (FUN_00e871f0,
      * 0xe873a9: `mov r15, [rax+0xf0]`) */
@@ -231,9 +267,9 @@ class Object00c324b0 /* derived name */
     int unknownf3c;             /* +0xf3c: 0 from the constructor; not traced */
     void *unknownf40;           /* +0xf40: null from the constructor; not traced */
     u8 unknownf48[0x8];
-    void *unknownf50;       /* +0xf50: null from the constructor; not traced */
-    Chunks05938c40 *chunks; /* +0xf58 */
-    void *unknownf60;       /* +0xf60: null from the constructor; not traced */
+    Save05938c40 *unknownf50;    /* +0xf50 */
+    Chunks05938c40 *chunks;      /* +0xf58 */
+    TitleId05938c40 *unknownf60; /* +0xf60 */
     /* +0xf68: the trophies, handed with a trophy's name to FUN_00cb5f90
      * (leaf_001b3410.cpp, leaf_00ad11a0.cpp: `mov rdi, [rax+0xf68]`) */
     Trophies00cb5f90 *trophies;

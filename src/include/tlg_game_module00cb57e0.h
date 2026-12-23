@@ -52,7 +52,11 @@ struct ModuleHandle00cb57e0 { /* derived name */
 /* derived names: a pool of open modules under a recursive mutex: those in
  * use at +0x18, those given back at +0x30 (FUN_00cb5ce0; 0xcff9f0 closes
  * the given-back ones) */
-struct Pool00cb5ce0 {    /* derived name */
+struct Pool00cb5ce0 { /* derived name */
+    /* in line in FUN_00c32940 (0xc329d6 to 0xc32afd): the mutex made, then
+     * the command "module" registered unless there is one */
+    Pool00cb5ce0();
+
     Mutex013847e0 mutex; /* +0x0 */
     /* both with a lock of their own, made free when FUN_00c32940 makes the
      * pool (+0x2c, 0xc32a29; +0x44, 0xc32a55) */

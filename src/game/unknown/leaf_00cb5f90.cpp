@@ -2,62 +2,12 @@
 #include "tlg_game_dispatcher00c644d0.h"
 #include "tlg_game_name.h"
 #include "tlg_game_object01388080.h"
+#include "tlg_game_trophies00cb5f90.h"
 #include "tlg_libc.h"
 #include "tlg_sce_kernel.h"
 
 extern const char D_15b42f6[14]; /* "Trophy.Unlock" */
 extern const char D_15b4304[13]; /* "TrophySystem" */
-
-/* derived names: the lock of the trophies' list of ids waiting to be
- * unlocked: its mutex and a word set while it is held (as
- * leaf_00cf2ab0.cpp's snoopers) */
-struct Lock00cb5f90 { /* derived name */
-
-    void lock() /* derived name */
-    {
-        scePthreadMutexLock(&mutex);
-        busy = 1;
-    }
-
-    void unlock() /* derived name */
-    {
-        busy = 0;
-        scePthreadMutexUnlock(&mutex);
-    }
-
-    pthread_mutex_t mutex; /* +0x0 */
-    int busy;              /* +0x8 */
-};
-
-/* derived names: a trophy of the table by name, 16 bytes (FUN_00cb5f80
- * compares the names): its name and its id */
-struct Trophy00cb5f90 { /* derived name */
-    const char *name;   /* +0x0 */
-    int id;             /* +0x8 */
-};
-
-/* derived names: the trophies sorted by name, their count at +0x8 */
-struct TrophyTable00cb5f90 { /* derived name */
-    u8 unknown0[0x8];
-    int count;                  /* +0x8 */
-    Trophy00cb5f90 trophies[1]; /* +0x10 */
-};
-
-/* derived names: the trophies' state: whether ids are queued (+0x0), the
- * queue of 80 ids (-1 for a free slot), a bit for each id already unlocked
- * (+0x14c), the queue's lock (+0x170), the table by name (+0x180) and the
- * count of ids (+0x188) */
-struct Trophies00cb5f90 { /* derived name */
-    bool queueing0;
-    u8 unknown1[0x3];
-    int queue4[80]; /* +0x4 */
-    u8 unknown144[0x8];
-    u32 unlocked14c[9];    /* +0x14c */
-    Lock00cb5f90 *lock170; /* +0x170 */
-    u8 unknown178[0x8];
-    const TrophyTable00cb5f90 *table180; /* +0x180 */
-    int count188;                        /* +0x188 */
-};
 
 int FUN_00cb5f80(const void *a, const void *b); /* derived name */
 
@@ -104,7 +54,7 @@ void FUN_00cb5f90(Trophies00cb5f90 *self, const char *name) /* derived name */
     const int id = trophy->id;
     if (id < 0 || self->count188 <= id)
         return;
-    if (self->unlocked14c[id >> 5] & (1u << (id & 31)))
+    if (self->flags.bits[id >> 5] & (1u << (id & 31)))
         return;
     if (self->queueing0) {
         self->lock170->lock();

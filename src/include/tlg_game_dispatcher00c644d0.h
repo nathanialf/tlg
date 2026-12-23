@@ -12,6 +12,7 @@
 #include "tlg_game_object016a7620.h"
 #include "tlg_game_object016b9108.h"
 #include "tlg_game_object016bdb18.h"
+#include "tlg_game_objectlist.h"
 
 class Dispatcher00c644d0;                                                   /* derived name */
 void FUN_00c644d0(Dispatcher00c644d0 *dispatcher, Object016a7620 *message); /* derived name */
@@ -54,6 +55,10 @@ struct Route00c644d0 { /* derived name */
 class Dispatcher00c644d0 /* derived name */
 {
   public:
+    /* in line in FUN_00c32940 (0xc33812 to 0xc3397f): empty, the pointer at
+     * 0x59396d0 set to it, then its mutex made */
+    Dispatcher00c644d0();
+
     void post(Name a, Name b, Name c) /* derived name */
     {
         send(a, b, c);
@@ -149,20 +154,20 @@ class Dispatcher00c644d0 /* derived name */
      * 0x481706) */
     Handler004acae0 setHandler(const Name &name, Handler004acae0 handler); /* derived name */
 
-    Mutex013847e0 mutex; /* +0x0 */
-    u8 unknown18[0x38];
-    Route00c644d0 *routes[256]; /* +0x50 */
-    NameTableBlock *blocks;     /* +0x850 */
-    Route00c644d0 *freeRoutes;  /* +0x858 */
-    u32 routesPerBlock;         /* +0x860 */
-    u32 routeSize;              /* +0x864 */
-    u32 routeCount;             /* +0x868 */
+    Mutex013847e0 mutex;                          /* +0x0 */
+    ObjectList00ce2900<Object016b9108> objects18; /* +0x18: its objects not traced */
+    Route00c644d0 *routes[256];                   /* +0x50 */
+    NameTableBlock *blocks;                       /* +0x850 */
+    Route00c644d0 *freeRoutes;                    /* +0x858 */
+    u32 routesPerBlock;                           /* +0x860 */
+    u32 routeSize;                                /* +0x864 */
+    u32 routeCount;                               /* +0x868 */
     u8 unknown86c[0x870 - 0x86c];
     /* the handlers by the hash of their name (FUN_00c63e20) */
     NameTable<HandlerEntry004acf60, 16> handlers; /* +0x870 */
     /* every reference linked under some key, each once (0xc637d3 to
      * 0xc638e5: searched, then appended) */
-    Array05943280<AtomicRef0045c470<Object016bdb18>> linked; /* +0x910 */
+    Array01343a80<AtomicRef0045c470<Object016bdb18>> linked; /* +0x910; its lock +0x924 */
 
   private:
     /* a free route: when there is none a block of routesPerBlock routes of

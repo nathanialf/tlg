@@ -7,9 +7,15 @@
 
 #include "tlg_game_float2.h"
 #include "tlg_game_node.h"
+#include "tlg_game_object05945a38.h"
 #include "tlg_game_object016b9108.h"
 #include "tlg_lua_bindings.h"
 #include "tlg_math.h"
+
+/* derived name: the record of the class's type, left for the root's
+ * constructor (`mov rax, [0x5938c38]; mov [0x59458a8], rax` before the
+ * constructor's call) */
+extern Type00503fb0 *D_5938c38;
 
 /* derived names: the class whose vtable is at 0x16b8560
  * (config/vtables.derived.base.txt, stored by FUN_00c2efa0 FUN_00c32020),
@@ -22,6 +28,13 @@
 class Object016b8560 : public Object016b9108 /* derived name */
 {
   public:
+    /* the settings of a name, made unless there are any (FUN_00cbc5a0), the
+     * type read once the name is there (0xc33a89) */
+    static Object016b8560 *find(Object05945a38 *owner, const Name &name) /* derived name */
+    {
+        return static_cast<Object016b8560 *>(FUN_00cbc5a0(owner, D_5938c38, name, 0));
+    }
+
     /* inlined in the creator FUN_00c2efa0 (0xc2f0ad to 0xc2f1d0): every field
      * assigned in the body, in the order of the base's stores; the colour
      * first (its four bytes and intensity in one constant with lineWidth,
@@ -97,10 +110,5 @@ class Object016b8560 : public Object016b9108 /* derived name */
      * dropped) */
     Ref00503fb0<Object016b9108> texture;
 };
-
-/* derived name: the record of the class's type, left for the root's
- * constructor (`mov rax, [0x5938c38]; mov [0x59458a8], rax` before the
- * constructor's call) */
-extern Type00503fb0 *D_5938c38;
 
 #endif

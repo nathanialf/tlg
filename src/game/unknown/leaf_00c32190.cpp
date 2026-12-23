@@ -15,7 +15,7 @@ Object00c324b0::Object00c324b0(int mode)
     tasks = 0;
     memset(views, 0, sizeof(views));
     memset(printers, 0, sizeof(printers));
-    memset(unknown78, 0, sizeof(unknown78));
+    memset(guis, 0, sizeof(guis));
     current = 0;
     unknown8c = 0;
     unknown90 = 0;

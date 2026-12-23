@@ -32,6 +32,13 @@ class Object016b9a08 : public Counted00c14bc0 /* derived name */
 
     virtual ~Object016b9a08();
 
+    /* its mutex made, once the game holds it (0xc33746 to 0xc337a3, behind
+     * the store at 0xc3373f) */
+    void create() /* derived name */
+    {
+        mutex.create("_rb_snooper");
+    }
+
     void lock()
     {
         mutex.lock();

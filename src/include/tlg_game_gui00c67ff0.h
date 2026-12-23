@@ -79,17 +79,28 @@ struct Font00e71790 { /* derived name */
 class Gui00c67ff0 /* derived name */
 {
   public:
+    /* in line twice in FUN_00c32940 (0xc32d01, 0xc32de3): the members, then
+     * no layer and no rectangle */
+    Gui00c67ff0()
+    {
+        current = 0;
+        unknown20 = 0;
+        quadCount = 0;
+        unknown28 = 0;
+    }
+
     /* FUN_00c67250: the members released, last first */
     ~Gui00c67ff0();
 
-    Array05943280<Layer00c67c10> layers; /* +0x0 */
+    Array01343a80<Layer00c67c10> layers; /* +0x0: its lock made free at 0xc32d2d */
     Layer00c67c10 *current;              /* +0x18 */
-    u8 unknown20[0x4];
-    int quadCount; /* +0x24: raised for each rectangle drawn, derived name */
-    u8 unknown28[0x8];
+    int unknown20;                       /* +0x20: 0 from the constructor; not traced */
+    int quadCount;                       /* +0x24: raised for each rectangle drawn, derived name */
+    int unknown28;                       /* +0x28: 0 from the constructor; not traced */
+    u8 unknown2c[0x4];
     AtomicRef0045c470<Object016b9108> held30; /* +0x30 */
     AtomicRef0045c470<Object016b9108> held38; /* +0x38 */
-    Array05943280<Record013a9af0> records;    /* +0x40 */
+    Array01343a80<Record013a9af0> records;    /* +0x40: its lock made free at 0xc32d66 */
     FileBuffer00d45610 fontFile;              /* +0x58 */
     float fontHeight; /* +0x170: a line's height in pixels before the scale (FUN_00e71790) */
     u8 unknown174[0x24];

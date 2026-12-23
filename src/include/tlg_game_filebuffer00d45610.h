@@ -15,6 +15,10 @@
  * this object's to release, and its path (256 bytes) */
 struct FileBuffer00d45610 { /* derived name */
 
+    /* no file yet, a block to come this object's (a GUI's font, 0xc32d73:
+     * the block, the offset and the size, 1, then the path's 256 bytes) */
+    FileBuffer00d45610() : data(0), offset(0), size(0), owned(1), path() {}
+
     /* the file read (tlg_game_fileread00d45610.h) */
     explicit FileBuffer00d45610(const char *path);
 

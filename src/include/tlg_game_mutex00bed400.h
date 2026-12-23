@@ -18,29 +18,31 @@ class Mutex00bed400 /* derived name */
     /* not made yet: the depth, the mutex and the flag cleared (0x1d88f7:
      * `mov dword [r14+0x18], 0; mov qword [r14+0x10], 0`, the flag in the
      * holder's 32-byte clear); the depth, the flag, then the mutex wherever
-     * one is made alone (0xd0070f, 0x9c33a8, 0xc3667c, 0x1dd853) */
-    Mutex00bed400() : depth(0), created(0)
-    {
-        mutex = 0;
-    }
+     * one is made alone (0xd0070f, 0x9c33a8, 0xc3667c, 0x1dd853). Defined in
+     * the class's own file (mutex00bed400.cpp) and in line from the link on:
+     * where the snoopers' mutex is made right after their constructor, the
+     * mutex's address stands before the flag's (0xc33754, 0xc33758), which
+     * the constructor in line in the holder's unit gives the other way round */
+    Mutex00bed400();
 
     ~Mutex00bed400()
     {
         destroy();
     }
 
-    /* a recursive (type 3) mutex named "critsec", unless it was made: the
+    /* a recursive (type 3) mutex under the name ("critsec", or the snoopers'
+     * "_rb_snooper", 0xc3377b), unless it was made: the
      * flag is tested after its clear where the holder's store of the
      * pointer may alias it (0x1dd86f, 0xc36698) and the test is folded
      * where it may not (0x9c33bd, 0xd00724), so the flag is a plain word */
-    void create() /* derived name */
+    void create(const char *name = "critsec") /* derived name */
     {
         if (!created) {
             pthread_mutexattr_t attr;
             scePthreadMutexattrInit(&attr);
             scePthreadMutexattrSettype(&attr, 3);
             scePthreadMutexattrSetprotocol(&attr, 0);
-            const int result = scePthreadMutexInit(&mutex, &attr, "critsec");
+            const int result = scePthreadMutexInit(&mutex, &attr, name);
             scePthreadMutexattrDestroy(&attr);
             created = result == 0;
         }
