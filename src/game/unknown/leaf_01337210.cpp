@@ -66,11 +66,9 @@ void FUN_0069d360(JobTask00d680b0 *task); /* derived name; leaf_0069d360.cpp */
  * FUN_0069d360, given the eight bytes at +0x2c0 of the object at 0x5835fb0
  * and 1; the task is the base class itself (0x133748f, its vptr before its
  * zero: a derived task has the zero first, 95 sites) */
-// NONMATCHING: 443 bytes for 447, 81/113 by position, 106/110 aligned, with leaf_00d6b750.cpp in the module. Left:
+// NONMATCHING: 442 bytes for 447, 88/113 by position, 107/110 aligned, with leaf_00d6b750.cpp in the module. Left:
 // (1) `mov edx, -1` for FUN_00d6b750's unread second argument (0x13374e1), dropped at the link here;
-// (2) the clear of the descriptor's group and +0x18, one 16-byte store where the base has the group's eight
-// bytes (0x1337461), until FUN_00d680b0 has a body in the module (then the descriptor does not escape);
-// (3) the release's -1 in edx, the base's ecx (0x13374b7 to 0x13374c1, leaf_00ce5af0.cpp's class)
+// (2) the release's -1 in edx, the base's ecx (0x13374b7 to 0x13374c1, leaf_00ce5af0.cpp's class)
 void FUN_01337360() /* derived name */
 {
     Member057c9390_98 *record = D_57c9390->unknown98;

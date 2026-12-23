@@ -16050,3 +16050,5 @@ FUN_00968d60 src/game/unknown/leaf_00968d60.cpp _Z12FUN_00968d60P14Object00968d6
 FUN_0029e630 src/game/unknown/leaf_0029e4a0.cpp _ZNK14Object016a7be08middleAtER7Float4Af
 _ZN14Object016c15c0C1ERK4Name src/game/unknown/func_010fee00.cpp
 FUN_00196190 src/libs/unknown/func_00195ee0.cpp _ZN22BroadPhaseTree00142a4012FUN_00196190EPK8hkAabb16PKji
+_ZN14Object016c1280C1ERK4Name src/game/unknown/func_0108cf60.cpp
+FUN_00197610 src/libs/unknown/func_00195ee0.cpp _ZN19ElementPool00198a2012FUN_00197610EPNS_7ElementE

@@ -167,6 +167,21 @@ struct Queue00d693d0 /* derived name */
         lock.unlock();
     }
 
+    /* the oldest value taken out under the lock, 0 where there is none
+     * (the jobs' ring at 0xd681dd to 0xd68229, the entries' at 0xd67c3d to
+     * 0xd67c83: the read position read for the test and again for its step);
+     * in line at all four of its places, two for each ring, and declared
+     * `inline` as clear() is: without the word it stays a call (inferred) */
+    inline T pop() /* derived name */
+    {
+        T value = 0;
+        lock.lock();
+        if (read != write)
+            value = block[read++ & (capacity - 1)];
+        lock.unlock();
+        return value;
+    }
+
     T *block;     /* +0x0 */
     int capacity; /* +0x8 */
     /* volatile: the positions are moved by the threads that share the
@@ -407,7 +422,8 @@ class Object016c8208 : public Object016b9108 /* derived name */
 
     /* 0xd6b750 (leaf_00d6b750.cpp): a job run in the caller's thread, given
      * back to its ring; whether it was the last its parent waited for. The
-     * second argument (-1 from every caller read) is not used */
+     * second argument is not used: -1 from 97 callers, not made by the two of
+     * its own file (0xd6bb20, 0xd6da20) */
     int FUN_00d6b750(Job00d680b0 *job, int value); /* derived name */
     /* 0xd6b9a0 (leaf_00d6b750.cpp): one use of an entry dropped; the last
      * lets go of its jobs and gives it back to its ring */
@@ -433,7 +449,11 @@ class Object016c8208 : public Object016b9108 /* derived name */
     List00d6bce0<Object016c81c0> jobs;        /* +0x78: the tasks run, walked by reapJobs() */
     Array01343a80<Job00d680b0> values88;      /* +0x88: the jobs */
     Array01343a80<Element013bb300> entriesa0; /* +0xa0 */
-    Queue00d693d0<Job00d680b0 *> queueb8;     /* +0xb8: the jobs free */
+
+  public:
+    Queue00d693d0<Job00d680b0 *> queueb8; /* +0xb8: the jobs free; taken from by FUN_00d680b0 */
+
+  protected:
     Queue00d693d0<Element013bb300 *> queued0; /* +0xd0: the entries free */
     pthread_t mainThread;                     /* +0xe8: the thread that ran slot 5; derived name */
 

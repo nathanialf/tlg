@@ -163,7 +163,7 @@ class Track016d5ac0 : public Object016d5ac0 /* derived name */
 
 /* derived names: a frame set of func_010ef520.cpp made four frames long
  * (FUN_0140d2b0) and two frames after it, at +0x5670 and +0x56d0 of
- * Object016c1520 (Rig01078df0's first half, tlg_game_object016c1280.h) */
+ * Object016c1520 (half of Rig01078df0, tlg_game_object016c1280.h) */
 struct Rig010ef520 {           /* derived name */
     FrameSet010ef520 set;      /* +0x0 */
     Frame016c1128 frames20[2]; /* +0x20 */

@@ -137,7 +137,7 @@ class Track016d5c40 : public Object016d5c40 /* derived name */
 };
 
 /* derived names: the member at +0xaf0 of Object016c15c0: two frame sets of
- * func_010fee00.cpp, each with two frames (Rig01078df0's first fields,
+ * func_010fee00.cpp, each with two frames (as Rig01078df0,
  * tlg_game_object016c1280.h), each set made by a call of its constructor
  * FUN_014162f0 (0x10f3ba9, 0x10f3be9; func_010fee00.cpp) */
 struct Rig010f2e40 {           /* derived name */

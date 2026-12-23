@@ -31,8 +31,15 @@ int FUN_00f53f00(float a, float b, float c, const Float4 &axis, Float4A &first, 
 /* FUN_013fb310 */
 template void Array05943280<FrameEntry0108cf60>::resize(unsigned);
 
-/* FUN_013fa8d0 */
-FrameSet0108cf60::FrameSet0108cf60()
+/* FUN_013fa8d0. Kept out of line (docs/DECISIONS.md D106), as this
+ * constructor's copies in func_00fda5c0.cpp, func_010ef520.cpp and
+ * func_010fee00.cpp are: the base calls it at both of its uses (0x1079067 and
+ * 0x10790a7, in Object016c1280's constructor) and the eight files' copies at
+ * all of their 24, and no caller holds the body in line; without the mark this
+ * build puts it into both. Not excluded: the body costs 220 of the 225 the
+ * unit's inliner allows, so an original dearer by one instruction that the
+ * link removes would be called at every site as well */
+NOINLINE FrameSet0108cf60::FrameSet0108cf60()
 {
     frames.resize(4);
 }
@@ -549,17 +556,10 @@ Pose013fa9b0::Pose013fa9b0()
  * part cleared and four factors, the tracks and the frame sets built in
  * member order, then the flags, the Name from a string and the pointers
  * after it (FUN_01047db0's form) */
-// NONMATCHING: 4981 bytes for 5061 in a mini of 101 units (round 2396B). Left: (a) the fills
-// of the two Track016d5760 at +0xfb4 and +0x1114, cut in the base (0x1079c14 to 0x1079d0e):
-// the unit's block has one scalar store fewer than the base's ahead of the first track, the
-// clear of +0x380. With the pointer and the poses members of this class the fills are the
-// base's, but the short rig then goes in line at the unit stage and takes the two sets'
-// constructor (FUN_013fa8d0, 220 of the inliner's 225) in with it, two calls in the base;
-// (b) +0x8d0, +0x8d4 and +0x8d8 three dword stores (0x107914b), here a dword and a qword.
 Object016c1280::Object016c1280(const Name &name)
     : Object00c1b7f0(name), unknown194(), unknown1c0(0), unknown1c4(0), unknown1c8(0),
-      unknown1cc(8.0f), unknown1d0(24.0f), unknown1d4(0.25f), unknown1d8(0.35f), value8d0(0.0f),
-      previous8d4(0.0f), unknown8d8(0.0f)
+      unknown1cc(8.0f), unknown1d0(24.0f), unknown1d4(0.25f), unknown1d8(0.35f), unknown380(0),
+      unknown8d8(0.0f)
 {
     unknown1e0 = false;
     unknown1e4 = -1;

@@ -112,25 +112,32 @@ class Object016d5638 : public Object016d5608 /* derived name */
 };
 
 /* derived names: the member at +0x2c0 of Object016c1280: two frame sets of
- * this file, each with two frames, a pointer and the seven poses; the blocks
- * of the sets and of the poses released by the holder's destructor. The
- * three floats behind it are the holder's (inferred: the cuts of the tracks'
- * fills, 0x1079c14 to 0x1079d0e, ask for four more scalar stores in the
- * holder's own text: these three and, not written so here, the pointer's;
- * the note above the holder's constructor). Its constructor
- * is in line, and FrameSet0108cf60's (cost 220 at the unit's 225) stays a
- * call in it: inlining it would spoil this constructor's own inlining into
- * the holder (Inliner.cpp:338-394 of 3.7.1, a linkonce_odr caller) */
-struct Rig01078df0 { /* derived name */
-
-    Rig01078df0() : unknownc0(0) {}
-
+ * func_0108cf60.cpp, each with two frames (as Rig010f2e40,
+ * tlg_game_object016c15c0.h), each set made by a call of its constructor
+ * FUN_013fa8d0 (0x1079067, 0x10790a7) and its block released by the holder's
+ * destructor. Inferred: that the four stand in one class; what follows them is
+ * the holder's own, addressed from the holder at every use (0x107d6ce,
+ * 0x107df9b, 0x107dfad) */
+struct Rig01078df0 {           /* derived name */
     FrameSet0108cf60 set0;     /* +0x0 */
     Frame016c1128 frames20[2]; /* +0x20 */
     FrameSet0108cf60 set60;    /* +0x60 */
     Frame016c1128 frames80[2]; /* +0x80 */
-    void *unknownc0;           /* +0xc0: null from the constructor (0x10790e7) */
-    Pose013fa9b0 poses[7];     /* +0xd0 */
+};
+
+/* derived names: the member at +0x8d0 of Object016c1280: a value and the one
+ * before it, stepped by FUN_0108d770 through the addresses of both (0x107f23b,
+ * 0x107f243, 0x107f2f5) and cleared together ahead of a new run (0x107dfc5,
+ * 0x107dfd1), as FUN_0109ddf0 steps the pair at +0x3a0 of another holder
+ * (0x108fc4a, 0x108fc51). Inferred: that the two are one class; the holder
+ * clears them by two dword stores (0x107914b, 0x1079155), where two floats of
+ * its own beside +0x8d8 give one qword store */
+struct SteppedValue01078df0 { /* derived name */
+
+    SteppedValue01078df0() : value(0.0f), previous(0.0f) {}
+
+    float value;    /* +0x0 */
+    float previous; /* +0x4 */
 };
 
 /* derived names: the member at +0x8e0 of Object016c1280: a class over
@@ -319,23 +326,22 @@ class Object016c1280 : public Object00c1b7f0, public Object013cd320 /* derived n
     void *unknown210; /* +0x210: null from the constructor */
     void *unknown218; /* +0x218: null from the constructor */
     u8 unknown220[0x10];
-    Object016d5638 part230; /* +0x230 */
-    Rig01078df0 rig2c0;     /* +0x2c0 */
-    /* +0x8d0, +0x8d4: a value and the one before it, stepped by FUN_0108d770
-     * through their addresses (0x107dfad, 0x107dfb5) */
-    float value8d0;              /* derived name */
-    float previous8d4;           /* derived name */
-    float unknown8d8;            /* +0x8d8: a float (0x107f327, 0x107f4be) */
-    Track016d56b0 track8e0;      /* +0x8e0 */
-    Track016d56e8 tracka20;      /* +0xa20 */
-    Track016d5710 trackbc0;      /* +0xbc0: destroyed by FUN_013fb820 */
-    Track016d5710 trackd20;      /* +0xd20: destroyed by FUN_013fb820 */
-    Track016d5760 tracke80;      /* +0xe80: destroyed by FUN_013fb5f0 */
-    Track016d5760 trackfe0;      /* +0xfe0: destroyed by FUN_013fb5f0 */
-    Track016d5668 tracks1140[2]; /* +0x1140 */
-    Track016d57d0 track1420;     /* +0x1420 */
-    FrameSet01078df0 set15d0;    /* +0x15d0 */
-    Array01343a80<u8> array15e8; /* +0x15e8: the elements not traced */
+    Object016d5638 part230;          /* +0x230 */
+    Rig01078df0 rig2c0;              /* +0x2c0 */
+    void *unknown380;                /* +0x380: null from the constructor (0x10790e7) */
+    Pose013fa9b0 poses390[7];        /* +0x390 */
+    SteppedValue01078df0 stepped8d0; /* +0x8d0 */
+    float unknown8d8;                /* +0x8d8: a float (0x107f327, 0x107f4be) */
+    Track016d56b0 track8e0;          /* +0x8e0 */
+    Track016d56e8 tracka20;          /* +0xa20 */
+    Track016d5710 trackbc0;          /* +0xbc0: destroyed by FUN_013fb820 */
+    Track016d5710 trackd20;          /* +0xd20: destroyed by FUN_013fb820 */
+    Track016d5760 tracke80;          /* +0xe80: destroyed by FUN_013fb5f0 */
+    Track016d5760 trackfe0;          /* +0xfe0: destroyed by FUN_013fb5f0 */
+    Track016d5668 tracks1140[2];     /* +0x1140 */
+    Track016d57d0 track1420;         /* +0x1420 */
+    FrameSet01078df0 set15d0;        /* +0x15d0 */
+    Array01343a80<u8> array15e8;     /* +0x15e8: the elements not traced */
 };
 
 #endif

@@ -64,8 +64,7 @@ struct JobDescriptor00d680b0 { /* derived name */
     u32 unknown20;                /* +0x20: 1 or -1 where a creator sets it */
 };
 
-/* the job hand-out (0xd680b0, not written: it takes the ring's lock with the
- * scheduler's wait loop) */
+/* the job hand-out (0xd680b0, leaf_00d67e70.cpp) */
 Job00d680b0 *FUN_00d680b0(const JobDescriptor00d680b0 &descriptor); /* derived name */
 
 inline void Job00d680b0::submit(Job00d680b0 *job)

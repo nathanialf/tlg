@@ -32,8 +32,9 @@ int FUN_00204e00(lua_State *state);
  * an object and of the remapped buttons (leaf_001bba90.cpp, leaf_001bbbf0.cpp,
  * leaf_007b0720.cpp, leaf_007b0980.cpp), of the switch of an entity's
  * properties (leaf_00217680.cpp, leaf_00217890.cpp), of an entity's timer
- * (leaf_0082f780.cpp, leaf_0082f8f0.cpp) and of what an entity of the game is
- * (leaf_00818b00.cpp, leaf_00818ce0.cpp) */
+ * (leaf_0082f780.cpp, leaf_0082f8f0.cpp), of what an entity of the game is
+ * (leaf_00818b00.cpp, leaf_00818ce0.cpp) and of an indicator
+ * (leaf_00818ea0.cpp, leaf_00819090.cpp) */
 Object016b9108 *FUN_001bba90(void *, const Name &name);
 void FUN_001bbbf0(Object00cb65f0 *object);
 Object016b9108 *FUN_007b0720(void *, const Name &name);
@@ -44,6 +45,8 @@ Object016b9108 *FUN_0082f780(void *, const Name &name);
 void FUN_0082f8f0(Object00cb65f0 *object);
 Object016b9108 *FUN_00818b00(void *, const Name &name);
 void FUN_00818ce0(Object00cb65f0 *object);
+Object016b9108 *FUN_00818ea0(void *, const Name &name);
+void FUN_00819090(Object00cb65f0 *object);
 
 Type00503fb0 *FUN_00cbb0e0(Object05945a38 *registry, const Name &name, unsigned parent,
                            unsigned size, Array05943280<Record002033c0> *fields, int flags,
@@ -80,13 +83,14 @@ extern Type00503fb0 *D_57c9b08; /* derived name */
 
 /* the registered types of EditorExtraInfo (leaf_001bba90.cpp), of
  * RemapButtonSet (leaf_007b0720.cpp), of PropertySwitchExt
- * (leaf_00217680.cpp), of TimerExt (leaf_0082f780.cpp) and of GameObjectExt
- * (leaf_00818b00.cpp) */
+ * (leaf_00217680.cpp), of TimerExt (leaf_0082f780.cpp), of GameObjectExt
+ * (leaf_00818b00.cpp) and of IndicatorGOExt (leaf_00818ea0.cpp) */
 extern Type00503fb0 *D_57c9388; /* derived name */
 extern Type00503fb0 *D_5818fb8; /* derived name */
 extern Type00503fb0 *D_57ca270; /* derived name */
 extern Type00503fb0 *D_581c720; /* derived name */
 extern Type00503fb0 *D_581b510; /* derived name */
+extern Type00503fb0 *D_581b518; /* derived name */
 
 /* derived names: the object PropertySwitchExt's registration hands the
  * registry (lea at 0x1bf8c4): its vptr 0x16c7128 alone. No other reference in
@@ -448,6 +452,41 @@ inline void registerGameObjectExt() /* derived name */
     D_16dc090 = saved;
 }
 
+/* derived name: a guarded name static (0x581b778, guard 0x581b770), shared
+ * with another registration (leaf_008c25c0.cpp) */
+inline const Name &indicatorGOExtName() /* derived name */
+{
+    static Name D_581b778("IndicatorGOExt", false);
+    return D_581b778;
+}
+
+/* derived names: the registration of the class "IndicatorGOExt" under
+ * "GameObjectExt" (0xb0 bytes), as registerGameObjectExt(): "ExtraAttributes"
+ * at +0x9c and "ExtraReferences" at +0xa0, then the registry's entry
+ * (0x1c1d87) */
+inline void registerIndicatorGOExt() /* derived name */
+{
+    Owner05943280 *saved = D_16dc090;
+    if (!saved) {
+        saved = D_5943280[0].get();
+        D_16dc090 = saved;
+    }
+    D_16dc090 = D_5943280[2].get();
+    if (!D_581b518) {
+        Array01343a80<Record002033c0> fields;
+        Record002033c0 field;
+        fields.lock.lock();
+        field.set(0xa, 0x0, Name("ExtraAttributes", false), noTypeName(), 0x9c);
+        fields.push(field);
+        field.set(0xa, 0x0, Name("ExtraReferences", false), noTypeName(), 0xa0);
+        fields.push(field);
+        fields.lock.unlock();
+        D_581b518 = FUN_00cbb0e0(D_5945a38, indicatorGOExtName(), gameObjectExtName().index, 0xb0,
+                                 &fields, 0x100, FUN_00818ea0, FUN_00819090, 0, 0);
+    }
+    D_16dc090 = saved;
+}
+
 /* derived name: the game's start, once, before its loop: the resource
  * manager's two words and the look-up of names set (0x1bd05e, 0x1bd06c,
  * 0x1bd073), the tables of angles and roots worked out (0x1bd080 to
@@ -456,12 +495,12 @@ inline void registerGameObjectExt() /* derived name */
  * 0x1db843); it answers 1 (0x1db889). Its one argument goes to the manager
  * too, and holds what the start makes.
  * Nothing calls it directly */
-// NONMATCHING: a draft from the head: 0x1bd010 to 0x1c1840, 18,391 bytes of 125,078; 3,682 of the base's 3,808
-// instructions there aligned (registers masked, round 2364E). Left there: the frame's size, the argument kept in it
+// NONMATCHING: a draft from the head: 0x1bd010 to 0x1c1f20, 20,135 bytes of 125,078; 4,037 of the base's 4,176
+// instructions there aligned (registers masked, round 2366E). Left there: the frame's size, the argument kept in it
 // (0x1bd02b, read again at 0x1be1ce), what is spilled (the saved heap, 0x1bef2e), addresses the linker makes, and the
 // old name of a field read twice where a registration has three fields (0x1bfe3b, 0x1bfe55; DECISIONS-2.md, D116's
 // open class: 77 of 77 such registrations of the base).
-// Next: 0x1c1840, the registration of "IndicatorGOExt" under "GameObjectExt" (0x1c1d87)
+// Next: 0x1c1f20, the registration of "WatchGameObjectExt" (0x1c2172)
 int FUN_001bd010(Holder001bd010 *holder) /* derived name */
 {
     /* read once for both words (0x1bd05a). They are untyped in its class:
@@ -513,5 +552,6 @@ int FUN_001bd010(Holder001bd010 *holder) /* derived name */
         static_cast<Object016cbe98 *>(D_5945a38->newObject(Name("TricoButtonSets"), D_5818fb8)));
     FUN_00a2b8c0();
     registerGameObjectExt();
+    registerIndicatorGOExt();
     return 1;
 }

@@ -279,9 +279,6 @@ ElementPool00198a20::Element *ElementPool00198a20::FUN_00196630(int *indexOut)
 
 /* A leaf counts one; an inner node's count is its children's, its box the
  * first child's grown by the second's. */
-// NONMATCHING: equal but for the leaf's return: the base keeps `mov eax, 1; jmp` in a block of
-// its own on the leaf edge (`jne body` first), this compile sets eax before the compare and
-// jumps to the shared epilogue (`je`), one byte shorter (NOTES Round 63B).
 int ElementPool00198a20::FUN_00197610(Element *node)
 {
     if (node->children[1] == Element::NO_CHILD) {
@@ -292,12 +289,7 @@ int ElementPool00198a20::FUN_00197610(Element *node)
     Element &b = nodes[node->children[1]];
     node->numLeaves = FUN_00197610(&a) + FUN_00197610(&b);
     node->aabb = a.aabb;
-    for (int i = 0; i < 3; i++) {
-        node->aabb.max[i] = hkMath::max2(node->aabb.max[i], b.aabb.max[i]);
-    }
-    for (int i = 0; i < 3; i++) {
-        node->aabb.min[i] = hkMath::min2(node->aabb.min[i], b.aabb.min[i]);
-    }
+    node->aabb.includeAabb(b.aabb);
     return node->numLeaves;
 }
 
