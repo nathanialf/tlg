@@ -17,8 +17,9 @@ struct Path0029db90 /* derived name */
     void setPoints(const Array05943280<Vec4> &path); /* derived name */
 };
 
-/* derived name: whether a float's bits are a NaN's (the exponent all ones and
- * the mantissa not zero) */
+/* derived name: whether a float's bits are a NaN's: the mantissa not zero
+ * (asked first, 0x29dc5d, as in FUN_0029d610 beside it, 0x29daee; the other
+ * files' tests found ask the exponent first), then the exponent all ones */
 static inline bool isNaN(float value)
 {
     union {
@@ -27,35 +28,27 @@ static inline bool isNaN(float value)
     } bits;
 
     bits.f = value;
-    return (bits.u & 0x7f800000) == 0x7f800000 && (bits.u & 0x7fffff) != 0;
+    if ((bits.u & 0x7fffff) != 0 && (bits.u & 0x7f800000) == 0x7f800000)
+        return true;
+    return false;
 }
 
 /* FUN_0029db90: a path of two points or more taken over, unless its length
- * (the sum of its segments') is not a number; bit 0 of the flags set */
-// NONMATCHING: 35/102, 412 bytes vs 408: (a) the first point's lanes loaded z, x, y before the loop
-// and copied in another order at its latch (FUN_0029dd30's open phi-order residual, same family);
-// (b) the NaN test: the base tests the mantissa first (`test eax, 0x7fffff; je`, then the
-// exponent), the build the exponent first whichever order the source gives (round 981B)
+ * (the sum of its segments', summed as FUN_0029deb0 sums a line's) is not a
+ * number; bit 0 of the flags set */
+// NONMATCHING: 99/101 at the base's 408 bytes: one pair ahead of the loop, the zero of the square
+// root's test (0x29dbc1) before the index's 1 (0x29dbc6), stands the other way
 void Path0029db90::setPoints(const Array05943280<Vec4> &path)
 {
     const unsigned count = path.size();
     if (count < 2)
         return;
     float length = 0.0f;
-    float fromX = lane(path.at(0), 0);
-    float fromY = lane(path.at(0), 1);
-    float fromZ = lane(path.at(0), 2);
     for (unsigned i = 1; i < count; ++i) {
-        const float toX = lane(path.at(i), 0);
-        const float toY = lane(path.at(i), 1);
-        const float toZ = lane(path.at(i), 2);
-        const float x = toX - fromX;
-        const float y = toY - fromY;
-        const float z = toZ - fromZ;
+        const float x = lane(path.at(i), 0) - lane(path.at(i - 1), 0);
+        const float y = lane(path.at(i), 1) - lane(path.at(i - 1), 1);
+        const float z = lane(path.at(i), 2) - lane(path.at(i - 1), 2);
         length += sqrtf(x * x + y * y + z * z);
-        fromX = toX;
-        fromY = toY;
-        fromZ = toZ;
     }
     if (isNaN(length))
         return;

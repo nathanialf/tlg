@@ -33,6 +33,15 @@ struct Float2 /* derived name */
         return *this;
     }
 
+    /* the same from another pair (the readers of a file's pairs: 0xc77518 to
+     * 0xc77531, 0xc79453 to 0xc7945e) */
+    Float2 &operator=(const Float2 &o)
+    {
+        x = o.x;
+        y = o.y;
+        return *this;
+    }
+
     float x; /* +0x0 */
     float y; /* +0x4 */
 };

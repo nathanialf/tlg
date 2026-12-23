@@ -41,5 +41,5 @@ _ZN13Curve00517a5013scaleTangentsER6Float4S1_ff
 # Whether a soldier's last point stands by a point, inlined in FUN_0043c7b0 (0x43cda1 to 0x43ce96, 0x43cf60 to 0x43d056), FUN_004477a0 (0x44a8a3 to 0x44a9a0) and FUN_0044f9e0 (0x452022 on):
 _ZNK19SimpleSoldierAi2Ext8standsByERK7Float4AfPf
 # The record's array reader and its name values, inlined in FUN_00c74fd0 (plain functions of its file; round 2330E):
-_Z9readArrayP14Record00c71690PKcRK16Property00e78f90P14Object016b9108
+_Z9readArrayP14Record00c71690PKcS2_RK16Property00e78f90P14Object016b9108
 _Z14readNameValuesPK14Record00c71690jPKcPv

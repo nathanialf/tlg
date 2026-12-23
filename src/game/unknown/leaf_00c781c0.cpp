@@ -1,5 +1,6 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_object013b3a80.h"
+#include "tlg_game_color0134a530.h"
 #include "tlg_game_command003e4440.h"
 #include "tlg_game_fieldvector.h"
 #include "tlg_game_filedata00d44b30.h"
@@ -209,12 +210,15 @@ static inline bool isLost(const Array01343a80<Ref00503fb0<Object016b9108>> &obje
  * through the loop passes twice, in this function and in the link. It is
  * handed the member's place in the file as bytes: the records' end is that
  * place, the product and 12 in one sum behind the loop (0xc76008, 0xc763c4),
- * where a pointer to the member's record is stepped by 12 in front of it */
-const char *readArray(Record00c71690 *record, const char *position,
+ * where a pointer to the member's record is stepped by 12 in front of it. The
+ * bytes behind the member's size are handed over beside it, as they are to
+ * FUN_00c781c0: every arm reads the count at the place + 8 (0xc76447,
+ * 0xc76dc3, 0xc77146) though that address stands in a register of its own
+ * (0xc77c4d), from which the end is formed (0xc7732d, 0xc77537) */
+const char *readArray(Record00c71690 *record, const char *position, const char *data,
                       const Property00e78f90 &property, Object016b9108 *object)
 {
     const FileArray00c74fd0 *array = reinterpret_cast<const FileArray00c74fd0 *>(position);
-    const char *data = position + sizeof(FileMember00c74fd0);
     /* the records' kind is tested first in the base (0xc75eb9, 0xc76012): two
      * tests are made in the order of their values, 12 and 14, unless the
      * first one's block is the next one in the text */
@@ -374,6 +378,10 @@ const char *readArray(Record00c71690 *record, const char *position,
             case 8:
                 data = readAlignedValues<FieldMatrix>(array->count, data, value);
                 break;
+            /* the type of a colour array's element is not known: the arm is kind
+             * 5's, instruction for instruction (0xc7713f, 0xc776ec to 0xc77757),
+             * so it is read as a pair here, but the base has both arms in line,
+             * and no loop writes the colour class's default behind the growth */
             case 9:
                 data = readValues<Float2, Float2Data>(array->count, data, value);
                 break;
@@ -454,7 +462,7 @@ static inline void addNamed(List00c71690<Ref00503fb0<Object016b9108>> *objects, 
  * (an object the reader is at already has its references read alone), and
  * the types' listeners told. The scene's root lets go of the geometry data
  * it has no more use for */
-// NONMATCHING: 12,358 bytes of 12,778, 2,434 of 2,968 instructions aligned (registers masked, round 2332E)
+// NONMATCHING: 12,326 bytes of 12,778, 2,481 of 2,968 instructions aligned (registers masked, round 2334E)
 int FUN_00c74fd0(Record00c71690 *record, const void *data, u32 size, Object016b9108 **object)
 {
     record->clear();
@@ -564,8 +572,8 @@ int FUN_00c74fd0(Record00c71690 *record, const void *data, u32 size, Object016b9
                     } else if (property.isArray == 0) {
                         data = FUN_00c781c0(record, data, &property, each, objectName, 0, skip);
                     } else if (length) {
-                        data = readArray(record, reinterpret_cast<const char *>(member), property,
-                                         each);
+                        data = readArray(record, reinterpret_cast<const char *>(member), data,
+                                         property, each);
                     }
                 } else {
                     data += length;
@@ -624,7 +632,7 @@ int FUN_00c74fd0(Record00c71690 *record, const void *data, u32 size, Object016b9
  * `referencesOnly` set only the objects referred to are looked at, with
  * `skip` set a value is passed over; the bytes after the value are handed
  * back */
-// NONMATCHING: 4,861 bytes of 5,097, 816 instructions aligned (round 2314E), `name` as its index as in
+// NONMATCHING: 4,881 bytes of 5,097, 822 of 1,234 instructions aligned (registers masked, round 2334E), `name` as its index as in
 // the base (0xc781d4); 0x593a588's function is called by address
 // until FUN_001bd010 stores it; the table's test stands before referencesOnly's in the base (0xc78205);
 // the first question's flag is tested the other way round (0xc783a3); the two switches' cases stand in
@@ -762,8 +770,9 @@ static const char *FUN_00c781c0(Record00c71690 *record, const char *data,
                 data += sizeof(Matrix01343890);
                 break;
             case 9:
-                *reinterpret_cast<double *>(value) = *reinterpret_cast<const double *>(from);
-                data += sizeof(double);
+                *reinterpret_cast<Value0134a530 *>(value) =
+                    *reinterpret_cast<const Value0134a530 *>(from);
+                data += sizeof(Value0134a530);
                 break;
             case 10:
                 *reinterpret_cast<Name *>(value) = *reinterpret_cast<const Name *>(from);
@@ -828,7 +837,7 @@ static const char *FUN_00c781c0(Record00c71690 *record, const char *data,
                 data = readValue<Matrix01343890>(data, value, skip);
                 break;
             case 9:
-                data = readValue<double>(data, value, skip);
+                data = readValue<Value0134a530>(data, value, skip);
                 break;
             case 10:
                 data += sizeof(int);

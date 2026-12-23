@@ -1218,10 +1218,11 @@ bool FUN_0043c7b0(SimpleSoldierAi2Ext *self) /* derived name */
                     }
                     self->hitSide = side;
                     self->hitLevel = strength;
+                    /* made ahead of the look-up and kept over its call (0x43ed3b, 0x43edac) */
+                    const int row = strength - 1;
                     /* looked up again and its answer not read (0x43ed3f to 0x43ed9b) */
                     if (self->node)
                         self->node->component(D_5814678);
-                    const int row = strength - 1;
                     int code;
                     if (row == 2 && heavy) {
                         code = D_15572a0[side];
@@ -1248,8 +1249,10 @@ bool FUN_0043c7b0(SimpleSoldierAi2Ext *self) /* derived name */
                                     FUN_004a6bf0(D_57d6d2c, D_57d6b88, record->name58);
                             }
                         }
-                        self->time4d4 = soldiersOf()->time44 + 0.6f;
-                        self->hitUntil = self->hitLevel + soldiersOf()->time44;
+                        /* read once (0x43ef54), its members again behind the first store (0x43ef85) */
+                        const Game057c9390 *game = D_57c9390;
+                        self->time4d4 = game->world38->soldiers900->time44 + 0.6f;
+                        self->hitUntil = self->hitLevel + game->world38->soldiers900->time44;
                         if ((unsigned)code <= 0x9a)
                             self->codes.pushOwned(code);
                     }
@@ -1296,7 +1299,7 @@ bool FUN_0043c7b0(SimpleSoldierAi2Ext *self) /* derived name */
                 const Float4A &point = self->part388->unknown0;
                 const Float4A toward = normalized(
                     Float4A(point.x - self->pos.x, 0.0f, point.z - self->pos.z, point.w));
-                if (toward.x * self->dirXZ.x + toward.z * self->dirXZ.z + toward.y * self->dirXZ.y >
+                if (toward.x * self->dirXZ.x + toward.y * self->dirXZ.y + toward.z * self->dirXZ.z >
                     0.5f) {
                     self->unknown348->time38 = soldiersOf()->time44;
                     self->codes.push(0x59);

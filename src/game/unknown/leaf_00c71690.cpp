@@ -1,6 +1,7 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_object013b3a80.h"
 #include "tlg_game_object01388080.h"
+#include "tlg_game_color0134a530.h"
 #include "tlg_game_command003e4440.h"
 #include "tlg_game_filedata00d44b30.h"
 #include "tlg_game_flagtext00d0c910.h"
@@ -294,7 +295,7 @@ void FUN_00c727d0(Record00c71690 *record, Object016b9108 *object, TextBuffer00d7
                     writeElements<Matrix00c727d0>(record, body, value);
                     break;
                 case 9:
-                    writeElements<double>(record, body, value);
+                    writeElements<Value0134a530>(record, body, value);
                     break;
                 case 10: {
                     const Array05943280<Name> &names =
@@ -434,7 +435,7 @@ void FUN_00c727d0(Record00c71690 *record, Object016b9108 *object, TextBuffer00d7
                     writeValue<Matrix00c727d0>(record, body, value);
                     break;
                 case 9:
-                    writeValue<double>(record, body, value);
+                    writeValue<Value0134a530>(record, body, value);
                     break;
                 case 10: {
                     const Name name(*reinterpret_cast<const Name *>(value));

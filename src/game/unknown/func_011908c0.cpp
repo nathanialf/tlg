@@ -371,11 +371,6 @@ Frame016c1128 Object016d62e8::slot9(float t, const Frame016c1128 &from, const Fr
  * from the kept one by how far the track follows (the height straight, the
  * rotation by slerp), its height drawn up to the kept one's (at most
  * 0.34037873) while it follows by less than all, then placed again */
-// NONMATCHING: 1679 bytes for 1646, 291 of 295 instructions aligned: the arc and the blend are the
-// base's (0x144f3e3 to 0x144f620). Left: the last call takes the frame's rotation by the address the
-// copies into `kept` read by (r14 at 0x144f63c and 0x144f735); here it is a second address (the
-// rotation's lanes, FUN_00616e70's parameter), so one register fewer is saved and the object is in r12
-// for r13; and the context is read (0x144f653) ahead of the frame's height
 void Track016d6298::FUN_0144f1b0()
 {
     Frame016c1128 local = underParent(offsetFrom(framea0, context->frame20), context->frame20);
@@ -394,28 +389,27 @@ void Track016d6298::FUN_0144f1b0()
         }
     }
     if (held != 0) {
-        const float follow = context->unknown9c; /* derived name */
-        const float rest = 1.0f - follow;        /* derived name */
-        local.unknown0.y = local.unknown0.y * follow + kept.unknown0.y * rest;
-        local.unknown10.xyzw = slerp(kept.unknown10.xyzw, local.unknown10.xyzw, follow);
+        local.unknown0.y =
+            kept.unknown0.y * (1.0f - context->unknown9c) + local.unknown0.y * context->unknown9c;
+        local.unknown10.xyzw = slerp(kept.unknown10.xyzw, local.unknown10.xyzw, context->unknown9c);
     }
     if (unknown154 == 0)
         kept = local;
     const float lowest =
         kept.unknown0.y < 0.34037873f ? kept.unknown0.y : 0.34037873f; /* derived name */
+    const Frame016c1128 &under = context->frame20;                     /* derived name */
     if (local.unknown0.y < lowest) {
         const float follow = context->unknown9c; /* derived name */
         const float share =                      /* derived name */
             1.0f - (clampTo(follow, 0.9f, 1.0f) - 0.9f) / (1.0f - 0.9f);
-        local.unknown0.y += (lowest - local.unknown0.y) * share;
+        local.unknown0.y -= (local.unknown0.y - lowest) * share;
     }
     kept.unknown0.y = lowest;
-    place(framea0, context->frame20, local);
+    place(framea0, under, local.unknown0, local.unknown10);
 }
 
 /* FUN_01450960: FUN_0144f1b0's body over this class's fields, the limit
  * 0.44685483 */
-// NONMATCHING: as FUN_0144f1b0, the same counts
 void Object016d6200::FUN_01450960()
 {
     Frame016c1128 local = underParent(offsetFrom(framea0, context->frame20), context->frame20);
@@ -434,23 +428,23 @@ void Object016d6200::FUN_01450960()
         }
     }
     if (held != 0) {
-        const float follow = context->unknown9c; /* derived name */
-        const float rest = 1.0f - follow;        /* derived name */
-        local.unknown0.y = local.unknown0.y * follow + kept.unknown0.y * rest;
-        local.unknown10.xyzw = slerp(kept.unknown10.xyzw, local.unknown10.xyzw, follow);
+        local.unknown0.y =
+            kept.unknown0.y * (1.0f - context->unknown9c) + local.unknown0.y * context->unknown9c;
+        local.unknown10.xyzw = slerp(kept.unknown10.xyzw, local.unknown10.xyzw, context->unknown9c);
     }
     if (unknown134 == 0)
         kept = local;
     const float lowest =
         kept.unknown0.y < 0.44685483f ? kept.unknown0.y : 0.44685483f; /* derived name */
+    const Frame016c1128 &under = context->frame20;                     /* derived name */
     if (local.unknown0.y < lowest) {
         const float follow = context->unknown9c; /* derived name */
         const float share =                      /* derived name */
             1.0f - (clampTo(follow, 0.9f, 1.0f) - 0.9f) / (1.0f - 0.9f);
-        local.unknown0.y += (lowest - local.unknown0.y) * share;
+        local.unknown0.y -= (local.unknown0.y - lowest) * share;
     }
     kept.unknown0.y = lowest;
-    place(framea0, context->frame20, local);
+    place(framea0, under, local.unknown0, local.unknown10);
 }
 
 /* derived names: the two bones' turns about an axis for their lengths (a,

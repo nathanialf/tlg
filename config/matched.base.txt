@@ -16000,3 +16000,5 @@ FUN_004bcc80 src/game/unknown/leaf_004cd860.cpp _ZN12Path004bcc808addCurveERK13P
 FUN_00f0bff0 src/game/sndx/leaf_00f0bff0.cpp _Z12FUN_00f0bff0PK14Stream00f0bff0jhP15Channel00f0bff0
 FUN_00f01930 src/game/sndx/leaf_00f00860.cpp _Z12FUN_00f01930P14Object00f00860m
 FUN_00f01cb0 src/game/sndx/leaf_00f00860.cpp _Z12FUN_00f01cb0P14Object00f00860m
+FUN_0144f1b0 src/game/unknown/func_011908c0.cpp _ZN13Track016d629812FUN_0144f1b0Ev
+FUN_01450960 src/game/unknown/func_011908c0.cpp _ZN14Object016d620012FUN_01450960Ev
