@@ -3,6 +3,7 @@
 #ifndef TLG_GAME_CURVE00517A50_H
 #define TLG_GAME_CURVE00517A50_H
 
+#include "tlg_game_axes_data.h"
 #include "tlg_game_path01405660.h"
 #include "tlg_libc.h"
 #include "tlg_math.h"
@@ -132,9 +133,11 @@ struct Curve00517a50 { /* derived name */
      * may alias the keys; the last arm reads `from` ahead of the tangent (the tangent stands on the left, 0x1330ac4)
      * and adds `to` in a step of its own (`to` on the left, 0x1330af0); its step from that point to `to` reads the
      * three lanes of `to` together ahead of the sums (0x1330aa5 to 0x1330ab2) and keeps the point's w (`from`'s,
-     * 0x1330b18), so the point is the left operand and `to` the one taken by value (INFERRED: the spelling of
-     * the turned sign: the base holds plain subtractions there, `to` less the point, 0x1330ad0 to 0x1330ada, no product
-     * and no flipped sign, and no operator known here gives a difference the right operand's w); the tangents move whole as one 32-bit vector (0x1330717, 0x1330ca8), which this compiler does for
+     * 0x1330b18). It is written with two operators the base shows elsewhere: the unary minus that keeps w
+     * (tlg_game_axes_data.h, 0x7a9ed4) and the sum that keeps its left operand's w and takes the right one by value
+     * (0x517a60, 0x14056a3). INFERRED: the developer's spelling of the step; the base holds the three subtractions,
+     * `to` less the point (0x1330ad0 to 0x1330ada), and no operator known here gives a difference its right operand's w.
+     * The tangents move whole as one 32-bit vector (0x1330717, 0x1330ca8), which this compiler does for
      * a four-byte aligned Float4 and not for Float4A. */
     static void tangents(const Key013304f0 *keys, int lastKey, int i, float tangentScale,
                          float limit, Float4 &fromTangent, Float4 &toTangent) /* derived name */
@@ -164,7 +167,7 @@ struct Curve00517a50 { /* derived name */
         if (i > 0 && i + 1 >= lastKey) {
             toTangent = Float4A(from.x + fromTangent.x, from.y + fromTangent.y,
                                 from.z + fromTangent.z, from.w);
-            toTangent = Float4A(toTangent) * -1.0f + to;
+            toTangent = -Float4A(toTangent) + to;
             toTangent = Float4A(toTangent) - from;
             toTangent = Float4A(toTangent) + to;
         }

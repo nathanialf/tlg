@@ -45,3 +45,21 @@ void Object016aeab0::slot10(int)
     held238.get()->unknown238 |= 2;
     held240.get()->unknown238 |= 2;
 }
+
+/* derived name: the step between the two nodes' positions (+0x120) made of
+ * unit length, with no test of the length (0x670aa2 to 0x670b06) */
+Float4A Object016aeab0::direction() const
+{
+    Float4 direction(0.0f, 0.0f, 0.0f, 0.0f);
+    const Object016aea40 *from = held238.get();
+    const Object016aea40 *to = held240.get();
+    if (from && to) {
+        const Float4 step(to->unknown120.x - from->unknown120.x,
+                          to->unknown120.y - from->unknown120.y,
+                          to->unknown120.z - from->unknown120.z, 0.0f);
+        const float lengthSquared = step.x * step.x + step.y * step.y + step.z * step.z;
+        const float scale = 1.0f / sqrtf(lengthSquared);
+        direction = Float4(scale * step.x, scale * step.y, scale * step.z, 0.0f);
+    }
+    return direction;
+}

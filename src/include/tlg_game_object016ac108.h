@@ -21,6 +21,14 @@ class Object016ac108 : public Object016aeab0 /* derived name */
 
     virtual ~Object016ac108();
 
+    /* slot 11 (FUN_00670990, leaf_00670990.cpp): its base's slot 10 run with
+     * the "Disable" bit of the graph the edge stands under, 0 without one */
+    virtual void slot11(); /* derived name */
+
+    /* slot 12 (FUN_006709d0, leaf_006709d0.cpp): the "GameCameraVolume"
+     * children laid along the edge */
+    virtual void slot12(); /* derived name */
+
   private:
     int unknown25c; /* +0x25c: 0 from the constructor */
     u8 unknown260[0x10];

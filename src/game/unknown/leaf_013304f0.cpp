@@ -13,14 +13,14 @@
  * unsigned (INFERRED) and compared as a signed number: the loop counts in 32 bits (0x13305a2) though the keys are read by
  * a 64-bit offset, whose next key needs no sign of its own (0x133056b, 0x1330650); `last` is a signed index
  * (0x13305a7, 0x1330602). */
-// NONMATCHING: 2343 bytes for 2375 (round 2342F; 488 of 512 in common with registers and frame offsets masked). From the
+// NONMATCHING: 2344 bytes for 2375 (round 2344F; 488 of 512 in common with registers and frame offsets masked). From the
 // tangents' scaling to the end the instructions are the base's (0x1330b4d on) but for what the first tangent's slot and the
 // registers give. Left: the base copies the first tangent's y and z whole and puts them back through joined addresses
 // (0x1330b3b, 0x1330b3d, 0x1330c9b, 0x1330c9d), here by the slot's own. Shown with hand-made IR (round 2338F, over an earlier
 // text): with the slot read once as four floats InstCombine makes it a <4 x float>, whose lanes need no cast, and the
 // addresses, the last arm's jump and the restores are the base's. The statement that makes that access is not found. The
-// far point's x is product + key in the base (0x1330d93), y and z key + product (0x1330d98, 0x1330d9c), here all three key +
-// product; the loop's index is counted ahead of the three offsets (0x1330554, 0x1330591), here behind them.
+// loop's index is counted ahead of the three offsets (0x1330554, 0x1330591), here behind them: loop strength reduction
+// makes them in the order of the counter's uses, and the shifts of i + 2 and i - 1 come ahead of the 32-bit ones here.
 void FUN_013304f0(const Path01405660 *path, Key013304f0 *key, float time,
                   int smooth) /* derived name */
 {
@@ -71,7 +71,11 @@ void FUN_013304f0(const Path01405660 *path, Key013304f0 *key, float time,
                 const float squared = lengthSquared(offset);
                 if (squared >= 1.0f) {
                     const float scale = unitScale(squared);
-                    key->position = offset * scale + key->position;
+                    /* the sum lane by lane: the step stands on the left in x and on the right in y and z (0x1330d93,
+                     * 0x1330d98, 0x1330d9c), where a sum of two whole vectors turns the three alike */
+                    const Float4A step = offset * scale; /* derived name */
+                    key->position = Float4A(step.x + key->position.x, step.y + key->position.y,
+                                            step.z + key->position.z, step.w);
                 } else {
                     key->position = point;
                 }

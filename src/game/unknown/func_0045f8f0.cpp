@@ -763,7 +763,7 @@ static inline bool stands(SimpleSoldierAi2Ext *self, const Float4A &pos,
  * whether it is in the state asked for. Every name here is derived. */
 // NONMATCHING: about the base's 15943 bytes, the whole text; its frame, the count of those before
 // it, the fall, the way back, the hit and the weapon but for the guard's address (0x43c7c4), the
-// slope's weights (0x43dd95), guarded (0x43e889) and the feet's ground (0x43fa1e, 0x43fbfa).
+// slope's weights (0x43dd95), guarded (0x43e889) and the feet's ground (0x43fa1e, 0x43fc63).
 bool FUN_0043c7b0(SimpleSoldierAi2Ext *self) /* derived name */
 {
     if (self->unknown48b) {
@@ -1354,22 +1354,28 @@ bool FUN_0043c7b0(SimpleSoldierAi2Ext *self) /* derived name */
     if (self->motion340->holds(D_57d5158) && self->time520 >= self->time514) {
         const float time = self->time520;
         const Float4A middle = (self->foot2a0 + self->foot2b0) * 0.5f;
-        Object01345900 query;
-        query.member10.rotation0 = Float4A(self->pos.x, middle.y, self->pos.z, self->pos.w);
-        query.member10.rotation10 = middle;
-        query.unknown0 = 0x40a040;
-        query.unknown4 = 0;
-        CommandQueue05938c40 *queue = D_5938c40->queue;
-        queue->lockRead();
-        queue->query(&query);
-        queue->unlockRead();
-        if (!hitsGround(query))
-            FUN_004ae010(soldiersOf()->unknown88, middle, soldiersOf()->unknown88->unknowna8.get());
+        {
+            Float4A start;
+            start = self->pos;
+            start.y = middle.y;
+            CommandQueue05938c40 *queue = D_5938c40->queue;
+            Object01345900 query;
+            query.member10.rotation0 = start;
+            query.member10.rotation10 = middle;
+            query.unknown0 = 0x40a040;
+            query.unknown4 = 0;
+            queue->lockRead();
+            queue->query(&query);
+            queue->unlockRead();
+            if (!hitsGround(query))
+                FUN_004ae010(soldiersOf()->unknown88, middle,
+                             soldiersOf()->unknown88->unknowna8.get());
+        }
         soldiers = soldiersOf();
         const Value004aeee0 *value =
             static_cast<const Value004aeee0 *>(soldiers->unknown88->unknowna8.get());
-        const int last = soldiers->count154 > 0 ? std::min(soldiers->count154 - 1, 7) : 0;
-        const Value004aeee0::Span &span = value->spans50[last];
+        const int last = std::min(soldiers->count154 - 1, 7);
+        const Value004aeee0::Span &span = value->spans50[soldiers->count154 > 0 ? last : 0];
         self->time514 = time + (span.low + (span.high - span.low) * (rand() / (float)RAND_MAX));
     }
     return arrived;

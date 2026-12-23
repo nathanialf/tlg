@@ -104,6 +104,13 @@ class Object016aeab0 : public Object016b85e0 /* derived name */
         return held240.get();
     }
 
+    /* the way from the first node to the second, of unit length, zero where
+     * a node is missing (leaf_00822740.cpp). A function of another unit to
+     * FUN_006709d0, which the link holds in line there twice: the first
+     * node's y and z are read again (0x670aa6, 0x670ab6) after its position
+     * was copied whole (0x670a61), where one unit reads them once */
+    Float4A direction() const; /* derived name */
+
     /* the two objects put in (Object016c7948's slot 13, 0x823766 to
      * 0x8238cf: each by compare-and-swap) */
     void join(Object016aea40 *from, Object016aea40 *to) /* derived name */

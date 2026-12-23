@@ -123,7 +123,11 @@ class Object016c7948 : public Object016b85e0 /* derived name */
     const Type00503fb0 *graphType; /* derived name */
     Type00503fb0 *nodeType;        /* derived name */
     Type00503fb0 *edgeType;        /* derived name */
-    int flags;                     /* +0x250 */
+
+  public:
+    /* +0x250: registered, bit 0 "Disable" (the record before 0x826adf); an
+     * edge's slot 11 reads it (0x6709b5) */
+    int flags;
 
   protected:
     /* +0x258 and +0x270: arrays of counted references to the graph's nodes
