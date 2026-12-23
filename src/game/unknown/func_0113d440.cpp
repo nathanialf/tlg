@@ -479,17 +479,18 @@ struct Locator014310d0 { /* derived name */
  * has a joint and nothing is held, else the held object's, else no turn. A
  * function of its own, inlined: its frame's slot is held to the end of the
  * whole choice, so FUN_013ce660 is called and returned from (0x143114d)
- * where kind 2 leaves by the same call (0x143128b) */
+ * where kind 2 leaves by the same call (0x143128b). The held object is read
+ * where it is tested: with a joint and an object the first test goes to the
+ * copy past the second (0x143111b to 0x143119b) */
 static inline void heldFrame(const Locator014310d0 *self, Frame016c1128 &out) /* derived name */
 {
     const int joint = self->attachment.joint;
-    const Held014310d0 *held = self->attachment.held;
-    if (joint >= 0 && !held) {
+    if (joint >= 0 && !self->attachment.held) {
         Object013cd320 *skeleton = self->attachment.skeleton;
         skeleton->FUN_013ce2d0(&out.unknown0, joint, skeleton->poses);
         skeleton->FUN_013ce660(&out.unknown10, joint, skeleton->poses);
-    } else if (held) {
-        out = Frame016c1128(held->position, held->rotation);
+    } else if (self->attachment.held) {
+        out = Frame016c1128(self->attachment.held->position, self->attachment.held->rotation);
     } else {
         const Float4A unit(VECTOR_W);
         out.unknown0 = unit;
@@ -499,12 +500,11 @@ static inline void heldFrame(const Locator014310d0 *self, Frame016c1128 &out) /*
 
 /* derived name: the locator's pose into out (in this file for its
  * VECTOR_W, 0x5ad3520) */
-// NONMATCHING: 118/123, 462 bytes for 454 (round 2170D, three compiles; 25/126 before). The switch with kind 0
-// first gives the tests 2, 1, 0, and the unit rotation read once gives the shared store of the identity
-// (0x14311b5). Left: (1) the held frame's last store is not joined with kind 2's (0x1431230) once heldFrame's
-// slot is held over its whole body; written in the switch itself it is joined, and FUN_013ce660 at 0x143114d
-// becomes a tail call; (2) the bone's index is read after the skeleton's bones in the base (its registers at
-// 0x14311f1 to 0x143120c; seen equal in the reading build with that order), a subscript reads it first.
+// NONMATCHING: 462 bytes for 454, one instruction too many: the held frame's last store stands in its own arm
+// here and is joined with kind 2's in the base (0x1431230). Both tails are the same instruction; the join asks for
+// one of the two blocks ahead of the function's end when blocks are laid out, and the end of heldFrame's slot,
+// behind all its arms, puts the unit rotation's block there. Written in the switch itself the store is joined and
+// FUN_013ce660 at 0x143114d becomes a tail call.
 void FUN_014310d0(const Locator014310d0 *self, Frame016c1128 *out) /* derived name */
 {
     switch (self->kind) {

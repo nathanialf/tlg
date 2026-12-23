@@ -15882,7 +15882,7 @@ FUN_01329790 src/game/unknown/leaf_01329790.cpp _Z12FUN_01329790iiif
 FUN_00fa67e0 src/game/unknown/leaf_00fa67e0.cpp _Z12FUN_00fa67e0P14Object00fa67e0P14Object016d4b58
 FUN_00fa6a10 src/game/unknown/leaf_00fa6a10.cpp _Z12FUN_00fa6a10P14Object00fa6a10P14Object016d4b58
 FUN_0132b5d0 src/game/anzu/external/ps4/src/gnmx/leaf_0132a670.cpp _Z12FUN_0132b5d0P14Member01313f00jPKji
-FUN_00ee5950 src/game/sndx/leaf_00ee5950.cpp _Z12FUN_00ee5950P14Player00edd500tti
+FUN_00ee5950 src/game/sndx/leaf_00ee5950.cpp _Z12FUN_00ee5950P14Player00edd500iii
 FUN_0052c610 src/game/unknown/leaf_0052c610.cpp _Z12FUN_0052c610P13Owner0052c610RK4NameS3_
 FUN_00b45600 src/game/unknown/leaf_00b45600.cpp _Z12FUN_00b45600P14Object00b45590P14Object016b6c20
 FUN_00ed4240 src/game/sndx/leaf_00ed4240.cpp _Z12FUN_00ed4240P13Entry00ed4240ii
@@ -16006,3 +16006,4 @@ FUN_0029db90 src/game/unknown/leaf_0029db90.cpp _ZN14Object016a7be013setPathPoin
 FUN_00efb180 src/game/sndx/leaf_00efa740.cpp _Z12FUN_00efb180P14Object00efb0a0PKcPj
 FUN_00ee5650 src/game/sndx/leaf_00ee21e0.cpp _Z12FUN_00ee5650P13Track00ee5770PKh
 FUN_00ee5ae0 src/game/sndx/leaf_00ee21e0.cpp _ZL12FUN_00ee5ae0PKcz
+FUN_013cd810 src/game/unknown/leaf_013cd810.cpp _ZN14Object013cd32012FUN_013cd810EP15Context016b4560P13Owner00f707b0RK4Namei

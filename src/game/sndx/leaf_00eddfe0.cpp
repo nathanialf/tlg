@@ -6,8 +6,7 @@
  * 0xee3d68) with a context on its stack, a float and a count (the count zeroed
  * before the call): counts the object when its float at +0x3e0 is not positive
  * or is above the context's value times its float at +0x3e8 plus its float at
- * +0x3e4, and returns 0. The callback's caller and the meaning of the return
- * value are not traced. */
+ * +0x3e4, and returns 0. FUN_00edd7f0 calls it on each player a key chooses. */
 int FUN_00eddfe0(Player00edd500 *player, void *data, u32) /* derived name */
 {
     Waiting00eddfe0 *waiting = static_cast<Waiting00eddfe0 *>(data);

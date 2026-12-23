@@ -14,22 +14,24 @@ extern Type00503fb0 *D_5826740; /* derived name: Object016ce0b0's type (leaf_00a
  * `name`; null when none is or there is no node. The components are
  * scanned under the node's reader count (nextComponent: the first drop's
  * address folded, `lock dec dword [r13+0x30]`, the second's the call's,
- * `lock dec dword [r12]`) */
+ * `lock dec dword [r12]`). The scan stands inside the node's test, as
+ * FUN_0075d2f0's does: no node and the scan's end share one `return 0`
+ * (one null store, 0x75ec53, reached from 0x75eafb, 0x75eb6d and 0x75ec4d) */
 static inline Object016b9108 *findObject(Object016b85e0 *node, const Name &name) /* derived name */
 {
-    if (!node)
-        return 0;
-    unsigned next = 0;
-    for (GameObjectExt *component =
-             static_cast<GameObjectExt *>(node->nextComponent(D_581b510, next));
-         component;
-         component = static_cast<GameObjectExt *>(node->nextComponent(D_581b510, next))) {
-        if ((component->flags5c & 1) || component->unknown30 == 0 || !(component->name == name))
-            continue;
-        for (unsigned i = 0; i < component->attributes.size(); ++i) {
-            Object016b9108 *attribute = component->attributes.at(i);
-            if (::isKindOf(attribute->type, D_5826740))
-                return attribute;
+    if (node) {
+        unsigned next = 0;
+        for (GameObjectExt *component =
+                 static_cast<GameObjectExt *>(node->nextComponent(D_581b510, next));
+             component;
+             component = static_cast<GameObjectExt *>(node->nextComponent(D_581b510, next))) {
+            if ((component->flags5c & 1) || component->unknown30 == 0 || !(component->name == name))
+                continue;
+            for (unsigned i = 0; i < component->attributes.size(); ++i) {
+                Object016b9108 *attribute = component->attributes.at(i);
+                if (::isKindOf(attribute->type, D_5826740))
+                    return attribute;
+            }
         }
     }
     return 0;
@@ -41,11 +43,10 @@ static inline Object016b9108 *findObject(Object016b85e0 *node, const Name &name)
  * is stored once, the pointer then its count raised, or 0). Its two
  * callers (FUN_0073be10, FUN_007684b0) pass the node and a Name at +0x269c
  * of their object. */
-// NONMATCHING: 107/119 aligned, 436 bytes vs 419 (rounds 2348C and 2350C; the 115/126 at 419 bytes
-// of round 2118S is not reproduced by the present tree): the base keeps `this` in r14 and spills
-// the name's address (0x75eaf4), reading the name through it at each component (0x75eb8c, 0x75eb93),
-// the build spills `this`; in the objects' search the base counts in edi and finds into rdx, the
-// build counts in esi and finds into rdi
+// NONMATCHING: 112/126, 419 bytes of 419 (round 2356C): every instruction is the base's; in the
+// attributes' search (0x75eba2 to 0x75ebd3, 0x75ec69 to 0x75ec7e) the base holds the attribute in rdx,
+// the type in rsi and the counter in edi, the build the type in rdx, the counter in esi and the
+// attribute in rdi
 struct ObjectRef0075eae0 : Ref00503fb0<Object016b9108> { /* derived name */
     ObjectRef0075eae0(Object016b85e0 *node, const Name &name);
 };

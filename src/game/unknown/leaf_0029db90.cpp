@@ -43,11 +43,12 @@ static inline float pathLength(const Array01343a80<FieldVector> &points)
  * maxDistance or the path's FrontLen, the shorter one, and the point there;
  * nothing for a path no longer than one interval. No points are kept when
  * they are fewer than two or their length is not a number, else bit 0 of
- * the flags is set */
-// NONMATCHING: 266/317 aligned, 1431 bytes vs 1399 (round 2350C, p138): the base reads the path's
-// current point again at each walk (0x29d760, 0x29d8d9) through two addresses made ahead of the
-// loop (0x29d6e9, 0x29d6f1), the build carries its null test from one walk to the next (0x2c1);
-// the path is in r12 in the base and in rbx here
+ * the flags is set. The sign of the distance is taken ahead of the walk, as
+ * the row FUN_00ab8a10 takes it (0xab8b0b: the distance read before the
+ * path's +0x270) */
+// NONMATCHING: 292/309 aligned, 1415 bytes vs 1399 (round 2356C): every block and call is the base's;
+// the base forms the path's +0x278 and +0x270 ahead of the loop (0x29d6e9, 0x29d6f1) and reads through
+// them at each walk (0x29d760, 0x29d8d9), the build folds both addresses into the reads
 void Object016a7be0::samplePath(Object016ab1d8 *path)
 {
     if (floorHeightInterval >= path->FrontLen)
@@ -57,11 +58,13 @@ void Object016a7be0::samplePath(Object016ab1d8 *path)
     const float length = maxDistance < path->FrontLen ? maxDistance : path->FrontLen;
     float offset;
     for (float along = 0.0f; along < length; along += floorHeightInterval) {
+        const bool ahead = along >= 0.0f;
         PathPoint0051b980 *point = path->pointAtLength(along, offset);
-        pathPoints.push(FUN_0051e210(path, point, offset, along >= 0.0f).position());
+        pathPoints.push(FUN_0051e210(path, point, offset, ahead).position());
     }
+    const bool ahead = length >= 0.0f;
     PathPoint0051b980 *point = path->pointAtLength(length, offset);
-    pathPoints.push(FUN_0051e210(path, point, offset, length >= 0.0f).position());
+    pathPoints.push(FUN_0051e210(path, point, offset, ahead).position());
     if (pathPoints.size() < 2 || isNaN(pathLength(pathPoints)))
         pathPoints.removeAll();
     else

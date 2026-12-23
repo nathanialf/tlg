@@ -65,8 +65,6 @@ inline Float4A inverse(const Float4A &rotation) /* derived name */
  * node's rotation and the rotation at the top of its stack seen from the
  * node (the node's rotation, that rotation, the node's inverse), else the
  * point and rotation of the component at +0xc0 the same way */
-// NONMATCHING: 241 of 244 instructions: the slots of the flag's arm alone: the base has the first
-// product at -0x70 and the whole one at -0x80, here the other way round
 void Object013cd320::FUN_013cd810(Context016b4560 *context, Owner00f707b0 *owner, const Name &name,
                                   int flag)
 {
@@ -85,7 +83,11 @@ void Object013cd320::FUN_013cd810(Context016b4560 *context, Owner00f707b0 *owner
         rootFrame.unknown0 = *FUN_0134b990(&rotation, &point);
         Float4A top; /* derived name */
         top = context18->topRotation();
-        rootFrame.unknown10.xyzw = product(product(rotation, top), inverse(rotation));
+        /* derived name: the product of the two rotations. FUN_0059fa50 makes the
+         * same product and holds it (made at 0x59fc0b, read again at 0x59fdf5);
+         * the name in this function is inferred from that site */
+        const Float4A turned = product(rotation, top); /* derived name */
+        rootFrame.unknown10.xyzw = product(turned, inverse(rotation));
     } else {
         const Part013cd810 *part = static_cast<const Part013cd810 *>(componentc0);
         _mm_store_ps(&rootFrame.unknown0.x, part->point.vector());
