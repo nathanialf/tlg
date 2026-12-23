@@ -348,7 +348,7 @@ struct Object0112cbb2 {
     int unknown2c; /* +0x2c (0x112cbf4) */
 };
 
-/* derived names: the member at +0x1ac0 of Object016c1640 (0x1920 bytes),
+/* derived names: the member at +0x1ac0 of Object016c1640 (its last field read is the float at +0x1a80),
  * whose destructor FUN_0112a9b0 passes the name "BirdHead_Command" to
  * FUN_00c89a10, empties the owner's reference and then releases its
  * members: five arrays and a counted reference. Their elements and the rest
@@ -380,7 +380,9 @@ class Command016c1640 /* derived name */
     Object016cde08 *pivotSet; /* +0x28: the set in use (0x112bd86, 0x112be28) */
     u8 unknown30[0x470];
     Float4A point4a0; /* +0x4a0: the neck support looks at it with 4 in its aiStatus (0x112c779) */
-    u8 unknown4b0[0xf28];
+    u8 unknown4b0[0x210];
+    Float4A point6c0; /* +0x6c0: less the next, the way moved (0x112cd92 to 0x112cde6) */
+    u8 unknown6d0[0xd08];
     /* +0x13d8 (0x112cbb9): INFERRED the condor: a counted reference at its +0x5d8 (0x112cc01) to an object with a
      * direction at +0x2c0 (0x112cced), the condor's registered "DetailPath" and that class's BaseDir */
     Object016a8430 *condor13d8;
@@ -391,7 +393,8 @@ class Command016c1640 /* derived name */
     Array05943280<int> array14d0; /* +0x14d0: elements not traced */
     u8 unknown14e8[0x18];
     Array05943280<int> array1500; /* +0x1500: elements not traced */
-    u8 unknown1518[0x38];
+    u8 unknown1518[0x28];
+    Float4A point1540;    /* +0x1540 (0x112cdb8, 0x112cdca, 0x112cde6) */
     Float4A rotation1550; /* +0x1550: turns VECTOR_Z for the neck support (0x112c716) */
     u8 unknown1560[0x380];
     int unknown18e0; /* +0x18e0: cleared, its value kept in the next (0x112bd27 to 0x112bd33) */
@@ -399,6 +402,9 @@ class Command016c1640 /* derived name */
     Ref00503fb0<Object016b9108> ref18e8; /* +0x18e8 */
     Array05943280<int> array18f0;        /* +0x18f0: elements not traced */
     Array05943280<int> array1908;        /* +0x1908: elements not traced */
+    u8 unknown1920[0x160];
+    float
+        easedSide; /* +0x1a80: follows the condor's place across its path (0x112d56f to 0x112d579) */
 };
 
 /* derived names: the members at +0x1540 and +0x1670 of Object016c1640: a
@@ -565,7 +571,7 @@ class Object016c1640 : public Object00c1b7f0, public Object013cd320 /* derived n
     Command016c1640 command1ac0;
 
   private:
-    u8 unknown33e0[0x2c0]; /* to the registered 0x36a0 bytes ("condorA_gaze_Instance") */
+    u8 unknown3550[0x150]; /* to the registered 0x36a0 bytes ("condorA_gaze_Instance") */
 };
 
 #endif

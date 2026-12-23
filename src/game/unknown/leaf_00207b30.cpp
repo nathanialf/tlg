@@ -1,6 +1,7 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_array01343a80.h"
 #include "tlg_game_heaparray0029ce80.h"
+#include "tlg_game_heaps057c9f40.h"
 #include "tlg_game_node.h"
 
 /* derived names: a counted object (its +0x10 a pointer, 0x207608) with three
@@ -12,10 +13,6 @@ struct Object00207b30 : Counted00c14bc0 { /* derived name */
     HeapArray0029ce80<void *> array118; /* +0x118 */
     HeapArray0029ce80<void *> array130; /* +0x130 */
 };
-
-/* derived name: the heap the objects' arrays are put on (FUN_001bd010 sets
- * the reference by exchange, 0x1bde9a) */
-extern Ref00503fb0<Owner05943280> D_57c9f48;
 
 /* the objects entered (the block at 0x57c9f88, the count and the capacity at
  * 0x57c9f90, the lock at 0x57c9f9c): the file's own array, as D_57c9f58 of

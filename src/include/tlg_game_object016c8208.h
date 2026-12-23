@@ -341,7 +341,9 @@ class Object016c8208 : public Object016b9108 /* derived name */
     virtual void slot6();             /* derived name; 0xd6a950 */
     virtual void slot7();             /* derived name; not traced */
     virtual void slot8();             /* derived name; not traced */
-    virtual void slot9();             /* derived name; 0x13b3a90 */
+    /* slot 9 (0x13b3a90): the count at +0x128; FUN_001bd010 makes a heap for
+     * each (0x1be011), FUN_00208ba0 does not read it (0x208be8) */
+    virtual unsigned slot9(); /* derived name */
     /* slot 10 (0xd6a930): the calling thread's thread-local int at
      * 0x16dc0b0 (FUN_00b34440 indexes with it) */
     virtual int slot10();  /* derived name */

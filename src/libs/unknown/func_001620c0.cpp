@@ -3,14 +3,6 @@
 
 #include "tlg_lib_unknown.h"
 
-// NONMATCHING: 116 of 120, one pair in the join after the second tolerance:
-// the base loads the cache after the tolerances' minimum (`vpshufd; vminps;
-// spill; mov r14, [r12+0xa8]`), this compile before it. Measured with the
-// debug llc (-debug-only=pre-RA-sched): at step 13 of that block both the
-// minimum (VMINPSrr) and the cache's load (MOV64rm, ORD 69) are available
-// and list-ilp takes the minimum first, so the load ends above it. The
-// statements' order, the tolerances' and the overlap test's places, and the
-// flags read in each branch all compile the same (NOTES, round 74B).
 void Modifier16a5020::FUN_001620c0(CommandOwner00171180 *context,
                                    const ModifierSharedData *sharedData, const hknpCdBody *cdBodyA,
                                    const hknpCdBody *cdBodyB, hknpManifold *manifold) const
@@ -22,7 +14,7 @@ void Modifier16a5020::FUN_001620c0(CommandOwner00171180 *context,
         const Vec4 toleranceB = _mm_set1_ps(cdBodyB->material->triggerManifoldTolerance.getReal());
         const Vec4 tolerance = _mm_min_ps(toleranceA, toleranceB);
         const Vec4 minDistance = _mm_broadcast_ss(&manifold->minDistance);
-        if (!(_mm_cvtss_f32(minDistance) >= 0.0f)) {
+        if (_mm_ucomilt_ss(minDistance, _mm_setzero_ps())) {
             /* The shapes overlap: the trigger entered, its event posted
              * once. */
             cache = manifold->collisionCache;

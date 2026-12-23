@@ -22,11 +22,10 @@ static inline u32 scaleExponent(u32 bits, int shift) /* derived name */
     return (bits & 0x807fffff) | moved;
 }
 
-/* derived name: a float rounded to the nearest unsigned value of `bits`
- * bits */
-static inline u32 roundToBits(float value, u8 bits) /* derived name */
+/* derived name: a float rounded to the nearest whole value from 0 to
+ * `limit` */
+static inline u32 roundToLimit(int limit, float value) /* derived name */
 {
-    const int limit = (1ull << bits) - 1;
     return clamp((int)floor(value + 0.5), 0, limit);
 }
 
@@ -36,7 +35,6 @@ static inline u32 roundToBits(float value, u8 bits) /* derived name */
  * their width less one less the largest of their exponents, rounded and
  * limited to their width; the largest exponent, limited to the fourth
  * width's range and biased, is the fourth value */
-// NONMATCHING: 123/196 at 697 of 697 bytes, every instruction the base's with registers masked but the place of two moves that follow the registers. LEFT, registers only: 127 less the largest exponent in r11d (the base r12d) and the second lane in r12d (r11d); 0 in r14d and -1 in r15d (swapped in the base); the three widths' limits in ebx, r12d, eax (edx, ebx, r11d); the fourth value in edx (eax).
 void FUN_013292d0(const Format01327490 *__restrict format, u32 *__restrict out, const float *in,
                   u32 swizzle)
 {
@@ -58,9 +56,9 @@ void FUN_013292d0(const Format01327490 *__restrict format, u32 *__restrict out, 
                            scaleExponent(raw[1], format->bits[1] + shift - 1),
                            scaleExponent(raw[2], format->bits[2] + shift - 1)};
     const float *mantissas = reinterpret_cast<const float *>(scaled);
-    packed[0] = roundToBits(mantissas[0], format->bits[0]);
-    packed[1] = roundToBits(mantissas[1], format->bits[1]);
-    packed[2] = roundToBits(mantissas[2], format->bits[2]);
+    packed[0] = roundToLimit((1ull << format->bits[0]) - 1, mantissas[0]);
+    packed[1] = roundToLimit((1ull << format->bits[1]) - 1, mantissas[1]);
+    packed[2] = roundToLimit((1ull << format->bits[2]) - 1, mantissas[2]);
     const int bias = (1ull << (format->bits[3] - 1)) - 1;
     packed[3] = clamp(exponent, -bias, bias + 1) + bias;
     out[0] = 0;

@@ -4,6 +4,7 @@
 #include "tlg_game_command003e4440.h"
 #include "tlg_game_debuggeometries057c9c60.h"
 #include "tlg_game_float2.h"
+#include "tlg_game_heaps057c9f40.h"
 #include "tlg_game_links00c63970.h"
 #include "tlg_game_name.h"
 #include "tlg_game_object01388080.h"
@@ -12,7 +13,9 @@
 #include "tlg_game_object016b9108.h"
 #include "tlg_game_object016bdb18.h"
 #include "tlg_game_object016c7020.h"
+#include "tlg_game_object016c8208.h"
 #include "tlg_game_record002033c0.h"
+#include "tlg_game_string01331840.h"
 #include "tlg_libc.h"
 
 /* derived names: the creator, the deleter and the script function of the
@@ -118,10 +121,10 @@ inline void registerDebugGeometry() /* derived name */
  * (377 names of fields made in line, 126 calls of FUN_00c87e30, the last at
  * 0x1db843); it answers 1 (0x1db889). Its one argument goes to the manager.
  * Nothing calls it directly */
-// NONMATCHING: a draft from the head: 0x1bd010 to 0x1bdca6, 3,222 bytes of 125,078; 629 of the base's 651
-// instructions there aligned (registers masked, round 2354E). Left there: the frame's size, the argument kept in it
-// (0x1bd02b), what is spilled, and addresses the linker makes. Next: 0x1bdca6, a global tested, an object of 40
-// bytes made when it is empty
+// NONMATCHING: a draft from the head: 0x1bd010 to 0x1be190, 4,480 bytes of 125,078; 899 of the base's 932
+// instructions there aligned (registers masked, round 2358E). Left there: the frame's size, the argument kept in it
+// (0x1bd02b), what is spilled, a count read through its kept address (0x1be0f2), and addresses the linker makes.
+// Next: 0x1be190, FUN_00a1d2d0 called, then the thread's heap and the global at 0x57c9388 tested (0x1be1e5)
 int FUN_001bd010(void *argument) /* derived name */
 {
     /* read once for both words (0x1bd05a). They are untyped in its class:
@@ -158,5 +161,22 @@ int FUN_001bd010(void *argument) /* derived name */
      * (0x1bdbb5, 0x1bdca1) */
     D_5827650.set(FUN_00c63220(128));
     FUN_00c633b0(D_5938c40->links, D_59396fc, Name(), D_5827650);
+
+    /* the heaps of the mesh sections (0x1bdca6) */
+    if (!D_57c9f40.get()) {
+        D_57c9f40.set(new Object016b8c00("mesh_section"));
+        D_57c9f20.set(new Object016b8c00("mesh_section_before"));
+        D_57c9f48.set(new Object016b8c00("mesh_section_after"));
+        D_57c9f50.set(new Object016b8c00("mesh_section_nearest"));
+    }
+
+    /* a heap of 1 MiB for each job that can work on them at once (0x1be004).
+     * The count is unsigned: it is asked for zero alone (0x1be019) */
+    const unsigned jobs = D_5989c08->slot9();
+    for (unsigned i = 0; i < jobs; ++i) {
+        Object016b8bb0 *heap = new Object016b8bb0(String01331840("mesh_section_job_%0d", i).text);
+        FUN_00c9e680(heap, D_57c9f40.get()->slot4(0x100000, 0x20, 1), 0x100000);
+        FUN_0020d3d0(Ref00503fb0<Object016b8bb0>(heap));
+    }
     return 1;
 }

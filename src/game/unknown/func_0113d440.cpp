@@ -166,9 +166,30 @@ static inline Object016b9108 *copyOf(Object016b9108 *source)
     return 0;
 }
 
-/* derived name: a point moved onto the plane through an origin with a normal (leaf_0101e3a0.cpp has the same body for
- * its own file); not written. The six floats are what the base's call passes (0x112ce42 to 0x112ceb2) */
-void FUN_0113e1a0(Float4 *point, float nx, float ny, float nz, float ox, float oy, float oz);
+/* derived names: a point moved onto a plane given by its normal and a point of it, along the normal made unit length;
+ * nothing is done for a normal whose three components are all under 1e-10 in size. Local to this file (the base holds one
+ * copy per file that uses it: FUN_010c37e0, FUN_00fbd2c0, FUN_012cf650, FUN_0124b740), the normal and the plane's point by
+ * reference: the link passes their lanes in xmm0 to xmm5. Never inlined (D106): every call site a call (0x112cefa,
+ * 0x112d115, 0x112d31d, two more in FUN_011331c0), no copy of the body in line in the base; without the mark the three
+ * written here are taken in line. */
+static NOINLINE void FUN_0113e1a0(Float4 *point, const Float4A &normal,
+                                  const Float4A &origin) /* derived name */
+{
+    if (fabsf(normal.x) < 1e-10f && fabsf(normal.y) < 1e-10f && fabsf(normal.z) < 1e-10f)
+        return;
+    const float scale =
+        1.0f / sqrtf(normal.x * normal.x + normal.y * normal.y + normal.z * normal.z);
+    const float x = normal.x * scale;
+    const float y = normal.y * scale;
+    const float z = normal.z * scale;
+    const float d = -(point->x * x + point->y * y + point->z * z);
+    const float distance = (x * origin.x + y * origin.y + z * origin.z) + d;
+    const Float4 move(distance * x, distance * y, distance * z, 0.0f);
+    *point = Float4(point->x + move.x, point->y + move.y, point->z + move.z, point->w);
+}
+
+void FUN_0113d640(float *value, float target, float speed, float step,
+                  float threshold); /* derived name */
 
 /* derived name: the path the condor follows, as a reference of the caller's own: taken for a test and dropped
  * (0x112cc35 to 0x112ccb3), then taken again for its direction (0x112ccd0 to 0x112cd8d) */
@@ -181,12 +202,12 @@ static inline Ref00503fb0<Object016ab1d8> detailPathOf(const Object016a8430 &con
  * anew; the pivot set asked for is taken (the one at +0x2e8 once, else the one at +0x2e0, else the first), and the set
  * at +0x2d8, a copy of it when there is none, moves towards it by pivotSetInterp. */
 // In this file for the vector constants it reads (0x5ad3520 to 0x5ad3580: 0x112c6ed, 0x112c754, 0x112c7ab, 0x112c830).
-// NONMATCHING: 5,851 bytes of 29,922, 678 of 5,346 instructions aligned: the first parts alone, 0x112bcd0 to 0x112cefa,
-// but for the two products kept at 0x112cbde and 0x112cbe6 and the three differences from 0x112cd92 to 0x112cdf0, whose
-// users are not written; the rest is not written. Open in them: the loop over the pivots' lists is unrolled by five
-// here and stands in the base (its inner body 0x112bfe1 to 0x112c13a), the order of the interpolation's loads
-// (0x112bfed), the way of a released object, which joins the flag's one test in the base (0x112cc2b to 0x112ccb3) and
-// has a test of its own here, and the position, one load of 16 bytes in the base (0x112ce61) and four here.
+// NONMATCHING: 7,799 bytes of 29,922, 930 of 5,346 instructions aligned: the first parts alone, 0x112bcd0 to 0x112d579,
+// but for the two products kept at 0x112cbde and 0x112cbe6, whose first use is at 0x112d888; the rest is not written.
+// Open in them: the loop over the pivots' lists is unrolled by five here and stands in the base (its inner body 0x112bfe1
+// to 0x112c13a), the order of the interpolation's loads (0x112bfed), the way of a released object, which joins the flag's
+// one test in the base (0x112cc2b to 0x112ccb3) and has a test of its own here, and FUN_0113d640, a call in the base
+// (0x112d579) and taken in line here.
 void Command016c1640::FUN_0112bcd0(float step)
 {
     Object016c1640 *const gaze = owner;
@@ -320,22 +341,47 @@ void Command016c1640::FUN_0112bcd0(float step)
     }
 
     FUN_011331c0();
+    float across = 1.0f; /* derived name (0x112bd01; 0x112d4f7, 0x112d534, 0x112d546) */
     if (condor13d8 && gaze->unknown460->unknown2c && condor13d8->part5d8.get()) {
         /* INFERRED as a local: read once behind the null test and ahead of the raise (0x112cc18), kept over the raise
          * and the release, tested behind them (0x112ccb3) */
         const bool hidden = unknown18e0 & 1;
         if (detailPathOf(*condor13d8).get() && !hidden) {
             const Float4A direction = detailPathOf(*condor13d8).get()->BaseDir;
-            const Float4A side = axisX(rotation1550);
+            const Float4A moved(point6c0.x - point1540.x, point6c0.y - point1540.y,
+                                point6c0.z - point1540.z, 0.0f);
+            Float4A side = axisX(rotation1550);
             const Float4A up = axisY(rotation1550);
-            const Float4Data position = unknown18->position20;
+            const Float4A position = unknown18->position20;
+
+            /* three points about the position, each put on the plane through it across `up`, and the ways to them:
+             * along the path, along the way moved, to the side (0x112ce61 to 0x112d4de) */
             Float4 ahead(position.x + direction.x, position.y + direction.y,
                          position.z + direction.z, position.w);
-            FUN_0113e1a0(&ahead, up.x, up.y, up.z, position.x, position.y, position.z);
-            /* not written: the way from the position to `ahead`, normalized, with `side` where it is too short
-             * (0x112ceff to 0x112d03d), and on */
+            FUN_0113e1a0(&ahead, up, position);
+            const Float4A pathWay = normalizedOr(
+                Float4A(ahead.x - position.x, ahead.y - position.y, ahead.z - position.z, ahead.w),
+                side);
+            Float4 next(position.x + moved.x, position.y + moved.y, position.z + moved.z,
+                        position.w);
+            FUN_0113e1a0(&next, up, position);
+            const Float4A movedWay = normalizedOr(
+                Float4A(next.x - position.x, next.y - position.y, next.z - position.z, next.w),
+                side);
+            Float4 beside(position.x + side.x, position.y + side.y, position.z + side.z,
+                          position.w);
+            FUN_0113e1a0(&beside, up, position);
+            side = normalizedOr(Float4A(beside.x - position.x, beside.y - position.y,
+                                        beside.z - position.z, beside.w),
+                                side);
+            if (pathWay.x * movedWay.x + pathWay.y * movedWay.y + pathWay.z * movedWay.z > 0.0f)
+                across = 1.0f;
+            else
+                across =
+                    clampUnit013d43c0(side.x * pathWay.x + side.y * pathWay.y + side.z * pathWay.z);
         }
     }
+    FUN_0113d640(&easedSide, across, 5.0f, timeStep, 1e-10f);
 }
 
 /* derived name: a value clamped to [low, high] */

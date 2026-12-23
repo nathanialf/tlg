@@ -75,6 +75,16 @@ class Object016a7be0 : public Object01343880 /* derived name */
     void setPathPoints(const Array01343a80<FieldVector> &points); /* derived name; FUN_0029db90 */
     void samplePath(Object016ab1d8 *path);                        /* derived name; FUN_0029d610 */
 
+    /* along basePath: the point and the direction a length from its start (0
+     * for none), and how far along it the point nearest to another lies
+     * (leaf_0029dd30.cpp) */
+    void pathPointAt(Float4A &point, float along) const;           /* derived name; FUN_0029dd30 */
+    int pathDirectionAt(Float4A &direction, float along) const;    /* derived name; FUN_0029e080 */
+    void pathDistanceTo(const Float4A &point, float &along) const; /* derived name; FUN_0029deb0 */
+
+    /* the point halfway between the two margins (leaf_0029e4a0.cpp) */
+    void middleAt(Float4A &point, float along) const; /* derived name; FUN_0029e630 */
+
     Name assetName; /* +0x34: "assetName" */
 
   private:
@@ -110,17 +120,23 @@ class Object016a7be0 : public Object01343880 /* derived name */
     int isReady; /* +0x110: FUN_002a1b60 answers nothing while it is 0 */
 
   private:
-    HeapArray0029ce80<Vec4> basePath; /* +0x118 */
+    /* +0x118: registered as vectors (kind 7); four named lanes, not an
+     * array: a point of it in a function's frame stands below the guarded
+     * objects (0x29e66b, 0x29e681), its w moved as an int (0x29e0b9) */
+    HeapArray0029ce80<Float4A> basePath;
     /* +0x130, not registered: the points of a path (16 bytes each, copied
      * whole, 0x29d8bb), written by FUN_0029db90 and FUN_0029d610 */
-    Array01343a80<FieldVector> pathPoints;    /* derived name */
-    HeapArray0029ce80<u32> floorHeights;      /* +0x148 */
-    HeapArray0029ce80<u32> validFloorHeights; /* +0x160 */
-    HeapArray0029ce80<u32> ceilHeights;       /* +0x178 */
-    HeapArray0029ce80<u32> rightMargins;      /* +0x190 */
-    HeapArray0029ce80<u32> leftMargins;       /* +0x1a8 */
+    Array01343a80<FieldVector> pathPoints; /* derived name */
+    /* registered as floats (kind 4), as widths and gearLimits are */
+    HeapArray0029ce80<float> floorHeights;      /* +0x148 */
+    HeapArray0029ce80<float> validFloorHeights; /* +0x160 */
+    HeapArray0029ce80<float> ceilHeights;       /* +0x178 */
 
   public:
+    /* one level per step of widthInterval, read by FUN_0029e630 */
+    HeapArray0029ce80<float> rightMargins; /* +0x190 */
+    HeapArray0029ce80<float> leftMargins;  /* +0x1a8 */
+
     /* +0x1c0 and +0x1d8: two tracks of levels, one per step (FUN_002a2030,
      * FUN_002a1b60); indexed through at(int) under an unsigned counter
      * (`movsxd` at 0x2a21c0 and 0x2a1d6e) */
