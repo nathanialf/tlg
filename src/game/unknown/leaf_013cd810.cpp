@@ -50,17 +50,10 @@ static void bindContext(Object013cd320 *self) /* derived name */
     self->count10 = context->transforms[context->transformTop]->unknown0;
 }
 
-/* derived names: the product of two rotations, the inverse of one, and a
- * point turned by one, each returned (temporaries of the statement: each in
- * a frame slot of its own, -0x40 to -0xc0) */
+/* derived name: the inverse of a rotation, returned */
 inline Float4A inverse(const Float4A &rotation) /* derived name */
 {
     return Float4A(-rotation.x, -rotation.y, -rotation.z, rotation.w);
-}
-
-inline Float4A turned(const Float4A &rotation, Float4A point) /* derived name */
-{
-    return *FUN_0134b990(&rotation, &point);
 }
 
 /* derived names: the object set up for a pass of the context: the context,
@@ -72,12 +65,8 @@ inline Float4A turned(const Float4A &rotation, Float4A point) /* derived name */
  * node's rotation and the rotation at the top of its stack seen from the
  * node (the node's rotation, that rotation, the node's inverse), else the
  * point and rotation of the component at +0xc0 the same way */
-// NONMATCHING: 160/253 in a probe with func_00503fb0 + func_00c14bc0 (equal through the node's
-// rotation, copied by assignment: Float4A's implicit copy assignment is one aligned vector move, its
-// copy constructor four dwords; round 1405S): the base then loads the w axis (a constant-pool vector)
-// before the stack's top test and selects the top's vector (one unaligned move) over it, the flag's
-// arm laid out first; here the select is of four dwords and the else arm comes first. The top's
-// copy into the select as a whole object (an assignment over the w axis) is the lead.
+// NONMATCHING: 241 of 244 instructions: the slots of the flag's arm alone: the base has the first
+// product at -0x70 and the whole one at -0x80, here the other way round
 void Object013cd320::FUN_013cd810(Context016b4560 *context, Owner00f707b0 *owner, const Name &name,
                                   int flag)
 {
@@ -91,18 +80,15 @@ void Object013cd320::FUN_013cd810(Context016b4560 *context, Owner00f707b0 *owner
     Float4A rotation;
     rotation = context18->node->rotation.xyzw;
     if (flag) {
-        _mm_store_ps(&rootFrame.unknown0.x,
-                     turned(rotation, context18->vectorTop >= 0
-                                          ? context18->vectors[context18->vectorTop]
-                                          : Float4A(0.0f, 0.0f, 0.0f, 1.0f))
-                         .vector());
-        _mm_store_ps(
-            &rootFrame.unknown10.xyzw.x,
-            product(product(rotation, context18->topRotation()), inverse(rotation)).vector());
+        Float4A point;
+        point = context18->topVector();
+        rootFrame.unknown0 = *FUN_0134b990(&rotation, &point);
+        Float4A top; /* derived name */
+        top = context18->topRotation();
+        rootFrame.unknown10.xyzw = product(product(rotation, top), inverse(rotation));
     } else {
         const Part013cd810 *part = static_cast<const Part013cd810 *>(componentc0);
         _mm_store_ps(&rootFrame.unknown0.x, part->point.vector());
-        _mm_store_ps(&rootFrame.unknown10.xyzw.x,
-                     product(product(rotation, part->rotation), inverse(rotation)).vector());
+        rootFrame.unknown10.xyzw = product(product(rotation, part->rotation), inverse(rotation));
     }
 }

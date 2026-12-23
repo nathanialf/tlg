@@ -98,6 +98,16 @@ struct Stacks00c09610 {
         return vector;
     }
 
+    /* derived name: the vector at the top, the origin when there is none, read
+     * as topRotation() reads its own (`vmovups` at 0x13cdab0 in FUN_013cd810
+     * and at 0x59fbe1 in FUN_0059fa50) */
+    Float4A topVector() const
+    {
+        if (vectorTop < 0)
+            return Float4A(0.0f, 0.0f, 0.0f, 1.0f);
+        return static_cast<const Float4Data &>(vectors[vectorTop]);
+    }
+
     void pushVector(const Float4A &vector)
     {
         if (vectorTop < DEPTH - 1)
