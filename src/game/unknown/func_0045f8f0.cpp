@@ -764,7 +764,7 @@ static inline bool stands(SimpleSoldierAi2Ext *self, const Float4A &pos,
 // NONMATCHING: about the base's 15943 bytes, the whole text; its frame, and its parts up to the
 // inner loop, the fall, the way back and the hit but for these, in the function's order: the inner
 // loops' far way (0x43ce32; at 0x43cff2 the base carries the infinity and the flag through the
-// merge); the lean's zeros (0x43daee); the second list's tests (0x43e221); guarded (0x43e889).
+// merge); the second list's tests (0x43e221); guarded (0x43e889).
 bool FUN_0043c7b0(SimpleSoldierAi2Ext *self) /* derived name */
 {
     if (self->unknown48b) {
@@ -912,15 +912,18 @@ bool FUN_0043c7b0(SimpleSoldierAi2Ext *self) /* derived name */
     } else if (part->unknown68 != 0) {
         look = &part->look70;
     } else if (const SoldierTargetInfo *held = self->held9a8.get()) {
-        const int kind = targetKind(held);
-        if (kind == 1) {
+        switch (targetKind(held)) {
+        case 1:
             look = &self->part388->unknown0;
-        } else if (kind == 11) {
+            break;
+        case 11: {
             const SoldierTarget *target = held->soldierTarget.get();
             const Object016b85e0 *child = target->entity.get()->parent;
             look = child ? &child->unknown120 : &held->worldPosition();
             self->unknown54b = true;
-        } else {
+            break;
+        }
+        default:
             if (self->history.size() >= 2) {
                 /* the point 4 back on its way over its last points */
                 const int count = self->history.size();
@@ -954,12 +957,12 @@ bool FUN_0043c7b0(SimpleSoldierAi2Ext *self) /* derived name */
                     }
                 }
             }
-            if (targetKind(held) == 0 && !(held->recognitionFlags & 0x80) &&
-                isA(held->soldierTarget.get(), D_57d84e0))
-                look =
-                    &static_cast<const SoldierTargetPlayer *>(held->soldierTarget.get())->unknown60;
-            else
-                look = &held->worldPosition();
+            look = targetKind(held) == 0 && !(held->recognitionFlags & 0x80) &&
+                           isA(held->soldierTarget.get(), D_57d84e0)
+                       ? &static_cast<const SoldierTargetPlayer *>(held->soldierTarget.get())
+                              ->unknown60
+                       : &held->worldPosition();
+            break;
         }
     } else if (self->modes->mode && self->modes->mode->kind == 9) {
         look = &self->position;
@@ -990,40 +993,40 @@ bool FUN_0043c7b0(SimpleSoldierAi2Ext *self) /* derived name */
     }
     if (self->hitSide != -1 && self->leanSide != self->hitSide) {
         self->leanSide = self->hitSide;
-        self->lean[0] = 0.0f;
-        self->lean[1] = 0.0f;
-        self->lean[2] = 0.0f;
+        self->leanSmall = 0.0f;
+        self->leanMiddle = 0.0f;
+        self->leanLarge = 0.0f;
     }
     if (self->leanSide != -1 && (self->unknowna70 == 1 || motion->holds(D_57d5294))) {
         switch (self->leanSide) {
         case 0:
-            leanWeight(self->lean[0], motion->slope1d0 < 7.0f);
-            leanWeight(self->lean[1], motion->slope1d0 < 14.0f);
-            leanWeight(self->lean[2], motion->slope1d0 < 25.0f);
+            leanWeight(self->leanSmall, motion->slope1d0 < 7.0f);
+            leanWeight(self->leanMiddle, motion->slope1d0 < 14.0f);
+            leanWeight(self->leanLarge, motion->slope1d0 < 25.0f);
             break;
         case 1:
-            leanWeight(self->lean[0], motion->slope1d4 > -7.0f);
-            leanWeight(self->lean[1], motion->slope1d4 > -14.0f);
-            leanWeight(self->lean[2], motion->slope1d4 > -25.0f);
+            leanWeight(self->leanSmall, motion->slope1d4 > -7.0f);
+            leanWeight(self->leanMiddle, motion->slope1d4 > -14.0f);
+            leanWeight(self->leanLarge, motion->slope1d4 > -25.0f);
             break;
         case 2:
-            leanWeight(self->lean[0], motion->slope1d4 < 7.0f);
-            leanWeight(self->lean[1], motion->slope1d4 < 14.0f);
-            leanWeight(self->lean[2], motion->slope1d4 < 25.0f);
+            leanWeight(self->leanSmall, motion->slope1d4 < 7.0f);
+            leanWeight(self->leanMiddle, motion->slope1d4 < 14.0f);
+            leanWeight(self->leanLarge, motion->slope1d4 < 25.0f);
             break;
         case 3:
-            leanWeight(self->lean[0], motion->slope1d0 > -7.0f);
-            leanWeight(self->lean[1], motion->slope1d0 > -14.0f);
-            leanWeight(self->lean[2], motion->slope1d0 > -25.0f);
+            leanWeight(self->leanSmall, motion->slope1d0 > -7.0f);
+            leanWeight(self->leanMiddle, motion->slope1d0 > -14.0f);
+            leanWeight(self->leanLarge, motion->slope1d0 > -25.0f);
             break;
         }
     }
     if (self->node) {
         if (Object016a9b50 *component =
                 static_cast<Object016a9b50 *>(self->node->component(D_57d5968))) {
-            component->lean[0] = self->lean[0];
-            component->lean[1] = self->lean[1];
-            component->lean[2] = self->lean[2];
+            component->lean[0] = self->leanSmall;
+            component->lean[1] = self->leanMiddle;
+            component->lean[2] = self->leanLarge;
         }
     }
 
@@ -1037,9 +1040,9 @@ bool FUN_0043c7b0(SimpleSoldierAi2Ext *self) /* derived name */
             self->askedSide = -1;
             self->askedSecondSide = -1;
             self->leanSide = -1;
-            self->lean[0] = 0.0f;
-            self->lean[1] = 0.0f;
-            self->lean[2] = 0.0f;
+            self->leanSmall = 0.0f;
+            self->leanMiddle = 0.0f;
+            self->leanLarge = 0.0f;
             self->unknowna70 = 0;
         }
         if (!(motion->hitKind == D_57d5298)) {
@@ -1171,7 +1174,7 @@ bool FUN_0043c7b0(SimpleSoldierAi2Ext *self) /* derived name */
                                         self->targetInfo->target40->activeTarget())
                                             ->names4f0.indexOf(D_57d85a0) >= 0))
                         strength = 0;
-                    else if (strength >= 3 && self->lean[0] < 100.0f)
+                    else if (strength >= 3 && self->leanSmall < 100.0f)
                         strength = 2;
                 }
                 motion = self->motion340;

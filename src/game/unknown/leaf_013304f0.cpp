@@ -10,11 +10,11 @@
  * key halves the angle between the two stretches that meet there (at an end of the path it
  * mirrors the other one's), or, where the curve is 1 or more away, 1 from the line towards it.
  * The up vector goes from the first key's to the last one's over the whole path. */
-// NONMATCHING: 2381 bytes for 2375, 9/514 in place (round 2330F; 387 of 512 in common with registers and frame offsets
-// masked). The first tangent stays in its slot to the call as in the base. Left: the base reads and restores its y and z
-// through addresses joined at 0x1330b32 (0x1330abc, 0x1330b2a), here the slot's own; and with a stretch before this one the
-// last arm's test asks i + 1 a second time, where the base jumps from 0x1330a0f to 0x1330b22: its test is taken apart by the
-// compiler after value numbering has split the edge to the join.
+// NONMATCHING: 2367 bytes for 2375, 17/514 in place (round 2332F; 403 of 512 in common with registers and frame
+// offsets masked). The join of the end arms is the base's block for block and the limit its products. Left: the first
+// tangent's y and z are copied whole and put back through joined addresses in the base (0x1330b3b, 0x1330b3d,
+// 0x1330c9b, 0x1330c9d), here by the slot's own: this compiler holds the slot as four 32-bit integers (INFERRED: the
+// base as floats). Both arms at the ends and the loads at 0x13306be to 0x1330703 are not in the base's order yet.
 void FUN_013304f0(const Path01405660 *path, Key013304f0 *key, float time,
                   int smooth) /* derived name */
 {

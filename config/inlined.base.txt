@@ -36,3 +36,5 @@ _ZN21CommandBuffer01496a8010setScissorEjjjj
 _Z12findObjectOfRK4NamePK12Type00503fb0RPv
 # A curve's two tangents at a key, inlined in FUN_013304f0 (0x13306a5 to 0x1330ca8); the class and the name are inferred:
 _ZN13Curve00517a508tangentsEPK11Key013304f0iiffR6Float4S4_
+# Both tangents scaled and held to the limit, inlined in FUN_013304f0 (0x1330b36 to 0x1330c86); the member is inferred:
+_ZN13Curve00517a5013scaleTangentsER6Float4S1_ff

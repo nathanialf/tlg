@@ -412,11 +412,15 @@ struct SimpleSoldierAi2Ext : Object01343880 {
     int askedSide;       /* +0xa54 */
     int askedSecondSide; /* +0xa58 */
     u8 unknowna5c[0x4];
-    int leanSide;   /* +0xa60 */
-    float lean[3];  /* +0xa64 */
-    int unknowna70; /* +0xa70 */
-    int unknowna74; /* +0xa74 */
-    Name namea78;   /* +0xa78 */
+    int leanSide; /* +0xa60 */
+    /* the weights of the slope limits 7, 14 and 25 (0x43db97 on): three members, not an array
+     * (0x43daee, 0x43daf8: zeroed as one dword, then one qword). Field names derived */
+    float leanSmall;  /* +0xa64 */
+    float leanMiddle; /* +0xa68 */
+    float leanLarge;  /* +0xa6c */
+    int unknowna70;   /* +0xa70 */
+    int unknowna74;   /* +0xa74 */
+    Name namea78;     /* +0xa78 */
     u8 unknowna7c[0x4];
     float timea80; /* +0xa80 */
     u8 unknowna84[0x2e4];

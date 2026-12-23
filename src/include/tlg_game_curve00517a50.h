@@ -51,21 +51,21 @@ static inline Float4A tangentBetween(const Float4A &neighbour, const Float4A &di
     return sum * length * unitScale(lengthSquared(sum));
 }
 
-/* derived name: a tangent made no longer than the limit (0x1330bab, 0x1330c15) */
+/* derived name: a tangent made no longer than the limit (0x1330bab, 0x1330c15); the three lanes are each multiplied by
+ * the limit and then by the scale, and read ahead of the first store (0x1330bd7 to 0x1330c10): one vector expression */
 static inline void limitLength(Float4 &tangent, float limit)
 {
     const float squared = lengthSquared(tangent);
     if (squared > limit * limit) {
         const float scale = 1.0f / sqrtf(squared);
-        tangent.x = tangent.x * limit * scale;
-        tangent.y = tangent.y * limit * scale;
-        tangent.z = tangent.z * limit * scale;
+        tangent = tangent * limit * scale;
     }
 }
 
 /* derived names: the point at `t` of the cubic Bezier curve from `from` to `to` whose inner control
  * points are a third of each end's tangent away (the first tangent added at `from`, the second taken
- * off at `to`), and the curve's derivative there; each sum's w is `from`'s (0x517a60, 0x517bac).
+ * off at `to`), and the curve's derivative there; each sum's w is `from`'s (0x517a60, 0x517bac). Both
+ * sums name the ends first and the inner points after them, the order of the parameters.
  * A member written in its class's body and without the word `inline` (INFERRED): the base's callers hand
  * on the three lanes read of each tangent in registers (0x517a6d to 0x517a8f; 0x1330cac to 0x1330cdf,
  * 0x14057de to 0x1405816) from vectors they hold whole, which this compiler does for a function local at
@@ -73,14 +73,6 @@ static inline void limitLength(Float4 &tangent, float limit)
  * its name are not shown by the base. */
 struct Curve00517a50 { /* derived name */
 
-    // NONMATCHING: 461 bytes for 489, 2/104 (rounds 2316F to 2324F): every value, the operand sides and the order of the sums
-    // are the base's; the allocation is not: the base copies t to xmm9 (0x517a58) and spills five values (toTangent's x and y
-    // scaled at 0x517a85 and 0x517a98, two sums' terms, the second control point's x), this build two. The allocator takes a
-    // range longer than 32 instructions first (RegAllocGreedy.cpp:544). Other texts measured: the control points stated ahead
-    // of t2: 484 bytes, 6/104, the base's five spills, t2 and t3 in low registers; the same with each point copied whole and
-    // moved by lanes: 483, 4/104, the product left of from in each sum, which the base has on the right (0x517a93); all
-    // seven weights ahead of both sums: 479, 7/104; the weights written inside the sums: 466, 1/104; the point by lanes, as
-    // cubicPoint() of leaf_00517c40.cpp: 436, 2/104, and the callers' unit takes it in line, where the base calls it.
     static void FUN_00517a50(Float4 *point, Float4 *tangent, const Float4A &from, const Float4A &to,
                              const Float4 &fromTangent, const Float4 &toTangent,
                              float t) /* derived name */
@@ -93,18 +85,40 @@ struct Curve00517a50 { /* derived name */
         const float b0 = -t3 + 3.0f * t2 - 3.0f * t + 1.0f;
         const float b1 = 3.0f * t3 - 6.0f * t2 + 3.0f * t;
         const float b2 = -3.0f * t3 + 3.0f * t2;
-        *point = from * b0 + first * b1 + second * b2 + to * t3;
+        *point = from * b0 + to * t3 + first * b1 + second * b2;
 
         const float d0 = -3.0f * t2 + 6.0f * t - 3.0f;
         const float d1 = 9.0f * t2 - 12.0f * t + 3.0f;
         const float d2 = -9.0f * t2 + 6.0f * t;
         const float d3 = 3.0f * t2;
-        *tangent = from * d0 + first * d1 + second * d2 + to * d3;
+        *tangent = from * d0 + to * d3 + first * d1 + second * d2;
+    }
+
+    /* derived name: both tangents scaled and, where there is a limit, made no longer than it. INFERRED: the base
+     * has it at no address. Its trace in FUN_013304f0: the first tangent's whole copy is read and put back through
+     * addresses joined at 0x1330b32 (0x1330b3b, 0x1330b3d, 0x1330c9b, 0x1330c9d), while the scaling and the limit
+     * between them go to the slot itself with float values of their own (0x1330b36 to 0x1330b6c, 0x1330c06 to
+     * 0x1330c10), as of a function that is taken in line after the joined addresses are made. */
+    static void scaleTangents(Float4 &fromTangent, Float4 &toTangent, float tangentScale,
+                              float limit) /* derived name */
+    {
+        fromTangent.x *= tangentScale;
+        fromTangent.y *= tangentScale;
+        fromTangent.z *= tangentScale;
+        toTangent.x *= tangentScale;
+        toTangent.y *= tangentScale;
+        toTangent.z *= tangentScale;
+        if (limit > 0.0f) {
+            limitLength(fromTangent, limit);
+            limitLength(toTangent, limit);
+        }
     }
 
     /* derived name: the curve's tangents at the two keys of stretch `i`; each halves the angle between the
      * stretches that meet at its key, at an end of the path it mirrors the other one's; scaled, and no
-     * longer than the limit where there is one, but at an end of the path. INFERRED: the base has no such
+     * longer than the limit where there is one, but at an end of the path. The last arm has an `if` of its
+     * own, `i > 0` asked first (INFERRED: with it the base's blocks 0x1330a87, 0x1330b22 and 0x1330b32 and the
+     * joined addresses are made; the base shows the branches, not the text). INFERRED: the base has no such
      * function at an address, one caller takes it in line. Shown by the base in FUN_013304f0: the path's
      * keys, count, limit and scale are read again together (0x13306a5 to 0x13306b3) and the last index is
      * made anew (0x13306d0); both arms at the ends read `to` and `from` again behind a store to a tangent
@@ -135,7 +149,7 @@ struct Curve00517a50 { /* derived name */
                 fromTangent = Float4A(fromTangent) - from + (to - from);
             }
         }
-        if (i + 1 >= lastKey && i > 0) {
+        if (i > 0 && i + 1 >= lastKey) {
             toTangent = from + Float4A(fromTangent);
             toTangent.x = to.x - toTangent.x;
             toTangent.y = to.y - toTangent.y;
@@ -147,16 +161,7 @@ struct Curve00517a50 { /* derived name */
 
         const Float4 wholeFrom = fromTangent;
         const Float4 wholeTo = toTangent;
-        fromTangent.x *= tangentScale;
-        fromTangent.y *= tangentScale;
-        fromTangent.z *= tangentScale;
-        toTangent.x *= tangentScale;
-        toTangent.y *= tangentScale;
-        toTangent.z *= tangentScale;
-        if (limit > 0.0f) {
-            limitLength(fromTangent, limit);
-            limitLength(toTangent, limit);
-        }
+        scaleTangents(fromTangent, toTangent, tangentScale, limit);
         if (i <= 0)
             fromTangent = wholeFrom;
         if (i + 1 >= lastKey)

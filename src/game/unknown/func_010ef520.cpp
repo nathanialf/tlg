@@ -399,14 +399,13 @@ static inline void setCross(Float4Data &row, const Float4Data &u, const Float4Da
 }
 
 /* FUN_014119e0: the joints spread evenly over the arc, centred on zero; each
- * joint's first row the direction to its middle turned back (w its length
- * squared), its second and third the cross products of this file's VECTOR_Y
- * with the directions to its start and its end */
-// NONMATCHING: 101/111, 507 bytes as the base (4 compiles): the half arc read before the loop
-// (both 0.5 products fold the constant, cookbook 3380's neighbour) and the joints walked by a stepped
-// pointer (LSR's base at the row, cookbook 132) are the base's. Left: the first row's w, the base adds
-// `sin * sin + cos * cos` in that order where Reassociate gives `cos * cos` first (the later call
-// ranks higher, cookbook 36945), and this build reads the start's cosine before the first row's stores
+ * joint's three rows are planes, a normal and the plane's distance: the first
+ * through the direction to its middle, facing back, the second and third
+ * through the origin, the cross products of this file's VECTOR_Y with the
+ * directions to its start and its end */
+// NONMATCHING: 102/111, 507 bytes as the base (round 2272S), equal but for one register: the
+// start's cosine is reloaded into xmm3 behind the first row's stores (0x1411b3d), ours into xmm4
+// ahead of them, the second row's y product taking the other. To be tried in the whole module
 void FUN_014119e0(Joint016c1520 *joints, int count, float degrees)
 {
     const float step = degrees / count;
@@ -421,8 +420,10 @@ void FUN_014119e0(Joint016c1520 *joints, int count, float degrees)
         const Float4Data first = {sinf(start * toRadians), 0.0f, cosf(start * toRadians), 0.0f};
         const Float4Data centre = {sinf(middle * toRadians), 0.0f, cosf(middle * toRadians), 0.0f};
         const Float4Data last = {sinf(end * toRadians), 0.0f, cosf(end * toRadians), 0.0f};
-        const Float4Data back = {-centre.x, -centre.y, -centre.z,
-                                 centre.x * centre.x + centre.y * centre.y + centre.z * centre.z};
+        const float x = -centre.x;
+        const float y = -centre.y;
+        const float z = -centre.z;
+        const Float4Data back = {x, y, z, -x * centre.x - y * centre.y - z * centre.z};
         joint->rows[0] = back;
         setCross(joint->rows[1], up, first);
         setCross(joint->rows[2], last, up);
@@ -623,6 +624,15 @@ static inline Float4A &rowOf(Matrix010c25d0 &matrix, int index) /* derived name 
     return reinterpret_cast<Float4A &>(matrix.rows[index]);
 }
 
+/* derived name: a matrix's row by value, made from its four lanes in turn: FUN_0140f890's
+ * first arm reads two rows whole ahead of their cross product (0x140f986 to 0x140f99f). The
+ * getter is inferred: one site */
+static inline Float4A row(const Matrix010c25d0 &matrix, int index) /* derived name */
+{
+    const Vec4 &lanes = matrix.rows[index];
+    return Float4A(lane(lanes, 0), lane(lanes, 1), lane(lanes, 2), lane(lanes, 3));
+}
+
 /* derived name: a matrix's rows set to this file's axes and VECTOR_W */
 static inline void setAxes(Matrix010c25d0 &matrix) /* derived name */
 {
@@ -646,9 +656,6 @@ static inline Quaternion rotationOf(const Matrix010c25d0 &matrix) /* derived nam
  * context's where less than 1e-5 of it is left, its z axis their cross
  * product. Its reach along x is 0.8 of the direction's length, or 0.75;
  * 0.285 along y and 0.75 along z. Called from 5 sites in FUN_010ddf10. */
-// NONMATCHING: 693 bytes as the base, 135 of 148 instructions (round 2270S). Left: arm one's six
-// products. The base has both rows' lanes read before the first product, `up`'s first in each
-// (0x140f986 to 0x140f9b8); here x of the first row is read last. All else is the base's.
 void FUN_0140f890(Element0140fb50 *self, const Float4A &position, const Float4 &direction,
                   const Float4A &up, Context0140fb50 *context) /* derived name */
 {
@@ -661,7 +668,7 @@ void FUN_0140f890(Element0140fb50 *self, const Float4A &position, const Float4 &
         setAxes(matrix);
         rowOf(matrix, 0) = context->side40;
         rowOf(matrix, 1) = up;
-        setCross(rowOf(matrix, 2).data(), rowOf(matrix, 0), rowOf(matrix, 1));
+        setCross(rowOf(matrix, 2).data(), row(matrix, 0), row(matrix, 1));
         rowOf(matrix, 3) = Float4A(VECTOR_W);
         self->rotation10 = rotationOf(matrix);
         self->lengths20.x = 0.75f;
