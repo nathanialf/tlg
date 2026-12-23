@@ -70,7 +70,7 @@ FUN_000ae6a0 src/libs/unknown/leaf_000ae6a0.cpp
 FUN_000ae810 src/libs/unknown/leaf_000ae810.cpp
 FUN_000b6d00 src/libs/unknown/leaf_000b6d00.cpp
 FUN_0017f0f0 src/libs/unknown/leaf_0017f0f0.cpp
-FUN_000002d0 src/libs/unknown/func_0000e190.cpp _ZL37cleanupLoadedObjecthkReferencedObjectPv
+FUN_000002d0 src/libs/unknown/func_000002c0.cpp
 FUN_000002f0 src/libs/unknown/func_000002f0.cpp
 FUN_00000300 src/libs/unknown/func_00000300.cpp
 FUN_00000320 src/libs/unknown/func_00000320.cpp
@@ -185,7 +185,7 @@ FUN_0006b7c0 src/libs/unknown/func_0006b7c0.cpp
 FUN_0006c310 src/libs/unknown/func_0006c310.cpp _ZL41finishLoadedObjecthknpStaticCompoundShapePvi
 FUN_0006c440 src/libs/unknown/func_0006c470.cpp _ZL37finishLoadedObjecthknpExternMeshShapePvi
 FUN_0006c6f0 src/libs/unknown/func_0006c6f0.cpp
-FUN_0006c800 src/libs/unknown/func_00088b00.cpp _ZL35finishLoadedObjecthkxAttributeGroupPvi
+FUN_0006c800 src/libs/unknown/func_0006c800.cpp
 FUN_00072f70 src/libs/unknown/func_00072f70.cpp _ZNK23hknpConvexPolytopeShape12FUN_00072f70Ev
 _ZN16Elements000760c0D1Ev src/libs/unknown/func_00076910.cpp
 FUN_0007ac40 src/libs/unknown/func_0007acc0.cpp _ZL55finishLoadedObjecthkpLinearClearanceConstraintDataAtomsPvi
@@ -2870,7 +2870,7 @@ FUN_000a9fc0 src/libs/unknown/func_000aa340.cpp _Z12FUN_000a9fc0RK7hkcdRayRKDv4_
 FUN_001562a0 src/libs/unknown/func_001562a0.cpp _ZN17ShapeWatcherOwner12FUN_001562a0EP9hknpWorld
 FUN_00038d80 src/libs/unknown/func_00038d30.cpp _GLOBAL__I_a
 FUN_0008cee0 src/libs/unknown/func_0008ce10.cpp _GLOBAL__I_a
-FUN_0005d330 src/libs/havok/Physics/Physics/Dynamics/World/hknpWorld.cpp
+FUN_0005d330 src/libs/unknown/func_0005ed40.cpp
 FUN_00034490 src/libs/unknown/func_00034490.cpp _GLOBAL__I_a
 FUN_000317b0 src/libs/unknown/func_000317b0.cpp _ZN18hknpWorldObject38012FUN_000317b0EPK21SolverContext000317b0RK7hkArrayIP21JacobianRange000317b024hkContainerHeapAllocatorEP19hkBlockStreamWriterRS3_IS4_S6_ESB_SD_
 _ZN19hknpModifierManagerC1Ev src/libs/unknown/func_00066230.cpp

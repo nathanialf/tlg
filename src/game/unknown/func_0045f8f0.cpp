@@ -829,7 +829,7 @@ bool FUN_0043c7b0(SimpleSoldierAi2Ext *self) /* derived name */
                 int before = 0;
                 if (soldier->standsBy(point, 1.0f, &length) && length - itsReach <= own)
                     before = 1;
-                else if (own <= (target == current ? 2.0f : 1.0f))
+                else if (own <= (target == current ? 1.0f : 2.0f))
                     before = distance(target->worldPosition(), soldier->pos) - itsReach <= own;
                 preceding += before;
             }

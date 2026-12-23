@@ -125,8 +125,9 @@ struct Curve00517a50 { /* derived name */
      * keys, count, limit and scale are read again together (0x13306a5 to 0x13306b3) and the last index is
      * made anew (0x13306d0); both arms at the ends read `to` and `from` again behind a store to a tangent
      * (0x1330a27 to 0x1330a75, 0x1330a90 to 0x1330af8: equal terms not joined), as through a reference that
-     * may alias the keys; the tangents move whole as one 32-bit vector (0x1330717, 0x1330ca8), which this
-     * compiler does for a four-byte aligned Float4 and not for Float4A. */
+     * may alias the keys; the last arm reads `from` ahead of the tangent (the tangent stands on the left, 0x1330ac4)
+     * and adds `to` in a step of its own (`to` on the left, 0x1330af0); the tangents move whole as one 32-bit vector
+     * (0x1330717, 0x1330ca8), which this compiler does for a four-byte aligned Float4 and not for Float4A. */
     static void tangents(const Key013304f0 *keys, int lastKey, int i, float tangentScale,
                          float limit, Float4 &fromTangent, Float4 &toTangent) /* derived name */
     {
@@ -152,11 +153,13 @@ struct Curve00517a50 { /* derived name */
             }
         }
         if (i > 0 && i + 1 >= lastKey) {
-            toTangent = from + Float4A(fromTangent);
+            toTangent = Float4A(from.x + fromTangent.x, from.y + fromTangent.y,
+                                from.z + fromTangent.z, from.w);
             toTangent.x = to.x - toTangent.x;
             toTangent.y = to.y - toTangent.y;
             toTangent.z = to.z - toTangent.z;
-            toTangent = Float4A(toTangent) - from + to;
+            toTangent = Float4A(toTangent) - from;
+            toTangent = Float4A(toTangent) + to;
         }
 
         const Float4 wholeFrom = fromTangent;

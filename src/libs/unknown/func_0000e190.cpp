@@ -13,11 +13,8 @@ static void finishLoadedObjecthkReferencedObject(void *object, int finishing) /*
 }
 
 /* Its cleanup callback: the object destroyed in place through its virtual
- * destructor. The linker folded the identical bodies of every polymorphic
- * class's cleanup into one, 0x2d0 (hkMonitorStreamColorTable's type info at
- * 0x57af3e8, hkUuidObject's at 0x57b7ae8, hkSimpleLocalFrame's, hkGeometry's,
- * hkcdShape's and the hkcd planar classes' among them); an identical body at
- * 0x37d0 has no reference. The row is claimed here. */
+ * destructor. The linker folded it onto the first identical body, 0x2d0,
+ * hkMonitorStreamColorTable's (func_000002c0.cpp). */
 static void cleanupLoadedObjecthkReferencedObject(void *object) /* derived name */
 {
     static_cast<hkReferencedObject *>(object)->~hkReferencedObject();

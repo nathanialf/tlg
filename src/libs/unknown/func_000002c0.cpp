@@ -11,3 +11,11 @@ void FUN_000002c0(void *object, int finishing) /* derived name */
     flag.finishing = finishing;
     new (object) hkMonitorStreamColorTable(flag);
 }
+
+/* derived name: its cleanup callback (0x57af3e8): the table destroyed in
+ * place through its virtual destructor. The linker folded the identical
+ * callbacks of the other polymorphic classes onto this one, the first. */
+void FUN_000002d0(void *object) /* derived name */
+{
+    static_cast<hkMonitorStreamColorTable *>(object)->~hkMonitorStreamColorTable();
+}

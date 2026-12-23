@@ -4,6 +4,7 @@
 #include "tlg_game_memory.h"
 #include "tlg_libc.h"
 #include "tlg_sndx_busnode00eccf50.h"
+#include "tlg_sndx_bussfx05a8df90.h"
 #include "tlg_sndx_runtime.h"
 #include "tlg_sndx_lock.h"
 #include "tlg_sndx_block05a8e0d8.h"
@@ -22,95 +23,6 @@ struct Arena00ebf620 { /* derived name */
     unsigned long size;      /* +0x10 */
     unsigned long alignment; /* +0x18 */
 };
-
-/* derived names: a buss FX slot of the record, 0xb0 bytes: two names of 64
- * characters, each emptied by its first and its last byte (FUN_00ebff80's
- * stores at +0x0, +0x3f, +0x70, +0xaf) */
-struct BussFxSlot00ebff80 {  /* derived name */
-    char name0[0x40];        /* derived name */
-    const char **rackNames;  /* +0x40: the names of the scope's buss FX (FUN_00ec0170) */
-    u32 unknown48;           /* +0x48 */
-    u32 rackNameCount;       /* +0x4c */
-    Xfader00f0d330 *xfaders; /* +0x50: the scope's variables (FUN_00ec09f0 lets each go) */
-    u32 xfaderCount;         /* +0x58: set when the scope's variables are kept (FUN_00ec0170) */
-    u8 unknown5c[0xc];
-    int unknown68;     /* +0x68 */
-    int unknown6c;     /* +0x6c */
-    char name70[0x40]; /* +0x70: derived name */
-
-    /* derived name: both names emptied */
-    void clear()
-    {
-        name0[sizeof(name0) - 1] = 0;
-        name0[0] = 0;
-        clearName70();
-    }
-
-    /* derived name: the second name emptied */
-    void clearName70()
-    {
-        name70[sizeof(name70) - 1] = 0;
-        name70[0] = 0;
-    }
-
-    /* derived name: the first name and the slot's state cleared, the second
-     * name kept (FUN_00ebf860) */
-    void reset()
-    {
-        name0[0] = 0;
-        name0[sizeof(name0) - 1] = 0;
-        rackNames = 0;
-        unknown48 = 0;
-        rackNameCount = 0;
-        xfaderCount = 0;
-        unknown68 = 0;
-        unknown6c = 0;
-    }
-};
-
-/* derived names: one half of the record at 0x5a8df90, 0x1a8 bytes (FUN_00ebf860
- * indexes the halves by `imul 0x1a8`): an id that starts at -1, a list of
- * racks, two buss FX slots, a flag that selects the hook FUN_00ec3870, the
- * time it was last chosen, and a block the release hook at 0x57ad998 frees */
-struct RecordHalf05a8df90 { /* derived name */
-    int id;                 /* +0x0 */
-    u8 unknown4[0x4];
-    Racks00ebf6b0 *racks; /* +0x8 */
-    u8 unknown10[0x8];
-    int unknown18; /* +0x18 */
-    int unknown1c; /* +0x1c */
-    u8 unknown20[0x8];
-    BussFxSlot00ebff80 slots[2]; /* +0x28 */
-    int hooked;                  /* +0x188 */
-    int unknown18c;              /* +0x18c */
-    u64 chosen;                  /* +0x190: sceKernelReadTsc when chosen */
-    void *block;                 /* +0x198 */
-    void *unknown1a0;            /* +0x1a0 */
-
-    /* derived name: the half emptied (FUN_00ebf860), its block and time kept
-     * until then */
-    void reset()
-    {
-        id = -1;
-        racks = 0;
-        unknown18 = 0;
-        unknown1c = 1;
-        slots[0].reset();
-        slots[1].reset();
-        hooked = 0;
-        unknown18c = 0;
-        block = 0;
-        unknown1a0 = 0;
-    }
-};
-
-/* derived names: the 0x350-byte record the pointer at 0x5a8df90 holds, two
- * halves */
-struct Record05a8df90 { /* derived name */
-    RecordHalf05a8df90 halves[2];
-};
-
-extern Record05a8df90 *D_5a8df90;
 
 /* derived names: an entry of the table its address sits in at 0x57ada38:
  * places the record at 0x5a8df90 in the arena it is given (nothing for no
@@ -172,7 +84,7 @@ static const u32 kTraceBussFx = 0x2000; /* derived name */
 extern volatile s32 D_5a8e0c8; /* derived name */
 
 int FUN_00ec09f0(u32 half, u32 slot); /* derived name */
-void FUN_00ec3870();                  /* derived name: not traced */
+void FUN_00ec3870();                  /* derived name: leaf_00ec3870.cpp */
 extern "C" u64 sceKernelReadTsc();
 
 /* derived name: the half whose racks are live (the first's before the second's)
@@ -231,7 +143,7 @@ int FUN_00ec09f0(u32 half, u32 slot) /* derived name */
     for (u32 i = 0; i < count; ++i)
         FUN_00f0d330(&xfaders[i]);
     fx.xfaderCount = 0;
-    fx.unknown68 = 0;
+    fx.variableCount = 0;
     if (Racks00ebf6b0 *racks = record->halves[half].racks) {
         if (slot != 0) {
             FUN_00ed1140();
