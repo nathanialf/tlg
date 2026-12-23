@@ -301,3 +301,23 @@ The ten (`n28/am28.py`, `n28/mask28.py`). "Folded" and "apart" count the vinsert
 - 0xd0c0d0: FUN_00d0b820 is not written.
 
 **Trigger to revisit.** A function whose base reloads a spilled vector whole for one insert that alone reads it, in a text equal but for that (0xd0c0d0 is the one candidate known); an insert that reads lane 3 of a slot, or a slot narrower than 16 bytes.
+
+## D165. The scheduler's register limit is the file's first function's: the tiling kernels share a file with the format readers ahead of them (2026-12-23)
+
+**The question.** FUN_001a82f0 and FUN_001a9e10 (src/sce/) differed from the base by the place of one product, 24 * pitch. The scheduler takes it where the base has it only if the register pressure is above the limit at that pick; ours stood exactly at the limit (15 values, 30 units of 30: `x1992/n40/press.py`, 39 picks, 0 disagreements with the log). The base's bytes hold no further value there (`n40/live.py`).
+
+**The mechanism (LLVM 3.7.1, as released).** `RegisterClassInfo::getRegPressureSetLimit` computes a set's limit once and keeps it (RegisterClassInfo.h:134-138). `runOnMachineFunction` empties that cache only for a new TargetRegisterInfo (RegisterClassInfo.cpp:40-47), not when the reserved registers change (:64-73). The object belongs to the scheduler's pass and lives for the module (MachineScheduler.cpp:92, 333). So every function of a file is scheduled with the limit of the first one that tracks pressure: 28 for GR64 if that one keeps a frame pointer (X86RegisterInfo.cpp:358-363), else 30.
+
+**The base.** The four functions directly ahead of the kernels (0x1a7180, 0x1a71f0, 0x1a72f0, 0x1a7360) keep a frame pointer; the kernels, 0x1a7410 to 0x1aa350, are leaves without one (`n40/fp.txt`). They stood in a file of their own here, and the kernels' file began with a leaf.
+
+**The decision.** The four functions stand at the head of the kernels' file, in the base's address order. No statement, flag or compiler change.
+
+**Measured (origin/main 00bc5340, clang 545679aa723a06d5, tools/compile_cpp.sh in the mirror; then tools/quick_diff.sh on the landed tree: both equal; the gate holds their rows).**
+
+| file | GR64 limit printed (debug llc, 14 regions) | FUN_001a82f0 | FUN_001a9e10 | the file's other functions |
+|---|---|---|---|---|
+| kernels first | 30 | 1,263 B of 1,247 | 187 of 198 | equal but FUN_001a9ad0 |
+| format readers first | 28 | 186 of 186 | 198 of 198 | unchanged; the four equal |
+
+**What is not excluded.** The developers' file may begin above 0x1a7180, and another first function with a frame pointer gives the same limit. That the four and the kernels were one file is inferred from their adjacency and these two functions.
+**What follows, not measured.** A unit compiled alone and the same unit in the game module can be scheduled with different limits (28 or 30). A function that is equal in one and one pick away in the other should be tried in both before its text is changed.

@@ -589,18 +589,20 @@ struct Scene0140fb50 { /* derived name */
     int unknown1a58; /* +0x1a58: set: the height taken at once */
 };
 
-/* derived names: the context FUN_010ddf10 hands FUN_0140fb50 (r8) */
+/* derived names: the context FUN_010ddf10 hands FUN_0140f890 and FUN_0140fb50 (r8) */
 struct Context0140fb50 { /* derived name */
     u8 unknown0[0x10];
     Clock0140fb50 *clock10; /* +0x10 */
-    u8 unknown18[0x58];
+    u8 unknown18[0x28];
+    Float4A side40; /* +0x40: an element's x axis when its direction is lost */
+    u8 unknown50[0x20];
     Scene0140fb50 *scene70; /* +0x70 */
 };
 
 /* derived names: one 0x50-byte element of Object016c1520's array at +0x490
  * (FUN_010ddf10 passes elements 0 to 4) */
-struct Element0140fb50 { /* derived name */
-    u8 unknown0[0x10];
+struct Element0140fb50 {   /* derived name */
+    Float4A position0;     /* +0x0 */
     Quaternion rotation10; /* +0x10 */
     Float4Data lengths20;  /* +0x20: the reach along each axis, copied whole (0x140fbb4) */
     u8 unknown30[0x4];
@@ -611,6 +613,75 @@ struct Element0140fb50 { /* derived name */
     float height48; /* +0x48 */
     float height4c; /* +0x4c: eased toward +0x48 */
 };
+
+/* derived name: a copy of FUN_00f51a20 (leaf_010f17a0.cpp) */
+void FUN_010f17a0(Float4 &out, const Float4 &v, float nx, float ny, float nz); /* derived name */
+
+/* derived name: a matrix's row as four floats */
+static inline Float4A &rowOf(Matrix010c25d0 &matrix, int index) /* derived name */
+{
+    return reinterpret_cast<Float4A &>(matrix.rows[index]);
+}
+
+/* derived name: a matrix's rows set to this file's axes and VECTOR_W */
+static inline void setAxes(Matrix010c25d0 &matrix) /* derived name */
+{
+    rowOf(matrix, 0) = VECTOR_X.floats();
+    rowOf(matrix, 1) = VECTOR_Y.floats();
+    rowOf(matrix, 2) = VECTOR_Z.floats();
+    rowOf(matrix, 3) = VECTOR_W.floats();
+}
+
+/* derived name: a matrix's rotation by value (a slot for each of its two
+ * sites below, 0x140f955 and 0x140fa2c) */
+static inline Quaternion rotationOf(const Matrix010c25d0 &matrix) /* derived name */
+{
+    Quaternion rotation;
+    FUN_013cee80(&rotation.xyzw.x, &matrix);
+    return rotation;
+}
+
+/* derived names: an element put at a position and turned: its y axis `up`,
+ * its x axis the direction with its part along `up` removed, or the
+ * context's where less than 1e-5 of it is left, its z axis their cross
+ * product. Its reach along x is 0.8 of the direction's length, or 0.75;
+ * 0.285 along y and 0.75 along z. Called from 5 sites in FUN_010ddf10. */
+// NONMATCHING: 693 bytes as the base, 135 of 148 instructions (round 2270S). Left: arm one's six
+// products. The base has both rows' lanes read before the first product, `up`'s first in each
+// (0x140f986 to 0x140f9b8); here x of the first row is read last. All else is the base's.
+void FUN_0140f890(Element0140fb50 *self, const Float4A &position, const Float4 &direction,
+                  const Float4A &up, Context0140fb50 *context) /* derived name */
+{
+    self->position0 = position;
+    Float4 across;
+    FUN_010f17a0(across, direction, up.x, up.y, up.z);
+    const float length = sqrtf(across.x * across.x + across.y * across.y + across.z * across.z);
+    if (length < 1e-5f) {
+        Matrix010c25d0 matrix;
+        setAxes(matrix);
+        rowOf(matrix, 0) = context->side40;
+        rowOf(matrix, 1) = up;
+        setCross(rowOf(matrix, 2).data(), rowOf(matrix, 0), rowOf(matrix, 1));
+        rowOf(matrix, 3) = Float4A(VECTOR_W);
+        self->rotation10 = rotationOf(matrix);
+        self->lengths20.x = 0.75f;
+        self->lengths20.y = 0.285f;
+        self->lengths20.z = 0.75f;
+    } else {
+        const float scale = 1.0f / length;
+        const Float4A side(across.x * scale, across.y * scale, across.z * scale, across.w);
+        Matrix010c25d0 matrix;
+        setAxes(matrix);
+        rowOf(matrix, 0) = side;
+        rowOf(matrix, 1) = up;
+        setCross(rowOf(matrix, 2).data(), side, up);
+        rowOf(matrix, 3) = Float4A(VECTOR_W);
+        self->rotation10 = rotationOf(matrix);
+        self->lengths20.x = length * 0.8f;
+        self->lengths20.y = 0.285f;
+        self->lengths20.z = 0.75f;
+    }
+}
 
 /* derived name: from the reach in this file's VECTOR_Y turned back by the
  * element's rotation: when `aimed`, the height `from` takes toward `to` by

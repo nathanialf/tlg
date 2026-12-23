@@ -10,11 +10,11 @@
  * key halves the angle between the two stretches that meet there (at an end of the path it
  * mirrors the other one's), or, where the curve is 1 or more away, 1 from the line towards it.
  * The up vector goes from the first key's to the last one's over the whole path. */
-// NONMATCHING: 2378 bytes for 2375, 10/514 in place (round 2328F; 366 of 512 in common with registers and frame offsets
-// masked). The tangents are whole vectors as in the base and both arms at the ends are its sums term for term. Left: the
-// base keeps the first tangent in its slot to the end, y and z through addresses joined at 0x1330b32 (0x1330abc, 0x1330b2a);
-// here it is a vector in a register: at the join in `tangents` two of the four ways in have no address of y and z, and the
-// compiler completes one (GVN.cpp:2535).
+// NONMATCHING: 2381 bytes for 2375, 9/514 in place (round 2330F; 387 of 512 in common with registers and frame offsets
+// masked). The first tangent stays in its slot to the call as in the base. Left: the base reads and restores its y and z
+// through addresses joined at 0x1330b32 (0x1330abc, 0x1330b2a), here the slot's own; and with a stretch before this one the
+// last arm's test asks i + 1 a second time, where the base jumps from 0x1330a0f to 0x1330b22: its test is taken apart by the
+// compiler after value numbering has split the edge to the join.
 void FUN_013304f0(const Path01405660 *path, Key013304f0 *key, float time,
                   int smooth) /* derived name */
 {

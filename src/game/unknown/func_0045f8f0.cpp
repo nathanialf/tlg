@@ -1110,8 +1110,9 @@ bool FUN_0043c7b0(SimpleSoldierAi2Ext *self) /* derived name */
                                     level = 2 | (lastSide == side && self->hitLevel == 2);
                                 } else {
                                     listed = false;
-                                    if (player->names508.indexOf(D_57d8554) >= 0 &&
-                                        player->unknown590 > 1.8f)
+                                    const bool longEnough = player->unknown590 > 1.8f;
+                                    const bool named = player->names508.indexOf(D_57d8554) >= 0;
+                                    if (longEnough && named)
                                         level = (lastSide == side && self->hitLevel == 2) * 2 + 1;
                                 }
                             }

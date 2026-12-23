@@ -9,6 +9,91 @@
 
 bool FUN_001a6f10(unsigned value); /* derived name: a power of two (leaf_001a6f10.cpp) */
 
+/* derived names: FUN_001a3c50 checks its three arguments (0x80d30000 for one
+ * out of range or no output) and stores a number below 16; these four read
+ * two-bit fields of the word that number selects in the table at 0x14d2ee0,
+ * which no other function reads, and return FUN_001a3c50's status. */
+static const FieldWord001a7180 D_14d2ee0[16] = {
+#include "gen/D_14d2ee0.inc"
+};
+
+int FUN_001a3c50(u32 *out, u32 a, u32 b, u32 c); /* derived name */
+
+/* stores bits 6 and 7 of the word */
+int FUN_001a7180(u32 *out, u32 a, u32 b, u32 c) /* derived name */
+{
+    if (!out) {
+        return 0x80d30000;
+    }
+    u32 index;
+    int status = FUN_001a3c50(&index, a, b, c);
+    if (status == 0) {
+        *out = (D_14d2ee0[index].bits >> 6) & 0x3;
+    }
+    return status;
+}
+
+/* stores bits 0 and 1, 2 and 3, 4 and 5, 6 and 7 of the word, each where an output is given */
+int FUN_001a71f0(u32 a, u32 b, u32 c, u32 *out0, u32 *out2, u32 *out4, u32 *out6) /* derived name */
+{
+    u32 index;
+    int status = FUN_001a3c50(&index, a, b, c);
+    if (status == 0) {
+        u32 bits = D_14d2ee0[index].bits;
+        if (out0) {
+            *out0 = bits & 0x3;
+        }
+        if (out2) {
+            *out2 = (bits >> 2) & 0x3;
+        }
+        if (out4) {
+            *out4 = (bits >> 4) & 0x3;
+        }
+        if (out6) {
+            *out6 = (bits >> 6) & 0x3;
+        }
+    }
+    return status;
+}
+
+/* stores bits 12 and 13 of the word */
+int FUN_001a72f0(u32 *out, u32 a, u32 b, u32 c) /* derived name */
+{
+    if (!out) {
+        return 0x80d30000;
+    }
+    u32 index;
+    int status = FUN_001a3c50(&index, a, b, c);
+    if (status == 0) {
+        *out = (D_14d2ee0[index].bits >> 12) & 0x3;
+    }
+    return status;
+}
+
+/* stores bits 0 and 1, 8 and 9, 10 and 11, 12 and 13 of the word, each where an output is given */
+int FUN_001a7360(u32 a, u32 b, u32 c, u32 *out0, u32 *out8, u32 *out10,
+                 u32 *out12) /* derived name */
+{
+    u32 index;
+    int status = FUN_001a3c50(&index, a, b, c);
+    if (status == 0) {
+        u32 bits = D_14d2ee0[index].bits;
+        if (out0) {
+            *out0 = bits & 0x3;
+        }
+        if (out8) {
+            *out8 = (bits >> 8) & 0x3;
+        }
+        if (out10) {
+            *out10 = (bits >> 10) & 0x3;
+        }
+        if (out12) {
+            *out12 = (bits >> 12) & 0x3;
+        }
+    }
+    return status;
+}
+
 /* derived names: one of the tiling kernels, FUN_001a74a0's sibling: eight
  * 8-byte rows read from `src`, `pitch` bytes apart, joined two to a register,
  * interleaved by 32-bit and then by 16-bit elements, and stored as four
@@ -383,88 +468,79 @@ void FUN_001a7fb0(__m128i *out, const u8 *src, u32 pitch, u32 step) /* derived n
  * columns (`8 * step`), bit 2 16 bytes, bit 3 sixteen rows, bit 4 sixteen
  * columns (the two halves of the loop), bit 5 32 bytes and bit 6 thirty-two
  * rows. */
-// NONMATCHING: 83/186, 1260 bytes for 1247: each half's eight rows as pointers (the flat sums
-// gave 7/188); the loop body is the base's from the first load, the set-up of the row and
-// column offsets before the loop takes other registers and order (the base forms 56 * pitch
-// first, `imul eax, edx, 0x38`, and keeps 8 * step in r10, which then counts the blocks).
-void FUN_001a82f0(__m128 *dst, const u8 *src, u32 pitch, u32 step) /* derived name */
+void FUN_001a82f0(u8 *dst, const u8 *src, u32 pitch, u32 step) /* derived name */
 {
-    for (int half = 0; half < 2; ++half) {
-        const u8 *const row0 = src;
-        const u8 *const row1 = src + 8 * pitch;
-        const u8 *const row2 = src + 16 * pitch;
-        const u8 *const row3 = src + 24 * pitch;
-        const u8 *const row4 = src + 32 * pitch;
-        const u8 *const row5 = src + 40 * pitch;
-        const u8 *const row6 = src + 48 * pitch;
-        const u8 *const row7 = src + 56 * pitch;
-        dst[0] = _mm_loadu_ps((const float *)(row0));
-        dst[1] = _mm_loadu_ps((const float *)(row1));
-        dst[2] = _mm_loadu_ps((const float *)(row0 + 8 * step));
-        dst[3] = _mm_loadu_ps((const float *)(row1 + 8 * step));
-        dst[4] = _mm_loadu_ps((const float *)(row0 + 16));
-        dst[5] = _mm_loadu_ps((const float *)(row1 + 16));
-        dst[6] = _mm_loadu_ps((const float *)(row0 + 8 * step + 16));
-        dst[7] = _mm_loadu_ps((const float *)(row1 + 8 * step + 16));
-        dst[8] = _mm_loadu_ps((const float *)(row2));
-        dst[9] = _mm_loadu_ps((const float *)(row3));
-        dst[10] = _mm_loadu_ps((const float *)(row2 + 8 * step));
-        dst[11] = _mm_loadu_ps((const float *)(row3 + 8 * step));
-        dst[12] = _mm_loadu_ps((const float *)(row2 + 16));
-        dst[13] = _mm_loadu_ps((const float *)(row3 + 16));
-        dst[14] = _mm_loadu_ps((const float *)(row2 + 8 * step + 16));
-        dst[15] = _mm_loadu_ps((const float *)(row3 + 8 * step + 16));
-        dst[32] = _mm_loadu_ps((const float *)(row0 + 32));
-        dst[33] = _mm_loadu_ps((const float *)(row1 + 32));
-        dst[34] = _mm_loadu_ps((const float *)(row0 + 8 * step + 32));
-        dst[35] = _mm_loadu_ps((const float *)(row1 + 8 * step + 32));
-        dst[36] = _mm_loadu_ps((const float *)(row0 + 48));
-        dst[37] = _mm_loadu_ps((const float *)(row1 + 48));
-        dst[38] = _mm_loadu_ps((const float *)(row0 + 8 * step + 48));
-        dst[39] = _mm_loadu_ps((const float *)(row1 + 8 * step + 48));
-        dst[40] = _mm_loadu_ps((const float *)(row2 + 32));
-        dst[41] = _mm_loadu_ps((const float *)(row3 + 32));
-        dst[42] = _mm_loadu_ps((const float *)(row2 + 8 * step + 32));
-        dst[43] = _mm_loadu_ps((const float *)(row3 + 8 * step + 32));
-        dst[44] = _mm_loadu_ps((const float *)(row2 + 48));
-        dst[45] = _mm_loadu_ps((const float *)(row3 + 48));
-        dst[46] = _mm_loadu_ps((const float *)(row2 + 8 * step + 48));
-        dst[47] = _mm_loadu_ps((const float *)(row3 + 8 * step + 48));
-        dst[64] = _mm_loadu_ps((const float *)(row4));
-        dst[65] = _mm_loadu_ps((const float *)(row5));
-        dst[66] = _mm_loadu_ps((const float *)(row4 + 8 * step));
-        dst[67] = _mm_loadu_ps((const float *)(row5 + 8 * step));
-        dst[68] = _mm_loadu_ps((const float *)(row4 + 16));
-        dst[69] = _mm_loadu_ps((const float *)(row5 + 16));
-        dst[70] = _mm_loadu_ps((const float *)(row4 + 8 * step + 16));
-        dst[71] = _mm_loadu_ps((const float *)(row5 + 8 * step + 16));
-        dst[72] = _mm_loadu_ps((const float *)(row6));
-        dst[73] = _mm_loadu_ps((const float *)(row7));
-        dst[74] = _mm_loadu_ps((const float *)(row6 + 8 * step));
-        dst[75] = _mm_loadu_ps((const float *)(row7 + 8 * step));
-        dst[76] = _mm_loadu_ps((const float *)(row6 + 16));
-        dst[77] = _mm_loadu_ps((const float *)(row7 + 16));
-        dst[78] = _mm_loadu_ps((const float *)(row6 + 8 * step + 16));
-        dst[79] = _mm_loadu_ps((const float *)(row7 + 8 * step + 16));
-        dst[96] = _mm_loadu_ps((const float *)(row4 + 32));
-        dst[97] = _mm_loadu_ps((const float *)(row5 + 32));
-        dst[98] = _mm_loadu_ps((const float *)(row4 + 8 * step + 32));
-        dst[99] = _mm_loadu_ps((const float *)(row5 + 8 * step + 32));
-        dst[100] = _mm_loadu_ps((const float *)(row4 + 48));
-        dst[101] = _mm_loadu_ps((const float *)(row5 + 48));
-        dst[102] = _mm_loadu_ps((const float *)(row4 + 8 * step + 48));
-        dst[103] = _mm_loadu_ps((const float *)(row5 + 8 * step + 48));
-        dst[104] = _mm_loadu_ps((const float *)(row6 + 32));
-        dst[105] = _mm_loadu_ps((const float *)(row7 + 32));
-        dst[106] = _mm_loadu_ps((const float *)(row6 + 8 * step + 32));
-        dst[107] = _mm_loadu_ps((const float *)(row7 + 8 * step + 32));
-        dst[108] = _mm_loadu_ps((const float *)(row6 + 48));
-        dst[109] = _mm_loadu_ps((const float *)(row7 + 48));
-        dst[110] = _mm_loadu_ps((const float *)(row6 + 8 * step + 48));
-        dst[111] = _mm_loadu_ps((const float *)(row7 + 8 * step + 48));
-        dst += 16;
-        src += 16 * step;
-    }
+    __m128 *blocks = (__m128 *)dst;
+    const u8 *tiles = src;
+    u32 halves = 2;
+    do {
+        blocks[0] = _mm_loadu_ps((const float *)(tiles + 0 * step + 0 * pitch));
+        blocks[1] = _mm_loadu_ps((const float *)(tiles + 0 * step + 8 * pitch));
+        blocks[2] = _mm_loadu_ps((const float *)(tiles + 8 * step + 0 * pitch));
+        blocks[3] = _mm_loadu_ps((const float *)(tiles + 8 * step + 8 * pitch));
+        blocks[4] = _mm_loadu_ps((const float *)(tiles + 0 * step + 0 * pitch + 16));
+        blocks[5] = _mm_loadu_ps((const float *)(tiles + 0 * step + 8 * pitch + 16));
+        blocks[6] = _mm_loadu_ps((const float *)(tiles + 8 * step + 0 * pitch + 16));
+        blocks[7] = _mm_loadu_ps((const float *)(tiles + 8 * step + 8 * pitch + 16));
+        blocks[8] = _mm_loadu_ps((const float *)(tiles + 0 * step + 16 * pitch));
+        blocks[9] = _mm_loadu_ps((const float *)(tiles + 0 * step + 24 * pitch));
+        blocks[10] = _mm_loadu_ps((const float *)(tiles + 8 * step + 16 * pitch));
+        blocks[11] = _mm_loadu_ps((const float *)(tiles + 8 * step + 24 * pitch));
+        blocks[12] = _mm_loadu_ps((const float *)(tiles + 0 * step + 16 * pitch + 16));
+        blocks[13] = _mm_loadu_ps((const float *)(tiles + 0 * step + 24 * pitch + 16));
+        blocks[14] = _mm_loadu_ps((const float *)(tiles + 8 * step + 16 * pitch + 16));
+        blocks[15] = _mm_loadu_ps((const float *)(tiles + 8 * step + 24 * pitch + 16));
+        blocks[32] = _mm_loadu_ps((const float *)(tiles + 0 * step + 0 * pitch + 32));
+        blocks[33] = _mm_loadu_ps((const float *)(tiles + 0 * step + 8 * pitch + 32));
+        blocks[34] = _mm_loadu_ps((const float *)(tiles + 8 * step + 0 * pitch + 32));
+        blocks[35] = _mm_loadu_ps((const float *)(tiles + 8 * step + 8 * pitch + 32));
+        blocks[36] = _mm_loadu_ps((const float *)(tiles + 0 * step + 0 * pitch + 48));
+        blocks[37] = _mm_loadu_ps((const float *)(tiles + 0 * step + 8 * pitch + 48));
+        blocks[38] = _mm_loadu_ps((const float *)(tiles + 8 * step + 0 * pitch + 48));
+        blocks[39] = _mm_loadu_ps((const float *)(tiles + 8 * step + 8 * pitch + 48));
+        blocks[40] = _mm_loadu_ps((const float *)(tiles + 0 * step + 16 * pitch + 32));
+        blocks[41] = _mm_loadu_ps((const float *)(tiles + 0 * step + 24 * pitch + 32));
+        blocks[42] = _mm_loadu_ps((const float *)(tiles + 8 * step + 16 * pitch + 32));
+        blocks[43] = _mm_loadu_ps((const float *)(tiles + 8 * step + 24 * pitch + 32));
+        blocks[44] = _mm_loadu_ps((const float *)(tiles + 0 * step + 16 * pitch + 48));
+        blocks[45] = _mm_loadu_ps((const float *)(tiles + 0 * step + 24 * pitch + 48));
+        blocks[46] = _mm_loadu_ps((const float *)(tiles + 8 * step + 16 * pitch + 48));
+        blocks[47] = _mm_loadu_ps((const float *)(tiles + 8 * step + 24 * pitch + 48));
+        blocks[64] = _mm_loadu_ps((const float *)(tiles + 0 * step + 32 * pitch));
+        blocks[65] = _mm_loadu_ps((const float *)(tiles + 0 * step + 40 * pitch));
+        blocks[66] = _mm_loadu_ps((const float *)(tiles + 8 * step + 32 * pitch));
+        blocks[67] = _mm_loadu_ps((const float *)(tiles + 8 * step + 40 * pitch));
+        blocks[68] = _mm_loadu_ps((const float *)(tiles + 0 * step + 32 * pitch + 16));
+        blocks[69] = _mm_loadu_ps((const float *)(tiles + 0 * step + 40 * pitch + 16));
+        blocks[70] = _mm_loadu_ps((const float *)(tiles + 8 * step + 32 * pitch + 16));
+        blocks[71] = _mm_loadu_ps((const float *)(tiles + 8 * step + 40 * pitch + 16));
+        blocks[72] = _mm_loadu_ps((const float *)(tiles + 0 * step + 48 * pitch));
+        blocks[73] = _mm_loadu_ps((const float *)(tiles + 0 * step + 56 * pitch));
+        blocks[74] = _mm_loadu_ps((const float *)(tiles + 8 * step + 48 * pitch));
+        blocks[75] = _mm_loadu_ps((const float *)(tiles + 8 * step + 56 * pitch));
+        blocks[76] = _mm_loadu_ps((const float *)(tiles + 0 * step + 48 * pitch + 16));
+        blocks[77] = _mm_loadu_ps((const float *)(tiles + 0 * step + 56 * pitch + 16));
+        blocks[78] = _mm_loadu_ps((const float *)(tiles + 8 * step + 48 * pitch + 16));
+        blocks[79] = _mm_loadu_ps((const float *)(tiles + 8 * step + 56 * pitch + 16));
+        blocks[96] = _mm_loadu_ps((const float *)(tiles + 0 * step + 32 * pitch + 32));
+        blocks[97] = _mm_loadu_ps((const float *)(tiles + 0 * step + 40 * pitch + 32));
+        blocks[98] = _mm_loadu_ps((const float *)(tiles + 8 * step + 32 * pitch + 32));
+        blocks[99] = _mm_loadu_ps((const float *)(tiles + 8 * step + 40 * pitch + 32));
+        blocks[100] = _mm_loadu_ps((const float *)(tiles + 0 * step + 32 * pitch + 48));
+        blocks[101] = _mm_loadu_ps((const float *)(tiles + 0 * step + 40 * pitch + 48));
+        blocks[102] = _mm_loadu_ps((const float *)(tiles + 8 * step + 32 * pitch + 48));
+        blocks[103] = _mm_loadu_ps((const float *)(tiles + 8 * step + 40 * pitch + 48));
+        blocks[104] = _mm_loadu_ps((const float *)(tiles + 0 * step + 48 * pitch + 32));
+        blocks[105] = _mm_loadu_ps((const float *)(tiles + 0 * step + 56 * pitch + 32));
+        blocks[106] = _mm_loadu_ps((const float *)(tiles + 8 * step + 48 * pitch + 32));
+        blocks[107] = _mm_loadu_ps((const float *)(tiles + 8 * step + 56 * pitch + 32));
+        blocks[108] = _mm_loadu_ps((const float *)(tiles + 0 * step + 48 * pitch + 48));
+        blocks[109] = _mm_loadu_ps((const float *)(tiles + 0 * step + 56 * pitch + 48));
+        blocks[110] = _mm_loadu_ps((const float *)(tiles + 8 * step + 48 * pitch + 48));
+        blocks[111] = _mm_loadu_ps((const float *)(tiles + 8 * step + 56 * pitch + 48));
+        blocks += 16;
+        tiles += 16 * step;
+    } while (--halves != 0);
 }
 
 /* derived names: one of the tile copy loops, a four-slice tile of 16-byte
@@ -1006,10 +1082,6 @@ void FUN_001a9ad0(u8 *dst, const __m128i *src, u32 pitch, u32 step) /* derived n
  * eight columns (`8 * step`), bit 2 16 bytes, bit 3 sixteen rows, bit 4
  * sixteen columns (the two halves of the loop), bit 5 32 bytes and bit 6
  * thirty-two rows; each place's 64 bytes written in one go. */
-// NONMATCHING: 187/198, 1334 bytes for 1334: the loop and every sum of the set-up are the base's.
-// Left: the base makes 24 * pitch behind the last use of 32 * pitch and in its register
-// (`lea edx, [rbp+rbp*2]`, 0x1a9e7c), the build ahead of it (`lea r11d`), and the order of ten
-// lines follows.
 void FUN_001a9e10(u8 *dst, const u8 *src, u32 pitch, u32 step) /* derived name */
 {
     u8 *tiles = dst;

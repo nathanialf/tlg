@@ -77,9 +77,10 @@ struct Curve00517a50 { /* derived name */
     // are the base's; the allocation is not: the base copies t to xmm9 (0x517a58) and spills five values (toTangent's x and y
     // scaled at 0x517a85 and 0x517a98, two sums' terms, the second control point's x), this build two. The allocator takes a
     // range longer than 32 instructions first (RegAllocGreedy.cpp:544). Other texts measured: the control points stated ahead
-    // of t2: 484 bytes, 6/104, the base's five spills, t2 and t3 in low registers; all seven weights ahead of both sums: 479,
-    // 7/104; the weights written inside the sums: 466, 1/104; the point by lanes, as cubicPoint() of leaf_00517c40.cpp: 436,
-    // 2/104, and the callers' unit takes it in line, where the base calls it.
+    // of t2: 484 bytes, 6/104, the base's five spills, t2 and t3 in low registers; the same with each point copied whole and
+    // moved by lanes: 483, 4/104, the product left of from in each sum, which the base has on the right (0x517a93); all
+    // seven weights ahead of both sums: 479, 7/104; the weights written inside the sums: 466, 1/104; the point by lanes, as
+    // cubicPoint() of leaf_00517c40.cpp: 436, 2/104, and the callers' unit takes it in line, where the base calls it.
     static void FUN_00517a50(Float4 *point, Float4 *tangent, const Float4A &from, const Float4A &to,
                              const Float4 &fromTangent, const Float4 &toTangent,
                              float t) /* derived name */
@@ -133,7 +134,8 @@ struct Curve00517a50 { /* derived name */
                 fromTangent = to - Float4A(toTangent);
                 fromTangent = Float4A(fromTangent) - from + (to - from);
             }
-        } else if (i > 0) {
+        }
+        if (i + 1 >= lastKey && i > 0) {
             toTangent = from + Float4A(fromTangent);
             toTangent.x = to.x - toTangent.x;
             toTangent.y = to.y - toTangent.y;

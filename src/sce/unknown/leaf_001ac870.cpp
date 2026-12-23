@@ -8,9 +8,9 @@ int FUN_001a70f0(u32 *out, u32 format); /* derived name (leaf_001a72a0.cpp) */
 int FUN_001a7120(u32 *out, u32 format); /* derived name (leaf_001a72a0.cpp) */
 int FUN_001a72a0(u32 *out, u32 format); /* derived name (leaf_001a72a0.cpp) */
 int FUN_001a71f0(u32 a, u32 b, u32 c, u32 *out0, u32 *out2, u32 *out4,
-                 u32 *out6); /* derived name (leaf_001a7180.cpp) */
+                 u32 *out6); /* derived name (leaf_001aaaf0.cpp) */
 int FUN_001a7360(u32 a, u32 b, u32 c, u32 *out0, u32 *out8, u32 *out10,
-                 u32 *out12);     /* derived name (leaf_001a7180.cpp) */
+                 u32 *out12);     /* derived name (leaf_001aaaf0.cpp) */
 int FUN_001a6f50(int kind);       /* derived name (leaf_001a6f50.cpp) */
 int FUN_001a6f30(unsigned value); /* derived name: log2 (leaf_001a6f30.cpp) */
 
