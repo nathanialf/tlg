@@ -56,22 +56,13 @@ extern const char D_15c7e88[23];
  * (FUN_014397e0 each, then the track's own fields); then the name set and
  * the pointers after it cleared (Object016c31a0's form, func_012a9c00.cpp) */
 // NONMATCHING: 1698 bytes for 2631, one cause: Track016d5eb8's constructor stays a call where the base has it in
-// line for both elements of the array (0x11432ff, 0x1143472); every instruction outside it is the base's (round 2186B, a mini
-// with the companions). The inliner's prices (Inliner.cpp, shouldInline): the track's constructor 125 with
-// setFrames a call, setFrames 235; keeping setFrames a call until the track is in the holder needs a sum of 363.
-// With the loop over the sets written out in the constructor it is 175 against resize's 170 (needs under 170).
-// NONMATCHING: 1698 bytes for 2631 in the same mini: the two tracks' constructor (Track016d5eb8's, in line twice
-// in the base) stays two calls: its cost with the frames' resize(3) in it is over the inliner's threshold. With
-// the constructor forced in line by a throwaway form (two instantiations of the track, one call each: the last
-// call's bonus; the destructor's row refutes that form: it destroys an array) the function is 395/400, 2631 bytes,
-// every register the base's; left there: the first track's two floats at +0x880 are one 8-byte store before the
-// second FUN_014397e0 call where the base has two (0x1143455). Lead: the inliner's deferral (Inliner.cpp,
-// shouldInline: resize(3) kept a call in the track's constructor until that constructor is in the holder).
-// Round 2180D: the deferral needs that constructor to cost less than resize(3) does (170); it costs 170 here,
-// and 175 with the clear of +0xe4 the base has (0x114343c) and this text lacks. Refuted: the frame count set by
-// an external function as the sibling tracks' (2004 bytes, a function of 425 the base does not have).
-// Round 1902C (Float4A's subscript constructor): single-unit 1584 bytes, 2/400 (1532 before it; the mini not
-// re-measured).
+// line for both elements of the array (0x11432ff, 0x1143472). Its members and the order of its statements are the
+// base's: with two throwaway changes (the constructor forced in line, the pair at +0xe0 one store) the function
+// is equal, 400 of 400 instructions, every target right (round 2406B). What is missing is two sums of the unit's inliner and unroller. The
+// inliner (Inliner.cpp, shouldInline) keeps setFrames a call until the constructor is in the holder only if
+// 337 - 125 is at most setFrames' cost - 26: 212 against 209, setFrames costing 235 here; 240 would do. The array's
+// loop is unrolled at a size of 76 (LoopUnrollPass.cpp, 2 * (size - 2) + 2 against 150); it is 77 here,
+// inferred from 78 measured with one argument more.
 Object016c16c0::Object016c16c0(const Name &name)
     : Object00c1b7f0(name), unknown194(), unknown1c0(), unknown1cc(45.0f), unknown1d0(90.0f),
       unknown1d4(1.15f), unknown1d8(1.35f), unknown1dc(0.4f), unknown1e0(0.5f), unknown1e4(0.25f),

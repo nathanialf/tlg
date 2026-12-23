@@ -52,10 +52,13 @@ extern const char D_15caeab[27];
  * (FUN_014917f0 each, then the track's own fields); then the name set and
  * the pointers after it cleared (Object016c31a0's form, func_012a9c00.cpp) */
 // NONMATCHING: 1698 bytes for 2631, one cause: Track016d7de8's constructor stays a call where the base has it in
-// line for both elements of the array (0x12e192f, 0x12e1aa2); every instruction outside it is the base's (round 2186B, a mini
-// with the companions). The inliner's prices (Inliner.cpp, shouldInline): the track's constructor 125 with
-// setFrames a call, setFrames 235; keeping setFrames a call until the track is in the holder needs a sum of 363.
-// With the loop over the sets written out in the constructor it is 175 against resize's 170 (needs under 170).
+// line for both elements of the array (0x12e192f, 0x12e1aa2). Its members and the order of its statements are the
+// base's: with two throwaway changes (the constructor forced in line, the pair at +0xe0 one store) the function
+// is equal, 400 of 400 instructions, every target right (round 2406B). What is missing is two sums of the unit's inliner and unroller. The
+// inliner (Inliner.cpp, shouldInline) keeps setFrames a call until the constructor is in the holder only if
+// 337 - 125 is at most setFrames' cost - 26: 212 against 209, setFrames costing 235 here; 240 would do. The array's
+// loop is unrolled at a size of 76 (LoopUnrollPass.cpp, 2 * (size - 2) + 2 against 150); it is 77 here,
+// inferred from 78 measured with one argument more.
 Object016c3580::Object016c3580(const Name &name)
     : Object00c1b7f0(name), unknown194(), unknown1c0(), unknown1cc(45.0f), unknown1d0(90.0f),
       unknown1d4(1.15f), unknown1d8(1.35f), unknown1dc(0.4f), unknown1e0(0.5f), unknown1e4(0.25f),

@@ -171,10 +171,11 @@ class Track016d5eb8 : public Object016d5eb8 /* derived name */
     /* held in line twice by FUN_01142c80 (0x11432ff, 0x1143472: the holder's
      * array of two, built one after the other), where Track016d6468's stays
      * out of line (FUN_01458df0) */
-    Track016d5eb8() : unknown128()
+    Track016d5eb8() : unknown128(0), unknown130(0), unknown138(0.0f), unknown13c(0.0f)
     {
-        unknownc0 = 0;
+        /* the count first: the clear of the four members stands ahead of the pair's store */
         unknownc4 = 2;
+        unknownc0 = 0;
         setFrames(3);
         unknowne8 = 3;
         unknowne0 = 4;
@@ -186,8 +187,12 @@ class Track016d5eb8 : public Object016d5eb8 /* derived name */
 
   private:
     u8 unknown120[0x8];
-    void *unknown128
-        [3]; /* +0x128: null from the constructor (one 24-byte clear before +0xc0's store) */
+    /* +0x128: four members, each cleared by the constructor (one 24-byte clear) */
+    void *unknown128; /* +0x128: set by the holder (0x1147f51, 0x1148365) */
+    void *
+        unknown130; /* +0x130: set by the holder (0x1147f59, 0x114836d; read as one at 0x1145c73) */
+    float unknown138; /* +0x138: set by the holder (0x1145cf1) */
+    float unknown13c; /* +0x13c: set by the holder (0x1145d4f) */
     float unknown140; /* +0x140: 1.1 from the constructor */
     float unknown144; /* +0x144: 1.35 from the constructor */
     u8 unknown148[0x8];
@@ -328,10 +333,11 @@ class Track016d7de8 : public Object016d7de8 /* derived name */
 {
   public:
     /* held in line twice by FUN_012e12b0 (0x12e192f, 0x12e1aa2) */
-    Track016d7de8() : unknown128()
+    Track016d7de8() : unknown128(0), unknown130(0), unknown138(0.0f), unknown13c(0.0f)
     {
-        unknownc0 = 0;
+        /* the count first: the clear of the four members stands ahead of the pair's store */
         unknownc4 = 2;
+        unknownc0 = 0;
         setFrames(3);
         unknowne8 = 3;
         unknowne0 = 4;
@@ -343,8 +349,11 @@ class Track016d7de8 : public Object016d7de8 /* derived name */
 
   private:
     u8 unknown120[0x8];
-    void *unknown128
-        [3]; /* +0x128: null from the constructor (one 24-byte clear before +0xc0's store) */
+    /* +0x128: four members, each cleared by the constructor (one 24-byte clear) */
+    void *unknown128; /* +0x128: set by the holder (0x12e6581) */
+    void *unknown130; /* +0x130: set by the holder (0x12e6589; read as one at 0x12e42a3) */
+    float unknown138; /* +0x138: set by the holder (0x12e4321) */
+    float unknown13c; /* +0x13c: set by the holder (0x12e437f) */
     float unknown140; /* +0x140: 1.1 from the constructor */
     float unknown144; /* +0x144: 1.35 from the constructor */
     u8 unknown148[0x8];

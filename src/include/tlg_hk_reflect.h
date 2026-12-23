@@ -9111,6 +9111,16 @@ extern const hkClass D_57c0cb0; /* hknpCollisionFilter's hkClass */
 extern const hkClassEnum D_1696e60[];
 extern const hkClassEnum *D_16dc620;
 
+/* The convex query's cache of the simplex it last ended on: four vertex
+ * indices and a byte holding the counts taken from each shape (0xa47e0
+ * reads the first count from bits 6 and 7, the second from bits 0 and 1).
+ * derived name. */
+struct SimplexCache000a8aa0 /* derived name */
+{
+    u8 vertexIds[4]; /* derived name */
+    u8 dimensions;   /* derived name */
+};
+
 /* A collision cache that keeps properties beside its contact data
  * (derived names): FUN_0017a0a0 reserves a property under a key (a bit of
  * the byte at +0x17 marks each key in use) of a size and an alignment, and
@@ -9147,7 +9157,10 @@ struct hknpManifoldCollisionCache /* derived name */
     /* The distance the manifold's points are looked for within, clamped to
      * 16 bits (the trigger modifier's slot 4, 0x16226b). derived name. */
     u16 unknownE;
-    u8 unknown10[6];
+    /* The simplex the convex query last ended on, handed to the linear
+     * cast's query (0x6a8e0 to 0x6a8fd). derived name. */
+    SimplexCache000a8aa0 simplex;
+    u8 unknown15;
     u8 propertyBufferOffset; /* derived name */
     u8 propertyKeysUsed;     /* derived name */
     u32 propertyOffsets;     /* derived name */
