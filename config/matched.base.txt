@@ -15960,3 +15960,4 @@ FUN_013d9730 src/game/unknown/func_00f84b30.cpp _Z12FUN_013d9730P7Float4ARKS_
 FUN_013e4c20 src/game/unknown/func_00fc6c80.cpp _Z12FUN_013e4c20P7Float4APKS_
 FUN_001a82f0 src/sce/unknown/leaf_001aaaf0.cpp _Z12FUN_001a82f0PhPKhjj
 FUN_001a9e10 src/sce/unknown/leaf_001aaaf0.cpp _Z12FUN_001a9e10PhPKhjj
+FUN_001a9ad0 src/sce/unknown/leaf_001aaaf0.cpp _Z12FUN_001a9ad0PhPKDv2_xjj

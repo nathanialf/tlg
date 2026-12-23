@@ -222,9 +222,10 @@ static inline Float4A blendTurns(const Float4A &from, const Float4A &to, float w
 
 /* derived name: the point at `t` of the cubic from one point to another whose
  * inner control points are a third of each end's tangent away, the first
- * one's w kept (each sum's left operand's, as the operators have it):
- * FUN_00517a50's own text beside it, without the derivative. The lanes are
- * summed side by side, one term at a time (0x519617 to 0x51963c) */
+ * one's w kept (each sum's left operand's, as the operators have it). The two
+ * ends are weighed first, then the two inner points, in the parameters' order:
+ * the second end's products free the registers the first inner point's take
+ * (0x519603 before 0x519607 and 0x51960b) */
 static inline Float4A cubicPoint(const Float4A &from, const Float4A &to, const Float4A &fromTangent,
                                  const Float4A &toTangent, float t)
 {
@@ -235,7 +236,7 @@ static inline Float4A cubicPoint(const Float4A &from, const Float4A &to, const F
     const float b0 = -t3 + 3.0f * t2 - 3.0f * t + 1.0f;
     const float b1 = 3.0f * t3 - 6.0f * t2 + 3.0f * t;
     const float b2 = -3.0f * t3 + 3.0f * t2;
-    return from * b0 + first * b1 + second * b2 + to * t3;
+    return from * b0 + to * t3 + first * b1 + second * b2;
 }
 
 /* derived name: a point put through a matrix, w 1: the function that
@@ -263,11 +264,11 @@ static inline PathPoint0051b980 pointAt(Object016ab1d8 *path, float distance)
     return FUN_0051e920(path, point, offset, distance >= 0.0f);
 }
 
-// NONMATCHING: 1,399 of 1,538 in place, the base's size, frame and slots; left,
-// in order: the sum of the two lengths (0x517fa0, the front first in the base,
-// the back here); the cubic's second half (0x5195a8 to 0x519617: the second
-// point's x is read before the second tangent's y is scaled, here after), and
-// the place of one constant behind it (0x519650).
+// NONMATCHING: 1,451 of 1,538 in place, every instruction the base's in kind and
+// order, the base's size, frame and slots; left, in order: the sum of the two
+// lengths (0x517fa0, the front first in the base, the back here); two values read
+// back in the other order (0x5183ec, 0x5183f3) and, from there, r14 and r15
+// exchanged through the main loop.
 /* derived names: the path made of two others, `blend` of the way from the
  * first to the second, each taken from its own current point moved by its
  * offset and by its share of `step`. Both are cut into points at the same
