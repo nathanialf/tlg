@@ -86,12 +86,17 @@ class Object00b8a230 : public Object016ba268 /* derived name; registered as Geom
     /* the object made for it at +0x38 (defined below) */
     inline Object00b89eb0 *object() const; /* derived name */
 
-    u8 unknown40[0x8];
-    Object016baa48 *unknown48;                 /* +0x48 */
-    Object016baa48 *unknown50;                 /* +0x50 */
-    Object016baa48 *unknown58;                 /* +0x58 */
+    int format;                /* +0x40: registered */
+    u32 flags44;               /* +0x44: bit 1 keeps the buffers' data (FUN_00c6a1a0) */
+    Object016baa48 *unknown48; /* +0x48 */
+    Object016baa48 *unknown50; /* +0x50 */
+    Object016baa48 *unknown58; /* +0x58 */
     Array05943280<Object016baa48 *> unknown60; /* +0x60 */
 };
+
+/* derived name: unless bit 1 of its flags is set, each of the set's buffers
+ * that is there purged (leaf_00c6a1a0.cpp) */
+void FUN_00c6a1a0(Object00b8a230 *self);
 
 /* derived names: the class whose vtable is at 0x16b7128
  * (config/vtables.derived.base.txt; 0x28 bytes, made by FUN_00bd7a00,

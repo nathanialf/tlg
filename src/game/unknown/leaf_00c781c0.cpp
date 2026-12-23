@@ -9,15 +9,39 @@
 #include "tlg_game_module00cb57e0.h"
 #include "tlg_game_names05949950.h"
 #include "tlg_game_object01388080.h"
+#include "tlg_game_object00b89eb0.h"
+#include "tlg_game_object016b85e0.h"
+#include "tlg_game_object016ba468.h"
 #include "tlg_game_object016baa48.h"
+#include "tlg_game_object016bda38.h"
 #include "tlg_game_object016c7020.h"
 #include "tlg_game_object05945a38.h"
 #include "tlg_game_particleswing.h"
 #include "tlg_game_property00e78f90.h"
 #include "tlg_game_record00c71690.h"
+#include "tlg_game_source00d0cf80.h"
+#include "tlg_math.h"
 
 /* derived name: a file's bytes as loaded, unless they are (leaf_00d44b30.cpp) */
 void FUN_00d44b30(const char *name, const char *extension, FileData00d44b30 *data);
+
+/* derived name: the string table's hash of a text (leaf_013aa820.cpp) */
+u32 FUN_013aa820(const char *text, u32 length);
+
+/* derived names: the object of an entry found in the record and put in the
+ * reference (leaf_00d43f90.cpp) */
+int FUN_00d43f90(Member05938c40_38 *record, Ref00503fb0<Object016b9108> *reference,
+                 const Name &entry, int mode);
+
+/* derived name: whether an object there is may be read again as of a type's
+ * name and under the file's own (0xc7a330, not written) */
+int FUN_00c7a330(Object016b9108 *object, const Name &typeName, const Name &name);
+
+/* derived name: the places that wait in the record's table given their
+ * objects (0xc72290, not written; called with 1, then with 0) */
+void FUN_00c72290(Record00c71690 *record, int first);
+
+void FUN_00c57940(Object016b85e0 *self, int value); /* derived name */
 
 /* derived name: asked for the name an object's name is looked up under, when
  * it is set (FUN_001bd010 stores FUN_002034c0 in it; the second argument is
@@ -90,6 +114,493 @@ template <class T> static inline const char *readValue(const char *data, void *v
     return data;
 }
 
+/* one property of an object read (below) */
+static const char *FUN_00c781c0(Record00c71690 *record, const char *data,
+                                const Property00e78f90 *property, Object016b9108 *object, Name name,
+                                int referencesOnly, int skip); /* derived name */
+
+/* derived name: a value of the kind 8, four rows copied whole (0xc77694) */
+struct FieldMatrix { /* derived name */
+    FieldVector rows[4];
+};
+
+/* derived name: a list of names read: their number, then each name's length
+ * and its characters (0xc750fb, 0xc752b9, 0xc7576f; writeObjects() of
+ * leaf_00c71690.cpp writes them) */
+static inline void readNames(Array01343a80<Name> &names, const char *data)
+{
+    const u32 count = *reinterpret_cast<const u32 *>(data);
+    data += sizeof(count);
+    names.setSize(count);
+    for (u32 i = 0; i < count; ++i) {
+        const u32 length = *reinterpret_cast<const u32 *>(data);
+        const char *text = data + sizeof(length);
+        names.at(i) = Name(FUN_013baad0(text, FUN_013aa820(text, length), length, 0));
+        data += length + u32(sizeof(length));
+    }
+}
+
+/* derived name: a new object of a name, of the type another name names; null
+ * when no type has the name (0xc75cc0 to 0xc75cf3: Object05945a38's object()
+ * of two names, over newObject()) */
+static inline Object016b9108 *newObjectOf(const Name &typeName, const Name &name)
+{
+    for (TypeEntry05945a38 *entry = D_5945a38->types[typeName.index & 0x1ff]; entry;
+         entry = entry->next)
+        if (entry->name == typeName.index)
+            return D_5945a38->newObject(name, entry->type);
+    return 0;
+}
+
+/* derived name: an array read from the file: the number of its elements,
+ * then the elements, each copied from where it stands (0xc76440 to
+ * 0xc775bc, 0xc7713f). A pair is made from the file's plain two floats
+ * (`From`) first: both are read before one is stored (0xc77518, 0xc77730) */
+template <class T, class From> static inline const char *readValues(const char *data, void *value)
+{
+    Array01343a80<T> &values = *static_cast<Array01343a80<T> *>(value);
+    const u32 count = *reinterpret_cast<const u32 *>(data);
+    values.resizeOwned(count);
+    data += sizeof(count);
+    for (u32 i = 0; i < count; ++i) {
+        const T &read = *reinterpret_cast<const From *>(data);
+        values.at(i) = read;
+        data += sizeof(From);
+    }
+    return data;
+}
+
+/* derived name: the same for elements aligned to 16, which the file's are
+ * not: each through a value of its own (0xc7761f to 0xc77629, 0xc776ae to
+ * 0xc776c7) */
+template <class T> static inline const char *readAlignedValues(const char *data, void *value)
+{
+    Array01343a80<T> &values = *static_cast<Array01343a80<T> *>(value);
+    const u32 count = *reinterpret_cast<const u32 *>(data);
+    values.resizeOwned(count);
+    data += sizeof(count);
+    for (u32 i = 0; i < count; ++i) {
+        T read;
+        memcpy(&read, data, sizeof(read));
+        data += sizeof(read);
+        values.at(i) = read;
+    }
+    return data;
+}
+
+/* derived name: an array taken from the original's, the file's passed over
+ * (0xc7628a, 0xc7777b to 0xc779d0) */
+template <class T>
+static inline const char *copyValues(const char *data, void *value, const void *from)
+{
+    static_cast<Array01343a80<T> *>(value)->assignOwned(
+        *static_cast<const Array01343a80<T> *>(from));
+    const u32 count = *reinterpret_cast<const u32 *>(data);
+    return data + sizeof(count) + count * u32(sizeof(T));
+}
+
+/* derived name: whether an array that is read lost an object it held which
+ * no file holds: one that is not written or whose type is not (the flags 1:
+ * isWritable() of leaf_00c71690.cpp) and that is not in it again (0xc768ed
+ * to 0xc769c8, 0xc76aa8 to 0xc76b8b) */
+static inline bool isLost(const Array01343a80<Ref00503fb0<Object016b9108>> &objects,
+                          Object016b9108 *object)
+{
+    if (!object || (!(object->flags16 & 1) && object->type && !(object->type->flags & 1)))
+        return false;
+    const Ref00503fb0<Object016b9108> held(object);
+    return objects.lacks(held);
+}
+
+/* derived name: an array of objects read as places of names (a type's and an
+ * object's for each), the waiting ones entered in the record; the objects it
+ * held that no file holds are kept behind them */
+static inline const char *readObjects(Record00c71690 *record, const char *data,
+                                      const Property00e78f90 &property, Object016b9108 *object)
+{
+    Array01343a80<Ref00503fb0<Object016b9108>> &objects =
+        *reinterpret_cast<Array01343a80<Ref00503fb0<Object016b9108>> *>(
+            reinterpret_cast<char *>(object) + property.offset);
+    const char *from = 0;
+    if (property.unknown4 & 0x40)
+        from = originalValue(object, &property);
+    const Array01343a80<Ref00503fb0<Object016b9108>> old(objects);
+    const u32 count = *reinterpret_cast<const u32 *>(data);
+    data += sizeof(count);
+    if (!count)
+        return data;
+    if (from) {
+        objects = *reinterpret_cast<const Array01343a80<Ref00503fb0<Object016b9108>> *>(from);
+        for (u32 i = 0; i < count; ++i)
+            data += 2 * sizeof(int);
+    } else {
+        objects.setSize(count);
+        for (u32 i = 0; i < count; ++i) {
+            const Name &target = record->names0.array.at(reinterpret_cast<const int *>(data)[1]);
+            Object016b9108 *found = usableNamed(target);
+            if (found) {
+                found = kindOf(found, D_5945a38->type(property.className));
+            } else {
+                void *place = &objects.at(i);
+                const int plain = property.unknown17 & 1;
+                Name key(Name::intern(target.string()));
+                if (resolveName(key))
+                    addPlace(record, key, place, plain);
+            }
+            data += 2 * sizeof(int);
+            objects.at(i).set(found);
+        }
+    }
+    const u32 held = old.size();
+    u32 lost = 0;
+    for (u32 i = 0; i < held; ++i)
+        lost += isLost(objects, old.at(i).get());
+    if (lost) {
+        const u32 first = objects.size();
+        objects.extend(first + lost);
+        u32 next = 0;
+        for (u32 i = 0; i < held; ++i) {
+            Object016b9108 *kept = old.at(i).get();
+            if (isLost(objects, kept)) {
+                objects.at(first + next).set(kept);
+                ++next;
+            }
+        }
+    }
+    object->flags |= property.unknown8;
+    return data;
+}
+
+/* derived name: an array of records read, each as the bytes it is made of.
+ * Those of an array taken from the original are copied to no place
+ * (`xor edi, edi` at 0xc75ff3) */
+static inline const char *readRecords(const char *data, const Property00e78f90 &property,
+                                      Object016b9108 *object)
+{
+    Source00d0cf80 *records = static_cast<Source00d0cf80 *>(property.enumeration);
+    if (!records || records->kind != 2)
+        return data;
+    char *value = reinterpret_cast<char *>(object) + property.offset;
+    const u32 size = records->size;
+    const char *from = 0;
+    if (property.unknown4 & 0x40)
+        from = originalValue(object, &property);
+    if (from) {
+        records->assign(value, from);
+        const u32 count = *reinterpret_cast<const u32 *>(data);
+        data += sizeof(count);
+        for (u32 i = 0; i < count; ++i) {
+            if (size)
+                memcpy(0, data, size);
+            data += size;
+        }
+    } else {
+        const u32 count = *reinterpret_cast<const u32 *>(data);
+        data += sizeof(count);
+        records->resize(value, count);
+        for (u32 i = 0; i < count; ++i) {
+            void *to = const_cast<void *>(records->record(value, i));
+            if (size)
+                memcpy(to, data, size);
+            data += size;
+        }
+    }
+    object->flags |= property.unknown8;
+    return data;
+}
+
+/* derived name: an array property read, or taken from the object this one
+ * was made from (0xc75e9c to 0xc77c22) */
+static inline const char *readArray(Record00c71690 *record, const char *data,
+                                    const Property00e78f90 &property, Object016b9108 *object)
+{
+    if (property.kind == 14)
+        return readRecords(data, property, object);
+    if (property.kind == 12)
+        return readObjects(record, data, property, object);
+    char *value = reinterpret_cast<char *>(object) + property.offset;
+    const char *from = 0;
+    if (property.unknown4 & 0x40)
+        from = originalValue(object, &property);
+    if (from) {
+        switch (property.kind) {
+        case 0:
+            return copyValues<int>(data, value, from);
+        case 1:
+            return copyValues<u32>(data, value, from);
+        case 2:
+            return copyValues<s64>(data, value, from);
+        case 3:
+            return copyValues<u64>(data, value, from);
+        case 4:
+            return copyValues<float>(data, value, from);
+        case 5:
+            return copyValues<Float2>(data, value, from);
+        case 6:
+            return copyValues<Float3Data>(data, value, from);
+        case 7:
+            return copyValues<FieldVector>(data, value, from);
+        case 8:
+            return copyValues<FieldMatrix>(data, value, from);
+        case 9:
+            return copyValues<Float2>(data, value, from);
+        case 10: {
+            *reinterpret_cast<Array01343a80<Name> *>(value) =
+                *reinterpret_cast<const Array01343a80<Name> *>(from);
+            const u32 count = *reinterpret_cast<const u32 *>(data);
+            return data + sizeof(count) + count * u32(sizeof(int));
+        }
+        default:
+            return data;
+        }
+    }
+    switch (property.kind) {
+    case 0:
+        return readValues<int, int>(data, value);
+    case 1:
+        return readValues<u32, u32>(data, value);
+    case 2:
+        return readValues<s64, s64>(data, value);
+    case 3:
+        return readValues<u64, u64>(data, value);
+    case 4:
+        return readValues<float, float>(data, value);
+    case 5:
+        return readValues<Float2, Float2Data>(data, value);
+    case 6:
+        return readValues<Float3Data, Float3Data>(data, value);
+    case 7:
+        return readAlignedValues<FieldVector>(data, value);
+    case 8:
+        return readAlignedValues<FieldMatrix>(data, value);
+    case 9:
+        return readValues<Float2, Float2Data>(data, value);
+    case 10: {
+        Array01343a80<Name> &names = *reinterpret_cast<Array01343a80<Name> *>(value);
+        const u32 count = *reinterpret_cast<const u32 *>(data);
+        names.setSize(count);
+        data += sizeof(count);
+        for (u32 i = 0; i < count; ++i) {
+            names.at(i) = record->names0.array.at(*reinterpret_cast<const int *>(data));
+            data += sizeof(int);
+        }
+        return data;
+    }
+    default:
+        FUN_00c831d0(0, "error %s", property.name14.string());
+        return data;
+    }
+}
+
+/* derived name: the listeners of the types of some of the record's objects
+ * told that they are read, each once, the file's own object left out
+ * (0xc77ec4 to 0xc77f44, 0xc77f51 to 0xc77fd0) */
+static inline void tellRead(Record00c71690 *record, u32 first, u32 last)
+{
+    const int silent = D_5938c40->unknown1f8;
+    for (u32 i = first; i < last; ++i) {
+        if (silent)
+            continue;
+        Object016b9108 *object = record->objectsC0.array.at(i).get();
+        if (object && record->object != object && !record->unknown540 && !(object->flags16 & 8)) {
+            if (TypeListener00cbc5a0 *listener = object->type->listener)
+                listener->slot1(object);
+            object->flags16 |= 8;
+        }
+    }
+}
+
+/* derived name: a geometry's buffers purged but for the array's from 28 on:
+ * each marked first (0xc780e1 to 0xc78149) */
+static inline void purgeGeometry(Object00b8a230 *geometry)
+{
+    if (geometry->unknown48)
+        geometry->unknown48->unknown80 |= 1;
+    if (geometry->unknown50)
+        geometry->unknown50->unknown80 |= 1;
+    if (geometry->unknown58)
+        geometry->unknown58->unknown80 |= 1;
+    for (u32 i = 0; i < geometry->unknown60.size(); ++i) {
+        if (Object016baa48 *buffer = geometry->unknown60.at(i)) {
+            if (i < 28)
+                buffer->unknown80 |= 1;
+            else
+                buffer->unknown80 &= ~1;
+        }
+    }
+    FUN_00c6a1a0(geometry);
+}
+
+/* FUN_00c74fd0: an object read back from the bytes of a binary object file:
+ * the lists of names, the objects the second and the third list name, then
+ * each object of the file: found under its name or made, its properties read
+ * (an object the reader is at already has its references read alone), and
+ * the types' listeners told. The scene's root lets go of the geometry data
+ * it has no more use for */
+// NONMATCHING: 12,846 bytes of 12,778, 2,263 instructions of 2,968 aligned (round 2314E): registers and block order
+int FUN_00c74fd0(Record00c71690 *record, const void *data, u32 size, Object016b9108 **object)
+{
+    record->clear();
+    if (!data || !size)
+        return 0;
+    const ObjectFileHead00c747e0 *head = static_cast<const ObjectFileHead00c747e0 *>(data);
+    const char *bytes = static_cast<const char *>(data);
+    const u32 objects = head->objects;
+    const u32 names0 = head->names0;
+    const u32 names20 = head->names20;
+    const u32 names40 = head->names40;
+    const u32 count = head->count;
+    if (!count)
+        return 0;
+    if (head->unfinished) {
+        record->clear();
+        return 0;
+    }
+    const u32 referred = head->referred;
+    const int name = head->name;
+    record->objectsC0.array.setSize(count - 1);
+    readNames(record->names0.array, bytes + names0);
+    record->name118 = record->names0.array.at(name);
+    if (names20 < size) {
+        readNames(record->names20.array, bytes + names20);
+        const u32 named = record->names20.array.size();
+        if (named) {
+            record->objects60.array.reserve(record->objects60.array.size() + named);
+            for (u32 i = 0; i < named; ++i) {
+                const Name each(record->names20.array.at(i));
+                if (each.index) {
+                    D_5945a38->lock201028.lock();
+                    const Ref00503fb0<Object016b9108> found(usableNamed(each));
+                    D_5945a38->lock201028.unlock();
+                    if (found.get()) {
+                        FUN_00c7aac0(&record->objects60, found);
+                    } else {
+                        Ref00503fb0<Object016b9108> loaded;
+                        FUN_00d43f90(D_5938c40->unknown38, &loaded, each, 0);
+                        FUN_00c7aac0(&record->objects60, loaded);
+                    }
+                }
+            }
+        }
+    }
+    if (names40 < size) {
+        readNames(record->names40.array, bytes + names40);
+        const u32 named = record->names40.array.size();
+        if (named) {
+            record->objects60.array.reserve(record->objects60.array.size() + named);
+            for (u32 i = 0; i < named; ++i) {
+                const Name each(record->names40.array.at(i));
+                if (each.index && !usableNamed(each)) {
+                    Ref00503fb0<Object016b9108> loaded;
+                    FUN_00d43f90(D_5938c40->unknown38, &loaded, each, 0);
+                    FUN_00c7aac0(&record->objects60, loaded);
+                }
+            }
+        }
+    }
+    const char *position = bytes + objects;
+    for (u32 i = 0; i < count; ++i) {
+        /* the places of three names: the type's, the object's and that of the
+         * object it was made from */
+        const int *places = reinterpret_cast<const int *>(position);
+        const Name &typeName = record->names0.array.at(places[0]);
+        const Name &objectName = record->names0.array.at(places[1]);
+        const Name &originalName = record->names0.array.at(places[2]);
+        if (!D_5945a38->type(typeName)) {
+            record->clear();
+            return 0;
+        }
+        position += 3 * sizeof(int);
+        int referencesOnly = 0;
+        int skip = 0;
+        const Type00503fb0 *type;
+        Object016b9108 *each = usableNamed(objectName);
+        if (each) {
+            if ((each->flags16 & 8) && (each->type->flags & 8)) {
+                referencesOnly = 1;
+            } else if (!FUN_00c7a330(each, typeName, record->name118)) {
+                record->clear();
+                return 0;
+            }
+            type = each->type;
+            skip = record->namesE0.array.indexOf(each->name) != -1;
+        } else {
+            each = newObjectOf(typeName, objectName);
+            if (!each) {
+                record->clear();
+                return 0;
+            }
+            if (!(each->type->flags & 0x10))
+                each->name10 = originalName;
+            type = each->type;
+        }
+        bool ended = false;
+        if (type) {
+            for (;;) {
+                const int place = *reinterpret_cast<const int *>(position);
+                position += sizeof(place);
+                if (place == -1)
+                    break;
+                const u32 length = *reinterpret_cast<const u32 *>(position);
+                position += sizeof(length);
+                Property00e78f90 property;
+                if (!FUN_00cb7e20(type, &record->names0.array.at(place), &property) ||
+                    (property.unknown4 & 2)) {
+                    position += length;
+                } else if (referencesOnly) {
+                    if (!property.isArray)
+                        FUN_00c781c0(record, position, &property, each, objectName, 1, 1);
+                    position += length;
+                } else if (!property.isArray) {
+                    position = FUN_00c781c0(record, position, &property, each, objectName, 0, skip);
+                } else if (length) {
+                    position = readArray(record, position, property, each);
+                }
+            }
+            ended = true;
+        }
+        FUN_00c7aac0(&record->objectsC0, Ref00503fb0<Object016b9108>(each));
+        /* the end's mark, of an object with no type */
+        if (!ended)
+            position += sizeof(int);
+        if (i == referred)
+            record->object = each;
+    }
+    if (record->places.count) {
+        FUN_00c72290(record, 1);
+        FUN_00c72290(record, 0);
+    }
+    tellRead(record, referred + 1, record->objectsC0.array.size());
+    tellRead(record, 0, referred);
+    const int unknown1f8 = D_5938c40->unknown1f8;
+    if (record->object) {
+        if (!unknown1f8 && !(record->object->flags16 & 8) && !record->unknown540) {
+            if (TypeListener00cbc5a0 *listener = record->object->type->listener)
+                listener->slot1(record->object);
+            record->object->flags16 |= 8;
+        }
+        Object016b9108 *node = record->object;
+        if (node && node->isKindOf(D_5939080)) {
+            FUN_00c57940(static_cast<Object016b85e0 *>(node), 1);
+            if (node->isKindOf(D_5948b00)) {
+                const Object016ba468 *root = static_cast<const Object016ba468 *>(node);
+                if (!(root->baseName == root->name)) {
+                    if (Object016b9108 *geometry = root->held258.get())
+                        purgeGeometry(static_cast<Object00b8a230 *>(geometry));
+                }
+            }
+        }
+        const u32 read = record->objectsC0.array.size();
+        for (u32 i = 0; i < read; ++i)
+            record->objectsC0.array.at(i).get()->flags16 &= ~8;
+        record->object->flags16 &= ~8;
+    }
+    if (object && !unknown1f8)
+        *object = record->object;
+    record->clear();
+    return 1;
+}
+
 /* FUN_00c781c0: one property of an object read from the bytes of a binary
  * object file (FUN_00c74fd0): names as places in the record's first list,
  * an object as the places of its type's name and its own. A property with
@@ -97,14 +608,14 @@ template <class T> static inline const char *readValue(const char *data, void *v
  * `referencesOnly` set only the objects referred to are looked at, with
  * `skip` set a value is passed over; the bytes after the value are handed
  * back */
-// NONMATCHING: 4,858 bytes of 5,097, 816 instructions aligned (round 2312E): `name` reaches the base
-// as its index (0xc781d4), which needs FUN_00c74fd0 written; 0x593a588's function is called by address
+// NONMATCHING: 4,861 bytes of 5,097, 816 instructions aligned (round 2314E), `name` as its index as in
+// the base (0xc781d4); 0x593a588's function is called by address
 // until FUN_001bd010 stores it; the table's test stands before referencesOnly's in the base (0xc78205);
 // the first question's flag is tested the other way round (0xc783a3); the two switches' cases stand in
 // another order (0xc78baa, 0xc793a7)
-const char *FUN_00c781c0(Record00c71690 *record, const char *data, const Property00e78f90 *property,
-                         Object016b9108 *object, Name name, int referencesOnly,
-                         int skip) /* derived name */
+static const char *FUN_00c781c0(Record00c71690 *record, const char *data,
+                                const Property00e78f90 *property, Object016b9108 *object, Name name,
+                                int referencesOnly, int skip) /* derived name */
 {
     if (property->kind == 12) {
         /* a place in the list, read again behind `found`'s test (0xc78a12) */

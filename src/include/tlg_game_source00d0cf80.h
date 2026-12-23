@@ -29,9 +29,11 @@ class Source00d0cf80 : public Enumeration00e78f90 /* derived name */
   public:
     virtual int records(const void *value) const; /* slot 2 */
     virtual void slot3();
-    virtual void slot4();
+    /* slot 4: the records of another value taken (0xc75fa6) */
+    virtual void assign(void *value, const void *from); /* derived name */
     virtual void slot5();
-    virtual void slot6();
+    /* slot 6: a value given `records` records (0xc7635b) */
+    virtual void resize(void *value, int records);                  /* derived name */
     virtual const void *record(const void *value, int index) const; /* slot 7 */
     virtual void slot8();
     virtual const Entry00d0cf80 *entries(); /* slot 9 */

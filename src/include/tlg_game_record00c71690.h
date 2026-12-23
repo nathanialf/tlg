@@ -100,7 +100,8 @@ class Record00c71690 /* derived name */
      * object's type being told (0xc72855) */
     int everyObject;
     int silent;
-    u64 unknown108;                       /* +0x108 */
+    /* +0x108: the object the file was written from, once it is read (0xc77e84) */
+    Object016b9108 *object;               /* derived name */
     u64 unknown110;                       /* +0x110 */
     Name name118;                         /* +0x118 */
     u32 size;                             /* +0x11c */
@@ -143,7 +144,7 @@ int FUN_00c747e0(Record00c71690 *record, Object016b9108 *object, TextBuffer00d70
                  TextBuffer00d705f0 *body);
 
 /* derived name: an object read back from the bytes of a binary object file
- * into `object`, nonzero when it was (not written) */
+ * into `object`, nonzero when it was (leaf_00c781c0.cpp) */
 int FUN_00c74fd0(Record00c71690 *record, const void *data, u32 size, Object016b9108 **object);
 
 #endif

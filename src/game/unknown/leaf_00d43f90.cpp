@@ -16,7 +16,7 @@ void FUN_00cbd3a0(Object05945a38 *owner, unsigned mark); /* derived name */
  * reference (null when none is found), the references the thread keeps
  * meanwhile dropped again on a thread whose flag is set (its list's count
  * read before the search); answers whether it was found */
-int FUN_00d43f90(Member05938c40_38 *record, AtomicRef0045c470<Object016b9108> *reference,
+int FUN_00d43f90(Member05938c40_38 *record, Ref00503fb0<Object016b9108> *reference,
                  const Name &entry, int mode) /* derived name */
 {
     unsigned mark = 0;

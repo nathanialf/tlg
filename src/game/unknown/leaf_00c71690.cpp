@@ -15,7 +15,7 @@
 
 /* FUN_00c71690: the lists made empty in order, then the block */
 Record00c71690::Record00c71690()
-    : everyObject(0), silent(0), unknown108(0), unknown110(0), name118(), size(0), unknown540(0)
+    : everyObject(0), silent(0), object(0), unknown110(0), name118(), size(0), unknown540(0)
 {
 }
 
@@ -29,7 +29,7 @@ Record00c71690::~Record00c71690()
  * deleted, then the table emptied and the size cleared */
 void Record00c71690::clear()
 {
-    unknown108 = 0;
+    object = 0;
     unknown110 = 0;
     names0.array.removeAll();
     names0.array.freeBlock();
