@@ -1,6 +1,12 @@
 /* src/libs/unknown/: library-region functions (below 0x1a3e00; docs/TARGETS.md) matched before their library is known. */
 #include "tlg_hk_reflect.h"
 
+/* derived name: slot 3 of hkSkinBinding's vtable returns its reflected class. */
+const hkClass *hkSkinBinding::getClassType() const /* derived name */
+{
+    return &D_57bd288;
+}
+
 /* derived names: the finish callback of hkSkinBinding's type info (0x57bd2d8):
  * construct the object in place from a loaded image through its out-of-line
  * finish constructor. */

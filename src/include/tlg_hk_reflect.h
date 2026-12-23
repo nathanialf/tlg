@@ -8401,6 +8401,7 @@ class alignas(16) hknpShape : public hkReferencedObject
     enum ShapeType {
         SHAPE_TYPE_CONVEX = 0,
         SHAPE_TYPE_CONVEX_POLYTOPE = 1,
+        SHAPE_TYPE_HEIGHT_FIELD = 9, /* the height field's (0x12a8b0) */
         SHAPE_TYPE_NOT_IMPLEMENTED = 22
     };
 
@@ -19944,7 +19945,7 @@ extern const hkClass D_57bd288; /* hkSkinBinding's hkClass */
  * pointer to hkMeshShape) at +0x10, worldFromBoneTransforms (array of
  * hkTransform) at +0x18, boneNames (array of hkStringPtr) at +0x28. Slots 5
  * to 9 forward to the skin (slot 5 folded onto 0xabf0, slot 6 onto 0x89f0;
- * 0xaa520, FUN_000aa530 the name, 0xaa540). Its finish constructor 0xaa4f0
+ * 0xaa520, 0xaa530 the name, 0xaa540). Its finish constructor 0xaa4f0
  * is out of line, jumped to by the finish callback FUN_000242e0 and called
  * by the reflection initializer at 0x24390. */
 class hkSkinBinding : public hkMeshShape
@@ -19952,8 +19953,8 @@ class hkSkinBinding : public hkMeshShape
   public:
     hkSkinBinding(hkFinishLoadedObjectFlag flag);
 
-    /* Inline, emitted with the vtable in the file of the key function
-     * getClassType: the base variant 0xaa3d0 frees the arrays from +0x28
+    /* Inline, emitted with the vtable in the file of the key function, slot
+     * 7 (func_000aa4f0.cpp): the base variant 0xaa3d0 frees the arrays from +0x28
      * down and releases the skin; the complete one 0xaa370 is a jump to it
      * and the deleting one 0xaa380 frees the object after it. */
     virtual ~hkSkinBinding() {}
@@ -19962,10 +19963,10 @@ class hkSkinBinding : public hkMeshShape
      * tlg_lib_unknown.h). */
     static void operator delete(void *object, unsigned long numBytes);
 
-    const hkClass *getClassType() const;             /* vtable slot 3, FUN_000242d0 */
-    void FUN_000aa520(const hkMeshSection &section); /* vtable slot 7; derived name */
-    const char *FUN_000aa530() const;                /* vtable slot 8; derived name */
-    void FUN_000aa540(const char *newName);          /* vtable slot 9; derived name */
+    void unknownVirtual7(const hkMeshSection &section); /* vtable slot 7, 0xaa520 */
+    const char *getName() const;                        /* vtable slot 8, 0xaa530; derived name */
+    void setName(const char *newName);                  /* vtable slot 9, 0xaa540; derived name */
+    const hkClass *getClassType() const;                /* vtable slot 3, 0x242d0 */
 
     /* The record's members (0x1691c90). */
     hkRefPtr<hkMeshShape> skin;
@@ -20402,8 +20403,8 @@ class hknpHeightFieldShape : public hknpCompositeShape
     {
     }
 
-    /* Inline, emitted where the vtable is used (the compressed shape's
-     * destructor, func_00175c00.cpp): the base destructor 0x12a8c0 stores
+    /* Inline, emitted with the vtable in the file of the key function, slot
+     * 5 (func_0012aa80.cpp): the base destructor 0x12a8c0 stores
      * the vtable 0x16a3e30 (address point 0x16a3e40) and frees the min-max
      * tree's levels, then runs the composite shape's inline; the complete
      * destructor 0x12a850 (slot 0) is a separate jump to it, which 3.3 makes
@@ -20412,6 +20413,13 @@ class hknpHeightFieldShape : public hknpCompositeShape
      * base's D1 before D0 is a vtable initializer's order. Slot 7 0x12aa80
      * is shared with the compressed shape's vtable. */
     virtual ~hknpHeightFieldShape() {}
+
+    /* Slot 5 (0x12a8b0): the shape's type. */
+    ShapeType unknownVirtual5() const;
+
+    /* Slot 7 (0x12aa80): the field's box under a transform, no radius
+     * added. */
+    void unknownVirtual7(const Mat4 &transform, hkAabb &aabbOut) const;
 
     /* A min-max tree cell's bounds (0x12b670): the level's cell at x and z,
      * when inside the level's resolution, its eight 16-bit values widened

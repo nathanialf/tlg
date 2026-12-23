@@ -2670,11 +2670,6 @@ class Object0000b330 : public hkError /* derived name */
     hkCriticalSection criticalSection;     /* derived name */
 };
 
-/* Slot 7 of hknpHeightFieldShape's vtable (and of 0x16a5990's): its box
- * under a transform, no radius added. derived name. */
-void FUN_0012aa80(const hknpHeightFieldShape *self, const Mat4 &transform,
-                  hkAabb &aabbOut); /* derived name */
-
 /* The 0x40-byte object hkVersionPatchManager's creator 0x199f80 builds
  * zeroed at its +0x10 (derived name): a string map, an array of 8-byte
  * elements and a string map whose values are strings it owns. Its

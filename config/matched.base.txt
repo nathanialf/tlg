@@ -211,7 +211,7 @@ FUN_0008e5c0 src/libs/unknown/func_0008e6b0.cpp _ZL38finishLoadedObjecthkRootLev
 FUN_0008e820 src/libs/unknown/func_0008e8c0.cpp _ZL43finishLoadedObjecthkMemoryResourceContainerPvi
 FUN_0008e870 src/libs/unknown/func_0008e8c0.cpp _ZL40finishLoadedObjecthkMemoryResourceHandlePvi
 FUN_00092200 src/libs/unknown/func_00092200.cpp
-_ZN13hkSkinBindingD1Ev src/libs/unknown/leaf_000242d0.cpp
+_ZN13hkSkinBindingD1Ev src/libs/unknown/func_000aa4f0.cpp
 FUN_000acae0 src/libs/unknown/leaf_000acae0.cpp _ZNK20hkMemoryMeshMaterial12FUN_000acae0Ev
 FUN_000acaf0 src/libs/unknown/leaf_000acaf0.cpp _ZN20hkMemoryMeshMaterial12FUN_000acaf0Em
 FUN_000ad6e0 src/libs/unknown/leaf_000ad6e0.cpp _ZNK19hkMemoryMeshTexture12FUN_000ad6e0Ev
@@ -222,7 +222,7 @@ FUN_000ad750 src/libs/unknown/leaf_000ad750.cpp _ZNK19hkMemoryMeshTexture12FUN_0
 FUN_000ad760 src/libs/unknown/leaf_000ad760.cpp _ZN19hkMemoryMeshTexture12FUN_000ad760EN13hkMeshTexture16TextureUsageTypeE
 _ZN25hkStorageSkinnedMeshShapeD1Ev src/libs/unknown/func_000ae6b0.cpp
 FUN_00128640 src/libs/unknown/func_00127a50.cpp _ZNK12_GLOBAL__N_117TreeQuery00127a5015unknownVirtual4Ev
-_ZN20hknpHeightFieldShapeD1Ev src/libs/unknown/func_00175c00.cpp
+_ZN20hknpHeightFieldShapeD1Ev src/libs/unknown/func_0012aa80.cpp
 FUN_0014e0a0 src/libs/unknown/func_0014e0a0.cpp
 _ZN20hknpCollidePairsTaskD1Ev src/libs/unknown/func_0015e7f0.cpp
 _ZN18hknpMountedBallGunD1Ev src/libs/unknown/func_00166890.cpp
@@ -271,7 +271,7 @@ FUN_000acb00 src/libs/unknown/leaf_000acb00.cpp _ZNK20hkMemoryMeshMaterial12FUN_
 FUN_000acb10 src/libs/unknown/leaf_000acb10.cpp _ZN20hkMemoryMeshMaterial12FUN_000acb10Ef
 FUN_000acb20 src/libs/unknown/leaf_000acb20.cpp _ZNK20hkMemoryMeshMaterial12FUN_000acb20Ev
 FUN_000acb30 src/libs/unknown/leaf_000acb30.cpp _ZN20hkMemoryMeshMaterial12FUN_000acb30Ef
-FUN_0012a8b0 src/libs/unknown/leaf_0012a8b0.cpp
+FUN_0012a8b0 src/libs/unknown/func_0012aa80.cpp _ZNK20hknpHeightFieldShape15unknownVirtual5Ev
 FUN_00154e00 src/libs/unknown/leaf_00154e00.cpp _ZN27hknpDefaultBroadPhaseConfig12FUN_00154e00Em
 FUN_00156db0 src/libs/unknown/leaf_00156db0.cpp
 FUN_001585f0 src/libs/unknown/leaf_001585f0.cpp
@@ -313,7 +313,7 @@ FUN_0001a4a0 src/libs/unknown/leaf_0001a4a0.cpp
 FUN_00023370 src/libs/unknown/leaf_00023370.cpp _ZNK21hkSkinnedRefMeshShape12getClassTypeEv
 FUN_000238c0 src/libs/unknown/leaf_000238c0.cpp _ZNK22hkMultipleVertexBuffer12getClassTypeEv
 FUN_00023de0 src/libs/unknown/leaf_00023de0.cpp _ZNK17hkMemoryMeshShape12getClassTypeEv
-FUN_000242d0 src/libs/unknown/leaf_000242d0.cpp _ZNK13hkSkinBinding12getClassTypeEv
+FUN_000242d0 src/libs/unknown/func_000242e0.cpp _ZNK13hkSkinBinding12getClassTypeEv
 FUN_000246c0 src/libs/unknown/leaf_000246c0.cpp _ZNK20hkMemoryMeshMaterial12getClassTypeEv
 FUN_000247f0 src/libs/unknown/leaf_000247f0.cpp _ZNK19hkMemoryMeshTexture12getClassTypeEv
 FUN_00027b10 src/libs/unknown/leaf_00027b10.cpp
@@ -452,7 +452,7 @@ FUN_00067c60 src/libs/unknown/func_00067c60.cpp _ZNK24hkpWrappedConstraintData15
 FUN_0007b5a0 src/libs/unknown/leaf_0007b5a0.cpp _ZNK17hkpConstraintData12FUN_0007b5a0EPKvS1_S1_RDv4_f
 FUN_0007fad0 src/libs/unknown/leaf_0007fad0.cpp _ZNK24hkpLinearParametricCurve12FUN_0007fad0Ev
 FUN_00095aa0 src/libs/unknown/func_00095aa0.cpp
-FUN_000aa530 src/libs/unknown/func_000aa530.cpp _ZNK13hkSkinBinding12FUN_000aa530Ev
+FUN_000aa530 src/libs/unknown/func_000aa4f0.cpp _ZNK13hkSkinBinding7getNameEv
 FUN_000cf8c0 src/libs/unknown/func_000cf8c0.cpp _ZN24hknpScaledQueryCollector12FUN_000cf8c0Ev
 FUN_001659b0 src/libs/unknown/func_001659b0.cpp _ZN19hknpVehicleInstance12FUN_001659b0Ev
 FUN_0016d080 src/libs/unknown/func_0016d080.cpp _ZN30hknpScaledOffsetQueryCollector12FUN_0016d080Ev
@@ -522,8 +522,8 @@ FUN_00065f00 src/libs/unknown/leaf_00065f00.cpp _Z12FUN_00065f00P14Object00065f2
 FUN_0007d5b0 src/libs/unknown/func_0007d5b0.cpp _ZNK24hkpWrappedConstraintData15unknownVirtual6ERN17hkpConstraintData14ConstraintInfoE
 FUN_000910d0 src/libs/unknown/leaf_000910d0.cpp _ZN15BufferAllocator12FUN_000910d0Ev
 FUN_000946f0 src/libs/unknown/leaf_000946f0.cpp _ZN20BufferedStreamReader12FUN_000946f0Ev
-FUN_000aa520 src/libs/unknown/func_000aa520.cpp _ZN13hkSkinBinding12FUN_000aa520ERK13hkMeshSection
-FUN_000aa540 src/libs/unknown/func_000aa540.cpp _ZN13hkSkinBinding12FUN_000aa540EPKc
+FUN_000aa520 src/libs/unknown/func_000aa4f0.cpp _ZN13hkSkinBinding15unknownVirtual7ERK13hkMeshSection
+FUN_000aa540 src/libs/unknown/func_000aa4f0.cpp _ZN13hkSkinBinding7setNameEPKc
 FUN_000ad7b0 src/libs/unknown/func_000ad7b0.cpp _ZN15FileImageSource12FUN_000ad7b0Ev
 FUN_000ae770 src/libs/unknown/leaf_000ae770.cpp _ZNK25hkStorageSkinnedMeshShape12FUN_000ae770EN18hkSkinnedMeshShape9BoneSetIdERNS0_7BoneSetE
 FUN_00162550 src/libs/unknown/leaf_00162550.cpp _ZN19hknpVehicleInstance12FUN_00162550E10hknpBodyId
@@ -1335,10 +1335,10 @@ _ZN18hkcdPlanarGeometryD0Ev src/libs/unknown/func_0009b1c0.cpp
 _ZN20hkcdPlanarCsgOperandD0Ev src/libs/unknown/func_0009c120.cpp
 _ZN20hkcdPlanarCsgOperandD1Ev src/libs/unknown/func_0009c120.cpp
 _ZN34hkcdPlanarGeometryPlanesCollectionD0Ev src/libs/unknown/func_0009c910.cpp
-_ZN13hkSkinBindingD0Ev src/libs/unknown/leaf_000242d0.cpp
+_ZN13hkSkinBindingD0Ev src/libs/unknown/func_000aa4f0.cpp
 FUN_000aa680 src/libs/unknown/func_000aa680.cpp
 _ZN25hkStorageSkinnedMeshShapeD0Ev src/libs/unknown/func_000ae6b0.cpp
-_ZN20hknpHeightFieldShapeD0Ev src/libs/unknown/func_00175c00.cpp
+_ZN20hknpHeightFieldShapeD0Ev src/libs/unknown/func_0012aa80.cpp
 FUN_00157ea0 src/libs/unknown/func_00157ea0.cpp
 _ZN23hknpCompressedMeshShapeD0Ev src/libs/unknown/func_001586d0.cpp
 FUN_00159600 src/libs/unknown/func_00159600.cpp
@@ -1447,7 +1447,7 @@ FUN_00014be0 src/libs/unknown/func_00014be0.cpp _ZN18FixedSizeAllocator14blockFr
 FUN_0003caa0 src/libs/unknown/func_0003cb00.cpp _ZL36cleanupLoadedObjecthknpShapeInstancePv
 _ZN23hkpPulleyConstraintDataC1Ev src/libs/unknown/func_00082510.cpp _ZN23hkpPulleyConstraintDataC2Ev
 _ZN23hknpCompressedMeshShapeC1E24hkFinishLoadedObjectFlag src/libs/unknown/func_00158610.cpp _ZN23hknpCompressedMeshShapeC2E24hkFinishLoadedObjectFlag
-FUN_0012aa80 src/libs/unknown/func_0012aa80.cpp
+FUN_0012aa80 src/libs/unknown/func_0012aa80.cpp _ZNK20hknpHeightFieldShape15unknownVirtual7ERK4Mat4R6hkAabb
 FUN_0017ca80 src/libs/unknown/func_0017ca80.cpp _ZNK21hkp6DofConstraintData12FUN_0017ca80EPKvS1_PK16hkpSolverResultsRDv4_f
 FUN_00007740 src/libs/unknown/func_00007740.cpp
 _ZN8hkThreadD1Ev src/libs/unknown/func_000104c0.cpp
@@ -2015,7 +2015,7 @@ FUN_0008e380 src/libs/unknown/func_0008e380.cpp _GLOBAL__I_a
 FUN_0008e460 src/libs/unknown/func_0008e460.cpp _GLOBAL__I_a
 FUN_00091d50 src/libs/havok/Common/Base/System/Io/Platform/Ps4/hkPs4StreamWriter.cpp _Z12FUN_00091d50PKcii
 FUN_0008b890 src/libs/unknown/func_0008b890.cpp _GLOBAL__I_a
-_ZN20hknpHeightFieldShapeD2Ev src/libs/unknown/func_00175c00.cpp
+_ZN20hknpHeightFieldShapeD2Ev src/libs/unknown/func_0012aa80.cpp
 _ZN30hknpCompressedHeightFieldShapeD1Ev src/libs/unknown/func_00175c00.cpp
 _ZN30hknpCompressedHeightFieldShapeD0Ev src/libs/unknown/func_00175c00.cpp
 FUN_001540a0 src/libs/unknown/func_001540a0.cpp _ZNK23hknpConvexPolytopeShape12FUN_001540a0Ev
@@ -2378,7 +2378,7 @@ _ZN14hkMemorySystemD2Ev src/libs/unknown/hkMemorySystem.cpp
 _ZN22hkFreeListMemorySystemD0Ev src/libs/unknown/func_0000c360.cpp
 FUN_0008f220 src/libs/unknown/func_0008f220.cpp _ZN18BlockListAllocator10blockAllocEi
 _ZN14hkxSkinBindingD2Ev src/libs/unknown/func_0008a9b0.cpp
-_ZN13hkSkinBindingD2Ev src/libs/unknown/leaf_000242d0.cpp
+_ZN13hkSkinBindingD2Ev src/libs/unknown/func_000aa4f0.cpp
 FUN_0017c970 src/libs/unknown/func_0017c970.cpp _ZN21hkp6DofConstraintData12FUN_0017c970ERK29hkpRagdollMotorConstraintAtomNS_9AtomIndexE
 FUN_000ae890 src/libs/unknown/func_000ae890.cpp _ZN25hkStorageSkinnedMeshShape12FUN_000ae890EP11hkMeshShapeN18hkSkinnedMeshShape9BoneSetIdEi
 FUN_00199f80 src/libs/unknown/func_00199f80.cpp _Z12FUN_00199f80v
