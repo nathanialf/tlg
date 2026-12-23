@@ -2,6 +2,7 @@
 #include "tlg_types.h"
 
 #include "tlg_game_assert.h"
+#include "tlg_game_copypackets0132f390.h"
 #include "tlg_game_gnm.h"
 #include "tlg_game_jscomputecontext.h"
 #include "tlg_game_object016c3be0.h"
@@ -9,16 +10,12 @@
 /* The checks name the function and its parameters (JsComputeContext.cpp:444
  * and 445). The label is eight bytes the command buffer embeds behind a NOP
  * packet (its first dword aligned to eight bytes), set to 1 here; the copy
- * goes in DMA packets (the type-3 header 0xc0055000) of 0x1ffffc bytes, the
- * last one with the rest and the sync bit, the source's size rounded up to
- * four bytes (a buffer's stride, 1 when 0, times its count; a texture's
- * pitch times its height); then a WRITE_DATA packet (0xc0043700) writes
- * zero to the label. A packet with no room is dropped, the addresses still
- * advanced. Both resources then take the context's stamp. */
-// NONMATCHING: 0.82 in a module of its units (mini642): the chunk loop is rotated with a guard here; the base
-// keeps one header holding the room's test for both the loop's packet and the last one (`r12d` from -1, jmp to
-// the header) and stores the rest at -0x254 before it; the texture's size multiplied into eax in the base
-void JsComputeContext::FUN_01302700(Object016c3be0 *pDstResource, Object016c3be0 *pSrcResource)
+ * is the graphics library's (copyData01302700, in line here), the source's
+ * size rounded up to four bytes (a buffer's stride, 1 when 0, times its
+ * count; a texture's pitch times its height); then a WRITE_DATA packet
+ * (0xc0043700) writes zero to the label. Both resources then take the
+ * context's stamp. */
+void JsComputeContext::AsyncCopyResource(Object016c3be0 *pDstResource, Object016c3be0 *pSrcResource)
 {
     ANZU_ASSERT(JS_COMPUTE_CONTEXT_CPP, 444, pDstResource != nullptr);
     ANZU_ASSERT(JS_COMPUTE_CONTEXT_CPP, 445, pSrcResource != nullptr);
@@ -38,40 +35,30 @@ void JsComputeContext::FUN_01302700(Object016c3be0 *pDstResource, Object016c3be0
     *label = 1;
     const u64 zero = 0;
 
-    u64 dst;
+    void *dst;
     if (pDstResource->state124 == JS_RESOURCE_DIMENSION_BUFFER)
-        dst = (static_cast<u64>(pDstResource->descriptor.regs[1]) & 0xfff) << 32 |
-              pDstResource->descriptor.regs[0];
+        dst = reinterpret_cast<void *>((static_cast<u64>(pDstResource->descriptor.regs[1]) & 0xfff)
+                                           << 32 |
+                                       pDstResource->descriptor.regs[0]);
     else
-        dst = static_cast<u64>(FUN_012fcd90(&pDstResource->textureRegs70)) << 8;
-    u64 src;
+        dst = reinterpret_cast<void *>(static_cast<u64>(FUN_012fcd90(&pDstResource->textureRegs70))
+                                       << 8);
+    const void *src;
     u32 size;
     if (pSrcResource->state124 == JS_RESOURCE_DIMENSION_BUFFER) {
         const u32 *regs = pSrcResource->descriptor.regs;
-        src = (static_cast<u64>(regs[1]) & 0xfff) << 32 | regs[0];
+        src = reinterpret_cast<const void *>((static_cast<u64>(regs[1]) & 0xfff) << 32 | regs[0]);
         u32 stride = (regs[1] >> 16) & 0x3fff;
         size = (stride ? stride : 1) * regs[2];
     } else {
         const Texture01499fa0 *texture = &pSrcResource->textureRegs70;
-        src = static_cast<u64>(FUN_012fcd90(texture)) << 8;
+        src = reinterpret_cast<const void *>(static_cast<u64>(FUN_012fcd90(texture)) << 8);
         u32 pitch = ((texture->word10 >> 13) & 0x3fff) + 1;
         u32 height = ((texture->word8 >> 14) & 0x3fff) + 1;
         size = pitch * height;
     }
 
-    const u32 bytes = (size + 3) & ~3u;
-    u32 packets = bytes / 0x1ffffc;
-    u32 last = bytes % 0x1ffffc;
-    if (last == 0) {
-        last = packets;
-        --packets;
-    }
-    for (u32 i = 0; i < packets; ++i) {
-        commands.dmaData(dst, src, 0x1ffffc, 0x04004000);
-        src += 0x1ffffc;
-        dst += 0x1ffffc;
-    }
-    commands.dmaData(dst, src, last, 0x84004000);
+    copyData01302700(&commands, dst, src, (size + 3) & ~3u);
 
     commands.writeData(reinterpret_cast<u64>(label), reinterpret_cast<const u32 *>(&zero), 2);
 

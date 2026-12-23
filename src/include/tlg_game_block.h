@@ -181,15 +181,16 @@ inline void releaseBlock(void *block) /* derived name */
  * 0x1b5a04, `mov edx, [rbx+0x10]` at 0x1b5a24 above `test rsi, rsi`), and
  * the entry itself is loaded only in the arm that allocates (`mov rdi,
  * [rcx+rdx*8]` at 0x1b5a4f); the other arm indexes the same table by the
- * header's owner (0x1b5a2c). */
+ * header's owner (0x1b5a2c). The missing block is tested for first, as the
+ * releases do: FUN_00fa67e0, whose planes array is made with room for eight,
+ * calls slot 4 through r8 (0xfa68bc) and slot 5 through rbx (0xfa68a3). */
 inline void *reallocateBlock(void *block, unsigned size, unsigned alignment,
                              Owner05943280 *first) /* derived name */
 {
-    if (block) {
-        const BlockHeader05943280 *header = static_cast<BlockHeader05943280 *>(block) - 1;
-        return D_5943280[header->owner].get()->slot5(block, size, alignment, 1);
-    }
-    return first->slot4(size, alignment, 1);
+    if (!block)
+        return first->slot4(size, alignment, 1);
+    const BlockHeader05943280 *header = static_cast<BlockHeader05943280 *>(block) - 1;
+    return D_5943280[header->owner].get()->slot5(block, size, alignment, 1);
 }
 
 /* derived name: the same where the block's owner is looked up with a

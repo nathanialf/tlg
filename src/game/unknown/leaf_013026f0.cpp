@@ -3,5 +3,5 @@
 
 void JsComputeContext::CopyResource(Object016c3be0 *pDstResource, Object016c3be0 *pSrcResource)
 {
-    FUN_01302700(pDstResource, pSrcResource);
+    AsyncCopyResource(pDstResource, pSrcResource);
 }

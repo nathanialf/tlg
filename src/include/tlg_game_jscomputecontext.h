@@ -248,7 +248,7 @@ class JsComputeContext : public JsContext
      * offset not read (JsDeviceContext's slot 16 is the same method) */
     virtual void CopyStructureCount(JsBuffer *pDstBuffer, u32 DstAlignedByteOffset,
                                     JsUnorderedAccessView *pSrcView); /* derived name */
-    /* slot 17 (0x13026f0): FUN_01302700 (AsyncCopyResource) with its two resources */
+    /* slot 17 (0x13026f0): AsyncCopyResource with its two resources */
     virtual void CopyResource(Object016c3be0 *pDstResource, Object016c3be0 *pSrcResource);
     /* slots 18 and 19 (0x13025c0, 0x13024a0): a subresource mapped as
      * AsyncMap maps it (leaf_013025c0.cpp, leaf_013024a0.cpp) */
@@ -305,9 +305,8 @@ class JsComputeContext : public JsContext
     /* the source's bytes copied into the destination by DMA packets of at
      * most 0x1ffffc bytes, a label set to 1 in the command buffer and
      * cleared by the GPU after them; both take the context's stamp
-     * (leaf_01302700.cpp; also called directly). Its checks name it
-     * AsyncCopyResource; FUN_01302700 until it is matched (docs/MATCH.md step 6) */
-    void FUN_01302700(Object016c3be0 *pDstResource, Object016c3be0 *pSrcResource);
+     * (leaf_01302700.cpp; also called directly). Its checks name it */
+    void AsyncCopyResource(Object016c3be0 *pDstResource, Object016c3be0 *pSrcResource);
     /* the buffer stamped, then the view's count written to the buffer's
      * base address: the view's own initial count (0 for none) when it has
      * no slot, the slot's initial count when bound with one, else by a

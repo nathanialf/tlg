@@ -14,3 +14,7 @@ _ZN22ConstantBuffer0132eb104initEvjPFbP21CommandBuffer01496a80jS0_ES0_
 _Z13addConstraintP14Object00b46c90P14Object016b6dc8
 # The locator's settings put back, inlined in FUN_00ab1d60:
 _ZN14Object016b2c5013resetSettingsEv
+# A soldier's target's hiding test, inlined in FUN_00430580 (0x4305a2 to 0x4305c6):
+_ZNK13SoldierTarget8isHidingEv
+# The graphics library's copy for a compute queue, inlined in FUN_01302700:
+_Z16copyData01302700P21CommandBuffer01496a80PvPKvj

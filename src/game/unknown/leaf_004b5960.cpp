@@ -32,8 +32,7 @@ void FUN_004b5960(Holder004b5760 *holder, Array05943280<Entry0046e0f0> *entries)
         }
         entry.made8 = true;
         SoldierTarget *source = object->soldierTarget.get();
-        const bool attached = source->slot5() && source->component.get() &&
-                              (source->hidden || (source->component.get()->flags5c & 1));
+        const bool attached = source->isHiding();
         const unsigned flags5c = object->aiRecognitionFlags;
         entry.flaga =
             attached || (!(flags5c & 8) && ((object->recognitionFlags & 0x100) || (flags5c & 3)));

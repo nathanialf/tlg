@@ -40,3 +40,13 @@ Float4 SoldierTarget::slot8(int) const
     result.w = w;
     return result;
 }
+
+/* every failure before the two flags leaves through one block, and whether
+ * they were asked is a value beside their answer (FUN_004b65c0 keeps both: cl
+ * and al, 0x4b6742 to 0x4b676c) */
+bool SoldierTarget::isHiding() const /* derived name */
+{
+    if (const GameObjectExt *source = slot5() ? component.get() : 0)
+        return hidden || (source->flags5c & 1);
+    return false;
+}

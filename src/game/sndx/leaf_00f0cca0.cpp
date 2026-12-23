@@ -38,11 +38,6 @@ void FUN_00f0cca0(Speakers00f0cdd0 *layout, u32 angle, s32 spread, float *levels
 /* derived name: a sound at `angle` added to the levels of the two speakers
  * it stands between (each at most 4), their scales multiplied into
  * `scales` when it is given */
-// NONMATCHING: 102/106, the same size, in the mini with sndx_sine.cpp (single-unit quarterSine
-// stays a call): the limit's load only. Allocation gives it xmm3 after `vmulss xmm2, xmm2, xmm3`
-// as the base (0xf0cf06); the build's post-RA pass renames it xmm4 and loads it before that
-// multiply. Round 1792C: both sines equal with quarterSine out of line at the compile (the
-// caller's Reassociate no longer ranks its products below the division's chain), 1 compile.
 void FUN_00f0cdd0(Speakers00f0cdd0 *layout, u32 angle, float *levels, float *scales,
                   float gain) /* derived name */
 {
@@ -58,10 +53,10 @@ void FUN_00f0cdd0(Speakers00f0cdd0 *layout, u32 angle, float *levels, float *sca
     const s32 along = ((at - a->angle) << 14) / (b->angle - a->angle);
     const u32 first = a->channel;
     const u32 second = b->channel;
-    const float firstGain = quarterSine(0x4000 - along) * (a->level * kLevelStep);
-    const float secondGain = quarterSine(along) * (b->level * kLevelStep);
-    levels[first] = smaller(firstGain * gain + levels[first], kLevelLimit);
-    levels[second] = smaller(secondGain * gain + levels[second], kLevelLimit);
+    const float firstGain = quarterSine(0x4000 - along) * (a->level * kLevelStep) * gain;
+    const float secondGain = quarterSine(along) * (b->level * kLevelStep) * gain;
+    levels[first] = smaller(firstGain + levels[first], kLevelLimit);
+    levels[second] = smaller(secondGain + levels[second], kLevelLimit);
     if (scales) {
         scales[first] = a->scale * scales[first];
         scales[second] = b->scale * scales[second];

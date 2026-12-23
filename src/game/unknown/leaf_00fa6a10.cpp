@@ -12,9 +12,9 @@ static const float EPSILON = 1e-5f; /* derived name */
  * made into a local array with room for eight, then, unless the record's size
  * is under 1e-5 or neither of the argument's sizes at +0x700 and +0x738 is
  * above zero, appended to the argument's second planes */
-// NONMATCHING: in a mini (this unit, leaf_0139e0d0.cpp, leaf_00ebf3f0.cpp) 136/143, size equal (round 1151B, one
-// compile): one register: the local array's first allocation (the no-block arm, slot 4) takes the owner's vtable in
-// r8 in the base (`mov r8, [rdi]; call [r8+0x20]`), rbx here as in the other arm; the rest is the base's
+// NONMATCHING: the text is the base's: equal, 143/143, in a mini that holds every unit but the
+// callee's. FUN_00fa5620's draft (func_00fa5620.cpp) stops before it fills `planes`, so the link
+// takes the array for empty here (524 bytes, 9/143 with that unit); a row once that body is written
 void FUN_00fa6a10(Object00fa6a10 *self, Argument00faa6c0 *argument) /* derived name */
 {
     const InfoRecord00faa6c0 &info = argument->info->records[1];

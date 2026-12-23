@@ -55,9 +55,7 @@ class SoldierTargetInfo : public Object016b9108
      * bit 0 or 1 of aiRecognitionFlags set; else bit 0 of recognitionFlags */
     bool shown() const /* derived name */
     {
-        const SoldierTarget *held = soldierTarget.get();
-        if (held->slot5() && held->component.get() &&
-            (held->hidden || (held->component.get()->flags5c & 1)))
+        if (soldierTarget.get()->isHiding())
             return false;
         if (!(aiRecognitionFlags & 8) && ((recognitionFlags & 0x100) || (aiRecognitionFlags & 3)))
             return false;

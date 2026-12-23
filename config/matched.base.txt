@@ -15870,3 +15870,7 @@ FUN_008196e0 src/game/unknown/leaf_008192d0.cpp _Z12FUN_008196e0P9lua_State
 FUN_00ab1d60 src/game/unknown/func_00ab26d0.cpp _Z12FUN_00ab1d60P9lua_State
 _ZN14Object00214e10D1Ev src/game/unknown/leaf_00214e10.cpp
 FUN_004683a0 src/game/unknown/leaf_004683a0.cpp _Z12FUN_004683a0P9lua_State
+FUN_00f0cdd0 src/game/sndx/leaf_00f0cca0.cpp _Z12FUN_00f0cdd0P16Speakers00f0cdd0jPfS1_f
+FUN_00f05cd0 src/game/sndx/leaf_00f05cd0.cpp _Z12FUN_00f05cd0P16Speakers00f0cdd0jPf
+FUN_00abfac0 src/game/unknown/leaf_00abf750.cpp _Z12FUN_00abfac0P14Handle00acd950
+FUN_01302700 src/game/unknown/leaf_01302700.cpp _ZN16JsComputeContext17AsyncCopyResourceEP14Object016c3be0S1_

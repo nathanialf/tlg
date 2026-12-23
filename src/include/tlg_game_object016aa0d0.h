@@ -51,6 +51,13 @@ class SoldierTarget : public Object016b9108
      * when the table has one */
     void setComponent(GameObjectExt *source, int value); /* derived name */
 
+    /* whether it hides: slot 5 answers, the component is there, and its own
+     * byte or bit 0 of the component's "Flags" is set. In line at every site
+     * (SoldierTargetInfo::shown(), FUN_004b65c0, FUN_004b5960) and with no
+     * copy of its own in the executable; in func_004b0100.cpp, this class's
+     * file: the callers' branches on its answer are laid as those on another
+     * file's function are (0xabfdd8, 0x463bdc) */
+    bool isHiding() const; /* derived name */
     virtual void slot9();  /* derived name; FUN_004aff80 (leaf_004aff80.cpp) */
     virtual void slot10(); /* derived name; FUN_004affa0, empty */
     /* slot 11, FUN_004affb0 (leaf_004affb0.cpp): the position and the

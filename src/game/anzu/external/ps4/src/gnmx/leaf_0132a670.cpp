@@ -107,8 +107,9 @@ void FUN_0132a9a0(Member01313f00 *self, u32 stage, u32 index, const u32 *buffer)
     }
 }
 
-// NONMATCHING: 51/218, 879 of 889 bytes: as FUN_0132a670 (0x132ad04 to 0x132ad15); with the subtraction
-// put back 889 bytes and 198/218: the slot and the group are in r13 and r12 for the base's r12 and r13
+// NONMATCHING: 31/218, 884 of 889 bytes: as FUN_0132a670 (0x132ad04 to 0x132ad15), and that fold keeps the
+// second 15 - slot from being joined to the first (0x132aed3 complements the entry's shift): with the
+// subtraction put back and the two joined every byte is the base's
 void FUN_0132acd0(Member01313f00 *self, u32 stage, u32 index, const u32 *buffer) /* derived name */
 {
     const u32 stageBit = 1 << stage;
@@ -130,7 +131,8 @@ void FUN_0132acd0(Member01313f00 *self, u32 stage, u32 index, const u32 *buffer)
         block.current[slot] = *reinterpret_cast<const Descriptor0132a670 *>(buffer);
         setSlot(state.constantBuffers, group, bit);
     } else {
-        if (keepSlots(state.constantBuffers, group, ~bit) && !block.current)
+        const u16 others = ~(1 << (15 - slot));
+        if (keepSlots(state.constantBuffers, group, others) && !block.current)
             block.current = self->allocateConstantBuffers(stage, group);
     }
     u32 mask = 1 << index;
