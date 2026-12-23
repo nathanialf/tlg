@@ -51,6 +51,33 @@ struct Queue013b7c50 { /* derived name */
         lock.unlock();
     }
 
+    /* whether nothing is queued, the counts read under the lock (0xe9536f to
+     * 0xe9542b) */
+    bool empty() /* derived name */
+    {
+        lock.lock();
+        const bool none = read == write;
+        lock.unlock();
+        return none;
+    }
+
+    /* the oldest request taken out into `request`, which is left alone when
+     * there is none; true when there was none (`mov cl, 1` at 0xe955e7 and
+     * 0xe95c54, cleared with a request; FUN_00e95a80's loop keeps the last
+     * request: 0xe95c62) */
+    bool pop(Request00e96620 *&request) /* derived name */
+    {
+        bool none = true;
+        lock.lock();
+        if (read != write) {
+            request = requests[read & 0xfff];
+            ++read;
+            none = false;
+        }
+        lock.unlock();
+        return none;
+    }
+
     /* what is queued, under the lock: the write count less the read count */
     int pending()
     {
@@ -70,13 +97,23 @@ struct Queue013b7c50 { /* derived name */
     Lock059458a4 lock;  /* +0x8008 */
 };
 
-/* derived name: the loader's third ring, of 1024 (0x2010 bytes at +0x10058);
- * its entries are not traced */
+/* derived name: the loader's third ring, of 1024 (0x2010 bytes at +0x10058):
+ * the requests whose function is still to be called, by another thread than
+ * the loader's (0xe9585d to 0xe95957) */
 struct Ring013b7c50 { /* derived name */
 
     Ring013b7c50() : read(0), write(0) {}
 
-    void *entries[0x400];
+    /* a request put in, dropped when the ring is full */
+    void push(Request00e96620 *request) /* derived name */
+    {
+        lock.lock();
+        if (write - read < 0x400)
+            requests[write++ & 0x3ff] = request;
+        lock.unlock();
+    }
+
+    Request00e96620 *requests[0x400];
     /* volatile: as the queues' */
     volatile int read;  /* +0x2000 */
     volatile int write; /* +0x2004 */
@@ -92,23 +129,34 @@ struct Loader013b7c50 { /* derived name */
     {
         threads[0] = 0;
         threads[1] = 0;
-        idle = 2;
+        busy = 2;
     }
 
     /* the flag, the semaphores and the threads made (func_00c32940.cpp); 0
      * when a thread could not be made */
     int start(); /* derived name */
 
+    /* what each of the threads does until they are to end, in line in
+     * FUN_00e95140 (leaf_00e95140.cpp) */
+    void run(); /* derived name */
+
+    /* in line in run() */
+    void serve(Request00e96620 *request); /* derived name */
+
     pthread_t threads[2];         /* +0x0 */
     Holder01384780 event;         /* +0x10 */
     Holder013847b0 semaphores[2]; /* +0x20: one a queue, signalled for each request (0xe968e2) */
-    /* +0x30: the threads not at work. volatile: each takes itself off with a
-     * locked instruction and adds itself again (0xe95218, 0xe952ad) */
-    volatile int idle;       /* derived name */
+    /* +0x30: the threads that do not watch their queues: 2 until they run,
+     * then each takes itself off, and is on while it has a request in hand or
+     * has slept for long (0xe95218, 0xe9553a, 0xe959e6, 0xe952ad). volatile:
+     * the threads change it with locked instructions */
+    volatile int busy;       /* derived name */
     Lock059458a4 lock;       /* +0x34: held while a request is put in */
     Queue013b7c50 queues[2]; /* +0x38 */
     Ring013b7c50 ring;       /* +0x10058 */
-    Lock059458a4 lock12068;  /* +0x12068: taken by the threads (0xe951f0) */
+    /* +0x12068: held as a writer for a moment by each thread before it takes
+     * a request, so it waits while the readers hold it (0xe95460 to 0xe95531) */
+    ReadLock01331c10 lock12068;
     /* +0x1206c: the threads started. volatile: each takes its number from it
      * with a locked add (0xe9516b) */
     volatile int started; /* derived name */
@@ -123,5 +171,9 @@ static_assert(offsetof(Loader013b7c50, queues) == 0x38 &&
  * called for it (leaf_00e96620.cpp) */
 Request00e96620 *FUN_00e96620(Loader013b7c50 *loader, const Name &name, RequestDone00e96620 done,
                               void *argument, int unknown, int second);
+
+/* derived names: the body of the loader's two threads, given the loader
+ * (leaf_00e95140.cpp) */
+void FUN_00e95140(void *argument);
 
 #endif

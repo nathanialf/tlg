@@ -20,13 +20,12 @@
  * the unordered access views, a view whose count is set from its initial
  * count by a DMA packet of the count to its place at +0x130b8. True without
  * a usage. */
-// NONMATCHING: 1,750 bytes for 1,785, 21/393 in place, in a mini with src/game/command_buffer.cpp and
-// leaf_0132a670.cpp, whose setSampler the link takes in line here (the DMA packet likewise). The slot's
-// shift is `xor ecx, 15` where the base has `mov ecx, 15; sub ecx, slot` (0x131d096), the fold of
-// leaf_0132a670.cpp's setters; without it 1,769 bytes and 117/393: the subtraction and the stage's address
-// formed in the loop (`lea r13, [r8 + rcx]`) are the base's. Left then: the samplers' group offset
-// (0x131d13d: `lea esi, [rax + r11]; shl esi, 2; movzx eax, si` for this build's one `and`), the
-// sampler's pointer the base spills at 0x131d170, the group's bit in the frame, and the frame's slots.
+// NONMATCHING: 1,769 bytes for 1,785, in a mini with src/game/command_buffer.cpp and leaf_0132a670.cpp,
+// whose setSampler the link takes in line here (the DMA packet likewise). The group's offset and the
+// block's address (0x131d12d to 0x131d16a) are the base's. Left: the sampler's mask, widened twice in the
+// base (`movzx ecx, si` at 0x131d26a and 0x131d288), by this build once more, with a copy kept over the
+// branch; the loop's registers and the frame's slots, which follow from it; and the order of four
+// instructions in the constant buffers' head (0x131cdfb).
 bool JsDeviceContext::FUN_0131cdb0(u32 first, u32 kind, Usage0131cdb0 *usage)
 {
     if (!usage)

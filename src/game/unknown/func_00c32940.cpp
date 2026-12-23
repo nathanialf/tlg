@@ -109,8 +109,6 @@ int FUN_00ca7750(Table00ca41c0 *objects); /* leaf_00ca7750.cpp */
  * fails */
 int FUN_00c83870(Object016b89c8 *functions);
 
-void FUN_00e95140(void *loader); /* derived name: the body of the loader's threads */
-
 /* derived name: a command added to the game's commands unless one of its
  * name is there (as func_00cbb000.cpp's; in line at nine places here, the
  * first at 0xc32ab2) */

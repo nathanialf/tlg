@@ -11,8 +11,8 @@
  * second of the type D_57dad78 points to (a path), reads the third as a
  * number with the second's reader (FUN_00c8d380; nothing set when absent),
  * points the path's pair at +0x258 at the first object's +0x320 and the
- * pointer at its +0x430, hands the path to FUN_0051afa0 with 0, 0 and the
- * number, clears the pair and returns 1; 0 otherwise. */
+ * pointer at its +0x430, hands the path to FUN_0051afa0 with the number,
+ * 0 and 0, clears the pair and returns 1; 0 otherwise. */
 
 /* derived name: an object of D_5829020's type (leaf_002c40a0.cpp) */
 class Object00ab6db0 : public Object016b9108 /* derived name */
@@ -42,7 +42,7 @@ int FUN_00ab6db0(lua_State *state) /* derived name */
         float value;
         FUN_00c8d380(&second, &value);
         path->setTarget(mover->unknown320, mover->unknown430);
-        FUN_0051afa0(path, 0, 0, value);
+        FUN_0051afa0(path, value, 0, 0);
         path->setTarget(0, 0);
         return 1;
     }

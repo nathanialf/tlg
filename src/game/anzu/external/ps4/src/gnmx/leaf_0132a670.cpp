@@ -201,8 +201,12 @@ void FUN_0132b310(Member01313f00 *self, u32 index, const u32 *view) /* derived n
 
 /* derived name: a sampler set in a stage's slot: its four words copied into
  * the group's block, the slot marked set, the stage marked when the slot is
- * bound. The base holds it at no address: the link took it into FUN_0131cdb0
- * (0x131d070 to 0x131d2b7), its one caller. */
+ * bound; for a null one the slot cleared, as the setters above do. The base
+ * holds it at no address: the link took it into FUN_0131cdb0 (0x131d070 to
+ * 0x131d2b7), its one caller, whose sampler is never null: the test and the
+ * other arm are gone there (the block's address, made at 0x131d130, is what
+ * the test leaves). The vertex buffers' setter, in line in FUN_013143e0,
+ * shows both arms (0x1318f81, 0x13190c0). */
 void Member01313f00::setSampler(u32 stage, u32 index, const u32 *sampler)
 {
     const u32 stageBit = 1 << stage;
@@ -218,15 +222,24 @@ void Member01313f00::setSampler(u32 stage, u32 index, const u32 *sampler)
         state.samplers[group].bits = 0;
     }
     Group0132a670 &block = state.samplers[group];
-    if (!block.current)
-        block.current = allocateSamplers(stage, group);
-    block.current[slot] = *reinterpret_cast<const Descriptor0132a670 *>(sampler);
-    setSlot(state.samplers, group, bit);
+    if (sampler) {
+        if (!block.current)
+            block.current = allocateSamplers(stage, group);
+        block.current[slot] = *reinterpret_cast<const Descriptor0132a670 *>(sampler);
+        setSlot(state.samplers, group, bit);
+    } else {
+        if (keepSlots(state.samplers, group, ~bit) && !block.current)
+            block.current = allocateSamplers(stage, group);
+    }
     u16 mask = 1 << index;
     if (state.samplerBound & mask)
         slotsSet |= stageBit;
-    state.samplerMask |= mask;
-    state.changes |= 0x20000000;
+    if (sampler) {
+        state.samplerMask |= mask;
+        state.changes |= 0x20000000;
+    } else {
+        state.samplerMask &= ~u64(mask);
+    }
 }
 
 /* derived name: the stage's own words, up to 16, the highest first through a falling switch (the

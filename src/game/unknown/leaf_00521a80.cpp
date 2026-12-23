@@ -49,10 +49,6 @@ static PathPoint0051b980 *pointAlong(PathPoint0051b980 *point, float along, floa
  * one's, scaled to length 1, the path cut to its lengths (FUN_0051b380),
  * then the turn (FUN_00517010). Returns 1 when it was made, moved and
  * turned. Its caller is FUN_003c42d0 (twice). */
-// NONMATCHING: 130/144 single-unit, 664 bytes as the base's (round 2174D). The squared length and the scaling
-// are the base's with x, y and z named after the length. Left: the next point's lerp: the base reads next's y, from's y, the
-// offset, next's x, from's x, next's z, and from's z only after y's sum (0x521bbd to 0x521c0b); here from's
-// z is read with next's. 7,000 orders of the block's final IR through the code generator: none gives it.
 int FUN_00521a80(Object016ab1d8 *path, const Array01343a80<Float4A> *points, void *unknown,
                  float distance, float step)
 {
@@ -66,11 +62,14 @@ int FUN_00521a80(Object016ab1d8 *path, const Array01343a80<Float4A> *points, voi
     if (PathPoint0051b980 *point = pointAlong(path->unknown270, move + path->unknown278, offset)) {
         const Float4A &from = point->direction30;
         const PathPoint0051b980 *next = static_cast<const PathPoint0051b980 *>(point->next0);
-        const Float4 direction =
-            next ? Float4((next->direction30.x - from.x) * offset + from.x,
-                          (next->direction30.y - from.y) * offset + from.y,
-                          (next->direction30.z - from.z) * offset + from.z, from.w)
-                 : Float4(from);
+        Float4 direction;
+        if (next) {
+            const Float4 to(next->direction30);
+            direction = Float4(offset * (to.x - from.x) + from.x, offset * (to.y - from.y) + from.y,
+                               offset * (to.z - from.z) + from.z, from.w);
+        } else {
+            direction = from;
+        }
         path->unknown270 = point;
         path->unknown278 = offset;
         path->BasePos = Float4(offset * from.x + point->point.x, offset * from.y + point->point.y,

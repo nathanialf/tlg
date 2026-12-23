@@ -370,7 +370,7 @@ void FUN_00516350(Object016ab1d8 *part); /* derived name: the reset */
 /* derived name: the path made again from its goals ("Ai2MakePath",
  * FUN_0031d9a0; "Ai2MovePath", FUN_00ab6db0); returns an int, 0 or 1 (`and
  * ebx, 1` before 0x51b36e); two base callers read it (0x3ad0eb, 0x3ad496) */
-int FUN_0051afa0(Object016ab1d8 *path, int unknown1, int unknown2, float value);
+int FUN_0051afa0(Object016ab1d8 *path, float distance, int bySteps, int flag);
 void FUN_0051b380(Object016ab1d8 *path); /* derived name: the cut to its lengths */
 void FUN_005154c0(Object016ab1d8 *path); /* derived name: the points emptied */
 /* derived name: `count` points made and put on the list, as one block when

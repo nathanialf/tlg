@@ -11,7 +11,7 @@
  * the same variable; when that is of the type D_57dad78 points to
  * ("DetailPath", Object016ab1d8, leaf_00511380.cpp), reads the third and then the fourth
  * argument as numbers (FUN_00c8d380) into one float and hands the path to
- * FUN_0051afa0 with 0, 0 and that float (the fourth argument's). Returns 0. */
+ * FUN_0051afa0 with that float (the fourth argument's), 0 and 0. Returns 0. */
 
 extern Type00503fb0 *D_57cc6c8; /* derived name: the condor's type */
 
@@ -33,7 +33,7 @@ int FUN_0031d9a0(lua_State *state) /* derived name */
             FUN_00c8d380(&third, &value);
             ArgumentReader00c8c290 fourth(state, 3);
             FUN_00c8d380(&fourth, &value);
-            FUN_0051afa0(path, 0, 0, value);
+            FUN_0051afa0(path, value, 0, 0);
         }
     }
     return 0;

@@ -15905,3 +15905,5 @@ FUN_00d70520 src/game/unknown/leaf_00d70520.cpp _ZN18TextBuffer00d705f012FUN_00d
 FUN_00d705f0 src/game/unknown/leaf_00d70520.cpp _ZN18TextBuffer00d705f012FUN_00d705f0EPKc
 FUN_00334c40 src/game/unknown/leaf_00334c40.cpp _Z12FUN_00334c40P9lua_State
 FUN_00d417d0 src/game/unknown/leaf_00d417d0.cpp _Z12FUN_00d417d0P14Object00d417d0
+FUN_0051afa0 src/game/unknown/leaf_0051afa0.cpp _Z12FUN_0051afa0P14Object016ab1d8fii
+FUN_00521a80 src/game/unknown/leaf_00521a80.cpp _Z12FUN_00521a80P14Object016ab1d8PK13Array01343a80I7Float4AEPvff

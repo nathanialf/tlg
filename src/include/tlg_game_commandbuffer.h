@@ -194,16 +194,19 @@ struct CommandBuffer01496a80 /* derived name */
     /* derived name: an embedded-data packet (the type-3 NOP 0xc0008100, the
      * word count at bits 16 to 29) of `dwords` words tagged with a byte offset
      * in the constant engine's 48 KiB, its words returned; null when they
-     * would not fit there or there is no room for the packet */
-    inline u32 *allocateConstants(u32 offset, u32 dwords)
+     * would not fit there or there is no room for the packet. The offset is
+     * 16 bits: the first check is made on it (0x131d144, 0x1318fc4), the rest
+     * on its word (0x131d152, 0x1318fd2) */
+    inline u32 *allocateConstants(u16 offset, u32 dwords)
     {
-        if (offset >= 0xc000 || offset + dwords * sizeof(u32) > 0xc000)
+        const u32 begin = offset;
+        if (begin >= 0xc000 || begin + dwords * sizeof(u32) > 0xc000)
             return 0;
         if (remaining() < dwords + 2 && !reserve(this, dwords + 2, userData))
             return 0;
         u32 *packet = cursor;
         packet[0] = 0xc0008100 | dwords << 16;
-        packet[1] = offset;
+        packet[1] = begin;
         cursor += dwords + 2;
         return cursor - dwords;
     }
