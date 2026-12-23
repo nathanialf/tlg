@@ -783,7 +783,13 @@ class Object016d3130 : public Object016b9108 /* derived name */
     /* inlined in the creator FUN_00e8e740, registered "EmitterSwing" (0x88
      * bytes): the eight vectors zero (0x60 bytes from +0x24: three 32-byte
      * stores, 0xe8e862 to 0xe8e86e) */
-    Object016d3130(const Name &name) : Object016b9108(name) {}
+    Object016d3130(const Name &name)
+        : Object016b9108(name), amplitude0(0.0f, 0.0f, 0.0f), amplitude1(0.0f, 0.0f, 0.0f),
+          amplitudeRange0(0.0f, 0.0f, 0.0f), amplitudeRange1(0.0f, 0.0f, 0.0f),
+          cycle0(0.0f, 0.0f, 0.0f), cycle1(0.0f, 0.0f, 0.0f), cycleRange0(0.0f, 0.0f, 0.0f),
+          cycleRange1(0.0f, 0.0f, 0.0f)
+    {
+    }
 
     virtual ~Object016d3130() {}
 

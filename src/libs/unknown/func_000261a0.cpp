@@ -47,7 +47,7 @@ void hkDiagonalizedMassProperties::FUN_00026490(hkMassProperties &out) const
     scaled.col2 = _mm_mul_ps(broadcast<2>(inertiaTensor), rotation.col2);
     out.inertiaTensor.FUN_0001abb0(scaled, rotation);
     out.volume = volume;
-    out.centerOfMass = centerOfMass;
+    out.centerOfMass.quad = centerOfMass;
     out.mass = mass;
 }
 
@@ -76,6 +76,6 @@ void hkCompressedMassProperties::FUN_000261a0(hkMassProperties &out) const
     scaled.col2 = _mm_mul_ps(broadcast<2>(inertiaTensor), rotation.col2);
     out.inertiaTensor.FUN_0001abb0(scaled, rotation);
     out.volume = volume;
-    out.centerOfMass = unpackVector(centerOfMass);
+    out.centerOfMass.quad = unpackVector(centerOfMass);
     out.mass = mass;
 }

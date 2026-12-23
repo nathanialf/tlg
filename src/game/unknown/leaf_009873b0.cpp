@@ -44,6 +44,9 @@ struct Object009873b0 { /* derived name */
 };
 
 struct Source009873b0; /* derived name: the argument FUN_009f38d0 reads the span from */
+/* derived name: what FUN_009f38d0 writes besides the span, where it is asked to (tested as a pointer
+ * at 0x9f41c1) */
+struct Detail009f38d0;
 
 /* the file's own objects, built by its static initializer (0x98ba40) after
  * the vector constants of tlg_game_vector.h, in this order: three names from
@@ -68,8 +71,8 @@ Float4A D_5822010(VECTOR_Y);
 static const Vector4 D_5822030(0.85f, 0.85f, 0.85f, 1.0f);
 Float4A D_5821f70(VECTOR_Z);
 
-void FUN_009f38d0(const Source009873b0 *source, Span009873b0 *span, int mode, float distance,
-                  Vector4 color); /* derived name */
+void FUN_009f38d0(const Source009873b0 *source, Span009873b0 *span, Detail009f38d0 *detail,
+                  float distance, Vector4 color); /* derived name */
 void FUN_01381b90(Object009873b0 *self, Float4A *point, Float4A *direction, float t,
                   const Span009873b0 *span);                     /* derived name */
 void FUN_0020c3b0(Float4A *rotation, float x, float y, float z); /* derived name */

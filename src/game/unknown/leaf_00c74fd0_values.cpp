@@ -4,6 +4,7 @@
 #include "tlg_game_fieldvector.h"
 #include "tlg_game_float2.h"
 #include "tlg_game_matrix01343890.h"
+#include "tlg_game_particleswing.h"
 #include "tlg_math.h"
 
 /* The readers of an array's values, all inlined by the link in FUN_00c74fd0
@@ -62,6 +63,6 @@ template const char *readValues<s64, s64>(u32, const char *, void *);
 template const char *readValues<u64, u64>(u32, const char *, void *);
 template const char *readValues<float, float>(u32, const char *, void *);
 template const char *readValues<Float2, Float2Data>(u32, const char *, void *);
-template const char *readValues<Float3Data, Float3Data>(u32, const char *, void *);
+template const char *readValues<Float3, Float3Data>(u32, const char *, void *);
 template const char *readAlignedValues<FieldVector>(u32, const char *, void *);
 template const char *readAlignedValues<FieldMatrix>(u32, const char *, void *);

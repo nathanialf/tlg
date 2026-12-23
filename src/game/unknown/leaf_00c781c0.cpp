@@ -330,7 +330,7 @@ const char *readArray(Record00c71690 *record, const char *position, const char *
                 data = copyValues<Float2>(array, value, from);
                 break;
             case 6:
-                data = copyValues<Float3Data>(array, value, from);
+                data = copyValues<Float3>(array, value, from);
                 break;
             case 7:
                 data = copyValues<FieldVector>(array, value, from);
@@ -370,7 +370,7 @@ const char *readArray(Record00c71690 *record, const char *position, const char *
                 data = readValues<Float2, Float2Data>(array->count, data, value);
                 break;
             case 6:
-                data = readValues<Float3Data, Float3Data>(array->count, data, value);
+                data = readValues<Float3, Float3Data>(array->count, data, value);
                 break;
             case 7:
                 data = readAlignedValues<FieldVector>(array->count, data, value);
@@ -462,7 +462,7 @@ static inline void addNamed(List00c71690<Ref00503fb0<Object016b9108>> *objects, 
  * (an object the reader is at already has its references read alone), and
  * the types' listeners told. The scene's root lets go of the geometry data
  * it has no more use for */
-// NONMATCHING: 12,326 bytes of 12,778, 2,481 of 2,968 instructions aligned (registers masked, round 2334E)
+// NONMATCHING: 12,326 bytes of 12,778, 2,486 of 2,968 instructions aligned (registers masked, round 2336E)
 int FUN_00c74fd0(Record00c71690 *record, const void *data, u32 size, Object016b9108 **object)
 {
     record->clear();

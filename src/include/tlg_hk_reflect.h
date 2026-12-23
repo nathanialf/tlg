@@ -1662,7 +1662,7 @@ struct hkMassProperties {
     /* Everything zero (the capsule's mass build, 0x1683f1). */
     hkMassProperties() : volume(0.0f), mass(0.0f)
     {
-        centerOfMass = _mm_setzero_ps();
+        centerOfMass.quad = _mm_setzero_ps();
         inertiaTensor.setZero();
     }
 
@@ -1691,7 +1691,7 @@ struct hkMassProperties {
 
     float volume;
     float mass;
-    Vec4 centerOfMass;
+    hkVector4 centerOfMass;
     hkMatrix3 inertiaTensor;
 };
 

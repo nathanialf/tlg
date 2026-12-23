@@ -41,10 +41,11 @@ static inline Object016b9108 *findObject(Object016b85e0 *node, const Name &name)
  * is stored once, the pointer then its count raised, or 0). Its two
  * callers (FUN_0073be10, FUN_007684b0) pass the node and a Name at +0x269c
  * of their object. */
-// NONMATCHING: 115/126 at the base's 419 bytes in a mini with func_00503fb0.cpp (round 2118S, 3
-// compiles; the attribute cleared at each miss as in FUN_0075e950: 430 bytes): in the objects' search the base counts in edi and finds into rdx,
-// the build counts in edx and finds into rdi; the find returned as its registered class,
-// Object016ce0b0, is the lead
+// NONMATCHING: 107/119 aligned, 436 bytes vs 419 (rounds 2348C and 2350C; the 115/126 at 419 bytes
+// of round 2118S is not reproduced by the present tree): the base keeps `this` in r14 and spills
+// the name's address (0x75eaf4), reading the name through it at each component (0x75eb8c, 0x75eb93),
+// the build spills `this`; in the objects' search the base counts in edi and finds into rdx, the
+// build counts in esi and finds into rdi
 struct ObjectRef0075eae0 : Ref00503fb0<Object016b9108> { /* derived name */
     ObjectRef0075eae0(Object016b85e0 *node, const Name &name);
 };

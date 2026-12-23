@@ -328,15 +328,12 @@ static inline s16 midiPitchBend(u16 low, u16 high) /* derived name */
 
 /* derived name: a pitch bend message of a track: the channel's bend kept and
  * sent as the control 20, the trace */
-// NONMATCHING: 64/74, 275 bytes for 278, checked in a mini with
-// leaf_00eccf50.cpp (the trace's unit): one class, the track is in r14 and the
-// channel in rbx where the base has rbx and r14 (three REX prefixes)
 void FUN_00ee5650(Track00ee5770 *track, const u8 *message) /* derived name */
 {
     const u8 status = message[0];
+    const u32 channel = status & 0xf;
     const u16 low = message[1];
     const u16 high = message[2];
-    const u32 channel = status & 0xf;
     if ((D_179efa0 & kTraceMidi) || D_5a8e0e8 != 0) {
         FUN_00ef9ab0(0, kTraceMidi, 0, 0, 0, D_15c31f1,
                      track->player.owner ? track->player.owner->id : -7, track->player.parent,
@@ -346,6 +343,151 @@ void FUN_00ee5650(Track00ee5770 *track, const u8 *message) /* derived name */
     track->midi.channels[channel].pitchBend = bend;
     const Control00ee5c10 control = {kControlPitchBend, 0.0f, float(bend) / 16384.0f, 0.0f};
     FUN_00edd7f0(&track->player, channel, FUN_00eddac0, &control, 0x20000000);
+}
+
+/* derived name: the trace of a track's command: its owner (-7 for none), its
+ * parent, itself, then the command's values (35 sites in FUN_00ee22d0) */
+#define TRACK_TRACE(track, format, ...) /* derived name */                                         \
+    do {                                                                                           \
+        if ((D_179efa0 & kTraceMidi) || D_5a8e0e8 != 0) {                                          \
+            FUN_00ef9ab0(0, kTraceMidi, 0, 0, 0, format,                                           \
+                         (track)->player.owner ? (track)->player.owner->id : -7,                   \
+                         (track)->player.parent, track, ##__VA_ARGS__);                            \
+        }                                                                                          \
+    } while (0)
+
+extern const char D_15c327c[]; /* "$%x,$%p,$%p:SFX_NONE\n" */
+extern const char D_15c3292[]; /* "$%x,$%p,$%p:SFX_WAIT %d\n" */
+extern const char D_15c33e8[]; /* "$%x,$%p,$%p:SFX_HOLD_BEGIN %d\n" */
+extern const char D_15c3425[]; /* "$%x,$%p,$%p:SFX_TRACE %d\n" */
+extern const char D_15c343f[]; /* "$%x,$%p,$%p:SFX_TERM\n" */
+extern const char D_15c350a[]; /* "$%x,$%p,$%p:SFX_MIDI_PARAM %d,%d,%d,%d,%d\n" */
+extern const char D_15c36c6[]; /* "Currently unsupported (%X)\n" */
+extern const char D_15c372f[]; /* "$%x,$%p,$%p:SFX_SET_PARAM %d,%d,%d,%d,%d,%d\n" */
+extern const char D_15c3805[]; /* "$%x,$%p,$%p:SFX_UNKNOWN\n" */
+extern const char D_15c381e[]; /* "Unknown SFX command (%X)\n" */
+extern const char D_15c3838[]; /* "%X(%d)\n" */
+
+s32 FUN_00ee0620(Track00ee5770 *track, s32 missing); /* derived name: the next operand */
+
+extern const char D_14b35d1[]; /* "%s" */
+
+size_t FUN_00ed2060(char *buffer, size_t size, const char *format, va_list args); /* derived name */
+
+static const u32 kTracePrint = 4; /* derived name */
+
+/* derived name: the trace a sequence asks for (SFX_TRACE): FUN_00f054e0's twin
+ * (leaf_00f054e0.cpp) in this file, local to it: the base's body holds its one
+ * call's format (0xee5b82) and that call leaves rdi unset (0xee466d to 0xee4677) */
+static void FUN_00ee5ae0(const char *format, ...) /* derived name */
+{
+    const u32 print = D_179efa0 & kTracePrint;
+    if (print || D_5a8e0b0 != 0) {
+        char text[256];
+        va_list args;
+        va_start(args, format);
+        text[255] = 0;
+        text[0] = 0;
+        FUN_00ed2060(text, sizeof(text), format, args);
+        va_end(args);
+        if (print)
+            printf(D_14b35d1, text);
+    }
+}
+
+/* a track's commands, by the names their traces give them; a byte below
+ * 0xa0 is an operand's */
+enum Command00ee22d0 {                             /* derived name */
+                       kCommandFirst = 0xa0,       /* derived name */
+                       kCommandUnsupported = 0xa1, /* derived name */
+                       kSfxSetParam = 0xa9,
+                       kSfxSetParamTimed =
+                           0xb8, /* derived name: SFX_SET_PARAM too, the time ahead of the value */
+                       kSfxMidiParam = 0xc0,
+                       kSfxNone = 0xf0,
+                       kSfxWait = 0xf1,
+                       kSfxHoldBegin = 0xfc,
+                       kSfxTrace = 0xfe,
+                       kSfxTerm = 0xff
+};
+
+/* derived name: a track's next command, read and carried out; -8 when the
+ * sequence ends first or the command is not known */
+// NONMATCHING: begun: the reading loop and the commands 0xa1, 0xa9, 0xb8, 0xc0, 0xf0, 0xf1, 0xfc,
+// 0xfe, 0xff and the unknown ones. Not written: 0xa0, 0xa2 to 0xa8, 0xaa to 0xac, 0xae, 0xb0 to
+// 0xb3, 0xb9, 0xc3, 0xc4, 0xd0 to 0xd3, 0xe0, 0xf2 to 0xf6, 0xf9 to 0xfb, 0xfd (they go to the
+// unknown ones' report here), and with them the use of `elapsed` (0xee3523, 0xee3d7d)
+int FUN_00ee22d0(Track00ee5770 *track, float elapsed) /* derived name */
+{
+    u32 command;
+    do {
+        command = reinterpret_cast<const u8 *>(track->address)[track->position++];
+        if (command >= kCommandFirst)
+            break;
+        if (track->length <= u64(track->position))
+            return -8;
+    } while (true);
+    switch (command) {
+    case kCommandUnsupported:
+        return FUN_00ee0540(-8, 0, 1801, D_15c36c6, command);
+    case kSfxSetParam:
+    case kSfxSetParamTimed: {
+        const s32 key = FUN_00ee0620(track, 0);
+        const s32 type = FUN_00ee0620(track, 0);
+        s32 value;
+        s32 time;
+        if (command == kSfxSetParam) {
+            value = FUN_00ee0620(track, 0);
+            time = FUN_00ee0620(track, 0);
+        } else {
+            time = FUN_00ee0620(track, 0);
+            value = FUN_00ee0620(track, 0);
+        }
+        const s32 first = FUN_00ee0620(track, 0);
+        const s32 second = FUN_00ee0620(track, 0);
+        TRACK_TRACE(track, D_15c372f, key, type, value, time, first, second);
+        return FUN_00ee5c10(track, key, type, value, time,
+                            (first ? 1 : 0) | (second ? 0x1000000 : 0x10000000));
+    }
+    case kSfxMidiParam: {
+        const s32 key = FUN_00ee0620(track, 0);
+        const s32 type = FUN_00ee0620(track, 0);
+        const s32 value = FUN_00ee0620(track, 0);
+        const s32 time = FUN_00ee0620(track, 0);
+        const s32 first = FUN_00ee0620(track, 0);
+        const s32 second = FUN_00ee0620(track, 0);
+        TRACK_TRACE(track, D_15c350a, key, type, value, time, first);
+        return FUN_00ee5c10(track, key, type, value, time,
+                            (first ? 1 : 0) | (second ? 0x1000000 : 0x10000000));
+    }
+    case kSfxNone:
+        TRACK_TRACE(track, D_15c327c);
+        return 0;
+    case kSfxWait: {
+        const s32 seconds = FUN_00ee0620(track, 0);
+        TRACK_TRACE(track, D_15c3292, seconds);
+        track->unknown41c += seconds * 1000;
+        return 0;
+    }
+    case kSfxHoldBegin: {
+        const s32 value = FUN_00ee0620(track, 0);
+        TRACK_TRACE(track, D_15c33e8, value);
+        return 0;
+    }
+    case kSfxTrace: {
+        const s32 value = FUN_00ee0620(track, 0);
+        TRACK_TRACE(track, D_15c3425, value);
+        FUN_00ee5ae0(D_15c3838, value, value);
+        return 0;
+    }
+    case kSfxTerm:
+        TRACK_TRACE(track, D_15c343f);
+        track->ended = 1;
+        return 0;
+    default:
+        TRACK_TRACE(track, D_15c3805);
+        return FUN_00ee0540(-8, 0, 1923, D_15c381e, command);
+    }
 }
 
 extern const char D_15c386e[]; /* the report of a marker out of range */

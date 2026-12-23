@@ -36,15 +36,14 @@ static inline bool isNaN(float value)
 /* FUN_0029db90: a path of two points or more taken over, unless its length
  * (the sum of its segments', summed as FUN_0029deb0 sums a line's) is not a
  * number; bit 0 of the flags set */
-// NONMATCHING: 99/101 at the base's 408 bytes: one pair ahead of the loop, the zero of the square
-// root's test (0x29dbc1) before the index's 1 (0x29dbc6), stands the other way
 void Path0029db90::setPoints(const Array05943280<Vec4> &path)
 {
+    unsigned i;
     const unsigned count = path.size();
     if (count < 2)
         return;
     float length = 0.0f;
-    for (unsigned i = 1; i < count; ++i) {
+    for (i = 1; i < count; ++i) {
         const float x = lane(path.at(i), 0) - lane(path.at(i - 1), 0);
         const float y = lane(path.at(i), 1) - lane(path.at(i - 1), 1);
         const float z = lane(path.at(i), 2) - lane(path.at(i - 1), 2);

@@ -15,7 +15,11 @@ class Object016bdee0 : public Object016b9108 /* derived name */
   public:
     /* inlined in the creator FUN_00e643c0: position and rotation zero,
      * scale one (Instance, regs FUN_00e10cd0 0xe28af3: 0x48 bytes) */
-    Object016bdee0(const Name &name) : Object016b9108(name), scale(1.0f, 1.0f, 1.0f) {}
+    Object016bdee0(const Name &name)
+        : Object016b9108(name), position(0.0f, 0.0f, 0.0f), rotation(0.0f, 0.0f, 0.0f),
+          scale(1.0f, 1.0f, 1.0f)
+    {
+    }
 
     virtual ~Object016bdee0();
 

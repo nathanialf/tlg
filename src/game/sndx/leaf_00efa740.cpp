@@ -337,13 +337,6 @@ extern const char D_15c3ed3[]; /* "Invalid request name (%p)\n" */
  * (-1 first); 0 when it has none: FUN_00eff460's search over the object's
  * request names, written out, the report of line 1604 when the hash's names
  * do not hold `name` */
-// NONMATCHING: 380 bytes against 382 (3 compiles): the walk back's middle-0 edge: the base goes on
-// with the names' start itself (`test ecx, ecx; je` to 0xefb241, r8 unchanged), the build with
-// `lea r8, [r8 + rax*4]` (FUN_00eff460's own form, 0xeff502); the hash then in ebx, the middle in
-// r14 (base: eax, rbx; frame push rax). An index walk (`while (middle != 0 && ...) --middle`)
-// is worse (a second induction). `while (info != infos && info[-1].hash == hash) --info;` gives
-// the same bytes as this form (the pointer compare folds to the middle's test; the middle-0 edge
-// still forms `lea r8, [r8 + rax*4]`).
 void *FUN_00efb180(Object00efb0a0 *object, const char *name, u32 *index) /* derived name */
 {
     if (index)
@@ -364,29 +357,31 @@ void *FUN_00efb180(Object00efb0a0 *object, const char *name, u32 *index) /* deri
         } else if (info->hash < hash) {
             low = middle + 1;
         } else {
-            if (middle != 0) {
-                while (info[-1].hash == hash) {
-                    --info;
-                    if (info == infos)
-                        break;
+            /* the first name of this hash: the names' start unless a name ahead has
+             * another hash (0xefb225, 0xefb23c: the start as it is; 0xefb23e: the walk's) */
+            NameInfo00eff460 *match = infos;
+            for (; info != infos; --info) {
+                if (info[-1].hash != hash) {
+                    match = info;
+                    break;
                 }
             }
             do {
                 const char *infoName =
-                    info->nameOffset
-                        ? reinterpret_cast<const char *>(info->nameOffset +
-                                                         reinterpret_cast<s64>(&info->nameOffset))
+                    match->nameOffset
+                        ? reinterpret_cast<const char *>(match->nameOffset +
+                                                         reinterpret_cast<s64>(&match->nameOffset))
                         : D_15251ec;
                 if (sndxStrCmp(infoName, name) == 0) {
                     if (index)
-                        *index = info->index;
-                    s32 *slot = &object->requests[info->index];
+                        *index = match->index;
+                    s32 *slot = &object->requests[match->index];
                     if (!*slot)
                         return 0;
                     return reinterpret_cast<void *>(*slot + reinterpret_cast<s64>(slot));
                 }
-                ++info;
-            } while (info->hash == hash);
+                ++match;
+            } while (match->hash == hash);
             FUN_00eff5b0(-12, 0, 1604, D_15c3dc4, name, hash);
             return 0;
         }

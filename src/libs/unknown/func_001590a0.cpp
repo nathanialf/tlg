@@ -70,7 +70,7 @@ void hknpMotionCinfo::FUN_00159130(const hknpBodyCinfo *bodyCinfos, int numBodyC
     } else {
         combineMassProperties(bodyCinfos, numBodyCinfos, frame, massProperties);
     }
-    FUN_00010f50(centerOfMassWorld, frame, massProperties.centerOfMass);
+    FUN_00010f50(centerOfMassWorld, frame, massProperties.centerOfMass.quad);
     orientation.vec = bodyCinfos[0].orientation.vec;
     inverseMass = 0.0f;
     inverseInertiaLocal = _mm_setzero_ps();

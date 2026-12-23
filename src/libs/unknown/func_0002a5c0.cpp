@@ -10,7 +10,7 @@ void hkMassProperties::FUN_0002a5c0(const Vec4 &scale)
     const Vec4 volumeScale = hkMath::quadFabs(product);
     mass *= _mm_cvtss_f32(volumeScale);
     volume *= _mm_cvtss_f32(volumeScale);
-    centerOfMass = _mm_mul_ps(centerOfMass, scale);
+    centerOfMass.quad = _mm_mul_ps(centerOfMass.quad, scale);
 
     const Vec4 sx = broadcast<0>(scale);
     const Vec4 sy = broadcast<1>(scale);

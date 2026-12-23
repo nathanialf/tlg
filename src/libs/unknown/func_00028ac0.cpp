@@ -143,13 +143,13 @@ hkResult FUN_000280e0(const Vec4 &v0, const Vec4 &v1, const Vec4 &v2, float mass
             setTriangle(geometry.triangles[7], 2, 3, 5);
             FUN_00028780(geometry, mass, solid);
         }
-        centerOfMass = solid.centerOfMass;
+        centerOfMass = solid.centerOfMass.quad;
         inertia = solid.inertiaTensor;
     }
 
     result.mass = mass;
     result.inertiaTensor = inertia;
-    result.centerOfMass = centerOfMass;
+    result.centerOfMass.quad = centerOfMass;
     result.volume = _mm_cvtss_f32(_mm_mul_ps(_mm_mul_ps(doubleArea, D_14b2060[18]), t));
     return HK_SUCCESS;
 }
@@ -174,4 +174,153 @@ hkResult FUN_00028ac0(const Vec4 &halfExtents, float mass, Vec4 &inertiaDiagonal
                    _mm_mul_ps(broadcast<1>(halfExtents), broadcast<0>(halfExtents)));
     volume = _mm_cvtss_f32(_mm_mul_ps(product, D_14b2060[10]));
     return HK_SUCCESS;
+}
+
+/* derived name: a capsule's vector from its four components (0x290db to
+ * 0x290e5 and 0x29280 to 0x292a7). */
+static inline Vec4 vectorOf(const Vec4 &x, const Vec4 &y, const Vec4 &z, const Vec4 &w)
+{
+    return _mm_movelh_ps(_mm_unpacklo_ps(x, y), _mm_unpacklo_ps(z, w));
+}
+
+/* derived name: an inertia that is a diagonal (0x290e9 to 0x29125 and
+ * 0x2937c to 0x293bc). */
+static inline void setDiagonal(hkMatrix3 &inertia, const Vec4 &diagonal)
+{
+    inertia.col0 = _mm_mul_ps(D_14b2060[29], diagonal);
+    inertia.col1 = _mm_mul_ps(D_14b2060[30], diagonal);
+    inertia.col2 = _mm_mul_ps(D_14b2060[31], diagonal);
+}
+
+/* derived name: half a sphere of a capsule as a mass element (twice: 0x29261
+ * to 0x29577 and 0x29577 to 0x2982a). Its centre stands three eighths of the
+ * radius off the sphere's, whose middle is at an offset along the frame's z.
+ * The inertia is half the sphere's, moved to the half's own centre. */
+static inline hkResult setHalfSphere(hkMassElement &element, const hkTransform &frame,
+                                     const Vec4 &offset, const Vec4 &centerOfMass,
+                                     const Vec4 &radius, float sphereMass, const Vec4 &sphereVolume,
+                                     const Vec4 &half)
+{
+    element.transform.rotation = frame.rotation;
+    element.transform.translation = transformPosition(frame, offset);
+    element.properties.centerOfMass.quad = centerOfMass;
+
+    const Vec4 mass = simdFromFloat(sphereMass);
+    if (!_mm_ucomigt_ss(mass, _mm_setzero_ps())) {
+        return HK_FAILURE;
+    }
+    hkMatrix3 &inertia = element.properties.inertiaTensor;
+    setDiagonal(inertia,
+                _mm_mul_ps(_mm_mul_ps(_mm_mul_ps(radius, radius), mass), _mm_set1_ps(0.4f)));
+    inertia.FUN_0001ac70(half);
+
+    /* Less the half's mass at its centre, as in 0x280e0. */
+    const Vec4 halfMass = _mm_mul_ps(mass, half);
+    const Vec4 moments = _mm_blend_ps(
+        _mm_xor_ps(_mm_mul_ps(halfMass, sumOfOthers(_mm_mul_ps(centerOfMass, centerOfMass))),
+                   _mm_set1_ps(-0.0f)),
+        _mm_setzero_ps(), 8);
+    const Vec4 products =
+        _mm_mul_ps(halfMass, _mm_mul_ps(centerOfMass, _mm_shuffle_ps(centerOfMass, centerOfMass,
+                                                                     _MM_SHUFFLE(3, 0, 2, 1))));
+    inertia.col0 = _mm_add_ps(
+        inertia.col0,
+        _mm_blend_ps(_mm_shuffle_ps(products, products, _MM_SHUFFLE(2, 2, 0, 0)), moments, 9));
+    inertia.col1 = _mm_add_ps(
+        inertia.col1,
+        _mm_blend_ps(_mm_shuffle_ps(products, products, _MM_SHUFFLE(1, 1, 0, 0)), moments, 10));
+    inertia.col2 = _mm_add_ps(
+        inertia.col2,
+        _mm_blend_ps(_mm_shuffle_ps(products, products, _MM_SHUFFLE(3, 2, 1, 2)), moments, 12));
+    element.properties.volume = _mm_cvtss_f32(_mm_mul_ps(sphereVolume, half));
+    element.properties.mass = _mm_cvtss_f32(halfMass);
+    return HK_SUCCESS;
+}
+
+// NONMATCHING: 85 instructions of 545 equal in place (543 of them here), 3355 B of 3356.
+// Left: the cylinder and the near half sphere stand in one stack slot in the base (rbp-0x310, constructed
+// twice: 0x2905d, 0x295c8); here each has its own.
+/* derived name: a capsule's mass properties at a mass (tlg_hk_reflect.h): a
+ * cylinder and a half sphere at each end, each with its share of the mass by
+ * its volume, summed by 0x298a0. */
+hkResult FUN_00028b80(const Vec4 &start, const Vec4 &end, float radius, float mass,
+                      hkMassProperties &result)
+{
+    const Vec4 m = simdFromFloat(mass);
+    if (!_mm_ucomigt_ss(m, _mm_setzero_ps())) {
+        return HK_FAILURE;
+    }
+    const Vec4 r = simdFromFloat(radius);
+    if (!_mm_ucomigt_ss(r, _mm_setzero_ps())) {
+        return HK_FAILURE;
+    }
+
+    const Vec4 axis = _mm_sub_ps(end, start);
+    const Vec4 lengthSquared = _mm_dp_ps(axis, axis, 0x7F);
+    const Vec4 length =
+        _mm_andnot_ps(_mm_cmple_ps(lengthSquared, _mm_setzero_ps()), _mm_sqrt_ps(lengthSquared));
+
+    /* The capsule's frame: z along the axis, the origin in the middle. */
+    hkTransform frame;
+    if (_mm_ucomigt_ss(length, _mm_setzero_ps())) {
+        const Vec4 direction = normalized3(axis);
+        const Vec4 cosine = broadcast<2>(direction);
+        if (_mm_ucomilt_ss(hkMath::quadFabs(cosine), _mm_set1_ps(0.99999f))) {
+            const Vec4 turnAxis = normalized3(cross3(D_14b2060[31], direction));
+            const Vec4 angle = _mm_sub_ps(D_14b4310, hkMath::quadAsin(cosine));
+            hkQuaternion rotation;
+            rotation.FUN_00019cf0(turnAxis, angle);
+            frame.rotation.FUN_0000bd30(rotation);
+        } else {
+            frame.setIdentity();
+        }
+    } else {
+        frame.setIdentity();
+    }
+    const Vec4 zero = D_14b2060[2];
+    const Vec4 half = D_14b2060[18];
+    frame.translation = _mm_mul_ps(half, _mm_add_ps(start, end));
+
+    const Vec4 radiusSquared = _mm_mul_ps(r, r);
+    const Vec4 cylinderVolume = _mm_mul_ps(length, _mm_mul_ps(radiusSquared, D_14b2060[50]));
+    const Vec4 sphereVolume = _mm_mul_ps(r, _mm_mul_ps(radiusSquared, D_14b2060[53]));
+    const Vec4 volume = _mm_add_ps(sphereVolume, cylinderVolume);
+    const Vec4 cylinderMass = _mm_div_ps(_mm_mul_ps(m, cylinderVolume), volume);
+    const Vec4 sphereMass = _mm_div_ps(_mm_mul_ps(m, sphereVolume), volume);
+
+    hkInplaceArray<hkMassElement, 3> elements;
+
+    /* The cylinder: a quarter of the radius squared and a twelfth of the
+     * length squared across, half the radius squared along. The fourth lane
+     * is given the quarter (0x290db). */
+    hkMassElement cylinder;
+    cylinder.transform = frame;
+    const Vec4 quarter = D_14b2060[20];
+    const Vec4 across = _mm_mul_ps(
+        quarter, _mm_add_ps(radiusSquared, _mm_mul_ps(_mm_mul_ps(length, length), D_14b2060[19])));
+    setDiagonal(cylinder.properties.inertiaTensor,
+                vectorOf(across, across, _mm_mul_ps(radiusSquared, half), quarter));
+    cylinder.properties.inertiaTensor.FUN_0001ac70(cylinderMass);
+    cylinder.properties.centerOfMass.quad = _mm_setzero_ps();
+    cylinder.properties.volume = _mm_cvtss_f32(cylinderVolume);
+    cylinder.properties.mass = _mm_cvtss_f32(cylinderMass);
+    elements.pushBack(cylinder);
+
+    const Vec4 halfLength = _mm_mul_ps(length, half);
+    hkMassElement farHalf;
+    if (setHalfSphere(farHalf, frame, vectorOf(zero, zero, halfLength, zero),
+                      vectorOf(zero, zero, _mm_mul_ps(r, _mm_set1_ps(0.375f)), zero), r,
+                      _mm_cvtss_f32(sphereMass), sphereVolume, half) != HK_SUCCESS) {
+        return HK_FAILURE;
+    }
+    elements.pushBack(farHalf);
+    hkMassElement nearHalf;
+    if (setHalfSphere(nearHalf, frame,
+                      vectorOf(zero, zero, _mm_sub_ps(_mm_setzero_ps(), halfLength), zero),
+                      vectorOf(zero, zero, _mm_mul_ps(r, _mm_set1_ps(-0.375f)), zero), r,
+                      _mm_cvtss_f32(sphereMass), sphereVolume, half) != HK_SUCCESS) {
+        return HK_FAILURE;
+    }
+    elements.pushBack(nearHalf);
+    return FUN_000298a0(elements, result);
 }

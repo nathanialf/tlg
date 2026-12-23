@@ -63,7 +63,7 @@ class Object016cde08 : public Object016b9108 /* derived name */
     u8 unknown24[0x4];
     /* +0x28: one member of five arrays: the destructor forms the first's
      * address before it destroys the last (`lea r14, [r15+0x28]`) */
-    Array01343a80<Ref00503fb0<Object016b9108>> references28[5];
+    RefArray0134f620<Object016cdd18> references28[5];
     Array01343a80<float> pitchBorder;               /* +0xa0 */
     Array01343a80<Name> cond;                       /* +0xb8 */
     Name label;                                     /* +0xd0 */

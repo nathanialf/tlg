@@ -46,7 +46,7 @@ hkResult FUN_000298a0(const hkArray<hkMassElement> &elements, hkMassProperties &
     for (int i = 0; i < elements.getSize(); i++) {
         const hkMassElement &element = elements[i];
         const Vec4 centerOfMass =
-            transformPosition(element.transform, element.properties.centerOfMass);
+            transformPosition(element.transform, element.properties.centerOfMass.quad);
         groupVolume += element.properties.volume;
         const Vec4 mass = _mm_set1_ps(element.properties.mass);
         groupCenterOfMass = _mm_add_ps(groupCenterOfMass, _mm_mul_ps(centerOfMass, mass));
@@ -56,7 +56,7 @@ hkResult FUN_000298a0(const hkArray<hkMassElement> &elements, hkMassProperties &
         return HK_FAILURE;
     }
     groupCenterOfMass = _mm_mul_ps(groupCenterOfMass, _mm_div_ps(D_14b2060[3], groupMass));
-    result.centerOfMass = groupCenterOfMass;
+    result.centerOfMass.quad = groupCenterOfMass;
     result.mass = _mm_cvtss_f32(groupMass);
     result.volume = groupVolume;
     result.inertiaTensor.setZero();
@@ -65,7 +65,7 @@ hkResult FUN_000298a0(const hkArray<hkMassElement> &elements, hkMassProperties &
         inertia = elements[i].properties.inertiaTensor;
         inertia.FUN_0001aaa0(elements[i].transform.rotation);
         const Vec4 shift = _mm_sub_ps(
-            transformPosition(elements[i].transform, elements[i].properties.centerOfMass),
+            transformPosition(elements[i].transform, elements[i].properties.centerOfMass.quad),
             groupCenterOfMass);
         addShiftedInertia(shift, _mm_set1_ps(elements[i].properties.mass), inertia);
         result.inertiaTensor.FUN_0001af70(inertia);

@@ -5,7 +5,7 @@
 
 void hkDiagonalizedMassProperties::FUN_00026300(const hkMassProperties &properties)
 {
-    centerOfMass = properties.centerOfMass;
+    centerOfMass = properties.centerOfMass.quad;
     mass = properties.mass;
     volume = properties.volume;
 

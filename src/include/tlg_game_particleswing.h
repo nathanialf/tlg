@@ -11,17 +11,23 @@
 
 #include "tlg_game_array.h"
 #include "tlg_game_object016b9108.h"
+#include "tlg_math.h"
 #include "tlg_types.h"
 
-/* derived names: three floats, zero when made and copied lane by lane
- * (FUN_00b3e370: fifteen floats cleared in one block and 22 dword moves for
- * one copy of the parameters below) */
+/* derived names: three floats copied lane by lane (FUN_00b3e370: 22 dword
+ * moves for one copy of the parameters below), not set when made: the arrays
+ * of them a file fills write no zeros behind their growth (0xc77566 to
+ * 0xc7758c) */
 struct Float3 { /* derived name */
     float x;
     float y;
     float z;
 
-    Float3() : x(0.0f), y(0.0f), z(0.0f) {}
+    Float3() {}
+
+    /* number by number from the plain data, as Float2's: all three read
+     * before the array's block is (0xc7758c, 0xc77590, 0xc77592) */
+    Float3(const Float3Data &o) : x(o.x), y(o.y), z(o.z) {}
 
     /* three values in turn (the emission shapes' constructors,
      * tlg_game_object016d3018.h) */
@@ -51,7 +57,13 @@ struct Level01395e80 {       /* derived name */
     Float3 cycleOffset;      /* +0x40 */
     Float3 cycleOffsetRange; /* +0x4c */
 
-    Level01395e80() : isRandom(1) {}
+    /* fifteen floats cleared in one block (FUN_00b3e370) */
+    Level01395e80()
+        : amplitude(0.0f, 0.0f, 0.0f), amplitudeRange(0.0f, 0.0f, 0.0f), cycle(0.0f, 0.0f, 0.0f),
+          cycleRange(0.0f, 0.0f, 0.0f), bootTime(0.0f, 0.0f, 0.0f), isRandom(1),
+          cycleOffset(0.0f, 0.0f, 0.0f), cycleOffsetRange(0.0f, 0.0f, 0.0f)
+    {
+    }
 };
 
 static_assert(sizeof(Level01395e80) == 0x58, "the swing's parameters: 0x98 - 0x40");
