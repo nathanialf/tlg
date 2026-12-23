@@ -54,7 +54,7 @@ void FUN_00d42e00(Value00c36880 *value, int mode, int width, int height, int unk
                   AtomicRef0045c470<Object016b9108> reference); /* derived name */
 
 /* an object of the type at 0x59488e8 ("RenderViewport") made under the name
- * and set up, kept in the game's next slot (leaf_00c36880.cpp) */
+ * and set up, kept in the game's next slot (func_00c32940.cpp) */
 Value00c36880 *FUN_00c36880(Object00c324b0 *owner, const Name &name, int mode, int width,
                             int height, int unknown54,
                             AtomicRef0045c470<Object016b9108> reference); /* derived name */

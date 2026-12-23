@@ -109,12 +109,15 @@ void CommandBuffer01496a80::setPointerInUserData(u32 stage, u32 slot, const void
 {
     if (remaining() < 4 && !reserve(this, 4, userData))
         return;
+    /* as in setUserDataRegion below: the stage tested, the table read; the header is made behind the
+     * address's high half (0x132cfd9, 0x132cfdd) */
+    const bool compute = stage == 0;
+    u32 first = D_15cf6f0[stage];
     u32 *packet = cursor;
     u64 bits = reinterpret_cast<u64>(address);
-    u32 header = 0xc0027600 | (stage == 0) << 1;
-    u32 first = D_15cf6f0[stage];
     u32 low = static_cast<u32>(bits);
     u32 high = static_cast<u32>(bits >> 32);
+    u32 header = 0xc0027600 | compute << 1;
     u32 reg = first + slot - 0x2c00;
     packet[0] = header;
     packet[1] = reg;
@@ -127,6 +130,9 @@ void CommandBuffer01496a80::setUserDataRegion(u32 stage, u32 slot, const u32 *va
 {
     if (remaining() < dwords + 4 && !reserve(this, dwords + 4, userData))
         return;
+    /* the register packet's words, made before the copy (`lea ebx, [r14 + 2]` at 0x132ce1f, the
+     * copy's call at 0x132ce67) */
+    const u32 packetDwords = dwords + 2;
     /* tested before the table is read, shifted into the header where that is written
      * (0x132c3d7, 0x132c402) */
     const bool compute = stage == 0;
@@ -139,5 +145,5 @@ void CommandBuffer01496a80::setUserDataRegion(u32 stage, u32 slot, const u32 *va
     packet[0] = 0xc0007600 | dwords << 16 | compute << 1;
     packet[1] = slot + first - 0x2c00;
     memcpy(packet + 2, values, dwords * sizeof(u32));
-    cursor += dwords + 2;
+    cursor += packetDwords;
 }

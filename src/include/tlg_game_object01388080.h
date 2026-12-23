@@ -727,15 +727,9 @@ struct Member05938c40_38 { /* derived name */
     }
 
     /* the texture of a name, the white one when there is none (in line at
-     * six places in FUN_00c32940, the first at 0xc34fcd to 0xc35054;
-     * defined there) */
+     * six places in FUN_00c32940, the first at 0xc34fcd to 0xc35054, by the
+     * link; defined in leaf_00d43e50.cpp) */
     Object016b9108 *texture(const Name &name); /* derived name */
-
-    /* derived name: the same answer in one step, as the other parts of the
-     * game ask for it (0xc3589a; 0xc26933, 0xc67a5b, 0xd48547): the name's
-     * own object when this thread may use it, else what the loaders find,
-     * else the white texture (defined in func_00c32940.cpp) */
-    Object016b9108 *object(const Name &name);
 
     /* the object of a name into `object`: the one that has the name already,
      * when this thread may use it, else the one loaded for it; false when

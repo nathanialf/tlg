@@ -142,8 +142,7 @@ static inline void queueWake(CommandQueue05938c40 *queue, const Name &name)
 }
 
 /* derived name: v made of unit length, or `fallback` where it is shorter
- * than 0.00001, its w kept: twice in FUN_00a092d0 (0xa0bc9e, 0xa0bd7b) and
- * once in FUN_0051de70 over a zero vector */
+ * than 0.00001, its w kept: twice in FUN_00a092d0 (0xa0bc9e, 0xa0bd7b) */
 template <class V> static inline Float4 directionOr(const V &direction, const Float4A &fallback)
 {
     const Vector4 v(direction);
@@ -294,18 +293,24 @@ static inline Float4A rotationProduct(const Float4A &a, const Float4A &b)
                    a.w * b.w - a.x * b.x - a.y * b.y - a.z * b.z);
 }
 
-/* derived name: a vector turned by a rotation: the rotation times the
- * vector, its four lanes written out (0xa0e2bd to 0xa0e32d, 0xa0e5a7 to
- * 0xa0e629: the same sums at both), then times the conjugate, the last lane
- * worked out too. The rotation is a copy: its lanes are read in turn before
- * the first product */
-template <class R> static inline Float4A rotated(R rotation, float x, float y, float z)
+/* derived name: a rotation times a vector, the four lanes written out
+ * (0xa0e2bd to 0xa0e32d, 0xa0e5a7 to 0xa0e629: the same sums at both). The
+ * rotation is a copy: its lanes are read in turn before the first product
+ * (0xa0e28d to 0xa0e2b5, 0xa0e564 to 0xa0e584) */
+template <class R> static inline Float4A rotationTimes(R rotation, float x, float y, float z)
 {
-    const Float4A turned(rotation.w * x - rotation.z * y + rotation.y * z,
-                         rotation.z * x - rotation.x * z + rotation.w * y,
-                         rotation.x * y - rotation.y * x + rotation.w * z,
-                         -(rotation.x * x) - rotation.y * y - rotation.z * z);
-    return rotationProduct(turned, Float4A(-rotation.x, -rotation.y, -rotation.z, rotation.w));
+    return Float4A(rotation.w * x - rotation.z * y + rotation.y * z,
+                   rotation.z * x - rotation.x * z + rotation.w * y,
+                   rotation.x * y - rotation.y * x + rotation.w * z,
+                   -(rotation.x * x) - rotation.y * y - rotation.z * z);
+}
+
+/* derived name: a vector turned by a rotation: the product of the two times
+ * the conjugate, the last lane worked out too */
+template <class R> static inline Float4A rotated(const R &rotation, float x, float y, float z)
+{
+    return rotationProduct(rotationTimes(rotation, x, y, z),
+                           Float4A(-rotation.x, -rotation.y, -rotation.z, rotation.w));
 }
 
 /* derived name: the cosine of an angle in degrees held against a cone's
@@ -326,11 +331,53 @@ static inline float strengthAt(const Element00a02680 &field, float ratio)
     return field.strength * ((field.falloff - 1.0f) * ratio + 1.0f);
 }
 
-/* derived name: how strong a field is at a place, 0 outside its shape
- * (0xa0e41e to 0xa0e9e3) */
-static inline float fieldStrength(const Element00a02680 &field, const Float4A &position)
+/* derived name: the axis one direction turns about towards another: their
+ * cross product made of unit length (0xa0e0d8 to 0xa0e15e, 0xa0e1f7 to
+ * 0xa0e262) */
+static inline Float4A axisBetween(const Float4A &from, float x, float y, float z)
 {
+    const float axisX = from.y * z - from.z * y;
+    const float axisY = from.z * x - from.x * z;
+    const float axisZ = from.x * y - from.y * x;
+    const float inverse = 1.0f / sqrtf(axisX * axisX + axisY * axisY + axisZ * axisZ);
+    return Float4A(axisX * inverse, axisY * inverse, axisZ * inverse, 1.0f);
+}
+
+/* derived name: the command of kind 3 queued: a force on a body at a point
+ * given in its node's space, the command dropped before the body is woken
+ * (0xa0ea1e to 0xa0ebb4). The force and the step are multiplied behind the
+ * name's raise (0xa0ea76) */
+static inline void pushForce(const RigidBodyExt *body, const Object016b85e0 *node,
+                             const Float4 &offset, const Float4 &direction, float force, float step)
+{
+    Object016cb850 command;
+    command.name = body->name;
+    command.force = scaledBy(direction, force * step);
+    command.point = transformPoint(localTransform(node), offset);
+    D_5938c40->queue->push(&command, 1);
+}
+
+/* derived name: one field's force on one probe for a step (0xa0d783 to
+ * 0xa0ecd0): how strong the field is at the probe's node by its shape, 0
+ * outside it (0xa0e41e to 0xa0e9e3), then which way it pushes there by its
+ * kind (0xa0d783 to 0xa0e3c1). Kind 4 pushes away from the centre, held in
+ * the cone between two angles about the field's own direction: turned to the
+ * nearer edge where it lies outside. One body: the two rotations' slots
+ * (rbp-0xb0, rbp-0xe0) are shared with none of the kinds' own */
+static inline void applyField(const Element00a02680 &field, Object016b1af0 *component, float step)
+{
+    if (component->flags & 1)
+        return;
+    Object016b85e0 *node = component->node;
+    FUN_009f5540(&component->held50, node);
+    RigidBodyExt *body = static_cast<RigidBodyExt *>(component->held50.get());
+    if (!body)
+        return;
+    if (body->unknownac != 1 && body->unknownac != 3)
+        return;
+    const Float4A &position = node->unknown120;
     const Float4A &centre = field.centre;
+    Float4 direction(0.0f, 1.0f, 0.0f, 0.0f);
     float strength = 0.0f;
     switch (field.shape) {
     case 0: {
@@ -347,8 +394,7 @@ static inline float fieldStrength(const Element00a02680 &field, const Float4A &p
         const float dx = centre.x - position.x;
         const float dy = centre.y - position.y;
         const float dz = centre.z - position.z;
-        const Quaternion rotation = rotationY(-field.size.box.angle);
-        const Float4A local = rotated(rotation, dx, dy, dz);
+        const Float4A local = rotated(rotationY(-field.size.box.angle), dx, dy, dz);
         const float *half = field.size.box.halfSize;
         const float x = absolute(half[0]);
         const float y = absolute(half[1]);
@@ -390,129 +436,82 @@ static inline float fieldStrength(const Element00a02680 &field, const Float4A &p
         break;
     }
     }
-    return strength;
-}
-
-/* derived name: the direction away from a field's centre held in the cone
- * between its two angles about the field's own direction (0xa0db2f to
- * 0xa0e3b5): turned to the nearer edge where it lies outside. The position
- * is a copy, read before anything else (0xa0db49 to 0xa0db6e) */
-static inline Float4 coneDirection(const Element00a02680 &field, Float4A position)
-{
-    const float inner = std::max(0.0f, field.innerAngle);
-    const float outer = std::max(inner, std::min(field.outerAngle, 180.0f));
-    const Float4A direction(field.direction[0], field.direction[1], field.direction[2], 1.0f);
-    const Float4A &centre = field.centre;
-    const Float4 away = directionOr(
-        Float4A(position.x - centre.x, position.y - centre.y, position.z - centre.z, position.w),
-        direction);
-    const float along = away.x * direction.x + away.y * direction.y + away.z * direction.z;
-    const float innerCosine = coneCosine(inner);
-    const float outerCosine = coneCosine(outer);
-    if (along <= innerCosine && along >= outerCosine)
-        return away;
-    float x = away.x;
-    float y = away.y;
-    float z = away.z;
-    if (fabsf(fabsf(along) - 1.0f) < 0.00001f) {
-        float centreX = centre.x;
-        float centreZ = centre.z;
-        const float fromX = direction.x - 1.0f;
-        if (fromX * fromX + direction.y * direction.y + direction.z * direction.z > 0.00001f)
-            centreX += 0.01f;
-        else
-            centreZ += 0.01f;
-        x = position.x - centreX;
-        y = position.y - centre.y;
-        z = position.z - centreZ;
-        const float inverse = 1.0f / sqrtf(x * x + y * y + z * z);
-        x *= inverse;
-        y *= inverse;
-        z *= inverse;
-    }
-    const float axisX = direction.y * z - direction.z * y;
-    const float axisY = direction.z * x - direction.x * z;
-    const float axisZ = direction.x * y - direction.y * x;
-    const float inverse = 1.0f / sqrtf(axisX * axisX + axisY * axisY + axisZ * axisZ);
-    const Object00206a90 turn(axisX * inverse, axisY * inverse, axisZ * inverse,
-                              (along > innerCosine ? inner : outer) * 0.0174533f);
-    return Float4(rotated(turn.rotation, direction.x, direction.y, direction.z));
-}
-
-/* derived name: which way a field pushes at a place (0xa0d783 to 0xa0e3c1) */
-static inline Float4 fieldDirection(const Element00a02680 &field, const Float4A &position)
-{
-    const Float4A &centre = field.centre;
-    Float4 direction(0.0f, 1.0f, 0.0f, 0.0f);
-    switch (field.directionKind) {
-    case 0:
-        direction = Float4(field.direction[0], field.direction[1], field.direction[2], 1.0f);
-        break;
-    case 1: {
-        const Float4 facing =
-            levelDirectionOr(Float4(field.facing.x, 0.0f, field.facing.z, 1.0f), field.facing);
-        direction = directionOr(Float4A(facing.x * field.direction[2], field.direction[1],
-                                        facing.z * field.direction[2], 1.0f),
-                                field.facing);
-        break;
-    }
-    case 2:
-        direction = directionOr(Float4A(position.x - centre.x, position.y - centre.y,
-                                        position.z - centre.z, position.w),
-                                Vector4(0.0f, 1.0f, 0.0f, 0.0f).floats());
-        break;
-    case 3: {
-        Float4 across(position.x - centre.x, 0.0f, position.z - centre.z, 1.0f);
-        const float acrossX = absolute(across.x);
-        const float acrossZ = absolute(across.z);
-        if (sqrtf(acrossX * acrossX + acrossZ * acrossZ) < 0.00001f) {
-            static bool D_5826350;
-            across = D_5826350 ? Float4(1.0f, 0.0f, 0.0f, 1.0f) : Float4(0.0f, 0.0f, 1.0f, 1.0f);
-            D_5826350 = !D_5826350;
+    if (strength > 0.0f) {
+        switch (field.directionKind) {
+        case 0:
+            direction = Float4(field.direction[0], field.direction[1], field.direction[2], 1.0f);
+            break;
+        case 1: {
+            const Float4A heading(field.direction[0], field.direction[1], field.direction[2], 1.0f);
+            const Float4 facing =
+                levelDirectionOr(Float4(field.facing.x, 0.0f, field.facing.z, 1.0f), field.facing);
+            direction = directionOr(
+                Float4A(facing.x * heading.z, heading.y, facing.z * heading.z, 1.0f), field.facing);
+            break;
         }
-        direction = levelDirectionOr(across, Vector4(0.0f, 1.0f, 0.0f, 0.0f).floats());
-        break;
+        case 2:
+            direction = directionOr(Float4A(position.x - centre.x, position.y - centre.y,
+                                            position.z - centre.z, position.w),
+                                    Vector4(0.0f, 1.0f, 0.0f, 0.0f).floats());
+            break;
+        case 3: {
+            Float4 across(position.x - centre.x, 0.0f, position.z - centre.z, 1.0f);
+            const float acrossX = absolute(across.x);
+            const float acrossZ = absolute(across.z);
+            if (sqrtf(acrossX * acrossX + acrossZ * acrossZ) < 0.00001f) {
+                static bool D_5826350;
+                across =
+                    D_5826350 ? Float4A(1.0f, 0.0f, 0.0f, 0.0f) : Float4A(0.0f, 0.0f, 1.0f, 0.0f);
+                D_5826350 = !D_5826350;
+            }
+            direction = levelDirectionOr(across, Vector4(0.0f, 1.0f, 0.0f, 0.0f).floats());
+            break;
+        }
+        case 4: {
+            /* the place is a copy, read before anything else (0xa0db49 to 0xa0db6e) */
+            const Float4A place(position);
+            const float inner = std::max(0.0f, field.innerAngle);
+            const float outer = std::max(inner, std::min(field.outerAngle, 180.0f));
+            const Float4A heading(field.direction[0], field.direction[1], field.direction[2], 1.0f);
+            const Float4 away = directionOr(
+                Float4A(place.x - centre.x, place.y - centre.y, place.z - centre.z, place.w),
+                heading);
+            const float along = away.x * heading.x + away.y * heading.y + away.z * heading.z;
+            const float innerCosine = coneCosine(inner);
+            const float outerCosine = coneCosine(outer);
+            const bool beyond = along > innerCosine;
+            const bool held = !beyond && along >= outerCosine;
+            if (held) {
+                direction = away;
+                break;
+            }
+            Float4A axis;
+            if (fabsf(fabsf(along) - 1.0f) < 0.00001f) {
+                Float4A from(centre.x, centre.y, centre.z, 1.0f);
+                const float fromX = heading.x - 1.0f;
+                if (fromX * fromX + heading.y * heading.y + heading.z * heading.z > 0.00001f)
+                    from.x += 0.01f;
+                else
+                    from.z += 0.01f;
+                const float x = place.x - from.x;
+                const float y = place.y - from.y;
+                const float z = place.z - from.z;
+                const float inverse = 1.0f / sqrtf(x * x + y * y + z * z);
+                axis = axisBetween(heading, x * inverse, y * inverse, z * inverse);
+            } else {
+                axis = axisBetween(heading, away.x, away.y, away.z);
+            }
+            direction = Float4(rotated(
+                Object00206a90(axis.x, axis.y, axis.z, (beyond ? inner : outer) * 0.0174533f)
+                    .rotation,
+                heading.x, heading.y, heading.z));
+            break;
+        }
+        }
     }
-    case 4:
-        direction = coneDirection(field, position);
-        break;
-    }
-    return direction;
-}
-
-/* derived name: the command of kind 3 queued: a force on a body at a point
- * given in its node's space, the command dropped before the body is woken
- * (0xa0ea1e to 0xa0ebb4) */
-static inline void pushForce(const RigidBodyExt *body, const Object016b85e0 *node,
-                             const Float4 &offset, const Float4 &direction, float force)
-{
-    Object016cb850 command;
-    command.name = body->name;
-    command.force = scaledBy(direction, force);
-    command.point = transformPoint(localTransform(node), offset);
-    D_5938c40->queue->push(&command, 1);
-}
-
-/* derived name: one field's force on one probe for a step (0xa0e3d0 to
- * 0xa0ecd0) */
-static inline void applyField(const Element00a02680 &field, Object016b1af0 *component, float step)
-{
-    if (component->flags & 1)
-        return;
-    Object016b85e0 *node = component->node;
-    FUN_009f5540(&component->held50, node);
-    RigidBodyExt *body = static_cast<RigidBodyExt *>(component->held50.get());
-    if (!body)
-        return;
-    if (body->unknownac != 1 && body->unknownac != 3)
-        return;
-    Float4 direction(0.0f, 1.0f, 0.0f, 0.0f);
-    const float strength = fieldStrength(field, node->unknown120);
-    if (strength > 0.0f)
-        direction = fieldDirection(field, node->unknown120);
     const float force = strength * component->forceScale;
     if (force > 0.00001f) {
-        pushForce(body, node, component->forceOffset, direction, force * step);
+        pushForce(body, node, component->forceOffset, direction, force, step);
         Name name;
         name = body->name;
         queueWake(D_5938c40->queue, name);
@@ -614,8 +613,8 @@ static inline void reorderConstraints(Object00b46c90 *list)
  * each to the handler of its name, then list by list under the list's lock:
  * the requests to add or remove a component, then the components. */
 // NONMATCHING: written whole. Left: registers and spills; the wind command's
-// name kept over the append's call (0xa0cd53), read again here; the box's
-// turn (0xa0e593) and the axis picked by turns (0xa0db16).
+// name kept over the append's call (0xa0cd53), read again here; kind 1's
+// direction read by four single loads (0xa0d94a), a quadword here.
 void FUN_00a092d0(Object016b1bf0 *physics) /* derived name */
 {
     for (Ref00503fb0<Object016a7620> message; FUN_0134d990(physics->held58.get(), &message);) {

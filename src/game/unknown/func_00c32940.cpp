@@ -11,6 +11,7 @@
 #include "tlg_game_object00d317f0.h"
 #include "tlg_game_object00d6eeb0.h"
 #include "tlg_game_object016b86e0.h"
+#include "tlg_game_object05945a38.h"
 #include "tlg_game_object013b3a80.h"
 #include "tlg_game_object013b9d70.h"
 #include "tlg_game_object016b7c28.h"
@@ -46,6 +47,7 @@ extern Command05938c40 D_17ac838; /* derived name: the resource manager's seven 
 extern Type00503fb0 *D_593aa98; /* derived name: Material's type (leaf_00e10cd0.cpp) */
 extern Type00503fb0 *D_593ab28; /* derived name: MaterialDefinition's type */
 extern Type00503fb0 *D_593a048; /* derived name: ExtraMaterialData's type */
+extern Type00503fb0 *D_59488e8; /* derived name: RenderViewport's type (leaf_00e10cd0.cpp) */
 
 extern Name D_59396e0; /* derived name: the two names the manager's messages come under */
 extern Name D_59396e4; /* derived name */
@@ -148,47 +150,6 @@ inline TitleId05938c40::TitleId05938c40() : text()
     snprintf(text, 12, "%s_00", D_5938c40->unknownf70->string10);
 }
 
-/* in line where texture() is */
-inline bool Member05938c40_38::find(const Name &name, Object016b9108 *&object)
-{
-    Object016b9108 *named = static_cast<Object016b9108 *>(D_17ac870[name.index].record18);
-    Object016b9108 *found;
-    if (named && ((named->flags16 & 4) || threadMayUse())) {
-        found = named;
-    } else {
-        found = 0;
-        if (!FUN_00d44120(this, &found, name, 0) || !found)
-            return false;
-    }
-    object = found;
-    return true;
-}
-
-/* in line at every place that asks (0xc34fcd, 0xc35165, 0xc352f5, 0xc354c9,
- * 0xc356d9) */
-inline Object016b9108 *Member05938c40_38::texture(const Name &name)
-{
-    Object016b9108 *object;
-    if (find(name, object))
-        return object;
-    return textures.whiteTexture.get();
-}
-
-/* in line where the viewport's background is asked for (0xc358d5 to 0xc3594a) */
-inline Object016b9108 *Member05938c40_38::object(const Name &name)
-{
-    Object016b9108 *found;
-    Object016b9108 *named = static_cast<Object016b9108 *>(D_17ac870[name.index].record18);
-    if (named && ((named->flags16 & 4) || threadMayUse())) {
-        found = named;
-        return found;
-    }
-    found = 0;
-    if (FUN_00d44120(this, &found, name, 0) && found)
-        return found;
-    return textures.whiteTexture.get();
-}
-
 /* in line at the one place that calls it (0xc35bb6 to 0xc35cc4): the second
  * thread only when the first was made; 0 when one was not, the answer unread */
 inline int Loader013b7c50::start()
@@ -219,11 +180,11 @@ inline void ShaderCache::start()
         D_5989c08->createThread(0x20000, CompileShader, this, 722, "ShaderCache::CompileShader");
 }
 
-/* derived name: a text's place in its file made its address */
-static inline void relocate(const char *&text, const char *texts)
+/* derived name: a text's place in its file made its address; the address the
+ * texts start at is worked out once, in front of the loop (0xc36636) */
+static inline void relocate(const char *&text, size_t texts)
 {
-    text = reinterpret_cast<const char *>(reinterpret_cast<size_t>(text) +
-                                          reinterpret_cast<size_t>(texts));
+    text = reinterpret_cast<const char *>(reinterpret_cast<size_t>(text) + texts);
 }
 
 /* in line at the one place that calls it (0xc362ef to 0xc3647b) */
@@ -250,7 +211,7 @@ inline int Save05938c40::start()
     if (captions) {
         if (captions->tag != 0x4c445354 || captions->version != 1) /* "TSDL" */
             return 0;
-        const char *texts = reinterpret_cast<const char *>(&captions->languages[captions->count]);
+        const size_t texts = reinterpret_cast<size_t>(&captions->languages[captions->count]);
         for (int i = 0; i < captions->count; ++i) {
             SaveCaption &caption = captions->languages[i];
             relocate(caption.title, texts);
@@ -282,7 +243,7 @@ inline int Trophies00cb5f90::start()
         fileSystem->close(file);
     }
     if (table180 && table180->tag == 0x54445454 && table180->version == 1) { /* "TTDT" */
-        const char *names = reinterpret_cast<const char *>(&table180->trophies[table180->count]);
+        const size_t names = reinterpret_cast<size_t>(&table180->trophies[table180->count]);
         for (int i = 0; i < table180->count; ++i)
             relocate(table180->trophies[i].name, names);
     }
@@ -443,7 +404,7 @@ int Object00c324b0::slot17()
         return 0;
 
     Object016b9108 *background =
-        D_5938c40->unknown38->object(Name("system/textures/ui/viewport_bg"));
+        D_5938c40->unknown38->texture(Name("system/textures/ui/viewport_bg"));
     const int width = unknowne8->width;
     const int height = unknowne8->height;
     FUN_00c36880(this, Name("vp_main"), 0, width, height, 0xff202020,
@@ -517,4 +478,21 @@ int Object00c324b0::slot17()
     if (unknown1cc)
         unknown200 = 1;
     return 1;
+}
+
+/* derived name: set up with the mode, the sizes, the int and the reference,
+ * then kept in the owner's next slot and returned; in the module the link
+ * knows FUN_00d42e00 only reads the reference, so the copy's pointer is not
+ * read again after it. In this file as slot17's call shows (0xc359ff): the
+ * release behind it reads the count at the address formed for the raise
+ * (`lea rbx, [r12+8]` at 0xc359d3, `cmp [rbx]` at 0xc35a0d), where a caller
+ * that only sees the declaration reads it at the object (FUN_00d37b20) */
+Value00c36880 *FUN_00c36880(Object00c324b0 *owner, const Name &name, int mode, int width,
+                            int height, int unknown54, AtomicRef0045c470<Object016b9108> reference)
+{
+    Value00c36880 *value =
+        static_cast<Value00c36880 *>(FUN_00cbc5a0(D_5945a38, D_59488e8, name, 0));
+    FUN_00d42e00(value, mode, width, height, unknown54, reference);
+    owner->viewports[owner->viewportCount++].set(value);
+    return value;
 }
