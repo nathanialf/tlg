@@ -73,9 +73,9 @@ struct PathVector0051e210 : Float4A { /* derived name */
  * (FUN_003787b0: `vmovaps` of 16 bytes, then the quadword at +0x10,
  * 0x37891f to 0x378940), as a base class's assignment is made apart from
  * the members'. The links are the node's own type: it knows nothing of its
- * holder, and who walks the list converts (FUN_0051e500 tests the point it
- * has just read through once more before it steps, 0x51e67e: the compiler
- * folds that test where the links are typed as the point) */
+ * holder, and who walks the list converts (FUN_0051e500's walk tests the
+ * point and its link in one condition, 0x51e67e: the point is known there,
+ * the test stays) */
 struct ListNode0051b980 { /* derived name */
 
     /* made unlinked, singly or as one block (FUN_00516460) */

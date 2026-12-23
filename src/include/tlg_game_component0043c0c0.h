@@ -74,8 +74,8 @@ struct Part0043c0c0_348 { /* derived name */
  * [rax+0x2f], 0` at 0x4590db) */
 struct State004590c0 { /* derived name */
     u8 unknown0[0x2f];
-    bool enabled;   /* +0x2f */
-    bool unknown30; /* +0x30 (FUN_00463a90, 0x4642d2) */
+    bool enabled; /* +0x2f */
+    u8 unknown30; /* +0x30: compared with 0 (0x4426de, 0x4642d2) */
     u8 unknown31[0x4];
     bool unknown35; /* +0x35: FUN_00abfac0 leaves the state 1 alone while it is set */
     u8 unknown36[0x2];

@@ -30,13 +30,15 @@ static inline Float4A operator*(const Float4A &a, float scale)
 /* derived name: v's first three lanes set from the vector chosen, `second`
  * where the answer is true: the address is chosen once and read lane by lane
  * (0x51e057 to 0x51e05e: x and y as one quadword, `or` 8, z; the same three
- * instructions behind a divide in 38 functions of the game) */
+ * instructions behind a divide in 38 functions of the game), all three before
+ * the first is stored (0x79a84f in front of 0x79a851) */
 static inline void setXYZ(Float4 &v, const Vec4 &first, const Vec4 &second, bool isSecond)
 {
     const Vec4 &chosen = isSecond ? second : first;
-    v.x = lane(chosen, 0);
-    v.y = lane(chosen, 1);
-    v.z = lane(chosen, 2);
+    const float x = lane(chosen, 0), y = lane(chosen, 1), z = lane(chosen, 2);
+    v.x = x;
+    v.y = y;
+    v.z = z;
 }
 
 /* derived names: the unit direction from one point to another (zero where

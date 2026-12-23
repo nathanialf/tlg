@@ -317,9 +317,12 @@ static inline float absolute(float x)
 }
 
 /* derived name: the product of two rotations, the terms in the order of
- * FUN_013cf1d0's lanes */
-static inline Float4A rotationProduct(const Float4A &a, const Float4A &b)
+ * FUN_013cf1d0's lanes. The second is a copy, as the rotation of rotated()
+ * is: its lanes are read ahead of the first's, so in every sum y's term is
+ * added behind z's (0xa0e387; 0xa0e34c, 0xa0e36b, 0xa0e383) */
+static inline Float4A rotationProduct(const Float4A &a, const Float4A &rotation)
 {
+    const Float4A b(rotation);
     return Float4A(a.x * b.w + a.w * b.x - a.z * b.y + a.y * b.z,
                    a.y * b.w + a.z * b.x + a.w * b.y - a.x * b.z,
                    a.z * b.w - a.y * b.x + a.x * b.y + a.w * b.z,
@@ -331,13 +334,15 @@ static inline Float4A rotationProduct(const Float4A &a, const Float4A &b)
  * 0xa0e629: the same sums at both), then times the conjugate, the last lane
  * worked out too. The rotation is copied: its lanes are read in turn before
  * the first product (0xa0e28d to 0xa0e2cd, 0xa0e564 to 0xa0e584), and the
- * conjugate made before it (0xa0e593, 0xa0e597) */
+ * conjugate made before it (0xa0e593, 0xa0e597). The third lane takes y * x
+ * off the sum of the two others: all three products are made before either
+ * sum (0xa0e2d9, 0xa0e2ed, 0xa0e2f6; 0xa0e2fa, 0xa0e303) */
 template <class R> static inline Float4A rotated(const R &rotation, float x, float y, float z)
 {
     const R r(rotation);
     const Float4A conjugate(-r.x, -r.y, -r.z, r.w);
     const Float4A product(r.w * x - r.z * y + r.y * z, r.z * x + r.w * y - r.x * z,
-                          -(r.y * x) + r.x * y + r.w * z, -(r.x * x) - r.y * y - r.z * z);
+                          -(r.y * x) + (r.x * y + r.w * z), -(r.x * x) - r.y * y - r.z * z);
     return rotationProduct(product, conjugate);
 }
 
@@ -485,7 +490,10 @@ static inline void applyField(const Element00a02680 &field, Object016b1af0 *comp
                                Vector4(0.0f, 1.0f, 0.0f, 0.0f).floats());
             break;
         case 3: {
-            Float4 across(position.x - centre.x, 0.0f, position.z - centre.z, 1.0f);
+            /* the place is a copy here too: its two lanes are read before the
+             * centre's (0xa0da6e, 0xa0da78; 0xa0da86, 0xa0da8a) */
+            const Float4A place(position);
+            Float4 across(place.x - centre.x, 0.0f, place.z - centre.z, 1.0f);
             const float acrossX = absolute(across.x);
             const float acrossZ = absolute(across.z);
             if (sqrtf(acrossX * acrossX + acrossZ * acrossZ) < 0.00001f) {
@@ -515,17 +523,17 @@ static inline void applyField(const Element00a02680 &field, Object016b1af0 *comp
                 direction = away;
                 break;
             }
-            Float4A from(centre.x, centre.y, centre.z, 1.0f);
             Float4A axis;
             if (fabsf(fabsf(along) - 1.0f) < 0.00001f) {
                 const float fromX = heading.x - 1.0f;
+                Float4A from;
                 if (fromX * fromX + heading.y * heading.y + heading.z * heading.z > 0.00001f)
-                    from.x += 0.01f;
+                    from = Float4A(centre.x + 0.01f, centre.y, centre.z, 1.0f);
                 else
-                    from.z += 0.01f;
+                    from = Float4A(centre.x, centre.y, centre.z + 0.01f, 1.0f);
                 const Float4A apart(place.x - from.x, place.y - from.y, place.z - from.z, place.w);
                 const float inverse = 1.0f / lengthOf(apart);
-                const Float4A beside(apart.x * inverse, apart.y * inverse, apart.z * inverse, 1.0f);
+                const Float4A beside(inverse * apart.x, inverse * apart.y, inverse * apart.z, 1.0f);
                 axis = axisBetween(heading, beside.x, beside.y, beside.z);
             } else {
                 axis = axisBetween(heading, away.x, away.y, away.z);
@@ -571,6 +579,16 @@ static inline void reorderPushers(Object00b45590 *list)
         FUN_00b45600(list, moved.at(i));
 }
 
+/* derived name: a node brought up to date under the world's lock
+ * (0xa0f7e0 to 0xa0f836; the same calls at 0x1333b70's, 0x1340bf0's and
+ * 0x69d410's sites), beside updateTransform() */
+static inline void refreshNode(Object016b85e0 *node)
+{
+    D_5938c40->world->lockRead();
+    FUN_00c56950(node);
+    D_5938c40->world->unlockRead();
+}
+
 /* derived name: every component of the list told to push (slot 10), then
  * the nodes of those that copy a transform and did so brought up to date
  * (0xa0f5d5 to 0xa0f887), counted apart from the array (0xa0f7a5 beside
@@ -583,20 +601,15 @@ static inline void movePushers(Object00b45590 *list)
     unsigned moved = 0;
     for (unsigned i = 0; i < size; ++i) {
         list->pushers.at(i)->slot10();
-        Object016b6c20 *pusher = list->pushers.at(i);
-        if (isKindOf(pusher->type, D_5835768) &&
-            FUN_00b78360(static_cast<Object016b6c98 *>(pusher))) {
+        if (list->pushers.at(i)->isKindOf(D_5835768) &&
+            FUN_00b78360(static_cast<Object016b6c98 *>(list->pushers.at(i)))) {
             Object016b85e0 *node = list->pushers.at(i)->node;
             nodes.pushOwned(node);
             ++moved;
         }
     }
-    for (unsigned i = 0; i < moved; ++i) {
-        Object016b85e0 *node = nodes.at(i);
-        D_5938c40->world->lockRead();
-        FUN_00c56950(node);
-        D_5938c40->world->unlockRead();
-    }
+    for (unsigned i = 0; i < moved; ++i)
+        refreshNode(nodes.at(i));
 }
 
 /* derived name: a constraint's depth worked out again: the constraint of

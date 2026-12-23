@@ -249,10 +249,10 @@ static inline float distance(const Float4A &a, const Float4A &b) /* derived name
  * made on the heap (0xfa5cfc) with three points by reference (0xfa5d5a to
  * 0xfa5d62): its slot 2 (0xfbdbd0) gives the root's place moved along the
  * normal of the plane of the three */
-// NONMATCHING: 824 instructions for 826, the frame the base's, 0x2a0 bytes and every slot from
-// 0xb0 to 0x280 at its place. Left: in the entry the place of `lea D_5acef60` (0xfa5653) and of the
-// record's z (0xfa56d6); &self->model held as a value from 0xfa595d on, a phi of the second joint's
-// two arms (ours one definition, folded into its loads), and the registers and spills behind it;
+// NONMATCHING: 826 instructions for 826, the frame the base's, 0x2a0 bytes and every slot from
+// 0xb0 to 0x280 at its place. Left: &self->model held as a value from 0xfa595d on (ours one
+// definition, folded into its loads), and the registers and spills behind it; the slerp's first
+// rotation made of the two halves of VECTOR_W (0xfa64e7), as a call kept in the unit leaves it;
 // slot 2: the order of the additions of the squared length
 void FUN_00fa5620(Object00fa5620 *self, Object016d4b58 *context,
                   Array01343a80<Plane00fbb4b0> *planes, int index) /* derived name */
@@ -276,12 +276,12 @@ void FUN_00fa5620(Object00fa5620 *self, Object016d4b58 *context,
     const Float4A &first = upper.unknown0;
     const Float4A &second = root.unknown0;
     const Frame016c1128 &end = joint(self, D_1557d58[index]).unknown50;
-    Reach013df660 reach;
     const Float4A target(point);
+    Reach013df660 reach;
     const float upperLength = distance(root.unknown0, upper.unknown0);
     const float lowerLength = self->model->solver->unknown1608;
-    const float length = lowerLength + upperLength;
     float reached = distance(root.unknown0, target);
+    const float length = lowerLength + upperLength;
     if (length - reached < 0.0005f)
         reached = length - 0.0005f;
     reach.lengths = Float4A(upperLength, lowerLength, reached, 0.0f);
@@ -306,10 +306,10 @@ void FUN_00fa5620(Object00fa5620 *self, Object016d4b58 *context,
         return Float4A(nx * scale + from.x, ny * scale + from.y, nz * scale + from.z, from.w);
     };
     reach.axis = oppositeZ();
+    reach.skeleton = self->model;
     Turns013df660 turns;
     turns.root = VECTOR_W.floats();
     turns.middle = VECTOR_W.floats();
-    reach.skeleton = self->model;
     FUN_013df660(&turns, &reach);
     axisX(turns.root);
     axisX(turns.middle);
