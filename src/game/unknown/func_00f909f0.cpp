@@ -191,14 +191,14 @@ void Object016bfe58::slot2()
 void Results013da830::FUN_013da610(Frame016c1128 &out) const
 {
     if (mode == 3) {
-        out.unknown0 = position2d0;
-        out.unknown10.xyzw = rotation2e0;
+        out.unknown0 = frame2d0.unknown0;
+        out.unknown10.xyzw = frame2d0.unknown10.xyzw;
         return;
     }
     const JointFrame013eb0a0 frame = queryFrame(set.records130[1], mode);
     Rows0134b9f0 rows;
     FUN_0134b9f0(&rows, frame.rotation);
-    const Float4A &offset = position2d0;
+    const Float4A &offset = frame2d0.unknown0;
     out.unknown0.set(frame.position.x + (rows.rows[0].x * offset.x + rows.rows[1].x * offset.y +
                                          rows.rows[2].x * offset.z),
                      frame.position.y + (rows.rows[0].y * offset.x + rows.rows[1].y * offset.y +
@@ -206,7 +206,7 @@ void Results013da830::FUN_013da610(Frame016c1128 &out) const
                      frame.position.z + (rows.rows[0].z * offset.x + rows.rows[1].z * offset.y +
                                          rows.rows[2].z * offset.z),
                      1.0f);
-    out.unknown10.xyzw = product(frame.rotation, rotation2e0);
+    out.unknown10.xyzw = product(frame.rotation, frame2d0.unknown10.xyzw);
 }
 
 /* derived name: a rotation made unit length, or this file's VECTOR_W when it is

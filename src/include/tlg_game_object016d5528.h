@@ -40,6 +40,11 @@ class Object016d5528 /* derived name */
         return entries.size() ? entries.at(entries.size() - 1) : 0;
     }
 
+    /* derived name: the list's step: its last entry, while it holds, moved on from a
+     * frame, then the entries let go counted down and deleted when their time is over
+     * (func_01061fe0.cpp) */
+    inline void step(const Frame016c1128 &from, float value, float period);
+
   private:
     Array05943280<Object013f9340 *> entries; /* +0x8: FUN_013f7910 adds to it */
 };

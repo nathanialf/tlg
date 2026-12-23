@@ -1,6 +1,7 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_array.h"
 #include "tlg_game_axis01353470.h"
+#include "tlg_game_curve00517a50.h"
 #include "tlg_game_fade013d2490.h"
 #include "tlg_game_fade013e7030.h"
 #include "tlg_game_joint013eb0a0.h"
@@ -286,14 +287,13 @@ static inline void setTurn(Float4A &turn, const Float4 &axis, float degrees)
  * anew; the pivot set asked for is taken (the one at +0x2e8 once, else the one at +0x2e0, else the first), and the set
  * at +0x2d8, a copy of it when there is none, moves towards it by pivotSetInterp. */
 // In this file for the vector constants it reads (0x5ad3520 to 0x5ad3580: 0x112c6ed, 0x112c754, 0x112c7ab, 0x112c830).
-// NONMATCHING: the first parts alone, 0x112bcd0 to 0x112f0df of 0x112bcd0 to 0x11331b2; the rest is not written. Open in
+// NONMATCHING: the first parts alone, 0x112bcd0 to 0x112fbc9 of 0x112bcd0 to 0x11331b2; the rest is not written. Open in
 // them: the loop over the pivots' lists is unrolled by five here and stands in the base (its inner body 0x112bfe1 to
 // 0x112c13a); the order of the interpolation's loads (0x112bfed); the way of a released object, which joins the flag's
 // one test in the base (0x112cc2b to 0x112ccb3) and has a test of its own here; ctrlFlags 0x20 and 0x100, two tests
 // about `forced` in the base (0x112d9b4 to 0x112d9c8) and one here; the head's ratio, loaded on the way out for no time
 // in the base (0x112dc74) and behind the next test here; the products of the two y axes, ahead of the first compare in
-// the base (0x112e1ca to 0x112e202) and behind it here; one less the share, made on both ways in the base (0x112eab6,
-// 0x112eb2c) and once here; what +0x410 makes of the same value (0x112eb66), whose reader (0x112f242) is not written.
+// the base (0x112e1ca to 0x112e202) and behind it here.
 void Command016c1640::FUN_0112bcd0(float step)
 {
     Object016c1640 *const gaze = owner;
@@ -671,7 +671,8 @@ void Command016c1640::FUN_0112bcd0(float step)
     /* the instance is read anew (0x112e735) and kept for the rest of the step */
     Object016c1640 *const instance = owner;
     const Object016cdd88 *const settings = baseParamOf(*instance);
-    float bend = 1.0f; /* derived name: of the last two joints' angle (0x112f01a) */
+    float bend = 1.0f;    /* derived name: of the last two joints' angle (0x112f01a) */
+    float stretch = 1.0f; /* derived name: of the neck's curve (0x112f242) */
     /* how straight the neck lies: the way from the first frame of +0x14e8 to the head's place against the y axis of
      * unknown18's rotation (20 to 50 degrees) and against the head's x axis turned back (70 to 100 degrees) */
     if (!(instance->unknown1c0[0] & 0x4000)) {
@@ -684,11 +685,13 @@ void Command016c1640::FUN_0112bcd0(float step)
         const Vector0077bac0 ahead = directionX(rotation1410);
         const float bent = degreesOf(way.x * -ahead.x + way.y * -ahead.y + way.z * -ahead.z);
         const float share = shareOf(bent, 70.0f, 100.0f) * shareOf(raised, 20.0f, 50.0f);
-        const float straight = 1.0f - (share < 0.7f ? 0.7f : minimum(share, 1.0f));
+        const float held = share < 0.7f ? 0.7f : minimum(share, 1.0f);
+        /* one less it made in each place (0x112eab6, 0x112eb2c) */
         if (unknown18->unknown6c)
-            straight1a60 = straight;
-        FUN_0113d640(&straight1a60, straight, 8.0f, unknown18->unknown10->step14, 1e-10f);
+            straight1a60 = 1.0f - held;
+        FUN_0113d640(&straight1a60, 1.0f - held, 8.0f, unknown18->unknown10->step14, 1e-10f);
         bend = 1.0f - straight1a60 + straight1a60 * instance->unknown40c;
+        stretch = 1.0f - straight1a60 + straight1a60 * instance->unknown410;
     } else {
         if (unknown18->unknown6c)
             straight1a60 = 0.0f;
@@ -730,6 +733,108 @@ void Command016c1640::FUN_0112bcd0(float step)
         FUN_013707d0(&turnZ, settings->headToNeckAngle);
         FUN_00616e70(&aimed.unknown10.xyzw, &turnZ.xyzw);
         instance->unknown460->unknown20e0 = settings->headToNeckAngle;
+    }
+
+    /* the pivot set's bone lengths (0x112f0ee to 0x112f13f) */
+    float boneLenMin = 0.25f;
+    float boneLenMax = 0.5f;
+    if (const Object016cde08 *const set = instance->ref2d8.get()) {
+        boneLenMin = set->neckBoneLenMin;
+        boneLenMax = set->neckBoneLenMax;
+    }
+    instance->unknown460->unknown20e8 = boneLenMin;
+    instance->unknown460->unknown20ec = boneLenMax;
+
+    /* the neck's curve from the head's bone as the skeleton stands to its new place, along the x axis of each, each
+     * tangent as long as the way between them by `stretch` (0x112f147 to 0x112f242); its points in equal steps are the
+     * frames' positions (0x112f25e to 0x112f3c1), the list read once ahead of them (0x112f147, 0x112f38d) */
+    Frame016c1128 *const *const frames = frames14e8;
+    /* each end is copied whole, by one move, the first write of its slot (0x112f180, 0x112f1b6): assigned */
+    Float4A start;
+    Float4A end;
+    const Vector0077bac0 fromAxis = directionX(pose.unknown10.xyzw);
+    start = pose.unknown0;
+    const Vector0077bac0 toAxis = directionX(aimed.unknown10.xyzw);
+    end = aimed.unknown0;
+    const Float4 startAxis(fromAxis.x, fromAxis.y, fromAxis.z, 0.0f);
+    const Float4 endAxis(toAxis.x, toAxis.y, toAxis.z, 0.0f);
+    /* read from the frames and not from the copies (0x112f1ae, 0x112f1cd, 0x112f1dd) */
+    const Vector0077bac0 way(aimed.unknown0.x - pose.unknown0.x, aimed.unknown0.y - pose.unknown0.y,
+                             aimed.unknown0.z - pose.unknown0.z);
+    const float reach = sqrtf(way.x * way.x + way.y * way.y + way.z * way.z) * stretch;
+    Float4A point(0.0f, 0.0f, 0.0f, 0.0f);
+    Float4 tangent(0.0f, 0.0f, 0.0f, 0.0f);
+    float at = 0.0f;
+    for (int i = 0; i <= unknown14b0; ++i) {
+        Curve00517a50::FUN_00517a50(&point.unaligned(), &tangent, start, end, startAxis * reach,
+                                    endAxis * reach, at);
+        (*frames)[i].unknown0 = point;
+        at += unknown14b4;
+    }
+
+    /* where an end's axis points against the way, the curve runs back past that end: the place where it is level with the
+     * end again, by ten halvings (0x112f40b to 0x112f61c, 0x112f660 to 0x112f860) */
+    float first = 0.0f;
+    if (startAxis.x * way.x + startAxis.y * way.y + startAxis.z * way.z < 0.0f) {
+        float low = 0.0f;
+        float high = 1.0f;
+        first = 0.5f;
+        for (int i = 0; i < 10; ++i) {
+            Curve00517a50::FUN_00517a50(&point.unaligned(), &tangent, start, end, startAxis * reach,
+                                        endAxis * reach, first);
+            if ((point.x - start.x) * way.x + (point.y - start.y) * way.y +
+                    (point.z - start.z) * way.z <
+                0.0f)
+                low = first;
+            else
+                high = first;
+            first = (low + high) * 0.5f;
+        }
+    }
+    float last = 1.0f;
+    if (endAxis.x * way.x + endAxis.y * way.y + endAxis.z * way.z < 0.0f) {
+        float low = 0.0f;
+        float high = 1.0f;
+        last = 0.5f;
+        for (int i = 0; i < 10; ++i) {
+            Curve00517a50::FUN_00517a50(&point.unaligned(), &tangent, start, end, startAxis * reach,
+                                        endAxis * reach, last);
+            if ((point.x - end.x) * way.x + (point.y - end.y) * way.y + (point.z - end.z) * way.z <
+                0.0f)
+                low = last;
+            else
+                high = last;
+            last = (low + high) * 0.5f;
+        }
+    }
+
+    /* the frames between the ends, evenly spaced along the curve between `first` and `last` (0x112f888 to 0x112fbc9): from
+     * each one on, the rest are laid in equal steps (the last frame at 1: 0x112f9a0) and the way from each to the one
+     * before it kept in its w (0x112fab5); the frame's place is then moved on by the mean way over its own */
+    for (int i = 1; i < unknown14b0; ++i) {
+        float total = 0.0f;
+        int count = 0;
+        for (int j = i; j <= unknown14b0; ++j) {
+            const float place = j == unknown14b0
+                                    ? 1.0f
+                                    : first + (last - first) * static_cast<float>(j - i + 1) /
+                                                  static_cast<float>(unknown14b0 - i + 1);
+            Curve00517a50::FUN_00517a50(&(*frames)[j].unknown0.unaligned(), &tangent, start, end,
+                                        startAxis * reach, endAxis * reach, place);
+            Float4A &here = (*frames)[j].unknown0;
+            const Float4A &before = (*frames)[j - 1].unknown0;
+            const Vector0077bac0 apart(here.x - before.x, here.y - before.y, here.z - before.z);
+            const float length = sqrtf(apart.x * apart.x + apart.y * apart.y + apart.z * apart.z);
+            here.w = length;
+            total += length;
+            ++count;
+        }
+        /* one division by the count, multiplied in twice (0x112fb40, 0x112fb54, 0x112fb58) */
+        const float inverse = 1.0f / static_cast<float>(count);
+        first += (last - first) * inverse * (total * inverse) / (*frames)[i].unknown0.w;
+        Curve00517a50::FUN_00517a50(&point.unaligned(), &tangent, start, end, startAxis * reach,
+                                    endAxis * reach, first);
+        (*frames)[i].unknown0 = point;
     }
 }
 
@@ -921,8 +1026,8 @@ void Object016d5cb0::FUN_01431a70(int frame, int from, int to, float start, floa
  * after it (Object016c1520's constructor, func_010ef520.cpp, with this
  * class's members) */
 // NONMATCHING: every member from +0x194 to the end written in the base's
-// order (round 999C): 10053 bytes for 9490 in a probe module (with
-// leaf_00c1b7f0.cpp and leaf_0139e0d0.cpp), every call the base's but three.
+// order (round 999C): 9941 bytes for 9490 in a mini (with
+// leaf_00c1b7f0.cpp and leaf_0139e0d0.cpp), every call the base's but two.
 // Residual: (a) FrameSet0113d440's constructor (FUN_0141d410) inlined at
 // +0x1a00 and +0x1a60, two calls in the base (FUN_010d9730's class):
 // the size over; (b) store

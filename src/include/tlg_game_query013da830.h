@@ -81,7 +81,7 @@ struct Results013da830 { /* derived name */
 
     /* the frames at rest, the mode left to clear() (Object013f9340's constructor,
      * FUN_013f7910) */
-    Results013da830() : set(0, 0), position2d0(0.0f, 0.0f, 0.0f, 0.0f), rotation2e0(VECTOR_W) {}
+    Results013da830() : set(0, 0) {}
 
     void clear()
     {
@@ -90,6 +90,21 @@ struct Results013da830 { /* derived name */
     }
 
     void run(const QuerySource013da830 &source, const Vector4 &from, const Vector4 &to);
+
+    /* derived name: whether there is a frame to find: a query's set that holds one, or a
+     * frame of its own (FUN_010532f0, four sites: 0x1055f43, 0x1056592, 0x105673d, 0x1058a7c) */
+    bool holds() const
+    {
+        switch (mode) { /* `lea ecx, [rax - 1]; cmp ecx, 2; jae`, then `cmp eax, 3` */
+        case 1:
+        case 2:
+            return set.unknown8 != 0;
+        case 3:
+            return true;
+        default:
+            return false;
+        }
+    }
 
     /* derived names: func_00f909f0.cpp */
     void FUN_013da610(Frame016c1128 &out) const;
@@ -100,8 +115,7 @@ struct Results013da830 { /* derived name */
     int mode;
     u8 unknown4[0xc];
     Object00214e10 set;     /* +0x10 */
-    Float4A position2d0;    /* +0x2d0: the offset under that frame (its place in mode 3) */
-    Float4A rotation2e0;    /* +0x2e0 */
+    Frame016c1128 frame2d0; /* +0x2d0: the offset under that frame (its place in mode 3) */
     Frame016c1128 last2f0;  /* +0x2f0: the frame FUN_013da3f0 found last */
     Frame016c1128 moved310; /* +0x310: from the one before it to that one */
 };

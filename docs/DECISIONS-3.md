@@ -420,6 +420,7 @@ The track's two bytes stay two u8 members; no array is needed. So the one site n
 - Any debug value after the load drops the fold: the site shows that a named value stood there, not which name or which variable.
 - Byte loads are not covered: of three rowed sites sampled, FUN_00072dc0 (0x72de5) is equal with nothing named. A byte-load site is not a witness until that is read.
 - The game region compiles with another compiler and without this path measured: the decision does not reach `src/game/`.
+- A free of the thread stack whose size is in a register and whose buffer's pointer lives in the frame gives the loaded form from the header's text as it stands (round 2166X, a scratch unit with the gate's compile script): the sites 0x140856, 0x1408a5, 0x1645dc and 0x6aaac are not witnesses. A free with a constant size compares in memory from that text, also behind a loop and behind an early return, so the seven constant-size sites that load first stay witnesses.
 - Census (n162/unfolded_loads.md of the study's scratch): 35 such sites with a constant or self test in unwritten library functions, 8 in rows, none in drafts; with another register 5, 10 and 3.
 
 **What is not excluded.** An inline function whose parameter carries the debug value: no byte tells it from a local.

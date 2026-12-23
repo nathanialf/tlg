@@ -1,6 +1,7 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_curve00517a50.h"
 #include "tlg_game_path01405660.h"
+#include "tlg_game_stretch013304f0.h"
 #include "tlg_libc.h"
 #include "tlg_math.h"
 #include "tlg_types.h"
@@ -61,8 +62,8 @@ void FUN_013304f0(const Path01405660 *path, Key013304f0 *key, float time,
             if (smooth) {
                 Float4 fromTangent;
                 Float4 toTangent;
-                Curve00517a50::tangents(path->keys, path->keyCount - 1, i, path->tangentScale,
-                                        path->tangentLimit, fromTangent, toTangent);
+                Stretch013304f0::tangents(path->keys, path->keyCount - 1, i, path->tangentScale,
+                                          path->tangentLimit, fromTangent, toTangent);
                 Float4A point; /* taken whole by one aligned move (0x1330d35, 0x1330d43) */
                 Float4 tangent;
                 Curve00517a50::FUN_00517a50(&point.unaligned(), &tangent, path->keys[i].position,

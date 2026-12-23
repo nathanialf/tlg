@@ -379,7 +379,9 @@ struct Object0112cbb2 {
     u8 unknown1dcc[0x314];
     float unknown20e0; /* +0x20e0: the turn of the head's place in degrees (0x112f062, 0x112f0c9) */
     float unknown20e4; /* +0x20e4: the command's +0x1a60 (0x112ebb6) */
-    u8 unknown20e8[0x1abc];
+    float unknown20e8; /* +0x20e8: the pivot set's neckBoneLenMin (0x112f130) */
+    float unknown20ec; /* +0x20ec: its neckBoneLenMax (0x112f13f) */
+    u8 unknown20f0[0x1ab4];
     float unknown3ba4; /* +0x3ba4 (0x112da56) */
     u8 unknown3ba8[0x38];
     float unknown3be0; /* +0x3be0 (0x112da5e) */
@@ -483,13 +485,15 @@ class Command016c1640 /* derived name */
     u8 unknown1480[0x10];
     Float4A rotation1490; /* +0x1490: half the turn of the last step (0x112e722) */
     Float4A
-        rotation14a0; /* +0x14a0: the rotation of the head's place at the last step (0x112e72c) */
-    u8 unknown14b0[0x8];
+        rotation14a0;  /* +0x14a0: the rotation of the head's place at the last step (0x112e72c) */
+    int unknown14b0;   /* +0x14b0: the last frame of +0x14e8's (0x112f25e, 0x112f3b7) */
+    float unknown14b4; /* +0x14b4: the step from one frame to the next on the curve (0x112f3ae) */
     Array05943280<int> array14b8; /* +0x14b8: elements not traced */
     Array05943280<int> array14d0; /* +0x14d0: elements not traced */
-    /* +0x14e8: INFERRED: an array of frames another object holds: its first word is used as the data
-     * (0x112e7c2, 0x112f38d) in steps of 0x20 bytes (0x112f3aa); who fills it is not read */
-    Array05943280<Frame016c1128> *frames14e8;
+    /* +0x14e8: a pointer to the pointer to the neck's frames, read again behind each call (0x112e7c2, 0x112f38d,
+     * 0x112f9e3) in steps of 0x20 bytes (0x112f3aa); indexed by an int: the counters are sign-extended (0x112f3b7,
+     * 0x112f944, 0x112fac4, 0x112fbbf), where the arrays' subscript takes an unsigned. Who fills it is not read */
+    Frame016c1128 **frames14e8;
     u8 unknown14f0[0x10];
     Array05943280<int> array1500; /* +0x1500: elements not traced */
     u8 unknown1518[0x28];

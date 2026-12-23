@@ -8,6 +8,7 @@
 #include "tlg_game_chain010efa90.h"
 #include "tlg_game_collection00214e10.h"
 #include "tlg_game_element01063ac0.h"
+#include "tlg_game_frames013fb310.h"
 #include "tlg_game_fade013d2490.h"
 #include "tlg_game_object016d5570.h"
 #include "tlg_game_object016d5528.h"
@@ -293,7 +294,7 @@ class Object013f9340 /* derived name */
 /* derived name: a new entry made and added at the end of the list
  * (FUN_010532f0 at 0x1058a55, when the list is empty or its last entry's
  * int at +0x344 is clear), the entry returned */
-// NONMATCHING: 359 bytes for 337 with main's Results013da830 (321 before it), the list at +0x8 the base's: the base loads this file's VECTOR_W again
+// NONMATCHING: 321 bytes for 337, the list at +0x8 the base's: the base loads this file's VECTOR_W again
 // before each frame's second vector (three `vmovaps xmm1, [rip+..]`), where the operator new's result
 // (noalias in the unit's IR) lets GVN keep one load; what hides the object from alias analysis in the
 // base is not found.
@@ -319,6 +320,49 @@ void Object016d5528::FUN_013f7290()
         entries.at(i) = 0;
     }
     entries.clear();
+}
+
+/* derived names: the step of a list. The last entry that holds finds its frame again (its
+ * results cleared first when they hold nothing: 0x105657f) and keeps the value it is given
+ * (0x105681d); the frame FUN_00f861d0 makes between the two is not read behind the call
+ * (0x10567f6 to 0x105682f). Then an entry let go loses the step's period and goes when
+ * nothing of its value is left (0x1056850 to 0x1056940) */
+inline void Object016d5528::step(const Frame016c1128 &from, float value, float period)
+{
+    if (!entries.size())
+        return;
+    Object013f9340 *last = this->last();
+    if (last && last->unknown344) {
+        Results013da830 &results = last->results;
+        if (!results.holds())
+            results.clear();
+        if (results.holds())
+            results.FUN_013da3f0();
+        Frame016c1128 to(from);
+        if (results.holds() && results.FUN_013da3f0()) {
+            Frame016c1128 found;
+            results.FUN_013da610(found);
+            to = found;
+        }
+        JointFrame013eb0a0 between;
+        FUN_00f861d0(between, from, to, value);
+        last->unknown340 = value;
+    }
+
+    for (unsigned i = 0; i < entries.size();) {
+        if (!entries.at(i)->unknown344)
+            entries.at(i)->unknown340 -= period;
+        if (entries.at(i)->unknown340 <= 0.0f) {
+            if (Object013f9340 *entry = entries.at(i)) {
+                entry->Object013f9340::~Object013f9340();
+                operator delete(entry);
+            }
+            entries.at(i) = 0;
+            entries.removeAt(i);
+        } else {
+            ++i;
+        }
+    }
 }
 
 /* derived name: a skeleton's root frame: its data's position moved by its
@@ -534,16 +578,29 @@ extern Type00503fb0 *D_5946a58; /* derived name: RigidBodyExt's type */
 extern Type00503fb0 *D_5945e10; /* derived name */
 extern Type00503fb0 *D_5948180; /* derived name: RenderExt's type */
 
-/* derived name: the node of what a hit found, the second component where there is no
- * first: none unless the component is of one of three types (two sites: 0x1056184 with
- * 0x1057fcf to 0x1058064, and 0x1058136 to 0x10581d4) */
-static inline Object016b85e0 *nodeOf(const QuerySource013da830 &hit)
+/* derived name: a component's node, none unless it is of one of three types; a null
+ * component is asked for here too, behind the test of who hands it over (0x1057ff2 behind
+ * 0x1057fe4, 0x1058168 behind 0x105815e: that the test is a function's own is inferred) */
+static inline Object016b85e0 *nodeOf(const Object01343880 *found)
 {
-    const Object01343880 *found = hit.component ? hit.component : hit.component8;
     if (found && (isKindOf(found->type, D_5946a58) || isKindOf(found->type, D_5945e10) ||
                   isKindOf(found->type, D_5948180)))
         return found->node;
     return 0;
+}
+
+/* derived name: the node of what a hit found, the second component where there is no
+ * first; with neither the arm of the second ends at once (0x1057fe7, 0x1058161) (two
+ * sites: 0x1056184 with 0x1057fcf to 0x1058064, and 0x1058136 to 0x10581d4) */
+static inline Object016b85e0 *nodeOf(const QuerySource013da830 &hit)
+{
+    const Object01343880 *found = hit.component;
+    if (!found) {
+        found = hit.component8;
+        if (!found)
+            return 0;
+    }
+    return nodeOf(found);
 }
 
 /* derived name: not written (0x1056157, 0x1056368) */
@@ -576,10 +633,10 @@ static inline void resetFrame(Frame016c1128 &frame)
 /* derived names: the step of the model's fade: its rate's period, its root
  * frame, the target's entries 2 and 6 placed; with +0x40c clear only the
  * reset (FUN_01053020) */
-// NONMATCHING: written to 0x1055e5b of its 36,107 bytes, then the switch (its table at 0x155c400) and the line behind it
-// (rounds 2374D, 2376D). Not written: two of the three calls of FUN_013f77a0 (the three are
-// there and behind the switch: 0x105709d, 0x10573b2, 0x10589e8), the loop's body from 0x1055ed3, all behind the loop, and
-// the ints 15 and 24 (0x105567b). The slots and the registers wait on the rest.
+// NONMATCHING: written to 0x105698d of its 36,107 bytes (rounds 2374D to 2378D): to the switch (its table at 0x155c400), its
+// cases, and the loop's body behind it to the frame along the list. Not written: the loop's body from 0x105698d with two of the
+// three calls of FUN_013f77a0 (0x105709d, 0x10573b2; the third is 0x10589e8), all behind the loop, and the ints 15 and 24
+// (0x105567b). The slots and the registers wait on the rest.
 void Object01052d30::FUN_010532f0(const FadeState016c1040 *state)
 {
     const float period = model->owner28->rateOf(model->name30)->values.period;
@@ -813,10 +870,7 @@ void Object01052d30::FUN_010532f0(const FadeState016c1040 *state)
                         if (!entry || !entry->unknown344)
                             entry = member.member58.FUN_013f7910();
                         Results013da830 &results = entry->results;
-                        const int mode = results.mode;
-                        if (!(((mode == 1 || mode == 2) && results.set.unknown8 != 0) ||
-                              mode == 3) ||
-                            !results.FUN_013da3f0()) {
+                        if (!results.holds() || !results.FUN_013da3f0()) {
                             results.clear();
                             results.run(hit, Vector4(reach.frame.unknown0),
                                         Vector4(reach.frame.unknown10.xyzw));
@@ -897,5 +951,9 @@ void Object01052d30::FUN_010532f0(const FadeState016c1040 *state)
             break;
         }
         member.unknown84.w = member.unknown84.w * kept + goal * share;
+
+        /* the member's list, then the frame along it (0x1055ed3 to 0x1056950) */
+        member.member58.step(reach.frame, reach.unknown20, period);
+        reach.frame = member.member58.FUN_013f7a70(reach.frame);
     }
 }

@@ -58,14 +58,30 @@ struct FadeState016c1040 { /* derived name */
     }
 };
 
+/* derived names: the two members Object01052d30 places, taken by number.
+ * Two members and no array: FUN_010532f0 forms the first one's address once
+ * (`lea r9, [r14 + 0x10]`, 0x10553dc, kept at rsp+0x1d8) and adds i * 0x1f0 to
+ * it at each site (0x1055d3c, 0x1057e04), where an array member's elements are
+ * reached from the object itself. */
+struct Pair013f7070 /* derived name */
+{
+    Object013f7070 &operator[](int i)
+    {
+        return (&first)[i];
+    }
+
+    Object013f7070 first;  /* +0x0: the entry 11's */
+    Object013f7070 second; /* +0x1f0: the entry 20's */
+};
+
 /* derived names: the object at +0x2a0 of the class whose destructor is
  * 0x1048190 (tlg_game_object016c0f78.h), deleted while that object is
  * active (`call 0x1052d30; mov rdi, rbx; call 0x14b0248`: the complete
  * destructor, then the storage). Not polymorphic, 0x4f0 bytes
  * (`mov edi, 0x4f0` before operator new at 0x104c753). Its
  * destructor, FUN_01052d30, deletes the record at +0x400, then its members
- * go last first (the two at +0x10 one array: the first's address formed
- * before the second's destructor, COOKBOOK 6681). The other members are not traced. */
+ * go last first (the two at +0x10 one object: the first's address formed
+ * before the second's destructor). The other members are not traced. */
 class Object01052d30 /* derived name */
 {
   public:
@@ -94,7 +110,7 @@ class Object01052d30 /* derived name */
   private:
     FadeModel01052d30 *model; /* +0x0 */
     u8 unknown8[0x8];
-    Object013f7070 members10[2]; /* +0x10, +0x200 */
+    Pair013f7070 members10; /* +0x10 */
     u8 unknown3f0[0x10];
     Record01052d30 *record400; /* +0x400 */
     u8 unknown408[0x4];
