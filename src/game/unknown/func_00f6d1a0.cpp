@@ -402,91 +402,6 @@ inline Float4A limbLengths(Object016d3ad0 *fade, const Float4A &point, int end, 
     return Float4A(upperLength, lowerLength, reached, 0.0f);
 }
 
-/* derived name: one point less another, the first's w kept (func_00fba4b0.cpp's): the other's lanes
- * by value, the point's w read with its x, y and z ahead of the differences (0xf6ab2d to 0xf6ab5d,
- * 0xf6abdf to 0xf6ac05) */
-static inline Float4A less(const Float4A &point, Float4A origin) /* derived name */
-{
-    return Float4A(point.x - origin.x, point.y - origin.y, point.z - origin.z, point.w);
-}
-
-/* derived name: the unit direction from one point to another, the second's w kept; nothing where
- * they are one point (0xf6ab2d to 0xf6acad, twice; FUN_013df660 has the same, 0x13df6e6 to
- * 0x13df821) */
-static inline Float4A directionTo(const Float4A &from, const Float4A &to) /* derived name */
-{
-    const Float4A way = less(to, from);
-    const float square = way.x * way.x + way.y * way.y + way.z * way.z;
-    const float scale = square - VECTOR_EPSILON_SQ_VALUE > 0.0f ? 1.0f / sqrtf(square) : 0.0f;
-    return Float4A(scale * way.x, scale * way.y, scale * way.z, way.w);
-}
-
-const Float4Data &FUN_013d0100(Float4A &result, const void *object,
-                               const Float4 &value);                     /* derived name */
-void FUN_01343bb0(Float4A *out, const Float4A &point, const Float4A &q); /* derived name */
-int FUN_00f53f00(float a, float b, float c, const Float4 &axis, Float4A &first, Float4A &second);
-
-/* derived names: this file's FUN_013df660 (its own copies of the constants), its one call taken in
- * line (0xf6aa80 to 0xf6b00a) */
-inline int solveLimb(Turns013df660 *turns, const Reach013df660 *reach) /* derived name */
-{
-    Float4A first;
-    first = VECTOR_W.floats();
-    Float4A second;
-    second = VECTOR_W.floats();
-    if (!FUN_00f53f00(reach->lengths.x, reach->lengths.y, reach->lengths.z,
-                      reach->axis.xyzw.unaligned(), first, second))
-        return 0;
-    Float4A middle(0.0f, 0.0f, 0.0f, 0.0f);
-    /* where the middle is to lie: the root's place moved along its z axis, turned as the limb's
-     * end is toward the target, then as the record's function says. A step of its own: its
-     * vectors' slots are the rotation's and the second product's after it (-0x180 and -0x190
-     * here, 0xf6ac80 and 0xf6ae6e, 0xf6ac6a and 0xf6afa6; -0xc0 and -0xd0 in FUN_013df660,
-     * 0x13df7fc and 0x13df9c6, 0x13df7f1 and 0x13dfae7), below `middle`, which it sets. Not a
-     * function of its own: its vectors would stand above `first`, where normalizeRotation()'s one
-     * does (-0x80 above -0x90, 0x13dfa65). Not a loop: the address of the root's rotation is made
-     * behind both directions (0xf6acc0), a loop makes it between them. No test guards it (0xf6ab2d
-     * to 0xf6add7 hold the record's skeleton and function alone) */
-    {
-        const Float4A toEnd = directionTo(reach->root.unknown0, reach->end.unknown0);
-        const Float4 toTarget(directionTo(reach->root.unknown0, reach->target));
-        Float4A turn;
-        turn = VECTOR_W.floats();
-        FUN_013d0100(turn, &toEnd, toTarget);
-        Float4A across = axisZ(reach->root.unknown10.xyzw);
-        Float4A turned;
-        FUN_01343bb0(&turned, across, turn);
-        across = turned;
-        if (reach->skeleton)
-            debugDrawAxis(reach->skeleton, reach->root.unknown0, axisZ(reach->root.unknown10.xyzw));
-        middle.set(reach->root.unknown0.x + across.x, reach->root.unknown0.y + across.y,
-                   reach->root.unknown0.z + across.z, reach->root.unknown0.w);
-        if (reach->move)
-            middle = reach->move(*reach, middle);
-    }
-    const Float4A unit(VECTOR_W);
-    Float4A rotation(unit.x, unit.y, unit.z, unit.w);
-    Matrix010c25d0 matrix;
-    matrix.rows[0] = VECTOR_X.v;
-    matrix.rows[1] = VECTOR_Y.v;
-    matrix.rows[2] = VECTOR_Z.v;
-    matrix.rows[3] = VECTOR_W.v;
-    if (FUN_00f52470(&matrix, &middle, reach->root.unknown0.x, reach->root.unknown0.y,
-                     reach->root.unknown0.z, reach->target.x, reach->target.y, reach->target.z,
-                     2)) {
-        FUN_013cee80(&rotation.x, &matrix);
-        normalizeRotation(rotation);
-    }
-    /* the root's lanes are read before the second product's call and stored after it (0xf6af98 to
-     * 0xf6affc; 0x13dfadf to 0x13dfb1c in FUN_013df660), the call's operand the product itself */
-    const Float4A upper = product(rotation, first);
-    const Float4A root = upper;
-    const Float4A lower = product(upper, second);
-    turns->root = root;
-    turns->middle = lower;
-    return 1;
-}
-
 /* derived names: fades one of the model's four limbs in or out and, while it has a weight, bends
  * it so that its end reaches its target entry's point (+0x10): the fade's entries of the root and
  * the middle take the turns found, each entry's flag 1 and the fade's word at +0x6c set after it.
@@ -527,7 +442,7 @@ int Object016ca198::slot7(int limb, int isOn, float amount)
     Turns013df660 turns;
     turns.root = VECTOR_W.floats();
     turns.middle = VECTOR_W.floats();
-    if (!solveLimb(&turns, &reach))
+    if (!solveLimb<Object016d3ad0>(&turns, &reach))
         return 0;
     debugDrawAxis(model, frame.unknown0, axisY(turns.root));
     entries.at(root).unknown0.unknown10.xyzw = turns.root;

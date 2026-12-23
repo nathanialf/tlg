@@ -3,7 +3,7 @@
 #include "tlg_hks.h"
 
 /* derived name: the argument's type decides: with value names a string is
- * looked up by them unless their int at +0x8 is set; without, a number is
+ * looked up by them when they are of the kind 0; without, a number is
  * truncated and a boolean (any value but nil and false) made 1 or 0 (0
  * outside the frame). Any other type leaves the value as it was. */
 void FUN_00c8c570(ArgumentReader00c8c290 *reader, int *value, ValueNames00c8c570 *names)
@@ -12,7 +12,7 @@ void FUN_00c8c570(ArgumentReader00c8c290 *reader, int *value, ValueNames00c8c570
     if (names) {
         if (type == 4) {
             const char *string = stringAtUnchecked(reader->state, reader->index);
-            if (!names->unknown8)
+            if (names->kind == 0)
                 *value = names->find(string);
         }
     } else if (type == 1) {

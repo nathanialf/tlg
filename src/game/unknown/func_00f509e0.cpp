@@ -16,6 +16,7 @@
 #include "tlg_game_object016bf260.h"
 #include "tlg_game_object01367090.h"
 #include "tlg_game_clamp.h"
+#include "tlg_game_reach013df660.h"
 #include "tlg_game_rotation.h"
 #include "tlg_game_vector.h"
 #include "tlg_game_matrix010c25d0.h"
@@ -915,6 +916,43 @@ int Object016d3908::FUN_013d0470()
         entries.at(i).unknown40 &= ~0xf;
     unknown6c = 0;
     return ran;
+}
+
+// NONMATCHING: 1001 bytes for 1004, 192 of 195 aligned (round 2300D); every slot the base's. One
+// statement is left, `reach.lengths = lengths`: the base stores it through a register that holds the
+// address (0xf52c1b, 0xf52c38), as the root's and the end's are, and loads VECTOR_W ahead of it (0xf52c03); here
+// the store is at the frame address itself
+/* derived names: bends the limb root, middle, end so that its end reaches its target entry's
+ * point (+0x10), giving the fade's entries of the root and the middle the turns found and the
+ * end its target entry's rotation (+0x20), each entry's flag 1 and the fade's word at +0x6c set
+ * after it: FUN_00fbc9b0 (func_00fba4b0.cpp) over this file's constants, its lengths a call here
+ * (0xf52bfe). Its solver is FUN_013ce8a0 */
+void FUN_00f52950(Object016d3908 *fade, int end, int root, int middle) /* derived name */
+{
+    const Vector4 target(fade->owner->target->entries[end].unknown10.unknown0);
+    Reach013df660 reach;
+    reach.target = target.floats();
+    reach.root = joint(fade, root).unknown50;
+    reach.end = joint(fade, end).unknown50;
+    Float4A lengths;
+    FUN_00f51a70(lengths, target.floats().unaligned(), end, middle, root, fade);
+    reach.lengths = lengths;
+    Turns013df660 turns;
+    turns.root = VECTOR_W.floats();
+    turns.middle = VECTOR_W.floats();
+    if (solveLimb<Object016d3908>(&turns, &reach)) {
+        fade->entries.at(root).unknown0.unknown10.xyzw = turns.root;
+        fade->entries.at(root).unknown40 |= 1;
+        fade->unknown6c = 1;
+        fade->entries.at(middle).unknown0.unknown10.xyzw = turns.middle;
+        fade->entries.at(middle).unknown40 |= 1;
+        fade->unknown6c = 1;
+    }
+    Float4A rotation;
+    rotation = fade->owner->target->entries[end].unknown10.unknown10.xyzw;
+    fade->entries.at(end).unknown0.unknown10.xyzw = rotation;
+    fade->entries.at(end).unknown40 |= 1;
+    fade->unknown6c = 1;
 }
 
 /* derived names: a vector turned toward this file's VECTOR_X or away from

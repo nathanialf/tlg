@@ -7,6 +7,7 @@
 #include "tlg_game_argumentreader00c8c290.h"
 #include "tlg_game_array.h"
 #include "tlg_game_array01343a80.h"
+#include "tlg_game_enumeration00e78f90.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object013b3a80.h"
 #include "tlg_game_object016b9108.h"
@@ -66,20 +67,20 @@ void FUN_00c8d380(ArgumentReader00c8c290 *reader, float *value);    /* derived n
 void FUN_00c8c990(ArgumentReader00c8c290 *reader, s64 *value);      /* derived name */
 void FUN_00c91140(ArgumentReader00c8c290 *reader, Name *name);      /* derived name */
 
-/* derived names: the names of an enumeration's values as FUN_00c8c570 reads
- * them: slot 6 the value of a name (the tables of tlg_game_name.h hold
- * their find() there and an int at +0x8) */
-class ValueNames00c8c570 /* derived name */
+/* derived names: the names of an enumeration's values, the kind 0: the
+ * interface of 33 vtables of seven slots, the tables over static arrays
+ * (0x16ce490 to 0x16ce6d0, tlg_game_name.h; slot 2 empty there) and the
+ * lists filled when a type is registered (0x16c73a8 and on; slot 2 the
+ * append 0x13883d0). Slot 6, the value of a name, is called by FUN_00c8c570
+ * and FUN_00c781c0 (0xc785e5) */
+class ValueNames00c8c570 : public Enumeration00e78f90 /* derived name */
 {
   public:
-    virtual ~ValueNames00c8c570();
-    virtual void unknown2();
-    virtual const void *entry(int index) const;
+    virtual void add(const Name &name, unsigned value);
+    virtual const Name *entry(int index) const;
     virtual int value(int index) const;
     virtual const char *name(int index, const char *fallback) const;
     virtual int find(const char *string) const;
-
-    int unknown8; /* +0x8 */
 };
 
 /* derived names: a command: a counted object that is not of the root class

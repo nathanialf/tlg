@@ -12,7 +12,7 @@ NOINLINE void Object016c7020::set(const Name &name, unsigned index, u32 flags, i
     if (flags & 1)
         mask118 |= bit;
     if (flags & 2)
-        mask114 &= ~bit;
+        mask &= ~bit;
     setName(index, name);
     values[index] = value;
     count = count > index + 1 ? count : index + 1;

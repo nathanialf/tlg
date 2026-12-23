@@ -5,30 +5,16 @@
 
 #include "tlg_types.h"
 #include "tlg_libc.h"
+#include "tlg_game_enumeration00e78f90.h"
 #include "tlg_game_name.h"
-
-/* derived names: the three ints at +0x8 to +0x10, a non-polymorphic base
- * class: every inline build stores 1, 4 and 0 apart and ahead of the
- * class's vptr (0x7b0871 to 0x7b087f before 0x7b088d; 0xc18b80 to 0xc18ba2
- * before 0xc18caf); as the class's own members after its vptr the first two
- * are joined into one 8-byte store. What they hold is not traced. */
-struct Base016c7020 /* derived name */
-{
-    Base016c7020() : unknown8(1), unknownc(4), count(0) {}
-
-    int unknown8;   /* +0x8 */
-    int unknownc;   /* +0xc */
-    unsigned count; /* +0x10: the slots in use */
-};
 
 /* derived names: the class whose vtable is at 0x16c7020
  * (config/vtables.derived.base.txt, stored by FUN_001bd010 and 42 other
- * functions that build it inline): 32 names from +0x14. Its slots 2 and 3
- * are pure (zero in the vtable, relocated at load), 4 and 5 point at
- * 0x1af750 and 0x21a00. 0x120 bytes. The class has no key function: the
- * unit that builds one emits the vtable and the destructors
- * (leaf_007b0720.cpp). */
-class Object016c7020 : public Base016c7020 /* derived name */
+ * functions that build it inline): the names of a set of flags, one of 32
+ * bits each. The vtable holds the two destructors alone. 0x120 bytes. The
+ * class has no key function: the unit that builds one emits the vtable and
+ * the destructors (leaf_007b0720.cpp). */
+class Object016c7020 : public Enumeration00e78f90 /* derived name */
 {
   public:
     /* inlined where it is built (FUN_007b0720 at +0x40 of Object016cbe98,
@@ -36,7 +22,7 @@ class Object016c7020 : public Base016c7020 /* derived name */
      * names cleared (one memset), -1 at +0x114 and 0 at +0x118 (`mov qword
      * [rbx+0x154], rax` with rax 0xffffffff), then the words after the
      * names cleared (a second memset, after the -1 and the 0) */
-    Object016c7020() : mask114(-1), mask118(0)
+    Object016c7020() : Enumeration00e78f90(1, sizeof(u32)), mask(-1), mask118(0)
     {
         for (int i = 0; i < 32; ++i)
             values[i] = 0;
@@ -57,10 +43,24 @@ class Object016c7020 : public Base016c7020 /* derived name */
     void set(const Name &name, unsigned index, u32 flags, int value);
     u32 bits(const char *list) const;
 
+    /* the index of the flag a value names, or -1 (enumeration00e78f90.cpp).
+     * Read out of line, as scriptKind is: the link inlines it at its calls
+     * and the executable keeps no copy of it (FUN_00726360's two loops,
+     * made at the unit stage around the call, each hold the search) */
+    int indexOf(const int &value) const; /* derived name */
+
     unsigned size() const /* derived name */
     {
         return count;
     }
+
+    Name names[32]; /* +0x14 */
+    int values[32]; /* +0x94: zeros from the constructor */
+    /* +0x114: the bits a value read by name may change (FUN_00c781c0,
+     * 0xc78b73; FUN_00c727d0, 0xc73591): -1 from the constructor; bit 1 of
+     * the flags clears the slot's bit */
+    u32 mask;
+    u32 mask118; /* +0x118: 0 from the constructor; bit 0 of the flags sets it */
 
   private:
     /* the bit of the slot whose name is the text of the length given set
@@ -85,11 +85,6 @@ class Object016c7020 : public Base016c7020 /* derived name */
     {
         names[index] = name;
     }
-
-    Name names[32]; /* +0x14 */
-    int values[32]; /* +0x94: zeros from the constructor */
-    u32 mask114;    /* +0x114: -1 from the constructor; bit 1 of the flags clears the slot's bit */
-    u32 mask118;    /* +0x118: 0 from the constructor; bit 0 of the flags sets it */
 };
 
 #endif

@@ -1,6 +1,7 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_array01343a80.h"
 #include "tlg_game_name.h"
+#include "tlg_game_source00d0cf80.h"
 #include "tlg_libc.h"
 
 extern "C" {
@@ -8,39 +9,6 @@ extern "C" {
 long strtol(const char *s, char **endptr, int base);
 char *strpbrk(const char *s, const char *set);
 }
-
-/* derived names: an entry of a source's table, 12 bytes, its name first:
- * the value's type (the switch of FUN_00d0d150, 0 to 13), its element
- * count, the bytes from one element to the next and its offset in the
- * object (0xd0d20a to 0xd0d215, 0xd0d7c3) */
-struct Entry00d0cf80 {          /* derived name */
-    Name name;                  /* +0x0 */
-    u8 type; /* +0x4 */         /* derived name */
-    u8 elements; /* +0x5 */     /* derived name */
-    u16 stride; /* +0x6 */      /* derived name */
-    unsigned offset; /* +0x8 */ /* derived name */
-};
-
-/* derived names: the object whose entries a map indexes: the table from
- * slot 9, the count at +0x10 */
-class Source00d0cf80 /* derived name */
-{
-  public:
-    virtual void slot0();
-    virtual void slot1();
-    virtual void slot2();
-    virtual void slot3();
-    virtual void slot4();
-    virtual void slot5();
-    virtual void slot6();
-    virtual void slot7();
-    virtual void slot8();
-    virtual const Entry00d0cf80 *entries(); /* slot 9 */
-
-    u8 unknown8[0x4];
-    unsigned size; /* +0xc: the object's bytes (0xd0d821) */ /* derived name */
-    unsigned count;                                          /* +0x10 */
-};
 
 /* derived name: an entry's index, -1 for none */
 struct Index00d0cf80 { /* derived name */

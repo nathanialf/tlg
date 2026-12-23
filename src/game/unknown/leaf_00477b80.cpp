@@ -2,20 +2,12 @@
 #include "tlg_libc.h"
 #include "tlg_game_argumentreader00c8c290.h"
 #include "tlg_game_name.h"
+#include "tlg_game_object016c7020.h"
 #include "tlg_game_property00e78f90.h"
 #include "tlg_hks.h"
 
 void FUN_00c8c290(ArgumentReader00c8c290 *reader, Object016b9108 **object); /* derived name */
 void FUN_00c91140(ArgumentReader00c8c290 *reader, Name *name);              /* derived name */
-
-/* derived names: an enumeration of flags as this function reads it: the
- * name of each bit from +0x14, one Name a bit */
-struct FlagNames00477b80 { /* derived name */
-    u8 unknown0[0x8];
-    int kind; /* +0x8 */
-    u8 unknownc[0x8];
-    Name names[32]; /* +0x14 */
-};
 
 /* derived names: a script C function: the object its first argument names
  * and a name its second argument holds, the name of a property of the
@@ -45,10 +37,9 @@ int FUN_00477b80(lua_State *state) /* derived name */
     const Property00e78f90 *property = findProperty(object->type, name);
     if (!property || property->unknown9 || property->isArray || property->kind != 1)
         return 0;
-    const FlagNames00477b80 *names =
-        reinterpret_cast<const FlagNames00477b80 *>(property->enumeration);
-    if (!names || names->kind != 1)
+    if (!property->enumeration || property->enumeration->kind != 1)
         return 0;
+    const Object016c7020 *names = static_cast<const Object016c7020 *>(property->enumeration);
     unsigned value = *reinterpret_cast<const unsigned *>(reinterpret_cast<const char *>(object) +
                                                          property->offset);
     if (count < 3)

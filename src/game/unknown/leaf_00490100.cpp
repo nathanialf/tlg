@@ -88,12 +88,12 @@ inline void setFlagNames(Object016c7020 &table, const Type00503fb0 *type, const 
     const Property00e78f90 *property = findProperty(type, field);
     if (!property || property->unknown9 || property->isArray || property->kind != 1)
         return;
-    const Enumeration00e78f90 *enumeration = property->enumeration;
-    if (!enumeration || enumeration->kind != 1)
+    if (!property->enumeration || property->enumeration->kind != 1)
         return;
-    const int count = enumeration->count;
+    const Object016c7020 *flags = static_cast<const Object016c7020 *>(property->enumeration);
+    const int count = flags->count;
     for (int i = 0; i < count; ++i)
-        table.set(enumeration->values[i], i, 0, 0);
+        table.set(flags->names[i], i, 0, 0);
 }
 
 /* the registered types of SoldierAi2Ext, SoldierAi2ComPortExt, SimpleSoldierAi2Ext, SensorInfo, WalkInfo, SoldierTarget, SoldierTargetPlayer, SoldierTargetCondor, SoldierTargetItem, SoldierTargetInfo, SoldierTargetInfoManager, SoldiersEntity, SimpleAi2Sensors, SimpleAi2StaticVolSensors, SoldierVolumeEntity, SoldierSpellBulletConfig, SoldierLightControl, SoldierCaptureVolumeConfig, SoldierSpellBulletFCSExt */

@@ -240,14 +240,6 @@ static inline float distance(const Float4A &a, const Float4A &b) /* derived name
     return sqrtf(x * x + y * y + z * z);
 }
 
-/* derived name: a point less an origin handed over by value: the origin is copied before the
- * point's lanes are read, the point's address before the origin's (both edges in slot 2 of
- * FUN_00fa5620's lambda: 0xfbdbd0 to 0xfbdc1a) */
-static inline Float4A less(const Float4A &point, Float4A origin) /* derived name */
-{
-    return Float4A(point.x - origin.x, point.y - origin.y, point.z - origin.z, point.w);
-}
-
 /* derived name: the rotation that turns nothing, this file's VECTOR_W, handed back by value: its
  * lanes are copied on their own before a user reads them, so two 64-bit words are read and the
  * vector is made of their halves (0xfa64e7 to 0xfa652c; FUN_0136b280 has the same operand,
@@ -326,12 +318,12 @@ void FUN_00fa5620(Object00fa5620 *self, Object016d4b58 *context,
         const Float4A &from = solved.root.unknown0;
         return Float4A(normal.x + from.x, normal.y + from.y, normal.z + from.z, from.w);
     };
-    reach.axis.xyzw = oppositeZ();
+    reach.axis.direction = oppositeZ();
     reach.skeleton = self->model;
     Turns013df660 turns;
     turns.root = VECTOR_W.floats();
     turns.middle = VECTOR_W.floats();
-    FUN_013df660(&turns, &reach);
+    solveLimb<Object016d3ef8>(&turns, &reach);
     axisX(turns.root);
     axisX(turns.middle);
     Plane00fbb4b0 plane;
@@ -988,7 +980,7 @@ void FUN_00fbc9b0(Object016d3ef8 *fade, int end, int root, int middle) /* derive
     Turns013df660 turns;
     turns.root = VECTOR_W.floats();
     turns.middle = VECTOR_W.floats();
-    if (FUN_013df660(&turns, &reach)) {
+    if (solveLimb<Object016d3ef8>(&turns, &reach)) {
         fade->entries.at(root).unknown0.unknown10.xyzw = turns.root;
         fade->entries.at(root).unknown40 |= 1;
         fade->unknown6c = 1;

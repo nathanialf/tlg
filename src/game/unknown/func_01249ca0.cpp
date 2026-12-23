@@ -540,9 +540,6 @@ void Object016c6490::slot3(Array05943280<Record00f51f20> *records, const Source0
     records->push(record);
 }
 
-/* derived name: this file's copy of FUN_013df660, not written */
-int FUN_0147b470(Turns013df660 *turns, const Reach013df660 *reach); /* derived name */
-
 /* derived name: how far one point is from another */
 static inline float distance(const Float4A &a, const Float4A &b) /* derived name */
 {
@@ -596,7 +593,7 @@ void FUN_0124afe0(Object016d6b08 *fade, int end, int root, int middle) /* derive
     Turns013df660 turns;
     turns.root = VECTOR_W.floats();
     turns.middle = VECTOR_W.floats();
-    if (FUN_0147b470(&turns, &reach)) {
+    if (solveLimb<Object016d6b08>(&turns, &reach)) {
         fade->entries.at(root).unknown0.unknown10.xyzw = turns.root;
         fade->entries.at(root).unknown40 |= 1;
         fade->unknown6c = 1;

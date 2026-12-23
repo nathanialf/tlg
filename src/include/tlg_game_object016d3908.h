@@ -8,6 +8,7 @@
 #include "tlg_game_array01343a80.h"
 #include "tlg_game_fade013d2490.h"
 #include "tlg_game_name.h"
+#include "tlg_math.h"
 
 /* derived name: this unit's fade entry: one element type per unit, as the
  * base holds one resize of an array of them per unit */
@@ -56,5 +57,27 @@ class Object016d3908 /* derived name */
     float fadeOut;   /* +0x68: the fade-out's length */
     int unknown6c;   /* +0x6c: cleared by the update */
 };
+
+/* derived name: the fade's target entry of a joint, its position (+0x50)
+ * and rotation (+0x60) computed from the model's pose on first use (joint()
+ * of func_00fba4b0.cpp over this unit's fading state) */
+static inline FadeTargetEntry013d2490 &joint(Object016d3908 *fade, const int &i) /* derived name */
+{
+    FadeTarget013d2490 *target = fade->owner->target;
+    FadeTargetEntry013d2490 &entry = target->entries[i];
+    if (!entry.unknown90) {
+        Object013cd320 &skeleton = *fade->model;
+        const int index = target->unknown28[i];
+        skeleton.FUN_013ce2d0(&entry.unknown50.unknown0, index, skeleton.poses);
+        skeleton.FUN_013ce660(&entry.unknown50.unknown10, index, skeleton.poses);
+        entry.unknown90 = 1;
+    }
+    return entry;
+}
+
+/* derived name: the lengths of a two-bone limb and its reach
+ * (leaf_00f51a70.cpp) */
+float FUN_00f51a70(Float4A &out, const Float4 &point, int lower, int upper, int root,
+                   Object016d3908 *fade); /* derived name */
 
 #endif

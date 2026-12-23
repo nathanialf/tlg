@@ -13,7 +13,10 @@ extern const char D_155ed10[11]; /* the variant directory format */
  * the directory of the game object's word at +0xf70 (lower-cased), its first
  * five characters dropped, when that name names an object this thread may
  * use; any other name, or one whose new name names nothing, as it is
- * (callers FUN_00c6c310, FUN_00c74fd0 and on) */
+ * (callers FUN_00c6c310, FUN_00c74fd0 and on, through the pointer at
+ * 0x593a588 that FUN_001bd010 sets, 0x1bd073). The second argument is not
+ * read (edx is written at 0x2034f3 first); its callers pass 0 (0xc787ed,
+ * 0xc78ad3) */
 // NONMATCHING: 24/163 by position in a mini with func_00cbb000.cpp and func_00503fb0.cpp, 615 bytes of
 // 640 (round 2208E, 2 compiles): the registers, the one return of the argument (0x203703, its index
 // a phi of the entry's and the reload at 0x2036f9) and the thread flag's read under the object's bit
@@ -21,7 +24,7 @@ extern const char D_155ed10[11]; /* the variant directory format */
 // scope returns nothing else, so the front end elides the copy: `mov dword [r14], 0` on the other
 // arm) where the base copies it out and drops it (0x2036a4 to 0x2036ce), and the "SM_" arm stands at
 // the end here, before the "_gbuf" path in the base (0x203537)
-Name FUN_002034c0(const Name &name) /* derived name */
+Name FUN_002034c0(const Name &name, int unknown) /* derived name */
 {
     const char *string = name.string();
     if (strncmp(string, D_155ed0c, 3) == 0) {

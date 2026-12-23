@@ -4,37 +4,11 @@
 #ifndef TLG_GAME_PROPERTY00E78F90_H
 #define TLG_GAME_PROPERTY00E78F90_H
 
+#include "tlg_game_enumeration00e78f90.h"
 #include "tlg_game_name.h"
 #include "tlg_game_object016b9108.h"
 #include "tlg_game_type.h"
 #include "tlg_hks_string.h"
-
-struct Enumeration00e78f90 { /* derived name */
-    u8 unknown0[0x8];
-    int kind; /* +0x8 */
-    u8 unknownc[0x4];
-    /* +0x10: for the kind 1 (a set of flags, 0x80 bytes of value in
-     * FUN_00beba70), the count of the values that name a flag, then the
-     * values, one for each bit (FUN_00726360: `mov esi, [rdx+0x10]`, `cmp
-     * edi, [rdx+rcx*4+0x14]`, then the bit at that index set or cleared);
-     * the bound of the values not traced. The count is signed: FUN_00490100
-     * guards its loop over the values with `test r13d, r13d; jle` (0x4a0240),
-     * where FUN_00726360's unsigned index tests `je` (0x72646d). The values
-     * are names: FUN_00490100 passes each one's address as the name of a
-     * table's slot (FUN_00d0c810, `add r14, 0x14` then `mov rsi, r14` at
-     * 0x4a0242 and 0x4a0258) */
-    int count;
-    Name values[32];
-    u32 unknown94[32]; /* +0x94: not traced */
-    /* +0x114: the bits of a value that name a flag (FUN_00c727d0, 0xc73591) */
-    u32 mask; /* derived name */
-
-    /* the index of the flag a value names, or -1 (enumeration00e78f90.cpp).
-     * Read out of line, as scriptKind is: the link inlines it at its calls
-     * and the executable keeps no copy of it (FUN_00726360's two loops,
-     * made at the unit stage around the call, each hold the search) */
-    int indexOf(const int &value) const; /* derived name */
-};
 
 /* 0x28 bytes: the value of an entry of a type's table of properties
  * (FUN_00cb7e20 copies it out: the first 0x14 bytes, the two names, the

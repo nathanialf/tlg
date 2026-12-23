@@ -19,28 +19,24 @@
 /* derived name: a file's bytes as loaded, unless they are (leaf_00d44b30.cpp) */
 void FUN_00d44b30(const char *name, const char *extension, FileData00d44b30 *data);
 
-/* derived names: what a property of the kind 14 refers to at +0x20: its kind
- * (2 is the one read here, 0xc7821b) and the size of a record (0xc7862e) */
-struct Records00c781c0 { /* derived name */
-    u8 unknown0[0x8];
-    int kind; /* +0x8 */
-    int size; /* +0xc */
-};
-
 /* derived name: asked for the name an object's name is looked up under, when
  * it is set (FUN_001bd010 stores FUN_002034c0 in it; the second argument is
  * 0 at 0xc787ed and 0xc78ad3) */
 extern Name (*D_593a588)(const Name &name, int unknown);
 
-/* derived name: the object whose name an object keeps at +0x10, of the same
- * type, null for none and for the object itself (0xc78236, 0xc7847d,
- * 0xc78f9d) */
-static inline Object016b9108 *originalOf(Object016b9108 *object)
+/* derived name: a property's value in the object whose name an object keeps
+ * at +0x10, of the same type; null for none and for the object itself
+ * (0xc78236, 0xc7847d, 0xc78f9d; FUN_00c6ee20, 0xc6eece). The offset is
+ * read once the other object is found (0xc79048) */
+static inline const char *originalValue(const Object016b9108 *object,
+                                        const Property00e78f90 *property)
 {
     if (!object->name10.index)
         return 0;
-    Object016b9108 *original = findNamedOf<Object016b9108>(object->name10, object->type);
-    return original != object ? original : 0;
+    const Object016b9108 *original = findNamedOf<Object016b9108>(object->name10, object->type);
+    if (!original || original == object)
+        return 0;
+    return reinterpret_cast<const char *>(original) + property->offset;
 }
 
 /* derived name: the name an object's name is looked up under, when something
@@ -89,9 +85,11 @@ template <class T> static inline const char *readValue(const char *data, void *v
  * `referencesOnly` set only the objects referred to are looked at, with
  * `skip` set a value is passed over; the bytes after the value are handed
  * back */
-// NONMATCHING: a little short of the base's 5,097 bytes: `name` reaches the base as
-// its index (0xc781d4), which needs FUN_00c74fd0 written; 0x593a588's function is called by address
-// until FUN_001bd010 stores it; the found object's test is made once more here (0xc783a5)
+// NONMATCHING: 4,992 bytes of 5,097, 785 instructions aligned (round 2304E): `name` reaches the base
+// as its index (0xc781d4), which needs FUN_00c74fd0 written; 0x593a588's function is called by address
+// until FUN_001bd010 stores it; the table's test stands before referencesOnly's in the base (0xc78205);
+// the found object's test is made once more here (0xc783a5); the original's type is tested by a jump
+// in the base (0xc78532); the two switches' cases stand in another order (0xc78baa, 0xc793a7)
 const char *FUN_00c781c0(Record00c71690 *record, const char *data, const Property00e78f90 *property,
                          Object016b9108 *object, Name name, int referencesOnly,
                          int skip) /* derived name */
@@ -133,8 +131,7 @@ const char *FUN_00c781c0(Record00c71690 *record, const char *data, const Propert
         }
         const char *from = 0;
         if (property->unknown4 & 0x40)
-            if (Object016b9108 *original = originalOf(object))
-                from = reinterpret_cast<const char *>(original) + property->offset;
+            from = originalValue(object, property);
         if (property->unknown17 & 1) {
             Object016b9108 **held = reinterpret_cast<Object016b9108 **>(value);
             if (from) {
@@ -157,15 +154,13 @@ const char *FUN_00c781c0(Record00c71690 *record, const char *data, const Propert
             }
         }
     } else if (property->kind == 14) {
-        const Records00c781c0 *records =
-            reinterpret_cast<const Records00c781c0 *>(property->enumeration);
+        const Enumeration00e78f90 *records = property->enumeration;
         if (!records || referencesOnly || records->kind != 2)
             return data;
         const unsigned offset = property->offset;
         const char *from = 0;
         if (property->unknown4 & 0x40)
-            if (Object016b9108 *original = originalOf(object))
-                from = reinterpret_cast<const char *>(original) + offset;
+            from = originalValue(object, property);
         if (!skip) {
             char *value = reinterpret_cast<char *>(object) + offset;
             *reinterpret_cast<u64 *>(value) = *reinterpret_cast<const u64 *>(data);
@@ -181,8 +176,7 @@ const char *FUN_00c781c0(Record00c71690 *record, const char *data, const Propert
         char *value = reinterpret_cast<char *>(object) + property->offset;
         const char *from = 0;
         if (property->unknown4 & 0x40)
-            if (Object016b9108 *original = originalOf(object))
-                from = reinterpret_cast<const char *>(original) + property->offset;
+            from = originalValue(object, property);
         const Array01343a80<Name> &names = record->names0.array;
         const int *place = reinterpret_cast<const int *>(data);
         if (from) {
@@ -246,7 +240,7 @@ const char *FUN_00c781c0(Record00c71690 *record, const char *data, const Propert
                 if (property->enumeration) {
                     if (property->enumeration->kind == 0) {
                         const int number =
-                            reinterpret_cast<const ValueNames00c8c570 *>(property->enumeration)
+                            static_cast<const ValueNames00c8c570 *>(property->enumeration)
                                 ->find(names.at(*place).string());
                         data += sizeof(int);
                         if (!skip)
@@ -257,9 +251,9 @@ const char *FUN_00c781c0(Record00c71690 *record, const char *data, const Propert
                 }
                 break;
             case 1:
-                if (const Enumeration00e78f90 *flags = property->enumeration) {
-                    const u32 bits = reinterpret_cast<const Object016c7020 *>(flags)->bits(
-                        names.at(*place).string());
+                if (const Object016c7020 *flags =
+                        static_cast<const Object016c7020 *>(property->enumeration)) {
+                    const u32 bits = flags->bits(names.at(*place).string());
                     data += sizeof(int);
                     if (!skip) {
                         u32 &word = *reinterpret_cast<u32 *>(value);

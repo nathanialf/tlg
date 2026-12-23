@@ -1,6 +1,7 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_name.h"
 #include "tlg_game_object016b9108.h"
+#include "tlg_game_object016c7020.h"
 #include "tlg_game_property00e78f90.h"
 
 /* the property of a name's index in a type's own table (leaf_00cb7d00.cpp) */
@@ -36,7 +37,7 @@ void FUN_00726360(const NamedObject00726360 *entries, unsigned count, const int 
                 reinterpret_cast<unsigned *>(reinterpret_cast<char *>(object) + property.offset);
             const Enumeration00e78f90 *enumeration = property.enumeration;
             if (enumeration && enumeration->kind == 1) {
-                const int bit = enumeration->indexOf(value);
+                const int bit = static_cast<const Object016c7020 *>(enumeration)->indexOf(value);
                 if (bit >= 0) {
                     if (set)
                         *flags |= 1u << bit;
