@@ -1,0 +1,12 @@
+# Functions of our units that the base holds at no address: its link inlined
+# them into every caller and dropped them (tools/game_module.py inlined_local).
+# The graphics library's context setup, inlined in FUN_0130c660:
+_ZN20DrawCommands013301404initEPvjS0_jS0_j
+_ZN20DrawCommands0133014019setConstantCommandsEPvj
+_ZN20DrawCommands0133014018writeConstantStartEv
+_ZN20DrawCommands01330140C1Ev
+_ZN20DrawCommands01330140C2Ev
+_ZN14Member01313f0014ringBlockBytesE18SlotCounts0130c660j
+_ZN14Member01313f004initEPvj18SlotCounts0130c660
+_ZN14Member01313f0010setBuffersEP21CommandBuffer01496a80S1_S1_
+_ZN22ConstantBuffer0132eb104initEvjPFbP21CommandBuffer01496a80jS0_ES0_

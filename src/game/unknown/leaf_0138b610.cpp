@@ -24,14 +24,17 @@ inline void writeObjectStates(Object016ce308 *data)
     }
 }
 
-/* derived names: the states written out under the lock at +0x348. The
- * first argument is not read. */
-// NONMATCHING: 1048 bytes for 1048, every instruction but the table's address (round 2154B): the base forms
-// it after the call of FUN_01344d90 (0x138b740), the build before it (its node carries the order of the count's
-// address, which goes through it: selection order; the base's count is one add, 0x138b727). A reference to the
-// table taken before the lock gives the same object
-void FUN_0138b610(void *unused, Object016ce308 *data) /* derived name */
+/* derived names: slot 2 of the vtable at 0x16ce2d0: the states written out
+ * under the lock at +0x348. The first argument, the vtable's holder, is not
+ * read; the object comes as a plain address (the count is read at one offset
+ * from it, 0x138b727, and the table's address formed after the call,
+ * 0x138b740). */
+// NONMATCHING: 253 of 255 instructions, 1048 bytes for 1048 (round 2262C). Left: the second read of the value's
+// index stands after the shift of the key's in the base (0x138b823, 0x138b827), before it here: the post-RA
+// scheduler has the load ready one cycle after the `lock inc`, the base's order wants two (no row holds the pair)
+void FUN_0138b610(void *unused, void *object) /* derived name */
 {
+    Object016ce308 *data = static_cast<Object016ce308 *>(object);
     data->lock348.lock();
     writeObjectStates(data);
     data->lock348.unlock();

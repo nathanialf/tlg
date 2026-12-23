@@ -1,4 +1,5 @@
-/* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+/* src/game/anzu/external/ps4/src/gnmx/: a file of the graphics
+ * library (derived file name: the executable names only gfxcontext.cpp of them). */
 #include "tlg_game_commandbuffer.h"
 #include "tlg_game_jsdevicecontext.h"
 #include "tlg_sce_gnm.h"
@@ -19,31 +20,8 @@ static const u8 D_1525710[38] = {
 static inline u16 endRegister(u8 reg, u8 type)
 {
     if (reg >= 16)
-        return D_1525710[type] + reg - 16;
+        return reg + D_1525710[type] - 16;
     return 0;
-}
-
-/* derived name: whether a shader's registers are those of the one set before
- * (the vertex shader's three from +0x18, the pixel shader's eight), so that
- * only the program needs to be updated */
-static inline bool sameRegisters(const u32 *registers, const u32 *previous, int count)
-{
-    u32 difference = 0;
-    for (int i = 0; i < count; ++i)
-        difference |= registers[i] - previous[i];
-    return difference == 0;
-}
-
-/* derived name: the shader kept as the one last set of its kind and the
- * word at +0xe480 cleared: the vertex and the pixel shader's setters only
- * (0x132b8a1, 0x132bc05). The shader is copied through the reference: where
- * it is known to be null the register is stored (0x132ba84, 0x132bb80), not
- * the constant FUN_0132c0a0 stores at 0x132c2c2 */
-template <typename T>
-static inline void keepShader(Member01313f00 *member, T &kept, const T &shader)
-{
-    kept = shader;
-    member->unknowne480 = 0;
 }
 
 /* derived names: the vertex shader set in the member at +0x4aa8 of the
@@ -57,8 +35,11 @@ void FUN_0132b850(Member01313f00 *member, const VsShader0132b850 *shader, u32 mo
     const u32 flags = member->unknowne554;
     const VsShader0132b850 *previous = member->vsShader;
     const bool same = (flags & 4) && previous &&
-                      (!shader || sameRegisters(&shader->registers[4], &previous->registers[4], 3));
-    keepShader(member, member->vsShader, shader);
+                      (!shader || ((shader->registers[4] - previous->registers[4]) |
+                                   (shader->registers[5] - previous->registers[5]) |
+                                   (shader->registers[6] - previous->registers[6])) == 0);
+    member->vsShader = shader;
+    member->unknowne480 = 0;
     if (!shader) {
         member->stageTables[2].firstRegister = 0;
         member->stageTables[2].userData = nullptr;
@@ -122,9 +103,17 @@ void FUN_0132bad0(Member01313f00 *member, const PsShader0132bad0 *shader, Member
     const u32 flags = member->unknowne554;
     const bool same =
         (flags & 2) &&
-        (!shader || (member->psShader &&
-                     sameRegisters(&shader->registers[4], &member->psShader->registers[4], 8)));
-    keepShader(member, member->psShader, shader);
+        (!shader ||
+         (member->psShader && ((shader->registers[4] - member->psShader->registers[4]) |
+                               (shader->registers[5] - member->psShader->registers[5]) |
+                               (shader->registers[6] - member->psShader->registers[6]) |
+                               (shader->registers[7] - member->psShader->registers[7]) |
+                               (shader->registers[8] - member->psShader->registers[8]) |
+                               (shader->registers[9] - member->psShader->registers[9]) |
+                               (shader->registers[10] - member->psShader->registers[10]) |
+                               (shader->registers[11] - member->psShader->registers[11])) == 0));
+    member->psShader = shader;
+    member->unknowne480 = 0;
     if (!shader) {
         CommandBuffer01496a80 *commands = member->commands;
         if (commands->remaining() >= 40 || commands->reserve(commands, 40, commands->userData)) {

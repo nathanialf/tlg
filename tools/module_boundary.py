@@ -197,9 +197,10 @@ refuses the row unless the base shows:
        operation, a use that takes the address); no `lea` of it; no
        relocation naming it; at least one load;
     2. the local-only behaviour SHOWN: in some function a register loaded
-       from it is read again after a store through a pointer read out of
-       [register + offset] (a qword store of a register or a byte store,
-       the address not on the stack), with no call, `ret`, `jmp`, fence,
+       from it is read again after a store through another pointer (of a
+       general register, or of a byte, the address not on the stack: with
+       -fno-strict-aliasing no width of store is told apart from the
+       variable's), with no call, `ret`, `jmp`, fence,
        write of the register that does not read it, or access of the
        variable between, in text order within UNTAKEN_WINDOW instructions
        (_untaken_kept), in a function that reads the variable again after
@@ -229,10 +230,8 @@ of the variable in its units' unoptimised IR is a load from it or a store
 to it, and gives its stand-in a writer that stores its argument (the
 writer's reasons are in that tool's step 3a). What this can still miss: an
 address formed otherwise than RIP-relative or by a relocation; property 2
-read in text order, not by path, and through one level of pointer read out
-of the object (a store through a pointer read further on is not counted,
-which can only refuse); a type that separates the store from a pointer (a
-64-bit integer stored, a bool rather than a char), which the bytes do not
+read in text order, not by path; a pointer the optimiser knows not to be
+the variable's (a block just allocated), which the bytes do not
 show: the drafts' builds with the variable external measure that (they
 re-read it there); the contradiction is decidable only where every callee's
 closure is known, and in the base it is at none of the 530 re-reads after
@@ -934,21 +933,45 @@ def _untaken_access(insns, i, var: int) -> tuple[str, str] | None:
     return None
 
 
+def _frame_write(frame: set[str], mn: str, p: list[str], dest: str) -> None:
+    """Brings `frame`, the registers that hold an address of the stack frame,
+    past an instruction that writes the register `dest`."""
+    src = [FAMILY[x] for x in re.findall(r"[a-z][a-z0-9]+", ", ".join(p[1:])) if x in FAMILY]
+    m = MEM.match(p[1]) if len(p) > 1 else None
+    from_frame = any(x in frame or x in ("rsp", "rbp") for x in src)
+    if from_frame and (mn == "lea" or mn.startswith("cmov") and not m or mn == "mov" and not m):
+        frame.add(dest)
+    elif mn not in ("add", "sub", "and", "or") and not mn.startswith("cmov"):
+        frame.discard(dest)
+
+
+def _frame_registers(insns, k) -> set[str]:
+    """The registers that hold an address of the stack frame before insns[k],
+    read in text order from the function's start."""
+    frame: set[str] = set()
+    for _a, _s, mn, ops in insns[:k]:
+        p = ops.split(", ") if ops else []
+        dest = FAMILY.get(p[0]) if p else None
+        if dest and not mn.startswith(NO_DEST):
+            _frame_write(frame, mn, p, dest)
+    return frame
+
+
 def _untaken_kept(insns, k) -> tuple[str, str] | None:
     """From the load insns[k] (`mov reg, qword [var]`), in text order within
     UNTAKEN_WINDOW instructions, stopping at a call, `ret`, `jmp`, a fence, a
     write of reg that does not read it (an `add` to it keeps a value computed
     from the load), a locked instruction that does not read it, or an access
     of the variable (any RIP operand naming the load's target): the first store
-    through a register loaded from [reg + off] since the load (a pointer read
-    out of the object: a qword store of a register or a byte store, the
-    address not on the stack), after which reg is read again: (the store's
-    text, the later read's text), or None. The loaded value used after a store
-    that clang's types do not separate from a pointer variable (every pointer
-    has the one type, a byte may be a char)."""
+    of a general register, or of a byte, through a pointer in registers other
+    than reg that hold no address of the frame (_frame_registers), after which
+    reg is read again: (the store's text, the later read's text), or None. The
+    game line has -fno-strict-aliasing (config/flags.<slug>.txt): clang gives
+    no store a type, so one of any width through a pointer the optimiser knows
+    nothing of may be the variable."""
     fam = FAMILY[insns[k][3].split(", ")[0]]
     target = _rip_target(insns[k][0], insns[k][1], insns[k][3].split(", ")[1])
-    derived: set[str] = set()
+    frame = _frame_registers(insns, k)
     store = None
     for j in range(k + 1, min(k + 1 + UNTAKEN_WINDOW, len(insns))):
         a, s, mn, ops = insns[j]
@@ -974,17 +997,12 @@ def _untaken_kept(insns, k) -> tuple[str, str] | None:
             return None
         if store is None and m0 and mn in ("mov", "or", "and") and len(p) == 2 \
                 and not re.search(r"rsp|rbp|rip", m0.group(2)) \
-                and (m0.group(1) == "qword" and p[1] in FAMILY or m0.group(1) == "byte"):
+                and (m0.group(1) in ("qword", "dword", "word") and p[1] in FAMILY or m0.group(1) == "byte"):
             addr_regs = {FAMILY[x] for x in re.findall(r"[a-z][a-z0-9]+", m0.group(2)) if x in FAMILY}
-            if addr_regs and addr_regs <= derived:
+            if addr_regs and fam not in addr_regs and not addr_regs & frame:
                 store = f"0x{a:x}: {mn} {ops}"
         if writes:
-            m1 = MEM.match(p[1]) if len(p) > 1 else None
-            if mn == "mov" and m1 and m1.group(1) == "qword" and \
-                    [FAMILY[x] for x in re.findall(r"[a-z][a-z0-9]+", m1.group(2)) if x in FAMILY] == [fam]:
-                derived.add(dest)
-            else:
-                derived.discard(dest)
+            _frame_write(frame, mn, p, dest)
     return None
 
 
@@ -1174,10 +1192,10 @@ def _untaken_reasons(rec: dict) -> list[str]:
     if not rec["load"]:
         why.append("no load")
     if not rec["kept"]:
-        why.append("no function keeps a loaded value across a store through a pointer read from it: the "
+        why.append("no function keeps a loaded value across a store through another pointer: the "
                    "local-only behaviour is not shown")
     elif not [x for x in rec["kept"] if x[3]]:
-        why.append(f"{len(rec['kept'])} load(s) kept across a store through a pointer read from it (first in "
+        why.append(f"{len(rec['kept'])} load(s) kept across a store through another pointer (first in "
                    f"{rec['kept'][0][0]}: {rec['kept'][0][1]} ; {rec['kept'][0][2]}), none in a function that reads it "
                    "again after a call: one local copy of the pointer for the whole function gives that with the "
                    "variable external, so the local-only behaviour is not shown")
@@ -1343,6 +1361,14 @@ def self_test() -> int:
                             "not a whole-width load or store at +0"),
         "kept in a function never reading it after a call": (
             kept[:4] + [("ret", "")], "none in a function that reads it again after a call"),
+        "four bytes stored through an argument": (
+            [("mov", "rax, qword ptr [{v}]"), ("mov", "dword ptr [rbx + 0x8], ecx"),
+             ("mov", "rdx, qword ptr [rax + 0x2d8]"), ("call", "0x300000"), ("mov", "rax, qword ptr [{v}]"),
+             ("ret", "")], None),
+        "a store into the frame": (
+            [("lea", "rbx, [rbp - 0x40]"), ("mov", "rax, qword ptr [{v}]"), ("mov", "dword ptr [rbx + 0x8], ecx"),
+             ("mov", "rdx, qword ptr [rax + 0x2d8]"), ("call", "0x300000"), ("mov", "rax, qword ptr [{v}]"),
+             ("ret", "")], "the local-only behaviour is not shown"),
         "property 1 alone": ([("mov", "rax, qword ptr [{v}]"), ("mov", "rcx, qword ptr [rax + 0x2d8]"),
                               ("call", "0x300000"), ("mov", "rax, qword ptr [{v}]"), ("ret", "")],
                              "the local-only behaviour is not shown"),

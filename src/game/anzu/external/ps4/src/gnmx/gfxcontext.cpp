@@ -218,14 +218,13 @@ static void skipToEnd(ConstantBuffer0132eb10 &buffer)
  * callback answers; else the words of the three buffers written since the
  * last range become one (false when sixteen are held) and each buffer goes
  * on behind it for 0xfffff words, or to the end of its memory */
-// NONMATCHING: 796 of 896 bytes in the game's prefix; 892 of 896, 216 of 221 aligned, with the unit
-// built without optimisation, which the library's own files wait for (a prefix of theirs). Left then:
-// the first compare is `cmp context, buffer` for the base's `cmp buffer, context` (0x1329f9c), and
-// the second buffer's end is kept in a register where the base reads it again (0x132a293).
+// NONMATCHING: 892 of 896 bytes: the second buffer's end is kept in a register where the base reads
+// it again (0x132a293). Lead: GVN looks back 100 instructions of a block for the store
+// (MemoryDependenceAnalysis.cpp BlockScanLimit), so the base has more between 0x132a232 and there.
 bool FUN_01329f80(CommandBuffer01496a80 *buffer, u32 dwords, void *userData)
 {
     DrawCommands01330140 &context = *static_cast<DrawCommands01330140 *>(userData);
-    if (buffer == &context.commands && context.commands.cursor + dwords > context.commandLimit) {
+    if (buffer == userData && context.commands.cursor + dwords > context.commandLimit) {
         if (context.bufferFull)
             return context.bufferFull(&context, buffer, dwords, context.bufferFullData);
         return false;

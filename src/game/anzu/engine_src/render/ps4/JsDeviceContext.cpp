@@ -177,10 +177,6 @@ static const u32 kGdsMaxAddressForDispatchDrawKickRingBufferCounters = 0xffc;
  * member's words and one for the context's second buffer, the counters'
  * places in the global data share (more of it in the Neo mode); then the
  * state set back to its start */
-// NONMATCHING: 2703 of 2566 bytes in the game's prefix. EQUAL (437 of 437) in a mini with three
-// things it waits for: the library's file built without optimisation, its functions that have no
-// address made local at the link, and D_5adaaa8 held local there (kept in rdi over the stores at
-// 0x130c708 to 0x130c757).
 JsDeviceContext::JsDeviceContext()
     : JsDeviceContextBase(2), unknown4690(nullptr), unknown4698(nullptr), unknown47ac(0),
       unknown13060(0), unknown13088(0)

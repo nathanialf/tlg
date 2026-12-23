@@ -132,28 +132,29 @@ int FUN_008196e0(lua_State *state) /* derived name */
  * the type the first argument names whose int at +0x30 is nonzero, with a
  * second argument only those of the subtype its string names; 0 without an
  * argument or for an unknown type. */
-// NONMATCHING: 536 bytes as the base, one difference (single-unit and in a module): the loop counter's 0 is set once above the subtype test (`xor edx, edx` before `cmp r13d, 1`) where the base sets it in each unswitched loop's preheader.
 int FUN_00819b40(lua_State *state) /* derived name */
 {
     const int count = argumentCount(state);
     if (count <= 0) {
         pushInteger(state, 0);
-        return 1;
-    }
-    Array05943280<Ref00503fb0<Object016b9108>> *objects =
-        D_57c9390->objects48->types.find(nameArgument(state, 1));
-    int found = 0;
-    if (objects) {
-        HksObject *value = state->base + 1;
-        Name subType(
-            count >= 2 ? Name::intern(value < state->top ? FUN_00db6b20(state, value, 0) : 0) : 0);
-        const unsigned size = objects->size();
-        for (unsigned i = 0; i < size; ++i) {
-            GameObject008192d0 *object = static_cast<GameObject008192d0 *>(objects->at(i).get());
-            if ((count < 2 || object->subType58 == subType) && object->unknown30)
-                ++found;
+    } else {
+        Array05943280<Ref00503fb0<Object016b9108>> *objects =
+            D_57c9390->objects48->types.find(nameArgument(state, 1));
+        int found = 0;
+        if (objects) {
+            HksObject *value = state->base + 1;
+            Name subType(count >= 2
+                             ? Name::intern(value < state->top ? FUN_00db6b20(state, value, 0) : 0)
+                             : 0);
+            const unsigned size = objects->size();
+            for (unsigned i = 0; i < size; ++i) {
+                GameObject008192d0 *object =
+                    static_cast<GameObject008192d0 *>(objects->at(i).get());
+                if ((count < 2 || object->subType58 == subType) && object->unknown30)
+                    ++found;
+            }
         }
+        pushInteger(state, found);
     }
-    pushInteger(state, found);
     return 1;
 }

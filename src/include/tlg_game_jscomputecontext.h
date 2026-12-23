@@ -53,19 +53,22 @@ class ComputeQueue
     {
         if (ring.remaining() < 4 && !ring.reserve(&ring, 4, ring.userData))
             return;
-        const u64 a = reinterpret_cast<u64>(address);
         u32 *packet = ring.cursor;
+        const u32 low = static_cast<u32>(reinterpret_cast<u64>(address));
+        const u32 high = static_cast<u32>(reinterpret_cast<u64>(address) >> 32);
         packet[0] = 0xc0023f02;
-        packet[1] = static_cast<u32>(a);
-        packet[2] = static_cast<u32>(a >> 32) & 0xffff;
+        packet[1] = low;
+        packet[2] = high & 0xffff;
         packet[3] = (dwords & 0xfffff) | 0x1800000;
         ring.cursor += 4;
     }
 
-    u8 unknown0[0x8];           /* not traced */
-    u32 queue;                  /* +0x8 (derived name) */
-    u8 unknownc[0x4];           /* not traced */
-    const u32 *readOffset;      /* +0x10 (derived name) */
+    u8 unknown0[0x8]; /* not traced */
+    u32 queue;        /* +0x8 (derived name) */
+    u8 unknownc[0x4]; /* not traced */
+    /* +0x10 (derived name): volatile: the GPU moves the word on as it reads the ring; its one read
+     * keeps its place between the loads of the ring's end and its cursor (0x132a427..0x132a435) */
+    const volatile u32 *readOffset;
     CommandBuffer01496a80 ring; /* +0x18 (derived name) */
     u8 unknown40[0x10];         /* not traced */
     u32 ringSize;               /* +0x50 (derived name): in words */
@@ -94,7 +97,10 @@ struct CsShader013032d0 {
 /* derived names: a shader's resource offsets (the object at 0x5adaa90's +0x130), as
  * FUN_0132f9a0 reads them: the dwords of the member's table the shader takes, the user-data
  * registers of its tables (0xff where the shader has none) and where four of the tables
- * start in the copy, in dwords. The rest is not traced. */
+ * start in the copy, in dwords; then, per slot, where a read-only and a read-write
+ * resource goes: 0xffff for a slot the shader does not take, else bits 0 to 13 a dword of
+ * the member's table or, with bit 15 set, a user-data register (FUN_0132fee0,
+ * FUN_01330010). The rest is not traced. */
 struct ResourceOffsets013032d0 {
     u16 dwords; /* +0x0 */
     u8 unknown2[5];
@@ -112,6 +118,9 @@ struct ResourceOffsets013032d0 {
     u16 offset1a; /* +0x1a */
     u16 offset1c; /* +0x1c */
     u16 offset1e; /* +0x1e */
+    u8 unknown20[2];
+    u16 resources[128];  /* +0x22 */
+    u16 rwResources[16]; /* +0x122: as many as the slots of slot 9's views */
 };
 
 /* derived names: the ring of four entries the reset steps to (its count at
@@ -190,8 +199,8 @@ void setMemoryTypeGC(Buffer013032d0 *buffer);
 /* derived names: the start slot and one buffer given to the member as read
  * (FUN_0132fee0) and as read-write (FUN_01330010) resources; the count is
  * not an argument (one at every call) */
-void FUN_0132fee0(Member01302150 *member, int startSlot, const Buffer013032d0 *buffer);
-void FUN_01330010(Member01302150 *member, int startSlot, const Buffer013032d0 *buffer);
+void FUN_0132fee0(Member01302150 *member, int startSlot, const void *buffer);
+void FUN_01330010(Member01302150 *member, int startSlot, const void *buffer);
 
 class JsComputeContext : public JsContext
 {

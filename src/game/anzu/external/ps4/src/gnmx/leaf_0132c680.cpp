@@ -1,4 +1,5 @@
-/* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+/* src/game/anzu/external/ps4/src/gnmx/: a file of the graphics
+ * library (derived file name: the executable names only gfxcontext.cpp of them). */
 #include "tlg_types.h"
 
 /* derived names: slot 110 of the vtable at 0x16c5590: stores the pointer at

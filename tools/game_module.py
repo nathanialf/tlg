@@ -642,6 +642,67 @@ def held_odr(base, units: list[Unit], odr: list[str], functions: set[str], uses:
     return held, log
 
 
+def inlined_rows(ver: str) -> list[str]:
+    """The rows of config/inlined.<slug>.txt (one symbol a line): a function
+    of a unit of ours that the base holds at no address, because its link
+    inlined it into every caller and dropped it (inlined_local)."""
+    path = REPO_ROOT / "config" / f"inlined.{ver}.txt"
+    if not path.exists():
+        return []
+    return [s[0] for s in (line.split() for line in path.read_text().splitlines()) if s and s[0][0] != "#"]
+
+
+def inlined_local(base, units: list[Unit], names: list[str]) -> tuple[list[str], list[str]]:
+    """(symbols, refusals) for the rows `names` this module defines (step
+    3a): an external function the finished link could make local, as it
+    exports none. A row is refused when the base has an address for it (a
+    row, a name of the table, its FUN_ placeholder), when its definition is
+    not an external function of exactly one unit, when it takes `...`, when
+    no definition of the module calls it, and when a definition uses it
+    other than by a direct call (its address taken: the base would then hold
+    it at an address). A constructor's complete form that is an alias of its
+    base form goes with it when both are rows."""
+    table = dict(base._matched_symbols())
+    table.update((n, a) for n, (a, _s) in base.func_by_name.items())
+    out, errors = [], []
+    texts = []
+    for u in units if names else []:
+        x = u.path.read_text(errors="replace")
+        if any(n in x for n in names):
+            texts.append(x)
+    # alias -> the definition it names, both rows
+    alias = {unquote(m.group(1)): unquote(m.group(2)) for x in texts
+             for m in re.finditer(r'^@("?[^\s"]+"?) = [^\n]*\balias\b[^@\n]*@("?[^\s",)]+"?)', x, re.M)}
+    alias = {a: d for a, d in alias.items() if a in names and d in names}
+    for n in names:
+        where = [u for u in units if u.defs.get(n, ("", ""))[0] not in LOCAL and n in u.defs]
+        if not where:
+            continue
+        ident = base.base_identifier(n)
+        at = table.get(n, table.get(ident) if ident.startswith("FUN_") else None)
+        name = re.escape(n)
+        sym = rf'@"?{name}"?(?![\w.$"])'
+        head = re.compile(rf"^define [^\n]*{sym}\(([^\n]*)\)", re.M)
+        call = re.compile(rf"\b(?:call|invoke) [^@\n]*{sym}\(")
+        heads = [m for x in texts for m in head.finditer(x)]
+        lines = [x for y in texts for x in y.splitlines()
+                 if re.search(sym, x) and not x.startswith(("define ", "declare ", "!"))
+                 and not any(re.match(rf'@"?{re.escape(a)}"? = ', x) for a in alias)]
+        if at is not None:
+            errors.append(f"inlined row {n}: the base holds it at 0x{at:x}")
+        elif len(where) != 1 or len(heads) != (0 if n in alias else 1):
+            errors.append(f"inlined row {n}: {len(heads)} function definitions in {len(where)} units, not one")
+        elif heads and "..." in heads[0].group(1):
+            errors.append(f"inlined row {n}: variadic, which the inliner never takes")
+        elif not lines and n not in alias.values():
+            errors.append(f"inlined row {n}: nothing in the module calls it")
+        elif any(not call.search(x) or len(re.findall(sym, x)) != 1 for x in lines):
+            errors.append(f"inlined row {n}: used other than by a direct call")
+        else:
+            out.append(n)
+    return out, errors
+
+
 def externals(bc: Path) -> set[str]:
     """The names a bitcode module defines with non-local linkage."""
     env = {**os.environ, "LD_LIBRARY_PATH": str(REPO_ROOT / "tools" / "cc" / "shim")}
@@ -790,6 +851,11 @@ def build(bcs: list[Path], out: Path, ver: str, single: bool = False, base=None)
     held, held_log = held_odr(base, units, odr, functions, uses, variadic)
     odr = [n for n in odr if n not in set(held)]
     log += held_log
+    inlined, errors = inlined_local(base, units, inlined_rows(ver))
+    if errors:
+        raise Refusal("\n".join(errors))
+    log += [f"INLINED {n}" for n in inlined]
+    odr += inlined
     if local or odr:
         make_local(bc, local + odr)
         log += [f"LOCAL {proofs[n]}" for n in local]

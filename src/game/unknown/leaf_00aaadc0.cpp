@@ -74,45 +74,51 @@ int FUN_00aaac60(Links00aabe40 *links, Object016b85e0 *node, const Name *name, i
     return 1;
 }
 
-/* derived name: the instructions of one interest whose object, named by
- * `name`, is a usable one of D_582a300's type (or one derived from it): the
- * value at +0x20 and the int at +0x24 cleared where the int at +0x28 is
- * set. A function of its own, in line in its one caller: the caller's last
- * release of the name is a plain call (0xaab065), as after a Name handed
- * over by reference */
-inline void resetInstructions(Interest00aaadc0 *interest, const Name &name)
+/* derived name: every interest of a level's table handed to a function object
+ * with its name, copied into one Name assigned per entry (FUN_00aaadc0 and
+ * FUN_00aab080). A function given the object by reference: the walk's last
+ * release of the name is a plain call in both (0xaab065, 0xaab763) though no
+ * local of theirs has an address, as in a function whose caller hands it the
+ * address of a local */
+template <class Function>
+void forEachInterest(const Interests00aaadc0 &interests, const Function &function)
 {
-    if (!findNamed<Object00aabe40>(name, D_582a300))
-        return;
-    Name instructionName;
-    NameTable<Instruction00aaadc0, 16>::Iterator each(*interest->instructions);
-    while (Instruction00aaadc0 *instruction = each.next()) {
-        instructionName = instruction->name;
-        if (instruction->data.unknown28) {
-            instruction->data.value = 0;
-            instruction->data.unknown24 = 0;
-        }
+    Interests00aaadc0::Iterator it(interests);
+    Name name;
+    while (Interest00aaadc0 *interest = it.next()) {
+        name = interest->name;
+        function(name, interest);
     }
 }
+
+/* derived name: the instructions of an interest whose object, named by
+ * `name`, is a usable one of D_582a300's type (or one derived from it): the
+ * value at +0x20 and the int at +0x24 cleared where the int at +0x28 is
+ * set */
+struct ResetInstructions00aaadc0 {
+    void operator()(const Name &name, Interest00aaadc0 *interest) const
+    {
+        if (!findNamed<Object00aabe40>(name, D_582a300))
+            return;
+        Name instructionName;
+        NameTable<Instruction00aaadc0, 16>::Iterator each(*interest->instructions);
+        while (Instruction00aaadc0 *instruction = each.next()) {
+            instructionName = instruction->name;
+            if (instruction->data.unknown28) {
+                instruction->data.value = 0;
+                instruction->data.unknown24 = 0;
+            }
+        }
+    }
+};
 
 /* derived name: every instruction of every object of the level's table
  * whose name names a usable object of D_582a300's type (or one derived from
  * it) has its value at +0x20 and its int at +0x24 cleared when its int at
  * +0x28 is set (the script function
  * Ai2InterestSystem_ResetAllInstructionLevel, FUN_00aae230, calls it for
- * levels 0 and 1). The names are walked through one Name each, assigned per
- * entry. */
-// NONMATCHING: 187 of 200 instructions, 711 bytes for 697 in a mini with func_00503fb0.cpp, leaf_0139e0d0.cpp
-// and func_00cbb000.cpp (round 2154B): every block, register and slot the base's. Left: the last release, a
-// plain call in the base (0xaab065) and a tail call here (the name does not escape: FunctionAttrs marks the
-// reference nocapture), and the order of the three spills at 0xaaaed7
+ * levels 0 and 1) */
 void FUN_00aaadc0(Links00aabe40 *links, int level)
 {
-    Interests00aaadc0 &interests = level == 0 ? links->level0 : links->level1;
-    Interests00aaadc0::Iterator it(interests);
-    Name name;
-    while (Interest00aaadc0 *interest = it.next()) {
-        name = interest->name;
-        resetInstructions(interest, name);
-    }
+    forEachInterest(level == 0 ? links->level0 : links->level1, ResetInstructions00aaadc0());
 }
