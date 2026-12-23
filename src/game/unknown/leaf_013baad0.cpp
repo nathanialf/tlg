@@ -55,3 +55,13 @@ unsigned FUN_013baad0(const char *string, unsigned hash, size_t length,
     unlockBucket(bucket, first);
     return index;
 }
+
+/* A C string's name (tlg_game_name.h). The base holds no copy of its own: the
+ * link takes it in line at each of its calls. That it was not in line in the
+ * callers' own files is read from FUN_00c2edd0 and its twin FUN_00d87fd0,
+ * whose loop is not split on `string &&` (0xc2ee9c). */
+unsigned Name::intern(const char *string)
+{
+    return string && *string ? FUN_013baad0(string, FUN_013bad90(string), strlen(string), false)
+                             : 0;
+}

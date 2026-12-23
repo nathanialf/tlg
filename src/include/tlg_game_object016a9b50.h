@@ -39,9 +39,13 @@ class Object016a9b50 : public Object01343880 /* derived name */
     u8 unknown48[0x8];
     int unknown50[8]; /* +0x50: cleared in one 32-byte store */
     int unknown70;
-    Name name74;      /* +0x74: released by the destructor (`mov eax, [rbx+0x74]; shl 5`) */
-    Name name78;      /* +0x78: released by the destructor (`mov eax, [rbx+0x78]; shl 5`) */
-    int unknown7c[8]; /* +0x7c: cleared in one 32-byte store */
+    Name name74; /* +0x74: released by the destructor (`mov eax, [rbx+0x74]; shl 5`) */
+    Name name78; /* +0x78: released by the destructor (`mov eax, [rbx+0x78]; shl 5`) */
+    /* +0x7c to +0x9b: cleared in one 32-byte store */
+    int unknown7c[2];
+    int unknown84; /* +0x84: compared with 1 (FUN_0043c7b0) */
+    float lean[3]; /* +0x88: the three weights of the slope the soldier leans on */
+    int unknown94[2];
     u8 unknown9c[0x4];
 };
 

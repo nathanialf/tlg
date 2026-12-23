@@ -13,7 +13,7 @@ void FUN_004ad3b0(Object004ad600 *self, Object016a9fe8 *target) /* derived name 
     if (found) {
         Object016b9108 *object = target->fires[2].get();
         if (object && object->isKindOf(D_57d76f8)) {
-            Manager004ae010 *manager = D_57c9390->unknown38->unknown900->unknown88;
+            Manager004ae010 *manager = D_57c9390->world38->soldiers900->unknown88;
             Float4A value;
             FUN_01352bb0(value.unaligned(), found);
             FUN_004ae010(manager, value, object);

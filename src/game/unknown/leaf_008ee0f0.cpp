@@ -12,7 +12,7 @@ void Object016b0468::FUN_001af750()
 {
     if (registered)
         return;
-    Manager008e1020 *manager = D_57c9390->unknown80;
+    Manager008e1020 *manager = D_57c9390->breakables80;
     if (!manager)
         return;
     manager->registerEntry(this);

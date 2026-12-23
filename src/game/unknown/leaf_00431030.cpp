@@ -1,6 +1,6 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_object016b85e0.h"
-#include "tlg_game_object00431030.h"
+#include "tlg_game_component0043c0c0.h"
 
 /* derived names: drops what the record at +0x370 holds (when its flag at
  * +0x80 is set: slot 7 of the held object with 0, its int at +0x14 and the
@@ -28,17 +28,17 @@ extern const Name D_57d6c3c; /* derived name */
 extern const Name D_57d6b8c; /* derived name */
 
 void FUN_004a6bf0(const Name &first, const Name &second, const Name &third); /* derived name */
-void FUN_00481ec0(Object00481ec0 *target, Object00431030 *self);             /* derived name */
+void FUN_00481ec0(Object00481ec0 *target, Component0043c0c0 *self);          /* derived name */
 
-void FUN_00431030(Object00431030 *self) /* derived name */
+void FUN_00431030(Component0043c0c0 *self) /* derived name */
 {
-    Record00431030 *record = self->unknown370;
+    Handle00acd950 *record = self->modes;
     if (record->unknown80) {
-        Held00431030 *held = record->unknown78;
+        State00abf750 *held = record->mode;
         if (held) {
             held->slot7(0);
-            held->unknown14 = 0;
-            record->unknown78 = 0;
+            held->unknown14 = 0.0f;
+            record->mode = 0;
         }
         record->unknown80 = false;
     }

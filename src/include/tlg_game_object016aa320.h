@@ -68,7 +68,9 @@ class SoldierTargetPlayer : public SoldierTarget
     Array05943280<Name> names538; /* +0x538 */
     Array05943280<Name> names550; /* +0x550 */
     Name name568;                 /* +0x568 */
-    u8 unknown56c[0x5a8 - 0x56c];
+    u8 unknown56c[0x590 - 0x56c];
+    float unknown590; /* +0x590: a speed or a time (FUN_0043c7b0 compares it with 1.8) */
+    u8 unknown594[0x5a8 - 0x594];
     int unknown5a8; /* +0x5a8: FUN_00abf840 takes the player as held while it is not 0 */
     u8 unknown5ac[0x5b8 - 0x5ac];
     AtomicRef0045c470<Object016b9108> reference5b8; /* +0x5b8 */

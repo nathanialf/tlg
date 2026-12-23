@@ -12,12 +12,12 @@ Object01345900::Object01345900()
     member10.reset();
 }
 
-void Scene05938c40::lockRead()
+void CommandQueue05938c40::lockRead()
 {
     FUN_01331c10(&readers);
 }
 
-void Scene05938c40::unlockRead()
+void CommandQueue05938c40::unlockRead()
 {
     __sync_fetch_and_sub(&readers.count, 1);
 }

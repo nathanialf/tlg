@@ -35,7 +35,7 @@ void FUN_00c8c290(ArgumentReader00c8c290 *reader, Object016b9108 **object); /* d
 void FUN_00470da0(lua_State *state, int argument) /* derived name */
 {
     const int count = hksi_lua_gettop(state);
-    Object016b9108 *previous = D_57c9390->unknown38->unknown900->unknown88->unknowna8.get();
+    Object016b9108 *previous = D_57c9390->world38->soldiers900->unknown88->unknowna8.get();
     if (count >= argument) {
         Object016b9108 *object = 0;
         ArgumentReader00c8c290 reader(state, argument);
@@ -44,7 +44,7 @@ void FUN_00470da0(lua_State *state, int argument) /* derived name */
             const Type00503fb0 *type = object->type;
             for (const Type00503fb0 *t = type; t; t = t->parent) {}
             if (isKindOf(type, D_57d76f8))
-                FUN_004aeee0(D_57c9390->unknown38->unknown900->unknown88,
+                FUN_004aeee0(D_57c9390->world38->soldiers900->unknown88,
                              static_cast<Value004aeee0 *>(object));
         }
     }

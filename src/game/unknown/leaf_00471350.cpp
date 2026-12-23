@@ -36,8 +36,14 @@ void Object016a9b50::clear()
     name74.release();
     name78.release();
     unknown40 = 0;
-    for (int i = 0; i < 8; ++i)
-        unknown7c[i] = 0;
+    unknown7c[0] = 0;
+    unknown7c[1] = 0;
+    unknown84 = 0;
+    lean[0] = 0.0f;
+    lean[1] = 0.0f;
+    lean[2] = 0.0f;
+    unknown94[0] = 0;
+    unknown94[1] = 0;
 }
 
 /* derived name: the complete destructor: the body is empty; the members are released, last first, then the base's destructor

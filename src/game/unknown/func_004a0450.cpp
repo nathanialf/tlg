@@ -2,7 +2,7 @@
 #include "tlg_game_component002a45c0.h"
 #include "tlg_game_findnode.h"
 #include "tlg_game_name.h"
-#include "tlg_game_object00431030.h"
+#include "tlg_game_component0043c0c0.h"
 #include "tlg_game_object016c7020.h"
 #include "tlg_game_target004ad600.h"
 #include "tlg_game_valued004a0450.h"
@@ -391,9 +391,9 @@ void FUN_0048af30(Object016b85e0 *entity, bool on, int unknown); /* derived name
  * points to (or one derived from it), its first record (GameObjectExt) whose
  * type is D_57d6b74 is looked for among its components, and when that
  * record's subtype is D_57d6b78 the node is handed to FUN_0048af30 (off,
- * 0); the name is then added to the record's list at +0x190 under the
+ * 0); the name is then added to the list at +0x190 of the holder of the soldiers under the
  * list's lock */
-void FUN_0048acc0(Record057c9390_38_900 *record, const Name *name) /* derived name */
+void FUN_0048acc0(Object00481ec0 *soldiers, const Name *name) /* derived name */
 {
     if (Object016b85e0 *node = findNamed<Object016b85e0>(*name, D_5939080)) {
         unsigned next = 0;
@@ -406,9 +406,9 @@ void FUN_0048acc0(Record057c9390_38_900 *record, const Name *name) /* derived na
             }
         }
     }
-    record->dropParts190.lock.lock();
-    record->dropParts190.add(*name);
-    record->dropParts190.lock.unlock();
+    soldiers->dropParts190.lock.lock();
+    soldiers->dropParts190.add(*name);
+    soldiers->dropParts190.lock.unlock();
 }
 
 /* derived names: the node of the first name of a pair of D_57d6d70 in the
@@ -495,10 +495,10 @@ void FUN_004a6bf0(const Name &first, const Name &second, const Name &third); /* 
 // `mov al, r12b` 0x45c64f) and sets the number again after the hand-over (0x45c643).
 bool FUN_0045c530(Object01343880 *component, Object016b9108 *weapon) /* derived name */
 {
-    Object00431030 *self = static_cast<Object00431030 *>(component);
+    Component0043c0c0 *self = static_cast<Component0043c0c0 *>(component);
     if (const Object016b9108 *held = self->weapon)
         return held == weapon;
-    self->unknown36c = self->unknown520;
+    self->time36c = self->time520;
     if (!weapon)
         return true;
     Object016b85e0 *node = static_cast<Object016b85e0 *>(weapon);

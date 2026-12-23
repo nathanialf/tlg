@@ -175,11 +175,7 @@ class Name /* derived name */
     /* the index of a C string's name as a script hands it over, interned
      * as a copy (literal false) with its reference taken, or 0, the empty
      * name's, for a null or empty string (FUN_00875410) */
-    static unsigned intern(const char *string) /* derived name */
-    {
-        return string && *string ? FUN_013baad0(string, FUN_013bad90(string), strlen(string), false)
-                                 : 0;
-    }
+    static unsigned intern(const char *string); /* derived name */
 
     /* the same from a hashed string by its fields, each read at the call: an
      * empty string made in the other arm of a choice hands its constants on

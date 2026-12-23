@@ -1,10 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
-#include "tlg_types.h"
-
-/* derived names: FUN_0043c0c0's component (leaf_0043c0c0.cpp) */
-struct Component0043c0c0;
-
-void FUN_0043c0c0(Component0043c0c0 *self, u32 code); /* derived name */
+#include "tlg_game_component0043c0c0.h"
 
 /* derived names: a row of a transition table: the state, then for each
  * state it is left from, two codes (-1 for none) handed to the component.
@@ -23,18 +18,8 @@ extern const Transition00ad5370 D_14f0c00[5];
 /* derived names: two state machines of the object at +0x380 of the
  * component FUN_0043c7b0 steps (the first through the table at 0x14f0ae0
  * there, the second here): each a target and a current state, -1 for
- * none. Mode 2 of the second is left again from where the first is unless
+ * none (Machines00ad5370, tlg_game_component0043c0c0.h). Mode 2 of the second is left again from where the first is unless
  * the first rests in state 0. The byte at +0x14 makes a step a code 99. */
-struct Machines00ad5370 { /* derived name */
-    bool step(Component0043c0c0 *component);
-
-    int target;   /* +0x0 */
-    int current;  /* +0x4 */
-    int target8;  /* +0x8 */
-    int currentc; /* +0xc */
-    u32 unknown10;
-    bool unknown14; /* +0x14 */
-};
 
 /* the byte at +0x14 read before the mode: the two tests of mode 2 are
  * folded into one `and` at stage 1, whose operands Reassociate orders by

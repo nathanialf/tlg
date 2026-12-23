@@ -7,7 +7,7 @@ void FUN_0128ddf0(View010ef7f0 *batch) /* derived name */
 {
     Member013455b0 *element = batch->data;
     const unsigned count = batch->count;
-    Scene05938c40 *scene = D_5938c40->scene;
+    CommandQueue05938c40 *scene = D_5938c40->queue;
     Object01345900 query;
     query.unknown4 = batch->unknownc;
     query.unknown0 = batch->unknown10;

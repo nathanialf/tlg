@@ -48,8 +48,8 @@ static inline bool isFree(const Component0043c0c0 *soldier) /* derived name */
         return false;
     if (soldier->unknown487 || soldier->unknown486)
         return false;
-    const State00acd950 *state = soldier->unknown380;
-    return state->unknown4 == -1 && state->unknown8 != 3 && state->unknownc == -1 &&
+    const Machines00ad5370 *state = soldier->unknown380;
+    return state->current == -1 && state->target8 != 3 && state->currentc == -1 &&
            !state->unknown14;
 }
 
@@ -78,8 +78,8 @@ void FUN_00ac7c90(Mode00ac7c90 *self, float step) /* derived name */
 {
     Component0043c0c0 *owner = self->unknown8->owner;
     int value = FUN_00abfac0(self->unknown8);
-    State00acd950 *state = owner->unknown380;
-    state->unknown4 = state->unknown0 == value ? -1 : value;
+    Machines00ad5370 *state = owner->unknown380;
+    state->current = state->target == value ? -1 : value;
     owner->source = &D_14f084c;
     SoldierTargetInfo *target = owner->targetInfo->target50;
     if (!target)
@@ -97,7 +97,7 @@ void FUN_00ac7c90(Mode00ac7c90 *self, float step) /* derived name */
     if (owner->motion340->unknownf8 > 0.5f && self->time > 1.0f)
         target->aiRecognitionFlags |= 1;
     const Part0043c0c0_348 *part = owner->unknown348;
-    if (part->unknown58 != 2 || part->unknownd0 != 0 || !isFree(owner) || owner->unknown360)
+    if (part->unknown58 != 2 || part->unknownd0 != 0 || !isFree(owner) || owner->weapon)
         return;
     bool ready = self->unknown8->owner->unknown468 == 1 && target->unknown78 < 4;
     SoldierTarget *model = target->activeTarget();

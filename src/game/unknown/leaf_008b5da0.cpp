@@ -12,7 +12,7 @@ void Object016aff88::FUN_001af750()
 {
     if (entered)
         return;
-    Manager008e1020 *manager = D_57c9390->unknown80;
+    Manager008e1020 *manager = D_57c9390->breakables80;
     if (!manager)
         return;
     manager->registerBreakable(this);

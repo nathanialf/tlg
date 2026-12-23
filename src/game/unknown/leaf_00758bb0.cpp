@@ -42,7 +42,7 @@ struct Hit00758bb0 : Object016b9108 { /* derived name */
 float FUN_00758bb0(const Self00758bb0 *self, const Owner00758bb0 *owner,
                    const Float4A *point) /* derived name */
 {
-    Scene05938c40 *scene = D_5938c40->scene;
+    CommandQueue05938c40 *scene = D_5938c40->queue;
     /* the point assigned whole (its z and w one qword, 0x758be8, kept across
      * the query's constructor), then its y lowered */
     Float4A end;

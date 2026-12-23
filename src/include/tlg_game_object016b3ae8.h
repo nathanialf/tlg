@@ -20,6 +20,13 @@ class Value004aeee0 : public Object016b9108 /* derived name */
     float min28; /* +0x28 */
     u8 unknown2c[0xc];
     int unknown38; /* +0x38 */
+    u8 unknown3c[0x14];
+
+    /* a time drawn between two */
+    struct Span {   /* derived name */
+        float high; /* +0x0 */
+        float low;  /* +0x4 */
+    } spans50[8];   /* +0x50: by the count of soldiers (0x43fc1b) */
 };
 
 /* derived names: what the class below holds at +0x80: an object over the

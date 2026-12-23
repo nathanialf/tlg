@@ -14,7 +14,8 @@
  * distance: 0x14f0820, 0x14f084c, 0x14f0878) */
 struct Source00459a00 { /* derived name */
     int kind;           /* +0x0 */
-    u8 unknown4[0xc];
+    int unknown4;       /* +0x4 */
+    u8 unknown8[0x8];
     float reach; /* +0x10 */
     u8 unknown14[0x10];
     float unknown24; /* +0x24 */

@@ -28,7 +28,7 @@ static bool isBlocked(const Object016b85e0 *from, const Float4A &offset, const O
     query.member10.rotation10 = to->unknown120;
     query.unknown0 = 0x8000;
     query.unknown4 = 0;
-    Scene05938c40 *scene = D_5938c40->scene;
+    CommandQueue05938c40 *scene = D_5938c40->queue;
     scene->lockRead();
     scene->query(&query);
     scene->unlockRead();

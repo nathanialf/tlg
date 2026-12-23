@@ -32,23 +32,68 @@
 
 /* derived names: the record at +0x340: its Name at +0x24 is compared with
  * "s_Cling_Start" (FUN_00acd5b0) */
+struct Object0043c7b0_e8 : Object01343880 { /* derived name */
+    u8 unknown34[0xfc];
+    Float4A velocity; /* +0x130: its length is the hit's speed (0x440144) */
+};
+
 struct Motion0043c0c0 { /* derived name */
     u8 unknown0[0x24];
-    Name name24; /* +0x24 */
-    u8 unknown28[0xd0];
+    Name name24;                   /* +0x24 */
+    Array05943280<Name> unknown28; /* +0x28 */
+    u8 unknown40[0x30];
+    /* +0x70, +0x88: two arrays of names, asked for "isClimb", "allow_fall"
+     * and others (FUN_0043c7b0; FUN_0045e660 asks all three) */
+    Array05943280<Name> unknown70;
+    Array05943280<Name> unknown88;
+    int unknowna0;  /* +0xa0 */
+    int unknowna4;  /* +0xa4 */
+    Name unknowna8; /* +0xa8: a node or a component, by its name */
+    u8 unknownac[0x24];
+    int unknownd0; /* +0xd0 */
+    u8 unknownd4[0x4];
+    float hitForce;         /* +0xd8: nothing is hit at 0 */
+    float hitAngle;         /* +0xdc: degrees, 0 to 360 */
+    Name hitKind;           /* +0xe0: "Soldier" and others */
+    Object0043c7b0_e8 *hit; /* +0xe8: what the soldier is hit by */
+    u8 unknownf0[0x8];
     float unknownf8; /* +0xf8: FUN_00ac7c90 compares it with a half */
+    u8 unknownfc[0xd4];
+    float slope1d0; /* +0x1d0: the slope across, degrees */
+    float slope1d4; /* +0x1d4: the slope along */
+
+    /* whether the name is in one of the three arrays (FUN_0045e660) */
+    bool has(const Name &name) const /* derived name */
+    {
+        if (unknown70.indexOf(name) >= 0)
+            return true;
+        if (unknown88.indexOf(name) >= 0)
+            return true;
+        return unknown28.indexOf(name) >= 0;
+    }
+
+    /* whether the name is in one of the first two arrays */
+    bool holds(const Name &name) const /* derived name */
+    {
+        return unknown70.indexOf(name) >= 0 || unknown88.indexOf(name) >= 0;
+    }
 };
 
 /* derived names: the state at +0x380: FUN_00acd950 stores at +0x4 what
  * FUN_00abfac0 returns, or -1 when that equals the int at +0x0 */
-struct State00acd950 { /* derived name */
-    int unknown0;      /* +0x0 */
-    int unknown4;      /* +0x4 */
+struct Component0043c0c0;
+
+struct Machines00ad5370 { /* derived name */
+    /* leaf_00ad5370.cpp: the second machine stepped, true while it moves */
+    bool step(Component0043c0c0 *component);
+
+    int target;  /* +0x0 */
+    int current; /* +0x4 */
     /* +0x8 to +0x14: FUN_00ac7c90 sends nothing where +0x8 is 3, +0xc is
      * not -1 or +0x14 is set */
-    int unknown8;
-    int unknownc;
-    u8 unknown10[0x4];
+    int target8;
+    int currentc;
+    float time10; /* +0x10: a time (FUN_0043c7b0, 0x43ee50) */
     bool unknown14;
 };
 
@@ -60,44 +105,88 @@ struct State00acd950 { /* derived name */
 struct Part0043c0c0_348 { /* derived name */
     u8 unknown0[0x30];
     float time30; /* +0x30 */
-    u8 unknown34[0x24];
+    u8 unknown34[0x4];
+    float time38; /* +0x38: when the code 0x59 was last pushed */
+    float time3c; /* +0x3c */
+    u8 unknown40[0x4];
+    /* +0x44 to +0x50: two values of the frame before and of this one */
+    int unknown44;
+    int unknown48;
+    int unknown4c;
+    int unknown50;
+    int unknown54; /* +0x54 */
     int unknown58; /* +0x58 */
-    u8 unknown5c[0x44];
+    u8 unknown5c[0x4];
+    u64 unknown60; /* +0x60 */
+    int unknown68; /* +0x68: whether the point after it is looked at */
+    u8 unknown6c[0x4];
+    Float4A look70; /* +0x70 */
+    float time80;   /* +0x80: until when the point after it is looked at */
+    u8 unknown84[0xc];
+    Float4A look90; /* +0x90 */
     Float4A at;     /* +0xa0 (aligned with the next: vmovaps at 0x46b375) */
     Float4A target; /* +0xb0 */
-    u8 unknownc0[0x10];
-    int unknownd0; /* +0xd0 */
-    int action;    /* +0xd4 */
+    Float4A ground; /* +0xc0: where it stood last */
+    int unknownd0;  /* +0xd0 */
+    int action;     /* +0xd4 */
 };
 
 /* derived names: the state at +0x390: a byte at +0x2f (`cmp byte
  * [rax+0x2f], 0` at 0x4590db) */
 struct State004590c0 { /* derived name */
     u8 unknown0[0x2f];
-    bool enabled; /* +0x2f */
-    u8 unknown30; /* +0x30: compared with 0 (0x4426de, 0x4642d2) */
-    u8 unknown31[0x4];
+    bool enabled;   /* +0x2f */
+    u8 unknown30;   /* +0x30: compared with 0 (0x4426de, 0x4642d2) */
+    bool unknown31; /* +0x31 */
+    u8 unknown32[0x3];
     bool unknown35; /* +0x35: FUN_00abfac0 leaves the state 1 alone while it is set */
-    u8 unknown36[0x2];
+    bool unknown36; /* +0x36 */
+    bool unknown37; /* +0x37 (FUN_00481ec0) */
     /* +0x38, +0x39: either set, FUN_00abf840 weighs the distance and the pad */
     bool unknown38;
     bool unknown39;
     bool unknown3a; /* +0x3a (FUN_00463a90, 0x464901) */
+    bool unknown3b; /* +0x3b */
+    bool unknown3c; /* +0x3c */
+    u8 unknown3d[0x3];
+    bool unknown40; /* +0x40 */
+    u8 unknown41[0x7];
+    int unknown48; /* +0x48 */
 };
 
 extern const Type00503fb0 *D_57d84e0; /* SoldierTargetPlayer's type */
 
 /* derived names: the record at +0x350 and its two targets at +0x40 and +0x50 */
 struct TargetInfo0043c0c0 { /* derived name */
-    u8 unknown0[0x40];
-    SoldierTargetInfo *target40; /* +0x40 */
+    u8 unknown0[0x28];
+    Array05943280<SoldierTargetInfo *> targets; /* +0x28 */
+    SoldierTargetInfo *target40;                /* +0x40 */
     SoldierTargetInfo *target48; /* +0x48: tested as target40 is (FUN_004590c0, 0x459197) */
     SoldierTargetInfo *target50; /* +0x50 */
-    u8 unknown58[0x20];
+    u8 unknown58[0x8];
+    int unknown60; /* +0x60 */
+    int unknown64; /* +0x64 */
+    u8 unknown68[0x10];
     /* +0x78, +0x80: two references (FUN_004b5390 releases them); FUN_00463a90
-     * asks whether both are empty */
-    Object016b9108 *unknown78;
-    Object016b9108 *unknown80;
+     * asks whether both are empty: a node taken as the target, and a target */
+    Object016b85e0 *unknown78;
+    SoldierTargetInfo *unknown80;
+    float unknown88; /* +0x88: nothing is taken below 0 */
+
+    /* whether the node is what the soldier has taken: the one at +0x78, or
+     * without one the one the target at +0x80 was made for */
+    bool takes(const Object016b85e0 *node) const /* derived name */
+    {
+        if (unknown88 < 0.0f)
+            return false;
+        const Object016b85e0 *held = unknown78;
+        bool found = held != 0;
+        if (!held && unknown80 && unknown80->taken87) {
+            held = unknown80->soldierTarget.get()->entity.get();
+            found = true;
+        }
+        return found && held == node;
+    }
 
     /* the target at +0x40 while it is shown (FUN_00430580, FUN_004560f0:
      * read again after its test and tested again, 0x430605, 0x4561d0) */
@@ -138,17 +227,45 @@ struct Component0043c0c0;
  * it): its first field the owner, the soldier's component; its pointer at
  * +0x20 the state FUN_00ac0fa0 returns when the soldier counts more than 2;
  * at +0x78 the mode it is in, its kind at +0x10 */
-struct Handle00acd950 {       /* derived name */
+struct Handle00acd950 { /* derived name */
+
+    /* the states a soldier is passed over in (the base's `bt` of 0x803 over
+     * the state plus one: FUN_00467000 at 0x467123, FUN_00469f90, FUN_004477a0,
+     * FUN_00482b90) */
+    bool resting() const /* derived name */
+    {
+        return state84 == -1 || state84 == 0 || state84 == 10;
+    }
+
     Component0043c0c0 *owner; /* +0x0 */
     u8 unknown8[0x18];
     void *unknown20; /* +0x20 */
     u8 unknown28[0x10];
     State00abf750 *unknown38; /* +0x38: the mode of kind 6 */
     u8 unknown40[0x38];
-    State00abf750 *mode; /* +0x78 */
+    State00abf750 *mode; /* +0x78: slot 7 drops it (FUN_00431030) */
+    bool unknown80;      /* +0x80: whether there is one */
+    int state84;         /* +0x84 */
 };
 
+/* derived names: a group of soldiers by name (FUN_00481c10 makes one of
+ * 0x10 bytes): the name, how many soldiers of it have a name of their own
+ * at +0x3e4, and their bits (the low five bits of +0x3a0) */
+struct Record00458fe0 { /* derived name */
+
+    explicit Record00458fe0(const Name &name) : name(name), count4(0), mask8(0) {}
+
+    Name name;  /* +0x0 */
+    int count4; /* +0x4 */
+    u64 mask8;  /* +0x8 */
+};
+
+/* the class is registered as "SimpleSoldierAi2Ext", 0x1840 bytes, over "SimpleAi2Ext" (0x494977) */
 struct Component0043c0c0 : Object01343880 { /* derived name */
+    /* the group (FUN_00458fe0, leaf_00458fe0.cpp): its name copied to +0x3e4, the name at
+     * 0x57d4f60 without one */
+    void setRecord(Record00458fe0 *record);
+
     u8 unknown34[0x1c];
     /* +0x50: "pos", a field of the soldier's parent type (SimpleAi2Ext:
      * FUN_002370b0, FUN_00cbb0e0 at 0x238cce); FUN_00ac1020 measures the
@@ -167,61 +284,118 @@ struct Component0043c0c0 : Object01343880 { /* derived name */
     u64 unknown220;     /* +0x220: handed to the path search (FUN_004417e0) */
     Mesh00912740 *mesh; /* +0x228: the navigation mesh (FUN_00441580) */
     u8 unknown230[0x30];
-    Float4 position;     /* +0x260 */
+    Float4A position;    /* +0x260: copied whole (0x43da28) */
     u8 unknown270[0x10]; /* +0x270: handed to FUN_0044e770 */
     /* +0x280: the position FUN_00430580 keeps: its target's (+0x40 of the
      * record at +0x350) while that is shown, its own (+0x50) otherwise */
     Float4A shownPosition;
-    u8 unknown290[0xb0];
+    u8 unknown290[0x10];
+    Float4A foot2a0; /* +0x2a0, +0x2b0: two points, their middle asked for the ground */
+    Float4A foot2b0;
+    u8 unknown2c0[0x80];
     Motion0043c0c0 *motion340;    /* +0x340 */
     Part0043c0c0_348 *unknown348; /* +0x348 */
     /* +0x350: "SoldierTargetInfoManager" (the soldier type's field record at
      * 0x494977's registration) */
     TargetInfo0043c0c0 *targetInfo;
     u8 unknown358[0x8];
-    /* +0x360: FUN_00ac7c90 sends nothing while there is one; FUN_00abfac0
-     * reads its parent */
-    Object016b85e0 *unknown360;
-    int unknown368; /* +0x368: 8, 9 and 10 the weapons (leaf_00ad11a0.cpp), -1 none */
-    u8 unknown36c[0x4];
-    Handle00acd950 *modes;     /* +0x370 */
-    List00abc5b0 *list;        /* +0x378 */
-    State00acd950 *unknown380; /* +0x380 */
-    Part016a9a38_388 *part388; /* +0x388 */
-    State004590c0 *state390;   /* +0x390 */
-    u8 unknown398[0x68];
+    /* +0x360: the weapon it holds (FUN_00431100 compares it with the one it is given);
+     * FUN_00ac7c90 sends nothing while there is one; FUN_00abfac0 reads its parent */
+    Object016b85e0 *weapon;
+    int unknown368;               /* +0x368: 8, 9 and 10 the weapons (leaf_00ad11a0.cpp), -1 none */
+    float time36c;                /* +0x36c: when it was left without one (0x45c530) */
+    Handle00acd950 *modes;        /* +0x370 */
+    List00abc5b0 *list;           /* +0x378 */
+    Machines00ad5370 *unknown380; /* +0x380 */
+    Part016a9a38_388 *part388;    /* +0x388 */
+    State004590c0 *state390;      /* +0x390 */
+    u8 unknown398[0x4];
+    Name name39c;  /* +0x39c */
+    int number3a0; /* +0x3a0: its low five bits its slot's bit (FUN_00481ec0) */
+    u8 unknown3a4[0x4];
+    Record00458fe0 *record; /* +0x3a8 */
+    u8 unknown3b0[0x34];
+    Name name3e4; /* +0x3e4 */
+    u8 unknown3e8[0x18];
     Array05943280<u32> codes; /* +0x400 */
     u8 unknown418[0x18];
     const Source00459a00 *source; /* +0x430 */
     Target00459a00 *target;       /* +0x438 */
     u8 unknown440[0x28];
     int unknown468; /* +0x468: 0 and 1 the way FUN_00ac7c90's time runs */
-    u8 unknown46c[0x10];
+    int flags46c;   /* +0x46c */
+    u8 unknown470[0xc];
     /* +0x47c: how it died, 0 while it lives (leaf_00ad11a0.cpp's deadType). volatile:
      * every read is made, FUN_00ac2b90 reads it twice with nothing between (0xac2bcf) */
     volatile int unknown47c;
-    u8 unknown480[0x6];
+    int unknown480;  /* +0x480 */
+    bool unknown484; /* +0x484 */
+    u8 unknown485;
     bool unknown486; /* +0x486: with the next, FUN_00ac7c90 sends nothing while set */
     bool unknown487; /* +0x487: the s_Pickup events (leaf_00ad11a0.cpp) */
-    u8 unknown488[0x3];
+    u8 unknown488;
+    bool unknown489; /* +0x489 */
+    bool unknown48a; /* +0x48a */
     bool unknown48b; /* +0x48b */
     u8 unknown48c[0x2];
     bool unknown48e; /* +0x48e */
     bool unknown48f; /* +0x48f */
     u8 unknown490[0x5];
     bool unknown495; /* +0x495: set by a script (leaf_0046c3e0.cpp) */
-    u8 unknown496[0x3];
+    u8 unknown496[0x2];
+    bool unknown498; /* +0x498 */
     bool unknown499; /* +0x499 (FUN_00463a90, 0x4648e2) */
-    u8 unknown49a[0x86];
+    u8 unknown49a;
+    bool unknown49b; /* +0x49b */
+    u8 unknown49c[0x38];
+    float time4d4; /* +0x4d4: until when it is not hit again */
+    u8 unknown4d8[0x14];
+    float time4ec;    /* +0x4ec: until when a climber may fall */
+    float unknown4f0; /* +0x4f0 */
+    u8 unknown4f4[0x10];
+    float fallHeight; /* +0x504 */
+    u8 unknown508[0xc];
+    float time514; /* +0x514 */
+    u8 unknown518[0x8];
     float time520; /* +0x520: a time (FUN_00ac1020 notes it and compares with it) */
     u8 unknown524[0x18];
     int unknown53c; /* +0x53c */
-    u8 unknown540[0x6c];
+    u8 unknown540[0xa];
+    bool unknown54a; /* +0x54a: it looks at the point at +0x570 */
+    bool unknown54b; /* +0x54b */
+    u8 unknown54c[0x24];
+    Float4A look570; /* +0x570 */
+    u8 unknown580[0x2c];
     float unknown5ac; /* +0x5ac: above 0, FUN_00abfac0 takes the long limit */
-    u8 unknown5b0[0x400];
-    Array05943280<Float4A> history; /* +0x9b0: 16-byte points, the last one read */
-    u8 unknown9c8[0x14];
-    bool unknown9dc; /* +0x9dc (FUN_00abf840) */
+    u8 unknown5b0[0x3f8];
+    AtomicRef0045c470<SoldierTargetInfo> held9a8; /* +0x9a8 */
+    Array05943280<Float4A> history;               /* +0x9b0: 16-byte points, the last one read */
+    Name name9c8;                                 /* +0x9c8 */
+    u8 unknown9cc[0xc];
+    int unknown9d8;     /* +0x9d8 */
+    bool unknown9dc;    /* +0x9dc (FUN_00abf840) */
+    int unknown9e0;     /* +0x9e0 */
+    Float4A unknown9f0; /* +0x9f0: three times one value, 0 to 1 */
+    int unknowna00;     /* +0xa00 */
+    float timea04;      /* +0xa04 */
+    u8 unknowna08[0x40];
+    /* +0xa48 to +0xa70: the hit it takes: its strength, until when, its side; the two sides
+     * asked for by others; the side it leans to and the three weights of it */
+    int hitLevel;        /* +0xa48 */
+    float hitUntil;      /* +0xa4c */
+    int hitSide;         /* +0xa50 */
+    int askedSide;       /* +0xa54 */
+    int askedSecondSide; /* +0xa58 */
+    u8 unknowna5c[0x4];
+    int leanSide;   /* +0xa60 */
+    float lean[3];  /* +0xa64 */
+    int unknowna70; /* +0xa70 */
+    int unknowna74; /* +0xa74 */
+    Name namea78;   /* +0xa78 */
+    u8 unknowna7c[0x4];
+    float timea80; /* +0xa80 */
+    u8 unknowna84[0x2e4];
+    Object016b9108 *unknownd68; /* +0xd68 */
 
     /* leaf_0042e5e0.cpp; in line in FUN_00463a90 */
     int nextCondorState(const Part016a9a38_388 *part, bool noticed) const; /* derived name */
@@ -233,7 +407,15 @@ static_assert(offsetof(State004590c0, unknown35) == 0x35 &&
                   offsetof(State004590c0, unknown38) == 0x38,
               "State004590c0");
 
-static_assert(offsetof(Component0043c0c0, pos) == 0x50 &&
+static_assert(offsetof(Motion0043c0c0, slope1d0) == 0x1d0, "Motion0043c0c0");
+
+static_assert(offsetof(Component0043c0c0, held9a8) == 0x9a8 &&
+                  offsetof(Component0043c0c0, unknown9f0) == 0x9f0 &&
+                  offsetof(Component0043c0c0, hitLevel) == 0xa48 &&
+                  offsetof(Component0043c0c0, unknownd68) == 0xd68 &&
+                  offsetof(Component0043c0c0, look570) == 0x570 &&
+                  offsetof(Component0043c0c0, time514) == 0x514 &&
+                  offsetof(Component0043c0c0, pos) == 0x50 &&
                   offsetof(Component0043c0c0, skeleton) == 0xc0 &&
                   offsetof(Component0043c0c0, shownPosition) == 0x280 &&
                   offsetof(Component0043c0c0, motion340) == 0x340 &&
@@ -251,11 +433,17 @@ static_assert(offsetof(Component0043c0c0, pos) == 0x50 &&
                   offsetof(Component0043c0c0, unknown48e) == 0x48e &&
                   offsetof(Component0043c0c0, time520) == 0x520 &&
                   offsetof(Component0043c0c0, state390) == 0x390 &&
+                  offsetof(Component0043c0c0, record) == 0x3a8 &&
+                  offsetof(Component0043c0c0, name3e4) == 0x3e4 &&
+                  offsetof(Component0043c0c0, unknown498) == 0x498 &&
                   offsetof(Component0043c0c0, history) == 0x9b0 &&
                   offsetof(Component0043c0c0, unknown9dc) == 0x9dc,
               "Component0043c0c0");
 
 void FUN_0043c0c0(Component0043c0c0 *self, u32 code); /* derived name */
+
+/* the weapon held at +0x360 replaced (FUN_0045c530 passes the one picked up) */
+void FUN_00431100(Component0043c0c0 *self, Object016b9108 *weapon, int unknown2); /* derived name */
 
 /* derived name: the soldier's shownPosition refreshed (leaf_00430580.cpp) */
 void FUN_00430580(Component0043c0c0 *soldier);

@@ -90,7 +90,7 @@ void Object016b4e70::FUN_001af750()
 {
     if (unknown34)
         return;
-    Manager008e1020 *manager = D_57c9390->unknown80;
+    Manager008e1020 *manager = D_57c9390->breakables80;
     if (!manager)
         return;
     manager->registerGenerator(this);

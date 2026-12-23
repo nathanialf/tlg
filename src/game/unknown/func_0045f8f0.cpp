@@ -1,15 +1,36 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
-#include "tlg_game_name.h"
+#include <algorithm>
+
+#include "tlg_game_component002a45c0.h"
+#include "tlg_game_component0043c0c0.h"
+#include "tlg_game_direction.h"
 #include "tlg_game_findnode.h"
+#include "tlg_game_links002e1b30.h"
+#include "tlg_game_links00c63970.h"
+#include "tlg_game_manager004ae010.h"
 #include "tlg_game_mover0059d4e0.h"
+#include "tlg_game_name.h"
+#include "tlg_game_object00459a00.h"
+#include "tlg_game_object01345900.h"
+#include "tlg_game_object013b3a80.h"
+#include "tlg_game_object016a9b50.h"
+#include "tlg_game_object016aa1b0.h"
+#include "tlg_game_object016aa320.h"
+#include "tlg_game_object016b1c18.h"
+#include "tlg_game_object016b3ae8.h"
+#include "tlg_game_soldiers00481ec0.h"
 #include "tlg_game_string01331840.h"
+#include "tlg_game_trophysetting.h"
 #include "tlg_game_vector.h"
+#include "tlg_libc.h"
+#include "tlg_math.h"
 
 /* derived names: FUN_0045f8f0 is this file's static initializer. It builds
  * the vector constants of tlg_game_vector.h into the file's own copies
  * (config/header_statics.base.txt), then its names, each registered with
  * Name's destructor (0x1331800), and 10 lists, each destroyed by the array
- * destructor the compiler writes for it, in this order. What reads the lists is not traced. */
+ * destructor the compiler writes for it, in this order. The lists of hits, of the
+ * motions a hit waits for and of the things a trophy counts are read by FUN_0043c7b0. */
 
 /* an entry of 8 bytes, the name first: the initializer stores the name only
  * (the second word not traced) */
@@ -29,7 +50,7 @@ struct Valued0045f8f0 { /* derived name */
     int value;          /* +0x4 */
 };
 
-/* a name with two values (the first 1 or 2, the second 0 to 3), 32 of them */
+/* a hit's motion with its strength (1 or 2) and its side (0 to 3), 32 of them */
 struct Record0045f8f0 { /* derived name */
     Name name;          /* +0x0 */
     int unknown4;       /* +0x4 */
@@ -472,4 +493,849 @@ unsigned FUN_0043c2f0(const Object016b85e0 *node, const Float4A &direction) /* d
     else if (angle < 315.0f)
         quarter = 3;
     return quarter;
+}
+
+extern Name D_57d5ecc;
+extern Name D_57d6b88;
+extern Name D_57d6b8c; /* derived name: "_soldier" */
+extern Name D_57d6b9c; /* derived name: "RequestDelete" */
+extern Name D_57d6d2c;
+extern Name D_57d6d38;
+extern Name D_57d8554;
+extern Name D_57d85a0;
+
+extern Type00503fb0 *D_57d5968;       /* derived name: Object016a9b50's type */
+extern Type00503fb0 *D_5814678;       /* derived name: Component05814678's type */
+extern Type00503fb0 *D_581b510;       /* derived name: GameObjectExt's type */
+extern Type00503fb0 *D_5939080;       /* derived name: the node's type */
+extern const Type00503fb0 *D_57d7b20; /* derived name: SoldierTargetCondor's type */
+
+/* derived names: the soldier's motion codes: landing by the weapon, attacks by the hit's side,
+ * strength and weapon, and the first state machine's steps */
+extern const int D_14efba0[3];
+extern const int D_14efbd0[3][4];
+extern const int D_14efc00[3][4];
+extern const int D_14efc30[3][4][4];
+extern const int D_15572a0[4];
+extern const int D_14f0ae0[8][9];
+
+/* derived names: a component of the entity, an int at +0xfa4 compared with 3 */
+struct Component05814678 : Object01343880 { /* derived name */
+    u8 unknown34[0xf70];
+    int unknownfa4; /* +0xfa4 */
+};
+
+/* derived names: an object with an array of names at +0x50 */
+struct Object05827190 { /* derived name */
+    u8 unknown0[0x50];
+    Array05943280<Name> names; /* +0x50 */
+};
+
+extern Object05827190 *D_5827190;
+
+/* derived names: the object the name at +0x9c8 names: the record at its +0x260 with a key */
+struct Record0043fd4e { /* derived name */
+    u8 unknown0[0x28];
+    int key; /* +0x28 */
+};
+
+struct Named0043fd15 : Object016b9108 { /* derived name */
+    u8 unknown24[0x23c];
+    Record0043fd4e *record; /* +0x260 */
+};
+
+void FUN_00440600(Component0043c0c0 *soldier);            /* derived name */
+void FUN_00441010(Component0043c0c0 *soldier, bool free); /* derived name */
+void FUN_00441670(const Object016b9108 *object, const Name &first,
+                  const Name &third);                                        /* derived name */
+float FUN_00441a50(const Float4A &a, const Float4A &b);                      /* derived name */
+bool FUN_0045e660(Component0043c0c0 *soldier);                               /* derived name */
+void FUN_0048fc20(Object016b85e0 *entity);                                   /* derived name */
+void FUN_004a6bf0(const Name &first, const Name &second, const Name &third); /* derived name */
+void FUN_004ae010(Manager004ae010 *manager, const Float4A &value,
+                  Object016b9108 *object);                  /* derived name */
+void FUN_004bc570(unsigned soldier, int state, bool force); /* derived name */
+void FUN_00a1cd10(const char *name, int progress);          /* derived name */
+void FUN_00ad7ec0(const Object016b9108 *from, const Object016b9108 *to,
+                  int value);                                    /* derived name */
+void FUN_00cb5f90(Trophies00cb5f90 *trophies, const char *name); /* derived name */
+
+/* whether the name is one of the list's */
+static inline bool isListed(const Name &name, const Name *names, int count) /* derived name */
+{
+    for (int i = 0; i < count; ++i)
+        if (name == names[i])
+            return true;
+    return false;
+}
+
+static inline bool isListed(const Name &name, const Entry0045f8f0 *entries,
+                            int count) /* derived name */
+{
+    for (int i = 0; i < count; ++i)
+        if (name == entries[i].name)
+            return true;
+    return false;
+}
+
+static inline float distance(const Float4A &a, const Float4A &b) /* derived name */
+{
+    const float x = a.x - b.x;
+    const float y = a.y - b.y;
+    const float z = a.z - b.z;
+    return sqrtf(x * x + y * y + z * z);
+}
+
+static inline float distanceXZ(const Float4A &a, const Float4A &b) /* derived name */
+{
+    const float x = a.x - b.x;
+    const float z = a.z - b.z;
+    return sqrtf(x * x + z * z);
+}
+
+/* the kind of the target while it was taken, else -1 */
+static inline int targetKind(const SoldierTargetInfo *info) /* derived name */
+{
+    const SoldierTarget *target = info->activeTarget();
+    return target ? target->kind : -1;
+}
+
+/* the target at +0x48 while it is shown and the state does not keep the soldier from it */
+static inline SoldierTargetInfo *openTarget48(const Component0043c0c0 *self) /* derived name */
+{
+    SoldierTargetInfo *other = self->targetInfo->shownTarget48();
+    const State004590c0 *state = self->state390;
+    return other && !(state && (state->unknown36 || state->unknown3c)) ? other : 0;
+}
+
+static inline const Object00481ec0 *soldiersOf() /* derived name */
+{
+    return D_57c9390->world38->soldiers900;
+}
+
+/* whether the object has the name */
+static inline bool isNamed(const Object016b9108 *object, const Name &name) /* derived name */
+{
+    return object && name == object->name;
+}
+
+/* whether a second kind of attack was asked for and may begin: a second before now or later */
+static inline bool mayChange(const Machines00ad5370 *state) /* derived name */
+{
+    return state->target8 == 2 && state->currentc == -1;
+}
+
+/* whether the ray hits something with an index (PartBase0134af20's holdsPoint(), 0x43fadf) */
+static inline bool hitsGround(const Object01345900 &query) /* derived name */
+{
+    const float fraction = query.member10.record20.unknown10;
+    if (fraction < 0.0f || fraction > 1.0f)
+        return false;
+    const Holder0134af20 *holder =
+        static_cast<const Holder0134af20 *>(query.member10.record20.unknown78.get());
+    return holder && holder->unknown30 != 0;
+}
+
+/* a slope's weight a frame on: halved while the slope is within the limit, else 10 more */
+static inline float leanWeight(float weight, bool within) /* derived name */
+{
+    return within ? weight * 0.5f : weight + 10.0f;
+}
+
+/* the point behind the soldier on its way, 4 back over its last points, false where the way is
+ * shorter */
+static inline bool pointBehind(const Component0043c0c0 *self, Float4A *behind) /* derived name */
+{
+    const int count = self->history.size();
+    if (self->history.size() < 2)
+        return false;
+    float left = 4.0f;
+    Float4A at = self->pos;
+    for (int i = 0; i < count; ++i) {
+        const Float4A &next = self->history.at(i);
+        const float length = distance(at, next);
+        if (left <= length)
+            break;
+        left -= length;
+        at = next;
+    }
+    if (left > 0.0f)
+        return false;
+    *behind = at;
+    return true;
+}
+
+/* whether the soldier may throw what it holds at the target it has */
+static inline bool mayThrow(const Component0043c0c0 *self) /* derived name */
+{
+    const Object00481ec0 *soldiers = soldiersOf();
+    if (!soldiers->unknown208)
+        return false;
+    const State00abf750 *mode = self->modes->mode;
+    if (!mode || mode->kind != 3)
+        return false;
+    if (soldiers->namee8.index != 0)
+        return false;
+    const float time = soldiers->time44;
+    const float since = time - soldiers->timef0;
+    if (soldiers->unknown8) {
+        if (since < 4.0f)
+            return false;
+    } else if (since < 2.0f) {
+        return false;
+    }
+    if (!self->source || self->source->unknown4 == 2)
+        return false;
+    const SoldierTargetInfo *info = self->targetInfo->target50;
+    if (!info || (info->recognitionFlags & 0x80))
+        return false;
+    if (info->unknown78 >= -15) {
+        const Named0043fd15 *named = 0;
+        if (self->name9c8.index)
+            named = static_cast<const Named0043fd15 *>(usableNamed(self->name9c8));
+        if (!named)
+            return false;
+        const int key = named->record->key;
+        const Entry0043c7b0 *entry = soldiers->buckets78[key & 15];
+        while (entry && entry->key != key)
+            entry = entry->next;
+        if (!entry || entry->value != 20)
+            return false;
+    }
+    if (!self->motion340->holds(D_57d5280))
+        return false;
+    if (self->unknown348->time30 + 0.5f > time)
+        return false;
+    const Machines00ad5370 *state = self->unknown380;
+    const float reach = mayChange(state) && time - state->time10 >= -1.0f ? 3.5f : 3.0f;
+    const float height = info->soldierTarget.get()->position.y - self->pos.y;
+    if (height < -0.75f || height >= 2.0f)
+        return false;
+    return distanceXZ(self->pos, info->soldierTarget.get()->position) <= reach;
+}
+
+/* the soldier's step, once a frame: its target chosen, those before it at each queued target
+ * counted, a fall and a landing, the point it looks at, the slope it leans on, a hit taken by its
+ * strength and side, the motion codes of the frame, its weapon's next kind and its state's step;
+ * whether it is in the state asked for. Every name here is derived. */
+// NONMATCHING: 15611 bytes for 15943, the whole text; equal up to 0x43cab0 but for the frame's
+// size. Open, in the function's order: the stack guard's address is read once per exit's way here
+// and at the exit in the base (0x43cac0); takes() in part 6 (0x43cbe5 to 0x43cc29); part 6's inner
+// loop is unswitched on the node in the base (0x43cd00, 0x43cf40) and not here; the blocks of the
+// fall (0x43d2a7 to 0x43d91b) and of the hit (0x43e9a0, 0x43ffac) stand elsewhere.
+bool FUN_0043c7b0(Component0043c0c0 *self) /* derived name */
+{
+    if (self->unknown48b) {
+        self->unknown9d8 = 0;
+        self->unknown4f0 = -HUGE_VALF;
+    }
+
+    TargetInfo0043c0c0 *info = self->targetInfo;
+    SoldierTargetInfo *chosen = info->target50;
+    if (!chosen) {
+        SoldierTargetInfo *other = openTarget48(self);
+        if (other)
+            chosen = self->part388->unknown44 ? other : 0;
+    } else if (targetKind(chosen) != 0 && targetKind(chosen) != 1) {
+        SoldierTargetInfo *other = openTarget48(self);
+        if (other && targetKind(chosen) == 11)
+            chosen = self->part388->unknown44 ? other : chosen;
+    }
+    self->held9a8.set(chosen);
+
+    Part0043c0c0_348 *part = self->unknown348;
+    part->unknown44 = part->unknown48;
+    part->unknown48 = 0;
+    part->unknown4c = part->unknown50;
+    part->unknown50 = 0;
+    part->unknown54 = 0;
+    part->unknown58 = 0;
+    part->unknown60 = 0;
+
+    if (self->unknown48a) {
+        FUN_00440600(self);
+        return false;
+    }
+    if (self->unknown480 != 0)
+        return false;
+    const State00abf750 *mode = self->modes->mode;
+    if (mode && mode->kind != -1 && mode->kind != 0 && mode->kind != 10 && mode->kind != 13)
+        FUN_00440600(self);
+
+    /* the soldiers nearer each queued target than this one */
+    info = self->targetInfo;
+    if (info->unknown60 + info->unknown64 != 0) {
+        const int targets = info->targets.size();
+        const Object00481ec0 *soldiers = soldiersOf();
+        for (int i = 0; i < targets; ++i) {
+            SoldierTargetInfo *target = info->targets.at(i);
+            const SoldierTarget *taken = target->activeTarget();
+            if (!taken || (taken->kind != 9 && taken->kind != 10))
+                continue;
+            const Object016b85e0 *node = taken->entity.get();
+            const float reach = node && info->takes(node) ? 2.0f : 0.0f;
+            int preceding = 0;
+            const int count = soldiers->soldiers.size();
+            const float limit = target == info->target50 ? 2.0f : 1.0f;
+            const float own = distance(target->worldPosition(), self->pos) - reach;
+            for (int j = 0; j < count; ++j) {
+                const Component0043c0c0 *soldier = soldiers->soldiers.at(j).get();
+                if (soldier == self)
+                    continue;
+                const float itsReach = node && soldier->targetInfo->takes(node) ? 2.0f : 0.0f;
+                const Float4A &point = target->worldPosition();
+                const Float4A &last = soldier->history.size()
+                                          ? soldier->history.at(soldier->history.size() - 1)
+                                          : soldier->pos;
+                bool before = distance(last, point) <= 1.0f &&
+                              distance(soldier->pos, point) - itsReach <= own;
+                if (!before && own <= limit)
+                    before = distance(target->worldPosition(), soldier->pos) - itsReach <= own;
+                preceding += before;
+            }
+            target->precedingCount = preceding;
+        }
+    }
+
+    if (self->unknowna00 != 0) {
+        if (soldiersOf()->time44 - self->timea04 < 1.2f)
+            return false;
+        self->unknowna00 = 0;
+    }
+
+    /* the fall */
+    Motion0043c0c0 *motion = self->motion340;
+    if (motion->holds(D_57d5274))
+        self->time4ec = self->time520 + 0.2f;
+    const float fall = self->unknown348->ground.y - self->pos.y;
+    if (fall > 0.0f)
+        self->fallHeight = fall;
+    if (fall >= 100.0f) {
+        if (self->node)
+            FUN_004a6bf0(D_57d6b9c, D_57d6b8c, self->node->name);
+        return false;
+    }
+    if (motion->unknowna0 == 0 && motion->unknowna4 >= 2) {
+        bool stands;
+        if (motion->unknowna8.index) {
+            const Object016b85e0 *node = findNamed<Object016b85e0>(motion->unknowna8, D_5939080);
+            stands = node && (node->unknown24 & 1);
+        } else {
+            const GameObjectExt *record = findNamed<GameObjectExt>(self->namea78, D_581b510);
+            stands = record ? record->unknown30 != 0 : self->namea78.index == 0;
+        }
+        if (!stands) {
+            if (self->state390->unknown40) {
+                FUN_00441010(self, true);
+                return false;
+            }
+            if (self->unknown49b) {
+                unsigned id = self->name39c.index;
+                if (id == 0) {
+                    const GameObjectExt *record = FUN_002a45c0(self->node, &D_57d5304, 1);
+                    id = (record ? record->name58 : D_57d4f60).index;
+                }
+                if (id != 0)
+                    FUN_004bc570(id, 3, false);
+            }
+            if (self->node)
+                FUN_004a6bf0(D_57d6b9c, D_57d6b8c, self->node->name);
+            return false;
+        }
+        FUN_00441010(self, false);
+        if (self->motion340->holds(D_57d5278) && self->time4ec < self->time520) {
+            int code = 0x4c;
+            if (!(soldiersOf()->namee8 == self->name)) {
+                code = 0x4a;
+                if (self->unknown368 >= 8 && self->unknown368 <= 10)
+                    code = D_14efba0[self->unknown368 - 8];
+            }
+            self->codes.push(code);
+            return false;
+        }
+    } else {
+        FUN_00441010(self, false);
+        if (self->motion340->unknowna0 != 0) {
+            Part0043c0c0_348 *stand = self->unknown348;
+            const Float4A before = stand->ground;
+            stand->ground = self->pos;
+            stand->time3c = self->time520;
+            if (fall >= 17.0f) {
+                if (self->node)
+                    postMessage(D_57d528c, self->node->name, D_57d5290);
+                return false;
+            }
+            const Float4A extent(0.01f, 2.0f, 0.01f, 1.0f);
+            bool lands = true;
+            if (fall >= 2.0f) {
+                lands = false;
+                if (Mesh00912740 *mesh = self->mesh) {
+                    Object0134a810 found(self->pos, extent, &self->point110);
+                    FUN_00912740(mesh, &found);
+                    lands = found.unknown44Value() != 0;
+                }
+            }
+            if (lands && fall < -2.0f && !self->state390->unknown3b) {
+                lands = false;
+                if (Mesh00912740 *mesh = self->mesh) {
+                    Object0134a810 found(self->pos, extent, &self->point110);
+                    FUN_00912740(mesh, &found);
+                    lands = found.unknown44Value() != 0;
+                }
+                lands = lands && FUN_004417e0(self, self->pos, before);
+            }
+            if (!lands) {
+                FUN_00441670(self->node, D_57d527c, D_57d5ecc);
+                return false;
+            }
+        }
+    }
+
+    /* the point it looks at */
+    part = self->unknown348;
+    const Float4A *look = 0;
+    if (part->time80 >= soldiersOf()->time44) {
+        look = &part->look90;
+    } else if (part->unknown68 != 0) {
+        look = &part->look70;
+    } else if (const SoldierTargetInfo *held = self->held9a8.get()) {
+        const int kind = targetKind(held);
+        if (kind == 11) {
+            const SoldierTarget *target = held->soldierTarget.get();
+            const Object016b85e0 *child = target->entity.get()->parent;
+            look = child ? &child->unknown120 : &held->worldPosition();
+            self->unknown54b = true;
+        } else if (kind == 1) {
+            look = &self->part388->unknown0;
+        } else {
+            Float4A behind;
+            if (pointBehind(self, &behind)) {
+                const Float4A back = normalized(
+                    Float4A(behind.x - self->pos.x, 0.0f, behind.z - self->pos.z, behind.w));
+                const Float4A &at = held->worldPosition();
+                const Float4A toward =
+                    normalized(Float4A(at.x - self->pos.x, 0.0f, at.z - self->pos.z, at.w));
+                if (FUN_00441a50(toward, back) > 90.0f) {
+                    float reach = 4.0f;
+                    if (targetKind(held) == 0 && !(held->recognitionFlags & 0x80) &&
+                        held->unknown78 <= 15) {
+                        const Float4A way = normalized(Float4A(behind.x - self->pos.x, 0.0f,
+                                                               behind.z - self->pos.z, behind.w));
+                        const float turned =
+                            way.x * self->dirXZ.x + way.z * self->dirXZ.z + way.y * self->dirXZ.y;
+                        const float angle =
+                            acosf(std::max(std::min(turned, 1.0f), -1.0f)) * 57.2957764f;
+                        reach = angle > 30.0f ? 6.0f : 8.0f;
+                    }
+                    self->unknown54b = distanceXZ(self->pos, held->worldPosition()) > reach;
+                }
+            }
+            if (targetKind(held) == 0 && !(held->recognitionFlags & 0x80) &&
+                isA(held->soldierTarget.get(), D_57d84e0))
+                look =
+                    &static_cast<const SoldierTargetPlayer *>(held->soldierTarget.get())->unknown60;
+            else
+                look = &held->worldPosition();
+        }
+    } else if (self->modes->mode && self->modes->mode->kind == 9) {
+        look = &self->position;
+        self->unknown54b = true;
+    }
+    if (!self->unknown54b) {
+        motion = self->motion340;
+        if (motion->unknownf8 > (motion->unknownd0 == 0 ? 0.25f : 0.1f) &&
+            !self->part388->unknown44)
+            self->unknown54b = true;
+    }
+    self->unknown54a = true;
+    if (look) {
+        self->look570 = *look;
+    } else {
+        self->look570 = self->pos + self->dirXZ * 10.0f;
+        self->unknown54b = true;
+    }
+
+    /* the slope it leans on */
+    motion = self->motion340;
+    for (int i = 0; i < 32; ++i) {
+        if (D_57d4f90[i].name == motion->name24) {
+            self->hitLevel = D_57d4f90[i].unknown4;
+            self->hitSide = D_57d4f90[i].unknown8;
+            break;
+        }
+    }
+    if (self->hitSide != -1 && self->leanSide != self->hitSide) {
+        self->leanSide = self->hitSide;
+        self->lean[0] = 0.0f;
+        self->lean[1] = 0.0f;
+        self->lean[2] = 0.0f;
+    }
+    if (self->leanSide != -1 && (self->unknowna70 == 1 || motion->holds(D_57d5294))) {
+        switch (self->leanSide) {
+        case 0:
+            self->lean[0] = leanWeight(self->lean[0], motion->slope1d0 < 7.0f);
+            self->lean[1] = leanWeight(self->lean[1], motion->slope1d0 < 14.0f);
+            self->lean[2] = leanWeight(self->lean[2], motion->slope1d0 < 25.0f);
+            break;
+        case 1:
+            self->lean[0] = leanWeight(self->lean[0], motion->slope1d4 > -7.0f);
+            self->lean[1] = leanWeight(self->lean[1], motion->slope1d4 > -14.0f);
+            self->lean[2] = leanWeight(self->lean[2], motion->slope1d4 > -25.0f);
+            break;
+        case 2:
+            self->lean[0] = leanWeight(self->lean[0], motion->slope1d4 < 7.0f);
+            self->lean[1] = leanWeight(self->lean[1], motion->slope1d4 < 14.0f);
+            self->lean[2] = leanWeight(self->lean[2], motion->slope1d4 < 25.0f);
+            break;
+        case 3:
+            self->lean[0] = leanWeight(self->lean[0], motion->slope1d0 > -7.0f);
+            self->lean[1] = leanWeight(self->lean[1], motion->slope1d0 > -14.0f);
+            self->lean[2] = leanWeight(self->lean[2], motion->slope1d0 > -25.0f);
+            break;
+        }
+    }
+    if (self->node) {
+        if (Object016a9b50 *component =
+                static_cast<Object016a9b50 *>(self->node->component(D_57d5968))) {
+            component->lean[0] = self->lean[0];
+            component->lean[1] = self->lean[1];
+            component->lean[2] = self->lean[2];
+        }
+    }
+
+    /* a hit */
+    if (soldiersOf()->time44 >= self->time4d4) {
+        motion = self->motion340;
+        if (self->hitSide != -1) {
+            bool hit = false;
+            for (int i = 0; i < 32 && !hit; ++i)
+                hit = D_57d4f90[i].name == motion->name24;
+            if (!hit) {
+                self->hitLevel = 0;
+                self->hitSide = -1;
+                self->hitUntil = -HUGE_VALF;
+                self->askedSide = -1;
+                self->askedSecondSide = -1;
+                self->leanSide = -1;
+                self->lean[0] = 0.0f;
+                self->lean[1] = 0.0f;
+                self->lean[2] = 0.0f;
+                self->unknowna70 = 0;
+            }
+        }
+        if (!(motion->hitKind == D_57d5298)) {
+            const float force = motion->hitForce;
+            if (const Object0043c7b0_e8 *hit = motion->hit) {
+                GameObjectExt *thrown = FUN_002a45c0(hit->node, &D_57d529c, 1);
+                const GameObjectExt *interest = thrown ? FUN_002a45c0(hit->node, &D_57d52a0, 1) : 0;
+                if (interest) {
+                    if (isListed(interest->name58, D_57d52b0, 9)) {
+                        thrown->name = D_57d4f60;
+                        Object016ce308 *counts = D_57c9390->save108->PerpetualData.get();
+                        const int count = ++counts->soldierItemHit;
+                        if (count >= FUN_00a285e0()->soldierItemHit)
+                            FUN_00cb5f90(D_5938c40->trophies, "TROPHY_Hit_Soldier_with_Barrel");
+                        FUN_00a1cd10("TROPHY_Hit_Soldier_with_Barrel", counts->soldierItemHit);
+                        FUN_00a26130(D_57c9390->save108);
+                    }
+                }
+            }
+            motion = self->motion340;
+            const bool busy = isListed(motion->name24, D_57d51a0, 18) || self->unknown484 ||
+                              isListed(motion->name24, D_57d5160, 12);
+            const bool fresh = !busy && force > 0.0f && !self->unknown9dc;
+
+            int level = 0;
+            int side = -1;
+            bool second = false;
+            bool listed = false;
+            if (self->askedSide >= 0) {
+                level = 2;
+                side = self->askedSide;
+                self->askedSide = -1;
+            } else if (self->askedSecondSide >= 0) {
+                level = 2;
+                side = self->askedSecondSide;
+                second = true;
+                self->askedSecondSide = -1;
+            } else if (fresh) {
+                bool third = false;
+                if (motion->hitKind == D_57d52f4) {
+                    second = true;
+                    if (D_5827190)
+                        listed = D_5827190->names.indexOf(Name(D_57d52f8)) >= 0;
+                } else {
+                    third = motion->hitKind == D_57d52fc;
+                }
+                const float angle = self->motion340->hitAngle;
+                side = 0;
+                if (angle <= 315.0f && angle >= 45.0f) {
+                    side = 1;
+                    if (angle > 135.0f)
+                        side = angle < 225.0f ? 3 : 2;
+                }
+                const int lastSide = self->hitSide;
+                if (second) {
+                    if (!(soldiersOf()->namee8 == self->name)) {
+                        FUN_00ad7ec0(self->unknownd68, 0, 2);
+                        const SoldierTarget *target = self->targetInfo->target40->activeTarget();
+                        if (target && isA(target, D_57d84e0)) {
+                            const SoldierTargetPlayer *player =
+                                static_cast<const SoldierTargetPlayer *>(target);
+                            const bool held = player->names4f0.indexOf(D_57d85a0) >= 0;
+                            if (listed || held) {
+                                level = 2 | (lastSide == side && self->hitLevel == 2);
+                            } else {
+                                listed = false;
+                                if (player->names508.indexOf(D_57d8554) >= 0 &&
+                                    player->unknown590 > 1.8f)
+                                    level = (lastSide == side && self->hitLevel == 2) * 2 + 1;
+                            }
+                        }
+                    }
+                } else if (third) {
+                    FUN_00ad7ec0(self->unknownd68, 0, 6);
+                    level = force >= 0.5f;
+                } else if (const Object0043c7b0_e8 *hit = self->motion340->hit) {
+                    const GameObjectExt *kind = FUN_002a45c0(hit->node, &D_57d5300, 0);
+                    if (!(kind && kind->name58 == D_57d5304)) {
+                        const float speed = sqrtf(hit->velocity.x * hit->velocity.x +
+                                                  hit->velocity.y * hit->velocity.y +
+                                                  hit->velocity.z * hit->velocity.z);
+                        const GameObjectExt *weight = FUN_002a45c0(hit->node, &D_57d5308, 1);
+                        if (weight && weight->name58 == D_57d530c) {
+                            if (speed > 2.5f)
+                                level = 3;
+                            else if (speed > 1.5f)
+                                level = 2 | (lastSide == side && self->hitLevel == 2);
+                        } else if (weight && weight->name58 == D_57d5310) {
+                            if (speed > 2.5f)
+                                level = 2 | (lastSide == side && self->hitLevel == 2);
+                            else if (speed > 1.5f)
+                                level = 2;
+                        } else if (weight && weight->name58 == D_57d5314) {
+                            if (speed > 2.5f)
+                                level = 2 | (lastSide == side && self->hitLevel == 2);
+                            else if (speed > 1.5f)
+                                level = 1;
+                        } else {
+                            if (speed > 2.5f)
+                                level = 1 + (lastSide == side && self->hitLevel == 2);
+                            else if (speed > 1.5f)
+                                level = 1;
+                        }
+                    }
+                }
+            }
+
+            if (side >= 0) {
+                const Object016a9b50 *component =
+                    self->node
+                        ? static_cast<const Object016a9b50 *>(self->node->component(D_57d5968))
+                        : 0;
+                const State004590c0 *state = self->state390;
+                const bool guarded = component && component->unknown84 == 1;
+                int strength = level;
+                if ((state && state->unknown39) || guarded)
+                    strength = FUN_0045e660(self) ? 0 : std::min(level, 2);
+                if (!listed) {
+                    const SoldierTargetInfo *seen = self->targetInfo->target40;
+                    if (state && !state->unknown31 && state->unknown48 == 2 && seen &&
+                        seen->activeTarget() && isA(seen->activeTarget(), D_57d84e0) &&
+                        !(second && static_cast<const SoldierTargetPlayer *>(seen->activeTarget())
+                                            ->names4f0.indexOf(D_57d85a0) >= 0))
+                        strength = 0;
+                    else if (strength >= 3 && self->lean[0] < 100.0f)
+                        strength = 2;
+                }
+                motion = self->motion340;
+                if (motion->holds(D_57d4f84) && strength > 1)
+                    strength = 1;
+                if (strength > 0 &&
+                    (!FUN_0045e660(self) || motion->has(D_57d5318) || self->unknowna74 == 1)) {
+                    if (self->unknowna74 == 1)
+                        strength = std::max(strength, 2);
+                    bool heavy = false;
+                    if (self->node) {
+                        const Component05814678 *own = static_cast<const Component05814678 *>(
+                            self->node->component(D_5814678));
+                        heavy = own && own->unknownfa4 == 3;
+                        if (heavy && self->hitSide == side)
+                            strength = 3;
+                    }
+                    self->hitSide = side;
+                    self->hitLevel = strength;
+                    /* looked up again and its answer not read (0x43ed3f to 0x43ed9b) */
+                    if (self->node)
+                        self->node->component(D_5814678);
+                    const int row = strength - 1;
+                    int code;
+                    if (row == 2 && heavy) {
+                        code = D_15572a0[side];
+                    } else if (self->motion340->holds(D_57d4f80)) {
+                        const Machines00ad5370 *machine = self->unknown380;
+                        if (mayChange(machine) && soldiersOf()->time44 - machine->time10 >= -1.0f)
+                            code = D_14efbd0[row][side];
+                        else
+                            code = D_14efc00[row][side];
+                    } else {
+                        const int weapon = self->unknown368;
+                        code = D_14efc30[row][side][weapon == 8    ? 1
+                                                    : weapon == 9  ? 2
+                                                    : weapon == 10 ? 3
+                                                                   : 0];
+                    }
+                    self->hitLevel = (unsigned)self->hitLevel % 3;
+                    if (code != -1) {
+                        if (second) {
+                            FUN_00441670(self->node, D_57d531c, D_57d4f60);
+                            if (strength > 0 && self->node) {
+                                if (const GameObjectExt *record =
+                                        FUN_002a45c0(self->node, &D_57d6d38, 1))
+                                    FUN_004a6bf0(D_57d6d2c, D_57d6b88, record->name58);
+                            }
+                        }
+                        self->time4d4 = soldiersOf()->time44 + 0.6f;
+                        self->hitUntil = (unsigned)self->hitLevel + soldiersOf()->time44;
+                        if ((unsigned)code <= 0x9a)
+                            self->codes.pushOwned(code);
+                    }
+                }
+            }
+        }
+    }
+
+    const Object00481ec0 *soldiers = soldiersOf();
+    if (isNamed(self, soldiers->namee8))
+        self->timea80 = soldiers->time44;
+
+    /* the codes of the frame */
+    soldiers = soldiersOf();
+    if (soldiers->unknown50->unknown20 &&
+        (self->unknown380->target >= 2 && self->unknown380->target <= 4) &&
+        self->part388->unknown10 >= soldiers->time44)
+        self->codes.push(0x4f);
+    const Part016a9a38_388 *condor = self->part388;
+    if (condor->unknown40 || (condor->unknown48 == 0 && condor->unknown3c > 2) || condor->unknown45)
+        self->codes.push(0x2c);
+    if (self->unknown489 || soldiersOf()->unknown174) {
+        const SoldierTargetInfo *near = self->targetInfo->target48;
+        if (near && (near->recognitionFlags & 0x81) == 1) {
+            bool moving = near->value64 > 0.0f;
+            if (!moving && !self->unknown48b && self->history.size() != 0) {
+                moving = self->history.size() > 2;
+                if (!moving) {
+                    const Float4A &last = self->history.at(self->history.size() - 1);
+                    const float x = self->pos.x - last.x;
+                    const float y = self->pos.y - last.y;
+                    const float z = self->pos.z - last.z;
+                    moving = x * x + y * y + z * z > 1.0f;
+                }
+            }
+            if ((!moving || (self->part388->unknown18 <= 16.0f &&
+                             fabsf(near->worldPosition().y - self->pos.y) <= 2.0f)) &&
+                near->activeTarget() && isA(near->activeTarget(), D_57d7b20) &&
+                static_cast<const SoldierTargetCondor *>(near->activeTarget())->unknown6f8) {
+                const Float4A &point = self->part388->unknown0;
+                const Float4A toward = normalized(
+                    Float4A(point.x - self->pos.x, 0.0f, point.z - self->pos.z, point.w));
+                if (toward.x * self->dirXZ.x + toward.z * self->dirXZ.z + toward.y * self->dirXZ.y >
+                    0.5f) {
+                    self->unknown348->time38 = soldiersOf()->time44;
+                    self->codes.push(0x59);
+                }
+            }
+        }
+    }
+
+    /* the weapon's next kind */
+    Machines00ad5370 *machine = self->unknown380;
+    const int wanted = machine->target8;
+    const State004590c0 *flags = self->state390;
+    bool ranged = (machine->current != -1 ? machine->current : machine->target) == 2;
+    if (ranged && flags &&
+        (flags->unknown36 || flags->unknown3c ||
+         (flags->unknown38 &&
+          !(self->targetInfo->target50 && targetKind(self->targetInfo->target50) == 0))))
+        ranged = false;
+    const int weapon = self->unknown368;
+    self->unknown486 = ranged != (weapon == 8);
+    int next = wanted;
+    if (self->unknown486 && self->motion340->holds(D_57d5280)) {
+        const bool changes = mayChange(machine) && soldiersOf()->time44 - machine->time10 >= -1.0f;
+        next = changes ? wanted : 0;
+        if (!changes && ranged) {
+            float wait = 10.0f;
+            const SoldierTargetInfo *target = self->targetInfo->target50;
+            if (target && targetKind(target) == 1) {
+                const int state = self->part388->unknown48;
+                wait = state == 3 ? 10.0f : state != 0 ? 5.0f : 10.0f;
+            }
+            next = weapon == -1 && self->time520 - self->time36c >= wait ? 1 : wanted;
+        }
+    }
+    if (!ranged && weapon != 8)
+        next = mayThrow(self) ? 2 : 0;
+    if (next != wanted) {
+        machine->unknown14 = false;
+        machine->currentc = next;
+    }
+
+    if (self->unknown9e0 > 0 && self->node) {
+        if (self->unknown9e0 == 1) {
+            float value = self->unknown9f0.x;
+            if (value < 1.0f)
+                value += 0.1f;
+            else
+                self->unknown9e0 = 0;
+            self->unknown9f0.x = value;
+            self->unknown9f0.y = value;
+            self->unknown9f0.z = value;
+        }
+        FUN_0048fc20(self->node);
+    }
+    if (self->flags46c != 0 && soldiersOf()->namee8.index == 0) {
+        if (self->flags46c & 3)
+            FUN_00441670(self->node, D_57d5284, D_57d4f60);
+        else if (self->flags46c & 4)
+            FUN_00441670(self->node, D_57d5288, D_57d4f60);
+    }
+
+    bool arrived = true;
+    machine = self->unknown380;
+    if (machine->current == machine->target) {
+        machine->current = -1;
+    } else if (machine->current != -1) {
+        if (machine->current == 0 || machine->target8 != 2) {
+            const int code = D_14f0ae0[machine->target][machine->current + 1];
+            if (code != -1)
+                FUN_0043c0c0(self, code);
+        }
+        arrived = false;
+    }
+    self->unknown380->step(self);
+
+    /* the ground between its feet asked for now and then */
+    if (self->motion340->holds(D_57d5158) && self->time520 >= self->time514) {
+        const float time = self->time520;
+        const Float4A middle = (self->foot2a0 + self->foot2b0) * 0.5f;
+        Object01345900 query;
+        query.member10.rotation0 = Float4A(self->pos.x, middle.y, self->pos.z, self->pos.w);
+        query.member10.rotation10 = middle;
+        query.unknown0 = 0x40a040;
+        query.unknown4 = 0;
+        CommandQueue05938c40 *queue = D_5938c40->queue;
+        queue->lockRead();
+        queue->query(&query);
+        queue->unlockRead();
+        if (!hitsGround(query))
+            FUN_004ae010(soldiersOf()->unknown88, middle, soldiersOf()->unknown88->unknowna8.get());
+        soldiers = soldiersOf();
+        const Value004aeee0 *value =
+            static_cast<const Value004aeee0 *>(soldiers->unknown88->unknowna8.get());
+        const int last = soldiers->count154 > 0 ? std::min(soldiers->count154 - 1, 7) : 0;
+        const Value004aeee0::Span &span = value->spans50[last];
+        self->time514 = time + (span.low + (span.high - span.low) * (rand() / (float)RAND_MAX));
+    }
+    return arrived;
 }

@@ -57,7 +57,7 @@ float FUN_00502860(Result0134af20 *hit, Surface00502600 *surface, void *const &s
     state.part10.position20 = Float4A(VECTOR_W);
     state.unknown0 = 2;
     state.unknown8 = shape;
-    Scene05938c40 *scene = D_5938c40->scene;
+    CommandQueue05938c40 *scene = D_5938c40->queue;
     scene->lockRead();
     scene->query(&state);
     scene->unlockRead();

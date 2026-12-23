@@ -22,7 +22,7 @@ inline void Object016a9fe8::slot8()
     }
     unknown1b8.removeAll();
     if (unknown1e8) {
-        Manager004ae010 *manager = D_57c9390->unknown38->unknown900->unknown88;
+        Manager004ae010 *manager = D_57c9390->world38->soldiers900->unknown88;
         if (manager->unknownC4) {
             --manager->unknownC4;
             FUN_004aebc0(manager);

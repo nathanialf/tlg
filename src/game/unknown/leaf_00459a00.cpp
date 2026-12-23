@@ -66,7 +66,7 @@ bool FUN_00459a00(Component0043c0c0 *self) /* derived name */
         self->target->unknown8c = self->source->unknown24;
         return true;
     }
-    const Float4 position = self->position;
+    const Float4 position(self->position);
     const Float4 goal = FUN_0044e770(self, position, self->unknown270, source);
     const float reach = self->source ? self->source->reach : 1.0f;
     const float dy = position.y - goal.y;

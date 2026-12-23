@@ -14,6 +14,7 @@
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object016b85e0.h"
+#include "tlg_game_object01345900.h"
 #include "tlg_game_object01367090.h"
 #include "tlg_game_readlock.h"
 #include "tlg_game_mutex.h"
@@ -30,6 +31,7 @@
 #include "tlg_game_object016bdb18.h"
 #include "tlg_game_objectlist.h"
 #include "tlg_game_source00e70120.h"
+#include "tlg_game_state0134b090.h"
 #include "tlg_types.h"
 
 /* derived names: the kind and the size of a command of the queue below,
@@ -323,6 +325,19 @@ struct CommandQueue05938c40 { /* derived name */
     virtual void slot13();                    /* derived name; not traced */
     virtual void slot14();                    /* derived name; not traced */
     virtual void slot15();                    /* derived name; not traced */
+    /* slot 16 (`call [rax+0x80]`, 0x43facd): a query answered under the readers' count at +0x360;
+     * its result not traced */
+    virtual void query(Object01345900 *query);
+    /* slot 17 (`call [rax+0x88]`, FUN_00502860): a query of the kind the state's int names */
+    virtual void query(State0134b090 *state); /* derived name */
+
+    /* derived names: a reader's place in the count at +0x360 taken and given back. Defined out of
+     * line in leaf_01345900.cpp: the base holds no body of either (the link drops unreferenced
+     * functions, NOTES round 318B), and FUN_00f51450's loop forms the count's address after every
+     * address of its frame (`lea r12, [rax + 0x360]` last in the preheader, 0xf514c9): an address
+     * the link's own loop pass hoisted, made by inlining there */
+    void lockRead();   /* derived name */
+    void unlockRead(); /* derived name */
 
     /* leaf_013a5560.cpp */
     void passLists(Pass00ce9460 *pass);                 /* derived name */

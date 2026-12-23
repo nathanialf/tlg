@@ -11,13 +11,13 @@
 #include "tlg_game_array.h"
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
-#include "tlg_game_object00431030.h"
+#include "tlg_game_component0043c0c0.h"
 #include "tlg_game_soldiers00481ec0.h"
 #include "tlg_game_target004ad600.h"
 
 /* the soldier put in the group of the name, the group made when there is
  * none (leaf_00481c10.cpp) */
-void FUN_00481c10(Object00481ec0 *holder, Object00431030 *soldier,
+void FUN_00481c10(Object00481ec0 *holder, Component0043c0c0 *soldier,
                   const Name &name); /* derived name */
 
 #endif

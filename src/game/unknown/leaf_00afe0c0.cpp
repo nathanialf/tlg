@@ -35,7 +35,7 @@ void FUN_00afe0c0(Member013455b0 *segments, SegmentKey00afe0c0 *keys, const Floa
         query.unknown4 = keys[index].unknown0;
         query.member10.rotation0 = start;
         query.member10.rotation10 = end;
-        Scene05938c40 *scene = D_5938c40->scene;
+        CommandQueue05938c40 *scene = D_5938c40->queue;
         FUN_01331c10(&scene->readers);
         scene->query(&query);
         __sync_fetch_and_sub(&scene->readers.count, 1);

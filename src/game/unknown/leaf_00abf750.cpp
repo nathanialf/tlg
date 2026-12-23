@@ -215,7 +215,7 @@ State00abf750 *Object00abf490::FUN_00abf840()
  * same test at 0xabfb01, 0xabfc57 and 0xabfc99 */
 static inline bool isHeldReady(const Component0043c0c0 *soldier) /* derived name */
 {
-    return !soldier->unknown360 || soldier->unknown360->parent;
+    return !soldier->weapon || soldier->weapon->parent;
 }
 
 static inline float distanceSquared(const Float4A &a, const Float4A &b) /* derived name */
@@ -244,7 +244,7 @@ static inline bool isRecent(const Component0043c0c0 *soldier) /* derived name */
 int FUN_00abfac0(Handle00acd950 *handle) /* derived name */
 {
     Component0043c0c0 *soldier = handle->owner;
-    int next = soldier->unknown380->unknown0;
+    int next = soldier->unknown380->target;
     if (handle->mode) {
         switch (handle->mode->kind) {
         case -1:
@@ -342,7 +342,7 @@ int FUN_00abfac0(Handle00acd950 *handle) /* derived name */
     bool over = false;
     if ((part->unknown40 || part->unknown3c > 0) &&
         !(soldier->state390 && soldier->state390->unknown38)) {
-        const int state = soldier->unknown380->unknown0;
+        const int state = soldier->unknown380->target;
         float extra = 0.0f;
         if (state >= 0 && state <= 7)
             extra = part->unknown44 ? 4.0f : 0.0f;

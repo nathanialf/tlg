@@ -34,7 +34,7 @@ struct EntityGeneratorExt : public Object016b9108 {
 // Lead: an entry pointer the release tests that is not the dereferenced value in the IR
 void Object016b4e18::slot8()
 {
-    if (!D_57c9390->unknown80)
+    if (!D_57c9390->breakables80)
         return;
     Object016b02e0::List list;
     char path[0x200];

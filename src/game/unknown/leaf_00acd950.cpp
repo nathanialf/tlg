@@ -26,8 +26,8 @@ void FUN_00acd950(Object00acd950 *self) /* derived name */
 {
     Component0043c0c0 *owner = self->unknown8->owner;
     int value = FUN_00abfac0(self->unknown8);
-    State00acd950 *state = owner->unknown380;
-    state->unknown4 = state->unknown0 == value ? -1 : value;
+    Machines00ad5370 *state = owner->unknown380;
+    state->current = state->target == value ? -1 : value;
     self->unknown8->owner->source = &D_14f0820;
 }
 
@@ -104,8 +104,8 @@ void FUN_00acd5b0(Mode00acd5b0 *self) /* derived name */
 {
     Component0043c0c0 *owner = self->unknown8->owner;
     int value = FUN_00abfac0(self->unknown8);
-    State00acd950 *state = owner->unknown380;
-    state->unknown4 = state->unknown0 == value ? -1 : value;
+    Machines00ad5370 *state = owner->unknown380;
+    state->current = state->target == value ? -1 : value;
     switch (self->step) {
     case 0:
         if (self->unknown8->owner->motion340->name24 == D_582c380) {
@@ -182,8 +182,8 @@ void FUN_00ac1020(Mode00ac1020 *self) /* derived name */
     int value = FUN_00abfac0(self->unknown8);
     if (value == 6 && !self->ready)
         value = 0;
-    State00acd950 *state = owner->unknown380;
-    state->unknown4 = state->unknown0 == value ? -1 : value;
+    Machines00ad5370 *state = owner->unknown380;
+    state->current = state->target == value ? -1 : value;
     owner->source = &D_14f09d8;
     owner->unknown53c = 10;
     SoldierTargetInfo *other = owner->targetInfo->target50;

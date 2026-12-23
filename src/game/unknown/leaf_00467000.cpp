@@ -43,7 +43,7 @@ int FUN_00467000(lua_State *state) /* derived name */
     const int count = holder->soldiers.size();
     if (count == 0)
         return 0;
-    Object00431030 *chosen = 0;
+    Component0043c0c0 *chosen = 0;
     if (count == 1) {
         chosen = holder->soldiers[0].get();
     } else {
@@ -54,12 +54,12 @@ int FUN_00467000(lua_State *state) /* derived name */
         int flagged = 0;
         bool close = false;  /* derived name */
         bool follow = false; /* derived name */
-        Object00431030 *taken = 0;
+        Component0043c0c0 *taken = 0;
         for (int i = 0; i < count; ++i) {
-            Object00431030 *soldier = holder->soldiers[i].get();
+            Component0043c0c0 *soldier = holder->soldiers[i].get();
             if (!soldier)
                 continue;
-            const Record00431030 *record = soldier->unknown370;
+            const Handle00acd950 *record = soldier->modes;
             if (record->resting())
                 continue;
             switch (record->state84) {
@@ -78,11 +78,11 @@ int FUN_00467000(lua_State *state) /* derived name */
             default:
                 break;
             }
-            flagged += soldier->unknown390->unknown36 || soldier->unknown390->unknown3c;
+            flagged += soldier->state390->unknown36 || soldier->state390->unknown3c;
             ++counted;
-            sumX += soldier->position50.x;
-            sumY += soldier->position50.y;
-            sumZ += soldier->position50.z;
+            sumX += soldier->pos.x;
+            sumY += soldier->pos.y;
+            sumZ += soldier->pos.z;
         }
         if (taken) {
             chosen = taken;
@@ -99,7 +99,7 @@ int FUN_00467000(lua_State *state) /* derived name */
                 const float z = sumZ * scale;
                 Float4A &target = navmesh->unknownf0;
                 if (chosen) {
-                    const Float4A &position = chosen->position50;
+                    const Float4A &position = chosen->pos;
                     const float extent = navmesh->extent.z < navmesh->extent.x ? navmesh->extent.z
                                                                                : navmesh->extent.x;
                     const float reach = extent * (close ? 0.25f : 0.375f);
@@ -132,9 +132,8 @@ int FUN_00467000(lua_State *state) /* derived name */
     }
     if (chosen) {
         Float4A &target = navmesh->unknownf0;
-        if (target.x != chosen->position50.x || target.y != chosen->position50.y ||
-            target.z != chosen->position50.z) {
-            target = chosen->position50;
+        if (target.x != chosen->pos.x || target.y != chosen->pos.y || target.z != chosen->pos.z) {
+            target = chosen->pos;
             navmesh->flags |= 1;
         }
     }

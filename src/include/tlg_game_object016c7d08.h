@@ -115,6 +115,12 @@ struct World057c9390;  /* derived name: the object at +0x38 (leaf_002e1b30.cpp) 
 
 class SmallAnimalNaviPointManager; /* tlg_game_smallanimalnavipointmanager.h: the object at +0xc8 */
 
+/* derived name: the breakables (tlg_game_entry008e3780.h): an object of the class at 0x16b0468
+ * that holds its flag at +0x3c is handed to FUN_008e1020 by its destructor (FUN_008edf10) */
+struct Manager008e1020;
+
+class Object016b1c18; /* tlg_game_object016b1c18.h: the object at +0x108 */
+
 struct Source0061aeb0; /* derived name: tlg_game_fixcamera.h; what slots 7 to 9 are handed */
 
 struct Game057c9390 { /* derived name */
@@ -123,11 +129,14 @@ struct Game057c9390 { /* derived name */
     Cameras057c9390 *cameras40; /* +0x40 */
     Groups0067ee80 *groups48;   /* +0x48: the lists of objects by name (func_00640dc0.cpp) */
     u8 unknown50[0x28];
-    Owner057c9390 *unknown78; /* +0x78 */
-    u8 unknown80[0x38];
+    Owner057c9390 *unknown78;      /* +0x78 */
+    Manager008e1020 *breakables80; /* +0x80 */
+    u8 unknown88[0x30];
     Fade057c9390 *fadeb8; /* +0xb8 */
     u8 unknownc0[0x8];
     SmallAnimalNaviPointManager *managerc8; /* +0xc8 */
+    u8 unknownd0[0x38];
+    Object016b1c18 *save108; /* +0x108: the save record */
 };
 
 extern Game057c9390 *D_57c9390;

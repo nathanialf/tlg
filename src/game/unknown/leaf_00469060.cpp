@@ -3,7 +3,7 @@
 #include "tlg_game_node.h"
 #include "tlg_hks.h"
 #include "tlg_game_object016b85e0.h"
-#include "tlg_game_object00431030.h"
+#include "tlg_game_component0043c0c0.h"
 
 /* derived names: the script C function "Soldier_DropOrPutbackWeapon"
  * (FUN_002212a0 registers it through FUN_00c89b70, lea at 0x223102): reads
@@ -20,7 +20,7 @@ extern Type00503fb0 *D_5939080; /* derived name: the node's type */
 extern Type00503fb0 *D_57d4a68; /* derived name: the component's type */
 
 void FUN_00c8c290(ArgumentReader00c8c290 *reader, Object016b9108 **object); /* derived name */
-void FUN_0045c670(Object00431030 *self, bool nil);                          /* derived name */
+void FUN_0045c670(Component0043c0c0 *self, bool nil);                       /* derived name */
 
 /* derived name: whether an argument is nil (tag 0): false past the frame's
  * top (`test byte [rax], 0xf; sete` at 0x4691ab) */
@@ -36,12 +36,12 @@ int FUN_00469060(lua_State *state) /* derived name */
     ArgumentReader00c8c290 reader(state);
     FUN_00c8c290(&reader, &object);
     if (object && object->isKindOf(D_5939080)) {
-        Object00431030 *soldier = static_cast<Object00431030 *>(
+        Component0043c0c0 *soldier = static_cast<Component0043c0c0 *>(
             static_cast<Object016b85e0 *>(object)->findComponent(D_57d4a68));
         if (soldier) {
             if (toBoolean(state, 2)) {
                 if (soldier->weapon && soldier->unknown368 == 8) {
-                    soldier->unknown36c = soldier->unknown520;
+                    soldier->time36c = soldier->time520;
                     FUN_00431100(soldier, 0, -1);
                 }
             } else {

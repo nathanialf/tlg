@@ -20,7 +20,7 @@ float FUN_00502600(Record00503860 *hit, Surface00502600 *surface, int mask, cons
         Float4A(direction->x + from->x, direction->y + from->y, direction->z + from->z, from->w);
     query.unknown0 = mask;
     query.unknown4 = 0;
-    Scene05938c40 *scene = D_5938c40->scene;
+    CommandQueue05938c40 *scene = D_5938c40->queue;
     scene->lockRead();
     scene->query(&query);
     scene->unlockRead();

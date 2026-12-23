@@ -35,7 +35,7 @@ void FUN_0043bdc0(Object01343880 *component, bool t) /* derived name */
     Component0043bdc0 *self = static_cast<Component0043bdc0 *>(component);
     if (t == self->unknown49d)
         return;
-    Counted00c14bc0 *held = D_57c9390->unknown38->unknown900->unknown88->held90.get();
+    Counted00c14bc0 *held = D_57c9390->world38->soldiers900->unknown88->held90.get();
     if (!held)
         return;
     if (!self->skeleton.model)

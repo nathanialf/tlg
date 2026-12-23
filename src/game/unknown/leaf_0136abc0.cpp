@@ -27,7 +27,7 @@ struct Owner0136abc0 { /* derived name */
 void FUN_0136abc0(Member013455b0 *members, unsigned count,
                   const Owner0136abc0 *owner) /* derived name */
 {
-    Scene05938c40 *scene = D_5938c40->scene;
+    CommandQueue05938c40 *scene = D_5938c40->queue;
     Object01345900 request;
     request.unknown4 = 0;
     request.unknown0 = owner->mask();

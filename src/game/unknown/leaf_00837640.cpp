@@ -14,10 +14,10 @@ extern const float FLOAT_ZERO;
 Object016aec68::~Object016aec68()
 {
     if (managerHeld) {
-        Manager004ae010 *manager = D_57c9390->unknown38->unknown900->unknown88;
+        Manager004ae010 *manager = D_57c9390->world38->soldiers900->unknown88;
         if (--manager->unknownC8 <= 0)
             manager->held88.clear();
-        manager = D_57c9390->unknown38->unknown900->unknown88;
+        manager = D_57c9390->world38->soldiers900->unknown88;
         if (manager->unknownC4) {
             --manager->unknownC4;
             FUN_004aebc0(manager);

@@ -9,7 +9,7 @@ void FUN_008e1020(Manager008e1020 *manager, Object016b0468 *object); /* derived 
 Object016b0468::~Object016b0468()
 {
     if (registered) {
-        if (Manager008e1020 *manager = D_57c9390->unknown80) {
+        if (Manager008e1020 *manager = D_57c9390->breakables80) {
             FUN_008e1020(manager, this);
             registered = 0;
             unknown5c = 0;

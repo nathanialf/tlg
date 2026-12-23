@@ -9,9 +9,10 @@
 
 #include "tlg_types.h"
 #include "tlg_game_array.h"
+#include "tlg_game_array01343a80.h"
 #include "tlg_game_creation.h"
 #include "tlg_game_node.h"
-#include "tlg_game_object00431030.h"
+#include "tlg_game_component0043c0c0.h"
 
 struct Manager004ae010; /* tlg_game_target004ad600.h */
 
@@ -25,6 +26,16 @@ struct Mask00481ec0 { /* derived name */
 struct Object00481ec0_50 { /* derived name */
     u8 unknown0[0x18];
     Mask00481ec0 *unknown18; /* +0x18 */
+    void *unknown20;         /* +0x20: FUN_0043c7b0 asks whether there is one */
+};
+
+/* derived names: an entry of the lists at the holder's +0x78, an int by its key */
+struct Entry0043c7b0 { /* derived name */
+    int key;           /* +0x0 */
+    u8 unknown4[0x4];
+    int value; /* +0x8 */
+    u8 unknownc[0x4];
+    Entry0043c7b0 *next; /* +0x10 */
 };
 
 /* derived names: the holder of the soldiers FUN_00431030 hands itself to
@@ -50,17 +61,19 @@ struct Object00481ec0 { /* derived name */
 
     Lock059458a4 lock; /* +0x0 */
     u8 unknown4[0x4];
-    Object00431030 *unknown8;                            /* +0x8: FUN_00467000's second choice */
-    Object00431030 *unknown10;                           /* +0x10: FUN_00467000's first choice */
-    Array05943280<Ref00503fb0<Object00431030>> soldiers; /* +0x18 */
-    int count30;                                         /* +0x30 */
-    int next34;                                          /* +0x34 */
+    Component0043c0c0 *unknown8;                            /* +0x8: FUN_00467000's second choice */
+    Component0043c0c0 *unknown10;                           /* +0x10: FUN_00467000's first choice */
+    Array05943280<Ref00503fb0<Component0043c0c0>> soldiers; /* +0x18 */
+    int count30;                                            /* +0x30 */
+    int next34;                                             /* +0x34 */
     u8 unknown38[0xc];
     float time44; /* +0x44 */
     u8 unknown48[0x4];
     float unknown4c; /* +0x4c: a length FUN_004b3630 halves; nothing below 0 counts; not traced */
     Object00481ec0_50 *unknown50; /* +0x50 */
-    u8 unknown58[0x30];
+    u8 unknown58[0x20];
+    Entry0043c7b0 **buckets78; /* +0x78: 16 lists of entries by the low bits of their key */
+    u8 unknown80[0x8];
     Manager004ae010 *unknown88; /* +0x88 */
     u8 unknown90[0x18];
     Record00458fe0 *record;                 /* +0xa8 */
@@ -72,7 +85,10 @@ struct Object00481ec0 { /* derived name */
     u8 unknowndc[0x4];
     float heldValue; /* +0xe0 */
     float heldTime;  /* +0xe4 */
-    u8 unknowne8[0x4c];
+    Name namee8;     /* +0xe8: a soldier's name; the soldier without one falls to 0 */
+    u8 unknownec[0x4];
+    float timef0; /* +0xf0 */
+    u8 unknownf4[0x40];
     float time134; /* +0x134: half a second from the script's "DeclarationBattle" (FUN_0046a2a0) */
     u8 unknown138[0x10];
     /* +0x148: the soldiers with a mirror shield, a bit each. Volatile:
@@ -81,6 +97,16 @@ struct Object00481ec0 { /* derived name */
      * script's question FUN_0046fe10 reads it with no lock */
     volatile u64 mask148;
     int count150; /* +0x150 */
+    int count154; /* +0x154 */
+    u8 unknown158[0x1c];
+    bool unknown174; /* +0x174 */
+    u8 unknown175[0x1b];
+    /* +0x190: the names of the soldiers whose parts are to drop, added
+     * under the array's lock (FUN_0048acc0, "Soldier_AddDropSoldierParts":
+     * `lock cmpxchg [r15+0x1a4]`, FUN_01344a20 given +0x190) */
+    Array01343a80<Name> dropParts190; /* derived name */
+    u8 unknown1a8[0x60];
+    bool unknown208; /* +0x208 */
 };
 
 static_assert(offsetof(Object00481ec0, time44) == 0x44 &&
@@ -88,7 +114,9 @@ static_assert(offsetof(Object00481ec0, time44) == 0x44 &&
                   offsetof(Object00481ec0, heldTime) == 0xe4 &&
                   offsetof(Object00481ec0, record) == 0xa8 &&
                   offsetof(Object00481ec0, groups) == 0xb0 &&
-                  offsetof(Object00481ec0, mask148) == 0x148,
+                  offsetof(Object00481ec0, mask148) == 0x148 &&
+                  offsetof(Object00481ec0, dropParts190) == 0x190 &&
+                  offsetof(Object00481ec0, unknown208) == 0x208,
               "Object00481ec0");
 
 #endif

@@ -5,8 +5,6 @@
 #include "tlg_hks_gettop.h"
 #include "tlg_hks_index.h"
 
-extern Record057c9390 *D_57c9390;
-
 /* derived names: the script C function
  * "SoldierMission_GetSpellBulletEntityList" (FUN_002212a0 registers it
  * through FUN_00c89b70, 0x22345c): under the lock of the entries of the
@@ -18,7 +16,7 @@ extern Record057c9390 *D_57c9390;
  * alone, the loop is unswitched on the index). */
 int FUN_0046de30(lua_State *state) /* derived name */
 {
-    Manager004ae010 *manager = D_57c9390->unknown38->unknown900->unknown88;
+    Manager004ae010 *manager = D_57c9390->world38->soldiers900->unknown88;
     manager->entries.lock.lock();
     const int count = manager->entries.size();
     FUN_00d91880(state, count, 0);
