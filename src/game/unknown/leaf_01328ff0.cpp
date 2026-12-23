@@ -4,16 +4,15 @@
 /* derived names: FUN_01326d20 with two kinds of format reordered after the
  * packing: 0x20 copies the second byte over the fourth, 0x21 moves the
  * first word up a byte with its second byte below */
-// NONMATCHING: FUN_01326d20's residual only (the lanes' registers and the `lea rdi` placed after the four stores)
 void FUN_01328ff0(const Format01327490 *__restrict format, u32 *__restrict out, const float *in,
                   u32 swizzle)
 {
     const float lanes[8] = {0.0f, 1.0f, 0.0f, 0.0f, in[0], in[1], in[2], in[3]};
-    const float x = lanes[(swizzle >> 12) & 7];
-    const float y = lanes[(swizzle >> 15) & 7];
-    const float z = lanes[(swizzle >> 18) & 7];
-    const float w = lanes[(swizzle >> 21) & 7];
-    const float values[4] = {x, y, z, w};
+    const u32 selectX = (swizzle >> 12) & 7;
+    const u32 selectY = (swizzle >> 15) & 7;
+    const u32 selectZ = (swizzle >> 18) & 7;
+    const u32 selectW = (swizzle >> 21) & 7;
+    const float values[4] = {lanes[selectX], lanes[selectY], lanes[selectZ], lanes[selectW]};
     u32 packed[4];
     D_16c54b0[(swizzle >> 8) & 15](packed, values, format);
     out[0] = 0;

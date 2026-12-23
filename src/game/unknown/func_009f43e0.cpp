@@ -97,10 +97,11 @@ Object016b9108 *FUN_00991bf0(void *, const Name &name)
 Object016cdd18::Object016cdd18(const Name &name) : Object016b9108(name), unknown80(0) {}
 
 /* derived name: a direction moved toward another by a weight, lane by lane, w the start's: each lane is worked out whole
- * ahead of the next (0x112b030 to 0x112b056, 0x9f41d4 to 0x9f4252), the end's lane read ahead of the start's
- * (0x112bfed to 0x112c006), where the floats behind the two directions have the start's first (0x112c094 to 0x112c0e0).
- * INFERRED: Object016cdd18::Param::lerp() below is its one user, for both directions. */
-static inline Float4A lerpDirection(const Float4A &from, const Float4A &to, float weight)
+ * ahead of the next (0x112b030 to 0x112b056, 0x9f41d4 to 0x9f4252). The start is read lane by lane as it is used
+ * (0x112b01c, 0x112b048, 0x112b05a, 0x112b06c, 0x112b07e). The end is a value: INFERRED from FUN_0112ac60's second use,
+ * where the registers of the twelve lanes (0x112b997 to 0x112b9d9) are those of an end read whole ahead of its start.
+ * Object016cdd18::Param::lerp() below is its one user, for both directions. */
+static inline Float4A lerpDirection(const Float4A &from, Float4A to, float weight)
 {
     return Float4A((to.x - from.x) * weight + from.x, (to.y - from.y) * weight + from.y,
                    (to.z - from.z) * weight + from.z, from.w);

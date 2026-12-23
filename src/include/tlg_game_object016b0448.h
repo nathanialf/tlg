@@ -81,16 +81,18 @@ struct Names016b0448 { /* derived name */
     u8 unknown18[0x4];
 };
 
-class Object016b0448 /* derived name */
-{
-  public:
-    /* 0x8e45b0: the pointer at 0x581f740 set to the new object, then its
-     * settings given their first values */
-    Object016b0448();
-    virtual ~Object016b0448();
-
-    /* +0x8: given to FUN_008db510 when MSC_SetFlagGameover sets the flag */
-    Object016b02e0 *unknown8;
+/* derived names: what the "MSC_" script C functions read and write, one
+ * member of the object from +0x10 to +0x67 (the offsets are the object's).
+ * That it is a struct of its own is read from the constructor twice. The
+ * four names' zeros are one 16-byte store ahead of the array's behind them
+ * (0x8e45cb, 0x8e45d0): cleared by a constructor of their own, not by the
+ * object's, whose clear would stand behind the array's. The three fades are
+ * three stores (0x8e46e4 to 0x8e46f2), where two adjacent fields of the
+ * object itself are one (+0xc8 and +0xcc, 0x8e46c3): an address through a
+ * member struct is what keeps them apart, as in FUN_0140f890 (0x140fb15,
+ * 0x140fb1d). Where the struct ends is inferred: the names and the fades are
+ * shown, the rest lies between them or ahead of the arrays. */
+struct Settings016b0448 {    /* derived name */
     Name previousStage;      /* +0x10 */
     Name currentStage;       /* +0x14 */
     Name previousState;      /* +0x18 */
@@ -111,6 +113,19 @@ class Object016b0448 /* derived name */
     float gameSpeedFade[2];  /* +0x54: the two numbers MSC_SetGameSpeedFade stores */
     float patSpeedFade[2];   /* +0x5c: the two numbers MSC_SetPatSpeedFade stores */
     int unknown64;           /* +0x64: 5 from the constructor */
+};
+
+class Object016b0448 /* derived name */
+{
+  public:
+    /* 0x8e45b0: the pointer at 0x581f740 set to the new object, then its
+     * settings given their first values */
+    Object016b0448();
+    virtual ~Object016b0448();
+
+    /* +0x8: given to FUN_008db510 when MSC_SetFlagGameover sets the flag */
+    Object016b02e0 *unknown8;
+    Settings016b0448 settings;             /* +0x10 */
     Array01343a80<Record01373de0> records; /* +0x68 */
     Array01343a80<State0581f740> states;   /* +0x80 */
     Array01343a80<Timer0581f740> timers;   /* +0x98: MSC_CreateTime adds one */

@@ -24,7 +24,10 @@ struct SolverSide00fb8a60 { /* derived name */
  * (FUN_00fb0cf0 and FUN_00fb5780 append to the array at +0x15b8,
  * FUN_00fb9310 to this one) and the two sides */
 struct Solver00f9ab50 { /* derived name */
-    u8 unknown0[0x15e8];
+    u8 unknown0[0x15b8];
+    /* +0x15b8: the records "AddFixFootQueue" names, at most 33 (FUN_00fb5780) */
+    Array05943280<Record013dfcb0 *> fixFootRecords;
+    u8 unknown15d0[0x18];
     Array05943280<Record013dfcb0 *> records; /* +0x15e8 */
     u8 unknown1600[0x8];
     float unknown1608; /* +0x1608: a length of the limb FUN_00fa5620 solves (0xfa5c3b) */

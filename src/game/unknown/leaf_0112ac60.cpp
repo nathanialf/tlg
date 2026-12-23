@@ -101,7 +101,10 @@ inline int Command016c1640::deletePivot(lua_State *state)
  * half way between them; -1 always (0x112bbe5 goes to the false push).
  * INFERRED as a function of its own: its reader (-0x50), its object (-0x88) and its reference (-0x98) stand in the slots
  * of "AddPivot"'s. The lists are counted unsigned as in the other two: the index of the list ahead is kept as 32 bits
- * and widened without a sign (0x112b7a6, 0x112b903). */
+ * and widened without a sign (0x112b7a6, 0x112b903). A list's count is asked ahead of its place: read on every way, the
+ * two tests are one condition, which the selection takes apart again with the place first (0x112b77a, 0x112b793), the
+ * read behind it. INFERRED from the registers (0x112b760, 0x112b7a1, 0x112b7c2, 0x112b96d): they follow the weights of
+ * the filling's blocks as one condition gives them, not as two. */
 inline int Command016c1640::checkPivotSet(lua_State *state)
 {
     if (argumentCount(state) < 2)
@@ -118,7 +121,7 @@ inline int Command016c1640::checkPivotSet(lua_State *state)
                 set->pitchBorder.pushOwned(i * 36.0f + -90.0f);
         }
         for (unsigned i = 0; i < 5; ++i) {
-            if (i >= 1 && i <= 3 && set->references28[i].size() <= 1) {
+            if (set->references28[i].size() <= 1 && i >= 1 && i <= 3) {
                 set->references28[i].clearOwned();
                 for (unsigned j = 0; j < set->references28[i - 1].size(); ++j) {
                     Object016cdd18 *between = static_cast<Object016cdd18 *>(
@@ -138,10 +141,6 @@ inline int Command016c1640::checkPivotSet(lua_State *state)
  * A member for the owner it reads: the class's destructor, right ahead of it (0x112a9b0), gives the script's name
  * "BirdHead_Command" back. The arguments are counted ahead of the test of the command, as FUN_00618dc0's (row) are: the
  * command, null where there is no instance, is tested again after its null has been kept (0x112ace6 to 0x112acf7). */
-// NONMATCHING: 4,205 bytes of 4,208, 926 of 943 instructions aligned, ten of the others the thread-local reads the linker
-// relaxes. The head, "AddPivot" and "DeletePivot" are the base's to the register. Open: "CheckPivotSet", where no
-// instruction is missing or added: its registers from 0x112b760 (0xdeadc0de r12 for r15, the count's address and the new
-// pivot r14 for r12, both j r15 for r14) and the interpolation's (from 0x112b988), with the places of five loads.
 int Command016c1640::FUN_0112ac60(lua_State *state)
 {
     int result = -1; /* the values a command has pushed, -1 for a failure */

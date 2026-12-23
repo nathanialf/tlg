@@ -4,19 +4,14 @@
 /* The free count is the freed elements, the rest of the current block and
  * the free blocks' elements; the total is every block's elements; each
  * freed element is aligned and on an element boundary of a block in use. */
-// NONMATCHING: 76 of 80, the base's loop shapes: each free element's next
-// pointer read before its offset is tested, so the loop's latch is empty and
-// LoopRotate folds it into the offset test (simplifyLoopLatch) and leaves the
-// walk unrotated, one failure block (docs/NOTES.md, Round 70A). Left: the
-// active blocks' sum, whose rotated phis LoopRotate orders pointer first (the
-// count's zero copied second, the base the other way), and the totals'
-// compare branching to the walk where the base branches to the failure.
-// Round 94A (both compilers the same, 5 of 80 by position, four lines by
-// alignment): the zero of the free count and of the active sum is copied
-// twice (the guard's block and the rotated loop's preheader; the base's one
-// zero serves both phis), and the walk's next-pointer load stays in the offset
-// test's block where the base keeps it in a latch block of its own, entered by
-// `jmp` from the totals' compare.
+// NONMATCHING: 79 instructions of 80, 230 bytes of 243 (round 2130X). Three places differ:
+// - 0x188c3: the base zeroes the free count once, here again after the first loop's guard;
+// - 0x18926: the base zeroes the active blocks' sum before it copies the list's head, here after;
+// - 0x18957: the base loads the next free element in a block of its own, entered when the offset
+//   test passes (0x189ae), and enters the walk by a jump over it (0x18955) to the element's test;
+//   here the load stands ahead of the offset test, which leaves the walk's test at its head but
+//   is not the base's order.
+// Open: which form leaves the walk unrotated with the load after the test.
 bool FreeList::FUN_000188c0() const
 {
     u64 numFree = 0;

@@ -23,13 +23,7 @@ static Object016b0448 *D_581f740;
 extern Name D_581f748; /* defined with the static initializer, below */
 
 /* FUN_008e45b0 (called by FUN_008d19c0): the object made the one the
- * pointer at 0x581f740 holds, then its settings given their first values.
- * NONMATCHING: 142/154, 708 bytes as the base. (a) The four names' zero is
- * stored after the first array's (`vmovups [rbx+0x68]` before `[rbx+0x10]`):
- * MemCpyOpt merges the names' four stores into a memset placed where its scan
- * stops, past the array constructor's own memset (MemCpyOptimizer.cpp,
- * tryMergingIntoMemset, IRBuilder at BI). (b) fadeIn and fadeOut are stored
- * as one 64-bit constant where the base stores the three fades apart. */
+ * pointer at 0x581f740 holds, then its settings given their first values. */
 Object016b0448::Object016b0448()
 {
     D_581f740 = this;
@@ -37,28 +31,28 @@ Object016b0448::Object016b0448()
     callTop = 0;
     callArguments = 0;
     unknownd0 = 0;
-    gameDelta = 0.0f;
-    gameSpeedFade[0] = 0.0f;
-    gameSpeedFade[1] = 0.0f;
-    patSpeedFade[0] = 0.0f;
-    patSpeedFade[1] = 0.0f;
-    fadeIn = 3.0f;
-    fadeOut = 1.5f;
-    fadeStay = 0.2f;
-    previousStage = D_581f748;
-    currentStage = D_581f748;
-    previousState = D_581f748;
-    currentState = D_581f748;
-    contEnable = 1;
-    unknown24 = 0;
-    needStageChangeProc = 0;
-    flagGameover = 0;
-    stepRestart = 0;
-    unknown34 = -1;
-    unknown38 = -1;
-    skipMS = 0;
-    propsMode = 0;
-    unknown64 = 5;
+    settings.gameDelta = 0.0f;
+    settings.gameSpeedFade[0] = 0.0f;
+    settings.gameSpeedFade[1] = 0.0f;
+    settings.patSpeedFade[0] = 0.0f;
+    settings.patSpeedFade[1] = 0.0f;
+    settings.fadeIn = 3.0f;
+    settings.fadeOut = 1.5f;
+    settings.fadeStay = 0.2f;
+    settings.previousStage = D_581f748;
+    settings.currentStage = D_581f748;
+    settings.previousState = D_581f748;
+    settings.currentState = D_581f748;
+    settings.contEnable = 1;
+    settings.unknown24 = 0;
+    settings.needStageChangeProc = 0;
+    settings.flagGameover = 0;
+    settings.stepRestart = 0;
+    settings.unknown34 = -1;
+    settings.unknown38 = -1;
+    settings.skipMS = 0;
+    settings.propsMode = 0;
+    settings.unknown64 = 5;
     unknownd4 = 1;
 }
 
@@ -81,7 +75,7 @@ int FUN_008e52d0(lua_State *state) /* derived name */
         char message[128];
         sprintf(message, "%s needs %d parameters", "MSC_SetFadeIn", 1);
     }
-    D_581f740->fadeIn = toNumber(state, 1);
+    D_581f740->settings.fadeIn = toNumber(state, 1);
     return 0;
 }
 
@@ -98,7 +92,7 @@ int FUN_008e5370(lua_State *state) /* derived name */
         sprintf(message, "%s needs %d parameters", "MSC_GetFadeIn", 0);
     }
     HksObject *top = state->top;
-    top->value.number = D_581f740->fadeIn;
+    top->value.number = D_581f740->settings.fadeIn;
     top->type = 3;
     state->top = top + 1;
     return 1;
@@ -116,7 +110,7 @@ int FUN_008e5400(lua_State *state) /* derived name */
         char message[128];
         sprintf(message, "%s needs %d parameters", "MSC_SetFadeOut", 1);
     }
-    D_581f740->fadeOut = toNumber(state, 1);
+    D_581f740->settings.fadeOut = toNumber(state, 1);
     return 0;
 }
 
@@ -133,7 +127,7 @@ int FUN_008e54a0(lua_State *state) /* derived name */
         sprintf(message, "%s needs %d parameters", "MSC_GetFadeOut", 0);
     }
     HksObject *top = state->top;
-    top->value.number = D_581f740->fadeOut;
+    top->value.number = D_581f740->settings.fadeOut;
     top->type = 3;
     state->top = top + 1;
     return 1;
@@ -151,7 +145,7 @@ int FUN_008e5530(lua_State *state) /* derived name */
         char message[128];
         sprintf(message, "%s needs %d parameters", "MSC_SetFadeStay", 1);
     }
-    D_581f740->fadeStay = toNumber(state, 1);
+    D_581f740->settings.fadeStay = toNumber(state, 1);
     return 0;
 }
 
@@ -168,7 +162,7 @@ int FUN_008e55d0(lua_State *state) /* derived name */
         sprintf(message, "%s needs %d parameters", "MSC_GetFadeStay", 0);
     }
     HksObject *top = state->top;
-    top->value.number = D_581f740->fadeStay;
+    top->value.number = D_581f740->settings.fadeStay;
     top->type = 3;
     state->top = top + 1;
     return 1;
@@ -195,7 +189,7 @@ int FUN_008e5660(lua_State *state) /* derived name */
         if (type == 1)
             enable = value->value.boolean != 0;
     }
-    D_581f740->contEnable = enable;
+    D_581f740->settings.contEnable = enable;
     return 0;
 }
 
@@ -211,7 +205,7 @@ int FUN_008e5710(lua_State *state) /* derived name */
         char message[128];
         sprintf(message, "%s needs %d parameters", "MSC_GetContEnable", 0);
     }
-    pushBoolean(state, D_581f740->contEnable != 0);
+    pushBoolean(state, D_581f740->settings.contEnable != 0);
     return 1;
 }
 
@@ -238,8 +232,8 @@ int FUN_008e57b0(lua_State *state) /* derived name */
         char message[128];
         sprintf(message, "%s needs %d parameters", "MSC_SetCurrentStage", 1);
     }
-    D_581f740->previousStage = D_581f740->currentStage;
-    D_581f740->currentStage = argumentName(state, 1);
+    D_581f740->settings.previousStage = D_581f740->settings.currentStage;
+    D_581f740->settings.currentStage = argumentName(state, 1);
     return 0;
 }
 
@@ -261,8 +255,8 @@ int FUN_008e5930(lua_State *state) /* derived name */
         char message[128];
         sprintf(message, "%s needs %d parameters", "MSC_SetCurrentState", 1);
     }
-    D_581f740->previousState = D_581f740->currentState;
-    D_581f740->currentState = argumentName(state, 1);
+    D_581f740->settings.previousState = D_581f740->settings.currentState;
+    D_581f740->settings.currentState = argumentName(state, 1);
     return 0;
 }
 
@@ -279,7 +273,7 @@ int FUN_008e5ab0(lua_State *state) /* derived name */
         char message[128];
         sprintf(message, "%s needs %d parameters", "MSC_GetCurrentStage", 0);
     }
-    pushString(state, D_17ac870[D_581f740->currentStage.index].string0);
+    pushString(state, D_17ac870[D_581f740->settings.currentStage.index].string0);
     return 1;
 }
 
@@ -296,7 +290,7 @@ int FUN_008e5b70(lua_State *state) /* derived name */
         char message[128];
         sprintf(message, "%s needs %d parameters", "MSC_GetCurrentState", 0);
     }
-    pushString(state, D_17ac870[D_581f740->currentState.index].string0);
+    pushString(state, D_17ac870[D_581f740->settings.currentState.index].string0);
     return 1;
 }
 
@@ -313,7 +307,7 @@ int FUN_008e5c30(lua_State *state) /* derived name */
         char message[128];
         sprintf(message, "%s needs %d parameters", "MSC_GetPreviousStage", 0);
     }
-    pushString(state, D_17ac870[D_581f740->previousStage.index].string0);
+    pushString(state, D_17ac870[D_581f740->settings.previousStage.index].string0);
     return 1;
 }
 
@@ -330,7 +324,7 @@ int FUN_008e5cf0(lua_State *state) /* derived name */
         char message[128];
         sprintf(message, "%s needs %d parameters", "MSC_GetPreviousState", 0);
     }
-    pushString(state, D_17ac870[D_581f740->previousState.index].string0);
+    pushString(state, D_17ac870[D_581f740->settings.previousState.index].string0);
     return 1;
 }
 
@@ -355,7 +349,7 @@ int FUN_008e5db0(lua_State *state) /* derived name */
         if (type == 1)
             mode = value->value.boolean != 0;
     }
-    D_581f740->propsMode = mode;
+    D_581f740->settings.propsMode = mode;
     return 0;
 }
 
@@ -371,7 +365,7 @@ int FUN_008e5e60(lua_State *state) /* derived name */
         char message[128];
         sprintf(message, "%s needs %d parameters", "MSC_GetPropsMode", 0);
     }
-    pushBoolean(state, D_581f740->propsMode != 0);
+    pushBoolean(state, D_581f740->settings.propsMode != 0);
     return 1;
 }
 
@@ -388,7 +382,7 @@ int FUN_008e5f00(lua_State *state) /* derived name */
         char message[128];
         sprintf(message, "%s needs %d parameters", "MSC_SetSkipMS", 1);
     }
-    D_581f740->skipMS = toNumber(state, 1);
+    D_581f740->settings.skipMS = toNumber(state, 1);
     return 0;
 }
 
@@ -424,7 +418,7 @@ int FUN_008e6030(lua_State *state) /* derived name */
         sprintf(message, "%s needs %d parameters", "MSC_GetGameDelta", 0);
     }
     HksObject *top = state->top;
-    top->value.number = D_581f740->gameDelta;
+    top->value.number = D_581f740->settings.gameDelta;
     top->type = 3;
     state->top = top + 1;
     return 1;
@@ -443,8 +437,8 @@ int FUN_008e60c0(lua_State *state) /* derived name */
         char message[128];
         sprintf(message, "%s needs %d parameters", "MSC_SetGameSpeedFade", 2);
     }
-    D_581f740->gameSpeedFade[0] = toNumber(state, 1);
-    D_581f740->gameSpeedFade[1] = toNumber(state, 2);
+    D_581f740->settings.gameSpeedFade[0] = toNumber(state, 1);
+    D_581f740->settings.gameSpeedFade[1] = toNumber(state, 2);
     return 0;
 }
 
@@ -461,8 +455,8 @@ int FUN_008e6190(lua_State *state) /* derived name */
         char message[128];
         sprintf(message, "%s needs %d parameters", "MSC_SetPatSpeedFade", 2);
     }
-    D_581f740->patSpeedFade[0] = toNumber(state, 1);
-    D_581f740->patSpeedFade[1] = toNumber(state, 2);
+    D_581f740->settings.patSpeedFade[0] = toNumber(state, 1);
+    D_581f740->settings.patSpeedFade[1] = toNumber(state, 2);
     return 0;
 }
 
@@ -479,7 +473,7 @@ int FUN_008e6260(lua_State *state) /* derived name */
         char message[128];
         sprintf(message, "%s needs %d parameters", "MSC_SetStepRestart", 1);
     }
-    D_581f740->stepRestart = toNumber(state, 1);
+    D_581f740->settings.stepRestart = toNumber(state, 1);
     return 0;
 }
 
@@ -495,7 +489,7 @@ int FUN_008e6300(lua_State *state) /* derived name */
         char message[128];
         sprintf(message, "%s needs %d parameters", "MSC_GetStepRestart", 0);
     }
-    pushNumber(state, D_581f740->stepRestart);
+    pushNumber(state, D_581f740->settings.stepRestart);
     return 1;
 }
 
@@ -523,7 +517,7 @@ int FUN_008e63a0(lua_State *state) /* derived name */
         if (type == 1)
             gameover = value->value.boolean != 0;
     }
-    D_581f740->flagGameover = gameover;
+    D_581f740->settings.flagGameover = gameover;
     if (gameover)
         FUN_008db510(D_581f740->unknown8);
     return 0;
@@ -541,7 +535,7 @@ int FUN_008e6480(lua_State *state) /* derived name */
         char message[128];
         sprintf(message, "%s needs %d parameters", "MSC_GetFlagGameover", 0);
     }
-    pushBoolean(state, D_581f740->flagGameover != 0);
+    pushBoolean(state, D_581f740->settings.flagGameover != 0);
     return 1;
 }
 
@@ -567,9 +561,9 @@ int FUN_008e6800(lua_State *state) /* derived name */
             start = value->value.boolean != 0;
     }
     if (start)
-        D_581f740->unknown34 = 10;
+        D_581f740->settings.unknown34 = 10;
     else
-        D_581f740->unknown38 = 10;
+        D_581f740->settings.unknown38 = 10;
     return 0;
 }
 
@@ -699,7 +693,7 @@ int FUN_008e7980(lua_State *state) /* derived name */
             State0581f740 &entry = D_581f740->states.at(i);
             entry.unknown28 = 1;
             entry.unknownc = 0;
-            D_581f740->unknown24 = 1;
+            D_581f740->settings.unknown24 = 1;
             break;
         }
     }
@@ -729,7 +723,7 @@ int FUN_008e7ca0(lua_State *state) /* derived name */
         State0581f740 &entry = object->states.at(i);
         if (entry.unknown14 == first && entry.name == second) {
             entry.unknown28 = 1;
-            object->unknown24 = 1;
+            object->settings.unknown24 = 1;
             break;
         }
     }
@@ -800,7 +794,7 @@ int FUN_008e8080(lua_State *state) /* derived name */
         if (type == 1)
             need = value->value.boolean != 0;
     }
-    D_581f740->needStageChangeProc = need;
+    D_581f740->settings.needStageChangeProc = need;
     return 0;
 }
 
@@ -817,7 +811,7 @@ int FUN_008e8130(lua_State *state) /* derived name */
         char message[128];
         sprintf(message, "%s needs %d parameters", "MSC_GetNeedStageChangeProc", 0);
     }
-    pushBoolean(state, D_581f740->needStageChangeProc != 0);
+    pushBoolean(state, D_581f740->settings.needStageChangeProc != 0);
     return 1;
 }
 
@@ -1086,9 +1080,9 @@ int FUN_008e6520(lua_State *state) /* derived name */
             stop = value->value.boolean != 0;
     }
     if (stop)
-        D_581f740->unknown34 = -1;
+        D_581f740->settings.unknown34 = -1;
     else
-        D_581f740->unknown38 = -1;
+        D_581f740->settings.unknown38 = -1;
     Object016b0448 *object = D_581f740;
     D_5938c40->functions->mutex.lock();
     lua_State *script = D_5938c40->functions->state();

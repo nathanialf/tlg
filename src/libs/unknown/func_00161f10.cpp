@@ -1,13 +1,21 @@
 /* src/libs/unknown/: library-region functions (below 0x1a3e00; docs/TARGETS.md) matched before their library is known. */
 #include "tlg_lib_unknown.h"
 
-// NONMATCHING: 144 of 148, size equal: in each of the two posts the base
-// takes the event's address (`lea rsi, [rbp-0x70]`) right after the header's
-// first store, here after its second: the pre-RA list-ilp scheduler (a78/
-// llvm33dbg llc, -debug-only=pre-RA-sched) has the LEA (height 3) and the
-// MOV8mi of the header's byte at +2 (height 19) available at GR64 7/12 and
-// takes the LEA first bottom-up (ilp_ls_rr_sort's register pressure rule:
-// the LEA ends a live range); NOTES "Round 78A".
+/* Posts what the solver found of a body pair's contact to the world's event
+ * dispatcher (both posts of 0x161cc0). derived name. */
+static void postContactImpulses(CommandOwner00171180 *context, /* derived name */
+                                const SolverCallbackInput001623a0 *input, u8 typeA, u32 idA,
+                                u8 typeB, u32 idB, u8 status, const Vec4 *contactImpulses,
+                                float frictionFactor)
+{
+    BodyPairEvent00161f10 event(typeA, idA, typeB, idB);
+    event.record = input->record;
+    event.status = status;
+    event.frictionFactor = frictionFactor;
+    event.impulses = *contactImpulses;
+    context->dispatcher->exec(event);
+}
+
 void Modifier16a4fa0::FUN_00161cc0(CommandOwner00171180 *context,
                                    const SolverCallbackInput001623a0 *input,
                                    const Vec4 *contactImpulses, float frictionFactor) const
@@ -46,22 +54,14 @@ void Modifier16a4fa0::FUN_00161cc0(CommandOwner00171180 *context,
             break;
         }
         const hknpBody *bodies = context->bodyView->bodies;
-        BodyPairEvent00161f10 event(bodies[bodyIdA].byte7f, bodies[bodyIdA].id,
-                                    bodies[bodyIdB].byte7f, bodies[bodyIdB].id);
-        event.record = input->record;
-        event.status = u8(change);
-        event.frictionFactor = frictionFactor;
-        event.impulses = *contactImpulses;
-        context->dispatcher->exec(event);
+        postContactImpulses(context, input, bodies[bodyIdA].byte7f, bodies[bodyIdA].id,
+                            bodies[bodyIdB].byte7f, bodies[bodyIdB].id, u8(change), contactImpulses,
+                            frictionFactor);
     } else if (pushing) {
         const hknpBody *bodies = context->bodyView->bodies;
-        BodyPairEvent00161f10 event(bodies[bodyIdA].byte7f, bodies[bodyIdA].id,
-                                    bodies[bodyIdB].byte7f, bodies[bodyIdB].id);
-        event.record = input->record;
-        event.status = 4;
-        event.frictionFactor = frictionFactor;
-        event.impulses = *contactImpulses;
-        context->dispatcher->exec(event);
+        postContactImpulses(context, input, bodies[bodyIdA].byte7f, bodies[bodyIdA].id,
+                            bodies[bodyIdB].byte7f, bodies[bodyIdB].id, 4, contactImpulses,
+                            frictionFactor);
     }
 }
 

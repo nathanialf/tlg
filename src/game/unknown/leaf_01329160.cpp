@@ -6,8 +6,8 @@
  * unpacked with the conversion the swizzle's bits 8 to 11 select, and four
  * floats chosen by the swizzle (three bits each from bit 12: 0 to 3 the
  * constants 0, 1, 0, 0, 4 to 7 the unpacked values) */
-// NONMATCHING: FUN_013282e0's residual (the selection after the call scheduled otherwise)
-void FUN_01329160(const Format01327490 *__restrict format, float *out, const u32 *in, u32 swizzle)
+void FUN_01329160(const Format01327490 *__restrict format, float *__restrict out, const u32 *in,
+                  u32 swizzle)
 {
     float lanes[8];
     u32 packed[4];
@@ -25,12 +25,12 @@ void FUN_01329160(const Format01327490 *__restrict format, float *out, const u32
     lanes[5] = values[1];
     lanes[6] = values[2];
     lanes[7] = values[3];
-    const float x = lanes[(swizzle >> 12) & 7];
-    const float y = lanes[(swizzle >> 15) & 7];
-    const float z = lanes[(swizzle >> 18) & 7];
-    const float w = lanes[(swizzle >> 21) & 7];
-    out[0] = x;
-    out[1] = y;
-    out[2] = z;
-    out[3] = w;
+    const u32 selectX = (swizzle >> 12) & 7;
+    const u32 selectY = (swizzle >> 15) & 7;
+    const u32 selectZ = (swizzle >> 18) & 7;
+    const u32 selectW = (swizzle >> 21) & 7;
+    out[0] = lanes[selectX];
+    out[1] = lanes[selectY];
+    out[2] = lanes[selectZ];
+    out[3] = lanes[selectW];
 }

@@ -169,7 +169,7 @@ static inline Object016b9108 *copyOf(Object016b9108 *source)
  * anew; the pivot set asked for is taken (the one at +0x2e8 once, else the one at +0x2e0, else the first), and the set
  * at +0x2d8, a copy of it when there is none, moves towards it by pivotSetInterp. */
 // In this file for the vector constants it reads (0x5ad3520 to 0x5ad3580: 0x112c6ed, 0x112c754, 0x112c7ab, 0x112c830).
-// NONMATCHING: 5,672 bytes of 29,922, 660 of 5,346 instructions aligned: the first parts alone, 0x112bcd0 to 0x112cced
+// NONMATCHING: 5,656 bytes of 29,922, 664 of 5,346 instructions aligned: the first parts alone, 0x112bcd0 to 0x112cced
 // (4,125 bytes) but for the two products kept at 0x112cbde and 0x112cbe6; the rest is not written. Open in them: the
 // loop over the pivots' lists is unrolled by five here and stands in the base (its inner body 0x112bfe1 to 0x112c13a),
 // the order of the interpolation's loads (0x112bfed), and the way of a released object, which joins the flag's one test
