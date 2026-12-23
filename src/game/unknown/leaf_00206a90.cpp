@@ -6,7 +6,7 @@
 
 /* derived names: a rotation of the given degrees about an axis as a
  * quaternion: the axis normalised by the estimated reciprocal square root
- * refined once (left zero when shorter than 1e-5, as func_00fa5620.cpp's
+ * refined once (left zero when shorter than 1e-5, as func_00fba4b0.cpp's
  * normal), times the sine of half the angle (pi / 360 a degree), the cosine
  * in w. */
 static const float EPSILON = 1e-5f; /* derived name */

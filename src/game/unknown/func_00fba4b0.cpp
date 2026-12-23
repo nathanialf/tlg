@@ -2,17 +2,23 @@
 #include "tlg_game_array.h"
 #include "tlg_game_ease01401530.h"
 #include "tlg_game_fade013d2490.h"
+#include "tlg_game_fade013e7030.h"
 #include "tlg_game_frame.h"
 #include "tlg_game_frames00f3bf40.h"
 #include "tlg_game_joint013eb0a0.h"
 #include "tlg_game_record00f51f20.h"
 #include "tlg_game_record00f52000.h"
+#include "tlg_game_mover0059d4e0.h"
+#include "tlg_game_object00faa6c0.h"
 #include "tlg_game_object016d3ef8.h"
 #include "tlg_game_object016ca608.h"
 #include "tlg_game_object016ca768.h"
 #include "tlg_game_object016bfea0.h"
 #include "tlg_game_plane00fbb4b0.h"
 #include "tlg_game_name.h"
+#include "tlg_game_pair013e3840.h"
+#include "tlg_game_pose0102fae0.h"
+#include "tlg_game_reach013df660.h"
 #include "tlg_game_rotation.h"
 #include "tlg_game_vector.h"
 #include "tlg_game_array01343a80.h"
@@ -22,6 +28,8 @@
 #include "tlg_game_record00fbd1d0.h"
 #include "tlg_game_axis01353470.h"
 #include "tlg_game_unit_x.h"
+#include "tlg_libc.h"
+#include <functional>
 
 /* derived names: FUN_00fba4b0 is this file's static initializer. It builds
  * the vector constants of tlg_game_vector.h into the file's own copies
@@ -185,6 +193,162 @@ static inline FadeTargetEntry013d2490 &joint(Object016d3ef8 *fade, const int &i)
         entry.unknown90 = 1;
     }
     return entry;
+}
+
+/* derived: the joints of a record, one per record of the input */
+extern const int D_1557d40[2]; /* the joint its place is held in */
+extern const int D_1557d48[2]; /* the joint its turn is taken from */
+extern const int D_1557d50[2]; /* the limb's root */
+extern const int D_1557d58[2]; /* the limb's end */
+
+/* derived name: a value moved toward a target (leaf_00fbcff0.cpp) */
+void FUN_00fbcff0(float *value, float target, float speed, float step);
+
+/* derived name: where the pose of a target's joint stands. FUN_00fa6c50 makes
+ * the same call (0xfa6cd4), its local over in the same way before the next
+ * takes its place (rbp-0x80 at 0xfa6cb1 and 0xfa6e48; 0xfa567b and 0xfa5815
+ * in FUN_00fa5620) */
+static inline Float4 posePosition(const StepContext00fb5c50 *context, int joint) /* derived name */
+{
+    const int pose = context->target288->unknown28[joint];
+    FadeSkeleton013ce2d0 &skeleton = context->model280->skeleton;
+    Float4A position(0.0f, 0.0f, 0.0f, 0.0f);
+    FUN_013ce2d0(&skeleton, &position, pose, skeleton.poses);
+    return Float4(position);
+}
+
+/* derived name: a rotation taken part of the way to a blend's target */
+static inline Float4A blended(const Blend0147b1d0 &blend,
+                              const Float4A &rotation) /* derived name */
+{
+    Float4A result;
+    FUN_013df3c0(&result, &blend, &rotation);
+    return result;
+}
+
+/* derived name: how far one point is from another */
+static inline float distance(const Float4A &a, const Float4A &b) /* derived name */
+{
+    const float x = a.x - b.x;
+    const float y = a.y - b.y;
+    const float z = a.z - b.z;
+    return sqrtf(x * x + y * y + z * z);
+}
+
+/* derived names: one plane appended for a record of the input: its limb (a
+ * root, joint 3 and an end) solved to reach the record's point, the middle
+ * held off the plane of the three; how far the solved limb turns joint 2,
+ * as a weight on one of the context's two limits, eased into the object's
+ * float; the identity turned toward that turn by the float. The lambda is
+ * the implementation of the vtable at 0x16c0130 (the `lea` at 0xfa5d45),
+ * made on the heap (0xfa5cfc) with three points by reference (0xfa5d5a to
+ * 0xfa5d62): its slot 2 (0xfbdbd0) gives the root's place moved along the
+ * normal of the plane of the three */
+// NONMATCHING: 726 of 826 instructions aligned. With the function object assigned from the
+// callable at once (0xfa5d0f; <functional> has no such assignment yet) the frame is the
+// base's, 0x2a0 bytes and every slot from 0xb0 to 0x280 at its place. Left: the entry's load
+// order (0xfa5670), &self->model held as a value from 0xfa595d on, registers and spills;
+// slot 2: the order of the additions of the squared length
+void FUN_00fa5620(Object00fa5620 *self, StepContext00fb5c50 *context,
+                  Array01343a80<Plane00fbb4b0> *planes, int index) /* derived name */
+{
+    const StepRecord00fb5c50 &record = context->input->records[index];
+    const Float4 position = posePosition(context, D_5acef60[index].unknown8);
+    Float4 point((record.point.x - position.x) * record.value + position.x,
+                 (record.point.y - position.y) * record.value + position.y,
+                 (record.point.z - position.z) * record.value + position.z, position.w);
+    if (record.isPlaced) {
+        const FadeTargetEntry013d2490 *entries = self->owner->target->entries;
+        const Float4A held(entries[D_1557d40[index]].unknown70.unknown0);
+        const Float4A rotation =
+            blended(record, Float4A(entries[D_1557d48[index]].unknown70.unknown10.xyzw));
+        const Float4A moved =
+            turned(rotation, Float4(held.x + record.place.x, held.y + record.place.y,
+                                    held.z + record.place.z, held.w));
+        point.x -= moved.x;
+        point.y -= moved.y;
+        point.z -= moved.z;
+    }
+    const Frame016c1128 &upper = joint(self, D_1557d50[index]).unknown50;
+    const Frame016c1128 &root = joint(self, 3).unknown50;
+    const Frame016c1128 &end = joint(self, D_1557d58[index]).unknown50;
+    Reach013df660 reach;
+    const Float4A target(point);
+    const float upperLength = distance(root.unknown0, upper.unknown0);
+    const float lowerLength = self->ownModel()->solver->unknown1608;
+    const float length = lowerLength + upperLength;
+    float reached = distance(root.unknown0, target);
+    if (length - reached < 0.0005f)
+        reached = length - 0.0005f;
+    reach.lengths = Float4A(upperLength, lowerLength, reached, 0.0f);
+    reach.target = target;
+    reach.root = root;
+    reach.end = end;
+    const Float4A &first = upper.unknown0;
+    const Float4A &second = root.unknown0;
+    reach.move = [&first, &second, &target](const Reach013df660 &solved, const Float4A &) {
+        const float ux = target.x - first.x;
+        const float uy = target.y - first.y;
+        const float uz = target.z - first.z;
+        const float vx = second.x - first.x;
+        const float vy = second.y - first.y;
+        const float vz = second.z - first.z;
+        const float nx = uy * vz - uz * vy;
+        const float ny = uz * vx - ux * vz;
+        const float nz = ux * vy - uy * vx;
+        const float lengthSquared = nx * nx + ny * ny + nz * nz;
+        float scale = 0.0f;
+        if (lengthSquared - VECTOR_EPSILON_SQ_VALUE > 0.0f)
+            scale = 1.0f / sqrtf(lengthSquared);
+        const Float4A &from = solved.root.unknown0;
+        return Float4A(nx * scale + from.x, ny * scale + from.y, nz * scale + from.z, from.w);
+    };
+    reach.axis = oppositeZ();
+    Turns013df660 turns;
+    turns.root = VECTOR_W.floats();
+    turns.middle = VECTOR_W.floats();
+    reach.skeleton = self->model ? &self->model->skeleton : 0;
+    FUN_013df660(&turns, &reach);
+    axisX(turns.root);
+    axisX(turns.middle);
+    Plane00fbb4b0 plane;
+    const float x = first.x - second.x;
+    const float y = first.y - second.y;
+    const float z = first.z - second.z;
+    const float lengthSquared = x * x + y * y + z * z;
+    float scale = 0.0f;
+    if (lengthSquared - VECTOR_EPSILON_SQ_VALUE > 0.0f)
+        scale = 1.0f / sqrtf(lengthSquared);
+    const Float4A direction(scale * x, scale * y, scale * z, first.w);
+    const Float4A axis = axisX(turns.root);
+    Float4A before;
+    before = product(conjugate(joint(self, 2).unknown50.unknown10.xyzw), root.unknown10.xyzw);
+    Float4A after;
+    after = product(product(conjugate(joint(self, 2).unknown50.unknown10.xyzw),
+                            Object0020d4b0(direction, axis).rotation),
+                    root.unknown10.xyzw);
+    const Float4A difference = product(conjugate(before), after);
+    const float size = fabsf(dot4(Vector4(difference).v, VECTOR_W.v));
+    const float weight = fade013e7030::easeOutSine(
+        (fade013e7030::clamp(size, 0.05f, 0.3f) - 0.05f) / (0.3f - 0.05f));
+    const Float4A afterAxis = axisX(after);
+    const Float4A beforeAxis = axisX(before);
+    const float limit = afterAxis.x * beforeAxis.y - afterAxis.y * beforeAxis.x < 0.0f
+                            ? context->unknown738
+                            : context->unknown700;
+    float amount = 1.0f;
+    if (context->holder8d8) {
+        const StepTarget00fb5c50 *target = context->holder8d8->target();
+        if (target)
+            amount = *context->faded(&target->unknown21c);
+    }
+    FadeSkeleton013ce2d0 &skeleton = self->model->skeleton;
+    const float step = skeleton.layers->elementOrOwn(&skeleton.layerId)->step;
+    FUN_00fbcff0(&self->unknown70, limit * weight * amount, 6.0f, step);
+    plane.plane = slerp(Float4A(VECTOR_W), difference, self->unknown70);
+    plane.unknown14 = self->unknown70;
+    plane.unknown10 = self->ownModel()->unknown2d0[3];
+    planes->push(plane);
 }
 
 /* derived name: the point less the origin, the point's w kept: the point

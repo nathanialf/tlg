@@ -3,17 +3,19 @@
 
 #include "tlg_types.h"
 #include "tlg_libc.h"
+#include "tlg_game_array01343a80.h"
+#include "tlg_game_blend0147b1d0.h"
+#include "tlg_game_fade013d2490.h"
 #include "tlg_game_node.h"
+#include "tlg_game_plane00fbb4b0.h"
 
 /* The step of a state object, slot 7 of four vtables (0x16ca660,
  * 0x16ca6b8, 0x16ca710, 0x16caaf0: FUN_00fb5c50, FUN_00fb5cf0, FUN_00fb5d90,
  * FUN_01246fd0), and what it reads: the context's input holds two records
- * of 0x140 bytes, each with a count at +0x10 and a value at +0x90. The
+ * of 0x140 bytes, each a blend (FUN_00fa5620 hands the record itself to
+ * FUN_013df3c0, 0xfa57cf) with a count at +0x10 and a value at +0x90. The
  * classes are not traced beyond these members. derived names. */
-struct StepRecord00fb5c50 {
-    u8 unknown0[0x10];
-    int count; /* +0x10 */
-    u8 unknown14[0x7c];
+struct StepRecord00fb5c50 : Blend0147b1d0 {
     float value; /* +0x90 */
     u8 unknown94[0xac];
 };
@@ -33,6 +35,8 @@ class StepTarget00fb5c50 : public Object016b9108
     float unknown1c4; /* +0x1c4 */
     u8 unknown1c8[0x4];
     float unknown1cc; /* +0x1cc */
+    u8 unknown1d0[0x4c];
+    float unknown21c; /* +0x21c (FUN_00fa5620, 0xfa63e3) */
 };
 
 /* the holder of the target. derived name */
@@ -81,7 +85,20 @@ struct StepContext00fb5c50 {
     StepTable00fb5c50 *table68; /* +0x68 */
     u8 unknown70[0x200];
     float time270; /* +0x270: the fade's time, from 0 to 1 */
-    u8 unknown274[0x634];
+    u8 unknown274[0xc];
+    /* +0x280, +0x288: the model whose skeleton gives the pose of a joint and the
+     * joints' indices in it (FUN_00fa5620, 0xfa5669 to 0xfa56a7) */
+    FadeModelBase013d4610 *model280;
+    FadeTarget013d2490 *target288;
+    u8 unknown290[0x700 - 0x290];
+    float unknown700; /* +0x700 */
+    u8 unknown704[0x738 - 0x704];
+    float unknown738; /* +0x738 */
+    u8 unknown73c[0x818 - 0x73c];
+    /* +0x818, +0x830: one array per record of the input (FUN_00fa67e0,
+     * FUN_00fa6a10) */
+    Array01343a80<Plane00fbb4b0> planes[2];
+    u8 unknown848[0x60];
     void *sides8a8[2]; /* +0x8a8: one per side, tested only (0xfb8b50) */
     u8 unknown8b8[0x20];
     StepHolder00fb5c50 *holder8d8; /* +0x8d8 */

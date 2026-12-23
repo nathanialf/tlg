@@ -284,22 +284,28 @@ static inline float absolute(float x)
     return x > 0.0f ? x : -x;
 }
 
-/* derived name: the product of two rotations' lanes, w the last */
-template <class R> static inline Float4A rotationProduct(const R &a, const Float4A &b)
+/* derived name: the product of two rotations, the terms in the order of
+ * FUN_013cf1d0's lanes */
+static inline Float4A rotationProduct(const Float4A &a, const Float4A &b)
 {
-    return Float4A(a.w * b.x + a.x * b.w + a.y * b.z - a.z * b.y,
-                   a.w * b.y - a.x * b.z + a.y * b.w + a.z * b.x,
-                   a.w * b.z + a.x * b.y - a.y * b.x + a.z * b.w,
+    return Float4A(a.x * b.w + a.w * b.x - a.z * b.y + a.y * b.z,
+                   a.y * b.w + a.z * b.x + a.w * b.y - a.x * b.z,
+                   a.z * b.w - a.y * b.x + a.x * b.y + a.w * b.z,
                    a.w * b.w - a.x * b.x - a.y * b.y - a.z * b.z);
 }
 
-/* derived name: a vector turned by a rotation, the rotation's product with
- * it and with the conjugate, the last lane worked out too (0xa0e2bd to
- * 0xa0e3a5; 0xa0e593 to 0xa0e70b) */
-template <class R> static inline Float4A rotated(const R &rotation, float x, float y, float z)
+/* derived name: a vector turned by a rotation: the rotation times the
+ * vector, its four lanes written out (0xa0e2bd to 0xa0e32d, 0xa0e5a7 to
+ * 0xa0e629: the same sums at both), then times the conjugate, the last lane
+ * worked out too. The rotation is a copy: its lanes are read in turn before
+ * the first product */
+template <class R> static inline Float4A rotated(R rotation, float x, float y, float z)
 {
-    return rotationProduct(rotationProduct(rotation, Float4A(x, y, z, 0.0f)),
-                           Float4A(-rotation.x, -rotation.y, -rotation.z, rotation.w));
+    const Float4A turned(rotation.w * x - rotation.z * y + rotation.y * z,
+                         rotation.z * x - rotation.x * z + rotation.w * y,
+                         rotation.x * y - rotation.y * x + rotation.w * z,
+                         -(rotation.x * x) - rotation.y * y - rotation.z * z);
+    return rotationProduct(turned, Float4A(-rotation.x, -rotation.y, -rotation.z, rotation.w));
 }
 
 /* derived name: the cosine of an angle in degrees held against a cone's
@@ -389,8 +395,9 @@ static inline float fieldStrength(const Element00a02680 &field, const Float4A &p
 
 /* derived name: the direction away from a field's centre held in the cone
  * between its two angles about the field's own direction (0xa0db2f to
- * 0xa0e3b5): turned to the nearer edge where it lies outside */
-static inline Float4 coneDirection(const Element00a02680 &field, const Float4A &position)
+ * 0xa0e3b5): turned to the nearer edge where it lies outside. The position
+ * is a copy, read before anything else (0xa0db49 to 0xa0db6e) */
+static inline Float4 coneDirection(const Element00a02680 &field, Float4A position)
 {
     const float inner = std::max(0.0f, field.innerAngle);
     const float outer = std::max(inner, std::min(field.outerAngle, 180.0f));

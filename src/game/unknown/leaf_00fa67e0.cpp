@@ -12,14 +12,11 @@ static const float EPSILON = 1e-5f; /* derived name */
  * made into a local array with room for eight, then, unless the record's size
  * is under 1e-5 or neither of the argument's sizes at +0x700 and +0x738 is
  * above zero, appended to the argument's first planes */
-// NONMATCHING: the text is the base's: equal, 143/143, in a mini that holds every unit but the
-// callee's. FUN_00fa5620's draft (func_00fa5620.cpp) stops before it fills `planes`, so the link
-// takes the array for empty here (521 bytes, 9/143 with that unit); a row once that body is written
-void FUN_00fa67e0(Object00fa67e0 *self, Argument00faa6c0 *argument) /* derived name */
+void FUN_00fa67e0(Object00fa67e0 *self, StepContext00fb5c50 *argument) /* derived name */
 {
-    const InfoRecord00faa6c0 &info = argument->info->records[0];
+    const StepRecord00fb5c50 &info = argument->input->records[0];
     const int state = self->state;
-    if (info.unknown10) {
+    if (info.count) {
         if (state == 3 || state == 0)
             self->state = 1;
     } else if (state == 1 || state == 2) {
@@ -27,7 +24,7 @@ void FUN_00fa67e0(Object00fa67e0 *self, Argument00faa6c0 *argument) /* derived n
     }
     Array01343a80<Plane00fbb4b0> planes(8);
     FUN_00fa5620(self, argument, &planes, 0);
-    if (info.unknown90 < EPSILON)
+    if (info.value < EPSILON)
         return;
     if (argument->unknown700 <= 0.0f && argument->unknown738 <= 0.0f)
         return;

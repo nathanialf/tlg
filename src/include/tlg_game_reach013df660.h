@@ -1,0 +1,49 @@
+/* src/include/tlg_game_reach013df660.h: what the solver of a limb of two
+ * bones is told (game region; docs/TARGETS.md), as FUN_013df660 reads it and
+ * its four callers fill it (0xfa5de8, 0xfb06c4, 0xfb46b7, 0xfbceee). Every
+ * name here is derived. */
+#ifndef TLG_GAME_REACH013DF660_H
+#define TLG_GAME_REACH013DF660_H
+
+#include "tlg_types.h"
+#include "tlg_math.h"
+#include "tlg_game_fade013d2490.h"
+#include "tlg_game_frame.h"
+#include "tlg_game_vector.h"
+#include <functional>
+
+/* derived names: the point to reach, the frames of the limb's root and end
+ * as they stand, the bones' lengths with the distance to be reached, the
+ * axis the limb bends about, the skeleton (tested only, 0x13df892) and what
+ * moves the solved middle point, called with this record and the point
+ * (0x13df90d, 0x13df914). The constructor's stores in member order: 0xfa5afd
+ * to 0xfa5b8f, 0xfbca23 to 0xfbca6f. */
+struct Reach013df660 { /* derived name */
+
+    Reach013df660()
+        : target(0.0f, 0.0f, 0.0f, 0.0f), lengths(0.0f, 0.0f, 0.0f, 0.0f),
+          unknown60(0.0f, 0.0f, 0.0f, 0.0f), axis(VECTOR_Z), skeleton(0)
+    {
+    }
+
+    Float4A target;                       /* +0x0 */
+    Frame016c1128 root;                   /* +0x10 */
+    Frame016c1128 end;                    /* +0x30 */
+    Float4A lengths;                      /* +0x50: x and y the bones', z the distance reached */
+    Float4A unknown60;                    /* +0x60 */
+    Float4A axis;                         /* +0x70 */
+    const FadeSkeleton013ce2d0 *skeleton; /* +0x80 */
+    /* +0x90: empty for the middle point as it is solved (0x13df8fe) */
+    std::function<Float4A(const Reach013df660 &, const Float4A &)> move;
+};
+
+/* derived names: the turns of the limb's two bones that take its end to the
+ * target; 0 when it cannot be reached (0x13df6d0), else 1 */
+struct Turns013df660 { /* derived name */
+    Float4A root;      /* +0x0 */
+    Float4A middle;    /* +0x10 */
+};
+
+int FUN_013df660(Turns013df660 *turns, const Reach013df660 *reach); /* derived name */
+
+#endif

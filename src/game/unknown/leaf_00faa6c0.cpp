@@ -7,7 +7,7 @@ extern template void Array05943280<Plane00fbb4b0>::push(const Plane00fbb4b0 &);
 
 /* derived name: fills the planes of the object over the argument (not
  * traced) */
-void FUN_00fa6c50(Object00faa6c0 *self, Argument00faa6c0 *argument,
+void FUN_00fa6c50(Object00faa6c0 *self, StepContext00fb5c50 *argument,
                   Array01343a80<Plane00fbb4b0> *planes, int unknown); /* derived name */
 
 static const float EPSILON = 1e-5f; /* derived name */
@@ -28,11 +28,11 @@ static const float EPSILON = 1e-5f; /* derived name */
 // array alone only if its address did not escape in FUN_00fa6c50: that function DEFINED in the module, its
 // planes argument inferred nocapture (cookbook 2291). It is not written (0x3a6b bytes); so this body and its
 // copies (FUN_00faa8f0 over the second record; FUN_0123d200 and FUN_0123d430 over FUN_01239790) wait on it
-void FUN_00faa6c0(Object00faa6c0 *self, Argument00faa6c0 *argument) /* derived name */
+void FUN_00faa6c0(Object00faa6c0 *self, StepContext00fb5c50 *argument) /* derived name */
 {
-    const InfoRecord00faa6c0 &info = argument->info->records[0];
+    const StepRecord00fb5c50 &info = argument->input->records[0];
     const int state = self->state;
-    if (info.unknown10) {
+    if (info.count) {
         if (state == 3 || state == 0)
             self->state = 1;
     } else if (state == 1 || state == 2) {
@@ -40,7 +40,7 @@ void FUN_00faa6c0(Object00faa6c0 *self, Argument00faa6c0 *argument) /* derived n
     }
     Array01343a80<Plane00fbb4b0> planes(8);
     FUN_00fa6c50(self, argument, &planes, 0);
-    if (info.unknown90 < EPSILON)
+    if (info.value < EPSILON)
         return;
     Array01343a80<Plane00fbb4b0> &target = argument->planes[0];
     const unsigned count = planes.size();

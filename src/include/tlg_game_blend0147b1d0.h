@@ -10,12 +10,21 @@
  * (FUN_01247070) and at other offsets (FUN_01239790, FUN_01243810,
  * FUN_01245b60; their copies from 0xfa5620 to 0xfb5e30 the same): a target
  * rotation at +0x60 (read unaligned by the slerp, which reads every operand
- * so), an offset at +0x70 and the fraction at +0x80; the rest not traced */
+ * so), an offset at +0x70 and the fraction at +0x80. FUN_00fa5620 reads the
+ * rest of it: a place in a joint's frame at +0x0 (x, y and z: 0xfa57f9), used
+ * while the int at +0x18 is set (0xfa56e4), and a point at +0x20 */
 struct Blend0147b1d0 { /* derived name */
-    u8 unknown0[0x60];
+    Float4A place;     /* +0x0 */
+    int count;         /* +0x10: tested by every step (tlg_game_step00fb5c50.h) */
+    u8 unknown14[0x4];
+    int isPlaced; /* +0x18 */
+    u8 unknown1c[0x4];
+    Float4A point; /* +0x20 */
+    u8 unknown30[0x30];
     Float4A target; /* +0x60 */
     Float4A offset; /* +0x70 */
     float t;        /* +0x80 */
+    u8 unknown84[0xc];
 };
 
 #endif

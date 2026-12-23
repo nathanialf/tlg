@@ -9,11 +9,13 @@
 /* derived name: the element of the arrays FUN_00fbb4b0 copies and
  * FUN_00fbb590 appends to, 32 bytes: four floats (a unit vector and a
  * product in its w, built by the caller at 0xfa3dd3), copied lane by lane,
- * and a word at +0x10 (callers 0xfa3508 to 0xfaa669, func_00fba4b0.cpp's;
- * FUN_00faa6c0 and FUN_00faa8f0 append arrays of them) */
+ * an int at +0x10 out of the model's table at +0x2d0 (0xfaa660, 0xfa676e) and a
+ * float at +0x14 (0xfa3de3, 0xfaa64d), the two copied as one 64-bit word
+ * (0xfbb64e); FUN_00faa6c0 and FUN_00faa8f0 append arrays of them */
 struct Plane00fbb4b0 { /* derived name */
     Float4A plane;
-    void *unknown10; /* +0x10 */
+    int unknown10;   /* +0x10 */
+    float unknown14; /* +0x14 */
 };
 
 #endif

@@ -1,4 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_pair013e3840.h"
 #include "tlg_types.h"
 #include "tlg_game_rotationproduct.h"
 
@@ -45,16 +46,6 @@ struct Object013e3840 { /* derived name */
     u8 unknown0[0x10];
     Owner013e3840 *unknown10;
 };
-
-struct Pair013e3840 { /* derived name */
-    int unknown0;
-    int unknown4;
-    int unknown8;
-    int unknownc;
-    int unknown10;
-};
-
-extern Pair013e3840 D_5acef60[4]; /* derived: the four pairs of entry indices */
 
 void FUN_013dfda0(Object013e3840 *self); /* derived name */
 

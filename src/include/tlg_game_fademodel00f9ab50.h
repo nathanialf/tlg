@@ -29,7 +29,9 @@ struct SolverSide00fb8a60 { /* derived name */
 struct Solver00f9ab50 { /* derived name */
     u8 unknown0[0x15e8];
     Array05943280<Record013dfcb0 *> records; /* +0x15e8 */
-    u8 unknown1600[0x2d8];
+    u8 unknown1600[0x8];
+    float unknown1608; /* +0x1608: a length of the limb FUN_00fa5620 solves (0xfa5c3b) */
+    u8 unknown160c[0x2cc];
     SolverSide00fb8a60 side18d8; /* +0x18d8 */
     SolverSide00fb8a60 side1944; /* +0x1944 */
 };
@@ -39,7 +41,11 @@ struct Solver00f9ab50 { /* derived name */
 struct FadeModel00f9ab50 : FadeModelBase013d4610 { /* derived name */
     u8 unknown1c0[0xe0];
     Solver00f9ab50 *solver; /* +0x2a0 */
-    u8 unknown2a8[0x48];
+    u8 unknown2a8[0x28];
+    /* +0x2d0: an int per kind of plane (FUN_00fa6c50 at 0xfaa660 by index,
+     * FUN_00fa5620 the fourth) */
+    const int *unknown2d0;
+    u8 unknown2d8[0x18];
     StepContext00fb5c50 context; /* +0x2f0 */
 };
 
