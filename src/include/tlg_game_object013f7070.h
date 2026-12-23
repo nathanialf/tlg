@@ -38,17 +38,24 @@ class Object013f7070
      * where that is 1, and at 0x105320d, where it is 0) */
     void reset(FadeModel01052d30 *model, int part, int value);
 
+    /* derived name: the two angles and the distance the bone's place is seen under
+     * from the model's root frame (func_01061fe0.cpp: in line three times in
+     * FUN_010532f0, at 0x1055b65, 0x105809b and 0x10564e4) */
+    void aim(const Frame016c1128 &root);
+
     /* the data are Object01052d30's to read and write: FUN_010532f0 stores +0x80
      * (0x1055313, 0x105531a) and switches on +0x40 (0x1055e5b) with no call */
-    Frame016c1128 unknown0;  /* +0x0 */
-    Frame016c1128 unknown20; /* +0x20: the bone's frame from reset() */
-    int unknown40;           /* +0x40 */
-    u8 unknown44[0xc];
+    Frame016c1128 unknown0;             /* +0x0 */
+    Frame016c1128 unknown20;            /* +0x20: the bone's frame from reset() */
+    int unknown40;                      /* +0x40 */
+    float unknown44;                    /* +0x44: degrees, from aim() */
+    float unknown48;                    /* +0x48: degrees, from aim() */
+    float unknown4c;                    /* +0x4c: the distance, from aim() */
     int unknown50;                      /* +0x50 */
     int unknown54;                      /* +0x54: reset()'s third argument */
     Object016d5528 member58;            /* +0x58: 0x20 bytes, its list from +0x60 */
     Ref00503fb0<Linked013f7070> linked; /* +0x78 */
-    int unknown80;                      /* +0x80: from the model (0x1055313) */
+    float unknown80;                    /* +0x80: from the model (0x1055313) */
     Float4 unknown84;                   /* +0x84 */
     u8 unknown94[0xc];
     Frame016c1128 unknowna0; /* +0xa0 */

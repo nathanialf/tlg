@@ -7,14 +7,15 @@
 #include "tlg_types.h"
 #include "tlg_math.h"
 #include "tlg_game_fade013d2490.h"
+#include "tlg_game_joint013eb0a0.h"
 
 /* derived names: the object at +0x248 of the model (0x104d0e6: the pointer
  * its +0x1b8 holds); the rest is not traced */
 struct FadeOwned01052d30 { /* derived name */
     u8 unknown0[0xee0];
-    int unknownee0; /* +0xee0: handed to the first of Object01052d30's members (0x1055307) */
+    float unknownee0; /* +0xee0: handed to the first of Object01052d30's members (0x1055307) */
     u8 unknownee4[0x34];
-    int unknownf18; /* +0xf18: handed to the second (0x105530d) */
+    float unknownf18; /* +0xf18: handed to the second (0x105530d) */
     u8 unknownf1c[0x6e8];
     float unknown1604; /* +0x1604: a weight (stored as a float at 0x1058dbd) */
     u8 unknown1608[0x698];
@@ -35,7 +36,10 @@ struct FadeHeld01052d30 { /* derived name */
 struct FadeModel01052d30 : FadeModelBase013d4610 { /* derived name */
     u8 unknown1c0[0x60];
     FadeHeld01052d30 *unknown220; /* +0x220 */
-    u8 unknown228[0x20];
+    u8 unknown228[0x8];
+    const Node013eb0a0
+        *unknown230; /* +0x230: what a member that found nothing follows (0x1057682) */
+    u8 unknown238[0x10];
     FadeOwned01052d30 *owned; /* +0x248 */
     u8 unknown250[0x28];
     const int *bones; /* +0x278: the skeleton's index of each bone by its part (0x1052b3f) */

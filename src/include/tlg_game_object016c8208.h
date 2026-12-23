@@ -451,11 +451,11 @@ class Object016c8208 : public Object016b9108 /* derived name */
     Array01343a80<Element013bb300> entriesa0; /* +0xa0 */
 
   public:
-    Queue00d693d0<Job00d680b0 *> queueb8; /* +0xb8: the jobs free; taken from by FUN_00d680b0 */
+    Queue00d693d0<Job00d680b0 *> queueb8;     /* +0xb8: the jobs free; taken from by FUN_00d680b0 */
+    Queue00d693d0<Element013bb300 *> queued0; /* +0xd0: the entries free; by FUN_00d67b60 */
 
   protected:
-    Queue00d693d0<Element013bb300 *> queued0; /* +0xd0: the entries free */
-    pthread_t mainThread;                     /* +0xe8: the thread that ran slot 5; derived name */
+    pthread_t mainThread; /* +0xe8: the thread that ran slot 5; derived name */
 
   public:
     /* +0xf0 and +0xf8: called, when set, by each game thread as it starts,

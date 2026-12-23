@@ -109,8 +109,8 @@ static inline int splitJob(const BuildJob00196720 &job, const hkAabb16 *aabbs, i
     if (extent[axis] < extent[2]) {
         axis = 2;
     }
+    const u32 split = centre2[axis];
     if (extent[axis] >= 2) {
-        const u32 split = centre2[axis];
         centresA.setEmpty();
         centresB.setEmpty();
         int i = job.start;
@@ -163,8 +163,9 @@ static inline int splitJob(const BuildJob00196720 &job, const hkAabb16 *aabbs, i
  * job made one leaf, its boxes copied into a new bucket with their bodies'
  * keys, the node's box their union, two empty boxes past the last and the
  * boxes sorted. The number of leaves made back. */
-// NONMATCHING: within 100 bytes of 3822: the registers and frame slots of the split's two boxes differ
-// (0x1969ec to 0x196ed9), and with them those the leaves' loop starts from (0x19735d on).
+// NONMATCHING: 3822 bytes as the base, one difference: the base loads the chosen axis's extent (0x1969bd)
+// and compares the register (0x1969c1), here it is compared in memory; the loop's padding makes up the two
+// bytes (0x196a4a).
 int BroadPhaseTree00142a40::FUN_00196720(int nodeIndex, const hkAabb16 &centres,
                                          const hkAabb16 *aabbs, const u32 *bodyIndices,
                                          int *indices, int numIndices)
@@ -177,15 +178,15 @@ int BroadPhaseTree00142a40::FUN_00196720(int nodeIndex, const hkAabb16 &centres,
         first.count = numIndices;
         first.centres = centres;
         first.nodeIndex = nodeIndex;
-        do {
+        while (jobs.getSize()) {
             const BuildJob00196720 job = jobs[jobs.getSize() - 1];
             jobs.popBack();
             if (job.count < maxLeafEntries) {
                 leafJobs.pushBack(job);
                 continue;
             }
-            hkAabb16 centresA;
             hkAabb16 centresB;
+            hkAabb16 centresA;
             const int mid = splitJob(job, aabbs, indices, centresA, centresB);
             int indexA;
             nodes.FUN_00196630(&indexA);
@@ -216,7 +217,7 @@ int BroadPhaseTree00142a40::FUN_00196720(int nodeIndex, const hkAabb16 &centres,
             } else {
                 jobs.pushBack(jobA);
             }
-        } while (jobs.getSize());
+        }
     }
 
     const int numLeafJobs = leafJobs.getSize();

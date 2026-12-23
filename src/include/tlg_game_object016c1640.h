@@ -354,7 +354,8 @@ struct Object0112bd56 { /* derived name */
     Object0112d76c *unknown10; /* +0x10 (0x112d76c) */
     u8 unknown18[0x8];
     Float4Data position20; /* +0x20 */
-    u8 unknown30[0x3c];
+    Float4A rotation30;    /* +0x30: its y axis is held against the neck's way (0x112e769) */
+    u8 unknown40[0x2c];
     int unknown6c; /* +0x6c: what is followed is taken at once (0x112d582, 0x112d752) */
     u8 unknown70[0x10];
     Float4Data
@@ -375,7 +376,10 @@ struct Object0112cbb2 {
     float unknown1d90; /* +0x1d90: scales the neck's ratio (0x112cbcb) */
     u8 unknown1d94[0x34];
     float unknown1dc8; /* +0x1dc8: scales the head's (0x112cbd3) */
-    u8 unknown1dcc[0x1dd8];
+    u8 unknown1dcc[0x314];
+    float unknown20e0; /* +0x20e0: the turn of the head's place in degrees (0x112f062, 0x112f0c9) */
+    float unknown20e4; /* +0x20e4: the command's +0x1a60 (0x112ebb6) */
+    u8 unknown20e8[0x1abc];
     float unknown3ba4; /* +0x3ba4 (0x112da56) */
     u8 unknown3ba8[0x38];
     float unknown3be0; /* +0x3be0 (0x112da5e) */
@@ -392,18 +396,18 @@ struct Follow0112db81 {
     float fric;   /* +0x10 */
     float maxVel; /* +0x14: under 0 for no limit */
 
-    /* its value handed back: the way out for no time loads it for that alone (0x112dbae, 0x112dc74) */
-    float step(float time)
+    /* nothing handed back: the base holds this body in line alone (0x112dba8 to 0x112dc3c, 0x112dc4c to 0x112dd12)
+     * and no byte of it shows a return value; the caller reads `value` behind it */
+    void step(float time)
     {
         if (time < 1e-10f)
-            return value;
+            return;
         const float moved = value - last;
         float move = ((target - value - moved) / time * (time * time * amp) + moved) * fric;
         last = value;
         if (maxVel >= 0.0f)
             move = copySign00fdae80(std::min(fabsf(move), maxVel * time), move);
         value += move;
-        return value;
     }
 
     /* at rest at 0 (0x112dd2d to 0x112dd4e: both in this order) */
@@ -422,7 +426,9 @@ struct Joint0112de69 {    /* derived name */
 
 /* derived name: the object that holds them, its class not traced */
 struct Object0112de61 { /* derived name */
-    u8 unknown0[0x28];
+    u8 unknown0[0x10];
+    const int *bones; /* +0x10: the first is the head's in the skeleton (0x112ebdf) */
+    u8 unknown18[0x10];
     Joint0112de69 *joints; /* +0x28: seven are read (0x112df64) */
 };
 
@@ -481,7 +487,9 @@ class Command016c1640 /* derived name */
     u8 unknown14b0[0x8];
     Array05943280<int> array14b8; /* +0x14b8: elements not traced */
     Array05943280<int> array14d0; /* +0x14d0: elements not traced */
-    u8 unknown14e8[0x18];
+    /* +0x14e8: an array of frames another object holds (0x112e7c2; its steps of 0x20 bytes: 0x112f3a4) */
+    Array05943280<Frame016c1128> *frames14e8;
+    u8 unknown14f0[0x10];
     Array05943280<int> array1500; /* +0x1500: elements not traced */
     u8 unknown1518[0x28];
     Float4A point1540;    /* +0x1540 (0x112cdb8, 0x112cdca, 0x112cde6) */
@@ -498,7 +506,11 @@ class Command016c1640 /* derived name */
     Ref00503fb0<Object016b9108> ref18e8; /* +0x18e8 */
     Array05943280<int> array18f0;        /* +0x18f0: elements not traced */
     Array05943280<int> array1908;        /* +0x1908: elements not traced */
-    u8 unknown1920[0x150];
+    u8 unknown1920[0x140];
+    float
+        straight1a60; /* +0x1a60: derived name: follows how far the neck lies from the line at which it is
+                           bent, 0 to 0.3 (0x112eb4c) */
+    u8 unknown1a64[0xc];
     Vector4Loop
         parentRadius; /* +0x1a70: follows the registered parentRadiusNeck and parentRadiusHead (0x112d738) */
     float
@@ -639,10 +651,14 @@ class Object016c1640 : public Object00c1b7f0, public Object013cd320 /* derived n
     int unknown400;   /* +0x400 */
     float unknown404; /* +0x404: 0.5 */
     int unknown408;   /* +0x408: 1 */
+
+  public:
     float unknown40c; /* +0x40c: 0.2 */
     float unknown410; /* +0x410: 2.5 */
-    Name name414;     /* +0x414: released by the destructor; "condorA_gaze" from the constructor */
-    bool done418;     /* +0x418: false from the constructor */
+
+  private:
+    Name name414; /* +0x414: released by the destructor; "condorA_gaze" from the constructor */
+    bool done418; /* +0x418: false from the constructor */
     u8 unknown419[0x3];
     int unknown41c; /* +0x41c: -1 from the constructor */
     int unknown420; /* +0x420: -1 from the constructor */

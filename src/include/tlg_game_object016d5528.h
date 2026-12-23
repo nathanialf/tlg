@@ -6,6 +6,7 @@
 #include "tlg_types.h"
 #include "tlg_game_array.h"
 #include "tlg_game_block.h"
+#include "tlg_game_frame.h"
 
 class Object013f9340; /* func_01061fe0.cpp */
 
@@ -27,6 +28,17 @@ class Object016d5528 /* derived name */
     /* a new entry made and added at the end of the list, and returned
      * (func_01061fe0.cpp) */
     Object013f9340 *FUN_013f7910(); /* derived name */
+
+    /* derived name: the frame found from one along the list (rdi the frame, rsi the
+     * list, rdx the one given: 0x105642c, 0x105878f). Not written */
+    Frame016c1128 FUN_013f7a70(const Frame016c1128 &from) const;
+
+    /* derived name: the last entry, none of an empty list (FUN_010532f0: 0x10563c8,
+     * 0x105643e, 0x1056638, 0x1055918) */
+    Object013f9340 *last() const
+    {
+        return entries.size() ? entries.at(entries.size() - 1) : 0;
+    }
 
   private:
     Array05943280<Object013f9340 *> entries; /* +0x8: FUN_013f7910 adds to it */

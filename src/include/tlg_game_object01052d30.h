@@ -15,6 +15,9 @@
 #include "tlg_game_object0139b6b0.h"
 #include "tlg_game_object013f7070.h"
 #include "tlg_game_object013f9a30.h"
+#include "tlg_game_result013685a0.h"
+
+struct Reach010532f0; /* func_01061fe0.cpp */
 
 /* derived names: the record Object01052d30 owns at +0x400, deleted first by
  * its destructor: the block at +0x60, then the arrays at +0x20 (FUN_0134f620)
@@ -75,6 +78,18 @@ class Object01052d30 /* derived name */
     /* the step of the model's fade, from the state's update
      * (func_01061fe0.cpp) */
     void FUN_010532f0(const FadeState016c1040 *state); /* derived name */
+
+    /* derived names: called by FUN_010532f0 alone, not written. A place for the member
+     * looked for, the frame and the cut's index given back, 0 when there is none
+     * (0x1056004, 0x1056211) */
+    int FUN_0105f430(Frame016c1128 *found, int *cut, const FadeState016c1040 *state,
+                     const Object013f7070 &member, const Reach010532f0 &reach, int unknown6,
+                     int index);
+    /* 0, 1 or another answer for a position (0x1056624) */
+    int FUN_0105c000(const Float4A &position, int unknown2, int index, int unknown4);
+    /* the rotation for a frame of the target's at a position, by an up (0x10558a7) */
+    Float4A FUN_0105db20(const Frame016c1128 &frame, const Float4A &position,
+                         const Vector013685a0 &up, int index);
 
   private:
     FadeModel01052d30 *model; /* +0x0 */

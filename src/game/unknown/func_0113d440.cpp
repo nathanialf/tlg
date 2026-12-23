@@ -199,6 +199,8 @@ void FUN_0113e290(Vector4Loop *value, const Vector4Loop &target, float speed,
 
 void FUN_00616e70(Float4A *rotation, const Float4A *by); /* derived name; leaf_00616e70.cpp */
 
+void FUN_013707d0(Quaternion *out, float degrees); /* derived name; leaf_013707d0.cpp */
+
 /* derived name: the path the condor follows, as a reference of the caller's own: taken for a test and dropped
  * (0x112cc35 to 0x112ccb3), then taken again for its direction (0x112ccd0 to 0x112cd8d) */
 static inline Ref00503fb0<Object016ab1d8> detailPathOf(const Object016a8430 &condor)
@@ -215,7 +217,7 @@ static inline Object016cdd88 *baseParamOf(Object016c1640 &bird)
 /* derived name: the ratios of the neck and the head held up by the support's registered blend rates while it escapes;
  * whether they were. INFERRED as a function: its answer is kept in a register over the clamps (dl, 0x112da80, 0x112db41)
  * and chooses between the ratios as they were and its two results (0x112db68); its body in line at the site keeps no
- * flag (12,065 bytes against 12,113, measured). One site */
+ * flag (measured). One site */
 static inline int holdEscapeRatios(const Grid0097bb30 &support, float &neck, float &head)
 {
     if (support.unknown910 != 1 || support.unknown914 != 1 || support.aiStatus != 4)
@@ -234,6 +236,14 @@ int FUN_014312a0(const Float4 &rotation, Float4 &axisAngle); /* derived name; be
 static inline float degreesOf(float cosine)
 {
     return acosf(cosine < -1.0f ? -1.0f : (cosine < 1.0f ? cosine : 1.0f)) * 57.295776f;
+}
+
+/* derived name: how far an angle has gone from one to another, 0 to 1: two sites, the two lanes of 0x112ea1d to
+ * 0x112ea72 (70 to 100 degrees, 20 to 50) */
+static inline float shareOf(float angle, float from, float to)
+{
+    const float within = angle < from ? from : minimum(angle, to);
+    return (within - from) / (to - from);
 }
 
 /* derived names: a rotation's x and y axis as three floats: each of the four calls hands the same slot anew and x, y and
@@ -276,12 +286,16 @@ static inline void setTurn(Float4A &turn, const Float4 &axis, float degrees)
  * anew; the pivot set asked for is taken (the one at +0x2e8 once, else the one at +0x2e0, else the first), and the set
  * at +0x2d8, a copy of it when there is none, moves towards it by pivotSetInterp. */
 // In this file for the vector constants it reads (0x5ad3520 to 0x5ad3580: 0x112c6ed, 0x112c754, 0x112c7ab, 0x112c830).
-// NONMATCHING: the first parts alone, 0x112bcd0 to 0x112e735 of 0x112bcd0 to 0x11331b2; the rest is not written. Open in
+// NONMATCHING: the first parts alone, 0x112bcd0 to 0x112f0df of 0x112bcd0 to 0x11331b2; the rest is not written. Open in
 // them: the loop over the pivots' lists is unrolled by five here and stands in the base (its inner body 0x112bfe1 to
 // 0x112c13a); the order of the interpolation's loads (0x112bfed); the way of a released object, which joins the flag's
 // one test in the base (0x112cc2b to 0x112ccb3) and has a test of its own here; ctrlFlags 0x20 and 0x100, two tests
-// about `forced` in the base (0x112d9b4 to 0x112d9c8) and one here; the products of the two y axes, ahead of the first
-// compare in the base (0x112e1ca to 0x112e202) and behind it here.
+// about `forced` in the base (0x112d9b4 to 0x112d9c8) and one here; the head's ratio, loaded on the way out for no time
+// in the base (0x112dc74) and behind the next test here; the products of the two y axes, ahead of the first compare in
+// the base (0x112e1ca to 0x112e202) and behind it here; one less the share, made on both ways in the base (0x112eab6,
+// 0x112eb2c) and once here; what +0x410 makes of the same value (0x112eb66), whose reader (0x112f242) is not written;
+// FUN_0113e450, a call in the base (0x112ec7c) and in line here, where the element has no constructor of its own (the
+// base's body holds one, 0x113e4ef to 0x113e5ea).
 void Command016c1640::FUN_0112bcd0(float step)
 {
     Object016c1640 *const gaze = owner;
@@ -542,11 +556,13 @@ void Command016c1640::FUN_0112bcd0(float step)
     neckRatio.amp = param->blendBaseRatioAmp;
     neckRatio.fric = param->blendBaseRatioFric;
     neckRatio.target = neck;
-    float neckNow = neckRatio.step(timeStep);
+    neckRatio.step(timeStep);
+    float neckNow = neckRatio.value;
     headRatio.amp = param->blendBaseRatioAmp;
     headRatio.fric = param->blendBaseRatioFric;
     headRatio.target = head;
-    float headNow = headRatio.step(timeStep);
+    headRatio.step(timeStep);
+    float headNow = headRatio.value;
     if (unknown18->unknown6c) {
         neckRatio.reset();
         headRatio.reset();
@@ -653,6 +669,70 @@ void Command016c1640::FUN_0112bcd0(float step)
     rotation1410 = aim;
     rotation1490 = half;
     rotation14a0 = place.unknown10.xyzw;
+
+    /* the instance is read anew (0x112e735) and kept for the rest of the step */
+    Object016c1640 *const instance = owner;
+    const Object016cdd88 *const settings = baseParamOf(*instance);
+    float bend = 1.0f; /* derived name: of the last two joints' angle (0x112f01a) */
+    /* how straight the neck lies: the way from the first frame of +0x14e8 to the head's place against the y axis of
+     * unknown18's rotation (20 to 50 degrees) and against the head's x axis turned back (70 to 100 degrees) */
+    if (!(instance->unknown1c0[0] & 0x4000)) {
+        const Float4A up = axisY(unknown18->rotation30);
+        const Float4A &first = (*frames14e8)[0].unknown0;
+        const Float4A way = normalizedOr(Float4A(point1400.x - first.x, point1400.y - first.y,
+                                                 point1400.z - first.z, point1400.w),
+                                         up);
+        const float raised = degreesOf(way.x * up.x + way.y * up.y + way.z * up.z);
+        const Vector0077bac0 ahead = directionX(rotation1410);
+        const float bent = degreesOf(way.x * -ahead.x + way.y * -ahead.y + way.z * -ahead.z);
+        const float share = shareOf(bent, 70.0f, 100.0f) * shareOf(raised, 20.0f, 50.0f);
+        const float straight = 1.0f - (share < 0.7f ? 0.7f : minimum(share, 1.0f));
+        if (unknown18->unknown6c)
+            straight1a60 = straight;
+        FUN_0113d640(&straight1a60, straight, 8.0f, unknown18->unknown10->step14, 1e-10f);
+        bend = 1.0f - straight1a60 + straight1a60 * instance->unknown40c;
+    } else {
+        if (unknown18->unknown6c)
+            straight1a60 = 0.0f;
+        FUN_0113d640(&straight1a60, 0.0f, 8.0f, unknown18->unknown10->step14, 1e-10f);
+    }
+    instance->unknown460->unknown20e4 = straight1a60;
+
+    /* the head's bone as the skeleton stands (0x112ebe9, 0x112ebfe) */
+    Frame016c1128 pose;
+    const int bone = unknown10->bones[0];
+    instance->FUN_013ce2d0(&pose.unknown0, bone, instance->poses);
+    instance->FUN_013ce660(&pose.unknown10, bone, instance->poses);
+
+    /* the head's place turned about its z axis: by the angle between the x axes of the last two of the seven joints,
+     * laid out as the elements of the track are, or by the settings' own */
+    Frame016c1128 aimed(point1400, rotation1410);
+    if (!(instance->unknown1c0[0] & 0x400)) {
+        Array05943280<Element016d5cb0> chain;
+        chain.resize(7);
+        /* read once for the seven, its array at each (0x112ec81; 0x112ec93, 0x112ed0b) */
+        const Object0112de61 &way = *unknown10;
+        for (int i = 0; i < 7; ++i) {
+            const Frame016c1128 &joint = *way.joints[i].frame;
+            chain[i].reach94 =
+                sqrtf(joint.unknown0.x * joint.unknown0.x + joint.unknown0.y * joint.unknown0.y +
+                      joint.unknown0.z * joint.unknown0.z);
+            chain[i].unknown70 = joint.unknown10.xyzw;
+        }
+        const Vector0077bac0 upper = directionX(chain[5].unknown70);
+        const Vector0077bac0 last = directionX(chain[6].unknown70);
+        const float degrees =
+            bend * degreesOf(upper.x * last.x + upper.y * last.y + upper.z * last.z);
+        Quaternion turnZ;
+        FUN_013707d0(&turnZ, degrees);
+        FUN_00616e70(&aimed.unknown10.xyzw, &turnZ.xyzw);
+        instance->unknown460->unknown20e0 = degrees;
+    } else {
+        Quaternion turnZ;
+        FUN_013707d0(&turnZ, settings->headToNeckAngle);
+        FUN_00616e70(&aimed.unknown10.xyzw, &turnZ.xyzw);
+        instance->unknown460->unknown20e0 = settings->headToNeckAngle;
+    }
 }
 
 /* derived name: a value clamped to [low, high] */

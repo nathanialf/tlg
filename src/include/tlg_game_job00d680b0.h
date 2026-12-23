@@ -64,6 +64,10 @@ struct JobDescriptor00d680b0 { /* derived name */
     u32 unknown20;                /* +0x20: 1 or -1 where a creator sets it */
 };
 
+/* the group hand-out (0xd67b60, leaf_00d67b60.cpp): a free entry's two ids,
+ * its index in the low half, as Object016c8208::entry() takes them */
+u64 FUN_00d67b60(); /* derived name */
+
 /* the job hand-out (0xd680b0, leaf_00d67e70.cpp) */
 Job00d680b0 *FUN_00d680b0(const JobDescriptor00d680b0 &descriptor); /* derived name */
 
