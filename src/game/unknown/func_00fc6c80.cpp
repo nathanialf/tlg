@@ -82,41 +82,37 @@ void FUN_00fc7060(Array05943280<Entry00fc7060> *entries) /* derived name */
  * lane, or of VECTOR_ONE's when the squared length is not above 1.5e-15);
  * else x, y and z as they are and sqrt(1 - squared length) in the lane
  * VECTOR_MASK_W marks. Every pick is an lvalue of one vector or the other,
- * read through the address chosen. FUN_00fbecb0 calls it (three calls per
- * joint). */
-// NONMATCHING: 517 bytes for 523 (rounds 1689E, 1808S, 1810S). The base's in kind: the frame's
-// four vectors in order (lengths, unit, root, picked), VECTOR_ONE read once as a vector before
-// everything, lane 0's divisor a select of values behind a branch and lanes 1 and 2 through one
-// `cmovbe` of the two vectors' addresses, the vector root, VECTOR_MASK_W read as two 8-byte
-// integers and the four picks by it (`cmove` to the argument, four 32-bit loads, then four stores:
-// the select over Float4A of tlg_game_vector.h), the four last picks (`cmovae` then `or` 4, 8, 12)
-// with every load before the stores. Left: (1) lanes 1 and 2 of the unit: the base has all three
-// Newton steps in the machine combiner's reassociated order (`r * a`, `r * (r a)`, `+ -3`, `-0.5 *
-// t`, `r * t`), here only lane 0 (X86InstrInfo.cpp getMachineCombinerPatterns; the reassociation is
-// taken where the root has slack on the block's critical path, which the base's lanes 1 and 2 have
-// and these do not); (2) the base keeps two more registers (r14, rbx: the four mask picks' addresses
-// made before the root and loaded after it) and the registers after both.
-void FUN_013e4c20(Float4A *out, const Float4A *in) /* derived name */
+ * read through the address chosen; the four last answers are made before the
+ * masked vector is (0x13e4d31, ahead of its lanes' loads at 0x13e4dc3).
+ * `out` is promised not to alias: its x and y are stored (0x13e4e02) ahead
+ * of the last lane's load (0x13e4e0b), which the scheduler moves only across
+ * a store to an object it can tell apart. FUN_00fbecb0 calls it (three calls
+ * per joint). */
+void FUN_013e4c20(Float4A *__restrict out, const Float4A *in) /* derived name */
 {
-    const float x = in->x;
-    const float y = in->y;
-    const float z = in->z;
-    const float lengthSquared = x * x + y * y + z * z;
-    const Vec4 one = VECTOR_ONE.v;
+    const float lengthSquared = in->x * in->x + in->y * in->y + in->z * in->z;
     const Vector4 lengths(lengthSquared, lengthSquared, lengthSquared, lengthSquared);
-    const Vec4 &divisor = lengthSquared <= 1.5e-15f ? VECTOR_ONE.v : lengths.v;
-    const Float4A unit(x / sqrtf(std::max(0.0f, lengthSquared <= 1.5e-15f ? lane(VECTOR_ONE.v, 0)
-                                                                          : lane(lengths.v, 0))),
-                       y / sqrtf(std::max(0.0f, lane(divisor, 1))),
-                       z / sqrtf(std::max(0.0f, lane(divisor, 2))), 0.0f);
+    const Vec4 one = VECTOR_ONE.v;
+    bool tiny[4];
+    for (int k = 0; k < 4; ++k)
+        tiny[k] = lane(lengths.v, k) <= 1.5e-15f;
+    const float *ones = &VECTOR_ONE.floats().x;
+    const float *spread = &lengths.floats().x;
+    const float scaleX = 1.0f / sqrtf(std::max(0.0f, (tiny[0] ? ones : spread)[0]));
+    const float scaleY = 1.0f / sqrtf(std::max(0.0f, (tiny[1] ? ones : spread)[1]));
+    const float scaleZ = 1.0f / sqrtf(std::max(0.0f, (tiny[2] ? ones : spread)[2]));
+    const Float4A unit(in->x * scaleX, in->y * scaleY, in->z * scaleZ, 0.0f);
     const Vec4 squares = _mm_max_ps(_mm_sub_ps(one, lengths.v), _mm_setzero_ps());
     const Float4A root(sqrtf(component<0>(squares)), sqrtf(component<1>(squares)),
                        sqrtf(component<2>(squares)), sqrtf(component<3>(squares)));
+    bool reached[4];
+    for (int k = 0; k < 4; ++k)
+        reached[k] = lengthSquared >= lane(one, k);
     const Float4A picked = select(*in, root, VECTOR_MASK_W);
-    const float rx = (lengthSquared >= component<0>(one) ? unit : picked).x;
-    const float ry = (lengthSquared >= component<1>(one) ? unit : picked).y;
-    const float rz = (lengthSquared >= component<2>(one) ? unit : picked).z;
-    const float rw = (lengthSquared >= component<3>(one) ? unit : picked).w;
+    const float rx = (reached[0] ? unit : picked).x;
+    const float ry = (reached[1] ? unit : picked).y;
+    const float rz = (reached[2] ? unit : picked).z;
+    const float rw = (reached[3] ? unit : picked).w;
     out->x = rx;
     out->y = ry;
     out->z = rz;

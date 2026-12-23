@@ -15957,3 +15957,4 @@ FUN_00f52950 src/game/unknown/func_00f509e0.cpp _Z12FUN_00f52950P14Object016d390
 FUN_012140b0 src/game/unknown/func_01212640.cpp _Z12FUN_012140b0P14Object016d68e8iii
 FUN_01405660 src/game/unknown/leaf_00517a50.cpp _Z12FUN_01405660P12Path01405660P7Float4AP6Float4S4_S4_f
 FUN_013d9730 src/game/unknown/func_00f84b30.cpp _Z12FUN_013d9730P7Float4ARKS_
+FUN_013e4c20 src/game/unknown/func_00fc6c80.cpp _Z12FUN_013e4c20P7Float4APKS_

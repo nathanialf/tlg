@@ -33,7 +33,7 @@ struct Path01405660 { /* derived name */
     Float4 toTangent;   /* +0x100 */
 };
 
-/* derived names: the path's key at a time (leaf_00517a50.cpp): the point on the straight line
+/* derived names: the path's key at a time (leaf_013304f0.cpp): the point on the straight line
  * between two keys, or `smooth`, within 1 of it on the curve through them */
 void FUN_013304f0(const Path01405660 *path, Key013304f0 *key, float time, int smooth);
 

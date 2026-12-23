@@ -5,7 +5,7 @@
 #include "tlg_game_directionto.h"
 #include "tlg_game_matrix01343890.h"
 #include "tlg_game_object016ab1d8.h"
-#include "tlg_game_part0134af20.h"
+#include "tlg_game_object016b9108.h"
 #include "tlg_game_pose0102fae0.h"
 #include "tlg_game_quaternion.h"
 #include "tlg_game_rotationproduct.h"
@@ -101,17 +101,17 @@ static inline Float4A unitRotation(const Vector4 &q)
 }
 
 /* derived name: the rotation a weight of the way from one to another along
- * the straight line, on the first one's side, made unit length */
+ * the straight line, on the first one's side, made unit length. Each step is
+ * one operation on the whole vector, the negation too (0x518970 to 0x5189e4),
+ * as slerp()'s is (tlg_game_vector.h); the squared length's sums keep dot4()'s
+ * order, which they do not where the target is taken lane by lane */
 static inline Float4A blendRotations(const Vector4 &from, const Vector4 &to, float weight)
 {
     Vector4 target(to);
-    if (dot4(to.v, from.v) < 0.0f) {
-        for (int i = 0; i < 4; ++i)
-            lane(target.v, i) = -lane(target.v, i);
-    }
+    if (dot4(to.v, from.v) < 0.0f)
+        target.v = -target.v;
     Vector4 r;
-    for (int i = 0; i < 4; ++i)
-        lane(r.v, i) = lane(from.v, i) + (lane(target.v, i) - lane(from.v, i)) * weight;
+    r.v = from.v + (target.v - from.v) * _mm_set1_ps(weight);
     return unitRotation(r);
 }
 
@@ -245,18 +245,18 @@ static inline PathPoint0051b980 pointAt(Object016ab1d8 *path, float distance)
     return FUN_0051e920(path, point, offset, distance >= 0.0f);
 }
 
-// NONMATCHING: 7,941 bytes for 7,877. Left, in order: the main loop
-// (0x518479 to 0x519083): from 0x51861f the base finishes the second point's
-// products before it asks on which side the turns are, ours mixes the two,
-// and the registers follow (the base makes the sign mask and the zero again in
-// each arm and spills one float more, the frame's last 16 bytes: 0x308 for
-// 0x318); the cubic's second half (0x5195a8 to 0x519617, order only).
+// NONMATCHING: left, in order: the sum of the two lengths (0x517fa0, the front
+// first in the base, the back here); the main loop's registers (0x5183c0 to
+// 0x519083: from 0x51861f the base keeps two floats more in the frame, its
+// last 16 bytes: 0x308 for 0x318); the cubic's second half (0x5195a8 to
+// 0x519617, order only).
 /* derived names: the path made of two others, `blend` of the way from the
  * first to the second, each taken from its own current point moved by its
  * offset and by its share of `step`. Both are cut into points at the same
  * lengths ahead and behind (the longer of the two, or the lengths given),
  * `count` in all; each point is blended as seen from its neighbour nearer
- * the current one, so the shape is blended and not the place; the current
+ * the current one, so the shape is blended and not the place (whole vectors:
+ * the second point's lanes read first, 0x518ff0); the current
  * point's turn goes the way `turnKind` says (0 the shorter, 1 and 2 to one
  * side). When the path moves on (`extra`, `step`) the whole is put where a
  * cubic between the two current points passes. */
@@ -280,9 +280,9 @@ void FUN_00517c40(Object016ab1d8 *path, Object016ab1d8 *from, Object016ab1d8 *to
     const PathLengths fromLengths = shiftedLengths(from, fromShift);
     const float toShift = toOffset - (1.0f - t) * step;
     const PathLengths toLengths = shiftedLengths(to, toShift);
-    const float back = backLength > 0.0f ? backLength : greater(fromLengths.back, toLengths.back);
     const float front =
         frontLength > 0.0f ? frontLength : greater(fromLengths.front, toLengths.front);
+    const float back = backLength > 0.0f ? backLength : greater(fromLengths.back, toLengths.back);
     const float scale = 1.0f / (front + back) * count;
     const int backCount = int(scale * back + 1.0f) + 1;
     const int frontCount = int(scale * front + 1.0f) + 1;
@@ -310,7 +310,7 @@ void FUN_00517c40(Object016ab1d8 *path, Object016ab1d8 *from, Object016ab1d8 *to
             const Vector4 toTurn =
                 relativeTo(toTurns[i], toPoints[i], toTurns[i + 1], toPoints[i + 1], toStep);
             const Float4A turn = blendRotations(fromTurn, toTurn, t);
-            points[i] = lerpPoint(fromStep, toStep, t);
+            points[i] = fromStep + (toStep - fromStep) * t;
             turns[i] = turn;
         } else if (i > current) {
             Float4A fromStep, toStep;
@@ -319,11 +319,11 @@ void FUN_00517c40(Object016ab1d8 *path, Object016ab1d8 *from, Object016ab1d8 *to
             const Vector4 toTurn =
                 relativeTo(toTurns[i], toPoints[i], toTurns[i - 1], toPoints[i - 1], toStep);
             const Float4A turn = blendRotations(fromTurn, toTurn, t);
-            points[i] = lerpPoint(fromStep, toStep, t);
+            points[i] = fromStep + (toStep - fromStep) * t;
             turns[i] = turn;
         } else {
             const Float4A turn = blendTurns(fromTurns[i], toTurns[i], t, turnKind);
-            points[i] = lerpPoint(fromPoints[i], toPoints[i], t);
+            points[i] = fromPoints[i] + (toPoints[i] - fromPoints[i]) * t;
             turns[i] = turn;
         }
     }
