@@ -178,23 +178,17 @@ static inline float dot4(const Vec4 &a, const Vec4 &b) /* derived name */
     return r;
 }
 
-/* derived name: the rotation `from` (held in the vector register, its lanes
- * read from there: 0xf6efc0 to 0xf6efd8) turned toward `to` by the weight
- * along the straight line, `to` negated first when the dot product is
- * negative, then normalised; VECTOR_W when the blend is too short to
- * normalise (its squared length at most VECTOR_EPSILON_SQ_VALUE) */
+/* derived name: the rotation `from` turned toward `to` by the weight along
+ * the straight line, `to` negated first when the dot product is negative,
+ * then normalised; VECTOR_W when the blend is too short to normalise (its
+ * squared length at most VECTOR_EPSILON_SQ_VALUE) */
 template <typename T>
-static inline T nlerp(const Vector4 &from, const T &to, float weight) /* derived name */
+static inline T nlerp(const T &from, const T &to, float weight) /* derived name */
 {
     T target(to[0], to[1], to[2], to[3]);
-    if (lane(from.v, 0) * target[0] + lane(from.v, 1) * target[1] + lane(from.v, 2) * target[2] +
-            lane(from.v, 3) * target[3] <
-        0.0f)
+    if (dotLanes(target, from) < 0.0f)
         target = T(-target[0], -target[1], -target[2], -target[3]);
-    const T r(lane(from.v, 0) + (target[0] - lane(from.v, 0)) * weight,
-              lane(from.v, 1) + (target[1] - lane(from.v, 1)) * weight,
-              lane(from.v, 2) + (target[2] - lane(from.v, 2)) * weight,
-              lane(from.v, 3) + (target[3] - lane(from.v, 3)) * weight);
+    const T r = lerp(from, target, weight);
     const float length2 = dotLanes(r, r);
     if (length2 > VECTOR_EPSILON_SQ_VALUE) {
         const float scale = 1.0f / sqrtf(length2);
@@ -208,35 +202,31 @@ static inline T nlerp(const Vector4 &from, const T &to, float weight) /* derived
  * shorter way (`to` negated when the dot product is negative): along the arc
  * (the arc cosine of the dot product, each sine over the arc's sine) when the
  * two are more than a little apart (FUN_00f6ee70 and its inline copies), else
- * nlerp. The two are read whole into the vector register (`from` at 0xf6ee8a,
- * `to` at 0xf6ee7e) and the dot product taken from their lanes; `to` negated
- * whole as a float vector (`vxorps xmm7, xmm7, [mask]` at 0xf6eed4, the mask
- * the one constant FUN_013e4e30's -weight shares at 0x13e4e58) and the target
- * taken lane by lane from the one or the other; the arc reads `from` whole
- * again after the sines (`vmulps xmm1, xmm1, [rbx]` at 0xf6efa4). Each operand
- * is read as four floats, unaligned whatever its type (Float4Data): a 16-byte
- * aligned rotation too (`vmovups` at 0x13d0bcf and 0x13d0bd6) */
+ * nlerp. The two are read as four floats each, `from`'s four ahead of `to`'s:
+ * beside a unit rotation's two words the products of z and w alone have
+ * `from` first at 0x60f968 to 0x60f983, all four at 0x136b2f6 to 0x136b318,
+ * where a weight is read between; and at 0xf40043 to 0xf4007c each lane is a
+ * load of its own. The arc reads `from` again after the sines, by lanes too
+ * (0xf401b5 to 0xf40211, one by one; one `vmulps` of memory at 0xf6efa4). */
 template <typename T, typename U>
-static inline T slerp(const T &from, const U &to, float weight) /* derived name */
+static FORCEINLINE T slerp(const T &from, const U &to, float weight) /* derived name */
 {
-    const Float4Data &fromLanes = from; /* derived name */
-    const Float4Data &toLanes = to;     /* derived name */
-    const Vector4 source(fromLanes);
-    const Vector4 end(toLanes);
-    const Vec4 negated = -end.v;
-    const float d = dot4(end.v, source.v);
-    T target(lane(end.v, 0), lane(end.v, 1), lane(end.v, 2), lane(end.v, 3));
+    const Float4Data &start = from; /* derived name */
+    const Float4Data &end = to;     /* derived name */
+    const T source(start.x, start.y, start.z, start.w);
+    const float d = end.x * source[0] + end.y * source[1] + end.z * source[2] + end.w * source[3];
+    T target(end.x, end.y, end.z, end.w);
     if (d < 0.0f)
-        target.set(lane(negated, 0), lane(negated, 1), lane(negated, 2), lane(negated, 3));
+        target.set(-target[0], -target[1], -target[2], -target[3]);
     const float cosine = fabsf(d);
     if (cosine >= 0.95f)
-        return nlerp(source, target, weight);
+        return nlerp(from, target, weight);
     const float angle = acosf(cosine < -1.0f ? -1.0f : (cosine < 1.0f ? cosine : 1.0f));
     const float sine = sqrtf(1.0f - cosine * cosine);
     const float a = sinf((1.0f - weight) * angle) / sine;
     const float b = sinf(weight * angle) / sine;
-    return T(fromLanes.vector()[0] * a + target[0] * b, fromLanes.vector()[1] * a + target[1] * b,
-             fromLanes.vector()[2] * a + target[2] * b, fromLanes.vector()[3] * a + target[3] * b);
+    return T(start.x * a + target[0] * b, start.y * a + target[1] * b, start.z * a + target[2] * b,
+             start.w * a + target[3] * b);
 }
 
 /* derived name: a lane mask, four 32-bit integer lanes, all ones where a

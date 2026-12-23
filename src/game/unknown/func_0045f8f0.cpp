@@ -615,7 +615,7 @@ static inline const Name &subtypeName(const SimpleSoldierAi2Ext *self) /* derive
     if (self->name39c.index)
         return self->name39c;
     const GameObjectExt *record = FUN_002a45c0(self->node, &D_57d5304, 1);
-    return record ? record->name58 : D_57d4f60;
+    return record == 0 ? D_57d4f60 : record->name58;
 }
 
 static inline const Object00481ec0 *soldiersOf() /* derived name */
@@ -954,11 +954,16 @@ bool FUN_0043c7b0(SimpleSoldierAi2Ext *self) /* derived name */
                     }
                 }
             }
-            look = targetKind(held) == 0 && !(held->recognitionFlags & 0x80) &&
-                           isA(held->soldierTarget.get(), D_57d84e0)
-                       ? &static_cast<const SoldierTargetPlayer *>(held->soldierTarget.get())
-                              ->unknown60
-                       : &held->worldPosition();
+            /* its position is asked for in two places, as in the base: where the type does not hold the flag is
+             * known clear (0x43eacb), on the other ways it is tested again (0x43ead4). Measured: with one
+             * call for both it is tested again on every way */
+            if (targetKind(held) == 0 && !(held->recognitionFlags & 0x80))
+                look = isA(held->soldierTarget.get(), D_57d84e0)
+                           ? &static_cast<const SoldierTargetPlayer *>(held->soldierTarget.get())
+                                  ->unknown60
+                           : &held->worldPosition();
+            else
+                look = &held->worldPosition();
             break;
         }
     } else if (self->modes->mode && self->modes->mode->kind == 9) {

@@ -24,6 +24,23 @@ typedef double f64;
  * forms are taken into the caller and neither is emitted. */
 #define NOINLINE __attribute__((noinline))
 
+/* Takes a function in line at every call whatever its cost (the compiler's
+ * always-inline attribute). On slerp() (tlg_game_vector.h) alone.
+ * Measured: the base holds its body in line at every site read, in files with
+ * up to 18 of them (nine functions read one file's VECTOR_W, 0x5ad7990; ten
+ * sites read 0x5ad5380), where this compiler's file stage prices the body at 495 to 555
+ * against a limit of 325 and keeps a second use as a call; the link then takes
+ * it in line too late (seventeen functions differ from the base).
+ * Excluded, by bytes: a body of whole-vector reads, which would pass the
+ * limit: the arc reads `from` by lanes from four addresses (0xf401b5 to
+ * 0xf40211) and the dot product's operands stand as four float loads alone
+ * order them (0x60f968 to 0x60f983); and one copy for all: FUN_00f6ee70, the
+ * one called function with this body, is another file's (its VECTOR_W is
+ * 0x5ace8f0), called beside bodies in line in FUN_00fac240 and FUN_0123ed80.
+ * Not excluded: a macro with the body's text, which no byte tells from this;
+ * and a cheaper body of plain floats (the nearest found costs 335). */
+#define FORCEINLINE inline __attribute__((always_inline)) /* derived name */
+
 /* the engine's compiler barrier: an empty assembly statement. It emits
  * nothing; to the compiler it is a statement with effects it cannot see,
  * and clang adds `~{flags}` to every x86 asm (cfe-3.7.1

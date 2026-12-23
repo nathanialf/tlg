@@ -367,3 +367,23 @@ The relocation step on the flag-off object is identical for the three new rows.
 **What is not excluded.** One reload in an unmatched function stands against: 0xf0c263 in FUN_00f0bff0, a u8 member read again behind a u32 store. It comes without the flag if the track's two bytes are an array; no access witnessing that is found yet. Two kept values first read as proof (0xecc28e, 0xf02c44) are globals local to the linked module and are kept either way (D102); they are not part of the case. The split of the runtime in two by address, the supervisor's first hypothesis, is refuted: sites of both kinds lie in one function (FUN_00f02670).
 
 **Trigger to revisit.** A function of the runtime that matches only with the flag.
+
+## D168. slerp() carries the developers' force-inline mark: its body of plain floats stands in line at every site, above the file stage's limit (2026-12-23)
+
+**The question.** FUN_0136b280 and FUN_013e4e30 hold the rotation blend `slerp<T,U>()` (tlg_game_vector.h) in line with its operands read as four floats each: beside a unit rotation's two words the dot product has `from` first in z and w and `to` first in x and y (0x60f968 to 0x60f983), and the arc reads `from` again lane by lane from four kept addresses (0xf401b5 to 0xf40211). Written so, the body costs the file stage's inliner 495 to 555 against 325 (the remarks, tree d round 2328D), and every unit with a second use keeps it a call: 17 established rows are lost (the 16 two-slot blends and FUN_013df3c0, round 2326D). Main's body of whole-vector reads passes at 560 against 568 by the vector bonus alone. What did the developers write?
+
+**Excluded by the base's bytes.**
+- Whole-vector reads: the arc's four lane loads (0xf401b5 to 0xf40211), and the dot's order above.
+- The lanes read through the vector type (an element extracted from a whole load, which would keep the bonus): one load gives its four lanes one rank in Reassociate, and no order of three loads gives x and y one way and z and w the other; DAGCombiner narrows an extract only of a load with one use (DAGCombiner.cpp:11763) and InstCombine has no such case (InstCombineVectorOps.cpp:132-277) (round 2330D).
+- One unmarked instance called where it is too dear: the only called function with this body, FUN_00f6ee70 (14 calls from eight functions), is another file's function reached by its own name: it reads that file's VECTOR_W (0x5ace8f0) while FUN_00fac240 and FUN_0123ed80 hold the body in line four times each, with their own file's constant, beside four calls of it (round 2332D).
+- A unit-stage rule that takes this cost: slerp() is the only callee of the vector, matrix and quaternion headers the file stage refuses; of 222 callees it refuses over 201 units, 162 stay calls in the base as in ours (128 from equal rows) and 58 have one site (D117).
+
+**What the base shows.** The body in line at every site read (349 by the scan for its arc, 276 with the 0.95 compare in the window), in files with up to 18 sites (nine functions about 0x5ad7990).
+
+**The measurement (round 2332D; 201 units, every unit that names slerp() among them).** With the mark: 827 of 834 against the control's 825 of 833: no row lost, FUN_0136b280 (131 of 131) and FUN_013e4e30 (214 of 214) equal; the relocation step identical for all 302 functions of the 20 units that call slerp(); the front-end sieve over 10,260 including units changes functions in those 20 alone. FUN_0144f1b0, an open draft, goes from 226 to 289 of 295 instructions aligned, its arc and blend without a differing instruction.
+
+**Decision.** `FORCEINLINE` (`inline __attribute__((always_inline))`, a derived name) is defined in tlg_types.h beside D106's `NOINLINE` and stands on slerp() alone; `tools/dev_native_allow.txt` allows that one line. D117 refused the attribute for the type registrars because a narrower rule of the compiler gave the same bytes with no source mark; here no rule of the compiler and no body without a mark gives the base, and a force-inline mark on a math helper is ordinary text for an engine's developers, as D106 found their never-inline mark. No other function takes the mark without a decision of its own.
+
+**What is not excluded.** A macro holding the body's text: no byte tells it from an inline function taken at every site. A cheaper body of plain floats: the nearest found costs 335 against 325 (tree c, not re-measured on this text). That the mark stood on every helper of those headers: no other helper is over the limit, so it would show on slerp() alone.
+
+**Trigger to revisit.** A site in the base where a function with slerp()'s body is called from a unit whose text gives it the inline template; or a body under the limit that reads the lanes as the base does.

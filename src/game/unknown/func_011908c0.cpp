@@ -371,10 +371,11 @@ Frame016c1128 Object016d62e8::slot9(float t, const Frame016c1128 &from, const Fr
  * from the kept one by how far the track follows (the height straight, the
  * rotation by slerp), its height drawn up to the kept one's (at most
  * 0.34037873) while it follows by less than all, then placed again */
-// NONMATCHING: 1651 bytes for 1646, 226 of 295 instructions aligned (round 2182C, a mini with
-// leaf_0144bdb0.cpp): frame and slots the base's. Left: the base inlines slerp in the unit stage
-// (VECTOR_W as two qwords, 0x144f5d5); here it costs 570 against 568 (`from` in the object, `to` a
-// local), so it waits for the link: FUN_013e4e30's question (func_00fc6c80.cpp)
+// NONMATCHING: 1679 bytes for 1646, 291 of 295 instructions aligned: the arc and the blend are the
+// base's (0x144f3e3 to 0x144f620). Left: the last call takes the frame's rotation by the address the
+// copies into `kept` read by (r14 at 0x144f63c and 0x144f735); here it is a second address (the
+// rotation's lanes, FUN_00616e70's parameter), so one register fewer is saved and the object is in r12
+// for r13; and the context is read (0x144f653) ahead of the frame's height
 void Track016d6298::FUN_0144f1b0()
 {
     Frame016c1128 local = underParent(offsetFrom(framea0, context->frame20), context->frame20);
@@ -394,7 +395,8 @@ void Track016d6298::FUN_0144f1b0()
     }
     if (held != 0) {
         const float follow = context->unknown9c; /* derived name */
-        local.unknown0.y = local.unknown0.y * follow + kept.unknown0.y * (1.0f - follow);
+        const float rest = 1.0f - follow;        /* derived name */
+        local.unknown0.y = local.unknown0.y * follow + kept.unknown0.y * rest;
         local.unknown10.xyzw = slerp(kept.unknown10.xyzw, local.unknown10.xyzw, follow);
     }
     if (unknown154 == 0)
@@ -433,7 +435,8 @@ void Object016d6200::FUN_01450960()
     }
     if (held != 0) {
         const float follow = context->unknown9c; /* derived name */
-        local.unknown0.y = local.unknown0.y * follow + kept.unknown0.y * (1.0f - follow);
+        const float rest = 1.0f - follow;        /* derived name */
+        local.unknown0.y = local.unknown0.y * follow + kept.unknown0.y * rest;
         local.unknown10.xyzw = slerp(kept.unknown10.xyzw, local.unknown10.xyzw, follow);
     }
     if (unknown134 == 0)

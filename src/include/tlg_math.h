@@ -19,10 +19,8 @@ struct Float4Data { /* derived name */
     float w;
 
     /* the four read whole into the vector register with a float's
-     * alignment, one unaligned load: a slerp reads its operands so, a
-     * 16-byte aligned rotation too (`vmovups` of +0x10 and +0x60 at
-     * 0x13d0bcf and 0x13d0bd6, the second stored `vmovaps` by FUN_013ce660
-     * at 0x13ce6a7) */
+     * alignment, one unaligned load (`vmovups xmm4, [rsi]` at 0x13f3690,
+     * FUN_013f3670's rotation) */
     Vec4 vector() const
     {
         return _mm_loadu_ps(&x);
@@ -145,9 +143,9 @@ struct alignas(16) Float4A { /* derived name */
         return (&x)[index];
     }
 
-    /* the four read whole into the vector register, an aligned load (a
-     * slerp's arc reads `from` so after the sines: `vmulps xmm1, xmm1,
-     * [rbx]` at 0xf6efa4) */
+    /* the four read whole into the vector register, an aligned load
+     * (`vmovaps xmm0, [rax + 0x2f0]`
+     * at 0x100e43b, the pointing camera's rotation in FUN_0100e3e0) */
     Vec4 vector() const
     {
         return _mm_load_ps(&x);

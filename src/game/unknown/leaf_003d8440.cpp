@@ -1,18 +1,32 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_array.h"
 #include "tlg_game_array01343a80.h"
+#include "tlg_game_fieldvector.h"
 #include "tlg_game_name.h"
 #include "tlg_game_object016ab1d8.h"
 #include "tlg_math.h"
 
 /* derived names: one record of a path's history: the path's points, a
  * vector, a kind and a name (0x40 bytes, 16-byte aligned: the block is
- * asked for with alignment 0x10 at 0x3d8576) */
+ * asked for with alignment 0x10 at 0x3d8576). A point is the
+ * engine's plain vector, copied whole: a record's copy takes them over in
+ * one memcpy (0x3d867b), into a block made through the owner its header
+ * names (0x3d862b: `movzx edx, byte [rsi-0x10]; xor edi, edi; cmp edx,
+ * 0xa`), the append is one aligned 16-byte load and store (0x3d8800,
+ * 0x3d880a) through the address made ahead of the growth (0x3d8763: a class
+ * copied, not a vector register's load) and a record's block is given back
+ * with no loop (0x3d84ae) */
 struct Record003d8440 { /* derived name */
 
     Record003d8440() : kind(0), unknown38(0) {}
 
-    Array01343a80<Float4A> points; /* +0x0 */
+    Record003d8440(const Record003d8440 &other)
+        : points(other.points, Array01343a80<FieldVector>::Owned()), base(other.base),
+          kind(other.kind), name(other.name), unknown38(other.unknown38)
+    {
+    }
+
+    Array01343a80<FieldVector> points; /* +0x0 */
     u8 unknown18[0x8];
     Float4A base;  /* +0x20 */
     int kind;      /* +0x30 */
@@ -33,14 +47,6 @@ struct History003d8440 { /* derived name */
  * sixteen, then a record of the path appended: the vector, the kind and the
  * name given, and the point of each of the path's points from its head on
  * (FUN_003d7fa0 jumps here with the path's +0x2b0, 1 and its name) */
-// NONMATCHING: 91/267, 1029 bytes against 1003 (round 1621S; mini with leaf_00ebf3f0.cpp,
-// leaf_0139e0d0.cpp). The drop and the append's growth (pushOwned: the owner from the block's
-// header, `cmp edx, 0xa`) are the base's. Left: the new record's copy of its points makes its block
-// through the owner tag too (0x3d862b) and copies with one memcpy (0x3d867b), so the element is a
-// trivially copied 16-byte aligned value, where Float4A's own copy constructor gives a loop and
-// Array01343a80's copy reallocateBlock; and each point's +0x20 is read with an aligned move
-// (`vmovaps xmm0, [r13]` at 0x3d8800) where PathPoint0051b980 types it Float4 (copied lane by
-// lane here).
 void FUN_003d8440(History003d8440 *self, Object016ab1d8 *path, const Float4A &base, int kind,
                   const Name &name) /* derived name */
 {
@@ -55,5 +61,5 @@ void FUN_003d8440(History003d8440 *self, Object016ab1d8 *path, const Float4A &ba
     record.name = name;
     for (PathPoint0051b980 *point = path->head280; point;
          point = static_cast<PathPoint0051b980 *>(point->next0))
-        record.points.push(Float4A(point->point));
+        record.points.push(point->position());
 }

@@ -11,6 +11,7 @@
 #include "tlg_game_array.h"
 #include "tlg_game_array01343a80.h"
 #include "tlg_game_block.h"
+#include "tlg_game_fieldvector.h"
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object016b85e0.h"
@@ -110,6 +111,16 @@ struct PathPoint0051b980 : public ListNode0051b980 { /* derived name */
      * by FUN_00378ab0 (`vmovaps xmm0, [rax]` after the phi) and its address
      * handed to FUN_00c8aa70 (const Float4A *) by FUN_00ab8a10 (0xab8bba) */
     Float4A direction30;
+
+    /* the point as the engine's plain vector, read where it is copied
+     * (FUN_003d8440: its address made at 0x3d8763, `vmovaps xmm0, [r13]` at
+     * 0x3d8800, behind the growth of the array the point is appended to).
+     * The one cast between the two layouts: four floats in order, both
+     * aligned to 16 */
+    const FieldVector &position() const /* derived name */
+    {
+        return *reinterpret_cast<const FieldVector *>(&point);
+    }
 };
 
 static_assert(__builtin_offsetof(PathPoint0051b980, step14) == 0x14 &&

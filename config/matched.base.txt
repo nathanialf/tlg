@@ -638,7 +638,7 @@ FUN_0008e280 src/libs/unknown/func_0008e280.cpp _ZL41finishLoadedObjecthkxSparse
 FUN_00091fe0 src/libs/havok/Common/Base/System/Io/Platform/Ps4/hkPs4StreamWriter.cpp
 FUN_00092fc0 src/libs/unknown/func_00092fc0.cpp _ZNK10hkTypeInfo12FUN_00092fc0EPv
 _ZN10hkGeometryC1E24hkFinishLoadedObjectFlag src/libs/unknown/func_00093c60.cpp
-FUN_00093c70 src/libs/unknown/func_00093c70.cpp _ZN10hkGeometry12FUN_00093c70Ev
+FUN_00093c70 src/libs/unknown/func_00093c60.cpp _ZN10hkGeometry12FUN_00093c70Ev
 _ZN35hkcdPlanarGeometryPolygonCollectionC1E24hkFinishLoadedObjectFlag src/libs/unknown/func_00095fb0.cpp
 _ZN13hkSkinBindingC1E24hkFinishLoadedObjectFlag src/libs/unknown/func_000aa4f0.cpp
 _ZN27hknpDefaultBroadPhaseConfigC1E24hkFinishLoadedObjectFlag src/libs/unknown/func_00154d90.cpp
@@ -1718,7 +1718,7 @@ FUN_00068030 src/libs/unknown/func_00068030.cpp _ZNK30hknpVehicleDefaultTransmis
 FUN_0007f3f0 src/libs/unknown/func_0007f3f0.cpp _GLOBAL__I_a
 FUN_0016e040 src/libs/unknown/func_0016e040.cpp _ZNK22WorldReference0016e04012FUN_0016e040EPK15BodyKey0016e040
 FUN_000106e0 src/libs/unknown/func_000106e0.cpp _ZN15MersenneTwister12FUN_000106e0Ej
-_ZN10hkGeometryD1Ev src/libs/unknown/func_00093c60.cpp
+_ZN10hkGeometryD1Ev src/libs/unknown/func_00028ac0.cpp
 _ZN23hknpConvexPolytopeShape12ConnectivityD1Ev src/libs/unknown/func_00039ae0.cpp
 _ZN30hknpVehicleDefaultTransmissionD1Ev src/libs/unknown/func_00067f40.cpp
 FUN_000696e0 src/libs/unknown/func_000696e0.cpp _ZN23hknpClosestHitCollector12FUN_000696e0ERK19hknpCollisionResult
@@ -2022,7 +2022,7 @@ FUN_001540a0 src/libs/unknown/func_001540a0.cpp _ZNK23hknpConvexPolytopeShape12F
 FUN_0019d0d0 src/libs/unknown/func_0019d0d0.cpp _ZN16hkPackfileWriter12FUN_0019d0d0EPKc
 FUN_00026490 src/libs/unknown/func_000261a0.cpp _ZNK28hkDiagonalizedMassProperties12FUN_00026490ER16hkMassProperties
 FUN_00094060 src/libs/unknown/func_00094060.cpp
-_ZN10hkGeometryD0Ev src/libs/unknown/func_00093c60.cpp
+_ZN10hkGeometryD0Ev src/libs/unknown/func_00028ac0.cpp
 _ZN23hknpStaticCompoundShapeD0Ev src/libs/unknown/func_000386c0.cpp
 _ZN23hknpConvexPolytopeShape12ConnectivityD0Ev src/libs/unknown/func_00039ae0.cpp
 _ZN24hknpDynamicCompoundShapeD0Ev src/libs/unknown/func_00046a90.cpp
@@ -2818,7 +2818,7 @@ FUN_000cd5f0 src/libs/unknown/func_000cd5f0.cpp _Z12FUN_000cd5f0PKN20hknpWorldCo
 FUN_00088350 src/libs/unknown/func_00088330.cpp _GLOBAL__I_a
 FUN_0007c430 src/libs/unknown/func_0007c410.cpp _GLOBAL__I_a
 FUN_00012620 src/libs/unknown/func_00012620.cpp _ZN21hkLargeBlockAllocator12FUN_00012620Em
-FUN_00093c90 src/libs/unknown/func_00093c90.cpp _ZN10hkGeometry12FUN_00093c90ERKS_PK9hkMatrix4
+FUN_00093c90 src/libs/unknown/func_00093c60.cpp _ZN10hkGeometry12FUN_00093c90ERKS_PK9hkMatrix4
 FUN_00004660 src/libs/unknown/func_00004660.cpp _ZNK7hkClass12FUN_00004660EP14hkStreamWriter
 FUN_0017da40 src/libs/havok/Common/Serialize/Util/hkSerializeUtil.cpp _Z12FUN_0017da40PKvRK7hkClassP14hkStreamWriterRKN16hkPackfileWriter7OptionsEPvi
 _ZN16hkPackfileWriterC1ERKNS_7OptionsE src/libs/unknown/func_0019c100.cpp _ZN16hkPackfileWriterC2ERKNS_7OptionsE
@@ -15992,3 +15992,7 @@ FUN_00ec6590 src/game/sndx/leaf_00ec6590.cpp _Z12FUN_00ec6590P16SndxPart00f0b5d0
 FUN_00eddac0 src/game/sndx/leaf_00edd500.cpp _Z12FUN_00eddac0P14Player00edd500PK15Control00ee5c10j
 FUN_003a71e0 src/game/unknown/leaf_003a72d0.cpp _ZN14Object003a72d03runEPS_
 FUN_007961f0 src/game/unknown/leaf_007961f0.cpp _ZN14Object007961f03setEfRK13Array05943280IDv4_fEiifP14Target007961f0
+FUN_000280e0 src/libs/unknown/func_00028ac0.cpp _Z12FUN_000280e0RKDv4_fS1_S1_ffR16hkMassProperties
+FUN_003d8440 src/game/unknown/leaf_003d8440.cpp _Z12FUN_003d8440P15History003d8440P14Object016ab1d8RK7Float4AiRK4Name
+FUN_0136b280 src/game/unknown/func_00762e20.cpp _ZNK14Object0077456012FUN_0136b280Ev
+FUN_013e4e30 src/game/unknown/func_00fc6c80.cpp _Z12FUN_013e4e30P13Entry00fc7060f

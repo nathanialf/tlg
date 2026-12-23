@@ -431,18 +431,20 @@ static inline void purgeGeometry(Object00b8a230 *geometry)
 /* derived name: the object a name of the second list names put among the
  * record's objects: looked up under the registry's lock, else loaded. A
  * function of one name: the reference is read before the lock is given back
- * (0xc75555), where in the loop's own body it is read behind it */
-static inline void addNamed(Record00c71690 *record, const Name &name)
+ * (0xc75555), where in the loop's own body it is read behind it. It is handed
+ * the list: its address is formed once, ahead of the room made for the names,
+ * and kept over the loop (0xc7542a), as at the third list's (0xc758e5) */
+static inline void addNamed(List00c71690<Ref00503fb0<Object016b9108>> *objects, const Name &name)
 {
     D_5945a38->lock201028.lock();
     const Ref00503fb0<Object016b9108> found(name);
     D_5945a38->lock201028.unlock();
     if (found.get()) {
-        FUN_00c7aac0(&record->objects60, found);
+        FUN_00c7aac0(objects, found);
     } else {
         Ref00503fb0<Object016b9108> loaded;
         FUN_00d43f90(D_5938c40->unknown38, &loaded, name, 0);
-        FUN_00c7aac0(&record->objects60, loaded);
+        FUN_00c7aac0(objects, loaded);
     }
 }
 
@@ -452,7 +454,7 @@ static inline void addNamed(Record00c71690 *record, const Name &name)
  * (an object the reader is at already has its references read alone), and
  * the types' listeners told. The scene's root lets go of the geometry data
  * it has no more use for */
-// NONMATCHING: 12,358 bytes of 12,778, 2,430 of 2,968 instructions aligned (registers masked, round 2330E)
+// NONMATCHING: 12,358 bytes of 12,778, 2,434 of 2,968 instructions aligned (registers masked, round 2332E)
 int FUN_00c74fd0(Record00c71690 *record, const void *data, u32 size, Object016b9108 **object)
 {
     record->clear();
@@ -483,7 +485,7 @@ int FUN_00c74fd0(Record00c71690 *record, const void *data, u32 size, Object016b9
             for (u32 i = 0; i < named; ++i) {
                 const Name each(record->names20.array.at(i));
                 if (each.index)
-                    addNamed(record, each);
+                    addNamed(&record->objects60, each);
             }
         }
     }
