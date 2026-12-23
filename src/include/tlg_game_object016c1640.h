@@ -490,10 +490,11 @@ class Command016c1640 /* derived name */
     float unknown14b4; /* +0x14b4: the step from one frame to the next on the curve (0x112f3ae) */
     Array05943280<int> array14b8; /* +0x14b8: elements not traced */
     Array05943280<int> array14d0; /* +0x14d0: elements not traced */
-    /* +0x14e8: a pointer to the pointer to the neck's frames, read again behind each call (0x112e7c2, 0x112f38d,
-     * 0x112f9e3) in steps of 0x20 bytes (0x112f3aa); indexed by an int: the counters are sign-extended (0x112f3b7,
-     * 0x112f944, 0x112fac4, 0x112fbbf), where the arrays' subscript takes an unsigned. Who fills it is not read */
-    Frame016c1128 **frames14e8;
+    /* +0x14e8: the neck's frames, an array another object holds: its data read again behind each call (0x112e7c2,
+     * 0x112f38d, 0x112f9e3) in steps of 0x20 bytes (0x112f3aa), its count at +8 (0x112ff24); indexed by an int, the
+     * array's at(): the counters are sign-extended (0x112f3b7, 0x112f944, 0x112fac4, 0x112fbbf, 0x1130641). Who fills
+     * it is not read */
+    Array05943280<Frame016c1128> *frames14e8;
     u8 unknown14f0[0x10];
     Array05943280<int> array1500; /* +0x1500: elements not traced */
     u8 unknown1518[0x28];

@@ -17,7 +17,7 @@ int FUN_00e66e40(lua_State *state) /* derived name */
         if (!object)
             return 0;
         Property00e78f90 property;
-        if (FUN_00cb7e20(object->type, &handle.name, &property)) {
+        if (FUN_00cb7e20(object->type, handle.name, &property)) {
             for (int argument = 2; argument <= count; ++argument) {
                 ArgumentReader00c91760 value(state, &property, argument, 2, -1);
                 FUN_013ca090(&property, object, &value, 1);
@@ -39,7 +39,7 @@ int FUN_00e67070(lua_State *state) /* derived name */
         if (!object)
             return 0;
         Property00e78f90 property;
-        if (FUN_00cb7e20(object->type, &handle.name, &property)) {
+        if (FUN_00cb7e20(object->type, handle.name, &property)) {
             for (int argument = 2; argument <= count; ++argument) {
                 ArgumentReader00c91760 value(state, &property, argument, 3, -1);
                 FUN_013ca090(&property, object, &value, 1);

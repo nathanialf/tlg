@@ -1,12 +1,6 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_task00228980.h"
 
-/* derived names: a class whose destructor does nothing, the vtable at
- * 0x16a7930 (stored by FUN_00227900): slot 0 the complete destructor, slot 1
- * the deleting one (operator delete of the object). */
-class Object00228d10 /* derived name */
-{
-  public:
-    virtual ~Object00228d10();
-};
-
-Object00228d10::~Object00228d10() {}
+/* the task's destructors: the complete one does nothing, the deleting one
+ * frees the object (operator delete); the vtable at 0x16a7930 (stored by FUN_00227900) */
+Object016a7930::~Object016a7930() {}

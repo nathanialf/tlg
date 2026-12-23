@@ -62,7 +62,7 @@ inline const Property00e78f90 *findProperty(const Type00503fb0 *type, const Name
 /* derived names: a type's property of a name, looked up in the type's
  * table and then in each parent's; copied to `property` when found (it may
  * be null) and 1 answered, else 0 (FUN_00cb7e20, leaf_00cb7e20.cpp) */
-int FUN_00cb7e20(const Type00503fb0 *type, const Name *name, Property00e78f90 *property);
+int FUN_00cb7e20(const Type00503fb0 *type, const Name &name, Property00e78f90 *property);
 
 /* derived names: a reader of one argument of the frame for the script's
  * property calls: its index the argument's offset from the first less the

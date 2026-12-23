@@ -560,7 +560,7 @@ int FUN_00c74fd0(Record00c71690 *record, const void *data, u32 size, Object016b9
                  * over last: its block stands in front of the join (0xc77d00),
                  * behind the arrays' (each arm has its own copy of their end's
                  * move, 0xc772cd, 0xc77332, 0xc77763) */
-                if (FUN_00cb7e20(type, &record->names0.array.at(place), &property) &&
+                if (FUN_00cb7e20(type, record->names0.array.at(place), &property) &&
                     !(property.unknown4 & 2)) {
                     if (referencesOnly) {
                         /* `== 0`: inferred from the order of the two ways at

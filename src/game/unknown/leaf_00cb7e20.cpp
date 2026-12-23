@@ -4,11 +4,11 @@
 /* derived name: a type's property of a name: the type's own table, then
  * each parent's; the entry's property copied out when there is somewhere to
  * put it. Answers whether one was found. */
-int FUN_00cb7e20(const Type00503fb0 *type, const Name *name, Property00e78f90 *property)
+int FUN_00cb7e20(const Type00503fb0 *type, const Name &name, Property00e78f90 *property)
 {
     int found = 0;
     if (type) {
-        const unsigned key = name->index;
+        const unsigned key = name.index;
         for (; type; type = type->parent) {
             if (type->propertyChains == 0)
                 continue;

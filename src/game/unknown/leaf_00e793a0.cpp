@@ -23,7 +23,7 @@ int FUN_00e793a0(lua_State *state) /* derived name */
     if (type && typeOf(state, 2) == 4) {
         Name name = Name(HashedString(state, 2));
         Property00e78f90 property;
-        if (FUN_00cb7e20(type, &name, &property)) {
+        if (FUN_00cb7e20(type, name, &property)) {
             FUN_00c8af90(state, &property);
             return 1;
         }

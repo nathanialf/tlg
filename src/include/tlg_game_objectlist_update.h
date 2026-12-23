@@ -33,6 +33,16 @@ inline void releaseBody(PhysicsShape *shape)
     }
 }
 
+/* derived names: what a list's owner does when an object is dropped, goes to
+ * the third list or leaves it: nothing but for the classes that have a
+ * function of their own (above, and FUN_013a3900's first list: 0x13a3a86,
+ * 0x13a3bbf and 0x13a3ef3, 0x13a40bf) */
+template <class T> inline void releaseBody(T *) {}
+
+template <class T> inline void objectShared(T *) {}
+
+template <class T> inline void objectUnshared(T *) {}
+
 /* the objects sorted by who holds them, under the array's lock: an object
  * whose last reference is the second list's is dropped there, one that has
  * been taken again goes to the third list and the array; those added since
@@ -51,7 +61,8 @@ template <class T> void ObjectList00ce2900<T>::update() /* derived name */
             dropReference(object);
         } else {
             linkFirst(shared, object);
-            array.push(object);
+            array.pushThroughOwner(object);
+            objectShared(object);
         }
     }
     lock.lock();
@@ -62,6 +73,7 @@ template <class T> void ObjectList00ce2900<T>::update() /* derived name */
             addFirst(unshared, object);
         } else {
             addShared(object);
+            objectShared(object);
         }
     }
     lock.unlock();
@@ -74,6 +86,7 @@ template <class T> void ObjectList00ce2900<T>::update() /* derived name */
             unlink(*object);
             linkFirst(unshared, object);
             array.removeSwap(i);
+            objectUnshared(object);
             --count;
             --i;
         }

@@ -83,7 +83,7 @@ struct ObjectList00ce2900 /* derived name */
     void addShared(T *object) /* derived name */
     {
         addFirst(shared, object);
-        array.push(object);
+        array.pushThroughOwner(object);
     }
 
     /* the object after one of a list */

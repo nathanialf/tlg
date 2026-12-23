@@ -60,13 +60,42 @@ struct JobDescriptor00d680b0 { /* derived name */
     JobFunction00d680b0 function; /* +0x0 */
     u32 flags;                    /* +0x8 */
     Element013bb300 *group;       /* +0x10: the group it belongs to */
-    u64 unknown18;                /* +0x18 */
-    u32 unknown20;                /* +0x20: 1 or -1 where a creator sets it */
+    int *unknown18; /* +0x18: a word of the creator's object (0x227b3a, 0x13a49a8), not traced */
+    u32 unknown20;  /* +0x20: 1 or -1 where a creator sets it */
 };
 
 /* the group hand-out (0xd67b60, leaf_00d67b60.cpp): a free entry's two ids,
  * its index in the low half, as Object016c8208::entry() takes them */
 u64 FUN_00d67b60(); /* derived name */
+
+/* derived name: the descriptor of a job made in a group: the entry the
+ * group's ids name, one use of it held until the descriptor goes (its use
+ * dropped and the pointer cleared: 0xce1ef8, 0x227c01, 0x227c8c, 0x13a4a70;
+ * the other creators' descriptors, 95 call sites, have no such end) */
+struct GroupJobDescriptor00d680b0 : JobDescriptor00d680b0 { /* derived name */
+
+    template <class Task>
+    GroupJobDescriptor00d680b0(void (*function)(Task *task)) : JobDescriptor00d680b0(function)
+    {
+    }
+
+    ~GroupJobDescriptor00d680b0()
+    {
+        if (group) {
+            D_5989c08->FUN_00d6b9a0(group);
+            group = 0;
+        }
+    }
+
+    /* after the constructor: FUN_013a3900 sets the flags between the two
+     * (0x13a4957, 0x13a4984) */
+    void setGroup(u64 id) /* derived name */
+    {
+        group = D_5989c08->entry(id);
+        if (group)
+            __sync_fetch_and_add(&group->unknown18, 1);
+    }
+};
 
 /* the job hand-out (0xd680b0, leaf_00d67e70.cpp) */
 Job00d680b0 *FUN_00d680b0(const JobDescriptor00d680b0 &descriptor); /* derived name */

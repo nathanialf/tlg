@@ -280,7 +280,7 @@ struct JobHead00d680b0 { /* derived name */
     Object016c81c0 *parent;
     JobFunction00d680b0 function; /* +0x8 */
     Element013bb300 *group;       /* +0x10 */
-    u64 unknown18;                /* +0x18 */
+    int *unknown18;               /* +0x18 */
     u32 unknown20;                /* +0x20 */
     u32 flags;                    /* +0x24: 0x40 run one priority lower (0xd6b79c) */
 };
@@ -411,13 +411,16 @@ class Object016c8208 : public Object016b9108 /* derived name */
 
     /* the entry a group's ids name: its index in the low half, and the entry's
      * own count of uses in the high half, which moves on when the entry is let
-     * go; null when it is another use's (0xd67e88 to 0xd67ebb) */
+     * go; null when it is another use's (0xd67e88 to 0xd67ebb). The high half is
+     * taken first: at its last reader the ids are still copied for it (0xce1f79,
+     * 0x13a4aae), so the low half is read after */
     Element013bb300 *entry(u64 group) /* derived name */
     {
         if (!group)
             return 0;
+        const int uses = static_cast<int>(group >> 32);
         Element013bb300 &found = entriesa0.at(static_cast<int>(group));
-        return found.unknown1c == static_cast<int>(group >> 32) ? &found : 0;
+        return found.unknown1c == uses ? &found : 0;
     }
 
     /* 0xd6b750 (leaf_00d6b750.cpp): a job run in the caller's thread, given

@@ -9,6 +9,7 @@
 #include "tlg_game_mutex.h"
 #include "tlg_game_mutex00bed400.h"
 #include "tlg_game_node.h"
+#include "tlg_game_object013a3900.h"
 #include "tlg_game_object016b8c00.h"
 #include "tlg_game_object016b9108.h"
 #include "tlg_game_objectlist.h"
@@ -45,20 +46,18 @@ class Object016b7c28 /* derived name */
         return 1;
     }
 
-  private:
-    Mutex00bed400 mutex8; /* +0x8 */
+    Mutex00bed400 mutex8; /* +0x8: held while FUN_013a3900 brings a list up to date */
 
-  public:
     /* +0x18: held by FUN_004e2330 around a clip's binding (0x4e2577 to
      * 0x4e25d9) */
     Mutex013847e0 mutex18;
 
-  private:
     Mutex013847e0 mutex30;                     /* +0x30 */
-    ObjectList00ce2900<Object016b9108> list48; /* +0x48: its objects not traced */
-    ObjectList00ce2900<Object016b9108> list80; /* +0x80: its objects not traced */
-    Array01343a80<void *> arrayB8;             /* +0xb8: not traced */
-    AtomicRef0045c470<Object016b8c00> heap;    /* +0xd0: "animation" (0xc35ee5) */
+    ObjectList00ce2900<Object013a3900> list48; /* +0x48 */
+    ObjectList00ce2900<Object00bffb10> list80; /* +0x80 */
+    /* +0xb8: the first list's shared objects again, sorted by FUN_00bed8c0 */
+    Array01343a80<Object013a3900 *> objects; /* derived name */
+    AtomicRef0045c470<Object016b8c00> heap;  /* +0xd0: "animation" (0xc35ee5) */
 };
 
 #endif

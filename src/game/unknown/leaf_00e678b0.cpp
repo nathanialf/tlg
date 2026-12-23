@@ -18,7 +18,7 @@ int FUN_00e678b0(lua_State *state) /* derived name */
             return 0;
         if (typeOf(state, 2) == 3) {
             Property00e78f90 property;
-            if (FUN_00cb7e20(object->type, &handle.name, &property)) {
+            if (FUN_00cb7e20(object->type, handle.name, &property)) {
                 ArgumentReader00c91760 value(state, &property, 3, 1, (int)toNumber(state, 2) - 1);
                 FUN_013ca090(&property, object, &value, 1);
             }

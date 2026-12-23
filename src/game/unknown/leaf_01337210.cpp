@@ -55,7 +55,7 @@ void FUN_01337210() /* derived name */
  * eight bytes at +0x2c0 it gives the job (0x1337471), not traced */
 struct Object05835fb0 { /* derived name */
     u8 unknown0[0x2c0];
-    u64 unknown2c0; /* +0x2c0 */
+    int *unknown2c0; /* +0x2c0 */
 };
 
 extern Object05835fb0 *D_5835fb0;

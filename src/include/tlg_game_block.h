@@ -91,6 +91,15 @@ extern Ref00503fb0<Owner05943280> D_5943280[HEAP_TABLE_SIZE];
  * link inlines it, as currentHeapIndex() below */
 Owner05943280 *heapAt(unsigned index);
 
+/* derived name: the heap a block's header names, null for a header not
+ * tagged 10, defined with the table too. Each unit calls it and the link
+ * inlines it: the null arm is gone where the function that grows is the
+ * final one (FUN_00ce3150, 0xce33c1; FUN_00ce3790) and stays where the link
+ * inlines that function once more (the same update() in FUN_013a3900,
+ * 0x13a3b5d and five more). Inferred from that pair: the base holds no copy
+ * of it, as of heapAt() */
+Owner05943280 *ownerOfBlock(const void *block);
+
 extern __thread Owner05943280 *D_16dc090; /* derived name: the calling thread's heap */
 
 /* derived name: the index of the calling thread's heap in the table, 0 when
@@ -233,6 +242,15 @@ inline void *reallocateOwnedBlock(void *block, unsigned size, unsigned alignment
     if (header->tag == 10)
         owner = D_5943280[header->owner].get();
     return owner->slot5(block, size, alignment, 1);
+}
+
+/* derived name: the same with the owner looked up by ownerOfBlock() */
+inline void *reallocateThroughOwner(void *block, unsigned size, unsigned alignment,
+                                    Owner05943280 *first) /* derived name */
+{
+    if (!block)
+        return first->slot4(size, alignment, 1);
+    return ownerOfBlock(block)->slot5(block, size, alignment, 1);
 }
 
 /* derived name: the release as a function of its own, the copy the

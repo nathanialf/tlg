@@ -43,7 +43,7 @@ int ArrayNewIndexM(lua_State *state)
         if (!object)
             return 0;
         Property00e78f90 property;
-        if (FUN_00cb7e20(object->type, &handle.name, &property) && typeOf(state, 2) == 3) {
+        if (FUN_00cb7e20(object->type, handle.name, &property) && typeOf(state, 2) == 3) {
             Element00e6a5a0 element;
             element.index = (int)toNumber(state, 2) - 1;
             element.found = 0;

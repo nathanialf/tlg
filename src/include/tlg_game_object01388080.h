@@ -278,7 +278,10 @@ class Owner05943280;  /* tlg_game_block.h */
 class Target00cf8210; /* leaf_00cf8210.cpp */
 
 /* derived names: an entry of the queue's array at +0x3c8: slot 9 called on
- * each by FUN_00d8f280, slot 12 with the float at +0x39c by FUN_013a5580 */
+ * each by FUN_00d8f280, slot 12 with the float at +0x39c by FUN_013a5580,
+ * slot 13 with the same by the jobs FUN_00ce1d20 makes, one for each entry
+ * whose two words at +0xdc and +0xe0 are 0 (FUN_013b0c40 looks at the first
+ * again when it runs) */
 class Entry05938c40 /* derived name */
 {
   public:
@@ -295,6 +298,14 @@ class Entry05938c40 /* derived name */
     virtual void slot10();            /* derived name; not traced */
     virtual void slot11();            /* derived name; not traced */
     virtual void slot12(float value); /* derived name */
+    virtual void slot13(float value); /* derived name */
+
+    u8 unknown8[0xd0];
+    /* +0xd8: the entries of one value in a row share a group; a new value
+     * waits for the group before (0xce1dbf to 0xce1ddd) */
+    int order;     /* derived name */
+    int unknowndc; /* +0xdc */
+    int unknowne0; /* +0xe0 */
 };
 
 /* derived names: the member at +0xb0 of the object at 0x5938c40: the queue

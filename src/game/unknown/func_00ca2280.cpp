@@ -17,3 +17,9 @@ Owner05943280 *heapAt(unsigned index) /* derived name */
 {
     return D_5943280[index].get();
 }
+
+Owner05943280 *ownerOfBlock(const void *block) /* derived name */
+{
+    const BlockHeader05943280 *header = static_cast<const BlockHeader05943280 *>(block) - 1;
+    return header->tag == 10 ? D_5943280[header->owner].get() : 0;
+}

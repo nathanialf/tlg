@@ -24,7 +24,7 @@ struct PropertyBinding00d72f40 { /* derived name */
         value = 0;
         if (object.get()) {
             Property00e78f90 found;
-            if (FUN_00cb7e20(object.get()->type, &name, &found))
+            if (FUN_00cb7e20(object.get()->type, name, &found))
                 value = reinterpret_cast<char *>(object.get()) + found.offset;
         }
     }

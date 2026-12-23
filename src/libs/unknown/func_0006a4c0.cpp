@@ -90,9 +90,10 @@ static inline void initLeaf(hknpShapeSlot22Output &leaf, const hkTransform &tran
 }
 
 // NONMATCHING: 1,641 bytes of 1,641, 330 instructions of 330, 310 of them equal, every relocation in its place. Left: the
-// vector arithmetic before the inner loop (0x6a931 to 0x6a94e): the direction's product is made before the cosine is
-// doubled there, after it here; the cosine's absolute value is then in xmm2 there, in xmm9 here, and the inner loop's
-// temporaries follow.
+// order instruction selection gives at two places, and the vector registers from 0x6a931 to the end of the inner loop.
+// Before the loop (0x6a937 to 0x6a94e) the base has the direction's product, the doubled cosine, the two loads, the
+// difference, the shift; here the doubled cosine is first and the loads are last. In the loop the counter is incremented
+// before the last product there (0x6a9bc, 0x6a9bf), after it here.
 void hknpMotionWeldingModifier::FUN_0006a4c0(const ThreadContext0006a4c0 *threadContext,
                                              const ModifierSharedData *sharedData,
                                              const void *argument3,

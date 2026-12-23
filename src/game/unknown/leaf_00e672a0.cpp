@@ -28,7 +28,7 @@ int FUN_00e672a0(lua_State *state) /* derived name */
         if (!object)
             return 0;
         Property00e78f90 property;
-        if (FUN_00cb7e20(object->type, &handle.name, &property) && !(property.unknown4 & 1)) {
+        if (FUN_00cb7e20(object->type, handle.name, &property) && !(property.unknown4 & 1)) {
             void *field = reinterpret_cast<char *>(object) + property.offset;
             if (property.isArray) {
                 switch (property.kind) {

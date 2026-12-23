@@ -1,5 +1,6 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_array01343a80.h"
+#include "tlg_game_bhvnode.h"
 #include "tlg_game_block.h"
 #include "tlg_game_command003e4440.h"
 #include "tlg_game_debuggeometries057c9c60.h"
@@ -17,6 +18,7 @@
 #include "tlg_game_object016c73f0.h"
 #include "tlg_game_object016cac70.h"
 #include "tlg_game_object016cbe98.h"
+#include "tlg_game_property00e78f90.h"
 #include "tlg_game_record002033c0.h"
 #include "tlg_libc.h"
 
@@ -1016,6 +1018,22 @@ inline void registerFadeController() /* derived name */
     D_16dc090 = saved;
 }
 
+/* derived names: two more bits of the property "flags" of the type under
+ * AnimationClip (D_57fbe40) named, when the type has the property: 4
+ * "IgnoreMarkers" and 5 "NoPreload" (0x1c4191 to 0x1c438b). A function of its
+ * own is inferred: the property stands in the slot the registrations' fields
+ * stand in (rbp-0x1040), and its two names are released ahead of the next
+ * call */
+inline void nameAnimationClipFlags() /* derived name */
+{
+    Property00e78f90 property;
+    if (FUN_00cb7e20(D_57fbe40, Name("flags"), &property)) {
+        Object016c7020 *flags = static_cast<Object016c7020 *>(property.enumeration);
+        flags->set(Name("IgnoreMarkers"), 4, 0, 0);
+        flags->set(Name("NoPreload"), 5, 0, 0);
+    }
+}
+
 /* derived name: the game's start, once, before its loop: the resource
  * manager's two words and the look-up of names set (0x1bd05e, 0x1bd06c,
  * 0x1bd073), the tables of angles and roots worked out (0x1bd080 to
@@ -1104,8 +1122,7 @@ int FUN_001bd010(Holder001bd010 *holder) /* derived name */
      * kind 15) appended to the list at +0x10 of the resources' source, whose
      * array its class lacks yet (0x1c3ff9 to 0x1c418c) */
     FUN_005ccd60();
-    /* not written: "IgnoreMarkers" (4) and "NoPreload" (5) named in the table
-     * of the clips' property "flags" (0x1c4191 to 0x1c438b) */
+    nameAnimationClipFlags();
     FUN_007b3320();
     if (Object016b89c8 *functions = D_5938c40->functions) {
         FUN_00c87e30(functions, "AnimationClipSampling", FUN_005f1b70,

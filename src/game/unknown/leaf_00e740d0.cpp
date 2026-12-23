@@ -60,7 +60,7 @@ int FUN_00e740d0(lua_State *state) /* derived name */
     int found;
     {
         const Name key(Name::intern(name));
-        found = FUN_00cb7e20(type, &key, &property);
+        found = FUN_00cb7e20(type, key, &property);
     }
     if (!found)
         return 0;

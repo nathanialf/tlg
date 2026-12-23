@@ -77,6 +77,16 @@ template <class T> class Array05943280 /* derived name */
         new (&data[index]) T(value);
     }
 
+    /* the same append, the owner looked up by the heap table's own function
+     * (ownerOfBlock): the lists' update() (tlg_game_objectlist_update.h) */
+    void pushThroughOwner(const T &value) /* derived name */
+    {
+        unsigned index = count++;
+        if (count > capacity)
+            growThroughOwner(count);
+        new (&data[index]) T(value);
+    }
+
     /* puts a copy of the value before the first element: an empty array
      * appends it, else the count is raised, the block grown when it is full
      * and the elements moved up one (FUN_006e0240, over floats: the bytes
@@ -836,6 +846,19 @@ template <class T> class Array05943280 /* derived name */
         const unsigned bytes = target * sizeof(T);
         Owner05943280 *first = D_5943280[allocator].get();
         data = static_cast<T *>(reallocateOwnedBlock(data, bytes, alignof(T), first));
+    }
+
+    /* grow() through reallocateThroughOwner */
+    void growThroughOwner(unsigned size) /* derived name */
+    {
+        unsigned step = size / 2 + 1;
+        step = step < unsigned(0x400000 / sizeof(T)) ? step : unsigned(0x400000 / sizeof(T));
+        unsigned target = size + step;
+        target = target < 0x1fffffffu ? target : 0x1fffffffu;
+        capacity = target;
+        const unsigned bytes = target * sizeof(T);
+        Owner05943280 *first = heapAt(allocator);
+        data = static_cast<T *>(reallocateThroughOwner(data, bytes, alignof(T), first));
     }
 
     T *data;            /* +0x0 */
