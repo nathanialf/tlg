@@ -9,14 +9,13 @@ static inline u64 lowBits(u32 count)
     return count > 63 ? ~0ULL : (1ULL << count) - 1;
 }
 
-/* derived names: `count` bits of a value from bit `low`, at the bottom; 0
- * when the range wraps. */
-static inline u64 extractBits(u64 value, u32 low, u32 count)
+/* derived names: bits `low` to `high` of a value, at the bottom. */
+static inline u64 extractBits(u64 value, u32 low, u32 high)
 {
-    if (low + count - 1 < low) {
+    if (high < low) {
         return 0;
     }
-    return (value >> low) & lowBits(count);
+    return (value >> low) & lowBits(high - low + 1);
 }
 
 /* derived names: the value with bits `low` to `high` taken out and the bits
@@ -26,7 +25,7 @@ static inline u64 removeBits(u64 value, u32 low, u32 high)
     if (high < low) {
         return value;
     }
-    return (value & lowBits(low)) | (extractBits(value, high + 1, 63 - high) << low);
+    return (value & lowBits(low)) | (extractBits(value, high + 1, 63) << low);
 }
 
 /* derived names: the value with `bits` put in at `low` to `high` and the bits
@@ -37,7 +36,7 @@ static inline u64 insertBits(u64 value, u64 bits, u32 low, u32 high)
         return value;
     }
     return (value & lowBits(low)) | ((bits & lowBits(high - low + 1)) << low) |
-           (extractBits(value, low, 64 - low) << (high + 1));
+           (extractBits(value, low, 63) << (high + 1));
 }
 
 /* derived names: re-addresses an offset from one interleave to another: the
@@ -49,10 +48,10 @@ static inline u64 insertBits(u64 value, u64 bits, u32 low, u32 high)
  * `samples` / `elements`, the product with `pipes` halved into bytes and the
  * pipe field put back one bit higher. 0 for no pipes or no elements. Class and
  * method unknown; no caller in the executable. */
-// NONMATCHING: every block in the base's shape (13/227 by position, 728 bytes for 714) but two: the product
-// `offset * pipes * 2 / 8` is `shl 1; shr 3` in the base (`add rbx, rbx; shr rax, 3`) where this compiler folds it
-// to `shr 2; and` (the class of FUN_001a3c50's row bytes), and the frame is 0x28 for 0x18 (`elements` and `pipes`
-// spilled where the base keeps them in r8/r9 and r11); registers follow (round 1545B)
+// NONMATCHING: 716 bytes for 714, 221 instructions for 220 (round 2052X). Every block, the product and the frame
+// are the base's; left, one class, registers: the first field bit past the pipe's (interleave + banks) is spilled
+// where it is made and bankBits sits in r10d, where the base keeps the sum in r10d (spilled only around the last
+// call, 0x1a66b8, 0x1a66c5) and bankBits in eax, then r12 (0x1a660b, 0x1a662f)
 u64 FUN_001a65c0(u64 address, u64 base, u64 slice, u32 pipes, u32 bits, u32 elements, u32 bankBits,
                  u32 samples) /* derived name */
 {
@@ -61,11 +60,13 @@ u64 FUN_001a65c0(u64 address, u64 base, u64 slice, u32 pipes, u32 bits, u32 elem
     if (pipes == 0) {
         return 0;
     }
-    u64 offset = address - (base & (~0ULL << (interleave + banks + bankBits + 1))) +
-                 slice * elements * 8 / pipes;
-    u64 bank = extractBits(offset, interleave + banks, bankBits + 1);
-    u64 pipe = extractBits(offset, interleave, banks);
-    offset = removeBits(offset, interleave, interleave + banks + bankBits);
+    const u32 bankCount = bankBits + 1;                                        /* derived name */
+    const u64 baseOffset = base & (~0ULL << (interleave + banks + bankCount)); /* derived name */
+    const u64 sliceOffset = slice * elements * 8 / pipes;                      /* derived name */
+    u64 offset = address - baseOffset + sliceOffset;
+    u64 bank = extractBits(offset, interleave + banks, interleave + banks + (bankCount - 1));
+    u64 pipe = extractBits(offset, interleave, interleave + (banks - 1));
+    offset = removeBits(offset, interleave, interleave + banks + (bankCount - 1));
     if (elements == 0) {
         return 0;
     }
@@ -75,6 +76,6 @@ u64 FUN_001a65c0(u64 address, u64 base, u64 slice, u32 pipes, u32 bits, u32 elem
     if (rowBytes != 0) {
         shift = FUN_001a6f30(rowBytes);
     }
-    offset = insertBits(offset, bank, shift, shift + bankBits);
-    return insertBits(offset * pipes * 2 / 8, pipe, interleave + 1, interleave + banks);
+    offset = insertBits(offset, bank, shift, shift + (bankCount - 1));
+    return insertBits(offset * 2 * pipes / 8, pipe, interleave + 1, interleave + banks);
 }

@@ -123,8 +123,10 @@ struct Curve00517a50 { /* derived name */
      * joined addresses are made; the base shows the branches, not the text). INFERRED: the base has no such
      * function at an address, one caller takes it in line. Shown by the base in FUN_013304f0: the path's
      * keys, count, limit and scale are read again together (0x13306a5 to 0x13306b3) and the last index is
-     * made anew (0x13306d0); both arms at the ends read `to` and `from` again behind a store to a tangent
-     * (0x1330a27 to 0x1330a75, 0x1330a90 to 0x1330af8: equal terms not joined), as through a reference that
+     * made anew (0x13306d0); both arms at the ends read `from` again behind a store to a tangent (0x1330a27,
+     * 0x1330a90), the last one `to` too, and the first one holds `to` from the second key's arm (0x1330a15,
+     * 0x1330a36, 0x1330a63): its difference with the tangent is a value made ahead of the tangent's store, no step
+     * in the first tangent; equal terms are not joined, as through a reference that
      * may alias the keys; the last arm reads `from` ahead of the tangent (the tangent stands on the left, 0x1330ac4)
      * and adds `to` in a step of its own (`to` on the left, 0x1330af0); the tangents move whole as one 32-bit vector
      * (0x1330717, 0x1330ca8), which this compiler does for a four-byte aligned Float4 and not for Float4A. */
@@ -146,11 +148,12 @@ struct Curve00517a50 { /* derived name */
         if (i > 0)
             fromTangent = tangentBetween(from - keys[i - 1].position, direction, length);
         if (i + 1 < lastKey) {
-            toTangent = tangentBetween(keys[i + 2].position - to, direction, length);
-            if (i <= 0) {
-                fromTangent = to - Float4A(toTangent);
-                fromTangent = Float4A(fromTangent) - from + (to - from);
-            }
+            const Float4A tangent = tangentBetween(keys[i + 2].position - to, direction, length);
+            /* derived name: the point a tangent ahead of `to` */
+            const Float4A before = to - tangent;
+            toTangent = tangent;
+            if (i <= 0)
+                fromTangent = before - from + (to - from);
         }
         if (i > 0 && i + 1 >= lastKey) {
             toTangent = Float4A(from.x + fromTangent.x, from.y + fromTangent.y,

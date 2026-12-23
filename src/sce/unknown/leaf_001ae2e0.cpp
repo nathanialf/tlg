@@ -26,9 +26,6 @@ struct SurfaceParams001ae2e0 { /* derived name: twelve words */
 
 bool FUN_001a6f10(unsigned value); /* derived name */
 
-// NONMATCHING: FUN_001ae2e0 63/81, 269 B for 269 (round 1122D): scheduling only: the base shifts the bits (`shl r13d, 4`)
-// between the width's add and its shift in the 4 and 8 arm, the build after the height; the base loads the depth and the
-// count both before the product (`mov edx, [rbx+0x10]; mov esi, [rbx+0x14]`), the build interleaves them with it
 int FUN_001ae2e0(u64 *size, u32 *alignment, const SurfaceParams001ae2e0 *params) /* derived name */
 {
     if (!size || !alignment || !params)
@@ -42,20 +39,20 @@ int FUN_001ae2e0(u64 *size, u32 *alignment, const SurfaceParams001ae2e0 *params)
         if (params->compressed) {
             switch (params->bits) {
             case 1:
+                bits = 8;
                 width = (width + 7) / 8;
                 if (width == 0)
                     width = 1;
-                bits = 8;
                 break;
             case 4:
             case 8:
+                bits *= 16;
                 width = (width + 3) / 4;
                 if (width == 0)
                     width = 1;
                 height = (height + 3) / 4;
                 if (height == 0)
                     height = 1;
-                bits *= 16;
                 break;
             case 16:
                 break;
@@ -63,7 +60,7 @@ int FUN_001ae2e0(u64 *size, u32 *alignment, const SurfaceParams001ae2e0 *params)
                 return 0x80d30000;
             }
         }
-        *size = ((u64)bits * width * height * params->depth * params->count + 7) / 8;
+        *size = (width * height * params->depth * bits * params->count + 7) / 8;
         *alignment = 1;
         return 0;
     }

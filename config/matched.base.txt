@@ -15975,3 +15975,6 @@ FUN_00691620 src/game/unknown/func_0069b090.cpp _ZN14PointingCamera12FUN_0069162
 FUN_01368190 src/game/unknown/leaf_01368190.cpp _Z12FUN_01368190P6Float4RK7Float4ARKS_S5_fff
 FUN_014119e0 src/game/unknown/func_010ef520.cpp _Z12FUN_014119e0P13Joint016c1520if
 FUN_001a3c50 src/sce/unknown/func_001a3c50.cpp _Z12FUN_001a3c50Pjjjj
+FUN_001a5cb0 src/sce/unknown/leaf_001a5cb0.cpp _Z12FUN_001a5cb0PmPjS0_S0_PK20RenderTarget0149a070
+FUN_001ae2e0 src/sce/unknown/leaf_001ae2e0.cpp _Z12FUN_001ae2e0PmPjPK21SurfaceParams001ae2e0
+FUN_001ab750 src/sce/unknown/leaf_001aaaf0.cpp _Z12FUN_001ab750PK14Object001ab450Pmjjj

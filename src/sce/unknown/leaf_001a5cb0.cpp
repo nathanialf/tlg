@@ -31,11 +31,6 @@ static const u64 kTiledMask = 0x80000;   /* derived name: bit 19 */
  * the count times 256. Each output is optional: the byte count of the
  * view's slices, the alignment, the padded pitch and the padded height.
  * Returns 0x80d30000 for no target, the kind's error, or 0. */
-// NONMATCHING: 498 bytes both, 141 of 145 (round 2050X). Left, one class: the pitch word's load. The base loads
-// it into ecx ahead of the rows' spill and spills it behind the bextr's constant (0x1a5d2f to 0x1a5d3c); this
-// build loads it into eax behind that spill. The allocator spills the pitch at its load here ([896r,904r) in the
-// trace), so eax is free; in the base its range meets one that holds eax. The slices read ahead of the width
-// give the load behind the bextr, still in eax (140 of 145)
 int FUN_001a5cb0(u64 *size, u32 *alignment, u32 *pitch, u32 *height,
                  const RenderTarget0149a070 *target) /* derived name */
 {
@@ -48,8 +43,8 @@ int FUN_001a5cb0(u64 *size, u32 *alignment, u32 *pitch, u32 *height,
     if (result != 0)
         return result;
     const u32 count = FUN_001a6f50(kind);
-    const u32 rowsIn = target->word3c >> 16;
     const u32 width = ((target->pitch & 0x7ff) + 1) * 8;
+    const u32 rowsIn = target->word3c >> 16;
     const u32 slices = ((target->view >> 13) & 0x7ff) + 1;
     const int mode = FUN_012fcfd0();
     const u32 flags = target->colorInfo;

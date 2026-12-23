@@ -365,6 +365,20 @@ int FUN_001ab6b0(const Object001ab450 *self, u64 *out, u32 x, u32 y, u32 z) /* d
     return 0;
 }
 
+/* derived names: FUN_001ab6b0's twin that leaves the offset in bits; returns
+ * 0, or 0x80d30000 without an output. No caller in the executable. */
+int FUN_001ab750(const Object001ab450 *self, u64 *out, u32 x, u32 y, u32 z) /* derived name */
+{
+    if (!out)
+        return 0x80d30000;
+    const u64 element = FUN_001ab7e0(x, y, z, self->bits, self->kind, self->unknown8);
+    const u64 slice = z / self->thickness * self->tilesPerSlice * self->tileBytes;
+    const u64 elementOffset = element * self->bits;
+    const u64 tile = ((x >> 3) + (y >> 3) * (u64)self->tilesAcross) * self->tileBytes + slice;
+    *out = elementOffset + tile * 8;
+    return 0;
+}
+
 /* derived names: the index of the element at (x, y, z) inside its 8 by 8
  * tile, from the bits per element, the tile mode's kind (0, 1, 2 and 4 are
  * read) and the measure's +0x18 (3, 7, 9, 10, 13 and 15 give 4 slices to a
