@@ -28,57 +28,6 @@ void FUN_00195fe0(Object00195ff0 *self) /* derived name */
     FUN_00195ff0(self);
 }
 
-/* derived name: the tree built over boxes: emptied, the nodes grown to
- * room for twice as many leaves as the boxes fill at a quarter of the leaf
- * size, the root taken, the indices of the boxes and the box around their
- * centres made, the root's subtree built (0x196720) and refitted. */
-// NONMATCHING: 149 of 248 by a listing with 0x196720's draft defined in this file (145 before):
-// the base keeps the box around the centres in six registers through the loop (LICM's
-// promotion, the box stored after it); the draft's callee copies the box into its first job,
-// and the loop's 16-bit compares stay to be read (the base's are 32-bit over zero-extended
-// values).
-void BroadPhaseTree00142a40::FUN_00196190(const hkAabb16 *aabbs, const u32 *bodyIndices,
-                                          int numAabbs)
-{
-    if (numAabbs == 0) {
-        return;
-    }
-    reset();
-    numEntries = numAabbs;
-    nodes.growTo(2 * (numAabbs / (maxLeafEntries >> 2)) + 1);
-    nodes.FUN_00196630(&root);
-
-    hkArray<int>::Temp indices(numAabbs);
-    indices.setSize(numAabbs);
-    hkAabb16 centres;
-    centres.setEmpty();
-    for (int i = 0; i < numAabbs; i++) {
-        indices[i] = i;
-        u16 centre[3];
-        for (int j = 0; j < 3; j++) {
-            centre[j] = u16((aabbs[i].min[j] >> 1) + (aabbs[i].max[j] >> 1));
-        }
-        for (int j = 0; j < 3; j++) {
-            centres.min[j] = hkMath::min2(centres.min[j], centre[j]);
-        }
-        for (int j = 0; j < 3; j++) {
-            centres.max[j] = hkMath::max2(centres.max[j], centre[j]);
-        }
-    }
-    FUN_00196720(root, centres, aabbs, bodyIndices, indices.data, numAabbs);
-    nodes.FUN_00197610(&nodes.elements[root]);
-}
-
-/* A subtree waiting to be built (derived names), 32 bytes: the box around
- * its boxes' centres, its run of the indices and the node it becomes. */
-struct BuildJob00196720 /* derived name */
-{
-    hkAabb16 centres;
-    int start;
-    int count;
-    int nodeIndex;
-};
-
 /* A box's centre, each axis's halves summed. derived name. */
 static inline void getCentre2(const hkAabb16 &aabb, u32 (&centre2)[3])
 {
@@ -97,6 +46,51 @@ static inline void includeCentre(hkAabb16 &aabb, const u32 (&centre2)[3])
         aabb.max[i] = hkMath::max2(aabb.max[i], u16(centre2[i]));
     }
 }
+
+/* derived name: the tree built over boxes: emptied, the nodes grown to
+ * room for twice as many leaves as the boxes fill at a quarter of the leaf
+ * size, the root taken, the indices of the boxes and the box around their
+ * centres made, the root's subtree built (0x196720) and refitted. */
+// NONMATCHING: 946 bytes of 980, 96 of 252 by match_check: the loop over the boxes. Its loads'
+// order and the box kept in six registers and stored after it are the base's; the base compares
+// each axis in 32 bits, both sides zero-extended from 16 (0x196471 to 0x1964b1, and 0x196a80 in
+// 0x196720), where includeCentre's min2 and max2 compare in 16. The other instructions pair with
+// the base's and differ in registers, which follow the loop's. The base names 0x196570 where this
+// text writes growTo (its place in the object), with the body in line.
+void BroadPhaseTree00142a40::FUN_00196190(const hkAabb16 *aabbs, const u32 *bodyIndices,
+                                          int numAabbs)
+{
+    if (numAabbs == 0) {
+        return;
+    }
+    reset();
+    numEntries = numAabbs;
+    nodes.growTo(2 * (numAabbs / (maxLeafEntries >> 2)) + 1);
+    nodes.FUN_00196630(&root);
+
+    hkArray<int>::Temp indices(numAabbs);
+    indices.setSize(numAabbs);
+    hkAabb16 centres;
+    centres.setEmpty();
+    for (int i = 0; i < numAabbs; i++) {
+        indices[i] = i;
+        u32 centre2[3];
+        getCentre2(aabbs[i], centre2);
+        includeCentre(centres, centre2);
+    }
+    FUN_00196720(root, centres, aabbs, bodyIndices, indices.data, numAabbs);
+    nodes.FUN_00197610(&nodes.elements[root]);
+}
+
+/* A subtree waiting to be built (derived names), 32 bytes: the box around
+ * its boxes' centres, its run of the indices and the node it becomes. */
+struct BuildJob00196720 /* derived name */
+{
+    hkAabb16 centres;
+    int start;
+    int count;
+    int nodeIndex;
+};
 
 /* The subtree under a node built over the boxes the indices name, from a
  * stack of jobs: a job of fewer boxes than a leaf holds kept for the end,

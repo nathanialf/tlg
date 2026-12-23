@@ -1,5 +1,7 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_array01343a80.h"
+#include "tlg_game_decal.h"
+#include "tlg_game_direction.h"
 #include "tlg_game_object016a7be0.h"
 #include "tlg_libc.h"
 #include "tlg_math.h"
@@ -27,7 +29,9 @@ static inline float higher(float a, float b) /* derived name */
  * is read again there, behind the first copy's stores, and stands first in
  * the test at 0x29e35d; the walk is tested at its head and counts from 1 the
  * level at the end of the step: its guard is `count > 1` (0x29e2e3), its
- * register one below the index (0x29e2fa, 0x29e2fe) */
+ * register one below the index (0x29e2fa, 0x29e2fe); both levels are read,
+ * then the weight is made, then their difference (0x29e7fc: the difference
+ * takes the register the time leaves at the division, the first level not) */
 static inline void levelAt(float *level, const Array01343a80<float> &levels, float time,
                            const float &length, float step) /* derived name */
 {
@@ -43,8 +47,7 @@ static inline void levelAt(float *level, const Array01343a80<float> &levels, flo
     }
     for (unsigned i = 1; i < count; ++i) {
         if (time <= step) {
-            const float first = levels.at(i - 1);
-            *level = (levels.at(i) - first) * (time / step) + first;
+            *level = lerp(levels.at(i - 1), levels.at(i), time / step);
             return;
         }
         time -= step;
@@ -134,18 +137,19 @@ int FUN_0029e4a0(int mode, const Array01343a80<float> &levels, float *average, f
 /* derived name: a vector made of unit length, lane by lane, zero where it is
  * shorter than 0.00001: the divisor is the constant ones or the length spread
  * over four lanes, read through the address chosen (0x29e703, 0x29e70b), and
- * so is the answer, a Float4 (single loads, 0x29e73d and 0x29e741), as
- * levelDirectionOr()'s in func_00a104a0.cpp; the zero stands below the
- * quotient in the frame (0x29e738). In line in FUN_0029e940 too (0x2a0617) */
+ * so is the answer. The answer is of the aligned type: its x and y are one
+ * quadword, whole in FUN_0029e940 (0x2a06b0) and here read as its two halves
+ * (0x29e73d, 0x29e741), z on its own behind them (0x29e746, 0x2a06b3); the
+ * zero stands below the quotient in the frame (0x29e738) */
 static inline Float4A unitOrZero(const Float4A &v)
 {
     const float length = sqrtf(v.x * v.x + v.y * v.y + v.z * v.z);
     const bool tiny = length < 0.00001f;
     const Float4A lengths(length, length, length, length);
     const Float4Data &divisor = tiny ? FLOAT4_ONE : static_cast<const Float4Data &>(lengths);
-    const Float4 quotient(v.x / divisor.x, v.y / divisor.y, v.z / divisor.z, v.w / divisor.w);
-    const Float4 zero(0.0f, 0.0f, 0.0f, 0.0f);
-    const Float4 &unit = tiny ? zero : quotient;
+    const Float4A quotient(v.x / divisor.x, v.y / divisor.y, v.z / divisor.z, v.w / divisor.w);
+    const Float4A zero(0.0f, 0.0f, 0.0f, 0.0f);
+    const Float4A &unit = tiny ? zero : quotient;
     return Float4A(unit.x, unit.y, unit.z, v.w);
 }
 
@@ -170,28 +174,18 @@ static inline int sideAt(const Object016a7be0 *track, Float4A &side, float along
     return 1;
 }
 
-/* derived name: a margin's level a length along the path, left as it is
- * unless the widths are measured: both flags are asked again for each of the
- * two (0x29e750, 0x29e770; 0x29e810). It is written through a pointer, as the
- * class's lowestLevel() writes its own: the caller's two zeros are set ahead
- * of the tests (0x29e74e, 0x29e76b) and the levels stay whole words until
- * the caller reads them (0x29e8b1, 0x29e8b5) */
-static inline void marginAt(const Object016a7be0 *track, const Array01343a80<float> &margins,
-                            float along, float *margin)
-{
-    if ((track->flags & 4) && (track->flags1fc & 0x10))
-        levelAt(margin, margins, along, track->distance, track->widthInterval);
-}
-
 /* derived names: FUN_0029e630 (called twice by FUN_010eab40): the point a
  * length along the path moved to halfway between its two margins, each held
- * to 1 once both are read (0x29e8c6, 0x29e8ca); nothing unless the widths are
+ * to 2 once both are read (0x29e8c6, 0x29e8ca); nothing unless the widths are
  * measured. The side is not set where the path has no direction (0x29e690
- * goes past it with its registers as they are) */
-// NONMATCHING: 804 bytes for 782, 110 of 196 instructions aligned. The frame, the calls and the
-// unit side are the base's up to 0x29e73d. Left: the side's three loads (x, y, z in the base; x,
-// z, y here), and the first margin's walk: its blend stands in line in the base (0x29e7e1), ours
-// goes on to a block both margins share (the array's address in a register).
+ * goes past it with its registers as they are). The flags are asked again for
+ * each margin (0x29e750, 0x29e770; 0x29e810), its array named behind them
+ * (0x29e78f, 0x29e82e: no address of it is made ahead of the test); a margin
+ * is 0 until its level is written, and both stay whole words until they are
+ * held to 2 (0x29e8b1, 0x29e8b5). Both edges are the point plus the side
+ * scaled, the left one by less than nothing (the difference of the two is
+ * first in the products, 0x29e8df); their sum is made whole ahead of the
+ * half (0x29e8eb, behind the three products) */
 void Object016a7be0::middleAt(Float4A &point, float along) const
 {
     if (!(flags & 4) || !(flags1fc & 0x10))
@@ -201,15 +195,14 @@ void Object016a7be0::middleAt(Float4A &point, float along) const
     Float4A side;
     sideAt(this, side, along);
     float rightMargin = 0.0f;
-    marginAt(this, rightMargins, along, &rightMargin);
+    if ((flags & 4) && (flags1fc & 0x10))
+        levelAt(&rightMargin, rightMargins, along, distance, widthInterval);
     float leftMargin = 0.0f;
-    marginAt(this, leftMargins, along, &leftMargin);
-    const float right = lower(1.0f, rightMargin);
-    const float left = lower(1.0f, leftMargin);
-    const Float4A rightEdge(position.x + side.x * right, position.y + side.y * right,
-                            position.z + side.z * right, position.w);
-    const Float4A leftEdge(position.x - side.x * left, position.y - side.y * left,
-                           position.z - side.z * left, position.w);
-    point = Float4A((rightEdge.x + leftEdge.x) * 0.5f, (rightEdge.y + leftEdge.y) * 0.5f,
-                    (rightEdge.z + leftEdge.z) * 0.5f, position.w);
+    if ((flags & 4) && (flags1fc & 0x10))
+        levelAt(&leftMargin, leftMargins, along, distance, widthInterval);
+    const float right = lower(2.0f, rightMargin);
+    const float left = lower(2.0f, leftMargin);
+    const Float4A rightEdge = position + side * right;
+    const Float4A leftEdge = position + side * -left;
+    point = (rightEdge + leftEdge) * 0.5f;
 }
