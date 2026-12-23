@@ -338,6 +338,25 @@ struct Object0112bd56 { /* derived name */
     int unknowncc; /* +0xcc */
 };
 
+/* derived name: the object the command holds at +0x13d8, its class not traced */
+struct Object0112cc01 {
+    u8 unknown0[0x5d8];
+    Ref00503fb0<Object016b9108> ref5d8; /* +0x5d8 (0x112cc01, 0x112ccd0) */
+
+    /* the reference handed out as one of the caller's own: taken for a test and dropped (0x112cc35 to 0x112ccb3), then
+     * taken again (0x112ccd0 to 0x112ccea) */
+    Ref00503fb0<Object016b9108> held() const /* derived name */
+    {
+        return ref5d8;
+    }
+};
+
+/* derived name: the object an instance holds at +0x460, its class not traced */
+struct Object0112cbb2 {
+    u8 unknown0[0x2c];
+    int unknown2c; /* +0x2c (0x112cbf4) */
+};
+
 /* derived names: the member at +0x1ac0 of Object016c1640 (0x1920 bytes),
  * whose destructor FUN_0112a9b0 passes the name "BirdHead_Command" to
  * FUN_00c89a10, empties the owner's reference and then releases its
@@ -349,6 +368,7 @@ class Command016c1640 /* derived name */
     Command016c1640(); /* FUN_01129d60, called by FUN_0110cc00 at +0x1ac0; not written */
     ~Command016c1640();
 
+    void FUN_011331c0(); /* derived name: not written; called by FUN_0112bcd0 (0x112cb9e) */
     void FUN_0112bcd0(
         float timeStep); /* derived name (func_0113d440.cpp): called by FUN_01114f30 (0x1119602) */
     /* derived name (leaf_0112ac60.cpp): its script function */
@@ -369,9 +389,10 @@ class Command016c1640 /* derived name */
     Object016cde08 *pivotSet; /* +0x28: the set in use (0x112bd86, 0x112be28) */
     u8 unknown30[0x470];
     Float4A point4a0; /* +0x4a0: the neck support looks at it with 4 in its aiStatus (0x112c779) */
-    u8 unknown4b0[0xf30];
-    float timeStep; /* +0x13e0 (0x112bd13) */
-    float rate;     /* +0x13e4: 1 / timeStep (0x112bd1f) */
+    u8 unknown4b0[0xf28];
+    Object0112cc01 *unknown13d8; /* +0x13d8 (0x112cbb9) */
+    float timeStep;              /* +0x13e0 (0x112bd13) */
+    float rate;                  /* +0x13e4: 1 / timeStep (0x112bd1f) */
     u8 unknown13e8[0xd0];
     Array05943280<int> array14b8; /* +0x14b8: elements not traced */
     Array05943280<int> array14d0; /* +0x14d0: elements not traced */
@@ -525,10 +546,11 @@ class Object016c1640 : public Object00c1b7f0, public Object013cd320 /* derived n
     void *unknown450;                       /* +0x450: null from the constructor */
 
   public:
-    Holder0112a9b0 *holder; /* +0x458 (FUN_0112a9b0) */
+    Holder0112a9b0 *holder;     /* +0x458 (FUN_0112a9b0) */
+    Object0112cbb2 *unknown460; /* +0x460 (0x112cbb2) */
 
   private:
-    u8 unknown460[0x10];
+    u8 unknown468[0x8];
     Object016d5d08 member470;     /* +0x470 */
     Gaze016c1640 gaze650;         /* +0x650 */
     Array01343a80<int> valuesef0; /* +0xef0 */

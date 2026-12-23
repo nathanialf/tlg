@@ -135,9 +135,12 @@ inline int Command016c1640::checkPivotSet(lua_State *state)
  * A member for the owner it reads: the class's destructor, right ahead of it (0x112a9b0), gives the script's name
  * "BirdHead_Command" back. The arguments are counted ahead of the test of the command, as FUN_00618dc0's (row) are: the
  * command, null where there is no instance, is tested again after its null has been kept (0x112ace6 to 0x112acf7). */
-// NONMATCHING: 4,285 bytes of 4,208, 875 of 943 instructions aligned, the frame's slots the base's. The head, "DeletePivot" and the rest of
-// "CheckPivotSet" stand; open: "AddPivot" from 0x112af00 to 0x112b2e6 (the registers of the search and the order of the
-// interpolation's loads) and the interpolation in "CheckPivotSet" (0x112b9a1 to 0x112ba60).
+// NONMATCHING: 4,285 bytes of 4,208, 882 of 943 instructions aligned, the frame's slots the base's. The head,
+// "DeletePivot" and the rest of "CheckPivotSet" stand; open: "AddPivot" from 0x112af00 to 0x112b2e6 and the registers
+// of the interpolation in "CheckPivotSet" (from 0x112b98c). In "AddPivot" the pivot's settings are read behind the
+// defaults' store (0x112b01c) and the reference again behind the insertion (0x112b250). Measured on this function's IR:
+// both follow where the link cannot tell the pivot's and the set's address from a local's. The base makes both with
+// plain loads (0x112af03, 0x112aee0); which text keeps them from the link is not found.
 int Command016c1640::FUN_0112ac60(lua_State *state)
 {
     int result = -1; /* the values a command has pushed, -1 for a failure */

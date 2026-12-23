@@ -68,6 +68,11 @@ static inline Vec4 signsOf(const Vec4 &mask)
 // inverting block) also puts the XZ blend after the minors, the base's
 // all-ones live into that block (a second use of V_SETALLONES in the entry
 // DAG makes the blend's operand live when it becomes available).
+// Round 2114X: the one instruction the base has more is a second zero (0x17c1f)
+// ahead of the YW blend, its all-ones being the entry's. In our IR every step
+// of the YW mask's chain has one user when InstCombine first runs, so it sinks
+// the whole chain into the inverting block (InstructionCombining.cpp:2362); the
+// lead is a text whose YW blend has a second user there.
 
 /* derived name: the 4x4 matrix m inverted into out by cofactors, a failure
  * (out untouched) when the determinant's magnitude is below the tolerance's

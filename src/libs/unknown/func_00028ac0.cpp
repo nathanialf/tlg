@@ -401,6 +401,7 @@ hkResult FUN_00028b80(const Vec4 &start, const Vec4 &end, float radius, float ma
     }
     const Vec4 zero = D_14b2060[2];
     const Vec4 half = D_14b2060[18];
+    const Vec4 quarter = D_14b2060[20];
     frame.translation = _mm_mul_ps(half, _mm_add_ps(start, end));
 
     const Vec4 radiusSquared = _mm_mul_ps(r, r);
@@ -417,7 +418,6 @@ hkResult FUN_00028b80(const Vec4 &start, const Vec4 &end, float radius, float ma
      * is given the quarter (0x290db). */
     hkMassElement cylinder;
     cylinder.transform = frame;
-    const Vec4 quarter = D_14b2060[20];
     const Vec4 across = _mm_mul_ps(
         quarter, _mm_add_ps(radiusSquared, _mm_mul_ps(_mm_mul_ps(length, length), D_14b2060[19])));
     setDiagonal(cylinder.properties.inertiaTensor,

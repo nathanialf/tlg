@@ -169,10 +169,11 @@ static inline Object016b9108 *copyOf(Object016b9108 *source)
  * anew; the pivot set asked for is taken (the one at +0x2e8 once, else the one at +0x2e0, else the first), and the set
  * at +0x2d8, a copy of it when there is none, moves towards it by pivotSetInterp. */
 // In this file for the vector constants it reads (0x5ad3520 to 0x5ad3580: 0x112c6ed, 0x112c754, 0x112c7ab, 0x112c830).
-// NONMATCHING: 5,406 bytes of 29,922, 601 of 5,346 instructions aligned: the first parts alone, 0x112bcd0 to 0x112cb94
-// (3,780 bytes); the rest is not written. Open in them: the loop over the pivots' lists is unrolled by five here and
-// stands in the base (its inner body 0x112bfe1 to 0x112c13a), and the order of the interpolation's loads
-// (0x112bfed).
+// NONMATCHING: 5,720 bytes of 29,922, 654 of 5,346 instructions aligned: the first parts alone, 0x112bcd0 to 0x112cced
+// (4,125 bytes) but for the two products kept at 0x112cbde and 0x112cbe6; the rest is not written. Open in them: the
+// loop over the pivots' lists is unrolled by five here and stands in the base (its inner body 0x112bfe1 to 0x112c13a),
+// the order of the interpolation's loads (0x112bfed), and the way of a released object, which joins the flag's one test
+// in the base (0x112cc2b to 0x112ccb3) and has a test of its own here.
 void Command016c1640::FUN_0112bcd0(float step)
 {
     Object016c1640 *const gaze = owner;
@@ -302,6 +303,17 @@ void Command016c1640::FUN_0112bcd0(float step)
                 if (asked.get())
                     gaze->ref2e8.set(asked.get());
             }
+        }
+    }
+
+    FUN_011331c0();
+    if (unknown13d8 && gaze->unknown460->unknown2c && unknown13d8->ref5d8.get()) {
+        /* INFERRED as a local: read once behind the null test and ahead of the raise (0x112cc18), kept over the raise
+         * and the release, tested behind them (0x112ccb3) */
+        const bool hidden = unknown18e0 & 1;
+        if (unknown13d8->held().get() && !hidden) {
+            const Ref00503fb0<Object016b9108> held = unknown13d8->held();
+            /* not written: the point at the held object's +0x2c0 (0x112cced) and its users, from 0x112ce8c on */
         }
     }
 }
@@ -1081,11 +1093,11 @@ NOINLINE const Float4Data &FUN_01436020(Float4A &result, const Float4 &value) /*
  * read (0x14360f9 to 0x143610f): four plain floats. FUN_014270b0
  * (0x1427443) and FUN_01428de0 (0x14295f2) call it; nothing is left in rax
  * for them. */
-// NONMATCHING: 627 bytes for 622 (round 2268S), one spill apart. The base keeps the axis's x in a register out
-// of both arms and stores it once behind the join (0x1436193); here each arm stores it, as the base itself does
-// with the axis's z in FUN_00f54500 (0xf5470b, 0xf5474a). The allocator keeps it to the join when something there
-// reads x ahead of the first cosine's call, or when the arms weigh more than the join (RegAllocGreedy.cpp,
-// addSplitConstraints): neither is found in a text yet.
+// NONMATCHING: 627 bytes for 622, 137 of 139 instructions aligned: one store apart. The allocator spills the
+// axis's x behind its definition in each arm. INFERRED for the base, from FUN_00ec3870 (a row, 0xec391a), where
+// this compiler does it: a store that ends both arms is merged into the join by branch folding (0x1436193). Here
+// the second arm ends with it, but the first reads VECTOR_X's x ahead of y and z; the base reads y, z, x
+// (0x1436133 to 0x1436140). Open: the text that reads x last.
 void FUN_01436080(Float4A *out, const Float4Data &direction, float limit, float inner,
                   float outer) /* derived name */
 {

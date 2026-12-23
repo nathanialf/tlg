@@ -256,11 +256,50 @@ static inline Float4 transformPoint(const Matrix01343890 &matrix, const Float4A 
                   1.0f);
 }
 
+/* derived name: the point `along` lies on, walked by the points' lengths from
+ * `point` ahead (along above 0) or behind it (below 0), `offset` set as
+ * Object016ab1d8::pointAtLength() sets it. The sum is handed in, as
+ * FUN_00521a80 and FUN_0051afa0 hand it to theirs: FUN_00517520 makes the
+ * address of +0x278 for its last walk ahead of the test of the point, beside
+ * +0x270's (0x5178bd, 0x5178cb; the test 0x5178f5) */
+static inline PathPoint0051b980 *pointAlong(const Object016ab1d8 *path, PathPoint0051b980 *point,
+                                            float along, float &offset)
+{
+    offset = 0.0f;
+    if (!point)
+        return 0;
+    if (along == 0.0f)
+        return point;
+    if (along > 0.0f) {
+        for (; point; point = static_cast<PathPoint0051b980 *>(point->next0)) {
+            if (!(along > point->length10)) {
+                offset = along;
+                return point;
+            }
+            along -= point->length10;
+        }
+        offset = along + path->tail288->length10;
+        return 0;
+    }
+    along = -along;
+    for (point = static_cast<PathPoint0051b980 *>(point->previous8); point;
+         point = static_cast<PathPoint0051b980 *>(point->previous8)) {
+        if (!(along > point->length10)) {
+            offset = point->length10 - along;
+            return point;
+        }
+        along -= point->length10;
+    }
+    offset = along;
+    return 0;
+}
+
 /* derived name: the path's point at a distance from its current one */
 static inline PathPoint0051b980 pointAt(Object016ab1d8 *path, float distance)
 {
     float offset;
-    PathPoint0051b980 *point = path->pointAtLength(distance, offset);
+    PathPoint0051b980 *point =
+        pointAlong(path, path->unknown270, distance + path->unknown278, offset);
     return FUN_0051e920(path, point, offset, distance >= 0.0f);
 }
 
@@ -269,9 +308,6 @@ static inline PathPoint0051b980 pointAt(Object016ab1d8 *path, float distance)
  * of `frontCount` up to `frontLength` ahead, and one more past the last by the
  * path's direction there. The number of the current point is returned. Each
  * loop's step is one division ahead of it (0x517591, 0x51774e) */
-// NONMATCHING: the last text measured before this one (round 2366C, p367, a division in each turn): 1,239 bytes of
-// 1,319, 229 of 272 instructions aligned, every call and both walks the base's; this text's figures stand in the
-// round's notes
 int FUN_00517520(Float4A *points, Object016ab1d8 *path, unsigned frontCount, unsigned backCount,
                  float shift, float frontLength, float backLength)
 {
@@ -287,7 +323,9 @@ int FUN_00517520(Float4A *points, Object016ab1d8 *path, unsigned frontCount, uns
         const Float4A point = pointAt(path, (float)i * frontStep * frontLength + shift).point;
         points[count++] = point;
     }
-    points[count] = points[count - 1] + pointAt(path, frontLength + shift).direction30;
+    /* the pose first, the points' places after its call (0x51792b, 0x517937) */
+    const PathPoint0051b980 last = pointAt(path, frontLength + shift);
+    points[count] = points[count - 1] + last.direction30;
     return current;
 }
 

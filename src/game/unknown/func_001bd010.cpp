@@ -102,7 +102,9 @@ inline void registerDebugGeometry() /* derived name */
 // NONMATCHING: a draft from the head: 0x1bd010 to 0x1bd9cf, 2,495 bytes of 125,078; 476 of the base's 492
 // instructions there aligned (registers masked, round 2346E). Left there: the frame's size, the argument
 // kept in it (0x1bd02b) and what is spilled, all of the text behind that is not written, and addresses
-// the linker makes. Next: the 64 steps of 0x1bd9cf (sine and cosine asked, their use not traced)
+// the linker makes. Next: the 64 steps of 0x1bd9cf, 2 pi / 63 each: the sine and the cosine of each asked, no store
+// of them in the base. Their counter is 64 bits wide (0x1bda15), so tables were indexed by it: not file statics,
+// whose stores go before sinf() is in line, and its calls with them (round 2348E, compiled)
 int FUN_001bd010(void *argument) /* derived name */
 {
     /* read once for both words (0x1bd05a). They are untyped in its class:

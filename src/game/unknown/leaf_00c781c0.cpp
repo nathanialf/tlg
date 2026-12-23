@@ -462,7 +462,7 @@ static inline void addNamed(List00c71690<Ref00503fb0<Object016b9108>> *objects, 
  * (an object the reader is at already has its references read alone), and
  * the types' listeners told. The scene's root lets go of the geometry data
  * it has no more use for */
-// NONMATCHING: 12,958 bytes of 12,778, 2,583 of 2,968 instructions aligned (registers masked, round 2344E)
+// NONMATCHING: 12,926 bytes of 12,778, 2,604 of 2,968 instructions aligned (registers masked, round 2348E)
 int FUN_00c74fd0(Record00c71690 *record, const void *data, u32 size, Object016b9108 **object)
 {
     record->clear();
@@ -632,10 +632,11 @@ int FUN_00c74fd0(Record00c71690 *record, const void *data, u32 size, Object016b9
  * `referencesOnly` set only the objects referred to are looked at, with
  * `skip` set a value is passed over; the bytes after the value are handed
  * back */
-// NONMATCHING: 4,881 bytes of 5,097, 831 of 1,234 instructions aligned (registers masked, round 2344E), `name` as its index as in
-// the base (0xc781d4); 0x593a588's function is called by address
-// until FUN_001bd010 stores it: with that store in the module 5,043 bytes, 1,033 aligned (a probe). Left there:
-// what is spilled and where; the found object's null made in each arm instead of ahead of the flags' test (0xc78336)
+// NONMATCHING: 5,043 bytes of 5,097, 1,033 of 1,234 instructions aligned (registers masked, round 2348E), `name` as its
+// index as in the base (0xc781d4). Left there: what is spilled and where; the register `found` shares, with the
+// second question's answer in the base and with the object here (0xc78336); a waiting place's address read behind
+// its key's hash (ahead at 0xc7874c), and the key's slot behind the answer's (0xc787df, 0xc787e5): the base's key
+// and answer are values of one function
 static const char *FUN_00c781c0(Record00c71690 *record, const char *data,
                                 const Property00e78f90 *property, Object016b9108 *object, Name name,
                                 int referencesOnly, int skip) /* derived name */

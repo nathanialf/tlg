@@ -16015,3 +16015,5 @@ FUN_000298a0 src/libs/unknown/func_000298a0.cpp _Z12FUN_000298a0RK7hkArrayI13hkM
 FUN_01430ae0 src/game/unknown/func_0113d440.cpp _Z12FUN_01430ae0P15Locator014310d0
 FUN_00ee22d0 src/game/sndx/leaf_00ee21e0.cpp _Z12FUN_00ee22d0P13Track00ee5770f
 FUN_00301810 src/game/unknown/leaf_00301810.cpp _ZN14Object016a84305resetEv
+FUN_00517520 src/game/unknown/leaf_00517c40.cpp _Z12FUN_00517520P7Float4AP14Object016ab1d8jjfff
+FUN_0005e420 src/libs/unknown/func_0005e420.cpp _ZN9hknpWorld12FUN_0005e420EiRKDv4_fRK12hkQuaternionf
