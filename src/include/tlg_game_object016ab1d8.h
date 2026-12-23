@@ -116,7 +116,11 @@ struct PathPoint0051b980 : public ListNode0051b980 { /* derived name */
      * (FUN_003d8440: its address made at 0x3d8763, `vmovaps xmm0, [r13]` at
      * 0x3d8800, behind the growth of the array the point is appended to).
      * The one cast between the two layouts: four floats in order, both
-     * aligned to 16 */
+     * aligned to 16. No second user was found among the functions looked at
+     * for one (FUN_0051b500, FUN_0051de70, FUN_00335e80, FUN_003787b0: their
+     * calls, addresses and aligned moves); FUN_003787b0 copies a pose's
+     * position whole through its address too (0x378958), into the path's own
+     * vector, with no cast */
     const FieldVector &position() const /* derived name */
     {
         return *reinterpret_cast<const FieldVector *>(&point);

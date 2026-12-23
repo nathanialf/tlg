@@ -368,6 +368,9 @@ The relocation step on the flag-off object is identical for the three new rows.
 
 **Trigger to revisit.** A function of the runtime that matches only with the flag.
 
+**Addendum (2026-12-23): the reload at 0xf0c263 comes without the flag.** FUN_00f0bff0 is EQUAL (1,142 B, 281 of 281; relocation step identical) with `-fno-strict-aliasing` off (tree s, round 2290S). The reload is not an aliasing effect: the search loop of the other formats holds a track's channels as the 8-bit value they are (`const u8 count`), its two range tests stay two branches, and the total that starts from the found track (0xf0c263 on) reads that track again.
+The track's two bytes stay two u8 members; no array is needed. So the one site named under "What is not excluded" no longer stands against the decision.
+
 ## D168. slerp() carries the developers' force-inline mark: its body of plain floats stands in line at every site, above the file stage's limit (2026-12-23)
 
 **The question.** FUN_0136b280 and FUN_013e4e30 hold the rotation blend `slerp<T,U>()` (tlg_game_vector.h) in line with its operands read as four floats each: beside a unit rotation's two words the dot product has `from` first in z and w and `to` first in x and y (0x60f968 to 0x60f983), and the arc reads `from` again lane by lane from four kept addresses (0xf401b5 to 0xf40211). Written so, the body costs the file stage's inliner 495 to 555 against 325 (the remarks, tree d round 2328D), and every unit with a second use keeps it a call: 17 established rows are lost (the 16 two-slot blends and FUN_013df3c0, round 2326D). Main's body of whole-vector reads passes at 560 against 568 by the vector bonus alone. What did the developers write?

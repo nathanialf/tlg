@@ -1,5 +1,6 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_array.h"
+#include "tlg_game_direction.h"
 #include "tlg_math.h"
 
 /* derived names: the element of an array appended to by FUN_004bcc80 (0x4bccb3, 0x4bcd96, 0x4bcdcd) and FUN_004c1910 (0x4c4a12, 0x4c4a21, 0x4c55b6):
@@ -28,8 +29,10 @@ struct Path004bcc80 /* derived name */
 
 /* derived name: FUN_004bcc80: a cubic Bezier curve appended as 18 points:
  * the start, 16 points between at t = i / 17 (their w the start's), the
- * end */
-// NONMATCHING: the loop's push is inlined (cost between 200 and 225 with the point's alloca credit, threshold 225), where the base calls 0x4cd860 at all three sites
+ * end. A point between is the start scaled, w kept, then the other three
+ * scaled and all four added lane by lane: the products all stand ahead of
+ * the sums (0x4bcd0b to 0x4bcd52), the sums are a lane's at a time, the
+ * controls first and the start last (0x4bcd58 to 0x4bcd7c) */
 void Path004bcc80::addCurve(const Point004cd860 &start, const Point004cd860 &control1,
                             const Point004cd860 &control2, const Point004cd860 &end)
 {
@@ -39,13 +42,15 @@ void Path004bcc80::addCurve(const Point004cd860 &start, const Point004cd860 &con
         float s = 1.0f - t;
         float b0 = s * s * s;
         float b1 = 3.0f * s * s * t;
-        float b2 = 3.0f * s * t * t;
+        float b2 = 3.0f * s * (t * t);
         float b3 = t * t * t;
-        Point004cd860 point = {Float4A(
-            b0 * start.value.x + b1 * control1.value.x + b2 * control2.value.x + b3 * end.value.x,
-            b0 * start.value.y + b1 * control1.value.y + b2 * control2.value.y + b3 * end.value.y,
-            b0 * start.value.z + b1 * control1.value.z + b2 * control2.value.z + b3 * end.value.z,
-            start.value.w)};
+        Point004cd860 point = {start.value * b0};
+        Float4A first = control1.value * b1;
+        Float4A second = control2.value * b2;
+        Float4A last = end.value * b3;
+        point.value = Float4A(first.x + second.x + last.x + point.value.x,
+                              first.y + second.y + last.y + point.value.y,
+                              first.z + second.z + last.z + point.value.z, point.value.w);
         points.push(point);
     }
     points.push(end);

@@ -662,12 +662,22 @@ static inline void leanWeight(float &weight, bool within) /* derived name */
     weight = within ? weight * 0.5f : weight + 10.0f;
 }
 
-/* a direction laid flat and made of unit length, its own w kept (0x43e465, 0x43e5c3: stored
- * before the lanes are divided) */
+/* a direction laid flat and made of unit length, its own w kept */
 static inline Float4A normalizedXZ(const Float4A &v) /* derived name */
 {
     const Float4A unit = normalized(Float4A(v.x, 0.0f, v.z, v.w));
     return Float4A(unit.x, unit.y, unit.z, v.w);
+}
+
+/* the same made in place: x, y and z are set and w is not written again (0x43e465, 0x43e5c3: the
+ * vector's w is stored by the difference, ahead of the length; 0x43e551 to 0x43e562 and 0x43e6c5
+ * to 0x43e6d2: the three others behind the division) */
+static inline void normalizeXZ(Float4A &v) /* derived name */
+{
+    const Float4A unit = normalizedXZ(v);
+    v.x = unit.x;
+    v.y = unit.y;
+    v.z = unit.z;
 }
 
 /* the angle in degrees between two unit directions, the cosine kept to [-1, 1] here (three
@@ -940,8 +950,10 @@ bool FUN_0043c7b0(SimpleSoldierAi2Ext *self) /* derived name */
                     at = next;
                 }
                 if (reached || left <= 0.0f) {
-                    const Float4A back = normalizedXZ(behind - pos);
-                    const Float4A toward = normalizedXZ(held->worldPosition() - pos);
+                    Float4A back = behind - pos;
+                    normalizeXZ(back);
+                    Float4A toward = held->worldPosition() - pos;
+                    normalizeXZ(toward);
                     if (FUN_00441a50(toward, back) > 90.0f) {
                         float reach = 4.0f;
                         if (targetKind(held) == 0 && !(held->recognitionFlags & 0x80) &&

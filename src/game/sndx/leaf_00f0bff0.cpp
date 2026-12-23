@@ -46,21 +46,14 @@ struct Channel00f0bff0 { /* derived name */
     u32 word;            /* +0x14 */
 };
 
-// NONMATCHING: 214/281, 1142 bytes for 1142 (rounds 1779E to 1785E). Every block is the base's: the
-// search, the copy's rest of the track walked from the found word (the base's guard, the found word's
-// bytes and channels added before the first load), the zero tail and the vectorised total of the
-// other formats. The configuration pointer is read once per track where the search loop starts
-// (0xf0c070, after the track's channels test) and reused by the copy's walk after the out stores (the
-// base's r14): the unit is built without strict aliasing, so a read of stream->config after the
-// stores is a reload. The walk's head test is the base's (0xf0c1e8: a `for (;;)` with the test once
-// loses it, round 1781E). The search loop adds the word's bytes to the size before the offset (the
-// widened bytes and the bytes live together, 0xf0c0c6: one register more, so D_1557cd8's address is
-// rematerialised in the loop, 0xf0c082); the walk works out the bytes before the channels (its
-// hoisted bextr controls 0xb05 then 0x311, 0xf0c204). The offset is declared before the first
-// channel: the base zeroes it first at the search's start (0xf0c055). Left, registers: the size's zero
-// one instruction later than the base's (0xf0c077), the track's copies added into the offset's own
-// register (0xf0c0fc: here the product's, then a copy), the other formats' loop (0xf0c130..), the
-// walk's count load.
+// The configuration words are read once per track where the search starts (0xf0c070) and serve the
+// copy's walk too (0xf0c224). That walk starts again from the found word (0xf0c1f3, 0xf0c1f6) and reads
+// a next word only while channels are left (0xf0c1fc, 0xf0c249): its channel layout and its bytes are
+// worked out as it is read (0xf0c22d, 0xf0c228), the layout's channels are looked up at their add
+// (0xf0c23f). The size is kept in 64 bits (0xf0c0d0) and enters the offset as its low half,
+// the first term of a 32-bit product (0xf0c0fc). The other formats' search holds a track's channels as
+// the byte they are: its two range tests stay two branches, so its index is widened (0xf0c130, 0xf0c16a)
+// and the total that starts from it reads the track again (0xf0c263 on).
 /* derived name: an ATRAC9 stream's channel `channel` found in its
  * configuration words, track by track (a stream with no tracks has one of
  * `channels` channels); another format counts the channels of all tracks
@@ -84,11 +77,13 @@ void FUN_00f0bff0(const Stream00f0bff0 *stream, u32 channel, u8 channels, Channe
         u32 first = 0;
         for (u32 track = 0; track < trackCount; ++track) {
             const u32 trackChannels = tracks[track].channels;
+            u32 found = 0;
             size_t size = 0;
-            for (u32 found = 0; found < trackChannels;) {
+            while (found < trackChannels) {
                 const u32 *config = stream->config;
-                const u32 word = config[index];
-                u32 count = D_1557cd8[(word >> 17) & 7];
+                u32 word = config[index];
+                u32 layout = (word >> 17) & 7;
+                const u32 count = D_1557cd8[layout];
                 u32 bytes = (((word >> 5) & 0x7ff) + 1) << ((word >> 3) & 3);
                 if (channel >= first && channel < first + count) {
                     out->channel = channel - first;
@@ -103,14 +98,14 @@ void FUN_00f0bff0(const Stream00f0bff0 *stream, u32 channel, u8 channels, Channe
                         if (copy) {
                             while (found < trackChannels) {
                                 size += bytes;
-                                found += count;
+                                found += D_1557cd8[layout];
                                 if (found >= trackChannels)
                                     break;
-                                const u32 next = config[++index];
-                                bytes = (((next >> 5) & 0x7ff) + 1) << ((next >> 3) & 3);
-                                count = D_1557cd8[(next >> 17) & 7];
+                                word = config[++index];
+                                layout = (word >> 17) & 7;
+                                bytes = (((word >> 5) & 0x7ff) + 1) << ((word >> 3) & 3);
                             }
-                            offset += size * copy;
+                            offset += (u32)size * copy;
                         }
                     }
                     out->offset = offset;
@@ -122,7 +117,7 @@ void FUN_00f0bff0(const Stream00f0bff0 *stream, u32 channel, u8 channels, Channe
                 ++index;
                 first += count;
             }
-            offset += (tracks[track].copies - 1) * size;
+            offset += (u32)size * (tracks[track].copies - 1);
         }
     } else {
         out->index = 0;
@@ -132,7 +127,7 @@ void FUN_00f0bff0(const Stream00f0bff0 *stream, u32 channel, u8 channels, Channe
         u32 first = 0;
         u32 before = 0;
         for (u32 track = 0; track < trackCount; ++track) {
-            const u32 count = tracks[track].channels;
+            const u8 count = tracks[track].channels;
             if (channel >= first && channel < first + count) {
                 out->channel = channel - first + before;
                 for (; track < trackCount; ++track)
