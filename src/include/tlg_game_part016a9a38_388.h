@@ -16,12 +16,20 @@
  * while +0x40 is set or +0x3c counts, its answer kept at +0x44 */
 struct Part016a9a38_388 { /* derived name */
 
-    /* the fields set in the body in the base's order (the stores before
-     * and after each run of zeros keep the runs apart: one 13-byte fill
-     * from +0x48 and one 16-byte store at +0x0, the rest single stores) */
     Part016a9a38_388()
     {
-        unknown42 = 0;
+        reset();
+        unknown58 = -1;
+    }
+
+    /* every field but +0x58 set again, in the base's order (the stores
+     * before and after each run of zeros keep the runs apart: one 13-byte
+     * fill from +0x48 and one 16-byte store at +0x0, the rest single
+     * stores): in line in the constructor and in FUN_00463a90 (0x463b09 to
+     * 0x463b7b), which does it once the condor is no target any more */
+    void reset() /* derived name */
+    {
+        unknown42 = false;
         unknown41 = false;
         unknown40 = false;
         unknown3c = 0;
@@ -35,42 +43,41 @@ struct Part016a9a38_388 { /* derived name */
         unknown24 = 0.0f;
         unknown28 = 0.0f;
         unknown2c = 0.0f;
-        unknown45 = 0;
-        unknown43 = 0;
+        unknown45 = false;
+        unknown43 = false;
         unknown48 = 0;
         unknown4c = 0;
-        unknown50 = 0;
+        unknown50 = 0.0f;
         unknown54 = 0;
         unknown5c = -1;
         unknown38 = 0.0f;
         unknown44 = false;
         unknown0 = Float4A(0.0f, 0.0f, 0.0f, 0.0f);
-        unknown58 = -1;
     }
 
-    Float4A unknown0; /* +0x0 */
-    float unknown10;  /* +0x10 */
-    float unknown14;  /* +0x14 */
-    float unknown18;  /* +0x18 */
-    float unknown1c;  /* +0x1c */
-    float unknown20;  /* +0x20 */
-    float unknown24;  /* +0x24 */
+    Float4A unknown0; /* +0x0: the condor's point nearest the soldier (FUN_004b3310) */
+    float unknown10;  /* +0x10: when it was last close to the condor's neck, a tenth on */
+    float unknown14;  /* +0x14: the point's distance as FUN_004b3310 answers it */
+    float unknown18;  /* +0x18: the point's distance from the soldier over the ground */
+    float unknown1c;  /* +0x1c: the near limit */
+    float unknown20;  /* +0x20: the far limit */
+    float unknown24;  /* +0x24: a time up from 0, or down past half the segment (0x464181) */
     float unknown28;  /* +0x28: lowered, to 0 at least (FUN_00ad0280) */
     float unknown2c;  /* +0x2c */
     float unknown30;  /* +0x30 */
     int unknown34;    /* +0x34 */
-    float unknown38;  /* +0x38: read as a float (0xabfb8b) */
-    int unknown3c;    /* +0x3c */
+    float unknown38;  /* +0x38: the point's place along its segment, 0 to 1, 1 less on the second */
+    int unknown3c;    /* +0x3c: -1, 1, or 2 and 3 within the far and the near limit */
     bool unknown40;   /* +0x40: a byte (0xabfb3d); cleared with the next (0x42e2e3) */
-    bool unknown41;   /* +0x41 */
-    u8 unknown42;     /* +0x42 */
-    u8 unknown43;     /* +0x43 */
+    bool unknown41;   /* +0x41: set while the condor is the target */
+    bool unknown42;   /* +0x42: whether the target is shown */
+    bool unknown43;   /* +0x43: within the far limit (0x464892) */
     bool unknown44;   /* +0x44: a comparison's answer (0xabfbc6) */
-    u8 unknown45;     /* +0x45 */
-    int unknown48;    /* +0x48 */
-    int unknown4c;    /* +0x4c */
-    int unknown50;    /* +0x50 */
-    u8 unknown54;     /* +0x54 */
+    bool unknown45;   /* +0x45 */
+    int unknown48;    /* +0x48: a state, 0 to 3 */
+    int unknown4c;    /* +0x4c: 0; 1 within 16 of the shown condor; 2 once no more */
+    float unknown50;  /* +0x50: the time in the state at +0x48 */
+    u8 unknown54;     /* +0x54: whether the far limit is 1.5 or more, as last posted */
     int unknown58;    /* +0x58 */
     int unknown5c;    /* +0x5c */
 };

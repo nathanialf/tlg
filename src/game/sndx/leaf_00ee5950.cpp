@@ -61,7 +61,6 @@ static int setSoundState(Player00edd500 *player, u32 sound, int state) /* derive
 /* derived name: the state set on every player of the runtime that plays the
  * sound the player's object holds under the key, among the players of the
  * same id; the count of players set, or the first failure */
-// In leaf_00edd740.cpp's unit the result test is folded away (FUN_00edd740 returns 0 there), so this is its own unit.
 int FUN_00ee5950(Player00edd500 *player, u16 first, u16 second, int state) /* derived name */
 {
     const SoundRecord00ee5950 *record;

@@ -361,10 +361,10 @@ static Valued004a0450 D_57d6bf0[] = {
     {0, Name(D_15ae0f9, false)}, {1, Name(D_15ae10c, false)}, {2, Name(D_15ae11f, false)}};
 
 /* destroyed by FUN_004a78a0 */
-static Valued004a0450 D_57d6c20[] = {{0, Name(D_156e54e, false)}, {1, Name(D_156e55f, false)},
-                                     {2, Name(D_156e56e, false)}, {3, Name(D_156e580, false)},
-                                     {4, Name(D_156e79a, false)}, {5, Name(D_156e590, false)},
-                                     {6, Name(D_156e59e, false)}};
+Valued004a0450 D_57d6c20[] = {{0, Name(D_156e54e, false)}, {1, Name(D_156e55f, false)},
+                              {2, Name(D_156e56e, false)}, {3, Name(D_156e580, false)},
+                              {4, Name(D_156e79a, false)}, {5, Name(D_156e590, false)},
+                              {6, Name(D_156e59e, false)}};
 
 extern const char D_156e5b2[10];
 extern const char D_156e5bc[17];

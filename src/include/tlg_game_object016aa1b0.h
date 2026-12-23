@@ -31,6 +31,20 @@ class SoldierTargetCondor : public SoldierTarget
     void slot10();                 /* FUN_004b32b0, empty */
     /* FUN_004b3630 (leaf_004b3630.cpp); the second float is not read */
     bool chainsApart(const Float4A &point, float reach, float unused) const; /* derived name */
+
+    /* derived names: what FUN_004b3310 answers: the nearest point of the
+     * first two segments of the run at +0x2d0 (its entries 0, 1 and 2), the
+     * distance over the ground, the side the asked place lies on (a cross
+     * product) and the place along the segment, 0 to 1, less 1 on the second */
+    struct Nearest004b3310 { /* derived name */
+        Float4A point;       /* +0x0 */
+        float distance;      /* +0x10 */
+        float side;          /* +0x14 */
+        float along;         /* +0x18 */
+    };
+
+    /* the place asked for by its x and z (leaf_004b3310.cpp) */
+    void FUN_004b3310(float x, float z, Nearest004b3310 *nearest) const;
     /* slot 11, FUN_004b32c0 (leaf_004b32c0.cpp): the two vectors of the
      * object held at +0x60 */
     void slot11(Float4A *first, Float4A *second);
@@ -43,7 +57,6 @@ class SoldierTargetCondor : public SoldierTarget
      * rax` of it at 0x4b3bb6): not a member's hidden result */
     static void pickPointOnSegment(Float4 *out, SoldierTargetCondor *self); /* derived name */
 
-  private:
     /* the points slot 8 hands back: 32-byte entries from +0x2d0, the first
      * 16 bytes the point (`vmovups` into slot 8's unaligned answer; handed
      * to FUN_002a4840 as they lie, which copies them with aligned moves);
@@ -88,7 +101,9 @@ class SoldierTargetCondor : public SoldierTarget
     AtomicRef0045c470<Object016b85e0> nodes610[6];
     unsigned used640; /* +0x640: a bit for each of the five picks made (FUN_004b3870) */
     u8 unknown644[0x4];
-    Ref00503fb0<Object016b9108> held648;   /* +0x648 */
+    /* +0x648: the condor's interest ("Ai2InterestObject", tlg_game_object016b2d48.h):
+     * taken by slot 9 from +0x28 of the condor's object at +0x138 (0x4b2f2d) */
+    Ref00503fb0<Object016b9108> held648;
     NameTable<Entry004b1df0, 16> table650; /* +0x650 */
     int unknown6f0;                        /* +0x6f0: set with +0x6f8 by slot 9 (0x4b312d) */
     float unknown6f4;                      /* +0x6f4: added to by slot 9 (0x4b313e) */

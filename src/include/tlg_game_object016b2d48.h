@@ -40,7 +40,6 @@ class Object016b2d48 : public Object016b9108 /* derived name */
 
     virtual ~Object016b2d48();
 
-  private:
     u8 unknown24[0x4];
     Ref00503fb0<Object016b9108> held28; /* +0x28: registered "Entity" */
     Ref00503fb0<Object016b9108> held30; /* +0x30: registered "GameObjectExt" */

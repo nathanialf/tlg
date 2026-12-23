@@ -74,13 +74,15 @@ struct Part0043c0c0_348 { /* derived name */
  * [rax+0x2f], 0` at 0x4590db) */
 struct State004590c0 { /* derived name */
     u8 unknown0[0x2f];
-    bool enabled; /* +0x2f */
-    u8 unknown30[0x5];
+    bool enabled;   /* +0x2f */
+    bool unknown30; /* +0x30 (FUN_00463a90, 0x4642d2) */
+    u8 unknown31[0x4];
     bool unknown35; /* +0x35: FUN_00abfac0 leaves the state 1 alone while it is set */
     u8 unknown36[0x2];
     /* +0x38, +0x39: either set, FUN_00abf840 weighs the distance and the pad */
     bool unknown38;
     bool unknown39;
+    bool unknown3a; /* +0x3a (FUN_00463a90, 0x464901) */
 };
 
 extern const Type00503fb0 *D_57d84e0; /* SoldierTargetPlayer's type */
@@ -91,6 +93,11 @@ struct TargetInfo0043c0c0 { /* derived name */
     SoldierTargetInfo *target40; /* +0x40 */
     SoldierTargetInfo *target48; /* +0x48: tested as target40 is (FUN_004590c0, 0x459197) */
     SoldierTargetInfo *target50; /* +0x50 */
+    u8 unknown58[0x20];
+    /* +0x78, +0x80: two references (FUN_004b5390 releases them); FUN_00463a90
+     * asks whether both are empty */
+    Object016b9108 *unknown78;
+    Object016b9108 *unknown80;
 
     /* the target at +0x40 while it is shown (FUN_00430580, FUN_004560f0:
      * read again after its test and tested again, 0x430605, 0x4561d0) */
@@ -201,7 +208,11 @@ struct Component0043c0c0 : Object01343880 { /* derived name */
     u8 unknown48c[0x2];
     bool unknown48e; /* +0x48e */
     bool unknown48f; /* +0x48f */
-    u8 unknown490[0x90];
+    u8 unknown490[0x5];
+    bool unknown495; /* +0x495: set by a script (leaf_0046c3e0.cpp) */
+    u8 unknown496[0x3];
+    bool unknown499; /* +0x499 (FUN_00463a90, 0x4648e2) */
+    u8 unknown49a[0x86];
     float time520; /* +0x520: a time (FUN_00ac1020 notes it and compares with it) */
     u8 unknown524[0x18];
     int unknown53c; /* +0x53c */

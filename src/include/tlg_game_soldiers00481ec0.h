@@ -72,7 +72,9 @@ struct Object00481ec0 { /* derived name */
     u8 unknowndc[0x4];
     float heldValue; /* +0xe0 */
     float heldTime;  /* +0xe4 */
-    u8 unknowne8[0x60];
+    u8 unknowne8[0x4c];
+    float time134; /* +0x134: half a second from the script's "DeclarationBattle" (FUN_0046a2a0) */
+    u8 unknown138[0x10];
     /* +0x148: the soldiers with a mirror shield, a bit each. Volatile:
      * other threads change it while it is read, its bits cleared by a
      * compare-and-swap that reads it again at each try (0x481f80), and the

@@ -209,3 +209,62 @@ void FUN_0132b310(Member01313f00 *self, u32 index, const u32 *view) /* derived n
         state.unorderedMask &= ~u64(mask);
     }
 }
+
+/* derived name: the stage's own words, up to 16, the highest first through a falling switch (the
+ * count's jump table 0x155cd58), then their count whatever it is; the stage is marked changed */
+void FUN_0132b5d0(Member01313f00 *self, u32 stage, const u32 *values, int count)
+{
+    Stage0132a670 &state = self->stageTables[stage];
+    u32 *constants = state.constants;
+    self->shadersDirty |= 1 << stage;
+    switch (count) {
+    case 16:
+        constants[15] = values[15];
+        // fall through
+    case 15:
+        constants[14] = values[14];
+        // fall through
+    case 14:
+        constants[13] = values[13];
+        // fall through
+    case 13:
+        constants[12] = values[12];
+        // fall through
+    case 12:
+        constants[11] = values[11];
+        // fall through
+    case 11:
+        constants[10] = values[10];
+        // fall through
+    case 10:
+        constants[9] = values[9];
+        // fall through
+    case 9:
+        constants[8] = values[8];
+        // fall through
+    case 8:
+        constants[7] = values[7];
+        // fall through
+    case 7:
+        constants[6] = values[6];
+        // fall through
+    case 6:
+        constants[5] = values[5];
+        // fall through
+    case 5:
+        constants[4] = values[4];
+        // fall through
+    case 4:
+        constants[3] = values[3];
+        // fall through
+    case 3:
+        constants[2] = values[2];
+        // fall through
+    case 2:
+        constants[1] = values[1];
+        // fall through
+    case 1:
+        constants[0] = values[0];
+    }
+    state.constantCount = count;
+}

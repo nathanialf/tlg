@@ -2,11 +2,6 @@
 #include "tlg_game_record0052d2f0.h"
 
 /* derived names: a record of the two names appended to the owner's records */
-// NONMATCHING: the link inlines the append (Array05943280<Record0052d2f0>::push, FUN_0052d2f0) and
-// the record is promoted (module 4/108, 400 bytes against 255), where the base keeps the record on the frame
-// (zeroed in 16 bytes, the names assigned) and calls FUN_0052d2f0 at both of its threaded sites: open
-// The base keeps the second name's index in ebx across the append and the release's `lock xadd`
-// by the memory dependence rule (tools/patches/llvm-3.7.1-atomic-01-ordered-rmw-uncaptured-local.patch).
 void FUN_0052c610(Owner0052c610 *owner, const Name &first, const Name &second) /* derived name */
 {
     Record0052d2f0 record;

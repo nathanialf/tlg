@@ -195,7 +195,11 @@ struct Stage0132a670 {
     u64 constantBufferBound; /* +0x3b8 */
     u64 unorderedMask;       /* +0x3c0 */
     u64 unorderedBound;      /* +0x3c8 */
-    u8 padding3d0[0x420 - 0x3d0];
+    u8 padding3d0[0x3dc - 0x3d0];
+    /* +0x3dc: words of the stage's own, written by FUN_0132b5d0 and copied to its user data by
+     * FUN_0132c370 */
+    u32 constants[16];
+    u32 constantCount;     /* +0x41c */
     Member0132c860 *state; /* +0x420: the state given with the shader */
     const u32 *userData;   /* +0x428 */
     u8 padding430[0x438 - 0x430];
