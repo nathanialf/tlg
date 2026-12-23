@@ -16,6 +16,42 @@ static inline RigidBodyExt *rigidBodyOf(Object016b9108 *object)
     return static_cast<RigidBodyExt *>(node->component(D_5946a58));
 }
 
+/* derived name: an impulse's record copied into the MissionImpulse: the
+ * attributes, the manifold's flag, the contacts (the four slots past the
+ * count cleared) and the impulses. A function of its own: the arrays'
+ * addresses stand above the count's test, one zero there for both loops
+ * (0x8d36c5) and none before the copy loop (0x8d36dc), what the unit's
+ * passes leave when they see the two loops a second time, in the caller */
+static inline void copyRecord(Object016b0408 *impulse, const Entry016b02e0_b0 &entry)
+{
+    impulse->attributeA = entry.attributeA;
+    impulse->attributeB = entry.attributeB;
+    impulse->isNewManifold = entry.unknown20 == 0;
+    impulse->numContacts = entry.numContacts;
+    unsigned i;
+    for (i = 0; i < impulse->numContacts; ++i) {
+        const Contact016b02e0_b0 &contact = entry.contacts[i];
+        impulse->contactPoints.at(i).x = contact.point[0];
+        impulse->contactNormals.at(i).x = contact.normal[0];
+        impulse->contactPoints.at(i).y = contact.point[1];
+        impulse->contactNormals.at(i).y = contact.normal[1];
+        impulse->contactPoints.at(i).z = contact.point[2];
+        impulse->contactNormals.at(i).z = contact.normal[2];
+        impulse->overlap.at(i) = contact.overlap;
+    }
+    for (; i < 4; ++i) {
+        impulse->contactPoints.at(i).x = 0;
+        impulse->contactNormals.at(i).x = 0;
+        impulse->contactPoints.at(i).y = 0;
+        impulse->contactNormals.at(i).y = 0;
+        impulse->contactPoints.at(i).z = 0;
+        impulse->contactNormals.at(i).z = 0;
+        impulse->overlap.at(i) = 0;
+    }
+    for (int k = 0; k < 4; ++k)
+        impulse->impulses.at(k) = entry.impulses[k];
+}
+
 /* derived names: the script C function FUN_001db8b0 registers (lea at
  * 0x1ddd54) under the script name "GetImpulse" (its description
  * "GetImpulse(index)"): the impulse's record at the first argument's index
@@ -24,18 +60,6 @@ static inline RigidBodyExt *rigidBodyOf(Object016b9108 *object)
  * manifold's flag, the contacts (the four slots past the count cleared) and
  * the impulses; pushes whether it was copied, returns 1. The C function's
  * own name is unknown. */
-// NONMATCHING: 91/188, 802 bytes = base (mini with func_00503fb0.cpp; round 2252C: the two
-// component searches are the base's). The copy loop's
-// preheader keeps the arrays' data addresses (LICM), so its index's zero is made
-// there (`xor eax, eax`) where the base has one zero in the block before both
-// loops; the offset reloaded into rdx and copied to r9 (base: r9). Measured (round 1623C): the unit's
-// first LoopRotate (PassManagerBuilder.cpp:245) rotates the copy loop and LICM (246)
-// hoists the three arrays' data-field GEPs into the new preheader (.lr.ph12), so ISel
-// materializes the phi's zero there; CGP sinks the GEPs but runs
-// EliminateMostlyEmptyBlocks first. The base's single zero reads as a preheader empty at
-// CGP; hypothesis, not compiled: LICM's GEPs in the guard block (the first rotation
-// refused, the late rotate at :327 rotating).
-// A counter declared `unsigned i = 0;` before both loops: same bytes (same IR).
 int FUN_008d3550(lua_State *state) /* derived name */
 {
     const int index = toNumber(state, 1);
@@ -47,32 +71,7 @@ int FUN_008d3550(lua_State *state) /* derived name */
         impulse->rigidBodyA = rigidBodyOf(entry.pair8.first.get());
         impulse->rigidBodyB = rigidBodyOf(entry.pair8.second.get());
         if (impulse->rigidBodyA && impulse->rigidBodyB) {
-            impulse->attributeA = entry.attributeA;
-            impulse->attributeB = entry.attributeB;
-            impulse->isNewManifold = entry.unknown20 == 0;
-            impulse->numContacts = entry.numContacts;
-            unsigned i;
-            for (i = 0; i < impulse->numContacts; ++i) {
-                const Contact016b02e0_b0 &contact = entry.contacts[i];
-                impulse->contactPoints.at(i).x = contact.point[0];
-                impulse->contactNormals.at(i).x = contact.normal[0];
-                impulse->contactPoints.at(i).y = contact.point[1];
-                impulse->contactNormals.at(i).y = contact.normal[1];
-                impulse->contactPoints.at(i).z = contact.point[2];
-                impulse->contactNormals.at(i).z = contact.normal[2];
-                impulse->overlap.at(i) = contact.overlap;
-            }
-            for (; i < 4; ++i) {
-                impulse->contactPoints.at(i).x = 0;
-                impulse->contactNormals.at(i).x = 0;
-                impulse->contactPoints.at(i).y = 0;
-                impulse->contactNormals.at(i).y = 0;
-                impulse->contactPoints.at(i).z = 0;
-                impulse->contactNormals.at(i).z = 0;
-                impulse->overlap.at(i) = 0;
-            }
-            for (int k = 0; k < 4; ++k)
-                impulse->impulses.at(k) = entry.impulses[k];
+            copyRecord(impulse, entry);
             found = true;
         }
     }

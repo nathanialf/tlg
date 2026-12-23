@@ -20,11 +20,15 @@
 #include "tlg_game_node.h"
 
 /* 16 bytes, the reference at +0x8 (0x139b6b0: `shl rax, 4; mov r15,
- * [rcx+rax+8]`) */
+ * [rcx+rax+8]`): a request to a locked list of objects (tlg_game_entry00b470a0.h,
+ * whose append copies the int alone, `mov ecx, [r14]; mov [rax+r15], ecx`):
+ * the int is 1 for an object to add and 0 for one to remove (FUN_00a092d0
+ * tests it at 0xa09694 and gives the requests back at 0xa098a4 to 0xa099cd,
+ * the array destroyed by 0x139b6b0) */
 struct Entry0139b6b0 /* derived name */
 {
-    u8 unknown0[0x8];
-    Ref00503fb0<Object016b9108> unknown8; /* +0x8 */
+    int value;                          /* +0x0 */
+    Ref00503fb0<Object016b9108> object; /* +0x8 */
 };
 
 typedef Array05943280<Entry0139b6b0> Object0139b6b0; /* derived name */

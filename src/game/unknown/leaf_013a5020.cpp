@@ -11,7 +11,7 @@
  * by bit 0 of its flags handed its node and the step time through slot 9 */
 void Object016d0bb0::slot5()
 {
-    Object00d1da80 *holder = D_5938c40->holderc0;
+    Object00d1da30 *holder = D_5938c40->holderc0;
     holder->array8.lock.lock();
     for (int i = holder->array8.size() - 1; i >= 0; --i) {
         Object016ba058 *object = holder->array8.at(i);
@@ -40,7 +40,7 @@ void Object016d0bb0::slot5()
 void Object016d0bf8::slot5()
 {
     const float elapsed = D_5938c40->unknown19c;
-    Object00d1da80 *holder = D_5938c40->holderc0;
+    Object00d1da30 *holder = D_5938c40->holderc0;
     holder->array8.lock.lock();
     for (unsigned i = 0; i < holder->array8.size(); ++i) {
         Object016ba058 *object = holder->array8.at(i);
@@ -55,7 +55,7 @@ void Object016d0bf8::slot5()
 void Object016d0c40::slot5()
 {
     const float elapsed = D_5938c40->unknown19c;
-    Object00d1da80 *holder = D_5938c40->holderc0;
+    Object00d1da30 *holder = D_5938c40->holderc0;
     holder->array8.lock.lock();
     for (unsigned i = 0; i < holder->array8.size(); ++i) {
         Object016ba058 *object = holder->array8.at(i);

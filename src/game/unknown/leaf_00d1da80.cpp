@@ -7,7 +7,7 @@
  * under the array's lock: the lock taken (`xor eax, eax; lock cmpxchg
  * [r15+0x1c], r14d` at 0xd1dab1, the creation lock's wait), the reference, held
  * for the call, appended, the lock given back. */
-void FUN_00d1da80(Object00d1da80 *holder, Object016ba058 *object)
+void FUN_00d1da80(Object00d1da30 *holder, Object016ba058 *object)
 {
     holder->array8.lock.lock();
     holder->array8.push(Ref00503fb0<Object016b9108>(object));
@@ -18,7 +18,7 @@ void FUN_00d1da80(Object00d1da80 *holder, Object016ba058 *object)
  * under the array's lock: a reference to it made for the search (the raise
  * at 0xd1dd31), its index found and the reference dropped, then, when it
  * was there, the element destroyed and the ones after it moved down */
-void FUN_00d1dc40(Object00d1da80 *holder, Object016b9108 *object) /* derived name */
+void FUN_00d1dc40(Object00d1da30 *holder, Object016b9108 *object) /* derived name */
 {
     holder->array8.lock.lock();
     const int index = holder->array8.indexOf(Ref00503fb0<Object016b9108>(object));

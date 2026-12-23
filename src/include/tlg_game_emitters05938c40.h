@@ -13,7 +13,7 @@
 /* derived names: the holder of the emitters' list: a mutex and its busy
  * word at +0x8 held around a change, the list of the Object016be130 at
  * +0x18 (its lock at +0x4c: 0xe873f5). The same shape as the holder at
- * +0x100 (List00d62e30, tlg_game_list00d62e30.h). The other fields are
+ * +0x100 (Object016ba8e0, tlg_game_object013b9d70.h). The other fields are
  * not traced. */
 struct Emitters05938c40 { /* derived name */
 

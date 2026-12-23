@@ -6,8 +6,11 @@
 
 #include "tlg_game_node.h"
 #include "tlg_game_object00b45590.h"
+#include "tlg_game_object00b46c90.h"
+#include "tlg_game_object00b49750.h"
 #include "tlg_game_object016b19c8.h"
 #include "tlg_game_object016b9108.h"
+#include "tlg_game_object016bdb18.h"
 
 /* derived names: the class whose vtable is at 0x16b1bf0
  * (config/vtables.derived.base.txt, stored by its constructor FUN_001bd010
@@ -26,9 +29,9 @@ class Object016b1bf0 : public Counted00c14bc0 /* derived name */
     Ref00503fb0<Object016b9108> held30; /* +0x30 */
     Ref00503fb0<Object00b45590> held38; /* +0x38: the components pushed after the step */
     Ref00503fb0<Object016b9108> held40; /* +0x40 */
-    Ref00503fb0<Object016b9108> held48; /* +0x48 */
-    Ref00503fb0<Object016b9108> held50; /* +0x50 */
-    Ref00503fb0<Object016b9108> held58; /* +0x58 */
+    Ref00503fb0<Object00b46c90> held48; /* +0x48 */
+    Ref00503fb0<Object00b49750> held50; /* +0x50 */
+    Ref00503fb0<Object016bdb18> held58; /* +0x58: the messages to the physics (0xa09307) */
     Ref00503fb0<Object016b9108> held60; /* +0x60 */
 };
 

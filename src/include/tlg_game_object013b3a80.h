@@ -2,33 +2,43 @@
  * 0x5938c40 holds (game region; derived names). Object00c324b0 is the base:
  * its constructor 0xc32190 (vtable 0x16c80a0) fills members up to the int
  * at +0xf88, so it is 0xf90 bytes; its destructor is 0xc324b0. Object013b3a80
- * derives from it (vtable 0x16b9cb0, config/vtables.derived.base.txt): a
- * 0x844-byte block at +0xf90 and four pointers at +0x17d8, all cleared by
- * its constructor, which also clears the base's int at +0x214 and leaves
- * itself in the global at 0x5938c40 (FUN_001afd70, `mov [rip], r15` at
- * 0x1afe4c). The members below 0xf90 are the base's: the parts the game
- * holds, as its users read them (round 1976S: one class for what five
- * headers declared as five views). */
+ * derives from it (vtable 0x16b9cb0, config/vtables.derived.base.txt): the
+ * modules it opens, the keyboard's and the cursor's state (+0xf90 to
+ * +0x17d4) and a clock at +0x17d8, all cleared by its constructor, which
+ * also clears the base's int at +0x214 and leaves itself in the global at
+ * 0x5938c40 (FUN_001afd70, `mov [rip], r15` at 0x1afe4c). The members below
+ * 0xf90 are the base's: the parts the game holds, as its users read them
+ * (round 1976S: one class for what five headers declared as five views). */
 #ifndef TLG_GAME_OBJECT013B3A80_H
 #define TLG_GAME_OBJECT013B3A80_H
 
 #include "tlg_libc.h"
 #include "tlg_types.h"
 #include "tlg_game_array01343a80.h"
+#include "tlg_game_debugprinter059386f8.h"
 #include "tlg_game_float2.h"
+#include "tlg_game_module00cb57e0.h"
+#include "tlg_game_name.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object01388080.h"
 #include "tlg_game_object00d317f0.h"
 #include "tlg_game_object00d6eeb0.h"
+#include "tlg_game_object016b7ea0.h"
 #include "tlg_game_object016b89c8.h"
+#include "tlg_game_object016c8208.h"
 
 /* derived names: the object at +0xe8 of the game, as the script's command
  * makers read it: no command is made unless bit 3 at +0x6c is set
  * (tlg_game_command003e4440.h); a counted object, the game's constructor
- * and destructor dropping their reference to it */
+ * and destructor dropping their reference to it. The name of the game's
+ * module is the one at +0x88 when it is set, else the one at +0x8c
+ * (0xcff5d1). */
 struct State003e4440 : public Object016b9108 { /* derived name */
     u8 unknown24[0x48];
     u8 flags6c; /* +0x6c */
+    u8 unknown6d[0x1b];
+    Name moduleName;        /* +0x88 */
+    Name defaultModuleName; /* +0x8c */
 };
 
 /* the input's state as the script's table "Input" hands it on (FUN_00c885e0:
@@ -55,8 +65,9 @@ struct Input {
         u32 up;
     };
 
-    int keys[3][256]; /* +0x0: the first row the keys held; the others not traced */
-    int unknownc00;   /* +0xc00: not traced */
+    int keys[256];    /* +0x0: the keys held, as of the last update */
+    int pressed[512]; /* +0x400: the keys pressed since the one before, in their order */
+    int pressedCount; /* +0xc00 */
     int cursorX;      /* +0xc04; derived name */
     int cursorY;      /* +0xc08; derived name */
     u8 unknownc0c[0xc];
@@ -68,11 +79,39 @@ struct Input {
 class Object00c324b0 /* derived name */
 {
   public:
+    /* the slots' names are derived; where no body is named the class has an
+     * empty one (0x16c80a0, the vtable's address point; the four pure ones
+     * hold the import __cxa_pure_virtual) */
     explicit Object00c324b0(int mode); /* 0xc32190; derived name */
     virtual ~Object00c324b0();
-    /* slot 25 of 0x16c80a0 (0x16c8168; slot 24 is the pure-virtual import),
-     * FUN_00c51940: handed the time now and the time since the last frame,
-     * each scaled by a rate (0xcfeea5, Object013b3a80's slot 24) */
+    virtual void slot2();
+    virtual void slot3();
+    virtual void slot4();
+    virtual void slot5();
+    virtual void slot6(bool value); /* handed whether slot 8's value is 0 (0xcffcc0) */
+    virtual void slot7();
+    virtual void slot8(int value);
+    virtual void slot9();
+    virtual int slot10();                       /* 0 */
+    virtual void slot11(int key, int down) = 0; /* a key pressed or let go (0xcffbe0) */
+    virtual void slot12();
+    virtual void slot13();
+    virtual void *slot14(u32 size);   /* memory from malloc, by 32 bytes (0x13a6a20) */
+    virtual void slot15(void *block); /* given back (0x13a6a40) */
+    virtual void slot16() = 0;
+    /* FUN_00c32940: the game's parts made one after another, then each set
+     * up; 0 at the first failure */
+    virtual int slot17();
+    virtual void slot18(); /* FUN_00c36a80; not traced */
+    virtual void slot19() = 0;
+    virtual int slot20();  /* 0 */
+    virtual int slot21();  /* FUN_00c3e720; 0 fails the set-up (0xc367d1); not traced */
+    virtual void slot22(); /* FUN_00c4cc70; not traced */
+    virtual void slot23(); /* FUN_00c51ba0 */
+    virtual void slot24() = 0;
+    /* slot 25 (0x16c8168), FUN_00c51940: handed the time now and the time
+     * since the last frame, each scaled by a rate (0xcfeea5,
+     * Object013b3a80's slot 24) */
     virtual void slot25(float now, float elapsed); /* derived name */
 
     /* +0x8: a locked array whose elements need no destructor (the base's
@@ -80,32 +119,36 @@ class Object00c324b0 /* derived name */
     Array01343a80<void *> array8;
     u8 unknown20[0x8];
     FileSystem05938c40 *fileSystem; /* +0x28 */
-    void *unknown30;                /* +0x30: null from the constructor; not traced */
+    Object016b7ea0 *game;           /* +0x30: what the game's module makes; derived name */
     Member05938c40_38
         *unknown38; /* +0x38: its +0x30 is set at +0x40 of an object by FUN_00c68570 */
     /* +0x40: the script functions' registry, which also holds the scripts'
      * requests (0xe6fd61) */
     Object016b89c8 *functions;
-    Holder0139d9f0 *unknown48; /* +0x48 */
-    void *unknown50;           /* +0x50: null from the constructor; not traced */
+    Holder0139d9f0 *unknown48; /* +0x48: what the module "render_dev" makes */
+    /* +0x50: the task manager (FUN_00cffee0, 0xc33572) */
+    Object016c8208 *tasks; /* derived name */
     /* +0x58: the views, one picked by +0x88 while bit 0 of the owner's
-     * flags is set (Object016a7650::currentView, FUN_01336680; how many not
-     * traced) */
-    View01336680 *views[6];
-    u32 current;   /* +0x88 */
-    int unknown8c; /* +0x8c, +0x90: 0 from the constructor; not traced */
+     * flags is set (Object016a7650::currentView, FUN_01336680): two, made
+     * by FUN_00c32940 (0xc35f8a), as the two printers and the two objects
+     * of 0x1a8 bytes after them (0xc32cc1 to 0xc32ebc) */
+    View01336680 *views[2];
+    Object059386f8 *printers[2]; /* +0x68 */
+    void *unknown78[2];          /* +0x78: not traced */
+    u32 current;                 /* +0x88 */
+    int unknown8c;               /* +0x8c, +0x90: 0 from the constructor; not traced */
     int unknown90;
     u8 unknown94[0x14];
     /* +0xa8: made by FUN_00c32940 (operator new of 0x1c160 bytes at
      * 0xc33167, FUN_00d317f0 at 0xc3317c, stored at 0xc33186) */
     Object00d317f0 *unknowna8;
-    CommandQueue05938c40 *queue; /* +0xb0 */
+    CommandQueue05938c40 *queue; /* +0xb0: what the module "havok" makes */
     Object016b7c28 *unknownb8;   /* +0xb8: tlg_game_object016b7c28.h */
     /* +0xc0: the holder the RagdollExt objects are added to by their
      * constructor (FUN_00d1da80) and taken out of by their destructor
      * (FUN_00d1dc40), null when there is none (`test rdi, rdi` at 0xd15790
      * and 0xd15801) */
-    Object00d1da80 *holderc0;
+    Object00d1da30 *holderc0;
     void *unknownc8; /* +0xc8: null from the constructor; not traced */
     /* +0xd0: the links between objects by name, the messages' dispatcher
      * (FUN_00c644d0's first argument at 0xcfedb7) */
@@ -119,9 +162,9 @@ class Object00c324b0 /* derived name */
      * 0xe873a9: `mov r15, [rax+0xf0]`) */
     Emitters05938c40 *emitters; /* derived name */
     Table00ca41c0 *objects;     /* +0xf8: the counted objects by name (derived name) */
-    /* +0x100: the lists of four classes of objects, each object added by
-     * its constructor (tlg_game_list00d62e30.h) */
-    List00d62e30 *unknown100;
+    /* +0x100: the sound manager, with the lists of four classes of objects,
+     * each object added by its constructor (tlg_game_object013b9d70.h) */
+    Object016ba8e0 *sound;                        /* derived name */
     AtomicRef0045c470<World05938c40> world;       /* +0x108 */
     AtomicRef0045c470<Object016b9108> unknown110; /* +0x110: not traced */
     /* +0x118: the last eight objects FUN_00c36880 made (the destructor drops
@@ -230,11 +273,45 @@ class Object013b3a80 : public Object00c324b0 /* derived name */
   public:
     Object013b3a80();
     virtual ~Object013b3a80();
-    /* slot 24 (0x16b9d80), FUN_00cfebd0 (leaf_00cfebd0.cpp): a frame's
-     * clock and the system screen's messages */
-    virtual void slot24(); /* derived name */
+    /* the slots this class has bodies of its own for (0x16b9cc0) */
+    virtual void slot5();                   /* FUN_00cffc50: the cursor put in the middle */
+    virtual void slot6(bool value);         /* FUN_00cffcb0: empty */
+    virtual void slot7();                   /* FUN_00cffca0: empty */
+    virtual void slot8(int value);          /* FUN_00cffcc0 */
+    virtual void slot9();                   /* FUN_00cffd00: the keyboard's state cleared */
+    virtual int slot10();                   /* FUN_00cff170: 1 */
+    virtual void slot11(int key, int down); /* FUN_00cffbe0 */
+    virtual void slot13();                  /* FUN_00cff700: the splash screen hidden */
+    virtual void slot16();                  /* FUN_00cff9f0: the update */
+    virtual int slot17();                   /* FUN_00cff180: the set-up */
+    virtual void slot18();                  /* FUN_00cff710: the program started again */
+    virtual void slot19();                  /* FUN_00cff810: the modules closed */
+    virtual int slot20();                   /* FUN_00cfeed0; not traced */
+    /* FUN_00cfebd0 (leaf_00cfebd0.cpp): a frame's clock and the system
+     * screen's messages */
+    virtual void slot24();
 
-    unsigned char blockf90[0x840]; /* +0xf90, derived name */
+    /* derived names: the keyboard's state, cleared whole by slot 9 (0x810
+     * bytes, 0xcffd00) and filled by slot 11 (0xcffbe0): the keys pressed in
+     * a ring, how long each key has been held, the counts of keys read and
+     * written, and whether the keys are mapped */
+    struct Keys013b3a80 {
+        int ring[256]; /* +0x0 */
+        int held[256]; /* +0x400 */
+        int read;      /* +0x800 */
+        int write;     /* +0x804 */
+        int unknown808;
+        int mapped; /* +0x80c */
+    };
+
+    ModuleHandle00cb57e0 *renderModule;  /* +0xf90: "render_dev"; derived name */
+    ModuleHandle00cb57e0 *soundModule;   /* +0xf98: "sndx"; derived name */
+    ModuleHandle00cb57e0 *physicsModule; /* +0xfa0: "havok"; derived name */
+    ModuleHandle00cb57e0 *gameModule;    /* +0xfa8: the game's; derived name */
+    Keys013b3a80 keys;                   /* +0xfb0; derived name */
+    /* +0x17c0: the cursor, put in the middle of the screen by slot 5, its
+     * other two words cleared (0xcffc50) and cleared again by slot 9 */
+    int cursor[4]; /* derived name */
     /* +0x17d0: whether the system's screen was over the game or the game
      * in the background at the last frame (FUN_00cfebd0) */
     int systemScreen; /* derived name */
@@ -257,11 +334,22 @@ class Object013b3a80 : public Object00c324b0 /* derived name */
 /* the game object, set by its constructor (0x5938c40) */
 extern Object013b3a80 *D_5938c40;
 
+static_assert(offsetof(State003e4440, moduleName) == 0x88, "State003e4440::moduleName");
+static_assert(offsetof(Object013b3a80, keys) == 0xfb0 &&
+                  offsetof(Object013b3a80, cursor) == 0x17c0 &&
+                  offsetof(Object013b3a80, clock) == 0x17d8 && sizeof(Object013b3a80) == 0x1800,
+              "Object013b3a80");
+
 inline Object013b3a80::Object013b3a80() : Object00c324b0(0)
 {
     value214 = 0;
     memset(&clock, 0, sizeof(clock));
-    memset(blockf90, 0, sizeof(blockf90));
+    renderModule = 0;
+    soundModule = 0;
+    physicsModule = 0;
+    gameModule = 0;
+    memset(&keys, 0, sizeof(keys));
+    memset(cursor, 0, sizeof(cursor));
     systemScreen = 0;
     D_5938c40 = this;
 }

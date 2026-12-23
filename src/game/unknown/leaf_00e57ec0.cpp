@@ -29,7 +29,7 @@ Object016bd958::Object016bd958(const Name &name)
       colour350(0x33, 0x4c, 0x6b, 0xff, 1.0f), colour358(0xae, 0xbb, 0xc3, 0xff, 1.0f),
       unknown360(0.0f, 70.0f, 128.0f, 25.0f), unknown370(3.0f), unknown374(4.0f), unknown378(8.0f),
       unknown380(-0.25f, -0.35f, 0.9f, 0.0f), unknown390(4.5f, 1.5f, 1.0f, 0.0f), unknown3a0(0.32f),
-      unknown3a4(20.0f), unknown3a8(2.0f), held(D_5938c40->unknown38->whiteTexture.get()),
+      unknown3a4(20.0f), unknown3a8(2.0f), held(D_5938c40->unknown38->textures.whiteTexture.get()),
       unknown3b8(0.01f), unknown3c0(1.0f, 0.0f, 0.0f, 0.0f), unknown3d0(0.1f)
 {
     flags |= 9;

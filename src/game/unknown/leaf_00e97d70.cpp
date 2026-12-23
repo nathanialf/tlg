@@ -3,8 +3,8 @@
 
 void FUN_00e97d70(Object016be370 *object) /* derived name */
 {
-    if (object->pending50)
-        object->pending50 = 0;
+    if (object->sound)
+        object->sound = 0;
     if (Object00e97d70 *held = object->held38.get()) {
         held->buffer28.reset();
         object->held38.clear();

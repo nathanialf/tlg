@@ -10,6 +10,7 @@
 #include "tlg_libc.h"
 #include "tlg_types.h"
 #include "tlg_game_array.h"
+#include "tlg_game_array01343a80.h"
 #include "tlg_game_mutex.h"
 
 /* derived name: one entry of a module's table, 16 bytes: the name the
@@ -51,10 +52,12 @@ struct ModuleHandle00cb57e0 { /* derived name */
 /* derived names: a pool of open modules under a recursive mutex: those in
  * use at +0x18, those given back at +0x30 (FUN_00cb5ce0; 0xcff9f0 closes
  * the given-back ones) */
-struct Pool00cb5ce0 {                            /* derived name */
-    Mutex013847e0 mutex;                         /* +0x0 */
-    Array05943280<ModuleHandle00cb57e0 *> used;  /* +0x18 */
-    Array05943280<ModuleHandle00cb57e0 *> freed; /* +0x30 */
+struct Pool00cb5ce0 {    /* derived name */
+    Mutex013847e0 mutex; /* +0x0 */
+    /* both with a lock of their own, made free when FUN_00c32940 makes the
+     * pool (+0x2c, 0xc32a29; +0x44, 0xc32a55) */
+    Array01343a80<ModuleHandle00cb57e0 *> used;  /* +0x18 */
+    Array01343a80<ModuleHandle00cb57e0 *> freed; /* +0x30 */
 };
 
 /* derived name: where the open module of a name is in a list, or -1: the

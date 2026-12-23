@@ -37,6 +37,7 @@ class Object00eb3c90 /* derived name */ : public Object016ba8e0
     virtual void FUN_00ebe2a0(const char *name, float value); /* derived name; slot 24 */
 
   private:
+    u8 unknown18c[0x10c]; /* +0x18c: behind the base's last word; not traced */
     /* the fields below are typed from the constructor's stores (0xeb3cb4 to
      * 0xeb3d65): 32 bytes cleared at +0x298, -1 at +0x2b8, the array, a
      * cleared word, four floats 1, 1, 1 and 0 from one constant, 99999 at

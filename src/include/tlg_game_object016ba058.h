@@ -15,7 +15,7 @@ extern const Type00503fb0 *D_59473c8;
 
 /* derived names: adds an object to the holder at +0xc0 of the game object
  * (leaf_00d1da80.cpp) */
-void FUN_00d1da80(Object00d1da80 *holder, Object016ba058 *object);
+void FUN_00d1da80(Object00d1da30 *holder, Object016ba058 *object);
 
 /* derived names: orders two of the holder's references by the priority of
  * the objects they hold (+0x40), for qsort (leaf_00d1df80.cpp;
@@ -49,7 +49,7 @@ class Object016ba058 : public Object01343880 /* derived name */
         : Object01343880(name), unknown34(0), active(1), unknown3c(0), priority(0), unknown44(0)
     {
         flags16 |= 1;
-        if (Object00d1da80 *holder = D_5938c40->holderc0)
+        if (Object00d1da30 *holder = D_5938c40->holderc0)
             FUN_00d1da80(holder, this);
     }
 
@@ -95,16 +95,23 @@ class Object016ba058 : public Object01343880 /* derived name */
     int unknown44;
 };
 
-/* derived names: the holder at +0xc0 of the game object
- * (tlg_game_object01388080.h): the RagdollExt objects, each by a counted
+/* derived names: the class whose vtable is at 0x16ba0c8
+ * (config/vtables.derived.base.txt), the holder at +0xc0 of the game object,
+ * 0x20 bytes, made by FUN_00c32940 (0xc337a3 to 0xc337e6, the vtable's store
+ * at 0xc337b7): the RagdollExt objects, each by a counted
  * reference (its last reference destroys it through slot 2, `call
  * [rax+0x10]` at 0xd1dbe5), in the typed layer over the references
  * (tlg_game_array01343a80.h), whose append over the class, FUN_00d1dec0,
  * the base places right after its one user (its two calls, 0xd1db8a and
  * 0xd1dbf1, are its only references). The ragdoll tasks walk it under its
  * lock (FUN_013a5020, FUN_013a5200). */
-struct Object00d1da80 { /* derived name */
-    u8 unknown0[0x8];
+class Object00d1da30 /* derived name */
+{
+  public:
+    /* FUN_00d1da30, the key function (leaf_00d1da30.cpp): the array goes
+     * (FUN_0134f620); FUN_00d1da50, slot 1, is the deleting one */
+    virtual ~Object00d1da30();
+
     RefArray0134f620<Object016ba058> array8; /* +0x8 */
 
     /* the objects ordered by priority, nothing done for fewer than two

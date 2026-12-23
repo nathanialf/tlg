@@ -1,97 +1,55 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_name.h"
 #include "tlg_game_object016b9108.h"
+#include "tlg_game_table01352a50.h"
 
-/* derived names: a map of 32 buckets of nodes chained at +0x10, each node a
- * name and an object; walked by an iterator that keeps a copy of the
- * current node's name and the node after it */
-struct Map0072cf70 { /* derived name */
+typedef NameTable<TableEntry01352a50, 32> Table0072d130; /* derived name */
 
-    struct Node {
-        u32 unknown0;          /* +0x0 */
-        Name key;              /* +0x4 */
-        Object016b9108 *value; /* +0x8 */
-        Node *next;            /* +0x10 */
-    };
+/* derived names: a walk over the table's objects by name, over the table's
+ * own (NameTable::Iterator, which finds the entry after the one it answers
+ * first): a copy of the current entry's name, kept until the next one's is
+ * set, and where its object is, null at the end. The first entry is taken
+ * by the step that takes the others (0x72cfa5 to 0x72d004, and 0x72d042 to
+ * 0x72d0c2; FUN_0072c040 walks the same table the same way, 0x72c695 to
+ * 0x72c708 and 0x72c86a to 0x72c907) */
+class NamedObjects0072cf70 /* derived name */
+{
+  public:
+    explicit NamedObjects0072cf70(const Table0072d130 &table) : object(0), entries(table) {}
 
-    class Iterator
+    void advance()
     {
-      public:
-        explicit Iterator(const Map0072cf70 *map) : map(map), bucket(0), value(0)
-        {
-            Node *node = 0;
-            while (bucket < 32) {
-                node = map->buckets[bucket++];
-                if (node)
-                    break;
-            }
-            if (node) {
-                next = following(node);
-                key = node->key;
-                value = &node->value;
-            }
+        if (TableEntry01352a50 *entry = entries.next()) {
+            name = entry->name;
+            object = &entry->value;
+        } else {
+            object = 0;
         }
+    }
 
-        Object016b9108 *const *current() const
-        {
-            return value;
-        }
+    const AtomicRef0045c470<Object016b9108> *current() const
+    {
+        return object;
+    }
 
-        void advance()
-        {
-            if (next) {
-                Node *node = next;
-                next = following(node);
-                key = node->key;
-                value = &node->value;
-            } else {
-                value = 0;
-            }
-        }
-
-      private:
-        Node *nextBucket()
-        {
-            while (bucket < 32) {
-                Node *node = map->buckets[bucket++];
-                if (node)
-                    return node;
-            }
-            return 0;
-        }
-
-        Node *following(Node *node)
-        {
-            return node->next ? node->next : nextBucket();
-        }
-
-        const Map0072cf70 *map;
-        unsigned bucket;
-        Node *next;
-        Name key;
-        Object016b9108 *const *value;
-    };
-
-    Node *buckets[32];
+  private:
+    const AtomicRef0045c470<Object016b9108> *object;
+    Name name;
+    Table0072d130::Iterator entries;
 };
 
 struct Owner0072cf70 { /* derived name */
     u8 unknown0[0x1190];
-    Map0072cf70 map; /* +0x1190 */
+    Table0072d130 table1190; /* +0x1190: FUN_0072c040 removes from it too (FUN_0072d130) */
 };
 
-/* derived names: whether an object of the owner's map has the name given
- * (FUN_007204d0, FUN_00742080) */
-// NONMATCHING: 10/129, 384 bytes against 448 (2 compiles). The base walks with the name's reference in
-// rsi, read again after each step (`mov ecx, [rsi]`, 0x72d0c0), and keeps a second short loop for the
-// last node (0x72d0d5: the value tested, compared, then cleared); this build moves the reference to r14
-// and folds the last node into the main loop. The first bucket's scan is the base's form (a node read
-// into one variable from 0, 0x72cf84); the following node's scan answers 0 when the buckets end
-// (0x72cfe2, 0x72d077), as here
+/* derived names: whether an object of the owner's table has the name given
+ * (FUN_007204d0, FUN_00742080): the object's own name, not the entry's */
 int FUN_0072cf70(const Owner0072cf70 *self, const Name &name) /* derived name */
 {
-    for (Map0072cf70::Iterator it(&self->map); it.current(); it.advance())
-        if ((*it.current())->name == name)
+    NamedObjects0072cf70 objects(self->table1190);
+    for (objects.advance(); objects.current(); objects.advance())
+        if ((*objects.current())->name == name)
             return 1;
     return 0;
 }

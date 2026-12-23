@@ -69,28 +69,30 @@ struct Matrix01343890 { /* derived name */
 /* the product a * b: each row of a carried through b. Local to its unit: in
  * line before the unit's vectoriser at 0xc55fec and 0xc593cb (the position
  * read after each is its sums: `vmovss; vextractps` at 0xc562f2, 0xc596b9),
- * and nowhere a function of its own */
+ * and nowhere a function of its own. The row of a goes by its lanes: the
+ * loads at 0xa0ae30, 0xa0ae7c and 0xa0aed0 (`[r12 + rdi + 0x24]` and on)
+ * are addressed from the array's entry, not from the row */
 static inline Matrix01343890 operator*(const Matrix01343890 &a, const Matrix01343890 &b)
 {
     const Float4A *m = a.rows;
     const Float4A *n = b.rows;
-    return Matrix01343890(
-        m[0][0] * n[0][0] + m[0][1] * n[1][0] + m[0][2] * n[2][0] + m[0][3] * n[3][0],
-        m[0][0] * n[0][1] + m[0][1] * n[1][1] + m[0][2] * n[2][1] + m[0][3] * n[3][1],
-        m[0][0] * n[0][2] + m[0][1] * n[1][2] + m[0][2] * n[2][2] + m[0][3] * n[3][2],
-        m[0][0] * n[0][3] + m[0][1] * n[1][3] + m[0][2] * n[2][3] + m[0][3] * n[3][3],
-        m[1][0] * n[0][0] + m[1][1] * n[1][0] + m[1][2] * n[2][0] + m[1][3] * n[3][0],
-        m[1][0] * n[0][1] + m[1][1] * n[1][1] + m[1][2] * n[2][1] + m[1][3] * n[3][1],
-        m[1][0] * n[0][2] + m[1][1] * n[1][2] + m[1][2] * n[2][2] + m[1][3] * n[3][2],
-        m[1][0] * n[0][3] + m[1][1] * n[1][3] + m[1][2] * n[2][3] + m[1][3] * n[3][3],
-        m[2][0] * n[0][0] + m[2][1] * n[1][0] + m[2][2] * n[2][0] + m[2][3] * n[3][0],
-        m[2][0] * n[0][1] + m[2][1] * n[1][1] + m[2][2] * n[2][1] + m[2][3] * n[3][1],
-        m[2][0] * n[0][2] + m[2][1] * n[1][2] + m[2][2] * n[2][2] + m[2][3] * n[3][2],
-        m[2][0] * n[0][3] + m[2][1] * n[1][3] + m[2][2] * n[2][3] + m[2][3] * n[3][3],
-        m[3][0] * n[0][0] + m[3][1] * n[1][0] + m[3][2] * n[2][0] + m[3][3] * n[3][0],
-        m[3][0] * n[0][1] + m[3][1] * n[1][1] + m[3][2] * n[2][1] + m[3][3] * n[3][1],
-        m[3][0] * n[0][2] + m[3][1] * n[1][2] + m[3][2] * n[2][2] + m[3][3] * n[3][2],
-        m[3][0] * n[0][3] + m[3][1] * n[1][3] + m[3][2] * n[2][3] + m[3][3] * n[3][3]);
+    return Matrix01343890(m[0].x * n[0][0] + m[0].y * n[1][0] + m[0].z * n[2][0] + m[0].w * n[3][0],
+                          m[0].x * n[0][1] + m[0].y * n[1][1] + m[0].z * n[2][1] + m[0].w * n[3][1],
+                          m[0].x * n[0][2] + m[0].y * n[1][2] + m[0].z * n[2][2] + m[0].w * n[3][2],
+                          m[0].x * n[0][3] + m[0].y * n[1][3] + m[0].z * n[2][3] + m[0].w * n[3][3],
+                          m[1].x * n[0][0] + m[1].y * n[1][0] + m[1].z * n[2][0] + m[1].w * n[3][0],
+                          m[1].x * n[0][1] + m[1].y * n[1][1] + m[1].z * n[2][1] + m[1].w * n[3][1],
+                          m[1].x * n[0][2] + m[1].y * n[1][2] + m[1].z * n[2][2] + m[1].w * n[3][2],
+                          m[1].x * n[0][3] + m[1].y * n[1][3] + m[1].z * n[2][3] + m[1].w * n[3][3],
+                          m[2].x * n[0][0] + m[2].y * n[1][0] + m[2].z * n[2][0] + m[2].w * n[3][0],
+                          m[2].x * n[0][1] + m[2].y * n[1][1] + m[2].z * n[2][1] + m[2].w * n[3][1],
+                          m[2].x * n[0][2] + m[2].y * n[1][2] + m[2].z * n[2][2] + m[2].w * n[3][2],
+                          m[2].x * n[0][3] + m[2].y * n[1][3] + m[2].z * n[2][3] + m[2].w * n[3][3],
+                          m[3].x * n[0][0] + m[3].y * n[1][0] + m[3].z * n[2][0] + m[3].w * n[3][0],
+                          m[3].x * n[0][1] + m[3].y * n[1][1] + m[3].z * n[2][1] + m[3].w * n[3][1],
+                          m[3].x * n[0][2] + m[3].y * n[1][2] + m[3].z * n[2][2] + m[3].w * n[3][2],
+                          m[3].x * n[0][3] + m[3].y * n[1][3] + m[3].z * n[2][3] +
+                              m[3].w * n[3][3]);
 }
 
 /* derived name: the rotation of the quaternion q (normalized by its squared

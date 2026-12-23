@@ -45,27 +45,27 @@ extern const char D_15a2be0[11]; /* derived name: the format of two numbers apar
 // an address formed again in the release's block (`shl rcx, 5; lock xadd [rcx+r12+0x10]`) where the
 // build shares the copy's (`lea rax`); seven functions of the base have that release (0x301ea0,
 // 0x370c20, 0x48b520, 0x4b5960, 0x4bbcf0, this one, 0xa4a4e0), no matched row
-void FUN_00a12560(Event00a104a0 *event) /* derived name */
+void FUN_00a12560(Object016a7620 *event) /* derived name */
 {
     Holder00a12740 *holder = D_57c9390->unknown58->unknown18;
     float first = -1.0f;
     float second = -1.0f;
-    sscanf(event->unknown14.string(), D_15a2be0, &first, &second);
+    sscanf(event->third().string(), D_15a2be0, &first, &second);
     if (first < 0.0f && second < 0.0f)
         return;
     Entry00a12740 entry;
-    entry.name = event->unknown14;
+    entry.name = event->third();
     entry.unknown4 = first * first;
     entry.unknown8 = second * second;
     entry.unknownc = false;
     holder->entries.pushOwned(entry);
 }
 
-void FUN_00a12740(Event00a104a0 *event) /* derived name */
+void FUN_00a12740(Object016a7620 *event) /* derived name */
 {
     Array05943280<Entry00a12740> &entries = D_57c9390->unknown58->unknown18->entries;
     for (unsigned i = 0; i < entries.size(); ++i) {
-        if (entries.at(i).name == event->unknown14) {
+        if (entries.at(i).name == event->third()) {
             entries.removeSwap(i);
             return;
         }

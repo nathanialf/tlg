@@ -19,9 +19,16 @@ class Object00e97d70 : public Object016b9108 /* derived name */
     Buffer00d650e0 buffer28; /* +0x28 */
 };
 
+/* derived name: the sound of the class below, its runtime handle at +0xc
+ * (FUN_00ebe2a0) */
+struct Sound013b9d70 { /* derived name */
+    u8 unknown0[0xc];
+    int handle; /* +0xc */
+};
+
 /* derived names: the class whose vtable is at 0x16be370
  * (config/vtables.derived.base.txt), derived from Object016b9108 and from
- * the link of its list at +0x28 (List00d62e30's objects88, its constructor
+ * the link of its list at +0x28 (Object016ba8e0's list88, its constructor
  * FUN_00e97960 adding it there, the link cleared first): a counted
  * reference at +0x38 and two names at +0x40 and +0x44, released after its
  * destructor's body has called FUN_00e97d70 on the object, and a pointer
@@ -40,7 +47,7 @@ class Object016be370 : public Object016b9108, public Base016d2068 /* derived nam
     Name name44;   /* +0x44 */
     int unknown48; /* +0x48: 1 from the constructor */
     u8 unknown4c[0x4];
-    void *pending50; /* +0x50: cleared where it is set (0xe97d7a); its object is not traced */
+    Sound013b9d70 *sound; /* +0x50: null for none; cleared where it is set (0xe97d7a) */
 };
 
 /* derived name: the object emptied: the pointer at +0x50 cleared, the

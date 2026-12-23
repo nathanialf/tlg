@@ -4,8 +4,8 @@
 Object016b8a10::Object016b8a10(const Name &name) : Object016ba268(name), flags78(0)
 {
     Member05938c40_38 *defaults = D_5938c40->unknown38;
-    held40.set(defaults->whiteTexture.get());
-    held48.set(defaults->normalTexture.get());
+    held40.set(defaults->textures.whiteTexture.get());
+    held48.set(defaults->textures.normalTexture.get());
     definition.clear();
 }
 

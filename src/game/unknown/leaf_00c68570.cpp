@@ -37,5 +37,5 @@ void FUN_00c68570(Owner00c68570 *self, Owner00d2fa60 *owner) /* derived name */
                      held, record.vectors, record.unknown34);
     }
     self->records.removeAll();
-    self->target->held40.set(D_5938c40->unknown38->whiteTexture.get());
+    self->target->held40.set(D_5938c40->unknown38->textures.whiteTexture.get());
 }

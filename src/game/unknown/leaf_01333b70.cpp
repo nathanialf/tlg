@@ -20,7 +20,8 @@ void FUN_01333b70() /* derived name */
     Object016b19c8 *bodies = physics->held10.get();
     bodies->attached.lock.lock();
     for (int i = bodies->attached.size() - 1; i >= 0; --i) {
-        Object016b1970 *component = bodies->attached.at(i).attached.get();
+        Object016b1970 *component =
+            static_cast<Object016b1970 *>(bodies->attached.at(i).attached.get());
         if ((component->flag & 3) != 2 || !component->unknown30)
             continue;
         FUN_009f5540(&component->held40, component->node);

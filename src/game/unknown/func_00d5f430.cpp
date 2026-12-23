@@ -1,24 +1,19 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_node.h"
+#include "tlg_game_object013b9d70.h"
 #include "tlg_game_object016ba888.h"
 
 /* the name "Default" (func_00a06650.cpp) */
 extern const char D_15c7e60[8];
 
-/* derived names: the object at 0x5938c40 holds at +0x100 the list the
- * constructor below adds its object to (FUN_00d62af0) */
-struct List00d62e30; /* tlg_game_list00d62e30.h */
-
+/* derived names: the object at 0x5938c40 holds at +0x100 the sound manager,
+ * to whose list the constructor below adds its object (FUN_00d62af0) */
 struct Object05938c40 { /* derived name */
     u8 unknown0[0x100];
-    List00d62e30 *unknown100; /* +0x100 */
+    Object016ba8e0 *sound; /* +0x100 */
 };
 
 extern Object05938c40 *D_5938c40;
-
-/* derived name: puts the object in its class's list (leaf_00d62af0.cpp);
- * the reference is passed by value (a temporary at [rbp-0x28]) */
-int FUN_00d62af0(List00d62e30 *list, AtomicRef0045c470<Object016b9108> object);
 
 /* derived name: the constructor: the bases built from the name, the
  * registered values set, the scene "Default" (copied into the table), then
@@ -32,5 +27,5 @@ Object016ba888::Object016ba888(const Name &name)
       spell_rate(0.0f), lift_rate(0.0f), wind(0.0f), wind_against(0.0f), depth_camera(0.0f),
       depth_boy(0.0f), depth_condor(0.0f)
 {
-    FUN_00d62af0(D_5938c40->unknown100, AtomicRef0045c470<Object016b9108>(this));
+    D_5938c40->sound->FUN_00d62af0(AtomicRef0045c470<Object016b9108>(this));
 }

@@ -11,27 +11,19 @@
 #include "tlg_game_mutex00bed400.h"
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
+#include "tlg_game_object016be370.h"
+#include "tlg_game_objectlist.h"
+
+class Object016ba7c0; /* tlg_game_object016ba7c0.h */
+class Object016ba7f8; /* tlg_game_object016ba7f8.h */
+class Object016ba888; /* tlg_game_object016ba888.h */
 
 /* derived names: the class whose destructor is the one at 0x13b9d70 (its
  * row named for it, D15); its constructor FUN_00d5f7d0 stores the vtable at
  * 0x16ba8e0. Slots 2 and 3 are FUN_00d5fad0 and FUN_00d5fb70, the virtuals
  * named by their first implementation; the classes derived from it override
- * them. 0x298 bytes (Object00eb3c90's own fields start there). Its fields are
+ * them. 0x190 bytes (operator new at 0xcff5b2 and 0xc35d60). Its fields are
  * traced only where a derived class's destructor reaches them. */
-/* derived names: an entry of the list at +0x98: the next at +0x28, its sound
- * at +0x50 (null for none), whose runtime handle is at +0xc (FUN_00ebe2a0) */
-struct Sound013b9d70 { /* derived name */
-    u8 unknown0[0xc];
-    int handle; /* +0xc */
-};
-
-struct Entry013b9d70 { /* derived name */
-    u8 unknown0[0x28];
-    Entry013b9d70 *next; /* +0x28 */
-    u8 unknown30[0x20];
-    Sound013b9d70 *sound; /* +0x50 */
-};
-
 /* derived names: an element of the array at +0xf8, 32 bytes: a counted
  * reference and a name, destroyed name first (0x13b9f12 to 0x13b9fbd) */
 struct Named013b9d70 {                        /* derived name */
@@ -40,24 +32,11 @@ struct Named013b9d70 {                        /* derived name */
     u8 unknownc[0x14];
 };
 
-/* derived names: one of the four lists from +0x18, 0x38 bytes apart: three
- * pointers, the last (+0x10) the first entry of the one at +0x88, a locked
- * array of pointers to entries (8 bytes each, 0xd61819), and a word with a
- * lock of its own (0xd5feb8, 0xd60397). Built empty (0xd5f811 to 0xd5f94f). */
-template <class T> struct SoundList013b9d70 { /* derived name */
-
-    SoundList013b9d70() : unknown0(0), unknown8(0), entries(0), unknown30(0) {}
-
-    void *unknown0;              /* +0x0 */
-    void *unknown8;              /* +0x8 */
-    T *entries;                  /* +0x10 */
-    Array01343a80<T *> values18; /* +0x18 */
-    int unknown30;               /* +0x30 */
-    Lock059458a4 lock34;         /* +0x34 */
-};
-
-static_assert(sizeof(SoundList013b9d70<void>) == 0x38, "SoundList013b9d70");
-
+/* derived names: the sound manager, what the module "sndx"'s
+ * "CreateSoundManager" returns (FUN_00cff180), one of this class itself where
+ * the module makes none; the game holds it at +0x100. The objects of four
+ * classes add themselves to its lists from their constructors, each under
+ * the mutex at +0x8. */
 class Object016ba8e0 /* derived name */
 {
   public:
@@ -94,35 +73,51 @@ class Object016ba8e0 /* derived name */
     virtual float FUN_013ba250() const;                          /* derived name; slot 23 */
     virtual void FUN_00ebe2a0(const char *name, float value);    /* derived name; slot 24 */
 
+    /* an object put in its class's list under the mutex, which takes a
+     * reference of its own (raised with no null test); 1 (leaf_00d62af0.cpp,
+     * leaf_00d62c90.cpp, leaf_00d62e30.cpp) */
+    int FUN_00d62af0(AtomicRef0045c470<Object016b9108> object); /* derived name */
+    int FUN_00d62c90(AtomicRef0045c470<Object016b9108> object); /* derived name */
+    int FUN_00d62e30(AtomicRef0045c470<Object016b9108> object); /* derived name */
+
+    /* the same for an Object016be370 (its constructor FUN_00e97960 has it in
+     * line: the mutex at 0xe979e0, the list's raise at 0xe979f0, its lock at
+     * 0xe97a1a, the unlock at 0xe97b30) */
+    void add(const AtomicRef0045c470<Object016be370> &object) /* derived name */
+    {
+        mutex8.lock();
+        list88.add(object);
+        mutex8.unlock();
+    }
+
   private:
-    Mutex00bed400 mutex8;           /* +0x8 */
-    SoundList013b9d70<void> list18; /* +0x18: its entries not traced */
-    SoundList013b9d70<void> list50; /* +0x50: its entries not traced */
+    Mutex00bed400 mutex8;                      /* +0x8 */
+    ObjectList00ce2900<Object016ba888> list18; /* +0x18 */
+    ObjectList00ce2900<Object016ba7f8> list50; /* +0x50 */
 
   protected:
-    /* +0x88: its first entry, at +0x98, starts the sounds Object00eb3c90's
-     * slot 24 walks, linked through +0x28 */
-    SoundList013b9d70<Entry013b9d70> list88;
+    /* +0x88: Object00eb3c90's slot 24 walks those held elsewhere, from +0x98 */
+    ObjectList00ce2900<Object016be370> list88;
 
   private:
-    SoundList013b9d70<void> listc0;       /* +0xc0: its entries not traced */
-    Array01343a80<Named013b9d70> namedF8; /* +0xf8 */
-    Array01343a80<Name> names110;         /* +0x110 */
-    int unknown128;                       /* +0x128 */
-    float unknown12c;                     /* +0x12c: 1 from the constructor */
-    bool unknown130;                      /* +0x130 */
-    bool unknown131;                      /* +0x131 */
-    int unknown134;                       /* +0x134 */
-    bool unknown138;                      /* +0x138 */
-    int unknown13c;                       /* +0x13c: slots 11 and 12 */
-    int unknown140;                       /* +0x140: slot 20 */
-    float unknown144;                     /* +0x144: slots 20 and 21; the constructor leaves it */
-    float unknown148;                     /* +0x148: slots 22 and 23; the constructor leaves it */
-    int unknown14c;                       /* +0x14c: slots 13 and 14 */
-    int unknown150;                       /* +0x150: slots 13 and 15 */
-    int unknown154;                       /* +0x154: slots 13 and 16 */
-    int unknown158;                       /* +0x158: slots 17 and 18 */
-    void *unknown160;                     /* +0x160 */
+    ObjectList00ce2900<Object016ba7c0> listc0; /* +0xc0 */
+    Array01343a80<Named013b9d70> namedF8;      /* +0xf8 */
+    Array01343a80<Name> names110;              /* +0x110 */
+    int unknown128;                            /* +0x128 */
+    float unknown12c;                          /* +0x12c: 1 from the constructor */
+    bool unknown130;                           /* +0x130 */
+    bool unknown131;                           /* +0x131 */
+    int unknown134;                            /* +0x134 */
+    bool unknown138;                           /* +0x138 */
+    int unknown13c;                            /* +0x13c: slots 11 and 12 */
+    int unknown140;                            /* +0x140: slot 20 */
+    float unknown144; /* +0x144: slots 20 and 21; the constructor leaves it */
+    float unknown148; /* +0x148: slots 22 and 23; the constructor leaves it */
+    int unknown14c;   /* +0x14c: slots 13 and 14 */
+    int unknown150;   /* +0x150: slots 13 and 15 */
+    int unknown154;   /* +0x154: slots 13 and 16 */
+    int unknown158;   /* +0x158: slots 17 and 18 */
+    void *unknown160; /* +0x160 */
 
   protected:
     /* +0x168: a counted reference to a heap of the table, another thread
@@ -135,7 +130,8 @@ class Object016ba8e0 /* derived name */
   private:
     Mutex013847e0 mutex170; /* +0x170 */
     int unknown188;         /* +0x188: cleared once the mutex is made (0xd5faa8) */
-    u8 unknown18c[0x10c];
 };
+
+static_assert(sizeof(Object016ba8e0) == 0x190, "Object016ba8e0");
 
 #endif

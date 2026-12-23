@@ -28,19 +28,17 @@ extern const char D_15a332c[38];
 extern const char D_15a3352[27];
 extern const char D_15a336d[27];
 
-void FUN_00a11860(Event00a104a0 *event);
-void FUN_00a11ee0(Event00a104a0 *event);
-void FUN_00a11f90(Event00a104a0 *event);
-void FUN_00a12040(Event00a104a0 *event);
-void FUN_00a120e0(Event00a104a0 *event);
-void FUN_00a12180(Event00a104a0 *event);
-void FUN_00a12270(Event00a104a0 *event);
-void FUN_00a12360(Event00a104a0 *event);
-void FUN_00a12460(Event00a104a0 *event);
-void FUN_00a12560(Event00a104a0 *event);
-void FUN_00a12740(Event00a104a0 *event);
-
-typedef void (*Handler00a104a0)(Event00a104a0 *event); /* derived name */
+void FUN_00a11860(Object016a7620 *event);
+void FUN_00a11ee0(Object016a7620 *event);
+void FUN_00a11f90(Object016a7620 *event);
+void FUN_00a12040(Object016a7620 *event);
+void FUN_00a120e0(Object016a7620 *event);
+void FUN_00a12180(Object016a7620 *event);
+void FUN_00a12270(Object016a7620 *event);
+void FUN_00a12360(Object016a7620 *event);
+void FUN_00a12460(Object016a7620 *event);
+void FUN_00a12560(Object016a7620 *event);
+void FUN_00a12740(Object016a7620 *event);
 
 /* a name and the function it stands for, 16 bytes */
 struct Entry00a104a0 {       /* derived name */

@@ -14,9 +14,9 @@ extern Type00503fb0 *D_5939080; /* derived name: the node's type */
  * traced */
 void FUN_00a11900(Object016b85e0 *node, const Name *name, int, int);
 
-void FUN_00a11860(Event00a104a0 *event) /* derived name */
+void FUN_00a11860(Object016a7620 *event) /* derived name */
 {
-    FUN_00a11900(findNamed<Object016b85e0>(event->unknown10, D_5939080), &event->unknown14, 1, 0);
+    FUN_00a11900(findNamed<Object016b85e0>(event->second(), D_5939080), &event->third(), 1, 0);
 }
 
 // NONMATCHING: register assignment only (42 of 50): the base gives the type r14 and the event
@@ -26,27 +26,27 @@ void FUN_00a11860(Event00a104a0 *event) /* derived name */
 // instructions, differing only in vreg numbers (one fewer: the shared constant) and the last
 // block's slots; both allocate the same way. The base's split by equal constants comes from an
 // eviction cascade the bytes do not show.
-void FUN_00a11ee0(Event00a104a0 *event) /* derived name */
+void FUN_00a11ee0(Object016a7620 *event) /* derived name */
 {
-    FUN_00a11900(findNamed<Object016b85e0>(event->unknown10, D_5939080), &event->unknown14, 1, 1);
+    FUN_00a11900(findNamed<Object016b85e0>(event->second(), D_5939080), &event->third(), 1, 1);
 }
 
-void FUN_00a11f90(Event00a104a0 *event) /* derived name */
+void FUN_00a11f90(Object016a7620 *event) /* derived name */
 {
-    FUN_00a11900(findNamed<Object016b85e0>(event->unknown10, D_5939080), &event->unknown14, 1, 2);
+    FUN_00a11900(findNamed<Object016b85e0>(event->second(), D_5939080), &event->third(), 1, 2);
 }
 
-void FUN_00a12040(Event00a104a0 *event) /* derived name */
+void FUN_00a12040(Object016a7620 *event) /* derived name */
 {
-    FUN_00a11900(findNamed<Object016b85e0>(event->unknown10, D_5939080), &event->unknown14, 2, 0);
+    FUN_00a11900(findNamed<Object016b85e0>(event->second(), D_5939080), &event->third(), 2, 0);
 }
 
 // NONMATCHING: register assignment only (42 of 50): the base gives the type r14 and the event
 // r15 here (the other way in FUN_00a11860, FUN_00a11f90, FUN_00a12040, whose bodies differ only
 // in the two constants); the build gives this one the others' assignment.
-void FUN_00a120e0(Event00a104a0 *event) /* derived name */
+void FUN_00a120e0(Object016a7620 *event) /* derived name */
 {
-    FUN_00a11900(findNamed<Object016b85e0>(event->unknown10, D_5939080), &event->unknown14, 0, 0);
+    FUN_00a11900(findNamed<Object016b85e0>(event->second(), D_5939080), &event->third(), 0, 0);
 }
 
 /* derived name: the node's child at a signed index (`movsxd` under the
@@ -59,21 +59,21 @@ static inline Object016b85e0 *childAt(const Object016b85e0 *node, int index)
 /* derived names: on the node the event names, sets flag 4 at +0x24 of the
  * child whose name at +0x210 is the event's second name, or of every child
  * when that name is empty */
-void FUN_00a12180(Event00a104a0 *event) /* derived name */
+void FUN_00a12180(Object016a7620 *event) /* derived name */
 {
-    Object016b85e0 *node = findNamed<Object016b85e0>(event->unknown10, D_5939080);
+    Object016b85e0 *node = findNamed<Object016b85e0>(event->second(), D_5939080);
     if (!node)
         return;
     unsigned count = node->children.size();
     if (count == 0)
         return;
-    if (!event->unknown14.index) {
+    if (!event->third().index) {
         for (unsigned i = 0; i < count; ++i)
             childAt(node, i)->unknown24 |= 4;
     } else {
         for (unsigned i = 0; i < count; ++i) {
             Object016b85e0 *child = childAt(node, i);
-            if (child->name210 == event->unknown14) {
+            if (child->name210 == event->third()) {
                 child->unknown24 |= 4;
                 break;
             }
@@ -82,21 +82,21 @@ void FUN_00a12180(Event00a104a0 *event) /* derived name */
 }
 
 /* derived names: the same, clearing the flag */
-void FUN_00a12270(Event00a104a0 *event) /* derived name */
+void FUN_00a12270(Object016a7620 *event) /* derived name */
 {
-    Object016b85e0 *node = findNamed<Object016b85e0>(event->unknown10, D_5939080);
+    Object016b85e0 *node = findNamed<Object016b85e0>(event->second(), D_5939080);
     if (!node)
         return;
     unsigned count = node->children.size();
     if (count == 0)
         return;
-    if (!event->unknown14.index) {
+    if (!event->third().index) {
         for (unsigned i = 0; i < count; ++i)
             childAt(node, i)->unknown24 &= ~4;
     } else {
         for (unsigned i = 0; i < count; ++i) {
             Object016b85e0 *child = childAt(node, i);
-            if (child->name210 == event->unknown14) {
+            if (child->name210 == event->third()) {
                 child->unknown24 &= ~4;
                 break;
             }

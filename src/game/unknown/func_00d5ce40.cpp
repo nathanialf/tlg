@@ -1,5 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
-#include "tlg_game_list00d62e30.h"
+#include "tlg_game_object013b9d70.h"
 #include "tlg_game_name.h"
 #include "tlg_game_object016ba7f8.h"
 #include "tlg_game_object05945a38.h"
@@ -22,7 +22,7 @@ Name D_59493d8(D_15c4a36, false);
 /* the holder of the emitters' list, as func_00d5f430.cpp reads it */
 struct Object05938c40 { /* derived name */
     u8 unknown0[0x100];
-    List00d62e30 *unknown100; /* +0x100 */
+    Object016ba8e0 *sound; /* +0x100 */
 };
 
 extern Object05938c40 *D_5938c40;
@@ -30,8 +30,6 @@ extern Object05938c40 *D_5938c40;
 /* the type the sound parameters are made of (`mov rsi, [0x59490a8]` before
  * FUN_00cbc5a0 at 0xd5bf6b) */
 extern Type00503fb0 *D_59490a8;
-
-int FUN_00d62c90(List00d62e30 *list, AtomicRef0045c470<Object016b9108> object);
 
 /* the emitter's constructor (FUN_00d5bd60): the fields set in order, the
  * object put in the holder's list (FUN_00d62c90), three sound parameters
@@ -50,7 +48,7 @@ Object016ba7f8::Object016ba7f8(const Name &name)
       unknown130(0), direction(0.0f, 0.0f, 0.0f, 0.0f), unknown150(0), mute(0),
       darkness_distance(0.0f), category_id(0)
 {
-    FUN_00d62c90(D_5938c40->unknown100, AtomicRef0045c470<Object016b9108>(this));
+    D_5938c40->sound->FUN_00d62c90(AtomicRef0045c470<Object016b9108>(this));
     heldB8.set(static_cast<Counted00d5d040 *>(FUN_00cbc5a0(D_5945a38, D_59490a8, Name(), 0)));
     heldB8.get()->name = D_59493d0;
     heldC0.set(static_cast<Counted00d5d040 *>(FUN_00cbc5a0(D_5945a38, D_59490a8, Name(), 0)));

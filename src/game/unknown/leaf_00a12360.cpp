@@ -21,21 +21,21 @@ extern Type00503fb0 *D_5939080; /* derived name: the node's type */
 extern Type00503fb0 *D_57db090; /* derived name: the component's type */
 
 /* the component on the node the event names, or null */
-static inline Object01343880 *bonesComponent(Event00a104a0 *event) /* derived name */
+static inline Object01343880 *bonesComponent(Object016a7620 *event) /* derived name */
 {
-    Object016b85e0 *node = findNamed<Object016b85e0>(event->unknown10, D_5939080);
+    Object016b85e0 *node = findNamed<Object016b85e0>(event->second(), D_5939080);
     if (!node)
         return 0;
     return node->findComponent(D_57db090);
 }
 
-void FUN_00a12360(Event00a104a0 *event) /* derived name: "Marker.phy_SetIsUpdateBones_On.enter" */
+void FUN_00a12360(Object016a7620 *event) /* derived name: "Marker.phy_SetIsUpdateBones_On.enter" */
 {
     if (Object01343880 *component = bonesComponent(event))
         static_cast<Component057db090 *>(component)->updateBones = 1;
 }
 
-void FUN_00a12460(Event00a104a0 *event) /* derived name: "Marker.phy_SetIsUpdateBones_Off.enter" */
+void FUN_00a12460(Object016a7620 *event) /* derived name: "Marker.phy_SetIsUpdateBones_Off.enter" */
 {
     if (Object01343880 *component = bonesComponent(event))
         static_cast<Component057db090 *>(component)->updateBones = 0;

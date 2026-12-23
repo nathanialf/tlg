@@ -8,12 +8,14 @@
 Object00c324b0::Object00c324b0(int mode)
 {
     fileSystem = 0;
-    unknown30 = 0;
+    game = 0;
     unknown38 = 0;
     functions = 0;
     unknown48 = 0;
-    unknown50 = 0;
+    tasks = 0;
     memset(views, 0, sizeof(views));
+    memset(printers, 0, sizeof(printers));
+    memset(unknown78, 0, sizeof(unknown78));
     current = 0;
     unknown8c = 0;
     unknown90 = 0;
@@ -25,7 +27,7 @@ Object00c324b0::Object00c324b0(int mode)
     links = 0;
     emitters = 0;
     objects = 0;
-    unknown100 = 0;
+    sound = 0;
     snoopers = 0;
     unknowne8.clear();
     modules = 0;

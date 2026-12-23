@@ -1,7 +1,7 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_types.h"
 #include "tlg_game_module00cb57e0.h"
-#include "tlg_game_object00cff810.h"
+#include "tlg_game_object013b3a80.h"
 #include "tlg_game_object00cffd30.h"
 #include "tlg_sce_pad.h"
 
@@ -16,11 +16,11 @@ int sceSaveDataInitialize3(const void *parameters);
 void FUN_014b1898(unsigned long *value);
 }
 
-/* derived name: slot 17 of the game object's vtable (address point
+/* FUN_00cff180, slot 17 of the game object's vtable (address point
  * 0x16b9cc0): the two blocks of direct memory allocated and mapped, the
  * modules "render_dev", "havok", "sndx" and the game's opened and their
  * objects created, the user, pad and save libraries started, then the
- * object's slots 5 and 24 and the set-up */
+ * object's slots 5 and 24 and the base's set-up (FUN_00c32940) */
 // NONMATCHING: 46/331 at the base's instruction count, 1293 B against 1393 (1732E, two compiles).
 // What remains, in the function's order: (1) the memory part's shape: the base has the two
 // lengths' statements once per failing step (the first allocation's own copy at 0xcff3b4, the
@@ -33,7 +33,7 @@ void FUN_014b1898(unsigned long *value);
 // reference cannot be placed), the import at 0x14b1898 has no verified name, and the record at
 // +0xe8 has two other views in the tree. FUN_00cb57e0 is a plain call here: as an inline
 // function of the header it is in line at all four sites (measured: 1944 B, no call left).
-int Object00cff810::FUN_00cff180()
+int Object013b3a80::slot17()
 {
     static Object00cffd30 D_5946d88;
     int result;
@@ -63,31 +63,31 @@ int Object00cff810::FUN_00cff180()
         return 0;
     }
 
-    moduleF90 = FUN_00cb57e0("render_dev");
-    if (!moduleF90)
+    renderModule = FUN_00cb57e0("render_dev");
+    if (!renderModule)
         return 0;
-    renderer = ((Renderer00cff180 * (*)()) moduleFunction(moduleF90, "CreateRenderer"))();
-    if (!renderer)
-        return 0;
-
-    moduleFA0 = FUN_00cb57e0("havok");
-    if (!moduleFA0)
-        return 0;
-    physics = ((Physics00cff180 * (*)()) moduleFunction(moduleFA0, "CreatePhysics"))();
-    if (!physics)
+    unknown48 = ((Holder0139d9f0 * (*)()) moduleFunction(renderModule, "CreateRenderer"))();
+    if (!unknown48)
         return 0;
 
-    moduleF98 = FUN_00cb57e0("sndx");
-    if (moduleF98)
-        sound = ((Object016ba8e0 * (*)()) moduleFunction(moduleF98, "CreateSoundManager"))();
+    physicsModule = FUN_00cb57e0("havok");
+    if (!physicsModule)
+        return 0;
+    queue = ((CommandQueue05938c40 * (*)()) moduleFunction(physicsModule, "CreatePhysics"))();
+    if (!queue)
+        return 0;
+
+    soundModule = FUN_00cb57e0("sndx");
+    if (soundModule)
+        sound = ((Object016ba8e0 * (*)()) moduleFunction(soundModule, "CreateSoundManager"))();
     if (!sound)
         sound = new Object016ba8e0;
 
     const Name &name =
-        settings->moduleName.index ? settings->moduleName : settings->defaultModuleName;
-    moduleFA8 = FUN_00cb57e0(name.string());
-    if (moduleFA8)
-        game = ((Object016b7ea0 * (*)()) moduleFunction(moduleFA8, "CreateGame"))();
+        unknowne8->moduleName.index ? unknowne8->moduleName : unknowne8->defaultModuleName;
+    gameModule = FUN_00cb57e0(name.string());
+    if (gameModule)
+        game = ((Object016b7ea0 * (*)()) moduleFunction(gameModule, "CreateGame"))();
     else
         game = new Object016b7ea0;
     if (!game)
@@ -101,5 +101,5 @@ int Object00cff810::FUN_00cff180()
         return 0;
     slot5();
     slot24();
-    return FUN_00c32940(this) != 0;
+    return Object00c324b0::slot17() != 0;
 }

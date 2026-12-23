@@ -488,8 +488,10 @@ static inline void useTexture(Object00d6eeb0 *asset, Object016b7840 *texture) /*
 {
     const Member05938c40_38 *defaults = D_5938c40->unknown38;
     const Object016b9108 *object = asset;
-    if (object == defaults->whiteTexture.get() || object == defaults->normalTexture.get() ||
-        object == defaults->grayTexture.get() || object == defaults->blackTexture.get())
+    if (object == defaults->textures.whiteTexture.get() ||
+        object == defaults->textures.normalTexture.get() ||
+        object == defaults->textures.grayTexture.get() ||
+        object == defaults->textures.blackTexture.get())
         return;
     asset->setObject(texture);
     asset->levels->setSize(texture->width, texture->height);

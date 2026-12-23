@@ -9,6 +9,7 @@
 
 #include "tlg_math.h"
 #include "tlg_game_loader013b7c50.h"
+#include "tlg_game_matrix01343890.h"
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object00c20c00.h"
@@ -20,7 +21,7 @@
 #include "tlg_game_object05945a38.h"
 #include "tlg_game_object016b9a08.h"
 #include "tlg_game_emitters05938c40.h"
-#include "tlg_game_list00d62e30.h"
+#include "tlg_game_object013b9d70.h"
 #include "tlg_game_object016b89c8.h"
 #include "tlg_game_object00cef280.h"
 #include "tlg_game_rigidbodyext.h"
@@ -86,15 +87,26 @@ class Object01388080 : public Object016c7068 /* derived name */
 /* derived names: the class of the vtable at 0x16cdf90, derived from the one
  * above: a second Name at +0x14, in the base's tail padding. Its complete
  * destructor 0x1387f60 releases it, then runs the base's; the deleting one
- * 0x1387ff0 is the compiler's. */
+ * 0x1387ff0 is the compiler's. The command of kind 8, 0x60 bytes, which
+ * FUN_00a092d0 queues for a body attached to another (0xa0aba9 to 0xa0acb2):
+ * its own name, the other's and its transform relative to the other's. */
 class Object016cdf90 : public Object01388080 /* derived name */
 {
   public:
+    Object016cdf90(const Name &name, const Name &attachedTo, const Matrix01343890 &transform)
+        : Object01388080(CommandHeader01388080(8, sizeof(Object016cdf90)), name),
+          attachedTo(attachedTo), transform(transform)
+    {
+    }
+
     virtual ~Object016cdf90();
 
   private:
-    Name unknown14; /* +0x14 */
+    Name attachedTo;          /* +0x14 */
+    Matrix01343890 transform; /* +0x20 */
 };
+
+static_assert(sizeof(Object016cdf90) == 0x60, "Object016cdf90");
 
 /* derived names: the command of kind 6 the slots 7 of the classes at
  * 0x16add68, 0x16addb8 and 0x16ade08 queue (0x7aa0a0, 0x7abb80, 0x7ac330),
@@ -293,6 +305,17 @@ struct CommandQueue05938c40 { /* derived name */
         u32 end = used + ((sizeof(T) + 15) & ~15);
         if (end < capacity) {
             new (block + used) T(name, value);
+            used = end;
+        }
+    }
+
+    /* the same for a command built from two names and a transform (0xa0ab83) */
+    template <class T>
+    void push(const Name &name, const Name &other, const Matrix01343890 &transform)
+    {
+        u32 end = used + ((sizeof(T) + 15) & ~15);
+        if (end < capacity) {
+            new (block + used) T(name, other, transform);
             used = end;
         }
     }
@@ -590,6 +613,27 @@ class Commands05938c40 : public Table00205f60<Command05938c40 *, 64> /* derived 
 {
 };
 
+/* derived names: the default textures, one object of the resource manager's
+ * at its +0x30: FUN_00c32940 keeps its address (`lea` at 0xc340a8, spilled at
+ * 0xc34834) to read them by, and its constructor clears it whole, 0x60 bytes
+ * at 0xc32b34 to 0xc32b3e, before the five references in front of it
+ * (0xc32b43, 0xc32b47) */
+struct DefaultTextures05938c40 {                        /* derived name */
+    AtomicRef0045c470<Object00d6eeb0> whiteTexture;     /* +0x0: "_white_texture" */
+    AtomicRef0045c470<Object00d6eeb0> blackTexture;     /* +0x8: "_black_texture" */
+    AtomicRef0045c470<Object00d6eeb0> grayTexture;      /* +0x10: "_gray_texture" */
+    AtomicRef0045c470<Object00d6eeb0> nonmetalSpecular; /* +0x18: "_nonmetal_specular" */
+    AtomicRef0045c470<Object00d6eeb0> normalTexture;    /* +0x20: "_normal_texture" */
+    AtomicRef0045c470<Object00d6eeb0> errorTexture;     /* +0x28: "_error_texture" */
+    AtomicRef0045c470<Object00d6eeb0> clutTexture;      /* +0x30: "_default_clut" */
+    AtomicRef0045c470<Object016b9108> black3d;          /* +0x38: "system/textures/black_3d" */
+    AtomicRef0045c470<Object016b9108> whiteCube;        /* +0x40: "../cubes/white_cube_128" */
+    AtomicRef0045c470<Object016b9108> lightProbe;       /* +0x48: "../cubes/default_lightprobe" */
+    /* +0x50: the dummy textures of the global illumination, appended by
+     * FUN_008a8de0; its lock at +0x64 */
+    Array01343a80<Ref00503fb0<Object016b9108>> dummies; /* derived name */
+};
+
 /* derived names: the resource manager the game holds at +0x38 (its mutex is
  * "resmgrMutex", 0xc32c95): the default objects, counted references that
  * FUN_00c32940 sets by exchange to an object made under each name, which
@@ -599,6 +643,26 @@ class Commands05938c40 : public Table00205f60<Command05938c40 *, 64> /* derived 
  * at +0xf8 handed to FUN_00e96620 (0xe70094), the int at +0x100 set before
  * each request (0xe70072) */
 struct Member05938c40_38 { /* derived name */
+
+    /* in line in FUN_00c32940 (0xc32b22 to 0xc32cc1): the members, the
+     * loader's fields cleared, the mutex made ("resmgrMutex") */
+    Member05938c40_38()
+    {
+        unknownb0[0] = 0;
+        unknownb0[1] = 0;
+        unknownb0[2] = 0;
+        loader = 0;
+        requested = 0;
+        unknown104 = 0;
+        unknown108 = 0;
+        flags = 0;
+        unknown118[0] = 0;
+        unknown118[1] = 0;
+        flags = 0;
+        unknown110 = 1;
+        unknown128 = 0;
+        mutex.create("resmgrMutex");
+    }
 
     /* a request for the resource a name names, the flag set first */
     Request00e96620 *request(const Name &name, RequestDone00e96620 done, void *argument,
@@ -621,23 +685,28 @@ struct Member05938c40_38 { /* derived name */
     AtomicRef0045c470<Object016b9108> materialDefinition; /* +0x10: "_default_matdef" */
     AtomicRef0045c470<Object016b9108> extraMaterialData;  /* +0x18: "_default_exmatdata" */
     AtomicRef0045c470<Object016baa48> streamBuffer;       /* +0x20: "_null_streambuf" */
-    u8 unknown28[0x8];
-    AtomicRef0045c470<Object00d6eeb0> whiteTexture;     /* +0x30: "_white_texture" */
-    AtomicRef0045c470<Object00d6eeb0> blackTexture;     /* +0x38: "_black_texture" */
-    AtomicRef0045c470<Object00d6eeb0> grayTexture;      /* +0x40: "_gray_texture" */
-    AtomicRef0045c470<Object00d6eeb0> nonmetalSpecular; /* +0x48: "_nonmetal_specular" */
-    AtomicRef0045c470<Object00d6eeb0> normalTexture;    /* +0x50: "_normal_texture" */
-    AtomicRef0045c470<Object00d6eeb0> errorTexture;     /* +0x58: "_error_texture" */
-    AtomicRef0045c470<Object00d6eeb0> clutTexture;      /* +0x60: "_default_clut" */
-    AtomicRef0045c470<Object016b9108> black3d;          /* +0x68: "system/textures/black_3d" */
-    AtomicRef0045c470<Object016b9108> whiteCube;        /* +0x70: "../cubes/white_cube_128" */
-    AtomicRef0045c470<Object016b9108> lightProbe;       /* +0x78: "../cubes/default_lightprobe" */
-    u8 unknown80[0x78];
-    Loader013b7c50 *loader; /* +0xf8: handed to FUN_00e96620 (0xb73dd2) */
-    int requested;          /* +0x100: 1 before each request (0xb73dc8, 0xb73866) */
+    void *unknown28; /* +0x28: FUN_00c63220's answer (0xc34d8b); not set by the constructor */
+    DefaultTextures05938c40 textures; /* +0x30 */
+    Mutex013847e0 mutex;              /* +0x98: "resmgrMutex" */
+    void *unknownb0[3];               /* +0xb0 */
+    Array01343a80<void *> arrayc8;    /* +0xc8: not traced */
+    Array01343a80<void *> arraye0;    /* +0xe0: not traced */
+    Loader013b7c50 *loader;           /* +0xf8: handed to FUN_00e96620 (0xb73dd2) */
+    int requested;                    /* +0x100: 1 before each request (0xb73dc8, 0xb73866) */
+    int unknown104;                   /* +0x104 */
+    int unknown108;                   /* +0x108 */
+    /* +0x10c: volatile: flags other threads change: FUN_00d44120 sets and
+     * clears them with locked instructions (`lock and` at 0xd441fe, `lock or`
+     * at 0xd4422d) and reads them again after each sleep until bit 2 is set
+     * (0xd44256) */
+    volatile int flags;  /* derived name */
+    int unknown110;      /* +0x110: 1 from the constructor */
+    void *unknown118[2]; /* +0x118 */
+    void *unknown128;    /* +0x128 */
+    u8 unknown130[0x8];
 };
 
-static_assert(offsetof(Member05938c40_38, whiteTexture) == 0x30 &&
+static_assert(offsetof(Member05938c40_38, textures) == 0x30 &&
                   offsetof(Member05938c40_38, loader) == 0xf8,
               "Member05938c40_38");
 
@@ -652,11 +721,11 @@ struct Object05938c40_f70 { /* derived name */
     const char *string8; /* +0x8 */
 };
 
-class Object016b7c28;  /* tlg_game_object016b7c28.h */
-struct Object00d1da80; /* leaf_00d1da80.cpp */
+class Object016b7c28; /* tlg_game_object016b7c28.h */
+class Object00d1da30; /* tlg_game_object016ba058.h */
 
 /* derived name: a view of the game, its holder handed by address to
- * FUN_00c20c00 (tlg_game_view01336680.h); the game keeps six of them
+ * FUN_00c20c00 (tlg_game_view01336680.h); the game keeps two of them
  * (Object05938c40's views) */
 struct View01336680 { /* derived name */
     u8 unknown0[0x31e30];

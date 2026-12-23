@@ -11,8 +11,9 @@
  * its global variable set; "DopplerValue" is also kept at +0x2e8 */
 void Object00eb3c90::FUN_00ebe2a0(const char *name, float value)
 {
-    for (Entry013b9d70 *entry = list88.entries; entry; entry = entry->next) {
-        Sound013b9d70 *sound = entry->sound;
+    for (Object016be370 *object = static_cast<Object016be370 *>(list88.shared); object;
+         object = static_cast<Object016be370 *>(object->next)) {
+        Sound013b9d70 *sound = object->sound;
         if (!sound)
             continue;
         const int count = FUN_00efce70(sound->handle, 1, 0, nullptr, 0);

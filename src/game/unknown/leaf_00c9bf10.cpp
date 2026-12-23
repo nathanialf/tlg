@@ -39,22 +39,22 @@ void Object00c9bf10::fillDefaults()
 {
     Member05938c40_38 *defaults = D_5938c40->unknown38;
     if (!held50.get())
-        held50.set(defaults->whiteTexture.get());
+        held50.set(defaults->textures.whiteTexture.get());
     if (!held58.get())
-        held58.set(defaults->normalTexture.get());
+        held58.set(defaults->textures.normalTexture.get());
     if (!held60.get())
-        held60.set(defaults->whiteTexture.get());
+        held60.set(defaults->textures.whiteTexture.get());
     if (!held68.get())
-        held68.set(defaults->whiteTexture.get());
+        held68.set(defaults->textures.whiteTexture.get());
     if (!held70.get())
-        held70.set(defaults->blackTexture.get());
+        held70.set(defaults->textures.blackTexture.get());
     if (!held78.get())
-        held78.set(defaults->blackTexture.get());
+        held78.set(defaults->textures.blackTexture.get());
     if (!held80.get())
-        held80.set(defaults->normalTexture.get());
+        held80.set(defaults->textures.normalTexture.get());
     if (!held88.get())
-        held88.set(defaults->blackTexture.get());
+        held88.set(defaults->textures.blackTexture.get());
     if (!held90.get())
-        held90.set(defaults->whiteTexture.get());
+        held90.set(defaults->textures.whiteTexture.get());
     unknown164 = slot5();
 }

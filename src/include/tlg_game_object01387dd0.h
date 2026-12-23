@@ -21,9 +21,14 @@ class Value01387dd0 : public Object016b9108 /* derived name */
 struct Object01387dd0 { /* derived name */
     ~Object01387dd0();
 
-    Ref00503fb0<Object016b1970> attached; /* +0x0: the component (FUN_01333b70, 0x1333cb5) */
-    Ref00503fb0<Value01387dd0> unknown8;  /* +0x8 */
-    Ref00503fb0<Value01387dd0> unknown10; /* +0x10 */
+    /* +0x0: the component, an Object016b1970 (FUN_01333b70, 0x1333cb5),
+     * assigned from the list of those to add, whose element it is (0xa09c5b) */
+    Ref00503fb0<Object016b9108> attached;
+    /* +0x8, +0x10: the component's own body and the one it is attached to
+     * when the transform was last set (FUN_00a092d0 compares them with the
+     * component's at 0xa0a627 and hands them to FUN_009f5c80) */
+    Ref00503fb0<Object016b9108> own;
+    Ref00503fb0<RigidBodyExt> body;
     /* +0x20: the component's transform relative to the body it is attached
      * to (FUN_01333b70 multiplies it by the body's node's, 0x1333da3 to
      * 0x1334058; FUN_00a092d0 copies an element float by float at +0x20 to

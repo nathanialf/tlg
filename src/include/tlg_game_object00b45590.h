@@ -18,7 +18,7 @@ class Object00b45590 : public Counted00c14bc0 /* derived name */
     virtual ~Object00b45590();
 
     RefArray0134f620<Object016b6c20> pushers; /* +0x10 */
-    Object0139b6b0 unknown28;                 /* +0x28 */
+    Array01343a80<Entry0139b6b0> requests;    /* +0x28: its lock at +0x3c (0xa0f1c5) */
 };
 
 #endif
