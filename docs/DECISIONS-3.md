@@ -235,3 +235,69 @@ Refused by reading:
 - A library vtable the tables do not name is still made local. The gate would refuse the row, not pass it.
 
 **Trigger to revisit.** A game function that folds a library vtable's 0x10, or one that holds in line, from the link stage, a library function's body.
+
+## D164. A spilled vector's lane is read from its slot by vinsertps: insertfold-01, a forward port from upstream r252074, narrowed (2026-12-23)
+
+**The question.** FUN_013d9730 (round 2252S) is equal but for two sites: the base has `vinsertps xmm1, xmm1, dword [rbp-0xb0], 0x10` (0x13d992e, 0x13d9938), the slot stored whole at 0x13d98f2; this build reloads the vector and inserts from the register.
+
+**The mechanism.** The spiller asks the target to fold a reload into its reader. LLVM 3.7.1 has INSERTPSrr in no fold table (lib/Target/X86/X86InstrInfo.cpp, no occurrence). Public r252074 (2015-11-04, review D13988, https://lists.llvm.org/pipermail/llvm-commits/Week-of-Mon-20151102/310210.html) adds foldMemoryOperandCustom; 4.0.0 has it at X86InstrInfo.cpp:6945 (read in llvm-4.0.0.src.tar.xz). Its conditions: operand 2 alone, slot size at most 16, alignment 4 or more; the address moves on by 4 * the source lane, the immediate keeps the destination lane and the zero mask. 3.7.1's source does not have it and 4.0.0's does; that 3.8 is the first release with it is INFERRED from the date, the 3.8 source was not read.
+
+**What the base shows (`x1992/n22/insw2.py`: 0x1a3a70 to 0x14b0000, a reload at any distance back in its block, its other readers followed through all successors).**
+
+| | sites | functions | rows |
+|---|---|---|---|
+| folded, the slot touched by whole vector accesses and the folds alone | 89 | 32 | 0 |
+| apart, the register read again before the insert | 262 | 31 | FUN_01142240 |
+| apart, read again after it | 137 | 29 | FUN_01142240 |
+| apart, the register is both operands of the insert | 51 | 15 | 0 |
+| **apart and read once** | **1** | 1 | 0 |
+| whole loads from ordinary memory feeding an insert | 0 | | |
+
+The 89 are lane 0 at 87 sites and lanes 1 and 2 at one each: 0x5167aa and 0x5167b5 (FUN_00516610), which read [rbp-0x5c] and [rbp-0x58] of the slot stored whole at 0x5166bd (`x1992/n24/recon24.py`; insw2.py compared the displacement as text and missed them). Bits 7:6 of the immediate are 0 at every one.
+
+Tree s counted 114 folded in 46 functions (`r2252/insfold.py`), and 214 apart within four instructions, none read once. Reconciled (`x1992/n24/recon24b.py`): 114 = 87 + 27, none in the 87 alone. Each of the 27 slots has another access: a scalar read of its lane 0 (vmulss, vaddss), a qword, a ymmword or a lea. Those slots are shared or are named locals; the 27 are not shown to be spills, and not shown not to be.
+
+**The release's own combine, and why the 89 are not its work.** 3.7.1 folds a LOAD NODE into the insert at selection: PerformINSERTPSCombine (lib/Target/X86/X86ISelLowering.cpp:24957-24983) narrows a whole v4f32 load with one use to the f32 at 4 * (imm >> 6). It needs a load in the IR; a spill's reload is made by the allocator, after it. A slot stored whole and read by inserts alone is not a local the IR still holds (SROA promotes it: INFERRED, not compiled). The combine leaves bits 7:6 as they were, the custom fold clears them (4.0.0 X86InstrInfo.cpp:6945 on): at 0x5167aa and 0x5167b5 the address has moved on and the bits are clear, the custom fold's form. The combine stays as it is: upstream's removal of it is not taken, and no site asks for it.
+
+**For.** No fold table of 3.7.1 can make the 87. "Both operands" (51) fits: the spiller then offers two operands, which both releases refuse.
+
+**Against, or not explained.** 0xd0c0d0 (FUN_00d0b820): the slot [rbp-0xc0] is written whole at 0xd0ba95 and 0xd0bb1b and read once, at 0xd0c073, 21 instructions ahead of its only reader, the insert at 0xd0c0d0; its neighbour 0xd0c0d6 has a dword operand. By hand, 4.0.0's conditions all HOLD there: operand 2, slot stored whole (16 bytes, aligned), source lane 0. The fold would take it if the spiller offered it. The earlier reading here, "a split range's copy, so no fold reaches it", is WITHDRAWN as it stood: a copy into a range with one reader in one block is a snippet, spilled with its source and offered the fold (3.7.1 InlineSpiller.cpp:226, 268). What can be said: the same straight run holds a control. 0xd0c05b reloads [rbp-0xd0] whole into xmm4, whose one reader is 0xd0c087 `vunpcklps xmm3, xmm3, xmm4`, and 3.7.1's own table folds that (X86InstrInfo.cpp:1412, no alignment asked); it is apart too. So what keeps these reloads apart is not a condition of the insert's. The cause is NOT FOUND, and whether the patched compiler leaves 0xd0c0d0 apart is not shown.
+The 399 with another reader: 4.0.0's conditions do NOT by themselves leave them apart. They look at one instruction; a register spilled over several readers would be folded into each insert. That a reload is shared is the splitter's doing. So the census does not contradict the fold, and does not prove it at those sites.
+
+**The decision.** insertfold-01 on the game line: the spiller's fold only (the frame-index overload of X86InstrInfo::foldMemoryOperandImpl), operand 2 of (V)INSERTPSrr, a slot of 16 bytes, alignment 4 or more.
+
+**What is not excluded.** A DAG-stage narrowing of the load (3.7.1 has one for loads in the IR; a spill does not exist there yet). Upstream's wider placement (the peephole's load fold): no site either way. A slot narrower than 16 bytes or a source lane of 3 (lanes 0, 1 and 2 have sites).
+
+**Measured (rounds 2026X and 2028X; the text of 378593316 with patches_src16/01 to 05 and tree s's 54; control = the installed pair db9d4a86 / fcb07930 by the gate's own tools/game_module.py; candidate = the same 37 patches of 5e9fe8d4f with insertfold-01 on top, `x1992/inst26`, clang 545679aa723a06d5, opt 8bd0c2b65280018c, by the same line).**
+
+| | control | insertfold-01 |
+|---|---|---|
+| game rows checked, targets included (`n18/eqh18.py`) | 12,934 | 12,934 |
+| not equal | 1: FUN_013cc8a0 (D163's rule is in neither arm) | the same 1 |
+| functions compared (`n18/cmph18.py`) | 16,668 | 10 changed, every one a draft; none in one module alone |
+| src/sce, the 64 units of the mirror | | 64 of 64 objects byte-identical |
+
+Rows lost: 0. Rows gained in the module: 0 (FUN_013d9730 is not in it, below).
+
+The ten (`n28/am28.py`, `n28/mask28.py`). "Folded" and "apart" count the vinsertps that read a frame slot themselves and those whose register was reloaded whole just before. "Aligned" is with registers and slots exact, "masked" without them.
+
+| function | bytes: base, before, after | folded: base, before, after | apart: base, before, after | aligned | masked |
+|---|---|---|---|---|---|
+| FUN_0102ff00, FUN_01165d40, FUN_011b1830, FUN_012805f0, FUN_012cf740 | 1472, 1452, 1444 | 2, 0, 2 | 0, 2, 0 | 152 to 151 of 296 | 252 to 252 |
+| FUN_010c38d0, FUN_0113e970 | 1472, 1439, 1431 | 2, 0, 2 | 0, 2, 0 | 154 to 153 of 296 | 253 to 253 |
+| FUN_013f3850 | 760, 763, 751 | 3, 0, 3 | 0, 3, 0 | 65 to 70 of 166 | 125 to 130 |
+| FUN_01436470 | 1364, 1363, 1339 | 6, 0, 6 | 2, 8, 2 | 87 to 93 of 249 | 132 to 138 |
+| FUN_01445ff0 | 1364, 1382, 1358 | 6, 0, 6 | 2, 8, 2 | 151 to 157 of 249 | 202 to 208 |
+
+- By SIZE nine of the ten move away from the base (FUN_01445ff0 goes from 18 over to 6 under). By FORM all ten reach the base's: the same number of inserts from the slot, and the two that stay apart in FUN_01436470 and FUN_01445ff0 are apart in the base too. The drafts are short of instructions for other reasons (290 to 292 of 296 in the seven twins); FUN_01436470's 1,363 bytes of 1,364 were an accident of two errors, not a near match (87 of 249 aligned).
+- Over all 47 drafts of the module with an insert in the base or in either build: folded sites 31 in the base, 1 before, 30 after. No draft folds more than the base. One folds fewer: FUN_00338b10 (1 in the base, 0; the draft is 1,116 bytes of 926).
+- FUN_013d9730 (tree s's patch 56, its unit alone, tools/compile_cpp.sh): 620 bytes and 106 of 131 instructions with the installed pair; 612 bytes and 131 of 131 with the candidate, no bad target. Outside its relocation fields 0 bytes differ. The gate's relocation step on that lone object resolves all but six fields: they name VECTOR_ZERO and VECTOR_ONE, header statics that are zero in an object of their own. The base's operands there name 0x5acec60 and 0x5aceca0, the rows config/header_statics.base.txt has for func_00f84b30.cpp (`n28/rel18` and `n28/rel28b.py`).
+- FUN_01142240 (a row whose reloads are read again) stays equal: the splitter's shared reload is not broken up.
+
+**Not measured.**
+- FUN_013d9730 INSIDE the module: the mirror does not hold patch 56. The landing's gate is the first run that shows it.
+- The 12 game rows of origin/main (ac1a2b9c2) newer than the mirror: none holds a vinsertps in the base (`n28/new28.py`), so the fold has nothing to act on there. D163's rule and this patch have not run together; the one works on the units' bitcode and the other in the register allocator.
+- src/libs: built by other compilers (3.3 and 3.4), not touched.
+- 0xd0c0d0: FUN_00d0b820 is not written.
+
+**Trigger to revisit.** A function whose base reloads a spilled vector whole for one insert that alone reads it, in a text equal but for that (0xd0c0d0 is the one candidate known); an insert that reads lane 3 of a slot, or a slot narrower than 16 bytes.

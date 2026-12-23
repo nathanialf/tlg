@@ -9,8 +9,8 @@
  * left operand is read in place and the right one taken by value: in `start + (end - start) * t` the
  * start's lanes are read before the end's (0x140569b, 0x14056ab, 0x14056bb; 0x1405732 to 0x140575a in
  * front of 0x140576e) and once more for the sum, which leaves the start on the left (0x14056e9).
- * With both operands by value (leaf_01210b70.cpp) or both in place (tlg_game_direction.h) the
- * product stands on the left. */
+ * Measured on FUN_01405660: both operands in place (tlg_game_direction.h) leave the base at
+ * 0x14056a3, both by value (leaf_01210b70.cpp) at 0x14056e9, each with the product on the left. */
 template <typename T> static inline T operator-(const T &a, T b)
 {
     return T(a.x - b.x, a.y - b.y, a.z - b.z, a.w);
@@ -32,9 +32,12 @@ template <typename T> static inline T operator*(const T &a, float scale)
  * `static`: the base's callers hand on the three lanes read of each tangent in registers (0x517a6d to
  * 0x517a8f; 0x1330cac to 0x1330cdf, 0x14057de to 0x1405816) from vectors they hold whole, which this
  * compiler does for a function local at the link alone. FUN_0112bcd0 calls it too (not written). */
-// NONMATCHING: 461 bytes for 489, 2/104 (rounds 2316F and 2318F): every value, the operand sides and the order of the sums are
+// NONMATCHING: 461 bytes for 489, 2/104 (rounds 2316F to 2322F): every value, the operand sides and the order of the sums are
 // the base's; the allocation is not: the base copies t to xmm9 (0x517a58) and spills five values (toTangent's x and y
-// scaled at 0x517a85 and 0x517a98, two sums' terms, the second control point's x), this build two.
+// scaled at 0x517a85 and 0x517a98, two sums' terms, the second control point's x), this build two. The allocator takes
+// a range longer than 32 instructions first (RegAllocGreedy.cpp:544); fromTangent's scaled lanes are 31 long here. With
+// the control points stated ahead of t2 (33 by count, not dumped) the five spills and t's copy come (484 bytes, 6/104), but
+// t2 and t3 stand behind them; with all seven weights ahead of both sums t2 and t3 stand first and the spills are others (479, 7/104).
 static void FUN_00517a50(Float4 *point, Float4 *tangent, const Float4A &from, const Float4A &to,
                          const Float4A &fromTangent, const Float4A &toTangent,
                          float t) /* derived name */

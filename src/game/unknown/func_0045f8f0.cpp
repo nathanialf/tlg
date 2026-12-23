@@ -815,7 +815,7 @@ bool FUN_0043c7b0(SimpleSoldierAi2Ext *self) /* derived name */
             if (!taken || (taken->kind != 9 && taken->kind != 10))
                 continue;
             const Object016b85e0 *node = taken->entity.get();
-            const float reach = node && info->takes(node) ? 2.0f : 0.0f;
+            const float reach = info->takes(node) ? 2.0f : 0.0f;
             const float own = distance(target->worldPosition(), self->pos) - reach;
             const SoldierTargetInfo *current = info->target50;
             int preceding = 0;
@@ -824,7 +824,7 @@ bool FUN_0043c7b0(SimpleSoldierAi2Ext *self) /* derived name */
                 const SimpleSoldierAi2Ext *soldier = soldiers->soldiers.at(j).get();
                 if (soldier == self)
                     continue;
-                const float itsReach = node && soldier->targetInfo->takes(node) ? 2.0f : 0.0f;
+                const float itsReach = soldier->targetInfo->takes(node) ? 2.0f : 0.0f;
                 const Float4A &point = target->worldPosition();
                 const Float4A &last = soldier->history.size()
                                           ? soldier->history.at(soldier->history.size() - 1)

@@ -1,6 +1,7 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_object013b3a80.h"
 #include "tlg_game_command003e4440.h"
+#include "tlg_game_fieldvector.h"
 #include "tlg_game_filedata00d44b30.h"
 #include "tlg_game_float2.h"
 #include "tlg_game_log.h"
@@ -14,7 +15,6 @@
 #include "tlg_game_particleswing.h"
 #include "tlg_game_property00e78f90.h"
 #include "tlg_game_record00c71690.h"
-#include "tlg_game_vector.h"
 
 /* derived name: a file's bytes as loaded, unless they are (leaf_00d44b30.cpp) */
 void FUN_00d44b30(const char *name, const char *extension, FileData00d44b30 *data);
@@ -77,14 +77,17 @@ static inline void addPlace(Record00c71690 *record, const Name &name, void *data
 }
 
 /* derived name: a value read from the file's bytes, which are not aligned,
- * and stored unless it is passed over; the bytes after it */
+ * and stored unless it is passed over; the bytes after it, worked out before
+ * the choice (0xc78b97, 0xc78bc7, 0xc78bf7); a value of 16 or 64 bytes is
+ * copied through memory (0xc78c1d, 0xc78c4a) */
 template <class T> static inline const char *readValue(const char *data, void *value, int skip)
 {
     T read;
     memcpy(&read, data, sizeof(read));
+    data += sizeof(read);
     if (!skip)
         *static_cast<T *>(value) = read;
-    return data + sizeof(read);
+    return data;
 }
 
 /* FUN_00c781c0: one property of an object read from the bytes of a binary
@@ -94,7 +97,7 @@ template <class T> static inline const char *readValue(const char *data, void *v
  * `referencesOnly` set only the objects referred to are looked at, with
  * `skip` set a value is passed over; the bytes after the value are handed
  * back */
-// NONMATCHING: 4,810 bytes of 5,097, 811 instructions aligned (round 2310E): `name` reaches the base
+// NONMATCHING: 4,858 bytes of 5,097, 816 instructions aligned (round 2312E): `name` reaches the base
 // as its index (0xc781d4), which needs FUN_00c74fd0 written; 0x593a588's function is called by address
 // until FUN_001bd010 stores it; the table's test stands before referencesOnly's in the base (0xc78205);
 // the first question's flag is tested the other way round (0xc783a3); the two switches' cases stand in
@@ -222,8 +225,9 @@ const char *FUN_00c781c0(Record00c71690 *record, const char *data, const Propert
                 data += sizeof(Float3);
                 break;
             case 7:
-                *reinterpret_cast<Vector4 *>(value) = *reinterpret_cast<const Vector4 *>(from);
-                data += sizeof(Vector4);
+                *reinterpret_cast<FieldVector *>(value) =
+                    *reinterpret_cast<const FieldVector *>(from);
+                data += sizeof(FieldVector);
                 break;
             case 8:
                 *reinterpret_cast<Matrix01343890 *>(value) =
@@ -291,7 +295,7 @@ const char *FUN_00c781c0(Record00c71690 *record, const char *data, const Propert
                 data = readValue<Float3>(data, value, skip);
                 break;
             case 7:
-                data = readValue<Vector4>(data, value, skip);
+                data = readValue<FieldVector>(data, value, skip);
                 break;
             case 8:
                 data = readValue<Matrix01343890>(data, value, skip);

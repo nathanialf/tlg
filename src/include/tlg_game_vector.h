@@ -233,8 +233,9 @@ static inline T slerp(const T &from, const U &to, float weight) /* derived name 
  * other constants, 16 bytes from the pool) and read as integers: the base
  * reads a mask only as two 8-byte loads, `mov r8, [mask]`, `mov rdx, [mask +
  * 8]`, then `test edx, edx` or `shr rdx, 32` per lane (FUN_00fc6e40 at
- * 0xfc6f2d, FUN_013e4c20, FUN_00615920 and five more), which is a 16-byte
- * object of integer class passed by value in its two eightbytes. */
+ * 0xfc6f2d, FUN_013e4c20, FUN_00615920 and five more): a 16-byte object of
+ * integer class passed by value in its two eightbytes, or lanes 0 and 1 and
+ * lanes 2 and 3 of one passed by reference, each pair read in one load. */
 union VectorMask /* derived name */
 {
     VectorMask(u32 x, u32 y, u32 z, u32 w) : v(_mm_castsi128_ps(_mm_setr_epi32(x, y, z, w))) {}
@@ -267,8 +268,11 @@ static inline Vec4 select(const Vec4 &a, const Vec4 &b, VectorMask mask) /* deri
  * the object chosen, the four read before the four are stored (`cmove` of
  * the two addresses, four 32-bit integer loads, then the stores: FUN_013e4c20
  * at 0x13e4dc3, FUN_00615920 at 0x615aba, FUN_00f541c0 at 0xf54278,
- * FUN_013d99f0 at 0x13d9ac0, FUN_013f3850 at 0x13f3ac5) */
-static inline Float4A select(const Float4A &a, const Float4A &b, VectorMask mask) /* derived name */
+ * FUN_013d99f0 at 0x13d9ac0, FUN_013f3850 at 0x13f3ac5). The mask is taken
+ * by reference: its second half is read at lane 2, behind lane 0's load
+ * (FUN_00f541c0, 0xf5427b behind 0xf54278). */
+static inline Float4A select(const Float4A &a, const Float4A &b,
+                             const VectorMask &mask) /* derived name */
 {
     return Float4A((mask.lanes[0] == 0 ? a : b).x, (mask.lanes[1] == 0 ? a : b).y,
                    (mask.lanes[2] == 0 ? a : b).z, (mask.lanes[3] == 0 ? a : b).w);

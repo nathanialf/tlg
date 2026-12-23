@@ -1,0 +1,47 @@
+llvm-3.7.1 forward port, narrowed: the reload of a spilled vector is folded
+into the (V)INSERTPS that takes one lane of it (upstream r252074, 2015-11-04,
+D13988; 4.0.0 lib/Target/X86/X86InstrInfo.cpp:6945)
+
+Adopted (docs/DECISIONS-3.md D164).
+
+This patch CHANGES THE SPILLER'S FOLD ONLY (the frame-index overload of
+X86InstrInfo::foldMemoryOperandImpl): operand 2 of (V)INSERTPSrr, a slot of
+16 bytes, alignment 4 or more. The address moves on by four times the source
+lane, the immediate loses its lane bits. Upstream puts the case in the function
+the load-folding overload shares, and takes any slot up to 16 bytes; neither is
+taken here: the base has no whole load from ordinary memory feeding such an
+insert, and every folded slot was written whole. PerformINSERTPSCombine
+(X86ISelLowering.cpp:24957), which upstream removed, stays.
+
+Applies over cvtzero-01 (the same file; glob order).
+
+Question (round 2252S): FUN_013d9730, 0x13d992e and 0x13d9938.
+Measured (rounds 2026X, 2028X; control the pair db9d4a86 / fcb07930): 12,934
+game rows, 0 lost; 10 functions change, all drafts, each to the base's number of
+folded inserts; FUN_013d9730 612 bytes, 131 of 131, in its unit alone.
+
+--- a/lib/Target/X86/X86InstrInfo.cpp
++++ b/lib/Target/X86/X86InstrInfo.cpp
+@@ -5267,6 +5267,22 @@
+   } else if (Ops.size() != 1)
+     return nullptr;
+ 
++  // The spilled vector whose one lane an (V)INSERTPS takes: read that lane from
++  // the slot. The memory form has no source lane, so the address carries it.
++  unsigned Opc = MI->getOpcode();
++  if ((Opc == X86::INSERTPSrr || Opc == X86::VINSERTPSrr) && Ops[0] == 2 &&
++      Size == 16 && Alignment >= 4) {
++    unsigned Imm = MI->getOperand(3).getImm();
++    MachineInstr *NewMI = FuseInst(
++        MF, Opc == X86::VINSERTPSrr ? X86::VINSERTPSrm : X86::INSERTPSrm, 2,
++        MachineOperand::CreateFI(FrameIndex), InsertPt, MI, *this);
++    // dst, src1, then the five address operands (the fourth is the
++    // displacement), then the immediate.
++    NewMI->getOperand(5).setImm(((Imm >> 6) & 3) * 4);
++    NewMI->getOperand(7).setImm(Imm & 0x3f);
++    return NewMI;
++  }
++
+   return foldMemoryOperandImpl(MF, MI, Ops[0],
+                                MachineOperand::CreateFI(FrameIndex), InsertPt,
+                                Size, Alignment, /*AllowCommute=*/true);

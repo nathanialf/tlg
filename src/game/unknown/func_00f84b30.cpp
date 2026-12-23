@@ -1,4 +1,6 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include <algorithm>
+
 #include "tlg_game_array.h"
 #include "tlg_game_axis01353470.h"
 #include "tlg_game_fade013d2490.h"
@@ -397,10 +399,9 @@ static inline Float4A positiveHalf(const Float4A &q) /* derived name */
 
 /* derived name: a divisor kept away from zero: lane by lane, VECTOR_ONE's
  * lane where the vector's own is not above the limit, else the vector's,
- * read through the one picked. FUN_013d99f0 holds it over four different
- * lanes with the limit 2.6e-15, each lane its own test (0x13d9ae0, 0x13d9af5,
- * 0x13d9b04, 0x13d9b0f); in both, lane 0 is a pick of two integer values
- * (0x13d9b1e, 0x13d9815), the others are loads through the address picked. */
+ * read through the one picked; lane 0 is a pick of two integer values
+ * (0x13d9815), the others are loads through the address picked. FUN_013d99f0
+ * makes the same choice by four answers it keeps (select()). */
 static inline Float4A nonZeroDivisor(const Float4A &v, float limit) /* derived name */
 {
     const Float4A &one = VECTOR_ONE.floats();
@@ -417,10 +418,6 @@ static inline Float4A nonZeroDivisor(const Float4A &v, float limit) /* derived n
  * rotation. Its fourteen calls each read the result from the first argument
  * (0x1087f8e, 0x13f7dc8), none from rax. The squares are clamped as one
  * vector and rooted lane by lane, as FUN_013e9220 does. */
-// NONMATCHING: 620 bytes for 612, 128 of 131 instructions aligned (round 2252S). One difference: the
-// base folds the second and third angle's reloads into `vinsertps` (0x13d992e, 0x13d9938), here they
-// are loaded apart. The compiler's: LLVM 3.7.1 has no such fold (X86InstrInfo.cpp); the base folds
-// all 114 such reloads of the game region that are read once and none of the 214 read again.
 void FUN_013d9730(Float4A *out, const Float4A &rotation) /* derived name */
 {
     const Float4A positive = positiveHalf(rotation);
@@ -444,4 +441,44 @@ void FUN_013d9730(Float4A *out, const Float4A &rotation) /* derived name */
                             angleZ * scaleZ * positive.z, angleW * scaleW * positive.w);
     const Float4A &value = lengthSquared <= 1.5e-15f ? positive : logarithm;
     out->set(value.x, value.y, value.z, 0.0f);
+}
+
+/* derived name: the inverse of FUN_013d9730: the rotation of a logarithm
+ * whose w is zero, for FUN_013d99a0 (nothing is left in rax: an out
+ * parameter). The axis part by the sine of its length over that length, w the
+ * cosine; the axis part itself, w the root of one less its square, where the
+ * squared length is not above 2.601e-15. The sine is the cosine a quarter
+ * turn back, taken for each of the three lanes (0x13d9b9c, 0x13d9bb8,
+ * 0x13d9bd4). */
+// NONMATCHING: 849 bytes for 849, 195 instructions of 195, 10 with another register (round 2260S). Left: in
+// small's picks the base holds length's address in rbx and lane 1's copy in rax (0x13d9c1b to 0x13d9ce6), here
+// the reverse: length's address evicts the mask's low half (weight 3.4432e-3) from rax, not the last pick's
+// address (3.4449e-3) from rbx; one instruction more in that address's range turns it.
+void FUN_013d99f0(Float4A *out, const Float4A &value) /* derived name */
+{
+    const float lengthSquared = value.x * value.x + value.y * value.y + value.z * value.z;
+    const Float4A lengths(lengthSquared, lengthSquared, lengthSquared, lengthSquared);
+    const Float4A &one = VECTOR_ONE.floats();
+    const Float4A complements(one.x - lengths.x, one.y - lengths.y, one.z - lengths.z,
+                              one.w - lengths.w);
+    Float4A squares = select(lengths, complements, VECTOR_MASK_W);
+    bool tiny[4];
+    for (int k = 0; k < 4; ++k)
+        tiny[k] = squares[k] <= 2.601e-15f;
+    squares = select(squares, one, tiny);
+    const float scaleX = 1.0f / sqrtf(std::max(0.0f, squares.x));
+    const float scaleY = 1.0f / sqrtf(std::max(0.0f, squares.y));
+    const float scaleZ = 1.0f / sqrtf(std::max(0.0f, squares.z));
+    const float scaleW = 1.0f / sqrtf(std::max(0.0f, squares.w));
+    const Float4A length(scaleX * squares.x, scaleY * squares.y, scaleZ * squares.z,
+                         scaleW * squares.w);
+    const float angle = length.x;
+    const Float4A waves(cos(angle - 1.57079637f), cos(angle - 1.57079637f),
+                        cos(angle - 1.57079637f), cos(angle));
+    Float4A rotation(waves.x * scaleX * value.x, waves.y * scaleY * value.y,
+                     waves.z * scaleZ * value.z, waves.w * scaleW * value.w);
+    rotation = select(rotation, waves, VECTOR_MASK_W);
+    const Float4A small = select(value, length, VECTOR_MASK_W);
+    const Float4A &picked = tiny[0] ? small : rotation;
+    out->set(picked.x, picked.y, picked.z, picked.w);
 }

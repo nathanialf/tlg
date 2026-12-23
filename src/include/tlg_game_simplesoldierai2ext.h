@@ -193,10 +193,20 @@ struct SoldierTargetInfoManager {
         return false;
     }
 
-    /* whether the node is what the soldier has taken: the one at +0x78, or
-     * without one the one the target at +0x80 was made for (func_004b5e30.cpp; in line in
-     * FUN_0043c7b0) */
-    bool takes(const Object016b85e0 *node) const; /* derived name */
+    /* whether the node is what the soldier has taken: the one at +0x78, or without one the one the
+     * target at +0x80 was made for; one answer that every way sets, no node among them (0x43cbdd,
+     * 0x43cbe1) */
+    bool takes(const Object016b85e0 *node) const /* derived name */
+    {
+        bool same;
+        if (!node || unknown88 < 0.0f) {
+            same = false;
+        } else if (!nodeTakenIs(node, &same)) {
+            const bool found = targetTakenIs(node, &same);
+            same &= found;
+        }
+        return same;
+    }
 
     /* the target at +0x40 while it is shown (FUN_00430580, FUN_004560f0:
      * read again after its test and tested again, 0x430605, 0x4561d0) */
