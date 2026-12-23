@@ -169,7 +169,7 @@ struct Context0079c700 { /* derived name */
     u8 unknown60[0x70];
     /* +0xd0, +0xe0: a rotation and a point, turned and moved by the body's
      * in Object016ad7a0's slot 17 (FUN_00799560), as a pose's */
-    Float4A rotationd0;
+    Quaternion rotationd0;
     Float4A pointe0;
     u8 unknownf0[0x90];
     Float4A position180; /* +0x180: taken off a point by Object016ad868's slot 17 (FUN_0079a690) */
@@ -306,9 +306,9 @@ struct Body0077bac0 { /* derived name */
     /* the rotation turned by another (the other's address formed before
      * the body's: `lea rdx, [r14+0x160]` before `lea rsi, [r12+0xb90]` at
      * 0x79d4fa) */
-    void turn(const Float4A &by) /* derived name */
+    void turn(const Quaternion &by) /* derived name */
     {
-        Float4A product;
+        Quaternion product;
         FUN_013439c0(&product, &rotation, &by);
         rotation = product;
     }
@@ -331,7 +331,7 @@ struct Body0077bac0 { /* derived name */
      * set (0x76aad2), its slot 9 without it */
     int unknownb0c;
     u8 unknownb10[0x80];
-    Float4A rotation; /* +0xb90 */
+    Quaternion rotation; /* +0xb90 */
     /* +0xba0: a point; slot 14 moves its x, y and z (follow(), the w left
      * as it is), FUN_0079d4a0 sets it whole from +0x13c0, one aligned copy */
     Float4A position;
@@ -500,10 +500,10 @@ struct Pose0077bac0 { /* derived name */
     Float4A rotation80; /* +0x80 */
     Float4A point90;    /* +0x90 */
     u8 unknowna0[0x30];
-    Float4A rotationd0; /* +0xd0 */
-    Float4A pointe0;    /* +0xe0 */
+    Quaternion rotationd0; /* +0xd0 */
+    Float4A pointe0;       /* +0xe0 */
     u8 unknownf0[0x70];
-    Float4A rotation;        /* +0x160 */
+    Quaternion rotation;     /* +0x160 */
     Vector0077bac0 position; /* +0x170 */
 };
 
@@ -657,7 +657,7 @@ class Object00774560 : public Object016b9108 /* derived name */
     void goHome() /* derived name */
     {
         unknown68->position = unknown68->unknown13c0;
-        unknown68->rotation = unknown68->unknown13e0;
+        unknown68->rotation.xyzw = unknown68->unknown13e0;
     }
 
     Block00774760 unknown24; /* +0x24 */

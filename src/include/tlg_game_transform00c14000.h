@@ -22,9 +22,9 @@ struct Transform00c14000 { /* derived name */
         return *this;
     }
 
-    Float4A position; /* +0x0 */
-    Float4A rotation; /* +0x10 */
-    Float4A scale;    /* +0x20 */
+    Float4A position;    /* +0x0 */
+    Quaternion rotation; /* +0x10 */
+    Float4A scale;       /* +0x20 */
 };
 
 /* an entry of the two tables at +0x38 and +0x40, 64 bytes (FUN_00c13b80

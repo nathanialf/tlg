@@ -64,7 +64,7 @@ int FUN_00ff65e0(Object00ff6070 *self, const Segment00ff6070 *segment) /* derive
     const int count = ground.count;
     if (!floor || !count)
         return 0;
-    const Frame016c1128 frame(floor->unknown120, floor->unknown140);
+    const Frame016c1128 frame(floor->unknown120, floor->unknown140.xyzw);
     const float fromX = segment->a.x;
     const float x = segment->b.x - fromX;
     const float fromY = segment->a.y;

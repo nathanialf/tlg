@@ -17,7 +17,7 @@ void SoldierTarget::slot11(Float4A *position, Float4A *)
 {
     if (Object016b85e0 *node = entity.get()) {
         *position = node->unknown120;
-        const Float4A front = rotationFront(node->unknown140);
+        const Float4A front = rotationFront(node->unknown140.xyzw);
         const Float4A flat(front.x, 0.0f, front.z, front.w);
         const float lengthSquared = flat.x * flat.x + flat.z * flat.z;
         float scale = 0.0f;

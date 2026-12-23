@@ -477,11 +477,11 @@ unsigned FUN_0043c2f0(const Object016b85e0 *node, const Float4A &direction) /* d
 {
     if (!node)
         return 0;
-    const Float4A &rotation = node->unknown140;
+    const Float4A &rotation = node->unknown140.xyzw;
     Float4A local;
     FUN_01343bb0(&local, direction, Float4A(-rotation.x, -rotation.y, -rotation.z, rotation.w));
     const Object0020d4b0 turn(VECTOR_Z, normalized(Float4A(local.x, 0.0f, local.z, local.w)));
-    const float heading = anglesOf(turn.rotation).y;
+    const float heading = anglesOf(turn.rotation.xyzw).y;
     const float angle = heading < 0.0f ? heading + 360.0f : heading;
     unsigned quarter = 0;
     if (angle < 45.0f)
@@ -718,11 +718,11 @@ static inline bool mayThrow(const SimpleSoldierAi2Ext *self) /* derived name */
  * counted, a fall and a landing, the point it looks at, the slope it leans on, a hit taken by its
  * strength and side, the motion codes of the frame, its weapon's next kind and its state's step;
  * whether it is in the state asked for. Every name here is derived. */
-// NONMATCHING: 15611 bytes for 15943, the whole text; equal up to 0x43cab0 but for the frame's
-// size. Open, in the function's order: the stack guard's address is read once per exit's way here
-// and at the exit in the base (0x43cac0); takes() in part 6 (0x43cbe5 to 0x43cc29); part 6's inner
-// loop is unswitched on the node in the base (0x43cd00, 0x43cf40) and not here; the blocks of the
-// fall (0x43d2a7 to 0x43d91b) and of the hit (0x43e9a0, 0x43ffac) stand elsewhere.
+// NONMATCHING: 15875 bytes for 15943, 3569 instructions for 3578, the whole text; the base's up
+// to the inner loop but for the frame's size (0x138 for 0x148) and one test of takes()'s answer
+// (0x43cc29, 0x43cd75). Open, in the function's order: the inner loops' far way (0x43ce32; at
+// 0x43cff2 the base carries the infinity and the flag through the merge); the blocks of the fall
+// (0x43d2a7 to 0x43d91b), the look point and the hit (0x43e9a0, 0x43ffac) stand elsewhere.
 bool FUN_0043c7b0(SimpleSoldierAi2Ext *self) /* derived name */
 {
     if (self->unknown48b) {
@@ -774,10 +774,10 @@ bool FUN_0043c7b0(SimpleSoldierAi2Ext *self) /* derived name */
                 continue;
             const Object016b85e0 *node = taken->entity.get();
             const float reach = node && info->takes(node) ? 2.0f : 0.0f;
+            const float own = distance(target->worldPosition(), self->pos) - reach;
+            const SoldierTargetInfo *current = info->target50;
             int preceding = 0;
             const int count = soldiers->soldiers.size();
-            const float limit = target == info->target50 ? 2.0f : 1.0f;
-            const float own = distance(target->worldPosition(), self->pos) - reach;
             for (int j = 0; j < count; ++j) {
                 const SimpleSoldierAi2Ext *soldier = soldiers->soldiers.at(j).get();
                 if (soldier == self)
@@ -787,9 +787,14 @@ bool FUN_0043c7b0(SimpleSoldierAi2Ext *self) /* derived name */
                 const Float4A &last = soldier->history.size()
                                           ? soldier->history.at(soldier->history.size() - 1)
                                           : soldier->pos;
-                bool before = distance(last, point) <= 1.0f &&
-                              distance(soldier->pos, point) - itsReach <= own;
-                if (!before && own <= limit)
+                bool stands = false;
+                float length = HUGE_VALF;
+                if (distance(last, point) <= 1.0f) {
+                    length = distance(soldier->pos, point);
+                    stands = true;
+                }
+                int before = stands && length - itsReach <= own;
+                if (!before && own <= (target == current ? 2.0f : 1.0f))
                     before = distance(target->worldPosition(), soldier->pos) - itsReach <= own;
                 preceding += before;
             }

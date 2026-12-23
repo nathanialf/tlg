@@ -49,7 +49,7 @@ void FUN_0067ed00(Float4A *rotation, GameCamera *camera) /* derived name */
     if (!node)
         return;
     if (!(camera->funcFlags & 8)) {
-        *rotation = node->unknown140;
+        *rotation = node->unknown140.xyzw;
     } else if (node->isKindOf(D_59453d8)) {
         FUN_00613620(node, &camera->target->jointName, 0, rotation);
         camera->unknown2334 = 1;
@@ -61,7 +61,7 @@ void FUN_0067ed00(Float4A *rotation, GameCamera *camera) /* derived name */
         Float4A x;
         FUN_01343bb0(&x, VECTOR_X, *rotation);
         FUN_00208b90(&arc, z.x, z.y, z.z, x.x, x.y, x.z);
-        rotateBy(*rotation, arc.rotation);
+        rotateBy(*rotation, arc.rotation.xyzw);
     }
 }
 
@@ -140,8 +140,8 @@ static inline Float4 zAxisOf(const Float4A &q)
 // (the scale in xmm4 and its double in xmm8 in the base).
 void FUN_0067efd0(GameCamera *camera) /* derived name */
 {
-    const Float4A &rotation = camera->rotation2320;
-    const float x = rotation.x, y = rotation.y, z = rotation.z, w = rotation.w;
+    const Quaternion &rotation = camera->rotation2320;
+    const float x = rotation.xyzw.x, y = rotation.xyzw.y, z = rotation.xyzw.z, w = rotation.xyzw.w;
     const float xx = x * x, yy = y * y, zz = z * z, ww = w * w;
     const float s = 1.0f / (xx + yy + zz + ww);
     const float s2 = 2.0f * s;
@@ -154,10 +154,10 @@ void FUN_0067efd0(GameCamera *camera) /* derived name */
         Object0020d4b0 arc;
         FUN_00208b90(&arc, s2 * (x * y - w * z), (ww - xx + yy - zz) * s, s2 * (yz + wx),
                      lane(level.v, 0), lane(level.v, 1), lane(level.v, 2));
-        const Float4A turn(arc.rotation);
-        Float4A turned;
+        const Quaternion turn(arc.rotation);
+        Quaternion turned;
         FUN_013439c0(&turned, &turn, &rotation);
-        forward = zAxisOf(turned);
+        forward = zAxisOf(turned.xyzw);
     } else {
         forward = Float4(s2 * (x * z + w * y), s2 * (yz - wx), (ww - xx - yy + zz) * s, 1.0f);
     }

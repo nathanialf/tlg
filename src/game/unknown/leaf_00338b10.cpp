@@ -116,8 +116,8 @@ int FUN_00338eb0(lua_State *state) /* derived name */
         return 0;
     const Float4A offset(point.x - found->unknown120.x, point.y - found->unknown120.y,
                          point.z - found->unknown120.z, point.w);
-    const Float4A inverse(-found->unknown140.x, -found->unknown140.y, -found->unknown140.z,
-                          found->unknown140.w);
+    const Float4A inverse(-found->unknown140.xyzw.x, -found->unknown140.xyzw.y,
+                          -found->unknown140.xyzw.z, found->unknown140.xyzw.w);
     Float4A turned;
     FUN_01343bb0(&turned, offset, inverse);
     pushString(state, found->name.string());

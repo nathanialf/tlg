@@ -16,7 +16,7 @@ Float4A rotationOf(const Object016b85e0 *node) /* derived name */
 {
     Float4A result;
     for (int i = 0; i < 4; ++i)
-        result[i] = node->unknown140[i];
+        result[i] = node->unknown140.xyzw[i];
     return result;
 }
 

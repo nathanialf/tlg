@@ -36,7 +36,7 @@ void FUN_002b5510(Float4 &nearest, Object016a7f18 *object, const Float4A &point)
                     static_cast<Object016b85e0 *>(object->refs4a0[0].get());
                 Float4Data found;
                 FUN_002b5750(found, &list.at(i)->points, &origin->position,
-                             &object->held450.get()->unknown140, point);
+                             &object->held450.get()->unknown140.xyzw, point);
                 if (i == 0) {
                     nearest = found;
                     float x = point.x - found.x, y = point.y - found.y, z = point.z - found.z;

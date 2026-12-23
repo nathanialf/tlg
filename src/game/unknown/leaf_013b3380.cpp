@@ -83,7 +83,7 @@ void RigidBodyExt::FUN_001af750()
     }
     Object016b85e0 *node = this->node;
     originalPosition = node->position;
-    originalRotation = node->rotation;
+    originalRotation = node->rotation.xyzw;
     const int enabled = unknownac != 0; /* derived name */
     if (enabled)
         FUN_00cf5b00(node, enabled);

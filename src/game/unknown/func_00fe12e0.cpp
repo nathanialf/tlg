@@ -98,7 +98,7 @@ void FUN_00fe1740(Record016c02b0 *self) /* derived name */
     const Float4A &bent =
         turnedAbout(VECTOR_W, 2, across.x * self->unknown20, across.y * self->unknown20);
     Entry00c14000 *entries = self->owner->poses;
-    entries[self->joints[0]].transform.rotation = normalizedRotation(bent);
+    entries[self->joints[0]].transform.rotation.xyzw = normalizedRotation(bent);
 }
 
 /* derived name: the name the object is made under */

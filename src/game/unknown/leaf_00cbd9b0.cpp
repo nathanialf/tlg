@@ -17,7 +17,7 @@ void FUN_00cbd9b0(Object00cbdb30 *object)
     static_cast<Held00cbd9b0 *>(object->held238.get())->flags38 |= 1;
     const Object016b85e0 *node = static_cast<Held00cbd9b0 *>(object->held238.get())->node;
     object->setPosition(node->position);
-    object->setRotation(node->rotation);
+    object->setRotation(node->rotation.xyzw);
     object->setScale(node->scale);
     object->localMin = node->localMin;
     object->localMax = node->localMax;

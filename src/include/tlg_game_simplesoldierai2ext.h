@@ -174,20 +174,29 @@ struct SoldierTargetInfoManager {
     SoldierTargetInfo *unknown80;
     float unknown88; /* +0x88: nothing is taken below 0 */
 
-    /* whether the node is what the soldier has taken: the one at +0x78, or
-     * without one the one the target at +0x80 was made for */
-    bool takes(const Object016b85e0 *node) const /* derived name */
+    /* the two asks of takes(): each returns whether there is such a node and hands out whether it
+     * is this one. The first answers before it looks whether it has one (0x43cbe9 above 0x43cbf3,
+     * 0x43cd34 above 0x43cd3e); the second leaves the answer as it was without one (0x43cc23,
+     * 0x43cc27) */
+    bool nodeTakenIs(const Object016b85e0 *node, bool *same) const /* derived name */
     {
-        if (unknown88 < 0.0f)
-            return false;
-        const Object016b85e0 *held = unknown78;
-        bool found = held != 0;
-        if (!held && unknown80 && unknown80->taken87) {
-            held = unknown80->soldierTarget.get()->entity.get();
-            found = true;
-        }
-        return found && held == node;
+        *same = unknown78 == node;
+        return unknown78 != 0;
     }
+
+    bool targetTakenIs(const Object016b85e0 *node, bool *same) const /* derived name */
+    {
+        if (unknown80 && unknown80->taken87) {
+            *same = unknown80->soldierTarget.get()->entity.get() == node;
+            return true;
+        }
+        return false;
+    }
+
+    /* whether the node is what the soldier has taken: the one at +0x78, or
+     * without one the one the target at +0x80 was made for (func_004b5e30.cpp; in line in
+     * FUN_0043c7b0) */
+    bool takes(const Object016b85e0 *node) const; /* derived name */
 
     /* the target at +0x40 while it is shown (FUN_00430580, FUN_004560f0:
      * read again after its test and tested again, 0x430605, 0x4561d0) */

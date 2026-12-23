@@ -68,7 +68,7 @@ void FUN_01174f80(Element016c17c0 *self) /* derived name */
     const Float4A &bent =
         turnedAbout(VECTOR_W, 2, across.x * self->unknown20, across.y * self->unknown20);
     Entry00c14000 *entries = self->owner->poses;
-    entries[self->joints[0]].transform.rotation = normalizedRotation(bent);
+    entries[self->joints[0]].transform.rotation.xyzw = normalizedRotation(bent);
 }
 
 /* FUN_01446a80: FUN_013ef390's body (func_0101dcc0.cpp) with this file's VECTOR_W */
@@ -259,13 +259,13 @@ void Object01446550::FUN_01447490()
 {
     {
         Frame016c1128 frame = FUN_01448dd0(this, 1, 0);
-        Float4A start, end;
-        FUN_013439c0(&start, &sets28.at(1).frames.at(0).unknown10.xyzw,
-                     &sets170.at(0).frames.at(0).unknown10.xyzw);
-        FUN_013439c0(&end, &sets28.at(1).frames.at(1).unknown10.xyzw, &frame.unknown10.xyzw);
-        const AxisValue01353470 normal = axisY(start);
-        const AxisValue01353470 front = axisZ(start);
-        const Float4A along(axisX(end));
+        Quaternion start, end;
+        FUN_013439c0(&start, &sets28.at(1).frames.at(0).unknown10,
+                     &sets170.at(0).frames.at(0).unknown10);
+        FUN_013439c0(&end, &sets28.at(1).frames.at(1).unknown10, &frame.unknown10);
+        const AxisValue01353470 normal = axisY(start.xyzw);
+        const AxisValue01353470 front = axisZ(start.xyzw);
+        const Float4A along(axisX(end.xyzw));
         const Float4A flat = inPlane(along, normal);
         const float angle = signedAngle(along, flat, front);
         if (angle > 0.0f) {
@@ -275,9 +275,9 @@ void Object01446550::FUN_01447490()
             Float4A turn;
             turnBetween(turn, along, flat);
             turn = scaledTurn(turn, weight);
-            end = product(turn, end);
+            end.xyzw = product(turn, end.xyzw);
             const Float4A &rest = sets28.at(1).frames.at(1).unknown10.xyzw;
-            frame.unknown10.xyzw = product(Float4A(-rest.x, -rest.y, -rest.z, rest.w), end);
+            frame.unknown10.xyzw = product(Float4A(-rest.x, -rest.y, -rest.z, rest.w), end.xyzw);
         }
         Frame016c1128 &laid = sets170.at(0).frames.at(2);
         laid.unknown0 = frame.unknown0;
@@ -286,13 +286,13 @@ void Object01446550::FUN_01447490()
     }
     {
         Frame016c1128 frame = FUN_01448dd0(this, 3, 2);
-        Float4A start, end;
-        FUN_013439c0(&start, &sets28.at(3).frames.at(0).unknown10.xyzw,
-                     &sets170.at(2).frames.at(0).unknown10.xyzw);
-        FUN_013439c0(&end, &sets28.at(3).frames.at(1).unknown10.xyzw, &frame.unknown10.xyzw);
-        const AxisValue01353470 normal = axisY(start);
-        const AxisValue01353470 front = axisZ(start);
-        const Float4A along(axisX(end));
+        Quaternion start, end;
+        FUN_013439c0(&start, &sets28.at(3).frames.at(0).unknown10,
+                     &sets170.at(2).frames.at(0).unknown10);
+        FUN_013439c0(&end, &sets28.at(3).frames.at(1).unknown10, &frame.unknown10);
+        const AxisValue01353470 normal = axisY(start.xyzw);
+        const AxisValue01353470 front = axisZ(start.xyzw);
+        const Float4A along(axisX(end.xyzw));
         const Float4A flat = inPlane(along, normal);
         const float angle = signedAngle(along, flat, front);
         if (angle > 0.0f) {
@@ -307,9 +307,9 @@ void Object01446550::FUN_01447490()
             Float4A turn;
             turnBetween(turn, along, flat);
             turn = scaledTurn(turn, weight);
-            end = product(turn, end);
+            end.xyzw = product(turn, end.xyzw);
             const Float4A &rest = sets28.at(3).frames.at(1).unknown10.xyzw;
-            frame.unknown10.xyzw = product(Float4A(-rest.x, -rest.y, -rest.z, rest.w), end);
+            frame.unknown10.xyzw = product(Float4A(-rest.x, -rest.y, -rest.z, rest.w), end.xyzw);
         }
         Frame016c1128 &laid = sets170.at(2).frames.at(2);
         laid.unknown0 = frame.unknown0;

@@ -48,7 +48,7 @@ void Object016c0c98::slot2()
     Frame016c1128 placed;
     const Frame016c1128 entry = entryFrame(this, 15);
     place(placed, entry, model->frame2e0);
-    const Frame016c1128 world(model->node->position, model->node->rotation);
+    const Frame016c1128 world(model->node->position, model->node->rotation.xyzw);
     Float4A offset(placed.unknown0);
     const float x = offset.x - world.unknown0.x;
     const float y = offset.y - world.unknown0.y;

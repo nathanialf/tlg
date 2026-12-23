@@ -49,7 +49,8 @@ void FUN_00d10760(const Object00d10760 *self, Entry00c14000 *entries,
 {
     if (self->unknown238 == 0 || self->unknown258 == 0)
         return;
-    const Float4 inverse(-root->rotation.x, -root->rotation.y, -root->rotation.z, root->rotation.w);
+    const Float4 inverse(-root->rotation.xyzw.x, -root->rotation.xyzw.y, -root->rotation.xyzw.z,
+                         root->rotation.xyzw.w);
     const float scaleX = 1.0f / root->scale.x;
     const float scaleY = 1.0f / root->scale.y;
     const float scaleZ = 1.0f / root->scale.z;
@@ -71,10 +72,10 @@ void FUN_00d10760(const Object00d10760 *self, Entry00c14000 *entries,
                                     product.z * product.z + product.w * product.w;
         if (lengthSquared > 1e-5f * 1e-5f) {
             const float scaleBy = 1.0f / sqrtf(lengthSquared);
-            entry.transform.rotation = Float4A(product.x * scaleBy, product.y * scaleBy,
-                                               product.z * scaleBy, product.w * scaleBy);
+            entry.transform.rotation.xyzw = Float4A(product.x * scaleBy, product.y * scaleBy,
+                                                    product.z * scaleBy, product.w * scaleBy);
         } else {
-            entry.transform.rotation = Float4A(0.0f, 0.0f, 0.0f, 1.0f);
+            entry.transform.rotation.xyzw = Float4A(0.0f, 0.0f, 0.0f, 1.0f);
         }
         entry.transform.scale =
             Float4A(scale.x * scaleX, scale.y * scaleY, scale.z * scaleZ, scale.w);

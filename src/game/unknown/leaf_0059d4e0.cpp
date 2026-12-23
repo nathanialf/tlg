@@ -134,7 +134,7 @@ int FUN_005a5b90(void *vm, const CallArguments583950 *arguments) /* derived name
     if (!(height >= 0.0f && height < 0.99999f))
         return 1;
     const Float4A top = self->topRotation();
-    const Float4Data &lanes = node->unknown140;
+    const Float4Data &lanes = node->unknown140.xyzw;
     const Float4A nodeRotation(lanes.x, lanes.y, lanes.z, lanes.w);
     const Float4A world = product(product(nodeRotation, top), body->rotation);
     const float x = slider->normal[0];
@@ -147,7 +147,7 @@ int FUN_005a5b90(void *vm, const CallArguments583950 *arguments) /* derived name
     const float sign = argument->unknown48 ? -1.0f : 1.0f;
     Object00206a90 turn(
         Object0020d4b0(0.0f, 0.0f, 1.0f, local.x * scale * sign, 0.0f, local.z * scale * sign)
-            .rotation);
+            .rotation.xyzw);
     Float4A axis;
     float angle = FUN_0134bb20(turn.rotation, axis);
     const float rate = step * limits->unknown58;
@@ -174,12 +174,12 @@ int FUN_005a6110(void *vm, const CallArguments583950 *arguments) /* derived name
     if (!slider || !limits)
         return 1;
     const Float4A top = self->topRotation();
-    const Float4Data &lanes = node->unknown140;
+    const Float4Data &lanes = node->unknown140.xyzw;
     const Float4A nodeRotation(lanes.x, lanes.y, lanes.z, lanes.w);
     const Float4A world = product(product(nodeRotation, top), body->rotation);
     Float4A local;
     FUN_01343bb0(&local, slider->up, conjugate(world));
-    Object00206a90 turn(Object0020d4b0(0.0f, 0.0f, 1.0f, local.x, local.y, local.z).rotation);
+    Object00206a90 turn(Object0020d4b0(0.0f, 0.0f, 1.0f, local.x, local.y, local.z).rotation.xyzw);
     Float4A axis;
     float angle = FUN_0134bb20(turn.rotation, axis);
     const float rate = step * limits->unknown58;

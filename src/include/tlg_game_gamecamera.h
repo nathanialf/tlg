@@ -235,7 +235,7 @@ class GameCamera : public Object016c7d08
     u8 unknown22e8[0x8];
     float unknown22f0[8]; /* +0x22f0 */
     u8 unknown2310[0x10];
-    Float4A rotation2320; /* +0x2320: the rotation whose z axis FUN_0067efd0 keeps at +0x2490 */
+    Quaternion rotation2320; /* +0x2320: the rotation whose z axis FUN_0067efd0 keeps at +0x2490 */
     u8 unknown2330[0x4];
     int unknown2334;         /* +0x2334: set once FUN_0067ed00 has read the joint */
     float approachHeadRatio; /* +0x2338: registered */

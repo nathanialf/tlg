@@ -144,7 +144,7 @@ void FUN_00765630(Object00774760 *self, const Start00774760 *start) /* derived n
  * and the constant read again for the second) */
 void Object00774560::slot7(Pose0077bac0 *)
 {
-    unknown68->rotation = VECTOR_W;
+    unknown68->rotation.xyzw = VECTOR_W;
     unknown68->position = VECTOR_W;
 }
 
@@ -358,11 +358,12 @@ void Object00774560::trackMember(const Pose0077bac0 *pose)
             const float angle = unknown70->unknowne0 - unknowne8 * pose->unknown4;
             unknown70->unknowne0 = angle < 0.0f ? 0.0f : angle;
         } else {
-            Float4A product;
+            Quaternion product;
             FUN_013439c0(&product, &pose->rotationd0, &unknown68->rotation);
             Float4A turned;
-            FUN_01343bb0(&turned, Float4A(VECTOR_Y),
-                         Float4A(-product.x, -product.y, -product.z, product.w));
+            FUN_01343bb0(
+                &turned, Float4A(VECTOR_Y),
+                Float4A(-product.xyzw.x, -product.xyzw.y, -product.xyzw.z, product.xyzw.w));
             const Vector4 &up = VECTOR_Y;
             Float4A between;
             FUN_00208b90(&between, lane(up.v, 0), lane(up.v, 1), lane(up.v, 2), turned.x, turned.y,

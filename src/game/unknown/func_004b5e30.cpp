@@ -3,6 +3,7 @@
 #include "tlg_game_name.h"
 #include "tlg_game_object016aa220.h"
 #include "tlg_game_rotation.h"
+#include "tlg_game_simplesoldierai2ext.h"
 #include "tlg_game_vector.h"
 
 /* derived names: FUN_004b5e30 is this file's static initializer. It builds
@@ -39,4 +40,26 @@ SoldierTargetInfo::SoldierTargetInfo(const Name &name)
     place88.y = 0.0f;
     position = Float4A(0.0f, 0.0f, 0.0f, 0.0f);
     setLanes(unknown40, VECTOR_Z);
+}
+
+/* The link inlines both into every caller and drops them (config/inlined.base.txt). They are no
+ * inline functions: FUN_0043c7b0's inner loop is split on its node (0x43cd00, 0x43cf40), which the
+ * unit's passes do while it is small, with calls in it, and it chooses between the two positions
+ * again at each use (0x43cd93, 0x43ceb1). */
+const Float4A &SoldierTargetInfo::worldPosition() const /* derived name */
+{
+    if (recognitionFlags & 0x80)
+        return position;
+    return soldierTarget.get()->position;
+}
+
+bool SoldierTargetInfoManager::takes(const Object016b85e0 *node) const /* derived name */
+{
+    if (unknown88 < 0.0f)
+        return false;
+    bool same;
+    if (nodeTakenIs(node, &same))
+        return same;
+    const bool found = targetTakenIs(node, &same);
+    return found && same;
 }

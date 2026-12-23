@@ -36,7 +36,7 @@ void Object016d6a90::slot2()
     FadeTarget013d2490 *target = owner->target;
     for (int i = 0; i < target->count; ++i) {
         FadeEntry013d2490 &entry = entries.at(i);
-        entry.unknown50 = model->poses[target->unknown28[i]].transform.rotation;
+        entry.unknown50 = model->poses[target->unknown28[i]].transform.rotation.xyzw;
         makeWPositive(entry.unknown50);
         setLanes(entry.unknown60, VECTOR_W);
     }

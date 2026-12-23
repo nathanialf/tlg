@@ -187,7 +187,7 @@ class Object013cd320 : public Skeleton0148a5e0 /* derived name */
      * (FUN_01174f80 at 0x1174fc5 to 0x1174fd0, its copy FUN_00fe1740) */
     Float4A &entryRotation(int index) /* derived name */
     {
-        return poses[index].transform.rotation;
+        return poses[index].transform.rotation.xyzw;
     }
 
     const Joint0148a5e0 *bone(int index) const /* derived name */
@@ -208,7 +208,7 @@ class Object013cd320 : public Skeleton0148a5e0 /* derived name */
     void setRotation(int index, const Float4A &rotation, bool mark)
     {
         const float length2 = dotLanes(rotation, rotation);
-        Float4A &out = poses[index].transform.rotation;
+        Float4A &out = poses[index].transform.rotation.xyzw;
         Float4A q;
         if (length2 > VECTOR_EPSILON_SQ_VALUE) {
             const float scale = 1.0f / sqrtf(length2);

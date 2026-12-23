@@ -27,7 +27,7 @@ void RagdollNodeConstraintDirect::slot5(Object016b85e0 *character, Object016b85e
         return;
     elapsedTime = 0.0f;
     isActive = 1;
-    unknown50 = node38.get()->unknown140;
+    unknown50 = node38.get()->unknown140.xyzw;
     move(elapsed, offset);
     RigidBodyExt *body = static_cast<RigidBodyExt *>(node38.get()->component(D_5946a58));
     constraint.get()->setBody(0, body);

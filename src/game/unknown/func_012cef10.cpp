@@ -723,19 +723,19 @@ void Member0148c070x260::reachFrame(u8 bone, u64 side)
  * negative): whether it is over 18 degrees, and its share of 45 */
 void Member0148c070x170::measureTurn()
 {
-    Float4A rotation;
-    rotation = VECTOR_W.floats();
-    Float4A turn;
-    turn = VECTOR_W.floats();
+    Quaternion rotation;
+    rotation.xyzw = VECTOR_W.floats();
+    Quaternion turn;
+    turn.xyzw = VECTOR_W.floats();
     float cosine = 1.0f;
     for (int i = 0; i < 3; ++i) {
-        rotation = owner->model->poses[indices.at(i)].rotation;
-        makeWPositive(rotation);
+        rotation.xyzw = owner->model->poses[indices.at(i)].rotation;
+        makeWPositive(rotation.xyzw);
         const Float4A &rest = rests[i];
-        const Float4A back(-rest.x, -rest.y, -rest.z, rest.w);
+        const Quaternion back(-rest.x, -rest.y, -rest.z, rest.w);
         FUN_013439c0(&turn, &back, &rotation);
-        makeWPositive(turn);
-        cosine = turn.w < cosine ? turn.w : cosine;
+        makeWPositive(turn.xyzw);
+        cosine = turn.xyzw.w < cosine ? turn.xyzw.w : cosine;
     }
     const float angle =
         acosf(cosine < -1.0f ? -1.0f : (cosine < 1.0f ? cosine : 1.0f)) * 2.0f * 57.295776f;

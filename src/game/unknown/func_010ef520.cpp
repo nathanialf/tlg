@@ -340,9 +340,10 @@ inline Object016d59e0::Object016d59e0()
     Object0020d4b0 turn;
     FUN_00208b90(&turn, -y.x, -y.y, -y.z, unknown140.x, unknown140.y, unknown140.z);
     Rows0134b9f0 rows;
-    FUN_0134b9f0(&rows, turn.rotation);
+    FUN_0134b9f0(&rows, turn.rotation.xyzw);
     turn1a0.set(rows);
-    Float4Data inverse = {-turn.rotation.x, -turn.rotation.y, -turn.rotation.z, turn.rotation.w};
+    Float4Data inverse = {-turn.rotation.xyzw.x, -turn.rotation.xyzw.y, -turn.rotation.xyzw.z,
+                          turn.rotation.xyzw.w};
     FUN_0134b9f0(&rows, inverse);
     turn160.set(rows);
     unknown130 = 0;

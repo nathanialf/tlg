@@ -22,7 +22,7 @@ inline void takeLayerPose(Frame016c1128 &frame, const FadeModel013d4610 *model, 
                           int index) /* derived name */
 {
     frame.unknown0 = layerPoses(model, layer)[index].transform.position;
-    frame.unknown10.xyzw = layerPoses(model, layer)[index].transform.rotation;
+    frame.unknown10.xyzw = layerPoses(model, layer)[index].transform.rotation.xyzw;
     makeWPositive(frame.unknown10.xyzw);
 }
 

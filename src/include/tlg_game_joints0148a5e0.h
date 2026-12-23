@@ -44,7 +44,7 @@ class Joint0148a5e0 : public Object016b85e0 /* derived name */
     /* +0x140: a quaternion (x, y, z, w), FUN_00331ba0 */
     const Float4 &rotation() const /* derived name */
     {
-        return reinterpret_cast<const Float4 &>(unknown140);
+        return reinterpret_cast<const Float4 &>(unknown140.xyzw);
     }
 
     /* +0x1c0: the point FUN_0063ec80 measures from */
@@ -53,7 +53,8 @@ class Joint0148a5e0 : public Object016b85e0 /* derived name */
         return reinterpret_cast<const Float4 &>(unknown1c0);
     }
 
-    Float4A rootRotation; /* +0x240: registered "rootRotation", a vector; not traced */
+    Quaternion
+        rootRotation; /* +0x240: registered "rootRotation", a rotation (flags 0x21); not traced */
     Float4A rootPosition; /* +0x250: registered "rootPosition", a vector; not traced */
     Float4A rootScale;    /* +0x260: registered "rootScale", a vector; not traced */
     u8 unknown270[0xa];

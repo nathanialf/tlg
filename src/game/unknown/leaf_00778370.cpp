@@ -37,18 +37,19 @@ void FUN_00778370(Object00778370 *self, const Start00774760 *start) /* derived n
     const int second = self->unknown68->unknownb0c; /* derived name */
     self->unknown68->unknownc00->setUnknown64(second);
     self->unknown100 = Float4A(0.0f, 1.0f, 0.0f, 0.0f);
-    const Float4A &rotation = start->rotationd0;
-    const Float4A local = FUN_01343bb0(Float4A(0.0f, 1.0f, 0.0f, 0.0f),
-                                       Float4A(-rotation.x, -rotation.y, -rotation.z, rotation.w));
-    const Float4A turn(Object0020d4b0(0.0f, 1.0f, 0.0f, local.x, local.y, local.z).rotation);
-    Float4A turned;
+    const Quaternion &rotation = start->rotationd0;
+    const Float4A local =
+        FUN_01343bb0(Float4A(0.0f, 1.0f, 0.0f, 0.0f), Float4A(-rotation.xyzw.x, -rotation.xyzw.y,
+                                                              -rotation.xyzw.z, rotation.xyzw.w));
+    const Quaternion turn(Object0020d4b0(0.0f, 1.0f, 0.0f, local.x, local.y, local.z).rotation);
+    Quaternion turned;
     FUN_013439c0(&turned, &rotation, &turn);
     self->unknownb0 = Float4A(0.0f, 0.0f, 0.0f, 1.0f);
-    Float4A result, relative;
-    const Float4A inverse(-turned.x, -turned.y, -turned.z, turned.w);
+    Quaternion result, relative;
+    const Quaternion inverse(-turned.xyzw.x, -turned.xyzw.y, -turned.xyzw.z, turned.xyzw.w);
     FUN_013439c0(&relative, &inverse, &rotation);
     const Float4A &identity = self->unknownb0;
-    const Float4A identityBack(-identity.x, -identity.y, -identity.z, identity.w);
+    const Quaternion identityBack(-identity.x, -identity.y, -identity.z, identity.w);
     FUN_013439c0(&result, &relative, &identityBack);
-    self->unknownc0 = result;
+    self->unknownc0 = result.xyzw;
 }

@@ -211,11 +211,11 @@ void Object016ae020::update(float time)
                 redhot->position.z = z;
                 Object0020d4b0 arc;
                 FUN_00208b90(&arc, 0.0f, 1.0f, 0.0f, nx, ny, nz);
-                const Float4A turn = rotationY(redhot->anchor->angle).xyzw;
-                Float4A rotation;
+                const Quaternion turn(rotationY(redhot->anchor->angle).xyzw);
+                Quaternion rotation;
                 FUN_013439c0(&rotation, &arc.rotation, &turn);
                 Float4A angles;
-                FUN_0134ab60(&angles, &rotation);
+                FUN_0134ab60(&angles, &rotation.xyzw);
                 redhot->rotation = Float3Data{angles.x, angles.y, angles.z};
             }
             alive = redhot->alpha > 0.0f;

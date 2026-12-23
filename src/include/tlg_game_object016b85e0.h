@@ -238,9 +238,9 @@ class Object016b85e0 : public Object016b9108 /* derived name */
 
     void setRotation(const Float4A &value) /* derived name */
     {
-        if (rotation.x != value.x || rotation.y != value.y || rotation.z != value.z ||
-            rotation.w != value.w) {
-            rotation = value;
+        if (rotation.xyzw.x != value.x || rotation.xyzw.y != value.y ||
+            rotation.xyzw.z != value.z || rotation.xyzw.w != value.w) {
+            rotation.xyzw = value;
             flags |= 1;
         }
     }
@@ -264,10 +264,10 @@ class Object016b85e0 : public Object016b9108 /* derived name */
     Matrix01343890 worldMatrix;   /* derived name */
     Float4A position;             /* +0xf0 (derived name) */
     Float4A scale;                /* +0x100: registered "scale", a vector; not traced */
-    Float4A rotation;             /* +0x110 (derived name) */
+    Quaternion rotation;          /* +0x110: registered "rotation", its flags a rotation's (0x20) */
     Float4A unknown120;           /* +0x120 */
     UnitScale016b85e0 worldScale; /* +0x130: registered "worldScale" */
-    Float4A unknown140;           /* +0x140 */
+    Quaternion unknown140;        /* +0x140: registered "worldRotation" (flags 0x23) */
     Float4A localMin;             /* +0x150: registered "localMin", a vector; not traced */
     Float4A localMax;             /* +0x160: registered "localMax", a vector; not traced */
     /* +0x170 and +0x180: the bounds in the world; its type registers as

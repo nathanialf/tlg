@@ -92,7 +92,7 @@ void FUN_013e5c50(Poser013e58c0 *self) /* derived name */
     const FadeModel013d4610 *model = self->model;
     const int index = self->indices[0];
     frame.unknown0 = model->poses[index].transform.position;
-    frame.unknown10.xyzw = model->poses[index].transform.rotation;
+    frame.unknown10.xyzw = model->poses[index].transform.rotation.xyzw;
     makeWPositiveRecord(frame.unknown10.xyzw);
     self->bones[0].frames->keep();
 }
@@ -297,7 +297,7 @@ struct Owner00fd91a0 { /* derived name */
  * its index at +0xa4 */
 struct Entry00fd91a0 { /* derived name */
     u8 unknown0[0x10];
-    Float4A rotation; /* +0x10 */
+    Quaternion rotation; /* +0x10 */
 };
 
 struct Entries00fd91a0 { /* derived name */
@@ -320,8 +320,8 @@ struct Object00fd91a0 { /* derived name */
     u8 unknown0[0x28];
     Entries00fd91a0 *table; /* +0x28 */
     u8 unknown30[0x40];
-    Float4A rotation70;   /* +0x70 */
-    Scale00fd91a0 *scale; /* +0x80 */
+    Quaternion rotation70; /* +0x70 */
+    Scale00fd91a0 *scale;  /* +0x80 */
     u8 unknown88[0x14];
     int reverse; /* +0x9c */
     u8 unknowna0[4];
@@ -371,7 +371,7 @@ void FUN_00fd91a0(Object00fd91a0 *self) /* derived name */
     Float4 direction;
     setAxis(direction, axisX(self->rotation));
     Quaternion turn;
-    FUN_013439c0(&turn.xyzw, &self->rotation70, &self->table->at(self->index).rotation);
+    FUN_013439c0(&turn, &self->rotation70, &self->table->at(self->index).rotation);
     Float4A kept = turnedBack(turn, direction);
     if (FUN_013e6c90(&kept, self->limits) == 1) {
         FUN_0134b990(&turn.xyzw, &kept);

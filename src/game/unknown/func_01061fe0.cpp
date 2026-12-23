@@ -47,7 +47,7 @@ void Object016d5570::slot2()
     FadeTarget013d2490 *target = owner->target;
     for (int i = 0; i < target->count; ++i) {
         FadeEntry013d2490 &entry = entries.at(i);
-        entry.unknown50 = model->poses[target->unknown28[i]].transform.rotation;
+        entry.unknown50 = model->poses[target->unknown28[i]].transform.rotation.xyzw;
         makeWPositive(entry.unknown50);
         setLanes(entry.unknown60, VECTOR_W);
     }
@@ -190,7 +190,7 @@ void FUN_013f74d0(Object013f7390 *self, const Node013eb0a0 *entity) /* derived n
         return;
     Slot013f7390 &slot = self->slots[0];
     slot.frame.unknown0 = entity->position;
-    slot.frame.unknown10.xyzw = entity->rotation;
+    slot.frame.unknown10.xyzw = entity->rotation.xyzw;
     slot.name = entity->name;
     slot.count = 1;
     if (self->slots[1].count != 0 && !(slot.name == self->slots[1].name)) {
@@ -343,7 +343,8 @@ static inline void placeAtRoot(Frame016c1128 &frame,
     frame.unknown0.y = y;
     frame.unknown0.z = z;
     frame.unknown0.w = w;
-    frame.unknown10.xyzw = product(skeleton.rootFrame.unknown10.xyzw, skeleton.model->unknown140);
+    frame.unknown10.xyzw =
+        product(skeleton.rootFrame.unknown10.xyzw, skeleton.model->unknown140.xyzw);
     makeWPositive(frame.unknown10.xyzw);
 }
 

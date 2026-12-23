@@ -4,9 +4,9 @@
 
 /* derived names: a rotation with its axis reversed (x, y and z negated, w
  * copied as it is) */
-static inline Float4A conjugate(const Float4A &q) /* derived name */
+static inline Quaternion conjugate(const Float4A &q) /* derived name */
 {
-    return Float4A(-q.x, -q.y, -q.z, q.w);
+    return Quaternion(-q.x, -q.y, -q.z, q.w);
 }
 
 static const float EPSILON = 1e-5f; /* derived name */
@@ -17,14 +17,15 @@ static const float EPSILON = 1e-5f; /* derived name */
  * the inverse length is the estimate and one Newton step (`vrsqrtss`, the
  * factors -0.5 and -3.0: LLVM 3.7's reciprocal square root estimate,
  * DAGCombiner::BuildRsqrtEstimate) */
-static inline Float4A normalized(const Float4A &q) /* derived name */
+static inline Quaternion normalized(const Quaternion &q) /* derived name */
 {
-    const float lengthSquared = q.x * q.x + q.y * q.y + q.z * q.z + q.w * q.w;
+    const float lengthSquared =
+        q.xyzw.x * q.xyzw.x + q.xyzw.y * q.xyzw.y + q.xyzw.z * q.xyzw.z + q.xyzw.w * q.xyzw.w;
     if (lengthSquared > EPSILON * EPSILON) {
         const float scale = 1.0f / sqrtf(lengthSquared);
-        return Float4A(q.x * scale, q.y * scale, q.z * scale, q.w * scale);
+        return Quaternion(q.xyzw.x * scale, q.xyzw.y * scale, q.xyzw.z * scale, q.xyzw.w * scale);
     }
-    return Float4A(0.0f, 0.0f, 0.0f, 1.0f);
+    return Quaternion(0.0f, 0.0f, 0.0f, 1.0f);
 }
 
 /* derived names: slot 14 of the vtable at 0x16ac990: the body at +0x68 put
@@ -39,9 +40,9 @@ void Object016ac990::slot14(Pose0077bac0 *pose)
     if (unknown68->unknown1330 || !held118.get())
         return;
     if (held120.get()) {
-        Float4A turn;
-        const Float4A back = conjugate(unknown130);
-        Float4A product;
+        Quaternion turn;
+        const Quaternion back = conjugate(unknown130);
+        Quaternion product;
         FUN_013439c0(&product, &back, &held120.get()->rotation);
         turn = normalized(product);
         const Float4A &point = held120.get()->position;

@@ -37,7 +37,7 @@ struct Object01257180 { /* derived name */
     u8 unknown1c[0x14];
     Float4A offset30; /* +0x30 */
     u8 unknown40[0x1b0 - 0x40];
-    Float4A rotation1b0; /* +0x1b0 */
+    Quaternion rotation1b0; /* +0x1b0 */
     u8 unknown1c0[0x230 - 0x1c0];
     Target01257180 *target230; /* +0x230 */
     u8 unknown238[0x8];

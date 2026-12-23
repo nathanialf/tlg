@@ -63,13 +63,8 @@ class SoldierTargetInfo : public Object016b9108
     }
 
     /* its own position when bit 7 of recognitionFlags is set, its target's
-     * otherwise (FUN_00430580) */
-    const Float4A &worldPosition() const /* derived name */
-    {
-        if (recognitionFlags & 0x80)
-            return position;
-        return soldierTarget.get()->position;
-    }
+     * otherwise (func_004b5e30.cpp; in line in FUN_00430580) */
+    const Float4A &worldPosition() const; /* derived name */
 
     u8 unknown24[0xc];
     Float4A position; /* +0x30: zero from the constructor's body */

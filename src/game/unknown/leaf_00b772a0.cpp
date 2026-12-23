@@ -21,7 +21,7 @@ void Object016b6c20::slot12()
     if (held && held->unknown58 && held->unknownb0) {
         Object016b85e0 *node = this->node;
         FUN_00ce2a80(D_5938c40->queue, held, &unknown40, &unknown50, &node->unknown120,
-                     &node->unknown140, !((unknown68 >> 1) & 1));
+                     &node->unknown140.xyzw, !((unknown68 >> 1) & 1));
     }
 }
 

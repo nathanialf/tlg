@@ -46,7 +46,7 @@ Float4 FUN_0136b000(Object016b8db8 *target, const Float4A &point) /* derived nam
                             point.z * surface->worldMatrix.rows[2].z +
                             surface->worldMatrix.rows[3].z;
             const Float4A found = FUN_008f0180(target, x, z);
-            const Float4A &rotation = surface->unknown140;
+            const Float4A &rotation = surface->unknown140.xyzw;
             const Float4A turned = product(
                 product(conjugate(rotation), Float4A(found.x, found.y, found.z, 0.0f)), rotation);
             return Float4(turned.x, turned.y, turned.z, found.w);

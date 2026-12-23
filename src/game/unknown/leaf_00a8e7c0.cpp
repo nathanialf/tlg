@@ -20,10 +20,10 @@ static inline void jointFrame(const Skeleton0148a5e0 &skeleton, const Name &name
     if (index < skeleton.model->joints.size()) {
         const Joint0148a5e0 *joint = skeleton.model->joints.at(index);
         position = joint->unknown120;
-        const float x = joint->unknown140.x;
-        const float y = joint->unknown140.y;
-        const float z = joint->unknown140.z;
-        const float w = joint->unknown140.w;
+        const float x = joint->unknown140.xyzw.x;
+        const float y = joint->unknown140.xyzw.y;
+        const float z = joint->unknown140.xyzw.z;
+        const float w = joint->unknown140.xyzw.w;
         const float inverse = 1.0f / (x * x + y * y + z * z + w * w);
         direction.set((x * x - y * y - z * z + w * w) * inverse, 2.0f * (w * z + x * y) * inverse,
                       2.0f * (x * z - w * y) * inverse, 1.0f);

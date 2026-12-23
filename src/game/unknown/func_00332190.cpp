@@ -232,7 +232,7 @@ void Object016a8650::placeAhead(const Object003319f0 *holder)
         reach = 0.0f;
         break;
     }
-    const Float4A side = rotationSide(joint->unknown140);
+    const Float4A side = rotationSide(joint->unknown140.xyzw);
     const Float4 &position = joint->position();
     tailSrcPos = FieldVector(side.x * reach + position.x, position.y, side.z * reach + position.z,
                              position.w);

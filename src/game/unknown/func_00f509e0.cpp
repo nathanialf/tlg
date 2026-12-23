@@ -80,7 +80,7 @@ void Object016d3908::slot2()
     FadeTarget013d2490 *target = owner->target;
     for (int i = 0; i < target->count; ++i) {
         FadeEntry013d2490 &entry = entries.at(i);
-        entry.unknown50 = model->poses[target->unknown28[i]].transform.rotation;
+        entry.unknown50 = model->poses[target->unknown28[i]].transform.rotation.xyzw;
         makeWPositive(entry.unknown50);
         setLanes(entry.unknown60, VECTOR_W);
     }
@@ -668,25 +668,25 @@ void Object013cd320::FUN_013ce660(Quaternion *rotation, int index,
         rotation->xyzw = slot.rotation;
         return;
     }
-    Float4A local;
-    _mm_store_ps(&local.x, given[index].transform.rotation.vector());
+    Quaternion local;
+    _mm_store_ps(&local.xyzw.x, given[index].transform.rotation.xyzw.vector());
     const int parent = bone(index)->parentIndex;
-    Float4A result;
-    result = reinterpret_cast<const Float4A &>(VECTOR_W);
+    Quaternion result;
+    result.xyzw = reinterpret_cast<const Float4A &>(VECTOR_W);
     if (parent >= 0) {
         Quaternion parentRotation;
         parentRotation.xyzw = reinterpret_cast<const Float4A &>(VECTOR_W);
         FUN_013ce660(&parentRotation, parent, given);
-        FUN_013439c0(&result, &parentRotation.xyzw, &local);
+        FUN_013439c0(&result, &parentRotation, &local);
     } else {
-        Float4A root;
-        root = reinterpret_cast<const Float4A &>(VECTOR_W);
-        FUN_013439c0(&root, &rootFrame.unknown10.xyzw, &model->unknown140);
-        makeWPositive(root);
+        Quaternion root;
+        root.xyzw = reinterpret_cast<const Float4A &>(VECTOR_W);
+        FUN_013439c0(&root, &rootFrame.unknown10, &model->unknown140);
+        makeWPositive(root.xyzw);
         FUN_013439c0(&result, &root, &local);
     }
-    makeWPositive(result);
-    slot.rotation = result;
+    makeWPositive(result.xyzw);
+    slot.rotation = result.xyzw;
     *slot.state &= ~2;
     rotation->xyzw = slot.rotation;
 }
@@ -739,14 +739,14 @@ void Object013cd320::FUN_013ce2d0(Float4A *position, int index,
         worldY = rows.rows[0].y * x + rows.rows[1].y * y + rows.rows[2].y * z + parentPosition.y;
         worldZ = rows.rows[0].z * x + rows.rows[1].z * y + rows.rows[2].z * z + parentPosition.z;
     } else {
-        Float4A root;
-        root = reinterpret_cast<const Float4A &>(VECTOR_W);
-        FUN_013439c0(&root, &rootFrame.unknown10.xyzw, &model->unknown140);
-        makeWPositive(root);
+        Quaternion root;
+        root.xyzw = reinterpret_cast<const Float4A &>(VECTOR_W);
+        FUN_013439c0(&root, &rootFrame.unknown10, &model->unknown140);
+        makeWPositive(root.xyzw);
         const float originX = rootFrame.unknown0.x + model->unknown120.x;
         const float originY = rootFrame.unknown0.y + model->unknown120.y;
         const float originZ = rootFrame.unknown0.z + model->unknown120.z;
-        FUN_0134b9f0(&rows, root);
+        FUN_0134b9f0(&rows, root.xyzw);
         worldX = rows.rows[0].x * x + rows.rows[1].x * y + rows.rows[2].x * z + originX;
         worldY = rows.rows[0].y * x + rows.rows[1].y * y + rows.rows[2].y * z + originY;
         worldZ = rows.rows[0].z * x + rows.rows[1].z * y + rows.rows[2].z * z + originZ;
@@ -764,7 +764,7 @@ void Object013cd320::FUN_013ce2d0(Float4A *position, int index,
 inline void Object016d3908::blendRotation(int index, int parent, const FadeEntry00f509e0 &entry,
                                           float w)
 {
-    Float4A r;
+    Quaternion r;
     FadeTarget013d2490 *owned = owner->target;
     FadeTargetEntry013d2490 &own = owned->entries[index];
     if (own.unknown90 == 0) {
@@ -775,15 +775,15 @@ inline void Object016d3908::blendRotation(int index, int parent, const FadeEntry
         own.unknown90 = 1;
     }
     const Float4Data &rotation = entry.unknown0.unknown10.xyzw; /* derived name */
-    r = slerp(own.unknown50.unknown10.xyzw, rotation, w);
+    r.xyzw = slerp(own.unknown50.unknown10.xyzw, rotation, w);
     Quaternion parentRotation;
     parentRotation.xyzw = reinterpret_cast<const Float4A &>(VECTOR_W);
     model->FUN_013ce660(&parentRotation, owned->unknown28[parent], model->poses);
-    Float4A local;
-    const Float4A inverse(-parentRotation.xyzw.x, -parentRotation.xyzw.y, -parentRotation.xyzw.z,
-                          parentRotation.xyzw.w);
+    Quaternion local;
+    const Quaternion inverse(-parentRotation.xyzw.x, -parentRotation.xyzw.y, -parentRotation.xyzw.z,
+                             parentRotation.xyzw.w);
     FUN_013439c0(&local, &inverse, &r);
-    model->setRotation(owned->unknown28[index], local, true);
+    model->setRotation(owned->unknown28[index], local.xyzw, true);
 }
 
 /* derived names: the fade's large update (this unit's copy; fourteen more in

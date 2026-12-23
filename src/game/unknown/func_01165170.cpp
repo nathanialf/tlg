@@ -649,11 +649,11 @@ static inline void lookAlong(Float4A &rotation, const Float4A &up, int axes,
  * the second frame placed on it */
 void Whole016d5fb0::FUN_01164b90(const Float4A &point)
 {
-    Float4A rotation;
+    Quaternion rotation;
     FUN_013439c0(&rotation, &context->rotation30, &member420.unknown20);
-    const Float4A along = axisX(rotation); /* derived name */
-    const Float4A up = axisZ(rotation);    /* derived name */
-    Frame016c1128 &frame = frames1b0[0];   /* derived name */
+    const Float4A along = axisX(rotation.xyzw); /* derived name */
+    const Float4A up = axisZ(rotation.xyzw);    /* derived name */
+    Frame016c1128 &frame = frames1b0[0];        /* derived name */
     point1a0 = point;
     frame.unknown0 = context->point100;
     Float4A toward(frame.unknown0.x - point1a0.x, frame.unknown0.y - point1a0.y,
@@ -670,7 +670,7 @@ void Whole016d5fb0::FUN_01164b90(const Float4A &point)
     }
     Float4A turn;
     FUN_01401f60(&turn, &along, reinterpret_cast<const Float4 &>(toward));
-    frame.unknown10.xyzw = product(turn, rotation);
+    frame.unknown10.xyzw = product(turn, rotation.xyzw);
 
     Float4A side = axisZ(frame.unknown10.xyzw);           /* derived name */
     const float flat = side.x * side.x + side.z * side.z; /* derived name */
@@ -691,6 +691,6 @@ void Whole016d5fb0::FUN_01164b90(const Float4A &point)
                      2);
     }
     frames1b0[1].unknown0 = member2f0.unknown20;
-    frames1b0[1].unknown10.xyzw = member360.unknown20;
+    frames1b0[1].unknown10.xyzw = member360.unknown20.xyzw;
     place(frames1b0[1], frame, frames1b0[1]);
 }

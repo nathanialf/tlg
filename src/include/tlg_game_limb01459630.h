@@ -25,7 +25,8 @@
 static inline void takeRestPose(const FadeModel013d4610 *model, Frame016c1128 &frame,
                                 int index) /* derived name */
 {
-    _mm_store_ps(&frame.unknown10.xyzw.x, model->model->transforms->at(index).rotation.vector());
+    _mm_store_ps(&frame.unknown10.xyzw.x,
+                 model->model->transforms->at(index).rotation.xyzw.vector());
     _mm_store_ps(&frame.unknown0.x, _mm_load_ps(&model->model->transforms->at(index).position.x));
 }
 

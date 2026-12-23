@@ -54,13 +54,13 @@ void Object016ad2f0::slot7(Pose0077bac0 *pose)
     rotateBy(unknownb0, by);
     const Float4A left = FUN_0136b280();
     const Float4A rotation = product(product(facing, left), unknownb0);
-    const Float4A &own = pose->rotationd0;
+    const Float4A &own = pose->rotationd0.xyzw;
     const Float4A result = product(Float4A(-own.x, -own.y, -own.z, own.w), rotation);
     const Float4A turned = FUN_01343bb0(jointPoint, rotation);
     const Vector0077bac0 offset =
         Vector0077bac0(place) - Vector0077bac0(turned) - Vector0077bac0(pose->pointe0);
     const float fraction = unknown84;
-    unknown68->rotation = result;
+    unknown68->rotation.xyzw = result;
     unknown68->position =
         Float4A(offset.x * fraction, offset.y * fraction, offset.z * fraction, place.w);
     unknown70->hit.reset();

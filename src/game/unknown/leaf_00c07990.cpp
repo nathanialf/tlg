@@ -105,9 +105,9 @@ int FUN_00c07990(void *vm, const Argument00c08c00 *argument) /* derived name */
             }
             if (flags & BLEND_ROTATION) {
                 const Vector4Loop a = vectorOf(
-                    (fromFlags & BLEND_ROTATION ? fromEntry : restEntry).transform.rotation);
-                Vector4Loop b =
-                    vectorOf((toFlags & BLEND_ROTATION ? toEntry : restEntry).transform.rotation);
+                    (fromFlags & BLEND_ROTATION ? fromEntry : restEntry).transform.rotation.xyzw);
+                Vector4Loop b = vectorOf(
+                    (toFlags & BLEND_ROTATION ? toEntry : restEntry).transform.rotation.xyzw);
                 if (dot(a, b) < 0.0f) {
                     for (int k = 0; k < 4; ++k)
                         b.v[k] = -b.v[k];
@@ -121,7 +121,7 @@ int FUN_00c07990(void *vm, const Argument00c08c00 *argument) /* derived name */
                 rotation.v[3] = 1.0f;
                 if (lengthSquared > BLEND_EPSILON)
                     rotation = q * (1.0f / sqrtf(lengthSquared));
-                entry.transform.rotation = float4Of(rotation);
+                entry.transform.rotation.xyzw = float4Of(rotation);
             }
             if (flags & BLEND_SCALE) {
                 const Float4A a = (fromFlags & BLEND_SCALE ? fromEntry : restEntry).transform.scale;
@@ -218,16 +218,18 @@ int FUN_00c074b0(void *vm) /* derived name */
             entry.transform.position.w = from.w;
         }
         if (flags & BLEND_ROTATION) {
-            const Float4A from = (aFlags & BLEND_ROTATION ? aEntry : restEntry).transform.rotation;
-            const Float4A &base = (cFlags & BLEND_ROTATION ? cEntry : restEntry).transform.rotation;
-            Float4A turn;
+            const Quaternion from =
+                (aFlags & BLEND_ROTATION ? aEntry : restEntry).transform.rotation;
+            const Quaternion &base =
+                (cFlags & BLEND_ROTATION ? cEntry : restEntry).transform.rotation;
+            Quaternion turn;
             if (bFlags & BLEND_ROTATION) {
-                const Float4A inverse(-base.x, -base.y, -base.z, base.w);
+                const Quaternion inverse(-base.xyzw.x, -base.xyzw.y, -base.xyzw.z, base.xyzw.w);
                 FUN_013439c0(&turn, &inverse, &bEntry.transform.rotation);
             } else {
-                turn = Float4A(0.0f, 0.0f, 0.0f, 1.0f);
+                turn.xyzw = Float4A(0.0f, 0.0f, 0.0f, 1.0f);
             }
-            Float4A rotation;
+            Quaternion rotation;
             FUN_013439c0(&rotation, &from, &turn);
             entry.transform.rotation = rotation;
         }

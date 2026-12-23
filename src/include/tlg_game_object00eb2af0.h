@@ -31,7 +31,7 @@ inline Vec4 havokPosition(const Object016b85e0 *node) /* derived name */
 inline hkQuaternion havokRotation(const Object016b85e0 *node) /* derived name */
 {
     hkQuaternion rotation;
-    rotation.vec = loadUnaligned4(&node->unknown140.x);
+    rotation.vec = loadUnaligned4(&node->unknown140.xyzw.x);
     rotation.normalize();
     return rotation;
 }
@@ -43,7 +43,7 @@ inline hkTransform nodeTransform(const Object016b85e0 *node)
 {
     const Vec4 position = loadXYZ_0(&node->unknown120.x);
     hkQuaternion orientation;
-    orientation.vec = loadUnaligned4(&node->unknown140.x);
+    orientation.vec = loadUnaligned4(&node->unknown140.xyzw.x);
     orientation.normalize();
     hkTransform transform;
     transform.translation = position;

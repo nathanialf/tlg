@@ -34,7 +34,7 @@ void FUN_013d95f0(const Attached013d95f0 *self, Frame016c1128 *out) /* derived n
     if (!node)
         return;
     Float4A point;
-    const JointFrame013eb0a0 world(node->position, node->rotation);
+    const JointFrame013eb0a0 world(node->position, node->rotation.xyzw);
     JointFrame013eb0a0 placed = world;
     point = self->offset;
     FUN_0134b990(&placed.rotation, &point);

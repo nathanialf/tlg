@@ -40,11 +40,11 @@ Object016d5050::~Object016d5050() {}
 JointFrame013eb0a0 Object016d5050::slot2(const Subject01480e70 *subject)
 {
     const Object016b85e0 *self = node.get();
-    JointFrame013eb0a0 frame(self->unknown120, self->unknown140);
+    JointFrame013eb0a0 frame(self->unknown120, self->unknown140.xyzw);
     const Target01480e70 *target = subject->target;
     if (target && target->unknown25c0 != 0 && target->node2630) {
         frame.position = target->node2630->unknown120;
-        frame.rotation = target->node2630->unknown140;
+        frame.rotation = target->node2630->unknown140.xyzw;
     }
     return frame;
 }

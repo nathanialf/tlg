@@ -301,7 +301,7 @@ inline void takePose(Frame016c1128 &frame, const Object013cd320 &skeleton,
                      int index) /* derived name */
 {
     frame.unknown0 = skeleton.poses[index].transform.position;
-    frame.unknown10.xyzw = skeleton.poses[index].transform.rotation;
+    frame.unknown10.xyzw = skeleton.poses[index].transform.rotation.xyzw;
     makeWPositive(frame.unknown10.xyzw);
 }
 

@@ -153,11 +153,11 @@ void FUN_00b09d20(Object00b09d20 *self, Step00b09d20 *step) /* derived name */
     sine = sine < -1.0f ? -1.0f : (sine < 1.0f ? sine : 1.0f);
     const float angle = asinf(sine) * 57.295776f;
     const Float4Data &axis = VECTOR_X.data();
-    Float4A turn;
-    turn = normalized(Object00206a90(axis.x, axis.y, axis.z, angle).rotation);
-    Float4A nodeTurned;
+    Quaternion turn;
+    turn.xyzw = normalized(Object00206a90(axis.x, axis.y, axis.z, angle).rotation);
+    Quaternion nodeTurned;
     if (owner->flagsae8 & 0x20)
         FUN_013439c0(&nodeTurned, &node->unknown140, &turn);
-    rotateBy(step->rotation, turn);
+    rotateBy(step->rotation, turn.xyzw);
     self->angle *= 0.9f;
 }

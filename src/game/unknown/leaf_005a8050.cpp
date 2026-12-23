@@ -17,9 +17,9 @@ struct Skeleton005a8050 {   /* derived name */
 
 /* derived names: one joint's pose, 0x40 bytes: a point, a rotation, and
  * 0x20 bytes this function does not read (not traced) */
-struct Pose005a8050 { /* derived name */
-    Float4 position;  /* +0x0 */
-    Float4A rotation; /* +0x10 */
+struct Pose005a8050 {    /* derived name */
+    Float4 position;     /* +0x0 */
+    Quaternion rotation; /* +0x10 */
     u8 unknown20[0x20];
 };
 
@@ -52,11 +52,11 @@ void FUN_005a8050(Pose005a8050 *poses, const Skeleton005a8050 *skeleton, int ind
             FUN_005a8050(poses, skeleton, parent, done);
         Pose005a8050 &from = poses[parent];
         Pose005a8050 &pose = poses[index];
-        Float4A product;
+        Quaternion product;
         FUN_013439c0(&product, &from.rotation, &pose.rotation);
         pose.rotation = product;
         Rows0134b9f0 m;
-        FUN_0134b9f0(&m, from.rotation);
+        FUN_0134b9f0(&m, from.rotation.xyzw);
         const float tx = from.position.x + m.rows[3].x;
         const float ty = from.position.y + m.rows[3].y;
         const float tz = from.position.z + m.rows[3].z;

@@ -84,7 +84,7 @@ int Object016cc478::slot0(Context01375860 *context)
                 Object0092cba0 *copy = static_cast<Object0092cba0 *>(object);
                 copy->unknown24 |= 0x800;
                 copy->flags16 |= 1;
-                FUN_00c58450(copy, made->unknown140, made->unknown120);
+                FUN_00c58450(copy, made->unknown140.xyzw, made->unknown120);
                 copy->flags277 |= 0x40;
                 copy->flags280 |= 1;
                 copy->unknown3a0 = 1;
@@ -109,7 +109,7 @@ int Object016cc478::slot0(Context01375860 *context)
                 Object0092cba0 *copy = static_cast<Object0092cba0 *>(object);
                 copy->unknown24 |= 0x800;
                 copy->flags16 |= 1;
-                FUN_00c58450(copy, made->unknown140, made->unknown120);
+                FUN_00c58450(copy, made->unknown140.xyzw, made->unknown120);
                 copy->flags277 |= 0x40;
                 copy->flags280 |= 1;
                 copy->unknown3a0 = 1;

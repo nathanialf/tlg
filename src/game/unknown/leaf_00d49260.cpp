@@ -36,7 +36,7 @@ class Bone00d49880 : public Object016b85e0 /* derived name */
         return Object016b85e0::scale;
     }
 
-    Float4A rootRotation;     /* +0x240 */
+    Quaternion rootRotation;  /* +0x240 */
     Float4A rootPosition;     /* +0x250 */
     Float4A rootScale;        /* +0x260 */
     Object016ba630 *skeleton; /* +0x270: derived name: the skeleton that holds it (FUN_00d49500) */
@@ -105,16 +105,17 @@ void Object016ba630::updateWorld()
     for (unsigned i = 1; i < count; ++i) {
         Bone00d49880 *bone = static_cast<Bone00d49880 *>(array238.at(i).get());
         Bone00d49880 *parent = static_cast<Bone00d49880 *>(kindOf(bone->parent, D_5948eb8));
-        const Float4A rotation = parent ? parent->rootRotation : Float4A(0.0f, 0.0f, 0.0f, 1.0f);
+        const Quaternion rotation =
+            parent ? parent->rootRotation : Quaternion(0.0f, 0.0f, 0.0f, 1.0f);
         const Float4A position = parent ? parent->rootPosition : Float4A(0.0f, 0.0f, 0.0f, 1.0f);
         const Float4A scale = parent ? parent->rootScale : Float4A(1.0f, 1.0f, 1.0f, 1.0f);
-        Float4A product;
+        Quaternion product;
         FUN_013439c0(&product, &rotation, &bone->rotation);
         bone->rootRotation = product;
         bone->rootScale = Float4A(scale.x * bone->scale().x, scale.y * bone->scale().y,
                                   scale.z * bone->scale().z, scale.w);
         Matrix01343890 matrix;
-        FUN_00206960(&matrix, rotation, scale.x, scale.y, scale.z, position);
+        FUN_00206960(&matrix, rotation.xyzw, scale.x, scale.y, scale.z, position);
         const Float4A &p = bone->position;
         bone->rootPosition = Float4A(p.x * matrix.rows[0].x + p.y * matrix.rows[1].x +
                                          p.z * matrix.rows[2].x + matrix.rows[3].x,

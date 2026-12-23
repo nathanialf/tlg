@@ -89,7 +89,7 @@ void Object013cd320::FUN_013cd810(Context016b4560 *context, Owner00f707b0 *owner
     name30 = name;
 
     Float4A rotation;
-    rotation = context18->node->rotation;
+    rotation = context18->node->rotation.xyzw;
     if (flag) {
         _mm_store_ps(&rootFrame.unknown0.x,
                      turned(rotation, context18->vectorTop >= 0

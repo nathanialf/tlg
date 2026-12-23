@@ -43,7 +43,7 @@ void FUN_00757f20(Float4Data *place, Object016b85e0 *node, unsigned slot) /* der
     const Float4A point = pivot ? Float4A(reinterpret_cast<const Float4Data &>(pivot->pivots[slot]))
                                 : Float4A(0.0f, 0.0f, 0.0f, 1.0f);
     Float4A turned;
-    FUN_01343bb0(&turned, point, holder->unknown140);
+    FUN_01343bb0(&turned, point, holder->unknown140.xyzw);
     const Float4Data moved = {turned.x + holder->unknown120.x, turned.y + holder->unknown120.y,
                               turned.z + holder->unknown120.z, turned.w};
     *place = moved;

@@ -64,11 +64,11 @@ void FUN_00c57f00(Object016b85e0 *node, const Float4A *rotation)
     if (Object016b85e0 *under = placedUnder(node)) {
         updateTransform(under);
         under->lock2c.lock();
-        const Float4A &turn = under->unknown140;
-        node->rotation = product(Float4A(-turn.x, -turn.y, -turn.z, turn.w), *rotation);
+        const Float4A &turn = under->unknown140.xyzw;
+        node->rotation.xyzw = product(Float4A(-turn.x, -turn.y, -turn.z, turn.w), *rotation);
         under->lock2c.unlock();
     } else {
-        node->rotation = *rotation;
+        node->rotation.xyzw = *rotation;
     }
     node->flags |= 1;
 }
@@ -105,12 +105,12 @@ void FUN_00c58450(Object016b85e0 *node, const Float4A &rotation, const Float4A &
         updateTransform(under);
         under->lock2c.lock();
         node->position = pointThrough(under->worldMatrix, position);
-        const Float4A &turn = under->unknown140;
-        node->rotation = product(Float4A(-turn.x, -turn.y, -turn.z, turn.w), rotation);
+        const Float4A &turn = under->unknown140.xyzw;
+        node->rotation.xyzw = product(Float4A(-turn.x, -turn.y, -turn.z, turn.w), rotation);
         under->lock2c.unlock();
     } else {
         node->position = position;
-        node->rotation = rotation;
+        node->rotation.xyzw = rotation;
     }
     node->flags |= 1;
 }

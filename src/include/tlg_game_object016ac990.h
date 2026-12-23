@@ -21,8 +21,8 @@ class Held00764ff0 : public Object016b9108 /* derived name */
 {
   public:
     u8 unknown24[0xb6c];
-    Float4A rotation; /* +0xb90 */
-    Float4A position; /* +0xba0 */
+    Quaternion rotation; /* +0xb90 */
+    Float4A position;    /* +0xba0 */
 };
 
 class Object016ac990 : public Object00774560 /* derived name */

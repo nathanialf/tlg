@@ -14,7 +14,7 @@ void Object016b6c98::slot10()
     Object016b85e0 *node = this->node;
     if (node) {
         unknown40 = node->unknown120;
-        unknown50 = node->unknown140;
+        unknown50 = node->unknown140.xyzw;
     }
     if (held70.get()) {
         FUN_009f5540(&held60, node);

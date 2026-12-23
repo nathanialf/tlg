@@ -21,7 +21,7 @@ struct Node013eb0a0 { /* derived name */
     u8 unknown10[0x110];
     Float4A position; /* +0x120 */
     u8 unknown130[0x10];
-    Float4A rotation; /* +0x140 */
+    Quaternion rotation; /* +0x140 */
 };
 
 /* derived names: what a joint holds at +0x2a0, as far as FUN_00fb3150 reads
@@ -48,8 +48,8 @@ struct Joint013eb0a0 { /* derived name */
     u8 unknown0[0x40];
     Node013eb0a0 *node; /* +0x40 */
     u8 unknown48[0x38];
-    Vec4 offset;      /* +0x80 */
-    Float4A rotation; /* +0x90 */
+    Vec4 offset;         /* +0x80 */
+    Quaternion rotation; /* +0x90 */
     u8 unknowna0[0x1d0];
     const Weights00ff2bf0 *weights270; /* +0x270 */
     u8 unknown278[0x8];
@@ -103,7 +103,7 @@ inline JointFrame013eb0a0 nodeFrame(const Placed013eb210 *self) /* derived name 
 {
     const Node013eb0a0 *node = self->node;
     if (node)
-        return JointFrame013eb0a0(node->position, node->rotation);
+        return JointFrame013eb0a0(node->position, node->rotation.xyzw);
     return JointFrame013eb0a0::identity();
 }
 
@@ -121,9 +121,9 @@ inline void placeAgainst(JointFrame013eb0a0 &frame, const Joint013eb0a0 *joint) 
     frame.position.y = y;
     frame.position.z = z;
     frame.position.w = w;
-    Float4A product;
+    Quaternion product;
     FUN_013439c0(&product, &joint->rotation, &node->rotation);
-    frame.rotation = product;
+    frame.rotation = product.xyzw;
     makeWPositive(frame.rotation);
 }
 
@@ -143,7 +143,7 @@ inline void placeAgainst(Frame016c1128 &frame, const Joint013eb0a0 *joint) /* de
     frame.unknown0.z = z;
     frame.unknown0.w = w;
     Quaternion product;
-    FUN_013439c0(&product.xyzw, &joint->rotation, &node->rotation);
+    FUN_013439c0(&product, &joint->rotation, &node->rotation);
     frame.unknown10 = product;
     makeWPositive(frame.unknown10.xyzw);
 }

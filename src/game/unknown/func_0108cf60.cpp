@@ -91,7 +91,7 @@ void FUN_013fc8f0(VectorPoser01404660 *self) /* derived name */
     RestFrame013fc8f0 frame;
     for (int i = 0; i < 5; ++i) {
         const Transform00c14000 &rest = self->model->model->transforms->at(self->indices.at(i));
-        frame.rotation.xyzw = rest.rotation;
+        frame.rotation.xyzw = rest.rotation.xyzw;
         frame.position = rest.position;
         for (int k = 0; k < 5; ++k) {
             Frame016c1128 &target = self->sets.at(i).frames.at(k);
@@ -423,9 +423,9 @@ void Object016d5760::slot5(const Frame016c1128 &target)
     const float excess = toTarget - toEnd;
     const float pull = excess * (excess > 0.0f ? 0.2f : 0.1f) / toTarget;
     const Float4 goal(second.x + pull * tx, second.y + pull * ty, second.z + pull * tz, second.w);
-    Float4A rest; /* derived name */
-    FUN_013439c0(&rest, &frame60.unknown10.xyzw, &sets28.at(0).frames.at(unknownc4).unknown10.xyzw);
-    const AxisValue01353470 axis = axisX(rest); /* derived name */
+    Quaternion rest; /* derived name */
+    FUN_013439c0(&rest, &frame60.unknown10, &sets28.at(0).frames.at(unknownc4).unknown10);
+    const AxisValue01353470 axis = axisX(rest.xyzw); /* derived name */
     Float4 forward;
     setAxis(forward, axis);
     const FrameEntry0108cf60 &current = entries.at(unknowne8);

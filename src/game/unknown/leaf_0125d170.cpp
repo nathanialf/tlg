@@ -63,7 +63,7 @@ int FUN_0125d200(Object0125c000 *self, JointPose00fef530 *entries, void *b, int 
         return -1;
     Float4A &position = entries[index].position;
     const Frame016c1128 frame(self->owner->position, self->owner->rotation);
-    const AxisValue01353470 along = axisX(found->unknown140);
+    const AxisValue01353470 along = axisX(found->unknown140.xyzw);
     const AxisValue01353470 place = pointInto(
         frame, Float4A(found->unknown120.x + along.x * 0.1f, found->unknown120.y + along.y * 0.1f,
                        found->unknown120.z + along.z * 0.1f, found->unknown120.w));

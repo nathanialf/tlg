@@ -14,7 +14,7 @@ extern Type00503fb0 *D_5939080; /* derived name: the node's type */
  * reads. */
 struct Owner003f60c0 { /* derived name */
     u8 padding0[0x140];
-    Float4A rotation140; /* +0x140 */
+    Quaternion rotation140; /* +0x140 */
 };
 
 struct Holder003f60c0 { /* derived name */
@@ -45,26 +45,26 @@ struct Context003f60c0 {      /* derived name */
  * this build) */
 void Object016a9638::slot9(const Context003f60c0 *context)
 {
-    const Float4A &rotation = context->owner0->rotation140;
+    const Quaternion &rotation = context->owner0->rotation140;
     const Name &name = context->holder8->name5b0;
     const Angles003f60c0 *angles = context->angles10;
     const Angle003f60c0 *angle = context->angle28;
-    Float4A yaw = rotationY(angles->angle3160).xyzw;
-    Float4A left = rotationY(angle->angle38).xyzw;
-    Float4A right = rotationY(-angle->angle38).xyzw;
-    Float4A turned;
+    const Quaternion yaw(rotationY(angles->angle3160).xyzw);
+    const Quaternion left(rotationY(angle->angle38).xyzw);
+    const Quaternion right(rotationY(-angle->angle38).xyzw);
+    Quaternion turned;
     FUN_013439c0(&turned, &rotation, &yaw);
-    Float4A toLeft;
-    Float4A base;
+    Quaternion toLeft;
+    Quaternion base;
     FUN_013439c0(&base, &rotation, &yaw);
     FUN_013439c0(&toLeft, &base, &left);
-    Float4A toRight;
-    Float4A base2;
+    Quaternion toRight;
+    Quaternion base2;
     FUN_013439c0(&base2, &rotation, &yaw);
     FUN_013439c0(&toRight, &base2, &right);
-    debugDrawVector(turned);
-    debugDrawVector(toLeft);
-    debugDrawVector(toRight);
+    debugDrawVector(turned.xyzw);
+    debugDrawVector(toLeft.xyzw);
+    debugDrawVector(toRight.xyzw);
     if (name.index != 0)
         debugDrawObject(findNamedInLine<Object016b9108>(name, D_5939080));
 }

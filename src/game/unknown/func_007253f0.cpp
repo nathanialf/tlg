@@ -54,7 +54,7 @@ void FUN_00725d60(Float4 *out, const Float4 *rotation,
         return;
     const Float4A turn(
         Object0020d4b0(lane(y.v, 0), lane(y.v, 1), lane(y.v, 2), local.x, local.y, local.z)
-            .rotation);
+            .rotation.xyzw);
     Float4A axis;
     float angle = FUN_0134bb20(turn, axis) - limits->lean;
     angle = angle < 0.0f ? 0.0f : (angle < 180.0f ? angle : 180.0f);

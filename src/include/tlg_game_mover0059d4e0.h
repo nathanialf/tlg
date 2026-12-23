@@ -274,7 +274,7 @@ struct Object0020d4b0 {
      * link puts this body in line; the executable keeps no copy) */
     Object0020d4b0(const Float4A &from, const Float4A &to);
 
-    Float4A rotation;
+    Quaternion rotation;
 };
 
 /* derived names: a point turned by a rotation (leaf_01343bb0.cpp) */

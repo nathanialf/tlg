@@ -142,7 +142,7 @@ void Object016d7840::slot2()
     FadeTarget013d2490 *target = owner->target;
     for (int i = 0; i < target->count; ++i) {
         FadeEntry013d2490 &entry = entries.at(i);
-        entry.unknown50 = model->poses[target->unknown28[i]].transform.rotation;
+        entry.unknown50 = model->poses[target->unknown28[i]].transform.rotation.xyzw;
         makeWPositive(entry.unknown50);
         setLanes(entry.unknown60, VECTOR_W);
     }
@@ -182,7 +182,7 @@ JointFrame013eb0a0 Object016d7510::slot2(const Subject01480e70 *subject)
     if (subject->target) {
         JointFrame013eb0a0 frame;
         frame.position = subject->target->position;
-        frame.rotation = node.get()->unknown140;
+        frame.rotation = node.get()->unknown140.xyzw;
         return frame;
     }
     return JointFrame013eb0a0::identity();
@@ -431,7 +431,7 @@ int FUN_01261d30(Object01260be0 *self, JointPose00fef530 *poses, Object016d5140 
     const int found = FUN_0125aaf0(self, &offset, fade, &point, joint, a, d);
     if (found == -1)
         return -1;
-    const Frame016c1128 frame(node->unknown120, node->unknown140);
+    const Frame016c1128 frame(node->unknown120, node->unknown140.xyzw);
     const Contact00ff5660 &contact = (*contacts)[found];
     self->contacts[joint].set(pointInto(frame, contact.from), pointInto(frame, contact.to),
                               directionInto(frame, contact.normal));
@@ -550,7 +550,7 @@ int Object016c2a18::slot2(const Segment00ff6070 *segment, void *, const JointFra
     if (!character || !character->ground.node)
         return 0;
     const Ground00ff6070 &ground = character->ground;
-    const Float4A normal = turnedCopy(ground.node->unknown140, ground.normal);
+    const Float4A normal = turnedCopy(ground.node->unknown140.xyzw, ground.normal);
     const float cosine = unit.x * normal.x + unit.y * normal.y + unit.z * normal.z;
     static const float D_5ad7d80 = cos(0.785398185f);
     return cosine >= D_5ad7d80;
@@ -631,9 +631,9 @@ void FUN_01257180(JointFrame013eb0a0 *frame, Object01257180 *self,
     *frame = JointFrame013eb0a0(Float4A(0.0f, 0.0f, 0.0f, 0.0f),
                                 reinterpret_cast<const Float4A &>(VECTOR_W));
     frame->position = placed(parent.position, parent.rotation, position.unaligned());
-    Float4A product;
-    FUN_013439c0(&product, &rotation.xyzw, &self->rotation1b0);
-    frame->rotation = product;
+    Quaternion product;
+    FUN_013439c0(&product, &rotation, &self->rotation1b0);
+    frame->rotation = product.xyzw;
 }
 
 /* FUN_0147f830: the array emptied and filled from the triangles of the

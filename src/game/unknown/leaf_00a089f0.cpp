@@ -87,7 +87,7 @@ int FUN_00a089f0(lua_State *state) /* derived name */
         int taken = 0;
         if (Object016b85e0 *node = relocater->node) {
             node->FUN_00c59010();
-            relocater->unknown60 = node->unknown140;
+            relocater->unknown60 = node->unknown140.xyzw;
             relocater->unknown70 = node->unknown120;
             taken = 1;
         }

@@ -31,12 +31,12 @@ void Object016ad7a0::slot17(Context0079c700 *context)
     const int index = indexOfPoint(body->part4f80.records, link100.unknown0, link100.held8.get());
     if (index != -1) {
         PathPoint00b0bbf0 &record = body->part4f80.records.at(index);
-        Float4A turn;
+        Quaternion turn;
         FUN_013439c0(&turn, &context->rotationd0, &body->rotation);
         const Float4A point = context->pointe0 + Vector0077bac0(unknown68->position);
-        FUN_00755d60(&body->part4f80, &body->trackerC, index, &record, link100.unknown20, turn,
+        FUN_00755d60(&body->part4f80, &body->trackerC, index, &record, link100.unknown20, turn.xyzw,
                      point, link100.unknown20);
-        FUN_007563b0(&body->part4f80, &body->trackerC, turn, point);
+        FUN_007563b0(&body->part4f80, &body->trackerC, turn.xyzw, point);
     }
     body->trackerC.unknown68 = unknown170;
     if (link100.held8.get() && link100.held8.get()->unknown58 == 0)

@@ -31,12 +31,12 @@ class Object016ba5d0 : public Object016b85e0 /* derived name */
 
   private:
     u8 unknown238[0x8];
-    Float4A rootRotation; /* +0x240: "rootRotation" */
-    Float4A rootPosition; /* +0x250: "rootPosition" */
-    Float4 rootScale;     /* +0x260: "rootScale" (stored unaligned, 0xd48e97) */
-    u64 unknown270;       /* +0x270: 0 from the constructor; not traced */
-    int unknown278;       /* +0x278: -1 from the constructor; not traced */
-    int unknown27c;       /* +0x27c: -1 from the constructor; not traced */
+    Quaternion rootRotation; /* +0x240: "rootRotation" */
+    Float4A rootPosition;    /* +0x250: "rootPosition" */
+    Float4 rootScale;        /* +0x260: "rootScale" (stored unaligned, 0xd48e97) */
+    u64 unknown270;          /* +0x270: 0 from the constructor; not traced */
+    int unknown278;          /* +0x278: -1 from the constructor; not traced */
+    int unknown27c;          /* +0x27c: -1 from the constructor; not traced */
 };
 
 extern Type00503fb0 *D_5948eb8; /* derived name: the type of Object016ba5d0 */

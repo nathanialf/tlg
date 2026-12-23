@@ -51,7 +51,7 @@ void FUN_0092c9d0(Node0092c9d0 *self) /* derived name */
     copy->held258.clear();
     FUN_00c55dd0(copy, parent, 0);
     copy->flags16 |= 1;
-    FUN_00c58450(copy, self->unknown140, self->unknown120);
+    FUN_00c58450(copy, self->unknown140.xyzw, self->unknown120);
     D_5938c40->world->lockRead();
     FUN_00c569b0(copy, 0);
     D_5938c40->world->unlockRead();

@@ -37,9 +37,9 @@ class SkyBoxSettings : public Object016b9108
           unknownc0(-0.0996005f, 0.984808f, 0.142244f, 1.0f), newSkyBoxEnabled(1), bumpScale(1.0f),
           detailBumpScale(1.0f), unknown12c(0.5f), speed(1.0f)
     {
-        Float4A rotation;
-        FUN_0020c3b0(&rotation, -90.1f, 0.0f, 0.0f);
-        Float4A turned;
+        Quaternion rotation;
+        FUN_0020c3b0(&rotation.xyzw, -90.1f, 0.0f, 0.0f);
+        Quaternion turned;
         FUN_013439c0(&turned, &sunLightDirection, &rotation);
         sunLightDirection = turned;
         uvOffset1.z = 1.0f;
@@ -95,7 +95,7 @@ class SkyBoxSettings : public Object016b9108
     Float4A uvOffset2;                     /* +0x90: "uvOffset2" */
     Color00c8abb0 lightingSunColor;        /* +0xa0: "lightingSunColor" */
     Color00c8abb0 renderingSunColor;       /* +0xa8: "renderingSunColor" */
-    Float4A sunLightDirection;             /* +0xb0: "sunLightDirection" */
+    Quaternion sunLightDirection;          /* +0xb0: "sunLightDirection" */
     Float4A unknownc0;                     /* +0xc0 */
     int newSkyBoxEnabled;                  /* +0xd0: "newSkyBoxEnabled" */
     float distortUvSpeed[2];               /* +0xd4: "distortUvSpeed" */

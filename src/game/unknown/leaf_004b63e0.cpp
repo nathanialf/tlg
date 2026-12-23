@@ -12,7 +12,7 @@ static inline bool targetRotation(const SoldierTargetItem *self, Float4A &rotati
     const Object016b85e0 *target = self->entity.get();
     if (!target || !(target->unknown24 & 1))
         return false;
-    const Float4Data &turn = target->unknown140;
+    const Float4Data &turn = target->unknown140.xyzw;
     rotation.set(turn.x, turn.y, turn.z, turn.w);
     return true;
 }

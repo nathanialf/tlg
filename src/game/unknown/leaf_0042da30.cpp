@@ -69,7 +69,7 @@ void SimpleAi2Ext::FUN_0042da30()
         lastPos = pos;
         lastDirXZ = dirXZ;
         pos = node->unknown120;
-        const Float4A front = rotationFront(node->unknown140);
+        const Float4A front = rotationFront(node->unknown140.xyzw);
         const Float4A flat(front.x, 0.0f, front.z, front.w);
         const float lengthSquared = flat.x * flat.x + flat.z * flat.z;
         float scale = 0.0f;

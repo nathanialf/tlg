@@ -141,7 +141,7 @@ Float4A FUN_00315840(float x, float y, float z, Float4A point) /* derived name *
     const Vector4 &axis = VECTOR_Z;
     Object0020d4b0 turn;
     FUN_00208b90(&turn, lane(axis.v, 0), lane(axis.v, 1), lane(axis.v, 2), x, y, z);
-    const Float4A rotation(turn.rotation);
+    const Quaternion rotation(turn.rotation);
     const Float4Data inverse = {-turn.rotation.x, -turn.rotation.y, -turn.rotation.z,
                                 turn.rotation.w};
     Rows00315840 m;
@@ -152,15 +152,15 @@ Float4A FUN_00315840(float x, float y, float z, Float4A point) /* derived name *
     const Vec4 squares = local * local;
     const float lengthSquared = squares[0] + squares[1];
     if (lengthSquared < 1e-10f)
-        return rotation;
+        return rotation.xyzw;
     const float scale = lengthSquared - 1e-10f > 0.0f ? 1.0f / sqrtf(lengthSquared) : 0.0f;
     const Float4 up(VECTOR_Y);
     Object0020d4b0 spin;
     FUN_00208b90(&spin, up.x, up.y, up.z, scale * local[0], scale * local[1], 0.0f);
-    const Float4A second(spin.rotation);
-    Float4A product;
+    const Quaternion second(spin.rotation);
+    Quaternion product;
     FUN_013439c0(&product, &rotation, &second);
-    return product;
+    return product.xyzw;
 }
 
 /* derived names: the point (x, y, z) turned by the rotation, lane by lane:

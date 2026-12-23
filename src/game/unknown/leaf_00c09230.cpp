@@ -26,9 +26,10 @@ inline Float4A rotationFromAngles(float x, float y, float z) /* derived name */
     return made;
 }
 
-inline Float4A rotationProduct(const Float4A &first, const Float4A &second) /* derived name */
+inline Quaternion rotationProduct(const Quaternion &first,
+                                  const Quaternion &second) /* derived name */
 {
-    Float4A product;
+    Quaternion product;
     FUN_013439c0(&product, &first, &second);
     return product;
 }
@@ -107,11 +108,11 @@ int FUN_00c09230(void *vm, const CallArguments583950 *arguments) /* derived name
     Float4A angles = anglesOf(rotation);
     switch (modes->rotation) {
     case 1:
-        transform->entries[0].transform.rotation = reference->rotation;
+        transform->entries[0].transform.rotation.xyzw = reference->rotation;
         break;
     case 2: {
-        const Float4A &own = anglesOf(transform->entries[0].transform.rotation);
-        transform->entries[0].transform.rotation =
+        const Float4A &own = anglesOf(transform->entries[0].transform.rotation.xyzw);
+        transform->entries[0].transform.rotation.xyzw =
             rotationFromAngles(own.x, referenceAngles.y, own.z);
         angles.x = 0.0f;
         angles.z = 0.0f;
@@ -123,8 +124,9 @@ int FUN_00c09230(void *vm, const CallArguments583950 *arguments) /* derived name
     case 4: {
         const Float4A &to = reference->rotation;
         self->pushChange(rotationProduct(transform->entries[0].transform.rotation,
-                                         Float4A(-to.x, -to.y, -to.z, to.w)));
-        transform->entries[0].transform.rotation = to;
+                                         Quaternion(-to.x, -to.y, -to.z, to.w))
+                             .xyzw);
+        transform->entries[0].transform.rotation.xyzw = to;
         break;
     }
     default:

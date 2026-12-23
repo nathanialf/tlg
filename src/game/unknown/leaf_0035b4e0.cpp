@@ -60,7 +60,7 @@ void Object016a8910::FUN_0035b4e0()
             FUN_00205720(reinterpret_cast<const Float4 &>(unknown120),
                          TextStyle00205810(0xcc000099, 1.0f), 4, "ESC");
             /* the result's slot above the argument's (0x35b5f5: `lea rdi, [rbp-0x40]`) */
-            Float4A forward = FUN_01343bb0(Float4A(0.0f, 0.0f, 1.0f, 0.0f), unknown140);
+            Float4A forward = FUN_01343bb0(Float4A(0.0f, 0.0f, 1.0f, 0.0f), unknown140.xyzw);
             debugDrawValue(forward.x);
             if (unknown24c > 0.0f) {
                 float upX = cos(1.57079637f);

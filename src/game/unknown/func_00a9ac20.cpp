@@ -63,13 +63,13 @@ void FUN_00a9a240(Object016b2c50 *locator, Object016b85e0 *target, Float4A *posi
                     skeleton.jointIndex(locator->parentBoneAssetName);
             if (index >= 0 && index < int(skeleton.model->joints.size())) {
                 const Object016b85e0 *joint = skeleton.model->joints.at(index);
-                *rotation = product(joint->unknown140, locator->offsetRot);
+                *rotation = product(joint->unknown140.xyzw, locator->offsetRot);
                 *position =
                     joint->unknown120 + Vector0077bac0(FUN_01343bb0(locator->offsetPos, *rotation));
                 return;
             }
         }
     }
-    *rotation = product(target->unknown140, locator->offsetRot);
+    *rotation = product(target->unknown140.xyzw, locator->offsetRot);
     *position = target->unknown120 + Vector0077bac0(FUN_01343bb0(locator->offsetPos, *rotation));
 }

@@ -35,7 +35,7 @@ Object016adb88::~Object016adb88() {}
  * the hit's address is read behind those ends and not beside the body's. */
 inline Float4A Object016adb88::putOnNode(Pose0077bac0 *pose)
 {
-    const Float4A &own = pose->rotationd0;
+    const Float4A &own = pose->rotationd0.xyzw;
     const Object016b85e0 *node = held100.get();
     const Float4A nodeRotation = rotationOf(node);
     const Vector4Loop place = positionOf(node);
@@ -43,7 +43,7 @@ inline Float4A Object016adb88::putOnNode(Pose0077bac0 *pose)
     const Float4A rotation = product(product(nodeRotation, left), unknownb0);
     const Float4A result = product(Float4A(-own.x, -own.y, -own.z, own.w), rotation);
     const float fraction = unknown84;
-    unknown68->rotation = result;
+    unknown68->rotation.xyzw = result;
     const s16 joint = pose->skeleton.jointIndex(namefc);
     const Entry00c14000 *transforms = pose->transforms;
     const Float4A &at = transforms[joint].transform.position;
@@ -68,7 +68,7 @@ void Object016adb88::slot7(Pose0077bac0 *pose)
     unknown70->hit.reset();
     unknown70->hit.found = 1;
     unknown70->hit.point = point;
-    unknown70->hit.unknown40 = rotationFront(held100.get()->unknown140);
+    unknown70->hit.unknown40 = rotationFront(held100.get()->unknown140.xyzw);
     unknown70->hit.object = held108.get();
     unknown70->hit.setKind();
 }

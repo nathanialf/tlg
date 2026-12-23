@@ -20,7 +20,7 @@ struct Record00d4cc90 { /* derived name */
     {
         entry.unknown34 = 0;
         entry.transform.position.set(0.0f, 0.0f, 0.0f, 1.0f);
-        entry.transform.rotation.set(0.0f, 0.0f, 0.0f, 1.0f);
+        entry.transform.rotation.xyzw.set(0.0f, 0.0f, 0.0f, 1.0f);
         entry.transform.scale.set(1.0f, 1.0f, 1.0f, 1.0f);
         entry.unknown30 = 7;
     }

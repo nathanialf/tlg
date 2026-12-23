@@ -16,7 +16,7 @@ void Object016acf08::slot7(Pose0077bac0 *)
     }
     if (unknown110.x != 0.0f || unknown110.y != 0.0f || unknown110.z != 0.0f ||
         unknown110.w != 1.0f) {
-        unknown68->rotation = unknown110;
+        unknown68->rotation.xyzw = unknown110;
         unknown110 = Float4A(0.0f, 0.0f, 0.0f, 1.0f);
     }
 }

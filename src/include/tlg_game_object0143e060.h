@@ -423,7 +423,7 @@ class Object016d60e8 /* derived name */
     void reset() /* derived name */
     {
         unknown30 = Float4A(VECTOR_W);
-        unknown20 = unknown30;
+        unknown20.xyzw = unknown30;
         unknown50 = Float4A(VECTOR_X);
         unknown60 = 0;
         unknown44 = 0;
@@ -439,13 +439,13 @@ class Object016d60e8 /* derived name */
 
     float scale[3]; /* +0x8 */
     u8 unknown14[0xc];
-    Float4A unknown20; /* +0x20 */
-    Float4A unknown30; /* +0x30 */
-    float period;      /* +0x40 */
-    int unknown44;     /* +0x44 */
-    Float4A unknown50; /* +0x50 */
-    int unknown60;     /* +0x60 */
-    float unknown64;   /* +0x64: -1.0 from the constructor */
+    Quaternion unknown20; /* +0x20 */
+    Float4A unknown30;    /* +0x30 */
+    float period;         /* +0x40 */
+    int unknown44;        /* +0x44 */
+    Float4A unknown50;    /* +0x50 */
+    int unknown60;        /* +0x60 */
+    float unknown64;      /* +0x64: -1.0 from the constructor */
 };
 
 /* derived names: what Whole016d5fb0 points to at +0x198, as FUN_01164b90
@@ -466,7 +466,7 @@ struct Context01164b90 { /* derived name */
     u8 unknown0[0x8];
     Owner01164b90 *owner; /* +0x8 */
     u8 unknown10[0x20];
-    Float4A rotation30; /* +0x30 */
+    Quaternion rotation30; /* +0x30 */
     u8 unknown40[0xc0];
     Float4A point100; /* +0x100 */
 };

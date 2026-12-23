@@ -30,15 +30,15 @@ struct Frame00f7d4f0 { /* derived name */
      * begins (the caller's `this` for an inlined member), which is what
      * lets its load fold into the sum (`mov edx, 0x140; add rdx, [rbx+0x40]`,
      * 0xf7d58c and 0xf7d5aa). */
-    void moveOnto(Float4A &point, const Vec4 &from, const Float4A &to, const Float4A &by) const
+    void moveOnto(Float4A &point, const Vec4 &from, const Float4A &to, const Quaternion &by) const
     {
-        Float4A turned;
+        Quaternion turned;
         FUN_013439c0(&turned, &by, &rotation);
         FUN_00f85810(point, reinterpret_cast<const Float4A &>(from), to.x, to.y, to.z);
     }
 
     u8 unknown0[0x140];
-    Float4A rotation; /* +0x140 */
+    Quaternion rotation; /* +0x140 */
 };
 
 /* derived names: the object as this function reads it: a frame at +0x40, a
@@ -47,7 +47,7 @@ struct Object00f7d4f0 { /* derived name */
     u8 unknown0[0x40];
     Frame00f7d4f0 *frame; /* +0x40 */
     u8 unknown48[0x48];
-    Float4A rotation; /* +0x90 */
+    Quaternion rotation; /* +0x90 */
     u8 unknowna0[0x228];
     Path00f7d4f0 *path; /* +0x2c8 */
 };

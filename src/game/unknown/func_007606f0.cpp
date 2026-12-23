@@ -81,7 +81,8 @@ float FUN_0075cee0(const Float4A &rotation, const Float4A &direction) /* derived
     const Vector4 &z = VECTOR_Z;
     Object0020d4b0 arc;
     FUN_00208b90(&arc, lane(z.v, 0), lane(z.v, 1), lane(z.v, 2), local.x, local.y, local.z);
-    const Float4A turn(arc.rotation.x, arc.rotation.y, arc.rotation.z, arc.rotation.w);
+    const Float4A turn(arc.rotation.xyzw.x, arc.rotation.xyzw.y, arc.rotation.xyzw.z,
+                       arc.rotation.xyzw.w);
     Float4A angles;
     FUN_0134ab60(&angles, &turn);
     return angles.y;

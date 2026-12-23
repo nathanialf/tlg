@@ -157,7 +157,7 @@ void Object016d5140::slot2()
     FadeTarget013d2490 *target = owner->target;
     for (int i = 0; i < target->count; ++i) {
         FadeEntry013d2490 &entry = entries.at(i);
-        entry.unknown50 = model->poses[target->unknown28[i]].transform.rotation;
+        entry.unknown50 = model->poses[target->unknown28[i]].transform.rotation.xyzw;
         makeWPositive(entry.unknown50);
         setLanes(entry.unknown60, VECTOR_W);
     }
@@ -289,7 +289,7 @@ JointFrame013eb0a0 Object016d4e10::slot2(const Subject01480e70 *subject)
     if (subject->target) {
         JointFrame013eb0a0 frame;
         frame.position = subject->target->position;
-        frame.rotation = node.get()->unknown140;
+        frame.rotation = node.get()->unknown140.xyzw;
         return frame;
     }
     return JointFrame013eb0a0::identity();
@@ -414,7 +414,7 @@ int Object016c08b8::slot2(const Segment00ff6070 *segment, void *, const JointFra
     if (!character || !character->ground.node)
         return 0;
     const Ground00ff6070 &ground = character->ground;
-    const Float4A normal = turnedCopy(ground.node->unknown140, ground.normal);
+    const Float4A normal = turnedCopy(ground.node->unknown140.xyzw, ground.normal);
     const float cosine = unit.x * normal.x + unit.y * normal.y + unit.z * normal.z;
     static const float D_5acf850 = cos(0.785398185f);
     return cosine >= D_5acf850;
@@ -548,9 +548,9 @@ void FUN_00feaab0(JointFrame013eb0a0 *frame, Object01257180 *self,
     *frame = JointFrame013eb0a0(Float4A(0.0f, 0.0f, 0.0f, 0.0f),
                                 reinterpret_cast<const Float4A &>(VECTOR_W));
     frame->position = placed(parent.position, parent.rotation, position.unaligned());
-    Float4A product;
-    FUN_013439c0(&product, &rotation.xyzw, &self->rotation1b0);
-    frame->rotation = product;
+    Quaternion product;
+    FUN_013439c0(&product, &rotation, &self->rotation1b0);
+    frame->rotation = product.xyzw;
 }
 
 /* derived names: three classes that place one joint of the lift each, the
@@ -676,7 +676,7 @@ int FUN_00ff5660(Object01260be0 *self, JointPose00fef530 *poses, Object016d5140 
     const int found = FUN_00fee420(self, &offset, fade, &point, joint, a, d);
     if (found == -1)
         return -1;
-    const Frame016c1128 frame(node->unknown120, node->unknown140);
+    const Frame016c1128 frame(node->unknown120, node->unknown140.xyzw);
     const Contact00ff5660 &contact = (*contacts)[found];
     self->contacts[joint].set(pointInto(frame, contact.from), pointInto(frame, contact.to),
                               directionInto(frame, contact.normal));
@@ -836,7 +836,7 @@ void Object00ff18f0::slot5(Object016d5140 *fade) /* derived name */
             const Float4A &position = node->unknown120;
             if (unknown90 != 2 && box.misses(*node, *state))
                 continue;
-            const Frame016c1128 place(position, node->unknown140);
+            const Frame016c1128 place(position, node->unknown140.xyzw);
             const Contact00ff5660 &edge = edges.at(k).contact;
             const Float4A &from = edge.from;
             const Float4A &to = edge.to;
@@ -887,7 +887,7 @@ void Object00ff18f0::slot5(Object016d5140 *fade) /* derived name */
             joints->joints[i].position = pointInto(held, world);
             const Entry013e9b40 &edge = edges.at(index);
             const Object016b85e0 *node = edge.node.get();
-            const Frame016c1128 place(node->unknown120, node->unknown140);
+            const Frame016c1128 place(node->unknown120, node->unknown140.xyzw);
             const Contact00ff5660 reached =
                 contactOutOf(place.unknown0, place.unknown10, edge.contact);
             Float4A rotation;
@@ -911,7 +911,7 @@ void Object00ff18f0::slot5(Object016d5140 *fade) /* derived name */
             joints->joints[i].rotation.xyzw =
                 product(product(Float4A(-held.unknown10.xyzw.x, -held.unknown10.xyzw.y,
                                         -held.unknown10.xyzw.z, held.unknown10.xyzw.w),
-                                turn.rotation),
+                                turn.rotation.xyzw),
                         pose.unknown10.xyzw);
             kept[i] = index;
         } else {

@@ -94,11 +94,11 @@ void Object016accb0::slot7(Pose0077bac0 *pose)
     switch (unknown68->unknown1c18) {
     case 39:
     case 40:
-        unknown68->rotation = rotation;
+        unknown68->rotation.xyzw = rotation;
         unknown68->position = point;
         break;
     case 41:
-        unknown68->rotation = VECTOR_W;
+        unknown68->rotation.xyzw = VECTOR_W;
         unknown68->position = point;
         break;
     }
@@ -111,7 +111,7 @@ void Object016accb0::slot7(Pose0077bac0 *pose)
  * object at +0x70 */
 void Object016accb0::slot19(Pose0077bac0 *pose)
 {
-    Float4A turn;
+    Quaternion turn;
     FUN_013439c0(&turn, &pose->rotationd0, &unknown68->rotation);
     Float4A point;
     if (const Held00773d80 *held = pose->unknown58) {
@@ -123,5 +123,5 @@ void Object016accb0::slot19(Pose0077bac0 *pose)
         point.z = lane(VECTOR_W.v, 2);
         point.w = lane(VECTOR_W.v, 3);
     }
-    unknown70->unknownd0 = FUN_01343bb0(point, turn);
+    unknown70->unknownd0 = FUN_01343bb0(point, turn.xyzw);
 }

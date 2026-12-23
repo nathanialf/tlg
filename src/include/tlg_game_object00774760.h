@@ -29,8 +29,8 @@ struct Start00774760 { /* derived name */
     u8 unknown38[0x20];
     Mode00785d40 *unknown58; /* +0x58 */
     u8 unknown60[0x70];
-    Float4A rotationd0; /* +0xd0: a rotation (FUN_00778370) */
-    Float4A unknowne0;  /* +0xe0: a point, copied by FUN_00799ae0 */
+    Quaternion rotationd0; /* +0xd0: a rotation (FUN_00778370) */
+    Float4A unknowne0;     /* +0xe0: a point, copied by FUN_00799ae0 */
     u8 unknownf0[0x10];
     Float4A unknown100; /* +0x100: a velocity, copied by FUN_0079cbe0 */
 };

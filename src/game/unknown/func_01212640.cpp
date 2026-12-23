@@ -66,7 +66,7 @@ void Object016d68e8::slot2()
     FadeTarget013d2490 *target = owner->target;
     for (int i = 0; i < target->count; ++i) {
         FadeEntry013d2490 &entry = entries.at(i);
-        entry.unknown50 = model->poses[target->unknown28[i]].transform.rotation;
+        entry.unknown50 = model->poses[target->unknown28[i]].transform.rotation.xyzw;
         makeWPositive(entry.unknown50);
         setLanes(entry.unknown60, VECTOR_W);
     }
@@ -316,9 +316,9 @@ void FUN_01201f40(Float4A *out, Object016d68e8 *fade, int side,
     frame.unknown0.y = y;
     frame.unknown0.z = z;
     frame.unknown0.w = skeleton.rootFrame.unknown0.w;
-    Float4A product;
-    FUN_013439c0(&product, &skeleton.rootFrame.unknown10.xyzw, &skeleton.model->unknown140);
-    frame.unknown10.xyzw = product;
+    Quaternion product;
+    FUN_013439c0(&product, &skeleton.rootFrame.unknown10, &skeleton.model->unknown140);
+    frame.unknown10.xyzw = product.xyzw;
     makeWPositive(frame.unknown10.xyzw);
     Float4A point(target->x - x, target->y - y, target->z - z, target->w);
     FUN_0135b050(&frame.unknown10, &point);

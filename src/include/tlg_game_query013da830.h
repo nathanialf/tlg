@@ -31,7 +31,7 @@ static inline JointFrame013eb0a0 queryFrame(const Result013685a0 &query, int mod
     case 1: {
         const Object016b85e0 *node = static_cast<const Object01343880 *>(query.object)->node;
         frame.position = node->unknown120;
-        frame.rotation = node->unknown140;
+        frame.rotation = node->unknown140.xyzw;
         break;
     }
     case 2: {

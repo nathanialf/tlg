@@ -27,7 +27,7 @@ void Object016c6a48::slot5()
         Object016b85e0 *node = component->node;
         if (node && component->unknown34) {
             node->FUN_00c59010();
-            component->unknown40 = node->unknown140;
+            component->unknown40 = node->unknown140.xyzw;
             component->unknown50 = node->unknown120;
             component->unknown60 = 1;
         } else {

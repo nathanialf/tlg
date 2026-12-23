@@ -26,7 +26,7 @@ Transforms00beee10 *FUN_00beee10(Owner05943280 *heap, int count, int flags)
                                                                        : allocateBlock(size, 16));
     block->count = count;
     makeOrigin(block->entries[0].transform.position);
-    makeOrigin(block->entries[0].transform.rotation);
+    makeOrigin(block->entries[0].transform.rotation.xyzw);
     makeOrigin(block->entries[0].transform.scale);
     block->entries[0].unknown30 = 0;
     block->entries[0].unknown34 = 0;
@@ -35,7 +35,7 @@ Transforms00beee10 *FUN_00beee10(Owner05943280 *heap, int count, int flags)
     for (u32 i = 0; i < count; ++i) {
         Entry00c14000 &entry = block->entries[i];
         entry.transform.position.set(0.0f, 0.0f, 0.0f, 1.0f);
-        entry.transform.rotation.set(0.0f, 0.0f, 0.0f, 1.0f);
+        entry.transform.rotation.xyzw.set(0.0f, 0.0f, 0.0f, 1.0f);
         entry.transform.scale.set(1.0f, 1.0f, 1.0f, 1.0f);
         entry.unknown30 = flags;
     }

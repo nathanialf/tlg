@@ -22,7 +22,8 @@ struct Hit00aba240 : Object016b9108 { /* derived name */
  * scene under the scene's reader count */
 static bool isBlocked(const Object016b85e0 *from, const Float4A &offset, const Object016b85e0 *to)
 {
-    const Float4A start = from->unknown120 + Vector0077bac0(FUN_01343bb0(offset, from->unknown140));
+    const Float4A start =
+        from->unknown120 + Vector0077bac0(FUN_01343bb0(offset, from->unknown140.xyzw));
     Object01345900 query;
     query.member10.rotation0 = start;
     query.member10.rotation10 = to->unknown120;

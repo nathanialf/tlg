@@ -43,7 +43,7 @@ void Object016addb8::slot5(Object016b85e0 *character, Object016b85e0 *, const Fl
     const Object016b85e0 *ragdollNode = node38.get();
     if (!sensor || !ragdollNode)
         return;
-    unknown50 = node38.get()->unknown140;
+    unknown50 = node38.get()->unknown140.xyzw;
     move(elapsed, offset);
     const Result013685a0 target = sensor->target(position);
     if (!target.found)
