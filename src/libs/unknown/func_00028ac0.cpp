@@ -362,6 +362,9 @@ static inline hkResult setHalfSphere(hkMassElement &element, const Vec4 &centerO
 // Left: the cylinder's third row and half are read from their slots in the base (0x290a7, 0x290d3), here
 // from registers, so the diagonal is made too early; the cylinder and the near half share a slot there
 // (rbp-0x310).
+// Round 2120X: no branch or loop of the base encloses the cylinder alone or the near half alone
+// (0x291a2 is a push's test, 0x29358 the sphere's mass test), and the slots stand in the order of
+// this function's own declarations, so no helper holds them.
 /* derived name: a capsule's mass properties at a mass (tlg_hk_reflect.h): a
  * cylinder and a half sphere at each end, each with its share of the mass by
  * its volume, summed by 0x298a0. */

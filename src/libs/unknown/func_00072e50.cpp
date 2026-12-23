@@ -24,6 +24,9 @@ hknpCapsuleShape::hknpCapsuleShape(hkFinishLoadedObjectFlag flag) : hknpConvexPo
 // latch's two steps, `add r9, 0x10` before `lea r8, [rdx + 0x50]` in the
 // base (docs/NOTES.md, Round 70A). Round 101A: unchanged, 62 of 64 (list-ilp's order of
 // the two induction steps, no new lead).
+// Round 2120X: 62 of 64 again; the steps already stand contact, sphere, count in the first machine
+// dump, where the base has sphere, contact, count; loop strength reduction leaves the phis count,
+// contact, sphere.
 void hknpCapsuleShape::unknownVirtual18(const SignedDistanceQuery &query,
                                         SignedDistanceContact *contactsOut) const
 {

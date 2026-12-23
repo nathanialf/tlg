@@ -216,15 +216,14 @@ class RefArray0134f620 : public Array01343a80<Ref00503fb0<Object016b9108>> /* de
         new (&data[index]) Ref00503fb0<Object016b9108>(value);
     }
 
-    /* inline as written: its unit has it in line before the null reference's
-     * path is taken apart (one insertion for both at 0xa10053; at its cost,
-     * 315, a member not marked is called, the threshold being 225). The
-     * reference is one to the slot's own class, as insertAt()'s: its copy is
-     * raised in line, and the caller tests its reference again on the null
-     * path alone (0xa101d0 to 0xa101f7), as 0x8bfe3e and 0xb73770 do
-     * (tlg_game_node.h's raiseInLine()) */
-    inline void insertOwned(unsigned index,
-                            const Ref00503fb0<Object016b9108> &value) /* derived name */
+    /* the same with push() called and the block grown through its owner. Not
+     * marked inline: its unit calls it (315 against 225) and the link takes
+     * it, as insertAt() in FUN_00b45600. "AddPivot" shows it (FUN_0112ac60):
+     * the caller's reference is read again behind the copy's raise on every
+     * way (0x112b247, 0x112b250). Not explained: FUN_00a092d0, not written,
+     * goes on with the pointer there (0xa101e7 to 0xa1020b), as in line in its
+     * unit */
+    void insertOwned(unsigned index, const Ref00503fb0<Object016b9108> &value) /* derived name */
     {
         const unsigned behind = count - index;
         if (!behind) {

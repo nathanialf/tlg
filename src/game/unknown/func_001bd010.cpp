@@ -1,6 +1,7 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_array01343a80.h"
 #include "tlg_game_block.h"
+#include "tlg_game_float2.h"
 #include "tlg_game_name.h"
 #include "tlg_game_object01388080.h"
 #include "tlg_game_object05945a38.h"
@@ -35,6 +36,14 @@ Name (*D_593a588)(const Name &name, int unknown);
 float D_16dd440[257];
 float D_16dd850[257];
 float D_16ddc60[1025];
+
+/* derived name: the sine and the cosine of a circle's 64 steps, first and
+ * last the same place. Inferred: the base asks for both at every step
+ * (0x1bd9fc, 0x1bda10) and holds no store of them, so nothing reads them in
+ * the whole program; the steps' counter is 64 bits wide (0x1bda15), so the
+ * values were still stored by an index behind the file's own first pass over
+ * its variables: a pair set by its assignment, not a plain float */
+static Float2 circle[64];
 
 /* the registered type of DebugGeometry (leaf_00204080.cpp) */
 extern Type00503fb0 *D_57c9b08; /* derived name */
@@ -99,12 +108,9 @@ inline void registerDebugGeometry() /* derived name */
  * (377 names of fields made in line, 126 calls of FUN_00c87e30, the last at
  * 0x1db843); it answers 1 (0x1db889). Its one argument goes to the manager.
  * Nothing calls it directly */
-// NONMATCHING: a draft from the head: 0x1bd010 to 0x1bd9cf, 2,495 bytes of 125,078; 476 of the base's 492
-// instructions there aligned (registers masked, round 2346E). Left there: the frame's size, the argument
-// kept in it (0x1bd02b) and what is spilled, all of the text behind that is not written, and addresses
-// the linker makes. Next: the 64 steps of 0x1bd9cf, 2 pi / 63 each: the sine and the cosine of each asked, no store
-// of them in the base. Their counter is 64 bits wide (0x1bda15), so tables were indexed by it: not file statics,
-// whose stores go before sinf() is in line, and its calls with them (round 2348E, compiled)
+// NONMATCHING: a draft from the head: 0x1bd010 to 0x1bda1e, 2,574 bytes of 125,078; 491 of the base's 507
+// instructions there aligned (registers masked, round 2350E). Left there: the frame's size, the argument kept in it
+// (0x1bd02b), what is spilled, and addresses the linker makes. Next: 0x1bda1e, an object of 0x18 bytes and 0x57c9b10
 int FUN_001bd010(void *argument) /* derived name */
 {
     /* read once for both words (0x1bd05a). They are untyped in its class:
@@ -125,5 +131,9 @@ int FUN_001bd010(void *argument) /* derived name */
 
     registerDebugGeometry();
     FUN_00c87e30(D_5938c40->functions, "DbgGeom_Command", FUN_00204e00, "");
+    for (int i = 0; i < 64; ++i) {
+        const float angle = i * (6.2831855f / 63.0f);
+        circle[i] = Float2(sin(angle), cos(angle));
+    }
     return 1;
 }

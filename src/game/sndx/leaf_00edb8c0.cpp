@@ -10,11 +10,9 @@
  * else as its kind says (a byte or a float replaced, a float added or
  * multiplied and kept in its range, a float added and wrapped); the marks
  * of what was taken are added to these, the group marks too (group 1's
- * change mark left out). */
-// NONMATCHING: 680 of 681 bytes' instructions, one class (round 1470S, 3 compiles): the base keeps
-// the clamp's store in its own block (kinds 2 and 3: `vmovss [rcx+r14], xmm4; jmp` to the latch),
-// this build shares one store with the wrap (kind 4) and jumps to it (665 bytes). Every other
-// instruction is the base's (the bit counter 64-bit unsigned, the group mask tested as `1ul <<`).
+ * change mark left out). The copy stands behind the merge: the clamp keeps
+ * a store of its own (0xedba9b) beside the wrap's (0xedbade), which the
+ * compiler joins when the wrap is the block ahead of the loop's step. */
 void FUN_00edb8c0(Parameters00edb7d0 *self, const Parameters00edb7d0 *other,
                   u32 groups) /* derived name */
 {
@@ -45,7 +43,25 @@ void FUN_00edb8c0(Parameters00edb7d0 *self, const Parameters00edb7d0 *other,
             const u8 *from = reinterpret_cast<const u8 *>(other) + info->offset;
             f32 *toValue = reinterpret_cast<f32 *>(to);
             const f32 *fromValue = reinterpret_cast<const f32 *>(from);
-            if (!(mine & 1)) {
+            if (mine & 1) {
+                switch (info->kind) {
+                case 0:
+                    *to = *from;
+                    break;
+                case 1:
+                    *toValue = *fromValue;
+                    break;
+                case 2:
+                    *toValue = clampValue(*toValue + *fromValue, info->min, info->max);
+                    break;
+                case 3:
+                    *toValue = clampValue(*toValue * *fromValue, info->min, info->max);
+                    break;
+                case 4:
+                    *toValue = wrapValue(*toValue + *fromValue);
+                    break;
+                }
+            } else {
                 switch (info->kind) {
                 case 0:
                     *to = *from;
@@ -57,24 +73,6 @@ void FUN_00edb8c0(Parameters00edb7d0 *self, const Parameters00edb7d0 *other,
                     *toValue = *fromValue;
                     break;
                 }
-                continue;
-            }
-            switch (info->kind) {
-            case 0:
-                *to = *from;
-                break;
-            case 1:
-                *toValue = *fromValue;
-                break;
-            case 2:
-                *toValue = clampValue(*toValue + *fromValue, info->min, info->max);
-                break;
-            case 3:
-                *toValue = clampValue(*toValue * *fromValue, info->min, info->max);
-                break;
-            case 4:
-                *toValue = wrapValue(*toValue + *fromValue);
-                break;
             }
         }
         self->changed[word] |= changed;

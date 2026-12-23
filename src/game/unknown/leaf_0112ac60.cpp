@@ -21,7 +21,8 @@ extern Type00503fb0 *D_5822428;
  * for a list's last), half way between the two; -1 for a failure.
  * INFERRED as a function of its own: its reader (-0x50), its object (-0x88) and its reference (-0x98)
  * share their slots with "CheckPivotSet"'s, and its failures meet ahead of the test of -1 (0x112ae78, 0x112bc24). The
- * object is read again for each list (0x112af03) and not after the new pivot is made (0x112afcd). The new pivot is made
+ * object has no local of its own: its settings are read behind the new pivot's making, where the link, which knows that
+ * FUN_00c8c290 does not keep the slot's address, takes the value read for the search (0x112af03). The new pivot is made
  * in the command itself, here and in "CheckPivotSet": its empty Name stands behind the object in the frame (-0x90,
  * -0x88), as a temporary of the same function does. */
 inline int Command016c1640::addPivot(lua_State *state)
@@ -40,8 +41,7 @@ inline int Command016c1640::addPivot(lua_State *state)
             RefArray0134f620<Object016cdd18> &list = set->references28[i];
             Object016cdd18 *beside = 0;
             for (unsigned j = 0; j < list.size(); ++j) {
-                const Object016cdd18 *pivot = static_cast<Object016cdd18 *>(object);
-                if (list.at(j)->name == pivot->name) {
+                if (list.at(j)->name == object->name) {
                     unsigned place = j;
                     unsigned neighbour = j - 1;
                     if (j + 1 != list.size()) {
@@ -51,7 +51,8 @@ inline int Command016c1640::addPivot(lua_State *state)
                     beside = list.at(neighbour);
                     Object016cdd18 *between = static_cast<Object016cdd18 *>(
                         FUN_00cbc5a0(D_5945a38, D_5822428, Name(), 0));
-                    between->param = pivot->param.lerp(beside->param, 0.5f);
+                    between->param =
+                        static_cast<Object016cdd18 *>(object)->param.lerp(beside->param, 0.5f);
                     list.insertOwned(place, Ref00503fb0<Object016b9108>(between));
                     result = 0;
                     break;
@@ -135,12 +136,9 @@ inline int Command016c1640::checkPivotSet(lua_State *state)
  * A member for the owner it reads: the class's destructor, right ahead of it (0x112a9b0), gives the script's name
  * "BirdHead_Command" back. The arguments are counted ahead of the test of the command, as FUN_00618dc0's (row) are: the
  * command, null where there is no instance, is tested again after its null has been kept (0x112ace6 to 0x112acf7). */
-// NONMATCHING: 4,285 bytes of 4,208, 882 of 943 instructions aligned, the frame's slots the base's. The head,
-// "DeletePivot" and the rest of "CheckPivotSet" stand; open: "AddPivot" from 0x112af00 to 0x112b2e6 and the registers
-// of the interpolation in "CheckPivotSet" (from 0x112b98c). In "AddPivot" the pivot's settings are read behind the
-// defaults' store (0x112b01c) and the reference again behind the insertion (0x112b250). Measured on this function's IR:
-// both follow where the link cannot tell the pivot's and the set's address from a local's. The base makes both with
-// plain loads (0x112af03, 0x112aee0); which text keeps them from the link is not found.
+// NONMATCHING: 4,189 bytes of 4,208 beside the text of FUN_00c8c290, 907 of 943 instructions aligned, the frame's slots the base's. The head, "DeletePivot", the
+// search, the making and the insertion in "AddPivot" stand; open: the order of the interpolation's arithmetic in "AddPivot"
+// (0x112afc5 to 0x112b126) and the interpolation in "CheckPivotSet" (0x112b96d to 0x112bad5).
 int Command016c1640::FUN_0112ac60(lua_State *state)
 {
     int result = -1; /* the values a command has pushed, -1 for a failure */

@@ -39,32 +39,87 @@ static inline float pathLength(const Array01343a80<FieldVector> &points)
     return length;
 }
 
+/* derived name: an array emptied, with room for `size` elements: the room it
+ * has is read ahead of the emptying (0x29d654, the count cleared at 0x29d65b,
+ * the test at 0x29d671), as in the seven arrays FUN_0029e940 empties the same
+ * way (0x29ed53, 0x29edf0 and on to 0x29f0ec) */
+template <class T> static inline void emptyWithRoom(Array01343a80<T> &array, unsigned size)
+{
+    const unsigned room = array.reserved();
+    array.removeAll();
+    if (room < size)
+        array.reserve(size);
+}
+
+/* derived name: the point `along` lies on, walked by the points' lengths from
+ * `point` ahead (along above 0) or behind it (below 0), `offset` set as
+ * Object016ab1d8::pointAtLength() sets it. The sum is handed in, as
+ * FUN_00521a80, FUN_0051afa0 and FUN_00517520 hand it to theirs: the address
+ * of +0x278 is made beside +0x270's (0x29d6e9, 0x29d6f1), ahead of the test
+ * of the point (0x29d76c, 0x29d8e6) */
+static inline PathPoint0051b980 *pointAlong(const Object016ab1d8 *path, PathPoint0051b980 *point,
+                                            float along, float &offset)
+{
+    offset = 0.0f;
+    if (!point)
+        return 0;
+    if (along == 0.0f)
+        return point;
+    if (along > 0.0f) {
+        for (; point; point = static_cast<PathPoint0051b980 *>(point->next0)) {
+            if (!(along > point->length10)) {
+                offset = along;
+                return point;
+            }
+            along -= point->length10;
+        }
+        offset = along + path->tail288->length10;
+        return 0;
+    }
+    along = -along;
+    for (point = static_cast<PathPoint0051b980 *>(point->previous8); point;
+         point = static_cast<PathPoint0051b980 *>(point->previous8)) {
+        if (!(along > point->length10)) {
+            offset = point->length10 - along;
+            return point;
+        }
+        along -= point->length10;
+    }
+    offset = along;
+    return 0;
+}
+
+/* derived name: the path's point at a distance from its current one: the sum
+ * made first, then the point read (the address of +0x278 at 0x29d6e9, +0x270's
+ * at 0x29d6f1), the sign asked after the walk (0x29d78b, 0x29d91f) */
+static inline PathPoint0051b980 pointAt(Object016ab1d8 *path, float distance)
+{
+    float offset;
+    const float along = distance + path->unknown278;
+    PathPoint0051b980 *point = pointAlong(path, path->unknown270, along, offset);
+    return FUN_0051e210(path, point, offset, distance >= 0.0f);
+}
+
 /* FUN_0029d610: the points of a path at every floorHeightInterval up to
  * maxDistance or the path's FrontLen, the shorter one, and the point there;
  * nothing for a path no longer than one interval. No points are kept when
  * they are fewer than two or their length is not a number, else bit 0 of
- * the flags is set. The sign of the distance is taken ahead of the walk, as
- * the row FUN_00ab8a10 takes it (0xab8b0b: the distance read before the
- * path's +0x270) */
-// NONMATCHING: 292/309 aligned, 1415 bytes vs 1399 (round 2356C): every block and call is the base's;
-// the base forms the path's +0x278 and +0x270 ahead of the loop (0x29d6e9, 0x29d6f1) and reads through
-// them at each walk (0x29d760, 0x29d8d9), the build folds both addresses into the reads
+ * the flags is set */
 void Object016a7be0::samplePath(Object016ab1d8 *path)
 {
     if (floorHeightInterval >= path->FrontLen)
         return;
-    pathPoints.removeAll();
-    pathPoints.reserve(unsigned(maxDistance / floorHeightInterval) + 1);
+    emptyWithRoom(pathPoints, unsigned(maxDistance / floorHeightInterval) + 1);
     const float length = maxDistance < path->FrontLen ? maxDistance : path->FrontLen;
-    float offset;
-    for (float along = 0.0f; along < length; along += floorHeightInterval) {
-        const bool ahead = along >= 0.0f;
-        PathPoint0051b980 *point = path->pointAtLength(along, offset);
-        pathPoints.push(FUN_0051e210(path, point, offset, ahead).position());
+    float along = 0.0f;
+    while (along < length) {
+        /* a value of its own, the last one below a temporary: each has its
+         * place in the frame (0x29d793, 0x29d915) */
+        const PathPoint0051b980 pose = pointAt(path, along);
+        pathPoints.push(pose.position());
+        along += floorHeightInterval;
     }
-    const bool ahead = length >= 0.0f;
-    PathPoint0051b980 *point = path->pointAtLength(length, offset);
-    pathPoints.push(FUN_0051e210(path, point, offset, ahead).position());
+    pathPoints.push(pointAt(path, length).position());
     if (pathPoints.size() < 2 || isNaN(pathLength(pathPoints)))
         pathPoints.removeAll();
     else

@@ -73,6 +73,9 @@ static inline Vec4 signsOf(const Vec4 &mask)
 // of the YW mask's chain has one user when InstCombine first runs, so it sinks
 // the whole chain into the inverting block (InstructionCombining.cpp:2362); the
 // lead is a text whose YW blend has a second user there.
+// Round 2118X: the base reads that blend once after it is made (the shift at
+// 0x17c51; the function's two slots hold the minors), so its bytes show no
+// second user in the inverting block.
 
 /* derived name: the 4x4 matrix m inverted into out by cofactors, a failure
  * (out untouched) when the determinant's magnitude is below the tolerance's
