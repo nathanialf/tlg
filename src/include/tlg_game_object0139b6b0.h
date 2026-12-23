@@ -98,10 +98,14 @@ struct Entry013e9a00 /* derived name */
 typedef Array05943280<Entry013e9a00> Object013e9a00; /* derived name */
 
 /* 96 bytes, the reference at +0x58 (0x1347230: `lea rcx, [rcx+rcx*2]; shl
- * rcx, 5; mov r15, [rax+rcx+0x58]`) */
+ * rcx, 5; mov r15, [rax+rcx+0x58]`): a face of three or four points, taken
+ * by FUN_010532f0 as one triangle or two (0x1053720 to 0x1053a40) */
 struct Entry01347230 /* derived name */
 {
-    u8 unknown0[0x58];
+    Float4Data points[4]; /* +0x0 (derived name) */
+    int unknown40;        /* +0x40: not 0: four points (0x1053a12) */
+    u8 unknown44[0xc];
+    u32 flags; /* +0x50 (derived name): 0x200000: not taken (0x1053810) */
     Ref00503fb0<Object016b9108> unknown58; /* +0x58 */
 };
 

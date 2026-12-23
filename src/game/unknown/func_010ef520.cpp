@@ -386,19 +386,11 @@ inline Object016d59e0::Object016d59e0()
  * the members built in member order, then the flags, the Name from a string
  * and the pointers after it (Object016c1280's constructor,
  * func_0108cf60.cpp, with this class's members) */
-// NONMATCHING: every member from +0x194 to the end written in the base's
-// order (round 992C): 6912 bytes for 6704 in a probe module (with
-// leaf_00c1b7f0.cpp and leaf_0139e0d0.cpp), every call the base's but two.
-// Residual: (a) FrameSet010ef520's constructor (FUN_0140d2b0) inlined at
-// +0x5670 and +0x56d0, two calls in the base; (b) store widths: the float
-// pairs at +0x58c, +0x1a90 and +0x54f0 one 64-bit store here, two in the
-// base, and the two shorts at +0x594 two stores here, one in the base; (c)
-// the base reads VECTOR_Y once for +0x3a0 and the turn's last three
-// arguments and keeps it across the arrays' thread reads, here they are
-// read again; (d) array110's clear() keeps its capacity test here,
-// the base stores the count only; then the registers.
-// Round 1902C (Float4A's subscript constructor, Frame016c1128's _mm_store_ps): single-unit
-// 6234 bytes, 10/1133 (the probe module not re-measured).
+// NONMATCHING: 6490 bytes for 6704 in a mini of 101 units (round 2394B). Left: (a) VECTOR_Y
+// read a second time between the stores of +0x300 and +0x310 (0x10d9a4b) and kept over the
+// three arrays to +0x3a0 and to the turn's last three arguments (0x10d9c4a), here read again,
+// the frame 0x68 for 0x78 with it; (b) the array's clear from 0x10d9c46; (c) the shorts at
+// +0x594 one dword store (0x10da021), here two; (d) three registers from 0x10da094, behind (a).
 Object016c1520::Object016c1520(const Name &name)
     : Object00c1b7f0(name), unknown194(), unknown1ac(0), rate1b0(0), rate1b4(0), unknown1c0(),
       unknown1d4(0), unknown1d8(-1), unknown1dc(-1), unknown1e0(0.2f), unknown1e4(0.24f),

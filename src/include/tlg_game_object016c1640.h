@@ -392,16 +392,18 @@ struct Follow0112db81 {
     float fric;   /* +0x10 */
     float maxVel; /* +0x14: under 0 for no limit */
 
-    void step(float time)
+    /* its value handed back: the way out for no time loads it for that alone (0x112dbae, 0x112dc74) */
+    float step(float time)
     {
         if (time < 1e-10f)
-            return;
+            return value;
         const float moved = value - last;
         float move = ((target - value - moved) / time * (time * time * amp) + moved) * fric;
         last = value;
         if (maxVel >= 0.0f)
             move = copySign00fdae80(std::min(fabsf(move), maxVel * time), move);
         value += move;
+        return value;
     }
 
     /* at rest at 0 (0x112dd2d to 0x112dd4e: both in this order) */
@@ -468,10 +470,15 @@ class Command016c1640 /* derived name */
     float timeStep; /* +0x13e0 (0x112bd13) */
     float rate;     /* +0x13e4: 1 / timeStep (0x112bd1f) */
     u8 unknown13e8[0x18];
-    Float4A point1400; /* +0x1400: the head's place, drawn to +0xe60 (0x112e012) */
-    u8 unknown1410[0x50];
+    Float4A point1400;    /* +0x1400: the head's place, drawn to +0xe60 (0x112e012) */
+    Float4A rotation1410; /* +0x1410: the head's rotation, turned by its ratio (0x112e711) */
+    u8 unknown1420[0x40];
     Frame016c1128 frame1460; /* +0x1460 (0x112d7da, 0x112d7eb) */
-    u8 unknown1480[0x38];
+    u8 unknown1480[0x10];
+    Float4A rotation1490; /* +0x1490: half the turn of the last step (0x112e722) */
+    Float4A
+        rotation14a0; /* +0x14a0: the rotation of the head's place at the last step (0x112e72c) */
+    u8 unknown14b0[0x8];
     Array05943280<int> array14b8; /* +0x14b8: elements not traced */
     Array05943280<int> array14d0; /* +0x14d0: elements not traced */
     u8 unknown14e8[0x18];

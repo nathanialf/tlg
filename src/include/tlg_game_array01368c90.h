@@ -5,8 +5,10 @@
 #define TLG_GAME_ARRAY01368C90_H
 
 #include "tlg_game_array.h"
+#include "tlg_game_array01343a80.h"
 #include "tlg_game_block.h"
 #include "tlg_game_name.h"
+#include "tlg_game_node.h"
 #include "tlg_math.h"
 #include "tlg_types.h"
 
@@ -54,6 +56,49 @@ struct Cell0021f190 /* derived name */
     Array05943280<u32> ids; /* +0x0 */
 };
 
+/* derived names: the vector of a triangle: four floats, 16 bytes aligned,
+ * copied through one register by its own constructor (a `vmovaps` load and
+ * store each in FUN_01063ac0, 0x1063b5c to 0x1063b8c, where Float4A's copy
+ * by lanes is four of each, 0xa6713c to 0xa6715a) and assigned as plain
+ * data, 16 bytes at once (0x105382c to 0x1053862, 0x1053b90 to 0x1053bd3) */
+struct alignas(16) Vector01063ac0 { /* derived name */
+    float x;
+    float y;
+    float z;
+    float w;
+
+    Vector01063ac0() {}
+
+    /* a face's point, lane by lane (0x1053790 to 0x1053805) */
+    explicit Vector01063ac0(const Float4Data &o) : x(o.x), y(o.y), z(o.z), w(o.w) {}
+
+    Vector01063ac0(float x_, float y_, float z_, float w_) : x(x_), y(y_), z(z_), w(w_) {}
+
+    Vector01063ac0(const Vector01063ac0 &o)
+    {
+        _mm_store_ps(&x, _mm_load_ps(&o.x));
+    }
+};
+
+/* derived names: one triangle a query found (FUN_0021e410, FUN_0021e920 and
+ * FUN_013398d0 extend an array of them, FUN_00220c10): its corners and its
+ * plane as FUN_0021e410 stores them (0x21e87b to 0x21e8ac), the object it
+ * belongs to and two values of it; the rest is not traced */
+struct Record00220c10 { /* derived name */
+
+    Record00220c10() : unknown40(0), unknown48(), unknown5c(-1), unknown60(0xffffffffu) {}
+
+    Vector01063ac0 corners[3]; /* +0x0 */
+    Vector01063ac0 plane;      /* +0x30 */
+    void *unknown40;           /* +0x40: an element of the query's object's +0x28 (0x21e8b2) */
+    int unknown48[5];          /* +0x48 */
+    int unknown5c;             /* +0x5c: -1 (0x21e8cd) */
+    /* +0x60: made by one 64-bit store (0x220ce2) and filled as two ints
+     * (0x21e8d5, 0x21e8d9): an index of the triangle's below, a mask made
+     * from the filter records above */
+    u64 unknown60;
+};
+
 /* derived names: a member whose destructor is out of line (0x21e350, its
  * row named for it, D15; six callers; leaf_0021e350.cpp): it empties
  * itself (FUN_0021f190), then empties its array at +0x8 and gives the block
@@ -62,7 +107,29 @@ struct Cell0021f190 /* derived name */
 class Object0021e350 /* derived name */
 {
   public:
+    /* in line at 0x1053a75 to 0x1053b2b and 0xf48a60 to 0xf48aba: no heap, no
+     * results, an empty box, no cells; the results' heap asked for again */
+    Object0021e350()
+        : heap0(0), cells(0), low(1e9f, 1e9f, 1e9f, 1.0f), high(-1e9f, -1e9f, -1e9f, 1.0f)
+    {
+        results.useThreadHeap();
+        size[0] = 0;
+        size[1] = 0;
+        size[2] = 0;
+    }
+
     ~Object0021e350();
+
+    /* the object's triangles gathered into the results, each with a mask
+     * from the records that name its object and its value (0x21e690 to
+     * 0x21e861); the last argument is 0 at 0x1053b47, a pointer at 0x20c8c2 */
+    void FUN_0021e410(const Counted00c14bc0 *object, const Array01343a80<Record01368c90> *records,
+                      const void *unknown); /* derived name */
+
+    const Array01343a80<Record00220c10> &found() const /* derived name */
+    {
+        return results;
+    }
 
     /* derived name: the grid emptied (leaf_0021f190.cpp): each cell
      * destroyed and its block given back, then the grid's; with a heap at
@@ -72,12 +139,12 @@ class Object0021e350 /* derived name */
 
   private:
     void *heap0; /* +0x0: the cells' heap, when they come from one (tested only) */
-    /* +0x8: elements of 16 bytes aligned to 16 (the reallocation's
-     * alignment, `mov ecx, 0x10` at 0x21e395); not traced */
-    Array05943280<Float4A> unknown8;
-    Cell0021f190 **cells; /* +0x20: size[0] * size[1] * size[2] of them */
-    u8 unknown28[0x28];
-    u32 size[3]; /* +0x50: the cells along x, y and z */
+    Array01343a80<Record00220c10> results; /* +0x8 (FUN_00220c10 on it, 0x21e445) */
+    Cell0021f190 **cells;                  /* +0x20: size[0] * size[1] * size[2] of them */
+    u8 unknown28[0x8];
+    Float4A low;  /* +0x30 (derived name) */
+    Float4A high; /* +0x40 (derived name) */
+    u32 size[3];  /* +0x50: the cells along x, y and z */
     u8 unknown5c[0x4];
 };
 

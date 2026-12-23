@@ -4,5 +4,5 @@
 Object0021e350::~Object0021e350()
 {
     FUN_0021f190();
-    unknown8.clear();
+    results.clear();
 }

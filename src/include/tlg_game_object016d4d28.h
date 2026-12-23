@@ -456,8 +456,10 @@ class Object016d57d0 : public Object016d56e8 /* derived name */
   public:
     Object016d57d0()
         : Object016d56e8(26), unknowna0(), unknown114(0), unknown130(0), unknown150(25),
-          unknown154(0), unknown158(0), axis180(0.0f, 0.0f, 0.0f, 0.0f)
+          unknown154(0), unknown158(0)
     {
+        /* one vector store ahead of the first resize's (0x1079e4b, 0x1079e53) */
+        _mm_store_ps(&axis180.x, _mm_setzero_ps());
         /* the block given back through the owner its header names (resizeOwned): 0x1079e8f, 0x1079f1a */
         values118.resizeOwned(26);
         weights138.resizeOwned(26);

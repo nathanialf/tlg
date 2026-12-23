@@ -89,6 +89,72 @@ struct BuildJob00196720 /* derived name */
     int nodeIndex;
 };
 
+/* A job's run of the indices split at the centre of the longest axis of its
+ * centres' box (in half when that axis is shorter than 2), the two halves'
+ * centres' boxes grown as they are sorted; where the second half starts made
+ * back. A function of its own, inlined into the one place that calls it: its
+ * four arrays of three words (-0x3c, -0x48, -0x54, -0x60) stand ahead of the
+ * caller's job arrays in the frame, where an inlined function's locals go.
+ * derived name. */
+static inline int splitJob(const BuildJob00196720 &job, const hkAabb16 *aabbs, int *indices,
+                           hkAabb16 &centresA, hkAabb16 &centresB)
+{
+    u32 centre2[3];
+    getCentre2(job.centres, centre2);
+    u32 extent[3];
+    for (int i = 0; i < 3; i++) {
+        extent[i] = job.centres.max[i] - job.centres.min[i];
+    }
+    int axis = extent[0] < extent[1] ? 1 : 0;
+    if (extent[axis] < extent[2]) {
+        axis = 2;
+    }
+    if (extent[axis] >= 2) {
+        const u32 split = centre2[axis];
+        centresA.setEmpty();
+        centresB.setEmpty();
+        int i = job.start;
+        int j = job.start + job.count - 1;
+        while (true) {
+            u32 centreI[3];
+            while (true) {
+                getCentre2(aabbs[indices[i]], centreI);
+                if (centreI[axis] > split) {
+                    break;
+                }
+                includeCentre(centresA, centreI);
+                i++;
+            }
+            u32 centreJ[3];
+            while (true) {
+                getCentre2(aabbs[indices[j]], centreJ);
+                if (centreJ[axis] <= split) {
+                    break;
+                }
+                includeCentre(centresB, centreJ);
+                j--;
+            }
+            if (i >= j) {
+                break;
+            }
+            const int index = indices[i];
+            indices[i] = indices[j];
+            indices[j] = index;
+            includeCentre(centresA, centreJ);
+            includeCentre(centresB, centreI);
+            i++;
+            j--;
+            if (i > j) {
+                break;
+            }
+        }
+        return i;
+    }
+    centresA = job.centres;
+    centresB = job.centres;
+    return job.start + (job.count >> 1);
+}
+
 /* The subtree under a node built over the boxes the indices name, from a
  * stack of jobs: a job of fewer boxes than a leaf holds kept for the end,
  * else its indices split at the centre of the longest axis of its centres'
@@ -97,113 +163,63 @@ struct BuildJob00196720 /* derived name */
  * job made one leaf, its boxes copied into a new bucket with their bodies'
  * keys, the node's box their union, two empty boxes past the last and the
  * boxes sorted. The number of leaves made back. */
-// NONMATCHING: draft (round 96A), 3822 bytes as the base, 10 of 809 by match_check: the
-// base's first pass enters the job loop with the index known (no empty test; the first job's
-// stores rbp-relative and the size not reloaded) and holds the centre and extent arrays and the
-// two leaf-job arrays 0x40 bytes deeper in a larger frame; the partition's order not yet walked.
+// NONMATCHING: within 100 bytes of 3822: the registers and frame slots of the split's two boxes differ
+// (0x1969ec to 0x196ed9), and with them those the leaves' loop starts from (0x19735d on).
 int BroadPhaseTree00142a40::FUN_00196720(int nodeIndex, const hkAabb16 &centres,
                                          const hkAabb16 *aabbs, const u32 *bodyIndices,
                                          int *indices, int numIndices)
 {
-    hkInplaceArray<BuildJob00196720, 64> leafJobs;
-    hkInplaceArray<BuildJob00196720, 64> jobs;
-    BuildJob00196720 &first = jobs.expandOne();
-    first.centres = centres;
-    first.start = 0;
-    first.count = numIndices;
-    first.nodeIndex = nodeIndex;
-    while (jobs.getSize()) {
-        const BuildJob00196720 job = jobs[jobs.getSize() - 1];
-        jobs.popBack();
-        if (job.count < maxLeafEntries) {
-            leafJobs.pushBack(job);
-            continue;
-        }
-        u32 centre2[3];
-        u32 extent[3];
-        for (int i = 0; i < 3; i++) {
-            centre2[i] = (job.centres.min[i] >> 1) + (job.centres.max[i] >> 1);
-            extent[i] = job.centres.max[i] - job.centres.min[i];
-        }
-        int axis = extent[0] < extent[1] ? 1 : 0;
-        if (extent[axis] < extent[2]) {
-            axis = 2;
-        }
-        hkAabb16 centresA;
-        hkAabb16 centresB;
-        int mid;
-        if (extent[axis] < 2) {
-            centresA = job.centres;
-            centresB = job.centres;
-            mid = job.start + job.count / 2;
-        } else {
-            const u32 split = centre2[axis];
-            centresA.setEmpty();
-            centresB.setEmpty();
-            int i = job.start;
-            int j = job.start + job.count - 1;
-            while (true) {
-                u32 centreI[3];
-                getCentre2(aabbs[indices[i]], centreI);
-                while (centreI[axis] <= split) {
-                    includeCentre(centresA, centreI);
-                    i++;
-                    getCentre2(aabbs[indices[i]], centreI);
-                }
-                u32 centreJ[3];
-                getCentre2(aabbs[indices[j]], centreJ);
-                while (centreJ[axis] > split) {
-                    includeCentre(centresB, centreJ);
-                    j--;
-                    getCentre2(aabbs[indices[j]], centreJ);
-                }
-                if (i >= j) {
-                    break;
-                }
-                const int index = indices[i];
-                indices[i] = indices[j];
-                indices[j] = index;
-                includeCentre(centresA, centreJ);
-                includeCentre(centresB, centreI);
-                i++;
-                j--;
-                if (i > j) {
-                    break;
-                }
+    hkInplaceArrayAligned16<BuildJob00196720, 64> leafJobs;
+    { // the jobs' storage is given back before the leaves are made (0x197333)
+        hkInplaceArrayAligned16<BuildJob00196720, 64> jobs;
+        BuildJob00196720 &first = *jobs.expandByUnchecked(1);
+        first.start = 0;
+        first.count = numIndices;
+        first.centres = centres;
+        first.nodeIndex = nodeIndex;
+        do {
+            const BuildJob00196720 job = jobs[jobs.getSize() - 1];
+            jobs.popBack();
+            if (job.count < maxLeafEntries) {
+                leafJobs.pushBack(job);
+                continue;
             }
-            mid = i;
-        }
-        int indexA;
-        nodes.FUN_00196630(&indexA);
-        nodes.elements[job.nodeIndex].children[0] = indexA;
-        int indexB;
-        nodes.FUN_00196630(&indexB);
-        nodes.elements[job.nodeIndex].children[1] = indexB;
-        const int countA = mid - job.start;
-        const int countB = job.count - countA;
+            hkAabb16 centresA;
+            hkAabb16 centresB;
+            const int mid = splitJob(job, aabbs, indices, centresA, centresB);
+            int indexA;
+            nodes.FUN_00196630(&indexA);
+            nodes.elements[job.nodeIndex].children[0] = indexA;
+            int indexB;
+            nodes.FUN_00196630(&indexB);
+            nodes.elements[job.nodeIndex].children[1] = indexB;
+            const int countA = mid - job.start;
+            const int countB = job.count - countA;
 
-        BuildJob00196720 jobB;
-        jobB.centres = centresB;
-        jobB.start = mid;
-        jobB.count = countB;
-        jobB.nodeIndex = indexB;
-        if (countB < maxLeafEntries) {
-            leafJobs.pushBack(jobB);
-        } else {
-            jobs.pushBack(jobB);
-        }
-        BuildJob00196720 jobA;
-        jobA.centres = centresA;
-        jobA.start = job.start;
-        jobA.count = countA;
-        jobA.nodeIndex = indexA;
-        if (countA < maxLeafEntries) {
-            leafJobs.pushBack(jobA);
-        } else {
-            jobs.pushBack(jobA);
-        }
+            BuildJob00196720 jobB;
+            jobB.centres = centresB;
+            jobB.start = mid;
+            jobB.count = countB;
+            jobB.nodeIndex = indexB;
+            if (countB < maxLeafEntries) {
+                leafJobs.pushBack(jobB);
+            } else {
+                jobs.pushBack(jobB);
+            }
+            BuildJob00196720 jobA;
+            jobA.centres = centresA;
+            jobA.start = job.start;
+            jobA.count = countA;
+            jobA.nodeIndex = indexA;
+            if (countA < maxLeafEntries) {
+                leafJobs.pushBack(jobA);
+            } else {
+                jobs.pushBack(jobA);
+            }
+        } while (jobs.getSize());
     }
 
+    const int numLeafJobs = leafJobs.getSize();
     for (int i = 0; i < leafJobs.getSize(); i++) {
         const BuildJob00196720 &job = leafJobs[i];
         numLeaves++;
@@ -213,12 +229,14 @@ int BroadPhaseTree00142a40::FUN_00196720(int nodeIndex, const hkAabb16 &centres,
         node.children[0] = bucketIndex;
         Bucket &bucket = buckets[bucketIndex];
         bucket.numEntries = job.count;
+        const int *const jobIndices = indices + job.start;
         for (int j = 0; j < bucket.numEntries; j++) {
-            const int index = indices[job.start + j];
+            const int index = jobIndices[j];
             hkAabb16 &entry = bucket.entries[j];
             entry = aabbs[index];
-            entry.key = u16(bodyIndices[index]);
-            entry.key1 = u16(bodyIndices[index] >> 16);
+            const u32 bodyIndex = bodyIndices[index];
+            entry.key = u16(bodyIndex);
+            entry.key1 = u16(bodyIndex >> 16);
         }
         FUN_00185460(&nodes.elements[job.nodeIndex].aabb, bucket.entries, bucket.numEntries);
         for (int j = 0; j < 2; j++) {
@@ -229,7 +247,7 @@ int BroadPhaseTree00142a40::FUN_00196720(int nodeIndex, const hkAabb16 &centres,
         }
         hkAlgorithm::quickSort(bucket.entries, bucket.numEntries, hkAlgorithm::less<hkAabb16>());
     }
-    return leafJobs.getSize();
+    return numLeafJobs;
 }
 
 inline void ElementPool00198a20::growTo(u32 numElements)

@@ -1,7 +1,13 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_array.h"
+#include "tlg_game_array01343a80.h"
+#include "tlg_game_axis01353470.h"
+#include "tlg_game_axisangle.h"
+#include "tlg_game_blend013d43c0.h"
+#include "tlg_game_box00ff2bf0.h"
 #include "tlg_game_chain010efa90.h"
 #include "tlg_game_collection00214e10.h"
+#include "tlg_game_element01063ac0.h"
 #include "tlg_game_fade013d2490.h"
 #include "tlg_game_object016d5570.h"
 #include "tlg_game_object016d5528.h"
@@ -12,6 +18,7 @@
 #include "tlg_game_object013f7390.h"
 #include "tlg_game_object016c0f78.h"
 #include "tlg_game_owner00f707b0.h"
+#include "tlg_game_reach013df660.h"
 #include "tlg_game_rotation.h"
 #include "tlg_game_vector.h"
 
@@ -381,14 +388,160 @@ void Object01052d30::FUN_01053020()
     model->owned->unknown1604 = 0.0f;
 }
 
+/* derived names: the triangle `j` of the fan a record's face is, unless the face
+ * is not to be met. The base has the corners of the three functions below in one
+ * slot of its frame (rsp+0x4a0 at 0x1053794, 0x1053e9c, 0x1054e03): the inliner joins
+ * the arrays of one type of different inlined functions. The face's points stand
+ * in the triangle in reverse (0x105382c to 0x1053862), its object read before
+ * them (0x1053824). The plane is the one through the corners, its normal zero for
+ * a triangle with no area (the square of its length against 1e-5f * 1e-5f,
+ * 0x14dc7bc) */
+static inline void appendFace(Array01343a80<Element01063ac0> &triangles,
+                              const Record01052d30 &record, int i, int j)
+{
+    const Entry01347230 &face = record.entries8.at(i);
+    const Vector01063ac0 corners[3] = {Vector01063ac0(face.points[j + 2]),
+                                       Vector01063ac0(face.points[j + 1]),
+                                       Vector01063ac0(face.points[0])};
+    if (record.entries8.at(i).flags & 0x200000)
+        return;
+    Object016b9108 *const object = record.entries8.at(i).unknown58.get();
+    Element01063ac0 triangle;
+    for (int k = 0; k < 3; ++k)
+        triangle.corners[k] = corners[2 - k];
+    const float abx = triangle.corners[1].x - triangle.corners[0].x;
+    const float aby = triangle.corners[1].y - triangle.corners[0].y;
+    const float abz = triangle.corners[1].z - triangle.corners[0].z;
+    const float acx = triangle.corners[2].x - triangle.corners[0].x;
+    const float acy = triangle.corners[2].y - triangle.corners[0].y;
+    const float acz = triangle.corners[2].z - triangle.corners[0].z;
+    Vector01063ac0 &plane = triangle.plane;
+    plane.x = aby * acz - abz * acy;
+    plane.y = abz * acx - abx * acz;
+    plane.z = abx * acy - aby * acx;
+    plane.w = 0.0f;
+    const float lengthSquared = plane.x * plane.x + plane.y * plane.y + plane.z * plane.z;
+    const float scale = lengthSquared - 1e-5f * 1e-5f > 0.0f ? 1.0f / sqrtf(lengthSquared) : 0.0f;
+    plane.x *= scale;
+    plane.y *= scale;
+    plane.z *= scale;
+    plane.w = -(plane.x * triangle.corners[0].x + plane.y * triangle.corners[0].y +
+                plane.z * triangle.corners[0].z);
+    triangle.object = object;
+    triangle.unknown48 = 0;
+    triangle.unknown50 = 0;
+    FUN_01063ac0(&triangles, triangle);
+}
+
+/* derived name: the box about a triangle, a little larger than it */
+static inline Box00ff2bf0 boxAbout(const Element01063ac0 &triangle)
+{
+    Vector01063ac0 corners[3];
+    for (int i = 0; i < 3; ++i)
+        corners[i] = triangle.corners[i];
+    Box00ff2bf0 box(Float4A(corners[0].x, corners[0].y, corners[0].z, corners[0].w));
+    for (int i = 1; i < 3; ++i)
+        box.add(corners[i].x, corners[i].y, corners[i].z);
+    box.grow(1e-5f, 1e-5f, 1e-5f);
+    return box;
+}
+
+/* derived name: where the plane through `point` across `normal` cuts the triangle
+ * at `index`: its three sides tried, the third only when the first two are not
+ * both crossed (0x1054d85) */
+static inline void appendCut(Array01343a80<Cut010532f0> &cuts, const Float4A &point,
+                             const Float4A &normal, const Array01343a80<Element01063ac0> &triangles,
+                             int index)
+{
+    const Element01063ac0 &triangle = triangles.at(index);
+    const Vector01063ac0 a = triangle.corners[0];
+    const Vector01063ac0 b = triangle.corners[1];
+    const Vector01063ac0 c = triangle.corners[2];
+    Vector01063ac0 first(0.0f, 0.0f, 0.0f, 0.0f);
+    Vector01063ac0 second(0.0f, 0.0f, 0.0f, 0.0f);
+    Vector01063ac0 third(0.0f, 0.0f, 0.0f, 0.0f);
+    int crossed = 0;
+    if (FUN_01063fa0(&first, b, point.x, point.y, point.z, normal.x, normal.y, normal.z, a.x, a.y,
+                     a.z))
+        crossed |= 1;
+    if (FUN_01063fa0(&second, c, point.x, point.y, point.z, normal.x, normal.y, normal.z, b.x, b.y,
+                     b.z))
+        crossed |= 2;
+    if (crossed != 3 && FUN_01063fa0(&third, a, point.x, point.y, point.z, normal.x, normal.y,
+                                     normal.z, c.x, c.y, c.z))
+        crossed |= 4;
+    if (!crossed)
+        return;
+    Vector01063ac0 points[3] = {Vector01063ac0(0.0f, 0.0f, 0.0f, 0.0f),
+                                Vector01063ac0(0.0f, 0.0f, 0.0f, 0.0f),
+                                Vector01063ac0(0.0f, 0.0f, 0.0f, 0.0f)};
+    unsigned count = 0;
+    if (crossed & 1)
+        points[count++] = first;
+    if (crossed & 2)
+        points[count++] = second;
+    if (crossed & 4)
+        points[count++] = third;
+    if (count != 2)
+        return;
+    cuts.pushOwned(Cut010532f0(points[0], points[1], triangles.at(index).plane, index));
+}
+
+/* derived name: how far the model sways off its place, nothing without a target
+ * (0x105441e to 0x1054528) */
+static inline Float4A swayOf(const Object013f9a30 &step, const FadeModel01052d30 &model)
+{
+    if (!step.target())
+        return Float4A(0.0f, 0.0f, 0.0f, 0.0f);
+    const float weight = blendTo013d43c0(step.blends().sway.current, step.blends().sway.start,
+                                         step.target()->sway, easedWeight013d43c0(step.time()));
+    const FadeOwned01052d30 &owned = *model.owned;
+    return Float4A((owned.unknown1cb0.x + owned.unknown1ca0.x) * weight,
+                   (owned.unknown1cb0.y + owned.unknown1ca0.y) * weight,
+                   (owned.unknown1cb0.z + owned.unknown1ca0.z) * weight, 1.0f);
+}
+
+/* derived names: what one of the two members is placed with: the target's entry it
+ * follows, the lists of FUN_010532f0, and the entry's frame (0x70 bytes, two at
+ * rsp+0x430 and rsp+0x4a0: 0x10555b9 to 0x10556e9) */
+struct Reach010532f0 { /* derived name */
+
+    Reach010532f0(int entry_, const Array01343a80<Box00ff2bf0> *boxes_,
+                  const Array01343a80<Cut010532f0> *cuts_,
+                  const Array01343a80<Element01063ac0> *triangles_, int unknown20_,
+                  const Array01343a80<Frame016c1128> *frames_)
+        : entry(entry_), boxes(boxes_), cuts(cuts_), triangles(triangles_), unknown20(unknown20_),
+          unknown30(0.0f, 0.0f, 0.0f, 0.0f), unknown60(0), frames(frames_)
+    {
+    }
+
+    int entry;                                       /* +0x0: 11 or 20 */
+    const Array01343a80<Box00ff2bf0> *boxes;         /* +0x8 */
+    const Array01343a80<Cut010532f0> *cuts;          /* +0x10 */
+    const Array01343a80<Element01063ac0> *triangles; /* +0x18 */
+    int unknown20;                                   /* +0x20: the member's +0x80 */
+    Float4A unknown30;                               /* +0x30 */
+    Frame016c1128 frame;                             /* +0x40: the entry's */
+    int unknown60;                                   /* +0x60 */
+    const Array01343a80<Frame016c1128> *frames;      /* +0x68 */
+};
+
+/* derived name: a frame at no offset, unturned (six sites, 0x1055456 to 0x10555a4,
+ * the array's block read once at each) */
+static inline void resetFrame(Frame016c1128 &frame)
+{
+    frame.unknown0 = Float4A(0.0f, 0.0f, 0.0f, 0.0f);
+    frame.resetSecond();
+}
+
 /* derived names: the step of the model's fade: its rate's period, its root
  * frame, the target's entries 2 and 6 placed; with +0x40c clear only the
  * reset (FUN_01053020) */
-// NONMATCHING: the head only, 0x10532f0 to 0x10536c2 of 36,107 bytes (round 2364D). Not written: from 0x1053610 a
-// local array of the 0x60-byte triangles of leaf_01063ac0.cpp, filled from the record at +0x400 (0x10536f5) and from a
-// query over +0x410 (FUN_0021e410, 0x1053b50), and all behind it, the three calls of FUN_013f77a0 among it (0x105709d,
-// 0x10573b2, 0x10589e8). `period` is read there; until then this
-// compile drops its loop and its store (0x105332a to 0x1053392), while the stores of `root` stay.
+// NONMATCHING: written to 0x1055e5b of its 36,107 bytes (round 2372D): the head, the triangles, a box about each, where
+// four planes cut them, and what the two members are placed with, the entry's frame in it. Not written: the switch on a
+// member's state and all behind it, the three calls of FUN_013f77a0 among it (0x105709d, 0x10573b2, 0x10589e8), and what
+// only that reads: `period` (this compile drops its loop and its store, 0x105332a to 0x1053392) with the five values made
+// of it (0x1055685 to 0x105571e), the ints 15 and 24 (0x105567b). The slots and the registers wait on the rest.
 void Object01052d30::FUN_010532f0(const FadeState016c1040 *state)
 {
     const float period = model->owner28->rateOf(model->name30)->values.period;
@@ -401,5 +554,117 @@ void Object01052d30::FUN_010532f0(const FadeState016c1040 *state)
     if (!unknown40c) {
         FUN_01053020();
         return;
+    }
+
+    /* the triangles about the model: the record's faces first */
+    Array01343a80<Element01063ac0> triangles(128);
+    const Record01052d30 *record = record400;
+    const unsigned faces = record->entries8.size();
+    for (int i = 0; i < faces; ++i) {
+        const Entry01347230 &face = record->entries8.at(i);
+        for (int j = 0; j < (face.unknown40 != 0 ? 2 : 1); ++j) {
+            appendFace(triangles, *record, i, j);
+        }
+    }
+
+    /* then what a query over the object at +0x410 finds */
+    {
+        Array01343a80<Record01368c90> records;
+        Object0021e350 query;
+        query.FUN_0021e410(unknown410.get(), &records, 0);
+        const Record00220c10 *last = query.found().end();
+        for (const Record00220c10 *found = query.found().begin(); found != last; ++found)
+            FUN_01063ac0(&triangles, Element01063ac0(*found));
+    }
+
+    /* a box about each triangle, a little larger than it */
+    Array01343a80<Box00ff2bf0> boxes(triangles.size());
+    const Element01063ac0 *end = triangles.end();
+    for (const Element01063ac0 *triangle = triangles.begin(); triangle != end; ++triangle) {
+        boxes.pushOwned(boxAbout(*triangle));
+    }
+
+    /* where four planes, one above the other and each turned about the frame's x
+     * axis, cut them */
+    Array01343a80<Cut010532f0> cuts;
+    if (member470.target()) {
+        Frame016c1128 frame;
+        placeAtRoot(frame, *model);
+        const Vector4Loop &offset =
+            blendTo013d43c0(member470.blends().offset.current, member470.blends().offset.start,
+                            member470.target()->offset, easedWeight013d43c0(member470.time()));
+        const Float4A moved = turned(frame.unknown10.xyzw,
+                                     Float4(offset.v[0], offset.v[1], offset.v[2], offset.v[3]));
+        frame.unknown0.x += moved.x;
+        frame.unknown0.y += moved.y;
+        frame.unknown0.z += moved.z;
+        const Float4A sway = swayOf(member470, *model);
+        frame.unknown0.x -= sway.x;
+        frame.unknown0.y -= sway.y;
+        frame.unknown0.z -= sway.z;
+        const float height =
+            blendTo013d43c0(member470.blends().height.current, member470.blends().height.start,
+                            member470.target()->height, easedWeight013d43c0(member470.time()));
+        const Float4A middle(frame.unknown0.x + lane(VECTOR_Y.v, 0) * height,
+                             frame.unknown0.y + lane(VECTOR_Y.v, 1) * height,
+                             frame.unknown0.z + lane(VECTOR_Y.v, 2) * height, 1.0f);
+        const Float4A thickness(lane(VECTOR_Y.v, 0) * 0.2f, lane(VECTOR_Y.v, 1) * 0.2f,
+                                lane(VECTOR_Y.v, 2) * 0.2f, 0.0f);
+        Float4A across;
+        FUN_01343bb0(&across, Float4A(1.0f, 1e-5f, 0.0f, 1.0f), frame.unknown10.xyzw);
+        Float4A along;
+        FUN_01343bb0(&along, Float4A(0.0f, 1e-5f, 1.0f, 1.0f), frame.unknown10.xyzw);
+        const Vector4Loop heights =
+            blendTo013d43c0(member470.blends().heights.current, member470.blends().heights.start,
+                            member470.target()->heights, easedWeight013d43c0(member470.time()));
+        const Vector4Loop angles =
+            blendTo013d43c0(member470.blends().angles.current, member470.blends().angles.start,
+                            member470.target()->angles, easedWeight013d43c0(member470.time()));
+        for (int i = 0; i < 4; ++i) {
+            const Float4A point(middle.x + lane(VECTOR_Y.v, 0) * heights.v[i],
+                                middle.y + lane(VECTOR_Y.v, 1) * heights.v[i],
+                                middle.z + lane(VECTOR_Y.v, 2) * heights.v[i], 1.0f);
+            const Float4A axis = axisY(frame.unknown10.xyzw);
+            const Float4A side = axisX(frame.unknown10.xyzw);
+            const Object00206a90 turn(side.x, side.y, side.z, -angles.v[i]);
+            Float4A normal;
+            FUN_01343bb0(&normal, axis, turn.rotation);
+            Box00ff2bf0 box;
+            box.add(point.x, point.y, point.z);
+            box.grow(fabsf(across.x), fabsf(across.y), fabsf(across.z));
+            box.grow(fabsf(along.x), fabsf(along.y), fabsf(along.z));
+            box.grow(fabsf(thickness.x), fabsf(thickness.y), fabsf(thickness.z));
+            for (int j = 0; j < triangles.size(); ++j) {
+                if (box.meets(boxes.at(j)))
+                    appendCut(cuts, point, normal, triangles, j);
+            }
+        }
+    }
+
+    /* the two members' ints from the model, both read first (0x1055307, 0x105530d) */
+    const int firstValue = model->owned->unknownee0;
+    const int secondValue = model->owned->unknownf18;
+    members10[0].unknown80 = firstValue;
+    members10[1].unknown80 = secondValue;
+
+    /* a frame for each of 34 parts, six of them set again */
+    Array01343a80<Frame016c1128> frames;
+    frames.resize(34);
+    resetFrame(frames.at(27));
+    resetFrame(frames.at(2));
+    resetFrame(frames.at(3));
+    resetFrame(frames.at(4));
+    resetFrame(frames.at(5));
+    resetFrame(frames.at(6));
+
+    /* what each member is placed with, then each by its entry's frame */
+    Reach010532f0 first(11, &boxes, &cuts, &triangles, members10[0].unknown80, &frames);
+    Reach010532f0 second(20, &boxes, &cuts, &triangles, members10[1].unknown80, &frames);
+    Reach010532f0 *const reaches[2] = {&first, &second};
+    for (int i = 0; i < 2; ++i) {
+        Reach010532f0 &reach = *reaches[i];
+        const FadeTargetEntry013d2490 &entry = state->owner->target->entries[reach.entry];
+        state->placeEntry(reach.entry);
+        reach.frame = entry.unknown50;
     }
 }

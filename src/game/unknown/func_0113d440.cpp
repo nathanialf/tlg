@@ -215,7 +215,7 @@ static inline Object016cdd88 *baseParamOf(Object016c1640 &bird)
 /* derived name: the ratios of the neck and the head held up by the support's registered blend rates while it escapes;
  * whether they were. INFERRED as a function: its answer is kept in a register over the clamps (dl, 0x112da80, 0x112db41)
  * and chooses between the ratios as they were and its two results (0x112db68); its body in line at the site keeps no
- * flag (10,198 bytes against 10,262, measured). One site */
+ * flag (12,065 bytes against 12,113, measured). One site */
 static inline int holdEscapeRatios(const Grid0097bb30 &support, float &neck, float &head)
 {
     if (support.unknown910 != 1 || support.unknown914 != 1 || support.aiStatus != 4)
@@ -228,16 +228,60 @@ static inline int holdEscapeRatios(const Grid0097bb30 &support, float &neck, flo
     return 0;
 }
 
+int FUN_014312a0(const Float4 &rotation, Float4 &axisAngle); /* derived name; below */
+
+/* derived name: the angle of a cosine, in degrees (0x112e20a, 0x112e25a) */
+static inline float degreesOf(float cosine)
+{
+    return acosf(cosine < -1.0f ? -1.0f : (cosine < 1.0f ? cosine : 1.0f)) * 57.295776f;
+}
+
+/* derived names: a rotation's x and y axis as three floats: each of the four calls hands the same slot anew and x, y and
+ * z alone are read from it, as floats (0x112e0cf to 0x112e202), where axisX() and axisY() copy the four in two words
+ * (0x112e2c8 to 0x112e348) */
+static inline Vector0077bac0 directionX(const Float4A &rotation)
+{
+    Float4A axis;
+    FUN_01353470(&axis, rotation);
+    return Vector0077bac0(axis);
+}
+
+static inline Vector0077bac0 directionY(const Float4A &rotation)
+{
+    Float4A axis;
+    FUN_013533f0(&axis, rotation);
+    return Vector0077bac0(axis);
+}
+
+/* derived name: a turn of `degrees` about an axis, over this file's VECTOR_HALF (0x112e4a2 to 0x112e5be, 0x112e5c6 to
+ * 0x112e6cf): the half angle's sine as the cosine a quarter turn back, its cosine in w */
+static inline void setTurn(Float4A &turn, const Float4 &axis, float degrees)
+{
+    const Vector4 &half = VECTOR_HALF;
+    const float ax = (degrees * lane(half.v, 0) - 90.0f) * 0.017453292f;
+    const float ay = (degrees * lane(half.v, 1) - 90.0f) * 0.017453292f;
+    const float az = (degrees * lane(half.v, 2) - 90.0f) * 0.017453292f;
+    const float aw = degrees * 0.017453292f * lane(half.v, 3);
+    const float cx = cosf(ax);
+    const float cy = cosf(ay);
+    const float cz = cosf(az);
+    const float cw = cosf(aw);
+    turn.x = axis.x * cx;
+    turn.y = axis.y * cy;
+    turn.z = axis.z * cz;
+    turn.w = cw;
+}
+
 /* derived names: the step of the bird's head. The step's time and its rate are kept and the instance's status begins
  * anew; the pivot set asked for is taken (the one at +0x2e8 once, else the one at +0x2e0, else the first), and the set
  * at +0x2d8, a copy of it when there is none, moves towards it by pivotSetInterp. */
 // In this file for the vector constants it reads (0x5ad3520 to 0x5ad3580: 0x112c6ed, 0x112c754, 0x112c7ab, 0x112c830).
-// NONMATCHING: the first parts alone, 0x112bcd0 to 0x112e063 of 0x112bcd0 to 0x11331b2; the rest is not written. Open in
+// NONMATCHING: the first parts alone, 0x112bcd0 to 0x112e735 of 0x112bcd0 to 0x11331b2; the rest is not written. Open in
 // them: the loop over the pivots' lists is unrolled by five here and stands in the base (its inner body 0x112bfe1 to
 // 0x112c13a); the order of the interpolation's loads (0x112bfed); the way of a released object, which joins the flag's
 // one test in the base (0x112cc2b to 0x112ccb3) and has a test of its own here; ctrlFlags 0x20 and 0x100, two tests
-// about `forced` in the base (0x112d9b4 to 0x112d9c8) and one here; the head's place, read by 64-bit words in the base
-// (0x112ddc6 to 0x112dddb, 0x112df21 to 0x112df36) and by lanes and a whole vector here.
+// about `forced` in the base (0x112d9b4 to 0x112d9c8) and one here; the products of the two y axes, ahead of the first
+// compare in the base (0x112e1ca to 0x112e202) and behind it here.
 void Command016c1640::FUN_0112bcd0(float step)
 {
     Object016c1640 *const gaze = owner;
@@ -482,7 +526,7 @@ void Command016c1640::FUN_0112bcd0(float step)
         parentTime -= timeStep;
     }
     if (support && !forced &&
-        bird->unknown460->unknown3ba4 * bird->unknown460->unknown3be0 > 0.0f) {
+        bird->unknown460->unknown3be0 * bird->unknown460->unknown3ba4 > 0.0f) {
         /* INFERRED as locals: stored here alone, ahead of the tests (0x112da74, 0x112da82), and stored again clamped
          * (0x112db24, 0x112db43); the ratios themselves stay in a register */
         float neckEscape = neck;
@@ -493,58 +537,64 @@ void Command016c1640::FUN_0112bcd0(float step)
         }
     }
 
+    /* the ratios as they are followed are kept (xmm7 and a slot, 0x112dc7d) for the support (0x112dd85), the place
+     * (0x112dfac) and the turn (0x112e2b1): the debug's ratio does not reach them */
     neckRatio.amp = param->blendBaseRatioAmp;
     neckRatio.fric = param->blendBaseRatioFric;
     neckRatio.target = neck;
-    neckRatio.step(timeStep);
+    float neckNow = neckRatio.step(timeStep);
     headRatio.amp = param->blendBaseRatioAmp;
     headRatio.fric = param->blendBaseRatioFric;
     headRatio.target = head;
-    headRatio.step(timeStep);
+    float headNow = headRatio.step(timeStep);
     if (unknown18->unknown6c) {
         neckRatio.reset();
         headRatio.reset();
+        neckNow = neckRatio.value;
+        headNow = headRatio.value;
     }
     if (support && (baseParamOf(*bird)->ctrlFlags & 0x20) &&
         (baseParamOf(*bird)->ctrlFlags & 0x100)) {
-        support->neckRatio = neckRatio.value;
-        support->headRatio = headRatio.value;
+        support->neckRatio = neckNow;
+        support->headRatio = headNow;
     }
 
-    /* INFERRED as a local: the ratio as it was followed, kept ahead of the debug's test (0x112dd9d) for the place below
-     * (0x112dfac), which the debug's ratio does not reach */
-    const float neckNow = neckRatio.value;
     if (bird->unknown310[0] & 8)
         headRatio.value = neckRatio.value = bird->unknown3f0.x;
 
-    /* the head's place: the frame kept for it, or the rig's root taken through the seven joints (0x112ddbc to
-     * 0x112df6b) */
-    Frame016c1128 place;
+    /* the head's place: the frame kept for it, or the rig's root taken through the seven joints. Each way copies the
+     * position and the rotation by value: four 64-bit words, split (0x112ddc6, 0x112de03, 0x112df21). The place is an
+     * object of its own (0x112df78): the axes of its rotation are taken by its address (0x112e0c8) */
+    Float4A position;
+    Quaternion rotation;
     if (!(bird->unknown1c0[0] & 0x80000)) {
         const Frame016c1128 &kept = bird->trackf40.frames240[1];
-        place = Frame016c1128(static_cast<const Float4Data &>(kept.unknown0),
-                              static_cast<const Float4Data &>(kept.unknown10.xyzw));
+        position = Float4A(kept.unknown0);
+        rotation = Quaternion(kept.unknown10.xyzw);
     } else {
         const Frame016c1128 &root = bird->rig1a00.frames20[0];
-        place = Frame016c1128(static_cast<const Float4Data &>(root.unknown0),
-                              static_cast<const Float4Data &>(root.unknown10.xyzw));
+        position = Float4A(root.unknown0);
+        rotation = Quaternion(root.unknown10.xyzw);
         for (int i = 0; i < 7; ++i) {
             const Frame016c1128 &joint = *unknown10->joints[i].frame;
-            Frame016c1128 next(static_cast<const Float4Data &>(place.unknown0),
-                               static_cast<const Float4Data &>(place.unknown10.xyzw));
+            Frame016c1128 next(static_cast<const Float4Data &>(position),
+                               static_cast<const Float4Data &>(rotation.xyzw));
             Float4A point;
             point = static_cast<const Float4Data &>(joint.unknown0);
             FUN_0134b990(&next.unknown10.xyzw, &point);
-            const float x = place.unknown0.x + point.x;
-            const float y = place.unknown0.y + point.y;
-            const float z = place.unknown0.z + point.z;
+            const float x = position.x + point.x;
+            const float y = position.y + point.y;
+            const float z = position.z + point.z;
             next.unknown0.x = x;
             next.unknown0.y = y;
             next.unknown0.z = z;
             FUN_00616e70(&next.unknown10.xyzw, &joint.unknown10.xyzw);
-            place = next;
+            position = Float4A(next.unknown0);
+            rotation = Quaternion(next.unknown10.xyzw);
         }
     }
+    const Frame016c1128 place(static_cast<const Float4Data &>(position),
+                              static_cast<const Float4Data &>(rotation.xyzw));
 
     const float x = lerp013d43c0(place.unknown0.x, pointe60.x, neckNow);
     const float y = lerp013d43c0(place.unknown0.y, pointe60.y, neckNow);
@@ -559,6 +609,50 @@ void Command016c1640::FUN_0112bcd0(float step)
                        place.unknown10.xyzw.w);
     Float4A turn;
     FUN_013439c0(&turn, &back, &rotatione70);
+
+    /* whether the place's rotation is within 45 degrees of the last one, by its x and its y axis (0x112e0c8 to
+     * 0x112e28d); followed at once, there is no last one (0x112e070 to 0x112e0ba) */
+    bool near = true; /* derived name */
+    if (unknown18->unknown6c) {
+        turn = Float4A(VECTOR_W);
+        rotation1490 = turn;
+        rotation14a0 = turn;
+    } else {
+        const Vector0077bac0 placeX = directionX(place.unknown10.xyzw);
+        const Vector0077bac0 lastX = directionX(rotation14a0);
+        const float cosineX = placeX.x * lastX.x + placeX.y * lastX.y + placeX.z * lastX.z;
+        const Vector0077bac0 placeY = directionY(place.unknown10.xyzw);
+        const Vector0077bac0 lastY = directionY(rotation14a0);
+        const float cosineY = placeY.x * lastY.x + placeY.y * lastY.y + placeY.z * lastY.z;
+        if (degreesOf(cosineX) > 45.0f || degreesOf(cosineY) > 45.0f)
+            near = false;
+    }
+
+    /* the turn by half and by the head's ratio (0x112e290 to 0x112e2c3); where half of it has gone over to the other side
+     * of the last half, both are made again the long way round (0x112e2c8 to 0x112e6cf) */
+    Float4A half;
+    FUN_013f33a0(&half, &turn, 0.5f);
+    Float4A scaled;
+    FUN_013f33a0(&scaled, &turn, headNow);
+    const AxisValue01353470 x0 = axisX(half);
+    const AxisValue01353470 x1 = axisX(rotation1490);
+    const AxisValue01353470 y0 = axisY(half);
+    const AxisValue01353470 y1 = axisY(rotation1490);
+    if (near &&
+        (x0.x * x1.x + x0.y * x1.y + x0.z * x1.z < 0.0f ||
+         y0.x * y1.x + y0.y * y1.y + y0.z * y1.z < 0.0f) &&
+        !unknown18->unknowncc) {
+        Float4A axisAngle(0.0f, 0.0f, 0.0f, 0.0f);
+        FUN_014312a0(turn.unaligned(), axisAngle.unaligned());
+        const Float4 around(-axisAngle.x, -axisAngle.y, -axisAngle.z, 360.0f - axisAngle.w);
+        setTurn(scaled, around, around.w * headNow);
+        setTurn(half, around, around.w * 0.5f);
+    }
+    Float4A aim;
+    FUN_013439c0(&aim, &place.unknown10.xyzw, &scaled);
+    rotation1410 = aim;
+    rotation1490 = half;
+    rotation14a0 = place.unknown10.xyzw;
 }
 
 /* derived name: a value clamped to [low, high] */

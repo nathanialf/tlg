@@ -5,13 +5,21 @@
 #define TLG_GAME_FADEMODEL01052D30_H
 
 #include "tlg_types.h"
+#include "tlg_math.h"
 #include "tlg_game_fade013d2490.h"
 
 /* derived names: the object at +0x248 of the model (0x104d0e6: the pointer
  * its +0x1b8 holds); the rest is not traced */
 struct FadeOwned01052d30 { /* derived name */
-    u8 unknown0[0x1604];
+    u8 unknown0[0xee0];
+    int unknownee0; /* +0xee0: handed to the first of Object01052d30's members (0x1055307) */
+    u8 unknownee4[0x34];
+    int unknownf18; /* +0xf18: handed to the second (0x105530d) */
+    u8 unknownf1c[0x6e8];
     float unknown1604; /* +0x1604: a weight (stored as a float at 0x1058dbd) */
+    u8 unknown1608[0x698];
+    Float4 unknown1ca0; /* +0x1ca0: summed with the next and taken off the frame (0x10544db) */
+    Float4 unknown1cb0; /* +0x1cb0 */
 };
 
 /* derived names: the object at +0x220 of the model: with nothing at its

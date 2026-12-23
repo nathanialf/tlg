@@ -7,6 +7,7 @@
 
 #include "tlg_types.h"
 #include "tlg_game_aimslot00fef530.h"
+#include "tlg_game_box00ff2bf0.h"
 #include "tlg_game_joint013eb0a0.h"
 #include "tlg_game_edge013e9b40.h"
 #include "tlg_game_object016d5140.h"
@@ -75,53 +76,6 @@ struct EntryWeights00ff2bf0 { /* derived name */
     }
 
     float weights[3];
-};
-
-/* derived names: a box by its lowest and highest corners */
-struct Box00ff2bf0 { /* derived name */
-
-    Box00ff2bf0() : low(1e9f, 1e9f, 1e9f, 1.0f), high(-1e9f, -1e9f, -1e9f, 1.0f) {}
-
-    void add(float x, float y, float z) /* derived name */
-    {
-        low = Float4(least(x, low.x), least(y, low.y), least(z, low.z), low.w);
-        high = Float4(greatest(x, high.x), greatest(y, high.y), greatest(z, high.z), high.w);
-    }
-
-    static float least(float a, float b) /* derived name */
-    {
-        return b < a ? b : a;
-    }
-
-    static float greatest(float a, float b) /* derived name */
-    {
-        return b > a ? b : a;
-    }
-
-    /* its corners moved out */
-    void grow(float x, float y, float z) /* derived name */
-    {
-        add(high.x + x, high.y + y, high.z + z);
-        add(low.x - x, low.y - y, low.z - z);
-    }
-
-    /* the box a node's state gives, moved to the node, lies outside this one:
-     * the node's lanes are read at the node's own address (0xff31f6), not
-     * through the reference to its position its caller names before (0xff3295);
-     * both corners are made before the first test (the base's tests, 0xff31f6 to
-     * 0xff328f, are x low and then the other five backwards) */
-    bool misses(const Object016b85e0 &node, const State00ff5660 &state) const /* derived name */
-    {
-        const Float4 lowest(node.unknown120.x + state.low.x, node.unknown120.y + state.low.y,
-                            node.unknown120.z + state.low.z, 1.0f);
-        const Float4 highest(node.unknown120.x + state.high.x, node.unknown120.y + state.high.y,
-                             node.unknown120.z + state.high.z, 1.0f);
-        return lowest.x > high.x || lowest.y > high.y || highest.x < low.x || highest.y < low.y ||
-               lowest.z > high.z || highest.z < low.z;
-    }
-
-    Float4 low;
-    Float4 high;
 };
 
 #endif

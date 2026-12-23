@@ -38,7 +38,8 @@ class Object013f7070
      * where that is 1, and at 0x105320d, where it is 0) */
     void reset(FadeModel01052d30 *model, int part, int value);
 
-  private:
+    /* the data are Object01052d30's to read and write: FUN_010532f0 stores +0x80
+     * (0x1055313, 0x105531a) and switches on +0x40 (0x1055e5b) with no call */
     Frame016c1128 unknown0;  /* +0x0 */
     Frame016c1128 unknown20; /* +0x20: the bone's frame from reset() */
     int unknown40;           /* +0x40 */
@@ -47,7 +48,7 @@ class Object013f7070
     int unknown54;                      /* +0x54: reset()'s third argument */
     Object016d5528 member58;            /* +0x58: 0x20 bytes, its list from +0x60 */
     Ref00503fb0<Linked013f7070> linked; /* +0x78 */
-    int unknown80;                      /* +0x80 */
+    int unknown80;                      /* +0x80: from the model (0x1055313) */
     Float4 unknown84;                   /* +0x84 */
     u8 unknown94[0xc];
     Frame016c1128 unknowna0; /* +0xa0 */

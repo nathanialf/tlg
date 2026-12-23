@@ -549,20 +549,17 @@ Pose013fa9b0::Pose013fa9b0()
  * part cleared and four factors, the tracks and the frame sets built in
  * member order, then the flags, the Name from a string and the pointers
  * after it (FUN_01047db0's form) */
-// NONMATCHING: 4885 bytes for 5061 in a probe module (with leaf_00c1b7f0.cpp,
-// leaf_013fb000.cpp, leaf_0139e0d0.cpp), every call and member the base's
-// (round 959C). Residual: (a) the nine resizes inlined from the tracks'
-// constructors keep the null arm of the owner lookup in the base (`movzx
-// ecx, byte [rsi-0x10]; xor edi, edi; cmp ecx, 0xa; jne`) and fold it here,
-// the open class of reallocateOwnedBlock (tlg_game_block.h); (b) the 90 and
-// 180 angles of the Track016d5710 / Track016d5760 members (the base's ymm at
-// +0x134 and two dwords, then xmm/xmm/dword/dword, then ten dwords; here the
-// SLP vectoriser's VF 4); (c) Part016d56e8's last three floats, three dwords
-// in the base, a qword and a dword here; then the registers. The merged
-// vtables of the Track classes have no row in config/vtables.derived.base.txt.
+// NONMATCHING: 4981 bytes for 5061 in a mini of 101 units (round 2396B). Left: (a) the fills
+// of the two Track016d5760 at +0xfb4 and +0x1114, cut in the base (0x1079c14 to 0x1079d0e):
+// the unit's block has one scalar store fewer than the base's ahead of the first track, the
+// clear of +0x380. With the pointer and the poses members of this class the fills are the
+// base's, but the short rig then goes in line at the unit stage and takes the two sets'
+// constructor (FUN_013fa8d0, 220 of the inliner's 225) in with it, two calls in the base;
+// (b) +0x8d0, +0x8d4 and +0x8d8 three dword stores (0x107914b), here a dword and a qword.
 Object016c1280::Object016c1280(const Name &name)
     : Object00c1b7f0(name), unknown194(), unknown1c0(0), unknown1c4(0), unknown1c8(0),
-      unknown1cc(8.0f), unknown1d0(24.0f), unknown1d4(0.25f), unknown1d8(0.35f)
+      unknown1cc(8.0f), unknown1d0(24.0f), unknown1d4(0.25f), unknown1d8(0.35f), value8d0(0.0f),
+      previous8d4(0.0f), unknown8d8(0.0f)
 {
     unknown1e0 = false;
     unknown1e4 = -1;

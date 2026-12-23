@@ -9509,7 +9509,7 @@ FUN_01005270 src/game/unknown/func_01000ba0.cpp _ZN17Triangles013e96f0I14Object0
 FUN_00f0e5a0 src/game/unknown/leaf_00f0e560.cpp _ZN14Object00f0e560D0Ev
 FUN_00f6d440 src/game/unknown/leaf_00f6d440.cpp _ZN13Array05943280I15Element00f6d440E4pushERKS0_
 FUN_01225c30 src/game/unknown/leaf_01225c30.cpp _ZN13Array05943280I15Element01225c30E4pushERKS0_
-FUN_01063ac0 src/game/unknown/leaf_01063ac0.cpp _ZN13Array05943280I15Element01063ac0E4pushERKS0_
+FUN_01063ac0 src/game/unknown/leaf_01063ac0.cpp _Z12FUN_01063ac0P13Array05943280I15Element01063ac0ERKS0_
 FUN_00ea0c90 src/game/unknown/leaf_00ea0c90.cpp
 FUN_00ea0db0 src/game/unknown/leaf_00ea0db0.cpp
 FUN_01270790 src/game/unknown/func_0126c7f0.cpp _ZN17Triangles013e96f0I14Object0147fb20E4pushERK13Entry013e9a00

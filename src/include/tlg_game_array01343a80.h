@@ -93,6 +93,16 @@ template <class T> class Array01343a80 : public Array05943280<T> /* derived name
         this->data = static_cast<T *>(reallocateBlock(this->data, bytes, alignof(T), first));
     }
 
+    /* an array that has no block yet put on the calling thread's heap
+     * (Object0021e350's constructor in line: `cmp [rsp+0x574], 0; jne`, then
+     * the index stored again, 0x1053af2 to 0x1053b19; the same at 0xf48a95).
+     * That the heap is not a parameter here is inferred. */
+    void useThreadHeap() /* derived name */
+    {
+        if (this->capacity == 0)
+            this->allocator = currentHeapIndex();
+    }
+
     /* the elements copied, never the lock word (FUN_00464d20, FUN_004bb5f0:
      * nothing stored at +0x14) */
     Array01343a80 &operator=(const Array01343a80 &other)

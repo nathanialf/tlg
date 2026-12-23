@@ -14,7 +14,9 @@
 #include "tlg_game_object016b9108.h"
 #include "tlg_game_object016bdb18.h"
 #include "tlg_game_object016c7020.h"
+#include "tlg_game_object016c73f0.h"
 #include "tlg_game_object016cac70.h"
+#include "tlg_game_object016cbe98.h"
 #include "tlg_game_record002033c0.h"
 #include "tlg_libc.h"
 
@@ -28,14 +30,20 @@ int FUN_00204e00(lua_State *state);
 
 /* derived names: the creators and the deleters of the editor's extra record of
  * an object and of the remapped buttons (leaf_001bba90.cpp, leaf_001bbbf0.cpp,
- * leaf_007b0720.cpp, leaf_007b0980.cpp), and of the switch of an entity's
- * properties (leaf_00217680.cpp, leaf_00217890.cpp) */
+ * leaf_007b0720.cpp, leaf_007b0980.cpp), of the switch of an entity's
+ * properties (leaf_00217680.cpp, leaf_00217890.cpp), of an entity's timer
+ * (leaf_0082f780.cpp, leaf_0082f8f0.cpp) and of what an entity of the game is
+ * (leaf_00818b00.cpp, leaf_00818ce0.cpp) */
 Object016b9108 *FUN_001bba90(void *, const Name &name);
 void FUN_001bbbf0(Object00cb65f0 *object);
 Object016b9108 *FUN_007b0720(void *, const Name &name);
 void FUN_007b0980(Object00cb65f0 *object);
 Object016b9108 *FUN_00217680(void *, const Name &name);
 void FUN_00217890(Object00cb65f0 *object);
+Object016b9108 *FUN_0082f780(void *, const Name &name);
+void FUN_0082f8f0(Object00cb65f0 *object);
+Object016b9108 *FUN_00818b00(void *, const Name &name);
+void FUN_00818ce0(Object00cb65f0 *object);
 
 Type00503fb0 *FUN_00cbb0e0(Object05945a38 *registry, const Name &name, unsigned parent,
                            unsigned size, Array05943280<Record002033c0> *fields, int flags,
@@ -43,6 +51,7 @@ Type00503fb0 *FUN_00cbb0e0(Object05945a38 *registry, const Name &name, unsigned 
                            void (*destroy)(Object00cb65f0 *), void *unknown, int unknown2);
 
 void FUN_00a1d2d0();                              /* not written: types registered */
+void FUN_00a2b8c0();                              /* leaf_00a2b8c0.cpp: types registered */
 void FUN_001bbc00(Object016b9108 *object);        /* leaf_001bbc00.cpp */
 Name FUN_002034c0(const Name &name, int unknown); /* leaf_002034c0.cpp */
 
@@ -70,11 +79,14 @@ static Float2 circle[64];
 extern Type00503fb0 *D_57c9b08; /* derived name */
 
 /* the registered types of EditorExtraInfo (leaf_001bba90.cpp), of
- * RemapButtonSet (leaf_007b0720.cpp) and of PropertySwitchExt
- * (leaf_00217680.cpp) */
+ * RemapButtonSet (leaf_007b0720.cpp), of PropertySwitchExt
+ * (leaf_00217680.cpp), of TimerExt (leaf_0082f780.cpp) and of GameObjectExt
+ * (leaf_00818b00.cpp) */
 extern Type00503fb0 *D_57c9388; /* derived name */
 extern Type00503fb0 *D_5818fb8; /* derived name */
 extern Type00503fb0 *D_57ca270; /* derived name */
+extern Type00503fb0 *D_581c720; /* derived name */
+extern Type00503fb0 *D_581b510; /* derived name */
 
 /* derived names: the object PropertySwitchExt's registration hands the
  * registry (lea at 0x1bf8c4): its vptr 0x16c7128 alone. No other reference in
@@ -82,6 +94,13 @@ extern Type00503fb0 *D_57ca270; /* derived name */
  * passed */
 class Object016c7128;
 extern Object016c7128 D_179f2b0;
+
+/* derived names: the object GameObjectExt's registration hands on in the same
+ * place (lea at 0x1c1657): its vptr 0x16ae7a8 alone, the slots of the class
+ * above but the first (0x818cf0) and the second and third, which are empty.
+ * No other reference in the text; declared as the one above */
+class Object016ae7a8;
+extern Object016ae7a8 D_17ac660;
 
 /* derived names: the names of the ray filters (func_00ce2e60.cpp) and those
  * of the buttons' presets (func_007b1580.cpp) */
@@ -92,6 +111,14 @@ extern Object016cac70 D_5818f50;
 extern AtomicRef0045c470<Object016bdb18> D_5827650;
 
 extern Name D_59396fc; /* func_00c64800.cpp */
+
+/* derived names: what the start is handed (0x1bd02b): the holder of objects
+ * that live as long as the game. Only the reference set here is traced (lea
+ * at 0x1c0475) */
+struct Holder001bd010 { /* derived name */
+    u8 pad0[0x10];
+    AtomicRef0045c470<Object016cbe98> buttonSets; /* +0x10: "TricoButtonSets" */
+};
 
 /* derived names: guarded statics (0x57c9c48 (guard 0x57c9c40), 0x57c9c58 (guard 0x57c9c50)), each registered with Name's destructor 0x1331800 */
 inline const Name &debugGeometryName() /* derived name */
@@ -293,25 +320,155 @@ inline void registerPropertySwitchExt() /* derived name */
     D_16dc090 = saved;
 }
 
+/* derived name: a guarded name static (0x581b0a8, guard 0x581b0a0), shared
+ * with the registration of BrainControlExt (leaf_00830fb0.cpp) */
+inline const Name &timerExtName() /* derived name */
+{
+    static Name D_581b0a8("TimerExt", false);
+    return D_581b0a8;
+}
+
+/* derived names: the named values of "type" of TimerExt: a guarded static
+ * table (0x581c730, guard 0x581c728; vtable 0x16c73f0, its destructor
+ * registered with __cxa_atexit) (the mode at +0x34 of
+ * Object0082f900) */
+inline Object016c73f0 &typeNames0581c730() /* derived name */
+{
+    static Object016c73f0 D_581c730;
+    return D_581c730;
+}
+
+/* derived names: the registration of the class "TimerExt" under "EntityExt"
+ * (0x48 bytes), as registerDebugGeometry(): "type" at +0x34 on its own table,
+ * "counter" at +0x38 and "args" at +0x40 (of the type "Object"), then the
+ * registry's entry (0x1c02fd) */
+inline void registerTimerExt() /* derived name */
+{
+    Owner05943280 *saved = D_16dc090;
+    if (!saved) {
+        saved = D_5943280[0].get();
+        D_16dc090 = saved;
+    }
+    D_16dc090 = D_5943280[2].get();
+    if (!D_581c720) {
+        Array01343a80<Record002033c0> fields;
+        Record002033c0 field;
+        fields.lock.lock();
+        Object016c73f0 &typeTable = typeNames0581c730();
+        if (typeTable.size() == 0) {
+            typeTable.add(Name("None"), 0);
+            typeTable.add(Name("Disconnect"), 1);
+            typeTable.add(Name("CopyRO2W"), 2);
+        }
+        field.setNamed(0x0, 0x0, &typeTable, Name("type", false), 0x34);
+        fields.push(field);
+        field.set(0x4, 0x0, Name("counter", false), noTypeName(), 0x38);
+        fields.push(field);
+        field.set(0xc, 0x0, Name("args", false), D_5949950[0], 0x40);
+        fields.push(field);
+        fields.lock.unlock();
+        D_581c720 = FUN_00cbb0e0(D_5945a38, timerExtName(), entityExtName().index, 0x48, &fields,
+                                 0x100, FUN_0082f780, FUN_0082f8f0, 0, 0);
+    }
+    D_16dc090 = saved;
+}
+
+/* derived name: a guarded name static (0x57ca878, guard 0x57ca870), shared
+ * with other registrations (leaf_00228ef0.cpp) */
+inline const Name &gameObjectExtName() /* derived name */
+{
+    static Name D_57ca878("GameObjectExt", false);
+    return D_57ca878;
+}
+
+/* derived names: the named bits of "Flags" of GameObjectExt: a guarded
+ * static table (0x581b528, guard 0x581b520), as flagsNames057c9b20() */
+inline Object016c7020 &flagsNames0581b528() /* derived name */
+{
+    static Object016c7020 D_581b528;
+    return D_581b528;
+}
+
+/* derived names: the named bits of "Flags_Temp" of GameObjectExt: a guarded
+ * static table (0x581b650, guard 0x581b648), as flagsNames057c9b20() */
+inline Object016c7020 &flagsNames0581b650() /* derived name */
+{
+    static Object016c7020 D_581b650;
+    return D_581b650;
+}
+
+/* derived names: the registration of the class "GameObjectExt" under
+ * "EntityExt" (0xa0 bytes), as registerDebugGeometry(): "Flags" at +0x5c and
+ * "Flags_Temp" at +0x60 on their own tables, "Type" at +0x54, "SubType" at
+ * +0x58, "Attributes" at +0x68 and "References" at +0x80 (arrays of the type
+ * "Object"), "AliveTime" at +0x98 and "AliveTimeCount" at +0x50, then the
+ * registry's entry (0x1c169e) */
+inline void registerGameObjectExt() /* derived name */
+{
+    Owner05943280 *saved = D_16dc090;
+    if (!saved) {
+        saved = D_5943280[0].get();
+        D_16dc090 = saved;
+    }
+    D_16dc090 = D_5943280[2].get();
+    if (!D_581b510) {
+        Array01343a80<Record002033c0> fields;
+        Record002033c0 field;
+        fields.lock.lock();
+        Object016c7020 &flagsTable = flagsNames0581b528();
+        if (flagsTable.size() == 0) {
+            flagsTable.set(Name("Disable"), 0, 0, 0);
+            flagsTable.set(Name("EG_AlwaysActivate"), 1, 0, 0);
+        }
+        field.setNamed(0x1, 0x0, &flagsTable, Name("Flags", false), 0x5c);
+        fields.push(field);
+        Object016c7020 &temporaryTable = flagsNames0581b650();
+        if (temporaryTable.size() == 0) {
+            temporaryTable.set(Name("EG_Initialize"), 0, 0, 0);
+            temporaryTable.set(Name("EG_Disable"), 1, 0, 0);
+        }
+        field.setNamed(0x1, 0x12, &temporaryTable, Name("Flags_Temp", false), 0x60);
+        fields.push(field);
+        field.set(0xa, 0x0, Name("Type", false), noTypeName(), 0x54);
+        fields.push(field);
+        field.set(0xa, 0x0, Name("SubType", false), noTypeName(), 0x58);
+        fields.push(field);
+        field.set(0xc, 0x10000, Name("Attributes", false), D_5949950[0], 0x68);
+        fields.push(field);
+        field.set(0xc, 0x10014, Name("References", false), D_5949950[0], 0x80);
+        fields.push(field);
+        field.set(0x4, 0x0, Name("AliveTime", false), noTypeName(), 0x98);
+        fields.push(field);
+        field.set(0x4, 0x3, Name("AliveTimeCount", false), noTypeName(), 0x50);
+        fields.push(field);
+        fields.lock.unlock();
+        D_581b510 = FUN_00cbb0e0(D_5945a38, gameObjectExtName(), entityExtName().index, 0xa0,
+                                 &fields, 0x800, FUN_00818b00, FUN_00818ce0, &D_17ac660, 0);
+    }
+    D_16dc090 = saved;
+}
+
 /* derived name: the game's start, once, before its loop: the resource
  * manager's two words and the look-up of names set (0x1bd05e, 0x1bd06c,
  * 0x1bd073), the tables of angles and roots worked out (0x1bd080 to
  * 0x1bd2df), then every class the game registers and every script function
  * (377 names of fields made in line, 126 calls of FUN_00c87e30, the last at
- * 0x1db843); it answers 1 (0x1db889). Its one argument goes to the manager.
+ * 0x1db843); it answers 1 (0x1db889). Its one argument goes to the manager
+ * too, and holds what the start makes.
  * Nothing calls it directly */
-// NONMATCHING: a draft from the head: 0x1bd010 to 0x1bfa7e, 10,862 bytes of 125,078; 2,176 of the base's 2,247
-// instructions there aligned (registers masked, round 2360E). Left there: the frame's size, the argument kept in it
-// (0x1bd02b, read again at 0x1be1ce), what is spilled (the saved heap, 0x1bef2e), and addresses the linker makes.
-// Next: 0x1bfa7e, the registration of "TimerExt" (0x581c720), its field "type" on an enumeration of the class
-// whose vtable is at 0x16c7400 (0x1bfc15)
-int FUN_001bd010(void *argument) /* derived name */
+// NONMATCHING: a draft from the head: 0x1bd010 to 0x1c1840, 18,391 bytes of 125,078; 3,682 of the base's 3,808
+// instructions there aligned (registers masked, round 2364E). Left there: the frame's size, the argument kept in it
+// (0x1bd02b, read again at 0x1be1ce), what is spilled (the saved heap, 0x1bef2e), addresses the linker makes, and the
+// old name of a field read twice where a registration has three fields (0x1bfe3b, 0x1bfe55; DECISIONS-2.md, D116's
+// open class: 77 of 77 such registrations of the base).
+// Next: 0x1c1840, the registration of "IndicatorGOExt" under "GameObjectExt" (0x1c1d87)
+int FUN_001bd010(Holder001bd010 *holder) /* derived name */
 {
     /* read once for both words (0x1bd05a). They are untyped in its class:
      * the first is the function that takes a scene's root */
     Member05938c40_38 *resources = D_5938c40->unknown38;
     resources->unknown118[0] = reinterpret_cast<void *>(FUN_001bbc00);
-    resources->unknown118[1] = argument;
+    resources->unknown118[1] = holder;
     D_593a588 = FUN_002034c0;
 
     for (int i = 0; i < 257; ++i) {
@@ -348,5 +505,13 @@ int FUN_001bd010(void *argument) /* derived name */
     registerEditorExtraInfo();
     registerRemapButtonSet();
     registerPropertySwitchExt();
+    registerTimerExt();
+
+    /* the sets of the buttons, made of the type registered above, the type
+     * read once the name is made (0x1c04a2) */
+    holder->buttonSets.set(
+        static_cast<Object016cbe98 *>(D_5945a38->newObject(Name("TricoButtonSets"), D_5818fb8)));
+    FUN_00a2b8c0();
+    registerGameObjectExt();
     return 1;
 }
