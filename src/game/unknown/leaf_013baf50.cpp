@@ -13,9 +13,9 @@
 void FUN_013baf50(Object013bb3f0 *self)
 {
     if (self->count > 0) {
-        self->mutex.Lock();
+        self->condition.mutex.Lock();
         while (self->count > 0)
-            self->conditionVariable.Wait(self->mutex);
-        self->mutex.Unlock();
+            self->condition.conditionVariable.Wait(self->condition.mutex);
+        self->condition.mutex.Unlock();
     }
 }

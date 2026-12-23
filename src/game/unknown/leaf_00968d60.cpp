@@ -41,31 +41,12 @@ void FUN_00967fc0(Object00968d60 *self, Owner00967fc0 *owner, unsigned count) /*
         owner->entryCount = self->count;
 }
 
-/* derived names: every entry that has items is updated: its first item,
- * the entry's int taken from its source when that one answers non-zero,
- * the other items, then the entry's owner; the answers are or'ed together
- * and returned. No caller found. */
-// NONMATCHING: 80/82 at the base's size: the loop's two zeros are written
-// result first (`xor edx, edx; xor r15d, r15d`), the base's counter first
-// (0x968d82). The counter declared before the result gives the base's order
-// (the header's phis: count, i, result) but the coalescer then commutes the
-// last `or` and joins the result with the returned value (`or edx, eax`,
-// r12 and r15 exchanged, 62/82). Three compiles and this form again.
+/* derived name: every entry is updated; the answers are or'ed together and
+ * returned. No caller found. */
 int FUN_00968d60(Object00968d60 *self) /* derived name */
 {
     int result = 0;
-    for (unsigned i = 0; i < self->count; ++i) {
-        Object016b0ea0 &entry = self->entries[i];
-        int changed = 0;
-        if (entry.items.size() != 0) {
-            changed = entry.items.at(0).get()->update();
-            if (changed)
-                entry.unknown18 = entry.source->value();
-            for (unsigned j = 1, count = entry.items.size(); j < count; ++j)
-                changed |= entry.items.at(j).get()->update();
-            changed |= entry.owner.get()->update();
-        }
-        result |= changed;
-    }
+    for (unsigned i = 0; i < self->count; ++i)
+        result |= self->entries[i].update();
     return result;
 }

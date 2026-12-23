@@ -23,20 +23,10 @@ static inline void waitBriefly() /* derived name */
 }
 
 /* 0xd687e0: in mode 3 a spin until one count is left, else the wait for the
- * count to reach zero (FUN_013baf50); then the condition variable and the
- * mutex destroyed (render/ps4/util's reports, lines 119 and 126), the
- * members released last first and the base's destructor in line */
-// NONMATCHING: registers only, 198/199 instructions in the module (893 bytes, base 895): the base
-// keeps the condition variable's address in r14 (`lea r14, [rbx+0x58]` after the join, `mov rdi, r14`
-// at the first Destory and at the member's destructor after the mutex's), the build makes it again at
-// each (`lea rdi, [rbx+0x58]`). Round 571E: everything else is the base's (the mode and the spinning
-// count read volatile, the report and the base's destructor inlined by the link). Round 574E: the
-// count is a volatile field (tlg_game_object013bb3f0.h; no function of the module changes). The link
-// IR forms the address once per user, in the Destory's block and in ~ConditionVariable's (two GEPs
-// of %this, 4, 0, 0, neither dominating the other), where the base's lea is in the join block
-// before the flag's branch (0xd688eb): the base's IR has one address at the join. Next: what keeps
-// one GEP at the join (a model, not compiled: a common pointer in the source is merged by
-// InstCombine into each user's GEP, so it needs a use at the join itself).
+ * count to reach zero (FUN_013baf50); then the members released last first,
+ * the waiter's condition variable and mutex among them (its destructor;
+ * render/ps4/util's reports, lines 119 and 126), and the base's destructor
+ * in line */
 Object016c81c0::~Object016c81c0()
 {
     if (mode == 3) {
@@ -47,8 +37,6 @@ Object016c81c0::~Object016c81c0()
     } else {
         FUN_013baf50(&waiter);
     }
-    waiter.conditionVariable.Destory();
-    waiter.mutex.Destory();
 }
 
 /* 0xd68470: the base made, the arrays empty, the waiter's count at zero and

@@ -49,7 +49,13 @@ class Grid0097bb30 : public Object016b9108 /* derived name */
     u8 unknown60[0x30];
     float safeDistance; /* +0x90 */
     int isClose;        /* +0x94: set when the fill reaches nothing (FUN_00978520) */
-    u8 unknown98[0x28];
+    u8 unknown98[0x14];
+    float
+        neckRatio; /* +0xac: derived name: the head's command hands its two ratios on (0x112dd85) */
+    float headRatio;               /* +0xb0: derived name (0x112dd8d) */
+    float escapePositionBlendRate; /* +0xb4 */
+    float escapeRotationBlendRate; /* +0xb8 */
+    u8 unknownbc[0x4];
     Cell0097bb30 *cells; /* +0xc0 */
     u8 unknownc8[0x8];
     Float4A position; /* +0xd0: FUN_0112bcd0 takes the way to a point from it (0x112c791) */
@@ -65,7 +71,9 @@ class Grid0097bb30 : public Object016b9108 /* derived name */
     Rows016ab5d0 *rows1b8; /* +0x1b8 (FUN_002c4300) */
     u8 unknown1c0[0x10];
     int aiStatus; /* +0x1d0 */
-    u8 unknown1d4[0x9c];
+    u8 unknown1d4[0x4];
+    int unknown1d8; /* +0x1d8 (0x112d6e9) */
+    u8 unknown1dc[0x94];
     int isTargetVisible; /* +0x270 */
     u8 pad274[0x4];
     Object016cdd88 *baseParam; /* +0x278: set once by FUN_0112bcd0 (0x112c9b6) */
@@ -75,9 +83,16 @@ class Grid0097bb30 : public Object016b9108 /* derived name */
     float narrowHillPitch;           /* +0x310 */
     float narrowHillCeilHeight;      /* +0x314 */
     float hillPitch;                 /* +0x318: under 0 the up hill's name is taken (0x112cb04) */
-    u8 unknown31c[0x2a8];
+    u8 unknown31c[0x2a0];
+    float adjustNeckCurrentTime; /* +0x5bc */
+    u8 unknown5c0[0x4];
     float unknown5c4; /* +0x5c4 */
-    u8 unknown5c8[0x3b8];
+    u8 unknown5c8[0x2bc];
+    float unknown884; /* +0x884: over 0 it stands for the time above (0x112d9d8, 0x112dac3) */
+    u8 unknown888[0x88];
+    int unknown910; /* +0x910 (0x112d9e2, 0x112da8e) */
+    int unknown914; /* +0x914 (0x112d9f0, 0x112da9b) */
+    u8 unknown918[0x68];
     int isPathWalk; /* +0x980 */
     u8 unknown984[0x1c];
     Name pathWalkPivotSetName; /* +0x9a0 */

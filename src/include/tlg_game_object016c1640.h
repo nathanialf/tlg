@@ -3,14 +3,18 @@
 #ifndef TLG_GAME_OBJECT016C1640_H
 #define TLG_GAME_OBJECT016C1640_H
 
+#include <algorithm>
 #include "tlg_game_array.h"
 #include "tlg_game_block.h"
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object00c1b7f0.h"
 #include "tlg_game_object0140dc00.h"
+#include "tlg_game_axisturn00fdae80.h"
+#include "tlg_game_frame.h"
 #include "tlg_game_object016a8430.h"
 #include "tlg_game_object016cde08.h"
+#include "tlg_game_vector00fdab40.h"
 
 /* derived names: the base of the member at +0x470 of Object016c1640, whose
  * vtable is at 0x16d5e30 (config/vtables.derived.base.txt): Object016d59b0's
@@ -333,19 +337,75 @@ struct Holder0112a9b0 { /* derived name */
 
 class Object016c1640;
 
+/* derived name: the object at +0x10 of the next, its class not traced */
+struct Object0112d76c {
+    u8 unknown0[0x14];
+    float step14; /* +0x14: the step of FUN_0113e290's walk (0x112d777) */
+};
+
 /* derived names: an object whose int at +0xcc sets a bit of the head's command (0x112bd5a), with the point the head
  * stands at (0x112ce61: one unaligned load of 16 bytes) */
 struct Object0112bd56 { /* derived name */
-    u8 unknown0[0x20];
+    u8 unknown0[0x10];
+    Object0112d76c *unknown10; /* +0x10 (0x112d76c) */
+    u8 unknown18[0x8];
     Float4Data position20; /* +0x20 */
-    u8 unknown30[0x9c];
-    int unknowncc; /* +0xcc */
+    u8 unknown30[0x3c];
+    int unknown6c; /* +0x6c: what is followed is taken at once (0x112d582, 0x112d752) */
+    u8 unknown70[0x10];
+    Float4Data
+        position80; /* +0x80: the parent's distance is taken from it (0x112d7aa to 0x112d7ca) */
+    u8 unknown90[0x38];
+    float unknownc8; /* +0xc8: its square scales the ratios of the neck and the head (0x112cbaa) */
+    int unknowncc;   /* +0xcc */
+    u8 unknownd0[0x3c];
+    float
+        parentRatio; /* +0x10c: derived name: held against the registered parentValidRatio (0x112d84d) */
 };
 
 /* derived name: the object an instance holds at +0x460, its class not traced */
 struct Object0112cbb2 {
     u8 unknown0[0x2c];
     int unknown2c; /* +0x2c (0x112cbf4) */
+    u8 unknown30[0x1d60];
+    float unknown1d90; /* +0x1d90: scales the neck's ratio (0x112cbcb) */
+    u8 unknown1d94[0x34];
+    float unknown1dc8; /* +0x1dc8: scales the head's (0x112cbd3) */
+    u8 unknown1dcc[0x1dd8];
+    float unknown3ba4; /* +0x3ba4 (0x112da56) */
+    u8 unknown3ba8[0x38];
+    float unknown3be0; /* +0x3be0 (0x112da5e) */
+};
+
+/* derived names: a value that follows a target step by step: the way it made in the last step and the way left to the
+ * target, scaled by the registered blendBaseRatioAmp and blendBaseRatioFric, no faster than a speed where one is given.
+ * Two of them in a row (0x112db81 to 0x112dc3c, 0x112dc54 to 0x112dd12) */
+struct Follow0112db81 {
+    float value;  /* +0x0 */
+    float target; /* +0x4 */
+    float last;   /* +0x8: the value ahead of the last step */
+    float amp;    /* +0xc */
+    float fric;   /* +0x10 */
+    float maxVel; /* +0x14: under 0 for no limit */
+
+    void step(float time)
+    {
+        if (time < 1e-10f)
+            return;
+        const float moved = value - last;
+        float move = ((target - value - moved) / time * (time * time * amp) + moved) * fric;
+        last = value;
+        if (maxVel >= 0.0f)
+            move = copySign00fdae80(std::min(fabsf(move), maxVel * time), move);
+        value += move;
+    }
+
+    /* at rest at 0 (0x112dd2d to 0x112dd4e: both in this order) */
+    void reset()
+    {
+        last = 0.0f;
+        value = 0.0f;
+    }
 };
 
 /* derived names: the member at +0x1ac0 of Object016c1640 (its last field read is the float at +0x1a80),
@@ -388,7 +448,9 @@ class Command016c1640 /* derived name */
     Object016a8430 *condor13d8;
     float timeStep; /* +0x13e0 (0x112bd13) */
     float rate;     /* +0x13e4: 1 / timeStep (0x112bd1f) */
-    u8 unknown13e8[0xd0];
+    u8 unknown13e8[0x78];
+    Frame016c1128 frame1460; /* +0x1460 (0x112d7da, 0x112d7eb) */
+    u8 unknown1480[0x38];
     Array05943280<int> array14b8; /* +0x14b8: elements not traced */
     Array05943280<int> array14d0; /* +0x14d0: elements not traced */
     u8 unknown14e8[0x18];
@@ -396,15 +458,23 @@ class Command016c1640 /* derived name */
     u8 unknown1518[0x28];
     Float4A point1540;    /* +0x1540 (0x112cdb8, 0x112cdca, 0x112cde6) */
     Float4A rotation1550; /* +0x1550: turns VECTOR_Z for the neck support (0x112c716) */
-    u8 unknown1560[0x380];
+    u8 unknown1560[0x2f4];
+    float
+        parentTime; /* +0x1854: derived name: the time the parent stays valid, from parentValidTime (0x112d87b) */
+    u8 unknown1858[0x18];
+    Follow0112db81 neckRatio; /* +0x1870: derived name */
+    Follow0112db81 headRatio; /* +0x1888: derived name */
+    u8 unknown18a0[0x40];
     int unknown18e0; /* +0x18e0: cleared, its value kept in the next (0x112bd27 to 0x112bd33) */
     int unknown18e4; /* +0x18e4: +0x18e0 as the last call left it */
     Ref00503fb0<Object016b9108> ref18e8; /* +0x18e8 */
     Array05943280<int> array18f0;        /* +0x18f0: elements not traced */
     Array05943280<int> array1908;        /* +0x1908: elements not traced */
-    u8 unknown1920[0x160];
+    u8 unknown1920[0x150];
+    Vector4Loop
+        parentRadius; /* +0x1a70: follows the registered parentRadiusNeck and parentRadiusHead (0x112d738) */
     float
-        easedSide; /* +0x1a80: follows the condor's place across its path (0x112d56f to 0x112d579) */
+        easedSide; /* +0x1a80: follows the condor's place across its path (0x112d56f to 0x112d5d9) */
 };
 
 /* derived names: the members at +0x1540 and +0x1670 of Object016c1640: a
@@ -510,16 +580,20 @@ class Object016c1640 : public Object00c1b7f0, public Object013cd320 /* derived n
     int lastStatus;                           /* +0x300: "LastStatus" */
 
   private:
-    float unknown304;     /* +0x304: 7 */
-    float unknown308;     /* +0x308: -14.5 */
-    float unknown30c;     /* +0x30c: 1 */
-    int unknown310[3];    /* +0x310: cleared */
-    Name name31c;         /* +0x31c */
-    Name name320;         /* +0x320 */
-    int unknown324[3];    /* +0x324: cleared */
-    void *unknown330;     /* +0x330 */
-    float unknown338;     /* +0x338: 1 */
-    int unknown33c[4];    /* +0x33c: cleared */
+    float unknown304;  /* +0x304: 7 */
+    float unknown308;  /* +0x308: -14.5 */
+    float unknown30c;  /* +0x30c: 1 */
+    int unknown310[3]; /* +0x310: cleared */
+    Name name31c;      /* +0x31c */
+    Name name320;      /* +0x320 */
+    int unknown324[3]; /* +0x324: cleared */
+    void *unknown330;  /* +0x330 */
+    float unknown338;  /* +0x338: 1 */
+
+  public:
+    float parentRatio33c[4]; /* +0x33c: cleared; the first the ratio of the parent (0x112d890) */
+
+  private:
     Float4A unknown350;   /* +0x350: VECTOR_W */
     Float4A unknown360;   /* +0x360: VECTOR_W */
     void *unknown370;     /* +0x370 */

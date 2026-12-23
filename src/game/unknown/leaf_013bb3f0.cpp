@@ -12,8 +12,8 @@
 void FUN_013bb3f0(Object013bb3f0 *self)
 {
     if (__sync_fetch_and_sub(&self->count, 1) == 1) {
-        self->mutex.Lock();
-        self->conditionVariable.Broadcast();
-        self->mutex.Unlock();
+        self->condition.mutex.Lock();
+        self->condition.conditionVariable.Broadcast();
+        self->condition.mutex.Unlock();
     }
 }

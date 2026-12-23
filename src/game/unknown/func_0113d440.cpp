@@ -2,6 +2,7 @@
 #include "tlg_game_array.h"
 #include "tlg_game_axis01353470.h"
 #include "tlg_game_fade013d2490.h"
+#include "tlg_game_fade013e7030.h"
 #include "tlg_game_joint013eb0a0.h"
 #include "tlg_game_frames013fb310.h"
 #include "tlg_game_name.h"
@@ -17,6 +18,7 @@
 #include "tlg_game_reach013ff4e0.h"
 #include "tlg_game_limb01459630.h"
 #include "tlg_game_blend013d43c0.h"
+#include "tlg_game_clamp.h"
 #include "tlg_game_float4_operators.h"
 #include "tlg_game_grid0097bb30.h"
 #include "tlg_game_object016ab1d8.h"
@@ -191,6 +193,9 @@ static NOINLINE void FUN_0113e1a0(Float4 *point, const Float4A &normal,
 void FUN_0113d640(float *value, float target, float speed, float step,
                   float threshold); /* derived name */
 
+void FUN_0113e290(Vector4Loop *value, const Vector4Loop &target, float speed,
+                  float step); /* derived name */
+
 /* derived name: the path the condor follows, as a reference of the caller's own: taken for a test and dropped
  * (0x112cc35 to 0x112ccb3), then taken again for its direction (0x112ccd0 to 0x112cd8d) */
 static inline Ref00503fb0<Object016ab1d8> detailPathOf(const Object016a8430 &condor)
@@ -198,16 +203,31 @@ static inline Ref00503fb0<Object016ab1d8> detailPathOf(const Object016a8430 &con
     return condor.part5d8;
 }
 
+/* derived name: the settings of an instance's head */
+static inline Object016cdd88 *baseParamOf(Object016c1640 &bird)
+{
+    return static_cast<Object016cdd88 *>(bird.ref2c0.get());
+}
+
+/* derived name: the neck support of an instance's owner, as a reference of the caller's own, none without an owner
+ * (0x112d5e6 to 0x112d6bd) */
+static inline Ref00503fb0<Grid0097bb30> neckSupportOf(Object016c1640 &bird)
+{
+    if (!bird.owner.get())
+        return Ref00503fb0<Grid0097bb30>();
+    return static_cast<Object016ab5d0 *>(bird.owner.get())->held4d8;
+}
+
 /* derived names: the step of the bird's head. The step's time and its rate are kept and the instance's status begins
  * anew; the pivot set asked for is taken (the one at +0x2e8 once, else the one at +0x2e0, else the first), and the set
  * at +0x2d8, a copy of it when there is none, moves towards it by pivotSetInterp. */
 // In this file for the vector constants it reads (0x5ad3520 to 0x5ad3580: 0x112c6ed, 0x112c754, 0x112c7ab, 0x112c830).
-// NONMATCHING: 7,799 bytes of 29,922, 930 of 5,346 instructions aligned: the first parts alone, 0x112bcd0 to 0x112d579,
-// but for the two products kept at 0x112cbde and 0x112cbe6, whose first use is at 0x112d888; the rest is not written.
-// Open in them: the loop over the pivots' lists is unrolled by five here and stands in the base (its inner body 0x112bfe1
-// to 0x112c13a), the order of the interpolation's loads (0x112bfed), the way of a released object, which joins the flag's
-// one test in the base (0x112cc2b to 0x112ccb3) and has a test of its own here, and FUN_0113d640, a call in the base
-// (0x112d579) and taken in line here.
+// NONMATCHING: 9,730 bytes of 29,922, 1,171 of 5,346 instructions aligned: the first parts alone, 0x112bcd0 to 0x112dd95;
+// the rest is not written. Open in them: the loop over the pivots' lists is unrolled by five here and stands in the base
+// (its inner body 0x112bfe1 to 0x112c13a), the order of the interpolation's loads (0x112bfed), the way of a released
+// object, which joins the flag's one test in the base (0x112cc2b to 0x112ccb3) and has a test of its own here, and the
+// ratios of the neck and the head, one pair of lanes in the base (0x112d92e to 0x112da2a, 0x112da70 to 0x112db68) and two
+// floats here.
 void Command016c1640::FUN_0112bcd0(float step)
 {
     Object016c1640 *const gaze = owner;
@@ -341,8 +361,14 @@ void Command016c1640::FUN_0112bcd0(float step)
     }
 
     FUN_011331c0();
+    /* INFERRED as locals: the instance and its settings are read again behind the call (0x112cba3, 0x112cbc0) and kept */
+    Object016c1640 *const bird = owner;
+    Object016cdd88 *const param = baseParamOf(*bird);
+    const float strength = unknown18->unknownc8 * unknown18->unknownc8;
+    const float neckScale = strength * bird->unknown460->unknown1d90;
+    const float headScale = strength * bird->unknown460->unknown1dc8;
     float across = 1.0f; /* derived name (0x112bd01; 0x112d4f7, 0x112d534, 0x112d546) */
-    if (condor13d8 && gaze->unknown460->unknown2c && condor13d8->part5d8.get()) {
+    if (condor13d8 && bird->unknown460->unknown2c && condor13d8->part5d8.get()) {
         /* INFERRED as a local: read once behind the null test and ahead of the raise (0x112cc18), kept over the raise
          * and the release, tested behind them (0x112ccb3) */
         const bool hidden = unknown18e0 & 1;
@@ -382,6 +408,82 @@ void Command016c1640::FUN_0112bcd0(float step)
         }
     }
     FUN_0113d640(&easedSide, across, 5.0f, timeStep, 1e-10f);
+    if (unknown18->unknown6c)
+        easedSide = 1.0f;
+    /* INFERRED as a local: kept over the release of the support (0x112d663, 0x112d6b2) for the head (0x112d764) */
+    const float eased = fade013e7030::clamp(easedSide, 0.0f, 1.0f);
+    easedSide = eased;
+
+    float neck = eased * neckScale;
+    Grid0097bb30 *const support = neckSupportOf(*bird).get();
+    if (support && (baseParamOf(*bird)->ctrlFlags & 0x20) &&
+        (baseParamOf(*bird)->ctrlFlags & 0x100) && !support->unknown1d8)
+        neck = 1.0f;
+    bool forced = false; /* derived name */
+    if (bird->ref2d0.get())
+        forced = bird->ref2d0.get()->forceParentCheck == 1;
+
+    const Vector4Loop radius(param->parentRadiusNeck[0], param->parentRadiusNeck[1],
+                             param->parentRadiusHead[0], param->parentRadiusHead[1]);
+    if (unknown18->unknown6c)
+        parentRadius = radius;
+    float head = eased * headScale;
+    FUN_0113e290(&parentRadius, radius, 4.0f, unknown18->unknown10->step14);
+
+    /* the way to the parent's place, parentOfs turned with its frame: under the radii each ratio falls with it */
+    const Float4A from = unknown18->position80;
+    Frame016c1128 parent = frame1460;
+    Float4A ofs;
+    FUN_01343bb0(&ofs, param->parentOfs, parent.unknown10.xyzw);
+    parent.unknown0.x += ofs.x;
+    parent.unknown0.y += ofs.y;
+    parent.unknown0.z += ofs.z;
+    if (unknown18->parentRatio >= param->parentValidRatio)
+        parentTime = param->parentValidTime;
+    bird->parentRatio33c[0] = unknown18->parentRatio;
+    if (parentTime > 0.0f) {
+        const float way = distance(from, parent.unknown0);
+        float neckLimit =
+            clampUnit013d43c0((way - parentRadius[0]) / (parentRadius[1] - parentRadius[0]));
+        float headLimit =
+            clampUnit013d43c0((way - parentRadius[2]) / (parentRadius[3] - parentRadius[2]));
+        if (support && (baseParamOf(*bird)->ctrlFlags & 0x20) && !forced &&
+            (baseParamOf(*bird)->ctrlFlags & 0x100) &&
+            (support->adjustNeckCurrentTime > 0.0f || support->unknown884 > 0.0f) &&
+            support->unknown910 && support->unknown914) {
+            neckLimit = 1.0f;
+            headLimit = 1.0f;
+        }
+        neck = std::min(neck, neckLimit);
+        head = std::min(head, headLimit);
+        parentTime -= timeStep;
+    }
+    if (support && !forced &&
+        bird->unknown460->unknown3ba4 * bird->unknown460->unknown3be0 > 0.0f) {
+        if (support->unknown910 == 1 && support->unknown914 == 1 && support->aiStatus == 4 &&
+            (support->adjustNeckCurrentTime > 0.0f || support->unknown884 > 0.0f)) {
+            neck = clampTo(neck, support->escapePositionBlendRate, 1.0f);
+            head = clampTo(head, support->escapeRotationBlendRate, 1.0f);
+        }
+    }
+
+    neckRatio.amp = param->blendBaseRatioAmp;
+    neckRatio.fric = param->blendBaseRatioFric;
+    neckRatio.target = neck;
+    neckRatio.step(timeStep);
+    headRatio.amp = param->blendBaseRatioAmp;
+    headRatio.fric = param->blendBaseRatioFric;
+    headRatio.target = head;
+    headRatio.step(timeStep);
+    if (unknown18->unknown6c) {
+        neckRatio.reset();
+        headRatio.reset();
+    }
+    if (support && (baseParamOf(*bird)->ctrlFlags & 0x20) &&
+        (baseParamOf(*bird)->ctrlFlags & 0x100)) {
+        support->neckRatio = neckRatio.value;
+        support->headRatio = headRatio.value;
+    }
 }
 
 /* derived name: a value clamped to [low, high] */
@@ -599,7 +701,7 @@ Object016c1640::Object016c1640(const Name &name)
       unknown280(0), unknown290(0.0f, 1.0f, 0.0f, 0.0f), unknown2a0(60.0f), unknown2a4(3),
       unknown2a8(0.6f), unknown2ac(1.0f), unknown2b0(1.0f), unknown2b4(), dispFlag(0), status(0),
       lastStatus(0), unknown304(7.0f), unknown308(-14.5f), unknown30c(1.0f), unknown310(),
-      unknown324(), unknown330(0), unknown338(1.0f), unknown33c(), unknown350(VECTOR_W),
+      unknown324(), unknown330(0), unknown338(1.0f), parentRatio33c(), unknown350(VECTOR_W),
       unknown360(VECTOR_W), unknown370(0),
       points380{VECTOR_W, VECTOR_W, VECTOR_W, VECTOR_W, VECTOR_W, VECTOR_W, VECTOR_W},
       unknown3f0(0.0f, 10.0f, 1.0f, 1.0f), unknown400(0), unknown404(0.5f), unknown408(1),

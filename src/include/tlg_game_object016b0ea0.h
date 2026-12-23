@@ -134,6 +134,26 @@ class Object016b0ea0 : public EntryBase0092cec0 /* derived name */
     Object016b0ea0(Owner00967fc0 *owner, unsigned index, unsigned count);
     virtual ~Object016b0ea0();
 
+    /* derived name: an entry that has items is updated: its first item, its
+     * int taken from its source when that one answers non-zero, the other
+     * items, then its owner; the answers or'ed together. Inferred, in line in
+     * its one caller, FUN_00968d60: the three functions beside that one
+     * which go over the entries (FUN_009683f0, FUN_009686b0, FUN_009687e0)
+     * each call a function of the entry's (0x9684ea, 0x968732, 0x96880a) */
+    int update()
+    {
+        int changed = 0;
+        if (items.size() != 0) {
+            changed = items.at(0).get()->update();
+            if (changed)
+                unknown18 = source->value();
+            for (unsigned j = 1, count = items.size(); j < count; ++j)
+                changed |= items.at(j).get()->update();
+            changed |= owner.get()->update();
+        }
+        return changed;
+    }
+
     Owner00967fc0 *owner30;                         /* +0x30 */
     Ref00503fb0<Object016ccc70> pool;               /* +0x38 */
     Ref00503fb0<Owner00968d60> owner;               /* +0x40 */
