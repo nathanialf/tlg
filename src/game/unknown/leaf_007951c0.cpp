@@ -1,4 +1,6 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include <new>
+
 #include "tlg_game_array.h"
 #include "tlg_libc.h"
 #include "tlg_math.h"
@@ -40,7 +42,7 @@ void Request007951c0::set(const Float4 &rotation, const Float4 &direction, int f
     const float heading = atan2f(local.x, local.z) * (180.0f / 3.14159265f) + 90.0f;
     unknown18 = value;
     turns.removeAll();
-    turns.push(Float4A(90.0f, heading, 0.0f, 1.0f));
+    new (turns.append()) Float4A(90.0f, heading, 0.0f, 1.0f);
     unknown40 = first;
     unknown44 = other;
     unknown48 = second;

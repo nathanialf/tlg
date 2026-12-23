@@ -77,33 +77,6 @@ template <class T> class Array05943280 /* derived name */
         new (&data[index]) T(value);
     }
 
-    /* appends a reference to an object held by pointer, made in the slot
-     * (FUN_007267f0, FUN_00b00e00, FUN_00cf0e60: the raise and the release
-     * of the reference the search was given share the count's address,
-     * `lea rbx, [r15+8]` at 0x7269c8 and 0x726996, so both are made from the
-     * object's pointer; pushUnique's element is made the same way) */
-    template <class U> void pushObject(U *value) /* derived name */
-    {
-        unsigned index = count++;
-        if (count > capacity)
-            grow(count);
-        new (&data[index]) T(value);
-    }
-
-    /* push() of a reference whose element is made from the object's pointer,
-     * as pushUnique()'s is (FUN_00204450, FUN_00911230: the element's raise
-     * and the release of the reference handed over share the count's
-     * address, `lea rbx, [r14+8]` at 0x204623 and 0x20462c, 0x911361 and
-     * 0x91136a; 0xbe8a30 and 0xbe8a39 in a third), where push()'s copy forms
-     * it again (FUN_00537910, 0x537a7f and 0x537a8c) */
-    void pushReference(const T &value) /* derived name */
-    {
-        unsigned index = count++;
-        if (count > capacity)
-            grow(count);
-        new (&data[index]) T(value.get());
-    }
-
     /* puts a copy of the value before the first element: an empty array
      * appends it, else the count is raised, the block grown when it is full
      * and the elements moved up one (FUN_006e0240, over floats: the bytes
@@ -147,7 +120,16 @@ template <class T> class Array05943280 /* derived name */
      * slot returned unconstructed for the caller's placement new (0x8e848a
      * to 0x8e8578: `lea eax, [rbx+1]; mov [r12+0xa0], eax; cmp eax,
      * [r12+0xa4]; jbe`, the growth, then the element's constructor in the
-     * slot with no temporary) */
+     * slot with no temporary). The functions that add a reference their
+     * list does not hold make it so, in line in their unit where push() is a
+     * call: from the object's pointer in FUN_007267f0, FUN_00b00e00,
+     * FUN_00204450 and FUN_00911230 (the element's raise and the release of
+     * the reference compared share the count's address, `lea rbx, [r15+8]`
+     * at 0x7269c8 and 0x726996, `lea rbx, [r14+8]` at 0x204623 and
+     * 0x20462c), a copy in FUN_00537910 (0x537a7f and 0x537a8c form it
+     * twice), FUN_00cf0e60 (0xcf10ae and 0xcf10b2), FUN_00537730,
+     * FUN_00236a70 and FUN_00d68b80. A Name the list does not hold is made
+     * the same way (FUN_00599be0, 0x599d90; FUN_013493e0, 0x1349738) */
     T *append() /* derived name */
     {
         unsigned index = count++;
@@ -226,11 +208,10 @@ template <class T> class Array05943280 /* derived name */
      * eax, ecx; cmp [r15+0xc], eax; jae`, the reallocation, then `mov rbx,
      * [r14]` and the bytes left counted down, the append inlined). Over
      * Names and counted references the append stays a call (FUN_0134cea0
-     * calling FUN_01344a20, FUN_013a6db0 calling FUN_0138e360): the
-     * reference's copy raises its count out of line (tlg_game_node.h's
-     * raiseReference), which makes the append cost 225 at stage 1, the
-     * threshold; over Names the append (cost 200) is compiled in its own
-     * unit and declared for every other (the end of this file). */
+     * calling FUN_01344a20, FUN_013a6db0 calling FUN_0138e360): with
+     * the growth's call (grow()) the append costs 225 and more at stage 1,
+     * the threshold; over Names it is also declared for every unit but its
+     * own (the end of this file). */
     void append(const Array05943280 &other); /* derived name */
 
     /* appends a reference to the value's object unless an element holds it;
@@ -765,7 +746,19 @@ template <class T> class Array05943280 /* derived name */
      * others the scheduler after allocation puts the block's load first
      * (FUN_001b59d0: `mov [rbx+0xc], eax` at 0x1b5a1b, then `mov rsi, [rbx];
      * mov edx, [rbx+0x10]`). The block is aligned as its elements are (8 for
-     * the references, 16 for the 64-byte elements at 0x342e8d) */
+     * the references, 16 for the 64-byte elements at 0x342e8d).
+     *
+     * The first block's heap is asked of the table's unit (heapAt): a call
+     * when a unit is compiled, gone after the link. The appends' calls show
+     * the 25 it adds to their cost at the unit stage: over references
+     * (FUN_0138e360, 219 sites, and the pushes of 16 classes, 40 sites),
+     * over Float4A (0xa670a0, six sites of FUN_00a66840), over a curve's
+     * points (0x4cd860, three sites of FUN_004bcc80), over the lists of
+     * FUN_008e08e0 (0x8e36c0, three sites) and in addUnique over Names
+     * (0x4cd930, six sites of FUN_00804df0) an append costs 210 or 215
+     * without it, in line under the threshold of 225, and the base calls
+     * every one; over pointers the append with the call is still in line
+     * with its index used (FUN_006e15a0) */
     void grow(unsigned size)
     {
         unsigned step = size / 2 + 1;
@@ -774,7 +767,7 @@ template <class T> class Array05943280 /* derived name */
         target = target < 0x1fffffffu ? target : 0x1fffffffu;
         capacity = target;
         const unsigned bytes = target * sizeof(T);
-        Owner05943280 *first = D_5943280[allocator].get();
+        Owner05943280 *first = heapAt(allocator);
         data = static_cast<T *>(reallocateBlock(data, bytes, alignof(T), first));
     }
 

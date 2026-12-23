@@ -1,4 +1,6 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include <new>
+
 #include "tlg_game_array.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object0092cba0.h"
@@ -31,6 +33,6 @@ void FUN_00236a70(Owner00236a70 *owner) /* derived name */
         gathered->slot14(0);
         AtomicRef0045c470<Object0092cba0> reference(gathered);
         if (!owner->gathered.contains(reference))
-            owner->gathered.push(reference);
+            new (owner->gathered.append()) AtomicRef0045c470<Object0092cba0>(reference);
     }
 }

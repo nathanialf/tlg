@@ -28,23 +28,25 @@ struct Link00aabe40 {   /* derived name */
 };
 
 /* what an instruction holds (+0x8 of it, 0x28 bytes, cleared whole when
- * made: `vmovups [r14+8], ymm0; mov qword [r14+0x28], 0` at 0xaaabf2): four
- * values FUN_00aaa750 is given, two it clears with them (stored apart as
- * floats, never merged with each other as two ints are), a value at +0x18
- * (FUN_00aaac60 sets it; -1 when new), an int at +0x1c and one at +0x20
- * that keeps the value and +0x1c cleared when set (FUN_00aaadc0); offsets
- * from the instruction's own */
+ * made: `vmovups [r14+8], ymm0; mov qword [r14+0x28], 0` at 0xaaabf2): the
+ * four values FUN_00aaa750 is given, the time and the number of updates since
+ * then (both cleared with them; FUN_00aab080 adds to them, `vaddss` at
+ * 0xaab30b, `lea ecx, [rax+1]` at 0xaab31b), a hold time (FUN_00aaac60 sets
+ * it; -1 when new) and the time counted against it, the pair cleared while
+ * the int at +0x28 is set (FUN_00aaadc0). FUN_00aab080 takes the
+ * instruction out when a time or the count is reached. Offsets from the
+ * instruction's own */
 struct InstructionData00aaadc0 { /* derived name */
-    float unknown8;              /* +0x8 */
-    float unknownc;              /* +0xc */
-    int unknown10;               /* +0x10 */
-    float unknown14;             /* +0x14 */
-    float unknown18;             /* +0x18 */
-    float unknown1c;             /* +0x1c */
-    float value;                 /* +0x20 */
-    int unknown24;               /* +0x24 */
+    float unknown8;              /* +0x8: summed into the object's event level */
+    float unknownc;              /* +0xc: how long it lasts after +0x14, no end when negative */
+    int unknown10;               /* +0x10: how many updates it lasts, no end when negative */
+    float unknown14;             /* +0x14: the time before it counts */
+    float unknown18;             /* +0x18: the time since it was given */
+    int unknown1c;               /* +0x1c: the updates since it was given */
+    float value;                 /* +0x20: the hold time, none when negative */
+    float unknown24;             /* +0x24: the time held */
     int unknown28;               /* +0x28 */
-    int unknown2c;               /* +0x2c */
+    int unknown2c;               /* +0x2c: its object's name was put at the links' +0xe0 */
 };
 
 /* an instruction of an interest (16 buckets of 0x38-byte entries, its next
@@ -57,8 +59,18 @@ struct Instruction00aaadc0 {      /* derived name */
 };
 
 /* an entry of a level's table of interests (64 buckets): the name of an
- * object and the table of its instructions */
-struct Interest00aaadc0 {                             /* derived name */
+ * object and the table of its instructions, which it owns (0xaab589: the
+ * table destroyed and freed, then the name released, where FUN_00aab080
+ * takes an entry out) */
+struct Interest00aaadc0 { /* derived name */
+
+    Interest00aaadc0() {}
+
+    ~Interest00aaadc0()
+    {
+        delete instructions;
+    }
+
     u32 hash;                                         /* +0x0 */
     Name name;                                        /* +0x4 */
     NameTable<Instruction00aaadc0, 16> *instructions; /* +0x8 */
@@ -106,7 +118,11 @@ struct Links00aabe40 : Object016b9108 { /* derived name */
      * FUN_00ab2a90, one of the layer's instances, called at both its sites
      * (0xaabcb3 and in FUN_00aa55a0) */
     RefArray0134f620<Object00aabe40> objects;
-    u8 unknownb8[0x30];
+    u8 unknownb8[0x28];
+    /* +0xe0: the name of the last object an instruction with its int at +0x28
+     * set began to count for (0xaab49a, 0xaab511) */
+    Name unknowne0;
+    u8 unknowne4[0x4];
     int unknowne8; /* +0xe8: tested by FUN_0032f230 */
     u8 unknownec[0x34];
     /* +0x120: the links from an entity's name (Ai2InterestObject's

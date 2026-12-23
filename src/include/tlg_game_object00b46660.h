@@ -3,10 +3,10 @@
 #ifndef TLG_GAME_OBJECT00B46660_H
 #define TLG_GAME_OBJECT00B46660_H
 
-#include "tlg_types.h"
-#include "tlg_game_object0139b6b0.h"
-#include "tlg_game_object0134f620.h"
+#include "tlg_game_array01343a80.h"
+#include "tlg_game_object016b6d70.h"
 #include "tlg_game_object016b9108.h"
+#include "tlg_game_requests0139b6b0.h"
 
 /* derived names: the complete destructor of a class whose vtable is at
  * 0x16b6160 (config/vtables.derived.base.txt; stored by FUN_001bd010 FUN_00b46660 FUN_00b467e0),
@@ -23,9 +23,10 @@ class Object00b46660 : public Counted00c14bc0 /* derived name */
      * given back (leaf_00b466a0.cpp) */
     void FUN_00b466a0();
 
-  private:
-    Object0134f620 unknown10; /* +0x10 */
-    Object0139b6b0 unknown28; /* +0x28 */
+    /* +0x10: PhysicsWindProbes (FUN_00a092d0 reads the fields that type
+     * registers under the array's lock at +0x24, 0xa0c811 to 0xa0cdfa) */
+    RefArray0134f620<Object016b6d70> components;
+    Requests0139b6b0<Object016b6d70> requests; /* +0x28: its lock at +0x3c */
 };
 
 #endif

@@ -42,21 +42,15 @@ inline ForwardIterator max_element(ForwardIterator first, ForwardIterator last)
     return first;
 }
 
-/* a pointer's value and difference types, as null pointers that select the
- * overloads below */
+/* a pointer's value type, as a null pointer that names it to the helpers below */
 template <class T> inline T *valueOf(T *) /* derived name */
 {
     return 0;
 }
 
-template <class T> inline long *differenceOf(T *) /* derived name */
-{
-    return 0;
-}
-
 template <class BidirectionalIterator1, class BidirectionalIterator2>
-inline BidirectionalIterator2 moveBackward(BidirectionalIterator1 first, /* derived name */
-                                           BidirectionalIterator1 last, BidirectionalIterator2 dest)
+BidirectionalIterator2 moveBackward(BidirectionalIterator1 first, /* derived name */
+                                    BidirectionalIterator1 last, BidirectionalIterator2 dest)
 {
     while (first != last)
         *--dest = std::move(*--last);
@@ -64,16 +58,16 @@ inline BidirectionalIterator2 moveBackward(BidirectionalIterator1 first, /* deri
 }
 
 template <class ForwardIterator1, class ForwardIterator2>
-inline void iter_swap(ForwardIterator1 left, ForwardIterator2 right)
+void iter_swap(ForwardIterator1 left, ForwardIterator2 right)
 {
     swap(*left, *right);
 }
 
 /* the hole at `hole` moved up toward `top` until `value` belongs in it */
 template <class RandomIterator, class Difference, class T, class Compare>
-inline void pushHeapHole(RandomIterator first, Difference hole, Difference top,
-                         T &&value, /* derived name */
-                         Compare comp)
+void pushHeapHole(RandomIterator first, Difference hole, Difference top,
+                  T &&value, /* derived name */
+                  Compare comp)
 {
     for (Difference index = (hole - 1) / 2; top < hole && comp(*(first + index), value);
          index = (hole - 1) / 2) {
@@ -86,9 +80,9 @@ inline void pushHeapHole(RandomIterator first, Difference hole, Difference top,
 /* the hole at `hole` moved down to the bottom along the larger children,
  * then `value` pushed up from there */
 template <class RandomIterator, class Difference, class T, class Compare>
-inline void adjustHeap(RandomIterator first, Difference hole, Difference bottom,
-                       T &&value, /* derived name */
-                       Compare comp)
+void adjustHeap(RandomIterator first, Difference hole, Difference bottom,
+                T &&value, /* derived name */
+                Compare comp)
 {
     Difference top = hole;
     Difference index = 2 * hole + 2;
@@ -106,12 +100,11 @@ inline void adjustHeap(RandomIterator first, Difference hole, Difference bottom,
     pushHeapHole(first, hole, top, std::move(value), comp);
 }
 
-template <class RandomIterator, class Difference, class T, class Compare>
-inline void makeHeap(RandomIterator first, RandomIterator last, Compare comp, Difference *,
-                     T *) /* derived name */
+template <class RandomIterator, class T, class Compare>
+void makeHeap(RandomIterator first, RandomIterator last, Compare comp, T *) /* derived name */
 {
-    Difference bottom = last - first;
-    for (Difference hole = bottom / 2; 0 < hole;) {
+    long bottom = last - first;
+    for (long hole = bottom / 2; 0 < hole;) {
         --hole;
         T value = std::move(*(first + hole));
         adjustHeap(first, hole, bottom, std::move(value), comp);
@@ -119,40 +112,45 @@ inline void makeHeap(RandomIterator first, RandomIterator last, Compare comp, Di
 }
 
 template <class RandomIterator, class Compare>
-inline void make_heap(RandomIterator first, RandomIterator last, Compare comp)
+void make_heap(RandomIterator first, RandomIterator last, Compare comp)
 {
     if (1 < last - first)
-        makeHeap(first, last, comp, differenceOf(first), valueOf(first));
+        makeHeap(first, last, comp, valueOf(first));
 }
 
-template <class RandomIterator, class Difference, class T, class Compare>
+/* the first element moved to `dest` and the hole it leaves filled with
+ * `value`. The one helper of the sort declared inline: in the worker over an
+ * order with external linkage (0x1390fd0) the unit's own optimiser left
+ * makeHeap (its count is taken anew, 0x13914da) and popHeapTop as calls, and
+ * this one's body, dearer than the link takes without the word, stands in
+ * line in both arms behind the popped value's raise (0x1391620, 0x13916e0) */
+template <class RandomIterator, class T, class Compare>
 inline void popHeap(RandomIterator first, RandomIterator last, RandomIterator dest,
                     T &&value, /* derived name */
-                    Compare comp, Difference *)
+                    Compare comp)
 {
     *dest = std::move(*first);
-    adjustHeap(first, Difference(0), Difference(last - first), std::move(value), comp);
+    adjustHeap(first, 0L, last - first, std::move(value), comp);
 }
 
 template <class RandomIterator, class T, class Compare>
-inline void popHeapTop(RandomIterator first, RandomIterator last, Compare comp,
-                       T *) /* derived name */
+void popHeapTop(RandomIterator first, RandomIterator last, Compare comp, T *) /* derived name */
 {
     T value = std::move(*(last - 1));
-    popHeap(first, last - 1, last - 1, std::move(value), comp, differenceOf(first));
+    popHeap(first, last - 1, last - 1, std::move(value), comp);
 }
 
 template <class RandomIterator, class Compare>
-inline void sort_heap(RandomIterator first, RandomIterator last, Compare comp)
+void sort_heap(RandomIterator first, RandomIterator last, Compare comp)
 {
     for (; 1 < last - first; --last)
         popHeapTop(first, last, comp, valueOf(first));
 }
 
 template <class BidirectionalIterator, class Compare, class T>
-inline void insertionSort(BidirectionalIterator first, BidirectionalIterator last,
-                          Compare comp, /* derived name */
-                          T *)
+void insertionSort(BidirectionalIterator first, BidirectionalIterator last,
+                   Compare comp, /* derived name */
+                   T *)
 {
     if (first != last) {
         for (BidirectionalIterator next = first; ++next != last;) {
@@ -173,8 +171,8 @@ inline void insertionSort(BidirectionalIterator first, BidirectionalIterator las
 
 /* the median of three sorted to the middle */
 template <class RandomIterator, class Compare>
-inline void median3(RandomIterator first, RandomIterator mid, RandomIterator last,
-                    Compare comp) /* derived name */
+void median3(RandomIterator first, RandomIterator mid, RandomIterator last,
+             Compare comp) /* derived name */
 {
     if (comp(*mid, *first))
         iter_swap(mid, first);
@@ -187,8 +185,8 @@ inline void median3(RandomIterator first, RandomIterator mid, RandomIterator las
 
 /* the median of the range sorted to the middle: of nine above 40 elements */
 template <class RandomIterator, class Compare>
-inline void median(RandomIterator first, RandomIterator mid, RandomIterator last,
-                   Compare comp) /* derived name */
+void median(RandomIterator first, RandomIterator mid, RandomIterator last,
+            Compare comp) /* derived name */
 {
     if (40 < last - first) {
         long step = (last - first + 1) / 8;
@@ -203,8 +201,8 @@ inline void median(RandomIterator first, RandomIterator mid, RandomIterator last
 
 /* the range parted around the run equal to its median: the run's two ends in `run` */
 template <class RandomIterator, class Compare>
-inline void partitionRange(RandomIterator first, RandomIterator last, /* derived name */
-                           pair<RandomIterator, RandomIterator> &run, Compare comp)
+void partitionRange(RandomIterator first, RandomIterator last, /* derived name */
+                    pair<RandomIterator, RandomIterator> &run, Compare comp)
 {
     RandomIterator mid = first + (last - first) / 2;
     median(first, mid, last - 1, comp);
@@ -259,13 +257,16 @@ inline void partitionRange(RandomIterator first, RandomIterator last, /* derived
     }
 }
 
+/* the range sorted, its shorter part by a call and the other by the loop.
+ * `mid` outlives a turn of the loop: each arm goes back to the loop's head by
+ * itself (0x139145a, 0x139148f) */
 template <class RandomIterator, class Difference, class Compare>
-inline void sortRange(RandomIterator first, RandomIterator last, Difference ideal,
-                      Compare comp) /* derived name */
+void sortRange(RandomIterator first, RandomIterator last, Difference ideal,
+               Compare comp) /* derived name */
 {
+    pair<RandomIterator, RandomIterator> mid;
     Difference count;
     for (; 32 < (count = last - first) && 0 < ideal;) {
-        pair<RandomIterator, RandomIterator> mid;
         partitionRange(first, last, mid, comp);
         ideal /= 2, ideal += ideal / 2;
 
@@ -287,7 +288,7 @@ inline void sortRange(RandomIterator first, RandomIterator last, Difference idea
 }
 
 template <class RandomIterator, class Compare>
-inline void sort(RandomIterator first, RandomIterator last, Compare comp)
+void sort(RandomIterator first, RandomIterator last, Compare comp)
 {
     sortRange(first, last, last - first, comp);
 }

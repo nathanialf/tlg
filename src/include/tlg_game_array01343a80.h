@@ -146,8 +146,8 @@ struct Array002e2940 : public Array0052d740<T, Size> { /* derived name */
  * element (tlg_game_array.h), not inline: their callers call them
  * (0xa179fb, 0xa17de2, 0xa26dbb; 0xa175e1, 0xa183e6). push() grows the
  * block through the shared array's grow() and copies into it the reference
- * it is handed, of whatever class converts to the slot's (the raise out of
- * line as every append's), as AtomicRef0045c470::set takes an object of a
+ * it is handed, of whatever class converts to the slot's (the raise in
+ * line, 0x4af640), as AtomicRef0045c470::set takes an object of a
  * class over its own (tlg_game_node.h): the node's destructor hands it
  * another array's slot itself (`mov rsi, rbx; call 0x4af640` at
  * 0xc557e3), its callers hand their own reference (0xa183df `lea rsi,
@@ -187,6 +187,24 @@ class RefArray0134f620 : public Array01343a80<Ref00503fb0<Object016b9108>> /* de
      * the layer's own, one copy for each element class (FUN_01332270 holds
      * the volumes' in line, with the references of the root class) */
     void clearOwned(); /* derived name */
+
+    /* push() with the block grown through the owner its header names: the
+     * layer's own as the other appends are (three stand in line and none is
+     * called: the relays' at 0xa0969e to 0xa09848 and the wind probes' at
+     * 0xa0c3fe to 0xa0c5e4 in FUN_00a092d0, and FUN_00803ed0's) */
+    void pushOwned(const Ref00503fb0<Object016b9108> &value); /* derived name */
+
+    /* the shared array's indexOf() as the layer's own: FUN_00a092d0 reads
+     * the count once for the append and the search, before it knows which a
+     * request asks for (0xa09690, 0xa0c3f0), so both reach it from the same
+     * class */
+    template <class K> int indexOf(const K &key) const /* derived name */
+    {
+        for (unsigned i = 0; i < count; ++i)
+            if (data[i] == key)
+                return i;
+        return -1;
+    }
 
     /* the block of an emptied array given back through the owner its header
      * names, the capacity 0 (FUN_0057d360 after removeAll(): `mov dword
@@ -260,6 +278,14 @@ template <class T> void RefArray0134f620<T>::clearOwned()
         data = static_cast<Ref00503fb0<Object016b9108> *>(reallocateOwnedBlock(
             data, 0, alignof(Ref00503fb0<Object016b9108>), D_5943280[allocator].get()));
     }
+}
+
+template <class T> void RefArray0134f620<T>::pushOwned(const Ref00503fb0<Object016b9108> &value)
+{
+    unsigned index = count++;
+    if (count > capacity)
+        growOwned(count);
+    new (&data[index]) Ref00503fb0<Object016b9108>(value);
 }
 
 template <class T> void RefArray0134f620<T>::clear(unsigned size)

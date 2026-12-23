@@ -12,9 +12,9 @@ int Object016b1468::FUN_00004340(int mask) const
     unsigned count = unknown58.size();
     int result = flags;
     for (unsigned i = 0; i < count; ++i) {
-        Ref00503fb0<Object016b9108> child(unknown58.at(i));
+        Ref00503fb0<Class137ba70> child(unknown58.at(i));
         if (child.get())
-            result |= static_cast<Class137ba70 *>(child.get())->FUN_00004340(mask);
+            result |= child.get()->FUN_00004340(mask);
     }
     return result;
 }
@@ -28,9 +28,9 @@ void Object016b1468::FUN_0137ba50()
     flags &= ~0x30;
     unsigned count = unknown58.size();
     for (unsigned i = 0; i < count; ++i) {
-        Ref00503fb0<Object016b9108> child(unknown58.at(i));
+        Ref00503fb0<Class137ba70> child(unknown58.at(i));
         if (child.get())
-            static_cast<Class137ba70 *>(child.get())->FUN_0137ba50();
+            child.get()->FUN_0137ba50();
     }
 }
 

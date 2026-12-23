@@ -18,7 +18,7 @@ void FUN_008e08e0(Object016b02e0 *list, const Name &name, Object016b02e0::Bodies
     const int found = list->names[list->previous].indexOf(name);
     if (found >= 0) {
         list->names[list->current].add(list->names[list->previous].at(found));
-        FUN_008e36c0(&list->lists[list->current], list->lists[list->previous].at(found));
+        list->lists[list->current].push(list->lists[list->previous].at(found));
         *out = list->lists[list->current].at(list->lists[list->current].size() - 1);
     } else {
         char path[0x200];
@@ -26,8 +26,8 @@ void FUN_008e08e0(Object016b02e0 *list, const Name &name, Object016b02e0::Bodies
         Object016b02e0::Bodies loaded;
         FUN_008d8ed0(path, &loaded);
         list->names[list->current].add(name);
-        FUN_008e36c0(&list->lists[list->current], loaded);
+        list->lists[list->current].push(loaded);
         *out = list->lists[list->current].at(list->lists[list->current].size() - 1);
     }
-    FUN_008e36c0(&list->handedOut, *out);
+    list->handedOut.push(*out);
 }

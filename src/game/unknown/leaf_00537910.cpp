@@ -1,4 +1,6 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include <new>
+
 #include "tlg_game_array.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object016b85e0.h"
@@ -30,7 +32,7 @@ void FUN_00537910(Array05943280<AtomicRef0045c470<Component00537910>> *found, Ob
     if (component && component->unknowna0 && (component->unknowna0->flags40 & 2)) {
         AtomicRef0045c470<Component00537910> reference(component);
         if (!found->contains(reference))
-            found->push(reference);
+            new (found->append()) AtomicRef0045c470<Component00537910>(reference);
     }
     for (unsigned i = 0; i < node->children.size(); ++i)
         FUN_00537910(found, node->childAt(i));

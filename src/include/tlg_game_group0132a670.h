@@ -18,19 +18,6 @@ struct Resource0132a670 { /* derived name */
     Descriptor0132a670 second;
 };
 
-inline void copy(Descriptor0132a670 &to, const Descriptor0132a670 &from) /* derived name */
-{
-    to = from;
-}
-
-/* the halves one after the other, the blocks read again for the second
- * (FUN_0132b780: `mov rax, [r11]; mov rbx, [r14]` between them) */
-inline void copy(Resource0132a670 &to, const Resource0132a670 &from) /* derived name */
-{
-    to.first = from.first;
-    to.second = from.second;
-}
-
 template <class T> struct Group0132a670 { /* derived name */
     u16 bits;                             /* +0x0: the slots set, bit 15 the group's first */
     u16 previousBits;                     /* +0x2 */
@@ -41,19 +28,39 @@ template <class T> struct Group0132a670 { /* derived name */
     /* copies the retired slots that were not set again into the new block,
      * the highest bit's first (the slot is the count of leading zeros), gives
      * up the retired block and takes its bits (FUN_0132b6d0, FUN_0132b780) */
-    void carry() /* derived name */
-    {
-        u16 left = ~bits & previousBits;
-        while (left) {
-            u16 slot = __lzcnt16(left);
-            left &= ~(1 << (15 - slot));
-            copy(current[slot], previous[slot]);
-        }
-        if (current)
-            previous = 0;
-        bits |= previousBits;
-    }
+    void carry(); /* derived name */
 };
+
+template <> inline void Group0132a670<Descriptor0132a670>::carry()
+{
+    u16 left = previousBits & ~bits;
+    while (left) {
+        const u16 slot = __lzcnt16(left);
+        const u16 others = ~(1 << (15 - slot));
+        current[slot] = previous[slot];
+        left &= others;
+    }
+    if (current)
+        previous = 0;
+    bits |= previousBits;
+}
+
+/* a resource's halves one after the other, the blocks read again for the
+ * second (0x132b80a, 0x132b80d) */
+template <> inline void Group0132a670<Resource0132a670>::carry()
+{
+    u16 left = previousBits & ~bits;
+    while (left) {
+        const u16 slot = __lzcnt16(left);
+        const u16 others = ~(1 << (15 - slot));
+        current[slot].first = previous[slot].first;
+        current[slot].second = previous[slot].second;
+        left &= others;
+    }
+    if (current)
+        previous = 0;
+    bits |= previousBits;
+}
 
 /* the slot operations on a group of an array, by the group's index (the
  * library's FUN_0132b6d0 likewise takes the array) */
@@ -89,8 +96,7 @@ inline void retireGroup(Group0132a670<T> *groups, u32 group, u16 bit) /* derived
     }
 }
 
-/* the groups of an array brought forward, one after the other
- * (leaf_0132b6d0.cpp) */
+/* the groups of an array brought forward (leaf_0132b6d0.cpp) */
 void FUN_0132b6d0(Group0132a670<Descriptor0132a670> *groups, u32 count); /* derived name */
 void FUN_0132b780(Group0132a670<Resource0132a670> *groups, u32 count);   /* derived name */
 

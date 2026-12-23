@@ -247,8 +247,5 @@ class Object016b02e0 : public Object016c81c0 /* derived name */
 extern Object016b02e0 *D_581f4b8;
 
 void FUN_008db510(Object016b02e0 *list); /* derived name */
-/* derived name: a copy of the list appended (leaf_008e36c0.cpp) */
-void FUN_008e36c0(Array05943280<Object016b02e0::Bodies> *array,
-                  const Object016b02e0::Bodies &value);
 
 #endif

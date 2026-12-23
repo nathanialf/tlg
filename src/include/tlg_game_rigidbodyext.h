@@ -202,6 +202,24 @@ class RigidBodyExt : public VolumeExt
         }
     }
 
+    /* the same of the gravity factor and of the angular damping, 0xa0bfb6
+     * and 0xa0bff7 (FUN_00a092d0) */
+    void setGravityFactor(float value) /* derived name */
+    {
+        if (fabsf(gravityFactor - value) > 0.0001f) {
+            gravityFactor = value;
+            flags |= 2;
+        }
+    }
+
+    void setAngularDamping(float value) /* derived name */
+    {
+        if (fabsf(angularDamping - value) > 0.0001f) {
+            angularDamping = value;
+            flags |= 2;
+        }
+    }
+
     /* +0xac: a field record with no name (an int); a change sets flag 0x10
      * of `flags` (0x48f771, 0xac50c0); slot 7 hands the node's components
      * whether it is set */

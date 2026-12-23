@@ -39,7 +39,6 @@ class Object016b6d70 : public Object016bab08 /* derived name */
     /* slot 8: FUN_00b7de80 (leaf_00b7de80.cpp) */
     virtual void slot8(); /* derived name */
 
-  private:
     float scale;       /* +0xf0: "Scale" */
     float cutOff;      /* +0xf4: "CutOff" */
     float result;      /* +0xf8: "Result" */

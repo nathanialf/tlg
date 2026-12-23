@@ -16,7 +16,7 @@ void FUN_00cf0e60(Object00cf14d0 *snooper, Object016b85e0 *node, int children) /
         ScopedLock059458a4 lock(snooper->elements.lock);
         const AtomicRef0045c470<RigidBodyExt> held(body);
         if (!snooper->elements.contains(held))
-            snooper->elements.push(held);
+            new (snooper->elements.append()) AtomicRef0045c470<RigidBodyExt>(held);
     }
     if (children) {
         for (unsigned i = 0; i < node->children.size(); ++i)

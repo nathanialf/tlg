@@ -23,7 +23,7 @@ class Object00d68b80 /* derived name */
     void link(const AtomicRef0045c470<Object016b9108> &held) /* derived name */
     {
         if (!objects.contains(held))
-            objects.push(held);
+            new (objects.append()) AtomicRef0045c470<Object016b9108>(held);
     }
 
     u8 unknown0[0x20];

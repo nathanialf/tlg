@@ -35,7 +35,7 @@ int FUN_00aaa750(Links00aabe40 *links, Object016b85e0 *node, const Name *name, f
         data.unknown10 = unknown10;
         data.unknown14 = unknown14;
         data.unknown18 = 0.0f;
-        data.unknown1c = 0.0f;
+        data.unknown1c = 0;
     } else {
         InstructionData00aaadc0 &data = instructions.add(*name, name->index)->data;
         data = InstructionData00aaadc0();
@@ -44,9 +44,9 @@ int FUN_00aaa750(Links00aabe40 *links, Object016b85e0 *node, const Name *name, f
         data.unknown10 = unknown10;
         data.unknown14 = unknown14;
         data.value = -1.0f;
-        data.unknown24 = 0;
+        data.unknown24 = 0.0f;
         data.unknown18 = 0.0f;
-        data.unknown1c = 0.0f;
+        data.unknown1c = 0;
         data.unknown28 = unknown28;
     }
     return 1;
@@ -93,7 +93,7 @@ void forEachInterest(const Interests00aaadc0 &interests, const Function &functio
 
 /* derived name: the instructions of an interest whose object, named by
  * `name`, is a usable one of D_582a300's type (or one derived from it): the
- * value at +0x20 and the int at +0x24 cleared where the int at +0x28 is
+ * hold time and the time held cleared where the int at +0x28 is
  * set */
 struct ResetInstructions00aaadc0 {
     void operator()(const Name &name, Interest00aaadc0 *interest) const
@@ -105,8 +105,8 @@ struct ResetInstructions00aaadc0 {
         while (Instruction00aaadc0 *instruction = each.next()) {
             instructionName = instruction->name;
             if (instruction->data.unknown28) {
-                instruction->data.value = 0;
-                instruction->data.unknown24 = 0;
+                instruction->data.value = 0.0f;
+                instruction->data.unknown24 = 0.0f;
             }
         }
     }
@@ -114,11 +114,74 @@ struct ResetInstructions00aaadc0 {
 
 /* derived name: every instruction of every object of the level's table
  * whose name names a usable object of D_582a300's type (or one derived from
- * it) has its value at +0x20 and its int at +0x24 cleared when its int at
+ * it) has its hold time and the time held cleared when its int at
  * +0x28 is set (the script function
  * Ai2InterestSystem_ResetAllInstructionLevel, FUN_00aae230, calls it for
  * levels 0 and 1) */
 void FUN_00aaadc0(Links00aabe40 *links, int level)
 {
     forEachInterest(level == 0 ? links->level0 : links->level1, ResetInstructions00aaadc0());
+}
+
+/* derived name: the instructions of an interest moved on by `elapsed`: one
+ * whose hold time, time or number of updates is reached taken out, the
+ * values of those past their delay summed into the object's event level of
+ * the level's kind; the first time one with its int at +0x28 set counts,
+ * its object's name is kept in the links. An interest whose object is gone
+ * is taken out of its table. */
+struct UpdateInstructions00aab080 {
+    void operator()(const Name &name, Interest00aaadc0 *interest) const
+    {
+        Object00aabe40 *object = findNamed<Object00aabe40>(name, D_582a300);
+        if (!object) {
+            interests.remove(name.index);
+            return;
+        }
+        float eventLevel = 0.0f;
+        Name instructionName;
+        NameTable<Instruction00aaadc0, 16>::Iterator each(*interest->instructions);
+        while (Instruction00aaadc0 *instruction = each.next()) {
+            instructionName = instruction->name;
+            InstructionData00aaadc0 &data = instruction->data;
+            data.unknown18 += elapsed;
+            const int updates = data.unknown1c++;
+            if (data.value >= 0.0f)
+                data.unknown24 += elapsed;
+            const float delay = data.unknown14 < 0.0f ? 0.0f : data.unknown14;
+            const float end = data.unknownc < 0.0f ? -1.0f : delay + data.unknownc;
+            if ((data.value < 0.0f || data.unknown24 <= data.value) &&
+                (end < 0.0f || data.unknown18 <= end) &&
+                (data.unknown10 < 0 || updates < data.unknown10)) {
+                if (delay <= 0.0f || data.unknown18 > delay) {
+                    eventLevel += data.unknown8;
+                    if (data.unknown28 && !data.unknown2c) {
+                        links->unknowne0 = object->name;
+                        data.unknown2c = 1;
+                    }
+                }
+            } else {
+                interest->instructions->remove(instructionName.index);
+            }
+        }
+        if (level)
+            object->gazeEventLevel = eventLevel;
+        else
+            object->eventLevel = eventLevel;
+    }
+
+    Links00aabe40 *links;
+    Interests00aaadc0 &interests;
+    int level;
+    float elapsed;
+};
+
+/* derived name: every instruction of a level's table moved on by the time
+ * elapsed (FUN_00aa55a0 calls it for levels 0 and 1, 0xaa5b5e and 0xaa5b73).
+ * The level comes last, as FUN_00aaa750's does: the entry keeps its arguments
+ * from the last to the first (0xaab0a1, 0xaab0a4, 0xaab0a9) */
+void FUN_00aab080(Links00aabe40 *links, float elapsed, int level)
+{
+    Interests00aaadc0 &interests = level == 0 ? links->level0 : links->level1;
+    UpdateInstructions00aab080 update = {links, interests, level, elapsed};
+    forEachInterest(interests, update);
 }

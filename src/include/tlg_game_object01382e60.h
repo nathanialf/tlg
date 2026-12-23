@@ -23,11 +23,13 @@ struct Object01382e60 /* derived name */
      * memory of another reference */
     Object01382e60(int status, Object016b9108 *object) : status(status), unknown8(object) {}
 
-    /* a result made whole: the word and the two references, each copied
-     * (FUN_01384830) */
+    /* a result made whole: the word and the two references, each made from
+     * its argument's pointer (FUN_01384830: the second one's raise and the
+     * argument's release share the count's address, `lea rbx, [r13+8]; lock
+     * inc [rbx]; cmp [rbx]` at 0x13848e0, where a copy forms it again) */
     Object01382e60(int status, Ref00503fb0<Object016b9108> first,
                    Ref00503fb0<Object016b9108> second)
-        : status(status), unknown8(first), unknown10(second)
+        : status(status), unknown8(first.get()), unknown10(second.get())
     {
     }
 

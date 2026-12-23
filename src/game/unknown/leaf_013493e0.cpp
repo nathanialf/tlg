@@ -39,7 +39,7 @@ void FUN_013493e0(Array05943280<Name> *names, const Name &name, int operation,
         break;
     case 3:
         if (!names->contains(name))
-            names->push(name);
+            new (names->append()) Name(name);
         break;
     }
 }

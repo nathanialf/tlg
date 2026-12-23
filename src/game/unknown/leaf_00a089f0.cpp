@@ -1,4 +1,6 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include <new>
+
 #include "tlg_game_command003e4440.h"
 #include "tlg_game_object016b85e0.h"
 #include "tlg_game_relocater00a089f0.h"
@@ -46,7 +48,7 @@ int FUN_00a08420(lua_State *state) /* derived name */
         Array01343a80<AtomicRef0045c470<RigidBodyExt>> &bodies = relocater->bodies;
         const AtomicRef0045c470<RigidBodyExt> held(rigidBody);
         if (!bodies.contains(rigidBody))
-            bodies.pushObject(rigidBody);
+            new (bodies.append()) AtomicRef0045c470<RigidBodyExt>(rigidBody);
     }
     return 0;
 }

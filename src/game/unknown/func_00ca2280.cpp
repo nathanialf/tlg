@@ -12,3 +12,8 @@
 ReadLock01331c10 D_5945290;
 
 Ref00503fb0<Owner05943280> D_5943280[HEAP_TABLE_SIZE];
+
+Owner05943280 *heapAt(unsigned index) /* derived name */
+{
+    return D_5943280[index].get();
+}

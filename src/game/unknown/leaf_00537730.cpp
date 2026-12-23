@@ -1,4 +1,6 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include <new>
+
 #include "tlg_types.h"
 #include "tlg_libc.h"
 #include "tlg_game_array.h"
@@ -24,7 +26,7 @@ void FUN_00537730(Array05943280<AtomicRef0045c470<Object016b85e0>> *list,
     if (node->isKindOf(D_59453d0) && strstr(node->name.string(), D_15714ce)) {
         AtomicRef0045c470<Object016b85e0> reference(node);
         if (!list->contains(reference))
-            list->push(reference);
+            new (list->append()) AtomicRef0045c470<Object016b85e0>(reference);
     }
     for (unsigned i = 0; i < node->children.size(); ++i)
         FUN_00537730(list, node->childAt(i));

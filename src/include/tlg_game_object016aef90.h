@@ -40,7 +40,6 @@ class Object016aef90 : public Object016ae7e0 /* derived name */
     Object016aef90(const Name &name); /* 0x846c90, its row named after it (D15) */
     virtual ~Object016aef90();
 
-  protected:
     unsigned flags;   /* +0x9c */
     Name tag;         /* +0xa0 */
     float depth;      /* +0xa4 */

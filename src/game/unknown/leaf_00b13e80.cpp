@@ -10,12 +10,9 @@ namespace
  * 0xb188a0 (+0xe8), each with its heap adjustment out of line (0xb19dd0,
  * 0xb199a0, 0xb19570: three calls each). The orders are local to the file:
  * with a named order the partition stays out of line at the unit stage and
- * the count is worked out twice */
-// NONMATCHING: 0xb16f00, 0xb17bd0, 0xb188a0: 3224 bytes for 3276, 560 of 597 instructions but for
-// registers and spills (round 2156C, four compiles). Left: make_heap's value: the base reads it again
-// after its count is raised (`mov r13, [rbp-0x38]` at 0xb18eb9) and tests it again for the release
-// (0xb18ed1), this build carries the pointer across the raise and the call and threads the test; the
-// insertion's first compare reads the value before the first element. Over AtomicRef0045c470 the same bytes.
+ * the count is worked out twice. The elements are Ref00503fb0, whose copy
+ * raises in line: the copied value is read again after its raise (`mov r13,
+ * [rbp-0x38]` at 0xb18eb9) */
 struct ByOrderE4 { /* derived name */
 
     bool operator()(const Ref00503fb0<Object016b9108> &a,

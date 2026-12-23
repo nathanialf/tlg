@@ -74,14 +74,17 @@ class Object01388080 : public Object016c7068 /* derived name */
 {
   public:
     Object01388080(const CommandHeader01388080 &header, const Name &name)
-        : Object016c7068(header), unknown10(name)
+        : Object016c7068(header), name(name)
     {
     }
 
+    /* with no name yet, its kind and size stored one by one: a command made
+     * on the stack and filled after (0xa0cbc2 to 0xa0cc4d) */
+    Object01388080(u32 kind, u32 size) : Object016c7068(kind, size) {}
+
     virtual ~Object01388080();
 
-  private:
-    Name unknown10; /* +0x10 */
+    Name name; /* +0x10 (derived name) */
 };
 
 /* derived names: the class of the vtable at 0x16cdf90, derived from the one
@@ -145,6 +148,20 @@ class Object016cdfb0 : public Object01388080 /* derived name */
     }
 };
 
+/* derived names: the command of kind 7, whose vtable is at 0x16cb870
+ * (config/vtables.base.txt, from the stores): the name of a body a force was
+ * just given to, queued right after the force's own command (0xa0cc74 to
+ * 0xa0cd28 after the wind's; FUN_00a092d0 again after a force field's). Its
+ * vtable holds the base's destructors. */
+class Object016cb870 : public Object01388080 /* derived name */
+{
+  public:
+    Object016cb870(const Name &name)
+        : Object01388080(CommandHeader01388080(7, sizeof(Object016cb870)), name)
+    {
+    }
+};
+
 /* derived names: the command of kind 12 the script function 0xa13d70
  * queues, whose vtable is at 0x16ce130 (config/vtables.base.txt, from the
  * store): an object's name. Its vtable holds the base's destructors. */
@@ -177,12 +194,20 @@ class Object016cb850 : public Object01388080 /* derived name */
  * 16-byte aligned (the first value is at +0x20 after the name at +0x10, and
  * a run of them is walked in steps of 0x40). The queue's push of a run copies
  * one float by float (FUN_0139bcb0). Its vtable holds the base's
- * destructors. What the values hold and the constructors are not traced. */
+ * destructors. The command of kind 5: a force on the body of that name at a
+ * point of the world, both (0, 0, 0, 1) when made (0x14e5420, stored at
+ * 0xa0cbf5) and set after. */
 class Object016d0040 : public Object01388080 /* derived name */
 {
-  private:
-    Float4A unknown20; /* +0x20 */
-    Float4A unknown30; /* +0x30 */
+  public:
+    Object016d0040()
+        : Object01388080(5, sizeof(Object016d0040)), force(0.0f, 0.0f, 0.0f, 1.0f),
+          point(0.0f, 0.0f, 0.0f, 1.0f)
+    {
+    }
+
+    Float4A force; /* +0x20 (derived name) */
+    Float4A point; /* +0x30 (derived name) */
 };
 
 /* derived names: the class whose vtable is at 0x16cade0

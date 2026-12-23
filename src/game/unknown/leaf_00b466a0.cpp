@@ -5,5 +5,5 @@
  * no block (the array's clear(), in line) */
 void Object00b46660::FUN_00b466a0()
 {
-    unknown10.clear();
+    components.clear();
 }

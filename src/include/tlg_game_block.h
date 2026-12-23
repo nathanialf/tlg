@@ -85,6 +85,12 @@ enum { HEAP_TABLE_SIZE = 0x400 }; /* derived name */
  * itself in by exchange, 0xc9cd10) */
 extern Ref00503fb0<Owner05943280> D_5943280[HEAP_TABLE_SIZE];
 
+/* derived name: the heap at an index of the table, defined with the table
+ * (func_00ca2280.cpp): an array's growth takes its first block from the one
+ * its index names (tlg_game_array.h's grow()). Each unit calls it and the
+ * link inlines it, as currentHeapIndex() below */
+Owner05943280 *heapAt(unsigned index);
+
 extern __thread Owner05943280 *D_16dc090; /* derived name: the calling thread's heap */
 
 /* derived name: the index of the calling thread's heap in the table, 0 when

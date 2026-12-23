@@ -1,16 +1,8 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
-#include "tlg_game_array.h"
-#include "tlg_game_node.h"
+#include "tlg_game_object016b6138.h"
 
-/* derived names: an object counted by the references an array holds (the
- * count at +0x8, tlg_game_node.h's Ref00503fb0); FUN_00b463f0 appends a
- * reference to the array (tlg_game_array.h's push; the growth is the
- * header's); the body is FUN_001b59d0's byte for byte. Called from 2 sites in 1 function (FUN_00a092d0). */
-struct Counted00b463f0 : Counted00c14bc0 { /* derived name */
-};
-
-void FUN_00b463f0(Array05943280<Ref00503fb0<Counted00b463f0>> *array,
-                  const Ref00503fb0<Counted00b463f0> &value) /* derived name */
-{
-    array->push(value);
-}
+/* FUN_00b463f0: the append of the floating bodies' array, called from two
+ * sites of FUN_00a092d0, each with a reference made for the call from the
+ * object of a request (0xa0b47e to 0xa0b4af: its count raised, the slot
+ * handed on, the count dropped after) */
+template void RefArray0134f620<Object016b6d10>::push(const Ref00503fb0<Object016b6d10> &);

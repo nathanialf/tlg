@@ -25,7 +25,7 @@ struct NameNode599be0 { /* derived name */
  * node's flags is set, FUN_00c0f8b0 is run with the node's values, the
  * node's Name (when it has one) added once to the machine's names when they
  * answer, and the state left at +0xd8. Returns 0. The Name is looked
- * for first and then appended (contains, push): the count is read once for
+ * for first and then appended (contains, append): the count is read once for
  * both (`mov r13d, [r15+0x488]; test r13, r13`, `lea eax, [r13+1]`), where
  * addUnique's own loop reads it again after the search. Handler unknown. */
 int FUN_00599be0(FrameOwner583950 *self, NameNode599be0 *node) /* derived name */
@@ -39,7 +39,7 @@ int FUN_00599be0(FrameOwner583950 *self, NameNode599be0 *node) /* derived name *
         if (!(node->flags & 1)) {
             if (self->runChildren(node->mode, node->children, node->count) && node->name.index) {
                 if (!machine->names.contains(node->name))
-                    machine->names.push(node->name);
+                    new (machine->names.append()) Name(node->name);
             }
             self->unknownd8 = *state;
         }

@@ -1,4 +1,6 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include <new>
+
 #include "tlg_types.h"
 
 #include "tlg_math.h"
@@ -23,5 +25,6 @@ struct Object008f6130 { /* derived name */
  * object's four floats appended to the array */
 void FUN_008f6130(Object008f6130 *object, Array05943280<Float4> *values) /* derived name */
 {
-    values->push(object->value());
+    const Float4 value = object->value();
+    *values->append() = value;
 }

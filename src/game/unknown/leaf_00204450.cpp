@@ -1,4 +1,6 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include <new>
+
 #include "tlg_game_array01343a80.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object013d35e0.h"
@@ -10,7 +12,7 @@ struct DebugGeometries057c9c60 : Array01343a80<AtomicRef0045c470<Object016a76f8>
     void addOnce(const AtomicRef0045c470<Object016a76f8> &geometry) /* derived name */
     {
         if (!contains(geometry))
-            pushReference(geometry);
+            new (append()) AtomicRef0045c470<Object016a76f8>(geometry.get());
     }
 };
 

@@ -237,10 +237,8 @@ template <class T> inline void dropReference(T *object) /* derived name */
  * every call and the executable keeps no copy of it. Round 473E measured
  * the whole module with every raise of this header written through it (the
  * pointer constructors and the exchange too): three functions change, the
- * rest is equal either way, so only the copies decide: 761 call sites of
- * the appends (FUN_0138e360 and the 103 copies of FUN_001b59d0's body)
- * need the copy's raise out of line (AtomicRef0045c470's copies, below,
- * have theirs in line). The root's own constructor calls
+ * rest is equal either way. The copy of a reference raises in line (round
+ * 2244D; the constructor below). The root's own constructor calls
  * FUN_0138e360 (0xcb6310), so the body is not in the root class's unit in
  * the original: it is in the counted base's own unit here
  * (func_00c14bc0.cpp) */
@@ -263,20 +261,16 @@ template <class T> class Ref00503fb0 /* derived name */
             addReference(object);
     }
 
-    /* a copy holds its own reference: the count raised out of line, behind
-     * the null test (raiseReference). The executable's appends of a
-     * reference show it: FUN_0138e360, the array's append over references,
-     * is called at 218 sites of 101 functions, by callers that know it leaves
-     * their reference
-     * alone (FUN_00c29c80 reads the count after the call at the address it
-     * formed before it, `lea rbx, [r12+8]` at 0xc29cb9 and `cmp [rbx],
-     * 0xdeadc0de` at 0xc29cd7), so the append's body was in the caller's
-     * unit and was not inlined there: with the raise a call the append
-     * costs 225 against the threshold of 225, with the raise's two
-     * instructions 210 */
+    /* a copy holds its own reference: the count raised in line, behind the
+     * null test. The sorts over references show it (FUN_00b16f00: the copied
+     * local is read again after the `lock inc` on the raised path alone,
+     * 0xb17519, 0xb17531, 0xb176bb), and FUN_01391cd0, whose last call is a
+     * jump (0x1391ed4), so the copy hands its address to nothing. The
+     * appends of a reference are calls for another reason: the growth's
+     * (tlg_game_array.h's grow()) */
     Ref00503fb0(const Ref00503fb0 &other) : object(other.object)
     {
-        raise();
+        raiseInLine();
     }
 
     /* the count raised, behind the null test: a member of its own, so the
@@ -286,14 +280,6 @@ template <class T> class Ref00503fb0 /* derived name */
      * (0x8bfdf0), where the reference made from a pointer there is not
      * (0x8bff30): the copied word is an integer to the unit's optimiser,
      * and the pointer made from it is not the value the test asks about */
-    void raise() const /* derived name */
-    {
-        if (object)
-            raiseReference(object);
-    }
-
-    /* the same with the count's add in line (the converting copy of an
-     * exchanged reference below) */
     void raiseInLine() const /* derived name */
     {
         if (object)
@@ -517,11 +503,11 @@ inline T *findNamedOf(const Name &name, const Type00503fb0 *type) /* derived nam
  * below (`lock cmpxchg qword [rdx], rcx` at 0xc7aaf9) and appends to the
  * same array through FUN_0138e360, the one append over Ref00503fb0<
  * Object016b9108>; the game has 3,329 such exchanges in 1,214 functions
- * against 4,280 raises in 1,546. Both copies raise through a member behind
- * the null test, so the released pointer is read as a pointer again. What
- * keeps them two here is that member: Ref00503fb0's calls raiseReference,
- * which the calls of FUN_0138e360 need, this one's adds in line, as
- * FUN_00618dc0's copies show (the slot read again after the raise, 0x619a7e).
+ * against 4,280 raises in 1,546. Both copies raise in line through a member
+ * behind the null test, so the released pointer is read as a pointer again
+ * (FUN_00618dc0's copies: the slot read again after the raise, 0x619a7e;
+ * round 2244D for Ref00503fb0's). Nothing measured keeps them two any more;
+ * the merge is not done.
  * FUN_00ce22e0 no longer does: its two references are made from the pointer.
  *
  * a counted reference another thread may replace: the pointer is exchanged

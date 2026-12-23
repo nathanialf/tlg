@@ -5,9 +5,9 @@
 #define TLG_GAME_OBJECT00B46C90_H
 
 #include "tlg_game_array01343a80.h"
-#include "tlg_game_object0139b6b0.h"
-#include "tlg_game_object016b9108.h"
 #include "tlg_game_object016b6dc8.h"
+#include "tlg_game_object016b9108.h"
+#include "tlg_game_requests0139b6b0.h"
 
 /* derived names: the class whose vtable is at 0x16b6188: the components at
  * +0x10 by the value at +0x38 of each (FUN_00a092d0, 0xa0fef7), under the
@@ -20,7 +20,7 @@ class Object00b46c90 : public Counted00c14bc0 /* derived name */
     virtual ~Object00b46c90();
 
     RefArray0134f620<Object016b6dc8> components; /* +0x10 */
-    Array01343a80<Entry0139b6b0> requests;       /* +0x28 */
+    Requests0139b6b0<Object016b6dc8> requests;   /* +0x28 */
 };
 
 #endif

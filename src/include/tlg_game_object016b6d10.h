@@ -11,6 +11,22 @@
 #include "tlg_game_vector.h"
 #include "tlg_game_node.h"
 
+/* derived name: how deep a floating body stands in the water, worked out
+ * before each step (FUN_00a092d0: the 32 bytes cleared at 0xa0bb36, written
+ * from 0xa0bef4 to 0xa0bf37) */
+struct FloatState016b6d10 {
+    FloatState016b6d10() : valid(0) {}
+
+    int valid;     /* +0x0: 1 once the rest is written */
+    float size;    /* +0x4: the component's "size" */
+    float depth;   /* +0x8: the depth less the radius */
+    float line;    /* +0xc: "waterLineYOffset" the other way */
+    float reach;   /* +0x10: half the size less that offset */
+    float ratio;   /* +0x14: the part under water, 0 to 1 */
+    int unknown18; /* +0x18 */
+    int unknown1c; /* +0x1c */
+};
+
 /* derived names: the class whose vtable is at 0x016b6d10
  * (config/vtables.derived.base.txt), registered as "FloatBodyExt" (regs: 0x220,
  * bytes, its fields' names and kinds), derived from Object016aef90 ("WaterSampler"):
@@ -31,7 +47,7 @@ class Object016b6d10 : public Object016aef90 /* derived name */
           alignAxisLocal(FLOAT4_Y), unknown1a0(FLOAT4_Y), alignAngleRange{0.0f, 0.0f},
           alignForceRange{0.02f, 0.2f}, waveFactor(0.0f), waveRippleEffectFactor(1.0f),
           particleThreshold{0.0f, 1.0f, 2.0f}, particle0(), particle1(), surfaceForceFactorXZ(0.0f),
-          unknown1e0(0), unknown1e4(0), unknown1f0(0)
+          unknown1e0(0), saved(0), state()
     {
         flags &= ~2u;
         radius = 0.51f;
@@ -39,7 +55,12 @@ class Object016b6d10 : public Object016aef90 /* derived name */
 
     virtual ~Object016b6d10(); /* 0xb7cab0, leaf_00b7cab0.cpp */
 
-  private:
+    /* the axis "stabilizeTwistAxis" names: 0 x, 1 y, any other z. In line in
+     * FUN_00a092d0 (0xa0bc06 to 0xa0bc42), the axis one vector of four
+     * integers there: its four lanes were stored together before the link
+     * took the function in, so it is the class's own, not that file's */
+    Float4A twistAxis() const; /* derived name */
+
     int floatBodyFlag;                   /* +0x120 */
     float size;                          /* +0x124 */
     float terminalVelocityY;             /* +0x128 */
@@ -70,11 +91,13 @@ class Object016b6d10 : public Object016aef90 /* derived name */
     Name particle1;               /* +0x1d8 */
     float surfaceForceFactorXZ;   /* +0x1dc */
     int unknown1e0;               /* +0x1e0: not registered */
-    int unknown1e4;               /* +0x1e4: not registered */
-    u8 unknown1e8[0x8];
-    int unknown1f0; /* +0x1f0: not registered */
-    u8 unknown1f4[0x1c];
-    /* +0x210: a counted reference, released by the destructor */
+    /* +0x1e4: not registered: 1 with the body's own gravity factor and angular
+     * damping kept in the two after it (0xa0be65 to 0xa0be87) */
+    int saved;                 /* derived name */
+    float savedGravityFactor;  /* +0x1e8 */
+    float savedAngularDamping; /* +0x1ec */
+    FloatState016b6d10 state;  /* +0x1f0 */
+    /* +0x210: the node's RigidBodyExt (0xa0bb1f), released by the destructor */
     Ref00503fb0<Object016b9108> held210;
     u8 unknown218[0x8];
 };

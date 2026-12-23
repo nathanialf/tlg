@@ -1,6 +1,9 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_treasure.h"
 
+/* the template's addUnique over names, compiled once in leaf_004cd930.cpp */
+extern template void Array05943280<Name>::addUnique(const Name &);
+
 /* derived names: the script C function "Treasure_DbgFullOpen" (registered by
  * FUN_00a27090): the treasure state takes the system's count of treasures,
  * then the boy's six treasure names and Trico's one are added to the opened

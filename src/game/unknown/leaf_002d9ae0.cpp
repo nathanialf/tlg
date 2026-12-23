@@ -1,4 +1,6 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include <new>
+
 #include "tlg_game_owner002d9ae0.h"
 
 /* FUN_002d9ae0: a referenced object, its +0x30 cleared, then added unless
@@ -37,8 +39,8 @@ Ref00503fb0<Value002d9ae0> Owner002d9ae0::blend(const Value002d9ae0 *from, const
         for (unsigned i = 0; i < count; ++i) {
             const Float4A &a = from->points28.at(i);
             const Float4A &b = to->points28.at(i);
-            value.get()->points28.push(
-                Float4A(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t, a.z + (b.z - a.z) * t, a.w));
+            new (value.get()->points28.append())
+                Float4A(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t, a.z + (b.z - a.z) * t, a.w);
         }
         value.get()->unknown40 = from->unknown40;
         value.get()->unknown50 = from->unknown50;

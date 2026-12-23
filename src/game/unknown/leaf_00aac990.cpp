@@ -13,11 +13,9 @@
  * links to (of D_582a300's type, its flag 1 at +0xac set) has an
  * instruction with its int at +0x28 set at level 0, else at level 1 (the
  * instructions' names walked through one Name, assigned per entry, as
- * FUN_00aaadc0): 1 pushed and 1 returned, else 0 */
-// NONMATCHING: 1219 bytes for 1270 in a mini with func_00503fb0.cpp, leaf_00c91140.cpp, leaf_00c8d380.cpp,
-// leaf_00c8c290.cpp and leaf_0139e0d0.cpp (round 2154B: the Names declared before the walks, both walks now the
-// base's). Left: the name's release on the way out of a hit, a copy of its own in the base for each level
-// (0xaaccb7, 0xaace06), one release with a test of the way out after it here, and the registers that follow
+ * FUN_00aaadc0): 1 pushed and 1 returned, else 0. The interest and the walked
+ * instruction are locals beside the walk's: each way out of a walk has its own
+ * whole release of the name (0xaaccb7, 0xaacce5, 0xaace06, 0xaace24) */
 int FUN_00aac990(lua_State *state)
 {
     Object016b9108 *object = 0;
@@ -37,10 +35,12 @@ int FUN_00aac990(lua_State *state)
     Object00aabe40 *target = findNamed<Object00aabe40>(link->value, D_582a300);
     if (!target || !(target->recognitionFlags & 1))
         return 0;
-    if (Interest00aaadc0 *interest = holder->links->level0.find(target->name.index)) {
+    Interest00aaadc0 *interest = holder->links->level0.find(target->name.index);
+    if (interest) {
         Name instructionName;
         NameTable<Instruction00aaadc0, 16>::Iterator each(*interest->instructions);
-        while (Instruction00aaadc0 *instruction = each.next()) {
+        Instruction00aaadc0 *instruction;
+        while ((instruction = each.next()) != 0) {
             instructionName = instruction->name;
             if (instruction->data.unknown28) {
                 pushNumber(state, 1.0f);
@@ -48,10 +48,12 @@ int FUN_00aac990(lua_State *state)
             }
         }
     }
-    if (Interest00aaadc0 *interest = holder->links->level1.find(target->name.index)) {
+    interest = holder->links->level1.find(target->name.index);
+    if (interest) {
         Name instructionName;
         NameTable<Instruction00aaadc0, 16>::Iterator each(*interest->instructions);
-        while (Instruction00aaadc0 *instruction = each.next()) {
+        Instruction00aaadc0 *instruction;
+        while ((instruction = each.next()) != 0) {
             instructionName = instruction->name;
             if (instruction->data.unknown28) {
                 pushNumber(state, 1.0f);

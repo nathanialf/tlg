@@ -16,9 +16,9 @@ int TricoParticleSwingSetNormal::FUN_00004340(int mask) const
         result |= linked->FUN_00004340(mask & ~2);
     unsigned count = swings.size();
     for (unsigned i = 0; i < count; ++i) {
-        Ref00503fb0<Object016b9108> child(swings.at(i));
+        Ref00503fb0<Class137ba70> child(swings.at(i));
         if (child.get())
-            result |= static_cast<Class137ba70 *>(child.get())->FUN_00004340(mask);
+            result |= child.get()->FUN_00004340(mask);
     }
     return result;
 }
@@ -32,8 +32,8 @@ void TricoParticleSwingSetNormal::FUN_0137ba50()
     flags &= ~0x30;
     unsigned count = swings.size();
     for (unsigned i = 0; i < count; ++i) {
-        Ref00503fb0<Object016b9108> child(swings.at(i));
+        Ref00503fb0<Class137ba70> child(swings.at(i));
         if (child.get())
-            static_cast<Class137ba70 *>(child.get())->FUN_0137ba50();
+            child.get()->FUN_0137ba50();
     }
 }

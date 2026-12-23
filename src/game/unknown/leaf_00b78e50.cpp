@@ -25,3 +25,12 @@ Object016b9108 *FUN_00b78e50(void *, const Name &name)
     D_59458a8 = D_5835a20;
     return new (memory) Object016b6d10(name);
 }
+
+Float4A Object016b6d10::twistAxis() const /* derived name */
+{
+    if (stabilizeTwistAxis == 0)
+        return FLOAT4_X;
+    if (stabilizeTwistAxis == 1)
+        return FLOAT4_Y;
+    return FLOAT4_Z;
+}
