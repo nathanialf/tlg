@@ -15,8 +15,9 @@ int sceNpTrophyUnlockTrophy(int context, int handle, int trophy, int *platinum);
  * unlock flags read (the count 0 when they cannot be), then at each wake of
  * the semaphore, until the state is 2, the trophy unlocked and the state
  * set back to 0 */
-void FUN_00cb5e40(Trophies00cb5f90 *self) /* derived name */
+void FUN_00cb5e40(void *argument) /* derived name */
 {
+    Trophies00cb5f90 *self = static_cast<Trophies00cb5f90 *>(argument);
     if (sceNpTrophyRegisterContext(self->context, self->handle, 0) < 0)
         return;
     if (sceNpTrophyGetTrophyUnlockState(self->context, self->handle, &self->flags,

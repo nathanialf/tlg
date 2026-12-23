@@ -12666,7 +12666,7 @@ FUN_01348360 src/game/unknown/leaf_01348360.cpp _Z12FUN_01348360P22ArgumentReade
 FUN_000a96c0 src/libs/unknown/func_000a96c0.cpp _Z12FUN_000a96c0P19HorizonWalk000a96c0P19HorizonFace000a96c0RKDv4_fPiPPNS1_4EdgeE
 FUN_00002820 src/libs/unknown/func_00002820.cpp _ZN16TwoBaseAllocator12FUN_00008d70ERi
 _ZN12ThreadMemoryC1Ev src/libs/unknown/func_000143a0.cpp
-FUN_00d008d0 src/game/unknown/leaf_00d006b0.cpp _ZN14PlayGo00d006b06updateEv
+FUN_00d008d0 src/game/unknown/leaf_00d006b0.cpp _ZN14PlayGo00d006b06updateEPv
 FUN_00a05380 src/game/unknown/leaf_00a05380.cpp _Z12FUN_00a05380P14Holder00a05380i
 FUN_008e7980 src/game/unknown/func_008ed750.cpp _Z12FUN_008e7980P9lua_State
 FUN_00e818f0 src/game/unknown/leaf_00e818f0.cpp _ZN11LuaBindings9VectorVizEP9lua_State
@@ -15874,3 +15874,8 @@ FUN_00f0cdd0 src/game/sndx/leaf_00f0cca0.cpp _Z12FUN_00f0cdd0P16Speakers00f0cdd0
 FUN_00f05cd0 src/game/sndx/leaf_00f05cd0.cpp _Z12FUN_00f05cd0P16Speakers00f0cdd0jPf
 FUN_00abfac0 src/game/unknown/leaf_00abf750.cpp _Z12FUN_00abfac0P14Handle00acd950
 FUN_01302700 src/game/unknown/leaf_01302700.cpp _ZN16JsComputeContext17AsyncCopyResourceEP14Object016c3be0S1_
+FUN_00d45b60 src/game/unknown/leaf_00d45b60.cpp _Z12FUN_00d45b60P12Save05938c40PKv
+FUN_0051de70 src/game/unknown/leaf_0051de70.cpp _Z12FUN_0051de70P14Object016ab1d8ff
+FUN_0132c540 src/game/anzu/external/ps4/src/gnmx/leaf_0132c450.cpp _Z12FUN_0132c540P14Object0132c450jP14Record0132c450
+FUN_0132c370 src/game/anzu/external/ps4/src/gnmx/leaf_0132c450.cpp _Z12FUN_0132c370P14Object0132c450jP14Record0132c450
+FUN_01329790 src/game/unknown/leaf_01329790.cpp _Z12FUN_01329790iiif

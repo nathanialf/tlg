@@ -1,7 +1,8 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_block.h"
 #include "tlg_game_creation.h"
-#include "tlg_game_object01388080.h"
+#include "tlg_game_object013b3a80.h"
+#include "tlg_game_save05938c40.h"
 #include "tlg_libc.h"
 
 /* The save-data memory of a user, set through the system's library
@@ -31,7 +32,7 @@ struct alignas(32) SaveMemoryRequest { /* derived name */
     u8 unknown20[0x20];
 };
 
-int sceSaveDataSetSaveDataMemory2(const SaveMemoryRequest *request);
+extern "C" int sceSaveDataSetSaveDataMemory2(const SaveMemoryRequest *request);
 
 enum {
     SAVE_DATA_BUSY = int(0x809f0016)
@@ -43,28 +44,10 @@ struct SaveImage { /* derived name */
     u8 bytes[0x100000 - sizeof(size_t)];
 };
 
-/* derived names: the save's texts of a language; the table of them; the
- * object at +0xf50 of the game: the table and the user the save is of */
-struct SaveCaption { /* derived name */
-    const char *title;
-    const char *subtitle;
-    const char *detail;
-};
-
-struct SaveCaptions { /* derived name */
-    u8 unknown0[0x10];
-    SaveCaption languages[1]; /* +0x10: one for each language */
-};
-
-struct Object05938c40_f50 { /* derived name */
-    const SaveCaptions *captions;
-    int user; /* +0x8 */
-};
-
 /* derived name: writes the save (0xffff8 bytes) to the user's save memory
  * with its texts in the game's language, trying again every 25 milliseconds
  * while the library is busy (called by FUN_00532bf0 and FUN_00a26280) */
-void FUN_00d45b60(Object05938c40_f50 *self, const void *save)
+void FUN_00d45b60(Save05938c40 *self, const void *save)
 {
     SaveImage *image = static_cast<SaveImage *>(allocateBlock(sizeof(SaveImage), 0x20));
     memset(image, 0, sizeof(SaveImage));

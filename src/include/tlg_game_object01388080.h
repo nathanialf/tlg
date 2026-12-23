@@ -303,7 +303,7 @@ struct CommandQueue05938c40 { /* derived name */
     virtual void slot0();                     /* derived name; not traced */
     virtual void slot1();                     /* derived name; not traced */
     virtual int slot2();                      /* derived name; 0 fails the set-up (0xc35b07) */
-    virtual void slot3();                     /* derived name; not traced */
+    virtual int slot3();                      /* derived name; 0 fails the set-up (0xc362c3) */
     virtual void slot4();                     /* derived name; not traced */
     virtual void slot5();                     /* derived name; not traced */
     virtual void slot6();                     /* derived name; not traced */
@@ -565,14 +565,6 @@ void FUN_00c89a10(Object016b89c8 *registry, const char *name);
  * tlg_game_dispatcher00c644d0.h; the pointer at 0x59396d0 holds one too) */
 class Dispatcher00c644d0;
 
-/* derived names: the flags of the game's content chunks, whether each is
- * there yet, one byte each from +0x14 (the file system's slot 29, 0xe5f590,
- * mounts an archive only once its chunk is) */
-struct Chunks05938c40 { /* derived name */
-    u8 unknown0[0x14];
-    bool present[1]; /* +0x14; its extent not traced */
-};
-
 /* derived names: the file system the game reads through (+0x28; FUN_00c32940
  * stores the object FUN_00c63220 makes there, 0xc34d86): its slots as
  * CreateBlob (0xb98790) and FileBuffer00d45610 call them: a whole file read
@@ -587,7 +579,7 @@ class FileSystem05938c40 /* derived name */
     virtual void close(void *file);                        /* slot 4 */
     virtual void slot5();                                  /* not traced */
     virtual void slot6();                                  /* not traced */
-    virtual u32 size(void *file);                          /* slot 7 */
+    virtual u64 size(void *file);                          /* slot 7 */
     virtual void slot8();                                  /* not traced */
     virtual void slot9();                                  /* not traced */
     virtual void slot10();                                 /* not traced */
@@ -805,11 +797,12 @@ struct Trophies00cb5f90; /* derived name: what the game object holds at +0xf68 *
 struct Pool00cb5ce0;     /* tlg_game_module00cb57e0.h */
 
 struct Object05938c40_f70 { /* derived name */
-    u8 unknown0[0x4];
-    int language;         /* +0x4: the index of the save's texts (0xd45c74); derived name */
-    const char *string8;  /* +0x8 */
+    int region;          /* +0x0: which of the title's secrets is in use (0xc36495); derived name */
+    int language;        /* +0x4: the index of the save's texts (0xd45c74); derived name */
+    const char *string8; /* +0x8 */
     const char *string10; /* +0x10: the title's id, "<it>_00" for the trophies (0xc339d7) */
-    u8 unknown18[0x14];
+    u8 unknown18[0x10];
+    int unknown28; /* +0x28: 1 has the game's +0x1cc set (0xc367da) */
     int unknown2c; /* +0x2c: handed to the two pads' constructor (0xc32ed9) */
 };
 

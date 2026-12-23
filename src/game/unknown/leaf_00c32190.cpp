@@ -63,10 +63,10 @@ Object00c324b0::Object00c324b0(int mode)
     unknown1a0 = 0.0f;
     unknown1a4 = 0.0f;
     unknown1a8 = 0;
-    unknown1c8[0] = 0;
-    unknown1c8[1] = 0;
-    unknown1c8[2] = 0;
-    unknown1c8[3] = 0;
+    unknown1c8 = 0;
+    unknown1cc = 0;
+    unknown1d0[0] = 0;
+    unknown1d0[1] = 0;
     unknownf38 = mode;
     unknownf3c = 0;
     unknownf40 = 0;

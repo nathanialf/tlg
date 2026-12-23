@@ -55,22 +55,6 @@ struct Object0132c450 {              /* derived name */
 
 /* entry 44: a region of user data, the slot's size of dwords from the record's
  * source (slot 44 of the vtable 0x16c5590: its address at 0x16c5700) */
-// NONMATCHING: 209 bytes as the base, 46/63 in a module with command_buffer.cpp (round 2124C): every
-// instruction the base's to the packet block; there the base reads the table first (`lea rcx` at
-// 0x132c3cb, before `lea rdx, [r15 + 1]`) and tests the stage before the NOP's stores. Round 2126C
-// (one mini): the table read before the reservation gives the same object (the load is sunk to the
-// packet block either way; the table is constant, so the machine scheduler, given alias analysis
-// (MachineScheduler.cpp:325, ScheduleDAGInstrs.cpp:1169), orders it freely and puts it after the
-// stores, at its use). Round 2128C (reading devices on the mini): misched already puts the table
-// and its load first; the post-RA list scheduler moves them below the stores because of the
-// registers: the base holds the table and its value in RCX, the cursor+8 in RSI and dwords << 16
-// in ESI, which greedy gives when the stage test's SETE (AL) is live before the table's lea.
-// setUserDataRegion's `header = 0xc0007600 | (stage == 0) << 1` written before the table read (as
-// its siblings) and `header | dwords << 16` at the store gives that allocation (53/63, 210 bytes),
-// but the DAG order then puts the stage's shift before the dwords shift and
-// TwoAddressInstructionPass (isProfitableToCommute: the later def tied) commutes the `or`
-// (`or esi, eax` for the base's `or eax, esi`). Lead: the compare early with its zext and shift
-// after the dwords shift, in a form the siblings support.
 void FUN_0132c370(Object0132c450 *self, u32 index, Record0132c450 *record) /* derived name */
 {
     const Slot0132c450 &slot = record->slots[index];
@@ -85,24 +69,14 @@ void FUN_0132c450(Object0132c450 *self, u32 index, Record0132c450 *record) /* de
     self->commands->setUserData(record->stage, slot, self->unknownE560 * self->unknownE562 * 4);
 }
 
-// NONMATCHING: 42/47 in a module with command_buffer.cpp (round 2124C): the packet is the
-// base's; the base zero-extends the index (`mov eax, esi`, 0x132c54f) in the entry, before the
-// test of the record's array, the build after it, with the slot's loads. The slot read before the
-// test (as the siblings read it first) leaves the zext in the guarded block too (InstCombine
-// sinks the chain): 41/47. Round 2126C: the base's `mov eax, esi` is the zext's SUBREG_TO_REG,
-// which MachineSink never sinks (MachineSink.cpp:470, 680) while it sinks the loads: the whole slot
-// chain was in the entry at codegen, unsinkable at the last InstCombine (its use not in the entry's
-// one-predecessor successor). A slot accessor of another unit read first is made readonly at the
-// link and sunk by the link's first InstCombine (39/47). Lead: a form whose slot use at stage 1
-// and before the link's inlining is not the guarded block's call.
-/* entry 112: the record's own user-data array, when it has one */
+/* entry 112: the record's own user-data array, when it has one; the slot is read first, as in the
+ * entries around it (`mov eax, esi` at 0x132c54f stands above the test of the array) */
 void FUN_0132c540(Object0132c450 *self, u32 index, Record0132c450 *record) /* derived name */
 {
+    u32 slot = record->slots[index].startRegister;
     u32 *userData = record->userData;
-    if (userData) {
-        u32 slot = record->slots[index].startRegister;
+    if (userData)
         self->commands->setPointerInUserData(record->stage, slot, userData);
-    }
 }
 
 /* entry 108: the pointer at +0xe488 */

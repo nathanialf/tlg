@@ -1,0 +1,62 @@
+/* src/include/tlg_game_direction.h: the direction from one point to another
+ * made of unit length by the vector divide, and the length between them
+ * (game region; docs/TARGETS.md). Every name here is derived.
+ * tlg_game_directionto.h holds the other form: the lanes scaled by one over
+ * the length, the next point's w kept. */
+#ifndef TLG_GAME_DIRECTION_H
+#define TLG_GAME_DIRECTION_H
+
+#include "tlg_game_transform00c587f0.h"
+#include "tlg_game_vector.h"
+
+/* derived names: two vectors' difference, their sum and a vector scaled, the
+ * operands read in place, lane by lane (0x51dfa8 to 0x51dfc7: z loaded behind
+ * x's subtraction); w is the left operand's (its int copy at 0x51dfb2) */
+static inline Float4A operator-(const Float4A &a, const Float4A &b)
+{
+    return Float4A(a.x - b.x, a.y - b.y, a.z - b.z, a.w);
+}
+
+static inline Float4A operator+(const Float4A &a, const Float4A &b)
+{
+    return Float4A(a.x + b.x, a.y + b.y, a.z + b.z, a.w);
+}
+
+static inline Float4A operator*(const Float4A &a, float scale)
+{
+    return Float4A(a.x * scale, a.y * scale, a.z * scale, a.w);
+}
+
+/* derived name: v's first three lanes set from the vector chosen, `second`
+ * where the answer is true: the address is chosen once and read lane by lane
+ * (0x51e057 to 0x51e05e: x and y as one quadword, `or` 8, z; the same three
+ * instructions behind a divide in 38 functions of the game) */
+static inline void setXYZ(Float4 &v, const Vec4 &first, const Vec4 &second, bool isSecond)
+{
+    const Vec4 &chosen = isSecond ? second : first;
+    v.x = lane(chosen, 0);
+    v.y = lane(chosen, 1);
+    v.z = lane(chosen, 2);
+}
+
+/* derived names: the unit direction from one point to another (zero where
+ * they are closer than 0.00001, its w the difference's) and the length
+ * between them, given back for the caller to keep: FUN_0051de70 (0x51dfa8,
+ * 0x51e0c7) stores it behind the direction's reads, FUN_0051e500 (0x51e588)
+ * compares with it */
+static inline Float4 directionBetween(const Float4A &from, const Float4A &to, float &distance)
+{
+    const Float4A difference = to - from;
+    Float4 direction(difference);
+    const float length = lengthOf(difference);
+    const bool tiny = length < 0.00001f;
+    const Vec4 lengths = _mm_set1_ps(length);
+    const Vec4 divisor = tiny ? _mm_set1_ps(1.0f) : lengths;
+    setXYZ(direction,
+           _mm_div_ps(_mm_setr_ps(difference.x, difference.y, difference.z, difference.w), divisor),
+           Vector4().v, tiny);
+    distance = length;
+    return direction;
+}
+
+#endif

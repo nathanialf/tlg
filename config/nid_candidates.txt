@@ -585,6 +585,7 @@ sceSaveDataSetupSaveDataMemory
 sceSaveDataSetSaveDataMemory
 sceSaveDataGetSaveDataMemory
 sceSaveDataSetupSaveDataMemory2
+sceSaveDataSetSaveDataMemory2
 sceSaveDataSyncSaveDataMemory
 sceSaveDataGetProgress
 sceSaveDataCheckBackupData

@@ -5,13 +5,7 @@
 #include "tlg_game_block.h"
 #include "tlg_game_mutex00bed400.h"
 #include "tlg_game_node.h"
-
-/* The PlayGo types as the calls in the base pass them: the handle 32-bit,
- * the chunk numbers 16-bit, a locus a byte; the initialisation's
- * parameters a buffer and its size in 16 bytes */
-typedef int ScePlayGoHandle;
-typedef u16 ScePlayGoChunkId;
-typedef s8 ScePlayGoLocus;
+#include "tlg_game_playgo00d006b0.h"
 
 struct ScePlayGoInitParams {
     const void *bufAddr;
@@ -32,41 +26,11 @@ int scePlayGoGetLocus(ScePlayGoHandle handle, const ScePlayGoChunkId *chunkIds, 
                       ScePlayGoLocus *outLoci);
 }
 
-enum { PLAYGO_CHUNKS = 27 }; /* derived name */
-
-/* derived names: the game's PlayGo state (0x58 bytes, made by FUN_00cfeed0
- * and kept at +0xf58 of its object): the library's buffer and handle, the
- * locus of each of the 27 chunks, a semaphore and a lock */
-class PlayGo00d006b0 /* derived name */
-{
-  public:
-    PlayGo00d006b0();
-
-    /* the thread's body (0xd008d0) */
-    void update(); /* derived name */
-
-  private:
-    void *buffer;                       /* +0x0: 2 MiB for the library */
-    ScePlayGoHandle handle;             /* +0x8 */
-    int unknown0c;                      /* +0xc */
-    int unknown10;                      /* +0x10 */
-    ScePlayGoLocus loci[PLAYGO_CHUNKS]; /* +0x14 */
-    u64 unknown30;                      /* +0x30 */
-    SceKernelSema sema;                 /* +0x38 */
-    Mutex00bed400 *lock;                /* +0x40 */
-    /* +0x48: the request's state (2 ends the thread), set by the threads
-     * that wake this one and taken back to 0 by it with a compare-and-swap
-     * (`lock cmpxchg` at 0xd009e5), each read after a barrier */
-    int state;
-    u8 unknown4c[0x4];
-    u64 unknown50; /* +0x50 */
-};
-
 /* derived name: the lock and the semaphore made, the PlayGo modules loaded,
  * the library given its buffer and opened, and the loci of the chunks read;
  * a package with no chunks has them all on the fast local storage */
 PlayGo00d006b0::PlayGo00d006b0()
-    : unknown0c(0), unknown10(0), unknown30(0), sema(0), lock(0), state(0), unknown50(0)
+    : unknown0c(0), unknown10(0), thread(0), sema(0), lock(0), state(0), unknown50(0)
 {
     lock = new Mutex00bed400;
     lock->create();
@@ -147,30 +111,31 @@ static inline int readShared(const volatile int *value) /* derived name */
  * loci of the chunks not yet on the fast local storage read again (the
  * member at +0x28 of 0x5938c40 told when there were any) and the state set
  * back to 0 */
-void PlayGo00d006b0::update()
+void PlayGo00d006b0::update(void *argument)
 {
-    sceKernelWaitSema(sema, 1, 0);
+    PlayGo00d006b0 *self = static_cast<PlayGo00d006b0 *>(argument);
+    sceKernelWaitSema(self->sema, 1, 0);
     __sync_synchronize();
-    while (readShared(&state) != 2) {
+    while (readShared(&self->state) != 2) {
         ScePlayGoChunkId chunks[PLAYGO_CHUNKS] = {};
         ScePlayGoLocus read[PLAYGO_CHUNKS] = {};
         int count = 0;
         for (int i = 0; i < PLAYGO_CHUNKS; ++i)
-            if (loci[i] != SCE_PLAYGO_LOCUS_LOCAL_FAST) {
+            if (self->loci[i] != SCE_PLAYGO_LOCUS_LOCAL_FAST) {
                 chunks[count] = i;
                 ++count;
             }
         if (count > 0) {
-            scePlayGoGetLocus(handle, chunks, count, read);
+            scePlayGoGetLocus(self->handle, chunks, count, read);
             for (int i = 0; i < count; ++i)
-                loci[chunks[i]] = read[i];
+                self->loci[chunks[i]] = read[i];
             D_5938c40->unknown28->slot29();
         }
         int old;
         do {
-            old = readShared(&state);
-        } while (compareAndSwap(&state, old, 0) != old);
-        sceKernelWaitSema(sema, 1, 0);
+            old = readShared(&self->state);
+        } while (compareAndSwap(&self->state, old, 0) != old);
+        sceKernelWaitSema(self->sema, 1, 0);
         __sync_synchronize();
     }
 }

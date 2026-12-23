@@ -8,11 +8,6 @@ static inline u32 setField(u32 word, u32 value, int shift, u32 mask)
     return (word & ~(mask << shift)) | ((value & mask) << shift);
 }
 
-// NONMATCHING: registers and one constant's place: the base keeps the float's bits in
-// edx and the exponent in esi (the build the other way: the same code otherwise, the
-// parameters' order in the IR changes nothing), and materializes the exponent's 1
-// before the bias is added (`mov esi, 1; sar; lea`, the build after the lea); 243
-// bytes against 242
 /* derived name: a float packed into a small float of the given widths
  * (the sign's, the exponent's and the mantissa's bits, the mantissa at bit
  * 0): without a sign bit a negative value packs as zero; zero and the
@@ -32,10 +27,10 @@ u32 FUN_01329790(int signBits, int exponentBits, int mantissaBits, float value)
 
     bits.f = value;
     const int exponentMask = (1 << exponentBits) - 1;
-    u32 mantissa = (bits.u & 0x7fffff) >> (23 - mantissaBits);
     const u32 sign = bits.u >> 31;
+    u32 mantissa = (bits.u & 0x7fffff) >> (23 - mantissaBits);
     const int biased = (bits.u >> 23) & 0xff;
-    int exponent = 0;
+    int exponent;
     if (biased == 0) {
         exponent = 0;
     } else if (biased == 0xff) {

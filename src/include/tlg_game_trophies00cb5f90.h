@@ -16,9 +16,11 @@ struct Trophy00cb5f90 { /* derived name */
 };
 
 /* derived names: the trophies sorted by name, their count at +0x8 */
-struct TrophyTable00cb5f90 { /* derived name */
-    u8 unknown0[0x8];
+struct TrophyTable00cb5f90 {    /* derived name */
+    u32 tag;                    /* +0x0: "TTTT" (0xc36624) */
+    int version;                /* +0x4: 1 (0xc3662c) */
     int count;                  /* +0x8 */
+    int unknownc;               /* +0xc */
     Trophy00cb5f90 trophies[1]; /* +0x10 */
 };
 
@@ -50,6 +52,11 @@ struct Trophies00cb5f90 { /* derived name */
         table180 = 0;
     }
 
+    /* the context and the handle made, the table read, the lock, the
+     * semaphore and the thread made (func_00c32940.cpp; in line at the one
+     * place that calls it, 0xc364d4 to 0xc36784); 0 when it fails */
+    int start(); /* derived name */
+
     bool queueing0;
     u8 unknown1[0x3];
     int queue4[80];            /* +0x4 */
@@ -62,10 +69,13 @@ struct Trophies00cb5f90 { /* derived name */
     Mutex00bed400 *lock170;    /* +0x170 */
     /* volatile: set by the threads that post a trophy and by the trophy
      * thread itself (FUN_00cb5e40's compare-exchange) */
-    volatile int state;                  /* +0x178 */
-    const TrophyTable00cb5f90 *table180; /* +0x180 */
-    int count188;                        /* +0x188 */
+    volatile int state;            /* +0x178 */
+    TrophyTable00cb5f90 *table180; /* +0x180 */
+    int count188;                  /* +0x188 */
 };
+
+/* derived name: the trophies' thread, handed them (leaf_00cb5e40.cpp) */
+void FUN_00cb5e40(void *argument);
 
 static_assert(sizeof(Trophies00cb5f90) == 0x190, "Trophies00cb5f90"); /* 0xc339e2 */
 

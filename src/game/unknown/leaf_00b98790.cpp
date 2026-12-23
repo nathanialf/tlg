@@ -21,7 +21,7 @@ Object0139e050 *CreateBlob(const char *name)
         printf("CreateBlob: Error. Cannot open file %s.\n", name);
         return nullptr;
     }
-    u64 size = fileSystem->size(file);
+    u64 size = static_cast<u32>(fileSystem->size(file)); /* 32 bits of it: 0xb987d4 */
     Object0139e050 *blob = new Object0139e050();
     blob->data = malloc(size);
     blob->size = size;

@@ -19,7 +19,7 @@ struct Archive0179ed60 { /* derived name */
     int slot;            /* +0x0 */
     bool enabled;        /* +0x4 */
     u8 unknown5[3];
-    int chunk;       /* +0x8: a byte of Chunks05938c40's present */
+    int chunk;       /* +0x8: the place of a chunk's locus in PlayGo00d006b0::loci */
     char path[0x40]; /* +0xc */
     bool mounted;    /* +0x4c: set once its mount is tried */
     bool mountable;  /* +0x4d */

@@ -12,6 +12,7 @@
 #include "tlg_game_jsunknown.h"
 #include "tlg_game_name.h"
 #include "tlg_game_object016b8b70.h"
+#include "tlg_game_object016c8208.h"
 #include "tlg_game_shared.h"
 #include "tlg_game_systemshader.h"
 #include "tlg_sce_kernel.h"
@@ -87,6 +88,10 @@ class ShaderCache
                       const SystemShaderSetup *setup); /* derived name */
     static void CompileShader(void *argument);
 
+    /* the semaphores and the thread made (func_00c32940.cpp: in line at the
+     * one place that calls it, the pointer read once, 0xc361c2) */
+    void start(); /* derived name */
+
   private:
     /* the shader read from its files by FUN_00bd0d10 or FUN_00bd1030, or given
      * the cache's own where they are missing, and entered in `shaders` */
@@ -127,10 +132,13 @@ class ShaderCache
     int running; /* +0x1870 */                   /* derived name */
     u8 unknown1874[0x4];
     Array01343a80<ShaderJob> jobs; /* +0x1878 */
-    u8 unknown1890[0x8];
+    pthread_t thread; /* +0x1890: "ShaderCache::CompileShader"'s (0xc36250); derived name */
     Array05943280<Record0139e890> variants;      /* +0x1898 */
     Array01343a80<Record00bc5a3a *> records18b0; /* +0x18b0 */
 };
+
+/* the renderer's cache, set where the renderer is made */
+extern ShaderCache *D_58b6240; /* derived name */
 
 /* the shaders of particles and of materials read from their files; 0 when
  * one is missing (leaf_00bd0d10.cpp) */

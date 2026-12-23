@@ -127,13 +127,16 @@ void CommandBuffer01496a80::setUserDataRegion(u32 stage, u32 slot, const u32 *va
 {
     if (remaining() < dwords + 4 && !reserve(this, dwords + 4, userData))
         return;
+    /* tested before the table is read, shifted into the header where that is written
+     * (0x132c3d7, 0x132c402) */
+    const bool compute = stage == 0;
     u32 first = D_15cf6f0[stage];
     u32 *packet = cursor;
     packet[0] = 0xc0001000;
     packet[1] = 0x6875000d;
     cursor = packet + 2;
     packet = cursor;
-    packet[0] = 0xc0007600 | dwords << 16 | (stage == 0) << 1;
+    packet[0] = 0xc0007600 | dwords << 16 | compute << 1;
     packet[1] = slot + first - 0x2c00;
     memcpy(packet + 2, values, dwords * sizeof(u32));
     cursor += dwords + 2;

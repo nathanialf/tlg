@@ -278,7 +278,7 @@ u-WrYDaJA3k K L func sceNgs2SystemDestroy
 uu94irFOGpA K L func sceNgs2VoiceControl
 QwOO7vegnV8 L M func ?
 TywrFKCoLGY L M func sceSaveDataInitialize3
-cduy9v4YmT4 L M func ?
+cduy9v4YmT4 L M func sceSaveDataSetSaveDataMemory2
 oQySEUfgXRA L M func sceSaveDataSetupSaveDataMemory2
 wiT9jeC7xPw L M func sceSaveDataSyncSaveDataMemory
 yKDy8S5yLA0 L M func sceSaveDataTerminate

@@ -27,6 +27,7 @@
 #include "tlg_game_object016b7ea0.h"
 #include "tlg_game_object016b89c8.h"
 #include "tlg_game_object016c8208.h"
+#include "tlg_game_save05938c40.h"
 
 /* derived names: the object at +0xe8 of the game, as the script's command
  * makers read it: no command is made unless bit 3 at +0x6c is set
@@ -82,6 +83,7 @@ struct Input {
 
 class Gui00c67ff0;    /* tlg_game_gui00c67ff0.h */
 class Object016b86e0; /* tlg_game_object016b86e0.h */
+class PlayGo00d006b0; /* tlg_game_playgo00d006b0.h */
 
 /* derived names: two objects of the game's with nothing in them (operator new
  * of 1 byte, no store: 0xc337e6 and 0xc339f3) */
@@ -91,21 +93,6 @@ class Object05938c40_c8 /* derived name */
 
 class Object05938c40_e0 /* derived name */
 {
-};
-
-/* derived names: the saved games' title data and its user (0xc3397f, 0x10
- * bytes): the file read whole and the user's id */
-struct Save05938c40 { /* derived name */
-
-    Save05938c40()
-    {
-        unknownc = 0;
-        file = 0;
-    }
-
-    void *file; /* +0x0 */
-    int user;   /* +0x8: set where the user is asked for (-1 first, 0xc362fa) */
-    int unknownc;
 };
 
 /* derived names: the title's id as text, "<id>_00" (0xc33990 to 0xc339e2) */
@@ -255,9 +242,11 @@ class Object00c324b0 /* derived name */
     int unknown1bc;   /* +0x1bc: tested against 0 (0x1b1047) */
     /* +0x1c0: 1 while the game is paused by the debug command "pause", 0
      * again from "resume" (FUN_00203850) */
-    int paused;        /* derived name */
-    int unknown1c4;    /* +0x1c4: 0 from the constructor; not traced */
-    int unknown1c8[4]; /* +0x1c8: 0 from the constructor; not traced */
+    int paused;     /* derived name */
+    int unknown1c4; /* +0x1c4: 0 from the constructor; not traced */
+    int unknown1c8; /* +0x1c8: 0 from the constructor; not traced */
+    int unknown1cc; /* +0x1cc: set by the set-up (0xc367eb), which sets +0x200 for it at its end */
+    int unknown1d0[2]; /* +0x1d0: 0 from the constructor; not traced */
     int width;         /* +0x1d8: 800 (0x210532); derived name */
     int height;        /* +0x1dc: 600 (0x21055b); derived name */
     int unknown1e0;    /* +0x1e0 to +0x1e8: 0, 1 and 0; not traced */
@@ -282,7 +271,7 @@ class Object00c324b0 /* derived name */
     void *unknownf40;           /* +0xf40: null from the constructor; not traced */
     u8 unknownf48[0x8];
     Save05938c40 *unknownf50;    /* +0xf50 */
-    Chunks05938c40 *chunks;      /* +0xf58 */
+    PlayGo00d006b0 *chunks;      /* +0xf58: made by FUN_00cfeed0 */
     TitleId05938c40 *unknownf60; /* +0xf60 */
     /* +0xf68: the trophies, handed with a trophy's name to FUN_00cb5f90
      * (leaf_001b3410.cpp, leaf_00ad11a0.cpp: `mov rdi, [rax+0xf68]`) */

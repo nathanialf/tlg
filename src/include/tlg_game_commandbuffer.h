@@ -73,8 +73,8 @@ struct CommandBuffer01496a80 /* derived name */
     /* derived name: the DMA_DATA packet (0xc0055000, seven words) copying
      * the bytes (at most 0x1fffff) from the source address to the
      * destination's under the control word, when there is room for it; out
-     * of line likewise: the room's test stays shared by the loop's exit and
-     * the last packet at FUN_01302700 (0x13029fe) */
+     * of line likewise. FUN_01302700's packets (0x13029fe..0x1302ace) are not
+     * these: the copy there is a function of its own (leaf_0132f390.cpp) */
     void dmaData(u64 dstAddress, u64 srcAddress, u32 bytes, u32 control);
     /* derived name: the seven-word ACQUIRE_MEM packet (0xc0055800) with the
      * control word given (0x80400000 after a dispatch's wait, 0x131425e;

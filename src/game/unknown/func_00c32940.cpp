@@ -14,6 +14,7 @@
 #include "tlg_game_object013b3a80.h"
 #include "tlg_game_object013b9d70.h"
 #include "tlg_game_object016b7c28.h"
+#include "tlg_game_object016b7ea0.h"
 #include "tlg_game_object016b8a10.h"
 #include "tlg_game_object016b8b70.h"
 #include "tlg_game_object016b8560.h"
@@ -22,6 +23,9 @@
 #include "tlg_game_object016baa48.h"
 #include "tlg_game_object016bae90.h"
 #include "tlg_game_object013bb780.h"
+#include "tlg_game_playgo00d006b0.h"
+#include "tlg_game_record05948710.h"
+#include "tlg_game_shadercache.h"
 #include "tlg_game_table00ca41c0.h"
 #include "tlg_game_text0136fd80.h"
 #include "tlg_game_trophies00cb5f90.h"
@@ -49,6 +53,34 @@ extern Name D_59396e4; /* derived name */
 extern "C" int sprintf_s(char *s, size_t n, const char *format,
                          ...); /* NID verified as "sprintf_s" */
 
+/* derived names: how the save's memory is asked for, 0x40 bytes cleared with
+ * aligned 32-byte stores (0xc36325), as the two records of leaf_00d45b60.cpp:
+ * the user, the bytes of the save (0x100000) and of its icon (0x1c800) */
+struct alignas(32) SaveMemorySetup { /* derived name */
+    u32 option;                      /* +0x0: 1 */
+    int user;                        /* +0x4 */
+    size_t size;                     /* +0x8 */
+    size_t iconSize;                 /* +0x10 */
+    u8 unknown18[0x28];
+};
+
+/* derived name: what the title proves itself to the network with; the
+ * executable holds one for each region (never copied here) */
+struct TitleSecret { /* derived name */
+    u8 bytes[128];
+};
+
+extern const TitleSecret *const D_16b90e0[5]; /* derived name: by region */
+extern const TitleSecret D_151e535;           /* derived name: any other region's */
+
+extern "C" {
+int sceSysmoduleLoadModule(u16 id);
+int sceSaveDataSetupSaveDataMemory2(const SaveMemorySetup *setup, void *result);
+int sceNpSetNpTitleId(const TitleId05938c40 *id, const TitleSecret *secret);
+int sceNpTrophyCreateContext(int *context, int user, u32 label, u64 options);
+int sceNpTrophyCreateHandle(int *handle);
+}
+
 /* derived names: a texture made one level of 8 by 8 pixels of a colour
  * (leaf_00d6f8a0.cpp), and one made of the words of an image
  * (leaf_00d6fa40.cpp) */
@@ -70,6 +102,10 @@ void FUN_00c67530(Gui00c67ff0 *gui);
 int FUN_00d8ba30(World05938c40 *world);
 int FUN_00cc5b30(Emitters05938c40 *emitters);
 int FUN_00ca7750(Table00ca41c0 *objects); /* leaf_00ca7750.cpp */
+
+/* derived name, not written: the script's functions registered; 0 when it
+ * fails */
+int FUN_00c83870(Object016b89c8 *functions);
 
 void FUN_00e95140(void *loader); /* derived name: the body of the loader's threads */
 
@@ -171,6 +207,104 @@ inline int Loader013b7c50::start()
     return 1;
 }
 
+/* in line at the one place that calls it (0xc361c2 to 0xc36257) */
+inline void ShaderCache::start()
+{
+    running = 1;
+    if (!wake)
+        sceKernelCreateSema(&wake, "ShaderCache::Compile", 0, 0, 0x7fffffff, 0);
+    if (!done)
+        sceKernelCreateSema(&done, "ShaderCache::Terminate", 0, 0, 0x7fffffff, 0);
+    thread =
+        D_5989c08->createThread(0x20000, CompileShader, this, 722, "ShaderCache::CompileShader");
+}
+
+/* derived name: a text's place in its file made its address */
+static inline void relocate(const char *&text, const char *texts)
+{
+    text = reinterpret_cast<const char *>(reinterpret_cast<size_t>(text) +
+                                          reinterpret_cast<size_t>(texts));
+}
+
+/* in line at the one place that calls it (0xc362ef to 0xc3647b) */
+inline int Save05938c40::start()
+{
+    user = -1;
+    if (sceUserServiceGetInitialUser(&user) < 0)
+        return 0;
+    SaveMemorySetup setup;
+    memset(&setup, 0, sizeof(setup));
+    setup.option = 1;
+    setup.user = user;
+    setup.size = 0x100000;
+    setup.iconSize = 0x1c800;
+    sceSaveDataSetupSaveDataMemory2(&setup, 0);
+    FileSystem05938c40 *fileSystem = D_5938c40->fileSystem;
+    void *file = fileSystem->open("data_trico/game/savetitle/savetitle.dat", 0);
+    if (file) {
+        const unsigned size = fileSystem->size(file);
+        captions = static_cast<SaveCaptions *>(allocateBlock(size, 64));
+        fileSystem->read(file, captions, size);
+        fileSystem->close(file);
+    }
+    if (captions) {
+        if (captions->tag != 0x4c445354 || captions->version != 1) /* "TSDL" */
+            return 0;
+        const char *texts = reinterpret_cast<const char *>(&captions->languages[captions->count]);
+        for (int i = 0; i < captions->count; ++i) {
+            SaveCaption &caption = captions->languages[i];
+            relocate(caption.title, texts);
+            relocate(caption.subtitle, texts);
+            relocate(caption.detail, texts);
+        }
+    }
+    return 1;
+}
+
+/* in line at the one place that calls it (0xc364d4 to 0xc36784) */
+inline int Trophies00cb5f90::start()
+{
+    if (sceSysmoduleLoadModule(0xad) < 0)
+        return 0;
+    int user;
+    if (sceUserServiceGetInitialUser(&user) < 0)
+        return 0;
+    if (sceNpTrophyCreateContext(&context, user, 0, 0) < 0)
+        return 0;
+    if (sceNpTrophyCreateHandle(&handle) < 0)
+        return 0;
+    FileSystem05938c40 *fileSystem = D_5938c40->fileSystem;
+    void *file = fileSystem->open("data_trico/game/trophy/trophy00.dat", 0);
+    if (file) {
+        const unsigned size = fileSystem->size(file);
+        table180 = static_cast<TrophyTable00cb5f90 *>(allocateBlock(size, 64));
+        fileSystem->read(file, table180, size);
+        fileSystem->close(file);
+    }
+    if (table180 && table180->tag == 0x54445454 && table180->version == 1) { /* "TTDT" */
+        const char *names = reinterpret_cast<const char *>(&table180->trophies[table180->count]);
+        for (int i = 0; i < table180->count; ++i)
+            relocate(table180->trophies[i].name, names);
+    }
+    memset(&flags, 0, sizeof(flags));
+    lock170 = new Mutex00bed400;
+    lock170->create();
+    lock170->lock();
+    memset(queue4, -1, sizeof(queue4));
+    lock170->unlock();
+    if (!sema)
+        sceKernelCreateSema(&sema, "sema", 0, 0, 0x7fffffff, 0);
+    thread = D_5989c08->createThread(0x20000, FUN_00cb5e40, this, 700, "TrophyThread");
+    queueing0 = true;
+    return 1;
+}
+
+/* in line at the one place that calls it (0xc36785 to 0xc367c1) */
+inline void PlayGo00d006b0::start()
+{
+    thread = D_5989c08->createThread(0x20000, update, this, 700, "PlayGoThread");
+}
+
 /* derived name: the resource manager's default objects made, the textures
  * under the names of the list; 0 when the links' object could not be made
  * (0xc34d84), as the other set-ups' answers; in line at the one place that
@@ -254,7 +388,7 @@ static inline int makeDefaults(Member05938c40_38 *manager, const Name (&names)[6
  * (0x3f3a bytes): its parts made one after another under the third heap,
  * then each set up; 0 at the first failure. The derived class's own slot 17
  * (FUN_00cff180) calls it and tests its answer at 0xcff6dd. */
-// NONMATCHING: only the first parts are written (0xc32940 to 0xc35f9d)
+// NONMATCHING: the whole text stands; the registers and the frame are not the base's yet
 int Object00c324b0::slot17()
 {
     ThreadHeapScope05943280 scope(D_5943280[2].get());
@@ -342,5 +476,45 @@ int Object00c324b0::slot17()
     }
     if (!unknownb8->create())
         return 0;
+    views[0] = new Object00d25a10;
+    views[1] = new Object00d25a10;
+    if (D_5835fb0) {
+        const unsigned recordsPerFrame = 0x2000;
+        D_5948758 = 0;
+        for (Records05948710 *records = D_5948710; records != D_5948710 + 3; ++records) {
+            records->makeRoom(recordsPerFrame);
+            for (unsigned j = 0; j < recordsPerFrame; ++j)
+                records->pushOwned(new Record05948710);
+        }
+        D_58b6240->start();
+    }
+    current = 0;
+    unknown8c = 0;
+    if (!FUN_00d273a0(views[0], 0x400000))
+        return 0;
+    if (!FUN_00d273a0(views[1], 0x400000))
+        return 0;
+    if (!FUN_00c83870(functions))
+        return 0;
+    if (!game->FUN_00c18d40())
+        return 0;
+    if (!queue->slot3())
+        return 0;
+    if (unknown110.get() && !unknown110->slot6())
+        return 0;
+    tasks->slot6();
+    if (!unknownf50->start())
+        return 0;
+    const size_t region = D_5938c40->unknownf70->region;
+    if (sceNpSetNpTitleId(unknownf60, region < 5 ? D_16b90e0[region] : &D_151e535) < 0)
+        return 0;
+    if (!trophies->start())
+        return 0;
+    chunks->start();
+    unknown1cc = (unknowne8->flags6c & 0x10) || unknownf70->unknown28 == 1;
+    if (!slot21())
+        return 0;
+    if (unknown1cc)
+        unknown200 = 1;
     return 1;
 }
