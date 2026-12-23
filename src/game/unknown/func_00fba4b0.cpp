@@ -270,10 +270,9 @@ static inline float inverseLength(const Float4A &v) /* derived name */
  * made on the heap (0xfa5cfc) with three points by reference (0xfa5d5a to
  * 0xfa5d62): its slot 2 (0xfbdbd0) gives the root's place moved along the
  * normal of the plane of the three */
-// NONMATCHING: 824 instructions for 826, 784 aligned; the frame the base's, 0x2a0 bytes and every
-// slot from 0xb0 to 0x280 at its place; slot 2 of the lambda is equal. Left: &self->model held as a
-// value from 0xfa595d on (ours is folded into its loads), and the registers and spills behind it;
-// nothing else is known to differ
+// NONMATCHING: 4584 bytes for 4541, 800 of 826 aligned; slot 2 of the lambda is equal. Left:
+// &self->model is formed in the head of joint D_1557d58's test, the base forms it one joint earlier
+// (0xfa595d), and the registers and spills behind it
 void FUN_00fa5620(Object00fa5620 *self, Object016d4b58 *context,
                   Array01343a80<Plane00fbb4b0> *planes, int index) /* derived name */
 {
@@ -308,6 +307,7 @@ void FUN_00fa5620(Object00fa5620 *self, Object016d4b58 *context,
     reach.target = target;
     reach.root = root;
     reach.end = end;
+    const Object013cd320 &drawn = *self->model;
     reach.move = [&first, &second, &target](const Reach013df660 &solved, const Float4A &) {
         const Float4A u = less(target, first);
         const Float4A v = less(second, first);
@@ -324,8 +324,11 @@ void FUN_00fa5620(Object00fa5620 *self, Object016d4b58 *context,
     turns.root = VECTOR_W.floats();
     turns.middle = VECTOR_W.floats();
     solveLimb<Object016d3ef8>(&turns, &reach);
-    axisX(turns.root);
-    axisX(turns.middle);
+    /* the two axes are computed and their slot is never read (0xfa5df8, 0xfa5e08): the arguments of
+     * a draw that is empty in retail, as in FUN_00f6a330. The bytes do not show which places are
+     * handed on */
+    debugDrawAxis(&drawn, first, axisX(turns.root));
+    debugDrawAxis(&drawn, second, axisX(turns.middle));
     Plane00fbb4b0 plane;
     const Float4A side(first.x - second.x, first.y - second.y, first.z - second.z, 0.0f);
     const float scale = inverseLength(side);

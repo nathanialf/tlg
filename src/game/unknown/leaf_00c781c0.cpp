@@ -94,7 +94,7 @@ template <class T> static inline const char *readValue(const char *data, void *v
  * `referencesOnly` set only the objects referred to are looked at, with
  * `skip` set a value is passed over; the bytes after the value are handed
  * back */
-// NONMATCHING: 4,810 bytes of 5,097, 810 instructions aligned (round 2308E): `name` reaches the base
+// NONMATCHING: 4,810 bytes of 5,097, 811 instructions aligned (round 2310E): `name` reaches the base
 // as its index (0xc781d4), which needs FUN_00c74fd0 written; 0x593a588's function is called by address
 // until FUN_001bd010 stores it; the table's test stands before referencesOnly's in the base (0xc78205);
 // the first question's flag is tested the other way round (0xc783a3); the two switches' cases stand in
@@ -104,20 +104,21 @@ const char *FUN_00c781c0(Record00c71690 *record, const char *data, const Propert
                          int skip) /* derived name */
 {
     if (property->kind == 12) {
-        const Name &target = record->names0.array.at(reinterpret_cast<const int *>(data)[1]);
+        /* a place in the list, read again behind `found`'s test (0xc78a12) */
+        const Name *target = record->names0.array.begin() + reinterpret_cast<const int *>(data)[1];
         data += 2 * sizeof(int);
         Object016b9108 *found = 0;
-        if (target.index) {
+        if (target->index) {
             /* the entry is worked out once (`shl r13, 5` at 0xc78338) */
-            const NameTableEntry017ac870 &entry = D_17ac870[target.index];
+            const NameTableEntry017ac870 &entry = D_17ac870[target->index];
             if ((property->unknown4 & 0x51) == 0x51)
                 found = usableOf(entry);
             if (found) {
                 List00c71690<Name> &names = record->namesE0;
                 if (u32(names.next) < names.array.size())
-                    names.array.at(names.next) = target;
+                    names.array.at(names.next) = *target;
                 else
-                    names.next = names.array.add(target);
+                    names.next = names.array.add(*target);
                 ++names.next;
                 if (*reinterpret_cast<Object016b9108 **>(reinterpret_cast<char *>(object) +
                                                          property->offset) == found)
@@ -125,7 +126,7 @@ const char *FUN_00c781c0(Record00c71690 *record, const char *data, const Propert
             } else {
                 found = usableOf(entry);
                 if (!(property->unknown4 & 4) && !(property->unknown17 & 1)) {
-                    Name key(Name::intern(target.string()));
+                    Name key(Name::intern(target->string()));
                     if (resolveName(key))
                         addPlace(record, key, reinterpret_cast<char *>(object) + property->offset,
                                  property->unknown17 & 1);
@@ -135,9 +136,9 @@ const char *FUN_00c781c0(Record00c71690 *record, const char *data, const Propert
         if (referencesOnly)
             return data;
         char *value = reinterpret_cast<char *>(object) + property->offset;
-        if (!found && target.index && ((property->unknown4 & 4) || (property->unknown17 & 1)) &&
+        if (!found && target->index && ((property->unknown4 & 4) || (property->unknown17 & 1)) &&
             !(property->unknown4 & 0x40)) {
-            Name key(Name::intern(target.string()));
+            Name key(Name::intern(target->string()));
             if (resolveName(key))
                 addPlace(record, key, value, property->unknown17 & 1);
         }

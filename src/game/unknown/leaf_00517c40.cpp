@@ -202,19 +202,22 @@ static inline Float4A blendTurns(const Float4A &from, const Float4A &to, float w
     return result;
 }
 
-/* derived name: the point at `t` of the cubic with four control points, the
- * first one's w kept */
-static inline Float4A cubicPoint(const Float4A &p0, const Float4A &p1, const Float4A &p2,
-                                 const Float4A &p3, float t)
+/* derived name: the point at `t` of the cubic from one point to another whose
+ * inner control points are a third of each end's tangent away, the first
+ * one's w kept (each sum's left operand's, as the operators have it):
+ * FUN_00517a50's own text beside it, without the derivative. The lanes are
+ * summed side by side, one term at a time (0x519617 to 0x51963c) */
+static inline Float4A cubicPoint(const Float4A &from, const Float4A &to, const Float4A &fromTangent,
+                                 const Float4A &toTangent, float t)
 {
     const float t2 = t * t;
     const float t3 = t2 * t;
-    const float a = -t3 + 3.0f * t2 - 3.0f * t + 1.0f;
-    const float b = 3.0f * t3 - 6.0f * t2 + 3.0f * t;
-    const float c = -3.0f * t3 + 3.0f * t2;
-    return Float4A(p0.x * a + p1.x * b + p2.x * c + p3.x * t3,
-                   p0.y * a + p1.y * b + p2.y * c + p3.y * t3,
-                   p0.z * a + p1.z * b + p2.z * c + p3.z * t3, p0.w);
+    const Float4A first = from + fromTangent * 0.3333f;
+    const Float4A second = to - toTangent * 0.3333f;
+    const float b0 = -t3 + 3.0f * t2 - 3.0f * t + 1.0f;
+    const float b1 = 3.0f * t3 - 6.0f * t2 + 3.0f * t;
+    const float b2 = -3.0f * t3 + 3.0f * t2;
+    return from * b0 + first * b1 + second * b2 + to * t3;
 }
 
 /* derived name: a point put through a matrix, w 1: the function that
@@ -242,11 +245,12 @@ static inline PathPoint0051b980 pointAt(Object016ab1d8 *path, float distance)
     return FUN_0051e920(path, point, offset, distance >= 0.0f);
 }
 
-// NONMATCHING: the frame 0x328 for 0x318 (one 16-byte slot more). Left, in
-// order: the main loop's registers (0x5183db to 0x519083: the sign mask and
-// the zero, which the base makes again in each arm, and the orders that follow
-// from them, 0x51861f, 0x51889c, 0x518980, 0x518ff0); the cubic (0x519519 to
-// 0x51969e: the base reads the first point's four lanes before anything else).
+// NONMATCHING: 7,941 bytes for 7,877. Left, in order: the main loop
+// (0x518479 to 0x519083): from 0x51861f the base finishes the second point's
+// products before it asks on which side the turns are, ours mixes the two,
+// and the registers follow (the base makes the sign mask and the zero again in
+// each arm and spills one float more, the frame's last 16 bytes: 0x308 for
+// 0x318); the cubic's second half (0x5195a8 to 0x519617, order only).
 /* derived names: the path made of two others, `blend` of the way from the
  * first to the second, each taken from its own current point moved by its
  * offset and by its share of `step`. Both are cut into points at the same
@@ -334,14 +338,18 @@ void FUN_00517c40(Object016ab1d8 *path, Object016ab1d8 *from, Object016ab1d8 *to
     emptyPath(path);
     FUN_00516950(path, points, total, current, Float4A(0.0f, 0.0f, 0.0f, 0.0f), 0, mode);
     if (extra != 0.0f || step != 0.0f) {
-        const Float4A here = pointAt(path, extra).point;
-        const float reach = step * 0.3333f;
-        const Float4A at = cubicPoint(first.point, first.point + first.direction30 * reach,
-                                      second.point - second.direction30 * reach, second.point, t);
+        const PathPoint0051b980 here = pointAt(path, extra);
+        const Float4A at = cubicPoint(first.point, second.point, first.direction30 * step,
+                                      second.direction30 * step, t);
+        /* both are values of their own: the rotation's slot is shared with
+         * the main loop's (0x518b87, 0x519666), the point is copied behind it
+         * and kept across the call (0x51966e to 0x519696) */
+        const Float4A noTurn(VECTOR_W);    /* derived name */
+        const Float4A origin = here.point; /* derived name */
         Matrix01343890 matrix;
-        FUN_01343890(&matrix, Float4A(VECTOR_W), at);
+        FUN_01343890(&matrix, noTurn, at);
         for (int i = 0; i < total; ++i) {
-            points[i] = transformPoint(matrix, points[i] - here);
+            points[i] = transformPoint(matrix, points[i] - origin);
         }
         FUN_00516950(path, points, total, current, Float4A(0.0f, 0.0f, 0.0f, 0.0f), 0, mode);
     }

@@ -10,8 +10,9 @@
  * FUN_00c74fd0, 0xc75f7e, 0xc7622b; FUN_00c781c0, 0xc782c9, 0xc78532,
  * 0xc79036). At each the type is a branch and the object found is tested
  * against null once more behind it, as Member05938c40_38::find's is. The
- * type is told at run time and the answer is bytes to both askers that work
- * out a place in it (0xc782d2, 0xc6c5a2: the address alone) */
+ * type is the asker's own at run time (its +0x18: 0xc6c3d1, 0xc75f26,
+ * 0xc78245), so no site knows the class of the answer: all eleven compare it
+ * with the asker and add a property's offset, none reads a member of it */
 void findObjectOf(const Name &name, const Type00503fb0 *type, void *&object)
 {
     object = 0;

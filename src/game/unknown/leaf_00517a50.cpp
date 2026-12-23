@@ -8,7 +8,9 @@
  * both four-float types (the path's own vectors are four-byte aligned, `vmovdqu` at 0x1405725); the
  * left operand is read in place and the right one taken by value: in `start + (end - start) * t` the
  * start's lanes are read before the end's (0x140569b, 0x14056ab, 0x14056bb; 0x1405732 to 0x140575a in
- * front of 0x140576e) and once more for the sum, which leaves the start on the left (0x14056e9) */
+ * front of 0x140576e) and once more for the sum, which leaves the start on the left (0x14056e9).
+ * With both operands by value (leaf_01210b70.cpp) or both in place (tlg_game_direction.h) the
+ * product stands on the left. */
 template <typename T> static inline T operator-(const T &a, T b)
 {
     return T(a.x - b.x, a.y - b.y, a.z - b.z, a.w);
@@ -233,11 +235,9 @@ static inline void normalize(Float4 &v)
 /* derived names: the path at `t`: the point between its start and end, the
  * track's value there, the offset of the curve's point from the point
  * between its two ends, and the curve's direction made unit length (scale 0
- * for a length within 1e-10) */
-// NONMATCHING: 703 bytes for 703, 87/141 (round 2318F, f1): equal up to 0x1405725 and from 0x1405889 on. Left, one class
-// between them: the base holds each lane of `from` once (0x1405732 to 0x140575a); here x is there twice, as the
-// difference's copy and as the sum's read in place, and the vector is spilled whole for it. The two named copies are the
-// base's (their slots at -0x80 and -0x90 stand in front of the curve's at -0xa0).
+ * for a length within 1e-5). That it stands in this file is not shown by the
+ * base: its constants (0x14dd09c) lie among those of FUN_010a9970 and
+ * FUN_010abee0, FUN_00517a50's (0x14d60b8) among the path's. */
 void FUN_01405660(Path01405660 *path, Float4A *value, Float4 *point, Float4 *offset,
                   Float4 *direction, float t) /* derived name */
 {
@@ -248,11 +248,9 @@ void FUN_01405660(Path01405660 *path, Float4A *value, Float4 *point, Float4 *off
 
     const Float4A from(path->from);
     const Float4A to(path->end);
-    const Float4A fromTangent(path->fromTangent);
-    const Float4A toTangent(path->toTangent);
     const Float4A middle = from + (to - from) * t;
     Float4 curve;
-    FUN_00517a50(&curve, direction, from, to, fromTangent, toTangent, t);
+    FUN_00517a50(&curve, direction, from, to, path->fromTangent, path->toTangent, t);
     *offset = Float4(curve.x - middle.x, curve.y - middle.y, curve.z - middle.z, curve.w);
     normalize(*direction);
 }
