@@ -29,6 +29,32 @@ struct Record01052d30 /* derived name */
     OwnedBlock05943280 block60; /* +0x60 */
 };
 
+/* derived names: the fading state whose slot 4 (0x16c1070, FUN_01061fc0)
+ * hands itself to FUN_010532f0; its first 8 bytes are its vptr, the rest not
+ * traced */
+struct FadeState016c1040 { /* derived name */
+    u8 unknown0[0x8];
+    FadeModel01052d30 *model;              /* +0x8 */
+    FadeOwnerOf<FadeModel01052d30> *owner; /* +0x10 */
+
+    /* derived name: an entry of the target given its pose's frame, unless
+     * it has it already (FUN_010532f0, two sites: the entry 2 at 0x10534eb,
+     * the entry 6 at 0x1053583); the model is read once and kept over both
+     * calls (0x1053508, 0x1053591), as in FUN_013f8fc0 */
+    void placeEntry(int i) const
+    {
+        FadeTarget013d2490 *target = owner->target;
+        FadeTargetEntry013d2490 &entry = target->entries[i];
+        if (!entry.unknown90) {
+            FadeModel01052d30 *model = this->model;
+            const int index = target->unknown28[i];
+            model->FUN_013ce2d0(&entry.unknown50.unknown0, index, model->poses);
+            model->FUN_013ce660(&entry.unknown50.unknown10, index, model->poses);
+            entry.unknown90 = 1;
+        }
+    }
+};
+
 /* derived names: the object at +0x2a0 of the class whose destructor is
  * 0x1048190 (tlg_game_object016c0f78.h), deleted while that object is
  * active (`call 0x1052d30; mov rdi, rbx; call 0x14b0248`: the complete
@@ -45,6 +71,10 @@ class Object01052d30 /* derived name */
     /* put back where the model stands: its frame found again, both members
      * reset (func_01061fe0.cpp) */
     void FUN_01053020(); /* derived name */
+
+    /* the step of the model's fade, from the state's update
+     * (func_01061fe0.cpp) */
+    void FUN_010532f0(const FadeState016c1040 *state); /* derived name */
 
   private:
     FadeModel01052d30 *model; /* +0x0 */

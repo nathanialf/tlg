@@ -11,6 +11,7 @@
 #include "tlg_game_placeframe.h"
 #include "tlg_game_object013f7390.h"
 #include "tlg_game_object016c0f78.h"
+#include "tlg_game_owner00f707b0.h"
 #include "tlg_game_rotation.h"
 #include "tlg_game_vector.h"
 
@@ -378,4 +379,27 @@ void Object01052d30::FUN_01053020()
     members10[0].reset(model, 11, 1);
     members10[1].reset(model, 20, 0);
     model->owned->unknown1604 = 0.0f;
+}
+
+/* derived names: the step of the model's fade: its rate's period, its root
+ * frame, the target's entries 2 and 6 placed; with +0x40c clear only the
+ * reset (FUN_01053020) */
+// NONMATCHING: the head only, 0x10532f0 to 0x10536c2 of 36,107 bytes (round 2364D). Not written: from 0x1053610 a
+// local array of the 0x60-byte triangles of leaf_01063ac0.cpp, filled from the record at +0x400 (0x10536f5) and from a
+// query over +0x410 (FUN_0021e410, 0x1053b50), and all behind it, the three calls of FUN_013f77a0 among it (0x105709d,
+// 0x10573b2, 0x10589e8). `period` is read there; until then this
+// compile drops its loop and its store (0x105332a to 0x1053392), while the stores of `root` stay.
+void Object01052d30::FUN_010532f0(const FadeState016c1040 *state)
+{
+    const float period = model->owner28->rateOf(model->name30)->values.period;
+    Frame016c1128 root;
+    placeAtRoot(root, *model);
+    if (!model->unknown220->unknown28)
+        return;
+    state->placeEntry(2);
+    state->placeEntry(6);
+    if (!unknown40c) {
+        FUN_01053020();
+        return;
+    }
 }

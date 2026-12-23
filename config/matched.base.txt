@@ -8461,7 +8461,7 @@ FUN_0138fc40 src/game/unknown/leaf_00b0d680.cpp _ZN14Object016cec90D0Ev
 FUN_0138f8b0 src/game/unknown/leaf_00b0c950.cpp _ZN14Object016cec20D0Ev
 FUN_013abd00 src/game/unknown/leaf_00c91f20.cpp _ZN14Object016d1668D0Ev
 FUN_001b2960 src/game/unknown/leaf_001b2960.cpp _Z12FUN_001b2960P9lua_State
-FUN_0020d3d0 src/game/unknown/leaf_0020d3d0.cpp _Z12FUN_0020d3d0RK11Ref00503fb0I14Object016b8bb0E
+FUN_0020d3d0 src/game/unknown/leaf_0020d3d0.cpp _ZN13Array05943280I11Ref00503fb0I14Object016b8bb0EE4pushERKS2_
 FUN_0082ee90 src/game/unknown/leaf_0082ee90.cpp _Z12FUN_0082ee90P12Node0082f070
 FUN_009667d0 src/game/unknown/leaf_009667d0.cpp _Z12FUN_009667d0P14Object009667d0
 FUN_00afd570 src/game/unknown/leaf_00afd410.cpp _ZN14Object016c7d0811freeEntriesEv

@@ -1,16 +1,10 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
-#include "tlg_game_array.h"
 #include "tlg_game_heaps057c9f40.h"
-#include "tlg_game_node.h"
 
-/* derived name: the heaps of the jobs that work on the mesh sections, one for
- * each (FUN_001bd010 makes them, 0x1be030): the function reaches the array
- * directly, so it is the file's own object (D17). The array's append over
- * this class has this one caller, and the link inlines it here, where the
- * append over a class other units append too stays a call (FUN_0138e360) */
-static Array05943280<Ref00503fb0<Object016b8bb0>> D_57c9f58;
+Array05943280<Ref00503fb0<Object016b8bb0>> D_57c9f58; /* derived name */
 
-void FUN_0020d3d0(const Ref00503fb0<Object016b8bb0> &heap) /* derived name */
-{
-    D_57c9f58.push(heap);
-}
+/* FUN_0020d3d0: the append to the array above, a function of its own in the
+ * executable: the member instantiated here. Both of its calls (0x1be0ed,
+ * 0x1be167, in initMeshSectionHeaps()) name that one array, so the link puts
+ * its address in the body and hands on the reference alone */
+template void Array05943280<Ref00503fb0<Object016b8bb0>>::push(const Ref00503fb0<Object016b8bb0> &);

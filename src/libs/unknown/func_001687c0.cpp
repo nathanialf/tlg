@@ -1,6 +1,20 @@
 /* src/libs/unknown/: library-region functions (below 0x1a3e00; docs/TARGETS.md) matched before their library is known. */
 #include "tlg_lib_unknown.h"
 
+/* derived name: a config for a mass or a negated density. Handed back by value:
+ * the base joins the quality and the factor into the first eight bytes of a
+ * returned config (0x1689db to 0x1689e8) and takes the factor out of them
+ * (0x1689fa). */
+static MassConfig00168340 makeMassConfig(float massOrNegativeDensity, float inertiaFactor,
+                                         int quality)
+{
+    MassConfig00168340 config;
+    config.massOrNegativeDensity = massOrNegativeDensity;
+    config.inertiaFactor = inertiaFactor;
+    config.quality = quality;
+    return config;
+}
+
 /* derived name: a planar polygon's mass properties for a config (0x1687c0):
  * the polygon fanned into one triangle an edge about its vertices' average,
  * each triangle's properties computed at unit mass over a thickness of at
@@ -8,15 +22,12 @@
  * (0x1684a0), the config's mass shared evenly between them and a density
  * kept as it is; the triangles combined and diagonalized. A degenerate
  * triangle or a zero volume is a failure. */
-// NONMATCHING: 240 instructions for 308, 1,167 bytes for 1,480. The entry, the array's build, the
-// combination and the destructor have the base's instructions but for registers, slots and
-// addressing. Left, in the function's order: (1) the base joins config's words at +0 and +4 into
-// 64 bits after the mass test (0x1689db..0x1689e8) and takes the factor from the upper half
-// (0x1689fa); here +4 is loaded alone, ahead of the test. (2) The centre is stored after the mass
-// test (0x1689eb) at rbp-0x60, the edge's two vertices at rbp-0x50 and rbp-0x40: three in a row
-// upward, as one array of three would lie (inferred, not compiled). (3) The base holds the
+// NONMATCHING: 245 instructions for 308, 1,186 bytes for 1,480. Left: the base holds the
 // triangles' loop twice, one for a density (0x168a40) and one for a mass (0x168b70), behind one
-// test of the count (0x1689f0); here one loop tests the mass inside.
+// test of the count (0x1689f0): LoopUnswitch's split of this one loop on the mass test (D42). The
+// library's 3.3 as built has no patch for it (D42's unswitch-01 is not in tools/patches) and leaves
+// the loop whole, the test's compare already ahead of it. The objects lie in the base's slots; the
+// rest differs in registers, spill slots and addressing.
 hkResult FUN_001687c0(const MassConfig00168340 &config, const Vec4 *vertices, int numVertices,
                       float radius, hkDiagonalizedMassProperties &propertiesOut)
 {
@@ -29,14 +40,18 @@ hkResult FUN_001687c0(const MassConfig00168340 &config, const Vec4 *vertices, in
     elements.setSize(numVertices);
     const Vec4 center = _mm_mul_ps(sum, _mm_set1_ps(invNumVertices));
     const float thickness = hkMath::max2(radius, 1e-4f);
-    MassConfig00168340 elementConfig = config;
-    elementConfig.massOrNegativeDensity = config.massOrNegativeDensity < 0.0f
-                                              ? config.massOrNegativeDensity
-                                              : config.massOrNegativeDensity * invNumVertices;
+    const MassConfig00168340 elementConfig =
+        config.massOrNegativeDensity < 0.0f
+            ? makeMassConfig(config.massOrNegativeDensity, config.inertiaFactor, config.quality)
+            : makeMassConfig(config.massOrNegativeDensity * invNumVertices, config.inertiaFactor,
+                             config.quality);
+    Vec4 triangle[3];
+    triangle[0] = center;
     for (int i = 0; i < numVertices; i++) {
-        const Vec4 v0 = vertices[i];
-        const Vec4 v1 = vertices[i + 1 == numVertices ? 0 : i + 1];
-        if (FUN_000280e0(center, v0, v1, 1.0f, thickness, elements[i].properties) == HK_FAILURE) {
+        triangle[1] = vertices[i];
+        triangle[2] = vertices[i + 1 == numVertices ? 0 : i + 1];
+        if (FUN_000280e0(triangle[0], triangle[1], triangle[2], 1.0f, thickness,
+                         elements[i].properties) == HK_FAILURE) {
             return HK_FAILURE;
         }
         if (elements[i].properties.volume == 0.0f) {

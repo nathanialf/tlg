@@ -7,15 +7,15 @@
 #include "tlg_game_heaps057c9f40.h"
 #include "tlg_game_links00c63970.h"
 #include "tlg_game_name.h"
+#include "tlg_game_names05949950.h"
 #include "tlg_game_object01388080.h"
 #include "tlg_game_object05945a38.h"
 #include "tlg_game_object016b85e0.h"
 #include "tlg_game_object016b9108.h"
 #include "tlg_game_object016bdb18.h"
 #include "tlg_game_object016c7020.h"
-#include "tlg_game_object016c8208.h"
+#include "tlg_game_object016cac70.h"
 #include "tlg_game_record002033c0.h"
-#include "tlg_game_string01331840.h"
 #include "tlg_libc.h"
 
 /* derived names: the creator, the deleter and the script function of the
@@ -25,11 +25,24 @@ class Object00cb65f0;
 Object016b9108 *FUN_00204080(void *, const Name &name);
 void FUN_00204250(Object00cb65f0 *object);
 int FUN_00204e00(lua_State *state);
+
+/* derived names: the creators and the deleters of the editor's extra record of
+ * an object and of the remapped buttons (leaf_001bba90.cpp, leaf_001bbbf0.cpp,
+ * leaf_007b0720.cpp, leaf_007b0980.cpp), and of the switch of an entity's
+ * properties (leaf_00217680.cpp, leaf_00217890.cpp) */
+Object016b9108 *FUN_001bba90(void *, const Name &name);
+void FUN_001bbbf0(Object00cb65f0 *object);
+Object016b9108 *FUN_007b0720(void *, const Name &name);
+void FUN_007b0980(Object00cb65f0 *object);
+Object016b9108 *FUN_00217680(void *, const Name &name);
+void FUN_00217890(Object00cb65f0 *object);
+
 Type00503fb0 *FUN_00cbb0e0(Object05945a38 *registry, const Name &name, unsigned parent,
                            unsigned size, Array05943280<Record002033c0> *fields, int flags,
                            Object016b9108 *(*create)(void *, const Name &),
                            void (*destroy)(Object00cb65f0 *), void *unknown, int unknown2);
 
+void FUN_00a1d2d0();                              /* not written: types registered */
 void FUN_001bbc00(Object016b9108 *object);        /* leaf_001bbc00.cpp */
 Name FUN_002034c0(const Name &name, int unknown); /* leaf_002034c0.cpp */
 
@@ -55,6 +68,25 @@ static Float2 circle[64];
 
 /* the registered type of DebugGeometry (leaf_00204080.cpp) */
 extern Type00503fb0 *D_57c9b08; /* derived name */
+
+/* the registered types of EditorExtraInfo (leaf_001bba90.cpp), of
+ * RemapButtonSet (leaf_007b0720.cpp) and of PropertySwitchExt
+ * (leaf_00217680.cpp) */
+extern Type00503fb0 *D_57c9388; /* derived name */
+extern Type00503fb0 *D_5818fb8; /* derived name */
+extern Type00503fb0 *D_57ca270; /* derived name */
+
+/* derived names: the object PropertySwitchExt's registration hands the
+ * registry (lea at 0x1bf8c4): its vptr 0x16c7128 alone. No other reference in
+ * the text; its class is not modelled, so it is declared and its address
+ * passed */
+class Object016c7128;
+extern Object016c7128 D_179f2b0;
+
+/* derived names: the names of the ray filters (func_00ce2e60.cpp) and those
+ * of the buttons' presets (func_007b1580.cpp) */
+extern Object016c7020 D_59460d0;
+extern Object016cac70 D_5818f50;
 
 /* derived name: the queue of messages (func_00a2f210.cpp) */
 extern AtomicRef0045c470<Object016bdb18> D_5827650;
@@ -114,6 +146,153 @@ inline void registerDebugGeometry() /* derived name */
     D_16dc090 = saved;
 }
 
+/* derived names: guarded statics (0x57c98d8 (guard 0x57c98d0), 0x5818fc8 (guard 0x5818fc0)), each registered with Name's destructor 0x1331800 */
+inline const Name &editorExtraInfoName() /* derived name */
+{
+    static Name D_57c98d8("EditorExtraInfo", false);
+    return D_57c98d8;
+}
+
+inline const Name &remapButtonSetName() /* derived name */
+{
+    static Name D_5818fc8("RemapButtonSet", false);
+    return D_5818fc8;
+}
+
+/* derived names: the named bits of "flags" of EditorExtraInfo: a guarded
+ * static table (0x57c97b0, guard 0x57c97a8), as flagsNames057c9b20() */
+inline Object016c7020 &flagsNames057c97b0() /* derived name */
+{
+    static Object016c7020 D_57c97b0;
+    return D_57c97b0;
+}
+
+/* derived names: the registration of the class "EditorExtraInfo" under
+ * "Object" (0x30 bytes), as registerDebugGeometry(): "pickerRayFilterTarget"
+ * at +0x24 on the table of the ray filters, "flags" at +0x28 on its own
+ * table, then the registry's entry (0x1be937) */
+inline void registerEditorExtraInfo() /* derived name */
+{
+    Owner05943280 *saved = D_16dc090;
+    if (!saved) {
+        saved = D_5943280[0].get();
+        D_16dc090 = saved;
+    }
+    D_16dc090 = D_5943280[2].get();
+    if (!D_57c9388) {
+        Array01343a80<Record002033c0> fields;
+        Record002033c0 field;
+        fields.lock.lock();
+        field.setNamed(0x1, 0x0, &D_59460d0, Name("pickerRayFilterTarget", false), 0x24);
+        fields.push(field);
+        Object016c7020 &flagsTable = flagsNames057c97b0();
+        if (flagsTable.size() == 0) {
+            flagsTable.set(Name("ShowWaterSampler"), 0, 0, 0);
+            flagsTable.set(Name("ShowRegionStatus"), 1, 0, 0);
+            flagsTable.set(Name("ShowForceFieldLog"), 2, 0, 0);
+            flagsTable.set(Name("ShowWaterPlaceLine"), 3, 0, 0);
+            flagsTable.set(Name("DisableSpearCountLimit"), 16, 0, 0);
+            flagsTable.set(Name("DisableSpearAutoExit"), 17, 0, 0);
+        }
+        field.setNamed(0x1, 0x0, &flagsTable, Name("flags", false), 0x28);
+        fields.push(field);
+        fields.lock.unlock();
+        D_57c9388 = FUN_00cbb0e0(D_5945a38, editorExtraInfoName(), D_5949950[0].index, 0x30,
+                                 &fields, 0x100, FUN_001bba90, FUN_001bbbf0, 0, 0);
+    }
+    D_16dc090 = saved;
+}
+
+/* derived names: the registration of the class "RemapButtonSet" under
+ * "Object" (0x190 bytes), as registerDebugGeometry(): its one field,
+ * "CurrentPresetIndex" at +0x24 (kind 0x0, flags 0x2) on the table of the
+ * presets, then the registry's entry (0x1bed6a) */
+inline void registerRemapButtonSet() /* derived name */
+{
+    Owner05943280 *saved = D_16dc090;
+    if (!saved) {
+        saved = D_5943280[0].get();
+        D_16dc090 = saved;
+    }
+    D_16dc090 = D_5943280[2].get();
+    if (!D_5818fb8) {
+        Array01343a80<Record002033c0> fields;
+        Record002033c0 field;
+        fields.lock.lock();
+        field.setNamed(0x0, 0x2, &D_5818f50, Name("CurrentPresetIndex", false), 0x24);
+        fields.push(field);
+        fields.lock.unlock();
+        D_5818fb8 = FUN_00cbb0e0(D_5945a38, remapButtonSetName(), D_5949950[0].index, 0x190,
+                                 &fields, 0x100, FUN_007b0720, FUN_007b0980, 0, 0);
+    }
+    D_16dc090 = saved;
+}
+
+/* derived names: guarded name statics (0x57ca3a8 (guard 0x57ca3a0), 0x57ca3b8 (guard 0x57ca3b0) and the empty name
+ * 0x57c9dc8 (guard 0x57c9dc0)); the last two are shared with other registrations (leaf_00218e80.cpp) */
+inline const Name &propertySwitchExtName() /* derived name */
+{
+    static Name D_57ca3a8("PropertySwitchExt", false);
+    return D_57ca3a8;
+}
+
+inline const Name &entityExtName() /* derived name */
+{
+    static Name D_57ca3b8("EntityExt", false);
+    return D_57ca3b8;
+}
+
+inline const Name &noTypeName() /* derived name */
+{
+    static Name D_57c9dc8;
+    return D_57c9dc8;
+}
+
+/* derived names: the named bits of "flags" of PropertySwitchExt: a guarded
+ * static table (0x57ca280, guard 0x57ca278), as flagsNames057c9b20() */
+inline Object016c7020 &flagsNames057ca280() /* derived name */
+{
+    static Object016c7020 D_57ca280;
+    return D_57ca280;
+}
+
+/* derived names: the registration of the class "PropertySwitchExt" under
+ * "EntityExt" (0x88 bytes), as registerDebugGeometry(): "flags" at +0x34 on
+ * its own table, "tags" at +0x38, "objects" at +0x58 (of the type "Object")
+ * and "activeTag" at +0x50, then the registry's entry (0x1bf90b) */
+inline void registerPropertySwitchExt() /* derived name */
+{
+    Owner05943280 *saved = D_16dc090;
+    if (!saved) {
+        saved = D_5943280[0].get();
+        D_16dc090 = saved;
+    }
+    D_16dc090 = D_5943280[2].get();
+    if (!D_57ca270) {
+        Array01343a80<Record002033c0> fields;
+        Record002033c0 field;
+        fields.lock.lock();
+        Object016c7020 &flagsTable = flagsNames057ca280();
+        if (flagsTable.size() == 0) {
+            flagsTable.set(Name("Disable"), 0, 0, 0);
+            flagsTable.set(Name("ByConnect"), 1, 0, 0);
+            flagsTable.set(Name("Active"), 2, 2, 0);
+        }
+        field.setNamed(0x1, 0x0, &flagsTable, Name("flags", false), 0x34);
+        fields.push(field);
+        field.set(0xa, 0x10000, Name("tags", false), noTypeName(), 0x38);
+        fields.push(field);
+        field.set(0xc, 0x10000, Name("objects", false), D_5949950[0], 0x58);
+        fields.push(field);
+        field.set(0xa, 0x3, Name("activeTag", false), noTypeName(), 0x50);
+        fields.push(field);
+        fields.lock.unlock();
+        D_57ca270 = FUN_00cbb0e0(D_5945a38, propertySwitchExtName(), entityExtName().index, 0x88,
+                                 &fields, 0x100, FUN_00217680, FUN_00217890, &D_179f2b0, 0);
+    }
+    D_16dc090 = saved;
+}
+
 /* derived name: the game's start, once, before its loop: the resource
  * manager's two words and the look-up of names set (0x1bd05e, 0x1bd06c,
  * 0x1bd073), the tables of angles and roots worked out (0x1bd080 to
@@ -121,10 +300,11 @@ inline void registerDebugGeometry() /* derived name */
  * (377 names of fields made in line, 126 calls of FUN_00c87e30, the last at
  * 0x1db843); it answers 1 (0x1db889). Its one argument goes to the manager.
  * Nothing calls it directly */
-// NONMATCHING: a draft from the head: 0x1bd010 to 0x1be190, 4,480 bytes of 125,078; 899 of the base's 932
-// instructions there aligned (registers masked, round 2358E). Left there: the frame's size, the argument kept in it
-// (0x1bd02b), what is spilled, a count read through its kept address (0x1be0f2), and addresses the linker makes.
-// Next: 0x1be190, FUN_00a1d2d0 called, then the thread's heap and the global at 0x57c9388 tested (0x1be1e5)
+// NONMATCHING: a draft from the head: 0x1bd010 to 0x1bfa7e, 10,862 bytes of 125,078; 2,176 of the base's 2,247
+// instructions there aligned (registers masked, round 2360E). Left there: the frame's size, the argument kept in it
+// (0x1bd02b, read again at 0x1be1ce), what is spilled (the saved heap, 0x1bef2e), and addresses the linker makes.
+// Next: 0x1bfa7e, the registration of "TimerExt" (0x581c720), its field "type" on an enumeration of the class
+// whose vtable is at 0x16c7400 (0x1bfc15)
 int FUN_001bd010(void *argument) /* derived name */
 {
     /* read once for both words (0x1bd05a). They are untyped in its class:
@@ -162,21 +342,11 @@ int FUN_001bd010(void *argument) /* derived name */
     D_5827650.set(FUN_00c63220(128));
     FUN_00c633b0(D_5938c40->links, D_59396fc, Name(), D_5827650);
 
-    /* the heaps of the mesh sections (0x1bdca6) */
-    if (!D_57c9f40.get()) {
-        D_57c9f40.set(new Object016b8c00("mesh_section"));
-        D_57c9f20.set(new Object016b8c00("mesh_section_before"));
-        D_57c9f48.set(new Object016b8c00("mesh_section_after"));
-        D_57c9f50.set(new Object016b8c00("mesh_section_nearest"));
-    }
+    initMeshSectionHeaps();
 
-    /* a heap of 1 MiB for each job that can work on them at once (0x1be004).
-     * The count is unsigned: it is asked for zero alone (0x1be019) */
-    const unsigned jobs = D_5989c08->slot9();
-    for (unsigned i = 0; i < jobs; ++i) {
-        Object016b8bb0 *heap = new Object016b8bb0(String01331840("mesh_section_job_%0d", i).text);
-        FUN_00c9e680(heap, D_57c9f40.get()->slot4(0x100000, 0x20, 1), 0x100000);
-        FUN_0020d3d0(Ref00503fb0<Object016b8bb0>(heap));
-    }
+    FUN_00a1d2d0();
+    registerEditorExtraInfo();
+    registerRemapButtonSet();
+    registerPropertySwitchExt();
     return 1;
 }
