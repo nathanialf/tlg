@@ -60,9 +60,9 @@ static inline int rangeState(float distance, float height) /* derived name */
  * +0x48 is the condor, the condor's nearest point and its distance, whether the soldier may come
  * at it, the two limits it keeps between, and the state at +0x48 with its time; once it is not, the
  * part is made as new. One caller, FUN_004477a0 (0x447ecd). */
-// NONMATCHING: 884 instructions of 884, 4186 bytes, every register the base's but one pair:
-// 0x4642d9 is `or r14b, al` in the base, `or al, r14b` here (the last two terms of `steady`), and
-// the arm from 6 to 10 stands last in the base (0x464acb), before the switch's last arms here.
+// NONMATCHING: 884 instructions of 884, 4186 bytes, every instruction the base's but for one pair of
+// registers: `info` stands in r14 and the condor's tail (+0x430) in r15 here, the other way round in
+// the base (the allocator weighs `soldier` 0.36 percent heavier than `condor`; lighter in the base).
 void FUN_00463a90(Part016a9a38_388 *part, Component0043c0c0 *soldier,
                   float elapsed) /* derived name */
 {
@@ -112,11 +112,8 @@ void FUN_00463a90(Part016a9a38_388 *part, Component0043c0c0 *soldier,
     float far = 1.25f;
     const int mode = soldier->modes->mode ? soldier->modes->mode->kind : -1;
     const SoldierTargetInfo *other = soldier->targetInfo->target50;
-    bool climbing = false;
-    if (other)
-        climbing = targetKind(other) == 11;
-    bool engaged = mode == 3;
-    engaged |= climbing;
+    const bool climbing = other && targetKind(other) == 11;
+    const bool engaged = mode == 3 || climbing;
     const Object016b2d48 *interest = static_cast<const Object016b2d48 *>(condor->held648.get());
     const bool noticed = interest && (interest->recognitionFlags & 0x1000);
 
@@ -160,16 +157,14 @@ void FUN_00463a90(Part016a9a38_388 *part, Component0043c0c0 *soldier,
                                             soldier->pos) <= 16.0f;
             if (part->unknown48 == 0 && !close) {
                 const float weight = own ? 1.0f : std::max(std::min(1.0f, along + 0.5f), 0.0f);
-                bool steady = true;
-                if (!(toCondor.y > 2.5f && engaged && !(info->recognitionFlags & 0x40)) &&
-                    soldier->state390 && mode != 3) {
-                    steady = soldier->state390->unknown30 == 0;
-                    steady |= climbing;
-                }
-                if (steady)
+                const bool above = toCondor.y > 2.5f && engaged;
+                if (above && !(info->recognitionFlags & 0x40))
                     far = easeIn(1.0f, 2.0f, weight);
-                else
+                else if (mode != 3 && soldier->state390 && soldier->state390->unknown30 &&
+                         !climbing)
                     far = easeIn(6.0f, 10.0f, weight);
+                else
+                    far = easeIn(1.0f, 2.0f, weight);
                 near = far * 0.5f;
             }
         }

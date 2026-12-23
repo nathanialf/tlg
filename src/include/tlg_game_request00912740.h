@@ -68,8 +68,8 @@ class Object016c7458 : public Request00912740 /* derived name */
     {
     }
 
-    /* from a four-byte aligned point, lane by lane (FUN_003a7c40: each lane
-     * of the path's BasePos a 4-byte load and store in turn) */
+    /* from a four-byte aligned point, lane by lane (FUN_003e4c10: the point
+     * it raises is a Float4) */
     Object016c7458(const Float4 &point, float radius, const Filter00b36600 *filter)
         : Request00912740(3), point(point), radius(radius), filter(filter), unknown30(0),
           unknown34(0), unknown38(0), unknown40(0.0f, 0.0f, 0.0f, 0.0f), unknown50(0), unknown54(0)

@@ -216,12 +216,15 @@ class Object016ab1d8 : public Object016b85e0 /* derived name */
     Float4A vector3c0; /* +0x3c0: 0 */
     int unknown3d0;    /* +0x3d0 */
     u8 padding3d4[0xc];
-    Float4A YParam;                      /* +0x3e0: registered; (6, 0.1, 0.8, 0) */
-    int unknown3f0;                      /* +0x3f0: 1 */
-    int FlatMode;                        /* +0x3f4: registered */
-    float TestMoveSpeed;                 /* +0x3f8: registered; 0.05 */
-    int TestReset;                       /* +0x3fc: registered */
-    Ref00503fb0<Object016b9108> Navmesh; /* +0x400: registered; emptied by the constructor */
+    Float4A YParam;      /* +0x3e0: registered; (6, 0.1, 0.8, 0) */
+    int unknown3f0;      /* +0x3f0: 1 */
+    int FlatMode;        /* +0x3f4: registered */
+    float TestMoveSpeed; /* +0x3f8: registered; 0.05 */
+    int TestReset;       /* +0x3fc: registered */
+    /* +0x400: registered; emptied by the constructor; another takes its place
+     * by an exchange whose words are compared as integers (FUN_003c8010,
+     * 0x3c8134 to 0x3c8162; tlg_game_node.h) */
+    AtomicRef0045c470<Object016b9108> Navmesh;
     /* +0x408: registered "PointsSerialize" (kind 14): the points as they
      * are saved, made into the list again by FUN_01354b10 */
     Array01343a80<SavedPoint01354b10> PointsSerialize;
@@ -378,6 +381,12 @@ void FUN_005154c0(Object016ab1d8 *path); /* derived name: the points emptied */
 /* derived name: `count` points made and put on the list, as one block when
  * `mode` is 1 */
 void FUN_00516460(Object016ab1d8 *path, unsigned count, const int &mode);
+/* derived name: the path made a copy of another: its points (made as
+ * FUN_00516460 makes them in `mode`), the current one and its base, the
+ * lengths, and the other's navigation mesh, or none with `withoutNavmesh`;
+ * nothing is done when both are the same path */
+void FUN_005155c0(Object016ab1d8 *path, const Object016ab1d8 *source, const int &mode,
+                  int withoutNavmesh);
 void FUN_00516610(Object016ab1d8 *path); /* derived name */
 int FUN_00515cd0(Object016ab1d8 *path);  /* derived name: the path made again */
 void FUN_0051b500(Object016ab1d8 *path, u32 colour, u32 flags); /* derived name: drawn */

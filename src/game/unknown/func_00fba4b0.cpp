@@ -240,6 +240,35 @@ static inline float distance(const Float4A &a, const Float4A &b) /* derived name
     return sqrtf(x * x + y * y + z * z);
 }
 
+/* derived name: a point less an origin handed over by value: the origin is copied before the
+ * point's lanes are read, the point's address before the origin's (both edges in slot 2 of
+ * FUN_00fa5620's lambda: 0xfbdbd0 to 0xfbdc1a) */
+static inline Float4A less(const Float4A &point, Float4A origin) /* derived name */
+{
+    return Float4A(point.x - origin.x, point.y - origin.y, point.z - origin.z, point.w);
+}
+
+/* derived name: the rotation that turns nothing, this file's VECTOR_W, handed back by value: its
+ * lanes are copied on their own before a user reads them, so two 64-bit words are read and the
+ * vector is made of their halves (0xfa64e7 to 0xfa652c; FUN_0136b280 has the same operand,
+ * 0x136b28b to 0x136b2cd, and nlerp's short arm the same copy) */
+static inline Float4A unitRotation() /* derived name */
+{
+    const Float4 w(VECTOR_W);
+    return Float4A(w.x, w.y, w.z, w.w);
+}
+
+/* derived name: one over a vector's length by x, y and z, or 0 when the length's square is at
+ * most the squared epsilon (the normal in slot 2 of FUN_00fa5620's lambda, 0xfbdc42 to 0xfbdc84;
+ * the direction in FUN_00fa5620 itself) */
+static inline float inverseLength(const Float4A &v) /* derived name */
+{
+    const float lengthSquared = v.x * v.x + v.y * v.y + v.z * v.z;
+    if (lengthSquared - VECTOR_EPSILON_SQ_VALUE > 0.0f)
+        return 1.0f / sqrtf(lengthSquared);
+    return 0.0f;
+}
+
 /* derived names: one plane appended for a record of the input: its limb (a
  * root, joint 3 and an end) solved to reach the record's point, the middle
  * held off the plane of the three; how far the solved limb turns joint 2,
@@ -249,11 +278,10 @@ static inline float distance(const Float4A &a, const Float4A &b) /* derived name
  * made on the heap (0xfa5cfc) with three points by reference (0xfa5d5a to
  * 0xfa5d62): its slot 2 (0xfbdbd0) gives the root's place moved along the
  * normal of the plane of the three */
-// NONMATCHING: 826 instructions for 826, the frame the base's, 0x2a0 bytes and every slot from
-// 0xb0 to 0x280 at its place. Left: &self->model held as a value from 0xfa595d on (ours one
-// definition, folded into its loads), and the registers and spills behind it; the slerp's first
-// rotation made of the two halves of VECTOR_W (0xfa64e7), as a call kept in the unit leaves it;
-// slot 2: the order of the additions of the squared length
+// NONMATCHING: 824 instructions for 826, 781 aligned; the frame the base's, 0x2a0 bytes and every
+// slot from 0xb0 to 0x280 at its place; slot 2 of the lambda is equal. Left: &self->model held as a
+// value from 0xfa595d on (ours one definition, folded into its loads), and the registers and
+// spills behind it
 void FUN_00fa5620(Object00fa5620 *self, Object016d4b58 *context,
                   Array01343a80<Plane00fbb4b0> *planes, int index) /* derived name */
 {
@@ -289,21 +317,14 @@ void FUN_00fa5620(Object00fa5620 *self, Object016d4b58 *context,
     reach.root = root;
     reach.end = end;
     reach.move = [&first, &second, &target](const Reach013df660 &solved, const Float4A &) {
-        const float ux = target.x - first.x;
-        const float uy = target.y - first.y;
-        const float uz = target.z - first.z;
-        const float vx = second.x - first.x;
-        const float vy = second.y - first.y;
-        const float vz = second.z - first.z;
-        const float nx = uy * vz - uz * vy;
-        const float ny = uz * vx - ux * vz;
-        const float nz = ux * vy - uy * vx;
-        const float lengthSquared = nx * nx + ny * ny + nz * nz;
-        float scale = 0.0f;
-        if (lengthSquared - VECTOR_EPSILON_SQ_VALUE > 0.0f)
-            scale = 1.0f / sqrtf(lengthSquared);
+        const Float4A u = less(target, first);
+        const Float4A v = less(second, first);
+        const Float4A across(u.y * v.z - u.z * v.y, u.z * v.x - u.x * v.z, u.x * v.y - u.y * v.x,
+                             0.0f);
+        const float scale = inverseLength(across);
+        const Float4A normal(scale * across.x, scale * across.y, scale * across.z, 0.0f);
         const Float4A &from = solved.root.unknown0;
-        return Float4A(nx * scale + from.x, ny * scale + from.y, nz * scale + from.z, from.w);
+        return Float4A(normal.x + from.x, normal.y + from.y, normal.z + from.z, from.w);
     };
     reach.axis = oppositeZ();
     reach.skeleton = self->model;
@@ -314,14 +335,9 @@ void FUN_00fa5620(Object00fa5620 *self, Object016d4b58 *context,
     axisX(turns.root);
     axisX(turns.middle);
     Plane00fbb4b0 plane;
-    const float x = first.x - second.x;
-    const float y = first.y - second.y;
-    const float z = first.z - second.z;
-    const float lengthSquared = x * x + y * y + z * z;
-    float scale = 0.0f;
-    if (lengthSquared - VECTOR_EPSILON_SQ_VALUE > 0.0f)
-        scale = 1.0f / sqrtf(lengthSquared);
-    const Float4A direction(scale * x, scale * y, scale * z, first.w);
+    const Float4A side(first.x - second.x, first.y - second.y, first.z - second.z, 0.0f);
+    const float scale = inverseLength(side);
+    const Float4A direction(scale * side.x, scale * side.y, scale * side.z, first.w);
     const Float4A axis = axisX(turns.root);
     Float4A before;
     before = product(conjugate(joint(self, 2).unknown50.unknown10.xyzw), root.unknown10.xyzw);
@@ -347,7 +363,7 @@ void FUN_00fa5620(Object00fa5620 *self, Object016d4b58 *context,
     Object013cd320 &skeleton = *self->model;
     const float step = skeleton.owner28->rateOf(skeleton.name30)->values.period;
     FUN_00fbcff0(&self->unknown70, limit * weight * amount, 6.0f, step);
-    plane.plane = slerp(Float4A(VECTOR_W), difference, self->unknown70);
+    plane.plane = slerp(unitRotation(), difference, self->unknown70);
     plane.unknown14 = self->unknown70;
     plane.unknown10 = self->model->planeKinds[3];
     planes->push(plane);
