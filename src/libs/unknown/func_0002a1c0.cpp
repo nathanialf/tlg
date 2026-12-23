@@ -23,11 +23,6 @@ static inline Vec4 fromProjection(const Vec4 &v, int c) /* derived name */
     return v;
 }
 
-// NONMATCHING: the preheader's zero (177 instructions against 178, 867 bytes as the base, the loop's
-// alignment nop four bytes longer): MachineLICM hoists the axis mask's blend and its zero out of the loop
-// and merges that zero with the one the three accumulators' phis start from (one V_SET0, a85/2b.pass),
-// which the blend then shares with the products' accumulator in xmm2; the base zeroes a register of its
-// own for the blend and three more for the phis. Everything else is the base's.
 void VolumeIntegrator00029b60::FUN_0002a1c0(const hkGeometry &geometry, const Vec4 &offset)
 {
     const int numTriangles = geometry.triangles.getSize();
@@ -45,7 +40,7 @@ void VolumeIntegrator00029b60::FUN_0002a1c0(const hkGeometry &geometry, const Ve
         Vec4 normal =
             cross3(_mm_sub_ps(vertices[1], vertices[0]), _mm_sub_ps(vertices[2], vertices[0]));
         const Vec4 lengthSquared = _mm_dp_ps(normal, normal, 0x7f);
-        if (!(_mm_cvtss_f32(lengthSquared) > 0.0f)) {
+        if (!_mm_ucomigt_ss(lengthSquared, _mm_setzero_ps())) {
             continue;
         }
         normal = _mm_mul_ps(normal, _mm_div_ps(D_14b2060[3], _mm_sqrt_ps(lengthSquared)));

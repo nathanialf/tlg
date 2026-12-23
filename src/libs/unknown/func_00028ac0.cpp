@@ -37,6 +37,20 @@ static inline void setInertia(hkMatrix3 &inertia, const Vec4 &moments, const Vec
                                 diagonal, 12);
 }
 
+/* derived name: a matrix's diagonal (0x28954 and 0x289e0). */
+static inline Vec4 diagonalOf(const hkMatrix3 &m)
+{
+    return _mm_blend_ps(_mm_blend_ps(m.col0, m.col1, 2), m.col2, 4);
+}
+
+/* derived name: a product of inertia set on both sides of the diagonal (six
+ * sites, 0x28a3d to 0x28a91). */
+static inline void setProduct(hkMatrix3 &inertia, int row, int column, float product)
+{
+    inertia(row, column) = product;
+    inertia(column, row) = product;
+}
+
 /* derived name: a triangle's three vertices, with no material (the eight of
  * the solid below, 0x28531 to 0x2864c). */
 static inline void setTriangle(hkGeometry::Triangle &triangle, int a, int b, int c)
@@ -152,6 +166,111 @@ hkResult FUN_000280e0(const Vec4 &v0, const Vec4 &v1, const Vec4 &v2, float mass
     result.centerOfMass.quad = centerOfMass;
     result.volume = _mm_cvtss_f32(_mm_mul_ps(_mm_mul_ps(doubleArea, D_14b2060[18]), t));
     return HK_SUCCESS;
+}
+
+// NONMATCHING: 16 instructions of 175 equal in place (173 of them here), 821 B of 824.
+/* derived name: a closed geometry's mass properties at a mass, one that is
+ * not positive taken as one. Its triangles are integrated about the middle
+ * of its bounds; a geometry with no volume has the properties of a box of
+ * its bounds instead. Where a moment comes out below a tenth of that box's,
+ * the box's tenth, the bounds' middle and products that are not negative
+ * are taken in its place. */
+void FUN_00028780(const hkGeometry &geometry, float mass, hkMassProperties &result)
+{
+    const Vec4 one = D_14b2060[3];
+
+    Vec4 m = simdFromFloat(mass);
+    m = _mm_blendv_ps(m, one, _mm_cmple_ps(m, _mm_setzero_ps()));
+
+    /* The vertices' bounds (0x287d0 to 0x287e5). */
+    hkAabb bounds;
+    bounds.setEmpty();
+    const int numVertices = geometry.vertices.getSize();
+    for (int i = 0; i < numVertices; i++) {
+        const Vec4 &vertex = geometry.vertices[i];
+        bounds.min = _mm_min_ps(vertex, bounds.min);
+        bounds.max = _mm_max_ps(vertex, bounds.max);
+    }
+
+    Vec4 extents = _mm_setzero_ps();
+    Vec4 center = _mm_setzero_ps();
+    if (numVertices != 0) {
+        extents = bounds.getExtents();
+        center = _mm_add_ps(bounds.min, _mm_mul_ps(extents, D_14b2060[18]));
+    }
+
+    /* The box is given the whole extents where 0x28ac0 takes half of them
+     * (0x28803 to 0x28847). */
+    hkMassProperties box;
+    Vec4 boxInertia = _mm_setzero_ps();
+    FUN_00028ac0(extents, _mm_cvtss_f32(m), boxInertia, box.volume);
+
+    VolumeIntegrator00029b60 integrator;
+    integrator.FUN_0002a1c0(geometry, _mm_xor_ps(center, _mm_set1_ps(-0.0f)));
+
+    box.mass = _mm_cvtss_f32(m);
+    box.centerOfMass.quad = center;
+    box.inertiaTensor.col0 = _mm_mul_ps(boxInertia, D_14b2060[29]);
+    box.inertiaTensor.col1 = _mm_mul_ps(boxInertia, D_14b2060[30]);
+    box.inertiaTensor.col2 = _mm_mul_ps(boxInertia, D_14b2060[31]);
+
+    const Vec4 volume = integrator.t0;
+    if (_mm_ucomile_ss(volume, _mm_setzero_ps())) {
+        result = box;
+        return;
+    }
+    result.volume = _mm_cvtss_f32(volume);
+    result.mass = _mm_cvtss_f32(m);
+
+    /* The integrals at the density, moved to the centre of mass. */
+    const Vec4 offset = _mm_mul_ps(_mm_div_ps(one, volume), integrator.t1);
+    const Vec4 density = _mm_div_ps(m, volume);
+    const Vec4 sums =
+        _mm_add_ps(_mm_shuffle_ps(integrator.t2, integrator.t2, _MM_SHUFFLE(3, 0, 2, 1)),
+                   _mm_shuffle_ps(integrator.t2, integrator.t2, _MM_SHUFFLE(3, 1, 0, 2)));
+    const Vec4 moments =
+        _mm_blend_ps(_mm_sub_ps(_mm_mul_ps(density, sums),
+                                _mm_mul_ps(m, sumOfOthers(_mm_mul_ps(offset, offset)))),
+                     _mm_setzero_ps(), 8);
+    const Vec4 products = _mm_sub_ps(
+        _mm_mul_ps(m, _mm_mul_ps(offset, _mm_shuffle_ps(offset, offset, _MM_SHUFFLE(3, 0, 2, 1)))),
+        _mm_mul_ps(density, integrator.tp));
+    hkMatrix3 inertia;
+    inertia.col0 =
+        _mm_blend_ps(_mm_shuffle_ps(products, products, _MM_SHUFFLE(2, 2, 0, 0)), moments, 9);
+    inertia.col1 =
+        _mm_blend_ps(_mm_shuffle_ps(products, products, _MM_SHUFFLE(1, 1, 0, 0)), moments, 10);
+    inertia.col2 =
+        _mm_blend_ps(_mm_shuffle_ps(products, products, _MM_SHUFFLE(3, 2, 1, 2)), moments, 12);
+
+    const Vec4 smallest = _mm_mul_ps(diagonalOf(box.inertiaTensor), _mm_set1_ps(0.1f));
+    Vec4 diagonal = diagonalOf(inertia);
+    const Vec4 tooSmall = _mm_cmplt_ps(diagonal, smallest);
+    result.centerOfMass.quad = _mm_blendv_ps(_mm_add_ps(center, offset), center, tooSmall);
+    diagonal = _mm_blendv_ps(diagonal, smallest, tooSmall);
+    inertia.col0 = _mm_move_ss(inertia.col0, diagonal);
+    inertia.col1 = _mm_blend_ps(inertia.col1, diagonal, 2);
+    inertia.col2 = _mm_blend_ps(inertia.col2, diagonal, 4);
+    result.inertiaTensor = inertia;
+
+    /* The columns with nothing below zero, all three before the axes are
+     * tested (one zero, 0x2898e, serves 0x28a34, 0x28a59 and 0x28a79). */
+    const Vec4 column0 = _mm_max_ps(_mm_setzero_ps(), inertia.col0);
+    const Vec4 column1 = _mm_max_ps(_mm_setzero_ps(), inertia.col1);
+    const Vec4 column2 = _mm_max_ps(_mm_setzero_ps(), inertia.col2);
+    const int axes = _mm_movemask_ps(tooSmall);
+    if (axes & 1) {
+        setProduct(result.inertiaTensor, 0, 1, _mm_cvtss_f32(broadcast<1>(column0)));
+        setProduct(result.inertiaTensor, 0, 2, _mm_cvtss_f32(broadcast<2>(column0)));
+    }
+    if (axes & 2) {
+        setProduct(result.inertiaTensor, 1, 0, _mm_cvtss_f32(broadcast<0>(column1)));
+        setProduct(result.inertiaTensor, 1, 2, _mm_cvtss_f32(broadcast<2>(column1)));
+    }
+    if (axes & 4) {
+        setProduct(result.inertiaTensor, 2, 0, _mm_cvtss_f32(broadcast<0>(column2)));
+        setProduct(result.inertiaTensor, 2, 1, _mm_cvtss_f32(broadcast<1>(column2)));
+    }
 }
 
 /* derived name: a solid box's diagonal inertia and volume from its half

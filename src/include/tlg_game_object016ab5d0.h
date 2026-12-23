@@ -5,6 +5,7 @@
 
 #include <stddef.h>
 
+#include "tlg_game_grid0097bb30.h"
 #include "tlg_game_array.h"
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
@@ -25,25 +26,6 @@ struct Holder016ab5d0_188 { /* derived name */
  * that array down in line, an instantiation of its own */
 class Item016ab5d0_270 : public Object016b9108 /* derived name */
 {
-};
-
-/* derived names: what the reference at +0x4d8 of Object016ab5d0 reaches
- * at its +0x1b8: two rows at +0x2b0 and +0x2c0, copied by the owner's slot
- * 8 of Object016a8110 (FUN_002c4300); the rest is not traced */
-struct Rows016ab5d0 { /* derived name */
-    u8 unknown0[0x2b0];
-    Float4A row2b0; /* +0x2b0 */
-    Float4A row2c0; /* +0x2c0 */
-};
-
-/* derived name: the object the reference at +0x4d8 of Object016ab5d0
- * holds, over the root: its pointer at +0x1b8 (FUN_002c4300); the rest is
- * not traced */
-class Part016ab5d0_4d8 : public Object016b9108 /* derived name */
-{
-  public:
-    u8 unknown24[0x194];
-    Rows016ab5d0 *rows1b8; /* +0x1b8 */
 };
 
 /* derived names: the class whose vtable is at 0x16ab5d0
@@ -120,7 +102,7 @@ class Object016ab5d0 : public PaVariableExt /* derived name */
 
   public:
     /* +0x4d8: read by FUN_002c4300 for the rows at its +0x1b8 */
-    Ref00503fb0<Part016ab5d0_4d8> held4d8;
+    Ref00503fb0<Grid0097bb30> held4d8;
 
   private:
     Ref00503fb0<Object016b9108> held4e0; /* +0x4e0 */
@@ -133,8 +115,7 @@ class Object016ab5d0 : public PaVariableExt /* derived name */
     u8 unknown5a0[0x50];
 };
 
-static_assert(offsetof(Rows016ab5d0, row2b0) == 0x2b0 &&
-                  offsetof(Part016ab5d0_4d8, rows1b8) == 0x1b8 &&
+static_assert(offsetof(Rows016ab5d0, row2b0) == 0x2b0 && offsetof(Grid0097bb30, rows1b8) == 0x1b8 &&
                   offsetof(Object016ab5d0, actTargetType) == 0x418 &&
                   offsetof(Object016ab5d0, gazeTargetType) == 0x490 &&
                   offsetof(Object016ab5d0, held4d8) == 0x4d8,

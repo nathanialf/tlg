@@ -1,10 +1,15 @@
 /* src/include/tlg_game_grid0097bb30.h: a grid of 64-byte cells
- * (game region; docs/TARGETS.md). Every name here is derived. */
+ * (game region; docs/TARGETS.md), and the class that holds it. */
 #ifndef TLG_GAME_GRID0097BB30_H
 #define TLG_GAME_GRID0097BB30_H
 
-#include "tlg_types.h"
+#include <stddef.h>
+
+#include "tlg_game_name.h"
+#include "tlg_game_object016b9108.h"
+#include "tlg_game_object016b9108_inline.h"
 #include "tlg_math.h"
+#include "tlg_types.h"
 
 /* derived names: a cell of the grid, 64 bytes: a float at +0x4 (compared
  * with the grid's +0x90 by FUN_00978520), whether it is open at +0x24 (a
@@ -20,30 +25,63 @@ struct Cell0097bb30 { /* derived name */
     u8 unknown30[0x10];
 };
 
-/* derived names: the grid: the array of cells at +0xc0, its width at +0xf4
- * and its height at +0xfc; the point a fill starts from at +0x30 (the
- * argument's, else +0x40 in state 4 or +0x50), the state at +0x1d0 (5: no
- * fill), the fill made only with 1 at +0x104, whether it reached nothing
- * at +0x94. What else it holds is not traced. */
-struct Grid0097bb30 { /* derived name */
-    u8 unknown0[0x30];
+/* derived names: what the reference at +0x4d8 of Object016ab5d0 reaches
+ * at its +0x1b8: two rows at +0x2b0 and +0x2c0, copied by the owner's slot
+ * 8 of Object016a8110 (FUN_002c4300); the rest is not traced */
+struct Rows016ab5d0 { /* derived name */
+    u8 unknown0[0x2b0];
+    Float4A row2b0; /* +0x2b0 */
+    Float4A row2c0; /* +0x2c0 */
+};
+
+/* derived names: the class registered "PACondorNeckSupport" (0x9f0 bytes, FUN_0096f230 0x9736aa) over the root: the
+ * bird's neck support, reached from the "NeckSupport" field of its CondorPaVariableExt (+0x4d8). It holds the grid: the
+ * array of cells at +0xc0, its width at +0xf4 and its height at +0xfc; the point a fill starts from at +0x30 (the
+ * argument's, else +0x40 in state 4 or +0x50), the fill made only with 1 at +0x104. Fields named safeDistance, isClose,
+ * aiStatus, isTargetVisible, isPathWalk and narrow... are the registration's; the others are derived. */
+class Grid0097bb30 : public Object016b9108 /* derived name */
+{
+  public:
+    u8 unknown24[0xc];
     Float4A point30; /* +0x30 */
     Float4A point40; /* +0x40 */
     Float4A point50; /* +0x50 */
     u8 unknown60[0x30];
-    float unknown90; /* +0x90 */
-    int empty94;     /* +0x94 */
+    float safeDistance; /* +0x90 */
+    int isClose;        /* +0x94: set when the fill reaches nothing (FUN_00978520) */
     u8 unknown98[0x28];
     Cell0097bb30 *cells; /* +0xc0 */
-    u8 unknownc8[0xf4 - 0xc8];
+    u8 unknownc8[0x8];
+    Float4A position; /* +0xd0: FUN_0112bcd0 takes the way to a point from it (0x112c791) */
+    Float4A rotation; /* +0xe0: and turns the way back by it (0x112c939) */
+    u8 unknownf0[0x4];
     int width; /* +0xf4 */
     u8 unknownf8[0x4];
     unsigned
         height; /* +0xfc: unsigned (the products with the width carry no nsw: `imul r12d, ecx` then `movsxd` at 0x97882f) */
     u8 unknown100[0x4];
     int unknown104; /* +0x104 */
-    u8 unknown108[0x1d0 - 0x108];
-    int state; /* +0x1d0 */
+    u8 unknown108[0xb0];
+    Rows016ab5d0 *rows1b8; /* +0x1b8 (FUN_002c4300) */
+    u8 unknown1c0[0x10];
+    int aiStatus; /* +0x1d0 */
+    u8 unknown1d4[0x9c];
+    int isTargetVisible; /* +0x270 */
+    u8 pad274[0x4];
+    Object016cdd88 *baseParam; /* +0x278: set once by FUN_0112bcd0 (0x112c9b6) */
+    u8 unknown280[0x88];
+    Name narrowUpHillPivotSetName;   /* +0x308 */
+    Name narrowDownHillPivotSetName; /* +0x30c */
+    float narrowHillPitch;           /* +0x310 */
+    float narrowHillCeilHeight;      /* +0x314 */
+    float hillPitch;                 /* +0x318: under 0 the up hill's name is taken (0x112cb04) */
+    u8 unknown31c[0x2a8];
+    float unknown5c4; /* +0x5c4 */
+    u8 unknown5c8[0x3b8];
+    int isPathWalk; /* +0x980 */
+    u8 unknown984[0x1c];
+    Name pathWalkPivotSetName; /* +0x9a0 */
+    u8 unknown9a4[0x4c];
 
     /* the cell at an index clamped to the grid */
     Cell0097bb30 *cell(int index) /* derived name */
@@ -62,6 +100,20 @@ struct Grid0097bb30 { /* derived name */
         return index % width;
     }
 };
+
+static_assert(
+    offsetof(Grid0097bb30, point30) == 0x30 && offsetof(Grid0097bb30, safeDistance) == 0x90 &&
+        offsetof(Grid0097bb30, cells) == 0xc0 && offsetof(Grid0097bb30, position) == 0xd0 &&
+        offsetof(Grid0097bb30, width) == 0xf4 && offsetof(Grid0097bb30, height) == 0xfc &&
+        offsetof(Grid0097bb30, unknown104) == 0x104 && offsetof(Grid0097bb30, rows1b8) == 0x1b8 &&
+        offsetof(Grid0097bb30, aiStatus) == 0x1d0 &&
+        offsetof(Grid0097bb30, isTargetVisible) == 0x270 &&
+        offsetof(Grid0097bb30, baseParam) == 0x278 &&
+        offsetof(Grid0097bb30, narrowUpHillPivotSetName) == 0x308 &&
+        offsetof(Grid0097bb30, hillPitch) == 0x318 && offsetof(Grid0097bb30, unknown5c4) == 0x5c4 &&
+        offsetof(Grid0097bb30, isPathWalk) == 0x980 &&
+        offsetof(Grid0097bb30, pathWalkPivotSetName) == 0x9a0 && sizeof(Grid0097bb30) == 0x9f0,
+    "Grid0097bb30");
 
 /* derived name: the index of the cell a point lies in (0x97b790, not
  * written) */

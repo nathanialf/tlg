@@ -367,7 +367,9 @@ class Command016c1640 /* derived name */
     Object0112bd56 *unknown18; /* +0x18 */
     u8 unknown20[0x8];
     Object016cde08 *pivotSet; /* +0x28: the set in use (0x112bd86, 0x112be28) */
-    u8 unknown30[0x13b0];
+    u8 unknown30[0x470];
+    Float4A point4a0; /* +0x4a0: the neck support looks at it with 4 in its aiStatus (0x112c779) */
+    u8 unknown4b0[0xf30];
     float timeStep; /* +0x13e0 (0x112bd13) */
     float rate;     /* +0x13e4: 1 / timeStep (0x112bd1f) */
     u8 unknown13e8[0xd0];
@@ -375,7 +377,9 @@ class Command016c1640 /* derived name */
     Array05943280<int> array14d0; /* +0x14d0: elements not traced */
     u8 unknown14e8[0x18];
     Array05943280<int> array1500; /* +0x1500: elements not traced */
-    u8 unknown1518[0x3c8];
+    u8 unknown1518[0x38];
+    Float4A rotation1550; /* +0x1550: turns VECTOR_Z for the neck support (0x112c716) */
+    u8 unknown1560[0x380];
     int unknown18e0; /* +0x18e0: cleared, its value kept in the next (0x112bd27 to 0x112bd33) */
     int unknown18e4; /* +0x18e4: +0x18e0 as the last call left it */
     Ref00503fb0<Object016b9108> ref18e8; /* +0x18e8 */

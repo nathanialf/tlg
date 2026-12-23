@@ -1,4 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_float4_operators.h"
 #include "tlg_game_vector.h"
 #include "tlg_libc.h"
 #include "tlg_math.h"
@@ -16,25 +17,6 @@ struct Cut00f4dbe0 { /* derived name */
 static inline float dot(const Float4 &a, const Float4 &b)
 {
     return a.x * b.x + a.y * b.y + a.z * b.z;
-}
-
-/* derived names: two vectors' difference, their sum and a vector scaled, the
- * operands taken by value (0xf52d4e: the end's lanes are read together before
- * the differences); w is the left operand's (the crossing's w is the edge's
- * end's, 0xf52e30) */
-static inline Float4 operator-(Float4 a, Float4 b)
-{
-    return Float4(a.x - b.x, a.y - b.y, a.z - b.z, a.w);
-}
-
-static inline Float4 operator+(Float4 a, Float4 b)
-{
-    return Float4(a.x + b.x, a.y + b.y, a.z + b.z, a.w);
-}
-
-static inline Float4 operator*(Float4 a, float scale)
-{
-    return Float4(a.x * scale, a.y * scale, a.z * scale, a.w);
 }
 
 /* derived names: where the edge from start to end crosses the plane through

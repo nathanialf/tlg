@@ -60,12 +60,12 @@ static inline void fillColumn(Grid0097bb30 *grid, int index, int &count)
 // product; FUN_0097b790 returning 64 bits (compiled once) breaks the start's registers.
 void FUN_00978520(Grid0097bb30 *grid, const Float4A *point) /* derived name */
 {
-    if (grid->state == 5)
+    if (grid->aiStatus == 5)
         return;
     if (point)
         grid->point30 = *point;
     else
-        grid->point30 = grid->state == 4 ? grid->point40 : grid->point50;
+        grid->point30 = grid->aiStatus == 4 ? grid->point40 : grid->point50;
     if (grid->unknown104 != 1)
         return;
     int count = 0;
@@ -102,8 +102,8 @@ void FUN_00978520(Grid0097bb30 *grid, const Float4A *point) /* derived name */
         visit(grid, index, count);
         fillColumn(grid, index, count);
     }
-    grid->cells[start].unknown24 = grid->unknown90 <= grid->cells[start].unknown4;
+    grid->cells[start].unknown24 = grid->safeDistance <= grid->cells[start].unknown4;
     if (grid->cells[start].unknown24 == 1)
         ++count;
-    grid->empty94 = count == 0;
+    grid->isClose = count == 0;
 }

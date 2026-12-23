@@ -1011,26 +1011,32 @@ bool FUN_0043c7b0(SimpleSoldierAi2Ext *self) /* derived name */
         self->leanLarge = 0.0f;
     }
     if (self->leanSide != -1 && (self->unknowna70 == 1 || motion->holds(D_57d5294))) {
+        /* the third weight asks the other way round: its four halvings are one block, the way that falls
+         * into the store (0x43de35), and + 10 stands in the first two cases (0x43dd9b, 0x43ddd3) */
         switch (self->leanSide) {
         case 0:
             leanWeight(self->leanSmall, motion->slope1d0 < 7.0f);
             leanWeight(self->leanMiddle, motion->slope1d0 < 14.0f);
-            leanWeight(self->leanLarge, motion->slope1d0 < 25.0f);
+            self->leanLarge =
+                motion->slope1d0 >= 25.0f ? self->leanLarge + 10.0f : self->leanLarge * 0.5f;
             break;
         case 1:
             leanWeight(self->leanSmall, motion->slope1d4 > -7.0f);
             leanWeight(self->leanMiddle, motion->slope1d4 > -14.0f);
-            leanWeight(self->leanLarge, motion->slope1d4 > -25.0f);
+            self->leanLarge =
+                motion->slope1d4 <= -25.0f ? self->leanLarge + 10.0f : self->leanLarge * 0.5f;
             break;
         case 2:
             leanWeight(self->leanSmall, motion->slope1d4 < 7.0f);
             leanWeight(self->leanMiddle, motion->slope1d4 < 14.0f);
-            leanWeight(self->leanLarge, motion->slope1d4 < 25.0f);
+            self->leanLarge =
+                motion->slope1d4 >= 25.0f ? self->leanLarge + 10.0f : self->leanLarge * 0.5f;
             break;
         case 3:
             leanWeight(self->leanSmall, motion->slope1d0 > -7.0f);
             leanWeight(self->leanMiddle, motion->slope1d0 > -14.0f);
-            leanWeight(self->leanLarge, motion->slope1d0 > -25.0f);
+            self->leanLarge =
+                motion->slope1d0 <= -25.0f ? self->leanLarge + 10.0f : self->leanLarge * 0.5f;
             break;
         }
     }
@@ -1314,9 +1320,12 @@ bool FUN_0043c7b0(SimpleSoldierAi2Ext *self) /* derived name */
             ranged = false;
     }
     const int weapon = self->unknown368;
-    self->unknown486 = ranged != (weapon == 8);
+    /* the answer is a value of its own, stored and asked twice (0x43f674, 0x43f7d6): the second time in one
+     * condition with ranged, which is tested again where it is known clear (0x43f707 to 0x43f7d1) */
+    const bool changes = ranged != (weapon == 8); /* derived name */
+    self->unknown486 = changes;
     int next = wanted;
-    if (self->unknown486 && self->motion340->holds(D_57d5280)) {
+    if (changes && self->motion340->holds(D_57d5280)) {
         if (!(mayChange(machine) && soldiersOf()->time44 - machine->time10 >= -1.0f)) {
             next = 0;
             if (ranged) {
@@ -1332,7 +1341,7 @@ bool FUN_0043c7b0(SimpleSoldierAi2Ext *self) /* derived name */
             }
         }
     }
-    if (!ranged && !self->unknown486)
+    if (!ranged && !changes)
         next = mayThrow(self) ? 2 : 0;
     if (next != wanted) {
         machine->unknown14 = false;
