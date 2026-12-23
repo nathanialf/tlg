@@ -12,7 +12,7 @@ void Object016d0488::clear()
     tangents.clear();
     values.clear();
     points.clear();
-    unknown48 = 0;
+    cursor = 0;
     fps = 60.0f;
     maxTime = 0.0f;
     readers.unlockWrite();
@@ -26,7 +26,7 @@ void Object016d04f8::clear()
     tangents.clear();
     values.clear();
     points.clear();
-    unknown48 = 0;
+    cursor = 0;
     fps = 60.0f;
     maxTime = 0.0f;
     readers.unlockWrite();

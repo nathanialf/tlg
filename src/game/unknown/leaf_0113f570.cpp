@@ -7,7 +7,8 @@
 extern const float D_15251c0[11]; /* derived: the rates by speed */
 
 // The base's steps loop is split on the count being 0 by the unit pipeline's
-// LoopUnswitch (tools/patches/llvm-3.7.1-unswitch-01-whole-invariant-branch.patch).
+// LoopUnswitch
+// (tools/patches/llvm-3.7.1-unswitch-03-atomic-size-whole-invariant-branch.patch).
 // The steps are counted down by a for loop: its latch (`cmp r9d, 1; jg`) is
 // the decrement's own block, laid out before the rows' loop; written as
 // `while (whole-- > 0)` the latch is the rows' loop's exit, laid out just

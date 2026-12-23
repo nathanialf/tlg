@@ -24,24 +24,24 @@ void Record00c71690::clear()
     unknown110 = 0;
     names0.array.removeAll();
     names0.array.freeBlock();
-    names0.unknown18 = 0;
+    names0.next = 0;
     names20.array.removeAll();
     names20.array.freeBlock();
-    names20.unknown18 = 0;
+    names20.next = 0;
     names40.array.removeAll();
     names40.array.freeBlock();
-    names40.unknown18 = 0;
+    names40.next = 0;
     objects60.array.release();
-    objects60.unknown18 = 0;
+    objects60.next = 0;
     objects80.array.release();
-    objects80.unknown18 = 0;
+    objects80.next = 0;
     objectsA0.array.release();
-    objectsA0.unknown18 = 0;
+    objectsA0.next = 0;
     objectsC0.array.release();
-    objectsC0.unknown18 = 0;
+    objectsC0.next = 0;
     namesE0.array.removeAll();
     namesE0.array.freeBlock();
-    namesE0.unknown18 = 0;
+    namesE0.next = 0;
     if (places.size()) {
         {
             NameTable<Entry00c7abc0, 128>::Iterator each(places);

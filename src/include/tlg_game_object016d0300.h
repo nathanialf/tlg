@@ -13,6 +13,18 @@
 #include "tlg_lua_bindings.h"
 #include "tlg_math.h"
 
+/* derived names: a key of a curve ("points"), 12 bytes: how the stretch to
+ * the next key is followed (2 a Hermite spline, 1 a line, else the key's
+ * value), the index of its value, the indices of its two tangents, and its
+ * time (FUN_01331a00, 0x1331a5e and 0x1331b19; FUN_013a0850) */
+struct CurveKey016d0300 { /* derived name */
+    u16 kind;
+    u16 value;      /* +0x2 */
+    u16 tangentIn;  /* +0x4 */
+    u16 tangentOut; /* +0x6 */
+    float time;     /* +0x8 */
+};
+
 /* derived names: the class whose vtable is at 0x16d0300
  * (config/vtables.derived.base.txt, stored by FUN_00bfa840 FUN_00bfb1c0
  * FUN_00bfbb40 and 17 more), derived from Object016b9108: its slots 2 to 4
@@ -24,16 +36,16 @@
 class Object016d0300 : public Object016b9108 /* derived name */
 {
   public:
-    Object016d0300(const Name &name, int type_) : Object016b9108(name), type(type_), unknown48(0) {}
+    Object016d0300(const Name &name, int type_) : Object016b9108(name), type(type_), cursor(0) {}
 
     virtual ~Object016d0300();
 
   protected:
-    int type;                  /* +0x24: "type" */
-    Array01343a80<u32> points; /* +0x28: "points", elements not traced */
-    float fps;                 /* +0x40: "fps" */
-    float maxTime;             /* +0x44: "maxTime" */
-    int unknown48;             /* +0x48: zero from the constructor */
+    int type;                               /* +0x24: "type" */
+    Array01343a80<CurveKey016d0300> points; /* +0x28: "points" */
+    float fps;                              /* +0x40: "fps" */
+    float maxTime;                          /* +0x44: "maxTime" */
+    unsigned cursor; /* +0x48: the key the last reading ended at (0x1331b07) */
 };
 
 /* derived names: the class whose vtable is at 0x16d0338
@@ -54,7 +66,16 @@ class Object016d0338 : public Object016d0300 /* derived name */
      * store at +0x40) */
     void clear(); /* derived name */
 
+    float FUN_01331a00(float time); /* derived name: the curve's value at a time */
+
   private:
+    /* between a key and the next at a time (leaf_013a0700.cpp, beside the
+     * four floats' and the rotation's, which the base holds at 0x13a0850
+     * and 0x13a0a00; this one it holds at no address, in line in
+     * FUN_01331a00 from 0x1331b19 to 0x1331bff) */
+    float blendKeys(const CurveKey016d0300 *key, const CurveKey016d0300 *next,
+                    float time) const; /* derived name */
+
     /* +0x4c: the readers' count: clear() takes it as the writer (`mov
      * r13d, 0x10000; lock cmpxchg [r14+0x4c], r13d` at 0x13a00ba and
      * 0x139fb9a) and the samplers as readers (FUN_01331a00); zero from the

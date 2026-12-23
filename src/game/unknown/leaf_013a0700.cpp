@@ -2,20 +2,10 @@
 #include "tlg_types.h"
 #include "tlg_libc.h"
 #include "tlg_math.h"
+#include "tlg_game_object016d0300.h"
 #include "tlg_game_readlock.h"
 #include "tlg_game_vector.h"
 #include "tlg_game_vector00fdab40.h"
-
-/* derived names: a key of the track below, 12 bytes: how it blends to the
- * next (FUN_013a0850 tests 2 and 1), the index of its value, the indices of
- * its two tangents (+0x68 rows) and its time */
-struct Key013a0700 { /* derived name */
-    u16 kind;
-    u16 value;      /* +0x2 */
-    u16 tangentIn;  /* +0x4 */
-    u16 tangentOut; /* +0x6 */
-    float time;     /* +0x8 */
-};
 
 /* derived names: a track of 16-byte values, sampled either through its keys
  * or, with none, by frame at a rate; read under the reader lock at +0x4c.
@@ -25,8 +15,8 @@ struct Key013a0700 { /* derived name */
  * "values", "tangents"; tlg_game_object016d0300.h). */
 template <class T> struct Track013a0700 { /* derived name */
     u8 unknown0[0x28];
-    const Key013a0700 *keys; /* +0x28 */
-    unsigned keyCount;       /* +0x30 */
+    const CurveKey016d0300 *keys; /* +0x28 */
+    unsigned keyCount;            /* +0x30 */
     u8 unknown34[0xc];
     float rate;               /* +0x40 */
     float length;             /* +0x44 */
@@ -57,6 +47,36 @@ class ReadScope01331c10 /* derived name */
     ReadLock01331c10 *lock;
 };
 
+/* derived name: the float curve's value between a key and the next at a
+ * time: along a straight line (kind 1), along the cubic Hermite spline of
+ * the two values and the tangents between them (kind 2: the key's outgoing
+ * tangent, the next one's incoming), or the key's value as it is. In line in
+ * FUN_01331a00, its one caller. */
+float Object016d0338::blendKeys(const CurveKey016d0300 *key, const CurveKey016d0300 *next,
+                                float time) const
+{
+    const unsigned from = key->value;
+    switch (key->kind) {
+    case 1: {
+        const float s = (time - key->time) / (next->time - key->time);
+        return (1.0f - s) * values.at(from) + s * values.at(next->value);
+    }
+    case 2: {
+        const float s = (time - key->time) / (next->time - key->time);
+        const float s2 = s * s;
+        const float s3 = s2 * s;
+        const float h11 = s3 - s2;
+        const float h01 = s2 + s2 - s3 - h11;
+        const float h00 = 1.0f - h01;
+        const float h10 = h11 - s2 + s;
+        return h00 * values.at(from) + h01 * values.at(next->value) +
+               h10 * tangents.at(key->tangentOut) + h11 * tangents.at(next->tangentIn);
+    }
+    default:
+        return values.at(from);
+    }
+}
+
 /* derived names: the value between a key and the next at a time: a cubic
  * Hermite blend of the two values and the tangents between them (kind 2:
  * the key's outgoing tangent, the next one's incoming, whose w the result
@@ -69,8 +89,8 @@ class ReadScope01331c10 /* derived name */
 // tangents' blocks and the next value's index before the next key's time, and each tangent's index at its
 // first product; here the times first and the indices together) and with it the registers, and the z and w
 // stores the base shares between the two blends (tail-merged).
-void FUN_013a0850(Float4 *out, const Track013a0700<Float4> *track, const Key013a0700 *key,
-                  const Key013a0700 *next, float t) /* derived name */
+void FUN_013a0850(Float4 *out, const Track013a0700<Float4> *track, const CurveKey016d0300 *key,
+                  const CurveKey016d0300 *next, float t) /* derived name */
 {
     const unsigned from = key->value;
     switch (key->kind) {
@@ -138,21 +158,21 @@ void FUN_013a0700(Float4 *out, Track013a0700<Float4> *track, float t) /* derived
             const int nearest = (unsigned)((frame < last ? frame : last) + 0.5f);
             index = frame >= 0.0f ? nearest : 0;
         } else {
-            const Key013a0700 *keys = track->keys;
+            const CurveKey016d0300 *keys = track->keys;
             if (!(t > 0.0f) || count == 1) {
                 index = keys[0].value;
             } else if (t >= track->length) {
                 index = keys[count - 1].value;
             } else {
                 unsigned cursor = track->cursor;
-                const Key013a0700 *key = &keys[cursor % count];
+                const CurveKey016d0300 *key = &keys[cursor % count];
                 if (!(t >= key->time)) {
                     cursor = 0;
                     key = keys;
                     track->cursor = 0;
                 }
-                const Key013a0700 *next = key + 1;
-                const Key013a0700 *end = keys + count;
+                const CurveKey016d0300 *next = key + 1;
+                const CurveKey016d0300 *end = keys + count;
                 while (next < end && t > next->time) {
                     track->cursor = ++cursor;
                     ++next;
@@ -224,8 +244,9 @@ void FUN_013a0cd0(Vector4Loop *out, const Vector4Loop *from, const Vector4Loop *
  * tangent, the next one's incoming), along the arc (kind 1), or the key's
  * rotation as it is. The weight is worked out first in both (0x13a0a1a: the two
  * times read before the indices). Its caller is FUN_00bffb10 (0xc01c51). */
-void FUN_013a0a00(Vector4Loop *out, const Track013a0700<Vector4Loop> *track, const Key013a0700 *key,
-                  const Key013a0700 *next, float t) /* derived name */
+void FUN_013a0a00(Vector4Loop *out, const Track013a0700<Vector4Loop> *track,
+                  const CurveKey016d0300 *key, const CurveKey016d0300 *next,
+                  float t) /* derived name */
 {
     const unsigned from = key->value;
     switch (key->kind) {

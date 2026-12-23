@@ -3,6 +3,29 @@
 #include "tlg_libc.h"
 #include <functional>
 
+/* derived name: the inverse of a value, 0 where the value is 0. Set by a
+ * whole new one in each arm, a copy of four bytes: 0x1064178 stores the
+ * quotient, 0x1064182 the other's 0. */
+class Inverse01061610
+{
+  public:
+    Inverse01061610() : inverse(0.0f) {}
+
+    explicit Inverse01061610(float value) : inverse(1.0f / value) {}
+
+    /* derived name; answers the inverse, which FUN_01064150 hands on */
+    float set(float value)
+    {
+        if (fabsf(value) > 0.0f)
+            *this = Inverse01061610(value);
+        else
+            *this = Inverse01061610();
+        return inverse;
+    }
+
+    float inverse; /* +0x0, derived name */
+};
+
 /* derived names: FUN_01061610 (2473 bytes) builds two std::function
  * objects in place on its frame (rbp-0xc0 and rbp-0xf0, the `lea`s at
  * 0x10617ca and 0x10617d1: implementations 0x16c1088 and 0x16c10d8), each a
@@ -16,11 +39,11 @@
  * InstCombine turns into `fcmp one`. The rest is not traced. */
 struct Record01061610 { /* derived name */
     u8 unknown0[0xf04];
-    float unknownf04; /* +0xf04 */
+    Inverse01061610 unknownf04; /* +0xf04 */
     u8 unknownf08[0xc];
     float unknownf14; /* +0xf14 */
     u8 unknownf18[0x24];
-    float unknownf3c; /* +0xf3c */
+    Inverse01061610 unknownf3c; /* +0xf3c */
     u8 unknownf40[0xc];
     float unknownf4c; /* +0xf4c */
 };
@@ -39,25 +62,20 @@ struct Owner01061610 {        /* derived name */
     void FUN_01061610(); /* derived name */
 };
 
-// NONMATCHING: not written beyond the lambdas. Slot 2 of the first
-// (0x1064150): the base keeps each arm's store to +0xf04 (the immediate 0 in
-// one), where this build sinks them into one store after the arms (D54's
-// question).
+// NONMATCHING: not written beyond the lambdas.
 void Owner01061610::FUN_01061610()
 {
     std::function<void(float)> value = [this](float scale) {
-        Record01061610 *record = unknown0->unknown248;
-        if (fabsf(scale) > 0.0f)
-            record->unknownf04 = 1.0f / scale;
-        else
-            record->unknownf04 = 0.0f;
-        unknown0->unknown248->unknownf3c = record->unknownf04;
+        const float inverse = unknown0->unknown248->unknownf04.set(scale);
+        unknown0->unknown248->unknownf3c.inverse = inverse;
     };
     std::function<void()> reset = [this]() {
         Record01061610 *record = unknown0->unknown248;
-        record->unknownf04 = fabsf(record->unknownf14) > 0.0f ? 1.0f / record->unknownf14 : 0.0f;
+        record->unknownf04.inverse =
+            fabsf(record->unknownf14) > 0.0f ? 1.0f / record->unknownf14 : 0.0f;
         record = unknown0->unknown248;
-        record->unknownf3c = fabsf(record->unknownf4c) > 0.0f ? 1.0f / record->unknownf4c : 0.0f;
+        record->unknownf3c.inverse =
+            fabsf(record->unknownf4c) > 0.0f ? 1.0f / record->unknownf4c : 0.0f;
     };
     onValue = value;
     onReset = reset;

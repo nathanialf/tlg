@@ -44,4 +44,8 @@ struct Save05938c40 { /* derived name */
     int unknownc;
 };
 
+/* derived name: the image (0xffff8 bytes) written to the user's save memory
+ * (leaf_00d45b60.cpp) */
+void FUN_00d45b60(Save05938c40 *self, const void *save);
+
 #endif

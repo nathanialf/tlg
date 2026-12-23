@@ -107,7 +107,8 @@ Object016d62e8::Object016d62e8()
 /* derived name: FUN_013e5560's body (func_00fda5c0.cpp) with this file's
  * VECTOR_W: every frame set of the poser made `count` frames long */
 // The base's loop is split on the frame count being 0 by the unit pipeline's
-// LoopUnswitch (tools/patches/llvm-3.7.1-unswitch-01-whole-invariant-branch.patch).
+// LoopUnswitch
+// (tools/patches/llvm-3.7.1-unswitch-03-atomic-size-whole-invariant-branch.patch).
 void FUN_01449480(FramePoser013fccf0 *self, int count) /* derived name */
 {
     for (unsigned i = 0; i < self->count; ++i)

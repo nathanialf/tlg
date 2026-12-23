@@ -10,20 +10,26 @@
 #include "tlg_game_node.h"
 #include "tlg_game_object016b9108.h"
 
-/* derived names: one of the record's lists: a locked array and an int
- * cleared with it */
+/* derived names: one of the record's lists, filled again from its start: a
+ * locked array and the place the next element takes, cleared with it */
 template <class T>
 struct List00c71690 /* derived name */
 {
-    List00c71690() : unknown18(0) {}
+    List00c71690() : next(0) {}
 
     Array01343a80<T> array; /* +0x0 */
-    int unknown18;          /* +0x18: a cursor past the elements used so far (FUN_013aa640) */
+    int next;               /* +0x18: past the elements used so far (FUN_013aa640, FUN_00c7aac0) */
 };
 
 /* derived name: the place of a name in a list of names, which takes it when
  * it does not hold it (leaf_013aa640.cpp) */
 int FUN_013aa640(List00c71690<Name> *names, const Name &name);
+
+/* derived name: the next place of a list of references takes one
+ * (leaf_00c7aac0.cpp): the record's objectsA0 and objects80 in FUN_00c74c00
+ * (`lea rdi, [rax+0xa0]` at 0xc74c76, `sub rdi, -0x80` at 0xc74cff) */
+void FUN_00c7aac0(List00c71690<Ref00503fb0<Object016b9108>> *list,
+                  const Ref00503fb0<Object016b9108> &reference);
 
 /* derived names: a place that refers to a name, 0x18 bytes of the general
  * heap, the places of one name linked (FUN_00c781c0 makes one and puts it

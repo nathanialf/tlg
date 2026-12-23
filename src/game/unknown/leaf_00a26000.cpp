@@ -2,7 +2,7 @@
 #include "tlg_game_object016b1c18.h"
 #include "tlg_libc.h"
 
-/* derived names: "SaveConfig"'s save: the game config at kind 0, 0x10 bytes */
+/* derived names: "SaveConfig"'s save: the game config at kind 0, at 0x10 */
 int FUN_00a26000(Object016b1c18 *record)
 {
     record->lock24.lock();
@@ -13,7 +13,7 @@ int FUN_00a26000(Object016b1c18 *record)
 
 /* derived names: "SavePerpetual"'s save: the 0x80000 bytes at +0x50 copied
  * into the block at +0x72000 first, then the perpetual data at kind 1,
- * 0x2000 bytes */
+ * at 0x2000 */
 int FUN_00a26130(Object016b1c18 *record)
 {
     record->lock24.lock();
@@ -24,7 +24,7 @@ int FUN_00a26130(Object016b1c18 *record)
 }
 
 /* derived names: "SaveProgress"'s save: +0x58 set, then the game progress
- * at kind 3, 0x12000 bytes */
+ * at kind 3, at 0x12000 */
 int FUN_00a26540(Object016b1c18 *record)
 {
     record->lock24.lock();

@@ -47,7 +47,7 @@ class Object016b1c18 : public Object016b9108 /* derived name */
         memset(unknown50, 0, 0x80000);
         unknown58 = 0;
         unknown5c = 0;
-        unknown60 = 0;
+        syncDelay = 0;
         *static_cast<u32 *>(block40.get()) = 0xd0000009;
     }
 
@@ -71,20 +71,25 @@ class Object016b1c18 : public Object016b9108 /* derived name */
     int unknown58;
     /* +0x5c: set to 1 by the script function "LoadProgress" (FUN_001b2ef0, 0x1b2f0f) */
     int unknown5c;
-    /* +0x60: 0 from the constructor; FUN_00a26280 stores 0x3f000000 after a
-     * save (0xa26481) */
-    int unknown60;
+    /* +0x60: the seconds left before the save memory is synced: 0 from the
+     * constructor, half a second after a save (FUN_00a26280, 0xa26481),
+     * counted down by the frame's time in FUN_00201c00 (0x2024c3 to 0x2024dd),
+     * which calls sceSaveDataSyncSaveDataMemory when it runs out (0x20251a) */
+    float syncDelay; /* derived name */
 };
 
 /* derived names: the save of one of the record's three objects at a kind
- * and a size (FUN_00a26280, not written), each under the lock at +0x24, its
- * answer returned: "GameConfig" (kind 0, 0x10 bytes), "PerpetualData" (1,
- * 0x2000) and "GameProgress" (3, 0x12000); the script functions "SaveConfig",
- * "SavePerpetual" and "SaveProgress" call the three (leaf_00a26000.cpp) */
-int FUN_00a26280(Object016b1c18 *record, Object016b9108 *data, int kind, int size);
+ * and a place in the image (FUN_00a26280, leaf_00a26280.cpp), each under the
+ * lock at +0x24, its answer returned: "GameConfig" (kind 0, at 0x10),
+ * "PerpetualData" (1, at 0x2000) and "GameProgress" (3, at 0x12000); the
+ * script functions "SaveConfig", "SavePerpetual" and "SaveProgress" call the
+ * three (leaf_00a26000.cpp), "SaveOldData" FUN_00a26680 with an object of its
+ * own (kind 1, at 0x42000) */
+int FUN_00a26280(Object016b1c18 *record, Object016b9108 *data, int kind, u32 offset);
 int FUN_00a26000(Object016b1c18 *record);
 int FUN_00a26130(Object016b1c18 *record);
 int FUN_00a26540(Object016b1c18 *record);
+int FUN_00a26680(Object016b1c18 *record, Object016b9108 *data);
 
 static_assert(sizeof(Object016b1c18) == 0x68 &&
                   __builtin_offsetof(Object016b1c18, unknown5c) == 0x5c,

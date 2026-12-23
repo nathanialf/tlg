@@ -1,5 +1,6 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_argumentreader00c8c290.h"
+#include "tlg_game_object016b1c18.h"
 #include "tlg_game_object016b9108.h"
 #include "tlg_hks.h"
 
@@ -10,17 +11,14 @@
  * +0x108 of the object the pointer at 0x57c9390 holds; returns 0 (no
  * results). The C function's own name is unknown. */
 
-struct Record057c9390_108; /* derived name */
-
 struct Object057c9390 { /* derived name */
     u8 unknown0[0x108];
-    Record057c9390_108 *unknown108;
+    Object016b1c18 *unknown108; /* +0x108: the save record */
 };
 
 extern Object057c9390 *D_57c9390;
 
 void FUN_00c8c290(ArgumentReader00c8c290 *reader, Object016b9108 **object); /* derived name */
-void FUN_00a26680(Record057c9390_108 *record, Object016b9108 *object);      /* derived name */
 
 int FUN_001b2f20(lua_State *state) /* derived name */
 {

@@ -62,7 +62,9 @@
 #               rule of the unit pipeline, no upstream state: at -O2
 #               LoopUnswitch unswitches non-trivially on a branch whose
 #               whole condition is loop-invariant, and on no switch,
-#               select or part of an and/or (unswitch). One local
+#               select or part of an and/or, and an atomic counts as
+#               three instructions in the loop's size (unswitch-03,
+#               D159: it replaces unswitch-01). One local
 #               rule of memory dependence, no upstream state: an ordered
 #               atomic read-modify-write does not modify a frame object
 #               that nothing before it captured (atomic-02, D93's

@@ -2618,3 +2618,5 @@ The texts are the tree's, unchanged. The other 120 functions of the 84 units do 
 **The whole build.** The compiler built whole by tools/build_llvm.sh from the tarball and this patch set (subxor-01 in, lcssa-01 out) passed the gate with this landing: 15,892 rows, every loaded segment equal.
 
 **Trigger to revisit.** A game row that keeps a loop-closed phi through the link, or a src/sce function that needs it gone.
+
+D157 onward are in docs/DECISIONS-3.md.

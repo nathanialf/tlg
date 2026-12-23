@@ -7,7 +7,6 @@
 #include "tlg_game_object013b3a80.h"
 #include "tlg_libc.h"
 #include "tlg_types.h"
-#include <stdarg.h>
 
 void *FUN_00ca21b0(void *block, u32 size); /* derived name: the block grown to `size` bytes */
 
@@ -17,8 +16,8 @@ void *FUN_00ca21b0(void *block, u32 size); /* derived name: the block grown to `
  * written out first when it does not fit and holds something, then the
  * block grown by the larger of the length and the string's when it still
  * does not fit or there is no file), then the bytes copied in at the old
- * length, or at -1 when the block could not grow. FUN_00d706c0 appends a
- * formatted text the same way. */
+ * length, or at -1 when the block could not grow. FUN_00d706c0 appends its
+ * arguments as the text ", %s", whatever format it is handed. */
 struct File00d705f0 { /* derived name */
 
     /* bytes written at the file's end, through the game's file system (what
@@ -96,30 +95,6 @@ inline u32 TextBuffer00d705f0::reserve(u32 size)
         length += size;
     }
     return offset;
-}
-
-/* appends a formatted text: at most 4095 characters formatted into a frame
- * buffer of 4096, its last byte cleared, then appended as FUN_00d705f0
- * appends a string, the whole buffer when the format fails. Its callers
- * (FUN_005823a0, FUN_0135b0f0) all pass ", %s". Inline: the link makes
- * the used definition local, IPSCCP folds the one format into it
- * (SCCP.cpp:1720, local linkage) and DeadArgumentElimination leaves the
- * argument unset at the calls; a variadic function is never inlined
- * (InlineFunction.cpp:931), so it stays out of line */
-// NONMATCHING: 100 of 102 (whole module: the format folded as the base): the base tests the capacity
-// before the file where the block may grow (0xd707f2), as FUN_00d705f0 does, which takes FUN_00d70520
-// in inside their common file (leaf_00d70520.cpp); in this header the append's text stands in reserve()
-inline void TextBuffer00d705f0::FUN_00d706c0(const char *format, ...)
-{
-    char text[0x1000];
-    text[sizeof(text) - 1] = 0;
-    va_list arguments;
-    va_start(arguments, format);
-    const int written = vsnprintf(text, sizeof(text) - 1, format, arguments);
-    va_end(arguments);
-    const u32 size = written < 0 ? sizeof(text) : written;
-    const u32 offset = reserve(size);
-    memcpy(block + offset, text, size);
 }
 
 #endif

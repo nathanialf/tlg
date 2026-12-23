@@ -271,12 +271,6 @@ static inline Item00efac60 *itemByName(Object00efb0a0 *object, u32 group,
 /* derived name: the first resource whose object has the item of `name` (of
  * `key` with no name) in its group: the object, held and read-locked,
  * through `object` and the item through `item`; -11 when none has it */
-// NONMATCHING: 705 bytes against 545: the build's unit stage copies the loop on `name` (D92's
-// whole-invariant branch, the loop under the cost test), the base keeps one loop with
-// `test rbx, rbx; je` in it and the name's item as an unthreaded choice (`mov ecx, 0; test eax,
-// eax; js`). Two compiles (the two finds inline; one find function of the unit, inlined at the
-// unit stage all the same). Lead: the find is a function of another unit taking both the name
-// and the key, inlined by the link (no unswitch there); a single-unit compile cannot show it
 int FUN_00efac60(u32 group, u32 key, const char *name, Object00efb0a0 **object,
                  Item00efac60 **item) /* derived name */
 {

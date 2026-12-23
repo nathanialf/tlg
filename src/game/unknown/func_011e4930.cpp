@@ -27,7 +27,8 @@ Name D_5ad7248(D_15cb5e6, false);
  * frames long, the array's resize in line with this file's VECTOR_W
  * (FUN_014873b0's body, func_0128dc30.cpp, without its two values) */
 // The base's loop is split on the frame count being 0 by the unit pipeline's
-// LoopUnswitch (tools/patches/llvm-3.7.1-unswitch-01-whole-invariant-branch.patch).
+// LoopUnswitch
+// (tools/patches/llvm-3.7.1-unswitch-03-atomic-size-whole-invariant-branch.patch).
 void Object016d6730::FUN_014741f0(FadeModel013d4610 *newModel, unsigned frames)
 {
     model = newModel;

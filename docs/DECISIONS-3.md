@@ -1,0 +1,140 @@
+# Decisions, D157 onward
+
+The record continues from docs/DECISIONS-2.md (D100 to D156), in the same form.
+
+## D157. NOT TAKEN: a field at offset 8 of a struct declared with an alignment keeps the struct's: fieldalign-01 stays as installed (2026-12-23)
+
+**The question.** FUN_00463a90 reads `z` and `w` of an `alignas(16)` position with two 4-byte loads (0x463e37, 0x463e3b); this build makes one 8-byte load and a shift (tree b, round 2286B). Is the struct's alignment given to too many fields, and should `fieldalign-01` (D81) act on the member at offset 0 alone?
+
+**The mechanism (LLVM 3.7.1).** GVN widens an integer load up to its alignment when that covers the next load (MemoryDependenceAnalysis::getLoadLoadClobberFullWidthSize, lib/Analysis/MemoryDependenceAnalysis.cpp:282-351). The rule reads the float at offset 8 with `align 8`; the field's own alignment, 4, would stop it.
+
+**What the base shows: against the narrowing.**
+- **A row:** FUN_00371830 (CondorAi2SlideController3add, two aligned points by reference). The base reads each with two 8-byte loads and splits all four by a shift of 32: 0x371844 and 0x37184b at offset 0, **0x371847 and 0x37184e at offset 8**. The installed rule gives it; the narrowed one reads `z` and `w` apart (`mov r8d, [rsi+8]; mov r10d, [rsi+0xc]`, 40 bytes of frame for 56) and the row is lost.
+- 0xf3f886 and 0xf3f9f4 (FUN_00f3e070): the rotation at +0x740 (and +0xce0) of a lazily made pose, its `z` and `w` read by ONE 8-byte load of +0x748 and stored as `esi` and `esi >> 32`, while the position's `w` and the rotation's `y` are read alone. The same idiom in the tree's own words (tlg_game_fadeframe013eb270.h; `x1992/v/pr98/p.cpp`) gives that load with the installed rule and two 4-byte loads with the narrowed one.
+- **The whole module with the narrowed rule** (a445417bb with the open text patches; 749 units differ from the front end, 485 after the unit stage, 23 functions after the link; `x1992/log/fa2.out`): **5 rows lost** (FUN_00371830, FUN_00ff6260, FUN_01262930, FUN_01409390, FUN_0148e320), none gained; drafts 3 toward, 3 away, 9 the same. The rule's six witness rows hold under both.
+
+**The twelve sites of the census that were not traced.** Two are the counter-examples above. Three split a 64-bit address (0x131516d, 0x131bf9c, 0x131bfdf). Seven stand in a run of 8-byte loads of one 16- or 32-byte record (0x4367d1, 0xe9a111, 0xebc459, 0xf8efaa, 0x1145599 and its copy 0x12e3bc9, 0x12952a6). The draft's reading of such pairs as "a record copied in two halves, no widening" is withdrawn: an integer copy is not split by a shift, and two widened pairs look the same.
+
+**What 0x463e37 is.** A question of our text, open: the copy there is made of loads GVN did not see as neighbouring integers at an alignment of 8. The position itself is aligned (`vmovaps` of it in FUN_00430580, a row). Read at a float's alignment the four values come out in the base's form (a diagnostic with a cast, `x1992/v/i5/diag463.cpp`), so the point is made through something that takes the position as a four-byte aligned Float4; which helper is not known.
+
+**Not measured.** The narrowed rule on the text of 5c93dd79b (FUN_00463a90 as a single unit only: 501 to 502 aligned instructions of 884).
+
+## D158. NOT TAKEN: the pass's own threshold of 0 on src/sce, where three drafts keep a loop the rule splits (2026-12-23)
+
+**The question.** `unswitch-01` lets the units' LoopUnswitch split a loop on a branch whose whole condition is invariant. It was taken for the game's prefix; `src/sce` (D91) compiles with the same binary. Does the base show it there?
+
+**What the base shows (`x1992/w/invbr.py`, `loops.py`, `br.py`).** Three sites against, none for:
+
+| site | the base | with the rule | without |
+|---|---|---|---|
+| 0x1ae76c, FUN_001ae620 | `cmp dword [rbp-0x6c], 0; jne` inside its one loop, 690 bytes | two copies of the loop, 930 | one loop, 677 |
+| 0x1ac083, FUN_001abaf0 | the x loop's guard `cmp r14d, ecx; jne` inside the y loop, 1,660 bytes | the guard outside the y loop, 1,684 | inside, 1,663 |
+| 0x1ac763, FUN_001ac1d0 (its twin) | the same, 1,660 | outside, 1,676 | inside, 1,660 |
+
+All three are drafts; no row of src/sce moves either way. FUN_001ad2b0 and FUN_001ad690 have the same loops under both.
+
+**The game still needs the rule.** In a mini of nine units through both stages (`v/nu98.json`) 14 rows are lost without it (0x13e5560, 0x13fae50, 0x141ce50, 0x143d9c0, 0x1449480, 0x14677a0, 0x13f0fa0, 0x13f0770, 0x13f66a0, 0x13f5e70, 0x1404480, 0x1471260, 0x1487be0, 0x14873b0): the link has no LoopUnswitch. So, unlike `lcssa-01` (D156), one released pass list does not explain both kinds of object.
+
+**The decision.** Not taken. The option proposed was `-mllvm -loop-unswitch-threshold=0` on the `src/sce/` line of config/flags.base.txt, the released pass's own option (lib/Transforms/Scalar/LoopUnswitch.cpp, default 100). It gains no row: all three sites are drafts, and a flag goes onto a prefix with a row that needs it, not ahead of one. The same holds for `src/game/sndx/`, where D159's second arm measured it (0 rows lost, 7 drafts nearer, none equal).
+
+**Measured.** 90 of 90 rows of src/sce equal (88 and D156's two) with the landing's compiler; the objects of the four functions' units byte-identical to those of a compiler without the patch.
+
+Of the 84 units only two objects change by the option: leaf_001aaaf0.cpp and leaf_001ae3f0.cpp, which hold the five drafts named here.
+
+**What is not excluded.** That the original had this option: nothing shows it. The option only takes the project's own rule off a prefix where the base refuses it; the released pass at -O2 refuses these loops by itself.
+
+**Trigger to revisit.** One of the three drafts, or a sndx draft of D159's list, equal with the option and not without it: then the option goes onto that prefix with that row. Against it: a src/sce or sndx function with a loop split on an invariant branch.
+
+## D159. LoopUnswitch counts an atomic as three instructions: unswitch-03 replaces unswitch-01 (2026-12-23)
+
+**The question.** `unswitch-01` lets the units' LoopUnswitch split a loop on a branch whose whole condition is invariant. Written functions keep such a branch in the base and this build splits it out: FUN_00c1c9f0, FUN_00efac60, FUN_008113a0 and others. unswitch-01's text named that as its refutation, for a row; a function the rule breaks never becomes a row. What tells the split loops from the kept ones?
+
+**The mechanism (LLVM 3.7.1, lib/Transforms/Scalar/LoopUnswitch.cpp).** countLoop (:240-286) takes the loop's size from CodeMetrics and refuses the split over a budget of 100 (:70). An atomicrmw or cmpxchg is 1 there (getOperationCost's default). With 2 more for each, three loops go over the budget and none that the base splits does.
+
+**The value (sizes as the pass logs them on the text of 998703dad, `x1992/w/ulsum04.py`).** S + kA against 100:
+
+| function | S | A | the base | so |
+|---|---|---|---|---|
+| FUN_00efac60 (sndx) | 97 | 2 | kept | k >= 2 |
+| FUN_00c1c9f0 | 94 | 5 | kept | k >= 2 |
+| FUN_008113a0 | 95 | 7 | kept | k >= 1 |
+| FUN_00726360, a draft | 94 | 3 | split | k <= 2 |
+| FUN_00e6f120, a row | 60 | 3 | split | k <= 13 |
+
+k = 2 alone. The upper bound stands on a draft, whose size is our text's and not the base's; with 3 its split is gone in a mini (512 bytes for 842; 830 with 2). The unroller's count (D103, unrollcost-01: 3 more) was fitted to 2 or 3 and is not changed here.
+Two empty statements beside each atomic would cost 2 (TargetTransformInfo getCallCost, 1 for a call without arguments): round 1960X read the same number from the unroller. That the original's source had them is INFERRED and has not been shown; the whole-module form of that reading lost 20 rows then.
+
+**The decision (proposed).** `tools/patches/llvm-3.7.1-unswitch-03-atomic-size-whole-invariant-branch.patch` in unswitch-01's place: its two changes, and the count.
+
+**Refused on the way.**
+| candidate | refuted by |
+|---|---|
+| the pass at the link and not in the units (unswitch-02) | whole module: 20 rows lost, FUN_0113f570 and FUN_00e6f120 among them |
+| integer compares only (`patches_final02/`) | FUN_00de11d0: its base loop is split on a pointer's null test (0xde1285) |
+| only the guard of an inner loop | FUN_00e6f120, a row: split on an int that guards no loop |
+| those files at -O3 by the released compiler | 190 of 359 rows lost in 28 files |
+| +3 per atomic, the unroller's | FUN_00726360 |
+| the budget of a whole file, as up to 3.6.2: forgetLoop did not give back the quota of a loop that was split (LoopUnswitch.cpp:284 there, :296 in 3.7.1) | FUN_01448740, a row with two splits (66 and 58) in one function; 25 of 145 rows of a mini lost |
+
+The last one matters for the trees: with 3.7.1's forgetLoop the order of a file's functions does not change what is split. The library line (3.3) is the other way (cookbook 830, 840).
+
+**Measured over the whole module (998703dad; `x1992/w/arms04.sh`, `log/arms04.out`).** Control: every unit, the link and the code by tools/compile_cpp.sh and tools/game_module.py with the installed compiler, no option of a study build: 12,911 game rows, 0 not equal. The candidate by the same tools:
+
+| units whose bitcode changes | functions changed | rows lost of 12,911 | newly equal |
+|---|---|---|---|
+| 3 of 9,692 | 3, all drafts | 0 | FUN_00c1c9f0 (140 of 140, 515 bytes), FUN_00efac60 (159 of 159, 545 bytes) |
+
+The third is FUN_008113a0, 1,325 to 905 bytes, the base's size, not equal (36 of 238 in place). src/sce: 84 of 84 objects byte-identical.
+How the candidate was built: the six source files that differ from an older whole build of the same settings were compiled from the patched tree with that build's own command lines and linked with its other objects. The same recipe with the installed patches gives the installed compiler's output byte for byte: 9,692 of 9,692 units, the link and the code. The whole build by tools/build_llvm.sh is the landing's.
+
+**sndx with the pass switched off** (a second arm, `-mllvm -loop-unswitch-threshold=0` on that prefix, D158's option for src/sce; NOT part of this decision): 0 rows lost, 7 drafts change and none is equal. Bytes, before / with it / base: FUN_00ed2db0 559 / 527 / 495, FUN_00ed8280 744 / 680 / 664, FUN_00edd7f0 1,178 / 719 / 715, FUN_00ee0d50 903 / 872 / 885, FUN_00f05a70 621 / 580 / 596, FUN_00f0eab0 1,140 / 736 / 720, FUN_00f171c0 2,422 / 1,985 / 1,968. No written sndx function speaks for a split and seven against it.
+
+**What it does not explain.** Drafts that keep a branch and hold too few atomics:
+- FUN_00c2edd0 and its twin FUN_00d87fd0 (72, one atomic: 74). Last round expected the count to keep them; it cannot.
+- FUN_01331500 (37, no atomic).
+- sndx: FUN_00ed2db0, FUN_00ed8280, FUN_00edd7f0, FUN_00ee0d50, FUN_00f05a70, FUN_00f0eab0 (94, 2 atomics: 98), FUN_00f171c0. No sndx function is known that the base splits. A pass that does not split at all fits every one of them, FUN_00efac60 included, so FUN_00efac60 is a witness for the count only if sndx has the game's pass.
+- src/sce: 0x1ae76c, 0x1ac083, 0x1ac763, and the first such loop of leaf_001aaaf0.cpp (FUN_001aace0, size 55, kept in the base). No atomic in any (D158).
+
+**What is not excluded.** That sizes differ for another reason: the three kept loops stand at 94 to 97 of 100, so any 4 to 7 instructions more in the units' form of these loops (a helper with more in it, taken in line) would keep them under unswitch-01. FUN_00c1c9f0 and FUN_00efac60 are equal without such a change, but the final bytes do not show the units' size. The rule acts at three sites of our module and rests on them, one draft for the upper bound, and no row against.
+
+**Trigger to revisit.** A row whose base splits a loop with S + 2A over 100, or keeps a whole invariant branch in one of 100 or less.
+
+## D160. The link's GVN without scalar PRE stays: ltopre-01 measured again (2026-12-23)
+
+**The question.** ltopre-01 (D83) is a local rule. Two rules beside it were withdrawn (D152, D156). Does any row still need it, on today's compiler and text?
+
+**Measured (round 2002X, the whole module of fa7bfc587; control 12,901 rows, 0 not equal; the same units, the link's GVN with the released scalar PRE; the study's build of the installed patches, whose link is the installed one's byte for byte with the option off).**
+9 rows lost: FUN_00236a70, FUN_00307330, FUN_00402110, FUN_00471a40, FUN_00537730, FUN_00537910, FUN_00d68b80, FUN_00db01b0, FUN_00dce910. 2 drafts are newly equal without it (`x1992/t/cmp_pre.txt`).
+
+**The decision.** ltopre-01 stays. No change of the compiler.
+
+**What is not excluded.** The two drafts that are nearer without it have not been read. FUN_00decbe0 was named against the rule and does not depend on it any more.
+
+**Trigger to revisit.** A row that needs the scalar PRE at the link.
+
+## D161. NOT TAKEN YET: after allocation the reload of a locked increment's or decrement's address is taken after the constants: lockreload-03 waits for a row (2026-12-23)
+
+**The question.** At 0xe952a0 (FUN_00e95140) the base has `mov r14d, 1; mov rax, [rbp - 0x98]; lock inc [rax]`. This build takes the reload first. D146 settled the same order for LCMPXCHG and left the increment out: 23 nodes stand between a reload and its `lock inc`.
+
+**The mechanism.** The post-RA list scheduler takes the highest node (`latency_sort`, lib/CodeGen/LatencyPriorityQueue.cpp). The reload has height 4, the increment 3, a free constant 0 (tree e's trace, `x1992/in/for_study_e2280_lock_order.md`). No order of the source's statements turns it.
+
+**What the base shows (`x1992/w/recon02.py`, the whole game text; a lock fed by a frame reload with one reader; free constants only).**
+| lock | constants above the reload | between | below |
+|---|---|---|---|
+| inc | 55 | 0 | 0 |
+| dec | 6 | 0 | 0 |
+| xadd | 2 | 1 (0x8a7916) | 0 |
+| cmpxchg (D146) | 54 | 1 (0xed7a14) | 1 (0xeb5457) |
+
+The 23 between are copies and arithmetic: they refute "the reload last of all" and not this. xadd is left alone.
+
+**The decision.** Not taken yet: the rule loses no row and gains none (its one witness in written code, FUN_00e95140, goes from 532 to 534 of 546), and a rule goes in with a row. The patch is kept outside the tree (the study's `patches_final04/`). It is taken when FUN_00e95140 or another function is equal with it and not without it. **The rule as proposed.** `tools/patches/llvm-3.7.1-lockreload-03-inc-dec-reload-after-constants.patch`: in LatencyPriorityQueue::pop, when the best node is such a reload and the queue holds MOV32ri, MOV64ri, MOV32ri64, MOV64ri32 or `xor r, r`, the best of those is taken.
+Round 2002X's first form asked MachineInstr::isMoveImmediate, which no X86 instruction of 3.7.1 answers (lib/Target/X86/*.td sets no isMoveImm): it did nothing.
+
+**In a mini (20 units).** FUN_00e95140: 532 to 534 of 546, 0xe952a0 the base's. The spills at 0xe95211 and 0xe9521d do not move.
+
+**Measured over the whole module (998703dad, code generation of the control's linked module; control as in D159).** 2 of 16,659 functions change: FUN_00e95140 (532 to 534 of 546) and FUN_0088b4e0 (a partial text, 18,026 bytes of 102,307: no witness). 0 of 12,911 rows lost, none newly equal. The rule has one witness in written code; the census carries it.
+
+**What is not excluded.** That the original's order comes from something the block holds and we do not (tree e's reading of a statement without bytes in front of the decrement).
+
+**Trigger to revisit.** A base site with a free constant between such a reload and its lock.

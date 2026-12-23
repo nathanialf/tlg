@@ -1,0 +1,95 @@
+llvm-3.7.1 local rule: at -O2 the unit pipeline's LoopUnswitch unswitches a
+loop non-trivially on a branch whose whole condition is loop-invariant, and
+its size estimate counts an atomic read-modify-write or compare-exchange as
+three instructions (no upstream state). Replaces unswitch-01, which had the
+first half alone (docs/DECISIONS-3.md D159).
+
+This patch CHANGES THE UNIT PIPELINE'S LoopUnswitch ONLY. Three changes:
+  PassManagerBuilder.cpp:247: the pass is built with OptimizeForSize only
+    under a size level or below -O2 (3.7.1: below -O3): unswitch-01's;
+  LoopUnswitch.cpp, UnswitchIfProfitable: a non-trivial unswitch is refused
+    unless the candidate is a conditional branch and the invariant found is
+    its whole condition: unswitch-01's;
+  LoopUnswitch.cpp, countLoop: after CodeMetrics' count each atomicrmw and
+    cmpxchg of the loop adds 2: new.
+Unchanged: trivial unswitches; the budget (-loop-unswitch-threshold 100);
+CodeMetrics and getUserCost, so every other pass's sizes; the unroller's own
+count (unrollcost-01, 3 more per atomic; its fit takes 2 as well); the link
+stage, which has no LoopUnswitch. The library line (3.3) is another compiler.
+
+The value. The pass splits a loop of size S with A atomics when
+S + kA <= 100. S and A as the pass logs them on this tree's text:
+  kept in the base:  FUN_00efac60 97 + 2k, FUN_00c1c9f0 94 + 5k,
+                     FUN_008113a0 95 + 7k: k >= 2
+  split in the base: FUN_00726360 94 + 3k (a draft): k <= 2;
+                     FUN_00e6f120 60 + 3k (a row): k <= 13
+k = 2 alone fits. It is what two calls without arguments cost (1 each,
+getCallCost), such as an empty statement before and one after the atomic;
+that the original has such statements is a reading and is not shown here.
+At k = 2 FUN_00c1c9f0 (140 of 140) and FUN_00efac60 (159 of 159) are equal
+with their texts unchanged; under unswitch-01 they were 803 bytes for 515 and
+689 for 545.
+
+Not explained by it, all drafts that keep a branch this build splits out:
+FUN_00c2edd0 and its twin FUN_00d87fd0 (72 + 1k), FUN_01331500 (37, no
+atomic), and in sndx FUN_00ed2db0, FUN_00ed8280, FUN_00edd7f0, FUN_00ee0d50,
+FUN_00f05a70, FUN_00f0eab0 and FUN_00f171c0.
+
+Measured (998703dad, the whole module; control: the installed compiler,
+12,911 game rows equal): 3 of 9,692 units and 3 functions change, 0 rows
+lost, the two above newly equal; FUN_008113a0 1,325 to 905 bytes, the base's
+size. src/sce: 84 of 84 objects unchanged.
+
+Refuted by: a row whose base bytes split a loop with S + 2A over 100, or keep
+a whole invariant branch in a loop with S + 2A of 100 or less.
+
+diff -ru a/lib/Transforms/IPO/PassManagerBuilder.cpp b/lib/Transforms/IPO/PassManagerBuilder.cpp
+--- a/lib/Transforms/IPO/PassManagerBuilder.cpp
++++ b/lib/Transforms/IPO/PassManagerBuilder.cpp
+@@ -244,7 +244,10 @@
+   // Rotate Loop - disable header duplication at -Oz
+   MPM.add(createLoopRotatePass(SizeLevel == 2 ? 0 : -1));
+   MPM.add(createLICMPass());                  // Hoist loop invariants
+-  MPM.add(createLoopUnswitchPass(SizeLevel || OptLevel < 3));
++  // Local rule (unswitch-03): from -O2 the pass is built without
++  // OptimizeForSize; it refuses every non-trivial condition but a branch's
++  // whole one (LoopUnswitch.cpp, UnswitchIfProfitable).
++  MPM.add(createLoopUnswitchPass(SizeLevel || OptLevel < 2));
+   MPM.add(createInstructionCombiningPass());
+   MPM.add(createIndVarSimplifyPass());        // Canonicalize indvars
+   MPM.add(createLoopIdiomPass());             // Recognize idioms like memset.
+diff -ru a/lib/Transforms/Scalar/LoopUnswitch.cpp b/lib/Transforms/Scalar/LoopUnswitch.cpp
+--- a/lib/Transforms/Scalar/LoopUnswitch.cpp
++++ b/lib/Transforms/Scalar/LoopUnswitch.cpp
+@@ -267,6 +267,18 @@
+       Metrics.analyzeBasicBlock(*I, TTI, EphValues);
+ 
+     Props.SizeEstimation = Metrics.NumInsts;
++
++    // Local rule (unswitch-03): an atomic read-modify-write or
++    // compare-exchange is counted as three instructions, not one: 2 more,
++    // what two calls without arguments beside it would add
++    // (TargetTransformInfo::getCallCost).
++    for (Loop::block_iterator I = L->block_begin(), E = L->block_end(); I != E;
++         ++I)
++      for (BasicBlock::const_iterator II = (*I)->begin(), IE = (*I)->end();
++           II != IE; ++II)
++        if (isa<AtomicRMWInst>(II) || isa<AtomicCmpXchgInst>(II))
++          Props.SizeEstimation += 2;
++
+     Props.CanBeUnswitchedCount = MaxSize / (Props.SizeEstimation);
+     Props.WasUnswitchedCount = 0;
+     MaxSize -= Props.SizeEstimation * Props.CanBeUnswitchedCount;
+@@ -687,6 +699,12 @@
+     return false;
+   }
+ 
++  // Local rule (unswitch-03): a non-trivial unswitch only on a conditional
++  // branch whose whole condition is loop-invariant. A switch, a select (both
++  // come without TI) and an invariant part of an and/or are refused.
++  if (!TI || LoopCond != cast<BranchInst>(TI)->getCondition())
++    return false;
++
+   // Do not do non-trivial unswitch while optimizing for size.
+   if (OptimizeForSize || F->hasFnAttribute(Attribute::OptimizeForSize))
+     return false;

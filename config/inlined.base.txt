@@ -24,3 +24,5 @@ _Z16copyData01302700P21CommandBuffer01496a80PvPKvj
 _ZNK17Component0043c0c015nextCondorStateEPK16Part016a9a38_388b
 # The packet writer of the member's 48 words, inlined in FUN_0132eb10 (0x132ec73 to 0x132ed6a) and FUN_0132e330 (0x132e876 to 0x132e96a):
 _ZN21CommandBuffer01496a8011writeDataL2EmPKjj
+# The float curve's value between two keys, inlined in FUN_01331a00 (0x1331b19 to 0x1331bff):
+_ZNK14Object016d03389blendKeysEPK16CurveKey016d0300S2_f

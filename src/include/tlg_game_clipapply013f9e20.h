@@ -8,6 +8,7 @@
 #include "tlg_game_fadeparam013f9ca0.h"
 #include "tlg_game_name.h"
 #include "tlg_game_object016c7fb0.h"
+#include "tlg_game_object016d0300.h"
 #include "tlg_types.h"
 
 /* derived names: a value blended toward a new one when the handle it
@@ -47,16 +48,11 @@ struct Blend013fa580 { /* derived name */
 /* derived name: the blend stepped and its value given (leaf_013fa580.cpp) */
 void FUN_013fa580(Blend013fa580 *self, float step, float *out);
 
-struct Curve01331a00; /* derived name */
-
-/* derived name: the curve's value at a frame */
-float FUN_01331a00(Curve01331a00 *curve, float frame);
-
 /* derived names: a named curve of a clip */
 struct ClipCurve013f9e20 { /* derived name */
     u8 unknown0[0x24];
-    u32 name;             /* +0x24: a name's index */
-    Curve01331a00 *curve; /* +0x28 */
+    u32 name;              /* +0x24: a name's index */
+    Object016d0370 *curve; /* +0x28 */
 };
 
 /* derived names: a clip's curves (the clip's +0x120) */
@@ -361,8 +357,8 @@ inline void applyClip013f9e20(Owner *owner, const int &mode, u64 key,
                     float value;
                     const int curve = findClipCurve(position, record->name);
                     if (curve >= 0) {
-                        value = FUN_01331a00(clipCurves(position)->at(curve)->curve,
-                                             30.0f * position.at.time);
+                        value = clipCurves(position)->at(curve)->curve->FUN_01331a00(
+                            30.0f * position.at.time);
                     } else {
                         const int channel = frames->FUN_00be3e10(*record->group, *record->name);
                         if (channel < 0)
@@ -429,8 +425,8 @@ inline void applyClip013f9e20(Owner *owner, const int &mode, u64 key,
                     float value;
                     const int curve = findClipCurve(position, record->name);
                     if (curve >= 0) {
-                        value = FUN_01331a00(clipCurves(position)->at(curve)->curve,
-                                             30.0f * position.at.time);
+                        value = clipCurves(position)->at(curve)->curve->FUN_01331a00(
+                            30.0f * position.at.time);
                     } else {
                         const int channel = frames->FUN_00be3e10(*record->group, *record->name);
                         if (channel < 0)

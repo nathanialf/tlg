@@ -50,7 +50,8 @@ Object016d52c8::Object016d52c8(unsigned count) : model(0), count(count)
 /* FUN_013f0770: slot 3 of Object016d52f0 (tlg_game_object016d7a28.h), each key's
  * frame set resized with this file's VECTOR_W */
 // The base's loop is split on the frame count being 0 by the unit pipeline's
-// LoopUnswitch (tools/patches/llvm-3.7.1-unswitch-01-whole-invariant-branch.patch).
+// LoopUnswitch
+// (tools/patches/llvm-3.7.1-unswitch-03-atomic-size-whole-invariant-branch.patch).
 void Object016d52f0::FUN_013f0770(FadeModel013d4610 *model, unsigned frames, int value9c,
                                   int valuea0)
 {
@@ -63,7 +64,8 @@ void Object016d52f0::FUN_013f0770(FadeModel013d4610 *model, unsigned frames, int
 
 /* FUN_013f0fa0: slot 3 of Object016d5288, the same with a third value */
 // The base's loop is split on the frame count being 0 by the unit pipeline's
-// LoopUnswitch (tools/patches/llvm-3.7.1-unswitch-01-whole-invariant-branch.patch).
+// LoopUnswitch
+// (tools/patches/llvm-3.7.1-unswitch-03-atomic-size-whole-invariant-branch.patch).
 void Object016d5288::FUN_013f0fa0(FadeModel013d4610 *model, int value9c, unsigned frames,
                                   int valuea0, int valuea4)
 {

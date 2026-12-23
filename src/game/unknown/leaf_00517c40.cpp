@@ -13,10 +13,29 @@
 #include "tlg_game_vector.h"
 #include "tlg_libc.h"
 
-/* derived name: a path's lengths ahead and behind when its current point
- * moves by `shift` along it, each kept at one or more */
-static inline void shiftedLengths(const Object016ab1d8 *path, float shift, float &front,
-                                  float &back)
+/* derived name: the greater of two values, the second where they are equal
+ * (`vmaxss` with the length first and the one second at 0x517e34 and 0x517f5a,
+ * the first path's length first at 0x517f72; std::max has them reversed) */
+template <class T> static inline const T &greater(const T &a, const T &b)
+{
+    return a > b ? a : b;
+}
+
+/* derived names: how far a path goes ahead of its current point and behind
+ * it, each kept at one or more */
+struct PathLengths {
+    PathLengths(float ahead, float behind)
+        : front(greater(ahead, 1.0f)), back(greater(behind, 1.0f))
+    {
+    }
+
+    float front;
+    float back;
+};
+
+/* derived name: a path's lengths when its current point moves by `shift`
+ * along it */
+static inline PathLengths shiftedLengths(const Object016ab1d8 *path, float shift)
 {
     float ahead = path->FrontRest;
     float behind = path->BackRest;
@@ -38,8 +57,7 @@ static inline void shiftedLengths(const Object016ab1d8 *path, float shift, float
             behind += shift;
         }
     }
-    front = ahead > 1.0f ? ahead : 1.0f;
-    back = behind > 1.0f ? behind : 1.0f;
+    return PathLengths(ahead, behind);
 }
 
 /* derived name: the turn about Y at each of the points towards the next
@@ -66,22 +84,20 @@ static inline Float4A turned(const Float4A &v, const Rows0134b9f0 &rows)
 
 /* derived name: a rotation made unit length, VECTOR_W when it is too short
  * to scale */
-static inline Vector4 unitRotation(const Vector4 &q)
+static inline Float4A unitRotation(const Vector4 &q)
 {
     const float lengthSquared = dot4(q.v, q.v);
     if (lengthSquared > VECTOR_EPSILON_SQ_VALUE) {
         const float scale = 1.0f / sqrtf(lengthSquared);
-        Vector4 r;
-        for (int i = 0; i < 4; ++i)
-            lane(r.v, i) = lane(q.v, i) * scale;
-        return r;
+        return Float4A(lane(q.v, 0) * scale, lane(q.v, 1) * scale, lane(q.v, 2) * scale,
+                       lane(q.v, 3) * scale);
     }
-    return VECTOR_W;
+    return Float4A(VECTOR_W);
 }
 
 /* derived name: the rotation a weight of the way from one to another along
  * the straight line, on the first one's side, made unit length */
-static inline Vector4 blendRotations(const Vector4 &from, const Vector4 &to, float weight)
+static inline Float4A blendRotations(const Vector4 &from, const Vector4 &to, float weight)
 {
     Vector4 target(to);
     if (dot4(to.v, from.v) < 0.0f) {
@@ -94,9 +110,11 @@ static inline Vector4 blendRotations(const Vector4 &from, const Vector4 &to, flo
     return unitRotation(r);
 }
 
-/* derived name: a point and its rotation seen from another's */
-static inline Vector4 relativeTo(const Float4A &basePoint, const Float4A &baseTurn,
-                                 const Float4A &point, const Float4A &turn, Float4A &offset)
+/* derived name: a point and its rotation seen from another's (the rotation
+ * handed in first: the main loop takes its address before it asks on which
+ * side of the current point it is, 0x5186f0, as blendTurns() begins with it) */
+static inline Vector4 relativeTo(const Float4A &turn, const Float4A &point, const Float4A &baseTurn,
+                                 const Float4A &basePoint, Float4A &offset)
 {
     const Float4A inverse = conjugate(baseTurn);
     Float4A product;
@@ -122,39 +140,43 @@ static inline void compose(Float4A &point, Float4A &turn, const Float4A &basePoi
     point = Float4A(offset.x + basePoint.x, offset.y + basePoint.y, offset.z + basePoint.z, 1.0f);
 }
 
-/* derived name: an axis made unit length, Y when it has none (a literal in
- * .rodata, 0x518b7b, stored in front of the axis's read, 0x518b8f) */
-static inline void makeUnitAxis(Float4A &axis)
+/* derived name: an axis made unit length, the fallback when it has none */
+static inline void makeUnitAxis(Float4A &axis, const Vector4 &fallback)
 {
-    const Vector4 fallback(0.0f, 1.0f, 0.0f, 0.0f);
     const Vector4 v(axis);
-    const float length = sqrtf(lane(v.v, 0) * lane(v.v, 0) + lane(v.v, 1) * lane(v.v, 1) +
-                               lane(v.v, 2) * lane(v.v, 2));
+    float lengthSquared = 0.0f;
+    for (int i = 0; i < 3; ++i)
+        lengthSquared += lane(v.v, i) * lane(v.v, i);
+    const float length = sqrtf(lengthSquared);
     const bool tiny = length < 0.00001f;
-    const Vec4 divisor = tiny ? _mm_set1_ps(1.0f) : _mm_set1_ps(length);
+    const Vec4 lengths = _mm_set1_ps(length);
+    const Vec4 divisor = tiny ? _mm_set1_ps(1.0f) : lengths;
     setXYZ(axis.unaligned(), _mm_div_ps(v.v, divisor), fallback.v, tiny);
 }
 
 /* derived name: the turn a weight of the way from one to another, by the way
  * `kind` says: 0 the straight blend, 1 and 2 about the axis between them, to
- * one side whatever is shorter once they are more than 45 degrees apart. A
- * function of its own handing its turn back by value: the product's four
- * lanes leave as two quadwords (0x518d4a to 0x518d98, a copy made in memory
- * before it is inlined) */
+ * one side whatever is shorter once they are more than 45 degrees apart. The
+ * base has no second site of it (of FUN_0134bb20's 24 calls only this one is
+ * followed by the 45 degree test, and the {360, -360} pair has one reader,
+ * 0x518cca), so it stays this file's. That it is a function shows in three
+ * places: `kind` is read twice from memory (0x518a77, 0x518cb6); the product's
+ * lanes leave as two quadwords (0x518d4a), a copy made before it was inlined;
+ * its objects share the slots of the caller's other helpers (-0xb0, -0xf0) */
 static inline Float4A blendTurns(const Float4A &from, const Float4A &to, float weight,
                                  const int &kind)
 {
     if (kind == 0)
         return blendRotations(Vector4(static_cast<const Float4Data &>(from)),
-                              Vector4(static_cast<const Float4Data &>(to)), weight)
-            .floats();
+                              Vector4(static_cast<const Float4Data &>(to)), weight);
+    Float4A difference;
     const Float4A inverse = conjugate(from);
     Float4A product;
     FUN_013439c0(&product, &to, &inverse);
-    const Vector4 difference = unitRotation(Vector4(product));
+    difference = unitRotation(Vector4(product));
     Float4A axis;
-    float angle = FUN_0134bb20(difference.floats(), axis);
-    makeUnitAxis(axis);
+    float angle = FUN_0134bb20(difference, axis);
+    makeUnitAxis(axis, Vector4(0.0f, 1.0f, 0.0f, 0.0f));
     if (axis.y < 0.0f) {
         axis.x = -axis.x;
         axis.y = -axis.y;
@@ -167,8 +189,7 @@ static inline Float4A blendTurns(const Float4A &from, const Float4A &to, float w
         axis.z = -axis.z;
         angle = (angle < 0.0f ? -360.0f : 360.0f) - angle;
     }
-    const Object00206a90 part(axis.x, axis.y, axis.z, angle * weight);
-    const Float4A rotation(part.rotation);
+    const Float4A rotation(Object00206a90(axis.x, axis.y, axis.z, angle * weight).rotation);
     Float4A result;
     FUN_013439c0(&result, &rotation, &from);
     return result;
@@ -197,13 +218,12 @@ static inline PathPoint0051b980 pointAt(Object016ab1d8 *path, float distance)
     return FUN_0051e920(path, point, offset, distance >= 0.0f);
 }
 
-// NONMATCHING: 7,845 of 7,877 bytes, 1,342 of 1,521 instructions aligned, the
-// frame the base's (0x318). The call list, the loops and the walks are the
-// base's. Left, in order: which of the first two answers is asked for first
-// (0x517c72); 0x517e39; 0x51814b and 0x518155; the unit rotation's slot
-// (0x518b60: -0xb0, shared); the compare behind the divide made once
-// (0x518bea, 0x518c15); the turn one vector at the join (0x518d6a to 0x518d98,
-// 0x519067), ours four integers; 0x51861f, 0x51889c, 0x518ff0.
+// NONMATCHING: the frame 0x308 for 0x318. 0x517c40 to 0x5183db is the base's but
+// for the order the two lengths are picked in (0x517f83: the front one first).
+// Left, in order: the main loop's registers (0x5183db to 0x5184d9: the sign
+// mask loaded again in each arm, the index in rbx); the first relative arm's
+// second offset taken before the rotations' dot product (0x51861f) and its
+// twin (0x51889c); 0x518ff0; the cubic (0x51956e to 0x519666).
 /* derived names: the path made of two others, `blend` of the way from the
  * first to the second, each taken from its own current point moved by its
  * offset and by its share of `step`. Both are cut into points at the same
@@ -218,7 +238,7 @@ void FUN_00517c40(Object016ab1d8 *path, Object016ab1d8 *from, Object016ab1d8 *to
                   float backLength, int count, const int &mode,
                   const int &turnKind) /* derived name */
 {
-    if ((fromOffset == 0.0f && blend <= 0.0f) || from == to) {
+    if ((blend <= 0.0f && fromOffset == 0.0f) || from == to) {
         emptyPath(path);
         FUN_005155c0(path, from, from->pointsMode, 0);
         return;
@@ -230,17 +250,12 @@ void FUN_00517c40(Object016ab1d8 *path, Object016ab1d8 *from, Object016ab1d8 *to
     }
     const float t = blend < 0.0f ? 0.0f : (blend < 1.0f ? blend : 1.0f);
     const float fromShift = t * step + fromOffset;
-    float fromFront, fromBack;
-    shiftedLengths(from, fromShift, fromFront, fromBack);
-    const float toShift = (t - 1.0f) * step + toOffset;
-    float toFront, toBack;
-    shiftedLengths(to, toShift, toFront, toBack);
-    float front = fromFront > toFront ? fromFront : toFront;
-    float back = fromBack > toBack ? fromBack : toBack;
-    if (frontLength > 0.0f)
-        front = frontLength;
-    if (backLength > 0.0f)
-        back = backLength;
+    const PathLengths fromLengths = shiftedLengths(from, fromShift);
+    const float toShift = toOffset - (1.0f - t) * step;
+    const PathLengths toLengths = shiftedLengths(to, toShift);
+    const float back = backLength > 0.0f ? backLength : greater(fromLengths.back, toLengths.back);
+    const float front =
+        frontLength > 0.0f ? frontLength : greater(fromLengths.front, toLengths.front);
     const float scale = 1.0f / (front + back) * count;
     const int backCount = int(scale * back + 1.0f) + 1;
     const int frontCount = int(scale * front + 1.0f) + 1;
@@ -263,22 +278,22 @@ void FUN_00517c40(Object016ab1d8 *path, Object016ab1d8 *from, Object016ab1d8 *to
     for (int i = 0; i < total; ++i) {
         if (i < current) {
             Float4A fromStep, toStep;
-            const Vector4 fromTurn = relativeTo(fromPoints[i + 1], fromTurns[i + 1], fromPoints[i],
-                                                fromTurns[i], fromStep);
+            const Vector4 fromTurn = relativeTo(fromTurns[i], fromPoints[i], fromTurns[i + 1],
+                                                fromPoints[i + 1], fromStep);
             const Vector4 toTurn =
-                relativeTo(toPoints[i + 1], toTurns[i + 1], toPoints[i], toTurns[i], toStep);
-            const Vector4 turn = blendRotations(fromTurn, toTurn, t);
+                relativeTo(toTurns[i], toPoints[i], toTurns[i + 1], toPoints[i + 1], toStep);
+            const Float4A turn = blendRotations(fromTurn, toTurn, t);
             points[i] = lerpPoint(fromStep, toStep, t);
-            turns[i] = turn.floats();
+            turns[i] = turn;
         } else if (i > current) {
             Float4A fromStep, toStep;
-            const Vector4 fromTurn = relativeTo(fromPoints[i - 1], fromTurns[i - 1], fromPoints[i],
-                                                fromTurns[i], fromStep);
+            const Vector4 fromTurn = relativeTo(fromTurns[i], fromPoints[i], fromTurns[i - 1],
+                                                fromPoints[i - 1], fromStep);
             const Vector4 toTurn =
-                relativeTo(toPoints[i - 1], toTurns[i - 1], toPoints[i], toTurns[i], toStep);
-            const Vector4 turn = blendRotations(fromTurn, toTurn, t);
+                relativeTo(toTurns[i], toPoints[i], toTurns[i - 1], toPoints[i - 1], toStep);
+            const Float4A turn = blendRotations(fromTurn, toTurn, t);
             points[i] = lerpPoint(fromStep, toStep, t);
-            turns[i] = turn.floats();
+            turns[i] = turn;
         } else {
             const Float4A turn = blendTurns(fromTurns[i], toTurns[i], t, turnKind);
             points[i] = lerpPoint(fromPoints[i], toPoints[i], t);

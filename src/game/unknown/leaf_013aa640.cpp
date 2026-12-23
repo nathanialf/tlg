@@ -13,7 +13,7 @@
 int FUN_013aa640(List00c71690<Name> *list, const Name &name) /* derived name */
 {
     Array01343a80<Name> &names = list->array;
-    int &cursor = list->unknown18;
+    int &cursor = list->next;
     if (unsigned(cursor) < names.size()) {
         int index = names.indexOf(name);
         if (index >= 0) {
