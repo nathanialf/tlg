@@ -1284,19 +1284,21 @@ int FUN_001aaaf0(Object001aaaf0 *self, const SurfaceParams001aebe0 *params) /* d
  * pitch times the bits per element) and z slices (a row times the height at
  * +0x1c), the bit sum shifted down by 3, and returns 0; returns 0x80d30000
  * without an output, as the format table's readers in leaf_001a72a0.cpp do.
- * The three terms are computed before they are summed, as FUN_001aac50's
- * (leaf_001aac50.cpp): the first sum comes after z's product. */
+ * The three offsets are computed before they are summed, as FUN_001aac50's
+ * (leaf_001aac50.cpp): slice, row, column in the copies in line (0x1af6fe,
+ * 0x1af709, 0x1af712), the row's bits 64 wide before the slice's product
+ * (0x1af6f6, 0x1aae9b). */
 int FUN_001aac10(const Object001aaaf0 *self, u64 *out, u32 x, u32 y, u32 z) /* derived name */
 {
     if (!out) {
         return 0x80d30000;
     }
-    u32 bits = self->bits;
-    u32 row = self->pitch * bits;
-    const u64 rowBits = (u64)y * row;
-    const u32 columnBits = x * bits;
-    const u64 sliceBits = (u64)(row * self->height1c) * z;
-    *out = (rowBits + columnBits + sliceBits) >> 3;
+    const u64 rowBits = self->pitch * self->bits;
+    const u64 sliceBits = self->pitch * self->bits * self->height1c;
+    const u64 sliceOffset = z * sliceBits;
+    const u64 rowOffset = y * rowBits;
+    const u64 columnOffset = x * self->bits;
+    *out = (columnOffset + rowOffset + sliceOffset) >> 3;
     return 0;
 }
 
@@ -1326,55 +1328,34 @@ int FUN_001ab020(u64 *out, u32 x, u32 y, u32 z, u32 fragment, u32 pitch, u32 sli
  * start or past the surface, a row past the row pitch or a slice past the
  * slice pitch; 0 for an empty box; 0x80d30001 for an element past the
  * surface's size. */
-// NONMATCHING: 8/198, 769 of 818 bytes (3 compiles): the base places every 0x80d30000 return out of line (`jb`
-// to its own block, the order box, destination, source, back, right, bottom) where this build falls into it, and
-// computes the element index in 32 bits with 64-bit row and slice counters (here the u64 counters give a 64-bit
-// index masked to 32); the source offset is a branch around its store in the base, a cmov here. Next: the index
-// as its own u32 counter beside u64 loop counters; the checks' block order. Round 1368B: the three terms cast to
-// u32 gave 746 bytes (away from the base; reverted). The base's index is one u32 recurrence (+1 per element, +the
-// row pitch per row, +the slice pitch per slice): a counter of its own, incremented, is the next lead.
-// Round 1372B: the linear offset is FUN_001ab020 inlined (x, y and z passed as u32): the index is now the base's
-// u32 recurrence and the source offset the base's conditional store after FUN_001a6f10(1). Left, in order: the
-// range checks' error edges (the base jumps out with `jb`; each error block holds only `mov eax, 0x80d30000;
-// jmp` to the exit, and the base places them after the extent check's error, not at the end, so this is the
-// edge's weight against its continuation, not the checks' nesting: InstCombine turns `>=` into `<` with the
-// successors swapped either way); the zero checks (the base compares right with left and fuses only the height's
-// and depth's subtractions, the width's sub coming after the extent checks; here the width's is fused); the
-// spills (the base keeps the element bytes in rbx and spills destination and source). Round 2082S: the counters
-// u32 (as the other copies here): IndVars widens them and the coordinates are 32-bit sums with no `and` of
-// 0xffffffff (the u64 counters' masks were hoisted by ConstantHoisting into `and rax, rcx`); 8/198, 748 bytes.
-// The zero checks: the base fuses the height's and depth's subtractions (`sub; je`) and compares the width's
-// (`cmp r10d, ebx`), the width's `sub` after the extents (FUN_001ad2b0 fuses all three): each subtraction in its
-// own block with its test, not one `||` block.
+// The checks are FUN_001abaf0's. The depth is written in the outer loop: its 64-bit form is made with the
+// subtraction (0x1aad64, 0x1aad67), the width's and the height's ahead of the loops (0x1aae0e, 0x1aae15).
 int FUN_001aace0(const Object001aaaf0 *surface, void *destination, const void *source,
                  const Box001aac80 *box, u32 rowPitch, u32 slicePitch) /* derived name */
 {
     if (!destination || !source || !box)
         return 0x80d30000;
     const u32 left = box->left;
-    const u32 right = box->right;
-    if (right < left)
-        return 0x80d30000;
     const u32 top = box->top;
-    const u32 bottom = box->bottom;
-    if (bottom < top)
-        return 0x80d30000;
     const u32 front = box->front;
+    const u32 right = box->right;
+    const u32 bottom = box->bottom;
     const u32 back = box->back;
-    if (back < front)
+    if (right < left || bottom < top || back < front)
         return 0x80d30000;
+    if (right == left || bottom == top || back == front)
+        return 0;
     const u32 width = right - left;
     const u32 height = bottom - top;
-    const u32 depth = back - front;
-    if (width == 0 || height == 0 || depth == 0)
-        return 0;
     if (right > surface->width || bottom > surface->height || back > surface->depth)
         return 0x80d30000;
     if (width > rowPitch || width * height > slicePitch)
         return 0x80d30000;
     const u64 bytes = surface->bits / 8;
-    u64 sourceOffset = 0;
-    for (u32 z = 0; z < depth; ++z) {
+    /* no first value: 0x1aae31 stores a register that was never set for it;
+     * FUN_001ab020 writes it for every element (its result is not read) */
+    u64 sourceOffset;
+    for (u32 z = 0; z < back - front; ++z) {
         for (u32 y = 0; y < height; ++y) {
             for (u32 x = 0; x < width; ++x) {
                 u64 offset;
@@ -1408,36 +1389,33 @@ int FUN_001aace0(const Object001aaaf0 *surface, void *destination, const void *s
     return 0;
 }
 
-// NONMATCHING: FUN_001aace0's twin (the copy out of the surface), the same residual
+/* derived names: FUN_001aace0's twin, the copy out of the surface. */
 int FUN_001ab100(const Object001aaaf0 *surface, void *destination, const void *source,
                  const Box001aac80 *box, u32 rowPitch, u32 slicePitch) /* derived name */
 {
     if (!destination || !source || !box)
         return 0x80d30000;
     const u32 left = box->left;
-    const u32 right = box->right;
-    if (right < left)
-        return 0x80d30000;
     const u32 top = box->top;
-    const u32 bottom = box->bottom;
-    if (bottom < top)
-        return 0x80d30000;
     const u32 front = box->front;
+    const u32 right = box->right;
+    const u32 bottom = box->bottom;
     const u32 back = box->back;
-    if (back < front)
+    if (right < left || bottom < top || back < front)
         return 0x80d30000;
+    if (right == left || bottom == top || back == front)
+        return 0;
     const u32 width = right - left;
     const u32 height = bottom - top;
-    const u32 depth = back - front;
-    if (width == 0 || height == 0 || depth == 0)
-        return 0;
     if (right > surface->width || bottom > surface->height || back > surface->depth)
         return 0x80d30000;
     if (width > rowPitch || width * height > slicePitch)
         return 0x80d30000;
     const u64 bytes = surface->bits / 8;
-    u64 sourceOffset = 0;
-    for (u32 z = 0; z < depth; ++z) {
+    /* no first value: 0x1ab251 stores a register that was never set for it;
+     * FUN_001ab020 writes it for every element (its result is not read) */
+    u64 sourceOffset;
+    for (u32 z = 0; z < back - front; ++z) {
         for (u32 y = 0; y < height; ++y) {
             for (u32 x = 0; x < width; ++x) {
                 u64 offset;
@@ -1983,33 +1961,24 @@ int FUN_001acc50(const Object001ac870 *object, u64 *bytes, u32 x, u32 y, u32 z,
 }
 
 /* derived names: the copies of FUN_001aace0 and FUN_001ab100 for the second
- * object's surface, fragment by fragment: the surface's bit offset from
- * FUN_001accb0 (its result not read), the linear buffer's with the
- * element's fragments; FUN_001ad2b0 copies into the surface, FUN_001ad690
- * out of it. */
-// NONMATCHING: 9/224, 887 of 890 bytes: FUN_001aace0's residual: the base jumps (`jb`) to each 0x80d30000 block
-// out of line where this build falls into the error blocks. Round 2082S: the zero tests written on the
-// subtractions (each in its own block, the later extents GVN's same values) fuse all three (`sub; je`), the base's.
-// All six fields read first and the checks as one negated `&&` gave the base's `jb` sense (but not its loads);
-// next: the checks' shape that keeps the reads per check and the branch sense (a box test helper inlined).
+ * object's surface, fragment by fragment: the surface's byte offset is
+ * FUN_001acc50 in line (0x1ad498 to 0x1ad4b8; its result not read), the
+ * linear buffer's takes the element's fragments; FUN_001ad2b0 copies into
+ * the surface, FUN_001ad690 out of it. */
 int FUN_001ad2b0(const Object001ac870 *surface, void *destination, const void *source,
                  const Box001aac80 *box, u32 rowPitch, u32 slicePitch) /* derived name */
 {
     if (!destination || !source || !box)
         return 0x80d30000;
     const u32 left = box->left;
-    const u32 right = box->right;
-    if (right < left)
-        return 0x80d30000;
     const u32 top = box->top;
-    const u32 bottom = box->bottom;
-    if (bottom < top)
-        return 0x80d30000;
     const u32 front = box->front;
+    const u32 right = box->right;
+    const u32 bottom = box->bottom;
     const u32 back = box->back;
-    if (back < front)
+    if (right < left || bottom < top || back < front)
         return 0x80d30000;
-    if (right - left == 0 || bottom - top == 0 || back - front == 0)
+    if (right == left || bottom == top || back == front)
         return 0;
     const u32 width = right - left;
     const u32 height = bottom - top;
@@ -2019,14 +1988,13 @@ int FUN_001ad2b0(const Object001ac870 *surface, void *destination, const void *s
     if (width > rowPitch || width * height > slicePitch)
         return 0x80d30000;
     const u64 bytes = surface->bits / 8;
-    u64 linear;
+    u64 linear; /* no first value: FUN_001ab020 writes it for every fragment */
     for (u32 z = 0; z < depth; ++z) {
         for (u32 y = 0; y < height; ++y) {
             for (u32 x = 0; x < width; ++x) {
                 for (u32 fragment = 0; fragment < surface->fragments; ++fragment) {
-                    u64 bits = 0;
-                    FUN_001accb0(surface, &bits, left + x, top + y, front + z, fragment);
-                    const u64 offset = bits / 8;
+                    u64 offset;
+                    FUN_001acc50(surface, &offset, left + x, top + y, front + z, fragment);
                     FUN_001ab020(&linear, x, y, z, fragment, rowPitch, slicePitch, surface->bits,
                                  surface->fragments);
                     if (offset + bytes > surface->size)
@@ -2058,25 +2026,21 @@ int FUN_001ad2b0(const Object001ac870 *surface, void *destination, const void *s
     return 0;
 }
 
-// NONMATCHING: FUN_001ad2b0's twin (the copy the other way), the same residual
+/* derived names: FUN_001ad2b0's twin, the copy out of the surface. */
 int FUN_001ad690(const Object001ac870 *surface, void *destination, const void *source,
                  const Box001aac80 *box, u32 rowPitch, u32 slicePitch) /* derived name */
 {
     if (!destination || !source || !box)
         return 0x80d30000;
     const u32 left = box->left;
-    const u32 right = box->right;
-    if (right < left)
-        return 0x80d30000;
     const u32 top = box->top;
-    const u32 bottom = box->bottom;
-    if (bottom < top)
-        return 0x80d30000;
     const u32 front = box->front;
+    const u32 right = box->right;
+    const u32 bottom = box->bottom;
     const u32 back = box->back;
-    if (back < front)
+    if (right < left || bottom < top || back < front)
         return 0x80d30000;
-    if (right - left == 0 || bottom - top == 0 || back - front == 0)
+    if (right == left || bottom == top || back == front)
         return 0;
     const u32 width = right - left;
     const u32 height = bottom - top;
@@ -2086,14 +2050,13 @@ int FUN_001ad690(const Object001ac870 *surface, void *destination, const void *s
     if (width > rowPitch || width * height > slicePitch)
         return 0x80d30000;
     const u64 bytes = surface->bits / 8;
-    u64 linear;
+    u64 linear; /* no first value: FUN_001ab020 writes it for every fragment */
     for (u32 z = 0; z < depth; ++z) {
         for (u32 y = 0; y < height; ++y) {
             for (u32 x = 0; x < width; ++x) {
                 for (u32 fragment = 0; fragment < surface->fragments; ++fragment) {
-                    u64 bits = 0;
-                    FUN_001accb0(surface, &bits, left + x, top + y, front + z, fragment);
-                    const u64 offset = bits / 8;
+                    u64 offset;
+                    FUN_001acc50(surface, &offset, left + x, top + y, front + z, fragment);
                     FUN_001ab020(&linear, x, y, z, fragment, rowPitch, slicePitch, surface->bits,
                                  surface->fragments);
                     if (offset + bytes > surface->size)
@@ -2249,10 +2212,6 @@ int FUN_001af110(void *destination, void *source, const SurfaceParams001aebe0 *p
  * 1 the first object (FUN_001aac10), 2 and 3 the second (FUN_001ab6b0), 4
  * to 15 the third (FUN_001acc50, with the fragment); another kind
  * 0x80d30000. The objects' set-ups' results are not read. */
-// NONMATCHING: 145/163, 654 bytes for 656: only case 1 is left, FUN_001aac10 in line (0x1af6f3 to 0x1af71b).
-// The base makes z's product, then y's, then x's there, and copies the row for the slice; the function by itself
-// makes y's before the slice (0x1aac2b, 0x1aac2f), as its text here does. The three terms defined z, y, x give
-// the order of this copy but lose FUN_001aac10 (60 bytes for 58). Next: the one text that gives both orders.
 int FUN_001af4a0(u64 *offset, const SurfaceParams001aebe0 *params, u32 x, u32 y, u32 z,
                  u32 fragment) /* derived name */
 {

@@ -29,16 +29,20 @@ struct Reach013df660 { /* derived name */
     Reach013df660()
         : target(0.0f, 0.0f, 0.0f, 0.0f), root(Vector4().floats(), VECTOR_W.floats()),
           end(Vector4().floats(), VECTOR_W.floats()), lengths(0.0f, 0.0f, 0.0f, 0.0f),
-          unknown60(0.0f, 0.0f, 0.0f, 0.0f), axis(Float4(VECTOR_Z)), skeleton(0)
+          unknown60(0.0f, 0.0f, 0.0f, 0.0f), axis(Float4A(VECTOR_Z)), skeleton(0)
     {
     }
 
-    Float4A target;                 /* +0x0 */
-    Frame016c1128 root;             /* +0x10 */
-    Frame016c1128 end;              /* +0x30 */
-    Float4A lengths;                /* +0x50: x and y the bones', z the distance reached */
-    Float4A unknown60;              /* +0x60 */
-    Float4A axis;                   /* +0x70 */
+    Float4A target;     /* +0x0 */
+    Frame016c1128 root; /* +0x10 */
+    Frame016c1128 end;  /* +0x30 */
+    Float4A lengths;    /* +0x50: x and y the bones', z the distance reached */
+    Float4A unknown60;  /* +0x60 */
+    /* +0x70: four floats held one level down, as a frame's rotation holds its own: where the solver
+     * is in line its call takes their address by an expression of its own, made behind the last
+     * joint (0xf6a99c, 0x1010e9a, 0x106339f), not the constructor's kept over the joints. An axis,
+     * not a rotation (FUN_00f53f00 scales its x, y and z); the class is the one of that shape here */
+    Quaternion axis;
     const Object013cd320 *skeleton; /* +0x80 */
     /* +0x90: empty for the middle point as it is solved (0x13df8fe) */
     std::function<Float4A(const Reach013df660 &, const Float4A &)> move;

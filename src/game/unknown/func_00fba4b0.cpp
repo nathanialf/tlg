@@ -326,7 +326,7 @@ void FUN_00fa5620(Object00fa5620 *self, Object016d4b58 *context,
         const Float4A &from = solved.root.unknown0;
         return Float4A(normal.x + from.x, normal.y + from.y, normal.z + from.z, from.w);
     };
-    reach.axis = oppositeZ();
+    reach.axis.xyzw = oppositeZ();
     reach.skeleton = self->model;
     Turns013df660 turns;
     turns.root = VECTOR_W.floats();

@@ -434,15 +434,19 @@ inline int solveLimb(Turns013df660 *turns, const Reach013df660 *reach) /* derive
     first = VECTOR_W.floats();
     Float4A second;
     second = VECTOR_W.floats();
-    if (!FUN_00f53f00(reach->lengths.x, reach->lengths.y, reach->lengths.z, reach->axis.unaligned(),
-                      first, second))
+    if (!FUN_00f53f00(reach->lengths.x, reach->lengths.y, reach->lengths.z,
+                      reach->axis.xyzw.unaligned(), first, second))
         return 0;
     Float4A middle(0.0f, 0.0f, 0.0f, 0.0f);
     /* where the middle is to lie: the root's place moved along its z axis, turned as the limb's
      * end is toward the target, then as the record's function says. A step of its own: its
      * vectors' slots are the rotation's and the second product's after it (-0x180 and -0x190
      * here, 0xf6ac80 and 0xf6ae6e, 0xf6ac6a and 0xf6afa6; -0xc0 and -0xd0 in FUN_013df660,
-     * 0x13df7fc and 0x13df9c6, 0x13df7f1 and 0x13dfae7), below `middle`, which it sets */
+     * 0x13df7fc and 0x13df9c6, 0x13df7f1 and 0x13dfae7), below `middle`, which it sets. Not a
+     * function of its own: its vectors would stand above `first`, where normalizeRotation()'s one
+     * does (-0x80 above -0x90, 0x13dfa65). Not a loop: the address of the root's rotation is made
+     * behind both directions (0xf6acc0), a loop makes it between them. No test guards it (0xf6ab2d
+     * to 0xf6add7 hold the record's skeleton and function alone) */
     {
         const Float4A toEnd = directionTo(reach->root.unknown0, reach->end.unknown0);
         const Float4 toTarget(directionTo(reach->root.unknown0, reach->target));
@@ -483,11 +487,6 @@ inline int solveLimb(Turns013df660 *turns, const Reach013df660 *reach) /* derive
     return 1;
 }
 
-// NONMATCHING: 644 of 654 aligned, 654 instructions, 3483 bytes for 3471, every slot and the frame
-// (0x248) the base's (round 2296D). 0xf6a99c to the end is the base's. Left, all of it order and
-// registers in front of that: the target's entries are loaded behind the two table words (the base
-// before them, 0xf6a4d5), the middle joint's index and the end's two copies in other registers
-// (0xf6a747 to 0xf6a783), and the axis's address made once more over the last joint (0xf6a99c)
 /* derived names: fades one of the model's four limbs in or out and, while it has a weight, bends
  * it so that its end reaches its target entry's point (+0x10): the fade's entries of the root and
  * the middle take the turns found, each entry's flag 1 and the fade's word at +0x6c set after it.
@@ -513,14 +512,15 @@ int Object016ca198::slot7(int limb, int isOn, float amount)
     if (weight() < 1e-5f)
         return 0;
     const int root = D_1523cb0[limb][0];
+    const int middle = D_1523cb0[limb][1];
     const int end = D_1523cb0[limb][2];
-    const Vector4 target(owner->target->entries[end].unknown10.unknown0);
+    const FadeTarget013d2490 *targets = owner->target;
+    const Vector4 target(targets->entries[end].unknown10.unknown0);
     const Frame016c1128 frame(joint(this, root).unknown50);
     debugDrawAxis(model, frame.unknown0, axisY(frame.unknown10.xyzw));
     Reach013df660 reach;
     reach.target = target.floats();
     reach.root = joint(this, root).unknown50;
-    const int middle = D_1523cb0[limb][1];
     reach.end = joint(this, end).unknown50;
     reach.lengths = limbLengths(this, target.floats(), end, root, middle);
     reach.skeleton = model;
