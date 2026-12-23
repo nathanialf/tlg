@@ -218,13 +218,6 @@ static inline bool isHeldReady(const Component0043c0c0 *soldier) /* derived name
     return !soldier->unknown360 || soldier->unknown360->parent;
 }
 
-/* from one limit to another by the square of a weight from 0 to 1: 4 to 22 here
- * (0xabfba4), 1 to 2 and 6 to 10 in FUN_00463a90 (0x4642e2, 0x464acb) */
-static inline float easeIn(float from, float to, float weight) /* derived name */
-{
-    return from + (to - from) * weight * weight;
-}
-
 static inline float distanceSquared(const Float4A &a, const Float4A &b) /* derived name */
 {
     const float x = a.x - b.x;

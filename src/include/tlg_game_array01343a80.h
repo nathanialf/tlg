@@ -218,9 +218,13 @@ class RefArray0134f620 : public Array01343a80<Ref00503fb0<Object016b9108>> /* de
 
     /* inline as written: its unit has it in line before the null reference's
      * path is taken apart (one insertion for both at 0xa10053; at its cost,
-     * 315, a member not marked is called, the threshold being 225) */
-    template <class U>
-    inline void insertOwned(unsigned index, const Ref00503fb0<U> &value) /* derived name */
+     * 315, a member not marked is called, the threshold being 225). The
+     * reference is one to the slot's own class, as insertAt()'s: its copy is
+     * raised in line, and the caller tests its reference again on the null
+     * path alone (0xa101d0 to 0xa101f7), as 0x8bfe3e and 0xb73770 do
+     * (tlg_game_node.h's raiseInLine()) */
+    inline void insertOwned(unsigned index,
+                            const Ref00503fb0<Object016b9108> &value) /* derived name */
     {
         const unsigned behind = count - index;
         if (!behind) {

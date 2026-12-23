@@ -650,6 +650,20 @@ static inline void reorderConstraints(Object00b46c90 *list)
         FUN_00b46d00(list, moved.at(i));
 }
 
+/* derived name: every constraint of the list given the time gone, beside
+ * movePushers() (0xa10413 to 0xa1045f). The array is read from the list
+ * itself (`[r13+0x10]` at 0xa10440, as `[rbx+0x10]` at 0xa0f66a): in
+ * FUN_00a092d0's own body, where the removal reads it too, the two reads
+ * share the array's address, which the base makes for the append only
+ * (0xa0fe18) */
+static inline void updateConstraints(Object00b46c90 *list)
+{
+    const unsigned size = list->components.size();
+    const float gone = D_5938c40->unknown19c;
+    for (unsigned i = 0; i < size; ++i)
+        FUN_00b7f890(list->components.at(i), gone);
+}
+
 /* derived name: the physics' extensions brought up to date before the step
  * (FUN_01334f20 hands the game's on): the messages to the physics first,
  * each to the handler of its name, then list by list under the list's lock:
@@ -937,9 +951,6 @@ void FUN_00a092d0(Object016b1bf0 *physics) /* derived name */
     }
     constraints->requests.clearOwned();
     constraints->requests.lock.unlock();
-    const unsigned held = constraints->components.size();
-    const float gone = D_5938c40->unknown19c;
-    for (unsigned i = 0; i < held; ++i)
-        FUN_00b7f890(constraints->components.at(i), gone);
+    updateConstraints(constraints);
     constraints->components.lock.unlock();
 }

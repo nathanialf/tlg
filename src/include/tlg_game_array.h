@@ -600,10 +600,14 @@ template <class T> class Array05943280 /* derived name */
      * widened, not from index + 1), the block read again after the
      * destruction and before the count (0xf70934, 0x617b84), and before the
      * index is widened where an element has no destructor (`mov rax, [r14];
-     * mov ecx, ebx` at 0xc1a53d; 0x134eb2b) */
+     * mov ecx, ebx` at 0xc1a53d; 0x134eb2b); where it has one, the index is
+     * widened for the destruction before the block is read (`mov r14d, r13d;
+     * mov r13, r15; mov rax, [r13+0x10]` at 0xa0f0a5, `mov rax, r13; mov
+     * r13d, r12d; mov rax, [rax+0x10]` at 0xa0f3b9) */
     void removeAt(unsigned index) /* derived name */
     {
-        (data + index)->~T();
+        if (!__has_trivial_destructor(T))
+            data[index].~T();
         memmove(data + index, data + index + 1, (count - index - 1) * unsigned(sizeof(T)));
         --count;
     }

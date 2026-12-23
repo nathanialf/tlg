@@ -43,13 +43,6 @@ static inline float distanceSquared(const Float4A &a, const Float4A &b) /* deriv
     return x * x + y * y + z * z;
 }
 
-/* from one limit to another by the square of a weight from 0 to 1: 1 to 2 (0x4642e2)
- * and 6 to 10 (0x464acb) here, 4 to 22 in FUN_00abfac0 (0xabfba4) */
-static inline float easeIn(float from, float to, float weight) /* derived name */
-{
-    return from + (to - from) * weight * weight;
-}
-
 /* the kind of the target while it was taken, else -1 */
 static inline int targetKind(const SoldierTargetInfo *info) /* derived name */
 {
@@ -67,9 +60,9 @@ static inline int rangeState(float distance, float height) /* derived name */
  * +0x48 is the condor, the condor's nearest point and its distance, whether the soldier may come
  * at it, the two limits it keeps between, and the state at +0x48 with its time; once it is not, the
  * part is made as new. One caller, FUN_004477a0 (0x447ecd). */
-// NONMATCHING: every instruction is the base's (884 of 884, 4186 bytes) but r14 and r15 change
-// places: `info` is in r15 in the base, in r14 here. The allocator gives `tail` the
-// register of the lighter of soldier and condor, and here soldier is 0.27 percent the heavier.
+// NONMATCHING: 884 instructions of 884, 4186 bytes, every register the base's but one pair:
+// 0x4642d9 is `or r14b, al` in the base, `or al, r14b` here (the last two terms of `steady`), and
+// the arm from 6 to 10 stands last in the base (0x464acb), before the switch's last arms here.
 void FUN_00463a90(Part016a9a38_388 *part, Component0043c0c0 *soldier,
                   float elapsed) /* derived name */
 {
@@ -167,19 +160,16 @@ void FUN_00463a90(Part016a9a38_388 *part, Component0043c0c0 *soldier,
                                             soldier->pos) <= 16.0f;
             if (part->unknown48 == 0 && !close) {
                 const float weight = own ? 1.0f : std::max(std::min(1.0f, along + 0.5f), 0.0f);
-                if (toCondor.y > 2.5f && engaged && !(info->recognitionFlags & 0x40)) {
-                    far = easeIn(1.0f, 2.0f, weight);
-                } else {
-                    bool steady = true;
-                    if (mode != 3 && soldier->state390) {
-                        steady = soldier->state390->unknown30 == 0;
-                        steady |= climbing;
-                    }
-                    if (steady)
-                        far = easeIn(1.0f, 2.0f, weight);
-                    else
-                        far = easeIn(6.0f, 10.0f, weight);
+                bool steady = true;
+                if (!(toCondor.y > 2.5f && engaged && !(info->recognitionFlags & 0x40)) &&
+                    soldier->state390 && mode != 3) {
+                    steady = soldier->state390->unknown30 == 0;
+                    steady |= climbing;
                 }
+                if (steady)
+                    far = easeIn(1.0f, 2.0f, weight);
+                else
+                    far = easeIn(6.0f, 10.0f, weight);
                 near = far * 0.5f;
             }
         }

@@ -165,8 +165,10 @@ class Object016ab1d8 : public Object016b85e0 /* derived name */
     void *unknown2a0; /* +0x2a0 */
     u32 BehaviorFlag; /* +0x2a8: registered; bit 0 tested (FUN_0051b980, 0x51bccb) */
     u32 DebugDraw;    /* +0x2ac: registered; bit 1 tested (0x51c688) */
-    Float4 BasePos;   /* +0x2b0: registered (a vector); 0 */
-    Float4 BaseDir;   /* +0x2c0: registered (a vector); (0, 0, 1, 0) */
+    /* +0x2b0: registered (a vector); 0. A point is copied to it with an
+     * aligned vector move (FUN_00516950, `vmovaps` at 0x516f5f) */
+    Float4A BasePos;
+    Float4A BaseDir; /* +0x2c0: registered (a vector); (0, 0, 1, 0) */
     /* +0x2d0 to +0x30f: copied from one path to another with aligned vector
      * moves (FUN_00ab7f20, `vmovaps` at 0xab81cc); FUN_003b0f80 and
      * FUN_00521d20 read the point as four plain floats, an unaligned move

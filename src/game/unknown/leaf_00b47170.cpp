@@ -15,7 +15,7 @@ void addConstraint(Object00b46c90 *list, Object016b6dc8 *constraint)
            list->components.at(index)->depth <= constraint->depth)
         ++index;
     if (index == list->components.size())
-        list->components.push(Ref00503fb0<Object016b6dc8>(constraint));
+        list->components.push(Ref00503fb0<Object016b9108>(constraint));
     else
-        list->components.insertOwned(index, Ref00503fb0<Object016b6dc8>(constraint));
+        list->components.insertOwned(index, Ref00503fb0<Object016b9108>(constraint));
 }

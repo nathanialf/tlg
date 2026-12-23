@@ -84,4 +84,11 @@ struct Part016a9a38_388 { /* derived name */
 
 static_assert(sizeof(Part016a9a38_388) == 0x60, "Part016a9a38_388");
 
+/* from one limit to another by the square of a weight from 0 to 1, for the part's limits: 1 to 2
+ * (0x4642e2) and 6 to 10 (0x464acb) in FUN_00463a90, 4 to 22 in FUN_00abfac0 (0xabfba4) */
+static inline float easeIn(float from, float to, float weight) /* derived name */
+{
+    return from + (to - from) * weight * weight;
+}
+
 #endif
