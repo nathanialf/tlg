@@ -1,10 +1,13 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_array01343a80.h"
 #include "tlg_game_block.h"
+#include "tlg_game_command003e4440.h"
+#include "tlg_game_debuggeometries057c9c60.h"
 #include "tlg_game_float2.h"
 #include "tlg_game_name.h"
 #include "tlg_game_object01388080.h"
 #include "tlg_game_object05945a38.h"
+#include "tlg_game_object016b85e0.h"
 #include "tlg_game_object016b9108.h"
 #include "tlg_game_object016c7020.h"
 #include "tlg_game_record002033c0.h"
@@ -108,9 +111,9 @@ inline void registerDebugGeometry() /* derived name */
  * (377 names of fields made in line, 126 calls of FUN_00c87e30, the last at
  * 0x1db843); it answers 1 (0x1db889). Its one argument goes to the manager.
  * Nothing calls it directly */
-// NONMATCHING: a draft from the head: 0x1bd010 to 0x1bda1e, 2,574 bytes of 125,078; 491 of the base's 507
-// instructions there aligned (registers masked, round 2350E). Left there: the frame's size, the argument kept in it
-// (0x1bd02b), what is spilled, and addresses the linker makes. Next: 0x1bda1e, an object of 0x18 bytes and 0x57c9b10
+// NONMATCHING: a draft from the head: 0x1bd010 to 0x1bdbb5, 2,981 bytes of 125,078; 579 of the base's 599
+// instructions there aligned (registers masked, round 2352E). Left there: the frame's size, the argument kept in it
+// (0x1bd02b), what is spilled, and addresses the linker makes. Next: 0x1bdbb5, FUN_00c63220(128) kept at 0x5827650
 int FUN_001bd010(void *argument) /* derived name */
 {
     /* read once for both words (0x1bd05a). They are untyped in its class:
@@ -135,5 +138,12 @@ int FUN_001bd010(void *argument) /* derived name */
         const float angle = i * (6.2831855f / 63.0f);
         circle[i] = Float2(sin(angle), cos(angle));
     }
+
+    /* the debug geometries: the count of those made starts at 4498
+     * (0x1bda23), then the list of them and the node they stand under */
+    D_57c9b10 = 4498;
+    D_57c9c60 = new DebugGeometries057c9c60;
+    D_57c9c80.set(D_5945a38->object(Name("_debug_geometry_world"), D_5939080));
+    FUN_00c55dd0(static_cast<Object016b85e0 *>(D_57c9c80.get()), D_5938c40->world.get(), 0);
     return 1;
 }

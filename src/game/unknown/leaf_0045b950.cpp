@@ -12,9 +12,13 @@ extern const Name D_57d5490; /* derived name: the record's name looked for */
  * record under the key at 0x57d52a0 carries the name at 0x57d5490, or null */
 // NONMATCHING: the way out (97 of 100 with jointIndex inlined, 378 bytes of 383): the base keeps
 // the exit's number after the lock is given back (`cmp r15d, 2; jne; xor r15d, r15d` then
-// `test r15d, r15d; cmovne rax, rbx`: the number of an enclosing scope's exit, 0 or the loop's),
-// where this build returns the child on the loop's number alone (`cmp r15d, 2; jne; xor ebx, ebx;
-// mov rax, rbx`) and so counts in r15 and keeps the key's address in r14
+// `test r15d, r15d; cmovne rax, rbx`): the first number (1 the return, 2 the loop's end) is a phi of constants here when
+// the unit's last Value Propagation runs, which then folds the second one (0 or the first) away. A
+// third number that lives until the link would keep it (inferred). Measured (round 2312S, a diagnostic and no text of
+// the developers'): a local in the loop's body whose destructor is a call at the unit's stage and
+// empty at the link, left by `continue`, keeps the second number here too (and
+// makes FUN_0045f4e0 equal); the child then becomes a select ahead of the return (`cmove r15, rbx`),
+// which the base does not have. What that local was is not known: the base shows no trace of it.
 Object016b85e0 *FUN_0045b950(const Component0045b950 *component) /* derived name */
 {
     if (component->skeleton.model) {

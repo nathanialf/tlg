@@ -96,23 +96,14 @@ Object016b9108 *FUN_00991bf0(void *, const Name &name)
 
 Object016cdd18::Object016cdd18(const Name &name) : Object016b9108(name), unknown80(0) {}
 
-/* derived names: tlg_game_float4_operators.h's three over the aligned vector, the operands by value: the start is read
- * ahead of the other settings, which gives the order of the six sums in FUN_0112ac60 (0x112b9de to 0x112ba57).
- * INFERRED: lerp() below is their one user. Not explained: FUN_0112bcd0, a draft, reads the other settings' lane first
- * (0x112bfed ahead of 0x112bff2). */
-static inline Float4A operator-(Float4A a, Float4A b)
+/* derived name: a direction moved toward another by a weight, lane by lane, w the start's: each lane is worked out whole
+ * ahead of the next (0x112b030 to 0x112b056, 0x9f41d4 to 0x9f4252), the end's lane read ahead of the start's
+ * (0x112bfed to 0x112c006), where the floats behind the two directions have the start's first (0x112c094 to 0x112c0e0).
+ * INFERRED: Object016cdd18::Param::lerp() below is its one user, for both directions. */
+static inline Float4A lerpDirection(const Float4A &from, const Float4A &to, float weight)
 {
-    return Float4A(a.x - b.x, a.y - b.y, a.z - b.z, a.w);
-}
-
-static inline Float4A operator+(Float4A a, Float4A b)
-{
-    return Float4A(a.x + b.x, a.y + b.y, a.z + b.z, a.w);
-}
-
-static inline Float4A operator*(Float4A a, float scale)
-{
-    return Float4A(a.x * scale, a.y * scale, a.z * scale, a.w);
+    return Float4A((to.x - from.x) * weight + from.x, (to.y - from.y) * weight + from.y,
+                   (to.z - from.z) * weight + from.z, from.w);
 }
 
 /* derived name: a pivot's settings a weight of the way to another's: a value of its own, made with the defaults.
@@ -124,8 +115,8 @@ static inline Float4A operator*(Float4A a, float scale)
 Object016cdd18::Param Object016cdd18::Param::lerp(const Param &to, float weight) const
 {
     Param result;
-    result.choice = choice + (to.choice - choice) * weight;
-    result.tip = tip + (to.tip - tip) * weight;
+    result.choice = lerpDirection(choice, to.choice, weight);
+    result.tip = lerpDirection(tip, to.tip, weight);
     result.bank = lerp013d43c0(bank, to.bank, weight);
     result.yaw = lerp013d43c0(yaw, to.yaw, weight);
     result.ofs = lerp013d43c0(ofs, to.ofs, weight);

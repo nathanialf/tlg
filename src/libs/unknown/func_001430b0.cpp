@@ -10,8 +10,10 @@
  * (none after the free at 0x14334d), which the 32-byte array of the loop's
  * own scope would keep (no marker, clang 3.3 CGDecl.cpp:792-805). derived
  * name. */
-static void rebuildTree(BroadPhaseTree00142a40 *tree, hknpBody *bodies) /* derived name */
+static void rebuildLayer(BroadPhaseLayers00142a40 *layers, u8 layer,
+                         hknpBody *bodies) /* derived name */
 {
+    BroadPhaseTree00142a40 *const tree = layers->trees[layer];
     LocalArray<int> leaves(tree->numLeaves);
     FUN_00198830(tree->root, tree, leaves);
     LocalArray<u32> bodyIndices(leaves.getSize() * tree->maxLeafEntries);
@@ -25,14 +27,11 @@ static void rebuildTree(BroadPhaseTree00142a40 *tree, hknpBody *bodies) /* deriv
     tree->FUN_0013b940(bodies, bodyIndices.data, numBodies);
 }
 
-// NONMATCHING: 187 of 189, the size equal (725 bytes): list-ilp's place of a null
-// data (the phi's constant, `xor r12d, r12d` at 0x143131) after the store of the initial
-// capacity (0x14312e), where ours schedules it before; nothing else differs. Round 105A.
 void BroadPhaseLayers00142a40::FUN_001430b0(hknpBody *bodies)
 {
     for (u8 layer = 0; layer < numLayers; layer++) {
         if (!flag50[layer]) {
-            rebuildTree(trees[layer], bodies);
+            rebuildLayer(this, layer, bodies);
         }
     }
 }

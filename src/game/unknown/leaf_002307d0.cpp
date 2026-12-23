@@ -14,33 +14,30 @@ extern const Type00503fb0 *D_57d49c0; /* derived name: SimpleAi2Ext's type (leaf
  * them cleared */
 void FUN_002307d0(Object016a7978 *self) /* derived name */
 {
-    if (self->heldf0.get()) {
-        if (Object016b85e0 *light = FUN_00c57870(self->heldf0.get(), D_593a6c0, 0)) {
+    if (self->emblemEffect.get()) {
+        if (Object016b85e0 *light = FUN_00c57870(self->emblemEffect.get(), D_593a6c0, 0)) {
             static_cast<Object00ace100 *>(light)->switchOn(0);
             if (Object016b85e0 *inner = FUN_00c57870(light, D_593a6c0, 0))
                 static_cast<Object00ace100 *>(inner)->switchOn(0);
         }
-        self->unknownf8 = 0;
+        self->isEnableEmblemEffect = 0;
     }
-    if (GameObjectExt *component = self->held108.get())
+    if (GameObjectExt *component = self->pulseHitGameObj.get())
         component->flags5c |= 1;
-    self->unknown110 = 0;
+    self->isEnablePulseHitGameObj = 0;
     FUN_00230b40(self);
-    if (self->name28.index)
-        FUN_00230ed0(self, findNamed<Object002359b0>(self->name28, D_57d49c0));
-    self->name24 = Name();
-    self->name28 = Name();
-    self->name2c = Name();
-    self->unknown30 = 0;
-    self->unknown34 = -1;
-    self->unknown38 = 0;
-    self->unknown3c = 0;
-    self->unknown520 = 0;
-    self->held530.clear();
-    self->unknown554 = 0;
-    self->unknown70 = -1;
-    self->heldd8.clear();
-    self->unknownc0 = 0;
-    self->unknown74 = -1;
-    self->unknowne0 = 0;
+    if (self->srcAi2ExtName.index)
+        FUN_00230ed0(self, findNamed<Object002359b0>(self->srcAi2ExtName, D_57d49c0));
+    self->srcBoneName = Name();
+    self->srcAi2ExtName = Name();
+    self->targetEntName = Name();
+    self->isStartEffect = 0;
+    self->sleepEffectElapsedTime = -1.0f;
+    self->isAimComplete = 0;
+    self->aimCompleteRatio = 0.0f;
+    self->forceFieldElapsedTime = 0.0f;
+    self->forceFieldSetIdx = 0;
+    self->srcElectricityLocatorExt.clear();
+    self->elctShakeElapsedTime = 0.0f;
+    self->query40.reset();
 }

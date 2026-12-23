@@ -390,3 +390,15 @@ The track's two bytes stay two u8 members; no array is needed. So the one site n
 **What is not excluded.** A macro holding the body's text: no byte tells it from an inline function taken at every site. A cheaper body of plain floats: the nearest found costs 335 against 325 (tree c, not re-measured on this text). That the mark stood on every helper of those headers: no other helper is over the limit, so it would show on slerp() alone.
 
 **Trigger to revisit.** A site in the base where a function with slerp()'s body is called from a unit whose text gives it the inline template; or a body under the limit that reads the lanes as the base does.
+
+## D169. An empty Name member is written `Name::intern("")` where the constructor's stores are counted and show it (2026-12-23)
+
+**Question.** Several registered classes' constructors came out shorter than the base by exactly the stores of their Name members when those members were left to their default. May the member's initialiser be written as the interning call on an empty string?
+
+**Evidence.** `Object016a8650`'s constructor (src/game/unknown/leaf_0032ed50.cpp, row `_ZN14Object016a8650C1ERK4Name`): with its two Name members initialised by `Name::intern("")` the function is equal in the whole module (the gate of commit 93917e10b). `Object016a7978`'s constructor (FUN_0022f260, a draft): the base's run of parameter stores opens a 16-store window at +0x5e8 (0x22f425) and the next at +0x628 (0x22f49f), so sixteen counted stores stand ahead of it; the text without the three names gave twelve (round 2196B), and the three names at +0x24, +0x28, +0x2c with the int at +0x30 are the missing four (round 2378B: no difference left at those cuts). A third constructor written the same way (`Object016a8830`) was refused by the gate for another cause (its header edit changed what the module inlines) and is not evidence either way.
+
+**Decision.** Where a constructor is short of the base by exactly its Name members' stores, and the base's stores are counted and cited in the comment, the member is initialised with `Name::intern("")`. A developer who wants a name to start as the empty name writes that call; it emits the store the base has. It is not a general spelling: a Name member whose store the base does not show keeps its default.
+
+**What is not excluded.** A named constant for the empty name (a static `Name` or a getter) that the link folds to the same store: no byte found tells it from the call. If one is found in the base (a data object holding the empty name's index read by many units), the members take it.
+
+**Trigger to revisit.** A constructor where the count fits but the store's place or its value differs from what the call gives; or the constant above.

@@ -82,9 +82,11 @@ inline void Object016cefb0::keepSource(const Object05832ea8 *source)
  * added to the object at +0x48's and handed to the one at +0x40; then, as
  * the object at +0x58's state and target say, the target's values kept and
  * slot 17 of the object at +0x48 called; returns 1 */
-// NONMATCHING: 85 of 89, 383 bytes for 383, with func_00503fb0.cpp and leaf_0139e0d0.cpp: only the state 3 arm is left: the base
-// holds the object at +0x48 in rcx (0x1393853) and reads the one at +0x40 into rax before the +0x330 test (0x139397a), here
-// after it, both in rax; the +0x40 object in a local before the test lays the two arms out otherwise (371 bytes)
+// NONMATCHING: 85 of 89, 383 bytes for 383, with func_00503fb0.cpp and leaf_0139e0d0.cpp: only the
+// state 3 arm is left: the base reads the object at +0x40 (0x139397a) before the +0x330 test, so the
+// one at +0x48 is still held, in rcx (0x1393853); here the read comes after the test, both in rax.
+// The +0x40 object in a local before the test gives 371 bytes. Read, not compiled: the local's scope
+// then ends in a block of two ways in, where InstCombine merges the two arms' stores into one.
 int Object016cefb0::FUN_01393820()
 {
     int flags = unknown48->unknown348;

@@ -162,11 +162,29 @@ class RefArray0134f620 : public Array01343a80<Ref00503fb0<Object016b9108>> /* de
 {
   public:
     void clear();
+
     /* the shared array's clear(size) as the layer's own: held in line by
      * FUN_002ae3c0, whose array of entities is made room for ten (0x2ae92f
      * to 0x2aea55: `mov dword [r14+0x310], 0; cmp dword [r14+0x314], 0xa;
-     * je` after the releases) */
-    void clear(unsigned size);
+     * je` after the releases), and by FUN_0022f260 for its emitters' and its
+     * bullets' (0x22f5d9, 0x22f710). Declared inline as the shared array's
+     * clear() is (tlg_game_array.h): the entities' has two users (0x2ae92f,
+     * 0x22f710), both hold it in line and no copy of it is left in the
+     * executable, where without the hint both call it */
+    inline void clear(unsigned size)
+    {
+        for (unsigned i = 0; i < count; ++i)
+            data[i].~Ref00503fb0();
+        count = 0;
+        if (capacity != size) {
+            capacity = size;
+            const unsigned bytes = size * sizeof(Ref00503fb0<Object016b9108>);
+            Owner05943280 *first = D_5943280[allocator].get();
+            data = static_cast<Ref00503fb0<Object016b9108> *>(
+                reallocateBlock(data, bytes, alignof(Ref00503fb0<Object016b9108>), first));
+        }
+    }
+
     void setSize(unsigned size); /* derived name */
     template <class U> void push(const Ref00503fb0<U> &value);
     void removeUnordered(unsigned index); /* derived name */
@@ -330,20 +348,6 @@ template <class T> void RefArray0134f620<T>::pushOwned(const Ref00503fb0<Object0
     if (count > capacity)
         growOwned(count);
     new (&data[index]) Ref00503fb0<Object016b9108>(value);
-}
-
-template <class T> void RefArray0134f620<T>::clear(unsigned size)
-{
-    for (unsigned i = 0; i < count; ++i)
-        data[i].~Ref00503fb0();
-    count = 0;
-    if (capacity != size) {
-        capacity = size;
-        const unsigned bytes = size * sizeof(Ref00503fb0<Object016b9108>);
-        Owner05943280 *first = D_5943280[allocator].get();
-        data = static_cast<Ref00503fb0<Object016b9108> *>(
-            reallocateBlock(data, bytes, alignof(Ref00503fb0<Object016b9108>), first));
-    }
 }
 
 template <class T> void RefArray0134f620<T>::release()

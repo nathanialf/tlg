@@ -19,6 +19,8 @@ extern Type00503fb0 *D_5822428;
 /* derived name: "AddPivot": the pivot the last argument holds is looked up by its name in the five lists of the set in
  * use (the one at +0x2e0, else the one at +0x2d0), and a new pivot put between it and the one behind it (the one ahead
  * for a list's last), half way between the two; -1 for a failure.
+ * The lists are gone through until one has the pivot: the ways out of a list without it meet the found one's in one test
+ * of the neighbour, asked ahead of the count (0x112af50, 0x112af60 and 0x112b2df to 0x112b2f0, then 0x112b2fc).
  * INFERRED as a function of its own: its reader (-0x50), its object (-0x88) and its reference (-0x98)
  * share their slots with "CheckPivotSet"'s, and its failures meet ahead of the test of -1 (0x112ae78, 0x112bc24). The
  * object has no local of its own: its settings are read behind the new pivot's making, where the link, which knows that
@@ -36,10 +38,11 @@ inline int Command016c1640::addPivot(lua_State *state)
     reader.index = -1;
     FUN_00c8c290(&reader, &object);
     if (object) {
-        for (unsigned i = 0; i < 5; ++i) {
+        unsigned i = 0;
+        Object016cdd18 *beside = 0;
+        while (!beside && i < 5) {
             Object016cde08 *set = gaze->ref2e0.get() ? gaze->ref2e0.get() : gaze->ref2d0.get();
             RefArray0134f620<Object016cdd18> &list = set->references28[i];
-            Object016cdd18 *beside = 0;
             for (unsigned j = 0; j < list.size(); ++j) {
                 if (list.at(j)->name == object->name) {
                     unsigned place = j;
@@ -58,8 +61,7 @@ inline int Command016c1640::addPivot(lua_State *state)
                     break;
                 }
             }
-            if (beside)
-                break;
+            ++i;
         }
     }
     return result;
@@ -136,9 +138,10 @@ inline int Command016c1640::checkPivotSet(lua_State *state)
  * A member for the owner it reads: the class's destructor, right ahead of it (0x112a9b0), gives the script's name
  * "BirdHead_Command" back. The arguments are counted ahead of the test of the command, as FUN_00618dc0's (row) are: the
  * command, null where there is no instance, is tested again after its null has been kept (0x112ace6 to 0x112acf7). */
-// NONMATCHING: 4,189 bytes of 4,208 beside the text of FUN_00c8c290, 907 of 943 instructions aligned, the frame's slots the base's. The head, "DeletePivot", the
-// search, the making and the insertion in "AddPivot" stand; open: the order of the interpolation's arithmetic in "AddPivot"
-// (0x112afc5 to 0x112b126) and the interpolation in "CheckPivotSet" (0x112b96d to 0x112bad5).
+// NONMATCHING: 4,205 bytes of 4,208, 926 of 943 instructions aligned, ten of the others the thread-local reads the linker
+// relaxes. The head, "AddPivot" and "DeletePivot" are the base's to the register. Open: "CheckPivotSet", where no
+// instruction is missing or added: its registers from 0x112b760 (0xdeadc0de r12 for r15, the count's address and the new
+// pivot r14 for r12, both j r15 for r14) and the interpolation's (from 0x112b988), with the places of five loads.
 int Command016c1640::FUN_0112ac60(lua_State *state)
 {
     int result = -1; /* the values a command has pushed, -1 for a failure */

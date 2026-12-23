@@ -29,5 +29,5 @@ void FUN_00456f30(Holder00456f30 *holder) /* derived name */
     if (!found)
         return;
     Ref00503fb0<Object01343880> component(found);
-    static_cast<WindSendExt *>(component.get())->showDebug |= 0x800;
+    static_cast<WindSendExt *>(component.get())->Flags |= WindSendExt::Disabled;
 }

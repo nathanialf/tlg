@@ -28,7 +28,7 @@ void FUN_002359b0(Object016a7978 *owner, Object002359b0 *object, const Value0134
         target->held90.get()->color = color;
         target->held90.get()->colorShiftTime = Float2(x, y);
         target->tailLightType = 2;
-        owner->unknown52c = 1;
+        owner->isEnableTailLight = 1;
     }
 }
 
@@ -47,6 +47,6 @@ void FUN_00230ed0(Object016a7978 *owner, Object002359b0 *object) /* derived name
         return;
     if (target) {
         target->tailLightType = 0;
-        owner->unknown52c = 0;
+        owner->isEnableTailLight = 0;
     }
 }
