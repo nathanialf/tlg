@@ -33,7 +33,8 @@ static inline void startSlot7(
  * the four ints: here when the list holds fewer than 20, else four fifths of it in
  * four jobs (FUN_00ce94d0) and the last fifth here, then a wait (a yield
  * between looks) until the four have counted themselves finished */
-// NONMATCHING: 213/236 single-unit (same size; the function's address is a GOT load hoisted to the block's
+// NONMATCHING: 862 bytes for 878, 226 of 232 aligned, with leaf_00d6b750.cpp in the mini, where the link drops the
+// unread -1 for FUN_00d6b750 four times (single-unit the function's address is a GOT load hoisted to the block's
 // top; leaf_00ce5af0.cpp's mini form): the ids' loads are the base's since round 1674E (volatile, tlg_game_job00d680b0.h); left, four times, the release's -1: the base keeps ecx, this build's post-RA critical anti-dependency breaker (CriticalAntiDepBreaker, the mov's anti edge on the store of rcx is the critical step) renames it to edx
 void FUN_00ce5e60(Argument00ce9460 *argument,
                   List00ce9460<Element00ce9460> *list) /* derived name */
@@ -45,7 +46,7 @@ void FUN_00ce5e60(Argument00ce9460 *argument,
         return;
     }
     const unsigned part = count / 5;
-    JobDescriptor00d680b0 descriptor(FUN_00ce94d0, 0);
+    JobDescriptor00d680b0 descriptor(FUN_00ce94d0);
     startSlot7(descriptor, argument, list, 0, part, &finished);
     startSlot7(descriptor, argument, list, part, 2 * part, &finished);
     startSlot7(descriptor, argument, list, 2 * part, 3 * part, &finished);

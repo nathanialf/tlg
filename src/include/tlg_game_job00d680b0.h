@@ -4,14 +4,19 @@
  *
  * A creator (0xcb3c00, 0x13a4b10 and 95 more call sites of FUN_00d680b0):
  *
- *     Job00d680b0 *job = FUN_00d680b0(JobDescriptor00d680b0(function, flags));
+ *     Job00d680b0 *job = FUN_00d680b0(JobDescriptor00d680b0(function));
  *     Task *task = new (job->space()) Task(arguments...); // a JobTask00d680b0
  *     job->attach(task);
  *     job->release();
  *
  * The descriptor is a stack temporary: the function and the flags stored,
  * the group and the word at +0x18 cleared in one 16-byte store, the word at
- * +0x20 left alone. The task is built in place at +0x30 of the job (its own
+ * +0x20 left alone. Four creators name the descriptor and set the last
+ * two after it is made: FUN_00227900 (0x227b45, 0x227b49; the 16-byte store
+ * at 0x227aed), FUN_013a3900 (0x13a49c0, 0x13a49c4; 0x13a493c),
+ * FUN_00d6c0a0 (0xd6c491, 0xd6c498) and FUN_01337360 (0x1337478,
+ * 0x133747c); in the last two only the group's half of the clear is left.
+ * The task is built in place at +0x30 of the job (its own
  * vptr store, its zero at +0x38, then its fields from +0x40); attach() puts
  * the group's two ids in the task's +0x38 (`mov esi, [rdx+0x20]; mov ecx,
  * [rdx+0x1c]; shl rcx, 0x20; or rcx, rsi`); release() drops the creator's
@@ -34,18 +39,20 @@
  * tlg_game_object016c81c0.h) is its parent, its waiter counted (0xd680f4). */
 struct JobDescriptor00d680b0 { /* derived name */
 
-    /* the group and the word at +0x18 cleared first (one 16-byte store
-     * before the function's and the flags' at 0xcb3c3a) */
-    JobDescriptor00d680b0(JobFunction00d680b0 function, u32 flags) : group(0), unknown18(0)
+    /* flags, group and the word at +0x18 cleared, then the function (26 sites
+     * with flags 0: 0x133745a to 0x133746d one, 0xcdfbac to 0xcdfbcd another).
+     * What a creator adds it sets after, in its own order: twelve set flags
+     * alone (0xcb3c3f the function, 0xcb3c43 the flags), FUN_010eab40 under a
+     * test (0x10ebc2c), and FUN_008f2900 sets the flags and then the function
+     * (0x8f2983, 0x8f298a), its descriptor made without one */
+    JobDescriptor00d680b0(JobFunction00d680b0 function = 0) : flags(0), group(0), unknown18(0)
     {
         this->function = function;
-        this->flags = flags;
     }
 
     /* a function given its own task class */
     template <class Task>
-    JobDescriptor00d680b0(void (*function)(Task *task), u32 flags)
-        : flags(flags), group(0), unknown18(0)
+    JobDescriptor00d680b0(void (*function)(Task *task)) : flags(0), group(0), unknown18(0)
     {
         this->function = reinterpret_cast<JobFunction00d680b0>(function);
     }
@@ -54,7 +61,7 @@ struct JobDescriptor00d680b0 { /* derived name */
     u32 flags;                    /* +0x8 */
     Element013bb300 *group;       /* +0x10: the group it belongs to */
     u64 unknown18;                /* +0x18 */
-    u32 unknown20;                /* +0x20: copied, not set by the creators seen */
+    u32 unknown20;                /* +0x20: 1 or -1 where a creator sets it */
 };
 
 /* the job hand-out (0xd680b0, not written: it takes the ring's lock with the

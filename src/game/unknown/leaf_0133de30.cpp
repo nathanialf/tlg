@@ -76,10 +76,11 @@ static inline void takeEntries(List0052d3e0 *list, int *remaining, volatile int 
  * (FUN_0052d3e0) and this thread taking entries from one shared count, then
  * a wait (a yield between looks) until all four have counted themselves
  * finished (the counts start at -1) */
-// NONMATCHING: 156/180 in a mini with leaf_0052d3e0.cpp and leaf_0052de90.cpp, same size (single-unit
+// NONMATCHING: 712 bytes for 728, 172 of 177 aligned, with leaf_00d6b750.cpp in the mini, where the link drops the
+// unread -1 for FUN_00d6b750 three times (without leaf_0052d3e0.cpp and leaf_0052de90.cpp
 // the function's address is a GOT load): the game pointer's load after the two -1 stores (the base
-// loads it first, its +0xb8 after them), and Job00d680b0::attach's ids three times
-// (leaf_00ce5af0.cpp's residual). One compile (round 1149S).
+// loads it first, its +0xb8 after them), and the release's -1 in edx three times
+// (leaf_00ce5af0.cpp's residual).
 void FUN_0133de30() /* derived name */
 {
     D_5938c40->world->lockRead();
@@ -89,7 +90,7 @@ void FUN_0133de30() /* derived name */
     int started = -1;
     List0052d3e0 *list = &D_5938c40->unknownb8->entries;
     int remaining = list->count;
-    JobDescriptor00d680b0 descriptor(FUN_0052d3e0, 0);
+    JobDescriptor00d680b0 descriptor(FUN_0052d3e0);
     startTaking(descriptor, list, &remaining, &finished, &started);
     startTaking(descriptor, list, &remaining, &finished, &started);
     startTaking(descriptor, list, &remaining, &finished, &started);

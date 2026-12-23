@@ -26,10 +26,9 @@ extern Object05938c40 *D_5938c40;
 /* derived name: for each object of the list whose +0x30 is set, a job
  * (flags 0) that runs FUN_00bedad0 on it with the value at +0x19c (the count
  * and the value read once, the list's block at each object) */
-// NONMATCHING: 68/78 single-unit, same size: the function's address formed
-// before the descriptor's stack addresses (in a mini with leaf_00bedad0.cpp
-// it is the base's, 72/78); left only Job00d680b0::attach's ids (the +0x1c
-// load first, the release's -1 then in edx: leaf_00ce5af0.cpp's residual)
+// NONMATCHING: 305 bytes for 321, 74 of 75 aligned, in a mini with leaf_00bedad0.cpp and leaf_00d6b750.cpp, where the
+// link drops the unread -1 for FUN_00d6b750. Left beside it: the release's -1 in edx, the base's ecx
+// (leaf_00ce5af0.cpp's residual)
 void FUN_013a4b10() /* derived name */
 {
     List013a4b10 *list = D_5938c40->unknownb8;
@@ -39,7 +38,7 @@ void FUN_013a4b10() /* derived name */
         Target00bedad0 *target = list->at(i);
         if (!target->unknown30)
             continue;
-        Job00d680b0 *job = FUN_00d680b0(JobDescriptor00d680b0(FUN_00bedad0, 0));
+        Job00d680b0 *job = FUN_00d680b0(JobDescriptor00d680b0(FUN_00bedad0));
         Object00bedb00 *task = new (job->space()) Object00bedb00(target, value);
         job->attach(task);
         job->release();

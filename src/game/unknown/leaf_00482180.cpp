@@ -46,7 +46,7 @@ void FUN_00911230(Objects057c9390 *owner, Navmesh *navmesh); /* derived name */
 /* derived name: a job of FUN_004a3870 made for an item and the step */
 static inline void post(Item00482180 *item, float step)
 {
-    Job00d680b0 *job = FUN_00d680b0(JobDescriptor00d680b0(FUN_004a3870, 0));
+    Job00d680b0 *job = FUN_00d680b0(JobDescriptor00d680b0(FUN_004a3870));
     Object016a9ef0 *task = new (job->space()) Object016a9ef0(item, step);
     job->attach(task);
     job->release();
@@ -56,7 +56,8 @@ static inline void post(Item00482180 *item, float step)
  * object's words and switches copied (cleared when there is none), a job
  * for each item and the first item's object given to the game record's
  * list, then one job with no item */
-// NONMATCHING: 740 bytes for 736, every block in the base's order; left: the release's -1 in edx for ecx (attach()'s two loads are the base's
+// NONMATCHING: 730 bytes for 736, 153 of 167 aligned, with leaf_00d6b750.cpp in the mini (the link drops the
+// unread -1 for FUN_00d6b750, twice), every block in the base's order; left: the release's -1 in edx for ecx (attach()'s two loads are the base's
 // since round 1674E: the ids are volatile, tlg_game_job00d680b0.h), and the
 // switch at +0x20a: the base sinks its store into the join (`xor eax, eax` on the empty path, `setne al`), so
 // the two paths met in a diamond when MergedLoadStoreMotion ran; here the lookup's failures reach the empty path

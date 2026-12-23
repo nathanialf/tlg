@@ -14,10 +14,9 @@ struct State008f2900 { /* derived name */
 /* derived name: slot 14: when the object at +0x40 has its grid (every
  * word tested nonzero) and slot 6's state is in mode 1, a job of
  * FUN_008f3ab0 (flags 0x21) puts the grid's largest value in +0xc4 */
-// NONMATCHING: 67/76 in a mini with leaf_008f3ab0.cpp and leaf_008f3b40.cpp (single-unit the function's
-// address is loaded first): the descriptor's stores, flags then the 16-byte zero against the base's zero then
-// flags (0x8f297e); attach()'s loads were +0x1c first before round 1674E (the ids are volatile now: the base's order); the release's -1 in edx against
-// ecx (0x8f29d5).
+// NONMATCHING: 289 bytes for 294, 74 of 75 aligned with leaf_00d6b750.cpp in the mini,
+// where the link drops the unread -1 for FUN_00d6b750
+// (0x8f29ff). Left beside it: the release's -1 in edx, the base's ecx (0x8f29d5; leaf_00ce5af0.cpp's residual)
 void Object016b06b0::slot14()
 {
     Object008f3ab0 *object = held40.get();
@@ -26,7 +25,9 @@ void Object016b06b0::slot14()
     const State008f2900 *state = static_cast<const State008f2900 *>(slot6());
     if (!state || state->mode != 1)
         return;
-    const JobDescriptor00d680b0 descriptor(FUN_008f3ab0, 0x21);
+    JobDescriptor00d680b0 descriptor;
+    descriptor.flags = 0x21;
+    descriptor.function = FUN_008f3ab0;
     object = held40.get();
     float *result = &maxSimHeight;
     Job00d680b0 *job = FUN_00d680b0(descriptor);

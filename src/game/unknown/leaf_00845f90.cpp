@@ -63,8 +63,8 @@ void FUN_008458e0(void *part); /* derived name; not traced */
  * objects handed the float at +0x194 of the object at 0x5938c40 by jobs of
  * FUN_00845f30, each over a range of at least 16 objects (the count at
  * +0xc8 over 16, plus one), the last over what is left */
-// NONMATCHING: 85/88 (tlg_game_job00d680b0.h's creator form; 82/88 before round 1674E made the group's ids
-// volatile on the maker's evidence, see the header). Left: the release's -1 in edx, the base's ecx (0x845867):
+// NONMATCHING: 346 bytes for 351, 83 of 85 aligned, with leaf_00d6b750.cpp in the mini, where the link drops the
+// unread -1 for FUN_00d6b750. Left beside it: the release's -1 in edx, the base's ecx (0x845867):
 // the post-RA anti-dependency breaker renames it here and not in the base, while the base DOES take the rename
 // of the reload above (0x84583d, `mov edx, [rbp-0x5c]`): with -break-anti-dependencies=none (a classifier) the
 // -1 is the base's and the reload is not. One function, both behaviours: the witness for the breaker's rule.
@@ -72,7 +72,7 @@ void FUN_00845780(Owner00845780 *self) /* derived name */
 {
     FUN_008458e0(self->unknown98);
     const float value = D_5938c40->unknown194;
-    const JobDescriptor00d680b0 descriptor(FUN_00845f30, 0);
+    const JobDescriptor00d680b0 descriptor(FUN_00845f30);
     const unsigned size = std::max(self->unknownc8 / 16 + 1, 16u);
     int first = 0;
     for (unsigned left = self->items.size(); left != 0;) {

@@ -31,8 +31,15 @@ template void Array05943280<Element01415ee0>::resize(unsigned);
 /* FUN_014161f0 */
 template void Array05943280<FrameEntry010fee00>::resize(unsigned);
 
-/* FUN_014162f0 */
-FrameSet010fee00::FrameSet010fee00()
+/* FUN_014162f0. Kept out of line (docs/DECISIONS.md D106), as this
+ * constructor's copy in func_00fda5c0.cpp is (FUN_013e72e0): the base calls
+ * it at both of its uses (0x10f3ba9 and 0x10f3be9, in Object016c15c0's
+ * constructor) and the eight files' copies at all of their 24, and no caller
+ * holds the body in line; without the mark this build puts it into both.
+ * Not excluded: the body costs 220 of the 225 the unit's inliner allows, so
+ * an original dearer by one instruction that the link removes would be
+ * called at every site as well */
+NOINLINE FrameSet010fee00::FrameSet010fee00()
 {
     frames.resize(4);
 }
@@ -55,6 +62,25 @@ void FUN_010fefc0(FramePoser013fccf0 *self) /* derived name */
 void Object016d5bc8::FUN_013e7660(const Frame016c1128 &frame)
 {
     frame60 = frame;
+}
+
+/* derived name: slot 3 of Object016d5bf0, its key function: the base holds
+ * one body for it and 18 other slots (FUN_014328e0, leaf_014328e0.cpp), so
+ * this definition is not a row; it makes the unit emit the class's vtable,
+ * which the link stage merges with the identical one of Track016d5bf0 */
+void Object016d5bf0::FUN_014328e0(FadeModel013d4610 *model, int value)
+{
+    this->model = model;
+    unknown9c = value;
+}
+
+/* derived name: slot 3 of Object016d5c40, its key function, as
+ * Object016d5bf0's above: the vtable emitted here, merged by the link stage
+ * with the identical one of Track016d5c40 */
+void Object016d5c40::FUN_014328e0(FadeModel013d4610 *model, int value)
+{
+    this->model = model;
+    unknown9c = value;
 }
 
 /* FUN_014195f0: FUN_013ef390's body (func_0101dcc0.cpp) with this file's VECTOR_W */
@@ -117,12 +143,6 @@ Object016d5c40::Object016d5c40()
  * array and the frame sets built in member order, then the flags, the Name
  * from a string and the pointers after it (Object016c1280's constructor,
  * func_0108cf60.cpp, with this class's members) */
-// NONMATCHING: draft (round 968C) from FUN_01078df0's model: 4176 bytes for
-// 3780 in a probe module (with leaf_00c1b7f0.cpp, leaf_0139e0d0.cpp), every
-// member and call the base's but the two FrameSet010fee00 constructors,
-// inlined here (Rig010f2e40, tlg_game_object016c15c0.h); then FUN_01078df0's
-// classes (the null arm of the owner lookup in the inlined resizes, store
-// widths) and the registers (r14 for r15 from 0x10f2f89).
 Object016c15c0::Object016c15c0(const Name &name) : Object00c1b7f0(name), unknown194(), unknown1c0(0)
 {
     unknown1c8 = false;

@@ -38,7 +38,8 @@ static inline void startMarked(
  * FUN_00cdcdd0 with the argument's value: here when the list holds fewer than 20, else four fifths of it in
  * four jobs (FUN_00ce93e0) and the last fifth here, then a wait (a yield
  * between looks) until the four have counted themselves finished */
-// NONMATCHING: 212/235 single-unit, 878 bytes for 878 (round 1715E, 1 compile): the short list's loop is
+// NONMATCHING: 862 bytes for 878, 226 of 232 aligned, with leaf_00d6b750.cpp in the mini, where the link drops the
+// unread -1 for FUN_00d6b750 four times: the short list's loop is
 // the base's now (the ahead index declared before the counter, as FUN_00ce93e0: `mov ebx, 8; lea eax,
 // [rbx-8]`); left FUN_00ce5af0's residual (leaf_00ce5af0.cpp): the release's -1 in ecx four times (the
 // anti-dependency breaker's rename) and, single-unit only, the function's address as a GOT load.
@@ -52,7 +53,7 @@ void FUN_00ce3e20(Argument00ce9460 *argument,
         return;
     }
     const unsigned part = count / 5;
-    JobDescriptor00d680b0 descriptor(FUN_00ce93e0, 0);
+    JobDescriptor00d680b0 descriptor(FUN_00ce93e0);
     startMarked(descriptor, argument, list, 0, part, &finished);
     startMarked(descriptor, argument, list, part, 2 * part, &finished);
     startMarked(descriptor, argument, list, 2 * part, 3 * part, &finished);

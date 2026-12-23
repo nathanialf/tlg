@@ -277,14 +277,18 @@ class Track016d5cb0 : public Object016d5cb0 /* derived name */
 
   private:
     u8 unknown224[0xc];
-    Vec4 unknown230;            /* +0x230: zero from the constructor */
-    Frame016c1128 frames240[6]; /* +0x240 */
-    Vec4 unknown300[4];         /* +0x300: zero from the constructor */
-    Float4 unknown340;          /* +0x340: 2, 45, 0.1, 1.5 */
-    Vector4 unknown350;         /* +0x350: a turn */
-    Vec4 unknown360;            /* +0x360: VECTOR_W from the constructor */
-    Vec4 unknown370;            /* +0x370: VECTOR_W from the constructor */
-    Float4 unknown380;          /* +0x380: 1, 1, 1, 0 */
+    Vec4 unknown230; /* +0x230: zero from the constructor */
+
+  public:
+    Frame016c1128 frames240[6]; /* +0x240: the second read by FUN_0112bcd0 (0x112ddc6) */
+
+  private:
+    Vec4 unknown300[4]; /* +0x300: zero from the constructor */
+    Float4 unknown340;  /* +0x340: 2, 45, 0.1, 1.5 */
+    Vector4 unknown350; /* +0x350: a turn */
+    Vec4 unknown360;    /* +0x360: VECTOR_W from the constructor */
+    Vec4 unknown370;    /* +0x370: VECTOR_W from the constructor */
+    Float4 unknown380;  /* +0x380: 1, 1, 1, 0 */
     u8 unknown390[0x4];
     int unknown394[3];          /* +0x394: zero from the constructor */
     int unknown3a0;             /* +0x3a0 */
@@ -408,6 +412,18 @@ struct Follow0112db81 {
     }
 };
 
+/* derived names: one joint on the way to the head, its frame in the space of the one ahead (0x112de69) */
+struct Joint0112de69 {    /* derived name */
+    Frame016c1128 *frame; /* +0x0 */
+    u8 unknown8[0x10];
+};
+
+/* derived name: the object that holds them, its class not traced */
+struct Object0112de61 { /* derived name */
+    u8 unknown0[0x28];
+    Joint0112de69 *joints; /* +0x28: seven are read (0x112df64) */
+};
+
 /* derived names: the member at +0x1ac0 of Object016c1640 (its last field read is the float at +0x1a80),
  * whose destructor FUN_0112a9b0 passes the name "BirdHead_Command" to
  * FUN_00c89a10, empties the owner's reference and then releases its
@@ -434,7 +450,7 @@ class Command016c1640 /* derived name */
     Object016c1640
         *owner;     /* +0x0: the instance that holds it (its registered Status at 0x112bd3d) */
     void *unknown8; /* +0x8: the owner's +0x40 (0x11195ec) */
-    u8 unknown10[0x8];
+    Object0112de61 *unknown10; /* +0x10 (0x112de61) */
     Object0112bd56 *unknown18; /* +0x18 */
     u8 unknown20[0x8];
     Object016cde08 *pivotSet; /* +0x28: the set in use (0x112bd86, 0x112be28) */
@@ -442,13 +458,18 @@ class Command016c1640 /* derived name */
     Float4A point4a0; /* +0x4a0: the neck support looks at it with 4 in its aiStatus (0x112c779) */
     u8 unknown4b0[0x210];
     Float4A point6c0; /* +0x6c0: less the next, the way moved (0x112cd92 to 0x112cde6) */
-    u8 unknown6d0[0xd08];
+    u8 unknown6d0[0x790];
+    Float4A pointe60; /* +0xe60: the head's place is drawn to it by the neck's ratio (0x112dfd6) */
+    Float4A rotatione70; /* +0xe70: handed to FUN_013439c0 behind the place's, undone (0x112e049) */
+    u8 unknowne80[0x558];
     /* +0x13d8 (0x112cbb9): INFERRED the condor: a counted reference at its +0x5d8 (0x112cc01) to an object with a
      * direction at +0x2c0 (0x112cced), the condor's registered "DetailPath" and that class's BaseDir */
     Object016a8430 *condor13d8;
     float timeStep; /* +0x13e0 (0x112bd13) */
     float rate;     /* +0x13e4: 1 / timeStep (0x112bd1f) */
-    u8 unknown13e8[0x78];
+    u8 unknown13e8[0x18];
+    Float4A point1400; /* +0x1400: the head's place, drawn to +0xe60 (0x112e012) */
+    u8 unknown1410[0x50];
     Frame016c1128 frame1460; /* +0x1460 (0x112d7da, 0x112d7eb) */
     u8 unknown1480[0x38];
     Array05943280<int> array14b8; /* +0x14b8: elements not traced */
@@ -553,8 +574,9 @@ class Object016c1640 : public Object00c1b7f0, public Object013cd320 /* derived n
   public:
     AtomicRef0045c470<Object016b9108> owner; /* +0x1b8: the owner, a counted reference */
 
+    int unknown1c0[7]; /* +0x1c0: cleared; the first is registered "DisableFlag" */
+
   private:
-    int unknown1c0[7]; /* +0x1c0: cleared */
     u8 unknown1dc[0x4];
     float tuning1e0[40]; /* +0x1e0: tuning values */
     int unknown280;      /* +0x280 */
@@ -580,10 +602,14 @@ class Object016c1640 : public Object00c1b7f0, public Object013cd320 /* derived n
     int lastStatus;                           /* +0x300: "LastStatus" */
 
   private:
-    float unknown304;  /* +0x304: 7 */
-    float unknown308;  /* +0x308: -14.5 */
-    float unknown30c;  /* +0x30c: 1 */
-    int unknown310[3]; /* +0x310: cleared */
+    float unknown304; /* +0x304: 7 */
+    float unknown308; /* +0x308: -14.5 */
+    float unknown30c; /* +0x30c: 1 */
+
+  public:
+    int unknown310[3]; /* +0x310: cleared; the first is registered "Dbg_Flag" */
+
+  private:
     Name name31c;      /* +0x31c */
     Name name320;      /* +0x320 */
     int unknown324[3]; /* +0x324: cleared */
@@ -598,14 +624,18 @@ class Object016c1640 : public Object00c1b7f0, public Object013cd320 /* derived n
     Float4A unknown360;   /* +0x360: VECTOR_W */
     void *unknown370;     /* +0x370 */
     Float4A points380[7]; /* +0x380: VECTOR_W each */
-    Float4 unknown3f0;    /* +0x3f0: 0, 10, 1, 1 */
-    int unknown400;       /* +0x400 */
-    float unknown404;     /* +0x404: 0.5 */
-    int unknown408;       /* +0x408: 1 */
-    float unknown40c;     /* +0x40c: 0.2 */
-    float unknown410;     /* +0x410: 2.5 */
-    Name name414; /* +0x414: released by the destructor; "condorA_gaze" from the constructor */
-    bool done418; /* +0x418: false from the constructor */
+
+  public:
+    Float4 unknown3f0; /* +0x3f0: 0, 10, 1, 1; its x is registered "Dbg_OwOutputRatio" */
+
+  private:
+    int unknown400;   /* +0x400 */
+    float unknown404; /* +0x404: 0.5 */
+    int unknown408;   /* +0x408: 1 */
+    float unknown40c; /* +0x40c: 0.2 */
+    float unknown410; /* +0x410: 2.5 */
+    Name name414;     /* +0x414: released by the destructor; "condorA_gaze" from the constructor */
+    bool done418;     /* +0x418: false from the constructor */
     u8 unknown419[0x3];
     int unknown41c; /* +0x41c: -1 from the constructor */
     int unknown420; /* +0x420: -1 from the constructor */
@@ -630,14 +660,22 @@ class Object016c1640 : public Object00c1b7f0, public Object013cd320 /* derived n
     Array01343a80<int> valuesf08; /* +0xf08 */
     Vec4 unknownf20;              /* +0xf20: cleared */
     Vec4 unknownf30;              /* +0xf30: VECTOR_W */
-    Track016d5cb0 trackf40;       /* +0xf40 */
-    Track016d5d38 track1370;      /* +0x1370 */
-    Track016d5d70 track1540;      /* +0x1540: destroyed by FUN_0141d720 */
-    Track016d5d70 track1670;      /* +0x1670: destroyed by FUN_0141d720 */
-    Track016d5dc0 track17a0;      /* +0x17a0: destroyed by FUN_0141d4f0 */
-    Track016d5dc0 track18d0;      /* +0x18d0: destroyed by FUN_0141d4f0 */
-    Rig0113d440 rig1a00;          /* +0x1a00 */
-    Rig0113d440 rig1a60;          /* +0x1a60 */
+
+  public:
+    Track016d5cb0 trackf40; /* +0xf40 */
+
+  private:
+    Track016d5d38 track1370; /* +0x1370 */
+    Track016d5d70 track1540; /* +0x1540: destroyed by FUN_0141d720 */
+    Track016d5d70 track1670; /* +0x1670: destroyed by FUN_0141d720 */
+    Track016d5dc0 track17a0; /* +0x17a0: destroyed by FUN_0141d4f0 */
+    Track016d5dc0 track18d0; /* +0x18d0: destroyed by FUN_0141d4f0 */
+
+  public:
+    Rig0113d440 rig1a00; /* +0x1a00 */
+
+  private:
+    Rig0113d440 rig1a60; /* +0x1a60 */
 
   public:
     /* +0x1ac0: destroyed by FUN_0112a9b0. Public as the references its commands read (+0x2d0, +0x2e0) are: its own

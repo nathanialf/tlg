@@ -189,6 +189,25 @@ void Object016d56e8::FUN_013e7660(const Frame016c1128 &frame)
     frame60 = frame;
 }
 
+/* derived name: slot 3 of Object016d5710, its key function: the base holds
+ * one body for it and 18 other slots (FUN_014328e0, leaf_014328e0.cpp), so
+ * this definition is not a row; it makes the unit emit the class's vtable,
+ * which the link stage merges with the identical one of Track016d5710 */
+void Object016d5710::FUN_014328e0(FadeModel013d4610 *model, int value)
+{
+    this->model = model;
+    unknown9c = value;
+}
+
+/* derived name: slot 3 of Object016d5760, its key function, as
+ * Object016d5710's above: the vtable emitted here, merged by the link stage
+ * with the identical one of Track016d5760 */
+void Object016d5760::FUN_014328e0(FadeModel013d4610 *model, int value)
+{
+    this->model = model;
+    unknown9c = value;
+}
+
 /* FUN_01400e60: FUN_013ef390's body (func_0101dcc0.cpp) with this file's VECTOR_W */
 Object016d56e8::Object016d56e8(unsigned count) : model(0), count(count)
 {

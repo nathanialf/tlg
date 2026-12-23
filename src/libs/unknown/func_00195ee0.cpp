@@ -36,14 +36,17 @@ static inline void getCentre2(const hkAabb16 &aabb, u32 (&centre2)[3])
     }
 }
 
-/* A box grown by a centre. derived name. */
+/* A box grown by a centre, which is narrowed here (the tree's step takes the
+ * low sixteen bits of a word for the compare, 0x13ebad). derived name. */
 static inline void includeCentre(hkAabb16 &aabb, const u32 (&centre2)[3])
 {
     for (int i = 0; i < 3; i++) {
-        aabb.min[i] = hkMath::min2(aabb.min[i], u16(centre2[i]));
+        const u16 centre = u16(centre2[i]);
+        aabb.max[i] = aabb.max[i] > centre ? aabb.max[i] : centre;
     }
     for (int i = 0; i < 3; i++) {
-        aabb.max[i] = hkMath::max2(aabb.max[i], u16(centre2[i]));
+        const u16 centre = u16(centre2[i]);
+        aabb.min[i] = aabb.min[i] < centre ? aabb.min[i] : centre;
     }
 }
 
@@ -51,12 +54,6 @@ static inline void includeCentre(hkAabb16 &aabb, const u32 (&centre2)[3])
  * room for twice as many leaves as the boxes fill at a quarter of the leaf
  * size, the root taken, the indices of the boxes and the box around their
  * centres made, the root's subtree built (0x196720) and refitted. */
-// NONMATCHING: 946 bytes of 980, 96 of 252 by match_check: the loop over the boxes. Its loads'
-// order and the box kept in six registers and stored after it are the base's; the base compares
-// each axis in 32 bits, both sides zero-extended from 16 (0x196471 to 0x1964b1, and 0x196a80 in
-// 0x196720), where includeCentre's min2 and max2 compare in 16. The other instructions pair with
-// the base's and differ in registers, which follow the loop's. The base names 0x196570 where this
-// text writes growTo (its place in the object), with the body in line.
 void BroadPhaseTree00142a40::FUN_00196190(const hkAabb16 *aabbs, const u32 *bodyIndices,
                                           int numAabbs)
 {
@@ -100,7 +97,7 @@ struct BuildJob00196720 /* derived name */
  * job made one leaf, its boxes copied into a new bucket with their bodies'
  * keys, the node's box their union, two empty boxes past the last and the
  * boxes sorted. The number of leaves made back. */
-// NONMATCHING: draft (round 96A), 3822 bytes as the base, 33 of 788 by quick_diff: the
+// NONMATCHING: draft (round 96A), 3822 bytes as the base, 10 of 809 by match_check: the
 // base's first pass enters the job loop with the index known (no empty test; the first job's
 // stores rbp-relative and the size not reloaded) and holds the centre and extent arrays and the
 // two leaf-job arrays 0x40 bytes deeper in a larger frame; the partition's order not yet walked.
@@ -470,10 +467,16 @@ static inline bool overlapsYZ(const hkAabb16 &box, const hkAabb16 &range)
     return (((rangeMax - boxMin) | (boxMax - rangeMin)) & 0x80008000) == 0;
 }
 
-// NONMATCHING: 93 of 104 equal: the base takes the maxima's low half (`vmovq r10`) in the
-// leaves' block, computed before the minima, and the minima's high half after the first skip;
-// this draft blends the two (`vmovsd`) and extracts both after the skip. The base's two skip
-// counters sit at -0x408 and -0x410 in a frame 16 bytes larger (here -0x404 and -0x408).
+/* The pairs a sweep had no room for: one word, written as one (0x198168,
+ * 0x198194), each in an eight-byte slot as an object of a class is given
+ * (-0x410, -0x408). */
+struct SkippedPairs00198030 /* derived name */
+{
+    int count; /* derived name */
+};
+
+// NONMATCHING: 429 bytes as the base: the base computes the larger minima (`vpmaxsw`, 0x19805f)
+// ahead of the smaller maxima, here after them, with the registers that follow.
 /* The overlapping pairs of two leaves' buckets (0x198030; the new pairs
  * between two trees, 0x197d79): within one bucket the sweep of its own
  * boxes; between two, each bucket's boxes inside the two leaves' common box
@@ -485,55 +488,57 @@ int FUN_00198030(const BroadPhaseTree00142a40::Bucket *bucketA,
                  const BroadPhaseTree00142a40::Node *leafA,
                  const BroadPhaseTree00142a40::Node *leafB, hkKeyPair *pairsOut, int maxNumPairs)
 {
-    if (leafA != leafB) {
-        /* The two leaves' common box: the larger minima, the smaller
-         * maxima, taken from the two vectors in one. */
-        const __m128i a = _mm_load_si128(reinterpret_cast<const __m128i *>(&leafA->aabb));
-        const __m128i b = _mm_load_si128(reinterpret_cast<const __m128i *>(&leafB->aabb));
-        hkAabb16 common;
-        _mm_store_si128(reinterpret_cast<__m128i *>(&common),
-                        _mm_castpd_si128(_mm_move_sd(_mm_castsi128_pd(_mm_min_epi16(a, b)),
-                                                     _mm_castsi128_pd(_mm_max_epi16(a, b)))));
-        hkAabb16 boxesA[31];
-        const hkAabb16 *boxA = bucketA->entries;
-        while (boxA->max[0] < bucketB->entries[0].min[0]) {
-            boxA++;
-        }
-        hkAabb16 *endA = boxesA;
-        while (boxA->min[0] <= common.max[0]) {
-            if (overlapsYZ(*boxA, common)) {
-                *endA++ = *boxA;
-            }
-            boxA++;
-        }
-        endA[0].min[0] = 0xffff;
-        endA[0].max[0] = 0;
-        endA[1].min[0] = 0xffff;
-        const int numBoxesA = int(endA - boxesA);
-
-        hkAabb16 boxesB[31];
-        const hkAabb16 *boxB = bucketB->entries;
-        while (boxB->max[0] < common.min[0]) {
-            boxB++;
-        }
-        hkAabb16 *endB = boxesB;
-        while (boxB->min[0] <= common.max[0]) {
-            if (overlapsYZ(*boxB, common)) {
-                *endB++ = *boxB;
-            }
-            boxB++;
-        }
-        endB[0].min[0] = 0xffff;
-        endB[1].min[0] = 0xffff;
-        const int numBoxesB = int(endB - boxesB);
-
-        int numPairsSkipped = 0;
-        return FUN_0019f310(boxesA, numBoxesA, boxesB, numBoxesB, pairsOut, maxNumPairs,
-                            numPairsSkipped);
+    if (leafA == leafB) {
+        SkippedPairs00198030 skipped;
+        skipped.count = 0;
+        return FUN_0019f550(bucketA->entries, bucketA->numEntries, pairsOut, maxNumPairs,
+                            skipped.count);
     }
-    int numPairsSkipped = 0;
-    return FUN_0019f550(bucketA->entries, bucketA->numEntries, pairsOut, maxNumPairs,
-                        numPairsSkipped);
+    /* The two leaves' common box: the smaller maxima stored whole, the
+     * larger minima over its low half (0x198067). */
+    const __m128i a = _mm_load_si128(reinterpret_cast<const __m128i *>(&leafA->aabb));
+    const __m128i b = _mm_load_si128(reinterpret_cast<const __m128i *>(&leafB->aabb));
+    const __m128i commonMin = _mm_max_epi16(a, b);
+    const __m128i commonMax = _mm_min_epi16(a, b);
+    hkAabb16 common;
+    _mm_store_si128(reinterpret_cast<__m128i *>(&common), commonMax);
+    _mm_storel_epi64(reinterpret_cast<__m128i *>(&common), commonMin);
+    hkAabb16 boxesA[31];
+    const hkAabb16 *boxA = bucketA->entries;
+    while (boxA->max[0] < bucketB->entries[0].min[0]) {
+        boxA++;
+    }
+    hkAabb16 *endA = boxesA;
+    while (boxA->min[0] <= common.max[0]) {
+        if (overlapsYZ(*boxA, common)) {
+            *endA++ = *boxA;
+        }
+        boxA++;
+    }
+    endA[0].min[0] = 0xffff;
+    endA[0].max[0] = 0;
+    endA[1].min[0] = 0xffff;
+    const int numBoxesA = int(endA - boxesA);
+
+    hkAabb16 boxesB[31];
+    const hkAabb16 *boxB = bucketB->entries;
+    while (boxB->max[0] < common.min[0]) {
+        boxB++;
+    }
+    hkAabb16 *endB = boxesB;
+    while (boxB->min[0] <= common.max[0]) {
+        if (overlapsYZ(*boxB, common)) {
+            *endB++ = *boxB;
+        }
+        boxB++;
+    }
+    endB[0].min[0] = 0xffff;
+    endB[1].min[0] = 0xffff;
+    const int numBoxesB = int(endB - boxesB);
+
+    SkippedPairs00198030 skipped;
+    skipped.count = 0;
+    return FUN_0019f310(boxesA, numBoxesA, boxesB, numBoxesB, pairsOut, maxNumPairs, skipped.count);
 }
 
 /* The squared distance from a node's box's centre (each axis's halves

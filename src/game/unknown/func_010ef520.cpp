@@ -42,8 +42,15 @@ template void Array05943280<Element0140d5c0>::resize(unsigned);
 /* FUN_0140d8d0 */
 template void Array05943280<FrameEntry010ef520>::resize(unsigned);
 
-/* FUN_0140d2b0 */
-FrameSet010ef520::FrameSet010ef520()
+/* FUN_0140d2b0. Kept out of line (docs/DECISIONS.md D106), as this
+ * constructor's copy in func_00fda5c0.cpp is (FUN_013e72e0): the base calls
+ * it at both of its uses (0x10da440 and 0x10da480, in Object016c1520's
+ * constructor) and the eight files' copies at all of their 24, and no caller
+ * holds the body in line; without the mark this build puts it into both.
+ * Not excluded: the body costs 220 of the 225 the unit's inliner allows, so
+ * an original dearer by one instruction that the link removes would be
+ * called at every site as well */
+NOINLINE FrameSet010ef520::FrameSet010ef520()
 {
     frames.resize(4);
 }
@@ -65,6 +72,25 @@ void FUN_010ef6e0(FramePoser013fccf0 *self) /* derived name */
 void Object016d5a48::FUN_013e7660(const Frame016c1128 &frame)
 {
     frame60 = frame;
+}
+
+/* derived name: slot 3 of Object016d5a70, its key function: the base holds
+ * one body for it and 18 other slots (FUN_014328e0, leaf_014328e0.cpp), so
+ * this definition is not a row; it makes the unit emit the class's vtable,
+ * which the link stage merges with the identical one of Track016d5a70 */
+void Object016d5a70::FUN_014328e0(FadeModel013d4610 *model, int value)
+{
+    this->model = model;
+    unknown9c = value;
+}
+
+/* derived name: slot 3 of Object016d5ac0, its key function, as
+ * Object016d5a70's above: the vtable emitted here, merged by the link stage
+ * with the identical one of Track016d5ac0 */
+void Object016d5ac0::FUN_014328e0(FadeModel013d4610 *model, int value)
+{
+    this->model = model;
+    unknown9c = value;
 }
 
 /* FUN_01411be0: FUN_013ef390's body (func_0101dcc0.cpp) with this file's VECTOR_W */
@@ -299,9 +325,15 @@ inline ChainBase016c1520::ChainBase016c1520(int count, int count2, Point016c1520
 }
 
 /* the fields at +0x5530 (inlined in FUN_010d9730) */
-inline Points5530016c1520::Points5530016c1520()
-    : unknown0(), unknown30(0), point40(VECTOR_W), point50(point40)
+inline Points5530016c1520::Points5530016c1520() : unknown30(0)
 {
+    /* the pointer is cleared ahead of the ints (0x10da396, 0x10da3a8), then
+     * VECTOR_W read once and stored to both points (0x10da3b8 to 0x10da3f2) */
+    for (int i = 0; i < 11; ++i)
+        unknown0[i] = 0;
+    const Float4 w(VECTOR_W);
+    point40 = w;
+    point50 = w;
 }
 
 /* an index cleared, then a frame and a vector */

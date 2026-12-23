@@ -130,6 +130,7 @@ class Track016d5a70 : public Object016d5a70 /* derived name */
         FUN_010ef6e0(reinterpret_cast<FramePoser013fccf0 *>(this));
         unknowne8 = 2;
         unknowne0 = 3;
+        unknowne4 = 0; /* one qword store with the count (0x10daf4f, 0x10dafa5) */
         recordsc8.resize(3);
     }
 
@@ -151,6 +152,7 @@ class Track016d5ac0 : public Object016d5ac0 /* derived name */
         FUN_010ef6e0(reinterpret_cast<FramePoser013fccf0 *>(this));
         unknowne8 = 2;
         unknowne0 = 3;
+        unknowne4 = 0; /* one qword store with the count (0x10db002, 0x10db058) */
         entries.resize(3);
     }
 
@@ -267,8 +269,9 @@ struct Pair5500016c1520 { /* derived name */
 
     Pair5500016c1520()
     {
-        array0.resize(5);
-        array18.resize(5);
+        /* the block given back through the owner its header names (resizeOwned): 0x10da2b9, 0x10da347 */
+        array0.resizeOwned(5);
+        array18.resizeOwned(5);
     }
 
     Array01343a80<u32> array0;  /* +0x0 */
@@ -307,7 +310,7 @@ struct Bone016c1520 { /* derived name */
 class Track016d5a10 : public Object016d5a10 /* derived name */
 {
   public:
-    Track016d5a10() : unknown128(), unknown138(0), unknown240()
+    Track016d5a10() : unknown128(), unknown138(0)
     {
         unknowna0 = 2;
         unknown9c = 0;
@@ -315,6 +318,9 @@ class Track016d5a10 : public Object016d5a10 /* derived name */
         bones[1].index = 2;
         bones[2].index = 4;
         bones[3].index = 6;
+        /* behind the indices (0x10da8b3, then 0x10da8bd and 0x10da8c5) */
+        for (int i = 0; i < 5; ++i)
+            unknown240[i] = 0;
     }
 
   private:
@@ -325,16 +331,18 @@ class Track016d5a10 : public Object016d5a10 /* derived name */
 };
 
 /* derived names: the member at +0x59a0 of Object016c1520: a class over
- * Part016d5a48 (FUN_010d9730 stores 0x16d5a58 a second time) with three
- * pointers cleared and a frame (Track016d5bc8's form,
+ * Part016d5a48 (FUN_010d9730 stores 0x16d5a58 a second time) with a
+ * pointer cleared and a frame (Track016d5bc8's form,
  * tlg_game_object016c15c0.h) */
 class Track016d5a48 : public Part016d5a48 /* derived name */
 {
   public:
-    Track016d5a48() : unknown198() {}
+    Track016d5a48() : unknown198(0) {}
 
   private:
-    void *unknown198[3];    /* +0x198: null from the constructor */
+    void *unknown198; /* +0x198: null from the constructor (0x10daed5); read at 0x10e63ce */
+    void *unknown1a0; /* +0x1a0: not set by the constructor; read at 0x10e6249 */
+    u8 unknown1a8[0x8];
     Frame016c1128 frame1b0; /* +0x1b0 */
 };
 

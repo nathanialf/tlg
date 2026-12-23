@@ -94,6 +94,13 @@ struct Element0140d5c0 { /* derived name */
 struct FrameEntry010ef520 : FrameEntry013fb310 { /* derived name */
 };
 
+/* derived name: func_010ef520.cpp's spring (tlg_game_frames013fb310.h): one
+ * element type per file, as FrameEntry010ef520: the array's resize is in
+ * line in the constructor and reads that file's own VECTOR_W (0x10dac57, the
+ * constant at 0x5ad2610). No spring type is registered. */
+struct Spring010ef520 : Spring01078df0 { /* derived name */
+};
+
 /* derived name: func_010ef520.cpp's frame set (tlg_game_frames013fb310.h);
  * its constructor FUN_0140d2b0 is defined there */
 struct FrameSet010ef520 : FrameSet013fa8d0 { /* derived name */
@@ -122,7 +129,10 @@ class Object016d5a70 : public Object016d5a48 /* derived name */
      * (func_010ef520.cpp): FUN_01459630's body */
     void FUN_0140de30(int side);
 
-    virtual void slot3(); /* derived name; not traced */
+    /* slot 3: the model kept at +0x8 and the int at +0x9c (FUN_014328e0,
+     * leaf_014328e0.cpp, holds the body); the key function, defined in
+     * func_010ef520.cpp with the constructor */
+    virtual void FUN_014328e0(FadeModel013d4610 *model, int value);
     virtual void slot4(); /* derived name; not traced */
     /* slot 5, FUN_014123d0 (func_010ef520.cpp): the frame between two about a pivot,
      * FUN_01401a00's body with unknown110[2] and unknown110[3] as its two factors */
@@ -175,7 +185,10 @@ class Object016d5ac0 : public Object016d5a48 /* derived name */
     /* FUN_014113d0 (func_010ef520.cpp; FUN_010ddf10 calls it twice): FUN_01400700's form */
     void FUN_014113d0();
 
-    virtual void slot3(); /* derived name; not traced */
+    /* slot 3: the model kept at +0x8 and the int at +0x9c (FUN_014328e0,
+     * leaf_014328e0.cpp, holds the body); the key function, defined in
+     * func_010ef520.cpp with the constructor */
+    virtual void FUN_014328e0(FadeModel013d4610 *model, int value);
     virtual void slot4(); /* derived name; not traced */
     virtual void slot5(); /* derived name; not traced */
     /* slot 6: the current entry's second frame turned toward the target,
@@ -195,9 +208,10 @@ class Object016d5ac0 : public Object016d5a48 /* derived name */
     virtual void slot11(); /* derived name; not traced */
 
   protected:
-    Frame016c1128 framea0;                     /* +0xa0 */
-    int unknownc0;                             /* +0xc0: 0 from the constructor */
-    int unknownc4;                             /* +0xc4: 0 from the constructor */
+    int unknown9c;         /* +0x9c: in the part's tail padding; set by slot 3 */
+    Frame016c1128 framea0; /* +0xa0 */
+    int unknownc0;         /* +0xc0: 0 from the constructor */
+    int unknownc4;         /* +0xc4: 0 from the constructor */
     Array01343a80<FrameEntry010ef520> entries; /* +0xc8: two (FUN_0140d8d0) */
     int unknowne0;                 /* +0xe0: 2 from the constructor (one qword store with +0xe4) */
     int unknowne4;                 /* +0xe4: 0 from the constructor; the current record */
@@ -224,12 +238,13 @@ class Object016d5a10 : public Object016d5a48 /* derived name */
     Object016d5a10()
         : Object016d5a48(7), unknown9c(0), unknowna0(0), scale(0.0f), unknowncc(1.0f), unknowne8(0)
     {
-        valuesd0.resize(7);
+        /* the block given back through the owner its header names (resizeOwned): 0x10da5e6, 0x10da6e2 */
+        valuesd0.resizeOwned(7);
         for (int i = 0; i < 7; ++i)
             valuesd0[i] = 0;
         current = 0;
         unknownc0 = 1;
-        links.resize(1);
+        links.resizeOwned(1);
         unknown110 = 3;
         shortest = 0.999f;
         longest = 0.9f;
@@ -280,12 +295,13 @@ class Part016d5a48 : public Object016d5a48 /* derived name */
      * constructor over this file's part (the same values) */
     Part016d5a48() : Object016d5a48(7), unknown9c(0), unknowna0(1.0f), unknowne0(0)
     {
-        valuesc8.resize(7);
-        valuese8.resize(7);
-        values100.resize(7);
+        /* the block given back through the owner its header names (resizeOwned): 0x10daa34, 0x10daac2, 0x10dab50, 0x10dabf2 */
+        valuesc8.resizeOwned(7);
+        valuese8.resizeOwned(7);
+        values100.resizeOwned(7);
         current = 1;
         unknownc4 = 0;
-        springs.resize(1);
+        springs.resizeOwned(1);
         unknown118[0] = 0.45f;
         unknown118[1] = 0.55f;
         unknown118[2] = 0.94f;
@@ -326,7 +342,7 @@ class Part016d5a48 : public Object016d5a48 /* derived name */
 
     int unknown9c;                         /* +0x9c: in the base's tail padding; 0 */
     float unknowna0;                       /* +0xa0: 1.0 from the constructor */
-    Array01343a80<Spring01078df0> springs; /* +0xa8: one */
+    Array01343a80<Spring010ef520> springs; /* +0xa8: one */
     int current;                           /* +0xc0: 1 from the constructor */
     int unknownc4;                         /* +0xc4: 0 from the constructor */
     Array01343a80<int> valuesc8;           /* +0xc8: seven, cleared */
@@ -419,6 +435,13 @@ struct Element01415ee0 { /* derived name */
 struct FrameEntry010fee00 : FrameEntry013fb310 { /* derived name */
 };
 
+/* derived name: func_010fee00.cpp's spring (tlg_game_frames013fb310.h): one
+ * element type per file, as FrameEntry010fee00: the array's resize is in
+ * line in the constructor and reads that file's own VECTOR_W (0x10f3717, the
+ * constant at 0x5ad29a0). No spring type is registered. */
+struct Spring010fee00 : Spring01078df0 { /* derived name */
+};
+
 /* derived name: func_010fee00.cpp's frame set (tlg_game_frames013fb310.h);
  * its constructor FUN_014162f0 is defined there */
 struct FrameSet010fee00 : FrameSet013fa8d0 { /* derived name */
@@ -450,7 +473,10 @@ class Object016d5c40 : public Object016d5bc8 /* derived name */
     /* FUN_01419130 (func_010fee00.cpp; FUN_010f7430 calls it twice): FUN_01400700's form */
     void FUN_01419130();
 
-    virtual void slot3(); /* derived name; not traced */
+    /* slot 3: the model kept at +0x8 and the int at +0x9c (FUN_014328e0,
+     * leaf_014328e0.cpp, holds the body); the key function, defined in
+     * func_010fee00.cpp with the constructor */
+    virtual void FUN_014328e0(FadeModel013d4610 *model, int value);
     virtual void slot4(); /* derived name; not traced */
     virtual void slot5(); /* derived name; not traced */
     /* slot 6: the current entry's second frame turned toward the target,
@@ -470,9 +496,10 @@ class Object016d5c40 : public Object016d5bc8 /* derived name */
     virtual void slot11(); /* derived name; not traced */
 
   protected:
-    Frame016c1128 framea0;                     /* +0xa0 */
-    int unknownc0;                             /* +0xc0: 0 from the constructor */
-    int unknownc4;                             /* +0xc4: 0 from the constructor */
+    int unknown9c;         /* +0x9c: in the part's tail padding; set by slot 3 */
+    Frame016c1128 framea0; /* +0xa0 */
+    int unknownc0;         /* +0xc0: 0 from the constructor */
+    int unknownc4;         /* +0xc4: 0 from the constructor */
     Array01343a80<FrameEntry010fee00> entries; /* +0xc8: two (FUN_014161f0) */
     int unknowne0;                 /* +0xe0: 2 from the constructor (one qword store with +0xe4) */
     int unknowne4;                 /* +0xe4: 0 from the constructor; the current record */
@@ -501,7 +528,10 @@ class Object016d5bf0 : public Object016d5bc8 /* derived name */
      * (func_010fee00.cpp): FUN_01459630's body */
     void FUN_01416830(int side);
 
-    virtual void slot3(); /* derived name; not traced */
+    /* slot 3: the model kept at +0x8 and the int at +0x9c (FUN_014328e0,
+     * leaf_014328e0.cpp, holds the body); the key function, defined in
+     * func_010fee00.cpp with the constructor */
+    virtual void FUN_014328e0(FadeModel013d4610 *model, int value);
     virtual void slot4(); /* derived name; not traced */
     /* slot 5, FUN_0141a190 (func_010fee00.cpp): the frame between two about a pivot,
      * FUN_01401a00's body with unknown110[2] and unknown110[3] as its two factors */
@@ -546,12 +576,13 @@ class Object016d5b90 : public Object016d5bc8 /* derived name */
     Object016d5b90()
         : Object016d5bc8(7), unknown9c(0), unknowna0(0), scale(0.0f), unknowncc(1.0f), unknowne8(0)
     {
-        valuesd0.resize(7);
+        /* the block given back through the owner its header names (resizeOwned): 0x10f31a2, 0x10f329e */
+        valuesd0.resizeOwned(7);
         for (int i = 0; i < 7; ++i)
             valuesd0[i] = 0;
         current = 0;
         unknownc0 = 1;
-        links.resize(1);
+        links.resizeOwned(1);
         unknown110 = 3;
         shortest = 0.999f;
         longest = 0.9f;
@@ -602,12 +633,13 @@ class Part016d5bc8 : public Object016d5bc8 /* derived name */
   public:
     Part016d5bc8() : Object016d5bc8(7), unknown9c(0), unknowna0(1.0f), total(0)
     {
-        lengths.resize(7);
-        shares.resize(7);
-        values100.resize(7);
+        /* the block given back through the owner its header names (resizeOwned): 0x10f34fb, 0x10f358a, 0x10f3619, 0x10f36bc */
+        lengths.resizeOwned(7);
+        shares.resizeOwned(7);
+        values100.resizeOwned(7);
         current = 1;
         unknownc4 = 0;
-        springs.resize(1);
+        springs.resizeOwned(1);
         unknown118[0] = 0.45f;
         unknown118[1] = 0.55f;
         unknown118[2] = 0.94f;
@@ -654,7 +686,7 @@ class Part016d5bc8 : public Object016d5bc8 /* derived name */
 
     int unknown9c;                         /* +0x9c: in the base's tail padding; 0 */
     float unknowna0;                       /* +0xa0: 1.0 from the constructor */
-    Array01343a80<Spring01078df0> springs; /* +0xa8: one */
+    Array01343a80<Spring010fee00> springs; /* +0xa8: one */
     int current;                           /* +0xc0: 1 from the constructor */
     int unknownc4;                         /* +0xc4: 0 from the constructor */
     Array01343a80<float> lengths;          /* +0xc8: seven, cleared (measure) */

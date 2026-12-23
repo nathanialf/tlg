@@ -8,7 +8,8 @@
  * handed a copy of the task, this thread's own part, a wait (a yield
  * between looks) until every part has counted itself finished, and the
  * counts cleared */
-// NONMATCHING: single-unit 101/133 (98 before the ids were volatile, round 1674E), in a mini with leaf_00ea2e70.cpp 102/133, 621 bytes as the base: the task's first stores (its zero, vptr and object, the
+// NONMATCHING: 605 bytes for 621, 115 of 129 aligned, with leaf_00d6b750.cpp in the mini, where the link drops the
+// unread -1 for FUN_00d6b750: the task's first stores (its zero, vptr and object, the
 // count of finished parts) scheduled after the job count's selects where the base has them between the clamp's
 // compare and its cmov (the task built before the count: worse, the counts reloaded); the jobs' function a GOT
 // load until leaf_00ea2e70.cpp is in the module; the release's -1 in edx (FUN_00ce5e60's residual)
@@ -29,7 +30,7 @@ void FUN_00e9a380(Object016be490 *self, int parallel) /* derived name */
     Object016d3408 task(self, &count418, &count430, &count448, &count490, &count460, &count478,
                         &finished);
     if (jobs > 0) {
-        JobDescriptor00d680b0 descriptor(FUN_00ea2e70, 0);
+        JobDescriptor00d680b0 descriptor(FUN_00ea2e70);
         for (int i = 0; i < jobs; ++i) {
             Job00d680b0 *job = FUN_00d680b0(descriptor);
             Object016d3408 *copy = new (job->space()) Object016d3408(task);

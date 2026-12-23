@@ -24,8 +24,8 @@ void FUN_00cb4350(JobTask00d680b0 *task); /* derived name; not written */
 
 /* derived name: with the object's +0x50 set, a job (flags 0x20) that runs
  * FUN_00cb4350 on the object with the value */
-// NONMATCHING: 51/58, same size (48/58 before round 1674E made the group's ids volatile: the two loads are the
-// base's now, tlg_game_job00d680b0.h). Two residuals, neither a source question: (1) the function's address is
+// NONMATCHING: 214 bytes for 219, 55 of 57 aligned, with leaf_00d6b750.cpp in the mini, where the link drops the
+// unread -1 for FUN_00d6b750. Beside it two residuals, neither a source question: (1) the function's address is
 // formed after the zero store (here a GOT load before the float's spill: FUN_00cb4350, 3.8 KB, has no body;
 // leaf_00ce5af0.cpp's equal form in a mini with its job function's unit); (2) the release's -1: the base keeps
 // ecx, this build's post-RA critical anti-dependency breaker (CriticalAntiDepBreaker, the mov's anti edge on the
@@ -36,7 +36,9 @@ void FUN_00cb3c00(Object00cb3c00 *object, float value) /* derived name */
 {
     if (!object->unknown50)
         return;
-    Job00d680b0 *job = FUN_00d680b0(JobDescriptor00d680b0(FUN_00cb4350, 0x20));
+    JobDescriptor00d680b0 descriptor(FUN_00cb4350);
+    descriptor.flags = 0x20;
+    Job00d680b0 *job = FUN_00d680b0(descriptor);
     Task00cb3c00 *task = new (job->space()) Task00cb3c00(object, value);
     job->attach(task);
     job->release();

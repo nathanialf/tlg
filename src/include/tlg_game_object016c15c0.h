@@ -76,15 +76,17 @@ class Track016d5b90 : public Object016d5b90 /* derived name */
 
 /* derived names: the member at +0x3e0 of Object016c15c0: a class over
  * Part016d5bc8 (FUN_010f2e40 stores 0x16d5bd8 a third time at 0x10f3991)
- * with three pointers cleared and two frames */
+ * with a pointer cleared, two frames and a vector made zero */
 class Track016d5bc8 : public Part016d5bc8 /* derived name */
 {
   public:
-    Track016d5bc8() : unknown198() {}
+    Track016d5bc8() : unknown198(0), unknown1e0(0.0f, 0.0f, 0.0f, 0.0f) {}
 
   private:
-    void *unknown198[3];        /* +0x198: null from the constructor */
-    Frame016c1128 frames1b0[2]; /* +0x1b0 */
+    void *unknown198;       /* +0x198: null from the constructor; set at 0x10f5af4 */
+    Frame016c1128 frame1a0; /* +0x1a0: assigned whole (0x10fb4cb, 0x10fb4d8) */
+    Frame016c1128 frame1c0; /* +0x1c0: a copy of the first (0x10fb66a, 0x10fb680) */
+    Float4A unknown1e0;     /* +0x1e0: zero from the constructor; set lane by lane (0x10fb882) */
 };
 
 /* derived names: the members at +0x5d0 and +0x710 of Object016c15c0: a class
@@ -101,6 +103,7 @@ class Track016d5bf0 : public Object016d5bf0 /* derived name */
         FUN_010fefc0(reinterpret_cast<FramePoser013fccf0 *>(this));
         unknowne8 = 2;
         unknowne0 = 3;
+        unknowne4 = 0; /* one qword store with the count (0x10f3a32, 0x10f3a92) */
         recordsc8.resize(3);
     }
 
@@ -123,6 +126,7 @@ class Track016d5c40 : public Object016d5c40 /* derived name */
         FUN_010fefc0(reinterpret_cast<FramePoser013fccf0 *>(this));
         unknowne8 = 2;
         unknowne0 = 3;
+        unknowne4 = 0; /* one qword store with the count (0x10f3af9, 0x10f3b59) */
         entries.resize(3);
     }
 
@@ -134,12 +138,8 @@ class Track016d5c40 : public Object016d5c40 /* derived name */
 
 /* derived names: the member at +0xaf0 of Object016c15c0: two frame sets of
  * func_010fee00.cpp, each with two frames (Rig01078df0's first fields,
- * tlg_game_object016c1280.h). The base calls the sets' constructor
- * FUN_014162f0 (cost 220 at the unit's 225); this build inlines it: the
- * deferral of Inliner.cpp:338-394 (3.7.1) needs this constructor's cost at
- * its C1 site (threshold 337) to stay at 143 or more, and with the frames
- * folded it is under that (round 968C: with the array at +0xad0 moved in,
- * the first set was deferred, then inlined once the frames were) */
+ * tlg_game_object016c1280.h), each set made by a call of its constructor
+ * FUN_014162f0 (0x10f3ba9, 0x10f3be9; func_010fee00.cpp) */
 struct Rig010f2e40 {           /* derived name */
     FrameSet010fee00 set0;     /* +0x0 */
     Frame016c1128 frames20[2]; /* +0x20 */

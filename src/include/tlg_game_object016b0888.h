@@ -99,6 +99,6 @@ class Object016b0888 : public JobTask00d680b0 /* derived name */
 };
 
 /* the job's function (leaf_008f3ab0.cpp) */
-void FUN_008f3ab0(Object016b0888 *task); /* derived name */
+void FUN_008f3ab0(JobTask00d680b0 *task); /* derived name */
 
 #endif

@@ -4,6 +4,7 @@
 #include "tlg_game_fade013d2490.h"
 #include "tlg_game_fade013e7030.h"
 #include "tlg_game_joint013eb0a0.h"
+#include "tlg_game_level0140b610.h"
 #include "tlg_game_frames013fb310.h"
 #include "tlg_game_name.h"
 #include "tlg_game_vector.h"
@@ -196,6 +197,8 @@ void FUN_0113d640(float *value, float target, float speed, float step,
 void FUN_0113e290(Vector4Loop *value, const Vector4Loop &target, float speed,
                   float step); /* derived name */
 
+void FUN_00616e70(Float4A *rotation, const Float4A *by); /* derived name; leaf_00616e70.cpp */
+
 /* derived name: the path the condor follows, as a reference of the caller's own: taken for a test and dropped
  * (0x112cc35 to 0x112ccb3), then taken again for its direction (0x112ccd0 to 0x112cd8d) */
 static inline Ref00503fb0<Object016ab1d8> detailPathOf(const Object016a8430 &condor)
@@ -209,25 +212,32 @@ static inline Object016cdd88 *baseParamOf(Object016c1640 &bird)
     return static_cast<Object016cdd88 *>(bird.ref2c0.get());
 }
 
-/* derived name: the neck support of an instance's owner, as a reference of the caller's own, none without an owner
- * (0x112d5e6 to 0x112d6bd) */
-static inline Ref00503fb0<Grid0097bb30> neckSupportOf(Object016c1640 &bird)
+/* derived name: the ratios of the neck and the head held up by the support's registered blend rates while it escapes;
+ * whether they were. INFERRED as a function: its answer is kept in a register over the clamps (dl, 0x112da80, 0x112db41)
+ * and chooses between the ratios as they were and its two results (0x112db68); its body in line at the site keeps no
+ * flag (10,198 bytes against 10,262, measured). One site */
+static inline int holdEscapeRatios(const Grid0097bb30 &support, float &neck, float &head)
 {
-    if (!bird.owner.get())
-        return Ref00503fb0<Grid0097bb30>();
-    return static_cast<Object016ab5d0 *>(bird.owner.get())->held4d8;
+    if (support.unknown910 != 1 || support.unknown914 != 1 || support.aiStatus != 4)
+        return 0;
+    if (support.adjustNeckCurrentTime > 0.0f || support.unknown884 > 0.0f) {
+        neck = clampTo(neck, support.escapePositionBlendRate, 1.0f);
+        head = clampTo(head, support.escapeRotationBlendRate, 1.0f);
+        return 1;
+    }
+    return 0;
 }
 
 /* derived names: the step of the bird's head. The step's time and its rate are kept and the instance's status begins
  * anew; the pivot set asked for is taken (the one at +0x2e8 once, else the one at +0x2e0, else the first), and the set
  * at +0x2d8, a copy of it when there is none, moves towards it by pivotSetInterp. */
 // In this file for the vector constants it reads (0x5ad3520 to 0x5ad3580: 0x112c6ed, 0x112c754, 0x112c7ab, 0x112c830).
-// NONMATCHING: 9,730 bytes of 29,922, 1,171 of 5,346 instructions aligned: the first parts alone, 0x112bcd0 to 0x112dd95;
-// the rest is not written. Open in them: the loop over the pivots' lists is unrolled by five here and stands in the base
-// (its inner body 0x112bfe1 to 0x112c13a), the order of the interpolation's loads (0x112bfed), the way of a released
-// object, which joins the flag's one test in the base (0x112cc2b to 0x112ccb3) and has a test of its own here, and the
-// ratios of the neck and the head, one pair of lanes in the base (0x112d92e to 0x112da2a, 0x112da70 to 0x112db68) and two
-// floats here.
+// NONMATCHING: the first parts alone, 0x112bcd0 to 0x112e063 of 0x112bcd0 to 0x11331b2; the rest is not written. Open in
+// them: the loop over the pivots' lists is unrolled by five here and stands in the base (its inner body 0x112bfe1 to
+// 0x112c13a); the order of the interpolation's loads (0x112bfed); the way of a released object, which joins the flag's
+// one test in the base (0x112cc2b to 0x112ccb3) and has a test of its own here; ctrlFlags 0x20 and 0x100, two tests
+// about `forced` in the base (0x112d9b4 to 0x112d9c8) and one here; the head's place, read by 64-bit words in the base
+// (0x112ddc6 to 0x112dddb, 0x112df21 to 0x112df36) and by lanes and a whole vector here.
 void Command016c1640::FUN_0112bcd0(float step)
 {
     Object016c1640 *const gaze = owner;
@@ -400,11 +410,16 @@ void Command016c1640::FUN_0112bcd0(float step)
             side = normalizedOr(Float4A(beside.x - position.x, beside.y - position.y,
                                         beside.z - position.z, beside.w),
                                 side);
-            if (pathWay.x * movedWay.x + pathWay.y * movedWay.y + pathWay.z * movedWay.z > 0.0f)
+            if (pathWay.x * movedWay.x + pathWay.y * movedWay.y + pathWay.z * movedWay.z > 0.0f) {
                 across = 1.0f;
-            else
-                across =
-                    clampUnit013d43c0(side.x * pathWay.x + side.y * pathWay.y + side.z * pathWay.z);
+            } else {
+                /* 0 is stored ahead of the jump (0x112d534) and stays where the place is not at least 0 (0x112d53c); else
+                 * the smaller of it and 1 (0x112d53e) */
+                const float place = side.x * pathWay.x + side.y * pathWay.y + side.z * pathWay.z;
+                across = 0.0f;
+                if (place >= 0.0f)
+                    across = minimum(place, 1.0f);
+            }
         }
     }
     FUN_0113d640(&easedSide, across, 5.0f, timeStep, 1e-10f);
@@ -415,11 +430,17 @@ void Command016c1640::FUN_0112bcd0(float step)
     easedSide = eased;
 
     float neck = eased * neckScale;
-    Grid0097bb30 *const support = neckSupportOf(*bird).get();
+    /* the neck support of the owner, its reference taken for the look alone: raised at 0x112d645, dropped at 0x112d65a */
+    Grid0097bb30 *support = 0;
+    if (bird->owner.get())
+        support =
+            Ref00503fb0<Grid0097bb30>(static_cast<Object016ab5d0 *>(bird->owner.get())->held4d8)
+                .get();
     if (support && (baseParamOf(*bird)->ctrlFlags & 0x20) &&
         (baseParamOf(*bird)->ctrlFlags & 0x100) && !support->unknown1d8)
         neck = 1.0f;
-    bool forced = false; /* derived name */
+    /* derived name: an int (`movzx esi, al` at 0x112d729, `test ecx, ecx` at 0x112d9bf) */
+    int forced = 0;
     if (bird->ref2d0.get())
         forced = bird->ref2d0.get()->forceParentCheck == 1;
 
@@ -450,20 +471,25 @@ void Command016c1640::FUN_0112bcd0(float step)
         if (support && (baseParamOf(*bird)->ctrlFlags & 0x20) && !forced &&
             (baseParamOf(*bird)->ctrlFlags & 0x100) &&
             (support->adjustNeckCurrentTime > 0.0f || support->unknown884 > 0.0f) &&
-            support->unknown910 && support->unknown914) {
+            !support->isUnsteady()) {
             neckLimit = 1.0f;
             headLimit = 1.0f;
         }
-        neck = std::min(neck, neckLimit);
-        head = std::min(head, headLimit);
+        if (neckLimit < neck)
+            neck = neckLimit;
+        if (headLimit < head)
+            head = headLimit;
         parentTime -= timeStep;
     }
     if (support && !forced &&
         bird->unknown460->unknown3ba4 * bird->unknown460->unknown3be0 > 0.0f) {
-        if (support->unknown910 == 1 && support->unknown914 == 1 && support->aiStatus == 4 &&
-            (support->adjustNeckCurrentTime > 0.0f || support->unknown884 > 0.0f)) {
-            neck = clampTo(neck, support->escapePositionBlendRate, 1.0f);
-            head = clampTo(head, support->escapeRotationBlendRate, 1.0f);
+        /* INFERRED as locals: stored here alone, ahead of the tests (0x112da74, 0x112da82), and stored again clamped
+         * (0x112db24, 0x112db43); the ratios themselves stay in a register */
+        float neckEscape = neck;
+        float headEscape = head;
+        if (holdEscapeRatios(*support, neckEscape, headEscape)) {
+            neck = neckEscape;
+            head = headEscape;
         }
     }
 
@@ -484,6 +510,55 @@ void Command016c1640::FUN_0112bcd0(float step)
         support->neckRatio = neckRatio.value;
         support->headRatio = headRatio.value;
     }
+
+    /* INFERRED as a local: the ratio as it was followed, kept ahead of the debug's test (0x112dd9d) for the place below
+     * (0x112dfac), which the debug's ratio does not reach */
+    const float neckNow = neckRatio.value;
+    if (bird->unknown310[0] & 8)
+        headRatio.value = neckRatio.value = bird->unknown3f0.x;
+
+    /* the head's place: the frame kept for it, or the rig's root taken through the seven joints (0x112ddbc to
+     * 0x112df6b) */
+    Frame016c1128 place;
+    if (!(bird->unknown1c0[0] & 0x80000)) {
+        const Frame016c1128 &kept = bird->trackf40.frames240[1];
+        place = Frame016c1128(static_cast<const Float4Data &>(kept.unknown0),
+                              static_cast<const Float4Data &>(kept.unknown10.xyzw));
+    } else {
+        const Frame016c1128 &root = bird->rig1a00.frames20[0];
+        place = Frame016c1128(static_cast<const Float4Data &>(root.unknown0),
+                              static_cast<const Float4Data &>(root.unknown10.xyzw));
+        for (int i = 0; i < 7; ++i) {
+            const Frame016c1128 &joint = *unknown10->joints[i].frame;
+            Frame016c1128 next(static_cast<const Float4Data &>(place.unknown0),
+                               static_cast<const Float4Data &>(place.unknown10.xyzw));
+            Float4A point;
+            point = static_cast<const Float4Data &>(joint.unknown0);
+            FUN_0134b990(&next.unknown10.xyzw, &point);
+            const float x = place.unknown0.x + point.x;
+            const float y = place.unknown0.y + point.y;
+            const float z = place.unknown0.z + point.z;
+            next.unknown0.x = x;
+            next.unknown0.y = y;
+            next.unknown0.z = z;
+            FUN_00616e70(&next.unknown10.xyzw, &joint.unknown10.xyzw);
+            place = next;
+        }
+    }
+
+    const float x = lerp013d43c0(place.unknown0.x, pointe60.x, neckNow);
+    const float y = lerp013d43c0(place.unknown0.y, pointe60.y, neckNow);
+    const float z = lerp013d43c0(place.unknown0.z, pointe60.z, neckNow);
+    point1400.x = x;
+    point1400.y = y;
+    point1400.z = z;
+    point1400.w = place.unknown0.w;
+
+    /* the rotation at +0xe70 as the place sees it: turned by the place's own, undone (0x112dfc3 to 0x112e05e) */
+    const Float4A back(-place.unknown10.xyzw.x, -place.unknown10.xyzw.y, -place.unknown10.xyzw.z,
+                       place.unknown10.xyzw.w);
+    Float4A turn;
+    FUN_013439c0(&turn, &back, &rotatione70);
 }
 
 /* derived name: a value clamped to [low, high] */
@@ -894,9 +969,8 @@ void FUN_014310d0(const Locator014310d0 *self, Frame016c1128 *out) /* derived na
 }
 
 Float4A *FUN_0135b050(const Quaternion *rotation,
-                      Float4A *point);                   /* derived name; leaf_0135b050.cpp */
-void FUN_00616e70(Float4A *rotation, const Float4A *by); /* derived name; leaf_00616e70.cpp */
-void FUN_014303e0(Locator014310d0 *self);                /* derived name; not written */
+                      Float4A *point);    /* derived name; leaf_0135b050.cpp */
+void FUN_014303e0(Locator014310d0 *self); /* derived name; not written */
 
 inline void Locator014310d0::handDown()
 {

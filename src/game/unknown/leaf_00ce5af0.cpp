@@ -33,9 +33,11 @@ static inline void startSlot6(
  * value: here when the list holds fewer than 20, else four fifths of it in
  * four jobs (FUN_00ce9460) and the last fifth here, then a wait (a yield
  * between looks) until the four have counted themselves finished */
-// NONMATCHING: 211/234 single-unit (same size; single-unit the function's address is a GOT load hoisted to the
-// block's top, formed as the base's in a mini with leaf_00ce9460.cpp and leaf_00ce9590.cpp). the ids' loads are the base's since round 1674E (volatile, tlg_game_job00d680b0.h); left, four times, the release's -1: the base keeps ecx, this build's post-RA critical anti-dependency breaker (CriticalAntiDepBreaker, the mov's anti edge on the store of rcx is the critical step) renames it to edx; and in the
-// third the GOT reload of r15 is placed before the store where the base has it after the -1
+// NONMATCHING: 846 bytes for 878, 226 of 230 aligned, in a mini with leaf_00ce9460.cpp and leaf_00ce9590.cpp (single-unit
+// the function's address is a GOT load hoisted to the block's top) and leaf_00d6b750.cpp, where the link drops the
+// unread -1 for FUN_00d6b750, four times. Left beside it, four times: the release's -1: the base keeps ecx, this
+// build's post-RA critical anti-dependency breaker (CriticalAntiDepBreaker, the mov's anti edge on the store of rcx
+// is the critical step) renames it to edx
 void FUN_00ce5af0(Argument00ce9460 *argument,
                   List00ce9460<Element00ce9460> *list) /* derived name */
 {
@@ -46,7 +48,7 @@ void FUN_00ce5af0(Argument00ce9460 *argument,
         return;
     }
     const unsigned part = count / 5;
-    JobDescriptor00d680b0 descriptor(FUN_00ce9460, 0);
+    JobDescriptor00d680b0 descriptor(FUN_00ce9460);
     startSlot6(descriptor, argument, list, 0, part, &finished);
     startSlot6(descriptor, argument, list, part, 2 * part, &finished);
     startSlot6(descriptor, argument, list, 2 * part, 3 * part, &finished);

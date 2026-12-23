@@ -1,11 +1,10 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
-#include "tlg_types.h"
+#include "tlg_game_job00d680b0.h"
 
 /* derived names: calls slot 4 of the object at +0x48 of the object the pointer
  * at 0x5938c40 holds with the pointer at +0x28 of the record at +0x98 of the
- * object the pointer at 0x57c9390 holds, a tail call; FUN_01337360 stores its
- * address in a local record it passes on (lea at 0x1337453). Its parameters
- * are not read; the classes and the slot's return type are not traced. */
+ * object the pointer at 0x57c9390 holds, a tail call; the function of the job
+ * FUN_01337360 makes (lea at 0x1337453), its task not read. The classes and the slot's return type are not traced. */
 struct Member057c9390_98_28; /* derived name */
 
 class Member05938c40_48 /* derived name */
@@ -37,7 +36,7 @@ struct Object057c9390 { /* derived name */
 
 extern Object057c9390 *D_57c9390;
 
-void FUN_0069d360() /* derived name */
+void FUN_0069d360(JobTask00d680b0 *) /* derived name */
 {
     Member057c9390_98_28 *value = D_57c9390->unknown98->unknown28;
     D_5938c40->unknown48->slot4(value);

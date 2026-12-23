@@ -176,11 +176,15 @@ class Track016d5710 : public Object016d5710 /* derived name */
         FUN_013fae50(reinterpret_cast<FramePoser013fccf0 *>(this), 4);
         unknowne8 = 2;
         unknowne0 = 3;
+        unknowne4 = 0; /* one qword store with the count (0x1079aeb, 0x1079b74) */
         recordsc8.resize(3);
-        for (int i = 0; i < 5; ++i)
+        /* one loop: the fourth 180 is stored ahead of the eight lanes and
+         * the fifth behind them (0x1079b0a to 0x1079b1f, 0x1079b93 to
+         * 0x1079ba8) */
+        for (int i = 0; i < 5; ++i) {
             unknown134[i] = 90.0f;
-        for (int i = 0; i < 5; ++i)
             unknown148[i] = 180.0f;
+        }
     }
 
   private:
@@ -204,6 +208,7 @@ class Track016d5760 : public Object016d5760 /* derived name */
         FUN_013fae50(reinterpret_cast<FramePoser013fccf0 *>(this), 4);
         unknowne8 = 2;
         unknowne0 = 3;
+        unknowne4 = 0; /* one qword store with the count (0x1079c04, 0x1079c9d) */
         entries.resize(3);
         for (int i = 0; i < 5; ++i) {
             unknown134[i] = 90.0f;
@@ -241,7 +246,8 @@ struct FrameSet01078df0 : FrameSet00fda5c0 { /* derived name */
 
     FrameSet01078df0()
     {
-        frames.resize(1);
+        /* the block given back through the owner its header names (resizeOwned): 0x107a01e */
+        frames.resizeOwned(1);
     }
 };
 

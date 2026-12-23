@@ -91,7 +91,7 @@ class Grid0097bb30 : public Object016b9108 /* derived name */
     float unknown884; /* +0x884: over 0 it stands for the time above (0x112d9d8, 0x112dac3) */
     u8 unknown888[0x88];
     int unknown910; /* +0x910 (0x112d9e2, 0x112da8e) */
-    int unknown914; /* +0x914 (0x112d9f0, 0x112da9b) */
+    int unknown914; /* +0x914: +0x910 as it was ahead of its last change (0x10ee706) */
     u8 unknown918[0x68];
     int isPathWalk; /* +0x980 */
     u8 unknown984[0x1c];
@@ -113,6 +113,16 @@ class Grid0097bb30 : public Object016b9108 /* derived name */
     int column(unsigned index) const /* derived name */
     {
         return index % width;
+    }
+
+    /* derived name: +0x910 is clear, or was ahead of its last change: an int, 1 kept for the first and `sete; movzx` for
+     * the second, then tested (0x112d9e2 to 0x112d9fd); the same two tests at 0x984f6a, 0x98537d, 0x97da58, 0x9800f3 and
+     * 0x980552 */
+    int isUnsteady() const
+    {
+        if (!unknown910)
+            return 1;
+        return !unknown914;
     }
 };
 

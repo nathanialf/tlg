@@ -322,12 +322,13 @@ class Part016d56e8 : public Object016d56e8 /* derived name */
   public:
     Part016d56e8() : Object016d56e8(7), unknown9c(0), unknowna0(1.0f), unknowne0(0)
     {
-        valuesc8.resize(7);
-        valuese8.resize(7);
-        values100.resize(7);
+        /* the block given back through the owner its header names (resizeOwned): 0x10795eb, 0x107967a, 0x1079709, 0x10797ac */
+        valuesc8.resizeOwned(7);
+        valuese8.resizeOwned(7);
+        values100.resizeOwned(7);
         current = 1;
         unknownc4 = 0;
-        springs.resize(1);
+        springs.resizeOwned(1);
         unknown118[0] = 0.45f;
         unknown118[1] = 0.55f;
         unknown118[2] = 0.94f;
@@ -401,12 +402,13 @@ class Object016d56b0 : public Object016d56e8 /* derived name */
     Object016d56b0()
         : Object016d56e8(7), unknown9c(0), unknowna0(0), scale(0.0f), unknowncc(1.0f), unknowne8(0)
     {
-        valuesd0.resize(7);
+        /* the block given back through the owner its header names (resizeOwned): 0x1079284, 0x1079380 */
+        valuesd0.resizeOwned(7);
         for (int i = 0; i < 7; ++i)
             valuesd0[i] = 0;
         current = 0;
         unknownc0 = 1;
-        links.resize(1);
+        links.resizeOwned(1);
         unknown110 = 3;
         shortest = 0.999f;
         longest = 0.9f;
@@ -456,8 +458,9 @@ class Object016d57d0 : public Object016d56e8 /* derived name */
         : Object016d56e8(26), unknowna0(), unknown114(0), unknown130(0), unknown150(25),
           unknown154(0), unknown158(0), axis180(0.0f, 0.0f, 0.0f, 0.0f)
     {
-        values118.resize(26);
-        weights138.resize(26);
+        /* the block given back through the owner its header names (resizeOwned): 0x1079e8f, 0x1079f1a */
+        values118.resizeOwned(26);
+        weights138.resizeOwned(26);
         for (int i = 0; i < 26; ++i) {
             values118[i] = 0;
             weights138[i] = 1.0f;
@@ -557,7 +560,10 @@ class Object016d5760 : public Object016d56e8 /* derived name */
      * the one before it moved along its x axis by the length between them */
     void FUN_01400700();
 
-    virtual void slot3(); /* derived name; not traced */
+    /* slot 3: the model kept at +0x8 and the int at +0x9c (FUN_014328e0,
+     * leaf_014328e0.cpp, holds the body); the key function, defined in
+     * func_0108cf60.cpp with the constructor */
+    virtual void FUN_014328e0(FadeModel013d4610 *model, int value);
     /* slot 4, FUN_01402640 (func_0108cf60.cpp): the entry's third frame
      * reached toward a target, handed back */
     virtual Frame016c1128 slot4(const Frame016c1128 &target); /* derived name */
@@ -583,9 +589,10 @@ class Object016d5760 : public Object016d56e8 /* derived name */
     virtual void slot11(); /* derived name */
 
   protected:
-    Frame016c1128 framea0;                     /* +0xa0 */
-    int unknownc0;                             /* +0xc0: 0 from the constructor */
-    int unknownc4;                             /* +0xc4: 0 from the constructor */
+    int unknown9c;         /* +0x9c: in the part's tail padding; set by slot 3 */
+    Frame016c1128 framea0; /* +0xa0 */
+    int unknownc0;         /* +0xc0: 0 from the constructor */
+    int unknownc4;         /* +0xc4: 0 from the constructor */
     Array01343a80<FrameEntry0108cf60> entries; /* +0xc8: two (FUN_013fb310) */
     int unknowne0;                 /* +0xe0: 2 from the constructor (one qword store with +0xe4) */
     int unknowne4;                 /* +0xe4: 0 from the constructor; the current record */
@@ -623,7 +630,10 @@ class Object016d5710 : public Object016d56e8 /* derived name */
      * the frames (called by FUN_0107b510 at 0x107c0aa and 0x107c25b) */
     void FUN_013fd250(); /* derived name */
 
-    virtual void slot3(); /* derived name; not traced */
+    /* slot 3: the model kept at +0x8 and the int at +0x9c (FUN_014328e0,
+     * leaf_014328e0.cpp, holds the body); the key function, defined in
+     * func_0108cf60.cpp with the constructor */
+    virtual void FUN_014328e0(FadeModel013d4610 *model, int value);
     virtual void slot4(); /* derived name; not traced */
     /* slot 5, FUN_01401a00 (func_0108cf60.cpp): the frame between two about a pivot,
      * unknown110[2] and unknown110[3] its two factors */

@@ -82,11 +82,18 @@ struct Link01078df0 {          /* derived name */
  * stores) */
 struct Spring01078df0 { /* derived name */
 
+    /* the rotation first, then the four points cleared: the resize's loop
+     * stores VECTOR_W's four lanes ahead of the 64 zero bytes in all three
+     * files that hold it in line (0x1079821 to 0x107983f, 0x10dac71 to
+     * 0x10dac8f, 0x10f3731 to 0x10f374f), read as two 64-bit halves
+     * (0x1079807, 0x10dac57, 0x10f3717): a temporary's copy assigned */
     Spring01078df0()
-        : unknown0(_mm_setzero_ps()), unknown10(_mm_setzero_ps()), unknown20(_mm_setzero_ps()),
-          unknown30(_mm_setzero_ps())
     {
         unknown40 = Float4A(VECTOR_W);
+        unknown0 = _mm_setzero_ps();
+        unknown10 = _mm_setzero_ps();
+        unknown20 = _mm_setzero_ps();
+        unknown30 = _mm_setzero_ps();
     }
 
     Vec4 unknown0;     /* +0x0 */

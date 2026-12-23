@@ -8,8 +8,9 @@
 /* derived name: the job's function (FUN_008f2900 hands its address to
  * FUN_00d680b0): the largest value of the object's grid, taken under the
  * grid's reader count, put in the task's float */
-void FUN_008f3ab0(Object016b0888 *task) /* derived name */
+void FUN_008f3ab0(JobTask00d680b0 *task_) /* derived name */
 {
+    Object016b0888 *task = static_cast<Object016b0888 *>(task_);
     Object008f3ab0 *object = task->object;
     ReadLock01331c10 *lock = &object->grid->readers;
     FUN_01331c10(lock);
