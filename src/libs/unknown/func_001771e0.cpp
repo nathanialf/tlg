@@ -19,7 +19,11 @@ static inline void *const *bodyProperty(const BitFieldMap00199770 &map, hkUlong 
 // (the sign-extended id; its element index `and`ed to 32 bits, as the base's `mov ecx, ebx`) leaves
 // no zext of the id's load for CodeGenPrepare to move, so the world's load comes first as in the
 // base; left: list-ilp places the bodies' array load (`mov rax, [r15+0x20]`) before the id's
-// `movsxd rbx`, the base after it.
+// `movsxd rbx` (0x17735a), the base after it (0x17735e). Counted by hand, not traced: the two loads
+// are one step apart in depth and two in height, inside list-ilp's window of 6
+// (ScheduleDAGRRList.cpp:97, 2647, 2657); of the later keys the nearest use (:2460) gives our
+// order, as the id's `lea` stands higher than the bodies' `test`. The base's order needs an earlier
+// key to prefer the bodies' load: which property of the source sets it is not found.
 void hknpCharacterProxy::FUN_001771e0(const hknpCharacterProxyContact &contact,
                                       const hknpMaterial *material, Elements000760c0 *sink)
 {

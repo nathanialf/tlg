@@ -20,10 +20,8 @@ static inline float largerOf(float a, float b) /* derived name */
  * extent's), the int at +0x44 cleared, then the search. The centre and the
  * extent are copies: each lane is read once (the extent's at 0x3e4f3f,
  * 0x3e4fc7, 0x3e4fe2 and 0x3e4f47) and kept in a register for both boxes,
- * w across the first box's stores (0x3e502f, 0x3e5041) */
-// NONMATCHING: 335 bytes for 336, every value the base's. Left: the order the allocator gets differs in the
-// centre's three lanes (the base's registers ask for z, y, x) and in one pair (the base takes y's first
-// difference, 0x3e4f55, ahead of x's second); the 3's register (xmm9, the zero's) and all behind it follow.
+ * w across the first box's stores (0x3e502f, 0x3e5041). Each distance is
+ * taken in its own box's arguments */
 void Object0134b370::search(Mesh00912740 *mesh, Object0134b370 *query, const Float4A &from,
                             const Float4A &to) /* derived name */
 {
@@ -34,16 +32,12 @@ void Object0134b370::search(Mesh00912740 *mesh, Object0134b370 *query, const Flo
     const Float4A center(mesh->center);
     const Float4A nearOffset = from - center;
     const Float4A farOffset = to - center;
-    const float nearX = magnitudeOf(nearOffset.x);
-    const float nearY = magnitudeOf(nearOffset.y);
-    const float nearZ = magnitudeOf(nearOffset.z);
-    const float farX = magnitudeOf(farOffset.x);
-    const float farY = magnitudeOf(farOffset.y);
-    const float farZ = magnitudeOf(farOffset.z);
-    query->unknown50.set(largerOf(extent.x, nearX + 3.0f), largerOf(extent.y, nearY + 3.0f),
-                         largerOf(extent.z, nearZ + 3.0f), extent.w);
-    query->unknown60.set(largerOf(extent.x, farX + 3.0f), largerOf(extent.y, farY + 3.0f),
-                         largerOf(extent.z, farZ + 3.0f), extent.w);
+    query->unknown50.set(largerOf(extent.x, magnitudeOf(nearOffset.x) + 3.0f),
+                         largerOf(extent.y, magnitudeOf(nearOffset.y) + 3.0f),
+                         largerOf(extent.z, magnitudeOf(nearOffset.z) + 3.0f), extent.w);
+    query->unknown60.set(largerOf(extent.x, magnitudeOf(farOffset.x) + 3.0f),
+                         largerOf(extent.y, magnitudeOf(farOffset.y) + 3.0f),
+                         largerOf(extent.z, magnitudeOf(farOffset.z) + 3.0f), extent.w);
     query->unknown44 = 0;
     FUN_00912740(mesh, query);
 }

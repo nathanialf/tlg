@@ -171,18 +171,16 @@ void Object016d6130::FUN_01448aa0(int frame, int from, int to, float fraction)
  * between the two by the second's conjugate), and handed back. The unit's
  * own function: rax is not set at the `ret` (0x1449151), the link having
  * dropped the hidden pointer's sret from a local function (cookbook
- * 1713E-4); its four callers are in FUN_01447490. */
-// NONMATCHING: 182/190 at the base's 921 bytes (round 2160F, six compiles with its caller's three): every
-// instruction in its place, three registers apart in the slerp's first dot product (0x1448e21 to 0x1448e85): the
-// second rotation's z and w in xmm4 and xmm5 and x + y's sum in xmm3 in the base, xmm5, xmm3 and xmm4 here.
+ * 1713E-4); its four callers are in FUN_01447490. The first rotation is
+ * copied ahead of the joint's (0x1448e29); the second is handed to slerp()
+ * in place, as the pose blends hand theirs (func_0108cf60.cpp). */
 static Frame016c1128 FUN_01448dd0(Object01446550 *self, int pose, int joint) /* derived name */
 {
     const Float4A rest(self->poseFrame(pose, 1).unknown10.xyzw);
     const Quaternion from(self->poseFrame(pose, 0).unknown10);
-    const Quaternion to(self->poseFrame(pose, 1).unknown10);
     Float4A own;
     own = self->jointFrame(joint, 0).unknown10.xyzw;
-    Quaternion turn(slerp(from.xyzw, to.xyzw, 0.5f));
+    Quaternion turn(slerp(from.xyzw, self->poseFrame(pose, 1).unknown10.xyzw, 0.5f));
     turn.xyzw = product(Float4A(-rest.x, -rest.y, -rest.z, rest.w), turn.xyzw);
     const Float4A rotation = product(turn.xyzw, own);
     self->jointFrame(joint, 1).unknown0 = self->jointFrame(joint, 0).unknown0;

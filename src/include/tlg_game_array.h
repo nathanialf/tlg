@@ -707,6 +707,23 @@ template <class T> class Array05943280 /* derived name */
         count = 0;
     }
 
+    /* the block of an emptied array given back through the owner its header
+     * names, the capacity 0: the second step of an emptying whose first is
+     * removeAll(). The two stand apart in FUN_0057d360 (`mov dword
+     * [r13+0x78], 0; cmp dword [r13+0x7c], 0; je`, 0x57d621 to 0x57d699) and
+     * in the two graph classes' constructors (0x344c2f to 0x344caa, 0x6745af
+     * to 0x67462a and the edges' arrays after them): both constructors hold
+     * the same two instances in line, where clearOwned(), one body with two
+     * users, is called */
+    void shrinkOwned() /* derived name */
+    {
+        if (capacity != 0) {
+            capacity = 0;
+            data = static_cast<T *>(
+                reallocateOwnedBlock(data, 0, alignof(T), D_5943280[allocator].get()));
+        }
+    }
+
     /* every element destroyed and the count cleared, then the block given
      * back and the block and the capacity cleared (0x1392310, a function of
      * its own over an array of counted references: `mov dword [r14+8], 0`,

@@ -4,11 +4,13 @@
 #include "tlg_game_command003e4440.h"
 #include "tlg_game_debuggeometries057c9c60.h"
 #include "tlg_game_float2.h"
+#include "tlg_game_links00c63970.h"
 #include "tlg_game_name.h"
 #include "tlg_game_object01388080.h"
 #include "tlg_game_object05945a38.h"
 #include "tlg_game_object016b85e0.h"
 #include "tlg_game_object016b9108.h"
+#include "tlg_game_object016bdb18.h"
 #include "tlg_game_object016c7020.h"
 #include "tlg_game_record002033c0.h"
 #include "tlg_libc.h"
@@ -50,6 +52,11 @@ static Float2 circle[64];
 
 /* the registered type of DebugGeometry (leaf_00204080.cpp) */
 extern Type00503fb0 *D_57c9b08; /* derived name */
+
+/* derived name: the queue of messages (func_00a2f210.cpp) */
+extern AtomicRef0045c470<Object016bdb18> D_5827650;
+
+extern Name D_59396fc; /* func_00c64800.cpp */
 
 /* derived names: guarded statics (0x57c9c48 (guard 0x57c9c40), 0x57c9c58 (guard 0x57c9c50)), each registered with Name's destructor 0x1331800 */
 inline const Name &debugGeometryName() /* derived name */
@@ -111,9 +118,10 @@ inline void registerDebugGeometry() /* derived name */
  * (377 names of fields made in line, 126 calls of FUN_00c87e30, the last at
  * 0x1db843); it answers 1 (0x1db889). Its one argument goes to the manager.
  * Nothing calls it directly */
-// NONMATCHING: a draft from the head: 0x1bd010 to 0x1bdbb5, 2,981 bytes of 125,078; 579 of the base's 599
-// instructions there aligned (registers masked, round 2352E). Left there: the frame's size, the argument kept in it
-// (0x1bd02b), what is spilled, and addresses the linker makes. Next: 0x1bdbb5, FUN_00c63220(128) kept at 0x5827650
+// NONMATCHING: a draft from the head: 0x1bd010 to 0x1bdca6, 3,222 bytes of 125,078; 629 of the base's 651
+// instructions there aligned (registers masked, round 2354E). Left there: the frame's size, the argument kept in it
+// (0x1bd02b), what is spilled, and addresses the linker makes. Next: 0x1bdca6, a global tested, an object of 40
+// bytes made when it is empty
 int FUN_001bd010(void *argument) /* derived name */
 {
     /* read once for both words (0x1bd05a). They are untyped in its class:
@@ -145,5 +153,10 @@ int FUN_001bd010(void *argument) /* derived name */
     D_57c9c60 = new DebugGeometries057c9c60;
     D_57c9c80.set(D_5945a38->object(Name("_debug_geometry_world"), D_5939080));
     FUN_00c55dd0(static_cast<Object016b85e0 *>(D_57c9c80.get()), D_5938c40->world.get(), 0);
+
+    /* the queue of messages, with room for 128, linked under one name
+     * (0x1bdbb5, 0x1bdca1) */
+    D_5827650.set(FUN_00c63220(128));
+    FUN_00c633b0(D_5938c40->links, D_59396fc, Name(), D_5827650);
     return 1;
 }
