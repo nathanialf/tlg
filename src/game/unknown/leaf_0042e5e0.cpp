@@ -57,8 +57,10 @@ Object016a9a38::~Object016a9a38()
     reference348.clear();
 }
 
-/* the second point is read whole before the first one's lanes (0x43cdc4 to 0x43cddb, 0x43cf84 to
- * 0x43cf9b): taken by value */
+/* the second point by value: its three lanes are loaded ahead of the first one's (0x43cdc4 to
+ * 0x43cddb, 0x43cf84 to 0x43cf9b). The base holds no copy of it out of line, and standsBy()'s other
+ * two sites have the point in registers from above their loops (0x44a8c3, 0x452044): they show
+ * nothing for or against. Not excluded: a copy of the point made in standsBy() */
 static inline float distance(const Float4A &a, Float4A b) /* derived name */
 {
     const float x = a.x - b.x;

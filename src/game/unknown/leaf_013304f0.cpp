@@ -13,13 +13,14 @@
  * unsigned (INFERRED) and compared as a signed number: the loop counts in 32 bits (0x13305a2) though the keys are read by
  * a 64-bit offset, whose next key needs no sign of its own (0x133056b, 0x1330650); `last` is a signed index
  * (0x13305a7, 0x1330602). */
-// NONMATCHING: 2339 bytes for 2375 (round 2340F; 479 of 512 in common with registers and frame offsets masked). The three
-// arms that make the tangents are the base's (0x1330840 to 0x1330b18) but for what the first tangent's slot puts between
-// them. Left: the base copies the first tangent's y and z whole and puts them back through joined addresses (0x1330b3b,
-// 0x1330b3d, 0x1330c9b, 0x1330c9d), here by the slot's own. Shown with hand-made IR (round 2338F, over an earlier text):
-// with the slot read once as four floats InstCombine makes it a <4 x float>, whose lanes need no cast, and the addresses,
-// the last arm's jump and the restores are the base's. The statement that makes that access is not found. Whether the
-// orders behind the join (0x1330b4d to 0x1330b8d, 0x1330c02, 0x1330cf3, 0x1330d12) follow from it is not shown.
+// NONMATCHING: 2343 bytes for 2375 (round 2342F; 488 of 512 in common with registers and frame offsets masked). From the
+// tangents' scaling to the end the instructions are the base's (0x1330b4d on) but for what the first tangent's slot and the
+// registers give. Left: the base copies the first tangent's y and z whole and puts them back through joined addresses
+// (0x1330b3b, 0x1330b3d, 0x1330c9b, 0x1330c9d), here by the slot's own. Shown with hand-made IR (round 2338F, over an earlier
+// text): with the slot read once as four floats InstCombine makes it a <4 x float>, whose lanes need no cast, and the
+// addresses, the last arm's jump and the restores are the base's. The statement that makes that access is not found. The
+// far point's x is product + key in the base (0x1330d93), y and z key + product (0x1330d98, 0x1330d9c), here all three key +
+// product; the loop's index is counted ahead of the three offsets (0x1330554, 0x1330591), here behind them.
 void FUN_013304f0(const Path01405660 *path, Key013304f0 *key, float time,
                   int smooth) /* derived name */
 {
@@ -66,8 +67,7 @@ void FUN_013304f0(const Path01405660 *path, Key013304f0 *key, float time,
                 Float4 tangent;
                 Curve00517a50::FUN_00517a50(&point.unaligned(), &tangent, path->keys[i].position,
                                             path->keys[i + 1].position, fromTangent, toTangent, t);
-                const Float4A offset(point.x - key->position.x, point.y - key->position.y,
-                                     point.z - key->position.z, point.w);
+                const Float4A offset = point - key->position;
                 const float squared = lengthSquared(offset);
                 if (squared >= 1.0f) {
                     const float scale = unitScale(squared);
@@ -84,6 +84,8 @@ void FUN_013304f0(const Path01405660 *path, Key013304f0 *key, float time,
         key->position = path->keys[last].position;
 
     const Float4A &firstUp = path->keys[0].up;
-    const Float4A &lastUp = path->keys[path->keyCount - 1].up;
+    /* counted again (0x1330db6); a signed index (0x1330dde) */
+    const int lastKey = path->keyCount - 1;
+    const Float4A &lastUp = path->keys[lastKey].up;
     key->up = firstUp * (1.0f - time) + lastUp * time;
 }

@@ -102,16 +102,14 @@ struct Curve00517a50 { /* derived name */
      * has it at no address. Its trace in FUN_013304f0: the first tangent's whole copy is read and put back through
      * addresses joined at 0x1330b32 (0x1330b3b, 0x1330b3d, 0x1330c9b, 0x1330c9d), while the scaling and the limit
      * between them go to the slot itself with float values of their own (0x1330b36 to 0x1330b6c, 0x1330c06 to
-     * 0x1330c10), as of a function that is taken in line after the joined addresses are made. */
+     * 0x1330c10), as of a function that is taken in line after the joined addresses are made. Each scaling is one
+     * vector expression, as limitLength()'s: the three products ahead of the first lane put back (0x1330b53,
+     * 0x1330b71 and 0x1330b7a in front of 0x1330b83). */
     static void scaleTangents(Float4 &fromTangent, Float4 &toTangent, float tangentScale,
                               float limit) /* derived name */
     {
-        fromTangent.x *= tangentScale;
-        fromTangent.y *= tangentScale;
-        fromTangent.z *= tangentScale;
-        toTangent.x *= tangentScale;
-        toTangent.y *= tangentScale;
-        toTangent.z *= tangentScale;
+        fromTangent = fromTangent * tangentScale;
+        toTangent = toTangent * tangentScale;
         if (limit > 0.0f) {
             limitLength(fromTangent, limit);
             limitLength(toTangent, limit);
@@ -134,8 +132,9 @@ struct Curve00517a50 { /* derived name */
      * may alias the keys; the last arm reads `from` ahead of the tangent (the tangent stands on the left, 0x1330ac4)
      * and adds `to` in a step of its own (`to` on the left, 0x1330af0); its step from that point to `to` reads the
      * three lanes of `to` together ahead of the sums (0x1330aa5 to 0x1330ab2) and keeps the point's w (`from`'s,
-     * 0x1330b18), so the point is the left operand and `to` the one taken by value (INFERRED: the spelling of the
-     * turned sign); the tangents move whole as one 32-bit vector (0x1330717, 0x1330ca8), which this compiler does for
+     * 0x1330b18), so the point is the left operand and `to` the one taken by value (INFERRED: the spelling of
+     * the turned sign: the base holds plain subtractions there, `to` less the point, 0x1330ad0 to 0x1330ada, no product
+     * and no flipped sign, and no operator known here gives a difference the right operand's w); the tangents move whole as one 32-bit vector (0x1330717, 0x1330ca8), which this compiler does for
      * a four-byte aligned Float4 and not for Float4A. */
     static void tangents(const Key013304f0 *keys, int lastKey, int i, float tangentScale,
                          float limit, Float4 &fromTangent, Float4 &toTangent) /* derived name */

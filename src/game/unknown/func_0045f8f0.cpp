@@ -762,8 +762,8 @@ static inline bool stands(SimpleSoldierAi2Ext *self, const Float4A &pos,
  * strength and side, the motion codes of the frame, its weapon's next kind and its state's step;
  * whether it is in the state asked for. Every name here is derived. */
 // NONMATCHING: about the base's 15943 bytes, the whole text; its frame, the count of those before
-// it, the fall, the way back and the hit but for (in its order) the guard's address (0x43c7c4), the
-// slope's weights (0x43dd95), the new hit's place (0x43eb19) and guarded (0x43e889).
+// it, the fall, the way back, the hit and the weapon but for the guard's address (0x43c7c4), the
+// slope's weights (0x43dd95), guarded (0x43e889) and the feet's ground (0x43fa1e, 0x43fbfa).
 bool FUN_0043c7b0(SimpleSoldierAi2Ext *self) /* derived name */
 {
     if (self->unknown48b) {
@@ -1163,12 +1163,15 @@ bool FUN_0043c7b0(SimpleSoldierAi2Ext *self) /* derived name */
                 if (!listed) {
                     if (state && !state->unknown31 && state->unknown48 == 2 &&
                         self->targetInfo->target40 && self->targetInfo->target40->activeTarget() &&
-                        isA(self->targetInfo->target40->activeTarget(), D_57d84e0) &&
-                        !(second && static_cast<const SoldierTargetPlayer *>(
-                                        self->targetInfo->target40->activeTarget())
-                                            ->names4f0.indexOf(D_57d85a0) >= 0))
-                        strength = 0;
-                    else if (strength >= 3 && self->leanSmall < 100.0f)
+                        isA(self->targetInfo->target40->activeTarget(), D_57d84e0)) {
+                        const SoldierTargetPlayer *player =
+                            static_cast<const SoldierTargetPlayer *>(
+                                self->targetInfo->target40->activeTarget());
+                        const bool held = player->names4f0.indexOf(D_57d85a0) >= 0;
+                        if (!(second && held))
+                            strength = 0;
+                    }
+                    if (strength >= 3 && self->leanSmall < 100.0f)
                         strength = 2;
                 }
                 motion = self->motion340;
@@ -1246,10 +1249,13 @@ bool FUN_0043c7b0(SimpleSoldierAi2Ext *self) /* derived name */
     if (self->unknown489 || soldiersOf()->unknown174) {
         const SoldierTargetInfo *near = self->targetInfo->target48;
         if (near && (near->recognitionFlags & 0x81) == 1) {
-            bool moving = near->value64 > 0.0f;
-            if (!moving && !self->unknown48b && self->history.size() != 0) {
-                moving = self->history.size() > 2;
-                if (!moving) {
+            bool moving = false;
+            if (near->value64 > 0.0f) {
+                moving = true;
+            } else if (!self->unknown48b && self->history.size() != 0) {
+                if (self->history.size() > 2) {
+                    moving = true;
+                } else {
                     const Float4A &last = self->history.at(self->history.size() - 1);
                     const float x = self->pos.x - last.x;
                     const float y = self->pos.y - last.y;
@@ -1276,32 +1282,34 @@ bool FUN_0043c7b0(SimpleSoldierAi2Ext *self) /* derived name */
     /* the weapon's next kind */
     Machines00ad5370 *machine = self->unknown380;
     const int wanted = machine->target8;
-    const State004590c0 *flags = self->state390;
     bool ranged = (machine->current != -1 ? machine->current : machine->target) == 2;
-    if (ranged && flags &&
-        (flags->unknown36 || flags->unknown3c ||
-         (flags->unknown38 &&
-          !(self->targetInfo->target50 && targetKind(self->targetInfo->target50) == 0))))
-        ranged = false;
+    if (ranged) {
+        const State004590c0 *flags = self->state390;
+        if (flags && (flags->unknown36 || flags->unknown3c ||
+                      (flags->unknown38 && !(self->targetInfo->target50 &&
+                                             targetKind(self->targetInfo->target50) == 0))))
+            ranged = false;
+    }
     const int weapon = self->unknown368;
     self->unknown486 = ranged != (weapon == 8);
     int next = wanted;
     if (self->unknown486 && self->motion340->holds(D_57d5280)) {
-        const bool changes = mayChange(machine) && soldiersOf()->time44 - machine->time10 >= -1.0f;
-        next = changes ? wanted : 0;
-        if (!changes && ranged) {
-            float wait = 10.0f;
-            const SoldierTargetInfo *target = self->targetInfo->target50;
-            if (target && targetKind(target) == 1) {
-                const int state = self->part388->unknown48;
-                wait = state == 3 ? 10.0f : state != 0 ? 5.0f : 10.0f;
+        if (!(mayChange(machine) && soldiersOf()->time44 - machine->time10 >= -1.0f)) {
+            next = 0;
+            if (ranged) {
+                float wait = 10.0f;
+                const SoldierTargetInfo *target = self->targetInfo->target50;
+                if (target && targetKind(target) == 1) {
+                    const int state = self->part388->unknown48;
+                    wait = state == 3 ? 10.0f : state != 0 ? 5.0f : 10.0f;
+                }
+                next = wanted;
+                if (weapon == -1 && self->time520 - self->time36c >= wait)
+                    next = 1;
             }
-            next = wanted;
-            if (weapon == -1 && self->time520 - self->time36c >= wait)
-                next = 1;
         }
     }
-    if (!ranged && weapon != 8)
+    if (!ranged && !self->unknown486)
         next = mayThrow(self) ? 2 : 0;
     if (next != wanted) {
         machine->unknown14 = false;

@@ -23,13 +23,6 @@ int FUN_001a6f30(unsigned value); /* derived name: log2 (leaf_001a6f30.cpp) */
  * for a block whose +0x4 is 1, else FUN_001a70c0 and FUN_001a71f0) and the
  * sizes and shifts made of them. 0x80d30001 for a pitch or height not a
  * whole number of +0x68 or +0x6c, or a count times +0x40 below 4; else 0. */
-// NONMATCHING: 239/265, 966 bytes for 962 (5 compiles): every instruction the base's to the tail; there the
-// registers of the last block differ: the base keeps the count in edi, +0x68 in ecx (the divisor the pitch is
-// tested against, ecx then taking the 0x80d30001 the returns share) and +0x44 in esi; this build the count in
-// r9d, +0x68 in edi and +0x44 in ecx (the shared 0x80d30001 materialised a division earlier; REX bytes give
-// the 4). Measured: the tile's bytes as thickness * bits * 64 / 8 gave the base's `shl 3; and 0x1ffffff8` and
-// r13/r15; the last test as a select on `> 3` the base's `cmova`. Next: what orders the greedy allocator's
-// queue for the count (its live range from the +0x84 store through the select).
 int FUN_001ac870(Object001ac870 *self, const SurfaceParams001aebe0 *params) /* derived name */
 {
     if (!params)
@@ -138,8 +131,8 @@ int FUN_001ac870(Object001ac870 *self, const SurfaceParams001aebe0 *params) /* d
     self->channelMask = (self->channels - 1) << self->interleaveShift;
     self->groupOffset = params->unknown2d;
     self->channelOffset = 0;
-    self->blockWidth = self->groupWidth * self->channels * self->aspect * 8;
-    self->blockHeight = self->groupHeight * self->groups * 8 / self->aspect;
+    self->blockWidth = 8 * self->groupWidth * self->channels * self->aspect;
+    self->blockHeight = 8 * self->groupHeight * self->groups / self->aspect;
     self->slice = params->slice;
     if (self->pitch % self->blockWidth != 0)
         return 0x80d30001;
@@ -164,12 +157,10 @@ static u32 bit001accb0(u32 value, u32 n)
  * the channel, the group and the rest. 0x80d30000 without an output or for a
  * z given with a slice at +0x14; 0x80d30001 for a tile set smaller than
  * +0x70; else 0. */
-// NONMATCHING: 1423 bytes for 1435 (2 compiles; the alignment score is low, every block is the base's in kind):
-// the frame is 0x68 against 0x78 (the base spills `bits` and keeps x and y in r10/r11 the other way round), the
-// tile's bytes are thickness * bits * fragments here (the base fragments * (bits * thickness)), the
-// thickness test is made first here, and the group's rotation, offset and split are narrowed to 32 bits here
-// (the base adds and xors in 64 bits before the mask; the channel's chain is 64-bit in both). Next: the group's
-// chain (which operand keeps it 64-bit: the group kept as u64 from the switch, or the mask read as u64).
+// NONMATCHING: 1458 bytes for 1435, 461 instructions for 454, 385 of them aligned with registers masked: the
+// frame, the numbers' widths, the tile's bytes, the cut's test and the two arms of the element's offset are the
+// base's. Next: half the channels less one is made in each of the two arms that use it in the base (0x1ad0ec,
+// 0x1ad155), once ahead of the switch here (halfChannels); then the registers from 0x1accc1 on.
 int FUN_001accb0(const Object001ac870 *self, u64 *bits, u32 x, u32 y, u32 z,
                  u32 fragment) /* derived name */
 {
@@ -183,61 +174,62 @@ int FUN_001accb0(const Object001ac870 *self, u64 *bits, u32 x, u32 y, u32 z,
         px = x % self->blockWidth;
         py = y % self->blockHeight;
     }
-    u32 channel = 0;
+    u32 channelNumber = 0;
     switch (self->channelMode) {
     case 10:
-        channel = (bit001accb0(px, 4) ^ bit001accb0(py, 3) ^ bit001accb0(px, 5)) |
-                  (bit001accb0(px, 3) ^ bit001accb0(py, 4)) << 1 |
-                  (bit001accb0(px, 5) ^ bit001accb0(py, 5)) << 2;
+        channelNumber = (bit001accb0(px, 4) ^ bit001accb0(py, 3) ^ bit001accb0(px, 5)) |
+                        (bit001accb0(px, 3) ^ bit001accb0(py, 4)) << 1 |
+                        (bit001accb0(px, 5) ^ bit001accb0(py, 5)) << 2;
         break;
     case 12:
-        channel = (bit001accb0(px, 3) ^ bit001accb0(py, 3) ^ bit001accb0(px, 4)) |
-                  (bit001accb0(px, 4) ^ bit001accb0(py, 4)) << 1 |
-                  (bit001accb0(px, 5) ^ bit001accb0(py, 5)) << 2;
+        channelNumber = (bit001accb0(px, 3) ^ bit001accb0(py, 3) ^ bit001accb0(px, 4)) |
+                        (bit001accb0(px, 4) ^ bit001accb0(py, 4)) << 1 |
+                        (bit001accb0(px, 5) ^ bit001accb0(py, 5)) << 2;
         break;
     case 18:
-        channel = (bit001accb0(px, 3) ^ bit001accb0(py, 3) ^ bit001accb0(px, 4)) |
-                  (bit001accb0(px, 4) ^ bit001accb0(py, 4)) << 1 |
-                  (bit001accb0(px, 5) ^ bit001accb0(py, 5)) << 2 |
-                  (bit001accb0(px, 6) ^ bit001accb0(py, 5)) << 3;
+        channelNumber = (bit001accb0(px, 3) ^ bit001accb0(py, 3) ^ bit001accb0(px, 4)) |
+                        (bit001accb0(px, 4) ^ bit001accb0(py, 4)) << 1 |
+                        (bit001accb0(px, 5) ^ bit001accb0(py, 5)) << 2 |
+                        (bit001accb0(px, 6) ^ bit001accb0(py, 5)) << 3;
         break;
     }
+    const u64 channel = channelNumber;
     const u32 groupHeight = self->groupHeight;
     const u32 groups = self->groups;
     const u32 tx = px >> FUN_001a6f30(self->groupWidth * self->channels);
     const u32 ty = py >> FUN_001a6f30(groupHeight);
-    u32 group = 0;
+    u32 groupNumber = 0;
     switch (groups) {
     case 2:
-        group = bit001accb0(tx, 3) ^ bit001accb0(ty, 3);
+        groupNumber = bit001accb0(tx, 3) ^ bit001accb0(ty, 3);
         break;
     case 4:
-        group = (bit001accb0(tx, 3) ^ bit001accb0(ty, 4)) |
-                (bit001accb0(tx, 4) ^ bit001accb0(ty, 3)) << 1;
+        groupNumber = (bit001accb0(tx, 3) ^ bit001accb0(ty, 4)) |
+                      (bit001accb0(tx, 4) ^ bit001accb0(ty, 3)) << 1;
         break;
     case 8:
-        group = (bit001accb0(tx, 3) ^ bit001accb0(ty, 5)) |
-                (bit001accb0(tx, 4) ^ bit001accb0(ty, 4) ^ bit001accb0(ty, 5)) << 1 |
-                (bit001accb0(tx, 5) ^ bit001accb0(ty, 3)) << 2;
+        groupNumber = (bit001accb0(tx, 3) ^ bit001accb0(ty, 5)) |
+                      (bit001accb0(tx, 4) ^ bit001accb0(ty, 4) ^ bit001accb0(ty, 5)) << 1 |
+                      (bit001accb0(tx, 5) ^ bit001accb0(ty, 3)) << 2;
         break;
     case 16:
-        group = (bit001accb0(tx, 3) ^ bit001accb0(ty, 6)) |
-                (bit001accb0(tx, 4) ^ bit001accb0(ty, 5) ^ bit001accb0(ty, 6)) << 1 |
-                (bit001accb0(tx, 5) ^ bit001accb0(ty, 4)) << 2 |
-                (bit001accb0(tx, 6) ^ bit001accb0(ty, 3)) << 3;
+        groupNumber = (bit001accb0(tx, 3) ^ bit001accb0(ty, 6)) |
+                      (bit001accb0(tx, 4) ^ bit001accb0(ty, 5) ^ bit001accb0(ty, 6)) << 1 |
+                      (bit001accb0(tx, 5) ^ bit001accb0(ty, 4)) << 2 |
+                      (bit001accb0(tx, 6) ^ bit001accb0(ty, 3)) << 3;
         break;
     }
+    const u64 group = groupNumber;
 
-    const u32 thickness = self->thickness;
-    u32 tileBytes = 8 * 8 * self->bits * thickness * self->fragments / 8;
+    u32 tileBytes = 8 * 8 * self->bits * self->thickness * self->fragments / 8;
     u64 elementOffset;   /* in bits */
     if (self->kind == 2) /* an element's fragments together */
         elementOffset = element * self->bits * self->fragments + fragment * self->bits;
     else
-        elementOffset = element * self->bits + fragment * (tileBytes / self->fragments) * 8;
+        elementOffset = fragment * (tileBytes / self->fragments) * 8 + element * self->bits;
     u64 splitSlices = 1;
     u64 splitSlice = 0;
-    if (thickness == 1 && tileBytes > self->splitBytes) {
+    if (tileBytes > self->splitBytes && self->thickness == 1) {
         splitSlices = tileBytes / self->splitBytes;
         splitSlice = elementOffset / (self->splitBytes * 8);
         elementOffset %= self->splitBytes * 8;
@@ -260,34 +252,35 @@ int FUN_001accb0(const Object001ac870 *self, u64 *bits, u32 x, u32 y, u32 z,
     if (z != 0 && self->slice != 0)
         return 0x80d30000;
     const u32 slice = self->slice ? self->slice : z;
-    const u64 sliceIndex = splitSlices * z / thickness + splitSlice;
+    const u64 sliceIndex = splitSlices * z / self->thickness + splitSlice;
     const u64 tileRow = y / 8 % self->groupHeight;
     const u64 tileColumn = x / 8 / self->channels % self->groupWidth;
     const u64 tileOffset = (tileRow * self->groupWidth + tileColumn) * tileBytes;
 
+    const u64 groupOffset = self->groupOffset;
+    const u64 channelOffset = self->channelOffset;
     const u64 halfChannels = self->channels / 2;
     u64 channelRotation = 0;
     switch (self->layout) {
     case 12:
     case 13:
     case 14:
-        channelRotation = (halfChannels - 1 > 1 ? halfChannels - 1 : 1) * (slice / thickness);
+        channelRotation = (halfChannels - 1 > 1 ? halfChannels - 1 : 1) * (slice / self->thickness);
         break;
     }
-    const u64 channelIndex =
-        channel ^ ((channelRotation + self->channelOffset) & (self->channels - 1));
-    u64 groupRotation = 0;
+    const u64 channelIndex = channel ^ ((channelRotation + channelOffset) & (self->channels - 1));
+    u32 groupRotation = 0;
     switch (self->layout) {
     case 4:
     case 7:
     case 8:
-        groupRotation = slice / thickness * (self->groups / 2 - 1);
+        groupRotation = slice / self->thickness * (self->groups / 2 - 1);
         break;
     case 12:
     case 13:
     case 14:
-        groupRotation =
-            (halfChannels - 1 > 1 ? halfChannels - 1 : 1) * (slice / thickness) / self->channels;
+        groupRotation = (halfChannels - 1 > 1 ? halfChannels - 1 : 1) * (slice / self->thickness) /
+                        self->channels;
         break;
     }
     u64 splitRotation = 0;
@@ -300,7 +293,7 @@ int FUN_001accb0(const Object001ac870 *self, u64 *bits, u32 x, u32 y, u32 z,
         break;
     }
     const u64 groupIndex =
-        ((groupRotation + self->groupOffset) ^ group ^ splitRotation) & (self->groups - 1);
+        ((groupRotation + groupOffset) ^ group ^ splitRotation) & (self->groups - 1);
 
     const u64 blockOffset =
         ((sliceIndex * blocksDown + blockY) * blocksAcross + blockX) * blockBytes;

@@ -14539,10 +14539,12 @@ class hknpConvexPolytopeShape : public hknpConvexShape
         indices.size = u16(numIndices);
     }
 
-    /* Out of line (0x72e50, slot 0 of its vtable and of the capsule's and
-     * the triangle's): the connectivity's reference released, then
-     * hknpShape's destructor. */
-    virtual ~hknpConvexPolytopeShape();
+    /* Slot 0 of its vtable, of the capsule's and of the triangle's, one body
+     * for the three (0x72e50, at the head of the capsule's object): the
+     * connectivity's reference released, then hknpShape's destructor. Inline
+     * in the class: the capsule's and the triangle's deleting destructors
+     * hold it in two objects (0x72ec0, 0x780a0). */
+    virtual ~hknpConvexPolytopeShape() {}
 
     /* hknpConvexPolytopeShape::Face (records from 0x1694e60): firstIndex
      * (hkUint16) at +0, numIndices and minHalfAngle (hkUint8) at +2 and
