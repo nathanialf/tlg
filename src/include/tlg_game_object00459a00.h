@@ -13,17 +13,17 @@
 #include "tlg_math.h"
 #include "tlg_types.h"
 
-/* derived name: whether the mesh finds a point (leaf_00459a00.cpp) */
+/* derived name: whether the mesh finds a point (func_0045f8f0.cpp) */
 bool FUN_00441580(SimpleSoldierAi2Ext *self, const Float4A &point);
 
-/* derived name: whether the mesh's path reaches a point (leaf_004417e0.cpp) */
+/* derived name: whether the mesh's path reaches a point (func_0045f8f0.cpp) */
 bool FUN_004417e0(SimpleSoldierAi2Ext *self, const Float4A &from, const Float4A &to);
 
 /* derived name: the end of the mesh's path toward a point (leaf_00459b30.cpp) */
 bool FUN_00459b30(SimpleSoldierAi2Ext *self, Vec4 *end, const Float4A &to, const Float4A &from);
 
 /* derived name: the target set from the object where it stands
- * (leaf_00459a00.cpp) */
+ * (func_0045f8f0.cpp) */
 void FUN_0044e520(SimpleSoldierAi2Ext *self);
 
 #endif

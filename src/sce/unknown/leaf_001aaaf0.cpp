@@ -303,22 +303,19 @@ void FUN_001a7d50(__m128i *out, const u8 *src, u32 pitch, u32 step) /* derived n
  * 16-byte blocks at `out`, the first 16 bytes' blocks before the second's
  * sixteen blocks on; the groups by two rows, then by two places, the next
  * band `16 * pitch` bytes further. */
-// NONMATCHING: 806 bytes against 819; the loop-invariant offsets (LSR's, the +16 folded into them) are
-// formed step first and fewer are kept, where the base forms 4p, 4s, 8p, 8s first and spills five
 void FUN_001a7fb0(__m128i *out, const u8 *src, u32 pitch, u32 step) /* derived name */
 {
-    const u32 rows = 4 * pitch;
-    const u32 columns = 4 * step;
+    const u32 stride = 16 * pitch;
     u32 bands = 2;
     do {
-        const __m128i x00 = _mm_loadu_si128((const __m128i *)(src));
-        const __m128i x10 = _mm_loadu_si128((const __m128i *)(src + rows));
-        const __m128i y00 = _mm_loadu_si128((const __m128i *)(src + columns));
-        const __m128i y10 = _mm_loadu_si128((const __m128i *)(src + rows + columns));
-        const __m128i x0h0 = _mm_loadu_si128((const __m128i *)(src + 16));
-        const __m128i x1h0 = _mm_loadu_si128((const __m128i *)(src + rows + 16));
-        const __m128i y0h0 = _mm_loadu_si128((const __m128i *)(src + columns + 16));
-        const __m128i y1h0 = _mm_loadu_si128((const __m128i *)(src + rows + columns + 16));
+        const __m128i x00 = _mm_loadu_si128((const __m128i *)(src + 0 * step + 0 * pitch));
+        const __m128i x10 = _mm_loadu_si128((const __m128i *)(src + 0 * step + 4 * pitch));
+        const __m128i y00 = _mm_loadu_si128((const __m128i *)(src + 4 * step + 0 * pitch));
+        const __m128i y10 = _mm_loadu_si128((const __m128i *)(src + 4 * step + 4 * pitch));
+        const __m128i x0h0 = _mm_loadu_si128((const __m128i *)(src + 0 * step + 0 * pitch + 16));
+        const __m128i x1h0 = _mm_loadu_si128((const __m128i *)(src + 0 * step + 4 * pitch + 16));
+        const __m128i y0h0 = _mm_loadu_si128((const __m128i *)(src + 4 * step + 0 * pitch + 16));
+        const __m128i y1h0 = _mm_loadu_si128((const __m128i *)(src + 4 * step + 4 * pitch + 16));
         out[0] = _mm_unpacklo_epi64(x00, x10);
         out[1] = _mm_unpackhi_epi64(x00, x10);
         out[2] = _mm_unpacklo_epi64(y00, y10);
@@ -327,14 +324,14 @@ void FUN_001a7fb0(__m128i *out, const u8 *src, u32 pitch, u32 step) /* derived n
         out[17] = _mm_unpackhi_epi64(x0h0, x1h0);
         out[18] = _mm_unpacklo_epi64(y0h0, y1h0);
         out[19] = _mm_unpackhi_epi64(y0h0, y1h0);
-        const __m128i x01 = _mm_loadu_si128((const __m128i *)(src + 2 * rows));
-        const __m128i x11 = _mm_loadu_si128((const __m128i *)(src + 3 * rows));
-        const __m128i y01 = _mm_loadu_si128((const __m128i *)(src + 2 * rows + columns));
-        const __m128i y11 = _mm_loadu_si128((const __m128i *)(src + 3 * rows + columns));
-        const __m128i x0h1 = _mm_loadu_si128((const __m128i *)(src + 2 * rows + 16));
-        const __m128i x1h1 = _mm_loadu_si128((const __m128i *)(src + 3 * rows + 16));
-        const __m128i y0h1 = _mm_loadu_si128((const __m128i *)(src + 2 * rows + columns + 16));
-        const __m128i y1h1 = _mm_loadu_si128((const __m128i *)(src + 3 * rows + columns + 16));
+        const __m128i x01 = _mm_loadu_si128((const __m128i *)(src + 0 * step + 8 * pitch));
+        const __m128i x11 = _mm_loadu_si128((const __m128i *)(src + 0 * step + 12 * pitch));
+        const __m128i y01 = _mm_loadu_si128((const __m128i *)(src + 4 * step + 8 * pitch));
+        const __m128i y11 = _mm_loadu_si128((const __m128i *)(src + 4 * step + 12 * pitch));
+        const __m128i x0h1 = _mm_loadu_si128((const __m128i *)(src + 0 * step + 8 * pitch + 16));
+        const __m128i x1h1 = _mm_loadu_si128((const __m128i *)(src + 0 * step + 12 * pitch + 16));
+        const __m128i y0h1 = _mm_loadu_si128((const __m128i *)(src + 4 * step + 8 * pitch + 16));
+        const __m128i y1h1 = _mm_loadu_si128((const __m128i *)(src + 4 * step + 12 * pitch + 16));
         out[4] = _mm_unpacklo_epi64(x01, x11);
         out[5] = _mm_unpackhi_epi64(x01, x11);
         out[6] = _mm_unpacklo_epi64(y01, y11);
@@ -343,14 +340,14 @@ void FUN_001a7fb0(__m128i *out, const u8 *src, u32 pitch, u32 step) /* derived n
         out[21] = _mm_unpackhi_epi64(x0h1, x1h1);
         out[22] = _mm_unpacklo_epi64(y0h1, y1h1);
         out[23] = _mm_unpackhi_epi64(y0h1, y1h1);
-        const __m128i x02 = _mm_loadu_si128((const __m128i *)(src + 2 * columns));
-        const __m128i x12 = _mm_loadu_si128((const __m128i *)(src + rows + 2 * columns));
-        const __m128i y02 = _mm_loadu_si128((const __m128i *)(src + 3 * columns));
-        const __m128i y12 = _mm_loadu_si128((const __m128i *)(src + rows + 3 * columns));
-        const __m128i x0h2 = _mm_loadu_si128((const __m128i *)(src + 2 * columns + 16));
-        const __m128i x1h2 = _mm_loadu_si128((const __m128i *)(src + rows + 2 * columns + 16));
-        const __m128i y0h2 = _mm_loadu_si128((const __m128i *)(src + 3 * columns + 16));
-        const __m128i y1h2 = _mm_loadu_si128((const __m128i *)(src + rows + 3 * columns + 16));
+        const __m128i x02 = _mm_loadu_si128((const __m128i *)(src + 8 * step + 0 * pitch));
+        const __m128i x12 = _mm_loadu_si128((const __m128i *)(src + 8 * step + 4 * pitch));
+        const __m128i y02 = _mm_loadu_si128((const __m128i *)(src + 12 * step + 0 * pitch));
+        const __m128i y12 = _mm_loadu_si128((const __m128i *)(src + 12 * step + 4 * pitch));
+        const __m128i x0h2 = _mm_loadu_si128((const __m128i *)(src + 8 * step + 0 * pitch + 16));
+        const __m128i x1h2 = _mm_loadu_si128((const __m128i *)(src + 8 * step + 4 * pitch + 16));
+        const __m128i y0h2 = _mm_loadu_si128((const __m128i *)(src + 12 * step + 0 * pitch + 16));
+        const __m128i y1h2 = _mm_loadu_si128((const __m128i *)(src + 12 * step + 4 * pitch + 16));
         out[8] = _mm_unpacklo_epi64(x02, x12);
         out[9] = _mm_unpackhi_epi64(x02, x12);
         out[10] = _mm_unpacklo_epi64(y02, y12);
@@ -359,14 +356,14 @@ void FUN_001a7fb0(__m128i *out, const u8 *src, u32 pitch, u32 step) /* derived n
         out[25] = _mm_unpackhi_epi64(x0h2, x1h2);
         out[26] = _mm_unpacklo_epi64(y0h2, y1h2);
         out[27] = _mm_unpackhi_epi64(y0h2, y1h2);
-        const __m128i x03 = _mm_loadu_si128((const __m128i *)(src + 2 * rows + 2 * columns));
-        const __m128i x13 = _mm_loadu_si128((const __m128i *)(src + 3 * rows + 2 * columns));
-        const __m128i y03 = _mm_loadu_si128((const __m128i *)(src + 2 * rows + 3 * columns));
-        const __m128i y13 = _mm_loadu_si128((const __m128i *)(src + 3 * rows + 3 * columns));
-        const __m128i x0h3 = _mm_loadu_si128((const __m128i *)(src + 2 * rows + 2 * columns + 16));
-        const __m128i x1h3 = _mm_loadu_si128((const __m128i *)(src + 3 * rows + 2 * columns + 16));
-        const __m128i y0h3 = _mm_loadu_si128((const __m128i *)(src + 2 * rows + 3 * columns + 16));
-        const __m128i y1h3 = _mm_loadu_si128((const __m128i *)(src + 3 * rows + 3 * columns + 16));
+        const __m128i x03 = _mm_loadu_si128((const __m128i *)(src + 8 * step + 8 * pitch));
+        const __m128i x13 = _mm_loadu_si128((const __m128i *)(src + 8 * step + 12 * pitch));
+        const __m128i y03 = _mm_loadu_si128((const __m128i *)(src + 12 * step + 8 * pitch));
+        const __m128i y13 = _mm_loadu_si128((const __m128i *)(src + 12 * step + 12 * pitch));
+        const __m128i x0h3 = _mm_loadu_si128((const __m128i *)(src + 8 * step + 8 * pitch + 16));
+        const __m128i x1h3 = _mm_loadu_si128((const __m128i *)(src + 8 * step + 12 * pitch + 16));
+        const __m128i y0h3 = _mm_loadu_si128((const __m128i *)(src + 12 * step + 8 * pitch + 16));
+        const __m128i y1h3 = _mm_loadu_si128((const __m128i *)(src + 12 * step + 12 * pitch + 16));
         out[12] = _mm_unpacklo_epi64(x03, x13);
         out[13] = _mm_unpackhi_epi64(x03, x13);
         out[14] = _mm_unpacklo_epi64(y03, y13);
@@ -376,7 +373,7 @@ void FUN_001a7fb0(__m128i *out, const u8 *src, u32 pitch, u32 step) /* derived n
         out[30] = _mm_unpacklo_epi64(y0h3, y1h3);
         out[31] = _mm_unpackhi_epi64(y0h3, y1h3);
         out += 32;
-        src += 4 * rows;
+        src += stride;
     } while (--bands != 0);
 }
 
@@ -856,12 +853,9 @@ void FUN_001a9730(u8 *dst, const __m128i *src, u32 pitch, u32 step) /* derived n
  * are joined by halves in pairs (blocks k and k + 8) and stored as 16-byte
  * rows at four places `2 * step` bytes apart, four rows `2 * pitch` bytes
  * apart at each; the next band `8 * pitch` bytes further. */
-// NONMATCHING: 487 bytes = 487; the loop-invariant offsets are formed step first (2s, 2p, 8p) where the
-// base forms 8p, 2p, 4p, then the step's, and the spills differ; the same with the offsets written out
 void FUN_001a98e0(u8 *dst, const __m128i *src, u32 pitch, u32 step) /* derived name */
 {
-    const u32 rows = 2 * pitch;
-    const u32 columns = 2 * step;
+    const u32 stride = 8 * pitch;
     u32 bands = 2;
     do {
         const __m128i a0 = _mm_shuffle_epi32(src[0], 0xd8);
@@ -872,14 +866,14 @@ void FUN_001a98e0(u8 *dst, const __m128i *src, u32 pitch, u32 step) /* derived n
         const __m128i b1 = _mm_shuffle_epi32(src[9], 0xd8);
         const __m128i b2 = _mm_shuffle_epi32(src[10], 0xd8);
         const __m128i b3 = _mm_shuffle_epi32(src[11], 0xd8);
-        _mm_storeu_si128((__m128i *)(dst), _mm_unpacklo_epi64(a0, b0));
-        _mm_storeu_si128((__m128i *)(dst + rows), _mm_unpackhi_epi64(a0, b0));
-        _mm_storeu_si128((__m128i *)(dst + 2 * rows), _mm_unpacklo_epi64(a1, b1));
-        _mm_storeu_si128((__m128i *)(dst + 3 * rows), _mm_unpackhi_epi64(a1, b1));
-        _mm_storeu_si128((__m128i *)(dst + columns), _mm_unpacklo_epi64(a2, b2));
-        _mm_storeu_si128((__m128i *)(dst + columns + rows), _mm_unpackhi_epi64(a2, b2));
-        _mm_storeu_si128((__m128i *)(dst + columns + 2 * rows), _mm_unpacklo_epi64(a3, b3));
-        _mm_storeu_si128((__m128i *)(dst + columns + 3 * rows), _mm_unpackhi_epi64(a3, b3));
+        _mm_storeu_si128((__m128i *)(dst + 0 * step + 0 * pitch), _mm_unpacklo_epi64(a0, b0));
+        _mm_storeu_si128((__m128i *)(dst + 0 * step + 2 * pitch), _mm_unpackhi_epi64(a0, b0));
+        _mm_storeu_si128((__m128i *)(dst + 0 * step + 4 * pitch), _mm_unpacklo_epi64(a1, b1));
+        _mm_storeu_si128((__m128i *)(dst + 0 * step + 6 * pitch), _mm_unpackhi_epi64(a1, b1));
+        _mm_storeu_si128((__m128i *)(dst + 2 * step + 0 * pitch), _mm_unpacklo_epi64(a2, b2));
+        _mm_storeu_si128((__m128i *)(dst + 2 * step + 2 * pitch), _mm_unpackhi_epi64(a2, b2));
+        _mm_storeu_si128((__m128i *)(dst + 2 * step + 4 * pitch), _mm_unpacklo_epi64(a3, b3));
+        _mm_storeu_si128((__m128i *)(dst + 2 * step + 6 * pitch), _mm_unpackhi_epi64(a3, b3));
         const __m128i a4 = _mm_shuffle_epi32(src[4], 0xd8);
         const __m128i a5 = _mm_shuffle_epi32(src[5], 0xd8);
         const __m128i a6 = _mm_shuffle_epi32(src[6], 0xd8);
@@ -888,16 +882,16 @@ void FUN_001a98e0(u8 *dst, const __m128i *src, u32 pitch, u32 step) /* derived n
         const __m128i b5 = _mm_shuffle_epi32(src[13], 0xd8);
         const __m128i b6 = _mm_shuffle_epi32(src[14], 0xd8);
         const __m128i b7 = _mm_shuffle_epi32(src[15], 0xd8);
-        _mm_storeu_si128((__m128i *)(dst + 2 * columns), _mm_unpacklo_epi64(a4, b4));
-        _mm_storeu_si128((__m128i *)(dst + 2 * columns + rows), _mm_unpackhi_epi64(a4, b4));
-        _mm_storeu_si128((__m128i *)(dst + 2 * columns + 2 * rows), _mm_unpacklo_epi64(a5, b5));
-        _mm_storeu_si128((__m128i *)(dst + 2 * columns + 3 * rows), _mm_unpackhi_epi64(a5, b5));
-        _mm_storeu_si128((__m128i *)(dst + 3 * columns), _mm_unpacklo_epi64(a6, b6));
-        _mm_storeu_si128((__m128i *)(dst + 3 * columns + rows), _mm_unpackhi_epi64(a6, b6));
-        _mm_storeu_si128((__m128i *)(dst + 3 * columns + 2 * rows), _mm_unpacklo_epi64(a7, b7));
-        _mm_storeu_si128((__m128i *)(dst + 3 * columns + 3 * rows), _mm_unpackhi_epi64(a7, b7));
+        _mm_storeu_si128((__m128i *)(dst + 4 * step + 0 * pitch), _mm_unpacklo_epi64(a4, b4));
+        _mm_storeu_si128((__m128i *)(dst + 4 * step + 2 * pitch), _mm_unpackhi_epi64(a4, b4));
+        _mm_storeu_si128((__m128i *)(dst + 4 * step + 4 * pitch), _mm_unpacklo_epi64(a5, b5));
+        _mm_storeu_si128((__m128i *)(dst + 4 * step + 6 * pitch), _mm_unpackhi_epi64(a5, b5));
+        _mm_storeu_si128((__m128i *)(dst + 6 * step + 0 * pitch), _mm_unpacklo_epi64(a6, b6));
+        _mm_storeu_si128((__m128i *)(dst + 6 * step + 2 * pitch), _mm_unpackhi_epi64(a6, b6));
+        _mm_storeu_si128((__m128i *)(dst + 6 * step + 4 * pitch), _mm_unpacklo_epi64(a7, b7));
+        _mm_storeu_si128((__m128i *)(dst + 6 * step + 6 * pitch), _mm_unpackhi_epi64(a7, b7));
         src += 16;
-        dst += 4 * rows;
+        dst += stride;
     } while (--bands != 0);
 }
 

@@ -396,7 +396,7 @@ struct SimpleSoldierAi2Ext : Object01343880 {
     u8 unknowna08[0x40];
     /* +0xa48 to +0xa70: the hit it takes: its strength, until when, its side; the two sides
      * asked for by others; the side it leans to and the three weights of it */
-    int hitLevel;        /* +0xa48 */
+    unsigned hitLevel;   /* +0xa48 (0x43eec9: its remainder by 3, 0x43ef9f: as a float) */
     float hitUntil;      /* +0xa4c */
     int hitSide;         /* +0xa50 */
     int askedSide;       /* +0xa54 */

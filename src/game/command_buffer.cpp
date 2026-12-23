@@ -168,3 +168,54 @@ void CommandBuffer01496a80::dumpConstants(const void *target, u32 offset, u32 dw
     packet[4] = high;
     cursor += 5;
 }
+
+void CommandBuffer01496a80::setViewport(float zMin, float zMax, float xScale, float xOffset,
+                                        float yScale, float yOffset, float zScale,
+                                        float zOffset) /* derived name */
+{
+    if (remaining() < 12 && !reserve(this, 12, userData))
+        return;
+    u32 *packet = cursor;
+    packet[0] = 0xc0026900;
+    packet[1] = 0xb4;
+    float *values = reinterpret_cast<float *>(packet + 2);
+    values[0] = zMin;
+    values[1] = zMax;
+    cursor += 4;
+    packet = cursor;
+    packet[0] = 0xc0066900;
+    packet[1] = 0x10f;
+    values = reinterpret_cast<float *>(packet + 2);
+    values[0] = xScale;
+    values[1] = xOffset;
+    values[2] = yScale;
+    values[3] = yOffset;
+    values[4] = zScale;
+    values[5] = zOffset;
+    cursor += 8;
+}
+
+void CommandBuffer01496a80::setViewportTransformControl(u32 control) /* derived name */
+{
+    if (remaining() < 3 && !reserve(this, 3, userData))
+        return;
+    u32 *packet = cursor;
+    packet[0] = 0xc0016900;
+    packet[1] = 0x206;
+    packet[2] = control;
+    cursor = packet + 3;
+}
+
+void CommandBuffer01496a80::setScissor(u32 left, u32 top, u32 right, u32 bottom) /* derived name */
+{
+    if (remaining() < 4 && !reserve(this, 4, userData))
+        return;
+    const u32 topLeft = (left & 0xffff) | top << 16;
+    const u32 bottomRight = (right & 0xffff) | bottom << 16;
+    u32 *packet = cursor;
+    packet[0] = 0xc0026900;
+    packet[1] = 0xc;
+    packet[2] = topLeft;
+    packet[3] = bottomRight;
+    cursor += 4;
+}

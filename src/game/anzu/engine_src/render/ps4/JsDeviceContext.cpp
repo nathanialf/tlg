@@ -9,6 +9,7 @@
 #include "tlg_game_jsdevicecontext.h"
 #include "tlg_game_member01313f00.h"
 #include "tlg_game_object05adaaa8.h"
+#include "tlg_game_viewport0132f5c0.h"
 #include "tlg_libc.h"
 
 /* The file as its checks name it (0x15ccaa1). */
@@ -43,10 +44,6 @@ inline const PsShader0132bad0 *JsDevice::GetNativeShader(const JsShader0131c920 
 
 /* leaf_012fb9c0.cpp */
 void FUN_012fb9c0(CommandBuffer01496a80 *buffer, const DepthRenderTarget01499280 *target);
-/* derived name: the viewport from the corner and the extent given, with
- * the depth's scale and offset (not written) */
-void FUN_0132f5c0(DrawCommands01330140 *context, u32 left, u32 top, u32 width, u32 height,
-                  float zScale, float zOffset);
 
 /* derived names: a depth target's hierarchical tile word: the depth range in
  * 14-bit steps (bits 4 to 17 and 18 to 31) when the target's stencil tiles
@@ -153,7 +150,8 @@ void ClearDepthStencil(DrawCommands01330140 *context, const DepthRenderTarget014
     buffer.initAsConstantBuffer(constants, 16);
     buffer.setMemoryTypeReadOnly();
     FUN_0132acd0(&member, 1, 0, buffer.regs);
-    FUN_0132f5c0(context, 0, 0, target->word30 & 0xffff, target->word30 >> 16, 0.5f, 0.5f);
+    FUN_0132f5c0(&context->commands, 0, 0, target->word30 & 0xffff, target->word30 >> 16, 0.5f,
+                 0.5f);
     FUN_0132e330(&member);
     FUN_01330140(context);
     context->writeOwedMarker();

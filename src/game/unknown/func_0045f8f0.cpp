@@ -12,6 +12,7 @@
 #include "tlg_game_name.h"
 #include "tlg_game_object00459a00.h"
 #include "tlg_game_object01345900.h"
+#include "tlg_game_object0134b370.h"
 #include "tlg_game_object013b3a80.h"
 #include "tlg_game_object016a9b50.h"
 #include "tlg_game_object016aa1b0.h"
@@ -608,6 +609,16 @@ static inline SoldierTargetInfo *openTarget48(const SimpleSoldierAi2Ext *self) /
     return other && !(state && (state->unknown36 || state->unknown3c)) ? other : 0;
 }
 
+/* the soldier's subtype: the name it was given, else the SubType of its object's "soldier" record
+ * (asked twice in a row, 0x43d71e and 0x43d75b) */
+static inline const Name &subtypeName(const SimpleSoldierAi2Ext *self) /* derived name */
+{
+    if (self->name39c.index)
+        return self->name39c;
+    const GameObjectExt *record = FUN_002a45c0(self->node, &D_57d5304, 1);
+    return record ? record->name58 : D_57d4f60;
+}
+
 static inline const Object00481ec0 *soldiersOf() /* derived name */
 {
     return D_57c9390->world38->soldiers900;
@@ -636,10 +647,20 @@ static inline bool hitsGround(const Object01345900 &query) /* derived name */
     return holder && holder->unknown30 != 0;
 }
 
-/* a slope's weight a frame on: halved while the slope is within the limit, else 10 more */
-static inline float leanWeight(float weight, bool within) /* derived name */
+/* whether the motion of that name is one of a hit */
+static inline bool isHitMotion(const Name &name) /* derived name */
 {
-    return within ? weight * 0.5f : weight + 10.0f;
+    for (int i = 0; i < 32; ++i) {
+        if (D_57d4f90[i].name == name)
+            return true;
+    }
+    return false;
+}
+
+/* a slope's weight a frame on: halved while the slope is within the limit, else 10 more */
+static inline void leanWeight(float &weight, bool within) /* derived name */
+{
+    weight = within ? weight * 0.5f : weight + 10.0f;
 }
 
 /* the point behind the soldier on its way, 4 back over its last points, false where the way is
@@ -718,11 +739,12 @@ static inline bool mayThrow(const SimpleSoldierAi2Ext *self) /* derived name */
  * counted, a fall and a landing, the point it looks at, the slope it leans on, a hit taken by its
  * strength and side, the motion codes of the frame, its weapon's next kind and its state's step;
  * whether it is in the state asked for. Every name here is derived. */
-// NONMATCHING: 15875 bytes for 15943, 3569 instructions for 3578, the whole text; the base's up
-// to the inner loop but for the frame's size (0x138 for 0x148) and one test of takes()'s answer
-// (0x43cc29, 0x43cd75). Open, in the function's order: the inner loops' far way (0x43ce32; at
-// 0x43cff2 the base carries the infinity and the flag through the merge); the blocks of the fall
-// (0x43d2a7 to 0x43d91b), the look point and the hit (0x43e9a0, 0x43ffac) stand elsewhere.
+// NONMATCHING: 15823 bytes for 15943, the whole text; the base's up to the inner loop but for the
+// frame's size (0x138 for 0x148), and most of the fall and of the hit. Open, in the function's
+// order: the inner loops' far way (0x43ce32; at 0x43cff2 the base carries the infinity and the flag
+// through the merge); the old ground's copy (0x43d2e6, one vector there); the lean's zeros
+// (0x43daee); the second list's tests (0x43e221); the way back's arithmetic (0x43e349 to 0x43e75b);
+// guarded and the cap (0x43e889, 0x43ebc1).
 bool FUN_0043c7b0(SimpleSoldierAi2Ext *self) /* derived name */
 {
     if (self->unknown48b) {
@@ -812,7 +834,8 @@ bool FUN_0043c7b0(SimpleSoldierAi2Ext *self) /* derived name */
     Motion0043c0c0 *motion = self->motion340;
     if (motion->holds(D_57d5274))
         self->time4ec = self->time520 + 0.2f;
-    const float fall = self->unknown348->ground.y - self->pos.y;
+    const Float4A &pos = self->pos;
+    const float fall = self->unknown348->ground.y - pos.y;
     if (fall > 0.0f)
         self->fallHeight = fall;
     if (fall >= 100.0f) {
@@ -821,28 +844,25 @@ bool FUN_0043c7b0(SimpleSoldierAi2Ext *self) /* derived name */
         return false;
     }
     if (motion->unknowna0 == 0 && motion->unknowna4 >= 2) {
-        bool stands;
+        int stands;
         if (motion->unknowna8.index) {
-            const Object016b85e0 *node = findNamed<Object016b85e0>(motion->unknowna8, D_5939080);
-            stands = node && (node->unknown24 & 1);
+            const Object016b9108 *named = usableNamed(motion->unknowna8);
+            stands = named && named->isKindOf(D_5939080)
+                         ? static_cast<const Object016b85e0 *>(named)->unknown24 & 1
+                         : 0;
         } else {
-            const GameObjectExt *record = findNamed<GameObjectExt>(self->namea78, D_581b510);
-            stands = record ? record->unknown30 != 0 : self->namea78.index == 0;
+            const Object016b9108 *named = usableNamed(self->namea78);
+            stands = named && named->isKindOf(D_581b510)
+                         ? static_cast<const GameObjectExt *>(named)->unknown30
+                         : self->namea78.index == 0;
         }
         if (!stands) {
             if (self->state390->unknown40) {
                 FUN_00441010(self, true);
                 return false;
             }
-            if (self->unknown49b) {
-                unsigned id = self->name39c.index;
-                if (id == 0) {
-                    const GameObjectExt *record = FUN_002a45c0(self->node, &D_57d5304, 1);
-                    id = (record ? record->name58 : D_57d4f60).index;
-                }
-                if (id != 0)
-                    FUN_004bc570(id, 3, false);
-            }
+            if (self->unknown49b && subtypeName(self).index != 0)
+                FUN_004bc570(subtypeName(self).index, 3, false);
             if (self->node)
                 FUN_004a6bf0(D_57d6b9c, D_57d6b8c, self->node->name);
             return false;
@@ -863,33 +883,16 @@ bool FUN_0043c7b0(SimpleSoldierAi2Ext *self) /* derived name */
         if (self->motion340->unknowna0 != 0) {
             Part0043c0c0_348 *stand = self->unknown348;
             const Float4A before = stand->ground;
-            stand->ground = self->pos;
+            stand->ground = pos;
             stand->time3c = self->time520;
             if (fall >= 17.0f) {
-                if (self->node)
-                    postMessage(D_57d528c, self->node->name, D_57d5290);
+                if (const Object016b85e0 *node = self->node)
+                    postMessage(D_57d528c, node->name, D_57d5290);
                 return false;
             }
-            const Float4A extent(0.01f, 2.0f, 0.01f, 1.0f);
-            bool lands = true;
-            if (fall >= 2.0f) {
-                lands = false;
-                if (Mesh00912740 *mesh = self->mesh) {
-                    Object0134a810 found(self->pos, extent, &self->point110);
-                    FUN_00912740(mesh, &found);
-                    lands = found.unknown44Value() != 0;
-                }
-            }
-            if (lands && fall < -2.0f && !self->state390->unknown3b) {
-                lands = false;
-                if (Mesh00912740 *mesh = self->mesh) {
-                    Object0134a810 found(self->pos, extent, &self->point110);
-                    FUN_00912740(mesh, &found);
-                    lands = found.unknown44Value() != 0;
-                }
-                lands = lands && FUN_004417e0(self, self->pos, before);
-            }
-            if (!lands) {
+            if ((fall >= 2.0f && !FUN_00441580(self, pos)) ||
+                (fall < -2.0f && !self->state390->unknown3b &&
+                 !(FUN_00441580(self, pos) && FUN_004417e0(self, pos, before)))) {
                 FUN_00441670(self->node, D_57d527c, D_57d5ecc);
                 return false;
             }
@@ -978,24 +981,24 @@ bool FUN_0043c7b0(SimpleSoldierAi2Ext *self) /* derived name */
     if (self->leanSide != -1 && (self->unknowna70 == 1 || motion->holds(D_57d5294))) {
         switch (self->leanSide) {
         case 0:
-            self->lean[0] = leanWeight(self->lean[0], motion->slope1d0 < 7.0f);
-            self->lean[1] = leanWeight(self->lean[1], motion->slope1d0 < 14.0f);
-            self->lean[2] = leanWeight(self->lean[2], motion->slope1d0 < 25.0f);
+            leanWeight(self->lean[0], motion->slope1d0 < 7.0f);
+            leanWeight(self->lean[1], motion->slope1d0 < 14.0f);
+            leanWeight(self->lean[2], motion->slope1d0 < 25.0f);
             break;
         case 1:
-            self->lean[0] = leanWeight(self->lean[0], motion->slope1d4 > -7.0f);
-            self->lean[1] = leanWeight(self->lean[1], motion->slope1d4 > -14.0f);
-            self->lean[2] = leanWeight(self->lean[2], motion->slope1d4 > -25.0f);
+            leanWeight(self->lean[0], motion->slope1d4 > -7.0f);
+            leanWeight(self->lean[1], motion->slope1d4 > -14.0f);
+            leanWeight(self->lean[2], motion->slope1d4 > -25.0f);
             break;
         case 2:
-            self->lean[0] = leanWeight(self->lean[0], motion->slope1d4 < 7.0f);
-            self->lean[1] = leanWeight(self->lean[1], motion->slope1d4 < 14.0f);
-            self->lean[2] = leanWeight(self->lean[2], motion->slope1d4 < 25.0f);
+            leanWeight(self->lean[0], motion->slope1d4 < 7.0f);
+            leanWeight(self->lean[1], motion->slope1d4 < 14.0f);
+            leanWeight(self->lean[2], motion->slope1d4 < 25.0f);
             break;
         case 3:
-            self->lean[0] = leanWeight(self->lean[0], motion->slope1d0 > -7.0f);
-            self->lean[1] = leanWeight(self->lean[1], motion->slope1d0 > -14.0f);
-            self->lean[2] = leanWeight(self->lean[2], motion->slope1d0 > -25.0f);
+            leanWeight(self->lean[0], motion->slope1d0 > -7.0f);
+            leanWeight(self->lean[1], motion->slope1d0 > -14.0f);
+            leanWeight(self->lean[2], motion->slope1d0 > -25.0f);
             break;
         }
     }
@@ -1011,26 +1014,22 @@ bool FUN_0043c7b0(SimpleSoldierAi2Ext *self) /* derived name */
     /* a hit */
     if (soldiersOf()->time44 >= self->time4d4) {
         motion = self->motion340;
-        if (self->hitSide != -1) {
-            bool hit = false;
-            for (int i = 0; i < 32 && !hit; ++i)
-                hit = D_57d4f90[i].name == motion->name24;
-            if (!hit) {
-                self->hitLevel = 0;
-                self->hitSide = -1;
-                self->hitUntil = -HUGE_VALF;
-                self->askedSide = -1;
-                self->askedSecondSide = -1;
-                self->leanSide = -1;
-                self->lean[0] = 0.0f;
-                self->lean[1] = 0.0f;
-                self->lean[2] = 0.0f;
-                self->unknowna70 = 0;
-            }
+        if (self->hitSide != -1 && !isHitMotion(motion->name24)) {
+            self->hitLevel = 0;
+            self->hitSide = -1;
+            self->hitUntil = -HUGE_VALF;
+            self->askedSide = -1;
+            self->askedSecondSide = -1;
+            self->leanSide = -1;
+            self->lean[0] = 0.0f;
+            self->lean[1] = 0.0f;
+            self->lean[2] = 0.0f;
+            self->unknowna70 = 0;
         }
         if (!(motion->hitKind == D_57d5298)) {
-            const float force = motion->hitForce;
-            if (const Object0043c7b0_e8 *hit = motion->hit) {
+            const Object0043c7b0_e8 *hit = self->motion340->hit;
+            const float force = self->motion340->hitForce;
+            if (hit) {
                 GameObjectExt *thrown = FUN_002a45c0(hit->node, &D_57d529c, 1);
                 const GameObjectExt *interest = thrown ? FUN_002a45c0(hit->node, &D_57d52a0, 1) : 0;
                 if (interest) {
@@ -1047,114 +1046,120 @@ bool FUN_0043c7b0(SimpleSoldierAi2Ext *self) /* derived name */
             }
             motion = self->motion340;
             const bool busy = isListed(motion->name24, D_57d51a0, 18) || self->unknown484 ||
-                              isListed(motion->name24, D_57d5160, 12);
-            const bool fresh = !busy && force > 0.0f && !self->unknown9dc;
+                              isListed(motion->name24, D_57d5160, 12) || force <= 0.0f ||
+                              self->unknown9dc;
 
-            int level = 0;
-            int side = -1;
-            bool second = false;
-            bool listed = false;
-            if (self->askedSide >= 0) {
-                level = 2;
-                side = self->askedSide;
-                self->askedSide = -1;
-            } else if (self->askedSecondSide >= 0) {
-                level = 2;
-                side = self->askedSecondSide;
-                second = true;
-                self->askedSecondSide = -1;
-            } else if (fresh) {
-                bool third = false;
-                if (motion->hitKind == D_57d52f4) {
+            /* nothing is taken while it is busy but what was asked for */
+            if (!busy || self->askedSide >= 0 || self->askedSecondSide >= 0) {
+                unsigned level = 0;
+                int side;
+                bool second = false;
+                bool listed = false;
+                if (self->askedSide >= 0) {
+                    level = 2;
+                    side = self->askedSide;
+                    self->askedSide = -1;
+                } else if (self->askedSecondSide >= 0) {
+                    level = 2;
+                    side = self->askedSecondSide;
                     second = true;
-                    if (D_5827190)
-                        listed = D_5827190->names.indexOf(Name(D_57d52f8)) >= 0;
+                    self->askedSecondSide = -1;
                 } else {
-                    third = motion->hitKind == D_57d52fc;
-                }
-                const float angle = self->motion340->hitAngle;
-                side = 0;
-                if (angle <= 315.0f && angle >= 45.0f) {
-                    side = 1;
-                    if (angle > 135.0f)
-                        side = angle < 225.0f ? 3 : 2;
-                }
-                const int lastSide = self->hitSide;
-                if (second) {
-                    if (!(soldiersOf()->namee8 == self->name)) {
-                        FUN_00ad7ec0(self->unknownd68, 0, 2);
-                        const SoldierTarget *target = self->targetInfo->target40->activeTarget();
-                        if (target && isA(target, D_57d84e0)) {
-                            const SoldierTargetPlayer *player =
-                                static_cast<const SoldierTargetPlayer *>(target);
-                            const bool held = player->names4f0.indexOf(D_57d85a0) >= 0;
-                            if (listed || held) {
-                                level = 2 | (lastSide == side && self->hitLevel == 2);
+                    bool third = false;
+                    if (motion->hitKind == D_57d52f4) {
+                        second = true;
+                        if (D_5827190)
+                            listed = D_5827190->names.indexOf(Name(D_57d52f8)) >= 0;
+                    } else {
+                        third = motion->hitKind == D_57d52fc;
+                    }
+                    const float angle = self->motion340->hitAngle;
+                    side = 0;
+                    if (angle <= 315.0f && angle >= 45.0f) {
+                        side = 1;
+                        if (angle > 135.0f)
+                            side = angle < 225.0f ? 3 : 2;
+                    }
+                    const int lastSide = self->hitSide;
+                    if (second) {
+                        if (!(soldiersOf()->namee8 == self->name)) {
+                            FUN_00ad7ec0(self->unknownd68, 0, 2);
+                            const SoldierTarget *target =
+                                self->targetInfo->target40->activeTarget();
+                            if (target && isA(target, D_57d84e0)) {
+                                const SoldierTargetPlayer *player =
+                                    static_cast<const SoldierTargetPlayer *>(target);
+                                const bool held = player->names4f0.indexOf(D_57d85a0) >= 0;
+                                if (listed || held) {
+                                    level = 2 | (lastSide == side && self->hitLevel == 2);
+                                } else {
+                                    listed = false;
+                                    if (player->names508.indexOf(D_57d8554) >= 0 &&
+                                        player->unknown590 > 1.8f)
+                                        level = (lastSide == side && self->hitLevel == 2) * 2 + 1;
+                                }
+                            }
+                        }
+                    } else if (third) {
+                        FUN_00ad7ec0(self->unknownd68, 0, 6);
+                        level = force >= 0.5f;
+                    } else if (const Object0043c7b0_e8 *hit = self->motion340->hit) {
+                        const GameObjectExt *kind = FUN_002a45c0(hit->node, &D_57d5300, 0);
+                        if (!(kind && kind->name58 == D_57d5304)) {
+                            const float speed = sqrtf(hit->velocity.x * hit->velocity.x +
+                                                      hit->velocity.y * hit->velocity.y +
+                                                      hit->velocity.z * hit->velocity.z);
+                            const GameObjectExt *weight = FUN_002a45c0(hit->node, &D_57d5308, 1);
+                            if (weight && weight->name58 == D_57d530c) {
+                                if (speed > 2.5f)
+                                    level = 3;
+                                else if (speed > 1.5f)
+                                    level = 2 | (lastSide == side && self->hitLevel == 2);
+                            } else if (weight && weight->name58 == D_57d5310) {
+                                if (speed > 2.5f)
+                                    level = 2 | (lastSide == side && self->hitLevel == 2);
+                                else if (speed > 1.5f)
+                                    level = 2;
+                            } else if (weight && weight->name58 == D_57d5314) {
+                                if (speed > 2.5f)
+                                    level = 2 | (lastSide == side && self->hitLevel == 2);
+                                else if (speed > 1.5f)
+                                    level = 1;
                             } else {
-                                listed = false;
-                                if (player->names508.indexOf(D_57d8554) >= 0 &&
-                                    player->unknown590 > 1.8f)
-                                    level = (lastSide == side && self->hitLevel == 2) * 2 + 1;
+                                if (speed > 2.5f)
+                                    level = 1 + (lastSide == side && self->hitLevel == 2);
+                                else if (speed > 1.5f)
+                                    level = 1;
                             }
                         }
                     }
-                } else if (third) {
-                    FUN_00ad7ec0(self->unknownd68, 0, 6);
-                    level = force >= 0.5f;
-                } else if (const Object0043c7b0_e8 *hit = self->motion340->hit) {
-                    const GameObjectExt *kind = FUN_002a45c0(hit->node, &D_57d5300, 0);
-                    if (!(kind && kind->name58 == D_57d5304)) {
-                        const float speed = sqrtf(hit->velocity.x * hit->velocity.x +
-                                                  hit->velocity.y * hit->velocity.y +
-                                                  hit->velocity.z * hit->velocity.z);
-                        const GameObjectExt *weight = FUN_002a45c0(hit->node, &D_57d5308, 1);
-                        if (weight && weight->name58 == D_57d530c) {
-                            if (speed > 2.5f)
-                                level = 3;
-                            else if (speed > 1.5f)
-                                level = 2 | (lastSide == side && self->hitLevel == 2);
-                        } else if (weight && weight->name58 == D_57d5310) {
-                            if (speed > 2.5f)
-                                level = 2 | (lastSide == side && self->hitLevel == 2);
-                            else if (speed > 1.5f)
-                                level = 2;
-                        } else if (weight && weight->name58 == D_57d5314) {
-                            if (speed > 2.5f)
-                                level = 2 | (lastSide == side && self->hitLevel == 2);
-                            else if (speed > 1.5f)
-                                level = 1;
-                        } else {
-                            if (speed > 2.5f)
-                                level = 1 + (lastSide == side && self->hitLevel == 2);
-                            else if (speed > 1.5f)
-                                level = 1;
-                        }
-                    }
                 }
-            }
 
-            if (side >= 0) {
                 const Object016a9b50 *component =
                     self->node
                         ? static_cast<const Object016a9b50 *>(self->node->component(D_57d5968))
                         : 0;
+                bool guarded = component && component->unknown84 == 1;
                 const State004590c0 *state = self->state390;
-                const bool guarded = component && component->unknown84 == 1;
+                if (state && state->unknown39)
+                    guarded = true;
                 int strength = level;
-                if ((state && state->unknown39) || guarded)
-                    strength = FUN_0045e660(self) ? 0 : std::min(level, 2);
+                if (guarded)
+                    strength = FUN_0045e660(self) ? 0 : std::min(2u, level);
                 if (!listed) {
-                    const SoldierTargetInfo *seen = self->targetInfo->target40;
-                    if (state && !state->unknown31 && state->unknown48 == 2 && seen &&
-                        seen->activeTarget() && isA(seen->activeTarget(), D_57d84e0) &&
-                        !(second && static_cast<const SoldierTargetPlayer *>(seen->activeTarget())
+                    if (state && !state->unknown31 && state->unknown48 == 2 &&
+                        self->targetInfo->target40 && self->targetInfo->target40->activeTarget() &&
+                        isA(self->targetInfo->target40->activeTarget(), D_57d84e0) &&
+                        !(second && static_cast<const SoldierTargetPlayer *>(
+                                        self->targetInfo->target40->activeTarget())
                                             ->names4f0.indexOf(D_57d85a0) >= 0))
                         strength = 0;
                     else if (strength >= 3 && self->lean[0] < 100.0f)
                         strength = 2;
                 }
                 motion = self->motion340;
-                if (motion->holds(D_57d4f84) && strength > 1)
+                const bool capped = motion->holds(D_57d4f84);
+                if (strength > 1 && capped)
                     strength = 1;
                 if (strength > 0 &&
                     (!FUN_0045e660(self) || motion->has(D_57d5318) || self->unknowna74 == 1)) {
@@ -1190,7 +1195,7 @@ bool FUN_0043c7b0(SimpleSoldierAi2Ext *self) /* derived name */
                                                     : weapon == 10 ? 3
                                                                    : 0];
                     }
-                    self->hitLevel = (unsigned)self->hitLevel % 3;
+                    self->hitLevel %= 3;
                     if (code != -1) {
                         if (second) {
                             FUN_00441670(self->node, D_57d531c, D_57d4f60);
@@ -1201,7 +1206,7 @@ bool FUN_0043c7b0(SimpleSoldierAi2Ext *self) /* derived name */
                             }
                         }
                         self->time4d4 = soldiersOf()->time44 + 0.6f;
-                        self->hitUntil = (unsigned)self->hitLevel + soldiersOf()->time44;
+                        self->hitUntil = self->hitLevel + soldiersOf()->time44;
                         if ((unsigned)code <= 0x9a)
                             self->codes.pushOwned(code);
                     }
@@ -1343,4 +1348,112 @@ bool FUN_0043c7b0(SimpleSoldierAi2Ext *self) /* derived name */
         self->time514 = time + (span.low + (span.high - span.low) * (rand() / (float)RAND_MAX));
     }
     return arrived;
+}
+
+/* derived names: whether the mesh's path from one point ends at the other:
+ * false without the mesh at +0x228 or when the mesh does not find the
+ * second point (FUN_00441580's search: an Object0134a810 of the point,
+ * (0.01, 2, 0.01, 1) and the point at +0x110); else a path is searched from
+ * the first to the second (an Object0134b370 with the object's +0x220 and
+ * (3, 15, 3, 1) twice), and the answer is whether its last point is within
+ * 2 of the found point in height and 0.5 of it on the ground; false for a
+ * path of no points. Callers FUN_0044f9e0 (twice) and FUN_00459dc0. */
+bool FUN_004417e0(SimpleSoldierAi2Ext *self, const Float4A &from,
+                  const Float4A &to) /* derived name */
+{
+    if (Mesh00912740 *mesh = self->mesh) {
+        const Float4A extent(0.01f, 2.0f, 0.01f, 1.0f);
+        Object0134a810 found(to, extent, &self->point110);
+        FUN_00912740(mesh, &found);
+        if (!found.unknown44Value())
+            return false;
+        Object0134b370 path(from, to, &self->point110);
+        path.unknown38 = self->unknown220;
+        path.unknown50 = Float4A(3.0f, 15.0f, 3.0f, 1.0f);
+        path.unknown60 = Float4A(3.0f, 15.0f, 3.0f, 1.0f);
+        FUN_00912740(self->mesh, &path);
+        const int count = path.points().size();
+        if (count > 0) {
+            const Vec4 &last = path.points().at(count - 1);
+            if (fabsf(lane(last, 1) - found.hit.y) > 2.0f)
+                return false;
+            const float x = found.hit.x - lane(last, 0);
+            const float z = found.hit.z - lane(last, 2);
+            return sqrtf(x * x + z * z) <= 0.5f;
+        }
+    }
+    return false;
+}
+
+/* derived names: FUN_0044e770 (4714 bytes) works out the point the object
+ * goes to from its position; not written */
+Float4 FUN_0044e770(SimpleSoldierAi2Ext *self, const Float4 &position, u8 *unknown270,
+                    const Source00459a00 *source);
+
+/* derived name: whether the mesh finds a point: false without the mesh at
+ * +0x228; else an Object0134a810 made from the point given, (0.01, 2, 0.01,
+ * 1) and the point at +0x110 is handed to FUN_00912740, and the answer is
+ * whether its int at +0x44 is not zero. In line in FUN_0044e520 (0x44e67c to
+ * 0x44e728) and called by FUN_00ac7c90 (0xac7d11), another file's. */
+bool FUN_00441580(SimpleSoldierAi2Ext *self, const Float4A &point) /* derived name */
+{
+    if (Mesh00912740 *mesh = self->mesh) {
+        const Float4A extent(0.01f, 2.0f, 0.01f, 1.0f);
+        Object0134a810 query(point, extent, &self->point110);
+        FUN_00912740(mesh, &query);
+        return query.unknown44Value() != 0;
+    }
+    return false;
+}
+
+/* derived name: the target set from the object where it stands: the nine
+ * values' defaults, the object's position and direction (and the opposite
+ * direction), no names, and whether the mesh finds the position
+ * (FUN_00441580, in line in the base). */
+void FUN_0044e520(SimpleSoldierAi2Ext *self) /* derived name */
+{
+    Target00459a00 *target = self->target;
+    target->unknown70 = 0.0f;
+    target->unknown74 = 0.0f;
+    target->unknown78 = 0.1f;
+    target->unknown7c = 360.0f;
+    target->unknown80 = 0.0f;
+    target->unknown84 = 0.1f;
+    target->unknown88 = 360.0f;
+    target->unknown8c = 180.0f;
+    target->unknown90 = 1;
+    target->position50 = self->pos;
+    target->opposite60.set(-self->dirXZ.x, -self->dirXZ.y, -self->dirXZ.z, self->dirXZ.w);
+    target->position30 = self->pos;
+    target->direction40 = self->dirXZ;
+    target->name94.release();
+    target->name98.release();
+    target->name9c.release();
+    target->unknowna0 = 0;
+    target->founda4 = FUN_00441580(self, self->pos);
+    target->unknowna8 = 0;
+    target->unknownac = 0;
+}
+
+/* derived names: whether the object has arrived (called twice by
+ * FUN_0044f9e0): a source of kind 0x14 sets the target at once; otherwise
+ * the point to go to is within 2 of the position in height and within the
+ * source's reach (1 with none) across. */
+bool FUN_00459a00(SimpleSoldierAi2Ext *self) /* derived name */
+{
+    const Source00459a00 *source = self->source;
+    if (source && source->kind == 0x14) {
+        FUN_0044e520(self);
+        self->target->unknown8c = self->source->unknown24;
+        return true;
+    }
+    const Float4 position(self->position);
+    const Float4 goal = FUN_0044e770(self, position, self->unknown270, source);
+    const float reach = self->source ? self->source->reach : 1.0f;
+    const float dy = position.y - goal.y;
+    if (dy > 2.0f || dy < -2.0f)
+        return false;
+    const float dx = goal.x - position.x;
+    const float dz = goal.z - position.z;
+    return sqrtf(dx * dx + dz * dz) <= reach;
 }

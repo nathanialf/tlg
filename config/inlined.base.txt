@@ -29,3 +29,7 @@ _ZNK14Object016d03389blendKeysEPK16CurveKey016d0300S2_f
 # The soldier's targets' two answers, inlined in FUN_0043c7b0 (0x43cbd3 to 0x43cc2b, 0x43cc3b to 0x43cc59) and, the position, in FUN_00430580:
 _ZNK17SoldierTargetInfo13worldPositionEv
 _ZNK24SoldierTargetInfoManager5takesEPK14Object016b85e0
+# The graphics library's viewport packets, inlined in FUN_0132f5c0 (0x132f628 to 0x132f6f8, 0x132f708 to 0x132f75f, 0x132f76f to 0x132f7da):
+_ZN21CommandBuffer01496a8011setViewportEffffffff
+_ZN21CommandBuffer01496a8027setViewportTransformControlEj
+_ZN21CommandBuffer01496a8010setScissorEjjjj

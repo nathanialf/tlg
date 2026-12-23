@@ -55,11 +55,12 @@ const Float4A &SoldierTargetInfo::worldPosition() const /* derived name */
 
 bool SoldierTargetInfoManager::takes(const Object016b85e0 *node) const /* derived name */
 {
-    if (unknown88 < 0.0f)
-        return false;
     bool same;
-    if (nodeTakenIs(node, &same))
-        return same;
-    const bool found = targetTakenIs(node, &same);
-    return found && same;
+    if (unknown88 < 0.0f) {
+        same = false;
+    } else if (!nodeTakenIs(node, &same)) {
+        const bool found = targetTakenIs(node, &same);
+        same &= found;
+    }
+    return same;
 }

@@ -92,6 +92,19 @@ struct CommandBuffer01496a80 /* derived name */
      * each with 0x8c40000, `vxorps xmm0` stored at +8, 0xa at +0x18) */
     void acquireMemZeroed(u32 control);
 
+    /* derived names: the packets of a viewport, out of line likewise, in line in FUN_0132f5c0
+     * alone: that library function is built without optimisation, and there the cursor would be
+     * read once for a packet and the test behind it; both reads are kept (0x132f66d and 0x132f6fa,
+     * 0x132f735 and 0x132f761), as a unit's own pipeline leaves them. The depth range (0xc0026900
+     * at the register 0xb4) and the scale and offset of each axis (0xc0066900 at 0x10f) under one
+     * reservation: */
+    void setViewport(float zMin, float zMax, float xScale, float xOffset, float yScale,
+                     float yOffset, float zScale, float zOffset);
+    /* the register 0x206: */
+    void setViewportTransformControl(u32 control);
+    /* two corners of 16-bit coordinates (0xc0026900 at the register 0xc): */
+    void setScissor(u32 left, u32 top, u32 right, u32 bottom);
+
     /* derived names: the type-3 set-shader-register packets (0xc0007600
      * with the count of data dwords less one in bits 16 to 29, bit 1 set for
      * the stage 0, the compute shader's) that write a shader stage's user
