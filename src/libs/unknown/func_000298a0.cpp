@@ -6,9 +6,6 @@
  * the volumes and the centre of mass summed over the elements in the
  * group's frame, then each element's inertia turned into that frame and
  * shifted to the group's centre; a group without mass fails. */
-// NONMATCHING: 132 of 139, size equal. Left: the first loop's tail (0x2992b to 0x29949): the
-// base adds the translation in place (xmm4), adds the volume, broadcasts the mass into xmm5 and
-// steps the pointer before the product; here the broadcast comes first and the step last.
 hkResult FUN_000298a0(const hkArray<hkMassElement> &elements, hkMassProperties &result)
 {
     Vec4 groupCenterOfMass = _mm_setzero_ps();
@@ -18,10 +15,10 @@ hkResult FUN_000298a0(const hkArray<hkMassElement> &elements, hkMassProperties &
         const hkMassElement &element = elements[i];
         const Vec4 centerOfMass =
             transformPosition(element.transform, element.properties.centerOfMass.quad);
-        groupVolume += element.properties.volume;
         const Vec4 mass = _mm_set1_ps(element.properties.mass);
         groupCenterOfMass = _mm_add_ps(groupCenterOfMass, _mm_mul_ps(centerOfMass, mass));
         groupMass = _mm_add_ps(groupMass, mass);
+        groupVolume += element.properties.volume;
     }
     if (!_mm_ucomigt_ss(groupMass, _mm_setzero_ps())) {
         return HK_FAILURE;

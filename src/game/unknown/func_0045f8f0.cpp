@@ -762,9 +762,9 @@ static inline bool stands(SimpleSoldierAi2Ext *self, const Float4A &pos,
  * strength and side, the motion codes of the frame, its weapon's next kind and its state's step;
  * whether it is in the state asked for. Every name here is derived. */
 // NONMATCHING: about the base's 15943 bytes, the whole text; its frame, the count of those before
-// it, the fall, the way back, the hit and the weapon but for registers, the places of blocks and three
-// ways: + 10 of the slope's last two sides is one block (0x43de3f), guarded is tested again where the
-// state sets it (0x43e891), and the target's flag behind the reach of 8 or 6 (0x43e950).
+// it, the fall, the way back, the hit and the weapon but for registers, the places of blocks and two
+// ways: the slope's third weight has one halving for the four sides (0x43de35) and + 10 three times,
+// one of them for the last two (0x43de3f); guarded is tested again where the state sets it (0x43e891).
 bool FUN_0043c7b0(SimpleSoldierAi2Ext *self) /* derived name */
 {
     if (self->unknown48b) {
@@ -944,9 +944,11 @@ bool FUN_0043c7b0(SimpleSoldierAi2Ext *self) /* derived name */
                     const Float4A back = directionXZ(start, behind);
                     const Float4A toward = directionXZ(pos, held->worldPosition());
                     if (FUN_00441a50(toward, back) > 90.0f) {
-                        float reach = 4.0f;
-                        if (targetKind(held) == 0 && !(held->recognitionFlags & 0x80) &&
-                            held->unknown78 <= 15) {
+                        float reach;
+                        if (targetKind(held) != 0 || (held->recognitionFlags & 0x80) ||
+                            held->unknown78 > 15) {
+                            reach = 4.0f; /* the way that falls (0x43e738) */
+                        } else {
                             reach = 8.0f;
                             if (degreesBetweenXYZ(normalizedXZ(toward), self->dirXZ) > 30.0f)
                                 reach = 6.0f;
@@ -1001,32 +1003,26 @@ bool FUN_0043c7b0(SimpleSoldierAi2Ext *self) /* derived name */
         self->leanLarge = 0.0f;
     }
     if (self->leanSide != -1 && (self->unknowna70 == 1 || motion->holds(D_57d5294))) {
-        /* the third weight asks the other way round: its four halvings are one block, the way that falls
-         * into the store (0x43de35), and + 10 stands in the first two cases (0x43dd9b, 0x43ddd3) */
         switch (self->leanSide) {
         case 0:
             leanWeight(self->leanSmall, motion->slope1d0 < 7.0f);
             leanWeight(self->leanMiddle, motion->slope1d0 < 14.0f);
-            self->leanLarge =
-                motion->slope1d0 >= 25.0f ? self->leanLarge + 10.0f : self->leanLarge * 0.5f;
+            leanWeight(self->leanLarge, motion->slope1d0 < 25.0f);
             break;
         case 1:
             leanWeight(self->leanSmall, motion->slope1d4 > -7.0f);
             leanWeight(self->leanMiddle, motion->slope1d4 > -14.0f);
-            self->leanLarge =
-                motion->slope1d4 <= -25.0f ? self->leanLarge + 10.0f : self->leanLarge * 0.5f;
+            leanWeight(self->leanLarge, motion->slope1d4 > -25.0f);
             break;
         case 2:
             leanWeight(self->leanSmall, motion->slope1d4 < 7.0f);
             leanWeight(self->leanMiddle, motion->slope1d4 < 14.0f);
-            self->leanLarge =
-                motion->slope1d4 >= 25.0f ? self->leanLarge + 10.0f : self->leanLarge * 0.5f;
+            leanWeight(self->leanLarge, motion->slope1d4 < 25.0f);
             break;
         case 3:
             leanWeight(self->leanSmall, motion->slope1d0 > -7.0f);
             leanWeight(self->leanMiddle, motion->slope1d0 > -14.0f);
-            self->leanLarge =
-                motion->slope1d0 <= -25.0f ? self->leanLarge + 10.0f : self->leanLarge * 0.5f;
+            leanWeight(self->leanLarge, motion->slope1d0 > -25.0f);
             break;
         }
     }
