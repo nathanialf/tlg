@@ -724,13 +724,17 @@ static inline bool mayThrow(const SimpleSoldierAi2Ext *self) /* derived name */
     if (self->unknown348->time30 + 0.5f > time)
         return false;
     const Machines00ad5370 *state = self->unknown380;
-    float reach = 3.0f;
+    /* set in two ways, as the base has them (0x440305, 0x440536). Measured: a conditional expression
+     * between the two is a load from a table of both */
+    float reach;
     if (mayChange(state) && time - state->time10 >= -1.0f)
         reach = 3.5f;
-    const float height = info->soldierTarget.get()->position.y - self->pos.y;
+    else
+        reach = 3.0f;
+    const float height = info->worldPosition().y - self->pos.y;
     if (height < -0.75f || height >= 2.0f)
         return false;
-    return distanceXZ(self->pos, info->soldierTarget.get()->position) <= reach;
+    return distanceXZ(self->pos, info->worldPosition()) <= reach;
 }
 
 /* the ground it stands on taken anew: false where it fell to its death, or fell or rose off the mesh;
@@ -1374,6 +1378,8 @@ bool FUN_0043c7b0(SimpleSoldierAi2Ext *self) /* derived name */
         soldiers = soldiersOf();
         const Value004aeee0 *value =
             static_cast<const Value004aeee0 *>(soldiers->unknown88->unknowna8.get());
+        /* the last index is a value made ahead of the choice (0x43fc00 to 0x43fc17, no jump). Measured: with
+         * the index clamped inside the choice, by std::min or written out, a jump stays */
         const int last = std::min(soldiers->count154 - 1, 7);
         const Value004aeee0::Span &span = value->spans50[soldiers->count154 > 0 ? last : 0];
         self->time514 = time + (span.low + (span.high - span.low) * (rand() / (float)RAND_MAX));

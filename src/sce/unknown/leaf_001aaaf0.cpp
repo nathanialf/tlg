@@ -939,10 +939,10 @@ static u64 turn001accb0(u32 channels) /* derived name */
  * the channel, the group and the rest. 0x80d30000 without an output or for a
  * z given with a slice at +0x14; 0x80d30001 for a tile set smaller than
  * +0x70; else 0. */
-// NONMATCHING: 1440 bytes for 1435, 456 instructions for 454, 404 of them aligned with registers masked; the
+// NONMATCHING: 1439 bytes for 1435, 456 instructions for 454, 407 of them aligned with registers masked; the
 // frame is the base's (0x78). Next, in order: the output pointer is spilled at the entry in the base (0x1acce2)
-// and kept in a register here up to the channel's switch; in case 10 `y >> 4` stands ahead of `x >> 3`
-// (0x1acdc7, 0x1acdd8); the sum of the block's and the tile's offsets has the block's first (0x1ad1f3).
+// and kept in a register here over the first call; in case 10 `y >> 4` stands ahead of `x >> 3` (0x1acdc7,
+// 0x1acdd8); the sum of the block's and the tile's offsets has the block's first (0x1ad1f3).
 int FUN_001accb0(const Object001ac870 *self, u64 *bits, u32 x, u32 y, u32 z,
                  u32 fragment) /* derived name */
 {
@@ -972,10 +972,11 @@ int FUN_001accb0(const Object001ac870 *self, u64 *bits, u32 x, u32 y, u32 z,
                         (((px >> 6) ^ (py >> 5)) & 1) << 3;
         break;
     }
-    const u64 channel = channelNumber;
+    const u32 tilesAcross = self->groupWidth * self->channels;
     const u32 groupHeight = self->groupHeight;
     const u32 groups = self->groups;
-    const u32 shiftX = FUN_001a6f30(self->groupWidth * self->channels);
+    const u64 channel = channelNumber;
+    const u32 shiftX = FUN_001a6f30(tilesAcross);
     const u32 shiftY = FUN_001a6f30(groupHeight);
     const u32 tx = px >> shiftX;
     const u32 ty = py >> shiftY;

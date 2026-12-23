@@ -22,7 +22,7 @@ PathPoint0051b980 *FUN_0051de70(Object016ab1d8 *path, float distance,
         PathPoint0051b980 *next = static_cast<PathPoint0051b980 *>(point->previous8);
         if (previous && next) {
             if (point != path->unknown270) {
-                const Float4A middle = (previous->point + next->point) * 0.5f;
+                const Float4A middle = (next->point + previous->point) * 0.5f;
                 const Float4A &at = point->point;
                 const float x = at.x + (middle.x - at.x) * strength;
                 const float y = at.y + (middle.y - at.y) * strength;

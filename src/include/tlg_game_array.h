@@ -168,6 +168,22 @@ template <class T> class Array05943280 /* derived name */
             new (&data[index]) T;
     }
 
+    /* extend() with the block reallocated through the owner its header
+     * names (FUN_00c74fd0: `movzx ecx, byte [rsi-0x10]; mov edi, 0; cmp ecx,
+     * 0xa; jne` at 0xc76a10, then the owner's slot 5) */
+    void extendOwned(unsigned size) /* derived name */
+    {
+        unsigned index = count;
+        count = size;
+        if (count > capacity) {
+            capacity = size;
+            data = static_cast<T *>(reallocateOwnedBlock(data, size * sizeof(T), alignof(T),
+                                                         D_5943280[allocator].get()));
+        }
+        for (; index < size; ++index)
+            new (&data[index]) T;
+    }
+
     /* appends a copy of the value, growing the block first when it is full,
      * and returns the new element's index (FUN_013dfb60: the old count kept
      * in r15d across the growth and the element's out-of-line copy
@@ -466,6 +482,19 @@ template <class T> class Array05943280 /* derived name */
             const unsigned bytes = size * sizeof(T);
             Owner05943280 *first = D_5943280[allocator].get();
             data = static_cast<T *>(reallocateBlock(data, bytes, alignof(T), first));
+        }
+    }
+
+    /* reserve() with the block reallocated through the owner its header
+     * names (FUN_00c74fd0, twice: `movzx edx, byte [rsi-0x10]; xor edi, edi;
+     * cmp edx, 0xa; jne` at 0xc7545c and 0xc75914, then the owner's slot 5) */
+    void reserveOwned(unsigned size) /* derived name */
+    {
+        if (capacity < size) {
+            capacity = size;
+            const unsigned bytes = size * sizeof(T);
+            Owner05943280 *first = D_5943280[allocator].get();
+            data = static_cast<T *>(reallocateOwnedBlock(data, bytes, alignof(T), first));
         }
     }
 

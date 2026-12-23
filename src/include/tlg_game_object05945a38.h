@@ -147,6 +147,12 @@ struct Object05945a38 : TypeTable05945a38 { /* derived name */
      * FUN_00a46330 makes it (0xa46643) before the empty name's store
      * (0xa4665d). derived name */
     inline Object016b9108 *object(const Name &typeName, const Name &name);
+
+    /* a new object, under a name, of the type a name names: object()'s walk
+     * with newObject() (FUN_00c74fd0: 0xc75cc0 to 0xc75cf3, the one place
+     * with mode 1; the registry is read once for the walk and the call, as
+     * at object()'s five places). derived name */
+    inline Object016b9108 *newObject(const Name &typeName, const Name &name);
 };
 
 extern Object05945a38 *D_5945a38;
@@ -188,6 +194,14 @@ inline Object016b9108 *Object05945a38::object(const Name &typeName, const Name &
     for (TypeEntry05945a38 *entry = types[typeName.index & 0x1ff]; entry; entry = entry->next)
         if (entry->name == typeName.index)
             return object(name, entry->type);
+    return 0;
+}
+
+inline Object016b9108 *Object05945a38::newObject(const Name &typeName, const Name &name)
+{
+    for (TypeEntry05945a38 *entry = types[typeName.index & 0x1ff]; entry; entry = entry->next)
+        if (entry->name == typeName.index)
+            return newObject(name, entry->type);
     return 0;
 }
 

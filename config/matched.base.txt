@@ -15990,3 +15990,5 @@ FUN_006709d0 src/game/unknown/leaf_006709d0.cpp _ZN14Object016ac1086slot12Ev
 FUN_00ec3870 src/game/sndx/leaf_00ec3870.cpp _Z12FUN_00ec3870v
 FUN_00ec6590 src/game/sndx/leaf_00ec6590.cpp _Z12FUN_00ec6590P16SndxPart00f0b5d0j
 FUN_00eddac0 src/game/sndx/leaf_00edd500.cpp _Z12FUN_00eddac0P14Player00edd500PK15Control00ee5c10j
+FUN_003a71e0 src/game/unknown/leaf_003a72d0.cpp _ZN14Object003a72d03runEPS_
+FUN_007961f0 src/game/unknown/leaf_007961f0.cpp _ZN14Object007961f03setEfRK13Array05943280IDv4_fEiifP14Target007961f0

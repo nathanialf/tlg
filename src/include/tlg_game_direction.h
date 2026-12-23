@@ -11,13 +11,15 @@
 
 /* derived names: two vectors' difference, their sum and a vector scaled, the
  * operands read in place, lane by lane (0x51dfa8 to 0x51dfc7: z loaded behind
- * x's subtraction); w is the left operand's (its int copy at 0x51dfb2) */
+ * x's subtraction); w is the left operand's (its int copy at 0x51dfb2). The sum takes its right
+ * operand by value, as tlg_game_curve00517a50.h's does: it is read before the left one, which
+ * leaves the left one first in the addition (0x43f9ee, 0x43fa1e: +0x2a0 loaded, +0x2b0 added) */
 static inline Float4A operator-(const Float4A &a, const Float4A &b)
 {
     return Float4A(a.x - b.x, a.y - b.y, a.z - b.z, a.w);
 }
 
-static inline Float4A operator+(const Float4A &a, const Float4A &b)
+static inline Float4A operator+(const Float4A &a, Float4A b)
 {
     return Float4A(a.x + b.x, a.y + b.y, a.z + b.z, a.w);
 }

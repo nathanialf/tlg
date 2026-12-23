@@ -322,17 +322,14 @@ class Track016d5d38 : public Object016d5d38 /* derived name */
     int unknown1a8[8];      /* +0x1a8: cleared */
 };
 
-/* derived names: the object at +0x458 of the command's owner, whose counted
+/* derived names: the object at +0x458 of Object016c1640, whose counted
  * reference at +0x1e0 the command's destructor empties (FUN_0112a9b0) */
 struct Holder0112a9b0 { /* derived name */
     u8 unknown0[0x1e0];
     AtomicRef0045c470<Object016b9108> ref1e0; /* +0x1e0 */
 };
 
-struct Owner0112a9b0 { /* derived name */
-    u8 unknown0[0x458];
-    Holder0112a9b0 *holder; /* +0x458 */
-};
+class Object016c1640;
 
 /* derived names: the member at +0x1ac0 of Object016c1640 (0x1920 bytes),
  * whose destructor FUN_0112a9b0 passes the name "BirdHead_Command" to
@@ -346,7 +343,8 @@ class Command016c1640 /* derived name */
     ~Command016c1640();
 
   private:
-    Owner0112a9b0 *owner; /* +0x0 */
+    Object016c1640
+        *owner; /* +0x0: the instance that holds it (its registered Status at 0x112bd3d) */
     u8 unknown8[0x14b0];
     Array05943280<int> array14b8; /* +0x14b8: elements not traced */
     Array05943280<int> array14d0; /* +0x14d0: elements not traced */
@@ -488,7 +486,12 @@ class Object016c1640 : public Object00c1b7f0, public Object013cd320 /* derived n
     AtomicRef0045c470<Object016b9108> held; /* +0x440: a counted reference */
     void *unknown448;                       /* +0x448: null from the constructor */
     void *unknown450;                       /* +0x450: null from the constructor */
-    u8 unknown458[0x18];
+
+  public:
+    Holder0112a9b0 *holder; /* +0x458 (FUN_0112a9b0) */
+
+  private:
+    u8 unknown460[0x10];
     Object016d5d08 member470;     /* +0x470 */
     Gaze016c1640 gaze650;         /* +0x650 */
     Array01343a80<int> valuesef0; /* +0xef0 */
