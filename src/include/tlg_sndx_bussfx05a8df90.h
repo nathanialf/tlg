@@ -139,4 +139,29 @@ static_assert(sizeof(Variable00ec3c00) == 0x58, "FUN_00ec3870's imul 0x58");
 int FUN_00ec3c00(const Parameter00ec3c00 *parameter, const Scope00ec3c00 *scope,
                  f32 value); /* derived name */
 
+/* derived names: the runtime's snprintf (leaf_00ed2c10.cpp) and a rack given a
+ * setting */
+void FUN_00ed2c10(char *buffer, size_t size, const char *format, ...); /* derived name */
+void FUN_00ecf7f0(Rack00ebf6b0 *rack, const char *setting);            /* derived name */
+
+extern const char D_15c2269[6]; /* "%s=%s" */
+
+/* derived name: the setting "name=value" handed to the rack of the scope's buss
+ * FX `index`, when the half has one. The base holds it in line twice: 0xec06a0
+ * (FUN_00ec0170) and 0xec3b16 (FUN_00ec3870) */
+static inline void setRackParameter(RecordHalf05a8df90 *half, u32 scope, u32 index,
+                                    const char *name, const char *value) /* derived name */
+{
+    Racks00ebf6b0 *racks = half->racks;
+    if (!racks)
+        return;
+    const u32 entry = index + racks->firstEntries[scope];
+    if (entry >= racks->entryCount || !racks->entries)
+        return;
+    const u32 rack = racks->entries[entry].rack;
+    char setting[0x40];
+    FUN_00ed2c10(setting, sizeof(setting), D_15c2269, name, value);
+    FUN_00ecf7f0(&racks->racks[rack], setting);
+}
+
 #endif

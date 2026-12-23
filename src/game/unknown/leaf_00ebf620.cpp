@@ -368,9 +368,7 @@ const char *FUN_00ed2db0(const char *string, char *token, size_t size, const cha
                          const char *whitespace);
 /* derived name: the variable `name` of the scope's buss FX `index` set to `value` */
 int FUN_00ec1250(RecordHalf05a8df90 *half, u32 scope, u32 index, const char *name,
-                 f32 value);                                           /* derived name */
-void FUN_00ed2c10(char *buffer, size_t size, const char *format, ...); /* derived name */
-void FUN_00ecf7f0(Rack00ebf6b0 *rack, const char *setting);            /* derived name */
+                 f32 value); /* derived name */
 
 extern const char D_15c2248[5];  /* "; \t\n" */
 extern const char D_14b4213[2];  /* "." */
@@ -380,7 +378,6 @@ extern const char D_15c1b8e[12]; /* "sndx_master" */
 extern const char D_15c1b9a[24]; /* "Invalid rack name (%s)\n" */
 extern const char D_14ccdc0[2];  /* "=" */
 extern const char D_15251ec[1];  /* "" */
-extern const char D_15c2269[6];  /* "%s=%s" */
 extern const char D_15c1b53[32]; /* "Invalid Buss/FX configure (%s)\n" */
 extern const char D_15c1ae4[23]; /* "sceSndxBussFxConfigure" */
 
@@ -482,16 +479,7 @@ static inline int sndxBussFxConfigureLocked(const char *settings) /* derived nam
             if (record->halves[1].slots[scope].xfaderCount &&
                 FUN_00ec1250(&record->halves[1], scope, index, name, sndxParseFloat(value)) >= 0)
                 continue;
-            Racks00ebf6b0 *racks = record->halves[1].racks;
-            if (!racks)
-                continue;
-            const u32 entry = index + racks->firstEntries[scope];
-            if (entry >= racks->entryCount || !racks->entries)
-                continue;
-            const u32 rack = racks->entries[entry].rack;
-            char text[0x40];
-            FUN_00ed2c10(text, sizeof(text), D_15c2269, name, value);
-            FUN_00ecf7f0(&racks->racks[rack], text);
+            setRackParameter(&record->halves[1], scope, index, name, value);
         }
         D_5a8e170->lock28.unlock();
         done = 0;

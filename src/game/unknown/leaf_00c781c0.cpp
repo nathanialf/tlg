@@ -163,16 +163,40 @@ static inline Object016b9108 *newObjectOf(const Name &typeName, const Name &name
     return 0;
 }
 
+/* derived names: an object as the file holds it: the places of three names in
+ * the first list, the type's, its own and that of the object it was made
+ * from (0xc75b09, 0xc75b3a, 0xc75b3e); its members follow */
+struct FileObject00c74fd0 {
+    int typeName;     /* +0x0 */
+    int name;         /* +0x4 */
+    int originalName; /* +0x8 */
+};
+
+/* derived names: a member of it: the place of the property's name, -1 behind
+ * the last one, and the size of the member's bytes, which follow (0xc77c4d) */
+struct FileMember00c74fd0 {
+    int place; /* +0x0 */
+    u32 size;  /* +0x4 */
+};
+
+/* derived names: a member that is an array: its elements follow the count
+ * (the count read at +0x8 and the elements at +0xc of the member in every arm
+ * of the reader: 0xc76447, 0xc760f8 and 0xc760fc, 0xc77a8c and 0xc77a92) */
+struct FileArray00c74fd0 : FileMember00c74fd0 {
+    u32 count; /* +0x8 */
+};
+
 /* derived name: an array read from the file: the number of its elements,
  * then the elements, each copied from where it stands (0xc76440 to
  * 0xc775bc, 0xc7713f). A pair is made from the file's plain two floats
  * (`From`) first: both are read before one is stored (0xc77518, 0xc77730) */
-template <class T, class From> static inline const char *readValues(const char *data, void *value)
+template <class T, class From>
+static inline const char *readValues(const FileArray00c74fd0 *array, void *value)
 {
     Array01343a80<T> &values = *static_cast<Array01343a80<T> *>(value);
-    const u32 count = *reinterpret_cast<const u32 *>(data);
+    const u32 count = array->count;
     values.resizeOwned(count);
-    data += sizeof(count);
+    const char *data = reinterpret_cast<const char *>(array + 1);
     for (u32 i = 0; i < count; ++i) {
         const T &read = *reinterpret_cast<const From *>(data);
         values.at(i) = read;
@@ -184,12 +208,13 @@ template <class T, class From> static inline const char *readValues(const char *
 /* derived name: the same for elements aligned to 16, which the file's are
  * not: each through a value of its own (0xc7761f to 0xc77629, 0xc776ae to
  * 0xc776c7) */
-template <class T> static inline const char *readAlignedValues(const char *data, void *value)
+template <class T>
+static inline const char *readAlignedValues(const FileArray00c74fd0 *array, void *value)
 {
     Array01343a80<T> &values = *static_cast<Array01343a80<T> *>(value);
-    const u32 count = *reinterpret_cast<const u32 *>(data);
+    const u32 count = array->count;
     values.resizeOwned(count);
-    data += sizeof(count);
+    const char *data = reinterpret_cast<const char *>(array + 1);
     for (u32 i = 0; i < count; ++i) {
         T read;
         memcpy(&read, data, sizeof(read));
@@ -202,12 +227,11 @@ template <class T> static inline const char *readAlignedValues(const char *data,
 /* derived name: an array taken from the original's, the file's passed over
  * (0xc7628a, 0xc7777b to 0xc779d0) */
 template <class T>
-static inline const char *copyValues(const char *data, void *value, const void *from)
+static inline const char *copyValues(const FileArray00c74fd0 *array, void *value, const void *from)
 {
     static_cast<Array01343a80<T> *>(value)->assignOwned(
         *static_cast<const Array01343a80<T> *>(from));
-    const u32 count = *reinterpret_cast<const u32 *>(data);
-    return data + sizeof(count) + count * u32(sizeof(T));
+    return reinterpret_cast<const char *>(array + 1) + array->count * u32(sizeof(T));
 }
 
 /* derived name: whether an array that is read lost an object it held which
@@ -233,9 +257,11 @@ static inline bool isLost(const Array01343a80<Ref00503fb0<Object016b9108>> &obje
  * the base leaves the scope of `old` two ways (the flag of 0xc76c89 and
  * 0xc764b6, tested at 0xc76dab), and every other arm hands its result on
  * through the end's own register (0xc76421, 0xc77332, 0xc77763) */
-static inline const char *readArray(Record00c71690 *record, const char *data,
+static inline const char *readArray(Record00c71690 *record, const FileMember00c74fd0 *member,
                                     const Property00e78f90 &property, Object016b9108 *object)
 {
+    const FileArray00c74fd0 *array = static_cast<const FileArray00c74fd0 *>(member);
+    const char *data = reinterpret_cast<const char *>(member + 1);
     if (property.kind == 14) {
         Source00d0cf80 *records = static_cast<Source00d0cf80 *>(property.enumeration);
         if (!records || records->kind != 2)
@@ -247,16 +273,16 @@ static inline const char *readArray(Record00c71690 *record, const char *data,
             from = originalValue(object, &property);
         if (from) {
             records->assign(value, from);
-            const u32 count = *reinterpret_cast<const u32 *>(data);
-            data += sizeof(count);
+            const u32 count = array->count;
+            data = reinterpret_cast<const char *>(array + 1);
             for (u32 i = 0; i < count; ++i) {
                 if (size)
                     memcpy(0, data, size);
                 data += size;
             }
         } else {
-            const u32 count = *reinterpret_cast<const u32 *>(data);
-            data += sizeof(count);
+            const u32 count = array->count;
+            data = reinterpret_cast<const char *>(array + 1);
             records->resize(value, count);
             for (u32 i = 0; i < count; ++i) {
                 void *to = const_cast<void *>(records->record(value, i));
@@ -274,8 +300,8 @@ static inline const char *readArray(Record00c71690 *record, const char *data,
         if (property.unknown4 & 0x40)
             from = originalValue(object, &property);
         const Array01343a80<Ref00503fb0<Object016b9108>> old(objects);
-        const u32 count = *reinterpret_cast<const u32 *>(data);
-        data += sizeof(count);
+        const u32 count = array->count;
+        data = reinterpret_cast<const char *>(array + 1);
         if (!count)
             return data;
         if (from) {
@@ -326,80 +352,80 @@ static inline const char *readArray(Record00c71690 *record, const char *data,
         if (from) {
             switch (property.kind) {
             case 0:
-                data = copyValues<int>(data, value, from);
+                data = copyValues<int>(array, value, from);
                 break;
             case 1:
-                data = copyValues<u32>(data, value, from);
+                data = copyValues<u32>(array, value, from);
                 break;
             case 2:
-                data = copyValues<s64>(data, value, from);
+                data = copyValues<s64>(array, value, from);
                 break;
             case 3:
-                data = copyValues<u64>(data, value, from);
+                data = copyValues<u64>(array, value, from);
                 break;
             case 4:
-                data = copyValues<float>(data, value, from);
+                data = copyValues<float>(array, value, from);
                 break;
             case 5:
-                data = copyValues<Float2>(data, value, from);
+                data = copyValues<Float2>(array, value, from);
                 break;
             case 6:
-                data = copyValues<Float3Data>(data, value, from);
+                data = copyValues<Float3Data>(array, value, from);
                 break;
             case 7:
-                data = copyValues<FieldVector>(data, value, from);
+                data = copyValues<FieldVector>(array, value, from);
                 break;
             case 8:
-                data = copyValues<FieldMatrix>(data, value, from);
+                data = copyValues<FieldMatrix>(array, value, from);
                 break;
             case 9:
-                data = copyValues<Float2>(data, value, from);
+                data = copyValues<Float2>(array, value, from);
                 break;
             case 10: {
                 *reinterpret_cast<Array01343a80<Name> *>(value) =
                     *reinterpret_cast<const Array01343a80<Name> *>(from);
-                const u32 count = *reinterpret_cast<const u32 *>(data);
-                data += sizeof(count) + count * u32(sizeof(int));
+                const u32 count = array->count;
+                data = reinterpret_cast<const char *>(array + 1) + count * u32(sizeof(int));
                 break;
             }
             }
         } else {
             switch (property.kind) {
             case 0:
-                data = readValues<int, int>(data, value);
+                data = readValues<int, int>(array, value);
                 break;
             case 1:
-                data = readValues<u32, u32>(data, value);
+                data = readValues<u32, u32>(array, value);
                 break;
             case 2:
-                data = readValues<s64, s64>(data, value);
+                data = readValues<s64, s64>(array, value);
                 break;
             case 3:
-                data = readValues<u64, u64>(data, value);
+                data = readValues<u64, u64>(array, value);
                 break;
             case 4:
-                data = readValues<float, float>(data, value);
+                data = readValues<float, float>(array, value);
                 break;
             case 5:
-                data = readValues<Float2, Float2Data>(data, value);
+                data = readValues<Float2, Float2Data>(array, value);
                 break;
             case 6:
-                data = readValues<Float3Data, Float3Data>(data, value);
+                data = readValues<Float3Data, Float3Data>(array, value);
                 break;
             case 7:
-                data = readAlignedValues<FieldVector>(data, value);
+                data = readAlignedValues<FieldVector>(array, value);
                 break;
             case 8:
-                data = readAlignedValues<FieldMatrix>(data, value);
+                data = readAlignedValues<FieldMatrix>(array, value);
                 break;
             case 9:
-                data = readValues<Float2, Float2Data>(data, value);
+                data = readValues<Float2, Float2Data>(array, value);
                 break;
             case 10: {
                 Array01343a80<Name> &names = *reinterpret_cast<Array01343a80<Name> *>(value);
-                const u32 count = *reinterpret_cast<const u32 *>(data);
+                const u32 count = array->count;
                 names.setSize(count);
-                data += sizeof(count);
+                data = reinterpret_cast<const char *>(array + 1);
                 for (u32 i = 0; i < count; ++i) {
                     names.at(i) = record->names0.array.at(*reinterpret_cast<const int *>(data));
                     data += sizeof(int);
@@ -461,7 +487,7 @@ static inline void purgeGeometry(Object00b8a230 *geometry)
 static inline void addNamed(Record00c71690 *record, const Name &name)
 {
     D_5945a38->lock201028.lock();
-    const Ref00503fb0<Object016b9108> found(usableNamed(name));
+    const Ref00503fb0<Object016b9108> found(name);
     D_5945a38->lock201028.unlock();
     if (found.get()) {
         FUN_00c7aac0(&record->objects60, found);
@@ -528,19 +554,16 @@ int FUN_00c74fd0(Record00c71690 *record, const void *data, u32 size, Object016b9
             }
         }
     }
-    const char *position = bytes + objects;
+    const FileObject00c74fd0 *file = reinterpret_cast<const FileObject00c74fd0 *>(bytes + objects);
     for (u32 i = 0; i < count; ++i) {
-        /* the places of three names: the type's, the object's and that of the
-         * object it was made from */
-        const int *places = reinterpret_cast<const int *>(position);
-        const Name &typeName = record->names0.array.at(places[0]);
-        const Name &objectName = record->names0.array.at(places[1]);
-        const Name &originalName = record->names0.array.at(places[2]);
+        const Name &typeName = record->names0.array.at(file->typeName);
+        const Name &objectName = record->names0.array.at(file->name);
+        const Name &originalName = record->names0.array.at(file->originalName);
         if (!D_5945a38->type(typeName)) {
             record->clear();
             return 0;
         }
-        position += 3 * sizeof(int);
+        const FileMember00c74fd0 *member = reinterpret_cast<const FileMember00c74fd0 *>(file + 1);
         int referencesOnly = 0;
         int skip = 0;
         const Type00503fb0 *type;
@@ -564,38 +587,41 @@ int FUN_00c74fd0(Record00c71690 *record, const void *data, u32 size, Object016b9
                 each->name10 = originalName;
             type = each->type;
         }
+        const u32 *end = reinterpret_cast<const u32 *>(member);
         bool ended = false;
         if (type) {
             for (;;) {
-                const int place = *reinterpret_cast<const int *>(position);
-                position += sizeof(place);
+                const int place = member->place;
+                end = &member->size;
                 if (place == -1)
                     break;
-                const u32 length = *reinterpret_cast<const u32 *>(position);
-                position += sizeof(length);
+                const char *data = reinterpret_cast<const char *>(member + 1);
+                const u32 length = member->size;
                 Property00e78f90 property;
                 if (!FUN_00cb7e20(type, &record->names0.array.at(place), &property) ||
                     (property.unknown4 & 2)) {
-                    position += length;
+                    data += length;
                 } else if (referencesOnly) {
                     /* `== 0`: inferred from the order of the two ways at
                      * 0xc75e27 (a value in line, an array behind the jump); no
                      * second place shows it */
                     if (property.isArray == 0)
-                        FUN_00c781c0(record, position, &property, each, objectName, 1, 1);
-                    position += length;
+                        FUN_00c781c0(record, data, &property, each, objectName, 1, 1);
+                    data += length;
                 } else if (property.isArray == 0) {
-                    position = FUN_00c781c0(record, position, &property, each, objectName, 0, skip);
+                    data = FUN_00c781c0(record, data, &property, each, objectName, 0, skip);
                 } else if (length) {
-                    position = readArray(record, position, property, each);
+                    data = readArray(record, member, property, each);
                 }
+                member = reinterpret_cast<const FileMember00c74fd0 *>(data);
             }
             ended = true;
         }
         FUN_00c7aac0(&record->objectsC0, Ref00503fb0<Object016b9108>(each));
         /* the end's mark, of an object with no type */
         if (!ended)
-            position += sizeof(int);
+            ++end;
+        file = reinterpret_cast<const FileObject00c74fd0 *>(end);
         if (i == referred)
             record->object = each;
     }

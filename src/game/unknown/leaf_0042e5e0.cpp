@@ -57,7 +57,9 @@ Object016a9a38::~Object016a9a38()
     reference348.clear();
 }
 
-static inline float distance(const Float4A &a, const Float4A &b) /* derived name */
+/* the second point is read whole before the first one's lanes (0x43cdc4 to 0x43cddb, 0x43cf84 to
+ * 0x43cf9b): taken by value */
+static inline float distance(const Float4A &a, Float4A b) /* derived name */
 {
     const float x = a.x - b.x;
     const float y = a.y - b.y;

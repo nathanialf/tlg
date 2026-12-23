@@ -7,20 +7,8 @@
 #define TLG_GAME_SPEED_H
 
 #include "tlg_game_clamp.h"
+#include "tlg_game_object013b3a80.h"
 #include "tlg_types.h"
-
-/* derived names: the object whose speed at +0x1b8 the four make, and its
- * rate at +0x19c (FUN_00c51940 reads it); the rest is not traced */
-struct Object05938c40 { /* derived name */
-    u8 unknown0[0x19c];
-    float rate19c; /* +0x19c */
-    u8 unknown1a0[0x1b8 - 0x1a0];
-    float speed; /* +0x1b8 */
-};
-
-static_assert(sizeof(Object05938c40) == 0x1bc, "Object05938c40: the speed at +0x1b8 last");
-
-extern Object05938c40 *D_5938c40;
 
 /* derived names: the four speeds of the game's record; the rest is not
  * traced */
@@ -42,11 +30,11 @@ struct Game057c9390 { /* derived name */
     {
         for (int i = 0; i < 4; ++i) {
             if (speeds[i] != 1.0f) {
-                D_5938c40->speed = speeds[i];
+                D_5938c40->unknown1b8 = speeds[i];
                 return;
             }
         }
-        D_5938c40->speed = 1.0f;
+        D_5938c40->unknown1b8 = 1.0f;
     }
 };
 

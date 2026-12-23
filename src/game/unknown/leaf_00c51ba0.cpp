@@ -137,7 +137,7 @@ void Object00c51ba0::setFrameTimes(float time, float step)
     rate19c = made * speed1b8;
     if (rateB0) {
         Rate00c51940 *rate = rateB0;
-        float target = D_5938c40->rate19c;
+        float target = D_5938c40->unknown19c;
         if (target < 0.00001f) {
             if (rate->smoothed3a0 > 0.0f)
                 rate->kept3a8 = rate->smoothed3a0;

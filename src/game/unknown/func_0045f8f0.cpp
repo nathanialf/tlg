@@ -762,8 +762,8 @@ static inline bool stands(SimpleSoldierAi2Ext *self, const Float4A &pos,
  * strength and side, the motion codes of the frame, its weapon's next kind and its state's step;
  * whether it is in the state asked for. Every name here is derived. */
 // NONMATCHING: about the base's 15943 bytes, the whole text; its frame, the count of those before
-// it, the fall, the way back and the hit but for these, in the function's order: the second list's
-// tests (0x43e221); guarded (0x43e889).
+// it, the fall, the way back and the hit but for (in its order) the guard's address (0x43c7c4), the
+// slope's weights (0x43dd95), the new hit's place (0x43eb19) and guarded (0x43e889).
 bool FUN_0043c7b0(SimpleSoldierAi2Ext *self) /* derived name */
 {
     if (self->unknown48b) {
@@ -1057,9 +1057,10 @@ bool FUN_0043c7b0(SimpleSoldierAi2Ext *self) /* derived name */
                 }
             }
             motion = self->motion340;
-            const bool busy = isListed(motion->name24, D_57d51a0, 18) || self->unknown484 ||
-                              isListed(motion->name24, D_57d5160, 12) || force <= 0.0f ||
-                              self->unknown9dc;
+            bool busy = isListed(motion->name24, D_57d51a0, 18) || self->unknown484 ||
+                        isListed(motion->name24, D_57d5160, 12) || force <= 0.0f;
+            if (self->unknown9dc)
+                busy = true;
 
             /* nothing is taken while it is busy but what was asked for */
             if (!busy || self->askedSide >= 0 || self->askedSecondSide >= 0) {
@@ -1239,7 +1240,8 @@ bool FUN_0043c7b0(SimpleSoldierAi2Ext *self) /* derived name */
         self->part388->unknown10 >= soldiers->time44)
         self->codes.push(0x4f);
     const Part016a9a38_388 *condor = self->part388;
-    if (condor->unknown40 || (condor->unknown48 == 0 && condor->unknown3c > 2) || condor->unknown45)
+    if ((condor->unknown48 != 0 ? condor->unknown40 : condor->unknown40 || condor->unknown3c > 2) ||
+        condor->unknown45)
         self->codes.push(0x2c);
     if (self->unknown489 || soldiersOf()->unknown174) {
         const SoldierTargetInfo *near = self->targetInfo->target48;

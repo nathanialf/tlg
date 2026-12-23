@@ -246,6 +246,8 @@ void raiseReference(Counted00c14bc0 *object); /* derived name */
 
 template <class T> class AtomicRef0045c470;
 
+inline Object016b9108 *usableNamed(const Name &name); /* derived name; below */
+
 /* a counted reference to a node: the count at +0x8 of the node is left
  * alone once it holds the released mark */
 template <class T> class Ref00503fb0 /* derived name */
@@ -259,6 +261,23 @@ template <class T> class Ref00503fb0 /* derived name */
     {
         if (object)
             addReference(object);
+    }
+
+    /* a reference to the object a name names, empty when there is none or
+     * this thread may not use it: that way out comes first (`mov al, [rax];
+     * and al, 1; je` to the null store at 0xc1d743, 0xc70bfc, 0xc72445 and
+     * 0xc75538). The pointer is read from the table again for the reference,
+     * the count raised in line: the reference is read again behind the raise
+     * (0xc1d762, 0xc70c14, 0xc75551, 0x82b323, 0x82b968), as a copied word is
+     * and a pointer handed in is not (the constructor above) */
+    explicit Ref00503fb0(const Name &name)
+    {
+        if (!usableNamed(name)) {
+            object = 0;
+            return;
+        }
+        object = static_cast<T *>(D_17ac870[name.index].record18);
+        raiseInLine();
     }
 
     /* a copy holds its own reference: the count raised in line, behind the

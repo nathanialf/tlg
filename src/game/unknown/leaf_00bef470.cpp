@@ -1,6 +1,7 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_clamp.h"
+#include "tlg_game_direction.h"
 #include "tlg_game_rotation.h"
-#include "tlg_game_speed.h"
 #include "tlg_game_transform00c14000.h"
 #include "tlg_libc.h"
 #include "tlg_game_vector00fdab40.h"
@@ -33,7 +34,7 @@ enum {
     POSE_SCALE = 4,       /* derived name */
 };
 
-static const float POSE_EPSILON = 1e-10f; /* derived name */
+static const float POSE_EPSILON = 1e-5f; /* derived name */
 
 /* derived name: a rotation's four lanes as a vector of four loops, each read
  * with a float's alignment (`vmovups` of a joint's +0x10 at 0xbef287, 0xbef5e5
@@ -46,12 +47,13 @@ static inline Vector4Loop vectorOf(const Quaternion &q)
     return r;
 }
 
-/* derived name: a rotation made of unit length, the identity where it is too
- * short for it */
+/* derived name: a rotation made of unit length, the identity where its
+ * squared length is no more than the epsilon squared (0x2edbe6fe at 0x14d9760
+ * and 0x14d9774, one ulp under the float nearest 1e-10, as leaf_00764ff0.cpp's) */
 static Quaternion normalizedOrIdentity(const Vector4Loop &q)
 {
     const float lengthSquared = dot(q, q);
-    if (lengthSquared > POSE_EPSILON) {
+    if (lengthSquared > POSE_EPSILON * POSE_EPSILON) {
         const Vector4Loop unit = q * (1.0f / sqrtf(lengthSquared));
         return Quaternion(unit[0], unit[1], unit[2], unit[3]);
     }
@@ -59,18 +61,14 @@ static Quaternion normalizedOrIdentity(const Vector4Loop &q)
 }
 
 /* derived name: blends two poses' listed joints into a third by their
- * weights; a part a pose does not hold is taken from the rest pose */
-// NONMATCHING: 752 bytes against 755, two places. The rotation's address is taken in the base before the
-// length's test and kept in a register (`lea rcx, [rdi+rax+0x20]` at 0xbef641, `vmovaps [rcx]` at
-// 0xbef6b0), folded into the store here: CodeGenPrepare folds an address with one use; the base's
-// second use (one that is no load and no store) is not found. The list's pointer is moved to rbx (0xbef48c): r8 is the pose's
-// count there while the list's items are still to be read.
+ * weights; a part a pose does not hold is taken from the rest pose. The
+ * rotation is stored whole, its address made before the blend (0xbef641) */
 void FUN_00bef470(Transforms00beee10 *pose, const Transforms00beee10 *from,
                   const Transforms00beee10 *to, const Transforms00beee10 *rest,
                   const JointList00bef470 *joints, const Weights00bef470 *weights)
 {
-    const JointList00bef470 list = *joints;
     const u32 poseCount = pose->count;
+    const JointList00bef470 list = *joints;
     for (u32 i = 0; i < list.count; i++) {
         const u32 index = list[i];
         if (index >= poseCount)
@@ -99,7 +97,8 @@ void FUN_00bef470(Transforms00beee10 *pose, const Transforms00beee10 *from,
                 vectorOf((toFlags & POSE_ROTATION ? toJoint : restJoint).transform.rotation);
             if (dot(a, b) < 0.0f)
                 b = -b;
-            joint.transform.rotation = normalizedOrIdentity((b - a) * t + a);
+            _mm_store_ps(&joint.transform.rotation.xyzw.x,
+                         normalizedOrIdentity((b - a) * t + a).xyzw.vector());
         }
         if (flags & POSE_SCALE) {
             const Float4A a = (fromFlags & POSE_SCALE ? fromJoint : restJoint).transform.scale;
@@ -115,11 +114,8 @@ void FUN_00bef470(Transforms00beee10 *pose, const Transforms00beee10 *from,
  * every joint: the translation scaled and added, the rotation (turned to
  * the half where w is not negative) blended from the identity, normalized
  * and applied after the base's, the scale blended from one and multiplied;
- * a part a pose does not hold is taken from the rest pose */
-// NONMATCHING: 768 bytes against 784, 171 instructions against 174; all but the translation's block
-// (0xbef207 to 0xbef243) is the base's. There the base makes room for the additive's address with one move
-// more: the count's piece goes to r12d, the base's joint to rsi; here the count's goes to esi. The three
-// products stood before the three sums when the base's registers were given out.
+ * a part a pose does not hold is taken from the rest pose. The products of
+ * the translation stand before its sums (a point and a scaled one, as FUN_00517a50 adds them) */
 void FUN_00bef160(Transforms00beee10 *pose, const Transforms00beee10 *base,
                   const Transforms00beee10 *additive, const Transforms00beee10 *rest, float weight)
 {
@@ -138,7 +134,7 @@ void FUN_00bef160(Transforms00beee10 *pose, const Transforms00beee10 *base,
                 (baseFlags & POSE_TRANSLATION ? baseJoint : restJoint).transform.position;
             const Float4A b =
                 (addFlags & POSE_TRANSLATION ? addJoint : restJoint).transform.position;
-            joint.transform.position = Float4A(a.x + b.x * t, a.y + b.y * t, a.z + b.z * t, a.w);
+            joint.transform.position = a + b * t;
         }
         if (flags & POSE_ROTATION) {
             const Float4Data &baseRotation =
