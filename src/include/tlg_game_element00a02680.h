@@ -47,7 +47,8 @@ struct Element00a02680 { /* derived name */
     float outerAngle;    /* +0x30 */
     float strength;      /* +0x34 */
     Float4A centre;      /* +0x40 */
-    Float4A facing;      /* +0x50 */
+    Float4 facing;       /* +0x50: read lane by lane from where it lies, a float's
+                          * alignment known (0xa0d94a, single loads) */
     float unknown60;     /* +0x60: not read in FUN_00a092d0 */
     float unknown64;     /* +0x64: not read in FUN_00a092d0 */
     float falloff;       /* +0x68: the share of the strength left at the edge */

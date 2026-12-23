@@ -9,6 +9,7 @@
 #include "tlg_game_float2.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object01343880.h"
+#include "tlg_game_object016b85e0.h"
 #include "tlg_math.h"
 
 /* derived name: the record slot 9 returns through the hidden pointer
@@ -96,10 +97,10 @@ class Object016b6dc8 : public Object01343880 /* derived name */
     void *unknown48; /* +0x48: null from the creator */
 
   public:
-    /* +0x50: registered "Entity": a counted reference, empty from the
-     * creator, released by the destructor: the node the constraint hangs
-     * from (0xa0fa91: its components searched) */
-    Ref00503fb0<Object016b9108> held50;
+    /* +0x50: registered "Entity", the class of that name: a counted
+     * reference, empty from the creator, released by the destructor: the
+     * node the constraint hangs from (0xa0fa91: its components searched) */
+    Ref00503fb0<Object016b85e0> held50;
 
   private:
     u8 unknown58[0x8];

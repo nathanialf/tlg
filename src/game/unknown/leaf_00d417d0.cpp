@@ -1,8 +1,8 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_array.h"
 
-/* derived names: FUN_00d417d0 has no direct caller (a slot of a vtable not
- * found): when bit 1 of the byte at +0x16 is set it copies the array of
+/* derived names: FUN_00d38df0 has every object of one type visited by
+ * FUN_00d417d0 (FUN_00cb8790 calls it): when bit 1 of the byte at +0x16 is set it copies the array of
  * 32-bit values slot 5 of the object gives into its own at +0x28
  * (tlg_game_array.h's assignment, over the values one memcpy); it returns
  * 1. The class and what the values are are not traced. */
@@ -22,10 +22,6 @@ class Object00d417d0 /* derived name */
     Array05943280<u32> values; /* +0x28 */
 };
 
-// NONMATCHING: 51/57 at 196 bytes for 197, one register (round 1713E, the 3.7.1 line; the earlier r9d/rax exchange is
-// gone): in the growth's arm with no old block the base loads the allocator's vtable into r8 (`mov r8, [rdi]; call
-// [r8+0x20]`, 0xd41860) with rax free, the build into rax; the arm with a block has rax in both. The growth is
-// tlg_game_array.h's (FUN_00cfa640, equal, has rax there in the base): the allocator's choice, no source form found.
 int FUN_00d417d0(Object00d417d0 *self) /* derived name */
 {
     if (self->flags16 & 2)

@@ -2502,6 +2502,43 @@ The unit stage over every game unit (the same text; the patch files' compiler ag
 
 **Trigger to revisit.** A base site with the folded form; a public or vendor source that explains the subtraction another way.
 
+**Addendum (round 2000X, 2026-12-23): the fold is refused for a shift's amount alone. subxor-02 replaces subxor-01.**
+
+**What was wrong.** The census above looked for a masked value under C >= 3 and left out the one-bit case, so "against: 0" was not true. Tree b found the site. The whole game text again, with a value known to be 0 or 1 counted (`w/cen1.py`, block-local):
+
+| the base | sites |
+|---|---|
+| `xor r, 1` on a setcc's or an `and 1`'s value | 17, all in functions without a row |
+| `xor r, 3` on a setcc's value | 1, 0x4a55c3 (FUN_004a5210, not written) |
+| `1 - v` or `3 - v` of such a value kept as a subtraction | 0 |
+| `15 - (x & 7)` kept | the six |
+
+Two of them are one idiom, an index into a table of names: 0x464a2d (FUN_00463a90) `setae al; movzx eax, al; ...; xor eax, 1; lea rdi, [rcx + rax*8 + 4]`, and 0x4a55c3, the same with `xor rax, 3`. `D_57d6c20[1 - distant]` gives the first under the released fold and `mov ecx, 1; sub ecx, eax` under subxor-01. The other sixteen prove nothing by themselves: visitZExt (InstCombineCasts.cpp:889-892) writes the same xor for a widened `!flag`. For 0x4a55c3 a probe (`v/idx.cpp`; its function is not written): `table[2 + !flag]` gives the base's `movzx eax, al; xor rax, 3` with the fold and `sub rcx, rax` under subxor-01; `3 - flag` and `flag ^ 3` give a 32-bit xor, `flag ? 2 : 3` none.
+
+**What tells the two kinds apart.** Not the size of C (3 folds, at 0x4a55c3) and not the operand: a rule that keeps the subtraction for a masked operand loses FUN_0132a670 and FUN_0132a9a0 in a mini. The user does: all six are the amount of a shift, `1 << (15 - slot)`; the two are an index.
+
+| rule (mini, `w/sub.sh`) | the five setters | 0x464a2d |
+|---|---|---|
+| the released fold | none equal | xor, the base's |
+| subxor-01, no fold | 5 equal | sub |
+| no fold when the one use is a shift's amount | **5 equal** | **xor, the base's** |
+| no fold for a masked operand | 3 equal | xor |
+
+**The decision.** `tools/patches/llvm-3.7.1-subxor-02-low-mask-minus-value-kept-as-shift-amount.patch` in subxor-01's place. It is still a private change: no public release tests the user.
+
+**Measured.** Over the whole module (439b3910b with the landing's text; control: the landing's pair, 12,891 rows, 0 not equal), units, link and code by a compiler built from the patch file:
+
+| units whose bitcode changes | functions changed | rows lost of 12,891 | the five setters |
+|---|---|---|---|
+| 1 of 9,693 (leaf_00463a90.cpp) | 1, FUN_00463a90 (4,200 to 4,196 bytes of 4,186, a draft) | 0 | equal |
+
+src/sce: 84 of 84 objects byte-identical, 90 of 90 rows. In our own text subxor-01 had one kept `1 - flag`, this one, and it stands in no row (`w/keep1.py`), so the gate could not have shown it.
+The compiler built whole by tools/build_llvm.sh with this patch passed the gate with the landing that installed it (15,900 rows).
+
+**What is not excluded.** The line between the two kinds rests on six sites of one idiom and two of another. A rule on C >= 7 or 15 fits the same eight sites; it was not built.
+
+**Trigger to revisit.** A base site with the xor under a shift's amount, or with `C - flag` kept under another user.
+
 ## D155. A test of another unit's constant answer is kept by the released compiler: the call stands under a cast at the link. ipret-01 is not taken (2026-12-23)
 
 **The question.** Nine calls of the base, in three functions, test an answer that can only be one constant: FUN_00c32940 (0xc35cd4, 0xc35d04, 0xc35d2e: FUN_00d8ba30, FUN_00d37b20, FUN_00ca7750), FUN_00cc5b30 (0xcc5ded, 0xcc5e16, 0xcc6a24, 0xcc6a4d: FUN_00c696d0; 0xcc6605: FUN_00d662a0) and FUN_00ee5950 (0xee5a93: FUN_00edd740). This build folds the test at the link. Is that a rule of the base's compiler, or a property of the text?
@@ -2576,6 +2613,6 @@ The texts are the tree's, unchanged. The other 120 functions of the 84 units do 
 
 **What is not excluded.** That the original's units did run such a pass and the unlinked objects came from another build of the compiler: no game row tells the two apart, and nine drafts of twelve are nearer without it. That the phis go at the link by InstCombine is read from the pass list and not traced for each row.
 
-**The whole build.** The compiler built whole by tools/build_llvm.sh from the tarball and this patch set (subxor-01 in, lcssa-01 out) passed the gate with this landing: 15,891 rows, every loaded segment equal.
+**The whole build.** The compiler built whole by tools/build_llvm.sh from the tarball and this patch set (subxor-01 in, lcssa-01 out) passed the gate with this landing: 15,892 rows, every loaded segment equal.
 
 **Trigger to revisit.** A game row that keeps a loop-closed phi through the link, or a src/sce function that needs it gone.

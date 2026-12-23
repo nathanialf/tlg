@@ -1,0 +1,29 @@
+llvm-3.7.1 private change: (2^n - 1) - x is kept as a subtraction when its one
+use is the amount of a shift (D154; replaces subxor-01)
+
+InstCombiner::visitSub turns (2^n - 1) - x into an xor when the bits of x above
+n are known zero. The base keeps `mov ecx, 15; sub ecx, x` with x = index & 7
+where the difference is a shift's amount (six sites: 0x131d096, 0x132a6ac,
+0x132a9dd, 0x132ad0d, 0x132b086, 0x132b346) and shows the xor where it is an
+index: 0x464a2d (1 - flag) and 0x4a55c3 (3 - flag). subxor-01 left the fold out
+altogether and gave `mov ecx, 1; sub ecx, eax` at 0x464a2d. Every public
+release has the fold for every use, so this restores no public state.
+
+--- a/lib/Transforms/InstCombine/InstCombineAddSub.cpp
++++ b/lib/Transforms/InstCombine/InstCombineAddSub.cpp
+@@ -1576,9 +1576,13 @@
+     }
+ 
+     // Turn this into a xor if LHS is 2^n-1 and the remaining bits are known
+-    // zero.
++    // zero. Not when its one use is the amount of a shift: the subtraction is
++    // kept there.
+     APInt IntVal = C->getValue();
+-    if ((IntVal + 1).isPowerOf2()) {
++    BinaryOperator *User =
++        I.hasOneUse() ? dyn_cast<BinaryOperator>(I.user_back()) : nullptr;
++    bool IsShiftAmount = User && User->isShift() && User->getOperand(1) == &I;
++    if (!IsShiftAmount && (IntVal + 1).isPowerOf2()) {
+       unsigned BitWidth = I.getType()->getScalarSizeInBits();
+       APInt KnownZero(BitWidth, 0);
+       APInt KnownOne(BitWidth, 0);

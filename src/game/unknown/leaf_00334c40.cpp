@@ -20,23 +20,6 @@ void FUN_0134be00(ArgumentReader00c8c290 *reader, lua_State *state, Array0594328
  * "default" without it): the condor's controller makes the check from them
  * (FUN_00370e40) and names it. One result when it did: a table whose "key"
  * is that name. No results otherwise. */
-// NONMATCHING: 374 instructions against 376, 1691 bytes against 1707, in the reader family's mini
-// with leaf_00370e40.cpp, leaf_002d6fc0.cpp, func_003243b0.cpp (the vector reader's draft) and
-// leaf_0134c2c0.cpp (its operation's draft): with those two bodies in the module the lists are
-// known not to be captured and the two loops that set w read the count and each block once, as the
-// base (without them: 73/376, the loops reload). Round 1752E: the object's test as a statement of
-// its own gives the base's `xor eax, eax` before it (0x334cb6) and its exit straight to the
-// guard's check. Left, one class, two instructions: the owners' table address is taken into rdx
-// in the first list's head block and copied to r15 at the start of both arms of the allocation
-// (`lea rdx, [rip+...]` at 0x334d3b, `mov r15, rdx` at 0x334d61 and 0x334d7e); here it is taken
-// into r15 at once. Before the allocator this build has ONE register for that address (the six
-// `lea`s merged into the head block's, live to the releases at the end, where both builds form it
-// again in rdx): the base's allocator split that range between the head block and the arms, this
-// one did not: an allocation question with no source claim yet (round 1752E: one compile,
-// the machine dump, and an allocator trace the release compiler refuses). Read from
-// the base (`0f b7 4e f2` then a 64-bit register move): the same copy after the header's owner
-// read stands at 7 sites (0x209855, 0x334d5d, 0x76c739, 0x76c87d, 0xab3c31, 0xd8dde6, 0xd8e17f),
-// none in a function with a row.
 int FUN_00334c40(lua_State *state) /* derived name */
 {
     const int count = ((char *)state->top - (char *)state->base) / sizeof(HksObject);

@@ -209,16 +209,17 @@ void FUN_00fbcff0(float *value, float target, float speed, float step);
  * FUN_00fa5620), its position over in the same way before the next local takes its place (rbp-0x80
  * at 0xfa6cb1 and 0xfa6e48; 0xfa567b and 0xfa5815) */
 static inline Float4 approachedPoint(const Object016d4b58 *context,
-                                     const StepRecord00fb5c50 &record,
-                                     const int &joint) /* derived name */
+                                     const StepRecord00fb5c50 &record, int index) /* derived name */
 {
     const FadeTarget013d2490 *target = context->target;
     Object013cd320 &skeleton = *context->model;
     Float4A position(0.0f, 0.0f, 0.0f, 0.0f);
-    skeleton.FUN_013ce2d0(&position, target->unknown28[joint], skeleton.poses);
-    return Float4((record.point.x - position.x) * record.value + position.x,
-                  (record.point.y - position.y) * record.value + position.y,
-                  (record.point.z - position.z) * record.value + position.z, position.w);
+    skeleton.FUN_013ce2d0(&position, target->unknown28[D_5acef60[index].unknown8], skeleton.poses);
+    const float value = record.value;
+    const Float4A goal(record.point);
+    return Float4((goal.x - position.x) * value + position.x,
+                  (goal.y - position.y) * value + position.y,
+                  (goal.z - position.z) * value + position.z, position.w);
 }
 
 /* derived name: a rotation taken part of the way to a blend's target */
@@ -257,7 +258,7 @@ void FUN_00fa5620(Object00fa5620 *self, Object016d4b58 *context,
                   Array01343a80<Plane00fbb4b0> *planes, int index) /* derived name */
 {
     const StepRecord00fb5c50 &record = context->records.at(index);
-    Float4 point = approachedPoint(context, record, D_5acef60[index].unknown8);
+    Float4 point = approachedPoint(context, record, index);
     if (record.isPlaced) {
         const FadeTargetEntry013d2490 *entries = self->owner->target->entries;
         const Float4A held(entries[D_1557d40[index]].unknown70.unknown0);

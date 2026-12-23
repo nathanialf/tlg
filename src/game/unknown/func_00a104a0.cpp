@@ -141,8 +141,24 @@ static inline void queueWake(CommandQueue05938c40 *queue, const Name &name)
     queue->lock.unlock();
 }
 
+/* derived name: the lower of two values, the second where they are equal
+ * (0xa0bb97, 0xa0dba7, 0xa0e723, 0xa0e733), as leaf_01406110.cpp's */
+static inline float lower(float a, float b)
+{
+    return a < b ? a : b;
+}
+
+/* derived name: the higher of two values, the second where they are equal
+ * (0xa0bba0, 0xa0db7c, 0xa0dc45, 0xa0e746, 0xa0e74a) */
+static inline float higher(float a, float b)
+{
+    return a > b ? a : b;
+}
+
 /* derived name: v made of unit length, or `fallback` where it is shorter
- * than 0.00001, its w kept: twice in FUN_00a092d0 (0xa0bc9e, 0xa0bd7b) */
+ * than 0.00001, its w kept: twice in FUN_00a092d0 (0xa0bc9e, 0xa0bd7b). The
+ * four are read whole behind the fallback's making (0xa0bd83, 0xa0bd8b), the
+ * lanes taken from the register */
 template <class V> static inline Float4 directionOr(const V &direction, const Float4A &fallback)
 {
     const Vector4 v(direction);
@@ -152,6 +168,23 @@ template <class V> static inline Float4 directionOr(const V &direction, const Fl
     _mm_store_ps(&quotient.x, _mm_div_ps(v.v, length < 0.00001f ? _mm_set1_ps(1.0f) : lengths));
     const Float4A &unit = length < 0.00001f ? fallback : quotient;
     return Float4(unit.x, unit.y, unit.z, lane(v.v, 3));
+}
+
+/* derived name: the same for four floats worked out one by one, put in the
+ * register only where they are divided, behind the divisor (0xa0d91c,
+ * 0xa0da1f, 0xa0dc4d), as directionBetween()'s (tlg_game_direction.h). The
+ * quotient is of the fallback's type: the field's own direction is a Float4
+ * (single loads at 0xa0d94a), the others aligned (one quadword, 0xa0e0ad) */
+template <class F> static inline Float4 unitOr(const Float4A &v, const F &fallback)
+{
+    const float length = lengthOf(v);
+    const bool tiny = length < 0.00001f;
+    const Vec4 lengths = _mm_set1_ps(length);
+    const Vec4 divisor = tiny ? _mm_set1_ps(1.0f) : lengths;
+    F quotient;
+    _mm_store_ps(&quotient.x, _mm_div_ps(_mm_setr_ps(v.x, v.y, v.z, v.w), divisor));
+    const F &unit = tiny ? fallback : quotient;
+    return Float4(unit.x, unit.y, unit.z, v.w);
 }
 
 /* derived name: from one value to another along a cubic that starts and ends
@@ -179,8 +212,8 @@ static inline void updateFloatBody(Object016b6d10 *component)
     if (component->Object016b9108::flags & 1) {
         Float4A axis = Vector4(component->stabilizeAxisLocal);
         const float *range = component->stabilizeAxisOffsetRange;
-        const float low = std::min(range[0], range[1]);
-        const float high = std::max(low, range[1]);
+        const float low = lower(range[0], range[1]);
+        const float high = higher(low, range[1]);
         if (high + low > 0.00001f && high - low > 0.0001f) {
             const float angle = high + (low - high) * (rand() / (float)RAND_MAX);
             const Float4A around = component->twistAxis();
@@ -264,16 +297,16 @@ static inline void stepChildSelection(Object016cffe8 *cycler, float elapsed)
     node->unknown220 = cycler->frame;
 }
 
-/* derived name: directionOr() lane by lane over four floats: a vector level
+/* derived name: unitOr() lane by lane over four floats: a vector level
  * with the ground, twice (0xa0d7d7 to 0xa0d8a0, 0xa0dfee to 0xa0e0b6) */
-static inline Float4 levelDirectionOr(const Float4 &v, const Float4A &fallback)
+template <class F> static inline Float4 levelDirectionOr(const Float4 &v, const F &fallback)
 {
     const float length = sqrtf(v.x * v.x + v.y * v.y + v.z * v.z);
+    const bool tiny = length < 0.00001f;
     const Float4A lengths(length, length, length, length);
-    const Float4Data &divisor =
-        length < 0.00001f ? FLOAT4_ONE : static_cast<const Float4Data &>(lengths);
-    const Float4A quotient(v.x / divisor.x, v.y / divisor.y, v.z / divisor.z, v.w / divisor.w);
-    const Float4A &unit = length < 0.00001f ? fallback : quotient;
+    const Float4Data &divisor = tiny ? FLOAT4_ONE : static_cast<const Float4Data &>(lengths);
+    const F quotient(v.x / divisor.x, v.y / divisor.y, v.z / divisor.z, v.w / divisor.w);
+    const F &unit = tiny ? fallback : quotient;
     return Float4(unit.x, unit.y, unit.z, v.w);
 }
 
@@ -293,24 +326,19 @@ static inline Float4A rotationProduct(const Float4A &a, const Float4A &b)
                    a.w * b.w - a.x * b.x - a.y * b.y - a.z * b.z);
 }
 
-/* derived name: a rotation times a vector, the four lanes written out
- * (0xa0e2bd to 0xa0e32d, 0xa0e5a7 to 0xa0e629: the same sums at both). The
- * rotation is a copy: its lanes are read in turn before the first product
- * (0xa0e28d to 0xa0e2b5, 0xa0e564 to 0xa0e584) */
-template <class R> static inline Float4A rotationTimes(R rotation, float x, float y, float z)
-{
-    return Float4A(rotation.w * x - rotation.z * y + rotation.y * z,
-                   rotation.z * x - rotation.x * z + rotation.w * y,
-                   rotation.x * y - rotation.y * x + rotation.w * z,
-                   -(rotation.x * x) - rotation.y * y - rotation.z * z);
-}
-
-/* derived name: a vector turned by a rotation: the product of the two times
- * the conjugate, the last lane worked out too */
+/* derived name: a vector turned by a rotation: the rotation times the
+ * vector, its four lanes written out (0xa0e2bd to 0xa0e32d, 0xa0e5a7 to
+ * 0xa0e629: the same sums at both), then times the conjugate, the last lane
+ * worked out too. The rotation is copied: its lanes are read in turn before
+ * the first product (0xa0e28d to 0xa0e2cd, 0xa0e564 to 0xa0e584), and the
+ * conjugate made before it (0xa0e593, 0xa0e597) */
 template <class R> static inline Float4A rotated(const R &rotation, float x, float y, float z)
 {
-    return rotationProduct(rotationTimes(rotation, x, y, z),
-                           Float4A(-rotation.x, -rotation.y, -rotation.z, rotation.w));
+    const R r(rotation);
+    const Float4A conjugate(-r.x, -r.y, -r.z, r.w);
+    const Float4A product(r.w * x - r.z * y + r.y * z, r.z * x + r.w * y - r.x * z,
+                          -(r.y * x) + r.x * y + r.w * z, -(r.x * x) - r.y * y - r.z * z);
+    return rotationProduct(product, conjugate);
 }
 
 /* derived name: the cosine of an angle in degrees held against a cone's
@@ -395,14 +423,16 @@ static inline void applyField(const Element00a02680 &field, Object016b1af0 *comp
         const float dy = centre.y - position.y;
         const float dz = centre.z - position.z;
         const Float4A local = rotated(rotationY(-field.size.box.angle), dx, dy, dz);
+        const float offX = absolute(local.x);
+        const float offY = absolute(local.y);
+        const float offZ = absolute(local.z);
         const float *half = field.size.box.halfSize;
         const float x = absolute(half[0]);
         const float y = absolute(half[1]);
         const float z = absolute(half[2]);
-        const float inside =
-            std::min(std::min(x - absolute(local.x), y - absolute(local.y)), z - absolute(local.z));
+        const float inside = lower(lower(x - offX, y - offY), z - offZ);
         if (inside > 0.0f)
-            strength = strengthAt(field, inside / std::max(std::max(x, y), z));
+            strength = strengthAt(field, inside / higher(higher(x, y), z));
         break;
     }
     case 2: {
@@ -445,14 +475,14 @@ static inline void applyField(const Element00a02680 &field, Object016b1af0 *comp
             const Float4A heading(field.direction[0], field.direction[1], field.direction[2], 1.0f);
             const Float4 facing =
                 levelDirectionOr(Float4(field.facing.x, 0.0f, field.facing.z, 1.0f), field.facing);
-            direction = directionOr(
-                Float4A(facing.x * heading.z, heading.y, facing.z * heading.z, 1.0f), field.facing);
+            direction = unitOr(Float4A(facing.x * heading.z, heading.y, facing.z * heading.z, 1.0f),
+                               field.facing);
             break;
         }
         case 2:
-            direction = directionOr(Float4A(position.x - centre.x, position.y - centre.y,
-                                            position.z - centre.z, position.w),
-                                    Vector4(0.0f, 1.0f, 0.0f, 0.0f).floats());
+            direction = unitOr(Float4A(position.x - centre.x, position.y - centre.y,
+                                       position.z - centre.z, position.w),
+                               Vector4(0.0f, 1.0f, 0.0f, 0.0f).floats());
             break;
         case 3: {
             Float4 across(position.x - centre.x, 0.0f, position.z - centre.z, 1.0f);
@@ -470,12 +500,12 @@ static inline void applyField(const Element00a02680 &field, Object016b1af0 *comp
         case 4: {
             /* the place is a copy, read before anything else (0xa0db49 to 0xa0db6e) */
             const Float4A place(position);
-            const float inner = std::max(0.0f, field.innerAngle);
-            const float outer = std::max(inner, std::min(field.outerAngle, 180.0f));
+            const float inner = higher(0.0f, field.innerAngle);
+            const float outer = higher(inner, lower(field.outerAngle, 180.0f));
             const Float4A heading(field.direction[0], field.direction[1], field.direction[2], 1.0f);
-            const Float4 away = directionOr(
-                Float4A(place.x - centre.x, place.y - centre.y, place.z - centre.z, place.w),
-                heading);
+            const Float4 away =
+                unitOr(Float4A(place.x - centre.x, place.y - centre.y, place.z - centre.z, place.w),
+                       heading);
             const float along = away.x * heading.x + away.y * heading.y + away.z * heading.z;
             const float innerCosine = coneCosine(inner);
             const float outerCosine = coneCosine(outer);
@@ -485,19 +515,18 @@ static inline void applyField(const Element00a02680 &field, Object016b1af0 *comp
                 direction = away;
                 break;
             }
+            Float4A from(centre.x, centre.y, centre.z, 1.0f);
             Float4A axis;
             if (fabsf(fabsf(along) - 1.0f) < 0.00001f) {
-                Float4A from(centre.x, centre.y, centre.z, 1.0f);
                 const float fromX = heading.x - 1.0f;
                 if (fromX * fromX + heading.y * heading.y + heading.z * heading.z > 0.00001f)
                     from.x += 0.01f;
                 else
                     from.z += 0.01f;
-                const float x = place.x - from.x;
-                const float y = place.y - from.y;
-                const float z = place.z - from.z;
-                const float inverse = 1.0f / sqrtf(x * x + y * y + z * z);
-                axis = axisBetween(heading, x * inverse, y * inverse, z * inverse);
+                const Float4A apart(place.x - from.x, place.y - from.y, place.z - from.z, place.w);
+                const float inverse = 1.0f / lengthOf(apart);
+                const Float4A beside(apart.x * inverse, apart.y * inverse, apart.z * inverse, 1.0f);
+                axis = axisBetween(heading, beside.x, beside.y, beside.z);
             } else {
                 axis = axisBetween(heading, away.x, away.y, away.z);
             }
@@ -576,14 +605,14 @@ static inline void movePushers(Object00b45590 *list)
 static inline void updateDepth(Object016b6dc8 *constraint)
 {
     unsigned depth = 0;
-    Object016b85e0 *entity = static_cast<Object016b85e0 *>(constraint->held50.get());
+    Object016b85e0 *entity = constraint->held50.get();
     while (entity) {
         const Object016b6dc8 *parent =
             static_cast<const Object016b6dc8 *>(entity->component(D_5835c40));
         ++depth;
         if (!parent)
             break;
-        entity = static_cast<Object016b85e0 *>(parent->held50.get());
+        entity = parent->held50.get();
     }
     constraint->depth = depth;
 }
@@ -613,8 +642,9 @@ static inline void reorderConstraints(Object00b46c90 *list)
  * each to the handler of its name, then list by list under the list's lock:
  * the requests to add or remove a component, then the components. */
 // NONMATCHING: written whole. Left: registers and spills; the wind command's
-// name kept over the append's call (0xa0cd53), read again here; kind 1's
-// direction read by four single loads (0xa0d94a), a quadword here.
+// name kept over the append's call (0xa0cd53), read again here; the place of
+// one negation in kind 3 (0xa0da9a), of one load (0xa0dfb0) and one product
+// (0xa0e2d9) in kind 4.
 void FUN_00a092d0(Object016b1bf0 *physics) /* derived name */
 {
     for (Ref00503fb0<Object016a7620> message; FUN_0134d990(physics->held58.get(), &message);) {

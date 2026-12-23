@@ -87,7 +87,8 @@
 #               state: a select on a one-use bool phi of constants with a
 #               null false arm takes the null first, the constants
 #               inverted (selnull, D98; NOT YET INSTALLED). Another: the
-#               fold of `(2^n - 1) - x` into an xor is left out (subxor,
+#               fold of `(2^n - 1) - x` into an xor is left out
+#               where the difference is a shift's amount (subxor,
 #               D154). In the order
 #               they apply (the glob's): atomic-02,
 #               cvtzero, fieldalign, fpstore, initattrs,
