@@ -683,12 +683,6 @@ static inline void heldFrame(const Locator014310d0 *self, Frame016c1128 &out) /*
 
 /* derived name: the locator's pose into out (in this file for its
  * VECTOR_W, 0x5ad3520) */
-// NONMATCHING: 462 bytes for 454, one instruction too many: the held frame's last store stands in its own arm
-// here and is joined with kind 2's in the base (0x1431230). Every other instruction and jump target is the base's.
-// Kind 1 without joint or held object stores the unit rotation in an arm of its own here. A reading build that sent
-// it to kind 0's arm joined the store and closed most of FUN_01430ae0, but tested the kinds 0, 2, 1 for the base's
-// 2, 1, 0 (0x14310f7), which asks for kind 0's arm next to the switch. The unit rotation left to the caller by a
-// helper that returns whether it had a frame gives these same bytes.
 void FUN_014310d0(const Locator014310d0 *self, Frame016c1128 *out) /* derived name */
 {
     switch (self->kind) {
@@ -698,9 +692,6 @@ void FUN_014310d0(const Locator014310d0 *self, Frame016c1128 *out) /* derived na
         out->unknown10.xyzw = unit;
         break;
     }
-    case 1:
-        heldFrame(self, *out);
-        break;
     case 2:
         if (self->follow.link) {
             FUN_014310d0(self->follow.link, out);
@@ -714,6 +705,9 @@ void FUN_014310d0(const Locator014310d0 *self, Frame016c1128 *out) /* derived na
                 skeleton->FUN_013ce660(&out->unknown10, parent, skeleton->poses);
             }
         }
+        break;
+    case 1:
+        heldFrame(self, *out);
         break;
     }
 }
@@ -759,20 +753,21 @@ inline Frame016c1128 toParentSpace(const Frame016c1128 &frame,
 /* derived name: a frame in its parent's space taken out of it, the inverse
  * of toParentSpace: the parent's frame copied lane by lane, the frame's
  * position turned by the parent's rotation and added to the parent's, and
- * the parent's rotation followed by the frame's (FUN_01430ae0: the
- * parent's position read once for the copy and the sum, 0x1430b21 and
- * 0x1430bad: nothing the link sees keeps the parent's address; FUN_01451430 does the same with a parent copied as one
- * 32-byte move, a type of its own) */
+ * the parent's rotation followed by the frame's. The parent's position is
+ * read once, ahead of the turn, and added after it from that copy
+ * (FUN_01430ae0, 0x1430b21 and 0x1430bad); its rotation is read where the
+ * result takes it (0x1430b62) */
 inline void fromParentSpace(Frame016c1128 &frame, const Frame016c1128 &parent) /* derived name */
 {
     Float4A point;
-    Frame016c1128 result(static_cast<const Float4Data &>(parent.unknown0),
+    const Float4A origin(parent.unknown0);
+    Frame016c1128 result(static_cast<const Float4Data &>(origin),
                          static_cast<const Float4Data &>(parent.unknown10.xyzw));
     point = static_cast<const Float4Data &>(frame.unknown0);
     FUN_0134b990(&result.unknown10.xyzw, &point);
-    const float x = parent.unknown0.x + point.x;
-    const float y = parent.unknown0.y + point.y;
-    const float z = parent.unknown0.z + point.z;
+    const float x = origin.x + point.x;
+    const float y = origin.y + point.y;
+    const float z = origin.z + point.z;
     result.unknown0.x = x;
     result.unknown0.y = y;
     result.unknown0.z = z;
@@ -782,12 +777,10 @@ inline void fromParentSpace(Frame016c1128 &frame, const Frame016c1128 &parent) /
 
 /* derived names: the locator's pose taken out of its parent's space as its
  * local frame; then as FUN_01430f20 */
-// NONMATCHING: 91/118 aligned, 500 bytes for 509 (round 2172D, two compiles, in a mini with the units of its
-// callees): the frames' order and slots are the base's. Left: the parent's position is read again after the turn
-// here and kept in registers in the base (r12, r13, r14, 0x1430bad): the link must see that FUN_014310d0 does not
-// keep its out pointer, and CaptureTracking.cpp gives up over 20 uses of it: 25 here (two arms store the
-// identity), 17 with the one arm the base has. With that attribute set in the reading build: 105/118. This
-// function's IR with the position forwarded gives 118/118, 509 bytes. FUN_014310d0 comes first.
+// NONMATCHING: 108/119 at the base's 509 bytes, registers only: the parent's x, y and z stand in r14, r12 and r13
+// over the turn here, in r12, r13 and r14 in the base (0x1430b21 to 0x1430bb7). Every instruction, slot and jump
+// target is the base's. With the copy taken behind the result the lanes become floats ahead of the turn (545
+// bytes); with the whole parent by value its rotation is read at the call (95/119).
 void FUN_01430ae0(Locator014310d0 *self) /* derived name */
 {
     Frame016c1128 parent;

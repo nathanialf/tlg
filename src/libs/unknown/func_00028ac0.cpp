@@ -168,7 +168,6 @@ hkResult FUN_000280e0(const Vec4 &v0, const Vec4 &v1, const Vec4 &v2, float mass
     return HK_SUCCESS;
 }
 
-// NONMATCHING: 163 instructions of 175 equal in place (175 of them here), 824 B of 824.
 /* derived name: a closed geometry's mass properties at a mass, one that is
  * not positive taken as one. Its triangles are integrated about the middle
  * of its bounds; a geometry with no volume has the properties of a box of
@@ -187,18 +186,19 @@ void FUN_00028780(const hkGeometry &geometry, float mass, hkMassProperties &resu
     hkAabb bounds;
     bounds.setEmpty();
     const int numVertices = geometry.vertices.getSize();
+    const Vec4 *const vertices = geometry.vertices.begin();
     for (int i = 0; i < numVertices; i++) {
-        const Vec4 &vertex =
-            *hkAddByteOffsetConst(geometry.vertices.begin(), i * int(sizeof(Vec4)));
+        const Vec4 &vertex = *hkAddByteOffsetConst(vertices, i * int(sizeof(Vec4)));
         bounds.min = _mm_min_ps(vertex, bounds.min);
         bounds.max = _mm_max_ps(vertex, bounds.max);
     }
 
+    hkVector4 center;
+    center.quad = _mm_setzero_ps();
     Vec4 extents = _mm_setzero_ps();
-    Vec4 center = _mm_setzero_ps();
     if (numVertices != 0) {
         extents = bounds.getExtents();
-        center = _mm_add_ps(bounds.min, _mm_mul_ps(extents, D_14b2060[18]));
+        center.quad = _mm_add_ps(bounds.min, _mm_mul_ps(extents, D_14b2060[18]));
     }
 
     /* The box is given the whole extents where 0x28ac0 takes half of them
@@ -208,10 +208,10 @@ void FUN_00028780(const hkGeometry &geometry, float mass, hkMassProperties &resu
     FUN_00028ac0(extents, _mm_cvtss_f32(m), boxInertia, box.volume);
 
     VolumeIntegrator00029b60 integrator;
-    integrator.FUN_0002a1c0(geometry, _mm_xor_ps(center, _mm_set1_ps(-0.0f)));
+    integrator.FUN_0002a1c0(geometry, _mm_xor_ps(center.quad, _mm_set1_ps(-0.0f)));
 
     box.mass = _mm_cvtss_f32(m);
-    box.centerOfMass.quad = center;
+    box.centerOfMass = center;
     box.inertiaTensor.col0 = _mm_mul_ps(boxInertia, D_14b2060[29]);
     box.inertiaTensor.col1 = _mm_mul_ps(boxInertia, D_14b2060[30]);
     box.inertiaTensor.col2 = _mm_mul_ps(boxInertia, D_14b2060[31]);
@@ -248,7 +248,8 @@ void FUN_00028780(const hkGeometry &geometry, float mass, hkMassProperties &resu
     const Vec4 smallest = _mm_mul_ps(diagonalOf(box.inertiaTensor), _mm_set1_ps(0.1f));
     Vec4 diagonal = diagonalOf(inertia);
     const Vec4 tooSmall = _mm_cmplt_ps(diagonal, smallest);
-    result.centerOfMass.quad = _mm_blendv_ps(_mm_add_ps(center, offset), center, tooSmall);
+    result.centerOfMass.quad =
+        _mm_blendv_ps(_mm_add_ps(center.quad, offset), center.quad, tooSmall);
     diagonal = _mm_blendv_ps(diagonal, smallest, tooSmall);
     inertia.col0 = _mm_move_ss(inertia.col0, diagonal);
     inertia.col1 = _mm_blend_ps(inertia.col1, diagonal, 2);

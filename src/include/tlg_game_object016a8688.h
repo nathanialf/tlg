@@ -26,6 +26,21 @@ class Object016a8688 : public Object016b9108 /* derived name */
      * constructor calls it after clearing the fields */
     void FUN_00332d10();
 
+    /* derived name: the first two references emptied by exchange, the fields
+     * at +0x40 cleared, FUN_00332d10 called and the int at +0x5c cleared. In
+     * line in the constructor (0x332bd0 to 0x332cfe) and in FUN_00301810, on
+     * the object that one holds at +0x740 (0x301a92 to 0x301bd0) */
+    void reset()
+    {
+        held28.clear();
+        held30.clear();
+        for (int i = 0; i < 4; ++i)
+            unknown40[i] = 0;
+        unknown50 = 0;
+        FUN_00332d10();
+        unknown5c = 0;
+    }
+
   private:
     u8 unknown24[0x4];
     /* +0x28: a counted reference, released by the destructor (the pointer
@@ -39,7 +54,7 @@ class Object016a8688 : public Object016b9108 /* derived name */
     /* +0x38: a counted reference, released by the destructor (the pointer
      * cleared, `cmp dword [r+8], 0xdeadc0de`, the count dropped) */
     Ref00503fb0<Object016b9108> held38;
-    int unknown40[4]; /* +0x40: cleared by the constructor's body */
+    int unknown40[4]; /* +0x40: cleared by reset() */
     int unknown50;    /* +0x50: the same */
     u8 pad54[0x4];
     /* +0x58: the creation lock's class: FUN_00301ea0 takes it with that
@@ -48,7 +63,7 @@ class Object016a8688 : public Object016b9108 /* derived name */
      * one it hands to FUN_00332d10 at 0x303ad0); made free by the
      * constructor (0x332bb9) */
     Lock059458a4 lock;
-    int unknown5c; /* +0x5c: zero after FUN_00332d10 in the constructor */
+    int unknown5c; /* +0x5c: zero after FUN_00332d10 in reset() */
 };
 
 #endif

@@ -398,10 +398,11 @@ const char *readArray(Record00c71690 *record, const char *position, const char *
  * (0xc77ec4 to 0xc77f44, 0xc77f51 to 0xc77fd0) */
 static inline void tellRead(Record00c71690 *record, u32 first, u32 last)
 {
-    const int silent = D_5938c40->unknown1f8;
+    /* asked once, ahead of the loop: the pointer is read before the range is
+     * tested (0xc77ece), and both tests leave for one place (0xc77ed8, 0xc77ee2) */
+    if (D_5938c40->unknown1f8)
+        return;
     for (u32 i = first; i < last; ++i) {
-        if (silent)
-            continue;
         Object016b9108 *object = record->objectsC0.array.at(i).get();
         if (object && record->object != object && !record->unknown540 && !(object->flags16 & 8)) {
             if (TypeListener00cbc5a0 *listener = object->type->listener)
@@ -461,7 +462,7 @@ static inline void addNamed(List00c71690<Ref00503fb0<Object016b9108>> *objects, 
  * (an object the reader is at already has its references read alone), and
  * the types' listeners told. The scene's root lets go of the geometry data
  * it has no more use for */
-// NONMATCHING: 12,935 bytes of 12,778, 2,563 of 2,968 instructions aligned (registers masked, round 2342E)
+// NONMATCHING: 12,958 bytes of 12,778, 2,583 of 2,968 instructions aligned (registers masked, round 2344E)
 int FUN_00c74fd0(Record00c71690 *record, const void *data, u32 size, Object016b9108 **object)
 {
     record->clear();
@@ -631,12 +632,10 @@ int FUN_00c74fd0(Record00c71690 *record, const void *data, u32 size, Object016b9
  * `referencesOnly` set only the objects referred to are looked at, with
  * `skip` set a value is passed over; the bytes after the value are handed
  * back */
-// NONMATCHING: 4,881 bytes of 5,097, 822 of 1,234 instructions aligned (registers masked, round 2342E), `name` as its index as in
+// NONMATCHING: 4,881 bytes of 5,097, 831 of 1,234 instructions aligned (registers masked, round 2344E), `name` as its index as in
 // the base (0xc781d4); 0x593a588's function is called by address
-// until FUN_001bd010 stores it; the table's test stands before referencesOnly's in the base (0xc78205),
-// where ours are one condition whose two halves Reassociate puts the parameter's first in;
-// the first question's flag is tested the other way round (0xc783a3); the two switches' cases stand in
-// another order (0xc78baa, 0xc793a7)
+// until FUN_001bd010 stores it: with that store in the module 5,043 bytes, 1,033 aligned (a probe). Left there:
+// what is spilled and where; the found object's null made in each arm instead of ahead of the flags' test (0xc78336)
 static const char *FUN_00c781c0(Record00c71690 *record, const char *data,
                                 const Property00e78f90 *property, Object016b9108 *object, Name name,
                                 int referencesOnly, int skip) /* derived name */
@@ -651,7 +650,18 @@ static const char *FUN_00c781c0(Record00c71690 *record, const char *data,
             const NameTableEntry017ac870 &entry = D_17ac870[target->index];
             if ((property->unknown4 & 0x51) == 0x51)
                 found = usableOf(entry);
-            if (found) {
+            /* the null answer first, as a reference made from a name has it
+             * (tlg_game_node.h): the flag is tested so at 0xc783a3 and, in
+             * FUN_00c1d590, at 0xc1d741 */
+            if (!found) {
+                found = usableOf(entry);
+                if (!(property->unknown4 & 4) && !(property->unknown17 & 1)) {
+                    Name key(Name::intern(target->string()));
+                    if (resolveName(key))
+                        addPlace(record, key, reinterpret_cast<char *>(object) + property->offset,
+                                 property->unknown17 & 1);
+                }
+            } else {
                 List00c71690<Name> &names = record->namesE0;
                 if (u32(names.next) < names.array.size())
                     names.array.at(names.next) = *target;
@@ -661,14 +671,6 @@ static const char *FUN_00c781c0(Record00c71690 *record, const char *data,
                 if (*reinterpret_cast<Object016b9108 **>(reinterpret_cast<char *>(object) +
                                                          property->offset) == found)
                     return data;
-            } else {
-                found = usableOf(entry);
-                if (!(property->unknown4 & 4) && !(property->unknown17 & 1)) {
-                    Name key(Name::intern(target->string()));
-                    if (resolveName(key))
-                        addPlace(record, key, reinterpret_cast<char *>(object) + property->offset,
-                                 property->unknown17 & 1);
-                }
             }
         }
         if (referencesOnly)
@@ -706,7 +708,10 @@ static const char *FUN_00c781c0(Record00c71690 *record, const char *data,
         }
     } else if (property->kind == 14) {
         const Enumeration00e78f90 *records = property->enumeration;
-        if (!records || referencesOnly || records->kind != 2)
+        /* the kind ahead of the parameter, as FUN_009522e0 asks its node's word
+         * ahead of its object: the same order of tests comes of it (0xc78209,
+         * 0xc78212, 0xc7821b; 0x952369, 0x952372, 0x95237b) */
+        if (!records || records->kind != 2 || referencesOnly)
             return data;
         char *value = reinterpret_cast<char *>(object) + property->offset;
         const char *from = 0;

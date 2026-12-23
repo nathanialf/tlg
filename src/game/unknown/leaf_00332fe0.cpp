@@ -8,16 +8,9 @@
 Object016a8688::~Object016a8688() {}
 
 /* derived name: the constructor: the base built from the name, the three
- * references empty and the lock free, then the first two emptied again by
- * exchange, the fields at +0x40 cleared, FUN_00332d10 called and the int at
- * +0x5c cleared. Its creator FUN_00332a20 calls it. */
+ * references empty and the lock free, then the body FUN_00301810 has too.
+ * Its creator FUN_00332a20 calls it. */
 Object016a8688::Object016a8688(const Name &name) : Object016b9108(name)
 {
-    held28.clear();
-    held30.clear();
-    for (int i = 0; i < 4; ++i)
-        unknown40[i] = 0;
-    unknown50 = 0;
-    FUN_00332d10();
-    unknown5c = 0;
+    reset();
 }
