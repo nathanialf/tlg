@@ -8,9 +8,17 @@
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object016b9108.h"
+#include "tlg_game_float2.h"
 #include "tlg_game_object016b9108_inline.h"
 #include "tlg_game_vector.h"
 #include "tlg_math.h"
+
+inline Object016cdd18::Param::Param()
+    : choice(VECTOR_W), tip(VECTOR_W), bank(0.0f), yaw(0.0f), ofs(0.0f), pitchLimit(90.0f),
+      yawLimit(180.0f), upLimit(45.0f), downLimit(45.0f), frontLimit(90.0f), backLimit(90.0f),
+      neckMoveSpeed(10.0f), headRotSpeed(10.0f), unknown4c(0)
+{
+}
 
 /* derived names: the class whose vtable is at 0x16cde08
  * (config/vtables.derived.base.txt, stored by its creator FUN_009b64b0,
@@ -37,7 +45,7 @@ class Object016cde08 : public Object016b9108 /* derived name */
 {
   public:
     Object016cde08(const Name &name)
-        : Object016b9108(name), limitRange{0.0f, 0.0f}, limitRatio(1.0f),
+        : Object016b9108(name), limitRange(0.0f, 0.0f), limitRatio(1.0f),
           ofsPos(Float4Data(VECTOR_W.data())), ofsRot(Float4Data(VECTOR_W.data())),
           rootInterpPos(20.0f, 5.0f, 5.0f, 1.0f), rootInterpRot(1.0f, 1.0f, 1.0f, 1.0f),
           pivotSlideRadius(3.5f), neckSupportAdjust(1), neckSupportEscape(1), neckSupportPeep(1),
@@ -51,9 +59,8 @@ class Object016cde08 : public Object016b9108 /* derived name */
           nsCeilHeightCheck(1), nsNeckSpeedMin(6.0f), nsNeckSpeeddMax(16.0f),
           nsNeckAccelarationTime(0.7f), nsNeckSpeedMinMove(6.0f), nsNeckSpeeddMaxMove(16.0f),
           nsNeckAccelarationTimeMove(0.7f), nsHeadSpeed(11.0f), nsHeadSpeedMove(11.0f),
-          nsPivotCheckScale(1.0f, 1.0f, 1.0f, 1.0f),
-          nsPivotCheckInterpScale(1.25f, 1.25f, 1.25f, 1.0f), neckBoneLenMin(0.25f),
-          neckBoneLenMax(0.5f), forceParentCheck(0)
+          nsPivotCheckScale(1.0f), nsPivotCheckInterpScale(1.25f, 1.25f, 1.25f, 1.0f),
+          neckBoneLenMin(0.25f), neckBoneLenMax(0.5f), forceParentCheck(0)
     {
         for (int i = 0; i < 6; ++i)
             pitchBorder.pushOwned(i * 36.0f + -90.0f);
@@ -61,13 +68,15 @@ class Object016cde08 : public Object016b9108 /* derived name */
 
   private:
     u8 unknown24[0x4];
+
+  public:
     /* +0x28: one member of five arrays: the destructor forms the first's
      * address before it destroys the last (`lea r14, [r15+0x28]`) */
     RefArray0134f620<Object016cdd18> references28[5];
     Array01343a80<float> pitchBorder;               /* +0xa0 */
     Array01343a80<Name> cond;                       /* +0xb8 */
     Name label;                                     /* +0xd0 */
-    float limitRange[2];                            /* +0xd4: "limitRange" (record kind 5) */
+    Float2 limitRange;                              /* +0xd4: "limitRange" (record kind 5) */
     float limitRatio;                               /* +0xdc: "limitRatio" */
     Float4 ofsPos;                                  /* +0xe0: "ofsPos": a copy of VECTOR_W */
     Float4 ofsRot;                                  /* +0xf0: "ofsRot": a copy of VECTOR_W */
@@ -104,11 +113,11 @@ class Object016cde08 : public Object016b9108 /* derived name */
     float nsHeadSpeed;                              /* +0x190: 11 */
     float nsHeadSpeedMove;                          /* +0x194: 11 */
     u8 unknown198[0x8];
-    Float4 nsPivotCheckScale;       /* +0x1a0: ones from the constructor */
-    Float4 nsPivotCheckInterpScale; /* +0x1b0: "nsPivotCheckInterpScale" */
-    float neckBoneLenMin;           /* +0x1c0: "neckBoneLenMin" */
-    float neckBoneLenMax;           /* +0x1c4: "neckBoneLenMax" */
-    int forceParentCheck;           /* +0x1c8: 0 from the constructor */
+    Float4A nsPivotCheckScale;       /* +0x1a0: ones from the constructor */
+    Float4A nsPivotCheckInterpScale; /* +0x1b0: "nsPivotCheckInterpScale" */
+    float neckBoneLenMin;            /* +0x1c0: "neckBoneLenMin" */
+    float neckBoneLenMax;            /* +0x1c4: "neckBoneLenMax" */
+    int forceParentCheck;            /* +0x1c8: 0 from the constructor */
     u8 unknown1cc[0x4];
 };
 

@@ -386,6 +386,32 @@ class Object016cdae8 : public Object016b9108 /* derived name */
 class Object016cdd18 : public Object016b9108 /* derived name */
 {
   public:
+    /* the settings of a pivot, moved as one towards another set's: a value of its own is made with the
+     * defaults (the eight floats from ofs on in one store, 0x112bfe1), takes every number and is copied
+     * whole, its last word the default (0x112c109 to 0x112c133). The members' names but the last are the
+     * registration's ("Param_choice" at +0x30 of "BirdHeadPivot"; regs.txt), offsets from +0x30 */
+    struct Param { /* derived name */
+        Param();   /* tlg_game_object016cde08.h: the defaults */
+
+        /* derived name (func_009f43e0.cpp): the settings a weight of the way to another's */
+        Param lerp(const Param &to, float weight) const;
+
+        Float4 choice;       /* +0x0: "Param_choice" */
+        Float4 tip;          /* +0x10 */
+        float bank;          /* +0x20 */
+        float yaw;           /* +0x24 */
+        float ofs;           /* +0x28 */
+        float pitchLimit;    /* +0x2c */
+        float yawLimit;      /* +0x30 */
+        float upLimit;       /* +0x34 */
+        float downLimit;     /* +0x38 */
+        float frontLimit;    /* +0x3c */
+        float backLimit;     /* +0x40 */
+        float neckMoveSpeed; /* +0x44 */
+        float headRotSpeed;  /* +0x48 */
+        int unknown4c;       /* +0x4c: 0 from the constructor */
+    };
+
     /* inlined in the creator FUN_009b62f0 and defined with it in the unit
      * whose VECTOR_W it copies (func_009f43e0.cpp): the base built from the
      * name, then the fields in their order */
@@ -395,15 +421,12 @@ class Object016cdd18 : public Object016b9108 /* derived name */
 
   private:
     u8 unknown24[0xc];
-    Float4 unknown30; /* +0x30: VECTOR_W (func_009f43e0.cpp's, 0x5822b10) from the constructor */
-    Float4 unknown40; /* +0x40: VECTOR_W from the constructor */
-    Float4 unknown50; /* +0x50: (0, 0, 0, 90) from the constructor; not traced */
-    float unknown60;  /* +0x60: 180.0 from the constructor */
-    float unknown64;  /* +0x64: 45.0 from the constructor */
-    float unknown68;  /* +0x68: 45.0 from the constructor */
-    Float4 unknown6c; /* +0x6c: (90, 90, 10, 10) from the constructor; not traced */
-    int unknown7c;    /* +0x7c: 0 from the constructor */
-    int unknown80;    /* +0x80: 0 from the constructor */
+
+  public:
+    Param param; /* +0x30 */
+
+  private:
+    int unknown80; /* +0x80: "ratio"; 0 from the constructor */
     u8 unknown84[0xc];
 };
 
@@ -446,7 +469,7 @@ class Object016cdd88 : public Object016b9108 /* derived name */
 
     virtual ~Object016cdd88() {}
 
-  private:
+  public:
     int ctrlFlags;                        /* +0x24 */
     int command;                          /* +0x28 */
     float neckBoneLenMin;                 /* +0x2c */

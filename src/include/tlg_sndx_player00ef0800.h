@@ -78,9 +78,9 @@ struct Evaluator00eeaed0 {  /* derived name */
 /* derived names (leaf_00f0f040.cpp): the number, the whole number, or the
  * flag, a text evaluates to; none writes its result when the evaluation
  * fails */
-void FUN_00f0f1a0(void *owner, const char *text, f32 *out, void **unknown3, f32 fallback);
-void FUN_00f0f370(void *owner, const char *text, s32 fallback, s32 *out, void **unknown4);
-void FUN_00f0f700(void *owner, const char *text, bool fallback, bool *out, void **unknown4);
+void FUN_00f0f1a0(void *owner, const char *text, f32 *out, u64 *length, f32 fallback);
+void FUN_00f0f370(void *owner, const char *text, s32 fallback, s32 *out, u64 *length);
+void FUN_00f0f700(void *owner, const char *text, bool fallback, bool *out, u64 *length);
 
 /* derived names (leaf_00f0a310.cpp): a variable of a resource written and
  * read in a scope, and a global variable written and read by its id */
@@ -270,18 +270,18 @@ struct Player00ef0800 {   /* derived name */
     bool flag(const char *text, bool fallback)
     {
         bool value = fallback;
-        void *unknown;
+        u64 length;
         evaluator.frame = &frames[frame];
-        FUN_00f0f700(&evaluator, text, fallback, &value, &unknown);
+        FUN_00f0f700(&evaluator, text, fallback, &value, &length);
         return value;
     }
 
     f32 number(const char *text, f32 fallback)
     {
         f32 value = fallback;
-        void *unknown;
+        u64 length;
         evaluator.frame = &frames[frame];
-        FUN_00f0f1a0(&evaluator, text, &value, &unknown, fallback);
+        FUN_00f0f1a0(&evaluator, text, &value, &length, fallback);
         return value;
     }
 };

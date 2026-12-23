@@ -6,9 +6,11 @@
 #include "tlg_libc.h"
 
 #include "tlg_game_array01343a80.h"
+#include "tlg_game_fieldvector.h"
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object0134a810.h"
+#include "tlg_game_object016ab1d8.h"
 #include "tlg_game_object016c7348.h"
 #include "tlg_game_object016b9108.h"
 #include "tlg_game_heaparray0029ce80.h"
@@ -65,6 +67,12 @@ class Object016a7be0 : public Object01343880 /* derived name */
      * asset, and the eight arrays emptied and put on the AI's heap */
     virtual void slot9(); /* derived name; FUN_0029ce80 */
 
+    /* the points of a path taken over, or sampled from one at
+     * each floorHeightInterval; bit 0 of flags1fc set when they are a path. FUN_003073c0 calls both on
+     * the component its assetName finds (0x30c824, 0x30c8f8) */
+    void setPathPoints(const Array01343a80<FieldVector> &points); /* derived name; FUN_0029db90 */
+    void samplePath(Object016ab1d8 *path);                        /* derived name; FUN_0029d610 */
+
     Name assetName; /* +0x34: "assetName" */
 
   private:
@@ -100,8 +108,10 @@ class Object016a7be0 : public Object01343880 /* derived name */
     int isReady; /* +0x110: FUN_002a1b60 answers nothing while it is 0 */
 
   private:
-    HeapArray0029ce80<Vec4> basePath;         /* +0x118 */
-    Array01343a80<u32> values130;             /* +0x130: not registered */
+    HeapArray0029ce80<Vec4> basePath; /* +0x118 */
+    /* +0x130, not registered: the points of a path (16 bytes each, copied
+     * whole, 0x29d8bb), written by FUN_0029db90 and FUN_0029d610 */
+    Array01343a80<FieldVector> pathPoints;    /* derived name */
     HeapArray0029ce80<u32> floorHeights;      /* +0x148 */
     HeapArray0029ce80<u32> validFloorHeights; /* +0x160 */
     HeapArray0029ce80<u32> ceilHeights;       /* +0x178 */
@@ -183,7 +193,9 @@ class Object016a7be0 : public Object01343880 /* derived name */
     float distance; /* +0x1f0: the first track's length, handed to FUN_0029e4a0 (FUN_002a1e10) */
     float frontExtension; /* +0x1f4 */
     float backExtension;  /* +0x1f8 */
-    int flags1fc;         /* +0x1fc: bit 4 tested by FUN_002a1e10 */
+    /* +0x1fc: bit 0 set when pathPoints hold a path (0x29db0d, 0x29dd17), bit 4 tested by
+     * FUN_002a1e10 */
+    int flags1fc;
 
   private:
     int unknown200; /* +0x200: cleared by FUN_0029e940 as it starts (0x29ea6f) */

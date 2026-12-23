@@ -426,12 +426,9 @@ static inline void purgeGeometry(Object00b8a230 *geometry)
     if (geometry->unknown58)
         geometry->unknown58->unknown80 |= 1;
     for (u32 i = 0; i < geometry->unknown60.size(); ++i) {
-        if (Object016baa48 *buffer = geometry->unknown60.at(i)) {
-            if (i < 28)
-                buffer->unknown80 |= 1;
-            else
-                buffer->unknown80 &= ~1;
-        }
+        /* the flags read once and one store of the value chosen (0xc78127 to 0xc7813b) */
+        if (Object016baa48 *buffer = geometry->unknown60.at(i))
+            buffer->unknown80 = i < 28 ? buffer->unknown80 | 1 : buffer->unknown80 & ~1;
     }
     FUN_00c6a1a0(geometry);
 }

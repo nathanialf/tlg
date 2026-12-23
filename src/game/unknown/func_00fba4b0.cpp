@@ -331,7 +331,8 @@ void FUN_00fa5620(Object00fa5620 *self, Object016d4b58 *context,
     after = product(product(conjugate(joint(self, 2).unknown50.unknown10.xyzw),
                             Object0020d4b0(direction, axis).rotation.xyzw),
                     rootTurn);
-    const Float4A difference = product(conjugate(before), after);
+    Float4A difference;
+    difference = product(conjugate(before), after);
     const float size = fabsf(dot4(Vector4(difference).v, VECTOR_W.v));
     const float weight = fade013e7030::easeOutSine(
         (fade013e7030::clamp(size, 0.05f, 0.3f) - 0.05f) / (0.3f - 0.05f));

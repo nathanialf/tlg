@@ -43,3 +43,7 @@ _ZNK19SimpleSoldierAi2Ext8standsByERK7Float4AfPf
 # The record's array reader and its name values, inlined in FUN_00c74fd0 (plain functions of its file; round 2330E):
 _Z9readArrayP14Record00c71690PKcS2_RK16Property00e78f90P14Object016b9108
 _Z14readNameValuesPK14Record00c71690jPKcPv
+# The time a span draws between its two, inlined in FUN_0043c7b0 (0x43fc1b to 0x43fc63) and Object016b3ae8::start (0xad84da to 0xad8511):
+_ZNK13Value004aeee04Span5drawnEv
+# A pivot's settings part of the way to another's, inlined in FUN_0112bcd0 (0x112bfe1 to 0x112c106), FUN_0112ac60 (from 0x112afc5; to 0x112baed) and FUN_009f38d0 (from 0x9f4170); the member is inferred:
+_ZNK14Object016cdd185Param4lerpERKS0_f

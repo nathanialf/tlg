@@ -4,6 +4,12 @@
 #include "tlg_math.h"
 
 /* derived name: tlg_game_object016b3ae8.h */
+float Value004aeee0::Span::drawn() const
+{
+    return low + (high - low) * (rand() / (float)RAND_MAX);
+}
+
+/* derived name: tlg_game_object016b3ae8.h */
 void Object016b3ae8::start(const Float4A &position, Value004aeee0 &value)
 {
     unknown8 = false;
@@ -12,7 +18,7 @@ void Object016b3ae8::start(const Float4A &position, Value004aeee0 &value)
     unknown40 = position;
     unknown50 = position;
     unknown60 = Float4A(0.0f, 0.0f, 0.0f, 0.0f);
-    time14 = value.min28 + (value.max24 - value.min28) * (rand() / (float)RAND_MAX);
+    time14 = value.span24.drawn();
     unknown18 = 0;
     unknown1c = value.unknown38;
     unknown20 = HUGE_VALF;

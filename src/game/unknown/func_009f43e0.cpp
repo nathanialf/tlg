@@ -1,7 +1,9 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include <new>
 
+#include "tlg_game_blend013d43c0.h"
 #include "tlg_game_creation.h"
+#include "tlg_game_float4_operators.h"
 #include "tlg_game_holder01384780.h"
 #include "tlg_game_mutex.h"
 #include "tlg_game_name.h"
@@ -93,11 +95,31 @@ Object016b9108 *FUN_00991bf0(void *, const Name &name)
     return new (memory) Object016cd3f8(name);
 }
 
-Object016cdd18::Object016cdd18(const Name &name)
-    : Object016b9108(name), unknown30(VECTOR_W), unknown40(VECTOR_W),
-      unknown50(0.0f, 0.0f, 0.0f, 90.0f), unknown60(180.0f), unknown64(45.0f), unknown68(45.0f),
-      unknown6c(90.0f, 90.0f, 10.0f, 10.0f), unknown7c(0), unknown80(0)
+Object016cdd18::Object016cdd18(const Name &name) : Object016b9108(name), unknown80(0) {}
+
+/* derived name: a pivot's settings a weight of the way to another's: a value of its own, made with the defaults.
+ * INFERRED: the base has it at no address and in line at four places: FUN_0112bcd0 (0x112bfe1 to 0x112c106),
+ * FUN_0112ac60 twice, with a constant weight (from 0x112afc5 and up to 0x112baed), and FUN_009f38d0 (from 0x9f4170). At each
+ * of them the defaults of ofs to neckMoveSpeed stand as one store of 32 bytes and those of bank and yaw do not: the
+ * dead store pass over this body by itself, whose look-back ends between the two; taken in line in the caller's own
+ * unit no default is left. So it is a function of another unit, here its class's. */
+Object016cdd18::Param Object016cdd18::Param::lerp(const Param &to, float weight) const
 {
+    Param result;
+    result.choice = choice + (to.choice - choice) * weight;
+    result.tip = tip + (to.tip - tip) * weight;
+    result.bank = lerp013d43c0(bank, to.bank, weight);
+    result.yaw = lerp013d43c0(yaw, to.yaw, weight);
+    result.ofs = lerp013d43c0(ofs, to.ofs, weight);
+    result.pitchLimit = lerp013d43c0(pitchLimit, to.pitchLimit, weight);
+    result.yawLimit = lerp013d43c0(yawLimit, to.yawLimit, weight);
+    result.upLimit = lerp013d43c0(upLimit, to.upLimit, weight);
+    result.downLimit = lerp013d43c0(downLimit, to.downLimit, weight);
+    result.frontLimit = lerp013d43c0(frontLimit, to.frontLimit, weight);
+    result.backLimit = lerp013d43c0(backLimit, to.backLimit, weight);
+    result.neckMoveSpeed = lerp013d43c0(neckMoveSpeed, to.neckMoveSpeed, weight);
+    result.headRotSpeed = lerp013d43c0(headRotSpeed, to.headRotSpeed, weight);
+    return result;
 }
 
 /* derived name: the record of Object016cdd18's type, left for

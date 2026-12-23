@@ -3,6 +3,7 @@
 #include "tlg_libc.h"
 #include "tlg_sndx_block05a8e0d8.h"
 #include "tlg_sndx_player.h"
+#include "tlg_sndx_player00ef0800.h"
 #include "tlg_types.h"
 
 /* derived names: functions of the player's sequences (sndx_player_sequence.c,
@@ -135,6 +136,7 @@ struct Return00ee5770 { /* derived name */
 };
 
 static const s32 kReturns = 4; /* derived name */
+static const s32 kLoops = 4;   /* derived name */
 
 /* derived names: a MIDI channel of a track (FUN_00ee0d50 makes each one:
  * `mov dword [rax-8], 0; mov byte [rax-4], 0x7f; mov byte [rax-3], 0x7f;
@@ -162,7 +164,7 @@ struct Midi00ee0d50 {                    /* derived name */
 /* derived names: what a track keeps of a stream; only what FUN_00ee0d50
  * clears is traced */
 struct Stream00ee0d50 { /* derived name */
-    u8 unknown0[0x10];
+    float levels[4];    /* set by SFX_LET (0xee4c3b) */
     u8 unknown10[0x20];
     u32 unknown30; /* +0x30 */
 };
@@ -178,14 +180,14 @@ struct Track00ee5770 {     /* derived name */
     u8 unknown3f3;         /* +0x3f3 */
     u8 restarted;          /* +0x3f4: set by the jump to -2 */
     u8 unknown3f5[0x3];
-    s64 start;      /* +0x3f8: the sequence's start from the data's base, 0 for none */
-    u64 length;     /* +0x400 */
-    s64 position;   /* +0x408 */
-    s64 address;    /* +0x410: the sequence's start as an address, 0 for none */
-    float fade;     /* +0x418 */
-    u32 unknown41c; /* +0x41c */
-    u8 unknown420[0xa0];
-    s32 unknown4c0;                   /* +0x4c0 */
+    s64 start;                  /* +0x3f8: the sequence's start from the data's base, 0 for none */
+    u64 length;                 /* +0x400 */
+    s64 position;               /* +0x408 */
+    s64 address;                /* +0x410: the sequence's start as an address, 0 for none */
+    float fade;                 /* +0x418 */
+    u32 unknown41c;             /* +0x41c */
+    Loop00ee0190 loops[kLoops]; /* +0x420 */
+    s32 loopTop;                /* +0x4c0: the last loop in use */
     Return00ee5770 returns[kReturns]; /* +0x4c8 */
     s32 returnTop;                    /* +0x528: the last return in use */
 
@@ -211,6 +213,16 @@ static inline const Sequence00ee21e0 *findSequence(const Object00efb0a0 *object,
     return 0;
 }
 
+/* derived name: a track sent back to `at`, its wait and its fade given up
+ * (0xee459f, 0xee480b and the jump to -2, 0xee57a0) */
+static inline void restartTrack(Track00ee5770 *track, s64 at) /* derived name */
+{
+    track->unknown41c = 0;
+    track->restarted = 1;
+    track->position = at;
+    track->fade = 0.0f;
+}
+
 /* derived name: a track's jump (kind 0), call (1), jump to another sequence
  * (2) or call of one (3); the targets -3 (nothing), -2 (restart at `at`) and
  * -1 (end) are the same for every kind. Lines 817, 880 and 887 report a full
@@ -222,10 +234,7 @@ int FUN_00ee5770(Track00ee5770 *track, u32 kind, s32 target, s64 at) /* derived 
         track->ended = 1;
         return 0;
     case -2:
-        track->unknown41c = 0;
-        track->restarted = 1;
-        track->position = at;
-        track->fade = 0.0f;
+        restartTrack(track, at);
         return 0;
     case -3:
         return 0;
@@ -273,12 +282,6 @@ int FUN_00ee5770(Track00ee5770 *track, u32 kind, s32 target, s64 at) /* derived 
     return -1;
 }
 
-/* derived names: a control type's row of the table at 0x1521900 */
-struct ControlType00ee5c10 { /* derived name */
-    s32 parameter;           /* +0x0: negative for a type that is not supported */
-    float scale;             /* +0x4 */
-};
-
 extern const ControlType00ee5c10 D_1521900[192]; /* derived name */
 
 static const u32 kControlTypes = 192; /* derived name */
@@ -300,10 +303,10 @@ int FUN_00ee5c10(Track00ee5770 *track, u32 unknown, u32 type, s32 value, u32 tim
     else
         amount = float(value) * D_1521900[type].scale;
     if (track->fade > 0.0f) {
-        const Control00ee5c10 control = {parameter, seconds, amount, track->fade};
+        Control00ee5c10 control = {parameter, seconds, amount, track->fade};
         FUN_00edd7f0(&track->player, unknown, FUN_00eddac0, &control, flags);
     } else {
-        const Control00ee5c10 control = {parameter, seconds, amount, 0.0f};
+        Control00ee5c10 control = {parameter, seconds, amount, 0.0f};
         FUN_00edd7f0(&track->player, unknown, FUN_00eddac0, &control, flags);
     }
     return 0;
@@ -341,7 +344,7 @@ void FUN_00ee5650(Track00ee5770 *track, const u8 *message) /* derived name */
     }
     const s16 bend = midiPitchBend(low, high);
     track->midi.channels[channel].pitchBend = bend;
-    const Control00ee5c10 control = {kControlPitchBend, 0.0f, float(bend) / 16384.0f, 0.0f};
+    Control00ee5c10 control = {kControlPitchBend, 0.0f, float(bend) / 16384.0f, 0.0f};
     FUN_00edd7f0(&track->player, channel, FUN_00eddac0, &control, 0x20000000);
 }
 
@@ -356,12 +359,44 @@ void FUN_00ee5650(Track00ee5770 *track, const u8 *message) /* derived name */
         }                                                                                          \
     } while (0)
 
+extern const char D_15c32ff[]; /* "$%x,$%p,$%p:SFX_JUMP %d,%d,%d,%d,%d" */
+extern const char D_15c3324[]; /* "$%x,$%p,$%p:SFX_SWITCH %d,%d,%d,%d,%d" */
+extern const char D_15c334b[]; /* "$%x,$%p,$%p:SFX_SWITCH %d,%d,%d,%d" */
+extern const char D_15c336f[]; /* "$%x,$%p,$%p:SFX_MARKER %d" */
+extern const char D_15c338a[]; /* "$%x,$%p,$%p:SFX_STOP_TONE %d,%d,%d" */
+extern const char D_15c33c6[]; /* "$%x,$%p,$%p:SFX_BREAK_TONE %d,%d" */
+extern const char D_15c3455[]; /* "$%x,$%p,$%p:SFX_LET %d,%d,%dM" */
+extern const char D_15c34a1[]; /* "$%x,$%p,$%p:SFX_MIDI_STOP %d,%d" */
+extern const char D_15c34c2[]; /* "$%x,$%p,$%p:SFX_MIDI_RELEASE %d,%d" */
+extern const char D_15c34e6[]; /* "$%x,$%p,$%p:SFX_MIDI_SYNC %d,%d,%d" */
+extern const char D_15c3535[]; /* "$%x,$%p,$%p:SFX_MIDI_ADSR %d,%d,%d,%d,%d,%d,%d,%d,%d,%d" */
+extern const char D_15c356e[]; /* "$%x,$%p,$%p:SFX_MIDI_ADSR %d,%d,%d,%d,%d,%d" */
+extern const char D_15c35c3[]; /* "$%x,$%p,$%p:SFX_STOP %d,%d" */
+extern const char D_15c35df[]; /* "$%x,$%p,$%p:SFX_RELEASE %d,%d" */
+extern const char D_15c35fe[]; /* "$%x,$%p,$%p:SFX_SYNC %d,%d,%d" */
+extern const char D_15c3712[]; /* "$%x,$%p,$%p:SFX_BREAK %d,%d" */
+extern const char D_15c375c[]; /* "$%x,$%p,$%p:SFX_SET_MY_PARAM %d,%d,%d,%d" */
+extern const char D_15c37a5[]; /* "$%x,$%p,$%p:SFX_ADSR %d,%d,%d,%d,%d,%d,%d,%d,%d,%d" */
+extern const char D_15c37d9[]; /* "$%x,$%p,$%p:SFX_ENVELOPE %d,%d,%d,%d,%d,%d" */
+extern const char D_15c33ae[]; /* "Unknown stop mode (%d)" */
+extern const char D_15c305f[]; /* "Over flow loop stack\n" */
 extern const char D_15c327c[]; /* "$%x,$%p,$%p:SFX_NONE\n" */
 extern const char D_15c3292[]; /* "$%x,$%p,$%p:SFX_WAIT %d\n" */
+extern const char D_15c32ab[]; /* "$%x,$%p,$%p:SFX_RETURN %d\n" */
+extern const char D_15c32c6[]; /* "$%x,$%p,$%p:SFX_LOOP_BEGIN %d\n" */
+extern const char D_15c32e5[]; /* "$%x,$%p,$%p:SFX_LOOP_END\n" */
 extern const char D_15c33e8[]; /* "$%x,$%p,$%p:SFX_HOLD_BEGIN %d\n" */
+extern const char D_15c3407[]; /* "$%x,$%p,$%p:SFX_WAIT_REPEASE\n" */
 extern const char D_15c3425[]; /* "$%x,$%p,$%p:SFX_TRACE %d\n" */
 extern const char D_15c343f[]; /* "$%x,$%p,$%p:SFX_TERM\n" */
+extern const char D_15c3474[]; /* "$%x,$%p,$%p:SFX_MIDI_PLAY %d,%d,%d,%d,%d,%d\n" */
 extern const char D_15c350a[]; /* "$%x,$%p,$%p:SFX_MIDI_PARAM %d,%d,%d,%d,%d\n" */
+extern const char D_15c359b[]; /* "$%x,$%p,$%p:SFX_PLAY %d,%d,%d,%d,%d,%d\n" */
+extern const char D_15c361d[]; /* "$%x,$%p,$%p:SFX_PLAY_BY_ID %d,%d,%d,%d\n" */
+extern const char D_15c3645[]; /* "$%x,$%p,$%p:SFX_PLAY_WAVEFORM %d,%d,%d,%d\n" */
+extern const char D_15c3670[]; /* "$%x,$%p,$%p:SFX_PLAY_SEQUENCE %d,%d,%d,%d\n" */
+extern const char D_15c369b[]; /* "$%x,$%p,$%p:SFX_PLAY_EXTERNAL %d,%d,%d,%d\n" */
+extern const char D_15c36e2[]; /* "$%x,$%p,$%p:SFX_PLAY_TONE %d,%d,%d,%d,%d,%d,%d\n" */
 extern const char D_15c36c6[]; /* "Currently unsupported (%X)\n" */
 extern const char D_15c372f[]; /* "$%x,$%p,$%p:SFX_SET_PARAM %d,%d,%d,%d,%d,%d\n" */
 extern const char D_15c3805[]; /* "$%x,$%p,$%p:SFX_UNKNOWN\n" */
@@ -369,6 +404,172 @@ extern const char D_15c381e[]; /* "Unknown SFX command (%X)\n" */
 extern const char D_15c3838[]; /* "%X(%d)\n" */
 
 s32 FUN_00ee0620(Track00ee5770 *track, s32 missing); /* derived name: the next operand */
+/* derived name: a turn of a track's innermost loop ended */
+int FUN_00ee0190(Track00ee5770 *track, s64 at);
+
+/* derived name: a request played under a parent; the players it made stored through the last
+ * argument when that is not null */
+int FUN_00edbff0(Player00edd500 *parent, Owner00edd500 *owner, const PlayerSetup00edd0c0 *setup,
+                 Player00edd500 **out);
+
+/* derived names: what a play command names (a setup's kind) */
+enum PlayKind00edbff0 {
+    kPlayWaveform = 0,    /* derived name */
+    kPlaySequence = 1,    /* derived name */
+    kPlayRequest = 0x80,  /* derived name */
+    kPlaySound = 0x82,    /* derived name */
+    kPlayExternal = 0x83, /* derived name */
+};
+
+static const u64 kSetupSize = 0x30;       /* derived name */
+static const u32 kOwnersKey = 0x80000000; /* derived name: a key of the commands 0xb0 to 0xb3 */
+
+/* derived name: the part a play command asks for, its three last operands
+ * (seven sites, 0xee2696 the first): null when the first one is missing */
+static inline const Range00ee0d50 *readRange(Track00ee5770 *track, Range00ee0d50 *range)
+{
+    const s32 first = FUN_00ee0620(track, -1);
+    if (first == -1)
+        return 0;
+    range->first = first;
+    range->last = FUN_00ee0620(track, -1);
+    range->unknown8 = FUN_00ee0620(track, -1);
+    range->unknownc = 0;
+    return range;
+}
+
+/* derived name: a setup's flags from a play command's operands (seven sites,
+ * 0xee2757 the first): none for a mode that is not known */
+static inline u16 playFlags(s32 mode, s32 last)
+{
+    const u16 flags = last ? 0x80 : 0;
+    if (mode == 0)
+        return flags;
+    if (mode == 2)
+        return flags | 0x4000;
+    if (mode == 1)
+        return flags | 0x2000;
+    return 0;
+}
+
+/* derived name: what the play commands' setups have in common (seven sites,
+ * 0xee274b the first) */
+static inline void preparePlay(PlayerSetup00edd0c0 *setup, u64 size, const Track00ee5770 *track,
+                               u32 key, u8 kind, s32 mode, s32 last, const Range00ee0d50 *range)
+{
+    setup->size = size;
+    setup->id = track->player.id;
+    setup->unknown10 = key;
+    setup->unknown14 = track->player.unknownb0;
+    setup->kind = kind;
+    setup->flags = playFlags(mode, last);
+    setup->unknown18 = 0;
+    setup->range = range;
+    setup->fade = track->fade;
+}
+
+/* derived name: which players a command's key chooses: every one of the
+ * track's id, or the track's children (0xee25a8's siblings: 0xee2d05,
+ * 0xee339f, 0xee33a5, 0xee3434, 0xee34e9, 0xee361c, 0xee37b1, 0xee395a) */
+static inline u32 chosenPlayers(s32 all) /* derived name */
+{
+    return all ? 0x1000000 : 0x10000000;
+}
+
+/* derived names: the states a command sets (FUN_00edd740) */
+enum PlayerState00edd740 {
+    kStateRelease = 3, /* SFX_RELEASE */
+    kStateBreak = 4,   /* SFX_BREAK */
+    kStateStop = 6,    /* SFX_STOP */
+};
+
+/* derived name: a state set on the players a key chooses (seven commands,
+ * 0xee3ca9 and 0xee3451 their ends) */
+static inline int setPlayersState(Track00ee5770 *track, u32 key, int state, s32 all)
+{
+    const u32 flags = chosenPlayers(all);
+    SndxStateChange00ede020 change;
+    change.state = state;
+    return FUN_00edd7f0(&track->player, key, FUN_00edd740, &change, flags);
+}
+
+/* derived name: the track sent back to `at` while the key still chooses a
+ * player, or, with `fading`, one that has more than `elapsed` to go (0xee34e3
+ * and 0xee3d43) */
+static inline void waitForPlayers(Track00ee5770 *track, u32 key, s32 all, s32 fading, float elapsed,
+                                  s64 at)
+{
+    const u32 flags = chosenPlayers(all);
+    int count;
+    if (fading) {
+        Waiting00eddfe0 waiting;
+        waiting.count = 0;
+        waiting.elapsed = elapsed;
+        FUN_00edd7f0(&track->player, key, FUN_00eddfe0, &waiting, flags);
+        count = waiting.count;
+    } else {
+        count = FUN_00edd7f0(&track->player, key, 0, 0, flags);
+    }
+    if (count)
+        restartTrack(track, at);
+}
+
+/* derived names: the first word of what FUN_00eddfb0 hands on */
+static const u32 kEnvelopeAdsr = 0x2000;  /* derived name */
+static const u32 kEnvelopeTimed = 0x2001; /* derived name */
+
+/* derived name: an envelope given to the players a key chooses (0xee3855,
+ * 0xee3998) */
+static inline void setPlayersEnvelope(Track00ee5770 *track, u32 key, u32 kind, u32 value, u32 flags)
+{
+    Words00eddfb0 words;
+    words.first = kind;
+    words.second = value;
+    FUN_00edd7f0(&track->player, key, FUN_00eddfb0, &words, flags);
+}
+
+/* derived name: an envelope's word from the operands of SFX_ADSR and
+ * SFX_MIDI_ADSR (0xee37b1): the rates are taken from the slowest, the sustain
+ * rate's sign is its direction */
+static inline u32 adsrValue(s32 attackMode, u32 attackRate, u32 decayRate, u32 sustainLevel,
+                            s32 sustainMode, s32 sustainRate, s32 releaseMode, u32 releaseRate)
+{
+    const u32 attack = attackRate < 0x7f ? attackRate : 0x7f;
+    const u32 decay = decayRate < 0xf ? decayRate : 0xf;
+    const u32 level = sustainLevel < 0xf ? sustainLevel : 0xf;
+    const u32 sustain =
+        sustainRate < 0 ? (sustainMode == 1 ? 0xc000 : 0x4000) : (sustainMode == 1 ? 0x8000 : 0);
+    const s32 rate = sustainRate < 0 ? sustainRate : -sustainRate;
+    return (attackMode == 1 ? 1u : 0u) << 31 | attack << 24 | decay << 20 | level << 16 | sustain |
+           releaseRate | (0x7f + rate) << 6 | (releaseMode == 1 ? 1u : 0u) << 5;
+}
+
+/* derived name: an envelope's word from the operands of SFX_ENVELOPE and the
+ * shorter SFX_MIDI_ADSR (0xee300b, 0xee3967): the time as 12 bits and a power
+ * of two */
+static inline u32 envelopeValue(s32 attackMode, u32 attackRate, u32 level, u32 time)
+{
+    u32 exponent = 0;
+    while (time >= 0x1000) {
+        time >>= 1;
+        exponent += 0x1000;
+    }
+    return (attackMode ? 1u : 0u) << 31 | (attackRate & 0x7f) << 24 | (level & 0xff) << 16 |
+           (exponent & 0xf000) | (time & 0xfff);
+}
+
+void FUN_00f0f8d0(void *owner, const char *text, u32 *out, u64 *length);    /* derived name */
+int FUN_00ee5950(Player00edd500 *player, u16 first, u16 second, int state); /* derived name */
+
+extern float D_5a8e020[32]; /* derived name: the runtime's levels */
+
+/* derived name: the control types of SFX_SET_MY_PARAM, the last sixteen not reached (0xee25ad) */
+static const ControlType00ee5c10 D_1521780[48] = {
+#include "gen/D_1521780.inc"
+};
+
+static const u32 kOwnControlTypes = 32; /* derived name */
+static const u32 kNotifyMarker = 16;    /* derived name */
 
 extern const char D_14b35d1[]; /* "%s" */
 
@@ -397,28 +598,59 @@ static void FUN_00ee5ae0(const char *format, ...) /* derived name */
 
 /* a track's commands, by the names their traces give them; a byte below
  * 0xa0 is an operand's */
-enum Command00ee22d0 {                             /* derived name */
-                       kCommandFirst = 0xa0,       /* derived name */
+enum Command00ee22d0 {                       /* derived name */
+                       kCommandFirst = 0xa0, /* derived name */
+                       kSfxPlayById = 0xa0,
                        kCommandUnsupported = 0xa1, /* derived name */
+                       kSfxPlayWaveform = 0xa2,
+                       kSfxPlaySequence = 0xa3,
+                       kSfxPlayTone = 0xa4,
+                       kSfxRelease = 0xa5,
+                       kSfxBreak = 0xa6,
+                       kSfxStop = 0xa7,
+                       kSfxSync = 0xa8,
                        kSfxSetParam = 0xa9,
                        kSfxSetParamTimed =
                            0xb8, /* derived name: SFX_SET_PARAM too, the time ahead of the value */
+                       kSfxPlayExternal = 0xae,
+                       kSfxSetMyParam = 0xaa,
+                       kSfxAdsr = 0xab,
+                       kSfxEnvelope = 0xac,
+                       kSfxSetMyParamTimed = 0xb9, /* derived name: the time ahead of the value */
+                       kSfxPlay = 0xb0,
+                       kSfxStopOwners = 0xb1,    /* derived name */
+                       kSfxReleaseOwners = 0xb2, /* derived name */
+                       kSfxSyncOwners = 0xb3,    /* derived name */
                        kSfxMidiParam = 0xc0,
+                       kSfxMidiAdsr = 0xc3,
+                       kSfxMidiEnvelope = 0xc4, /* derived name: SFX_MIDI_ADSR too */
+                       kSfxMidiPlay = 0xd0,
+                       kSfxMidiStop = 0xd1,
+                       kSfxMidiRelease = 0xd2,
+                       kSfxMidiSync = 0xd3,
+                       kSfxLet = 0xe0,
                        kSfxNone = 0xf0,
                        kSfxWait = 0xf1,
+                       kSfxReturn = 0xf2,
+                       kSfxLoopBegin = 0xf3,
+                       kSfxLoopEnd = 0xf4,
+                       kSfxJump = 0xf5,
+                       kSfxSwitch = 0xf6,
+                       kSfxMarker = 0xf9,
+                       kSfxBreakTone = 0xfa,
+                       kSfxStopTone = 0xfb,
                        kSfxHoldBegin = 0xfc,
+                       kSfxWaitRelease = 0xfd, /* SFX_WAIT_REPEASE in its trace */
                        kSfxTrace = 0xfe,
                        kSfxTerm = 0xff
 };
 
 /* derived name: a track's next command, read and carried out; -8 when the
  * sequence ends first or the command is not known */
-// NONMATCHING: begun: the reading loop and the commands 0xa1, 0xa9, 0xb8, 0xc0, 0xf0, 0xf1, 0xfc,
-// 0xfe, 0xff and the unknown ones. Not written: 0xa0, 0xa2 to 0xa8, 0xaa to 0xac, 0xae, 0xb0 to
-// 0xb3, 0xb9, 0xc3, 0xc4, 0xd0 to 0xd3, 0xe0, 0xf2 to 0xf6, 0xf9 to 0xfb, 0xfd (they go to the
-// unknown ones' report here), and with them the use of `elapsed` (0xee3523, 0xee3d7d)
+// NONMATCHING: every block is written; registers, frame and block order not judged yet
 int FUN_00ee22d0(Track00ee5770 *track, float elapsed) /* derived name */
 {
+    const s64 at = track->position;
     u32 command;
     do {
         command = reinterpret_cast<const u8 *>(track->address)[track->position++];
@@ -428,8 +660,160 @@ int FUN_00ee22d0(Track00ee5770 *track, float elapsed) /* derived name */
             return -8;
     } while (true);
     switch (command) {
+    case kSfxPlayById: {
+        const s32 key = FUN_00ee0620(track, 0);
+        const s32 index = FUN_00ee0620(track, 0);
+        const s32 mode = FUN_00ee0620(track, 0);
+        const s32 last = FUN_00ee0620(track, 0);
+        Range00ee0d50 range;
+        const Range00ee0d50 *part = readRange(track, &range);
+        TRACK_TRACE(track, D_15c361d, key, index, mode, last);
+        PlayerSetup00edd0c0 setup;
+        preparePlay(&setup, kSetupSize, track, key, kPlayRequest, mode, last, part);
+        setup.request = index;
+        FUN_00edbff0(&track->player, track->player.owner, &setup, 0);
+        return 0;
+    }
     case kCommandUnsupported:
         return FUN_00ee0540(-8, 0, 1801, D_15c36c6, command);
+    case kSfxPlayWaveform: {
+        const s32 key = FUN_00ee0620(track, 0);
+        const s32 index = FUN_00ee0620(track, 0);
+        const s32 mode = FUN_00ee0620(track, 0);
+        const s32 last = FUN_00ee0620(track, 0);
+        Range00ee0d50 range;
+        const Range00ee0d50 *part = readRange(track, &range);
+        TRACK_TRACE(track, D_15c3645, key, index, mode, last);
+        PlayerSetup00edd0c0 setup;
+        preparePlay(&setup, sizeof(setup), track, key, kPlayWaveform, mode, last, part);
+        setup.waveform.unknown0 = 0;
+        setup.waveform.index = index;
+        FUN_00edbff0(&track->player, track->player.owner, &setup, 0);
+        return 0;
+    }
+    case kSfxPlaySequence: {
+        const s32 key = FUN_00ee0620(track, 0);
+        const s32 index = FUN_00ee0620(track, 0);
+        const s32 mode = FUN_00ee0620(track, 0);
+        const s32 last = FUN_00ee0620(track, 0);
+        Range00ee0d50 range;
+        const Range00ee0d50 *part = readRange(track, &range);
+        TRACK_TRACE(track, D_15c3670, key, index, mode, last);
+        PlayerSetup00edd0c0 setup;
+        preparePlay(&setup, kSetupSize, track, key, kPlaySequence, mode, last, part);
+        setup.sequence.kind = 0;
+        setup.sequence.index = index;
+        FUN_00edbff0(&track->player, track->player.owner, &setup, 0);
+        return 0;
+    }
+    case kSfxPlayTone: {
+        const s32 key = FUN_00ee0620(track, 0);
+        const s32 bank = FUN_00ee0620(track, 0);
+        const s32 sound = FUN_00ee0620(track, 0);
+        const s32 note = FUN_00ee0620(track, 0);
+        const s32 velocity = FUN_00ee0620(track, 0x1000);
+        const s32 mode = FUN_00ee0620(track, 0);
+        const s32 last = FUN_00ee0620(track, 0);
+        Range00ee0d50 range;
+        const Range00ee0d50 *part = readRange(track, &range);
+        TRACK_TRACE(track, D_15c36e2, key, bank, sound, note, velocity, mode, last);
+        PlayerSetup00edd0c0 setup;
+        preparePlay(&setup, kSetupSize, track, key, kPlaySound, mode, last, part);
+        setup.key.unknown0 = bank;
+        setup.key.first = sound;
+        setup.key.note = note;
+        setup.key.velocity = velocity << 2;
+        FUN_00edbff0(&track->player, track->player.owner, &setup, 0);
+        return 0;
+    }
+    case kSfxRelease: {
+        const s32 key = FUN_00ee0620(track, 0);
+        const s32 all = FUN_00ee0620(track, 0);
+        TRACK_TRACE(track, D_15c35df, key, all);
+        return setPlayersState(track, key, kStateRelease, all);
+    }
+    case kSfxBreak: {
+        const s32 key = FUN_00ee0620(track, 0);
+        const s32 all = FUN_00ee0620(track, 0);
+        TRACK_TRACE(track, D_15c3712, key, all);
+        return setPlayersState(track, key, kStateBreak, all);
+    }
+    case kSfxStop: {
+        const s32 key = FUN_00ee0620(track, 0);
+        const s32 all = FUN_00ee0620(track, 0);
+        TRACK_TRACE(track, D_15c35c3, key, all);
+        return setPlayersState(track, key, kStateStop, all);
+    }
+    case kSfxSync: {
+        const s32 key = FUN_00ee0620(track, 0);
+        const s32 all = FUN_00ee0620(track, 0);
+        const s32 fading = FUN_00ee0620(track, 0);
+        TRACK_TRACE(track, D_15c35fe, key, all, fading);
+        waitForPlayers(track, key, all, fading, elapsed, at);
+        return 0;
+    }
+    case kSfxSetMyParam:
+    case kSfxSetMyParamTimed: {
+        const u32 type = FUN_00ee0620(track, 0);
+        s32 value;
+        u32 time;
+        if (command == kSfxSetMyParam) {
+            value = FUN_00ee0620(track, 0);
+            time = FUN_00ee0620(track, 0);
+        } else {
+            time = FUN_00ee0620(track, 0);
+            value = FUN_00ee0620(track, 0);
+        }
+        const s32 add = FUN_00ee0620(track, 0);
+        TRACK_TRACE(track, D_15c375c, type, value, time, add);
+        const u32 flags = add ? 1 : 0;
+        if (type >= kOwnControlTypes || D_1521780[type].parameter < 0)
+            return FUN_00ee0540(-7, 0, 1341, D_15c3786, type);
+        const s32 parameter = D_1521780[type].parameter;
+        const float seconds = float(time) * 0.001f;
+        const float amount = float(value) * D_1521780[type].scale;
+        if (track->fade > 0.0f) {
+            Control00ee5c10 control = {parameter, seconds, amount, track->fade};
+            FUN_00eddac0(&track->player, &control, flags);
+        } else {
+            Control00ee5c10 control = {parameter, seconds, amount, 0.0f};
+            FUN_00eddac0(&track->player, &control, flags);
+        }
+        return 0;
+    }
+    case kSfxAdsr: {
+        const s32 key = FUN_00ee0620(track, 0);
+        const s32 attack = FUN_00ee0620(track, 0);
+        const s32 attackMode = FUN_00ee0620(track, 0);
+        const s32 attackRate = FUN_00ee0620(track, 0);
+        const s32 decayRate = FUN_00ee0620(track, 0);
+        const s32 sustainLevel = FUN_00ee0620(track, 0);
+        const s32 sustainMode = FUN_00ee0620(track, 0);
+        const s32 sustainRate = FUN_00ee0620(track, 0);
+        const s32 releaseMode = FUN_00ee0620(track, 0);
+        const s32 releaseRate = FUN_00ee0620(track, 0);
+        const s32 all = FUN_00ee0620(track, 0);
+        TRACK_TRACE(track, D_15c37a5, key, attack, attackMode, attackRate, decayRate, sustainLevel,
+                    sustainMode, sustainRate, releaseMode, releaseRate, all);
+        const u32 flags = chosenPlayers(all);
+        const u32 value = adsrValue(attackMode, attackRate, decayRate, sustainLevel, sustainMode,
+                                    sustainRate, releaseMode, releaseRate);
+        setPlayersEnvelope(track, key, kEnvelopeAdsr, value, flags);
+        return 0;
+    }
+    case kSfxEnvelope: {
+        const s32 key = FUN_00ee0620(track, 0);
+        const s32 attackMode = FUN_00ee0620(track, 0);
+        const s32 attackRate = FUN_00ee0620(track, 0);
+        const s32 level = FUN_00ee0620(track, 0);
+        const s32 time = FUN_00ee0620(track, 0);
+        const s32 all = FUN_00ee0620(track, 0);
+        TRACK_TRACE(track, D_15c37d9, key, attackMode, attackRate, level, time, all);
+        const u32 flags = chosenPlayers(all);
+        const u32 value = envelopeValue(attackMode, attackRate, level, time);
+        setPlayersEnvelope(track, key, kEnvelopeTimed, value, flags);
+        return 0;
+    }
     case kSfxSetParam:
     case kSfxSetParamTimed: {
         const s32 key = FUN_00ee0620(track, 0);
@@ -446,8 +830,60 @@ int FUN_00ee22d0(Track00ee5770 *track, float elapsed) /* derived name */
         const s32 first = FUN_00ee0620(track, 0);
         const s32 second = FUN_00ee0620(track, 0);
         TRACK_TRACE(track, D_15c372f, key, type, value, time, first, second);
-        return FUN_00ee5c10(track, key, type, value, time,
-                            (first ? 1 : 0) | (second ? 0x1000000 : 0x10000000));
+        return FUN_00ee5c10(track, key, type, value, time, (first ? 1 : 0) | chosenPlayers(second));
+    }
+    case kSfxPlayExternal: {
+        const s32 key = FUN_00ee0620(track, 0);
+        const s32 index = FUN_00ee0620(track, 0);
+        const s32 mode = FUN_00ee0620(track, 0);
+        const s32 last = FUN_00ee0620(track, 0);
+        Range00ee0d50 range;
+        const Range00ee0d50 *part = readRange(track, &range);
+        TRACK_TRACE(track, D_15c369b, key, index, mode, last);
+        PlayerSetup00edd0c0 setup;
+        preparePlay(&setup, kSetupSize, track, key, kPlayExternal, mode, last, part);
+        setup.request = index;
+        FUN_00edbff0(&track->player, track->player.owner, &setup, 0);
+        return 0;
+    }
+    case kSfxPlay: {
+        const s32 key = FUN_00ee0620(track, 0);
+        const s32 sound = FUN_00ee0620(track, 0);
+        const s32 note = FUN_00ee0620(track, 0);
+        const s32 velocity = FUN_00ee0620(track, 0x1000);
+        const s32 mode = FUN_00ee0620(track, 0);
+        const s32 last = FUN_00ee0620(track, 0);
+        Range00ee0d50 range;
+        const Range00ee0d50 *part = readRange(track, &range);
+        TRACK_TRACE(track, D_15c359b, key, sound, note, velocity, mode, last);
+        PlayerSetup00edd0c0 setup;
+        preparePlay(&setup, kSetupSize, track, key | kOwnersKey, kPlaySound, mode, last, part);
+        setup.key.unknown0 = 1;
+        setup.key.first = sound;
+        setup.key.note = note;
+        setup.key.velocity = velocity << 2;
+        FUN_00edbff0(&track->player, track->player.owner, &setup, 0);
+        return 0;
+    }
+    case kSfxStopOwners: {
+        const s32 key = FUN_00ee0620(track, 0);
+        const s32 all = FUN_00ee0620(track, 0);
+        TRACK_TRACE(track, D_15c35c3, key, all);
+        return setPlayersState(track, key | kOwnersKey, kStateStop, all);
+    }
+    case kSfxReleaseOwners: {
+        const s32 key = FUN_00ee0620(track, 0);
+        const s32 all = FUN_00ee0620(track, 0);
+        TRACK_TRACE(track, D_15c35df, key, all);
+        return setPlayersState(track, key | kOwnersKey, kStateRelease, all);
+    }
+    case kSfxSyncOwners: {
+        const s32 key = FUN_00ee0620(track, 0);
+        const s32 all = FUN_00ee0620(track, 0);
+        const s32 fading = FUN_00ee0620(track, 0);
+        TRACK_TRACE(track, D_15c35fe, key, all, fading);
+        waitForPlayers(track, key | kOwnersKey, all, fading, elapsed, at);
+        return 0;
     }
     case kSfxMidiParam: {
         const s32 key = FUN_00ee0620(track, 0);
@@ -457,8 +893,118 @@ int FUN_00ee22d0(Track00ee5770 *track, float elapsed) /* derived name */
         const s32 first = FUN_00ee0620(track, 0);
         const s32 second = FUN_00ee0620(track, 0);
         TRACK_TRACE(track, D_15c350a, key, type, value, time, first);
-        return FUN_00ee5c10(track, key, type, value, time,
-                            (first ? 1 : 0) | (second ? 0x1000000 : 0x10000000));
+        return FUN_00ee5c10(track, key, type, value, time, (first ? 1 : 0) | chosenPlayers(second));
+    }
+    case kSfxMidiAdsr: {
+        const s32 key = FUN_00ee0620(track, 0);
+        const s32 attack = FUN_00ee0620(track, 0);
+        const s32 attackMode = FUN_00ee0620(track, 0);
+        const s32 attackRate = FUN_00ee0620(track, 0);
+        const s32 decayRate = FUN_00ee0620(track, 0);
+        const s32 sustainLevel = FUN_00ee0620(track, 0);
+        const s32 sustainMode = FUN_00ee0620(track, 0);
+        const s32 sustainRate = FUN_00ee0620(track, 0);
+        const s32 releaseMode = FUN_00ee0620(track, 0);
+        const s32 releaseRate = FUN_00ee0620(track, 0);
+        const s32 all = FUN_00ee0620(track, 0);
+        TRACK_TRACE(track, D_15c3535, key, attack, attackMode, attackRate, decayRate, sustainLevel,
+                    sustainMode, sustainRate, releaseMode, releaseRate, all);
+        const u32 flags = chosenPlayers(all);
+        const u32 value = adsrValue(attackMode, attackRate, decayRate, sustainLevel, sustainMode,
+                                    sustainRate, releaseMode, releaseRate);
+        setPlayersEnvelope(track, key, kEnvelopeAdsr, value, flags);
+        return 0;
+    }
+    case kSfxMidiEnvelope: {
+        const s32 key = FUN_00ee0620(track, 0);
+        const s32 attackMode = FUN_00ee0620(track, 0);
+        const s32 attackRate = FUN_00ee0620(track, 0);
+        const s32 level = FUN_00ee0620(track, 0);
+        const s32 time = FUN_00ee0620(track, 0);
+        const s32 all = FUN_00ee0620(track, 0);
+        TRACK_TRACE(track, D_15c356e, key, attackMode, attackRate, level, time, all);
+        const u32 flags = chosenPlayers(all);
+        const u32 value = envelopeValue(attackMode, attackRate, level, time);
+        setPlayersEnvelope(track, key, kEnvelopeTimed, value, flags);
+        return 0;
+    }
+    case kSfxMidiPlay: {
+        const s32 key = FUN_00ee0620(track, 0);
+        const s32 sound = FUN_00ee0620(track, 0);
+        const s32 note = FUN_00ee0620(track, 0);
+        const s32 velocity = FUN_00ee0620(track, 0x1000);
+        const s32 mode = FUN_00ee0620(track, 0);
+        const s32 last = FUN_00ee0620(track, 0);
+        Range00ee0d50 range;
+        const Range00ee0d50 *part = readRange(track, &range);
+        TRACK_TRACE(track, D_15c3474, key, sound, note, velocity, mode, last);
+        PlayerSetup00edd0c0 setup;
+        preparePlay(&setup, kSetupSize, track, key, kPlaySound, mode, last, part);
+        setup.key.unknown0 = 0;
+        setup.key.first = sound;
+        setup.key.note = note;
+        setup.key.velocity = velocity << 2;
+        FUN_00edbff0(&track->player, track->player.owner, &setup, 0);
+        return 0;
+    }
+    case kSfxMidiStop: {
+        const s32 key = FUN_00ee0620(track, 0);
+        const s32 all = FUN_00ee0620(track, 0);
+        TRACK_TRACE(track, D_15c34a1, key, all);
+        return setPlayersState(track, key, kStateStop, all);
+    }
+    case kSfxMidiRelease: {
+        const s32 key = FUN_00ee0620(track, 0);
+        const s32 all = FUN_00ee0620(track, 0);
+        TRACK_TRACE(track, D_15c34c2, key, all);
+        return setPlayersState(track, key, kStateRelease, all);
+    }
+    case kSfxMidiSync: {
+        const s32 key = FUN_00ee0620(track, 0);
+        const s32 all = FUN_00ee0620(track, 0);
+        const s32 fading = FUN_00ee0620(track, 0);
+        TRACK_TRACE(track, D_15c34e6, key, all, fading);
+        waitForPlayers(track, key, all, fading, elapsed, at);
+        return 0;
+    }
+    case kSfxLet: {
+        s32 id = -1;
+        if (track->length > u64(track->position)) {
+            const u8 *bytes = reinterpret_cast<const u8 *>(track->address);
+            const u8 kind = bytes[track->position++];
+            if ((kind & 0xf0) == 0x70) {
+                Evaluator00eeaed0 evaluator = {track->player.object, &track->player.owner->scope};
+                u32 variable;
+                u64 length;
+                FUN_00f0f8d0(&evaluator, reinterpret_cast<const char *>(bytes + track->position),
+                             &variable, &length);
+                track->position += u32(length);
+                id = variable;
+            }
+        }
+        const s32 value = FUN_00ee0620(track, 0);
+        TRACK_TRACE(track, D_15c3455, id, value);
+        if (id < 0)
+            return -1;
+        const u32 index = id & 0xffff;
+        switch (id & 0xff0000) {
+        case 0x10000:
+            return FUN_00f0a310(&track->player.owner->scope, track->player.object, index, 0,
+                                float(value));
+        case 0x20000:
+            return FUN_00f0a6f0(index, 0, 0, float(value));
+        case 0x40000:
+            if (index >= 4)
+                return -1;
+            track->stream.levels[index] = float(value);
+            return 0;
+        case 0x50000:
+            if (index >= 32)
+                return -1;
+            D_5a8e020[index] = float(value);
+            return 0;
+        }
+        return -1;
     }
     case kSfxNone:
         TRACK_TRACE(track, D_15c327c);
@@ -469,11 +1015,119 @@ int FUN_00ee22d0(Track00ee5770 *track, float elapsed) /* derived name */
         track->unknown41c += seconds * 1000;
         return 0;
     }
+    case kSfxReturn: {
+        const s32 wanted = FUN_00ee0620(track, 1);
+        TRACK_TRACE(track, D_15c32ab, wanted);
+        if (wanted) {
+            if (track->returnTop >= 0) {
+                const Return00ee5770 *place = &track->returns[track->returnTop];
+                track->start = place->start;
+                track->position = place->position;
+                track->length = place->length;
+                track->address =
+                    track->start ? track->start + reinterpret_cast<s64>(track->player.object->base)
+                                 : 0;
+                --track->returnTop;
+            } else {
+                track->ended = 1;
+            }
+        }
+        return 0;
+    }
+    case kSfxLoopBegin: {
+        const u32 count = FUN_00ee0620(track, 0);
+        TRACK_TRACE(track, D_15c32c6, count);
+        if (track->loopTop >= kLoops - 1)
+            return FUN_00ee0540(-8, 0, 358, D_15c305f);
+        Loop00ee0190 *loop = &track->loops[++track->loopTop];
+        loop->previous = track->player.owner->loop;
+        loop->position = track->position;
+        loop->count = count ? count : -1;
+        loop->unknown18 = 0;
+        loop->unknown20 = 0;
+        return 0;
+    }
+    case kSfxLoopEnd:
+        TRACK_TRACE(track, D_15c32e5);
+        return FUN_00ee0190(track, at);
+    case kSfxJump: {
+        const s32 condition = FUN_00ee0620(track, 0);
+        s32 kind = FUN_00ee0620(track, -1);
+        s32 target = FUN_00ee0620(track, -3);
+        s32 otherKind = FUN_00ee0620(track, -1);
+        s32 otherTarget = FUN_00ee0620(track, -3);
+        if (kind < 0 && otherKind < 0) {
+            kind = 0;
+            target = -3;
+            otherKind = 0;
+            otherTarget = -2;
+        } else if (otherKind < 0) {
+            otherKind = 0;
+            otherTarget = -3;
+        }
+        TRACK_TRACE(track, D_15c32ff, condition, kind, target, otherKind, otherTarget);
+        if (condition)
+            return FUN_00ee5770(track, kind, target, at);
+        return FUN_00ee5770(track, otherKind, otherTarget, at);
+    }
+    case kSfxSwitch: {
+        const s32 value = FUN_00ee0620(track, 0);
+        const s32 otherKind = FUN_00ee0620(track, 0);
+        const s32 otherTarget = FUN_00ee0620(track, -3);
+        s32 index = 0;
+        while (u64(track->position) < track->length &&
+               reinterpret_cast<const u8 *>(track->address)[track->position] < kCommandFirst) {
+            const s32 choice = FUN_00ee0620(track, -2);
+            const s32 kind = FUN_00ee0620(track, 0);
+            const s32 target = FUN_00ee0620(track, -3);
+            if (value == choice) {
+                TRACK_TRACE(track, D_15c3324, value, index, choice, kind, target);
+                return FUN_00ee5770(track, kind, target, at);
+            }
+            ++index;
+        }
+        TRACK_TRACE(track, D_15c334b, value, index, otherKind, otherTarget);
+        return FUN_00ee5770(track, otherKind, otherTarget, at);
+    }
+    case kSfxMarker: {
+        const s32 value = FUN_00ee0620(track, 0);
+        TRACK_TRACE(track, D_15c336f, value);
+        const Owner00edd500 *owner = track->player.owner;
+        if (owner->notify)
+            owner->notify(owner->id, kNotifyMarker, value, 0, 0, owner->notifyContext);
+        return 0;
+    }
+    case kSfxBreakTone: {
+        const s32 first = FUN_00ee0620(track, 0);
+        const s32 second = FUN_00ee0620(track, 0);
+        TRACK_TRACE(track, D_15c33c6, first, second);
+        return FUN_00ee5950(&track->player, first, second, kStateBreak);
+    }
+    case kSfxStopTone: {
+        const s32 first = FUN_00ee0620(track, 0);
+        const s32 second = FUN_00ee0620(track, 0);
+        const s32 mode = FUN_00ee0620(track, 0);
+        TRACK_TRACE(track, D_15c338a, first, second, mode);
+        switch (mode) {
+        case 0:
+            return FUN_00ee5950(&track->player, first, second, kStateStop);
+        case 1:
+            return FUN_00ee5950(&track->player, first, second, kStateRelease);
+        case 2:
+            return FUN_00ee5950(&track->player, first, second, 5);
+        }
+        return FUN_00ee0540(-8, 0, 1564, D_15c33ae, mode);
+    }
     case kSfxHoldBegin: {
         const s32 value = FUN_00ee0620(track, 0);
         TRACK_TRACE(track, D_15c33e8, value);
         return 0;
     }
+    case kSfxWaitRelease:
+        if (!(track->player.parameters.unknown28 & 8))
+            restartTrack(track, at);
+        TRACK_TRACE(track, D_15c3407);
+        return 0;
     case kSfxTrace: {
         const s32 value = FUN_00ee0620(track, 0);
         TRACK_TRACE(track, D_15c3425, value);
@@ -508,23 +1162,6 @@ struct MarkerBlock00ee0d50 { /* derived name */
 
 static const u32 kBlockMarkers = 4; /* derived name */
 
-/* derived names: the markers a track plays between (negative for the
- * sequence's own end) */
-struct Range00ee0d50 { /* derived name */
-    s32 first;         /* +0x0 */
-    s32 last;          /* +0x4 */
-};
-
-/* derived names: what a track is started with */
-struct Start00ee0d50 { /* derived name */
-    u8 unknown0[0xc];
-    float fade; /* +0xc */
-    u8 unknown10[0x10];
-    const Range00ee0d50 *range; /* +0x20 */
-    s32 kind;                   /* +0x28: 0 a sequence of the object, 1 MIDI messages sent to it */
-    u32 index;                  /* +0x2c */
-};
-
 /* derived name: the track's channels made as a MIDI reset leaves them */
 static inline void resetChannels(Track00ee5770 *track)
 {
@@ -553,19 +1190,19 @@ static inline void resetChannels(Track00ee5770 *track)
 // (4) the base tests `range` inside the block loop on every pass (0xee0fe4); here the loop is copied on it
 // (LoopUnswitch: the unit's budget, cookbook 830; the functions of the file between 0xee0540 and here are not
 // written).
-int FUN_00ee0d50(Track00ee5770 *track, const Start00ee0d50 *start) /* derived name */
+int FUN_00ee0d50(Track00ee5770 *track, const PlayerSetup00edd0c0 *start) /* derived name */
 {
     const Range00ee0d50 *range = start->range;
     track->ended = 0;
     track->unknown3f2 = 0;
     track->unknown3f3 = 1;
     track->unknown41c = 0;
-    track->unknown4c0 = -1;
+    track->loopTop = -1;
     track->returnTop = -1;
     track->fade = start->fade;
-    switch (start->kind) {
+    switch (start->sequence.kind) {
     case 0: {
-        const u32 index = start->index;
+        const u32 index = start->sequence.index;
         const Sequence00ee21e0 *sequence = findSequence(track->player.object, index);
         if (!sequence)
             return FUN_00ee0540(-7, 0, 216, D_15c308b, index);
@@ -582,7 +1219,7 @@ int FUN_00ee0d50(Track00ee5770 *track, const Start00ee0d50 *start) /* derived na
         switch (sequence->unknown4) {
         case 0:
             track->kind = 0;
-            clearMemory(track->stream.unknown0, sizeof track->stream.unknown0);
+            clearMemory(track->stream.levels, sizeof track->stream.levels);
             track->stream.unknown30 = 0;
             if (sequence->flags & 1) {
                 const Block00ee2250 *block = &sequence->chain;

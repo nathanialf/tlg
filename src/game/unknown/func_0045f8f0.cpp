@@ -623,12 +623,6 @@ static inline const Object00481ec0 *soldiersOf() /* derived name */
     return D_57c9390->world38->soldiers900;
 }
 
-/* whether the object has the name */
-static inline bool isNamed(const Object016b9108 *object, const Name &name) /* derived name */
-{
-    return object && name == object->name;
-}
-
 /* whether a second kind of attack was asked for and may begin: a second before now or later */
 static inline bool mayChange(const Machines00ad5370 *state) /* derived name */
 {
@@ -1261,12 +1255,12 @@ bool FUN_0043c7b0(SimpleSoldierAi2Ext *self) /* derived name */
         }
     }
 
-    const Object00481ec0 *soldiers = soldiersOf();
-    if (isNamed(self, soldiers->namee8))
-        self->timea80 = soldiers->time44;
+    /* the soldiers are read behind the test of self (0x43ec0c, 0x43f06d) and again below (0x43f093) */
+    if (self && soldiersOf()->namee8 == self->name)
+        self->timea80 = soldiersOf()->time44;
 
     /* the codes of the frame */
-    soldiers = soldiersOf();
+    const Object00481ec0 *soldiers = soldiersOf();
     if (soldiers->unknown50->unknown20 &&
         (self->unknown380->target >= 2 && self->unknown380->target <= 4) &&
         self->part388->unknown10 >= soldiers->time44)
@@ -1406,8 +1400,7 @@ bool FUN_0043c7b0(SimpleSoldierAi2Ext *self) /* derived name */
         /* the last index is a value made ahead of the choice (0x43fc00 to 0x43fc17, no jump). Measured: with
          * the index clamped inside the choice, by std::min or written out, a jump stays */
         const int last = std::min(soldiers->count154 - 1, 7);
-        const Value004aeee0::Span &span = value->spans50[soldiers->count154 > 0 ? last : 0];
-        self->time514 = time + (span.low + (span.high - span.low) * (rand() / (float)RAND_MAX));
+        self->time514 = time + value->spans50[soldiers->count154 > 0 ? last : 0].drawn();
     }
     return arrived;
 }

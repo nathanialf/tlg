@@ -198,14 +198,15 @@ static inline void setDiagonal(hkMatrix3 &inertia, const Vec4 &diagonal)
  * The inertia is half the sphere's, moved to the half's own centre. */
 static inline hkResult setHalfSphere(hkMassElement &element, const hkTransform &frame,
                                      const Vec4 &offset, const Vec4 &centerOfMass,
-                                     const Vec4 &radius, float sphereMass, const Vec4 &sphereVolume,
-                                     const Vec4 &half)
+                                     const Vec4 &radius, const Vec4 &sphereMass,
+                                     const Vec4 &sphereVolume, const Vec4 &half)
 {
     element.transform.rotation = frame.rotation;
     element.transform.translation = transformPosition(frame, offset);
     element.properties.centerOfMass.quad = centerOfMass;
 
-    const Vec4 mass = simdFromFloat(sphereMass);
+    /* The sphere's inertia, from the mass as a float (0x29295). */
+    const Vec4 mass = simdFromFloat(_mm_cvtss_f32(sphereMass));
     if (!_mm_ucomigt_ss(mass, _mm_setzero_ps())) {
         return HK_FAILURE;
     }
@@ -214,15 +215,16 @@ static inline hkResult setHalfSphere(hkMassElement &element, const hkTransform &
                 _mm_mul_ps(_mm_mul_ps(_mm_mul_ps(radius, radius), mass), _mm_set1_ps(0.4f)));
     inertia.FUN_0001ac70(half);
 
-    /* Less the half's mass at its centre, as in 0x280e0. */
-    const Vec4 halfMass = _mm_mul_ps(mass, half);
-    const Vec4 moments = _mm_blend_ps(
-        _mm_xor_ps(_mm_mul_ps(halfMass, sumOfOthers(_mm_mul_ps(centerOfMass, centerOfMass))),
-                   _mm_set1_ps(-0.0f)),
-        _mm_setzero_ps(), 8);
-    const Vec4 products =
-        _mm_mul_ps(halfMass, _mm_mul_ps(centerOfMass, _mm_shuffle_ps(centerOfMass, centerOfMass,
-                                                                     _MM_SHUFFLE(3, 0, 2, 1))));
+    /* Less the half's mass at its centre, as in 0x280e0. The centre is the
+     * element's, read after the scale (0x293f0, 0x296a7). */
+    const Vec4 center = element.properties.centerOfMass.quad;
+    const Vec4 halfMass = _mm_mul_ps(sphereMass, half);
+    const Vec4 moments =
+        _mm_blend_ps(_mm_xor_ps(_mm_mul_ps(halfMass, sumOfOthers(_mm_mul_ps(center, center))),
+                                _mm_set1_ps(-0.0f)),
+                     _mm_setzero_ps(), 8);
+    const Vec4 products = _mm_mul_ps(
+        halfMass, _mm_mul_ps(center, _mm_shuffle_ps(center, center, _MM_SHUFFLE(3, 0, 2, 1))));
     inertia.col0 = _mm_add_ps(
         inertia.col0,
         _mm_blend_ps(_mm_shuffle_ps(products, products, _MM_SHUFFLE(2, 2, 0, 0)), moments, 9));
@@ -233,13 +235,13 @@ static inline hkResult setHalfSphere(hkMassElement &element, const hkTransform &
         inertia.col2,
         _mm_blend_ps(_mm_shuffle_ps(products, products, _MM_SHUFFLE(3, 2, 1, 2)), moments, 12));
     element.properties.volume = _mm_cvtss_f32(_mm_mul_ps(sphereVolume, half));
-    element.properties.mass = _mm_cvtss_f32(halfMass);
+    element.properties.mass = _mm_cvtss_f32(_mm_mul_ps(sphereMass, half));
     return HK_SUCCESS;
 }
 
-// NONMATCHING: 85 instructions of 545 equal in place (543 of them here), 3355 B of 3356.
-// Left: the cylinder and the near half sphere stand in one stack slot in the base (rbp-0x310, constructed
-// twice: 0x2905d, 0x295c8); here each has its own.
+// NONMATCHING: 90 instructions of 545 equal in place (543 of them here), 3343 B of 3356.
+// Left: the diagonal is made after the array in the base, half read from its slot (0x290d3); the cylinder
+// and the near half sphere stand in one slot there (rbp-0x310: 0x2905d, 0x295c8), here each has its own.
 /* derived name: a capsule's mass properties at a mass (tlg_hk_reflect.h): a
  * cylinder and a half sphere at each end, each with its share of the mass by
  * its volume, summed by 0x298a0. */
@@ -309,8 +311,8 @@ hkResult FUN_00028b80(const Vec4 &start, const Vec4 &end, float radius, float ma
     const Vec4 halfLength = _mm_mul_ps(length, half);
     hkMassElement farHalf;
     if (setHalfSphere(farHalf, frame, vectorOf(zero, zero, halfLength, zero),
-                      vectorOf(zero, zero, _mm_mul_ps(r, _mm_set1_ps(0.375f)), zero), r,
-                      _mm_cvtss_f32(sphereMass), sphereVolume, half) != HK_SUCCESS) {
+                      vectorOf(zero, zero, _mm_mul_ps(r, _mm_set1_ps(0.375f)), zero), r, sphereMass,
+                      sphereVolume, half) != HK_SUCCESS) {
         return HK_FAILURE;
     }
     elements.pushBack(farHalf);
@@ -318,7 +320,7 @@ hkResult FUN_00028b80(const Vec4 &start, const Vec4 &end, float radius, float ma
     if (setHalfSphere(nearHalf, frame,
                       vectorOf(zero, zero, _mm_sub_ps(_mm_setzero_ps(), halfLength), zero),
                       vectorOf(zero, zero, _mm_mul_ps(r, _mm_set1_ps(-0.375f)), zero), r,
-                      _mm_cvtss_f32(sphereMass), sphereVolume, half) != HK_SUCCESS) {
+                      sphereMass, sphereVolume, half) != HK_SUCCESS) {
         return HK_FAILURE;
     }
     elements.pushBack(nearHalf);

@@ -139,7 +139,7 @@ struct ParsedArguments00f0fe30 { /* derived name */
 /* derived name: parses `text` for `owner` into `parsed`; negative when it
  * fails (0xf0fe30, not traced) */
 int FUN_00f0fe30(void *owner, const char *text, int unknown2, ParsedArguments00f0fe30 *parsed,
-                 void **unknown4);
+                 u64 *length);
 
 /* derived name: an argument as a number, a text read as one */
 static inline f32 argumentNumber(const Argument00f0f040 *argument) /* derived name */
@@ -149,13 +149,13 @@ static inline f32 argumentNumber(const Argument00f0f040 *argument) /* derived na
 
 /* derived name: the number `text` evaluates to for `owner`, `fallback` when
  * it gives none; without a text the fallback, and nothing through
- * `unknown3` */
-void FUN_00f0f1a0(void *owner, const char *text, f32 *out, void **unknown3,
+ * `length` */
+void FUN_00f0f1a0(void *owner, const char *text, f32 *out, u64 *length,
                   f32 fallback) /* derived name */
 {
     if (text) {
         ParsedArguments00f0fe30 parsed;
-        const int result = FUN_00f0fe30(owner, text, 0, &parsed, unknown3);
+        const int result = FUN_00f0fe30(owner, text, 0, &parsed, length);
         if (out && result >= 0) {
             f32 value = fallback;
             if (parsed.count != 0)
@@ -163,8 +163,8 @@ void FUN_00f0f1a0(void *owner, const char *text, f32 *out, void **unknown3,
             *out = value;
         }
     } else {
-        if (unknown3)
-            *unknown3 = 0;
+        if (length)
+            *length = 0;
         if (out)
             *out = fallback;
     }
@@ -172,11 +172,11 @@ void FUN_00f0f1a0(void *owner, const char *text, f32 *out, void **unknown3,
 
 /* derived name: FUN_00f0f1a0 for a signed whole number */
 void FUN_00f0f370(void *owner, const char *text, s32 fallback, s32 *out,
-                  void **unknown4) /* derived name */
+                  u64 *length) /* derived name */
 {
     if (text) {
         ParsedArguments00f0fe30 parsed;
-        const int result = FUN_00f0fe30(owner, text, 0, &parsed, unknown4);
+        const int result = FUN_00f0fe30(owner, text, 0, &parsed, length);
         if (out && result >= 0) {
             s32 value = fallback;
             if (parsed.count != 0)
@@ -184,8 +184,8 @@ void FUN_00f0f370(void *owner, const char *text, s32 fallback, s32 *out,
             *out = value;
         }
     } else {
-        if (unknown4)
-            *unknown4 = 0;
+        if (length)
+            *length = 0;
         if (out)
             *out = fallback;
     }
@@ -193,11 +193,11 @@ void FUN_00f0f370(void *owner, const char *text, s32 fallback, s32 *out,
 
 /* derived name: FUN_00f0f1a0 for an unsigned whole number */
 void FUN_00f0f530(void *owner, const char *text, u32 fallback, u32 *out,
-                  void **unknown4) /* derived name */
+                  u64 *length) /* derived name */
 {
     if (text) {
         ParsedArguments00f0fe30 parsed;
-        const int result = FUN_00f0fe30(owner, text, 0, &parsed, unknown4);
+        const int result = FUN_00f0fe30(owner, text, 0, &parsed, length);
         if (out && result >= 0) {
             u32 value = fallback;
             if (parsed.count != 0)
@@ -205,8 +205,8 @@ void FUN_00f0f530(void *owner, const char *text, u32 fallback, u32 *out,
             *out = value;
         }
     } else {
-        if (unknown4)
-            *unknown4 = 0;
+        if (length)
+            *length = 0;
         if (out)
             *out = fallback;
     }
@@ -214,11 +214,11 @@ void FUN_00f0f530(void *owner, const char *text, u32 fallback, u32 *out,
 
 /* derived name: FUN_00f0f1a0 for a flag: whether the number is not zero */
 void FUN_00f0f700(void *owner, const char *text, bool fallback, bool *out,
-                  void **unknown4) /* derived name */
+                  u64 *length) /* derived name */
 {
     if (text) {
         ParsedArguments00f0fe30 parsed;
-        const int result = FUN_00f0fe30(owner, text, 0, &parsed, unknown4);
+        const int result = FUN_00f0fe30(owner, text, 0, &parsed, length);
         if (out && result >= 0) {
             bool value = fallback;
             if (parsed.count != 0)
@@ -226,8 +226,8 @@ void FUN_00f0f700(void *owner, const char *text, bool fallback, bool *out,
             *out = value;
         }
     } else {
-        if (unknown4)
-            *unknown4 = 0;
+        if (length)
+            *length = 0;
         if (out)
             *out = fallback;
     }
@@ -235,11 +235,11 @@ void FUN_00f0f700(void *owner, const char *text, bool fallback, bool *out,
 
 /* derived name: the unsigned whole number `text` evaluates to for `owner`
  * (FUN_00f0fe30 with 1), 0 when it gives none or there is no text */
-void FUN_00f0f8d0(void *owner, const char *text, u32 *out, void **unknown3) /* derived name */
+void FUN_00f0f8d0(void *owner, const char *text, u32 *out, u64 *length) /* derived name */
 {
     if (text) {
         ParsedArguments00f0fe30 parsed;
-        const int result = FUN_00f0fe30(owner, text, 1, &parsed, unknown3);
+        const int result = FUN_00f0fe30(owner, text, 1, &parsed, length);
         if (out && result >= 0) {
             u32 value = 0;
             if (parsed.count != 0)
@@ -247,8 +247,8 @@ void FUN_00f0f8d0(void *owner, const char *text, u32 *out, void **unknown3) /* d
             *out = value;
         }
     } else {
-        if (unknown3)
-            *unknown3 = 0;
+        if (length)
+            *length = 0;
         if (out)
             *out = 0;
     }
@@ -290,11 +290,11 @@ static inline void copyText(char *to, const char *from) /* derived name */
 
 /* derived name: FUN_00f0f1a0 for a text of up to 15 characters, empty when
  * the evaluation gives none or there is no text */
-void FUN_00f0fa90(void *owner, const char *text, char *out, void **unknown3) /* derived name */
+void FUN_00f0fa90(void *owner, const char *text, char *out, u64 *length) /* derived name */
 {
     if (text) {
         ParsedArguments00f0fe30 parsed;
-        const int result = FUN_00f0fe30(owner, text, 0, &parsed, unknown3);
+        const int result = FUN_00f0fe30(owner, text, 0, &parsed, length);
         if (out && result >= 0) {
             const char *value = "";
             if (parsed.count != 0)
@@ -302,8 +302,8 @@ void FUN_00f0fa90(void *owner, const char *text, char *out, void **unknown3) /* 
             copyText(out, value);
         }
     } else {
-        if (unknown3)
-            *unknown3 = 0;
+        if (length)
+            *length = 0;
         if (out)
             copyText(out, "");
     }
@@ -335,11 +335,11 @@ static inline Pair00f0f040 parsedPair(ParsedArguments00f0fe30 *parsed, u32 index
 // before the loop puts the extension in the guard's block but loses the stored count's
 // zero (and swaps the two exits).
 void FUN_00f0fbf0(void *owner, const char *text, Shorts00f0f040 *out, u32 *count,
-                  void **unknown4) /* derived name */
+                  u64 *length) /* derived name */
 {
     if (text) {
         ParsedArguments00f0fe30 parsed;
-        const int result = FUN_00f0fe30(owner, text, 0, &parsed, unknown4);
+        const int result = FUN_00f0fe30(owner, text, 0, &parsed, length);
         if (result >= 0) {
             for (u32 i = 0; i < parsed.count && i < 8; ++i) {
                 const Pair00f0f040 pair = parsedPair(&parsed, i);
@@ -352,7 +352,7 @@ void FUN_00f0fbf0(void *owner, const char *text, Shorts00f0f040 *out, u32 *count
     } else {
         if (count)
             *count = 0;
-        if (unknown4)
-            *unknown4 = 0;
+        if (length)
+            *length = 0;
     }
 }

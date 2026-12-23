@@ -16,17 +16,24 @@
 class Value004aeee0 : public Object016b9108 /* derived name */
 {
   public:
-    float max24; /* +0x24 */
-    float min28; /* +0x28 */
+    /* a time drawn between two, by the same formula at both places (0xad84da to 0xad8511, 0x43fc27 to
+     * 0x43fc63) */
+    struct Span {   /* derived name */
+        float high; /* +0x0 */
+        float low;  /* +0x4 */
+
+        /* defined with start() (leaf_00ad84a0.cpp): FUN_0043c7b0 adds the time behind the whole draw
+         * (0x43fc6b), which its own text does not give: a function of another file, taken in line at
+         * the link. That the file is this one is not proven */
+        float drawn() const; /* derived name */
+    };
+
+    Span span24; /* +0x24 */
     u8 unknown2c[0xc];
     int unknown38; /* +0x38 */
     u8 unknown3c[0x14];
 
-    /* a time drawn between two */
-    struct Span {   /* derived name */
-        float high; /* +0x0 */
-        float low;  /* +0x4 */
-    } spans50[8];   /* +0x50: by the count of soldiers (0x43fc1b) */
+    Span spans50[8]; /* +0x50: by the count of soldiers (0x43fc1b) */
 };
 
 /* derived names: what the class below holds at +0x80: an object over the

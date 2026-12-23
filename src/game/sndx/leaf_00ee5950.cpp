@@ -3,16 +3,8 @@
 #include "tlg_sndx_player.h"
 #include "tlg_types.h"
 
-/* derived names: the key FUN_00efb300 looks a sound up by in an object (its
- * first and last words fixed by FUN_00ee5950) and the record it finds: a
- * kind and an index, or kind 0xff for the object's request at the index */
-struct SoundKey00ee5950 { /* derived name */
-    u16 unknown0;
-    u16 first;
-    u16 second;
-    u16 unknown6;
-};
-
+/* derived names: the record FUN_00efb300 finds: a kind and an index, or kind
+ * 0xff for the object's request at the index */
 struct SoundRecord00ee5950 { /* derived name */
     u8 kind;
     u8 unknown1[0x3];
@@ -67,8 +59,8 @@ int FUN_00ee5950(Player00edd500 *player, u16 first, u16 second, int state) /* de
     SoundKey00ee5950 key;
     key.unknown0 = 1;
     key.first = first;
-    key.second = second;
-    key.unknown6 = 0x4000;
+    key.note = second;
+    key.velocity = 0x4000;
     FUN_00efb0a0(player->object);
     u32 sound = 0;
     if (FUN_00efb300(player->object, &key, &record, 1)) {

@@ -157,9 +157,9 @@ void FUN_00edd500(Player00edd500 *player, u32 id, f32 value) /* derived name */
 // base. Reading: the base's state-3 path holds its own UNFOLDED copy of the last arm (`shl edx, cl`
 // with cl 3, 0xedd76d): the copy was made after the last pass that knows the state is 3 there
 // (GVN), so by a late JumpThreading; every form that lets an earlier one thread it folds the shift.
-int FUN_00edd740(Player00edd500 *player, const int *state, int unknown)
+int FUN_00edd740(Player00edd500 *player, void *data, u32 flags)
 {
-    const int s = *state;
+    const int s = *static_cast<const int *>(data);
     if (s == 3 && (player->flags & 1))
         return 0;
     if (s == 1)
@@ -172,7 +172,7 @@ int FUN_00edd740(Player00edd500 *player, const int *state, int unknown)
         return 0;
     for (Player00edd500 *child = player->children.prev->player; child;
          child = child->link.prev->player)
-        FUN_00edd740(child, state, unknown);
+        FUN_00edd740(child, data, flags);
     return 0;
 }
 
@@ -312,9 +312,9 @@ static f32 controlTarget(const Control00ee5c10 *control, f32 current, u32 flags)
  * (added to the current one with flag bit 0) set at once when the control
  * is already done, else a ramp from the current value started; line 1552
  * reports that no ramp is free */
-int FUN_00eddac0(Player00edd500 *player, const Control00ee5c10 *control,
-                 u32 flags) /* derived name */
+int FUN_00eddac0(Player00edd500 *player, void *data, u32 flags) /* derived name */
 {
+    const Control00ee5c10 *control = static_cast<const Control00ee5c10 *>(data);
     rampFinish(player, control->parameter);
     const f32 current = parameterValue(player, control->parameter);
     const f32 value = controlTarget(control, current, flags);
@@ -659,9 +659,8 @@ int FUN_00ede5c0(const Event00ede5c0 *event, Context00ede5c0 *context, f32 value
 // copies of a loop first. Landed: the key's field as a member pointer (`[r14 + r15]`, the offset
 // 0xa8 or 0xac chosen before the loop); the locals at the function's scope (declared in the
 // loops, a return leaves a select of the result behind: 742 B).
-int FUN_00edd7f0(Player00edd500 *player, u32 key,
-                 int (*apply)(Player00edd500 *, const Control00ee5c10 *, u32),
-                 const Control00ee5c10 *control, u32 flags) /* derived name */
+int FUN_00edd7f0(Player00edd500 *player, u32 key, PlayerApply00edd7f0 apply, void *data,
+                 u32 flags) /* derived name */
 {
     Player00edd500 *other;
     int count = 0;
@@ -672,7 +671,7 @@ int FUN_00edd7f0(Player00edd500 *player, u32 key,
         for (other = D_5a8e010->players.prev->player; other; other = other->sibling.prev->player) {
             if (other->*field == key && other->id == player->id) {
                 if (apply) {
-                    result = apply(other, control, flags);
+                    result = apply(other, data, flags);
                     if (result < 0)
                         return result;
                 }
@@ -692,7 +691,7 @@ int FUN_00edd7f0(Player00edd500 *player, u32 key,
         for (other = player->children.prev->player; other; other = other->link.prev->player) {
             if (other->unknowna8 == key) {
                 if (apply) {
-                    result = apply(other, control, flags);
+                    result = apply(other, data, flags);
                     if (result < 0)
                         return result;
                 }
@@ -702,7 +701,7 @@ int FUN_00edd7f0(Player00edd500 *player, u32 key,
             }
             result = 0;
             if (other->children.prev->player) {
-                result = FUN_00edd7f0(other, key, apply, control, flags);
+                result = FUN_00edd7f0(other, key, apply, data, flags);
                 if (result < 0)
                     return result;
             }
@@ -712,7 +711,7 @@ int FUN_00edd7f0(Player00edd500 *player, u32 key,
         for (other = player->children.prev->player; other; other = other->link.prev->player) {
             if (other->unknowna8 == key) {
                 if (apply) {
-                    result = apply(other, control, flags);
+                    result = apply(other, data, flags);
                     if (result < 0)
                         return result;
                 }
@@ -725,7 +724,7 @@ int FUN_00edd7f0(Player00edd500 *player, u32 key,
         for (other = player->children.prev->player; other; other = other->link.prev->player) {
             if (other->unknownb0 == key) {
                 if (apply) {
-                    result = apply(other, control, flags);
+                    result = apply(other, data, flags);
                     if (result < 0)
                         return result;
                 }

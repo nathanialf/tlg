@@ -268,3 +268,4 @@ D_15259c0 u64 64 src/include/tlg_types.h
 D_1525bc0 u64 64 src/include/tlg_types.h
 D_1525dc0 u32 64 src/include/tlg_types.h
 D_1525ec0 u16 64 src/include/tlg_types.h
+D_1521780 ControlType00ee5c10 48 src/include/tlg_sndx_player.h

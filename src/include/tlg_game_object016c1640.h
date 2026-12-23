@@ -9,6 +9,7 @@
 #include "tlg_game_node.h"
 #include "tlg_game_object00c1b7f0.h"
 #include "tlg_game_object0140dc00.h"
+#include "tlg_game_object016cde08.h"
 
 /* derived names: the base of the member at +0x470 of Object016c1640, whose
  * vtable is at 0x16d5e30 (config/vtables.derived.base.txt): Object016d59b0's
@@ -331,6 +332,12 @@ struct Holder0112a9b0 { /* derived name */
 
 class Object016c1640;
 
+/* derived names: an object whose int at +0xcc sets a bit of the head's command (0x112bd5a) */
+struct Object0112bd56 { /* derived name */
+    u8 unknown0[0xcc];
+    int unknowncc; /* +0xcc */
+};
+
 /* derived names: the member at +0x1ac0 of Object016c1640 (0x1920 bytes),
  * whose destructor FUN_0112a9b0 passes the name "BirdHead_Command" to
  * FUN_00c89a10, empties the owner's reference and then releases its
@@ -342,15 +349,35 @@ class Command016c1640 /* derived name */
     Command016c1640(); /* FUN_01129d60, called by FUN_0110cc00 at +0x1ac0; not written */
     ~Command016c1640();
 
+    void FUN_0112bcd0(
+        float timeStep); /* derived name (leaf_0112bcd0.cpp): called by FUN_01114f30 (0x1119602) */
+    /* derived name (leaf_0112ac60.cpp): its script function */
+    static int FUN_0112ac60(lua_State *state);
+
   private:
+    /* derived names (leaf_0112ac60.cpp): the commands the script function runs on the first instance */
+    int addPivot(lua_State *state);
+    int deletePivot(lua_State *state);
+    int checkPivotSet(lua_State *state);
+
     Object016c1640
-        *owner; /* +0x0: the instance that holds it (its registered Status at 0x112bd3d) */
-    u8 unknown8[0x14b0];
+        *owner;     /* +0x0: the instance that holds it (its registered Status at 0x112bd3d) */
+    void *unknown8; /* +0x8: the owner's +0x40 (0x11195ec) */
+    u8 unknown10[0x8];
+    Object0112bd56 *unknown18; /* +0x18 */
+    u8 unknown20[0x8];
+    Object016cde08 *pivotSet; /* +0x28: the set in use (0x112bd86, 0x112be28) */
+    u8 unknown30[0x13b0];
+    float timeStep; /* +0x13e0 (0x112bd13) */
+    float rate;     /* +0x13e4: 1 / timeStep (0x112bd1f) */
+    u8 unknown13e8[0xd0];
     Array05943280<int> array14b8; /* +0x14b8: elements not traced */
     Array05943280<int> array14d0; /* +0x14d0: elements not traced */
     u8 unknown14e8[0x18];
     Array05943280<int> array1500; /* +0x1500: elements not traced */
-    u8 unknown1518[0x3d0];
+    u8 unknown1518[0x3c8];
+    int unknown18e0; /* +0x18e0: cleared, its value kept in the next (0x112bd27 to 0x112bd33) */
+    int unknown18e4; /* +0x18e4: +0x18e0 as the last call left it */
     Ref00503fb0<Object016b9108> ref18e8; /* +0x18e8 */
     Array05943280<int> array18f0;        /* +0x18f0: elements not traced */
     Array05943280<int> array1908;        /* +0x1908: elements not traced */
@@ -438,41 +465,47 @@ class Object016c1640 : public Object00c1b7f0, public Object013cd320 /* derived n
     float tuning1e0[40]; /* +0x1e0: tuning values */
     int unknown280;      /* +0x280 */
     u8 unknown284[0xc];
-    Float4 unknown290;                        /* +0x290: 0, 1, 0, 0 */
-    float unknown2a0;                         /* +0x2a0: 60 */
-    int unknown2a4;                           /* +0x2a4: 3 */
-    float unknown2a8;                         /* +0x2a8: 0.6 */
-    float unknown2ac;                         /* +0x2ac: 1 */
-    float unknown2b0;                         /* +0x2b0: 1 */
-    int unknown2b4[3];                        /* +0x2b4: cleared */
-    AtomicRef0045c470<Object016b9108> ref2c0; /* +0x2c0 */
+    Float4 unknown290; /* +0x290: 0, 1, 0, 0 */
+    float unknown2a0;  /* +0x2a0: 60 */
+    int unknown2a4;    /* +0x2a4: 3 */
+    float unknown2a8;  /* +0x2a8: 0.6 */
+    float unknown2ac;  /* +0x2ac: 1 */
+    float unknown2b0;  /* +0x2b0: 1 */
+    int unknown2b4[3]; /* +0x2b4: cleared */
+
+  public:
+    AtomicRef0045c470<Object016b9108> ref2c0; /* +0x2c0: "BirdHeadBaseParam" */
     AtomicRef0045c470<Object016b9108> ref2c8; /* +0x2c8 */
-    AtomicRef0045c470<Object016b9108> ref2d0; /* +0x2d0 */
-    AtomicRef0045c470<Object016b9108> ref2d8; /* +0x2d8 */
-    AtomicRef0045c470<Object016b9108> ref2e0; /* +0x2e0 */
-    AtomicRef0045c470<Object016b9108> ref2e8; /* +0x2e8 */
+    AtomicRef0045c470<Object016cde08> ref2d0; /* +0x2d0: "BirdHeadPivotSet" */
+    AtomicRef0045c470<Object016cde08> ref2d8; /* +0x2d8: "BirdHeadPivotSet" */
+    AtomicRef0045c470<Object016cde08> ref2e0; /* +0x2e0: "BirdHeadPivotSet" */
+    AtomicRef0045c470<Object016cde08> ref2e8; /* +0x2e8: "BirdHeadPivotSet" */
     AtomicRef0045c470<Object016b9108> ref2f0; /* +0x2f0 */
-    int unknown2f8[3];                        /* +0x2f8: cleared */
-    float unknown304;                         /* +0x304: 7 */
-    float unknown308;                         /* +0x308: -14.5 */
-    float unknown30c;                         /* +0x30c: 1 */
-    int unknown310[3];                        /* +0x310: cleared */
-    Name name31c;                             /* +0x31c */
-    Name name320;                             /* +0x320 */
-    int unknown324[3];                        /* +0x324: cleared */
-    void *unknown330;                         /* +0x330 */
-    float unknown338;                         /* +0x338: 1 */
-    int unknown33c[4];                        /* +0x33c: cleared */
-    Float4A unknown350;                       /* +0x350: VECTOR_W */
-    Float4A unknown360;                       /* +0x360: VECTOR_W */
-    void *unknown370;                         /* +0x370 */
-    Float4A points380[7];                     /* +0x380: VECTOR_W each */
-    Float4 unknown3f0;                        /* +0x3f0: 0, 10, 1, 1 */
-    int unknown400;                           /* +0x400 */
-    float unknown404;                         /* +0x404: 0.5 */
-    int unknown408;                           /* +0x408: 1 */
-    float unknown40c;                         /* +0x40c: 0.2 */
-    float unknown410;                         /* +0x410: 2.5 */
+    int dispFlag;                             /* +0x2f8: "DispFlag" */
+    int status;                               /* +0x2fc: "Status" */
+    int lastStatus;                           /* +0x300: "LastStatus" */
+
+  private:
+    float unknown304;     /* +0x304: 7 */
+    float unknown308;     /* +0x308: -14.5 */
+    float unknown30c;     /* +0x30c: 1 */
+    int unknown310[3];    /* +0x310: cleared */
+    Name name31c;         /* +0x31c */
+    Name name320;         /* +0x320 */
+    int unknown324[3];    /* +0x324: cleared */
+    void *unknown330;     /* +0x330 */
+    float unknown338;     /* +0x338: 1 */
+    int unknown33c[4];    /* +0x33c: cleared */
+    Float4A unknown350;   /* +0x350: VECTOR_W */
+    Float4A unknown360;   /* +0x360: VECTOR_W */
+    void *unknown370;     /* +0x370 */
+    Float4A points380[7]; /* +0x380: VECTOR_W each */
+    Float4 unknown3f0;    /* +0x3f0: 0, 10, 1, 1 */
+    int unknown400;       /* +0x400 */
+    float unknown404;     /* +0x404: 0.5 */
+    int unknown408;       /* +0x408: 1 */
+    float unknown40c;     /* +0x40c: 0.2 */
+    float unknown410;     /* +0x410: 2.5 */
     Name name414; /* +0x414: released by the destructor; "condorA_gaze" from the constructor */
     bool done418; /* +0x418: false from the constructor */
     u8 unknown419[0x3];
@@ -506,8 +539,14 @@ class Object016c1640 : public Object00c1b7f0, public Object013cd320 /* derived n
     Track016d5dc0 track18d0;      /* +0x18d0: destroyed by FUN_0141d4f0 */
     Rig0113d440 rig1a00;          /* +0x1a00 */
     Rig0113d440 rig1a60;          /* +0x1a60 */
-    Command016c1640 command1ac0;  /* +0x1ac0: destroyed by FUN_0112a9b0 */
-    u8 unknown33e0[0x2c0];        /* to the registered 0x36a0 bytes ("condorA_gaze_Instance") */
+
+  public:
+    /* +0x1ac0: destroyed by FUN_0112a9b0. Public as the references its commands read (+0x2d0, +0x2e0) are: its own
+     * class's script function takes its address (0x112ace6); no byte tells that from a friend */
+    Command016c1640 command1ac0;
+
+  private:
+    u8 unknown33e0[0x2c0]; /* to the registered 0x36a0 bytes ("condorA_gaze_Instance") */
 };
 
 #endif

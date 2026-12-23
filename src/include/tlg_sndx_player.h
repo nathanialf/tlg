@@ -204,6 +204,18 @@ struct Ramp00eddac0 {       /* derived name */
     f32 rate;               /* +0x34: 1 / time */
 };
 
+/* derived names: a loop of a track's sequence (FUN_00ee22d0 begins one,
+ * FUN_00ee0190 ends its turns); the owner's innermost one leads to the one
+ * around it */
+struct Loop00ee0190 {       /* derived name */
+    Loop00ee0190 *previous; /* +0x0 */
+    s64 position;           /* +0x8: where a turn begins in the sequence */
+    u8 unknown10;           /* +0x10: tested by FUN_00ee0190 (0xee04c4) */
+    s32 count;              /* +0x14: the turns left, -1 for a loop without an end */
+    u64 unknown18;          /* +0x18 */
+    u32 unknown20;          /* +0x20 */
+};
+
 /* derived names: what a player's first pointer leads to, as FUN_00edd500
  * reads it */
 struct Owner00edd500 { /* derived name */
@@ -215,25 +227,80 @@ struct Owner00edd500 { /* derived name */
     u32 flags;
     u8 unknownd4[0x4];
     PlayerLink00edc860 players; /* +0xd8: its players that have no parent (FUN_00edd0c0) */
-    u8 unknownf0[0x4f0 - 0xf0];
+    u8 unknownf0[0x458 - 0xf0];
+    /* +0x458: told a track's markers (kind 16, FUN_00ee22d0) and its loops'
+     * turns (FUN_00ee0190); may be null */
+    void (*notify)(u32 id, u32 kind, s32 value, u32 unknown3, u32 unknown4, void *context);
+    void *notifyContext; /* +0x460 */
+    u8 unknown468[0x10];
+    Loop00ee0190 *loop; /* +0x478: the innermost loop */
+    u8 unknown480[0x70];
     Scope00f0ab60
         scope; /* +0x4f0: the scope its crossfaders' variables are read in (FUN_00ede120) */
 };
 
-/* derived names: a player's functions; only the one FUN_00edd500 calls is
- * traced */
-/* derived name: what a player is made from (FUN_00edd0c0) */
+/* derived names: the markers a track plays between (negative for the
+ * sequence's own end); the third word is a command's third operand
+ * (0xee26db), the last one 0 */
+struct Range00ee0d50 { /* derived name */
+    s32 first;         /* +0x0 */
+    s32 last;          /* +0x4 */
+    s32 unknown8;      /* +0x8 */
+    s32 unknownc;      /* +0xc */
+};
+
+/* derived names: the key FUN_00efb300 looks a sound up by in an object */
+struct SoundKey00ee5950 { /* derived name */
+    u16 unknown0;         /* 1 for a sound of the object, 0 for a MIDI one (0xee4b1c, 0xee4b83) */
+    u16 first;
+    u16 note;     /* +0x4: the sound's own is taken from it (0xedc39b) */
+    u16 velocity; /* +0x6: 0x4000 leaves the sound's volume alone (0xedc360) */
+};
+
+/* derived names: what a player of kind 0 plays */
+struct WaveformSource00edbff0 { /* derived name */
+    u32 unknown0;               /* 0 (0xedc1d9, 0xee4a1b) */
+    u8 unknown4[0x4];
+    u32 index; /* +0x8 */
+    u8 unknownc[0x1c];
+};
+
+/* derived names: what a track is started with (FUN_00ee0d50) */
+struct SequenceSource00ee0d50 { /* derived name */
+    s32 kind;                   /* 0 a sequence of the object, 1 MIDI messages sent to it */
+    u32 index;                  /* +0x4 */
+};
+
+/* derived name: what a player is made from (FUN_00edd0c0); FUN_00edbff0
+ * takes the kinds from 0x80 on, which name a request, and makes the others
+ * from them */
 struct PlayerSetup00edd0c0 { /* derived name */
-    u8 unknown0[0x8];
-    u32 id; /* +0x8 */
-    u8 unknownc[0x4];
-    u32 unknown10; /* +0x10: the player's +0xa8 */
-    u8 unknown14;  /* +0x14: the player's +0xb0 */
-    u8 kind;       /* +0x15: which of the runtime's pools the player comes from */
+    u64 size;                /* +0x0: 0x50 for kind 0, 0x30 for the others */
+    u32 id;                  /* +0x8 */
+    f32 fade;                /* +0xc */
+    u32 unknown10;           /* +0x10: the player's +0xa8 */
+    u8 unknown14;            /* +0x14: the player's +0xb0 */
+    u8 kind;                 /* +0x15: which of the runtime's pools the player comes from */
     /* +0x16: 0x80 the player's +0xb3, 0x400 its +0xb2, bits 13 and 14 its
      * +0xb1 */
     u16 flags;
+    u64 unknown18;              /* +0x18 */
+    const Range00ee0d50 *range; /* +0x20: may be null */
+
+    union {                              /* +0x28: by `kind` */
+        WaveformSource00edbff0 waveform; /* 0 */
+        SequenceSource00ee0d50 sequence; /* 1 */
+        u32 request;                     /* 0x80 and 0x83: the request's index */
+        const char *name;                /* 0x81: the request's name (0xedc0d1) */
+        SoundKey00ee5950 key;            /* 0x82 */
+    };
 };
+
+static_assert(sizeof(PlayerSetup00edd0c0) == 0x50, "the size of kind 0's");
+static_assert(offsetof(PlayerSetup00edd0c0, key) == 0x28, "what is played");
+
+/* derived names: a player's functions; only the one FUN_00edd500 calls is
+ * traced */
 
 struct PlayerOps00edd500 { /* derived name */
     u8 unknown0[0x18];
@@ -242,7 +309,9 @@ struct PlayerOps00edd500 { /* derived name */
     void (*stop)(Player00edd500 *player); /* +0x20: may be null (FUN_00edc860) */
     void (*setParameter)(Player00edd500 *player, u32 id, f32 value); /* +0x28: may be null */
     f32 (*getParameter)(Player00edd500 *player, u32 id);             /* +0x30: may be null */
-    u8 unknown38[0x18];
+    /* +0x38: told a pair of words by FUN_00eddfb0; may be null */
+    void (*unknown38)(Player00edd500 *player, u32 first, u32 second);
+    u8 unknown40[0x10];
     /* +0x50: told the rate handed down the tree (FUN_00ede020); may be null */
     void (*rateSet)(Player00edd500 *player, f32 rate);
 };
@@ -342,14 +411,39 @@ struct SndxStateChange00ede020 { /* derived name */
     int unknown4;
 };
 
-int FUN_00edd740(Player00edd500 *player, const int *state, int unknown); /* derived name */
+/* derived names: what is done to each player a key chooses (FUN_00edd7f0):
+ * `data` is the callback's own record: a state (FUN_00edd740), a pair of
+ * words (FUN_00eddfb0), a count to raise (FUN_00eddfe0) or a control change
+ * (FUN_00eddac0) */
+typedef int (*PlayerApply00edd7f0)(Player00edd500 *player, void *data, u32 flags);
+
+int FUN_00edd740(Player00edd500 *player, void *data, u32 flags); /* derived name */
+int FUN_00eddfb0(Player00edd500 *player, void *data, u32 flags); /* derived name */
+int FUN_00eddfe0(Player00edd500 *player, void *data, u32 flags); /* derived name */
+
+/* derived names: the words FUN_00eddfb0 hands to a player's kind */
+struct Words00eddfb0 { /* derived name */
+    u32 first;
+    u32 second;
+};
+
+/* derived names: what FUN_00eddfe0 counts the players with */
+struct Waiting00eddfe0 { /* derived name */
+    f32 elapsed;
+    int count;
+};
+
+/* derived names: a control type's row of the tables at 0x1521780 and
+ * 0x1521900 */
+struct ControlType00ee5c10 { /* derived name */
+    s32 parameter;           /* +0x0: negative for a type that is not supported */
+    f32 scale;               /* +0x4 */
+};
 
 /* derived names (leaf_00edd500.cpp): a control change applied to a player,
  * and one handed to the players a key and the flags choose */
-int FUN_00eddac0(Player00edd500 *player, const Control00ee5c10 *control,
+int FUN_00eddac0(Player00edd500 *player, void *data, u32 flags); /* derived name */
+int FUN_00edd7f0(Player00edd500 *player, u32 key, PlayerApply00edd7f0 apply, void *data,
                  u32 flags); /* derived name */
-int FUN_00edd7f0(Player00edd500 *player, u32 key,
-                 int (*apply)(Player00edd500 *, const Control00ee5c10 *, u32),
-                 const Control00ee5c10 *control, u32 flags); /* derived name */
 
 #endif
