@@ -69,7 +69,7 @@ class Object016b6c20 : public Object01343880 /* derived name */
   public:
     /* inlined in the creator: the base built from the name, the vptr, `mov dword
      * [r15+0x34], 0`, `mov qword [r15+0x60], 0`, `mov dword [r15+0x68], 0` */
-    Object016b6c20(const Name &name) : Object01343880(name), unknown34(0), unknown68(0) {}
+    Object016b6c20(const Name &name) : Object01343880(name), depth(0), unknown68(0) {}
 
     virtual ~Object016b6c20();
     /* slot 5, FUN_00b76fd0: named as the base's slot is (an override
@@ -94,8 +94,11 @@ class Object016b6c20 : public Object01343880 /* derived name */
      * FUN_00ce2a80 with it */
     virtual void slot12(); /* derived name */
 
+    /* +0x34: how deep its node lies, the node and its parents counted: the
+     * list is kept by it (0xa0efbc, 0xb45647), zero from the constructor */
+    unsigned depth; /* derived name */
+
   protected:
-    int unknown34; /* +0x34: zero from the constructor; not traced */
     u8 unknown38[0x8];
     Float4A unknown40; /* +0x40: slot 12 hands its address on */
     Float4A unknown50; /* +0x50: slot 12 hands its address on */

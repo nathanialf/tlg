@@ -143,6 +143,12 @@ class Object016b35a0 : public State00abf750 /* derived name */
     virtual void slot6();
     virtual void slot7(State00abf750 *next);
 
+    /* read by FUN_00abfac0 (`cmp byte [rax+0x19], 0` at 0xabfd3f) */
+    bool isMarked() const
+    {
+        return marked;
+    } /* derived name */
+
   private:
     bool ready;     /* +0x18: tlg_game_mode00ac1020.h */
     bool marked;    /* +0x19 */

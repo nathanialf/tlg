@@ -3,30 +3,29 @@
 
 #include "tlg_game_block.h"
 #include "tlg_game_fileread00d45610.h"
+#include "tlg_game_loaders00d44e50.h"
 #include "tlg_game_object05945a38.h"
 #include "tlg_game_record00c71690.h"
 #include "tlg_libc.h"
 
-struct Object00d45610; /* derived name; not traced */
-
 /* derived name: the record filled from a file's bytes (0xc74fd0, not
  * written), handed the caller's object by address */
-void FUN_00c74fd0(Record00c71690 *record, const char *data, u32 size, Object00d45610 **object);
+void FUN_00c74fd0(Record00c71690 *record, const char *data, u32 size, Object016b9108 **object);
 
 /* derived name: the record filled from the file's bytes, when there are
  * any; the file's block released after */
-static inline void readRecord(Record00c71690 *record, const char *path, Object00d45610 **object)
+static inline void readRecord(Record00c71690 *record, const char *path, Object016b9108 **object)
 {
     FileBuffer00d45610 file(path);
     if (file.data)
         FUN_00c74fd0(record, file.data + file.offset, file.size, object);
 }
 
-/* derived name: a file read into a record under the file system's lock
+/* derived name: the loader of FUN_00c32940's table for "bod" (lea at
+ * 0xc33b41): a file read into a record under the file system's lock
  * (bit 4 of the flags sets the record's word at +0x540) and handed with
- * the object to FUN_00c74fd0; the object, as that left it, is returned.
- * No caller and no table names it. */
-Object00d45610 *FUN_00d45610(Object00d45610 *object, void *, const char *path,
+ * the object to FUN_00c74fd0; the object, as that left it, is returned. */
+Object016b9108 *FUN_00d45610(Object016b9108 *object, const Name & /* name */, const char *path,
                              u32 flags) /* derived name */
 {
     FileSystem05938c40 *fileSystem = D_5938c40->fileSystem;
@@ -54,8 +53,8 @@ void FUN_00d6f0f0(Object016b9108 *node, const char *path);
  * with the thread's heap the table's fourth for the while: a path ending
  * in "gnf" handed on as a path, any other file read whole and its bytes
  * handed on when there are any. The node is returned. */
-Object016b9108 *FUN_00d457d0(Object016b9108 *node, const Name &name,
-                             const char *path) /* derived name */
+Object016b9108 *FUN_00d457d0(Object016b9108 *node, const Name &name, const char *path,
+                             u32 /* flags */) /* derived name */
 {
     if (!node)
         node = D_5945a38->object(name, D_5989e80);

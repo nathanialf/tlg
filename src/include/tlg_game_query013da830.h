@@ -23,8 +23,10 @@ Float4A FUN_00315840(float x, float y, float z, Float4A up);
  * both. The same body inlined in FUN_013da610 (0x13da658) and FUN_00f91500 (0xf91541). */
 static inline JointFrame013eb0a0 queryFrame(const Result013685a0 &query, int mode)
 {
-    JointFrame013eb0a0 frame(Float4A(0.0f, 0.0f, 0.0f, 0.0f),
-                             reinterpret_cast<const Float4A &>(VECTOR_W));
+    JointFrame013eb0a0 frame;
+    /* one vector zero, stored before the rotation's address is formed (0x13da660, 0xf91549) */
+    _mm_store_ps(&frame.position.x, _mm_setzero_ps());
+    frame.rotation = VECTOR_W.floats();
     switch (mode) {
     case 1: {
         const Object016b85e0 *node = static_cast<const Object01343880 *>(query.object)->node;

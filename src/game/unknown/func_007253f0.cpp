@@ -49,7 +49,8 @@ void FUN_00725d60(Float4 *out, const Float4 *rotation,
     FUN_01343bb0(&local, Float4A(VECTOR_Y),
                  Float4A(-rotation->x, -rotation->y, -rotation->z, rotation->w));
     const Vector4 &y = VECTOR_Y;
-    if (lane(y.v, 0) * local.x + lane(y.v, 1) * local.y + lane(y.v, 2) * local.z >= 1.0f)
+    const float dot = lane(y.v, 0) * local.x + lane(y.v, 1) * local.y + lane(y.v, 2) * local.z;
+    if (dot >= 1.0f)
         return;
     const Float4A turn(
         Object0020d4b0(lane(y.v, 0), lane(y.v, 1), lane(y.v, 2), local.x, local.y, local.z)

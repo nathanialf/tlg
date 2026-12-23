@@ -1,0 +1,54 @@
+llvm-3.7.1 local rule: the spill of a value a load of the region defines waits
+one cycle for the compare-exchange too
+(no upstream state)
+
+This patch CHANGES THE POST-RA SCHEDULING DAG ONLY. frmstore-02
+(storesLiveThroughValueToFrame, ScheduleDAGInstrs.cpp) gives the order edge
+from a frame store to an LCMPXCHG latency 1 when the stored register lives
+through the region. Its test "no instruction of the region above the store
+defines the register" becomes "none does, or the last one that does is a load
+(it does not store and is no call)". Unchanged: the store's own form, the
+test below it (neither killed nor redefined), every other definition (a lea,
+a copy, arithmetic), every other edge.
+
+Question (round 1930X, FUN_00eabda0): 0xeabddb `mov [rbp-0x98], rcx` is above
+the exchange's `xor eax, eax`; the record pointer rcx is loaded in the region
+and read after the lock. 3.7.1 with frmstore-02 takes the xor first.
+
+Measured: 0 functions of the module at origin/main 2e695072 change; the 84
+src/sce objects byte-identical. Newly equal: tree s's FUN_00eabda0 (106/106).
+
+--- a/lib/CodeGen/ScheduleDAGInstrs.cpp
++++ b/lib/CodeGen/ScheduleDAGInstrs.cpp
+@@ -496,10 +496,10 @@
+ 
+ /// A store to the frame of a value that lives through the scheduling region:
+ /// a store addressed off the frame or stack pointer of one other register
+-/// that it does not kill, that no instruction of the region above it defines
+-/// and that no instruction of the region below it kills or redefines (a
+-/// register live into the region and out of it, as the allocator's spill of
+-/// a value still needed after the region).
++/// that it does not kill, whose value comes into the region or from a load
++/// of the region above it, and that no instruction of the region below it
++/// kills or redefines (a register live out of the region, as the allocator's
++/// spill of a value still needed after the region).
+ static bool storesLiveThroughValueToFrame(
+     const MachineInstr *MI, const MachineFunction &MF,
+     MachineBasicBlock::iterator RegionBegin,
+@@ -524,12 +524,15 @@
+   }
+   if (!OnFrame || !Reg)
+     return false;
++  const MachineInstr *Def = nullptr;
+   MachineBasicBlock::iterator I = RegionBegin;
+   for (; &*I != MI; ++I)
+     for (const MachineOperand &MO : I->operands())
+       if (MO.isReg() && MO.isDef() && MO.getReg() &&
+           TRI->regsOverlap(MO.getReg(), Reg))
+-        return false;
++        Def = &*I;
++  if (Def && (!Def->mayLoad() || Def->mayStore() || Def->isCall()))
++    return false;
+   for (++I; I != RegionEnd; ++I)
+     for (const MachineOperand &MO : I->operands())
+       if (MO.isReg() && MO.getReg() && (MO.isDef() || MO.isKill()) &&

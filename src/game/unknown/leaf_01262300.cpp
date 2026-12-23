@@ -17,8 +17,6 @@ int FUN_01262300(Object00ff5c30 *self, const Source00ff5c30 *source, void *,
     return FUN_0135b050(&rotation, &point)->x <= 0.5f;
 }
 
-// NONMATCHING: FUN_00ff5d30's residual (leaf_00ff5c30.cpp), whose instructions these are: the dot product's
-// (y + x) + z rewritten (x + z) + y by the machine combiner
 int FUN_01262400(Object00ff5c30 *self, const Source00ff5c30 *source, void *,
                  Target00ff5c30 *target) /* derived name */
 {
@@ -26,5 +24,7 @@ int FUN_01262400(Object00ff5c30 *self, const Source00ff5c30 *source, void *,
     const Float4 found = lookup(target, source->unknown30);
     Float4A axis;
     FUN_01353470(&axis, pose[1]);
-    return axis.x * found.x + axis.y * found.y + axis.z * found.z >= -0.5f;
+    const Float4 product(axis.x * found.x, axis.y * found.y, axis.z * found.z, 0.0f);
+    const float dot = product.x + product.y + product.z;
+    return dot >= -0.5f;
 }

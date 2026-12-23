@@ -58,7 +58,7 @@ class Object016b6dc8 : public Object01343880 /* derived name */
      * the velocity zero, 1.0 for the pin offset, mass and gravity factor,
      * 0.95 damping (0xb7dfad to 0xb7e037) */
     Object016b6dc8(const Name &name)
-        : Object01343880(name), flag(0), unknown38(0), unknown40(0), unknown48(0),
+        : Object01343880(name), flag(0), depth(0), unknown40(0), unknown48(0),
           srcPinRotation(ROTATION_AXIS_ZERO, 1.0f), srcPinOffset(0.0f, 0.0f, 0.0f, 0.0f),
           dstPinOffset(1.0f), dstAxisRotation(0.0f, 0.0f, 0.0f, 1.0f),
           linearVelocity(0.0f, 0.0f, 0.0f, 0.0f), mass(1.0f), gravityFactor(1.0f), damping(0.95f)
@@ -84,13 +84,24 @@ class Object016b6dc8 : public Object01343880 /* derived name */
     virtual Result016b6dc8_9 slot9();
 
   private:
-    u32 flag;        /* +0x34 */
-    u32 unknown38;   /* +0x38: zero from the creator */
+    u32 flag; /* +0x34 */
+
+  public:
+    /* +0x38: how many constraints it hangs from, one after the other: the
+     * list is kept by it (0xa0fb0e, 0xa0fef7), zero from the creator */
+    u32 depth; /* derived name */
+
+  private:
     void *unknown40; /* +0x40: null from the creator */
     void *unknown48; /* +0x48: null from the creator */
+
+  public:
     /* +0x50: registered "Entity": a counted reference, empty from the
-     * creator, released by the destructor */
+     * creator, released by the destructor: the node the constraint hangs
+     * from (0xa0fa91: its components searched) */
     Ref00503fb0<Object016b9108> held50;
+
+  private:
     u8 unknown58[0x8];
     RotationVW srcPinRotation; /* +0x60 */
     Float4 srcPinOffset;       /* +0x70 */
@@ -102,6 +113,10 @@ class Object016b6dc8 : public Object01343880 /* derived name */
     float gravityFactor;        /* +0xb4 */
     float damping;              /* +0xb8 */
 };
+
+/* derived name: 0xb7f890 (1,575 bytes, not written): a constraint moved on
+ * by the time gone by (0xa10453: the object in rdi, the time in xmm0) */
+void FUN_00b7f890(Object016b6dc8 *constraint, float elapsed);
 
 /* derived names: the class whose vtable is at 0x16b6e28
  * (config/vtables.derived.base.txt), the type registered "PseudoChain"

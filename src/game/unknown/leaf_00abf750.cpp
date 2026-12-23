@@ -4,6 +4,9 @@
 #include "tlg_game_object016aa320.h"
 #include "tlg_game_object016b9108.h"
 #include "tlg_game_states00abf490.h"
+#include "tlg_libc.h"
+#include "tlg_math.h"
+#include <algorithm>
 
 /* 0xabf490: the states' pointers and the flags cleared, the owner kept, the
  * fourteen states made, the one of kind 1 between the kinds 7 and 8 */
@@ -58,23 +61,33 @@ Object00abf490::~Object00abf490()
 /* a scene node as compared here: by its name */
 typedef Object016b9108 Node00abf840; /* derived name */
 
-/* what the game's record at +0x50 points at with +0x18: its node at +0x5b8 */
+/* what the game's record at +0x50 points at with +0x18: its position at +0x40
+ * (FUN_00abfac0) and its node at +0x5b8 */
 struct Target00abf840 { /* derived name */
-    u8 unknown0[0x5b8];
+    u8 unknown0[0x40];
+    Float4A position; /* +0x40 */
+    u8 unknown50[0x5b8 - 0x50];
     Node00abf840 *node5b8; /* +0x5b8 */
 };
 
 struct Holder00abf840 { /* derived name */
     u8 unknown0[0x18];
     Target00abf840 *target18; /* +0x18 */
+    SoldierTarget *condor20;  /* +0x20: the condor (leaf_00468500.cpp) */
 };
 
 /* the game's record at +0x900 of the object at +0x38 of the world */
 struct Game00abf840 { /* derived name */
-    u8 unknown0[0x50];
+    u8 unknown0[0x44];
+    float time44; /* +0x44: the time (leaf_00acd950.cpp's view) */
+    u8 unknown48[0x8];
     Holder00abf840 *holder50; /* +0x50 */
     u8 unknown58[0xe8 - 0x58];
     Name playerName; /* +0xe8: compared with the owner's name */
+    u8 unknownec[0x13c - 0xec];
+    bool unknown13c; /* +0x13c */
+    u8 unknown13d[0x2];
+    bool unknown13f; /* +0x13f */
 };
 
 struct Member057c9390_38 { /* derived name */
@@ -196,4 +209,157 @@ State00abf750 *Object00abf490::FUN_00abf840()
     if (FUN_004590c0(soldier))
         return unknown50;
     return unknown10;
+}
+
+/* whether the node the soldier holds (+0x360) is not one without a parent: the
+ * same test at 0xabfb01, 0xabfc57 and 0xabfc99 */
+static inline bool isHeldReady(const Component0043c0c0 *soldier) /* derived name */
+{
+    return !soldier->unknown360 || soldier->unknown360->parent;
+}
+
+static inline float distanceSquared(const Float4A &a, const Float4A &b) /* derived name */
+{
+    const float x = a.x - b.x;
+    const float y = a.y - b.y;
+    const float z = a.z - b.z;
+    return x * x + y * y + z * z;
+}
+
+/* whether the time at +0x30 of the record at +0x348 is less than half a second
+ * old. One site: the loads and the comparison stand before the state is tested
+ * (0xabfbcc to 0xabfc01, no branch among them) */
+static inline bool isRecent(const Component0043c0c0 *soldier) /* derived name */
+{
+    return soldier->unknown348->time30 + 0.5f > D_57c9390->unknown38->game900->time44;
+}
+
+/* the state (+0x0 of the owner's +0x380) the owner should take next, chosen by
+ * the mode it is in: the weapon's in the modes 1, 4 and 7, the weapon 10's 5 in
+ * the mode 3 once the time in it passes a limit that the shown target, the condor
+ * and the player's distance shorten, 6 in the modes 6 and 8 while there is no
+ * weapon. Then the part at +0x388 is brought up to date, a 6 is dropped in the
+ * half second after the time at +0x30 of the record at +0x348, and a 1 becomes
+ * 7 while the part's answer holds. Its address follows FUN_00abf840's. */
+// NONMATCHING: 1160 against 1160 bytes, 240 of 272 instructions in place. Two residuals: (1) the hiding
+// test of SoldierTargetInfo::shown() (0xabfdd8): the base lays its exit behind the flags' test (`je; mov
+// cl, 1; jmp`), this build branches to an exit laid last; the base does so at every site of the test
+// whose exit can be laid there (0x4355f8, 0x4557b7, 0x456353, 0x4832ab). (2) the first distance's sum
+// (0xabfe80 to 0xabfeab): the base keeps (y * y + x * x) + z * z, this build regroups it
+// (MachineCombiner), its one reader being the compare with 400.0f at 0xabfeaf.
+int FUN_00abfac0(Handle00acd950 *handle) /* derived name */
+{
+    Component0043c0c0 *soldier = handle->owner;
+    int next = soldier->unknown380->unknown0;
+    if (handle->mode) {
+        switch (handle->mode->kind) {
+        case -1:
+        case 13:
+            break;
+        default:
+            next = 0;
+            break;
+        case 1:
+            if (isHeldReady(soldier)) {
+                if (soldier->unknown368 == 8) {
+                    next = 2;
+                    break;
+                }
+                if (soldier->unknown368 == 9) {
+                    next = 4;
+                    break;
+                }
+                if (soldier->unknown368 == 10) {
+                    next = 5;
+                    break;
+                }
+            }
+            next = 0;
+            break;
+        case 3: {
+            next = 0;
+            if (!isHeldReady(soldier) || soldier->unknown368 != 10)
+                break;
+            const bool unseen = soldier->targetInfo->shownTarget48() == 0;
+            const bool counting = soldier->unknown5ac > 0.0f;
+            const float time = handle->mode->unknown14;
+            float limit = counting ? 30.0f : 1.0f;
+            if (!unseen)
+                limit = 0.5f;
+            if (limit > time) {
+                const Holder00abf840 *holder = D_57c9390->unknown38->game900->holder50;
+                if (!holder->condor20 ||
+                    distanceSquared(soldier->pos, holder->condor20->position) > 400.0f)
+                    break;
+                const float distance =
+                    holder->target18 ? distanceSquared(soldier->pos, holder->target18->position)
+                                     : HUGE_VALF;
+                limit = distance > 4.0f ? (distance > 16.0f ? limit : 0.25f) : 0.15f;
+                next = time > limit ? 0 : 5;
+            }
+            break;
+        }
+        case 4:
+        case 7:
+            if (isHeldReady(soldier)) {
+                if (soldier->unknown368 == 8) {
+                    next = 2;
+                    break;
+                }
+                if (soldier->unknown368 == 9) {
+                    next = 4;
+                    break;
+                }
+                if (soldier->unknown368 == 10) {
+                    next = 5;
+                    break;
+                }
+            }
+            if (next == 2 || handle->mode->unknown14 >= 0.2f) {
+                next = 2;
+                break;
+            }
+            next = 0;
+            break;
+        case 5:
+            next = 1;
+            break;
+        case 6: {
+            next = 0;
+            if (soldier->targetInfo->target50) {
+                const Object016b35a0 *mode = static_cast<const Object016b35a0 *>(handle->unknown38);
+                if (mode && !mode->isMarked() && soldier->unknown368 == -1) {
+                    const Game00abf840 *game = D_57c9390->unknown38->game900;
+                    next = game->unknown13c || game->unknown13f ? 6 : 0;
+                }
+            }
+            break;
+        }
+        case 8:
+            next = soldier->unknown368 == -1 ? 6 : 0;
+            break;
+        }
+    }
+
+    Part016a9a38_388 *part = soldier->part388;
+    bool over = false;
+    if ((part->unknown40 || part->unknown3c > 0) &&
+        !(soldier->state390 && soldier->state390->unknown38)) {
+        const int state = soldier->unknown380->unknown0;
+        float extra = 0.0f;
+        if (state >= 0 && state <= 7)
+            extra = part->unknown44 ? 4.0f : 0.0f;
+        const float weight = std::min(1.0f, std::max(0.0f, part->unknown38 + 0.25f));
+        const float limit = std::max(part->unknown20, weight * weight * 18.0f + 4.0f);
+        over = limit + extra >= part->unknown18;
+    }
+    part->unknown44 = over;
+
+    const bool recent = isRecent(soldier);
+    if (next == 6 && recent)
+        next = 0;
+    if (next == 1 && soldier->part388->unknown44 &&
+        !(soldier->state390 && soldier->state390->unknown35))
+        next = 7;
+    return next;
 }

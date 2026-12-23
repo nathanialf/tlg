@@ -5,12 +5,6 @@
 /* derived name: the keys' frames made from the first frame of each key's set,
  * given in its parent's space: the first key placed by `frame`, each other by
  * the key before it */
-// NONMATCHING: 626 of 626 bytes, 146/148 (round 2180C, 2 compiles): only the two instructions in front of the
-// loop change places: the base has the placed rotation's address first (0x11c9d44), then the index's 1 (0x11c9d49).
-// The rotation's address is the last instruction of the loop's front block, so the 1 the index takes ties with it in
-// the selection's source order (SelectionDAGBuilder.cpp, ++SDNodeOrder); one instruction after it breaks the tie. A
-// debug value does that: item 6 of the compiler study's question of debug information in the game line. Seven
-// functions of the base have this order and none of them is a row.
 void Object016d65f0::placeKeys(const Frame016c1128 &frame) /* derived name */
 {
     place(frames40.at(0), frame, sets28.at(0).frames.at(0));

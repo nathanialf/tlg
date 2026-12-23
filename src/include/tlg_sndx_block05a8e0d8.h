@@ -130,9 +130,12 @@ struct Link05a8e0d8 {     /* derived name */
 };
 
 struct Entry05a8e0d8 { /* derived name */
-    u32 id;            /* +0x0: -1 while free */
-    s32 lock;          /* +0x4 */
-    u32 index;         /* +0x8: its place in the table */
+    /* +0x0: -1 while free. volatile: the lookup walks the table while the
+     * runtime's other threads take and free its places (0xeff329: `mov eax,
+     * [r10]; cmp eax, r9d`, never folded into the compare) */
+    volatile u32 id;
+    s32 lock;  /* +0x4 */
+    u32 index; /* +0x8: its place in the table */
     /* +0xc: its users, the top bit set while it is free or let go
      * (sndxResourceAcquire takes a place while the count is not negative;
      * sndxResourceRelease gives it back) */

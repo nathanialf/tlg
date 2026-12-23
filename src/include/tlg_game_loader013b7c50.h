@@ -3,8 +3,11 @@
 #ifndef TLG_GAME_LOADER013B7C50_H
 #define TLG_GAME_LOADER013B7C50_H
 
+#include <stddef.h>
+
 #include "tlg_game_array01343a80.h"
 #include "tlg_game_creation.h"
+#include "tlg_game_holder01384780.h"
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
 #include "tlg_sce_kernel.h"
@@ -37,6 +40,8 @@ struct Request00e96620 { /* derived name */
  * modulo 4096 (0x8010 bytes, the loader's two at +0x38 and +0x8048) */
 struct Queue013b7c50 { /* derived name */
 
+    Queue013b7c50() : read(0), write(0) {}
+
     /* a request put in, dropped when the queue is full */
     void push(Request00e96620 *request)
     {
@@ -65,14 +70,54 @@ struct Queue013b7c50 { /* derived name */
     Lock059458a4 lock;  /* +0x8008 */
 };
 
-/* derived name: the loader, as far as its requests are traced */
-struct Loader013b7c50 { /* derived name */
-    u8 unknown0[0x20];
-    SceKernelSema semaphores[2]; /* +0x20: one a queue, signalled for each request (0xe968e2) */
-    int unknown30;               /* +0x30 */
-    Lock059458a4 lock;           /* +0x34: held while a request is put in */
-    Queue013b7c50 queues[2];     /* +0x38 */
+/* derived name: the loader's third ring, of 1024 (0x2010 bytes at +0x10058);
+ * its entries are not traced */
+struct Ring013b7c50 { /* derived name */
+
+    Ring013b7c50() : read(0), write(0) {}
+
+    void *entries[0x400];
+    /* volatile: as the queues' */
+    volatile int read;  /* +0x2000 */
+    volatile int write; /* +0x2004 */
+    Lock059458a4 lock;  /* +0x2008: taken by the loader's threads (0xe9524a) */
 };
+
+/* derived name: the loader: two threads, "ResLoader0" and "ResLoader1", that
+ * take the requests out of two queues (FUN_00e95140) */
+struct Loader013b7c50 { /* derived name */
+
+    /* in line at the one place that makes one (0xc35b1e to 0xc35ba8) */
+    Loader013b7c50() /* derived name */
+    {
+        threads[0] = 0;
+        threads[1] = 0;
+        idle = 2;
+    }
+
+    /* the flag, the semaphores and the threads made (func_00c32940.cpp); 0
+     * when a thread could not be made */
+    int start(); /* derived name */
+
+    pthread_t threads[2];         /* +0x0 */
+    Holder01384780 event;         /* +0x10 */
+    Holder013847b0 semaphores[2]; /* +0x20: one a queue, signalled for each request (0xe968e2) */
+    /* +0x30: the threads not at work. volatile: each takes itself off with a
+     * locked instruction and adds itself again (0xe95218, 0xe952ad) */
+    volatile int idle;       /* derived name */
+    Lock059458a4 lock;       /* +0x34: held while a request is put in */
+    Queue013b7c50 queues[2]; /* +0x38 */
+    Ring013b7c50 ring;       /* +0x10058 */
+    Lock059458a4 lock12068;  /* +0x12068: taken by the threads (0xe951f0) */
+    /* +0x1206c: the threads started. volatile: each takes its number from it
+     * with a locked add (0xe9516b) */
+    volatile int started; /* derived name */
+};
+
+static_assert(offsetof(Loader013b7c50, queues) == 0x38 &&
+                  offsetof(Loader013b7c50, ring) == 0x10058 &&
+                  offsetof(Loader013b7c50, started) == 0x1206c && sizeof(Loader013b7c50) == 0x12070,
+              "Loader013b7c50");
 
 /* derived name: a request for the resource a name names, with the function
  * called for it (leaf_00e96620.cpp) */

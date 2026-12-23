@@ -10,5 +10,5 @@ Object016b7c28::~Object016b7c28()
     mutex8.destroy();
     mutex18.destroy();
     mutex30.destroy();
-    heldD0.clear();
+    heap.clear();
 }

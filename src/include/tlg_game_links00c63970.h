@@ -27,9 +27,10 @@ void FUN_00c63970(Dispatcher00c644d0 *links, const Name &first, const Name &seco
  * holds and the reference in the route of the pair's key; true when it is
  * linked, 1, else 0 (func_00c633b0.cpp; `mov eax, ebx` before the return, a
  * caller tests eax at 0xc5fcd0; Object016b6260's constructor links its object
- * under two names, each with an empty second name) */
+ * under two names, each with an empty second name; FUN_00c32940 hands it a
+ * temporary, 0xc34ddf) */
 int FUN_00c633b0(Dispatcher00c644d0 *links, const Name &first, const Name &second,
-                 AtomicRef0045c470<Object016bdb18> &reference);
+                 const AtomicRef0045c470<Object016bdb18> &reference);
 
 /* derived name: a new object to hold links (leaf_00c63220.cpp): the
  * object of 0x50 bytes made and its ring of `capacity` slots rounded up to a

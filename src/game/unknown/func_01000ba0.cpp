@@ -448,9 +448,7 @@ void FUN_00fea7e0(Vector4Loop *best, Matrix010c25d0 *matrix, float *bestDot,
                 const float crossX = lane(x, 1) * lane(y, 2) - lane(x, 2) * lane(y, 1);
                 const float crossY = lane(x, 2) * lane(y, 0) - lane(x, 0) * lane(y, 2);
                 const float crossZ = lane(x, 0) * lane(y, 1) - lane(x, 1) * lane(y, 0);
-                const float determinant =
-                    crossX * lane(z, 0) + crossY * lane(z, 1) + crossZ * lane(z, 2);
-                if (determinant >= 1.0f) {
+                if (crossX * lane(z, 0) + crossY * lane(z, 1) + crossZ * lane(z, 2) >= 1.0f) {
                     Vector4Loop rotation;
                     matrix->getRotation(rotation);
                     Vector4Loop chosen;

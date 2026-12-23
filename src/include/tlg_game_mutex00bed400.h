@@ -34,18 +34,21 @@ class Mutex00bed400 /* derived name */
      * "_rb_snooper", 0xc3377b), unless it was made: the
      * flag is tested after its clear where the holder's store of the
      * pointer may alias it (0x1dd86f, 0xc36698) and the test is folded
-     * where it may not (0x9c33bd, 0xd00724), so the flag is a plain word */
-    void create(const char *name = "critsec") /* derived name */
+     * where it may not (0x9c33bd, 0xd00724), so the flag is a plain word.
+     * Answers as Mutex013847e0's does, 0 when it was made before or could not
+     * be (0xc35d9b, 0xc35df9: "_animation"); the other makers do not ask */
+    int create(const char *name = "critsec") /* derived name */
     {
-        if (!created) {
-            pthread_mutexattr_t attr;
-            scePthreadMutexattrInit(&attr);
-            scePthreadMutexattrSettype(&attr, 3);
-            scePthreadMutexattrSetprotocol(&attr, 0);
-            const int result = scePthreadMutexInit(&mutex, &attr, name);
-            scePthreadMutexattrDestroy(&attr);
-            created = result == 0;
-        }
+        if (created)
+            return 0;
+        pthread_mutexattr_t attr;
+        scePthreadMutexattrInit(&attr);
+        scePthreadMutexattrSettype(&attr, 3);
+        scePthreadMutexattrSetprotocol(&attr, 0);
+        const int result = scePthreadMutexInit(&mutex, &attr, name);
+        scePthreadMutexattrDestroy(&attr);
+        created = result == 0;
+        return created;
     }
 
     void destroy() /* derived name */

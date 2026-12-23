@@ -8,6 +8,7 @@
 #include "tlg_game_object00774560.h"
 #include "tlg_game_object016b1bf0.h"
 #include "tlg_game_object016b6c20.h"
+#include "tlg_game_object016b6c98.h"
 #include "tlg_game_object016c7cb8.h"
 #include "tlg_game_rigidbodyext.h"
 #include "tlg_game_transform00c587f0.h"
@@ -66,6 +67,9 @@ static Entry00a104a0 D_5826b70[] = {
     {Name(D_15a336d), FUN_00a12740},
 };
 
+extern Type00503fb0 *D_5835768; /* derived name */
+extern Type00503fb0 *D_5835c40; /* derived name */
+
 void FUN_00b868e0(Object016b7058 *component);               /* derived name */
 void FUN_009f5c80(RigidBodyExt *self, RigidBodyExt *other); /* derived name */
 
@@ -110,6 +114,13 @@ struct WindPush00a092d0 {
     Float4A point;      /* +0x20 */
 };
 
+/* derived name: a direction made a force: x, y and z scaled, w kept
+ * (0xa0c90c to 0xa0c91e, 0xa0ea76 to 0xa0eab2) */
+template <class V> static inline Float4 scaledBy(const V &v, float scale)
+{
+    return Float4(v.x * scale, v.y * scale, v.z * scale, v.w);
+}
+
 /* derived name: a point given in a node's space taken through the node's
  * matrix */
 static inline Float4 transformPoint(const Matrix01343890 &matrix, const Float4 &point)
@@ -120,12 +131,11 @@ static inline Float4 transformPoint(const Matrix01343890 &matrix, const Float4 &
                   point.x * m[0][2] + point.y * m[1][2] + point.z * m[2][2] + m[3][2], 1.0f);
 }
 
-/* derived name: the command of kind 7 queued for a body a force was given to
- * (0xa0cc52 to 0xa0cd53 after the wind's, once more after a force field's) */
-static inline void wakeBody(CommandQueue05938c40 *queue, const RigidBodyExt *body)
+/* derived name: the command of kind 7 queued for the body of a name a force
+ * was given to: after the wind's (0xa0cc74, the caller's queue) and after a
+ * force field's (0xa0ebd4, the queue read once the name is copied) */
+static inline void queueWake(CommandQueue05938c40 *queue, const Name &name)
 {
-    Name name;
-    name = body->name;
     queue->lock.lock();
     queue->push<Object016cb870>(name);
     queue->lock.unlock();
@@ -134,14 +144,15 @@ static inline void wakeBody(CommandQueue05938c40 *queue, const RigidBodyExt *bod
 /* derived name: v made of unit length, or `fallback` where it is shorter
  * than 0.00001, its w kept: twice in FUN_00a092d0 (0xa0bc9e, 0xa0bd7b) and
  * once in FUN_0051de70 over a zero vector */
-template <class V> static inline Float4 directionOr(const V &direction, const Vector4 &fallback)
+template <class V> static inline Float4 directionOr(const V &direction, const Float4A &fallback)
 {
     const Vector4 v(direction);
     const float length = lengthOf(v.floats());
     const Vec4 lengths = _mm_set1_ps(length);
-    const Vec4 quotient = _mm_div_ps(v.v, length < 0.00001f ? _mm_set1_ps(1.0f) : lengths);
-    const Vec4 &unit = length < 0.00001f ? fallback.v : quotient;
-    return Float4(lane(unit, 0), lane(unit, 1), lane(unit, 2), lane(v.v, 3));
+    Float4A quotient;
+    _mm_store_ps(&quotient.x, _mm_div_ps(v.v, length < 0.00001f ? _mm_set1_ps(1.0f) : lengths));
+    const Float4A &unit = length < 0.00001f ? fallback : quotient;
+    return Float4(unit.x, unit.y, unit.z, lane(v.v, 3));
 }
 
 /* derived name: from one value to another along a cubic that starts and ends
@@ -177,9 +188,9 @@ static inline void updateFloatBody(Object016b6d10 *component)
             axis = FUN_01343bb0(axis, Object00206a90(around.x, around.y, around.z, angle).rotation);
         }
         component->stabilizeAxisLocalNormalized =
-            directionOr(axis, Vector4(0.0f, 1.0f, 0.0f, 0.0f));
+            directionOr(axis, Vector4(0.0f, 1.0f, 0.0f, 0.0f).floats());
         component->unknown1a0 =
-            directionOr(component->alignAxisLocal, Vector4(0.0f, 1.0f, 0.0f, 0.0f));
+            directionOr(component->alignAxisLocal, Vector4(0.0f, 1.0f, 0.0f, 0.0f).floats());
         component->Object016b9108::flags = 0;
     }
     component->saved = 1;
@@ -253,18 +264,350 @@ static inline void stepChildSelection(Object016cffe8 *cycler, float elapsed)
     node->unknown220 = cycler->frame;
 }
 
+/* derived name: directionOr() lane by lane over four floats: a vector level
+ * with the ground, twice (0xa0d7d7 to 0xa0d8a0, 0xa0dfee to 0xa0e0b6) */
+static inline Float4 levelDirectionOr(const Float4 &v, const Float4A &fallback)
+{
+    const float length = sqrtf(v.x * v.x + v.y * v.y + v.z * v.z);
+    const Float4A lengths(length, length, length, length);
+    const Float4Data &divisor =
+        length < 0.00001f ? FLOAT4_ONE : static_cast<const Float4Data &>(lengths);
+    const Float4A quotient(v.x / divisor.x, v.y / divisor.y, v.z / divisor.z, v.w / divisor.w);
+    const Float4A &unit = length < 0.00001f ? fallback : quotient;
+    return Float4(unit.x, unit.y, unit.z, v.w);
+}
+
+/* derived name: the magnitude written out, as leaf_00616f50.cpp's */
+static inline float absolute(float x)
+{
+    return x > 0.0f ? x : -x;
+}
+
+/* derived name: the product of two rotations' lanes, w the last */
+template <class R> static inline Float4A rotationProduct(const R &a, const Float4A &b)
+{
+    return Float4A(a.w * b.x + a.x * b.w + a.y * b.z - a.z * b.y,
+                   a.w * b.y - a.x * b.z + a.y * b.w + a.z * b.x,
+                   a.w * b.z + a.x * b.y - a.y * b.x + a.z * b.w,
+                   a.w * b.w - a.x * b.x - a.y * b.y - a.z * b.z);
+}
+
+/* derived name: a vector turned by a rotation, the rotation's product with
+ * it and with the conjugate, the last lane worked out too (0xa0e2bd to
+ * 0xa0e3a5; 0xa0e593 to 0xa0e70b) */
+template <class R> static inline Float4A rotated(const R &rotation, float x, float y, float z)
+{
+    return rotationProduct(rotationProduct(rotation, Float4A(x, y, z, 0.0f)),
+                           Float4A(-rotation.x, -rotation.y, -rotation.z, rotation.w));
+}
+
+/* derived name: the cosine of an angle in degrees held against a cone's
+ * edge: 1 for none, 0 from a half turn on (0xa0dcba, 0xa0de0d) */
+static inline float coneCosine(float angle)
+{
+    if (angle <= 0.00001f)
+        return 1.0f;
+    if (angle >= 180.0f)
+        return 0.0f;
+    return cosf(angle * 0.0174533f);
+}
+
+/* derived name: a field's strength at a part of the way to its edge, all of
+ * it at 0 and `falloff` of it at 1 */
+static inline float strengthAt(const Element00a02680 &field, float ratio)
+{
+    return field.strength * ((field.falloff - 1.0f) * ratio + 1.0f);
+}
+
+/* derived name: how strong a field is at a place, 0 outside its shape
+ * (0xa0e41e to 0xa0e9e3) */
+static inline float fieldStrength(const Element00a02680 &field, const Float4A &position)
+{
+    const Float4A &centre = field.centre;
+    float strength = 0.0f;
+    switch (field.shape) {
+    case 0: {
+        const float dx = centre.x - position.x;
+        const float dy = centre.y - position.y;
+        const float dz = centre.z - position.z;
+        const float square = dx * dx + dy * dy + dz * dz;
+        const float distance = square > 0.0f ? sqrtf(square) : 0.0f;
+        if (distance < field.size.sphere.radius)
+            strength = strengthAt(field, distance / field.size.sphere.radius);
+        break;
+    }
+    case 1: {
+        const float dx = centre.x - position.x;
+        const float dy = centre.y - position.y;
+        const float dz = centre.z - position.z;
+        const Quaternion rotation = rotationY(-field.size.box.angle);
+        const Float4A local = rotated(rotation, dx, dy, dz);
+        const float *half = field.size.box.halfSize;
+        const float x = absolute(half[0]);
+        const float y = absolute(half[1]);
+        const float z = absolute(half[2]);
+        const float inside =
+            std::min(std::min(x - absolute(local.x), y - absolute(local.y)), z - absolute(local.z));
+        if (inside > 0.0f)
+            strength = strengthAt(field, inside / std::max(std::max(x, y), z));
+        break;
+    }
+    case 2: {
+        if (fabsf(centre.y - position.y) > field.size.cylinder.halfHeight)
+            break;
+        const float dx = position.x - centre.x;
+        const float dz = position.z - centre.z;
+        const float distance = sqrtf(dx * dx + dz * dz);
+        if (distance < field.size.cylinder.radius)
+            strength = strengthAt(field, distance / field.size.cylinder.radius);
+        break;
+    }
+    case 3: {
+        if (fabsf(centre.y - position.y) > field.size.sector.halfHeight)
+            break;
+        const float dx = position.x - centre.x;
+        const float dz = position.z - centre.z;
+        const float distance = sqrtf(dx * dx + dz * dz);
+        const float radius = field.size.sector.radius;
+        if (distance >= radius)
+            break;
+        if (distance > 0.00001f && field.size.sector.angle < 180.0f) {
+            const float inverse = 1.0f / distance;
+            const float along = dx * inverse * field.size.sector.direction[0] +
+                                dz * inverse * field.size.sector.direction[2];
+            if (along > cosf(field.size.sector.angle * 0.0174533f))
+                strength = strengthAt(field, distance / radius);
+        } else {
+            strength = field.strength;
+        }
+        break;
+    }
+    }
+    return strength;
+}
+
+/* derived name: the direction away from a field's centre held in the cone
+ * between its two angles about the field's own direction (0xa0db2f to
+ * 0xa0e3b5): turned to the nearer edge where it lies outside */
+static inline Float4 coneDirection(const Element00a02680 &field, const Float4A &position)
+{
+    const float inner = std::max(0.0f, field.innerAngle);
+    const float outer = std::max(inner, std::min(field.outerAngle, 180.0f));
+    const Float4A direction(field.direction[0], field.direction[1], field.direction[2], 1.0f);
+    const Float4A &centre = field.centre;
+    const Float4 away = directionOr(
+        Float4A(position.x - centre.x, position.y - centre.y, position.z - centre.z, position.w),
+        direction);
+    const float along = away.x * direction.x + away.y * direction.y + away.z * direction.z;
+    const float innerCosine = coneCosine(inner);
+    const float outerCosine = coneCosine(outer);
+    if (along <= innerCosine && along >= outerCosine)
+        return away;
+    float x = away.x;
+    float y = away.y;
+    float z = away.z;
+    if (fabsf(fabsf(along) - 1.0f) < 0.00001f) {
+        float centreX = centre.x;
+        float centreZ = centre.z;
+        const float fromX = direction.x - 1.0f;
+        if (fromX * fromX + direction.y * direction.y + direction.z * direction.z > 0.00001f)
+            centreX += 0.01f;
+        else
+            centreZ += 0.01f;
+        x = position.x - centreX;
+        y = position.y - centre.y;
+        z = position.z - centreZ;
+        const float inverse = 1.0f / sqrtf(x * x + y * y + z * z);
+        x *= inverse;
+        y *= inverse;
+        z *= inverse;
+    }
+    const float axisX = direction.y * z - direction.z * y;
+    const float axisY = direction.z * x - direction.x * z;
+    const float axisZ = direction.x * y - direction.y * x;
+    const float inverse = 1.0f / sqrtf(axisX * axisX + axisY * axisY + axisZ * axisZ);
+    const Object00206a90 turn(axisX * inverse, axisY * inverse, axisZ * inverse,
+                              (along > innerCosine ? inner : outer) * 0.0174533f);
+    return Float4(rotated(turn.rotation, direction.x, direction.y, direction.z));
+}
+
+/* derived name: which way a field pushes at a place (0xa0d783 to 0xa0e3c1) */
+static inline Float4 fieldDirection(const Element00a02680 &field, const Float4A &position)
+{
+    const Float4A &centre = field.centre;
+    Float4 direction(0.0f, 1.0f, 0.0f, 0.0f);
+    switch (field.directionKind) {
+    case 0:
+        direction = Float4(field.direction[0], field.direction[1], field.direction[2], 1.0f);
+        break;
+    case 1: {
+        const Float4 facing =
+            levelDirectionOr(Float4(field.facing.x, 0.0f, field.facing.z, 1.0f), field.facing);
+        direction = directionOr(Float4A(facing.x * field.direction[2], field.direction[1],
+                                        facing.z * field.direction[2], 1.0f),
+                                field.facing);
+        break;
+    }
+    case 2:
+        direction = directionOr(Float4A(position.x - centre.x, position.y - centre.y,
+                                        position.z - centre.z, position.w),
+                                Vector4(0.0f, 1.0f, 0.0f, 0.0f).floats());
+        break;
+    case 3: {
+        Float4 across(position.x - centre.x, 0.0f, position.z - centre.z, 1.0f);
+        const float acrossX = absolute(across.x);
+        const float acrossZ = absolute(across.z);
+        if (sqrtf(acrossX * acrossX + acrossZ * acrossZ) < 0.00001f) {
+            static bool D_5826350;
+            across = D_5826350 ? Float4(1.0f, 0.0f, 0.0f, 1.0f) : Float4(0.0f, 0.0f, 1.0f, 1.0f);
+            D_5826350 = !D_5826350;
+        }
+        direction = levelDirectionOr(across, Vector4(0.0f, 1.0f, 0.0f, 0.0f).floats());
+        break;
+    }
+    case 4:
+        direction = coneDirection(field, position);
+        break;
+    }
+    return direction;
+}
+
+/* derived name: the command of kind 3 queued: a force on a body at a point
+ * given in its node's space, the command dropped before the body is woken
+ * (0xa0ea1e to 0xa0ebb4) */
+static inline void pushForce(const RigidBodyExt *body, const Object016b85e0 *node,
+                             const Float4 &offset, const Float4 &direction, float force)
+{
+    Object016cb850 command;
+    command.name = body->name;
+    command.force = scaledBy(direction, force);
+    command.point = transformPoint(localTransform(node), offset);
+    D_5938c40->queue->push(&command, 1);
+}
+
+/* derived name: one field's force on one probe for a step (0xa0e3d0 to
+ * 0xa0ecd0) */
+static inline void applyField(const Element00a02680 &field, Object016b1af0 *component, float step)
+{
+    if (component->flags & 1)
+        return;
+    Object016b85e0 *node = component->node;
+    FUN_009f5540(&component->held50, node);
+    RigidBodyExt *body = static_cast<RigidBodyExt *>(component->held50.get());
+    if (!body)
+        return;
+    if (body->unknownac != 1 && body->unknownac != 3)
+        return;
+    Float4 direction(0.0f, 1.0f, 0.0f, 0.0f);
+    const float strength = fieldStrength(field, node->unknown120);
+    if (strength > 0.0f)
+        direction = fieldDirection(field, node->unknown120);
+    const float force = strength * component->forceScale;
+    if (force > 0.00001f) {
+        pushForce(body, node, component->forceOffset, direction, force * step);
+        Name name;
+        name = body->name;
+        queueWake(D_5938c40->queue, name);
+    }
+}
+
+/* derived name: the components of the list whose node lies deeper or less
+ * deep than when they were put in it, taken out and put back at their place
+ * (0xa0eec0 to 0xa0f1b8: the list of them given back before the requests'
+ * lock is taken) */
+static inline void reorderPushers(Object00b45590 *list)
+{
+    const unsigned size = list->pushers.size();
+    Array01343a80<Object016b6c20 *> moved;
+    moved.reserve(size);
+    for (int i = size - 1; i >= 0; --i) {
+        Object016b6c20 *pusher = list->pushers.at(i);
+        unsigned depth = 0;
+        for (const Object016b85e0 *node = pusher->node; node; node = node->parent)
+            ++depth;
+        if (depth != pusher->depth) {
+            moved.pushOwned(pusher);
+            list->pushers.at(i)->depth = depth;
+            list->pushers.removeAt(i);
+        }
+    }
+    for (unsigned i = 0; i < moved.size(); ++i)
+        FUN_00b45600(list, moved.at(i));
+}
+
+/* derived name: every component of the list told to push (slot 10), then
+ * the nodes of those that copy a transform and did so brought up to date
+ * (0xa0f5d5 to 0xa0f887), counted apart from the array (0xa0f7a5 beside
+ * 0xa0f6cc: the loop over them goes by the count at rbp-0x130) */
+static inline void movePushers(Object00b45590 *list)
+{
+    const unsigned size = list->pushers.size();
+    Array01343a80<Object016b85e0 *> nodes;
+    nodes.reserve(size);
+    unsigned moved = 0;
+    for (unsigned i = 0; i < size; ++i) {
+        list->pushers.at(i)->slot10();
+        Object016b6c20 *pusher = list->pushers.at(i);
+        if (isKindOf(pusher->type, D_5835768) &&
+            FUN_00b78360(static_cast<Object016b6c98 *>(pusher))) {
+            Object016b85e0 *node = list->pushers.at(i)->node;
+            nodes.pushOwned(node);
+            ++moved;
+        }
+    }
+    for (unsigned i = 0; i < moved; ++i) {
+        Object016b85e0 *node = nodes.at(i);
+        D_5938c40->world->lockRead();
+        FUN_00c56950(node);
+        D_5938c40->world->unlockRead();
+    }
+}
+
+/* derived name: a constraint's depth worked out again: the constraint of
+ * its entity, that one's entity's and so on, counted (0xa0fa7f to 0xa0fb0e,
+ * 0xa0fe3e to 0xa0fed3) */
+static inline void updateDepth(Object016b6dc8 *constraint)
+{
+    unsigned depth = 0;
+    Object016b85e0 *entity = static_cast<Object016b85e0 *>(constraint->held50.get());
+    while (entity) {
+        const Object016b6dc8 *parent =
+            static_cast<const Object016b6dc8 *>(entity->component(D_5835c40));
+        ++depth;
+        if (!parent)
+            break;
+        entity = static_cast<Object016b85e0 *>(parent->held50.get());
+    }
+    constraint->depth = depth;
+}
+
+/* derived name: as reorderPushers(), for the constraints; each is put back
+ * by a request (0xa0f98c to 0xa0fd06) */
+static inline void reorderConstraints(Object00b46c90 *list)
+{
+    const unsigned size = list->components.size();
+    Array01343a80<Object016b6dc8 *> moved;
+    moved.reserve(size);
+    for (int i = size - 1; i >= 0; --i) {
+        Object016b6dc8 *constraint = list->components.at(i);
+        const unsigned previous = constraint->depth;
+        updateDepth(constraint);
+        if (previous != constraint->depth) {
+            moved.pushOwned(list->components.at(i));
+            list->components.removeAt(i);
+        }
+    }
+    for (unsigned i = 0; i < moved.size(); ++i)
+        FUN_00b46d00(list, moved.at(i));
+}
+
 /* derived name: the physics' extensions brought up to date before the step
  * (FUN_01334f20 hands the game's on): the messages to the physics first,
  * each to the handler of its name, then list by list under the list's lock:
  * the requests to add or remove a component, then the components. */
-// NONMATCHING: written to 0xa0ce12 (the messages, the lists at +0x50 and
-// +0x10, the floating bodies at +0x20, the array at 0x58339c0, the wind
-// probes at +0x28), 15,103 bytes of 29,129: 3,072 of that part's 3,116
-// instructions aligned. Left in it: registers and spills under the unwritten
-// parts' pressure (the vector of ones kept in a register, 0xa0bd05); the
-// force command's name kept over the append's call (0xa0cd53), read again
-// here. Left to write: the timed force fields (+0x30), the components pushed
-// after the step (+0x38) and those at +0x48.
+// NONMATCHING: written whole. Left: registers and spills; the wind command's
+// name kept over the append's call (0xa0cd53), read again here; the box's
+// turn (0xa0e593) and the axis picked by turns (0xa0db16).
 void FUN_00a092d0(Object016b1bf0 *physics) /* derived name */
 {
     for (Ref00503fb0<Object016a7620> message; FUN_0134d990(physics->held58.get(), &message);) {
@@ -438,9 +781,7 @@ void FUN_00a092d0(Object016b1bf0 *physics) /* derived name */
             if (result > 0.00001f) {
                 WindPush00a092d0 push;
                 push.body = body;
-                push.force =
-                    Float4(component->direction.x * result, component->direction.y * result,
-                           component->direction.z * result, component->direction.w);
+                push.force = scaledBy(component->direction, result);
                 push.point = transformPoint(localTransform(node), component->offset);
                 pushes.pushOwned(push);
             }
@@ -453,8 +794,103 @@ void FUN_00a092d0(Object016b1bf0 *physics) /* derived name */
             command.force = push.force;
             command.point = push.point;
             queue->push(&command, 1);
-            wakeBody(queue, push.body);
+            Name name;
+            name = push.body->name;
+            queueWake(queue, name);
         }
     }
     probes->components.lock.unlock();
+
+    const float passed = D_5938c40->unknown19c;
+    if (passed > 0.00001f) {
+        Object016b1ac8 *forces = physics->held30.get();
+        forces->components.lock.lock();
+        forces->fields.lock.lock();
+        forces->requests.lock.lock();
+        for (const Entry0139b6b0 *request = forces->requests.begin(),
+                                 *last = forces->requests.end();
+             request != last; ++request) {
+            if (request->value) {
+                forces->components.pushOwned(request->object);
+            } else {
+                const int index = forces->components.indexOf(request->object);
+                if (index >= 0)
+                    forces->components.removeAt(index);
+            }
+        }
+        forces->requests.clearOwned();
+        forces->requests.lock.unlock();
+        forces->pending.lock.lock();
+        for (const Element00a02680 *added = forces->pending.begin(), *last = forces->pending.end();
+             added != last; ++added)
+            forces->fields.push(*added);
+        forces->pending.clearOwned();
+        forces->pending.lock.unlock();
+        const unsigned fields = forces->fields.size();
+        const unsigned size = forces->components.size();
+        const float step = passed * 30.0f;
+        for (unsigned i = 0; i < fields; ++i) {
+            Element00a02680 &field = forces->fields.at(i);
+            if (field.delay <= 0.0f) {
+                for (unsigned j = 0; j < size; ++j)
+                    applyField(field, forces->components.at(j), step);
+            }
+            field.life -= passed;
+            field.delay -= passed;
+        }
+        for (unsigned i = fields; i > 0; --i) {
+            if (forces->fields.at(i - 1).life <= 0.00001f)
+                forces->fields.removeAt(i - 1);
+        }
+        forces->fields.lock.unlock();
+        forces->components.lock.unlock();
+    }
+
+    Object00b45590 *pushing = physics->held38.get();
+    pushing->pushers.lock.lock();
+    reorderPushers(pushing);
+    pushing->requests.lock.lock();
+    for (const Entry0139b6b0 *request = pushing->requests.begin(), *last = pushing->requests.end();
+         request != last; ++request) {
+        Object016b6c20 *pusher = static_cast<Object016b6c20 *>(request->object.get());
+        if (request->value) {
+            FUN_00b45600(pushing, pusher);
+        } else {
+            const int index = pushing->pushers.indexOf(Ref00503fb0<Object016b9108>(pusher));
+            if (index >= 0)
+                pushing->pushers.removeAt(index);
+        }
+    }
+    pushing->requests.clearOwned();
+    pushing->requests.lock.unlock();
+    movePushers(pushing);
+    pushing->pushers.lock.unlock();
+
+    Object00b46c90 *constraints = physics->held48.get();
+    constraints->components.lock.lock();
+    reorderConstraints(constraints);
+    constraints->requests.lock.lock();
+    for (const Entry0139b6b0 *request = constraints->requests.begin(),
+                             *last = constraints->requests.end();
+         request != last; ++request) {
+        Object016b6dc8 *constraint = static_cast<Object016b6dc8 *>(request->object.get());
+        if (request->value) {
+            updateDepth(constraint);
+            addConstraint(constraints, constraint);
+        } else {
+            for (unsigned i = 0; i < constraints->components.size(); ++i) {
+                if (constraints->components.at(i) == constraint) {
+                    constraints->components.removeAt(i);
+                    break;
+                }
+            }
+        }
+    }
+    constraints->requests.clearOwned();
+    constraints->requests.lock.unlock();
+    const unsigned held = constraints->components.size();
+    const float gone = D_5938c40->unknown19c;
+    for (unsigned i = 0; i < held; ++i)
+        FUN_00b7f890(constraints->components.at(i), gone);
+    constraints->components.lock.unlock();
 }

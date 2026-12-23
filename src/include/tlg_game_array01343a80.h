@@ -194,6 +194,47 @@ class RefArray0134f620 : public Array01343a80<Ref00503fb0<Object016b9108>> /* de
      * 0xa0c3fe to 0xa0c5e4 in FUN_00a092d0, and FUN_00803ed0's) */
     void pushOwned(const Ref00503fb0<Object016b9108> &value); /* derived name */
 
+    /* a reference put at `index`, the ones from there on moved up one: at
+     * the end it is appended, and that by the number of references behind it
+     * (0xb45669: `mov r13d, eax; sub r13d, ebx; jne`), not by comparing the
+     * index as the shared array's insert() does. FUN_00b45600 holds this one
+     * with pushOwned() in it, insertOwned() stands in FUN_00a092d0 with
+     * push() called (0xa1003a to 0xa101d0: the difference tested there after
+     * the caller has compared the index with the count, 0xa0ff05) */
+    void insertAt(unsigned index, const Ref00503fb0<Object016b9108> &value) /* derived name */
+    {
+        const unsigned behind = count - index;
+        if (!behind) {
+            pushOwned(value);
+            return;
+        }
+        const unsigned bytes = behind * unsigned(sizeof(Ref00503fb0<Object016b9108>));
+        ++count;
+        if (count > capacity)
+            grow(count);
+        memmove(&data[index] + 1, &data[index], bytes);
+        new (&data[index]) Ref00503fb0<Object016b9108>(value);
+    }
+
+    /* inline as written: its unit has it in line before the null reference's
+     * path is taken apart (one insertion for both at 0xa10053; at its cost,
+     * 315, a member not marked is called, the threshold being 225) */
+    template <class U>
+    inline void insertOwned(unsigned index, const Ref00503fb0<U> &value) /* derived name */
+    {
+        const unsigned behind = count - index;
+        if (!behind) {
+            push(value);
+            return;
+        }
+        const unsigned bytes = behind * unsigned(sizeof(Ref00503fb0<Object016b9108>));
+        ++count;
+        if (count > capacity)
+            growOwned(count);
+        memmove(&data[index] + 1, &data[index], bytes);
+        new (&data[index]) Ref00503fb0<Object016b9108>(value);
+    }
+
     /* the shared array's indexOf() as the layer's own: FUN_00a092d0 reads
      * the count once for the append and the search, before it knows which a
      * request asks for (0xa09690, 0xa0c3f0), so both reach it from the same

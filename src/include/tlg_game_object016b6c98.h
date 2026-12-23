@@ -42,7 +42,8 @@ class Object016b6c98 : public Object016b6c20 /* derived name */
 };
 
 /* derived name: 0xb78360 (1,466 bytes, not written): slots 9 and 11 run it
- * on the object */
-void FUN_00b78360(Object016b6c98 *self);
+ * on the object; FUN_00a092d0 has the object's node brought up to date when
+ * the answer is not 0 (`call; test eax, eax; je`, 0xa0f6b0) */
+int FUN_00b78360(Object016b6c98 *self);
 
 #endif

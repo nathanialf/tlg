@@ -2,39 +2,22 @@
 #include "tlg_types.h"
 #include "tlg_libc.h"
 #include "tlg_math.h"
+#include "tlg_game_object016b8b70.h"
 #include "tlg_game_object016b9108.h"
 #include "tlg_game_object05945a38.h"
 #include "tlg_game_string01331840.h"
 
-/* derived names: an object handed to FUN_00c99f90 (which enters it in the
- * table at 0x593b140, leaf_00c9aac0.cpp) whose two rectangles at +0xf0 and
- * +0x100 are copied to +0x110 and +0x120, each copy's size (its third and
- * fourth floats) then snapped down to the steps at +0x140 and +0x148 (a step
- * of 1 or less leaves it as copied). FUN_00c99ea0 takes the object as its
- * second argument, FUN_00c9a9d0 as its third; no caller is traced (their
- * addresses are taken), the other arguments are not read. Its layer at
- * +0x40 and the flags at +0x130 (one for each size of the two rectangles)
- * are FUN_00c9a770's. */
-struct Layer00c9a770; /* derived name */
-
-struct Object00c99ea0 : Object016b9108 { /* derived name */
-    u8 unknown28[0x18];
-    Layer00c9a770 *layer; /* +0x40 */
-    u8 unknown48[0xa8];
-    Float4A rectf0;     /* +0xf0 */
-    Float4A rect100;    /* +0x100 */
-    Float4A snappedf0;  /* +0x110 */
-    Float4A snapped100; /* +0x120 */
-    Float4A clears130;  /* +0x130 */
-    float stepf0[2];    /* +0x140 */
-    float step100[2];   /* +0x148 */
-};
-
-void FUN_00c99f90(Object00c99ea0 *object); /* derived name */
+/* derived names: a material definition entered in the table at 0x593b140
+ * (FUN_00c99f90), its two rectangles at +0xf0 and +0x100 copied to +0x110
+ * and +0x120, each copy's size (its third and fourth floats) then snapped
+ * down to the steps at +0x140 and +0x148 (a step of 1 or less leaves it as
+ * copied). FUN_00c99ea0 takes the object as its second argument, FUN_00c9a9d0
+ * as its third; no caller is traced (their addresses are taken), the other
+ * arguments are not read. Its layer at +0x40 and the flags at +0x130 (one for
+ * each size of the two rectangles) are FUN_00c9a770's. */
 
 /* the size of a rectangle snapped down to a step in each axis */
-static inline void snap(Float4A &snapped, const Float4A &rect,
-                        const float step[2]) /* derived name */
+static inline void snap(Float4A &snapped, const Float4A &rect, const float *step) /* derived name */
 {
     snapped = rect;
     const float width = step[0];
@@ -45,19 +28,19 @@ static inline void snap(Float4A &snapped, const Float4A &rect,
         snapped.w = floorf(height * rect.w) / height;
 }
 
-static inline void update(Object00c99ea0 *object) /* derived name */
+static inline void update(Object016b8b70 *object) /* derived name */
 {
     FUN_00c99f90(object);
-    snap(object->snappedf0, object->rectf0, object->stepf0);
-    snap(object->snapped100, object->rect100, object->step100);
+    snap(object->snappedTilePan, object->texTilePan, &object->uvScrollSnap.x);
+    snap(object->snappedDetailTilePan, object->detailTilePan, &object->uvScrollSnap.z);
 }
 
-void FUN_00c99ea0(void *, Object00c99ea0 *object) /* derived name */
+void FUN_00c99ea0(void *, Object016b8b70 *object) /* derived name */
 {
     update(object);
 }
 
-void FUN_00c9a9d0(void *, void *, Object00c99ea0 *object) /* derived name */
+void FUN_00c9a9d0(void *, void *, Object016b8b70 *object) /* derived name */
 {
     update(object);
 }
@@ -81,21 +64,21 @@ struct Layer00c9a770 : Object016b9108 { /* derived name */
 // base; (2) the guard: the base reads +0x130 alone, branches, and reads +0x134 again on its work path
 // (0xc9a7d0), this build reads three flags first; (3) the frame: the zero rectangle at -0x1050 and the
 // text at -0x1038 in the base (0x1038 bytes), the text 8 bytes lower here
-void FUN_00c9a770(void *, Object00c99ea0 *object) /* derived name */
+void FUN_00c9a770(void *, Object016b8b70 *object) /* derived name */
 {
-    const Float4A &clears = object->clears130;
+    const Float4A &clears = object->uvScrollSpeed;
     if (clears.x != 0.0f || clears.y != 0.0f || clears.z != 0.0f || clears.w != 0.0f) {
         const Float4A zero(0.0f, 0.0f, 0.0f, 0.0f);
-        const Float4A &a = object->rectf0;
-        const Float4A &b = object->rect100;
+        const Float4A &a = object->texTilePan;
+        const Float4A &b = object->detailTilePan;
         const Float4A first(a.x, a.y, (clears.x != 0.0f ? zero : a).z,
                             (clears.y != 0.0f ? zero : a).w);
         const Float4A second(b.x, b.y, (clears.z != 0.0f ? zero : b).z,
                              (clears.w != 0.0f ? zero : b).w);
-        object->rectf0 = first;
-        object->rect100 = second;
+        object->texTilePan = first;
+        object->detailTilePan = second;
     }
-    if (Layer00c9a770 *layer = object->layer) {
+    if (Layer00c9a770 *layer = static_cast<Layer00c9a770 *>(object->reference40.get())) {
         const Float4A zero(0.0f, 0.0f, 0.0f, 0.0f);
         const Float4A &rect = layer->rect30;
         layer->rect30 = Float4A(rect.x, rect.y, (layer->clears40[0] != 0.0f ? zero : rect).z,

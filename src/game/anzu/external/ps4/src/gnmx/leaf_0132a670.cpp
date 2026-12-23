@@ -1,4 +1,5 @@
-/* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+/* src/game/anzu/external/ps4/src/gnmx/: a file of the graphics
+ * library (derived file name: the executable names only gfxcontext.cpp of them). */
 #include "tlg_game_commandbuffer.h"
 #include "tlg_game_group0132a670.h"
 #include "tlg_game_member01313f00.h"
@@ -16,20 +17,20 @@
  * retired slots remain gets a new block too. The masks say which slots are
  * set; a slot set or cleared that the bound mask holds marks the stage. */
 
-// NONMATCHING: 192/200 (round 1786S). The slot shift is `xor ecx, 15` where the base has `mov ecx, 15; sub ecx, slot`
-// (InstCombineAddSub.cpp:1578 folds 15 - (x & 7); no form found: the base never shows the fold, see round 1786S's
-// scans) and the entry's order around it; the mask words' two cmovs are in the other order (`cmovb rax` first in the
-// base; declaring `high` first swaps the two shl instead)
+// NONMATCHING: 15/200, 830 of 805 bytes. InstCombine makes 15 - (x & 7) an xor (visitSub, the known
+// bits), which the base does not have; with the subtraction put back by hand the entry's order and the
+// allocation after it are left: the base makes the stage's bit, the slot and its bit, then the stage's
+// table and the group (0x132a699 to 0x132a6cd).
 void FUN_0132a670(Member01313f00 *self, u32 stage, u32 index, const u32 *texture) /* derived name */
 {
     u8 stageBit = 1 << stage;
     self->shadersDirty |= stageBit;
-    u16 slot = index & 7;
-    u16 bit = 1 << (15 - slot);
-    u32 group = index >> 3;
+    const u32 group = index >> 3;
     Stage0132a670 &state = self->stageTables[stage];
     Group0132a670<Resource0132a670> &block = state.resources[group];
-    retireGroup(state.resources, group, bit);
+    const u16 slot = index & 7;
+    const u16 bit = 1 << (15 - slot);
+    retireGroup(block, bit);
     if (texture) {
         if (!block.current)
             block.current = self->allocateResources(stage, group);
@@ -54,17 +55,17 @@ void FUN_0132a670(Member01313f00 *self, u32 stage, u32 index, const u32 *texture
     }
 }
 
-// NONMATCHING: as FUN_0132a670 (the shift's `xor`, the entry's order, the cmovs' order)
+// NONMATCHING: 15/197, 805 of 808 bytes: as FUN_0132a670
 void FUN_0132a9a0(Member01313f00 *self, u32 stage, u32 index, const u32 *buffer) /* derived name */
 {
     u8 stageBit = 1 << stage;
     self->shadersDirty |= stageBit;
-    u16 slot = index & 7;
-    u16 bit = 1 << (15 - slot);
-    u32 group = index >> 3;
+    const u32 group = index >> 3;
     Stage0132a670 &state = self->stageTables[stage];
     Group0132a670<Resource0132a670> &block = state.resources[group];
-    retireGroup(state.resources, group, bit);
+    const u16 slot = index & 7;
+    const u16 bit = 1 << (15 - slot);
+    retireGroup(block, bit);
     if (buffer) {
         if (!block.current)
             block.current = self->allocateResources(stage, group);
@@ -89,17 +90,18 @@ void FUN_0132a9a0(Member01313f00 *self, u32 stage, u32 index, const u32 *buffer)
     }
 }
 
-// NONMATCHING: as FUN_0132a670 (the shift's `xor`), and with it r12/r13 swapped (slot and group)
+// NONMATCHING: 78/218, 861 of 889 bytes: as FUN_0132a670; and the stage's bit is set at 0x132b006 by
+// a load, an or and a store where this has one instruction
 void FUN_0132acd0(Member01313f00 *self, u32 stage, u32 index, const u32 *buffer) /* derived name */
 {
     u8 stageBit = 1 << stage;
     self->shadersDirty |= stageBit;
-    u32 slot = index & 7;
-    u16 bit = 1 << (15 - slot);
-    u32 group = index >> 3;
+    const u32 group = index >> 3;
     Stage0132a670 &state = self->stageTables[stage];
     Group0132a670<Descriptor0132a670> &block = state.constantBuffers[group];
-    retireGroup(state.constantBuffers, group, bit);
+    const u32 slot = index & 7;
+    const u16 bit = 1 << (15 - slot);
+    retireGroup(block, bit);
     if (buffer) {
         if (!block.current)
             block.current = self->allocateConstantBuffers(stage, group);
@@ -120,17 +122,18 @@ void FUN_0132acd0(Member01313f00 *self, u32 stage, u32 index, const u32 *buffer)
     }
 }
 
-// NONMATCHING: the shift's `xor` and the entry's order around it (as FUN_0132a670), and the tail: the base zero-extends
-// the mask again (`movzx eax, ax`) before the mask's or, this build reuses the test's
+// NONMATCHING: 155/164, 689 of 691 bytes: only the entry's 15 - slot, which InstCombine makes an xor
+// (visitSub, the known bits; 0x132b069, 0x132b086): with the subtraction put back in the optimised
+// module by hand every byte is the base's
 void FUN_0132b050(Member01313f00 *self, u32 index, const u32 *view) /* derived name */
 {
     self->shadersDirty |= 1;
-    u32 slot = index & 7;
-    u16 bit = 1 << (15 - slot);
-    u32 group = index >> 3;
+    const u32 group = index >> 3;
     Stage0132a670 &state = self->stageTables[0];
     Group0132a670<Descriptor0132a670> &block = state.unordered[group];
-    retireGroup(state.unordered, group, bit);
+    const u32 slot = index & 7;
+    const u16 bit = 1 << (15 - slot);
+    retireGroup(block, bit);
     if (view) {
         if (!block.current)
             block.current = self->allocateUnordered(group);
@@ -152,16 +155,16 @@ void FUN_0132b050(Member01313f00 *self, u32 index, const u32 *view) /* derived n
     }
 }
 
-// NONMATCHING: as FUN_0132b050
+// NONMATCHING: 153/162, 689 of 691 bytes: as FUN_0132b050, equal likewise with the subtraction
 void FUN_0132b310(Member01313f00 *self, u32 index, const u32 *view) /* derived name */
 {
     self->shadersDirty |= 1;
-    u32 slot = index & 7;
-    u16 bit = 1 << (15 - slot);
-    u32 group = index >> 3;
+    const u32 group = index >> 3;
     Stage0132a670 &state = self->stageTables[0];
     Group0132a670<Descriptor0132a670> &block = state.unordered[group];
-    retireGroup(state.unordered, group, bit);
+    const u32 slot = index & 7;
+    const u16 bit = 1 << (15 - slot);
+    retireGroup(block, bit);
     if (view) {
         if (!block.current)
             block.current = self->allocateUnordered(group);

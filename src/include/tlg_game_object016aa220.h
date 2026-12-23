@@ -49,19 +49,19 @@ class SoldierTargetInfo : public Object016b9108
         return taken87 ? soldierTarget.get() : 0;
     }
 
-    /* FUN_00430580: shown by bit 0 of recognitionFlags when bit 3 of
-     * aiRecognitionFlags is set, otherwise bit 0 with neither bit 8 of it
-     * nor bits 0 and 1 of aiRecognitionFlags; not when its target hides it */
+    /* FUN_00430580, and FUN_00463a90, which keeps the answer as a byte
+     * (0x463bb1 to 0x463c05): not shown when its target hides it, nor, while
+     * bit 3 of aiRecognitionFlags is clear, with bit 8 of recognitionFlags or
+     * bit 0 or 1 of aiRecognitionFlags set; else bit 0 of recognitionFlags */
     bool shown() const /* derived name */
     {
         const SoldierTarget *held = soldierTarget.get();
         if (held->slot5() && held->component.get() &&
             (held->hidden || (held->component.get()->flags5c & 1)))
             return false;
-        if (aiRecognitionFlags & 8)
-            return recognitionFlags & 1;
-        const bool suppressed = (recognitionFlags & 0x100) || (aiRecognitionFlags & 3);
-        return (recognitionFlags & 1) && !suppressed;
+        if (!(aiRecognitionFlags & 8) && ((recognitionFlags & 0x100) || (aiRecognitionFlags & 3)))
+            return false;
+        return recognitionFlags & 1;
     }
 
     /* its own position when bit 7 of recognitionFlags is set, its target's

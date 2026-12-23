@@ -85,6 +85,18 @@ Object016ae890 *FUN_008191e0() /* derived name */
     return objects;
 }
 
+/* derived name: Lua's lua_isstring, an int as Lua has it: whether an argument
+ * holds a string or a number (0x8197ff to 0x819815: `cmp ecx, 2; sbb ecx,
+ * ecx; and ecx, 1`, tested at 0x8198b5) */
+static inline int isString(lua_State *state, int argument)
+{
+    const HksObject *value = state->base + (argument - 1);
+    if (!(value < state->top))
+        return 0;
+    const int type = value->type & 0xf;
+    return type == 3 || type == 4;
+}
+
 /* derived names: the script C function "FindGameObject" ("<object array> =
  * FindGameObject( typeName[, subTypeName] )"): a new table of the objects of
  * the type the first argument names, keyed from 1; with a second argument
@@ -92,7 +104,7 @@ Object016ae890 *FUN_008191e0() /* derived name */
  * the objects whose flag 0x1 at +0x5c is set, and with it or without a true
  * fourth the objects whose int at +0x30 is zero. No result without an
  * argument, the table (left empty) for an unknown type. */
-// NONMATCHING: 1168 bytes against 1120 (330 against 315 instructions, one compile): the build keeps the state in rbx and the canary's address in r12 where the base keeps the state in r13 and sets the 0 result before the count test; the subtype test is a setb where the base makes an int (`sbb ecx, ecx; and ecx, 1`), the fourth argument's truth spilled as a qword where the base spills a dword.
+// NONMATCHING: 1127 bytes against 1120 (324 against 315 instructions): the argument block 0x8197d5 to 0x8198c2 is the base's but for the way with two arguments, which shares the name's test with the way with three here and holds its own in the base (0x81984c); the third argument's test per entry is `jne` here and `je` in the base (0x819952); the objects before their test are spilled where the base has them in r12 (0x8197c0).
 int FUN_008196e0(lua_State *state) /* derived name */
 {
     const int count = argumentCount(state);
@@ -103,11 +115,17 @@ int FUN_008196e0(lua_State *state) /* derived name */
         D_57c9390->objects48->types.find(nameArgument(state, 1));
     if (!objects)
         return 1;
-    const HksObject *second = state->base + 1;
-    const bool bySubType = count >= 2 && second < state->top &&
-                           ((second->type & 0xf) == 3 || (second->type & 0xf) == 4);
-    const bool unflagged = count > 2 && toBoolean(state, 3); /* derived name */
-    const bool all = count >= 4 && toBoolean(state, 4);      /* derived name */
+    bool unflagged = false; /* derived name */
+    bool bySubType = false;
+    bool all = false; /* derived name */
+    if (count >= 2) {
+        const int isText = isString(state, 2); /* derived name */
+        if (count > 2)
+            unflagged = toBoolean(state, 3);
+        bySubType = isText != 0;
+        if (count >= 4)
+            all = toBoolean(state, 4);
+    }
     HksObject *value = state->base + 1;
     Name subType(bySubType ? Name::intern(value < state->top ? FUN_00db6b20(state, value, 0) : 0)
                            : 0);

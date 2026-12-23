@@ -27,6 +27,7 @@
 #include "tlg_game_rigidbodyext.h"
 #include "tlg_game_table00205f60.h"
 #include "tlg_game_object016b9958.h"
+#include "tlg_game_object016bdb18.h"
 #include "tlg_game_objectlist.h"
 #include "tlg_types.h"
 
@@ -180,12 +181,20 @@ class Object016ce130 : public Object01388080 /* derived name */
  * 16-byte aligned (the first value is at +0x20 after the name at +0x10, and
  * a run of them is walked in steps of 0x40). The queue's push of a run copies
  * one float by float (FUN_0136a5a0). Its vtable holds the base's
- * destructors. What the values hold and the constructors are not traced. */
+ * destructors. The command of kind 3: a force field's push on the body of
+ * that name at a point of the world, both (0, 0, 0, 1) when made (0x14e5420,
+ * stored at 0xa0ea51) and set after, as the command of kind 5 below. */
 class Object016cb850 : public Object01388080 /* derived name */
 {
-  private:
-    Float4A unknown20; /* +0x20 */
-    Float4A unknown30; /* +0x30 */
+  public:
+    Object016cb850()
+        : Object01388080(3, sizeof(Object016cb850)), force(0.0f, 0.0f, 0.0f, 1.0f),
+          point(0.0f, 0.0f, 0.0f, 1.0f)
+    {
+    }
+
+    Float4A force; /* +0x20 (derived name) */
+    Float4A point; /* +0x30 (derived name) */
 };
 
 /* derived names: the class whose vtable is at 0x16d0040
@@ -294,7 +303,7 @@ struct CommandQueue05938c40 { /* derived name */
 
     virtual void slot0();                     /* derived name; not traced */
     virtual void slot1();                     /* derived name; not traced */
-    virtual void slot2();                     /* derived name; not traced */
+    virtual int slot2();                      /* derived name; 0 fails the set-up (0xc35b07) */
     virtual void slot3();                     /* derived name; not traced */
     virtual void slot4();                     /* derived name; not traced */
     virtual void slot5();                     /* derived name; not traced */
@@ -660,30 +669,41 @@ struct DefaultTextures05938c40 {                        /* derived name */
     AtomicRef0045c470<Object00d6eeb0> normalTexture;    /* +0x20: "_normal_texture" */
     AtomicRef0045c470<Object00d6eeb0> errorTexture;     /* +0x28: "_error_texture" */
     AtomicRef0045c470<Object00d6eeb0> clutTexture;      /* +0x30: "_default_clut" */
-    AtomicRef0045c470<Object016b9108> black3d;          /* +0x38: "system/textures/black_3d" */
-    AtomicRef0045c470<Object016b9108> whiteCube;        /* +0x40: "../cubes/white_cube_128" */
-    AtomicRef0045c470<Object016b9108> lightProbe;       /* +0x48: "../cubes/default_lightprobe" */
+    AtomicRef0045c470<Object00d6eeb0> black3d;          /* +0x38: "system/textures/black_3d" */
+    AtomicRef0045c470<Object00d6eeb0> whiteCube;        /* +0x40: "../cubes/white_cube_128" */
+    AtomicRef0045c470<Object00d6eeb0> lightProbe;       /* +0x48: "../cubes/default_lightprobe" */
     /* +0x50: the dummy textures of the global illumination, appended by
      * FUN_008a8de0; its lock at +0x64 */
-    Array01343a80<Ref00503fb0<Object016b9108>> dummies; /* derived name */
+    RefArray0134f620<Object00d6eeb0> dummies; /* derived name */
 };
 
 struct Member05938c40_38;
+
+/* derived name: loads a file into an object, or into one made under the name
+ * when none is given, and returns the object: the one type of the three
+ * FUN_00c32940 registers, as FUN_00d44120 calls them (0xd448fe to 0xd4491e:
+ * the object, the name by address, the path's text and its own flags) */
+typedef Object016b9108 *(*Load00d43e50)(Object016b9108 *object, const Name &name, const char *path,
+                                        u32 flags);
 
 /* derived names: a named callback with an int: what loads a kind of file, by
  * its extension (FUN_00c32940 registers three, "json" with 1 the first,
  * 0xc33b1f to 0xc33b6b; FUN_00c83870 FUN_00c86230 under "lua" with 3, at
  * 0xc84586) */
-struct Callback00d43e50 { /* derived name */
-    const char *name;     /* +0x0 */
-    int kind;             /* +0x8 */
-    void *function;       /* +0x10: of a type of its own for each kind */
+struct Callback00d43e50 {  /* derived name */
+    const char *name;      /* +0x0 */
+    int kind;              /* +0x8 */
+    Load00d43e50 function; /* +0x10 */
 };
 
 /* registers a callback unless one of the same name is there
  * (leaf_00d43e50.cpp) */
 void FUN_00d43e50(Member05938c40_38 *self, const char *name, int kind,
-                  void *function); /* derived name */
+                  Load00d43e50 function); /* derived name */
+
+/* derived name: the object of a name loaded by the loader of its file's kind
+ * into `found`; not 0 when it was found or made (2,563 bytes, not written) */
+int FUN_00d44120(Member05938c40_38 *manager, Object016b9108 **found, const Name &name, int mode);
 
 /* derived names: the resource manager the game holds at +0x38 (its mutex is
  * "resmgrMutex", 0xc32c95): the default objects, counted references that
@@ -715,6 +735,23 @@ struct Member05938c40_38 { /* derived name */
         mutex.create("resmgrMutex");
     }
 
+    /* the texture of a name, the white one when there is none (in line at
+     * six places in FUN_00c32940, the first at 0xc34fcd to 0xc35054;
+     * defined there) */
+    Object016b9108 *texture(const Name &name); /* derived name */
+
+    /* derived name: the same answer in one step, as the other parts of the
+     * game ask for it (0xc3589a; 0xc26933, 0xc67a5b, 0xd48547): the name's
+     * own object when this thread may use it, else what the loaders find,
+     * else the white texture (defined in func_00c32940.cpp) */
+    Object016b9108 *object(const Name &name);
+
+    /* the object of a name into `object`: the one that has the name already,
+     * when this thread may use it, else the one loaded for it; false when
+     * there is none (texture's own part: its local's slot is given up before
+     * the white texture is read, so 0xc35561 tests the pointer again) */
+    bool find(const Name &name, Object016b9108 *&object); /* derived name */
+
     /* a request for the resource a name names, the flag set first */
     Request00e96620 *request(const Name &name, RequestDone00e96620 done, void *argument,
                              int unknown, int second) /* derived name */
@@ -736,7 +773,9 @@ struct Member05938c40_38 { /* derived name */
     AtomicRef0045c470<Object016b9108> materialDefinition; /* +0x10: "_default_matdef" */
     AtomicRef0045c470<Object016b9108> extraMaterialData;  /* +0x18: "_default_exmatdata" */
     AtomicRef0045c470<Object016baa48> streamBuffer;       /* +0x20: "_null_streambuf" */
-    void *unknown28; /* +0x28: FUN_00c63220's answer (0xc34d8b); not set by the constructor */
+    /* +0x28: what the manager receives its messages by (0xc34d86, linked under
+     * two names); not set by the constructor */
+    Object016bdb18 *links;                     /* derived name */
     DefaultTextures05938c40 textures;          /* +0x30 */
     Mutex013847e0 mutex;                       /* +0x98: "resmgrMutex" */
     void *unknownb0[3];                        /* +0xb0 */

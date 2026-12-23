@@ -6,8 +6,8 @@
 
 #include "tlg_game_array01343a80.h"
 #include "tlg_game_element00a02680.h"
-#include "tlg_game_object0139b6b0.h"
-#include "tlg_game_object016b9108.h"
+#include "tlg_game_object016b1af0.h"
+#include "tlg_game_requests0139b6b0.h"
 
 /* derived names: the class of the vtable at 0x16b1ac8
  * (config/vtables.derived.base.txt; made by FUN_001bd010): the record
@@ -23,10 +23,10 @@ class Object016b1ac8 : public Counted00c14bc0 /* derived name */
 
     /* +0x10: the components a field acts on (0xa0d619), registered as
      * "ForceFieldProbe" (0xa0321d) */
-    Array01343a80<Ref00503fb0<Object016b9108>> components;
-    Array01343a80<Element00a02680> fields;  /* +0x28: the fields at work (0xa0ce38 on) */
-    Array01343a80<Entry0139b6b0> requests;  /* +0x40: components to add or remove */
-    Array01343a80<Element00a02680> pending; /* +0x58: the fields to add, by FUN_00a02680 */
+    RefArray0134f620<Object016b1af0> components;
+    Array01343a80<Element00a02680> fields;     /* +0x28: the fields at work (0xa0ce38 on) */
+    Requests0139b6b0<Object016b1af0> requests; /* +0x40: components to add or remove */
+    Array01343a80<Element00a02680> pending;    /* +0x58: the fields to add, by FUN_00a02680 */
 };
 
 #endif

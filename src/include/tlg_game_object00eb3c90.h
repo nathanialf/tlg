@@ -24,7 +24,7 @@ class Object00eb3c90 /* derived name */ : public Object016ba8e0
   public:
     Object00eb3c90();
     virtual ~Object00eb3c90();
-    virtual void FUN_00d5fad0();                           /* derived name; slot 2, FUN_00eb45d0 */
+    virtual int FUN_00d5fad0();                            /* derived name; slot 2, FUN_00eb45d0 */
     virtual void FUN_00d5fb70();                           /* derived name; slot 3, FUN_00eb40d0 */
     virtual void FUN_00d61250();                           /* derived name; slot 4, FUN_00ebbba0 */
     virtual void FUN_00d62ae0();                           /* derived name; slot 5, FUN_00ebdda0 */

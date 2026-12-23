@@ -5,7 +5,7 @@
 /* derived names: registers a callback unless one of the same name is
  * there (the names compared with strcmp, the count read once before the
  * search: `mov ebx, [r12+0xd0]` serves the search and the append) */
-void FUN_00d43e50(Member05938c40_38 *self, const char *name, int kind, void *function)
+void FUN_00d43e50(Member05938c40_38 *self, const char *name, int kind, Load00d43e50 function)
 {
     const unsigned count = self->callbacks.size();
     for (unsigned i = 0; i < count; ++i)

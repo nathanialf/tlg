@@ -93,17 +93,6 @@ void FUN_00ed7980(u32 handle, u32 *flags) /* derived name */
  * +0xf0, 0x40 when +0x454 is past +0x450, 0x8, 0x10 and 0x200 for its flags,
  * 0x40000000 for +0xfb, 0x20000000 when it is the block's instance at
  * +0x158), 0 when there is none, -3 when the runtime is not running */
-// NONMATCHING: order only: the build loads D_5a8e008 first in the block that reads +0xfb and the
-// handle, the base after them (105 of 108 instructions equal). Round 555C (the module's machine
-// dumps): the order before allocation is the base's (+0xfb, the lea, the handle, the global) and
-// every register is; the post-RA top-down list scheduler lifts the global's load (a chain of two
-// loads, the greater height) to the block's top, where the base's keeps it third
-// Round 1657E (the same dumps read against the base's eight instructions): the base's order is
-// the three first loads in node order (+0xfb, the handle, the global), then the four one-cycle
-// nodes in node order (lea, add, the two constants), then the dependent load last. That is the
-// list scheduler's order when the global's load TIES with the other two loads, which needs the
-// dependent load (r11d, live out like r9b and r10d) to add nothing to its height. No source
-// order gives it (the pre-scheduling order is already the base's): the post-RA tie class.
 int FUN_00ed8100(u32 handle) /* derived name */
 {
     SndxInstance05a8e008 *instance;

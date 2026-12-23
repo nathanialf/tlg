@@ -45,7 +45,9 @@ class Object016ba8e0 /* derived name */
      * constructors call it (0xeb3ca1) */
     Object016ba8e0();
     virtual ~Object016ba8e0();
-    virtual void FUN_00d5fad0(); /* derived name; slot 2, not traced */
+    /* derived name; slot 2: the mutex "_sound" made (leaf_00d5fad0.cpp); 0
+     * when it fails (0xc35d49) */
+    virtual int FUN_00d5fad0();
     virtual void FUN_00d5fb70(); /* derived name; slot 3, not traced */
     /* slots 4 to 24 (vtable 0x16ba8e0), named by their implementation in this
      * vtable; the six that hold the shared empty function FUN_001af750 (6, 7,

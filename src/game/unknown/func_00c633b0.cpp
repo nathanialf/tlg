@@ -18,7 +18,7 @@
 // field addresses back to a merged route and leaves the block's own). Not compiled: findRoute and addRoute
 // giving `&route->receivers` or null
 int FUN_00c633b0(Dispatcher00c644d0 *links, const Name &first, const Name &second,
-                 AtomicRef0045c470<Object016bdb18> &reference) /* derived name */
+                 const AtomicRef0045c470<Object016bdb18> &reference) /* derived name */
 {
     if (!reference.get())
         return 0;

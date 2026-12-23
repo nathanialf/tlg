@@ -84,10 +84,8 @@ inline bool keepSlots(Group0132a670<T> *groups, u32 group, u16 mask) /* derived 
 
 /* a slot written again after its group's words were handed out: the group
  * is retired to `previous` with its bits and starts a new block */
-template <class T>
-inline void retireGroup(Group0132a670<T> *groups, u32 group, u16 bit) /* derived name */
+template <class T> inline void retireGroup(Group0132a670<T> &block, u16 bit) /* derived name */
 {
-    Group0132a670<T> &block = groups[group];
     if (!block.previous && (block.bits & bit)) {
         block.previousBits = block.bits;
         block.previous = block.current;

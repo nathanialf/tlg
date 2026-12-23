@@ -102,12 +102,15 @@ class Object016b8b70 : public Object016ba268 /* derived name */
     /* +0xf0: copied whole to +0x110 (0xc99eb1); an emitter's is 1 over its
      * keyframes and orientations, then the two (FUN_00e86d70) */
     Float4A texTilePan;
+    Float4A detailTilePan; /* +0x100: copied whole to +0x120 (0xc99f1d) */
+    /* +0x110, +0x120: the two copied, each size snapped down to the steps of
+     * uvScrollSnap (FUN_00c99ea0) */
+    Float4A snappedTilePan;       /* derived name */
+    Float4A snappedDetailTilePan; /* derived name */
+    Float4A uvScrollSpeed;        /* +0x130 */
+    Float4A uvScrollSnap;         /* +0x140: read lane by lane (0xc99ec9 to 0xc99f35) */
 
   private:
-    Float4A detailTilePan; /* +0x100: copied whole to +0x120 (0xc99f1d) */
-    u8 unknown110[0x20];
-    Float4A uvScrollSpeed; /* +0x130 */
-    Float4A uvScrollSnap;  /* +0x140: read lane by lane (0xc99ec9 to 0xc99f35) */
     float detailBumpScale; /* +0x150 */
     int detailUvSelect;    /* +0x154 */
 
@@ -154,8 +157,15 @@ class Object016b8b70 : public Object016ba268 /* derived name */
   private:
     Ref00503fb0<Object016b9108> reference1d8; /* +0x1d8 */
     int unknown1e0;                           /* +0x1e0: zero from the constructor */
-    int connectedToBatch;                     /* +0x1e4 */
+
+  public:
+    int connectedToBatch; /* +0x1e4: 1 in the default one (0xc34aee) */
 };
+
+/* derived name: enters a material definition in the table below (called from
+ * FUN_00c32940 for the default one, 0xc34afc, and by leaf_00c99ea0.cpp; not
+ * written) */
+void FUN_00c99f90(Object016b8b70 *definition);
 
 /* derived names: the table of 0x1000 objects by number at 0x593b140, its
  * count at 0x593b13c and its spin lock at 0x593b138; filled by FUN_00c99f90,

@@ -14,6 +14,7 @@
 #include "tlg_game_object016b1c18.h"
 #include "tlg_game_object016b85e0.h"
 #include "tlg_game_object057d6660.h"
+#include "tlg_game_part016a9a38_388.h"
 #include "tlg_game_rigidbodyext.h"
 #include "tlg_game_segment002a4840.h"
 #include "tlg_game_trophysetting.h"
@@ -113,12 +114,6 @@ struct Part057d4a68_390 { /* derived name */
     u8 unknown3f; /* +0x3f: FUN_00ad2df0 does nothing when it is set */
 };
 
-/* the part at +0x388 of the component (FUN_00ad0280) */
-struct Part057d4a68_388 { /* derived name */
-    u8 unknown0[0x28];
-    float unknown28; /* +0x28: lowered, to 0 at least */
-};
-
 struct Component057d4a68 : Object01343880 /* derived name */
 {
     u8 unknown34[0x1c];
@@ -141,7 +136,7 @@ struct Component057d4a68 : Object01343880 /* derived name */
     u8 unknown36c[0xc];
     Part057d4a68_378 *part378; /* +0x378 */
     u8 unknown380[0x8];
-    Part057d4a68_388 *part388; /* +0x388 */
+    Part016a9a38_388 *part388; /* +0x388 */
     Part057d4a68_390 *part390; /* +0x390 */
     u8 unknown398[0x48];
     int unknown3e0; /* +0x3e0: set to 1 by FUN_00ad1cc0 */
@@ -915,7 +910,7 @@ static inline void changeOthers(Component057d4a68 *component, float change) /* d
     for (int i = 0, count = record->count20; i < count; ++i) {
         Component057d4a68 *other = record->components18[i];
         if (other != component) {
-            Part057d4a68_388 *part = other->part388;
+            Part016a9a38_388 *part = other->part388;
             part->unknown28 = std::max(0.0f, part->unknown28 + change);
         }
     }

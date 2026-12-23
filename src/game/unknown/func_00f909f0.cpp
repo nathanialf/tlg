@@ -188,9 +188,6 @@ void Object016bfe58::slot2()
 /* derived name: the frame the results are placed by: their own (mode 3), or its
  * offset at +0x2d0 placed under a frame chosen by the mode (w 1) and its
  * rotation at +0x2e0 turned by that frame's. Called from 7 sites. */
-// NONMATCHING: 107/109, 538 bytes as the base (round 2176B). The frame chosen by the mode is
-// queryFrame, one body with FUN_00f91500's. Left: `vxorps xmm0` stands before `lea r15, [rbp-0x90]`
-// in the base (0x13da660), after it here.
 void Results013da830::FUN_013da610(Frame016c1128 &out) const
 {
     if (mode == 3) {

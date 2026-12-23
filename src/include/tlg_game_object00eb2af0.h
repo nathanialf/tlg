@@ -106,4 +106,17 @@ class Object016be950 : public Object00eb2af0 /* derived name */
     virtual int isValid(const Argument00eb2af0 *argument) const; /* 0xeb3aa0 */
 };
 
+/* derived names: the class whose vtable is at 0x16be710 (stored by
+ * FUN_00ea8520 only, its case of physics type 1, 0xea87a7: 0x40 bytes,
+ * +0x18 set to 1): the body of an overlap sensor (OverlapSensorExt,
+ * tlg_game_rigidbodyext.h). Its destructor is leaf_013cc9e0.cpp's shared
+ * body; slots 4 and 7 (0xeabda0, 0xeabf40) override the base's. */
+class Object016be710 : public Object00eb2af0 /* derived name */
+{
+  public:
+    virtual ~Object016be710();
+    virtual void slot4(); /* derived name; 0xeabda0 (leaf_00eabda0.cpp) */
+    virtual int slot7(const Argument00eb2af0 *argument); /* derived name; 0xeabf40, not traced */
+};
+
 #endif

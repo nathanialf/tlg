@@ -13,6 +13,7 @@
 #include "tlg_game_object00abf490.h"
 #include "tlg_game_object016aa220.h"
 #include "tlg_game_object016b85e0.h"
+#include "tlg_game_part016a9a38_388.h"
 #include "tlg_game_request00912740.h"
 #include "tlg_game_source00459a00.h"
 #include "tlg_math.h"
@@ -51,12 +52,15 @@ struct State00acd950 { /* derived name */
     bool unknown14;
 };
 
-/* derived names: the record at +0x348: its int at +0x58 (FUN_00ac1020); the
+/* derived names: the record at +0x348: a time at +0x30 (FUN_00abfac0 holds the
+ * state 6 back for half a second after it); its int at +0x58 (FUN_00ac1020); the
  * point it is at (+0xa0), the point an action is requested toward (+0xb0),
  * its state (+0xd0) and the action requested (+0xd4: 1 or 2), as the script
  * function FUN_0046b140 reads and writes them */
 struct Part0043c0c0_348 { /* derived name */
-    u8 unknown0[0x58];
+    u8 unknown0[0x30];
+    float time30; /* +0x30 */
+    u8 unknown34[0x24];
     int unknown58; /* +0x58 */
     u8 unknown5c[0x44];
     Float4A at;     /* +0xa0 (aligned with the next: vmovaps at 0x46b375) */
@@ -71,7 +75,9 @@ struct Part0043c0c0_348 { /* derived name */
 struct State004590c0 { /* derived name */
     u8 unknown0[0x2f];
     bool enabled; /* +0x2f */
-    u8 unknown30[0x8];
+    u8 unknown30[0x5];
+    bool unknown35; /* +0x35: FUN_00abfac0 leaves the state 1 alone while it is set */
+    u8 unknown36[0x2];
     /* +0x38, +0x39: either set, FUN_00abf840 weighs the distance and the pad */
     bool unknown38;
     bool unknown39;
@@ -129,7 +135,9 @@ struct Handle00acd950 {       /* derived name */
     Component0043c0c0 *owner; /* +0x0 */
     u8 unknown8[0x18];
     void *unknown20; /* +0x20 */
-    u8 unknown28[0x50];
+    u8 unknown28[0x10];
+    State00abf750 *unknown38; /* +0x38: the mode of kind 6 */
+    u8 unknown40[0x38];
     State00abf750 *mode; /* +0x78 */
 };
 
@@ -164,13 +172,16 @@ struct Component0043c0c0 : Object01343880 { /* derived name */
      * 0x494977's registration) */
     TargetInfo0043c0c0 *targetInfo;
     u8 unknown358[0x8];
-    void *unknown360; /* +0x360: FUN_00ac7c90 sends nothing while there is one */
-    u8 unknown368[0x8];
+    /* +0x360: FUN_00ac7c90 sends nothing while there is one; FUN_00abfac0
+     * reads its parent */
+    Object016b85e0 *unknown360;
+    int unknown368; /* +0x368: 8, 9 and 10 the weapons (leaf_00ad11a0.cpp), -1 none */
+    u8 unknown36c[0x4];
     Handle00acd950 *modes;     /* +0x370 */
     List00abc5b0 *list;        /* +0x378 */
     State00acd950 *unknown380; /* +0x380 */
-    u8 unknown388[0x8];
-    State004590c0 *state390; /* +0x390 */
+    Part016a9a38_388 *part388; /* +0x388 */
+    State004590c0 *state390;   /* +0x390 */
     u8 unknown398[0x68];
     Array05943280<u32> codes; /* +0x400 */
     u8 unknown418[0x18];
@@ -192,7 +203,9 @@ struct Component0043c0c0 : Object01343880 { /* derived name */
     float time520; /* +0x520: a time (FUN_00ac1020 notes it and compares with it) */
     u8 unknown524[0x18];
     int unknown53c; /* +0x53c */
-    u8 unknown540[0x470];
+    u8 unknown540[0x6c];
+    float unknown5ac; /* +0x5ac: above 0, FUN_00abfac0 takes the long limit */
+    u8 unknown5b0[0x400];
     Array05943280<Float4A> history; /* +0x9b0: 16-byte points, the last one read */
     u8 unknown9c8[0x14];
     bool unknown9dc; /* +0x9dc (FUN_00abf840) */
@@ -200,6 +213,9 @@ struct Component0043c0c0 : Object01343880 { /* derived name */
 
 static_assert(offsetof(Part0043c0c0_348, at) == 0xa0 && offsetof(Part0043c0c0_348, action) == 0xd4,
               "Part0043c0c0_348");
+static_assert(offsetof(State004590c0, unknown35) == 0x35 &&
+                  offsetof(State004590c0, unknown38) == 0x38,
+              "State004590c0");
 
 static_assert(offsetof(Component0043c0c0, pos) == 0x50 &&
                   offsetof(Component0043c0c0, skeleton) == 0xc0 &&
@@ -210,6 +226,9 @@ static_assert(offsetof(Component0043c0c0, pos) == 0x50 &&
                   offsetof(Component0043c0c0, modes) == 0x370 &&
                   offsetof(Component0043c0c0, codes) == 0x400 &&
                   offsetof(Component0043c0c0, source) == 0x430 &&
+                  offsetof(Component0043c0c0, unknown368) == 0x368 &&
+                  offsetof(Component0043c0c0, part388) == 0x388 &&
+                  offsetof(Component0043c0c0, unknown5ac) == 0x5ac &&
                   offsetof(Component0043c0c0, unknown468) == 0x468 &&
                   offsetof(Component0043c0c0, unknown47c) == 0x47c &&
                   offsetof(Component0043c0c0, unknown487) == 0x487 &&

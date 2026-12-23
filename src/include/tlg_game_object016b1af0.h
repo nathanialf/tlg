@@ -5,24 +5,25 @@
 
 #include "tlg_game_node.h"
 #include "tlg_game_object01343880.h"
+#include "tlg_math.h"
 
 /* derived names: the class whose vtable is at 0x16b1af0
  * (config/vtables.derived.base.txt, stored by FUN_00a02870 FUN_00a033c0
  * FUN_00a034e0), derived from Object01343880: slots 5, 7 and 8 override
  * the base's (FUN_00a035f0, FUN_00a03660, FUN_00a03680; declared, their
  * bodies are not members yet). 0x60 bytes (`mov edi,
- * 0x60` before operator new in the creator). Its own fields are traced
- * where its creator FUN_00a02870 sets them and its destructor FUN_00a033c0
- * tears them down. */
+ * 0x60` before operator new in the creator): the type FUN_00a029f0 registers
+ * as "ForceFieldProbe" (parent EntityExt; regs.txt), the fields it
+ * registers under their names. FUN_00a092d0 reads them (0xa0e3d7 to
+ * 0xa0eac8). */
 class Object016b1af0 : public Object01343880 /* derived name */
 {
   public:
     /* inlined in the creator: the base built from the name, the vptr, 0 and 1.0 from
-     * +0x34 in one `movabs`, two pointers cleared in one 16-byte store at
-     * +0x40 (two pointers of one type, another than the reference's), `mov
-     * qword [r15+0x50], 0` */
+     * +0x34 in one `movabs`, the offset's four lanes cleared in one 16-byte
+     * store at +0x40, `mov qword [r15+0x50], 0` */
     Object016b1af0(const Name &name)
-        : Object01343880(name), unknown34(0.0f), unknown38(1.0f), unknown40(0), unknown48(0)
+        : Object01343880(name), flags(0), forceScale(1.0f), forceOffset(0.0f, 0.0f, 0.0f, 0.0f)
     {
     }
 
@@ -37,13 +38,12 @@ class Object016b1af0 : public Object01343880 /* derived name */
      * carries the base's name); not traced */
     virtual void slot8();
 
-  private:
-    float unknown34; /* +0x34: zero from the constructor; not traced */
-    float unknown38; /* +0x38: 1.0 from the constructor; not traced */
-    void *unknown40; /* +0x40: null from the constructor; not traced */
-    void *unknown48; /* +0x48: null from the constructor; not traced */
-    /* +0x50: a counted reference, empty from the constructor, released by
-     * the destructor */
+    int flags;          /* +0x34: "flags": with bit 0 no field acts on it (0xa0e3db) */
+    float forceScale;   /* +0x38: "forceScale" */
+    u8 unknown3c[0x4];  /* +0x3c: not stored by the constructor */
+    Float4 forceOffset; /* +0x40: "forceOffset", in the node's space (0xa0eabc) */
+    /* +0x50: the node's body (FUN_009f5540 keeps it, 0xa0e3f1), empty from
+     * the constructor, released by the destructor */
     Ref00503fb0<Object016b9108> held50;
     u8 unknown58[0x8];
 };

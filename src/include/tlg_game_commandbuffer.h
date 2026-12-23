@@ -188,7 +188,7 @@ struct CommandBuffer01496a80 /* derived name */
      * word count at bits 16 to 29) of `dwords` words tagged with a byte offset
      * in the constant engine's 48 KiB, its words returned; null when they
      * would not fit there or there is no room for the packet */
-    u32 *allocateConstants(u16 offset, u32 dwords)
+    inline u32 *allocateConstants(u32 offset, u32 dwords)
     {
         if (offset >= 0xc000 || offset + dwords * sizeof(u32) > 0xc000)
             return 0;

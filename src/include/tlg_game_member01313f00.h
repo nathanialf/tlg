@@ -314,26 +314,26 @@ struct Member01313f00 {
     }
 
     /* a group of eight resource slots: 64 words */
-    Resource0132a670 *allocateResources(u32 stage, u32 group)
+    inline Resource0132a670 *allocateResources(u32 stage, u32 group)
     {
-        return reinterpret_cast<Resource0132a670 *>(
-            constants->allocateConstants((stage * kStageWords0132a670 + group * 64) * 4, 64));
+        const u16 offset = (stage * kStageWords0132a670 + group * 64) * 4;
+        return reinterpret_cast<Resource0132a670 *>(constants->allocateConstants(offset, 64));
     }
 
     /* a group of eight constant buffer slots, four in the third: 32 or 16
      * words */
-    Descriptor0132a670 *allocateConstantBuffers(u32 stage, u32 group)
+    inline Descriptor0132a670 *allocateConstantBuffers(u32 stage, u32 group)
     {
         u32 words = group == 2 ? 16 : 32;
-        return reinterpret_cast<Descriptor0132a670 *>(constants->allocateConstants(
-            (stage * kStageWords0132a670 + 0x540 + group * 32) * 4, words));
+        const u16 offset = (stage * kStageWords0132a670 + 0x540 + group * 32) * 4;
+        return reinterpret_cast<Descriptor0132a670 *>(constants->allocateConstants(offset, words));
     }
 
     /* a group of eight sampler slots: 32 words */
-    Descriptor0132a670 *allocateSamplers(u32 stage, u32 group)
+    inline Descriptor0132a670 *allocateSamplers(u32 stage, u32 group)
     {
-        return reinterpret_cast<Descriptor0132a670 *>(constants->allocateConstants(
-            (stage * kStageWords0132a670 + 0x480 + group * 32) * 4, 32));
+        const u16 offset = (stage * kStageWords0132a670 + 0x480 + group * 32) * 4;
+        return reinterpret_cast<Descriptor0132a670 *>(constants->allocateConstants(offset, 32));
     }
 
     /* a sampler set in a stage's slot: its four words (the sampler state's
@@ -349,7 +349,7 @@ struct Member01313f00 {
         u32 group = index >> 3;
         Stage0132a670 &state = stageTables[stage];
         Group0132a670<Descriptor0132a670> &block = state.samplers[group];
-        retireGroup(state.samplers, group, bit);
+        retireGroup(block, bit);
         if (!block.current)
             block.current = allocateSamplers(stage, group);
         block.current[slot] = *reinterpret_cast<const Descriptor0132a670 *>(sampler);
@@ -362,10 +362,10 @@ struct Member01313f00 {
     }
 
     /* a group of eight unordered slots of the first stage, two descriptors each */
-    Descriptor0132a670 *allocateUnordered(u32 group)
+    inline Descriptor0132a670 *allocateUnordered(u32 group)
     {
-        return reinterpret_cast<Descriptor0132a670 *>(
-            constants->allocateConstants((0x400 + group * 64) * 4, 64));
+        const u16 offset = (0x400 + group * 64) * 4;
+        return reinterpret_cast<Descriptor0132a670 *>(constants->allocateConstants(offset, 64));
     }
 };
 

@@ -52,10 +52,6 @@ static const u32 kNoHandle = 0xffffffff; /* derived name */
 /* derived name: a variable of a resource written in a scope: the
  * resource's own item of the id, or else the first resource's that has it
  * (line 543 reports that none has); -7 without a resource */
-// NONMATCHING: 146/150, same size: one place, the value's reload before the
-// first FUN_00f0ab60 call (`vmovss xmm0, [rbp - 0x4c]`) is the last of the
-// call's four argument moves in the base and the first in the build (a spill
-// reload's place; not chased). FUN_00f0a510, the same body with no float, is equal.
 int FUN_00f0a310(Scope00f0ab60 *scope, Object00efb0a0 *object, u32 id, const char *text,
                  float value) /* derived name */
 {

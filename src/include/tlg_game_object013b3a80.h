@@ -34,7 +34,10 @@
  * module is the one at +0x88 when it is set, else the one at +0x8c
  * (0xcff5d1). */
 struct State003e4440 : public Object016b9108 { /* derived name */
-    u8 unknown24[0x48];
+    u8 unknown24[0x1c];
+    int width;  /* +0x40: the main viewport's (0xc35994); derived name */
+    int height; /* +0x44; derived name */
+    u8 unknown48[0x24];
     u8 flags6c; /* +0x6c */
     u8 unknown6d[0x1b];
     Name moduleName;        /* +0x88 */
@@ -109,6 +112,16 @@ struct TitleId05938c40 {
     TitleId05938c40(); /* in line in FUN_00c32940 */
 
     char text[16];
+};
+
+/* derived names: the object at the game's +0x110, as far as FUN_00c32940
+ * calls it: two steps of the set-up, each 0 when it fails (0xc35cf1 and
+ * 0xc362da); its maker is not traced */
+class Object05938c40_110 : public Object016b9108 /* derived name */
+{
+  public:
+    virtual int slot5(); /* derived name; not traced */
+    virtual int slot6(); /* derived name; not traced */
 };
 
 class Object00c324b0 /* derived name */
@@ -200,9 +213,9 @@ class Object00c324b0 /* derived name */
     Table00ca41c0 *objects;     /* +0xf8: the counted objects by name (derived name) */
     /* +0x100: the sound manager, with the lists of four classes of objects,
      * each object added by its constructor (tlg_game_object013b9d70.h) */
-    Object016ba8e0 *sound;                        /* derived name */
-    AtomicRef0045c470<World05938c40> world;       /* +0x108 */
-    AtomicRef0045c470<Object016b9108> unknown110; /* +0x110: not traced */
+    Object016ba8e0 *sound;                            /* derived name */
+    AtomicRef0045c470<World05938c40> world;           /* +0x108 */
+    AtomicRef0045c470<Object05938c40_110> unknown110; /* +0x110 */
     /* +0x118: the last eight objects FUN_00c36880 made (the destructor drops
      * them from the last, 0xc326a0) and the place of the next one, raised
      * without a bound (`lea ecx, [rax+1]` at 0xc36999) */

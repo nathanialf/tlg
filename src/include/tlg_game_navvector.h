@@ -70,7 +70,8 @@ inline float navDotAcross(const float *first, const float *second) /* derived na
 inline bool navSamePoint(const float *first, const float *second) /* derived name */
 {
     static const float D_581fdf8 = navSquared(1.0f / 16384.0f);
-    return navSquaredDistance(first, second) < D_581fdf8;
+    const float distance = navSquaredDistance(first, second);
+    return distance < D_581fdf8;
 }
 
 #endif

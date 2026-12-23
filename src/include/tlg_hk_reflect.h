@@ -12736,6 +12736,13 @@ struct hknpWorld {
      * 0x16f083 and the game): those beyond the low four, when any is set,
      * then as 0x601e0 does. derived name. */
     void FUN_00060310(hknpBodyId bodyId, u32 flags, int rebuildMode);
+    /* A body's motion type set (0x5c470; the overlap sensor's body,
+     * 0xeabed8): nothing when the body already has it (the body's flags
+     * at +0x40 of its 0x90-byte entry give 0 for a static body, else 2
+     * less bit 2), else the body moved between the static and the moving
+     * kinds. The third argument is kept on the stack, not traced. derived
+     * names. */
+    void FUN_0005c470(int bodyId, int motionType, int mode);
     /* The same for a body's materialId (0x5fc00). derived name. */
     void FUN_0005fc00(int bodyId, hknpMaterialId materialId, int rebuildMode);
     /* A body's motion properties id recorded in the body manager's entry

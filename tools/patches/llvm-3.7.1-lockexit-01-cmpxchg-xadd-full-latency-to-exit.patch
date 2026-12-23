@@ -1,0 +1,63 @@
+llvm-3.7.1 local rule: after register allocation a compare-exchange or an
+32-bit exchange-and-add is a predecessor of the region's exit at its full latency where
+the region does not end at a jump or call
+(no upstream state)
+
+This patch CHANGES THE POST-RA SCHEDULING DAG ONLY. In 3.7.1
+(lib/CodeGen/ScheduleDAGInstrs.cpp) a region that falls through or ends at a
+conditional jump takes the successors' live-ins as uses of its exit
+(addSchedBarrierDeps), so what defines them has an edge to the exit of its full
+latency. A locked instruction defines none: with no successor it gets
+buildSchedGraph's live-out edge of its latency less one, with a reader of its
+value no edge. Here an LCMPXCHG and an LXADD32 get the full edge there too.
+Unchanged: a region that ends at a jmp, a call or a return, LOCK_INC and
+LOCK_DEC, an LXADD of another width (at 0xd66f45, in the row FUN_00d66e30, a `lea`
+that is the exit's only predecessor stands first above a 16-bit one), every
+other instruction.
+
+Two effects, both the base's. (1) FUN_002150c0 0x21536d: the exchange's
+constants reach the height of a load for the next block (5), and the node number
+puts the load last. (2) FUN_008465b0 0x846a61 (D111's open load), FUN_00ab2190
+0xab2669: at equal heights the load of the stack guard's address was the exit's
+only unscheduled predecessor (LatencyPriorityQueue's second key) and went first;
+with the xadd a second one, the node number decides.
+
+Census of the base (x1984/gotcen.py): the stack guard's load beside a lock's
+free constant stands after it at 182 of 182 pairs; without a lock the row
+FUN_0033b550 has it above a frame load, as 3.7.1 does.
+
+--- a/lib/CodeGen/ScheduleDAGInstrs.cpp
++++ b/lib/CodeGen/ScheduleDAGInstrs.cpp
+@@ -595,6 +595,14 @@
+   return true;
+ }
+ 
++// An x86 LCMPXCHG or LXADD.
++static bool isExchangeOrXadd(const MachineInstr *MI) {
++  const TargetInstrInfo *TII =
++      MI->getParent()->getParent()->getSubtarget().getInstrInfo();
++  StringRef N = TII->getName(MI->getOpcode());
++  return N.startswith("LCMPXCHG") || N == "LXADD32";
++}
++
+ // This MI might have either incomplete info, or known to be unsafe
+ // to deal with (i.e. volatile object).
+ static inline bool isUnsafeMemoryObject(MachineInstr *MI,
+@@ -978,6 +986,17 @@
+         && (HasVRegDef || MI->mayLoad())) {
+       SDep Dep(SU, SDep::Artificial);
+       Dep.setLatency(SU->Latency - 1);
++      ExitSU.addPred(Dep);
++    }
++
++    // After register allocation a compare-exchange or an exchange-and-add is a
++    // predecessor of an exit that uses the successors' live-ins, at its full
++    // latency.
++    const MachineInstr *ExitMI = ExitSU.getInstr();
++    if (IsPostRA && !(ExitMI && (ExitMI->isCall() || ExitMI->isBarrier())) &&
++        isExchangeOrXadd(MI)) {
++      SDep Dep(SU, SDep::Artificial);
++      Dep.setLatency(SU->Latency);
+       ExitSU.addPred(Dep);
+     }
+ 

@@ -16,7 +16,10 @@
 struct InstanceLink05a8e008; /* derived name; below */
 
 struct SndxInstance05a8e008 { /* derived name */
-    u32 handle;               /* +0x0: the handle it is found by */
+    /* +0x0: the handle it is found by. volatile: the lookup walks the table
+     * while the runtime's other threads take and free its places (0xed8979:
+     * `mov eax, [r8]; cmp eax, r9d`, never folded into the compare) */
+    volatile u32 handle;
     u8 unknown4[0x8];
     /* +0xc: its users, the top bit set when it is let go (FUN_00ed88e0 takes
      * a place while the count is not negative; sndxInstanceRelease gives it

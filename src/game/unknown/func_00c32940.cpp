@@ -6,19 +6,28 @@
 #include "tlg_game_emitters05938c40.h"
 #include "tlg_game_gui00c67ff0.h"
 #include "tlg_game_links00c63970.h"
+#include "tlg_game_loaders00d44e50.h"
 #include "tlg_game_module00cb57e0.h"
 #include "tlg_game_object00d317f0.h"
+#include "tlg_game_object00d6eeb0.h"
 #include "tlg_game_object016b86e0.h"
 #include "tlg_game_object013b3a80.h"
+#include "tlg_game_object013b9d70.h"
 #include "tlg_game_object016b7c28.h"
+#include "tlg_game_object016b8a10.h"
+#include "tlg_game_object016b8b70.h"
 #include "tlg_game_object016b8560.h"
 #include "tlg_game_object016b9a08.h"
 #include "tlg_game_object016ba058.h"
+#include "tlg_game_object016baa48.h"
 #include "tlg_game_object016bae90.h"
+#include "tlg_game_object013bb780.h"
 #include "tlg_game_table00ca41c0.h"
+#include "tlg_game_text0136fd80.h"
 #include "tlg_game_trophies00cb5f90.h"
+#include "tlg_game_value00c36880.h"
 
-/* the six names of the function's static list, the base's own strings */
+/* the six names of the resource manager's static list, the base's own strings */
 extern const char D_15b6d8e[16];
 extern const char D_15b6d9e[15];
 extern const char D_15b6dad[15];
@@ -28,6 +37,24 @@ extern const char D_15b6ddd[15];
 
 extern Command05938c40 D_17ac7d0; /* derived name: the command "module" */
 extern Command05938c40 D_17ac7f0; /* derived name: the command "particle" */
+extern Command05938c40 D_17ac838; /* derived name: the resource manager's seven commands */
+
+extern Type00503fb0 *D_593aa98; /* derived name: Material's type (leaf_00e10cd0.cpp) */
+extern Type00503fb0 *D_593ab28; /* derived name: MaterialDefinition's type */
+extern Type00503fb0 *D_593a048; /* derived name: ExtraMaterialData's type */
+
+extern Name D_59396e0; /* derived name: the two names the manager's messages come under */
+extern Name D_59396e4; /* derived name */
+
+extern "C" int sprintf_s(char *s, size_t n, const char *format,
+                         ...); /* NID verified as "sprintf_s" */
+
+/* derived names: a texture made one level of 8 by 8 pixels of a colour
+ * (leaf_00d6f8a0.cpp), and one made of the words of an image
+ * (leaf_00d6fa40.cpp) */
+int FUN_00d6f8a0(Object00d6eeb0 *self, u32 colour, int format);
+int FUN_00d6fc00(Object00d6eeb0 *self, int flags, unsigned width, unsigned height, unsigned count,
+                 int format, const void *pixels);
 
 extern Object016b8560 *D_5938c30; /* derived name: the electricity effect's settings in use */
 
@@ -35,6 +62,16 @@ Object016b9108 *FUN_00cffee0(); /* derived name: the task manager made (leaf_00c
 
 void FUN_00c521e0(Commands05938c40 *commands, const char *name,
                   Command05938c40 *command); /* derived name; not traced */
+
+/* derived names, not written: the set-ups of a printer, of a gui, of the
+ * world and of the emitters; the last two answer 0 when they fail */
+void FUN_00c26120(Object059386f8 *printer);
+void FUN_00c67530(Gui00c67ff0 *gui);
+int FUN_00d8ba30(World05938c40 *world);
+int FUN_00cc5b30(Emitters05938c40 *emitters);
+int FUN_00ca7750(Table00ca41c0 *objects); /* leaf_00ca7750.cpp */
+
+void FUN_00e95140(void *loader); /* derived name: the body of the loader's threads */
 
 /* derived name: a command added to the game's commands unless one of its
  * name is there (as func_00cbb000.cpp's; in line at nine places here, the
@@ -75,11 +112,149 @@ inline TitleId05938c40::TitleId05938c40() : text()
     snprintf(text, 12, "%s_00", D_5938c40->unknownf70->string10);
 }
 
+/* in line where texture() is */
+inline bool Member05938c40_38::find(const Name &name, Object016b9108 *&object)
+{
+    Object016b9108 *named = static_cast<Object016b9108 *>(D_17ac870[name.index].record18);
+    Object016b9108 *found;
+    if (named && ((named->flags16 & 4) || threadMayUse())) {
+        found = named;
+    } else {
+        found = 0;
+        if (!FUN_00d44120(this, &found, name, 0) || !found)
+            return false;
+    }
+    object = found;
+    return true;
+}
+
+/* in line at every place that asks (0xc34fcd, 0xc35165, 0xc352f5, 0xc354c9,
+ * 0xc356d9) */
+inline Object016b9108 *Member05938c40_38::texture(const Name &name)
+{
+    Object016b9108 *object;
+    if (find(name, object))
+        return object;
+    return textures.whiteTexture.get();
+}
+
+/* in line where the viewport's background is asked for (0xc358d5 to 0xc3594a) */
+inline Object016b9108 *Member05938c40_38::object(const Name &name)
+{
+    Object016b9108 *found;
+    Object016b9108 *named = static_cast<Object016b9108 *>(D_17ac870[name.index].record18);
+    if (named && ((named->flags16 & 4) || threadMayUse())) {
+        found = named;
+        return found;
+    }
+    found = 0;
+    if (FUN_00d44120(this, &found, name, 0) && found)
+        return found;
+    return textures.whiteTexture.get();
+}
+
+/* in line at the one place that calls it (0xc35bb6 to 0xc35cc4): the second
+ * thread only when the first was made; 0 when one was not, the answer unread */
+inline int Loader013b7c50::start()
+{
+    started = 0;
+    event.create();
+    semaphores[0].create();
+    semaphores[1].create();
+    for (int i = 0; i < 2; ++i) {
+        Text0136fd80 name;
+        name.format("ResLoader%d", i);
+        threads[i] = D_5989c08->createThread(0x100000, FUN_00e95140, this, 478 + i, name.text);
+        if (!threads[i])
+            return 0;
+    }
+    return 1;
+}
+
+/* derived name: the resource manager's default objects made, the textures
+ * under the names of the list; 0 when the links' object could not be made
+ * (0xc34d84), as the other set-ups' answers; in line at the one place that
+ * calls it (its answer tested at 0xc35889) */
+static inline int makeDefaults(Member05938c40_38 *manager, const Name (&names)[6])
+{
+    Object00d6eeb0 *normal = static_cast<Object00d6eeb0 *>(D_5945a38->object(names[0], D_5989e80));
+    FUN_00d6f8a0(normal, 0x7f000000, 0x1f);
+    Object00d6eeb0 *white = static_cast<Object00d6eeb0 *>(D_5945a38->object(names[1], D_5989e80));
+    FUN_00d6f8a0(white, 0xffffffff, 0x57);
+    Object00d6eeb0 *black = static_cast<Object00d6eeb0 *>(D_5945a38->object(names[2], D_5989e80));
+    FUN_00d6f8a0(black, 0xff000000, 0x57);
+    Object00d6eeb0 *gray = static_cast<Object00d6eeb0 *>(D_5945a38->object(names[3], D_5989e80));
+    FUN_00d6f8a0(gray, 0xff808080, 0x57);
+    Object00d6eeb0 *nonmetal =
+        static_cast<Object00d6eeb0 *>(D_5945a38->object(names[4], D_5989e80));
+    FUN_00d6f8a0(nonmetal, 0xff0b0b0b, 0x57);
+    Object00d6eeb0 *error = static_cast<Object00d6eeb0 *>(D_5945a38->object(names[5], D_5989e80));
+    FUN_00d6f8a0(error, 0xff8080ff, 0x57);
+    manager->textures.normalTexture.set(normal);
+    manager->textures.whiteTexture.set(white);
+    manager->textures.blackTexture.set(black);
+    manager->textures.grayTexture.set(gray);
+    manager->textures.nonmetalSpecular.set(nonmetal);
+    manager->textures.errorTexture.set(error);
+
+    /* the colour table that changes nothing: 64 levels of each colour, red
+     * the first */
+    Object00d6eeb0 *clut =
+        static_cast<Object00d6eeb0 *>(D_5945a38->object(Name("_default_clut"), D_5989e80));
+    const unsigned levels = 64;
+    u32 *pixels = static_cast<u32 *>(allocateBlock(levels * levels * levels * sizeof(u32), 32));
+    u32 *pixel = pixels;
+    for (unsigned red = 0; red < levels; ++red)
+        for (unsigned green = 0; green < levels; ++green)
+            for (unsigned blue = 0; blue < levels; ++blue)
+                *pixel++ = 0xff000000 | blue * 255 / (levels - 1) << 16 |
+                           green * 255 / (levels - 1) << 8 | red * 255 / (levels - 1);
+    FUN_00d6fc00(clut, 0, levels, levels, levels, 0x57, pixels);
+    releaseBlock(pixels);
+    manager->textures.clutTexture.set(clut);
+
+    manager->material.set(D_5945a38->object(Name("_default_material"), D_593aa98));
+    manager->colorMaterial.set(D_5945a38->object(Name("_color_material"), D_593aa98));
+    static_cast<Object016b8a10 *>(manager->colorMaterial.get())->flags78 = 0;
+    manager->materialDefinition.set(D_5945a38->object(Name("_default_matdef"), D_593ab28));
+    static_cast<Object016b8b70 *>(manager->materialDefinition.get())->connectedToBatch = 1;
+    FUN_00c99f90(static_cast<Object016b8b70 *>(manager->materialDefinition.get()));
+    manager->extraMaterialData.set(D_5945a38->object(Name("_default_exmatdata"), D_593a048));
+    manager->streamBuffer.set(
+        static_cast<Object016baa48 *>(D_5945a38->object(Name("_null_streambuf"), D_5949608)));
+
+    manager->links = FUN_00c63220(0x40);
+    if (!manager->links)
+        return 0;
+    FUN_00c633b0(D_5938c40->links, D_59396e0, Name(),
+                 AtomicRef0045c470<Object016bdb18>(manager->links));
+    FUN_00c633b0(D_5938c40->links, D_59396e4, Name(),
+                 AtomicRef0045c470<Object016bdb18>(manager->links));
+
+    manager->textures.black3d.set(manager->texture(Name("system/textures/black_3d")));
+    manager->textures.whiteCube.set(manager->texture(Name("system/textures/cubes/white_cube_128")));
+    manager->textures.lightProbe.set(
+        manager->texture(Name("system/textures/cubes/default_lightprobe")));
+    for (int i = 0; i < 7; ++i) {
+        char path[0x400];
+        sprintf_s(path, sizeof(path), "system/textures/gi_dummy/sh_dummy_%02d", i);
+        manager->textures.dummies.push(
+            Ref00503fb0<Object016b9108>(manager->texture(Name(Name::intern(path)))));
+    }
+    for (int i = 0; i < 3; ++i) {
+        char path[0x400];
+        sprintf_s(path, sizeof(path), "system/textures/gi_dummy/index_dummy_%d", i);
+        manager->textures.dummies.push(
+            Ref00503fb0<Object016b9108>(manager->texture(Name(Name::intern(path)))));
+    }
+    return 1;
+}
+
 /* FUN_00c32940, slot 17 of the base's vtable (0x16c8128): the game's set-up
  * (0x3f3a bytes): its parts made one after another under the third heap,
  * then each set up; 0 at the first failure. The derived class's own slot 17
  * (FUN_00cff180) calls it and tests its answer at 0xcff6dd. */
-// NONMATCHING: only the first parts are written (0xc32940 to 0xc33afc)
+// NONMATCHING: only the first parts are written (0xc32940 to 0xc35f9d)
 int Object00c324b0::slot17()
 {
     ThreadHeapScope05943280 scope(D_5943280[2].get());
@@ -112,11 +287,60 @@ int Object00c324b0::slot17()
     addReference(D_5938c30);
     if (!tasks->slot5(0x1000))
         return 0;
-    /* the resource manager's six textures by name (0xc33d91; guard
-     * 0x5948a20); the list's compiler-written destructor is FUN_00d459f0
-     * (registered at 0xc33eb9), which releases the names from the last to
-     * the first */
+    /* the resource manager set up, read once (0xc33b1b): the loaders and the
+     * commands registered */
+    Member05938c40_38 *resources = unknown38;
+    FUN_00d43e50(resources, "json", 1, FUN_00d44e50);
+    FUN_00d43e50(resources, "bod", 4, FUN_00d45610);
+    FUN_00d43e50(resources, "gnf", 2, FUN_00d457d0);
+    addCommand("load", &D_17ac838);
+    addCommand("loadres", &D_17ac838);
+    addCommand("save", &D_17ac838);
+    addCommand("saveres", &D_17ac838);
+    addCommand("saveresforce", &D_17ac838);
+    addCommand("resmgr", &D_17ac838);
+    addCommand("async", &D_17ac838);
+    /* its six default textures by name (0xc33d91; guard 0x5948a20); the
+     * list's compiler-written destructor is FUN_00d459f0 (registered at
+     * 0xc33eb9), which releases the names from the last to the first */
     static const Name D_5948a30[] = {Name(D_15b6d8e), Name(D_15b6d9e), Name(D_15b6dad),
                                      Name(D_15b6dbc), Name(D_15b6dca), Name(D_15b6ddd)};
+    if (!makeDefaults(resources, D_5948a30))
+        return 0;
+
+    Object016b9108 *background =
+        D_5938c40->unknown38->object(Name("system/textures/ui/viewport_bg"));
+    const int width = unknowne8->width;
+    const int height = unknowne8->height;
+    FUN_00c36880(this, Name("vp_main"), 0, width, height, 0xff202020,
+                 AtomicRef0045c470<Object016b9108>(background));
+    FUN_00c26120(printers[0]);
+    FUN_00c26120(printers[1]);
+    FUN_00c67530(guis[0]);
+    FUN_00c67530(guis[1]);
+    if (!queue->slot2())
+        return 0;
+    /* read again behind the queue's set-up, once (0xc35b0f) */
+    Member05938c40_38 *manager = unknown38;
+    manager->loader = new Loader013b7c50;
+    manager->loader->start();
+    if (!FUN_00d8ba30(world.get()))
+        return 0;
+    if (unknown110.get() && !unknown110->slot5())
+        return 0;
+    if (!unknowna8->FUN_00d37b20())
+        return 0;
+    if (!FUN_00cc5b30(emitters))
+        return 0;
+    if (!FUN_00ca7750(objects))
+        return 0;
+    if (!sound->FUN_00d5fad0()) {
+        delete sound;
+        sound = new Object016ba8e0;
+        if (!sound->FUN_00d5fad0())
+            return 0;
+    }
+    if (!unknownb8->create())
+        return 0;
     return 1;
 }

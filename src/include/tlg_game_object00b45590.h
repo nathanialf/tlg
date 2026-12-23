@@ -21,4 +21,7 @@ class Object00b45590 : public Counted00c14bc0 /* derived name */
     Requests0139b6b0<Object016b6c20> requests; /* +0x28: its lock at +0x3c (0xa0f1c5) */
 };
 
+/* derived name: a component put into the list by its depth (leaf_00b45600.cpp) */
+void FUN_00b45600(Object00b45590 *list, Object016b6c20 *pusher);
+
 #endif

@@ -1,16 +1,21 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
-#include "tlg_game_array.h"
-#include "tlg_game_node.h"
+#include "tlg_game_object00b46c90.h"
 
-/* derived names: an object counted by the references an array holds (the
- * count at +0x8, tlg_game_node.h's Ref00503fb0); FUN_00b47170 appends a
- * reference to the array (tlg_game_array.h's push; the growth is the
- * header's); the body is FUN_001b59d0's byte for byte. Called from 3 sites in 1 function (FUN_00a092d0). */
-struct Counted00b47170 : Counted00c14bc0 { /* derived name */
-};
-
-void FUN_00b47170(Array05943280<Ref00503fb0<Counted00b47170>> *array,
-                  const Ref00503fb0<Counted00b47170> &value) /* derived name */
+/* derived name: a constraint put behind every one of a depth not above its
+ * own, as FUN_00b45600 puts a pusher. It has no address of its own:
+ * FUN_00a092d0 calls it once and the link puts it in line there (0xa0feda to
+ * 0xa10279), where the constraint is tested for null (0xa0ff15, 0xa10017)
+ * though its depth was stored just before: the unit that tests did not see
+ * the store. FUN_00b47170 is the array's append, called from three sites in
+ * it (0xa0ff40, 0xa10049, 0xa10179) */
+void addConstraint(Object00b46c90 *list, Object016b6dc8 *constraint)
 {
-    array->push(value);
+    unsigned index = 0;
+    while (index < list->components.size() &&
+           list->components.at(index)->depth <= constraint->depth)
+        ++index;
+    if (index == list->components.size())
+        list->components.push(Ref00503fb0<Object016b6dc8>(constraint));
+    else
+        list->components.insertOwned(index, Ref00503fb0<Object016b6dc8>(constraint));
 }

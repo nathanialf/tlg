@@ -23,4 +23,13 @@ class Object00b46c90 : public Counted00c14bc0 /* derived name */
     Requests0139b6b0<Object016b6dc8> requests;   /* +0x28 */
 };
 
+/* derived names: a request to add a constraint and one to remove it
+ * (leaf_00b470a0.cpp) */
+void FUN_00b46d00(Object00b46c90 *list, Object016b6dc8 *constraint);
+void FUN_00b46ed0(Object00b46c90 *list, Object016b6dc8 *constraint);
+
+/* derived name: a constraint put into the list by its depth
+ * (leaf_00b47170.cpp) */
+void addConstraint(Object00b46c90 *list, Object016b6dc8 *constraint);
+
 #endif

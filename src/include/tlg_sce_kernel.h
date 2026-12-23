@@ -114,6 +114,10 @@ int pthread_create_name_np(pthread_t *thread, const pthread_attr_t *attr,
 int sceKernelCreateSema(SceKernelSema *sema, const char *name, unsigned int attributes, int initial,
                         int maximum, const void *option);
 int sceKernelDeleteSema(SceKernelSema sema);
+/* An event flag made: the game's callers pass the handle's address, a name,
+ * the attributes 0x21, an initial pattern 0 and no option (0xc35be0). */
+int sceKernelCreateEventFlag(SceKernelEventFlag *flag, const char *name, unsigned int attributes,
+                             unsigned long pattern, const void *option);
 int sceKernelDeleteEventFlag(SceKernelEventFlag flag);
 /* Sets bits of an event flag (FUN_00f16450 sets bit 0: every caller passes
  * the handle and 1). */

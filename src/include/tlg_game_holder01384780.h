@@ -18,6 +18,16 @@ struct Holder01384780 { /* derived name */
 
     ~Holder01384780();
 
+    /* the flag made, unless it was (0xc35bc4 to 0xc35be5): waited on by one
+     * thread at a time, in their order (0x21) */
+    void create() /* derived name */
+    {
+        if (!handle) {
+            sceKernelCreateEventFlag(&handle, "event", 0x21, 0, 0);
+            unknown8 = 1;
+        }
+    }
+
     SceKernelEventFlag handle; /* +0x0 */
     int unknown8;              /* +0x8 */
 };
@@ -30,6 +40,13 @@ struct Holder013847b0 { /* derived name */
     Holder013847b0() : handle(0) {}
 
     ~Holder013847b0();
+
+    /* the semaphore made, unless it was (0xc35bec to 0xc35c30) */
+    void create() /* derived name */
+    {
+        if (!handle)
+            sceKernelCreateSema(&handle, "sema", 0, 0, 0x7fffffff, 0);
+    }
 
     SceKernelSema handle; /* +0x0 */
 };

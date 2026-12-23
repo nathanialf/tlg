@@ -16,7 +16,7 @@ Request00e96620 *FUN_00e96620(Loader013b7c50 *loader, const Name &name, RequestD
     loader->lock.lock();
     const int index = second != 0;
     loader->queues[index].push(request);
-    sceKernelSignalSema(loader->semaphores[index], 1);
+    sceKernelSignalSema(loader->semaphores[index].handle, 1);
     loader->lock.unlock();
     return request;
 }

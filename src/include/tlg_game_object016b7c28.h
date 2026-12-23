@@ -9,6 +9,7 @@
 #include "tlg_game_mutex.h"
 #include "tlg_game_mutex00bed400.h"
 #include "tlg_game_node.h"
+#include "tlg_game_object016b8c00.h"
 #include "tlg_game_object016b9108.h"
 #include "tlg_game_objectlist.h"
 
@@ -19,7 +20,8 @@
  * and keeps it at +0xb8 of the game object (0xc336cd). Its fields are traced
  * where the destructor tears them down: three mutexes at +0x8, +0x18 and
  * +0x30, two lists and an array (their blocks at +0x60, +0x98 and +0xb8) and
- * a reference another thread may replace at +0xd0; the lists' other members
+ * the heap "animation", a reference another
+ * thread may replace, at +0xd0; the lists' other members
  * where the constructor clears them (0xc33585 to 0xc336ac). */
 class Object016b7c28 /* derived name */
 {
@@ -27,6 +29,21 @@ class Object016b7c28 /* derived name */
     Object016b7c28() {}
 
     virtual ~Object016b7c28();
+
+    /* the three mutexes and the heap made (in line in FUN_00c32940, 0xc35d8e
+     * to 0xc35f9d, the object read from the game once): 0 when a mutex was
+     * made before or could not be */
+    int create() /* derived name */
+    {
+        if (!mutex8.create("_animation"))
+            return 0;
+        if (!mutex18.create("mutex"))
+            return 0;
+        if (!mutex30.create("mutex"))
+            return 0;
+        heap.set(new Object016b8c00("animation"));
+        return 1;
+    }
 
   private:
     Mutex00bed400 mutex8; /* +0x8 */
@@ -41,7 +58,7 @@ class Object016b7c28 /* derived name */
     ObjectList00ce2900<Object016b9108> list48; /* +0x48: its objects not traced */
     ObjectList00ce2900<Object016b9108> list80; /* +0x80: its objects not traced */
     Array01343a80<void *> arrayB8;             /* +0xb8: not traced */
-    AtomicRef0045c470<Object016b9108> heldD0;  /* +0xd0 */
+    AtomicRef0045c470<Object016b8c00> heap;    /* +0xd0: "animation" (0xc35ee5) */
 };
 
 #endif

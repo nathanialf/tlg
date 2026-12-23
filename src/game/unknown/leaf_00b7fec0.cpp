@@ -1,5 +1,6 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
-#include "tlg_game_object016b6dc8.h"
+#include "tlg_game_object016a7650.h"
+#include "tlg_game_object00b46c90.h"
 
 /* derived names: passes the pointer at +0x48 of the record at +0x58 of the
  * object the pointer at 0x57c9390 holds and the object itself to FUN_00b46d00,
@@ -10,23 +11,7 @@
  * destructors (FUN_00b7f5f0, FUN_00b7f710). The callee keeps its second
  * argument (a store of rsi in its frame). The callee's return type is not
  * traced. */
-struct Member057c9390_58_48; /* derived name */
-
-struct Member057c9390_58 { /* derived name */
-    u8 unknown0[0x48];
-    Member057c9390_58_48 *unknown48;
-};
-
-struct Object057c9390 { /* derived name */
-    u8 unknown0[0x58];
-    Member057c9390_58 *unknown58;
-};
-
-extern Object057c9390 *D_57c9390;
-
-void FUN_00b46d00(Member057c9390_58_48 *member, Object016b6dc8 *object); /* derived name */
-
 void Object016b6dc8::FUN_001af750()
 {
-    FUN_00b46d00(D_57c9390->unknown58->unknown48, this);
+    FUN_00b46d00(D_57c9390->physics()->held48.get(), this);
 }

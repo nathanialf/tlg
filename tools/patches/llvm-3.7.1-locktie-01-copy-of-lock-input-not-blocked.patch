@@ -1,0 +1,84 @@
+llvm-3.7.1 local rule: in the post-RA list scheduler an unread copy of a lock
+input's value does not count as a node the input blocks
+(no upstream state)
+
+Applies after lockreload-02 (glob order; the line's other patches of this file).
+This patch CHANGES THE POST-RA LIST SCHEDULER'S PRIORITY ONLY
+(LatencyPriorityQueue.cpp latency_sort). At equal height 3.7.1 prefers the node
+that alone blocks more nodes (getNumSolelyBlockNodes). For a register-only node
+whose value reaches a LOCK_INC or LXADD of 4 bytes or less, a register copy of
+that value that nothing in the region reads is no longer counted. Unchanged:
+the height, every other blocked node, every node that feeds no such lock.
+
+Question (round 2262B, FUN_008ad0f0 0x8ad374): `mov rax, [r14+8]; lea rdx,
+[table]; mov r15, rdx; ..; lock inc [rcx+rdx+0x10]`: load and lea have one
+height (lockload-01's edge, the lea's data edge); the lea alone blocks its copy
+and 3.7.1 takes it first. The base takes the load, the lower node number.
+
+Census of the base (x1984/copycen.py; round 2262B's leacopy.py): the load first
+at every site (FUN_008ac030, FUN_008ad0f0, FUN_008af240, FUN_008ed120), the
+copied input first at none.
+
+--- a/lib/CodeGen/LatencyPriorityQueue.cpp
++++ b/lib/CodeGen/LatencyPriorityQueue.cpp
+@@ -122,6 +122,50 @@
+   return Any;
+ }
+ 
++// A register copy whose value nothing in the region reads.
++static bool isUnreadCopy(const SUnit *SU) {
++  if (!SU->isInstr() || !isRegisterOnly(SU))
++    return false;
++  StringRef N = opcodeName(SU);
++  if (N != "MOV64rr" && N != "MOV32rr")
++    return false;
++  for (const SDep &E : SU->Succs)
++    if (E.getKind() == SDep::Data)
++      return false;
++  return true;
++}
++
++// SU's value reaches a narrow locked inc or xadd through register-only nodes
++// (at most four deep), whatever else reads it.
++static bool reachesNarrowLock(const SUnit *SU, unsigned Depth) {
++  for (const SDep &E : SU->Succs) {
++    const SUnit *T = E.getSUnit();
++    if (E.getKind() != SDep::Data || !T->isInstr())
++      continue;
++    if (isNarrowIncOrXadd(T) || (Depth < 4 && isRegisterOnly(T) &&
++                                 reachesNarrowLock(T, Depth + 1)))
++      return true;
++  }
++  return false;
++}
++
++// How many unread copies of a lock input's value wait for that input alone.
++static unsigned numUnreadCopiesBlocked(const SUnit *SU) {
++  if (!SU->isInstr() || !isRegisterOnly(SU) || !reachesNarrowLock(SU, 0))
++    return 0;
++  unsigned Num = 0;
++  for (const SDep &E : SU->Succs) {
++    if (E.getKind() != SDep::Data || !isUnreadCopy(E.getSUnit()))
++      continue;
++    bool Alone = true;
++    for (const SDep &P : E.getSUnit()->Preds)
++      if (P.getSUnit() != SU && !P.getSUnit()->isScheduled)
++        Alone = false;
++    Num += Alone;
++  }
++  return Num;
++}
++
+ bool latency_sort::operator()(const SUnit *LHS, const SUnit *RHS) const {
+   // The isScheduleHigh flag allows nodes with wraparound dependencies that
+   // cannot easily be modeled as edges with latencies to be scheduled as
+@@ -169,6 +213,9 @@
+ 
+   unsigned LHSBlocked = PQ->getNumSolelyBlockNodes(LHSNum);
+   unsigned RHSBlocked = PQ->getNumSolelyBlockNodes(RHSNum);
++  // An unread copy of a lock input's value does not count as blocked.
++  LHSBlocked -= std::min(LHSBlocked, numUnreadCopiesBlocked(LHS));
++  RHSBlocked -= std::min(RHSBlocked, numUnreadCopiesBlocked(RHS));
+   if (LHSBlocked < RHSBlocked) return true;
+   if (LHSBlocked > RHSBlocked) return false;
+ 

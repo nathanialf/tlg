@@ -675,6 +675,8 @@ The module proof is the landing's gate: every established row equal with it (lan
 
 ## D109. The machine combiner prices a new root by every reader of its result: combuse-01, a local rule (2026-12-13)
 
+**Withdrawn by D152 (2026-12-23):** the patch is removed; the debug value of a named sum is the reader that decides, in the released compiler. The text below is kept as the record of what was measured then.
+
 **The question.** A three-term float sum (P+Q)+R whose first reader is a load-folded compare or add in its block
 and whose other readers are in later blocks (the rsqrt and the multiply of a normalisation) is reassociated by this
 build and kept as a chain by the base: FUN_002d6fc0 (chain 0x2d70b7 / 0x2d70bf, folded vaddss 0x2d70c3, vrsqrtss of
@@ -2323,3 +2325,114 @@ With patch 33 (FUN_01333b70) and tree c's draft of FUN_00618dc0 in the module: b
 **Decision.** (A) `config/flags.base.txt` gains the prefix line, the game line's flags with -O0 for -O2. (B) `tools/game_module.py` step 3a (`inlined_local`): a function of our units listed in `config/inlined.base.txt` is made local in the module, as the finished link, which exports none, could; the tool refuses a row the base holds at an address, one not defined exactly once, a variadic one, one nothing calls, and one used other than by a direct call. The list is nine symbols of the context's set-up, all in line in FUN_0130c660. It is a list and not a rule: the module holds some two thousand external definitions with no address, and making them all local is not shown. (C) `D_5adaaa8 untaken` in `config/local_data.base.txt`, with `tools/module_boundary.py`'s property 2 widened: the kept load may stand across a store of a general register of any width, or of a byte, through a pointer in registers other than the loaded one that hold no frame address. The game line has -fno-strict-aliasing, so no width of store is told apart from the variable. D_5adaaa8: 42 kept loads, 0 contradictions, three witnesses (FUN_0130c660, 01322590, 0130af40). The widened proof accepts 15 of 1,178 variables where the old one accepted five; only a row of the config makes a variable local, and this adds one. What it can miss is in the tool's text: a pointer the optimiser knows not to be the variable's (a block just allocated).
 
 **Measured.** Tree f's control at the commit 118 of 118 equal, patched 123 of 123, the relocation step identical on all; the gate over the whole module is this landing's.
+
+## D149. A frame store of a value the region LOADED waits a cycle for a compare-exchange below it: frmstore-03, a local rule; the same above a locked increment, frmstore-05, is held (2026-12-23)
+
+**The question.** D147 held frmstore-03 until its one witness has its text. At 0xeabddb (FUN_00eabda0) the base stores a record pointer the region has just loaded (`mov [rbp-0x98], rcx`) above the exchange's `xor eax, eax`; this build takes the `xor` first. FUN_0052bd30 (`Object016ab238::slot15`, 0x52bf1b and 0x52c22b) has the same order above a `lock inc`.
+
+**The mechanism (LLVM 3.7.1).** A locked instruction reads memory, so a store above it is the store-then-load case for which buildSchedGraph's own comment allows a cycle (`TrueMemOrderLatency`, lib/CodeGen/ScheduleDAGInstrs.cpp:869). The Barrier edge from a store to the chain below it (:937) is made without it, at latency 0. With the cycle the store ties with the lock's input and the lower node number, the store, goes first. Upstream gave the cycle to every such store in r259673 (3.9.1 / 4.0.0). **Which stores take it is a census fit and not a mechanism:** the wide form loses rows (D111's t1), so D111, D119, D147 and this rule name the frame stores the base shows, by where the stored value comes from.
+
+**What the base shows.** Above a compare-exchange (`x1930/a3.py`): store first at 0xeabddb and 0xa0b334, where the store and the constant become available together; the 26 sites of the other order have a constant that is free before the load has ended, which a cycle leaves as it is. A `lea`-defined value stays after (0xf00e10, in the row FUN_00f00e10): loads only. Above a `lock inc` whose own input is loaded too (`x1982/ld82.py`): the two loads side by side, 74 sites, 74 store first; the input's load two or more earlier, 1 site, input first (0xa4a208).
+
+**The decision.** `llvm-3.7.1-frmstore-03-loaded-frame-store-before-cmpxchg.patch` (round 1930X's, unchanged), with the text of FUN_00eabda0 (`00eabda0_text.patch`), its row.
+
+**Held: frmstore-05 (the same above a LOCK_INC).** The base's 74 sites are all in functions without a row, and the patch makes no function equal. Over the module of e023cbf32, with frmstore-03: 0 rows lost, 5 of 16,642 functions change (FUN_00a04750, FUN_00b5d170 and FUN_00ccabc0 toward the base; `Object016ab238::slot15` and `Object016c7c78::update` have no name in the comparison), none newly equal. It serves FUN_0052bd30's two sites, which has other differences left (0x52bed9/0x52bee0, 0x52bf41). By D147's own ruling on frmstore-03 it is installed with its first row and not before: `x1984/patches_held/`.
+
+**Measured.** See "The measurement of D149 to D151". FUN_00eabda0 in a mini with its text over main's headers: EQUAL (414 bytes) with frmstore-03, unequal without it (rounds 1982X, 1984X). frmstore-03 alone over the module of 634d92805: 0 of 16,623 functions change.
+
+**Source forms excluded.** The stores at 0xeabddb, 0x52bf1b and 0x52c22b are the allocator's spills: no statement names them.
+
+**Trigger to revisit.** A written base function with a frame store of a loaded value that stands after a compare-exchange's constant which became free together with it; the first row that needs frmstore-05.
+
+## D150. A compare-exchange or a 32-bit exchange-and-add is a predecessor of the region's exit at its full latency: lockexit-01, a local rule (2026-12-23)
+
+**The question.** Where a block ends in a lock and the stack guard's address is loaded for a later block, the base takes the load last: `xor ecx, ecx; mov eax, 1; mov r15, [rip+slot]; lock cmpxchg [r14], ecx` (0x21536d, FUN_002150c0, 334 of 337 with this the only difference; round 2260B); before a `lock xadd` at 0x846a61 (FUN_008465b0), the load D111 left open, and at 0xab2669 (FUN_00ab2190, 315 of 318; round 2262C). This build takes the load first in all three.
+
+**The mechanism (LLVM 3.7.1).** A region that falls through or ends at a conditional jump takes the successors' live-ins as uses of its exit (addSchedBarrierDeps, lib/CodeGen/ScheduleDAGInstrs.cpp); what defines them has an edge to the exit of its full latency. The guard's load has one: height 5. The lock has not: the exchange gets buildSchedGraph's live-out edge, its latency less one (height 3, its constants 4), an exchange-and-add whose value is read gets none (height 4, its constant 5). Give both the full edge, and
+- beside the exchange the constants stand at 5, a tie with the load, and the node number puts the allocator's load last;
+- beside the exchange-and-add the heights stay 5 and 5, but the exit now has two unscheduled predecessors. Without the lock the guard's load was the only one, so it counted as solely blocking a node (LatencyPriorityQueue.cpp, latency_sort's second key) and went first. Now the node number decides.
+
+One edge, two effects. **What is inferred:** that the lock has the edge because one of its implicit definitions (EAX, EFLAGS) is taken for live out. The base shows the edge's effect and not its cause, and 3.7.1 and 4.0.0 do not make it.
+
+**What the base shows (`x1984/gotcen.py`: a load that nothing below in the region touches, against a register-only constant that the region reads and nothing above holds, both on one side of the locks; pairs, constant first / load first).**
+| the region holds | ends at | the guard's address (GOT slot 0x16d80c0) | every other load |
+|---|---|---|---|
+| a compare-exchange | `jmp` | 97 / 0 | 0 / 4 |
+| a compare-exchange | a fall-through | 51 / 0 | none |
+| a compare-exchange | a conditional jump | 18 / 0 | 3 / 22 |
+| an exchange-and-add | a conditional jump | 16 / 0 | 0 / 1 |
+| no lock | any | 7 / 5 | 213 / 161 |
+
+- 38 of the 182 guard pairs stand in rows, all but 2 at a `jmp`, where nothing changes.
+- The other loads stand first beside the same constants. That fits a tie and not a height above it: a load of the source stands earlier in the text, the allocator's load of the guard at the block's end (inferred from the pass's rule, not read site by site).
+- At a `jmp` a load stands first at 0x712307, 0xce4fcd and 0xce560f: there the lock has no such edge, or its constants would be a cycle above.
+- The population without a lock (88 / 53 in round 1982X's count) is not this rule's: its constants have other readers and other heights.
+
+**Two earlier statements withdrawn.**
+- liveout-01 (round 1982X: a live-out load one cycle less, in a block that falls through and holds an LCMPXCHG). It answers the first effect only and missed the conditional ends. Its census (256 to 0) counted 69 loads that stand below the lock.
+- guardload-01 (round 1984X: the guard's load one cycle less at every end). With locktie-01 it loses 228 rows: in FUN_0033b550 the guard's load stands above a frame load of the same latency, with no lock in the region.
+
+**The decision.** `llvm-3.7.1-lockexit-01-cmpxchg-xadd-full-latency-to-exit.patch`. The width is a fit: with every LXADD the row FUN_00d66e30 is lost (0xd66f45: `lea rcx, [table]`, live out and the exit's only predecessor, stands above `mov ax, -1; lock xadd` of 16 bits, as 3.7.1 has it), and the census's 16 pairs are all of 32 bits. No reason for it is in the public sources. If it is to be left out, the LCMPXCHG half stands alone. Unchanged: a region that ends at a jmp, a call or a return, LOCK_INC and LOCK_DEC, every other LXADD, every other instruction, every region before allocation. A local rule.
+
+**Candidates (code generation over the module of e023cbf32, against the compiler with D146, D147 and frmstore-03/-05).**
+| the full edge for | changed | rows lost | newly equal |
+|---|---|---|---|
+| LCMPXCHG | 8 | 0 | 4: FUN_007d6930, FUN_007d6f50, FUN_00a44fa0, FUN_002af320 |
+| LCMPXCHG and every LXADD | 16 | 1: FUN_00d66e30 | the four, FUN_008465b0, FUN_00ab2190 |
+| **LCMPXCHG and LXADD32 (taken; measured with the two other patches, see below)** | 15 | 0 | the same six |
+
+**Source forms excluded.** The load is the allocator's: no statement names it. FUN_002150c0 (`b2260/STATE.txt` 1605-1607): two unlocks, one on the miss's own way out, compiled: 1,324 bytes for 1,292, and the base has one unlock. FUN_008465b0 and FUN_00ab2190: their notes name this one instruction.
+
+**Trigger to revisit.** A written base function with the guard's load above a lock's free constant, or one that shows the 16-bit exchange-and-add with the edge; a public source in which a locked instruction defines a live-out register.
+
+## D151. An unread copy of a lock input's value does not raise the input: locktie-01, a local rule (2026-12-23)
+
+**The question.** FUN_008ad0f0 (848 bytes, 220 of 222; round 2262B) differs in one order: the base has `mov rax, [r14+8]` above `lea rdx, [name table]; mov r15, rdx; shl rcx, 5; lock inc [rcx+rdx+0x10]` (0x8ad374), this build the `lea` first.
+
+**The mechanism (LLVM 3.7.1, lib/CodeGen/LatencyPriorityQueue.cpp).** The load (by lockload-01's edge) and the `lea` (by its data edge) have one height. latency_sort's next key is getNumSolelyBlockNodes, the nodes that wait for this node alone: the `lea` alone blocks its copy `mov r15, rdx` and scores 1 against 0. Without the copy they tie and the lower node number, the load, goes first: the base's order. **Why the copy does not count is not in the public sources:** the condition is the census's.
+
+**What the base shows.** A register-only input of a 32-bit `lock inc` that is copied before the lock into a register the region does not read, with a load in reach: the load first at all sites (`x1984/copycen.py`: 0x8ac1a2, 0x8ac1a6, 0x8ad36f, 0x8ad374, 0x8af4f1; round 2262B's scan adds 0x8ed5c8), the input first at none. Four functions, no row among them. FUN_008ad0f0 is the one witness that decides: FUN_008ed120's draft has the base's order at 0x8ed5c8 with and without the rule, FUN_008ac030's draft is far from the base (75 of 147) and FUN_008af240 is not written. A thin census: one witness.
+
+**The decision.** `llvm-3.7.1-locktie-01-copy-of-lock-input-not-blocked.patch`: in the solely-blocked key a `MOV32rr`/`MOV64rr` with no data successor in the region is not counted for a register-only node whose value reaches a LOCK_INC or LXADD of 4 bytes or less. The height, every other blocked node and every node that feeds no such lock are unchanged. No public release has it: a local rule.
+
+**Candidates (code generation over the module of e023cbf32, against the compiler with D146, D147 and frmstore-03/-05).**
+| | changed | rows lost | newly equal |
+|---|---|---|---|
+| **an unread copy, of a lock input (taken)** | 1 | 0 | FUN_008ad0f0 |
+| an unread copy, of any node | 51 | 28 or more | FUN_008ad0f0 |
+
+**Source forms excluded (on paper, round 2262B; not compiled).** The bytes show the same nodes in the same order; the load's only edges are the locks' and `mov rax, [rax]` below them, so no statement order gives it a greater height.
+
+**Trigger to revisit.** A written base function with a copied lock input above a free load of the same height.
+
+## The measurement of D149 to D151 (one compiler, the three patches together)
+**The files and their order.** `llvm-3.7.1-frmstore-03-loaded-frame-store-before-cmpxchg.patch`, `llvm-3.7.1-lockexit-01-cmpxchg-xadd-full-latency-to-exit.patch` and `llvm-3.7.1-locktie-01-copy-of-lock-input-not-blocked.patch`, in `x1984/patches_final/`. In the glob's order among every patch of e023cbf32 that touches lib/CodeGen/ScheduleDAGInstrs.cpp or LatencyPriorityQueue.cpp, over the pinned tarball's two files: no reject (`x1984/cc/mkpatch.py`). The three touch no other file.
+
+**The compiler.** The objects of the installed line's incremental build (x1920's build34, x1980's) with these two files compiled and relinked (`x1984/cc/clang-fin`). A full build of the tarballs with the three patches was started and NOT finished.
+
+**The module (code generation over the linked bitcode of e023cbf32, `x1984/log/frun.out`).** Control, the installed compiler, all three stages (`x1984/log/m0.out`): 12,832 game rows, 12,832 equal. The candidate: 12,832 equal, **0 lost**; of 16,642 functions 16 change, 14 toward the base, none away; 7 newly equal: FUN_002af320, FUN_007d6930, FUN_007d6f50, FUN_008465b0, FUN_00a44fa0, FUN_00ab2190 (lockexit-01), FUN_008ad0f0 (locktie-01).
+
+In minis FUN_00eabda0 (frmstore-03, with its text) and `Object00214e10::~Object00214e10` (0x2150c0, lockexit-01; the text origin/main has since 2026-12-23) are EQUAL.
+
+**The gate's relocation step** (`layout_link.apply_relocs`, tree x at e023cbf32) over the nine functions: bytes, targets and constants IDENTICAL to the base, 0 errors.
+
+**The library units.** The 84 src/sce units are byte-identical under the installed compiler and the candidate (`x1984/obj/sce_inst`, `sce_fin`). The libraries (LLVM 3.3) do not take the patches.
+
+**Not run.** The gate.
+
+## D152. The machine combiner is the released one: combuse-01 is withdrawn, the debug value was the reader (2026-12-23)
+
+**Question.** D109 made the combiner price a new root by every reader of its result (combuse-01) and left the folded-compare-only class open: a three-term sum read once, by a compare with its constant folded in, is kept by the base at some sites and rewritten at others with the same traced features. What separates them?
+
+**Mechanism (llvm-3.7.1, read).** MachineCombiner::getLatency takes the first reader on the register's list (`reg_begin`, one step), and that walk does not skip debug values. Under `-g` (D135) a sum held in a named variable has a DBG_VALUE; ScheduleDAGSDNodes.cpp, ProcessSDDbgValues, emits it right behind the sum when it is the next in source order, before the compare is made, so it is the first reader. It has no ReadAdvance: the new root is priced at the full 3 cycles, the tie refuses and the sum is KEPT. With no name the first reader is the folded compare (ReadAfterLd, 0 cycles) and the sum is REWRITTEN. This is an eighth place beside D135's seven. combuse-01 was measured on 2026-12-13, without `-g`; it stood in for this and, by `use_nodbg_instructions`, hid it.
+
+**Measured (e023cbf32's linked module, code generation alone; compiler D147 + frmstore-03, lockexit-01, locktie-01).** Control: 0 functions changed. The released rule: 3 of 16,642 functions change; 2 rows lost, 1 draft toward, 0 away. The two rows (FUN_00fea7e0, FUN_01256eb0) are the converse: the base rewrites and our text named the sum; with the sum in the condition both are equal (167/167). 84 src/sce units byte-identical.
+Two other readings on the same bitcode: every reader with the debug value counted gives the released rule's three functions; the first reader with the debug value SKIPPED changes 53 functions and loses 19 rows (FUN_002d6fc0, 013939a0, 00f530e0, 014312a0 among them: D109's own). The debug value is what decides.
+The written functions with such a sum under a folded compare: 42; 36 agree, 6 differ, each answered by naming the sum or not: the two rows, FUN_00ff5d30 and FUN_01262400 (75/75, newly equal), FUN_00907f70 (66 to 73 of 103), FUN_00725d60 (85 to 94 of 98 in a mini). FUN_00abfac0 in tree b's draft: 240 to 248 of 272. No exception.
+**Not measured before the landing.** The six texts over the whole module (minis only, by the link stage and match_check.compare), and any module of a commit after e023cbf32: the landing's gate, with the compiler built whole from the tarball and the patch set, is that measurement.
+
+**Decision.** `tools/patches/llvm-3.7.1-combuse-01-latency-over-every-use.patch` is removed; nothing replaces it. One local rule fewer.
+
+**For the trees.** At a tie a kept `(y + x) + z` under a compare with a folded operand says the developers named the sum; a rewritten `y + (x + z)` says they did not. The name is source, not a steer: it is written where the bytes show it.
+
+**Trigger to revisit.** A row whose sum has a first reader in the bytes and in the machine function that prices it otherwise.

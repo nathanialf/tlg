@@ -21,20 +21,6 @@ int FUN_00ff5c30(Object00ff5c30 *self, const Source00ff5c30 *source, void *,
     return FUN_0135b050(&rotation, &point)->x <= 0.5f;
 }
 
-// NONMATCHING: one sum (69/75; the registers the base's since rootEntry names the skeleton
-// first, round 555C): the dot product is
-// (y + x) + z in the link's IR, kept so by the base and rewritten (x + z) + y here by the machine
-// combiner (its root's only use the compare with the folded constant, cookbook 3265). The
-// rotation read through the pose's second vector is the base's: an address formed apart from the
-// slow path's `&entry.unknown60` (not merged by GVN's PRE into the cached arm). Round 558C: the
-// link's IR with the three products before both sums, or the first sum after the third product,
-// keeps the rewrite (the base also folds the compare's constant).
-// Round 1715E (read, no compile): the rewrite here is exactly MC_REASSOC of (y + x) + z, the base's
-// final form, into y + (x + z); the combiner takes it only when the new root is STRICTLY earlier
-// (MachineCombiner.cpp improvesCriticalPathLen: `NewCycleCount < OldCycleCount` for equal instruction
-// counts), so in this build y's product is deeper in the trace than x's and z's, and in the base it
-// is not: the difference is made before the call, where the found vector's lanes are defined (their
-// depth in the trace), not at the sum.
 int FUN_00ff5d30(Object00ff5c30 *self, const Source00ff5c30 *source, void *,
                  Target00ff5c30 *target) /* derived name */
 {
@@ -42,5 +28,7 @@ int FUN_00ff5d30(Object00ff5c30 *self, const Source00ff5c30 *source, void *,
     const Float4 found = lookup(target, source->unknown30);
     Float4A axis;
     FUN_01353470(&axis, pose[1]);
-    return axis.x * found.x + axis.y * found.y + axis.z * found.z >= -0.5f;
+    const Float4 product(axis.x * found.x, axis.y * found.y, axis.z * found.z, 0.0f);
+    const float dot = product.x + product.y + product.z;
+    return dot >= -0.5f;
 }
