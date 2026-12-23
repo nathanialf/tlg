@@ -15998,3 +15998,5 @@ FUN_0136b280 src/game/unknown/func_00762e20.cpp _ZNK14Object0077456012FUN_0136b2
 FUN_013e4e30 src/game/unknown/func_00fc6c80.cpp _Z12FUN_013e4e30P13Entry00fc7060f
 FUN_004bcc80 src/game/unknown/leaf_004cd860.cpp _ZN12Path004bcc808addCurveERK13Point004cd860S2_S2_S2_
 FUN_00f0bff0 src/game/sndx/leaf_00f0bff0.cpp _Z12FUN_00f0bff0PK14Stream00f0bff0jhP15Channel00f0bff0
+FUN_00f01930 src/game/sndx/leaf_00f00860.cpp _Z12FUN_00f01930P14Object00f00860m
+FUN_00f01cb0 src/game/sndx/leaf_00f00860.cpp _Z12FUN_00f01cb0P14Object00f00860m

@@ -669,15 +669,18 @@ static inline Float4A normalizedXZ(const Float4A &v) /* derived name */
     return Float4A(unit.x, unit.y, unit.z, v.w);
 }
 
-/* the same made in place: x, y and z are set and w is not written again (0x43e465, 0x43e5c3: the
- * vector's w is stored by the difference, ahead of the length; 0x43e551 to 0x43e562 and 0x43e6c5
- * to 0x43e6d2: the three others behind the division) */
-static inline void normalizeXZ(Float4A &v) /* derived name */
+/* the direction from one point to another, laid flat and made of unit length in place, as the script's
+ * Ai2GetNormalizeXZ does it (FUN_002a4ed0): w is stored by the difference, ahead of the length
+ * (0x43e465, 0x43e5c3), read for its division behind it (0x43e500, 0x43e65d) and not written again */
+static inline Float4A directionXZ(const Float4A &from, const Float4A &to) /* derived name */
 {
-    const Float4A unit = normalizedXZ(v);
-    v.x = unit.x;
-    v.y = unit.y;
-    v.z = unit.z;
+    Float4A direction = to - from;
+    direction.y = 0.0f;
+    const Float4A unit = normalized(direction);
+    direction.x = unit.x;
+    direction.y = unit.y;
+    direction.z = unit.z;
+    return direction;
 }
 
 /* the angle in degrees between two unit directions, the cosine kept to [-1, 1] here (three
@@ -950,10 +953,12 @@ bool FUN_0043c7b0(SimpleSoldierAi2Ext *self) /* derived name */
                     at = next;
                 }
                 if (reached || left <= 0.0f) {
-                    Float4A back = behind - pos;
-                    normalizeXZ(back);
-                    Float4A toward = held->worldPosition() - pos;
-                    normalizeXZ(toward);
+                    /* where the walk began: a value of its own, kept over the call and measured
+                     * from again (0x43e591, 0x43ea27), where the target's direction reads the
+                     * member (0x43e5b9) */
+                    const Float4A start = pos;
+                    const Float4A back = directionXZ(start, behind);
+                    const Float4A toward = directionXZ(pos, held->worldPosition());
                     if (FUN_00441a50(toward, back) > 90.0f) {
                         float reach = 4.0f;
                         if (targetKind(held) == 0 && !(held->recognitionFlags & 0x80) &&
@@ -962,7 +967,7 @@ bool FUN_0043c7b0(SimpleSoldierAi2Ext *self) /* derived name */
                             if (degreesBetween(normalizedXZ(toward), self->dirXZ) > 30.0f)
                                 reach = 6.0f;
                         }
-                        self->unknown54b = distanceXZ(self->pos, held->worldPosition()) > reach;
+                        self->unknown54b = distanceXZ(start, held->worldPosition()) > reach;
                     }
                 }
             }

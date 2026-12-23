@@ -106,46 +106,23 @@ static inline u32 smaller(u32 a, u32 b)
     return a < b ? a : b;
 }
 
-/* derived name: the stream's read place moved `count` bytes through its
- * blocks */
-static inline void advanceRead(Object00f00860 *object, u32 count) /* derived name */
-{
-    if (!count)
-        return;
-    const Slot00f004c0 *blocks = object->blocks;
-    u64 offset = object->readOffset;
-    for (u32 done = 0; done < count;) {
-        const u64 size = blocks[object->readBlock].size;
-        const u32 step = smaller(count - done, size - offset);
-        offset += step;
-        if (size <= offset) {
-            offset = 0;
-            object->readBlock = (object->readBlock + 1) % object->blockCount;
-        }
-        done += step;
-    }
-    object->readOffset = offset;
-}
-
 /* derived name: the stream's place in its requests moved `count` bytes: a
  * request played its number of times is left */
 static inline void advanceRequests(Object00f00860 *object, u64 count) /* derived name */
 {
-    if (!object->requestCount || !count)
+    if (!object->requestCount)
         return;
-    const Settings05a8e0e0 *settings = D_5a8e0e0;
     for (u64 done = 0; done < count;) {
         Request00f01cb0 *request = object->request();
         if (!request)
             break;
-        const u64 size = request->size;
-        const u32 step = smaller(count - done, size - object->requestOffset);
+        const u64 step = smaller(count - done, request->size - object->requestOffset);
         object->requestOffset += step;
-        if (size <= object->requestOffset) {
+        if (request->size <= object->requestOffset) {
             object->requestOffset = 0;
             if (request->repeats <= ++object->requestPlayed) {
                 object->requestPlayed = 0;
-                object->requestRead = (object->requestRead + 1) % settings->ringSize;
+                object->requestRead = (object->requestRead + 1) % D_5a8e0e0->ringSize;
                 --object->requestCount;
             }
         }
@@ -162,10 +139,9 @@ static inline void advanceWrite(Object00f00860 *object, u32 count) /* derived na
     const Slot00f004c0 *blocks = object->blocks;
     u64 offset = object->writeOffset;
     for (u64 done = 0; done < count;) {
-        const u64 size = blocks[object->writeBlock].size;
-        const u32 step = smaller(count - done, size - offset);
+        const u32 step = smaller(count - done, blocks[object->writeBlock].size - offset);
         offset += step;
-        if (size <= offset) {
+        if (blocks[object->writeBlock].size <= offset) {
             offset = 0;
             object->writeBlock = (object->writeBlock + 1) % object->blockCount;
         }
@@ -178,10 +154,6 @@ static inline void advanceWrite(Object00f00860 *object, u32 count) /* derived na
  * limit leaves room: the write place moved through the blocks; a block
  * written up to its margin when the mark read ends there is closed early
  * (its size cut to the place written, the next block taken) or opened again */
-// NONMATCHING: 319 bytes for 318, blocks, order and the tail equal; one allocation class in the
-// blocks' loop: the base keeps the bytes left in rbx, the block's size in r15, the place in r14
-// and the step in rbx (`mov ebx, esi`), the build rsi, r12, r15 and r14 (`mov r14d, ebx`, the
-// byte). Five compiles; not chased
 void FUN_00f01930(Object00f00860 *object, u64 count) /* derived name */
 {
     if (!count)
@@ -217,17 +189,23 @@ void FUN_00f01930(Object00f00860 *object, u64 count) /* derived name */
 /* derived name: up to `count` bytes read off the stream's capacity: the
  * read place moved through the blocks, then through the requests; the bytes
  * read */
-// NONMATCHING: 327 bytes for 327, two classes. (1) The requests' guard: the base tests the
-// request count, then the bytes, then loads the settings pointer in the loop's preheader; the
-// build tests the bytes first (`and i1 count, requests` after instcombine). With the two tests
-// apart and the pointer read in the loop the tests are in the base's order and the load stays
-// in the loop (not hoisted with the pointer external, nor as a static of the unit: measured).
-// (2) The blocks' loop ends `cmp count, done; ja` in the base, `cmp done, count; jb` here
-// (r14 for the block's size in the base, rbp here). Six compiles
 u32 FUN_00f01cb0(Object00f00860 *object, u64 count) /* derived name */
 {
     const u64 taken = smaller(count, object->capacity);
-    advanceRead(object, taken);
+    if (taken) {
+        const Slot00f004c0 *blocks = object->blocks;
+        u64 offset = object->readOffset;
+        for (u32 done = 0; done < taken;) {
+            const u32 step = smaller(taken - done, blocks[object->readBlock].size - offset);
+            offset += step;
+            if (blocks[object->readBlock].size <= offset) {
+                offset = 0;
+                object->readBlock = (object->readBlock + 1) % object->blockCount;
+            }
+            done += step;
+        }
+        object->readOffset = offset;
+    }
     object->capacity -= taken;
     advanceRequests(object, taken);
     return taken;

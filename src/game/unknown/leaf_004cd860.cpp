@@ -30,9 +30,9 @@ struct Path004bcc80 /* derived name */
 /* derived name: FUN_004bcc80: a cubic Bezier curve appended as 18 points:
  * the start, 16 points between at t = i / 17 (their w the start's), the
  * end. A point between is the start scaled, w kept, then the other three
- * scaled and all four added lane by lane: the products all stand ahead of
- * the sums (0x4bcd0b to 0x4bcd52), the sums are a lane's at a time, the
- * controls first and the start last (0x4bcd58 to 0x4bcd7c) */
+ * scaled and all four added lane by lane, the controls first and the start
+ * last (0x4bcd58 to 0x4bcd7c). The three product vectors are inferred: the
+ * products all stand ahead of the sums (0x4bcd0b to 0x4bcd52) */
 void Path004bcc80::addCurve(const Point004cd860 &start, const Point004cd860 &control1,
                             const Point004cd860 &control2, const Point004cd860 &end)
 {
