@@ -28,9 +28,6 @@ struct Object001af930 /* derived name */
     Entry001af930 *entries; /* +0x58 */
 };
 
-// NONMATCHING: FUN_001af930 (FUN_001af9d0's class, LoopStrengthReduce's choice): the base keeps the entry base
-// in a stack slot and rebuilds the entry from the index at the exit (`shl r12, 4; add rax, r12`); this build walks
-// the name field's pointer and returns it less 0xc (4 bytes short, one register fewer)
 Entry001af930 *FUN_001af930(const Object001af930 *self, const char *name,
                             u8 kind) /* derived name */
 {

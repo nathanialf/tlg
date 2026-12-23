@@ -2258,9 +2258,8 @@ inline void hksi_lua_replace(lua_State *s, int index)
  * length's top bit set, left alone); the value's tag is read once the
  * collector is found marking (FUN_00db5d80 reads it at 0xdb5fe3, after the
  * test, through the popped slot's address kept for the top's store) */
-inline void gcBarrier(lua_State *s, HksGcObject *parent, const HksObject *value)
+inline void gcBarrier(HksGlobal *global, HksGcObject *parent, const HksObject *value)
 {
-    HksGlobal *global = s->global;
     if (global->collector.gcState == 1) {
         const int type = value->type & 0xf;
         switch (type) {
@@ -2289,6 +2288,12 @@ inline void gcBarrier(lua_State *s, HksGcObject *parent, const HksObject *value)
             }
         }
     }
+}
+
+/* derived name: the same by the state */
+inline void gcBarrier(lua_State *s, HksGcObject *parent, const HksObject *value)
+{
+    gcBarrier(s->global, parent, value);
 }
 
 /* derived name: the tag of the value at an index (its low four bits), -1

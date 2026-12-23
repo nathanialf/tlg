@@ -72,8 +72,11 @@ struct PathVector0051e210 : Float4A { /* derived name */
  * another copies these 16 bytes by themselves, before the fields after them
  * (FUN_003787b0: `vmovaps` of 16 bytes, then the quadword at +0x10,
  * 0x37891f to 0x378940), as a base class's assignment is made apart from
- * the members' */
-template <class T> struct ListNode0051b980 { /* derived name */
+ * the members'. The links are the node's own type: it knows nothing of its
+ * holder, and who walks the list converts (FUN_0051e500 tests the point it
+ * has just read through once more before it steps, 0x51e67e: the compiler
+ * folds that test where the links are typed as the point) */
+struct ListNode0051b980 { /* derived name */
 
     /* made unlinked, singly or as one block (FUN_00516460) */
     ListNode0051b980()
@@ -82,8 +85,8 @@ template <class T> struct ListNode0051b980 { /* derived name */
         previous8 = 0;
     }
 
-    T *next0;     /* +0x0 */
-    T *previous8; /* +0x8 */
+    ListNode0051b980 *next0;     /* +0x0 */
+    ListNode0051b980 *previous8; /* +0x8 */
 };
 
 /* derived names: a point of the path's list (its head at +0x280, its tail
@@ -96,8 +99,8 @@ template <class T> struct ListNode0051b980 { /* derived name */
  * it as its fields up to +0x18 (`vmovups` of 16 bytes and a quadword at
  * 0x51e4a7 to 0x51e4b3) and its two vectors lane by lane: +0x18 is the
  * padding before the aligned point */
-struct PathPoint0051b980 : public ListNode0051b980<PathPoint0051b980> { /* derived name */
-    float length10;                                                     /* +0x10 */
+struct PathPoint0051b980 : public ListNode0051b980 { /* derived name */
+    float length10;                                  /* +0x10 */
     /* +0x14: the step to the next point, added up along the list by
      * FUN_00ab8500 (vaddss [rbx+0x14]) */
     float step14;
@@ -247,11 +250,11 @@ class Object016ab1d8 : public Object016b85e0 /* derived name */
         if (point->previous8)
             point->previous8->next0 = point->next0;
         else
-            head280 = point->next0;
+            head280 = static_cast<PathPoint0051b980 *>(point->next0);
         if (point->next0)
             point->next0->previous8 = point->previous8;
         else
-            tail288 = point->previous8;
+            tail288 = static_cast<PathPoint0051b980 *>(point->previous8);
     }
 
     /* derived name: the point `distance` from the current one (+0x270, at
@@ -269,7 +272,7 @@ class Object016ab1d8 : public Object016b85e0 /* derived name */
         if (along == 0.0f)
             return point;
         if (along > 0.0f) {
-            for (; point; point = point->next0) {
+            for (; point; point = static_cast<PathPoint0051b980 *>(point->next0)) {
                 if (!(along > point->length10)) {
                     offset = along;
                     return point;
@@ -280,7 +283,8 @@ class Object016ab1d8 : public Object016b85e0 /* derived name */
             return 0;
         }
         along = -along;
-        for (point = point->previous8; point; point = point->previous8) {
+        for (point = static_cast<PathPoint0051b980 *>(point->previous8); point;
+             point = static_cast<PathPoint0051b980 *>(point->previous8)) {
             if (!(along > point->length10)) {
                 offset = point->length10 - along;
                 return point;

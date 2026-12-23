@@ -109,6 +109,13 @@ struct CommandBuffer01496a80 /* derived name */
      * the marker 0x6875000d): */
     void setUserDataRegion(u32 stage, u32 slot, const u32 *values, u32 dwords);
 
+    /* derived name: words of the constant engine's memory from a byte offset
+     * dumped to an address (the packet 0xc0038300); a region past its 48 KiB
+     * dumps nothing. Out of line likewise (FUN_0132cb90): the region's bytes
+     * are made once, behind the offset's test (0x132e1eb), and still compared
+     * as bytes (0x132e1f7), which the unit's own pipeline does */
+    void dumpConstants(const void *target, u32 offset, u32 dwords);
+
     /* derived name: the six-word packet 0xc0044700 for a register, with an
      * address aligned to eight bytes (its low word, then bits 32 to 39 of
      * it with bit 31 set) and two zero words, when there is room for it

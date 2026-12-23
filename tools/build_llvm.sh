@@ -32,7 +32,7 @@
 #   3. Apply the other patches, tools/patches/llvm-<version>-<what>-*.patch
 #      for every other <what>: 3.3's twelve backports, 3.4's three (sspstrong,
 #      sspnop and looprotate, the library line's PS4 items ported, D99) and 3.7.1's twenty
-#      patches (four PS4 items, six forward ports, one local rule of the
+#      patches (four PS4 items, five forward ports, one local rule of the
 #      two-stage game module, D83, lxadd, a scheduling model rule,
 #      unswitch, a rule of the unit pipeline's LoopUnswitch, atomic-02, a
 #      rule of memory dependence across an ordered atomic (D93 and its
@@ -46,7 +46,7 @@
 #      a rule of InstCombine for a select on an inlined bool's phi of
 #      constants (the null arm first, the constants inverted), D98; in the
 #      glob's order cvtzero applies second, after atomic-02, lockdec-01 and
-#      lockdec-02 ninth and tenth, after lcssa and before ltopre, selnull
+#      lockdec-02 after jumpthread and before ltopre, selnull
 #      thirteenth, after lxadd and before selsink, and tailmerge
 #      seventeenth, after structor and before tlsprot;
 #      tools/patches/proposed/ is not read;

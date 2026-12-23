@@ -2436,3 +2436,146 @@ The written functions with such a sum under a folded compare: 42; 36 agree, 6 di
 **For the trees.** At a tie a kept `(y + x) + z` under a compare with a folded operand says the developers named the sum; a rewritten `y + (x + z)` says they did not. The name is source, not a steer: it is written where the bytes show it.
 
 **Trigger to revisit.** A row whose sum has a first reader in the bytes and in the machine function that prices it otherwise.
+
+## D153. NOT TAKEN: loop strength reduction's pick is the released one; the record sorts were lcssa-01's (2026-12-23)
+
+**The question.** FUN_01003940 and FUN_01004380 came out 64 and 48 bytes long: the partition's lower scan kept an address of its own. Counting the first register's uses in NarrowSearchSpaceByPickingWinnerRegs (lsrbest-01) made both equal and lost no row, but FUN_001a9e10 (0x1a9e10, src/sce) shows the released pick at the same tie.
+
+**The answer (round 1996X).** `lcssa-01`, a rule of this project, removed the loop-closed phis in the units. Without it (D156) both sorts are EQUAL in the whole module under the released pick, 643 of 643 and 807 of 807, every target right. The tie was made by the rule: FUN_001a9e10's base form and the sorts' are one compiler's, the released one.
+
+**What `src/sce` compiles with.** 3.7.1, the game line's build, and not the libraries' 3.3 (config/flags.base.txt; D91). A 3.7.1 rule does reach it.
+
+**Kept for the record.** The held draft with its measurements: `x1992/w/D153_1996_held.md`; the patch: `x1992/patches_final92/llvm-3.7.1-lsrbest-01-first-register-counted.patch`, not to be installed.
+
+## D154. InstCombine keeps `(2^n - 1) - x` as a subtraction: subxor-01, a private change (2026-12-23)
+
+**The question.** The graphics library's five setters (FUN_0132a670, FUN_0132a9a0, FUN_0132acd0, FUN_0132b050, FUN_0132b310) and FUN_0131cdb0 make `1 << (15 - (index & 7))`. The base has `and edi, 7; mov ecx, 15; sub ecx, edi` (0x132a6a4 to 0x132a6ac; the others at 0x132a9dd, 0x132ad0d, 0x132b086, 0x132b346, 0x131d096). This build has `xor ecx, 15`.
+
+**The mechanism (LLVM 3.7.1, lib/Transforms/InstCombine/InstCombineAddSub.cpp:1578-1592, visitSub).** "Turn this into a xor if LHS is 2^n-1 and the remaining bits are known zero." `index & 7` has its high bits known zero (ValueTracking.cpp:208-286), so every spelling of the expression meets the fold in the first InstCombine that sees both.
+
+**No public revision lacks the fold.** 3.3 to 3.6.2 have it in SimplifyDemandedUseBits (InstCombineSimplifyDemanded.cpp), reached from visitSub; r236268 (D9417, 2015-04-30) moved it into visitSub in one commit; 3.7.0, 3.7.1, 3.8.0, 4.0.0 and 9.0.0 have it there (the files read). So taking it out is a PRIVATE change: it restores no public state and no author is known for it. It stands on the census and on 0 rows lost, and on nothing else.
+
+**Could another order of the released passes keep the subtraction?** No. The constant is the text's own and needs no pass to form it. The link's list (PassManagerBuilder.cpp:433-542) runs InstCombine three times: before the inliner (:456), after it (:478) and at the end (:524). The setters' units are -O0, so their locals are in memory until SROA (:484), but InstCombine forwards a block's own stores to its loads, and the mask and the subtraction stand in one block: EVERY one of the three runs makes the xor. Measured with runs left out (a mini of 13 units, `x1992/v/b4.o` to `b7.o`):
+
+| runs left out | the xor | bytes of the five (base 805, 808, 889, 691, 691) |
+|---|---|---|
+| none | there | 803, 806, 879, 689, 689 |
+| the last | there | 783, 783, 839, 655, 655 |
+| the last and the second | there | 783, 783, 839, 655, 655 |
+| the last and the first | there | 485, 485, 449, 384, 385 |
+| all three | gone | 498, 509, 451, 438, 438 |
+
+The subtraction survives only where no InstCombine runs at all, and there the functions are half the base's size. So the base ran InstCombine over this code and InstCombine kept the subtraction.
+A late constant (the inliner's argument, SROA, GVN) is no way out either: all of these run before :524. SimplifyCFG's linear switch table makes `15 - x` after it, from a switch of eight cases: nothing in the bytes asks for one.
+
+**What the base shows (`x1992/censub.py`, `notand.py`, the whole game text; round 2268F's `subw.py` agrees).**
+| | sites |
+|---|---|
+| `C - v`, v's bound visible and within C: the fold missing | 6, the ones above |
+| the folded form, `xor` of a masked value with C | 0 (0xf7f80f, `(x & 2) ^ 3`, is a select's) |
+| `not r; and r, C`, C of 3 or more: the folded form of `C - (x & C)` | 0, but for one `and 0xffff` |
+| `C - v` with no bound on v in its block | 182, 39 of them in rows; those with C = 7, 15, 127 and 255 read in the draft functions: a pointer difference, a loop's counter, a bound known by a branch alone, a minuend that is not constant: the fold does not ask for them |
+| `31 - lzcnt` | 8, neutral: `_lzcnt_u32` of the compiler's own header, whose answer may be 32; `__builtin_clz` would have folded (compiled, `x1992/v/lz.cpp`) |
+
+6 for, 0 against. **The weak side:** the six are one idiom of one library whose files are -O0 units (FUN_0131cdb0's is the library's sampler setter, taken in line at the link), so all six show the LINK's InstCombine. Over the whole module of our text (a445417bb with the open patches) the link's fold has these six places and no other to act on (`-tlg-subxor-log`, `x1992/log/arms94.out`). For the units' own runs the base shows nothing either way.
+
+**The decision.** `tools/patches/llvm-3.7.1-subxor-01-low-mask-minus-value-kept.patch`: the block is left out of visitSub. Every other fold of a subtraction is unchanged.
+
+**Measured.**
+The link and the code generation over the whole module (the text of a445417bb with the open patches 01, 02, 03, 05, 06 and tree f's setters; code by the installed line's code generator; control: the same binaries with the fold on, link and code byte-identical to the installed compiler's, 0 of 16,650 functions differ):
+
+| | functions changed | toward / away | rows lost of 12,872 | newly equal |
+|---|---|---|---|---|
+| **the fold left out at the link** | 6 | 6 / 0 | 0 | FUN_0132a670, FUN_0132a9a0, FUN_0132b050, FUN_0132b310 |
+
+The other two are FUN_0132acd0 (889 bytes, equal with the text origin/main has since bef934583, below) and FUN_0131cdb0.
+
+The unit stage over every game unit (the same text; the patch files' compiler against the installed one; `x1992/w/units94.sh`, `w/udis.py`): the optimised bitcode of 9,694 of 9,694 units is the same text once the study's own directory names are taken out. The rule acts at the link alone. (Two units that differed on e023cbf32 are the graphics library's, at -O0 since D148.)
+
+**In minis, from the text, by the patch FILES' compiler (clang-f, opt-f), every relocation target compared:** with origin/main's text (bef934583) all five setters are EQUAL: FUN_0132a670 200 of 200 (805 bytes), FUN_0132a9a0 197 of 197 (808), FUN_0132acd0 218 of 218 (889), FUN_0132b050 164 of 164 (691), FUN_0132b310 162 of 162 (691); 0 bad targets. FUN_0132acd0 is a second witness of another kind: its two `15 - slot`, one in each arm, are joined in the base (0x132aed3 complements the entry's shift), and the fold is what keeps this build from joining them. FUN_0131cdb0 with the sampler setter in the library's file (`patches_src94/05_sampler.patch`): 1,769 of 1,785 bytes, 117 of 393 in place (1,750 and 21 with the fold): a draft, the subtraction at 0x131d096 the base's.
+
+**The library units.** The 84 src/sce units: no object changes by this rule (83 identical under the patch files' compiler; the one that differs, FUN_001a9e10, differs by D153's rule alone, `x1992/sce94.sh`, `w/lsrlog.sh`).
+
+**Together with D156 (round 1998X).** The pair clang-c / opt-c, this rule in and `lcssa-01` out: the five setters equal in a mini of 143 units on 5c93dd79b with the landing's text, 0 rows lost; figures in D156.
+
+**What is not excluded.** This is a private change: no public revision lacks the fold, and no source gives a reason for taking it out. It rests on the six sites of one library, on none against it, and on the fold acting nowhere else in our module. A change of another shape (the fold refused for a shift's amount alone, or for a 16-bit result) would give the same six sites and is not told apart from this one.
+
+**Trigger to revisit.** A base site with the folded form; a public or vendor source that explains the subtraction another way.
+
+## D155. A test of another unit's constant answer is kept by the released compiler: the call stands under a cast at the link. ipret-01 is not taken (2026-12-23)
+
+**The question.** Nine calls of the base, in three functions, test an answer that can only be one constant: FUN_00c32940 (0xc35cd4, 0xc35d04, 0xc35d2e: FUN_00d8ba30, FUN_00d37b20, FUN_00ca7750), FUN_00cc5b30 (0xcc5ded, 0xcc5e16, 0xcc6a24, 0xcc6a4d: FUN_00c696d0; 0xcc6605: FUN_00d662a0) and FUN_00ee5950 (0xee5a93: FUN_00edd740). This build folds the test at the link. Is that a rule of the base's compiler, or a property of the text?
+
+**The fold (LLVM 3.7.1, lib/Transforms/Scalar/SCCP.cpp).** IPSCCP is the link's first pass (PassManagerBuilder.cpp:440). It tracks the result of every definition (:1713-1716) and gives it to each DIRECT call. A call whose callee is a cast has no called function (visitCallSite, :1083): its answer is unknown. InstCombine removes the cast later, before the inliner, and nothing of it is left in the bytes.
+
+**Where a cast comes from, with one declaration in one header.** clang writes `{}*` for a member that points to a function when that function's type is the very one being converted (tools/clang/lib/CodeGen/CodeGenTypes.cpp, `FunctionsBeingProcessed`, :527-530). So a unit whose FIRST use of a class is a function of the same signature as one of the class's callbacks holds another type under the class's name than its neighbours do. The linker maps two types on each other only if they are isomorphic (lib/Linker/LinkModules.cpp, areTypesIsomorphic, :132); `{}*` and a function's pointer are not. The class, and every class that reaches it, has a twin, and each call between the two sides is under a cast.
+
+**Our own module has it** (`x1992/castcen.py`, the linked module of e023cbf32 before the link's list): 606 of 94,768 direct calls, of 73 functions, stand under a cast, FUN_00ee5c10's of FUN_00edd7f0 among them (a445417bb: 605 of 95,412, of 70).
+
+**The nine sites.**
+| caller | the answer read as | the callee sets | declarations in our tree | the class the callee takes reaches |
+|---|---|---|---|---|
+| FUN_00c32940, three | eax | eax | one each (FUN_00d8ba30 not written) | Type00503fb0, the registration's record: `create`, `destroy` |
+| FUN_00cc5b30, four, FUN_00c696d0 | eax | eax | neither is written | not known |
+| FUN_00cc5b30, one, FUN_00d662a0 | eax | eax | one, a header's | Type00503fb0 |
+| FUN_00ee5950, one | eax, `js` | eax | one, a header's | PlayerOps00edd500: `setParameter` |
+
+No site reads al, so two declarations with `bool` and `int` are excluded for all nine. A C call without a prototype is excluded at 0xee5a93 (clang would clear al).
+
+**Measured (text of cf33de6d5, the INSTALLED compiler, clang 7bdce6b9, opt a83e9853, the fold on; match_check.compare with every relocation target).**
+- FUN_00edd740 and FUN_00ede020 moved into leaf_00edd500.cpp (sndx_player.c), between FUN_00edd500 and FUN_00edd7f0 as the base has them: **FUN_00ee5950 EQUAL, 112 of 112, 388 bytes** (384 and 80 of 112 before). The nine rows of the three units are equal before and after. FUN_00edd500 is the file's first function and has `setParameter`'s signature.
+- The same in the WHOLE module (a445417bb with the open text patches 01, 02, 03, 05, 06 and tree f's 44; installed compiler; `x1992/eqh94.py`): 12,872 rows, all equal; FUN_00ee5950 EQUAL, 388 bytes, 0 bad targets; its call of FUN_00edd740 is one of the module's 606 under a cast.
+- A probe, not a text: a function `void (Object016b9108 *)`, which is `destroy`'s signature, put first in func_00c32940.cpp: the tests of FUN_00d37b20 and FUN_00ca7750 are both kept, as the base has them. The callees' files are unchanged. One cause in a caller's file gives all of its sites.
+- Not shown: which function stands first in the files of FUN_00c32940 and FUN_00cc5b30. FUN_00cc5b30 is not written, so its five sites rest on the mechanism alone.
+
+**The decision.** ipret-01 (`x1992/patches_final92/`) is not installed. The rule is not narrower than a source form: the only one of the three callers that is written to the end is equal without it.
+
+**For the trees.** A test of another file's constant answer: write the test, put the callee and the caller in their own files, and look at which function each file begins with. Do not move the callee into the caller's file.
+
+**Trigger to revisit.** A base function that keeps such a test where the callee takes no class with a function's pointer in reach.
+
+**The rule's arm, for the record.** The whole module (a445417bb with the open text patches, patch 06 among them; control q0): 1 function changes, FUN_00c32940's draft (13,970 to 13,976 bytes of 16,186); 12,872 rows, 0 lost, nothing newly equal.
+
+## D156. The loop-closed phis are removed by the link and not by the units: lcssa-01 is withdrawn, lsrbest-01 is not needed (2026-12-23)
+
+**The question.** `lcssa-01` (D81; upstream r271602, 3.9.0) adds InstructionSimplify after the last loop-invariant code motion of -O2, so that a value a loop leaves behind reaches code generation without its one-entry phi. It was taken on 2026-11-14 for FUN_00cb57e0 and the fourteen functions of the 0xf1a950 family, when each unit was still compiled to its end. Two drafts spoke against it then, 0x1af9d0 and 0x583bb0. Does anything need it now?
+
+**The mechanism (LLVM 3.7.1).** The game is linked as one module (D83, D87). The link's own list runs InstCombine twice after the units' last LICM (lib/Transforms/IPO/PassManagerBuilder.cpp:478 and :524), and InstCombine folds a phi of one entry. So in the game the phis go at the link, with or without the rule. The objects of [0x1a3a70, 0x1afa60) (src/sce, D91) never see that link: their phis stay, unless the rule takes them.
+
+**What the base shows.** In the unlinked objects the phis are there: four functions, none against. In the linked game the released passes take them away in time for every row, and where the rule had taken them away earlier, in the units, twelve functions came out differently, none of them nearer the base.
+
+| src/sce, aligned instructions | base | with lcssa-01 | without |
+|---|---|---|---|
+| FUN_001af9d0 | 21 | 7 | **21: EQUAL**, 22 of 22 with the nop, 64 B |
+| FUN_001af930 | 52 | 36 | **52: EQUAL**, 53 of 53, 155 B |
+| FUN_001a5eb0 | 90 | 56 | 88 |
+| FUN_001a5cb0 | 142 | 90 | 122 |
+
+The texts are the tree's, unchanged. The other 120 functions of the 84 units do not change by the rule.
+
+**Measured over the whole module** (the text of a445417bb with the open text patches, patches_src94/03 and 06 among them; every one of the 9,694 units put through the unit stage without the rule, then the installed link and code generation; control: 61 units byte-identical when the same binary has the rule; `x1992/w/unitarm.sh`, `log/arm_nl.out`):
+
+| units whose bitcode changes | functions changed after the link | toward / same / away | rows lost of 12,872 | newly equal |
+|---|---|---|---|---|
+| 1,587 | 12 | 9 / 1 / 0, and the two sorts | **0** | FUN_01003940, FUN_01004380, FUN_00ed4240 |
+
+- **The record sorts.** FUN_01003940 (643 of 643 instructions, 2,615 bytes) and FUN_01004380 (807 of 807, 3,303 bytes) are EQUAL with every target, and so is their caller FUN_00ff2bf0 (1,007 of 1,007), with the RELEASED loop strength reduction. With the rule they were 2,679 and 3,351 bytes. The study had put that on NarrowSearchSpaceByPickingWinnerRegs (D153, lsrbest-01, held): that local rule only undid what this one had done, and is dropped.
+- FUN_00ed4240 (sndx): 102 of 102, from 32.
+- Drafts toward the base, aligned instructions: FUN_00aeffb0 85 to 133 of 241, FUN_0057f430 121 to 140 of 152, FUN_00c11cf0 60 to 70 of 96 (its size now the base's), FUN_00e66290 118 to 128 of 152, FUN_00c127a0 125 to 127 of 143, and three by one instruction.
+- The rows the rule was taken for, FUN_00cb57e0 and FUN_00f1a950 with its copies, are equal without it, as is FUN_00dacb80, which D81 counted for the rule.
+
+**The decision.** `tools/patches/llvm-3.7.1-lcssa-01-instsimplify-after-late-licm.patch` is removed; nothing replaces it. One forward port fewer. The other two patches of PassManagerBuilder.cpp, ltopre-01 and unswitch-01, apply to the released file without it (one hunk with an offset of 3 lines).
+
+**What it settles.** D81's "what stands against" for this rule, and its trigger ("a row or draft that needs the phi kept beside one that needs it gone"): the two stand in two kinds of object, not in two compilers.
+
+**Text to change with it.** `x1992/patches_final98/11_compiler_comments.patch` (config/flags.base.txt:45, :53-54, :91, :93-94, tools/build_llvm.sh:35, :49).
+
+**New rows (`x1992/rows_1996.txt`):** FUN_01003940, FUN_01004380, FUN_00ff2bf0 (text: `x1992/patches_src94/03_record_sorts.patch`), FUN_00ed4240 (its stale note: `patches_src96/10_ed4240_note.patch`), FUN_001af9d0 and FUN_001af930 (theirs: `patches_src96/09_sce_notes.patch`). The bytes of the two sorts are also those of FUN_0126ee60 and FUN_0126f8a0, whose caller is not written so yet.
+
+**Together with D154 (round 1998X).** clang-c and opt-c: PassManagerBuilder.cpp and InstCombineAddSub.cpp from the released tarball with the patch files that remain (ltopre-01, subxor-01, unswitch-01) over the installed line's other objects. A mini of 143 units on 5c93dd79b with the landing's five text patches, the front end, the unit stage and the code generation by clang-c and the link by opt-c: the nine game rows of the two decisions equal, 0 bad targets, 0 of 278 rows lost against the installed compiler; src/sce by clang-c: 90 of 90.
+
+**What is not excluded.** That the original's units did run such a pass and the unlinked objects came from another build of the compiler: no game row tells the two apart, and nine drafts of twelve are nearer without it. That the phis go at the link by InstCombine is read from the pass list and not traced for each row.
+
+**The whole build.** The compiler built whole by tools/build_llvm.sh from the tarball and this patch set (subxor-01 in, lcssa-01 out) passed the gate with this landing: 15,891 rows, every loaded segment equal.
+
+**Trigger to revisit.** A game row that keeps a loop-closed phi through the link, or a src/sce function that needs it gone.

@@ -70,7 +70,7 @@ static inline int rangeState(float distance, float height) /* derived name */
 // order of two constants), 0x463e24 (the test before the two reloads), 0x463e37 (the point's z and
 // w one 8-byte load here, two of 4 in the base), 0x464181 (`own` tested before `along`), 0x4642b5
 // (`engaged` tested alone), 0x4642e6 (the longer arm laid last), 0x464687 (`other` compared last),
-// the ladder of nextCondorState() at 0x46491a.
+// the constants 0 and 1 of nextCondorState() at 0x464939 (made again here, kept in the base).
 void FUN_00463a90(Part016a9a38_388 *part, Component0043c0c0 *soldier,
                   float elapsed) /* derived name */
 {

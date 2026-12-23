@@ -8,7 +8,8 @@
  * its array twice with std::sort: by the vector's first lane (FUN_01003940,
  * FUN_0126ee60), then, when the first lanes span little, by its third
  * (FUN_01004380, FUN_0126f8a0). The orders are empty function objects (the
- * sorts take the range and the budget alone), one pair for each caller. */
+ * sorts take the range and the budget alone), one pair for each caller:
+ * lambdas in FUN_00ff2bf0 (func_01000ba0.cpp), the twin's below. */
 #ifndef TLG_GAME_SORTENTRY00FF2BF0_H
 #define TLG_GAME_SORTENTRY00FF2BF0_H
 
@@ -17,22 +18,6 @@
 #include "tlg_game_vector00fdab40.h"
 
 typedef std::pair<Vector4Loop, int> SortEntry00ff2bf0; /* derived name */
-
-struct LessX00ff2bf0 { /* derived name */
-
-    bool operator()(const SortEntry00ff2bf0 &a, const SortEntry00ff2bf0 &b) const
-    {
-        return a.first.v[0] < b.first.v[0];
-    }
-};
-
-struct LessZ00ff2bf0 { /* derived name */
-
-    bool operator()(const SortEntry00ff2bf0 &a, const SortEntry00ff2bf0 &b) const
-    {
-        return a.first.v[2] < b.first.v[2];
-    }
-};
 
 struct LessX0125f2c0 { /* derived name */
 

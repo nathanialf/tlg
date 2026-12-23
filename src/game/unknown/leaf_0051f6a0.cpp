@@ -20,10 +20,10 @@ static inline float distanceBetween(const Float4 &a, const Float4 &b)
 // that one register naming (a per-point ternary instead puts the loads in the branches: 475 bytes).
 int FUN_0051f6a0(float *radius, const PathPoint0051b980 *point, int flat)
 {
-    const PathPoint0051b980 *previous = point->previous8;
+    const PathPoint0051b980 *previous = static_cast<const PathPoint0051b980 *>(point->previous8);
     if (!previous)
         return 0;
-    const PathPoint0051b980 *next = point->next0;
+    const PathPoint0051b980 *next = static_cast<const PathPoint0051b980 *>(point->next0);
     if (!next)
         return 0;
     Float4 a(previous->point);

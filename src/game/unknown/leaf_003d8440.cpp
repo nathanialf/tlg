@@ -53,6 +53,7 @@ void FUN_003d8440(History003d8440 *self, Object016ab1d8 *path, const Float4A &ba
     record.kind = kind;
     record.base = base;
     record.name = name;
-    for (PathPoint0051b980 *point = path->head280; point; point = point->next0)
+    for (PathPoint0051b980 *point = path->head280; point;
+         point = static_cast<PathPoint0051b980 *>(point->next0))
         record.points.push(Float4A(point->point));
 }

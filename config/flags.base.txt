@@ -42,7 +42,7 @@
 #               a thread-local with local linkage kept general-dynamic
 #               (tlsprot, D75); a weak-linkage structor emitted as its own
 #               function (structor, D45); a trap after a noreturn call
-#               (trap, upstream r264224). Six forward ports of later
+#               (trap, upstream r264224). Five forward ports of later
 #               upstream changes the base shows: the inliner credits the
 #               call instruction it removes (inlinecall, r286814); the
 #               compiler-made init and destroy functions get a definition's
@@ -50,8 +50,7 @@
 #               select's expensive operand is sunk into a branch (selsink,
 #               r248439, r250743, r255660); a floating-point constant's
 #               store becomes an integer store after the merge attempt
-#               (fpstore, r248168, r248169, r248190); the loop-closed phis
-#               are removed after the late LICM (lcssa, r271602); a field
+#               (fpstore, r248168, r248169, r248190); a field
 #               of a struct declared with an alignment is aligned as the
 #               struct is (fieldalign, one number of r246985). One
 #               local rule of the two-stage module (D83), no upstream
@@ -87,11 +86,13 @@
 #               place). One local rule of InstCombine, no upstream
 #               state: a select on a one-use bool phi of constants with a
 #               null false arm takes the null first, the constants
-#               inverted (selnull, D98; NOT YET INSTALLED). In the order
+#               inverted (selnull, D98; NOT YET INSTALLED). Another: the
+#               fold of `(2^n - 1) - x` into an xor is left out (subxor,
+#               D154). In the order
 #               they apply (the glob's): atomic-02,
 #               cvtzero, fieldalign, fpstore, initattrs,
-#               inlinecall, jumpthread, lcssa, lockdec-01, lockdec-02,
-#               ltopre, lxadd, selnull, selsink, sspnop, structor,
+#               inlinecall, jumpthread, lockdec-01, lockdec-02,
+#               ltopre, lxadd, selnull, selsink, sspnop, structor, subxor,
 #               tailmerge, tlsprot, trap, unswitch.
 #               5,980 of its 16,344 functions load a stack canary, those that
 #               take a local's address or hold an array (tools/fingerprint.py

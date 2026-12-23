@@ -784,10 +784,6 @@ static inline float distanceSquared(const Float4A &a, const Float4 &b)
  * space and sorted by x, by z when they span little; the hand takes one end
  * of the row, turned to look along the edge. With no edge the target entry's
  * own frame is taken. */
-// NONMATCHING: this function's own bytes are the base's (5,293, round 2234D); the two sort workers it
-// calls are not: std::sort's instances over the two orders below are 2,679 and 3,351 bytes for
-// FUN_01003940's 2,615 (the lower scan's induction variable) and FUN_01004380's 3,303 (and its median), so
-// the calls at 0xff38cb and 0xff3901 have no target yet. The three are claimed together.
 void Object00ff18f0::slot5(Object016d5140 *fade) /* derived name */
 {
     if (reference->node && reference->asked1e8) {

@@ -25,7 +25,7 @@ int FUN_00ab2e00(Object016ab1d8 *path, float first, float second, float *minRadi
     if (PathPoint0051b980 *point = path->unknown270) {
         float position = first;
         if (second >= 0.0f) {
-            for (; point; point = point->next0) {
+            for (; point; point = static_cast<PathPoint0051b980 *>(point->next0)) {
                 if (position >= first) {
                     if (position >= second)
                         break;
@@ -54,7 +54,7 @@ int FUN_00ab2e00(Object016ab1d8 *path, float first, float second, float *minRadi
                             *minRadius = radius;
                     }
                 }
-                point = point->previous8;
+                point = static_cast<PathPoint0051b980 *>(point->previous8);
                 if (!point)
                     break;
                 position -= point->step14;

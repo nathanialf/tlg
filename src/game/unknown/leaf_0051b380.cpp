@@ -11,10 +11,11 @@ void FUN_0051b380(Object016ab1d8 *path)
         return;
     float ahead = 0.0f;
     const float aheadLimit = 2.0f * path->Interval + path->FrontLen;
-    for (PathPoint0051b980 *point = path->unknown270; point; point = point->next0) {
+    for (PathPoint0051b980 *point = path->unknown270; point;
+         point = static_cast<PathPoint0051b980 *>(point->next0)) {
         if (ahead > aheadLimit) {
             while (point) {
-                PathPoint0051b980 *next = point->next0;
+                PathPoint0051b980 *next = static_cast<PathPoint0051b980 *>(point->next0);
                 path->removePoint(point);
                 delete point;
                 point = next;
@@ -26,10 +27,11 @@ void FUN_0051b380(Object016ab1d8 *path)
     path->FrontRest = ahead;
     float behind = 0.0f;
     const float behindLimit = 2.0f * path->Interval + path->BackLen;
-    for (PathPoint0051b980 *point = path->unknown270->previous8; point; point = point->previous8) {
+    for (PathPoint0051b980 *point = static_cast<PathPoint0051b980 *>(path->unknown270->previous8);
+         point; point = static_cast<PathPoint0051b980 *>(point->previous8)) {
         if (behind > behindLimit) {
             while (point) {
-                PathPoint0051b980 *previous = point->previous8;
+                PathPoint0051b980 *previous = static_cast<PathPoint0051b980 *>(point->previous8);
                 path->removePoint(point);
                 delete point;
                 point = previous;

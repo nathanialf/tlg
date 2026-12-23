@@ -147,3 +147,24 @@ void CommandBuffer01496a80::setUserDataRegion(u32 stage, u32 slot, const u32 *va
     memcpy(packet + 2, values, dwords * sizeof(u32));
     cursor += packetDwords;
 }
+
+void CommandBuffer01496a80::dumpConstants(const void *target, u32 offset, u32 dwords)
+{
+    const u64 address = reinterpret_cast<u64>(target);
+    if (offset >= 0xc000 || dwords * sizeof(u32) > 0xc000 || offset + dwords * sizeof(u32) > 0xc000)
+        dwords = 0;
+    if (remaining() < 5 && !reserve(this, 5, userData))
+        return;
+    u32 *packet = cursor;
+    /* the packet's values made first, as in setPointerInUserData, then stored (0x132e287 to
+     * 0x132e2aa) */
+    u32 count = dwords & 0x7fff;
+    u32 low = static_cast<u32>(address) & 0xfffffffc;
+    u32 high = static_cast<u32>(address >> 32);
+    packet[0] = 0xc0038300;
+    packet[1] = offset;
+    packet[2] = count;
+    packet[3] = low;
+    packet[4] = high;
+    cursor += 5;
+}

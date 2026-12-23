@@ -399,30 +399,9 @@ struct Member01313f00 {
         return reinterpret_cast<Descriptor0132a670 *>(constants->allocateConstants(offset, 32));
     }
 
-    /* a sampler set in a stage's slot: its four words (the sampler state's
-     * at +0x64) copied into the group's block, the slot marked set; the
-     * stage marked when the slot is bound (FUN_0131cdb0's, inlined there:
-     * the setters of the other tables are out of line, leaf_0132a670.cpp) */
-    void setSampler(u32 stage, u32 index, const u32 *sampler)
-    {
-        u8 stageBit = 1 << stage;
-        shadersDirty |= stageBit;
-        u32 slot = index & 7;
-        u16 bit = 1 << (15 - slot);
-        u32 group = index >> 3;
-        Stage0132a670 &state = stageTables[stage];
-        Group0132a670 &block = state.samplers[group];
-        retireGroup(block, bit);
-        if (!block.current)
-            block.current = allocateSamplers(stage, group);
-        block.current[slot] = *reinterpret_cast<const Descriptor0132a670 *>(sampler);
-        setSlot(state.samplers, group, bit);
-        u16 mask = 1 << index;
-        if (state.samplerBound & mask)
-            slotsSet |= stageBit;
-        state.samplerMask |= mask;
-        state.changes |= 0x20000000;
-    }
+    /* a sampler set in a stage's slot (leaf_0132a670.cpp, with the setters of
+     * the other tables); its one caller, FUN_0131cdb0, holds it in line */
+    void setSampler(u32 stage, u32 index, const u32 *sampler);
 
     /* a group of eight unordered slots of the first stage, two descriptors each */
     inline Descriptor0132a670 *allocateUnordered(u32 group)

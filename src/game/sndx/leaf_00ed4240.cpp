@@ -12,7 +12,6 @@ struct Entry00ed4240 { /* derived name */
 };
 
 /* derived name: entries first to last (inclusive) sorted by key, in place */
-// NONMATCHING: 340 bytes, size and structure equal; registers only: with j declared before i the entry is the base's (last in r14, first in r15); left: the base copies first into a new register for i after the pivot copy (`mov r14d, r15d`), this build uses first's register for i, so i and the scan pointer trade r14/r15; the scans' `inc` sits one instruction earlier in the base
 void FUN_00ed4240(Entry00ed4240 *entries, int first, int last) /* derived name */
 {
     int j = last;

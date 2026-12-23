@@ -202,31 +202,11 @@ static inline const u32 *descriptor(const Stage0132a670 &state, const Member0132
     return reinterpret_cast<const u32 *>(block + entry.groupSlot);
 }
 
-/* derived name: words of the constant engine's memory from a byte offset dumped to an address
- * (the packet 0xc0038300); a region past the 48 KiB dumps nothing */
-static inline void dumpConstants(CommandBuffer01496a80 *commands, const void *target, u32 offset,
-                                 u32 dwords)
-{
-    const u64 address = reinterpret_cast<u64>(target);
-    const u64 bytes = dwords * sizeof(u32);
-    if (offset >= 0xc000 || bytes > 0xc000 || offset + bytes > 0xc000)
-        dwords = 0;
-    if (commands->remaining() < 5 && !commands->reserve(commands, 5, commands->userData))
-        return;
-    u32 *packet = commands->cursor;
-    packet[0] = 0xc0038300;
-    packet[1] = offset;
-    packet[2] = dwords & 0x7fff;
-    packet[3] = static_cast<u32>(address) & 0xfffffffc;
-    packet[4] = static_cast<u32>(address >> 32);
-    commands->cursor += 5;
-}
-
 /* derived name: a stage's user data written to the graphics buffer: single descriptors, words and
  * the tables' addresses, the rest into the overflow block when the shader has one, then the special
  * slots through the table of calls, then the changed tables dumped from the constant engine's
  * memory into their rings */
-// NONMATCHING: 6207 bytes of 6043, 1268 of 1350 instructions aligned: registers and frame slots from loop 1 on
+// NONMATCHING: 6204 bytes of 6043, 1276 of 1350 instructions aligned: registers and frame slots from loop 1 on
 void FUN_0132cb90(Member01313f00 *self, u32 stage)
 {
     const u8 stageBit = 1 << stage;
@@ -463,7 +443,8 @@ void FUN_0132cb90(Member01313f00 *self, u32 stage)
             Ring0130c660 &ring = state.rings[kind];
             const u16 offset = (D_1525f40[kind] + stageWords) * 4;
             const u16 dwords = D_1525f4a[kind] * used[kind];
-            dumpConstants(self->constants, ring.entry(true), offset, dwords);
+            const u32 *entry = ring.entry(true);
+            self->constants->dumpConstants(entry, offset, dwords);
             ring.last = (ring.last + 1) % ring.count;
             self->unknowne55c |= ring.last == ring.unknown18 || ring.last == ring.halfBehind;
             dumped &= others;

@@ -36,7 +36,7 @@ int FUN_00ab8500(lua_State *state) /* derived name */
         float walked = 0.0f;
         unsigned bends = 0;
         unsigned straight = 0;
-        for (; point; point = point->next0) {
+        for (; point; point = static_cast<PathPoint0051b980 *>(point->next0)) {
             float radius;
             if (FUN_0051f6a0(&radius, point, 0) && maxRadius >= radius) {
                 ++bends;

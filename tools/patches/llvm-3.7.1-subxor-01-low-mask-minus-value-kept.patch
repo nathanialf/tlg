@@ -1,0 +1,31 @@
+llvm-3.7.1 private change: (2^n - 1) - x is kept as a subtraction (D154)
+
+InstCombiner::visitSub turns it into an xor when the bits of x above n are
+known zero. The base keeps `mov ecx, 15; sub ecx, x` with x = index & 7 at all
+six sites that qualify (0x131d096, 0x132a6ac, 0x132a9dd, 0x132ad0d, 0x132b086,
+0x132b346) and shows the folded form nowhere. Every public release has the
+fold (until r236268 in SimplifyDemandedUseBits), so this restores no public
+state. The other folds of a subtraction are unchanged.
+
+--- a/lib/Transforms/InstCombine/InstCombineAddSub.cpp
++++ b/lib/Transforms/InstCombine/InstCombineAddSub.cpp
+@@ -1574,19 +1574,6 @@
+           CI->getValue() == I.getType()->getPrimitiveSizeInBits() - 1)
+         return BinaryOperator::CreateLShr(X, CI);
+     }
+-
+-    // Turn this into a xor if LHS is 2^n-1 and the remaining bits are known
+-    // zero.
+-    APInt IntVal = C->getValue();
+-    if ((IntVal + 1).isPowerOf2()) {
+-      unsigned BitWidth = I.getType()->getScalarSizeInBits();
+-      APInt KnownZero(BitWidth, 0);
+-      APInt KnownOne(BitWidth, 0);
+-      computeKnownBits(&I, KnownZero, KnownOne, 0, &I);
+-      if ((IntVal | KnownZero).isAllOnesValue()) {
+-        return BinaryOperator::CreateXor(Op1, C);
+-      }
+-    }
+   }
+ 
+ 

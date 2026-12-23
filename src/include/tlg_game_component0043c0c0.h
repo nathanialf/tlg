@@ -223,7 +223,7 @@ struct Component0043c0c0 : Object01343880 { /* derived name */
     u8 unknown9c8[0x14];
     bool unknown9dc; /* +0x9dc (FUN_00abf840) */
 
-    /* component0043c0c0_condorstate.cpp; in line in FUN_00463a90 */
+    /* leaf_0042e5e0.cpp; in line in FUN_00463a90 */
     int nextCondorState(const Part016a9a38_388 *part, bool noticed) const; /* derived name */
 };
 

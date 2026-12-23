@@ -26,7 +26,7 @@ void FUN_0051e6c0(PathPoint0051b980 &out, const Object016ab1d8 *path,
         float x = point->direction30.x;
         float y = point->direction30.y;
         float z = point->direction30.z;
-        if (const PathPoint0051b980 *next = point->next0) {
+        if (const PathPoint0051b980 *next = static_cast<const PathPoint0051b980 *>(point->next0)) {
             const Float4A &to = next->direction30;
             const float toSquared = to.x * to.x + to.y * to.y + to.z * to.z;
             float scale = 0.0f;

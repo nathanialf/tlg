@@ -29,7 +29,7 @@ PathPoint0051b980 FUN_0051e210(Object016ab1d8 *path, PathPoint0051b980 *point, f
 {
     if (point) {
         Vector0077bac0 direction(point->direction30);
-        if (const PathPoint0051b980 *next = point->next0) {
+        if (const PathPoint0051b980 *next = static_cast<const PathPoint0051b980 *>(point->next0)) {
             const Float4A &to = next->direction30;
             const float toSquared = to.x * to.x + to.y * to.y + to.z * to.z;
             float scale = 0.0f;

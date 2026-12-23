@@ -17,9 +17,6 @@
  * retired slots remain gets a new block too. The masks say which slots are
  * set; a slot set or cleared that the bound mask holds marks the stage. */
 
-// NONMATCHING: 193/200, 803 of 805 bytes: only the entry's 15 - slot, which InstCombine makes an xor
-// (visitSub, the known bits; 0x132a6a4 to 0x132a6b3): with the subtraction put back in the optimised
-// module by hand every byte is the base's
 void FUN_0132a670(Member01313f00 *self, u32 stage, u32 index, const u32 *texture) /* derived name */
 {
     const u32 stageBit = 1 << stage;
@@ -63,7 +60,6 @@ void FUN_0132a670(Member01313f00 *self, u32 stage, u32 index, const u32 *texture
     }
 }
 
-// NONMATCHING: 188/197, 806 of 808 bytes: as FUN_0132a670 (0x132a9d4 to 0x132a9e5), equal likewise with the subtraction
 void FUN_0132a9a0(Member01313f00 *self, u32 stage, u32 index, const u32 *buffer) /* derived name */
 {
     const u32 stageBit = 1 << stage;
@@ -107,9 +103,6 @@ void FUN_0132a9a0(Member01313f00 *self, u32 stage, u32 index, const u32 *buffer)
     }
 }
 
-// NONMATCHING: 31/218, 884 of 889 bytes: as FUN_0132a670 (0x132ad04 to 0x132ad15), and that fold keeps the
-// second 15 - slot from being joined to the first (0x132aed3 complements the entry's shift): with the
-// subtraction put back and the two joined every byte is the base's
 void FUN_0132acd0(Member01313f00 *self, u32 stage, u32 index, const u32 *buffer) /* derived name */
 {
     const u32 stageBit = 1 << stage;
@@ -146,9 +139,6 @@ void FUN_0132acd0(Member01313f00 *self, u32 stage, u32 index, const u32 *buffer)
     }
 }
 
-// NONMATCHING: 155/164, 689 of 691 bytes: only the entry's 15 - slot, which InstCombine makes an xor
-// (visitSub, the known bits; 0x132b069, 0x132b086): with the subtraction put back in the optimised
-// module by hand every byte is the base's
 void FUN_0132b050(Member01313f00 *self, u32 index, const u32 *view) /* derived name */
 {
     self->shadersDirty |= 1;
@@ -179,7 +169,6 @@ void FUN_0132b050(Member01313f00 *self, u32 index, const u32 *view) /* derived n
     }
 }
 
-// NONMATCHING: 153/162, 689 of 691 bytes: as FUN_0132b050, equal likewise with the subtraction
 void FUN_0132b310(Member01313f00 *self, u32 index, const u32 *view) /* derived name */
 {
     self->shadersDirty |= 1;
@@ -208,6 +197,36 @@ void FUN_0132b310(Member01313f00 *self, u32 index, const u32 *view) /* derived n
     } else {
         state.unorderedMask &= ~u64(mask);
     }
+}
+
+/* derived name: a sampler set in a stage's slot: its four words copied into
+ * the group's block, the slot marked set, the stage marked when the slot is
+ * bound. The base holds it at no address: the link took it into FUN_0131cdb0
+ * (0x131d070 to 0x131d2b7), its one caller. */
+void Member01313f00::setSampler(u32 stage, u32 index, const u32 *sampler)
+{
+    const u32 stageBit = 1 << stage;
+    const u32 slot = index & 7;
+    const u16 bit = 1 << (15 - slot);
+    Stage0132a670 &state = stageTables[stage];
+    shadersDirty |= stageBit;
+    const u32 group = index >> 3;
+    if (!state.samplers[group].previous && (state.samplers[group].bits & bit)) {
+        state.samplers[group].previousBits = state.samplers[group].bits;
+        state.samplers[group].previous = state.samplers[group].current;
+        state.samplers[group].current = 0;
+        state.samplers[group].bits = 0;
+    }
+    Group0132a670 &block = state.samplers[group];
+    if (!block.current)
+        block.current = allocateSamplers(stage, group);
+    block.current[slot] = *reinterpret_cast<const Descriptor0132a670 *>(sampler);
+    setSlot(state.samplers, group, bit);
+    u16 mask = 1 << index;
+    if (state.samplerBound & mask)
+        slotsSet |= stageBit;
+    state.samplerMask |= mask;
+    state.changes |= 0x20000000;
 }
 
 /* derived name: the stage's own words, up to 16, the highest first through a falling switch (the

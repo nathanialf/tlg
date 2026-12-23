@@ -5,10 +5,6 @@
  * the stack's top given a name: a C function's own, a script function's in
  * its code's debug information (which must be there), the collector's
  * barrier passed for the object that keeps it; the call timed */
-// NONMATCHING: 780 bytes for 785 in a mini with leaf_00dbca50.cpp (FUN_00dc6090's body; round 2178E):
-// one instruction: the base reads the state's global for the barrier in each arm, in the method's
-// before the name is stored (0xdb695d) and in the closure's after (0xdb6945), so the two reads stay two;
-// here both follow the store and are joined
 void FUN_00db6800(lua_State *s, const char *name)
 {
     if (!(s != 0)) {
@@ -51,8 +47,10 @@ void FUN_00db6800(lua_State *s, const char *name)
                    HKS_VM_DEBUG_FILE, 1242);
             __builtin_trap();
         }
+        /* read before the name is (0xdb695d) */
+        HksGlobal *global = s->global;
         debugInfo->name = static_cast<HksString *>(string.value.pointer);
-        gcBarrier(s, reinterpret_cast<HksGcObject *>(method), &string);
+        gcBarrier(global, reinterpret_cast<HksGcObject *>(method), &string);
     }
     pop(s, 1);
 }

@@ -19,7 +19,7 @@ PathPoint0051b980 *FUN_0051de70(Object016ab1d8 *path, float distance,
         return 0;
     PathPoint0051b980 *previous = 0;
     do {
-        PathPoint0051b980 *next = point->previous8;
+        PathPoint0051b980 *next = static_cast<PathPoint0051b980 *>(point->previous8);
         if (previous && next) {
             if (point != path->unknown270) {
                 const Float4A middle = (previous->point + next->point) * 0.5f;
@@ -32,8 +32,9 @@ PathPoint0051b980 *FUN_0051de70(Object016ab1d8 *path, float distance,
                 point->point.z = z;
                 if (point->next0) {
                     float length;
-                    const Float4 direction =
-                        directionBetween(point->point, point->next0->point, length);
+                    const Float4 direction = directionBetween(
+                        point->point, static_cast<PathPoint0051b980 *>(point->next0)->point,
+                        length);
                     point->length10 = length;
                     point->direction30 = direction;
                     point->step14 = sqrtf(direction.x * direction.x + direction.z * direction.z) *
@@ -41,8 +42,8 @@ PathPoint0051b980 *FUN_0051de70(Object016ab1d8 *path, float distance,
                 }
                 if (next->next0) {
                     float length;
-                    const Float4 direction =
-                        directionBetween(next->point, next->next0->point, length);
+                    const Float4 direction = directionBetween(
+                        next->point, static_cast<PathPoint0051b980 *>(next->next0)->point, length);
                     next->length10 = length;
                     next->direction30 = direction;
                     next->step14 = sqrtf(direction.x * direction.x + direction.z * direction.z) *

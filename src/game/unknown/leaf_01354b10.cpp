@@ -40,7 +40,7 @@ void FUN_01354b10(void *, Object016ab1d8 *path) /* derived name */
             path->unknown270 = point;
             path->unknown278 = 0.0f;
         }
-        PathPoint0051b980 *next = point->next0;
+        PathPoint0051b980 *next = static_cast<PathPoint0051b980 *>(point->next0);
         if (!next)
             break;
         if (passed)
