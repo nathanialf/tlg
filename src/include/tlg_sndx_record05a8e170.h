@@ -125,8 +125,8 @@ struct Record05a8e170 { /* derived name */
      * at 0xecc2d4) */
     volatile s32 unknown17d0;
     u32 unknown17d4;
-    s32 unknown17d8; /* +0x17d8: only the setup's zero store (0xf05739) touches it */
-    u32 unknown17dc; /* +0x17dc: a lock (`lock cmpxchg` at 0xefee64) */
+    s32 unknown17d8;          /* +0x17d8: only the setup's zero store (0xf05739) touches it */
+    volatile u32 unknown17dc; /* +0x17dc: volatile: a lock (`lock cmpxchg` at 0xefee64) */
     u8 unknown17e0[0x20];
     Generator05a8e170 *generators; /* +0x1800 */
     u32 generatorCount;            /* +0x1808: the setting "maxRandomGenerators" */

@@ -148,10 +148,12 @@ extern const char D_15c2269[6]; /* "%s=%s" */
 
 /* derived name: the setting "name=value" handed to the rack of the scope's buss
  * FX `index`, when the half has one. The base holds it in line twice: 0xec06a0
- * (FUN_00ec0170) and 0xec3b16 (FUN_00ec3870) */
+ * (FUN_00ec0170) and 0xec3b16 (FUN_00ec3870); the text's buffer is declared
+ * first (the file is C): the scope is read ahead of the racks' test (0xec3b1d) */
 static inline void setRackParameter(RecordHalf05a8df90 *half, u32 scope, u32 index,
                                     const char *name, const char *value) /* derived name */
 {
+    char setting[0x40];
     Racks00ebf6b0 *racks = half->racks;
     if (!racks)
         return;
@@ -159,7 +161,6 @@ static inline void setRackParameter(RecordHalf05a8df90 *half, u32 scope, u32 ind
     if (entry >= racks->entryCount || !racks->entries)
         return;
     const u32 rack = racks->entries[entry].rack;
-    char setting[0x40];
     FUN_00ed2c10(setting, sizeof(setting), D_15c2269, name, value);
     FUN_00ecf7f0(&racks->racks[rack], setting);
 }

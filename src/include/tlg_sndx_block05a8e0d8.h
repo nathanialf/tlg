@@ -79,7 +79,7 @@ struct Object00efb0a0 { /* derived name */
     s32 users;   /* +0x14: sndxObjectAcquire's */
     s32 readers; /* +0x18: sndxReadLock's */
     u8 unknown1c[0x4];
-    s64 base; /* +0x20: what a place in the resource is counted from */
+    const u8 *base; /* +0x20: its data, what a place in the resource is counted from */
     u8 unknown28[0x18];
     /* its requests' names (in the order of their hashes, as a group's; FUN_00efb180
      * finds a request's place by name) */
@@ -252,7 +252,7 @@ struct Info00eff690 {     /* derived name */
  * resource, 0x68 bytes (its callers' frames: 0x88 below the frame pointer to
  * the canary; cleared whole at 0xefc46f) */
 struct ResourceInfo00efc440 { /* derived name */
-    s64 base;                 /* +0x0: the object's */
+    const u8 *base;           /* +0x0: the object's */
     const char *name;         /* +0x8: "" when the object has none */
     u64 nameLength;           /* +0x10 */
     u32 flags;                /* +0x18: the entry's */

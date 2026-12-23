@@ -260,10 +260,13 @@ int FUN_00ee5770(Track00ee5770 *track, u32 kind, s32 target, s64 at) /* derived 
                 ? reinterpret_cast<const void *>(sequence->unknown10 +
                                                  reinterpret_cast<s64>(&sequence->unknown10))
                 : 0;
-        track->start = start ? reinterpret_cast<s64>(start) - track->player.object->base : 0;
+        track->start =
+            start ? reinterpret_cast<s64>(start) - reinterpret_cast<s64>(track->player.object->base)
+                  : 0;
         track->length = sequence->unknownc;
         track->position = 0;
-        track->address = track->start ? track->start + track->player.object->base : 0;
+        track->address =
+            track->start ? track->start + reinterpret_cast<s64>(track->player.object->base) : 0;
         return 0;
     }
     }
@@ -485,7 +488,9 @@ int FUN_00ee0d50(Track00ee5770 *track, const Start00ee0d50 *start) /* derived na
                 ? reinterpret_cast<const void *>(sequence->unknown10 +
                                                  reinterpret_cast<s64>(&sequence->unknown10))
                 : 0;
-        track->start = begin ? reinterpret_cast<s64>(begin) - track->player.object->base : 0;
+        track->start =
+            begin ? reinterpret_cast<s64>(begin) - reinterpret_cast<s64>(track->player.object->base)
+                  : 0;
         track->length = length;
         track->position = position;
         track->address = 0;

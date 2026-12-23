@@ -19,12 +19,9 @@ void FUN_00f0d7f0(Xfader00f0d330 *xfader, struct Scope00f0ab60 *scope,
  * last call; for a slot with one that moved or a variable that changed, its
  * variables made again from the crossfaders, each handed to its rack as
  * "member=value" */
-// NONMATCHING: 905 bytes for 905 with the sndx units compiled without -fno-strict-aliasing, 191 of
-// 195 instructions aligned with registers masked (round 2280S). With the flag the clearing loop
-// reads the count and the array at each pass. Left without it: (1) the base forms the
-// crossfaders' address apart from its load (0xec3a67, 0xec3a7a); (2) `mov al, 1` ahead of the
-// array's load (0xec3b05); (3) the variable's type is read ahead of the racks' null test
-// (0xec3b1d), here behind it
+// The declarations stand at the head of their blocks, as in a C file (sndx_buss_fx.c): the lifetime
+// of `scope` begins behind the crossfaders' pointer, which keeps that load beside the count's
+// (0xec3997, 0xec39ab) and its address for the second loop (0xec3a67)
 void FUN_00ec3870() /* derived name */
 {
     Record05a8df90 *record = D_5a8df90;
@@ -45,26 +42,21 @@ void FUN_00ec3870() /* derived name */
     for (u32 i = 0; i < 2; ++i) {
         BussFxSlot00ebff80 &slot = half->slots[i];
         int moving = 0;
-        if (u32 count = slot.xfaderCount) {
-            Xfader00f0d330 *xfader = slot.xfaders;
-            do {
-                if (FUN_00f0d490(xfader, 0, seconds) == 1)
-                    moving = 1;
-                ++xfader;
-            } while (--count);
+        Xfader00f0d330 *xfader = slot.xfaders;
+        Scope00ec3c00 scope;
+        for (u32 count = slot.xfaderCount; count != 0; --count, ++xfader) {
+            if (FUN_00f0d490(xfader, 0, seconds) == 1)
+                moving = 1;
         }
         if (moving != 1 && !slot.changed)
             continue;
         for (size_t j = 0; j < slot.variableCount; ++j)
             slot.variables[j].set = false;
-        const Scope00ec3c00 scope = {half, i};
-        if (u32 count = slot.xfaderCount) {
-            Xfader00f0d330 *xfader = slot.xfaders;
-            do {
-                FUN_00f0d7f0(xfader, 0, FUN_00ec3c00, &scope);
-                ++xfader;
-            } while (--count);
-        }
+        scope.context = half;
+        scope.scopeIndex = i;
+        xfader = slot.xfaders;
+        for (u32 count = slot.xfaderCount; count != 0; --count, ++xfader)
+            FUN_00f0d7f0(xfader, 0, FUN_00ec3c00, &scope);
         for (u32 j = 0; j < slot.variableCount; ++j) {
             const Variable00ec3c00 &variable = slot.variables[j];
             char value[0x40];

@@ -58,7 +58,7 @@ static inline s64 resourceOffset(const SndxInstance05a8e008 *instance, const s32
 {
     const char *data =
         *offset != 0 ? reinterpret_cast<const char *>(*offset + reinterpret_cast<s64>(offset)) : 0;
-    return data ? reinterpret_cast<s64>(data) - instance->object->base : 0;
+    return data ? reinterpret_cast<s64>(data) - reinterpret_cast<s64>(instance->object->base) : 0;
 }
 
 /* derived name: the instance takes a setting: its flags and values, and when

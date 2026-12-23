@@ -256,17 +256,14 @@ static f32 parameterValue(Player00edd500 *player, u32 id) /* derived name */
     }
     if ((id & ~15) == 0x1100) {
         const u32 index = id & 7;
-        switch (id & ~7) {
-        case 0x1100:
+        if ((id & ~7) == 0x1100) {
             value = -1.0f;
-            break;
-        case 0x1108:
+        } else if ((id & ~7) == 0x1108) {
             if (player->xfadersSet & (1ull << index)) {
                 const u16 position = player->xfaders[index].position;
                 if (position != 0xffff)
                     value = position;
             }
-            break;
         }
         return value;
     }
@@ -310,12 +307,6 @@ static f32 controlTarget(const Control00ee5c10 *control, f32 current, u32 flags)
     return value;
 }
 
-// NONMATCHING: 1263 bytes for 1254; the loop, the pool and the getter's table and slot paths have
-// the base's shape with player/control/flags in r14/r12/r15 for r12/r15/r14. The base re-reads the
-// parameter after the getter's call alone (PRE: one unavailable predecessor) and keeps it in esi
-// through the slot reset's stores; here the re-read stays at the merge (the reset's stores clobber
-// it, -fno-strict-aliasing), so `and esi` where the base copies (`mov edx, esi`). A local id keeps
-// it in r13 instead (compiled). Lead: what makes the reset's stores not clobber control+0
 /* derived name: a control change applied to a player (FUN_00edd7f0's
  * callback): a ramp of the same parameter finished at once, then the value
  * (added to the current one with flag bit 0) set at once when the control

@@ -2,21 +2,19 @@
 #include "tlg_libc.h"
 #include "tlg_types.h"
 
-/* derived names: a position, 16 bytes (x, y and z read) */
+/* derived names: a position, x, y, z and w (its y is read again behind the
+ * store of another's x: 0xf0df24, 0xf0df68) */
 struct Point00f0df90 { /* derived name */
-    f32 x;
-    f32 y;
-    f32 z;
-    f32 w;
+    f32 v[4];
 };
 
 /* derived name: a point copied field by field */
 static inline void copyPoint(Point00f0df90 *to, const Point00f0df90 *from) /* derived name */
 {
-    to->x = from->x;
-    to->y = from->y;
-    to->z = from->z;
-    to->w = from->w;
+    to->v[0] = from->v[0];
+    to->v[1] = from->v[1];
+    to->v[2] = from->v[2];
+    to->v[3] = from->v[3];
 }
 
 /* derived name: the point of the segment from `a` to `b` that is nearest to
@@ -33,12 +31,12 @@ static inline void copyPoint(Point00f0df90 *to, const Point00f0df90 *from) /* de
 void FUN_00f0de80(const Point00f0df90 *listener, const Point00f0df90 *a, const Point00f0df90 *b,
                   Point00f0df90 *out) /* derived name */
 {
-    const f32 ax = a->x;
-    const f32 bx = b->x;
-    const f32 ay = a->y;
-    const f32 by = b->y;
-    const f32 az = a->z;
-    const f32 bz = b->z;
+    const f32 ax = a->v[0];
+    const f32 bx = b->v[0];
+    const f32 ay = a->v[1];
+    const f32 by = b->v[1];
+    const f32 az = a->v[2];
+    const f32 bz = b->v[2];
     if (ax == bx && ay == by && az == bz) {
         copyPoint(out, a);
         return;
@@ -46,17 +44,18 @@ void FUN_00f0de80(const Point00f0df90 *listener, const Point00f0df90 *a, const P
     const f32 dx = bx - ax;
     const f32 dy = by - ay;
     const f32 dz = bz - az;
-    const f32 t = ((listener->x - ax) * dx + (listener->y - ay) * dy + (listener->z - az) * dz) /
-                  (dx * dx + dy * dy + dz * dz);
+    const f32 t =
+        ((listener->v[0] - ax) * dx + (listener->v[1] - ay) * dy + (listener->v[2] - az) * dz) /
+        (dx * dx + dy * dy + dz * dz);
     if (t < 0.0f) {
         copyPoint(out, a);
     } else if (t > 1.0f) {
         copyPoint(out, b);
     } else {
-        out->x = ax + dx * t;
-        out->y = a->y + dy * t;
-        out->z = a->z + dz * t;
-        out->w = 1.0f;
+        out->v[0] = ax + dx * t;
+        out->v[1] = a->v[1] + dy * t;
+        out->v[2] = a->v[2] + dz * t;
+        out->v[3] = 1.0f;
     }
 }
 

@@ -74,8 +74,11 @@ struct Block05aa21e0 {           /* derived name */
     Variable05aa21e0 *free;      /* +0x0 */
     Variable05aa21e0 *variables; /* +0x8: all of them */
     u32 capacity;                /* +0x10 */
-    u32 used;                    /* +0x14: taken from the free list (FUN_00f0ab60) */
-    s32 lock;                    /* +0x18 */
+    /* +0x14: taken from the free list (FUN_00f0ab60). volatile: written under the lock and read
+     * without it by the game's statistics (0xebce0e); behind its write the base reads the block's
+     * address again (0xf0ad0b, 0xf0ad0e) */
+    volatile u32 used;
+    s32 lock; /* +0x18 */
     u8 unknown1c[0x4];
     Scope00f0ab60 scope;               /* +0x20 */
     VariableFunction05aa21e0 function; /* +0x60 */

@@ -20,8 +20,10 @@ struct Steps05aa21e8 {   /* derived name */
     Step00f0d330 *free;  /* +0x0 */
     Step00f0d330 *steps; /* +0x8: all of them (FUN_00f0cf70) */
     u32 capacity;        /* +0x10 */
-    s32 used;            /* +0x14 */
-    s32 lock;            /* +0x18 */
+    /* +0x14. volatile: written under the lock and read without it by the game's statistics
+     * (0xebce2b); behind its write the base reads other fields again (0xf0d417, 0xf0d41a) */
+    volatile s32 used;
+    s32 lock; /* +0x18 */
     u8 unknown1c[0x4];
 };
 
@@ -224,7 +226,7 @@ int FUN_00f0d120(Xfader00f0d330 *xfader, u32 id, u32 group, u32 key,
     sndxObjectReadUnlock(object);
     if (found) {
         xfader->object = object;
-        xfader->xfade = reinterpret_cast<s64>(found) - object->base;
+        xfader->xfade = reinterpret_cast<s64>(found) - reinterpret_cast<s64>(object->base);
         xfader->position = 0xffff;
         xfader->remaining = 0;
         return 0;
@@ -246,7 +248,8 @@ static inline Xfade00f0d120 *xfaderXfade(Xfader00f0d330 *xfader) /* derived name
 {
     if (!xfader->xfade)
         return 0;
-    return reinterpret_cast<Xfade00f0d120 *>(xfader->xfade + xfader->object->base);
+    return reinterpret_cast<Xfade00f0d120 *>(xfader->xfade +
+                                             reinterpret_cast<s64>(xfader->object->base));
 }
 
 /* derived name: a value of a crossfade: its own, a variable's of the

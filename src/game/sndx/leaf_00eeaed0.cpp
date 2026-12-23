@@ -24,7 +24,7 @@ void FUN_00eeaed0(Player00ef0800 *player, u32 group, f32 step) /* derived name *
     Group00ef0800 *g = &player->groups[group];
     const char *text = 0;
     if (g->text)
-        text = (const char *)(g->text + player->object->base);
+        text = (const char *)(g->text + reinterpret_cast<s64>(player->object->base));
     if (!g->timed)
         g->on = player->flag(text, true);
     switch (g->state) {

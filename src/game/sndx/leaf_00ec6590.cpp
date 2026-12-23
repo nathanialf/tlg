@@ -79,27 +79,8 @@ static inline void sndxPartEvent(SndxPart00f0b5d0 *part, u32 event) /* derived n
  * traced and its flags changed, then the event sent to the voices of the
  * part's order (play 0, pause 4, resume 5, release 1, stop 2; the peak
  * meter switched on) */
-// NONMATCHING: 414/429 in the mini with leaf_00eccf50.cpp (the trace's dead arguments go there),
-// 1805 bytes against 1805, four compiles (round 1766S). One class in four places, the first loop
-// of the cases 0 to 3: the base reads the count of others again right after the trace's call
-// (`call 0xef9ab0; mov al, [r13+0x101]`, 0xec6657) and carries it over the store of the voice's
-// flags; the build reads it again after that store (`mov [r12+0x1c], eax; mov al, [r13+0x101]`).
-// GVN's load PRE puts the load in the one predecessor where it is not available
-// (GVN.cpp PerformLoadPRE): in the base that is the trace's block, so the flags' store through
-// the voice does not clobber `part->pending` there; here it does (-fno-strict-aliasing: BasicAA
-// has a loaded pointer against an argument). Measured: `part` declared __restrict changes
-// nothing (compile 3: CaptureTracking gives up past 20 uses of the argument); the first loops
-// as one inline function with a __restrict part (a throwaway diagnostic, s1766/
-// leaf_00ec6590.cpp.diag6) read the count ONCE before the loop (the call no longer clobbers
-// it either: 13/429): the base's fact is narrower than no-alias: the int store through the
-// voice does not clobber the part's byte, the call does: what type-based alias analysis
-// says of two members of two structs (a hypothesis: nothing compiled with it). The same class is
-// noted in FUN_00edd500, FUN_00ec8cf0 and FUN_00eff690 (leaf_00edd500.cpp, leaf_00ec8cf0.cpp,
-// leaf_00efa740.cpp): a region question for the sndx prefix (which stores clobber which loads),
-// not this function's. Settled on the way: the frame (the event's block at rbp-0x40 beside the
-// guard, the handle at rbp-0x48) needs the peak's 16-byte block in an inline function of its
-// own (its alloca is then first in the entry and the stack colouring merges the events' blocks
-// into it); written in the case, the handle's slot comes first (compiles 2, 3).
+// The peak's 16-byte block stands in an inline function of its own: its alloca is then first in the
+// entry and the events' blocks share its slot (the event's block at rbp-0x40, the handle at -0x48).
 int FUN_00ec6590(SndxPart00f0b5d0 *part, u32 event) /* derived name */
 {
     if (part->pending) {

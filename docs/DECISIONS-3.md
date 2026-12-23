@@ -343,3 +343,27 @@ The ten (`n28/am28.py`, `n28/mask28.py`). "Folded" and "apart" count the vinsert
 FUN_001af750 (a destructor's symbol, not in the comparison by name): its object is the same in both arms.
 
 **What is not excluded.** The upper edge rests on two callees that are twins, both at 210. Three more instructions in each at the time of the inliner, which leave no byte, would explain them at 225; none is known. Any value from 156 to 210 gives the same objects; 175 is chosen because D85 has it, not because these objects select it. That one compiler driver set both is an inference.
+
+## D167. src/game/sndx/ compiles without -fno-strict-aliasing: three functions keep a value over a store through another struct's member (2026-12-23)
+
+**The question.** The sound runtime's line took `-fno-strict-aliasing` from the game line (D3: a reload after a store through another type, 0x12120 and 0x79a5d0, neither in the runtime). Under it FUN_00ec3870 stood at 932 B of 905, FUN_00ec6590 and FUN_00eddac0 unequal, each at places where the base KEEPS a member's value in a register over a store to a member of another struct and reads it again only behind a call: 0xec3a03 to 0xec3a3a and 0xec3aa0; 0xec6657 (a u8 member kept over a u32 member's store), 0xec67b6, 0xec68c6, 0xec69d6; 0xeddc15 and 0xeddcd4. Which line built the runtime?
+
+**Why no source text answers it under the flag.** With the flag every store may change every load, so the compiler reloads behind each store. A local that holds the value keeps it over the stores, but it also keeps it over the call, and the base reads the member again there. One text gives both only when the compiler itself knows the store cannot reach the member, which is what type-based aliasing says of members of two unrelated structs (llvm-3.7.1 lib/Analysis/TypeBasedAliasAnalysis.cpp:395; the struct-path tags from clang lib/CodeGen/CGExpr.cpp:2726-2785).
+
+**The measurement (tree s, rounds 2282S and 2284S; s2284/r2284/main_patch/probe_sndx_aliasing_3.md; every unit of src/game/sndx/ and every unit outside it that reaches a changed header, 996 functions compared).**
+
+| arm | texts | equal | of the 176 rows lost | FUN_00ec3870 | FUN_00ec6590 | FUN_00eddac0 |
+|---|---|---|---|---|---|---|
+| flag on (control) | main | 990 of 993 | 0 | 932 B | unequal | unequal |
+| flag off | the landing's | 993 of 996 | 0 | EQUAL | EQUAL | EQUAL |
+| flag on (mirror) | the landing's, less FUN_00eddac0's getter order | 990 of 996 | 0 | 948 B | 414 of 429 | 1,263 B of 1,254 |
+
+The relocation step on the flag-off object is identical for the three new rows.
+
+**The reloads the base does have, each by a rule of the language and not by the flag.** 0xefc5b7: the store ahead is a union's pointer member and the member read is a pointer (it is also passed on as one). 0xf0df24, 0xf0df2a, 0xf0df68: four floats copied one at a time (an array's elements; inferred, no lane is indexed by a variable). 0xf058f7: the lock word at +0x17dc, volatile. 0xf0d41a and 0xf0ad0e: the free lists' count at +0x14, volatile: it is written under the lock and FUN_00ebbba0 reads it with no lock (0xebce2b, 0xebce0e).
+
+**Decision.** `-fno-strict-aliasing` leaves the `src/game/sndx/` line of `config/flags.base.txt`. The game line and the library line keep it (D3's evidence is theirs). The runtime is a C library of its own files (sndx_buss_fx.c to sndx_xfader.c by its assert strings, one directory), already a line of its own for `-ffast-math`.
+
+**What is not excluded.** One reload in an unmatched function stands against: 0xf0c263 in FUN_00f0bff0, a u8 member read again behind a u32 store. It comes without the flag if the track's two bytes are an array; no access witnessing that is found yet. Two kept values first read as proof (0xecc28e, 0xf02c44) are globals local to the linked module and are kept either way (D102); they are not part of the case. The split of the runtime in two by address, the supervisor's first hypothesis, is refuted: sites of both kinds lie in one function (FUN_00f02670).
+
+**Trigger to revisit.** A function of the runtime that matches only with the flag.

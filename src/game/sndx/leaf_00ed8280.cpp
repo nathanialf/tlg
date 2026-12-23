@@ -15,7 +15,8 @@ static inline bool passes(SndxInstance05a8e008 *instance, const Filter00ed8280 *
         FUN_00efb0a0(instance->object);
         Object00efb0a0 *object = instance->object;
         const bool matched = FUN_00ed1fc0(
-            instance->unknown40 ? reinterpret_cast<const char *>(object->base + instance->unknown40)
+            instance->unknown40 ? reinterpret_cast<const char *>(
+                                      reinterpret_cast<s64>(object->base) + instance->unknown40)
                                 : D_15251ec,
             filter->pattern);
         sndxObjectReadUnlock(object);

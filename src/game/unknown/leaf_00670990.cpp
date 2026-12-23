@@ -12,9 +12,9 @@ extern Type00503fb0 *D_581b938; /* derived name: the graph's type, registered "P
  * tests reach (0x6709c0), and the two calls share one tail (0x6709c2). */
 // NONMATCHING: 174 bytes for 64 in a mini with debug_draw.cpp: the link holds both calls of slot 10
 // in line (cost 165 of 175), where the base calls it once behind both arms and sets its int (0x6709b5,
-// 0x6709c0): the base's slot 10 reads the int and costs 175 or more with a 0 known. Lead: its draw
-// goes into the edge's "DebugGeometry" (+0x250, registered at 0x825fe1), so it stands behind a test
-// of it (round 2336C, not compiled).
+// 0x6709c0): the base's slot 10 reads the int and costs 175 or more with a 0 known. Its own bytes
+// (0x822740 to 0x8227d3) hold no test of the int or of the "DebugGeometry" (+0x250), so they do not
+// say what the draw that left them (the sine nothing reads, 0x8227ac) was given.
 void Object016ac108::slot11()
 {
     if (parent) {
