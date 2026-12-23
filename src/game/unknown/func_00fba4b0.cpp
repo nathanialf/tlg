@@ -240,16 +240,6 @@ static inline float distance(const Float4A &a, const Float4A &b) /* derived name
     return sqrtf(x * x + y * y + z * z);
 }
 
-/* derived name: the rotation that turns nothing, this file's VECTOR_W, handed back by value: its
- * lanes are copied on their own before a user reads them, so two 64-bit words are read and the
- * vector is made of their halves (0xfa64e7 to 0xfa652c; FUN_0136b280 has the same operand,
- * 0x136b28b to 0x136b2cd, and nlerp's short arm the same copy) */
-static inline Float4A unitRotation() /* derived name */
-{
-    const Float4 w(VECTOR_W);
-    return Float4A(w.x, w.y, w.z, w.w);
-}
-
 /* derived name: one over a vector's length by x, y and z, or 0 when the length's square is at
  * most the squared epsilon (the normal in slot 2 of FUN_00fa5620's lambda, 0xfbdc42 to 0xfbdc84;
  * the direction in FUN_00fa5620 itself) */

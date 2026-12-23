@@ -16,11 +16,6 @@ template <typename T> static inline void takeTable(T *&table, const u8 *&cursor,
  * 0x24-byte header, the code, the 0x1c-byte footer, then the tables the
  * footer counts): 0, or -1 after a report when the binary is null, empty, or
  * not the size its contents add up to */
-// NONMATCHING: FUN_001af770: one instruction long (126 against 125) and registers from the footer on: the
-// bounds check's `code + codeSize + sizeof(Footer)` and the cursor past the footer are one value here (CSE), so the
-// footer and the cursor live apart and one count spills; the base recomputes the footer (`lea rdx, [rsi + rcx + 0x24]`)
-// and steps it past itself (`add rdx, 0x1c`). Measured: the check as `bytes + required > bytes + size` folds to an
-// integer compare, as `code + (codeSize + sizeof(Footer))` the footer folds into every load's address.
 int FUN_001af770(Object001af9d0 *self, const void *binary, u32 size) /* derived name */
 {
     if (!binary) {
@@ -36,15 +31,14 @@ int FUN_001af770(Object001af9d0 *self, const void *binary, u32 size) /* derived 
     self->header = bytes;
     self->code = bytes + 0x24;
     u32 codeSize = *reinterpret_cast<const u32 *>(bytes + 0x10); /* Header::m_codeSize */
-    const u8 *end = bytes + size;
-    if (self->code + codeSize + sizeof(Footer001af770) > end) {
+    const Footer001af770 *footer = reinterpret_cast<const Footer001af770 *>(self->code + codeSize);
+    if (self->code + (codeSize + sizeof(Footer001af770)) > bytes + size) {
         printf("Error: shaderBinarySize %u is not sufficient to hold sizeof(Header) (%u) + "
                "Header::m_codeSize (%u) + sizeof(Footer) (%u) = %u\n",
                size, 0x24u, codeSize, static_cast<u32>(sizeof(Footer001af770)),
                static_cast<u32>(codeSize + 0x24 + sizeof(Footer001af770)));
         return -1;
     }
-    const Footer001af770 *footer = reinterpret_cast<const Footer001af770 *>(self->code + codeSize);
     self->unknown18 = footer->count0;
     self->unknown1c = footer->count4;
     self->unknown20 = footer->count8;

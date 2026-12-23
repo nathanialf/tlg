@@ -25,13 +25,13 @@ Name D_5817a34(D_1594cad, false);
  * floats after them set */
 Object00774560::Object00774560(const Name &name) : Object016b9108(name), unknown24()
 {
-    unknown78 = 0;
+    ElapsedTime = 0.0f;
     unknown7c = 0.0f;
     unknown80 = 0.0f;
     unknown84 = 0.0f;
     unknown88 = 0.0f;
-    unknown8c = 0;
-    unknown90 = 0;
+    IsTransitEnter = 0;
+    IsTransitioning = 0;
     unknown94 = 0;
     unknowna0 = VECTOR_W;
     unknownb0 = VECTOR_W;

@@ -44,13 +44,15 @@ template <typename T> static inline float lengthSquared(const T &v)
 
 /* derived name: the direction half way between two, as long as `length`, w the direction's (0x13307c3 to
  * 0x13308ce at the stretch's first key, 0x13308db to 0x1330a09 at its second); the scale is made ahead of the
- * product with the length (0x1330898 and 0x133089c, 0x13309cb and 0x13309cf) */
+ * product with the length (0x1330898 and 0x133089c, 0x13309cb and 0x13309cf); each lane takes both factors before
+ * the next one starts (0x133089c to 0x13308b6, 0x13309cf to 0x13309ed), where limitLength()'s vector expression takes
+ * all three by the first factor first (0x1330c3f to 0x1330c6a): the lanes are written out here */
 static inline Float4A tangentBetween(const Float4A &neighbour, const Float4A &direction,
                                      float length)
 {
     const Float4A sum = direction + neighbour * unitScale(lengthSquared(neighbour));
     const float scale = unitScale(lengthSquared(sum));
-    return sum * length * scale;
+    return Float4A(sum.x * length * scale, sum.y * length * scale, sum.z * length * scale, sum.w);
 }
 
 /* derived name: a tangent made no longer than the limit (0x1330bab, 0x1330c15); the three lanes are each multiplied by
@@ -126,10 +128,15 @@ struct Curve00517a50 { /* derived name */
      * made anew (0x13306d0); both arms at the ends read `from` again behind a store to a tangent (0x1330a27,
      * 0x1330a90), the last one `to` too, and the first one holds `to` from the second key's arm (0x1330a15,
      * 0x1330a36, 0x1330a63): its difference with the tangent is a value made ahead of the tangent's store, no step
-     * in the first tangent; equal terms are not joined, as through a reference that
+     * in the first tangent, and its sum is one chain, whose steps the base takes lane by lane (0x1330a2e to
+     * 0x1330a75; with `to - from` as a term of its own the three differences stay together); equal terms are not
+     * joined, as through a reference that
      * may alias the keys; the last arm reads `from` ahead of the tangent (the tangent stands on the left, 0x1330ac4)
-     * and adds `to` in a step of its own (`to` on the left, 0x1330af0); the tangents move whole as one 32-bit vector
-     * (0x1330717, 0x1330ca8), which this compiler does for a four-byte aligned Float4 and not for Float4A. */
+     * and adds `to` in a step of its own (`to` on the left, 0x1330af0); its step from that point to `to` reads the
+     * three lanes of `to` together ahead of the sums (0x1330aa5 to 0x1330ab2) and keeps the point's w (`from`'s,
+     * 0x1330b18), so the point is the left operand and `to` the one taken by value (INFERRED: the spelling of the
+     * turned sign); the tangents move whole as one 32-bit vector (0x1330717, 0x1330ca8), which this compiler does for
+     * a four-byte aligned Float4 and not for Float4A. */
     static void tangents(const Key013304f0 *keys, int lastKey, int i, float tangentScale,
                          float limit, Float4 &fromTangent, Float4 &toTangent) /* derived name */
     {
@@ -153,14 +160,12 @@ struct Curve00517a50 { /* derived name */
             const Float4A before = to - tangent;
             toTangent = tangent;
             if (i <= 0)
-                fromTangent = before - from + (to - from);
+                fromTangent = before - from + to - from;
         }
         if (i > 0 && i + 1 >= lastKey) {
             toTangent = Float4A(from.x + fromTangent.x, from.y + fromTangent.y,
                                 from.z + fromTangent.z, from.w);
-            toTangent.x = to.x - toTangent.x;
-            toTangent.y = to.y - toTangent.y;
-            toTangent.z = to.z - toTangent.z;
+            toTangent = Float4A(toTangent) * -1.0f + to;
             toTangent = Float4A(toTangent) - from;
             toTangent = Float4A(toTangent) + to;
         }

@@ -138,6 +138,17 @@ static inline Float4 oppositeZ() /* derived name */
     return axis;
 }
 
+/* derived name: the rotation that turns nothing, the unit's VECTOR_W, handed
+ * back by value: its lanes are copied on their own before a user reads them,
+ * so two 64-bit words are read and the vector is made of their halves
+ * (0xfa64e7 to 0xfa652c in FUN_00fa5620, 0x136b28b to 0x136b2cd in
+ * FUN_0136b280; nlerp's short arm has the same copy) */
+static inline Float4A unitRotation() /* derived name */
+{
+    const Float4 w(VECTOR_W);
+    return Float4A(w.x, w.y, w.z, w.w);
+}
+
 /* derived names: the rotation blends every four-float type shares (Float4A,
  * Vector4Loop: lanes by index, a constructor from four floats, set()). The
  * dot product of two, lane by lane. */

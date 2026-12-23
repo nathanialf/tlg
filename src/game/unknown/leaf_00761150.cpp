@@ -11,5 +11,5 @@ void Object016ac8c8::slot14(Pose0077bac0 *)
 {
     goHome();
     if (InnerState == 1 && unknown68->unknown1330)
-        unknown110 = InheritVelocityContactDumping * unknown110;
+        inheritVelocity = InheritVelocityContactDumping * inheritVelocity;
 }

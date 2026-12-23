@@ -1,6 +1,11 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_clamp.h"
+#include "tlg_game_mover0059d4e0.h"
 #include "tlg_game_name.h"
 #include "tlg_game_object00774560.h"
+#include "tlg_game_object00c14000.h"
+#include "tlg_game_object016ac8c8.h"
+#include "tlg_game_rotation.h"
 #include "tlg_game_vector.h"
 #include "tlg_game_vector00fdab40.h"
 #include "tlg_math.h"
@@ -19,6 +24,211 @@ extern const char D_15ca367[8];
 Name D_58174a4(D_15ca367, false);
 Name D_58174a0(D_1595794, false);
 Name D_58174a8(D_15946d1, false);
+
+/* derived name: a value without its sign (0x762880: the y one a choice of the
+ * two values; the others the sign bit cleared) */
+static inline float magnitude(float value)
+{
+    return value > 0.0f ? value : -value;
+}
+
+/* derived name: a value kept between two bounds, by value: both choices are
+ * made without a branch (0x761f75, 0x7626e8, 0x762776) */
+static inline float clamp(float value, float low, float high)
+{
+    return value < low ? low : (value < high ? value : high);
+}
+
+/* derived name: a point's x, y and z each by its own ratio, its w kept (slot
+ * 7's state 1, twice: for the speed at 0x76269f, of which y alone is used but
+ * all three ratios are read as floats, 0x76269f, 0x762701 and 0x762709, and
+ * for the velocity at 0x7627f9). FUN_00e7e8d0, the scripts' VectorMul3, is
+ * the same product of two vectors with the w of one kept */
+static inline Float4A operator*(const Vector0077bac0 &ratio, const Float4A &v)
+{
+    return Float4A(ratio.x * v.x, ratio.y * v.y, ratio.z * v.z, v.w);
+}
+
+/* derived name: a vector's x, y and z without their signs, its w kept (the
+ * three lanes together, 0x76287c to 0x762893 and 0x7628dd to 0x7628ed) */
+static inline Float4A magnitude(const Float4A &v)
+{
+    return Float4A(magnitude(v.x), magnitude(v.y), magnitude(v.z), v.w);
+}
+
+/* derived name: the vector the other way, its w kept, as leaf_00a66790.cpp's */
+static inline Float4A operator-(const Float4A &v)
+{
+    return Float4A(-v.x, -v.y, -v.z, v.w);
+}
+
+/* derived name: a point's x, y and z each kept between those of two others,
+ * its w kept: all of the low one is stored before the first lane is read
+ * through the address chosen (0x7629c5 to 0x762a30) */
+static inline Float4A clampLanes(const Float4A &v, const Float4A &low, const Float4A &high)
+{
+    return Float4A(clampTo(v.x, low.x, high.x), clampTo(v.y, low.y, high.y),
+                   clampTo(v.z, low.z, high.z), v.w);
+}
+
+/* derived name: the inner state by the body's int at +0x1c18: 11 falls when
+ * the pose's point is below zero. Several returns: the tests are for 9, 11 and
+ * then 10 (0x761fc4 to 0x761fe3), and the state is stored once (0x761ff4) */
+static inline unsigned innerStateOf(int mode, const Pose0077bac0 *pose)
+{
+    switch (mode) {
+    case 9:
+        return 0;
+    case 10:
+        return 1;
+    case 11:
+        return pose->point90.y < 0.0f;
+    default:
+        return 2;
+    }
+}
+
+/* derived name: a point kept within a bound on each axis and its opposite in
+ * the space of a rotation: turned back, each lane limited, turned again. The
+ * bound is its own, stored before the first turn (0x762905 to 0x76292a, in
+ * slots the rotation's part has left), the opposite a temporary of four floats
+ * whose lanes the compiler splits: at -0x90, -0x94 and -0x98, aligned to 16, 4
+ * and 8 as the lanes of a 16-aligned object are (three floats of their own
+ * stand at -0x84, -0x88 and -0x8c: measured). Both stand in slot 7's frame in
+ * front of its own objects */
+static inline Float4A limitedIn(const Float4A &rotation, const Float4A &point, const Float4A &most)
+{
+    const Float4A bound = magnitude(most);
+    Float4A local = FUN_01343bb0(point, Float4A(-rotation.x, -rotation.y, -rotation.z, rotation.w));
+    local = clampLanes(local, -bound, bound);
+    return FUN_01343bb0(local, rotation);
+}
+
+/* derived name: a rotation turned upright: the turn from VECTOR_Y to VECTOR_Y
+ * seen from the rotation put behind it. Its five objects are the frame's first
+ * in this order (the turned axis, the axis, the opposite, the copy of the
+ * turn, the turn: -0x40 to -0x80) and their slots are used again after it.
+ * Object00774560::trackMember() makes the same turn for its angle */
+static inline Float4A uprighted(const Float4A &rotation)
+{
+    const Float4A turned =
+        FUN_01343bb0(Float4A(VECTOR_Y), Float4A(-rotation.x, -rotation.y, -rotation.z, rotation.w));
+    const Vector4 &up = VECTOR_Y;
+    const Float4A upright(
+        Object0020d4b0(lane(up.v, 0), lane(up.v, 1), lane(up.v, 2), turned.x, turned.y, turned.z)
+            .rotation.xyzw);
+    return product(rotation, upright);
+}
+
+/* derived names: slot 7 of the registered "DynamicsAerial": the body in the
+ * air. The first step not entering a transit takes the inner state from the
+ * body and starts it from the unit rotation. The rotation is the pose's and
+ * the body's, turned upright, then the turn left over, then PivotRotation,
+ * with the pose's own taken out. In state 0 the body follows the root motion,
+ * in state 1 it falls. Last the offset that keeps the held joint where it is. */
+void Object016ac8c8::slot7(Pose0077bac0 *pose)
+{
+    const Float4A &own = pose->rotationd0.xyzw;
+    const float elapsed = pose->unknown4;
+    const float weight = clamp(ElapsedTime / inheritLerpTime, 0.0f, 1.0f);
+    const Vector0077bac0 whole(1.0f, 1.0f, 1.0f);
+    Vector0077bac0 ratio = whole + weight * (Vector0077bac0(inheritVelocityRatio) - whole);
+    if (!IsTransitEnter) {
+        PreviousInnerState = InnerState;
+        InnerState = innerStateOf(unknown68->unknown1c18, pose);
+        unknown68->rotation.xyzw = Float4A(VECTOR_W);
+    }
+    Float4A offset(VECTOR_W);
+    /* The rotation's part is a block of its own: the slots of its named objects
+     * are used again by state 1 (current's -0xb0 and facing's -0xc0 by two of
+     * the bounds, 0x76291a and 0x76292a; rotation's -0x50, result's -0x60 and
+     * jointPoint's -0x70 by its rotations, moved's -0x80 by the first bound, 0x762905),
+     * those of its temporaries (-0xd0, -0xe0, -0xf0) are not: the bounds'
+     * opposites have slots of their own at -0x90 to -0x98. An inline function
+     * ends the temporaries too (measured: frame 0x138 for 0x158) */
+    {
+        const Float4A current = product(own, unknown68->rotation.xyzw);
+        const Float4A facing = uprighted(current);
+        const Float4A left = FUN_0136b280();
+        const Float4A rotation = product(product(facing, left), unknownb0);
+        const Float4A result = product(Float4A(-own.x, -own.y, -own.z, own.w), rotation);
+        unknown68->rotation.xyzw = result;
+        if (joint != -1 && IsTransitioning) {
+            const Entry00c14000 &placement = currentPlacement(&unknown68->joints1aa0, joint);
+            const Float4A place =
+                FUN_01343bb0(placement.transform.position, own) + Vector0077bac0(pose->pointe0);
+            const Float4Data &at = pose->transforms[joint].transform.position;
+            const Float4A jointPoint(at.x, at.y, at.z, at.w);
+            const Float4A moved = FUN_01343bb0(jointPoint, rotation);
+            const Vector0077bac0 way =
+                Vector0077bac0(place) - Vector0077bac0(moved) - Vector0077bac0(pose->pointe0);
+            offset = Float4A(way.x, way.y, way.z, offset.w);
+        }
+    }
+    /* both formed ahead of their reads (0x762389; 0x76242f, before turn()), as
+     * Object016accb0::slot7 names the two */
+    const Float4A &by = pose->rotation80;
+    const Float4A &point = pose->point90;
+    if (InnerState == 0) {
+        unknown68->turn(by);
+        if (PreviousInnerState == 1) {
+            inheritVelocity = unknown68->position / elapsed;
+            inheritVelocityRatio = Float4A(0.0f, 0.0f, 0.0f, 0.0f);
+            ratio = Vector0077bac0(inheritVelocityRatio);
+        }
+        unknown68->position = point;
+        if (unknown68->flagsae0 & 8)
+            unknown68->move(Vector0077bac0(elapsed * ratio.x * inheritVelocity.x,
+                                           elapsed * ratio.y * inheritVelocity.y,
+                                           elapsed * ratio.z * inheritVelocity.z));
+        unknown24.LandUpperVelocityTest = unknown68->position.y >= 0.0f;
+    } else if (InnerState == 1) {
+        /* the ratio copied before the first call, lane by lane as integers
+         * (0x7623bd to 0x7623ca), where state 0 reads the first as floats */
+        Vector0077bac0 scale(ratio);
+        unknown68->turn(by);
+        if (PreviousInnerState != 1) {
+            if (PreviousInnerState == 0) {
+                inheritVelocity = unknown68->position / elapsed;
+                inheritVelocityRatio = Float4A(1.0f, 1.0f, 1.0f, 1.0f);
+                scale = Vector0077bac0(inheritVelocityRatio);
+            }
+            fallVelocity = Float4A(VECTOR_W);
+            fallTime = 0.0f;
+        }
+        const Held00773d80 *held = pose->unknown58;
+        const Float4A given(held ? held->unknowne0 : FallMaxVelocityOs.unaligned());
+        const Float4A limit = DebugFallMaxVelocityOs ? FallMaxVelocityOs : given;
+        const float time = held && held->convergeTime >= 0.0f
+                               ? held->convergeTime
+                               : GravityAccelerationConvergeToZeroTime;
+        const float speed = (Vector0077bac0(fallVelocity) + scale * inheritVelocity).y;
+        const float gravity = pose->acceleration.y;
+        const float threshold = std::min(-limit.y - 0.5f * time * gravity, 0.0f);
+        float share = 1.0f;
+        if (fallLerpTime >= 0.0f)
+            share = clamp(ElapsedTime / fallLerpTime, 0.0f, 1.0f);
+        float brake = 0.0f;
+        if (time > 0.0f && speed < threshold) {
+            brake = sqrtf(2.0f * time * (speed - threshold) / gravity);
+            share = clamp(1.0f - brake / time, 0.0f, 1.0f);
+        }
+        fallVelocity = fallVelocity + Vector0077bac0(share * pose->fallStep);
+        fallRatio = share;
+        brakeTime = brake;
+        brakeVelocity = threshold;
+        velocity = scale * inheritVelocity + Vector0077bac0(fallVelocity);
+        unknown68->position = elapsed * velocity;
+        const Float4A most = elapsed * magnitude(limit);
+        const Float4A facing = product(own, unknown68->rotation.xyzw);
+        Float4A &position = unknown68->position;
+        position = limitedIn(facing, position, most);
+        fallTime += elapsed;
+        unknown24.LandUpperVelocityTest = 0;
+    }
+    rootPosition = unknown68->position;
+    unknown68->move(Vector0077bac0(offset));
+}
 
 /* derived names: what FUN_0136a480 is handed: a target, this file's
  * VECTOR_W (copied whole as plain floats, then lane by lane: two 64-bit
@@ -104,26 +314,4 @@ void FUN_00762d20(Object00762d20 *self, const Step00762d20 *step) /* derived nam
         self->requested = 1;
     }
     self->body->total += amount;
-}
-
-/* derived name: the rotation turned toward this file's VECTOR_W by the
- * fraction (slerp, tlg_game_vector.h), returned through the hidden pointer
- * (one unaligned store, 0x136b4d1); called by nineteen functions from
- * FUN_00761f10 to FUN_007a01e0 */
-// NONMATCHING: 589 bytes for 607, 5 of 131 single-unit (round 1984C). The frame, the operands
-// (the rotation is `from`, read whole twice; VECTOR_W is `to` and also the short arm's result, one
-// value: 0x136b4d1 stores the entry's vector) and the body after the unit vector are the base's up to
-// registers. Left: the base reads VECTOR_W as two 64-bit words (0x136b28b, 0x136b292) and builds the
-// vector from them; here one `vmovaps` load. In this unit's first stage the nlerp's own VECTOR_W copy
-// is already two i64 loads (into the hidden pointer), `to` a <4 x float> load; the base's `to` is the
-// i64 form, so its copy of VECTOR_W reached the slerp through memory the first stage did not promote.
-// FUN_00f6ee70 called with a local unit vector keeps the call (mini with func_00f6d1a0.cpp), as its
-// other callers do (0xfacafd). Lead: the slerp inlined only at the link (as FUN_013e4e30's, whose
-// slerp<Vector4Loop> costs 575 against 568 in its unit): the unit stage then stores the copy of
-// VECTOR_W into `to`'s slot as the two words, and the link's SROA builds the vector from them. Here
-// the unit stage inlines it (an alloca operand's SROA saving); which operand keeps the cost over.
-Float4A Object00774560::FUN_0136b280() const
-{
-    return slerp(Float4A(unknownc0.x, unknownc0.y, unknownc0.z, unknownc0.w), Float4A(VECTOR_W),
-                 unknown84);
 }

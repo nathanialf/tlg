@@ -11,6 +11,7 @@
 #include "tlg_math.h"
 #include "tlg_game_array.h"
 #include "tlg_game_node.h"
+#include "tlg_game_object016b7e70.h"
 #include "tlg_game_object016b9108.h"
 #include "tlg_game_object016b85e0.h"
 #include "tlg_simd.h"
@@ -21,6 +22,7 @@
 #include "tlg_game_result013685a0.h"
 #include "tlg_game_rotationproduct.h"
 #include "tlg_game_transform00c14000.h"
+#include "tlg_game_vector.h"
 #include "tlg_game_vector00fdab40.h"
 
 /* derived names: a three-float vector, added lane by lane into a new value
@@ -68,6 +70,23 @@ inline Vector0077bac0 operator*(float s, const Vector0077bac0 &v)
 inline Float4A operator+(const Float4A &point, const Vector0077bac0 &v)
 {
     return Float4A(point.x + v.x, point.y + v.y, point.z + v.z, point.w);
+}
+
+/* derived name: a four-float vector scaled, its w kept (FUN_00761f10: x, y and
+ * z multiplied and w moved as an integer, 0x76246d, 0x7625cf and 0x762809;
+ * slot 14 of the same class at 0x762b6e, whose w goes back unchanged) */
+inline Float4A operator*(float s, const Float4A &v)
+{
+    return Float4A(s * v.x, s * v.y, s * v.z, v.w);
+}
+
+/* derived name: the same divided, by one division (FUN_00761f10 at 0x76247a
+ * and 0x7625af: the point is taken before the division is made, so its owner
+ * is read ahead of the test at 0x76245c); Vector4Loop's has the same form */
+inline Float4A operator/(const Float4A &v, float s)
+{
+    const float inverse = 1.0f / s;
+    return Float4A(v.x * inverse, v.y * inverse, v.z * inverse, v.w);
 }
 
 /* derived names: the same with the vector first, its lanes read before the
@@ -324,7 +343,11 @@ struct Body0077bac0 { /* derived name */
     u8 unknownd4[0x58c];
     /* +0x660: a reference emptied by compare-and-swap (FUN_0076c070) */
     AtomicRef0045c470<Object016b9108> held660;
-    u8 unknown668[0x4a0];
+    u8 unknown668[0x478];
+    /* +0xae0: bit 8 lets DynamicsAerial's slot 7 add the inherited velocity
+     * to the root motion (0x7624f3) */
+    unsigned flagsae0;
+    u8 unknownae4[0x24];
     int unknownb08; /* +0xb08: masked by Object016accb0's int at +0x168 in its slot 7 */
     /* +0xb0c: the state's at +0x64 (the overrides of slot 6 in
      * func_00775420.cpp); Object016acbe8's slot 7 hands it over with bit 31
@@ -359,7 +382,10 @@ struct Body0077bac0 { /* derived name */
     /* +0x1508: a node whose parent's mover takes slot 20's requests, its
      * point at +0x120 their base (FUN_00774950) */
     Object016b85e0 *node1508;
-    u8 unknown1510[0x5fc];
+    u8 unknown1510[0x590];
+    Object016b7e70
+        joints1aa0; /* +0x1aa0: the joints' placements, handed to FUN_00c14490 (0x762267) */
+    u8 unknown1af8[0x14];
     int unknown1b0c; /* +0x1b0c: copied to +0x3c of the object by FUN_007950a0 */
     u8 unknown1b10[0x108];
     /* +0x1c18: 39, 40 or 41 choose where Object016accb0's slot 7 takes the
@@ -470,8 +496,10 @@ struct Group00790150 { /* derived name */
  * and +0x110 (Object016accb0's slot 19), four-byte aligned (`vmovups`); the
  * rest is not traced */
 struct Held00773d80 { /* derived name */
-    u8 unknown0[0xe0];
-    Float4 unknowne0; /* +0xe0 */
+    u8 unknown0[0xcc];
+    float convergeTime; /* +0xcc: stands for DynamicsAerial's own unless below zero (0x76267d) */
+    u8 unknownd0[0x10];
+    Float4 unknowne0; /* +0xe0: stands for DynamicsAerial's FallMaxVelocityOs (0x762646) */
     u8 unknownf0[0x20];
     Float4 unknown110; /* +0x110 */
 };
@@ -502,7 +530,9 @@ struct Pose0077bac0 { /* derived name */
     u8 unknowna0[0x30];
     Quaternion rotationd0; /* +0xd0 */
     Float4A pointe0;       /* +0xe0 */
-    u8 unknownf0[0x70];
+    Float4A acceleration;  /* +0xf0: the fall's, its y read by FUN_00761f10 (0x7626ac) */
+    Float4A fallStep;      /* +0x100: added to the fall velocity by FUN_00761f10 (0x762793) */
+    u8 unknown110[0x50];
     Quaternion rotation;     /* +0x160 */
     Vector0077bac0 position; /* +0x170 */
 };
@@ -542,11 +572,11 @@ struct Object0136b6f0 { /* derived name */
 struct Block00774760 { /* derived name */
     /* +0x24: whether FUN_00774c00 found its member last time */
     int unknown0;
-    int unknown4; /* +0x28 */
-    int unknown8; /* +0x2c */
-    int unknownc; /* +0x30 */
-    u8 unknown10[0x4];
-    int unknown14; /* +0x38 */
+    int unknown4;              /* +0x28 */
+    int unknown8;              /* +0x2c */
+    int unknownc;              /* +0x30 */
+    int LandUpperVelocityTest; /* +0x34: "AvailableFeatures_LandUpperVelocityTest" */
+    int unknown14;             /* +0x38 */
     /* +0x3c, +0x40: both set by Object016ad548's slot 14 (FUN_00790150) to
      * whether the pose's group holds a member of this object's name; +0x3c
      * by Object016ad6d8's (FUN_007950a0) to the body's int at +0x1b0c */
@@ -616,10 +646,25 @@ class Object00774560 : public Object016b9108 /* derived name */
     virtual int slot22(); /* derived name */
 
   protected:
-    /* FUN_0136b280: the rotation at +0xc0 turned toward VECTOR_W by the
-     * fraction at +0x84, through the hidden pointer (func_00762e20.cpp;
-     * nineteen callers from FUN_00761f10 to FUN_007a01e0) */
-    Float4A FUN_0136b280() const; /* derived name */
+    /* the rotation at +0xc0 turned toward the unit rotation by the fraction
+     * at +0x84, handed back by value. Its body stands in the class: 0x136b280
+     * is among the inline functions behind 0x1331000, reads the constants of
+     * the unit of its first caller (FUN_00761f10; VECTOR_W at 0x5817490 is
+     * func_00762e20.cpp's), and has no `mov rax` for the value it hands back,
+     * which the link drops only from a function local to the module. Nineteen
+     * callers, FUN_00761f10 to FUN_007a01e0, call it. The value is written
+     * through the subscript, as FUN_013439c0 writes the product: one store at
+     * a float's alignment behind the blend's three ways out (0x136b4d1) */
+    Float4A FUN_0136b280() const /* derived name */
+    {
+        const Float4A left = slerp(unknownc0, unitRotation(), unknown84);
+        Float4A result;
+        result[0] = left[0];
+        result[1] = left[1];
+        result[2] = left[2];
+        result[3] = left[3];
+        return result;
+    }
 
     /* FUN_00774c00, called by three derived classes' slots (0x779e30,
      * 0x78ef00, 0x791820): while the pose's group holds a member of the name
@@ -664,7 +709,7 @@ class Object00774560 : public Object016b9108 /* derived name */
     u8 unknown64[0x4];
     Body0077bac0 *unknown68;   /* +0x68 */
     Object0136b6f0 *unknown70; /* +0x70 */
-    int unknown78;             /* +0x78: zero from the constructor */
+    float ElapsedTime;         /* +0x78: "ElapsedTime"; zero from the constructor */
     /* +0x7c: zero from this constructor, and again in the body of FUN_00763020's
      * (`mov dword [r15+0x7c], 0` last); 0.2 in FUN_00794290's (`mov dword
      * [rbx+0x7c], 0x3e4ccccd`): a float; not traced */
@@ -680,8 +725,12 @@ class Object00774560 : public Object016b9108 /* derived name */
 
   private:
     float unknown88;
-    int unknown8c;
-    int unknown90;
+
+  protected:
+    int IsTransitEnter;  /* +0x8c: "IsTransitEnter" */
+    int IsTransitioning; /* +0x90: "IsTransitioning" */
+
+  private:
     int unknown94;
     u8 unknown98[0x8];
     /* +0xa0 to +0xdc: four points or rotations, each this file's VECTOR_W
@@ -692,7 +741,7 @@ class Object00774560 : public Object016b9108 /* derived name */
     Float4A unknownb0; /* +0xb0: a rotation, one aligned store (0x77b72c) */
 
   private:
-    Float4 unknownc0;
+    Float4A unknownc0; /* +0xc0: a rotation, one aligned store (0x79a3e8) */
     Float4 unknownd0;
 
   protected:

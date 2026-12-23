@@ -23,13 +23,6 @@ u32 FUN_012fc090(const RenderTarget0149a070 *target);
  * info when the alternate swizzle is 1; then measures the surface
  * (FUN_001a44e0) and rewrites the tile mode for the measured array mode
  * (FUN_001a4350). Returns the first error or FUN_001a4350's result. */
-// NONMATCHING: 84/125, 462 of 466 bytes (3 compiles): only bit 13's update differs: the base tests bit 28 of the
-// color info as a dword `and` (`mov edx, 0x10000000; and edx, [rbx + 0x10]; je` to the `or`, the `and` falling
-// through), this build as a byte (`test byte [rbx + 0x13], 0x10; jne`, the `or` falling through); the condition
-// written either way round compiles the same. Next: what gives the `and` a second use (isel keeps AND32rm when the
-// and node has another user), e.g. the bit read once into a value the function uses again. Measured (round
-// 1372B): the masked word read into a u32 above the two checks makes both edges selects (`cmove` twice, 467 bytes);
-// the base keeps the branches, so its read stays inside the second check's block.
 int FUN_001add40(SurfaceParams001aebe0 *params, const RenderTarget0149a070 *target,
                  u32 slice) /* derived name */
 {
@@ -56,13 +49,13 @@ int FUN_001add40(SurfaceParams001aebe0 *params, const RenderTarget0149a070 *targ
     if (result != 0)
         return result;
     result = FUN_001a3ac0(params->unknown4, &params->flags, kind == 0 ? 1 : 2, 0);
+    const u32 colorBit28 = target->colorInfo & 0x10000000; /* derived name */
+    const u32 word18Bits = target->word18 & 0x260;         /* derived name: bits 5, 6 and 9 */
     if (params->unknown4 == 1) {
-        u32 flags = params->flags;
-        if ((target->word18 & 0x260) != 0x200 && (target->colorInfo & 0x10000000))
-            flags &= ~0x2000;
+        if (word18Bits != 0x200 && colorBit28)
+            params->flags &= ~0x2000;
         else
-            flags |= 0x2000;
-        params->flags = flags;
+            params->flags |= 0x2000;
     }
     if (result != 0)
         return result;

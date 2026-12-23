@@ -12,19 +12,6 @@
 extern const Type00503fb0 *D_5814678; /* derived name: the type registered "CharacterSensorExt" */
 extern const Type00503fb0 *D_5946a58; /* derived name: the type registered "RigidBodyExt" */
 
-void FUN_00c14490(Object016b7e70 *object, unsigned index); /* derived name; not traced */
-
-/* derived name: a joint's placement, brought up to date when it is marked
- * stale (0x7ab108 and 0x7ab200; Object016add18's slot 6 at 0x7a9751) */
-static inline const Entry00c14000 &currentPlacement(Object016b7e70 *pose, unsigned joint)
-{
-    if (pose->marks[joint] & 2) {
-        FUN_00c14490(pose, joint);
-        pose->marks[joint] &= ~2;
-    }
-    return pose->entries40[joint];
-}
-
 /* derived name: slot 5 of the vtable at 0x16addb8: the constraint started
  * toward what the character's sensor has found, when there is a sensor and
  * a node: the joint the parameter names (or the one it has, or the node's

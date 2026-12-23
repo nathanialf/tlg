@@ -46,27 +46,29 @@ static inline u64 insertBits(u64 value, u64 bits, u32 low, u32 high)
  * log2(256) up, log2(16) wide) fields taken out; the rest is divided by
  * `elements`, the bank field put back at the log2 of `bits` * 64 / 8 *
  * `samples` / `elements`, the product with `pipes` halved into bytes and the
- * pipe field put back one bit higher. 0 for no pipes or no elements. Class and
- * method unknown; no caller in the executable. */
-// NONMATCHING: 716 bytes for 714, 221 instructions for 220 (round 2052X). Every block, the product and the frame
-// are the base's; left, one class, registers: the first field bit past the pipe's (interleave + banks) is spilled
-// where it is made and bankBits sits in r10d, where the base keeps the sum in r10d (spilled only around the last
-// call, 0x1a66b8, 0x1a66c5) and bankBits in eax, then r12 (0x1a660b, 0x1a662f)
+ * pipe field put back one bit higher. 0 for no pipes or no elements. The
+ * layout (the pipe field's first bit and width, the bank field's first bit) is
+ * set ahead of the test of the pipes: the base makes both calls there
+ * (0x1a65ea, 0x1a65f6) and its lea at 0x1a6635 takes the sum as a value of an
+ * earlier block. FUN_001a5cb0, FUN_001a6330 and FUN_001a6890 likewise read
+ * their fields ahead of returns that do not need them. Class and method
+ * unknown; no caller in the executable. */
 u64 FUN_001a65c0(u64 address, u64 base, u64 slice, u32 pipes, u32 bits, u32 elements, u32 bankBits,
                  u32 samples) /* derived name */
 {
     int interleave = FUN_001a6f30(0x100);
     int banks = FUN_001a6f30(0x10);
+    const u32 bankLow = interleave + banks; /* derived name */
     if (pipes == 0) {
         return 0;
     }
-    const u32 bankCount = bankBits + 1;                                        /* derived name */
-    const u64 baseOffset = base & (~0ULL << (interleave + banks + bankCount)); /* derived name */
-    const u64 sliceOffset = slice * elements * 8 / pipes;                      /* derived name */
+    const u32 bankCount = bankBits + 1;                             /* derived name */
+    const u64 baseOffset = base & (~0ULL << (bankLow + bankCount)); /* derived name */
+    const u64 sliceOffset = slice * elements * 8 / pipes;           /* derived name */
     u64 offset = address - baseOffset + sliceOffset;
-    u64 bank = extractBits(offset, interleave + banks, interleave + banks + (bankCount - 1));
+    u64 bank = extractBits(offset, bankLow, bankLow + (bankCount - 1));
     u64 pipe = extractBits(offset, interleave, interleave + (banks - 1));
-    offset = removeBits(offset, interleave, interleave + banks + (bankCount - 1));
+    offset = removeBits(offset, interleave, bankLow + (bankCount - 1));
     if (elements == 0) {
         return 0;
     }
@@ -77,5 +79,5 @@ u64 FUN_001a65c0(u64 address, u64 base, u64 slice, u32 pipes, u32 bits, u32 elem
         shift = FUN_001a6f30(rowBytes);
     }
     offset = insertBits(offset, bank, shift, shift + (bankCount - 1));
-    return insertBits(offset * 2 * pipes / 8, pipe, interleave + 1, interleave + banks);
+    return insertBits(offset * 2 * pipes / 8, pipe, interleave + 1, bankLow);
 }

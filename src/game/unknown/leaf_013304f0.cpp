@@ -13,12 +13,13 @@
  * unsigned (INFERRED) and compared as a signed number: the loop counts in 32 bits (0x13305a2) though the keys are read by
  * a 64-bit offset, whose next key needs no sign of its own (0x133056b, 0x1330650); `last` is a signed index
  * (0x13305a7, 0x1330602). */
-// NONMATCHING: 2334 bytes for 2375 (round 2338F; 462 of 512 in common with registers and frame offsets masked). Left:
-// the first tangent's y and z are copied whole and put back through joined addresses in the base (0x1330b3b, 0x1330b3d,
-// 0x1330c9b, 0x1330c9d), here by the slot's own. Shown with hand-made IR: with the slot read once as four floats
-// InstCombine makes it a <4 x float>, whose lanes need no cast, and the addresses, the last arm's jump and the restores
-// are the base's (2370 bytes, 480 of 512). The statement that makes that access is not found. Behind it the order of
-// independent instructions in both arms at the path's ends (0x1330a36 to 0x1330a75, 0x1330ae7).
+// NONMATCHING: 2339 bytes for 2375 (round 2340F; 479 of 512 in common with registers and frame offsets masked). The three
+// arms that make the tangents are the base's (0x1330840 to 0x1330b18) but for what the first tangent's slot puts between
+// them. Left: the base copies the first tangent's y and z whole and puts them back through joined addresses (0x1330b3b,
+// 0x1330b3d, 0x1330c9b, 0x1330c9d), here by the slot's own. Shown with hand-made IR (round 2338F, over an earlier text):
+// with the slot read once as four floats InstCombine makes it a <4 x float>, whose lanes need no cast, and the addresses,
+// the last arm's jump and the restores are the base's. The statement that makes that access is not found. Whether the
+// orders behind the join (0x1330b4d to 0x1330b8d, 0x1330c02, 0x1330cf3, 0x1330d12) follow from it is not shown.
 void FUN_013304f0(const Path01405660 *path, Key013304f0 *key, float time,
                   int smooth) /* derived name */
 {
