@@ -1,6 +1,9 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
-#include "tlg_game_name.h"
+#include <new>
+
+#include "tlg_game_array01343a80.h"
 #include "tlg_game_block.h"
+#include "tlg_game_creation.h"
 #include "tlg_game_debugprinter059386f8.h"
 #include "tlg_game_dispatcher00c644d0.h"
 #include "tlg_game_emitters05938c40.h"
@@ -8,29 +11,257 @@
 #include "tlg_game_links00c63970.h"
 #include "tlg_game_loaders00d44e50.h"
 #include "tlg_game_module00cb57e0.h"
+#include "tlg_game_name.h"
+#include "tlg_game_names05949950.h"
 #include "tlg_game_object00d317f0.h"
 #include "tlg_game_object00d6eeb0.h"
-#include "tlg_game_object016b86e0.h"
-#include "tlg_game_object05945a38.h"
 #include "tlg_game_object013b3a80.h"
 #include "tlg_game_object013b9d70.h"
+#include "tlg_game_object013bb780.h"
 #include "tlg_game_object016b7c28.h"
 #include "tlg_game_object016b7ea0.h"
+#include "tlg_game_object016b8560.h"
+#include "tlg_game_object016b86e0.h"
 #include "tlg_game_object016b8a10.h"
 #include "tlg_game_object016b8b70.h"
-#include "tlg_game_object016b8560.h"
+#include "tlg_game_object016b9108.h"
 #include "tlg_game_object016b9a08.h"
 #include "tlg_game_object016ba058.h"
 #include "tlg_game_object016baa48.h"
 #include "tlg_game_object016bae90.h"
-#include "tlg_game_object013bb780.h"
+#include "tlg_game_object05945a38.h"
 #include "tlg_game_playgo00d006b0.h"
+#include "tlg_game_record002033c0.h"
 #include "tlg_game_record05948710.h"
 #include "tlg_game_shadercache.h"
 #include "tlg_game_table00ca41c0.h"
 #include "tlg_game_text0136fd80.h"
 #include "tlg_game_trophies00cb5f90.h"
 #include "tlg_game_value00c36880.h"
+
+/* One file, in the base's order (0xc2efa0 to 0xc36a80, the class's last slot):
+ * the settings of the electricity effect with their registration, then the
+ * game's parts. It begins with the settings' creator, whose signature is that
+ * of the type's `create`: clang meets the type's record while it converts
+ * that very signature and writes the member as `{}*`, and the calls of the
+ * set-ups at 0xc35cd4, 0xc35d04 and 0xc35d2e, whose classes reach that record,
+ * stand under a cast at the link, so their constant
+ * answers are tested (docs/DECISIONS-2.md, D155). */
+
+/* derived name: the creator of Object016b8560 ("ElectricityEffectSettings"; the creator
+ * shape: the first argument is not used): its bytes allocated, the creation
+ * lock taken, the type's record left, and the object constructed in place,
+ * its constructor in line (the root's 0xcb6310 called) */
+Object016b9108 *FUN_00c2efa0(Type00503fb0 *, const Name &name)
+{
+    void *memory = operator new(sizeof(Object016b8560));
+    D_59458a4.lock();
+    D_59458a8 = D_5938c38;
+    return new (memory) Object016b8560(name);
+}
+
+/* derived name: the deleter of the same type (slot 1, the deleting
+ * destructor; null skipped) */
+void FUN_00c2f200(Object016b9108 *object)
+{
+    delete object;
+}
+
+/* derived name: the registry's entry of a new type (func_00a06650.cpp) */
+Type00503fb0 *FUN_00cbb0e0(Object05945a38 *registry, const Name &name, unsigned parent,
+                           unsigned size, Array05943280<Record002033c0> *fields, int flags,
+                           Object016b9108 *(*create)(Type00503fb0 *, const Name &),
+                           void (*destroy)(Object016b9108 *), void *unknown, int unknown2);
+
+/* derived names: guarded name statics (0x57c9dc8 (guard 0x57c9dc0), 0x581fa70 (guard 0x581fa68), 0x581b3c8 (guard 0x581b3c0)), each registered with
+ * Name's destructor 0x1331800 */
+inline const Name &noTypeName() /* derived name */
+{
+    static Name D_57c9dc8;
+    return D_57c9dc8;
+}
+
+inline const Name &textureName() /* derived name */
+{
+    static Name D_581fa70("Texture", false);
+    return D_581fa70;
+}
+
+inline const Name &electricityEffectSettingsName() /* derived name */
+{
+    static Name D_581b3c8("ElectricityEffectSettings", false);
+    return D_581b3c8;
+}
+
+/* derived names: the registration of the class "ElectricityEffectSettings" under "Object", the first of the names at 0x5949950 (0x130 bytes), once, on the heap of the table's third owner
+ * (the thread's heap switched and put back in line, as FUN_00d457d0): its
+ * fields, each set on one record and appended to a locked local array under
+ * the array's lock: "locatorName" at +0x24 (kind 0xa, flags 0x0); "noiseLifeTimeMinMax" at +0x28 (kind 0x5, flags 0x0); "noiseWidth" at +0x58 (kind 0x5, flags 0x0); "waveLifeTimeMinMax" at +0x30 (kind 0x5, flags 0x0); "wave" at +0xf0 (kind 0x7, flags 0x0); "spiralLifeTimeMinMax" at +0x38 (kind 0x5, flags 0x0); "spiral" at +0x100 (kind 0x7, flags 0x0); "targetLifeTimeMinMax" at +0x40 (kind 0x5, flags 0x0); "color" at +0x64 (kind 0x9, flags 0x0); "lineTexture" at +0x120 (kind 0xc, flags 0x0); "lineWidth" at +0x6c (kind 0x5, flags 0x0); "division" at +0x90 (kind 0x4, flags 0x0); "targetRange" at +0x94 (kind 0x5, flags 0x0); "chanceToMiss" at +0xa4 (kind 0x4, flags 0x0); "slideSpeed" at +0x74 (kind 0x5, flags 0x0); "slideDist" at +0x80 (kind 0x7, flags 0x0); "branchLifeTimeMinMax" at +0x48 (kind 0x5, flags 0x0); "branchSuspendTimeMinMax" at +0x50 (kind 0x5, flags 0x0); "branchPointRange" at +0xb0 (kind 0x7, flags 0x0); "branchTargetRange" at +0x9c (kind 0x5, flags 0x0); "branchOpacity" at +0xc0 (kind 0x4, flags 0x0); "bloomIntensityOffset" at +0xe0 (kind 0x4, flags 0x0); "baseLightIntensity" at +0xc4 (kind 0x4, flags 0x0); "attenuation" at +0x110 (kind 0x7, flags 0x0); "lightLifeTimeMinMax" at +0xc8 (kind 0x5, flags 0x0); "lightColor" at +0xd0 (kind 0x9, flags 0x0); "lightInterval" at +0xd8 (kind 0x4, flags 0x0); "lightAttenRadius" at +0xdc (kind 0x4, flags 0x0); then the registry's entry (0xc31e69) */
+void FUN_00c2f210(Object016b9108 *(*create)(Type00503fb0 *, const Name &),
+                  void (*destroy)(Object016b9108 *), int flags)
+{
+    Owner05943280 *saved = D_16dc090;
+    if (!saved) {
+        saved = D_5943280[0].get();
+        D_16dc090 = saved;
+    }
+    D_16dc090 = D_5943280[2].get();
+    if (!D_5938c38) {
+        Array01343a80<Record002033c0> fields;
+        Record002033c0 field;
+        fields.lock.lock();
+        field.set(0xa, 0x0, Name("locatorName", false), noTypeName(), 0x24);
+        fields.push(field);
+        field.set(0x5, 0x0, Name("noiseLifeTimeMinMax", false), noTypeName(), 0x28);
+        fields.push(field);
+        field.set(0x5, 0x0, Name("noiseWidth", false), noTypeName(), 0x58);
+        fields.push(field);
+        field.set(0x5, 0x0, Name("waveLifeTimeMinMax", false), noTypeName(), 0x30);
+        fields.push(field);
+        field.set(0x7, 0x0, Name("wave", false), noTypeName(), 0xf0);
+        fields.push(field);
+        field.set(0x5, 0x0, Name("spiralLifeTimeMinMax", false), noTypeName(), 0x38);
+        fields.push(field);
+        field.set(0x7, 0x0, Name("spiral", false), noTypeName(), 0x100);
+        fields.push(field);
+        field.set(0x5, 0x0, Name("targetLifeTimeMinMax", false), noTypeName(), 0x40);
+        fields.push(field);
+        field.set(0x9, 0x0, Name("color", false), noTypeName(), 0x64);
+        fields.push(field);
+        field.set(0xc, 0x0, Name("lineTexture", false), textureName(), 0x120);
+        fields.push(field);
+        field.set(0x5, 0x0, Name("lineWidth", false), noTypeName(), 0x6c);
+        fields.push(field);
+        field.set(0x4, 0x0, Name("division", false), noTypeName(), 0x90);
+        fields.push(field);
+        field.set(0x5, 0x0, Name("targetRange", false), noTypeName(), 0x94);
+        fields.push(field);
+        field.set(0x4, 0x0, Name("chanceToMiss", false), noTypeName(), 0xa4);
+        fields.push(field);
+        field.set(0x5, 0x0, Name("slideSpeed", false), noTypeName(), 0x74);
+        fields.push(field);
+        field.set(0x7, 0x0, Name("slideDist", false), noTypeName(), 0x80);
+        fields.push(field);
+        field.set(0x5, 0x0, Name("branchLifeTimeMinMax", false), noTypeName(), 0x48);
+        fields.push(field);
+        field.set(0x5, 0x0, Name("branchSuspendTimeMinMax", false), noTypeName(), 0x50);
+        fields.push(field);
+        field.set(0x7, 0x0, Name("branchPointRange", false), noTypeName(), 0xb0);
+        fields.push(field);
+        field.set(0x5, 0x0, Name("branchTargetRange", false), noTypeName(), 0x9c);
+        fields.push(field);
+        field.set(0x4, 0x0, Name("branchOpacity", false), noTypeName(), 0xc0);
+        fields.push(field);
+        field.set(0x4, 0x0, Name("bloomIntensityOffset", false), noTypeName(), 0xe0);
+        fields.push(field);
+        field.set(0x4, 0x0, Name("baseLightIntensity", false), noTypeName(), 0xc4);
+        fields.push(field);
+        field.set(0x7, 0x0, Name("attenuation", false), noTypeName(), 0x110);
+        fields.push(field);
+        field.set(0x5, 0x0, Name("lightLifeTimeMinMax", false), noTypeName(), 0xc8);
+        fields.push(field);
+        field.set(0x9, 0x0, Name("lightColor", false), noTypeName(), 0xd0);
+        fields.push(field);
+        field.set(0x4, 0x0, Name("lightInterval", false), noTypeName(), 0xd8);
+        fields.push(field);
+        field.set(0x4, 0x0, Name("lightAttenRadius", false), noTypeName(), 0xdc);
+        fields.push(field);
+        fields.lock.unlock();
+        D_5938c38 = FUN_00cbb0e0(D_5945a38, electricityEffectSettingsName(), D_5949950[0].index,
+                                 0x130, &fields, flags, create ? create : FUN_00c2efa0,
+                                 destroy ? destroy : FUN_00c2f200, 0, 0);
+    }
+    D_16dc090 = saved;
+}
+
+/* derived name: the complete destructor: the body is empty; the members are released, last first, then the base's
+ * destructor is inlined (its vptr store, then the two names). FUN_00c32170, slot 1, is
+ * the deleting one. The destructor is the class's key function, so this file
+ * emits the vtable. */
+Object016b8560::~Object016b8560() {}
+
+/* derived names: the game's parts are not made yet: every pointer null, the
+ * object at +0xe8 let go, the input cleared whole, a view of 800
+ * by 600, the rates at +0x1b0 to +0x1b8 one, the longest step a twentieth of
+ * a second, the mode kept at +0xf38 */
+Object00c324b0::Object00c324b0(int mode)
+{
+    fileSystem = 0;
+    game = 0;
+    unknown38 = 0;
+    functions = 0;
+    unknown48 = 0;
+    tasks = 0;
+    memset(views, 0, sizeof(views));
+    memset(printers, 0, sizeof(printers));
+    memset(guis, 0, sizeof(guis));
+    current = 0;
+    unknown8c = 0;
+    unknown90 = 0;
+    unknowna8 = 0;
+    queue = 0;
+    unknownb8 = 0;
+    holderc0 = 0;
+    unknownc8 = 0;
+    links = 0;
+    emitters = 0;
+    objects = 0;
+    sound = 0;
+    snoopers = 0;
+    unknowne8.clear();
+    modules = 0;
+    memset(&input, 0, sizeof(input));
+    memset(viewports, 0, sizeof(viewports));
+    viewportCount = 0;
+    width = 800;
+    height = 600;
+    unknown1e0 = 0;
+    unknown1e4 = 1;
+    unknown1e8 = 0;
+    unknown1b0 = 1.0f;
+    unknown1b4 = 1.0f;
+    unknown1b8 = 1.0f;
+    unknown1bc = 0;
+    paused = 0;
+    unknown1c4 = 0;
+    unknown1f0 = 0;
+    unknown1f4 = 0;
+    unknown1f8 = 0;
+    unknown1fc = 0;
+    unknown204 = 1;
+    unknown200 = 0;
+    unknown208 = 0;
+    unknown20c = 0;
+    unknown210 = 0;
+    unknown15c = 0;
+    longestStep = 0.05f;
+    unknown18c = 0.0f;
+    edt = 0.0f;
+    unknown198 = 0.0f;
+    unknown19c = 0.0f;
+    unknown1a0 = 0.0f;
+    unknown1a4 = 0.0f;
+    unknown1a8 = 0;
+    unknown1c8 = 0;
+    unknown1cc = 0;
+    unknown1d0[0] = 0;
+    unknown1d0[1] = 0;
+    unknownf38 = mode;
+    unknownf3c = 0;
+    unknownf40 = 0;
+    unknownf50 = 0;
+    chunks = 0;
+    unknownf60 = 0;
+    trophies = 0;
+    unknownf70 = 0;
+    unknownf80 = 0;
+    unknownf84 = 0;
+    unknownf88 = 0;
+}
+
+/* derived name: the base's destructor (0xc324b0): the empty body, then the
+ * members from the last: the names, the objects held, the array's block */
+Object00c324b0::~Object00c324b0() {}
 
 /* the six names of the resource manager's static list, the base's own strings */
 extern const char D_15b6d8e[16];

@@ -22,7 +22,7 @@ Object016b9108 *FUN_00cbc5a0(Object05945a38 *owner, Type00503fb0 *type, const Na
     }
     MutexLock013847e0 lock(owner->lock201028);
     Object016b9108 *object = 0;
-    Object016b9108 *(*create)(Type00503fb0 *type, const Name *name) = type->create;
+    Object016b9108 *(*create)(Type00503fb0 *type, const Name &name) = type->create;
     if (create) {
         Owner05943280 *heap = D_16dc090;
         if (!heap) {
@@ -32,7 +32,7 @@ Object016b9108 *FUN_00cbc5a0(Object05945a38 *owner, Type00503fb0 *type, const Na
         D_16dc090 = D_5943280[1].get();
         bool making = D_16dc089;
         D_16dc089 = true;
-        Object016b9108 *made = create(type, &copy);
+        Object016b9108 *made = create(type, copy);
         D_16dc089 = making;
         if (type->listener)
             type->listener->created(made);

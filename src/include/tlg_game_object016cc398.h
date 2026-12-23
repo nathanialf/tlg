@@ -17,17 +17,25 @@
  * the list at +0x120 of the table at +0xf8 of the object at 0x5938c40
  * (0xca3d8e to 0xca3dbb). 0x78 bytes, the
  * type's registered size (ModifierGroup, FUN_00ca4420 at 0xca517f; no field
- * registered). Its destructor is inline (below): the class has no key function,
- * so a unit that stores its vtable emits the vtable and both destructors
- * (0xb225a0, 0xb22670), and the classes derived from it with an empty
- * destructor hold its body (0x8f5760). */
+ * registered). Its destructor is defined inline in the class and is no key
+ * function: a file that uses the class emits neither it nor the vtable (the
+ * file of the derived 0x8f5760, linked in front of 0xb225a0, has neither), and
+ * the classes derived from it with an empty destructor hold its body
+ * (0x8f5760; 0xb225a0, whose address this class's vtable holds too). */
 class Object016b8d40;
 
 class Object016cc398 : public Object016b9108, public Base016d2068 /* derived name */
 {
   public:
     Object016cc398(const Name &name); /* 0xca3bd0 (leaf_00ca3bd0.cpp) */
-    virtual ~Object016cc398();
+
+    /* the list emptied; its array's block released and the root's destructor
+     * follow inline */
+    virtual inline ~Object016cc398()
+    {
+        FUN_013b2e90(&objects38);
+    }
+
     /* slots 5 to 11: 0x40b0 (true) and empty bodies (0x1af750) in this
      * class's vtable; the classes derived from it override some */
     virtual bool slot5(); /* derived name */
@@ -55,12 +63,5 @@ class Object016cc398 : public Object016b9108, public Base016d2068 /* derived nam
 };
 
 static_assert(sizeof(Object016cc398) == 0x78, "Object016cc398: the registered size");
-
-/* derived names: the complete destructor: FUN_013b2e90 on the list, its
- * array's block released, then the root's destructor inline */
-inline Object016cc398::~Object016cc398()
-{
-    FUN_013b2e90(&objects38);
-}
 
 #endif

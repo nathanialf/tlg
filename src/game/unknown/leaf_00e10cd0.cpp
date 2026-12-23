@@ -208,8 +208,8 @@ void FUN_00c52960();
 void FUN_00c5a380();
 void FUN_00d00e40();
 void FUN_00d52460();
-void FUN_00c2f210(Object016b9108 *(*create)(void *, const Name &),
-                  void (*destroy)(Object00cb65f0 *), int flags);
+void FUN_00c2f210(Object016b9108 *(*create)(Type00503fb0 *, const Name &),
+                  void (*destroy)(Object016b9108 *), int flags);
 void FUN_00c7aee0();
 void FUN_00d76a10(Object016b9108 *(*create)(void *, const Name &),
                   void (*destroy)(Object00cb65f0 *), int flags);

@@ -9,8 +9,9 @@
 /* derived names: the class whose vtable is at 0x16b5530 (config/vtables.base.txt, stored by its
  * creator FUN_00b22030), over Object016cc398. Its type registers as "CustomWaterModifierGroup"
  * (FUN_00b221a0 at 0xb22462: 0x80 bytes, parent ModifierGroup, the class of Object016cc398, no
- * field registered). It declares no destructor: slots 0 and 1 of its vtable hold the base's
- * (0xb225a0, 0xb22670); slots 5 and 6 are its own */
+ * field registered). It declares no destructor: its own (0xb225a0, 0xb22670, in front of slot 5
+ * in its file) are the base's body in line, and the base's vtable holds the same two
+ * addresses; slots 5 and 6 are its own */
 class Object016b5530 : public Object016cc398 /* derived name */
 {
   public:

@@ -1,6 +1,6 @@
 /* src/include/tlg_game_object016b8560.h: the class whose vtable is at
  * 0x16b8560 (game region; docs/TARGETS.md), moved out of
- * leaf_00c32020.cpp. Every name here is derived but the field names the
+ * its unit. Every name here is derived but the field names the
  * type registers. */
 #ifndef TLG_GAME_OBJECT016B8560_H
 #define TLG_GAME_OBJECT016B8560_H
@@ -70,7 +70,7 @@ class Object016b8560 : public Object016b9108 /* derived name */
         spiral = Float4A(1.0f, 0.025f, 30.0f, 1.0f);
     }
 
-    /* leaf_00c32020.cpp, the key function: that file emits the vtable */
+    /* func_00c32940.cpp, the key function: that file emits the vtable */
     virtual ~Object016b8560();
 
   private:

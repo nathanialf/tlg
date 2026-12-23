@@ -92,8 +92,8 @@ struct Type00503fb0 { /* derived name */
     Type00503fb0 *parent; /* +0x0 */
     /* +0x8: makes an object of the type under a name, null for a type that
      * cannot be made (FUN_00cbc5a0: `mov r13, [r13+8]; test r13, r13`, then
-     * `call r13` with the type and the name's address) */
-    Object016b9108 *(*create)(Type00503fb0 *type, const Name *name);
+     * `call r13` with the type and the name) */
+    Object016b9108 *(*create)(Type00503fb0 *type, const Name &name);
     /* +0x10: frees an object of the type (FUN_00cb66f0: `mov rax,
      * [rbx+0x18]; mov rdi, rbx; jmp [rax+0x10]`) */
     void (*destroy)(Object016b9108 *object);

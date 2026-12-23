@@ -19,10 +19,11 @@
  * deleting one (FUN_00cf1b20), slot 2 FUN_000069a0. The destructor, under the
  * mutex, walks the list of those also held elsewhere to its end, then empties
  * the list and destroys the mutex; the array's block goes back after that. It is
- * declared in the class and defined inline below (cookbook 2140): both
- * variants hold the whole body in the base, which the deleting one does
- * only with the hint. The class's unit (object016b9a08.cpp) emits the vtable
- * and both with the constructor. The array's release is the block
+ * defined inline in the class: both variants hold the whole body in the base,
+ * which the deleting one does only with the hint (cookbook 2140), and it is no
+ * key function: the files that use the class and stand in front of its own
+ * (0xc32940, 0xcefe40) emit neither. The class's unit (object016b9a08.cpp)
+ * emits the vtable and both with the constructor. The array's release is the block
  * release's own copy at the unit stage (FUN_00ebf3f0, tlg_game_array.h); the
  * link holds it in line. */
 class Object016b9a08 : public Counted00c14bc0 /* derived name */
@@ -30,7 +31,16 @@ class Object016b9a08 : public Counted00c14bc0 /* derived name */
   public:
     Object016b9a08();
 
-    virtual ~Object016b9a08();
+    virtual inline ~Object016b9a08()
+    {
+        mutex.lock();
+        Object016b9108 **link = &snoopers.shared;
+        while (LinkedExt013b2e90 *ext = static_cast<LinkedExt013b2e90 *>(*link))
+            link = &ext->next;
+        mutex.unlock();
+        FUN_013b2e90(&snoopers);
+        mutex.destroy();
+    }
 
     /* its mutex made, once the game holds it (0xc33746 to 0xc337a3, behind
      * the store at 0xc3373f) */
@@ -73,16 +83,5 @@ class Object016b9a08 : public Counted00c14bc0 /* derived name */
      * array's lock), +0x50 and +0x54 (the list's lock) each on its own */
     ObjectList00ce2900<LinkedExt013b2e90> snoopers;
 };
-
-inline Object016b9a08::~Object016b9a08()
-{
-    mutex.lock();
-    Object016b9108 **link = &snoopers.shared;
-    while (LinkedExt013b2e90 *ext = static_cast<LinkedExt013b2e90 *>(*link))
-        link = &ext->next;
-    mutex.unlock();
-    FUN_013b2e90(&snoopers);
-    mutex.destroy();
-}
 
 #endif
