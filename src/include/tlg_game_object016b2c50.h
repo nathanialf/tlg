@@ -8,6 +8,7 @@
 #include "tlg_game_name.h"
 #include "tlg_game_object016b85e0.h"
 #include "tlg_game_vector.h"
+#include "tlg_math.h"
 
 /* derived names: the class whose vtable is at 0x16b2c50
  * (config/vtables.derived.base.txt), derived from Object016b85e0: three Names (+0x23c, +0x248,
@@ -32,23 +33,28 @@ class Object016b2c50 : public Object016b85e0 /* derived name */
      * (0xa99eb8..0xa99f44), then bit 1 of +0x24 set */
     Object016b2c50(const Name &name)
         : Object016b85e0(name), aiType(0), locatorName(D_5829de8), attributes(0), subAttributes(0),
-          offsetPos(0.0f, 0.0f, 0.0f, 0.0f), offsetRot(Float4Data(D_5829df0.data())), angle(0.0f),
-          priority(0), parentBoneIndex(-1), systemAttributes(0)
+          offsetPos(0.0f), offsetRot(Float4Data(D_5829df0.data())), angle(0.0f), priority(0),
+          parentBoneIndex(-1), systemAttributes(0)
     {
         unknown24 |= 2;
     }
 
     virtual ~Object016b2c50();
 
-  private:
+    /* the settings from +0x23c back to their defaults, both vectors the
+     * unit's VECTOR_W (func_00a9ac20.cpp). The link inlined it in
+     * FUN_00ab1d60, its one caller, and the base holds no copy
+     * (config/inlined.base.txt) */
+    void resetSettings(); /* derived name */
+
     int aiType;             /* +0x238: "aiType" */
     Name locatorName;       /* +0x23c: "locatorName" */
     unsigned attributes;    /* +0x240: "attributes" */
     unsigned subAttributes; /* +0x244: "subAttributes" */
     Name subAttributesStr;  /* +0x248: "subAttributesStr" */
     u8 unknown24c[0x4];
-    Float4 offsetPos;          /* +0x250: "offsetPos" */
-    Float4 offsetRot;          /* +0x260: "offsetRot" */
+    Float4A offsetPos;         /* +0x250: "offsetPos" */
+    Float4A offsetRot;         /* +0x260: "offsetRot" */
     float angle;               /* +0x270: "angle" */
     int priority;              /* +0x274: "priority" */
     Name parentBoneAssetName;  /* +0x278: "parentBoneAssetName" */

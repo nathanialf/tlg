@@ -1,6 +1,6 @@
-/* src/include/tlg_game_view01336680.h: the view whose holder at +0x31e30
- * FUN_00c20c00 is handed, how it is picked, and the list of the objects
- * whose records are handed to it (game region; docs/TARGETS.md). Every name here is derived.
+/* src/include/tlg_game_view01336680.h: the owner of a view (the frame object,
+ * tlg_game_object00d25a10.h) and the list of the objects whose records are
+ * handed to the view's holder at +0x31e30 (game region; docs/TARGETS.md). Every name here is derived.
  * Moved out of leaf_01336680.cpp, its object code unchanged. */
 #ifndef TLG_GAME_VIEW01336680_H
 #define TLG_GAME_VIEW01336680_H
@@ -9,10 +9,9 @@
 
 #include "tlg_game_collection00214e10.h"
 #include "tlg_game_object00c20c00.h"
+#include "tlg_game_object00d25a10.h"
 #include "tlg_game_object01388080.h"
 #include "tlg_game_object016b9108.h"
-
-/* View01336680: tlg_game_object01388080.h (Object05938c40's views) */
 
 /* derived names: the counted object at +0x90 of the game's record
  * (Object016a7650: its destructor releases it with the other references):
@@ -55,8 +54,8 @@ class Anim01338b20 : public Object01343880 /* derived name */
 /* the counted object at +0x98 of the game's record (Object016a7650) */
 struct Owner01336680 : Counted00c14bc0 { /* derived name */
     u8 unknownc[0x18];
-    float time24;       /* +0x24: the step time the delayed tasks hand on (0x133970d) */
-    View01336680 *view; /* +0x28 */
+    float time24;         /* +0x24: the step time the delayed tasks hand on (0x133970d) */
+    Object00d25a10 *view; /* +0x28 */
     u8 unknown30[0x8];
     Lock059458a4 lock38; /* +0x38: taken by the delayed tasks (0x1339731) */
     u8 unknown3c[0x1c];

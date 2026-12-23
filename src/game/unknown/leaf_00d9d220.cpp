@@ -54,7 +54,7 @@ int FUN_00d9d220(lua_State *s, void (*function)(lua_State *, s64, int, const voi
         s->top = s->stack + top;
         *s->top = *message;
         ++s->top;
-        if (!debugging && s->debugging) {
+        if (s->debugging && !debugging) {
             s->unknown38 = 0;
             s->unknown40 = -2;
             s->debugging = false;

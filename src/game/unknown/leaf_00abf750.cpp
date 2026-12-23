@@ -241,12 +241,10 @@ static inline bool isRecent(const Component0043c0c0 *soldier) /* derived name */
  * weapon. Then the part at +0x388 is brought up to date, a 6 is dropped in the
  * half second after the time at +0x30 of the record at +0x348, and a 1 becomes
  * 7 while the part's answer holds. Its address follows FUN_00abf840's. */
-// NONMATCHING: 1160 against 1160 bytes, 240 of 272 instructions in place. Two residuals: (1) the hiding
+// NONMATCHING: 1160 against 1160 bytes, 248 of 272 instructions in place. One residual: the hiding
 // test of SoldierTargetInfo::shown() (0xabfdd8): the base lays its exit behind the flags' test (`je; mov
 // cl, 1; jmp`), this build branches to an exit laid last; the base does so at every site of the test
-// whose exit can be laid there (0x4355f8, 0x4557b7, 0x456353, 0x4832ab). (2) the first distance's sum
-// (0xabfe80 to 0xabfeab): the base keeps (y * y + x * x) + z * z, this build regroups it
-// (MachineCombiner), its one reader being the compare with 400.0f at 0xabfeaf.
+// whose exit can be laid there (0x4355f8, 0x4557b7, 0x456353, 0x4832ab).
 int FUN_00abfac0(Handle00acd950 *handle) /* derived name */
 {
     Component0043c0c0 *soldier = handle->owner;
@@ -288,8 +286,11 @@ int FUN_00abfac0(Handle00acd950 *handle) /* derived name */
                 limit = 0.5f;
             if (limit > time) {
                 const Holder00abf840 *holder = D_57c9390->unknown38->game900->holder50;
-                if (!holder->condor20 ||
-                    distanceSquared(soldier->pos, holder->condor20->position) > 400.0f)
+                if (!holder->condor20)
+                    break;
+                const float condorDistance =
+                    distanceSquared(soldier->pos, holder->condor20->position);
+                if (condorDistance > 400.0f)
                     break;
                 const float distance =
                     holder->target18 ? distanceSquared(soldier->pos, holder->target18->position)

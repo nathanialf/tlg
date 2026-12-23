@@ -8,6 +8,7 @@
 #include "tlg_types.h"
 #include "tlg_game_array01343a80.h"
 #include "tlg_game_node.h"
+#include "tlg_game_object00c20c00.h"
 #include "tlg_game_object016b9108.h"
 #include "tlg_math.h"
 
@@ -28,9 +29,9 @@ struct Segment013cdc40 { /* derived name */
  * then each array's count cleared (the counted references of the second
  * dropped, its block kept), each array's state put back to 0, the vector
  * zeroed (`vmovaps`) and the pointer at +0x50 cleared. The element class
- * of the third array is not traced. */
-struct Object013544e0 { /* derived name */
-    u8 unknown0[0x10];
+ * of the third array is not traced. What a frame draws: FUN_013cdc40 hands
+ * it to FUN_00c20a30, which counts it at +0x8 (0xc20b2d). */
+struct Object013544e0 : Counted00c23800 {                 /* derived name */
     Array01343a80<Segment013cdc40> segments;              /* +0x10 */
     Array01343a80<Ref00503fb0<Object016b9108>> unknown28; /* +0x28 */
     Float4A unknown40;                                    /* +0x40 */

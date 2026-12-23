@@ -18,7 +18,9 @@
  * this function reads it: an int at +0x47c */
 struct Component004683a0 : Object01343880 { /* derived name */
     u8 unknown34[0x448];
-    int unknown47c; /* +0x47c */
+    /* +0x47c: how it died, 0 while it lives (leaf_00ad11a0.cpp's deadType). volatile:
+     * every read is made, FUN_00ac2b90 reads it twice with nothing between (0xac2bcf) */
+    volatile int unknown47c;
 };
 
 extern Type00503fb0 *D_5939080; /* derived name: the node's type */
@@ -26,11 +28,6 @@ extern Type00503fb0 *D_57d4a68; /* derived name: the component's type */
 
 void FUN_00c8c290(ArgumentReader00c8c290 *reader, Object016b9108 **object); /* derived name */
 
-// NONMATCHING: 94/96 in a probe with func_00503fb0.cpp's isKindOf, the base's 343 bytes: the stack
-// top's load, which the base has between the compare and its branch (`cmp dword [rdx+0x47c], 0;
-// mov rax, [r12+0x48]; je`: branch folding's hoist from the two arms), where this build loads it
-// first (SimplifyCFG hoists the arms' load before the compare). With one pushBoolean of `!= 0`
-// the arms become a `setne` (one store)
 int FUN_004683a0(lua_State *state) /* derived name */
 {
     Object016b9108 *object = 0;

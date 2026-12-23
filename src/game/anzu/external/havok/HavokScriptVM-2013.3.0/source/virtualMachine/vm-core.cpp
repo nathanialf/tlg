@@ -752,7 +752,7 @@ int FUN_00d95600(lua_State *s, int nargs, int nresults, int errfunc)
         s->top = function;
         *function = *message;
         s->top = function + 1;
-        if (!debugging && s->debugging) {
+        if (s->debugging && !debugging) {
             s->unknown38 = 0;
             s->unknown40 = -2;
             s->debugging = false;

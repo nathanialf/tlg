@@ -190,7 +190,9 @@ struct Component0043c0c0 : Object01343880 { /* derived name */
     u8 unknown440[0x28];
     int unknown468; /* +0x468: 0 and 1 the way FUN_00ac7c90's time runs */
     u8 unknown46c[0x10];
-    int unknown47c; /* +0x47c: the soldier busy (FUN_00abf840) */
+    /* +0x47c: how it died, 0 while it lives (leaf_00ad11a0.cpp's deadType). volatile:
+     * every read is made, FUN_00ac2b90 reads it twice with nothing between (0xac2bcf) */
+    volatile int unknown47c;
     u8 unknown480[0x6];
     bool unknown486; /* +0x486: with the next, FUN_00ac7c90 sends nothing while set */
     bool unknown487; /* +0x487: the s_Pickup events (leaf_00ad11a0.cpp) */

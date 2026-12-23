@@ -17,20 +17,24 @@
  * retired slots remain gets a new block too. The masks say which slots are
  * set; a slot set or cleared that the bound mask holds marks the stage. */
 
-// NONMATCHING: 15/200, 830 of 805 bytes. InstCombine makes 15 - (x & 7) an xor (visitSub, the known
-// bits), which the base does not have; with the subtraction put back by hand the entry's order and the
-// allocation after it are left: the base makes the stage's bit, the slot and its bit, then the stage's
-// table and the group (0x132a699 to 0x132a6cd).
+// NONMATCHING: 193/200, 803 of 805 bytes: only the entry's 15 - slot, which InstCombine makes an xor
+// (visitSub, the known bits; 0x132a6a4 to 0x132a6b3): with the subtraction put back in the optimised
+// module by hand every byte is the base's
 void FUN_0132a670(Member01313f00 *self, u32 stage, u32 index, const u32 *texture) /* derived name */
 {
-    u8 stageBit = 1 << stage;
-    self->shadersDirty |= stageBit;
-    const u32 group = index >> 3;
-    Stage0132a670 &state = self->stageTables[stage];
-    Group0132a670<Resource0132a670> &block = state.resources[group];
+    const u32 stageBit = 1 << stage;
     const u16 slot = index & 7;
     const u16 bit = 1 << (15 - slot);
-    retireGroup(block, bit);
+    Stage0132a670 &state = self->stageTables[stage];
+    self->shadersDirty |= stageBit;
+    const u32 group = index >> 3;
+    if (!state.resources[group].previous && (state.resources[group].bits & bit)) {
+        state.resources[group].previousBits = state.resources[group].bits;
+        state.resources[group].previous = state.resources[group].current;
+        state.resources[group].current = 0;
+        state.resources[group].bits = 0;
+    }
+    Group0132a670<Resource0132a670> &block = state.resources[group];
     if (texture) {
         if (!block.current)
             block.current = self->allocateResources(stage, group);
@@ -41,8 +45,12 @@ void FUN_0132a670(Member01313f00 *self, u32 stage, u32 index, const u32 *texture
         if (keepSlots(state.resources, group, ~bit) && !block.current)
             block.current = self->allocateResources(stage, group);
     }
-    u64 low = index < 64 ? 1ull << index : 0;
-    u64 high = index < 64 ? 0 : 1ull << (index - 64);
+    u64 high = 0;
+    u64 low = 0;
+    if (index < 64)
+        low = 1ull << index;
+    else
+        high = 1ull << (index - 64);
     if ((state.resourceBound[0] & low) || (state.resourceBound[1] & high))
         self->slotsSet |= stageBit;
     if (texture) {
@@ -55,17 +63,22 @@ void FUN_0132a670(Member01313f00 *self, u32 stage, u32 index, const u32 *texture
     }
 }
 
-// NONMATCHING: 15/197, 805 of 808 bytes: as FUN_0132a670
+// NONMATCHING: 188/197, 806 of 808 bytes: as FUN_0132a670 (0x132a9d4 to 0x132a9e5), equal likewise with the subtraction
 void FUN_0132a9a0(Member01313f00 *self, u32 stage, u32 index, const u32 *buffer) /* derived name */
 {
-    u8 stageBit = 1 << stage;
-    self->shadersDirty |= stageBit;
-    const u32 group = index >> 3;
-    Stage0132a670 &state = self->stageTables[stage];
-    Group0132a670<Resource0132a670> &block = state.resources[group];
+    const u32 stageBit = 1 << stage;
     const u16 slot = index & 7;
     const u16 bit = 1 << (15 - slot);
-    retireGroup(block, bit);
+    Stage0132a670 &state = self->stageTables[stage];
+    self->shadersDirty |= stageBit;
+    const u32 group = index >> 3;
+    if (!state.resources[group].previous && (state.resources[group].bits & bit)) {
+        state.resources[group].previousBits = state.resources[group].bits;
+        state.resources[group].previous = state.resources[group].current;
+        state.resources[group].current = 0;
+        state.resources[group].bits = 0;
+    }
+    Group0132a670<Resource0132a670> &block = state.resources[group];
     if (buffer) {
         if (!block.current)
             block.current = self->allocateResources(stage, group);
@@ -76,8 +89,12 @@ void FUN_0132a9a0(Member01313f00 *self, u32 stage, u32 index, const u32 *buffer)
         if (keepSlots(state.resources, group, ~bit) && !block.current)
             block.current = self->allocateResources(stage, group);
     }
-    u64 low = index < 64 ? 1ull << index : 0;
-    u64 high = index < 64 ? 0 : 1ull << (index - 64);
+    u64 high = 0;
+    u64 low = 0;
+    if (index < 64)
+        low = 1ull << index;
+    else
+        high = 1ull << (index - 64);
     if ((state.resourceBound[0] & low) || (state.resourceBound[1] & high))
         self->slotsSet |= stageBit;
     if (buffer) {
@@ -90,18 +107,23 @@ void FUN_0132a9a0(Member01313f00 *self, u32 stage, u32 index, const u32 *buffer)
     }
 }
 
-// NONMATCHING: 78/218, 861 of 889 bytes: as FUN_0132a670; and the stage's bit is set at 0x132b006 by
-// a load, an or and a store where this has one instruction
+// NONMATCHING: 51/218, 879 of 889 bytes: as FUN_0132a670 (0x132ad04 to 0x132ad15); with the subtraction
+// put back 889 bytes and 198/218: the slot and the group are in r13 and r12 for the base's r12 and r13
 void FUN_0132acd0(Member01313f00 *self, u32 stage, u32 index, const u32 *buffer) /* derived name */
 {
-    u8 stageBit = 1 << stage;
-    self->shadersDirty |= stageBit;
-    const u32 group = index >> 3;
-    Stage0132a670 &state = self->stageTables[stage];
-    Group0132a670<Descriptor0132a670> &block = state.constantBuffers[group];
+    const u32 stageBit = 1 << stage;
     const u32 slot = index & 7;
     const u16 bit = 1 << (15 - slot);
-    retireGroup(block, bit);
+    Stage0132a670 &state = self->stageTables[stage];
+    self->shadersDirty |= stageBit;
+    const u32 group = index >> 3;
+    if (!state.constantBuffers[group].previous && (state.constantBuffers[group].bits & bit)) {
+        state.constantBuffers[group].previousBits = state.constantBuffers[group].bits;
+        state.constantBuffers[group].previous = state.constantBuffers[group].current;
+        state.constantBuffers[group].current = 0;
+        state.constantBuffers[group].bits = 0;
+    }
+    Group0132a670<Descriptor0132a670> &block = state.constantBuffers[group];
     if (buffer) {
         if (!block.current)
             block.current = self->allocateConstantBuffers(stage, group);

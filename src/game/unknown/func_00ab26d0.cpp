@@ -1,7 +1,7 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_argumentreader00c8c290.h"
 #include "tlg_game_links00aabe40.h"
-#include "tlg_game_locator00ab1a60.h"
+#include "tlg_game_object016b2c50.h"
 #include "tlg_game_name.h"
 #include "tlg_game_object016b85e0.h"
 #include "tlg_game_object016b9108.h"
@@ -42,10 +42,10 @@ extern Type00503fb0 *D_582a300; /* derived name: the interest's type */
 extern Type00503fb0 *D_5829dd0; /* derived name: the locator's type */
 
 void FUN_00c8c290(ArgumentReader00c8c290 *reader, Object016b9108 **object); /* derived name */
-void FUN_00a9a240(Locator00ab1a60 *locator, Object016b85e0 *target, Float4A *position,
-                  Float4A *rotation);                                 /* derived name */
-void FUN_00a9a090(Locator00ab1a60 *locator, Locator00ab1a60 *parent); /* derived name */
-void FUN_00c8edb0(ArgumentReader00c8c290 *reader, Float4A *vector);   /* derived name */
+void FUN_00a9a240(Object016b2c50 *locator, Object016b85e0 *target, Float4A *position,
+                  Float4A *rotation);                               /* derived name */
+void FUN_00a9a090(Object016b2c50 *locator, Object016b2c50 *parent); /* derived name */
+void FUN_00c8edb0(ArgumentReader00c8c290 *reader, Float4A *vector); /* derived name */
 
 /* derived names: the script C function "Ai2UpdateInterestLocator": its
  * arguments are an AI (D_5829020's type), an interest (D_582a300's) and two
@@ -73,13 +73,13 @@ int FUN_00ab1a60(lua_State *state) /* derived name */
     FUN_00c8c290(&third, &locator);
     if (!locator || !locator->isKindOf(D_5829dd0))
         return 0;
-    Locator00ab1a60 *parent = static_cast<Locator00ab1a60 *>(locator);
+    Object016b2c50 *parent = static_cast<Object016b2c50 *>(locator);
     Object016b9108 *child = 0;
     ArgumentReader00c8c290 fourth(state, 3);
     FUN_00c8c290(&fourth, &child);
     if (!child || !child->isKindOf(D_5829dd0))
         return 0;
-    Locator00ab1a60 *attached = static_cast<Locator00ab1a60 *>(child);
+    Object016b2c50 *attached = static_cast<Object016b2c50 *>(child);
     Float4A position(0.0f, 0.0f, 0.0f, 0.0f);
     Float4A rotation;
     rotation = Float4A(VECTOR_W);
@@ -98,11 +98,6 @@ int FUN_00ab1a60(lua_State *state) /* derived name */
  * locator's settings are put back (resetSettings), it is moved to the
  * point (FUN_00c57c10) and given this file's VECTOR_W as its rotation
  * (FUN_00c57f00). Pushes the number 1 and returns 1. */
-// NONMATCHING: 638 bytes for 1067 in the mini pab1d60.sh (round 1466C, 1 compile): every instruction but
-// the reset is the base's (the rotation's slot 8 bytes off); the base has resetSettings' body inline at
-// 0xab1f52 to 0xab2103 (it reads func_00a9ac20.cpp's own VECTOR_W at 0x5829df0 and its name D_5829de8,
-// so the body is that file's), the module keeps the call: an external member gets no single-caller
-// bonus at the link (cookbook 13701, D50), a region-wide question
 int FUN_00ab1d60(lua_State *state)
 {
     Object016b9108 *ai = 0;
@@ -123,7 +118,7 @@ int FUN_00ab1d60(lua_State *state)
     FUN_00c8c290(&fourth, &object);
     if (!object || !object->isKindOf(D_5829dd0))
         return 0;
-    Locator00ab1a60 *locator = static_cast<Locator00ab1a60 *>(object);
+    Object016b2c50 *locator = static_cast<Object016b2c50 *>(object);
     locator->resetSettings();
     FUN_00c57c10(locator, &point);
     Float4A rotation;

@@ -7,33 +7,22 @@
 #include "tlg_types.h"
 #include "tlg_game_array01343a80.h"
 #include "tlg_game_node.h"
+#include "tlg_game_object00c20c00.h"
 #include "tlg_game_object00d24b20.h"
 #include "tlg_game_object016b8300.h"
 #include "tlg_game_object016b9108.h"
 #include "tlg_math.h"
 
-/* derived names: the counted objects the frame's four arrays refer to: the
- * frame's destructor holds the arrays' destructors in line, where an array of
- * Object016b9108 calls 0x134f620 */
-class Item00d25a10a : public Object016b9108 /* derived name */
-{
-};
-
-class Item00d25a10b : public Object016b9108 /* derived name */
-{
-};
-
-class Item00d25a10c : public Object016b9108 /* derived name */
-{
-};
-
+/* derived name: the counted objects the frame's array at +0x31e78 refers to:
+ * the frame's destructor holds the array's destructor in line, where an array
+ * of Object016b9108 calls 0x134f620 */
 class Item00d25a10d : public Object016b9108 /* derived name */
 {
 };
 
 /* derived names: the object of 0x31f00 bytes Object016cb648 makes and holds
  * at +0x28, and each of the views the object at 0x5938c40 turns between
- * (FUN_013a68e0): its constructor 0xd25a10 builds its members in place;
+ * (FUN_013a68e0; made at 0xc35f8a): its constructor 0xd25a10 builds its members in place;
  * FUN_00d273a0 is handed it with 0x4000 after it is built (0x69c178) and
  * gives it its forced buffer and its block; FUN_00d26810 is handed it by
  * both. Nothing else of it is traced here */
@@ -90,9 +79,7 @@ class Object00d25a10 /* derived name */
     void *pointer31e20;
     void *pointer31e28;
 
-    Array01343a80<Ref00503fb0<Item00d25a10a>> items31e30; /* +0x31e30 */
-    Array01343a80<Ref00503fb0<Item00d25a10b>> items31e48; /* +0x31e48 */
-    Array01343a80<Ref00503fb0<Item00d25a10c>> items31e60; /* +0x31e60 */
+    Object00c20c00 holder31e30; /* +0x31e30: what the frame draws, appended by other threads */
     Array01343a80<Ref00503fb0<Item00d25a10d>> items31e78; /* +0x31e78 */
     /* +0x31e90: its two parts at +0x28 and +0x58 emptied and the five
      * pointers from +0x88 cleared at the start of each frame (0xd2730e) */

@@ -185,7 +185,8 @@ static inline void updateFloatBody(Object016b6d10 *component)
         if (high + low > 0.00001f && high - low > 0.0001f) {
             const float angle = high + (low - high) * (rand() / (float)RAND_MAX);
             const Float4A around = component->twistAxis();
-            axis = FUN_01343bb0(axis, Object00206a90(around.x, around.y, around.z, angle).rotation);
+            const Object00206a90 turn(around.x, around.y, around.z, angle);
+            axis = FUN_01343bb0(axis, turn.rotation);
         }
         component->stabilizeAxisLocalNormalized =
             directionOr(axis, Vector4(0.0f, 1.0f, 0.0f, 0.0f).floats());
@@ -667,10 +668,8 @@ void FUN_00a092d0(Object016b1bf0 *physics) /* derived name */
         FUN_009f5540(&component->held40, component->node);
         RigidBodyExt *own = static_cast<RigidBodyExt *>(component->held40.get());
         RigidBodyExt *body = component->body.get();
-        if (!own)
-            continue;
         RigidBodyExt *previous = bodies->attached.at(i).body.get();
-        if (!previous)
+        if (!own || !previous)
             continue;
         if (body != previous || component->flag & 1) {
             FUN_009f5c80(own, previous);
@@ -721,7 +720,8 @@ void FUN_00a092d0(Object016b1bf0 *physics) /* derived name */
          request != last; ++request) {
         Object016b6d10 *component = static_cast<Object016b6d10 *>(request->object.get());
         if (request->value) {
-            floats->components.push(Ref00503fb0<Object016b6d10>(component));
+            const Ref00503fb0<Object016b6d10> added(component);
+            floats->components.push(added);
         } else {
             floats->components.lock.lock();
             const int index = floats->components.indexOf(Ref00503fb0<Object016b9108>(component));

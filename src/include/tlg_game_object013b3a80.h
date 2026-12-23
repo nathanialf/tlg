@@ -21,6 +21,7 @@
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object01388080.h"
+#include "tlg_game_object00d25a10.h"
 #include "tlg_game_object00d317f0.h"
 #include "tlg_game_object00d6eeb0.h"
 #include "tlg_game_object016b7ea0.h"
@@ -180,7 +181,7 @@ class Object00c324b0 /* derived name */
      * flags is set (Object016a7650::currentView, FUN_01336680): two, made
      * by FUN_00c32940 (0xc35f8a), as the two printers and the two objects
      * of 0x1a8 bytes after them (0xc32cc1 to 0xc32ebc) */
-    View01336680 *views[2];
+    Object00d25a10 *views[2];
     Object059386f8 *printers[2]; /* +0x68 */
     Gui00c67ff0 *guis[2];        /* +0x78 */
     u32 current;                 /* +0x88 */

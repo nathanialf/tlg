@@ -49,10 +49,6 @@ inline void removeFromList(Object00214e10 *object)
 
 /* derived name: the node taken out of its parent, the reference and the node
  * let go by exchange, then the object taken out of the game's list */
-// NONMATCHING: 334 of 337 instructions, 1292 bytes for 1292 (round 2260B, in a mini). Left: the
-// reload of the stack guard's address in the unlock's block (0x215374) stands above the exchange's
-// two constants here, below them in the base: the post-RA scheduler's height for a reload that is
-// live out of a block that falls through (FUN_008465b0 and FUN_00ab2190 have the same)
 Object00214e10::~Object00214e10()
 {
     FUN_00c57220(node38.get());

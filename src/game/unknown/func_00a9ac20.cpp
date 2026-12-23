@@ -1,6 +1,6 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_joints0148a5e0.h"
-#include "tlg_game_locator00ab1a60.h"
+#include "tlg_game_object016b2c50.h"
 #include "tlg_game_name.h"
 #include "tlg_game_object00774560.h"
 #include "tlg_game_object016a9990.h"
@@ -21,19 +21,19 @@ Name D_582a1bc;
  * leaves the name at +0x23c, the rest cleared, both vectors VECTOR_W (this
  * file's copy, 0x5829df0) and -1 at +0x27c; the module inlines it in
  * FUN_00ab1d60, its one caller */
-void Locator00ab1a60::resetSettings()
+void Object016b2c50::resetSettings()
 {
-    name23c = D_5829de8;
-    unknown240 = 0;
-    unknown244 = 0;
-    name248 = Name();
-    vector250 = VECTOR_W;
-    vector260 = VECTOR_W;
-    unknown270 = 0;
-    unknown274 = 0;
-    name278 = Name();
-    unknown27c = -1;
-    unknown280 = 0;
+    locatorName = D_5829de8;
+    attributes = 0;
+    subAttributes = 0;
+    subAttributesStr = Name();
+    offsetPos = VECTOR_W;
+    offsetRot = VECTOR_W;
+    angle = 0.0f;
+    priority = 0;
+    parentBoneAssetName = Name();
+    parentBoneIndex = -1;
+    systemAttributes = 0;
 }
 
 extern const Type00503fb0 *D_57d49c0; /* derived name: SimpleAi2Ext's type (leaf_00236cb0.cpp) */
@@ -51,24 +51,25 @@ extern const Type00503fb0 *D_57d49c0; /* derived name: SimpleAi2Ext's type (leaf
 // 2 compiles): the bucket's index in the link-inlined jointIndex is made in edx here (`mov edx, ecx; and edx,
 // 0x3f`), in eax in the base (0xa9a305), the rest the base's. c1 with the two arms as one inline helper: one merged
 // tail (the inliner's lifetime markers colour the temporaries together), 515 bytes
-void FUN_00a9a240(Locator00ab1a60 *locator, Object016b85e0 *target, Float4A *position,
+void FUN_00a9a240(Object016b2c50 *locator, Object016b85e0 *target, Float4A *position,
                   Float4A *rotation)
 {
-    if (locator->name278.index != 0) {
+    if (locator->parentBoneAssetName.index != 0) {
         if (Object016a9990 *ai = static_cast<Object016a9990 *>(target->component(D_57d49c0))) {
             const Skeleton0148a5e0 skeleton = {ai->model()};
-            int index = locator->unknown27c;
+            int index = locator->parentBoneIndex;
             if (index < 0)
-                locator->unknown27c = index = skeleton.jointIndex(locator->name278);
+                locator->parentBoneIndex = index =
+                    skeleton.jointIndex(locator->parentBoneAssetName);
             if (index >= 0 && index < int(skeleton.model->joints.size())) {
                 const Object016b85e0 *joint = skeleton.model->joints.at(index);
-                *rotation = product(joint->unknown140, locator->vector260);
+                *rotation = product(joint->unknown140, locator->offsetRot);
                 *position =
-                    joint->unknown120 + Vector0077bac0(FUN_01343bb0(locator->vector250, *rotation));
+                    joint->unknown120 + Vector0077bac0(FUN_01343bb0(locator->offsetPos, *rotation));
                 return;
             }
         }
     }
-    *rotation = product(target->unknown140, locator->vector260);
-    *position = target->unknown120 + Vector0077bac0(FUN_01343bb0(locator->vector250, *rotation));
+    *rotation = product(target->unknown140, locator->offsetRot);
+    *position = target->unknown120 + Vector0077bac0(FUN_01343bb0(locator->offsetPos, *rotation));
 }

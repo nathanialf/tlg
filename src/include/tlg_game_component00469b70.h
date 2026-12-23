@@ -79,7 +79,10 @@ struct Component00469b70 : Object01343880 { /* derived name */
     u8 unknown380[0x10];
     Record00469b70 *unknown390; /* +0x390 */
     u8 unknown398[0x47c - 0x398];
-    int unknown47c; /* +0x47c: the soldiers FUN_00ab0250 lists have it 0 (0xab058e) */
+    /* +0x47c: how it died, 0 while it lives (as the soldiers FUN_00ab0250 lists,
+     * 0xab058e; leaf_00ad11a0.cpp's deadType). volatile:
+     * every read is made, FUN_00ac2b90 reads it twice with nothing between (0xac2bcf) */
+    volatile int unknown47c;
     u8 unknown480[0x4];
     /* +0x484: set once FUN_0046eed0 has chosen the point at +0xa5c */
     bool pointChosen; /* derived name */

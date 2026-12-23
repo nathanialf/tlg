@@ -12,3 +12,5 @@ _ZN14Member01313f0010setBuffersEP21CommandBuffer01496a80S1_S1_
 _ZN22ConstantBuffer0132eb104initEvjPFbP21CommandBuffer01496a80jS0_ES0_
 # The constraints' sorted insert, inlined in FUN_00a092d0 (0xa0feda to 0xa10279):
 _Z13addConstraintP14Object00b46c90P14Object016b6dc8
+# The locator's settings put back, inlined in FUN_00ab1d60:
+_ZN14Object016b2c5013resetSettingsEv

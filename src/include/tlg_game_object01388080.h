@@ -12,7 +12,6 @@
 #include "tlg_game_matrix01343890.h"
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
-#include "tlg_game_object00c20c00.h"
 #include "tlg_game_object016b85e0.h"
 #include "tlg_game_object01367090.h"
 #include "tlg_game_readlock.h"
@@ -816,14 +815,6 @@ struct Object05938c40_f70 { /* derived name */
 
 class Object016b7c28; /* tlg_game_object016b7c28.h */
 class Object00d1da30; /* tlg_game_object016ba058.h */
-
-/* derived name: a view of the game, its holder handed by address to
- * FUN_00c20c00 (tlg_game_view01336680.h); the game keeps two of them
- * (Object05938c40's views) */
-struct View01336680 { /* derived name */
-    u8 unknown0[0x31e30];
-    Object00c20c00 holder31e30; /* +0x31e30: handed by address to FUN_00c20c00 */
-};
 
 /* derived name: the world's write lock held for a scope: the constructor
  * takes it (World05938c40::lockWrite) and the destructor gives it back

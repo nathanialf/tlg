@@ -11,7 +11,9 @@
 struct Soldier00470400 /* derived name */
 {
     u8 unknown0[0x47c];
-    int state47c; /* +0x47c */
+    /* +0x47c: how it died, 0 while it lives (leaf_00ad11a0.cpp's deadType). volatile:
+     * every read is made, FUN_00ac2b90 reads it twice with nothing between (0xac2bcf) */
+    volatile int state47c;
 };
 
 struct Member057c9390_38_900 { /* derived name */

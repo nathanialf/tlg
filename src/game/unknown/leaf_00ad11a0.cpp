@@ -1263,18 +1263,19 @@ static inline Joint0148a5e0 *jointNamed(const Skeleton0148a5e0 &skeleton,
  * with the name at 0x582c7bc and the component leaves the down volume. The
  * record's byte at +0x41 stops all of it. */
 // NONMATCHING: FUN_00ad2770: 1087 bytes against 1099 (mini with func_00503fb0.cpp, leaf_00c831d0.cpp and
-// joints.cpp; round 908E, 1 compile), the frame, the locks, the calls and the tail the base's. Three residuals:
-// (1) the record's byte at +0x41 is read into al and tested (`mov al, [rax+0x41]; test al, al`, 0xad27ae) where
-// this build compares it in memory; (2) after the first joint's lookup the base tests the model again on the
+// joints.cpp; round 908E, 1 compile), the frame, the locks, the calls and the tail the base's. Two residuals:
+// (1) after the first joint's lookup the base tests the model again on the
 // paths that went through a search loop (`test r8, r8` at 0xad2963; the empty bucket and the zero count jump past
 // it to 0xad296c) and reads the model's +0x478 again, where this build keeps +0x478 in r8d over both lookups and
 // has no second test: at the link the two lookups' loads were not merged before the last JumpThreading in the
 // base (lead: what stands between them at the unit stage, a helper of another shape or a member's own lookup);
-// (3) the two vector locals are the other way round in the frame (the point at -0x50, the nearest at -0x40;
+// (2) the two vector locals are the other way round in the frame (the point at -0x50, the nearest at -0x40;
 // not read again since round 1706E made them Float4A for FUN_002a4840's one declaration: 1087 bytes as before).
+// The record's byte is tested ahead of the event in the text (round 1990X): the base reads it into al and tests
+// al below the event's own test (0xad27ae), which the other order folds into one compare
 void FUN_00ad2770(MarkerEvent00ad3090 *event) /* derived name */
 {
-    if (event && !D_57c9390->unknown38->unknown900->unknown41) {
+    if (!D_57c9390->unknown38->unknown900->unknown41 && event) {
         Name &name = event->unknown10;
         if (Object01343880 *found = markerComponentOf(name)) {
             Component057d4a68 *component = static_cast<Component057d4a68 *>(found);
@@ -1431,10 +1432,10 @@ static inline bool canGrab(const Component057d4a68 *component,
  * +0x41 stops all of it. */
 // NONMATCHING: FUN_00ad2030: 1698 bytes for 1856, 0.53 of the instructions in order (round 2164E, 1 compile,
 // a mini without the joint lookup's unit, so its two calls stand here); left open: the names' tests are a
-// chain of branches in the base (0xad21d5 to 0xad21ff), and FUN_00ad2770's residuals (1) and (2)
+// chain of branches in the base (0xad21d5 to 0xad21ff), and FUN_00ad2770's residual (1)
 void FUN_00ad2030(MarkerEvent00ad3090 *event) /* derived name */
 {
-    if (event && !D_57c9390->unknown38->unknown900->unknown41) {
+    if (!D_57c9390->unknown38->unknown900->unknown41 && event) {
         Name &name = event->unknown10;
         if (Object01343880 *found = markerComponentOf(name)) {
             Component057d4a68 *component = static_cast<Component057d4a68 *>(found);

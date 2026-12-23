@@ -78,15 +78,15 @@ void FUN_00d26810(Object00d25a10 *self)
         memset(block.layers, 0xff, sizeof(block.layers));
         block.name790.release();
     }
-    self->items31e30.lock.lock();
-    self->items31e30.removeAll();
-    self->items31e30.lock.unlock();
-    self->items31e48.lock.lock();
-    self->items31e48.removeAll();
-    self->items31e48.lock.unlock();
-    self->items31e60.lock.lock();
-    self->items31e60.removeAll();
-    self->items31e60.lock.unlock();
+    self->holder31e30.array0.lock.lock();
+    self->holder31e30.array0.removeAll();
+    self->holder31e30.array0.lock.unlock();
+    self->holder31e30.array18.lock.lock();
+    self->holder31e30.array18.removeAll();
+    self->holder31e30.array18.lock.unlock();
+    self->holder31e30.array30.lock.lock();
+    self->holder31e30.array30.removeAll();
+    self->holder31e30.array30.lock.unlock();
     self->items31e78.clearOwned();
     if (Object016b8300 *held = self->held31e90.get()) /* derived name */
         held->reset();

@@ -103,8 +103,13 @@ static inline int isString(lua_State *state, int argument)
  * that is a string only those of that subtype; a true third argument skips
  * the objects whose flag 0x1 at +0x5c is set, and with it or without a true
  * fourth the objects whose int at +0x30 is zero. No result without an
- * argument, the table (left empty) for an unknown type. */
-// NONMATCHING: 1127 bytes against 1120 (324 against 315 instructions): the argument block 0x8197d5 to 0x8198c2 is the base's but for the way with two arguments, which shares the name's test with the way with three here and holds its own in the base (0x81984c); the third argument's test per entry is `jne` here and `je` in the base (0x819952); the objects before their test are spilled where the base has them in r12 (0x8197c0).
+ * argument, the table (left empty) for an unknown type. The second's test
+ * is an int (`sbb ecx, ecx; and ecx, 1` at 0x819813) that becomes the flag
+ * between the third argument and the fourth: the base tests it on each way
+ * out of the fourth's count test and of its reading (the constants set
+ * apart at 0x81984c, 0x81989a and 0x8198a2), which neither a flag made
+ * before the third (one `setb`) nor one made after the fourth (one test)
+ * gives. */
 int FUN_008196e0(lua_State *state) /* derived name */
 {
     const int count = argumentCount(state);
@@ -118,24 +123,27 @@ int FUN_008196e0(lua_State *state) /* derived name */
     bool unflagged = false; /* derived name */
     bool bySubType = false;
     bool all = false; /* derived name */
+    const char *string = 0;
     if (count >= 2) {
         const int isText = isString(state, 2); /* derived name */
-        if (count > 2)
-            unflagged = toBoolean(state, 3);
+        unflagged = count > 2 && toBoolean(state, 3);
         bySubType = isText != 0;
         if (count >= 4)
             all = toBoolean(state, 4);
+        if (bySubType) {
+            HksObject *value = state->base + 1;
+            string = value < state->top ? FUN_00db6b20(state, value, 0) : 0;
+        }
     }
-    HksObject *value = state->base + 1;
-    Name subType(bySubType ? Name::intern(value < state->top ? FUN_00db6b20(state, value, 0) : 0)
-                           : 0);
+    Name subType(Name::intern(string));
     const unsigned size = objects->size();
-    int key = 1;
-    for (unsigned i = 0; i < size; ++i) {
+    for (unsigned i = 0, key = 1; i < size; ++i) {
         GameObject008192d0 *object = static_cast<GameObject008192d0 *>(objects->at(i).get());
         if (bySubType && !(object->subType58 == subType))
             continue;
-        if (unflagged ? (object->flags5c & 1) || !object->unknown30 : !all && !object->unknown30)
+        if (unflagged && (object->flags5c & 1))
+            continue;
+        if ((unflagged || !all) && !object->unknown30)
             continue;
         pushInteger(state, key);
         FUN_00c89360(state, object);

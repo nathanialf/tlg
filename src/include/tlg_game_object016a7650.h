@@ -120,7 +120,7 @@ class Object016a7650 /* derived name */
 
     /* the view in use: the owner's at +0x98, or while bit 0 of its flags is
      * set the game's current one (FUN_01336680, FUN_00a00010 at 0xa0013e) */
-    View01336680 *currentView() const /* derived name */
+    Object00d25a10 *currentView() const /* derived name */
     {
         Owner01336680 *owner = held98.get();
         return (owner->flags & 1) ? D_5938c40->views[D_5938c40->current] : owner->view;

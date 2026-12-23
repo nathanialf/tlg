@@ -17,7 +17,9 @@
  * this function reads it: an int at +0x47c */
 struct Component0046f290 : Object01343880 { /* derived name */
     u8 unknown34[0x448];
-    int unknown47c; /* +0x47c */
+    /* +0x47c: how it died, 0 while it lives (leaf_00ad11a0.cpp's deadType). volatile:
+     * every read is made, FUN_00ac2b90 reads it twice with nothing between (0xac2bcf) */
+    volatile int unknown47c;
 };
 
 extern Type00503fb0 *D_5939080; /* derived name: the node's type */
