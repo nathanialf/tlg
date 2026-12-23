@@ -264,6 +264,16 @@ inline void PlayGo00d006b0::start()
     thread = D_5989c08->createThread(0x20000, update, this, 700, "PlayGoThread");
 }
 
+/* derived name: the electricity effect's default settings made and kept in
+ * use; in line at the one place that calls it (0xc33a62 to 0xc33afb): its
+ * name's slot is given up with it and shared (0xc33a92: [rsp+0x100]), where
+ * a name of slot17's own body keeps one of its own (0xc3306b) */
+static inline void useDefaultElectricity()
+{
+    D_5938c30 = Object016b8560::find(D_5945a38, Name("_default_electricity_effect_s", false));
+    addReference(D_5938c30);
+}
+
 /* derived name: the resource manager's default objects made, the textures
  * under the names of the list; 0 when the links' object could not be made
  * (0xc34d84), as the other set-ups' answers; in line at the one place that
@@ -347,7 +357,10 @@ static inline int makeDefaults(Member05938c40_38 *manager, const Name (&names)[6
  * (0x3f3a bytes): its parts made one after another under the third heap,
  * then each set up; 0 at the first failure. The derived class's own slot 17
  * (FUN_00cff180) calls it and tests its answer at 0xcff6dd. */
-// NONMATCHING: the whole text stands; the registers and the frame are not the base's yet
+// NONMATCHING: the whole text stands (16,214 bytes of 16,186; round 2282E) and the frame from [rsp+0x48] up is the
+// base's. Left are registers and the spills under 0x48, which follow the second dummies' loop (0xc35689: the counter in
+// r13d there, in ebx here); the tests of two answers that are always 1 (0xc35d09, 0xc35d33: folded by the link here);
+// the scope's heap read behind the owner (0xc3299f)
 int Object00c324b0::slot17()
 {
     ThreadHeapScope05943280 scope(D_5943280[2].get());
@@ -376,8 +389,7 @@ int Object00c324b0::slot17()
     unknownf60 = new TitleId05938c40;
     trophies = new Trophies00cb5f90;
     unknowne0 = new Object05938c40_e0;
-    D_5938c30 = Object016b8560::find(D_5945a38, Name("_default_electricity_effect_s", false));
-    addReference(D_5938c30);
+    useDefaultElectricity();
     if (!tasks->slot5(0x1000))
         return 0;
     /* the resource manager set up, read once (0xc33b1b): the loaders and the

@@ -20,12 +20,6 @@
  * the unordered access views, a view whose count is set from its initial
  * count by a DMA packet of the count to its place at +0x130b8. True without
  * a usage. */
-// NONMATCHING: 1,769 bytes for 1,785, in a mini with src/game/command_buffer.cpp and leaf_0132a670.cpp,
-// whose setSampler the link takes in line here (the DMA packet likewise). The group's offset and the
-// block's address (0x131d12d to 0x131d16a) are the base's. Left: the sampler's mask, widened twice in the
-// base (`movzx ecx, si` at 0x131d26a and 0x131d288), by this build once more, with a copy kept over the
-// branch; the loop's registers and the frame's slots, which follow from it; and the order of four
-// instructions in the constant buffers' head (0x131cdfb).
 bool JsDeviceContext::FUN_0131cdb0(u32 first, u32 kind, Usage0131cdb0 *usage)
 {
     if (!usage)
@@ -34,8 +28,8 @@ bool JsDeviceContext::FUN_0131cdb0(u32 first, u32 kind, Usage0131cdb0 *usage)
     if (usage->constantBufferSlots) {
         for (u32 slots = usage->constantBufferSlots & 0xffff; slots != 0;) {
             const u32 slot = __tzcnt_u32(slots);
-            FUN_0132acd0(&context.member, first, slot,
-                         m_constantBuffers[kind][slot]->descriptor.regs);
+            const u32 *descriptor = m_constantBuffers[kind][slot]->descriptor.regs;
+            FUN_0132acd0(&context.member, first, slot, descriptor);
             boundConstantBuffers[first][slot] = m_constantBuffers[kind][slot]->serial;
             m_constantBuffers[kind][slot]->unknown2c = unknown47ac;
             slots &= ~(1u << slot);
@@ -60,7 +54,8 @@ bool JsDeviceContext::FUN_0131cdb0(u32 first, u32 kind, Usage0131cdb0 *usage)
     }
 
     if (usage->samplerSlots) {
-        for (u32 slots = m_dirtySamplers[kind] & usage->samplerSlots; slots != 0;) {
+        u32 slots = m_dirtySamplers[kind] & usage->samplerSlots;
+        while (slots != 0) {
             const u32 slot = __tzcnt_u32(slots);
             const u32 bit = 1u << slot;
             context.member.setSampler(first, slot, m_samplers[kind][slot]->sampler);

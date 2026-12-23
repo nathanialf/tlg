@@ -19,6 +19,7 @@
 
 void FUN_0132a670(Member01313f00 *self, u32 stage, u32 index, const u32 *texture) /* derived name */
 {
+    const Descriptor0132a670 *source = reinterpret_cast<const Descriptor0132a670 *>(texture);
     const u32 stageBit = 1 << stage;
     const u16 slot = index & 7;
     const u16 bit = 1 << (15 - slot);
@@ -32,11 +33,11 @@ void FUN_0132a670(Member01313f00 *self, u32 stage, u32 index, const u32 *texture
         state.resources[group].bits = 0;
     }
     Group0132a670 &block = state.resources[group];
-    if (texture) {
+    if (source) {
         if (!block.current)
             block.current = self->allocateResources(stage, group);
-        block.current[2 * slot] = reinterpret_cast<const Descriptor0132a670 *>(texture)[0];
-        block.current[2 * slot + 1] = reinterpret_cast<const Descriptor0132a670 *>(texture)[1];
+        block.current[2 * slot] = source[0];
+        block.current[2 * slot + 1] = source[1];
         setSlot(state.resources, group, bit);
     } else {
         if (keepSlots(state.resources, group, ~bit) && !block.current)
@@ -50,7 +51,7 @@ void FUN_0132a670(Member01313f00 *self, u32 stage, u32 index, const u32 *texture
         high = 1ull << (index - 64);
     if ((state.resourceBound[0] & low) || (state.resourceBound[1] & high))
         self->slotsSet |= stageBit;
-    if (texture) {
+    if (source) {
         state.resourceMask[0] |= low;
         state.resourceMask[1] |= high;
         state.changes |= 0x80000000;
@@ -62,6 +63,7 @@ void FUN_0132a670(Member01313f00 *self, u32 stage, u32 index, const u32 *texture
 
 void FUN_0132a9a0(Member01313f00 *self, u32 stage, u32 index, const u32 *buffer) /* derived name */
 {
+    const Descriptor0132a670 *source = reinterpret_cast<const Descriptor0132a670 *>(buffer);
     const u32 stageBit = 1 << stage;
     const u16 slot = index & 7;
     const u16 bit = 1 << (15 - slot);
@@ -75,10 +77,10 @@ void FUN_0132a9a0(Member01313f00 *self, u32 stage, u32 index, const u32 *buffer)
         state.resources[group].bits = 0;
     }
     Group0132a670 &block = state.resources[group];
-    if (buffer) {
+    if (source) {
         if (!block.current)
             block.current = self->allocateResources(stage, group);
-        block.current[2 * slot] = *reinterpret_cast<const Descriptor0132a670 *>(buffer);
+        block.current[2 * slot] = *source;
         block.current[2 * slot + 1] = 0;
         setSlot(state.resources, group, bit);
     } else {
@@ -93,7 +95,7 @@ void FUN_0132a9a0(Member01313f00 *self, u32 stage, u32 index, const u32 *buffer)
         high = 1ull << (index - 64);
     if ((state.resourceBound[0] & low) || (state.resourceBound[1] & high))
         self->slotsSet |= stageBit;
-    if (buffer) {
+    if (source) {
         state.resourceMask[0] |= low;
         state.resourceMask[1] |= high;
         state.changes |= 0x80000000;
@@ -105,6 +107,7 @@ void FUN_0132a9a0(Member01313f00 *self, u32 stage, u32 index, const u32 *buffer)
 
 void FUN_0132acd0(Member01313f00 *self, u32 stage, u32 index, const u32 *buffer) /* derived name */
 {
+    const Descriptor0132a670 *source = reinterpret_cast<const Descriptor0132a670 *>(buffer);
     const u32 stageBit = 1 << stage;
     const u32 slot = index & 7;
     const u16 bit = 1 << (15 - slot);
@@ -118,10 +121,10 @@ void FUN_0132acd0(Member01313f00 *self, u32 stage, u32 index, const u32 *buffer)
         state.constantBuffers[group].bits = 0;
     }
     Group0132a670 &block = state.constantBuffers[group];
-    if (buffer) {
+    if (source) {
         if (!block.current)
             block.current = self->allocateConstantBuffers(stage, group);
-        block.current[slot] = *reinterpret_cast<const Descriptor0132a670 *>(buffer);
+        block.current[slot] = *source;
         setSlot(state.constantBuffers, group, bit);
     } else {
         const u16 others = ~(1 << (15 - slot));
@@ -131,7 +134,7 @@ void FUN_0132acd0(Member01313f00 *self, u32 stage, u32 index, const u32 *buffer)
     u32 mask = 1 << index;
     if (state.constantBufferBound & mask)
         self->slotsSet |= stageBit;
-    if (buffer) {
+    if (source) {
         state.constantBufferMask |= mask;
         state.changes |= 0x8000000;
     } else {
@@ -141,6 +144,7 @@ void FUN_0132acd0(Member01313f00 *self, u32 stage, u32 index, const u32 *buffer)
 
 void FUN_0132b050(Member01313f00 *self, u32 index, const u32 *view) /* derived name */
 {
+    const Descriptor0132a670 *source = reinterpret_cast<const Descriptor0132a670 *>(view);
     self->shadersDirty |= 1;
     const u32 group = index >> 3;
     Stage0132a670 &state = self->stageTables[0];
@@ -148,11 +152,11 @@ void FUN_0132b050(Member01313f00 *self, u32 index, const u32 *view) /* derived n
     const u32 slot = index & 7;
     const u16 bit = 1 << (15 - slot);
     retireGroup(block, bit);
-    if (view) {
+    if (source) {
         if (!block.current)
             block.current = self->allocateUnordered(group);
-        block.current[2 * slot] = reinterpret_cast<const Descriptor0132a670 *>(view)[0];
-        block.current[2 * slot + 1] = reinterpret_cast<const Descriptor0132a670 *>(view)[1];
+        block.current[2 * slot] = source[0];
+        block.current[2 * slot + 1] = source[1];
         setSlot(state.unordered, group, bit);
     } else {
         if (keepSlots(state.unordered, group, ~bit) && !block.current)
@@ -161,7 +165,7 @@ void FUN_0132b050(Member01313f00 *self, u32 index, const u32 *view) /* derived n
     u16 mask = 1 << index;
     if (state.unorderedBound & mask)
         self->slotsSet |= 1;
-    if (view) {
+    if (source) {
         state.unorderedMask |= mask;
         state.changes |= 0x40000000;
     } else {
@@ -171,6 +175,7 @@ void FUN_0132b050(Member01313f00 *self, u32 index, const u32 *view) /* derived n
 
 void FUN_0132b310(Member01313f00 *self, u32 index, const u32 *view) /* derived name */
 {
+    const Descriptor0132a670 *source = reinterpret_cast<const Descriptor0132a670 *>(view);
     self->shadersDirty |= 1;
     const u32 group = index >> 3;
     Stage0132a670 &state = self->stageTables[0];
@@ -178,10 +183,10 @@ void FUN_0132b310(Member01313f00 *self, u32 index, const u32 *view) /* derived n
     const u32 slot = index & 7;
     const u16 bit = 1 << (15 - slot);
     retireGroup(block, bit);
-    if (view) {
+    if (source) {
         if (!block.current)
             block.current = self->allocateUnordered(group);
-        block.current[2 * slot] = *reinterpret_cast<const Descriptor0132a670 *>(view);
+        block.current[2 * slot] = *source;
         block.current[2 * slot + 1] = 0;
         setSlot(state.unordered, group, bit);
     } else {
@@ -191,7 +196,7 @@ void FUN_0132b310(Member01313f00 *self, u32 index, const u32 *view) /* derived n
     u16 mask = 1 << index;
     if (state.unorderedBound & mask)
         self->slotsSet |= 1;
-    if (view) {
+    if (source) {
         state.unorderedMask |= mask;
         state.changes |= 0x40000000;
     } else {
@@ -206,15 +211,19 @@ void FUN_0132b310(Member01313f00 *self, u32 index, const u32 *view) /* derived n
  * 0x131d2b7), its one caller, whose sampler is never null: the test and the
  * other arm are gone there (the block's address, made at 0x131d130, is what
  * the test leaves). The vertex buffers' setter, in line in FUN_013143e0,
- * shows both arms (0x1318f81, 0x13190c0). */
+ * shows both arms (0x1318f81, 0x13190c0). The sampler is tested as the
+ * descriptor it is copied as: the slot's mask is widened once for each use
+ * (0x131d26a, 0x131d288), as where both arms stay (FUN_0132b050). The stage
+ * is marked and the group made before the slot's bit, as in FUN_0132b050. */
 void Member01313f00::setSampler(u32 stage, u32 index, const u32 *sampler)
 {
+    const Descriptor0132a670 *source = reinterpret_cast<const Descriptor0132a670 *>(sampler);
     const u32 stageBit = 1 << stage;
-    const u32 slot = index & 7;
-    const u16 bit = 1 << (15 - slot);
-    Stage0132a670 &state = stageTables[stage];
     shadersDirty |= stageBit;
     const u32 group = index >> 3;
+    Stage0132a670 &state = stageTables[stage];
+    const u32 slot = index & 7;
+    const u16 bit = 1 << (15 - slot);
     if (!state.samplers[group].previous && (state.samplers[group].bits & bit)) {
         state.samplers[group].previousBits = state.samplers[group].bits;
         state.samplers[group].previous = state.samplers[group].current;
@@ -222,10 +231,10 @@ void Member01313f00::setSampler(u32 stage, u32 index, const u32 *sampler)
         state.samplers[group].bits = 0;
     }
     Group0132a670 &block = state.samplers[group];
-    if (sampler) {
+    if (source) {
         if (!block.current)
             block.current = allocateSamplers(stage, group);
-        block.current[slot] = *reinterpret_cast<const Descriptor0132a670 *>(sampler);
+        block.current[slot] = *source;
         setSlot(state.samplers, group, bit);
     } else {
         if (keepSlots(state.samplers, group, ~bit) && !block.current)
@@ -234,7 +243,7 @@ void Member01313f00::setSampler(u32 stage, u32 index, const u32 *sampler)
     u16 mask = 1 << index;
     if (state.samplerBound & mask)
         slotsSet |= stageBit;
-    if (sampler) {
+    if (source) {
         state.samplerMask |= mask;
         state.changes |= 0x20000000;
     } else {

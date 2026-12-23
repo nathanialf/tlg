@@ -15910,3 +15910,4 @@ FUN_00521a80 src/game/unknown/leaf_00521a80.cpp _Z12FUN_00521a80P14Object016ab1d
 FUN_0051f880 src/game/unknown/leaf_0051f880.cpp _Z12FUN_0051f880P14Object016ab1d8PfS1_iifff
 FUN_0051e500 src/game/unknown/leaf_0051e500.cpp _Z12FUN_0051e500PK17PathPoint0051b980fff
 FUN_0079a690 src/game/unknown/leaf_0079a690.cpp _ZN14Object016ad8686slot17EP15Context0079c700
+FUN_0131cdb0 src/game/unknown/leaf_0131cdb0.cpp _ZN15JsDeviceContext12FUN_0131cdb0EjjP13Usage0131cdb0
