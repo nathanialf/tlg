@@ -124,6 +124,20 @@ class ThreadHeapScope05943280
         D_16dc090 = heap;
     }
 
+    /* by the heap's index in the table: read when the thread's is saved
+     * (0xc3299f, FUN_00c32940), as the makers of the counted objects read the
+     * third (leaf_00218e80.cpp and 245 other files) */
+    explicit ThreadHeapScope05943280(unsigned index)
+    {
+        Owner05943280 *previous = D_16dc090; /* derived name */
+        if (!previous) {
+            previous = D_5943280[0].get();
+            D_16dc090 = previous;
+        }
+        saved = previous;
+        D_16dc090 = D_5943280[index].get();
+    }
+
     ~ThreadHeapScope05943280()
     {
         D_16dc090 = saved;

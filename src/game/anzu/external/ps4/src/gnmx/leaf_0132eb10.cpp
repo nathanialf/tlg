@@ -1,4 +1,5 @@
-/* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+/* src/game/anzu/external/ps4/src/gnmx/: a file of the graphics
+ * library (derived file name: the executable names only gfxcontext.cpp of them). */
 #include "tlg_game_member01313f00.h"
 
 /* derived name: a stage's user data written (stage 0, the compute stage,
@@ -15,24 +16,10 @@ void FUN_0132cb90(Member01313f00 *member, u32 stage);
  * ACQUIRE_MEM packet after them; the counter packets of the two engines
  * when +0xe55d asks; and, unless +0xe55c is set, the kept copy rewound by
  * its first packet and a nop written there. */
-// NONMATCHING: 737 of 961 bytes, 83/232 by position, in a mini with command_buffer.cpp (round 1778D): every block
-// in the base's order and form but one. The WRITE_DATA of the 48 words (0x132ec73 to 0x132ed66) stays a call of
-// writeDataL2: the link's inliner prices it at 185 against 175 (-pass-remarks-analysis=inline on the probe's module,
-// an earlier round's measure); written in the body, the unit's full unroller copies the 48 words one by one, where the
-// base keeps the vectorized loop with its alias test (32 words in four ymm, 16 by the scalar loop: it was inlined at
-// the link, as writeData is). The ACQUIRE_MEM packet is the base's since round 1778D (acquireMem(), out of line in
-// command_buffer.cpp: words 0 and 1 apart, `vmovd xmm0, ecx` of 1 for words 2 to 5). Next: what makes writeDataL2
-// cheaper by 10 or more at the link (two instructions of its body).
-// Round 2160F, two compiles: (1) the packet's control word given as its three fields (destination, cache policy,
-// confirmation: the base has 0x4100500, 0x4000500 and 0x100200), three constant arguments more: in line, 974
-// bytes, 165/237 aligned: left is the vector loop of one trip, folded in the base (0x132ecf6), and with it the
-// member's register (r15 in the base, rbx here). (2) writeDataL2 in line in the unit: 1362 bytes, the 48 words
-// unrolled one by one. So the base vectorised the loop where an unroller still followed, and did not unroll it
-// before: the graphics library's file again, whose loops are tested at the top (leaf_0132a410.cpp's functions).
-void FUN_0132eb10(Member01313f00 *member)
+void FUN_0132eb10(Member01313f00 *member) /* derived name */
 {
     member->flagse55d = 0;
-    ConstantBuffer0132eb10 *constants = static_cast<ConstantBuffer0132eb10 *>(member->constants);
+    CommandBuffer01496a80 *constants = member->constants;
     const u32 offset = member->ringEntries;
     if (constants->remaining() >= 2 || constants->reserve(constants, 2, constants->userData)) {
         u32 *packet = constants->cursor;
@@ -72,8 +59,7 @@ void FUN_0132eb10(Member01313f00 *member)
     }
 
     if (member->flagse55d & 1) {
-        ConstantBuffer0132eb10 *constants2 =
-            static_cast<ConstantBuffer0132eb10 *>(member->constants);
+        CommandBuffer01496a80 *constants2 = member->constants;
         if (constants2->remaining() >= 2 ||
             constants2->reserve(constants2, 2, constants2->userData)) {
             u32 *packet = constants2->cursor;

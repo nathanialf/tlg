@@ -590,11 +590,10 @@ static inline int makeDefaults(Member05938c40_38 *manager, const Name (&names)[6
  * (FUN_00cff180) calls it and tests its answer at 0xcff6dd. */
 // NONMATCHING: the whole text stands (16,214 bytes of 16,186; round 2282E) and the frame from [rsp+0x48] up is the
 // base's. Left are registers and the spills under 0x48, which follow the second dummies' loop (0xc35689: the counter in
-// r13d there, in ebx here); the tests of two answers that are always 1 (0xc35d09, 0xc35d33: folded by the link here);
-// the scope's heap read behind the owner (0xc3299f)
+// r13d there, in ebx here); the tests of two answers that are always 1 (0xc35d09, 0xc35d33: folded by the link here)
 int Object00c324b0::slot17()
 {
-    ThreadHeapScope05943280 scope(D_5943280[2].get());
+    ThreadHeapScope05943280 scope(2u);
     if (!modules)
         modules = new Pool00cb5ce0;
     unknown38 = new Member05938c40_38;

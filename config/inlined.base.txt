@@ -22,3 +22,5 @@ _ZNK13SoldierTarget8isHidingEv
 _Z16copyData01302700P21CommandBuffer01496a80PvPKvj
 # The state a soldier's condor part goes to, inlined in FUN_00463a90 (0x464895 to 0x46499b):
 _ZNK17Component0043c0c015nextCondorStateEPK16Part016a9a38_388b
+# The packet writer of the member's 48 words, inlined in FUN_0132eb10 (0x132ec73 to 0x132ed6a) and FUN_0132e330 (0x132e876 to 0x132e96a):
+_ZN21CommandBuffer01496a8011writeDataL2EmPKjj

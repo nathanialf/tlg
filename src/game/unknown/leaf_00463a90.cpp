@@ -60,9 +60,9 @@ static inline int rangeState(float distance, float height) /* derived name */
  * +0x48 is the condor, the condor's nearest point and its distance, whether the soldier may come
  * at it, the two limits it keeps between, and the state at +0x48 with its time; once it is not, the
  * part is made as new. One caller, FUN_004477a0 (0x447ecd). */
-// NONMATCHING: 884 instructions of 884, 4186 bytes, every instruction the base's but for one pair of
-// registers: `info` stands in r14 and the condor's tail (+0x430) in r15 here, the other way round in
-// the base (the allocator weighs `soldier` 0.36 percent heavier than `condor`; lighter in the base).
+// NONMATCHING: 884 instructions of 884, 4186 bytes, every instruction the base's but for registers:
+// `info` stands in r14 here, r15 in the base; `condor`, its tail and `away` move with it. The
+// allocator weighs `soldier` 0.36 percent heavier than `condor` here; it is lighter in the base.
 void FUN_00463a90(Part016a9a38_388 *part, Component0043c0c0 *soldier,
                   float elapsed) /* derived name */
 {
