@@ -1,6 +1,6 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_types.h"
-#include "tlg_game_component0043c0c0.h"
+#include "tlg_game_simplesoldierai2ext.h"
 #include "tlg_game_object004b63a0.h"
 #include "tlg_game_object00459a00.h"
 
@@ -41,7 +41,7 @@ int FUN_00abfac0(Handle00acd950 *handle); /* derived name */
  * first and the last kinds, neither flag at +0x486 set, its state at rest
  * (0xac7d96 to 0xac7dfd; the same run at 0xac0276 to 0xac02e5 of
  * FUN_00ac0230) */
-static inline bool isFree(const Component0043c0c0 *soldier) /* derived name */
+static inline bool isFree(const SimpleSoldierAi2Ext *soldier) /* derived name */
 {
     const State00abf750 *mode = soldier->modes->mode;
     if (mode && (mode->kind == 0 || mode->kind == 13))
@@ -58,8 +58,8 @@ static inline bool isFree(const Component0043c0c0 *soldier) /* derived name */
  * same at 0xac0cb8 of FUN_00ac0230) */
 static inline void sendTarget(const Mode00ac7c90 *self, int key) /* derived name */
 {
-    const Component0043c0c0 *soldier = self->unknown8->owner;
-    if (soldier->unknown90 == 0 && !D_57c9390->unknown38->unknown900->unknown1e6)
+    const SimpleSoldierAi2Ext *soldier = self->unknown8->owner;
+    if (soldier->suspend == 0 && !D_57c9390->unknown38->unknown900->unknown1e6)
         FUN_00abc5b0(soldier->list, key, soldier->targetInfo->target50);
 }
 
@@ -76,7 +76,7 @@ static inline void sendTarget(const Mode00ac7c90 *self, int key) /* derived name
 // (0xac7d38), the build after it.
 void FUN_00ac7c90(Mode00ac7c90 *self, float step) /* derived name */
 {
-    Component0043c0c0 *owner = self->unknown8->owner;
+    SimpleSoldierAi2Ext *owner = self->unknown8->owner;
     int value = FUN_00abfac0(self->unknown8);
     Machines00ad5370 *state = owner->unknown380;
     state->current = state->target == value ? -1 : value;

@@ -11,7 +11,7 @@ static inline void releaseTarget(Object016b2930 *self) /* derived name */
     }
 }
 
-void FUN_0042d100(Object016a9990 *self); /* derived name */
+void FUN_0042d100(SimpleAi2Ext *self); /* derived name */
 
 /* slot 7 (the vtables at 0x16a9ba8 and 0x16b2930): the receiver's messages,
  * then the base class's slot 7 (FUN_0042d100, 629 bytes, not written) as a
@@ -27,5 +27,5 @@ void FUN_00a8d620(Object016b2930 *self) /* derived name */
 void Object016b2930::slot8()
 {
     releaseTarget(this);
-    Object016a9990::slot8();
+    SimpleAi2Ext::slot8();
 }

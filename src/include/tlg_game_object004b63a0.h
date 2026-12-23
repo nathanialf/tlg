@@ -7,7 +7,7 @@
 #define TLG_GAME_OBJECT004B63A0_H
 
 #include "tlg_types.h"
-#include "tlg_game_component0043c0c0.h"
+#include "tlg_game_simplesoldierai2ext.h"
 #include "tlg_game_object016aa290.h"
 #include "tlg_math.h"
 #include "tlg_game_object016b85e0.h"

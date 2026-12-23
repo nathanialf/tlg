@@ -5,13 +5,13 @@
 
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
-#include "tlg_game_object016a9990.h"
+#include "tlg_game_simpleai2ext.h"
 #include "tlg_game_target002359b0.h"
 
 /* derived names: the class whose vtable is at 0x16aad98
  * (config/vtables.derived.base.txt, stored by FUN_00509f80 FUN_0050a0e0), 0x140 bytes
  * (`mov edi, 0x140` before operator new in its creator FUN_00509e20),
- * derived from Object016a9990, whose destructor FUN_0042ca10 its own
+ * derived from SimpleAi2Ext, whose destructor FUN_0042ca10 its own
  * tail-calls (its creator leaves the type's record for the root's
  * constructor). The field names are the type registration's (the records
  * before the creator's registration call). Its constructor FUN_00509f80
@@ -19,7 +19,7 @@
  * class's key function, so that unit emits the vtable). */
 extern Type00503fb0 *D_57da568; /* derived name: the class's type */
 
-class Object016aad98 : public Object016a9990 /* derived name */
+class Object016aad98 : public SimpleAi2Ext /* derived name */
 {
   public:
     /* the object when it is of this class (its type D_57da568 or one
@@ -32,7 +32,7 @@ class Object016aad98 : public Object016a9990 /* derived name */
     Object016aad98(const Name &name); /* FUN_00509f80 */
     virtual ~Object016aad98();
     /* slots 5 to 9 are the bases' (slot 9, FUN_0050a220, is matched on its
-     * view); its overrides of Object016a9990's slots 10, 11 and 18 are
+     * view); its overrides of SimpleAi2Ext's slots 10, 11 and 18 are
      * declared here (12 to 17 are inherited) */
     virtual void slot10(float step); /* FUN_0050a300 */
     virtual void slot11(float step); /* FUN_0050a660 */

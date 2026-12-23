@@ -1,6 +1,6 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 /* NONMATCHING FUN_0042e5e0: equal in its probe (c1066/p42e.sh) but for the register pair of the entries1820 teardown loop: the base holds the array pointer in rdx and the index in ecx (`mov rdx, [r15+0x1820]; mov ecx, ebx` at 0x42ecc0), the compiled form the reverse; 1185/1193, same size. */
-#include "tlg_game_component0043c0c0.h"
+#include "tlg_game_simplesoldierai2ext.h"
 #include "tlg_game_object016a9a38.h"
 #include "tlg_game_object05945a38.h"
 
@@ -11,12 +11,12 @@ extern Type00503fb0 *D_57d5610; /* derived name */
 extern Type00503fb0 *D_57d5618; /* derived name */
 extern Type00503fb0 *D_57d7eb0; /* derived name */
 
-/* FUN_0042dd90, the constructor: Object016a9990's, the members set, then
+/* FUN_0042dd90, the constructor: SimpleAi2Ext's, the members set, then
  * the kind 5, the references at +0x340 and +0x348 made (FUN_00cbc5a0, mode
  * 1), the four objects from +0x370 made, the references at +0x438 and +0x350
  * made, the one at +0x390 emptied, three fields cleared and slot 9 run */
 Object016a9a38::Object016a9a38(const Name &name)
-    : Object016a9990(name), object370(0), unknown3a0(0), unknownd80(0x40), unknownd84(8),
+    : SimpleAi2Ext(name), object370(0), unknown3a0(0), unknownd80(0x40), unknownd84(8),
       unknown5c0(0), unknown5c4(0), unknown5c8(0), unknown5d0(0.0f, 0.0f, 0.0f, 0.0f)
 {
     charaType = 5;
@@ -40,7 +40,7 @@ Object016a9a38::Object016a9a38(const Name &name)
  * references at +0x350, +0x438 and +0x390 emptied by exchange, the objects
  * at +0x388, +0x380, +0x378 and +0x370 deleted, the references at +0x340
  * and +0x348 emptied by exchange; then the members released, the last
- * first, and Object016a9990's destructor (0x42ca10). FUN_0042f930, slot 1,
+ * first, and SimpleAi2Ext's destructor (0x42ca10). FUN_0042f930, slot 1,
  * is the deleting one. */
 Object016a9a38::~Object016a9a38()
 {
@@ -59,8 +59,8 @@ Object016a9a38::~Object016a9a38()
  * is above 4. The base holds it at no address: its link took it in line in FUN_00463a90
  * (0x464895 to 0x46499b), its one caller, whose unit had compiled a call: the part's state and the
  * far limit are read again behind it (0x46489c, 0x464a09) */
-int Component0043c0c0::nextCondorState(const Part016a9a38_388 *part,
-                                       bool noticed) const /* derived name */
+int SimpleSoldierAi2Ext::nextCondorState(const Part016a9a38_388 *part,
+                                         bool noticed) const /* derived name */
 {
     const int state = part->unknown48;
     const State00abf750 *mode = modes->mode;

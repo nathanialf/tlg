@@ -6,7 +6,7 @@
 
 /* derived names: FUN_0044e770 (4714 bytes) works out the point the object
  * goes to from its position; not written */
-Float4 FUN_0044e770(Component0043c0c0 *self, const Float4 &position, u8 *unknown270,
+Float4 FUN_0044e770(SimpleSoldierAi2Ext *self, const Float4 &position, u8 *unknown270,
                     const Source00459a00 *source);
 
 /* derived name: whether the mesh finds a point: false without the mesh at
@@ -14,7 +14,7 @@ Float4 FUN_0044e770(Component0043c0c0 *self, const Float4 &position, u8 *unknown
  * 1) and the point at +0x110 is handed to FUN_00912740, and the answer is
  * whether its int at +0x44 is not zero. In line in FUN_0044e520 (0x44e67c to
  * 0x44e728) and called by FUN_00ac7c90 (0xac7d11), another file's. */
-bool FUN_00441580(Component0043c0c0 *self, const Float4A &point) /* derived name */
+bool FUN_00441580(SimpleSoldierAi2Ext *self, const Float4A &point) /* derived name */
 {
     if (Mesh00912740 *mesh = self->mesh) {
         const Float4A extent(0.01f, 2.0f, 0.01f, 1.0f);
@@ -29,7 +29,7 @@ bool FUN_00441580(Component0043c0c0 *self, const Float4A &point) /* derived name
  * values' defaults, the object's position and direction (and the opposite
  * direction), no names, and whether the mesh finds the position
  * (FUN_00441580, in line in the base). */
-void FUN_0044e520(Component0043c0c0 *self) /* derived name */
+void FUN_0044e520(SimpleSoldierAi2Ext *self) /* derived name */
 {
     Target00459a00 *target = self->target;
     target->unknown70 = 0.0f;
@@ -58,7 +58,7 @@ void FUN_0044e520(Component0043c0c0 *self) /* derived name */
  * FUN_0044f9e0): a source of kind 0x14 sets the target at once; otherwise
  * the point to go to is within 2 of the position in height and within the
  * source's reach (1 with none) across. */
-bool FUN_00459a00(Component0043c0c0 *self) /* derived name */
+bool FUN_00459a00(SimpleSoldierAi2Ext *self) /* derived name */
 {
     const Source00459a00 *source = self->source;
     if (source && source->kind == 0x14) {

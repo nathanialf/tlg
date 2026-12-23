@@ -1,7 +1,7 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_libc.h"
 #include "tlg_types.h"
-#include "tlg_game_component0043c0c0.h"
+#include "tlg_game_simplesoldierai2ext.h"
 #include "tlg_game_mode00ac1020.h"
 #include "tlg_game_name.h"
 #include "tlg_game_object016b85e0.h"
@@ -24,7 +24,7 @@ int FUN_00abfac0(Handle00acd950 *handle); /* derived name */
 
 void FUN_00acd950(Object00acd950 *self) /* derived name */
 {
-    Component0043c0c0 *owner = self->unknown8->owner;
+    SimpleSoldierAi2Ext *owner = self->unknown8->owner;
     int value = FUN_00abfac0(self->unknown8);
     Machines00ad5370 *state = owner->unknown380;
     state->current = state->target == value ? -1 : value;
@@ -102,7 +102,7 @@ struct Mode00acd5b0 {         /* derived name */
  * Class and method unknown. */
 void FUN_00acd5b0(Mode00acd5b0 *self) /* derived name */
 {
-    Component0043c0c0 *owner = self->unknown8->owner;
+    SimpleSoldierAi2Ext *owner = self->unknown8->owner;
     int value = FUN_00abfac0(self->unknown8);
     Machines00ad5370 *state = owner->unknown380;
     state->current = state->target == value ? -1 : value;
@@ -156,7 +156,7 @@ extern const Source00459a00 D_14f09d8;
 
 void FUN_00ac1020(Mode00ac1020 *self) /* derived name */
 {
-    Component0043c0c0 *owner = self->unknown8->owner;
+    SimpleSoldierAi2Ext *owner = self->unknown8->owner;
     const float time = owner->time520;
     if (!owner->unknown48b)
         self->start = time;

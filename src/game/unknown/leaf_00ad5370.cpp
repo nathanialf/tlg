@@ -1,5 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
-#include "tlg_game_component0043c0c0.h"
+#include "tlg_game_simplesoldierai2ext.h"
 
 /* derived names: a row of a transition table: the state, then for each
  * state it is left from, two codes (-1 for none) handed to the component.
@@ -18,7 +18,7 @@ extern const Transition00ad5370 D_14f0c00[5];
 /* derived names: two state machines of the object at +0x380 of the
  * component FUN_0043c7b0 steps (the first through the table at 0x14f0ae0
  * there, the second here): each a target and a current state, -1 for
- * none (Machines00ad5370, tlg_game_component0043c0c0.h). Mode 2 of the second is left again from where the first is unless
+ * none (Machines00ad5370, tlg_game_simplesoldierai2ext.h). Mode 2 of the second is left again from where the first is unless
  * the first rests in state 0. The byte at +0x14 makes a step a code 99. */
 
 /* the byte at +0x14 read before the mode: the two tests of mode 2 are
@@ -28,7 +28,7 @@ extern const Transition00ad5370 D_14f0c00[5];
 /* FUN_00ad5370: true while the second machine moves. In mode 2 the goal is
  * state 2 itself; the row of the codes is the goal's, but for a step out of
  * states 1 and 2, the target's */
-bool Machines00ad5370::step(Component0043c0c0 *component)
+bool Machines00ad5370::step(SimpleSoldierAi2Ext *component)
 {
     const bool held = unknown14; /* derived name */
     int goal = target8;

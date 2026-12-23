@@ -4,7 +4,7 @@
 
 /* derived name: slot 8 (the classes over this one end theirs with it): the
  * object taken out of what the object at 0x57c9390 holds at +0xc8, slot 28
- * called through the vtable, Object016a9990's slot 8, then the two counted
+ * called through the vtable, SimpleAi2Ext's slot 8, then the two counted
  * references at +0xb8 and +0xc0 emptied again, the two blocks' pointers
  * cleared and the two pools given up (the one at +0x198 first), as the
  * destructor does */
@@ -12,7 +12,7 @@ void Object016aaa40::slot8()
 {
     D_57c9390->smallAnimals()->FUN_00507e10(this);
     FUN_00502f90();
-    Object016a9990::slot8();
+    SimpleAi2Ext::slot8();
     referenceb8.clear();
     referencec0.clear();
     blockc8 = 0;

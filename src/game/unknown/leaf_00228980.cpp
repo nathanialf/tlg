@@ -23,7 +23,7 @@ void FUN_00228980(Task00228980 *task) /* derived name */
 {
     FUN_004829d0(task->record->unknown900, task->time);
     for (unsigned i = 0; i < task->record->components.size(); ++i) {
-        Object016a9990 *component = task->record->components.at(i);
+        SimpleAi2Ext *component = task->record->components.at(i);
         const Object016b85e0 *node = component->node;
         if (component->unknown30 && !(node->unknown24 & 0x80) &&
             (!(node->unknown24 & 0x40) || node->children.size())) {

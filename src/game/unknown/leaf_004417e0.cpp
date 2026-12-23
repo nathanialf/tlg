@@ -11,7 +11,7 @@
  * (3, 15, 3, 1) twice), and the answer is whether its last point is within
  * 2 of the found point in height and 0.5 of it on the ground; false for a
  * path of no points. Callers FUN_0044f9e0 (twice) and FUN_00459dc0. */
-bool FUN_004417e0(Component0043c0c0 *self, const Float4A &from,
+bool FUN_004417e0(SimpleSoldierAi2Ext *self, const Float4A &from,
                   const Float4A &to) /* derived name */
 {
     if (Mesh00912740 *mesh = self->mesh) {

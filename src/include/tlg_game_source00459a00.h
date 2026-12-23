@@ -1,5 +1,5 @@
 /* src/include/tlg_game_source00459a00.h: the two records the soldier's
- * component holds at +0x430 and +0x438 (tlg_game_component0043c0c0.h; game
+ * component holds at +0x430 and +0x438 (tlg_game_simplesoldierai2ext.h; game
  * region; docs/TARGETS.md). Every name here is derived. */
 #ifndef TLG_GAME_SOURCE00459A00_H
 #define TLG_GAME_SOURCE00459A00_H

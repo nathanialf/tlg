@@ -802,11 +802,11 @@ void FUN_00acec80(MarkerEvent00ad3090 *event) /* derived name */
     }
 }
 
-struct Component0043c0c0; /* leaf_0043c0c0.cpp */
+struct SimpleSoldierAi2Ext; /* leaf_0043c0c0.cpp */
 
 extern Type00503fb0 *D_57d6660; /* derived name */
 
-void FUN_0043c0c0(Component0043c0c0 *self, u32 code); /* derived name */
+void FUN_0043c0c0(SimpleSoldierAi2Ext *self, u32 code); /* derived name */
 
 /* while the component's time at +0x4c4 is past the one at +0x520, one event
  * in three gives it the code 0x6f; else the code 0x6e, and the time is set
@@ -820,9 +820,9 @@ void FUN_00acfac0(MarkerEvent00ad3090 *event) /* derived name */
             Component057d4a68 *component = static_cast<Component057d4a68 *>(found);
             if (component->unknown4c4 > component->unknown520) {
                 if ((unsigned)rand() % 3 == 0)
-                    FUN_0043c0c0(reinterpret_cast<Component0043c0c0 *>(component), 0x6f);
+                    FUN_0043c0c0(reinterpret_cast<SimpleSoldierAi2Ext *>(component), 0x6f);
             } else {
-                FUN_0043c0c0(reinterpret_cast<Component0043c0c0 *>(component), 0x6e);
+                FUN_0043c0c0(reinterpret_cast<SimpleSoldierAi2Ext *>(component), 0x6e);
                 float from = component->unknown520;
                 Part057d4a68_390 *part = component->part390;
                 float time;

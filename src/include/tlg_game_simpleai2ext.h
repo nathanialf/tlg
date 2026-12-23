@@ -1,8 +1,8 @@
-/* src/include/tlg_game_object016a9990.h: the class whose vtable is at
+/* src/include/tlg_game_simpleai2ext.h: the class whose vtable is at
  * 0x16a9990, a base of other game classes (game region; docs/TARGETS.md).
  * Every name here is derived. */
-#ifndef TLG_GAME_OBJECT016A9990_H
-#define TLG_GAME_OBJECT016A9990_H
+#ifndef TLG_GAME_SIMPLEAI2EXT_H
+#define TLG_GAME_SIMPLEAI2EXT_H
 
 #include "tlg_types.h"
 #include "tlg_game_array01343a80.h"
@@ -22,8 +22,8 @@ class Model0148a5e0;  /* derived name (tlg_game_joints0148a5e0.h) */
  * (0x42c9f7) and by the creator that inlines it. Not written. */
 void FUN_00228490(World057c9390 *world, Object016b9108 *object); /* derived name */
 
-/* derived names: a class between Object01343880 and Object016a9990: its
- * constructor clears its two pointers before Object016a9990's vptr is
+/* derived names: a class between Object01343880 and SimpleAi2Ext: its
+ * constructor clears its two pointers before SimpleAi2Ext's vptr is
  * stored (0x42c8f5, cookbook 43, 2181); no vtable of its own is known (its
  * vptr store is dead where it is built); not traced */
 class Pair0042c8c0 : public Object01343880 /* derived name */
@@ -57,11 +57,11 @@ class Pool016a9990 : public Object016a76f8 /* derived name */
  * Object016b2930) begin at +0x110, call the constructor
  * (leaf_0042c8c0.cpp) first and tail-call its destructor from theirs. Slot 7
  * is its own body (FUN_0042d100), not declared here; slot 8 is. */
-class Object016a9990 : public Pair0042c8c0 /* derived name */
+class SimpleAi2Ext : public Pair0042c8c0
 {
   public:
-    Object016a9990(const Name &name); /* FUN_0042c8c0 */
-    virtual ~Object016a9990();
+    SimpleAi2Ext(const Name &name); /* FUN_0042c8c0 */
+    virtual ~SimpleAi2Ext();
 
     /* the node's model (+0xc0), as the script functions read it
      * (FUN_00338b10) */

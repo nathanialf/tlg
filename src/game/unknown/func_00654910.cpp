@@ -49,8 +49,8 @@ void GameCamera::FUN_00654580()
     const float weight = range->addRodDist < 0.0f ? 0.0f : range->addRodDist - unknown31d8;
     Object00481ec0 *holder = D_57c9390->world38->soldiers900;
     int count = 0;
-    for (Ref00503fb0<Component0043c0c0> *soldier = holder->soldiers.begin(),
-                                        *last = holder->soldiers.end();
+    for (Ref00503fb0<SimpleSoldierAi2Ext> *soldier = holder->soldiers.begin(),
+                                          *last = holder->soldiers.end();
          soldier != last; ++soldier) {
         const Float4A &position = soldier->get()->node->unknown120;
         const float dx = position.x - root.x;

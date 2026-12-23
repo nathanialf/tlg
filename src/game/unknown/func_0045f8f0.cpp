@@ -2,7 +2,7 @@
 #include <algorithm>
 
 #include "tlg_game_component002a45c0.h"
-#include "tlg_game_component0043c0c0.h"
+#include "tlg_game_simplesoldierai2ext.h"
 #include "tlg_game_direction.h"
 #include "tlg_game_findnode.h"
 #include "tlg_game_links002e1b30.h"
@@ -544,12 +544,12 @@ struct Named0043fd15 : Object016b9108 { /* derived name */
     Record0043fd4e *record; /* +0x260 */
 };
 
-void FUN_00440600(Component0043c0c0 *soldier);            /* derived name */
-void FUN_00441010(Component0043c0c0 *soldier, bool free); /* derived name */
+void FUN_00440600(SimpleSoldierAi2Ext *soldier);            /* derived name */
+void FUN_00441010(SimpleSoldierAi2Ext *soldier, bool free); /* derived name */
 void FUN_00441670(const Object016b9108 *object, const Name &first,
                   const Name &third);                                        /* derived name */
 float FUN_00441a50(const Float4A &a, const Float4A &b);                      /* derived name */
-bool FUN_0045e660(Component0043c0c0 *soldier);                               /* derived name */
+bool FUN_0045e660(SimpleSoldierAi2Ext *soldier);                             /* derived name */
 void FUN_0048fc20(Object016b85e0 *entity);                                   /* derived name */
 void FUN_004a6bf0(const Name &first, const Name &second, const Name &third); /* derived name */
 void FUN_004ae010(Manager004ae010 *manager, const Float4A &value,
@@ -601,7 +601,7 @@ static inline int targetKind(const SoldierTargetInfo *info) /* derived name */
 }
 
 /* the target at +0x48 while it is shown and the state does not keep the soldier from it */
-static inline SoldierTargetInfo *openTarget48(const Component0043c0c0 *self) /* derived name */
+static inline SoldierTargetInfo *openTarget48(const SimpleSoldierAi2Ext *self) /* derived name */
 {
     SoldierTargetInfo *other = self->targetInfo->shownTarget48();
     const State004590c0 *state = self->state390;
@@ -644,7 +644,7 @@ static inline float leanWeight(float weight, bool within) /* derived name */
 
 /* the point behind the soldier on its way, 4 back over its last points, false where the way is
  * shorter */
-static inline bool pointBehind(const Component0043c0c0 *self, Float4A *behind) /* derived name */
+static inline bool pointBehind(const SimpleSoldierAi2Ext *self, Float4A *behind) /* derived name */
 {
     const int count = self->history.size();
     if (self->history.size() < 2)
@@ -666,7 +666,7 @@ static inline bool pointBehind(const Component0043c0c0 *self, Float4A *behind) /
 }
 
 /* whether the soldier may throw what it holds at the target it has */
-static inline bool mayThrow(const Component0043c0c0 *self) /* derived name */
+static inline bool mayThrow(const SimpleSoldierAi2Ext *self) /* derived name */
 {
     const Object00481ec0 *soldiers = soldiersOf();
     if (!soldiers->unknown208)
@@ -723,14 +723,14 @@ static inline bool mayThrow(const Component0043c0c0 *self) /* derived name */
 // and at the exit in the base (0x43cac0); takes() in part 6 (0x43cbe5 to 0x43cc29); part 6's inner
 // loop is unswitched on the node in the base (0x43cd00, 0x43cf40) and not here; the blocks of the
 // fall (0x43d2a7 to 0x43d91b) and of the hit (0x43e9a0, 0x43ffac) stand elsewhere.
-bool FUN_0043c7b0(Component0043c0c0 *self) /* derived name */
+bool FUN_0043c7b0(SimpleSoldierAi2Ext *self) /* derived name */
 {
     if (self->unknown48b) {
         self->unknown9d8 = 0;
         self->unknown4f0 = -HUGE_VALF;
     }
 
-    TargetInfo0043c0c0 *info = self->targetInfo;
+    SoldierTargetInfoManager *info = self->targetInfo;
     SoldierTargetInfo *chosen = info->target50;
     if (!chosen) {
         SoldierTargetInfo *other = openTarget48(self);
@@ -779,7 +779,7 @@ bool FUN_0043c7b0(Component0043c0c0 *self) /* derived name */
             const float limit = target == info->target50 ? 2.0f : 1.0f;
             const float own = distance(target->worldPosition(), self->pos) - reach;
             for (int j = 0; j < count; ++j) {
-                const Component0043c0c0 *soldier = soldiers->soldiers.at(j).get();
+                const SimpleSoldierAi2Ext *soldier = soldiers->soldiers.at(j).get();
                 if (soldier == self)
                     continue;
                 const float itsReach = node && soldier->targetInfo->takes(node) ? 2.0f : 0.0f;

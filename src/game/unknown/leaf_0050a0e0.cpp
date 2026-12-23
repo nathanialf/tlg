@@ -22,7 +22,7 @@ Object016aad98::~Object016aad98() {}
  * light's object made by its type under the empty name and held by
  * exchange */
 Object016aad98::Object016aad98(const Name &name)
-    : Object016a9990(name), pulseMode(1), isPulseAimComplete(0), unknown120(0),
+    : SimpleAi2Ext(name), pulseMode(1), isPulseAimComplete(0), unknown120(0),
       shotWaitElapesedTime(0.0f), param_shotReserveLightTime(1.8f), enableDebugDisp(0)
 {
     charaType = 8;

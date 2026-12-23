@@ -53,8 +53,7 @@ inline void Object016b2930::setUp()
     isPS4Build = 1;
 }
 
-Object016b2930::Object016b2930(const Name &name)
-    : Object016a9990(name), unknown444(0), unknown448(0)
+Object016b2930::Object016b2930(const Name &name) : SimpleAi2Ext(name), unknown444(0), unknown448(0)
 {
     setUp();
 }
@@ -83,7 +82,7 @@ inline void Object016b2930::tearDown()
 
 /* derived names: the complete destructor (FUN_00a8c1d0; FUN_00a8d600 is the
  * deleting one): tearDown(), then the members, last first, and
- * Object016a9990's destructor (`jmp 0x42ca10`). The destructor is the
+ * SimpleAi2Ext's destructor (`jmp 0x42ca10`). The destructor is the
  * class's key function, so this file emits the vtable. */
 Object016b2930::~Object016b2930()
 {

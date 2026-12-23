@@ -10,6 +10,7 @@
 #include "tlg_game_float2.h"
 #include "tlg_game_object016b9108.h"
 #include "tlg_game_readlock.h"
+#include "tlg_game_vector00fdab40.h"
 #include "tlg_lua_bindings.h"
 #include "tlg_math.h"
 
@@ -205,12 +206,25 @@ class Object016d0488 : public Object016d0300 /* derived name */
      * store at +0x40) */
     void clear(); /* derived name */
 
+    /* derived name: the curve's value at a time. The result's slot comes
+     * before the curve (`mov rdi, r14; mov rsi, rbx` at 0x13a0839) and is
+     * not handed back in rax: a static member with an out parameter */
+    static void FUN_013a0700(Float4 *out, Object016d0488 *curve, float time);
+
   private:
+    /* derived name: between a key and the next at a time, the float curve's
+     * blendKeys() over the four; FUN_013a0700 calls it (0x13a083f) */
+    static void FUN_013a0850(Float4 *out, const Object016d0488 *curve, const CurveKey016d0300 *key,
+                             const CurveKey016d0300 *next, float time);
+
     /* +0x4c: the readers' count: clear() takes it as the writer (`mov
      * r13d, 0x10000; lock cmpxchg [r14+0x4c], r13d` at 0x13a00ba and
      * 0x139fb9a) and the samplers as readers (FUN_01331a00); zero from the
      * constructor, a store of its own (0xbfa9ad) */
     ReadLock01331c10 readers;
+    /* 16-byte aligned: clear() hands the reallocation 16 (`mov ecx, 0x10`
+     * at 0x139fc89) where the float's hands 4 (0x13a01a9); the samplers read
+     * them as four plain floats (`vmovups` at 0x13a07ed and 0x13a09f2) */
     Array01343a80<Float4A> values;   /* +0x50: "values" */
     Array01343a80<Float4A> tangents; /* +0x68: "tangents" */
 };
@@ -248,14 +262,23 @@ class Object016d04f8 : public Object016d0300 /* derived name */
      * store at +0x40) */
     void clear(); /* derived name */
 
+    /* derived name: between a key and the next at a time, the four floats'
+     * blend over rotations; its caller is outside the class (FUN_00bffb10,
+     * 0xc01c51: `lea rdi, [rbp-0x40]; mov rsi, r12`, the slot before the
+     * curve) */
+    static void FUN_013a0a00(Vector4Loop *out, const Object016d04f8 *curve,
+                             const CurveKey016d0300 *key, const CurveKey016d0300 *next, float time);
+
   private:
     /* +0x4c: the readers' count: clear() takes it as the writer (`mov
      * r13d, 0x10000; lock cmpxchg [r14+0x4c], r13d` at 0x13a00ba and
      * 0x139fb9a) and the samplers as readers (FUN_01331a00); zero from the
      * constructor, a store of its own (0xbfa9ad) */
     ReadLock01331c10 readers;
-    Array01343a80<Float4A> values;   /* +0x50: "values" */
-    Array01343a80<Float4A> tangents; /* +0x68: "tangents" */
+    /* 16-byte aligned (clear(), the Vec4 curve's: 0x139fc89), each read
+     * lane by lane (`vmovups` at 0x13a0a9e and 0x13a0aa7) */
+    Array01343a80<Vector4Loop> values;   /* +0x50: "values" */
+    Array01343a80<Vector4Loop> tangents; /* +0x68: "tangents" */
 };
 
 /* derived names: the class whose vtable is at 0x16d0530

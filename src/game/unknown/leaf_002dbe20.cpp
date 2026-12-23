@@ -5,5 +5,5 @@
  * call */
 void Object016a8178::slot8()
 {
-    Object016a9990::slot8();
+    SimpleAi2Ext::slot8();
 }

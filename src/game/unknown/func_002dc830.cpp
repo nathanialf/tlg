@@ -26,7 +26,7 @@ Name D_57cbb1c(D_15638ce, false);
  * lane by lane) */
 void Object016a8178::reset()
 {
-    Object016a9990::reset();
+    SimpleAi2Ext::reset();
     playingBaseAnimState = Name();
     lastPlayingBaseAnimState = Name();
     isDemoPlaying = 0;

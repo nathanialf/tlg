@@ -17,17 +17,17 @@ void FUN_004ae460(Manager004ae010 *manager); /* derived name */
  * push; the growth is the header's); the body is FUN_001b59d0's byte for byte.
  * Never inlined (D106): the base's two call sites are calls in FUN_00481a70
  * (0x481b28, 0x481ba2), its only references (xref.py) */
-NOINLINE void FUN_004a2d20(Array05943280<Ref00503fb0<Component0043c0c0>> *array,
-                           const Ref00503fb0<Component0043c0c0> &value)
+NOINLINE void FUN_004a2d20(Array05943280<Ref00503fb0<SimpleSoldierAi2Ext>> *array,
+                           const Ref00503fb0<SimpleSoldierAi2Ext> &value)
 {
     array->push(value);
 }
 
-void FUN_00481a70(Object00481ec0 *holder, Component0043c0c0 *object) /* derived name */
+void FUN_00481a70(Object00481ec0 *holder, SimpleSoldierAi2Ext *object) /* derived name */
 {
     u64 taken = 0;
     for (int i = 0; i < (int)holder->soldiers.size(); ++i) {
-        Component0043c0c0 *held = holder->soldiers[i].get();
+        SimpleSoldierAi2Ext *held = holder->soldiers[i].get();
         if (held)
             taken |= 1ull << (held->number3a0 & 31);
     }
@@ -38,7 +38,7 @@ void FUN_00481a70(Object00481ec0 *holder, Component0043c0c0 *object) /* derived 
         if (found)
             slot = i;
     }
-    FUN_004a2d20(&holder->soldiers, Ref00503fb0<Component0043c0c0>(object));
+    FUN_004a2d20(&holder->soldiers, Ref00503fb0<SimpleSoldierAi2Ext>(object));
     ++holder->count30;
     const int number = slot + holder->next34;
     holder->next34 += 32;

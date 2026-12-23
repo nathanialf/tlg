@@ -39,7 +39,7 @@ void FUN_002283a0(Record00228980 *record) /* derived name */
     }
     const unsigned total = record->components.size();
     for (unsigned i = 0; i < total; ++i) {
-        Object016a9990 *component = record->components.at(i);
+        SimpleAi2Ext *component = record->components.at(i);
         const Object016b85e0 *node = component->node;
         if (component->unknown30 && !(node->unknown24 & 0x80) &&
             (!(node->unknown24 & 0x40) || node->children.size()))

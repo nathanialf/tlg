@@ -7,7 +7,7 @@
 #include "tlg_game_front0042da30.h"
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
-#include "tlg_game_object016a9990.h"
+#include "tlg_game_simpleai2ext.h"
 #include "tlg_game_object016b85e0.h"
 
 extern Type00503fb0 *D_58143e0; /* derived name: CharacterControllerExt's type */
@@ -17,13 +17,13 @@ extern template void Array05943280<Name>::addUnique(const Name &);
 
 static const float EPSILON = 1e-5f; /* derived name: as leaf_00206a90.cpp's */
 
-/* slot 16 of SimpleAi2Ext (Object016a9990): while suspended, the suspended
+/* slot 16 of SimpleAi2Ext (SimpleAi2Ext): while suspended, the suspended
  * control commands that name a ControlCommand (the type D_5814dc8 points
  * to) this thread may use are requested again of the node's
  * CharacterControllerExt; then the accepted commands emptied and the
  * requested ones (reqCtrlCmds) that name a ControlCommand requested of the
  * controller and made the accepted ones; the requested ones emptied. */
-void Object016a9990::FUN_0042d660()
+void SimpleAi2Ext::FUN_0042d660()
 {
     if (suspend) {
         if (Object016b85e0 *node = this->node) {
@@ -53,7 +53,7 @@ void Object016a9990::FUN_0042d660()
     reqCtrlCmds.removeAll();
 }
 
-/* slot 17 of SimpleAi2Ext (Object016a9990), inherited by the vtables at
+/* slot 17 of SimpleAi2Ext (SimpleAi2Ext), inherited by the vtables at
  * 0x16a8178, 0x16aa3c8, 0x16aa4d0, 0x16aa5d8 and 0x16aa6e0: with a node,
  * the position and heading kept as the last ones, the position taken from
  * the node (+0x120) and the heading made the direction its rotation (+0x140)
@@ -63,7 +63,7 @@ void Object016a9990::FUN_0042d660()
  * unit, in line here by the link; with tlg_game_front0042da30.h's note), read
  * as FUN_004b64e0 reads its turned x axis: the flat copy, its squared length
  * over the two lanes, the w carried through. */
-void Object016a9990::FUN_0042da30()
+void SimpleAi2Ext::FUN_0042da30()
 {
     if (Object016b85e0 *node = this->node) {
         lastPos = pos;

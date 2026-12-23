@@ -2,7 +2,7 @@
 #include "tlg_game_component002a45c0.h"
 #include "tlg_game_findnode.h"
 #include "tlg_game_name.h"
-#include "tlg_game_component0043c0c0.h"
+#include "tlg_game_simplesoldierai2ext.h"
 #include "tlg_game_object016c7020.h"
 #include "tlg_game_target004ad600.h"
 #include "tlg_game_valued004a0450.h"
@@ -495,7 +495,7 @@ void FUN_004a6bf0(const Name &first, const Name &second, const Name &third); /* 
 // `mov al, r12b` 0x45c64f) and sets the number again after the hand-over (0x45c643).
 bool FUN_0045c530(Object01343880 *component, Object016b9108 *weapon) /* derived name */
 {
-    Component0043c0c0 *self = static_cast<Component0043c0c0 *>(component);
+    SimpleSoldierAi2Ext *self = static_cast<SimpleSoldierAi2Ext *>(component);
     if (const Object016b9108 *held = self->weapon)
         return held == weapon;
     self->time36c = self->time520;

@@ -74,7 +74,7 @@ void FUN_00ac5030(Owner00ac5030 *self)
  * given the name at 0x582b838 as its locator's and marked (flag 1) */
 void FUN_00ac5be0(Owner00ac5030 *self) /* derived name */
 {
-    const Component0043c0c0 *soldier = self->unknown8->owner;
+    const SimpleSoldierAi2Ext *soldier = self->unknown8->owner;
     if (!soldier->skeleton.model)
         return;
     Joint0148a5e0 *joint = soldier->skeleton.joint(D_57d5368);

@@ -11,7 +11,7 @@
 #include "tlg_game_node.h"
 #include "tlg_game_object00abc3b0.h"
 #include "tlg_game_object00abf490.h"
-#include "tlg_game_object016a9990.h"
+#include "tlg_game_simpleai2ext.h"
 #include "tlg_game_object016b2930.h"
 #include "tlg_game_object016b9108.h"
 #include "tlg_game_part016a9a38_388.h"
@@ -54,13 +54,13 @@ struct Entry016a9a38_1820 { /* derived name */
 /* derived names: the class whose vtable is at 0x16a9a38
  * (config/vtables.derived.base.txt, stored by FUN_0042dd90 FUN_0042e5e0), 0x1840 bytes
  * (`mov edi, 0x1840` before operator new in its creator FUN_0042dc30),
- * derived from Object016a9990 (its complete destructor FUN_0042e5e0 ends
+ * derived from SimpleAi2Ext (its complete destructor FUN_0042e5e0 ends
  * `jmp 0x42ca10`). The destructor's body empties five references by
  * exchange and deletes the four objects at +0x370 to +0x388; the members are
  * then released, the last first. The fields are traced from that
  * destructor; the rest is not traced. FUN_0042f930, slot 1, is the
  * deleting destructor. */
-class Object016a9a38 : public Object016a9990 /* derived name */
+class Object016a9a38 : public SimpleAi2Ext /* derived name */
 {
   public:
     Object016a9a38(const Name &name); /* FUN_0042dd90 */

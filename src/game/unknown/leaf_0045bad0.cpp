@@ -1,7 +1,7 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_children0045b950.h"
 #include "tlg_game_component002a45c0.h"
-#include "tlg_game_component0043c0c0.h"
+#include "tlg_game_simplesoldierai2ext.h"
 
 extern const Name D_57d5368; /* derived name: the joint's name */
 extern const Name D_57d52a0; /* derived name: the key of a child's record */
@@ -21,7 +21,7 @@ extern const Name D_57d5494; /* derived name: the record's name looked for */
 // number]) at the first SROA; the unit's first Value Propagation then knows the first number is
 // 1 where it is not 2 and InstCombine folds the select. A destructor call in the loop's body
 // does not keep it. What keeps the range from that pass in the base is not found.
-Object016b85e0 *FUN_0045bad0(Component0043c0c0 *soldier) /* derived name */
+Object016b85e0 *FUN_0045bad0(SimpleSoldierAi2Ext *soldier) /* derived name */
 {
     if (soldier->skeleton.model) {
         const s16 index = soldier->skeleton.jointIndex(D_57d5368);

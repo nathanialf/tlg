@@ -1,5 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
-#include "tlg_game_component0043c0c0.h"
+#include "tlg_game_simplesoldierai2ext.h"
 #include "tlg_game_object00abf490.h"
 #include "tlg_game_object016aa320.h"
 #include "tlg_game_object016b9108.h"
@@ -118,10 +118,10 @@ struct Listed00abf840 { /* derived name */
 
 extern Listed00abf840 D_57d5340[5];
 
-bool FUN_004590c0(const Component0043c0c0 *soldier); /* derived name */
+bool FUN_004590c0(const SimpleSoldierAi2Ext *soldier); /* derived name */
 
 /* whether the soldier is the game's player */
-static inline bool isPlayer(const Component0043c0c0 *soldier,
+static inline bool isPlayer(const SimpleSoldierAi2Ext *soldier,
                             const Game00abf840 *game) /* derived name */
 {
     return soldier && game->playerName == soldier->name;
@@ -151,7 +151,7 @@ static inline bool isClimbing(int kind) /* derived name */
  * parts' type tests are the link's inline walk (func_00503fb0.cpp). */
 State00abf750 *Object00abf490::FUN_00abf840()
 {
-    Component0043c0c0 *soldier = static_cast<Component0043c0c0 *>(owner);
+    SimpleSoldierAi2Ext *soldier = static_cast<SimpleSoldierAi2Ext *>(owner);
     if (soldier->unknown47c != 0)
         return unknown70;
     if (isPlayer(soldier, D_57c9390->unknown38->game900))
@@ -213,7 +213,7 @@ State00abf750 *Object00abf490::FUN_00abf840()
 
 /* whether the node the soldier holds (+0x360) is not one without a parent: the
  * same test at 0xabfb01, 0xabfc57 and 0xabfc99 */
-static inline bool isHeldReady(const Component0043c0c0 *soldier) /* derived name */
+static inline bool isHeldReady(const SimpleSoldierAi2Ext *soldier) /* derived name */
 {
     return !soldier->weapon || soldier->weapon->parent;
 }
@@ -229,7 +229,7 @@ static inline float distanceSquared(const Float4A &a, const Float4A &b) /* deriv
 /* whether the time at +0x30 of the record at +0x348 is less than half a second
  * old. One site: the loads and the comparison stand before the state is tested
  * (0xabfbcc to 0xabfc01, no branch among them) */
-static inline bool isRecent(const Component0043c0c0 *soldier) /* derived name */
+static inline bool isRecent(const SimpleSoldierAi2Ext *soldier) /* derived name */
 {
     return soldier->unknown348->time30 + 0.5f > D_57c9390->unknown38->game900->time44;
 }
@@ -243,7 +243,7 @@ static inline bool isRecent(const Component0043c0c0 *soldier) /* derived name */
  * 7 while the part's answer holds. Its address follows FUN_00abf840's. */
 int FUN_00abfac0(Handle00acd950 *handle) /* derived name */
 {
-    Component0043c0c0 *soldier = handle->owner;
+    SimpleSoldierAi2Ext *soldier = handle->owner;
     int next = soldier->unknown380->target;
     if (handle->mode) {
         switch (handle->mode->kind) {

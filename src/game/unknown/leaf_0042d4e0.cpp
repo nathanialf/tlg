@@ -1,10 +1,10 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
-#include "tlg_game_object016a9990.h"
+#include "tlg_game_simpleai2ext.h"
 
 /* slot 9 (FUN_0042d4e0): the position and the heading set again (the
  * heading the z axis), then both command arrays emptied (their blocks
  * kept) */
-void Object016a9990::reset()
+void SimpleAi2Ext::reset()
 {
     pos = Float4A(0.0f, 0.0f, 0.0f, 0.0f);
     lastPos = Float4(0.0f, 0.0f, 0.0f, 0.0f);

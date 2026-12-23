@@ -62,7 +62,7 @@ struct Part016b3730_348 { /* derived name */
 /* derived names: the soldier the modes act on, the owner (+0x0) of the
  * object FUN_00abf490 builds, as the modes read it: Object016a9a38
  * (tlg_game_object016a9a38.h), its node at +0x28, "pos" and "dirXZ" at
- * +0x50 and +0x70 (Object016a9990's), the references at +0x348, +0x358 and
+ * +0x50 and +0x70 (SimpleAi2Ext's), the references at +0x348, +0x358 and
  * +0x390 and the names at +0x39c and +0x3b0 */
 struct Soldier016b3730 { /* derived name */
     u8 unknown0[0x28];

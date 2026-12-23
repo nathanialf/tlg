@@ -3,7 +3,7 @@
 #include "tlg_game_object016b2c50.h"
 #include "tlg_game_name.h"
 #include "tlg_game_object00774560.h"
-#include "tlg_game_object016a9990.h"
+#include "tlg_game_simpleai2ext.h"
 #include "tlg_game_rotation.h"
 #include "tlg_game_vector.h"
 
@@ -55,7 +55,7 @@ void FUN_00a9a240(Object016b2c50 *locator, Object016b85e0 *target, Float4A *posi
                   Float4A *rotation)
 {
     if (locator->parentBoneAssetName.index != 0) {
-        if (Object016a9990 *ai = static_cast<Object016a9990 *>(target->component(D_57d49c0))) {
+        if (SimpleAi2Ext *ai = static_cast<SimpleAi2Ext *>(target->component(D_57d49c0))) {
             const Skeleton0148a5e0 skeleton = {ai->model()};
             int index = locator->parentBoneIndex;
             if (index < 0)

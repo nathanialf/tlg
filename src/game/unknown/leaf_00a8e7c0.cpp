@@ -41,7 +41,7 @@ static inline void jointFrame(const Skeleton0148a5e0 &skeleton, const Name &name
 // (more registers): reverted. Round 1647B.
 void Object016b2930::FUN_0042da30()
 {
-    Object016a9990::FUN_0042da30();
+    SimpleAi2Ext::FUN_0042da30();
     eyePos = pos;
     eyeDir = dirXZ;
     bodyFrontPos = pos;

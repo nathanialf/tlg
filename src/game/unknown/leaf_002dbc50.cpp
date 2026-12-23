@@ -25,7 +25,7 @@ void Object016a8178::slot10(float)
     Object016b85e0 *node = this->node;
     if (!node)
         return;
-    Object016a9990::FUN_0042da30();
+    SimpleAi2Ext::FUN_0042da30();
     lastPlayingBaseAnimState = playingBaseAnimState;
     if (CharacterAnimationExt *animation =
             static_cast<CharacterAnimationExt *>(node->component(D_57db090))) {

@@ -1,5 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
-#include "tlg_game_object016a9990.h"
+#include "tlg_game_simpleai2ext.h"
 
 /* derived name: the complete destructor: the references at +0xb8 and +0xc0
  * emptied, the blocks at +0xc8 and +0xd0 released (through FUN_00ebf3f0) and cleared when held,
@@ -12,7 +12,7 @@
 // loads the pointer into rcx and copies it to r13 only on the arms that call
 // (`mov r13, rcx` at 0x42cd20), the build keeps it in r15 throughout (a
 // register allocation split, one live range).
-Object016a9990::~Object016a9990()
+SimpleAi2Ext::~SimpleAi2Ext()
 {
     referenceb8.clear();
     referencec0.clear();

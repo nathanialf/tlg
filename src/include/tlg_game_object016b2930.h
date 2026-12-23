@@ -15,7 +15,7 @@
 #include "tlg_game_mesh00912740.h"
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
-#include "tlg_game_object016a9990.h"
+#include "tlg_game_simpleai2ext.h"
 #include "tlg_game_object016ab1d8.h"
 #include "tlg_game_object016b2388.h"
 #include "tlg_game_table01343090.h"
@@ -126,15 +126,15 @@ struct DebugSegment00a78120 { /* derived name */
  * +0x450, tlg_game_command003e4440.h)
  * (config/vtables.derived.base.txt, stored by its constructor FUN_00a8b610
  * and its destructor FUN_00a8c1d0, func_00a8b610.cpp), derived from
- * Object016a9990 (its destructor ends `jmp 0x42ca10`). The classes at
+ * SimpleAi2Ext (its destructor ends `jmp 0x42ca10`). The classes at
  * 0x16a9ba8, 0x16a96d0 and 0x16a8430 are over it: their constructors call
  * FUN_00a8b610 first and their destructors end `jmp 0xa8c1d0`. 0x520 bytes:
  * the registration's size (regs.txt: "Ai2Ext" 0x520, FUN_00a85d20 0xa8b45b)
  * and its creator's (`mov edi, 0x520` at 0xa85bd8); the classes over it
  * register their first fields at +0x520 ("PlayerAi2Ext" virtualPadDir,
  * "CondorAi2Ext" rootBonePos). The vtable has 29 slots,
- * all declared (Object016a9990's 7 to 18, this class's 19 to 28). */
-class Object016b2930 : public Object016a9990 /* derived name */
+ * all declared (SimpleAi2Ext's 7 to 18, this class's 19 to 28). */
+class Object016b2930 : public SimpleAi2Ext /* derived name */
 {
   public:
     Object016b2930(const Name &name); /* FUN_00a8b610 */

@@ -10,7 +10,7 @@ static const float EPSILON = 1e-5f; /* derived name: as leaf_00206a90.cpp's */
  * its position (+0x120) handed back at the first address, and the heading at
  * +0x50 made the direction its rotation (+0x140) turns the z axis to,
  * flattened to the ground plane and of unit length (w 1), as
- * Object016a9990's slot 17 makes its own (FUN_0042da30). The heading is
+ * SimpleAi2Ext's slot 17 makes its own (FUN_0042da30). The heading is
  * stored in the object itself (`[rdi + 0x50]` at 0x4b0080), not through the
  * second address, which SoldierTargetCondor's own slot 11 writes (0x4b3306). */
 void SoldierTarget::slot11(Float4A *position, Float4A *)

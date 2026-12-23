@@ -1,5 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
-#include "tlg_game_component0043c0c0.h"
+#include "tlg_game_simplesoldierai2ext.h"
 #include "tlg_game_object016b85e0.h"
 #include "tlg_hks.h"
 
@@ -14,7 +14,7 @@
  * unknown. */
 struct Soldiers057c9390 { /* derived name */
     u8 unknown0[0x18];
-    Array05943280<Component0043c0c0 *> soldiers; /* +0x18 */
+    Array05943280<SimpleSoldierAi2Ext *> soldiers; /* +0x18 */
 };
 
 struct Member057c9390_38 { /* derived name */
@@ -29,9 +29,9 @@ struct Object057c9390 { /* derived name */
 
 extern Object057c9390 *D_57c9390;
 
-Object016b85e0 *FUN_0045bad0(Component0043c0c0 *soldier); /* derived name */
-void FUN_0045c090(Component0043c0c0 *soldier);            /* derived name */
-void FUN_00455310(Object016b85e0 *root);                  /* derived name */
+Object016b85e0 *FUN_0045bad0(SimpleSoldierAi2Ext *soldier); /* derived name */
+void FUN_0045c090(SimpleSoldierAi2Ext *soldier);            /* derived name */
+void FUN_00455310(Object016b85e0 *root);                    /* derived name */
 
 // NONMATCHING: 299 bytes as the base, 11/83: the held object's two tests are threaded through
 // (a null or released object jumps past the release) where the base keeps the release's own
@@ -44,7 +44,7 @@ int FUN_004702d0(lua_State *) /* derived name */
     Soldiers057c9390 *list = D_57c9390->unknown38->unknown900;
     int count = list->soldiers.size();
     for (int i = 0; i < count; ++i) {
-        Component0043c0c0 *soldier = list->soldiers[i];
+        SimpleSoldierAi2Ext *soldier = list->soldiers[i];
         if (!soldier)
             continue;
         Ref00503fb0<Object016b9108>(FUN_0045bad0(soldier));

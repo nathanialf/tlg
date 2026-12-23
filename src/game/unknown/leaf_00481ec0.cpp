@@ -29,7 +29,7 @@ static inline void clearBit(volatile u64 *mask, int number)
 // Lead: an opaque call at the unit stage between the clears taking a local's address
 // (round 1322B: TailCallElim leaves a call after an alloca's escape untagged, the LTO pipeline has no
 // TailCallElim, and an inlined call keeps the lesser tail kind of its site, InlineFunction.cpp:1124)
-void FUN_00481ec0(Object00481ec0 *holder, Component0043c0c0 *soldier) /* derived name */
+void FUN_00481ec0(Object00481ec0 *holder, SimpleSoldierAi2Ext *soldier) /* derived name */
 {
     int index = -1;
     const int count = holder->soldiers.size();

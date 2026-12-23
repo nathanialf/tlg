@@ -14,7 +14,7 @@ extern Type00503fb0 *D_57dad78; /* derived name: the path's type (Object016ab1d8
  * the two debug pools made when the manager's mode is 1 (each with bit 1 of
  * its +0x100 cleared), then the request array emptied */
 Object016aaa40::Object016aaa40(const Name &name)
-    : Object016a9990(name), unknown110(0), unknown130(0), unknown180(0), naviSensorRangeR(30.0f),
+    : SimpleAi2Ext(name), unknown110(0), unknown130(0), unknown180(0), naviSensorRangeR(30.0f),
       cullingPlayerDistance(-1.0f)
 {
     path.set(FUN_00cbc5a0(D_5945a38, D_57dad78, Name(), 0));

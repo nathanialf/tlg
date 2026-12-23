@@ -1,5 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
-#include "tlg_game_component0043c0c0.h"
+#include "tlg_game_simplesoldierai2ext.h"
 #include "tlg_game_object016b3730.h"
 
 /* derived names: what the object at 0x57c9390 holds at +0x38, +0x900 and
@@ -54,8 +54,8 @@ extern const Name D_57d6c4c;            /* derived name */
 extern const Name D_57d6b8c;            /* derived name */
 extern const Entry0582ba10 D_582ba10[]; /* derived name */
 
-Object016b85e0 *FUN_0045bad0(Component0043c0c0 *soldier);                    /* derived name */
-void FUN_0045bc50(Component0043c0c0 *soldier);                               /* derived name */
+Object016b85e0 *FUN_0045bad0(SimpleSoldierAi2Ext *soldier);                  /* derived name */
+void FUN_0045bc50(SimpleSoldierAi2Ext *soldier);                             /* derived name */
 void FUN_004a6bf0(const Name &first, const Name &second, const Name &third); /* derived name */
 void FUN_0048af30(Object016b9108 *object, bool on, int unknown);             /* derived name */
 void FUN_0048fc20(Object016b85e0 *entity);                                   /* derived name */
@@ -77,7 +77,7 @@ void FUN_00ad7ec0(const Object016b9108 *from, const Object016b9108 *to,
 void FUN_00ac6280(Mode016b3730 *self) /* derived name */
 {
     Soldier016b3730 *soldier = self->soldier();
-    Component0043c0c0 *component = static_cast<Component0043c0c0 *>(self->owner->owner);
+    SimpleSoldierAi2Ext *component = static_cast<SimpleSoldierAi2Ext *>(self->owner->owner);
     soldier->part348->set(soldier->pos, soldier->unknown520);
     soldier->unknown260 = soldier->pos;
     soldier->unknown270 = soldier->dirXZ;

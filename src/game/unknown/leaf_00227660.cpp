@@ -56,7 +56,7 @@ void FUN_00227660(Record00228980 *record) /* derived name */
         if (ahead < count)
             _mm_prefetch(reinterpret_cast<const char *>(record->components.at(ahead)),
                          _MM_HINT_NTA);
-        Object016a9990 *component = record->components.at(i);
+        SimpleAi2Ext *component = record->components.at(i);
         const Object016b85e0 *node = component->node;
         if (component->unknown30 && !(node->unknown24 & 0x80) &&
             (!(node->unknown24 & 0x40) || node->children.size())) {

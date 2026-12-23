@@ -6,7 +6,7 @@
  * object at 0x57c9390 holds at +0xc8, the two pools given up (the one at
  * +0x198 first), the path at +0x128, when there is one, stopped and
  * emptied, slot 28 called through the vtable, then the members released,
- * last first, and Object016a9990's destructor (`jmp 0x42ca10`).
+ * last first, and SimpleAi2Ext's destructor (`jmp 0x42ca10`).
  * FUN_00501420 is the deleting one. The destructor is the class's key
  * function, so this file emits the vtable. */
 Object016aaa40::~Object016aaa40()

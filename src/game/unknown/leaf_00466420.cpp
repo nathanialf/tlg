@@ -1,6 +1,6 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_argumentreader00c8c290.h"
-#include "tlg_game_component0043c0c0.h"
+#include "tlg_game_simplesoldierai2ext.h"
 #include "tlg_game_name.h"
 #include "tlg_game_object01388080.h"
 #include "tlg_game_object016b85e0.h"
@@ -15,7 +15,7 @@ extern Type00503fb0
     *D_57d5968; /* derived name: the type of tlg_game_object016a9b50.h's components */
 
 /* derived name: the soldier set up from its component (2553 bytes, not written) */
-void FUN_00430630(Component0043c0c0 *soldier);
+void FUN_00430630(SimpleSoldierAi2Ext *soldier);
 
 /* derived name: the child added to the node under the world's write lock,
  * given back whole after it (leaf_002054d0.cpp's, with the registry's lock
@@ -43,7 +43,8 @@ int FUN_00466420(lua_State *state) /* derived name */
         Object016b85e0 *node =
             object && object->isKindOf(D_5939080) ? static_cast<Object016b85e0 *>(object) : 0;
         addLocked(node, FUN_00cbc5a0(D_5945a38, D_57d5968, Name(), 1));
-        Component0043c0c0 *soldier = static_cast<Component0043c0c0 *>(node->component(D_57d4a68));
+        SimpleSoldierAi2Ext *soldier =
+            static_cast<SimpleSoldierAi2Ext *>(node->component(D_57d4a68));
         if (soldier)
             FUN_00430630(soldier);
     }

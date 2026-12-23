@@ -43,7 +43,7 @@ int FUN_00467000(lua_State *state) /* derived name */
     const int count = holder->soldiers.size();
     if (count == 0)
         return 0;
-    Component0043c0c0 *chosen = 0;
+    SimpleSoldierAi2Ext *chosen = 0;
     if (count == 1) {
         chosen = holder->soldiers[0].get();
     } else {
@@ -54,9 +54,9 @@ int FUN_00467000(lua_State *state) /* derived name */
         int flagged = 0;
         bool close = false;  /* derived name */
         bool follow = false; /* derived name */
-        Component0043c0c0 *taken = 0;
+        SimpleSoldierAi2Ext *taken = 0;
         for (int i = 0; i < count; ++i) {
-            Component0043c0c0 *soldier = holder->soldiers[i].get();
+            SimpleSoldierAi2Ext *soldier = holder->soldiers[i].get();
             if (!soldier)
                 continue;
             const Handle00acd950 *record = soldier->modes;

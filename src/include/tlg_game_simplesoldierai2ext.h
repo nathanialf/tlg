@@ -1,8 +1,8 @@
-/* src/include/tlg_game_component0043c0c0.h: the soldier's component that
- * FUN_0043c0c0 appends codes to (game region; docs/TARGETS.md). Every name
- * here is derived. */
-#ifndef TLG_GAME_COMPONENT0043C0C0_H
-#define TLG_GAME_COMPONENT0043C0C0_H
+/* src/include/tlg_game_simplesoldierai2ext.h: the soldier's component that
+ * FUN_0043c0c0 appends codes to (game region; docs/TARGETS.md). The names
+ * said to be registered are the executable's; the others are derived. */
+#ifndef TLG_GAME_SIMPLESOLDIERAI2EXT_H
+#define TLG_GAME_SIMPLESOLDIERAI2EXT_H
 
 #include <stddef.h>
 
@@ -81,11 +81,11 @@ struct Motion0043c0c0 { /* derived name */
 
 /* derived names: the state at +0x380: FUN_00acd950 stores at +0x4 what
  * FUN_00abfac0 returns, or -1 when that equals the int at +0x0 */
-struct Component0043c0c0;
+struct SimpleSoldierAi2Ext;
 
 struct Machines00ad5370 { /* derived name */
     /* leaf_00ad5370.cpp: the second machine stepped, true while it moves */
-    bool step(Component0043c0c0 *component);
+    bool step(SimpleSoldierAi2Ext *component);
 
     int target;  /* +0x0 */
     int current; /* +0x4 */
@@ -156,8 +156,9 @@ struct State004590c0 { /* derived name */
 
 extern const Type00503fb0 *D_57d84e0; /* SoldierTargetPlayer's type */
 
-/* derived names: the record at +0x350 and its two targets at +0x40 and +0x50 */
-struct TargetInfo0043c0c0 { /* derived name */
+/* the record at +0x350, registered as "SoldierTargetInfoManager" (0x98 bytes, 0x498b6f): the targets
+ * from +0x28 ("SoldierTargetInfo") and those chosen from them; the other names are derived */
+struct SoldierTargetInfoManager {
     u8 unknown0[0x28];
     Array05943280<SoldierTargetInfo *> targets; /* +0x28 */
     SoldierTargetInfo *target40;                /* +0x40 */
@@ -220,7 +221,7 @@ struct List00abc5b0 { /* derived name */
 /* derived name: a target appended to the list under a key (leaf_00abc5b0.cpp) */
 void FUN_00abc5b0(List00abc5b0 *list, int key, SoldierTargetInfo *value);
 
-struct Component0043c0c0;
+struct SimpleSoldierAi2Ext;
 
 /* derived names: the record at +0x370, which the soldier AI modes hold at
  * +0x8 (FUN_00abf490's object, tlg_game_object00abf490.h, as the modes read
@@ -237,7 +238,7 @@ struct Handle00acd950 { /* derived name */
         return state84 == -1 || state84 == 0 || state84 == 10;
     }
 
-    Component0043c0c0 *owner; /* +0x0 */
+    SimpleSoldierAi2Ext *owner; /* +0x0 */
     u8 unknown8[0x18];
     void *unknown20; /* +0x20 */
     u8 unknown28[0x10];
@@ -260,22 +261,25 @@ struct Record00458fe0 { /* derived name */
     u64 mask8;  /* +0x8 */
 };
 
-/* the class is registered as "SimpleSoldierAi2Ext", 0x1840 bytes, over "SimpleAi2Ext" (0x494977) */
-struct Component0043c0c0 : Object01343880 { /* derived name */
+/* The class and its size (0x1840) are the type registration's (0x494977), over "SimpleAi2Ext"
+ * (0x238cce, tlg_game_simpleai2ext.h); a field whose comment quotes a name has it from there. */
+struct SimpleSoldierAi2Ext : Object01343880 {
     /* the group (FUN_00458fe0, leaf_00458fe0.cpp): its name copied to +0x3e4, the name at
      * 0x57d4f60 without one */
     void setRecord(Record00458fe0 *record);
 
-    u8 unknown34[0x1c];
+    u8 unknown34[0x14];
+    int charaType; /* +0x48: "charaType" */
+    u8 unknown4c[0x4];
     /* +0x50: "pos", a field of the soldier's parent type (SimpleAi2Ext:
      * FUN_002370b0, FUN_00cbb0e0 at 0x238cce); FUN_00ac1020 measures the
      * last entry of the history at +0x9b0 from it, or it from itself when
      * the history is empty (`lea rax, [rbx+0x50]`) */
     Float4A pos;
-    Float4A lastPos; /* +0x60: "lastPos" (the same registration) */
-    Float4A dirXZ;   /* +0x70: "dirXZ" (the same registration) */
-    u8 unknown80[0x10];
-    int unknown90; /* +0x90: FUN_00ac7c90 sends nothing while it is set */
+    Float4A lastPos;   /* +0x60: "lastPos" (the same registration) */
+    Float4A dirXZ;     /* +0x70: "dirXZ" (the same registration) */
+    Float4A lastDirXZ; /* +0x80: "lastDirXZ" */
+    int suspend;       /* +0x90: "suspend": FUN_00ac7c90 sends nothing while it is set */
     u8 unknown94[0x2c];
     Skeleton0148a5e0 skeleton; /* +0xc0 */
     u8 unknownc8[0x48];        /* not traced */
@@ -297,7 +301,7 @@ struct Component0043c0c0 : Object01343880 { /* derived name */
     Part0043c0c0_348 *unknown348; /* +0x348 */
     /* +0x350: "SoldierTargetInfoManager" (the soldier type's field record at
      * 0x494977's registration) */
-    TargetInfo0043c0c0 *targetInfo;
+    SoldierTargetInfoManager *targetInfo;
     u8 unknown358[0x8];
     /* +0x360: the weapon it holds (FUN_00431100 compares it with the one it is given);
      * FUN_00ac7c90 sends nothing while there is one; FUN_00abfac0 reads its parent */
@@ -314,6 +318,8 @@ struct Component0043c0c0 : Object01343880 { /* derived name */
     int number3a0; /* +0x3a0: its low five bits its slot's bit (FUN_00481ec0) */
     u8 unknown3a4[0x4];
     Record00458fe0 *record; /* +0x3a8 */
+    /* registered here and not read yet: "NeckLife" +0x3b8, "HelmetLife" +0x3bc, "debugDisp" +0x3ec,
+     * "debugDispSoldier" +0x3f0, "debugSuspend" +0x3f4, "debugSoldier" +0x3f8 */
     u8 unknown3b0[0x34];
     Name name3e4; /* +0x3e4 */
     u8 unknown3e8[0x18];
@@ -409,48 +415,49 @@ static_assert(offsetof(State004590c0, unknown35) == 0x35 &&
 
 static_assert(offsetof(Motion0043c0c0, slope1d0) == 0x1d0, "Motion0043c0c0");
 
-static_assert(offsetof(Component0043c0c0, held9a8) == 0x9a8 &&
-                  offsetof(Component0043c0c0, unknown9f0) == 0x9f0 &&
-                  offsetof(Component0043c0c0, hitLevel) == 0xa48 &&
-                  offsetof(Component0043c0c0, unknownd68) == 0xd68 &&
-                  offsetof(Component0043c0c0, look570) == 0x570 &&
-                  offsetof(Component0043c0c0, time514) == 0x514 &&
-                  offsetof(Component0043c0c0, pos) == 0x50 &&
-                  offsetof(Component0043c0c0, skeleton) == 0xc0 &&
-                  offsetof(Component0043c0c0, shownPosition) == 0x280 &&
-                  offsetof(Component0043c0c0, motion340) == 0x340 &&
-                  offsetof(Component0043c0c0, targetInfo) == 0x350 &&
-                  offsetof(Component0043c0c0, mesh) == 0x228 &&
-                  offsetof(Component0043c0c0, modes) == 0x370 &&
-                  offsetof(Component0043c0c0, codes) == 0x400 &&
-                  offsetof(Component0043c0c0, source) == 0x430 &&
-                  offsetof(Component0043c0c0, unknown368) == 0x368 &&
-                  offsetof(Component0043c0c0, part388) == 0x388 &&
-                  offsetof(Component0043c0c0, unknown5ac) == 0x5ac &&
-                  offsetof(Component0043c0c0, unknown468) == 0x468 &&
-                  offsetof(Component0043c0c0, unknown47c) == 0x47c &&
-                  offsetof(Component0043c0c0, unknown487) == 0x487 &&
-                  offsetof(Component0043c0c0, unknown48e) == 0x48e &&
-                  offsetof(Component0043c0c0, time520) == 0x520 &&
-                  offsetof(Component0043c0c0, state390) == 0x390 &&
-                  offsetof(Component0043c0c0, record) == 0x3a8 &&
-                  offsetof(Component0043c0c0, name3e4) == 0x3e4 &&
-                  offsetof(Component0043c0c0, unknown498) == 0x498 &&
-                  offsetof(Component0043c0c0, history) == 0x9b0 &&
-                  offsetof(Component0043c0c0, unknown9dc) == 0x9dc,
-              "Component0043c0c0");
+static_assert(offsetof(SimpleSoldierAi2Ext, held9a8) == 0x9a8 &&
+                  offsetof(SimpleSoldierAi2Ext, unknown9f0) == 0x9f0 &&
+                  offsetof(SimpleSoldierAi2Ext, hitLevel) == 0xa48 &&
+                  offsetof(SimpleSoldierAi2Ext, unknownd68) == 0xd68 &&
+                  offsetof(SimpleSoldierAi2Ext, look570) == 0x570 &&
+                  offsetof(SimpleSoldierAi2Ext, time514) == 0x514 &&
+                  offsetof(SimpleSoldierAi2Ext, pos) == 0x50 &&
+                  offsetof(SimpleSoldierAi2Ext, skeleton) == 0xc0 &&
+                  offsetof(SimpleSoldierAi2Ext, shownPosition) == 0x280 &&
+                  offsetof(SimpleSoldierAi2Ext, motion340) == 0x340 &&
+                  offsetof(SimpleSoldierAi2Ext, targetInfo) == 0x350 &&
+                  offsetof(SimpleSoldierAi2Ext, mesh) == 0x228 &&
+                  offsetof(SimpleSoldierAi2Ext, modes) == 0x370 &&
+                  offsetof(SimpleSoldierAi2Ext, codes) == 0x400 &&
+                  offsetof(SimpleSoldierAi2Ext, source) == 0x430 &&
+                  offsetof(SimpleSoldierAi2Ext, unknown368) == 0x368 &&
+                  offsetof(SimpleSoldierAi2Ext, part388) == 0x388 &&
+                  offsetof(SimpleSoldierAi2Ext, unknown5ac) == 0x5ac &&
+                  offsetof(SimpleSoldierAi2Ext, unknown468) == 0x468 &&
+                  offsetof(SimpleSoldierAi2Ext, unknown47c) == 0x47c &&
+                  offsetof(SimpleSoldierAi2Ext, unknown487) == 0x487 &&
+                  offsetof(SimpleSoldierAi2Ext, unknown48e) == 0x48e &&
+                  offsetof(SimpleSoldierAi2Ext, time520) == 0x520 &&
+                  offsetof(SimpleSoldierAi2Ext, state390) == 0x390 &&
+                  offsetof(SimpleSoldierAi2Ext, record) == 0x3a8 &&
+                  offsetof(SimpleSoldierAi2Ext, name3e4) == 0x3e4 &&
+                  offsetof(SimpleSoldierAi2Ext, unknown498) == 0x498 &&
+                  offsetof(SimpleSoldierAi2Ext, history) == 0x9b0 &&
+                  offsetof(SimpleSoldierAi2Ext, unknown9dc) == 0x9dc,
+              "SimpleSoldierAi2Ext");
 
-void FUN_0043c0c0(Component0043c0c0 *self, u32 code); /* derived name */
+void FUN_0043c0c0(SimpleSoldierAi2Ext *self, u32 code); /* derived name */
 
 /* the weapon held at +0x360 replaced (FUN_0045c530 passes the one picked up) */
-void FUN_00431100(Component0043c0c0 *self, Object016b9108 *weapon, int unknown2); /* derived name */
+void FUN_00431100(SimpleSoldierAi2Ext *self, Object016b9108 *weapon,
+                  int unknown2); /* derived name */
 
 /* derived name: the soldier's shownPosition refreshed (leaf_00430580.cpp) */
-void FUN_00430580(Component0043c0c0 *soldier);
+void FUN_00430580(SimpleSoldierAi2Ext *soldier);
 
 /* derived name: a count for the soldier (FUN_00abec10 acts on 0,
  * FUN_00ac0fa0 on more than 2); 1609 bytes from 0x4593b0, not written: it
  * reads the part at +0x350 as FUN_004553c0 does */
-int FUN_004593b0(Component0043c0c0 *soldier);
+int FUN_004593b0(SimpleSoldierAi2Ext *soldier);
 
 #endif

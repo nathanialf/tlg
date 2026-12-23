@@ -7,23 +7,23 @@
 #ifndef TLG_GAME_OBJECT00459A00_H
 #define TLG_GAME_OBJECT00459A00_H
 
-#include "tlg_game_component0043c0c0.h"
+#include "tlg_game_simplesoldierai2ext.h"
 #include "tlg_game_object0134a810.h"
 #include "tlg_game_request00912740.h"
 #include "tlg_math.h"
 #include "tlg_types.h"
 
 /* derived name: whether the mesh finds a point (leaf_00459a00.cpp) */
-bool FUN_00441580(Component0043c0c0 *self, const Float4A &point);
+bool FUN_00441580(SimpleSoldierAi2Ext *self, const Float4A &point);
 
 /* derived name: whether the mesh's path reaches a point (leaf_004417e0.cpp) */
-bool FUN_004417e0(Component0043c0c0 *self, const Float4A &from, const Float4A &to);
+bool FUN_004417e0(SimpleSoldierAi2Ext *self, const Float4A &from, const Float4A &to);
 
 /* derived name: the end of the mesh's path toward a point (leaf_00459b30.cpp) */
-bool FUN_00459b30(Component0043c0c0 *self, Vec4 *end, const Float4A &to, const Float4A &from);
+bool FUN_00459b30(SimpleSoldierAi2Ext *self, Vec4 *end, const Float4A &to, const Float4A &from);
 
 /* derived name: the target set from the object where it stands
  * (leaf_00459a00.cpp) */
-void FUN_0044e520(Component0043c0c0 *self);
+void FUN_0044e520(SimpleSoldierAi2Ext *self);
 
 #endif

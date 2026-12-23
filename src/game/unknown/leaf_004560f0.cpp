@@ -1,5 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
-#include "tlg_game_component0043c0c0.h"
+#include "tlg_game_simplesoldierai2ext.h"
 #include "tlg_game_object016aa320.h"
 
 extern Float4A D_57d5240; /* derived name: an offset added to the soldier's point */
@@ -19,7 +19,7 @@ extern Float4A D_57d5240; /* derived name: an offset added to the soldier's poin
 // and z are float phis (`vmovss`) where the base's are integers (`mov ecx, [rax+0x80]` in the arms,
 // `vmovd ecx, xmm3` after the lerp: an SROA slice typed i32), and the height in xmm1 for the base's
 // xmm2. A temporary in the lerp arm (`placed = Float4A(...)`) and `placed.set(...)` compile the same.
-void FUN_004560f0(Float4A *point, Component0043c0c0 *soldier) /* derived name */
+void FUN_004560f0(Float4A *point, SimpleSoldierAi2Ext *soldier) /* derived name */
 {
     point->set(soldier->dirXZ.x + soldier->pos.x + D_57d5240.x,
                soldier->dirXZ.y + soldier->pos.y + D_57d5240.y,

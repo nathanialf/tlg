@@ -10,7 +10,7 @@
 #include "tlg_game_array.h"
 #include "tlg_game_array01343a80.h"
 #include "tlg_game_node.h"
-#include "tlg_game_object016a9990.h"
+#include "tlg_game_simpleai2ext.h"
 #include "tlg_game_object016b85e0.h"
 
 struct Record00228980_8c8; /* derived name; not traced */
@@ -37,7 +37,7 @@ static_assert(offsetof(Record00228980_8f8, tailRagdollNames) == 0x50, "Record002
  * two records it hands the time to */
 struct Record00228980 { /* derived name */
     u8 unknown0[0x28];
-    Array05943280<Object016a9990 *> components; /* +0x28 */
+    Array05943280<SimpleAi2Ext *> components; /* +0x28 */
     u8 unknown40[0x888];
     Record00228980_8c8 *unknown8c8; /* +0x8c8 */
     u8 unknown8d0[0x28];

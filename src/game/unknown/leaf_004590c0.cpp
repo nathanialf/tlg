@@ -1,7 +1,7 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include <algorithm>
 
-#include "tlg_game_component0043c0c0.h"
+#include "tlg_game_simplesoldierai2ext.h"
 
 /* derived names: whether the soldier lets a shown target be: its turn
  * (bit 7 of its recognitionFlags) come and its value at +0x64, not below 0
@@ -17,7 +17,7 @@ static inline bool isSettled(const SoldierTargetInfo *target) /* derived name */
 /* derived names: whether the soldier may go on: its state at +0x390 set and
  * its byte at +0x2f with it, and neither of the manager's targets at +0x40
  * and +0x48 shown and not settled (7 call sites) */
-bool FUN_004590c0(const Component0043c0c0 *soldier) /* derived name */
+bool FUN_004590c0(const SimpleSoldierAi2Ext *soldier) /* derived name */
 {
     if (!soldier->state390)
         return false;

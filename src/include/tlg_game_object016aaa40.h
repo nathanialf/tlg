@@ -8,7 +8,7 @@
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object013d35e0.h"
-#include "tlg_game_object016a9990.h"
+#include "tlg_game_simpleai2ext.h"
 #include "tlg_game_object016ab1d8.h"
 
 /* derived names: the 8-byte element of arrays of the classes over
@@ -40,14 +40,14 @@ struct Message016aaa40 { /* derived name */
 /* derived names: the class whose vtable is at 0x16aaa40
  * (config/vtables.derived.base.txt, stored by FUN_00500940 FUN_00500bf0), 0x1a0 bytes
  * (`mov edi, 0x1a0` before operator new in its creator FUN_005007b0),
- * derived from Object016a9990 (its constructor 0x42c8c0 called first; the
+ * derived from SimpleAi2Ext (its constructor 0x42c8c0 called first; the
  * destructor 0x500bf0 tail-calls that class's 0x42ca10). The field names
  * are the type registration's (the records before the creator's
  * registration, 0x5007b0): "playingAnimState", "addRequestCommand",
  * "RequestControlCommands", "ControlCommands", "ClipMarkers",
  * "naviSensorFilter", "naviSensorRangeR", "cullingPlayerDistance"; the rest
  * are typed from how the constructor and the destructor use them. */
-class Object016aaa40 : public Object016a9990 /* derived name */
+class Object016aaa40 : public SimpleAi2Ext /* derived name */
 {
   public:
     Object016aaa40(const Name &name); /* FUN_00500940 */

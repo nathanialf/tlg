@@ -12,7 +12,7 @@
 #include "tlg_game_array01343a80.h"
 #include "tlg_game_creation.h"
 #include "tlg_game_node.h"
-#include "tlg_game_component0043c0c0.h"
+#include "tlg_game_simplesoldierai2ext.h"
 
 struct Manager004ae010; /* tlg_game_target004ad600.h */
 
@@ -61,11 +61,11 @@ struct Object00481ec0 { /* derived name */
 
     Lock059458a4 lock; /* +0x0 */
     u8 unknown4[0x4];
-    Component0043c0c0 *unknown8;                            /* +0x8: FUN_00467000's second choice */
-    Component0043c0c0 *unknown10;                           /* +0x10: FUN_00467000's first choice */
-    Array05943280<Ref00503fb0<Component0043c0c0>> soldiers; /* +0x18 */
-    int count30;                                            /* +0x30 */
-    int next34;                                             /* +0x34 */
+    SimpleSoldierAi2Ext *unknown8;  /* +0x8: FUN_00467000's second choice */
+    SimpleSoldierAi2Ext *unknown10; /* +0x10: FUN_00467000's first choice */
+    Array05943280<Ref00503fb0<SimpleSoldierAi2Ext>> soldiers; /* +0x18 */
+    int count30;                                              /* +0x30 */
+    int next34;                                               /* +0x34 */
     u8 unknown38[0xc];
     float time44; /* +0x44 */
     u8 unknown48[0x4];

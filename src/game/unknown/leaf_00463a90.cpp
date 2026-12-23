@@ -1,7 +1,7 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include <algorithm>
 
-#include "tlg_game_component0043c0c0.h"
+#include "tlg_game_simplesoldierai2ext.h"
 #include "tlg_game_direction.h"
 #include "tlg_game_links002e1b30.h"
 #include "tlg_game_object016aa1b0.h"
@@ -63,7 +63,7 @@ static inline int rangeState(float distance, float height) /* derived name */
 // NONMATCHING: 884 instructions of 884, 4186 bytes, every instruction the base's but for registers:
 // `info` stands in r14 here, r15 in the base; `condor`, its tail and `away` move with it. The
 // allocator weighs `soldier` 0.36 percent heavier than `condor` here; it is lighter in the base.
-void FUN_00463a90(Part016a9a38_388 *part, Component0043c0c0 *soldier,
+void FUN_00463a90(Part016a9a38_388 *part, SimpleSoldierAi2Ext *soldier,
                   float elapsed) /* derived name */
 {
     const SoldierTargetInfo *info = soldier->targetInfo->target48;
