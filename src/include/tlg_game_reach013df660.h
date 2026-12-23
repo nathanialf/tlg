@@ -20,9 +20,14 @@
  * to 0xfa5b8f, 0xfbca23 to 0xfbca6f. */
 struct Reach013df660 { /* derived name */
 
+    /* each frame from no position and VECTOR_W, the constant copied whole for each: it is read twice
+     * (0xfa5aba and 0xfa5b45 in FUN_00fa5620, 0xfbc9f8 and 0xfbca00 in FUN_00fbc9b0, 0xfb441a and
+     * 0xfb448a in FUN_00fb3fb0). The axis from a plain copy of VECTOR_Z: both halves read before a
+     * lane is stored (0xfa5adc and 0xfa5b35 before 0xfa5b5f; 0xfbca08 and 0xfbca1c before 0xfbca4b) */
     Reach013df660()
-        : target(0.0f, 0.0f, 0.0f, 0.0f), lengths(0.0f, 0.0f, 0.0f, 0.0f),
-          unknown60(0.0f, 0.0f, 0.0f, 0.0f), axis(VECTOR_Z), skeleton(0)
+        : target(0.0f, 0.0f, 0.0f, 0.0f), root(Float4A(0.0f, 0.0f, 0.0f, 0.0f), VECTOR_W.floats()),
+          end(Float4A(0.0f, 0.0f, 0.0f, 0.0f), VECTOR_W.floats()), lengths(0.0f, 0.0f, 0.0f, 0.0f),
+          unknown60(0.0f, 0.0f, 0.0f, 0.0f), axis(Float4(VECTOR_Z)), skeleton(0)
     {
     }
 

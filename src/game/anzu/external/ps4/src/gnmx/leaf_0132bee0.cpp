@@ -86,8 +86,8 @@ void FUN_0132b850(Member01313f00 *member, const VsShader0132b850 *shader, u32 mo
     u16 end = 0;
     const u32 count = member->stageTables[2].userDataCount;
     if (count) {
-        const u32 slot = member->stageTables[2].userData[count - 1];
-        end = endRegister(slot >> 16, slot);
+        const UserDataSlot0132c860 slot = member->stageTables[2].userData[count - 1];
+        end = endRegister(slot.startRegister, slot.type);
     }
     member->stageTables[2].userDataEnd = end;
 }
@@ -152,8 +152,8 @@ void FUN_0132bad0(Member01313f00 *member, const PsShader0132bad0 *shader, Member
     u16 end = 0;
     const u32 count = member->stageTables[1].userDataCount;
     if (count) {
-        const u32 slot = member->stageTables[1].userData[count - 1];
-        end = endRegister(slot >> 16, slot);
+        const UserDataSlot0132c860 slot = member->stageTables[1].userData[count - 1];
+        end = endRegister(slot.startRegister, slot.type);
     }
     member->stageTables[1].userDataEnd = end;
 }
@@ -193,8 +193,8 @@ void FUN_0132bd70(Member01313f00 *member, const CsShader0132bd70 *shader, Member
     u16 end = 0;
     const u32 count = member->stageTables[0].userDataCount;
     if (count) {
-        const u32 slot = member->stageTables[0].userData[count - 1];
-        end = endRegister(slot >> 16, slot);
+        const UserDataSlot0132c860 slot = member->stageTables[0].userData[count - 1];
+        end = endRegister(slot.startRegister, slot.type);
     }
     member->stageTables[0].userDataEnd = end;
 }
@@ -253,8 +253,8 @@ void FUN_0132bee0(Member01313f00 *member, const EsShader0132bee0 *shader, u32 mo
     u16 end = 0;
     const u32 count = member->stageTables[4].userDataCount;
     if (count) {
-        const u32 slot = member->stageTables[4].userData[count - 1];
-        end = endRegister(slot >> 16, slot);
+        const UserDataSlot0132c860 slot = member->stageTables[4].userData[count - 1];
+        end = endRegister(slot.startRegister, slot.type);
     }
     member->stageTables[4].userDataEnd = end;
 }

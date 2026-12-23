@@ -2,118 +2,87 @@
  * library (derived file name: the executable names only gfxcontext.cpp of them). */
 #include "tlg_game_commandbuffer.h"
 #include "tlg_game_group0132a670.h"
-#include "tlg_libc.h"
+#include "tlg_game_member01313f00.h"
 #include "tlg_types.h"
 
-/* derived names: entries of the table of function pointers at 0x16c5590
- * (entries 44, 56, 58, 100, 102, 108, 112 and 148; 110 is FUN_0132c680):
- * each writes one value of a shader's user data, selected by
- * the 4-byte slot entry its second argument indexes in the record's array at
- * +0x0 (the register at its byte +0x2). The entries that write a packet put
- * it into the graphics command buffer at +0x0 of their first argument: a
- * type-3 set-shader-register packet (0xc0017600 for one data dword,
- * 0xc0027600 for two; bit 1 set for the stage 0), the register's offset from
- * 0x2c00 being the stage's first user-data register (the 16-bit table at
- * 0x15cf6f0) plus the slot's. The entries that do not write a packet store
- * the value in the record's dword array at +0x18 at the slot's register less
- * 16. The packets are the command buffer's (tlg_game_commandbuffer.h,
- * written in command_buffer.cpp and inlined by the link). */
+/* derived names: the calls of a stage's special user data slots, entries of the table of member
+ * functions at 0x16c55c0 (called by FUN_0132cb90 at 0x132e0f4, the entry the slot's type times two,
+ * one more when its place is in the overflow block: entries 20, 26, 27, 48, 49, 52, 53, 54 and 72).
+ * Each writes one value for the slot of the record its first argument indexes: an even entry into
+ * the stage's user data registers (the packets are the command buffer's, written in
+ * command_buffer.cpp and inlined by the link), an odd one into the overflow block, at the slot's
+ * register less 16. */
 
-struct Slot0132c450 { /* derived name */
-    u8 unknown0[2];
-    u8 startRegister; /* +0x2 */
-    u8 sizeLessOne;   /* +0x3: the dwords of a region less one (entry 44); derived name */
-};
-
-/* derived name: what the record's +0x10 points at: entry 44's dwords at +0x3dc */
-struct Source0132c370 {
-    u8 unknown0[0x3dc];
-    u32 unknown3dc[16]; /* +0x3dc */
-};
-
-struct Record0132c450 {        /* derived name */
-    const Slot0132c450 *slots; /* +0x0 */
-    u32 stage;                 /* +0x8 */
-    u8 unknownc[4];
-    const Source0132c370 *unknown10; /* +0x10 */
-    u32 *userData;                   /* +0x18 */
-};
-
-struct Object0132c450 {              /* derived name */
-    CommandBuffer01496a80 *commands; /* +0x0 */
-    u8 unknown8[0xe3e0];
-    Group0132a670<Descriptor0132a670> blockE3e8; /* +0xe3e8: a group FUN_0132b6d0 brings forward */
-    u8 unknownE400[0x88];
-    void *unknownE488; /* +0xe488 */
-    u8 unknownE490[0xcf];
-    bool unknownE55f; /* +0xe55f: set by entry 102 */
-    u16 unknownE560;  /* +0xe560 */
-    u16 unknownE562;  /* +0xe562 */
-    u8 unknownE564[0x14];
-    void *unknownE578; /* +0xe578 */
-};
-
-/* entry 44: a region of user data, the slot's size of dwords from the record's
- * source (slot 44 of the vtable 0x16c5590: its address at 0x16c5700) */
-void FUN_0132c370(Object0132c450 *self, u32 index, Record0132c450 *record) /* derived name */
+/* entry 20: the stage's own words, the slot's size of dwords */
+void Member01313f00::FUN_0132c370(u32 index, Record0132c450 *record)
 {
-    const Slot0132c450 &slot = record->slots[index];
-    self->commands->setUserDataRegion(record->stage, slot.startRegister,
-                                      record->unknown10->unknown3dc, slot.sizeLessOne + 1);
+    const UserDataSlot0132c860 &slot = record->slots[index];
+    commands->setUserDataRegion(record->stage, slot.startRegister, record->state->constants,
+                                slot.sizeLessOne + 1);
 }
 
-/* entry 56: four times the product of the 16-bit values at +0xe560 and +0xe562 */
-void FUN_0132c450(Object0132c450 *self, u32 index, Record0132c450 *record) /* derived name */
+/* entry 26: four times the product of the 16-bit values at +0xe560 and +0xe562 */
+void Member01313f00::FUN_0132c450(u32 index, Record0132c450 *record)
 {
     u32 slot = record->slots[index].startRegister;
-    self->commands->setUserData(record->stage, slot, self->unknownE560 * self->unknownE562 * 4);
+    commands->setUserData(record->stage, slot, unknowne560 * unknowne562 * 4);
 }
 
-/* entry 112: the record's own user-data array, when it has one; the slot is read first, as in the
- * entries around it (`mov eax, esi` at 0x132c54f stands above the test of the array) */
-void FUN_0132c540(Object0132c450 *self, u32 index, Record0132c450 *record) /* derived name */
+/* entry 27: the same, in the overflow block */
+void Member01313f00::FUN_0132c500(u32 index, Record0132c450 *record)
+{
+    u32 *target = &record->userData[record->slots[index].startRegister - 16u];
+    *target = unknowne560 * unknowne562 * 4;
+}
+
+/* entry 54: the overflow block itself, when there is one; the slot is read first, as in the
+ * entries around it (`mov eax, esi` at 0x132c54f stands above the test of the block) */
+void Member01313f00::FUN_0132c540(u32 index, Record0132c450 *record)
 {
     u32 slot = record->slots[index].startRegister;
     u32 *userData = record->userData;
     if (userData)
-        self->commands->setPointerInUserData(record->stage, slot, userData);
+        commands->setPointerInUserData(record->stage, slot, userData);
 }
 
-/* entry 108: the pointer at +0xe488 */
-void FUN_0132c5e0(Object0132c450 *self, u32 index, Record0132c450 *record) /* derived name */
+/* entry 52: the pointer at +0xe488 */
+void Member01313f00::FUN_0132c5e0(u32 index, Record0132c450 *record)
 {
     u32 slot = record->slots[index].startRegister;
-    self->commands->setPointerInUserData(record->stage, slot, self->unknownE488);
+    commands->setPointerInUserData(record->stage, slot, unknowne488);
 }
 
-/* entry 148: the pointer at +0xe578 */
-void FUN_0132c6b0(Object0132c450 *self, u32 index, Record0132c450 *record) /* derived name */
+/* entry 53: the same, in the overflow block */
+void Member01313f00::FUN_0132c680(u32 index, Record0132c450 *record)
+{
+    const UserDataSlot0132c860 *slot = &record->slots[index];
+    u32 *words = record->userData;
+    void *value = unknowne488;
+    u32 position = slot->startRegister - 16u;
+    *reinterpret_cast<void **>(&words[position]) = value;
+}
+
+/* entry 72: the pointer at +0xe578 */
+void Member01313f00::FUN_0132c6b0(u32 index, Record0132c450 *record)
 {
     u32 slot = record->slots[index].startRegister;
-    self->commands->setPointerInUserData(record->stage, slot, self->unknownE578);
+    commands->setPointerInUserData(record->stage, slot, unknowne578);
 }
 
-/* entry 100: the block at +0xe3e8 brought up to date, then its pointer at +0x8 */
-void FUN_0132c750(Object0132c450 *self, u32 index, Record0132c450 *record) /* derived name */
+/* entry 48: the group at +0xe3e8 brought forward, then its block's address */
+void Member01313f00::FUN_0132c750(u32 index, Record0132c450 *record)
 {
     u32 slot = record->slots[index].startRegister;
-    FUN_0132b6d0(&self->blockE3e8, 1);
-    self->commands->setPointerInUserData(record->stage, slot, self->blockE3e8.current);
+    FUN_0132b6d0(&blocke3e8, 1);
+    commands->setPointerInUserData(record->stage, slot, blocke3e8.current);
 }
 
-/* entry 102: as entry 100, the pointer stored in the record's array */
-void FUN_0132c800(Object0132c450 *self, u32 index, Record0132c450 *record) /* derived name */
+/* entry 49: the same, in the overflow block */
+void Member01313f00::FUN_0132c800(u32 index, Record0132c450 *record)
 {
     void **target =
         reinterpret_cast<void **>(&record->userData[record->slots[index].startRegister - 16u]);
-    FUN_0132b6d0(&self->blockE3e8, 1);
-    *target = self->blockE3e8.current;
-    self->unknownE55f = true;
-}
-
-/* entry 58: the two words at +0xe560 and +0xe562 multiplied, times four, stored in the record's array */
-void FUN_0132c500(Object0132c450 *self, u32 index, Record0132c450 *record) /* derived name */
-{
-    u32 *target = &record->userData[record->slots[index].startRegister - 16u];
-    *target = self->unknownE560 * self->unknownE562 * 4;
+    FUN_0132b6d0(&blocke3e8, 1);
+    *target = blocke3e8.current;
+    unknowne55f = true;
 }

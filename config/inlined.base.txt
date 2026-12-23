@@ -18,3 +18,5 @@ _ZN14Object016b2c5013resetSettingsEv
 _ZNK13SoldierTarget8isHidingEv
 # The graphics library's copy for a compute queue, inlined in FUN_01302700:
 _Z16copyData01302700P21CommandBuffer01496a80PvPKvj
+# The state a soldier's condor part goes to, inlined in FUN_00463a90 (0x464895 to 0x46499b):
+_ZNK17Component0043c0c015nextCondorStateEPK16Part016a9a38_388b

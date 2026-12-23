@@ -204,17 +204,21 @@ extern const int D_1557d58[2]; /* the limb's end */
 /* derived name: a value moved toward a target (leaf_00fbcff0.cpp) */
 void FUN_00fbcff0(float *value, float target, float speed, float step);
 
-/* derived name: where the pose of a target's joint stands. FUN_00fa6c50 makes
- * the same call (0xfa6cd4), its local over in the same way before the next
- * takes its place (rbp-0x80 at 0xfa6cb1 and 0xfa6e48; 0xfa567b and 0xfa5815
- * in FUN_00fa5620) */
-static inline Float4 posePosition(const StepContext00fb5c50 *context, int joint) /* derived name */
+/* derived name: a record's point approached from where the pose of a target's joint stands, by the
+ * record's value. FUN_00fa6c50 begins with the same (0xfa6c9f to 0xfa6d36; 0xfa5669 to 0xfa5717 in
+ * FUN_00fa5620), its position over in the same way before the next local takes its place (rbp-0x80
+ * at 0xfa6cb1 and 0xfa6e48; 0xfa567b and 0xfa5815) */
+static inline Float4 approachedPoint(const StepContext00fb5c50 *context,
+                                     const StepRecord00fb5c50 &record,
+                                     const int &joint) /* derived name */
 {
-    const int pose = context->target288->unknown28[joint];
+    const FadeTarget013d2490 *target = context->target288;
     FadeSkeleton013ce2d0 &skeleton = context->model280->skeleton;
     Float4A position(0.0f, 0.0f, 0.0f, 0.0f);
-    FUN_013ce2d0(&skeleton, &position, pose, skeleton.poses);
-    return Float4(position);
+    FUN_013ce2d0(&skeleton, &position, target->unknown28[joint], skeleton.poses);
+    return Float4((record.point.x - position.x) * record.value + position.x,
+                  (record.point.y - position.y) * record.value + position.y,
+                  (record.point.z - position.z) * record.value + position.z, position.w);
 }
 
 /* derived name: a rotation taken part of the way to a blend's target */
@@ -244,19 +248,16 @@ static inline float distance(const Float4A &a, const Float4A &b) /* derived name
  * made on the heap (0xfa5cfc) with three points by reference (0xfa5d5a to
  * 0xfa5d62): its slot 2 (0xfbdbd0) gives the root's place moved along the
  * normal of the plane of the three */
-// NONMATCHING: 726 of 826 instructions aligned. With the function object assigned from the
-// callable at once (0xfa5d0f; <functional> has no such assignment yet) the frame is the
-// base's, 0x2a0 bytes and every slot from 0xb0 to 0x280 at its place. Left: the entry's load
-// order (0xfa5670), &self->model held as a value from 0xfa595d on, registers and spills;
+// NONMATCHING: 824 instructions for 826, the frame the base's, 0x2a0 bytes and every slot from
+// 0xb0 to 0x280 at its place. Left: in the entry the place of `lea D_5acef60` (0xfa5653) and of the
+// record's z (0xfa56d6); &self->model held as a value from 0xfa595d on, a phi of the second joint's
+// two arms (ours one definition, folded into its loads), and the registers and spills behind it;
 // slot 2: the order of the additions of the squared length
 void FUN_00fa5620(Object00fa5620 *self, StepContext00fb5c50 *context,
                   Array01343a80<Plane00fbb4b0> *planes, int index) /* derived name */
 {
     const StepRecord00fb5c50 &record = context->input->records[index];
-    const Float4 position = posePosition(context, D_5acef60[index].unknown8);
-    Float4 point((record.point.x - position.x) * record.value + position.x,
-                 (record.point.y - position.y) * record.value + position.y,
-                 (record.point.z - position.z) * record.value + position.z, position.w);
+    Float4 point = approachedPoint(context, record, D_5acef60[index].unknown8);
     if (record.isPlaced) {
         const FadeTargetEntry013d2490 *entries = self->owner->target->entries;
         const Float4A held(entries[D_1557d40[index]].unknown70.unknown0);
@@ -271,6 +272,8 @@ void FUN_00fa5620(Object00fa5620 *self, StepContext00fb5c50 *context,
     }
     const Frame016c1128 &upper = joint(self, D_1557d50[index]).unknown50;
     const Frame016c1128 &root = joint(self, 3).unknown50;
+    const Float4A &first = upper.unknown0;
+    const Float4A &second = root.unknown0;
     const Frame016c1128 &end = joint(self, D_1557d58[index]).unknown50;
     Reach013df660 reach;
     const Float4A target(point);
@@ -284,8 +287,6 @@ void FUN_00fa5620(Object00fa5620 *self, StepContext00fb5c50 *context,
     reach.target = target;
     reach.root = root;
     reach.end = end;
-    const Float4A &first = upper.unknown0;
-    const Float4A &second = root.unknown0;
     reach.move = [&first, &second, &target](const Reach013df660 &solved, const Float4A &) {
         const float ux = target.x - first.x;
         const float uy = target.y - first.y;

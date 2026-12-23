@@ -65,7 +65,8 @@ void FUN_0132eb10(Member01313f00 *member)
     member->shadersDirty &= ~1;
 
     if (member->unknowne550 & 1) {
-        member->commands->writeDataL2(member->unknowne488, member->unknowne490, 0x30);
+        member->commands->writeDataL2(reinterpret_cast<u64>(member->unknowne488),
+                                      member->unknowne490, 0x30);
         member->commands->acquireMem(0x88000000);
         member->unknowne550 = 0;
     }
@@ -89,7 +90,7 @@ void FUN_0132eb10(Member01313f00 *member)
         }
     }
 
-    if (!(member->unknowne55c & 1)) {
+    if (!member->unknowne55c) {
         kept.cursor -= 2;
         if (kept.remaining() >= 2 || kept.reserve(&kept, 2, kept.userData)) {
             u32 *packet = kept.cursor;
@@ -98,5 +99,5 @@ void FUN_0132eb10(Member01313f00 *member)
             kept.cursor = packet + 2;
         }
     }
-    member->unknowne55c = 0;
+    member->unknowne55c = false;
 }

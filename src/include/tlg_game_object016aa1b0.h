@@ -29,8 +29,8 @@ class SoldierTargetCondor : public SoldierTarget
     int slot7() const;             /* FUN_004b3bd0: four points */
     Float4 slot8(int index) const; /* FUN_004b3be0 */
     void slot10();                 /* FUN_004b32b0, empty */
-    /* FUN_004b3630 (leaf_004b3630.cpp); the second float is not read */
-    bool chainsApart(const Float4A &point, float reach, float unused) const; /* derived name */
+    /* FUN_004b3630 (leaf_004b3630.cpp); the second float is read by its debug draw alone */
+    bool chainsApart(const Float4A &point, float reach, float radius) const; /* derived name */
 
     /* derived names: what FUN_004b3310 answers: the nearest point of the
      * first two segments of the run at +0x2d0 (its entries 0, 1 and 2), the

@@ -195,7 +195,7 @@ JsDeviceContext::JsDeviceContext()
     unknown4438 = 0;
     context.init(entry130a8, 0x800000, entry130b0, 0x400000, entry130a0, 64);
     entry47b8 = D_5adaaa8->AllocateGarlicMemory(0xc0, 4, 4);
-    context.member.unknowne488 = reinterpret_cast<u64>(entry47b8);
+    context.member.unknowne488 = entry47b8;
     entry13098 = nullptr;
     entry13090 = D_5adaaa8->AllocateOnionMemory(0x3ffffc, 4, 4);
     context.setConstantCommands(entry13090, 0x3ffffc);

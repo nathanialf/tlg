@@ -18,9 +18,51 @@
  * bytes apart: the compute stage's at the context's +0x6d50, then +0x8578,
  * +0x9da0, +0xb5c8 and the export stage's at +0xcdf0 (FUN_013143e0 hands
  * each to FUN_0132c860 with the shader set for its stage); the contents not
- * traced */
+ * traced further than FUN_0132cb90 reads them */
 struct Member0132c860 {
-    u8 unknown0[0x1828];
+    /* what one user data slot became: a descriptor, a word of the stage's table or a call */
+    struct Word {         /* derived names */
+        u16 offset;       /* +0x0: a word's place in the stage's table, or the call's index */
+        u8 startRegister; /* +0x2: or the slot's index, for a call */
+    };
+
+    struct Entry { /* derived names */
+
+        union {
+            u64 slotMask; /* +0x0: a descriptor's: its slot's bit */
+            Word word;
+        };
+
+        u32 groupOffset;   /* +0x8: of the slot's group in the stage's table */
+        u32 maskOffset;    /* +0xc: of the kind's bound mask */
+        u32 groupSlot;     /* +0x10: in descriptors */
+        u32 groupBit;      /* +0x14 */
+        u32 startRegister; /* +0x18: or the place in the overflow block */
+        u32 dwords;        /* +0x1c: 4 or 8 */
+        u32 unknown20;     /* +0x20: from the table at 0x1525bc0, by the slot's type */
+        u32 slot;          /* +0x24 */
+        u32 kind;          /* +0x28 */
+        u32 tableSlot;     /* +0x2c: in descriptors */
+    };
+
+    u32 tablePointers;            /* +0x0: a bit per table whose pointer goes in registers */
+    u32 overflowTablePointers;    /* +0x4: in the overflow block */
+    u8 tableRegisters[5];         /* +0x8 */
+    u8 overflowTableRegisters[5]; /* +0xd */
+    u32 descriptorsEnd;           /* +0x14 */
+    u32 wordsEnd;                 /* +0x18 */
+    u32 overflowDescriptorsEnd;   /* +0x1c */
+    u32 overflowWordsEnd;         /* +0x20 */
+    u32 callsEnd;                 /* +0x24 */
+    Entry entries[128];           /* +0x28 */
+};
+
+/* derived names: a slot of a shader's user data (FUN_0132c860 reads each of the four bytes) */
+struct UserDataSlot0132c860 {
+    u8 type;          /* +0x0 */
+    u8 index;         /* +0x1: in the table of its kind */
+    u8 startRegister; /* +0x2: 16 and up are places in the overflow block */
+    u8 sizeLessOne;   /* +0x3: the dwords of a region less one (type 10); bit 0: eight dwords */
 };
 
 /* derived names: what FUN_0131cdb0 reads of a shader's resource usage (the
@@ -43,20 +85,19 @@ struct Usage0131cdb0 {
  * data slots in bits 24 to 31 (the byte at +0x3 also handed to FUN_0132c860
  * as the kind), the registers handed to the library at +0x8 (the first word
  * kept by the member, FUN_0132bd70), a byte at +0x24 whose low two bits the
- * member keeps, and the user data slots at +0x28, whose address is also the
- * code's handed to FUN_0132c860 (also the object at 0x5adaa90's, 0x131d55e) */
+ * member keeps, and the user data slots at +0x28, whose address is
+ * handed to FUN_0132c860 (also the object at 0x5adaa90's, 0x131d55e) */
 struct CsShader0132bd70 {
     u32 header;
     u8 unknown4[4];
     u32 registers[7]; /* +0x8 */
     u8 unknown24;     /* +0x24 */
     u8 unknown25[3];
-    u8 code28; /* +0x28: the code's first byte; its address is handed on */
 
-    /* the user data slots, header >> 24 of them */
-    const u32 *userData() const
+    /* the user data slots after the shader (+0x28), header >> 24 of them */
+    const UserDataSlot0132c860 *userData() const
     {
-        return reinterpret_cast<const u32 *>(&code28);
+        return reinterpret_cast<const UserDataSlot0132c860 *>(this + 1);
     }
 };
 
@@ -72,9 +113,9 @@ struct EsShader0132bee0 { /* derived name */
     u32 registers[6]; /* +0x8 */
 
     /* the user data slots after the shader (+0x20), header >> 24 of them */
-    const u32 *userData() const
+    const UserDataSlot0132c860 *userData() const
     {
-        return reinterpret_cast<const u32 *>(this + 1);
+        return reinterpret_cast<const UserDataSlot0132c860 *>(this + 1);
     }
 };
 
@@ -82,18 +123,17 @@ struct EsShader0132bee0 { /* derived name */
  * header word (its byte at +0x3 the kind given to FUN_0132c860), the
  * registers handed to the library at +0x8 (FUN_0132bad0 compares the eight
  * from +0x18 with the shader set before) and the user data slots at +0x3c,
- * whose address is also the code's handed to FUN_0132c860 */
+ * whose address is handed to FUN_0132c860 */
 struct PsShader0132bad0 {
     u32 header;
     u8 unknown4[4];
     u32 registers[12]; /* +0x8: handed to the library; the first word kept by the member */
     u8 unknown38[4];
-    u8 code3c; /* +0x3c: the code's first byte; its address is handed on */
 
-    /* the user data slots, header >> 24 of them */
-    const u32 *userData() const
+    /* the user data slots after the shader (+0x3c), header >> 24 of them */
+    const UserDataSlot0132c860 *userData() const
     {
-        return reinterpret_cast<const u32 *>(&code3c);
+        return reinterpret_cast<const UserDataSlot0132c860 *>(this + 1);
     }
 };
 
@@ -107,9 +147,9 @@ struct VsShader0132b850 { /* derived name */
     u32 registers[8]; /* +0x8 */
 
     /* the user data slots after the shader (+0x28), header >> 24 of them */
-    const u32 *userData() const
+    const UserDataSlot0132c860 *userData() const
     {
-        return reinterpret_cast<const u32 *>(this + 1);
+        return reinterpret_cast<const UserDataSlot0132c860 *>(this + 1);
     }
 };
 
@@ -160,15 +200,25 @@ struct Ring0130c660 {
         unknown18 = 0;
         halfBehind = entries / 2;
     }
+
+    /* the entry last written, or the one the next dump writes */
+    u32 *entry(bool next) const
+    {
+        u32 index = last;
+        if (next)
+            index = (last + 1) % count;
+        return static_cast<u32 *>(address) + index * dwords;
+    }
 };
 
 /* derived names: how many slots of a kind a stage's ring entry holds: shader
- * resources, unordered views, samplers and constant buffers */
+ * resources, unordered views, samplers and vertex buffers (32 at most, in
+ * the place of the constant engine's memory behind the samplers') */
 struct SlotCounts0130c660 {
     u8 resources;
     u8 unordered;
     u8 samplers;
-    u8 constantBuffers;
+    u8 vertexBuffers;
 };
 
 /* derived names throughout: a stage's table of shader resources (the
@@ -177,15 +227,16 @@ struct SlotCounts0130c660 {
  * buffer; the masks say which slots are set; then the shader's slots as
  * the shader setters keep them */
 struct Stage0132a670 {
-    Group0132a670<Resource0132a670> resources[16];        /* +0x0 */
-    Group0132a670<Descriptor0132a670> samplers[2];        /* +0x180 */
-    Group0132a670<Descriptor0132a670> constantBuffers[3]; /* +0x1b0 */
-    u8 pad1f8[0x60];
-    Group0132a670<Descriptor0132a670> unordered[2]; /* +0x258 */
+    Group0132a670 resources[16];      /* +0x0: two descriptors a slot */
+    Group0132a670 samplers[2];        /* +0x180 */
+    Group0132a670 constantBuffers[3]; /* +0x1b0 */
+    Group0132a670 vertexBuffers[4];   /* +0x1f8 */
+    Group0132a670 unordered[2];       /* +0x258 */
     /* +0x288: the rings of the shader resources, the unordered views, the
-     * samplers, the constant buffers and the stage's own 0x50 words */
+     * samplers, the vertex buffers and the constant buffers */
     Ring0130c660 rings[5];
-    u64 unknown350[5]; /* +0x350: cleared by the member's init and reset */
+    /* +0x350: a table given whole, by kind; cleared by the member's init and reset */
+    const void *userTables[5];
     u8 pad378[0x380 - 0x378];
     u64 resourceMask[2];     /* +0x380 */
     u64 resourceBound[2];    /* +0x390 */
@@ -195,18 +246,19 @@ struct Stage0132a670 {
     u64 constantBufferBound; /* +0x3b8 */
     u64 unorderedMask;       /* +0x3c0 */
     u64 unorderedBound;      /* +0x3c8 */
-    u8 padding3d0[0x3dc - 0x3d0];
+    u64 vertexBufferMask;    /* +0x3d0 */
+    u8 padding3d8[4];
     /* +0x3dc: words of the stage's own, written by FUN_0132b5d0 and copied to its user data by
      * FUN_0132c370 */
     u32 constants[16];
-    u32 constantCount;     /* +0x41c */
-    Member0132c860 *state; /* +0x420: the state given with the shader */
-    const u32 *userData;   /* +0x428 */
-    u8 padding430[0x438 - 0x430];
-    u32 firstRegister; /* +0x438: the shader's first register word */
-    u32 size;          /* +0x43c: bits 0 to 22 of its header */
-    u16 userDataCount; /* +0x440 */
-    u16 userDataEnd;   /* +0x442: the register after its last slot, 0 for none */
+    u32 constantCount;                    /* +0x41c */
+    Member0132c860 *state;                /* +0x420: the state given with the shader */
+    const UserDataSlot0132c860 *userData; /* +0x428 */
+    u32 *overflow;                        /* +0x430: user data past the registers */
+    u32 firstRegister;                    /* +0x438: the shader's first register word */
+    u32 size;                             /* +0x43c: bits 0 to 22 of its header */
+    u16 userDataCount;                    /* +0x440 */
+    u16 userDataEnd;                      /* +0x442: the register after its last slot, 0 for none */
     /* +0x444: the kinds of slot changed in bits 24 to 31 (0x20000000 the
      * samplers, written as a word: FUN_0131cdb0 keeps the word's address
      * and sets its high byte, `or byte [rdx + 3], 0x20`) */
@@ -214,6 +266,14 @@ struct Stage0132a670 {
     /* +0x448: the compute stage's, where its counters are (FUN_0131cdb0) */
     u32 counterRange;
     u8 pad44c[4];
+};
+
+/* derived names: what FUN_0132cb90 hands the calls of a stage's special slots */
+struct Record0132c450 {
+    const UserDataSlot0132c860 *slots;
+    u32 stage;
+    Stage0132a670 *state; /* +0x10 */
+    u32 *userData;        /* +0x18: the overflow block, null without one */
 };
 
 /* a stage's words in the constant engine's memory */
@@ -255,10 +315,8 @@ struct Member01313f00 {
     Stage0132a670 stageTables[8]; /* +0x28 */
     Member0132c860 stages[5];     /* +0x22a8: the hull and local stages' not traced */
     u8 unknown9b70[0xe3e8 - 0x9b70];
-    u16 unknowne3e8;
-    u16 unknowne3ea;
-    u8 paddinge3ec[4];
-    u64 unknowne3f0[2];
+    /* +0xe3e8: a group of its own, brought forward by FUN_0132c750 and FUN_0132c800 */
+    Group0132a670 blocke3e8;
     const VsShader0132b850 *vsShader; /* +0xe400 */
     const PsShader0132bad0 *psShader; /* +0xe408 */
     const CsShader0132bd70 *csShader; /* +0xe410 */
@@ -270,7 +328,7 @@ struct Member01313f00 {
      * (FUN_0132b850, FUN_0132bad0); tested by FUN_0132e330 before it is
      * handed on (0x132e401) */
     u64 unknowne480;
-    u64 unknowne488;       /* +0xe488: where FUN_0132eb10 has the words at +0xe490 written */
+    void *unknowne488;     /* +0xe488: where FUN_0132eb10 has the words at +0xe490 written */
     u32 unknowne490[0x30]; /* +0xe490 */
     u8 unknowne550;        /* +0xe550: bit 0, the words at +0xe490 are owed */
     u8 unknowne551[0xe554 - 0xe551];
@@ -278,17 +336,18 @@ struct Member01313f00 {
      * (FUN_0132bad0, FUN_0132b850) */
     u32 unknowne554;
     u8 unknowne558[0xe55c - 0xe558];
-    u8 unknowne55c;   /* +0xe55c: bit 0 read, the byte cleared by FUN_0132eb10 */
+    bool unknowne55c; /* +0xe55c: a ring's last entry met its reader; cleared by FUN_0132eb10 */
     u8 flagse55d;     /* +0xe55d (the context's +0x13005): bit 0, a marker packet is owed */
     bool unknowne55e; /* +0xe55e */
-    u8 unknowne55f;
+    bool unknowne55f; /* +0xe55f: set by FUN_0132c800 */
     u16 unknowne560;
     u16 unknowne562;
     u8 slotsDirty;   /* +0xe564: the export shader's header bit 23 in bit 4 */
     u8 slotsSet;     /* +0xe565: a bit per stage, also a bound slot changed */
     u8 shadersDirty; /* +0xe566: a bit per stage changed */
     u8 shadersSet;   /* +0xe567: cleared for a null shader */
-    u8 unknowne568[0xe580 - 0xe568];
+    u8 unknowne568[0xe578 - 0xe568];
+    void *unknowne578; /* +0xe578 */
     u8 unknowne580;
     /* +0xe581 (the context's +0x13029): the compute shader's two bits at
      * +0x24, 0 for none (FUN_0132bd70); bit 3 of the dispatch's modifier */
@@ -317,11 +376,11 @@ struct Member01313f00 {
         buffer->cursor += 2;
     }
 
-    /* a group of eight resource slots: 64 words */
-    inline Resource0132a670 *allocateResources(u32 stage, u32 group)
+    /* a group of eight resource slots, two descriptors each: 64 words */
+    inline Descriptor0132a670 *allocateResources(u32 stage, u32 group)
     {
         const u16 offset = (stage * kStageWords0132a670 + group * 64) * 4;
-        return reinterpret_cast<Resource0132a670 *>(constants->allocateConstants(offset, 64));
+        return reinterpret_cast<Descriptor0132a670 *>(constants->allocateConstants(offset, 64));
     }
 
     /* a group of eight constant buffer slots, four in the third: 32 or 16
@@ -352,7 +411,7 @@ struct Member01313f00 {
         u16 bit = 1 << (15 - slot);
         u32 group = index >> 3;
         Stage0132a670 &state = stageTables[stage];
-        Group0132a670<Descriptor0132a670> &block = state.samplers[group];
+        Group0132a670 &block = state.samplers[group];
         retireGroup(block, bit);
         if (!block.current)
             block.current = allocateSamplers(stage, group);
@@ -371,9 +430,23 @@ struct Member01313f00 {
         const u16 offset = (0x400 + group * 64) * 4;
         return reinterpret_cast<Descriptor0132a670 *>(constants->allocateConstants(offset, 64));
     }
+
+    /* derived names: the calls of FUN_0132cb90's table of member functions (0x16c55c0), by the
+     * slot's type times two and one more when it goes to the overflow block: each writes one
+     * value of the shader's user data (leaf_0132c450.cpp) */
+    void FUN_0132c370(u32 index, Record0132c450 *record);
+    void FUN_0132c450(u32 index, Record0132c450 *record);
+    void FUN_0132c500(u32 index, Record0132c450 *record);
+    void FUN_0132c540(u32 index, Record0132c450 *record);
+    void FUN_0132c5e0(u32 index, Record0132c450 *record);
+    void FUN_0132c680(u32 index, Record0132c450 *record);
+    void FUN_0132c6b0(u32 index, Record0132c450 *record);
+    void FUN_0132c750(u32 index, Record0132c450 *record);
+    void FUN_0132c800(u32 index, Record0132c450 *record);
 };
 
-void FUN_0132c860(Member0132c860 *member, const u8 *code, u32 kind); /* derived name */
+/* derived name: the entries made of a shader's user data slots (not written) */
+void FUN_0132c860(Member0132c860 *member, const UserDataSlot0132c860 *slots, u32 count);
 void FUN_0132bd70(Member01313f00 *member, const CsShader0132bd70 *shader,
                   Member0132c860 *state); /* derived name */
 void FUN_0132bad0(Member01313f00 *member, const PsShader0132bad0 *shader,
@@ -397,7 +470,7 @@ inline void setShader0132bd70(Member01313f00 *member, const CsShader0132bd70 *sh
                               Member0132c860 *state)
 {
     if (shader && member->csShader != shader)
-        FUN_0132c860(state, &shader->code28, shader->header >> 24);
+        FUN_0132c860(state, shader->userData(), shader->header >> 24);
     FUN_0132bd70(member, shader, state);
 }
 
@@ -406,7 +479,7 @@ inline void setShader0132bad0(Member01313f00 *member, const PsShader0132bad0 *sh
                               Member0132c860 *state)
 {
     if (shader && member->psShader != shader)
-        FUN_0132c860(state, &shader->code3c, shader->header >> 24);
+        FUN_0132c860(state, shader->userData(), shader->header >> 24);
     FUN_0132bad0(member, shader, state);
 }
 

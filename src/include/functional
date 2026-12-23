@@ -191,6 +191,16 @@ template <class R, class... A> class function<R(A...)>
         return *this;
     }
 
+    /* from a callable: emptied, then the implementation built in place, on
+     * the heap when it does not fit the space, with no function object between
+     * (FUN_00fa5620: the block of 0xfa5cfc stored at once at 0xfa5d0f) */
+    template <class F> function &operator=(F f)
+    {
+        _Tidy();
+        _Reset(std::move(f));
+        return *this;
+    }
+
     explicit operator bool() const
     {
         return _Impl != 0;

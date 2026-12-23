@@ -40,12 +40,12 @@ u32 Member01313f00::ringBlockBytes(SlotCounts0130c660 counts, u32 entries)
     counts.resources = wholeGroups(counts.resources);
     counts.unordered = wholeGroups(counts.unordered);
     counts.samplers = wholeGroups(counts.samplers);
-    counts.constantBuffers = wholeGroups(counts.constantBuffers);
+    counts.vertexBuffers = wholeGroups(counts.vertexBuffers);
     const u32 resourceBytes = counts.resources * 32 * entries;
     const u32 unorderedBytes = counts.unordered * 32 * entries;
     const u32 samplerBytes = counts.samplers * 16 * entries;
-    const u32 constantBufferBytes = counts.constantBuffers * 16 * entries;
-    return (resourceBytes + unorderedBytes + samplerBytes + constantBufferBytes +
+    const u32 vertexBufferBytes = counts.vertexBuffers * 16 * entries;
+    return (resourceBytes + unorderedBytes + samplerBytes + vertexBufferBytes +
             0x50 * 4 * entries) *
            7;
 }
@@ -56,13 +56,13 @@ void Member01313f00::init(void *ringBlock, u32 entries, SlotCounts0130c660 count
     slotCounts.resources = wholeGroups(counts.resources);
     slotCounts.unordered = wholeGroups(counts.unordered);
     slotCounts.samplers = wholeGroups(counts.samplers);
-    slotCounts.constantBuffers = wholeGroups(counts.constantBuffers);
+    slotCounts.vertexBuffers = wholeGroups(counts.vertexBuffers);
     unknown24 = 0;
     commands = nullptr;
     constants = nullptr;
     ringEntries = entries;
     slotsDirty = 0;
-    unknowne55c = 1;
+    unknowne55c = true;
     unknowne480 = 0;
     shadersDirty = 0;
     shadersSet = 0;
@@ -76,20 +76,20 @@ void Member01313f00::init(void *ringBlock, u32 entries, SlotCounts0130c660 count
     unknowne430[1] = 0;
     unknowne588 = 1;
     memset(stageTables, 0, sizeof(stageTables));
-    unknowne3e8 = 0;
-    unknowne3ea = 0;
-    unknowne55f = 0;
+    blocke3e8.bits = 0;
+    blocke3e8.previousBits = 0;
+    unknowne55f = false;
     unknowne560 = 0;
     unknowne562 = 0;
-    unknowne3f0[0] = 0;
-    unknowne3f0[1] = 0;
+    blocke3e8.current = nullptr;
+    blocke3e8.previous = nullptr;
     memset(unknowne490, 0, sizeof(unknowne490));
     unknowne550 = 0;
     ringBytes = ringBlockBytes(slotCounts, entries);
     const u32 resourceBytes = wholeGroups(counts.resources) * 32 * entries;
     const u32 unorderedBytes = wholeGroups(counts.unordered) * 32 * entries;
     const u32 samplerBytes = wholeGroups(counts.samplers) * 16 * entries;
-    const u32 constantBufferBytes = wholeGroups(counts.constantBuffers) * 16 * entries;
+    const u32 vertexBufferBytes = wholeGroups(counts.vertexBuffers) * 16 * entries;
     u8 *block = static_cast<u8 *>(ringBlock);
     for (u32 i = 0; i < 7; ++i) {
         Stage0132a670 &stage = stageTables[i];
@@ -99,8 +99,8 @@ void Member01313f00::init(void *ringBlock, u32 entries, SlotCounts0130c660 count
         block += unorderedBytes;
         stage.rings[2].init(block, slotCounts.samplers * 4, ringEntries);
         block += samplerBytes;
-        stage.rings[3].init(block, slotCounts.constantBuffers * 4, ringEntries);
-        block += constantBufferBytes;
+        stage.rings[3].init(block, slotCounts.vertexBuffers * 4, ringEntries);
+        block += vertexBufferBytes;
         stage.rings[4].init(block, 0x50, ringEntries);
         block += 0x50 * 4 * entries;
     }
@@ -109,7 +109,7 @@ void Member01313f00::init(void *ringBlock, u32 entries, SlotCounts0130c660 count
     csBits = 0;
     unknowne580 = 0;
     for (u32 i = 0; i < 8; ++i)
-        memset(stageTables[i].unknown350, 0, sizeof(stageTables[i].unknown350));
+        memset(stageTables[i].userTables, 0, sizeof(stageTables[i].userTables));
 }
 
 DrawCommands01330140::DrawCommands01330140() {}
@@ -190,7 +190,7 @@ void DrawCommands01330140::init(void *block, u32 bytes, void *constantBlock, u32
     counts.resources = 128;
     counts.unordered = 16;
     counts.samplers = 16;
-    counts.constantBuffers = 32;
+    counts.vertexBuffers = 32;
     member.init(ringBlock, ringEntries, counts);
     member.setBuffers(&commands, &constantEngine, &constantCommands);
 }

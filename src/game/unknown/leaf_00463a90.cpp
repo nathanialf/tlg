@@ -62,48 +62,15 @@ static inline int rangeState(float distance, float height) /* derived name */
     return state;
 }
 
-/* the state (+0x48) to go to: in the modes other than 7 only 3, once the time at +0x2c is above
- * 4 */
-static inline int nextState(const Part016a9a38_388 *part, const Component0043c0c0 *soldier,
-                            bool noticed) /* derived name */
-{
-    const State00abf750 *mode = soldier->modes->mode;
-    if (!mode || mode->kind != 7)
-        return part->unknown2c > 4.0f ? 3 : 0;
-    if (soldier->unknown368 == 9)
-        return 0;
-    if (part->unknown2c > 4.0f)
-        return 3;
-    if (soldier->unknown499)
-        return 1;
-    if (soldier->state390 && soldier->state390->unknown3a)
-        return 1;
-    if (soldier->unknown368 != 10 && noticed)
-        return 1;
-    switch (part->unknown48) {
-    case 3:
-        return 0;
-    case 1:
-        if (part->unknown24 < 0.0f || part->unknown50 > 8.0f)
-            return 0;
-        return 1;
-    case 0:
-        if (part->unknown24 > 4.0f)
-            return 1;
-        return part->unknown28 <= 7.0f ? 0 : 2;
-    default:
-        return part->unknown28 > 2.0f ? part->unknown48 : 0;
-    }
-}
-
 /* the soldier's part at +0x388 brought up to date, a frame long: while the manager's target at
  * +0x48 is the condor, the condor's nearest point and its distance, whether the soldier may come
  * at it, the two limits it keeps between, and the state at +0x48 with its time; once it is not, the
  * part is made as new. One caller, FUN_004477a0 (0x447ecd). */
-// NONMATCHING: 0.93 aligned. Left, in the base's order: 0x463ddb (the join of `away` before the
-// world is loaded, so the world keeps a register), 0x463e37 (the point's z and w one 8-byte load
-// here, two of 4 in the base), 0x4642b5 (`engaged` tested alone), the arms at 0x4642e2, 0x464687,
-// 0x46489c (+0x48 read again), nextState()'s ladder at 0x46491a, 0x4649d9, 0x464a2d.
+// NONMATCHING: 0.97 aligned, every register from 0x463f88 on. Left, in the base's order: 0x463da3 (the
+// order of two constants), 0x463e24 (the test before the two reloads), 0x463e37 (the point's z and
+// w one 8-byte load here, two of 4 in the base), 0x464181 (`own` tested before `along`), 0x4642b5
+// (`engaged` tested alone), 0x4642e6 (the longer arm laid last), 0x464687 (`other` compared last),
+// the ladder of nextCondorState() at 0x46491a.
 void FUN_00463a90(Part016a9a38_388 *part, Component0043c0c0 *soldier,
                   float elapsed) /* derived name */
 {
@@ -139,10 +106,11 @@ void FUN_00463a90(Part016a9a38_388 *part, Component0043c0c0 *soldier,
         Float4A onNeck;
         Float4A onBack;
         Float4A point(soldier->pos.x, soldier->pos.y + 1.5f, soldier->pos.z, soldier->pos.w);
-        const float neck =
-            FUN_002a4840(point, condor->entries[0].point, condor->entries[13].point, &onNeck);
-        const float back =
-            FUN_002a4840(point, condor->entries[13].point, condor->entries[11].point, &onBack);
+        const Float4A &head = condor->entries[0].point;
+        const Float4A &shoulder = condor->entries[13].point;
+        const Float4A &tail = condor->entries[11].point;
+        const float neck = FUN_002a4840(point, head, shoulder, &onNeck);
+        const float back = FUN_002a4840(point, shoulder, tail, &onBack);
         if (std::min(neck, back) <= 1.0f || condor->chainsApart(point, 0.5f, 0.25f))
             part->unknown10 = world->world38->soldiers900->time44 + 0.1f;
     }
@@ -300,7 +268,7 @@ void FUN_00463a90(Part016a9a38_388 *part, Component0043c0c0 *soldier,
     part->unknown40 = reachable;
     part->unknown43 = part->unknown18 <= far;
 
-    const int next = nextState(part, soldier, noticed);
+    const int next = soldier->nextCondorState(part, noticed);
     if (part->unknown48 == next) {
         part->unknown50 += elapsed;
     } else if (next != 0) {
@@ -318,7 +286,7 @@ void FUN_00463a90(Part016a9a38_388 *part, Component0043c0c0 *soldier,
 
     const bool distant = far >= 1.5f;
     if (part->unknown54 != distant) {
-        FUN_004a6bf0(D_57d6c20[!distant].name, D_57d6b8c, soldier->node->name);
+        FUN_004a6bf0(D_57d6c20[1 - distant].name, D_57d6b8c, soldier->node->name);
         part->unknown54 = distant;
     }
 }

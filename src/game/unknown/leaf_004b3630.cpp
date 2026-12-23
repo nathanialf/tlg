@@ -1,4 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_debug_draw.h"
 #include "tlg_game_links002e1b30.h"
 #include "tlg_game_object016aa1b0.h"
 #include "tlg_game_object016c7d08.h"
@@ -37,7 +38,7 @@ static inline float nearestOnChain(const Float4A &point, const Float4A &from, co
  * entries 2, 14, 15, 16 of each run); false when both chains are farther
  * than `reach`, else whether the two nearest points are at least half the
  * length apart. One caller, FUN_00463a90 (0x463ec2), which passes a second
- * float that is not read. */
+ * float that only the debug draw takes. */
 // NONMATCHING: FUN_004b3630 (round 1699E, 4 compiles + 2 diagnostics): 571 bytes for 571, 106/140,
 // every block and every instruction's operation the base's. Left, one thing: the reload of `length`.
 // The base reloads it at its one use in the last block (`vmovss xmm1, [rbp - 0x74]; vmulss xmm1,
@@ -51,9 +52,12 @@ static inline float nearestOnChain(const Float4A &point, const Float4A &from, co
 // of its own, 573 bytes); `return false` once at the end with `return true` inside (else `setae`);
 // the sum of squares named before the half (else the half is multiplied before the sums). Not
 // tried: the reach's test as two nested ifs (two IR branches for the merged `or`: other block
-// frequencies for the split), and the second float argument read.
-bool SoldierTargetCondor::chainsApart(const Float4A &point, float reach, float unused) const
+// frequencies for the split).
+bool SoldierTargetCondor::chainsApart(const Float4A &point, float reach, float radius) const
 {
+    /* the radius is taken by the debug build alone: the caller computes it (0x463eb3), this body
+     * overwrites its register before any read (0x4b366b) */
+    debugDrawValue(radius);
     const float length = D_57c9390->world38->soldiers900->unknown4c;
     if (length > 0.0f && unknown68) {
         Float4A a;

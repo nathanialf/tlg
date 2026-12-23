@@ -222,6 +222,9 @@ struct Component0043c0c0 : Object01343880 { /* derived name */
     Array05943280<Float4A> history; /* +0x9b0: 16-byte points, the last one read */
     u8 unknown9c8[0x14];
     bool unknown9dc; /* +0x9dc (FUN_00abf840) */
+
+    /* component0043c0c0_condorstate.cpp; in line in FUN_00463a90 */
+    int nextCondorState(const Part016a9a38_388 *part, bool noticed) const; /* derived name */
 };
 
 static_assert(offsetof(Part0043c0c0_348, at) == 0xa0 && offsetof(Part0043c0c0_348, action) == 0xd4,
