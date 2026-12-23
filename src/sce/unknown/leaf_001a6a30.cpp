@@ -66,6 +66,30 @@ u32 FUN_001a6b50(u32 x, u32 pitch, u32 y, bool linear, bool wide) /* derived nam
     return (((bytes & 0xff) | (pipe << 8)) + (pipes * (bytes >> 8) << 8)) >> 2;
 }
 
+/* derived names: no reference to it was found in the executable. With no
+ * output it returns 0x80d30000; otherwise it passes its two values with the
+ * descriptor's byte count of the 16-bit field at +0x30 (rounded up from
+ * bits), bit 0 of +0x28 and whether bits 8 to 12 of +0x2c are 0x12, to
+ * FUN_001a6b50, stores four times the result and returns 0. The descriptor's
+ * type is not traced. */
+struct Descriptor001a6c50 { /* derived name */
+    u8 unknown0[0x28];
+    u32 unknown28;
+    u32 unknown2c;
+    u16 unknown30;
+};
+
+int FUN_001a6c50(u32 *out, const Descriptor001a6c50 *descriptor, u32 first,
+                 u32 second) /* derived name */
+{
+    if (!out)
+        return 0x80d30000;
+    *out = FUN_001a6b50(first, (descriptor->unknown30 + 7) >> 3, second, descriptor->unknown28 & 1,
+                        (descriptor->unknown2c & 0x1f00) == 0x1200) *
+           4;
+    return 0;
+}
+
 /* derived names: FUN_001a6b50 for 8 pipes: stores at `out` the byte offset
  * of the element at (x, y) of a surface `pitch` bytes wide, linear or in
  * tiles of 64 by 64, and returns 0, or 0x80d30000 with no output. */
@@ -85,6 +109,42 @@ int FUN_001a6cb0(u32 *out, u32 x, u32 y, u32 pitch, bool linear) /* derived name
     const u32 bytes = ((((((x >> 1) ^ y) & 1) | (x & 2) | offset) + tile) << 2);
     const u32 pipe = FUN_001a6a30(x, y, 8);
     *out = ((bytes & 0xff) | (pipe << 8)) + (8 * (bytes >> 8) << 8);
+    return 0;
+}
+
+/* derived names: FUN_001a6c50's sibling over another descriptor. With no
+ * output it returns 0x80d30000; otherwise it passes its two values with the
+ * byte count of the 16-bit field at +0x3c (rounded up from bits), whether
+ * the surface is linear and whether it is the wide kind (bit 31 of the word
+ * at +0x10) to FUN_001a6a60, stores the result and returns 0. In the
+ * console's Neo mode (FUN_012fcfd0() == 1) linear is the 2-bit field at bit
+ * 29 equal to 1, otherwise bit 19. The field masks' widths are the bytes':
+ * the kind's compare and the bit 19 test are 64-bit (`cmp rdx`, the
+ * and-then-shift of a zero-extended test), the bit 31 test 32-bit. */
+static const u64 kKindMask = 0x60000000; /* derived name: bits 29 and 30 */
+static const u64 kKindShift = 29;
+static const u64 kTiledMask = 0x80000;   /* derived name: bit 19 */
+static const u32 kWideMask = 0x80000000; /* derived name: bit 31 */
+
+struct Descriptor001a6d80 { /* derived name */
+    u8 unknown0[0x10];
+    u32 flags;
+    u8 unknown14[0x28];
+    u16 bitsPerElement;
+};
+
+int FUN_012fcfd0(); /* derived name */
+
+int FUN_001a6d80(u32 *out, const Descriptor001a6d80 *descriptor, u32 x, u32 y) /* derived name */
+{
+    if (!out)
+        return 0x80d30000;
+    const u32 bytes = (descriptor->bitsPerElement + 7) >> 3;
+    const int mode = FUN_012fcfd0();
+    const u32 flags = descriptor->flags;
+    const bool linear =
+        mode == 1 ? ((flags & kKindMask) >> kKindShift) == 1 : (flags & kTiledMask) != 0;
+    *out = FUN_001a6a60(x, bytes, y, linear, (flags & kWideMask) != 0);
     return 0;
 }
 

@@ -28,47 +28,45 @@ struct Target001a6330 { /* derived name */
 int FUN_001a6f50(int kind);        /* derived name */
 bool FUN_001a6f10(unsigned value); /* derived name */
 
-// NONMATCHING: 77/108, 365 B for 363: the size's product (the base slices x height x pitch, then
-// `shl 5; shr 9`; the build slices x pitch x height and one bextr) and its registers; the loop and roundings match
 int FUN_001a6330(u64 *size, u32 *alignment, u32 *pitchOut, u32 *heightOut,
                  const Target001a6330 *target) /* derived name */
 {
     if (!target)
         return 0x80d30000;
-    u32 count = FUN_001a6f50((target->unknown2c >> 8) & 0x1f);
-    u32 pitch = ((target->unknown18 & 0x7ff) + 1) * 8;
-    u32 height = target->height;
-    u32 slices = ((target->unknown20 >> 13) & 0x7ff) + 1;
+    const u32 count = FUN_001a6f50((target->unknown2c >> 8) & 0x1f);
+    const u32 pitch = ((target->unknown18 & 0x7ff) + 1) * 8;
+    const u32 height = target->height;
+    const u32 slices = ((target->unknown20 >> 13) & 0x7ff) + 1;
     u32 width = 64;
     u32 rows = 64;
     if (!(target->unknown28 & 1)) {
-        u32 nextWidth = 512;
         u32 nextRows = 1;
+        u32 nextWidth = 512;
         do {
             width = nextWidth;
             rows = nextRows;
             if (width & 1)
                 break;
-            nextWidth = width >> 1;
             nextRows = rows * 2;
+            nextWidth = width >> 1;
         } while (width > nextRows * count);
         width *= 8;
         rows = rows * count * 8;
     }
     if (!FUN_001a6f10(width) || !FUN_001a6f10(rows))
         return 0x80d30001;
-    pitch = (pitch + (width - 1)) & ~(width - 1);
-    height = (height + (rows - 1)) & ~(rows - 1);
+    const u32 paddedPitch = (pitch + (width - 1)) & ~(width - 1);
+    const u32 paddedHeight = (height + (rows - 1)) & ~(rows - 1);
+    const u64 sizeAlign = (u64)count * 2048;
     if (size) {
-        u64 align = (u64)count * 2048;
-        u64 bytes = (u64)slices * height * pitch * 32 / 512;
-        *size = (bytes + align - 1) & ~(align - 1);
+        const u64 bytes = (u64)paddedPitch * paddedHeight * 32 * slices / 64 / 8;
+        *size = (bytes + sizeAlign - 1) & ~(sizeAlign - 1);
     }
     if (alignment)
         *alignment = count * 256;
     if (pitchOut)
-        *pitchOut = pitch;
+        *pitchOut = paddedPitch;
     if (heightOut)
-        *heightOut = height;
+        *heightOut = paddedHeight;
     return 0;
 }

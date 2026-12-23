@@ -2,6 +2,7 @@
 #include "tlg_game_mover0059d4e0.h"
 #include "tlg_game_name.h"
 #include "tlg_game_object0135e680.h"
+#include "tlg_game_segment0135ead0.h"
 #include "tlg_game_vector.h"
 #include "tlg_libc.h"
 #include "tlg_math.h"
@@ -17,15 +18,6 @@ extern const char D_15cb5e6[13];
 
 Name D_5816dd0(D_15cb5dd, false);
 Name D_5816dd4(D_15cb5e6, false);
-
-/* derived names: sets the drawer's segment, colour and kind (1418 bytes,
- * not written): the kind kept at +0x1c0, the counted object swapped into
- * +0x1c8. The drawer is a camera's Object016cb318 (one of two in
- * FUN_00719c40's object, +0x2700 and +0x2900), its sphere at +0x1e0
- * (tlg_game_object0135e680.h) */
-void FUN_0135ead0(Object016cb318 *drawer, const Float4 &from, const Float4 &to,
-                  const Float4 &colour, int kind, void *owner, int unknown,
-                  int unknown2); /* derived name */
 
 /* derived names: what FUN_00725d60 is handed third: the angle up may lean
  * by before it is turned back, at +0xe0 */
@@ -63,24 +55,6 @@ void FUN_00725d60(Float4 *out, const Float4 *rotation,
     *out = Float4(back.rotation);
 }
 
-/* derived name: a constant's four lanes stored to an aligned vector first,
- * then handed over as plain floats (tlg_game_rotation.h's setLanes, by
- * value: both 64-bit halves read, then the four stores, 0x725fee and
- * 0x726011) */
-static inline Float4 storedLanes(const Vector4 &src) /* derived name */
-{
-    const Float4A value(src);
-    return Float4(value.x, value.y, value.z, value.w);
-}
-
-/* derived name: the drawer's segment set in this file's VECTOR_W (its slot
- * lies above the two ends', which the caller makes) */
-static inline void setSegment(Object016cb318 *drawer, const Float4 &from, const Float4 &to,
-                              int kind, void *owner, int unknown2) /* derived name */
-{
-    FUN_0135ead0(drawer, from, to, storedLanes(VECTOR_W), kind, owner, 0, unknown2);
-}
-
 /* derived names: the segment from `from` to `to` set with each end pulled in
  * by the shape's radius along it, with its owner (called twice by
  * FUN_00719c40) */
@@ -101,8 +75,8 @@ void FUN_00725f00(Object016cb318 *drawer, const Float4 *from, const Float4 *to, 
     const float ox = direction.x * radius;
     const float oy = direction.y * radius;
     const float oz = direction.z * radius;
-    setSegment(drawer, Float4(from->x + ox, from->y + oy, from->z + oz, from->w),
-               Float4(to->x - ox, to->y - oy, to->z - oz, to->w), kind, owner, 0);
+    setSegment(drawer, Float4A(from->x + ox, from->y + oy, from->z + oz, from->w),
+               Float4A(to->x - ox, to->y - oy, to->z - oz, to->w), kind, owner, 0);
 }
 
 /* derived names: the same without an owner, the last int the caller's
@@ -125,6 +99,6 @@ void FUN_01367e50(Object016cb318 *drawer, const Float4 *from, const Float4 *to, 
     const float ox = direction.x * radius;
     const float oy = direction.y * radius;
     const float oz = direction.z * radius;
-    setSegment(drawer, Float4(from->x + ox, from->y + oy, from->z + oz, from->w),
-               Float4(to->x - ox, to->y - oy, to->z - oz, to->w), kind, 0, unknown2);
+    setSegment(drawer, Float4A(from->x + ox, from->y + oy, from->z + oz, from->w),
+               Float4A(to->x - ox, to->y - oy, to->z - oz, to->w), kind, 0, unknown2);
 }

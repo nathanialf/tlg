@@ -64,12 +64,14 @@ class Object016cb318 /* derived name */
     /* derived names: whether the object has a point now: with its entries
      * in use (+0x1c4) when one is picked (+0x1d8), else when its state's
      * part holds one (PointingCamera's FUN_00691620, 0x69178e: the answer
-     * an int, `movzx ecx, cl` in each of the part's arms before the test) */
+     * an int, `movzx ecx, cl` in each of the part's arms before the test;
+     * the part's answer stands first: its null arm has a `movzx` of its own at
+     * every site, 0x6917de, 0x614efd in FUN_00614eb0) */
     int hasPoint() const /* derived name */
     {
-        if (unknown1c4)
-            return unknown1d8 >= 0;
-        return state10.part().holdsPoint();
+        if (!unknown1c4)
+            return state10.part().holdsPoint();
+        return unknown1d8 >= 0;
     }
 
     /* derived names: that point: from +0xb0 to +0xc0 as far as the picked

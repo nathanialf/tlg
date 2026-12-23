@@ -22,19 +22,12 @@ int FUN_001a7120(u32 *out, u32 format); /* derived name */
  * 4096, and its log2 less 6, plus 8 for the kinds 5, 6, 9, 10, 11 and 15, is
  * stored. 0x80d30000 without an output or for an argument out of range, a
  * reader's status otherwise. */
-// NONMATCHING: 118/124, 429 bytes both (round 2082S): the row's bytes are the base's with the tile's 8 * 8
-// first (FUN_001ab470's form: `shl edi, 6; shr edi, 3`). Left: the three `!call() ||` tests: the base tests the
-// call's byte (`test al, al; je`), this build its negation (`xor al, 1; jne`): FindMergedConditions
-// (SelectionDAGBuilder.cpp 3.7.1:1405) makes the `xor` leaf a CaseBlock on the exported xor, MachineSink moves it
-// to the test and the peephole drops the `test`. Measured: the two predicates declared returning u8 here give
-// EQUAL 124/124, but their definitions (rows FUN_001a6f10, FUN_001a7040) then extend the result (`movzx eax,
-// al`) and move, so the type is bool and the leaf's form is still open (round 2082S, r282/p/c50_u8.cpp)
 int FUN_001a3c50(u32 *out, u32 format, u32 count, u32 samples) /* derived name */
 {
     if (!out) {
         return 0x80d30000;
     }
-    if (!FUN_001a6f10(samples) || samples > 8) {
+    if (!(FUN_001a6f10(samples) && samples <= 8)) {
         return 0x80d30000;
     }
     u32 kind;
@@ -42,10 +35,10 @@ int FUN_001a3c50(u32 *out, u32 format, u32 count, u32 samples) /* derived name *
     if (status != 0) {
         return status;
     }
-    if (!FUN_001a7040(kind) || count < 1 || count > 128) {
+    if (!(FUN_001a7040(kind) && count >= 1 && count <= 128)) {
         return 0x80d30000;
     }
-    if (!FUN_001a6f10(samples) || samples < 1 || samples > 16) {
+    if (!(FUN_001a6f10(samples) && samples >= 1 && samples <= 16)) {
         return 0x80d30000;
     }
     u32 mode;

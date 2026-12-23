@@ -22,12 +22,18 @@ class Holder0134af20 : public Object016b9108 /* derived name */
     int unknown30; /* +0x30 */
 };
 
-/* derived name: the point `t` of the way from one point to another, the
- * first point's w kept (0x6917ed, 0x691862) */
+/* derived name: the point `t` of the way from one point to another: the
+ * second one read whole and moved back toward the first lane by lane, the
+ * first one's w kept (0x6917ed, 0x691862), as FUN_013a0850 has it between two
+ * keys (0x13a0993 to 0x13a09e6) */
 inline Float4 lerpPoint(const Float4A &from, const Float4A &to, float t)
 {
-    return Float4(from.x + (to.x - from.x) * t, from.y + (to.y - from.y) * t,
-                  from.z + (to.z - from.z) * t, from.w);
+    Float4 point = to.unaligned();
+    point.x = (point.x - from.x) * t + from.x;
+    point.y = (point.y - from.y) * t + from.y;
+    point.z = (point.z - from.z) * t + from.z;
+    point.w = from.w;
+    return point;
 }
 
 /* derived names: what a query of the scene's slot 17 fills in, 0x40 bytes:

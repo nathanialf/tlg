@@ -17,10 +17,6 @@ int FUN_001a7120(u32 *out, u32 format); /* derived name */
  * by FUN_001a72f0's bits for the tile mode, the format's bits and the
  * fragments. 0x80d30000 without a target or for a tile mode whose kind
  * FUN_001a7040 refuses, a reader's status otherwise. */
-// NONMATCHING: 108/117, 413 bytes as the base: the bits kept as read and the alignment's shift made after
-// FUN_001a7000 gives the base's end; the blocks before the alignment give its `shr` before the `shl` (round
-// 2082S); left: registers: the size pointer in rdi (base rsi) and the product's destination (`imul rsi, rax`,
-// base `imul rax, rcx`: the IR's `mul` has the select first, the slices' zext second, as the base must too).
 int FUN_001a6890(u64 *size, u32 *align, const RenderTarget0149a070 *target) /* derived name */
 {
     if (!target)
@@ -60,8 +56,11 @@ int FUN_001a6890(u64 *size, u32 *align, const RenderTarget0149a070 *target) /* d
     FUN_001a7000(kind);
     const u64 blocks = (sliceBytes + 0xff) >> 8;
     const u32 alignment = 0x2000u << bits;
-    if (size)
-        *size = slices * ((blocks & (alignment - 1)) == 0 ? blocks : (blocks + 0xfff) & ~0xfffull);
+    if (size) {
+        const u64 sliceBlocks =
+            (blocks & (alignment - 1)) == 0 ? blocks : (blocks + 0xfff) & ~0xfffull;
+        *size = sliceBlocks * slices;
+    }
     if (align)
         *align = alignment;
     return 0;

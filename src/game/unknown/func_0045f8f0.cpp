@@ -761,10 +761,9 @@ static inline bool stands(SimpleSoldierAi2Ext *self, const Float4A &pos,
  * counted, a fall and a landing, the point it looks at, the slope it leans on, a hit taken by its
  * strength and side, the motion codes of the frame, its weapon's next kind and its state's step;
  * whether it is in the state asked for. Every name here is derived. */
-// NONMATCHING: about the base's 15943 bytes, the whole text; its frame, and its parts up to the
-// inner loop, the fall, the way back and the hit but for these, in the function's order: the inner
-// loops' far way (0x43ce32; at 0x43cff2 the base carries the infinity and the flag through the
-// merge); the second list's tests (0x43e221); guarded (0x43e889).
+// NONMATCHING: about the base's 15943 bytes, the whole text; its frame, the count of those before
+// it, the fall, the way back and the hit but for these, in the function's order: the second list's
+// tests (0x43e221); guarded (0x43e889).
 bool FUN_0043c7b0(SimpleSoldierAi2Ext *self) /* derived name */
 {
     if (self->unknown48b) {
@@ -826,17 +825,11 @@ bool FUN_0043c7b0(SimpleSoldierAi2Ext *self) /* derived name */
                     continue;
                 const float itsReach = soldier->targetInfo->takes(node) ? 2.0f : 0.0f;
                 const Float4A &point = target->worldPosition();
-                const Float4A &last = soldier->history.size()
-                                          ? soldier->history.at(soldier->history.size() - 1)
-                                          : soldier->pos;
-                bool stands = false;
-                float length = HUGE_VALF;
-                if (distance(last, point) <= 1.0f) {
-                    length = distance(soldier->pos, point);
-                    stands = true;
-                }
-                int before = stands && length - itsReach <= own;
-                if (!before && own <= (target == current ? 2.0f : 1.0f))
+                float length;
+                int before = 0;
+                if (soldier->standsBy(point, 1.0f, &length) && length - itsReach <= own)
+                    before = 1;
+                else if (own <= (target == current ? 2.0f : 1.0f))
                     before = distance(target->worldPosition(), soldier->pos) - itsReach <= own;
                 preceding += before;
             }

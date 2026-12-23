@@ -9,12 +9,15 @@
  * from one to the other; `smooth` puts it on the cubic curve through the keys, whose tangent at a
  * key halves the angle between the two stretches that meet there (at an end of the path it
  * mirrors the other one's), or, where the curve is 1 or more away, 1 from the line towards it.
- * The up vector goes from the first key's to the last one's over the whole path. */
-// NONMATCHING: 2367 bytes for 2375, 17/514 in place (round 2332F; 403 of 512 in common with registers and frame
-// offsets masked). The join of the end arms is the base's block for block and the limit its products. Left: the first
-// tangent's y and z are copied whole and put back through joined addresses in the base (0x1330b3b, 0x1330b3d,
-// 0x1330c9b, 0x1330c9d), here by the slot's own: this compiler holds the slot as four 32-bit integers (INFERRED: the
-// base as floats). Both arms at the ends and the loads at 0x13306be to 0x1330703 are not in the base's order yet.
+ * The up vector goes from the first key's to the last one's over the whole path. The stretch's index is
+ * unsigned (INFERRED) and compared as a signed number: the loop counts in 32 bits (0x13305a2) though the keys are read by
+ * a 64-bit offset, whose next key needs no sign of its own (0x133056b, 0x1330650); `last` is a signed index
+ * (0x13305a7, 0x1330602). */
+// NONMATCHING: 2349 bytes for 2375, 102/514 in place (round 2334F; 461 of 512 in common with registers and frame
+// offsets masked). Left: the first tangent's y and z are copied whole and put back through joined addresses in the base
+// (0x1330b3b, 0x1330b3d, 0x1330c9b, 0x1330c9d), here by the slot's own; the arm at the path's first key reads `to` a second
+// time (the base holds it, 0x1330a15, 0x1330a36, 0x1330a63). INFERRED, one cause for both: the link's SROA rewrites the
+// slot here, with a pointer of its own for each access, and left it alone in the base.
 void FUN_013304f0(const Path01405660 *path, Key013304f0 *key, float time,
                   int smooth) /* derived name */
 {
@@ -44,8 +47,8 @@ void FUN_013304f0(const Path01405660 *path, Key013304f0 *key, float time,
     }
 
     float startTime = 0.0f;
-    int i;
-    for (i = 0; i < last; ++i) {
+    u32 i;
+    for (i = 0; static_cast<int>(i) < last; ++i) {
         const float endTime = path->keys[i].endTime;
         if (time < endTime) {
             const float t = (time - startTime) / (endTime - startTime);
@@ -57,9 +60,9 @@ void FUN_013304f0(const Path01405660 *path, Key013304f0 *key, float time,
                 Float4 toTangent;
                 Curve00517a50::tangents(path->keys, path->keyCount - 1, i, path->tangentScale,
                                         path->tangentLimit, fromTangent, toTangent);
-                Float4 point;
+                Float4A point; /* taken whole by one aligned move (0x1330d35, 0x1330d43) */
                 Float4 tangent;
-                Curve00517a50::FUN_00517a50(&point, &tangent, path->keys[i].position,
+                Curve00517a50::FUN_00517a50(&point.unaligned(), &tangent, path->keys[i].position,
                                             path->keys[i + 1].position, fromTangent, toTangent, t);
                 const Float4A offset(point.x - key->position.x, point.y - key->position.y,
                                      point.z - key->position.z, point.w);
@@ -75,7 +78,7 @@ void FUN_013304f0(const Path01405660 *path, Key013304f0 *key, float time,
         }
         startTime = endTime;
     }
-    if (i >= last)
+    if (static_cast<int>(i) >= last)
         key->position = path->keys[last].position;
 
     const Float4A &firstUp = path->keys[0].up;

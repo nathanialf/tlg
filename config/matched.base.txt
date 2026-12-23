@@ -2880,7 +2880,7 @@ FUN_00073a80 src/libs/unknown/func_00073a80.cpp _ZNK16hknpCapsuleShape12FUN_0007
 FUN_000079b0 src/libs/unknown/func_000079b0.cpp _GLOBAL__I_a
 _ZN22BroadPhaseTree00142a40C1Ei src/libs/unknown/func_00195ee0.cpp
 FUN_00197c60 src/libs/unknown/func_00195ee0.cpp _Z12FUN_00197c60PKN20hknpWorldContextPool7ContextEP19hknpCollisionFilterPK22BroadPhaseTree00142a40S7_P19hkBlockStreamWriterPK8hkAabb16
-FUN_001aaad0 src/sce/unknown/leaf_001aaad0.cpp _Z12FUN_001aaad0v
+FUN_001aaad0 src/sce/unknown/leaf_001aaaf0.cpp _Z12FUN_001aaad0v
 FUN_001aac00 src/sce/unknown/leaf_001aac00.cpp _Z12FUN_001aac00v
 FUN_001ab6a0 src/sce/unknown/leaf_001ab6a0.cpp _Z12FUN_001ab6a0v
 FUN_001ac850 src/sce/unknown/leaf_001ac850.cpp _Z12FUN_001ac850v
@@ -3615,7 +3615,7 @@ FUN_00501440 src/game/unknown/leaf_00501440.cpp _Z12FUN_00501440P14Object0042d4e
 FUN_00206950 src/game/unknown/leaf_00206950.cpp _Z12FUN_00206950P14Object00206a90ffff
 FUN_00208b90 src/game/unknown/leaf_00208b90.cpp _Z12FUN_00208b90P14Object0020d4b0ffffff
 FUN_0020c3b0 src/game/unknown/leaf_0020c3b0.cpp _Z12FUN_0020c3b0P7Float4Afff
-FUN_001aaae0 src/sce/unknown/leaf_001aaae0.cpp _Z12FUN_001aaae0P14Object001aaaf0PK21SurfaceParams001aebe0
+FUN_001aaae0 src/sce/unknown/leaf_001aaaf0.cpp _Z12FUN_001aaae0P14Object001aaaf0PK21SurfaceParams001aebe0
 FUN_001ac860 src/sce/unknown/leaf_001aaaf0.cpp _Z12FUN_001ac860P14Object001ac870PK21SurfaceParams001aebe0
 FUN_001b0560 src/game/user_malloc.cpp _Z12FUN_001b0560Pv
 FUN_0139ece0 src/game/unknown/leaf_0139ed10.cpp _ZNK14Object016d029812FUN_0139ece0EPK12Item016d0298
@@ -8051,7 +8051,7 @@ FUN_01345750 src/game/unknown/leaf_01345750.cpp
 FUN_00abcf40 src/game/unknown/leaf_00abcf40.cpp
 FUN_006df470 src/game/unknown/leaf_006df470.cpp _ZN14Record006df470aSERKS_
 _ZN14Object004ac9b0D1Ev src/game/unknown/leaf_004ac9b0.cpp
-FUN_001a6c50 src/sce/unknown/leaf_001a6c50.cpp _Z12FUN_001a6c50PjPK18Descriptor001a6c50jj
+FUN_001a6c50 src/sce/unknown/leaf_001a6a30.cpp _Z12FUN_001a6c50PjPK18Descriptor001a6c50jj
 FUN_001a7060 src/sce/unknown/leaf_001a72a0.cpp _Z12FUN_001a7060Pjj
 FUN_001a7090 src/sce/unknown/leaf_001a72a0.cpp _Z12FUN_001a7090Pjj
 FUN_001a70c0 src/sce/unknown/leaf_001a72a0.cpp _Z12FUN_001a70c0Pjj
@@ -10085,10 +10085,10 @@ FUN_007af2a0 src/game/unknown/leaf_007af0d0.cpp _ZN14Object016adec8D0Ev
 FUN_00ca2bc0 src/game/unknown/leaf_00ca2bc0.cpp _ZN14Object016b8c98D1Ev
 FUN_00ca2e20 src/game/unknown/leaf_00ca2bc0.cpp _ZN14Object016b8c98D0Ev
 FUN_01324680 src/game/unknown/leaf_01324580.cpp _ZN14Object016c3c30D0Ev
-FUN_001a7180 src/sce/unknown/leaf_001aaaf0.cpp _Z12FUN_001a7180Pjjjj
-FUN_001a71f0 src/sce/unknown/leaf_001aaaf0.cpp _Z12FUN_001a71f0jjjPjS_S_S_
-FUN_001a72f0 src/sce/unknown/leaf_001aaaf0.cpp _Z12FUN_001a72f0Pjjjj
-FUN_001a7360 src/sce/unknown/leaf_001aaaf0.cpp _Z12FUN_001a7360jjjPjS_S_S_
+FUN_001a7180 src/sce/unknown/leaf_001a72a0.cpp _Z12FUN_001a7180Pjjjj
+FUN_001a71f0 src/sce/unknown/leaf_001a72a0.cpp _Z12FUN_001a71f0jjjPjS_S_S_
+FUN_001a72f0 src/sce/unknown/leaf_001a72a0.cpp _Z12FUN_001a72f0Pjjjj
+FUN_001a7360 src/sce/unknown/leaf_001a72a0.cpp _Z12FUN_001a7360jjjPjS_S_S_
 FUN_00296e40 src/game/unknown/leaf_00296e40.cpp _Z12FUN_00296e40P9lua_State
 FUN_00296f80 src/game/unknown/leaf_00296e40.cpp _Z12FUN_00296f80P14Object016b9108Pv
 FUN_00584ac0 src/game/unknown/leaf_00584ac0.cpp _Z12FUN_00584ac0P11Owner583950P15NodeArray584a30
@@ -11889,7 +11889,7 @@ FUN_0001be80 src/libs/unknown/func_0001c010.cpp _ZN12_GLOBAL__N_125DirectoryIter
 FUN_00022600 src/libs/unknown/func_00022600.cpp _ZN15hkcdDynamicTree16DynamicStorage3212FUN_00022600Ei
 FUN_00035fe0 src/libs/unknown/func_00035fe0.cpp
 _ZN15hkFreeListArrayI17hknpShapeInstance8hkHandleIsLs32767E31hknpShapeInstanceIdDiscriminantELi8ES0_E4growEi src/libs/unknown/func_000410a0.cpp
-FUN_001a6d80 src/sce/unknown/leaf_001a6d80.cpp _Z12FUN_001a6d80PjPK18Descriptor001a6d80jj
+FUN_001a6d80 src/sce/unknown/leaf_001a6a30.cpp _Z12FUN_001a6d80PjPK18Descriptor001a6d80jj
 FUN_001a6f70 src/sce/unknown/leaf_001a7000.cpp _Z12FUN_001a6f70ij
 FUN_001a74a0 src/sce/unknown/leaf_001aaaf0.cpp _Z12FUN_001a74a0PDv2_xPKhj
 FUN_001a7410 src/sce/unknown/leaf_001aaaf0.cpp _Z12FUN_001a7410PDv2_xPKhj
@@ -15967,3 +15967,11 @@ FUN_001a6cb0 src/sce/unknown/leaf_001a6a30.cpp _Z12FUN_001a6cb0Pjjjjb
 FUN_001a6e10 src/sce/unknown/leaf_001a6a30.cpp _Z12FUN_001a6e10Pjjjjb
 FUN_0140f890 src/game/unknown/func_010ef520.cpp _Z12FUN_0140f890P15Element0140fb50RK7Float4ARK6Float4S3_P15Context0140fb50
 FUN_00517a50 src/game/unknown/leaf_00517a50.cpp _ZN13Curve00517a5012FUN_00517a50EP6Float4S1_RK7Float4AS4_RKS0_S6_f
+FUN_001a64a0 src/sce/unknown/leaf_001a64a0.cpp _Z12FUN_001a64a0PmPjS0_S0_jjjb
+FUN_001a5eb0 src/sce/unknown/leaf_001a5eb0.cpp _Z12FUN_001a5eb0PmPjS0_S0_jjjb
+FUN_001a6330 src/sce/unknown/leaf_001a6330.cpp _Z12FUN_001a6330PmPjS0_S0_PK14Target001a6330
+FUN_001a6890 src/sce/unknown/func_001a6890.cpp _Z12FUN_001a6890PmPjPK20RenderTarget0149a070
+FUN_00691620 src/game/unknown/func_0069b090.cpp _ZN14PointingCamera12FUN_00691620Ev
+FUN_01368190 src/game/unknown/leaf_01368190.cpp _Z12FUN_01368190P6Float4RK7Float4ARKS_S5_fff
+FUN_014119e0 src/game/unknown/func_010ef520.cpp _Z12FUN_014119e0P13Joint016c1520if
+FUN_001a3c50 src/sce/unknown/func_001a3c50.cpp _Z12FUN_001a3c50Pjjjj

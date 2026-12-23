@@ -401,11 +401,10 @@ static inline void setCross(Float4Data &row, const Float4Data &u, const Float4Da
 /* FUN_014119e0: the joints spread evenly over the arc, centred on zero; each
  * joint's three rows are planes, a normal and the plane's distance: the first
  * through the direction to its middle, facing back, the second and third
- * through the origin, the cross products of this file's VECTOR_Y with the
- * directions to its start and its end */
-// NONMATCHING: 102/111, 507 bytes as the base (round 2272S), equal but for one register: the
-// start's cosine is reloaded into xmm3 behind the first row's stores (0x1411b3d), ours into xmm4
-// ahead of them, the second row's y product taking the other. To be tried in the whole module
+ * through the origin, the cross products of the directions to its start and
+ * its end with this file's VECTOR_Y, the start's turned round and its w kept.
+ * That the start's is a product turned round is read from the order of its y
+ * lane (the cosine's product ahead of the sine's: 0x1411b3d to 0x1411b6b) */
 void FUN_014119e0(Joint016c1520 *joints, int count, float degrees)
 {
     const float step = degrees / count;
@@ -425,7 +424,10 @@ void FUN_014119e0(Joint016c1520 *joints, int count, float degrees)
         const float z = -centre.z;
         const Float4Data back = {x, y, z, -x * centre.x - y * centre.y - z * centre.z};
         joint->rows[0] = back;
-        setCross(joint->rows[1], up, first);
+        Float4Data side;
+        setCross(side, first, up);
+        const Float4Data inward = {-side.x, -side.y, -side.z, side.w};
+        joint->rows[1] = inward;
         setCross(joint->rows[2], last, up);
     }
 }

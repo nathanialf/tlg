@@ -428,6 +428,11 @@ struct SimpleSoldierAi2Ext : Object01343880 {
 
     /* leaf_0042e5e0.cpp; in line in FUN_00463a90 */
     int nextCondorState(const Part016a9a38_388 *part, bool noticed) const; /* derived name */
+
+    /* whether the last point of its history (its position without one) lies within the radius of
+     * the point; hands out how far from it the soldier is, infinity where it does not
+     * (leaf_0042e5e0.cpp) */
+    bool standsBy(const Float4A &point, float radius, float *length) const; /* derived name */
 };
 
 static_assert(offsetof(Part0043c0c0_348, at) == 0xa0 && offsetof(Part0043c0c0_348, action) == 0xd4,

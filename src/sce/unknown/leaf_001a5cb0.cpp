@@ -11,6 +11,12 @@ int FUN_001a70c0(u32 *out, u32 format);
 int FUN_001a6f50(int kind);
 bool FUN_001a6f10(unsigned value);
 
+/* the two field masks of a target's format word are 64-bit constants, as
+ * FUN_001a6d80's (`cmp rdx`, 0x1a5d56) */
+static const u64 kKindMask = 0x60000000; /* derived name: bits 29 and 30 */
+static const u64 kKindShift = 29;        /* derived name */
+static const u64 kTiledMask = 0x80000;   /* derived name: bit 19 */
+
 /* derived names: the size of a render target's cmask, four bits for each
  * 8x8 tile, as FUN_001a6330 measures a buffer: the kind the target's tile
  * mode selects (from bits 27 to 31 of its format word with the alternate
@@ -25,11 +31,11 @@ bool FUN_001a6f10(unsigned value);
  * the count times 256. Each output is optional: the byte count of the
  * view's slices, the alignment, the padded pitch and the padded height.
  * Returns 0x80d30000 for no target, the kind's error, or 0. */
-// NONMATCHING: 499 bytes against 498 (two compiles): the block choice is a select here (`bextr`
-// of bit 19 and `cmovne`) where the base branches on the Neo test and takes `and 0x80000; shr 19`
-// on its own arm, with the 0x60000000 test made in 64 bits (`cmp rdx, 0x20000000`: a 64-bit
-// view of the word at +0x10 not traced); the block loop tests the width's parity first where the
-// base compares first (the operands swapped peel the loop: 675 bytes); the rest is the base's
+// NONMATCHING: 498 bytes both, 141 of 145 (round 2050X). Left, one class: the pitch word's load. The base loads
+// it into ecx ahead of the rows' spill and spills it behind the bextr's constant (0x1a5d2f to 0x1a5d3c); this
+// build loads it into eax behind that spill. The allocator spills the pitch at its load here ([896r,904r) in the
+// trace), so eax is free; in the base its range meets one that holds eax. The slices read ahead of the width
+// give the load behind the bextr, still in eax (140 of 145)
 int FUN_001a5cb0(u64 *size, u32 *alignment, u32 *pitch, u32 *height,
                  const RenderTarget0149a070 *target) /* derived name */
 {
@@ -45,13 +51,15 @@ int FUN_001a5cb0(u64 *size, u32 *alignment, u32 *pitch, u32 *height,
     const u32 rowsIn = target->word3c >> 16;
     const u32 width = ((target->pitch & 0x7ff) + 1) * 8;
     const u32 slices = ((target->view >> 13) & 0x7ff) + 1;
-    const bool whole = FUN_012fcfd0() == 1 ? (target->colorInfo & 0x60000000) == 0x20000000
-                                           : (target->colorInfo >> 19) & 1;
+    const int mode = FUN_012fcfd0();
+    const u32 flags = target->colorInfo;
+    const bool whole =
+        mode == 1 ? ((flags & kKindMask) >> kKindShift) == 1 : (flags & kTiledMask) != 0;
     u32 tileWidth = 64;
     u32 tileHeight = 64;
     if (!whole) {
-        u32 w = 256;
         u32 h = 1;
+        u32 w = 256;
         while (w > h * 2 * count && (w & 1) == 0) {
             w >>= 1;
             h *= 2;

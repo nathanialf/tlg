@@ -3,6 +3,8 @@
 #include "tlg_game_simplesoldierai2ext.h"
 #include "tlg_game_object016a9a38.h"
 #include "tlg_game_object05945a38.h"
+#include "tlg_game_vector.h"
+#include "tlg_libc.h"
 
 /* derived names: the types of the four objects the constructor makes (the
  * record read for each, `mov rsi, [0x57d5610]` at 0x42e0e0 and on; the one
@@ -53,6 +55,29 @@ Object016a9a38::~Object016a9a38()
     delete object370;
     reference340.clear();
     reference348.clear();
+}
+
+static inline float distance(const Float4A &a, const Float4A &b) /* derived name */
+{
+    const float x = a.x - b.x;
+    const float y = a.y - b.y;
+    const float z = a.z - b.z;
+    return sqrtf(x * x + y * y + z * z);
+}
+
+/* The base holds it at no address: its link took it in line in FUN_0043c7b0 (0x43cda1 to 0x43ce96,
+ * 0x43cf60 to 0x43d056, where the infinity and the answer go on through one merge), FUN_004477a0
+ * (0x44a8a3 to 0x44a9a0) and FUN_0044f9e0 (0x452022 on, with a radius of its own) */
+bool SimpleSoldierAi2Ext::standsBy(const Float4A &point, float radius,
+                                   float *length) const /* derived name */
+{
+    const Float4A &last = history.size() ? history.at(history.size() - 1) : pos;
+    if (distance(last, point) <= radius) {
+        *length = distance(pos, point);
+        return true;
+    }
+    *length = HUGE_VALF;
+    return false;
 }
 
 /* the state (+0x48 of the part) to go to: in the modes other than 7 only 3, once the time at +0x2c

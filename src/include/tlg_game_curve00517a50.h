@@ -43,12 +43,14 @@ template <typename T> static inline float lengthSquared(const T &v)
 }
 
 /* derived name: the direction half way between two, as long as `length`, w the direction's (0x13307c3 to
- * 0x13308ce at the stretch's first key, 0x13308db to 0x1330a09 at its second) */
+ * 0x13308ce at the stretch's first key, 0x13308db to 0x1330a09 at its second); the scale is made ahead of the
+ * product with the length (0x1330898 and 0x133089c, 0x13309cb and 0x13309cf) */
 static inline Float4A tangentBetween(const Float4A &neighbour, const Float4A &direction,
                                      float length)
 {
     const Float4A sum = direction + neighbour * unitScale(lengthSquared(neighbour));
-    return sum * length * unitScale(lengthSquared(sum));
+    const float scale = unitScale(lengthSquared(sum));
+    return sum * length * scale;
 }
 
 /* derived name: a tangent made no longer than the limit (0x1330bab, 0x1330c15); the three lanes are each multiplied by
@@ -154,9 +156,7 @@ struct Curve00517a50 { /* derived name */
             toTangent.x = to.x - toTangent.x;
             toTangent.y = to.y - toTangent.y;
             toTangent.z = to.z - toTangent.z;
-            toTangent.x = toTangent.x - from.x + to.x;
-            toTangent.y = toTangent.y - from.y + to.y;
-            toTangent.z = toTangent.z - from.z + to.z;
+            toTangent = Float4A(toTangent) - from + to;
         }
 
         const Float4 wholeFrom = fromTangent;

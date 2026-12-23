@@ -319,5 +319,27 @@ The ten (`n28/am28.py`, `n28/mask28.py`). "Folded" and "apart" count the vinsert
 | kernels first | 30 | 1,263 B of 1,247 | 187 of 198 | equal but FUN_001a9ad0 |
 | format readers first | 28 | 186 of 186 | 198 of 198 | unchanged; the four equal |
 
-**What is not excluded.** The developers' file may begin above 0x1a7180, and another first function with a frame pointer gives the same limit. That the four and the kernels were one file is inferred from their adjacency and these two functions.
+**The file, read later (round 2046X, D44's map).** The unwind entries put the four format readers and the kernels in two objects: 0x1a7060 to 0x1a7360 share one CIE, and the kernels, 0x1a7410 to 0x1aa350, share the next with 0x1aaad0 to 0x1af4a0, whose entries stand ahead of theirs. The first function there that tracks pressure is FUN_001aaaf0, which keeps a frame pointer: the limit is 28 for that reason and not for the readers'. So the join above is withdrawn: the readers stand in leaf_001a72a0.cpp with the rest of their object, the kernels at the end of leaf_001aaaf0.cpp, which begins at 0x1aaad0. Measured: 40 of 40 and 10 of 10 functions equal, FUN_001a82f0, FUN_001a9e10 and FUN_001a9ad0 among them. **What is not excluded.** The limit was not printed for the new file; 28 is read from the equal kernels. An object can hold several source files (D44's addendum).
 **What follows, not measured.** A unit compiled alone and the same unit in the game module can be scheduled with different limits (28 or 30). A function that is equal in one and one pick away in the other should be tried in both before its text is changed.
+
+## D166. src/sce/ compiles with the inliner at 175, as the game's link does (D85): two callees of cost 210 are calls in their own object (2026-12-23)
+
+**The question.** FUN_001a6c50 calls FUN_001a6b50 and FUN_001a6d80 calls FUN_001a6a60 (0x1a6c94, 0x1a6dec). The four functions share one CIE, so they came from one object (D44), and in one file our compiler takes both callees in line: cost 210 of the stock 225 (round 2044X, both rows lost, 292 B of 86 and 356 B of 134). What does the base's object say of the threshold?
+
+**Not the call sites.** Neither call passes a constant (0x1a6c64 to 0x1a6c94, 0x1a6da4 to 0x1a6dec), so no argument lowers the cost at ours that could not at theirs. The callees are equal rows.
+
+**What the base shows (n46/calls.py: every direct call or jump between functions of one of the six objects; n46/costs.py: the inliner's own remarks).** In the object of 0x1aaad0, whose 40 written functions are all equal as one file, the dearest callee in line costs 155 (FUN_001aaaf0 in FUN_001aed80, FUN_001af110 and FUN_001af4a0) and the cheapest that is called costs 240 (the same function in FUN_001aaae0). FUN_001adf20 and FUN_001ae0b0, called, cost 580 and 565. With the two callees at 210, called, the threshold lies in (155, 210]. LLVM inlines when cost < threshold. 225 is outside. D85 read (130, 175] for the game's link stage; 175 is in both windows. -Os (75) is excluded by the callees at 155.
+
+**The option.** `-mllvm -inline-threshold=175` on the src/sce/ line of config/flags.base.txt: the released pass's own option (lib/Transforms/IPO/Inliner.cpp), for the whole prefix.
+
+**Measured (origin/main 4d704db03 with patches_src42/01, 44/01 and 46/01; installed clang 545679aa723a06d5; the prefix's flags in a scratch mirror; then tools/quick_diff.sh on the landed tree with the option: FUN_001a6c50, FUN_001a6d80 and their callees equal in one file; the gate holds the prefix's rows).**
+
+| arm | units | functions compared | equal | rows lost | functions whose bytes change |
+|---|---|---|---|---|---|
+| stock 225 | 57 | 122 | 109 | 0 | |
+| 175 | 57 | 122 | 109 | 0 | 0 |
+| 175, the two callers in their callees' file | 1 | 7 | 7 | 0 | the two are lost at 225 |
+
+FUN_001af750 (a destructor's symbol, not in the comparison by name): its object is the same in both arms.
+
+**What is not excluded.** The upper edge rests on two callees that are twins, both at 210. Three more instructions in each at the time of the inliner, which leave no byte, would explain them at 225; none is known. Any value from 156 to 210 gives the same objects; 175 is chosen because D85 has it, not because these objects select it. That one compiler driver set both is an inference.
