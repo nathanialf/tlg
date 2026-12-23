@@ -575,17 +575,36 @@ int FUN_00f52470(Matrix010c25d0 *out, const Float4A *upPoint, float fromX, float
     return 0;
 }
 
+/* derived name: tlg_game_rotation.h's makeWPositive for a rotation handed
+ * over as its four floats: the negation a vector of its own built from the
+ * four negated lanes (0x13cf15b to 0x13cf17a), each lane read from the one
+ * picked (0x13cf17f to 0x13cf1ad), all four before the four stores */
+static inline void makeWPositive(float *q) /* derived name */
+{
+    const Vector4Loop v(q[0], q[1], q[2], q[3]);
+    const float w = v.v[3];
+    bool below[4];
+    for (int k = 0; k < 4; ++k)
+        below[k] = w < lane(VECTOR_ZERO.v, k);
+    const Vector4Loop neg(-v.v[0], -v.v[1], -v.v[2], -v.v[3]);
+    float r[4];
+    for (int k = 0; k < 4; ++k)
+        r[k] = (below[k] ? neg.v : q)[k];
+    for (int k = 0; k < 4; ++k)
+        q[k] = r[k];
+}
+
 /* derived name: a rotation's quaternion from its matrix: the greatest of the
  * trace and the three diagonal differences picks the lane the square root
  * gives, the other three come from the sums and differences across the
  * diagonal; outside the trace's arm w may be negative and the rotation is
- * turned to the half where it is not. The rotation is the four-float vector
- * whose lanes carry a float's alignment: the trace arm's four stores are one
+ * turned to the half where it is not. The rotation is handed over as its four
+ * floats (tlg_game_matrix010c25d0.h): the trace arm's four stores are one
  * unaligned store (0x13cf003) where the callers' slots are 16-byte aligned.
  * The sums across the diagonal are written lower address first (the base
  * loads the higher one: 0x13cef44) and each arm stores its diagonal lane
  * before it makes the scale (the base's scale in xmm0 at 0x13cef3b). */
-void FUN_013cee80(Vector4Loop *rotation, const Matrix010c25d0 *matrix) /* derived name */
+void FUN_013cee80(float *rotation, const Matrix010c25d0 *matrix) /* derived name */
 {
     const float m00 = lane(matrix->rows[0], 0);
     const float m11 = lane(matrix->rows[1], 1);
@@ -595,36 +614,41 @@ void FUN_013cee80(Vector4Loop *rotation, const Matrix010c25d0 *matrix) /* derive
         const float sum = trace + 1.0f;
         const float root = sqrtf(0.0f > sum ? 0.0f : sum);
         const float scale = 0.5f / root;
-        rotation->set((lane(matrix->rows[1], 2) - lane(matrix->rows[2], 1)) * scale,
-                      (lane(matrix->rows[2], 0) - lane(matrix->rows[0], 2)) * scale,
-                      (lane(matrix->rows[0], 1) - lane(matrix->rows[1], 0)) * scale, root * 0.5f);
+        const float x = (lane(matrix->rows[1], 2) - lane(matrix->rows[2], 1)) * scale;
+        const float y = (lane(matrix->rows[2], 0) - lane(matrix->rows[0], 2)) * scale;
+        const float z = (lane(matrix->rows[0], 1) - lane(matrix->rows[1], 0)) * scale;
+        const float w = root * 0.5f;
+        rotation[0] = x;
+        rotation[1] = y;
+        rotation[2] = z;
+        rotation[3] = w;
     } else {
         if (m00 - m11 - m22 >= 0.0f) {
             const float sum = m00 - m11 - m22 + 1.0f;
             const float root = sqrtf(0.0f > sum ? 0.0f : sum);
-            rotation->v[0] = root * 0.5f;
+            rotation[0] = root * 0.5f;
             const float scale = 0.5f / root;
-            rotation->v[1] = (lane(matrix->rows[0], 1) + lane(matrix->rows[1], 0)) * scale;
-            rotation->v[2] = (lane(matrix->rows[0], 2) + lane(matrix->rows[2], 0)) * scale;
-            rotation->v[3] = (lane(matrix->rows[1], 2) - lane(matrix->rows[2], 1)) * scale;
+            rotation[1] = (lane(matrix->rows[0], 1) + lane(matrix->rows[1], 0)) * scale;
+            rotation[2] = (lane(matrix->rows[0], 2) + lane(matrix->rows[2], 0)) * scale;
+            rotation[3] = (lane(matrix->rows[1], 2) - lane(matrix->rows[2], 1)) * scale;
         } else if (m11 - m00 - m22 >= 0.0f) {
             const float sum = m11 - m00 - m22 + 1.0f;
             const float root = sqrtf(0.0f > sum ? 0.0f : sum);
-            rotation->v[1] = root * 0.5f;
+            rotation[1] = root * 0.5f;
             const float scale = 0.5f / root;
-            rotation->v[0] = (lane(matrix->rows[0], 1) + lane(matrix->rows[1], 0)) * scale;
-            rotation->v[2] = (lane(matrix->rows[1], 2) + lane(matrix->rows[2], 1)) * scale;
-            rotation->v[3] = (lane(matrix->rows[2], 0) - lane(matrix->rows[0], 2)) * scale;
+            rotation[0] = (lane(matrix->rows[0], 1) + lane(matrix->rows[1], 0)) * scale;
+            rotation[2] = (lane(matrix->rows[1], 2) + lane(matrix->rows[2], 1)) * scale;
+            rotation[3] = (lane(matrix->rows[2], 0) - lane(matrix->rows[0], 2)) * scale;
         } else {
             const float sum = 1.0f - m00 - m11 + m22;
             const float root = sqrtf(0.0f > sum ? 0.0f : sum);
-            rotation->v[2] = root * 0.5f;
+            rotation[2] = root * 0.5f;
             const float scale = 0.5f / root;
-            rotation->v[0] = (lane(matrix->rows[0], 2) + lane(matrix->rows[2], 0)) * scale;
-            rotation->v[1] = (lane(matrix->rows[1], 2) + lane(matrix->rows[2], 1)) * scale;
-            rotation->v[3] = (lane(matrix->rows[0], 1) - lane(matrix->rows[1], 0)) * scale;
+            rotation[0] = (lane(matrix->rows[0], 2) + lane(matrix->rows[2], 0)) * scale;
+            rotation[1] = (lane(matrix->rows[1], 2) + lane(matrix->rows[2], 1)) * scale;
+            rotation[3] = (lane(matrix->rows[0], 1) - lane(matrix->rows[1], 0)) * scale;
         }
-        makeWPositive(*rotation);
+        makeWPositive(rotation);
     }
 }
 

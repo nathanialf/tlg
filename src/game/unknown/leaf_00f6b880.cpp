@@ -7,25 +7,25 @@
  * are Object016d3ad0's (slot 2 FUN_013d4610); slot 7 is FUN_00f6a330 for
  * 0x16bf850 to 0x16bf940 and FUN_00f6b940, with a vector, for 0x16bf990 and
  * 0x16bf9e0. Slot 7's parameters are not traced further. */
-class FadeState00f6b940 : public FadeState013d4610 /* derived name */
+class Object016ca1e8 : public Object016d3ad0 /* derived name: the vtable at 0x16ca1e8 */
 {
   public:
     virtual void slot7(int, const Vec4 *, float); /* FUN_00f6b940 */
 };
 
-class Object016bf8f0 : public FadeState00f6a330 /* derived name */
+class Object016bf8f0 : public Object016ca198 /* derived name */
 {
 };
 
-class Object016bf940 : public FadeState00f6a330 /* derived name */
+class Object016bf940 : public Object016ca198 /* derived name */
 {
 };
 
-class Object016bf990 : public FadeState00f6b940 /* derived name */
+class Object016bf990 : public Object016ca1e8 /* derived name */
 {
 };
 
-class Object016bf9e0 : public FadeState00f6b940 /* derived name */
+class Object016bf9e0 : public Object016ca1e8 /* derived name */
 {
 };
 

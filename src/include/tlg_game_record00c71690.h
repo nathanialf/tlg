@@ -29,12 +29,12 @@ struct List00c71690 /* derived name */
 
 template <class T> int List00c71690<T>::indexOrAppend(const T &value)
 {
-    for (u32 i = 0; i < array.size(); ++i)
+    const u32 size = array.size();
+    for (u32 i = 0; i < size; ++i)
         if (array[i] == value)
             return i;
-    const int index = array.size();
     new (array.append()) T(value);
-    return index;
+    return size;
 }
 
 /* derived name: the place of a name in a list of names, which takes it when

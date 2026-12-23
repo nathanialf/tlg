@@ -250,9 +250,6 @@ int Results013da830::FUN_013da3f0()
     return 1;
 }
 
-/* derived name: a rotation's quaternion from its matrix */
-void FUN_013cee80(Float4A *rotation, const Matrix010c25d0 *matrix);
-
 /* derived name: the rotation that looks along the direction with its up
  * toward `up` (FUN_00f52470's matrix read back as a quaternion, w not
  * negative), or this file's VECTOR_W when the matrix cannot be made. Its
@@ -264,7 +261,7 @@ static inline void lookAlong(Float4A &rotation, const Float4A &up, int axes,
     Matrix010c25d0 matrix;
     if (FUN_00f52470(&matrix, &up, 0.0f, 0.0f, 0.0f, direction.x, direction.y, direction.z, axes)) {
         Float4A q;
-        FUN_013cee80(&q, &matrix);
+        FUN_013cee80(&q.x, &matrix);
         makeWPositive(q);
         rotation = q;
     } else {

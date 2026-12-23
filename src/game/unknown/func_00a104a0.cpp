@@ -672,11 +672,11 @@ static inline void updateConstraints(Object00b46c90 *list)
  * (FUN_01334f20 hands the game's on): the messages to the physics first,
  * each to the handler of its name, then list by list under the list's lock:
  * the requests to add or remove a component, then the components. */
-// NONMATCHING: written whole. Left: registers and spills from the wind's part
-// on (0xa0c20b to 0xa0ce38), the 1 a lock takes made ahead of the release
-// (0xa0b9e4, 0xa0c132), the four ones made again in each block of the floating
-// bodies' loop (0xa0bd05 to 0xa0be19) with the 16 bytes of the frame, and the
-// order of two of a field's addresses (0xa0d6d6).
+// NONMATCHING: written whole. Left, for the compiler study: registers and
+// spills of the wind's part (0xa0c20b to 0xa0ce38), the 1 a lock takes made
+// ahead of the release (0xa0b9e4, 0xa0c132), the ones made again in the bodies'
+// loop (0xa0bd05 to 0xa0be19) with 16 bytes of the frame. No text found: the
+// order of two of a field's addresses (+0x1c ahead of +0x68, 0xa0d6d6).
 void FUN_00a092d0(Object016b1bf0 *physics) /* derived name */
 {
     for (Ref00503fb0<Object016a7620> message; FUN_0134d990(physics->held58.get(), &message);) {

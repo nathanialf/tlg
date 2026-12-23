@@ -52,13 +52,16 @@ struct Matrix010c25d0 { /* derived name */
  * toward a third, as four rows; 0 when the points are too close */
 int FUN_00f52470(Matrix010c25d0 *out, const Float4A *upPoint, float fromX, float fromY, float fromZ,
                  float toX, float toY, float toZ, int axes); /* derived name */
-/* derived name: a rotation's quaternion from its matrix */
-void FUN_013cee80(Vector4Loop *rotation, const Matrix010c25d0 *matrix); /* derived name */
+/* derived name: a rotation's quaternion from its matrix, into its four floats:
+ * the callers hand it two classes, one that holds an array (its slot beside
+ * the matrix's: 0xff3dab, 0x11b0a52) and one that does not (its slot below
+ * the other vectors': 0x13df9d1, 0xf6ae79) */
+void FUN_013cee80(float *rotation, const Matrix010c25d0 *matrix); /* derived name */
 
 inline void Matrix010c25d0::getRotation(Vector4Loop &rotation) const
 {
     Vector4Loop q;
-    FUN_013cee80(&q, this);
+    FUN_013cee80(q.v, this);
     makeWPositive(q);
     rotation = q;
 }

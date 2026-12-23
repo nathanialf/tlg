@@ -2,6 +2,7 @@
 #include "tlg_types.h"
 #include "tlg_libc.h"
 #include "tlg_math.h"
+#include "tlg_game_clamp.h"
 #include "tlg_game_object016d0300.h"
 #include "tlg_game_readlock.h"
 #include "tlg_game_vector.h"
@@ -116,57 +117,49 @@ void Object016d0488::FUN_013a0850(Float4 *out, const Object016d0488 *curve,
     }
 }
 
-/* derived names: the curve's value at a time: the identity (w 1) when it
- * holds none; by frame when it has no keys (the length set from the frame
- * count and the rate); else the first or the last key's value outside the
- * keys' span, or the blend from the key found by a forward search from the
- * last one. */
-// NONMATCHING: 342 bytes against 326 (round 1192S, four compiles): the index select, the search and the call arm are
-// the base's; left: the identity's store stays in its arm (the base loads the constant and joins the values' one
-// `vmovups [r14]`), the two key loads are tail-merged (`add rcx, 2; jmp; movzx [rcx]` against the base's own
-// `movzx eax, [rdi + 2]` in each arm), keys and count swap rcx and rdi, and the frame arm's zero is made late.
+/* derived name: the curve's value at a time, read under its reader count, as
+ * Object016d0338::FUN_01331a00 gives the float's: 0, 0, 0, 1 when it holds
+ * none; a curve with no keys holds a value per step of its fps, the nearest
+ * one given, and its last time is worked out here; one with keys gives the
+ * first or the last key's value outside their span, else the blend from the
+ * key found by a walk from the one the last reading ended at, which the blend
+ * writes to the result itself (0x13a0839; the other values share the one
+ * store at 0x13a07f2) */
 void Object016d0488::FUN_013a0700(Float4 *out, Object016d0488 *curve, float time)
 {
     ReadScope01331c10 scope(&curve->readers);
-    if (curve->values.size() == 0) {
-        *out = Float4(0.0f, 0.0f, 0.0f, 1.0f);
-    } else {
-        const unsigned count = curve->points.size();
-        s64 index;
-        if (count == 0) {
-            const float rate = curve->fps;
-            const unsigned frames = curve->values.size();
-            curve->maxTime = (float)frames / rate;
-            const float frame = rate * time;
-            const float last = (float)(frames - 1);
-            const int nearest = (unsigned)((frame < last ? frame : last) + 0.5f);
-            index = frame >= 0.0f ? nearest : 0;
-        } else {
+    Float4 value(0.0f, 0.0f, 0.0f, 1.0f);
+    if (curve->values.size() != 0) {
+        if (curve->points.size() != 0) {
             const CurveKey016d0300 *keys = curve->points.begin();
-            if (!(time > 0.0f) || count == 1) {
-                index = keys[0].value;
+            if (time <= 0.0f || curve->points.size() == 1) {
+                value = curve->values.at(keys[0].value).unaligned();
             } else if (time >= curve->maxTime) {
-                index = keys[count - 1].value;
+                value = curve->values.at(keys[curve->points.size() - 1].value).unaligned();
             } else {
-                unsigned cursor = curve->cursor;
-                const CurveKey016d0300 *key = &keys[cursor % count];
-                if (!(time >= key->time)) {
-                    cursor = 0;
-                    key = keys;
+                const CurveKey016d0300 *key = &keys[curve->cursor % curve->points.size()];
+                if (time < key->time) {
                     curve->cursor = 0;
+                    key = keys;
                 }
+                const CurveKey016d0300 *end = keys + curve->points.size();
                 const CurveKey016d0300 *next = key + 1;
-                const CurveKey016d0300 *end = keys + count;
                 while (next < end && time > next->time) {
-                    curve->cursor = ++cursor;
+                    ++curve->cursor;
                     ++next;
                 }
                 FUN_013a0850(out, curve, next - 1, next, time);
                 return;
             }
+        } else {
+            curve->maxTime = curve->values.size() / curve->fps;
+            const float position = curve->fps * time;
+            const float last = curve->values.size() - 1;
+            const int index = unsigned(clampTo(position, 0.0f, last) + 0.5f);
+            value = curve->values.at(index).unaligned();
         }
-        *out = curve->values.at(index).unaligned();
     }
+    *out = value;
 }
 
 /* derived names: `from` (held in the vector register) turned toward `to` by
