@@ -424,7 +424,7 @@ void Object016d5760::slot5(const Frame016c1128 &target)
     const float pull = excess * (excess > 0.0f ? 0.2f : 0.1f) / toTarget;
     const Float4 goal(second.x + pull * tx, second.y + pull * ty, second.z + pull * tz, second.w);
     Float4A rest; /* derived name */
-    FUN_013439c0(&rest, &frame60.unknown10, &sets28.at(0).frames.at(unknownc4).unknown10);
+    FUN_013439c0(&rest, &frame60.unknown10.xyzw, &sets28.at(0).frames.at(unknownc4).unknown10.xyzw);
     const AxisValue01353470 axis = axisX(rest); /* derived name */
     Float4 forward;
     setAxis(forward, axis);

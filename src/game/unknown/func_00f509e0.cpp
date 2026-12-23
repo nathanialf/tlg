@@ -653,7 +653,7 @@ void Object013cd320::FUN_013ce660(Rotation *rotation, int index,
         Rotation parentRotation;
         parentRotation.xyzw = reinterpret_cast<const Float4A &>(VECTOR_W);
         FUN_013ce660(&parentRotation, parent, given);
-        FUN_013439c0(&result, &parentRotation, &local);
+        FUN_013439c0(&result, &parentRotation.xyzw, &local);
     } else {
         Float4A root;
         root = reinterpret_cast<const Float4A &>(VECTOR_W);

@@ -944,6 +944,65 @@ void Object016bffb0::slot3(Array05943280<Record00f51f20> *records, const Source0
     records->push(record);
 }
 
+/* derived name: a vector's length by x, y and z */
+static inline float lengthOf(const Float4A &v) /* derived name */
+{
+    return sqrtf(v.x * v.x + v.y * v.y + v.z * v.z);
+}
+
+/* derived names: the lengths of a limb of two bones and how far its root's joint is from the
+ * point: x the upper bone's (the target's entry `middle`, its pose at +0x70), y the lower one's, z
+ * the distance, held half a millimetre under the sum of the two. FUN_00f51a70 and FUN_01213150
+ * are its copies in two other files, functions of their own; this one's one call is taken in line
+ * at the link (0xfbcc70 to 0xfbcee4): the target is still in memory in the unit, handed over by
+ * its address, for its copy into the record leaves the constructor's zeros behind it alone
+ * (0xfbca77, 0xfbca7f; without the call the two are one 32-byte zero, as in FUN_00fa5620) */
+inline Float4A limbLengths(Object016d3ef8 *fade, const Float4A &point, int end, int root,
+                           int middle) /* derived name */
+{
+    const FadeTarget013d2490 *target = fade->owner->target;
+    const Float4A lowerBone(target->entries[end].unknown70.unknown0);
+    const Float4A upperBone(target->entries[middle].unknown70.unknown0);
+    const Float4A &origin = joint(fade, root).unknown50.unknown0;
+    const float upperLength = lengthOf(upperBone);
+    const float lowerLength = lengthOf(lowerBone);
+    float reached = distance(point, origin);
+    const float sum = lowerLength + upperLength;
+    if (sum - reached < 0.0005f)
+        reached = sum - 0.0005f;
+    return Float4A(upperLength, lowerLength, reached, 0.0f);
+}
+
+/* derived names: bends the limb root, middle, end so that its end reaches its target entry's
+ * point (+0x10), giving the fade's entries of the root and the middle the turns found and the
+ * end its target entry's rotation (+0x20), each entry's flag 1 and the fade's word at +0x6c set
+ * after it. FUN_012140b0 (func_01212640.cpp) is the same over its own unit's solver */
+void FUN_00fbc9b0(Object016d3ef8 *fade, int end, int root, int middle) /* derived name */
+{
+    const Vector4 target(fade->owner->target->entries[end].unknown10.unknown0);
+    Reach013df660 reach;
+    reach.target = target.floats();
+    reach.root = joint(fade, root).unknown50;
+    reach.end = joint(fade, end).unknown50;
+    reach.lengths = limbLengths(fade, target.floats(), end, root, middle);
+    Turns013df660 turns;
+    turns.root = VECTOR_W.floats();
+    turns.middle = VECTOR_W.floats();
+    if (FUN_013df660(&turns, &reach)) {
+        fade->entries.at(root).unknown0.unknown10.xyzw = turns.root;
+        fade->entries.at(root).unknown40 |= 1;
+        fade->unknown6c = 1;
+        fade->entries.at(middle).unknown0.unknown10.xyzw = turns.middle;
+        fade->entries.at(middle).unknown40 |= 1;
+        fade->unknown6c = 1;
+    }
+    Float4A rotation;
+    rotation = fade->owner->target->entries[end].unknown10.unknown10.xyzw;
+    fade->entries.at(end).unknown0.unknown10.xyzw = rotation;
+    fade->entries.at(end).unknown40 |= 1;
+    fade->unknown6c = 1;
+}
+
 /* derived name: the same text as FUN_00f54500 (func_00f509e0.cpp) over this
  * file's constants: a vector turned toward this file's VECTOR_X or away from
  * it by the curve of its angle from that axis. */

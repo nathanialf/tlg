@@ -12,9 +12,9 @@
  * Reassociate ranks a value still in memory at that function's unit stage,
  * and yet holds its lanes apart (three floats and an integer, 0x7a023e to
  * 0x7a0256), as the link leaves them. */
-Vector4Loop rotationOf(const Object016b85e0 *node) /* derived name */
+Float4A rotationOf(const Object016b85e0 *node) /* derived name */
 {
-    Vector4Loop result;
+    Float4A result;
     for (int i = 0; i < 4; ++i)
         result[i] = node->unknown140[i];
     return result;

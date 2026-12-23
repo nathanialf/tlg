@@ -1,7 +1,6 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_object016ad2f0.h"
 #include "tlg_game_rotation.h"
-#include "tlg_game_rotationlanes.h"
 
 /* derived name: the constructor (tlg_game_object016ad2f0.h): its base
  * Object00774560 is built from the name passed on (FUN_00774370), the Name,
@@ -53,7 +52,7 @@ void Object016ad2f0::slot7(Pose0077bac0 *pose)
     const Float4Data &at = transforms[joint].transform.position;
     const Float4A jointPoint(at.x, at.y, at.z, at.w);
     rotateBy(unknownb0, by);
-    const Vector4Loop left = FUN_0136b280();
+    const Float4A left = FUN_0136b280();
     const Float4A rotation = product(product(facing, left), unknownb0);
     const Float4A &own = pose->rotationd0;
     const Float4A result = product(Float4A(-own.x, -own.y, -own.z, own.w), rotation);

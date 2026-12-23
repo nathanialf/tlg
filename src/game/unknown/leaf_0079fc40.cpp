@@ -3,7 +3,6 @@
 #include "tlg_game_nodeplace.h"
 #include "tlg_game_object016adb88.h"
 #include "tlg_game_rotation.h"
-#include "tlg_game_rotationlanes.h"
 
 /* derived name: the constructor (tlg_game_object016adb88.h): its base
  * Object00774560 is built from the name passed on (FUN_00774370), the Name
@@ -38,9 +37,9 @@ inline Float4A Object016adb88::putOnNode(Pose0077bac0 *pose)
 {
     const Float4A &own = pose->rotationd0;
     const Object016b85e0 *node = held100.get();
-    const Vector4Loop nodeRotation = rotationOf(node);
+    const Float4A nodeRotation = rotationOf(node);
     const Vector4Loop place = positionOf(node);
-    const Vector4Loop left = FUN_0136b280();
+    const Float4A left = FUN_0136b280();
     const Float4A rotation = product(product(nodeRotation, left), unknownb0);
     const Float4A result = product(Float4A(-own.x, -own.y, -own.z, own.w), rotation);
     const float fraction = unknown84;

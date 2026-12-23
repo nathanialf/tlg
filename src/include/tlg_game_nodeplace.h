@@ -7,7 +7,7 @@
 #include "tlg_game_object016b85e0.h"
 #include "tlg_game_vector00fdab40.h"
 
-Vector4Loop rotationOf(const Object016b85e0 *node); /* derived name: +0x140 */
+Float4A rotationOf(const Object016b85e0 *node);     /* derived name: +0x140 */
 Vector4Loop positionOf(const Object016b85e0 *node); /* derived name: +0x120 */
 
 #endif

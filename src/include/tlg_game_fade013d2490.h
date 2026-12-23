@@ -44,8 +44,7 @@ struct FadeEntry013d2490 { /* derived name */
 };
 
 /* derived names: an entry of the target's array, 0xa0 bytes, whose int at
- * +0x90 the update clears; a vector at +0x20 (FUN_00f6c0c0 copies the 12th
- * entry's, FUN_00f6c190 the 16th's, `vmovaps`) */
+ * +0x90 the update clears */
 struct FadeTargetEntry013d2490 { /* derived name */
     u8 unknown0[0x4];
     /* +0x4: bit 0 set, the fade's update moves the entry by the whole of it
@@ -54,10 +53,12 @@ struct FadeTargetEntry013d2490 { /* derived name */
     u8 unknown5[0x3];
     float length; /* +0x8: the length of its pose's position (the rigs' constructors) */
     int parent;   /* +0xc: the target's index of its bone's parent, the count for a root */
-    /* +0x10 to +0x4f: the four vectors at +0x50 to +0x8f as they stood before the rig's update
-     * wrote them again (FUN_01212a70: four aligned 16-byte copies per entry) */
-    Vec4 unknown10;
-    Vec4 unknown20; /* +0x20: FUN_00f6c0c0 copies the 12th entry's, FUN_00f6c190 the 16th's */
+    /* +0x10 to +0x4f: the two frames at +0x50 and +0x70 as they stood before the rig's update
+     * wrote them again (FUN_01212a70: four aligned 16-byte copies per entry). FUN_00fbc9b0 takes
+     * the first one's position as the point a limb reaches for (0xfbca16) and gives its rotation
+     * to the fade's own entry (0xfbcf67 to 0xfbcf81); FUN_00f6c0c0 copies the 12th entry's
+     * rotation, FUN_00f6c190 the 16th's */
+    Frame016c1128 unknown10;
     Frame016c1128 unknown30;
     /* +0x50: the pose's frame, its position written by FUN_013ce2d0 and its rotation by FUN_013ce660
      * (FUN_013d1440); copied whole into a local by FUN_013d0470 (0x13d1212..0x13d1226: two whole

@@ -12,8 +12,8 @@
  * 0x10f2570, 0x11c9730, 0x11e5140, 0x124b620, 0x128e1e0, 0x12a78e0,
  * 0x12cf0d0, 0x12e0750), each called only from its own unit.
  * NOINLINE (D106), as its copies FUN_00fdac40 and FUN_010f2570: the base calls it at all
- * five sites (0xf9956c, 0xf99591, 0xf995ba, 0xfa64e2, 0xfbcee9), with a constant speed at
- * 0xfa64e2, and none of the three callers holds a copy of the body (none reads
+ * four sites (0xf9956c, 0xf99591, 0xf995ba, 0xfa64e2), with a constant speed at
+ * 0xfa64e2, and neither of the two callers holds a copy of the body (neither reads
  * D_15251c0); without the mark this build takes it in line in FUN_00fa5620. */
 extern const float D_15251c0[11]; /* derived: the rates by speed */
 

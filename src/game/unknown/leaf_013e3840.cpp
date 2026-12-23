@@ -1,7 +1,8 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_pair013e3840.h"
-#include "tlg_types.h"
 #include "tlg_game_rotationproduct.h"
+#include "tlg_math.h"
+#include "tlg_types.h"
 
 /* derived names: slot 2 of the vtable at 0x16d45d8 (its pointer at
  * 0x16d45f8; stored by FUN_00fbb0f0), over slot 2 of the vtable before it
@@ -15,21 +16,9 @@
  * 0x13e3930, 0x13e3a20 and 0x13e3b10 (slot 2 of the vtables at 0x16d4528,
  * 0x16d4478 and 0x16d43c8) read the second, third and fourth pairs. Class
  * and method unknown. */
-struct alignas(16) Rotation013e3840 { /* derived name */
-
-    Rotation013e3840() {}
-
-    Rotation013e3840(float x_, float y_, float z_, float w_) : x(x_), y(y_), z(z_), w(w_) {}
-
-    float x;
-    float y;
-    float z;
-    float w;
-};
-
 struct Entry013e3840 { /* derived name */
     u8 unknown0[0x20];
-    Rotation013e3840 unknown20; /* +0x20 */
+    Float4A unknown20; /* +0x20 */
     u8 unknown30[0x70];
 };
 
@@ -57,12 +46,13 @@ void FUN_013e3840(Object013e3840 *self) /* derived name */
 {
     FUN_013dfda0(self);
     const Entry013e3840 *entries = self->unknown10->unknown40->unknown0;
-    const Rotation013e3840 &target = entries[D_5acef60[0].unknown8].unknown20;
-    const Rotation013e3840 &first = entries[D_5acef60[0].unknown4].unknown20;
-    Rotation013e3840 second = target;
-    Rotation013e3840 product;
+    const Float4A &target = entries[D_5acef60[0].unknown8].unknown20;
+    const Float4A &first = entries[D_5acef60[0].unknown4].unknown20;
+    Float4A second;
+    second = target;
+    Float4A product;
     const float w = first.w;
-    Rotation013e3840 inverse(-first.x, -first.y, -first.z, w);
+    Float4A inverse(-first.x, -first.y, -first.z, w);
     FUN_013439c0(&product, &inverse, &second);
 }
 
@@ -72,12 +62,13 @@ void FUN_013e3930(Object013e3840 *self) /* derived name */
 {
     FUN_013dfda0(self);
     const Entry013e3840 *entries = self->unknown10->unknown40->unknown0;
-    const Rotation013e3840 &target = entries[D_5acef60[1].unknown8].unknown20;
-    const Rotation013e3840 &first = entries[D_5acef60[1].unknown4].unknown20;
-    Rotation013e3840 second = target;
-    Rotation013e3840 product;
+    const Float4A &target = entries[D_5acef60[1].unknown8].unknown20;
+    const Float4A &first = entries[D_5acef60[1].unknown4].unknown20;
+    Float4A second;
+    second = target;
+    Float4A product;
     const float w = first.w;
-    Rotation013e3840 inverse(-first.x, -first.y, -first.z, w);
+    Float4A inverse(-first.x, -first.y, -first.z, w);
     FUN_013439c0(&product, &inverse, &second);
 }
 
@@ -87,12 +78,13 @@ void FUN_013e3a20(Object013e3840 *self) /* derived name */
 {
     FUN_013dfda0(self);
     const Entry013e3840 *entries = self->unknown10->unknown40->unknown0;
-    const Rotation013e3840 &target = entries[D_5acef60[2].unknown8].unknown20;
-    const Rotation013e3840 &first = entries[D_5acef60[2].unknown4].unknown20;
-    Rotation013e3840 second = target;
-    Rotation013e3840 product;
+    const Float4A &target = entries[D_5acef60[2].unknown8].unknown20;
+    const Float4A &first = entries[D_5acef60[2].unknown4].unknown20;
+    Float4A second;
+    second = target;
+    Float4A product;
     const float w = first.w;
-    Rotation013e3840 inverse(-first.x, -first.y, -first.z, w);
+    Float4A inverse(-first.x, -first.y, -first.z, w);
     FUN_013439c0(&product, &inverse, &second);
 }
 
@@ -102,11 +94,12 @@ void FUN_013e3b10(Object013e3840 *self) /* derived name */
 {
     FUN_013dfda0(self);
     const Entry013e3840 *entries = self->unknown10->unknown40->unknown0;
-    const Rotation013e3840 &target = entries[D_5acef60[3].unknown8].unknown20;
-    const Rotation013e3840 &first = entries[D_5acef60[3].unknown4].unknown20;
-    Rotation013e3840 second = target;
-    Rotation013e3840 product;
+    const Float4A &target = entries[D_5acef60[3].unknown8].unknown20;
+    const Float4A &first = entries[D_5acef60[3].unknown4].unknown20;
+    Float4A second;
+    second = target;
+    Float4A product;
     const float w = first.w;
-    Rotation013e3840 inverse(-first.x, -first.y, -first.z, w);
+    Float4A inverse(-first.x, -first.y, -first.z, w);
     FUN_013439c0(&product, &inverse, &second);
 }

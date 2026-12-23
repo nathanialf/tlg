@@ -7,12 +7,12 @@
 #include "tlg_game_object016b85e0.h"
 #include "tlg_game_rdnode.h"
 #include "tlg_game_rigidbodyext.h"
+#include "tlg_game_rotationproduct.h"
 
 extern const Type00503fb0 *D_5814678; /* derived name: the type registered "CharacterSensorExt" */
 extern const Type00503fb0 *D_5946a58; /* derived name: the type registered "RigidBodyExt" */
 
 void FUN_00c14490(Object016b7e70 *object, unsigned index); /* derived name; not traced */
-void FUN_013439c0(Float4A *out, const Float4A *first, const Float4A *second); /* derived name */
 
 /* derived name: a joint's placement, brought up to date when it is marked
  * stale (0x7ab108 and 0x7ab200; Object016add18's slot 6 at 0x7a9751) */

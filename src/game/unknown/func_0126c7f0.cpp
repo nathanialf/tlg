@@ -336,8 +336,8 @@ void FUN_0125bc00(Object01260be0 *self, Object016d5140 *fade, void *, int joint)
     const Frame016c1128 pose(posedEntry(fade, entries.indices[joint]).unknown50);
     const Float4 toward =
         turnedInPlace(reference.rotation, self->joints->joints[joint].position.unaligned());
-    Vector4Loop rotation;
-    _mm_store_ps(rotation.v, VECTOR_W.v);
+    Float4A rotation;
+    _mm_store_ps(&rotation.x, VECTOR_W.v);
     const float lengthSquared = toward.x * toward.x + toward.y * toward.y + toward.z * toward.z;
     const float scale =
         lengthSquared - VECTOR_EPSILON_SQ_VALUE > 0.0f ? 1.0f / sqrtf(lengthSquared) : 0.0f;
@@ -452,8 +452,8 @@ void FUN_01260be0(Object01260be0 *self, Object016d5140 *fade, void *, int joint)
     entries.indices[1] = 16;
     const Float4 reference(self->reference->rotation);
     posedEntry(fade, entries.indices[joint]);
-    Vector4Loop rotation;
-    _mm_store_ps(rotation.v, VECTOR_W.v);
+    Float4A rotation;
+    _mm_store_ps(&rotation.x, VECTOR_W.v);
     const Float4 front = frontAxis(root.rotation);
     const AxisValue01353470 up = axisY(root.rotation);
     const Float4A down(-up.x, -up.y, -up.z, up.w);

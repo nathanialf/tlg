@@ -417,7 +417,7 @@ int FUN_01475a20(LimbRotations012140b0 *rotations, const Limb012140b0 *limb);
 void FUN_012140b0(Object016d68e8 *fade, int end, int root, int middle) /* derived name */
 {
     const Vector4 point =
-        reinterpret_cast<const Vector4 &>(fade->owner->target->entries[end].unknown10);
+        reinterpret_cast<const Vector4 &>(fade->owner->target->entries[end].unknown10.unknown0);
     Limb012140b0 limb;
     limb.point = point;
     const FadeTargetEntry013d2490 &rootEntry = joint(fade, root);
@@ -438,8 +438,8 @@ void FUN_012140b0(Object016d68e8 *fade, int end, int root, int middle) /* derive
         fade->entries.at(middle).unknown40 |= 1;
         fade->unknown6c = 1;
     }
-    const Rotation01225c30 rotation =
-        reinterpret_cast<const Rotation01225c30 &>(fade->owner->target->entries[end].unknown20);
+    const Rotation01225c30 rotation = reinterpret_cast<const Rotation01225c30 &>(
+        fade->owner->target->entries[end].unknown10.unknown10);
     reinterpret_cast<Rotation01225c30 &>(fade->entries.at(end).unknown0.unknown10) = rotation;
     fade->entries.at(end).unknown40 |= 1;
     fade->unknown6c = 1;

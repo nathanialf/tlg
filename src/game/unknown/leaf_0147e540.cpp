@@ -39,13 +39,13 @@ void Object016d7078::slot2()
 {
     Object016d6b08::slot2();
     const FadeTargetEntry013d2490 *entries = owner->target->entries;
-    const Vec4 &to = entries[D_5ad7938].unknown20;
-    const Vec4 &from = entries[D_5ad7934].unknown20;
+    const Float4A &to = entries[D_5ad7938].unknown10.unknown10.xyzw;
+    const Float4A &from = entries[D_5ad7934].unknown10.unknown10.xyzw;
     Float4A rotation;
-    _mm_store_ps(&rotation.x, to);
+    rotation = to;
     Float4A turn;
-    const float w = lane(from, 3);
-    const Float4A inverse(-lane(from, 0), -lane(from, 1), -lane(from, 2), w);
+    const float w = from.w;
+    const Float4A inverse(-from.x, -from.y, -from.z, w);
     FUN_013439c0(&turn, &inverse, &rotation);
 }
 
@@ -63,13 +63,13 @@ void Object016d6fc8::slot2()
 {
     Object016d6b08::slot2();
     const FadeTargetEntry013d2490 *entries = owner->target->entries;
-    const Vec4 &to = entries[D_5ad794c].unknown20;
-    const Vec4 &from = entries[D_5ad7948].unknown20;
+    const Float4A &to = entries[D_5ad794c].unknown10.unknown10.xyzw;
+    const Float4A &from = entries[D_5ad7948].unknown10.unknown10.xyzw;
     Float4A rotation;
-    _mm_store_ps(&rotation.x, to);
+    rotation = to;
     Float4A turn;
-    const float w = lane(from, 3);
-    const Float4A inverse(-lane(from, 0), -lane(from, 1), -lane(from, 2), w);
+    const float w = from.w;
+    const Float4A inverse(-from.x, -from.y, -from.z, w);
     FUN_013439c0(&turn, &inverse, &rotation);
 }
 
@@ -87,13 +87,13 @@ void Object016d6f18::slot2()
 {
     Object016d6b08::slot2();
     const FadeTargetEntry013d2490 *entries = owner->target->entries;
-    const Vec4 &to = entries[D_5ad7960].unknown20;
-    const Vec4 &from = entries[D_5ad795c].unknown20;
+    const Float4A &to = entries[D_5ad7960].unknown10.unknown10.xyzw;
+    const Float4A &from = entries[D_5ad795c].unknown10.unknown10.xyzw;
     Float4A rotation;
-    _mm_store_ps(&rotation.x, to);
+    rotation = to;
     Float4A turn;
-    const float w = lane(from, 3);
-    const Float4A inverse(-lane(from, 0), -lane(from, 1), -lane(from, 2), w);
+    const float w = from.w;
+    const Float4A inverse(-from.x, -from.y, -from.z, w);
     FUN_013439c0(&turn, &inverse, &rotation);
 }
 
@@ -111,12 +111,12 @@ void Object016d6e68::slot2()
 {
     Object016d6b08::slot2();
     const FadeTargetEntry013d2490 *entries = owner->target->entries;
-    const Vec4 &to = entries[D_5ad7974].unknown20;
-    const Vec4 &from = entries[D_5ad7970].unknown20;
+    const Float4A &to = entries[D_5ad7974].unknown10.unknown10.xyzw;
+    const Float4A &from = entries[D_5ad7970].unknown10.unknown10.xyzw;
     Float4A rotation;
-    _mm_store_ps(&rotation.x, to);
+    rotation = to;
     Float4A turn;
-    const float w = lane(from, 3);
-    const Float4A inverse(-lane(from, 0), -lane(from, 1), -lane(from, 2), w);
+    const float w = from.w;
+    const Float4A inverse(-from.x, -from.y, -from.z, w);
     FUN_013439c0(&turn, &inverse, &rotation);
 }

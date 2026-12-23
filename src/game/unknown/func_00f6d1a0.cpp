@@ -392,14 +392,14 @@ void FUN_00f6b4a0(Object016bf8a0 *self) /* derived name */
         return;
     const Float4A &joint27 = joint(self, 27).unknown50.unknown10.xyzw;
     const Vector4 from(joint27.x, joint27.y, joint27.z, joint27.w);
-    const Vec4 &to = self->owner->target->entries[27].unknown20;
+    const Float4A &to = self->owner->target->entries[27].unknown10.unknown10.xyzw;
     const float t = self->time;
     float weight;
     if (t < 0.5f)
         weight = fade013e7030::easeInSine(t * 2.0f) * 0.5f;
     else
         weight = fade013e7030::easeOutSine((t - 0.5f) * 2.0f) * 0.5f + 0.5f;
-    const Vec4 rotation = slerp(from.v, to, weight);
+    const Vec4 rotation = slerp(from.v, to.vector(), weight);
     _mm_store_ps(&self->entries.at(27).unknown0.unknown10.xyzw.x, rotation);
     self->entries.at(27).unknown40 |= 1;
     self->unknown6c = 1;

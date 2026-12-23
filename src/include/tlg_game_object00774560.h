@@ -619,7 +619,7 @@ class Object00774560 : public Object016b9108 /* derived name */
     /* FUN_0136b280: the rotation at +0xc0 turned toward VECTOR_W by the
      * fraction at +0x84, through the hidden pointer (func_00762e20.cpp;
      * nineteen callers from FUN_00761f10 to FUN_007a01e0) */
-    Vector4Loop FUN_0136b280() const; /* derived name */
+    Float4A FUN_0136b280() const; /* derived name */
 
     /* FUN_00774c00, called by three derived classes' slots (0x779e30,
      * 0x78ef00, 0x791820): while the pose's group holds a member of the name

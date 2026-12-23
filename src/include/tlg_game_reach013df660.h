@@ -1,7 +1,7 @@
 /* src/include/tlg_game_reach013df660.h: what the solver of a limb of two
  * bones is told (game region; docs/TARGETS.md), as FUN_013df660 reads it and
- * its four callers fill it (0xfa5de8, 0xfb06c4, 0xfb46b7, 0xfbceee). Every
- * name here is derived. */
+ * its four callers fill it (0xfa5de8, 0xfb06c4, 0xfb46b7, 0xfbceee), and its
+ * copy FUN_0147b470 (func_01249ca0.cpp). Every name here is derived. */
 #ifndef TLG_GAME_REACH013DF660_H
 #define TLG_GAME_REACH013DF660_H
 
@@ -20,13 +20,15 @@
  * to 0xfa5b8f, 0xfbca23 to 0xfbca6f. */
 struct Reach013df660 { /* derived name */
 
-    /* each frame from no position and VECTOR_W, the constant copied whole for each: it is read twice
-     * (0xfa5aba and 0xfa5b45 in FUN_00fa5620, 0xfbc9f8 and 0xfbca00 in FUN_00fbc9b0, 0xfb441a and
-     * 0xfb448a in FUN_00fb3fb0). The axis from a plain copy of VECTOR_Z: both halves read before a
+    /* each frame from the zero vector and VECTOR_W, both copied whole for each: the constant is read
+     * twice (0xfa5aba and 0xfa5b45 in FUN_00fa5620, 0xfbc9f8 and 0xfbca00 in FUN_00fbc9b0, 0xfb441a
+     * and 0xfb448a in FUN_00fb3fb0), and the zero is stored at the frame's own address, which the
+     * frame's assignment uses again (FUN_00fbc9b0: 0xfbcb61 before 0xfbcb68, as root's 0xfbcb42
+     * before 0xfbcb49). The axis from a plain copy of VECTOR_Z: both halves read before a
      * lane is stored (0xfa5adc and 0xfa5b35 before 0xfa5b5f; 0xfbca08 and 0xfbca1c before 0xfbca4b) */
     Reach013df660()
-        : target(0.0f, 0.0f, 0.0f, 0.0f), root(Float4A(0.0f, 0.0f, 0.0f, 0.0f), VECTOR_W.floats()),
-          end(Float4A(0.0f, 0.0f, 0.0f, 0.0f), VECTOR_W.floats()), lengths(0.0f, 0.0f, 0.0f, 0.0f),
+        : target(0.0f, 0.0f, 0.0f, 0.0f), root(Vector4().floats(), VECTOR_W.floats()),
+          end(Vector4().floats(), VECTOR_W.floats()), lengths(0.0f, 0.0f, 0.0f, 0.0f),
           unknown60(0.0f, 0.0f, 0.0f, 0.0f), axis(Float4(VECTOR_Z)), skeleton(0)
     {
     }

@@ -23,7 +23,7 @@ void Object016aa5d8::slot22(void *argument, Float4A *position, Float4A *rotation
             position->x + member260.frame20.unknown0.x, position->y + member260.frame20.unknown0.y,
             position->z + member260.frame20.unknown0.z, member260.frame20.unknown0.w);
         Float4A product;
-        FUN_013439c0(&product, &member260.frame20.unknown10, rotation);
+        FUN_013439c0(&product, &member260.frame20.unknown10.xyzw, rotation);
         *rotation = product;
     }
 }

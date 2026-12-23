@@ -122,8 +122,8 @@ void FUN_00762d20(Object00762d20 *self, const Step00762d20 *step) /* derived nam
 // slerp<Vector4Loop> costs 575 against 568 in its unit): the unit stage then stores the copy of
 // VECTOR_W into `to`'s slot as the two words, and the link's SROA builds the vector from them. Here
 // the unit stage inlines it (an alloca operand's SROA saving); which operand keeps the cost over.
-Vector4Loop Object00774560::FUN_0136b280() const
+Float4A Object00774560::FUN_0136b280() const
 {
-    return slerp(Vector4Loop(unknownc0.x, unknownc0.y, unknownc0.z, unknownc0.w), Float4A(VECTOR_W),
+    return slerp(Float4A(unknownc0.x, unknownc0.y, unknownc0.z, unknownc0.w), Float4A(VECTOR_W),
                  unknown84);
 }

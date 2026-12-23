@@ -52,7 +52,7 @@ void FUN_00f6b8e0(Object016bf940 *self) /* derived name */
 void FUN_00f6c0c0(Object016bf990 *self) /* derived name */
 {
     if (self->model->source->unknown1()) {
-        Vec4 target = self->owner->target->entries[11].unknown20;
+        Vec4 target = self->owner->target->entries[11].unknown10.unknown10.xyzw.vector();
         if (self->model->source->unknown520 > 0.0f) {
             if (self->state == 3 || self->state == 0)
                 self->state = 1;
@@ -66,7 +66,7 @@ void FUN_00f6c0c0(Object016bf990 *self) /* derived name */
 void FUN_00f6c190(Object016bf9e0 *self) /* derived name */
 {
     if (self->model->source->unknown1()) {
-        Vec4 target = self->owner->target->entries[15].unknown20;
+        Vec4 target = self->owner->target->entries[15].unknown10.unknown10.xyzw.vector();
         if (self->model->source->unknown558 > 0.0f) {
             if (self->state == 3 || self->state == 0)
                 self->state = 1;

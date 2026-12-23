@@ -100,7 +100,7 @@ int FUN_00d44120(Member05938c40_38 *record, Object016b9108 **found, const Name &
  * header's vector constants would give this file a static initialiser, and
  * with it the creator FUN_007d9220 moves, 449 bytes for 452) */
 struct Object0020d4b0 { /* derived name */
-    Float4Data rotation;
+    Float4A rotation;
 };
 
 void FUN_00208b90(Object0020d4b0 *self, float ax, float ay, float az, float bx, float by,
@@ -211,10 +211,9 @@ void Object016ae020::update(float time)
                 redhot->position.z = z;
                 Object0020d4b0 arc;
                 FUN_00208b90(&arc, 0.0f, 1.0f, 0.0f, nx, ny, nz);
-                Quaternion turn;
-                FUN_0134b900(&turn, redhot->anchor->angle);
+                const Float4A turn = rotationY(redhot->anchor->angle);
                 Float4A rotation;
-                FUN_013439c0(&rotation, &arc, &turn);
+                FUN_013439c0(&rotation, &arc.rotation, &turn);
                 Float4A angles;
                 FUN_0134ab60(&angles, &rotation);
                 redhot->rotation = Float3Data{angles.x, angles.y, angles.z};
