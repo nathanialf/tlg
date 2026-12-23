@@ -34,3 +34,5 @@ _ZN21CommandBuffer01496a8027setViewportTransformControlEj
 _ZN21CommandBuffer01496a8010setScissorEjjjj
 # The object files' look-up by exact type, inlined at eleven sites (0xc6c452, 0xc6c59c, 0xc6c6e9, 0xc6ef4e, 0xc6f16f, 0xc6fece, 0xc75f7e, 0xc7622b, 0xc782c9, 0xc78532, 0xc79036):
 _Z12findObjectOfRK4NamePK12Type00503fb0RPv
+# A curve's two tangents at a key, inlined in FUN_013304f0 (0x13306a5 to 0x1330ca8); the class and the name are inferred:
+_ZN13Curve00517a508tangentsEPK11Key013304f0iiffR6Float4S4_

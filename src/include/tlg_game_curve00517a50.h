@@ -3,6 +3,7 @@
 #ifndef TLG_GAME_CURVE00517A50_H
 #define TLG_GAME_CURVE00517A50_H
 
+#include "tlg_game_path01405660.h"
 #include "tlg_libc.h"
 #include "tlg_math.h"
 #include "tlg_types.h"
@@ -29,6 +30,39 @@ template <typename T> static inline T operator*(const T &a, float scale)
     return T(a.x * scale, a.y * scale, a.z * scale, a.w);
 }
 
+/* derived name: what makes a vector of this squared length a unit one, 0 when it is within 1e-5 */
+static inline float unitScale(float lengthSquared)
+{
+    return lengthSquared - 1e-5f * 1e-5f > 0.0f ? 1.0f / sqrtf(lengthSquared) : 0.0f;
+}
+
+/* derived name: the squared length of the first three lanes */
+template <typename T> static inline float lengthSquared(const T &v)
+{
+    return v.x * v.x + v.y * v.y + v.z * v.z;
+}
+
+/* derived name: the direction half way between two, as long as `length`, w the direction's (0x13307c3 to
+ * 0x13308ce at the stretch's first key, 0x13308db to 0x1330a09 at its second) */
+static inline Float4A tangentBetween(const Float4A &neighbour, const Float4A &direction,
+                                     float length)
+{
+    const Float4A sum = direction + neighbour * unitScale(lengthSquared(neighbour));
+    return sum * length * unitScale(lengthSquared(sum));
+}
+
+/* derived name: a tangent made no longer than the limit (0x1330bab, 0x1330c15) */
+static inline void limitLength(Float4 &tangent, float limit)
+{
+    const float squared = lengthSquared(tangent);
+    if (squared > limit * limit) {
+        const float scale = 1.0f / sqrtf(squared);
+        tangent.x = tangent.x * limit * scale;
+        tangent.y = tangent.y * limit * scale;
+        tangent.z = tangent.z * limit * scale;
+    }
+}
+
 /* derived names: the point at `t` of the cubic Bezier curve from `from` to `to` whose inner control
  * points are a third of each end's tangent away (the first tangent added at `from`, the second taken
  * off at `to`), and the curve's derivative there; each sum's w is `from`'s (0x517a60, 0x517bac).
@@ -47,13 +81,13 @@ struct Curve00517a50 { /* derived name */
     // 7/104; the weights written inside the sums: 466, 1/104; the point by lanes, as cubicPoint() of leaf_00517c40.cpp: 436,
     // 2/104, and the callers' unit takes it in line, where the base calls it.
     static void FUN_00517a50(Float4 *point, Float4 *tangent, const Float4A &from, const Float4A &to,
-                             const Float4A &fromTangent, const Float4A &toTangent,
+                             const Float4 &fromTangent, const Float4 &toTangent,
                              float t) /* derived name */
     {
         const float t2 = t * t;
         const float t3 = t2 * t;
-        const Float4A first = from + fromTangent * 0.3333f;
-        const Float4A second = to - toTangent * 0.3333f;
+        const Float4A first = from + Float4A(fromTangent) * 0.3333f;
+        const Float4A second = to - Float4A(toTangent) * 0.3333f;
 
         const float b0 = -t3 + 3.0f * t2 - 3.0f * t + 1.0f;
         const float b1 = 3.0f * t3 - 6.0f * t2 + 3.0f * t;
@@ -66,12 +100,66 @@ struct Curve00517a50 { /* derived name */
         const float d3 = 3.0f * t2;
         *tangent = from * d0 + first * d1 + second * d2 + to * d3;
     }
-};
 
-/* derived name: what makes a vector of this squared length a unit one, 0 when it is within 1e-5 */
-static inline float unitScale(float lengthSquared)
-{
-    return lengthSquared - 1e-5f * 1e-5f > 0.0f ? 1.0f / sqrtf(lengthSquared) : 0.0f;
-}
+    /* derived name: the curve's tangents at the two keys of stretch `i`; each halves the angle between the
+     * stretches that meet at its key, at an end of the path it mirrors the other one's; scaled, and no
+     * longer than the limit where there is one, but at an end of the path. INFERRED: the base has no such
+     * function at an address, one caller takes it in line. Shown by the base in FUN_013304f0: the path's
+     * keys, count, limit and scale are read again together (0x13306a5 to 0x13306b3) and the last index is
+     * made anew (0x13306d0); both arms at the ends read `to` and `from` again behind a store to a tangent
+     * (0x1330a27 to 0x1330a75, 0x1330a90 to 0x1330af8: equal terms not joined), as through a reference that
+     * may alias the keys; the tangents move whole as one 32-bit vector (0x1330717, 0x1330ca8), which this
+     * compiler does for a four-byte aligned Float4 and not for Float4A. */
+    static void tangents(const Key013304f0 *keys, int lastKey, int i, float tangentScale,
+                         float limit, Float4 &fromTangent, Float4 &toTangent) /* derived name */
+    {
+        const Float4A &from = keys[i].position;
+        const Float4A &to = keys[i + 1].position;
+        const Float4A along = to - from;
+        fromTangent = toTangent = along;
+        Float4A direction = along;
+        float length = 0.0f;
+        if (i > 0 || i + 1 < lastKey) {
+            const float squared = lengthSquared(along);
+            length = sqrtf(squared);
+            const float scale = squared - 1e-5f * 1e-5f > 0.0f ? 1.0f / length : 0.0f;
+            direction = along * scale;
+        }
+        if (i > 0)
+            fromTangent = tangentBetween(from - keys[i - 1].position, direction, length);
+        if (i + 1 < lastKey) {
+            toTangent = tangentBetween(keys[i + 2].position - to, direction, length);
+            if (i <= 0) {
+                fromTangent = to - Float4A(toTangent);
+                fromTangent = Float4A(fromTangent) - from + (to - from);
+            }
+        } else if (i > 0) {
+            toTangent = from + Float4A(fromTangent);
+            toTangent.x = to.x - toTangent.x;
+            toTangent.y = to.y - toTangent.y;
+            toTangent.z = to.z - toTangent.z;
+            toTangent.x = toTangent.x - from.x + to.x;
+            toTangent.y = toTangent.y - from.y + to.y;
+            toTangent.z = toTangent.z - from.z + to.z;
+        }
+
+        const Float4 wholeFrom = fromTangent;
+        const Float4 wholeTo = toTangent;
+        fromTangent.x *= tangentScale;
+        fromTangent.y *= tangentScale;
+        fromTangent.z *= tangentScale;
+        toTangent.x *= tangentScale;
+        toTangent.y *= tangentScale;
+        toTangent.z *= tangentScale;
+        if (limit > 0.0f) {
+            limitLength(fromTangent, limit);
+            limitLength(toTangent, limit);
+        }
+        if (i <= 0)
+            fromTangent = wholeFrom;
+        if (i + 1 >= lastKey)
+            toTangent = wholeTo;
+    }
+};
 
 #endif

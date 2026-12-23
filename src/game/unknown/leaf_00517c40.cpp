@@ -101,17 +101,21 @@ static inline Float4A unitRotation(const Vector4 &q)
 }
 
 /* derived name: the rotation a weight of the way from one to another along
- * the straight line, on the first one's side, made unit length. Each step is
- * one operation on the whole vector, the negation too (0x518970 to 0x5189e4),
- * as slerp()'s is (tlg_game_vector.h); the squared length's sums keep dot4()'s
- * order, which they do not where the target is taken lane by lane */
+ * the straight line, on the first one's side, made unit length. The negation
+ * is one operation on the whole vector (0x518970), as slerp()'s is, and the
+ * blend is written out lane by lane, as nlerp()'s is (tlg_game_vector.h): the
+ * scale is then the second operand of the last product here (0x518a4d,
+ * 0x518e80, 0x518fe6) and the first where the rotation comes whole from
+ * memory (0x518b5c) */
 static inline Float4A blendRotations(const Vector4 &from, const Vector4 &to, float weight)
 {
     Vector4 target(to);
     if (dot4(to.v, from.v) < 0.0f)
         target.v = -target.v;
-    Vector4 r;
-    r.v = from.v + (target.v - from.v) * _mm_set1_ps(weight);
+    const Vector4 r(lane(from.v, 0) + (lane(target.v, 0) - lane(from.v, 0)) * weight,
+                    lane(from.v, 1) + (lane(target.v, 1) - lane(from.v, 1)) * weight,
+                    lane(from.v, 2) + (lane(target.v, 2) - lane(from.v, 2)) * weight,
+                    lane(from.v, 3) + (lane(target.v, 3) - lane(from.v, 3)) * weight);
     return unitRotation(r);
 }
 
@@ -159,6 +163,20 @@ static inline void makeUnitAxis(Float4A &axis, const Vector4 &fallback)
     const Vec4 lengths = _mm_set1_ps(length);
     const Vec4 divisor = tiny ? _mm_set1_ps(1.0f) : lengths;
     setXYZ(axis.unaligned(), _mm_div_ps(v.v, divisor), fallback.v, tiny);
+}
+
+/* derived name: the point `t` of the way from one to another: the second one
+ * read whole and moved back toward the first lane by lane, the first one's w
+ * kept, as FUN_013a0850 has it between two keys (0x13a0993 to 0x13a09e6, the
+ * same instructions and registers as 0x518ff0 to 0x51905b) */
+static inline Float4 pointBetween(const Float4A &from, const Float4A &to, float t)
+{
+    Float4 point = to.unaligned();
+    point.x = (point.x - from.x) * t + from.x;
+    point.y = (point.y - from.y) * t + from.y;
+    point.z = (point.z - from.z) * t + from.z;
+    point.w = from.w;
+    return point;
 }
 
 /* derived name: the turn a weight of the way from one to another, by the way
@@ -245,18 +263,17 @@ static inline PathPoint0051b980 pointAt(Object016ab1d8 *path, float distance)
     return FUN_0051e920(path, point, offset, distance >= 0.0f);
 }
 
-// NONMATCHING: left, in order: the sum of the two lengths (0x517fa0, the front
-// first in the base, the back here); the main loop's registers (0x5183c0 to
-// 0x519083: from 0x51861f the base keeps two floats more in the frame, its
-// last 16 bytes: 0x308 for 0x318); the cubic's second half (0x5195a8 to
-// 0x519617, order only).
+// NONMATCHING: 1,399 of 1,538 in place, the base's size, frame and slots; left,
+// in order: the sum of the two lengths (0x517fa0, the front first in the base,
+// the back here); the cubic's second half (0x5195a8 to 0x519617: the second
+// point's x is read before the second tangent's y is scaled, here after), and
+// the place of one constant behind it (0x519650).
 /* derived names: the path made of two others, `blend` of the way from the
  * first to the second, each taken from its own current point moved by its
  * offset and by its share of `step`. Both are cut into points at the same
  * lengths ahead and behind (the longer of the two, or the lengths given),
  * `count` in all; each point is blended as seen from its neighbour nearer
- * the current one, so the shape is blended and not the place (whole vectors:
- * the second point's lanes read first, 0x518ff0); the current
+ * the current one, so the shape is blended and not the place; the current
  * point's turn goes the way `turnKind` says (0 the shorter, 1 and 2 to one
  * side). When the path moves on (`extra`, `step`) the whole is put where a
  * cubic between the two current points passes. */
@@ -310,7 +327,7 @@ void FUN_00517c40(Object016ab1d8 *path, Object016ab1d8 *from, Object016ab1d8 *to
             const Vector4 toTurn =
                 relativeTo(toTurns[i], toPoints[i], toTurns[i + 1], toPoints[i + 1], toStep);
             const Float4A turn = blendRotations(fromTurn, toTurn, t);
-            points[i] = fromStep + (toStep - fromStep) * t;
+            points[i] = pointBetween(fromStep, toStep, t);
             turns[i] = turn;
         } else if (i > current) {
             Float4A fromStep, toStep;
@@ -319,11 +336,11 @@ void FUN_00517c40(Object016ab1d8 *path, Object016ab1d8 *from, Object016ab1d8 *to
             const Vector4 toTurn =
                 relativeTo(toTurns[i], toPoints[i], toTurns[i - 1], toPoints[i - 1], toStep);
             const Float4A turn = blendRotations(fromTurn, toTurn, t);
-            points[i] = fromStep + (toStep - fromStep) * t;
+            points[i] = pointBetween(fromStep, toStep, t);
             turns[i] = turn;
         } else {
             const Float4A turn = blendTurns(fromTurns[i], toTurns[i], t, turnKind);
-            points[i] = fromPoints[i] + (toPoints[i] - fromPoints[i]) * t;
+            points[i] = pointBetween(fromPoints[i], toPoints[i], t);
             turns[i] = turn;
         }
     }

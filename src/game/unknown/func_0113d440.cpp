@@ -897,6 +897,59 @@ NOINLINE const Float4Data &FUN_01436020(Float4A &result, const Float4 &value) /*
     return result;
 }
 
+/* derived names: a direction (a unit vector) kept within a cone about the x
+ * axis: as it is while its angle from the axis, in degrees, is under the
+ * limit; else the x axis turned toward it by the limit, less as the angle
+ * goes from `inner` to `outer` (nothing left there), about the x axis's
+ * cross product with it (VECTOR_X where the two are in line). The turn is
+ * built over VECTOR_W as FUN_00f54500 (func_00f509e0.cpp) builds its own,
+ * each half angle's sine the cosine a quarter turn back over VECTOR_HALF.
+ * The untouched direction is copied lane by lane, x kept from the first
+ * read (0x14360f9 to 0x143610f): four plain floats. FUN_014270b0
+ * (0x1427443) and FUN_01428de0 (0x14295f2) call it; nothing is left in rax
+ * for them. */
+// NONMATCHING: 627 bytes for 622 (round 2268S), one spill apart. The base keeps the axis's x in a register out
+// of both arms and stores it once behind the join (0x1436193); here each arm stores it, as the base itself does
+// with the axis's z in FUN_00f54500 (0xf5470b, 0xf5474a). The allocator keeps it to the join when something there
+// reads x ahead of the first cosine's call, or when the arms weigh more than the join (RegAllocGreedy.cpp,
+// addSplitConstraints): neither is found in a text yet.
+void FUN_01436080(Float4A *out, const Float4Data &direction, float limit, float inner,
+                  float outer) /* derived name */
+{
+    const float angle = acosf(clamp0113f6f0(direction.x, -1.0f, 1.0f)) * 57.295776f;
+    if (angle < limit) {
+        *out = direction;
+        return;
+    }
+    Float4 axis(0.0f, -direction.z, direction.y, 0.0f);
+    const float square = axis.x * axis.x + axis.y * axis.y + axis.z * axis.z;
+    if (square < 1e-10f) {
+        axis = Float4(VECTOR_X);
+    } else {
+        const float scale = 1.0f / sqrtf(square);
+        axis = Float4(axis.x * scale, axis.y * scale, axis.z * scale, 0.0f);
+    }
+    const float past = (clamp0113f6f0(angle, inner, outer) - inner) / (outer - inner);
+    Float4A turn;
+    _mm_store_ps(&turn.x, VECTOR_W.v);
+    const float degrees = limit * (1.0f - past);
+    const Vector4 &half = VECTOR_HALF;
+    const float backX = degrees * lane(half.v, 0) - 90.0f;
+    const float backY = degrees * lane(half.v, 1) - 90.0f;
+    const float backZ = degrees * lane(half.v, 2) - 90.0f;
+    const float hx = backX * 0.017453292f;
+    const float hy = backY * 0.017453292f;
+    const float hz = backZ * 0.017453292f;
+    const float hw = degrees * 0.017453292f * lane(half.v, 3);
+    const float sx = cosf(hx);
+    const float sy = cosf(hy);
+    const float sz = cosf(hz);
+    const float cw = cosf(hw);
+    turn.set(axis.x * sx, axis.y * sy, axis.z * sz, cw);
+    const AxisValue01353470 turned = axisX(turn);
+    out->set(turned.x, turned.y, turned.z, turned.w);
+}
+
 /* derived name: FUN_011b0780 (func_011af640.cpp) with this file's VECTOR_W */
 void FUN_0113f050(Vector4Loop *out, const Float4A *target, const Float4A *vector, float x, float y,
                   float z, float axisX, float axisY, float axisZ) /* derived name */

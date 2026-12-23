@@ -27,8 +27,10 @@ void FUN_01405660(Path01405660 *path, Float4A *value, Float4 *point, Float4 *off
     const Float4A from(path->from);
     const Float4A to(path->end);
     const Float4A middle = from + (to - from) * t;
+    const Float4 fromTangent(path->fromTangent);
+    const Float4 toTangent(path->toTangent);
     Float4 curve;
-    Curve00517a50::FUN_00517a50(&curve, direction, from, to, path->fromTangent, path->toTangent, t);
+    Curve00517a50::FUN_00517a50(&curve, direction, from, to, fromTangent, toTangent, t);
     *offset = Float4(curve.x - middle.x, curve.y - middle.y, curve.z - middle.z, curve.w);
     normalize(*direction);
 }
