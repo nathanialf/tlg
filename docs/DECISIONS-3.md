@@ -187,3 +187,51 @@ Its sibling FUN_001ae3f0 (549 bytes, 140 instructions) becomes equal by the same
 *Not excluded.* That FUN_0132f4f0 and FUN_01330140 are unoptimised callers of optimised writers, as FUN_0132f5c0 is: the bytes would then be the same by the mechanism above (not compiled). That the interleaving of the two populations by address is only apparent: with this addendum no function of 0x1329f80 to 0x133013d is SHOWN to be optimised.
 
 *The three writers' witness.* setViewport, setViewportTransformControl and setScissor (names derived) stand at no address and have no second site: of the 18 functions of the executable that hold a set-context-register header, none but FUN_0132f5c0 writes the registers 0xb4, 0x10f, 0x206, 0xc, 0x8d or 0x2fa (scan of dword and quadword immediates and of the data segments; a register worked out at run time would not be seen). Their witness stays the kept reads at 0x132f66d/0x132f6fa and 0x132f735/0x132f761.
+
+## D163. An inline definition the libraries' objects hold is a declaration in the game's module: hkSlot's vtable (2026-12-23)
+
+**The question.** FUN_013cc8a0 (81 bytes, the deleting destructor of FunctionSlot00ea8520, over hkSlot) reads hkSlot's vtable as an object of another module: `lea rax, [0x1698ee0]; add rax, 0x10` (0x13cc8a6, 0x13cc8b0), a GOT load the linker relaxed. hkSlot has no key function, so our unit carries a copy of its vtable and destructors, and step 3a of tools/game_module.py made it local with every other used inline definition: one `lea` with the 0x10 folded in, 77 bytes.
+
+**What the base shows (`x1992/n18/census18.py`; all code from 0x1afa60, the 284 vtables of config/vtables*.base.txt that lie in a `lib` range).**
+
+| form | sites | vtables |
+|---|---|---|
+| the vtable's own address, then `add 0x10` (outside) | 23, in 13 functions | 8: hkArrayStreamWriter, hknpClosestHitCollector, hknpAllHitsCollector, hknpRefMassDistribution, hkSlot, hknpShapeMassProperties, hkGeometry, hkpVelocityConstraintMotor |
+| the address plus 0x10 in one `lea` (own) | 0 | 0 |
+
+D50's census had read three library vtables this way. The libraries' objects stand first in the executable, so the link met their definition first and took it.
+
+**The mechanism.** A link that takes a definition from a regular object drops the copies in the bitcode before it links and optimises them. LLVM 3.7.1's own plugin does it in each unit's module: tools/gold/gold-plugin.cpp:469 `drop()` (body or initialiser gone, external linkage), called for LDPR_PREEMPTED_REG (:683). Sony's linker is not available; that it does the same is INFERRED from the base's form.
+The form needs DEFAULT visibility: X86Subtarget::ClassifyGlobalReference (:89) gives the GOT form to nothing else on ELF. clang gives a declaration default visibility under -fvisibility=protected; `drop()` keeps the definition's, which would be `protected` and one `lea`. So the copy becomes what a unit that only declares the class would hold.
+
+**The rule.** tools/game_module.py step 3a, "the library's copies": a linkonce_odr or weak_odr definition of a unit whose exact symbol the base holds in the libraries' part is a declaration in the module:
+- a function whose row, or name in config/functions.base.txt, is below 0x1a3e00 (a D2 by its D1's);
+- a vtable of config/vtables*.base.txt, proven as the gate proves it, in a `lib` range of config/modules.base.txt.
+A name that only its FUN_ part places is left alone: an override carries its base virtual's name (`FunctionSlot00ea8520::FUN_00047d60` is at 0x13cc850).
+
+**The means.** In the stage 1 bitcode of a unit that holds one, through text (llvm-dis and llvm-as of the release, use-list order kept): `linkonce_odr protected` becomes `available_externally`, the comdat goes, nothing else. The text read back must be the text written, or the build stops. The `opt` run of step 3a then drops bodies and initialisers (`-elim-avail-extern`, lib/Transforms/IPO/ElimAvailExtern.cpp).
+Refused by reading:
+- `llvm-extract -delete`: it makes every local definition of the module external and hidden and every linkonce weak (ExtractGV.cpp, makeVisible), and strips dead prototypes and debug info.
+- `llvm-link -override` with a declaration: the result keeps the stricter visibility (LinkModules.cpp:1069).
+
+**Measured.** the whole module (round 2022X; `x1992/w/arms18.sh`, done 12:11:55), on mir18: 378593316 with patches_src16/01 to 05 and tree s's 54; the installed pair db9d4a86 / fcb07930 in both arms, the control by the gate's own tools.
+
+| | control | rule |
+|---|---|---|
+| game rows checked, targets included (`n18/eqh18.py`) | 12,934 | 12,934 |
+| not equal | 1: FUN_013cc8a0 | 0 |
+
+- Rows lost: 0. The one row that differs: FUN_013cc8a0, 77 bytes to 81, equal; with the gate's relocation step (`n18/rel18.py`) its resolved bytes are the base's, and so are its unit's other two rows, FUN_013cc850 (25) and FUN_013cc870 (12).
+- Definitions the rule touched (the log's LIBRARY lines), all in leaf_013cc850.cpp: `_ZTV6hkSlot` 0x1698ee0, `_ZN6hkSlotD1Ev` 0x47cb0, `_ZN6hkSlotD0Ev` 0x47cc0.
+- The linked IR before the pipeline (`n18/irdis.sh`): those three entries differ, nothing else, and the order of the names is the same.
+- Machine code (`n22/names22.py`): 16,666 functions common; TWO change: FUN_013cc8a0 and `_ZN20FunctionSlot00ea8520D1Ev`, 11 bytes to 15. The second is no row and no function of the base.
+- src/libs and src/sce are not in the module and were not rebuilt.
+
+**What is not excluded.**
+- That hkSlot's vtable had default visibility in the original's headers and its linkage was left alone by the link: the same bytes at these sites.
+- The functions' half of the rule rests on the mechanism and not on a site: no base code from 0x1afa60 is known that would have inlined, or not, a library copy at the link.
+- FunctionSlot00ea8520's complete destructor. The base's vtable (0x16d3520) holds 0x47cb0, hkSlot's own D1, in that slot; our module makes a body for it (11 bytes before the rule, 15 with it). The rule neither causes nor cures it, and no check stands on it: open.
+- Other odr objects (a static inside an inline library function, its guard) are not covered: none is known.
+- A library vtable the tables do not name is still made local. The gate would refuse the row, not pass it.
+
+**Trigger to revisit.** A game function that folds a library vtable's 0x10, or one that holds in line, from the link stage, a library function's body.

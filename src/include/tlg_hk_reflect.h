@@ -11572,7 +11572,8 @@ struct hknpWorldObject4f8 /* derived name */
  * member-function pointer against the one they hold at +0x18 (slot 2,
  * 0x47d60) and call it on object (slot 3, 0x47c80 and 0x47d90). The signal
  * deletes its slots still linked (0x93530 walks next and calls slot 1 of
- * each), and nothing clears object after the constructor. */
+ * each), and nothing clears object after the constructor; a slot that calls
+ * a plain function has none (0 at 0xea9945). */
 class hkSlot /* derived name */
 {
   public:
@@ -11580,7 +11581,14 @@ class hkSlot /* derived name */
      * after the link helpers). */
     hkSlot(Signal00093530 *signal, void *object);
 
-    virtual ~hkSlot();
+    /* In line in every deleting destructor (0x47cc0, 0x47d10, and the
+     * game's 0x13cc8a0). */
+    virtual ~hkSlot()
+    {
+        /* A slot let go of has the first of its link's two flags at most
+         * (0x933e0 and 0x93470 set it, the constructor clears both). */
+        HK_ASSERT(0, (reinterpret_cast<hkUlong>(next) & 2) == 0); /* derived assert */
+    }
 
     /* The class allocator: a block of the slot's size from the thread's
      * heap (0x159d07; defined in tlg_lib_unknown.h beside the router). */

@@ -589,7 +589,7 @@ void FUN_0124afe0(Object016d6b08 *fade, int end, int root, int middle) /* derive
     reach.target = target.floats();
     reach.root = joint(fade, root).unknown50;
     reach.end = joint(fade, end).unknown50;
-    reach.lengths = limbLengths(fade, target.floats(), end, root, middle);
+    reach.lengths = limbLengths(fade, target.floats(), end, root, middle).data();
     Turns013df660 turns;
     turns.root = VECTOR_W.floats();
     turns.middle = VECTOR_W.floats();

@@ -437,7 +437,7 @@ int Object016ca198::slot7(int limb, int isOn, float amount)
     reach.target = target.floats();
     reach.root = joint(this, root).unknown50;
     reach.end = joint(this, end).unknown50;
-    reach.lengths = limbLengths(this, target.floats(), end, root, middle);
+    reach.lengths = limbLengths(this, target.floats(), end, root, middle).data();
     reach.skeleton = model;
     Turns013df660 turns;
     turns.root = VECTOR_W.floats();

@@ -117,6 +117,26 @@ builds it the same way:
          local as above. A function the source defines with external
          linkage is never made local (D50's addendum: the base keeps
          returns no caller reads).
+       - The library's copies: a linkonce_odr or weak_odr definition whose
+         symbol the base holds in the LIBRARIES' part (an inline function
+         whose row, or name in config/functions.<slug>.txt, lies below the
+         game region; a class's inline vtable that config/vtables*.<slug>.txt
+         puts in a `lib` range of config/modules.<slug>.txt). The libraries'
+         objects were linked first and hold it, so the link took their copy
+         and the game's module has a DECLARATION: the base's game code
+         reaches one through the GOT (`lea rax, [vtable]; add rax, 0x10`,
+         a load the linker relaxed) and never folds it, as it would its
+         own. LLVM's own link does the same with a definition the linker
+         took from a regular object (tools/gold/gold-plugin.cpp of the
+         release, drop(), for LDPR_PREEMPTED_REG): in the unit's module,
+         after its own pipeline and before the link. So here: in the stage 1
+         bitcode of each unit that holds one, by way of text with the
+         use-list order kept, its linkage becomes available_externally at
+         default visibility (a declaration's own; nothing else of the unit
+         changes, and the text read back must be the text written); the
+         `opt` of this step then drops bodies and initialisers
+         (-elim-avail-extern). A name that only its FUN_ component places
+         (an override carries its base virtual's) is not one.
     4. STAGE 2, the link's pipeline over the module: `opt -std-link-opts
        -vectorize-loops -vectorize-slp -inline-threshold=175`
        (PassManagerBuilder::populateLTOPassManager, with the two
@@ -186,10 +206,12 @@ def _line_version() -> str:
 
 # llvm-link and opt built from the line's own patched source
 # (tools/build_llvm.sh), so the link stage's passes are the compiler's own;
-# llvm-nm of the same release as fetched (tools/fetch_llvm.sh)
+# llvm-nm, llvm-dis and llvm-as of the same release as fetched (tools/fetch_llvm.sh)
 LLVM_LINK = f"tools/cc/llvm-{_line_version()}-src-tools/bin/llvm-link"
 LLVM_OPT = f"tools/cc/llvm-{_line_version()}-src-tools/bin/opt"
 LLVM_NM = f"tools/cc/llvm-{_line_version()}/bin/llvm-nm"
+LLVM_DIS = f"tools/cc/llvm-{_line_version()}/bin/llvm-dis"
+LLVM_AS = f"tools/cc/llvm-{_line_version()}/bin/llvm-as"
 STANDIN_WRITER = "__standin_writer_"
 LINKAGES = {"private", "internal", "available_externally", "linkonce", "weak", "common", "appending",
             "extern_weak", "linkonce_odr", "weak_odr", "external"}
@@ -508,13 +530,13 @@ def opt_path() -> Path:
 
 
 def used_odr(bc: Path, functions: set[str] | None = None, uses: dict[str, int] | None = None,
-             variadic: set[str] | None = None) -> list[str]:
+             variadic: set[str] | None = None, avail: set[str] | None = None) -> list[str]:
     """The linkonce_odr and weak_odr definitions of the linked module `bc`
     that another definition's body or initialiser names (step 3a). An alias
     of a definition does not use it. `functions`, when given, receives the
     names of the odr definitions that are functions, `variadic` those that
-    take `...`, and `uses` how many times other definitions name each
-    global."""
+    take `...`, `avail` those of available_externally linkage, and `uses`
+    how many times other definitions name each global."""
     ll = Path(str(bc) + ".ll")
     run([str(REPO_ROOT / LLVM_LINK), "-S", "-o", str(ll), str(bc)], "llvm-link -S")
     odr: set[str] = set()
@@ -528,6 +550,8 @@ def used_odr(bc: Path, functions: set[str] | None = None, uses: dict[str, int] |
                     continue
                 cur = unquote(m.group(2))
                 words = m.group(1).split()
+                if avail is not None and words and words[0] == "available_externally":
+                    avail.add(cur)
                 if words and words[0] in ODR:
                     odr.add(cur)
                     if functions is not None:
@@ -544,6 +568,8 @@ def used_odr(bc: Path, functions: set[str] | None = None, uses: dict[str, int] |
                 if not m:
                     continue
                 name, rest = unquote(m.group(1)), m.group(2)
+                if avail is not None and rest.startswith("available_externally "):
+                    avail.add(name)
                 if rest.split(" ", 1)[0] in ODR:
                     odr.add(name)
                 # an alias is another name of its definition, not a user of it
@@ -703,6 +729,88 @@ def inlined_local(base, units: list[Unit], names: list[str]) -> tuple[list[str],
     return out, errors
 
 
+def library_copies(base, units: list[Unit]) -> dict[str, int]:
+    """symbol -> its base address, for the odr definitions of the units that
+    the base holds in the libraries' part (step 3a): a function by the exact
+    symbol of a row or of the function table (a destructor's base form by its
+    complete form's, BaseElf.ctor_alias), below the game region; a vtable by
+    its row of config/vtables*.<slug>.txt, proven as the gate proves it, in a
+    `lib` range of config/modules.<slug>.txt."""
+    from module_boundary import GAME_START, load, owner_of
+    table = load(base.version)
+    rows = base._row_symbols()
+    out: dict[str, int] = {}
+    for n in sorted({n for u in units for n, (linkage, _t) in u.defs.items() if linkage in ODR}):
+        if n.startswith("_ZTV"):
+            at = base.vtables.get(n)
+            if at is None and n in base._derived:
+                at = base._derived[n][0]
+            if owner_of(table, at) == "lib" and base.address_of(n) == at:
+                out[n] = at
+            continue
+        at = rows.get(n)
+        if at is None and n in base.func_by_name:
+            at = base.func_by_name[n][0]
+        if at is None and base.ctor_alias(n) in base.func_by_name:
+            at = base.func_by_name[base.ctor_alias(n)][0]
+        if at is not None and at < GAME_START:
+            out[n] = at
+    return out
+
+
+def drop_copies(bc: Path, names: set[str], out: Path) -> list[str]:
+    """Write the unit's stage 1 bitcode `bc` to `out` with its odr
+    definitions of `names` available_externally at default visibility and
+    nothing else changed; returns those it holds (none: `out` is not
+    written). The use-list order the reader gives `bc` is kept through the
+    text, and the text of `out` must be the text assembled."""
+    env = {**os.environ, "LD_LIBRARY_PATH": str(REPO_ROOT / "tools" / "cc" / "shim")}
+
+    def tool(cmd: list[str]) -> None:
+        r = subprocess.run(cmd, cwd=REPO_ROOT, capture_output=True, text=True, env=env)
+        if r.returncode != 0:
+            sys.stderr.write(r.stderr)
+            raise Refusal(f"{Path(cmd[0]).name} failed on {bc} (the library's copies)")
+
+    def text(src: Path, to: Path) -> list[str]:
+        tool([str(REPO_ROOT / LLVM_DIS), "-preserve-ll-uselistorder", "-o", str(to), str(src)])
+        return to.read_text().split("\n")
+
+    out.parent.mkdir(parents=True, exist_ok=True)
+    ll = out.with_suffix(".ll")
+    lines, held, comdats = text(bc, ll), [], set()
+    for i, line in enumerate(lines):
+        m = DEFINE_LINE.match(line) if line.startswith("define ") else GLOBAL_LINE.match(line) if line.startswith("@") else None
+        if not m:
+            continue
+        name = unquote(m.group(2) if line.startswith("define ") else m.group(1))
+        if name not in names:
+            continue
+        new, n = re.subn(r"^(define |@\S+ = )(?:linkonce_odr|weak_odr) (?:protected |hidden )?", r"\1available_externally ", line)
+        if n != 1 or ALIAS.match(line.split(" = ", 1)[-1]):
+            raise Refusal(f"{bc}: {name} is the library's copy and not a plain odr definition: `{line[:120]}`")
+        c = re.search(r",? comdat(?:\((\$" + NAME + r")\))?(?=[ ,]|$)", new)
+        if c:
+            comdats.add(c.group(1) or "$" + (m.group(2) if line.startswith("define ") else m.group(1)))
+            new = new[:c.start()] + new[c.end():]
+        lines[i] = new
+        held.append(name)
+    if not held:
+        ll.unlink()
+        return []
+    for c in comdats:
+        if any(f"comdat({c})" in x for x in lines):
+            raise Refusal(f"{bc}: the comdat {c} of a library's copy holds another definition")
+        lines.remove(f"{c} = comdat any")
+    ll.write_text("\n".join(lines))
+    tool([str(REPO_ROOT / LLVM_AS), "-preserve-bc-uselistorder", "-o", str(out), str(ll)])
+    back = text(out, out.with_suffix(".back.ll"))
+    if [x for x in back if x and not x.startswith("; ModuleID")] != [x for x in lines if x and not x.startswith("; ModuleID")]:
+        raise Refusal(f"{bc}: the text of {out} is not the text assembled (the library's copies)")
+    out.with_suffix(".back.ll").unlink()
+    return held
+
+
 def externals(bc: Path) -> set[str]:
     """The names a bitcode module defines with non-local linkage."""
     env = {**os.environ, "LD_LIBRARY_PATH": str(REPO_ROOT / "tools" / "cc" / "shim")}
@@ -719,11 +827,12 @@ def externals(bc: Path) -> set[str]:
     return names
 
 
-def make_local(bc: Path, names: list[str]) -> None:
+def make_local(bc: Path, names: list[str], drop: bool = False) -> None:
     """Give `names` internal linkage in the linked module `bc`, in place,
     and nothing else: every other non-local definition is on the preserved
     list, and the symbol table before and after must differ by `names`
-    alone."""
+    alone. `drop`: the module's available_externally definitions, which the
+    symbol table counts as undefined, become declarations with it."""
     before = externals(bc)
     missing = [n for n in names if n not in before]
     if missing:
@@ -733,6 +842,7 @@ def make_local(bc: Path, names: list[str]) -> None:
     tmp = Path(str(bc) + ".local")
     env = {**os.environ, "LD_LIBRARY_PATH": str(REPO_ROOT / "tools" / "cc" / "shim")}
     r = subprocess.run([str(opt_path()), "-internalize", f"-internalize-public-api-file={api}",
+                        *(["-elim-avail-extern"] if drop else []),
                         "-preserve-bc-uselistorder", "-o", str(tmp), str(bc)], cwd=REPO_ROOT, capture_output=True,
                        text=True, env=env)
     if r.returncode != 0:
@@ -836,6 +946,16 @@ def build(bcs: list[Path], out: Path, ver: str, single: bool = False, base=None)
         if not s1.exists() or s1.stat().st_mtime < p.stat().st_mtime:
             raise Refusal(f"{s1.relative_to(REPO_ROOT)} (stage 1) is missing or older than the unit's bitcode: "
                           "tools/compile_cpp.sh --ir writes both")
+    copies = library_copies(base, units)
+    dropped: set[str] = set()
+    for i, u in enumerate(units):
+        if copies.keys() & u.defs.keys():
+            to = Path(str(work) + ".libcopies") / f"{u.tu}.bc"
+            names = drop_copies(stage1[i], set(copies), to)
+            if names:
+                stage1[i] = to
+                dropped |= set(names)
+                log += [f"LIBRARY {n} 0x{copies[n]:x} in {u.tu}" for n in sorted(names)]
     rsp.write_text("".join(f"{p}\n" for p in bcs) + f"{sl}\n")
     s1rsp = Path(str(work) + ".units")
     s1rsp.write_text("".join(f"{p}\n" for p in stage1) + f"{sl}\n")
@@ -847,7 +967,12 @@ def build(bcs: list[Path], out: Path, ver: str, single: bool = False, base=None)
     functions: set[str] = set()
     uses: dict[str, int] = {}
     variadic: set[str] = set()
-    odr = used_odr(bc, functions, uses, variadic)
+    avail: set[str] = set()
+    odr = used_odr(bc, functions, uses, variadic, avail)
+    if avail - dropped:
+        raise Refusal(f"available_externally definitions in the linked module: {' '.join(sorted(avail - dropped)[:8])}")
+    if dropped & set(odr):
+        raise Refusal(f"the library's copies are still defined: {' '.join(sorted(dropped & set(odr))[:8])}")
     held, held_log = held_odr(base, units, odr, functions, uses, variadic)
     odr = [n for n in odr if n not in set(held)]
     log += held_log
@@ -856,8 +981,8 @@ def build(bcs: list[Path], out: Path, ver: str, single: bool = False, base=None)
         raise Refusal("\n".join(errors))
     log += [f"INLINED {n}" for n in inlined]
     odr += inlined
-    if local or odr:
-        make_local(bc, local + odr)
+    if local or odr or dropped:
+        make_local(bc, local + odr, drop=bool(dropped))
         log += [f"LOCAL {proofs[n]}" for n in local]
         Path(str(work) + ".odr").write_text("".join(f"{n}\n" for n in odr))
     lto = Path(str(work) + ".lto.bc")

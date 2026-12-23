@@ -1,15 +1,15 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
-#include "tlg_types.h"
+#include "tlg_game_functionslot00ea8520.h"
 
-/* derived names: returns whether its 8-byte argument equals the 64-bit value
- * at +0x18, 0 when the given size is not 8; slot 12 of the vtable at 0x16d34d0
- * (its pointer at 0x16d3540). Class and method unknown. */
-struct Object013cc850 { /* derived name */
-    u8 unknown0[0x18];
-    u64 unknown18;
-};
-
-int FUN_013cc850(const Object013cc850 *self, const u64 *value, int size) /* derived name */
+/* The slots of the vtable at 0x16d3520: 0 is hkSlot's destructor (0x47cb0),
+ * 1 this class's deleting one, FUN_013cc8a0 (hkSlot's in line, then 0x20
+ * bytes given back to the thread's heap), 2 and 3 the two below. */
+int FunctionSlot00ea8520::FUN_00047d60(const void *otherFunction, int size) const
 {
-    return size == 8 && *value == self->unknown18;
+    return size == sizeof(Function) && *static_cast<const Function *>(otherFunction) == function;
+}
+
+void FunctionSlot00ea8520::call(Object00eadb10 *self, const Argument00eadb10 *argument)
+{
+    function(self, argument);
 }

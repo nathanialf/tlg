@@ -304,7 +304,7 @@ void FUN_00fa5620(Object00fa5620 *self, Object016d4b58 *context,
     const float length = lowerLength + upperLength;
     if (length - reached < 0.0005f)
         reached = length - 0.0005f;
-    reach.lengths = Float4A(upperLength, lowerLength, reached, 0.0f);
+    reach.lengths = Float4A(upperLength, lowerLength, reached, 0.0f).data();
     reach.target = target;
     reach.root = root;
     reach.end = end;
@@ -976,7 +976,7 @@ void FUN_00fbc9b0(Object016d3ef8 *fade, int end, int root, int middle) /* derive
     reach.target = target.floats();
     reach.root = joint(fade, root).unknown50;
     reach.end = joint(fade, end).unknown50;
-    reach.lengths = limbLengths(fade, target.floats(), end, root, middle);
+    reach.lengths = limbLengths(fade, target.floats(), end, root, middle).data();
     Turns013df660 turns;
     turns.root = VECTOR_W.floats();
     turns.middle = VECTOR_W.floats();

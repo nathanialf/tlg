@@ -40,19 +40,23 @@ struct Reach013df660 { /* derived name */
      * and 0xfb448a in FUN_00fb3fb0), and the zero is stored at the frame's own address, which the
      * frame's assignment uses again (FUN_00fbc9b0: 0xfbcb61 before 0xfbcb68, as root's 0xfbcb42
      * before 0xfbcb49). The axis from a plain copy of VECTOR_Z: both halves read before a
-     * lane is stored (0xfa5adc and 0xfa5b35 before 0xfa5b5f; 0xfbca08 and 0xfbca1c before 0xfbca4b) */
+     * lane is stored (0xfa5adc and 0xfa5b35 before 0xfa5b5f; 0xfbca08 and 0xfbca1c before 0xfbca4b).
+     * The lengths cleared whole, not lane by lane: the clear and the later copy of a file's lengths
+     * go through one address, the member's own (0xf39217 and 0xf394d9 in FUN_00f385a0, which builds
+     * the record in a loop; 0xf52c1b in FUN_00f52950). unknown60's clear is one store with it in
+     * every copy (0xf52a0c, 0xfbca43, 0xfa5b56, 0xf6a64b): whole or by lanes, the bytes do not say */
     Reach013df660()
         : target(0.0f, 0.0f, 0.0f, 0.0f), root(Vector4().floats(), VECTOR_W.floats()),
-          end(Vector4().floats(), VECTOR_W.floats()), lengths(0.0f, 0.0f, 0.0f, 0.0f),
-          unknown60(0.0f, 0.0f, 0.0f, 0.0f), axis(Float4A(VECTOR_Z)), skeleton(0)
+          end(Vector4().floats(), VECTOR_W.floats()), lengths(), unknown60(),
+          axis(Float4A(VECTOR_Z)), skeleton(0)
     {
     }
 
     Float4A target;                 /* +0x0 */
     Frame016c1128 root;             /* +0x10 */
     Frame016c1128 end;              /* +0x30 */
-    Float4A lengths;                /* +0x50: x and y the bones', z the distance reached */
-    Float4A unknown60;              /* +0x60 */
+    Float4Data lengths;             /* +0x50: x and y the bones', z the distance reached */
+    Float4Data unknown60;           /* +0x60 */
     LimbAxis013df660 axis;          /* +0x70 */
     const Object013cd320 *skeleton; /* +0x80 */
     /* +0x90: empty for the middle point as it is solved (0x13df8fe) */
@@ -95,7 +99,11 @@ int FUN_00f53f00(float a, float b, float c, const Float4 &axis, Float4A &first, 
  * FUN_0147b470 (the same 263 instructions and registers), and in line where its file calls it once
  * (FUN_00f6a330, 0xf6aa80 to 0xf6b00a; FUN_01010750; FUN_01062fb0). The four stand in the tail of
  * the text with the inline and template members, not in their files' own ranges as local functions
- * do: an instance a file, named for the file's fade */
+ * do: an instance a file, named for the file's fade. What the parameter carries is not in the
+ * bytes: neither FUN_013df660 nor a copy in line (0xf6aa80 to 0xf6b00a, 0x101100d to 0x10114a1,
+ * 0x1063505 to 0x1063999) reads through a fade, calls one or holds a size or an offset of one; they
+ * read the record and the file's constants alone. Not excluded: a member function of a class
+ * template, or an argument of the fade's type that the retail build does not use */
 template <class Fade>
 int solveLimb(Turns013df660 *turns, const Reach013df660 *reach) /* derived name */
 {

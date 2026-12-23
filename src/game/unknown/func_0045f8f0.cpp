@@ -549,7 +549,6 @@ void FUN_00440600(SimpleSoldierAi2Ext *soldier);            /* derived name */
 void FUN_00441010(SimpleSoldierAi2Ext *soldier, bool free); /* derived name */
 void FUN_00441670(const Object016b9108 *object, const Name &first,
                   const Name &third);                                        /* derived name */
-float FUN_00441a50(const Float4A &a, const Float4A &b);                      /* derived name */
 bool FUN_0045e660(SimpleSoldierAi2Ext *soldier);                             /* derived name */
 void FUN_0048fc20(Object016b85e0 *entity);                                   /* derived name */
 void FUN_004a6bf0(const Name &first, const Name &second, const Name &third); /* derived name */
@@ -673,17 +672,36 @@ static inline bool pointBehind(const SimpleSoldierAi2Ext *self, Float4A *behind)
     float left = 4.0f;
     Float4A at = self->pos;
     for (int i = 0; i < count; ++i) {
-        const Float4A &next = self->history.at(i);
+        const Float4A next = self->history.at(i);
         const float length = distance(at, next);
-        if (left <= length)
-            break;
+        if (left <= length) {
+            *behind = at;
+            return true;
+        }
         left -= length;
         at = next;
     }
-    if (left > 0.0f)
-        return false;
-    *behind = at;
-    return true;
+    return !(left > 0.0f);
+}
+
+/* a direction laid flat and made of unit length, its own w kept (0x43e465, 0x43e5c3: stored
+ * before the lanes are divided) */
+static inline Float4A normalizedXZ(const Float4A &v) /* derived name */
+{
+    const Float4A unit = normalized(Float4A(v.x, 0.0f, v.z, v.w));
+    return Float4A(unit.x, unit.y, unit.z, v.w);
+}
+
+/* the angle in degrees between two unit directions, the cosine kept to [-1, 1] here (three
+ * branches, 0x441c5e to 0x441c72) and by the arc cosine's own bounds (0x441c7a to 0x441c97) */
+static inline float degreesBetween(const Float4A &a, const Float4A &b) /* derived name */
+{
+    float cosine = a.x * b.x + a.y * b.y + a.z * b.z;
+    if (cosine > 1.0f)
+        cosine = 1.0f;
+    else if (cosine < -1.0f)
+        cosine = -1.0f;
+    return acosf(cosine < -1.0f ? -1.0f : (cosine < 1.0f ? cosine : 1.0f)) * 57.295776f;
 }
 
 /* whether the soldier may throw what it holds at the target it has */
@@ -728,7 +746,9 @@ static inline bool mayThrow(const SimpleSoldierAi2Ext *self) /* derived name */
     if (self->unknown348->time30 + 0.5f > time)
         return false;
     const Machines00ad5370 *state = self->unknown380;
-    const float reach = mayChange(state) && time - state->time10 >= -1.0f ? 3.5f : 3.0f;
+    float reach = 3.0f;
+    if (mayChange(state) && time - state->time10 >= -1.0f)
+        reach = 3.5f;
     const float height = info->soldierTarget.get()->position.y - self->pos.y;
     if (height < -0.75f || height >= 2.0f)
         return false;
@@ -739,12 +759,12 @@ static inline bool mayThrow(const SimpleSoldierAi2Ext *self) /* derived name */
  * counted, a fall and a landing, the point it looks at, the slope it leans on, a hit taken by its
  * strength and side, the motion codes of the frame, its weapon's next kind and its state's step;
  * whether it is in the state asked for. Every name here is derived. */
-// NONMATCHING: 15823 bytes for 15943, the whole text; the base's up to the inner loop but for the
-// frame's size (0x138 for 0x148), and most of the fall and of the hit. Open, in the function's
-// order: the inner loops' far way (0x43ce32; at 0x43cff2 the base carries the infinity and the flag
-// through the merge); the old ground's copy (0x43d2e6, one vector there); the lean's zeros
-// (0x43daee); the second list's tests (0x43e221); the way back's arithmetic (0x43e349 to 0x43e75b);
-// guarded and the cap (0x43e889, 0x43ebc1).
+// NONMATCHING: about the base's 15943 bytes, the whole text; its frame, and its parts up to the
+// inner loop, the fall, the way back and the hit but for these, in the function's order: the inner
+// loops' far way (0x43ce32; at 0x43cff2 the base carries the infinity and the flag through the
+// merge); the old ground's copy (0x43d2e6, one vector there); the lean's zeros (0x43daee); the
+// second list's tests (0x43e221); the way back's w (0x43e34f, 0x43e3fd: a value there, read through
+// an address here); guarded (0x43e889).
 bool FUN_0043c7b0(SimpleSoldierAi2Ext *self) /* derived name */
 {
     if (self->unknown48b) {
@@ -908,32 +928,25 @@ bool FUN_0043c7b0(SimpleSoldierAi2Ext *self) /* derived name */
         look = &part->look70;
     } else if (const SoldierTargetInfo *held = self->held9a8.get()) {
         const int kind = targetKind(held);
-        if (kind == 11) {
+        if (kind == 1) {
+            look = &self->part388->unknown0;
+        } else if (kind == 11) {
             const SoldierTarget *target = held->soldierTarget.get();
             const Object016b85e0 *child = target->entity.get()->parent;
             look = child ? &child->unknown120 : &held->worldPosition();
             self->unknown54b = true;
-        } else if (kind == 1) {
-            look = &self->part388->unknown0;
         } else {
             Float4A behind;
             if (pointBehind(self, &behind)) {
-                const Float4A back = normalized(
-                    Float4A(behind.x - self->pos.x, 0.0f, behind.z - self->pos.z, behind.w));
-                const Float4A &at = held->worldPosition();
-                const Float4A toward =
-                    normalized(Float4A(at.x - self->pos.x, 0.0f, at.z - self->pos.z, at.w));
+                const Float4A back = normalizedXZ(behind - pos);
+                const Float4A toward = normalizedXZ(held->worldPosition() - pos);
                 if (FUN_00441a50(toward, back) > 90.0f) {
                     float reach = 4.0f;
                     if (targetKind(held) == 0 && !(held->recognitionFlags & 0x80) &&
                         held->unknown78 <= 15) {
-                        const Float4A way = normalized(Float4A(behind.x - self->pos.x, 0.0f,
-                                                               behind.z - self->pos.z, behind.w));
-                        const float turned =
-                            way.x * self->dirXZ.x + way.z * self->dirXZ.z + way.y * self->dirXZ.y;
-                        const float angle =
-                            acosf(std::max(std::min(turned, 1.0f), -1.0f)) * 57.2957764f;
-                        reach = angle > 30.0f ? 6.0f : 8.0f;
+                        reach = 8.0f;
+                        if (degreesBetween(normalizedXZ(toward), self->dirXZ) > 30.0f)
+                            reach = 6.0f;
                     }
                     self->unknown54b = distanceXZ(self->pos, held->worldPosition()) > reach;
                 }
@@ -1159,8 +1172,8 @@ bool FUN_0043c7b0(SimpleSoldierAi2Ext *self) /* derived name */
                 }
                 motion = self->motion340;
                 const bool capped = motion->holds(D_57d4f84);
-                if (strength > 1 && capped)
-                    strength = 1;
+                if (strength > 1)
+                    strength = capped ? 1 : strength;
                 if (strength > 0 &&
                     (!FUN_0045e660(self) || motion->has(D_57d5318) || self->unknowna74 == 1)) {
                     if (self->unknowna74 == 1)
@@ -1281,7 +1294,9 @@ bool FUN_0043c7b0(SimpleSoldierAi2Ext *self) /* derived name */
                 const int state = self->part388->unknown48;
                 wait = state == 3 ? 10.0f : state != 0 ? 5.0f : 10.0f;
             }
-            next = weapon == -1 && self->time520 - self->time36c >= wait ? 1 : wanted;
+            next = wanted;
+            if (weapon == -1 && self->time520 - self->time36c >= wait)
+                next = 1;
         }
     }
     if (!ranged && weapon != 8)
@@ -1383,6 +1398,18 @@ bool FUN_004417e0(SimpleSoldierAi2Ext *self, const Float4A &from,
         }
     }
     return false;
+}
+
+/* derived name: the angle in degrees between two directions laid flat */
+float FUN_00441a50(const Float4A &a, const Float4A &b) /* derived name */
+{
+    return degreesBetween(normalizedXZ(a), normalizedXZ(b));
+}
+
+/* derived name: the angle in degrees between the soldier's direction and another laid flat */
+float FUN_00441cd0(SimpleSoldierAi2Ext *self, const Float4A &direction) /* derived name */
+{
+    return degreesBetween(normalizedXZ(direction), self->dirXZ);
 }
 
 /* derived names: FUN_0044e770 (4714 bytes) works out the point the object

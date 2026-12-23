@@ -918,10 +918,6 @@ int Object016d3908::FUN_013d0470()
     return ran;
 }
 
-// NONMATCHING: 1001 bytes for 1004, 192 of 195 aligned (round 2300D); every slot the base's. One
-// statement is left, `reach.lengths = lengths`: the base stores it through a register that holds the
-// address (0xf52c1b, 0xf52c38), as the root's and the end's are, and loads VECTOR_W ahead of it (0xf52c03); here
-// the store is at the frame address itself
 /* derived names: bends the limb root, middle, end so that its end reaches its target entry's
  * point (+0x10), giving the fade's entries of the root and the middle the turns found and the
  * end its target entry's rotation (+0x20), each entry's flag 1 and the fade's word at +0x6c set
@@ -936,7 +932,7 @@ void FUN_00f52950(Object016d3908 *fade, int end, int root, int middle) /* derive
     reach.end = joint(fade, end).unknown50;
     Float4A lengths;
     FUN_00f51a70(lengths, target.floats().unaligned(), end, middle, root, fade);
-    reach.lengths = lengths;
+    reach.lengths = lengths.data();
     Turns013df660 turns;
     turns.root = VECTOR_W.floats();
     turns.middle = VECTOR_W.floats();
