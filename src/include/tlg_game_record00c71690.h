@@ -110,6 +110,10 @@ class Record00c71690 /* derived name */
 
 class TextBuffer00d705f0; /* tlg_game_textbuffer00d705f0.h */
 
+/* the object a name names into `object` when this thread may use it and its
+ * type is `type` itself, else null (leaf_00c6c310_named.cpp) */
+void findObjectOf(const Name &name, const Type00503fb0 *type, void *&object); /* derived name */
+
 /* derived names: the head of a binary object file, 0x2c bytes, as
  * FUN_00c747e0 writes it and FUN_00c74fd0 reads it (0xc7501a to 0xc75084):
  * where the objects and the three lists of names start, the number of the

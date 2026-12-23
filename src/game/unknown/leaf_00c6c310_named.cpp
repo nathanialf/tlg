@@ -1,0 +1,23 @@
+/* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_node.h"
+#include "tlg_game_object016b9108.h"
+#include "tlg_game_record00c71690.h"
+
+/* derived name: findNamedOf()'s look-up out of line, its answer in `object`.
+ * Its body has no address in the executable: the link inlined it at the
+ * eleven sites of the object files' reader and writer (FUN_00c6c310,
+ * 0xc6c452, 0xc6c59c, 0xc6c6e9; FUN_00c6ee20, 0xc6ef4e, 0xc6f16f, 0xc6fece;
+ * FUN_00c74fd0, 0xc75f7e, 0xc7622b; FUN_00c781c0, 0xc782c9, 0xc78532,
+ * 0xc79036). At each the type is a branch and the object found is tested
+ * against null once more behind it, as Member05938c40_38::find's is. The
+ * type is told at run time and the answer is bytes to both askers that work
+ * out a place in it (0xc782d2, 0xc6c5a2: the address alone) */
+void findObjectOf(const Name &name, const Type00503fb0 *type, void *&object)
+{
+    object = 0;
+    if (type) {
+        Object016b9108 *named = static_cast<Object016b9108 *>(D_17ac870[name.index].record18);
+        if (named && ((named->flags16 & 4) || D_16dc098) && named->type == type)
+            object = named;
+    }
+}

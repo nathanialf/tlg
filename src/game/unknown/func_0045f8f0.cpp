@@ -733,14 +733,16 @@ static inline bool mayThrow(const SimpleSoldierAi2Ext *self) /* derived name */
     return distanceXZ(self->pos, info->soldierTarget.get()->position) <= reach;
 }
 
-/* the ground it stands on taken anew: false where it fell to its death, or fell or rose off the mesh */
+/* the ground it stands on taken anew: false where it fell to its death, or fell or rose off the mesh;
+ * its one user is FUN_0043c7b0 (its three ways out: 0x43d3da, 0x43d8e5, 0x43d98a) */
 static inline bool stands(SimpleSoldierAi2Ext *self, const Float4A &pos,
                           float fall) /* derived name */
 {
     Part0043c0c0_348 *part = self->unknown348;
     const Float4Data before = part->ground;
+    const float now = self->time520;
     part->ground = pos;
-    part->time3c = self->time520;
+    part->time3c = now;
     if (fall >= 17.0f) {
         if (const Object016b85e0 *node = self->node)
             postMessage(D_57d528c, node->name, D_57d5290);

@@ -33,10 +33,11 @@ static inline const char *originalValue(const Object016b9108 *object,
 {
     if (!object->name10.index)
         return 0;
-    const Object016b9108 *original = findNamedOf<Object016b9108>(object->name10, object->type);
+    void *original;
+    findObjectOf(object->name10, object->type, original);
     if (!original || original == object)
         return 0;
-    return reinterpret_cast<const char *>(original) + property->offset;
+    return static_cast<const char *>(original) + property->offset;
 }
 
 /* derived name: the object of a name's entry when this thread may use it,
@@ -93,11 +94,11 @@ template <class T> static inline const char *readValue(const char *data, void *v
  * `referencesOnly` set only the objects referred to are looked at, with
  * `skip` set a value is passed over; the bytes after the value are handed
  * back */
-// NONMATCHING: 4,899 bytes of 5,097, 790 instructions aligned (round 2306E): `name` reaches the base
+// NONMATCHING: 4,810 bytes of 5,097, 810 instructions aligned (round 2308E): `name` reaches the base
 // as its index (0xc781d4), which needs FUN_00c74fd0 written; 0x593a588's function is called by address
 // until FUN_001bd010 stores it; the table's test stands before referencesOnly's in the base (0xc78205);
-// the first question's flag is tested the other way round (0xc783a3); the original's type is tested by a jump
-// in the base (0xc78532); the two switches' cases stand in another order (0xc78baa, 0xc793a7)
+// the first question's flag is tested the other way round (0xc783a3); the two switches' cases stand in
+// another order (0xc78baa, 0xc793a7)
 const char *FUN_00c781c0(Record00c71690 *record, const char *data, const Property00e78f90 *property,
                          Object016b9108 *object, Name name, int referencesOnly,
                          int skip) /* derived name */
@@ -168,12 +169,11 @@ const char *FUN_00c781c0(Record00c71690 *record, const char *data, const Propert
         const Enumeration00e78f90 *records = property->enumeration;
         if (!records || referencesOnly || records->kind != 2)
             return data;
-        const unsigned offset = property->offset;
+        char *value = reinterpret_cast<char *>(object) + property->offset;
         const char *from = 0;
         if (property->unknown4 & 0x40)
             from = originalValue(object, property);
         if (!skip) {
-            char *value = reinterpret_cast<char *>(object) + offset;
             *reinterpret_cast<u64 *>(value) = *reinterpret_cast<const u64 *>(data);
             data += sizeof(u64);
             if (from)

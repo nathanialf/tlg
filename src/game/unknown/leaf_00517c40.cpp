@@ -73,13 +73,18 @@ static inline void turnsAlong(Float4A *turns, const Float4A *points, int count)
     turns[count - 1] = turn;
 }
 
-/* derived name: a vector turned by a rotation's rows, w 1 */
-static inline Float4A turned(const Float4A &v, const Rows0134b9f0 &rows)
+/* derived name: a vector turned by a rotation's rows, w 1; `out` may be the
+ * vector itself, so x and y wait until z is made. Both composing loops show
+ * it: x's and y's sums are added as written, as a named value's are, z's is
+ * regrouped (0x51916d, 0x5192f4) */
+static inline void turnBy(Float4A &out, const Float4A &v, const Rows0134b9f0 &rows)
 {
     const float x = v.x * rows.rows[0].x + v.y * rows.rows[1].x + v.z * rows.rows[2].x;
     const float y = v.x * rows.rows[0].y + v.y * rows.rows[1].y + v.z * rows.rows[2].y;
-    const float z = v.x * rows.rows[0].z + v.y * rows.rows[1].z + v.z * rows.rows[2].z;
-    return Float4A(x, y, z, 1.0f);
+    out.z = v.x * rows.rows[0].z + v.y * rows.rows[1].z + v.z * rows.rows[2].z;
+    out.x = x;
+    out.y = y;
+    out.w = 1.0f;
 }
 
 /* derived name: a rotation made unit length, VECTOR_W when it is too short
@@ -122,22 +127,24 @@ static inline Vector4 relativeTo(const Float4A &turn, const Float4A &point, cons
     const Vector4 relative(product);
     Rows0134b9f0 rows;
     FUN_0134b9f0(&rows, inverse);
-    offset = turned(point - basePoint, rows);
+    turnBy(offset, point - basePoint, rows);
     return relative;
 }
 
 /* derived name: a point and its rotation taken back from being seen from
- * another's */
-static inline void compose(Float4A &point, Float4A &turn, const Float4A &basePoint,
-                           const Float4A &baseTurn)
+ * another's (the rotation first, as relativeTo() has them: both loops form the
+ * points' index before the turns', 0x5190c7 and 0x519215) */
+static inline void compose(Float4A &turn, Float4A &point, const Float4A &baseTurn,
+                           const Float4A &basePoint)
 {
     Float4A product;
     FUN_013439c0(&product, &baseTurn, &turn);
     turn = product;
     Rows0134b9f0 rows;
     FUN_0134b9f0(&rows, baseTurn);
-    const Float4A offset = turned(point, rows);
-    point = Float4A(offset.x + basePoint.x, offset.y + basePoint.y, offset.z + basePoint.z, 1.0f);
+    Float4A offset;
+    turnBy(offset, point, rows);
+    point = offset + basePoint;
 }
 
 /* derived name: an axis made unit length, the fallback when it has none */
@@ -210,6 +217,23 @@ static inline Float4A cubicPoint(const Float4A &p0, const Float4A &p1, const Flo
                    p0.z * a + p1.z * b + p2.z * c + p3.z * t3, p0.w);
 }
 
+/* derived name: a point put through a matrix, w 1: the function that
+ * func_00a104a0.cpp has under this name, the result four floats. That it is a
+ * function shows in the last loop too, which stays scalar (0x519750): the 1
+ * goes into the array as an integer, copied out of the returned value, and
+ * the vectoriser takes no loop whose loads and stores of one array differ in
+ * type */
+static inline Float4 transformPoint(const Matrix01343890 &matrix, const Float4A &point)
+{
+    return Float4(point.x * matrix.rows[0].x + point.y * matrix.rows[1].x +
+                      point.z * matrix.rows[2].x + matrix.rows[3].x,
+                  point.x * matrix.rows[0].y + point.y * matrix.rows[1].y +
+                      point.z * matrix.rows[2].y + matrix.rows[3].y,
+                  point.x * matrix.rows[0].z + point.y * matrix.rows[1].z +
+                      point.z * matrix.rows[2].z + matrix.rows[3].z,
+                  1.0f);
+}
+
 /* derived name: the path's point at a distance from its current one */
 static inline PathPoint0051b980 pointAt(Object016ab1d8 *path, float distance)
 {
@@ -218,12 +242,11 @@ static inline PathPoint0051b980 pointAt(Object016ab1d8 *path, float distance)
     return FUN_0051e920(path, point, offset, distance >= 0.0f);
 }
 
-// NONMATCHING: the frame 0x308 for 0x318. 0x517c40 to 0x5183db is the base's but
-// for the order the two lengths are picked in (0x517f83: the front one first).
-// Left, in order: the main loop's registers (0x5183db to 0x5184d9: the sign
-// mask loaded again in each arm, the index in rbx); the first relative arm's
-// second offset taken before the rotations' dot product (0x51861f) and its
-// twin (0x51889c); 0x518ff0; the cubic (0x51956e to 0x519666).
+// NONMATCHING: the frame 0x328 for 0x318 (one 16-byte slot more). Left, in
+// order: the main loop's registers (0x5183db to 0x519083: the sign mask and
+// the zero, which the base makes again in each arm, and the orders that follow
+// from them, 0x51861f, 0x51889c, 0x518980, 0x518ff0); the cubic (0x519519 to
+// 0x51969e: the base reads the first point's four lanes before anything else).
 /* derived names: the path made of two others, `blend` of the way from the
  * first to the second, each taken from its own current point moved by its
  * offset and by its share of `step`. Both are cut into points at the same
@@ -301,9 +324,9 @@ void FUN_00517c40(Object016ab1d8 *path, Object016ab1d8 *from, Object016ab1d8 *to
         }
     }
     for (int i = current - 1; i >= 0; --i)
-        compose(points[i], turns[i], points[i + 1], turns[i + 1]);
+        compose(turns[i], points[i], turns[i + 1], points[i + 1]);
     for (int i = current + 1; i < total; ++i)
-        compose(points[i], turns[i], points[i - 1], turns[i - 1]);
+        compose(turns[i], points[i], turns[i - 1], points[i - 1]);
 
     Object016b9108 *navmesh = from->Navmesh.get();
     const PathPoint0051b980 first = pointAt(from, fromOffset + extra);
@@ -311,21 +334,14 @@ void FUN_00517c40(Object016ab1d8 *path, Object016ab1d8 *from, Object016ab1d8 *to
     emptyPath(path);
     FUN_00516950(path, points, total, current, Float4A(0.0f, 0.0f, 0.0f, 0.0f), 0, mode);
     if (extra != 0.0f || step != 0.0f) {
-        const PathPoint0051b980 here = pointAt(path, extra);
+        const Float4A here = pointAt(path, extra).point;
         const float reach = step * 0.3333f;
         const Float4A at = cubicPoint(first.point, first.point + first.direction30 * reach,
                                       second.point - second.direction30 * reach, second.point, t);
         Matrix01343890 matrix;
         FUN_01343890(&matrix, Float4A(VECTOR_W), at);
         for (int i = 0; i < total; ++i) {
-            const Float4A offset = points[i] - here.point;
-            points[i] = Float4A(offset.x * matrix.rows[0].x + offset.y * matrix.rows[1].x +
-                                    offset.z * matrix.rows[2].x + matrix.rows[3].x,
-                                offset.x * matrix.rows[0].y + offset.y * matrix.rows[1].y +
-                                    offset.z * matrix.rows[2].y + matrix.rows[3].y,
-                                offset.x * matrix.rows[0].z + offset.y * matrix.rows[1].z +
-                                    offset.z * matrix.rows[2].z + matrix.rows[3].z,
-                                1.0f);
+            points[i] = transformPoint(matrix, points[i] - here);
         }
         FUN_00516950(path, points, total, current, Float4A(0.0f, 0.0f, 0.0f, 0.0f), 0, mode);
     }
