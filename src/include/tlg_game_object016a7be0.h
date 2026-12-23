@@ -46,15 +46,17 @@ struct Entry016a7be0_220 { /* derived name */
  * the script functions that read them (leaf_002a1b60.cpp). */
 class Object016a7be0;
 
-/* the average level of a track between two times (not traced further: it
- * clamps both to [0, length] and answers 0 unless the mode is 1 and the
- * first is below the second) */
-int FUN_0029e4a0(int mode, const Array01343a80<float> *levels, float *average, float length,
+/* the average level of a track between two times (leaf_0029e4a0.cpp): both
+ * clamped to [0, length]; 0 unless the mode is 1 and the first is below the
+ * second */
+int FUN_0029e4a0(int mode, const Array01343a80<float> &levels, float *average, float length,
                  float from, float to, float step); /* derived name */
 
-/* the lowest and the highest level of a track between two times (not
- * traced further) */
-int FUN_0029e280(Object016a7be0 *track, const Array01343a80<float> *levels, float *minimum,
+/* the lowest and the highest level of a track between two times
+ * (leaf_0029e4a0.cpp): both clamped to [0, distance]; 0 unless isReady is 1
+ * and the first is below the second; with the mode set, the levels between
+ * them count where they are above 0 */
+int FUN_0029e280(Object016a7be0 *track, const Array01343a80<float> &levels, float *minimum,
                  float *maximum, int mode, float from, float to, float step); /* derived name */
 
 class Object016a7be0 : public Object01343880 /* derived name */
@@ -154,7 +156,7 @@ class Object016a7be0 : public Object01343880 /* derived name */
     int lowestLevel(float from, float to, float *minimum) /* derived name */
     {
         float maximum = 0.0f;
-        return FUN_0029e280(this, &widths, minimum, &maximum, 1, from, to, widthInterval);
+        return FUN_0029e280(this, widths, minimum, &maximum, 1, from, to, widthInterval);
     }
 
     /* the highest level of the first track between two times, the lowest
@@ -163,7 +165,7 @@ class Object016a7be0 : public Object01343880 /* derived name */
     int highestLevel(float from, float to, float *maximum) /* derived name */
     {
         float minimum = 0.0f;
-        return FUN_0029e280(this, &widths, &minimum, maximum, 1, from, to, widthInterval);
+        return FUN_0029e280(this, widths, &minimum, maximum, 1, from, to, widthInterval);
     }
 
     /* the average level of the first track between two times at a step: the
@@ -172,7 +174,7 @@ class Object016a7be0 : public Object01343880 /* derived name */
     int averageLevel(const Array01343a80<float> &levels, float from, float to, float step,
                      float *average) /* derived name */
     {
-        return FUN_0029e4a0(isReady, &levels, average, distance, from, to, step);
+        return FUN_0029e4a0(isReady, levels, average, distance, from, to, step);
     }
 
     /* the lowest level of the second track between two times floored to a
@@ -184,7 +186,7 @@ class Object016a7be0 : public Object01343880 /* derived name */
     {
         float minimum = 0.0f;
         float maximum = 0.0f;
-        if (!FUN_0029e280(this, &gearLimits, &minimum, &maximum, 0, from, to, floorHeightInterval))
+        if (!FUN_0029e280(this, gearLimits, &minimum, &maximum, 0, from, to, floorHeightInterval))
             return 0;
         *gear = floorf(minimum);
         return 1;
