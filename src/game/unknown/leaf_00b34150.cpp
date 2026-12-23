@@ -3,26 +3,18 @@
 
 /* The constructor: the members in order (the lock's byte cleared, the record
  * pointer cleared, the names, the context and its pointer), the settings'
- * defaults and the six values after them, then the record and the nine
+ * defaults, the three counts and the half extents, then the record and the nine
  * objects made through the hook, the state at +0xe0 reset and the lock made,
  * unnamed. */
-// NONMATCHING: the base stores 2000.0 and 1000.0 at +0xd4 and +0xd8 as two
-// dword stores; the build merges them into one `movabs rax; mov [+0xd4], rax`
-// (DAGCombiner MergeConsecutiveStores: the f32 run +0xd4..+0xdc ends the store
-// sequence before the first call). Every other instruction is equal (174/192,
-// 845 against 848 bytes). Placing the three floats in the mem-initializers
-// stops the merge but moves their stores before the context's (out of the
-// base's order); the context pointer last in the body gives 848 bytes, the
-// same order problem.
 Object016b5608::Object016b5608() : table(0), contextUsed(&context)
 {
     settings.reset();
     unknownc8 = 128;
     unknowncc = 1024;
     unknownd0 = 128;
-    unknownd4 = 2000.0f;
-    unknownd8 = 1000.0f;
-    unknowndc = 2000.0f;
+    halfExtents[0] = 2000.0f;
+    halfExtents[1] = 1000.0f;
+    halfExtents[2] = 2000.0f;
     table = Table016b5608::create();
     for (int i = 0; i < 9; ++i)
         objects[i] = Object009066d0::create();

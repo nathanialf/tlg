@@ -19,6 +19,7 @@
 #include "tlg_game_blend013d43c0.h"
 #include "tlg_game_float4_operators.h"
 #include "tlg_game_grid0097bb30.h"
+#include "tlg_game_object016ab1d8.h"
 #include "tlg_game_object016ab5d0.h"
 #include "tlg_game_object016b9108_inline.h"
 #include "tlg_game_object016cde08.h"
@@ -165,15 +166,27 @@ static inline Object016b9108 *copyOf(Object016b9108 *source)
     return 0;
 }
 
+/* derived name: a point moved onto the plane through an origin with a normal (leaf_0101e3a0.cpp has the same body for
+ * its own file); not written. The six floats are what the base's call passes (0x112ce42 to 0x112ceb2) */
+void FUN_0113e1a0(Float4 *point, float nx, float ny, float nz, float ox, float oy, float oz);
+
+/* derived name: the path the condor follows, as a reference of the caller's own: taken for a test and dropped
+ * (0x112cc35 to 0x112ccb3), then taken again for its direction (0x112ccd0 to 0x112cd8d) */
+static inline Ref00503fb0<Object016ab1d8> detailPathOf(const Object016a8430 &condor)
+{
+    return condor.part5d8;
+}
+
 /* derived names: the step of the bird's head. The step's time and its rate are kept and the instance's status begins
  * anew; the pivot set asked for is taken (the one at +0x2e8 once, else the one at +0x2e0, else the first), and the set
  * at +0x2d8, a copy of it when there is none, moves towards it by pivotSetInterp. */
 // In this file for the vector constants it reads (0x5ad3520 to 0x5ad3580: 0x112c6ed, 0x112c754, 0x112c7ab, 0x112c830).
-// NONMATCHING: 5,656 bytes of 29,922, 664 of 5,346 instructions aligned: the first parts alone, 0x112bcd0 to 0x112cced
-// (4,125 bytes) but for the two products kept at 0x112cbde and 0x112cbe6; the rest is not written. Open in them: the
-// loop over the pivots' lists is unrolled by five here and stands in the base (its inner body 0x112bfe1 to 0x112c13a),
-// the order of the interpolation's loads (0x112bfed), and the way of a released object, which joins the flag's one test
-// in the base (0x112cc2b to 0x112ccb3) and has a test of its own here.
+// NONMATCHING: 5,851 bytes of 29,922, 678 of 5,346 instructions aligned: the first parts alone, 0x112bcd0 to 0x112cefa,
+// but for the two products kept at 0x112cbde and 0x112cbe6 and the three differences from 0x112cd92 to 0x112cdf0, whose
+// users are not written; the rest is not written. Open in them: the loop over the pivots' lists is unrolled by five
+// here and stands in the base (its inner body 0x112bfe1 to 0x112c13a), the order of the interpolation's loads
+// (0x112bfed), the way of a released object, which joins the flag's one test in the base (0x112cc2b to 0x112ccb3) and
+// has a test of its own here, and the position, one load of 16 bytes in the base (0x112ce61) and four here.
 void Command016c1640::FUN_0112bcd0(float step)
 {
     Object016c1640 *const gaze = owner;
@@ -307,13 +320,20 @@ void Command016c1640::FUN_0112bcd0(float step)
     }
 
     FUN_011331c0();
-    if (unknown13d8 && gaze->unknown460->unknown2c && unknown13d8->ref5d8.get()) {
+    if (condor13d8 && gaze->unknown460->unknown2c && condor13d8->part5d8.get()) {
         /* INFERRED as a local: read once behind the null test and ahead of the raise (0x112cc18), kept over the raise
          * and the release, tested behind them (0x112ccb3) */
         const bool hidden = unknown18e0 & 1;
-        if (unknown13d8->held().get() && !hidden) {
-            const Ref00503fb0<Object016b9108> held = unknown13d8->held();
-            /* not written: the point at the held object's +0x2c0 (0x112cced) and its users, from 0x112ce8c on */
+        if (detailPathOf(*condor13d8).get() && !hidden) {
+            const Float4A direction = detailPathOf(*condor13d8).get()->BaseDir;
+            const Float4A side = axisX(rotation1550);
+            const Float4A up = axisY(rotation1550);
+            const Float4Data position = unknown18->position20;
+            Float4 ahead(position.x + direction.x, position.y + direction.y,
+                         position.z + direction.z, position.w);
+            FUN_0113e1a0(&ahead, up.x, up.y, up.z, position.x, position.y, position.z);
+            /* not written: the way from the position to `ahead`, normalized, with `side` where it is too short
+             * (0x112ceff to 0x112d03d), and on */
         }
     }
 }

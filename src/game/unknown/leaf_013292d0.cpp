@@ -2,18 +2,23 @@
 #include "tlg_game_format01327490.h"
 #include "tlg_libc.h"
 
+/* derived name: a value held between two others, the high one tested first
+ * (seven times below: 0x1329389, 0x13293bd, 0x132940b, 0x1329479, 0x13294a4,
+ * 0x13294cf, 0x13294f5) */
+static inline int clamp(int value, int low, int high)
+{
+    value = value < high ? value : high;
+    return value > low ? value : low;
+}
+
 /* derived name: a float's bits with `shift` added to its exponent, kept
  * within the exponent's eight bits; a zero exponent stays */
 static inline u32 scaleExponent(u32 bits, int shift) /* derived name */
 {
     const u32 exponent = (bits >> 23) & 0xff;
     u32 moved = 0;
-    if (exponent != 0) {
-        int e = exponent + shift;
-        e = e < 255 ? e : 255;
-        e = e > 0 ? e : 0;
-        moved = (e << 23) & 0x7f800000;
-    }
+    if (exponent != 0)
+        moved = (clamp(exponent + shift, 0, 255) << 23) & 0x7f800000;
     return (bits & 0x807fffff) | moved;
 }
 
@@ -22,9 +27,7 @@ static inline u32 scaleExponent(u32 bits, int shift) /* derived name */
 static inline u32 roundToBits(float value, u8 bits) /* derived name */
 {
     const int limit = (1ull << bits) - 1;
-    int rounded = (int)floor(value + 0.5);
-    rounded = rounded < limit ? rounded : limit;
-    return rounded > 0 ? rounded : 0;
+    return clamp((int)floor(value + 0.5), 0, limit);
 }
 
 /* derived names: FUN_01326d20 for a format of three mantissas and a shared
@@ -33,7 +36,7 @@ static inline u32 roundToBits(float value, u8 bits) /* derived name */
  * their width less one less the largest of their exponents, rounded and
  * limited to their width; the largest exponent, limited to the fourth
  * width's range and biased, is the fourth value */
-// NONMATCHING: 96/196 at 701 of 697: the selection, the three exponent scalings, the three roundings, the shared exponent and the packing are the base's instructions in the base's order. LEFT: (1) `largest - 127` (0x13293e4, `add r8d, -0x7f`) stands in the block before the third scaling's test in the base, in the last block here (written after the roundings; written first it would stand in the entry block: not tried); (2) the registers that follow: 127 in r12d (r8d here), the second float in r11d (r12d), the third exponent in r13d (r11d), the largest in r8d (r13d), 0 in r15d and -1 in r14d (swapped here). Settled by compiles: the scaling is PER COMPONENT, not a loop (in a loop Reassociate folds `127 - largest` with the `- 1` into 126; the base keeps 127 and `lea ebx, [rbx + rcx - 1]`: the difference was a leaf with three uses when Reassociate ran); the rounding is per component too (in a loop the float's `vmovd` is made at the scaling, GVN's forwarding; the base makes it at the rounding); the three selections are computed before the three loads (0x1329315..0x132931f).
+// NONMATCHING: 123/196 at 697 of 697 bytes, every instruction the base's with registers masked but the place of two moves that follow the registers. LEFT, registers only: 127 less the largest exponent in r11d (the base r12d) and the second lane in r12d (r11d); 0 in r14d and -1 in r15d (swapped in the base); the three widths' limits in ebx, r12d, eax (edx, ebx, r11d); the fourth value in edx (eax).
 void FUN_013292d0(const Format01327490 *__restrict format, u32 *__restrict out, const float *in,
                   u32 swizzle)
 {
@@ -41,10 +44,7 @@ void FUN_013292d0(const Format01327490 *__restrict format, u32 *__restrict out, 
     const u32 selectX = (swizzle >> 12) & 7;
     const u32 selectY = (swizzle >> 15) & 7;
     const u32 selectZ = (swizzle >> 18) & 7;
-    const float x = lanes[selectX];
-    const float y = lanes[selectY];
-    const float z = lanes[selectZ];
-    const float values[3] = {x, y, z};
+    const float values[3] = {lanes[selectX], lanes[selectY], lanes[selectZ]};
     const u32 *raw = reinterpret_cast<const u32 *>(values); /* the floats' bits */
     u32 packed[4];
     const u32 exponentX = (raw[0] >> 23) & 0xff;
@@ -52,6 +52,7 @@ void FUN_013292d0(const Format01327490 *__restrict format, u32 *__restrict out, 
     const u32 exponentZ = (raw[2] >> 23) & 0xff;
     u32 largest = exponentY < exponentZ ? exponentZ : exponentY;
     largest = exponentX < largest ? largest : exponentX;
+    const int exponent = largest - 127;
     const int shift = 127 - largest;
     const u32 scaled[3] = {scaleExponent(raw[0], format->bits[0] + shift - 1),
                            scaleExponent(raw[1], format->bits[1] + shift - 1),
@@ -61,10 +62,7 @@ void FUN_013292d0(const Format01327490 *__restrict format, u32 *__restrict out, 
     packed[1] = roundToBits(mantissas[1], format->bits[1]);
     packed[2] = roundToBits(mantissas[2], format->bits[2]);
     const int bias = (1ull << (format->bits[3] - 1)) - 1;
-    int exponent = largest - 127;
-    exponent = exponent < bias + 1 ? exponent : bias + 1;
-    exponent = exponent > -bias ? exponent : -bias;
-    packed[3] = exponent + bias;
+    packed[3] = clamp(exponent, -bias, bias + 1) + bias;
     out[0] = 0;
     out[1] = 0;
     out[2] = 0;

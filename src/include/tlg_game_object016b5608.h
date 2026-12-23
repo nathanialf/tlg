@@ -557,7 +557,14 @@ struct Settings016b5608 { /* derived name */
 /* The complete destructor, the key function, runs slot 2 (FUN_00b342b0) and
  * then the members' destructors, the names at +0x8c and +0x88 and the lock
  * at +0x8. Slot 2 frees the nine objects at +0x40 and the record at +0x38,
- * clearing each. Slots 3 to 10 are not traced. */
+ * clearing each. Slots 3 to 10 are not traced.
+ * The half extents of the world's box at +0xd4 are one point, an array as the
+ * mesh's origin: FUN_00b33000 reads the three together (0xb33025 to
+ * 0xb33037), negates them for the origin and the box's low corner and keeps
+ * them for its high one (0xb33405 to 0xb33441), and the constructor's three
+ * stores stay apart (0xb33ee0 to 0xb33ef4), where adjacent floats of the
+ * class itself would be joined. A struct of three floats would give the same
+ * bytes. */
 class Object016b5608 /* derived name */
 {
   public:
@@ -597,9 +604,7 @@ class Object016b5608 /* derived name */
     int unknownc8;               /* +0xc8 */
     int unknowncc;               /* +0xcc */
     int unknownd0;               /* +0xd0 */
-    float unknownd4;             /* +0xd4 */
-    float unknownd8;             /* +0xd8 */
-    float unknowndc;             /* +0xdc */
+    float halfExtents[3];        /* +0xd4: derived name */
     int unknowne0;               /* +0xe0 */
     int unknowne4;               /* +0xe4 */
     int unknowne8;               /* +0xe8 */

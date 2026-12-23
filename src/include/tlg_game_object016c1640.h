@@ -9,6 +9,7 @@
 #include "tlg_game_node.h"
 #include "tlg_game_object00c1b7f0.h"
 #include "tlg_game_object0140dc00.h"
+#include "tlg_game_object016a8430.h"
 #include "tlg_game_object016cde08.h"
 
 /* derived names: the base of the member at +0x470 of Object016c1640, whose
@@ -332,23 +333,13 @@ struct Holder0112a9b0 { /* derived name */
 
 class Object016c1640;
 
-/* derived names: an object whose int at +0xcc sets a bit of the head's command (0x112bd5a) */
+/* derived names: an object whose int at +0xcc sets a bit of the head's command (0x112bd5a), with the point the head
+ * stands at (0x112ce61: one unaligned load of 16 bytes) */
 struct Object0112bd56 { /* derived name */
-    u8 unknown0[0xcc];
+    u8 unknown0[0x20];
+    Float4Data position20; /* +0x20 */
+    u8 unknown30[0x9c];
     int unknowncc; /* +0xcc */
-};
-
-/* derived name: the object the command holds at +0x13d8, its class not traced */
-struct Object0112cc01 {
-    u8 unknown0[0x5d8];
-    Ref00503fb0<Object016b9108> ref5d8; /* +0x5d8 (0x112cc01, 0x112ccd0) */
-
-    /* the reference handed out as one of the caller's own: taken for a test and dropped (0x112cc35 to 0x112ccb3), then
-     * taken again (0x112ccd0 to 0x112ccea) */
-    Ref00503fb0<Object016b9108> held() const /* derived name */
-    {
-        return ref5d8;
-    }
 };
 
 /* derived name: the object an instance holds at +0x460, its class not traced */
@@ -390,9 +381,11 @@ class Command016c1640 /* derived name */
     u8 unknown30[0x470];
     Float4A point4a0; /* +0x4a0: the neck support looks at it with 4 in its aiStatus (0x112c779) */
     u8 unknown4b0[0xf28];
-    Object0112cc01 *unknown13d8; /* +0x13d8 (0x112cbb9) */
-    float timeStep;              /* +0x13e0 (0x112bd13) */
-    float rate;                  /* +0x13e4: 1 / timeStep (0x112bd1f) */
+    /* +0x13d8 (0x112cbb9): INFERRED the condor: a counted reference at its +0x5d8 (0x112cc01) to an object with a
+     * direction at +0x2c0 (0x112cced), the condor's registered "DetailPath" and that class's BaseDir */
+    Object016a8430 *condor13d8;
+    float timeStep; /* +0x13e0 (0x112bd13) */
+    float rate;     /* +0x13e4: 1 / timeStep (0x112bd1f) */
     u8 unknown13e8[0xd0];
     Array05943280<int> array14b8; /* +0x14b8: elements not traced */
     Array05943280<int> array14d0; /* +0x14d0: elements not traced */
