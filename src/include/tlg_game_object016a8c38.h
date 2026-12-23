@@ -74,4 +74,8 @@ class Object016a8c38 : public Object016b9108 /* derived name */
     Member013455b0 unknown5f0;           /* +0x5f0 */
 };
 
+/* derived name: the gaze put back; called by the constructor (0x372668) and
+ * FUN_00301810 (0x3018ba); its body is not written */
+void FUN_003726a0(Object016a8c38 *gaze);
+
 #endif

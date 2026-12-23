@@ -264,6 +264,33 @@ static inline PathPoint0051b980 pointAt(Object016ab1d8 *path, float distance)
     return FUN_0051e920(path, point, offset, distance >= 0.0f);
 }
 
+/* derived names: the points of a path at even steps: `backCount` of them from
+ * `backLength` behind up to its current point moved by `shift`, then the rest
+ * of `frontCount` up to `frontLength` ahead, and one more past the last by the
+ * path's direction there. The number of the current point is returned. Each
+ * loop's step is one division ahead of it (0x517591, 0x51774e) */
+// NONMATCHING: the last text measured before this one (round 2366C, p367, a division in each turn): 1,239 bytes of
+// 1,319, 229 of 272 instructions aligned, every call and both walks the base's; this text's figures stand in the
+// round's notes
+int FUN_00517520(Float4A *points, Object016ab1d8 *path, unsigned frontCount, unsigned backCount,
+                 float shift, float frontLength, float backLength)
+{
+    const unsigned current = backCount - 1;
+    int count = 0;
+    const float backStep = 1.0f / (float)current;
+    for (unsigned i = 0; i < backCount; ++i)
+        points[count++] = pointAt(path, ((float)i * backStep - 1.0f) * backLength + shift).point;
+    const float frontStep = 1.0f / (float)(frontCount - 1);
+    for (unsigned i = 1; i < frontCount; ++i) {
+        /* a value of its own: its lanes are stored one by one (0x51787f to
+         * 0x517892), where the points behind are copied whole (0x5176c5) */
+        const Float4A point = pointAt(path, (float)i * frontStep * frontLength + shift).point;
+        points[count++] = point;
+    }
+    points[count] = points[count - 1] + pointAt(path, frontLength + shift).direction30;
+    return current;
+}
+
 // NONMATCHING: 1,451 of 1,538 in place, every instruction the base's in kind and
 // order, the base's size, frame and slots; left, in order: the sum of the two
 // lengths (0x517fa0, the front first in the base, the back here); two values read

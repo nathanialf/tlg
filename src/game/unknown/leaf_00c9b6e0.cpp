@@ -22,8 +22,8 @@ Object016b8b70::Object016b8b70(const Name &name) : Object016ba268(name), unknown
     uvSelect = 0;
     uvScrollSpeed = Float4A(0.0f, 0.0f, 0.0f, 0.0f);
     uvScrollSnap = Float4A(1.0f, 1.0f, 1.0f, 1.0f);
-    color.index = -1;
-    color.weight = 1.0f;
+    color.color = 0xffffffff;
+    color.scale = 1.0f;
     specularIntensity = 0.04f;
     roughnessScale = 1.0f;
     bumpScale = 1.0f;

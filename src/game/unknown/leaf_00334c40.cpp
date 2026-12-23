@@ -2,7 +2,7 @@
 #include "tlg_game_array.h"
 #include "tlg_game_array01343a80.h"
 #include "tlg_game_command003e4440.h"
-#include "tlg_game_condorai2controller.h"
+#include "tlg_game_object016a8bc8.h"
 #include "tlg_game_object016a8430.h"
 #include "tlg_game_object016b9108.h"
 #include "tlg_hks.h"
@@ -53,8 +53,8 @@ int FUN_00334c40(lua_State *state) /* derived name */
                 ArgumentReader00c8c290 sixth(state, 5);
                 FUN_00c91140(&sixth, &kind);
             }
-            if (FUN_00370e40(Ref00503fb0<CondorAi2Controller>(condor->CondorAi2Controller).get(),
-                             condor, &forward, &backward, &key, mode, kind, mark)) {
+            if (FUN_00370e40(Ref00503fb0<Object016a8bc8>(condor->CondorAi2Controller).get(), condor,
+                             &forward, &backward, &key, mode, kind, mark)) {
                 FUN_00d91880(state, 0, 0);
                 pushString(state, "key");
                 FUN_013aacc0(state, key.string(), key.length());

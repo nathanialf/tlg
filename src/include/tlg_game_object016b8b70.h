@@ -4,6 +4,7 @@
 #ifndef TLG_GAME_OBJECT016B8B70_H
 #define TLG_GAME_OBJECT016B8B70_H
 
+#include "tlg_game_color0134a530.h"
 #include "tlg_types.h"
 #include "tlg_game_array.h"
 #include "tlg_game_array01343a80.h"
@@ -79,7 +80,11 @@ class Object016b8b70 : public Object016ba268 /* derived name */
     /* the names from +0x98 on are the registration's (FUN_00c93c40,
      * MaterialDefinition), the types its kinds: 7 a vector, 9 a colour, 5 a
      * pair of floats */
-    Weight00c9ac00 color;              /* +0x98 */
+
+  public:
+    Value0134a530 color; /* +0x98: set by CondorBeakColorAnim's reset() */
+
+  private:
     float specularIntensity;           /* +0xa0 */
     float roughnessScale;              /* +0xa4 */
     float bumpScale;                   /* +0xa8 */

@@ -316,15 +316,12 @@ static inline void setDiagonal(hkMatrix3 &inertia, const Vec4 &diagonal)
 
 /* derived name: half a sphere of a capsule as a mass element (twice: 0x29261
  * to 0x29577 and 0x29577 to 0x2982a). Its centre stands three eighths of the
- * radius off the sphere's, whose middle is at an offset along the frame's z.
- * The inertia is half the sphere's, moved to the half's own centre. */
-static inline hkResult setHalfSphere(hkMassElement &element, const hkTransform &frame,
-                                     const Vec4 &offset, const Vec4 &centerOfMass,
+ * radius off the sphere's. The inertia is half the sphere's, moved to the
+ * half's own centre. */
+static inline hkResult setHalfSphere(hkMassElement &element, const Vec4 &centerOfMass,
                                      const Vec4 &radius, const Vec4 &sphereMass,
                                      const Vec4 &sphereVolume, const Vec4 &half)
 {
-    element.transform.rotation = frame.rotation;
-    element.transform.translation = transformPosition(frame, offset);
     element.properties.centerOfMass.quad = centerOfMass;
 
     /* The sphere's inertia, from the mass as a float (0x29295). */
@@ -361,7 +358,7 @@ static inline hkResult setHalfSphere(hkMassElement &element, const hkTransform &
     return HK_SUCCESS;
 }
 
-// NONMATCHING: 291 instructions of 545 equal in place (545 of them here), 3351 B of 3356.
+// NONMATCHING: 305 instructions of 545 equal in place (545 of them here), 3351 B of 3356.
 // Left: the cylinder's third row and half are read from their slots in the base (0x290a7, 0x290d3), here
 // from registers, so the diagonal is made too early; the cylinder and the near half share a slot there
 // (rbp-0x310).
@@ -407,8 +404,8 @@ hkResult FUN_00028b80(const Vec4 &start, const Vec4 &end, float radius, float ma
     frame.translation = _mm_mul_ps(half, _mm_add_ps(start, end));
 
     const Vec4 radiusSquared = _mm_mul_ps(r, r);
-    const Vec4 cylinderVolume = _mm_mul_ps(length, _mm_mul_ps(radiusSquared, D_14b2060[50]));
     const Vec4 sphereVolume = _mm_mul_ps(r, _mm_mul_ps(radiusSquared, D_14b2060[53]));
+    const Vec4 cylinderVolume = _mm_mul_ps(length, _mm_mul_ps(radiusSquared, D_14b2060[50]));
     const Vec4 volume = _mm_add_ps(sphereVolume, cylinderVolume);
     const Vec4 cylinderMass = _mm_div_ps(_mm_mul_ps(m, cylinderVolume), volume);
     const Vec4 sphereMass = _mm_div_ps(_mm_mul_ps(m, sphereVolume), volume);
@@ -432,18 +429,21 @@ hkResult FUN_00028b80(const Vec4 &start, const Vec4 &end, float radius, float ma
     elements.pushBack(cylinder);
 
     hkMassElement farHalf;
-    if (setHalfSphere(farHalf, frame, vectorOf(zero, zero, _mm_mul_ps(length, half), zero),
-                      vectorOf(zero, zero, _mm_mul_ps(r, _mm_set1_ps(0.375f)), zero), r, sphereMass,
-                      sphereVolume, half) != HK_SUCCESS) {
+    /* The offset is made behind the rotation's copy (0x2930f, 0x2932b). */
+    farHalf.transform.rotation = frame.rotation;
+    farHalf.transform.translation =
+        transformPosition(frame, vectorOf(zero, zero, _mm_mul_ps(length, half), zero));
+    if (setHalfSphere(farHalf, vectorOf(zero, zero, _mm_mul_ps(r, _mm_set1_ps(0.375f)), zero), r,
+                      sphereMass, sphereVolume, half) != HK_SUCCESS) {
         return HK_FAILURE;
     }
     elements.pushBack(farHalf);
     hkMassElement nearHalf;
-    if (setHalfSphere(
-            nearHalf, frame,
-            vectorOf(zero, zero, _mm_sub_ps(_mm_setzero_ps(), _mm_mul_ps(length, half)), zero),
-            vectorOf(zero, zero, _mm_mul_ps(r, _mm_set1_ps(-0.375f)), zero), r, sphereMass,
-            sphereVolume, half) != HK_SUCCESS) {
+    nearHalf.transform.rotation = frame.rotation;
+    nearHalf.transform.translation = transformPosition(
+        frame, vectorOf(zero, zero, _mm_sub_ps(_mm_setzero_ps(), _mm_mul_ps(length, half)), zero));
+    if (setHalfSphere(nearHalf, vectorOf(zero, zero, _mm_mul_ps(r, _mm_set1_ps(-0.375f)), zero), r,
+                      sphereMass, sphereVolume, half) != HK_SUCCESS) {
         return HK_FAILURE;
     }
     elements.pushBack(nearHalf);

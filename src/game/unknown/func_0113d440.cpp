@@ -13,6 +13,7 @@
 #include "tlg_math.h"
 #include "tlg_game_matrix010c25d0.h"
 #include "tlg_game_object00774560.h"
+#include "tlg_game_object013cd320_inline.h"
 #include "tlg_game_reach013ff4e0.h"
 #include "tlg_game_limb01459630.h"
 #include "tlg_game_blend013d43c0.h"
@@ -753,21 +754,20 @@ inline Frame016c1128 toParentSpace(const Frame016c1128 &frame,
 /* derived name: a frame in its parent's space taken out of it, the inverse
  * of toParentSpace: the parent's frame copied lane by lane, the frame's
  * position turned by the parent's rotation and added to the parent's, and
- * the parent's rotation followed by the frame's. The parent's position is
- * read once, ahead of the turn, and added after it from that copy
- * (FUN_01430ae0, 0x1430b21 and 0x1430bad); its rotation is read where the
- * result takes it (0x1430b62) */
+ * the parent's rotation followed by the frame's. In
+ * FUN_01430ae0 the parent's position, read for the copy (0x1430b21), stands
+ * in registers over the turn and is added from them (0x1430bad): the file
+ * sees that no call keeps the parent's address */
 inline void fromParentSpace(Frame016c1128 &frame, const Frame016c1128 &parent) /* derived name */
 {
     Float4A point;
-    const Float4A origin(parent.unknown0);
-    Frame016c1128 result(static_cast<const Float4Data &>(origin),
+    Frame016c1128 result(static_cast<const Float4Data &>(parent.unknown0),
                          static_cast<const Float4Data &>(parent.unknown10.xyzw));
     point = static_cast<const Float4Data &>(frame.unknown0);
     FUN_0134b990(&result.unknown10.xyzw, &point);
-    const float x = origin.x + point.x;
-    const float y = origin.y + point.y;
-    const float z = origin.z + point.z;
+    const float x = parent.unknown0.x + point.x;
+    const float y = parent.unknown0.y + point.y;
+    const float z = parent.unknown0.z + point.z;
     result.unknown0.x = x;
     result.unknown0.y = y;
     result.unknown0.z = z;
@@ -777,10 +777,6 @@ inline void fromParentSpace(Frame016c1128 &frame, const Frame016c1128 &parent) /
 
 /* derived names: the locator's pose taken out of its parent's space as its
  * local frame; then as FUN_01430f20 */
-// NONMATCHING: 108/119 at the base's 509 bytes, registers only: the parent's x, y and z stand in r14, r12 and r13
-// over the turn here, in r12, r13 and r14 in the base (0x1430b21 to 0x1430bb7). Every instruction, slot and jump
-// target is the base's. With the copy taken behind the result the lanes become floats ahead of the turn (545
-// bytes); with the whole parent by value its rotation is read at the call (95/119).
 void FUN_01430ae0(Locator014310d0 *self) /* derived name */
 {
     Frame016c1128 parent;

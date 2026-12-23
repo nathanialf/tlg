@@ -1,6 +1,7 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_command003e4440.h"
 #include "tlg_game_object016a8430.h"
+#include "tlg_game_object016a8650.h"
 
 /* derived names: a script C function: reads its first argument as an object
  * through FUN_00c8c290 and, when it is a condor (the type D_57cc6c8 points
@@ -19,15 +20,15 @@ int FUN_00331f60(lua_State *state) /* derived name */
     int enabled = 0;
     ArgumentReader00c8c290 second(state, 1);
     FUN_00c8c570(&second, &enabled, 0);
-    Part00331f60 *part = condor->part().get();
+    Object016a8650 *part = condor->part().get();
     if (enabled) {
         Float4A vector(0.0f, 0.0f, 0.0f, 0.0f);
         ArgumentReader00c8c290 third(state, 2);
         FUN_00c8edb0(&third, &vector);
-        part->vectorc0 = vector;
-        part->vectorc0.w = 1.0f;
+        _mm_store_ps(part->overwriteTailDstPos.v, vector.vector());
+        part->overwriteTailDstPos.v[3] = 1.0f;
     } else {
-        part->vectorc0 = Float4A(0.0f, 0.0f, 0.0f, 0.0f);
+        part->overwriteTailDstPos = FieldVector(0.0f, 0.0f, 0.0f, 0.0f);
     }
     return 1;
 }

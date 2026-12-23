@@ -13,6 +13,7 @@
 #define TLG_GAME_OBJECT016B9108_INLINE_H
 
 #include "tlg_game_color0134a530.h"
+#include "tlg_game_float2.h"
 #include "tlg_game_base016cbbf8.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object01343880.h"
@@ -43,8 +44,8 @@ class Object016c7700 : public Object016b9108 /* derived name */
     /* inlined in the creator FUN_0036ac20: the base built from the name, then
      * zero at +0x24, then six floats (one 16-byte constant and one eight-byte immediate) */
     Object016c7700(const Name &name)
-        : Object016b9108(name), color(0, 0.0f), unknown2c(1.0f), unknown30(0.1f), unknown34(0.1f),
-          unknown38(0.1f), unknown3c(0.1f)
+        : Object016b9108(name), color(0, 0.0f), materialParam(1.0f), colorShiftTime(0.1f, 0.1f),
+          materialShiftTime(0.1f, 0.1f)
     {
     }
 
@@ -53,12 +54,11 @@ class Object016c7700 : public Object016b9108 /* derived name */
      * (Object016a8b90, 0x36b5ed) */
     Value0134a530 color;
 
-  private:
-    float unknown2c; /* +0x2c: 1.0 from the constructor */
-    float unknown30; /* +0x30: 0.1 from the constructor */
-    float unknown34; /* +0x34: 0.1 from the constructor */
-    float unknown38; /* +0x38: 0.1 from the constructor */
-    float unknown3c; /* +0x3c: 0.1 from the constructor */
+    /* registered, 1 and 0.1 from the constructor; the shift times are one
+     * record of kind 5 each, two floats, stored whole (0x235a5d) */
+    float materialParam;      /* +0x2c */
+    Float2 colorShiftTime;    /* +0x30 */
+    Float2 materialShiftTime; /* +0x38 */
 };
 
 /* derived names: the class whose vtable is at 0x16c7738
@@ -71,12 +71,7 @@ class Object016c7738 : public Object016b9108 /* derived name */
      * the body: the fields in their order, the value at +0x40 copied member by member from D_57d0000 (`mov dword; shr rax, 0x20; mov dword`) */
     Object016c7738(const Name &name) : Object016b9108(name)
     {
-        unknown24 = 0;
-        unknown30 = Float4A(0.0f, 0.0f, 0.0f, 0.0f);
-        unknown40.set(D_57d0000);
-        unknown50 = 0;
-        unknown54 = 0;
-        unknown58 = 0;
+        reset();
         unknown60 = Float4A(0.0f, 0.0f, 0.0f, 0.0f);
         unknown70 = 0;
         unknown80 = Float4A(0.0f, 0.0f, 0.0f, 0.0f);
@@ -84,6 +79,18 @@ class Object016c7738 : public Object016b9108 /* derived name */
     }
 
     virtual ~Object016c7738() {}
+
+    /* derived name: the constructor's first statements, which FUN_00301810
+     * has too on the condor's "turnController" (0x30186f to 0x3018ac) */
+    void reset()
+    {
+        unknown24 = 0;
+        unknown30 = Float4A(0.0f, 0.0f, 0.0f, 0.0f);
+        unknown40.set(D_57d0000);
+        unknown50 = 0;
+        unknown54 = 0;
+        unknown58 = 0;
+    }
 
   private:
     int unknown24; /* +0x24: 0 from the constructor */

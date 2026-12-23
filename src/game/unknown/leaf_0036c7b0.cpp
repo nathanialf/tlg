@@ -15,7 +15,7 @@ Object016a8bc8::~Object016a8bc8() {}
  * the int at +0xe0 cleared, and reset() tail-called. */
 Object016a8bc8::Object016a8bc8(const Name &name) : Object016b9108(name), unknown54(0), unknown5c(0)
 {
-    name120 = this->name;
+    slots.base = this->name;
     unknownE0 = 0;
     reset();
 }

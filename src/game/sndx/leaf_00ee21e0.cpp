@@ -575,22 +575,25 @@ static inline u32 adsrValue(s32 attackMode, u32 attackRate, u32 decayRate, u32 s
         sustainRate < 0 ? (sustainMode == 1 ? 0xc000 : 0x4000) : (sustainMode == 1 ? 0x8000 : 0);
     const s32 rate = sustainRate < 0 ? sustainRate : -sustainRate;
     const u32 releaseKind = releaseMode == 1 ? 1 : 0;
-    return attackKind << 31 | attack << 24 | decay << 20 | level << 16 | sustain | releaseRate |
-           (0x7f + rate) << 6 | releaseKind << 5;
+    return attackKind << 31 | attack << 24 | decay << 20 | level << 16 | sustain |
+           (0x7f + rate) << 6 | releaseKind << 5 | releaseRate;
 }
 
 /* derived name: an envelope's word from the operands of SFX_ENVELOPE and the
  * shorter SFX_MIDI_ADSR (0xee300b, 0xee3967): the time as 12 bits and a power
- * of two */
+ * of two. That the time is halved in a value of its own, made behind the
+ * exponent, is INFERRED from the word's last `or` (0xee39e1), which the
+ * parameter halved in place does not give */
 static inline u32 envelopeValue(s32 attackMode, u32 attackRate, u32 level, u32 time)
 {
     u32 exponent = 0;
-    while (time >= 0x1000) {
-        time >>= 1;
+    u32 mantissa = time;
+    while (mantissa >= 0x1000) {
+        mantissa >>= 1;
         exponent += 0x1000;
     }
     return (attackMode ? 1u : 0u) << 31 | (attackRate & 0x7f) << 24 | (level & 0xff) << 16 |
-           (exponent & 0xf000) | (time & 0xfff);
+           (exponent & 0xf000) | (mantissa & 0xfff);
 }
 
 void FUN_00f0f8d0(void *owner, const char *text, u32 *out, u64 *length);    /* derived name */
@@ -731,9 +734,6 @@ static inline int jump(Track00ee5770 *track, s64 at) /* derived name */
 
 /* derived name: a track's next command, read and carried out; -8 when the
  * sequence ends first or the command is not known */
-// NONMATCHING: 2,371 of 2,373 lines aligned, 10,631 bytes for 10,624. Open is one block, the word of
-// SFX_ADSR and SFX_MIDI_ADSR (0xee37b1 to 0xee388d): the last two `or` keep the word in eax in the
-// base, ours moves it to r9d and edi, and the call's first and third arguments change places
 int FUN_00ee22d0(Track00ee5770 *track, float elapsed) /* derived name */
 {
     const s64 at = track->position;

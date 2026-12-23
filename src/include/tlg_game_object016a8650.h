@@ -40,6 +40,23 @@ class Object016a8650 : public Object016b9108 /* derived name */
 
     void reset(); /* derived name: FUN_0032f0b0, leaf_0032f0b0.cpp */
 
+    /* derived name: reset(), then what a pulse was asked for and stopped at
+     * put back too. In line in FUN_00301810 (0x3019f8 to 0x301a83), its one
+     * site: that it is a member is inferred from the condor's other parts,
+     * whose resets are functions of their own */
+    void resetAll()
+    {
+        reset();
+        finishedElapsedTime = -1.0f;
+        reqFreeMode = 0;
+        reqBattleMode = 0;
+        suspendFatigue = 0;
+        overwriteTailDstPos = FieldVector(0.0f, 0.0f, 0.0f, 0.0f);
+        overwriteBaseStartCmd = Name();
+        targetPosAtCancel = FieldVector(0.0f, 0.0f, 0.0f, 0.0f);
+        aiPosAtCancel = FieldVector(0.0f, 0.0f, 0.0f, 0.0f);
+    }
+
     /* derived name: FUN_00331ba0, func_00332190.cpp */
     void placeAhead(const Object003319f0 *holder);
 
@@ -85,13 +102,19 @@ class Object016a8650 : public Object016b9108 /* derived name */
     FieldVector
         tailSrcPos; /* +0xa0: placeAhead() sets it, reset() clears it (`vmovaps` at 0x32f11d) */
     int tailDstId;  /* +0xb0: -1 from the constructor and reset() */
-    FieldVector overwriteTailDstPos; /* +0xc0 */
-    int isTailDstSwitching;          /* +0xd0 */
-    int isTailDstLock;               /* +0xd4 */
-    int isCheck2ndRayWithRagdoll;    /* +0xd8 */
-    float aimSearchRemainingTime;    /* +0xdc */
-    float tailDstFailureTime;        /* +0xe0 */
-    int rayCastState;                /* +0xe4 */
+
+  public:
+    /* +0xc0: a script sets it, its w 1 (FUN_00331f60: `vmovaps xmmword
+     * [r12+0xc0]` at 0x332135) */
+    FieldVector overwriteTailDstPos;
+
+  private:
+    int isTailDstSwitching;       /* +0xd0 */
+    int isTailDstLock;            /* +0xd4 */
+    int isCheck2ndRayWithRagdoll; /* +0xd8 */
+    float aimSearchRemainingTime; /* +0xdc */
+    float tailDstFailureTime;     /* +0xe0 */
+    int rayCastState;             /* +0xe4 */
     /* +0xf0 and +0x1380: two sets of 27 members, each made by
      * FUN_013455b0 (the constructor's 54 calls, 0xb0 apart), each one's
      * reference at +0x98 dropped by the destructor, last first */

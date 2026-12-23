@@ -6,7 +6,7 @@
 #ifndef TLG_GAME_SLOTS00370C20_H
 #define TLG_GAME_SLOTS00370C20_H
 
-#include "tlg_game_array.h"
+#include "tlg_game_array01343a80.h"
 #include "tlg_game_name.h"
 
 /* a numbered name: the name, its number and a word cleared when it is made
@@ -22,9 +22,10 @@ struct Slot00370c20 /* derived name */
 
 struct Slots00370c20 /* derived name */
 {
-    Array05943280<Slot00370c20> slots; /* +0x0 */
-    u64 used;                          /* +0x18: bit n set while number n is taken */
-    Name base;                         /* +0x20 */
+    Array01343a80<Slot00370c20>
+        slots; /* +0x0: its lock word made free by the controller's constructor */
+    u64 used;  /* +0x18: bit n set while number n is taken */
+    Name base; /* +0x20 */
 };
 
 Name *FUN_00370c20(Slots00370c20 *slots); /* derived name */

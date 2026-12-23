@@ -18,21 +18,19 @@
 #include "tlg_game_node.h"
 
 class Object016b85e0;       /* tlg_game_object016b85e0.h: the scene node */
-class Target002359b0;       /* tlg_game_target002359b0.h */
+class Object002e3680;       /* tlg_game_object002e3680.h: the registered "CondorAi2ActiveMove" */
+class Object016a85e0;       /* tlg_game_object016a85e0.h: "CondorAi2SpEdge" */
+class Object016a8650;       /* tlg_game_object016a8650.h: "CondorAi2TailPulse" */
+class Object016a8688;       /* tlg_game_object016a8688.h: "CondorAi2TailSupport" */
+class Object016a8b90;       /* tlg_game_object016a8b90.h: "CondorTailLightControl" */
+class Object016a8bc8;       /* tlg_game_object016a8bc8.h: "CondorAi2Controller" */
+class Object016a8c38;       /* tlg_game_object016a8c38.h: "CondorAi2AssumedGaze" */
+class Object016c7738;       /* tlg_game_object016b9108_inline.h: "CondorAi2TurnController" */
 class CondorAi2ControlMode; /* tlg_game_condorai2controlmode.h */
 
 /* derived names: what FUN_00516350 stops (its slot 6 called), two of them
  * held by the object at +0x6d0 */
 class Object016ab1d8; /* derived name: tlg_game_object016ab1d8.h */
-
-/* derived name: the object of the counted reference at +0x738: FUN_00331f60
- * writes a vector at +0xc0 (`vmovaps xmmword [r12+0xc0]` at 0x332135) */
-class Part00331f60 : public Counted00c14bc0 /* derived name */
-{
-  public:
-    u8 unknownc[0xb4];
-    Float4A vectorc0; /* +0xc0 */
-};
 
 /* derived names: the record at +0xb0 of the holder below: FUN_0031de50
  * copies its word at +0x8 to a path's +0x33c */
@@ -284,7 +282,7 @@ class Object016a8430 : public Object016b2930 /* derived name */
      * slots; slots 17, 26 and 27 are inherited) */
     virtual void FUN_001af750();                /* slot 7; FUN_003017f0 */
     virtual void slot8();                       /* FUN_00301800 */
-    virtual void reset();                       /* slot 9; FUN_00301810, not written */
+    virtual void reset();                       /* slot 9; FUN_00301810 (leaf_00301810.cpp) */
     virtual void slot10(float step);            /* FUN_00301ea0, not written */
     virtual void slot11(float step);            /* FUN_003073c0, not written */
     virtual void slot12(float step);            /* FUN_0030f370, not written */
@@ -310,9 +308,9 @@ class Object016a8430 : public Object016b2930 /* derived name */
     /* the part at +0x738, a reference of the caller's own: FUN_00331f60
      * raises the count and drops it again before it writes the part
      * (0x33206c to 0x332081) */
-    AtomicRef0045c470<Part00331f60> part() const /* derived name */
+    AtomicRef0045c470<Object016a8650> part() const /* derived name */
     {
-        return part738;
+        return tailPulse;
     }
 
     /* the path at +0x570, a reference of the caller's own: FUN_00373310
@@ -407,7 +405,7 @@ class Object016a8430 : public Object016b2930 /* derived name */
     /* +0x6b8: "CondorAi2Controller", a counted reference: the script's
      * "CondorRequestSpaceCheckByVectors" copies it for its call of
      * FUN_00370e40 (FUN_00334c40: the raise at 0x3350a9) */
-    Ref00503fb0<class CondorAi2Controller> CondorAi2Controller;
+    Ref00503fb0<Object016a8bc8> CondorAi2Controller;
 
     /* +0x6c0: "CondorAi2SlideController", a counted reference: the script's
      * "CondorSlideSpaceCheck" copies it for each call (FUN_00335e80: the
@@ -415,7 +413,9 @@ class Object016a8430 : public Object016b2930 /* derived name */
     Ref00503fb0<class CondorAi2SlideController> CondorAi2SlideController;
 
   private:
-    void *unknown6c8; /* +0x6c8: null from the constructor; not traced */
+    /* +0x6c8: "turnController" (leaf_002efa10.cpp), emptied by exchange in
+     * the destructor (0x2feec4) */
+    AtomicRef0045c470<Object016c7738> turnController;
 
   public:
     /* +0x6d0: "CondorPathGen", a counted reference: FUN_0031de50 copies it
@@ -423,7 +423,11 @@ class Object016a8430 : public Object016b2930 /* derived name */
     Ref00503fb0<Holder00301740> CondorPathGen;
 
   private:
-    u8 unknown6d8[0x20];
+    u8 unknown6d8[0x10];
+    int pathReady;      /* +0x6e8: registered */
+    int isRespawn;      /* +0x6ec: registered */
+    int isPartsChanged; /* +0x6f0: registered */
+    u8 unknown6f4[0x4];
 
   public:
     /* +0x6f8: "Ai2AreaInformation" (regs.txt), null from the constructor */
@@ -456,36 +460,43 @@ class Object016a8430 : public Object016b2930 /* derived name */
     inline void addControlMode(CondorAi2ControlMode *mode); /* derived name */
 
   private:
-    int unknown728; /* +0x728: zero from the constructor; not traced */
-    int unknown72c; /* +0x72c: zero from the constructor; not traced */
-    int unknown730; /* +0x730: zero from the constructor; not traced */
+    /* three Names, released by the destructor (0x2ffda2 to 0x2ffe59) */
+    Name name728;          /* +0x728: not registered */
+    Name aiModeName;       /* +0x72c: registered */
+    Name movementModeName; /* +0x730: registered */
     u8 unknown734[0x4];
-    /* +0x738: a counted reference, emptied by compare-and-swap in the
-     * destructor (`lock cmpxchg qword [rdx], rcx` at 0x2feff6) */
-    AtomicRef0045c470<Part00331f60> part738;
-    void *unknown740; /* +0x740: null from the constructor; not traced */
+    /* +0x738: "tailPulse", a counted reference, emptied by compare-and-swap
+     * in the destructor (`lock cmpxchg qword [rdx], rcx` at 0x2feff6), as
+     * "tailSupport" is (0x2ff074) */
+    AtomicRef0045c470<Object016a8650> tailPulse;
+    AtomicRef0045c470<Object016a8688> tailSupport; /* +0x740 */
     void *unknown748; /* +0x748: null from the constructor; not traced */
     void *unknown750; /* +0x750: null from the constructor; not traced */
-    void *unknown758; /* +0x758: null from the constructor; not traced */
+    /* +0x758: "beakAnim", released the plain way (0x2ffb22) */
+    Ref00503fb0<class CondorBeakColorAnim> beakAnim;
 
   public:
     /* +0x760: the object FUN_002359b0 sets, read through a counted
      * reference (raised and dropped around the read at 0x235a9f) */
-    Ref00503fb0<Target002359b0> target() const /* derived name */
+    Ref00503fb0<Object016a8b90> target() const /* derived name */
     {
-        return held760;
+        return tailLightControl;
     }
 
   private:
-    Ref00503fb0<Target002359b0> held760; /* +0x760 */
-    void *unknown768;                    /* +0x768: null from the constructor; not traced */
-    void *unknown770;                    /* +0x770: null from the constructor; not traced */
-    void *unknown778;                    /* +0x778: null from the constructor; not traced */
-    void *unknown780;                    /* +0x780: null from the constructor; not traced */
-    u8 unknown788[0x8];
-    void *unknown790; /* +0x790: null from the constructor; not traced */
-    u8 unknown798[0x2c];
-    int performLevel; /* +0x7c4: registered; FUN_003a7c40 leaves the path alone at 1 */
+    Ref00503fb0<Object016a8b90> tailLightControl; /* +0x760: registered */
+    /* the next four by their registered names, each emptied by exchange in
+     * the destructor (0x2ff1ac to 0x2ff3c0) */
+    AtomicRef0045c470<Object016a8c38> assumedGaze;                                 /* +0x768 */
+    AtomicRef0045c470<Object016a85e0> spEdge;                                      /* +0x770 */
+    AtomicRef0045c470<class CondorAi2SmallAnimalRecognizer> smallAnimalRecognizer; /* +0x778 */
+    AtomicRef0045c470<Object002e3680> activeMove;                                  /* +0x780 */
+    int motionChannel;                                                             /* +0x788 */
+    int stopChannel;                                                               /* +0x78c */
+    void *unknown790;       /* +0x790: null from the constructor; not traced */
+    int isIdlingTurnEnable; /* +0x798: registered */
+    int unknown79c[10];     /* +0x79c: cleared together by reset(); not traced */
+    int performLevel;       /* +0x7c4: registered; FUN_003a7c40 leaves the path alone at 1 */
     /* +0x7c8: from the constructor's stores (the 512 buckets and the pool's lists cleared, 0x200
      * buckets of 0x18-byte entries, no entries) and the destructor's call of the table's clear()
      * (0x134b7a0) when it holds any (0x2ff7d7) */

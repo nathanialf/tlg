@@ -28,8 +28,6 @@ extern Type059458a8 *D_57d0450;
 extern Type059458a8 *D_57d0828;
 extern Type059458a8 *D_57d0970;
 
-void FUN_003726a0(Object016a8c38 *gaze);
-
 /* CondorAi2AssumedGaze's constructor (FUN_003720d0): the fields cleared in
  * their order, the front direction this unit's VECTOR_Z (cookbook 18022),
  * the four ceiling ray parameters, then the five gaze objects made and

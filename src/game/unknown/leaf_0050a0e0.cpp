@@ -26,7 +26,7 @@ Object016aad98::Object016aad98(const Name &name)
       shotWaitElapesedTime(0.0f), param_shotReserveLightTime(1.8f), enableDebugDisp(0)
 {
     charaType = 8;
-    target128.set(static_cast<Target002359b0 *>(D_5945a38->object(Name(), D_57cfa78)));
+    target128.set(static_cast<Object016a8b90 *>(D_5945a38->object(Name(), D_57cfa78)));
 }
 
 /* derived names: the component of the type D_57db090 points to, as far as

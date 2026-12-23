@@ -1,7 +1,7 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include <algorithm>
 
-#include "tlg_game_condorai2controller.h"
+#include "tlg_game_object016a8bc8.h"
 #include "tlg_game_object016a8430.h"
 #include "tlg_game_object016b85e0.h"
 #include "tlg_game_record002db4b0.h"
@@ -43,7 +43,7 @@ Made002d8aa0 *FUN_002d8aa0(const char *name, const char *kind, Object016a8430 *o
 // kept both: the speculation refused there. FUN_013c99b0's note is the same divergence over a field
 // and a local bound (`cmovl rdi, rsi; mov edx, [rdi]`), also unrowed: one class, two functions,
 // for a region-wide look at the pipeline's SROA rather than a form at either site.
-int FUN_00370e40(CondorAi2Controller *self, Object016a8430 *object,
+int FUN_00370e40(Object016a8bc8 *self, Object016a8430 *object,
                  const Array05943280<Float4A> *forwardPath,
                  const Array05943280<Float4A> *backwardPath, Name *out, int mode, const Name &kind,
                  int mark) /* derived name */

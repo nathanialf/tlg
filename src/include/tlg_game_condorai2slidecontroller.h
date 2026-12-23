@@ -35,8 +35,25 @@ class CondorAi2SlideController : public Counted00c14bc0
   public:
     void add(const Float4A &from, const Float4A &to, int index, float value); /* derived name */
 
+    /* derived name: the state put back. In line in FUN_00301810 (0x301844 to
+     * 0x30186a), its one site (inferred to be a member as the condor's other
+     * parts' resets are) */
+    void reset()
+    {
+        unknown24 = 0;
+        unknown28 = 1;
+        for (int i = 0; i < 4; ++i)
+            unknown2c[i] = 0;
+        lockNextSlide = 0;
+        buildStraight = 0;
+        buildStraightGoal = Float4A(0.0f, 0.0f, 0.0f, 0.0f);
+    }
+
   private:
-    u8 unknownc[0x30];
+    u8 unknownc[0x18];
+    int unknown24;    /* +0x24: 0 from reset(); not traced */
+    int unknown28;    /* +0x28: 1 from reset(); not traced */
+    int unknown2c[4]; /* +0x2c: cleared by reset(); not traced */
 
   public:
     int lockNextSlide; /* +0x3c */

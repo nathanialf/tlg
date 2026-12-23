@@ -41,8 +41,8 @@ void Object016a8bc8::reset()
     const Float4 z(VECTOR_Z);
     unknownC0 = z;
     nameD0 = Name();
-    entries100.removeAll();
-    unknown118 = 0;
+    slots.slots.removeAll();
+    slots.used = 0;
     held28.clear();
     unknown54 = 0;
     unknown30 = Float4(0.0f, 0.0f, 0.0f, 0.0f);

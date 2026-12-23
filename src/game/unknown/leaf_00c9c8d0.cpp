@@ -11,9 +11,9 @@
 // pointer spilled; this build keeps the zero in a register and tests the capacity once before the loop
 // (`setb al`). Next: what keeps the zero in memory (a local whose address is taken, or the value
 // copied from a named object the growth may write)
-void FUN_00c9c8d0(Object00c9c8d0 *self, int index, const Float4A &value) /* derived name */
+void FUN_00c9c8d0(Object016b8b70 *self, int index, const Float4A &value) /* derived name */
 {
-    Array05943280<Float4A> &values = self->values;
+    Array05943280<Float4A> &values = self->customParamArray;
     if (values.size() == (unsigned)index) {
         new (values.append()) Float4A(value);
     } else if (values.size() > (unsigned)index) {

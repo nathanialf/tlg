@@ -6,7 +6,7 @@
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
 #include "tlg_game_simpleai2ext.h"
-#include "tlg_game_target002359b0.h"
+#include "tlg_game_object016a8b90.h"
 
 /* derived names: the class whose vtable is at 0x16aad98
  * (config/vtables.derived.base.txt, stored by FUN_00509f80 FUN_0050a0e0), 0x140 bytes
@@ -39,7 +39,7 @@ class Object016aad98 : public SimpleAi2Ext /* derived name */
     virtual void slot18(float step); /* FUN_0050b280 */
 
     /* +0x128: the object FUN_002359b0 sets, read without a reference */
-    Target002359b0 *target() const /* derived name */
+    Object016a8b90 *target() const /* derived name */
     {
         return target128.get();
     }
@@ -53,7 +53,7 @@ class Object016aad98 : public SimpleAi2Ext /* derived name */
     float shotWaitElapesedTime; /* +0x124: "shotWaitElapesedTime" */
     /* +0x128: "CondorTailLightControl", a counted reference set by
      * exchange in the constructor, released by the destructor */
-    AtomicRef0045c470<Target002359b0> target128;
+    AtomicRef0045c470<Object016a8b90> target128;
     float param_shotReserveLightTime; /* +0x130: "param_shotReserveLightTime" */
     int enableDebugDisp;              /* +0x134: "enableDebugDisp" */
     u8 unknown138[0x8];

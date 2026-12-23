@@ -85,10 +85,10 @@ void Object01392720::slot12(float step)
     const float high = high7c;
     const float range = high - low;
     for (Ref00503fb0<Object016b9108> &held : unknown58) {
-        Object00c9c8d0 *object = static_cast<Object00c9c8d0 *>(held.get());
-        if (index >= object->values.size())
+        Object016b8b70 *object = static_cast<Object016b8b70 *>(held.get());
+        if (index >= object->customParamArray.size())
             continue;
-        Float4A value(object->values[index]);
+        Float4A value(object->customParamArray[index]);
         float moved = delta + (&value.x)[lane];
         if (range > 0.0f) {
             if (moved >= high)

@@ -9,6 +9,7 @@
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object016b9108.h"
+#include "tlg_game_slots00370c20.h"
 
 /* derived names: the 0x50-byte elements of Object016a8bc8's array at
  * +0xe8 (`lea rsi, [rcx+rcx*4]; shl rsi, 4`): a Name at +0x40, released by
@@ -19,17 +20,13 @@ struct Entry016a8bc8_e8 { /* derived name */
     u8 unknown44[0xc];
 };
 
-/* derived names: the 0x18-byte elements of its array at +0x100: a Name at
- * +0x0; the rest is not traced */
-struct Entry016a8bc8_100 { /* derived name */
-    Name name0;            /* +0x0 */
-    u8 unknown4[0x14];
-};
+class Object016a8430; /* tlg_game_object016a8430.h: the condor ("CondorAi2Ext") */
 
 /* derived names: the class whose vtable is at 0x16a8bc8
  * (config/vtables.derived.base.txt, stored by FUN_0036c400 FUN_0036c7b0), 0x130 bytes
  * (`mov edi, 0x130` before operator new in its creator FUN_0036c2a0),
- * derived from Object016b9108 (its creator leaves the type's record for
+ * the registered "CondorAi2Controller" (type 0x57cfad8, 0x255ff2), which the condor holds at
+ * +0x6b8, derived from Object016b9108 (its creator leaves the type's record for
  * that constructor); the classes between are not traced. Its constructor
  * FUN_0036c400 (leaf_0036c7b0.cpp) clears the members, takes the object's
  * name into +0x120 and ends in reset(). Its fields are traced where its destructor
@@ -78,14 +75,26 @@ class Object016a8bc8 : public Object016b9108 /* derived name */
     u8 unknownD4[0xc];
     int unknownE0; /* +0xe0: 0 from the constructor's body */
     u8 unknownE4[0x4];
+
+  public:
     /* +0xe8 and +0x100: each with its lock word at +0x14 (+0xfc, +0x114),
      * stored by the constructor after the owner's index, the thread's heap
      * read again for the second array (cookbook 13341) */
-    Array01343a80<Entry016a8bc8_e8> entriesE8;   /* +0xe8 */
-    Array01343a80<Entry016a8bc8_100> entries100; /* +0x100 */
-    u64 unknown118;                              /* +0x118 */
-    Name name120;                                /* +0x120: not traced */
-    u8 unknown124[0xc];
+    Array01343a80<Entry016a8bc8_e8> entriesE8; /* +0xe8 */
+    /* +0x100: the numbered names FUN_00370e40 takes from; their base is the
+     * object's own name */
+    Slots00370c20 slots;
+
+  private:
+    u8 unknown128[0x8];
 };
+
+/* derived names: takes a numbered name from the controller's set and makes
+ * the thing for the condor from two paths (leaf_00370e40.cpp); the script's
+ * "CondorRequestSpaceCheckByVectors" calls it (FUN_00334c40) */
+int FUN_00370e40(Object016a8bc8 *self, Object016a8430 *object,
+                 const Array05943280<Float4A> *forwardPath,
+                 const Array05943280<Float4A> *backwardPath, Name *out, int mode, const Name &kind,
+                 int mark);
 
 #endif
