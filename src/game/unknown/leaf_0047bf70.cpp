@@ -76,7 +76,7 @@ void FUN_0047bf70(int kind, unsigned flags, unsigned offset, Object016b9108 *obj
             break;
         case PROPERTY_VECTOR:
             if (flags & PROPERTY_ROTATION)
-                readArray<Rotation>(data, flags);
+                readArray<Quaternion>(data, flags);
             else
                 readArray<Float4A>(data, flags);
             break;

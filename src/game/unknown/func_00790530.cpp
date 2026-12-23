@@ -63,5 +63,5 @@ void FUN_00790760(Float4 *out, float x, float y, float z, float referenceX, floa
     matrix.rows[3].w = lane(w.v, 3);
     Quaternion rotation;
     FUN_013435f0(&rotation, &matrix);
-    *out = Float4(rotation.x, rotation.y, rotation.z, rotation.w);
+    *out = Float4(rotation.xyzw.x, rotation.xyzw.y, rotation.xyzw.z, rotation.xyzw.w);
 }

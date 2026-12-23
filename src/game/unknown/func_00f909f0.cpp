@@ -241,9 +241,9 @@ int Results013da830::FUN_013da3f0()
     moved310.unknown0 =
         Float4A(frame.unknown0.x - last2f0.unknown0.x, frame.unknown0.y - last2f0.unknown0.y,
                 frame.unknown0.z - last2f0.unknown0.z, frame.unknown0.w);
-    const Float4A back(-last2f0.unknown10.xyzw.x, -last2f0.unknown10.xyzw.y,
-                       -last2f0.unknown10.xyzw.z, last2f0.unknown10.xyzw.w);
-    Rotation turned;
+    const Quaternion back(-last2f0.unknown10.xyzw.x, -last2f0.unknown10.xyzw.y,
+                          -last2f0.unknown10.xyzw.z, last2f0.unknown10.xyzw.w);
+    Quaternion turned;
     FUN_013439c0(&turned, &frame.unknown10, &back);
     moved310.unknown10.xyzw = normalized(turned.xyzw);
     last2f0 = frame;

@@ -82,9 +82,9 @@ class Vector4 /* derived name */
      * of the rotation writes through again (the frames of an empty joint:
      * FUN_01353d70 at 0x1353dc2, the addresses of +0x30 and +0x60 at 0x1353e3a
      * and 0x1353e50; FUN_004ff3a0 at 0x4ff41d) */
-    const Rotation &rotation() const /* derived name */
+    const Quaternion &rotation() const /* derived name */
     {
-        return *reinterpret_cast<const Rotation *>(this);
+        return *reinterpret_cast<const Quaternion *>(this);
     }
 
     Vec4 v;

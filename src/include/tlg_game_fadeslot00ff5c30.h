@@ -30,8 +30,8 @@ struct Object00ff5c30 { /* derived name */
     Object016d5140 *fade; /* +0x10 */
 };
 
-const Float4 *FUN_0134b990(void *field, const Float4A *point);              /* derived name */
-const Float4 *FUN_0135b050(const Rotation *rotation, const Float4A *point); /* derived name */
+const Float4 *FUN_0134b990(void *field, const Float4A *point);                /* derived name */
+const Float4 *FUN_0135b050(const Quaternion *rotation, const Float4A *point); /* derived name */
 
 /* derived name: the fade's first target entry, its position and rotation
  * computed from the model's pose on first use. The skeleton is named before
@@ -53,7 +53,7 @@ static inline FadeTargetEntry013d2490 &rootEntry(Object016d5140 *fade)
 }
 
 /* derived name: the rotation of the fade's first target entry */
-static inline const Rotation &rootRotation(Object016d5140 *fade)
+static inline const Quaternion &rootRotation(Object016d5140 *fade)
 {
     return rootEntry(fade).unknown50.unknown10;
 }

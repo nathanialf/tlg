@@ -49,7 +49,7 @@ void FUN_0077bec0(Object00774760 *self, const Start00774760 *start) /* derived n
     Quaternion facing;
     FUN_013435f0(&facing, &matrix);
     Float4A result, relative;
-    const Float4A inverse(-facing.x, -facing.y, -facing.z, facing.w);
+    const Float4A inverse(-facing.xyzw.x, -facing.xyzw.y, -facing.xyzw.z, facing.xyzw.w);
     FUN_013439c0(&relative, &inverse, &start->rotationd0);
     const Float4A &before = self->unknownb0;
     const Float4A beforeBack(-before.x, -before.y, -before.z, before.w);

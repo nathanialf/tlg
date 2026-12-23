@@ -14,8 +14,10 @@ class Object016b9108; /* derived name */
 /* what a type is told of each object made of it (slot 0, called with the
  * new object or null by FUN_00cbc5a0 at 0xcbc775); slot 1 is called by a
  * type's listener on its parent type's (FUN_0081b900: `mov rax, [rax+8];
- * jmp rax`); slot 2 is not traced. Slots 3 to 5 are FUN_00cbc2d0's, as an
- * object is given a name: whether the name may be given (0x58a0 returns 1),
+ * jmp rax`); slot 2 is told of an object about to be written to a file
+ * (FUN_00c727d0: `mov rsi, rbx; call [rax+0x10]` at 0xc72879, the object in
+ * rbx). Slots 3 to 5 are FUN_00cbc2d0's, as an object is given a name:
+ * whether the name may be given (0x58a0 returns 1),
  * the name to give when the one asked for is empty (FUN_0057e840 returns the
  * empty name) and what is done once it is given, with the name before
  * (0x1af750, nothing); the six slots of the vtable at 0x16ae8b8 (its slots
@@ -25,7 +27,7 @@ class TypeListener00cbc5a0 /* derived name */
   public:
     virtual void created(Object016b9108 *object);                     /* derived name */
     virtual void slot1(Object016b9108 *object);                       /* derived name */
-    virtual void slot2();                                             /* derived name; not traced */
+    virtual void writing(Object016b9108 *object);                     /* derived name; slot 2 */
     virtual int mayName(Object016b9108 *object, const Name &name);    /* derived name */
     virtual Name defaultName(Object016b9108 *object);                 /* derived name */
     virtual void named(Object016b9108 *object, const Name &previous); /* derived name */

@@ -68,7 +68,7 @@ class Object016cb5f0 : public Object016cb3e8 /* derived name */
     /* +0x160: a rotation (FUN_00691240 sets it from FUN_0020c3b0's as two
      * 64-bit halves, 0x691510 to 0x691558), the identity from the
      * constructor, both halves read before the first store (0x690c7b) */
-    Rotation unknown160;
+    Quaternion unknown160;
 };
 
 #endif

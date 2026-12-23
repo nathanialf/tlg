@@ -197,8 +197,9 @@ class Object013cd320 : public Skeleton0148a5e0 /* derived name */
 
     /* the position and rotation of a pose of `poses` with its parents'
      * applied, each made again when its slot says so (func_00f509e0.cpp) */
-    void FUN_013ce2d0(Float4A *position, int index, const Entry00c14000 *poses);  /* derived name */
-    void FUN_013ce660(Rotation *rotation, int index, const Entry00c14000 *poses); /* derived name */
+    void FUN_013ce2d0(Float4A *position, int index, const Entry00c14000 *poses); /* derived name */
+    void FUN_013ce660(Quaternion *rotation, int index,
+                      const Entry00c14000 *poses); /* derived name */
 
     /* derived name: the pose's rotation set to `rotation` made unit (the
      * identity when it is too short to), then the pose and those below it

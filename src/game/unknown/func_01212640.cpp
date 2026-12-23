@@ -263,7 +263,7 @@ void FUN_01206150(Ref00503fb0<Object016cd3f8> *target, Object016c1cd0 *owner,
 }
 
 /* derived name: a point turned back in place by the inverse of a rotation (leaf_0135b050.cpp) */
-Float4A *FUN_0135b050(const Rotation *rotation, Float4A *point); /* derived name */
+Float4A *FUN_0135b050(const Quaternion *rotation, Float4A *point); /* derived name */
 
 /* derived name: a value kept between two bounds, the high one by std::min
  * (cookbook 11800: the clamp its own inline, so the caller gets its select:

@@ -49,9 +49,9 @@ void Object016a9638::slot9(const Context003f60c0 *context)
     const Name &name = context->holder8->name5b0;
     const Angles003f60c0 *angles = context->angles10;
     const Angle003f60c0 *angle = context->angle28;
-    Float4A yaw = rotationY(angles->angle3160);
-    Float4A left = rotationY(angle->angle38);
-    Float4A right = rotationY(-angle->angle38);
+    Float4A yaw = rotationY(angles->angle3160).xyzw;
+    Float4A left = rotationY(angle->angle38).xyzw;
+    Float4A right = rotationY(-angle->angle38).xyzw;
     Float4A turned;
     FUN_013439c0(&turned, &rotation, &yaw);
     Float4A toLeft;

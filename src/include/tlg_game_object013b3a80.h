@@ -44,6 +44,10 @@ struct State003e4440 : public Object016b9108 { /* derived name */
     u8 unknown6d[0x1b];
     Name moduleName;        /* +0x88 */
     Name defaultModuleName; /* +0x8c */
+    u8 unknown90[0x4];
+    /* +0x94: the directory the data of the objects' properties are written
+     * to, a file each (FUN_00c727d0, 0xc73a2d) */
+    Name dataDirectory; /* derived name */
 };
 
 /* the input's state as the script's table "Input" hands it on (FUN_00c885e0:

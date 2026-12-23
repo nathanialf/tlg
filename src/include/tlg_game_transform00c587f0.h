@@ -124,7 +124,7 @@ static inline void setTransform(Object016b85e0 *node, const Matrix01343890 &tran
     node->position = transform.position();
     Quaternion rotation;
     FUN_013435f0(&rotation, &transform);
-    node->rotation = Float4A(rotation.x, rotation.y, rotation.z, rotation.w);
+    node->rotation = Float4A(rotation.xyzw.x, rotation.xyzw.y, rotation.xyzw.z, rotation.xyzw.w);
     node->scale = Float4A(lengthOf(transform.rows[0]), lengthOf(transform.rows[1]),
                           lengthOf(transform.rows[2]), 1.0f);
 }

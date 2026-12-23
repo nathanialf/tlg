@@ -20,7 +20,7 @@ struct Track013e8390 { /* derived name */
     FadeControl013e7030 *control; /* +0x10 */
     int joint;                    /* +0x18 */
     Float4A position;             /* +0x20 */
-    Rotation rotation;            /* +0x30 */
+    Quaternion rotation;          /* +0x30 */
 };
 
 /* derived name: slot 0 (leaf_013e8390.cpp); the overriders

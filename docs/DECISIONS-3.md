@@ -138,3 +138,38 @@ Round 2002X's first form asked MachineInstr::isMoveImmediate, which no X86 instr
 **What is not excluded.** That the original's order comes from something the block holds and we do not (tree e's reading of a statement without bytes in front of the decrement).
 
 **Trigger to revisit.** A base site with a free constant between such a reload and its lock.
+
+## D162. src/sce/ compiles with LoopUnswitch's own threshold at 0: FUN_001ae620 is the row that needs it (2026-12-23)
+
+**The question.** D158 left the option untaken for want of a row: three drafts of src/sce keep a loop the project's `unswitch-03` splits. Its trigger was one of them equal with the option and not without it.
+
+**The row.** FUN_001ae620 (690 bytes, 187 instructions), one object, one stage, no link. The base tests three things that do not change in its one loop: the flag at 0x1ae76c, the bits at 0x1ae7a0 and the compressed byte at 0x1ae794. With one text (`x1992/patches_src12/01_FUN_001ae3f0_FUN_001ae620.patch`):
+
+| flags | bytes | instructions equal in place | |
+|---|---|---|---|
+| the gate's | 916 | 23 of 187 | the loop in two copies |
+| `-mllvm -loop-unswitch-threshold=0` | 690 | 187 of 187, every target right | EQUAL |
+
+Its sibling FUN_001ae3f0 (549 bytes, 140 instructions) becomes equal by the same patch under both flags.
+
+**The decision (proposed).** `-mllvm -loop-unswitch-threshold=0` on the `src/sce/` line of config/flags.base.txt. It is the released pass's option (lib/Transforms/Scalar/LoopUnswitch.cpp, default 100), for the whole prefix, with no compiler change. The prefix is Sony's SDK objects (D91): compiled apart from the game and never seen by its link.
+
+**Measured (285293e46, the installed pair db9d4a86 / fcb07930; both arms by tools/compile_cpp.sh, the second with that one line changed).** 84 units. Control: 90 of 90 rows of src/sce equal. With the option: 90 of 90, and FUN_001ae620. On the text of 285293e46 the option changes two objects of 84, leaf_001aaaf0.cpp and leaf_001ae3f0.cpp. The game module does not contain these units and is not affected.
+
+**The base, against and for (0x1a3a70 to 0x1afa60, all 126 functions, written or not; 30 have a loop).**
+- Kept in the loop, whole condition invariant (`x1992/w/invbr04.py`): 18 sites in 4 functions: FUN_001a44e0 (11), FUN_001ae620 (5), FUN_001aace0 and FUN_001ab100 (1 each). D158's 0x1ac083 and 0x1ac763 (FUN_001abaf0, FUN_001ac1d0) are loop guards and come on top. FUN_001a44e0's loops may be over the budget of 100 in any case and are not counted as evidence.
+- Split (`x1992/n12/twins.py`: two loops of one function, neither in the other, with like bodies): none. Six pairs came up, all in FUN_001a44e0, and were read: 0x1a535b and 0x1a5a46 are one helper in line twice, each behind its own two divisions; the other five pairs are searches with different bodies. On three functions known to be split the script finds two (FUN_00e6f120, FUN_013e5560) and misses FUN_00de11d0, so "none" is what this search sees, not a proof.
+
+**What the source reading rests on.** 0x1ae772 `test cl, cl` on a `setne` made above the flag's test: selection exports a branch leaf so only when it is not a compare (EmitBranchForMergedCondition, SelectionDAGBuilder.cpp), which is the inverse of a `depth == 1` used twice: in the check and at the loop's end. The level's test stands ahead of the two `or` and behind the three `setne` (0x1ae87c to 0x1ae899; 0x1ae5bb to 0x1ae5e6 in the sibling): the three tests are all made, without a short circuit, and the loop's header asks the level and the result.
+
+**What is not excluded.**
+- Another text that keeps the loop whole under the gate's flags (more instructions in the loop at the unit stage, over the budget of 100). None is known; this one has the base's bytes.
+- Three other product orders were compiled for FUN_001ae620; two are equal too. The bytes do not tell which was written.
+- That Sony's objects came from a compiler without the project's rule, rather than with an option: the option only gives the released pass's result here.
+
+**Not decided here.**
+- `src/game/sndx/`: 135 units, 8 change at the unit stage, one draft in each (D159's seven and FUN_00ec9010). In a mini of 50 units (every unit that changes, its callers and callees) 102 of 104 rows are equal in both arms, the other two have no symbol there in either. 0 rows lost, none gained: not proposed.
+- `src/game/`: needs the rule (14 rows, D158). `src/game/anzu/external/ps4/src/gnmx/` is -O0.
+- FUN_01331500 has no prefix of its own.
+
+**Trigger to revisit.** A src/sce function whose base splits a loop on an invariant branch.

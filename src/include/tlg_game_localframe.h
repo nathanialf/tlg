@@ -25,7 +25,7 @@ inline Frame016c1128 offsetFrom(const Frame016c1128 &frame,
 /* derived name: a frame, its position already made relative to its parent's,
  * turned back by the parent's rotation: the position by the rotation, the
  * rotation by its conjugate */
-inline Frame016c1128 underRotation(Frame016c1128 frame, const Rotation &parent) /* derived name */
+inline Frame016c1128 underRotation(Frame016c1128 frame, const Quaternion &parent) /* derived name */
 {
     FUN_0135b050(&parent, &frame.unknown0);
     FUN_013cf1d0(&frame.unknown10.xyzw,

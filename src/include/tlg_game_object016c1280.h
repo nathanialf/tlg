@@ -52,7 +52,7 @@ struct Pose013fa9b0 { /* derived name */
     Vec4 unknown0;                             /* +0x0 */
     Vec4 unknown10;                            /* +0x10 */
     Vec4 unknown20;                            /* +0x20 */
-    Rotation unknown30;                        /* +0x30 */
+    Quaternion unknown30;                      /* +0x30 */
     Vec4 unknown40;                            /* +0x40 */
     Vec4 unknown50;                            /* +0x50 */
     Vec4 unknown60;                            /* +0x60 */

@@ -191,7 +191,7 @@ template <class F> static inline Float4 unitOr(const Float4A &v, const F &fallba
  * flat, `t` from 0 to 1 (0xa0bf7a to 0xa0bfb2, twice) */
 static inline float ease(float from, float to, float t)
 {
-    return from + (2.0f * t * (from - to) + 3.0f * (to - from)) * (t * t);
+    return from + t * t * (2.0f * t * (from - to) + 3.0f * (to - from));
 }
 
 /* derived name: a floating body before the step (0xa0bb10 to 0xa0c040): the
@@ -230,13 +230,14 @@ static inline void updateFloatBody(Object016b6d10 *component)
     component->savedAngularDamping = body->angularDamping;
     component->savedGravityFactor = body->gravityFactor;
     if (inside) {
+        const float size = component->size;
         const float depth = component->depth - component->radius;
         const float line = -component->waterLineYOffset;
-        const float reach = component->size * 0.5f - component->waterLineYOffset;
+        const float reach = size * 0.5f - component->waterLineYOffset;
         float ratio = 0.0f;
         if (depth >= -reach)
             ratio = depth > reach ? 1.0f : (reach + depth) / (reach + reach);
-        component->state.size = component->size;
+        component->state.size = size;
         component->state.depth = depth;
         component->state.line = line;
         component->state.reach = reach;
@@ -386,7 +387,10 @@ static inline void pushForce(const RigidBodyExt *body, const Object016b85e0 *nod
     Object016cb850 command;
     command.name = body->name;
     command.force = scaledBy(direction, force * step);
-    command.point = transformPoint(localTransform(node), offset);
+    /* a copy: x, y and z are read before the first product (xmm0, xmm1, xmm2
+     * at 0xa0eabc to 0xa0eac8), as the wind's */
+    const Float4 point(offset);
+    command.point = transformPoint(localTransform(node), point);
     D_5938c40->queue->push(&command, 1);
 }
 
@@ -427,7 +431,7 @@ static inline void applyField(const Element00a02680 &field, Object016b1af0 *comp
         const float dx = centre.x - position.x;
         const float dy = centre.y - position.y;
         const float dz = centre.z - position.z;
-        const Float4A local = rotated(rotationY(-field.size.box.angle), dx, dy, dz);
+        const Float4A local = rotated(rotationY(-field.size.box.angle).xyzw, dx, dy, dz);
         const float offX = absolute(local.x);
         const float offY = absolute(local.y);
         const float offZ = absolute(local.z);
@@ -668,10 +672,11 @@ static inline void updateConstraints(Object00b46c90 *list)
  * (FUN_01334f20 hands the game's on): the messages to the physics first,
  * each to the handler of its name, then list by list under the list's lock:
  * the requests to add or remove a component, then the components. */
-// NONMATCHING: written whole. Left: registers and spills; the wind command's
-// name kept over the append's call (0xa0cd53), read again here; the place of
-// one negation in kind 3 (0xa0da9a), of one load (0xa0dfb0) and one product
-// (0xa0e2d9) in kind 4.
+// NONMATCHING: written whole. Left: registers and spills from the wind's part
+// on (0xa0c20b to 0xa0ce38), the 1 a lock takes made ahead of the release
+// (0xa0b9e4, 0xa0c132), the four ones made again in each block of the floating
+// bodies' loop (0xa0bd05 to 0xa0be19) with the 16 bytes of the frame, and the
+// order of two of a field's addresses (0xa0d6d6).
 void FUN_00a092d0(Object016b1bf0 *physics) /* derived name */
 {
     for (Ref00503fb0<Object016a7620> message; FUN_0134d990(physics->held58.get(), &message);) {

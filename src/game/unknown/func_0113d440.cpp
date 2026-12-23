@@ -379,7 +379,7 @@ struct Pose014310d0 { /* derived name */
     }
 
     Float4A position;
-    Rotation rotation;
+    Quaternion rotation;
 };
 
 /* derived names: four axes, x, y, z and w: the unit's own vectors whole from
@@ -534,7 +534,7 @@ void FUN_014310d0(const Locator014310d0 *self, Frame016c1128 *out) /* derived na
     }
 }
 
-Float4A *FUN_0135b050(const Rotation *rotation,
+Float4A *FUN_0135b050(const Quaternion *rotation,
                       Float4A *point);                   /* derived name; leaf_0135b050.cpp */
 void FUN_00616e70(Float4A *rotation, const Float4A *by); /* derived name; leaf_00616e70.cpp */
 void FUN_014303e0(Locator014310d0 *self);                /* derived name; not written */

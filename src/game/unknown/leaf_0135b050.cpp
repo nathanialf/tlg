@@ -16,7 +16,7 @@ void FUN_00315a10(Float4A *out, const Float4A &rotation, float x, float y,
  * cause not found; not its address range, its callers' count, its cost or its unit: a single
  * block, cost 85 under the link's threshold of 262 with its bonuses, and with it outside the
  * module every row holds) */
-NOINLINE Float4A *FUN_0135b050(const Rotation *rotation, Float4A *point) /* derived name */
+NOINLINE Float4A *FUN_0135b050(const Quaternion *rotation, Float4A *point) /* derived name */
 {
     Float4A turned;
     FUN_00315a10(&turned,

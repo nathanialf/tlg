@@ -92,13 +92,16 @@ struct Usage0131cdb0 {
  * as the kind), the registers handed to the library at +0x8 (the first word
  * kept by the member, FUN_0132bd70), a byte at +0x24 whose low two bits the
  * member keeps, and the user data slots at +0x28, whose address is
- * handed to FUN_0132c860 (also the object at 0x5adaa90's, 0x131d55e) */
+ * handed to FUN_0132c860 (also the object at 0x5adaa90's, 0x131d55e);
+ * the low five bits of the byte at +0x25 the member keeps for the one behind
+ * a vertex shader (FUN_0132c0a0) */
 struct CsShader0132bd70 {
     u32 header;
     u8 unknown4[4];
     u32 registers[7]; /* +0x8 */
     u8 unknown24;     /* +0x24 */
-    u8 unknown25[3];
+    u8 unknown25;     /* +0x25 */
+    u8 pad26[2];
 
     /* the user data slots after the shader (+0x28), header >> 24 of them */
     const UserDataSlot0132c860 *userData() const
@@ -146,17 +149,28 @@ struct PsShader0132bad0 {
 /* derived name: the vertex shader as FUN_0132b850 reads it: the header word
  * as the export shader's, the registers handed to the library at +0x8 (the
  * three from +0x18 compared with the vertex shader set before) and the user
- * data slots at +0x28 */
+ * data slots at +0x28; behind them a table of four-byte entries and one of
+ * two-byte entries, their counts at +0x24 and +0x25 */
 struct VsShader0132b850 { /* derived name */
     u32 header;
     u8 unknown4[4];
-    u32 registers[8]; /* +0x8 */
+    u32 registers[7];   /* +0x8 */
+    u8 wordEntries;     /* +0x24 */
+    u8 halfwordEntries; /* +0x25 */
+    u8 pad26[2];
 
     /* the user data slots after the shader (+0x28), header >> 24 of them */
     const UserDataSlot0132c860 *userData() const
     {
         return reinterpret_cast<const UserDataSlot0132c860 *>(this + 1);
     }
+};
+
+/* derived names: a vertex shader with a compute shader of its own, which
+ * stands behind the vertex shader's two tables, at the next word
+ * (FUN_0132c0a0) */
+struct VsShader0132c0a0 {
+    VsShader0132b850 vertex;
 };
 
 /* derived name: a buffer's descriptor as the library builds it (four
@@ -328,7 +342,10 @@ struct Member01313f00 {
     const CsShader0132bd70 *csShader; /* +0xe410 */
     u64 unknowne418[2];
     const EsShader0132bee0 *esShader; /* +0xe428 */
-    u64 unknowne430[2];
+    u64 unknowne430;
+    /* +0xe438: the compute shader behind the vertex shader's tables (FUN_0132c0a0); its slots
+     * are stage 7's, its bit 0x80 */
+    const CsShader0132bd70 *vertexCsShader;
     u8 unknowne440[0xe480 - 0xe440];
     /* +0xe480: cleared when the vertex or the pixel shader is set
      * (FUN_0132b850, FUN_0132bad0); tested by FUN_0132e330 before it is
@@ -354,13 +371,13 @@ struct Member01313f00 {
     u8 shadersSet;   /* +0xe567: cleared for a null shader */
     u8 unknowne568[0xe578 - 0xe568];
     void *unknowne578; /* +0xe578 */
-    u8 unknowne580;
+    u8 vertexCsBits;   /* +0xe580: the two bits at +0x24 of the one at +0xe438, 0 for none */
     /* +0xe581 (the context's +0x13029): the compute shader's two bits at
      * +0x24, 0 for none (FUN_0132bd70); bit 3 of the dispatch's modifier */
     u8 csBits;
     u8 unknowne582[0xe588 - 0xe582];
     u8 unknowne588; /* +0xe588: bit 0, FUN_0132eb10's copy of the compute stage's registers wanted */
-    u8 unknowne589;
+    u8 unknowne589; /* +0xe589: the five bits at +0x25 of the one at +0xe438, 0 for none */
 
     /* derived names: the tables' first state over a block of rings and the
      * bytes such a block takes (gfxcontext.cpp) */
@@ -440,6 +457,8 @@ void FUN_0132bd70(Member01313f00 *member, const CsShader0132bd70 *shader,
                   Member0132c860 *state); /* derived name */
 void FUN_0132bad0(Member01313f00 *member, const PsShader0132bad0 *shader,
                   Member0132c860 *state); /* derived name */
+void FUN_0132b850(Member01313f00 *member, const VsShader0132b850 *shader, u32 modifier,
+                  u64 fetchAddress, Member0132c860 *state); /* derived name */
 /* derived name: the member's preparation before a draw (not written) */
 void FUN_0132e330(Member01313f00 *member);
 /* derived names: the library's setters of a stage's slots (leaf_0132a670.cpp),
@@ -470,6 +489,16 @@ inline void setShader0132bad0(Member01313f00 *member, const PsShader0132bad0 *sh
     if (shader && member->psShader != shader)
         FUN_0132c860(state, shader->userData(), shader->header >> 24);
     FUN_0132bad0(member, shader, state);
+}
+
+/* derived name: a vertex shader's code set likewise (FUN_0132c0a0; FUN_013143e0 at 0x1317d28,
+ * 0x131859e and 0x1318b89) */
+inline void setShader0132b850(Member01313f00 *member, const VsShader0132b850 *shader, u32 modifier,
+                              u64 fetchAddress, Member0132c860 *state)
+{
+    if (shader && member->vsShader != shader)
+        FUN_0132c860(state, shader->userData(), shader->header >> 24);
+    FUN_0132b850(member, shader, modifier, fetchAddress, state);
 }
 
 #endif

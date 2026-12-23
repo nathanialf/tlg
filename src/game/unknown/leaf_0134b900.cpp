@@ -21,5 +21,5 @@ NOINLINE void FUN_0134b900(Quaternion *out, float degrees) /* derived name */
  * own would forbid, so it was a call when that unit was compiled) */
 Float4A rotationAboutY(float degrees)
 {
-    return rotationY(degrees);
+    return rotationY(degrees).xyzw;
 }

@@ -10907,7 +10907,7 @@ FUN_013439c0 src/game/unknown/func_01249ca0.cpp _Z12FUN_013439c0PvPKvS1_
 FUN_013e71b0 src/game/unknown/leaf_013e71b0.cpp _ZN13Array05943280I16FrameSet00fda5c0E6resizeEj
 FUN_013cf1d0 src/game/unknown/leaf_013cf1d0.cpp _Z12FUN_013cf1d0P7Float4ARKS_
 FUN_0134b990 src/game/unknown/leaf_0134b990.cpp _Z12FUN_0134b990PK7Float4APS_
-FUN_0135b050 src/game/unknown/leaf_0135b050.cpp _Z12FUN_0135b050PK8RotationP7Float4A
+FUN_0135b050 src/game/unknown/leaf_0135b050.cpp _Z12FUN_0135b050PK10QuaternionP7Float4A
 FUN_00d66e30 src/game/unknown/leaf_00d66e30.cpp _Z12FUN_00d66e30j
 FUN_00616e70 src/game/unknown/leaf_00616e70.cpp _Z12FUN_00616e70P7Float4APKS_
 FUN_00c644d0 src/game/unknown/leaf_00c644d0.cpp _Z12FUN_00c644d0P18Dispatcher00c644d0P14Object016a7620
@@ -13247,7 +13247,7 @@ FUN_00a52ec0 src/game/unknown/leaf_00a52ce0.cpp _ZN14Object016b20606slot11Ev
 FUN_00d7dd00 src/game/unknown/leaf_00d7e240.cpp _ZN14Object016baba8C1ERK4Name
 _ZN14Object016aff88C1ERK4Name src/game/unknown/leaf_008b54e0.cpp
 _ZN14Object016cb5b8C1ERK4Name src/game/unknown/leaf_00690560.cpp
-FUN_013ce660 src/game/unknown/func_00f509e0.cpp _ZN14Object013cd32012FUN_013ce660EP8RotationiPK13Entry00c14000
+FUN_013ce660 src/game/unknown/func_00f509e0.cpp _ZN14Object013cd32012FUN_013ce660EP10QuaternioniPK13Entry00c14000
 FUN_00fd8c80 src/game/unknown/leaf_00fd8c80.cpp _Z12FUN_00fd8c80P14Object00fd8c80
 FUN_0047dea0 src/game/unknown/leaf_0047dea0.cpp _Z12FUN_0047dea0P14Object0047dea0P9lua_Statei
 FUN_008ec4e0 src/game/unknown/func_008ed750.cpp _Z12FUN_008ec4e0P13State0581f740PKc
@@ -15927,3 +15927,6 @@ FUN_00fbc9b0 src/game/unknown/func_00fba4b0.cpp _Z12FUN_00fbc9b0P14Object016d3ef
 FUN_0124afe0 src/game/unknown/func_01249ca0.cpp _Z12FUN_0124afe0P14Object016d6b08iii
 FUN_00c2edd0 src/game/unknown/leaf_00c2edd0.cpp _Z12FUN_00c2edd0PcPKcS1_
 FUN_00d87fd0 src/game/unknown/leaf_00d87fd0.cpp _Z12FUN_00d87fd0PcPKcS1_
+FUN_0132c0a0 src/game/anzu/external/ps4/src/gnmx/leaf_0132bee0.cpp _Z12FUN_0132c0a0P14Member01313f00PK16VsShader0132c0a0jmjm
+FUN_001ae3f0 src/sce/unknown/leaf_001ae3f0.cpp _Z12FUN_001ae3f0PmPjPK15Texture001ae3f0
+FUN_001ae620 src/sce/unknown/leaf_001ae3f0.cpp _Z12FUN_001ae620PmPjPK15Texture001ae3f0

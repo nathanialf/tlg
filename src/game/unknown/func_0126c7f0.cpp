@@ -614,7 +614,7 @@ void FUN_01256eb0(Vector4Loop *best, Matrix010c25d0 *matrix, float *bestDot,
 void FUN_01257180(JointFrame013eb0a0 *frame, Object01257180 *self,
                   const JointFrame013eb0a0 &parent) /* derived name */
 {
-    Rotation rotation;
+    Quaternion rotation;
     rotation.xyzw = reinterpret_cast<const Float4A &>(VECTOR_W);
     Model01257180 *model = self->model;
     model->FUN_013ce660(&rotation, model->bones[self->bone], model->poses);

@@ -26,6 +26,16 @@ class Source00e70120 /* derived name */
     virtual void slot4();                                  /* derived name; not traced */
     virtual void slot5();                                  /* derived name; not traced */
     virtual FileKind00e70120 *kind(const char *extension); /* derived name */
+    virtual void slot7();                                  /* derived name; not traced */
+    virtual void slot8();                                  /* derived name; not traced */
+    virtual void slot9();                                  /* derived name; not traced */
+    virtual void slot10();                                 /* derived name; not traced */
+    virtual void slot11();                                 /* derived name; not traced */
+    virtual void slot12();                                 /* derived name; not traced */
+    virtual void slot13();                                 /* derived name; not traced */
+    /* slot 14: told of a file written, with a kind of it (FUN_00c727d0:
+     * 0x11 for a property's data, 0xc73b15) */
+    virtual void written(int kind, const char *path); /* derived name */
 };
 
 #endif

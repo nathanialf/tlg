@@ -531,7 +531,7 @@ int Object013e99e0::fill(Object016b85e0 *node, const char *slots, const Filter01
 void FUN_00feaab0(JointFrame013eb0a0 *frame, Object01257180 *self,
                   const JointFrame013eb0a0 &parent) /* derived name */
 {
-    Rotation rotation;
+    Quaternion rotation;
     rotation.xyzw = reinterpret_cast<const Float4A &>(VECTOR_W);
     Model01257180 *model = self->model;
     model->FUN_013ce660(&rotation, model->bones[self->bone], model->poses);

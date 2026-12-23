@@ -636,7 +636,7 @@ void FUN_013cee80(Vector4Loop *rotation, const Matrix010c25d0 *matrix) /* derive
 // The pose's own rotation is stored whole into its four floats; the identity copies are the unit's
 // VECTOR_W assigned as the Float4A it is read as (Float4A's own assignment: one aligned move each way,
 // each copy its own load, 0x13ce6c0, 0x13ce6e6, 0x13ce714), the result's copy after the parent is read.
-void Object013cd320::FUN_013ce660(Rotation *rotation, int index,
+void Object013cd320::FUN_013ce660(Quaternion *rotation, int index,
                                   const Entry00c14000 *given) /* derived name */
 {
     Slot013cd320 &slot = world.poses[index];
@@ -650,7 +650,7 @@ void Object013cd320::FUN_013ce660(Rotation *rotation, int index,
     Float4A result;
     result = reinterpret_cast<const Float4A &>(VECTOR_W);
     if (parent >= 0) {
-        Rotation parentRotation;
+        Quaternion parentRotation;
         parentRotation.xyzw = reinterpret_cast<const Float4A &>(VECTOR_W);
         FUN_013ce660(&parentRotation, parent, given);
         FUN_013439c0(&result, &parentRotation.xyzw, &local);
@@ -705,7 +705,7 @@ void Object013cd320::FUN_013ce2d0(Float4A *position, int index,
     float worldY;
     float worldZ;
     if (parent >= 0) {
-        Rotation parentRotation;
+        Quaternion parentRotation;
         parentRotation.xyzw = reinterpret_cast<const Float4A &>(VECTOR_W);
         Float4A parentPosition(0.0f, 0.0f, 0.0f, 0.0f);
         FUN_013ce660(&parentRotation, parent, given);
@@ -752,7 +752,7 @@ inline void Object016d3908::blendRotation(int index, int parent, const FadeEntry
     }
     const Float4Data &rotation = entry.unknown0.unknown10.xyzw; /* derived name */
     r = slerp(own.unknown50.unknown10.xyzw, rotation, w);
-    Rotation parentRotation;
+    Quaternion parentRotation;
     parentRotation.xyzw = reinterpret_cast<const Float4A &>(VECTOR_W);
     model->FUN_013ce660(&parentRotation, owned->unknown28[parent], model->poses);
     Float4A local;

@@ -12,8 +12,8 @@
 #include "tlg_game_joints0148a5e0.h"
 #include "tlg_game_object00c14000.h"
 
-Float4A *FUN_0135b050(const Rotation *rotation, Float4A *point); /* derived name */
-Float4A *FUN_013cf1d0(Float4A *self, const Float4A &turn);       /* derived name */
+Float4A *FUN_0135b050(const Quaternion *rotation, Float4A *point); /* derived name */
+Float4A *FUN_013cf1d0(Float4A *self, const Float4A &turn);         /* derived name */
 
 /* derived names: a position and a rotation, 16-byte aligned (the result of
  * FUN_01002280 and the pose FUN_01002610 writes) */
@@ -54,8 +54,8 @@ struct Pose01002610 { /* derived name */
         _mm_store_ps(&rotation.xyzw.x, rotation_);
     }
 
-    Float4A position;  /* +0x0 */
-    Rotation rotation; /* +0x10: a quaternion */
+    Float4A position;    /* +0x0 */
+    Quaternion rotation; /* +0x10: a quaternion */
 };
 
 /* derived names: a pose kept four-byte aligned at +0x10 of the object

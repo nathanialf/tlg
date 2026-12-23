@@ -9,16 +9,15 @@
  * set */
 void Object016d56b0::toLocal(int index)
 {
-    Float4A &rotation = frames40.at(1).unknown10.xyzw;
-    Float4A product;
-    FUN_013439c0(&product, &frame60.unknown10.xyzw,
-                 &sets28.at(1).frames.at(unknown9c).unknown10.xyzw);
+    Quaternion &rotation = frames40.at(1).unknown10;
+    Quaternion product;
+    FUN_013439c0(&product, &frame60.unknown10, &sets28.at(1).frames.at(unknown9c).unknown10);
     rotation = product;
     for (int i = 6; i > 1; --i)
         sets28.at(i).frames.at(index) = underRotation(
             offsetFrom(frames40.at(i), frames40.at(i - 1).unknown0), frames40.at(i - 1).unknown10);
     const Float4A &origin = frames40.at(1).unknown0;
-    const Rotation &parent = frames40.at(1).unknown10;
+    const Quaternion &parent = frames40.at(1).unknown10;
     sets28.at(0).frames.at(index) = underRotation(offsetFrom(frames40.at(0), origin), parent);
     sets28.at(1).frames.at(index) =
         underRotation(offsetFrom(frames40.at(1), frame60.unknown0), frame60.unknown10);

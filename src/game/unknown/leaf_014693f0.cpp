@@ -9,7 +9,7 @@ struct Track014693f0 : Track013e84b0 { /* derived name */
 
     struct Pose { /* derived name */
         Float4A position;
-        Rotation rotation;
+        Quaternion rotation;
     } poses[4]; /* +0xb0 */
 };
 

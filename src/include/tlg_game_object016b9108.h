@@ -94,10 +94,10 @@ class Object016b9108 : public Counted00c14bc0 /* derived name */
      * object when the first holds a '#' */
     Name name10;
 
-  private:
-    u16 unknown14; /* +0x14: zero in the constructor */
+    /* +0x14: zero in the constructor; the number of the file the object was
+     * last written to (0xc72851) */
+    u16 unknown14;
 
-  public:
     /* +0x16: the constructor keeps bit 6 (`and 0x40`), the release clears
      * bit 1 (`and -3`), a derived constructor sets bit 0 (`or byte
      * [r15+0x16], 1` at 0x8c22a4); bit 2 lets any thread use the object

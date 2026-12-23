@@ -27,8 +27,8 @@ struct RestFrame013fc8f0 { /* derived name */
         rotation = VECTOR_W.rotation();
     }
 
-    Float4A position;  /* +0x0 */
-    Rotation rotation; /* +0x10 */
+    Float4A position;    /* +0x0 */
+    Quaternion rotation; /* +0x10 */
 };
 
 #endif

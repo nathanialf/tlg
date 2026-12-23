@@ -16,8 +16,8 @@ NOINLINE void FUN_013503b0(Quaternion *out, float degrees) /* derived name */
     const float half = degrees * 0.0087266462f;
     const float s = sinf(half);
     const float c = cosf(half);
-    out->x = s;
-    out->y = 0.0f;
-    out->z = 0.0f;
-    out->w = c;
+    out->xyzw.x = s;
+    out->xyzw.y = 0.0f;
+    out->xyzw.z = 0.0f;
+    out->xyzw.w = c;
 }

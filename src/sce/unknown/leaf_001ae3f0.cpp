@@ -29,10 +29,6 @@ bool FUN_001a6f10(unsigned value); /* derived name: a power of two */
  * first level of one element. Refuses a null pointer, and a level deeper
  * than 1 without bit 5 of the flags, with 0x80d30000; returns
  * FUN_001a44e0's error, or 0. */
-// NONMATCHING: 59/140, 549 bytes both: registers (the base keeps the texture in rbx and
-// spills the level count, the slices in r15) and the level counted from 1 here (`lea ecx,
-// [r14 - 1]`) where the base counts from 0 (r12); the three compares at the loop's end and
-// the level count's cmov are the base's.
 int FUN_001ae3f0(u64 *size, u32 *alignment, const Texture001ae3f0 *texture) /* derived name */
 {
     if (!size || !alignment || !texture)
@@ -49,8 +45,8 @@ int FUN_001ae3f0(u64 *size, u32 *alignment, const Texture001ae3f0 *texture) /* d
     u32 levels = type >= 0xe ? 1 : lastLevel + 1;
     if (base.flags & 0x1000)
         count = FUN_001a6ee0(count);
-    u32 level = 0;
-    do {
+    bool larger = true;
+    for (u32 level = 0; level < levels && larger; ++level) {
         u32 width = base.width >> level;
         params.width = width ? width : 1;
         u32 height = base.height >> level;
@@ -65,12 +61,11 @@ int FUN_001ae3f0(u64 *size, u32 *alignment, const Texture001ae3f0 *texture) /* d
         int result = FUN_001a44e0(&info, &params);
         if (result != 0)
             return result;
+        const u32 levelAlignment = info.alignment;
         *size += info.size * count;
-        *alignment = *alignment < info.alignment ? info.alignment : *alignment;
-        bool larger = params.width != 1 || params.height != 1 || params.depth != 1;
-        if (++level >= levels || !larger)
-            break;
-    } while (true);
+        *alignment = *alignment < levelAlignment ? levelAlignment : *alignment;
+        larger = !((params.width == 1) & (params.height == 1) & (params.depth == 1));
+    }
     return 0;
 }
 
@@ -81,12 +76,6 @@ int FUN_001ae3f0(u64 *size, u32 *alignment, const Texture001ae3f0 *texture) /* d
  * 4, 16 bits one element), the bytes of the level's fragments rounded up
  * times the slices added and an alignment of 1 kept; the same refusals and
  * the same stop as FUN_001ae3f0. */
-// NONMATCHING: 22/238, 901 of 690 bytes (round 1362B): the loop is unswitched on `compressed` here (two copies); the base keeps
-// one loop and tests the spilled byte each level. The base also reads the block's fragments, bits, flags and
-// compressed byte right after `*alignment = 1`, before the texture's words, and counts the level from 0 in ebx
-// (FUN_001ae3f0's residual). Round 1368B: the four reads moved above the slices: 17/242, 930 bytes, still
-// unswitched (LoopUnswitch's size threshold admits this body; the base's loop holds more per level). Next: what
-// the base's loop holds beyond this one (its instruction count per level against this copy's).
 int FUN_001ae620(u64 *size, u32 *alignment, const Texture001ae3f0 *texture) /* derived name */
 {
     if (!size || !alignment || !texture)
@@ -104,21 +93,21 @@ int FUN_001ae620(u64 *size, u32 *alignment, const Texture001ae3f0 *texture) /* d
     u64 count = type == 0xb ? slices * 6 : (type == 0xa ? 1 : slices);
     u32 lastLevel = (texture->word3 >> 16) & 0xf;
     u32 levels = type >= 0xe ? 1 : lastLevel + 1;
-    u32 level = 0;
-    do {
+    bool larger = true;
+    for (u32 level = 0; level < levels && larger; ++level) {
         u32 width = base.width >> level;
         width = width ? width : 1;
         u32 height = base.height >> level;
         height = height ? height : 1;
         u32 depth = base.depth >> level;
         depth = depth ? depth : 1;
-        if (depth != 1 && !(flags & 0x20))
+        if (!(depth == 1 || (flags & 0x20)))
             return 0x80d30000;
-        if (!FUN_001a6f10(elementBits) || elementBits < 1 || elementBits > 128)
+        if (!(FUN_001a6f10(elementBits) && elementBits >= 1 && elementBits <= 128))
             return 0x80d30000;
+        u32 bits = elementBits;
         u64 columns = width;
         u64 rows = height;
-        u32 bits = elementBits;
         if (compressed) {
             switch (elementBits) {
             case 1:
@@ -140,13 +129,11 @@ int FUN_001ae620(u64 *size, u32 *alignment, const Texture001ae3f0 *texture) /* d
                 return 0x80d30000;
             }
         }
-        *size += (depth * fragments * columns * bits * rows + 7) / 8 * count;
+        *size += (columns * rows * depth * bits * fragments + 7) / 8 * count;
         const u32 levelAlignment = 1;
         *alignment = *alignment < levelAlignment ? levelAlignment : *alignment;
-        bool larger = width != 1 || height != 1 || depth != 1;
-        if (++level >= levels || !larger)
-            break;
-    } while (true);
+        larger = !((width == 1) & (height == 1) & (depth == 1));
+    }
     return 0;
 }
 

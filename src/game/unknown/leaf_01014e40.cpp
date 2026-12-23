@@ -3,7 +3,7 @@
 #include "tlg_game_object016d51e0.h"
 #include "tlg_game_placeframe.h"
 
-Float4A *FUN_0135b050(const Rotation *rotation, Float4A *point); /* derived name */
+Float4A *FUN_0135b050(const Quaternion *rotation, Float4A *point); /* derived name */
 
 /* derived names: the class whose vtable is at 0x16c0c98
  * (config/vtables.derived.base.txt; made by FUN_01006780), derived from

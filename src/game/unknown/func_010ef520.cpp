@@ -600,8 +600,8 @@ struct Context0140fb50 { /* derived name */
  * (FUN_010ddf10 passes elements 0 to 4) */
 struct Element0140fb50 { /* derived name */
     u8 unknown0[0x10];
-    Rotation rotation10;  /* +0x10 */
-    Float4Data lengths20; /* +0x20: the reach along each axis, copied whole (0x140fbb4) */
+    Quaternion rotation10; /* +0x10 */
+    Float4Data lengths20;  /* +0x20: the reach along each axis, copied whole (0x140fbb4) */
     u8 unknown30[0x4];
     float unknown34; /* +0x34: added to the reach */
     u8 unknown38[0x8];

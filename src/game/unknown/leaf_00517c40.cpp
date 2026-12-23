@@ -67,7 +67,7 @@ static inline void turnsAlong(Float4A *turns, const Float4A *points, int count)
     Float4A turn(0.0f, 0.0f, 0.0f, 1.0f);
     for (int i = 0; i < count - 1; ++i) {
         const Float4A direction = directionTo(points[i], points[i + 1]);
-        turn = rotationY(atan2f(direction.x, direction.z) * (180.0f / 3.14159265f));
+        turn = Float4A(rotationY(atan2f(direction.x, direction.z) * (180.0f / 3.14159265f)).xyzw);
         turns[i] = turn;
     }
     turns[count - 1] = turn;

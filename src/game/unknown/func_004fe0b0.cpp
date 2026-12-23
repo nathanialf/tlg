@@ -160,9 +160,9 @@ inline Float4A turned(const Float4A &point, const Float4A &rotation)
     return out;
 }
 
-inline Rotation product(const Float4A &first, const Float4A &second)
+inline Quaternion product(const Float4A &first, const Float4A &second)
 {
-    Rotation out;
+    Quaternion out;
     FUN_013439c0(&out.xyzw, &first, &second);
     return out;
 }
@@ -325,9 +325,9 @@ struct Contact004ff3a0 { /* derived name */
      * `withIndices`, every joint its array names as well */
     void FUN_004ff3a0(JointSet01353d70 &set, Name name, int withIndices); /* derived name */
 
-    Float4A points0[2];      /* +0x0 */
-    Rotation rotations20[2]; /* +0x20 */
-    Float4A directions40[3]; /* +0x40 */
+    Float4A points0[2];        /* +0x0 */
+    Quaternion rotations20[2]; /* +0x20 */
+    Float4A directions40[3];   /* +0x40 */
     u8 unknown70[0x10];
     Array01343a80<JointWeight004ff3a0> weights; /* +0x80 */
 };

@@ -176,7 +176,7 @@ template void Array05943280<Plane00fbb4b0>::push(const Plane00fbb4b0 &);
 
 /* derived name: rotated by the inverse of the rotation, in place (its
  * definition is not written; leaf_00ff5c30.cpp declares it the same way) */
-const Float4 *FUN_0135b050(const Rotation *rotation, const Float4A *point); /* derived name */
+const Float4 *FUN_0135b050(const Quaternion *rotation, const Float4A *point); /* derived name */
 
 /* derived names: the fade's target entry of a joint, its position (+0x50)
  * and rotation (+0x60) computed from the model's pose on first use, the
@@ -385,7 +385,7 @@ static inline Float4A offset(const Float4A &point, const Float4A &origin) /* der
 }
 
 /* derived name: the point turned by the inverse of the rotation */
-static inline Float4A inverseRotated(Float4A point, const Rotation &rotation) /* derived name */
+static inline Float4A inverseRotated(Float4A point, const Quaternion &rotation) /* derived name */
 {
     FUN_0135b050(&rotation, &point);
     return point;
@@ -639,7 +639,7 @@ void FUN_00fbd180(Float4A &out, const Float4A &v, float nx, float ny, float nz);
 
 /* derived name: a direction turned back by a rotation and handed back by
  * value, read through the pointer the call returns (0xfb3605) */
-static inline Float4A turnedBack(const Rotation &rotation, const Float4 &vector)
+static inline Float4A turnedBack(const Quaternion &rotation, const Float4 &vector)
 {
     Float4A point(vector.x, vector.y, vector.z, vector.w);
     const Float4 &moved = *FUN_0135b050(&rotation, &point);

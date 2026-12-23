@@ -18,11 +18,11 @@ struct Track0140ef50 { /* derived name */
     void *vptr;
     FadeModel013d4610 *model; /* +0x8 */
     u8 unknown10[0x8];
-    int joint;         /* +0x18 */
-    Float4A position;  /* +0x20 */
-    Rotation rotation; /* +0x30 */
-    Float4 axisX;      /* +0x40 */
-    Float4 axisY;      /* +0x50 */
+    int joint;           /* +0x18 */
+    Float4A position;    /* +0x20 */
+    Quaternion rotation; /* +0x30 */
+    Float4 axisX;        /* +0x40 */
+    Float4 axisY;        /* +0x50 */
     u8 unknown60[0x20];
     Float4A row80;  /* +0x80 */
     Float4A row90;  /* +0x90 */

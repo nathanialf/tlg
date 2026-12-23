@@ -191,27 +191,24 @@ struct alignas(16) Float4A { /* derived name */
     }
 };
 
-/* derived name: a rotation, its four lanes (x, y, z, then w) the aligned
- * vector it holds as its one member (the type table registers CurveDataQuat
- * and fields named *Quat*; this class has no registered name). Its lanes are
- * reached through the member: the base reads a rotation's lanes at the
- * member's own address, an expression distinct from the rotation's (an
- * entry's rotation handed to FUN_013ce660 at 0x13d0ba3 and read again at
- * 0x13d0bd6 after the join, its address made again), and copies the class
- * whole (FUN_013d0470's frame copy at 0x13d1212). Not tlg_game_quaternion.h's
- * Quaternion (four floats, not aligned: FUN_01343600): whether
- * the two are one type is not read. */
-struct Rotation { /* derived name */
+/* a rotation: its lanes x, y, z, then w, held in one aligned vector. A class
+ * of its own beside the vector: a property's array of four floats has two
+ * readers, the flag 0x20 choosing between them, where every other element
+ * type has one (FUN_0047bf70, 0x47c638). Named after the executable's own
+ * name for the kind, beside "Vector4" in the curves' type table (0xbf9780);
+ * its members' names are derived. Handed whole by its address: the frame's
+ * is an argument of the product and the source of the frame's copy through
+ * one address (0x13da5d6). */
+struct Quaternion {
+    Quaternion() {}
 
-    Rotation() {}
+    Quaternion(float x, float y, float z, float w) : xyzw(x, y, z, w) {}
 
-    Rotation(float x, float y, float z, float w) : xyzw(x, y, z, w) {}
+    explicit Quaternion(const Float4A &o) : xyzw(o) {}
 
-    explicit Rotation(const Float4A &o) : xyzw(o) {}
+    explicit Quaternion(const Float4Data &o) : xyzw(o) {}
 
-    explicit Rotation(const Float4Data &o) : xyzw(o) {}
-
-    explicit Rotation(const Vector4 &o) : xyzw(o) {}
+    explicit Quaternion(const Vector4 &o) : xyzw(o) {}
 
     Float4A xyzw; /* derived name */
 };

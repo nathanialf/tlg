@@ -269,7 +269,7 @@ void Object016d4be0::FUN_013e5f70()
 
 void FUN_00fdac40(float *value, float target, float speed, float step);   /* derived name */
 void FUN_00fbd3b0(Float4A *rotation, float sine, float cosine, int axis); /* derived name */
-Float4A *FUN_0135b050(const Rotation *rotation, Float4A *point);          /* derived name */
+Float4A *FUN_0135b050(const Quaternion *rotation, Float4A *point);        /* derived name */
 const Float4Data &FUN_013d0100(Float4A &result, const void *object,
                                const Float4 &value);       /* derived name */
 Float4A *FUN_013cf1d0(Float4A *self, const Float4A &turn); /* derived name */
@@ -342,7 +342,7 @@ struct Object00fd91a0 { /* derived name */
  * value, as turned() (tlg_game_rotation.h) turns one: the copy in the helper's
  * own local (-0x40, 0xfd9319..0xfd9331), read back through the pointer the
  * call returns (`vmovups xmm0, [rax]`, 0xfd933a) */
-static inline Float4A turnedBack(const Rotation &rotation, const Float4 &vector)
+static inline Float4A turnedBack(const Quaternion &rotation, const Float4 &vector)
 {
     Float4A point(vector.x, vector.y, vector.z, vector.w);
     const Float4A &moved = *FUN_0135b050(&rotation, &point);
@@ -370,7 +370,7 @@ void FUN_00fd91a0(Object00fd91a0 *self) /* derived name */
 
     Float4 direction;
     setAxis(direction, axisX(self->rotation));
-    Rotation turn;
+    Quaternion turn;
     FUN_013439c0(&turn.xyzw, &self->rotation70, &self->table->at(self->index).rotation);
     Float4A kept = turnedBack(turn, direction);
     if (FUN_013e6c90(&kept, self->limits) == 1) {

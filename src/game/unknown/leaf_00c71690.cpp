@@ -6,7 +6,7 @@
 
 /* FUN_00c71690: the lists made empty in order, then the block */
 Record00c71690::Record00c71690()
-    : unknown100(0), unknown108(0), unknown110(0), name118(), size(0), unknown540(0)
+    : everyObject(0), silent(0), unknown108(0), unknown110(0), name118(), size(0), unknown540(0)
 {
 }
 

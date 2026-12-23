@@ -19,7 +19,7 @@ struct Object00fd9090 /* derived name */
     u8 unknown0[8];
     Owner00fd9090 *owner; /* +0x8 */
     u8 unknown10[0x20];
-    Rotation rotation; /* +0x30 */
+    Quaternion rotation; /* +0x30 */
     u8 unknown40[0x32c];
     float unknown36c; /* +0x36c */
 };

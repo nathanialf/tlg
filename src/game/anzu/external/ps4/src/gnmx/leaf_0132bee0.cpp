@@ -258,3 +258,84 @@ void FUN_0132bee0(Member01313f00 *member, const EsShader0132bee0 *shader, u32 mo
     }
     member->stageTables[4].userDataEnd = end;
 }
+
+/* derived names: the compute shader behind a vertex shader's tables set in
+ * the member: as the compute shader's above, in the context's second buffer
+ * and with a fetch address, its slots kept as stage 7's; a null one clears
+ * the kept words and the set bit. In line twice in FUN_0132c0a0 (0x132c114
+ * and, for no vertex shader, 0x132c277) */
+static inline void setVertexCsShader(Member01313f00 *member, const CsShader0132bd70 *shader,
+                                     u32 modifier, u64 fetchAddress)
+{
+    if (!shader) {
+        member->vertexCsShader = nullptr;
+        member->stageTables[7].userData = nullptr;
+        member->stageTables[7].userDataCount = 0;
+        member->unknowne589 = 0;
+        member->vertexCsBits = 0;
+        member->shadersSet &= ~0x80;
+        return;
+    }
+    member->shadersDirty |= 0x80;
+    member->shadersSet |= 0x80;
+    member->vertexCsShader = shader;
+    member->stageTables[7].firstRegister = shader->registers[0];
+    member->stageTables[7].size = shader->header & 0x7fffff;
+    CommandBuffer01496a80 *commands = member->unknown10;
+    if (commands->remaining() >= 25 || commands->reserve(commands, 25, commands->userData)) {
+        if (sceGnmSetCsShaderWithModifier(commands->cursor, 25, shader->registers, modifier) == 0)
+            commands->cursor += 25;
+    }
+    if (fetchAddress) {
+        commands = member->unknown10;
+        if (commands->remaining() >= 4 || commands->reserve(commands, 4, commands->userData)) {
+            u32 *packet = commands->cursor;
+            const u32 low = static_cast<u32>(fetchAddress);
+            const u32 high = static_cast<u32>(fetchAddress >> 32);
+            packet[0] = 0xc0027602;
+            packet[1] = 0x240;
+            packet[2] = low;
+            packet[3] = high;
+            commands->cursor += 4;
+        }
+    }
+    member->stageTables[7].userData = shader->userData();
+    member->stageTables[7].userDataCount = shader->header >> 24;
+    member->slotsDirty &= ~0x80;
+    member->slotsDirty |= (shader->header >> 16) & 0x80;
+    member->slotsSet |= 0x80;
+    u16 end = 0;
+    const u32 count = member->stageTables[7].userDataCount;
+    if (count) {
+        const UserDataSlot0132c860 slot = member->stageTables[7].userData[count - 1];
+        end = endRegister(slot.startRegister, slot.type);
+    }
+    member->stageTables[7].userDataEnd = end;
+    member->unknowne589 = shader->unknown25 & 0x1f;
+    member->vertexCsBits = shader->unknown24 & 3;
+}
+
+/* derived names: a vertex shader and the compute shader behind its tables
+ * set together (FUN_013143e0, 0x13178d9 and 0x131835f), each with its own
+ * modifier and fetch address; no vertex shader clears both */
+void FUN_0132c0a0(Member01313f00 *member, const VsShader0132c0a0 *shader, u32 modifier,
+                  u64 fetchAddress, u32 csModifier, u64 csFetchAddress)
+{
+    if (!shader) {
+        setVertexCsShader(member, nullptr, 0, 0);
+        setShader0132b850(member, nullptr, 0, 0, &member->stages[2]);
+        return;
+    }
+    member->shadersDirty |= 0x84;
+    member->shadersSet |= 0x84;
+    const VsShader0132b850 *vsShader = &shader->vertex;
+    /* the user data slots, then the two tables, up to the next word */
+    const u32 offset =
+        (sizeof(*vsShader) + (vsShader->header >> 24) * sizeof(UserDataSlot0132c860) +
+         vsShader->wordEntries * 4 + vsShader->halfwordEntries * 2 + 3) &
+        ~3;
+    const CsShader0132bd70 *csShader =
+        reinterpret_cast<const CsShader0132bd70 *>(reinterpret_cast<u64>(shader) + offset);
+    setVertexCsShader(member, csShader, csModifier, csFetchAddress);
+    setShader0132b850(member, vsShader, modifier, fetchAddress, &member->stages[2]);
+}

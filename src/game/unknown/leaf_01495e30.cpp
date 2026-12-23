@@ -23,7 +23,7 @@ void Object016d7e68::toLocal(int index)
         Float4A &offset = lists28.at(i).at(index).unknown0;
         offset.set(offset.x * sx, offset.y * sy, offset.z * sz, offset.w);
         Float4A &turned = lists28.at(i).at(index).unknown0;
-        const Rotation &rotation = pairs40.at(i - 1).unknown10;
+        const Quaternion &rotation = pairs40.at(i - 1).unknown10;
         Float4A point(turned);
         const Float4Data &back = *FUN_0135b050(&rotation, &point);
         turned = Float4A(back);
@@ -53,7 +53,7 @@ void Object016d7e68::toLocal(int index)
     Float4A &offset = lists28.at(0).at(index).unknown0;
     offset.set(offset.x * sx, offset.y * sy, offset.z * sz, offset.w);
     Float4A &turned = lists28.at(0).at(index).unknown0;
-    const Rotation &rotation = frame60.unknown10;
+    const Quaternion &rotation = frame60.unknown10;
     Float4A point(turned);
     const Float4Data &back = *FUN_0135b050(&rotation, &point);
     turned = Float4A(back);

@@ -25,6 +25,9 @@ struct Enumeration00e78f90 { /* derived name */
      * 0x4a0242 and 0x4a0258) */
     int count;
     Name values[32];
+    u32 unknown94[32]; /* +0x94: not traced */
+    /* +0x114: the bits of a value that name a flag (FUN_00c727d0, 0xc73591) */
+    u32 mask; /* derived name */
 
     /* the index of the flag a value names, or -1 (enumeration00e78f90.cpp).
      * Read out of line, as scriptKind is: the link inlines it at its calls

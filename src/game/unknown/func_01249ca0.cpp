@@ -150,7 +150,7 @@ TreeNode0147ba30::~TreeNode0147ba30() {}
 
 /* derived name: rotated by the inverse of the rotation, in place
  * (leaf_0135b050.cpp) */
-const Float4 *FUN_0135b050(const Rotation *rotation, const Float4A *point); /* derived name */
+const Float4 *FUN_0135b050(const Quaternion *rotation, const Float4A *point); /* derived name */
 
 // NONMATCHING: the node's copy constructor (FUN_0147ef10 in the base, the
 // children's copy inlined into it and a call to itself per child) is inlined
@@ -194,7 +194,7 @@ static inline Float4A offset(const Float4A &point, const Float4A &origin) /* der
 }
 
 /* derived name: the point turned by the inverse of the rotation */
-static inline Float4A inverseRotated(Float4A point, const Rotation &rotation) /* derived name */
+static inline Float4A inverseRotated(Float4A point, const Quaternion &rotation) /* derived name */
 {
     FUN_0135b050(&rotation, &point);
     return point;
@@ -423,7 +423,7 @@ static inline Vec4 turnedLanes(const Float4A &rotation, const Float4 &vector) /*
 
 /* derived name: a vector turned back by a rotation, copied whole from the
  * pointer the turn returns (`vmovups`, 0x1244d29) */
-static inline void turnBack(Float4 &out, const Rotation &rotation, const Float4A &vector)
+static inline void turnBack(Float4 &out, const Quaternion &rotation, const Float4A &vector)
 {
     Float4A point(vector);
     out = *FUN_0135b050(&rotation, &point);

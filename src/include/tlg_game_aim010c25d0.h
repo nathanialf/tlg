@@ -18,9 +18,9 @@
 /* derived names: a bone's position and rotation (FUN_010c1ce0 copies the
  * first, FUN_010c25d0 the second, FUN_010c2a50 the third, each with two
  * aligned vector moves) */
-struct Bone010c25d0 {  /* derived name */
-    Float4A position;  /* +0x0 */
-    Rotation rotation; /* +0x10: handed whole to FUN_0135b050 (0x10c1d7e) */
+struct Bone010c25d0 {    /* derived name */
+    Float4A position;    /* +0x0 */
+    Quaternion rotation; /* +0x10: handed whole to FUN_0135b050 (0x10c1d7e) */
 
     /* derived name: the point an offset in the bone's frame reaches */
     Float4A pointAt(float x, float y, float z);
@@ -109,21 +109,21 @@ inline Float4A Bone010c25d0::pointAt(float x, float y, float z)
 /* derived names: a point turned back by a rotation (leaf_0135b050.cpp); the
  * value four limits give for a direction's angle about the x axis
  * (leaf_013e8270.cpp) */
-Float4A *FUN_0135b050(const Rotation *rotation, Float4A *point);   /* derived name */
+Float4A *FUN_0135b050(const Quaternion *rotation, Float4A *point); /* derived name */
 float FUN_013e8270(const Float4 &direction, const Float4 &values); /* derived name */
 
 /* derived names: a direction taken into the rotation's frame, and out of
  * it: turned in a local of the helper's own (both at [rbp-0x40], 0x10c1d5b
  * and 0x10c211f), its four floats read back whole without the vector's
  * alignment (`vmovdqu`, 0x10c1d83 and 0x10c2148) */
-inline Float4 turnedBack(const Rotation &rotation, const Float4Data &direction)
+inline Float4 turnedBack(const Quaternion &rotation, const Float4Data &direction)
 {
     Float4A point(direction);
     const Float4Data &back = *FUN_0135b050(&rotation, &point);
     return Float4(back);
 }
 
-inline Float4A turnedBy(const Rotation &rotation, const Float4 &direction)
+inline Float4A turnedBy(const Quaternion &rotation, const Float4 &direction)
 {
     Float4A point(direction);
     const Float4Data &reached = *FUN_0134b990(&rotation.xyzw, &point);

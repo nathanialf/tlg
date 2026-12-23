@@ -12,7 +12,7 @@
 #include "tlg_libc.h"
 #include "tlg_math.h"
 
-Float4A *FUN_0135b050(const Rotation *rotation,
+Float4A *FUN_0135b050(const Quaternion *rotation,
                       Float4A *point); /* derived name; leaf_0135b050.cpp */
 
 /* derived name: a frame with its position made relative to an origin's: the

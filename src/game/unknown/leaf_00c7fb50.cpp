@@ -59,10 +59,10 @@ Object016b87c8::Object016b87c8(const Name &name) : Object016b85e0(name), unknown
     unknown3b4 = Float4(0.0f, 0.0f, 0.0f, 0.0f);
     pointCapNum = 0;
     pointCapOp = 0;
-    pointCapRotation = Rotation(ROTATION_NONE);
-    unknown290 = Rotation(ROTATION_NONE);
-    pointCapRotation2 = Rotation(ROTATION_NONE);
-    unknown2c0 = Rotation(ROTATION_NONE);
+    pointCapRotation = Quaternion(ROTATION_NONE);
+    unknown290 = Quaternion(ROTATION_NONE);
+    pointCapRotation2 = Quaternion(ROTATION_NONE);
+    unknown2c0 = Quaternion(ROTATION_NONE);
     pointCapLength = Float4A(-1.0f, 0.0f, 0.0f, 0.0f);
     pointCapLength2 = Float4A(-1.0f, 0.0f, 0.0f, 0.0f);
     pointCapMinIntensity = 0.0f;

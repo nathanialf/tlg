@@ -19,7 +19,23 @@ struct List00c71690 /* derived name */
 
     Array01343a80<T> array; /* +0x0 */
     int next;               /* +0x18: past the elements used so far (FUN_013aa640, FUN_00c7aac0) */
+
+    /* derived name: the index of the element equal to `value`, which is
+     * appended when there is none (0x13aa686 to 0x13aa7e9: the found index
+     * is returned untested, the appended one is the count read before the
+     * search) */
+    int indexOrAppend(const T &value); /* derived name */
 };
+
+template <class T> int List00c71690<T>::indexOrAppend(const T &value)
+{
+    for (u32 i = 0; i < array.size(); ++i)
+        if (array[i] == value)
+            return i;
+    const int index = array.size();
+    new (array.append()) T(value);
+    return index;
+}
 
 /* derived name: the place of a name in a list of names, which takes it when
  * it does not hold it (leaf_013aa640.cpp) */
@@ -79,13 +95,17 @@ class Record00c71690 /* derived name */
     List00c71690<Ref00503fb0<Object016b9108>> objectsA0; /* +0xa0 */
     List00c71690<Ref00503fb0<Object016b9108>> objectsC0; /* +0xc0 */
     List00c71690<Name> namesE0;                          /* +0xe0 */
-    u64 unknown100;                                      /* +0x100 */
-    u64 unknown108;                                      /* +0x108 */
-    u64 unknown110;                                      /* +0x110 */
-    Name name118;                                        /* +0x118 */
-    u32 size;                                            /* +0x11c */
-    NameTable<Entry00c7abc0, 128> places;                /* +0x120 */
-    int unknown540;                                      /* +0x540 */
+    /* derived names: +0x100: not 0 to write an object no thread may use as
+     * well (0xc72813); +0x104: not 0 to write without the listener of the
+     * object's type being told (0xc72855) */
+    int everyObject;
+    int silent;
+    u64 unknown108;                       /* +0x108 */
+    u64 unknown110;                       /* +0x110 */
+    Name name118;                         /* +0x118 */
+    u32 size;                             /* +0x11c */
+    NameTable<Entry00c7abc0, 128> places; /* +0x120 */
+    int unknown540;                       /* +0x540 */
 };
 
 class TextBuffer00d705f0; /* tlg_game_textbuffer00d705f0.h */

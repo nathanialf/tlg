@@ -175,8 +175,8 @@ void FUN_00f7b920(Object00f7baf0 *self, Segment00f7b920 *segment) /* derived nam
     const float cy = nz * lane(up, 0) - nx * lane(up, 2);
     const float cz = nx * lane(up, 1) - ny * lane(up, 0);
     Float4A axis;
-    Rotation rotation(lane(VECTOR_W.v, 0), lane(VECTOR_W.v, 1), lane(VECTOR_W.v, 2),
-                      lane(VECTOR_W.v, 3));
+    Quaternion rotation(lane(VECTOR_W.v, 0), lane(VECTOR_W.v, 1), lane(VECTOR_W.v, 2),
+                        lane(VECTOR_W.v, 3));
     Float4A position(0.0f, 0.0f, 0.0f, 0.0f);
     const int index = *self->boneIndex;
     self->FUN_013ce2d0(&position, index, self->poses);
@@ -269,8 +269,8 @@ void FUN_00f861d0(JointFrame013eb0a0 &frame, const Frame016c1128 &from, const Fr
     makeWPositive(frame.rotation);
     Float4A rotation(static_cast<const Float4Data &>(from.unknown10.xyzw));
     makeWPositive(rotation);
-    const Rotation nearer(rotation);
-    const Rotation further(frame.rotation);
+    const Quaternion nearer(rotation);
+    const Quaternion further(frame.rotation);
     frame.rotation = slerp(nearer.xyzw, further.xyzw, fraction);
 }
 

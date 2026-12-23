@@ -72,8 +72,8 @@ void Member01313f00::init(void *ringBlock, u32 entries, SlotCounts0130c660 count
     unknowne418[0] = 0;
     unknowne418[1] = 0;
     esShader = nullptr;
-    unknowne430[0] = 0;
-    unknowne430[1] = 0;
+    unknowne430 = 0;
+    vertexCsShader = nullptr;
     unknowne588 = 1;
     memset(stageTables, 0, sizeof(stageTables));
     blocke3e8.bits = 0;
@@ -107,7 +107,7 @@ void Member01313f00::init(void *ringBlock, u32 entries, SlotCounts0130c660 count
     unknowne55e = false;
     unknowne589 = 0;
     csBits = 0;
-    unknowne580 = 0;
+    vertexCsBits = 0;
     for (u32 i = 0; i < 8; ++i)
         memset(stageTables[i].userTables, 0, sizeof(stageTables[i].userTables));
 }

@@ -4,7 +4,7 @@
 
 /* derived name: a direction taken out of a node's space, read back through the
  * pointer the call returns (0xff4ba6) */
-static inline Float4A directionOutOf(const Rotation &rotation, const Float4A &direction)
+static inline Float4A directionOutOf(const Quaternion &rotation, const Float4A &direction)
 {
     Float4A turned(direction.unaligned());
     return Float4A(FUN_0134b990(&rotation.xyzw, &turned)->unaligned());
@@ -17,7 +17,7 @@ static inline Float4A directionOutOf(const Rotation &rotation, const Float4A &di
  * result still in memory when that copy was made one 32-byte move, and came
  * into its eight callers at the link (FUN_00ff1940, FUN_00ff2bf0,
  * FUN_00ff49d0, FUN_01002ae0 and their copies in the other unit). */
-Contact00ff5660 contactOutOf(const Float4A &position, const Rotation &rotation,
+Contact00ff5660 contactOutOf(const Float4A &position, const Quaternion &rotation,
                              const Contact00ff5660 &contact)
 {
     Contact00ff5660 placed(contact);

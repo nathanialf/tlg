@@ -40,7 +40,7 @@ struct Object013f7390 { /* derived name */
     u8 unknown10[0x30];
     /* +0x40: a rotation: the second factor FUN_00616e70 multiplies onto the
      * slot's (a copy of it, 0x13f75d8 and 0x13f7683), written back whole */
-    Rotation unknown40;
+    Quaternion unknown40;
     u8 unknown50[0x30];
     Slot013f7390 slots[2]; /* +0x80 */
 };

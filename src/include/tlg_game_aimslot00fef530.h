@@ -49,8 +49,8 @@ struct JointPose00fef530 { /* derived name */
         return *this;
     }
 
-    Float4A position;  /* +0x0 */
-    Rotation rotation; /* +0x10: copied whole, as the position (0xff3a1e, 0xff3a38) */
+    Float4A position;    /* +0x0 */
+    Quaternion rotation; /* +0x10: copied whole, as the position (0xff3a1e, 0xff3a38) */
 };
 
 /* derived names: the joints placed, after a head of 32 bytes */
@@ -151,7 +151,7 @@ static inline Float4 turnedInPlace(const Float4A &rotation, const Float4 &vector
 }
 
 /* a point turned back by a rotation, in place (leaf_0135b050.cpp) */
-Float4A *FUN_0135b050(const Rotation *rotation, Float4A *point); /* derived name */
+Float4A *FUN_0135b050(const Quaternion *rotation, Float4A *point); /* derived name */
 
 /* derived name: a point taken into a frame: less its position, turned back by
  * its rotation */
@@ -171,7 +171,7 @@ static inline AxisValue01353470 pointInto(const Frame016c1128 &frame, const Floa
 /* derived name: a point taken out of a frame, given by its position and its
  * rotation: turned by the rotation, the position added (a contact's two ends,
  * contact00ff5660.cpp; the edge's picked point, FUN_00ff2bf0 at 0xff3aaf) */
-static inline AxisValue01353470 pointOutOf(const Float4A &position, const Rotation &rotation,
+static inline AxisValue01353470 pointOutOf(const Float4A &position, const Quaternion &rotation,
                                            const Float4A &point)
 {
     Float4A moved(point.unaligned());
@@ -196,7 +196,7 @@ static inline Float4A directionInto(const Frame016c1128 &frame, const Float4A &d
 
 /* derived name: a contact taken out of a node's space, the node's position and
  * rotation given (contact00ff5660.cpp) */
-Contact00ff5660 contactOutOf(const Float4A &position, const Rotation &rotation,
+Contact00ff5660 contactOutOf(const Float4A &position, const Quaternion &rotation,
                              const Contact00ff5660 &contact);
 
 /* derived name: the rotation looking along `toward` with its up along `up`,

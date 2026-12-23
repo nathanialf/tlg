@@ -18,7 +18,7 @@
  * and method unknown. */
 struct Entry013e3840 { /* derived name */
     u8 unknown0[0x20];
-    Float4A unknown20; /* +0x20 */
+    Quaternion unknown20; /* +0x20 */
     u8 unknown30[0x70];
 };
 
@@ -46,13 +46,13 @@ void FUN_013e3840(Object013e3840 *self) /* derived name */
 {
     FUN_013dfda0(self);
     const Entry013e3840 *entries = self->unknown10->unknown40->unknown0;
-    const Float4A &target = entries[D_5acef60[0].unknown8].unknown20;
-    const Float4A &first = entries[D_5acef60[0].unknown4].unknown20;
-    Float4A second;
+    const Quaternion &target = entries[D_5acef60[0].unknown8].unknown20;
+    const Quaternion &first = entries[D_5acef60[0].unknown4].unknown20;
+    Quaternion second;
     second = target;
-    Float4A product;
-    const float w = first.w;
-    Float4A inverse(-first.x, -first.y, -first.z, w);
+    Quaternion product;
+    const float w = first.xyzw.w;
+    Quaternion inverse(-first.xyzw.x, -first.xyzw.y, -first.xyzw.z, w);
     FUN_013439c0(&product, &inverse, &second);
 }
 
@@ -62,13 +62,13 @@ void FUN_013e3930(Object013e3840 *self) /* derived name */
 {
     FUN_013dfda0(self);
     const Entry013e3840 *entries = self->unknown10->unknown40->unknown0;
-    const Float4A &target = entries[D_5acef60[1].unknown8].unknown20;
-    const Float4A &first = entries[D_5acef60[1].unknown4].unknown20;
-    Float4A second;
+    const Quaternion &target = entries[D_5acef60[1].unknown8].unknown20;
+    const Quaternion &first = entries[D_5acef60[1].unknown4].unknown20;
+    Quaternion second;
     second = target;
-    Float4A product;
-    const float w = first.w;
-    Float4A inverse(-first.x, -first.y, -first.z, w);
+    Quaternion product;
+    const float w = first.xyzw.w;
+    Quaternion inverse(-first.xyzw.x, -first.xyzw.y, -first.xyzw.z, w);
     FUN_013439c0(&product, &inverse, &second);
 }
 
@@ -78,13 +78,13 @@ void FUN_013e3a20(Object013e3840 *self) /* derived name */
 {
     FUN_013dfda0(self);
     const Entry013e3840 *entries = self->unknown10->unknown40->unknown0;
-    const Float4A &target = entries[D_5acef60[2].unknown8].unknown20;
-    const Float4A &first = entries[D_5acef60[2].unknown4].unknown20;
-    Float4A second;
+    const Quaternion &target = entries[D_5acef60[2].unknown8].unknown20;
+    const Quaternion &first = entries[D_5acef60[2].unknown4].unknown20;
+    Quaternion second;
     second = target;
-    Float4A product;
-    const float w = first.w;
-    Float4A inverse(-first.x, -first.y, -first.z, w);
+    Quaternion product;
+    const float w = first.xyzw.w;
+    Quaternion inverse(-first.xyzw.x, -first.xyzw.y, -first.xyzw.z, w);
     FUN_013439c0(&product, &inverse, &second);
 }
 
@@ -94,12 +94,12 @@ void FUN_013e3b10(Object013e3840 *self) /* derived name */
 {
     FUN_013dfda0(self);
     const Entry013e3840 *entries = self->unknown10->unknown40->unknown0;
-    const Float4A &target = entries[D_5acef60[3].unknown8].unknown20;
-    const Float4A &first = entries[D_5acef60[3].unknown4].unknown20;
-    Float4A second;
+    const Quaternion &target = entries[D_5acef60[3].unknown8].unknown20;
+    const Quaternion &first = entries[D_5acef60[3].unknown4].unknown20;
+    Quaternion second;
     second = target;
-    Float4A product;
-    const float w = first.w;
-    Float4A inverse(-first.x, -first.y, -first.z, w);
+    Quaternion product;
+    const float w = first.xyzw.w;
+    Quaternion inverse(-first.xyzw.x, -first.xyzw.y, -first.xyzw.z, w);
     FUN_013439c0(&product, &inverse, &second);
 }

@@ -93,7 +93,7 @@ struct Frame016c1128 { /* derived name */
      * aligned floats, the class FUN_0134b990, FUN_00616e70 and FUN_013533f0
      * take it as (FUN_01459de0: the frame's +0x10 handed to them, 0x145a151,
      * 0x145a1ba, 0x145a2db) */
-    Rotation unknown10;
+    Quaternion unknown10;
 };
 
 #endif

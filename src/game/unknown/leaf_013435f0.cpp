@@ -17,31 +17,31 @@ void FUN_01343600(Quaternion *out, const Matrix01343890 *matrix) /* derived name
     if (trace > 1e-5f) {
         float s = sqrtf(trace);
         float k = 0.5f / s;
-        q.x = (m[1].z - m[2].y) * k;
-        q.y = (m[2].x - m[0].z) * k;
-        q.z = (m[0].y - m[1].x) * k;
-        q.w = s * 0.5f;
+        q.xyzw.x = (m[1].z - m[2].y) * k;
+        q.xyzw.y = (m[2].x - m[0].z) * k;
+        q.xyzw.z = (m[0].y - m[1].x) * k;
+        q.xyzw.w = s * 0.5f;
     } else if (m[0].x > m[1].y && m[0].x > m[2].z) {
         float s = sqrtf(1.0f + m[0].x - m[1].y - m[2].z);
         float k = 0.5f / s;
-        q.x = s * 0.5f;
-        q.y = (m[1].x + m[0].y) * k;
-        q.z = (m[2].x + m[0].z) * k;
-        q.w = (m[1].z - m[2].y) * k;
+        q.xyzw.x = s * 0.5f;
+        q.xyzw.y = (m[1].x + m[0].y) * k;
+        q.xyzw.z = (m[2].x + m[0].z) * k;
+        q.xyzw.w = (m[1].z - m[2].y) * k;
     } else if (m[1].y > m[2].z) {
         float s = sqrtf(1.0f - m[0].x + m[1].y - m[2].z);
         float k = 0.5f / s;
-        q.x = (m[1].x + m[0].y) * k;
-        q.y = s * 0.5f;
-        q.z = (m[2].y + m[1].z) * k;
-        q.w = (m[2].x - m[0].z) * k;
+        q.xyzw.x = (m[1].x + m[0].y) * k;
+        q.xyzw.y = s * 0.5f;
+        q.xyzw.z = (m[2].y + m[1].z) * k;
+        q.xyzw.w = (m[2].x - m[0].z) * k;
     } else {
         float s = sqrtf(1.0f - m[0].x - m[1].y + m[2].z);
         float k = 0.5f / s;
-        q.x = (m[2].x + m[0].z) * k;
-        q.y = (m[2].y + m[1].z) * k;
-        q.z = s * 0.5f;
-        q.w = (m[0].y - m[1].x) * k;
+        q.xyzw.x = (m[2].x + m[0].z) * k;
+        q.xyzw.y = (m[2].y + m[1].z) * k;
+        q.xyzw.z = s * 0.5f;
+        q.xyzw.w = (m[0].y - m[1].x) * k;
     }
     *out = q;
 }

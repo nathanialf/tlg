@@ -178,11 +178,11 @@ void Object016d6130::FUN_01448aa0(int frame, int from, int to, float fraction)
 static Frame016c1128 FUN_01448dd0(Object01446550 *self, int pose, int joint) /* derived name */
 {
     const Float4A rest(self->poseFrame(pose, 1).unknown10.xyzw);
-    const Rotation from(self->poseFrame(pose, 0).unknown10);
-    const Rotation to(self->poseFrame(pose, 1).unknown10);
+    const Quaternion from(self->poseFrame(pose, 0).unknown10);
+    const Quaternion to(self->poseFrame(pose, 1).unknown10);
     Float4A own;
     own = self->jointFrame(joint, 0).unknown10.xyzw;
-    Rotation turn(slerp(from.xyzw, to.xyzw, 0.5f));
+    Quaternion turn(slerp(from.xyzw, to.xyzw, 0.5f));
     turn.xyzw = product(Float4A(-rest.x, -rest.y, -rest.z, rest.w), turn.xyzw);
     const Float4A rotation = product(turn.xyzw, own);
     self->jointFrame(joint, 1).unknown0 = self->jointFrame(joint, 0).unknown0;

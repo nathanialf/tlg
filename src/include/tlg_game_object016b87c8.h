@@ -28,35 +28,35 @@ class Object016b87c8 : public Object016b85e0 /* derived name */
     Object016b87c8(const Name &name); /* FUN_00c7f410 */
     virtual ~Object016b87c8();
 
-    int unknown238;             /* +0x238: zero from the constructor; not traced */
-    int lightType;              /* +0x23c: registered "type" (the root has a member type) */
-    u32 lightFlags;             /* +0x240: registered "flags" (the root has a member flags) */
-    int priority;               /* +0x244 */
-    Value0134a530 color;        /* +0x248 */
-    float backlightIntensity;   /* +0x250 */
-    float specularIntensity;    /* +0x254 */
-    float attenRadius;          /* +0x258 */
-    float attenRadiusMin;       /* +0x25c */
-    float attenMultiplier;      /* +0x260 */
-    float shadowBias;           /* +0x264 */
-    float unknown268;           /* +0x268: 1 from the constructor; not registered */
-    float spotTheta;            /* +0x26c: -1 from the constructor */
-    float spotPhi;              /* +0x270: in degrees, 90 */
-    float spotPhiFalloff;       /* +0x274 */
-    int pointCapNum;            /* +0x278 */
-    int pointCapOp;             /* +0x27c */
-    Rotation pointCapRotation;  /* +0x280 */
-    Rotation unknown290;        /* +0x290: made with the one before it; not registered */
-    Float4A pointCapLength;     /* +0x2a0 */
-    Rotation pointCapRotation2; /* +0x2b0 */
-    Rotation unknown2c0;        /* +0x2c0: made with the one before it; not registered */
-    Float4A pointCapLength2;    /* +0x2d0 */
-    float pointCapMinIntensity; /* +0x2e0 */
-    float shaftAttenRadius;     /* +0x2e4 */
-    float shaftRootFalloff;     /* +0x2e8 */
-    float shaftDirectionAtten;  /* +0x2ec */
-    float shaftProximityAtten;  /* +0x2f0 */
-    Value0134a530 shaftColor;   /* +0x2f4 */
+    int unknown238;               /* +0x238: zero from the constructor; not traced */
+    int lightType;                /* +0x23c: registered "type" (the root has a member type) */
+    u32 lightFlags;               /* +0x240: registered "flags" (the root has a member flags) */
+    int priority;                 /* +0x244 */
+    Value0134a530 color;          /* +0x248 */
+    float backlightIntensity;     /* +0x250 */
+    float specularIntensity;      /* +0x254 */
+    float attenRadius;            /* +0x258 */
+    float attenRadiusMin;         /* +0x25c */
+    float attenMultiplier;        /* +0x260 */
+    float shadowBias;             /* +0x264 */
+    float unknown268;             /* +0x268: 1 from the constructor; not registered */
+    float spotTheta;              /* +0x26c: -1 from the constructor */
+    float spotPhi;                /* +0x270: in degrees, 90 */
+    float spotPhiFalloff;         /* +0x274 */
+    int pointCapNum;              /* +0x278 */
+    int pointCapOp;               /* +0x27c */
+    Quaternion pointCapRotation;  /* +0x280 */
+    Quaternion unknown290;        /* +0x290: made with the one before it; not registered */
+    Float4A pointCapLength;       /* +0x2a0 */
+    Quaternion pointCapRotation2; /* +0x2b0 */
+    Quaternion unknown2c0;        /* +0x2c0: made with the one before it; not registered */
+    Float4A pointCapLength2;      /* +0x2d0 */
+    float pointCapMinIntensity;   /* +0x2e0 */
+    float shaftAttenRadius;       /* +0x2e4 */
+    float shaftRootFalloff;       /* +0x2e8 */
+    float shaftDirectionAtten;    /* +0x2ec */
+    float shaftProximityAtten;    /* +0x2f0 */
+    Value0134a530 shaftColor;     /* +0x2f4 */
     Ref00503fb0<Object016b9108> held300; /* +0x300: registered "Texture" */
     u8 unknown308[0x8];
     Float4A unknown310; /* +0x310: zero from the constructor, each in its turn (0xc7fa6f to
