@@ -12,7 +12,7 @@ void Object016acfd0::slot14(Pose0077bac0 *pose)
 {
     goHome();
     if (!unknown68->unknown1330) {
-        unknown68->turn(pose->rotation);
+        unknown68->turn(pose->rotation.xyzw);
         const Vector0077bac0 &position = pose->position;
         if (sqrtf(position.x * position.x + position.y * position.y + position.z * position.z) >
             5e-5f)

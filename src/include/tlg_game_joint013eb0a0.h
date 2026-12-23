@@ -122,7 +122,7 @@ inline void placeAgainst(JointFrame013eb0a0 &frame, const Joint013eb0a0 *joint) 
     frame.position.z = z;
     frame.position.w = w;
     Quaternion product;
-    FUN_013439c0(&product, &joint->rotation, &node->rotation);
+    FUN_013439c0(&product.xyzw, &joint->rotation.xyzw, &node->rotation.xyzw);
     frame.rotation = product.xyzw;
     makeWPositive(frame.rotation);
 }
@@ -143,7 +143,7 @@ inline void placeAgainst(Frame016c1128 &frame, const Joint013eb0a0 *joint) /* de
     frame.unknown0.z = z;
     frame.unknown0.w = w;
     Quaternion product;
-    FUN_013439c0(&product, &joint->rotation, &node->rotation);
+    FUN_013439c0(&product.xyzw, &joint->rotation.xyzw, &node->rotation.xyzw);
     frame.unknown10 = product;
     makeWPositive(frame.unknown10.xyzw);
 }

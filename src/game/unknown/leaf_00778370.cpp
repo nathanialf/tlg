@@ -43,13 +43,13 @@ void FUN_00778370(Object00778370 *self, const Start00774760 *start) /* derived n
                                                               -rotation.xyzw.z, rotation.xyzw.w));
     const Quaternion turn(Object0020d4b0(0.0f, 1.0f, 0.0f, local.x, local.y, local.z).rotation);
     Quaternion turned;
-    FUN_013439c0(&turned, &rotation, &turn);
+    FUN_013439c0(&turned.xyzw, &rotation.xyzw, &turn.xyzw);
     self->unknownb0 = Float4A(0.0f, 0.0f, 0.0f, 1.0f);
     Quaternion result, relative;
     const Quaternion inverse(-turned.xyzw.x, -turned.xyzw.y, -turned.xyzw.z, turned.xyzw.w);
-    FUN_013439c0(&relative, &inverse, &rotation);
+    FUN_013439c0(&relative.xyzw, &inverse.xyzw, &rotation.xyzw);
     const Float4A &identity = self->unknownb0;
     const Quaternion identityBack(-identity.x, -identity.y, -identity.z, identity.w);
-    FUN_013439c0(&result, &relative, &identityBack);
+    FUN_013439c0(&result.xyzw, &relative.xyzw, &identityBack.xyzw);
     self->unknownc0 = result.xyzw;
 }

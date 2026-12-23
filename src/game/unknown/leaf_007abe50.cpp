@@ -18,7 +18,7 @@ extern const Type00503fb0 *D_5946a58; /* derived name: the type registered "Rigi
 // 0x7abe69), and the node of the second lookup follows `offset`. The allocator takes `offset` before
 // the exchange's old value by 96 slots; leaf_007aa900.cpp's note is the same question
 void RagdollNodeConstraintDirect::slot5(Object016b85e0 *character, Object016b85e0 *,
-                                        const Float4A &, const Float4A &, const Float4A &offset,
+                                        const Quaternion &, const Float4A &, const Float4A &offset,
                                         float elapsed)
 {
     Mover0059d4e0 *sensor = static_cast<Mover0059d4e0 *>(character->component(D_5814678));

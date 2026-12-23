@@ -15,15 +15,15 @@ int VectorMul4(lua_State *state)
     int count = state->top - state->base;
     if (count >= 2 && typeOf(state, 1) == 7) {
         if (typeOf(state, 2) == 7) {
-            const Float4 &a = userdataValue(state, 1);
-            const Float4 &b = userdataValue(state, 2);
-            Float4A r(a.x * b.x, a.y * b.y, a.z * b.z, a.w * b.w);
+            const Float4A &a = userdataValue(state, 1);
+            const Float4A &b = userdataValue(state, 2);
+            Float4A r(a[0] * b[0], a[1] * b[1], a[2] * b[2], a[3] * b[3]);
             FUN_00c8aa70(state, &r);
             return 1;
         } else if (typeOf(state, 2) == 3) {
-            const Float4 &a = userdataValue(state, 1);
+            const Float4A &a = userdataValue(state, 1);
             float s = toNumber(state, 2);
-            Float4A r(a.x * s, a.y * s, a.z * s, a.w * s);
+            Float4A r(a[0] * s, a[1] * s, a[2] * s, a[3] * s);
             FUN_00c8aa70(state, &r);
             return 1;
         }

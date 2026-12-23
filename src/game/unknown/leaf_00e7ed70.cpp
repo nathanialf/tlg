@@ -19,15 +19,15 @@ int VectorNormalize3(lua_State *state)
 {
     int count = state->top - state->base;
     if (count > 0 && typeOf(state, 1) == 7) {
-        const Float4 &a = userdataValue(state, 1);
-        Float4A v(a.x, a.y, a.z, a.w);
-        float length = sqrtf(a.x * a.x + a.y * a.y + a.z * a.z);
+        const Float4A &a = userdataValue(state, 1);
+        Float4A v(a[0], a[1], a[2], a[3]);
+        float length = sqrtf(a[0] * a[0] + a[1] * a[1] + a[2] * a[2]);
         Float4A d = length < 1e-5f ? Float4A(1.0f, 1.0f, 1.0f, 1.0f)
                                    : Float4A(length, length, length, length);
         Float4A q(v.x / d.x, v.y / d.y, v.z / d.z, v.w / d.w);
         Float4A zero(0.0f, 0.0f, 0.0f, 0.0f);
         const Float4A &n = length < 1e-5f ? zero : q;
-        Float4A r(n.x, n.y, n.z, a.w);
+        Float4A r(n.x, n.y, n.z, a[3]);
         FUN_00c8aa70(state, &r);
         pushNumber(state, length);
         return 2;

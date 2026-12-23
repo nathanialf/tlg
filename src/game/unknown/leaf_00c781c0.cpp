@@ -39,6 +39,14 @@ static inline const char *originalValue(const Object016b9108 *object,
     return reinterpret_cast<const char *>(original) + property->offset;
 }
 
+/* derived name: the object of a name's entry when this thread may use it,
+ * else null: usableNamed()'s two flags (0xc78359, 0xc786e6) */
+static inline Object016b9108 *usableOf(const NameTableEntry017ac870 &entry)
+{
+    Object016b9108 *object = static_cast<Object016b9108 *>(entry.record18);
+    return object && ((object->flags16 & 4) || threadMayUse()) ? object : 0;
+}
+
 /* derived name: the name an object's name is looked up under, when something
  * is set that knows one: zero when it answers the empty name (0xc787bf,
  * 0xc78ab0; FUN_00c74fd0 at 0xc76649 asks so as well) */
@@ -85,10 +93,10 @@ template <class T> static inline const char *readValue(const char *data, void *v
  * `referencesOnly` set only the objects referred to are looked at, with
  * `skip` set a value is passed over; the bytes after the value are handed
  * back */
-// NONMATCHING: 4,992 bytes of 5,097, 785 instructions aligned (round 2304E): `name` reaches the base
+// NONMATCHING: 4,899 bytes of 5,097, 790 instructions aligned (round 2306E): `name` reaches the base
 // as its index (0xc781d4), which needs FUN_00c74fd0 written; 0x593a588's function is called by address
 // until FUN_001bd010 stores it; the table's test stands before referencesOnly's in the base (0xc78205);
-// the found object's test is made once more here (0xc783a5); the original's type is tested by a jump
+// the first question's flag is tested the other way round (0xc783a3); the original's type is tested by a jump
 // in the base (0xc78532); the two switches' cases stand in another order (0xc78baa, 0xc793a7)
 const char *FUN_00c781c0(Record00c71690 *record, const char *data, const Property00e78f90 *property,
                          Object016b9108 *object, Name name, int referencesOnly,
@@ -99,8 +107,11 @@ const char *FUN_00c781c0(Record00c71690 *record, const char *data, const Propert
         data += 2 * sizeof(int);
         Object016b9108 *found = 0;
         if (target.index) {
-            if ((property->unknown4 & 0x51) == 0x51 && usableNamed(target)) {
-                found = usableNamed(target);
+            /* the entry is worked out once (`shl r13, 5` at 0xc78338) */
+            const NameTableEntry017ac870 &entry = D_17ac870[target.index];
+            if ((property->unknown4 & 0x51) == 0x51)
+                found = usableOf(entry);
+            if (found) {
                 List00c71690<Name> &names = record->namesE0;
                 if (u32(names.next) < names.array.size())
                     names.array.at(names.next) = target;
@@ -111,7 +122,7 @@ const char *FUN_00c781c0(Record00c71690 *record, const char *data, const Propert
                                                          property->offset) == found)
                     return data;
             } else {
-                found = usableNamed(target);
+                found = usableOf(entry);
                 if (!(property->unknown4 & 4) && !(property->unknown17 & 1)) {
                     Name key(Name::intern(target.string()));
                     if (resolveName(key))

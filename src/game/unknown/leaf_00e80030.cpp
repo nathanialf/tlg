@@ -17,8 +17,8 @@ int QuatMul(lua_State *state)
 {
     int count = state->top - state->base;
     if (count >= 2 && typeOf(state, 1) == 7 && typeOf(state, 2) == 7) {
-        const Float4 &first = userdataValue(state, 1);
-        const Float4 &second = userdataValue(state, 2);
+        const Float4A &first = userdataValue(state, 1);
+        const Float4A &second = userdataValue(state, 2);
         Float4A product;
         FUN_013439c0(&product, &first, &second);
         FUN_00c8ab10(state, &product);

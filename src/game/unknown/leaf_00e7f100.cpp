@@ -16,8 +16,8 @@ int VectorMax3(lua_State *state)
 {
     int count = state->top - state->base;
     if (count > 0 && typeOf(state, 1) == 7 && typeOf(state, 2) == 7) {
-        const Float4 &a = userdataValue(state, 1);
-        const Float4 &b = userdataValue(state, 2);
+        const Float4A &a = userdataValue(state, 1);
+        const Float4A &b = userdataValue(state, 2);
         const float w = a.w;
         Float4A r(a.x > b.x ? a.x : b.x, a.y > b.y ? a.y : b.y, a.z > b.z ? a.z : b.z, w);
         FUN_00c8aa70(state, &r);

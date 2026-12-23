@@ -46,7 +46,7 @@ void Object016d7078::slot2()
     Quaternion turn;
     const float w = from.xyzw.w;
     const Quaternion inverse(-from.xyzw.x, -from.xyzw.y, -from.xyzw.z, w);
-    FUN_013439c0(&turn, &inverse, &rotation);
+    FUN_013439c0(&turn.xyzw, &inverse.xyzw, &rotation.xyzw);
 }
 
 /* derived names: the class whose vtable is at 0x16d6fc8 (config/vtables.derived.base.txt,
@@ -70,7 +70,7 @@ void Object016d6fc8::slot2()
     Quaternion turn;
     const float w = from.xyzw.w;
     const Quaternion inverse(-from.xyzw.x, -from.xyzw.y, -from.xyzw.z, w);
-    FUN_013439c0(&turn, &inverse, &rotation);
+    FUN_013439c0(&turn.xyzw, &inverse.xyzw, &rotation.xyzw);
 }
 
 /* derived names: the class whose vtable is at 0x16d6f18 (config/vtables.derived.base.txt,
@@ -94,7 +94,7 @@ void Object016d6f18::slot2()
     Quaternion turn;
     const float w = from.xyzw.w;
     const Quaternion inverse(-from.xyzw.x, -from.xyzw.y, -from.xyzw.z, w);
-    FUN_013439c0(&turn, &inverse, &rotation);
+    FUN_013439c0(&turn.xyzw, &inverse.xyzw, &rotation.xyzw);
 }
 
 /* derived names: the class whose vtable is at 0x16d6e68 (config/vtables.derived.base.txt,
@@ -118,5 +118,5 @@ void Object016d6e68::slot2()
     Quaternion turn;
     const float w = from.xyzw.w;
     const Quaternion inverse(-from.xyzw.x, -from.xyzw.y, -from.xyzw.z, w);
-    FUN_013439c0(&turn, &inverse, &rotation);
+    FUN_013439c0(&turn.xyzw, &inverse.xyzw, &rotation.xyzw);
 }

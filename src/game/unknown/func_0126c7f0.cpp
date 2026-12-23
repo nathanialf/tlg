@@ -632,7 +632,7 @@ void FUN_01257180(JointFrame013eb0a0 *frame, Object01257180 *self,
                                 reinterpret_cast<const Float4A &>(VECTOR_W));
     frame->position = placed(parent.position, parent.rotation, position.unaligned());
     Quaternion product;
-    FUN_013439c0(&product, &rotation, &self->rotation1b0);
+    FUN_013439c0(&product.xyzw, &rotation.xyzw, &self->rotation1b0.xyzw);
     frame->rotation = product.xyzw;
 }
 

@@ -110,7 +110,7 @@ void Object016ba630::updateWorld()
         const Float4A position = parent ? parent->rootPosition : Float4A(0.0f, 0.0f, 0.0f, 1.0f);
         const Float4A scale = parent ? parent->rootScale : Float4A(1.0f, 1.0f, 1.0f, 1.0f);
         Quaternion product;
-        FUN_013439c0(&product, &rotation, &bone->rotation);
+        FUN_013439c0(&product.xyzw, &rotation.xyzw, &bone->rotation.xyzw);
         bone->rootRotation = product;
         bone->rootScale = Float4A(scale.x * bone->scale().x, scale.y * bone->scale().y,
                                   scale.z * bone->scale().z, scale.w);

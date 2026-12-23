@@ -303,13 +303,13 @@ struct Item0079d640 : public Counted00c14bc0 { /* derived name */
 
 struct Body0077bac0 { /* derived name */
 
-    /* the rotation turned by another (the other's address formed before
-     * the body's: `lea rdx, [r14+0x160]` before `lea rsi, [r12+0xb90]` at
-     * 0x79d4fa) */
-    void turn(const Quaternion &by) /* derived name */
+    /* the rotation turned by another, handed as the vector inside: its
+     * address is formed at the call, before the body's own (`lea rdx,
+     * [r14+0x160]` before `lea rsi, [r12+0xb90]` at 0x79d4fa, 0x76512f) */
+    void turn(const Float4A &by) /* derived name */
     {
         Quaternion product;
-        FUN_013439c0(&product, &rotation, &by);
+        FUN_013439c0(&product.xyzw, &rotation.xyzw, &by);
         rotation = product;
     }
 
@@ -637,7 +637,7 @@ class Object00774560 : public Object016b9108 /* derived name */
      * call ends with it) */
     void follow(const Pose0077bac0 *pose) /* derived name */
     {
-        unknown68->turn(pose->rotation);
+        unknown68->turn(pose->rotation.xyzw);
         unknown68->move(pose->position);
     }
 

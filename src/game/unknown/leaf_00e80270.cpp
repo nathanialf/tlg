@@ -13,7 +13,7 @@ int QuatNewIndexM(lua_State *state)
 {
     if (argumentCount(state) >= 2 && isUserdata(state, 1) && typeOf(state, 2) == 4 &&
         typeOf(state, 3) == 3) {
-        Float4 *vector = static_cast<Float4 *>(toUserdata(state, 1));
+        Float4A *vector = static_cast<Float4A *>(toUserdata(state, 1));
         const char *key = stringOf(state, 2);
         if (key[0] == 'X')
             vector->x = toNumber(state, 3);

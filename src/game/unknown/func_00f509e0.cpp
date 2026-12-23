@@ -678,13 +678,13 @@ void Object013cd320::FUN_013ce660(Quaternion *rotation, int index,
         Quaternion parentRotation;
         parentRotation.xyzw = reinterpret_cast<const Float4A &>(VECTOR_W);
         FUN_013ce660(&parentRotation, parent, given);
-        FUN_013439c0(&result, &parentRotation, &local);
+        FUN_013439c0(&result.xyzw, &parentRotation.xyzw, &local.xyzw);
     } else {
         Quaternion root;
         root.xyzw = reinterpret_cast<const Float4A &>(VECTOR_W);
-        FUN_013439c0(&root, &rootFrame.unknown10, &model->unknown140);
+        FUN_013439c0(&root.xyzw, &rootFrame.unknown10.xyzw, &model->unknown140.xyzw);
         makeWPositive(root.xyzw);
-        FUN_013439c0(&result, &root, &local);
+        FUN_013439c0(&result.xyzw, &root.xyzw, &local.xyzw);
     }
     makeWPositive(result.xyzw);
     slot.rotation = result.xyzw;
@@ -742,7 +742,7 @@ void Object013cd320::FUN_013ce2d0(Float4A *position, int index,
     } else {
         Quaternion root;
         root.xyzw = reinterpret_cast<const Float4A &>(VECTOR_W);
-        FUN_013439c0(&root, &rootFrame.unknown10, &model->unknown140);
+        FUN_013439c0(&root.xyzw, &rootFrame.unknown10.xyzw, &model->unknown140.xyzw);
         makeWPositive(root.xyzw);
         const float originX = rootFrame.unknown0.x + model->unknown120.x;
         const float originY = rootFrame.unknown0.y + model->unknown120.y;
@@ -783,7 +783,7 @@ inline void Object016d3908::blendRotation(int index, int parent, const FadeEntry
     Quaternion local;
     const Quaternion inverse(-parentRotation.xyzw.x, -parentRotation.xyzw.y, -parentRotation.xyzw.z,
                              parentRotation.xyzw.w);
-    FUN_013439c0(&local, &inverse, &r);
+    FUN_013439c0(&local.xyzw, &inverse.xyzw, &r.xyzw);
     model->setRotation(owned->unknown28[index], local.xyzw, true);
 }
 

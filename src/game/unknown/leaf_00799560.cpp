@@ -32,7 +32,7 @@ void Object016ad7a0::slot17(Context0079c700 *context)
     if (index != -1) {
         PathPoint00b0bbf0 &record = body->part4f80.records.at(index);
         Quaternion turn;
-        FUN_013439c0(&turn, &context->rotationd0, &body->rotation);
+        FUN_013439c0(&turn.xyzw, &context->rotationd0.xyzw, &body->rotation.xyzw);
         const Float4A point = context->pointe0 + Vector0077bac0(unknown68->position);
         FUN_00755d60(&body->part4f80, &body->trackerC, index, &record, link100.unknown20, turn.xyzw,
                      point, link100.unknown20);

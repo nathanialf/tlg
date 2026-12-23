@@ -26,7 +26,7 @@ class Object0134b370 : public Request00912740 /* derived name */
 
     /* FUN_0134b600 (18 callers): the sibling's constructor
      * (FUN_0134b4e0): two points copied lane by lane and a pointer */
-    Object0134b370(const Float4A &first, const Float4A &second, void *pointer);
+    Object0134b370(const Float4Data &first, const Float4Data &second, void *pointer);
 
     virtual ~Object0134b370();
 

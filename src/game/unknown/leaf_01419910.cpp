@@ -11,7 +11,8 @@ void Object016d5b90::toLocal(int index)
 {
     Quaternion &rotation = frames40.at(1).unknown10;
     Quaternion product;
-    FUN_013439c0(&product, &frame60.unknown10, &sets28.at(1).frames.at(unknown9c).unknown10);
+    FUN_013439c0(&product.xyzw, &frame60.unknown10.xyzw,
+                 &sets28.at(1).frames.at(unknown9c).unknown10.xyzw);
     rotation = product;
     for (int i = 6; i > 1; --i)
         sets28.at(i).frames.at(index) = underRotation(

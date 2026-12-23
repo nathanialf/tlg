@@ -22,9 +22,10 @@ class Object016addb8 : public RagdollNodeConstraint /* derived name */
     virtual ~Object016addb8();
 
     /* 0x7aa900 (leaf_007aa900.cpp), 0x7ab6c0 (not written), 0x7abb80 */
-    virtual void slot5(Object016b85e0 *character, Object016b85e0 *parent, const Float4A &rotation,
-                       const Float4A &position, const Float4A &offset, float elapsed);
-    virtual void slot6(const Float4A &rotation, const Float4A &position, float elapsed);
+    virtual void slot5(Object016b85e0 *character, Object016b85e0 *parent,
+                       const Quaternion &rotation, const Float4A &position, const Float4A &offset,
+                       float elapsed);
+    virtual void slot6(const Quaternion &rotation, const Float4A &position, float elapsed);
     virtual void slot7();
 
   private:

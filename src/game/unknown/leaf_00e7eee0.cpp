@@ -16,8 +16,8 @@ int VectorLerp3(lua_State *state)
 {
     int count = state->top - state->base;
     if (count > 0 && typeOf(state, 1) == 7 && typeOf(state, 2) == 7 && typeOf(state, 3) == 3) {
-        const Float4 &a = userdataValue(state, 1);
-        const Float4 &b = userdataValue(state, 2);
+        const Float4A &a = userdataValue(state, 1);
+        const Float4A &b = userdataValue(state, 2);
         float t = toNumber(state, 3);
         Float4A r((b.x - a.x) * t + a.x, (b.y - a.y) * t + a.y, (b.z - a.z) * t + a.z, a.w);
         FUN_00c8aa70(state, &r);

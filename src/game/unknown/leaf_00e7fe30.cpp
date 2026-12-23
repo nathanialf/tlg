@@ -16,8 +16,8 @@ int VectorLookatQuat(lua_State *state)
 {
     int count = ((char *)state->top - (char *)state->base) / sizeof(HksObject);
     if (count == 2 && typeOf(state, 1) == 7 && typeOf(state, 2) == 7) {
-        const Float4 &a = userdataValue(state, 1);
-        const Float4 &b = userdataValue(state, 2);
+        const Float4A &a = userdataValue(state, 1);
+        const Float4A &b = userdataValue(state, 2);
         Float4A rotation;
         FUN_00208b90(&rotation, a.x, a.y, a.z, b.x, b.y, b.z);
         FUN_00c8ab10(state, &rotation);

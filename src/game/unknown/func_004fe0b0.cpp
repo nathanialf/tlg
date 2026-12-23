@@ -149,21 +149,13 @@ Object016aa8e0::Object016aa8e0(const Name &name)
 
 void FUN_01343bb0(Float4A *out, const Float4A &point, const Float4A &q); /* derived name */
 
-/* derived names: the point turned by a rotation and the product of two
- * rotations as values (the callees write their first argument: each result
- * a temporary of its own in the frame), and a point moved by an offset, the
- * result's w the second's */
-inline Float4A turned(const Float4A &point, const Float4A &rotation)
+/* derived names: the point turned by a rotation as a value (the callee writes
+ * its first argument: each result a temporary of its own in the frame), and a
+ * point moved by an offset, the result's w the second's */
+inline Float4A turned(const Float4A &point, const Quaternion &rotation)
 {
     Float4A out;
-    FUN_01343bb0(&out, point, rotation);
-    return out;
-}
-
-inline Quaternion product(const Float4A &first, const Float4A &second)
-{
-    Quaternion out;
-    FUN_013439c0(&out.xyzw, &first, &second);
+    FUN_01343bb0(&out, point, rotation.xyzw);
     return out;
 }
 
@@ -252,17 +244,16 @@ struct JointSet01353d70 { /* derived name */
         if (joint.link.parent >= 0) {
             FUN_01353fd0(joint.link.parent);
             Joint01353d70 &parent = joints[joint.link.parent];
-            const Float4A &parentRotation = parent.model.rotation.xyzw;
+            const Quaternion &parentRotation = parent.model.rotation;
             joint.model.position =
                 moved(parent.model.position, turned(joint.local.position, parentRotation));
-            joint.model.rotation = product(parentRotation, joint.local.rotation.xyzw);
+            joint.model.rotation = product(parentRotation, joint.local.rotation);
         } else {
             joint.model.position = joint.local.position;
             joint.model.rotation = joint.local.rotation;
         }
-        joint.placed.position =
-            moved(turned(joint.model.position, place.rotation.xyzw), place.position);
-        joint.placed.rotation = product(place.rotation.xyzw, joint.model.rotation.xyzw);
+        joint.placed.position = moved(turned(joint.model.position, place.rotation), place.position);
+        joint.placed.rotation = product(place.rotation, joint.model.rotation);
         joint.resolved = true;
     }
 

@@ -733,7 +733,7 @@ void Member0148c070x170::measureTurn()
         makeWPositive(rotation.xyzw);
         const Float4A &rest = rests[i];
         const Quaternion back(-rest.x, -rest.y, -rest.z, rest.w);
-        FUN_013439c0(&turn, &back, &rotation);
+        FUN_013439c0(&turn.xyzw, &back.xyzw, &rotation.xyzw);
         makeWPositive(turn.xyzw);
         cosine = turn.xyzw.w < cosine ? turn.xyzw.w : cosine;
     }

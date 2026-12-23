@@ -16,7 +16,7 @@ int QuatToEuler(lua_State *state)
     int count = state->top - state->base;
     if (count > 0 && typeOf(state, 1) == 7) {
         Float4A angles;
-        FUN_0134ab60(&angles, reinterpret_cast<const Float4A *>(&userdataValue(state, 1)));
+        FUN_0134ab60(&angles, &userdataValue(state, 1));
         FUN_00c8aa70(state, &angles);
         return 1;
     }

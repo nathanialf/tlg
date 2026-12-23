@@ -10,7 +10,7 @@ void FUN_00c14490(Object016b7e70 *object, unsigned index); /* derived name; not 
  * marked stale): the joint's position turned by `rotation` and moved by
  * `position`, the joint's rotation after `rotation`, both handed to
  * FUN_007a7ef0; then its limits kept as leaf_007aa080.cpp's. */
-void Object016add18::slot6(const Float4A &rotation, const Float4A &position, float elapsed)
+void Object016add18::slot6(const Quaternion &rotation, const Float4A &position, float elapsed)
 {
     if (isActive) {
         elapsedTime += elapsed;
@@ -22,10 +22,10 @@ void Object016add18::slot6(const Float4A &rotation, const Float4A &position, flo
         }
         const Entry00c14000 &placement = pose->entries40[joint];
         const Float4A placed =
-            FUN_01343bb0(placement.transform.position, rotation) + Vector0077bac0(position);
-        Float4A product;
-        FUN_013439c0(&product, &rotation, &placement.transform.rotation);
-        FUN_007a7ef0(product, placed);
+            FUN_01343bb0(placement.transform.position, rotation.xyzw) + Vector0077bac0(position);
+        Quaternion product;
+        FUN_013439c0(&product.xyzw, &rotation.xyzw, &placement.transform.rotation.xyzw);
+        FUN_007a7ef0(product.xyzw, placed);
         FUN_007a86a0();
     }
 }

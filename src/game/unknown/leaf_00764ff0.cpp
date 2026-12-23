@@ -43,12 +43,12 @@ void Object016ac990::slot14(Pose0077bac0 *pose)
         Quaternion turn;
         const Quaternion back = conjugate(unknown130);
         Quaternion product;
-        FUN_013439c0(&product, &back, &held120.get()->rotation);
+        FUN_013439c0(&product.xyzw, &back.xyzw, &held120.get()->rotation.xyzw);
         turn = normalized(product);
         const Float4A &point = held120.get()->position;
         const Vector0077bac0 offset(point.x - unknown140.x, point.y - unknown140.y,
                                     point.z - unknown140.z);
-        unknown68->turn(turn);
+        unknown68->turn(turn.xyzw);
         unknown68->move(offset);
     } else {
         follow(pose);

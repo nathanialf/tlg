@@ -14,7 +14,7 @@ int VectorRotateY(lua_State *state)
 {
     int count = state->top - state->base;
     if (count >= 2 && typeOf(state, 1) == 7 && typeOf(state, 2) == 3) {
-        const Float4 &a = userdataValue(state, 1);
+        const Float4A &a = userdataValue(state, 1);
         const float angle = toNumber(state, 2) * (3.14159265f / 180.0f);
         const float c = cosf(angle);
         const float s = sinf(angle);

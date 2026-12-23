@@ -121,7 +121,12 @@ void FUN_00bef470(Pose00bef470 *pose, const Pose00bef470 *from, const Pose00bef4
 // NONMATCHING: 172 instructions against 174, 768 bytes against 784: the translation part's register
 // copies and the rest pose's address, first in the base (`lea r10` at 0xbef1ea) and last here. Round
 // 2172E, three compiles: the rotation read as a vector of four loops negates lane by lane in integer
-// registers (792 bytes), so it stays read whole; the rest joint declared first does not move its address
+// registers (792 bytes), so it stays read whole; the rest joint declared first does not move its address.
+// Round 2312C, the product taken over the aligned vector: 700 bytes. The rotation's part is now the
+// base's (0xbef279 to 0xbef37d), but the joint's address is a pointer the loop walks where the base
+// indexes it (`[rdi+r14+0x10]`): the base copies the product into the joint by the class's own copy,
+// so product and the joint's rotation are one class, which this unit does not have yet (a store lane
+// by lane: 718 bytes)
 void FUN_00bef160(Pose00bef470 *pose, const Pose00bef470 *base, const Pose00bef470 *additive,
                   const Pose00bef470 *rest, float weight)
 {
@@ -141,13 +146,13 @@ void FUN_00bef160(Pose00bef470 *pose, const Pose00bef470 *base, const Pose00bef4
             joint.translation = Float4(a.x + b.x * t, a.y + b.y * t, a.z + b.z * t, a.w);
         }
         if (flags & POSE_ROTATION) {
-            const Vector4Loop a = (baseFlags & POSE_ROTATION ? baseJoint : restJoint).rotation;
-            Vector4Loop product;
+            const Float4A a((baseFlags & POSE_ROTATION ? baseJoint : restJoint).rotation);
+            Float4A product;
             Vec4 b = (addFlags & POSE_ROTATION ? addJoint : restJoint).rotation.vector();
             if (b[3] < 0.0f)
                 b = -b;
-            const Vector4Loop by = normalizedOrIdentity(
-                Vector4Loop(b[0] * t, b[1] * t, b[2] * t, (b[3] - 1.0f) * t + 1.0f));
+            const Float4A by(normalizedOrIdentity(
+                Vector4Loop(b[0] * t, b[1] * t, b[2] * t, (b[3] - 1.0f) * t + 1.0f)));
             FUN_013439c0(&product, &a, &by);
             joint.rotation = product;
         }

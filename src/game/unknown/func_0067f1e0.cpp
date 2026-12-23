@@ -156,7 +156,7 @@ void FUN_0067efd0(GameCamera *camera) /* derived name */
                      lane(level.v, 0), lane(level.v, 1), lane(level.v, 2));
         const Quaternion turn(arc.rotation);
         Quaternion turned;
-        FUN_013439c0(&turned, &turn, &rotation);
+        FUN_013439c0(&turned.xyzw, &turn.xyzw, &rotation.xyzw);
         forward = zAxisOf(turned.xyzw);
     } else {
         forward = Float4(s2 * (x * z + w * y), s2 * (yz - wx), (ww - xx - yy + zz) * s, 1.0f);

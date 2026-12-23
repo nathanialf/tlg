@@ -12,7 +12,7 @@ int VectorLength3(lua_State *state)
 {
     int count = state->top - state->base;
     if (count > 0 && typeOf(state, 1) == 7) {
-        const Float4 &a = userdataValue(state, 1);
+        const Float4A &a = userdataValue(state, 1);
         pushNumber(state, sqrtf(a.x * a.x + a.y * a.y + a.z * a.z));
         return 1;
     }

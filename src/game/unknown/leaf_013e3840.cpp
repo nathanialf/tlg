@@ -53,7 +53,7 @@ void FUN_013e3840(Object013e3840 *self) /* derived name */
     Quaternion product;
     const float w = first.xyzw.w;
     Quaternion inverse(-first.xyzw.x, -first.xyzw.y, -first.xyzw.z, w);
-    FUN_013439c0(&product, &inverse, &second);
+    FUN_013439c0(&product.xyzw, &inverse.xyzw, &second.xyzw);
 }
 
 /* derived names: slot 2 of the vtable at 0x16d4528, FUN_013e3840's sibling
@@ -69,7 +69,7 @@ void FUN_013e3930(Object013e3840 *self) /* derived name */
     Quaternion product;
     const float w = first.xyzw.w;
     Quaternion inverse(-first.xyzw.x, -first.xyzw.y, -first.xyzw.z, w);
-    FUN_013439c0(&product, &inverse, &second);
+    FUN_013439c0(&product.xyzw, &inverse.xyzw, &second.xyzw);
 }
 
 /* derived names: slot 2 of the vtable at 0x16d4478, the sibling over the
@@ -85,7 +85,7 @@ void FUN_013e3a20(Object013e3840 *self) /* derived name */
     Quaternion product;
     const float w = first.xyzw.w;
     Quaternion inverse(-first.xyzw.x, -first.xyzw.y, -first.xyzw.z, w);
-    FUN_013439c0(&product, &inverse, &second);
+    FUN_013439c0(&product.xyzw, &inverse.xyzw, &second.xyzw);
 }
 
 /* derived names: slot 2 of the vtable at 0x16d43c8, the sibling over the
@@ -101,5 +101,5 @@ void FUN_013e3b10(Object013e3840 *self) /* derived name */
     Quaternion product;
     const float w = first.xyzw.w;
     Quaternion inverse(-first.xyzw.x, -first.xyzw.y, -first.xyzw.z, w);
-    FUN_013439c0(&product, &inverse, &second);
+    FUN_013439c0(&product.xyzw, &inverse.xyzw, &second.xyzw);
 }

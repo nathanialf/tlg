@@ -159,7 +159,7 @@ Float4A FUN_00315840(float x, float y, float z, Float4A point) /* derived name *
     FUN_00208b90(&spin, up.x, up.y, up.z, scale * local[0], scale * local[1], 0.0f);
     const Quaternion second(spin.rotation);
     Quaternion product;
-    FUN_013439c0(&product, &rotation, &second);
+    FUN_013439c0(&product.xyzw, &rotation.xyzw, &second.xyzw);
     return product.xyzw;
 }
 

@@ -30,7 +30,7 @@ inline Quaternion rotationProduct(const Quaternion &first,
                                   const Quaternion &second) /* derived name */
 {
     Quaternion product;
-    FUN_013439c0(&product, &first, &second);
+    FUN_013439c0(&product.xyzw, &first.xyzw, &second.xyzw);
     return product;
 }
 

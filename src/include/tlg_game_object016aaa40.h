@@ -71,7 +71,7 @@ class Object016aaa40 : public SimpleAi2Ext /* derived name */
      * were given (FUN_004e6d40); this body reads only the object; the larger
      * overrides also store a float from xmm0 before any call (FUN_004f2220,
      * FUN_004ea400) */
-    virtual void slot22(void *argument, Float4A *position, Float4A *rotation,
+    virtual void slot22(void *argument, Float4A *position, Quaternion *rotation,
                         float step);                      /* derived name */
     virtual void slot23();                                /* derived name; FUN_005025e0 */
     virtual void slot24();                                /* derived name; FUN_005025f0 */

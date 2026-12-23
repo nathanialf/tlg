@@ -29,7 +29,7 @@ struct Object00d10760 { /* derived name */
 
 /* derived name: a point turned by a rotation (its body is not written;
  * tlg_game_object00774560.h declares the rotation a Float4A) */
-Float4A FUN_01343bb0(const Float4A &point, const Float4 &rotation); /* derived name */
+Float4A FUN_01343bb0(const Float4A &point, const Float4A &rotation); /* derived name */
 
 /* derived name: each enabled joint's world transform taken into the frame
  * of a root transform: the position less the root's, turned by the root's
@@ -49,8 +49,8 @@ void FUN_00d10760(const Object00d10760 *self, Entry00c14000 *entries,
 {
     if (self->unknown238 == 0 || self->unknown258 == 0)
         return;
-    const Float4 inverse(-root->rotation.xyzw.x, -root->rotation.xyzw.y, -root->rotation.xyzw.z,
-                         root->rotation.xyzw.w);
+    const Float4A inverse(-root->rotation.xyzw.x, -root->rotation.xyzw.y, -root->rotation.xyzw.z,
+                          root->rotation.xyzw.w);
     const float scaleX = 1.0f / root->scale.x;
     const float scaleY = 1.0f / root->scale.y;
     const float scaleZ = 1.0f / root->scale.z;
@@ -58,15 +58,14 @@ void FUN_00d10760(const Object00d10760 *self, Entry00c14000 *entries,
         const Joint00d10760 *joint = self->joints.at(i);
         if (joint->enabled == 0)
             continue;
-        Float4 rotation;
-        rotation = joint->rotation;
+        const Float4A rotation(joint->rotation);
         const Float4 scale(joint->scale);
         Entry00c14000 &entry = entries[i];
         entry.transform.position = FUN_01343bb0(
             Float4A(joint->position.x - root->position.x, joint->position.y - root->position.y,
                     joint->position.z - root->position.z, joint->position.w),
             inverse);
-        Float4 product;
+        Float4A product;
         FUN_013439c0(&product, &inverse, &rotation);
         const float lengthSquared = product.x * product.x + product.y * product.y +
                                     product.z * product.z + product.w * product.w;

@@ -88,9 +88,10 @@ class RagdollNodeConstraint : public Object016b9108
      * 0x7ad17f); slot 7 has no caller traced. The time comes after the
      * vectors: FUN_007aa900 stores xmm0 to its frame before r8 and rcx
      * (0x7aa91f to 0x7aa92a), parameters being copied in the last first */
-    virtual void slot5(Object016b85e0 *character, Object016b85e0 *parent, const Float4A &rotation,
-                       const Float4A &position, const Float4A &offset, float elapsed) = 0;
-    virtual void slot6(const Float4A &rotation, const Float4A &position, float elapsed) = 0;
+    virtual void slot5(Object016b85e0 *character, Object016b85e0 *parent,
+                       const Quaternion &rotation, const Float4A &position, const Float4A &offset,
+                       float elapsed) = 0;
+    virtual void slot6(const Quaternion &rotation, const Float4A &position, float elapsed) = 0;
     virtual void slot7() = 0;
 
     /* derived name: FUN_007a88e0: the position at +0x60 taken from the
@@ -190,9 +191,10 @@ class RagdollNodeConstraintParent : public RagdollNodeConstraint
     virtual ~RagdollNodeConstraintParent();
 
     /* 0x7a9be0, 0x7aa080, 0x7aa0a0 */
-    virtual void slot5(Object016b85e0 *character, Object016b85e0 *parent, const Float4A &rotation,
-                       const Float4A &position, const Float4A &offset, float elapsed);
-    virtual void slot6(const Float4A &rotation, const Float4A &position, float elapsed);
+    virtual void slot5(Object016b85e0 *character, Object016b85e0 *parent,
+                       const Quaternion &rotation, const Float4A &position, const Float4A &offset,
+                       float elapsed);
+    virtual void slot6(const Quaternion &rotation, const Float4A &position, float elapsed);
     virtual void slot7();
 };
 
@@ -210,9 +212,10 @@ class RagdollNodeConstraintDirect : public RagdollNodeConstraint
     virtual ~RagdollNodeConstraintDirect();
 
     /* 0x7abe50, 0x7ac310, 0x7ac330 */
-    virtual void slot5(Object016b85e0 *character, Object016b85e0 *parent, const Float4A &rotation,
-                       const Float4A &position, const Float4A &offset, float elapsed);
-    virtual void slot6(const Float4A &rotation, const Float4A &position, float elapsed);
+    virtual void slot5(Object016b85e0 *character, Object016b85e0 *parent,
+                       const Quaternion &rotation, const Float4A &position, const Float4A &offset,
+                       float elapsed);
+    virtual void slot6(const Quaternion &rotation, const Float4A &position, float elapsed);
     virtual void slot7();
 };
 

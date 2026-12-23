@@ -12,9 +12,9 @@ int VectorAdd4(lua_State *state)
 {
     int count = state->top - state->base;
     if (count >= 2 && typeOf(state, 1) == 7 && typeOf(state, 2) == 7) {
-        const Float4 &a = userdataValue(state, 1);
-        const Float4 &b = userdataValue(state, 2);
-        Float4A sum(a.x + b.x, a.y + b.y, a.z + b.z, a.w + b.w);
+        const Float4A &a = userdataValue(state, 1);
+        const Float4A &b = userdataValue(state, 2);
+        Float4A sum(a[0] + b[0], a[1] + b[1], a[2] + b[2], a[3] + b[3]);
         FUN_00c8aa70(state, &sum);
         return 1;
     }

@@ -21,8 +21,8 @@ struct Step007755e0 { /* derived name */
     }
 
     u8 unknown0[0xd0];
-    Float4A rotation; /* +0xd0 */
-    Float4A point;    /* +0xe0 */
+    Quaternion rotation; /* +0xd0 */
+    Float4A point;       /* +0xe0 */
     u8 unknownf0[0x40];
 };
 
@@ -48,10 +48,10 @@ void Object007ac460::FUN_00d15950(Object016b85e0 *ragdoll, float elapsed)
     if (!RagdollNodeConstraint.size())
         return;
     const Float4A point(step.point);
-    const Float4A before(step.rotation);
+    const Quaternion before(step.rotation.xyzw);
     const Float4A offset(proxy->posDelta);
     const Float4A position = point + Vector0077bac0(offset);
-    const Float4A rotation = product(before, proxy->rotDelta);
+    const Quaternion rotation = product(before, proxy->rotDelta);
     const class RagdollNodeConstraint *highest = 0;
     for (unsigned i = 0; i < RagdollNodeConstraint.size(); ++i) {
         class RagdollNodeConstraint *constraint =

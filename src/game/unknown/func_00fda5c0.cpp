@@ -371,7 +371,7 @@ void FUN_00fd91a0(Object00fd91a0 *self) /* derived name */
     Float4 direction;
     setAxis(direction, axisX(self->rotation));
     Quaternion turn;
-    FUN_013439c0(&turn, &self->rotation70, &self->table->at(self->index).rotation);
+    FUN_013439c0(&turn.xyzw, &self->rotation70.xyzw, &self->table->at(self->index).rotation.xyzw);
     Float4A kept = turnedBack(turn, direction);
     if (FUN_013e6c90(&kept, self->limits) == 1) {
         FUN_0134b990(&turn.xyzw, &kept);

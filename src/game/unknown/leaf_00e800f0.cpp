@@ -21,7 +21,7 @@ int QuatIndexM(lua_State *state)
             pop(state, 1);
         }
         if (isUserdata(state, 1)) {
-            const Float4 *vector = static_cast<const Float4 *>(toUserdata(state, 1));
+            const Float4A *vector = static_cast<const Float4A *>(toUserdata(state, 1));
             const char *key = stringOf(state, 2);
             if (key[0] == 'X') {
                 pushNumber(state, vector->x);

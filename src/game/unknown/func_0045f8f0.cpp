@@ -662,28 +662,6 @@ static inline void leanWeight(float &weight, bool within) /* derived name */
     weight = within ? weight * 0.5f : weight + 10.0f;
 }
 
-/* the point behind the soldier on its way, 4 back over its last points, false where the way is
- * shorter */
-static inline bool pointBehind(const SimpleSoldierAi2Ext *self, Float4A *behind) /* derived name */
-{
-    const int count = self->history.size();
-    if (self->history.size() < 2)
-        return false;
-    float left = 4.0f;
-    Float4A at = self->pos;
-    for (int i = 0; i < count; ++i) {
-        const Float4A next = self->history.at(i);
-        const float length = distance(at, next);
-        if (left <= length) {
-            *behind = at;
-            return true;
-        }
-        left -= length;
-        at = next;
-    }
-    return !(left > 0.0f);
-}
-
 /* a direction laid flat and made of unit length, its own w kept (0x43e465, 0x43e5c3: stored
  * before the lanes are divided) */
 static inline Float4A normalizedXZ(const Float4A &v) /* derived name */
@@ -755,6 +733,28 @@ static inline bool mayThrow(const SimpleSoldierAi2Ext *self) /* derived name */
     return distanceXZ(self->pos, info->soldierTarget.get()->position) <= reach;
 }
 
+/* the ground it stands on taken anew: false where it fell to its death, or fell or rose off the mesh */
+static inline bool stands(SimpleSoldierAi2Ext *self, const Float4A &pos,
+                          float fall) /* derived name */
+{
+    Part0043c0c0_348 *part = self->unknown348;
+    const Float4Data before = part->ground;
+    part->ground = pos;
+    part->time3c = self->time520;
+    if (fall >= 17.0f) {
+        if (const Object016b85e0 *node = self->node)
+            postMessage(D_57d528c, node->name, D_57d5290);
+        return false;
+    }
+    if ((fall >= 2.0f && !FUN_00441580(self, pos)) ||
+        (fall < -2.0f && !self->state390->unknown3b &&
+         !(FUN_00441580(self, pos) && FUN_004417e0(self, pos, before)))) {
+        FUN_00441670(self->node, D_57d527c, D_57d5ecc);
+        return false;
+    }
+    return true;
+}
+
 /* the soldier's step, once a frame: its target chosen, those before it at each queued target
  * counted, a fall and a landing, the point it looks at, the slope it leans on, a hit taken by its
  * strength and side, the motion codes of the frame, its weapon's next kind and its state's step;
@@ -762,9 +762,7 @@ static inline bool mayThrow(const SimpleSoldierAi2Ext *self) /* derived name */
 // NONMATCHING: about the base's 15943 bytes, the whole text; its frame, and its parts up to the
 // inner loop, the fall, the way back and the hit but for these, in the function's order: the inner
 // loops' far way (0x43ce32; at 0x43cff2 the base carries the infinity and the flag through the
-// merge); the old ground's copy (0x43d2e6, one vector there); the lean's zeros (0x43daee); the
-// second list's tests (0x43e221); the way back's w (0x43e34f, 0x43e3fd: a value there, read through
-// an address here); guarded (0x43e889).
+// merge); the lean's zeros (0x43daee); the second list's tests (0x43e221); guarded (0x43e889).
 bool FUN_0043c7b0(SimpleSoldierAi2Ext *self) /* derived name */
 {
     if (self->unknown48b) {
@@ -900,23 +898,8 @@ bool FUN_0043c7b0(SimpleSoldierAi2Ext *self) /* derived name */
         }
     } else {
         FUN_00441010(self, false);
-        if (self->motion340->unknowna0 != 0) {
-            Part0043c0c0_348 *stand = self->unknown348;
-            const Float4A before = stand->ground;
-            stand->ground = pos;
-            stand->time3c = self->time520;
-            if (fall >= 17.0f) {
-                if (const Object016b85e0 *node = self->node)
-                    postMessage(D_57d528c, node->name, D_57d5290);
-                return false;
-            }
-            if ((fall >= 2.0f && !FUN_00441580(self, pos)) ||
-                (fall < -2.0f && !self->state390->unknown3b &&
-                 !(FUN_00441580(self, pos) && FUN_004417e0(self, pos, before)))) {
-                FUN_00441670(self->node, D_57d527c, D_57d5ecc);
-                return false;
-            }
-        }
+        if (self->motion340->unknowna0 != 0 && !stands(self, pos, fall))
+            return false;
     }
 
     /* the point it looks at */
@@ -936,19 +919,37 @@ bool FUN_0043c7b0(SimpleSoldierAi2Ext *self) /* derived name */
             look = child ? &child->unknown120 : &held->worldPosition();
             self->unknown54b = true;
         } else {
-            Float4A behind;
-            if (pointBehind(self, &behind)) {
-                const Float4A back = normalizedXZ(behind - pos);
-                const Float4A toward = normalizedXZ(held->worldPosition() - pos);
-                if (FUN_00441a50(toward, back) > 90.0f) {
-                    float reach = 4.0f;
-                    if (targetKind(held) == 0 && !(held->recognitionFlags & 0x80) &&
-                        held->unknown78 <= 15) {
-                        reach = 8.0f;
-                        if (degreesBetween(normalizedXZ(toward), self->dirXZ) > 30.0f)
-                            reach = 6.0f;
+            if (self->history.size() >= 2) {
+                /* the point 4 back on its way over its last points */
+                const int count = self->history.size();
+                float left = 4.0f;
+                Float4A at = pos;
+                Float4A behind;
+                bool reached = false;
+                for (int i = 0; i < count; ++i) {
+                    const Float4A next = self->history.at(i);
+                    const float length = distance(at, next);
+                    if (left <= length) {
+                        behind = at;
+                        reached = true;
+                        break;
                     }
-                    self->unknown54b = distanceXZ(self->pos, held->worldPosition()) > reach;
+                    left -= length;
+                    at = next;
+                }
+                if (reached || left <= 0.0f) {
+                    const Float4A back = normalizedXZ(behind - pos);
+                    const Float4A toward = normalizedXZ(held->worldPosition() - pos);
+                    if (FUN_00441a50(toward, back) > 90.0f) {
+                        float reach = 4.0f;
+                        if (targetKind(held) == 0 && !(held->recognitionFlags & 0x80) &&
+                            held->unknown78 <= 15) {
+                            reach = 8.0f;
+                            if (degreesBetween(normalizedXZ(toward), self->dirXZ) > 30.0f)
+                                reach = 6.0f;
+                        }
+                        self->unknown54b = distanceXZ(self->pos, held->worldPosition()) > reach;
+                    }
                 }
             }
             if (targetKind(held) == 0 && !(held->recognitionFlags & 0x80) &&
@@ -1374,7 +1375,7 @@ bool FUN_0043c7b0(SimpleSoldierAi2Ext *self) /* derived name */
  * 2 of the found point in height and 0.5 of it on the ground; false for a
  * path of no points. Callers FUN_0044f9e0 (twice) and FUN_00459dc0. */
 bool FUN_004417e0(SimpleSoldierAi2Ext *self, const Float4A &from,
-                  const Float4A &to) /* derived name */
+                  const Float4Data &to) /* derived name */
 {
     if (Mesh00912740 *mesh = self->mesh) {
         const Float4A extent(0.01f, 2.0f, 0.01f, 1.0f);

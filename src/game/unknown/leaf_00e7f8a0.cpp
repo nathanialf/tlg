@@ -13,8 +13,8 @@ int VectorCross4(lua_State *state)
 {
     int count = state->top - state->base;
     if (count >= 2 && typeOf(state, 1) == 7 && typeOf(state, 2) == 7) {
-        const Float4 &a = userdataValue(state, 1);
-        const Float4 &b = userdataValue(state, 2);
+        const Float4A &a = userdataValue(state, 1);
+        const Float4A &b = userdataValue(state, 2);
         Float4A r(a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x, 0.0f);
         FUN_00c8aa70(state, &r);
         return 1;

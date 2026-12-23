@@ -199,7 +199,7 @@ void FUN_01401f60(void *out, const void *from, const Float4 &to); /* derived nam
 
 /* derived names: FUN_01401a00 and its copies scale that turn by a weight
  * through FUN_013f33a0 (leaf_013f33a0.cpp), the turn of FUN_013f3670 (no
- * row) through its out-of-line caller, untyped as FUN_013439c0's arguments
+ * row) through its out-of-line caller, untyped
  * (its out stored by `vmovups` at 0x13f37e9, its rotation read by `vmovups`
  * at 0x13f3690, both given 16-byte aligned locals by the callers) */
 void FUN_013f33a0(void *result, const void *value, float scale); /* derived name */

@@ -8,9 +8,15 @@
 #include "tlg_hks.h"
 #include "tlg_math.h"
 
-struct LuaVectorUserdata { /* derived name */
-    u8 unknown0[0x20];     /* the userdata's header, not traced */
-    Float4 value;          /* +0x20 */
+/* derived name: a userdata and the vector or rotation it holds. The value is
+ * the aligned vector: its address is handed as it is to the functions over
+ * that vector (the rotation's product 0xe800b3, the turned point 0xe7fc13,
+ * the angles 0xe7fffc). The bindings that take all four lanes at once read
+ * them at a float's alignment (`vmovups` 0xe7f531, 0xe7f5d1, 0xe7f678,
+ * 0xe7f770, 0xe7fa44): lane by lane, through the subscript. */
+struct LuaVectorUserdata {
+    u8 unknown0[0x20]; /* the userdata's header, not traced */
+    Float4A value;     /* +0x20 */
 };
 
 /* derived names: push a vector and a rotation as new userdata; their bodies
@@ -68,7 +74,7 @@ void setMetatable(lua_State *state, const char *key); /* derived name */
 
 /* derived name: the value of the userdata an argument holds (its type
  * tested before) */
-inline const Float4 &userdataValue(lua_State *state, int argument)
+inline const Float4A &userdataValue(lua_State *state, int argument)
 {
     return static_cast<const LuaVectorUserdata *>(state->base[argument - 1].value.pointer)->value;
 }

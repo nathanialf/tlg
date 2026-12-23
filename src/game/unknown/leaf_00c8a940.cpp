@@ -61,14 +61,14 @@ void FUN_00c8a940(lua_State *state, const Value00c8a940 *value) /* derived name 
 
 void FUN_00c8a9d0(lua_State *state, const Float4 *point) /* derived name */
 {
-    Float4 *copy = static_cast<Float4 *>(FUN_00dba890(state, sizeof(Float4)));
-    *copy = Float4(point->x, point->y, point->z, 1.0f);
+    Float4A *copy = static_cast<Float4A *>(FUN_00dba890(state, sizeof(Float4A)));
+    *copy = Float4A(point->x, point->y, point->z, 1.0f);
     setMetatable(state, &D_151e500);
 }
 
 void FUN_00c8aa70(lua_State *state, const Float4A *vector)
 {
-    Float4 *copy = static_cast<Float4 *>(FUN_00dba890(state, sizeof(Float4)));
+    Float4A *copy = static_cast<Float4A *>(FUN_00dba890(state, sizeof(Float4A)));
     copy->x = vector->x;
     copy->y = vector->y;
     copy->z = vector->z;
@@ -78,7 +78,7 @@ void FUN_00c8aa70(lua_State *state, const Float4A *vector)
 
 void FUN_00c8ab10(lua_State *state, const Float4A *rotation)
 {
-    Float4 *copy = static_cast<Float4 *>(FUN_00dba890(state, sizeof(Float4)));
+    Float4A *copy = static_cast<Float4A *>(FUN_00dba890(state, sizeof(Float4A)));
     copy->x = rotation->x;
     copy->y = rotation->y;
     copy->z = rotation->z;

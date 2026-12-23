@@ -225,12 +225,12 @@ int FUN_00c074b0(void *vm) /* derived name */
             Quaternion turn;
             if (bFlags & BLEND_ROTATION) {
                 const Quaternion inverse(-base.xyzw.x, -base.xyzw.y, -base.xyzw.z, base.xyzw.w);
-                FUN_013439c0(&turn, &inverse, &bEntry.transform.rotation);
+                FUN_013439c0(&turn.xyzw, &inverse.xyzw, &bEntry.transform.rotation.xyzw);
             } else {
                 turn.xyzw = Float4A(0.0f, 0.0f, 0.0f, 1.0f);
             }
             Quaternion rotation;
-            FUN_013439c0(&rotation, &from, &turn);
+            FUN_013439c0(&rotation.xyzw, &from.xyzw, &turn.xyzw);
             entry.transform.rotation = rotation;
         }
         if (flags & BLEND_SCALE) {

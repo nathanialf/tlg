@@ -3,7 +3,7 @@
 
 /* derived name: slot 6 of the vtable at 0x16ade08: a started constraint's time
  * goes on and its limits are kept; the same body as RagdollNodeConstraintParent's */
-void RagdollNodeConstraintDirect::slot6(const Float4A &, const Float4A &, float elapsed)
+void RagdollNodeConstraintDirect::slot6(const Quaternion &, const Float4A &, float elapsed)
 {
     if (isActive) {
         elapsedTime += elapsed;

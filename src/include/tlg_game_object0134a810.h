@@ -22,7 +22,7 @@ class Object0134a810 : public Request00912740 /* derived name */
      * pointer, the ints and floats after them one store each (the types
      * alternate, so none is merged), then the array emptied with a capacity
      * of 8 (clear(8) in line) */
-    Object0134a810(const Float4A &first, const Float4A &second, void *pointer);
+    Object0134a810(const Float4Data &first, const Float4Data &second, void *pointer);
 
     /* the same with the points and the pointer zero, in line in its
      * holders' constructors (FUN_00a7b670 at +0xf0: `mov dword [rbx+0xf8],

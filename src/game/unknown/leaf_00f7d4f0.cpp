@@ -33,7 +33,7 @@ struct Frame00f7d4f0 { /* derived name */
     void moveOnto(Float4A &point, const Vec4 &from, const Float4A &to, const Quaternion &by) const
     {
         Quaternion turned;
-        FUN_013439c0(&turned, &by, &rotation);
+        FUN_013439c0(&turned.xyzw, &by.xyzw, &rotation.xyzw);
         FUN_00f85810(point, reinterpret_cast<const Float4A &>(from), to.x, to.y, to.z);
     }
 

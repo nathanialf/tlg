@@ -17,7 +17,7 @@
 bool FUN_00441580(SimpleSoldierAi2Ext *self, const Float4A &point);
 
 /* derived name: whether the mesh's path reaches a point (func_0045f8f0.cpp) */
-bool FUN_004417e0(SimpleSoldierAi2Ext *self, const Float4A &from, const Float4A &to);
+bool FUN_004417e0(SimpleSoldierAi2Ext *self, const Float4A &from, const Float4Data &to);
 
 /* derived name: the angle in degrees between two directions laid flat (func_0045f8f0.cpp) */
 float FUN_00441a50(const Float4A &a, const Float4A &b);

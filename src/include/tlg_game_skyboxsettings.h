@@ -40,7 +40,7 @@ class SkyBoxSettings : public Object016b9108
         Quaternion rotation;
         FUN_0020c3b0(&rotation.xyzw, -90.1f, 0.0f, 0.0f);
         Quaternion turned;
-        FUN_013439c0(&turned, &sunLightDirection, &rotation);
+        FUN_013439c0(&turned.xyzw, &sunLightDirection.xyzw, &rotation.xyzw);
         sunLightDirection = turned;
         uvOffset1.z = 1.0f;
         uvOffset1.w = 1.0f;

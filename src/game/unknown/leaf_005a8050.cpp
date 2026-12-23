@@ -53,7 +53,7 @@ void FUN_005a8050(Pose005a8050 *poses, const Skeleton005a8050 *skeleton, int ind
         Pose005a8050 &from = poses[parent];
         Pose005a8050 &pose = poses[index];
         Quaternion product;
-        FUN_013439c0(&product, &from.rotation, &pose.rotation);
+        FUN_013439c0(&product.xyzw, &from.rotation.xyzw, &pose.rotation.xyzw);
         pose.rotation = product;
         Rows0134b9f0 m;
         FUN_0134b9f0(&m, from.rotation.xyzw);

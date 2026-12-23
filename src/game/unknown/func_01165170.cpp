@@ -650,7 +650,7 @@ static inline void lookAlong(Float4A &rotation, const Float4A &up, int axes,
 void Whole016d5fb0::FUN_01164b90(const Float4A &point)
 {
     Quaternion rotation;
-    FUN_013439c0(&rotation, &context->rotation30, &member420.unknown20);
+    FUN_013439c0(&rotation.xyzw, &context->rotation30.xyzw, &member420.unknown20.xyzw);
     const Float4A along = axisX(rotation.xyzw); /* derived name */
     const Float4A up = axisZ(rotation.xyzw);    /* derived name */
     Frame016c1128 &frame = frames1b0[0];        /* derived name */

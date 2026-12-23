@@ -359,7 +359,7 @@ void Object00774560::trackMember(const Pose0077bac0 *pose)
             unknown70->unknowne0 = angle < 0.0f ? 0.0f : angle;
         } else {
             Quaternion product;
-            FUN_013439c0(&product, &pose->rotationd0, &unknown68->rotation);
+            FUN_013439c0(&product.xyzw, &pose->rotationd0.xyzw, &unknown68->rotation.xyzw);
             Float4A turned;
             FUN_01343bb0(
                 &turned, Float4A(VECTOR_Y),

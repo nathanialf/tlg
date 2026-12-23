@@ -4,6 +4,7 @@
 #define TLG_GAME_ROTATIONPRODUCT_H
 
 #include "tlg_types.h"
+#include "tlg_math.h"
 
 /* derived names: the product of two rotations (x, y, z, then w), first then
  * second, written to its first argument (1,442 calls). The four lanes are
@@ -12,16 +13,13 @@
  * (first.x, second.w, first.w, second.x, first.z, second.y, first.y,
  * second.z: the order lane x reads them), so the four terms that take the
  * second's z come last and the vectorizer packs them into one vector
- * product, an add and a subtract blended. Its arguments are the lanes of
- * four floats (round 1926C, from the base's bytes): its own store is
- * unaligned (`vmovups [rdi]`, 0x1343a71), while its callers pass both
- * 16-byte aligned vectors (FUN_007786b0 passes +0xb90 of its +0x68 object,
- * which it stores with `vmovaps` at 0x7786e5, as the second at 0x778821) and
- * four-byte aligned ones (FUN_01114f30 passes a record's rotation at
- * 0x112265c, the record read by `vmovups` at 0x11226ef): neither a Float4
- * nor a Float4A: the four floats of either, taken untyped, as its callers
- * pass both (a `float *` through `&v.x` changes their code: FUN_00764ff0's
- * two `lea` swap, round 1926C). */
+ * product, an add and a subtract blended. Its arguments are the vectors the
+ * rotations hold, not the rotations: where a member is assigned in both arms
+ * of a choice and then handed on, the base makes the argument's address again
+ * after the arms (0x1354107), the address of the vector inside the member
+ * and not the one the assignment copied to (round 2310C). The product is
+ * written through the subscript, at a float's alignment (`vmovups [rdi]`,
+ * 0x1343a71). */
 /* Defined here, not only declared: the units see that the product's address
  * is not kept. FUN_0147b1d0 and FUN_013df3c0, the same bytes in two units
  * with their own VECTOR_W, take the lanes of the product before the
@@ -30,20 +28,28 @@
  * 2170D: 143 of 147 with a declaration, equal with the definition). Kept
  * out of line (NOINLINE): the base calls it at all 1,442 sites, and the
  * link would inline it into 13 callers that call it there (round 513D). */
-NOINLINE inline void FUN_013439c0(void *product, const void *first,
-                                  const void *second) /* derived name */
+NOINLINE inline void FUN_013439c0(Float4A *product, const Float4A *first,
+                                  const Float4A *second) /* derived name */
 {
-    const float *a = static_cast<const float *>(first);
-    const float *b = static_cast<const float *>(second);
-    const float x = a[0] * b[3] + a[3] * b[0] - a[2] * b[1] + a[1] * b[2];
-    const float y = a[1] * b[3] + a[2] * b[0] + a[3] * b[1] - a[0] * b[2];
-    const float z = a[2] * b[3] - a[1] * b[0] + a[0] * b[1] + a[3] * b[2];
-    const float w = a[3] * b[3] - a[0] * b[0] - a[1] * b[1] - a[2] * b[2];
-    float *out = static_cast<float *>(product);
-    out[0] = x;
-    out[1] = y;
-    out[2] = z;
-    out[3] = w;
+    const Float4A &a = *first;
+    const Float4A &b = *second;
+    const float x = a.x * b.w + a.w * b.x - a.z * b.y + a.y * b.z;
+    const float y = a.y * b.w + a.z * b.x + a.w * b.y - a.x * b.z;
+    const float z = a.z * b.w - a.y * b.x + a.x * b.y + a.w * b.z;
+    const float w = a.w * b.w - a.x * b.x - a.y * b.y - a.z * b.z;
+    (*product)[0] = x;
+    (*product)[1] = y;
+    (*product)[2] = z;
+    (*product)[3] = w;
+}
+
+/* derived name: the same over two rotations, the product handed back as one
+ * (FUN_004fe0b0's joints, FUN_013da3f0's frame) */
+inline Quaternion product(const Quaternion &first, const Quaternion &second)
+{
+    Quaternion out;
+    FUN_013439c0(&out.xyzw, &first.xyzw, &second.xyzw);
+    return out;
 }
 
 #endif

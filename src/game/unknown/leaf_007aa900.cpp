@@ -36,7 +36,7 @@ static inline const Entry00c14000 &currentPlacement(Object016b7e70 *pose, unsign
 // frame to 0x7ab38e; there `this` is split once more here (r15, r13, rbx, the node in r15), where
 // the base keeps it in r15 and puts the node in r13: the allocator takes the lookup's type (704
 // slots) before the unlock's zero (672), the base the other way round
-void Object016addb8::slot5(Object016b85e0 *character, Object016b85e0 *, const Float4A &rotation,
+void Object016addb8::slot5(Object016b85e0 *character, Object016b85e0 *, const Quaternion &rotation,
                            const Float4A &position, const Float4A &offset, float elapsed)
 {
     Mover0059d4e0 *sensor = static_cast<Mover0059d4e0 *>(character->component(D_5814678));
@@ -56,9 +56,9 @@ void Object016addb8::slot5(Object016b85e0 *character, Object016b85e0 *, const Fl
         jointc8 = static_cast<RdNode *>(node38.get())->unknown240;
     const Entry00c14000 &placement = currentPlacement(poseb8, jointc8);
     const Float4A placed =
-        FUN_01343bb0(placement.transform.position, rotation) + Vector0077bac0(position);
-    Float4A product;
-    FUN_013439c0(&product, &rotation, &placement.transform.rotation);
+        FUN_01343bb0(placement.transform.position, rotation.xyzw) + Vector0077bac0(position);
+    Quaternion product;
+    FUN_013439c0(&product.xyzw, &rotation.xyzw, &placement.transform.rotation.xyzw);
     if (parameter.get()->DistanceFromReferenceBone > 0.0f &&
         parameter.get()->ReferenceBoneName.index) {
         const Skeleton0148a5e0 skeleton = {model.get()};
@@ -66,12 +66,12 @@ void Object016addb8::slot5(Object016b85e0 *character, Object016b85e0 *, const Fl
         if (reference != -1) {
             const Entry00c14000 &bone = currentPlacement(poseb8, reference);
             const Float4A from =
-                FUN_01343bb0(bone.transform.position, rotation) + Vector0077bac0(position);
+                FUN_01343bb0(bone.transform.position, rotation.xyzw) + Vector0077bac0(position);
         }
     }
     held100.set(sensor);
     object110.FUN_002155f0(target);
-    object110.FUN_00215b90(product, target.point);
+    object110.FUN_00215b90(product.xyzw, target.point);
     elapsedTime = 0.0f;
     isActive = 1;
     RigidBodyExt *body = static_cast<RigidBodyExt *>(node38.get()->component(D_5946a58));
@@ -82,7 +82,7 @@ void Object016addb8::slot5(Object016b85e0 *character, Object016b85e0 *, const Fl
     node->addChild(added);
     D_5938c40->world->unlockWrite();
     FUN_00c55dd0(node48.get(), object110.node38.get()->parent, 0);
-    FUN_007a7ef0(product, target.point);
+    FUN_007a7ef0(product.xyzw, target.point);
     if (isActive) {
         constraintRagdoll.get()->setTwistAxis0(-FLOAT4_X);
         constraintRagdoll.get()->setPlaneAxis0(-FLOAT4_Y);

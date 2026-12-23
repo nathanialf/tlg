@@ -228,8 +228,8 @@ struct Slider0059d4e0 : Object01343880 {
     u8 unknown34[0x4fc];
     Float4A up; /* +0x530: the direction FUN_005a6110 turns the body to */
     u8 unknown540[0x650];
-    Float4A rotDelta; /* +0xb90: "rotDelta" */
-    Float4A posDelta; /* +0xba0: "posDelta" */
+    Quaternion rotDelta; /* +0xb90: "rotDelta", its flag 0x20 */
+    Float4A posDelta;    /* +0xba0: "posDelta" */
     u8 unknownbb0[0x928];
     int unknown14d8; /* +0x14d8 */
     u8 unknown14dc[0x2c];

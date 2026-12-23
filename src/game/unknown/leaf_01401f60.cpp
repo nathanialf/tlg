@@ -12,7 +12,7 @@
  * the base's bytes): it stores four floats unaligned (`vmovups [rbx]`,
  * 0x1401f89), while FUN_01401a00 passes it a 16-byte aligned vector (the
  * same slot copied whole from FUN_013f33a0's out by `vmovaps` at 0x1401c4d
- * and 0x1401c71), as FUN_013439c0's arguments. */
+ * and 0x1401c71). */
 const Float4Data &FUN_013d0100(Float4A &result, const void *object,
                                const Float4 &value); /* derived name */
 

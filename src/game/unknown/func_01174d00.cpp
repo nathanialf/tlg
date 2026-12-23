@@ -260,9 +260,9 @@ void Object01446550::FUN_01447490()
     {
         Frame016c1128 frame = FUN_01448dd0(this, 1, 0);
         Quaternion start, end;
-        FUN_013439c0(&start, &sets28.at(1).frames.at(0).unknown10,
-                     &sets170.at(0).frames.at(0).unknown10);
-        FUN_013439c0(&end, &sets28.at(1).frames.at(1).unknown10, &frame.unknown10);
+        FUN_013439c0(&start.xyzw, &sets28.at(1).frames.at(0).unknown10.xyzw,
+                     &sets170.at(0).frames.at(0).unknown10.xyzw);
+        FUN_013439c0(&end.xyzw, &sets28.at(1).frames.at(1).unknown10.xyzw, &frame.unknown10.xyzw);
         const AxisValue01353470 normal = axisY(start.xyzw);
         const AxisValue01353470 front = axisZ(start.xyzw);
         const Float4A along(axisX(end.xyzw));
@@ -287,9 +287,9 @@ void Object01446550::FUN_01447490()
     {
         Frame016c1128 frame = FUN_01448dd0(this, 3, 2);
         Quaternion start, end;
-        FUN_013439c0(&start, &sets28.at(3).frames.at(0).unknown10,
-                     &sets170.at(2).frames.at(0).unknown10);
-        FUN_013439c0(&end, &sets28.at(3).frames.at(1).unknown10, &frame.unknown10);
+        FUN_013439c0(&start.xyzw, &sets28.at(3).frames.at(0).unknown10.xyzw,
+                     &sets170.at(2).frames.at(0).unknown10.xyzw);
+        FUN_013439c0(&end.xyzw, &sets28.at(3).frames.at(1).unknown10.xyzw, &frame.unknown10.xyzw);
         const AxisValue01353470 normal = axisY(start.xyzw);
         const AxisValue01353470 front = axisZ(start.xyzw);
         const Float4A along(axisX(end.xyzw));

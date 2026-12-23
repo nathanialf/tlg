@@ -317,7 +317,8 @@ void FUN_01201f40(Float4A *out, Object016d68e8 *fade, int side,
     frame.unknown0.z = z;
     frame.unknown0.w = skeleton.rootFrame.unknown0.w;
     Quaternion product;
-    FUN_013439c0(&product, &skeleton.rootFrame.unknown10, &skeleton.model->unknown140);
+    FUN_013439c0(&product.xyzw, &skeleton.rootFrame.unknown10.xyzw,
+                 &skeleton.model->unknown140.xyzw);
     frame.unknown10.xyzw = product.xyzw;
     makeWPositive(frame.unknown10.xyzw);
     Float4A point(target->x - x, target->y - y, target->z - z, target->w);

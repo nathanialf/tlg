@@ -3,7 +3,7 @@
 
 /* FUN_0134b4e0: the constructor of the class whose vtable is at 0x16c7328
  * (tlg_game_object0134a810.h) */
-Object0134a810::Object0134a810(const Float4A &first, const Float4A &second, void *pointer)
+Object0134a810::Object0134a810(const Float4Data &first, const Float4Data &second, void *pointer)
     : Request00912740(1), unknown10(first), unknown20(second), unknown30(pointer), unknown38(0),
       unknown3c(0), unknown40(1), unknown44(0), hit(0.0f, 0.0f, 0.0f, 0.0f), unknown60(0), areaId(0)
 {

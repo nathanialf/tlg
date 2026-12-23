@@ -112,7 +112,7 @@ void Object016accb0::slot7(Pose0077bac0 *pose)
 void Object016accb0::slot19(Pose0077bac0 *pose)
 {
     Quaternion turn;
-    FUN_013439c0(&turn, &pose->rotationd0, &unknown68->rotation);
+    FUN_013439c0(&turn.xyzw, &pose->rotationd0.xyzw, &unknown68->rotation.xyzw);
     Float4A point;
     if (const Held00773d80 *held = pose->unknown58) {
         point =

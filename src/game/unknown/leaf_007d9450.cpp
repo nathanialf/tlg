@@ -213,7 +213,7 @@ void Object016ae020::update(float time)
                 FUN_00208b90(&arc, 0.0f, 1.0f, 0.0f, nx, ny, nz);
                 const Quaternion turn(rotationY(redhot->anchor->angle).xyzw);
                 Quaternion rotation;
-                FUN_013439c0(&rotation, &arc.rotation, &turn);
+                FUN_013439c0(&rotation.xyzw, &arc.rotation, &turn.xyzw);
                 Float4A angles;
                 FUN_0134ab60(&angles, &rotation.xyzw);
                 redhot->rotation = Float3Data{angles.x, angles.y, angles.z};

@@ -157,7 +157,7 @@ void FUN_00b09d20(Object00b09d20 *self, Step00b09d20 *step) /* derived name */
     turn.xyzw = normalized(Object00206a90(axis.x, axis.y, axis.z, angle).rotation);
     Quaternion nodeTurned;
     if (owner->flagsae8 & 0x20)
-        FUN_013439c0(&nodeTurned, &node->unknown140, &turn);
+        FUN_013439c0(&nodeTurned.xyzw, &node->unknown140.xyzw, &turn.xyzw);
     rotateBy(step->rotation, turn.xyzw);
     self->angle *= 0.9f;
 }

@@ -20,7 +20,7 @@ int VectorViz(lua_State *state)
 {
     int count = state->top - state->base;
     if (count > 0 && typeOf(state, 1) == 7) {
-        const Float4 &v = userdataValue(state, 1);
+        const Float4A &v = userdataValue(state, 1);
         FUN_013aacc0(state, D_15c1076, sizeof(D_15c1076) - 1);
         FUN_00d91880(state, 0, 0);
         pushNumber(state, v.x);
