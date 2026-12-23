@@ -47,14 +47,84 @@ Object016b9108 *FUN_00818b00(void *, const Name &name);
 void FUN_00818ce0(Object00cb65f0 *object);
 Object016b9108 *FUN_00818ea0(void *, const Name &name);
 void FUN_00819090(Object00cb65f0 *object);
+Object016b9108 *FUN_00845fb0(void *, const Name &name);
+void FUN_008461a0(Object00cb65f0 *object);
+Object016b9108 *FUN_00818730(void *, const Name &name);
+void FUN_00818900(Object00cb65f0 *object);
+Object016b9108 *FUN_00814b80(void *, const Name &name);
+void FUN_00814e00(Object00cb65f0 *object);
+Object016b9108 *FUN_00812470(void *, const Name &name);
+void FUN_008125c0(Object00cb65f0 *object);
+Object016b9108 *FUN_008181f0(void *, const Name &name);
+void FUN_00818350(Object00cb65f0 *object);
+Object016b9108 *FUN_0052deb0(void *, const Name &name);
+void FUN_0052e000(Object00cb65f0 *object);
+Object016b9108 *FUN_005344a0(void *, const Name &name);
+void FUN_00534600(Object00cb65f0 *object);
+Object016b9108 *FUN_005c0e80(void *, const Name &name);
+void FUN_005c0fd0(Object00cb65f0 *object);
+Object016b9108 *FUN_00d4cdb0(void *, const Name &name);
+void FUN_00d4cf50(Object00cb65f0 *object);
+Object016b9108 *FUN_00206b60(void *, const Name &name);
+void FUN_00206ce0(Object00cb65f0 *object);
 
 Type00503fb0 *FUN_00cbb0e0(Object05945a38 *registry, const Name &name, unsigned parent,
                            unsigned size, Array05943280<Record002033c0> *fields, int flags,
                            Object016b9108 *(*create)(void *, const Name &),
                            void (*destroy)(Object00cb65f0 *), void *unknown, int unknown2);
 
-void FUN_00a1d2d0();                              /* not written: types registered */
-void FUN_00a2b8c0();                              /* leaf_00a2b8c0.cpp: types registered */
+void FUN_00a1d2d0(); /* not written: types registered */
+void FUN_00a2b8c0(); /* leaf_00a2b8c0.cpp: types registered */
+void FUN_0081bb10(); /* not written */
+void FUN_00840f90(); /* leaf_00840f90.cpp */
+void FUN_00824120(); /* leaf_00824120.cpp */
+void FUN_00909420(); /* leaf_00909420.cpp */
+void FUN_009c42e0(); /* not written */
+void FUN_00218e80(); /* not written */
+void FUN_005ccd60(); /* not written */
+void FUN_007b3320(); /* not written */
+void FUN_002370b0(); /* not written */
+void FUN_00a31aa0(); /* not written */
+void FUN_008c25c0(); /* leaf_008c25c0.cpp: types registered */
+void FUN_0052e170(); /* leaf_0052e170.cpp */
+
+/* derived names: the script's functions of the materials, of the animation
+ * and of the characters, handed to the list of them by name below */
+int FUN_005f1b70(lua_State *state);
+int FUN_005f2150(lua_State *state);
+int FUN_005f2470(lua_State *state);
+int FUN_005f2480(lua_State *state);
+int FUN_005f2490(lua_State *state);
+int FUN_005f2630(lua_State *state);
+int FUN_005f2640(lua_State *state);
+int FUN_005f2650(lua_State *state);
+int FUN_005f2660(lua_State *state);
+int FUN_005f2670(lua_State *state);
+int FUN_005f2680(lua_State *state);
+int FUN_005f2910(lua_State *state);
+int FUN_005f2b90(lua_State *state);
+int FUN_005f3280(lua_State *state);
+int FUN_005f3370(lua_State *state);
+int FUN_005f3590(lua_State *state);
+int FUN_005f3770(lua_State *state);
+int FUN_007d6590(lua_State *state);
+int FUN_007d6930(lua_State *state);
+int FUN_007d6b30(lua_State *state);
+int FUN_007d6f50(lua_State *state);
+int FUN_007d7150(lua_State *state);
+int FUN_007d7490(lua_State *state);
+int FUN_007d7620(lua_State *state);
+int FUN_007d7950(lua_State *state);
+int FUN_007d7c80(lua_State *state);
+int FUN_007d7f90(lua_State *state);
+int FUN_007d83c0(lua_State *state);
+int FUN_007d8880(lua_State *state);
+int FUN_007d8be0(lua_State *state);
+int FUN_007d8ca0(lua_State *state);
+int FUN_007d8e60(lua_State *state);
+int FUN_00c248e0(lua_State *state);
+int FUN_00c24ac0(lua_State *state);
+
 void FUN_001bbc00(Object016b9108 *object);        /* leaf_001bbc00.cpp */
 Name FUN_002034c0(const Name &name, int unknown); /* leaf_002034c0.cpp */
 
@@ -84,13 +154,30 @@ extern Type00503fb0 *D_57c9b08; /* derived name */
 /* the registered types of EditorExtraInfo (leaf_001bba90.cpp), of
  * RemapButtonSet (leaf_007b0720.cpp), of PropertySwitchExt
  * (leaf_00217680.cpp), of TimerExt (leaf_0082f780.cpp), of GameObjectExt
- * (leaf_00818b00.cpp) and of IndicatorGOExt (leaf_00818ea0.cpp) */
+ * (leaf_00818b00.cpp), of IndicatorGOExt (leaf_00818ea0.cpp), of
+ * WatchGameObjectExt (leaf_00845fb0.cpp), of GameItemExt
+ * (leaf_00818730.cpp), of ElectricityEffectManager (leaf_00814b80.cpp), of
+ * ElectricityEffect (leaf_00812470.cpp), of ElectricityLocator
+ * (leaf_008181f0.cpp), of CondorFurParam (leaf_0052deb0.cpp), of
+ * FurControlManager (leaf_005344a0.cpp), of PlayerSwingParamExt
+ * (leaf_005c0e80.cpp), of SkinDynamicsControlExt (leaf_00d4cdb0.cpp) and of
+ * FadeController (leaf_00206b60.cpp) */
 extern Type00503fb0 *D_57c9388; /* derived name */
 extern Type00503fb0 *D_5818fb8; /* derived name */
 extern Type00503fb0 *D_57ca270; /* derived name */
 extern Type00503fb0 *D_581c720; /* derived name */
 extern Type00503fb0 *D_581b510; /* derived name */
 extern Type00503fb0 *D_581b518; /* derived name */
+extern Type00503fb0 *D_581ce70; /* derived name */
+extern Type00503fb0 *D_581b3d0; /* derived name */
+extern Type00503fb0 *D_581b1f8; /* derived name */
+extern Type00503fb0 *D_581b1f0; /* derived name */
+extern Type00503fb0 *D_581b260; /* derived name */
+extern Type00503fb0 *D_57db350; /* derived name */
+extern Type00503fb0 *D_57db360; /* derived name */
+extern Type00503fb0 *D_5809420; /* derived name */
+extern Type00503fb0 *D_5948ef0; /* derived name */
+extern Type00503fb0 *D_57c9db8; /* derived name */
 
 /* derived names: the object PropertySwitchExt's registration hands the
  * registry (lea at 0x1bf8c4): its vptr 0x16c7128 alone. No other reference in
@@ -105,6 +192,13 @@ extern Object016c7128 D_179f2b0;
  * No other reference in the text; declared as the one above */
 class Object016ae7a8;
 extern Object016ae7a8 D_17ac660;
+
+/* derived names: the object GameItemExt's registration hands the registry
+ * (lea at 0x1c2b1f), as GameObjectExt's hands D_17ac660: its vptr is
+ * 0x16ae708. Its class is not modelled, so it is declared and its address
+ * passed */
+class Object016ae708;
+extern Object016ae708 D_17ac658;
 
 /* derived names: the names of the ray filters (func_00ce2e60.cpp) and those
  * of the buttons' presets (func_007b1580.cpp) */
@@ -487,6 +581,441 @@ inline void registerIndicatorGOExt() /* derived name */
     D_16dc090 = saved;
 }
 
+/* derived name: a guarded name static (0x581ce80, guard 0x581ce78) */
+inline const Name &watchGameObjectExtName() /* derived name */
+{
+    static Name D_581ce80("WatchGameObjectExt", false);
+    return D_581ce80;
+}
+
+/* derived names: the registration of the class "WatchGameObjectExt" under
+ * "GameObjectExt" (0xa0 bytes), as registerIndicatorGOExt(), with no field of
+ * its own: the list is made, locked and handed on empty (0x1c1f58 to
+ * 0x1c2050), then the registry's entry (0x1c2172) */
+inline void registerWatchGameObjectExt() /* derived name */
+{
+    Owner05943280 *saved = D_16dc090;
+    if (!saved) {
+        saved = D_5943280[0].get();
+        D_16dc090 = saved;
+    }
+    D_16dc090 = D_5943280[2].get();
+    if (!D_581ce70) {
+        Array01343a80<Record002033c0> fields;
+        fields.lock.lock();
+        fields.lock.unlock();
+        D_581ce70 = FUN_00cbb0e0(D_5945a38, watchGameObjectExtName(), gameObjectExtName().index,
+                                 0xa0, &fields, 0x100, FUN_00845fb0, FUN_008461a0, 0, 0);
+    }
+    D_16dc090 = saved;
+}
+
+/* derived name: a guarded name static (0x581b508, guard 0x581b500) */
+inline const Name &gameItemExtName() /* derived name */
+{
+    static Name D_581b508("GameItemExt", false);
+    return D_581b508;
+}
+
+/* derived names: the named bits of "Flags" of GameItemExt: a guarded static
+ * table (0x581b3e0, guard 0x581b3d8), as flagsNames057c9b20() */
+inline Object016c7020 &flagsNames0581b3e0() /* derived name */
+{
+    static Object016c7020 D_581b3e0;
+    return D_581b3e0;
+}
+
+/* derived names: the registration of the class "GameItemExt" under
+ * "EntityExt" (0x70 bytes), as registerGameObjectExt(): "Flags" at +0x38 on
+ * its own table, "Type" at +0x34, "PAAttributes" at +0x40 and
+ * "PAAttributeRefs" at +0x58 (arrays of the type "Object"), then the
+ * registry's entry (0x1c2b66) */
+inline void registerGameItemExt() /* derived name */
+{
+    Owner05943280 *saved = D_16dc090;
+    if (!saved) {
+        saved = D_5943280[0].get();
+        D_16dc090 = saved;
+    }
+    D_16dc090 = D_5943280[2].get();
+    if (!D_581b3d0) {
+        Array01343a80<Record002033c0> fields;
+        Record002033c0 field;
+        fields.lock.lock();
+        Object016c7020 &flagsTable = flagsNames0581b3e0();
+        if (flagsTable.size() == 0)
+            flagsTable.set(Name("Disable"), 0, 0, 0);
+        field.setNamed(0x1, 0x0, &flagsTable, Name("Flags", false), 0x38);
+        fields.push(field);
+        field.set(0xa, 0x0, Name("Type", false), noTypeName(), 0x34);
+        fields.push(field);
+        field.set(0xc, 0x10000, Name("PAAttributes", false), D_5949950[0], 0x40);
+        fields.push(field);
+        field.set(0xc, 0x10014, Name("PAAttributeRefs", false), D_5949950[0], 0x58);
+        fields.push(field);
+        fields.lock.unlock();
+        D_581b3d0 = FUN_00cbb0e0(D_5945a38, gameItemExtName(), entityExtName().index, 0x70, &fields,
+                                 0x100, FUN_00818730, FUN_00818900, &D_17ac658, 0);
+    }
+    D_16dc090 = saved;
+}
+
+/* derived name: a guarded name static (0x581b238, guard 0x581b230) */
+inline const Name &electricityEffectManagerName() /* derived name */
+{
+    static Name D_581b238("ElectricityEffectManager", false);
+    return D_581b238;
+}
+
+/* derived name: a guarded name static (0x581b248, guard 0x581b240) */
+inline const Name &effectRendererName() /* derived name */
+{
+    static Name D_581b248("EffectRenderer", false);
+    return D_581b248;
+}
+
+/* derived names: the registration of the class "ElectricityEffectManager"
+ * under "EffectRenderer" (0x310 bytes), as registerWatchGameObjectExt(): no
+ * field of its own (0x1c2f52) */
+inline void registerElectricityEffectManager() /* derived name */
+{
+    Owner05943280 *saved = D_16dc090;
+    if (!saved) {
+        saved = D_5943280[0].get();
+        D_16dc090 = saved;
+    }
+    D_16dc090 = D_5943280[2].get();
+    if (!D_581b1f8) {
+        Array01343a80<Record002033c0> fields;
+        fields.lock.lock();
+        fields.lock.unlock();
+        D_581b1f8 =
+            FUN_00cbb0e0(D_5945a38, electricityEffectManagerName(), effectRendererName().index,
+                         0x310, &fields, 0x100, FUN_00814b80, FUN_00814e00, 0, 0);
+    }
+    D_16dc090 = saved;
+}
+
+/* derived name: a guarded name static (0x581b208, guard 0x581b200) */
+inline const Name &electricityEffectName() /* derived name */
+{
+    static Name D_581b208("ElectricityEffect", false);
+    return D_581b208;
+}
+
+/* derived names: the registration of the class "ElectricityEffect" under
+ * "Object" (0x1240 bytes), as registerWatchGameObjectExt(): no field of its
+ * own (0x1c326c) */
+inline void registerElectricityEffect() /* derived name */
+{
+    Owner05943280 *saved = D_16dc090;
+    if (!saved) {
+        saved = D_5943280[0].get();
+        D_16dc090 = saved;
+    }
+    D_16dc090 = D_5943280[2].get();
+    if (!D_581b1f0) {
+        Array01343a80<Record002033c0> fields;
+        fields.lock.lock();
+        fields.lock.unlock();
+        D_581b1f0 = FUN_00cbb0e0(D_5945a38, electricityEffectName(), D_5949950[0].index, 0x1240,
+                                 &fields, 0x100, FUN_00812470, FUN_008125c0, 0, 0);
+    }
+    D_16dc090 = saved;
+}
+
+/* derived name: a guarded name static (0x57ca888, guard 0x57ca880) */
+inline const Name &electricityLocatorName() /* derived name */
+{
+    static Name D_57ca888("ElectricityLocator", false);
+    return D_57ca888;
+}
+
+/* derived names: the named bits of "flags" of ElectricityLocator: a guarded
+ * static table (0x581b270, guard 0x581b268), as flagsNames057c9b20() */
+inline Object016c7020 &flagsNames0581b270() /* derived name */
+{
+    static Object016c7020 D_581b270;
+    return D_581b270;
+}
+
+/* derived names: the named values of "type" of ElectricityLocator: a guarded
+ * static table (0x581b398, guard 0x581b390), as typeNames0581c730() */
+inline Object016c73f0 &typeNames0581b398() /* derived name */
+{
+    static Object016c73f0 D_581b398;
+    return D_581b398;
+}
+
+/* derived names: the registration of the class "ElectricityLocator" under
+ * "EntityExt" (0x48 bytes), as registerTimerExt(): "flags" at +0x34 and
+ * "type" at +0x38 on their own tables, "locatorName" at +0x3c and
+ * "settingsName" at +0x40, then the registry's entry (0x1c3e18) */
+inline void registerElectricityLocator() /* derived name */
+{
+    Owner05943280 *saved = D_16dc090;
+    if (!saved) {
+        saved = D_5943280[0].get();
+        D_16dc090 = saved;
+    }
+    D_16dc090 = D_5943280[2].get();
+    if (!D_581b260) {
+        Array01343a80<Record002033c0> fields;
+        Record002033c0 field;
+        fields.lock.lock();
+        Object016c7020 &flagsTable = flagsNames0581b270();
+        if (flagsTable.size() == 0)
+            flagsTable.set(Name("Disabled"), 0, 0, 0);
+        field.setNamed(0x1, 0x0, &flagsTable, Name("flags", false), 0x34);
+        fields.push(field);
+        Object016c73f0 &typeTable = typeNames0581b398();
+        if (typeTable.size() == 0) {
+            typeTable.add(Name("Source"), 0);
+            typeTable.add(Name("Destination"), 1);
+        }
+        field.setNamed(0x0, 0x0, &typeTable, Name("type", false), 0x38);
+        fields.push(field);
+        field.set(0xa, 0x0, Name("locatorName", false), noTypeName(), 0x3c);
+        fields.push(field);
+        field.set(0xa, 0x0, Name("settingsName", false), noTypeName(), 0x40);
+        fields.push(field);
+        fields.lock.unlock();
+        D_581b260 = FUN_00cbb0e0(D_5945a38, electricityLocatorName(), entityExtName().index, 0x48,
+                                 &fields, 0x100, FUN_008181f0, FUN_00818350, 0, 0);
+    }
+    D_16dc090 = saved;
+}
+
+/* derived name: a guarded name static (0x57db370, guard 0x57db368) */
+inline const Name &swingTypeName() /* derived name */
+{
+    static Name D_57db370("SwingType", false);
+    return D_57db370;
+}
+
+/* derived name: a guarded name static (0x57db380, guard 0x57db378) */
+inline const Name &furTypeName() /* derived name */
+{
+    static Name D_57db380("FurType", false);
+    return D_57db380;
+}
+
+/* derived name: a guarded name static (0x57db390, guard 0x57db388) */
+inline const Name &condorFurParamName() /* derived name */
+{
+    static Name D_57db390("CondorFurParam", false);
+    return D_57db390;
+}
+
+/* derived names: the registration of the class "CondorFurParam" under
+ * "Object" (0x40 bytes), as registerTimerExt(): "swingType" at +0x28 and
+ * "furType" at +0x30 of the types of those names, "furHash" at +0x38, then
+ * the registry's entry (0x1c4e2b) */
+inline void registerCondorFurParam() /* derived name */
+{
+    Owner05943280 *saved = D_16dc090;
+    if (!saved) {
+        saved = D_5943280[0].get();
+        D_16dc090 = saved;
+    }
+    D_16dc090 = D_5943280[2].get();
+    if (!D_57db350) {
+        Array01343a80<Record002033c0> fields;
+        Record002033c0 field;
+        fields.lock.lock();
+        field.set(0xc, 0x2, Name("swingType", false), swingTypeName(), 0x28);
+        fields.push(field);
+        field.set(0xc, 0x2, Name("furType", false), furTypeName(), 0x30);
+        fields.push(field);
+        field.set(0x1, 0x2, Name("furHash", false), noTypeName(), 0x38);
+        fields.push(field);
+        fields.lock.unlock();
+        D_57db350 = FUN_00cbb0e0(D_5945a38, condorFurParamName(), D_5949950[0].index, 0x40, &fields,
+                                 0x100, FUN_0052deb0, FUN_0052e000, 0, 0);
+    }
+    D_16dc090 = saved;
+}
+
+/* derived name: a guarded name static (0x57db590, guard 0x57db588) */
+inline const Name &furControlManagerName() /* derived name */
+{
+    static Name D_57db590("FurControlManager", false);
+    return D_57db590;
+}
+
+/* derived name: a guarded name static (0x57c93b0, guard 0x57c93a8) */
+inline const Name &taskName() /* derived name */
+{
+    static Name D_57c93b0("Task", false);
+    return D_57c93b0;
+}
+
+/* derived names: the registration of the class "FurControlManager" under
+ * "Task" (0x98 bytes), as registerWatchGameObjectExt(): no field of its own
+ * (0x1c5222) */
+inline void registerFurControlManager() /* derived name */
+{
+    Owner05943280 *saved = D_16dc090;
+    if (!saved) {
+        saved = D_5943280[0].get();
+        D_16dc090 = saved;
+    }
+    D_16dc090 = D_5943280[2].get();
+    if (!D_57db360) {
+        Array01343a80<Record002033c0> fields;
+        fields.lock.lock();
+        fields.lock.unlock();
+        D_57db360 = FUN_00cbb0e0(D_5945a38, furControlManagerName(), taskName().index, 0x98,
+                                 &fields, 0x100, FUN_005344a0, FUN_00534600, 0, 0);
+    }
+    D_16dc090 = saved;
+}
+
+/* derived name: a guarded name static (0x5809430, guard 0x5809428) */
+inline const Name &swingExtName() /* derived name */
+{
+    static Name D_5809430("SwingExt", false);
+    return D_5809430;
+}
+
+/* derived name: a guarded name static (0x5809440, guard 0x5809438) */
+inline const Name &swingCommonParamName() /* derived name */
+{
+    static Name D_5809440("SwingCommonParam", false);
+    return D_5809440;
+}
+
+/* derived name: a guarded name static (0x5809450, guard 0x5809448) */
+inline const Name &playerSwingParamExtName() /* derived name */
+{
+    static Name D_5809450("PlayerSwingParamExt", false);
+    return D_5809450;
+}
+
+/* derived names: the registration of the class "PlayerSwingParamExt" under
+ * "EntityExt" (0x58 bytes), as registerCondorFurParam(): "params" at +0x38 of
+ * the type "SwingExt" and "common" at +0x50 of the type "SwingCommonParam"
+ * (0x1c58cf) */
+inline void registerPlayerSwingParamExt() /* derived name */
+{
+    Owner05943280 *saved = D_16dc090;
+    if (!saved) {
+        saved = D_5943280[0].get();
+        D_16dc090 = saved;
+    }
+    D_16dc090 = D_5943280[2].get();
+    if (!D_5809420) {
+        Array01343a80<Record002033c0> fields;
+        Record002033c0 field;
+        fields.lock.lock();
+        field.set(0xc, 0x10012, Name("params", false), swingExtName(), 0x38);
+        fields.push(field);
+        field.set(0xc, 0x12, Name("common", false), swingCommonParamName(), 0x50);
+        fields.push(field);
+        fields.lock.unlock();
+        D_5809420 = FUN_00cbb0e0(D_5945a38, playerSwingParamExtName(), entityExtName().index, 0x58,
+                                 &fields, 0x100, FUN_005c0e80, FUN_005c0fd0, 0, 0);
+    }
+    D_16dc090 = saved;
+}
+
+/* derived name: a guarded name static (0x5948f00, guard 0x5948ef8) */
+inline const Name &skinDynamicsControlExtName() /* derived name */
+{
+    static Name D_5948f00("SkinDynamicsControlExt", false);
+    return D_5948f00;
+}
+
+/* derived names: the registration of the class "SkinDynamicsControlExt"
+ * under "EntityExt" (0x60 bytes), as registerTimerExt():
+ * "skinDynamicsEnabled" at +0x34 and four numbers from +0x38, then the
+ * registry's entry (0x1c6451) */
+inline void registerSkinDynamicsControlExt() /* derived name */
+{
+    Owner05943280 *saved = D_16dc090;
+    if (!saved) {
+        saved = D_5943280[0].get();
+        D_16dc090 = saved;
+    }
+    D_16dc090 = D_5943280[2].get();
+    if (!D_5948ef0) {
+        Array01343a80<Record002033c0> fields;
+        Record002033c0 field;
+        fields.lock.lock();
+        field.set(0x0, 0x0, Name("skinDynamicsEnabled", false), noTypeName(), 0x34);
+        fields.push(field);
+        field.set(0x4, 0x0, Name("kLimit", false), noTypeName(), 0x38);
+        fields.push(field);
+        field.set(0x4, 0x0, Name("kRatio", false), noTypeName(), 0x3c);
+        fields.push(field);
+        field.set(0x4, 0x0, Name("kSpeed", false), noTypeName(), 0x40);
+        fields.push(field);
+        field.set(0x4, 0x0, Name("kHardness", false), noTypeName(), 0x44);
+        fields.push(field);
+        fields.lock.unlock();
+        D_5948ef0 = FUN_00cbb0e0(D_5945a38, skinDynamicsControlExtName(), entityExtName().index,
+                                 0x60, &fields, 0x100, FUN_00d4cdb0, FUN_00d4cf50, 0, 0);
+    }
+    D_16dc090 = saved;
+}
+
+/* derived name: a guarded name static (0x57c9f00, guard 0x57c9ef8) */
+inline const Name &fadeControllerName() /* derived name */
+{
+    static Name D_57c9f00("FadeController", false);
+    return D_57c9f00;
+}
+
+/* derived names: the named bits of "flags" of FadeController: a guarded
+ * static table (0x57c9dd8, guard 0x57c9dd0), as flagsNames057c9b20() */
+inline Object016c7020 &flagsNames057c9dd8() /* derived name */
+{
+    static Object016c7020 D_57c9dd8;
+    return D_57c9dd8;
+}
+
+/* derived names: the registration of the class "FadeController" under
+ * "Object" (0x70 bytes), as registerTimerExt(): the values and the colours of
+ * the system's, the camera's and the spell's fade and "flags" at +0x60 on its
+ * own table, then the registry's entry (0x1c73dc) */
+inline void registerFadeController() /* derived name */
+{
+    Owner05943280 *saved = D_16dc090;
+    if (!saved) {
+        saved = D_5943280[0].get();
+        D_16dc090 = saved;
+    }
+    D_16dc090 = D_5943280[2].get();
+    if (!D_57c9db8) {
+        Array01343a80<Record002033c0> fields;
+        Record002033c0 field;
+        fields.lock.lock();
+        field.set(0x4, 0x0, Name("SystemValue", false), noTypeName(), 0x2c);
+        fields.push(field);
+        field.set(0x4, 0x0, Name("CameraValue", false), noTypeName(), 0x24);
+        fields.push(field);
+        field.set(0x4, 0x0, Name("SpellValue", false), noTypeName(), 0x28);
+        fields.push(field);
+        field.set(0x7, 0x0, Name("SystemColor", false), noTypeName(), 0x50);
+        fields.push(field);
+        field.set(0x7, 0x0, Name("CameraColor", false), noTypeName(), 0x30);
+        fields.push(field);
+        field.set(0x7, 0x0, Name("SpellColor", false), noTypeName(), 0x40);
+        fields.push(field);
+        Object016c7020 &flagsTable = flagsNames057c9dd8();
+        if (flagsTable.size() == 0) {
+            flagsTable.set(Name("Invalid"), 0, 0, 0);
+            flagsTable.set(Name("Visible"), 1, 1, 0);
+        }
+        field.setNamed(0x1, 0x0, &flagsTable, Name("flags", false), 0x60);
+        fields.push(field);
+        fields.lock.unlock();
+        D_57c9db8 = FUN_00cbb0e0(D_5945a38, fadeControllerName(), D_5949950[0].index, 0x70, &fields,
+                                 0x100, FUN_00206b60, FUN_00206ce0, 0, 0);
+    }
+    D_16dc090 = saved;
+}
+
 /* derived name: the game's start, once, before its loop: the resource
  * manager's two words and the look-up of names set (0x1bd05e, 0x1bd06c,
  * 0x1bd073), the tables of angles and roots worked out (0x1bd080 to
@@ -495,12 +1024,13 @@ inline void registerIndicatorGOExt() /* derived name */
  * 0x1db843); it answers 1 (0x1db889). Its one argument goes to the manager
  * too, and holds what the start makes.
  * Nothing calls it directly */
-// NONMATCHING: a draft from the head: 0x1bd010 to 0x1c1f20, 20,135 bytes of 125,078; 4,037 of the base's 4,176
-// instructions there aligned (registers masked, round 2366E). Left there: the frame's size, the argument kept in it
-// (0x1bd02b, read again at 0x1be1ce), what is spilled (the saved heap, 0x1bef2e), addresses the linker makes, and the
-// old name of a field read twice where a registration has three fields (0x1bfe3b, 0x1bfe55; DECISIONS-2.md, D116's
-// open class: 77 of 77 such registrations of the base).
-// Next: 0x1c1f20, the registration of "WatchGameObjectExt" (0x1c2172)
+// NONMATCHING: a draft from the head: 0x1bd010 to 0x1c73dc, 41,287 bytes of 125,078; 8,042 of the base's 8,623
+// instructions there aligned (registers masked, round 2370E). Left there: two pieces not written (0x1c3ff9 to
+// 0x1c418c, 0x1c4191 to 0x1c438b, named in the body), the frame's size, the argument kept in it (0x1bd02b, read again
+// at 0x1be1ce), what is spilled (the saved heap, 0x1bef2e), addresses the linker makes, and the old name of a field
+// read twice where a registration has three fields (0x1bfe3b, 0x1bfe55; DECISIONS-2.md, D116's open class: 77 of 77
+// such registrations of the base).
+// Next: 0x1c73dc, the entry of "FadeController" made; the registration after it
 int FUN_001bd010(Holder001bd010 *holder) /* derived name */
 {
     /* read once for both words (0x1bd05a). They are untyped in its class:
@@ -553,5 +1083,104 @@ int FUN_001bd010(Holder001bd010 *holder) /* derived name */
     FUN_00a2b8c0();
     registerGameObjectExt();
     registerIndicatorGOExt();
+    registerWatchGameObjectExt();
+    registerGameItemExt();
+    registerElectricityEffectManager();
+    registerElectricityEffect();
+    registerElectricityLocator();
+    FUN_0081bb10();
+    if (Object016b89c8 *functions = D_5938c40->functions) {
+        FUN_00c87e30(functions, "DisconnectCustomShader", FUN_00c248e0,
+                     "remove assigned custom shader");
+        FUN_00c87e30(functions, "IsSharedMaterial", FUN_00c24ac0,
+                     "material is in material lib or not");
+    }
+    FUN_00840f90();
+    FUN_00824120();
+    FUN_00909420();
+    FUN_009c42e0();
+    FUN_00218e80();
+    /* not written: two functions (0x20d8b0 of the kind 6, 0x20d8c0 of the
+     * kind 15) appended to the list at +0x10 of the resources' source, whose
+     * array its class lacks yet (0x1c3ff9 to 0x1c418c) */
+    FUN_005ccd60();
+    /* not written: "IgnoreMarkers" (4) and "NoPreload" (5) named in the table
+     * of the clips' property "flags" (0x1c4191 to 0x1c438b) */
+    FUN_007b3320();
+    if (Object016b89c8 *functions = D_5938c40->functions) {
+        FUN_00c87e30(functions, "AnimationClipSampling", FUN_005f1b70,
+                     "sample clip request navmesh raycast");
+        FUN_00c87e30(functions, "AnimationOpFrame", FUN_005f2150,
+                     "operate value to the frames(30fps) of the animation");
+        FUN_00c87e30(functions, "AnimationMarkerLoad", FUN_005f2470,
+                     "load the animation marker file to the specified clip");
+        FUN_00c87e30(functions, "AnimationMarkerSave", FUN_005f2480,
+                     "save the animation marker file of the specified clip");
+        FUN_00c87e30(functions, "AnimationGetNumFrames", FUN_005f2490,
+                     "get animation frames from the specified clip");
+        FUN_00c87e30(functions, "AnimationMarkerAdd", FUN_005f2630,
+                     "add animation marker to the specified clip");
+        FUN_00c87e30(functions, "AnimationMarkerDispWarning", FUN_005f2640,
+                     "display warning when editing marker file(s)");
+        FUN_00c87e30(functions, "AnimationPaInfluenceLoad", FUN_005f2650,
+                     "load the animation pa influence file to the specified clip");
+        FUN_00c87e30(functions, "AnimationPaInfluenceSave", FUN_005f2660,
+                     "save the animation pa influence file of the specified clip");
+        FUN_00c87e30(functions, "AnimationPaInfluenceAdd", FUN_005f2670,
+                     "add animation pa influence file of the specified clip");
+        FUN_00c87e30(functions, "AnimationGetActiveStates", FUN_005f2680,
+                     "get state machine's active states");
+        FUN_00c87e30(functions, "AnimationSetActiveState", FUN_005f2910,
+                     "set state machine's active state");
+        FUN_00c87e30(functions, "AnimationSetAnimationStateFlag", FUN_005f2b90,
+                     "recursive enable AnimationState enable/disable & clip ExcludePreLoad flag");
+        FUN_00c87e30(functions, "AnimationEnableCollectConditionResult", FUN_005f3280,
+                     "enable collect condition result");
+        FUN_00c87e30(functions, "AnimationGetConditionResult", FUN_005f3370,
+                     "get condition result");
+        FUN_00c87e30(functions, "AnimationAddCheckConditionResult", FUN_005f3590,
+                     "add check condition result");
+        FUN_00c87e30(functions, "AnimationSetupDelegates", FUN_005f3770, "setup delegaes");
+    }
+    if (Object016b89c8 *functions = D_5938c40->functions) {
+        FUN_00c87e30(functions, "CharacterSetProxyCaptureTarget", FUN_007d6590,
+                     "set the character proxy capture target");
+        FUN_00c87e30(functions, "CharacterResetProxyCaptureTarget", FUN_007d6930,
+                     "reset the character proxy capture target");
+        FUN_00c87e30(functions, "CharacterSetProxyAttachOwner", FUN_007d6b30,
+                     "set the character proxy attach owner");
+        FUN_00c87e30(functions, "CharacterResetProxyAttachOwner", FUN_007d6f50,
+                     "reset the character proxy attach owner");
+        FUN_00c87e30(functions, "CharacterUpdateProxyAndSensors", FUN_007d7150,
+                     "update the character proxy and sensor");
+        FUN_00c87e30(functions, "CharacterGetProxyDynamics", FUN_007d7490,
+                     "get the character proxy dynamics");
+        FUN_00c87e30(functions, "CharacterGetConstraintEntities", FUN_007d7620,
+                     "get the constraint entities from argument entity");
+        FUN_00c87e30(functions, "CharacterGetConstraintEntities2", FUN_007d7950,
+                     "get the constraint entities from argument entity");
+        FUN_00c87e30(functions, "CharacterGetGameObjectExts", FUN_007d7c80,
+                     "get the game object extensions from argument entity");
+        FUN_00c87e30(functions, "CharacterHangDynamicsHasMeshSectionResultPicker", FUN_007d7f90,
+                     "get the hang dynamics has mesh section result picker");
+        FUN_00c87e30(functions, "CharacterHangDynamicsHasMeshSectionResultLog", FUN_007d83c0,
+                     "get the hang dynamics has mesh section result log");
+        FUN_00c87e30(functions, "CharacterColliderPenetrationHistoryPicker", FUN_007d8880,
+                     "get the penetration history picker");
+        FUN_00c87e30(functions, "CharacterUpdateProxyEventSubscribe", FUN_007d8be0,
+                     "update the character proxy event subscribe");
+        FUN_00c87e30(functions, "FindCondorPartsGroup", FUN_007d8ca0,
+                     "find the condor parts group");
+        FUN_00c87e30(functions, "GetCondorPartsId", FUN_007d8e60, "GetCondorPartsId");
+    }
+    FUN_002370b0();
+    FUN_00a31aa0();
+    FUN_008c25c0();
+    registerCondorFurParam();
+    FUN_0052e170();
+    registerFurControlManager();
+    registerPlayerSwingParamExt();
+    registerSkinDynamicsControlExt();
+    registerFadeController();
     return 1;
 }

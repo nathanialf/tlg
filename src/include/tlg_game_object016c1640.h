@@ -427,7 +427,7 @@ struct Joint0112de69 {    /* derived name */
 /* derived name: the object that holds them, its class not traced */
 struct Object0112de61 { /* derived name */
     u8 unknown0[0x10];
-    const int *bones; /* +0x10: the first is the head's in the skeleton (0x112ebdf) */
+    const int *bones; /* +0x10: INFERRED: bones of the skeleton, the first the head's (0x112ebdf) */
     u8 unknown18[0x10];
     Joint0112de69 *joints; /* +0x28: seven are read (0x112df64) */
 };
@@ -487,7 +487,8 @@ class Command016c1640 /* derived name */
     u8 unknown14b0[0x8];
     Array05943280<int> array14b8; /* +0x14b8: elements not traced */
     Array05943280<int> array14d0; /* +0x14d0: elements not traced */
-    /* +0x14e8: an array of frames another object holds (0x112e7c2; its steps of 0x20 bytes: 0x112f3a4) */
+    /* +0x14e8: INFERRED: an array of frames another object holds: its first word is used as the data
+     * (0x112e7c2, 0x112f38d) in steps of 0x20 bytes (0x112f3aa); who fills it is not read */
     Array05943280<Frame016c1128> *frames14e8;
     u8 unknown14f0[0x10];
     Array05943280<int> array1500; /* +0x1500: elements not traced */

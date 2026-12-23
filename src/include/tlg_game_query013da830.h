@@ -49,8 +49,18 @@ static inline JointFrame013eb0a0 queryFrame(const Result013685a0 &query, int mod
 }
 
 /* derived names: the caller's description of the hit a query starts from:
- * a component, or a second one that comes with a range */
-struct QuerySource013da830 {    /* derived name */
+ * a component, or a second one that comes with a range. At rest four points
+ * at VECTOR_W and an index of -1, the range left alone (FUN_010532f0,
+ * 0x1056081 to 0x1056118 and 0x1056292); FUN_0021d210 fills it from a
+ * triangle */
+struct QuerySource013da830 { /* derived name */
+
+    QuerySource013da830()
+        : component(0), component8(0), point(VECTOR_W), unknown30(VECTOR_W), unknown40(VECTOR_W),
+          unknown50(-1), unknown54(0), unknown58(0.0f), unknown60(VECTOR_W)
+    {
+    }
+
     Object01343880 *component;  /* +0x0: preferred */
     Object01343880 *component8; /* +0x8: used when there is no first */
     Range013da830 range;        /* +0x10: taken with the second */
@@ -60,6 +70,7 @@ struct QuerySource013da830 {    /* derived name */
     int unknown50;              /* +0x50 */
     int unknown54;              /* +0x54 */
     float unknown58;            /* +0x58 */
+    Float4A unknown60;          /* +0x60: VECTOR_W from the constructor; not traced */
 };
 
 /* derived names: the results of a query and how they are placed: the mode of the
@@ -67,6 +78,10 @@ struct QuerySource013da830 {    /* derived name */
  * FUN_013da610 reads (+0x1b0), and the frames below: the first 0x330 bytes of a
  * Collection013dc4f0 (tlg_game_object016bfe58.h) */
 struct Results013da830 { /* derived name */
+
+    /* the frames at rest, the mode left to clear() (Object013f9340's constructor,
+     * FUN_013f7910) */
+    Results013da830() : set(0, 0), position2d0(0.0f, 0.0f, 0.0f, 0.0f), rotation2e0(VECTOR_W) {}
 
     void clear()
     {

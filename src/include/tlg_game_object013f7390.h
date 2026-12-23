@@ -37,11 +37,20 @@ struct Slot013f7390 { /* derived name */
  * fields' meaning is not traced) */
 struct Object013f7390 { /* derived name */
     Float4A unknown0;   /* +0x0 */
-    u8 unknown10[0x30];
+    /* derived names: the place it is drawn to, the speed it has and the pull
+     * (FUN_010532f0: 0x10583f6, 0x1058862, 0x105829f) */
+    Float4A goal;       /* +0x10 */
+    Float4A speed;      /* +0x20 */
+    float positionPull; /* +0x30 */
+    u8 unknown34[0xc];
     /* +0x40: a rotation: the second factor FUN_00616e70 multiplies onto the
      * slot's (a copy of it, 0x13f75d8 and 0x13f7683), written back whole */
     Quaternion unknown40;
-    u8 unknown50[0x30];
+    /* derived names: the same three for the rotation (0x1058404, 0x1058962, 0x10582a7) */
+    Quaternion goalRotation; /* +0x50 */
+    Float4A rotationSpeed;   /* +0x60 */
+    float rotationPull;      /* +0x70 */
+    u8 unknown74[0xc];
     Slot013f7390 slots[2]; /* +0x80 */
 };
 

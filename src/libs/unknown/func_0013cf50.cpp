@@ -98,11 +98,10 @@ static inline void removeBodiesFromLeaf(BroadPhaseTree00142a40 *tree, const u32 
 /* derived name: the bodies' boxes removed from the tree: each body's key (its broad phase id, the
  * leaf's node) gathered with its place in the list into a buffer of the thread's stack, the keys
  * sorted, and the bodies of each leaf removed from it together. */
-// NONMATCHING: greedy's assignment (199 of 243 lines in place, 889 bytes as the base once the
-// thread-local accesses are relaxed): the key count takes eax and the body count edi here where
-// the base gives the count r8 and the body count eax; every later use of the count follows, and
-// the key's compare then folds its load (`cmp [r12 + r13*8], ecx`) where the base loads it into
-// the free eax first.
+// NONMATCHING: 238 of 243 instructions, 889 bytes as the base once the thread-local accesses are
+// relaxed. Left: the last removal's copy loop: the base copies the count into ecx, then the
+// destination into rdx (0x13ddb4, 0x13ddb6); here the destination goes into rcx first, then the
+// count into edx.
 void BroadPhaseTree00142a40::FUN_0013db00(const u32 *bodyIndices, int numBodies,
                                           const hknpBody *bodies)
 {
@@ -124,10 +123,12 @@ void BroadPhaseTree00142a40::FUN_0013db00(const u32 *bodyIndices, int numBodies,
     }
 
     hkAlgorithm::quickSort(keys.data, numKeys, hkAlgorithm::less<KeyIndex0013b870>());
-    int first = -1;
     u32 nodeIndex = 0xffffffff;
+    int first = -1;
     for (int k = 0; k < numKeys; k++) {
-        if (keys.data[k].key != nodeIndex) {
+        // named: the base loads it alone (0x13dc30), which -g leaves unfolded only for a named value
+        const u32 key = keys.data[k].key; /* derived name */
+        if (key != nodeIndex) {
             if (nodeIndex != 0xffffffff) {
                 removeBodiesFromLeaf(this, bodyIndices, keys.data, first, k, bodies, nodeIndex);
             }

@@ -402,3 +402,26 @@ The track's two bytes stay two u8 members; no array is needed. So the one site n
 **What is not excluded.** A named constant for the empty name (a static `Name` or a getter) that the link folds to the same store: no byte found tells it from the call. If one is found in the base (a data object holding the empty name's index read by many units), the members take it.
 
 **Trigger to revisit.** A constructor where the count fits but the store's place or its value differs from what the call gives; or the constant above.
+
+## D171. In the libraries a single-use load the base does not fold into its compare shows a named value: the local is written (2026-12-23)
+
+**Question.** FUN_00196720 (src/libs/unknown/func_00195ee0.cpp) stood one instruction from the base: the base loads the chosen extent into `eax` (0x1969bd) and compares the register (0x1969c1); ours compared the member in memory. `eax` is overwritten on both ways (0x1969ca, 0x196ee9) before any read, so the value has no second use. MATCH.md and the worker rules refuse a local that only carries a value with no witness in the base. May the value be a named local here?
+
+**Evidence (round 2160X, the gate's LLVM 3.3 and the libraries' flags, which carry `-g`).**
+- Our optimised IR has the load directly before its compare, one use, 32 bits, not volatile, nothing between: foldable on every count.
+- One `llvm.dbg.value` on that load, added in a scratch copy of the IR and nothing else changed, gives the function equal to the base (788 instructions, 3,822 bytes). The same IR without the line gives ours. The two objects differ in this function only.
+- LLVM 3.3 `lib/CodeGen/PeepholeOptimizer.cpp:431` asks `hasOneUse`, which counts debug uses, and lines 517 to 520 drop the load-fold candidate at a debug value.
+- The front end makes a debug value only for a named variable or an inlined function's parameter.
+- As source (round 2162X): `const u32 longest = extent[axis];` then `if (longest >= 2)` gives FUN_00196720 equal, 788 of 788, with the file's other rows equal. The same witness at 0x13dc30 took the draft FUN_0013db00 from 199 to 234 of 243.
+
+**Decision.** In `src/libs/`, where the base holds a load into a register directly followed by a compare or test of that register, and the register is dead after it, the value is written as a named local (or as the parameter of the inline function the site shows). The line's comment cites the base's address. The name is derived and marked so.
+
+**Limits, measured.**
+- Any debug value after the load drops the fold: the site shows that a named value stood there, not which name or which variable.
+- Byte loads are not covered: of three rowed sites sampled, FUN_00072dc0 (0x72de5) is equal with nothing named. A byte-load site is not a witness until that is read.
+- The game region compiles with another compiler and without this path measured: the decision does not reach `src/game/`.
+- Census (n162/unfolded_loads.md of the study's scratch): 35 such sites with a constant or self test in unwritten library functions, 8 in rows, none in drafts; with another register 5, 10 and 3.
+
+**What is not excluded.** An inline function whose parameter carries the debug value: no byte tells it from a local.
+
+**Trigger to revisit.** A rowed library function with a 32-bit or 64-bit site of this shape and no named value in its source; or a named value in a row where the base folds the load.

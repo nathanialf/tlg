@@ -110,7 +110,9 @@ static inline int splitJob(const BuildJob00196720 &job, const hkAabb16 *aabbs, i
         axis = 2;
     }
     const u32 split = centre2[axis];
-    if (extent[axis] >= 2) {
+    // named: the base loads it alone (0x1969bd), which -g leaves unfolded only for a named value
+    const u32 longest = extent[axis]; /* derived name */
+    if (longest >= 2) {
         centresA.setEmpty();
         centresB.setEmpty();
         int i = job.start;
@@ -163,9 +165,6 @@ static inline int splitJob(const BuildJob00196720 &job, const hkAabb16 *aabbs, i
  * job made one leaf, its boxes copied into a new bucket with their bodies'
  * keys, the node's box their union, two empty boxes past the last and the
  * boxes sorted. The number of leaves made back. */
-// NONMATCHING: 3822 bytes as the base, one difference: the base loads the chosen axis's extent (0x1969bd)
-// and compares the register (0x1969c1), here it is compared in memory; the loop's padding makes up the two
-// bytes (0x196a4a).
 int BroadPhaseTree00142a40::FUN_00196720(int nodeIndex, const hkAabb16 &centres,
                                          const hkAabb16 *aabbs, const u32 *bodyIndices,
                                          int *indices, int numIndices)

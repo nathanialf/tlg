@@ -8,6 +8,7 @@
 #include "tlg_math.h"
 #include "tlg_game_fade013d2490.h"
 #include "tlg_game_joint013eb0a0.h"
+#include "tlg_game_object016b85e0.h"
 
 /* derived names: the object at +0x248 of the model (0x104d0e6: the pointer
  * its +0x1b8 holds); the rest is not traced */
@@ -23,12 +24,21 @@ struct FadeOwned01052d30 { /* derived name */
     Float4 unknown1cb0; /* +0x1cb0 */
 };
 
+/* derived names: what the object below holds at +0x28: how hard a member is
+ * pulled to its place, its position and its rotation (0x105828c, 0x1058298) */
+struct FadePull01052d30 { /* derived name */
+    u8 unknown0[0xa8];
+    float position; /* +0xa8 */
+    u8 unknownac[0x4];
+    float rotation; /* +0xb0 */
+};
+
 /* derived names: the object at +0x220 of the model: with nothing at its
  * +0x28 the model's step is not taken (FUN_010532f0, 0x10534cf to 0x10534e5);
  * the rest is not traced */
 struct FadeHeld01052d30 { /* derived name */
     u8 unknown0[0x28];
-    void *unknown28; /* +0x28 */
+    const FadePull01052d30 *unknown28; /* +0x28 */
 };
 
 /* derived names: the model Object01052d30 is made with (0x104c764: the
@@ -37,7 +47,7 @@ struct FadeModel01052d30 : FadeModelBase013d4610 { /* derived name */
     u8 unknown1c0[0x60];
     FadeHeld01052d30 *unknown220; /* +0x220 */
     u8 unknown228[0x8];
-    const Node013eb0a0
+    const Object016b85e0
         *unknown230; /* +0x230: what a member that found nothing follows (0x1057682) */
     u8 unknown238[0x10];
     FadeOwned01052d30 *owned; /* +0x248 */

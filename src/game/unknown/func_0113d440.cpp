@@ -293,9 +293,7 @@ static inline void setTurn(Float4A &turn, const Float4 &axis, float degrees)
 // about `forced` in the base (0x112d9b4 to 0x112d9c8) and one here; the head's ratio, loaded on the way out for no time
 // in the base (0x112dc74) and behind the next test here; the products of the two y axes, ahead of the first compare in
 // the base (0x112e1ca to 0x112e202) and behind it here; one less the share, made on both ways in the base (0x112eab6,
-// 0x112eb2c) and once here; what +0x410 makes of the same value (0x112eb66), whose reader (0x112f242) is not written;
-// FUN_0113e450, a call in the base (0x112ec7c) and in line here, where the element has no constructor of its own (the
-// base's body holds one, 0x113e4ef to 0x113e5ea).
+// 0x112eb2c) and once here; what +0x410 makes of the same value (0x112eb66), whose reader (0x112f242) is not written.
 void Command016c1640::FUN_0112bcd0(float step)
 {
     Object016c1640 *const gaze = owner;
@@ -926,10 +924,8 @@ void Object016d5cb0::FUN_01431a70(int frame, int from, int to, float start, floa
 // order (round 999C): 10053 bytes for 9490 in a probe module (with
 // leaf_00c1b7f0.cpp and leaf_0139e0d0.cpp), every call the base's but three.
 // Residual: (a) FrameSet0113d440's constructor (FUN_0141d410) inlined at
-// +0x1a00 and +0x1a60, two calls in the base (FUN_010d9730's class), and the
-// array of Element016d5cb0 made 7 long in line, a call to FUN_0113e450 in
-// the base (here the element has no constructor of its own; with one the
-// resize is the base's out-of-line call): together the size over; (b) store
+// +0x1a00 and +0x1a60, two calls in the base (FUN_010d9730's class):
+// the size over; (b) store
 // widths: the float pairs at +0x2a8, +0x304, +0xe00 and +0x10c8 and the
 // ints at +0x860 one 64-bit store here, two in the base, and the factors from
 // +0x7dc one 32-byte store here, four in the base; (c) the Float4A members at

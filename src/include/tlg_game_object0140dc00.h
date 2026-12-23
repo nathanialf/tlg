@@ -1007,24 +1007,62 @@ struct Frame01435930 { /* derived name */
 
 /* derived names: an element of Object016d5cb0's array at +0x1a8: 0x180
  * bytes, 16-byte aligned (FUN_0113e450, the array made 7 long, builds each
- * one and then sets it as reset() does). Only the members reset() sets are
- * named. */
+ * one and then sets it as reset() does). The members' widths and first values
+ * are the constructor's stores (0x113e4ef to 0x113e5ea); the pointers' types
+ * are not traced. */
 struct Element016d5cb0 { /* derived name */
+
+    /* the members in their order, each VECTOR_W one aligned store (as
+     * Slot013cd320's, tlg_game_object00c1b7f0.h), then reset(), whose stores
+     * follow (0x113e5f3 to 0x113e6bd); +0xc0, +0x134 and +0x170 are left as
+     * they are */
+    Element016d5cb0() : unknown0(0), unknown8(0), frame(0), unknown18(0), unknown20(0)
+    {
+        _mm_store_ps(&unknown70.x, VECTOR_W.v);
+        unknown80 = Float4(120.0f, 120.0f, 120.0f, 120.0f);
+        unknown90 = 0.0f;
+        reach94 = 0.0f;
+        _mm_store_ps(&unknowna0.x, VECTOR_W.v);
+        _mm_store_ps(&unknownb0.x, VECTOR_W.v);
+        _mm_store_ps(&unknownd0.x, VECTOR_W.v);
+        _mm_store_ps(&unknowne0.x, VECTOR_W.v);
+        _mm_store_ps(&unknownf0.x, VECTOR_W.v);
+        _mm_store_ps(&unknown100.x, VECTOR_W.v);
+        _mm_store_ps(&unknown110.x, VECTOR_W.v);
+        _mm_store_ps(&unknown120.x, VECTOR_W.v);
+        unknown130 = 0;
+        _mm_store_ps(&unknown140.x, _mm_setzero_ps());
+        unknown150 = _mm_setzero_ps();
+        _mm_store_ps(&unknown160.x, _mm_setzero_ps());
+        reset();
+    }
 
     /* inlined in FUN_0113e450 and FUN_0141ea00 (func_0113d440.cpp, over
      * that unit's VECTOR_X and VECTOR_W) */
     void reset(); /* derived name */
 
-    u8 unknown0[0x10];
-    Frame01435930 *frame; /* +0x10: placed again by FUN_01435930 */
-    u8 unknown18[0x58];
-    Float4A unknown70; /* +0x70: the turn FUN_01435930 takes without its flag */
-    u8 unknown80[0x14];
-    float reach94; /* +0x94: how far FUN_01435930 moves the frame along its x axis */
-    u8 unknown98[0x78];
+    void *unknown0;          /* +0x0 (0x1112244) */
+    void *unknown8;          /* +0x8 (0x111224e) */
+    Frame01435930 *frame;    /* +0x10: placed again by FUN_01435930 */
+    int unknown18;           /* +0x18: the element's place in the array (0x1112259, 0x11122a0) */
+    void *unknown20;         /* +0x20 (0x111226e) */
+    Frame016c1128 unknown30; /* +0x30 (0x1428e57, 0x1428e63) */
+    Frame016c1128 unknown50; /* +0x50 (0x1428e71, 0x1428e7f) */
+    Float4A unknown70;       /* +0x70: the turn FUN_01435930 takes without its flag */
+    Float4 unknown80;        /* +0x80: 120 four times from the constructor (0x14296b5) */
+    float unknown90;         /* +0x90: 0 from the constructor, one store with the next */
+    float reach94;           /* +0x94: how far FUN_01435930 moves the frame along its x axis */
+    Float4A unknowna0;       /* +0xa0 */
+    Float4A unknownb0;       /* +0xb0 */
+    u8 unknownc0[0x10];
+    Float4A unknownd0;  /* +0xd0 */
+    Float4A unknowne0;  /* +0xe0 (0x11228b1) */
+    Float4A unknownf0;  /* +0xf0 (0x1112481) */
+    Float4A unknown100; /* +0x100 */
     Float4A unknown110; /* +0x110 */
     Float4A unknown120; /* +0x120 */
-    u8 unknown130[0x10];
+    int unknown130;     /* +0x130 (0x11154c3) */
+    u8 unknown134[0xc];
     Float4A unknown140; /* +0x140 */
     Vec4 unknown150;    /* +0x150 */
     Float4A unknown160; /* +0x160 */
@@ -1034,7 +1072,9 @@ struct Element016d5cb0 { /* derived name */
 static_assert(offsetof(Element016d5cb0, frame) == 0x10 &&
                   offsetof(Element016d5cb0, unknown70) == 0x70 &&
                   offsetof(Element016d5cb0, reach94) == 0x94 &&
+                  offsetof(Element016d5cb0, unknownd0) == 0xd0 &&
                   offsetof(Element016d5cb0, unknown110) == 0x110 &&
+                  offsetof(Element016d5cb0, unknown140) == 0x140 &&
                   sizeof(Element016d5cb0) == 0x180,
               "Element016d5cb0");
 
