@@ -66,7 +66,7 @@ void Object016d68e8::slot2()
     FadeTarget013d2490 *target = owner->target;
     for (int i = 0; i < target->count; ++i) {
         FadeEntry013d2490 &entry = entries.at(i);
-        entry.unknown50 = model->skeleton.poses[target->unknown28[i]].rotation;
+        entry.unknown50 = model->poses[target->unknown28[i]].transform.rotation;
         makeWPositive(entry.unknown50);
         setLanes(entry.unknown60, VECTOR_W);
     }
@@ -78,7 +78,7 @@ void Object016d68e8::slot6()
     if (state != 0 && unknown6c != 0 && FUN_014763d0() != 0) {
         FadeTarget013d2490 *target = owner->target;
         for (int i = 0; i < target->count; ++i)
-            takePose(target->entries[i].unknown70, model, target->unknown28[i]);
+            takePose(target->entries[i].unknown70, *model, target->unknown28[i]);
     }
 }
 
@@ -110,7 +110,7 @@ Object016d6930::Object016d6930(FadeModel013d4610 *model, FadeTarget013d2490 *tar
         this->target->entries[i].length = sqrtf(x * x + y * y + z * z);
     }
     for (int i = 0; i < count; ++i) {
-        const int parent = this->model->skeleton.bone(target->unknown28[i])->parent;
+        const int parent = this->model->bone(target->unknown28[i])->parentIndex;
         if (parent == -1) {
             this->target->entries[i].parent = count;
         } else {
@@ -153,9 +153,9 @@ void FUN_014773a0(Object016d6930 *self) /* derived name */
         FadeTargetEntry013d2490 &entry = target->entries[i];
         FadeModel013d4610 *model = self->model;
         const int index = target->unknown28[i];
-        FUN_013ce2d0(&model->skeleton, &entry.unknown50.unknown0, index, model->skeleton.poses);
-        FUN_013ce660(&model->skeleton, &entry.unknown50.unknown10, index, model->skeleton.poses);
-        takePose(entry.unknown70, self->model, target->unknown28[i]);
+        model->FUN_013ce2d0(&entry.unknown50.unknown0, index, model->poses);
+        model->FUN_013ce660(&entry.unknown50.unknown10, index, model->poses);
+        takePose(entry.unknown70, *self->model, target->unknown28[i]);
     }
 }
 
@@ -306,18 +306,18 @@ static inline float clamp01201f40(float value, float low, float high)
 void FUN_01201f40(Float4A *out, Object016d68e8 *fade, int side,
                   const Float4A *target) /* derived name */
 {
-    FadeSkeleton013ce2d0 &skeleton = fade->model->skeleton;
+    Object013cd320 &skeleton = *fade->model;
     Frame016c1128 frame(Float4A(0.0f, 0.0f, 0.0f, 0.0f),
                         reinterpret_cast<const Float4A &>(VECTOR_W));
-    const float x = skeleton.position.x + skeleton.data->position.x;
-    const float y = skeleton.position.y + skeleton.data->position.y;
-    const float z = skeleton.position.z + skeleton.data->position.z;
+    const float x = skeleton.rootFrame.unknown0.x + skeleton.model->unknown120.x;
+    const float y = skeleton.rootFrame.unknown0.y + skeleton.model->unknown120.y;
+    const float z = skeleton.rootFrame.unknown0.z + skeleton.model->unknown120.z;
     frame.unknown0.x = x;
     frame.unknown0.y = y;
     frame.unknown0.z = z;
-    frame.unknown0.w = skeleton.position.w;
+    frame.unknown0.w = skeleton.rootFrame.unknown0.w;
     Float4A product;
-    FUN_013439c0(&product, &skeleton.rotation, &skeleton.data->rotation);
+    FUN_013439c0(&product, &skeleton.rootFrame.unknown10.xyzw, &skeleton.model->unknown140);
     frame.unknown10.xyzw = product;
     makeWPositive(frame.unknown10.xyzw);
     Float4A point(target->x - x, target->y - y, target->z - z, target->w);

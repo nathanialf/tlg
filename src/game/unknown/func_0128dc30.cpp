@@ -27,7 +27,7 @@ Name D_5ad8404(D_15cb5e6, false);
 void FUN_01485810(Poser013e58c0 *self) /* derived name */
 {
     for (int i = 0; i < 6; ++i) {
-        takePose(self->bones[i].frames->current, self->model, self->indices[i]);
+        takePose(self->bones[i].frames->current, *self->model, self->indices[i]);
         self->bones[i].frames->keep();
     }
 }

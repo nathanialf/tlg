@@ -6,6 +6,8 @@ void debugDrawValue(const float &) /* derived name */ {}
 
 void debugDrawVector(const Float4A &) /* derived name */ {}
 
+void debugDrawVector(const Float4A &, const unsigned &, const unsigned &) /* derived name */ {}
+
 void debugDrawPoint(const Float4A &, unsigned) /* derived name */ {}
 
 void debugDrawObject(const void *) /* derived name */ {}

@@ -64,30 +64,40 @@ int Component0043c0c0::nextCondorState(const Part016a9a38_388 *part,
 {
     const int state = part->unknown48;
     const State00abf750 *mode = modes->mode;
-    if (!mode || mode->kind != 7)
-        return part->unknown2c > 4.0f ? 3 : 0;
-    if (unknown368 == 9)
-        return 0;
-    if (part->unknown2c > 4.0f)
+    if (mode && mode->kind == 7) {
+        if (unknown368 != 9) {
+            if (part->unknown2c > 4.0f)
+                return 3;
+            if (unknown499)
+                return 1;
+            if (state390 && state390->unknown3a)
+                return 1;
+            if (unknown368 != 10 && noticed)
+                return 1;
+            int next = state;
+            switch (state) {
+            case 0:
+                if (part->unknown24 > 4.0f)
+                    next = 1;
+                else if (part->unknown28 > 7.0f)
+                    next = 2;
+                break;
+            case 1:
+                if (part->unknown24 < 0.0f || part->unknown50 > 8.0f)
+                    next = 0;
+                break;
+            case 3:
+                next = 0;
+                break;
+            default:
+                if (part->unknown28 <= 2.0f)
+                    next = 0;
+                break;
+            }
+            return next;
+        }
+    } else if (part->unknown2c > 4.0f) {
         return 3;
-    if (unknown499)
-        return 1;
-    if (state390 && state390->unknown3a)
-        return 1;
-    if (unknown368 != 10 && noticed)
-        return 1;
-    switch (state) {
-    case 0:
-        if (part->unknown24 > 4.0f)
-            return 1;
-        return part->unknown28 <= 7.0f ? 0 : 2;
-    case 1:
-        if (part->unknown24 < 0.0f || part->unknown50 > 8.0f)
-            return 0;
-        return 1;
-    case 3:
-        return 0;
-    default:
-        return part->unknown28 > 2.0f ? state : 0;
     }
+    return 0;
 }

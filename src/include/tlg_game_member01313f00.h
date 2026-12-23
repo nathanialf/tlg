@@ -201,11 +201,11 @@ struct Ring0130c660 {
         halfBehind = entries / 2;
     }
 
-    /* the entry last written, or the one the next dump writes */
-    u32 *entry(bool next) const
+    /* the entry last written while it is current, or the one the next dump writes */
+    u32 *entry(bool current) const
     {
         u32 index = last;
-        if (next)
+        if (!current)
             index = (last + 1) % count;
         return static_cast<u32 *>(address) + index * dwords;
     }
@@ -423,6 +423,10 @@ struct Member01313f00 {
     void FUN_0132c750(u32 index, Record0132c450 *record);
     void FUN_0132c800(u32 index, Record0132c450 *record);
 };
+
+/* derived name: a call that writes a special user data slot, an entry of the table at 0x16c55c0
+ * (leaf_0132c450.cpp), called with the slot's index in the record's list */
+typedef void (Member01313f00::*SlotWriter0132cb90)(u32 index, Record0132c450 *record);
 
 /* derived name: the entries made of a shader's user data slots (not written) */
 void FUN_0132c860(Member0132c860 *member, const UserDataSlot0132c860 *slots, u32 count);

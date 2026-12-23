@@ -1,4 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_base016b4560.h"
 #include "tlg_game_foot013e8d20.h"
 
 /* derived names: the joint's position taken, the foot's velocity the move
@@ -11,7 +12,7 @@ void FUN_0147f100(Foot013e8d20<FadeModel0147f100> *foot, int first, int contact,
                   float scale) /* derived name */
 {
     Float4A position(0.0f, 0.0f, 0.0f, 0.0f);
-    FUN_013ce2d0(&foot->model->skeleton, &position, foot->joint, foot->model->skeleton.poses);
+    foot->model->FUN_013ce2d0(&position, foot->joint, foot->model->poses);
     if (first)
         foot->previous = position;
     Float4A velocity = position;
@@ -22,6 +23,6 @@ void FUN_0147f100(Foot013e8d20<FadeModel0147f100> *foot, int first, int contact,
     foot->previous = position;
     if (contact) {
         FadeModelBase013d4610 *model = foot->model;
-        FUN_00fe1b70(Name("FootContact"), model->skeleton.owner->named->name, foot->name);
+        FUN_00fe1b70(Name("FootContact"), model->context18->node->name, foot->name);
     }
 }

@@ -66,8 +66,8 @@ class Object016beeb0 : public Object00c1b7f0, public Object013cd320 /* derived n
     /* the owner's rate under the object's name read (FUN_00f320c0 at 0xf32953) */
     void readRate() /* derived name */
     {
-        rate1b0 = owner28->rateOf(name210)->values.unknown4;
-        rate1b4 = owner28->rateOf(name210)->values.unknown0;
+        rate1b0 = owner28->rateOf(name210)->values.state;
+        rate1b4 = owner28->rateOf(name210)->values.on;
     }
 
     /* the fields from +0x194 to +0x260 as the run of the maker's slot 5

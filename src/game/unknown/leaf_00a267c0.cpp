@@ -2,13 +2,6 @@
 #include "tlg_game_object016b1c18.h"
 #include "tlg_game_record00c71690.h"
 
-/* derived name: reads an object back from serialized bytes into `object`,
- * nonzero when it did (not written; FUN_00a26970 and FUN_00a267c0 call it
- * on a reader built on their stacks, the size the low 24 bits of the
- * block's header word) */
-int FUN_00c74fd0(Record00c71690 *reader, const void *data, unsigned size,
-                 Object016b9108 **object); /* derived name */
-
 /* derived names: "LoadOldData"'s load (FUN_001b2fb0): under the record's
  * lock, the object saved at kind 1 in the block at +0x40 (the header word
  * at +0x42000, its top byte the kind and its low 24 bits the size, the

@@ -3,43 +3,11 @@
 #ifndef TLG_GAME_TEXTBUFFER00D705F0_H
 #define TLG_GAME_TEXTBUFFER00D705F0_H
 
+#include "tlg_game_block.h"
+#include "tlg_game_object013b3a80.h"
 #include "tlg_libc.h"
 #include "tlg_types.h"
 #include <stdarg.h>
-
-/* derived names: what a buffer's full contents are written out through:
- * slot 18 of the object at +0x28 of the one the pointer at 0x5938c40 holds,
- * with the buffer's file, its bytes and their count */
-class Writer05938c40_28 /* derived name */
-{
-  public:
-    virtual void slot0();                                            /* derived name; not traced */
-    virtual void slot1();                                            /* derived name; not traced */
-    virtual void slot2();                                            /* derived name; not traced */
-    virtual void slot3();                                            /* derived name; not traced */
-    virtual void slot4();                                            /* derived name; not traced */
-    virtual void slot5();                                            /* derived name; not traced */
-    virtual void slot6();                                            /* derived name; not traced */
-    virtual void slot7();                                            /* derived name; not traced */
-    virtual void slot8();                                            /* derived name; not traced */
-    virtual void slot9();                                            /* derived name; not traced */
-    virtual void slot10();                                           /* derived name; not traced */
-    virtual void slot11();                                           /* derived name; not traced */
-    virtual void slot12();                                           /* derived name; not traced */
-    virtual void slot13();                                           /* derived name; not traced */
-    virtual void slot14();                                           /* derived name; not traced */
-    virtual void slot15();                                           /* derived name; not traced */
-    virtual void slot16();                                           /* derived name; not traced */
-    virtual void slot17();                                           /* derived name; not traced */
-    virtual void write(void *file, const char *bytes, size_t count); /* derived name; slot 18 */
-};
-
-struct Output05938c40 { /* derived name */
-    u8 unknown0[0x28];
-    Writer05938c40_28 *writer; /* +0x28 */
-};
-
-extern Output05938c40 *D_5938c40;
 
 void *FUN_00ca21b0(void *block, u32 size); /* derived name: the block grown to `size` bytes */
 
@@ -52,12 +20,47 @@ void *FUN_00ca21b0(void *block, u32 size); /* derived name: the block grown to `
  * length, or at -1 when the block could not grow. FUN_00d706c0 appends a
  * formatted text the same way. */
 struct File00d705f0 { /* derived name */
-    void *handle;     /* +0x0 */
+
+    /* bytes written at the file's end, through the game's file system (what
+     * is written is read before the handle: 0xd451d7, 0xa2637e) */
+    void write(const void *bytes, size_t size) /* derived name */
+    {
+        D_5938c40->fileSystem->write(handle, bytes, size);
+    }
+
+    void *handle; /* +0x0 */
 };
 
 class TextBuffer00d705f0 /* derived name */
 {
   public:
+    /* no file, nothing held (0xa262fe to 0xa26319) */
+    TextBuffer00d705f0() : file(0), block(0), capacity(0), length(0) {}
+
+    /* the block given back (0xa26489 to 0xa26504) */
+    ~TextBuffer00d705f0()
+    {
+        releaseBlock(block);
+    }
+
+    /* begun over a file, or over none: what it holds is forgotten, the
+     * block kept (0xd45116 to 0xd45135) */
+    void start(File00d705f0 *file) /* derived name */
+    {
+        length = 0;
+        this->file = file;
+    }
+
+    const char *bytes() const /* derived name */
+    {
+        return block;
+    }
+
+    u32 size() const /* derived name */
+    {
+        return length;
+    }
+
     void FUN_00d705f0(const char *text);
     void FUN_00d70520(const void *bytes, u32 size);
     void FUN_00d706c0(const char *format, ...);
@@ -79,8 +82,8 @@ inline u32 TextBuffer00d705f0::reserve(u32 size)
     if (size) {
         if (offset + size > capacity) {
             if (file && offset) {
-                D_5938c40->writer->write(file->handle, block, offset);
-                length = 0;
+                file->write(block, offset);
+                start(file);
                 offset = 0;
             }
             if (!file || capacity < size) {
@@ -103,9 +106,9 @@ inline u32 TextBuffer00d705f0::reserve(u32 size)
  * (SCCP.cpp:1720, local linkage) and DeadArgumentElimination leaves the
  * argument unset at the calls; a variadic function is never inlined
  * (InlineFunction.cpp:931), so it stays out of line */
-// NONMATCHING: the format folded as the base (whole module); the residual is FUN_00d705f0's: the base
-// reads the file's pointer once before the length is tested and tests that register again where the
-// block may grow; this build reads it only when the length is set and compares memory the second time
+// NONMATCHING: 100 of 102 (whole module: the format folded as the base): the base tests the capacity
+// before the file where the block may grow (0xd707f2), as FUN_00d705f0 does, which takes FUN_00d70520
+// in inside their common file (leaf_00d70520.cpp); in this header the append's text stands in reserve()
 inline void TextBuffer00d705f0::FUN_00d706c0(const char *format, ...)
 {
     char text[0x1000];

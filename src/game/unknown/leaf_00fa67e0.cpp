@@ -12,9 +12,9 @@ static const float EPSILON = 1e-5f; /* derived name */
  * made into a local array with room for eight, then, unless the record's size
  * is under 1e-5 or neither of the argument's sizes at +0x700 and +0x738 is
  * above zero, appended to the argument's first planes */
-void FUN_00fa67e0(Object00fa67e0 *self, StepContext00fb5c50 *argument) /* derived name */
+void FUN_00fa67e0(Object00fa67e0 *self, Object016d4b58 *argument) /* derived name */
 {
-    const StepRecord00fb5c50 &info = argument->input->records[0];
+    const StepRecord00fb5c50 &info = argument->records[0];
     const int state = self->state;
     if (info.count) {
         if (state == 3 || state == 0)
@@ -26,9 +26,9 @@ void FUN_00fa67e0(Object00fa67e0 *self, StepContext00fb5c50 *argument) /* derive
     FUN_00fa5620(self, argument, &planes, 0);
     if (info.value < EPSILON)
         return;
-    if (argument->unknown700 <= 0.0f && argument->unknown738 <= 0.0f)
+    if (argument->member2b0.entry450.weight <= 0.0f && argument->member2b0.entry488.weight <= 0.0f)
         return;
-    Array01343a80<Plane00fbb4b0> &target = argument->planes[0];
+    Array01343a80<Plane00fbb4b0> &target = argument->member2b0.planes568;
     const unsigned count = planes.size();
     target.reserve(target.size() + count);
     for (const Plane00fbb4b0 *plane = planes.begin(), *end = plane + count; plane != end; ++plane)

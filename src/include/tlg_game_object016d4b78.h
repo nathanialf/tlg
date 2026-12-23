@@ -45,7 +45,9 @@ class Object016d4b78 : public Head013d6840<Word013dc9a0> /* derived name */
 
   private:
     Array01343a80<Word013dc9a0> words18; /* +0x18: its lock word made free by the constructor */
-    Object016d4348 unknown30;            /* +0x30 */
+
+  public:
+    Object016d4348 pairs; /* +0x30: two floats for each of the words */
 };
 
 #endif

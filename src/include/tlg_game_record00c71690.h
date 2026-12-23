@@ -18,8 +18,12 @@ struct List00c71690 /* derived name */
     List00c71690() : unknown18(0) {}
 
     Array01343a80<T> array; /* +0x0 */
-    int unknown18;          /* +0x18 */
+    int unknown18;          /* +0x18: a cursor past the elements used so far (FUN_013aa640) */
 };
+
+/* derived name: the place of a name in a list of names, which takes it when
+ * it does not hold it (leaf_013aa640.cpp) */
+int FUN_013aa640(List00c71690<Name> *names, const Name &name);
 
 /* derived names: a place that refers to a name, 0x18 bytes of the general
  * heap, the places of one name linked (FUN_00c781c0 makes one and puts it
@@ -77,5 +81,39 @@ class Record00c71690 /* derived name */
     NameTable<Entry00c7abc0, 128> places;                /* +0x120 */
     int unknown540;                                      /* +0x540 */
 };
+
+class TextBuffer00d705f0; /* tlg_game_textbuffer00d705f0.h */
+
+/* derived names: the head of a binary object file, 0x2c bytes, as
+ * FUN_00c747e0 writes it and FUN_00c74fd0 reads it (0xc7501a to 0xc75084):
+ * where the objects and the three lists of names start, the number of the
+ * objects and of those among them that are only referred to, which come
+ * first, and the place of the first object's name */
+struct ObjectFileHead00c747e0 { /* derived name */
+    int unknown0;               /* +0x0: 1 */
+    int version;                /* +0x4: the kind's (FileKind00e70120), -1 without one */
+    u32 objects;                /* +0x8 */
+    u32 names0;                 /* +0xc */
+    u32 names20;                /* +0x10 */
+    u32 names40;                /* +0x14 */
+    u32 count;                  /* +0x18 */
+    u32 referred;               /* +0x1c */
+    int name;                   /* +0x20 */
+    int unfinished;             /* +0x24: 1 until the names are written; refused (0xc7503c) */
+    int unknown28;              /* +0x28: 0 */
+};
+
+static_assert(sizeof(ObjectFileHead00c747e0) == 0x2c, "ObjectFileHead00c747e0");
+
+/* derived name: an object written as a binary object file: its head to one
+ * buffer, its names and members to the other; nonzero when both hold
+ * something (FUN_00a26280 and FUN_00d44e50 put the second behind the
+ * first) */
+int FUN_00c747e0(Record00c71690 *record, Object016b9108 *object, TextBuffer00d705f0 *head,
+                 TextBuffer00d705f0 *body);
+
+/* derived name: an object read back from the bytes of a binary object file
+ * into `object`, nonzero when it was (not written) */
+int FUN_00c74fd0(Record00c71690 *record, const void *data, u32 size, Object016b9108 **object);
 
 #endif

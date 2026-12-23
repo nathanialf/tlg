@@ -1,5 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
-#include "tlg_game_fademodel00f9ab50.h"
+#include "tlg_game_object016bfea0.h"
 #include "tlg_game_object016d3ef8.h"
 #include "tlg_types.h"
 
@@ -16,9 +16,9 @@ class Object016c00e8 : public Object016d3ef8 /* derived name */
 
   private:
     /* derived name: the context of the unit's own model */
-    const StepContext00fb5c50 &context() const
+    const Object016d4b58 &context() const
     {
-        return static_cast<const FadeModel00f9ab50 *>(model)->context;
+        return model->part2f0;
     }
 };
 
@@ -32,15 +32,15 @@ void Object016c00e8::slot4()
     const StepTarget00fb5c50 *target = context().holder8d8->target();
     if (!target)
         return;
-    void *const *sides = context().sides8a8;
+    const Ref00503fb0<Value013dd7d0> *sides = context().unknown8a8.values;
     for (int i = 0; i < 2; ++i) {
-        if (!sides[i])
+        if (!sides[i].get())
             continue;
         const float *second = context().faded(&target->unknown1bc);
         const float *first = context().faded(&target->unknown1c4);
         if (*first > 0.99999f)
             continue;
-        Solver00f9ab50 *solver = static_cast<FadeModel00f9ab50 *>(model)->solver;
+        Solver00f9ab50 *solver = model->solver;
         SolverSide00fb8a60 &side = i == 0 ? solver->side1944 : solver->side18d8;
         side.kind64 = 1;
         side.weight8 = 1.0f;

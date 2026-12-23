@@ -20,13 +20,13 @@ void FUN_013d5f10(Object016d7b30 *self) /* derived name */
     switch (self->unknown1c) {
     case 1:
     case 2:
-        self->model->skeleton.layers->elementOrOwn(&self->model->skeleton.layerId)->state = 1;
+        self->model->owner28->rateOf(self->model->name30)->values.state = 1;
         break;
     case 0:
-        self->model->skeleton.layers->elementOrOwn(&self->model->skeleton.layerId)->state = 0;
+        self->model->owner28->rateOf(self->model->name30)->values.state = 0;
         break;
     case 3:
-        self->model->skeleton.layers->elementOrOwn(&self->model->skeleton.layerId)->state = 2;
+        self->model->owner28->rateOf(self->model->name30)->values.state = 2;
         break;
     }
 }

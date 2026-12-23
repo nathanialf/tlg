@@ -1,16 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
-#include "tlg_game_array.h"
-#include "tlg_game_name.h"
-
-/* derived names: names kept in the order they are used, a cursor past the
- * ones used so far (FUN_00c727d0 and FUN_00c747e0 call add). Not traced
- * further. */
-struct Names013aa640 { /* derived name */
-    int add(const Name &name);
-
-    Array05943280<Name> names; /* +0x0 */
-    int cursor;                /* +0x18 */
-};
+#include "tlg_game_record00c71690.h"
 
 /* FUN_013aa640: the name's slot: below the cursor a name found in the list
  * keeps its slot (the cursor moved up to it), else the name takes the
@@ -21,8 +10,10 @@ struct Names013aa640 { /* derived name */
 // cursor sign-extended once at the top); with indexOf() in both branches the calls are hoisted
 // into one search above the test. Left: the second branch's found path is not tested in the
 // base (`mov ecx, ebx; mov ebx, eax; jmp`), here it is compared with -1
-int Names013aa640::add(const Name &name) /* derived name */
+int FUN_013aa640(List00c71690<Name> *list, const Name &name) /* derived name */
 {
+    Array01343a80<Name> &names = list->array;
+    int &cursor = list->unknown18;
     if (unsigned(cursor) < names.size()) {
         int index = names.indexOf(name);
         if (index >= 0) {

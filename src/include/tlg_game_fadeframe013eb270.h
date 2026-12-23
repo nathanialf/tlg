@@ -42,10 +42,10 @@ static inline FadeTargetEntry013d2490 &fadeEntry(Object016d3ef8 *fade,
     FadeTarget013d2490 *target = fade->owner->target;
     FadeTargetEntry013d2490 &entry = target->entries[i];
     if (!entry.unknown90) {
-        FadeSkeleton013ce2d0 &skeleton = fade->model->skeleton;
+        Object013cd320 &skeleton = *fade->model;
         const int index = target->unknown28[i];
-        FUN_013ce2d0(&skeleton, &entry.unknown50.unknown0, index, skeleton.poses);
-        FUN_013ce660(&skeleton, &entry.unknown50.unknown10, index, skeleton.poses);
+        skeleton.FUN_013ce2d0(&entry.unknown50.unknown0, index, skeleton.poses);
+        skeleton.FUN_013ce660(&entry.unknown50.unknown10, index, skeleton.poses);
         entry.unknown90 = 1;
     }
     return entry;

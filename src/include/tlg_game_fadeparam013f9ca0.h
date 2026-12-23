@@ -61,38 +61,9 @@ struct ParamElement013f9ca0 { /* derived name */
     int id;     /* +0x1c */
 };
 
-struct LayerPose013fd770; /* derived name (tlg_game_layerposer013fcfd0.h) */
-
-/* derived names: a layer of the elements' owner, 0xa8 bytes, its pose first
- * (FUN_013fd770 reads the fifth's: `mov rdi, [rdi+0x2a0]` at 0x13fd885) */
-struct ParamLayer013fd770 {        /* derived name */
-    const LayerPose013fd770 *pose; /* +0x0 */
-    u8 unknown8[0xa0];
-};
-
 /* derived names: the elements an owner holds at its +0x28 */
 struct ParamElementSet013f9ca0 { /* derived name */
-
-    /* the element of the id, or the set's own when none has it (the
-     * search's result tested once after the loop; the id read through its
-     * pointer, after the elements, as findParamElement takes it:
-     * FUN_013d5f10) */
-    ParamElement013f9ca0 *elementOrOwn(const int *id) /* derived name */
-    {
-        ParamElement013f9ca0 *found = 0;
-        for (int i = 0; i < count; ++i) {
-            if (elements[i]->id == *id) {
-                found = elements[i];
-                break;
-            }
-        }
-        return found ? found : &own;
-    }
-
-    u8 unknown0[0xf8];
-    ParamLayer013fd770 *layers; /* +0xf8 */
-    unsigned layerCount; /* +0x100: compared unsigned (`cmp [rbx+0x100], 5; jb`, 0x13fd871) */
-    u8 unknown104[0x44];
+    u8 unknown0[0x148];
     ParamElement013f9ca0 own; /* +0x148 */
     u8 unknown168[0x8];
     ParamElement013f9ca0 **elements; /* +0x170 */

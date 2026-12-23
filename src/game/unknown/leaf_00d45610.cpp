@@ -4,21 +4,78 @@
 #include "tlg_game_block.h"
 #include "tlg_game_fileread00d45610.h"
 #include "tlg_game_loaders00d44e50.h"
+#include "tlg_game_object00c6a6f0.h"
 #include "tlg_game_object05945a38.h"
 #include "tlg_game_record00c71690.h"
+#include "tlg_game_textbuffer00d705f0.h"
 #include "tlg_libc.h"
 
-/* derived name: the record filled from a file's bytes (0xc74fd0, not
- * written), handed the caller's object by address */
-void FUN_00c74fd0(Record00c71690 *record, const char *data, u32 size, Object016b9108 **object);
-
 /* derived name: the record filled from the file's bytes, when there are
- * any; the file's block released after */
-static inline void readRecord(Record00c71690 *record, const char *path, Object016b9108 **object)
+ * any, and nonzero when an object was read; the file's block released after */
+static inline int readRecord(Record00c71690 *record, const char *path, Object016b9108 **object)
 {
     FileBuffer00d45610 file(path);
+    int read = 0;
     if (file.data)
-        FUN_00c74fd0(record, file.data + file.offset, file.size, object);
+        read = FUN_00c74fd0(record, file.data + file.offset, file.size, object);
+    return read;
+}
+
+/* derived name: an object written as a binary object file at a path, whose
+ * directories are made first; nonzero when it could be written out */
+static inline int writeRecord(Record00c71690 *record, Object016b9108 *object, const char *path)
+{
+    if (!object)
+        return 0;
+    TextBuffer00d705f0 head;
+    TextBuffer00d705f0 body;
+    head.start(0);
+    body.start(0);
+    FileSystem05938c40 *fileSystem = D_5938c40->fileSystem;
+    fileSystem->makeDirectories(path, 3);
+    const int written = FUN_00c747e0(record, object, &head, &body);
+    if (written) {
+        head.FUN_00d70520(body.bytes(), body.size());
+        void *file = fileSystem->open(path, 1);
+        if (file) {
+            fileSystem->write(file, head.bytes(), head.size());
+            fileSystem->close(file);
+        }
+    }
+    record->clear();
+    return written;
+}
+
+/* derived name: the loader of FUN_00c32940's table for "json" (lea at
+ * 0xc33b26): the file read into an object; one with bit 1 of its flags is
+ * written beside it as a "bod" file, which is read back, given the first
+ * one's time and left in its place, the "json" file removed. The object
+ * read back is returned, or the caller's. */
+Object016b9108 *FUN_00d44e50(Object016b9108 *object, const Name & /* name */, const char *path,
+                             u32 /* flags */) /* derived name */
+{
+    Object00c6a6f0 reader;
+    Object016b9108 *root = 0;
+    if (FUN_00c70f50(&reader, path, &root, 0) && root && (root->flags16 & 2)) {
+        Ref00503fb0<Object016b9108> hold(root);
+        char written[0x400] = {};
+        strncpy(written, path, strlen(path) - 4);
+        strcat(written, "bod");
+        Record00c71690 record;
+        if (writeRecord(&record, root, written)) {
+            Record00c71690 again;
+            Object016b9108 *loaded = 0;
+            if (readRecord(&again, written, &loaded))
+                object = loaded;
+        }
+        FileSystem05938c40 *fileSystem = D_5938c40->fileSystem;
+        Record00e5b7e0 status;
+        fileSystem->record(path, &status);
+        fileSystem->setTimes(written, status.modified, status.modified);
+        if (fileSystem->exists(path))
+            fileSystem->remove(path);
+    }
+    return object;
 }
 
 /* derived name: the loader of FUN_00c32940's table for "bod" (lea at

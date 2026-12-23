@@ -12,6 +12,7 @@
 #include "tlg_game_node.h"
 #include "tlg_game_object016cb108.h"
 #include "tlg_game_object016cb240.h"
+#include "tlg_game_plane00fbb4b0.h"
 
 /* derived names: the member at +0xd0 of Object016cb260 (+0x260 of
  * Object016abc58), 0x460 bytes, made by FUN_0135c800 (not inlined):
@@ -105,8 +106,10 @@ struct Member0135d360 /* derived name */
     WeightedEntry0135de10 entry4c0; /* +0x4c0 */
     WeightedEntry0135de10 entry4f8; /* +0x4f8 */
     WeightedEntry0135de10 entry530; /* +0x530 */
-    Array01343a80<u32> values568;   /* +0x568: the element type is not traced */
-    Array01343a80<u32> values580;   /* +0x580: the element type is not traced */
+    /* +0x568, +0x580: the planes of the input's first and second record
+     * (FUN_00fa67e0, FUN_00fa6a10) */
+    Array01343a80<Plane00fbb4b0> planes568;
+    Array01343a80<Plane00fbb4b0> planes580;
     u8 unknown598[0x28];
     Float4 unknown5c0; /* +0x5c0 */
 };

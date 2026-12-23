@@ -8,6 +8,7 @@
 #include <stddef.h>
 
 #include "tlg_math.h"
+#include "tlg_game_filerecord00e5b7e0.h"
 #include "tlg_game_loader013b7c50.h"
 #include "tlg_game_matrix01343890.h"
 #include "tlg_game_name.h"
@@ -28,6 +29,7 @@
 #include "tlg_game_object016b9958.h"
 #include "tlg_game_object016bdb18.h"
 #include "tlg_game_objectlist.h"
+#include "tlg_game_source00e70120.h"
 #include "tlg_types.h"
 
 /* derived names: the kind and the size of a command of the queue below,
@@ -568,35 +570,38 @@ class Dispatcher00c644d0;
 /* derived names: the file system the game reads through (+0x28; FUN_00c32940
  * stores the object FUN_00c63220 makes there, 0xc34d86): its slots as
  * CreateBlob (0xb98790) and FileBuffer00d45610 call them: a whole file read
- * into a block (slot 2), and the lock taken around a load (slots 23 and 24) */
+ * into a block (slot 2), and the lock taken around a load (slots 23 and 24);
+ * slots 5, 6, 10, 11, 18 and 21 as FUN_00d44e50 calls them and FUN_00e5c990's
+ * class (0x16bdc70) and Object00e5b7e0 answer them */
 class FileSystem05938c40 /* derived name */
 {
   public:
-    virtual void slot0();                                  /* not traced */
-    virtual void slot1();                                  /* not traced */
-    virtual char *readFile(const char *path, u32 *size);   /* slot 2, derived name */
-    virtual void *open(const char *name, int mode);        /* slot 3 */
-    virtual void close(void *file);                        /* slot 4 */
-    virtual void slot5();                                  /* not traced */
-    virtual void slot6();                                  /* not traced */
-    virtual u64 size(void *file);                          /* slot 7 */
-    virtual void slot8();                                  /* not traced */
-    virtual void slot9();                                  /* not traced */
-    virtual void slot10();                                 /* not traced */
-    virtual void slot11();                                 /* not traced */
-    virtual void slot12();                                 /* not traced */
-    virtual void slot13();                                 /* not traced */
-    virtual void read(void *file, void *buffer, u64 size); /* slot 14 */
-    virtual void slot15();                                 /* not traced */
-    virtual void slot16();                                 /* not traced */
-    virtual void slot17();                                 /* not traced */
-    virtual void slot18();                                 /* not traced */
-    virtual void slot19();                                 /* not traced */
-    virtual void slot20();                                 /* not traced */
-    virtual void slot21();                                 /* not traced */
-    virtual void slot22();                                 /* not traced */
-    virtual void lock();                                   /* slot 23, derived name */
-    virtual void unlock();                                 /* slot 24, derived name */
+    virtual void slot0();                                         /* not traced */
+    virtual void slot1();                                         /* not traced */
+    virtual char *readFile(const char *path, u32 *size);          /* slot 2, derived name */
+    virtual void *open(const char *name, int mode);               /* slot 3 */
+    virtual void close(void *file);                               /* slot 4 */
+    virtual void remove(const char *path);                        /* slot 5, derived name */
+    virtual int exists(const char *path);                         /* slot 6, derived name */
+    virtual u64 size(void *file);                                 /* slot 7 */
+    virtual void slot8();                                         /* not traced */
+    virtual void slot9();                                         /* not traced */
+    virtual int record(const char *path, Record00e5b7e0 *record); /* slot 10, derived name */
+    virtual int setTimes(const char *path, time_t accessed,
+                         time_t modified);                        /* slot 11, derived name */
+    virtual void slot12();                                        /* not traced */
+    virtual void slot13();                                        /* not traced */
+    virtual void read(void *file, void *buffer, u64 size);        /* slot 14 */
+    virtual void slot15();                                        /* not traced */
+    virtual void slot16();                                        /* not traced */
+    virtual void slot17();                                        /* not traced */
+    virtual void write(void *file, const void *bytes, u64 count); /* slot 18, derived name */
+    virtual void slot19();                                        /* not traced */
+    virtual void slot20();                                        /* not traced */
+    virtual int makeDirectories(const char *path, int flags);     /* slot 21, derived name */
+    virtual void slot22();                                        /* not traced */
+    virtual void lock();                                          /* slot 23, derived name */
+    virtual void unlock();                                        /* slot 24, derived name */
 };
 
 struct Table00ca41c0; /* tlg_game_table00ca41c0.h */
@@ -710,9 +715,9 @@ struct Member05938c40_38 { /* derived name */
      * loader's fields cleared, the mutex made ("resmgrMutex") */
     Member05938c40_38()
     {
-        unknownb0[0] = 0;
-        unknownb0[1] = 0;
-        unknownb0[2] = 0;
+        unknownb0 = 0;
+        source = 0;
+        unknownc0 = 0;
         loader = 0;
         requested = 0;
         unknown104 = 0;
@@ -763,7 +768,9 @@ struct Member05938c40_38 { /* derived name */
     Object016bdb18 *links;                     /* derived name */
     DefaultTextures05938c40 textures;          /* +0x30 */
     Mutex013847e0 mutex;                       /* +0x98: "resmgrMutex" */
-    void *unknownb0[3];                        /* +0xb0 */
+    void *unknownb0;                           /* +0xb0 */
+    Source00e70120 *source;                    /* +0xb8: derived name */
+    void *unknownc0;                           /* +0xc0 */
     Array01343a80<Callback00d43e50> callbacks; /* +0xc8: FUN_00d43e50's */
     Array01343a80<void *> arraye0;             /* +0xe0: not traced */
     Loader013b7c50 *loader;                    /* +0xf8: handed to FUN_00e96620 (0xb73dd2) */

@@ -69,6 +69,14 @@ class Vector4 /* derived name */
         return *reinterpret_cast<const Float4A *>(this);
     }
 
+    /* the same to write: a pose's scale copied whole into a vector set
+     * (FUN_013fd770: the poses of a layer or none, the count still tested,
+     * `cmp dword [rsi+0x100], 5; jb`, before the one 16-byte copy) */
+    Float4A &floats() /* derived name */
+    {
+        return *reinterpret_cast<Float4A *>(this);
+    }
+
     /* the four lanes as a rotation: one set to a unit constant whole, one
      * 16-byte copy to the rotation's own address, the address a later copy
      * of the rotation writes through again (the frames of an empty joint:

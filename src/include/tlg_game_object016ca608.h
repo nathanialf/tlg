@@ -60,14 +60,14 @@ struct Element016ca608 { /* derived name */
 class Object016c0010 /* derived name */
 {
   public:
-    explicit Object016c0010(FadeModel013d4610 *model) : model(model) {}
+    explicit Object016c0010(Object016bfea0 *model) : model(model) {}
 
     virtual void FUN_001af750(); /* slot 0; not traced */
     virtual void FUN_00021a00(); /* slot 1; not traced */
     virtual void FUN_00fb3fb0(); /* slot 2; not traced */
 
   private:
-    FadeModel013d4610 *model; /* +0x8 */
+    Object016bfea0 *model; /* +0x8 */
 };
 
 /* derived names: the class whose destructor is FUN_013e4200 (its row named
@@ -84,13 +84,12 @@ class Object016ca608 : public Object016d3ef8 /* derived name */
   public:
     /* FUN_013e2990 (func_00fba4b0.cpp, the unit whose VECTOR_W it reads and
      * whose entries' resize the base's part calls) */
-    Object016ca608(FadeModel013d4610 *model, FadeOwner013d2490 *owner, const Name &name,
+    Object016ca608(Object016bfea0 *model, FadeOwner00fba4b0 *owner, const Name &name,
                    void *unknown50);
 
     virtual ~Object016ca608();
     virtual void slot2(); /* derived name */
 
-  protected:
     u8 unknown70[0x8];
     Array01343a80<u8> array78; /* +0x78: the elements not traced */
     Array01343a80<u8> array90; /* +0x90 */
@@ -106,14 +105,15 @@ class Object016ca608 : public Object016d3ef8 /* derived name */
     Array01343a80<u8> array470; /* +0x470 */
     Array01343a80<u8> array488; /* +0x488 */
     Array01343a80<u8> array4a0; /* +0x4a0 */
-    u8 unknown4b8[0x38];
-    int count4f0; /* +0x4f0: 4 from the constructor */
+    u8 unknown4b8[0x20];
+    int triangles[2][3]; /* +0x4d8: the corners of its two triangles (FUN_01246b00) */
+    int count4f0;        /* +0x4f0: 4 from the constructor */
     u8 unknown4f4[0x4];
     Object016c0010 member4f8; /* +0x4f8 */
     u8 unknown508[0x8];
     Vec4 unknown510;            /* +0x510: cleared by slot 2 */
     Array01343a80<u8> array520; /* +0x520 */
-    Array01343a80<u8> array538; /* +0x538 */
+    Array01343a80<u32> corners; /* +0x538: the triangles' again (FUN_01246b00) */
 };
 
 /* derived names: the same form over Object016d6b08: the class that stores
@@ -128,7 +128,6 @@ class Object016caa98 : public Object016d6b08 /* derived name */
     virtual ~Object016caa98();
     virtual void slot2(); /* derived name */
 
-  protected:
     u8 unknown70[0x8];
     Array01343a80<u8> array78; /* +0x78: the elements not traced */
     Array01343a80<u8> array90; /* +0x90 */
@@ -143,14 +142,15 @@ class Object016caa98 : public Object016d6b08 /* derived name */
     Array01343a80<u8> array470; /* +0x470 */
     Array01343a80<u8> array488; /* +0x488 */
     Array01343a80<u8> array4a0; /* +0x4a0 */
-    u8 unknown4b8[0x38];
-    int count4f0; /* +0x4f0 */
+    u8 unknown4b8[0x20];
+    int triangles[2][3]; /* +0x4d8: the corners of its two triangles (FUN_01246b00) */
+    int count4f0;        /* +0x4f0 */
     u8 unknown4f4[0x4];
     Object016c0010 member4f8; /* +0x4f8 */
     u8 unknown508[0x8];
     Vec4 unknown510;            /* +0x510: cleared by slot 2 */
     Array01343a80<u8> array520; /* +0x520 */
-    Array01343a80<u8> array538; /* +0x538 */
+    Array01343a80<u32> corners; /* +0x538: the triangles' again (FUN_01246b00) */
 };
 
 #endif

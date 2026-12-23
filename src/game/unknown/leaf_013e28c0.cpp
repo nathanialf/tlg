@@ -9,5 +9,5 @@
  * unknown; the direct call is written as a call to the method's FUN_ row. */
 void FUN_013e28c0(Object00fa67e0 *self) /* derived name */
 {
-    FUN_00fa67e0(self, &self->ownModel()->context);
+    FUN_00fa67e0(self, &self->model->part2f0);
 }

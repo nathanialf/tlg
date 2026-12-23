@@ -80,7 +80,7 @@ if [ -z "$LC" ] || [ "$LC" != "$RC" ]; then
 fi
 say "tree and compilers identical on $HOST ($(sha256sum < "$TMP/local.txt" | cut -c1-16)); gate-all there ..."
 
-printf 'cd "$1" || exit 1\nTLG_JOBS=${TLG_GATE_JOBS:-20} TLG_LOAD=${TLG_GATE_LOAD:-40} tools/build.sh gate-all\necho "TLG_GATE_EXIT=$?"\n' |
+printf 'cd "$1" || exit 1\nTLG_JOBS=${TLG_GATE_JOBS:-20} TLG_LOAD=${TLG_GATE_LOAD:-40} TLG_GATE_WORKERS=${TLG_GATE_WORKERS:-12} tools/build.sh gate-all\necho "TLG_GATE_EXIT=$?"\n' |
     remote bash -s "$ROOT" 2>&1 | tee "$TMP/gate.log"
 RESULT="$(grep -a '^TLG_GATE_EXIT=' "$TMP/gate.log" | tail -n 1 | tr -d '\r')"
 case "$RESULT" in

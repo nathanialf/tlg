@@ -40,7 +40,7 @@ void Object016d3d88::slot2()
     FadeTarget013d2490 *target = owner->target;
     for (int i = 0; i < target->count; ++i) {
         FadeEntry013d2490 &entry = entries.at(i);
-        entry.unknown50 = model->skeleton.poses[target->unknown28[i]].rotation;
+        entry.unknown50 = model->poses[target->unknown28[i]].transform.rotation;
         makeWPositive(entry.unknown50);
         setLanes(entry.unknown60, VECTOR_W);
     }
@@ -52,7 +52,7 @@ void Object016d3d88::slot6()
     if (state != 0 && unknown6c != 0 && FUN_013d7580() != 0) {
         FadeTarget013d2490 *target = owner->target;
         for (int i = 0; i < target->count; ++i)
-            takePose(target->entries[i].unknown70, model, target->unknown28[i]);
+            takePose(target->entries[i].unknown70, *model, target->unknown28[i]);
     }
 }
 
@@ -84,7 +84,7 @@ Object016d3e30::Object016d3e30(FadeModel013d4610 *model, FadeTarget013d2490 *tar
         this->target->entries[i].length = sqrtf(x * x + y * y + z * z);
     }
     for (int i = 0; i < count; ++i) {
-        const int parent = this->model->skeleton.bone(target->unknown28[i])->parent;
+        const int parent = this->model->bone(target->unknown28[i])->parentIndex;
         if (parent == -1) {
             this->target->entries[i].parent = count;
         } else {
@@ -127,9 +127,9 @@ void FUN_013d8550(Object016d3e30 *self) /* derived name */
         FadeTargetEntry013d2490 &entry = target->entries[i];
         FadeModel013d4610 *model = self->model;
         const int index = target->unknown28[i];
-        FUN_013ce2d0(&model->skeleton, &entry.unknown50.unknown0, index, model->skeleton.poses);
-        FUN_013ce660(&model->skeleton, &entry.unknown50.unknown10, index, model->skeleton.poses);
-        takePose(entry.unknown70, self->model, target->unknown28[i]);
+        model->FUN_013ce2d0(&entry.unknown50.unknown0, index, model->poses);
+        model->FUN_013ce660(&entry.unknown50.unknown10, index, model->poses);
+        takePose(entry.unknown70, *self->model, target->unknown28[i]);
     }
 }
 
@@ -143,11 +143,9 @@ struct Segment00f7b920 { /* derived name */
 
 /* derived names: FUN_00f7baf0's object: a skeleton at +0x40 (its poses at
  * +0x140) and the index of the bone whose pose is read at +0x2a0 */
-struct Object00f7baf0 { /* derived name */
-    u8 unknown0[0x40];
-    FadeSkeleton013ce2d0 skeleton; /* +0x40 */
-    u8 unknown148[0x2a0 - 0x40 - sizeof(FadeSkeleton013ce2d0)];
-    const int *boneIndex; /* +0x2a0 */
+struct Object00f7baf0 : Object00c1b7f0, Object013cd320 { /* derived name */
+    u8 unknown194[0x2a0 - 0x194]; /* +0x194: in the tail padding of Object013cd320 */
+    const int *boneIndex;         /* +0x2a0 */
 };
 
 /* derived name: the segment's direction normalized and crossed with the y
@@ -181,8 +179,8 @@ void FUN_00f7b920(Object00f7baf0 *self, Segment00f7b920 *segment) /* derived nam
                       lane(VECTOR_W.v, 3));
     Float4A position(0.0f, 0.0f, 0.0f, 0.0f);
     const int index = *self->boneIndex;
-    FUN_013ce2d0(&self->skeleton, &position, index, self->skeleton.poses);
-    FUN_013ce660(&self->skeleton, &rotation, index, self->skeleton.poses);
+    self->FUN_013ce2d0(&position, index, self->poses);
+    self->FUN_013ce660(&rotation, index, self->poses);
     FUN_01353470(&axis, rotation.xyzw);
     if (cx * axis.x + cy * axis.y + cz * axis.z > 0.0f) {
         const Float4A first = segment->end;
@@ -199,10 +197,10 @@ static inline FadeTargetEntry013d2490 &joint(Object016d3d88 *fade, int i) /* der
     FadeTarget013d2490 *target = fade->owner->target;
     FadeTargetEntry013d2490 &entry = target->entries[i];
     if (!entry.unknown90) {
-        FadeSkeleton013ce2d0 &skeleton = fade->model->skeleton;
+        Object013cd320 &skeleton = *fade->model;
         const int index = target->unknown28[i];
-        FUN_013ce2d0(&skeleton, &entry.unknown50.unknown0, index, skeleton.poses);
-        FUN_013ce660(&skeleton, &entry.unknown50.unknown10, index, skeleton.poses);
+        skeleton.FUN_013ce2d0(&entry.unknown50.unknown0, index, skeleton.poses);
+        skeleton.FUN_013ce660(&entry.unknown50.unknown10, index, skeleton.poses);
         entry.unknown90 = 1;
     }
     return entry;

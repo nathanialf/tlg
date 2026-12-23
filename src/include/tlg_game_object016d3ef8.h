@@ -7,11 +7,16 @@
 #include "tlg_game_array01343a80.h"
 #include "tlg_game_fade013d2490.h"
 #include "tlg_game_name.h"
+#include "tlg_game_object016bfea0.h"
 #include "tlg_types.h"
 
 /* derived name: this unit's fade entry: one element type per unit, as the
  * base holds one resize of an array of them per unit */
 struct FadeEntry00fba4b0 : FadeEntry013d2490 { /* derived name */
+};
+
+/* derived name: the owner of this unit's fading states (FUN_00f9ab50, 0xfa0581) */
+struct FadeOwner00fba4b0 : FadeOwnerOf<Object016bfea0> { /* derived name */
 };
 
 /* derived names: the class of the vtable at 0x16d3ef8
@@ -32,7 +37,7 @@ class Object016d3ef8 /* derived name */
     /* inlined into the constructors of the classes over it (FUN_013e2990):
      * the four ones at +0x40 and the level, the one after it and the two
      * lengths of a half are stored as two vectors */
-    Object016d3ef8(FadeModel013d4610 *model, FadeOwner013d2490 *owner, const Name &name,
+    Object016d3ef8(Object016bfea0 *model, FadeOwner00fba4b0 *owner, const Name &name,
                    void *unknown50)
         : model(model), owner(owner), unknown30(name), unknown40(1.0f), unknown44(1.0f),
           unknown48(1.0f), unknown4c(1.0f), unknown50(unknown50), state(2), level(1.0f),
@@ -52,10 +57,10 @@ class Object016d3ef8 /* derived name */
      * when it has run), not written */
     int FUN_013e0310(); /* derived name */
 
-    /* +0x8: its skeleton is all the state itself reads; a state that reads
-     * more of it knows the unit's own model (Object016c00a0::slot4) */
-    FadeModelBase013d4610 *model;
-    FadeOwner013d2490 *owner;                 /* +0x10 */
+    /* +0x8: the unit's own model (FUN_00f96d50 hands its own object to the
+     * maker, 0xf974d0) */
+    Object016bfea0 *model;
+    FadeOwner00fba4b0 *owner;                 /* +0x10 */
     Array01343a80<FadeEntry00fba4b0> entries; /* +0x18 */
     Name unknown30;                           /* +0x30 */
     u8 unknown34[0xc];

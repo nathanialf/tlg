@@ -128,7 +128,7 @@ void Object016c2008::slot4()
         model->listeners.at(wanted).listener->slot2(this);
         unknown70 = wanted;
     }
-    const float step = model->skeleton.layers->elementOrOwn(&model->skeleton.layerId)->step;
+    const float step = model->owner28->rateOf(model->name30)->values.period;
     for (unsigned i = 0; i < model->listeners.size(); ++i) {
         FadeListenerEntry013d4610 &entry = model->listeners.at(i);
         if (wanted == static_cast<int>(i)) {

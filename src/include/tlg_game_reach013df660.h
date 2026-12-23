@@ -31,13 +31,13 @@ struct Reach013df660 { /* derived name */
     {
     }
 
-    Float4A target;                       /* +0x0 */
-    Frame016c1128 root;                   /* +0x10 */
-    Frame016c1128 end;                    /* +0x30 */
-    Float4A lengths;                      /* +0x50: x and y the bones', z the distance reached */
-    Float4A unknown60;                    /* +0x60 */
-    Float4A axis;                         /* +0x70 */
-    const FadeSkeleton013ce2d0 *skeleton; /* +0x80 */
+    Float4A target;                 /* +0x0 */
+    Frame016c1128 root;             /* +0x10 */
+    Frame016c1128 end;              /* +0x30 */
+    Float4A lengths;                /* +0x50: x and y the bones', z the distance reached */
+    Float4A unknown60;              /* +0x60 */
+    Float4A axis;                   /* +0x70 */
+    const Object013cd320 *skeleton; /* +0x80 */
     /* +0x90: empty for the middle point as it is solved (0x13df8fe) */
     std::function<Float4A(const Reach013df660 &, const Float4A &)> move;
 };

@@ -4,6 +4,7 @@
 #ifndef TLG_GAME_FILES00E70120_H
 #define TLG_GAME_FILES00E70120_H
 
+#include "tlg_game_source00e70120.h"
 #include "tlg_game_array.h"
 #include "tlg_game_name.h"
 #include "tlg_game_string01331840.h"
@@ -44,14 +45,6 @@ class Files00e70120 /* derived name */
     virtual void slot19(); /* derived name; not traced */
     virtual void list(const char *pattern, int unknown2, Array05943280<Entry00e70120> *entries,
                       void *unknown4); /* derived name */
-};
-
-class Source00e70120 /* derived name */
-{
-  public:
-    virtual void slot0();  /* derived name; not traced */
-    virtual void slot1();  /* derived name; not traced */
-    virtual void *slot2(); /* derived name: handed to the listing */
 };
 
 struct Holder00e70120 { /* derived name */

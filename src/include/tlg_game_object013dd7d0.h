@@ -7,8 +7,9 @@
 
 #include "tlg_game_node.h"
 
-/* derived names: an object that holds counted references at +0x0, +0x8,
- * +0x10, +0x18 and an int at +0x20. The destructor (leaf_013dd7d0.cpp) drops
+/* derived names: an object that holds four counted references and an int
+ * at +0x20. The references are one array: both units read them by an index
+ * alone (0xf990e8, 0xfa2d42, 0xfb8b50; 0x122a3a8, 0x1236ec2). The destructor (leaf_013dd7d0.cpp) drops
  * the references, the last declared first; a function of its own in the
  * executable (no vtable pointer is stored: not a virtual destructor). The
  * constructor, inlined in its holder's (FUN_01227740 at 0x1227ad7: 32 zero
@@ -24,10 +25,7 @@ struct Object013dd7d0 { /* derived name */
 
     ~Object013dd7d0();
 
-    Ref00503fb0<Value013dd7d0> unknown0;  /* +0x0 */
-    Ref00503fb0<Value013dd7d0> unknown8;  /* +0x8 */
-    Ref00503fb0<Value013dd7d0> unknown10; /* +0x10 */
-    Ref00503fb0<Value013dd7d0> unknown18; /* +0x18 */
+    Ref00503fb0<Value013dd7d0> values[4]; /* +0x0 */
     int unknown20;                        /* +0x20: 4 from the constructor; not traced */
 };
 

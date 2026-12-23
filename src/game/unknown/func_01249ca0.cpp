@@ -48,7 +48,7 @@ void Object016d6b08::slot2()
     FadeTarget013d2490 *target = owner->target;
     for (int i = 0; i < target->count; ++i) {
         FadeEntry013d2490 &entry = entries.at(i);
-        entry.unknown50 = model->skeleton.poses[target->unknown28[i]].rotation;
+        entry.unknown50 = model->poses[target->unknown28[i]].transform.rotation;
         makeWPositive(entry.unknown50);
         setLanes(entry.unknown60, VECTOR_W);
     }
@@ -60,7 +60,7 @@ void Object016d6b08::slot6()
     if (state != 0 && unknown6c != 0 && FUN_0147bc50() != 0) {
         FadeTarget013d2490 *target = owner->target;
         for (int i = 0; i < target->count; ++i)
-            takePose(target->entries[i].unknown70, model, target->unknown28[i]);
+            takePose(target->entries[i].unknown70, *model, target->unknown28[i]);
     }
 }
 
@@ -102,9 +102,9 @@ void FUN_0147cc20(Object016d6de0 *self) /* derived name */
         FadeTargetEntry013d2490 &entry = target->entries[i];
         FadeModel013d4610 *model = self->model;
         const int index = target->unknown28[i];
-        FUN_013ce2d0(&model->skeleton, &entry.unknown50.unknown0, index, model->skeleton.poses);
-        FUN_013ce660(&model->skeleton, &entry.unknown50.unknown10, index, model->skeleton.poses);
-        takePose(entry.unknown70, self->model, target->unknown28[i]);
+        model->FUN_013ce2d0(&entry.unknown50.unknown0, index, model->poses);
+        model->FUN_013ce660(&entry.unknown50.unknown10, index, model->poses);
+        takePose(entry.unknown70, *self->model, target->unknown28[i]);
     }
 }
 
@@ -169,10 +169,10 @@ static inline FadeTargetEntry013d2490 &joint(Object016d6b08 *fade, const int &i)
     FadeTarget013d2490 *target = fade->owner->target;
     FadeTargetEntry013d2490 &entry = target->entries[i];
     if (!entry.unknown90) {
-        FadeSkeleton013ce2d0 &skeleton = fade->model->skeleton;
+        Object013cd320 &skeleton = *fade->model;
         const int index = target->unknown28[i];
-        FUN_013ce2d0(&skeleton, &entry.unknown50.unknown0, index, skeleton.poses);
-        FUN_013ce660(&skeleton, &entry.unknown50.unknown10, index, skeleton.poses);
+        skeleton.FUN_013ce2d0(&entry.unknown50.unknown0, index, skeleton.poses);
+        skeleton.FUN_013ce660(&entry.unknown50.unknown10, index, skeleton.poses);
         entry.unknown90 = 1;
     }
     return entry;
@@ -292,7 +292,7 @@ void FUN_0123ddf0(Object016d6b08 *fade, const TreeNode0147ba30 &node,
  * base's fields, the three arrays, the vectors and the blend, the part at
  * +0x1d0 with the model, the array at +0x220 with room for four, then the
  * pool made and its bit 1 of +0x100 cleared */
-Object016caa48::Object016caa48(FadeModel013d4610 *model, FadeOwner013d2490 *owner, const Name &name,
+Object016caa48::Object016caa48(Object016c23e0 *model, FadeOwner01249ca0 *owner, const Name &name,
                                void *unknown50)
     : Object016d6b08(model, owner, name, unknown50), unknownd0(_mm_setzero_ps()),
       unknowne0(VECTOR_W.v), unknown1b0(_mm_setzero_ps()), part1d0(model), array220(4),
@@ -306,7 +306,7 @@ Object016caa48::Object016caa48(FadeModel013d4610 *model, FadeOwner013d2490 *owne
  * base's fields, the three arrays, the limits and the blend, the part at
  * +0x200 with the model, the array at +0x230 with room for three, then the
  * pool made and its bit 1 of +0x100 cleared */
-Object016cab48::Object016cab48(FadeModel013d4610 *model, FadeOwner013d2490 *owner, const Name &name,
+Object016cab48::Object016cab48(Object016c23e0 *model, FadeOwner01249ca0 *owner, const Name &name,
                                void *unknown50)
     : Object016d6b08(model, owner, name, unknown50), part200(model), values230(3)
 {

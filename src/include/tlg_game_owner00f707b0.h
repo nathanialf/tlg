@@ -22,7 +22,7 @@
  * then the joint at `index << 6`). The first 16 bytes are not traced. */
 struct Pose00f707b0 { /* derived name */
     u8 unknown0[0x10];
-    Joint0145a690 joints[1]; /* +0x10: as many as the rig has */
+    Entry00c14000 joints[1]; /* +0x10: as many as the rig has */
 };
 
 /* derived names: an element of the owner's array at +0xf8, 0xa8 bytes
@@ -37,11 +37,11 @@ struct Record00f707b0 { /* derived name */
  * the rate's constructor (FUN_010e9860: the 0x1c bytes cleared in one
  * piece, two overlapping 16-byte stores, before the rate is started) */
 struct RateValues00f707b0 { /* derived name */
-    int unknown0;           /* +0x0 */
-    int unknown4;           /* +0x4 */
+    int on;                 /* +0x0: whether the rate is on (FUN_014753f0) */
+    int state;              /* +0x4: 0, 1 or 2 from a rig's mode (FUN_013d5f10) */
     int active;             /* +0x8 */
-    int unknownc;           /* +0xc */
-    int unknown10;          /* +0x10 */
+    int ended;              /* +0xc: whether it went off at this step (FUN_014753f0) */
+    int wasOn;              /* +0x10: `on` at the step before (FUN_014753f0) */
     float period;           /* +0x14 */
     float rate;             /* +0x18 */
 };
@@ -61,7 +61,7 @@ struct Rate00f707b0 { /* derived name */
     void start() /* derived name */
     {
         values.active = 1;
-        values.unknown10 = 0;
+        values.wasOn = 0;
         values.period = 1.0f / 30.0f;
         values.rate = 30.0f;
     }
@@ -111,9 +111,9 @@ class Owner00f707b0 : public Object01343880 /* derived name */
     }
 
     /* the same, or the default rate at +0x148 */
-    const Rate00f707b0 *rateOf(const Name &name) const /* derived name */
+    Rate00f707b0 *rateOf(const Name &name) /* derived name */
     {
-        const Rate00f707b0 *found = findRate(name);
+        Rate00f707b0 *found = findRate(name);
         if (!found)
             found = &defaultRate;
         return found;
@@ -132,7 +132,7 @@ class Owner00f707b0 : public Object01343880 /* derived name */
     /* the joints of the pose of record `index`, or null when there are not
      * that many records (FUN_010ff2a0: `cmp dword [rax+0x100], 6; jb` to
      * a null base, read again for each use) */
-    Joint0145a690 *joints(unsigned index) const /* derived name */
+    Entry00c14000 *joints(unsigned index) const /* derived name */
     {
         return index < records.size() ? records.at(index).pose->joints : 0;
     }
@@ -140,7 +140,7 @@ class Owner00f707b0 : public Object01343880 /* derived name */
     /* joint `index` of the pose of record `pose`, over that null base when
      * there is no such record (the joint's offset added after the lookup's
      * join: `movsxd rax, edx; shl rax, 6` there at 0x10ff2de) */
-    Joint0145a690 *joint(unsigned pose, int index) const /* derived name */
+    Entry00c14000 *joint(unsigned pose, int index) const /* derived name */
     {
         return joints(pose) + index;
     }

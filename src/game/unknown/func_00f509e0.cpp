@@ -80,7 +80,7 @@ void Object016d3908::slot2()
     FadeTarget013d2490 *target = owner->target;
     for (int i = 0; i < target->count; ++i) {
         FadeEntry013d2490 &entry = entries.at(i);
-        entry.unknown50 = model->skeleton.poses[target->unknown28[i]].rotation;
+        entry.unknown50 = model->poses[target->unknown28[i]].transform.rotation;
         makeWPositive(entry.unknown50);
         setLanes(entry.unknown60, VECTOR_W);
     }
@@ -93,7 +93,7 @@ void Object016d3908::slot6()
     if (state != 0 && unknown6c != 0 && FUN_013d0470() != 0) {
         FadeTarget013d2490 *target = owner->target;
         for (int i = 0; i < target->count; ++i)
-            takePose(target->entries[i].unknown70, model, target->unknown28[i]);
+            takePose(target->entries[i].unknown70, *model, target->unknown28[i]);
     }
 }
 
@@ -125,7 +125,7 @@ Object016d3978::Object016d3978(FadeModel013d4610 *model, FadeTarget013d2490 *tar
         this->target->entries[i].length = sqrtf(x * x + y * y + z * z);
     }
     for (int i = 0; i < count; ++i) {
-        const int parent = this->model->skeleton.bone(target->unknown28[i])->parent;
+        const int parent = this->model->bone(target->unknown28[i])->parentIndex;
         if (parent == -1) {
             this->target->entries[i].parent = count;
         } else {
@@ -169,9 +169,9 @@ void FUN_013d1440(Object016d3978 *self) /* derived name */
         FadeTargetEntry013d2490 &entry = target->entries[i];
         FadeModel013d4610 *model = self->model;
         const int index = target->unknown28[i];
-        FUN_013ce2d0(&model->skeleton, &entry.unknown50.unknown0, index, model->skeleton.poses);
-        FUN_013ce660(&model->skeleton, &entry.unknown50.unknown10, index, model->skeleton.poses);
-        takePose(entry.unknown70, self->model, target->unknown28[i]);
+        model->FUN_013ce2d0(&entry.unknown50.unknown0, index, model->poses);
+        model->FUN_013ce660(&entry.unknown50.unknown10, index, model->poses);
+        takePose(entry.unknown70, *self->model, target->unknown28[i]);
     }
 }
 
@@ -230,10 +230,10 @@ void Object016befa8::clearPairs()
  * bone below it, child by child (127 calls) */
 void FUN_013d0160(BoneMarks013d0160 *self, int index, u8 bits) /* derived name */
 {
-    *self->poses[index].flags |= bits;
-    FadeSkeletonData013ce050 *data = self->data;
-    for (s16 child = data->bones[index]->firstChild; child != -1;
-         child = data->bones[child]->nextSibling)
+    *self->poses[index].state |= bits;
+    Model0148a5e0 *model = self->model;
+    for (s16 child = model->joints.at(index)->firstChildIndex; child != -1;
+         child = model->joints.at(child)->nextSiblingIndex)
         FUN_013d0160(self, child, 7);
 }
 
@@ -636,35 +636,35 @@ void FUN_013cee80(Vector4Loop *rotation, const Matrix010c25d0 *matrix) /* derive
 // The pose's own rotation is stored whole into its four floats; the identity copies are the unit's
 // VECTOR_W assigned as the Float4A it is read as (Float4A's own assignment: one aligned move each way,
 // each copy its own load, 0x13ce6c0, 0x13ce6e6, 0x13ce714), the result's copy after the parent is read.
-void FUN_013ce660(FadeSkeleton013ce2d0 *skeleton, Rotation *rotation, int index,
-                  const FadePose013d4610 *poses) /* derived name */
+void Object013cd320::FUN_013ce660(Rotation *rotation, int index,
+                                  const Entry00c14000 *given) /* derived name */
 {
-    FadeWorldPose013ce2d0 &world = skeleton->world.poses[index];
-    if (!(*world.flags & 2)) {
-        rotation->xyzw = world.rotation;
+    Slot013cd320 &slot = world.poses[index];
+    if (!(*slot.state & 2)) {
+        rotation->xyzw = slot.rotation;
         return;
     }
     Float4A local;
-    _mm_store_ps(&local.x, poses[index].rotation.vector());
-    const int parent = skeleton->bone(index)->parent;
+    _mm_store_ps(&local.x, given[index].transform.rotation.vector());
+    const int parent = bone(index)->parentIndex;
     Float4A result;
     result = reinterpret_cast<const Float4A &>(VECTOR_W);
     if (parent >= 0) {
         Rotation parentRotation;
         parentRotation.xyzw = reinterpret_cast<const Float4A &>(VECTOR_W);
-        FUN_013ce660(skeleton, &parentRotation, parent, poses);
+        FUN_013ce660(&parentRotation, parent, given);
         FUN_013439c0(&result, &parentRotation, &local);
     } else {
         Float4A root;
         root = reinterpret_cast<const Float4A &>(VECTOR_W);
-        FUN_013439c0(&root, &skeleton->rotation, &skeleton->data->rotation);
+        FUN_013439c0(&root, &rootFrame.unknown10.xyzw, &model->unknown140);
         makeWPositive(root);
         FUN_013439c0(&result, &root, &local);
     }
     makeWPositive(result);
-    world.rotation = result;
-    *world.flags &= ~2;
-    rotation->xyzw = world.rotation;
+    slot.rotation = result;
+    *slot.state &= ~2;
+    rotation->xyzw = slot.rotation;
 }
 
 /* derived name: the position of a skeleton's pose with its parents' applied,
@@ -687,19 +687,19 @@ void FUN_013ce660(FadeSkeleton013ce2d0 *skeleton, Rotation *rotation, int index,
 // z's integer load and w's, and x and y are float loads (memory operands, 0x13ce40c): only z's first read is
 // integer, which GVN forwards to the z products and widens with w's (the copy's x and y loads would have been
 // forwarded from earlier float reads of x and y, z having none before the copy).
-void FUN_013ce2d0(FadeSkeleton013ce2d0 *skeleton, Float4A *position, int index,
-                  const FadePose013d4610 *poses) /* derived name */
+void Object013cd320::FUN_013ce2d0(Float4A *position, int index,
+                                  const Entry00c14000 *given) /* derived name */
 {
-    FadeWorldPose013ce2d0 &world = skeleton->world.poses[index];
-    if (!(*world.flags & 1)) {
-        *position = world.position;
+    Slot013cd320 &slot = world.poses[index];
+    if (!(*slot.state & 1)) {
+        *position = slot.position;
         return;
     }
-    const Float4A &own = poses[index].position;
+    const Float4A &own = given[index].transform.position;
     const float x = own.x;
     const float y = own.y;
     const float z = own.z;
-    const int parent = skeleton->bone(index)->parent;
+    const int parent = bone(index)->parentIndex;
     Rows0134b9f0 rows;
     float worldX;
     float worldY;
@@ -708,8 +708,8 @@ void FUN_013ce2d0(FadeSkeleton013ce2d0 *skeleton, Float4A *position, int index,
         Rotation parentRotation;
         parentRotation.xyzw = reinterpret_cast<const Float4A &>(VECTOR_W);
         Float4A parentPosition(0.0f, 0.0f, 0.0f, 0.0f);
-        FUN_013ce660(skeleton, &parentRotation, parent, poses);
-        FUN_013ce2d0(skeleton, &parentPosition, parent, poses);
+        FUN_013ce660(&parentRotation, parent, given);
+        FUN_013ce2d0(&parentPosition, parent, given);
         FUN_0134b9f0(&rows, parentRotation.xyzw);
         worldX = rows.rows[0].x * x + rows.rows[1].x * y + rows.rows[2].x * z + parentPosition.x;
         worldY = rows.rows[0].y * x + rows.rows[1].y * y + rows.rows[2].y * z + parentPosition.y;
@@ -717,19 +717,19 @@ void FUN_013ce2d0(FadeSkeleton013ce2d0 *skeleton, Float4A *position, int index,
     } else {
         Float4A root;
         root = reinterpret_cast<const Float4A &>(VECTOR_W);
-        FUN_013439c0(&root, &skeleton->rotation, &skeleton->data->rotation);
+        FUN_013439c0(&root, &rootFrame.unknown10.xyzw, &model->unknown140);
         makeWPositive(root);
-        const float originX = skeleton->position.x + skeleton->data->position.x;
-        const float originY = skeleton->position.y + skeleton->data->position.y;
-        const float originZ = skeleton->position.z + skeleton->data->position.z;
+        const float originX = rootFrame.unknown0.x + model->unknown120.x;
+        const float originY = rootFrame.unknown0.y + model->unknown120.y;
+        const float originZ = rootFrame.unknown0.z + model->unknown120.z;
         FUN_0134b9f0(&rows, root);
         worldX = rows.rows[0].x * x + rows.rows[1].x * y + rows.rows[2].x * z + originX;
         worldY = rows.rows[0].y * x + rows.rows[1].y * y + rows.rows[2].y * z + originY;
         worldZ = rows.rows[0].z * x + rows.rows[1].z * y + rows.rows[2].z * z + originZ;
     }
-    world.position.set(worldX, worldY, worldZ, rows.rows[0].w);
-    *world.flags &= ~1;
-    *position = world.position;
+    slot.position.set(worldX, worldY, worldZ, rows.rows[0].w);
+    *slot.state &= ~1;
+    *position = slot.position;
 }
 
 /* derived name: bit 1 of the update for the target's entry `index`: its world
@@ -744,23 +744,22 @@ inline void Object016d3908::blendRotation(int index, int parent, const FadeEntry
     FadeTarget013d2490 *owned = owner->target;
     FadeTargetEntry013d2490 &own = owned->entries[index];
     if (own.unknown90 == 0) {
-        FadeSkeleton013ce2d0 &skeleton = model->skeleton;
+        Object013cd320 &skeleton = *model;
         const int pose = owned->unknown28[index];
-        FUN_013ce2d0(&skeleton, &own.unknown50.unknown0, pose, skeleton.poses);
-        FUN_013ce660(&skeleton, &own.unknown50.unknown10, pose, skeleton.poses);
+        skeleton.FUN_013ce2d0(&own.unknown50.unknown0, pose, skeleton.poses);
+        skeleton.FUN_013ce660(&own.unknown50.unknown10, pose, skeleton.poses);
         own.unknown90 = 1;
     }
     const Float4Data &rotation = entry.unknown0.unknown10.xyzw; /* derived name */
     r = slerp(own.unknown50.unknown10.xyzw, rotation, w);
     Rotation parentRotation;
     parentRotation.xyzw = reinterpret_cast<const Float4A &>(VECTOR_W);
-    FUN_013ce660(&model->skeleton, &parentRotation, owned->unknown28[parent],
-                 model->skeleton.poses);
+    model->FUN_013ce660(&parentRotation, owned->unknown28[parent], model->poses);
     Float4A local;
     const Float4A inverse(-parentRotation.xyzw.x, -parentRotation.xyzw.y, -parentRotation.xyzw.z,
                           parentRotation.xyzw.w);
     FUN_013439c0(&local, &inverse, &r);
-    model->skeleton.setRotation(owned->unknown28[index], local, true);
+    model->setRotation(owned->unknown28[index], local, true);
 }
 
 /* derived names: the fade's large update (this unit's copy; fourteen more in
@@ -824,15 +823,15 @@ int Object016d3908::FUN_013d0470()
                 if (entry.unknown40 & 4) {
                     const Float4A r = slerp(owner->target->entries[i].unknown70.unknown10.xyzw,
                                             entry.unknown20.unknown10.xyzw, w);
-                    model->skeleton.setRotation(target->unknown28[i], r, true);
+                    model->setRotation(target->unknown28[i], r, true);
                     entry.unknown40 |= 0x10;
                 }
                 if (entry.unknown40 & 8) {
                     const Float4A &from = owner->target->entries[i].unknown70.unknown0;
                     const Float4A to(entry.unknown20.unknown0);
                     const int index = target->unknown28[i];
-                    FadeSkeleton013ce2d0 &skeleton = model->skeleton;
-                    Float4A &position = skeleton.poses[index].position;
+                    Object013cd320 &skeleton = *model;
+                    Float4A &position = skeleton.poses[index].transform.position;
                     Float4A p;
                     for (int k = 0; k < 3; ++k)
                         p[k] = from[k] + (to[k] - from[k]) * w;
@@ -850,10 +849,10 @@ int Object016d3908::FUN_013d0470()
                     FadeTarget013d2490 *owned = owner->target;
                     FadeTargetEntry013d2490 &own = owned->entries[i];
                     if (own.unknown90 == 0) {
-                        FadeSkeleton013ce2d0 &skeleton = model->skeleton;
+                        Object013cd320 &skeleton = *model;
                         const int index = owned->unknown28[i];
-                        FUN_013ce2d0(&skeleton, &own.unknown50.unknown0, index, skeleton.poses);
-                        FUN_013ce660(&skeleton, &own.unknown50.unknown10, index, skeleton.poses);
+                        skeleton.FUN_013ce2d0(&own.unknown50.unknown0, index, skeleton.poses);
+                        skeleton.FUN_013ce660(&own.unknown50.unknown10, index, skeleton.poses);
                         own.unknown90 = 1;
                     }
                     const Float4A from(own.unknown50.unknown0);
@@ -863,10 +862,10 @@ int Object016d3908::FUN_013d0470()
                     FadeTarget013d2490 *again = owner->target;
                     FadeTargetEntry013d2490 &above = again->entries[parent];
                     if (above.unknown90 == 0) {
-                        FadeSkeleton013ce2d0 &skeleton = model->skeleton;
+                        Object013cd320 &skeleton = *model;
                         const int index = again->unknown28[parent];
-                        FUN_013ce2d0(&skeleton, &above.unknown50.unknown0, index, skeleton.poses);
-                        FUN_013ce660(&skeleton, &above.unknown50.unknown10, index, skeleton.poses);
+                        skeleton.FUN_013ce2d0(&above.unknown50.unknown0, index, skeleton.poses);
+                        skeleton.FUN_013ce660(&above.unknown50.unknown10, index, skeleton.poses);
                         above.unknown90 = 1;
                     }
                     Frame016c1128 frame(above.unknown50);
@@ -878,8 +877,8 @@ int Object016d3908::FUN_013d0470()
                     Float4A inParent; /* derived name: the point in the parent's space */
                     inParent = point;
                     const int index = target->unknown28[i];
-                    FadeSkeleton013ce2d0 &skeleton = model->skeleton;
-                    Float4A &position = skeleton.poses[index].position;
+                    Object013cd320 &skeleton = *model;
+                    Float4A &position = skeleton.poses[index].transform.position;
                     position = inParent;
                     position.w = 1.0f;
                     FUN_013d0160(&skeleton.world, index, 1);

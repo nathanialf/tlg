@@ -20,9 +20,9 @@ void FUN_014693f0(Track014693f0 *self) /* derived name */
 {
     FUN_013e84b0(self);
     for (int i = 0; i < 4; ++i) {
-        FadeSkeleton013ce2d0 &skeleton = self->model->skeleton;
+        Object013cd320 &skeleton = *self->model;
         const int joint = self->joints[i];
-        FUN_013ce2d0(&skeleton, &self->poses[i].position, joint, skeleton.poses);
-        FUN_013ce660(&skeleton, &self->poses[i].rotation, joint, skeleton.poses);
+        skeleton.FUN_013ce2d0(&self->poses[i].position, joint, skeleton.poses);
+        skeleton.FUN_013ce660(&self->poses[i].rotation, joint, skeleton.poses);
     }
 }

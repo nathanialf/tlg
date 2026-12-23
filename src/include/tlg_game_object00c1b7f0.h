@@ -6,9 +6,13 @@
 #define TLG_GAME_OBJECT00C1B7F0_H
 
 #include "tlg_types.h"
+#include "tlg_libc.h"
+#include "tlg_math.h"
 #include "tlg_game_array.h"
 #include "tlg_game_array01343a80.h"
 #include "tlg_game_block.h"
+#include "tlg_game_frame.h"
+#include "tlg_game_joints0148a5e0.h"
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object016b9108.h"
@@ -73,24 +77,47 @@ struct Element013cd320 {      /* derived name */
  * at +0x138 with the same index) */
 struct Slot013cd320 { /* derived name */
 
-    Slot013cd320() : unknown0(_mm_setzero_ps()), unknown10(VECTOR_W.v), unknown20(_mm_setzero_ps())
+    Slot013cd320()
     {
+        _mm_store_ps(&position.x, _mm_setzero_ps());
+        _mm_store_ps(&rotation.x, VECTOR_W.v);
+        _mm_store_ps(&unknown20.x, _mm_setzero_ps());
     }
 
-    Vec4 unknown0;  /* +0x0 */
-    Vec4 unknown10; /* +0x10 */
-    Vec4 unknown20; /* +0x20 */
-    u8 *state;      /* +0x30 */
+    /* the pose with its parents' applied, kept until the pose changes */
+    Float4A position;  /* +0x0 */
+    Float4A rotation;  /* +0x10 */
+    Float4A unknown20; /* +0x20 */
+    /* +0x30: bit 0 says the position is to be made again, bit 1 the rotation
+     * (FUN_013ce2d0 and FUN_013ce660 test, make and clear them: `test byte
+     * [rcx], 1` at 0x13ce313, `and byte [rax], 0xfe` at 0x13ce61f; 2 and
+     * 0xfd at 0x13ce685 and 0x13ce863) */
+    u8 *state;
 };
+
+/* derived names: a model's poses with their parents' applied (the callers
+ * of FUN_013d0160 pass the one at +0x120 of Object013cd320): the model, the
+ * count and the slots, made together; the pointers null until then */
+struct BoneMarks013d0160 { /* derived name */
+
+    BoneMarks013d0160() : model(0), poses(0) {}
+
+    Model0148a5e0 *model; /* +0x0 */
+    int count;            /* +0x8 */
+    u8 unknownc[0x4];
+    Slot013cd320 *poses; /* +0x10: made with new[] */
+};
+
+/* derived name: the pose `index` and every pose below it marked with `bits`
+ * (func_00f509e0.cpp) */
+void FUN_013d0160(BoneMarks013d0160 *self, int index, u8 bits);
 
 class Owner00f707b0;
 struct Body0059d4e0;   /* tlg_game_mover0059d4e0.h */
 struct Limits0059d4e0; /* tlg_game_mover0059d4e0.h */
 struct Second0059d4e0; /* tlg_game_mover0059d4e0.h */
-struct Model0148a5e0;  /* tlg_game_joints0148a5e0.h */
 struct Rig00ca30a0;    /* tlg_game_rig00ca30a0.h */
 struct Target0059d4e0; /* tlg_game_mover0059d4e0.h */
-struct Float4A;        /* tlg_math.h */
 
 /* derived names: the first records of a target, null for none, set from a
  * reference held for the reads (FUN_013cd810: the pair's address formed
@@ -115,22 +142,22 @@ struct Object01343880;
  * FUN_013cd5c0 on the object, deletes the arrays at +0x130 and +0x138 and
  * clears the two pointers; then the members go: the array at +0x108, the
  * blocks of the four arrays at +0xa8, +0x90, +0x78 and +0x60 (0x18 bytes
- * each; their elements are not traced) and the Name at +0x30. The rest is
- * not traced. */
-class Object013cd320 /* derived name */
+ * each; their elements are not traced) and the Name at +0x30. It begins
+ * with the node's model (FUN_013cd810) and the lookups over it (FUN_013cde10
+ * is given its address, `lea rdi, [r13+0x40]` at 0xf301eb; FUN_013e8390 looks
+ * a joint up through it). The fading states read their model's poses through
+ * it: a pointer to a model is converted to it with a null check at 0xf6aafe,
+ * 0xfa5dcc, 0x1025422 and 0x1275c22, as to a base class. */
+class Object013cd320 : public Skeleton0148a5e0 /* derived name */
 {
   public:
     /* inlined in the constructors of the classes over it, in the unit of
-     * each: the Name at +0x30 empty, the vector at +0x40 zero, the one at
-     * +0x50 the w axis (the including unit's own copy of VECTOR_W:
+     * each: the Name at +0x30 empty, the frame at +0x40 zero and the
+     * w axis (the including unit's own copy of VECTOR_W:
      * FUN_012a7b10's `vmovaps xmm0, [0x5ad8dc0]`, func_012a9c00.cpp's), the
      * five arrays empty (each with the calling thread's heap and its lock
      * free), the pointers null */
-    Object013cd320()
-        : unknown40(_mm_setzero_ps()), unknown50(VECTOR_W.v), unknown120(0), array130(0),
-          array138(0)
-    {
-    }
+    Object013cd320() : array138(0) {}
 
     ~Object013cd320();
 
@@ -146,13 +173,13 @@ class Object013cd320 /* derived name */
      * for that count (0x10ea383: `mov rdx, r15`, the count not read again) */
     void makeSlots() /* derived name */
     {
-        unknown120 = model0;
-        count128 = count10;
+        world.model = model;
+        world.count = count10;
         const int count = count10;
-        array130 = new Slot013cd320[count];
+        world.poses = new Slot013cd320[count];
         array138 = new u8[count];
         for (int i = 0; i < count; ++i)
-            array130[i].state = &array138[i];
+            world.poses[i].state = &array138[i];
         memset(array138, 7, count);
     }
 
@@ -160,7 +187,41 @@ class Object013cd320 /* derived name */
      * (FUN_01174f80 at 0x1174fc5 to 0x1174fd0, its copy FUN_00fe1740) */
     Float4A &entryRotation(int index) /* derived name */
     {
-        return entries100[index].transform.rotation;
+        return poses[index].transform.rotation;
+    }
+
+    const Joint0148a5e0 *bone(int index) const /* derived name */
+    {
+        return model->joints.at(index);
+    }
+
+    /* the position and rotation of a pose of `poses` with its parents'
+     * applied, each made again when its slot says so (func_00f509e0.cpp) */
+    void FUN_013ce2d0(Float4A *position, int index, const Entry00c14000 *poses);  /* derived name */
+    void FUN_013ce660(Rotation *rotation, int index, const Entry00c14000 *poses); /* derived name */
+
+    /* derived name: the pose's rotation set to `rotation` made unit (the
+     * identity when it is too short to), then the pose and those below it
+     * marked when asked (FUN_013d0470, FUN_00fdf160: `test r8d, r8d` before
+     * the call at 0xfe0632) */
+    void setRotation(int index, const Float4A &rotation, bool mark)
+    {
+        const float length2 = dotLanes(rotation, rotation);
+        Float4A &out = poses[index].transform.rotation;
+        Float4A q;
+        if (length2 > VECTOR_EPSILON_SQ_VALUE) {
+            const float scale = 1.0f / sqrtf(length2);
+            q.set(rotation[0] * scale, rotation[1] * scale, rotation[2] * scale,
+                  rotation[3] * scale);
+        } else {
+            q = Float4A(VECTOR_W);
+        }
+        out.x = q.x;
+        out.y = q.y;
+        out.z = q.z;
+        out.w = q.w;
+        if (mark)
+            FUN_013d0160(&world, index, 2);
     }
 
     /* every slot's byte set to 7 (0x10ea03a) */
@@ -170,8 +231,6 @@ class Object013cd320 /* derived name */
     }
 
   public:
-    Model0148a5e0 *
-        model0; /* +0x0: the node's model (FUN_013cd810); copied to +0x120 when the slots are made */
     Rig00ca30a0 *rig8; /* +0x8: the node's rig (FUN_013cd810) */
     int count10;       /* +0x10: the count of slots, from the transform at the context's top */
     u8 unknown14[0x4];
@@ -179,11 +238,13 @@ class Object013cd320 /* derived name */
     Body0059d4e0 *body20;       /* +0x20: the context's body */
     Owner00f707b0 *owner28;     /* +0x28: its rates read by FUN_010e9860 */
 
-  private:
-    Name name30; /* +0x30 */
+    Name name30; /* +0x30: the name of its rate in the owner (FUN_013d5f10) */
     u8 unknown34[0xc];
-    Vec4 unknown40; /* +0x40: zero from the constructor; not traced */
-    Vec4 unknown50; /* +0x50: VECTOR_W from the constructor; not traced */
+    /* +0x40: the frame a root's pose is under, over its model's position and
+     * rotation (FUN_013ce2d0, FUN_013ce660) */
+    Frame016c1128 rootFrame;
+
+  private:
     /* +0x60, +0x78, +0x90, +0xa8: four arrays, each with its lock; their
      * blocks released by the destructor, their elements not traced */
     Array01343a80<u8> array60;
@@ -202,15 +263,13 @@ class Object013cd320 /* derived name */
     Records013cd810 recordse0; /* +0xe0: the first records of the body's target */
     Body0059d4e0 *bodyf0;      /* +0xf0: the context's body again */
     void *unknownf8;           /* +0xf8: the context's +0x18 */
-    Entry00c14000 *entries100; /* +0x100: the entries of the block at the context's top */
+    Entry00c14000 *poses;      /* +0x100: the entries of the block at the context's top */
     Array01343a80<Element013cd320> array108; /* +0x108 */
 
+    BoneMarks013d0160 world; /* +0x120: the poses with their parents' applied */
+
   private:
-    void *unknown120; /* +0x120: null from the constructor; +0x0 when the slots are made */
-    int count128;     /* +0x128: the count of the slots */
-    u8 unknown12c[0x4];
-    Slot013cd320 *array130; /* +0x130: made with new[] */
-    u8 *array138;           /* +0x138: made with new[] */
+    u8 *array138; /* +0x138: made with new[] */
     u8 unknown140[0x14];
 };
 

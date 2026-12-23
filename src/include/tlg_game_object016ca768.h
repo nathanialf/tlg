@@ -63,7 +63,7 @@ struct FadeBlend016ca568 { /* derived name */
 class Object016bff20 /* derived name */
 {
   public:
-    Object016bff20(FadeModel013d4610 *model)
+    Object016bff20(Object016bfea0 *model)
         : model(model), unknown10(lanes(VECTOR_W)), unknown20(lanes(VECTOR_W))
     {
         unknown30 = 0.0f;
@@ -79,14 +79,14 @@ class Object016bff20 /* derived name */
 
     virtual void slot3() {} /* derived name */
 
-    FadeModel013d4610 *model; /* +0x8 */
-    Float4 unknown10;         /* +0x10: VECTOR_W's lanes (cookbook 18022) */
-    Float4 unknown20;         /* +0x20: VECTOR_W's lanes */
-    float unknown30;          /* +0x30 */
-    float unknown34;          /* +0x34 */
-    float unknown38;          /* +0x38 */
-    float unknown3c;          /* +0x3c */
-    float unknown40;          /* +0x40 */
+    Object016bfea0 *model; /* +0x8 */
+    Float4 unknown10;      /* +0x10: VECTOR_W's lanes (cookbook 18022) */
+    Float4 unknown20;      /* +0x20: VECTOR_W's lanes */
+    float unknown30;       /* +0x30 */
+    float unknown34;       /* +0x34 */
+    float unknown38;       /* +0x38 */
+    float unknown3c;       /* +0x3c */
+    float unknown40;       /* +0x40 */
     u8 unknown44
         [0xc]; /* +0x44: not stored by the constructor; the holder's next member is at +0x50 */
 };
@@ -97,7 +97,7 @@ class Object016bff20 /* derived name */
 class Object016c2460 /* derived name */
 {
   public:
-    Object016c2460(FadeModel013d4610 *model)
+    Object016c2460(Object016c23e0 *model)
         : model(model), unknown10(lanes(VECTOR_W)), unknown20(lanes(VECTOR_W))
     {
         unknown30 = 0.0f;
@@ -113,14 +113,14 @@ class Object016c2460 /* derived name */
 
     virtual void slot3() {} /* derived name */
 
-    FadeModel013d4610 *model; /* +0x8 */
-    Float4 unknown10;         /* +0x10: VECTOR_W's lanes (cookbook 18022) */
-    Float4 unknown20;         /* +0x20: VECTOR_W's lanes */
-    float unknown30;          /* +0x30 */
-    float unknown34;          /* +0x34 */
-    float unknown38;          /* +0x38 */
-    float unknown3c;          /* +0x3c */
-    float unknown40;          /* +0x40 */
+    Object016c23e0 *model; /* +0x8 */
+    Float4 unknown10;      /* +0x10: VECTOR_W's lanes (cookbook 18022) */
+    Float4 unknown20;      /* +0x20: VECTOR_W's lanes */
+    float unknown30;       /* +0x30 */
+    float unknown34;       /* +0x34 */
+    float unknown38;       /* +0x38 */
+    float unknown3c;       /* +0x3c */
+    float unknown40;       /* +0x40 */
     u8 unknown44
         [0xc]; /* +0x44: not stored by the constructor; the holder's next member is at +0x50 */
 };
@@ -133,7 +133,7 @@ class Object016c2460 /* derived name */
 class Object016c0040 /* derived name */
 {
   public:
-    Object016c0040(FadeModel013d4610 *model) : model(model)
+    Object016c0040(Object016bfea0 *model) : model(model)
     {
         for (int i = 0; i < 4; ++i)
             unknown10[i] = -1;
@@ -146,9 +146,9 @@ class Object016c0040 /* derived name */
 
     virtual void slot3() {} /* derived name */
 
-    FadeModel013d4610 *model; /* +0x8 */
-    int unknown10[4];         /* +0x10 */
-    int unknown20;            /* +0x20 */
+    Object016bfea0 *model; /* +0x8 */
+    int unknown10[4];      /* +0x10 */
+    int unknown20;         /* +0x20 */
 };
 
 /* derived names: the same member at +0x200 of Object016cab48, its vtable
@@ -157,7 +157,7 @@ class Object016c0040 /* derived name */
 class Object016c24f0 /* derived name */
 {
   public:
-    Object016c24f0(FadeModel013d4610 *model) : model(model)
+    Object016c24f0(Object016c23e0 *model) : model(model)
     {
         for (int i = 0; i < 4; ++i)
             unknown10[i] = -1;
@@ -170,9 +170,9 @@ class Object016c24f0 /* derived name */
 
     virtual void slot3() {} /* derived name */
 
-    FadeModel013d4610 *model; /* +0x8 */
-    int unknown10[4];         /* +0x10 */
-    int unknown20;            /* +0x20 */
+    Object016c23e0 *model; /* +0x8 */
+    int unknown10[4];      /* +0x10 */
+    int unknown20;         /* +0x20 */
 };
 
 /* derived names: the limits at +0xf0 of Object016ca768, as its constructor
@@ -212,7 +212,7 @@ class Object016ca768 : public Object016d3ef8 /* derived name */
   public:
     /* FUN_013e34f0 (func_00fba4b0.cpp, the unit whose VECTOR_W it reads):
      * the arguments are the base's */
-    Object016ca768(FadeModel013d4610 *model, FadeOwner013d2490 *owner, const Name &name,
+    Object016ca768(Object016bfea0 *model, FadeOwner00fba4b0 *owner, const Name &name,
                    void *unknown50);
     virtual ~Object016ca768();
 
@@ -240,7 +240,7 @@ class Object016cab48 : public Object016d6b08 /* derived name */
   public:
     /* FUN_0147e1f0 (func_01249ca0.cpp, the unit whose VECTOR_W it reads):
      * FUN_013e34f0's bytes but for the addresses */
-    Object016cab48(FadeModel013d4610 *model, FadeOwner013d2490 *owner, const Name &name,
+    Object016cab48(Object016c23e0 *model, FadeOwner01249ca0 *owner, const Name &name,
                    void *unknown50);
     virtual ~Object016cab48();
 
@@ -320,7 +320,7 @@ class Object016ca568 : public Object016d3ef8 /* derived name */
   public:
     /* FUN_013e30b0 (func_00fba4b0.cpp, the unit whose VECTOR_W it reads):
      * the arguments are the base's */
-    Object016ca568(FadeModel013d4610 *model, FadeOwner013d2490 *owner, const Name &name,
+    Object016ca568(Object016bfea0 *model, FadeOwner00fba4b0 *owner, const Name &name,
                    void *unknown50);
     virtual ~Object016ca568();
     /* derived name: FUN_013e1e70 (leaf_013e1e70.cpp): the base's slot 2, then the
@@ -357,7 +357,7 @@ class Object016caa48 : public Object016d6b08 /* derived name */
   public:
     /* FUN_0147ddb0 (func_01249ca0.cpp, the unit whose VECTOR_W it reads):
      * FUN_013e30b0's bytes but for the addresses */
-    Object016caa48(FadeModel013d4610 *model, FadeOwner013d2490 *owner, const Name &name,
+    Object016caa48(Object016c23e0 *model, FadeOwner01249ca0 *owner, const Name &name,
                    void *unknown50);
     virtual ~Object016caa48();
     /* derived name: FUN_0147d790 (leaf_0147d790.cpp): the base's slot 2, then the

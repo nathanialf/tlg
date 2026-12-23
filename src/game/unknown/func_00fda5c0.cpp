@@ -56,7 +56,7 @@ Object016d4d28::Object016d4d28(unsigned count) : model(0), count(count)
 void FUN_013e58c0(Poser013e58c0 *self) /* derived name */
 {
     for (int i = 0; i < 6; ++i) {
-        takePose(self->bones[i].frames->current, self->model, self->indices[i]);
+        takePose(self->bones[i].frames->current, *self->model, self->indices[i]);
         self->bones[i].frames->keep();
     }
 }
@@ -65,7 +65,7 @@ void FUN_013e58c0(Poser013e58c0 *self) /* derived name */
 void FUN_013e59f0(Poser013e58c0 *self) /* derived name */
 {
     for (int i = 0; i < 4; ++i) {
-        takePose(self->bones[i].frames->current, self->model, self->indices[i]);
+        takePose(self->bones[i].frames->current, *self->model, self->indices[i]);
         self->bones[i].frames->keep();
     }
 }
@@ -74,7 +74,7 @@ void FUN_013e59f0(Poser013e58c0 *self) /* derived name */
 void FUN_013e5b20(Poser013e58c0 *self) /* derived name */
 {
     for (int i = 0; i < 4; ++i) {
-        takePose(self->bones[i].frames->current, self->model, self->indices[i]);
+        takePose(self->bones[i].frames->current, *self->model, self->indices[i]);
         self->bones[i].frames->keep();
     }
 }
@@ -91,8 +91,8 @@ void FUN_013e5c50(Poser013e58c0 *self) /* derived name */
     Frame016c1128 &frame = self->bones[0].frames->current;
     const FadeModel013d4610 *model = self->model;
     const int index = self->indices[0];
-    frame.unknown0 = model->skeleton.poses[index].position;
-    frame.unknown10.xyzw = model->skeleton.poses[index].rotation;
+    frame.unknown0 = model->poses[index].transform.position;
+    frame.unknown10.xyzw = model->poses[index].transform.rotation;
     makeWPositiveRecord(frame.unknown10.xyzw);
     self->bones[0].frames->keep();
 }

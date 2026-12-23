@@ -8,20 +8,12 @@
 #include "tlg_game_fadeparam013f9ca0.h"
 #include "tlg_game_frames013fb310.h"
 
-/* derived names: the pose of one layer of the model, its joints' poses from
- * +0x10 (as many as the skeleton has) */
-struct LayerPose013fd770 { /* derived name */
-    u8 unknown0[0x10];
-    FadePose013d4610 poses[1]; /* +0x10 */
-};
-
 /* derived name: the poses of the model's layer `layer`, none past the last
  * (`mov edi, 0; cmp dword [rbx+0x100], 5; jb` at 0x13fd860) */
-inline const FadePose013d4610 *layerPoses(const FadeModel013d4610 *model,
-                                          unsigned layer) /* derived name */
+inline const Entry00c14000 *layerPoses(const FadeModel013d4610 *model,
+                                       unsigned layer) /* derived name */
 {
-    const ParamElementSet013f9ca0 *set = model->skeleton.layers;
-    return layer < set->layerCount ? set->layers[layer].pose->poses : 0;
+    return model->owner28->joints(layer);
 }
 
 /* derived name: takePose from a layer's pose, the layer found again for the
@@ -29,8 +21,8 @@ inline const FadePose013d4610 *layerPoses(const FadeModel013d4610 *model,
 inline void takeLayerPose(Frame016c1128 &frame, const FadeModel013d4610 *model, unsigned layer,
                           int index) /* derived name */
 {
-    frame.unknown0 = layerPoses(model, layer)[index].position;
-    frame.unknown10.xyzw = layerPoses(model, layer)[index].rotation;
+    frame.unknown0 = layerPoses(model, layer)[index].transform.position;
+    frame.unknown10.xyzw = layerPoses(model, layer)[index].transform.rotation;
     makeWPositive(frame.unknown10.xyzw);
 }
 

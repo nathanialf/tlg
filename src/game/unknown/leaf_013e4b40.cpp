@@ -8,7 +8,7 @@ Object016d4b78::~Object016d4b78() {}
 void Object016d4b78::FUN_013dc9a0()
 {
     words18.resize(184);
-    unknown30.reset();
+    pairs.reset();
 }
 
 /* the complete destructor of the part at +0x2d0 of Object016c23e0

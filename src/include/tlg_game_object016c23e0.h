@@ -11,10 +11,14 @@
 #include "tlg_game_object013dd7d0.h"
 #include "tlg_game_object016cb260.h"
 #include "tlg_game_object016d4b78.h"
+#include "tlg_game_fade013d2490.h"
+#include "tlg_game_record013dfcb0.h"
+#include "tlg_game_step00fb5c50.h"
 #include "tlg_math.h"
 
 class Object016c2418;   /* src/game/unknown/leaf_01232670.cpp */
 struct Context016b4560; /* tlg_game_base016b4560.h */
+class Object016c23e0;   /* below */
 
 /* the four names of Object016d7498, from literals (`literal` false) */
 extern const char D_15c9995[18];
@@ -36,18 +40,18 @@ class Object016d7498 /* derived name */
   public:
     Object016d7498()
         : unknown28(4), weight270(0.0f), state274(0), value278(-1), unknown27c(1), unknown290(-1),
-          unknown298(-1), unknown2a0(4), unknown8d8(0), name8e0(D_15c9995, false),
+          unknown298(-1), unknown2a0(4), holder8d8(0), name8e0(D_15c9995, false),
           name8e4(D_15c99a7, false), name8e8(D_15c99b9, false), name8ec(D_15c99cc, false)
     {
     }
 
     virtual ~Object016d7498();
 
-    Array01343a80<u32> values8; /* +0x8: the element type is not traced */
+    Array01343a80<StepRecord00fb5c50> records; /* +0x8: one for each side */
     u8 unknown20[0x8];
     int unknown28; /* +0x28: 4 from the constructor; not traced */
     u8 unknown2c[0x4];
-    Object016d4b78 unknown30; /* +0x30 */
+    Object016d4b78 words; /* +0x30: a word for each value of the target, and their pairs */
     /* +0x270..+0x27c: a blend, read by FUN_01228180 (and by its copy
      * FUN_00f96d50 at +0x560 of its class): a weight raised toward 1.0f,
      * a state (1, 2 or 3), the value it follows and a flag cleared there */
@@ -55,7 +59,10 @@ class Object016d7498 /* derived name */
     int state274;    /* +0x274: zero from the constructor (derived name) */
     int value278;    /* +0x278: -1 from the constructor (derived name) */
     int unknown27c;  /* +0x27c: 1 from the constructor; not traced */
-    u8 unknown280[0x10];
+    /* +0x280, +0x288: the model that holds the context and its target (0x12318cb,
+     * 0x12318d2) */
+    Object016c23e0 *model;
+    FadeTarget013d2490 *target;
     s64 unknown290; /* +0x290: -1 from the constructor; not traced */
     s64 unknown298; /* +0x298: -1 from the constructor; not traced */
     int unknown2a0; /* +0x2a0: 4 from the constructor; not traced */
@@ -64,11 +71,18 @@ class Object016d7498 /* derived name */
     Object013dd7d0 unknown880;          /* +0x880 */
     Object013dd7d0 unknown8a8;          /* +0x8a8 */
     PoolRef01343090<Pool0147a620> pool; /* +0x8d0 */
-    void *unknown8d8;                   /* +0x8d8: null from the constructor; not traced */
+    StepHolder00fb5c50 *holder8d8;      /* +0x8d8: null from the constructor */
     Name name8e0;                       /* +0x8e0 */
     Name name8e4;                       /* +0x8e4 */
     Name name8e8;                       /* +0x8e8 */
     Name name8ec;                       /* +0x8ec */
+};
+
+/* derived names: the queue of records "AddFixFootQueue" names, at most 33
+ * (FUN_01246b00) */
+struct FixFootQueue01246b00 { /* derived name */
+    u8 unknown0[0x1598];
+    Array05943280<Record013dfcb0 *> records; /* +0x1598 */
 };
 
 /* derived names: the class whose vtable is at 0x16c23e0
@@ -123,12 +137,19 @@ class Object016c23e0 : public Object00c1b7f0, public Object013cd320 /* derived n
   private:
     void *unknown268; /* +0x268: null from the constructor; not traced */
     void *unknown270; /* +0x270: null from the constructor; not traced */
-    u8 unknown278[0x10];
+    u8 unknown278[0x8];
+
+  public:
+    FixFootQueue01246b00 *queue; /* +0x280 */
+
+  private:
     Array01343a80<Element0101ece0> array288; /* +0x288: an array of named elements */
     u8 unknown2a0[0x10];
     Array01343a80<int> array2b0; /* +0x2b0: the element is not traced */
     Released0101ece0
         *object2c8; /* +0x2c8: released through its slot 3 while the object is active */
+
+  public:
     Object016d7498
         part2d0; /* +0x2d0: a member destroyed by FUN_0147a620; its pool is given up while the object is active */
 };

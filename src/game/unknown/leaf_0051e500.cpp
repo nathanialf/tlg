@@ -7,10 +7,10 @@
  * while the position projects past its end, the projection onto the
  * segment where it falls within it; 0 for no point or none after it, and
  * the walk ends where the position projects before a segment's start */
-// NONMATCHING: 94 of 101 aligned, 441 bytes for 444: every load, the kept test (0x51e67e), the lanes carried from
-// point to point, the projection's sum and the spill are the base's. Left, one register: the distance lives in xmm0
-// here and in xmm13 in the base (its zero before the arguments' stores, 0x51e50f; copied to xmm0 at 0x51e6ac), and
-// with it which of xmm0 to xmm3 the constants and the projection take.
+// NONMATCHING: 94 of 101 aligned, 441 bytes for 444: every load, test, constant and the spill are the base's. Left, one
+// weight: the ones (0x51e54e) weigh 1.94e-3 for the allocator and y 1.99e-3; in the base the ones are the heavier, and
+// the distance then lives in xmm13 (copied to xmm0 at 0x51e6ac). With one of the loop's four exits weighted to nothing
+// by hand in the IR the code is the base's whole, 103 of 103; no source form for it is known yet.
 float FUN_0051e500(const PathPoint0051b980 *point, float x, float y, float z)
 {
     float distance = 0.0f;

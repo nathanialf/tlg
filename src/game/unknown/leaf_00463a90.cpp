@@ -2,6 +2,7 @@
 #include <algorithm>
 
 #include "tlg_game_component0043c0c0.h"
+#include "tlg_game_direction.h"
 #include "tlg_game_links002e1b30.h"
 #include "tlg_game_object016aa1b0.h"
 #include "tlg_game_object016b2d48.h"
@@ -52,25 +53,17 @@ static inline int targetKind(const SoldierTargetInfo *info) /* derived name */
 /* 1 for a condor within 40 over the ground and from 4 below the soldier to 6 above, else -1 */
 static inline int rangeState(float distance, float height) /* derived name */
 {
-    int state = 1;
-    if (distance > 40.0f)
-        state = -1;
-    if (height < -4.0f)
-        state = -1;
-    if (height > 6.0f)
-        state = -1;
-    return state;
+    return distance <= 40.0f && height >= -4.0f && height <= 6.0f ? 1 : -1;
 }
 
 /* the soldier's part at +0x388 brought up to date, a frame long: while the manager's target at
  * +0x48 is the condor, the condor's nearest point and its distance, whether the soldier may come
  * at it, the two limits it keeps between, and the state at +0x48 with its time; once it is not, the
  * part is made as new. One caller, FUN_004477a0 (0x447ecd). */
-// NONMATCHING: 0.97 aligned, every register from 0x463f88 on. Left, in the base's order: 0x463da3 (the
-// order of two constants), 0x463e24 (the test before the two reloads), 0x463e37 (the point's z and
-// w one 8-byte load here, two of 4 in the base), 0x464181 (`own` tested before `along`), 0x4642b5
-// (`engaged` tested alone), 0x4642e6 (the longer arm laid last), 0x464687 (`other` compared last),
-// the constants 0 and 1 of nextCondorState() at 0x464939 (made again here, kept in the base).
+// NONMATCHING: 0.99 aligned, 885 instructions against 884. Left, in the base's order: 0x463e37 (the
+// point's z and w one 8-byte load here, two of 4 in the base), 0x4642b5 (`engaged` tested by a
+// branch of its own), 0x464a2d (`1 - distant`: an xor by 1 in the base, a subtraction here since
+// subxor-01).
 void FUN_00463a90(Part016a9a38_388 *part, Component0043c0c0 *soldier,
                   float elapsed) /* derived name */
 {
@@ -86,9 +79,9 @@ void FUN_00463a90(Part016a9a38_388 *part, Component0043c0c0 *soldier,
     part->unknown41 = true;
     part->unknown42 = info->shown();
 
-    const float height = condor->position.y - soldier->pos.y;
-    const bool away =
-        distanceXZ(soldier->pos, condor->position) > 50.0f || height > 10.0f || height < -5.0f;
+    const Float4A toCondor = condor->position - soldier->pos;
+    const bool away = distanceXZ(soldier->pos, condor->position) > 50.0f || toCondor.y > 10.0f ||
+                      toCondor.y < -5.0f;
     SoldierTargetCondor::Nearest004b3310 nearest;
     condor->FUN_004b3310(soldier->pos.x, soldier->pos.z, &nearest);
     part->unknown0 = nearest.point;
@@ -96,7 +89,7 @@ void FUN_00463a90(Part016a9a38_388 *part, Component0043c0c0 *soldier,
     part->unknown18 = distanceXZ(soldier->pos, part->unknown0);
     part->unknown38 = nearest.along;
 
-    int state = info->shown() ? rangeState(part->unknown18, height) : -1;
+    int state = info->shown() ? rangeState(part->unknown18, toCondor.y) : -1;
 
     const Game057c9390 *world = D_57c9390;
     if (part->unknown30 + 8.0f < world->world38->soldiers900->time44)
@@ -124,8 +117,6 @@ void FUN_00463a90(Part016a9a38_388 *part, Component0043c0c0 *soldier,
     const Object016b2d48 *interest = static_cast<const Object016b2d48 *>(condor->held648.get());
     const bool noticed = interest && (interest->recognitionFlags & 0x1000);
 
-    const float along = nearest.along;
-
     const bool inside =
         world->world38->soldiers900->time134 >= world->world38->soldiers900->time44 &&
         info->shown() && part->unknown18 <= (part->unknown43 ? 21.0f : 16.0f);
@@ -146,6 +137,7 @@ void FUN_00463a90(Part016a9a38_388 *part, Component0043c0c0 *soldier,
         if (!(soldier->unknown368 == 10 || noticed) && soldier->unknown348->unknownd0 == 0 &&
             !soldier->targetInfo->unknown80 && !soldier->targetInfo->unknown78) {
             const bool own = interest && soldier->node == interest->held28.get();
+            const float along = nearest.along;
             if (own || along >= 0.5f) {
                 if (part->unknown24 >= 0.0f)
                     part->unknown24 = -elapsed;
@@ -165,8 +157,10 @@ void FUN_00463a90(Part016a9a38_388 *part, Component0043c0c0 *soldier,
                                             soldier->pos) <= 16.0f;
             if (part->unknown48 == 0 && !close) {
                 const float weight = own ? 1.0f : std::max(std::min(1.0f, along + 0.5f), 0.0f);
-                if (!(height > 2.5f && engaged && !(info->recognitionFlags & 0x40)) &&
-                    soldier->state390 && mode != 3 && soldier->state390->unknown30 && !climbing)
+                if (toCondor.y > 2.5f && engaged && !(info->recognitionFlags & 0x40))
+                    far = weight * weight + 1.0f;
+                else if (mode != 3 && soldier->state390 && soldier->state390->unknown30 &&
+                         !climbing)
                     far = weight * weight * 4.0f + 6.0f;
                 else
                     far = weight * weight + 1.0f;
@@ -189,7 +183,7 @@ void FUN_00463a90(Part016a9a38_388 *part, Component0043c0c0 *soldier,
             case 0:
                 break;
             case 1:
-                if (along > 0.1f && part->unknown18 <= 12.0f) {
+                if (nearest.along > 0.1f && part->unknown18 <= 12.0f) {
                     if (mode == 3) {
                         if (condor->unknown6f4 > 0.25f) {
                             near = std::max(near, 4.0f);
@@ -203,7 +197,7 @@ void FUN_00463a90(Part016a9a38_388 *part, Component0043c0c0 *soldier,
                 }
                 break;
             case 2:
-                if (along < 0.1f && part->unknown18 <= 6.0f) {
+                if (nearest.along < 0.1f && part->unknown18 <= 6.0f) {
                     if (mode == 3) {
                         if (condor->unknown6f4 > 0.25f) {
                             near = std::max(near, 4.0f);
@@ -217,7 +211,7 @@ void FUN_00463a90(Part016a9a38_388 *part, Component0043c0c0 *soldier,
                 }
                 break;
             case 3:
-                if (along > 0.1f && part->unknown18 <= 6.5f) {
+                if (nearest.along > 0.1f && part->unknown18 <= 6.5f) {
                     near = std::max(near, 4.0f);
                     far = std::max(far, 7.0f);
                     reachable = true;
@@ -236,18 +230,18 @@ void FUN_00463a90(Part016a9a38_388 *part, Component0043c0c0 *soldier,
                 reachable = reachable || part->unknown18 <= std::max(near - 1.5f, 0.5f);
             }
         }
-        if (part->unknown42 && soldier->unknown368 != 9 && height >= 0.0f && other == info) {
-            if (height >= 3.0f) {
-                const float base = height + 4.0f;
+        if (part->unknown42 && soldier->unknown368 != 9 && other == info && toCondor.y >= 0.0f) {
+            if (toCondor.y >= 3.0f) {
+                const float base = toCondor.y + 4.0f;
                 const float extra = soldier->unknown368 == 10 ? 10.0f : 4.0f;
                 near = std::max(near, extra + base);
                 far = std::max(far, extra + base * 1.5f);
             } else if (info->unknown78 >= 16) {
-                const float base = height + 4.0f;
+                const float base = toCondor.y + 4.0f;
                 near = std::max(near, base * 1.5f);
                 far = std::max(far, base * 2.0f);
-            } else if (height > 1.5f && soldier->unknown495) {
-                const float base = height + 2.0f;
+            } else if (toCondor.y > 1.5f && soldier->unknown495) {
+                const float base = toCondor.y + 2.0f;
                 near = std::max(near, base * 1.5f);
                 far = std::max(far, base * 2.0f);
             }

@@ -263,3 +263,6 @@ D_14efaa0 src/game/unknown/func_0042b390.cpp
 D_14efd90 src/game/unknown/func_004766c0.cpp
 D_14efdc0 src/game/unknown/func_004766c0.cpp
 D_14efa40 src/game/unknown/leaf_00aba730.cpp
+D_16c55c0 src/game/anzu/external/ps4/src/gnmx/leaf_0132c450.cpp
+D_1525f40 src/game/anzu/external/ps4/src/gnmx/leaf_0132c450.cpp
+D_1525f4a src/game/anzu/external/ps4/src/gnmx/leaf_0132c450.cpp

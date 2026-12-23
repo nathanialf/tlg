@@ -11,9 +11,7 @@
 
 /* derived names: the three functions FUN_00c32940 registers with
  * FUN_00d43e50 (0xc33b26, 0xc33b41, 0xc33b5c), each of the type Load00d43e50:
- * "json" (not written: it reads the object, the path and nothing of the name,
- * 0xd44e6b, and returns the object, 0xd455f3), "bod" and "gnf"
- * (leaf_00d45610.cpp) */
+ * "json", "bod" and "gnf" (leaf_00d45610.cpp) */
 Object016b9108 *FUN_00d44e50(Object016b9108 *object, const Name &name, const char *path, u32 flags);
 Object016b9108 *FUN_00d45610(Object016b9108 *object, const Name &name, const char *path, u32 flags);
 Object016b9108 *FUN_00d457d0(Object016b9108 *object, const Name &name, const char *path, u32 flags);

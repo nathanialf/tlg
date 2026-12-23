@@ -72,10 +72,10 @@ static inline void placeOn(Frame016c1128 &frame, const Frame016c1128 &parent,
 void Object016d6730::takeBonePose()
 {
     Frame016c1128 frame;
-    FadeSkeleton013ce2d0 &skeleton = model->skeleton;
+    Object013cd320 &skeleton = *model;
     const int bone = bone198;
-    FUN_013ce2d0(&skeleton, &frame.unknown0, bone, skeleton.poses);
-    FUN_013ce660(&skeleton, &frame.unknown10, bone, skeleton.poses);
+    skeleton.FUN_013ce2d0(&frame.unknown0, bone, skeleton.poses);
+    skeleton.FUN_013ce660(&frame.unknown10, bone, skeleton.poses);
     frame60 = frame;
     placeOn(frame160, frame, lists28.at(0).at(root114));
     const AxisValue01353470 axis = axisX(frame160.unknown10.xyzw);

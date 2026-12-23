@@ -3,7 +3,6 @@
 #include "tlg_game_object016ca608.h"
 #include "tlg_game_object016ca768.h"
 #include "tlg_game_object016d3ef8.h"
-#include "tlg_game_fademodel00f9ab50.h"
 #include "tlg_game_record013dfcb0.h"
 #include "tlg_math.h"
 
@@ -57,8 +56,8 @@ struct RecordData016c00a0 { /* derived name */
     u8 unknown28[0x10];
     OwnedBlock05943280 block38; /* +0x38 */
     u8 unknown40[0x18];
-    u32 joint;                    /* +0x58 */
-    FadeModelBase013d4610 *model; /* +0x60 */
+    u32 joint;             /* +0x58 */
+    Object016bfea0 *model; /* +0x60 */
 };
 
 /* derived names: the class whose vtable is at 0x16c00a0
@@ -97,7 +96,7 @@ void Object016c00a0::slot4()
     data70.model = model;
     data70.joint = joint;
     Record013dfcb0 *record = Record013dfcb0::create(joints, unknownd8, &data70, Name("Update"));
-    Solver00f9ab50 *solver = static_cast<FadeModel00f9ab50 *>(model)->solver;
+    Solver00f9ab50 *solver = model->solver;
     if (solver->records.size() <= 32)
         solver->records.push(record);
 }

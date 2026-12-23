@@ -292,6 +292,10 @@ class Headers:
                         if decl[p + 1:p + 2] == ["*"] and p + 3 < len(decl) and decl[p + 3] == ")" \
                                 and re.fullmatch(r"[A-Za-z_]\w*", decl[p + 2]):
                             scope.typedefs[decl[p + 2]] = ["(*)"]
+                        elif decl[p + 2:p + 4] == ["::", "*"] and p + 5 < len(decl) and decl[p + 5] == ")" \
+                                and all(re.fullmatch(r"[A-Za-z_]\w*", decl[p + k]) for k in (1, 4)):
+                            # a pointer to a member function: <ret> ( Class :: * name ) ( params )
+                            scope.typedefs[decl[p + 4]] = ["(::*)", decl[p + 1]]
                     i = stmt_start = k + 1
                     continue
                 if t == "{":   # a function body or an initializer
@@ -403,6 +407,8 @@ class Headers:
             return T("void", 0, 1, name=key)
         if key == "(*)":   # a typedef of a function pointer type
             return T("fptr", 8, 8, name=key)
+        if toks and toks[0] == "(::*)":   # a typedef of a pointer to a member function of toks[1]
+            return T("mfptr", 16, 8, name=toks[1])
         if toks and toks[-1] == "*":
             return T("ptr", 8, 8, target=self.base(toks[:-1], scope, subst))
         q = [t for t in toks if t != "::"]
@@ -570,7 +576,7 @@ class Headers:
         hit = self._find_in([p for p in name.split("::") if p], self.root)
         if hit is not None and hit[0] == "typedef":
             ty = self.base([name], self.root)
-            if ty.kind in ("int", "bool", "float", "ptr", "fptr"):
+            if ty.kind in ("int", "bool", "float", "ptr", "fptr", "mfptr"):
                 return ty
         if hit is None or hit[0] != "record":
             fail(f"no record, scalar or pointer type {name} in {', '.join(self.read)}")
@@ -687,6 +693,8 @@ class Writer:
             return f"{q}::{names[0]}" if q else names[0]
         if ty.kind in ("ptr", "fptr"):
             return self.pointer(ty, va, path)
+        if ty.kind == "mfptr":
+            return self.member_pointer(ty, va, path)
         if ty.kind == "array":
             el = ty.elem
             return "{" + ", ".join(self.value(el, va + i * el.size, f"{path}[{i}]") for i in range(ty.n)) + "}"
@@ -705,6 +713,20 @@ class Writer:
             return "{" + ", ".join(parts) + "}"
         fail(f"{self.where(va, path)}: cannot write a value of kind {ty.kind}")
         return ""
+
+    def member_pointer(self, ty: T, va: int, path: str) -> str:
+        """A pointer to a member function (Itanium C++ ABI 2.3: the function's
+        address, then the adjustment of `this`): nullptr, or a function of the
+        table as a member of the typedef's class. A virtual function's (an odd
+        first word, which the base does not relocate) or an adjusted one stops."""
+        if int.from_bytes(self.base.read(va + 8, 8), "little") or self.dyn.get(va + 8) is not None:
+            fail(f"{self.where(va, path)}: a member pointer with an adjustment (a schema extension)")
+        if self.dyn.get(va) is None and not any(self.base.read(va, 8)):
+            return "nullptr"
+        name = self.pointer(T("fptr", 8, 8, name="(*)"), va, path)
+        if name.startswith("&"):
+            fail(f"{self.where(va, path)}: {name} is no function of the table")
+        return f"&{ty.name}::{name.split('::')[-1]}"
 
     def pointer(self, ty: T, va: int, path: str) -> str:
         word = int.from_bytes(self.base.read(va, 8), "little")

@@ -54,8 +54,8 @@ void FUN_013fae50(FramePoser013fccf0 *self, int count)
 void Object016d5668::slot4(int frame)
 {
     for (int i = 0; i < 5; ++i) {
-        takePose(sets28.at(i).frames.at(frame), model, values10.at(i));
-        vectorSets.at(i).vectors.at(frame) = model->pose(values10.at(i)).unknown20;
+        takePose(sets28.at(i).frames.at(frame), *model, values10.at(i));
+        vectorSets.at(i).vectors.at(frame).floats() = model->pose(values10.at(i)).scale;
     }
 }
 
@@ -89,9 +89,8 @@ void FUN_013fc8f0(VectorPoser01404660 *self) /* derived name */
 {
     RestFrame013fc8f0 frame;
     for (int i = 0; i < 5; ++i) {
-        const RestFrame013fc8f0 &rest =
-            self->model->skeleton.data->restPoses.at(self->indices.at(i)).frame;
-        frame.rotation = rest.rotation;
+        const Transform00c14000 &rest = self->model->model->transforms->at(self->indices.at(i));
+        frame.rotation.xyzw = rest.rotation;
         frame.position = rest.position;
         for (int k = 0; k < 5; ++k) {
             Frame016c1128 &target = self->sets.at(i).frames.at(k);
@@ -108,8 +107,9 @@ void FUN_013fc8f0(VectorPoser01404660 *self) /* derived name */
 void FUN_013fcfd0(LayerPoser013fcfd0 *self) /* derived name */
 {
     for (int i = 0; i < 5; ++i) {
-        takePose(self->sets.at(i).frames.at(0), self->model, self->indices.at(i));
-        self->vectorSets.at(i).vectors.at(0) = self->model->pose(self->indices.at(i)).unknown20;
+        takePose(self->sets.at(i).frames.at(0), *self->model, self->indices.at(i));
+        self->vectorSets.at(i).vectors.at(0).floats() =
+            self->model->pose(self->indices.at(i)).scale;
         setFrame(self->sets.at(i).frames.at(4), self->sets.at(i).frames.at(0));
         self->vectorSets.at(i).vectors.at(4) = self->vectorSets.at(i).vectors.at(0);
     }
@@ -150,8 +150,8 @@ void FUN_013fd770(LayerPoser013fcfd0 *self) /* derived name */
         const float level = blend < start ? start : (blend < 1.0f ? blend : 1.0f);
         const float weight = smoothStep((level - start) / (1.0f - start));
         takeLayerPose(self->sets.at(i).frames.at(1), self->model, 4, self->indices.at(i));
-        self->vectorSets.at(i).vectors.at(1) =
-            layerPoses(self->model, 4)[self->indices.at(i)].unknown20;
+        self->vectorSets.at(i).vectors.at(1).floats() =
+            layerPoses(self->model, 4)[self->indices.at(i)].transform.scale;
         Frame016c1128 *frames = &self->sets.at(i).frames.at(0);
         FUN_00f861d0(between, frames[3], frames[1], weight);
         setFrame(frames[4], between);

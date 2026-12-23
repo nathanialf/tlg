@@ -2,14 +2,18 @@
 #include "tlg_game_textbuffer00d705f0.h"
 
 /* derived names: appends `size` bytes to the text buffer: room made for
- * them as FUN_00d705f0 makes it for a string, then the bytes copied in (a
- * tail call). Called from FUN_00c727d0 and FUN_00c747e0. */
-// NONMATCHING: 62/65, same size: after the write the base reads the file's pointer again BEFORE the
-// length is cleared (`call; mov rcx, [rbx]; mov dword [rbx+0x14], 0; xor r12d, r12d; mov eax, [rbx +
-// 0x10]`); this build's reload is GVN's (load PRE, put at the end of the block, after the store). So
-// reserve() reads the file between the write and the clear in its source; that statement is not found
+ * them, then the bytes copied in (a tail call). Called from FUN_00c727d0
+ * and FUN_00c747e0. */
 void TextBuffer00d705f0::FUN_00d70520(const void *bytes, u32 size)
 {
-    const u32 offset = reserve(size);
+    const size_t offset = reserve(size);
     memcpy(block + offset, bytes, size);
+}
+
+/* derived name: appends a string: its bytes, by the function above, which
+ * this unit takes in (the merged tests of the block's growth stand the other
+ * way about here, 0xd7065f, for the length is a call's result) */
+void TextBuffer00d705f0::FUN_00d705f0(const char *text)
+{
+    FUN_00d70520(text, strlen(text));
 }

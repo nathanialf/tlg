@@ -44,9 +44,9 @@ static void bindContext(Object013cd320 *self) /* derived name */
     Context016b4560 *context = self->context18;
     self->bodyf0 = context->body;
     self->unknownf8 = context->heap18;
-    self->model0 = FUN_00ca2f80(asModelNode(context->node));
+    self->model = FUN_00ca2f80(asModelNode(context->node));
     self->rig8 = FUN_00ca30a0(asModelNode(context->node));
-    self->entries100 = context->topTransform()->entries;
+    self->poses = context->topTransform()->entries;
     self->count10 = context->transforms[context->transformTop]->unknown0;
 }
 
@@ -56,13 +56,6 @@ static void bindContext(Object013cd320 *self) /* derived name */
 inline Float4A inverse(const Float4A &rotation) /* derived name */
 {
     return Float4A(-rotation.x, -rotation.y, -rotation.z, rotation.w);
-}
-
-/* derived name: a rotation or point as the object's vectors hold it (one
- * aligned 16-byte copy) */
-inline Vec4 toVec4(const Float4A &value) /* derived name */
-{
-    return _mm_load_ps(&value.x);
 }
 
 inline Float4A turned(const Float4A &rotation, Float4A point) /* derived name */
@@ -98,13 +91,18 @@ void Object013cd320::FUN_013cd810(Context016b4560 *context, Owner00f707b0 *owner
     Float4A rotation;
     rotation = context18->node->rotation;
     if (flag) {
-        unknown40 = toVec4(turned(rotation, context18->vectorTop >= 0
-                                                ? context18->vectors[context18->vectorTop]
-                                                : Float4A(0.0f, 0.0f, 0.0f, 1.0f)));
-        unknown50 = toVec4(product(product(rotation, context18->topRotation()), inverse(rotation)));
+        _mm_store_ps(&rootFrame.unknown0.x,
+                     turned(rotation, context18->vectorTop >= 0
+                                          ? context18->vectors[context18->vectorTop]
+                                          : Float4A(0.0f, 0.0f, 0.0f, 1.0f))
+                         .vector());
+        _mm_store_ps(
+            &rootFrame.unknown10.xyzw.x,
+            product(product(rotation, context18->topRotation()), inverse(rotation)).vector());
     } else {
         const Part013cd810 *part = static_cast<const Part013cd810 *>(componentc0);
-        unknown40 = toVec4(part->point);
-        unknown50 = toVec4(product(product(rotation, part->rotation), inverse(rotation)));
+        _mm_store_ps(&rootFrame.unknown0.x, part->point.vector());
+        _mm_store_ps(&rootFrame.unknown10.xyzw.x,
+                     product(product(rotation, part->rotation), inverse(rotation)).vector());
     }
 }

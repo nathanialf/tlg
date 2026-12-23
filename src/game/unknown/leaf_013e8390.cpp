@@ -15,10 +15,9 @@ void FUN_013e8390(Track013e8390 *self, FadeModel013d4610 *model,
 {
     self->model = model;
     self->control = control;
-    self->joint =
-        reinterpret_cast<const Skeleton0148a5e0 &>(model->skeleton).jointIndex(Name("jt_PaAxis"));
-    FadeSkeleton013ce2d0 &skeleton = self->model->skeleton;
+    self->joint = model->jointIndex(Name("jt_PaAxis"));
+    Object013cd320 &skeleton = *self->model;
     const int joint = self->joint;
-    FUN_013ce2d0(&skeleton, &self->position, joint, skeleton.poses);
-    FUN_013ce660(&skeleton, &self->rotation, joint, skeleton.poses);
+    skeleton.FUN_013ce2d0(&self->position, joint, skeleton.poses);
+    skeleton.FUN_013ce660(&self->rotation, joint, skeleton.poses);
 }

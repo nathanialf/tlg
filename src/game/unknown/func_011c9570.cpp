@@ -88,8 +88,8 @@ void Object016d65a8::slot3(FadeModel013d4610 *model, int value, unsigned frames)
 void Object016d65a8::slot4(int frame)
 {
     for (int i = 0; i < 5; ++i) {
-        takePose(sets28.at(i).frames.at(frame), model, values10.at(i));
-        vectorSets.at(i).vectors.at(frame) = model->pose(values10.at(i)).unknown20;
+        takePose(sets28.at(i).frames.at(frame), *model, values10.at(i));
+        vectorSets.at(i).vectors.at(frame).floats() = model->pose(values10.at(i)).scale;
     }
 }
 

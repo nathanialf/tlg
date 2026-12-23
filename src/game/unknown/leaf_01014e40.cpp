@@ -28,10 +28,10 @@ static inline const Frame016c1128 &entryFrame(const Object016d51e0 *fade,
     FadeTarget013d2490 *target = fade->owner->target;
     FadeTargetEntry013d2490 &pose = target->entries[entry];
     if (!pose.unknown90) {
-        FadeSkeleton013ce2d0 &skeleton = fade->model->skeleton;
+        Object013cd320 &skeleton = *fade->model;
         const int index = target->unknown28[entry];
-        FUN_013ce2d0(&skeleton, &pose.unknown50.unknown0, index, skeleton.poses);
-        FUN_013ce660(&skeleton, &pose.unknown50.unknown10, index, skeleton.poses);
+        skeleton.FUN_013ce2d0(&pose.unknown50.unknown0, index, skeleton.poses);
+        skeleton.FUN_013ce660(&pose.unknown50.unknown10, index, skeleton.poses);
         pose.unknown90 = 1;
     }
     return pose.unknown50;

@@ -1,4 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_debug_draw.h"
 #include "tlg_game_object016ab1d8.h"
 
 /* derived name: the same by the points' steps (+0x14), the offset scaled to
@@ -34,38 +35,44 @@ static PathPoint0051b980 *pointAtStep(Object016ab1d8 *path, float distance, floa
     return 0;
 }
 
-/* derived name: the path's debug draw while bit 0 of DebugDraw is set: the
- * poses at its rests behind and ahead (FUN_0051e210), the poses every 2
- * along its length ahead, by lengths and by steps, then its points from the
- * head and from the current one. The drawing itself (in `colour`, with
- * `flags`) is compiled out of this build: the poses are still made and the
- * points still walked (the poses are the draw's, unused here). */
-// NONMATCHING: 242 of 245 aligned in the path's mini, 1147 bytes as the base: every block, call, walk, frame slot
-// and register is the base's (the closing walks load their first point before the loop, 0x51b7f1 and 0x51b808, the
-// links are typed as the node). Left: (1) DebugDraw read whole (0x51b526 `mov eax, [r12+0x2ac]; test al, 1`), here
-// its byte tested in memory; (2) FrontRest loaded before the current point behind the first pose (0x51b590), here
-// behind it.
-void FUN_0051b500(Object016ab1d8 *path, u32 colour, u32 flags)
+/* derived name: the path drawn in `colour` with `flags` while bit 0 of
+ * `draws` is set: the poses at its rests behind and ahead (FUN_0051e210),
+ * the poses every 2 along its length ahead, by lengths and by steps, then
+ * its points from the head and from the current one. The draws are empty in
+ * this build (tlg_game_debug_draw.h): the poses are still made, as the
+ * draws' arguments, and the points still walked. The path's word is read
+ * before this body begins (0x51b526, the whole word: the poses' frame slots
+ * begin their life between the read and the test), so it is a parameter */
+static inline void debugDrawPath(Object016ab1d8 *path, u32 draws, u32 colour, u32 flags)
 {
-    if (!(path->DebugDraw & 1))
+    if (!(draws & 1))
         return;
     float offset;
     PathPoint0051b980 *point = path->pointAtLength(-path->BackRest, offset);
-    const PathPoint0051b980 behind = FUN_0051e210(path, point, offset, -path->BackRest >= 0.0f);
-    point = path->pointAtLength(path->FrontRest, offset);
-    const PathPoint0051b980 ahead = FUN_0051e210(path, point, offset, path->FrontRest >= 0.0f);
+    debugDrawVector(FUN_0051e210(path, point, offset, -path->BackRest >= 0.0f).point, colour,
+                    flags);
+    const float rest = path->FrontRest;
+    point = path->pointAtLength(rest, offset);
+    debugDrawVector(FUN_0051e210(path, point, offset, rest >= 0.0f).point, colour, flags);
     for (float distance = 2.0f; distance <= path->FrontLen; distance += 2.0f) {
         point = path->pointAtLength(distance, offset);
-        const PathPoint0051b980 byLength = FUN_0051e210(path, point, offset, distance >= 0.0f);
+        debugDrawVector(FUN_0051e210(path, point, offset, distance >= 0.0f).point, colour, flags);
         point = pointAtStep(path, distance, offset);
-        const PathPoint0051b980 byStep = FUN_0051e210(path, point, offset, distance >= 0.0f);
+        debugDrawVector(FUN_0051e210(path, point, offset, distance >= 0.0f).point, colour, flags);
     }
-    for (PathPoint0051b980 *each = path->head280; each;
-         each = static_cast<PathPoint0051b980 *>(each->next0)) {
-        /* each point drawn (compiled out) */
-    }
-    for (PathPoint0051b980 *each = path->unknown270; each;
-         each = static_cast<PathPoint0051b980 *>(each->next0)) {
-        /* each point from the current one drawn (compiled out) */
-    }
+    for (const PathPoint0051b980 *each = path->head280; each;
+         each = static_cast<const PathPoint0051b980 *>(each->next0))
+        debugDrawVector(each->point, colour, flags);
+    for (const PathPoint0051b980 *each = path->unknown270; each;
+         each = static_cast<const PathPoint0051b980 *>(each->next0))
+        debugDrawVector(each->point, colour, flags);
+}
+
+/* the path drawn by its own DebugDraw. The colour and the flags go to the
+ * draws: FUN_0051afa0 still loads both for its call (0x51b35c: 0xff00ffff,
+ * 0x51b361: 0xfff433ff), which the link drops for arguments nothing reads
+ * (docs/DECISIONS-2.md D110) */
+void FUN_0051b500(Object016ab1d8 *path, u32 colour, u32 flags) /* derived name */
+{
+    debugDrawPath(path, path->DebugDraw, colour, flags);
 }

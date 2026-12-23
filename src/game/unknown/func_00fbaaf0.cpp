@@ -25,7 +25,7 @@ extern const char D_15c98f3[17];
 class Object016d4840 : public Object016ca568 /* derived name */
 {
   public:
-    Object016d4840(FadeModel013d4610 *model, FadeOwner013d2490 *owner, const Name &name,
+    Object016d4840(Object016bfea0 *model, FadeOwner00fba4b0 *owner, const Name &name,
                    void *unknown50)
         : Object016ca568(model, owner, name, unknown50)
     {
@@ -37,8 +37,8 @@ class Object016d4840 : public Object016ca568 /* derived name */
 class Object016d4898 : public Object016d4840 /* derived name */
 {
   public:
-    Object016d4898(int value, FadeModel013d4610 *model, FadeOwner013d2490 *owner)
-        : Object016d4840(model, owner, Name(D_15c9948), &model->unknown1f4[0]), value(value)
+    Object016d4898(int value, Object016bfea0 *model, FadeOwner00fba4b0 *owner)
+        : Object016d4840(model, owner, Name(D_15c9948), &model->unknown1f4.x), value(value)
     {
     }
 
@@ -47,7 +47,7 @@ class Object016d4898 : public Object016d4840 /* derived name */
     int value; /* the int the maker was handed */
 };
 
-void FUN_00fbaaf0(FadeOwner013d2490 *owner, const int &value) /* derived name */
+void FUN_00fbaaf0(FadeOwner00fba4b0 *owner, const int &value) /* derived name */
 {
     owner->made28.push(new Object016d4898(value, owner->model, owner));
 }
@@ -55,7 +55,7 @@ void FUN_00fbaaf0(FadeOwner013d2490 *owner, const int &value) /* derived name */
 class Object016d4790 : public Object016ca568 /* derived name */
 {
   public:
-    Object016d4790(FadeModel013d4610 *model, FadeOwner013d2490 *owner, const Name &name,
+    Object016d4790(Object016bfea0 *model, FadeOwner00fba4b0 *owner, const Name &name,
                    void *unknown50)
         : Object016ca568(model, owner, name, unknown50)
     {
@@ -67,8 +67,8 @@ class Object016d4790 : public Object016ca568 /* derived name */
 class Object016d47e8 : public Object016d4790 /* derived name */
 {
   public:
-    Object016d47e8(int value, FadeModel013d4610 *model, FadeOwner013d2490 *owner)
-        : Object016d4790(model, owner, Name(D_15c9935), &model->unknown1f4[1]), value(value)
+    Object016d47e8(int value, Object016bfea0 *model, FadeOwner00fba4b0 *owner)
+        : Object016d4790(model, owner, Name(D_15c9935), &model->unknown1f4.y), value(value)
     {
     }
 
@@ -77,7 +77,7 @@ class Object016d47e8 : public Object016d4790 /* derived name */
     int value; /* the int the maker was handed */
 };
 
-void FUN_00fbac70(FadeOwner013d2490 *owner, const int &value) /* derived name */
+void FUN_00fbac70(FadeOwner00fba4b0 *owner, const int &value) /* derived name */
 {
     owner->made28.push(new Object016d47e8(value, owner->model, owner));
 }
@@ -85,7 +85,7 @@ void FUN_00fbac70(FadeOwner013d2490 *owner, const int &value) /* derived name */
 class Object016d46e0 : public Object016ca568 /* derived name */
 {
   public:
-    Object016d46e0(FadeModel013d4610 *model, FadeOwner013d2490 *owner, const Name &name,
+    Object016d46e0(Object016bfea0 *model, FadeOwner00fba4b0 *owner, const Name &name,
                    void *unknown50)
         : Object016ca568(model, owner, name, unknown50)
     {
@@ -97,8 +97,8 @@ class Object016d46e0 : public Object016ca568 /* derived name */
 class Object016d4738 : public Object016d46e0 /* derived name */
 {
   public:
-    Object016d4738(int value, FadeModel013d4610 *model, FadeOwner013d2490 *owner)
-        : Object016d46e0(model, owner, Name(D_15c9925), &model->unknown200[0]), value(value)
+    Object016d4738(int value, Object016bfea0 *model, FadeOwner00fba4b0 *owner)
+        : Object016d46e0(model, owner, Name(D_15c9925), &model->unknown1f4.w), value(value)
     {
     }
 
@@ -107,7 +107,7 @@ class Object016d4738 : public Object016d46e0 /* derived name */
     int value; /* the int the maker was handed */
 };
 
-void FUN_00fbadf0(FadeOwner013d2490 *owner, const int &value) /* derived name */
+void FUN_00fbadf0(FadeOwner00fba4b0 *owner, const int &value) /* derived name */
 {
     owner->made28.push(new Object016d4738(value, owner->model, owner));
 }
@@ -115,7 +115,7 @@ void FUN_00fbadf0(FadeOwner013d2490 *owner, const int &value) /* derived name */
 class Object016d4630 : public Object016ca568 /* derived name */
 {
   public:
-    Object016d4630(FadeModel013d4610 *model, FadeOwner013d2490 *owner, const Name &name,
+    Object016d4630(Object016bfea0 *model, FadeOwner00fba4b0 *owner, const Name &name,
                    void *unknown50)
         : Object016ca568(model, owner, name, unknown50)
     {
@@ -127,8 +127,8 @@ class Object016d4630 : public Object016ca568 /* derived name */
 class Object016d4688 : public Object016d4630 /* derived name */
 {
   public:
-    Object016d4688(int value, FadeModel013d4610 *model, FadeOwner013d2490 *owner)
-        : Object016d4630(model, owner, Name(D_15c9915), &model->unknown200[1]), value(value)
+    Object016d4688(int value, Object016bfea0 *model, FadeOwner00fba4b0 *owner)
+        : Object016d4630(model, owner, Name(D_15c9915), &model->unknown204.x), value(value)
     {
     }
 
@@ -137,7 +137,7 @@ class Object016d4688 : public Object016d4630 /* derived name */
     int value; /* the int the maker was handed */
 };
 
-void FUN_00fbaf70(FadeOwner013d2490 *owner, const int &value) /* derived name */
+void FUN_00fbaf70(FadeOwner00fba4b0 *owner, const int &value) /* derived name */
 {
     owner->made28.push(new Object016d4688(value, owner->model, owner));
 }
@@ -145,7 +145,7 @@ void FUN_00fbaf70(FadeOwner013d2490 *owner, const int &value) /* derived name */
 class Object016d4580 : public Object016ca768 /* derived name */
 {
   public:
-    Object016d4580(FadeModel013d4610 *model, FadeOwner013d2490 *owner, const Name &name,
+    Object016d4580(Object016bfea0 *model, FadeOwner00fba4b0 *owner, const Name &name,
                    void *unknown50)
         : Object016ca768(model, owner, name, unknown50)
     {
@@ -157,8 +157,8 @@ class Object016d4580 : public Object016ca768 /* derived name */
 class Object016d45d8 : public Object016d4580 /* derived name */
 {
   public:
-    Object016d45d8(int value, FadeModel013d4610 *model, FadeOwner013d2490 *owner)
-        : Object016d4580(model, owner, Name(D_15c9904), &model->unknown21c[0]), value(value)
+    Object016d45d8(int value, Object016bfea0 *model, FadeOwner00fba4b0 *owner)
+        : Object016d4580(model, owner, Name(D_15c9904), &model->unknown214.z), value(value)
     {
     }
 
@@ -167,7 +167,7 @@ class Object016d45d8 : public Object016d4580 /* derived name */
     int value; /* the int the maker was handed */
 };
 
-void FUN_00fbb0f0(FadeOwner013d2490 *owner, const int &value) /* derived name */
+void FUN_00fbb0f0(FadeOwner00fba4b0 *owner, const int &value) /* derived name */
 {
     owner->made28.push(new Object016d45d8(value, owner->model, owner));
 }
@@ -175,7 +175,7 @@ void FUN_00fbb0f0(FadeOwner013d2490 *owner, const int &value) /* derived name */
 class Object016d44d0 : public Object016ca768 /* derived name */
 {
   public:
-    Object016d44d0(FadeModel013d4610 *model, FadeOwner013d2490 *owner, const Name &name,
+    Object016d44d0(Object016bfea0 *model, FadeOwner00fba4b0 *owner, const Name &name,
                    void *unknown50)
         : Object016ca768(model, owner, name, unknown50)
     {
@@ -187,8 +187,8 @@ class Object016d44d0 : public Object016ca768 /* derived name */
 class Object016d4528 : public Object016d44d0 /* derived name */
 {
   public:
-    Object016d4528(int value, FadeModel013d4610 *model, FadeOwner013d2490 *owner)
-        : Object016d44d0(model, owner, Name(D_15c98f3), &model->unknown21c[1]), value(value)
+    Object016d4528(int value, Object016bfea0 *model, FadeOwner00fba4b0 *owner)
+        : Object016d44d0(model, owner, Name(D_15c98f3), &model->unknown214.w), value(value)
     {
     }
 
@@ -197,7 +197,7 @@ class Object016d4528 : public Object016d44d0 /* derived name */
     int value; /* the int the maker was handed */
 };
 
-void FUN_00fbb270(FadeOwner013d2490 *owner, const int &value) /* derived name */
+void FUN_00fbb270(FadeOwner00fba4b0 *owner, const int &value) /* derived name */
 {
     owner->made28.push(new Object016d4528(value, owner->model, owner));
 }

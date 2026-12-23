@@ -67,8 +67,8 @@ void Object016d7e68::FUN_01496290(FadeModel013d4610 *model, int value, unsigned 
 void Object016d7e68::slot4(int frame)
 {
     for (int i = 0; i < 5; ++i) {
-        takePose(lists28.at(i).at(frame), model, values10.at(i));
-        listsa0.at(i).at(frame) = model->pose(values10.at(i)).unknown20;
+        takePose(lists28.at(i).at(frame), *model, values10.at(i));
+        listsa0.at(i).at(frame).floats() = model->pose(values10.at(i)).scale;
     }
 }
 

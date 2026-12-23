@@ -166,8 +166,8 @@ void Object016c15c0::takeJoint(FrameSet010fee00 *set, int index)
 {
     Frame016c1128 &frame = set->frames[3];
     Vector0145a690 &rotation = reinterpret_cast<Vector0145a690 &>(frame.unknown10.xyzw);
-    reinterpret_cast<Vector0145a690 &>(frame.unknown0) = owner28->joint(5, index)->position;
-    rotation = owner28->joint(5, index)->rotation;
+    frame.unknown0 = owner28->joint(5, index)->transform.position;
+    frame.unknown10.xyzw = owner28->joint(5, index)->transform.rotation;
     rotation = aboveLimit(rotation, reinterpret_cast<const Vector0145a690 &>(VECTOR_ZERO));
 
     Vector0145a690 &unit = reinterpret_cast<Vector0145a690 &>(set->frames[3].unknown10.xyzw);

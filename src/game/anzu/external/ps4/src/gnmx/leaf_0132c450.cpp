@@ -87,103 +87,36 @@ void Member01313f00::FUN_0132c800(u32 index, Record0132c450 *record)
     unknowne55f = true;
 }
 
-/* derived names: the calls that write the special slots, by the slot's type times two, one more for
- * a place in the overflow block; for the 64 types FUN_0132c860 tests as bits of a word (the next
- * object in the base stands at 0x16c5dc0, 128 entries on) */
-typedef void (Member01313f00::*SlotWriter0132cb90)(u32 index, Record0132c450 *record);
+/* the calls that write the special slots, by the slot's type times two, one more for a place in the
+ * overflow block; 128 entries for the 64 types FUN_0132c860 tests as bits of a word (the next object
+ * in the base stands at 0x16c5dc0). The rows are written at build time from the user's executable
+ * (docs/DECISIONS.md D18, config/data_schema.base.txt). */
 static const SlotWriter0132cb90 D_16c55c0[2 * 64] = {
-    nullptr,
-    nullptr,
-    nullptr,
-    nullptr,
-    nullptr,
-    nullptr,
-    nullptr,
-    nullptr,
-    nullptr,
-    nullptr,
-    nullptr,
-    nullptr,
-    nullptr,
-    nullptr,
-    nullptr,
-    nullptr,
-    nullptr,
-    nullptr,
-    nullptr,
-    nullptr,
-    &Member01313f00::FUN_0132c370,
-    nullptr,
-    nullptr,
-    nullptr,
-    nullptr,
-    nullptr,
-    &Member01313f00::FUN_0132c450,
-    &Member01313f00::FUN_0132c500,
-    nullptr,
-    nullptr,
-    nullptr,
-    nullptr,
-    nullptr,
-    nullptr,
-    nullptr,
-    nullptr,
-    nullptr,
-    nullptr,
-    nullptr,
-    nullptr,
-    nullptr,
-    nullptr,
-    nullptr,
-    nullptr,
-    nullptr,
-    nullptr,
-    nullptr,
-    nullptr,
-    &Member01313f00::FUN_0132c750,
-    &Member01313f00::FUN_0132c800,
-    nullptr,
-    nullptr,
-    &Member01313f00::FUN_0132c5e0,
-    &Member01313f00::FUN_0132c680,
-    &Member01313f00::FUN_0132c540,
-    nullptr,
-    nullptr,
-    nullptr,
-    nullptr,
-    nullptr,
-    nullptr,
-    nullptr,
-    nullptr,
-    nullptr,
-    nullptr,
-    nullptr,
-    nullptr,
-    nullptr,
-    nullptr,
-    nullptr,
-    nullptr,
-    nullptr,
-    &Member01313f00::FUN_0132c6b0,
+#include "gen/D_16c55c0.inc"
 };
 
 /* by kind: the first word of the kind's slots in the stage's words of the constant engine's memory,
  * and the words of a slot */
-static const u16 D_1525f40[5] = {0, 1024, 1152, 1216, 1344};
-static const u16 D_1525f4a[5] = {8, 8, 4, 4, 4};
+static const u16 D_1525f40[5] = {
+#include "gen/D_1525f40.inc"
+};
+static const u16 D_1525f4a[5] = {
+#include "gen/D_1525f4a.inc"
+};
 
-/* the slots of a mask up to its highest one set */
-static inline u16 slotsUsed(u64 mask)
+/* the slots of a mask up to its highest one set, counted in 32 bits (0x132dfa9; the counts that
+ * are only stored are cut to 16 bits there, 0x132d381) */
+static inline u32 slotsUsed(u64 mask)
 {
-    const u16 zeros = __lzcnt64(mask);
+    const u32 zeros = __lzcnt64(mask);
     return 64 - zeros;
 }
 
 /* the same of a two-word mask */
-static inline u16 slotsUsed(const u64 *mask)
+static inline u16 slotsUsed(u64 lowMask, u64 highMask)
 {
-    const u64 high = __lzcnt64(mask[1]);
-    const u64 low = __lzcnt64(mask[0]);
+    const u64 high = __lzcnt64(highMask);
+    const u64 low = __lzcnt64(lowMask);
     const u16 zeros = high == 64 ? 64 + low : high;
     return 128 - zeros;
 }
@@ -206,7 +139,6 @@ static inline const u32 *descriptor(const Stage0132a670 &state, const Member0132
  * the tables' addresses, the rest into the overflow block when the shader has one, then the special
  * slots through the table of calls, then the changed tables dumped from the constant engine's
  * memory into their rings */
-// NONMATCHING: 6204 bytes of 6043, 1276 of 1350 instructions aligned: registers and frame slots from loop 1 on
 void FUN_0132cb90(Member01313f00 *self, u32 stage)
 {
     const u8 stageBit = 1 << stage;
@@ -239,8 +171,8 @@ void FUN_0132cb90(Member01313f00 *self, u32 stage)
     }
     while (i != input.wordsEnd) {
         const Member0132c860::Entry &entry = input.entries[i];
-        const u32 *word = reinterpret_cast<const u32 *>(table + entry.word.offset);
-        self->commands->setUserData(stage, entry.word.startRegister, *word);
+        const u32 word = *reinterpret_cast<const u32 *>(table + entry.word.offset);
+        self->commands->setUserData(stage, entry.word.startRegister, word);
         ++i;
     }
     if (input.tablePointers & 1) {
@@ -250,10 +182,10 @@ void FUN_0132cb90(Member01313f00 *self, u32 stage)
         } else {
             if (state.changes & 0x80000000)
                 FUN_0132b780(state.resources, 16);
-            const u32 *entry = state.rings[0].entry((state.changes & 0x80000000) != 0);
+            const u32 *entry = state.rings[0].entry((state.changes & 0x80000000) == 0);
             self->commands->setPointerInUserData(stage, input.tableRegisters[0], entry);
             dumped |= 0x80000000;
-            used[0] = slotsUsed(state.resourceMask);
+            used[0] = slotsUsed(state.resourceMask[0], state.resourceMask[1]);
         }
     }
     if (input.tablePointers & 2) {
@@ -263,7 +195,7 @@ void FUN_0132cb90(Member01313f00 *self, u32 stage)
         } else {
             if (state.changes & 0x20000000)
                 FUN_0132b6d0(state.samplers, 2);
-            const u32 *entry = state.rings[2].entry((state.changes & 0x20000000) != 0);
+            const u32 *entry = state.rings[2].entry((state.changes & 0x20000000) == 0);
             self->commands->setPointerInUserData(stage, input.tableRegisters[1], entry);
             dumped |= 0x20000000;
             used[2] = slotsUsed(state.samplerMask);
@@ -276,7 +208,7 @@ void FUN_0132cb90(Member01313f00 *self, u32 stage)
         } else {
             if (state.changes & 0x08000000)
                 FUN_0132b6d0(state.constantBuffers, 3);
-            const u32 *entry = state.rings[4].entry((state.changes & 0x08000000) != 0);
+            const u32 *entry = state.rings[4].entry((state.changes & 0x08000000) == 0);
             self->commands->setPointerInUserData(stage, input.tableRegisters[2], entry);
             dumped |= 0x08000000;
             used[4] = slotsUsed(state.constantBufferMask);
@@ -289,7 +221,7 @@ void FUN_0132cb90(Member01313f00 *self, u32 stage)
         } else {
             if (state.changes & 0x40000000)
                 FUN_0132b780(state.unordered, 2);
-            const u32 *entry = state.rings[1].entry((state.changes & 0x40000000) != 0);
+            const u32 *entry = state.rings[1].entry((state.changes & 0x40000000) == 0);
             self->commands->setPointerInUserData(stage, input.tableRegisters[3], entry);
             dumped |= 0x40000000;
             used[1] = slotsUsed(state.unorderedMask);
@@ -309,7 +241,7 @@ void FUN_0132cb90(Member01313f00 *self, u32 stage)
             } else {
                 if (state.changes & 0x10000000)
                     FUN_0132b6d0(state.vertexBuffers, 4);
-                const u32 *entry = state.rings[3].entry((state.changes & 0x10000000) != 0);
+                const u32 *entry = state.rings[3].entry((state.changes & 0x10000000) == 0);
                 self->commands->setPointerInUserData(stage, input.tableRegisters[4], entry);
                 dumped |= 0x10000000;
             }
@@ -325,13 +257,14 @@ void FUN_0132cb90(Member01313f00 *self, u32 stage)
             target[0] = source[0];
             if (entry.dwords == 8)
                 target[1] = source[1];
-            *reinterpret_cast<u64 *>(table + entry.maskOffset) |= entry.slotMask;
+            u64 *bound = reinterpret_cast<u64 *>(table + entry.maskOffset);
+            *bound |= entry.slotMask;
             ++i;
         }
         while (i != input.overflowWordsEnd) {
             const Member0132c860::Entry &entry = input.entries[i];
-            overflow[entry.word.startRegister] =
-                *reinterpret_cast<const u32 *>(table + entry.word.offset);
+            u32 *target = overflow + entry.word.startRegister;
+            *target = *reinterpret_cast<const u32 *>(table + entry.word.offset);
             ++i;
         }
         if (input.overflowTablePointers & 1) {
@@ -346,9 +279,9 @@ void FUN_0132cb90(Member01313f00 *self, u32 stage)
                 state.resourceBound[1] = state.resourceMask[1];
                 const void **target =
                     reinterpret_cast<const void **>(&overflow[input.overflowTableRegisters[0]]);
-                *target = state.rings[0].entry((state.changes & 0x80000000) != 0);
+                *target = state.rings[0].entry((state.changes & 0x80000000) == 0);
                 dumped |= 0x80000000;
-                used[0] = slotsUsed(state.resourceMask);
+                used[0] = slotsUsed(state.resourceMask[0], state.resourceMask[1]);
             }
         }
         if (input.overflowTablePointers & 2) {
@@ -362,7 +295,7 @@ void FUN_0132cb90(Member01313f00 *self, u32 stage)
                 state.samplerBound = state.samplerMask;
                 const void **target =
                     reinterpret_cast<const void **>(&overflow[input.overflowTableRegisters[1]]);
-                *target = state.rings[2].entry((state.changes & 0x20000000) != 0);
+                *target = state.rings[2].entry((state.changes & 0x20000000) == 0);
                 dumped |= 0x20000000;
                 used[2] = slotsUsed(state.samplerMask);
             }
@@ -378,7 +311,7 @@ void FUN_0132cb90(Member01313f00 *self, u32 stage)
                 state.constantBufferBound = state.constantBufferMask;
                 const void **target =
                     reinterpret_cast<const void **>(&overflow[input.overflowTableRegisters[2]]);
-                *target = state.rings[4].entry((state.changes & 0x08000000) != 0);
+                *target = state.rings[4].entry((state.changes & 0x08000000) == 0);
                 dumped |= 0x08000000;
                 used[4] = slotsUsed(state.constantBufferMask);
             }
@@ -394,7 +327,7 @@ void FUN_0132cb90(Member01313f00 *self, u32 stage)
                 state.unorderedBound = state.unorderedMask;
                 const void **target =
                     reinterpret_cast<const void **>(&overflow[input.overflowTableRegisters[3]]);
-                *target = state.rings[1].entry((state.changes & 0x40000000) != 0);
+                *target = state.rings[1].entry((state.changes & 0x40000000) == 0);
                 dumped |= 0x40000000;
                 used[1] = slotsUsed(state.unorderedMask);
             }
@@ -407,16 +340,15 @@ void FUN_0132cb90(Member01313f00 *self, u32 stage)
             } else {
                 const void **target =
                     reinterpret_cast<const void **>(&overflow[input.overflowTableRegisters[4]]);
-                used[3] = 64 - __lzcnt64(state.vertexBufferMask);
-                const u32 changed = state.changes & 0x10000000;
+                used[3] = slotsUsed(state.vertexBufferMask);
                 if (used[3] <= 8) {
-                    if (changed)
+                    if (state.changes & 0x10000000)
                         FUN_0132b6d0(state.vertexBuffers, 1);
                     *target = state.vertexBuffers[0].current;
                 } else {
-                    if (changed)
+                    if (state.changes & 0x10000000)
                         FUN_0132b6d0(state.vertexBuffers, 4);
-                    *target = state.rings[3].entry((state.changes & 0x10000000) != 0);
+                    *target = state.rings[3].entry((state.changes & 0x10000000) == 0);
                     dumped |= 0x10000000;
                 }
             }
@@ -425,25 +357,25 @@ void FUN_0132cb90(Member01313f00 *self, u32 stage)
         i = input.overflowWordsEnd;
     }
     Record0132c450 record;
-    record.slots = slots;
     record.stage = stage;
-    record.state = &state;
+    record.slots = slots;
     record.userData = overflow;
+    record.state = &state;
     while (i != input.callsEnd) {
         const Member0132c860::Entry &entry = input.entries[i];
         (self->*D_16c55c0[entry.word.offset])(entry.word.startRegister, &record);
         ++i;
     }
+    const u16 stageWords = stage * kStageWords0132a670;
     dumped &= state.changes;
     if (dumped) {
-        const u16 stageWords = stage * kStageWords0132a670;
         while (dumped) {
             const u32 kind = __lzcnt32(dumped);
             const u32 others = ~(1 << (31 - kind));
             Ring0130c660 &ring = state.rings[kind];
             const u16 offset = (D_1525f40[kind] + stageWords) * 4;
             const u16 dwords = D_1525f4a[kind] * used[kind];
-            const u32 *entry = ring.entry(true);
+            const u32 *entry = ring.entry(false);
             self->constants->dumpConstants(entry, offset, dwords);
             ring.last = (ring.last + 1) % ring.count;
             self->unknowne55c |= ring.last == ring.unknown18 || ring.last == ring.halfBehind;

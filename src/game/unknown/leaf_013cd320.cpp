@@ -9,9 +9,9 @@
 Object013cd320::~Object013cd320()
 {
     FUN_013cd5c0();
-    if (array130) {
-        delete[] array130;
-        array130 = 0;
+    if (world.poses) {
+        delete[] world.poses;
+        world.poses = 0;
     }
     if (array138) {
         delete[] array138;

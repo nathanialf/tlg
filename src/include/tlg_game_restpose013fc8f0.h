@@ -1,5 +1,5 @@
 /* src/include/tlg_game_restpose013fc8f0.h: a pose of the skeleton's data at
- * rest (FadeSkeletonData013ce050::restPoses) and its frame (game region;
+ * rest (Model0148a5e0::transforms), copied by FUN_013fc8f0 (game region;
  * docs/TARGETS.md). Every name here is derived. */
 #ifndef TLG_GAME_RESTPOSE013FC8F0_H
 #define TLG_GAME_RESTPOSE013FC8F0_H
@@ -29,14 +29,6 @@ struct RestFrame013fc8f0 { /* derived name */
 
     Float4A position;  /* +0x0 */
     Rotation rotation; /* +0x10 */
-};
-
-/* derived names: a pose of the skeleton's data at rest, 0x40 bytes, its
- * frame at +0x10 copied by FUN_013fc8f0; the rest is not traced */
-struct RestPose013fc8f0 { /* derived name */
-    u8 unknown0[0x10];
-    RestFrame013fc8f0 frame; /* +0x10 */
-    u8 unknown30[0x10];
 };
 
 #endif

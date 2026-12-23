@@ -24,11 +24,9 @@ struct Target01257180 { /* derived name */
 
 /* derived names: the model an Object01257180 reads its bone from: the
  * skeleton at +0x40 and the bones' indices at +0x2a0 */
-struct Model01257180 { /* derived name */
-    u8 unknown0[0x40];
-    FadeSkeleton013ce2d0 skeleton; /* +0x40 */
-    u8 unknown148[0x2a0 - 0x40 - sizeof(FadeSkeleton013ce2d0)];
-    const int *bones; /* +0x2a0 */
+struct Model01257180 : Object00c1b7f0, Object013cd320 { /* derived name */
+    u8 unknown194[0x2a0 - 0x194]; /* +0x194: in the tail padding of Object013cd320 */
+    const int *bones;             /* +0x2a0 */
 };
 
 /* derived names: the object of FUN_00feaab0 and FUN_01257180 */

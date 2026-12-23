@@ -413,10 +413,10 @@ struct Follow014310d0 { /* derived name */
 
     Follow014310d0() : skeleton(0), bone(-1), link(0), poses(0) {}
 
-    FadeSkeleton013ce2d0 *skeleton; /* +0x0 */
-    int bone;                       /* +0x8 */
-    Locator014310d0 *link;          /* +0x10 */
-    Frame016c1128 *poses;           /* +0x18 */
+    Object013cd320 *skeleton; /* +0x0 */
+    int bone;                 /* +0x8 */
+    Locator014310d0 *link;    /* +0x10 */
+    Frame016c1128 *poses;     /* +0x18 */
 };
 
 /* derived names: what a locator of kind 1 is fixed to: the held object,
@@ -427,10 +427,10 @@ struct Attachment014310d0 { /* derived name */
 
     Attachment014310d0() : skeleton(0), joint(-1), held(0), unknown18(0) {}
 
-    FadeSkeleton013ce2d0 *skeleton; /* +0x0 */
-    int joint;                      /* +0x8 */
-    const Held014310d0 *held;       /* +0x10 */
-    u64 unknown18;                  /* +0x18 */
+    Object013cd320 *skeleton; /* +0x0 */
+    int joint;                /* +0x8 */
+    const Held014310d0 *held; /* +0x10 */
+    u64 unknown18;            /* +0x18 */
 };
 
 /* derived names: a locator (FUN_01430ae0, FUN_01430f20 ask it for its
@@ -484,9 +484,9 @@ static inline void heldFrame(const Locator014310d0 *self, Frame016c1128 &out) /*
     const int joint = self->attachment.joint;
     const Held014310d0 *held = self->attachment.held;
     if (joint >= 0 && !held) {
-        FadeSkeleton013ce2d0 *skeleton = self->attachment.skeleton;
-        FUN_013ce2d0(skeleton, &out.unknown0, joint, skeleton->poses);
-        FUN_013ce660(skeleton, &out.unknown10, joint, skeleton->poses);
+        Object013cd320 *skeleton = self->attachment.skeleton;
+        skeleton->FUN_013ce2d0(&out.unknown0, joint, skeleton->poses);
+        skeleton->FUN_013ce660(&out.unknown10, joint, skeleton->poses);
     } else if (held) {
         out = Frame016c1128(held->position, held->rotation);
     } else {
@@ -520,13 +520,13 @@ void FUN_014310d0(const Locator014310d0 *self, Frame016c1128 *out) /* derived na
         if (self->follow.link) {
             FUN_014310d0(self->follow.link, out);
         } else {
-            FadeSkeleton013ce2d0 *skeleton = self->follow.skeleton;
-            const int parent = skeleton->data->bones[self->follow.bone]->parent;
+            Object013cd320 *skeleton = self->follow.skeleton;
+            const int parent = skeleton->bone(self->follow.bone)->parentIndex;
             if (self->follow.poses) {
                 *out = self->follow.poses[parent];
             } else {
-                FUN_013ce2d0(skeleton, &out->unknown0, parent, skeleton->poses);
-                FUN_013ce660(skeleton, &out->unknown10, parent, skeleton->poses);
+                skeleton->FUN_013ce2d0(&out->unknown0, parent, skeleton->poses);
+                skeleton->FUN_013ce660(&out->unknown10, parent, skeleton->poses);
             }
         }
         break;
@@ -763,23 +763,23 @@ void FUN_013f3530(Float4 &out, const Float4 &direction); /* derived name */
 // address in a register across the join (0x113e793, 0x113e7a6); here the second test is threaded into the
 // first and the frame's constructor sunk into the skeleton's path. Lead: what keeps the join block over
 // JumpThreading's duplication threshold (JumpThreading.cpp getJumpThreadDuplicationCost) in the base.
-void FUN_0113e6e0(Locator014310d0 *locator, FadeSkeleton013ce2d0 *skeleton, int bone,
+void FUN_0113e6e0(Locator014310d0 *locator, Object013cd320 *skeleton, int bone,
                   const Frame016c1128 *poses) /* derived name */
 {
-    const int parentBone = skeleton->bone(bone)->parent; /* derived name */
+    const int parentBone = skeleton->bone(bone)->parentIndex; /* derived name */
     Frame016c1128 parent;
     if (poses) {
         parent = poses[parentBone];
     } else {
-        FUN_013ce2d0(skeleton, &parent.unknown0, parentBone, skeleton->poses);
-        FUN_013ce660(skeleton, &parent.unknown10, parentBone, skeleton->poses);
+        skeleton->FUN_013ce2d0(&parent.unknown0, parentBone, skeleton->poses);
+        skeleton->FUN_013ce660(&parent.unknown10, parentBone, skeleton->poses);
     }
     Frame016c1128 frame;
     if (poses) {
         frame = poses[bone];
     } else {
-        FUN_013ce2d0(skeleton, &frame.unknown0, bone, skeleton->poses);
-        FUN_013ce660(skeleton, &frame.unknown10, bone, skeleton->poses);
+        skeleton->FUN_013ce2d0(&frame.unknown0, bone, skeleton->poses);
+        skeleton->FUN_013ce660(&frame.unknown10, bone, skeleton->poses);
     }
     locator->localPose.position = frame.unknown0;
     locator->localPose.rotation = frame.unknown10;

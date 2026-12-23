@@ -41,6 +41,15 @@ struct Entry00c14000 {           /* derived name */
  * count, then one entry per transform from +0x10 (leaf_00d49260.cpp,
  * leaf_01002610.cpp) */
 struct Transforms00beee10 { /* derived name */
+
+    /* the transform of an entry, the block's address read before the index
+     * is widened (FUN_01459de0 reads a model's at rest: the index in rbx
+     * from 0x1459e46) */
+    const Transform00c14000 &at(int index) const /* derived name */
+    {
+        return entries[index].transform;
+    }
+
     u32 count;
     Entry00c14000 entries[1]; /* +0x10 */
 };

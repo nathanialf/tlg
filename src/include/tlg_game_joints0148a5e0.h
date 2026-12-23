@@ -56,7 +56,13 @@ class Joint0148a5e0 : public Object016b85e0 /* derived name */
     Float4A rootRotation; /* +0x240: registered "rootRotation", a vector; not traced */
     Float4A rootPosition; /* +0x250: registered "rootPosition", a vector; not traced */
     Float4A rootScale;    /* +0x260: registered "rootScale", a vector; not traced */
-    u8 unknown270[0x10];
+    u8 unknown270[0xa];
+    /* +0x27a to +0x27f: the joint's place in the tree as indices of the model's
+     * joints (FUN_013ce660 at its parent's rotation, FUN_013d0160 down the
+     * children), -1 for none; after the children the next of the same parent */
+    s16 parentIndex;      /* +0x27a (derived name) */
+    s16 firstChildIndex;  /* +0x27c (derived name) */
+    s16 nextSiblingIndex; /* +0x27e (derived name) */
 };
 
 /* derived names: an entry of a model's joint table: the name and its hash,

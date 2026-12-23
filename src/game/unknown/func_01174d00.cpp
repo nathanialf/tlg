@@ -67,7 +67,7 @@ void FUN_01174f80(Element016c17c0 *self) /* derived name */
     const Float4A across = crossProduct(axis, VECTOR_Z);
     const Float4A &bent =
         turnedAbout(VECTOR_W, 2, across.x * self->unknown20, across.y * self->unknown20);
-    Entry00c14000 *entries = self->owner->entries100;
+    Entry00c14000 *entries = self->owner->poses;
     entries[self->joints[0]].transform.rotation = normalizedRotation(bent);
 }
 
@@ -131,8 +131,8 @@ void Object016d6130::FUN_01448740(FadeModel013d4610 *model, int value, unsigned 
 void Object016d6130::FUN_01447300(int frame)
 {
     for (int i = 0; i < 5; ++i) {
-        takePose(sets28.at(i).frames.at(frame), model, values10.at(i));
-        vectorSets.at(i).vectors.at(frame) = model->pose(values10.at(i)).unknown20;
+        takePose(sets28.at(i).frames.at(frame), *model, values10.at(i));
+        vectorSets.at(i).vectors.at(frame).floats() = model->pose(values10.at(i)).scale;
     }
 }
 
