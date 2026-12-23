@@ -561,6 +561,15 @@ template <class T> class AtomicRef0045c470 /* derived name */
         raiseInLine();
     }
 
+    /* a copy of a reference to a class that converts to this one's, as
+     * Ref00503fb0's from an exchanged reference (FUN_00618dc0: the copy's
+     * raise at 0x6199dd and the caller's release at 0x6199ea) */
+    template <class U>
+    AtomicRef0045c470(const AtomicRef0045c470<U> &other) : object(static_cast<T *>(other.get()))
+    {
+        raiseInLine();
+    }
+
     /* the count raised, behind the null test: a member of its own, as
      * Ref00503fb0's. FUN_00537910 shows it: the reference held for the search
      * is copied into the array, and its release forms the count's address

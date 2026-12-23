@@ -88,6 +88,18 @@ void FUN_00618ba0(Object016abea0 *editor);
 class CameraEditorMngr : public Object016b9108
 {
   public:
+    /* the first editor of a type, null for none: the type is read before
+     * the walk (0x618e0e, ahead of the array's pointer at 0x618e15) */
+    Object016c77b8 *editor(const Type00503fb0 *type) const /* derived name */
+    {
+        for (unsigned i = 0; i < editors.size(); ++i) {
+            Object016c77b8 *editor = editors.at(i).get();
+            if (editor->type == type)
+                return editor;
+        }
+        return 0;
+    }
+
     u8 unknown24[0x4];
     Array05943280<Ref00503fb0<Object016c77b8>> editors; /* +0x28 */
 };

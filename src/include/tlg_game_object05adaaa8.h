@@ -88,6 +88,9 @@ class JsDevice : public JsUnknown
      * allocation failed!"; leaf_01306470.cpp), the code of a shader in
      * JsVertexShader.cpp (256-byte aligned, label 5) */
     void *AllocateGarlicMemory(u32 size, u32 alignment, u32 label);
+    /* AllocateGdsMemory (its check's function name, 0x15cc7d1): bytes of the
+     * global data share, from its top up (leaf_01306470.cpp) */
+    u32 AllocateGdsMemory(u32 size, u32 alignment);
     void DeallocatePrivateData(PrivateData01306250 *ptr); /* leaf_01306250.cpp */
     /* leaf_0131f450.cpp */
     void CreateRasterizerState(const JsRasterizerDesc *pRasterizerDesc,
@@ -156,7 +159,8 @@ class JsDevice : public JsUnknown
     Gomalloc012fe750 *unknown100b8; /* +0x100b8: FUN_0131e2d0's first argument (FUN_0131e770) */
     u8 unknown100c0[0x100e8 - 0x100c0];
     Gomalloc012fe750 *unknown100e8; /* +0x100e8: FUN_0131e2d0's first argument (FUN_013224a0) */
-    u8 unknown100f0[0x10234 - 0x100f0];
+    u8 unknown100f0[0x10230 - 0x100f0];
+    u32 m_currentGdsTop; /* +0x10230: named by AllocateGdsMemory's check */
     /* +0x10234: set while AllocateGarlicMemory waits for the heap with the
      * mutex let go (0x1305f05, cleared at 0x130612d) */
     bool garlicWaiting; /* derived name */

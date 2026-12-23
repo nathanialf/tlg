@@ -37,24 +37,73 @@ extern "C" int sceGnmSetEmbeddedVsShader(unsigned *commands, unsigned dwords, in
 extern "C" int sceGnmSetVgtControl(unsigned *commands, unsigned dwords, unsigned primGroupSize,
                                    unsigned partialVsWaveMode, unsigned switchOnEopMode);
 
-/* derived names: a command buffer with the word after it whose bit 0 goes
- * with each draw (the pair at +0x47c0 and +0x47e8 of the draw context,
- * tlg_game_drawcontext.h), and the four packets FUN_01330140 writes into
- * it, each when there is room for it; the shader state at +0x2e8 (the
- * context's +0x4aa8, ClearDepthStencil). */
+/* derived names: the graphics library's context (JsDeviceContext's at
+ * +0x47c0): three command buffers, the state of a draw, the words handed
+ * over (FUN_01329f80) and the shader state at +0x2e8 (ClearDepthStencil),
+ * with the packets FUN_01330140 writes, each when there is room for it. */
+struct DrawCommands01330140;
+
+/* derived name: the context's answer when one of its buffers has fewer words
+ * left than a packet needs (not written) */
+bool FUN_01329f80(CommandBuffer01496a80 *buffer, u32 dwords, void *userData);
+
 struct DrawCommands01330140 /* derived name */
 {
-    CommandBuffer01496a80 commands; /* +0x0 */
-    u32 unknown28;                  /* +0x28: bit 0 goes with each draw */
-    u8 padding2c[0x40 - 0x2c];
-    CommandBuffer01496a80 constantCommands; /* +0x40: a second buffer (FUN_013299d0) */
-    u8 unknown68[0xe0 - 0x68];
+    /* defined with the setup functions: the device context's constructor
+     * forms the context's address before its first call (0x130c6a7) */
+    DrawCommands01330140();
+
+    ConstantBuffer0132eb10 commands;         /* +0x0 */
+    ConstantBuffer0132eb10 constantCommands; /* +0x40: a second buffer (FUN_013299d0) */
+    ConstantBuffer0132eb10 constantEngine;   /* +0x80: the member's constants */
+    void *unknownc0;                         /* +0xc0 */
+    /* +0xc8: called with its data when a buffer's real end is reached
+     * (FUN_01329f80, 0x132a031) */
+    bool (*bufferFull)(DrawCommands01330140 *context, CommandBuffer01496a80 *buffer, u32 dwords,
+                       void *userData);
+    void *bufferFullData; /* +0xd0 */
+    u64 unknownd8;
     u32 indexAddressLow;  /* +0xe0 */
     u32 indexAddressHigh; /* +0xe4 */
-    u8 unknowne8[0x11e - 0xe8];
-    u16 unknown11e; /* +0x11e */
-    u8 unknown120[0x2e8 - 0x120];
+    u8 unknowne8[0xf2 - 0xe8];
+    u16 unknownf2;
+    u8 unknownf4[0x114 - 0xf4];
+    u32 unknown114;
+    u16 unknown118;
+    u16 unknown11a;
+    u16 unknown11c;
+    u16 unknown11e;
+    /* +0x120: where the words not yet handed over start, and the real ends
+     * of the three buffers' memory (FUN_01329f80) */
+    u32 *commandStart;
+    u32 *constantCommandStart;
+    u32 *constantEngineStart;
+    const u32 *commandLimit; /* +0x138 */
+    const u32 *constantCommandLimit;
+    const u32 *constantEngineLimit;
+    u64 unknown150[2];
+    u32 unknown160;
+
+    /* +0x164: the words handed over, each buffer's start and size */
+    struct Range {
+        u32 commandStart;
+        u32 commandDwords;
+        u32 constantCommandStart;
+        u32 constantCommandDwords;
+        u32 constantEngineStart;
+        u32 constantEngineDwords;
+    } ranges[16];
+
+    u32 rangeCount;        /* +0x2e4 */
     Member01313f00 member; /* +0x2e8 */
+
+    /* derived names: the buffers over the two blocks given, the state and
+     * the member's rings (gfxcontext.cpp); the second buffer over a block of
+     * its own, with its first packet */
+    void init(void *block, u32 bytes, void *constantBlock, u32 constantBytes, void *ringBlock,
+              u32 ringEntries);
+    void setConstantCommands(void *block, u32 bytes);
+    void writeConstantStart();
 
     /* derived name: the marker packet owed after a draw, written into the
      * buffer the member keeps */
@@ -106,7 +155,7 @@ struct DrawCommands01330140 /* derived name */
     {
         if (commands.remaining() < 7 && !commands.reserve(&commands, 7, commands.userData))
             return;
-        if (sceGnmDrawIndexAuto(commands.cursor, 7, indexCount, unknown28 & 1) == 0)
+        if (sceGnmDrawIndexAuto(commands.cursor, 7, indexCount, commands.unknown28 & 1) == 0)
             commands.cursor += 7;
     }
 

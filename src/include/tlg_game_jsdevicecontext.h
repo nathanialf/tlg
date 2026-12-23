@@ -15,6 +15,7 @@
 
 #include "tlg_game_assert.h"
 #include "tlg_game_commandbuffer.h"
+#include "tlg_game_drawcontext.h"
 #include "tlg_game_jscontext.h"
 #include "tlg_game_jsrender.h"
 #include "tlg_game_member01313f00.h"
@@ -103,6 +104,8 @@ enum { JS_CONSTANT_BUFFER_STAGE_SLOT_COUNT = 16 };
 class JsDeviceContextBase : public JsContext /* derived name */
 {
   public:
+    explicit JsDeviceContextBase(u32 kind) : JsContext(kind) {}
+
     /* slot 14 (0x1499d90): the predicate replaced, the context told
      * through slot 32 when a predicate of the kind 5 is let go and through
      * slot 31 (with the value and its block) when one is set */
@@ -127,6 +130,8 @@ class JsDeviceContextBase : public JsContext /* derived name */
 class JsDeviceContext final : public JsDeviceContextBase
 {
   public:
+    /* JsDeviceContext.cpp (0x130c660) */
+    JsDeviceContext();
     /* slots 0 and 1 (0x130dea0, 0x130e020) */
     virtual ~JsDeviceContext();
 
@@ -162,6 +167,9 @@ class JsDeviceContext final : public JsDeviceContextBase
      * written before a dispatch (slots 10 and 11, DispatchIndirect;
      * leaf_01313b00.cpp) */
     void PrepareDispatch();
+    /* not virtual (0x130d070, called last by the constructor): the context's
+     * state set back to its start (not written) */
+    void FUN_0130d070(); /* derived name */
     /* derived names: a bound view's resource made ready (0x1496c10), the
      * state registers cleared (0x1498620), the constant buffers of a usage
      * bound (0x131cdb0) */
@@ -471,7 +479,8 @@ class JsDeviceContext final : public JsDeviceContextBase
     u64 boundShaderResources[7][JS_COMMONSHADER_INPUT_RESOURCE_SLOT_COUNT]; /* +0x2478 */
     JsSamplerState *boundSamplers[7][JS_COMMONSHADER_SAMPLER_SLOT_COUNT];   /* +0x4078 */
     u64 boundUnorderedAccessViews[JS_PS_CS_UAV_REGISTER_COUNT];             /* +0x43f8 */
-    u8 unknown4438[0x447c - 0x4438];
+    u32 unknown4438;                                                        /* +0x4438 */
+    u8 unknown443c[0x447c - 0x443c];
     u8 changed447c; /* +0x447c (derived name) */
     u8 unknown447d[3];
     u32 topology; /* +0x4480 (derived name) */
@@ -500,7 +509,8 @@ class JsDeviceContext final : public JsDeviceContextBase
     bool changed46a4; /* +0x46a4 */
     u8 padding46a5[3];
     u32 unknown46a8; /* +0x46a8 */
-    u8 unknown46ac[0x46c8 - 0x46ac];
+    u32 unknown46ac[6];
+    u8 padding46c4[4];
     void *state46c8; /* +0x46c8 (derived name) */
     u8 unknown46d0[0x8];
     bool state46c8Changed; /* +0x46d8 (derived name) */
@@ -515,12 +525,14 @@ class JsDeviceContext final : public JsDeviceContextBase
     bool blendStateChanged; /* +0x470c (derived name) */
     u8 unknown470d[0x47ac - 0x470d];
     u32 unknown47ac; /* +0x47ac: stored into the buffer by slot 16 */
-    u8 unknown47b0[0x47c0 - 0x47b0];
-    CommandBuffer01496a80 commands; /* +0x47c0 (derived name) */
-    u32 unknown47e8;                /* +0x47e8: bit 0 cleared by slot 32, read by slots 10 and 11 */
-    u8 unknown47ec[0x4aa8 - 0x47ec];
-    Member01313f00 member4aa8; /* +0x4aa8 (derived name) */
-    u8 unknown13038[0x13090 - 0x13038];
+    u8 unknown47b0[0x47b8 - 0x47b0];
+    void *entry47b8;              /* +0x47b8: the block the member keeps at its +0xe488 */
+    DrawCommands01330140 context; /* +0x47c0 (derived name) */
+    u8 unknown13038[0x13060 - 0x13038];
+    u32 unknown13060; /* +0x13060 */
+    u8 unknown13064[0x13088 - 0x13064];
+    u32 unknown13088; /* +0x13088 */
+    u8 padding1308c[4];
     /* derived names: entries the destructor hands back to the object
      * 0x5adaaa8 points at, +0x13098 and +0x130a0 to its list at +0x100b8,
      * the others to the one at +0x100e8 */
@@ -532,7 +544,11 @@ class JsDeviceContext final : public JsDeviceContextBase
     /* +0x130b8: where the views' counts are, each a word at its slot
      * (slot 16) */
     u32 counterBase; /* derived name */
-    u8 unknown130bc[0x130d0 - 0x130bc];
+    u32 unknown130bc;
+    u32 unknown130c0;
+    /* +0x130c4: named by the constructor's check (JsDeviceContext.cpp:685) */
+    u32 m_gdsTopOffsetForDispatchDraw;
+    u8 unknown130c8[0x130d0 - 0x130c8];
     Target01499f10 *unknown130d0; /* +0x130d0: stored by slot 35, returned by slot 36 */
 };
 

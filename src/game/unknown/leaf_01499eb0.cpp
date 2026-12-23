@@ -10,7 +10,7 @@ extern "C" int sceGnmInsertPopMarker(u32 *commands, u32 dwords);
 /* derived name: closes a marker in the command buffer. */
 void JsDeviceContext::PopMarker()
 {
-    CommandBuffer01496a80 &commands = this->commands;
+    CommandBuffer01496a80 &commands = context.commands;
     if (commands.remaining() < 6 && !commands.reserve(&commands, 6, commands.userData))
         return;
     sceGnmInsertPopMarker(commands.cursor, 6);

@@ -6,6 +6,7 @@
 #include "tlg_game_commandbuffer.h"
 #include "tlg_game_drawcontext.h"
 #include "tlg_game_gnm.h"
+#include "tlg_game_jsdevicecontext.h"
 #include "tlg_game_member01313f00.h"
 #include "tlg_game_object05adaaa8.h"
 #include "tlg_libc.h"
@@ -159,4 +160,58 @@ void ClearDepthStencil(DrawCommands01330140 *context, const DepthRenderTarget014
     member.unknowne554 = 0;
     context->commands.setContextRegister(0x8e, 0xf);
     context->commands.setContextRegister(0, 0);
+}
+
+namespace sce
+{
+namespace Gnm
+{
+/* the name the constructor's check spells (0x15cca43), the value it
+ * compares with */
+static const u32 kGdsMaxAddressForDispatchDrawKickRingBufferCounters = 0xffc;
+} // namespace Gnm
+} // namespace sce
+
+/* FUN_0130c660: the rings' block and the two command buffers' taken from the
+ * device, the graphics library's context set up over them, a block for the
+ * member's words and one for the context's second buffer, the counters'
+ * places in the global data share (more of it in the Neo mode); then the
+ * state set back to its start */
+// NONMATCHING: 2703 of 2566 bytes in the game's prefix. EQUAL (437 of 437) in a mini with three
+// things it waits for: the library's file built without optimisation, its functions that have no
+// address made local at the link, and D_5adaaa8 held local there (kept in rdi over the stores at
+// 0x130c708 to 0x130c757).
+JsDeviceContext::JsDeviceContext()
+    : JsDeviceContextBase(2), unknown4690(nullptr), unknown4698(nullptr), unknown47ac(0),
+      unknown13060(0), unknown13088(0)
+{
+    unknown46a8 = 0x1ff;
+    unknown46ac[0] = 0x1fd;
+    unknown46ac[1] = 0x1ff;
+    unknown46ac[2] = 0x1fd;
+    unknown46ac[3] = 0;
+    unknown46ac[4] = 0x1fd;
+    unknown46ac[5] = 0x1c;
+    changed46a4 = false;
+    entry130a0 = D_5adaaa8->AllocateGarlicMemory(0x26f000, 4, 4);
+    entry130a8 = D_5adaaa8->AllocateOnionMemory(0x800000, 4, 4);
+    entry130b0 = D_5adaaa8->AllocateOnionMemory(0x400000, 4, 4);
+    unknown4438 = 0;
+    context.init(entry130a8, 0x800000, entry130b0, 0x400000, entry130a0, 64);
+    entry47b8 = D_5adaaa8->AllocateGarlicMemory(0xc0, 4, 4);
+    context.member.unknowne488 = reinterpret_cast<u64>(entry47b8);
+    entry13098 = nullptr;
+    entry13090 = D_5adaaa8->AllocateOnionMemory(0x3ffffc, 4, 4);
+    context.setConstantCommands(entry13090, 0x3ffffc);
+    context.unknownc0 = static_cast<u8 *>(static_cast<void *>(D_5adaaa8->unknown30250[2])) + 0x30;
+    memset(viewports, 0, sizeof(viewports));
+    unknown130bc = 0x40;
+    unknown130c0 = 0;
+    const u32 counterBytes = FUN_012fcfd0() == 1 ? 0x330 : 0x320;
+    m_gdsTopOffsetForDispatchDraw = D_5adaaa8->AllocateGdsMemory(counterBytes, 16);
+    ANZU_ASSERT(JS_DEVICE_CONTEXT_CPP, 685,
+                m_gdsTopOffsetForDispatchDraw <
+                    sce::Gnm::kGdsMaxAddressForDispatchDrawKickRingBufferCounters);
+    counterBase = D_5adaaa8->AllocateGdsMemory(0x40, 4);
+    FUN_0130d070();
 }

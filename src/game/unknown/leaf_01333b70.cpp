@@ -14,10 +14,6 @@ int FUN_00c569b0(Object016b85e0 *node, int value); /* derived name */
  * at the entry's transform carried through the other node's and its two
  * walks are run, each under the world's reader lock. Then slot 9 of every
  * "PostPhysicsPushExt" is called under its list's lock. */
-// NONMATCHING: 373/375 in a mini, the base's 1884 bytes (round 2198S, 2 compiles): the one residual is
-// the post-RA scheduler's order of two moves at 0x1334184: the base sets the next try-lock's 1
-// (`mov r12d, 1`) before it reloads the first lock's spilled address (docs/DECISIONS-2.md D122's
-// class; the reload is taken after every ready node, not only after the lock's own inputs).
 void FUN_01333b70() /* derived name */
 {
     Object016b1bf0 *physics = D_57c9390->physics();

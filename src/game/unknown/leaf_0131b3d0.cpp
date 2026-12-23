@@ -9,7 +9,7 @@ void JsDeviceContext::writeEvent(void *label)
 {
     const u64 address = reinterpret_cast<u64>(label);
     if (mode == 0x8000)
-        commands.writeEvent(0x528, address);
+        context.commands.writeEvent(0x528, address);
     else
-        commands.writeEvent(0x514, address);
+        context.commands.writeEvent(0x514, address);
 }

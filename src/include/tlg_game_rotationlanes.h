@@ -19,4 +19,13 @@ static inline Float4A product(const Float4A &first, const Vector4Loop &second)
     return result;
 }
 
+/* derived name: the same with both kept so (0x7a0283 and 0x7a0287 in
+ * FUN_007a01e0) */
+static inline Float4A product(const Vector4Loop &first, const Vector4Loop &second)
+{
+    Float4A result;
+    FUN_013439c0(&result, &first, &second);
+    return result;
+}
+
 #endif

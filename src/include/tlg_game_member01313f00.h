@@ -139,73 +139,129 @@ struct Buffer0132acd0 {
     }
 };
 
+/* derived names: a ring of a stage's tables in the block the member's init
+ * is given: `count` entries of `dwords` words from `address`, the last entry
+ * written and the one half the ring behind it (FUN_0130d070's reset, 0x130d0d0
+ * to 0x130d0e5) */
+struct Ring0130c660 {
+    u32 last;
+    void *address;  /* +0x8 */
+    u32 dwords;     /* +0x10 */
+    u32 count;      /* +0x14 */
+    u64 unknown18;  /* +0x18: the entry last written */
+    u64 halfBehind; /* +0x20 */
+
+    void init(void *block, u32 entryDwords, u32 entries)
+    {
+        last = entries - 1;
+        address = block;
+        dwords = entryDwords;
+        count = entries;
+        unknown18 = 0;
+        halfBehind = entries / 2;
+    }
+};
+
+/* derived names: how many slots of a kind a stage's ring entry holds: shader
+ * resources, unordered views, samplers and constant buffers */
+struct SlotCounts0130c660 {
+    u8 resources;
+    u8 unordered;
+    u8 samplers;
+    u8 constantBuffers;
+};
+
 /* derived names throughout: a stage's table of shader resources (the
  * resource setters, leaf_0132a670.cpp): a table is kept in groups of eight
  * slots, each group's words in a block of the constant engine's command
  * buffer; the masks say which slots are set; then the shader's slots as
  * the shader setters keep them */
 struct Stage0132a670 {
-    u32 unknown0; /* +0x0: the first stage's, shifted right 2 into FUN_0132eb10's first packet */
-    u8 pad4[0x8 - 0x4];
-    Group0132a670<Resource0132a670> resources[16];        /* +0x8 */
-    Group0132a670<Descriptor0132a670> samplers[2];        /* +0x188 */
-    Group0132a670<Descriptor0132a670> constantBuffers[3]; /* +0x1b8 */
-    u8 pad200[0x60];
-    Group0132a670<Descriptor0132a670> unordered[2]; /* +0x260 */
-    u8 pad290[0xf8];
-    u64 resourceMask[2];     /* +0x388 */
-    u64 resourceBound[2];    /* +0x398 */
-    u64 samplerMask;         /* +0x3a8 */
-    u64 samplerBound;        /* +0x3b0 */
-    u64 constantBufferMask;  /* +0x3b8 */
-    u64 constantBufferBound; /* +0x3c0 */
-    u64 unorderedMask;       /* +0x3c8 */
-    u64 unorderedBound;      /* +0x3d0 */
-    u8 padding3d8[0x428 - 0x3d8];
-    Member0132c860 *state; /* +0x428: the state given with the shader */
-    const u32 *userData;   /* +0x430 */
-    u8 padding438[0x440 - 0x438];
-    u32 firstRegister; /* +0x440: the shader's first register word */
-    u32 size;          /* +0x444: bits 0 to 22 of its header */
-    u16 userDataCount; /* +0x448 */
-    u16 userDataEnd;   /* +0x44a: the register after its last slot, 0 for none */
-    /* +0x44c: the kinds of slot changed in bits 24 to 31 (0x20000000 the
+    Group0132a670<Resource0132a670> resources[16];        /* +0x0 */
+    Group0132a670<Descriptor0132a670> samplers[2];        /* +0x180 */
+    Group0132a670<Descriptor0132a670> constantBuffers[3]; /* +0x1b0 */
+    u8 pad1f8[0x60];
+    Group0132a670<Descriptor0132a670> unordered[2]; /* +0x258 */
+    /* +0x288: the rings of the shader resources, the unordered views, the
+     * samplers, the constant buffers and the stage's own 0x50 words */
+    Ring0130c660 rings[5];
+    u64 unknown350[5]; /* +0x350: cleared by the member's init and reset */
+    u8 pad378[0x380 - 0x378];
+    u64 resourceMask[2];     /* +0x380 */
+    u64 resourceBound[2];    /* +0x390 */
+    u64 samplerMask;         /* +0x3a0 */
+    u64 samplerBound;        /* +0x3a8 */
+    u64 constantBufferMask;  /* +0x3b0 */
+    u64 constantBufferBound; /* +0x3b8 */
+    u64 unorderedMask;       /* +0x3c0 */
+    u64 unorderedBound;      /* +0x3c8 */
+    u8 padding3d0[0x420 - 0x3d0];
+    Member0132c860 *state; /* +0x420: the state given with the shader */
+    const u32 *userData;   /* +0x428 */
+    u8 padding430[0x438 - 0x430];
+    u32 firstRegister; /* +0x438: the shader's first register word */
+    u32 size;          /* +0x43c: bits 0 to 22 of its header */
+    u16 userDataCount; /* +0x440 */
+    u16 userDataEnd;   /* +0x442: the register after its last slot, 0 for none */
+    /* +0x444: the kinds of slot changed in bits 24 to 31 (0x20000000 the
      * samplers, written as a word: FUN_0131cdb0 keeps the word's address
      * and sets its high byte, `or byte [rdx + 3], 0x20`) */
     u32 changes;
+    /* +0x448: the compute stage's, where its counters are (FUN_0131cdb0) */
+    u32 counterRange;
+    u8 pad44c[4];
 };
 
 /* a stage's words in the constant engine's memory */
 static const u32 kStageWords0132a670 = 0x590; /* derived name */
 
 /* derived names: the member at +0x4aa8, its command buffer first and the
- * constant engine's at +0x8, the stage tables at +0x20, the stages' states
+ * constant engine's at +0x8, the stage tables at +0x28, the stages' states
  * at +0x22a8, the shaders last set at +0xe400 (the vertex shader's,
  * FUN_0132b850), +0xe408 (the pixel shader's, FUN_0132bad0), +0xe410 (the
  * compute shader's, FUN_0132bd70) and +0xe428 (the export shader's,
  * FUN_0132bee0), and each stage's bit in the bytes at +0xe564 to +0xe567
  * (compute 0x1, pixel 0x2, vertex 0x4, export 0x10); the rest not traced */
-/* derived name: the constant engine's command buffer the member keeps at
- * +0x8: the buffer and 0x18 bytes not traced (FUN_0132eb10 copies all 0x40
- * bytes, two 32-byte moves) */
+/* derived names: a command buffer as the library's contexts hold it, 0x40
+ * bytes (the graphics context's three at +0x0, +0x40 and +0x80; FUN_0132eb10
+ * copies all of them, two 32-byte moves) */
 struct ConstantBuffer0132eb10 : CommandBuffer01496a80 {
-    u8 unknown28[0x40 - 0x28];
+    u32 unknown28; /* +0x28: bit 0 goes with each draw */
+    u32 padding2c;
+    u64 unknown30;
+    u32 bufferDwords; /* +0x38: read back by FUN_0130d070 (0x130d38a) */
+    u32 unknown3c;
+
+    /* derived name: the buffer over the words given, nothing written; the
+     * three of the context (0x130c7df, 0x130c82d, 0x130cd11) */
+    void init(void *block, u32 dwords, Reserve01496a80 callback, void *data);
 };
 
 struct Member01313f00 {
-    CommandBuffer01496a80 *commands;   /* +0x0 */
-    ConstantBuffer0132eb10 *constants; /* +0x8 */
-    u8 padding10[0x20 - 0x10];
-    Stage0132a670 stageTables[8]; /* +0x20 */
-    u8 padding22a0[0x22a8 - 0x22a0];
-    Member0132c860 stages[5]; /* +0x22a8: the hull and local stages' not traced */
-    u8 unknown9b70[0xe400 - 0x9b70];
+    CommandBuffer01496a80 *commands;  /* +0x0 */
+    CommandBuffer01496a80 *constants; /* +0x8 */
+    /* +0x10: the context's buffer at +0x40 */
+    CommandBuffer01496a80 *unknown10;
+    SlotCounts0130c660 slotCounts; /* +0x18 */
+    u32 ringBytes;                 /* +0x1c: the rings of the seven stages */
+    /* +0x20: the entries of each ring, shifted right 2 into FUN_0132eb10's
+     * first packet */
+    u32 ringEntries;
+    u32 unknown24;
+    Stage0132a670 stageTables[8]; /* +0x28 */
+    Member0132c860 stages[5];     /* +0x22a8: the hull and local stages' not traced */
+    u8 unknown9b70[0xe3e8 - 0x9b70];
+    u16 unknowne3e8;
+    u16 unknowne3ea;
+    u8 paddinge3ec[4];
+    u64 unknowne3f0[2];
     const VsShader0132b850 *vsShader; /* +0xe400 */
     const PsShader0132bad0 *psShader; /* +0xe408 */
     const CsShader0132bd70 *csShader; /* +0xe410 */
-    u8 unknowne418[0xe428 - 0xe418];
+    u64 unknowne418[2];
     const EsShader0132bee0 *esShader; /* +0xe428 */
-    u8 unknowne430[0xe480 - 0xe430];
+    u64 unknowne430[2];
+    u8 unknowne440[0xe480 - 0xe440];
     /* +0xe480: cleared when the vertex or the pixel shader is set
      * (FUN_0132b850, FUN_0132bad0); tested by FUN_0132e330 before it is
      * handed on (0x132e401) */
@@ -221,17 +277,28 @@ struct Member01313f00 {
     u8 unknowne55c;   /* +0xe55c: bit 0 read, the byte cleared by FUN_0132eb10 */
     u8 flagse55d;     /* +0xe55d (the context's +0x13005): bit 0, a marker packet is owed */
     bool unknowne55e; /* +0xe55e */
-    u8 unknowne55f[0xe564 - 0xe55f];
+    u8 unknowne55f;
+    u16 unknowne560;
+    u16 unknowne562;
     u8 slotsDirty;   /* +0xe564: the export shader's header bit 23 in bit 4 */
     u8 slotsSet;     /* +0xe565: a bit per stage, also a bound slot changed */
     u8 shadersDirty; /* +0xe566: a bit per stage changed */
     u8 shadersSet;   /* +0xe567: cleared for a null shader */
-    u8 unknowne568[0xe581 - 0xe568];
+    u8 unknowne568[0xe580 - 0xe568];
+    u8 unknowne580;
     /* +0xe581 (the context's +0x13029): the compute shader's two bits at
      * +0x24, 0 for none (FUN_0132bd70); bit 3 of the dispatch's modifier */
     u8 csBits;
     u8 unknowne582[0xe588 - 0xe582];
     u8 unknowne588; /* +0xe588: bit 0, FUN_0132eb10's copy of the compute stage's registers wanted */
+    u8 unknowne589;
+
+    /* derived names: the tables' first state over a block of rings and the
+     * bytes such a block takes (gfxcontext.cpp) */
+    void init(void *ringBlock, u32 entries, SlotCounts0130c660 counts);
+    void setBuffers(CommandBuffer01496a80 *buffer, CommandBuffer01496a80 *constantBuffer,
+                    CommandBuffer01496a80 *secondBuffer);
+    static u32 ringBlockBytes(SlotCounts0130c660 counts, u32 entries);
 
     /* the two-word marker packet written into the buffer when there is
      * room */

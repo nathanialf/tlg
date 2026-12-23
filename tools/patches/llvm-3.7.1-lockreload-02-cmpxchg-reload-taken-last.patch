@@ -1,0 +1,70 @@
+llvm-3.7.1 local rule: after register allocation, the reload of a
+compare-exchange's spilled operand is taken after every other available node
+(no upstream state)
+
+This patch CHANGES THE POST-RA LIST SCHEDULER'S QUEUE ONLY (latency_sort,
+LatencyPriorityQueue.cpp). A load of one memory operand whose every data
+successor is an LCMPXCHG reached at latency 0 (the edge only lockreload-01
+makes: a spill slot's reload into a locked instruction) loses to every other
+available node except a locked decrement. lockreload-01 gave the reload its
+lock's height, which puts it below the lock's own inputs but still above a
+node lower than the lock, such as the NEXT lock's constant. Unchanged: heap,
+global and named-local loads, a reload with another reader, reloads into the
+other locked instructions, every height and edge.
+
+Question (round 1930X): FUN_013af8f0 0x13afbf0 and FUN_013afea0 0x13b01b0,
+`mov r14d, 1` (the next lock's value, height 4) above `mov rdx, [rbp-0x80]`
+(height 8 = its lock's). Base census (x1930/a2.py): 118 nodes not read
+before the lock stand above such a reload, 1 between it and the lock
+(0xed7a17, a named local).
+
+Measured (round 1980X, this patch alone, code generation over the linked
+module of origin/main 634d92805, control 12,812 of 12,812 rows equal): 0 rows
+lost, 9 functions change, FUN_00cf0e60, FUN_00c2a2e0, FUN_00206580 and
+FUN_00c51ca0 to EQUAL. In minis: FUN_01333b70, FUN_013af8f0 and FUN_013afea0
+EQUAL. The 84 src/sce objects byte-identical.
+
+--- a/lib/CodeGen/LatencyPriorityQueue.cpp
++++ b/lib/CodeGen/LatencyPriorityQueue.cpp
+@@ -100,6 +100,28 @@
+   return false;
+ }
+ 
++// A reload whose every value goes into an x86 LCMPXCHG at no latency: a spilled
++// operand of the exchange read back at its use (ScheduleDAGInstrs gives only
++// such a reload's edge no latency).
++static bool isReloadIntoCmpXchg(const SUnit *SU) {
++  if (!SU->isInstr())
++    return false;
++  const MachineInstr *MI = SU->getInstr();
++  if (!MI->mayLoad() || MI->mayStore() || MI->isCall() ||
++      !MI->hasOneMemOperand())
++    return false;
++  bool Any = false;
++  for (const SDep &E : SU->Succs) {
++    if (E.getKind() != SDep::Data)
++      continue;
++    if (E.getLatency() != 0 || !E.getSUnit()->isInstr() ||
++        !opcodeName(E.getSUnit()).startswith("LCMPXCHG"))
++      return false;
++    Any = true;
++  }
++  return Any;
++}
++
+ bool latency_sort::operator()(const SUnit *LHS, const SUnit *RHS) const {
+   // The isScheduleHigh flag allows nodes with wraparound dependencies that
+   // cannot easily be modeled as edges with latencies to be scheduled as
+@@ -114,6 +136,12 @@
+   if (LHSDec != RHSDec)
+     return LHSDec;
+ 
++  // The reload of a compare-exchange's spilled operand is taken after every
++  // other available node.
++  bool LHSReload = isReloadIntoCmpXchg(LHS), RHSReload = isReloadIntoCmpXchg(RHS);
++  if (LHSReload != RHSReload)
++    return LHSReload;
++
+   // A lock input is taken after a node that reads a register a lock input
+   // will redefine.
+   bool LHSInput = isLockInput(LHS), RHSInput = isLockInput(RHS);

@@ -10,9 +10,6 @@ extern const Type00503fb0 *D_5946a58; /* derived name: the type of RigidBodyExt 
  * out of it (FUN_00cf1190: RBSnooper_Unregist's), its simulation put back
  * on first where the snooper is suspended (bit 1 of the snooper's flags);
  * then the same for each of the node's children where `children` is set. */
-// NONMATCHING: 816 bytes as the base, 212 of 213 instructions: the entry's address is read back
-// before `mov r15, rbx` where the base reads it after (0xcf112b), the scheduler's class of
-// FUN_00b739c0 (round 2164B)
 void FUN_00cf0e60(Object00cf14d0 *snooper, Object016b85e0 *node, int children) /* derived name */
 {
     if (RigidBodyExt *body = static_cast<RigidBodyExt *>(node->component(D_5946a58))) {

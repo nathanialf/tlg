@@ -30,12 +30,6 @@ static inline void removeFirst(Array05943280<Name> &names, unsigned index)
  * links: the link from its "sensorEntityName" removed, its name taken out of
  * the list of its "type", every reference of the links to it and its own two
  * emptied, then its place in the objects' array, given as an index */
-// NONMATCHING: 611/615 in its mini, 2334 bytes as the base (round 2152E, 6 compiles). Left: one instruction's
-// place, the list's spill, the first of its block in the base (0xaa934e) and the last before the `lock xadd` here:
-// the post-RA scheduler's edge from a frame store to an LXADD has latency 0 (D111 gives 1 before a cmpxchg only,
-// and only to a store of a killed register). A region-wide question: in the base every spill ahead of a release's
-// `lock xadd` in one block stands ahead of the constants (0xc6fd02, 0xc788eb, 0xc78ea1, 0xf606f8, 0x47b2c1,
-// 0x47b334, 0x1bec72, 0x2d464f), none of them in a rowed function.
 void FUN_00aa91f0(Links00aabe40 *self, Object00aabe40 *object, unsigned index)
 {
     self->links.remove(object->sensorEntityName.index);

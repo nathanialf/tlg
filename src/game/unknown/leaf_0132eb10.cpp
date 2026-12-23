@@ -32,15 +32,15 @@ void FUN_0132cb90(Member01313f00 *member, u32 stage);
 void FUN_0132eb10(Member01313f00 *member)
 {
     member->flagse55d = 0;
-    ConstantBuffer0132eb10 *constants = member->constants;
-    const u32 offset = member->stageTables[0].unknown0;
+    ConstantBuffer0132eb10 *constants = static_cast<ConstantBuffer0132eb10 *>(member->constants);
+    const u32 offset = member->ringEntries;
     if (constants->remaining() >= 2 || constants->reserve(constants, 2, constants->userData)) {
         u32 *packet = constants->cursor;
         packet[0] = 0xc0008800;
         packet[1] = offset >> 2;
         constants->cursor += 2;
     }
-    ConstantBuffer0132eb10 kept = *member->constants;
+    ConstantBuffer0132eb10 kept = *static_cast<ConstantBuffer0132eb10 *>(member->constants);
 
     if ((member->unknowne588 & 1) && (member->shadersSet & 1)) {
         CommandBuffer01496a80 *commands = member->commands;
@@ -71,7 +71,8 @@ void FUN_0132eb10(Member01313f00 *member)
     }
 
     if (member->flagse55d & 1) {
-        ConstantBuffer0132eb10 *constants2 = member->constants;
+        ConstantBuffer0132eb10 *constants2 =
+            static_cast<ConstantBuffer0132eb10 *>(member->constants);
         if (constants2->remaining() >= 2 ||
             constants2->reserve(constants2, 2, constants2->userData)) {
             u32 *packet = constants2->cursor;

@@ -8,10 +8,10 @@
  * cleared once there is room. */
 void JsDeviceContext::slot32()
 {
-    CommandBuffer01496a80 &commands = this->commands;
+    CommandBuffer01496a80 &commands = context.commands;
     if (commands.remaining() < 3 && !commands.reserve(&commands, 3, commands.userData))
         return;
-    unknown47e8 &= ~1;
+    context.commands.unknown28 &= ~1;
     u32 *packet = commands.cursor;
     packet[0] = 0xc0012000;
     packet[1] = 0;

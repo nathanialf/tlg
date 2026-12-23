@@ -18,7 +18,7 @@
  * out-of-line acquireMem() (tlg_game_commandbuffer.h), inlined by the link. */
 void JsDeviceContext::waitForCompute()
 {
-    COMMAND_BUFFER_WAIT_FOR_COMPUTE(commands, 0x80400000);
+    COMMAND_BUFFER_WAIT_FOR_COMPUTE(context.commands, 0x80400000);
 }
 
 /* derived name: slot 10: slot 11's dispatch (leaf_01313f00.cpp), then the
@@ -31,25 +31,25 @@ void JsDeviceContext::DispatchAndWait(u32 groupsX, u32 groupsY, u32 groupsZ)
     if (!groupsX)
         return;
     PrepareDispatch();
-    CommandBuffer01496a80 &buffer = commands;
-    FUN_0132eb10(&member4aa8);
-    const u32 mode = member4aa8.csBits;
+    CommandBuffer01496a80 &buffer = context.commands;
+    FUN_0132eb10(&context.member);
+    const u32 mode = context.member.csBits;
     if (buffer.remaining() >= 9 || buffer.reserve(&buffer, 9, buffer.userData)) {
-        const u32 low = unknown47e8 & 1;
+        const u32 low = context.commands.unknown28 & 1;
         if (sceGnmDispatchDirect(buffer.cursor, 9, groupsX, groupsY, groupsZ, (mode << 3) | low) ==
             0)
             buffer.cursor += 9;
     }
-    if (member4aa8.flagse55d & 1) {
-        CommandBuffer01496a80 &member = *member4aa8.commands;
+    if (context.member.flagse55d & 1) {
+        CommandBuffer01496a80 &member = *context.member.commands;
         if (member.remaining() >= 2 || member.reserve(&member, 2, member.userData)) {
             u32 *packet = member.cursor;
             packet[0] = 0xc0008500;
             packet[1] = 0;
             member.cursor += 2;
         }
-        member4aa8.flagse55d = 0;
-        member4aa8.unknowne55e = true;
+        context.member.flagse55d = 0;
+        context.member.unknowne55e = true;
     }
     COMMAND_BUFFER_WAIT_FOR_COMPUTE(buffer, 0x80400000);
     ++dispatches;

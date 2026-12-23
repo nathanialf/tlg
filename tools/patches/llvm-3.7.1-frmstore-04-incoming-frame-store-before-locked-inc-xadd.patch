@@ -1,0 +1,101 @@
+llvm-3.7.1 local rule: after register allocation, a store to the frame of a
+value the region does not compute waits one cycle for a locked increment or a
+32-bit exchange-and-add
+(no upstream state)
+
+This patch CHANGES THE POST-RA SCHEDULING DAG ONLY
+(ScheduleDAGInstrs::buildSchedGraph with IsPostRA). frmstore-01 and -02 give
+the Barrier edge from a frame store to an LCMPXCHG below it (3.7.1
+lib/CodeGen/ScheduleDAGInstrs.cpp line 937, latency 0) TrueMemOrderLatency
+(1). This one gives it to the edge into an x86 LOCK_INC, or an LXADD of 32
+bits or less, when the store does not load, is addressed off the frame or
+stack pointer, and stores an immediate or one register that no instruction of
+the region above the store defines, killed or not. Unchanged: every other
+barrier (LOCK_DEC, LXADD64, LCMPXCHG and its rules), heap and global stores,
+volatile stores (the stack guard's: a barrier themselves), a store of a value
+the region computes, the queue.
+
+Applies after frmstore-02 (tools/patches order: frmstore-01, -02, -04, then
+lockload-01, lockreload-01).
+
+Question (FUN_00618dc0 0x619610, FUN_00aa91f0 0xaa934e; FUN_0052bd30
+0x52bee4): the base stores the spill before the lock's register-only inputs;
+3.7.1 takes the inputs first (height 1 above the lock; the store 0). Base
+census (sites, the store before / after a ready input) of an immediate or a
+register live into the region: `lock inc` 150 / 3, xadd 32 / 10. The 8 of the
+10 that the LXADD64 exception leaves alone are every 64-bit site the edge
+could move. At 21 of the `lock inc` sites the register is redefined before the
+lock and the store still stands first, 7 of them by an instruction this lock
+does not wait for, so a redefinition is no condition there.
+
+Measured (round 1980X, code generation over the linked module of origin/main
+634d92805, control 12,812 of 12,812 rows equal; on top of lockreload-02): 0
+rows lost, 7 functions change, FUN_00aa91f0 to EQUAL.
+
+--- a/lib/CodeGen/ScheduleDAGInstrs.cpp
++++ b/lib/CodeGen/ScheduleDAGInstrs.cpp
+@@ -546,6 +546,52 @@
+   return StringRef(TII->getName(MI->getOpcode())).startswith("LCMPXCHG");
+ }
+ 
++// An x86 LOCK_INC, or an LXADD of 32 bits or less: a locked increment or
++// exchange-and-add.
++static bool isLockedIncOrXadd(const SUnit *SU) {
++  const MachineInstr *MI = SU->getInstr();
++  const TargetInstrInfo *TII =
++      MI->getParent()->getParent()->getSubtarget().getInstrInfo();
++  StringRef N = TII->getName(MI->getOpcode());
++  return N.startswith("LOCK_INC") ||
++         (N.startswith("LXADD") && N != "LXADD64");
++}
++
++/// A store to the frame of a value the scheduling region does not compute: an
++/// immediate, or one register that no instruction of the region above the store
++/// defines.
++static bool storesIncomingValueToFrame(
++    const MachineInstr *MI, const MachineFunction &MF,
++    MachineBasicBlock::iterator RegionBegin) {
++  const TargetSubtargetInfo &ST = MF.getSubtarget();
++  const TargetRegisterInfo *TRI = ST.getRegisterInfo();
++  unsigned FP = TRI->getFrameRegister(MF);
++  unsigned SP = ST.getTargetLowering()->getStackPointerRegisterToSaveRestore();
++  bool OnFrame = false;
++  unsigned Reg = 0;
++  for (const MachineOperand &MO : MI->operands()) {
++    if (!MO.isReg() || !MO.getReg())
++      continue;
++    if (MO.isDef())
++      return false;
++    if (MO.getReg() == FP || MO.getReg() == SP)
++      OnFrame = true;
++    else if (Reg)
++      return false;
++    else
++      Reg = MO.getReg();
++  }
++  if (!OnFrame)
++    return false;
++  if (Reg)
++    for (MachineBasicBlock::iterator I = RegionBegin; &*I != MI; ++I)
++      for (const MachineOperand &MO : I->operands())
++        if (MO.isReg() && MO.isDef() && MO.getReg() &&
++            TRI->regsOverlap(MO.getReg(), Reg))
++          return false;
++  return true;
++}
++
+ // This MI might have either incomplete info, or known to be unsafe
+ // to deal with (i.e. volatile object).
+ static inline bool isUnsafeMemoryObject(MachineInstr *MI,
+@@ -1018,6 +1064,11 @@
+             (storesFreeValueToFrame(MI, MF) ||
+              storesLiveThroughValueToFrame(MI, MF, RegionBegin, RegionEnd)))
+           Dep.setLatency(TrueMemOrderLatency);
++        // So does, above a locked increment or exchange-and-add, a store to the
++        // frame of a value the region does not compute.
++        if (IsPostRA && !MI->mayLoad() && isLockedIncOrXadd(BarrierChain) &&
++            storesIncomingValueToFrame(MI, MF, RegionBegin))
++          Dep.setLatency(TrueMemOrderLatency);
+         BarrierChain->addPred(Dep);
+       }
+ 

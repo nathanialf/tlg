@@ -7,6 +7,7 @@
 #include "tlg_types.h"
 #include "tlg_game_array.h"
 #include "tlg_game_name.h"
+#include "tlg_game_nametable.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object016b85e0.h"
 #include "tlg_game_object016b9108.h"
@@ -58,19 +59,19 @@ class Joint0148a5e0 : public Object016b85e0 /* derived name */
     u8 unknown270[0x10];
 };
 
-/* derived names: an entry of a model's joint table: the name's index twice
- * (the key and its hash), the joint's index, the next entry of the bucket */
+/* derived names: an entry of a model's joint table: the name and its hash,
+ * which is its index, the joint's index, the next entry of the bucket */
 struct JointEntry0148a5e0 { /* derived name */
-    u32 hash0;              /* +0x0 */
-    u32 name4;              /* +0x4 */
-    u16 index8;             /* +0x8 */
+    u32 hash;               /* +0x0 */
+    Name name;              /* +0x4 */
+    u16 value;              /* +0x8: the joint's index */
     u8 unknowna[0x6];
-    JointEntry0148a5e0 *next10; /* +0x10 */
+    JointEntry0148a5e0 *next; /* +0x10 */
 };
 
 /* derived names: a model, a scene node (FUN_00ca2f80 finds it among an
- * object's children), its joints (+0x238, in the node's tail) and, when
- * +0x478 is set, the table of 64 buckets that finds them by name (+0x260).
+ * object's children), its joints (+0x238, in the node's tail) and the table
+ * that finds them by name (+0x260), which may be empty.
  * Its type registers as "Skeleton" (FUN_00e10cd0, 0xe48e54: D_5948ec8, size
  * 0x490, parent "Entity"; "Bone" at +0x238, "charaScale" at +0x258) */
 class Model0148a5e0 : public Object016b85e0 /* derived name */
@@ -89,9 +90,9 @@ class Model0148a5e0 : public Object016b85e0 /* derived name */
     Transforms00beee10 *transforms; /* derived name */
     float charaScale;               /* +0x258 */
     u8 unknown25c[0x4];
-    JointEntry0148a5e0 *buckets[64]; /* +0x260 */
-    u8 unknown460[0x18];
-    int hashed; /* +0x478 */
+    /* +0x260: 64 buckets (`and eax, 0x3f`), the pool of 0x18 bytes, then the
+     * number of entries at +0x478, which jointIndex tests */
+    NameTable<JointEntry0148a5e0, 64> indices; /* derived name */
 };
 
 /* derived names: the member at +0x40 of a model's owner that holds the
@@ -102,7 +103,7 @@ struct Skeleton0148a5e0 { /* derived name */
     Model0148a5e0 *model; /* +0x0 */
 
     /* the index of the joint with the name, -1 without one: through the
-     * table when the model has it, else each joint in turn. Out of line
+     * table when it has entries, else each joint in turn. Out of line
      * (src/game/joints.cpp): the base has no copy of it, and 136 functions
      * hold its body (the test of +0x478 and the bucket `and ecx, 0x3f`), so
      * the link inlines it at every call. At the unit stage it is a call that

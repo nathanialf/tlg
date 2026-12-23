@@ -9,7 +9,7 @@
  * for it; the same body as FUN_01303bd0 with its buffer at +0x60 */
 void JsDeviceContext::setRegister215(u32 low, u32 middle, u32 high)
 {
-    CommandBuffer01496a80 &commands = this->commands;
+    CommandBuffer01496a80 &commands = context.commands;
     if (commands.remaining() < 3 && !commands.reserve(&commands, 3, commands.userData))
         return;
     u32 *packet = commands.cursor;

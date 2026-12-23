@@ -2217,3 +2217,97 @@ tree is the proof of no change elsewhere.
 
 **Trigger to revisit.** A guard address kept in a register that is saved to the stack and reloaded, or handed over
 through a second register.
+
+## D146. After allocation the reload of a compare-exchange's spilled operand is taken last: lockreload-02, a local rule (2026-12-22)
+
+**The question.** D122 (lockreload-01) puts a lock's spill reload at its use, below the lock's own inputs. In the base it also stands below a node the lock does not wait for: `mov r14d, 1`, the NEXT lock's value, above
+`mov rdx, [rbp-0x80]; lock cmpxchg [rdx], ecx` (0x13afbf0 in FUN_013af8f0, 0x13b01b0 in FUN_013afea0), and the same at 0x1334184 in FUN_01333b70. This build takes the reload first. With the order right the three functions are equal.
+
+**The mechanism (LLVM 3.7.1).** The post-RA list scheduler takes the highest available node (`latency_sort`, lib/CodeGen/LatencyPriorityQueue.cpp:23). D122 gave the reload its lock's height, 8 in FUN_013af8f0's block; the next lock's constant has height 4
+(`b2150/r2150/pra.txt` 14960-15100). No latency on the reload's own edge puts it below 4, so this is the queue's order and not an edge's.
+
+**What the base shows (`x1930/a1.py`, `a2.py`; the first re-run in round 1978X with the same count).** 1,470 locks of the game region are fed by a frame reload. At a compare-exchange whose reload has no other reader, 118 nodes the lock does not wait for stand above the
+reload (94 register-only, 20 rip loads, 4 frame loads) and 1 between it and the lock (0xed7a17, a named local's load: D122). For `lock inc` it is 404 above and 23 between: the rule names LCMPXCHG only.
+
+**The decision.** `tools/patches/llvm-3.7.1-lockreload-02-cmpxchg-reload-taken-last.patch`: in `latency_sort`, after the locked decrement's test, a load of one memory operand whose every data successor is an LCMPXCHG at latency 0 (the edge only lockreload-01 makes)
+loses to every other available node. No public release has it: a local rule.
+
+**Alone over the module (round 1980X, code generation over the linked module of 634d92805, `x1980/log/one.out`).** 9 functions change, 0 of 12,812 rows lost, 4 newly equal: FUN_00206580, FUN_00c2a2e0, FUN_00c51ca0, FUN_00cf0e60. All four are this rule's.
+
+**Candidates (round 1930X, module of 2e695072).** ld1, the rule: 3 functions change, 0 rows. ld3, the reload into any locked instruction: 4, 0 rows; not clean in the census. ld1 taken.
+
+**Source forms excluded.** The reload is the allocator's and the constant is the next lock's operand: no statement orders the two. FUN_01333b70 is 373 of 375 with this order the only difference (`s2200/r2200/main_patch/never.tsv`, its row for the function: "one order at 0x1334184, the post-RA queue").
+That is a reading and a residual, not a list of refuted compiles: no worker's file holds one for this order.
+
+**Trigger to revisit.** A written base function with a node the lock does not wait for between such a reload and its compare-exchange.
+
+## D147. A frame store of a value the region does not define waits a cycle for a locked increment or a 32-bit exchange-and-add below it: frmstore-04, a local rule (2026-12-23)
+
+**The question.** D111 and D119 (frmstore-01, -02) give a frame store's order edge into an LCMPXCHG one cycle when the stored value is free or lives through the region. Two orders are left. At 0xeabddb (FUN_00eabda0) the base stores a record pointer the region has just LOADED before the exchange's
+`xor eax, eax`. And before `mov r, -1; lock xadd [mem], r` it stores a spill ahead of the constant (0x619610 in FUN_00618dc0, 0xaa934e in FUN_00aa91f0, where it is the whole difference). This build puts the constant first in all three.
+
+**The mechanism (LLVM 3.7.1).** One edge for both: the Barrier edge from a store to the barrier chain below it, `BarrierChain->addPred(SDep(SU, SDep::Barrier))`, lib/CodeGen/ScheduleDAGInstrs.cpp:937, latency 0. The lock's constant has a data edge of 1, so it stands one higher and is taken first. At `TrueMemOrderLatency`
+(1, :869) the two tie and the lower NodeNum, the store, goes first. FUN_00618dc0's region: heights 5 and 4 (tree c, `c2248/r2248/log/p15.pra.txt` 22460-22560). The guard's store is not reached: it is volatile, a barrier itself (:870-889).
+
+**frmstore-04, what the base shows.** Every frame store of a region above a `lock inc` or `lock xadd` against the lock's ready register-only inputs (`x1932/q2/cx.py`, re-run in round 1978X), sites with the store before / after the input:
+
+| the stored value | xadd | inc |
+|---|---|---|
+| an immediate | 4 / 2 | 13 / 1 |
+| a register the region does not define above the store | 28 / 8 | 137 / 2 |
+| a register the region defines | 0 / 4 | 0 / 163 |
+
+The 8 are one shape (`mov rax, -1; mov [slot], r14; lea r14, [rdi+8]; lock xadd [rdi+8], rax`) with two marks: the xadd is of 64 bits, and the stored register is redefined before the lock. Round 1980X told the two apart on the `lock inc` sites (`x1980/cx80.py`): there the register is redefined before the lock at 21 sites with the store first and 1 with it after
+(0xa4604f, an input with a longer path of its own), and at 7 of the 21 the redefining instruction is one this lock does not wait for (0x2dec0f, 0x33545e, 0x86d761, 0x86d933, 0xa1ce1d, 0xbd0ac1, 0xd442c4). So the redefinition is no condition of the `lock inc`; the condition is: **no instruction of the region above the store defines the stored register, and an xadd is not of 64 bits.** Round 1978X put the sites to the 81 stores whose next lock is an xadd,
+one by one (`x1978/t/table78.md`; 44 store first, 37 input first):
+
+| the store | base order | sites |
+|---|---|---|
+| incoming value, no redefinition | store first | 36 |
+| the constant itself redefines the stored register (`mov [f], rax; mov eax, 1; lock xadd [m], rax`) | store first, forced at any latency | 6 (0xd6b9bb, 0xe9efed, 0x12ffc73, 0x130c6b1; 0x1be370, 0x1bec66 below a `lock inc`) |
+| below a `lock inc`, chained above one of those by its object | store first, forced (inferred: both slots are members of the object at rbp-0x1040) | 2 (0x1be36a, 0x1bec60) |
+| redefined by another instruction before the lock | input first | 8, all 64-bit |
+| the value defined by the region | input first | 7 |
+| the stack guard's store | input first | 2 |
+| behind the chained store of a loaded value of the same object | input first (inferred: the order chain of one object) | 2 (0xe9ffea, 0xea083c) |
+| below a Name's raise (`lock inc`), the constant above the raise | input first | 18 |
+
+**No site is left out.** Two readings of the draft of round 1976X are withdrawn. "No store-first site redefines its register" is false (the six above; they are forced and decide nothing). "The first lock of the region" is not a condition of the base: the 18 sites below a raise all store an index read again later, and latency 1 does not move
+the written ones (the row FUN_00e7cc70, FUN_001b11d0, FUN_008e68d0: compiled). Whether the store KILLS the register is not a condition either: 0x3e1ce8 stores a pointer the next instruction reads.
+On the 81 xadd sites the width and the redefinition predict the same. They differ on `lock inc` sites with a redefinition only: the 21 above, and in the module one draft, `Object016c1558::slot5` (FUN_010e9860), where the width rule gives the base's order (0x10ea04a: the store, `lea`, `shl`, `lock inc`) and the redefinition does not.
+A third form, the redefinition asked of the xadd alone, cannot be told from the width by any site of the base or the module.
+
+**The decision.** `tools/patches/llvm-3.7.1-frmstore-04-incoming-frame-store-before-locked-inc-xadd.patch`: the edge into a LOCK_INC, or an LXADD of 32 bits or less, takes one cycle when the store does not load, is addressed off the frame or the stack pointer and stores an immediate or one register that nothing of the region above the store defines. NOT changed: LOCK_DEC, LXADD64, heap, global and volatile stores, every other
+edge, the queue. No public release has it as it stands (r259673, 3.9.1 / 4.0.0, gives the latency to every store before a barrier that may load, D111's t1 family): a local rule.
+
+**Held: frmstore-03 (a value the region LOADED, above a compare-exchange).** Alone over the module it changes no function (0 of 16,623), and with the two others none. Its one witness is FUN_00eabda0, whose text is not in main: EQUAL in a mini with it, unequal without. It is to be installed with that text or not at all. What the base shows (`x1930/a3.py`, 504 frame stores in compare-exchange regions): a loaded value that lives out stands before the exchange's constant at 0xeabddb and 0xa0b334, where both become available together. In the 26 cases of the other order the constant is free before the load's five cycles are
+over (0xeabf93, 0xeb0325, 0xeb2b2c, 0xbe2111, 0x1333bb0), which latency 1 leaves as it is. A `lea`-defined value stays after (0xf00e10, in the rowed FUN_00f00e10): loads only.
+
+**Candidates.** Compared over the module of 634d92805 (control 12,812 of 12,812 rows equal), on top of lockreload-02:
+
+| | the store's edge takes one cycle when | changed besides | rows lost | the drafts' sites |
+|---|---|---|---|---|
+| lx1 (round 1976X, module of 89cca17a4) | above an LXADD, the stored value is free (killed) | 2 | 0 | FUN_00aa91f0 EQUAL; `Object016bd3b0::readBack` takes the order the 8 sites refuse |
+| lx7 | lx1 and the register not redefined before the lock | 1 | 0 | FUN_00aa91f0 EQUAL |
+| in33 (round 1978X) | above an LXADD or a LOCK_INC, the region does not define the stored register before the lock, killed or not | 6 | 0 | FUN_00aa91f0 EQUAL; and the base's order at 0x52bee4 and 0x52c1f4 (FUN_0052bd30, `Object016ab238::slot15`), 0x2e24d0 (FUN_002e24a0), 0x8e1737 (FUN_008e1680), 0x883050 (FUN_00882f30) and 0x3e1ce8 (FUN_003e1b40), which lx7 leaves |
+| **wid, taken** (round 1980X) | above a LOCK_INC or an LXADD but LXADD64, the region does not define the stored register above the store | 7 | 0 | in33's, and `Object016c1558::slot5` |
+
+wid is wider than lx7 and is taken because the base shows it: five written drafts hold sites that lx7 misses, every site named takes the base's order for the store and the lock's input (disassembly read on both sides), and no row moves. readBack is unchanged by it, and says nothing either way: its own base function,
+FUN_00df3010, has no frame store in that run (0xdf309f: `mov rax, -1; lea rbx, [rsi+8]; lock xadd`); the spill is our draft's.
+
+**Source forms excluded.** The stores are the allocator's spills: no statement names them. FUN_00aa91f0 took six compiles of source forms with this one instruction left (round 2152E, the function's note in `leaf_00aa91f0.cpp`). For FUN_00618dc0 the two forms in `c2248/r2248/main_patch/never.tsv` ("saveVolumes static alone", "null test round FUN_00cbc2d0") were
+refuted on paper and by call sites, NOT compiled.
+
+**What it leaves.** The immediate store at 0x1335511 (an equal store of its region stands before the input), 0x8dd3b3 and 0xa4604f (the input has a longer path of its own).
+
+**Trigger to revisit.** A written base function with a frame store of an incoming value above a locked increment or exchange-and-add that stands after the lock's constant.
+
+## The measurement of D146 and D147 (one compiler, the two patches together)
+**The files and their order.** `llvm-3.7.1-frmstore-04-incoming-frame-store-before-locked-inc-xadd.patch` and `llvm-3.7.1-lockreload-02-cmpxchg-reload-taken-last.patch`, in `x1980/patches_final/`. In the glob's order (after the host patch) every patch that touches lib/CodeGen/ScheduleDAGInstrs.cpp or LatencyPriorityQueue.cpp was applied to the tarball's two files (`x1980/log/fin.out`): no reject.
+
+**The compiler.** The installed line's objects (x1920's build34) and those two files, relinked (`x1980/cc/clang-fin`). A full build of the tarballs with the two patches was NOT made; round 1978X's full build had the three files.
+
+**The module (round 1980X, code generation over the linked bitcode of 634d92805).** Control, the installed compiler: 12,812 game rows, 12,812 equal. The candidate: **0 lost**; of 16,623 functions 16 change; 5 newly equal: FUN_00aa91f0 (frmstore-04), FUN_00206580, FUN_00c2a2e0, FUN_00c51ca0, FUN_00cf0e60 (lockreload-02).
+With patch 33 (FUN_01333b70) and tree c's draft of FUN_00618dc0 in the module: both EQUAL (1,884 and 7,077 bytes). In minis FUN_013af8f0 and FUN_013afea0 EQUAL. The 84 src/sce units are byte-identical under the installed and the candidate compiler. The libraries (LLVM 3.3) do not take the patches.
+
+**The gate's relocation step** (`layout_link.apply_relocs`, tree x at 563c3322d, over round 1978X's objects, whose code for these seven functions is the same): FUN_00206580, FUN_00aa91f0, FUN_00c2a2e0, FUN_00c51ca0, FUN_00cf0e60, FUN_01333b70, FUN_00618dc0: bytes, targets and constants IDENTICAL to the base, 0 errors. The gate itself was not run.

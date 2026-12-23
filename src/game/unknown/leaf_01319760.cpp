@@ -19,7 +19,7 @@ void JsDeviceContext::CopyStructureCount(JsBuffer *pDstBuffer, u32 DstAlignedByt
     if (count != ~0u) {
         *reinterpret_cast<u32 *>(address) = count;
     } else {
-        CommandBuffer01496a80 &commands = this->commands;
+        CommandBuffer01496a80 &commands = context.commands;
         u32 base = counterBase;
         if (commands.remaining() >= 7 || commands.reserve(&commands, 7, commands.userData)) {
             u64 source = base + slot * sizeof(u32);

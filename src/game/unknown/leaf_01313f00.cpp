@@ -20,24 +20,25 @@ void JsDeviceContext::Dispatch(u32 groupsX, u32 groupsY, u32 groupsZ)
     if (!groupsX)
         return;
     PrepareDispatch();
-    FUN_0132eb10(&member4aa8);
-    const u32 mode = member4aa8.csBits;
-    if (commands.remaining() >= 9 || commands.reserve(&commands, 9, commands.userData)) {
-        const u32 low = unknown47e8 & 1;
-        if (sceGnmDispatchDirect(commands.cursor, 9, groupsX, groupsY, groupsZ,
+    FUN_0132eb10(&context.member);
+    const u32 mode = context.member.csBits;
+    if (context.commands.remaining() >= 9 ||
+        context.commands.reserve(&context.commands, 9, context.commands.userData)) {
+        const u32 low = context.commands.unknown28 & 1;
+        if (sceGnmDispatchDirect(context.commands.cursor, 9, groupsX, groupsY, groupsZ,
                                  (mode << 3) | low) == 0)
-            commands.cursor += 9;
+            context.commands.cursor += 9;
     }
-    if (member4aa8.flagse55d & 1) {
-        CommandBuffer01496a80 &member = *member4aa8.commands;
+    if (context.member.flagse55d & 1) {
+        CommandBuffer01496a80 &member = *context.member.commands;
         if (member.remaining() >= 2 || member.reserve(&member, 2, member.userData)) {
             u32 *packet = member.cursor;
             packet[0] = 0xc0008500;
             packet[1] = 0;
             member.cursor += 2;
         }
-        member4aa8.flagse55d = 0;
-        member4aa8.unknowne55e = true;
+        context.member.flagse55d = 0;
+        context.member.unknowne55e = true;
     }
     ++dispatches;
     groups += groupsX * groupsY * groupsZ;

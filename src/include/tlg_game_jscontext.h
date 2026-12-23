@@ -42,6 +42,8 @@ struct JsMappedSubresource {
 class JsContext : public Object0130acb0 /* derived name */
 {
   public:
+    explicit JsContext(u32 kind) : Object0130acb0(kind) {}
+
     /* slot 3: the device's is empty (0x1af750), the compute context's starts
      * its command buffer again (0x1302bb0) */
     virtual void Reset() = 0; /* derived name */

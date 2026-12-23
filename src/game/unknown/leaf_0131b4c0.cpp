@@ -7,6 +7,6 @@
  * set to 0x11000102 */
 void JsDeviceContext::BeginOcclusion(void *block)
 {
-    commands.writeCounterAddress(static_cast<const u64 *>(block), 0);
-    commands.setRegister1(0x11000102);
+    context.commands.writeCounterAddress(static_cast<const u64 *>(block), 0);
+    context.commands.setRegister1(0x11000102);
 }

@@ -9,6 +9,15 @@
 #define JS_DEVICE_CPP /* derived name */                                                           \
     "D:\\trico\\engine\\anzu\\engine_src\\render\\ps4\\JsDevice.cpp"
 
+namespace sce
+{
+namespace Gnm
+{
+/* the name the check spells (0x15cc795), the value it compares with */
+static const u32 kGdsAccessibleMemorySizeInBytes = 0xbf00;
+} // namespace Gnm
+} // namespace sce
+
 /* the label is passed on (AllocateGarlicMemory: `mov ecx, [rbp-0x234]`;
  * AllocateOnionMemory leaves its own in ecx) */
 void *FUN_0131e0c0(Gomalloc012fe750 *heap, u64 size, u64 alignment, u32 label); /* derived name */
@@ -65,6 +74,16 @@ void *JsDevice::AllocateOnionMemory(u32 size, u32 alignment, u32 label)
     }
     ANZU_ASSERT(JS_DEVICE_CPP, 697, p != nullptr);
     return p;
+}
+
+/* AllocateGdsMemory (the report's name, 0x15cc7d1): inlined at both of its
+ * calls (0x130ce66, 0x130cf99) */
+u32 JsDevice::AllocateGdsMemory(u32 size, u32 alignment)
+{
+    const u32 offset = (m_currentGdsTop + alignment - 1) & ~(alignment - 1);
+    m_currentGdsTop += size;
+    ANZU_ASSERT(JS_DEVICE_CPP, 784, m_currentGdsTop < sce::Gnm::kGdsAccessibleMemorySizeInBytes);
+    return offset;
 }
 
 void deallocateGarlic(void *address)

@@ -32,9 +32,11 @@ static inline Object016b85e0 *childWithRecord(const Object016b85e0 *node)
     return 0;
 }
 
-// NONMATCHING: in a mini with func_00503fb0.cpp 138/155 at 588 bytes: only the registers of the
-// component lookup's loop (count, index and found in eax, ecx, edx where the base has ecx, edx,
-// eax; leaf_00468c40.cpp's second lookup is the same class)
+// NONMATCHING: 145/155 at the base's 588 bytes, every instruction in its place: only the registers of the component
+// look-up's loop (found, count and index in rcx, eax, edx where the base has rax, ecx, edx). The allocator takes the
+// longer range first and found is 588 slots against the count's 590; the base's is two slots longer or its rivals
+// shorter (the class of FUN_00468c40, FUN_0075e810 and FUN_00ad78e0). The second loop's result is declared after its
+// index: the base asks the count before it (0x469f51, then 0x469f57), the order of the two phis in the loop's header
 int FUN_00469d40(lua_State *state) /* derived name */
 {
     Object016b85e0 *found = 0;
@@ -54,8 +56,11 @@ int FUN_00469d40(lua_State *state) /* derived name */
                 }
                 if (!found) {
                     const int count = parent->children.size();
-                    for (int i = 0; i < count && !found; ++i)
-                        found = childWithRecord(parent->children.at(i));
+                    int i = 0;
+                    Object016b85e0 *grandchild = 0;
+                    for (; i < count && !grandchild; ++i)
+                        grandchild = childWithRecord(parent->children.at(i));
+                    found = grandchild;
                 }
             }
         }

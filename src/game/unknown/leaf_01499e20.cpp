@@ -13,7 +13,7 @@ void JsDeviceContext::PushMarker(const char *marker)
 {
     const u32 length = strlen(marker);
     const u32 words = 2 * ((length + 12) / 8) + (length + 8) / 4 + 2;
-    CommandBuffer01496a80 &commands = this->commands;
+    CommandBuffer01496a80 &commands = context.commands;
     if (commands.remaining() < words && !commands.reserve(&commands, words, commands.userData))
         return;
     if (sceGnmInsertPushMarker(commands.cursor, words, marker) == 0)

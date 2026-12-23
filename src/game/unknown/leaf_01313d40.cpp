@@ -20,37 +20,40 @@ void JsDeviceContext::DispatchIndirect(JsBuffer *pBufferForArgs, u32 offset)
 {
     PrepareDispatch();
     const u64 address = reinterpret_cast<u64>(pBufferForArgs->entry30);
-    if (commands.remaining() >= 4 || commands.reserve(&commands, 4, commands.userData)) {
-        u32 *packet = commands.cursor;
+    if (context.commands.remaining() >= 4 ||
+        context.commands.reserve(&context.commands, 4, context.commands.userData)) {
+        u32 *packet = context.commands.cursor;
         packet[0] = 0xc0021102;
         packet[1] = 1;
         packet[2] = static_cast<u32>(address) & 0xfffffff8;
         packet[3] = static_cast<u8>(address >> 32);
-        commands.cursor += 4;
+        context.commands.cursor += 4;
     }
-    if (commands.remaining() >= 2 || commands.reserve(&commands, 2, commands.userData)) {
-        u32 *packet = commands.cursor;
+    if (context.commands.remaining() >= 2 ||
+        context.commands.reserve(&context.commands, 2, context.commands.userData)) {
+        u32 *packet = context.commands.cursor;
         packet[0] = 0xc0004200;
         packet[1] = 0;
-        commands.cursor += 2;
+        context.commands.cursor += 2;
     }
-    FUN_0132eb10(&member4aa8);
-    const u32 mode = member4aa8.csBits;
-    if (commands.remaining() >= 7 || commands.reserve(&commands, 7, commands.userData)) {
-        const u32 low = unknown47e8 & 1;
-        if (sceGnmDispatchIndirect(commands.cursor, 7, offset, (mode << 3) | low) == 0)
-            commands.cursor += 7;
+    FUN_0132eb10(&context.member);
+    const u32 mode = context.member.csBits;
+    if (context.commands.remaining() >= 7 ||
+        context.commands.reserve(&context.commands, 7, context.commands.userData)) {
+        const u32 low = context.commands.unknown28 & 1;
+        if (sceGnmDispatchIndirect(context.commands.cursor, 7, offset, (mode << 3) | low) == 0)
+            context.commands.cursor += 7;
     }
-    if (member4aa8.flagse55d & 1) {
-        CommandBuffer01496a80 &member = *member4aa8.commands;
+    if (context.member.flagse55d & 1) {
+        CommandBuffer01496a80 &member = *context.member.commands;
         if (member.remaining() >= 2 || member.reserve(&member, 2, member.userData)) {
             u32 *packet = member.cursor;
             packet[0] = 0xc0008500;
             packet[1] = 0;
             member.cursor += 2;
         }
-        member4aa8.flagse55d = 0;
-        member4aa8.unknowne55e = true;
+        context.member.flagse55d = 0;
+        context.member.unknowne55e = true;
     }
     ++dispatches;
 }

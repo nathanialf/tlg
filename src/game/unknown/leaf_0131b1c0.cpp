@@ -12,7 +12,7 @@ u64 *JsDeviceContext::writeEndOfPipeLabel()
 {
     u64 *label = reinterpret_cast<u64 *>(D_5adaaa8->volatileMemory->AllocateInArc(8, 0x40));
     *label = 0x11;
-    CommandBuffer01496a80 &commands = this->commands;
+    CommandBuffer01496a80 &commands = context.commands;
     if (commands.remaining() < 6 && !commands.reserve(&commands, 6, commands.userData))
         return label;
     u64 address = reinterpret_cast<u64>(label) & 0xfffffffff8;

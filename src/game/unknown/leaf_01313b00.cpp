@@ -49,7 +49,7 @@ void JsDeviceContext::PrepareDispatch()
 
     FUN_01498620(0x8000);
 
-    setShader0132bd70(&member4aa8, m_pCurrentComputeShader->shader, &member4aa8.stages[0]);
+    setShader0132bd70(&context.member, m_pCurrentComputeShader->shader, &context.member.stages[0]);
 
     m_pCurrentComputeShader->unknown2c = unknown47ac;
     FUN_0131cdb0(0, 5, &m_pCurrentComputeShader->usage);

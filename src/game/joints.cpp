@@ -4,20 +4,24 @@
  * file's name is derived. */
 #include "tlg_game_joints0148a5e0.h"
 
+/* derived name: with no entries in the table each joint in turn, else the
+ * table's entry of the name (NameTable::find). The table's search stands
+ * last: where a caller keeps a value across the lookup each miss stores it
+ * for itself (0x7a0372, 0x7a03b5, 0x7a03bf, 0x7a03c9 in FUN_007a01e0; the
+ * same in FUN_007661e0, FUN_00772680, FUN_00790e50), which the code
+ * generator folds into one when a search's end stands before the join and
+ * not the entry's index. */
 s16 Skeleton0148a5e0::jointIndex(const Name &name) const
 {
     const Model0148a5e0 *joints = model;
-    if (joints->hashed) {
-        for (const JointEntry0148a5e0 *entry = joints->buckets[name.index & 63]; entry;
-             entry = entry->next10)
-            if (entry->hash0 == name.index && entry->name4 == name.index)
-                return entry->index8;
+    if (!joints->indices.size()) {
+        for (unsigned i = 0; i < joints->joints.size(); ++i)
+            if (joints->joints.at(i)->name210 == name)
+                return i;
         return -1;
     }
-    for (unsigned i = 0; i < joints->joints.size(); ++i)
-        if (joints->joints.at(i)->name210 == name)
-            return i;
-    return -1;
+    const JointEntry0148a5e0 *entry = joints->indices.find(name.index);
+    return entry ? entry->value : -1;
 }
 
 s16 Model0148a5e0::jointCount() const
