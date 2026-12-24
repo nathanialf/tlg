@@ -6,33 +6,6 @@
 #include "tlg_game_trianglenormal.h"
 #include "tlg_libc.h"
 
-/* derived names: what the object below keeps of each node it was made from
- * (the pointer goes to a result's +0x40); the rest is not traced */
-struct Element0021e410 { /* derived name */
-    u8 unknown0[0x28];
-    Object016b85e0 *node; /* +0x28: null for one without a node (0x21e4ad) */
-};
-
-/* derived names: a triangle of the object below, 0xc0 bytes */
-struct Triangle0021e410 {  /* derived name */
-    Float4Data corners[3]; /* +0x0 */
-    u8 unknown30[0x70];
-    int element; /* +0xa0: which of the object's elements it is of (0x21e499) */
-    u8 unknowna4[0x4];
-    unsigned index; /* +0xa8: its word among its node's attributes (0x21e63c) */
-    u8 unknownac[0x14];
-};
-
-/* derived names: the object a query reads its triangles from */
-class Object0021e410 : public Counted00c14bc0 /* derived name */
-{
-  public:
-    u8 unknown10[0x18];
-    Array01343a80<Element0021e410 *> elements; /* +0x28 */
-    u8 unknown40[0x8];
-    Array01343a80<Triangle0021e410> triangles; /* +0x48 */
-};
-
 /* a result for each triangle of the object that has an area: its corners and plane, its element, its
  * word's index and the mask the records make. The records are only read through (0x21e64c, 0x21e679).
  * The object is handed over as its base (seven callers, 0x20c8cd to 0x133a7d9); that it is of the class

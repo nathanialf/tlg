@@ -651,12 +651,18 @@ static inline void appendCut(Array01343a80<Cut010532f0> &cuts, const Float4A &po
                                 Vector01063ac0(0.0f, 0.0f, 0.0f, 0.0f),
                                 Vector01063ac0(0.0f, 0.0f, 0.0f, 0.0f)};
     unsigned count = 0;
-    if (crossed & 1)
-        points[count++] = first;
-    if (crossed & 2)
-        points[count++] = second;
-    if (crossed & 4)
-        points[count++] = third;
+    if (crossed & 1) {
+        points[count] = first;
+        ++count;
+    }
+    if (crossed & 2) {
+        points[count] = second;
+        ++count;
+    }
+    if (crossed & 4) {
+        points[count] = third;
+        ++count;
+    }
     if (count != 2)
         return;
     cuts.pushOwned(Cut010532f0(points[0], points[1], triangles.at(index).plane, index));
@@ -1170,7 +1176,7 @@ void Object01052d30::FUN_010532f0(FadeState016c1040 *state)
             box.grow(fabsf(across.x), fabsf(across.y), fabsf(across.z));
             box.grow(fabsf(along.x), fabsf(along.y), fabsf(along.z));
             box.grow(fabsf(thickness.x), fabsf(thickness.y), fabsf(thickness.z));
-            for (int j = 0; j < triangles.size(); ++j) {
+            for (unsigned j = 0; j < triangles.size(); ++j) {
                 if (box.meets(boxes.at(j)))
                     appendCut(cuts, point, normal, triangles, j);
             }

@@ -1,0 +1,46 @@
+/* src/include/tlg_game_boxquery013398d0.h: a query of the physics by a box (game region; docs/TARGETS.md).
+ * Every name here is derived. */
+#ifndef TLG_GAME_BOXQUERY013398D0_H
+#define TLG_GAME_BOXQUERY013398D0_H
+
+#include "tlg_game_heaparray0029ce80.h"
+#include "tlg_game_node.h"
+#include "tlg_math.h"
+
+/* derived names: a box by its lowest and its highest corner; empty from its constructor (0x1339fc1:
+ * one 32-byte constant) */
+struct Box013398d0 { /* derived name */
+
+    Box013398d0() : low(1e9f, 1e9f, 1e9f, 1.0f), high(-1e9f, -1e9f, -1e9f, 1.0f) {}
+
+    Box013398d0(const Float4A &low_, const Float4A &high_) : low(low_), high(high_) {}
+
+    Float4A low;  /* +0x0 */
+    Float4A high; /* +0x10 */
+};
+
+/* derived names: the components a box touches (slot 18 of the physics' queue, 0x133a174). Its
+ * constructor empties it once more (0x133a012 to 0x133a0dc: the box zero, the mask, the array and
+ * its block) */
+struct BoxQuery013398d0 { /* derived name */
+
+    BoxQuery013398d0()
+    {
+        clear();
+    }
+
+    void clear() /* derived name */
+    {
+        box.low.set(0.0f, 0.0f, 0.0f, 0.0f);
+        box.high.set(0.0f, 0.0f, 0.0f, 0.0f);
+        mask = 0;
+        found.clearOwned();
+    }
+
+    Box013398d0 box; /* +0x0 */
+    int mask;        /* +0x20 */
+    u8 unknown24[0x4];
+    HeapArray0029ce80<Object01343880 *> found; /* +0x28 */
+};
+
+#endif

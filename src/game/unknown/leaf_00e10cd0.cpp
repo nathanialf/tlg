@@ -566,6 +566,9 @@ extern Type00503fb0 *D_5948eb8; /* derived name */
 extern Type00503fb0 *D_5948ec8; /* derived name */
 extern Type00503fb0 *D_5948ec0; /* derived name */
 extern Type00503fb0 *D_5a8da68; /* derived name */
+/* the flags table of rdNodeFlags, handed on to the unit that registers the
+ * ragdoll classes (leaf_00d15970.cpp reads it at 0xd1bd37) */
+extern Object016c7020 *D_59473b8;
 extern Type00503fb0 *D_59473c0; /* derived name */
 extern Type00503fb0 *D_59473c8; /* derived name */
 extern Type00503fb0 *D_598cf38; /* derived name */
@@ -4239,6 +4242,7 @@ inline void registerRdNode()
             rdNodeFlagsTable.set(Name("SyncPivotToBindPose"), 0, 0, 0);
             rdNodeFlagsTable.set(Name("SyncPivotToAnimation"), 1, 0, 0);
         }
+        D_59473b8 = &rdNodeFlagsTable;
         field.set(0xa, 0x1, Name("boneName", false), noTypeName(), 0x23c);
         fields.push(field);
         field.set(0x4, 0x0, Name("stiffness", false), noTypeName(), 0x244);
@@ -4722,11 +4726,6 @@ inline void registerSoundParam()
 }
 
 /* derived name: the registrations of "ConfigData" and "RenderSettings" and "ObjectArrayBase" and "ObjectArray" and "ReferenceArray" and "Task" and "TaskManager" and "EntityExt" and "BoundingBoxCalculator" and "InstanceCtx" and "SceneRoot" and "Projector" and "Camera" and "ForceEmitter" and "CameraController" and "RenderBatch" and "ShadingGroup" and "RenderShape" and "RenderResource" and "RenderViewport" and "Texture" and "TextureArray" and "GeometryBuffer" and "InstanceBuffer" and "InstanceBuffer2" and "StreamBuffer" and "ShadowGeometry" and "ActionHandler" and "EventHandlerExt" and "Decal" and "DecalGroup" and "Instance" and "InstanceGroup" and "InstancePatchExt" and "SkinningSettings" and "LightingSettings" and "CommonShaderSettings" and "CascadeSettings" and "LightProbe" and "IndirectVolume" and "LightVolumeExt" and "BoundingVolume" and "OccluderVolume" and "FogVolume" and "Portal" and "EffectRenderer" and "SHBlend" and "SHGrid" and "SwingCommonParam" and "SwingExt" and "SwingBuffer" and "GrassType" and "FurType" and "FurEffectBuffer" and "CloudEffect" and "ScreenEffect" and "UnderwaterPostEffect" and "MaterialTexture" and "Material" and "MaterialDesc" and "MaterialCompositeLayer" and "MaterialComposite" and "ExtraMaterialData" and "ParticleMaterialDefinition" and "MaterialDefinitionLayer" and "CustomShaderParam" and "CustomShaderTexture" and "CustomShader" and "CustomShaderLibrary" and "World" and "Mesh" and "Model" and "Bone" and "Skeleton" and "SkeletonDataBind" and "SkinCluster" and "RdNode" and "Ragdoll" and "FacialWeightMap" and "SkinMesh" and "DebugMeshDisp" and "DebugMesh" and "SphereOccluderParamElem" and "SphereOccluderParam" and "SphereOccluderBoneParamElem" and "SphereOccluderBoneParam" and "SphereOccluderParamSet" and "SphereOccluderExt" and "SoundBuffer" and "Sound" and "SoundContext" and "SoundParam", in this order */
-// NONMATCHING: 10817/57329 in a mini of 198 units (round 2084C, e10c; 272777 bytes for 273081; c1f3b0 not
-// defined): 71 of the 84 registration segments equal; the other 13 (from 0xe1bb9b, 0xe21712, 0xe2851b,
-// 0xe30b6b, 0xe31dab, 0xe3ad96, 0xe3f6bb, 0xe4018b, 0xe4156b, 0xe446eb, 0xe47fa2, 0xe487db, 0xe4a10b) are
-// 16 to 48 bytes short: the three-set class (round 2072C), the Name assignments keeping the old index after
-// the lock inc where the base reloads it (`cmp [rbp-0xac], ebx` at 0xe1be0c).
 void FUN_00e10cd0()
 {
     registerConfigData();

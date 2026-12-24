@@ -22599,6 +22599,39 @@ struct hkBlockStream /* derived name */
      * recorded (0x947f0; the writer's 0x939c0 opens each new block with
      * it; the stream's setup 0x94750 runs it in place). derived name. */
     hkBlockStreamBlock *FUN_000947f0(BlockCache *cache);
+
+    /* A cleared block made the stream's last: its index and the stream's
+     * allocator recorded in it (in place at 0x94836, 0x94d0c and in the
+     * other functions that append). derived name. */
+    void appendBlock(hkBlockStreamBlock *block)
+    {
+        const int blockIndex = blocks.getSize();
+        block->pointer10 = allocator;
+        block->header.blockIndexInStream = blockIndex;
+        blocks.pushBack(block);
+    }
+
+    /* The blocks still held packed to the front when some were freed out of
+     * the list (their slots null); the number held (in place at 0x94990,
+     * 0x94880 and 0x94a10). derived name. */
+    int dropFreedBlocks()
+    {
+        int numBlocks = blocks.size;
+        if (partiallyFreed) {
+            hkBlockStreamBlock *const *block = blocks.data;
+            hkBlockStreamBlock **kept = blocks.data;
+            for (int i = 0; i < numBlocks; i++, block++) {
+                if (*block) {
+                    *kept = *block;
+                    kept++;
+                }
+            }
+            numBlocks = int(kept - blocks.data);
+            partiallyFreed = false;
+        }
+        return numBlocks;
+    }
+
     /* Every block given back to the cache in one batch, the ones freed
      * while it was read dropped from the list first, and the stream left
      * empty (0x94990, forty callers). derived name. */

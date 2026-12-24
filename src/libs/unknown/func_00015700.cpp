@@ -1,13 +1,6 @@
 /* src/libs/unknown/: library-region functions (below 0x1a3e00; docs/TARGETS.md) matched before their library is known. */
 #include "tlg_lib_unknown.h"
 
-// NONMATCHING: equal but for the new block's first construction loop: the
-// base zeroes both loops' counters before the first (`xor ecx; xor edx`,
-// the first loop on rdx, the second's counter kept in rcx across it), where
-// greedy gives the first loop rcx here and rematerializes the second's zero
-// after it; the same block constructor in 0x15ae0 allocates as the base
-// (docs/NOTES.md, Round 76A).
-
 /* derived name: entries taken under the lock, a new block added whenever
  * none is free: each in use once (1), cleared, unlinked and without values,
  * stored in turn through the pointer given. */

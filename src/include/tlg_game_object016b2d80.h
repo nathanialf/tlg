@@ -95,6 +95,11 @@ class Object016b2d80 : public Object016b9108 /* derived name */
     Object016b2d80(const Name &name); /* FUN_00aa3600, not written */
     virtual ~Object016b2d80();
 
+    /* FUN_00aa4880: the system put back as its constructor leaves it, but for the predicted points,
+     * then the volumes of the names at +0x110 and +0x114 told to leave. "Ai2InterestSystem_ForceRestart"
+     * calls it on the script's object (FUN_00ab1160), and Object016b2930's reset() on its own (0xa8dff0) */
+    void FUN_00aa4880(); /* derived name */
+
   private:
     u8 unknown24[0x4];
     Ref00503fb0<Object016b9108> held28;  /* +0x28 */

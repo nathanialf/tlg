@@ -9,6 +9,19 @@
 #include "tlg_game_object00c20c00.h"
 #include "tlg_game_object016b9108.h"
 #include "tlg_game_record00217500.h"
+#include "tlg_math.h"
+
+/* derived names: a triangle of the object below, 0xb0 bytes (0x133a896): its corners now and those
+ * of the frame before (FUN_013398d0 makes a plane of each, 0x133b77a and 0x133b875) */
+struct Triangle016c70d0 {  /* derived name */
+    Float4Data corners[3]; /* +0x0 */
+    u8 unknown30[0x10];
+    Float4Data before[3]; /* +0x40 */
+    u8 unknown70[0x34];
+    int reference;  /* +0xa4: which of the object's references it is of (0x133a89d) */
+    unsigned index; /* +0xa8: its word among its node's attributes (0x133aa6e) */
+    u8 unknownac[0x4];
+};
 
 /* derived names: the class whose vtable is at 0x16c70d0
  * (config/vtables.derived.base.txt), over the counted base (slot 2 is its
@@ -36,7 +49,16 @@ class Object016c70d0 : public Counted00c238c0 /* derived name */
     AtomicRef0045c470<Counted00c14bc0> held10;
     Array01343a80<Ref00503fb0<Object016b9108>> references18; /* +0x18 */
     Array01343a80<Record00217500> records30;                 /* +0x30 */
-    Array01343a80<u32> values48;                             /* +0x48 */
+    Array01343a80<Triangle016c70d0> triangles;               /* +0x48 */
+
+    /* what a triangle is of: the held object for every one while there are no references (0x133a88b
+     * to 0x133a8ad) */
+    Counted00c14bc0 *reference(int index) const /* derived name */
+    {
+        if (references18.size() != 0)
+            return references18.at(index).get();
+        return held10.get();
+    }
 };
 
 void FUN_01345750(Object016c70d0 *self); /* derived name */

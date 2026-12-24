@@ -854,9 +854,9 @@ inline void registerDecalFx()
     D_16dc090 = saved;
 }
 
-// NONMATCHING: 9761/9766 in the full mini (round 2402E; the base's 45,314 bytes): one place, 0x8643c2, the
-// making of the material types' static (Object016ce718): the base stores the 6 at +0x18 ahead of the vptr
-// and the four words, this build after them.
+// NONMATCHING: 9762/9766 in the full mini (round 2404E; the base's 45,314 bytes): one place, 0x8643c2, the
+// making of the material types' static (Object016ce718): the base stores the 6 at +0x18 ahead of the vptr,
+// this build behind it; both store the 16 bytes last.
 /* derived name: the registrations of "EffectProcedure" and "ArrayFx" and "EntityFx" and "SoundFx_Data" and "SoundFx" and "ParticleFx" and "MaterialFx" and "VelocityFx" and "AngleFx" and "SelectableArrayFx" and "FxCommandObject" and "FxCommandObjectGroup" and "VibrationFx" and "DecalFx", in this order */
 void FUN_0085eb50()
 {

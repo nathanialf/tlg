@@ -5863,7 +5863,7 @@ FUN_013c8830 src/game/unknown/leaf_013c8830.cpp _Z12FUN_013c8830P14Object013c883
 FUN_013c8850 src/game/unknown/leaf_013c8850.cpp _Z12FUN_013c8850P14Object013c8850PK14Record013c8850
 FUN_001a7000 src/sce/unknown/leaf_001a7000.cpp _Z12FUN_001a7000i
 FUN_0057d340 src/game/unknown/leaf_0057d340.cpp _ZN19CustomAnimationClip5slot7Ev
-FUN_0081b350 src/game/unknown/leaf_0081b350.cpp _Z12FUN_0081b350P14Object0081b350
+FUN_0081b350 src/game/unknown/leaf_0081b350.cpp _Z12FUN_0081b350P14Object00cb65f0
 FUN_0082fbe0 src/game/unknown/leaf_0082fbe0.cpp _Z12FUN_0082fbe0P14Object016b9108Pv
 FUN_00acd590 src/game/unknown/leaf_00acd590.cpp _Z12FUN_00acd590P14Object00acd590
 FUN_00c0ab80 src/game/unknown/leaf_00c0ab80.cpp _Z12FUN_00c0ab80P14Object00c0ab80P14Record00c0ab80
@@ -16123,3 +16123,8 @@ FUN_00047b30 src/libs/unknown/func_00047b30.cpp _ZN10hkBitField12FUN_00047b30Eii
 FUN_000c6630 src/libs/unknown/func_000c6630.cpp _ZN24ConstraintGroups000c663012FUN_000c6630EP9hknpWorldPK24ConstraintGather000c5e30iiP14hknpConstraint
 FUN_0004c420 src/libs/unknown/func_0004c420.cpp _ZN9hknpWorld12FUN_0004c420EP8hknpBody
 FUN_0008f330 src/libs/unknown/func_0008f220.cpp _ZN18BlockListAllocator9blockFreeEPvi
+FUN_00015700 src/libs/unknown/func_00015700.cpp _Z12FUN_00015700P14Object00015700Pvi
+_ZN14Object00015700C1Ei src/libs/unknown/func_00015e00.cpp
+FUN_00094c60 src/libs/unknown/func_00094c60.cpp _ZN13hkBlockStream12FUN_00094c60EP10BlockCache
+FUN_00094880 src/libs/unknown/func_00094990.cpp _ZN13hkBlockStream12FUN_00094880EP10BlockCache
+FUN_0081bb10 src/game/unknown/leaf_0081bb10.cpp

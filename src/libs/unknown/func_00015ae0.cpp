@@ -12,6 +12,8 @@ void Object00015700::FUN_00015ae0()
         }
         Block *nextBlock = block->next;
         new (block) Block();
+        linkEntries(block->entries);
+        block->next = HK_NULL;
         if (nextBlock) {
             block->next = nextBlock;
             block->entries[62].next = &nextBlock->entries[0];

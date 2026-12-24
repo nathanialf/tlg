@@ -74,18 +74,8 @@ struct Object00015700 /* derived name */
     /* A block of 63 entries and the next block (derived names), 0xfc8
      * bytes from the thread's heap. */
     struct Block {
-        /* Every entry free, each linked to the one after it, the last to
-         * none, and no next block (inline where a block is added, 0x15800,
-         * and where every block is reset, 0x15c13). */
-        Block()
-        {
-            for (int i = 0; i < 63; i++) {
-                entries[i].state = -2;
-                entries[i].next = &entries[i + 1];
-            }
-            entries[62].next = HK_NULL;
-            next = HK_NULL;
-        }
+        /* The entries' own constructors (0x15810, 0x15c20). */
+        Block() {}
 
         /* From the thread's heap, untested (0x15808). derived name. */
         static void *operator new(unsigned long numBytes);
@@ -126,11 +116,35 @@ struct Object00015700 /* derived name */
      * from the first (0x15ae0; Class168e810's 0x17a60). derived name. */
     void FUN_00015ae0();
 
+    /* A block's entries made free, each linked to the one after it, the last
+     * to none (inline where a block is added, 0x15830, and where every block
+     * is reset, 0x15c13). In a function of the entries' pointer: the base
+     * starts this loop from the pointer the constructors' loop starts from,
+     * with nothing between the two (0x1580b to 0x15830). derived name. */
+    static void linkEntries(Entry *entries)
+    {
+        for (int i = 0; i < 63; i++) {
+            entries[i].state = -2;
+            entries[i].next = &entries[i + 1];
+        }
+        entries[62].next = HK_NULL;
+    }
+
+    /* A block from the thread's heap, its entries free and no next block
+     * (0x157e9 to 0x1584d, then 0x157b0). derived name. */
+    static Block *newBlock()
+    {
+        Block *block = new Block();
+        linkEntries(block->entries);
+        block->next = HK_NULL;
+        return block;
+    }
+
     /* A new block's entries put at the head of the free ones, the block at
      * the head of the blocks (inline in 0x15700). derived name. */
     void addBlock()
     {
-        Block *block = new Block();
+        Block *block = newBlock();
         block->next = firstBlock;
         firstBlock = block;
         block->entries[62].next = freeEntries;

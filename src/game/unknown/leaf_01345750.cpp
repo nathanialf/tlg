@@ -14,7 +14,7 @@ void FUN_013459e0(Object016c70d0 *self) /* derived name */
 {
     self->records30.lock.lock();
     self->references18.lock.lock();
-    self->values48.lock.lock();
+    self->triangles.lock.lock();
 }
 
 void FUN_01345750(Object016c70d0 *self) /* derived name */
@@ -23,8 +23,8 @@ void FUN_01345750(Object016c70d0 *self) /* derived name */
     FUN_013459e0(self);
     self->records30.removeAll();
     self->references18.removeAll();
-    self->values48.removeAll();
+    self->triangles.removeAll();
     self->records30.lock.unlock();
     self->references18.lock.unlock();
-    self->values48.lock.unlock();
+    self->triangles.lock.unlock();
 }

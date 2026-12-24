@@ -7,6 +7,7 @@
 #include <new>
 #include <stddef.h>
 
+#include "tlg_game_boxquery013398d0.h"
 #include "tlg_game_record008e3510.h"
 #include "tlg_math.h"
 #include "tlg_game_filerecord00e5b7e0.h"
@@ -184,14 +185,12 @@ class Object016ce130 : public Object01388080 /* derived name */
     }
 };
 
-/* derived names: the class whose vtable is at 0x16cb850
- * (config/vtables.derived.base.txt, stored by FUN_00729190, FUN_00729f90 and FUN_00759ff0): a command
- * with two values of four floats at +0x20 and +0x30, 0x40 bytes,
- * 16-byte aligned (the first value is at +0x20 after the name at +0x10, and
- * a run of them is walked in steps of 0x40). The queue's push of a run copies
- * one float by float (FUN_0136a5a0). Its vtable holds the base's
- * destructors. The command of kind 3: a force field's push on the body of
- * that name at a point of the world, both (0, 0, 0, 1) when made (0x14e5420,
+/* derived names: the class whose vtable is at 0x16cb850 (config/vtables.derived.base.txt, stored by
+ * FUN_00729190, FUN_00729f90 and FUN_00759ff0): a command with two values of four floats at +0x20
+ * and +0x30, 0x40 bytes, 16-byte aligned (the first value is at +0x20 after the name at +0x10, and
+ * a run of them is walked in steps of 0x40). The queue's push of a run copies one float by float
+ * (FUN_0136a5a0). Its vtable holds the base's destructors. The command of kind 3: a force field's
+ * push on the body of that name at a point of the world, both (0, 0, 0, 1) when made (0x14e5420,
  * stored at 0xa0ea51) and set after, as the command of kind 5 below. */
 class Object016cb850 : public Object01388080 /* derived name */
 {
@@ -228,13 +227,12 @@ class Object016d0040 : public Object01388080 /* derived name */
     Float4A point; /* +0x30 (derived name) */
 };
 
-/* derived names: the class whose vtable is at 0x16cade0
- * (config/vtables.derived.base.txt, stored by FUN_004a3870, FUN_0072e720, FUN_009ff690 and more): a command
- * with two values of four floats at +0x20 and +0x30 and a 32-bit value at +0x40, 0x50 bytes,
- * 16-byte aligned (the first value is at +0x20 after the name at +0x10, and
- * a run of them is walked in steps of 0x50). The queue's push of a run copies
- * one float by float (FUN_013510e0). Its vtable holds the base's
- * destructors. What the values hold and the constructors are not traced. */
+/* derived names: the class whose vtable is at 0x16cade0 (config/vtables.derived.base.txt, stored by
+ * FUN_004a3870, FUN_0072e720, FUN_009ff690 and more): a command with two values of four floats at
+ * +0x20 and +0x30 and a 32-bit value at +0x40, 0x50 bytes, 16-byte aligned (the first value is at
+ * +0x20 after the name at +0x10, and a run of them is walked in steps of 0x50). The queue's push of
+ * a run copies one float by float (FUN_013510e0). Its vtable holds the base's destructors. What the
+ * values hold and the constructors are not traced. */
 class Object016cade0 : public Object01388080 /* derived name */
 {
   private:
@@ -342,6 +340,8 @@ struct CommandQueue05938c40 { /* derived name */
     virtual void query(Object01345900 *query);
     /* slot 17 (`call [rax+0x88]`, FUN_00502860): a query of the kind the state's int names */
     virtual void query(State0134b090 *state); /* derived name */
+    /* slot 18 (`call [rax+0x90]`, 0x133a174): the components a box touches */
+    virtual void query(BoxQuery013398d0 *query); /* derived name */
 
     /* derived names: a reader's place in the count at +0x360 taken and given back. Defined out of
      * line in leaf_01345900.cpp: the base holds no body of either (the link drops unreferenced

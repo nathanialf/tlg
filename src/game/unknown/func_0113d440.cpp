@@ -11,6 +11,7 @@
 #include "tlg_game_frames013fb310.h"
 #include "tlg_game_name.h"
 #include "tlg_game_vector.h"
+#include "tlg_game_object014068b0.h"
 #include "tlg_game_object0140dc00.h"
 #include "tlg_game_object016c1640.h"
 #include "tlg_game_rotation.h"
@@ -322,7 +323,8 @@ static inline void setSegment(Element016d5cb0 &segment, const JointFrame013eb0a0
 /* derived names: a pair and a vector moved from one toward another by a weight, as lerp013d43c0() moves a number, the end
  * read ahead of the start. The pair's way is made whole, then scaled, then the start added (0x112c1a4 to 0x112c1ed); a
  * vector goes lane by lane, z's difference, product and sum behind the stores of x and y at each of the four
- * (0x112c284, 0x112c2ff, 0x112c37a, 0x112c3f5). A vector's w is the start's, the same word where a set moves itself
+ * (0x112c284, 0x112c2ff, 0x112c37a, 0x112c3f5). The end is taken by value: its z is read with its x and y at each of
+ * the four (0x112c245, 0x112c2c0, 0x112c33b, 0x112c3b6), the start's behind the first sums (0x112c265). A vector's w is the start's, the same word where a set moves itself
  * (0x112c21f to 0x112c402 leave it). */
 static inline Float2 lerp013d43c0(const Float2 &from, const Float2 &to, float weight)
 {
@@ -330,7 +332,7 @@ static inline Float2 lerp013d43c0(const Float2 &from, const Float2 &to, float we
     return Float2(way.x * weight + from.x, way.y * weight + from.y);
 }
 
-static inline Float4 lerp013d43c0(const Float4 &from, const Float4 &to, float weight)
+static inline Float4 lerp013d43c0(const Float4 &from, Float4 to, float weight)
 {
     return Float4((to.x - from.x) * weight + from.x, (to.y - from.y) * weight + from.y,
                   (to.z - from.z) * weight + from.z, from.w);
@@ -978,10 +980,11 @@ inline void Command016c1640::layNeck()
 inline void Command016c1640::placeHead()
 {
     Object016c1640 *const bird = owner;
-    Object016cdd88 *const param = baseParamOf(*bird);
     const float strength = unknown18->unknownc8 * unknown18->unknownc8;
     const float neckScale = strength * bird->unknown460->unknown1d90;
     const float headScale = strength * bird->unknown460->unknown1dc8;
+    /* read behind the scales' own reads (0x112cbc0; 0x112cbaa, 0x112cbb2) */
+    Object016cdd88 *const param = baseParamOf(*bird);
     float across = 1.0f; /* derived name (0x112bd01; 0x112d4f7, 0x112d534, 0x112d546) */
     if (condor13d8 && bird->unknown460->unknown2c && condor13d8->part5d8.get()) {
         /* read once behind the null test and ahead of the raise (0x112cc18), kept over the raise and the release, tested
@@ -1067,9 +1070,8 @@ inline void Command016c1640::placeHead()
     Frame016c1128 parent = frame1460;
     Float4A ofs;
     FUN_01343bb0(&ofs, param->parentOfs, parent.unknown10.xyzw);
-    parent.unknown0.x += ofs.x;
-    parent.unknown0.y += ofs.y;
-    parent.unknown0.z += ofs.z;
+    /* the three sums made before any is stored (0x112d811, 0x112d821, 0x112d829; 0x112d831 to 0x112d841) */
+    add(parent.unknown0, ofs);
     if (unknown18->parentRatio >= param->parentValidRatio)
         parentTime = param->parentValidTime;
     bird->parentRatio33c[0] = unknown18->parentRatio;
@@ -1230,10 +1232,9 @@ inline void Command016c1640::placeHead()
  * anew; the pivot set asked for is taken (the one at +0x2e8 once, else the one at +0x2e0, else the first), and the set
  * at +0x2d8, a copy of it when there is none, moves towards it by pivotSetInterp. */
 // In this file for the vector constants it reads (0x5ad3520 to 0x5ad3580: 0x112c6ed, 0x112c754, 0x112c7ab, 0x112c830).
-// NONMATCHING: written whole (0x112bcd0 to 0x11331b2) and not equal: round 2442F, 29,859 bytes of 29,922. Open in
+// NONMATCHING: written whole (0x112bcd0 to 0x11331b2) and not equal: round 2444F, 29,859 bytes of 29,922. Open in
 // it: `this`, spilled at once in the base (0x112bceb) and held in a register here; the order of the interpolation's
-// loads (0x112bfed); the settings' four vectors, the end's z read ahead of the first difference in the base (0x112c245)
-// and behind it here; the way of a released object, which joins the flag's one test in the base (0x112cc2b to
+// loads (0x112bfed); the way of a released object, which joins the flag's one test in the base (0x112cc2b to
 // 0x112ccb3) and has a test of its own here; ctrlFlags 0x20 and 0x100, two tests about `forced` in the base (0x112d9b4
 // to 0x112d9c8) and one here; the products of the two y axes, ahead of the first compare in the base (0x112e1ca to
 // 0x112e202) and behind it here; the releases of the chain's lists, two sets in the base (0x1131726 to 0x1132479,

@@ -7,8 +7,10 @@
 #include "tlg_game_array.h"
 #include "tlg_game_array01343a80.h"
 #include "tlg_game_block.h"
+#include "tlg_game_boxquery013398d0.h"
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
+#include "tlg_game_object016c70d0.h"
 #include "tlg_libc.h"
 #include "tlg_math.h"
 #include "tlg_types.h"
@@ -120,7 +122,7 @@ struct Mark00220c10 { /* derived name */
  * belongs to and two values of it; the rest is not traced */
 struct Record00220c10 { /* derived name */
 
-    Record00220c10() : unknown40(0), unknown48(), unknown5c(-1)
+    Record00220c10() : unknown40(0), unknown48(0), unknown50(), unknown5c(-1)
     {
         mark = Mark00220c10(-1, 0);
     }
@@ -130,7 +132,7 @@ struct Record00220c10 { /* derived name */
      * are two stores (0x21e8d5, 0x21e8d9; 0x133ad32, 0x133ad36). That it is a constructor is inferred */
     Record00220c10(const Vector01063ac0 &a, const Vector01063ac0 &b, const Vector01063ac0 &c,
                    const Vector01063ac0 &plane_, void *element)
-        : unknown40(element), unknown48(), unknown5c(-1)
+        : unknown40(element), unknown48(0), unknown50(), unknown5c(-1)
     {
         corners[0] = a;
         corners[1] = b;
@@ -141,9 +143,43 @@ struct Record00220c10 { /* derived name */
     Vector01063ac0 corners[3]; /* +0x0 */
     Vector01063ac0 plane;      /* +0x30 */
     void *unknown40;           /* +0x40: an element of the query's object's +0x28 (0x21e8b2) */
-    int unknown48[5];          /* +0x48 */
-    int unknown5c;             /* +0x5c: -1 (0x21e8cd) */
-    Mark00220c10 mark;         /* +0x60 */
+    /* +0x48: an object too, stored and compared whole (0x21f09d, 0x20d183, 0x78707b, 0x133c5e8,
+     * 0x133c677); of the two one is set and the other null (0x21f094, 0x133ad24) */
+    void *unknown48;
+    /* +0x50: one value, stored as eight bytes and four (0x21f0b5, 0x21f0a9) and handed on by its
+     * address (0x20d191); that it is three ints is inferred */
+    int unknown50[3];
+    int unknown5c;     /* +0x5c: -1 (0x21e8cd) */
+    Mark00220c10 mark; /* +0x60 */
+};
+
+/* derived names: what the object below keeps of each node it was made from
+ * (the pointer goes to a result's +0x40); the rest is not traced */
+struct Element0021e410 { /* derived name */
+    u8 unknown0[0x28];
+    Object016b85e0 *node; /* +0x28: null for one without a node (0x21e4ad) */
+};
+
+/* derived names: a triangle of the object below, 0xc0 bytes */
+struct Triangle0021e410 {  /* derived name */
+    Float4Data corners[3]; /* +0x0 */
+    u8 unknown30[0x70];
+    int element; /* +0xa0: which of the object's elements it is of (0x21e499) */
+    u8 unknowna4[0x4];
+    unsigned index; /* +0xa8: its word among its node's attributes (0x21e63c) */
+    u8 unknownac[0x14];
+};
+
+/* derived names: the object a query reads its triangles from */
+class Object0021e410 : public Counted00c14bc0 /* derived name */
+{
+  public:
+    u8 unknownc[0xc];
+    int unknown18; /* +0x18: whether FUN_013398d0 takes its triangles (0x133a7ac) */
+    u8 unknown1c[0xc];
+    Array01343a80<Element0021e410 *> elements; /* +0x28 */
+    u8 unknown40[0x8];
+    Array01343a80<Triangle0021e410> triangles; /* +0x48 */
 };
 
 /* derived names: a member whose destructor is out of line (0x21e350, its
@@ -174,6 +210,23 @@ class Object0021e350 /* derived name */
      * read (its register is written over at 0x21e42c) */
     void FUN_0021e410(const Counted00c14bc0 *object, const Array01343a80<Record01368c90> *records,
                       const void *unknown); /* derived name */
+
+    /* the same from what a body draws (0x133a7f0 to 0x133ad43, its one site) */
+    void addDrawn(const Object016c70d0 *source, const Array01343a80<Record01368c90> *records,
+                  const void *unknown); /* derived name */
+
+    /* the triangles of the bodies near the box; not written. Its three callers (0x20c907, 0x747d59,
+     * 0x133ad9a) hand over the same six */
+    void FUN_0021e920(const Array01343a80<Object01343880 *> *bodies, int mask,
+                      const Array01343a80<Record01368c90> *records, const Box013398d0 *box,
+                      const void *unknown); /* derived name */
+
+    /* derived name: the grid emptied, then the results and their block (0x133a656 to 0x133a6eb) */
+    void clear()
+    {
+        FUN_0021f190();
+        results.clearOwned();
+    }
 
     const Array01343a80<Record00220c10> &found() const /* derived name */
     {
