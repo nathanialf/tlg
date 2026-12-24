@@ -9,7 +9,9 @@
  * its byte at +0x20a4, with the int at +0x67c of the object at 0x58325d8 at
  * 15; when it does not, the flag is cleared. Its arguments are not read and
  * not traced. The fields' meaning is not traced. */
-extern bool D_583260c;
+/* local to the optimiser all the same (config/local_data.base.txt, D74);
+ * FUN_00b10510's file only declares it */
+bool D_583260c;
 
 bool Guide00b10ec0::FUN_00b105c0() /* derived name */
 {

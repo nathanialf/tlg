@@ -41,11 +41,12 @@ struct Mode00ac6220 { /* derived name */
     int unknown24;
 };
 
-// NONMATCHING: the base reloads the owner's record pointer before the +0x90 test and calls
-// FUN_00abf840 and returns (a frame) where this tail-calls with one load: no call is marked
-// tail in stage 1 (cookbook 2126's class), the stage-1 form not found. Round 1290D: with
-// FUN_00abf840's body in the link (mini with leaf_00abf750.cpp and func_00503fb0.cpp) the same
-// 78 bytes against 87: the body is not what it waits on; the escaped alloca of stage 1 is.
+// NONMATCHING: 78 bytes for 87. The base calls FUN_00abf840 and returns behind a frame (0xac6270) where this
+// jumps to it, and reads the owner's record a second time (0xac623d) ahead of the +0x90 test. The callee's type is
+// not the cause: a sibling's slot 2 joins the same call with a loaded pointer and jumps (0xac0fcf). Of the game's
+// small functions five keep a last call this way; the two that are rows do it for a returned structure
+// (FUN_00db99b0) and a loop made memset (FUN_00cffd00). Round 1290D: with FUN_00abf840's body in the link (mini with
+// leaf_00abf750.cpp and func_00503fb0.cpp) the same bytes. Suspected, no witness: an escaped local of stage 1.
 State00abf750 *FUN_00ac6220(Mode00ac6220 *self) /* derived name */
 {
     Object00abf490 *owner = self->unknown8;

@@ -21,10 +21,13 @@ struct Component00469960 : Component0045b950 { /* derived name */
 extern Type00503fb0 *D_57d4a68; /* derived name: the component's type */
 extern Name D_57d57b0;          /* derived name: the key of a node's record */
 
-// NONMATCHING: mini (with func_00503fb0.cpp) 529 bytes against 527, every block in the base's order.
-// Left: registers only: the node and the result share r13 and the component takes r12 where the base
-// has r12 and r13, and the base keeps the guard's address in r12 across the push (`mov r12, rbx`,
-// `mov rbx, r12`) where this build reads it again
+// NONMATCHING: 529 bytes against 527, 51/149, every block in the base's order, registers only (round
+// 2428S, its callees in the mini). The allocator's trace: the result (weight 2.1472e-3) evicts the
+// component (2.1426e-3) from rbx, so the component takes r12 and the object r13, where the base has
+// the object in r12 (0x4699bc) and the component in r13 (0x469a22), as this build has them in the
+// sibling FUN_00469b70; the guard's address is then read again instead of kept in r12 (0x469a6c,
+// 0x469b1a). One slot more in the result's ranges or one less in the component's turns it. One result
+// and one exit with the tests nested gives the same instructions
 int FUN_00469960(lua_State *state) /* derived name */
 {
     Object016b9108 *object = nodeArgument(state);

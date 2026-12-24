@@ -8,6 +8,7 @@
 #include "tlg_game_block.h"
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
+#include "tlg_game_pair013b4520.h"
 
 struct lua_State; /* tlg_hks.h */
 
@@ -274,12 +275,15 @@ struct Change016b4ce0 {   /* derived name */
  * [rcx + 4*rcx]` over the index, then `[rdx + 8*rsi]`): what the script's
  * "Guide_SetButtonData(name,uv,uv,x,y)" hands over (FUN_00b15640): the
  * button's name, two pairs of texture coordinates, a place and the name's
- * string */
+ * string. When the record is copied the texture coordinates go over as floats
+ * (`vmovss`, 0xb158ea to 0xb15910), one block the two pairs share, and the
+ * place as two integers (0xb15916, 0xb1591a), the padding behind it never: the
+ * place is a pair with a copy of its own. Inferred: that it is this pair */
 struct RecordA0016b4ce0 { /* derived name */
     Name name;            /* +0x0 */
     Place016b4ce0 uv0;    /* +0x4 */
     Place016b4ce0 uv1;    /* +0xc */
-    Place016b4ce0 place;  /* +0x14 */
+    Pair013b4520 place;   /* +0x14 */
     const char *string;   /* +0x20: the name's string */
 };
 

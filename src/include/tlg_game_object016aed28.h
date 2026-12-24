@@ -70,10 +70,11 @@ class Object016aed28 : public LinkEnds016aed28 /* derived name */
     /* slot 12, FUN_0083fef0: slot 47 with 0, then the int at +0x2c0 copied
      * to +0x554 and, when it is positive, bit 0 of +0x4f8 cleared */
     virtual void slot12(); /* derived name */
-    /* slot 13, FUN_00840710 (not traced): the volume for a scene node
-     * written to `volume` (the script's "JudgeVolume", FUN_008448f0,
-     * pushes it, 0 when nothing is written) */
-    virtual void slot13(Object016b85e0 *node, float *volume); /* derived name */
+    /* slot 13, FUN_00840710: the volume for a scene node written to `volume`
+     * (the script's "JudgeVolume", FUN_008448f0, pushes it, 0 when nothing
+     * is written); nonzero when it is above zero (`movzx eax, cl` at
+     * 0x840a6a, 0 where the table is not in use, 0x840739) */
+    virtual int slot13(Object016b85e0 *node, float *volume); /* derived name */
     /* slot 14, FUN_00840aa0 (not traced): the objects it holds appended to
      * the array, nonzero when it gave any (FUN_00296790: `call [rax+0x70]`
      * with the array, `test eax, eax`) */

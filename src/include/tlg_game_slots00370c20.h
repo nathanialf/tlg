@@ -9,15 +9,19 @@
 #include "tlg_game_array01343a80.h"
 #include "tlg_game_name.h"
 
-/* a numbered name: the name, its number and a word cleared when it is made
- * (24 bytes, 0x370dce to 0x370dde) */
-struct Slot00370c20 /* derived name */
+/* a numbered name: the name, its number and two ints, 0 when it is made (24
+ * bytes, 0x370dce to 0x370dde). The condor's update reads and writes the ints
+ * one at a time: it drops a slot whose state is not 0 (`cmp dword`, 0x30750b)
+ * and stores 0 or 1 in the result (`mov dword`, 0x30748a and 0x3074d5).
+ * FUN_00370820 stores 1 and 0 as one quadword (0x370be5) */
+struct Slot00370c20 /* derived name; field names derived */
 {
-    Slot00370c20() : number(0), unknown10(0) {}
+    Slot00370c20() : number(0), state(0), result(0) {}
 
-    Name name;     /* +0x0 */
-    u64 number;    /* +0x8 */
-    u64 unknown10; /* +0x10: not traced */
+    Name name;  /* +0x0 */
+    u64 number; /* +0x8 */
+    int state;  /* +0x10 */
+    int result; /* +0x14 */
 };
 
 struct Slots00370c20 /* derived name */

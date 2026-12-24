@@ -15,4 +15,9 @@ int FUN_0021e060(const Vector01063ac0 *a, const Vector01063ac0 *b, const Vector0
                  const Vector01063ac0 *plane, const Float4A *from, const Float4A *to, Float4A *met,
                  int frontOnly);
 
+/* derived name: the place of a triangle nearest to a point, written to the first argument, and which
+ * part of it that is (0x21f465, 0x21f46f; what the numbers name is not traced). No value is handed
+ * back: rax holds the stack's guard at the return (0x21e034) */
+void FUN_0021da40(Float4A *nearest, const Vector01063ac0 *corners, const Float4A *point, int *part);
+
 #endif

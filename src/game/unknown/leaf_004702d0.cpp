@@ -33,15 +33,19 @@ Object016b85e0 *FUN_0045bad0(SimpleSoldierAi2Ext *soldier); /* derived name */
 void FUN_0045c090(SimpleSoldierAi2Ext *soldier);            /* derived name */
 void FUN_00455310(Object016b85e0 *root);                    /* derived name */
 
-// NONMATCHING: 299 bytes as the base, 11/83: the held object's two tests are threaded through
-// (a null or released object jumps past the release) where the base keeps the release's own
-// null and released tests as blocks (`je` to a lone `je`, and the released path back to the
-// release's `cmp [r14+8], 0xdeadc0de`), the raise's and the release's addresses formed apart;
-// so the base holds 0xdeadc0de in r15 for the loop and the count on the stack, the build the
-// count in r12 and the constant rematerialised. FUN_00acbb20 is the one other place of the base with
-// the null path's lone `je` (0xacbc1a to 0xacbda2): it holds what FUN_0045bad0 gives too. Excluded
-// (round 2414S): the reference handed to a function of another unit that is empty (the released path
-// then compares the count again as the base does, the null path still jumps past the release)
+/* the reference's destructor is called here and comes in line at the link
+ * (leaf_01346b00.cpp), as FUN_00618dc0's does (0x61a004 to 0x61a06b): the
+ * released path then tests the mark again as the base does (0x470352).
+ * Inferred from that one test: the null path is not the base's yet */
+extern template AtomicRef0045c470<Object016b9108>::~AtomicRef0045c470();
+
+// NONMATCHING: 299 bytes as the base, 11/83 (round 2428S). The released path compares the count again
+// as the base does (0x470352); left: a null object still jumps past the release where the base keeps
+// a lone `je` for it (0x470333 to 0x470350), and the count's address is formed once, ahead of the
+// raise, where the base forms it at the raise (0x47033f) and again at the release (0x47035c); so the
+// base holds 0xdeadc0de in r15 for the loop and the count on the frame. FUN_00acbb20 has the null
+// path's lone `je` too (0xacbc1a to 0xacbda2) and holds what FUN_0045bad0 gives as well. Excluded
+// (round 2414S): the reference handed to a function of another unit that is empty
 int FUN_004702d0(lua_State *) /* derived name */
 {
     Soldiers057c9390 *list = D_57c9390->unknown38->unknown900;
@@ -50,7 +54,7 @@ int FUN_004702d0(lua_State *) /* derived name */
         SimpleSoldierAi2Ext *soldier = list->soldiers[i];
         if (!soldier)
             continue;
-        Ref00503fb0<Object016b9108>(FUN_0045bad0(soldier));
+        AtomicRef0045c470<Object016b9108>(FUN_0045bad0(soldier));
         FUN_0045c090(soldier);
         FUN_0043c0c0(soldier, 0x12);
         FUN_00455310(soldier->node);

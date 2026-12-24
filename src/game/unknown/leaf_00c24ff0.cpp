@@ -18,7 +18,10 @@ struct Stream00c24ff0 {      /* derived name */
 // -32 in 64 bits (`lea rbx, [r15+rdx+0x20]` with 0xffffffff hoisted, shared with the memset
 // size's mask; `and rbx, -0x20`); the build folds the difference to `lea rcx, [rax+rcx+1]`,
 // adds 31 and hoists 0xffffffe0. The growth, the memset and the alignment's maximum follow.
-// Lead: the source of the 2^32 in the added constant (a 32-bit -1 widened unsigned).
+// Lead, not shown: the alignment a `size_t` parameter that is 32 only at the link (four calls, all in
+// FUN_00cfcfe0, none sets `esi`): the mask is then -32 in 64 bits and the -1 may be cut to 0xffffffff first.
+// Round 2436E: with the parameter the mask's `0 - alignment` stands in the IR, but the function stayed external in
+// the mini and the 32 did not reach it; the difference written `last - begin + 1` cancels `begin`: refuted.
 void FUN_00c24ff0(Stream00c24ff0 *self)
 {
     const int size = self->bytes.size();

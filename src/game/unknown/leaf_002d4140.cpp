@@ -21,29 +21,27 @@ void FUN_00c91140(ArgumentReader00c8c290 *reader, Name *name); /* derived name *
 
 extern const char D_14c33b0[5]; /* derived name: the key "bone" */
 
-// NONMATCHING: 47/151, 538 bytes against 590 (round 613D; round 1264D: single-unit 5/151 at 408 bytes, in a mini with func_00503fb0.cpp 9/151 at 420: the same calls, one name release and no stack check failure call here, the first difference at instruction 4). The base releases the name twice, on the found
-// path (then `mov r14d, 1`) and once for the failures, where the build shares one release and makes the result a
-// phi; the state r15 in the base, r14 here (and the result r14 for rbx)
+/* The found joint returns from inside the name's block: the base releases the
+ * name once on that path (0x2d4303, the result's 1 behind it at 0x2d4332)
+ * and once for the failures (0x2d433d), as in FUN_00e793a0. */
 int FUN_002d4140(lua_State *state) /* derived name */
 {
     Object016b9108 *object = 0;
     ArgumentReader00c8c290 reader(state);
     FUN_00c8c290(&reader, &object);
-    if (!object || !object->isKindOf(D_5829020))
-        return 0;
-    Holder002d4140 *holder = static_cast<Holder002d4140 *>(object);
-    Name name;
-    ArgumentReader00c8c290 second(state, 1);
-    FUN_00c91140(&second, &name);
-    const s16 index = holder->skeleton.jointIndex(name);
-    if (index < 0)
-        return 0;
-    Joint0148a5e0 *joint = holder->skeleton.model->joints.at(index);
-    if (!joint)
-        return 0;
-    FUN_00d91880(state, 0, 0);
-    FUN_013aacc0(state, D_14c33b0, sizeof D_14c33b0 - 1);
-    FUN_00c89360(state, joint);
-    setTable(state);
-    return 1;
+    if (object && object->isKindOf(D_5829020)) {
+        Holder002d4140 *holder = static_cast<Holder002d4140 *>(object);
+        Name name;
+        ArgumentReader00c8c290 second(state, 1);
+        FUN_00c91140(&second, &name);
+        Joint0148a5e0 *joint = holder->skeleton.joint(name);
+        if (joint) {
+            FUN_00d91880(state, 0, 0);
+            FUN_013aacc0(state, D_14c33b0, sizeof D_14c33b0 - 1);
+            FUN_00c89360(state, joint);
+            setTable(state);
+            return 1;
+        }
+    }
+    return 0;
 }

@@ -47,6 +47,21 @@ struct Entry016a9838_410 /* derived name */
 
 struct Condor0041c7c0; /* func_0041c7c0.cpp */
 
+/* derived names: what +0x3a0 below holds: a place on a node. Its class is not
+ * traced to a registration: its node is read at +0x28 (0x417060, 0x41b976),
+ * its position by FUN_00416810 (0x416922), its rotation there (0x41690c) and
+ * by FUN_00416db0 (0x41a57d) */
+class Place016a9838 : public Object016b9108 /* derived name */
+{
+  public:
+    virtual ~Place016a9838();
+
+    u8 unknown24[0x4];
+    Ref00503fb0<Object016b85e0> node28; /* +0x28 */
+    Float4A position;                   /* +0x30 */
+    Quaternion rotation;                /* +0x40 */
+};
+
 /* derived names: the class whose vtable is at 0x16a9838
  * (config/vtables.derived.base.txt, stored by FUN_00412a80 FUN_004143d0), 0x800 bytes
  * (`mov edi, 0x800` before operator new in its creator FUN_00407f70),
@@ -79,8 +94,12 @@ class Object016a9838 : public Object016b9108 /* derived name */
      * (0x420a92, 0x420cd5): neither address is kept */
     int FUN_00420420(const Float4A &from, const Float4A &look, Array05943280<Name> &names);
 
-    /* a direction, returned through a hidden pointer (0x41eb64 to 0x41eb99) */
-    Float4A FUN_00416810();
+    /* the direction an instruction looks in (func_00421aa0.cpp). At its twelve sites
+     * (0x417618 to 0x74f980) rdi holds the answer's place and rsi the instruction, rax is not
+     * read behind the call, and the function does not hand rdi back (0x416c56): no function of
+     * an object and none that returns its answer. A static member is INFERRED, from the
+     * private fields it reads */
+    static void FUN_00416810(Float4A &out, const Object016a9838 &instruction);
 
     /* the counters cleared, the value at +0x6e0 copied to +0x6e4, then
      * clear() (inlined in Object016a96d0's slot 9, FUN_003fcc60, in this
@@ -107,11 +126,13 @@ class Object016a9838 : public Object016b9108 /* derived name */
     u8 unknown24[0x4];
     Object016b85e0 *
         node28; /* +0x28: the node whose row at +0x70 FUN_0041c7c0 measures headings from (0x41ea31) */
-    Ref00503fb0<Object016b9108> reference30; /* +0x30 */
+    Ref00503fb0<Object016b85e0> reference30; /* +0x30: its rotation at +0x140 is read (0x416ba5) */
     u8 unknown38[0x10];
     Array05943280<Name> names48; /* +0x48 */
     Float4A position60;          /* +0x60: a point (0x41eb7b to 0x41eba9) */
-    u8 unknown70[0x80];
+    u8 unknown70[0x30];
+    Float4A anglesa0; /* +0xa0: three angles a rotation is made of (0x41683d to 0x416855) */
+    u8 unknownb0[0x40];
     float unknownf0; /* +0xf0: the longest distance to an area (0x41e730) */
     u8 unknownf4[0x64];
     Name name158; /* +0x158 */
@@ -137,9 +158,16 @@ class Object016a9838 : public Object016b9108 /* derived name */
     Ref00503fb0<Object016b85e0> node378; /* +0x378 */
     u8 unknown380[0x18];
     Ref00503fb0<Object016b9108> reference398; /* +0x398 */
-    Ref00503fb0<Object016b9108> reference3a0; /* +0x3a0 */
+    Ref00503fb0<Place016a9838> reference3a0;  /* +0x3a0 */
     Name name3a8;                             /* +0x3a8 */
-    u8 unknown3ac[0x64];
+    u8 unknown3ac[0x4];
+    Float4A offset3b0;   /* +0x3b0: a point on the place of +0x3a0 (0x416901) */
+    Float4A position3c0; /* +0x3c0: the point looked at from there (0x41696c to 0x416999) */
+    u8 unknown3d0[0x28];
+    int unknown3f8; /* +0x3f8: +0x3c0 is looked at (0x416915) */
+    u8 unknown3fc[0x4];
+    int unknown400; /* +0x400: the place of +0x3a0 is looked from (0x4168ed) */
+    u8 unknown404[0xc];
     NameTable<Entry016a9838_410, 64> table410; /* +0x410 */
     Ref00503fb0<Object016b9108> reference630;  /* +0x630 */
     int unknown638;                            /* +0x638 */

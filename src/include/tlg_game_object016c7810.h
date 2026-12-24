@@ -48,8 +48,8 @@ class Object016c78d0 : public Object01343880 /* derived name */
   public:
     u32 flags48; /* +0x48: bit 1 set keeps the owner's tick from the entry (`test byte [r14+0x48], 2` at 0x7b26b0) */
 
-  protected:
-    /* +0x4c: taken and given back by slot 12 of 0x16a98a8 (`lock cmpxchg
+    /* +0x4c: taken and given back by a script function (FUN_004291a0,
+     * 0x42927e to 0x4294a0), by slot 12 of 0x16a98a8 (`lock cmpxchg
      * [rdi+0x4c]` at 0x4290b7) and by its slots 10 and 11 (0x427fe2,
      * 0x4282d9); free from the constructor (derived name) */
     Lock059458a4 lock4c;

@@ -16,26 +16,31 @@ static inline Float4A wayTo(const Vector01063ac0 &corner, const Float4A &point)
 
 /* derived name: on which side of the edge between two corners a point lies, from the ways to them:
  * their cross product against the plane's normal. In line three times (0x21e1dc to 0x21e23f,
- * 0x21e243 to 0x21e284 and 0x21e2c5 to 0x21e305) */
+ * 0x21e243 to 0x21e284 and 0x21e2c5 to 0x21e305). The product is a value of its own, all of it made
+ * ahead of the plane's lanes, as trianglePlane() has it: INFERRED from the registers of the third
+ * (0x21e2c5 to 0x21e2f1) and of the second corner's lanes (0x21e1dd, 0x21e1e6), which are the
+ * base's with it and not without */
 static inline float sideOf(const Vector01063ac0 &plane, const Float4A &a, const Float4A &b)
 {
-    return plane.x * (a.y * b.z - a.z * b.y) + plane.y * (a.z * b.x - a.x * b.z) +
-           plane.z * (a.x * b.y - a.y * b.x);
+    const Float4A cross(a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x, 0.0f);
+    return plane.x * cross.x + plane.y * cross.y + plane.z * cross.z;
 }
 
-// NONMATCHING: 768 bytes of 748. With registers masked nothing differs up to 0x21e159. The first loads take the end ahead of
-// the start (the base the start first, 0x21e064, 0x21e06e); from 0x21e198 on the order of the ways to the corners and the
-// registers differ, and the place's y is loaded again in both arms where the base does it once behind them (0x21e2b0).
+// NONMATCHING: 783 bytes of 748, registers alone. The second corner's z puts the first corner's y out of xmm7 where the
+// base's puts the first side out of xmm1 (0x21e1ef, 0x21e23f): the two weigh 1.2228e-3 and 1.2255e-3 in the allocator.
+// That the rest follows from this one choice is derived from the allocator's rules, not measured.
 int FUN_0021e060(const Vector01063ac0 *a, const Vector01063ac0 *b, const Vector01063ac0 *c,
                  const Vector01063ac0 *plane, const Float4A *from, const Float4A *to, Float4A *met,
                  int frontOnly)
 {
-    /* the place in the plane: it begins as the end, whose last lane it keeps (0x21e095). That the
-     * end's height is taken of this copy is inferred from the order of the tests and of the
-     * product (0x21e0e8, 0x21e0f2, 0x21e0fd) */
+    /* taken ahead of the heights: inferred from the start's lane loaded before the end's (0x21e064,
+     * 0x21e06e), which every text with the way here has and none with the way in its arm */
+    const Float4A way(to->x - from->x, to->y - from->y, to->z - from->z, 0.0f);
+    /* the place in the plane: it begins as the end, whose last lane it keeps, copied as a whole
+     * word (0x21e095, 0x21e347) */
     Float4A point = *to;
     const float fromHeight = heightOver(*from, *plane);
-    const float toHeight = heightOver(point, *plane);
+    const float toHeight = heightOver(*to, *plane);
     if (frontOnly) {
         if (fromHeight < 0.0f || toHeight > 0.0f)
             return 0;
@@ -43,10 +48,13 @@ int FUN_0021e060(const Vector01063ac0 *a, const Vector01063ac0 *b, const Vector0
         return 0;
     }
 
+    /* the start itself, whose last lane is loaded only here (0x21e11b), or the start moved along the
+     * way. The three sums name the product first (0x21e18a to 0x21e192), so the start's lanes are
+     * taken once, ahead of the part, and not loaded again behind it */
     if (fromHeight == 0.0f) {
         point = *from;
     } else {
-        const Float4A way(to->x - from->x, to->y - from->y, to->z - from->z, 0.0f);
+        const Float4A start = *from;
         const float range = toHeight - fromHeight;
         float part = 0.0f;
         if (range != 0.0f) {
@@ -56,9 +64,9 @@ int FUN_0021e060(const Vector01063ac0 *a, const Vector01063ac0 *b, const Vector0
                 part = -1.0f / range;
             part *= fromHeight;
         }
-        point.x = way.x * part + from->x;
-        point.y = way.y * part + from->y;
-        point.z = way.z * part + from->z;
+        point.x = way.x * part + start.x;
+        point.y = way.y * part + start.y;
+        point.z = way.z * part + start.z;
     }
 
     /* a bit for each edge the place is not inside of: it is in the triangle when all are alike. An

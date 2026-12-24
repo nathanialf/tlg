@@ -409,7 +409,8 @@ void Object016a9838::FUN_0041c7c0(const Float4A &point)
                     } else {
                         names790.add(area->name);
                         const float radius = area->scale.x;
-                        const Float4A line = FUN_00416810();
+                        Float4A line;
+                        FUN_00416810(line, *this);
                         const float offLine = distanceToLine(line, position60, area->unknown120);
                         if (offLine < 0.0f || offLine > radius)
                             continue;
@@ -571,7 +572,8 @@ void Object016a9838::FUN_0041c7c0(const Float4A &point)
                         records7c8.pushOwned(Named00415d50(area->name, distance, nearness, angle,
                                                            facing, weight, score));
                     } else {
-                        const Float4A line = FUN_00416810();
+                        Float4A line;
+                        FUN_00416810(line, *this);
                         const float distance = distanceToLine(line, position60, target);
                         score = 1.0f - distance / unknownf0;
                     }

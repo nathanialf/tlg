@@ -189,7 +189,8 @@ struct Record00220c10 { /* derived name */
  * FUN_0021f350): FLT_MAX as the distance is none (0x133ca7b, 0x133cb79, 0x133cc40) */
 struct Hit0021f8b0 { /* derived name */
     float distance;  /* +0x0 */
-    u8 unknown4[0xc];
+    int index; /* +0x4: the triangle's word among its node's attributes, -1 for none (0x21f832) */
+    u8 unknown8[0x8];
     Float4A point;  /* +0x10 */
     Float4A normal; /* +0x20 */
     int triangle;   /* +0x30: its index among the results */
@@ -276,14 +277,18 @@ class Object0021e350 /* derived name */
      * inferred */
     void makeCells(const Box013398d0 &box);
 
-    /* the first triangle on the way from one point to another; not written (0x133ca33, 0x133cb62) */
+    /* the first triangle on the way from one point to another, met from the side its plane faces
+     * (0x21fa39); three callers: 0x7d8138, 0x133ca38, 0x133cb62 */
     void FUN_0021f8b0(Hit0021f8b0 *hit, const Float4A *from, const Float4A *to,
                       int mask) const; /* derived name */
 
-    /* the triangle nearest to a place; not written (0x133cc2f). What the zero and the three floats
-     * are is not traced */
+    /* the triangle nearest to a place (three callers: 0x747e18, 0x747ea3, 0x133cc2f), no farther
+     * than the first float (0x21f67b); the other two are angles in degrees, seen from the rotation:
+     * from its upward axis and, in the level plane, from its forward one (0x21f6d7, 0x21f6f1). The
+     * int is not read */
     void FUN_0021f350(Hit0021f8b0 *hit, const Float4A *rotation, const Float4A *position, int mask,
-                      int unknown, float x, float y, float z) const; /* derived name */
+                      int unknown, float farthest, float fromUp,
+                      float fromForward) const; /* derived name */
 
     const Array01343a80<Record00220c10> &found() const /* derived name */
     {

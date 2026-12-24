@@ -49,12 +49,11 @@ int FUN_002a1b60(lua_State *state) /* derived name */
  * step of +0x78) holds more than `length / step` steps in a row at or
  * above `level`, and the time (the step's index times the step) of the
  * last step that ends such a row: pushes the answer (1 or 0) and the time,
- * returns 2; 0 for no object or a step that is not positive. */
-// NONMATCHING: 528 bytes for 525, 108 of 126 in a mini (round 2412S). Left: the row's zero is made
-// ahead of the width's test and kept in a register of its own, where the base clears the row in a
-// block behind its count (0x2a21c8 to 0x2a21d0); the row stands in edi and the index in esi, the
-// other way round in the base (0x2a21c0 to 0x2a21e7). Writing the test as >= with the count first
-// gives the same.
+ * returns 2; 0 for no object or a step that is not positive. Inferred from
+ * the bytes: the counter is declared ahead of the row (the row's zero is
+ * made first, 0x2a21a5, then the counter's, 0x2a21ad), and the row is one
+ * conditional expression with the count first (the count and the zero have a
+ * block each, 0x2a21ca and 0x2a21d0). */
 int FUN_002a2030(lua_State *state) /* derived name */
 {
     Object016b9108 *object = 0;
@@ -75,12 +74,8 @@ int FUN_002a2030(lua_State *state) /* derived name */
     float time = 0.0f;
     int found = 0;
     const unsigned need = (unsigned)(length / step);
-    unsigned run = 0;
-    for (unsigned i = 0; i < track->widths.size(); ++i) {
-        if (track->widths.at(i) < level)
-            run = 0;
-        else
-            ++run;
+    for (unsigned i = 0, run = 0; i < track->widths.size(); ++i) {
+        run = track->widths.at(i) >= level ? run + 1 : 0;
         if (run > need) {
             time = track->widthInterval * (float)i;
             found = 1;

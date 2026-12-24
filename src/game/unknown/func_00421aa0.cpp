@@ -3,8 +3,11 @@
 
 #include "tlg_types.h"
 #include "tlg_game_creation.h"
+#include "tlg_game_direction.h"
+#include "tlg_game_object016a9838.h"
 #include "tlg_game_object016cacb8.h"
 #include "tlg_game_name.h"
+#include "tlg_game_rotationaxis.h"
 #include "tlg_game_vector.h"
 
 /* derived names: FUN_00421aa0 is this file's static initializer. It builds
@@ -153,6 +156,52 @@ static Entry00421aa0 D_57d4010[] = {D_15c8db4, D_1597f15};
 
 Name D_57d40a4(D_156a58f, false);
 Name D_57d406c(D_159bc31, false);
+
+void FUN_0020c3b0(Float4A *rotation, float x, float y, float z);         /* derived name */
+void FUN_01343bb0(Float4A *out, const Float4A &point, const Float4A &q); /* derived name */
+
+/* derived name: what is in front by three angles: the front of the rotation
+ * they make, a local here (one slot of the frame at both sites, rbp-0x40,
+ * which the lengths of normalizedOr share: 0x41682b, 0x416a17, 0x416b01) */
+static inline Float4A frontOfAngles(const Float4A &angles)
+{
+    Float4A q;
+    FUN_0020c3b0(&q, angles.x, angles.y, angles.z);
+    return frontOf(q);
+}
+
+/* derived names: the direction looked in. By itself the front of the
+ * rotation the angles make; from the place of +0x3a0 the way to the point of
+ * +0x3c0 (this file's VECTOR_Z where the two are one), or without one what is
+ * up for the place; else the front turned by the node of +0x30. The function
+ * stands in this file as it reads its copies of VECTOR_Z, VECTOR_EPSILON and
+ * VECTOR_ONE (0x57d3f30, 0x57d4020, 0x57d4030) */
+// NONMATCHING: 1,115 bytes of 1,115, 238 instructions of 238, 235 aligned (round 2484C, p2484b). Left,
+// all in the three axes: the registers of the squares of z and w, of their sum and of the divide
+// (0x41687e to 0x41689b); w loaded ahead of z, and w * y and z * y ahead of the sums (0x416b14 to
+// 0x416b41); the registers of 0x416bbd to 0x416c38.
+void Object016a9838::FUN_00416810(Float4A &out, const Object016a9838 &instruction)
+{
+    /* the function's own, not the arm's: the two arms below store their last lane each for
+     * itself (0x416ad3, 0x416c44), and where a local's life ends behind them the compiler makes
+     * one store of the two */
+    Float4A turned;
+    out = frontOfAngles(instruction.anglesa0);
+    if (instruction.unknown400) {
+        /* kept over the call (r13, 0x4168fa to 0x416985); the arm below reads
+         * +0x3a0 again (0x416bb6) */
+        const Place016a9838 &place = *instruction.reference3a0.get();
+        FUN_01343bb0(&turned, instruction.offset3b0, place.rotation.xyzw);
+        if (instruction.unknown3f8)
+            out = normalizedOr(instruction.position3c0 - (turned + place.position),
+                               Float4A(VECTOR_Z));
+        else
+            out = upOf(instruction.reference3a0.get()->rotation.xyzw);
+    } else if (instruction.reference30.get()) {
+        FUN_01343bb0(&out, frontOfAngles(instruction.anglesa0),
+                     instruction.reference30.get()->unknown140.xyzw);
+    }
+}
 
 /* derived name: the record of the class's type, left for Object016b9108's
  * constructor (`mov rax, [0x57d3a90]; mov [0x59458a8], rax` before the

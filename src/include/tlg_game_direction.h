@@ -63,4 +63,26 @@ static inline Float4 directionBetween(const Float4A &from, const Float4A &to, fl
     return direction;
 }
 
+/* derived name: normalized() (tlg_game_vector.h) with another vector where the
+ * length is under the epsilon, w the vector's own. The same body stands in line
+ * at 0x416994 (FUN_00416810) and 0x420257 (FUN_004200e0), both with their
+ * file's VECTOR_Z handed in, at 0x653b41 and 0x691ac7 with a vector of another
+ * file, and at 0x3aa971 with zero: the length is compared with the four limits
+ * once, as there: those of lanes 1, 2 and 0 stand in registers together
+ * (0x416945 to 0x416955), each tested for the divisor and again for the
+ * choice. func_0113d440.cpp holds a copy of its own */
+static inline Float4A normalizedOr(const Float4A &v, const Float4A &otherwise)
+{
+    const float length = sqrtf(v[0] * v[0] + v[1] * v[1] + v[2] * v[2]);
+    bool shorter[4]; /* derived name */
+    for (int i = 0; i < 4; ++i)
+        shorter[i] = length < lane(VECTOR_EPSILON.v, i);
+    const Float4A divisor =
+        select(Float4A(length, length, length, length), VECTOR_ONE.floats(), shorter);
+    const Float4A unit =
+        select(Float4A(v[0] / divisor.x, v[1] / divisor.y, v[2] / divisor.z, v[3] / divisor.w),
+               otherwise, shorter);
+    return Float4A(unit.x, unit.y, unit.z, v[3]);
+}
+
 #endif

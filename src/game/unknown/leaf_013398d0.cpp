@@ -20,6 +20,7 @@
 #include "tlg_game_record0020c3c0.h"
 #include "tlg_game_renderable008f3650.h"
 #include "tlg_game_rigidbodyext.h"
+#include "tlg_game_rotationaxis.h"
 #include "tlg_game_transform00c587f0.h"
 #include "tlg_game_triangle0021e060.h"
 #include "tlg_game_trianglenormal.h"
@@ -344,19 +345,6 @@ static inline Float4A pointThrough(const Matrix01343890 &matrix, const Float4A &
     return Float4A(point.x * m[0].x + point.y * m[1].x + point.z * m[2].x + m[3].x,
                    point.x * m[0].y + point.y * m[1].y + point.z * m[2].y + m[3].y,
                    point.x * m[0].z + point.y * m[1].z + point.z * m[2].z + m[3].z, 1.0f);
-}
-
-/* derived name: what is up for a rotation, its y axis. In line at 0x1339e47 to 0x1339eec and at
- * 0x133c3ca to 0x133c47e; FUN_013533f0's formula is another, without the division */
-static inline Float4A upOf(const Float4A &q)
-{
-    const float xx = q.x * q.x;
-    const float yy = q.y * q.y;
-    const float zz = q.z * q.z;
-    const float ww = q.w * q.w;
-    const float inverse = 1.0f / (xx + yy + zz + ww);
-    return Float4A(2.0f * (q.x * q.y - q.z * q.w) * inverse, (yy - xx - zz + ww) * inverse,
-                   2.0f * (q.y * q.z + q.x * q.w) * inverse, 1.0f);
 }
 
 /* derived name: the way the section faces: its own direction, or the opposite of what is up where

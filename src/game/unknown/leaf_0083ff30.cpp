@@ -221,6 +221,43 @@ int Object016aed28::slot44(const Float4A &point, int clip)
     return 0;
 }
 
+/* derived names: slot 13 of the class at 0x16aed28: with the count at +0x558
+ * set, under the table's lock, the value of the first entry above zero whose
+ * name's GameObjectExt stands on the node (0x84092a to 0x8409e6; the node at
+ * +0x28 compared, 0x8409ef; the walk goes on over the entries behind it,
+ * their names kept in turn, 0x840913), written to `volume` when it is not
+ * null (0x840a40); whether it is above zero, compared before the lock is
+ * given back (0x840a56, 0x840a66) */
+// NONMATCHING: 900 bytes of 901, 212 instructions of 215, 165 aligned (round 2486C, p2486c). The tests at 0x84090a to
+// 0x840924 are the base's. Left: the value is an integer word in the base (r15d: 0x840855, 0x840875, 0x84090a,
+// 0x8409fb, 0x840a45, 0x840a48), a float here; the walk is one loop there (0x840880 to 0x840a13), two nested here.
+int Object016aed28::slot13(Object016b85e0 *node, float *volume)
+{
+    if (!unknown558)
+        return 0;
+    lock.lock();
+    float value = 0.0f;
+    NameTable<Entry016aed28, 64>::Iterator each(table);
+    for (Name name; Entry016aed28 *entry = each.next();) {
+        name = entry->name;
+        /* read once, ahead of both tests: the second is made on a value of an
+         * earlier block (`vucomiss xmm0, xmm1`, 0x840920; a value read in the
+         * test's own block stands on the right), kept over the look-up (rbp-0x9c,
+         * 0x840953, 0x8409b7) and taken at 0x8409fb */
+        const float entryValue = entry->value;
+        if (value > 0.0f || entryValue <= 0.0f)
+            continue;
+        GameObjectExt *object = findNamed<GameObjectExt>(name, D_581b510);
+        if (object && object->node == node)
+            value = entryValue;
+    }
+    if (volume)
+        *volume = value;
+    const bool given = value > 0.0f;
+    lock.unlock();
+    return given;
+}
+
 /* derived names: slot 14 of the class at 0x16aed28: with the count at +0x558
  * set, under the table's lock, the node of the GameObjectExt each entry with
  * a value above zero names appended to the array (the entry's name kept over

@@ -346,9 +346,9 @@ static inline Float4A alignedLanes(const Vector4 &src)
 /* derived names: the turn that brings the x axis to a direction, handed back by value: the last axis' stands in a
  * local's slot, shared with the getter's (-0x250: 0x11329a9), and the offsets' is handed on as it comes back, in a slot
  * of its own (-0x490: 0x1132a51, read at 0x1132a84 to 0x1132aa4) */
-static inline Float4A turnTo(const Float4 &direction)
+static inline Quaternion turnTo(const Float4 &direction)
 {
-    Float4A turn;
+    Quaternion turn;
     FUN_0140b340(&turn, direction);
     return turn;
 }
@@ -381,10 +381,8 @@ static inline void setTurn(Float4A &turn, const Float4 &axis, float degrees)
     const float cy = cosf(ay);
     const float cz = cosf(az);
     const float cw = cosf(aw);
-    turn.x = axis.x * cx;
-    turn.y = axis.y * cy;
-    turn.z = axis.z * cz;
-    turn.w = cw;
+    /* one value: its lanes are made, then stored together (0x112e58e to 0x112e5be, 0x112e69f to 0x112e6cf) */
+    turn = Float4A(axis.x * cx, axis.y * cy, axis.z * cz, cw);
 }
 
 /* derived name: a frame taken into its parent's space: the position less
@@ -632,8 +630,10 @@ inline void Command016c1640::followTarget()
             followed[i].unknown10.xyzw = product(turn, followed[i].unknown10.xyzw);
         }
         const Float4A lastAxis = axisX(offsets[6].unknown10.xyzw);
-        const Float4A lastTurn = turnTo(lastAxis.unaligned());
-        followed[6].unknown10.xyzw = product(followed[6].unknown10.xyzw, lastTurn);
+        const Quaternion lastTurn = turnTo(lastAxis.unaligned());
+        /* assigned as a rotation: its address is the one the array's making stored through, kept in a register for the
+         * product's argument and the store (rbx: 0x11329df, 0x11329ed, 0x1132a0e). INFERRED from it */
+        followed[6].unknown10 = product(followed[6].unknown10, lastTurn);
         FUN_0113d0f0(followed);
 
         /* what an offset's rotation turns beyond its x axis goes into each frame (0x1132a30 to 0x1132b15) */
@@ -643,8 +643,8 @@ inline void Command016c1640::followTarget()
              * slot of its own (-0x490 at 0x1132a51, -0x4a0 at 0x1132aad, -0x4b0 at 0x1132a1c; so have the two products
              * above, -0x470 at 0x11325a2 and -0x480 at 0x11329e3), where the twist's is shared (-0x240). The turn's slot
              * stands ahead of the undone one's: INFERRED from it: a statement of its own, the call's value named */
-            const Float4A &turn = turnTo(axis.unaligned());
-            const Float4A twist = product(conjugate(turn), offsets[i].unknown10.xyzw);
+            const Quaternion &turn = turnTo(axis.unaligned());
+            const Float4A twist = product(conjugate(turn.xyzw), offsets[i].unknown10.xyzw);
             followed[i].unknown10.xyzw = product(followed[i].unknown10.xyzw, twist);
         }
 

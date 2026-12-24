@@ -16177,3 +16177,8 @@ FUN_0005e1a0 src/libs/unknown/func_0005ed40.cpp _ZN9hknpWorld12FUN_0005e1a0EiRKD
 FUN_00467c20 src/game/unknown/leaf_00467c20.cpp _Z12FUN_00467c20P9lua_State
 FUN_00ab0250 src/game/unknown/leaf_00aa9b10.cpp _Z12FUN_00ab0250P9lua_State
 FUN_00a12560 src/game/unknown/leaf_00a12740.cpp
+FUN_002d4140 src/game/unknown/leaf_002d4140.cpp _Z12FUN_002d4140P9lua_State
+FUN_002a2030 src/game/unknown/leaf_002a1b60.cpp _Z12FUN_002a2030P9lua_State
+FUN_00370c20 src/game/unknown/leaf_00370c20.cpp _Z12FUN_00370c20P13Slots00370c20
+FUN_00b15640 src/game/unknown/leaf_00b15640.cpp _Z12FUN_00b15640P14Object016b4ce0P9lua_State
+FUN_00b10510 src/game/unknown/leaf_00b10510.cpp _ZN13Guide00b10ec012FUN_00b10510Ev
