@@ -1,4 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_aimslot00fef530.h"
 #include "tlg_game_array.h"
 #include "tlg_game_array01343a80.h"
 #include "tlg_game_axis01353470.h"
@@ -315,7 +316,8 @@ void Object016d5528::FUN_013f7290()
  * results cleared first when they hold nothing: 0x105657f) and keeps the value it is given
  * (0x105681d); the frame FUN_00f861d0 makes between the two is not read behind the call
  * (0x10567f6 to 0x105682f). Then an entry let go loses the step's period and goes when
- * nothing of its value is left (0x1056850 to 0x1056940) */
+ * nothing of its value is left (0x1056850 to 0x1056940); one that holds is passed over, its
+ * value not looked at (the branch of 0x105685e goes to the count) */
 inline void Object016d5528::step(const Frame016c1128 &from, float value, float period)
 {
     if (!entries.size())
@@ -343,19 +345,20 @@ inline void Object016d5528::step(const Frame016c1128 &from, float value, float p
      * behind a removal alone (0x1056926), whose way back is the outer one: that it is a named local
      * is inferred from that nest, no second site read */
     for (unsigned i = 0, count = entries.size(); i < count;) {
-        if (!entries.at(i)->unknown344)
+        if (!entries.at(i)->unknown344) {
             entries.at(i)->unknown340 -= period;
-        if (entries.at(i)->unknown340 <= 0.0f) {
-            if (Object013f9340 *entry = entries.at(i)) {
-                entry->Object013f9340::~Object013f9340();
-                operator delete(entry);
+            if (entries.at(i)->unknown340 <= 0.0f) {
+                if (Object013f9340 *entry = entries.at(i)) {
+                    entry->Object013f9340::~Object013f9340();
+                    operator delete(entry);
+                }
+                entries.at(i) = 0;
+                entries.removeAt(i);
+                count = entries.size();
+                continue;
             }
-            entries.at(i) = 0;
-            entries.removeAt(i);
-            count = entries.size();
-        } else {
-            ++i;
         }
+        ++i;
     }
 }
 
@@ -415,16 +418,14 @@ inline Float4A Object013f7070::place() const
  * 0x1056556, 0x1057152 (its body begins at 0x10570bb, behind the frame placed), 0x1057c1b and 0x1058110 */
 inline void Object013f7070::aim(const Frame016c1128 &root)
 {
-    Float4A offset(unknown20.unknown0);
-    offset.x -= root.unknown0.x;
-    offset.y -= root.unknown0.y;
-    offset.z -= root.unknown0.z;
-    FUN_0135b050(&root.unknown10, &offset);
-    const float x = offset.x;
+    /* the w is stored ahead of the three differences, which are made before the first of them is
+     * stored (0x10564fe to 0x105652f); the x of the point handed back is copied as an int (0x105653d) */
+    const Float4A offset(pointInto(root, unknown20.unknown0));
     const float y = offset.y;
     const float z = offset.z;
     const float depth = unknown54 != 0 ? -z : z;
     unknown44 = atan2f(y, depth) * (180.0f / 3.14159265f);
+    const float x = offset.x; /* read behind the first angle (0x10585bd) */
     unknown48 = atan2f(x, sqrtf(depth * depth + y * y)) * (180.0f / 3.14159265f);
     unknown4c = sqrtf(x * x + z * z + y * y);
     unknown50 = 1;
@@ -758,6 +759,10 @@ void Object01052d30::FUN_010532f0(const FadeState016c1040 *state)
     if (!pulls)
         return;
     state->placeEntry(2);
+    /* the frame the members are seen from: its address is taken ahead of the call that places it
+     * (0x1053580), kept over the loop (rsp+0x1b8) and read at seven sites (0x1055b86, 0x1056505,
+     * 0x1057100, 0x105758f, 0x1057a06, 0x1057bc1, 0x10580bc) */
+    const FadeTargetEntry013d2490 &seat = state->owner->target->entries[6];
     state->placeEntry(6);
     if (!unknown40c) {
         FUN_01053020();
@@ -896,7 +901,7 @@ void Object01052d30::FUN_010532f0(const FadeState016c1040 *state)
                              Float4A(0.0f, 0.0f, 0.0f, 0.0f), triangle.unknown50, &found);
                 FUN_013f74d0(&member.unknown100, nodeOf(hit));
                 member.unknown40 = 1;
-                member.aim(frame4d0);
+                member.aim(seat.unknown50);
                 member.unknown1e0 = 1;
             } else {
                 FUN_013f74d0(&member.unknown100, model->unknown230);
@@ -959,7 +964,7 @@ void Object01052d30::FUN_010532f0(const FadeState016c1040 *state)
                 member.unknown40 = 3;
             } else if (next == 1) {
                 member.unknown40 = 0;
-                member.aim(frame4d0);
+                member.aim(seat.unknown50);
             }
             goal = 1.0f;
             break;
@@ -970,7 +975,7 @@ void Object01052d30::FUN_010532f0(const FadeState016c1040 *state)
             FUN_013f74d0(&member.unknown100, model->unknown230);
             if (reach.unknown20 < 0.01f) {
                 member.unknown40 = 0;
-                member.aim(frame4d0);
+                member.aim(seat.unknown50);
             }
             break;
         }
@@ -1005,7 +1010,7 @@ void Object01052d30::FUN_010532f0(const FadeState016c1040 *state)
             spring(hand.unknown40, hand.goalRotation, hand.rotationSpeed, hand.rotationPull,
                    period);
             member.unknown20 = FUN_013f77a0(&hand);
-            member.aim(frame4d0);
+            member.aim(seat.unknown50);
         } else {
             hand.positionPull = pulls->position;
             hand.rotationPull = pulls->rotation;
@@ -1021,19 +1026,16 @@ void Object01052d30::FUN_010532f0(const FadeState016c1040 *state)
                    period);
             member.unknown20 = FUN_013f77a0(&hand);
             if (reach.unknown60 == 0) {
-                /* no place found: the member follows where it was seen from the root frame,
+                /* no place found: the member is drawn to where its entry is seen from the seat
+                 * (the entry kept at rsp+0x230 and rsp+0x260, its frame at rsp+0x210),
                  * its object with it (0x105753c to 0x1057b7e) */
-                Float4A offset(member.unknown20.unknown0);
-                offset.x -= frame4d0.unknown0.x;
-                offset.y -= frame4d0.unknown0.y;
-                offset.z -= frame4d0.unknown0.z;
-                FUN_0135b050(&frame4d0.unknown10, &offset);
+                Float4A offset(pointInto(seat.unknown50, entry.unknown50.unknown0));
                 if (member.unknown50 != 0) {
-                    const float x = offset.x;
                     const float y = offset.y;
                     const float z = offset.z;
                     const float depth = member.unknown54 != 0 ? -z : z;
                     const float across = atan2f(y, depth) * (180.0f / 3.14159265f);
+                    const float x = offset.x;
                     const float up =
                         atan2f(x, sqrtf(depth * depth + y * y)) * (180.0f / 3.14159265f);
                     const float distance = sqrtf(x * x + z * z + y * y);
@@ -1043,10 +1045,10 @@ void Object01052d30::FUN_010532f0(const FadeState016c1040 *state)
                     offset = member.place();
                 }
                 Float4A position(offset);
-                FUN_0134b990(&frame4d0.unknown10.xyzw, &position);
-                position.x = frame4d0.unknown0.x + position.x;
-                position.y = frame4d0.unknown0.y + position.y;
-                position.z = frame4d0.unknown0.z + position.z;
+                FUN_0134b990(&seat.unknown50.unknown10.xyzw, &position);
+                position.x = seat.unknown50.unknown0.x + position.x;
+                position.y = seat.unknown50.unknown0.y + position.y;
+                position.z = seat.unknown50.unknown0.z + position.z;
                 member.unknown20.unknown0 = static_cast<const Float4Data &>(position);
                 if (hand.slots[0].count != 0) {
                     const Frame016c1128 wanted =
@@ -1056,7 +1058,7 @@ void Object01052d30::FUN_010532f0(const FadeState016c1040 *state)
                     hand.unknown40 = wanted.unknown10;
                 }
             }
-            member.aim(frame4d0);
+            member.aim(seat.unknown50);
         }
         member.unknown1e0 = 0;
 

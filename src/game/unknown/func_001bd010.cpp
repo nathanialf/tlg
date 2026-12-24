@@ -18,6 +18,7 @@
 #include "tlg_game_object016c72e0.h"
 #include "tlg_game_object016c73a8.h"
 #include "tlg_game_object016c73f0.h"
+#include "tlg_game_object016c74e0.h"
 #include "tlg_game_object016cac70.h"
 #include "tlg_game_object016cbe98.h"
 #include "tlg_game_property00e78f90.h"
@@ -84,6 +85,10 @@ Object016b9108 *FUN_00846b30(void *, const Name &name);
 void FUN_00846c80(Object00cb65f0 *object);
 Object016b9108 *FUN_00b45ce0(void *, const Name &name);
 void FUN_00b45e40(Object00cb65f0 *object);
+Object016b9108 *FUN_0082aa80(void *, const Name &name);
+void FUN_0082abd0(Object00cb65f0 *object);
+Object016b9108 *FUN_00810b60(void *, const Name &name);
+void FUN_00810cd0(Object00cb65f0 *object);
 
 Type00503fb0 *FUN_00cbb0e0(Object05945a38 *registry, const Name &name, unsigned parent,
                            unsigned size, Array05943280<Record002033c0> *fields, int flags,
@@ -117,6 +122,39 @@ void FUN_009f4a10(Object016b9108 *(*create)(void *, const Name &),
 void FUN_009f6ea0(Object016b9108 *(*create)(void *, const Name &),
                   void (*destroy)(Object00cb65f0 *), int flags);
 void FUN_009f5f50(Object016b9108 *(*create)(void *, const Name &),
+                  void (*destroy)(Object00cb65f0 *), int flags);
+
+/* derived names: fourteen more of them, each called with no creator and no
+ * deleter (0x1ccfed to 0x1cd0a3); not written: FUN_00a029f0, FUN_00b76850,
+ * FUN_00b774e0, FUN_00b85dd0, whose
+ * parameters are inferred from the call alone */
+void FUN_00b7d280(Object016b9108 *(*create)(void *, const Name &),
+                  void (*destroy)(Object00cb65f0 *), int flags);
+void FUN_00a029f0(Object016b9108 *(*create)(void *, const Name &),
+                  void (*destroy)(Object00cb65f0 *), int flags);
+void FUN_00b76850(Object016b9108 *(*create)(void *, const Name &),
+                  void (*destroy)(Object00cb65f0 *), int flags);
+void FUN_00b774e0(Object016b9108 *(*create)(void *, const Name &),
+                  void (*destroy)(Object00cb65f0 *), int flags);
+void FUN_00b82a70(Object016b9108 *(*create)(void *, const Name &),
+                  void (*destroy)(Object00cb65f0 *), int flags);
+void FUN_00b7e070(Object016b9108 *(*create)(void *, const Name &),
+                  void (*destroy)(Object00cb65f0 *), int flags);
+void FUN_00b800c0(Object016b9108 *(*create)(void *, const Name &),
+                  void (*destroy)(Object00cb65f0 *), int flags);
+void FUN_00b81030(Object016b9108 *(*create)(void *, const Name &),
+                  void (*destroy)(Object00cb65f0 *), int flags);
+void FUN_00b81ca0(Object016b9108 *(*create)(void *, const Name &),
+                  void (*destroy)(Object00cb65f0 *), int flags);
+void FUN_00b83fb0(Object016b9108 *(*create)(void *, const Name &),
+                  void (*destroy)(Object00cb65f0 *), int flags);
+void FUN_00b85570(Object016b9108 *(*create)(void *, const Name &),
+                  void (*destroy)(Object00cb65f0 *), int flags);
+void FUN_00b85dd0(Object016b9108 *(*create)(void *, const Name &),
+                  void (*destroy)(Object00cb65f0 *), int flags);
+void FUN_00b87f10(Object016b9108 *(*create)(void *, const Name &),
+                  void (*destroy)(Object00cb65f0 *), int flags);
+void FUN_00a06650(Object016b9108 *(*create)(void *, const Name &),
                   void (*destroy)(Object00cb65f0 *), int flags);
 
 /* derived names: the callbacks the start hands the resource manager's source
@@ -220,6 +258,8 @@ extern Type00503fb0 *D_581cb08; /* derived name */
 extern Type00503fb0 *D_581b058; /* derived name */
 extern Type00503fb0 *D_581ce88; /* derived name */
 extern Type00503fb0 *D_5833970; /* derived name */
+extern Type00503fb0 *D_581bd00; /* derived name */
+extern Type00503fb0 *D_581b040; /* derived name */
 
 /* derived names: the object PropertySwitchExt's registration hands the
  * registry (lea at 0x1bf8c4): its vptr 0x16c7128 alone. No other reference in
@@ -247,6 +287,13 @@ extern Object016ae708 D_17ac658;
  * modelled, so it is declared and its address passed */
 class Object016ae540;
 extern Object016ae540 D_17ac650;
+
+/* derived names: the object CloneMaterialExt's registration hands the registry
+ * (lea at 0x1cfc2a), as DynamicLight's hands D_17ac650: its vptr is 0x16cbf78. No
+ * other reference in the text; its class is not modelled, so it is declared
+ * and its address passed */
+class Object016cbf78;
+extern Object016cbf78 D_17ac648;
 
 /* derived names: the names of the ray filters (func_00ce2e60.cpp) and those
  * of the buttons' presets (func_007b1580.cpp) */
@@ -1423,6 +1470,138 @@ inline void registerChildSelectionCycler() /* derived name */
     D_16dc090 = saved;
 }
 
+/* derived names: the named values of "status" and of "lastOp" of Region: two
+ * guarded static tables (0x581bd10, guard 0x581bd08, vtable 0x16c73a8;
+ * 0x581bd50, guard 0x581bd48, vtable 0x16c74e0) */
+inline Object016c73a8 &statusNames0581bd10() /* derived name */
+{
+    static Object016c73a8 D_581bd10;
+    return D_581bd10;
+}
+
+inline Object016c74e0 &operationNames0581bd50() /* derived name */
+{
+    static Object016c74e0 D_581bd50;
+    return D_581bd50;
+}
+
+/* derived name: a guarded name static (0x581bd98, guard 0x581bd90) */
+inline const Name &regionTypeName() /* derived name */
+{
+    static Name D_581bd98("Region", false);
+    return D_581bd98;
+}
+
+/* derived names: the registration of the class "Region" under "Object"
+ * (0x148 bytes), as registerTimerExt(): both tables filled first, then its
+ * fields, "subRegions" at +0x38 of its own type, then the registry's entry
+ * (0x1ceb93), its last word 2 */
+inline void registerRegion() /* derived name */
+{
+    Owner05943280 *saved = D_16dc090;
+    if (!saved) {
+        saved = D_5943280[0].get();
+        D_16dc090 = saved;
+    }
+    D_16dc090 = D_5943280[2].get();
+    if (!D_581bd00) {
+        Array01343a80<Record002033c0> fields;
+        Record002033c0 field;
+        fields.lock.lock();
+        Object016c73a8 &statusTable = statusNames0581bd10();
+        if (statusTable.size() == 0) {
+            statusTable.add(Name("None"), 0);
+            statusTable.add(Name("Loading"), 1);
+            statusTable.add(Name("Loaded"), 2);
+            statusTable.add(Name("Active"), 3);
+        }
+        Object016c74e0 &operationTable = operationNames0581bd50();
+        if (operationTable.size() == 0) {
+            operationTable.add(Name("None"), 0);
+            operationTable.add(Name("Preload"), 1);
+            operationTable.add(Name("Load"), 2);
+            operationTable.add(Name("Disconnect"), 3);
+            operationTable.add(Name("Unload"), 4);
+        }
+        field.set(0xa, 0x0, Name("regionName", false), noTypeName(), 0x2c);
+        fields.push(field);
+        field.set(0xa, 0x0, Name("activeBuild", false), noTypeName(), 0x30);
+        fields.push(field);
+        field.set(0xa, 0x0, Name("regionParent", false), noTypeName(), 0x34);
+        fields.push(field);
+        field.set(0xc, 0x10000, Name("subRegions", false), regionTypeName(), 0x38);
+        fields.push(field);
+        field.set(0xa, 0x10000, Name("resConnect", false), noTypeName(), 0x50);
+        fields.push(field);
+        field.set(0xa, 0x10000, Name("resConnectOfs", false), noTypeName(), 0x68);
+        fields.push(field);
+        field.set(0xa, 0x10000, Name("resLoad", false), noTypeName(), 0x80);
+        fields.push(field);
+        field.set(0xa, 0x10000, Name("resLoadOfs", false), noTypeName(), 0x98);
+        fields.push(field);
+        field.set(0x0, 0x0, Name("manuallyUnload", false), noTypeName(), 0x140);
+        fields.push(field);
+        field.setNamed(0x0, 0x3, &statusTable, Name("status", false), 0x24);
+        fields.push(field);
+        field.setNamed(0x0, 0x3, &operationTable, Name("lastOp", false), 0x28);
+        fields.push(field);
+        field.set(0x0, 0x3, Name("instantiateCounter", false), noTypeName(), 0x10c);
+        fields.push(field);
+        field.set(0xa, 0x10003, Name("referrers", false), noTypeName(), 0xb0);
+        fields.push(field);
+        fields.lock.unlock();
+        D_581bd00 = FUN_00cbb0e0(D_5945a38, regionTypeName(), D_5949950[0].index, 0x148, &fields,
+                                 0x100, FUN_0082aa80, FUN_0082abd0, 0, 2);
+    }
+    D_16dc090 = saved;
+}
+
+/* derived name: a guarded name static (0x581b050, guard 0x581b048) */
+inline const Name &cloneMaterialExtName() /* derived name */
+{
+    static Name D_581b050("CloneMaterialExt", false);
+    return D_581b050;
+}
+
+/* derived names: the registration of the class "CloneMaterialExt" under
+ * "EntityExt" (0x98 bytes), as registerTimerExt(): four materials from +0x38
+ * and four from +0x58, the words 0x14 and 0x13 beside them, then the
+ * registry's entry (0x1cfc6e) */
+inline void registerCloneMaterialExt() /* derived name */
+{
+    Owner05943280 *saved = D_16dc090;
+    if (!saved) {
+        saved = D_5943280[0].get();
+        D_16dc090 = saved;
+    }
+    D_16dc090 = D_5943280[2].get();
+    if (!D_581b040) {
+        Array01343a80<Record002033c0> fields;
+        Record002033c0 field;
+        fields.lock.lock();
+        field.set(0xc, 0x14, Name("m0", false), materialDefinitionName(), 0x38);
+        fields.push(field);
+        field.set(0xc, 0x14, Name("m1", false), materialDefinitionName(), 0x40);
+        fields.push(field);
+        field.set(0xc, 0x14, Name("m2", false), materialDefinitionName(), 0x48);
+        fields.push(field);
+        field.set(0xc, 0x14, Name("m3", false), materialDefinitionName(), 0x50);
+        fields.push(field);
+        field.set(0xc, 0x13, Name("c0", false), materialDefinitionName(), 0x58);
+        fields.push(field);
+        field.set(0xc, 0x13, Name("c1", false), materialDefinitionName(), 0x60);
+        fields.push(field);
+        field.set(0xc, 0x13, Name("c2", false), materialDefinitionName(), 0x68);
+        fields.push(field);
+        field.set(0xc, 0x13, Name("c3", false), materialDefinitionName(), 0x70);
+        fields.push(field);
+        fields.lock.unlock();
+        D_581b040 = FUN_00cbb0e0(D_5945a38, cloneMaterialExtName(), entityExtName().index, 0x98,
+                                 &fields, 0x100, FUN_00810b60, FUN_00810cd0, &D_17ac648, 0);
+    }
+    D_16dc090 = saved;
+}
+
 /* derived name: the game's start, once, before its loop: the resource
  * manager's two words and the look-up of names set (0x1bd05e, 0x1bd06c,
  * 0x1bd073), the tables of angles and roots worked out (0x1bd080 to
@@ -1601,5 +1780,21 @@ int FUN_001bd010(Holder001bd010 *holder) /* derived name */
     FUN_009f5f50(0, 0, 0x100);
     FUN_00b790b0();
     registerChildSelectionCycler();
+    FUN_00b7d280(0, 0, 0x100);
+    FUN_00a029f0(0, 0, 0x100);
+    FUN_00b76850(0, 0, 0x100);
+    FUN_00b774e0(0, 0, 0x100);
+    FUN_00b82a70(0, 0, 0x100);
+    FUN_00b7e070(0, 0, 0x100);
+    FUN_00b800c0(0, 0, 0x100);
+    FUN_00b81030(0, 0, 0x100);
+    FUN_00b81ca0(0, 0, 0x100);
+    FUN_00b83fb0(0, 0, 0x100);
+    FUN_00b85570(0, 0, 0x100);
+    FUN_00b85dd0(0, 0, 0x100);
+    FUN_00b87f10(0, 0, 0x100);
+    FUN_00a06650(0, 0, 0x100);
+    registerRegion();
+    registerCloneMaterialExt();
     return 1;
 }

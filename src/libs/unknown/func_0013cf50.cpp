@@ -89,8 +89,10 @@ static inline void removeBodiesFromLeaf(BroadPhaseTree00142a40 *tree, const u32 
 {
     const int numInLeaf = last - first;
     LocalBuffer<u32> indices(numInLeaf);
+    // stepped: the base copies the count ahead of it into the loop (0x13ddb4, 0x13ddb6)
+    u32 *out = indices.data;
     for (int i = 0; i < numInLeaf; i++) {
-        indices.data[i] = bodyIndices[keys[first + i].index];
+        *out++ = bodyIndices[keys[first + i].index];
     }
     FUN_0013d110(indices.data, numInLeaf, bodies, tree, nodeIndex);
 }
@@ -98,10 +100,6 @@ static inline void removeBodiesFromLeaf(BroadPhaseTree00142a40 *tree, const u32 
 /* derived name: the bodies' boxes removed from the tree: each body's key (its broad phase id, the
  * leaf's node) gathered with its place in the list into a buffer of the thread's stack, the keys
  * sorted, and the bodies of each leaf removed from it together. */
-// NONMATCHING: 238 of 243 instructions, 889 bytes as the base once the thread-local accesses are
-// relaxed. Left: the last removal's copy loop: the base copies the count into ecx, then the
-// destination into rdx (0x13ddb4, 0x13ddb6); here the destination goes into rcx first, then the
-// count into edx.
 void BroadPhaseTree00142a40::FUN_0013db00(const u32 *bodyIndices, int numBodies,
                                           const hknpBody *bodies)
 {

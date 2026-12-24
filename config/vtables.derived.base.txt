@@ -1839,9 +1839,9 @@ _ZTV14Object016d1d58 0x16d1d58 Object016d1d58 derived ctor FUN_00ce1d20 # stored
 _ZTV14Object016d1d78 0x16d1d78 Object016d1d78 derived ctor FUN_00e99d00 # stored by FUN_00e99d00
 _ZTV14Object016d1d98 0x16d1d98 Object016d1d98 derived ctor FUN_013b2640 # stored by FUN_013b2640
 _ZTV14Object016d1dc0 0x16d1dc0 Object016d1dc0 derived ctor FUN_00ce2e60 # stored by FUN_00ce2e60
-_ZTV14Object016d1ee8 0x16d1ee8 Object016d1ee8 derived ctor FUN_00cf8300 # stored by FUN_00cf8300
+_ZTV15PhysicsShapeBox 0x16d1ee8 PhysicsShapeBox derived ctor FUN_00cf8300 # stored by FUN_00cf8300
 _ZTV14Object016d1f28 0x16d1f28 Object016d1f28 derived ctor FUN_00cf8af0 # stored by FUN_00cf8af0
-_ZTV14Object016d1fe8 0x16d1fe8 Object016d1fe8 derived ctor FUN_00cfa710 # stored by FUN_00cfa710
+_ZTV20PhysicsShapeCylinder 0x16d1fe8 PhysicsShapeCylinder derived ctor FUN_00cfa710 # stored by FUN_00cfa710
 _ZTV14Object016d20a0 0x16d20a0 Object016d20a0 derived ctor FUN_00cfe310 # stored by FUN_00cfe310
 _ZTV14Object016d2210 0x16d2210 Object016d2210 derived ctor FUN_00d338a0 # stored by FUN_00d338a0
 _ZTV14Object016d2230 0x16d2230 Object016d2230 derived ctor FUN_00d34e50 # stored by FUN_00d34e50

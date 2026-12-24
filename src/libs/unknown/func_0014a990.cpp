@@ -2,11 +2,6 @@
 #include "tlg_hk_algorithm.h"
 #include "tlg_lib_neighborwelding.h"
 
-// NONMATCHING: 1,670 bytes of 1,670, 362 instructions of 362, 353 of them equal. Left, in two places: the load of the
-// record's type byte, ahead of the broadcast distance in the base (0x14ab5b) and behind it here; the two tests of a
-// record's angle, whose jumps the base has as `jb` past the record (0x14ada4) and `jbe` on to it (0x14ade5), each
-// followed by the jump the other way, and which here are `jae` and `ja` with the two ways exchanged. The padding at
-// 0x14ae28 follows the second.
 void FUN_0014a990(hknpManifold *manifolds, SortRecord0014a340 *records, int manifoldStride,
                   int numManifolds, const hknpCdBodyForCollide &cdBodyA,
                   const hknpCdBodyForCollide &cdBodyB, hknpShapeSlot22Output &leaf,
@@ -33,11 +28,10 @@ void FUN_0014a990(hknpManifold *manifolds, SortRecord0014a340 *records, int mani
     FixedLocalBuffer0006a4c0<Vec4, 256> verticesB;
     for (int i = 0; i < numManifolds; i++) {
         SortRecord0014a340 &record = records[i];
+        const hknpManifold &manifold = *record.manifold;
         if (cast && record.index >= i) {
-            const hknpManifold &manifold = *record.manifold;
-            const u8 type = record.key.type; /* read ahead of the distance (0x14ab5b) */
             const Vec4 minDistance = _mm_set1_ps(manifold.minDistance);
-            if (type != 3 || !manifold.collisionCache->unknown15) {
+            if (record.key.type != 3 || !manifold.collisionCache->unknown15) {
                 const int isFar = _mm_ucomigt_ss(minDistance, _mm_mul_ps(tolerance, D_14b2060[20]));
                 Vec4 margin = tolerance;
                 if (record.key.flag) {
@@ -79,17 +73,17 @@ void FUN_0014a990(hknpManifold *manifolds, SortRecord0014a340 *records, int mani
                 _mm_ucomigt_ss(_mm_dp_ps(normal, other.vectors[2].quad, 0x7f), limit)) {
                 continue;
             }
-            if (other.key.type == 1) {
-                const Vec4 cosAngle =
-                    _mm_dp_ps(other.vectors[0].quad, record.vectors[0].quad, 0x7f);
-                if (_mm_ucomilt_ss(_mm_mul_ps(cosAngle, cosAngle), D_14b2060[18])) {
-                    continue;
-                }
-            } else if (other.key.type == 2) {
+            if (other.key.type == 2) {
                 const Vec4 sinAngle =
                     _mm_dp_ps(cross3(other.vectors[0].quad, other.vectors[1].quad),
                               record.vectors[0].quad, 0x7f);
-                if (!_mm_ucomile_ss(_mm_mul_ps(sinAngle, sinAngle), D_14b2060[28])) {
+                if (_mm_ucomigt_ss(_mm_mul_ps(sinAngle, sinAngle), D_14b2060[28])) {
+                    continue;
+                }
+            } else if (other.key.type == 1) {
+                const Vec4 cosAngle =
+                    _mm_dp_ps(other.vectors[0].quad, record.vectors[0].quad, 0x7f);
+                if (_mm_ucomilt_ss(_mm_mul_ps(cosAngle, cosAngle), D_14b2060[18])) {
                     continue;
                 }
             }

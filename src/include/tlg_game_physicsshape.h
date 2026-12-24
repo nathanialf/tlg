@@ -9,6 +9,7 @@
 #include "tlg_game_array.h"
 #include "tlg_game_array01343a80.h"
 #include "tlg_game_base016cbbf8.h"
+#include "tlg_game_fieldvector.h"
 #include "tlg_game_object00cef210.h"
 #include "tlg_game_object016b9108.h"
 #include "tlg_math.h"
@@ -26,15 +27,40 @@
 class PhysicsShape : public Object016b9108, public Base016d2068
 {
   public:
+    /* the constructor of a shape of a kind (+0xb0), defined with the type's
+     * destructor (leaf_00cf7fb0.cpp): the units of the shapes over it call
+     * it and the link inlines it in their creators (FUN_00cf8300,
+     * FUN_00cfa710). Its vtable is the one at 0x16b9ba0 */
+    PhysicsShape(const Name &name, int shapeType_);
+
+    virtual ~PhysicsShape();
+
     u8 unknown38[0x8];
     Float4A translation; /* +0x40: "translation" */
     Float4A rotation;    /* +0x50: "rotation" */
     float scale;         /* +0x60: "scale" */
-    u8 unknown64[0x4c];  /* from "density"; not traced */
-    int shapeType;       /* +0xb0: "type" (the root class has a `type` of its own); derived name */
+    float density;       /* +0x64: "density" */
+    float inertiaFactor; /* +0x68: "inertiaFactor" */
+    u8 unknown6c[0x4];
+    Float4 centerOfMassOffset; /* +0x70: "centerOfMassOffset" */
+    int attribValue;           /* +0x80: "attribValue" */
+    u8 unknown84[0xc];
+    FieldVector boxMin; /* +0x90: "boxMin" */
+    FieldVector boxMax; /* +0xa0: "boxMax" */
+    int shapeType;      /* +0xb0: "type" (the root class has a `type` of its own); derived name */
     u8 unknownb4[0x4];
     Object00cef210 *body; /* +0xb8: made for it by slot 7's maker (FUN_00ea6700, 0xea6ccf) */
-    u8 unknownc0[0x8];    /* not traced */
+    /* +0xc0: a counted reference, empty from the constructor; not traced */
+    Ref00503fb0<Object016b9108> heldc0; /* derived name */
+
+  protected:
+    /* derived name: the bounds of a shape about its origin: the lower corner
+     * the extent negated with its w, the upper corner the extent */
+    void setBounds(const FieldVector &extent)
+    {
+        boxMin = FieldVector(-extent.v[0], -extent.v[1], -extent.v[2], extent.v[3]);
+        boxMax = extent;
+    }
 };
 
 static_assert(__builtin_offsetof(PhysicsShape, translation) == 0x40 &&
@@ -95,6 +121,54 @@ class PhysicsShapeCapsule : public PhysicsShape
 static_assert(__builtin_offsetof(PhysicsShapeCapsule, radius) == 0xcc &&
                   sizeof(PhysicsShapeCapsule) == 0xd0,
               "PhysicsShapeCapsule's registered offsets and size");
+
+/* "PhysicsShapeBox" (FUN_00cf8500 at 0xcf8949, the type D_5946cb0, 0xe0
+ * bytes): its "halfSize" at +0xd0, of kind 7. Its vtable is the one at
+ * 0x16d1ee8: FUN_00cf8300, the creator that registration hands on, leaves
+ * the type (0xcf83f0) and stores it. Its destructors are the ones the linker
+ * folded for the classes over PhysicsShape (leaf_013b34e0.cpp), so the
+ * destructor here is only declared. */
+class PhysicsShapeBox : public PhysicsShape
+{
+  public:
+    /* defined in the class's unit (object016d1ee8.cpp): the creator
+     * FUN_00cf8300 calls it at the unit stage and the link inlines it there */
+    PhysicsShapeBox(const Name &name);
+
+    virtual ~PhysicsShapeBox();
+
+    /* +0xd0: "halfSize"; the creator stores it unaligned (`vmovups` at
+     * 0xcf848e) and reads it whole, aligned, into the bounds' upper corner
+     * (`vmovaps` 0xcf84b8, 0xcf84c0) */
+    FieldVector halfSize;
+};
+
+static_assert(__builtin_offsetof(PhysicsShapeBox, halfSize) == 0xd0 &&
+                  sizeof(PhysicsShapeBox) == 0xe0,
+              "PhysicsShapeBox's registered offset and size");
+
+/* "PhysicsShapeCylinder" (FUN_00cfa910 at 0xcfb049, the type D_5946d10, 0xe0
+ * bytes): its "halfHeight" at +0xc8 and its "radius" at +0xcc, each of kind
+ * 4, a float, and its "tesselation" at +0xd0, of kind 1, an int. Its vtable
+ * is the one at 0x16d1fe8, stored by its creator FUN_00cfa710. */
+class PhysicsShapeCylinder : public PhysicsShape
+{
+  public:
+    /* defined in the class's unit (object016d1fe8.cpp): the creator calls it
+     * at the unit stage and the link inlines it there: the base's part, the
+     * vptr, the three fields, then the bounds from +0x90 for a radius and a
+     * half height of 1 (0xcfa8a8 to 0xcfa8ce) */
+    PhysicsShapeCylinder(const Name &name);
+
+    float halfHeight; /* +0xc8 */
+    float radius;     /* +0xcc */
+    int tesselation;  /* +0xd0 */
+    u8 unknownd4[0xc];
+};
+
+static_assert(__builtin_offsetof(PhysicsShapeCylinder, tesselation) == 0xd0 &&
+                  sizeof(PhysicsShapeCylinder) == 0xe0,
+              "PhysicsShapeCylinder's registered offsets and size");
 
 /* "PhysicsShapeCompound" (FUN_00cf9690 at 0xcf9c7f, 0xf0 bytes): the shapes
  * it is made of at +0xc8, registered "PhysicsShape" as the second field at

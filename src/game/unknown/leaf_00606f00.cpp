@@ -42,13 +42,6 @@ extern Record00606f00 *D_5938c40;
  * (0, 1) heights, the rectangle's corner added unless
  * `local` is set; the result says whether the point's depth in the view,
  * divided by its w there, is negative. */
-// NONMATCHING: 54/70, 388 bytes for 388 (four compiles): the instructions are the base's, the
-// order of six is not. The base adds the y sum's first pair before the x sum's (0x606f92), loads
-// the 0.5 after the y sum's second add and converts the width after the two products with
-// 0.5 / w (0x606fc3); the build adds x first and converts before them. `0.5f / w` written as the
-// inverse moved the products ahead of the conversion but took a seventh register (49/70).
-// Lead: the stage 2 IR's order of the two sums (the point times the matrix as an inline
-// function returning the four lanes, y's sum built before x's).
 int FUN_00606f00(int *x, int *y, const Float4 *point, int local) /* derived name */
 {
     const Camera00606f00 *camera = D_5938c40->world->camera;
@@ -63,8 +56,10 @@ int FUN_00606f00(int *x, int *y, const Float4 *point, int local) /* derived name
     const float clipY = (point->x * projection.rows[0].y + point->y * projection.rows[1].y +
                          point->z * projection.rows[2].y + projection.rows[3].y) *
                         inverse;
-    *x = int(float(screen->width) * (clipX * 0.5f + 0.5f));
-    *y = int((0.5f - clipY * 0.5f) * float(screen->height));
+    const float across = clipX * 0.5f + 0.5f;
+    const float up = clipY * 0.5f + 0.5f;
+    *x = int(across * float(screen->width));
+    *y = int((1.0f - up) * float(screen->height));
     if (!local) {
         *x += screen->left;
         *y += screen->top;

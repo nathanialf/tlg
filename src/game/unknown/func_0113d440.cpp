@@ -249,6 +249,24 @@ static inline float shareOf(float angle, float from, float to)
     return (within - from) / (to - from);
 }
 
+/* derived names: a pair and a vector moved from one toward another by a weight, as lerp013d43c0() moves a number: the end
+ * and the start read lane by lane in turn, the end first, the way between them whole before it is scaled
+ * (0x112dfee to 0x112e00e: three differences, three products, three sums) and the start added to it (0x112c1a4 to 0x112c1ed,
+ * 0x112c21f to 0x112c291, 0x112c29a, 0x112c315, 0x112c390, 0x112dfd6 to 0x112e02a). A vector's w is the start's: stored
+ * with the head's place (0x112e02a), the same word where a set moves itself (0x112c21f to 0x112c402 leave it). */
+static inline Float2 lerp013d43c0(const Float2 &from, const Float2 &to, float weight)
+{
+    const Float2 way(to.x - from.x, to.y - from.y);
+    return Float2(way.x * weight + from.x, way.y * weight + from.y);
+}
+
+static inline Float4 lerp013d43c0(const Float4 &from, const Float4 &to, float weight)
+{
+    const Vector0077bac0 way(to.x - from.x, to.y - from.y, to.z - from.z);
+    return Float4(way.x * weight + from.x, way.y * weight + from.y, way.z * weight + from.z,
+                  from.w);
+}
+
 /* derived names: a rotation's x and y axis as three floats: each of the four calls hands the same slot anew and x, y and
  * z alone are read from it, as floats (0x112e0cf to 0x112e202), where axisX() and axisY() copy the four in two words
  * (0x112e2c8 to 0x112e348) */
@@ -308,8 +326,7 @@ inline Frame016c1128 toParentSpace(const Frame016c1128 &frame,
  * at +0x2d8, a copy of it when there is none, moves towards it by pivotSetInterp. */
 // In this file for the vector constants it reads (0x5ad3520 to 0x5ad3580: 0x112c6ed, 0x112c754, 0x112c7ab, 0x112c830).
 // NONMATCHING: the first parts alone, 0x112bcd0 to 0x1130933 of 0x112bcd0 to 0x11331b2; the rest is not written. Open in
-// them: the loop over the pivots' lists is unrolled by five here and stands in the base (its inner body 0x112bfe1 to
-// 0x112c13a); the order of the interpolation's loads (0x112bfed); the way of a released object, which joins the flag's
+// them: the order of the interpolation's loads (0x112bfed); the way of a released object, which joins the flag's
 // one test in the base (0x112cc2b to 0x112ccb3) and has a test of its own here; ctrlFlags 0x20 and 0x100, two tests
 // about `forced` in the base (0x112d9b4 to 0x112d9c8) and one here; the head's ratio, loaded on the way out for no time
 // in the base (0x112dc74) and behind the next test here; the products of the two y axes, ahead of the first compare in
@@ -361,14 +378,12 @@ void Command016c1640::FUN_0112bcd0(float step)
             current.pitchBorder.at(j) =
                 lerp013d43c0(current.pitchBorder.at(j), target.pitchBorder.at(j), weight);
 
-        current.limitRange =
-            Float2(lerp013d43c0(current.limitRange.x, target.limitRange.x, weight),
-                   lerp013d43c0(current.limitRange.y, target.limitRange.y, weight));
+        current.limitRange = lerp013d43c0(current.limitRange, target.limitRange, weight);
         current.limitRatio = lerp013d43c0(current.limitRatio, target.limitRatio, weight);
-        current.ofsPos += (target.ofsPos - current.ofsPos) * weight;
-        current.ofsRot += (target.ofsRot - current.ofsRot) * weight;
-        current.rootInterpPos += (target.rootInterpPos - current.rootInterpPos) * weight;
-        current.rootInterpRot += (target.rootInterpRot - current.rootInterpRot) * weight;
+        current.ofsPos = lerp013d43c0(current.ofsPos, target.ofsPos, weight);
+        current.ofsRot = lerp013d43c0(current.ofsRot, target.ofsRot, weight);
+        current.rootInterpPos = lerp013d43c0(current.rootInterpPos, target.rootInterpPos, weight);
+        current.rootInterpRot = lerp013d43c0(current.rootInterpRot, target.rootInterpRot, weight);
         current.neckBoneLenMin =
             lerp013d43c0(current.neckBoneLenMin, target.neckBoneLenMin, weight);
         current.neckBoneLenMax =
@@ -413,11 +428,7 @@ void Command016c1640::FUN_0112bcd0(float step)
         Grid0097bb30 *const support =
             static_cast<Object016ab5d0 *>(gaze->owner.get())->held4d8.get();
         if (support) {
-            if (support->aiStatus == 1) {
-                Float4A forward;
-                FUN_01343bb0(&forward, Float4A(VECTOR_Z), rotation1550);
-                FUN_00978520(support, &forward);
-            } else if (support->aiStatus == 4) {
+            if (support->aiStatus == 4) {
                 const Float4A &from = support->position;
                 Float4A way = normalizedOr(Float4A(point4a0.x - from.x, point4a0.y - from.y,
                                                    point4a0.z - from.z, point4a0.w),
@@ -427,6 +438,10 @@ void Command016c1640::FUN_0112bcd0(float step)
                 FUN_01343bb0(&turned, way, Float4A(-turn.x, -turn.y, -turn.z, turn.w));
                 way = turned;
                 FUN_00978520(support, &way);
+            } else if (support->aiStatus == 1) {
+                Float4A forward;
+                FUN_01343bb0(&forward, Float4A(VECTOR_Z), rotation1550);
+                FUN_00978520(support, &forward);
             } else {
                 FUN_00978520(support, 0);
             }
@@ -632,13 +647,7 @@ void Command016c1640::FUN_0112bcd0(float step)
     const Frame016c1128 place(static_cast<const Float4Data &>(position),
                               static_cast<const Float4Data &>(rotation.xyzw));
 
-    const float x = lerp013d43c0(place.unknown0.x, pointe60.x, neckNow);
-    const float y = lerp013d43c0(place.unknown0.y, pointe60.y, neckNow);
-    const float z = lerp013d43c0(place.unknown0.z, pointe60.z, neckNow);
-    point1400.x = x;
-    point1400.y = y;
-    point1400.z = z;
-    point1400.w = place.unknown0.w;
+    point1400.unaligned() = lerp013d43c0(place.unknown0.unaligned(), pointe60.unaligned(), neckNow);
 
     /* the rotation at +0xe70 as the place sees it: turned by the place's own, undone (0x112dfc3 to 0x112e05e) */
     const Float4A back(-place.unknown10.xyzw.x, -place.unknown10.xyzw.y, -place.unknown10.xyzw.z,

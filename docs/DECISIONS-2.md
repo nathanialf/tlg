@@ -555,6 +555,13 @@ the same evidence (FUN_013f3530: 8 sites; FUN_013f3b50: 1; three constructor bod
 functions) and their rows. 519 unwritten functions call only marked callees of the class; 282 have every other
 callee ready.
 
+**Added 2026-12-24 (round 2386D).** FUN_01063f20 (128 B, a row) takes the mark on the same evidence: its three
+call sites (0x1057848, 0x1057867, 0x105788b, all in FUN_010532f0) are calls, no data word holds its address, the
+caller holds no copy of its body (its constant 59.999996f is multiplied nowhere there), it calls nothing and is
+not recursive; without the mark this build inlines it at the three sites (cost 80 of 175). Measured in a mini of
+311 units: the same 1,004 of 1,009 rows equal before and after, FUN_01063f20 itself equal, the caller's part at
+0x105573d from 131 to 169 of 267 aligned. Its twin FUN_0101e320 is not marked.
+
 **Not covered.** The class's other causes stay as they were: recursion and noreturn sites (the compiler's own
 refusal), callers in another object (D91), late devirtualisation, and costs at the threshold.
 
