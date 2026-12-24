@@ -6894,7 +6894,7 @@ void FUN_0013bc20(const BroadPhaseTree00142a40::Entry *entries, int numEntries,
 /* A record 0x14a990 fills and sorts (derived names), 0x50 bytes: three
  * vectors; a key at +0x30, a float's bits made to sort as unsigned (the
  * sign bit set, every bit flipped when it was set), zero when the byte at
- * +0x34 is 3; a pointer at +0x38; the record's index with its top bit set
+ * +0x34 is 3; its manifold at +0x38; the record's index with its top bit set
  * at +0x40. Ordered by the key as unsigned (0x14a3b5's `jb`); a copy is
  * the vectors one by one, then the rest as one block (0x14a3f9). */
 struct SortRecord0014a340 /* derived name */
@@ -6914,7 +6914,7 @@ struct SortRecord0014a340 /* derived name */
 
     hkVector4 vectors[3];
     Key key;
-    void *pointer;
+    hknpManifold *manifold; /* 0x14a9e0, 0x14ab56; derived name */
     u16 index;
 };
 

@@ -55,6 +55,7 @@ struct ObjectList00ce2900 /* derived name */
     }
 
     void update(); /* derived name; tlg_game_objectlist_update.h */
+    void clear();  /* derived name; tlg_game_objectlist_update.h */
 
     /* the object put first in one of the three lists through its link, as
      * add() does under the lock */
@@ -102,6 +103,30 @@ struct ObjectList00ce2900 /* derived name */
             *link.pprev = link.next;
         link.next = 0;
         link.pprev = 0;
+    }
+
+    /* the list's reference to an object given up: the object taken out of
+     * the list it is in, then the reference dropped, the opposite of
+     * add(reference) below. The step of clear()'s three loops (0x13af973 to
+     * 0x13afa04, 0x13afb46 to 0x13afbd4, 0x13afd49 to 0x13afde4, and the same
+     * three of FUN_013afea0). The next object is read here as one of the
+     * list's class, tested and used so, where unlink() casts it for its one
+     * use: by bytes, clear()'s two copies have this reading (the loop's copy
+     * of the next object at the head, `mov r13, r14` at 0x13af930) and
+     * update()'s second loop the other (at the latch, `mov rbx, r12` at
+     * 0xce3657; the loops at 0xce3507 and 0xce3b37). That the step is a
+     * function of its own is inferred, from its six sites */
+    static void release(T *object) /* derived name */
+    {
+        Base016d2068 &link = *object;
+        T *next = static_cast<T *>(link.next);
+        if (next)
+            next->pprev = link.pprev;
+        if (link.pprev)
+            *link.pprev = link.next;
+        link.next = 0;
+        link.pprev = 0;
+        dropReference(object);
     }
 
     /* the same for a reference, the list taking one of its own: the raise,

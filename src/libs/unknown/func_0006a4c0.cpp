@@ -1,12 +1,6 @@
 /* src/libs/unknown/: library-region functions (below 0x1a3e00; docs/TARGETS.md) matched before their library is known. */
 #include "tlg_lib_welding.h"
 
-/* The cast completed for one manifold (0x14a510): zero where it is to be
- * made, else the test that ruled it out. derived name. */
-int FUN_0014a510(const hknpCdBodyForCollide &cdBodyA, const hknpCdBodyForCollide &cdBodyB,
-                 const hknpManifold &manifold, const Vec4 &tolerance, LinearCast000a8aa0 &cast,
-                 Vec4 *verticesB, hknpShapeSlot22Output &leaf, void *pointer218);
-
 /* A timer ended where its block ends: the buffers are given back before the
  * end is written (0x6aa8a to 0x6aad4, then 0x6aad9). derived name. */
 struct ScopedTimer0006a4c0 /* derived name */

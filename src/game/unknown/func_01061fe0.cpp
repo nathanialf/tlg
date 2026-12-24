@@ -338,7 +338,11 @@ inline void Object016d5528::step(const Frame016c1128 &from, float value, float p
         last->unknown340 = value;
     }
 
-    for (int i = 0; i < entries.size();) {
+    /* the index is unsigned (compared so at 0x1056890 and 0x1056940, extended again for at() at each
+     * step, 0x1056850); the size is a value of its own, held through the steps (eax) and read again
+     * behind a removal alone (0x1056926), whose way back is the outer one: that it is a named local
+     * is inferred from that nest, no second site read */
+    for (unsigned i = 0, count = entries.size(); i < count;) {
         if (!entries.at(i)->unknown344)
             entries.at(i)->unknown340 -= period;
         if (entries.at(i)->unknown340 <= 0.0f) {
@@ -348,6 +352,7 @@ inline void Object016d5528::step(const Frame016c1128 &from, float value, float p
             }
             entries.at(i) = 0;
             entries.removeAt(i);
+            count = entries.size();
         } else {
             ++i;
         }

@@ -78,6 +78,12 @@ Object016b9108 *FUN_00507280(void *, const Name &name);
 void FUN_005073d0(Object00cb65f0 *object);
 Object016b9108 *FUN_0083ce00(void *, const Name &name);
 void FUN_0083cf50(Object00cb65f0 *object);
+Object016b9108 *FUN_00811b30(void *, const Name &name);
+void FUN_00811cd0(Object00cb65f0 *object);
+Object016b9108 *FUN_00846b30(void *, const Name &name);
+void FUN_00846c80(Object00cb65f0 *object);
+Object016b9108 *FUN_00b45ce0(void *, const Name &name);
+void FUN_00b45e40(Object00cb65f0 *object);
 
 Type00503fb0 *FUN_00cbb0e0(Object05945a38 *registry, const Name &name, unsigned parent,
                            unsigned size, Array05943280<Record002033c0> *fields, int flags,
@@ -100,6 +106,18 @@ void FUN_008c25c0(); /* leaf_008c25c0.cpp: types registered */
 void FUN_0052e170(); /* leaf_0052e170.cpp */
 void FUN_0087afb0(); /* leaf_0087afb0.cpp: types registered */
 void FUN_00830fb0(); /* leaf_00830fb0.cpp: types registered */
+void FUN_00b790b0(); /* leaf_00b790b0.cpp: types registered */
+
+/* derived names: the registrations of AttachBodyExt, AttachingProjectileExt
+ * and AutoDisablePhysicsExt (leaf_009f4a10.cpp, leaf_009f6ea0.cpp,
+ * leaf_009f5f50.cpp): each takes the type's creator and deleter, its own
+ * where none is given, and the type's flags */
+void FUN_009f4a10(Object016b9108 *(*create)(void *, const Name &),
+                  void (*destroy)(Object00cb65f0 *), int flags);
+void FUN_009f6ea0(Object016b9108 *(*create)(void *, const Name &),
+                  void (*destroy)(Object00cb65f0 *), int flags);
+void FUN_009f5f50(Object016b9108 *(*create)(void *, const Name &),
+                  void (*destroy)(Object00cb65f0 *), int flags);
 
 /* derived names: the callbacks the start hands the resource manager's source
  * (leaf_0020d8b0.cpp; 0x20d8c0 is not written) */
@@ -199,6 +217,9 @@ extern Type00503fb0 *D_57c9db8; /* derived name */
 extern Type00503fb0 *D_581b0b0; /* derived name */
 extern Type00503fb0 *D_57da410; /* derived name */
 extern Type00503fb0 *D_581cb08; /* derived name */
+extern Type00503fb0 *D_581b058; /* derived name */
+extern Type00503fb0 *D_581ce88; /* derived name */
+extern Type00503fb0 *D_5833970; /* derived name */
 
 /* derived names: the object PropertySwitchExt's registration hands the
  * registry (lea at 0x1bf8c4): its vptr 0x16c7128 alone. No other reference in
@@ -1222,6 +1243,186 @@ inline void registerMaterialLightExt() /* derived name */
     D_16dc090 = saved;
 }
 
+/* derived names: the named values of "mode" of DistanceSwitchExt: a guarded
+ * static table (0x581b068, guard 0x581b060), as typeNames0581b398() */
+inline Object016c72e0 &modeNames0581b068() /* derived name */
+{
+    static Object016c72e0 D_581b068;
+    return D_581b068;
+}
+
+/* derived name: a guarded name static (0x581b098, guard 0x581b090) */
+inline const Name &distanceSwitchExtName() /* derived name */
+{
+    static Name D_581b098("DistanceSwitchExt", false);
+    return D_581b098;
+}
+
+/* derived names: the registration of the class "DistanceSwitchExt" under
+ * "TimerExt" (0x70 bytes), as registerTimerExt(): "mode" at +0x48 on its own
+ * table, the distances at +0x50 and their multiplier at +0x60, then the
+ * registry's entry (0x1ca35a) */
+inline void registerDistanceSwitchExt() /* derived name */
+{
+    Owner05943280 *saved = D_16dc090;
+    if (!saved) {
+        saved = D_5943280[0].get();
+        D_16dc090 = saved;
+    }
+    D_16dc090 = D_5943280[2].get();
+    if (!D_581b058) {
+        Array01343a80<Record002033c0> fields;
+        Record002033c0 field;
+        fields.lock.lock();
+        Object016c72e0 &modeTable = modeNames0581b068();
+        if (modeTable.size() == 0) {
+            modeTable.add(Name("ShowBetweenXY"), 0);
+            modeTable.add(Name("ChildSelection"), 1);
+        }
+        field.setNamed(0x0, 0x0, &modeTable, Name("mode", false), 0x48);
+        fields.push(field);
+        field.set(0x7, 0x0, Name("distances", false), noTypeName(), 0x50);
+        fields.push(field);
+        field.set(0x7, 0x0, Name("distMultiplier", false), noTypeName(), 0x60);
+        fields.push(field);
+        fields.lock.unlock();
+        D_581b058 = FUN_00cbb0e0(D_5945a38, distanceSwitchExtName(), timerExtName().index, 0x70,
+                                 &fields, 0x100, FUN_00811b30, FUN_00811cd0, 0, 0);
+    }
+    D_16dc090 = saved;
+}
+
+/* derived names: the named bits of "flags" of WaterSampler: a guarded static
+ * table (0x581ce98, guard 0x581ce90), as flagsNames057c9b20() */
+inline Object016c7020 &flagsNames0581ce98() /* derived name */
+{
+    static Object016c7020 D_581ce98;
+    return D_581ce98;
+}
+
+/* derived name: a guarded name static (0x581cfc0, guard 0x581cfb8) */
+inline const Name &waterSamplerName() /* derived name */
+{
+    static Name D_581cfc0("WaterSampler", false);
+    return D_581cfc0;
+}
+
+/* derived names: the registration of the class "WaterSampler" under
+ * "GameObjectExt" (0x120 bytes), as registerTimerExt(): "flags" at +0x9c on
+ * its own table, the sampler's fields, then the words from "Type" at
+ * +0x54 to the references at +0x80, then the registry's entry (0x1cc409) */
+inline void registerWaterSampler() /* derived name */
+{
+    Owner05943280 *saved = D_16dc090;
+    if (!saved) {
+        saved = D_5943280[0].get();
+        D_16dc090 = saved;
+    }
+    D_16dc090 = D_5943280[2].get();
+    if (!D_581ce88) {
+        Array01343a80<Record002033c0> fields;
+        Record002033c0 field;
+        fields.lock.lock();
+        Object016c7020 &flagsTable = flagsNames0581ce98();
+        if (flagsTable.size() == 0) {
+            flagsTable.set(Name("Disable"), 0, 0, 0);
+            flagsTable.set(Name("NoEvent"), 1, 0, 0);
+            flagsTable.set(Name("Tracking"), 2, 0, 0);
+            flagsTable.set(Name("NoEffect"), 3, 0, 0);
+        }
+        field.setNamed(0x1, 0x0, &flagsTable, Name("flags", false), 0x9c);
+        fields.push(field);
+        field.set(0xa, 0x0, Name("tag", false), noTypeName(), 0xa0);
+        fields.push(field);
+        field.set(0xa, 0x0, Name("interactionTag", false), noTypeName(), 0x11c);
+        fields.push(field);
+        field.set(0x4, 0x0, Name("radius", false), noTypeName(), 0xb0);
+        fields.push(field);
+        field.set(0x4, 0x0, Name("forceMul", false), noTypeName(), 0xb4);
+        fields.push(field);
+        field.set(0x4, 0x0, Name("forceDelay", false), noTypeName(), 0xb8);
+        fields.push(field);
+        field.set(0x0, 0x3, Name("insideWater", false), noTypeName(), 0xe4);
+        fields.push(field);
+        field.set(0x4, 0x3, Name("depth", false), noTypeName(), 0xa4);
+        fields.push(field);
+        field.set(0x4, 0x3, Name("depthFlat", false), noTypeName(), 0xa8);
+        fields.push(field);
+        field.set(0x7, 0x3, Name("lastNormal", false), noTypeName(), 0xd0);
+        fields.push(field);
+        field.set(0x0, 0x3, Name("sleepCount", false), noTypeName(), 0xe0);
+        fields.push(field);
+        field.set(0x4, 0x3, Name("sinkTime", false), noTypeName(), 0xbc);
+        fields.push(field);
+        field.set(0xa, 0x3, Name("Type", false), noTypeName(), 0x54);
+        fields.push(field);
+        field.set(0xa, 0x202, Name("SubType", false), noTypeName(), 0x58);
+        fields.push(field);
+        field.set(0x1, 0x202, Name("Flags", false), noTypeName(), 0x5c);
+        fields.push(field);
+        field.set(0x1, 0x202, Name("Flags_Temp", false), noTypeName(), 0x60);
+        fields.push(field);
+        field.set(0xc, 0x10202, Name("Attributes", false), D_5949950[0], 0x68);
+        fields.push(field);
+        field.set(0xc, 0x10202, Name("References", false), D_5949950[0], 0x80);
+        fields.push(field);
+        fields.lock.unlock();
+        D_581ce88 = FUN_00cbb0e0(D_5945a38, waterSamplerName(), gameObjectExtName().index, 0x120,
+                                 &fields, 0x100, FUN_00846b30, FUN_00846c80, 0, 0);
+    }
+    D_16dc090 = saved;
+}
+
+/* derived names: the named values of "mode" of ChildSelectionCycler: a
+ * guarded static table (0x5833980, guard 0x5833978), as typeNames0581c730() */
+inline Object016c73f0 &modeNames05833980() /* derived name */
+{
+    static Object016c73f0 D_5833980;
+    return D_5833980;
+}
+
+/* derived name: a guarded name static (0x58339b8, guard 0x58339b0) */
+inline const Name &childSelectionCyclerName() /* derived name */
+{
+    static Name D_58339b8("ChildSelectionCycler", false);
+    return D_58339b8;
+}
+
+/* derived names: the registration of the class "ChildSelectionCycler" under
+ * "EntityExt" (0x40 bytes), as registerTimerExt(): "mode" at +0x34 on its own
+ * table, "time" at +0x38 and "frame" at +0x3c, then the registry's entry
+ * (0x1cce6c) */
+inline void registerChildSelectionCycler() /* derived name */
+{
+    Owner05943280 *saved = D_16dc090;
+    if (!saved) {
+        saved = D_5943280[0].get();
+        D_16dc090 = saved;
+    }
+    D_16dc090 = D_5943280[2].get();
+    if (!D_5833970) {
+        Array01343a80<Record002033c0> fields;
+        Record002033c0 field;
+        fields.lock.lock();
+        Object016c73f0 &modeTable = modeNames05833980();
+        if (modeTable.size() == 0) {
+            modeTable.add(Name("Disable"), 0);
+            modeTable.add(Name("OnceAndSelfDestruct"), 1);
+            modeTable.add(Name("Loop"), 2);
+        }
+        field.setNamed(0x0, 0x0, &modeTable, Name("mode", false), 0x34);
+        fields.push(field);
+        field.set(0x4, 0x3, Name("time", false), noTypeName(), 0x38);
+        fields.push(field);
+        field.set(0x0, 0x3, Name("frame", false), noTypeName(), 0x3c);
+        fields.push(field);
+        fields.lock.unlock();
+        D_5833970 = FUN_00cbb0e0(D_5945a38, childSelectionCyclerName(), entityExtName().index, 0x40,
+                                 &fields, 0x100, FUN_00b45ce0, FUN_00b45e40, 0, 0);
+    }
+    D_16dc090 = saved;
+}
+
 /* derived name: the game's start, once, before its loop: the resource
  * manager's two words and the look-up of names set (0x1bd05e, 0x1bd06c,
  * 0x1bd073), the tables of angles and roots worked out (0x1bd080 to
@@ -1393,5 +1594,12 @@ int FUN_001bd010(Holder001bd010 *holder) /* derived name */
     FUN_0087afb0();
     FUN_00830fb0();
     registerMaterialLightExt();
+    registerDistanceSwitchExt();
+    registerWaterSampler();
+    FUN_009f4a10(0, 0, 0x100);
+    FUN_009f6ea0(0, 0, 0x100);
+    FUN_009f5f50(0, 0, 0x100);
+    FUN_00b790b0();
+    registerChildSelectionCycler();
     return 1;
 }

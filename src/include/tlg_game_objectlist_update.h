@@ -95,4 +95,42 @@ template <class T> void ObjectList00ce2900<T>::update() /* derived name */
     array.lock.unlock();
 }
 
+/* every object of the three lists dropped, its body handed to the queue's
+ * remover first: the second list's (0x13af916), the first's under its lock
+ * (0x13afae7), then the array's under the array's lock (0x13afcd3: the object
+ * sixteen places on fetched ahead, as update() does), and the array emptied
+ * with its block given back (0x13afdfc to 0x13afe5a). The third list's objects
+ * are the array's, so its head is not walked. FUN_00cd9230 empties the
+ * lists of the queue's owner with it (0xcd9a7b, 0xcda5ef to 0xcda610). Two
+ * copies in the executable, of components and of shapes, alike but for the
+ * place of the link and the remover */
+template <class T> void ObjectList00ce2900<T>::clear() /* derived name */
+{
+    T *next;
+    for (T *object = static_cast<T *>(unshared); object; object = next) {
+        next = static_cast<T *>(nextOf(*object));
+        releaseBody(object);
+        release(object);
+    }
+    lock.lock();
+    for (T *object = static_cast<T *>(head); object; object = next) {
+        next = static_cast<T *>(nextOf(*object));
+        releaseBody(object);
+        release(object);
+    }
+    lock.unlock();
+    array.lock.lock();
+    const unsigned count = array.size();
+    for (unsigned i = 0, ahead = 16; i < count; ++i, ++ahead) {
+        if (ahead < count)
+            _mm_prefetch(reinterpret_cast<const char *>(array.at(ahead)), _MM_HINT_NTA);
+        T *object = array.at(i);
+        releaseBody(object);
+        release(object);
+    }
+    array.clear();
+    updated = 0;
+    array.lock.unlock();
+}
+
 #endif

@@ -67,3 +67,9 @@ static inline void initLeaf(hknpShapeSlot22Output &leaf, const hkTransform &tran
 int FUN_0006ab30(const hknpSolverInfo *solverInfo, const hknpCdBodyForCollide &cdBodyA,
                  const hknpCdBodyForCollide &cdBodyB, const Vec4 &tolerance,
                  LocalBuffer<Vec4> &verticesA, LinearCast000a8aa0 &cast);
+
+/* The cast completed for one manifold (0x14a510): zero where it is to be
+ * made, else the test that ruled it out. derived name. */
+int FUN_0014a510(const hknpCdBodyForCollide &cdBodyA, const hknpCdBodyForCollide &cdBodyB,
+                 const hknpManifold &manifold, const Vec4 &tolerance, LinearCast000a8aa0 &cast,
+                 Vec4 *verticesB, hknpShapeSlot22Output &leaf, void *pointer218);
