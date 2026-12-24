@@ -24,7 +24,7 @@ void FUN_0050bd90(Object00cb65f0 *object);
 Object016b9108 *FUN_0050bda0(void *, const Name &name);
 void FUN_0050bf30(Object00cb65f0 *object);
 Type00503fb0 *FUN_00cbb0e0(Object05945a38 *registry, const Name &name, unsigned parent,
-                           unsigned size, Array05943280<Record002033c0> *fields, int flags,
+                           unsigned size, RecordList002033c0 *fields, int flags,
                            Object016b9108 *(*create)(void *, const Name &),
                            void (*destroy)(Object00cb65f0 *), void *unknown, int unknown2);
 
@@ -141,7 +141,7 @@ inline void registerSpActData()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_57da740) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         field.set(0xa, 0x0, Name("spActHierarchy", false), noTypeName(), 0x24);
@@ -193,7 +193,7 @@ inline void registerAiSpPathNode()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_57da748) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         fields.lock.lock();
         fields.lock.unlock();
         D_57da748 = FUN_00cbb0e0(D_5945a38, aiSpPathNodeName(), pathNodeName().index, 0x250,
@@ -215,7 +215,7 @@ inline void registerAiSpPathEdge()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_57da750) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         Object016c72e0 &charaTypeTable = charaTypeNames057da8d0();
@@ -249,7 +249,7 @@ inline void registerAiSpPath()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_57da758) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         fields.lock.lock();
         fields.lock.unlock();
         D_57da758 = FUN_00cbb0e0(D_5945a38, aiSpPathName(), pathName().index, 0x2a0, &fields, 0x100,
@@ -271,7 +271,7 @@ inline void registerAiSpActDebugPlayButton()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_57da760) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         Object016c72e0 &dirTypeTable = dirTypeNames057da920();

@@ -25,7 +25,7 @@ Object016b9108 *FUN_00cb3170(void *, const Name &name);
 void FUN_00cb32d0(Object00cb65f0 *object);
 
 Type00503fb0 *FUN_00cbb0e0(Object05945a38 *registry, const Name &name, unsigned parent,
-                           unsigned size, Array05943280<Record002033c0> *fields, int flags,
+                           unsigned size, RecordList002033c0 *fields, int flags,
                            Object016b9108 *(*create)(void *, const Name &),
                            void (*destroy)(Object00cb65f0 *), void *unknown, int unknown2);
 
@@ -141,7 +141,7 @@ inline void registerModifier()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_5945410) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         Object016c7020 &flagsTable = flagsNames05945430();
@@ -178,7 +178,7 @@ inline void registerModifierGroup()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_5945420) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         fields.lock.lock();
         fields.lock.unlock();
         D_5945420 = FUN_00cbb0e0(D_5945a38, modifierGroupName(), D_5949950[0].index, 0x78, &fields,
@@ -200,7 +200,7 @@ inline void registerModifierTarget()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_5945418) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         field.set(0xc, 0x20007, Name("target", false), renderExtName(), 0x38);
@@ -225,7 +225,7 @@ inline void registerWaterModifier()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_5945850) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         field.set(0x5, 0x0, Name("tessellation", false), noTypeName(), 0x54);
@@ -268,7 +268,7 @@ inline void registerWaterTarget()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_5945858) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         field.set(0xc, 0x4, Name("modifier", false), waterModifierName(), 0x40);

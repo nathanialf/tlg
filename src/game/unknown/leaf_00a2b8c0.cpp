@@ -24,7 +24,7 @@ void FUN_00a2a0e0(Object00cb65f0 *object);
 Object016b9108 *FUN_00a2a0f0(void *, const Name &name);
 void FUN_00a2a280(Object00cb65f0 *object);
 Type00503fb0 *FUN_00cbb0e0(Object05945a38 *registry, const Name &name, unsigned parent,
-                           unsigned size, Array05943280<Record002033c0> *fields, int flags,
+                           unsigned size, RecordList002033c0 *fields, int flags,
                            Object016b9108 *(*create)(void *, const Name &),
                            void (*destroy)(Object00cb65f0 *), void *unknown, int unknown2);
 
@@ -120,7 +120,7 @@ inline void registerConditionBase()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_5827310) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         field.set(0x0, 0x3, Name("value", false), noTypeName(), 0x48);
@@ -164,7 +164,7 @@ inline void registerConditionObj()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_5827318) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         Object016cac28 &queryTable = queryNames05827460();
@@ -211,7 +211,7 @@ inline void registerConditionExpr()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_5827320) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         Object016c73a8 &operatorTable = operatorNames058274d0();
@@ -246,7 +246,7 @@ inline void registerConditionEvaluator()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_5827328) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         Object016c7020 &flagsTable = flagsNames05827520();

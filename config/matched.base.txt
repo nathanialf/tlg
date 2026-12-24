@@ -10591,7 +10591,7 @@ FUN_003d1d90 src/game/unknown/leaf_003d1d90.cpp _ZN13Array05943280I14Record003d1
 FUN_004cd860 src/game/unknown/leaf_004cd860.cpp _ZN13Array05943280I13Point004cd860E4pushERKS0_
 FUN_0020c3c0 src/game/unknown/leaf_0020c3c0.cpp _ZN13Array05943280I14Record0020c3c0E4pushERKS0_
 FUN_003713a0 src/game/unknown/leaf_003713a0.cpp _ZN13Array05943280I14Record003713a0E4pushERKS0_
-FUN_002033c0 src/game/unknown/leaf_002033c0.cpp _ZN13Array05943280I14Record002033c0E4pushERKS0_
+FUN_002033c0 src/game/unknown/leaf_002033c0.cpp _ZN18RecordList002033c04pushERK14Record002033c0
 FUN_002bb740 src/game/unknown/leaf_002bb740.cpp _ZN13Array05943280I14Record002bb740E4pushERKS0_
 FUN_0052d2f0 src/game/unknown/leaf_0052d2f0.cpp _ZN13Array05943280I14Record0052d2f0E4pushERKS0_
 FUN_002d9ae0 src/game/unknown/leaf_002d9ae0.cpp _ZN13Owner002d9ae03addERK11Ref00503fb0I13Value002d9ae0E
@@ -16084,3 +16084,24 @@ FUN_00037030 src/libs/unknown/func_00037030.cpp _ZN27hknpMotionPropertiesLibrary
 FUN_00060d50 src/libs/unknown/func_00060d50.cpp _ZN21FlaggedPoints00060c7012FUN_00060d50EPK21CellSumsBlock00060d50iRK14hkIntSpaceUtil
 FUN_0004d0a0 src/libs/havok/Physics/Physics/Dynamics/World/hknpWorld.cpp _ZN9hknpWorld12FUN_0004d0a0ERK19hknpConstraintCinfoi
 FUN_01063fa0 src/game/unknown/leaf_01063fa0.cpp _Z12FUN_01063fa0P14Vector01063ac0RKS_fffffffff
+FUN_00172f60 src/libs/unknown/func_00172f60.cpp
+FUN_00167660 src/libs/unknown/func_00166dc0.cpp _ZN23hknpPairCollisionFilter12FUN_00167660EP9hknpWorldjji
+FUN_013f7a70 src/game/unknown/func_01061fe0.cpp _ZNK14Object016d552812FUN_013f7a70ERK13Frame016c1128
+FUN_0037daf0 src/game/unknown/leaf_0037daf0.cpp
+FUN_008787e0 src/game/unknown/leaf_008787e0.cpp
+FUN_0087afb0 src/game/unknown/leaf_0087afb0.cpp
+FUN_00a029f0 src/game/unknown/leaf_00a029f0.cpp
+FUN_00a54ad0 src/game/unknown/leaf_00a54ad0.cpp
+FUN_00b774e0 src/game/unknown/leaf_00b774e0.cpp
+FUN_00b85dd0 src/game/unknown/leaf_00b85dd0.cpp
+FUN_00be1050 src/game/unknown/leaf_00be1050.cpp
+FUN_00be6470 src/game/unknown/leaf_00be6470.cpp
+FUN_00bea510 src/game/unknown/leaf_00bea510.cpp
+FUN_00cd0750 src/game/unknown/leaf_00cd0750.cpp
+FUN_00cd2de0 src/game/unknown/leaf_00cd2de0.cpp
+FUN_00cd66d0 src/game/unknown/leaf_00cd66d0.cpp
+FUN_00ceb0b0 src/game/unknown/leaf_00ceb0b0.cpp
+FUN_00ced910 src/game/unknown/leaf_00ced910.cpp
+FUN_00cfc5d0 src/game/unknown/leaf_00cfc5d0.cpp
+FUN_00dfdaf0 src/game/unknown/leaf_00dfdaf0.cpp
+FUN_00e58dd0 src/game/unknown/leaf_00e58dd0.cpp

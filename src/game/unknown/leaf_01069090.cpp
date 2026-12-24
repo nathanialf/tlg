@@ -57,7 +57,7 @@ void FUN_010be390(Object00cb65f0 *object);
 Object016b9108 *FUN_010ce0f0(void *, const Name &name);
 void FUN_010ce240(Object00cb65f0 *object);
 Type00503fb0 *FUN_00cbb0e0(Object05945a38 *registry, const Name &name, unsigned parent,
-                           unsigned size, Array05943280<Record002033c0> *fields, int flags,
+                           unsigned size, RecordList002033c0 *fields, int flags,
                            Object016b9108 *(*create)(void *, const Name &),
                            void (*destroy)(Object00cb65f0 *), void *unknown, int unknown2);
 
@@ -257,7 +257,7 @@ inline void registerCondorAPa()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_5ad0a50) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         field.set(0xc, 0x10002, Name("slot_objs", false), bhvNodeName(), 0x30);
@@ -287,7 +287,7 @@ inline void registerCondorAPaInstance()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_5ad0a48) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         field.set(0x0, 0x0, Name("sys_debug_disp", false), noTypeName(), 0x194);
@@ -330,7 +330,7 @@ inline void registerCondorAWhiteBoard()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_5ad7278) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         fields.lock.lock();
         fields.lock.unlock();
         D_5ad7278 = FUN_00cbb0e0(D_5945a38, condorAwhiteBoardName(), bhvNodeName().index, 0x28,
@@ -358,7 +358,7 @@ inline void registerCondorAWhiteBoardInstance()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_5ad7270) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         field.set(0x0, 0x0, Name("sys_debug_disp", false), noTypeName(), 0x194);
@@ -404,7 +404,7 @@ inline void registerCondorAAiBeforeMovementControl()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_5ad10d0) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         fields.lock.lock();
         fields.lock.unlock();
         D_5ad10d0 =
@@ -434,7 +434,7 @@ inline void registerCondorAAiBeforeMovementControlInstance()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_5ad10c8) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         field.set(0x0, 0x0, Name("sys_debug_disp", false), noTypeName(), 0x194);
@@ -482,7 +482,7 @@ inline void registerCondorAPostureSetFoot()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_5ad6218) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         fields.lock.lock();
         fields.lock.unlock();
         D_5ad6218 = FUN_00cbb0e0(D_5945a38, condorApostureSetFootName(), bhvNodeName().index, 0x28,
@@ -511,7 +511,7 @@ inline void registerCondorAPostureSetFootInstance()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_5ad6210) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         field.set(0x0, 0x0, Name("sys_debug_disp", false), noTypeName(), 0x194);
@@ -565,7 +565,7 @@ inline void registerCondorAAiBeforePostureControl()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_5ad1258) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         fields.lock.lock();
         fields.lock.unlock();
         D_5ad1258 =
@@ -597,7 +597,7 @@ inline void registerCondorAAiBeforePostureControlInstance()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_5ad1250) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         field.set(0x0, 0x0, Name("sys_debug_disp", false), noTypeName(), 0x194);
@@ -653,7 +653,7 @@ inline void registerCondorAPostureControl()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_5ad5588) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         fields.lock.lock();
         fields.lock.unlock();
         D_5ad5588 = FUN_00cbb0e0(D_5945a38, condorApostureControlName(), bhvNodeName().index, 0x28,
@@ -675,7 +675,7 @@ inline void registerCondorAAvoidWall()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_5ad1f00) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         fields.lock.lock();
         fields.lock.unlock();
         D_5ad1f00 = FUN_00cbb0e0(D_5945a38, condorAavoidWallName(), bhvNodeName().index, 0x28,
@@ -697,7 +697,7 @@ inline void registerCondorAGaze()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_5ad2af0) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         fields.lock.lock();
         fields.lock.unlock();
         D_5ad2af0 = FUN_00cbb0e0(D_5945a38, condorAgazeName(), bhvNodeName().index, 0x28, &fields,
@@ -719,7 +719,7 @@ inline void registerCondorABreath()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_5ad2860) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         fields.lock.lock();
         fields.lock.unlock();
         D_5ad2860 = FUN_00cbb0e0(D_5945a38, condorAbreathName(), bhvNodeName().index, 0x28, &fields,
@@ -747,7 +747,7 @@ inline void registerCondorABreathInstance()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_5ad2858) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         field.set(0x0, 0x0, Name("sys_debug_disp", false), noTypeName(), 0x194);
@@ -802,7 +802,7 @@ inline void registerCondorATailControl()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_5ad6b10) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         fields.lock.lock();
         fields.lock.unlock();
         D_5ad6b10 = FUN_00cbb0e0(D_5945a38, condorAtailControlName(), bhvNodeName().index, 0x28,
@@ -824,7 +824,7 @@ inline void registerCondorARevisePose()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_5ad63a0) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         fields.lock.lock();
         fields.lock.unlock();
         D_5ad63a0 = FUN_00cbb0e0(D_5945a38, condorArevisePoseName(), bhvNodeName().index, 0x28,
@@ -846,7 +846,7 @@ inline void registerCondorAAnimFace()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_5ad13d0) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         fields.lock.lock();
         fields.lock.unlock();
         D_5ad13d0 = FUN_00cbb0e0(D_5945a38, condorAanimFaceName(), bhvNodeName().index, 0x28,
@@ -868,7 +868,7 @@ inline void registerCondorAAnimFing()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_5ad18f0) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         fields.lock.lock();
         fields.lock.unlock();
         D_5ad18f0 = FUN_00cbb0e0(D_5945a38, condorAanimFingName(), bhvNodeName().index, 0x28,

@@ -40,7 +40,7 @@ void FUN_00ccabb0(Object00cb65f0 *object);
 /* derived names: registrations of other classes, called first (each calls 0xcbb0e0) */
 void FUN_00e82e80();
 Type00503fb0 *FUN_00cbb0e0(Object05945a38 *registry, const Name &name, unsigned parent,
-                           unsigned size, Array05943280<Record002033c0> *fields, int flags,
+                           unsigned size, RecordList002033c0 *fields, int flags,
                            Object016b9108 *(*create)(void *, const Name &),
                            void (*destroy)(Object00cb65f0 *), void *unknown, int unknown2);
 
@@ -177,7 +177,7 @@ inline void registerEmissionBase()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_5a8d6d8) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         field.set(0x6, 0x0, Name("position", false), noTypeName(), 0x28);
@@ -218,7 +218,7 @@ inline void registerEmissionSphere()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_5a8d6e0) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         field.set(0x4, 0x0, Name("radius", false), noTypeName(), 0x7c);
@@ -243,7 +243,7 @@ inline void registerEmissionPlane()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_5a8d6e8) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         field.set(0x6, 0x0, Name("normal", false), noTypeName(), 0x7c);
@@ -270,7 +270,7 @@ inline void registerEmissionLine()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_5a8d6f0) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         field.set(0x6, 0x0, Name("vector", false), noTypeName(), 0x7c);
@@ -295,7 +295,7 @@ inline void registerEmissionBox()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_5a8d6f8) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         field.set(0x6, 0x0, Name("halfSize", false), noTypeName(), 0x7c);
@@ -320,7 +320,7 @@ inline void registerEmitterTexAnim()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_5a8d748) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         field.set(0x1, 0x0, Name("numKeyframes", false), noTypeName(), 0x24, 32);
@@ -349,7 +349,7 @@ inline void registerEmitterSwing()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_5a8d740) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         field.set(0x6, 0x0, Name("amplitude0", false), noTypeName(), 0x24);
@@ -388,7 +388,7 @@ inline void registerEmitterCollision()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_5a8d5a8) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         Object016c7020 &flagsTable = flagsNames05a8d5b8();
@@ -418,7 +418,7 @@ inline void registerEmitterInstance()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_5a8d598) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         fields.lock.lock();
         fields.lock.unlock();
         D_5a8d598 = FUN_00cbb0e0(D_5945a38, emitterInstanceName(), entityExtName().index, 0xc0,
@@ -440,7 +440,7 @@ inline void registerEmitterBound()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_5a8d5a0) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         field.set(0x7, 0x0, Name("position", false), noTypeName(), 0x30, 64);
@@ -473,7 +473,7 @@ inline void registerEmitterRenderable()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_5a8d1e0) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         fields.lock.lock();
         fields.lock.unlock();
         D_5a8d1e0 = FUN_00cbb0e0(D_5945a38, emitterRenderableName(), renderExtName().index, 0x100,
@@ -495,7 +495,7 @@ inline void registerParticleRenderExt()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_5945a80) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         field.set(0x4, 0x3, Name("sortID", false), noTypeName(), 0xfc);

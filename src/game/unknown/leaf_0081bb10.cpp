@@ -22,7 +22,7 @@ void FUN_0081b350(Object00cb65f0 *object);
 Object016b9108 *FUN_0081b070(void *, const Name &name);
 void FUN_0081b1f0(Object00cb65f0 *object);
 Type00503fb0 *FUN_00cbb0e0(Object05945a38 *registry, const Name &name, unsigned parent,
-                           unsigned size, Array05943280<Record002033c0> *fields, int flags,
+                           unsigned size, RecordList002033c0 *fields, int flags,
                            Object016b9108 *(*create)(void *, const Name &),
                            void (*destroy)(Object00cb65f0 *), void *unknown, int unknown2);
 
@@ -126,7 +126,7 @@ inline void registerMeshCombiner()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_581b788) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         Object016c7020 &flagsTable = flagsNames0581b7b8();
@@ -174,7 +174,7 @@ inline void registerMeshCombinerSourceInfo()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_581b780) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         field.set(0xc, 0x10005, Name("resObj", false), D_5949950[0], 0x28);
@@ -209,7 +209,7 @@ inline void registerCustomRenderExt()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_581b798) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         fields.lock.lock();
         fields.lock.unlock();
         D_581b798 = FUN_00cbb0e0(D_5945a38, customRenderExtName(), renderExtName().index, 0x100,
@@ -232,7 +232,7 @@ inline void registerCombiner2BBC()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_581b790) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         field.set(0xc, 0x10001, Name("meshes", false), entityName(), 0x28);

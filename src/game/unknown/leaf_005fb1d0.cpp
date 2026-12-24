@@ -49,7 +49,7 @@ void FUN_006233e0();
 void FUN_006720d0();
 void FUN_00685ef0();
 Type00503fb0 *FUN_00cbb0e0(Object05945a38 *registry, const Name &name, unsigned parent,
-                           unsigned size, Array05943280<Record002033c0> *fields, int flags,
+                           unsigned size, RecordList002033c0 *fields, int flags,
                            Object016b9108 *(*create)(void *, const Name &),
                            void (*destroy)(Object00cb65f0 *), void *unknown, int unknown2);
 
@@ -284,7 +284,7 @@ inline void registerBaseCamera()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_5830fa8) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         Object016cb078 &typeTable = typeNames05830fb8();
@@ -325,7 +325,7 @@ inline void registerGcObjectVolume()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_58136c8) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         field.set(0x4, 0x0, Name("radiusIn", false), noTypeName(), 0x580);
@@ -389,7 +389,7 @@ inline void registerFollowCamera()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_580f558) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         field.set(0xc, 0x0, Name("target", false), entityName(), 0x60);
@@ -424,7 +424,7 @@ inline void registerFixCamera()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_580f2d8) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         field.set(0x7, 0x0, Name("pos", false), noTypeName(), 0x60);
@@ -484,7 +484,7 @@ inline void registerPointingCamera()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_5813f50) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         Object016c73a8 &modeTable = modeNames058141c0();
@@ -549,7 +549,7 @@ inline void registerAnimationCamera()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_5830d20) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         Object016c7020 &flagsTable = flagsNames05830d48();
@@ -598,7 +598,7 @@ inline void registerCameraShakeExt()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_580e880) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         Object016c7020 &statusTable = statusNames0580e890();
@@ -643,7 +643,7 @@ inline void registerCameraTargetExt()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_580ec28) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         Object016cb078 &typeTable = typeNames0580ec38();
@@ -676,7 +676,7 @@ inline void registerCameraEditorMngr()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_580edd0) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         field.set(0xc, 0x10000, Name("editors", false), cameraEditorName(), 0x28);
@@ -701,7 +701,7 @@ inline void registerCameraEditor()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_580edc8) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         field.set(0xc, 0x2, Name("dbgGeom", false), debugGeometryName(), 0x28);
@@ -726,7 +726,7 @@ inline void registerGcObjVolEditor()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_580ef28) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         field.set(0xa, 0x0, Name("editorName", false), noTypeName(), 0x30);

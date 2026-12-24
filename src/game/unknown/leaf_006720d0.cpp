@@ -19,7 +19,7 @@ void FUN_006706d0(Object00cb65f0 *object);
 Object016b9108 *FUN_006706e0(void *, const Name &name);
 void FUN_00670830(Object00cb65f0 *object);
 Type00503fb0 *FUN_00cbb0e0(Object05945a38 *registry, const Name &name, unsigned parent,
-                           unsigned size, Array05943280<Record002033c0> *fields, int flags,
+                           unsigned size, RecordList002033c0 *fields, int flags,
                            Object016b9108 *(*create)(void *, const Name &),
                            void (*destroy)(Object00cb65f0 *), void *unknown, int unknown2);
 
@@ -96,7 +96,7 @@ inline void registerGcPathNode()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_5812c70) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         field.set(0x1, 0x10000, Name("edgeIdx", false), noTypeName(), 0x248);
@@ -126,7 +126,7 @@ inline void registerGcPathEdge()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_5812c78) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         field.set(0x0, 0x3, Name("isInside", false), noTypeName(), 0x25c);
@@ -157,7 +157,7 @@ inline void registerGcPath()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_5812c80) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         Object016c7020 &spFlagsTable = spFlagsNames();

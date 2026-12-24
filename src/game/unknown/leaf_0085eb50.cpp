@@ -62,7 +62,7 @@ void FUN_00b0ef70(Object00cb65f0 *object);
 /* derived names: registrations of other classes, called first (each calls 0xcbb0e0) */
 void FUN_008589d0();
 Type00503fb0 *FUN_00cbb0e0(Object05945a38 *registry, const Name &name, unsigned parent,
-                           unsigned size, Array05943280<Record002033c0> *fields, int flags,
+                           unsigned size, RecordList002033c0 *fields, int flags,
                            Object016b9108 *(*create)(void *, const Name &),
                            void (*destroy)(Object00cb65f0 *), void *unknown, int unknown2);
 
@@ -291,7 +291,7 @@ inline void registerEffectProcedure()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_581d9e0) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         field.set(0xc, 0x10000, Name("conditions", false), conditionBaseName(), 0x28);
@@ -323,7 +323,7 @@ inline void registerArrayFx()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_581d9e8) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         field.set(0xc, 0x10000, Name("array", false), effectProcedureName(), 0x58);
@@ -348,7 +348,7 @@ inline void registerEntityFx()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_581db28) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         Object016c7020 &flagsTable = flagsNames0581db38();
@@ -391,7 +391,7 @@ inline void registerSoundFx_Data()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_581dff0) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         field.set(0xa, 0x0, Name("sound", false), noTypeName(), 0x24, 1);
@@ -420,7 +420,7 @@ inline void registerSoundFx()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_581dff8) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         Object016c73f0 &modeTable = modeNames0581e018();
@@ -490,7 +490,7 @@ inline void registerParticleFx()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_581dcb0) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         Object016c7020 &flagsTable = flagsNames0581dcc0();
@@ -557,7 +557,7 @@ inline void registerMaterialFx()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_581dc98) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         field.set(0xc, 0x10010, Name("fallback", false), effectProcedureName(), 0x58);
@@ -589,7 +589,7 @@ inline void registerVelocityFx()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_581e1b0) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         Object016c7020 &flagsTable = flagsNames0581e1c0();
@@ -644,7 +644,7 @@ inline void registerAngleFx()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_5831bc8) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         field.set(0xc, 0x10, Name("up", false), effectProcedureName(), 0x58);
@@ -677,7 +677,7 @@ inline void registerSelectableArrayFx()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_581d730) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         field.set(0xa, 0x0, Name("category", false), noTypeName(), 0x74);
@@ -715,7 +715,7 @@ inline void registerFxCommandObject()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_581d720) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         Object016cad60 &funcTable = funcNames0581d7b0();
@@ -765,7 +765,7 @@ inline void registerFxCommandObjectGroup()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_581d728) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         Object016c72e0 &funcTable = funcNames0581d860();
@@ -797,7 +797,7 @@ inline void registerVibrationFx()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_581e370) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         field.set(0xc, 0x14, Name("large", false), curveDataFloatName(), 0x58);
@@ -824,7 +824,7 @@ inline void registerDecalFx()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_5831be0) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         Object016c72e0 &modeTable = modeNames05831bf0();

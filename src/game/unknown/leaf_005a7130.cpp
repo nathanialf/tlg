@@ -77,7 +77,7 @@ void FUN_005a7130(Object016b9108 *(*create)(void *, const Name &),
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_57fcc40) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         fields.lock.lock();
         fields.lock.unlock();
         D_57fcc40 =

@@ -21,7 +21,7 @@ void FUN_00e631f0(Object00cb65f0 *object);
 Object016b9108 *FUN_00e636b0(void *, const Name &name);
 void FUN_00e63810(Object00cb65f0 *object);
 Type00503fb0 *FUN_00cbb0e0(Object05945a38 *registry, const Name &name, unsigned parent,
-                           unsigned size, Array05943280<Record002033c0> *fields, int flags,
+                           unsigned size, RecordList002033c0 *fields, int flags,
                            Object016b9108 *(*create)(void *, const Name &),
                            void (*destroy)(Object00cb65f0 *), void *unknown, int unknown2);
 
@@ -115,7 +115,7 @@ inline void registerFlowAbs()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_5a8c750) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         Object016c7020 &debugFlagsTable = debugFlagsNames05a8c760();
@@ -148,7 +148,7 @@ inline void registerFlowEase()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_5a8c890) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         Object016c7020 &debugFlagsTable = debugFlagsNames05a8c8a0();
@@ -193,7 +193,7 @@ inline void registerFlowNormalize()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_5a8caf8) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         Object016c7020 &debugFlagsTable = debugFlagsNames05a8cb08();
@@ -226,7 +226,7 @@ inline void registerFlowPlug()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_5a8cc38) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         field.set(0xa, 0x0, Name("source", false), noTypeName(), 0x28);

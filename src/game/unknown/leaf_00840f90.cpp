@@ -18,7 +18,7 @@ void FUN_00840f80(Object00cb65f0 *object);
 Object016b9108 *FUN_0083da00(void *, const Name &name);
 void FUN_0083dca0(Object00cb65f0 *object);
 Type00503fb0 *FUN_00cbb0e0(Object05945a38 *registry, const Name &name, unsigned parent,
-                           unsigned size, Array05943280<Record002033c0> *fields, int flags,
+                           unsigned size, RecordList002033c0 *fields, int flags,
                            Object016b9108 *(*create)(void *, const Name &),
                            void (*destroy)(Object00cb65f0 *), void *unknown, int unknown2);
 
@@ -111,7 +111,7 @@ inline void registerVolumeManager()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_581cdf8) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         field.set(0xa, 0x0, Name("Display_Tag", false), noTypeName(), 0xf0);
@@ -165,7 +165,7 @@ inline void registerVolume()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_581cb60) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         Object016c73a8 &shapeTable = shapeNames0581cb70();

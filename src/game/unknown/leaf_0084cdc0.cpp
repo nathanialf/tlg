@@ -19,7 +19,7 @@ void FUN_00b0e2b0(Object00cb65f0 *object);
 Object016b9108 *FUN_00b0e3c0(void *, const Name &name);
 void FUN_00b0e510(Object00cb65f0 *object);
 Type00503fb0 *FUN_00cbb0e0(Object05945a38 *registry, const Name &name, unsigned parent,
-                           unsigned size, Array05943280<Record002033c0> *fields, int flags,
+                           unsigned size, RecordList002033c0 *fields, int flags,
                            Object016b9108 *(*create)(void *, const Name &),
                            void (*destroy)(Object00cb65f0 *), void *unknown, int unknown2);
 
@@ -93,7 +93,7 @@ inline void registerEnvironmentManager()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_581d028) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         field.set(0x0, 0x0, Name("DisableInterpolate", false), noTypeName(), 0x108);
@@ -122,7 +122,7 @@ inline void registerEnvParameter()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_5831930) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         Object016c7020 &interpolateFlagTable = interpolateFlagNames05831948();
@@ -198,7 +198,7 @@ inline void registerEnvironmentExt()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_5831938) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         field.set(0xc, 0x0, Name("EnvParameter", false), envParameterName(), 0x38);

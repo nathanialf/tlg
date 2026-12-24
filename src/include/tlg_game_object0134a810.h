@@ -45,6 +45,13 @@ class Object0134a810 : public Request00912740 /* derived name */
         return unknown44;
     }
 
+    /* the array at +0x68: FUN_00b36600 reads its count behind the search
+     * (0xb369d2). That it holds the polygon found is inferred */
+    const Array01343a80<Float4A> &points() const /* derived name */
+    {
+        return vectors;
+    }
+
     Float4A unknown10; /* +0x10 */
     Float4A unknown20; /* +0x20 */
     void *unknown30;   /* +0x30 */
@@ -60,8 +67,12 @@ class Object0134a810 : public Request00912740 /* derived name */
     Float4 hit;
 
   private:
-    int unknown60;               /* +0x60 */
-    Array01343a80<Vec4> vectors; /* +0x68: its block released by the destructor */
+    int unknown60; /* +0x60 */
+    /* +0x68: its block released by the destructor. Inferred: Float4A, as the
+     * points of "Ai2DrawPolygon"'s command are (tlg_game_command003e4440.h);
+     * a plain vector's size and alignment are the same, but its copy in
+     * FUN_00b36600 leaves no test of the count behind */
+    Array01343a80<Float4A> vectors;
 
   public:
     /* +0x80: pushed as "areaId" by FUN_003e5050 when its fourth argument

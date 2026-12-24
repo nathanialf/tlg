@@ -57,7 +57,7 @@ void FUN_004aad10(Object00cb65f0 *object);
 void FUN_004b0710(Object016b9108 *(*create)(void *, const Name &),
                   void (*destroy)(Object00cb65f0 *), int flags);
 Type00503fb0 *FUN_00cbb0e0(Object05945a38 *registry, const Name &name, unsigned parent,
-                           unsigned size, Array05943280<Record002033c0> *fields, int flags,
+                           unsigned size, RecordList002033c0 *fields, int flags,
                            Object016b9108 *(*create)(void *, const Name &),
                            void (*destroy)(Object00cb65f0 *), void *unknown, int unknown2);
 
@@ -330,7 +330,7 @@ inline void registerSoldierAi2Ext()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_57d5980) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         fields.lock.lock();
         fields.lock.unlock();
         D_57d5980 = FUN_00cbb0e0(D_5945a38, soldierAi2ExtName(), ai2ExtName().index, 0x530, &fields,
@@ -352,7 +352,7 @@ inline void registerSoldierAi2ComPortExt()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_57d5968) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         field.set(0xa, 0x0, Name("commandVariation", false), noTypeName(), 0x34);
@@ -409,7 +409,7 @@ inline void registerSimpleSoldierAi2Ext()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_57d4a68) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         field.set(0xc, 0x12, Name("navMesh", false), navmeshName(), 0x228);
@@ -504,7 +504,7 @@ inline void registerSensorInfo()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_57d5610) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         fields.lock.lock();
         fields.lock.unlock();
         D_57d5610 = FUN_00cbb0e0(D_5945a38, sensorInfoName(), D_5949950[0].index, 0x1e0, &fields,
@@ -526,7 +526,7 @@ inline void registerWalkInfo()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_57d5618) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         field.set(0x4, 0x1, Name("last_stop_time", false), noTypeName(), 0x24);
@@ -577,7 +577,7 @@ inline void registerSoldierTarget()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_57d7860) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         field.set(0xc, 0x0, Name("targetEntity", false), entityName(), 0x28);
@@ -600,7 +600,7 @@ inline void registerSoldierTargetPlayer()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_57d84e0) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         fields.lock.lock();
         fields.lock.unlock();
         D_57d84e0 = FUN_00cbb0e0(D_5945a38, soldierTargetPlayerName(), soldierTargetName().index,
@@ -620,7 +620,7 @@ inline void registerSoldierTargetCondor()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_57d7b20) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         fields.lock.lock();
         fields.lock.unlock();
         D_57d7b20 = FUN_00cbb0e0(D_5945a38, soldierTargetCondorName(), soldierTargetName().index,
@@ -640,7 +640,7 @@ inline void registerSoldierTargetItem()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_57d8258) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         fields.lock.lock();
         fields.lock.unlock();
         D_57d8258 = FUN_00cbb0e0(D_5945a38, soldierTargetItemName(), soldierTargetName().index,
@@ -662,7 +662,7 @@ inline void registerSoldierTargetInfo()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_57d7ea8) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         Object016c7020 &recognitionFlagsTable = recognitionFlagsNames057d7ec0();
@@ -716,7 +716,7 @@ inline void registerSoldierTargetInfoManager()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_57d7eb0) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         field.set(0xc, 0x10000, Name("list", false), soldierTargetInfoName(), 0x28);
@@ -741,7 +741,7 @@ inline void registerSoldiersEntity()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_57d6660) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         field.setNamed(0x1, 0x2, &D_57d6668, Name("debugDisp", false), 0x238);
@@ -790,7 +790,7 @@ inline void registerSimpleAi2Sensors()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_582cf28) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         field.set(0xa, 0x10000, Name("viewSensors", false), noTypeName(), 0x30);
@@ -813,7 +813,7 @@ inline void registerSimpleAi2StaticVolSensors()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_582cf40) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         fields.lock.lock();
         fields.lock.unlock();
         D_582cf40 =
@@ -834,7 +834,7 @@ inline void registerSoldierVolumeEntity()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_582d0d8) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         fields.lock.lock();
         fields.lock.unlock();
         D_582d0d8 = FUN_00cbb0e0(D_5945a38, soldierVolumeEntityName(), entityName().index, 0x2a0,
@@ -856,7 +856,7 @@ inline void registerSoldierSpellBulletConfig()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_57d76f8) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         field.set(0x4, 0x0, Name("speedMin", false), noTypeName(), 0x24);
@@ -933,7 +933,7 @@ inline void registerSoldierLightControl()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_57d76e0) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         field.set(0x4, 0x0, Name("InitialIntensity", false), noTypeName(), 0x3c);
@@ -972,7 +972,7 @@ inline void registerSoldierCaptureVolumeConfig()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_57d86e8) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         Object016c72e0 &typeTable = typeNames057d86f8();
@@ -1014,7 +1014,7 @@ inline void registerSoldierSpellBulletFCSExt()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_57d74a0) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         field.set(0xc, 0x0, Name("config1", false), D_5949950[0], 0xe8);

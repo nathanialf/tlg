@@ -14,7 +14,7 @@ class Object00cb65f0;
 
 /* derived name: the registry's entry of a new type (func_00a06650.cpp) */
 Type00503fb0 *FUN_00cbb0e0(Object05945a38 *registry, const Name &name, unsigned parent,
-                           unsigned size, Array05943280<Record002033c0> *fields, int flags,
+                           unsigned size, RecordList002033c0 *fields, int flags,
                            Object016b9108 *(*create)(void *, const Name &),
                            void (*destroy)(Object00cb65f0 *), void *unknown, int unknown2);
 
@@ -23,7 +23,7 @@ Type00503fb0 *FUN_00cbb0e0(Object05945a38 *registry, const Name &name, unsigned 
  * two functions that register such a class without a field; written in the
  * caller's own argument list the index is read before both choices) */
 inline Type00503fb0 *registerRootType(Object05945a38 *registry, const Name &name, unsigned size,
-                                      Array05943280<Record002033c0> *fields, int flags,
+                                      RecordList002033c0 *fields, int flags,
                                       Object016b9108 *(*create)(void *, const Name &),
                                       void (*destroy)(Object00cb65f0 *))
 {

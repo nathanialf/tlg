@@ -25,7 +25,7 @@ void FUN_012ca200(Object00cb65f0 *object);
 Object016b9108 *FUN_012d9f60(void *, const Name &name);
 void FUN_012da0b0(Object00cb65f0 *object);
 Type00503fb0 *FUN_00cbb0e0(Object05945a38 *registry, const Name &name, unsigned parent,
-                           unsigned size, Array05943280<Record002033c0> *fields, int flags,
+                           unsigned size, RecordList002033c0 *fields, int flags,
                            Object016b9108 *(*create)(void *, const Name &),
                            void (*destroy)(Object00cb65f0 *), void *unknown, int unknown2);
 
@@ -122,7 +122,7 @@ inline void registerCondorLwAPa()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_5ad9238) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         field.set(0xc, 0x10002, Name("slot_objs", false), bhvNodeName(), 0x30);
@@ -152,7 +152,7 @@ inline void registerCondorLwAPaInstance()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_5ad9230) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         field.set(0x0, 0x0, Name("sys_debug_disp", false), noTypeName(), 0x194);
@@ -195,7 +195,7 @@ inline void registerCondorLwAWhiteBoard()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_5ada3f0) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         fields.lock.lock();
         fields.lock.unlock();
         D_5ada3f0 = FUN_00cbb0e0(D_5945a38, condorlwAwhiteBoardName(), bhvNodeName().index, 0x28,
@@ -222,7 +222,7 @@ inline void registerCondorLwAWhiteBoardInstance()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_5ada3e8) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         field.set(0x0, 0x0, Name("sys_debug_disp", false), noTypeName(), 0x194);
@@ -266,7 +266,7 @@ inline void registerCondorLwAAnimFace()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_5ad93d0) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         fields.lock.lock();
         fields.lock.unlock();
         D_5ad93d0 = FUN_00cbb0e0(D_5945a38, condorlwAanimFaceName(), bhvNodeName().index, 0x28,
@@ -288,7 +288,7 @@ inline void registerCondorLwAAnimFing()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_5ad98f0) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         fields.lock.lock();
         fields.lock.unlock();
         D_5ad98f0 = FUN_00cbb0e0(D_5945a38, condorlwAanimFingName(), bhvNodeName().index, 0x28,

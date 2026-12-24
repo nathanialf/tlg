@@ -39,11 +39,10 @@ class Object016cee80 : public Request00912740 /* derived name */
  * start ("failed to query" drawn at the checker when there is none), 1 the
  * line from the start to the goal, 2 the points within the radius, 3 a path
  * with the area costs, 4 to 7 the mesh drawn into the geometry. Returns 1. */
-// NONMATCHING: 1,923 bytes for 1,958, 341 of 363 lines aligned. Left, by the base's address: the
+// NONMATCHING: 1,929 bytes for 1,958, 346 of 363 lines aligned. Left, by the base's address: the
 // checker kept in r8 and copied to rbx over calls, the canary's address in r13 (0xb36614,
-// 0xb366ba); the mode read once, its compare for cases 4 to 7 ahead of the point (0xb368bc,
-// 0xb368cd); +0x70 of the first query read and tested behind the hit's text, its result unused
-// (0xb369d2); the zero at +0x30 of case 2's query, which the base does not store (0xb36b18)
+// 0xb366ba); the load of +0x270 in case 3 (0xb36c15); the zero at +0x30 of case 2's query, which the
+// base does not store (0xb36b18), for a reason not settled
 int FUN_00b36600(lua_State *state) /* derived name */
 {
     Name name;
@@ -68,7 +67,8 @@ int FUN_00b36600(lua_State *state) /* derived name */
             at = checker->goal.get()->unknown120.unaligned();
             FUN_00205720(at, TextStyle00205810(0x70ff0000, 1.0f), 0, "G");
         }
-        switch (checker->mode) {
+        const int mode = checker->mode; /* read once for both switches (0xb3686d) */
+        switch (mode) {
         case 0:
             if (navmesh) {
                 const Float4Data start = checker->start.get()->unknown120;
@@ -82,6 +82,13 @@ int FUN_00b36600(lua_State *state) /* derived name */
                     Float4 at;
                     at = query.hit;
                     FUN_00205720(at, TextStyle00205810(0xaaffffff, 1.0f), 0, "");
+                    /* the polygon found, copied for a drawing that is empty in this build, as
+                     * "Ai2DrawPolygon"'s command copies its own (FUN_003e3e60): the base keeps the
+                     * count's read and its test (0xb369d2, 0xb369d8). Inferred: the copy, its size
+                     * (the command's); what drew it is not known */
+                    Float4A polygon[32];
+                    for (unsigned i = 0; i < query.points().size(); ++i)
+                        polygon[i] = query.points().begin()[i];
                 }
             }
             break;
@@ -124,7 +131,7 @@ int FUN_00b36600(lua_State *state) /* derived name */
         case 7:
             if (navmesh && checker->pool.get()) {
                 Object016cee80 query(checker->pool.get(), checker->start.get()->unknown120);
-                switch (checker->mode) {
+                switch (mode) {
                 case 4:
                     query.mode = 0;
                     break;

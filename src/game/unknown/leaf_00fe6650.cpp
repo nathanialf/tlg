@@ -15,7 +15,7 @@ void FUN_00fe5f50(Object00cb65f0 *object);
 Object016b9108 *FUN_00fe1cd0(void *, const Name &name);
 void FUN_00fe1e20(Object00cb65f0 *object);
 Type00503fb0 *FUN_00cbb0e0(Object05945a38 *registry, const Name &name, unsigned parent,
-                           unsigned size, Array05943280<Record002033c0> *fields, int flags,
+                           unsigned size, RecordList002033c0 *fields, int flags,
                            Object016b9108 *(*create)(void *, const Name &),
                            void (*destroy)(Object00cb65f0 *), void *unknown, int unknown2);
 
@@ -97,7 +97,7 @@ void FUN_00fe6650()
         }
         D_16dc090 = D_5943280[2].get();
         if (!D_5acf740) {
-            Array01343a80<Record002033c0> fields;
+            RecordList002033c0 fields;
             fields.lock.lock();
             fields.lock.unlock();
             D_5acf740 = FUN_00cbb0e0(D_5945a38, boyAliftName(), bhvNodeName().index, 0x28, &fields,
@@ -113,7 +113,7 @@ void FUN_00fe6650()
         }
         D_16dc090 = D_5943280[2].get();
         if (!D_5acf738) {
-            Array01343a80<Record002033c0> fields;
+            RecordList002033c0 fields;
             Record002033c0 field;
             fields.lock.lock();
             field.set(0x0, 0x0, Name("sys_debug_disp", false), noTypeName(), 0x194);

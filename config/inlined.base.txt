@@ -56,3 +56,8 @@ _Z21registerGameFunctionsP14Object016b89c8
 _Z19linkPhysicsMessagesP14Object016b1bf0
 # Where the condor looks, inlined in FUN_0041c7c0 (0x41ed08 to 0x41ee9d); the function is inferred:
 _ZNK14Condor0041c7c013lookDirectionEv
+# The registry's field list (RecordList002033c0, inferred) grows inside its push(); a record's two
+# setters are inlined in every registrar:
+_ZN18RecordList002033c04growEj
+_ZN14Record002033c08setNamedEiiPKvRK4Nameii
+_ZN14Record002033c03setEiiRK4NameS2_ii

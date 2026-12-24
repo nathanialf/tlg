@@ -30,7 +30,7 @@ void FUN_00a1d2c0(Object00cb65f0 *object);
 /* derived names: registrations of other classes, called first (each calls 0xcbb0e0) */
 void FUN_00a19910();
 Type00503fb0 *FUN_00cbb0e0(Object05945a38 *registry, const Name &name, unsigned parent,
-                           unsigned size, Array05943280<Record002033c0> *fields, int flags,
+                           unsigned size, RecordList002033c0 *fields, int flags,
                            Object016b9108 *(*create)(void *, const Name &),
                            void (*destroy)(Object00cb65f0 *), void *unknown, int unknown2);
 
@@ -130,7 +130,7 @@ inline void registerGameConfig()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_5833b40) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         field.set(0xa, 0x0, Name("buildId", false), noTypeName(), 0x24);
@@ -209,7 +209,7 @@ inline void registerCondorState()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_5826e98) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         field.set(0xa, 0x10200, Name("actionMemorySerialize", false), noTypeName(), 0x1a0);
@@ -252,7 +252,7 @@ inline void registerGuideProgress()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_5833b80) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         field.set(0x0, 0x0, Name("Hash", false), noTypeName(), 0x24);
@@ -279,7 +279,7 @@ inline void registerGameProgress_Breakable()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_5826ea8) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         field.set(0xc, 0x10000, Name("states", false), gameProgressBreakableValName(), 0x28);
@@ -304,7 +304,7 @@ inline void registerGameProgress_Breakable_Val()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_5826ea0) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         field.set(0xa, 0x0, Name("parent", false), noTypeName(), 0x24);
@@ -333,7 +333,7 @@ inline void registerGameProgress()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_5826eb0) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         field.set(0xa, 0x0, Name("Stage", false), noTypeName(), 0x24);
@@ -418,7 +418,7 @@ inline void registerSaveData()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_58270e0) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         field.set(0xc, 0x0, Name("gameConfig", false), gameConfigName(), 0x28);

@@ -21,7 +21,7 @@ void FUN_00822160(Object00cb65f0 *object);
 Object016b9108 *FUN_00822170(void *, const Name &name);
 void FUN_00822180(Object00cb65f0 *object);
 Type00503fb0 *FUN_00cbb0e0(Object05945a38 *registry, const Name &name, unsigned parent,
-                           unsigned size, Array05943280<Record002033c0> *fields, int flags,
+                           unsigned size, RecordList002033c0 *fields, int flags,
                            Object016b9108 *(*create)(void *, const Name &),
                            void (*destroy)(Object00cb65f0 *), void *unknown, int unknown2);
 
@@ -128,7 +128,7 @@ inline void registerPathManager()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_581bb90) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         Object016c7020 &conditionTable = conditionNames0581bba0();
@@ -166,7 +166,7 @@ inline void registerPathNode()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_581b928) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         field.set(0xc, 0x2, Name("dbgGeom", false), debugGeometryName(), 0x240);
@@ -193,7 +193,7 @@ inline void registerPathEdge()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_581b930) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         Object016c7020 &attrTable = attrNames0581b948();
@@ -234,7 +234,7 @@ inline void registerPath()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_581b938) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         Object016c7020 &flagsTable = flagsNames0581ba70();

@@ -15,7 +15,7 @@ class Object00cb65f0;
 Object016b9108 *FUN_00ceb090(void *, const Name &name);
 void FUN_00ceb0a0(Object00cb65f0 *object);
 Type00503fb0 *FUN_00cbb0e0(Object05945a38 *registry, const Name &name, unsigned parent,
-                           unsigned size, Array05943280<Record002033c0> *fields, int flags,
+                           unsigned size, RecordList002033c0 *fields, int flags,
                            Object016b9108 *(*create)(void *, const Name &),
                            void (*destroy)(Object00cb65f0 *), void *unknown, int unknown2);
 
@@ -54,10 +54,6 @@ inline Object016c7498 &physicsTypeNames05946618() /* derived name */
  * its fields, each set on one record and appended to a locked local array under the array's lock:
  * "phase" at +0x54 (kind 0x0); "active" at +0x58 (kind 0x0, third word 1); "physicsType" at +0x50
  * (kind 0x0, flags 0x3, on the table physicsTypeNames); then the registry's entry (0xcebc99) */
-// NONMATCHING: module only: 675/721 in the wide mini with leaf_00d0c810.cpp and
-// leaf_0134c7d0.cpp, 3442 bytes for the base's 3458: the three-set reload of the three-field
-// registrations (the record's old name indices read again after the lock inc at the first two
-// sets: leaf_00ced910.cpp) and the family's post-RA residual
 void FUN_00ceb0b0(Object016b9108 *(*create)(void *, const Name &),
                   void (*destroy)(Object00cb65f0 *), int flags)
 {
@@ -68,7 +64,7 @@ void FUN_00ceb0b0(Object016b9108 *(*create)(void *, const Name &),
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_59465f8) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         Object016c7498 &physicsTypeTable = physicsTypeNames05946618();

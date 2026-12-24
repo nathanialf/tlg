@@ -19,7 +19,7 @@ void FUN_0080ad40(Object00cb65f0 *object);
 Object016b9108 *FUN_0080aeb0(void *, const Name &name);
 void FUN_0080b000(Object00cb65f0 *object);
 Type00503fb0 *FUN_00cbb0e0(Object05945a38 *registry, const Name &name, unsigned parent,
-                           unsigned size, Array05943280<Record002033c0> *fields, int flags,
+                           unsigned size, RecordList002033c0 *fields, int flags,
                            Object016b9108 *(*create)(void *, const Name &),
                            void (*destroy)(Object00cb65f0 *), void *unknown, int unknown2);
 
@@ -115,7 +115,7 @@ inline void registerAreaFxSensor()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_581abf0) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         field.set(0x4, 0x0, Name("multiplier", false), noTypeName(), 0x238);
@@ -140,7 +140,7 @@ inline void registerAreaFxPlane()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_581abe8) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         Object016c7020 &flagsTable = flagsNames0581ac18();
@@ -240,7 +240,7 @@ inline void registerAreaFx()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_581abf8) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         Object016c73f0 &commandTable = commandNames0581aed0();

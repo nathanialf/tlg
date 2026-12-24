@@ -29,7 +29,7 @@ void FUN_00b0d7e0(Object00cb65f0 *object);
 Object016b9108 *FUN_00b0d7f0(void *, const Name &name);
 void FUN_00b0d9d0(Object00cb65f0 *object);
 Type00503fb0 *FUN_00cbb0e0(Object05945a38 *registry, const Name &name, unsigned parent,
-                           unsigned size, Array05943280<Record002033c0> *fields, int flags,
+                           unsigned size, RecordList002033c0 *fields, int flags,
                            Object016b9108 *(*create)(void *, const Name &),
                            void (*destroy)(Object00cb65f0 *), void *unknown, int unknown2);
 
@@ -156,7 +156,7 @@ inline void registerDecalPulseRedhot()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_5819398) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         field.set(0x4, 0x0, Name("level", false), noTypeName(), 0x98);
@@ -183,7 +183,7 @@ inline void registerDecalPulseRedhotGroup()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_58193a0) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         Object016c7020 &flagsTable = flagsNames058193d0();
@@ -239,7 +239,7 @@ inline void registerDecalFootPrint()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_5831528) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         field.set(0x4, 0x0, Name("alpha", false), noTypeName(), 0x94);
@@ -264,7 +264,7 @@ inline void registerDecalFootPrintDef()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_5831530) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         Object016c7020 &flagTable = flagNames05831558();
@@ -301,7 +301,7 @@ inline void registerDecalFootPrintGroup()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_5831538) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         Object016c7020 &flagsTable = flagsNames05831690();
@@ -331,7 +331,7 @@ inline void registerDecalParticleSpot()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_58317c0) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         field.set(0x4, 0x0, Name("alpha", false), noTypeName(), 0x94);
@@ -356,7 +356,7 @@ inline void registerDecalParticleSpotDef()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_58317c8) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         field.set(0xc, 0x0, Name("matDef", false), materialDefinitionName(), 0x28);
@@ -389,7 +389,7 @@ inline void registerDecalParticleSpotGroup()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_58317d0) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         Object016c7020 &flagsTable = flagsNames05831800();

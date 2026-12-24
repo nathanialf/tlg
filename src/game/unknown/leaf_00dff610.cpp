@@ -15,7 +15,7 @@ class Object00cb65f0;
 Object016b9108 *FUN_00dff490(void *, const Name &name);
 void FUN_00dff600(Object00cb65f0 *object);
 Type00503fb0 *FUN_00cbb0e0(Object05945a38 *registry, const Name &name, unsigned parent,
-                           unsigned size, Array05943280<Record002033c0> *fields, int flags,
+                           unsigned size, RecordList002033c0 *fields, int flags,
                            Object016b9108 *(*create)(void *, const Name &),
                            void (*destroy)(Object00cb65f0 *), void *unknown, int unknown2);
 
@@ -80,7 +80,7 @@ void FUN_00dff610(Object016b9108 *(*create)(void *, const Name &),
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_598c670) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         Object016cac28 &queryTable = queryNames0598c680();

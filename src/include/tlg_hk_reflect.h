@@ -14054,12 +14054,18 @@ struct hknpPairCollisionFilterMapPairFilterKeyOverrideType {
 
     /* A key's value, or the default when the key is not in the map: its
      * own probe, the value read where the key is found (the pair filter's
-     * count of a pair, 0x167459 and 0x16764d). derived name. */
+     * count of a pair, 0x167459 and 0x16764d), a slot's key read once for
+     * both tests (0x16773a: its first id and the whole of it go into the
+     * next step in two registers, 0x167719). derived name. */
     u32 getWithDefault(Key key, u32 defaultValue) const
     {
         if (hashMod > 0) {
-            for (u32 i = hash(key, hashMod); !isEmptyKey(elem[i].key); i = (i + 1) & hashMod) {
-                if (equalKeys(elem[i].key, key)) {
+            for (u32 i = hash(key, hashMod);; i = (i + 1) & hashMod) {
+                const Key slotKey = elem[i].key;
+                if (isEmptyKey(slotKey)) {
+                    break;
+                }
+                if (equalKeys(slotKey, key)) {
                     return elem[i].value;
                 }
             }

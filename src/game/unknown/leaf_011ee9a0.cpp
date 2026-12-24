@@ -30,7 +30,7 @@ void FUN_0124c8b0(Object00cb65f0 *object);
 Object016b9108 *FUN_0124be90(void *, const Name &name);
 void FUN_0124bfe0(Object00cb65f0 *object);
 Type00503fb0 *FUN_00cbb0e0(Object05945a38 *registry, const Name &name, unsigned parent,
-                           unsigned size, Array05943280<Record002033c0> *fields, int flags,
+                           unsigned size, RecordList002033c0 *fields, int flags,
                            Object016b9108 *(*create)(void *, const Name &),
                            void (*destroy)(Object00cb65f0 *), void *unknown, int unknown2);
 
@@ -203,7 +203,7 @@ inline void registerSoldierAPaTypes()
         }
         D_16dc090 = D_5943280[2].get();
         if (!D_5ad73f8) {
-            Array01343a80<Record002033c0> fields;
+            RecordList002033c0 fields;
             Record002033c0 field;
             fields.lock.lock();
             field.set(0xc, 0x10002, Name("slot_objs", false), bhvNodeName(), 0x30);
@@ -223,7 +223,7 @@ inline void registerSoldierAPaTypes()
         }
         D_16dc090 = D_5943280[2].get();
         if (!D_5ad73f0) {
-            Array01343a80<Record002033c0> fields;
+            RecordList002033c0 fields;
             Record002033c0 field;
             fields.lock.lock();
             field.set(0x0, 0x0, Name("sys_debug_disp", false), noTypeName(), 0x194);
@@ -266,7 +266,7 @@ inline void registerSoldierAWhiteBoardTypes()
         }
         D_16dc090 = D_5943280[2].get();
         if (!D_5ad8580) {
-            Array01343a80<Record002033c0> fields;
+            RecordList002033c0 fields;
             fields.lock.lock();
             fields.lock.unlock();
             D_5ad8580 = FUN_00cbb0e0(D_5945a38, soldierAwhiteBoardName(), bhvNodeName().index, 0x28,
@@ -282,7 +282,7 @@ inline void registerSoldierAWhiteBoardTypes()
         }
         D_16dc090 = D_5943280[2].get();
         if (!D_5ad8578) {
-            Array01343a80<Record002033c0> fields;
+            RecordList002033c0 fields;
             Record002033c0 field;
             fields.lock.lock();
             field.set(0x0, 0x0, Name("sys_debug_disp", false), noTypeName(), 0x194);
@@ -329,7 +329,7 @@ inline void registerSoldierARevisePoseTypes()
         }
         D_16dc090 = D_5943280[2].get();
         if (!D_5ad7ea0) {
-            Array01343a80<Record002033c0> fields;
+            RecordList002033c0 fields;
             fields.lock.lock();
             fields.lock.unlock();
             D_5ad7ea0 = FUN_00cbb0e0(D_5945a38, soldierArevisePoseName(), bhvNodeName().index, 0x28,
@@ -345,7 +345,7 @@ inline void registerSoldierARevisePoseTypes()
         }
         D_16dc090 = D_5943280[2].get();
         if (!D_5ad7e98) {
-            Array01343a80<Record002033c0> fields;
+            RecordList002033c0 fields;
             Record002033c0 field;
             fields.lock.lock();
             field.set(0x0, 0x0, Name("sys_debug_disp", false), noTypeName(), 0x194);
@@ -392,7 +392,7 @@ inline void registerSoldierAJointMiddleTypes()
         }
         D_16dc090 = D_5943280[2].get();
         if (!D_5ad7af8) {
-            Array01343a80<Record002033c0> fields;
+            RecordList002033c0 fields;
             fields.lock.lock();
             fields.lock.unlock();
             D_5ad7af8 = FUN_00cbb0e0(D_5945a38, soldierAjointMiddleName(), bhvNodeName().index,
@@ -408,7 +408,7 @@ inline void registerSoldierAJointMiddleTypes()
         }
         D_16dc090 = D_5943280[2].get();
         if (!D_5ad7af0) {
-            Array01343a80<Record002033c0> fields;
+            RecordList002033c0 fields;
             Record002033c0 field;
             fields.lock.lock();
             field.set(0x0, 0x0, Name("sys_debug_disp", false), noTypeName(), 0x194);

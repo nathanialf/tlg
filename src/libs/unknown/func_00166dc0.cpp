@@ -35,16 +35,12 @@ int hknpPairCollisionFilter::FUN_00167420(hknpWorld *world, u32 bodyIdA, u32 bod
     return count;
 }
 
-// NONMATCHING: 10 lines of the side by side differ, the code the base's but for two register
-// classes: the count's probe carries the slot's entry in rax and its index in r14 (0x167719
-// to 0x167760) where this compile reuses the entry's register for the shift and keeps the
-// index in rax; and the first body's flags are tested as `and edx, 3` (0x1678db, an AND whose
-// value has a second use in the base's DAG) where this tests the low byte. The key's larger id
-// is written first: the other order gives the two ids each other's registers (r13 and r15).
 /* The reverse of the disabling: the pair's count of disablings lowered by
  * one when the map holds it; at zero the entry is removed and, when both
  * bodies are in the world and their boxes meet, the pair's collision
- * caches are rebuilt. The new count returned. */
+ * caches are rebuilt. The new count returned. The key's larger id is set
+ * first: the other order trades the two ids' registers (0x16768b,
+ * 0x167692). */
 int hknpPairCollisionFilter::FUN_00167660(hknpWorld *world, u32 bodyIdA, u32 bodyIdB, int mode)
 {
     hknpPairCollisionFilterMapPairFilterKeyOverrideType::Key key;
@@ -63,11 +59,7 @@ int hknpPairCollisionFilter::FUN_00167660(hknpWorld *world, u32 bodyIdA, u32 bod
     if (disabledPairs.isValid(it)) {
         disabledPairs.FUN_00166fe0(it);
     }
-    const hkArray<hknpBody> &bodies = world->bodyManager.bodies;
-    if (bodyIdA != 0x7fffffff && u32(bodies.getCapacity()) > bodyIdA && bodyIdB != 0x7fffffff &&
-        (bodies[bodyIdA].flags & (hknpBody::IS_STATIC | hknpBody::IS_DYNAMIC)) &&
-        u32(bodies.getCapacity()) > bodyIdB &&
-        (bodies[bodyIdB].flags & (hknpBody::IS_STATIC | hknpBody::IS_DYNAMIC))) {
+    if (world->isBodyValid(bodyIdA) && world->isBodyValid(bodyIdB)) {
         const hkAabb16 &aabbA = world->bodyManager.previousAabbs.data[bodyIdA];
         const hkAabb16 &aabbB = world->bodyManager.previousAabbs.data[bodyIdB];
         if (!aabbA.disjoint(aabbB)) {

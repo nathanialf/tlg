@@ -50,7 +50,7 @@ Object016b9108 *FUN_00cffee0()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_5946db8) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         fields.lock.lock();
         fields.lock.unlock();
         D_5946db8 = FUN_00cbb0e0(D_5945a38, ps4TaskManagerName(), taskManagerName().index, 0x1c0,

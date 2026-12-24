@@ -21,7 +21,7 @@ void FUN_00218ce0(Object00cb65f0 *object);
 Object016b9108 *FUN_00218a20(void *, const Name &name);
 void FUN_00218b80(Object00cb65f0 *object);
 Type00503fb0 *FUN_00cbb0e0(Object05945a38 *registry, const Name &name, unsigned parent,
-                           unsigned size, Array05943280<Record002033c0> *fields, int flags,
+                           unsigned size, RecordList002033c0 *fields, int flags,
                            Object016b9108 *(*create)(void *, const Name &),
                            void (*destroy)(Object00cb65f0 *), void *unknown, int unknown2);
 
@@ -91,7 +91,7 @@ inline void registerAttributeExt()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_57ca3d0) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         field.set(0xc, 0x51, Name("AttributeBuf", false), streamBufferName(), 0x38);
@@ -117,7 +117,7 @@ inline void registerAttributeLib()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_57ca3e8) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         field.set(0xc, 0x10000, Name("configs", false), attributeConfigName(), 0x28);
@@ -144,7 +144,7 @@ inline void registerAttributeConfig()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_57ca3e0) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         field.set(0xa, 0x10000, Name("mesh_keys", false), noTypeName(), 0x28);
@@ -179,7 +179,7 @@ inline void registerAttributeColor()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_57ca3d8) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         field.set(0x1, 0x0, Name("r", false), noTypeName(), 0x24);

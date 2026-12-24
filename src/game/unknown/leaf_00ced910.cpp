@@ -14,7 +14,7 @@ class Object00cb65f0;
 Object016b9108 *FUN_00ced790(void *, const Name &name);
 void FUN_00ced900(Object00cb65f0 *object);
 Type00503fb0 *FUN_00cbb0e0(Object05945a38 *registry, const Name &name, unsigned parent,
-                           unsigned size, Array05943280<Record002033c0> *fields, int flags,
+                           unsigned size, RecordList002033c0 *fields, int flags,
                            Object016b9108 *(*create)(void *, const Name &),
                            void (*destroy)(Object00cb65f0 *), void *unknown, int unknown2);
 
@@ -39,12 +39,6 @@ inline const Name &physicsMaterialName() /* derived name */
  * (the thread's heap switched and put back in line, as FUN_00d457d0): its
  * fields, each set on one record and appended to a locked local array under
  * the array's lock: "dynamicFriction" at +0x40 (kind 0x4, flags 0x1); "staticFriction" at +0x44 (kind 0x4, flags 0x1); "restitution" at +0x48 (kind 0x4, flags 0x1); then the registry's entry (0xcedfe3) */
-// NONMATCHING: module only: 413/466 in the wide mini: the family's post-RA residual (leaf_007b1760.cpp),
-// and the record's old name index read again after the reference raise for the release (`mov edi,
-// [rbp-0xac]; test rdi, rdi`) at the first two of the three set() calls (0xcedb46, 0xcedba2, 0xcedcc5, 0xcedd1a), where the third
-// (0xcede3f, 0xcede8f) and the build's three read it once before the compare. The unit's stage 1
-// keeps both loads at all three; the link stage drops the second: a position-dependent link-stage
-// effect over one source text, not a source form (round 1852F)
 void FUN_00ced910(Object016b9108 *(*create)(void *, const Name &),
                   void (*destroy)(Object00cb65f0 *), int flags)
 {
@@ -55,7 +49,7 @@ void FUN_00ced910(Object016b9108 *(*create)(void *, const Name &),
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_59468c8) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         field.set(0x4, 0x1, Name("dynamicFriction", false), noTypeName(), 0x40);

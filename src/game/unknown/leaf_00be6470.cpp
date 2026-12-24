@@ -15,7 +15,7 @@ class Object00cb65f0;
 Object016b9108 *FUN_00be6450(void *, const Name &name);
 void FUN_00be6460(Object00cb65f0 *object);
 Type00503fb0 *FUN_00cbb0e0(Object05945a38 *registry, const Name &name, unsigned parent,
-                           unsigned size, Array05943280<Record002033c0> *fields, int flags,
+                           unsigned size, RecordList002033c0 *fields, int flags,
                            Object016b9108 *(*create)(void *, const Name &),
                            void (*destroy)(Object00cb65f0 *), void *unknown, int unknown2);
 
@@ -55,8 +55,6 @@ inline const Name &entityExtName() /* derived name */
  * the array's lock: "bhvRoot" at +0x60 (kind 0xc, flags 0x14); "activeBhvRoot" at +0x68 (kind 0xc,
  * flags 0x13); "userdata" at +0x88 (kind 0xa, flags 0); then the registry's entry (0xbe6be4), handed
  * D_17ac758 (lea at 0xbe6b99) */
-// NONMATCHING: module only: 452/505 in the wide mini, 2306 bytes for the base's 2322: the family's
-// post-RA residual and the three-set() reload of leaf_00ced910.cpp
 void FUN_00be6470(Object016b9108 *(*create)(void *, const Name &),
                   void (*destroy)(Object00cb65f0 *), int flags)
 {
@@ -67,7 +65,7 @@ void FUN_00be6470(Object016b9108 *(*create)(void *, const Name &),
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_58b65c0) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         field.set(0xc, 0x14, Name("bhvRoot", false), bhvNodeName(), 0x60);

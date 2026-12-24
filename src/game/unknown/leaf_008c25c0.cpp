@@ -79,7 +79,7 @@ void FUN_00b1b100(Object00cb65f0 *object);
 Object016b9108 *FUN_00b1b370(void *, const Name &name);
 void FUN_00b1b560(Object00cb65f0 *object);
 Type00503fb0 *FUN_00cbb0e0(Object05945a38 *registry, const Name &name, unsigned parent,
-                           unsigned size, Array05943280<Record002033c0> *fields, int flags,
+                           unsigned size, RecordList002033c0 *fields, int flags,
                            Object016b9108 *(*create)(void *, const Name &),
                            void (*destroy)(Object00cb65f0 *), void *unknown, int unknown2);
 
@@ -426,7 +426,7 @@ inline void registerMissionCommands()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_581f4c0) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         fields.lock.lock();
         fields.lock.unlock();
         D_581f4c0 = FUN_00cbb0e0(D_5945a38, missionCommandsName(), taskName().index, 0x268, &fields,
@@ -448,7 +448,7 @@ inline void registerMissionCommandsBreak()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_581f4c8) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         fields.lock.lock();
         fields.lock.unlock();
         D_581f4c8 = FUN_00cbb0e0(D_5945a38, missionCommandsBreakName(), taskName().index, 0x98,
@@ -475,7 +475,7 @@ inline void registerMissionImpulse()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_581f728) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         field.set(0xc, 0x20007, Name("bodyA", false), rigidBodyExtName(), 0x30);
@@ -519,7 +519,7 @@ inline void registerLostVolume()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_5832c80) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         Object016c7020 &lostFlagsTable = lostFlagsNames05832c90();
@@ -551,7 +551,7 @@ inline void registerMissionVolume()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_581f8d8) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         field.set(0xa, 0x0, Name("info", false), noTypeName(), 0x588);
@@ -576,7 +576,7 @@ inline void registerJumpOutVolume()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_5832c68) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         field.set(0x4, 0x0, Name("duration", false), noTypeName(), 0x588);
@@ -602,7 +602,7 @@ inline void registerMissionEntity()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_581f710) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         field.set(0xc, 0x2, Name("refObject", false), D_5949950[0], 0x240);
@@ -630,7 +630,7 @@ inline void registerGuideVolume()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_5832c50) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         field.set(0xa, 0x0, Name("Usage", false), noTypeName(), 0x588);
@@ -660,7 +660,7 @@ inline void registerBreakTree()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_581f038) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         field.set(0xc, 0x10000, Name("goal", false), breakEventName(), 0x28);
@@ -696,7 +696,7 @@ inline void registerBreakEvent()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_581f040) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         Object016c72e0 &flagTable = flagNames0581f0d0();
@@ -758,7 +758,7 @@ inline void registerBreakObject()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_581f068) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         field.set(0xa, 0x0, Name("fileName", false), noTypeName(), 0x2c);
@@ -793,7 +793,7 @@ inline void registerBreakObjectArray()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_581f070) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         field.set(0xa, 0x0, Name("arrayName", false), noTypeName(), 0x40);
@@ -821,7 +821,7 @@ inline void registerBreakPartialObject()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_581f078) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         field.set(0xa, 0x0, Name("subType", false), noTypeName(), 0x34);
@@ -849,7 +849,7 @@ inline void registerBreakPartialObjectArray()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_581f080) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         field.set(0xa, 0x0, Name("arrayName", false), noTypeName(), 0x40);
@@ -879,7 +879,7 @@ inline void registerBreakEventLink()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_581f060) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         Object016c72e0 &commandOpTable = commandOpNames0581f348();
@@ -920,7 +920,7 @@ inline void registerBreakEventScript()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_581f048) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         Object016c72e0 &flagTable = flagNames0581f130();
@@ -963,7 +963,7 @@ inline void registerBreakEventScriptArray()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_581f050) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         Object016c72e0 &flagTable = flagNames0581f298();
@@ -999,7 +999,7 @@ inline void registerBreakEventScriptSet()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_581f058) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         Object016c72e0 &flagTable = flagNames0581f2d8();
@@ -1042,7 +1042,7 @@ inline void registerMissionScriptExt()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_581f8c0) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         field.set(0x0, 0x13, Name("connected", false), noTypeName(), 0x3c);
@@ -1084,7 +1084,7 @@ inline void registerAssociationDataPool()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_581f4a8) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         field.set(0xc, 0x10000, Name("associationDatas", false), D_5949950[0], 0x28);
@@ -1114,7 +1114,7 @@ inline void registerEntityGeneratorExt()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_5832a88) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         field.set(0xc, 0x2, Name("source_goe", false), gameObjectExtName(), 0x98);
@@ -1170,7 +1170,7 @@ inline void registerEntityGeneratorLog()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_581f4d0) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         field.set(0xa, 0x3, Name("generatorName", false), noTypeName(), 0x24);
@@ -1202,7 +1202,7 @@ inline void registerSearchObjectCache()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_581f4b0) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         field.set(0x0, 0x1, Name("frames", false), noTypeName(), 0x28);
@@ -1231,7 +1231,7 @@ inline void registerEGIndicatorGOExt()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_5832a80) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         fields.lock.lock();
         fields.lock.unlock();
         D_5832a80 = FUN_00cbb0e0(D_5945a38, eGIndicatorGOExtName(), indicatorGOExtName().index,
@@ -1253,7 +1253,7 @@ inline void registerTreasureGOExt()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_581f8f0) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         fields.lock.lock();
         fields.lock.unlock();
         D_581f8f0 = FUN_00cbb0e0(D_5945a38, treasureGOExtName(), gameObjectExtName().index, 0xa0,
@@ -1275,7 +1275,7 @@ inline void registerBarrelNameList()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_5832a50) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         field.set(0xa, 0x10000, Name("list", false), noTypeName(), 0x28);
@@ -1300,7 +1300,7 @@ inline void registerBarrelNameGOExt()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_5832a58) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         fields.lock.lock();
         fields.lock.unlock();
         D_5832a58 = FUN_00cbb0e0(D_5945a38, barrelNameGOExtName(), gameObjectExtName().index, 0xa0,

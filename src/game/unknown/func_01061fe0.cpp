@@ -320,6 +320,115 @@ void Object016d5528::FUN_013f7290()
     entries.clear();
 }
 
+/* derived names: a rotation's logarithm, w zero, and the rotation of a sum of them, in place
+ * (func_00f84b30.cpp, leaf_013d99a0.cpp) */
+void FUN_013d9730(Float4A *out, const Float4A &rotation);
+Float4A &FUN_013d99a0(Float4A &value);
+
+/* derived names: a position and a rotation as plain floats: the rotation is copied unaligned
+ * out of the frame it was made in and into its share (0x13f7ce1, 0x13f7d0d) */
+struct Pose013f7a70 { /* derived name */
+    Float4Data position;
+    Float4Data rotation;
+};
+
+/* derived names: a rotation and its part of an average (32 bytes: 0x13f7d18, 0x13f7ddd), at
+ * rest this file's VECTOR_W, read again for each of the eight (0x13f7aa7 to 0x13f7b4e), the part
+ * left unset */
+struct Share013f7a70 { /* derived name */
+
+    Share013f7a70()
+    {
+        rotation = VECTOR_W.floats();
+    }
+
+    Float4A rotation;
+    float weight; /* +0x10 */
+};
+
+/* derived name: the frame a query's results hold, made at rest (zero, this file's VECTOR_W copied
+ * whole) and found: the same instructions at 0x13f7c39 to 0x13f7c7d and in the list's step at
+ * 0x105677d to 0x10567bb. Returned by value (inferred): at both sites it lies apart from the frame
+ * FUN_00f861d0 makes behind it (rbp-0x180 and -0x1a0; rsp+0x1570 and +0x3e0), though it is not
+ * read behind that call: a value of the caller's expression, no local of the branch */
+static inline Frame016c1128 frameOf(const Results013da830 &results)
+{
+    /* the rotation is copied whole, as it is behind the call: one address serves both (0x13f7c41,
+     * kept over the call in r12: 0x13f7c64, 0x13f7c77) */
+    Frame016c1128 frame(Float4A(0.0f, 0.0f, 0.0f, 0.0f), VECTOR_W.floats());
+    results.FUN_013da610(frame);
+    return frame;
+}
+
+/* derived name: a frame moved toward the one a query's results hold, by a weight; toward itself
+ * where they hold none (0x13f7baf to 0x13f7cb2) */
+static inline Pose013f7a70 movedToward(Results013da830 &results, const Frame016c1128 &from,
+                                       float weight)
+{
+    Frame016c1128 to(from);
+    if (results.holds() && results.FUN_013da3f0())
+        to = frameOf(results);
+    JointFrame013eb0a0 between;
+    FUN_00f861d0(between, from, to, weight);
+    const Pose013f7a70 pose = {between.position, between.rotation};
+    return pose;
+}
+
+/* derived name: a rotation replaced in place with its logarithm and returned, as FUN_013d99a0
+ * replaces one with its rotation (leaf_013d99a0.cpp: the same text about its own callee). In line
+ * at both sites of the call: 0x13f7db5 to 0x13f7dd0 and 0xf86015 to 0xf86030 (FUN_00f859b0) */
+static inline Float4A &toLogarithm(Float4A &value)
+{
+    Float4A result;
+    FUN_013d9730(&result, value);
+    value = result;
+    return value;
+}
+
+/* derived name: the average of rotations by their weights: their logarithms summed, the sum's
+ * rotation (0x13f7d53 to 0x13f7e05) */
+static inline void averageOf(Float4A &average, const Share013f7a70 *shares, unsigned count)
+{
+    Float4A sum(0.0f, 0.0f, 0.0f, 0.0f);
+    for (unsigned i = 0; i < count; ++i) {
+        Float4A rotation(shares[i].rotation);
+        toLogarithm(rotation);
+        const float weight = shares[i].weight;
+        sum.set(sum.x + rotation.x * weight, sum.y + rotation.y * weight,
+                sum.z + rotation.z * weight, sum.w + rotation.w * weight);
+    }
+    average = FUN_013d99a0(sum);
+}
+
+/* derived names: the frame along the list from one: that frame moved toward each entry's by the
+ * entry's value, the first eight entries averaged with equal parts, the position's w zero; the
+ * frame itself for an empty list. Inline, as step() is (inferred): the result's address does not
+ * come back in rax (0x13f7e82), so the link saw a function of its own; none of the three calls reads
+ * one (0x1056431, 0x1056968, 0x1058794) */
+inline Frame016c1128 Object016d5528::FUN_013f7a70(const Frame016c1128 &from) const
+{
+    if (!entries.size())
+        return from;
+    Share013f7a70 shares[8];
+    const unsigned count = entries.size() < 8 ? entries.size() : 8;
+    const float share = 1.0f / count;
+    Float4A position(0.0f, 0.0f, 0.0f, 0.0f);
+    for (unsigned i = 0; i < count; ++i) {
+        Object013f9340 *entry = entries.at(i);
+        const Pose013f7a70 pose = movedToward(entry->results, from, entry->unknown340);
+        position.x += pose.position.x;
+        position.y += pose.position.y;
+        position.z += pose.position.z;
+        shares[i].rotation.data() = pose.rotation;
+        shares[i].weight = share;
+    }
+    JointFrame013eb0a0 average;
+    average.rotation = VECTOR_W.floats();
+    average.position = Float4A(position.x * share, position.y * share, position.z * share, 0.0f);
+    averageOf(average.rotation, shares, count);
+    return Frame016c1128(average.position, average.rotation);
+}
+
 /* derived names: the step of a list. The last entry that holds finds its frame again (its
  * results cleared first when they hold nothing: 0x105657f) and keeps the value it is given
  * (0x105681d); the frame FUN_00f861d0 makes between the two is not read behind the call
@@ -688,9 +797,9 @@ void FUN_0021d210(const Element01063ac0 *triangle, QuerySource013da830 *hit, voi
                   Object016b9108 *object, const Float4A &unknown5, int unknown50,
                   const Frame016c1128 *frame);
 
-/* derived name: not written: a limb of the state's posed by its entries: the end's, the
- * upper's and the middle's (0x105be9c with 30, 28, 29; 0x105beb3 with 33, 31, 32) */
-void FUN_01062fb0(FadeState016c1040 *state, int end, int upper, int middle);
+/* derived name: a limb of the state's bent to its target: the entries of its end, its root and
+ * its middle (0x105be9c with 30, 28, 29; 0x105beb3 with 33, 31, 32) */
+void FUN_01062fb0(FadeState016c1040 *fade, int end, int root, int middle);
 
 /* derived name: the frame along a member's list from one, its last entry given a value
  * while it holds; the frame itself for an empty list (two sites: 0x10563c8 to 0x10565eb
@@ -1582,4 +1691,90 @@ void Object01052d30::FUN_010532f0(FadeState016c1040 *state)
     FUN_01062fb0(state, 30, 28, 29);
     FUN_01062fb0(state, 33, 31, 32);
     frame4d0 = root;
+}
+
+/* derived name: the fade's target entry of a joint, its position (+0x50) and rotation (+0x60)
+ * computed from the model's pose on first use: joint() of func_00fba4b0.cpp over this file's
+ * fading state (0x10630b3 to 0x106315c, 0x1063199 to 0x106323e, 0x10632f1 to 0x106334a) */
+static inline FadeTargetEntry013d2490 &joint(FadeState016c1040 *fade, const int &i)
+{
+    FadeTarget013d2490 *target = fade->owner->target;
+    FadeTargetEntry013d2490 &entry = target->entries[i];
+    if (!entry.unknown90) {
+        Object013cd320 &skeleton = *fade->model;
+        const int index = target->unknown28[i];
+        skeleton.FUN_013ce2d0(&entry.unknown50.unknown0, index, skeleton.poses);
+        skeleton.FUN_013ce660(&entry.unknown50.unknown10, index, skeleton.poses);
+        entry.unknown90 = 1;
+    }
+    return entry;
+}
+
+/* derived name: a vector's length by x, y and z */
+static inline float lengthOf(const Float4A &v)
+{
+    return sqrtf(v.x * v.x + v.y * v.y + v.z * v.z);
+}
+
+/* derived name: how far one point is from another */
+static inline float distance(const Float4A &a, const Float4A &b)
+{
+    const float x = a.x - b.x;
+    const float y = a.y - b.y;
+    const float z = a.z - b.z;
+    return sqrtf(x * x + y * y + z * z);
+}
+
+/* derived names: the lengths of a limb of two bones and how far its root's joint is from the
+ * point: x the upper bone's (the target's entry `middle`, its pose at +0x70), y the lower one's, z
+ * the distance, held half a millimetre under the sum of the two: limbLengths() of
+ * func_00fba4b0.cpp over this file's fading state, in line at its one call (0x106326b to
+ * 0x10634e3) */
+inline Float4A limbLengths(FadeState016c1040 *fade, const Float4A &point, int end, int root,
+                           int middle)
+{
+    const FadeTarget013d2490 *target = fade->owner->target;
+    const Float4A lowerBone(target->entries[end].unknown70.unknown0);
+    const Float4A upperBone(target->entries[middle].unknown70.unknown0);
+    const Float4A &origin = joint(fade, root).unknown50.unknown0;
+    const float upperLength = lengthOf(upperBone);
+    const float lowerLength = lengthOf(lowerBone);
+    float reached = distance(point, origin);
+    const float sum = lowerLength + upperLength;
+    if (sum - reached < 0.0005f)
+        reached = sum - 0.0005f;
+    return Float4A(upperLength, lowerLength, reached, 0.0f);
+}
+
+/* derived names: bends the limb root, middle, end so that its end reaches its target entry's
+ * point (+0x10), giving the fade's entries of the root and the middle the turns found and the
+ * end its target entry's rotation (+0x20), each entry's flag 1 and the fade's word at +0x6c set
+ * after it: FUN_00fbc9b0 (func_00fba4b0.cpp) over this file's constants, its solver in line
+ * (0x1063505 to 0x1063999: the file calls it once) */
+// NONMATCHING: 2,819 bytes for 2,825: every instruction the base's (525 of 525) but the frame, 0x218 for 0x228: the
+// end's rotation has a slot of its own in the base (rbp-0x1e0: 0x1063a3c, 0x1063a4c), here one it shares (rbp-0x70).
+void FUN_01062fb0(FadeState016c1040 *fade, int end, int root, int middle)
+{
+    const Vector4 target(fade->owner->target->entries[end].unknown10.unknown0);
+    Reach013df660 reach;
+    reach.target = target.floats();
+    reach.root = joint(fade, root).unknown50;
+    reach.end = joint(fade, end).unknown50;
+    reach.lengths = limbLengths(fade, target.floats(), end, root, middle).data();
+    Turns013df660 turns;
+    turns.root = VECTOR_W.floats();
+    turns.middle = VECTOR_W.floats();
+    if (solveLimb<FadeState016c1040>(&turns, &reach)) {
+        fade->entries.at(root).unknown0.unknown10.xyzw = turns.root;
+        fade->entries.at(root).unknown40 |= 1;
+        fade->unknown6c = 1;
+        fade->entries.at(middle).unknown0.unknown10.xyzw = turns.middle;
+        fade->entries.at(middle).unknown40 |= 1;
+        fade->unknown6c = 1;
+    }
+    Float4A rotation;
+    rotation = fade->owner->target->entries[end].unknown10.unknown10.xyzw;
+    fade->entries.at(end).unknown0.unknown10.xyzw = rotation;
+    fade->entries.at(end).unknown40 |= 1;
+    fade->unknown6c = 1;
 }

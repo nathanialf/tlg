@@ -37,7 +37,7 @@ void FUN_008f5750(Object00cb65f0 *object);
 Object016b9108 *FUN_008f3b60(void *, const Name &name);
 void FUN_008f3d20(Object00cb65f0 *object);
 Type00503fb0 *FUN_00cbb0e0(Object05945a38 *registry, const Name &name, unsigned parent,
-                           unsigned size, Array05943280<Record002033c0> *fields, int flags,
+                           unsigned size, RecordList002033c0 *fields, int flags,
                            Object016b9108 *(*create)(void *, const Name &),
                            void (*destroy)(Object00cb65f0 *), void *unknown, int unknown2);
 
@@ -229,7 +229,7 @@ inline void registerCustomWaterModifier()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_5832e08) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         field.set(0x5, 0x0, Name("tessellation", false), noTypeName(), 0x60);
@@ -290,7 +290,7 @@ inline void registerCustomWaterTarget()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_581fa40) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         field.set(0xc, 0x4, Name("modifier", false), customWaterModifierName(), 0x40);
@@ -339,7 +339,7 @@ inline void registerCustomWaterInteractionLayer()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_581fa48) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         field.set(0x5, 0x13, Name("areaSize", false), noTypeName(), 0x130);
@@ -369,7 +369,7 @@ inline void registerCustomWaterCameraForwardInteraction()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_581fa50) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         field.set(0x4, 0x0, Name("offset", false), noTypeName(), 0x13c);
@@ -395,7 +395,7 @@ inline void registerCustomParamCounter()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_5832dd8) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         field.set(0xc, 0x10014, Name("materials", false), materialDefinitionName(), 0x58);
@@ -426,7 +426,7 @@ inline void registerCustomWaterCausticsParam()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_5832df0) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         field.set(0x4, 0x0, Name("causticsScale", false), noTypeName(), 0x24);
@@ -483,7 +483,7 @@ inline void registerUVScroller()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_581fc40) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         field.set(0xc, 0x14, Name("material", false), materialDefinitionName(), 0x58);
@@ -510,7 +510,7 @@ inline void registerCondorModifier()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_5832dc0) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         field.set(0xc, 0x14, Name("hardTailMaterial", false), materialDefinitionName(), 0x58);
@@ -543,7 +543,7 @@ inline void registerWetModifierGroup()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_581fc58) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         fields.lock.lock();
         fields.lock.unlock();
         D_581fc58 = FUN_00cbb0e0(D_5945a38, wetModifierGroupName(), modifierGroupName().index, 0xd0,
@@ -565,7 +565,7 @@ inline void registerWetModifier()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_581fc60) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         Object016c7020 &flagsTable = flagsNames0581fc80();
@@ -606,7 +606,7 @@ inline void registerDarkDomeGroup()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_581fad0) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         fields.lock.lock();
         fields.lock.unlock();
         D_581fad0 = FUN_00cbb0e0(D_5945a38, darkDomeGroupName(), modifierGroupName().index, 0x78,
@@ -628,7 +628,7 @@ inline void registerDarkDome()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_581fac8) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         field.set(0xc, 0x13, Name("srcBuffer", false), streamBufferName(), 0x60);

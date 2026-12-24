@@ -1,5 +1,4 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
-// NONMATCHING: 452/488 in its wide mini (round 1874F), 2242 bytes for 2258: the three-set reload class (the base re-reads the record's name indices after the lock inc; stage 2's GVN drops them here: scratch reload.md)
 #include "tlg_game_array01343a80.h"
 #include "tlg_game_block.h"
 #include "tlg_game_name.h"
@@ -15,7 +14,7 @@ class Object00cb65f0;
 Object016b9108 *FUN_00cd2c70(void *, const Name &name);
 void FUN_00cd2dd0(Object00cb65f0 *object);
 Type00503fb0 *FUN_00cbb0e0(Object05945a38 *registry, const Name &name, unsigned parent,
-                           unsigned size, Array05943280<Record002033c0> *fields, int flags,
+                           unsigned size, RecordList002033c0 *fields, int flags,
                            Object016b9108 *(*create)(void *, const Name &),
                            void (*destroy)(Object00cb65f0 *), void *unknown, int unknown2);
 
@@ -57,7 +56,7 @@ void FUN_00cd2de0(Object016b9108 *(*create)(void *, const Name &),
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_5945d48) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         field.set(0x4, 0x0, Name("tau", false), noTypeName(), 0x50, 1);

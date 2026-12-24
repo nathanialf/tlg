@@ -69,7 +69,7 @@ void FUN_00c2f200(Object016b9108 *object)
 
 /* derived name: the registry's entry of a new type (func_00a06650.cpp) */
 Type00503fb0 *FUN_00cbb0e0(Object05945a38 *registry, const Name &name, unsigned parent,
-                           unsigned size, Array05943280<Record002033c0> *fields, int flags,
+                           unsigned size, RecordList002033c0 *fields, int flags,
                            Object016b9108 *(*create)(Type00503fb0 *, const Name &),
                            void (*destroy)(Object016b9108 *), void *unknown, int unknown2);
 
@@ -107,7 +107,7 @@ void FUN_00c2f210(Object016b9108 *(*create)(Type00503fb0 *, const Name &),
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_5938c38) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         field.set(0xa, 0x0, Name("locatorName", false), noTypeName(), 0x24);

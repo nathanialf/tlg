@@ -14,7 +14,7 @@ class Object00cb65f0;
 Object016b9108 *FUN_00b85c60(void *, const Name &name);
 void FUN_00b85dc0(Object00cb65f0 *object);
 Type00503fb0 *FUN_00cbb0e0(Object05945a38 *registry, const Name &name, unsigned parent,
-                           unsigned size, Array05943280<Record002033c0> *fields, int flags,
+                           unsigned size, RecordList002033c0 *fields, int flags,
                            Object016b9108 *(*create)(void *, const Name &),
                            void (*destroy)(Object00cb65f0 *), void *unknown, int unknown2);
 
@@ -53,10 +53,6 @@ inline const Name &entityExtName() /* derived name */
  * as FUN_00d457d0): its fields, each set on one record and appended to a locked local array under
  * the array's lock: "switchTo" at +0x40 (kind 0xa, flags 0x10); "lastSs" at +0x44 (kind 0xa, flags
  * 0x13); "ssSet" at +0x38 (kind 0xc, flags 0x10); then the registry's entry (0xb86525) */
-// NONMATCHING: module only: 443/496 in the wide mini: the family's post-RA residual
-// (leaf_007b1760.cpp) and, as leaf_00ced910.cpp, the record's old name index read again after
-// the reference raise at the first two of the three set() calls (`test rdi, rdi`), not at the
-// third (round 1852F)
 void FUN_00b85dd0(Object016b9108 *(*create)(void *, const Name &),
                   void (*destroy)(Object00cb65f0 *), int flags)
 {
@@ -67,7 +63,7 @@ void FUN_00b85dd0(Object016b9108 *(*create)(void *, const Name &),
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_5835f18) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         field.set(0xa, 0x10, Name("switchTo", false), noTypeName(), 0x40);

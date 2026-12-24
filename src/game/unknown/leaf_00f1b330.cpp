@@ -55,7 +55,7 @@ void FUN_00fdf150(Object00cb65f0 *object);
 Object016b9108 *FUN_00fdb570(void *, const Name &name);
 void FUN_00fdb6c0(Object00cb65f0 *object);
 Type00503fb0 *FUN_00cbb0e0(Object05945a38 *registry, const Name &name, unsigned parent,
-                           unsigned size, Array05943280<Record002033c0> *fields, int flags,
+                           unsigned size, RecordList002033c0 *fields, int flags,
                            Object016b9108 *(*create)(void *, const Name &),
                            void (*destroy)(Object00cb65f0 *), void *unknown, int unknown2);
 
@@ -260,7 +260,7 @@ inline void registerBoyAPa()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_5ace520) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         field.set(0xc, 0x10002, Name("slot_objs", false), bhvNodeName(), 0x30);
@@ -290,7 +290,7 @@ inline void registerBoyAPaInstance()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_5ace518) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         field.set(0x0, 0x0, Name("sys_debug_disp", false), noTypeName(), 0x194);
@@ -333,7 +333,7 @@ inline void registerBoyAWhiteBoard()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_5ad0790) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         fields.lock.lock();
         fields.lock.unlock();
         D_5ad0790 = FUN_00cbb0e0(D_5945a38, boyAwhiteBoardName(), bhvNodeName().index, 0x28,
@@ -361,7 +361,7 @@ inline void registerBoyAWhiteBoardInstance()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_5ad0788) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         field.set(0x0, 0x0, Name("sys_debug_disp", false), noTypeName(), 0x194);
@@ -412,7 +412,7 @@ inline void registerBoyASlopeStand()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_5ad01c0) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         fields.lock.lock();
         fields.lock.unlock();
         D_5ad01c0 = FUN_00cbb0e0(D_5945a38, boyAslopeStandName(), bhvNodeName().index, 0x28,
@@ -434,7 +434,7 @@ inline void registerBoyAJiggle()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_5acf2a0) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         fields.lock.lock();
         fields.lock.unlock();
         D_5acf2a0 = FUN_00cbb0e0(D_5945a38, boyAjiggleName(), bhvNodeName().index, 0x28, &fields,
@@ -456,7 +456,7 @@ inline void registerBoyAHang()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_5acedc8) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         fields.lock.lock();
         fields.lock.unlock();
         D_5acedc8 = FUN_00cbb0e0(D_5945a38, boyAhangName(), bhvNodeName().index, 0x28, &fields,
@@ -485,7 +485,7 @@ inline void registerBoyAHangInstance()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_5acedc0) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         field.set(0x0, 0x0, Name("sys_debug_disp", false), noTypeName(), 0x194);
@@ -536,7 +536,7 @@ inline void registerBoyAGrab()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_5aceab0) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         fields.lock.lock();
         fields.lock.unlock();
         D_5aceab0 = FUN_00cbb0e0(D_5945a38, boyAgrabName(), bhvNodeName().index, 0x28, &fields,
@@ -564,7 +564,7 @@ inline void registerBoyAGrabInstance()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_5aceaa8) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         field.set(0x0, 0x0, Name("sys_debug_disp", false), noTypeName(), 0x194);
@@ -615,7 +615,7 @@ inline void registerBoyAHomingHand()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_5acef50) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         field.set(0xc, 0x0, Name("Params", false), paramhomingHandName(), 0x28);
@@ -640,7 +640,7 @@ inline void registerBoyAGaze()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_5ace8d8) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         field.set(0xc, 0x0, Name("Params", false), paramgazeName(), 0x28);
@@ -665,7 +665,7 @@ inline void registerBoyARevisePose()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_5acfdc0) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         fields.lock.lock();
         fields.lock.unlock();
         D_5acfdc0 = FUN_00cbb0e0(D_5945a38, boyArevisePoseName(), bhvNodeName().index, 0x28,
@@ -693,7 +693,7 @@ inline void registerBoyARevisePoseInstance()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_5acfdb8) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         field.set(0x0, 0x0, Name("sys_debug_disp", false), noTypeName(), 0x194);
@@ -741,7 +741,7 @@ inline void registerBoyAIndicatorAnimFing()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_5acf130) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         fields.lock.lock();
         fields.lock.unlock();
         D_5acf130 = FUN_00cbb0e0(D_5945a38, boyAindicatorAnimFingName(), bhvNodeName().index, 0x28,
@@ -768,7 +768,7 @@ inline void registerBoyAIndicatorAnimFingInstance()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_5acf128) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         field.set(0x0, 0x0, Name("sys_debug_disp", false), noTypeName(), 0x194);
@@ -812,7 +812,7 @@ inline void registerBoyAJointMiddle()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_5acf5d0) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         fields.lock.lock();
         fields.lock.unlock();
         D_5acf5d0 = FUN_00cbb0e0(D_5945a38, boyAjointMiddleName(), bhvNodeName().index, 0x28,
@@ -840,7 +840,7 @@ inline void registerBoyAJointMiddleInstance()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_5acf5c8) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         field.set(0x0, 0x0, Name("sys_debug_disp", false), noTypeName(), 0x194);

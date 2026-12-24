@@ -60,7 +60,7 @@ Object016b9108 *FUN_00c18f10(void *, const Name &name);
 void FUN_00c19080(Object00cb65f0 *object);
 
 Type00503fb0 *FUN_00cbb0e0(Object05945a38 *registry, const Name &name, unsigned parent,
-                           unsigned size, Array05943280<Record002033c0> *fields, int flags,
+                           unsigned size, RecordList002033c0 *fields, int flags,
                            Object016b9108 *(*create)(void *, const Name &),
                            void (*destroy)(Object00cb65f0 *), void *unknown, int unknown2);
 
@@ -305,7 +305,7 @@ inline void registerBhvNode()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_5938140) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         fields.lock.lock();
         fields.lock.unlock();
         D_5938140 = FUN_00cbb0e0(D_5945a38, bhvNodeName(), D_5949950[0].index, 0x28, &fields, 0x100,
@@ -325,7 +325,7 @@ inline void registerBhvNull()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_5938148) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         fields.lock.lock();
         fields.lock.unlock();
         D_5938148 = FUN_00cbb0e0(D_5945a38, bhvNullName(), bhvNodeName().index, 0x28, &fields,
@@ -347,7 +347,7 @@ inline void registerBhvSequence()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_598cab8) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         field.set(0xc, 0x10000, Name("children", false), bhvNodeName(), 0x28);
@@ -372,7 +372,7 @@ inline void registerBhvSelector()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_598ca88) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         field.set(0xc, 0x10000, Name("children", false), bhvNodeName(), 0x28);
@@ -397,7 +397,7 @@ inline void registerBhvParallel()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_598ca40) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         Object016c72e0 &successModeTable = successModeNames0598ca50();
@@ -431,7 +431,7 @@ inline void registerBhvSwitch()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_59381b0) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         Object016c7020 &flagsTable = flagsNames059381c8();
@@ -461,7 +461,7 @@ inline void registerBhvCondition()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_598c9a0) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         field.set(0xc, 0x0, Name("child", false), bhvNodeName(), 0x28);
@@ -486,7 +486,7 @@ inline void registerBhvLoop()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_598c9e8) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         Object016c73a8 &loopModeTable = loopModeNames0598c9f8();
@@ -520,7 +520,7 @@ inline void registerBhvModule()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_5937ff0) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         field.set(0xc, 0x10000, Name("children", false), bhvNodeName(), 0x30);
@@ -547,7 +547,7 @@ inline void registerBhvModuleImplementation()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_5937fe8) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         fields.lock.lock();
         fields.lock.unlock();
         D_5937fe8 = FUN_00cbb0e0(D_5945a38, bhvModuleImplementationName(), bhvNodeName().index,
@@ -569,7 +569,7 @@ inline void registerBhvInputFeed()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_598c9b8) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         field.set(0xa, 0x0, Name("source", false), noTypeName(), 0x24);
@@ -596,7 +596,7 @@ inline void registerBhvSetData()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_598cae8) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         field.set(0x4, 0x0, Name("delay", false), noTypeName(), 0x28);
@@ -635,7 +635,7 @@ inline void registerBhvLuaScript()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_5937cd8) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         Object016c7020 &flagsTable = flagsNames05937ce8();
@@ -694,7 +694,7 @@ inline void registerBhvExtern()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_5937b90) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         Object016c7020 &flagsTable = flagsNames05937ba8();
@@ -726,7 +726,7 @@ inline void registerBhvNodeInstance()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_5938160) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         Object016c73a8 &statusTable = statusNames05938170();
@@ -760,7 +760,7 @@ inline void registerBhvNodeInstanceSet()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_59381a8) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         field.set(0xc, 0x10000, Name("instances", false), bhvNodeInstanceName(), 0x28);
@@ -785,7 +785,7 @@ inline void registerBhvSequenceInstance()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_598cac0) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         field.set(0x0, 0x3, Name("runningChildIndex", false), noTypeName(), 0x38);
@@ -810,7 +810,7 @@ inline void registerBhvSelectorInstance()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_598ca90) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         field.set(0x0, 0x3, Name("lastRunningChildIndex", false), noTypeName(), 0x38);
@@ -835,7 +835,7 @@ inline void registerBhvSwitchInstance()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_59381b8) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         field.set(0x0, 0x2, Name("index", false), noTypeName(), 0x38);
@@ -862,7 +862,7 @@ inline void registerBhvInputFeedInstance()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_598c9c0) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         field.set(0xa, 0x3, Name("resolvedSource", false), noTypeName(), 0x40);
@@ -887,7 +887,7 @@ inline void registerBhvSetDataInstance()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_598caf0) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         fields.lock.lock();
         fields.lock.unlock();
         D_598caf0 = FUN_00cbb0e0(D_5945a38, bhvSetDataInstanceName(), bhvNodeInstanceName().index,
@@ -909,7 +909,7 @@ inline void registerBhvExternInstance()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_5937b98) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         field.set(0xa, 0x0, Name("externName", false), noTypeName(), 0x38);

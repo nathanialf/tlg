@@ -110,7 +110,7 @@ Object016b9108 *FUN_00a04b00(void *, const Name &name);
 void FUN_00a04d20(Object00cb65f0 *object);
 
 Type00503fb0 *FUN_00cbb0e0(Object05945a38 *registry, const Name &name, unsigned parent,
-                           unsigned size, Array05943280<Record002033c0> *fields, int flags,
+                           unsigned size, RecordList002033c0 *fields, int flags,
                            Object016b9108 *(*create)(void *, const Name &),
                            void (*destroy)(Object00cb65f0 *), void *unknown, int unknown2);
 
@@ -710,7 +710,7 @@ inline void registerDebugGeometry() /* derived name */
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_57c9b08) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         Object016c7020 &flagsTable = flagsNames057c9b20();
@@ -761,7 +761,7 @@ inline void registerEditorExtraInfo() /* derived name */
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_57c9388) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         field.setNamed(0x1, 0x0, &D_59460d0, Name("pickerRayFilterTarget", false), 0x24);
@@ -797,7 +797,7 @@ inline void registerRemapButtonSet() /* derived name */
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_5818fb8) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         field.setNamed(0x0, 0x2, &D_5818f50, Name("CurrentPresetIndex", false), 0x24);
@@ -850,7 +850,7 @@ inline void registerPropertySwitchExt() /* derived name */
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_57ca270) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         Object016c7020 &flagsTable = flagsNames057ca280();
@@ -905,7 +905,7 @@ inline void registerTimerExt() /* derived name */
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_581c720) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         Object016c73f0 &typeTable = typeNames0581c730();
@@ -966,7 +966,7 @@ inline void registerGameObjectExt() /* derived name */
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_581b510) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         Object016c7020 &flagsTable = flagsNames0581b528();
@@ -1023,7 +1023,7 @@ inline void registerIndicatorGOExt() /* derived name */
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_581b518) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         field.set(0xa, 0x0, Name("ExtraAttributes", false), noTypeName(), 0x9c);
@@ -1057,7 +1057,7 @@ inline void registerWatchGameObjectExt() /* derived name */
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_581ce70) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         fields.lock.lock();
         fields.lock.unlock();
         D_581ce70 = FUN_00cbb0e0(D_5945a38, watchGameObjectExtName(), gameObjectExtName().index,
@@ -1095,7 +1095,7 @@ inline void registerGameItemExt() /* derived name */
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_581b3d0) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         Object016c7020 &flagsTable = flagsNames0581b3e0();
@@ -1142,7 +1142,7 @@ inline void registerElectricityEffectManager() /* derived name */
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_581b1f8) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         fields.lock.lock();
         fields.lock.unlock();
         D_581b1f8 =
@@ -1171,7 +1171,7 @@ inline void registerElectricityEffect() /* derived name */
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_581b1f0) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         fields.lock.lock();
         fields.lock.unlock();
         D_581b1f0 = FUN_00cbb0e0(D_5945a38, electricityEffectName(), D_5949950[0].index, 0x1240,
@@ -1216,7 +1216,7 @@ inline void registerElectricityLocator() /* derived name */
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_581b260) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         Object016c7020 &flagsTable = flagsNames0581b270();
@@ -1276,7 +1276,7 @@ inline void registerCondorFurParam() /* derived name */
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_57db350) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         field.set(0xc, 0x2, Name("swingType", false), swingTypeName(), 0x28);
@@ -1318,7 +1318,7 @@ inline void registerFurControlManager() /* derived name */
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_57db360) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         fields.lock.lock();
         fields.lock.unlock();
         D_57db360 = FUN_00cbb0e0(D_5945a38, furControlManagerName(), taskName().index, 0x98,
@@ -1361,7 +1361,7 @@ inline void registerPlayerSwingParamExt() /* derived name */
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_5809420) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         field.set(0xc, 0x10012, Name("params", false), swingExtName(), 0x38);
@@ -1395,7 +1395,7 @@ inline void registerSkinDynamicsControlExt() /* derived name */
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_5948ef0) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         field.set(0x0, 0x0, Name("skinDynamicsEnabled", false), noTypeName(), 0x34);
@@ -1443,7 +1443,7 @@ inline void registerFadeController() /* derived name */
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_57c9db8) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         field.set(0x4, 0x0, Name("SystemValue", false), noTypeName(), 0x2c);
@@ -1516,7 +1516,7 @@ inline void registerDynamicLight() /* derived name */
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_581b0b0) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         Object016c7020 &flagsTable = flagsNames0581b0c0();
@@ -1572,7 +1572,7 @@ inline void registerSmallAnimalNaviPointManager() /* derived name */
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_57da410) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         field.set(0xc, 0x10000, Name("naviPoints", false), smallAnimalNaviPointName(), 0x98);
@@ -1624,7 +1624,7 @@ inline void registerMaterialLightExt() /* derived name */
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_581cb08) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         Object016c73a8 &actionTypeTable = actionTypeNames0581cb18();
@@ -1679,7 +1679,7 @@ inline void registerDistanceSwitchExt() /* derived name */
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_581b058) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         Object016c72e0 &modeTable = modeNames0581b068();
@@ -1728,7 +1728,7 @@ inline void registerWaterSampler() /* derived name */
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_581ce88) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         Object016c7020 &flagsTable = flagsNames0581ce98();
@@ -1809,7 +1809,7 @@ inline void registerChildSelectionCycler() /* derived name */
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_5833970) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         Object016c73f0 &modeTable = modeNames05833980();
@@ -1866,7 +1866,7 @@ inline void registerRegion() /* derived name */
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_581bd00) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         Object016c73a8 &statusTable = statusNames0581bd10();
@@ -1937,7 +1937,7 @@ inline void registerCloneMaterialExt() /* derived name */
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_581b040) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         field.set(0xc, 0x14, Name("m0", false), materialDefinitionName(), 0x38);
@@ -2026,7 +2026,7 @@ inline void registerPhysicsExtraAttr() /* derived name */
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_5826740) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         Object016c72e0 &targetTable = targetNames05826750();
@@ -2134,7 +2134,7 @@ inline void registerSubTitleParam() /* derived name */
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_5828438) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         field.set(0xa, 0x0, Name("texture", false), noTypeName(), 0x24);
@@ -2184,7 +2184,7 @@ inline void registerSubTitleParameters() /* derived name */
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_5828440) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         field.set(0x4, 0x0, Name("waitTime", false), noTypeName(), 0x24);
@@ -2217,7 +2217,7 @@ inline void registerSubtitleSystemTask() /* derived name */
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_5828448) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         fields.lock.lock();
         fields.lock.unlock();
         D_5828448 = FUN_00cbb0e0(D_5945a38, subtitleSystemTaskName(), taskName().index, 0x168,
@@ -2255,7 +2255,7 @@ inline void registerTrackingExt() /* derived name */
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_581c760) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         Object016c7020 &flagsTable = flagsNames0581c770();

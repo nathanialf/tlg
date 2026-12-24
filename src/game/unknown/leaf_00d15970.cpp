@@ -26,7 +26,7 @@ Object016b9108 *FUN_00d1dfa0(void *, const Name &name);
 void FUN_00d1e220(Object00cb65f0 *object);
 
 Type00503fb0 *FUN_00cbb0e0(Object05945a38 *registry, const Name &name, unsigned parent,
-                           unsigned size, Array05943280<Record002033c0> *fields, int flags,
+                           unsigned size, RecordList002033c0 *fields, int flags,
                            Object016b9108 *(*create)(void *, const Name &),
                            void (*destroy)(Object00cb65f0 *), void *unknown, int unknown2);
 
@@ -175,7 +175,7 @@ inline void registerRagdollExt()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_5947f08) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         field.set(0x0, 0x0, Name("active", false), noTypeName(), 0x38);
@@ -202,7 +202,7 @@ inline void registerRdNodePropertyWriter()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_5947508) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         field.set(0xa, 0x3, Name("boneName", false), noTypeName(), 0x28);
@@ -282,7 +282,7 @@ inline void registerRagdollController()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_5947510) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         Object016c7020 &debugFlagsTable = debugFlagsNames05947780();
@@ -346,7 +346,7 @@ inline void registerRagdollDriver()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_5947a50) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         Object016c7020 &flagsTable = flagsNames05947a60();
@@ -442,7 +442,7 @@ inline void registerRagdollPenetrationSolver()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_5947f10) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         field.setNamed(0x1, 0x2, &D_59460d0, Name("solverSelfFilter", false), 0x48);

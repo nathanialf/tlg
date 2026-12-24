@@ -20,7 +20,7 @@ void FUN_012fa580(Object00cb65f0 *object);
 Object016b9108 *FUN_012f9d60(void *, const Name &name);
 void FUN_012f9eb0(Object00cb65f0 *object);
 Type00503fb0 *FUN_00cbb0e0(Object05945a38 *registry, const Name &name, unsigned parent,
-                           unsigned size, Array05943280<Record002033c0> *fields, int flags,
+                           unsigned size, RecordList002033c0 *fields, int flags,
                            Object016b9108 *(*create)(void *, const Name &),
                            void (*destroy)(Object00cb65f0 *), void *unknown, int unknown2);
 
@@ -126,7 +126,7 @@ inline void registerCondorEndingAPaTypes()
         }
         D_16dc090 = D_5943280[2].get();
         if (!D_5ada600) {
-            Array01343a80<Record002033c0> fields;
+            RecordList002033c0 fields;
             Record002033c0 field;
             fields.lock.lock();
             field.set(0xc, 0x10002, Name("slot_objs", false), bhvNodeName(), 0x30);
@@ -146,7 +146,7 @@ inline void registerCondorEndingAPaTypes()
         }
         D_16dc090 = D_5943280[2].get();
         if (!D_5ada5f8) {
-            Array01343a80<Record002033c0> fields;
+            RecordList002033c0 fields;
             Record002033c0 field;
             fields.lock.lock();
             field.set(0x0, 0x0, Name("sys_debug_disp", false), noTypeName(), 0x194);
@@ -189,7 +189,7 @@ inline void registerCondorEndingAStreamTypes()
         }
         D_16dc090 = D_5943280[2].get();
         if (!D_5ada7a0) {
-            Array01343a80<Record002033c0> fields;
+            RecordList002033c0 fields;
             fields.lock.lock();
             fields.lock.unlock();
             D_5ada7a0 = FUN_00cbb0e0(D_5945a38, condorEndingAstreamName(), bhvNodeName().index,
@@ -205,7 +205,7 @@ inline void registerCondorEndingAStreamTypes()
         }
         D_16dc090 = D_5943280[2].get();
         if (!D_5ada798) {
-            Array01343a80<Record002033c0> fields;
+            RecordList002033c0 fields;
             Record002033c0 field;
             fields.lock.lock();
             field.set(0x0, 0x0, Name("sys_debug_disp", false), noTypeName(), 0x194);

@@ -1,11 +1,16 @@
 /* src/include/tlg_game_record002033c0.h: one field record of a type
  * registration, the element of the array the registration hands the
  * registry (FUN_00cbb0e0), appended by FUN_002033c0 (game region;
- * docs/TARGETS.md). Every name here is derived. */
+ * docs/TARGETS.md). Every name here is derived; that the list of the
+ * records is a class of its own is INFERRED (its comment below). */
 #ifndef TLG_GAME_RECORD002033C0_H
 #define TLG_GAME_RECORD002033C0_H
 
-#include "tlg_game_array.h"
+#include <new>
+
+#include "tlg_types.h"
+#include "tlg_game_block.h"
+#include "tlg_game_creation.h"
 #include "tlg_game_name.h"
 
 /* derived names: the element of an array appended to by FUN_001bd010 (0x1bd709 and more), with the pointer 0x57c9b20 at 0x1bd6ce:
@@ -24,17 +29,7 @@ struct Record002033c0 { /* derived name */
  * from 0x1545110 at 0xcebf60's "selfFilter", {1, 0, 2, -1} from 0x1545140 for
  * its "volumeFlags") */
     void setNamed(int kind, int flags, const void *named, const Name &field, int offset,
-                  int word8 = 0) /* derived name */
-    {
-        unknown0 = kind;
-        unknown4 = flags;
-        unknown8 = word8;
-        unknownc = -1;
-        unknown10 = offset;
-        name14 = field;
-        name18 = Name();
-        unknown20 = named;
-    }
+                  int word8 = 0); /* derived name */
 
     /* a field of the kind and flags given, with no table: the four
      * descriptor words one 16-byte store ({0xc, 0x10010, 0, -1} from
@@ -44,23 +39,7 @@ struct Record002033c0 { /* derived name */
      * field's type (the registered class's for kind 0xc, the empty name at
      * 0x57c9dc8 for kind 0xa), then no table (FUN_00b85570, FUN_00b87f10) */
     void set(int kind, int flags, const Name &field, const Name &type, int offset,
-             int word8 = 0) /* derived name */
-    {
-        unknown0 = kind;
-        unknown4 = flags;
-        unknown8 = word8;
-        unknownc = -1;
-        unknown10 = offset;
-        name14 = field;
-        name18 = type;
-        unknown20 = 0;
-    }
-
-    /* the two names released, the type's name first, then the field's:
-     * defined with the append, in leaf_002033c0.cpp (the link holds it in
-     * line: 0x4b0a0d to 0x4b0a75 in the registration's release of its
-     * fields, no call left) */
-    ~Record002033c0();
+             int word8 = 0); /* derived name */
 
     int unknown0;          /* +0x0: the kind */
     int unknown4;          /* +0x4 */
@@ -72,9 +51,49 @@ struct Record002033c0 { /* derived name */
     const void *unknown20; /* +0x20 */
 };
 
-/* the append is compiled once, in its own unit (FUN_002033c0,
- * leaf_002033c0.cpp), and called by the registrations (six calls in
- * FUN_00a06650, none held in line) */
-extern template void Array05943280<Record002033c0>::push(const Record002033c0 &);
+/* the fields of one registration: the records' block, their count and
+ * capacity, the index of the owner that gives the first block, and the lock
+ * the registration holds while it appends. INFERRED that the list is a class
+ * of its own and not the shared array (tlg_game_array.h): the base's unit
+ * stage took this destructor at a price of 280 at all 1,039 places the 265
+ * registrations hold it, above the plain limit of 225 and under a declared
+ * inline function's 325, while the shared array's destructor over counted
+ * references, 290, is called (0x134f620, 671 calls). The block's release
+ * stands in line in it: as a call it swaps the two heaps' registers at
+ * 0x8241a2 and 0x345012. The bytes show the limit that was met, not the
+ * class's name */
+class RecordList002033c0 /* derived name */
+{
+  public:
+    RecordList002033c0();
+    ~RecordList002033c0();
+
+    /* appends a copy of the record, growing the block first when it is full
+     * (FUN_002033c0; a call at all 9,428 places) */
+    void push(const Record002033c0 &record); /* derived name */
+
+  private:
+    void grow(unsigned size); /* derived name */
+
+    Record002033c0 *data; /* +0x0 */
+    unsigned count;       /* +0x8 */
+    unsigned capacity;    /* +0xc */
+    unsigned allocator;   /* +0x10 */
+
+  public:
+    Lock059458a4 lock; /* +0x14 */
+};
+
+inline RecordList002033c0::RecordList002033c0()
+    : data(0), count(0), capacity(0), allocator(currentHeapIndex())
+{
+}
+
+inline RecordList002033c0::~RecordList002033c0()
+{
+    for (unsigned i = 0; i < count; ++i)
+        data[i].~Record002033c0();
+    releaseBlock(data);
+}
 
 #endif

@@ -27,7 +27,7 @@ void FUN_00a54860(Object00cb65f0 *object);
 Object016b9108 *FUN_00a54870(void *, const Name &name);
 void FUN_00a549c0(Object00cb65f0 *object);
 Type00503fb0 *FUN_00cbb0e0(Object05945a38 *registry, const Name &name, unsigned parent,
-                           unsigned size, Array05943280<Record002033c0> *fields, int flags,
+                           unsigned size, RecordList002033c0 *fields, int flags,
                            Object016b9108 *(*create)(void *, const Name &),
                            void (*destroy)(Object00cb65f0 *), void *unknown, int unknown2);
 
@@ -138,7 +138,7 @@ inline void registerSpellBasicParameter()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_5827eb8) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         field.set(0x4, 0x0, Name("NODE_MAX_ACC", false), noTypeName(), 0x24);
@@ -214,7 +214,7 @@ inline void registerSpellExtendParameter()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_5827ec0) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         field.set(0x4, 0x0, Name("CurseLv1Rate", false), noTypeName(), 0x24);
@@ -261,7 +261,7 @@ inline void registerSpellDebugParameter()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_5827ec8) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         Object016c7020 &drawFlagTable = drawFlagNames05827f28();
@@ -333,7 +333,7 @@ inline void registerSpellSystemParameter()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_5827eb0) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         field.set(0x1, 0x0, Name("spell_type", false), noTypeName(), 0x24);
@@ -416,7 +416,7 @@ inline void registerSpellSystemParameterTable()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_5827ed0) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         field.set(0xc, 0x0, Name("basic", false), spellBasicParameterName(), 0x28);
@@ -447,7 +447,7 @@ inline void registerSpellSystemTask()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_5827ed8) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         fields.lock.lock();
         fields.lock.unlock();
         D_5827ed8 = FUN_00cbb0e0(D_5945a38, spellSystemTaskName(), taskName().index, 0x48eb8,
@@ -456,12 +456,6 @@ inline void registerSpellSystemTask()
     D_16dc090 = saved;
 }
 
-// NONMATCHING: 3952/7360 in the whole module (D116, D117): the Name-assign reload, as in
-// leaf_0087afb0.cpp. From 0xa59431 the base compares the record's old name index in memory and reads
-// it again after the lock inc of the new one (cmp [rbp-0xac], ebx; then mov edi, [rbp-0xac]; test
-// rdi, rdi); this build loads it once before the compare (test edi, edi), and the new index takes
-// r14d where the base has ebx (0xa5941d); the rest of SystemParameter's fields follow (35385 bytes
-// against 35417).
 /* derived name: the registrations of "SpellBasicParameter" and "SpellExtendParameter" and "SpellDebugParameter" and "SpellSystemParameter" and "SpellSystemParameterTable" and "SpellSystemTask", in this order */
 void FUN_00a54ad0()
 {

@@ -14,7 +14,7 @@ class Object00cb65f0;
 Object016b9108 *FUN_008785d0(void *, const Name &name);
 void FUN_008787d0(Object00cb65f0 *object);
 Type00503fb0 *FUN_00cbb0e0(Object05945a38 *registry, const Name &name, unsigned parent,
-                           unsigned size, Array05943280<Record002033c0> *fields, int flags,
+                           unsigned size, RecordList002033c0 *fields, int flags,
                            Object016b9108 *(*create)(void *, const Name &),
                            void (*destroy)(Object00cb65f0 *), void *unknown, int unknown2);
 
@@ -45,12 +45,6 @@ inline const Name &curveName() /* derived name */
  * (the thread's heap switched and put back in line, as FUN_00d457d0): its
  * fields, each set on one record and appended to a locked local array under
  * the array's lock: "values" at +0x28 (kind 0x7, flags 0x10000); "tangents" at +0x40 (kind 0x7, flags 0x10000); "points" at +0x58 (kind 0xc, flags 0x10000); then the registry's entry (0x878ecf) */
-// NONMATCHING: module only: 421/474 in the wide mini: the family's post-RA residual (leaf_007b1760.cpp),
-// and the record's old name index read again after the reference raise for the release (`mov edi,
-// [rbp-0xac]; test rdi, rdi`) at the first two of the three set() calls (0x878a16, 0x878a72, 0x878b95, 0x878bea), where the third
-// (0x878d2b, 0x878d7b) and the build's three read it once before the compare. The unit's stage 1
-// keeps both loads at all three; the link stage drops the second: a position-dependent link-stage
-// effect over one source text, not a source form (round 1852F)
 void FUN_008787e0(Object016b9108 *(*create)(void *, const Name &),
                   void (*destroy)(Object00cb65f0 *), int flags)
 {
@@ -61,7 +55,7 @@ void FUN_008787e0(Object016b9108 *(*create)(void *, const Name &),
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_581e3e8) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         field.set(0x7, 0x10000, Name("values", false), noTypeName(), 0x28);

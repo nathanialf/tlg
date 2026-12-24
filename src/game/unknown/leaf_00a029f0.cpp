@@ -14,7 +14,7 @@ class Object00cb65f0;
 Object016b9108 *FUN_00a02870(void *, const Name &name);
 void FUN_00a029e0(Object00cb65f0 *object);
 Type00503fb0 *FUN_00cbb0e0(Object05945a38 *registry, const Name &name, unsigned parent,
-                           unsigned size, Array05943280<Record002033c0> *fields, int flags,
+                           unsigned size, RecordList002033c0 *fields, int flags,
                            Object016b9108 *(*create)(void *, const Name &),
                            void (*destroy)(Object00cb65f0 *), void *unknown, int unknown2);
 
@@ -56,10 +56,6 @@ inline Object016c7020 &flagsNames05826368() /* derived name */
  * the array's lock: "flags" at +0x34 (kind 1, the table, filled first when it is empty: 0xa02c4a);
  * "forceScale" at +0x38 (kind 4); "forceOffset" at +0x40 (kind 7); then the registry's entry
  * (0xa0321d) */
-// NONMATCHING: module only: 177/531 in the wide mini with leaf_00d0c810.cpp, 2466 bytes for the
-// base's 2498: the three-set reload of the three-field registrations (the record's old name
-// indices read again after the lock inc, `cmp [rbp-N], ebx` and `cmp [rbp-N], 0` at the first
-// two sets: leaf_00ced910.cpp) and the family's post-RA residual
 void FUN_00a029f0(Object016b9108 *(*create)(void *, const Name &),
                   void (*destroy)(Object00cb65f0 *), int flags)
 {
@@ -70,7 +66,7 @@ void FUN_00a029f0(Object016b9108 *(*create)(void *, const Name &),
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_5826358) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         Object016c7020 &flagNames = flagsNames05826368();

@@ -30,7 +30,7 @@ class Object016d5528 /* derived name */
     Object013f9340 *FUN_013f7910(); /* derived name */
 
     /* derived name: the frame found from one along the list (rdi the frame, rsi the
-     * list, rdx the one given: 0x105642c, 0x105878f). Not written */
+     * list, rdx the one given: 0x105642c, 0x105878f; func_01061fe0.cpp) */
     Frame016c1128 FUN_013f7a70(const Frame016c1128 &from) const;
 
     /* derived name: the last entry, none of an empty list (FUN_010532f0: 0x10563c8,

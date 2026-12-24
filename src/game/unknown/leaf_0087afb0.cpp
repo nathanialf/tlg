@@ -28,7 +28,7 @@ void FUN_00879870(Object00cb65f0 *object);
 Object016b9108 *FUN_00879880(void *, const Name &name);
 void FUN_008799d0(Object00cb65f0 *object);
 Type00503fb0 *FUN_00cbb0e0(Object05945a38 *registry, const Name &name, unsigned parent,
-                           unsigned size, Array05943280<Record002033c0> *fields, int flags,
+                           unsigned size, RecordList002033c0 *fields, int flags,
                            Object016b9108 *(*create)(void *, const Name &),
                            void (*destroy)(Object00cb65f0 *), void *unknown, int unknown2);
 
@@ -144,7 +144,7 @@ inline void registerOpeningCreditParam()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_581e410) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         field.set(0xa, 0x0, Name("startDemoStateName", false), noTypeName(), 0x24);
@@ -182,7 +182,7 @@ inline void registerUiPartsInfoParam()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_581e420) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         field.set(0xa, 0x0, Name("menuScene", false), noTypeName(), 0x24);
@@ -240,7 +240,7 @@ inline void registerMenuManagerSetting()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_581e428) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         field.set(0xc, 0x10000, Name("openingCreditList", false), openingCreditParamName(), 0x28);
@@ -278,7 +278,7 @@ inline void registerStaffrollParam()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_581e418) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         field.set(0xa, 0x10000, Name("textureList", false), noTypeName(), 0x28);
@@ -308,7 +308,7 @@ inline void registerMenuLayoutExt()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_581e430) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         field.set(0x7, 0x41, Name("mayaPosition", false), noTypeName(), 0x40);
@@ -344,7 +344,7 @@ inline void registerMenuManager()
     }
     D_16dc090 = D_5943280[2].get();
     if (!D_581e438) {
-        Array01343a80<Record002033c0> fields;
+        RecordList002033c0 fields;
         Record002033c0 field;
         fields.lock.lock();
         field.set(0xc, 0x0, Name("setting", false), menuManagerSettingName(), 0x238);
@@ -369,11 +369,6 @@ inline void registerMenuManager()
     D_16dc090 = saved;
 }
 
-// NONMATCHING: 4158/4193 in the whole module (D116, D117): the Name-assign reload. At four field
-// sets (0x87e175, 0x87e1c6, 0x87e2ed, 0x87e33e) the base compares the record's old name index in
-// memory and reads it again after the lock inc of the new one (cmp [rbp-0xac], ebx; then mov edi,
-// [rbp-0xac]; test rdi, rdi); this build loads it once before the compare (test edi, edi), 16
-// bytes short. The same class as FUN_00e5fd10 and FUN_008c25c0.
 /* derived name: the registrations of "OpeningCreditParam" and "UiPartsInfoParam" and "MenuManagerSetting" and "StaffrollParam" and "MenuLayoutExt" and "MenuManager", in this order */
 void FUN_0087afb0()
 {
