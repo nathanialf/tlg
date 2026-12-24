@@ -32,6 +32,12 @@ class Object016a7758 : public Object016b9108 /* derived name */
 
     virtual ~Object016a7758();
 
+    /* the system's fade cleared: the start's last store (0x1db879) */
+    void clearSystemValue() /* derived name */
+    {
+        SystemValue = 0.0f;
+    }
+
   private:
     float CameraValue; /* +0x24: registered */
     float SpellValue;  /* +0x28: registered */

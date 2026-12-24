@@ -15,7 +15,7 @@ class Object013a6a50; /* derived name */
 
 void FUN_01336680(Object013a6a50 *) /* derived name */
 {
-    List01336680 *list = D_57c9390->list90();
+    Object00217450 *list = D_57c9390->list90();
     for (u32 i = 0; i < list->objects.size(); ++i) {
         Object00214e10 *entry = list->objects.at(i);
         if (entry->unknown8 == 0)

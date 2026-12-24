@@ -14536,19 +14536,25 @@ class hknpConvexPolytopeShape : public hknpConvexShape
      * sizeOfClass bytes in the order FUN_001542f0 counts them: the vertices,
      * a plane per face, the faces (rounded up to 16) and the indices; no
      * connectivity (inlined in the triangle's in-place constructor, 0x78296
-     * to 0x782dd). derived name. */
+     * to 0x782dd, and in the builder 0x1522a0, whose count of faces is not a
+     * constant: the small indices' flag is tested, 0x152bd6). derived name. */
     hknpConvexPolytopeShape(int numVertices, int numFaces, int numIndices, float radius,
                             int sizeOfClass)
         : hknpConvexShape(numVertices, radius, sizeOfClass)
     {
-        flags = IS_CONVEX_SHAPE | IS_CONVEX_POLYTOPE_SHAPE | USE_SMALL_FACE_INDICES;
-        int offset = ((sizeOfClass + 15) & ~15) + numVertices * int(sizeof(Vec4));
+        flags = IS_CONVEX_SHAPE | IS_CONVEX_POLYTOPE_SHAPE;
+        connectivity = HK_NULL;
+        if (numFaces <= 255) {
+            flags |= USE_SMALL_FACE_INDICES;
+        }
+        /* Counted in 16 bits: the builder extends it once (0x152c55). */
+        u16 offset = u16(((sizeOfClass + 15) & ~15) + numVertices * int(sizeof(Vec4)));
         planes.offset = u16(offset - HK_OFFSET_OF(hknpConvexPolytopeShape, planes));
         planes.size = u16(numFaces);
-        offset += numFaces * int(sizeof(Vec4));
+        offset = u16(offset + numFaces * int(sizeof(Vec4)));
         faces.offset = u16(offset - HK_OFFSET_OF(hknpConvexPolytopeShape, faces));
         faces.size = u16(numFaces);
-        offset += (numFaces * int(sizeof(Face)) + 15) & ~15;
+        offset = u16((offset + numFaces * int(sizeof(Face)) + 15) & ~15);
         indices.offset = u16(offset - HK_OFFSET_OF(hknpConvexPolytopeShape, indices));
         indices.size = u16(numIndices);
     }
@@ -14606,6 +14612,10 @@ class hknpConvexPolytopeShape : public hknpConvexShape
      * block rounded up to 16 (0x1542f0). derived names. */
     static int FUN_001542f0(int numVertices, int numFaces, int numIndices,
                             int sizeOfBaseClass); /* derived name */
+
+    /* The connectivity made for a new polytope (0x153970; the builder asks
+     * for it by its setting at +0x31, 0x1538de, with 1). derived name. */
+    void FUN_00153970(int argument1);
 
     hkRelArray<Vec4> planes;
     hkRelArray<Face> faces;

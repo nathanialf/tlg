@@ -891,7 +891,7 @@ FUN_00041070 src/libs/unknown/func_00041070.cpp _GLOBAL__I_a
 FUN_00069250 src/libs/unknown/func_00069290.cpp _ZL33finishLoadedObjecthknpVehicleDataPvi
 FUN_0014a1f0 src/libs/unknown/func_0014a1f0.cpp
 FUN_0014a220 src/libs/unknown/func_0014a220.cpp
-FUN_001542f0 src/libs/unknown/func_001542f0.cpp
+FUN_001542f0 src/libs/havok/Physics/Physics/Collide/Shape/Convex/Polytope/hknpConvexPolytopeShape.cpp
 FUN_00047c80 src/libs/unknown/func_00047c80.cpp
 FUN_0006c2d0 src/libs/unknown/func_0006c2d0.cpp
 FUN_0017de40 src/libs/unknown/func_0017de40.cpp
@@ -13553,7 +13553,7 @@ FUN_009f4890 src/game/unknown/leaf_009f4890.cpp _Z12FUN_009f4890PvRK4Name
 FUN_009f5dd0 src/game/unknown/leaf_009f5dd0.cpp _Z12FUN_009f5dd0PvRK4Name
 FUN_009f6ce0 src/game/unknown/leaf_009f6ce0.cpp _Z12FUN_009f6ce0PvRK4Name
 FUN_00a02870 src/game/unknown/leaf_00a02870.cpp _Z12FUN_00a02870PvRK4Name
-FUN_00a108d0 src/game/unknown/leaf_00a108d0.cpp _Z12FUN_00a108d0v
+FUN_00a108d0 src/game/unknown/leaf_00a108d0.cpp _Z12FUN_00a108d0P12Pass00ce9460
 FUN_00a16960 src/game/unknown/leaf_00a16960.cpp _ZN14Object016ce15012FUN_00a16960Eii
 FUN_00a16ad0 src/game/unknown/leaf_00a16960.cpp _ZN14Object016ce15012FUN_00a16ad0EPK4NameS2_f
 FUN_00a167f0 src/game/unknown/leaf_00a16960.cpp _ZN14Object016ce15012FUN_00a167f0Ei

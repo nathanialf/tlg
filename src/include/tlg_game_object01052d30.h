@@ -128,15 +128,29 @@ class Object01052d30 /* derived name */
      * calls of FUN_0105f430 and FUN_0021d210 (0x1056004, 0x1056157) being state 0's) */
     inline int takeHold(const FadeState016c1040 *state, Object013f7070 &member,
                         Reach010532f0 &reach, int index);
+    /* derived name: the member in state 0, and whether a place was found (func_01061fe0.cpp: in line
+     * in FUN_010532f0, one site; that it is a function's is inferred from the frame: the hit's place,
+     * 0x560, is taken again by aim() behind it, 0x105808d, and the zero argument's, 0x3e0, by
+     * takeHold()'s frame, 0x10561c2, so both end ahead of the member's change of state) */
+    inline bool findHold(const FadeState016c1040 *state, Object013f7070 &member,
+                         Reach010532f0 &reach, int index);
+    /* derived name: the member in state 2, and what becomes of it: 0 let go, 1 begun again, 2 kept
+     * (func_01061fe0.cpp: in line in FUN_010532f0, one site; the answer is a value there, made at
+     * 0x1055aaf and 0x1055af3 and asked for at 0x1055b11 and 0x1055b30, as takeHold()'s is; that
+     * it is a function's is inferred) */
+    inline int keepHold(const FadeState016c1040 *state, Object013f7070 &member,
+                        Reach010532f0 &reach, int index);
     /* derived name: the target of a member's hand, made the first time it is asked for
      * (func_01061fe0.cpp: in line in FUN_010532f0, one site, 0x1057df3 to 0x1058bb2; that it is a
      * function's is shown by the reference handed back: raised at 0x1058b27 and dropped at once) */
     inline Ref00503fb0<HomingHandTarget> touchTarget(int kind);
-    /* 0, 1 or another answer for a position (0x1056624) */
-    int FUN_0105c000(const Float4A &position, int unknown2, int index, int unknown4);
-    /* the rotation for a frame of the target's at a position, by an up (0x10558a7) */
-    Float4A FUN_0105db20(const Frame016c1128 &frame, const Float4A &position,
-                         const Vector013685a0 &up, int index);
+    /* 0, 1 or another answer for a position (0x1056624), handed over as one whole vector at
+     * every site (0x10565ef, 0x1057da9, 0x10615b9), as FUN_0105db20's is (0x1055867) */
+    int FUN_0105c000(const Vector4 &position, int unknown2, int index, int unknown4);
+    /* the rotation for a frame of the target's at a position, by an up (0x10558a7); both callers
+     * store it whole as a frame's rotation (0x10558bd, 0x10615b4) */
+    Quaternion FUN_0105db20(const Frame016c1128 &frame, const Vector4 &position,
+                            const Vector013685a0 &up, int index);
 
   private:
     FadeModel01052d30 *model; /* +0x0 */

@@ -11,7 +11,9 @@
  * float at +0x268 the cameras' blur scale goes to (AnimationCamera's +0x198,
  * 0xafcf47; the manager's "sysBlurScale", 0x61214f) */
 struct Record05938c40_2b0 { /* derived name */
-    u8 unknown0[0x268];
+    u8 unknown0[0x24c];
+    int unknown24c; /* +0x24c: 0 at the start's end (0x1db86b); its type is inferred */
+    u8 unknown250[0x18];
     float unknown268; /* +0x268 */
 };
 

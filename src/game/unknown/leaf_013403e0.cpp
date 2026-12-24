@@ -31,7 +31,7 @@ class Object013a6a50; /* derived name */
 // class) the component's search is the base's (`lock dec [rbx+0x30]`) and everything before 0x1340827 equal
 void FUN_013403e0(Object013a6a50 *) /* derived name */
 {
-    Tracking00830610 *tracking = D_57c9390->tracking();
+    Object016aec40 *tracking = D_57c9390->tracking();
     if (!tracking->record->held10.get()) {
         if (Object016b85e0 *condor =
                 findNamedOf<Object016b85e0>(Name("Condor", false), D_59453d8)) {
@@ -56,7 +56,7 @@ void FUN_013403e0(Object013a6a50 *) /* derived name */
                 continue;
             unused.pushOwned(tracking->components.at(i));
         }
-        FUN_00c20c00(&D_57c9390->currentView()->holder31e30, tracking->record);
+        FUN_00c20c00(&D_57c9390->currentView()->holder31e30, tracking->record.get());
     }
     tracking->lock.unlock();
     for (AtomicRef0045c470<Object016b9108> component : unused)

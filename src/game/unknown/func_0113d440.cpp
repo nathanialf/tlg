@@ -317,6 +317,14 @@ static inline Float4 lerp013d43c0(const Float4 &from, const Float4 &to, float we
     return Float4(step.x + from.x, step.y + from.y, step.z + from.z, from.w);
 }
 
+/* derived name: lanes() (tlg_game_rotation.h) for the aligned four floats: handed back by value, so the member made
+ * from it is where the lanes are written, and each half of the constant is read ahead of its own two stores (the nine
+ * vectors at +0x350 to +0x3ef of Object016c1640: 0x110ced8 to 0x110d077) */
+static inline Float4A alignedLanes(const Vector4 &src)
+{
+    return Float4A(reinterpret_cast<const Float4Data &>(src));
+}
+
 /* derived names: a rotation's x and y axis as three floats: each of the four calls hands the same slot anew and x, y and
  * z alone are read from it, as floats (0x112e0cf to 0x112e202), where axisX() and axisY() copy the four in two words
  * (0x112e2c8 to 0x112e348) */
@@ -408,7 +416,7 @@ inline Frame016c1128 outOfParentSpace(Frame016c1128 frame,
  * anew; the pivot set asked for is taken (the one at +0x2e8 once, else the one at +0x2e0, else the first), and the set
  * at +0x2d8, a copy of it when there is none, moves towards it by pivotSetInterp. */
 // In this file for the vector constants it reads (0x5ad3520 to 0x5ad3580: 0x112c6ed, 0x112c754, 0x112c7ab, 0x112c830).
-// NONMATCHING: written whole (0x112bcd0 to 0x11331b2) and not equal: 29,410 bytes for 29,922, round 2420F. Open in
+// NONMATCHING: written whole (0x112bcd0 to 0x11331b2) and not equal: 29,459 bytes for 29,922, round 2422F. Open in
 // them: the order of the interpolation's loads (0x112bfed); the way of a released object, which joins the flag's
 // one test in the base (0x112cc2b to 0x112ccb3) and has a test of its own here; ctrlFlags 0x20 and 0x100, two tests
 // about `forced` in the base (0x112d9b4 to 0x112d9c8) and one here; the head's ratio, loaded on the way out for no time
@@ -1148,7 +1156,9 @@ void Command016c1640::FUN_0112bcd0(float step)
                 const AxisValue01353470 heldAxis = axisX(held.unknown10.xyzw);
                 const AxisValue01353470 followedAxis = axisX(followed[i].unknown10.xyzw);
                 FUN_013d0100(bend, &heldAxis, followedAxis.unaligned());
-                neckEnd.data() = followed[i].unknown0;
+                /* the words read back above, held over the calls: the list is not read again (0x1132178 to
+                 * 0x1132190) */
+                neckEnd = above6.unknown0;
             }
         }
 
@@ -1223,11 +1233,17 @@ void Command016c1640::FUN_0112bcd0(float step)
         const Float4A end(followed[6].unknown0);
         unknown10->FUN_01431450(8, blended);
 
-        /* how far pose 6 goes over to pose 8: nothing in two of the instance's states (0x1132d0e to 0x1132d69) */
+        /* how far pose 6 goes over to pose 8: nothing in two of the instance's states (0x1132d0e to 0x1132d69). The
+         * strength (derived name) is read ahead of the state (0x1132d15, 0x1132d1d), as the neck's is (0x112cba6). The share is made ahead of the two
+         * states' test and taken back in them: INFERRED from the tests' order, 21 first (0x1132d53, 0x1132d58) */
         float share = 0.0f; /* derived name */
+        const float followStrength = unknown18->unknownc8 * unknown18->unknownc8;
         const Object0112cbb2 *const state = self->unknown460;
-        if (!state->unknown2c && state->unknown4 != 21 && state->unknown4 != 18)
-            share = unknown18->unknownc8 * unknown18->unknownc8 * state->unknown2068;
+        if (!state->unknown2c) {
+            share = followStrength * state->unknown2068;
+            if (state->unknown4 == 21 || state->unknown4 == 18)
+                share = 0.0f;
+        }
 
         /* less of it where the owner's grid is met by the old end, the new one, or half their way beyond either
          * (0x1132d71 to 0x1132f30) */
@@ -1320,9 +1336,12 @@ void FUN_0113f6f0(Float4A *out, const Float4Data *in, int side, float cone,
 static inline void setTurn(Vector4 &turn, const Vector4 &axis, float degrees) /* derived name */
 {
     const Vector4 &half = VECTOR_HALF;
-    const float ax = (degrees * lane(half.v, 0) - 90.0f) * 0.017453292f;
-    const float ay = (degrees * lane(half.v, 1) - 90.0f) * 0.017453292f;
-    const float az = (degrees * lane(half.v, 2) - 90.0f) * 0.017453292f;
+    const float backX = degrees * lane(half.v, 0) - 90.0f;
+    const float backY = degrees * lane(half.v, 1) - 90.0f;
+    const float backZ = degrees * lane(half.v, 2) - 90.0f;
+    const float ax = backX * 0.017453292f;
+    const float ay = backY * 0.017453292f;
+    const float az = backZ * 0.017453292f;
     const float aw = degrees * 0.017453292f * lane(half.v, 3);
     const float x = lane(axis.v, 0);
     const float y = lane(axis.v, 1);
@@ -1331,10 +1350,7 @@ static inline void setTurn(Vector4 &turn, const Vector4 &axis, float degrees) /*
     const float cy = cosf(ay);
     const float cz = cosf(az);
     const float cw = cosf(aw);
-    lane(turn.v, 0) = x * cx;
-    lane(turn.v, 1) = y * cy;
-    lane(turn.v, 2) = z * cz;
-    lane(turn.v, 3) = cw;
+    turn.floats().set(x * cx, y * cy, z * cz, cw);
 }
 
 /* the seven directions of a fan: the unit's VECTOR_Z in the middle, then
@@ -1346,7 +1362,9 @@ inline void Fan016c1640::setDirections(Vector4 &turn)
     sines[3] = 0.0f;
     cosines[3] = 1.0f;
     for (int j = 1; j <= 3; ++j) {
-        const float radians = 20.0f * j * 0.017453292f;
+        /* thirds of the half angle in radians: 0x3eb2b8c3 and 0x3f32b8c3 (0x110dc9c, 0x110ddde), one unit in the last
+         * place above 20 and 40 degrees turned to radians */
+        const float radians = 60.0f * 0.017453292f * j / 3.0f;
         const float sine = sinf(radians);
         const float cosine = cosf(radians);
         Float4A left(-sine, 0.0f, cosine, 1.0f);
@@ -1362,20 +1380,24 @@ inline void Fan016c1640::setDirections(Vector4 &turn)
     }
 }
 
-/* the fields from +0x650 (inlined in FUN_0110cc00): each fan turned 45
- * degrees past the one before about the unit's VECTOR_Z */
-inline Sight016c1640::Sight016c1640()
-    : unknown0(0), unknown10(_mm_setzero_ps()), unknown20(VECTOR_X), unknown30(VECTOR_X),
-      unknown40(0), unknown50(_mm_setzero_ps()), unknown60(0), unknown64(1), unknown68(1),
-      unknown6c(1), unknown70(_mm_setzero_ps()), unknown90(_mm_setzero_ps()), unknowna0(0),
-      unknownb0(0), unknownb8(0), unknownc0(), unknowne0(VECTOR_W.v), unknownf0(0), unknownf4(0),
-      unknownf8(0), unknownfc(1.0f, 1.0f, 10.0f, 2.4f), unknown110(), unknown188(1),
-      unknown18c(1.0f), unknown190(6.0f, 40.0f, 30.0f, 10.0f), unknown1a0(6.0f, 6.0f, 12.0f, 20.0f),
-      unknown1b0(10.0f), unknown1b4(0.5f), unknown1b8(0), unknown1bc(0), unknown1c0(0),
-      unknown1c4(1.0f), unknown1c8(1.0f), unknown1d0(_mm_setzero_ps()), unknown1f0(), unknown210(0),
-      unknown214(0), unknown220(0), unknown730(_mm_setzero_ps()), unknown740(VECTOR_W.v),
-      unknown750(VECTOR_W.v), unknown760(0), unknown770(), unknown7b0(60.0f), unknown7b4(18.0f)
+/* the first part of the member at +0x650 (inlined in FUN_0110cc00) */
+inline Look016c1640::Look016c1640()
+    : source0(0), unknown10(_mm_setzero_ps()), unknown20(lanes(VECTOR_X)),
+      unknown30(lanes(VECTOR_X)), unknown40(0.0f), unknown50(_mm_setzero_ps()), unknown60(0),
+      unknown64(1), unknown68(1), unknown6c(1), unknown70(_mm_setzero_ps()),
+      unknown90(_mm_setzero_ps()), unknowna0(0), sourceb0(0), unknownb8(0), unknownc0(),
+      unknowne0(VECTOR_W.v), unknownf0(0), unknownf4(0), unknownf8(0),
+      unknownfc(1.0f, 1.0f, 10.0f, 2.4f), unknown110()
 {
+}
+
+/* the fields behind the two parts (inlined in FUN_0110cc00): each fan turned
+ * 45 degrees past the one before about the unit's VECTOR_Z */
+inline Sight016c1640::Sight016c1640()
+    : source220(0), unknown730(_mm_setzero_ps()), unknown740(VECTOR_W.v), unknown750(VECTOR_W.v),
+      unknown770(), unknown7b0(60.0f), unknown7b4(18.0f)
+{
+    unknown760 = 0;
     float degrees = 0.0f;
     for (int i = 0; i < 5; ++i) {
         Fan016c1640 &fan = fans[i];
@@ -1390,6 +1412,15 @@ inline Sight016c1640::Sight016c1640()
 
 /* derived name: an element's members set again (tlg_game_object0140dc00.h),
  * each axis copied lane by lane from this file's VECTOR_X and VECTOR_W */
+inline void Axes016d5cb0::reset()
+{
+    unknown0 = VECTOR_W;
+    unknown10 = VECTOR_W;
+    unknown20 = VECTOR_X;
+    unknown30 = VECTOR_X;
+    unknown40 = 0;
+}
+
 inline void Element016d5cb0::reset()
 {
     unknown140 = VECTOR_X;
@@ -1432,11 +1463,7 @@ Frame01435930::Frame01435930(const Element016d5cb0 &element, int turned)
  * the value at +0x220 cleared, then each of the 7 elements reset */
 void Object016d5cb0::FUN_0141ea00()
 {
-    unknown1e0 = VECTOR_W;
-    unknown1f0 = VECTOR_W;
-    unknown200 = VECTOR_X;
-    unknown210 = VECTOR_X;
-    unknown220 = 0;
+    axes1e0.reset();
     for (unsigned i = 0; i < 7; ++i)
         elements[i].reset();
 }
@@ -1461,23 +1488,13 @@ void Object016d5cb0::FUN_01431a70(int frame, int from, int to, float start, floa
  * member order, then the flags, the Name from a string and the pointers
  * after it (Object016c1520's constructor, func_010ef520.cpp, with this
  * class's members) */
-// NONMATCHING: every member from +0x194 to the end written in the base's
-// order (round 999C): 9941 bytes for 9490 in a mini (with
-// leaf_00c1b7f0.cpp and leaf_0139e0d0.cpp), every call the base's but two.
-// Residual: (a) FrameSet0113d440's constructor (FUN_0141d410) inlined at
-// +0x1a00 and +0x1a60, two calls in the base (FUN_010d9730's class):
-// the size over; (b) store
-// widths: the float pairs at +0x2a8, +0x304, +0xe00 and +0x10c8 and the
-// ints at +0x860 one 64-bit store here, two in the base, and the factors from
-// +0x7dc one 32-byte store here, four in the base; (c) the Float4A members at
-// +0x1120, +0x1130, +0x14f0 and +0x1500 built lane by lane here (their copy
-// constructor), one vector copy of VECTOR_W in the base; (d) the turn's
-// three products scheduled z, y, x in the base, x, y, z here; then the
-// registers.
-// Round 1902C (Float4A's subscript constructor): single-unit 9541 bytes (9493 before it);
-// in a mini with leaf_00c1b7f0, leaf_0139e0d0 and leaf_00cb65f0 201/1645, 10101 bytes, first
-// difference at +0x350: VECTOR_W's copy read as four dwords here, as two qwords (`shr rax, 0x20`)
-// in the base (0x110ced8): the lane-copy class of (c).
+// NONMATCHING: every member from +0x194 to the end written in the base's order; every call is the
+// base's, in its order. In a mini of 313 units (round 2430B) one place differs, 0x110d8ea to
+// 0x110d8fa: the constants from +0x7e0 are two 16-byte stores in the base, three dwords, one 16-byte
+// store and a dword here. 29 scalar stores of Sight016c1640's constructor stand ahead of them where
+// the vectoriser runs (its blocks are of 16); the base's form asks for 28. The pointer at +0x650 is
+// not the one too many: it is the member's own first field (FUN_0141f490, 0x141f4c6), and one store
+// more in this constructor would move the group at +0xe44.
 Object016c1640::Object016c1640(const Name &name)
     : Object00c1b7f0(name), unknown194(), unknown1c0(),
       tuning1e0{1.65f, -0.375f, 0.0f,  0.0f,  0.225f, 0.45f, 0.0f,  0.0f,   0.15f, 0.3f,
@@ -1487,9 +1504,11 @@ Object016c1640::Object016c1640(const Name &name)
       unknown280(0), unknown290(0.0f, 1.0f, 0.0f, 0.0f), unknown2a0(60.0f), unknown2a4(3),
       unknown2a8(0.6f), unknown2ac(1.0f), unknown2b0(1.0f), unknown2b4(), dispFlag(0), status(0),
       lastStatus(0), unknown304(7.0f), unknown308(-14.5f), unknown30c(1.0f), unknown310(),
-      unknown324(), unknown330(0), unknown338(1.0f), parentRatio33c(), unknown350(VECTOR_W),
-      unknown360(VECTOR_W), unknown370(0),
-      points380{VECTOR_W, VECTOR_W, VECTOR_W, VECTOR_W, VECTOR_W, VECTOR_W, VECTOR_W},
+      unknown324(), unknown330(0), unknown338(1.0f), parentRatio33c(),
+      unknown350(alignedLanes(VECTOR_W)), unknown360(alignedLanes(VECTOR_W)), unknown370(0),
+      points380{alignedLanes(VECTOR_W), alignedLanes(VECTOR_W), alignedLanes(VECTOR_W),
+                alignedLanes(VECTOR_W), alignedLanes(VECTOR_W), alignedLanes(VECTOR_W),
+                alignedLanes(VECTOR_W)},
       unknown3f0(0.0f, 10.0f, 1.0f, 1.0f), unknown400(0), unknown404(0.5f), unknown408(1),
       unknown40c(0.2f), unknown410(2.5f), unknownf20(_mm_setzero_ps()), unknownf30(VECTOR_W.v)
 {

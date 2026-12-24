@@ -36,7 +36,9 @@
  * module is the one at +0x88 when it is set, else the one at +0x8c
  * (0xcff5d1). */
 struct State003e4440 : public Object016b9108 { /* derived name */
-    u8 unknown24[0x1c];
+    u8 unknown24[0x8];
+    int unknown2c; /* +0x2c: 1 once the start has made its objects (0x1db026); derived name */
+    u8 unknown30[0x10];
     int width;  /* +0x40: the main viewport's (0xc35994); derived name */
     int height; /* +0x44; derived name */
     u8 unknown48[0x24];

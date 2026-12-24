@@ -7,6 +7,7 @@
 
 #include <stddef.h>
 
+#include "tlg_game_array01343a80.h"
 #include "tlg_game_collection00214e10.h"
 #include "tlg_game_object00c20c00.h"
 #include "tlg_game_object00d25a10.h"
@@ -17,10 +18,20 @@
  * (Object016a7650: its destructor releases it with the other references):
  * every Object00214e10, put in by its constructor (0x214c5c) and taken out
  * by its destructor (0x2151ff) under the lock at +0xc, and handed to the
- * view by FUN_01336680 */
-struct List01336680 : Counted00c14bc0 {      /* derived name */
+ * view by FUN_01336680. It is the class whose vtable is at 0x16a77f0
+ * (config/vtables.derived.base.txt): the game's start makes its 0x28 bytes in
+ * line, the array with its heap's index at +0x20 and a lock of its own at
+ * +0x24 (0x1d7c74 to 0x1d7cd3). The destructor is the class's key function
+ * (leaf_00217450.cpp) */
+class Object00217450 : public Counted00c14bc0 /* derived name */
+{
+  public:
+    Object00217450() {}
+
+    virtual ~Object00217450();
+
     Lock059458a4 lock;                       /* +0xc */
-    Array05943280<Object00214e10 *> objects; /* +0x10 */
+    Array01343a80<Object00214e10 *> objects; /* +0x10 */
 };
 
 /* derived names: the objects at +0x88 of the owner below
@@ -77,8 +88,8 @@ struct Owner01336680 : Object016b9108 { /* derived name: made by the types' regi
     unsigned delay13c;
 };
 
-static_assert(offsetof(List01336680, objects) == 0x10 && offsetof(Owner01336680, view) == 0x28 &&
+static_assert(offsetof(Object00217450, objects) == 0x10 && offsetof(Owner01336680, view) == 0x28 &&
                   offsetof(Owner01336680, flags) == 0x134,
-              "List01336680::objects, Owner01336680::flags");
+              "Object00217450::objects, Owner01336680::flags");
 
 #endif

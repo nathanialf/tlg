@@ -5,8 +5,9 @@
  * "PostPhysicsPushExt" (tlg_game_object00b45590.h), every one (the count
  * read once) is asked its slot 11 and, where that returns nonzero, given
  * its slot 12 (`call [rax+0x58]`, `call [rax+0x60]`, the element read again
- * for the second). */
-void FUN_00a108d0() /* derived name */
+ * for the second). The game's start sets it as the queue's callback
+ * (0x1d6d79), which is handed an event; it reads none of it. */
+void FUN_00a108d0(Pass00ce9460 *) /* derived name */
 {
     Object00b45590 *list = D_57c9390->physics()->held38.get();
     list->pushers.lock.lock();

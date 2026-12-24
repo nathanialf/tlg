@@ -2002,6 +2002,13 @@ struct hkStridedVertices /* derived name */
 class hknpConvexShape *FUN_00044710(const hkStridedVertices &vertices, float convexRadius,
                                     const ConvexBuildConfig000451e0 &config); /* derived name */
 
+/* The convex polytope of the vertices under a convex radius (0x1522a0; the
+ * builder above calls it at 0x44c07): null for no vertices, for a negative
+ * radius and for a hull under two dimensions. derived name. */
+class hknpConvexPolytopeShape *
+FUN_001522a0(const hkStridedVertices &vertices, float convexRadius,
+             const ConvexBuildConfig000451e0 &config); /* derived name */
+
 /* A reference-counted convex hull (derived names; the class takes its name
  * from the file hkgpConvexHull.cpp, whose assert FUN_000b8d50 cites, in the
  * later generation's stretch, D22): built and destroyed out of line (the
@@ -2154,6 +2161,17 @@ class hkgpConvexHull /* derived name */ : public hkReferencedObject
         hkBool flagE;
     };
 
+    /* The settings of a move of the hull's planes (0xb3470: 1, 0.00001 and
+     * 0; hknpConvexPolytopeShape's builder sets 2 at 0x15280f to shrink and
+     * its own setting's third float at 0x15281f). derived names. */
+    struct ExpandConfig {
+        ExpandConfig();
+
+        int unknown0;
+        float unknown4;
+        float unknown8;
+    };
+
     hkgpConvexHull();
     virtual ~hkgpConvexHull();
 
@@ -2175,6 +2193,33 @@ class hkgpConvexHull /* derived name */ : public hkReferencedObject
     hkgpConvexHullTriangle *FUN_000b6d10() const; /* derived name */
     hkgpConvexHullVertex *FUN_000b6d20(const hkgpConvexHullTriangle *triangle,
                                        int index) const; /* derived name */
+
+    /* The members hknpConvexPolytopeShape's builder calls (0x1522a0), their
+     * types as its call sites set and read them. derived names: the triangle
+     * after one in the pool's list (0xb6d00), a vertex's position (0xbc840),
+     * the hull simplified within an error and a vertex count (0xb4e50), its
+     * second step for a solid (0xb6d50), whether it has mass properties
+     * (0xbc7d0), a new hull like this one (0xb3700), the hull moved out by a
+     * distance, the distance reached (0xb9f20), the frame and the inertia
+     * about the principal axes (0xbcc20) and the volume (0xbca50). */
+    hkgpConvexHullTriangle *FUN_000b6d00(const hkgpConvexHullTriangle *triangle) const;
+    Vec4 FUN_000bc840(const hkgpConvexHullVertex *vertex) const;
+    void FUN_000b4e50(float error, int maxVertices);
+    void FUN_000b6d50(float error);
+    bool FUN_000bc7d0() const;
+    hkgpConvexHull *FUN_000b3700() const;
+    float FUN_000b9f20(float distance, const ExpandConfig &config);
+    void FUN_000bcc20(hkTransform &majorFrameOut, Vec4 &inertiaOut) const;
+    float FUN_000bca50() const;
+
+    /* The hull out into arrays (0x152925 to 0x152955): the positions
+     * (0xb9dd0), the number of vertices of each face and all their indices
+     * (0xbce90, which hands them to the data 0xb02b0) and the planes
+     * (0xbcdc0). derived names. */
+    void FUN_000b9dd0(int source, hkArray<Vec4> &positionsOut) const;
+    int FUN_000bce90(int source, hkArray<int> &verticesPerFaceOut, hkArray<int> &indicesOut,
+                     bool startAtLargestCorner) const;
+    void FUN_000bcdc0(hkArray<Vec4> &planesOut) const;
 
     hkgpConvexHullData *data; /* derived name */
     void *unknown18;

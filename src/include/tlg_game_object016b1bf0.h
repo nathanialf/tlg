@@ -16,6 +16,7 @@
 #include "tlg_game_object016b6260.h"
 #include "tlg_game_object016b9108.h"
 #include "tlg_game_object016bdb18.h"
+#include "tlg_game_task00ce9460.h"
 
 /* derived names: the class whose vtable is at 0x16b1bf0
  * (config/vtables.derived.base.txt, stored by its constructor FUN_001bd010
@@ -36,8 +37,24 @@ class Object016b1bf0 : public Counted00c14bc0 /* derived name */
     Ref00503fb0<Object016b6260> held40; /* +0x40: made at 0x1d694e (FUN_00b48d30) */
     Ref00503fb0<Object00b46c90> held48; /* +0x48 */
     Ref00503fb0<Object00b49750> held50; /* +0x50 */
-    Ref00503fb0<Object016bdb18> held58; /* +0x58: the messages to the physics (0xa09307) */
+    /* +0x58: the messages to the physics (0xa09307); the member itself is handed to FUN_00c633b0
+     * (0x1d6d3e), whose parameter is the exchanged reference */
+    AtomicRef0045c470<Object016bdb18> held58;
     Ref00503fb0<Object016b9108> held60; /* +0x60 */
 };
+
+/* derived name: the physics' queue linked under the eleven names its
+ * messages are handled by (func_00a104a0.cpp). The base holds it in line in
+ * the game's start alone (0x1d6d16 to 0x1d6d8f): that it is a function is
+ * read from the table, which is that file's own, and from the empty name's
+ * place in the frame, [rbp - 0x1040], which the start's other functions
+ * share */
+void linkPhysicsMessages(Object016b1bf0 *physics);
+
+/* derived name: the queue's callback at +0x20 (leaf_00a108d0.cpp) */
+void FUN_00a108d0(Pass00ce9460 *event);
+
+/* derived name: the queue's function at +0x28 (0x1d6d7d); not written */
+void FUN_00a10a30(Pass00ce9460 *event);
 
 #endif

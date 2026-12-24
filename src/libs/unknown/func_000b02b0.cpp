@@ -76,11 +76,11 @@ struct TrianglePlaneLess /* derived name */
     }
 };
 
-// NONMATCHING: 2,464 of 2,831 B, 567 instructions for 664, 406 by shape (round 2200X, run 5). Open: the storage of
-// indicesOut and numFaces (r8 and esi over the calls in the base); the empty array's constants, set ahead of the test at
-// 0xb0530, on an edge of their own in ours, and with them the place of the plain-index arm (0xb08d1); the move to the
-// front, vectorised in the base (0xb0c18 to 0xb0cb4), a plain loop in ours, also as a function of two pointers: the
-// vectoriser is not in the pipeline of -O2 (LLVM 3.3, PassManagerBuilder.cpp:195).
+// NONMATCHING: 2,464 of 2,831 B, 567 instructions for 664, 407 by shape (round 2202X, run 5) under the library line's
+// LLVM 3.3. The function lies in [0xaeb20, 0xc4990), which D22 and D99 give to LLVM 3.4: the same text under the prebuilt
+// 3.4 at -O2 is 2,862 B, 591 by shape, with the vectorised move of 0xb0c80 (3.3 refuses a loop that reads and writes one
+// object, LoopVectorize.cpp:2854 to 2860, and runs the pass above -O2 only). Open under 3.4: the storage of numFaces (esi
+// in the base), the scan of the links at 0xb0660, the order of the corners' loads (0xb0a80 to 0xb0abf).
 int hkgpConvexHullData::FUN_000b02b0(hkArray<int> &verticesPerFaceOut, hkArray<int> &indicesOut,
                                      bool useSourceIndices, bool startAtLargestCorner)
 {
@@ -164,8 +164,8 @@ int hkgpConvexHullData::FUN_000b02b0(hkArray<int> &verticesPerFaceOut, hkArray<i
     }
 
     if (numFaces && startAtLargestCorner) {
-        int *indices = indicesOut.data;
         hkArray<const hkgpConvexHullVertex *> hullVertices;
+        int *indices = indicesOut.data;
         hullVertices.reserve(numVertices);
         for (const hkgpConvexHullVertex *v = firstVertex; v; v = v->next) {
             hullVertices.pushBack(v);

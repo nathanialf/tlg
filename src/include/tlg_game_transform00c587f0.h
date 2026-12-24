@@ -51,9 +51,9 @@ inline Float4A projected(const Matrix01343890 &matrix, float x, float y, float z
  * determinant goes down the first column over the first row's cofactors, each made once (the pair
  * at 0xe6c31c, read again at 0xe6c434 and 0xe6c451). Local to its unit: the argument's zeros are
  * folded and the first three rows stored lane by lane (0xe6c439 to 0xe6c52e), so it was in line
- * before the unit's vectoriser. One sign is
- * made, on the scale (0xe6c4b9), for the odd cells; the identity's rows are the constants
- * leaf_00c55320.cpp copies (0xe6c596 to 0xe6c5c6). INFERRED: the size as a choice of two (one `vandps` either way);
+ * before the unit's vectoriser. The minors of the first two columns are
+ * made behind the test: the base keeps the sign of up.x over 0xe6c3cf and 0xe6c3f4, which this build
+ * folds away when they stand ahead of it. INFERRED: the size as a choice of two (one `vandps` either way);
  * a sum under fabsf() gives the vectoriser no pair, and the base has one. */
 static inline Matrix01343890 inverse(const Matrix01343890 &matrix)
 {
@@ -65,12 +65,6 @@ static inline Matrix01343890 inverse(const Matrix01343890 &matrix)
     const float zw12 = m[1][2] * m[2][3] - m[1][3] * m[2][2];
     const float zw13 = m[1][2] * m[3][3] - m[1][3] * m[3][2];
     const float zw23 = m[2][2] * m[3][3] - m[2][3] * m[3][2];
-    const float xy01 = m[0][0] * m[1][1] - m[0][1] * m[1][0];
-    const float xy02 = m[0][0] * m[2][1] - m[0][1] * m[2][0];
-    const float xy03 = m[0][0] * m[3][1] - m[0][1] * m[3][0];
-    const float xy12 = m[1][0] * m[2][1] - m[1][1] * m[2][0];
-    const float xy13 = m[1][0] * m[3][1] - m[1][1] * m[3][0];
-    const float xy23 = m[2][0] * m[3][1] - m[2][1] * m[3][0];
     const float cofactor0 = m[1][1] * zw23 - m[2][1] * zw13 + m[3][1] * zw12;
     const float cofactor1 = m[2][1] * zw03 - m[0][1] * zw23 - m[3][1] * zw02;
     const float cofactor2 = m[0][1] * zw13 - m[1][1] * zw03 + m[3][1] * zw01;
@@ -78,6 +72,12 @@ static inline Matrix01343890 inverse(const Matrix01343890 &matrix)
     const float determinant =
         m[0][0] * cofactor0 + m[1][0] * cofactor1 + m[2][0] * cofactor2 + m[3][0] * cofactor3;
     if ((determinant > 0.0f ? determinant : -determinant) > 1e-5f) {
+        const float xy01 = m[0][0] * m[1][1] - m[0][1] * m[1][0];
+        const float xy02 = m[0][0] * m[2][1] - m[0][1] * m[2][0];
+        const float xy03 = m[0][0] * m[3][1] - m[0][1] * m[3][0];
+        const float xy12 = m[1][0] * m[2][1] - m[1][1] * m[2][0];
+        const float xy13 = m[1][0] * m[3][1] - m[1][1] * m[3][0];
+        const float xy23 = m[2][0] * m[3][1] - m[2][1] * m[3][0];
         const float scale = 1.0f / determinant;
         const float negatedScale = -scale;
         result.rows[0][0] = cofactor0 * scale;

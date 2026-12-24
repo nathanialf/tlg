@@ -4,6 +4,7 @@
 #ifndef TLG_GAME_OBJECT016A7650_H
 #define TLG_GAME_OBJECT016A7650_H
 
+#include "tlg_game_object016a7758.h"
 #include "tlg_types.h"
 #include "tlg_game_clamp.h"
 #include "tlg_game_member057c9390_78.h"
@@ -14,9 +15,13 @@
 #include "tlg_game_object016b1bf0.h"
 #include "tlg_game_object016a78c8.h"
 #include "tlg_game_object016abe10.h"
+#include "tlg_game_object016ac780.h"
+#include "tlg_game_object016adf38.h"
 #include "tlg_game_object016ae5d0.h"
 #include "tlg_game_object016ae890.h"
 #include "tlg_game_object016aeb28.h"
+#include "tlg_game_object016b0f48.h"
+#include "tlg_game_object016c7040.h"
 #include "tlg_game_smallanimalnavipointmanager.h"
 #include "tlg_game_tracking00830610.h"
 #include "tlg_game_view01336680.h"
@@ -108,7 +113,7 @@ class Object016a7650 /* derived name */
     }
 
     /* the list at +0x90 (FUN_01336680 walks its entries) */
-    List01336680 *list90() const /* derived name */
+    Object00217450 *list90() const /* derived name */
     {
         return held90.get();
     }
@@ -137,7 +142,7 @@ class Object016a7650 /* derived name */
 
     /* the tracking at +0x138 (FUN_00830b30 hands it a tracked object,
      * FUN_013403e0 walks its components) */
-    Tracking00830610 *tracking() const /* derived name */
+    Object016aec40 *tracking() const /* derived name */
     {
         return held138.get();
     }
@@ -171,8 +176,8 @@ class Object016a7650 /* derived name */
     Ref00503fb0<Object016b9108> held8;               /* +0x8 */
     Ref00503fb0<Object016b9108> held10;              /* +0x10 */
     Ref00503fb0<Object016b9108> held18;              /* +0x18 */
-    Ref00503fb0<Object016b9108> held20;              /* +0x20 */
-    Ref00503fb0<Object016b9108> held28;              /* +0x28 */
+    Ref00503fb0<Object016adf38> held20;              /* +0x20 */
+    Ref00503fb0<Object016ac780> held28;              /* +0x28 */
     Ref00503fb0<Object016b9108> held30;              /* +0x30 */
     Ref00503fb0<Object016a78c8> held38;              /* +0x38 */
     Ref00503fb0<Cameras00617af0> held40;             /* +0x40 */
@@ -185,12 +190,12 @@ class Object016a7650 /* derived name */
     Ref00503fb0<Member057c9390_78> held78;           /* +0x78 */
     Ref00503fb0<Object016b9108> held80;              /* +0x80 */
     Ref00503fb0<Object016b9108> held88;              /* +0x88 */
-    Ref00503fb0<List01336680> held90;                /* +0x90 */
+    Ref00503fb0<Object00217450> held90;              /* +0x90 */
     Ref00503fb0<Owner01336680> held98;               /* +0x98 */
-    Ref00503fb0<Object016b9108> helda0;              /* +0xa0 */
-    Ref00503fb0<Object016b9108> helda8;              /* +0xa8 */
+    Ref00503fb0<Object016c7040> helda0;              /* +0xa0 */
+    Ref00503fb0<Object016b0f48> helda8;              /* +0xa8 */
     Ref00503fb0<Object016b9108> heldb0;              /* +0xb0 */
-    Ref00503fb0<Object016b9108> heldb8;              /* +0xb8 */
+    Ref00503fb0<Object016a7758> heldb8;              /* +0xb8: "_fade_controller", FadeController */
     Ref00503fb0<Object016ae5d0> heldc0;              /* +0xc0: made at 0x1d7fd4 */
     Ref00503fb0<SmallAnimalNaviPointManager> heldc8; /* +0xc8 */
     Ref00503fb0<Object016b9108> heldd0;              /* +0xd0 */
@@ -206,7 +211,7 @@ class Object016a7650 /* derived name */
     Ref00503fb0<Object00a073a0> held120;             /* +0x120 */
     Ref00503fb0<Object016b9108> held128;             /* +0x128 */
     Ref00503fb0<Object016b9108> held130;             /* +0x130 */
-    Ref00503fb0<Tracking00830610> held138;           /* +0x138 */
+    Ref00503fb0<Object016aec40> held138;             /* +0x138 */
     float speeds[4];                                 /* +0x140: the four speeds (Game057c9390) */
     int unknown150;
     int unknown154;

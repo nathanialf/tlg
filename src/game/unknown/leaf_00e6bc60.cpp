@@ -13,12 +13,13 @@ extern Type00503fb0 *D_5939080; /* derived name: the node's type (tlg_game_comma
  * node's matrix; the view matrix that looks from the eye to the target (its
  * columns the side, the up axis and the forward axis turned round, its fourth
  * row the eye's products with them: 0xe6c366, 0xe6c38b, 0xe6c3a4) is inverted
- * and given to the world's camera (+0x2c8), which is got ahead of the points
- * (0xe6c0a6). INFERRED: the up vector (0, 1, 0)
+ * and given to the world's camera (+0x2c8). INFERRED: the up vector (0, 1, 0)
  * as an operand (its products are folded). derived name */
-// NONMATCHING: 2463 bytes of 2471, 367 of 507 instructions aligned in a mini. Left: the sums of
-// three products (the base adds y last, 0xe6c26d and 0xe6c393), the sign kept on side.z * forward.y
-// (0xe6c3b1), and the registers that follow.
+// NONMATCHING: 2481 bytes of 2471, 507 of 507 instructions, 378 aligned in a mini; every arithmetic
+// instruction at the base's count. Left: registers, one spill's load and one copy, from 0xe6c099 to
+// 0xe6c58a. The sums of three products are written y, x, z: with one division a point the three have one
+// rank in the compiler's reassociation, so the base's order (0xe6c26d and 0xe6c279, 0xe6c393 and
+// 0xe6c3a4) is the source's.
 int FUN_00e6bc60(lua_State *state) /* derived name */
 {
     if (argumentCount(state) != 3)
@@ -53,7 +54,7 @@ int FUN_00e6bc60(lua_State *state) /* derived name */
     float forwardY = target.y - eye.y;
     float forwardZ = target.z - eye.z;
     const float forwardScale =
-        1.0f / sqrtf(forwardX * forwardX + forwardY * forwardY + forwardZ * forwardZ);
+        1.0f / sqrtf(forwardY * forwardY + forwardX * forwardX + forwardZ * forwardZ);
     forwardX *= forwardScale;
     forwardY *= forwardScale;
     forwardZ *= forwardScale;
@@ -83,7 +84,7 @@ int FUN_00e6bc60(lua_State *state) /* derived name */
     view.rows[2][3] = 0.0f;
     view.rows[3][0] = -sideX * eye.x - sideY * eye.y - sideZ * eye.z;
     view.rows[3][1] = -upX * eye.x - upY * eye.y - upZ * eye.z;
-    view.rows[3][2] = forwardX * eye.x + forwardY * eye.y + forwardZ * eye.z;
+    view.rows[3][2] = forwardY * eye.y + forwardX * eye.x + forwardZ * eye.z;
     view.rows[3][3] = 1.0f;
     const Matrix01343890 placed = inverse(view);
     FUN_00c587f0(camera, &placed, 0);

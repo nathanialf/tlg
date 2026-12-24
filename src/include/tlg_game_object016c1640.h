@@ -65,8 +65,10 @@ class Object016d5d08 : public Object016d5e30 /* derived name */
 {
   public:
     Object016d5d08()
-        : unknown70(0), unknowna0(0), unknownb0(), unknownc4(),
-          factors120{1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f}, unknown158(0), unknown1c0()
+        : unknown70(0), unknown80(), unknowna0(0), unknownb0(), unknownc4(),
+          factors120{1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f}, unknown158(0),
+          unknown1c0(0.0f), unknown1c4(0), unknown1c8(0), unknown1cc(0), unknown1d0(0),
+          unknown1d4(0), unknown1d8(0.0f)
     {
         values140.resize(2);
         values160.resize(7);
@@ -103,7 +105,13 @@ class Object016d5d08 : public Object016d5e30 /* derived name */
     Array01343a80<int> values178; /* +0x178: seven, cleared */
     Array01343a80<int> values190; /* +0x190: seven, cleared */
     Array01343a80<int> values1a8; /* +0x1a8: seven, cleared */
-    int unknown1c0[7];            /* +0x1c0: cleared */
+    float unknown1c0;             /* +0x1c0: a float (0x141ec22, 0x141ec55) */
+    int unknown1c4;               /* +0x1c4: an int (0x141ec7b) */
+    int unknown1c8;               /* +0x1c8: cleared; this and the next three INFERRED as ints */
+    int unknown1cc;               /* +0x1cc */
+    int unknown1d0;               /* +0x1d0 */
+    int unknown1d4;               /* +0x1d4 */
+    float unknown1d8;             /* +0x1d8: a float (0x141e9ac, 0x141e9e4) */
 };
 
 /* derived names: 0x100 bytes, five of them from +0x880 of Object016c1640: a
@@ -143,19 +151,19 @@ struct Fan016c1640 { /* derived name */
     Vec4 unknownf0; /* +0xf0 */
 };
 
-/* derived names: the fields from +0x650 of Object016c1640, under Gaze016c1640:
- * vectors and factors cleared or set, then five fans turned 0, 45, 90, 135
- * and 180 degrees about the unit's VECTOR_Z (FUN_0110cc00 from 0x110d74e to
- * the loop at 0x110db20). The constructor is defined in func_0113d440.cpp. */
-struct Sight016c1640 { /* derived name */
-    Sight016c1640();
+/* derived names: the first part of the member at +0x650 of Object016c1640. FUN_01110010 sets one address, the holder's
+ * member at +0x470, into four pointers of the member: +0x0, +0xb0, +0x140 and +0x220 (0x1110299 to 0x11102ae). The first
+ * two are this part's: its clear of +0x90 goes behind the stores from +0xb0 to +0xdf (0x110d7ff to 0x110d824), so one
+ * constructor makes both. What the fields are for is not traced. The constructor is defined in func_0113d440.cpp. */
+struct Look016c1640 { /* derived name */
+    Look016c1640();
 
-    void *unknown0; /* +0x0 */
+    Object016d5d08 *source0; /* +0x0: derived name (0x1110299) */
     u8 unknown8[0x8];
     Vec4 unknown10;    /* +0x10: cleared */
     Float4A unknown20; /* +0x20: VECTOR_X */
     Float4A unknown30; /* +0x30: VECTOR_X */
-    int unknown40;     /* +0x40 */
+    float unknown40;   /* +0x40: read as a float (0x141f621, 0x141f971) */
     u8 unknown44[0xc];
     Vec4 unknown50;  /* +0x50: cleared */
     int unknown60;   /* +0x60 */
@@ -168,8 +176,8 @@ struct Sight016c1640 { /* derived name */
     Vec4 unknown90; /* +0x90: cleared */
     int unknowna0;  /* +0xa0 */
     u8 unknowna4[0xc];
-    void *unknownb0; /* +0xb0 */
-    int unknownb8;   /* +0xb8 */
+    Object016d5d08 *sourceb0; /* +0xb0: derived name (0x11102a0) */
+    int unknownb8;            /* +0xb8 */
     u8 unknownbc[0x4];
     Vec4 unknownc0[2]; /* +0xc0: cleared */
     Vec4 unknowne0;    /* +0xe0: VECTOR_W */
@@ -178,26 +186,65 @@ struct Sight016c1640 { /* derived name */
     int unknownf8;     /* +0xf8 */
     Float4 unknownfc;  /* +0xfc: 1, 1, 10, 2.4 */
     u8 unknown10c[0x4];
-    int unknown110[30]; /* +0x110: cleared */
-    int unknown188;     /* +0x188: 1 */
-    float unknown18c;   /* +0x18c: 1 */
-    Float4 unknown190;  /* +0x190: 6, 40, 30, 10 */
-    Float4 unknown1a0;  /* +0x1a0: 6, 6, 12, 20 */
-    float unknown1b0;   /* +0x1b0: 10 */
-    float unknown1b4;   /* +0x1b4: 0.5 */
-    int unknown1b8;     /* +0x1b8 */
-    int unknown1bc;     /* +0x1bc */
-    int unknown1c0;     /* +0x1c0 */
-    float unknown1c4;   /* +0x1c4: 1 */
-    float unknown1c8;   /* +0x1c8: 1 */
-    u8 unknown1cc[0x4];
-    Vec4 unknown1d0; /* +0x1d0: cleared */
-    u8 unknown1e0[0x10];
-    Vec4 unknown1f0[2]; /* +0x1f0: cleared */
-    int unknown210;     /* +0x210 */
-    int unknown214;     /* +0x214 */
-    u8 unknown218[0x8];
-    void *unknown220; /* +0x220 */
+    int unknown110
+        [12]; /* +0x110: cleared, with the next part's pointer (0x110d884, 0x110d88c); INFERRED as ints */
+};
+
+/* derived name: the first four values of Reach016c1640. INFERRED from two stores: FUN_0110cc00 writes these four and the
+ * four behind them as two 16-byte stores (0x110d8ea, 0x110d8fa). Eight floats set alike are one store of 32 bytes where
+ * the vectoriser has them in one block and are cut inside the first four here (29 stores stand ahead of them); a Float4
+ * copied from a constant is four integers there, a chain of its own, as FLOAT4_ONE in Object016cbbf8's constructor
+ * (tlg_game_base016cbbf8.h). Which of the two groups is the copy is not shown. */
+static const Float4Data REACH_RANGE = {6.0f, 40.0f, 30.0f, 10.0f};
+
+/* derived names: the part at +0x140 of the member: its fields cleared or one, then its tuning values and its last two
+ * fields set in the constructor's body (0x110d8ea to 0x110d920, behind the clear at 0x110d8e2). */
+struct Reach016c1640 { /* derived name */
+
+    Reach016c1640()
+        : source(0), unknown10(), unknown48(1), unknown4c(1.0f), unknown78(0), unknown7c(0),
+          unknown80(0), unknown84(1.0f), unknown88(1.0f), unknown90(_mm_setzero_ps()), unknownb0()
+    {
+        unknown50 = REACH_RANGE;
+        unknown60 = Float4(6.0f, 6.0f, 12.0f, 20.0f);
+        unknown70 = 10.0f;
+        unknown74 = 0.5f;
+        unknownd0 = 0;
+        unknownd4 = 0;
+    }
+
+    Object016d5d08 *source; /* +0x0: derived name (0x11102a7) */
+    u8 unknown8[0x8];       /* +0x8: not written */
+    int unknown10[14];      /* +0x10: cleared, 56 bytes (0x110d874, 0x110d87c) */
+    int unknown48;          /* +0x48: 1 */
+    float unknown4c;        /* +0x4c: 1 */
+    Float4 unknown50;       /* +0x50: 6, 40, 30, 10 */
+    Float4 unknown60;       /* +0x60: 6, 6, 12, 20 */
+    float unknown70;        /* +0x70: 10 */
+    float unknown74;        /* +0x74: 0.5 */
+    int unknown78;          /* +0x78 */
+    int unknown7c;          /* +0x7c */
+    int unknown80;          /* +0x80 */
+    float unknown84;        /* +0x84: 1 */
+    float unknown88;        /* +0x88: 1 */
+    u8 unknown8c[0x4];
+    Vec4 unknown90; /* +0x90: cleared */
+    u8 unknowna0[0x10];
+    Vec4 unknownb0[2]; /* +0xb0: cleared */
+    int unknownd0;     /* +0xd0 */
+    int unknownd4;     /* +0xd4 */
+    u8 unknownd8[0x8];
+};
+
+/* derived names: the two parts and the fields from +0x220 behind them: five fans turned 0, 45, 90, 135 and 180 degrees about the
+ * unit's VECTOR_Z (FUN_0110cc00 from 0x110d92a to the loop at 0x110db20). The constructor is defined in
+ * func_0113d440.cpp. */
+struct Sight016c1640 { /* derived name */
+    Sight016c1640();
+
+    Look016c1640 look;         /* +0x0: derived name */
+    Reach016c1640 reach;       /* +0x140: derived name */
+    Object016d5d08 *source220; /* +0x220: derived name (0x11102ae) */
     u8 unknown228[0x8];
     Fan016c1640 fans[5]; /* +0x230 */
     Vec4 unknown730;     /* +0x730: cleared */
@@ -218,9 +265,10 @@ struct Sight016c1640 { /* derived name */
 struct Gaze016c1640 : Sight016c1640 { /* derived name */
 
     Gaze016c1640()
-        : unknown7c0(), unknown820(), unknown840(0), unknown850(), unknown870(0), unknown87c()
+        : unknown7c0(), unknown820(), unknown840(0), unknown850(), unknown870(0), unknown87c(),
+          unknown888(0), unknown88c()
     {
-        unknown80 = 0.75f;
+        look.unknown80 = 0.75f;
         unknown7f0 = 2.5f;
         unknown7f4[0] = 8.0f;
         unknown7f4[1] = 2.65f;
@@ -249,58 +297,9 @@ struct Gaze016c1640 : Sight016c1640 { /* derived name */
     int unknown870;    /* +0x870 */
     float unknown874;  /* +0x874: 5 */
     float unknown878;  /* +0x878: 1.5 */
-    int unknown87c[6]; /* +0x87c: cleared */
-};
-
-/* derived names: the member at +0xf40 of Object016c1640: a class over
- * Object016d5cb0 that adds no slot (its vtable the same constant, merged):
- * the fields from +0x230 cleared or set, the array made 7 long
- * (FUN_0113e450), then nine fields set (FUN_0110cc00 from 0x110e76e) */
-class Track016d5cb0 : public Object016d5cb0 /* derived name */
-{
-  public:
-    Track016d5cb0()
-        : unknown230(_mm_setzero_ps()), unknown300(), unknown350(VECTOR_W), unknown360(VECTOR_W.v),
-          unknown370(VECTOR_W.v), unknown380(1.0f, 1.0f, 1.0f, 0.0f), unknown394(), unknown3f0(0),
-          unknown400(0.0f, 0.0f, 0.0f, 0.0f), unknown420(_mm_setzero_ps())
-    {
-        elements.resize(7);
-        unknown340 = Float4(2.0f, 45.0f, 0.1f, 1.5f);
-        unknown350 = Vector4(-0.000726061f, -0.00278472f, -0.2987f, 0.954343f);
-        unknown3a8 = 0.2f;
-        unknown3a0 = 0;
-        unknown3a4 = 0;
-        unknown400 = Float4A(0.815f, -0.045f, 0.0f, 1.0f);
-        unknown410[0] = 0;
-        unknown410[1] = 0;
-        unknown410[2] = 0;
-        unknown420 = _mm_setzero_ps();
-    }
-
-  private:
-    u8 unknown224[0xc];
-    Vec4 unknown230; /* +0x230: zero from the constructor */
-
-  public:
-    Frame016c1128 frames240[6]; /* +0x240: the second read by FUN_0112bcd0 (0x112ddc6) */
-
-  private:
-    Vec4 unknown300[4]; /* +0x300: zero from the constructor */
-    Float4 unknown340;  /* +0x340: 2, 45, 0.1, 1.5 */
-    Vector4 unknown350; /* +0x350: a turn */
-    Vec4 unknown360;    /* +0x360: VECTOR_W from the constructor */
-    Vec4 unknown370;    /* +0x370: VECTOR_W from the constructor */
-    Float4 unknown380;  /* +0x380: 1, 1, 1, 0 */
-    u8 unknown390[0x4];
-    int unknown394[3];          /* +0x394: zero from the constructor */
-    int unknown3a0;             /* +0x3a0 */
-    int unknown3a4;             /* +0x3a4 */
-    float unknown3a8;           /* +0x3a8: 0.2 */
-    Frame016c1128 frames3b0[2]; /* +0x3b0 */
-    int unknown3f0;             /* +0x3f0 */
-    Float4A unknown400;         /* +0x400: 0.815, -0.045, 0, 1 */
-    int unknown410[3];          /* +0x410 */
-    Vec4 unknown420;            /* +0x420: zero */
+    int unknown87c[3]; /* +0x87c: cleared */
+    int unknown888;    /* +0x888: cleared; an int read alone (0x1124972) */
+    int unknown88c[2]; /* +0x88c: cleared; INFERRED as ints */
 };
 
 /* derived names: the member at +0x1370 of Object016c1640: a class over
@@ -315,9 +314,11 @@ class Track016d5d38 : public Object016d5d38 /* derived name */
   public:
     Track016d5d38()
         : unknown128(), unknown150(VECTOR_W.v), unknown180(VECTOR_W), unknown190(VECTOR_W),
-          unknown1a0(6.0f), unknown1a4(30.0f), unknown1a8()
+          unknown1a8()
     {
-        unknown190 = Float4A(VECTOR_W);
+        unknown1a0 = 6.0f;
+        unknown1a4 = 30.0f;
+        unknown190.floats() = Float4A(VECTOR_W);
         unknown180 = unknown190;
         unknown9c = 0;
         unknowna0 = 2;
@@ -327,8 +328,8 @@ class Track016d5d38 : public Object016d5d38 /* derived name */
     void *unknown128[5];    /* +0x128: null from the constructor */
     Vec4 unknown150;        /* +0x150: VECTOR_W */
     Frame016c1128 frame160; /* +0x160 */
-    Float4A unknown180;     /* +0x180 */
-    Float4A unknown190;     /* +0x190 */
+    Vector4 unknown180;     /* +0x180: whole from the constructor (0x110ed9a) */
+    Vector4 unknown190;     /* +0x190: whole, then lane by lane (0x110edaa, 0x110edd6) */
     float unknown1a0;       /* +0x1a0: 6 */
     float unknown1a4;       /* +0x1a4: 30 */
     int unknown1a8[8];      /* +0x1a8: cleared */
@@ -568,6 +569,7 @@ class Track016d5d70 : public Object016d5d70 /* derived name */
         FUN_0141ce50(reinterpret_cast<FramePoser013fccf0 *>(this), 3);
         unknowne8 = 2;
         unknowne0 = 3;
+        unknowne4 = 0; /* one qword store with the count (0x110ee63, 0x110eebe) */
         recordsc8.resize(3);
     }
 
@@ -589,6 +591,7 @@ class Track016d5dc0 : public Object016d5dc0 /* derived name */
         FUN_0141ce50(reinterpret_cast<FramePoser013fccf0 *>(this), 3);
         unknowne8 = 2;
         unknowne0 = 3;
+        unknowne4 = 0; /* one qword store with the count (0x110ef20, 0x110ef7b) */
         entries.resize(3);
     }
 
@@ -730,7 +733,7 @@ class Object016c1640 : public Object00c1b7f0, public Object013cd320 /* derived n
     Vec4 unknownf30;              /* +0xf30: VECTOR_W */
 
   public:
-    Track016d5cb0 trackf40; /* +0xf40 */
+    Object016d5cb0 trackf40; /* +0xf40 */
 
   private:
     Track016d5d38 track1370; /* +0x1370 */

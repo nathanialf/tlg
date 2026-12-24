@@ -18,11 +18,11 @@ struct ScopedTimer0006a4c0 /* derived name */
     ThreadBuffer *stream;
 };
 
-// NONMATCHING: 1,641 bytes of 1,641, 330 instructions of 330, 310 of them equal, every relocation in its place. Left: the
-// order instruction selection gives at two places, and the vector registers from 0x6a931 to the end of the inner loop.
-// Before the loop (0x6a937 to 0x6a94e) the base has the direction's product, the doubled cosine, the two loads, the
-// difference, the shift; here the doubled cosine is first and the loads are last. In the loop the counter is incremented
-// before the last product there (0x6a9bc, 0x6a9bf), after it here.
+// NONMATCHING: 1,641 bytes of 1,641, 330 instructions of 330, 323 of them equal (round 2204X, run 2). Left: the order of
+// 0x6a931 to 0x6a94e and its two registers. The base has the direction's product, the doubled cosine, the radius's pointer,
+// the difference, the shift, the radius; here the doubled cosine is first and the pointer comes after the shift. The same
+// products computed behind the test of the count (run 1) come in the base's order, but with the four addresses of 0x6a959
+// to 0x6a968 among them.
 void hknpMotionWeldingModifier::FUN_0006a4c0(const ThreadContext0006a4c0 *threadContext,
                                              const ModifierSharedData *sharedData,
                                              const void *argument3,
@@ -60,9 +60,8 @@ void hknpMotionWeldingModifier::FUN_0006a4c0(const ThreadContext0006a4c0 *thread
                 const Vec4 radius = _mm_set1_ps(cdBodyA.leafShape->convexRadius);
                 const Vec4 absCos = hkMath::quadFabs(cosAngle);
                 const int numPoints = manifold.numPoints;
-                Vec4 *distances = reinterpret_cast<Vec4 *>(manifold.distances);
-                for (int p = 0, block = 0; p < numPoints; p += 4, block++) {
-                    Vec4 &distances4 = distances[block];
+                for (int p = 0; p < numPoints; p += 4) {
+                    Vec4 &distances4 = *reinterpret_cast<Vec4 *>(&manifold.distances[p]);
                     const Vec4 distance = _mm_add_ps(radius, distances4);
                     manifold.positions[0].quad = _mm_add_ps(
                         _mm_mul_ps(correction, broadcast<0>(distance)), manifold.positions[0].quad);

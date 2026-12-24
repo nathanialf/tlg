@@ -52,7 +52,7 @@ static inline bool isInf(float value)
 // of the helpers gives branches; the source of a zero-extended all-ones lane mask is not found.
 void FUN_01340bf0() /* derived name */
 {
-    Tracking00830610 *tracking = D_57c9390->tracking();
+    Object016aec40 *tracking = D_57c9390->tracking();
     tracking->lock.lock();
     const int count = tracking->components.size();
     for (s64 i = count; i-- > 0;) {

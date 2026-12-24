@@ -7,6 +7,7 @@
 #include <new>
 #include <stddef.h>
 
+#include "tlg_game_record008e3510.h"
 #include "tlg_math.h"
 #include "tlg_game_filerecord00e5b7e0.h"
 #include "tlg_game_loader013b7c50.h"
@@ -403,9 +404,18 @@ struct CommandQueue05938c40 { /* derived name */
         lock.unlock();
     }
 
-    u8 unknown8[0x18];
+    /* +0x8 and +0x10: FUN_00a04750 and FUN_00a036a0, set by the start
+     * (0x1db034, 0x1db046); each reads one record (its first argument, a
+     * Record008e3510 by the two objects at +0x0 and +0x8). Who calls them is
+     * not read: the names are derived from the order alone */
+    void (*recordCallback)(const Record008e3510 *record);       /* derived name */
+    void (*secondRecordCallback)(const Record008e3510 *record); /* derived name */
+    u8 unknown18[0x8];
     void (*callback)(Pass00ce9460 *event); /* +0x20 */
-    u8 unknown28[0x8];
+    /* +0x28: FUN_00a10a30, set by the start behind the one above (0x1d6d8b).
+     * It reads no argument in its first 45 instructions (0xa10a30 to
+     * 0xa10b07): its type is inferred from its neighbour's */
+    void (*secondCallback)(Pass00ce9460 *event); /* derived name */
     /* +0x30 to +0x10f: the lists FUN_00ce2500 takes a component into by
      * its physicsType at +0x50 (the jump table at 0x1559a88): 0 and 1 (1:
      * the overlap sensors) +0x30, 2 (the character proxies) +0x68, 7

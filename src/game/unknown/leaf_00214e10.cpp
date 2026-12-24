@@ -23,7 +23,7 @@ Object00214e10::Object00214e10(int value64, int value68)
     node38.get()->flags16 |= 1;
     held120.set(new Object016c70d0());
     FUN_00214e10(this);
-    List01336680 *list = D_57c9390->list90();
+    Object00217450 *list = D_57c9390->list90();
     list->lock.lock();
     list->objects.pushOwned(this);
     list->lock.unlock();
@@ -38,7 +38,7 @@ Object00214e10::Object00214e10(int value64, int value68)
 inline void removeFromList(Object00214e10 *object)
 {
     if (D_57c9390 && D_57c9390->list90()) {
-        List01336680 *list = D_57c9390->list90();
+        Object00217450 *list = D_57c9390->list90();
         list->lock.lock();
         const int index = list->objects.indexOf(object);
         if (index != -1)

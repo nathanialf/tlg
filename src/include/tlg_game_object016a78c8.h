@@ -154,6 +154,9 @@ class Object0047f7e0 /* derived name */
 class Object016a78c8 : public Counted00c14bc0 /* derived name */
 {
   public:
+    /* 0x2212a0 (12,972 bytes, not written): the game's start calls it on the
+     * 0x910 bytes it made (0x1d74e3, 0x1d74ee) */
+    Object016a78c8();
     virtual ~Object016a78c8();
 
     u8 unknownc[0x4];

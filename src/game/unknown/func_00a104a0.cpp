@@ -3,6 +3,7 @@
 
 #include "tlg_game_array058339c0.h"
 #include "tlg_game_event00a104a0.h"
+#include "tlg_game_links00c63970.h"
 #include "tlg_game_mover0059d4e0.h"
 #include "tlg_game_name.h"
 #include "tlg_game_object00774560.h"
@@ -666,6 +667,15 @@ static inline void updateConstraints(Object00b46c90 *list)
     const float gone = D_5938c40->unknown19c;
     for (unsigned i = 0; i < size; ++i)
         FUN_00b7f890(list->components.at(i), gone);
+}
+
+/* the physics' queue linked under each name of the table, with an empty
+ * second name (0x1d6d16 to 0x1d6d62); the game's is read at the top of each
+ * turn (0x1d6d30) and the queue's function is set by the caller */
+void linkPhysicsMessages(Object016b1bf0 *physics) /* derived name */
+{
+    for (int i = 0; i < int(sizeof(D_5826b70) / sizeof(D_5826b70[0])); ++i)
+        FUN_00c633b0(D_5938c40->links, D_5826b70[i].name, Name(), physics->held58);
 }
 
 /* derived name: the physics' extensions brought up to date before the step

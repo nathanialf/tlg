@@ -761,6 +761,27 @@ static inline void resetFrame(Frame016c1128 &frame)
     frame.resetSecond();
 }
 
+/* derived name: the member in state 0: a place looked for, and what it is found on taken hold of
+ * (0x1055fac to 0x1056187, 0x1057667 to 0x1057691) */
+inline bool Object01052d30::findHold(const FadeState016c1040 *state, Object013f7070 &member,
+                                     Reach010532f0 &reach, int index)
+{
+    Frame016c1128 found;
+    int cut;
+    if (FUN_0105f430(&found, &cut, state, member, reach, 0, index)) {
+        reach.unknown60 = 1;
+        reach.frame = found;
+        const Element01063ac0 &triangle = reach.triangles->at(reach.cuts->at(cut).triangle);
+        QuerySource013da830 hit;
+        FUN_0021d210(&triangle, &hit, triangle.unknown48, triangle.object,
+                     Float4A(0.0f, 0.0f, 0.0f, 0.0f), triangle.unknown50, &found);
+        FUN_013f74d0(&member.unknown100, nodeOf(hit));
+        return true;
+    }
+    FUN_013f74d0(&member.unknown100, model->unknown230);
+    return false;
+}
+
 inline int Object01052d30::takeHold(const FadeState016c1040 *state, Object013f7070 &member,
                                     Reach010532f0 &reach, int index)
 {
@@ -805,7 +826,11 @@ inline int Object01052d30::takeHold(const FadeState016c1040 *state, Object013f70
         Results013da830 &results = entry->results;
         if (!results.holds() || !results.FUN_013da3f0()) {
             results.clear();
-            results.run(hit, Vector4(reach.frame.unknown0), Vector4(reach.frame.unknown10.xyzw));
+            /* the frame as it stands, copied half by half: both halves are read back from the
+             * addresses its other copies use (0x1055773, 0x1055780; made once at 0x1055e30 and
+             * 0x1055e34). That the copy is a named one is inferred */
+            const Frame016c1128 placed = reach.frame;
+            results.run(hit, Vector4(placed.unknown0), Vector4(placed.unknown10.xyzw));
         }
         return 0;
     }
@@ -833,6 +858,56 @@ inline Ref00503fb0<HomingHandTarget> Object01052d30::touchTarget(int kind)
         slot.set(made.get());
     }
     return Ref00503fb0<HomingHandTarget>(slot.get());
+}
+
+/* derived name: the member in state 2: turned to the surface it holds, and what becomes of the
+ * hold: 0 let go, 1 begun again, 2 kept (0x1055804 to 0x1055b09) */
+inline int Object01052d30::keepHold(const FadeState016c1040 *state, Object013f7070 &member,
+                                    Reach010532f0 &reach, int index)
+{
+    const Frame016c1128 held = frameAlong(member.member58, reach.frame, 1.0f);
+    const int answer = FUN_0105c000(Vector4(held.unknown0), 1, index, 0);
+    if (Object013f9340 *last = member.member58.last()) {
+        const Vector013685a0 up = last->results.set.records130[1].unknown40;
+        const FadeTargetEntry013d2490 &place = state->owner->target->entries[reach.entry];
+        state->placeEntry(reach.entry);
+        const Frame016c1128 now = frameAlong(member.member58, reach.frame, reach.unknown20);
+        reach.frame.unknown10 = FUN_0105db20(place.unknown50, Vector4(now.unknown0), up, index);
+        FUN_013f74d0(&member.unknown100, last->results.set.node38.get());
+    } else {
+        FUN_013f74d0(&member.unknown100, model->unknown230);
+    }
+
+    if (reach.unknown20 < 0.02f) {
+        if (Object013f9340 *last = member.member58.last())
+            last->unknown344 = 0;
+        unknown418 = 0.0f;
+        reach.unknown60 = 1;
+        return 1;
+    }
+    if (unknown418 > 0.0f) {
+        unknown418 -= model->owner28->rateOf(model->name30)->values.period;
+        if (unknown418 > 0.0f) {
+            reach.unknown60 = 1;
+            return 2;
+        }
+        if (Object013f9340 *last = member.member58.last())
+            last->unknown344 = 0;
+        return 0;
+    }
+    if (answer == 1) {
+        unknown418 = 0.15f;
+        reach.unknown60 = 1;
+        return 2;
+    }
+    if (answer == 0) {
+        reach.unknown60 = 1;
+        return 2;
+    }
+    if (Object013f9340 *last = member.member58.last())
+        last->unknown344 = 0;
+    unknown418 = 0.0f;
+    return 0;
 }
 
 /* derived names: the step of the model's fade: its rate's period, its root
@@ -978,33 +1053,21 @@ void Object01052d30::FUN_010532f0(FadeState016c1040 *state)
     const float follow = period * 0.6f; /* rsp+0xb0, made at 0x1055685 */
     for (int i = 0; i < 2; ++i) {
         Reach010532f0 &reach = *reaches[i];
+        Object013f7070 &member = members10[i]; /* its place made first, 0x1055d3c */
         const FadeTargetEntry013d2490 &entry = state->owner->target->entries[reach.entry];
         state->placeEntry(reach.entry);
         reach.frame = entry.unknown50;
 
-        Object013f7070 &member = members10[i];
         /* 0 but where a case gives 1: 0x1058532 and 0x105866e clear it for case 0, read at 0x1055e83 */
         float goal = 0.0f;
         switch (member.unknown40) {
-        case 0: {
-            Frame016c1128 found;
-            int cut;
-            if (FUN_0105f430(&found, &cut, state, member, reach, 0, i)) {
-                reach.unknown60 = 1;
-                reach.frame = found;
-                const Element01063ac0 &triangle = reach.triangles->at(reach.cuts->at(cut).triangle);
-                QuerySource013da830 hit;
-                FUN_0021d210(&triangle, &hit, triangle.unknown48, triangle.object,
-                             Float4A(0.0f, 0.0f, 0.0f, 0.0f), triangle.unknown50, &found);
-                FUN_013f74d0(&member.unknown100, nodeOf(hit));
+        case 0:
+            if (findHold(state, member, reach, i)) {
                 member.unknown40 = 1;
                 member.aim(seat.unknown50);
                 member.unknown1e0 = 1;
-            } else {
-                FUN_013f74d0(&member.unknown100, model->unknown230);
             }
             break;
-        }
         case 1: {
             const int next = takeHold(state, member, reach, i);
             if (next == 0)
@@ -1015,53 +1078,14 @@ void Object01052d30::FUN_010532f0(FadeState016c1040 *state)
             break;
         }
         case 2: {
-            const Frame016c1128 held = frameAlong(member.member58, reach.frame, 1.0f);
-            const int answer = FUN_0105c000(Float4A(held.unknown0), 1, i, 0);
-            if (Object013f9340 *last = member.member58.last()) {
-                const Vector013685a0 up = last->results.set.records130[1].unknown40;
-                const FadeTargetEntry013d2490 &place = state->owner->target->entries[reach.entry];
-                state->placeEntry(reach.entry);
-                const Frame016c1128 now = frameAlong(member.member58, reach.frame, reach.unknown20);
-                reach.frame.unknown10.xyzw =
-                    FUN_0105db20(place.unknown50, Float4A(now.unknown0), up, i);
-                FUN_013f74d0(&member.unknown100, last->results.set.node38.get());
-            } else {
-                FUN_013f74d0(&member.unknown100, model->unknown230);
-            }
-
-            /* what becomes of the hold: 0 let go, 1 begun again, 2 kept (0x1055b11) */
-            int next = 2;
-            if (reach.unknown20 < 0.02f) {
-                if (Object013f9340 *last = member.member58.last())
-                    last->unknown344 = 0;
-                unknown418 = 0.0f;
-                reach.unknown60 = 1;
-                next = 1;
-            } else if (unknown418 > 0.0f) {
-                unknown418 -= model->owner28->rateOf(model->name30)->values.period;
-                if (unknown418 > 0.0f) {
-                    reach.unknown60 = 1;
-                } else {
-                    if (Object013f9340 *last = member.member58.last())
-                        last->unknown344 = 0;
-                    next = 0;
-                }
-            } else if (answer == 0) {
-                reach.unknown60 = 1;
-            } else if (answer == 1) {
-                unknown418 = 0.15f;
-                reach.unknown60 = 1;
-            } else {
-                if (Object013f9340 *last = member.member58.last())
-                    last->unknown344 = 0;
-                unknown418 = 0.0f;
-                next = 0;
-            }
-            if (next == 0) {
-                member.unknown40 = 3;
-            } else if (next == 1) {
+            const int next = keepHold(state, member, reach, i);
+            /* 1 stands first: 0's test is ahead of 1's and 1's arm behind both (0x1055b11 to
+             * 0x1055b5f), a switch of two values whose last case is the arm that follows */
+            if (next == 1) {
                 member.unknown40 = 0;
                 member.aim(seat.unknown50);
+            } else if (next == 0) {
+                member.unknown40 = 3;
             }
             goal = 1.0f;
             break;
@@ -1163,7 +1187,7 @@ void Object01052d30::FUN_010532f0(FadeState016c1040 *state)
 
         /* let go when the place it has come to is refused (0x1057d7c to 0x1057dcd) */
         if (member.unknown40 == 1 || member.unknown40 == 2) {
-            if (FUN_0105c000(Float4A(member.unknown20.unknown0), 1, i, 1))
+            if (FUN_0105c000(Vector4(member.unknown20.unknown0), 1, i, 1))
                 member.unknown40 = 3;
         }
 

@@ -5,6 +5,7 @@
 #include "tlg_game_command003e4440.h"
 #include "tlg_game_debuggeometries057c9c60.h"
 #include "tlg_game_decalgroups.h"
+#include "tlg_game_environment05938c40.h"
 #include "tlg_game_float2.h"
 #include "tlg_game_heaps057c9f40.h"
 #include "tlg_game_links00c63970.h"
@@ -12,7 +13,9 @@
 #include "tlg_game_names05826710.h"
 #include "tlg_game_names05949950.h"
 #include "tlg_game_object01388080.h"
+#include "tlg_game_object013b3a80.h"
 #include "tlg_game_object016a7650.h"
+#include "tlg_game_object016a76d0.h"
 #include "tlg_game_object016ae890.h"
 #include "tlg_game_object016b85e0.h"
 #include "tlg_game_object016b9108.h"
@@ -479,6 +482,27 @@ extern Object016cac70 D_5818f50;
 extern AtomicRef0045c470<Object016bdb18> D_5827650;
 
 extern Name D_59396fc; /* func_00c64800.cpp */
+
+/* derived names: the two functions the start hands to the queue
+ * (func_00a04980.cpp; FUN_00a036a0 is not written) */
+void FUN_00a036a0(const Record008e3510 *record);
+void FUN_00a04750(const Record008e3510 *record);
+
+extern Object016a76d0 D_57c98e0; /* derived name: the command "trico" (func_002030d0.cpp) */
+
+void FUN_00c521e0(Commands05938c40 *commands, const char *name,
+                  Command05938c40 *command); /* derived name; not traced */
+
+/* derived name: a command added to the game's commands unless one of its
+ * name is there, as func_00c32940.cpp's nine and func_00cbb000.cpp's are
+ * (0x1db04a to 0x1db07a) */
+static inline void addCommand(const char *name, Command05938c40 *command)
+{
+    Object013b3a80 *game = D_5938c40;
+    Command05938c40 *found = 0;
+    if (!game->commands->find(name, &found))
+        FUN_00c521e0(game->commands, name, command);
+}
 
 /* derived name: the script's functions of the game registered, in line in
  * FUN_001bd010 (0x1db12c to 0x1db823). Its texts (0x155cfdb to 0x155d7ec)
@@ -2253,6 +2277,131 @@ inline const Name &electricityEffectsName() /* derived name */
     return D_581b258;
 }
 
+/* derived name: the projectiles' group made under the physics' root. READ: a
+ * function of its own, since its name is in the slot the functions one level
+ * down share ([rbp - 0x1040], 0x1d6156), and the root is read ahead of the
+ * group's making (0x1d6104) and handed on behind it (0x1d623b): an argument */
+inline void createProjectileGroup(Object016b9108 *root)
+{
+    D_5823c28.set(D_5945a38->object(Name("~~AttachedProjectileGroup~~"), D_5939080));
+    FUN_00c55dd0(static_cast<Object016b85e0 *>(static_cast<Object016b9108 *>(D_5823c28.get())),
+                 static_cast<Object016b85e0 *>(root), 0);
+}
+
+/* derived name: the physics' object (0x68 bytes): its root node under the
+ * world, then its lists, each made and taken by its reference in the order of
+ * their places, its messages linked and the queue's function set (0x1d5e14 to
+ * 0x1d6d8f). READ: a function of its own, since its root's name is in the slot
+ * the decals' groups' name has ([rbp - 0x1150], 0x1d5ea3 and 0x1dae16), and
+ * the first exchange starts from the zero its constructor stored (0x1d5eab),
+ * over the call before it: the new object is known to be held by nobody.
+ * INFERRED: the file it stands in. */
+inline Object016b1bf0 *createPhysics()
+{
+    Object016b1bf0 *physics = new Object016b1bf0;
+    physics->held60.set(D_5945a38->object(Name("~~PhysicsGroupRoot~~"), D_5939080));
+    FUN_00c55dd0(static_cast<Object016b85e0 *>(physics->held60.get()), D_5938c40->world.get(), 0);
+    physics->held10.set(new Object016b19c8);
+    createProjectileGroup(physics->held60.get());
+    physics->held18.set(new Object016b1aa0);
+    physics->held20.set(FUN_00b45e50());
+    physics->held28.set(new Object00b46660);
+    physics->held30.set(new Object016b1ac8);
+    physics->held38.set(new Object00b45590);
+    physics->held40.set(new Object016b6260);
+    physics->held48.set(new Object00b46c90);
+    physics->held50.set(new Object00b49750);
+    physics->held58.set(FUN_00c63220(64));
+    linkPhysicsMessages(physics);
+    D_5938c40->queue->callback = FUN_00a108d0;
+    D_5938c40->queue->secondCallback = FUN_00a10a30;
+    return physics;
+}
+
+/* derived names, all fifteen: the objects the game holds under a name, each
+ * made by a function of its own as FUN_007dfb90, FUN_005fb120 and FUN_00a319f0
+ * make three of the same list. READ: the name's slot is the one the other
+ * functions taken in line share ([rbp - 0x1040]), the type is read behind the
+ * name (0x1d703e), and the name is dropped before the reference is exchanged
+ * (0x1d7061 to 0x1d708c against 0x1d70a6, and thirteen sites more to
+ * 0x1d87e9); the first has an empty name, so its slot alone shows it
+ * (0x1d6e6c). INFERRED: the file they stand in, since the executable holds no
+ * body of theirs. */
+inline Object016b9108 *createUnnamedOwner() /* derived name */
+{
+    return D_5945a38->object(Name(), D_5814530);
+}
+
+inline Object016b9108 *createNavmeshManager() /* derived name */
+{
+    return D_5945a38->object(Name("navmeshmanager"), D_5820098);
+}
+
+inline Object016b9108 *createPaManagerTask() /* derived name */
+{
+    return D_5945a38->object(Name("pamanagertask"), D_5822448);
+}
+
+inline Object016b9108 *createVolumeManager() /* derived name */
+{
+    return D_5945a38->object(Name("VolumeManager"), D_581cdf8);
+}
+
+inline Object016b9108 *createPathManager() /* derived name */
+{
+    return D_5945a38->object(Name("PathManager"), D_581bb90);
+}
+
+inline Object016b9108 *createMissionCommands() /* derived name */
+{
+    return D_5945a38->object(Name("mission_commands"), D_581f4c0);
+}
+
+inline Object016b9108 *createMissionCommandsBreak() /* derived name */
+{
+    return D_5945a38->object(Name("mission_commands_break"), D_581f4c8);
+}
+
+inline Object016b9108 *createFurControlManager() /* derived name */
+{
+    return D_5945a38->object(Name("_FurControlManager"), D_57db360);
+}
+
+inline Object016b9108 *createFadeController() /* derived name */
+{
+    return D_5945a38->object(Name("_fade_controller"), D_57c9db8);
+}
+
+inline Object016b9108 *createSmallAnimalNaviPointManager() /* derived name */
+{
+    return D_5945a38->object(Name("SmallAnimalNaviPointManager"), D_57da410);
+}
+
+inline Object016b9108 *createMenuManager() /* derived name */
+{
+    return D_5945a38->object(Name("MenuManagerInstance"), D_581e438);
+}
+
+inline Object016b9108 *createSpellSystemTask() /* derived name */
+{
+    return D_5945a38->object(Name("_SpellSystemTask"), D_5827ed8);
+}
+
+inline Object016b9108 *createGuideSystemTask() /* derived name */
+{
+    return D_5945a38->object(Name("_GuideSystemTask"), D_581e3a0);
+}
+
+inline Object016b9108 *createSubtitleSystemTask() /* derived name */
+{
+    return D_5945a38->object(Name("_SubtitleSystemTask"), D_5828448);
+}
+
+inline Object016b9108 *createEnvironmentManager() /* derived name */
+{
+    return D_5945a38->object(Name("EnvironmentMgr"), D_581d028);
+}
+
 /* derived name: the game's start, once, before its loop: the resource
  * manager's two words and the look-up of names set (0x1bd05e, 0x1bd06c,
  * 0x1bd073), the tables of angles and roots worked out (0x1bd080 to
@@ -2265,10 +2414,6 @@ inline const Name &electricityEffectsName() /* derived name */
 // the frame's size, the argument kept in it (0x1bd02b, read again at 0x1be1ce), what is spilled (the saved heap, first at
 // 0x1bef2e), addresses the linker makes, and the old name of a field read twice where a registration has three fields
 // (0x1bfe3b, 0x1bfe55; DECISIONS-2.md, D116's open class: 77 of 77 such registrations of the base).
-// 0x1d6d16 to 0x1d6d8f (the queue's eleven messages linked, two functions handed to the module's queue).
-// 0x1d6f24 to 0x1d7014 (+0xa0), 0x1d7144 to 0x1d73a4 (+0x20, +0x28), 0x1d74d4 to 0x1d7594 (+0x38), 0x1d7c74 to 0x1d7d74 (+0x90),
-// 0x1d8344 to 0x1d8410 (+0xa8), 0x1d89f4 to 0x1d8a4d (a mutex made), 0x1d8c44 to 0x1d8cf4 (+0x138): their classes have two models.
-// 0x1db003 to 0x1db07f (two functions handed to the queue, the command "trico"), 0x1db848 to 0x1db880 (two fields cleared).
 int Object016a7650::FUN_001bd010() /* derived name */
 {
     /* read once for both words (0x1bd05a). They are untyped in its class:
@@ -2526,54 +2671,41 @@ int Object016a7650::FUN_001bd010() /* derived name */
     held48.set(FUN_008191e0());
     held50.set(D_5945a38->object(electricityEffectsName(), D_581b1f8));
 
-    /* the physics' object (0x68 bytes): its root node under the world, then
-     * its lists, each made and taken by its reference in the order of their
-     * places (0x1d5e14 to 0x1d6d16); the root is read before the projectiles'
-     * group is made (0x1d6104) and handed on behind it (0x1d623b) */
-    Object016b1bf0 *physics = new Object016b1bf0;
-    physics->held60.set(D_5945a38->object(Name("~~PhysicsGroupRoot~~"), D_5939080));
-    FUN_00c55dd0(static_cast<Object016b85e0 *>(physics->held60.get()), D_5938c40->world.get(), 0);
-    physics->held10.set(new Object016b19c8);
-    Object016b9108 *root = physics->held60.get();
-    D_5823c28.set(D_5945a38->object(Name("~~AttachedProjectileGroup~~"), D_5939080));
-    FUN_00c55dd0(static_cast<Object016b85e0 *>(static_cast<Object016b9108 *>(D_5823c28.get())),
-                 static_cast<Object016b85e0 *>(root), 0);
-    physics->held18.set(new Object016b1aa0);
-    physics->held20.set(FUN_00b45e50());
-    physics->held28.set(new Object00b46660);
-    physics->held30.set(new Object016b1ac8);
-    physics->held38.set(new Object00b45590);
-    physics->held40.set(new Object016b6260);
-    physics->held48.set(new Object00b46c90);
-    physics->held50.set(new Object00b49750);
-    physics->held58.set(FUN_00c63220(64));
-    held58.set(physics);
+    held58.set(createPhysics());
 
     /* the objects the game holds, each made and taken by its reference
      * (0x1d6e44 to 0x1d8c44) */
-    held98.set(static_cast<Owner01336680 *>(D_5945a38->object(Name(), D_5814530)));
-    held18.set(D_5945a38->object(Name("navmeshmanager"), D_5820098));
-    held30.set(D_5945a38->object(Name("pamanagertask"), D_5822448));
+    held98.set(static_cast<Owner01336680 *>(createUnnamedOwner()));
+    helda0.set(new Object016c7040);
+    held18.set(createNavmeshManager());
+    held20.set(new Object016adf38);
+    held28.set(new Object016ac780);
+    held30.set(createPaManagerTask());
+    held38.set(new Object016a78c8);
     held40.set(static_cast<Cameras00617af0 *>(FUN_005fb120()));
-    held60.set(D_5945a38->object(Name("VolumeManager"), D_581cdf8));
-    held68.set(static_cast<Object016aeb28 *>(D_5945a38->object(Name("PathManager"), D_581bb90)));
+    held60.set(createVolumeManager());
+    held68.set(static_cast<Object016aeb28 *>(createPathManager()));
     held70.set(FUN_007dfb90());
     held78.set(static_cast<Member057c9390_78 *>(FUN_00a319f0()));
-    held80.set(D_5945a38->object(Name("mission_commands"), D_581f4c0));
-    held88.set(D_5945a38->object(Name("mission_commands_break"), D_581f4c8));
-    heldb0.set(D_5945a38->object(Name("_FurControlManager"), D_57db360));
-    heldb8.set(D_5945a38->object(Name("_fade_controller"), D_57c9db8));
+    held80.set(createMissionCommands());
+    held88.set(createMissionCommandsBreak());
+    held90.set(new Object00217450);
+    heldb0.set(createFurControlManager());
+    heldb8.set(static_cast<Object016a7758 *>(createFadeController()));
     heldc0.set(new Object016ae5d0);
-    heldc8.set(static_cast<SmallAnimalNaviPointManager *>(
-        D_5945a38->object(Name("SmallAnimalNaviPointManager"), D_57da410)));
-    heldd0.set(D_5945a38->object(Name("MenuManagerInstance"), D_581e438));
-    helde8.set(D_5945a38->object(Name("_SpellSystemTask"), D_5827ed8));
-    heldf0.set(D_5945a38->object(Name("_GuideSystemTask"), D_581e3a0));
-    heldf8.set(D_5945a38->object(Name("_SubtitleSystemTask"), D_5828448));
-    held110.set(D_5945a38->object(Name("EnvironmentMgr"), D_581d028));
+    heldc8.set(static_cast<SmallAnimalNaviPointManager *>(createSmallAnimalNaviPointManager()));
+    heldd0.set(createMenuManager());
+    helda8.set(new Object016b0f48);
+    helda8.get()->initialize();
+    helde8.set(createSpellSystemTask());
+    heldf0.set(createGuideSystemTask());
+    heldf8.set(createSubtitleSystemTask());
+    held110.set(createEnvironmentManager());
     held118.set(new Object016b1bc8);
+    held118.get()->create();
     held120.set(new Object00a073a0);
     held130.set(FUN_00a285e0());
+    held138.set(new Object016aec40);
 
     /* the names of the physics' tables, the decals' nodes, the version's name
      * and the script's functions (0x1d8cf4 to 0x1db848) */
@@ -2581,9 +2713,15 @@ int Object016a7650::FUN_001bd010() /* derived name */
     setUserFlagNames();
     setNonContactGroupNames();
     createDecalGroups();
+    D_5938c40->unknowne8.get()->unknown2c = 1;
+    D_5938c40->queue->recordCallback = FUN_00a04750;
+    D_5938c40->queue->secondRecordCallback = FUN_00a036a0;
+    addCommand("trico", &D_57c98e0);
     D_5938c40->unknown168 = Name("unversioned");
     registerGameFunctions(D_5938c40->functions);
     FUN_00c87e30(D_5938c40->functions, "PrintFps", FUN_00203740,
                  "PrintFps() Print fps, cputime, gputime.");
+    D_5938c40->world.get()->Environment->record2b0->unknown24c = 0;
+    heldb8.get()->clearSystemValue();
     return 1;
 }
