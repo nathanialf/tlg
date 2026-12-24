@@ -15,7 +15,8 @@ struct Object00618b00 { /* derived name */
 
 int FUN_00618b00(const Object00618b00 *self) /* derived name */
 {
-    const Object016b9108 *record = D_17ac870[self->unknown30.index].record18;
+    const Object016b9108 *record =
+        static_cast<const Object016b9108 *>(D_17ac870[self->unknown30.index].record18);
     int result = 0;
     if (record && ((record->flags16 & 4) || threadMayUse()))
         result = 1;

@@ -466,6 +466,10 @@ class Command016c1640 /* derived name */
         Frame016c1128 *frames); /* derived name: not written; called by FUN_0112bcd0 (0x1132a12) */
     void FUN_0112bcd0(
         float timeStep); /* derived name (func_0113d440.cpp): called by FUN_01114f30 (0x1119602) */
+    void
+    followTarget(); /* derived name: the last part but one of FUN_0112bcd0, in line there (0x1130933 to 0x1133162) */
+    void
+    neckToChain(); /* derived name: a part of FUN_0112bcd0, in line there (0x113065c to 0x113092e) */
     /* derived name (leaf_0112ac60.cpp): its script function */
     static int FUN_0112ac60(lua_State *state);
 

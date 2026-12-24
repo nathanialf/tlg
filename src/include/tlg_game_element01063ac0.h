@@ -18,16 +18,20 @@ struct Element01063ac0 { /* derived name */
     /* a record's face fills one member after the other (0x105382c to 0x10539db) */
     Element01063ac0() {}
 
-    /* from a triangle a query found (0x1053b90 to 0x1053beb) */
-    explicit Element01063ac0(const Record00220c10 &found)
+    /* made of its parts, in the query's loop alone (0x1053b90 to 0x1053beb): what it came from is
+     * handed by value, both words read ahead of the first vector's store (0x1053b95, 0x1053b99);
+     * the vectors are assigned whole, each to an address of its own (0x1053b9c, 0x1053bbc) */
+    Element01063ac0(const Vector01063ac0 &a, const Vector01063ac0 &b, const Vector01063ac0 &c,
+                    const Vector01063ac0 &plane_, Object016b9108 *object_, void *unknown48_,
+                    int unknown50_)
     {
-        corners[0] = found.corners[0];
-        corners[1] = found.corners[1];
-        corners[2] = found.corners[2];
-        plane = found.plane;
-        object = 0;
-        unknown48 = found.unknown40;
-        unknown50 = static_cast<int>(found.unknown60);
+        corners[0] = a;
+        corners[1] = b;
+        corners[2] = c;
+        plane = plane_;
+        object = object_;
+        unknown48 = unknown48_;
+        unknown50 = unknown50_;
     }
 
     Vector01063ac0 corners[3];

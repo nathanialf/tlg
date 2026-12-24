@@ -7,7 +7,6 @@
  * destructor FUN_00c1b7f0 runs as a tail call. FUN_011befa0, slot 1, is the
  * deleting one. The destructor is the class's key function, so this file
  * emits the vtable. */
-// NONMATCHING: 2577 of 3201 bytes: the members at +0xc40 and +0xe50 (Member016d65a8): as an array the destructor is inlined in a loop the base holds unrolled; as two members it stays two calls; see scratch-archive/s692/model.md
 Object016c1a48::~Object016c1a48()
 {
     if (registry)

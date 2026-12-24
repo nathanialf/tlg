@@ -34,13 +34,10 @@ static inline Object016b9108 *makePath(Object05945a38 *registry, const char *nam
  * registers it at 0x1ddce2): a command on the graphs and their nodes and
  * edges, each named by an argument. What the command answers is pushed,
  * then whether it was carried out. */
-// NONMATCHING: round 2376S (mini of 119 units): 7738 bytes for 8234, frame 0x1078 for 0x1068, the
-// local slots and the calls the base's. Register moves and the blocks' order set aside, the base
-// holds 29 instructions the build lacks, 15 of them the canary's address formed again. Left: (1) the
-// state: the build keeps it in r14 throughout, the base splits it (r8, r13, r12, [rbp-0x1060]);
-// inferred: the frame's 16 bytes go with its spill slot; (2) "DeletePath": the base tests the graph
-// for null again after the lock (0x8286d6, 0x8287b5, 0x828b64), the build's link folds removePath()'s
-// tests.
+// NONMATCHING: round 2380S (mini of 277 units): 7787 bytes for 8234, frame 0x1078 for 0x1068, the
+// local slots and the calls the base's, one return on each side. What the build lacks is the
+// allocator's: it keeps the state in r14 throughout, the base splits it (r8, r13, r12,
+// [rbp-0x1060]) and forms the canary's address again at 15 places.
 int FUN_008271e0(lua_State *state)
 {
     int result = -1; /* the values a command has pushed, -1 for a failure */

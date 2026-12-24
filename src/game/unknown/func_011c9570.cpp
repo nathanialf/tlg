@@ -147,6 +147,16 @@ Object016d6618::Object016d6618()
     slot6();
 }
 
+/* derived name: slot 3 of Object016d6618, its key function: the base holds
+ * one body for it and other classes' slots (FUN_014328e0, leaf_014328e0.cpp),
+ * so this definition is not a row; it makes the unit emit the class's vtable,
+ * which the link stage merges with the identical one of Track016d6618 */
+void Object016d6618::FUN_014328e0(FadeModel013d4610 *model, int value)
+{
+    this->model = model;
+    unknown9c = value;
+}
+
 /* FUN_01467a30: the same over the other class, two frame entries, then
  * slot 10 (FUN_01415fc0's body) */
 Object016d6668::Object016d6668()
@@ -165,22 +175,25 @@ Object016d6668::Object016d6668()
     slot10();
 }
 
+/* derived name: slot 3 of Object016d6668, its key function, as
+ * Object016d6618's above: the vtable emitted here, merged by the link stage
+ * with the identical one of Track016d6668 */
+void Object016d6668::FUN_014328e0(FadeModel013d4610 *model, int value)
+{
+    this->model = model;
+    unknown9c = value;
+}
+
 /* derived names: FUN_011bd1d0, the holder's constructor (made by
  * FUN_011b8bc0): the two bases, the tuning values, the part and the tracks
  * built in member order, then the flags, the Name from a string and the
  * pointers after it (Object016c15c0's constructor, func_010fee00.cpp, with
  * this class's members) */
-// NONMATCHING: draft (round 976C) from FUN_010f2e40's model: 4442 bytes for
-// 4413 in a probe module (with leaf_00c1b7f0.cpp, leaf_0139e0d0.cpp, whose
-// TLS access is general-dynamic where the gate's is initial-exec), every
-// member and call in the base's order; registers from the prologue (the
-// base keeps the twin tracks' vtable in r12) and FUN_01078df0's classes
-// (the null arm of the owner lookup in the inlined resizes, store widths).
 Object016c1a48::Object016c1a48(const Name &name)
     : Object00c1b7f0(name), unknown194(), unknown1c0(), point1e0(0.1f, -0.4f, 0.375f, 1.0f),
-      unknown1f0(1.4f), unknown200{0.1f,   -0.4f,   -0.375f, 1.0f,   1.4f, 6.0f, 24.0f,
-                                   0.085f, -0.022f, -0.45f,  -0.56f, 1.0f, 1.5f},
-      point240(-0.022f, -0.45f, 0.56f, 1.0f), unknown250(1.5f, 8.0f, 30.5f, 0.065f),
+      unknown1f0(1.4f), point200(0.1f, -0.4f, -0.375f, 1.0f), unknown210{1.4f, 6.0f, 24.0f, 0.085f},
+      point220(-0.022f, -0.45f, -0.56f, 1.0f), unknown230(1.5f),
+      point240(-0.022f, -0.45f, 0.56f, 1.0f), unknown250{1.5f, 8.0f, 30.5f, 0.065f},
       unknown260(1.0f), point270(0.0f, -0.5f, 0.0f, 1.0f), unknown280(1.15f),
       point290(0.0f, -0.5f, 0.0f, 1.0f), unknown2a0(0.96f), unknown2a4(1.0f), unknown2a8(1.4f)
 {

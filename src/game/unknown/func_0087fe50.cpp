@@ -142,16 +142,15 @@ bool FUN_00885840(Object016af2d8 *self) /* derived name */
             continue;
         }
         case 100:
-            if (findRootNamed<Object016ae1c0>(Name("game/stages/s01_OpeningA/demo/opA_010"),
-                                              D_58199f8)) {
+            if (findRootNamed(Name("game/stages/s01_OpeningA/demo/opA_010"), D_58199f8)) {
                 self->groupa0.state = 200;
                 self->groupa0.unknown4 = 0;
                 continue;
             }
             break;
         case 200:
-            if (Object016ae1c0 *demo = static_cast<Object016ae1c0 *>(findRootNamed<Object016ae1c0>(
-                    Name("game/stages/s01_OpeningA/demo/opA_010"), D_58199f8))) {
+            if (Object016ae1c0 *demo = static_cast<Object016ae1c0 *>(
+                    findRootNamed(Name("game/stages/s01_OpeningA/demo/opA_010"), D_58199f8))) {
                 for (Entry01372960 &entry : self->groupa0.entries) {
                     if (entry.credit.stateName == demo->stateName() &&
                         entry.credit.playTime <= demo->time3c0) {
@@ -214,16 +213,15 @@ bool FUN_00886300(Object016af2d8 *self) /* derived name */
             continue;
         }
         case 100:
-            if (findRootNamed<Object016ae1c0>(Name("game/stages/s18_EndingE/demo/ed_E_010"),
-                                              D_58199f8)) {
+            if (findRootNamed(Name("game/stages/s18_EndingE/demo/ed_E_010"), D_58199f8)) {
                 self->groupc0.state = 200;
                 self->groupc0.unknown4 = 0;
                 continue;
             }
             break;
         case 200:
-            if (Object016ae1c0 *demo = static_cast<Object016ae1c0 *>(findRootNamed<Object016ae1c0>(
-                    Name("game/stages/s18_EndingE/demo/ed_E_010"), D_58199f8))) {
+            if (Object016ae1c0 *demo = static_cast<Object016ae1c0 *>(
+                    findRootNamed(Name("game/stages/s18_EndingE/demo/ed_E_010"), D_58199f8))) {
                 for (Entry01372960 &entry : self->groupc0.entries) {
                     if (entry.credit.stateName == demo->stateName() &&
                         entry.credit.playTime <= demo->time3c0) {

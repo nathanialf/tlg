@@ -27,12 +27,24 @@ class Entry00415bb0 /* derived name */
     u8 unknown1c[0x14];
 };
 
-/* derived names: the 0x1c-byte records of the array at +0x7c8 below, a
- * name first */
+/* derived names: the 0x1c-byte records of the array at +0x7c8 below: an area and what
+ * FUN_0041c7c0 weighs it by (0x41de91 to 0x41e33d) */
 struct Named00415d50 /* derived name */
 {
-    Name name; /* +0x0 */
-    u8 unknown4[0x18];
+    Named00415d50(const Name &name, float distance, float nearness, float angle, float facing,
+                  float weight, float score)
+        : name(name), distance(distance), nearness(nearness), angle(angle), facing(facing),
+          weight(weight), score(score)
+    {
+    }
+
+    Name name;      /* +0x0 */
+    float distance; /* +0x4: from the point (0x41df69) */
+    float nearness; /* +0x8 (0x41df7e) */
+    float angle;    /* +0xc: in degrees, from the heading of the node at +0x28 (0x41e02a) */
+    float facing;   /* +0x10 (0x41e08a) */
+    float weight;   /* +0x14 (0x41e107 to 0x41e196) */
+    float score;    /* +0x18: the weight times the sum of the two (0x41e1a2) */
 };
 
 /* derived names: an entry of the table at +0x410 below, 0x18 bytes: the
@@ -136,10 +148,10 @@ class Object016a9838 : public Object016b9108 /* derived name */
     Ref00503fb0<Object016b9108> reference630;  /* +0x630 */
     int unknown638;                            /* +0x638 */
     u8 unknown63c[0x4];
-    Float4A position640; /* +0x640: a point (0x41d379) */
-    Float4A position650; /* +0x650: a point (0x41d380) */
-    u8 unknown660[0x10];
-    Name name670;                 /* +0x670 */
+    Float4A position640;          /* +0x640: a point (0x41d379) */
+    Float4A position650;          /* +0x650: a point (0x41d380) */
+    Float4A position660;          /* +0x660: where the area of +0x670 is (0x41e39a) */
+    Name name670;                 /* +0x670: the area with the best score (0x41e405) */
     Array05943280<Name> names678; /* +0x678 */
     Array05943280<Name> names690; /* +0x690 */
     Array05943280<Name> names6a8; /* +0x6a8 */
@@ -148,12 +160,20 @@ class Object016a9838 : public Object016b9108 /* derived name */
     Array05943280<Entry00415bb0> entries; /* +0x6c8 */
     float unknown6e0;                     /* +0x6e0 */
     float unknown6e4;                     /* +0x6e4: +0x6e0's value, set by restart() */
-    u8 unknown6e8[0x4];
+    float unknown6e8;                     /* +0x6e8 (0x41e14b) */
     float unknown6ec; /* +0x6ec: an angle, read for +0x6e4's in the state 2 of +0x734 (0x41e4e7) */
     float unknown6f0; /* +0x6f0: an angle (0x41e537) */
     float unknown6f4; /* +0x6f4: a distance (0x41eb0d) */
     float unknown6f8; /* +0x6f8: how near a search has to end (0x41cea1, 0x41d206) */
-    u8 unknown6fc[0x24];
+    float unknown6fc; /* +0x6fc: an angle within which nothing is taken off (0x41deb0) */
+    float unknown700; /* +0x700: a power (0x41e06c) */
+    float unknown704; /* +0x704: the factor of the nearness (0x41df7e) */
+    float unknown708; /* +0x708: the factor of the facing (0x41e08a) */
+    float unknown70c; /* +0x70c to +0x718: weights (0x41e12f to 0x41e196) */
+    float unknown710;
+    float unknown714;
+    float unknown718;
+    float unknown71c;    /* +0x71c (0x41e13a) */
     unsigned unknown720; /* +0x720: the parts the names of +0x678 are taken in (0x41ca51) */
     u8 unknown724[0x4];
     int unknown728; /* +0x728 */

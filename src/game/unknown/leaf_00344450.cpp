@@ -48,7 +48,8 @@ void FUN_00344450(Object00344450 *self) /* derived name */
     Holder00344450 *holder = D_57c9390->unknown68;
     Named00344450 *named = holder->unknownc8;
     if (named && named->name.index != 0) {
-        const Object016b9108 *record = D_17ac870[named->name.index].record18;
+        const Object016b9108 *record =
+            static_cast<const Object016b9108 *>(D_17ac870[named->name.index].record18);
         if (record && ((record->flags16 & 4) || threadMayUse()) && (self->flags238 & 1)) {
             /* the sine's reader was a debug draw compiled out of the retail
              * build; the call to the C library stays */

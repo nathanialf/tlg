@@ -16073,3 +16073,8 @@ FUN_00157690 src/libs/unknown/func_00157690.cpp _ZNK10hknpMotion12FUN_00157690ER
 _ZN14Object016c16c0C1ERK4Name src/game/unknown/func_0114ccd0.cpp
 _ZN14Object016c3580C1ERK4Name src/game/unknown/func_012eb300.cpp
 _ZN14Object016c1640C1ERK4Name src/game/unknown/func_0113d440.cpp
+FUN_008eb530 src/game/unknown/func_008ed750.cpp _Z12FUN_008eb530P9lua_State
+_ZN11hkAlgorithm18quickSortRecursiveI8hkAabb16NS_4lessIS1_EEEEvPT_iiT0_ src/libs/unknown/func_0013b5a0.cpp
+_ZN11hkAlgorithm18quickSortRecursiveIN20hknpCollidePairsTask7Entry20ENS1_12HeavierFirstEEEvPT_iiT0_ src/libs/unknown/func_0015e0c0.cpp
+_ZN14Object016c1a48C1ERK4Name src/game/unknown/func_011c9570.cpp
+FUN_011be310 src/game/unknown/leaf_011be310.cpp _ZN14Object016c1a48D1Ev

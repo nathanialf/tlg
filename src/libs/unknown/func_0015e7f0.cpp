@@ -53,8 +53,8 @@ void hknpCollidePairsTask::process()
         hkBlockStreamWriter &commandWriter = context->commandWriter->writer;
         if (pairsKind == 1) {
             Entry20 &cell = cells[i];
-            const int cellA = cell.cellA;
-            const int cellB = cell.cellB;
+            const int cellA = cell.cellA.value;
+            const int cellB = cell.cellB.value;
             CacheRange000331a0 rangeA;
             rangeA.setStartPoint(&writers.writerA0);
             writers.writerA0.stats.totalSize = 0;

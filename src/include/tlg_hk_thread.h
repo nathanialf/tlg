@@ -863,15 +863,35 @@ void FUN_0015c5f0(hknpWorldContextPool::Context *context, void *shared, int cell
 class hknpCollidePairsTask : public hkReferencedObject, public hknpTaskInterface /* derived name */
 {
   public:
+    /* A grid cell's index in a byte, 0xff for none, with an assignment of
+     * its own: the sort stores the two of an element as a byte each behind
+     * the copy of the rest (0x15e1a5 to 0x15e1b4). The type is inferred from
+     * those stores. derived names. */
+    struct CellIndex {
+        u8 value;
+
+        CellIndex &operator=(const CellIndex &other)
+        {
+            value = other.value;
+            return *this;
+        }
+    };
+
     /* An element of the array at +0xd8, 0x20 bytes (derived names): the
-     * range the batch writes, then the two grid cells it belongs to. */
-    struct alignas(16) Entry20 {
-        hkBlockStreamRange range;
+     * range the batch writes, then the two grid cells it belongs to. A new
+     * one has an empty range and nothing else set (0x15e75e). */
+    struct Entry20 {
+        Entry20()
+        {
+            range.numElements = 0;
+        }
+
+        hkBlockStreamRange range __attribute__((aligned(16)));
         /* The batch's weight; the cells are sorted heaviest first
          * (0x15e0c0). derived name. */
         int weight;
-        u8 cellB; /* derived name */
-        u8 cellA; /* derived name: 0xff for none */
+        CellIndex cellB; /* derived name */
+        CellIndex cellA; /* derived name: 0xff for none */
     };
 
     /* The order the cells are sorted in (0x15e0c0): the heavier first.

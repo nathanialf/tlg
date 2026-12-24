@@ -11,16 +11,17 @@
 #include "tlg_game_vector.h"
 
 /* derived names: an entry of Member016d65a8: two pointers and an int
- * cleared, two ints -1 (FUN_011bd1d0 from 0x11be009) */
+ * cleared, an int -1 and one cleared (one qword 0xffffffff in FUN_011bd1d0:
+ * 0x11bdff5, 0x11be019) */
 struct Entry016d65a8 { /* derived name */
 
-    Entry016d65a8() : unknown0(0), unknown8(0), unknown10(0), unknown14(-1), unknown18(-1) {}
+    Entry016d65a8() : unknown0(0), unknown8(0), unknown10(0), unknown14(-1), unknown18(0) {}
 
     void *unknown0; /* +0x0 */
     void *unknown8; /* +0x8 */
     int unknown10;  /* +0x10 */
     int unknown14;  /* +0x14: -1 */
-    int unknown18;  /* +0x18: -1 */
+    int unknown18;  /* +0x18: 0 */
 };
 
 /* derived names: the 0x210-byte members at +0xc40 and +0xe50 of
@@ -32,21 +33,29 @@ struct Entry016d65a8 { /* derived name */
 class Member016d65a8 : public Object016d65a8 /* derived name */
 {
   public:
-    Member016d65a8()
-        : unknown160(0), unknown1e8(0), unknown1f0(0), unknown1f8(0), unknown1fc(-1), unknown200(0),
-          unknown208(0)
-    {
-    }
+    Member016d65a8() : unknown160(0), unknown208(0.0f) {}
 
   private:
     void *unknown160;         /* +0x160 */
-    Entry016d65a8 entries[4]; /* +0x168 */
-    void *unknown1e8;         /* +0x1e8 */
-    void *unknown1f0;         /* +0x1f0 */
-    int unknown1f8;           /* +0x1f8 */
-    int unknown1fc;           /* +0x1fc: -1 */
-    int unknown200;           /* +0x200 */
-    void *unknown208;         /* +0x208 */
+    Entry016d65a8 entries[5]; /* +0x168: +0x204 is the last one's tail padding, not stored */
+    /* +0x208: one dword behind two that are not joined (0x11be081 to 0x11be095, 0x11be127 to
+     * 0x11be13b): a float, inferred from the stores, no reader found */
+    float unknown208;
+};
+
+/* derived names: the four fields at +0x128 of Track016d6618 and Track016d6668, a record with a
+ * constructor of its own: its 20 bytes are one clear that keeps its place ahead of the vector at
+ * +0x170, where the fields behind it are cleared last (0x11bdda9, 0x11bddbb, 0x11bddc7; the same at
+ * 0x11bde3d, 0x11bded8, 0x11bdf6c). The record is inferred from that order, its fields read in
+ * FUN_01469880 and FUN_0146b990. */
+struct Drive016d6618 { /* derived name */
+
+    Drive016d6618() : table(0), scaled(0.0f), unknownc(0.0f), unknown10(0.0f) {}
+
+    void *table;     /* +0x0: floats, and a factor at its +0x60 (0x14698ad, 0x146b9be) */
+    float scaled;    /* +0x8: an entry of the table times the factor (0x14698c9, 0x146b9da) */
+    float unknownc;  /* +0xc (0x1469902, 0x146ba13) */
+    float unknown10; /* +0x10 (0x146990d, 0x146ba1e) */
 };
 
 /* derived names: the members at +0x640 and +0x7c0 of Object016c1a48: a
@@ -58,24 +67,29 @@ class Track016d6618 : public Object016d6618 /* derived name */
 {
   public:
     Track016d6618()
-        : unknown128(), unknown138(0), unknown140(), unknown160(0), unknown170(_mm_setzero_ps())
+        : unknown140(0.0f, 0.0f, 0.0f, 0.0f), unknown150(0.0f, 0.0f, 0.0f, 0.0f), unknown160(0.0f),
+          unknown170(_mm_setzero_ps())
     {
-        unknownc0 = 0;
+        /* one qword store behind the clears (0x11bddd9): the 2 first, else the clears stand between
+         * the two; inferred from the bytes */
         unknownc4 = 2;
+        unknownc0 = 0;
         FUN_014677a0(reinterpret_cast<FramePoser013fccf0 *>(this), 3);
         unknowne8 = 2;
         unknowne0 = 3;
+        unknowne4 = 0; /* one qword store with the count (0x11bddfb) */
         recordsc8.resize(3);
         unknown170 = Vector4(0.335f, 0.345f, 0.0f, 1.0f).v;
     }
 
   private:
     u8 unknown120[0x8];
-    void *unknown128[2]; /* +0x128 */
-    int unknown138;      /* +0x138 */
-    void *unknown140[4]; /* +0x140 */
-    int unknown160;      /* +0x160 */
-    Vec4 unknown170;     /* +0x170: (0.335, 0.345, 0, 1) */
+    Drive016d6618 drive128; /* +0x128 */
+    Float4A
+        unknown140; /* +0x140: written lane by lane or by one aligned store (0x146a7b9, 0x146a7e1) */
+    Vector4Loop unknown150; /* +0x150: a point of Object016c1a48, copied whole (0x11c5fc9) */
+    float unknown160;       /* +0x160: the float behind that point (0x11c5fd2) */
+    Vec4 unknown170;        /* +0x170: (0.335, 0.345, 0, 1) */
 };
 
 /* derived names: the members at +0x940 and +0xac0 of Object016c1a48: the
@@ -85,24 +99,29 @@ class Track016d6668 : public Object016d6668 /* derived name */
 {
   public:
     Track016d6668()
-        : unknown128(), unknown138(0), unknown140(), unknown160(0), unknown170(_mm_setzero_ps())
+        : unknown140(0.0f, 0.0f, 0.0f, 0.0f), unknown150(0.0f, 0.0f, 0.0f, 0.0f), unknown160(0.0f),
+          unknown170(_mm_setzero_ps())
     {
-        unknownc0 = 0;
+        /* one qword store behind the clears (0x11bdf08): the 2 first, else the clears stand between
+         * the two; inferred from the bytes */
         unknownc4 = 2;
+        unknownc0 = 0;
         FUN_014677a0(reinterpret_cast<FramePoser013fccf0 *>(this), 3);
         unknowne8 = 2;
         unknowne0 = 3;
+        unknowne4 = 0; /* one qword store with the count (0x11bdf2a) */
         entries.resize(3);
         unknown170 = Vector4(0.4f, 0.35f, 0.0f, 1.0f).v;
     }
 
   private:
     u8 unknown11c[0xc];
-    void *unknown128[2]; /* +0x128 */
-    int unknown138;      /* +0x138 */
-    void *unknown140[4]; /* +0x140 */
-    int unknown160;      /* +0x160 */
-    Vec4 unknown170;     /* +0x170: (0.4, 0.35, 0, 1) */
+    Drive016d6618 drive128; /* +0x128 */
+    Float4A
+        unknown140; /* +0x140: written lane by lane or by one aligned store (0x146c6ad, 0x146c6d1) */
+    Vector4Loop unknown150; /* +0x150: a point of Object016c1a48, copied whole (0x11c607b) */
+    float unknown160;       /* +0x160: the float behind that point (0x11c6084) */
+    Vec4 unknown170;        /* +0x170: (0.4, 0.35, 0, 1) */
 };
 
 /* derived names: the class whose vtable is at 0x16d6548 (four slots; stored
@@ -165,6 +184,20 @@ class Object016d6578 : public Object016d6548 /* derived name */
     Frame016c1128 frames[4]; /* +0xb0 */
 };
 
+/* derived names: the last members of Object016c1a48 as a class of their own, INFERRED: FUN_011be310
+ * holds the destructor of Member016d65a8 in line twice, straight-line (0x11be591 and 0x11be805). The
+ * inliner gives two copies only where the array's loop has one call of it and is unrolled before the
+ * holder takes it in: a destructor between the two, this class's. Object016c1280's pair at +0x1140
+ * has the same two copies (0x107a5c5, 0x107a845). */
+struct Tail016c1a48 {          /* derived name */
+    Member016d65a8 members[2]; /* +0x0 */
+    /* +0x420: four arrays released last first, the elements not traced */
+    Array01343a80<u8> array420;
+    Array01343a80<u8> array438;
+    Array01343a80<u8> array450;
+    Array01343a80<u8> array468;
+};
+
 /* derived names: the class whose vtable is at 0x016c1a48
  * (config/vtables.derived.base.txt, stored by FUN_011bd1d0), over
  * Object00c1b7f0 and Object013cd320: its destructor FUN_011be310 calls
@@ -191,16 +224,23 @@ class Object016c1a48 : public Object00c1b7f0, public Object013cd320 /* derived n
 
   private:
     int unknown1c0[5]; /* +0x1c0: zero from the constructor */
-    Vector4 point1e0;  /* +0x1e0: (0.1, -0.4, 0.375, 1) */
-    float unknown1f0;  /* +0x1f0: 1.4 */
-    u8 unknown1f4[0xc];
-    float unknown200[13]; /* +0x200: tuning values, not traced */
-    Vector4 point240;     /* +0x240: (-0.022, -0.45, 0.56, 1) */
-    Vector4 unknown250;   /* +0x250: (1.5, 8, 30.5, 0.065) */
+    /* the points: 16-byte aligned (FUN_011c30b0 copies the first four whole by `vmovaps`: 0x11c5f65,
+     * 0x11c5f89, 0x11c6018, 0x11c603b), their stores with a float's alignment (`vmovups` at 0x11bd3a5,
+     * 0x11bd401, 0x11bd42b, 0x11bd43d): Vector4Loop. +0x200 mirrors +0x1e0 in z and +0x220 mirrors +0x240,
+     * a float behind each (0x11c5fa2, 0x11c5fb2, 0x11c6054, 0x11c6064); no reader of +0x270 and +0x290 was
+     * found: their type is inferred from the stores */
+    Vector4Loop point1e0; /* +0x1e0: (0.1, -0.4, 0.375, 1) */
+    float unknown1f0;     /* +0x1f0: 1.4 */
+    Vector4Loop point200; /* +0x200: (0.1, -0.4, -0.375, 1) */
+    float unknown210[4];  /* +0x210: 1.4, 6, 24, 0.085 */
+    Vector4Loop point220; /* +0x220: (-0.022, -0.45, -0.56, 1) */
+    float unknown230;     /* +0x230: 1.5 */
+    Vector4Loop point240; /* +0x240: (-0.022, -0.45, 0.56, 1) */
+    float unknown250[4];  /* +0x250: 1.5, 8, 30.5, 0.065 */
     float unknown260;     /* +0x260: 1.0 */
-    Vector4 point270;     /* +0x270: (0, -0.5, 0, 1) */
+    Vector4Loop point270; /* +0x270: (0, -0.5, 0, 1) */
     float unknown280;     /* +0x280: 1.15 */
-    Vector4 point290;     /* +0x290: (0, -0.5, 0, 1) */
+    Vector4Loop point290; /* +0x290: (0, -0.5, 0, 1) */
     float unknown2a0;     /* +0x2a0: 0.96 */
     float unknown2a4;     /* +0x2a4: 1.0 */
     float unknown2a8;     /* +0x2a8: 1.4 */
@@ -221,15 +261,14 @@ class Object016c1a48 : public Object00c1b7f0, public Object013cd320 /* derived n
     void *unknown2e8;                       /* +0x2e8: null from the constructor */
     /* +0x2f0: not traced; the constructor leaves it (the part's vtable is stored at +0x300: 0x11bd47c) */
     u8 unknown2f0[0x10];
-    Object016d6578 part300;      /* +0x300 */
-    Whole016d65f0 track430;      /* +0x430 */
-    Track016d6618 track640;      /* +0x640: destroyed by FUN_01468170 */
-    Track016d6618 track7c0;      /* +0x7c0: destroyed by FUN_01468170 */
-    Track016d6668 track940;      /* +0x940: destroyed by FUN_01467f40 */
-    Track016d6668 trackac0;      /* +0xac0: destroyed by FUN_01467f40 */
-    Member016d65a8 tracksc40[2]; /* +0xc40 */
-    /* +0x1060: the elements not traced; to the registered 0x10c0 bytes ("condorA_revisePose_Instance") */
-    Array01343a80<u8> arrays1060[4];
+    Object016d6578 part300; /* +0x300 */
+    Whole016d65f0 track430; /* +0x430 */
+    /* two arrays of two: the destructor forms the array's address ahead of the call on the last element
+     * and keeps it for the first (0x11bea75 to 0x11bea88, 0x11bea90 to 0x11beaa3) */
+    Track016d6618 tracks640[2]; /* +0x640: destroyed by FUN_01468170 */
+    Track016d6668 tracks940[2]; /* +0x940: destroyed by FUN_01467f40 */
+    /* +0xc40: to the registered 0x10c0 bytes ("condorA_revisePose_Instance") */
+    Tail016c1a48 tailc40;
 };
 
 #endif

@@ -41,7 +41,8 @@ void Object016a8910::FUN_0035b4e0()
     Holder0035b4e0 *holder = D_57c9390->unknown68;
     Named0035b4e0 *named = holder->unknownc8;
     if (named && named->name.index != 0) {
-        const Object016b9108 *record = D_17ac870[named->name.index].record18;
+        const Object016b9108 *record =
+            static_cast<const Object016b9108 *>(D_17ac870[named->name.index].record18);
         if (record && ((record->flags16 & 4) || threadMayUse())) {
             if (unknown238 & 1) {
                 /* a call in each arm (cookbook 1153: the zero on its own block, the

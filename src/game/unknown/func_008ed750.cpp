@@ -929,9 +929,6 @@ extern Type00503fb0 *D_5939080; /* derived name: the node's type */
  * one derived from it), or one of the nodes above it, has the Name its second
  * argument's string makes, as a boolean; returns 1 (one result). The C
  * function's own name is unknown. */
-// NONMATCHING: the reload of the child's Name spilled across the thread flag's address: the base
-// reloads it once where the two found paths meet (the found node tested for null first, its
-// failure joining the lookup's other failures), the build on each path before the test.
 int FUN_008eb530(lua_State *state) /* derived name */
 {
     int count = ((char *)state->top - (char *)state->base) / sizeof(HksObject);

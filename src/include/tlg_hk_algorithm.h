@@ -38,14 +38,21 @@ template <typename T> inline void swap(T &x, T &y)
  * j first (both instantiations hold `cmp j, i; jl` and the store to [j]
  * before the store to [i]); the two are told apart as j against i too, which
  * orders LSR's two counters of the second scan as the base has them (0x72980).
- * derived name. */
+ * The exchange is written in the loop, as in the overload below: the sort of
+ * the collide task's cells (0x15e0c0) takes the temporary's weight from the
+ * scan's own load (0x15e150) and its two cells as a word (0x15e185), where an
+ * exchange in a function of its own reads the eight bytes at once. Its
+ * temporary stands beside the pivot: with it in the loop the sorts of bytes
+ * (0x402f0, 0x18f360) step their two indices in the other order. derived
+ * name. */
 template <typename T, typename L> void quickSortRecursive(T *pArr, int d, int h, L cmpLess)
 {
-    int i, j;
     /* The pivot on a 16-byte boundary, as Havok aligns it: the vertex
      * format's 8-byte elements (0x26f20) keep it at rbp-0x40 under the guard
      * at -0x30, the eight bytes between unused. */
     T str __attribute__((aligned(16)));
+    T t __attribute__((aligned(16)));
+    int i, j;
 
 begin:
     i = d;
@@ -60,7 +67,9 @@ begin:
         }
         if (j >= i) {
             if (j != i) {
-                swap(pArr[j], pArr[i]);
+                t = pArr[j];
+                pArr[j] = pArr[i];
+                pArr[i] = t;
             }
             i++;
             j--;

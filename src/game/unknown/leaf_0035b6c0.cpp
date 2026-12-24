@@ -57,7 +57,8 @@ void FUN_0035b6c0(Object0035b6c0 *self) /* derived name */
         part->unknown48 = 16 - ((part->flags100 >> 1) & 1);
     Named0035b6c0 *named = D_57c9390->unknown68->unknownc8;
     if (named && named->name.index != 0) {
-        const Object016b9108 *record = D_17ac870[named->name.index].record18;
+        const Object016b9108 *record =
+            static_cast<const Object016b9108 *>(D_17ac870[named->name.index].record18);
         if (record && ((record->flags16 & 4) || threadMayUse()))
             self->slot10(0);
     }

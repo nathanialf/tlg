@@ -761,6 +761,14 @@ static inline void resetFrame(Frame016c1128 &frame)
     frame.resetSecond();
 }
 
+/* derived name: how hard the object is drawn to its place and to its turn. Both are read ahead of the
+ * first one's store at 0x1056b26, 0x1056b2c, 0x1056b32 and at 0x105828c, 0x1058298, 0x105829f */
+static inline void setPulls(Object013f7390 &hand, float position, float rotation)
+{
+    hand.positionPull = position;
+    hand.rotationPull = rotation;
+}
+
 /* derived name: the member in state 0: a place looked for, and what it is found on taken hold of
  * (0x1055fac to 0x1056187, 0x1057667 to 0x1057691) */
 inline bool Object01052d30::findHold(const FadeState016c1040 *state, Object013f7070 &member,
@@ -802,8 +810,7 @@ inline int Object01052d30::takeHold(const FadeState016c1040 *state, Object013f70
             return 3;
         const float step = model->owner28->rateOf(model->name30)->values.period;
         Object013f7390 &hand = member.unknown100;
-        hand.positionPull = pull->position;
-        hand.rotationPull = pull->rotation;
+        setPulls(hand, pull->position, pull->rotation);
         if (hand.slots[0].count != 0) {
             const Frame016c1128 wanted =
                 underRotation(offsetFrom(reach.frame, hand.slots[0].frame.unknown0),
@@ -955,7 +962,10 @@ void Object01052d30::FUN_010532f0(FadeState016c1040 *state)
         query.FUN_0021e410(unknown410.get(), &records, 0);
         const Record00220c10 *last = query.found().end();
         for (const Record00220c10 *found = query.found().begin(); found != last; ++found)
-            FUN_01063ac0(&triangles, Element01063ac0(*found));
+            FUN_01063ac0(&triangles,
+                         Element01063ac0(found->corners[0], found->corners[1], found->corners[2],
+                                         found->plane, 0, found->unknown40,
+                                         static_cast<int>(found->unknown60)));
     }
 
     /* a box about each triangle, a little larger than it */
@@ -1124,8 +1134,7 @@ void Object01052d30::FUN_010532f0(FadeState016c1040 *state)
         Frame016c1128 &placed = member.unknown20;
         Object013f7390 &hand = member.unknown100;
         if (member.unknown40 == 2) {
-            hand.positionPull = pulls->heldPosition;
-            hand.rotationPull = pulls->heldRotation;
+            setPulls(hand, pulls->heldPosition, pulls->heldRotation);
             if (hand.slots[0].count != 0) {
                 const Frame016c1128 wanted =
                     underRotation(offsetFrom(reach.frame, hand.slots[0].frame.unknown0),
@@ -1139,8 +1148,7 @@ void Object01052d30::FUN_010532f0(FadeState016c1040 *state)
             placed = FUN_013f77a0(&hand);
             member.aim(seat.unknown50);
         } else {
-            hand.positionPull = pulls->position;
-            hand.rotationPull = pulls->rotation;
+            setPulls(hand, pulls->position, pulls->rotation);
             if (hand.slots[0].count != 0) {
                 const Frame016c1128 wanted =
                     underRotation(offsetFrom(reach.frame, hand.slots[0].frame.unknown0),

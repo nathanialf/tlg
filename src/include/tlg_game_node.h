@@ -453,30 +453,36 @@ inline Object016b9108 *usableNamed(const Name &name) /* derived name */
 
 /* the object a name names (the record of its entry in the name table) when
  * this thread may use it and its type at +0x18 is `type` or derives from it,
- * else null; nothing is looked up for a null type. T derives from
- * Object016b9108. The two flags are tested in place, the object's word read
- * before the thread's flag's address (`movzx r, word [obj+0x16]`, then `mov
- * al, [rax]; xor al, 1; test al, 1`: 903 sites); the walk is kindOf's, which
- * hands back the object, so the found object is tested for null again after
- * the walk's loop (0x858390: `test r14, r14` at 0x8583ff). Handed back as
- * the walk does, the root class: the four searches of FUN_00885840 and
- * FUN_00886300 use it so (0x8858d4, 0x885e77, 0x886394, 0x886937). */
-template <class T>
+ * else null; nothing is looked up for a null type. The two flags are tested
+ * in place, the object's word read before the thread's flag's address (`movzx
+ * r, word [obj+0x16]`, then `mov al, [rax]; xor al, 1; test al, 1`: 903
+ * sites); the walk is kindOf's, which hands back the object, so the found
+ * object is tested for null again after the walk's loop (0x858390: `test r14,
+ * r14` at 0x8583ff). The table's word is tested as it is held, then the root
+ * class is made of it once for the flags and the walk (INFERRED from
+ * FUN_008eb530, whose found paths meet in one reload at 0x8eb674, and from
+ * FUN_008271e0, which tests the found object again behind a lock at 0x8286d6
+ * and 0x8287b5). Handed back as the walk does, the root class: the four
+ * searches of FUN_00885840 and FUN_00886300 use it so (0x8858d4, 0x885e77,
+ * 0x886394, 0x886937). */
 inline Object016b9108 *findRootNamed(const Name &name, const Type00503fb0 *type) /* derived name */
 {
     if (type) {
-        T *object = static_cast<T *>(D_17ac870[name.index].record18);
-        if (object && ((object->flags16 & 4) || D_16dc098))
-            return kindOf(object, type);
+        Counted00c14bc0 *record = D_17ac870[name.index].record18;
+        if (record) {
+            Object016b9108 *object = static_cast<Object016b9108 *>(record);
+            if ((object->flags16 & 4) || D_16dc098)
+                return kindOf(object, type);
+        }
     }
     return 0;
 }
 
-/* the same as the class the caller asks for */
+/* the same as the class the caller asks for, T derived from Object016b9108 */
 template <class T>
 inline T *findNamed(const Name &name, const Type00503fb0 *type) /* derived name */
 {
-    return static_cast<T *>(findRootNamed<T>(name, type));
+    return static_cast<T *>(findRootNamed(name, type));
 }
 
 /* findNamed over kindOf's walk in line (tlg_game_object016b9108.h's

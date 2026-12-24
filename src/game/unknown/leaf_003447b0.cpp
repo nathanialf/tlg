@@ -69,7 +69,8 @@ void updateDebugDraw(Object003447b0 *self)
     Holder003447b0 *holder = D_57c9390->unknown68;
     Named003447b0 *named = holder->unknownc8;
     if (named && named->name.index != 0) {
-        const Object016b9108 *record = D_17ac870[named->name.index].record18;
+        const Object016b9108 *record =
+            static_cast<const Object016b9108 *>(D_17ac870[named->name.index].record18);
         if (record && ((record->flags16 & 4) || threadMayUse()) && self->unknown238 &&
             self->unknown240) {
             if (hasCount(*self)) {

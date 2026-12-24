@@ -13,7 +13,16 @@
  * operator delete[]), so the first fields are points */
 struct Record00415bb0 /* derived name */
 {
-    Float4A unknown0[9]; /* +0x0 */
+    Float4A from; /* +0x0: the segment's two ends (0x41d790 to 0x41d7b9) */
+    Float4A to;   /* +0x10 */
+    /* +0x20: four floats of a float's alignment: their lanes are read one by one (0x41d7be to
+     * 0x41d7cd, 0x41dc12 to 0x41dc1f), and FUN_00416db0 reads those of the segment it holds in
+     * place with an unaligned load (0x41c778). That the two ends are 16-byte aligned is inferred
+     * from the record's own alignment */
+    Float4 unknown20;
+    float fraction; /* +0x30: how far along the line something is met (0x41d74d) */
+    float unknown34[3];
+    Float4A unknown40[5]; /* +0x40 */
     u8 unknown90[0x8];
     Ref00503fb0<Object016b9108> held98; /* +0x98 */
     /* +0xa0: the place of the segment's name in the list of names, 8 bytes compared whole
