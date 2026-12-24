@@ -55,6 +55,13 @@ class Object016b2468 : public Object016b9108 /* derived name */
         return references90;
     }
 
+    /* the registered margin at +0x40, read by a script function
+     * (FUN_002e9a20, 0x2e9d09) */
+    float getUpperHeightMargin() const /* derived name */
+    {
+        return upperHeightMargin;
+    }
+
   private:
     Name name24;     /* +0x24: zero from the constructor */
     int unknown28;   /* +0x28: 1 from FUN_00a82c70 */

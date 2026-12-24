@@ -1,5 +1,6 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_creation.h"
+#include "tlg_game_holder0139d9f0.h"
 #include "tlg_game_object01388080.h"
 #include "tlg_game_object016b8b70.h"
 #include "tlg_game_object016b9108.h"
@@ -50,15 +51,11 @@ static inline void updateObject(Object016b8b70 *definition)
     Object016bd480 *object = static_cast<Object016bd480 *>(definition->getObject());
     definition->objectLock.lockWrite();
     if (changed && object) {
-        if (definition->getObject() && D_5938c40->unknown48)
-            FUN_0139d9f0(D_5938c40->unknown48, definition->getObject());
-        definition->setObject(0);
+        definition->releaseObject();
         object = 0;
     }
     if (!object) {
-        object = new Object016bd480;
-        object->FUN_00df9d80(definition);
-        definition->setObject(object);
+        object = Object016bd480::make(definition);
         changed = 1;
     }
     if (changed | all)
@@ -70,26 +67,30 @@ static inline void updateObject(Object016b8b70 *definition)
 /* derived names: the visits FUN_00d38f30 hands FUN_00cb8790 for the objects of the type at
  * 0x593ab28 (MaterialDefinition), this one where the frame has a time (0xd392a6): the two
  * tile pans moved by uvScrollSpeed as FUN_00d42170 moves its offset, then snapped */
-// NONMATCHING: 2/241 (451 bytes, base 1334): updateObject() stays a call here, in line in the
-// base from 0xd41a96; the frame and the registers follow from it
+// NONMATCHING: 239/241 (1334 bytes): FUN_00c99f90's answer is spilled (0xd41abc) behind the load
+// at 0xd41ab8 in the base, ahead of it here; nothing else differs
 int FUN_00d418a0(Object016b8b70 *self, const float &step) /* derived name */
 {
     if (self->flags16 & 2) {
         if (self->uvScrollSpeed.x != 0 || self->uvScrollSpeed.y != 0 ||
             self->uvScrollSpeed.z != 0 || self->uvScrollSpeed.w != 0) {
             float time = (self->materialFlags & 0x1000) ? frameTime() : step;
-            float u = self->texTilePan.z + self->uvScrollSpeed.x * time;
-            float v = self->texTilePan.w + self->uvScrollSpeed.y * time;
-            float detailU = self->detailTilePan.z + self->uvScrollSpeed.z * time;
-            float detailV = self->detailTilePan.w + self->uvScrollSpeed.w * time;
-            u -= floorf(u);
-            v -= floorf(v);
-            detailU -= floorf(detailU);
-            detailV -= floorf(detailV);
-            self->texTilePan.z = u;
-            self->texTilePan.w = v;
-            self->detailTilePan.z = detailU;
-            self->detailTilePan.w = detailV;
+            /* the two pans' offsets are worked as one value of four floats, each step whole: the
+             * products (0xd41927 to 0xd4193d) ahead of the sums (0xd41946 to 0xd41961), the floors
+             * (0xd4196a to 0xd4197c) ahead of the differences (0xd41982 to 0xd4198e). Inferred
+             * from that order */
+            const Float4A distance(self->uvScrollSpeed.x * time, self->uvScrollSpeed.y * time,
+                                   self->uvScrollSpeed.z * time, self->uvScrollSpeed.w * time);
+            const Float4A moved(self->texTilePan.z + distance.x, self->texTilePan.w + distance.y,
+                                self->detailTilePan.z + distance.z,
+                                self->detailTilePan.w + distance.w);
+            const Float4A whole(floorf(moved.x), floorf(moved.y), floorf(moved.z), floorf(moved.w));
+            const Float4A part(moved.x - whole.x, moved.y - whole.y, moved.z - whole.z,
+                               moved.w - whole.w);
+            self->texTilePan.z = part.x;
+            self->texTilePan.w = part.y;
+            self->detailTilePan.z = part.z;
+            self->detailTilePan.w = part.w;
         }
         self->snapTilePans();
         updateObject(self);
@@ -98,8 +99,8 @@ int FUN_00d418a0(Object016b8b70 *self, const float &step) /* derived name */
 }
 
 /* derived name: the same visit where the frame has no time (0xd392b9): nothing moves */
-// NONMATCHING: 2/171 (22 bytes, base 902): updateObject() stays a call here, in line in the
-// base from 0xd41e0c
+// NONMATCHING: 169/171 (902 bytes): FUN_00c99f90's answer is spilled (0xd41e31) behind the load
+// at 0xd41e2d in the base, ahead of it here; nothing else differs
 int FUN_00d41de0(Object016b8b70 *self, const float &)
 {
     if (self->flags16 & 2)

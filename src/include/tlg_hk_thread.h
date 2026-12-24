@@ -526,6 +526,24 @@ class RefArrays /* derived name */ : public hkReferencedObject
         dependency.after = after;
     }
 
+    /* Whether an entry's index names one: 0xffff is none (tested in line
+     * by 0x18d960, 0x18d9da to 0x18de53). derived name. */
+    static bool isSet(u16 index)
+    {
+        return index != 0xffff;
+    }
+
+    /* The same between two entries that may be none (0xffff): nothing is
+     * appended then. In line at six sites of 0x18d960 (0x18d9da, 0x18da4c,
+     * 0x18db90, 0x18dd6b, 0x18dddd, 0x18de53), the first entry tested
+     * first. derived name. */
+    void addDependencyIfSet(u16 before, u16 after)
+    {
+        if (isSet(before) && isSet(after)) {
+            addDependency(before, after);
+        }
+    }
+
     hkArray<Entry10> array10;    /* derived name */
     hkArray<Dependency> array20; /* derived name */
     hkArray<void *> array30;     /* derived name */

@@ -109,6 +109,27 @@ struct WallSample003cc680 { /* derived name */
     WallReach003cc680 reach; /* +0x20 */
 };
 
+/* derived names: the space beside the way that a wall takes, by side (the
+ * path generator's list at +0x3578 and the one at +0x36e0, read by
+ * FUN_003d6020). 0x80 bytes (the list's stride, 0x3d6467). */
+struct WallInflSpace003d6020 { /* derived name */
+
+    /* whether the wall is on a side, on any with a negative one (0x3d6300 to
+     * 0x3d6322: the bit's test, 0x3d6316, ahead of the other, 0x3d631a) */
+    int isOnSide(int side) const /* derived name */
+    {
+        return side >= 0 ? sides & (1 << side) : sides != 0;
+    }
+
+    int sides; /* +0x0: a bit for each side */
+    u8 unknown4[0x2c];
+    float distances[2]; /* +0x30: by side */
+    u8 unknown38[0x8];
+    Float4A position; /* +0x40 */
+    Float4A normal;   /* +0x50 */
+    u8 unknown60[0x20];
+};
+
 /* derived name: builds a path from a line of points; its body is not
  * written (0xab2fb0). The two pointers are the path generator's +0x3ad0 and
  * +0x3ae8 or both null */
@@ -164,10 +185,11 @@ struct Holder00301740 : Counted00c14bc0 { /* derived name */
     }
 
     u8 unknownc[0x80];
-    float unknown8c;   /* +0x8c */
-    float unknown90;   /* +0x90 */
-    float cutFrontLen; /* +0x94: "cutFrontLen" */
-    u8 unknown98[0x18];
+    float totalFrontLen; /* +0x8c: "totalFrontLen" */
+    float totalBackLen;  /* +0x90: "totalBackLen" */
+    float cutFrontLen;   /* +0x94: "cutFrontLen" */
+    float frontFullLen;  /* +0x98: "frontFullLen" */
+    u8 unknown9c[0x14];
     Record0031de50 *unknownb0; /* +0xb0 */
     u8 unknownb8[0x10];
     int suspendTick;        /* +0xc8: "suspendTick" */
@@ -216,7 +238,16 @@ struct Holder00301740 : Counted00c14bc0 { /* derived name */
     float step; /* +0x34f4: "scanWallStep" */
     u8 unknown34f8[0x8];
     WallSample003cc680 kept; /* +0x3500 */
-    u8 unknown3530[0x3a2c - 0x3530];
+    u8 unknown3530[0x8];
+    float wallInflSmplIntv; /* +0x3538: "wallInflSmplIntv" */
+    u8 unknown353c[0x3578 - 0x353c];
+    /* +0x3578: one for each step of the way, wallInflSmplIntv apart */
+    Array05943280<WallInflSpace003d6020> wallInflSpaces; /* derived name */
+    u8 unknown3590[0x36d0 - 0x3590];
+    int hasWallInflSpace; /* +0x36d0 */ /* derived name */
+    u8 unknown36d4[0xc];
+    WallInflSpace003d6020 wallInflSpace; /* +0x36e0 */ /* derived name */
+    u8 unknown3760[0x3a2c - 0x3760];
     u32 flags; /* +0x3a2c: "dispFlags" */
     u8 unknown3a30[0x3ad0 - 0x3a30];
     /* +0x3ad0, +0x3ae8: emptied and set to -1 before FUN_00ab2fb0 is given
@@ -430,8 +461,10 @@ class Object016a8430 : public Object016b2930 /* derived name */
     u8 unknown6f4[0x4];
 
   public:
-    /* +0x6f8: "Ai2AreaInformation" (regs.txt), null from the constructor */
-    Object016b2468 *areaInformation; /* derived name */
+    /* +0x6f8: "Ai2AreaInformation", a counted reference: the destructor
+     * empties it and drops its count (0x2ffff2), and FUN_002e9a20 copies it
+     * (the raise at 0x2e9c54) */
+    Ref00503fb0<Object016b2468> Ai2AreaInformation;
     /* +0x700: "isAreaInfoEnable" (regs.txt); FUN_00336820 reads the area
      * information only when it is 1 */
     int isAreaInfoEnable;

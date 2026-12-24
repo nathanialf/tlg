@@ -47,6 +47,18 @@ class Object016bd480 : public Object016b7670 /* derived name */
 
     virtual ~Object016bd480();
 
+    /* derived name: a definition's object made, its records' buffers with it,
+     * and kept by the definition. In line in FUN_00d418a0 (0xd41bc7 to
+     * 0xd41d6b), FUN_00d41de0 (0xd41f37 to 0xd420fe) and FUN_00d2d0e0
+     * (0xd2db10 to 0xd2dcc0) */
+    static Object016bd480 *make(Object016b8b70 *definition)
+    {
+        Object016bd480 *object = new Object016bd480;
+        object->FUN_00df9d80(definition);
+        definition->setObject(object);
+        return object;
+    }
+
     /* derived name: the buffers are to be written again (0xd41d77) */
     void setChanged()
     {

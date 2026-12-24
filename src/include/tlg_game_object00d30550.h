@@ -58,6 +58,13 @@ class Object016ba268 : public Object016b9108 /* derived name */
         unknown38 = object;
     }
 
+    /* derived name: the object handed back to the holder, where the game has
+     * one, and forgotten; in line in the destructor (0xd30550), FUN_00d51e60,
+     * FUN_00d66530, FUN_00d418a0 (0xd41b96 to 0xd41bb4) and FUN_00d41de0
+     * (0xd41f06 to 0xd41f24). Defined in tlg_game_holder0139d9f0.h, which has
+     * the holder */
+    void releaseObject();
+
   protected:
     /* the object taken out of its list: the next one's link pointed at
      * this one's, the link that pointed at this one at the next, both

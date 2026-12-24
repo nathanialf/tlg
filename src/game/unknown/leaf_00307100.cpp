@@ -33,7 +33,7 @@ void Object016a8430::slot20(float step)
                                     turn->blocked = 1;
                                     break;
                                 }
-                                if (i * ahead->distance > CondorPathGen.get()->unknown8c)
+                                if (i * ahead->distance > CondorPathGen.get()->totalFrontLen)
                                     break;
                             }
                         }

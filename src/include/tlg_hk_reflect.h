@@ -12440,8 +12440,10 @@ struct BroadPhaseAabbQuery /* derived name */
 class hknpWorldObject1e0 /* derived name */
 {
   public:
-    virtual void unknownVirtual0();
-    virtual void unknownVirtual1();
+    /* Empty and inline: the layers' destructor (0x140e70) stores its own
+     * vtable alone. */
+    virtual ~hknpWorldObject1e0() {}
+
     virtual void unknownVirtual2();
     /* Slot 3: bodies taken out of the broad phase (the world's removal,
      * 0x4e8b7, hands it the ids and the world's bodies). derived name. */

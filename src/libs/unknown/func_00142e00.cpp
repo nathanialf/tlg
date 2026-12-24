@@ -3,11 +3,11 @@
 
 /* derived name: slot 7 of the 0xa0-byte object of vtable 0x16a3f50: the
  * broad phase's tasks made on first use, then set up. */
-void BroadPhaseLayers00142a40::FUN_00142e00(void *argument1, void *argument2, void *argument3,
-                                            void *argument4)
+void BroadPhaseLayers00142a40::FUN_00142e00(hknpWorld *world, hknpWorldContextPool *pool,
+                                            hkBlockStream *pairsOut, RefArrays1698f80 *arrays)
 {
     if (!tasks) {
         tasks = new BroadPhaseTasks0018d640();
     }
-    tasks->FUN_0018d960(argument1, argument2, argument3, argument4);
+    tasks->FUN_0018d960(world, pool, pairsOut, arrays);
 }

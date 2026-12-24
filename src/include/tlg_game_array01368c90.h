@@ -284,11 +284,15 @@ class Object0021e350 /* derived name */
 
     /* the triangle nearest to a place (three callers: 0x747e18, 0x747ea3, 0x133cc2f), no farther
      * than the first float (0x21f67b); the other two are angles in degrees, seen from the rotation:
-     * from its upward axis and, in the level plane, from its forward one (0x21f6d7, 0x21f6f1). The
-     * int is not read */
-    void FUN_0021f350(Hit0021f8b0 *hit, const Float4A *rotation, const Float4A *position, int mask,
-                      int unknown, float farthest, float fromUp,
-                      float fromForward) const; /* derived name */
+     * from its upward axis and, in the level plane, from its forward one (0x21f6d7, 0x21f6f1).
+     * `shown` is a counted object's address at 0x747e15 (loaded from +0xadd0 of the caller's own
+     * where two of its flags are set, 0x747dc2 to 0x747dce) and null at 0x747ea0 and 0x133cc0e. The
+     * body does not read it; INFERRED: it went to a debug draw, for the callers still set it. The
+     * floats stand ahead of the mask: the entry stores the last parameter first, the mask ahead of
+     * the three floats and these ahead of the pointers (0x21f36b to 0x21f398) */
+    void FUN_0021f350(Hit0021f8b0 *hit, const Float4A *rotation, const Float4A *position,
+                      float farthest, float fromUp, float fromForward, int mask,
+                      const void *shown) const; /* derived name */
 
     const Array01343a80<Record00220c10> &found() const /* derived name */
     {

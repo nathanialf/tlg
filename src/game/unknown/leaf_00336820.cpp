@@ -52,7 +52,7 @@ int FUN_00336820(lua_State *state) /* derived name */
     if (!object || !object->isKindOf(D_5829020))
         return 0;
     Object016a8430 *condor = static_cast<Object016a8430 *>(object);
-    if (condor->isAreaInfoEnable != 1 || !condor->areaInformation)
+    if (condor->isAreaInfoEnable != 1 || !condor->Ai2AreaInformation.get())
         return 0;
     const Skeleton0148a5e0 skeleton = {condor->model()};
     if (!skeleton.model)
@@ -67,7 +67,7 @@ int FUN_00336820(lua_State *state) /* derived name */
     Array01343a80<float> centerLeft;
     bool failed = true;
     if (joint) {
-        Object016b2468 *information = condor->areaInformation;
+        Object016b2468 *information = condor->Ai2AreaInformation.get();
         upperRight.removeAll();
         upperLeft.removeAll();
         centerRight.removeAll();

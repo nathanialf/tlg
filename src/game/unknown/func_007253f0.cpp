@@ -41,7 +41,12 @@ Name D_5816dd4(D_15cb5e6, false);
 void Object016ac7c8::FUN_007204d0(float elapsed)
 {
     ScopedLock059458a4 guard(lockad0);
-    if (fabsf(elapsed) < 0.00001f || !node || !(node->unknown24 & 1)) {
+    /* both answers are ints: each is made in 32 bits where it is asked, the time's ahead of the
+     * node's test (0x720624, in eax), the node's on either way (0x72062c, 0x720636, in r14d), and
+     * they are joined before the one test (0x72063b) */
+    const int noTime = fabsf(elapsed) < 0.00001f;
+    const int inactive = node ? !(node->unknown24 & 1) : 1;
+    if (noTime | inactive) {
         FUN_01367fa0(unknownb40);
         return;
     }
@@ -53,24 +58,41 @@ void Object016ac7c8::FUN_007204d0(float elapsed)
     flagProperties.push(deltaFlags);
     flagProperties.push(physicsFlags);
 
+    /* the node is tested once for all that is asked of it (0x720718). Three answers are bytes set by
+     * hand on each way: a node (al: 1 at 0x7207ef and 0x72080f, 0 at 0x7207ce), one of the model's
+     * type (r14b: 1 at 0x720769, 0 at 0x720748 and 0x7207d3), an animation (cl: 1 at 0x72080b, 0 at
+     * 0x720814). INFERRED: that they are u8 and not bool, from their tests standing in one row with
+     * the pointers' (0x720816 to 0x72083b) */
     Object016b85e0 *holder = node;
-    const bool hasModel = holder && holder->isKindOf(D_59453d8);
-    Model0148a5e0 *model = hasModel ? FUN_00ca2f80(holder) : 0;
-    CharacterAnimationExt *animation =
-        holder ? static_cast<CharacterAnimationExt *>(holder->component(D_57db090)) : 0;
+    u8 hasNode = 0;
+    u8 hasModel = 0;
+    u8 hasAnimation = 0;
+    Model0148a5e0 *model = 0;
+    CharacterAnimationExt *animation = 0;
     const AnimationAssociationData *association = 0;
-    if (animation) {
-        CustomAnimationClip *clip = animation->customAnimationClip.get();
-        if (clip && clip->animationAssociationDatas.size())
-            association = clip->animationAssociationDatas[0].get();
+    if (holder) {
+        hasNode = 1;
+        if (holder->isKindOf(D_59453d8)) {
+            model = FUN_00ca2f80(holder);
+            hasModel = 1;
+        }
+        animation = static_cast<CharacterAnimationExt *>(holder->component(D_57db090));
+        if (animation) {
+            hasAnimation = 1;
+            CustomAnimationClip *clip = animation->customAnimationClip.get();
+            if (clip && clip->animationAssociationDatas.size())
+                association = clip->animationAssociationDatas[0].get();
+        }
     }
-    if (holder && hasModel && model && animation && association && animation->unknown98) {
+    if (hasNode && hasModel && model && hasAnimation && association && animation->unknown98) {
         if (!(holder->unknown24 & 1))
             return;
         if (unknownae0 & 4)
             FUN_00214e10(&unknown14d0);
         if (unknown14d0.unknown8)
             unknown14d0.FUN_00216780();
+        /* the association is read again by the part not written, at 0x722e0e: with that read the
+         * six tests above stand as the base's do (measured by a diagnostic, round 2494F) */
         const Step007755e0 step(this, elapsed);
     }
 }

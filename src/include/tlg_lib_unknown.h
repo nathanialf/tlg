@@ -3112,6 +3112,44 @@ struct BroadPhaseTaskData0018d050 /* derived name */
     hkBlockStream *newPairs;           /* derived name */
 };
 
+/* An entry 0x18d960 builds on its stack to sort (derived names): a layer
+ * and the key it is sorted by, the number of boxes in its tree. The layer is
+ * an int: it is widened with its sign (0x18db59). */
+struct SortEntry0018d960 /* derived name */
+{
+    int layer;
+    int key;
+};
+
+/* The entries' order, the larger key first. derived name. */
+struct KeyGreater0018d960 /* derived name */
+{
+    bool operator()(const SortEntry0018d960 &a, const SortEntry0018d960 &b) const
+    {
+        return a.key > b.key;
+    }
+};
+
+/* A second entry 0x18d960 builds on its stack to sort (derived names), 16
+ * bytes: a layer pair's index, its two layers and the key it is sorted by,
+ * the number of boxes in both layers' trees (0x18dca0 to 0x18dcd9). */
+struct PairSortEntry0018d960 /* derived name */
+{
+    int index;
+    int layerA;
+    int layerB;
+    int key;
+};
+
+/* The entries' order, the larger key first. derived name. */
+struct PairKeyGreater0018d960 /* derived name */
+{
+    bool operator()(const PairSortEntry0018d960 &a, const PairSortEntry0018d960 &b) const
+    {
+        return a.key > b.key;
+    }
+};
+
 class BroadPhaseTasks0018d640 : public BroadPhaseTaskData0018d050 /* derived name */
 {
   public:
@@ -3126,8 +3164,13 @@ class BroadPhaseTasks0018d640 : public BroadPhaseTaskData0018d050 /* derived nam
      * single ones first. */
     ~BroadPhaseTasks0018d640();
 
-    void FUN_0018d960(void *argument1, void *argument2, void *argument3,
-                      void *argument4); /* derived names */
+    /* The head set up for a step and the step's tasks added to the arrays
+     * with their dependencies (0x18d960): the dirty bodies' update when
+     * bodies are marked, the finish, the layers' updates and the collide
+     * tasks, each list with the fullest trees first, and the export of the
+     * new pairs. derived names. */
+    void FUN_0018d960(hknpWorld *world, hknpWorldContextPool *pool, hkBlockStream *pairsOut,
+                      RefArrays1698f80 *arrays);
 
     /* The constructor's tasks (derived names): the dirty bodies' update, the
      * update of each of eight layers (with the layer, 0 to 7), the export
@@ -7419,7 +7462,7 @@ void FUN_00144170(const BroadPhaseTree00142a40 *tree, int root, const hknpRayCas
                   const hkcdRay *ray, RayCastContext00144a60 *context,
                   hknpCollisionQueryCollector *collector);
 
-class BroadPhaseLayers00142a40 /* derived name */
+class BroadPhaseLayers00142a40 : public hknpWorldObject1e0 /* derived name */
 {
   public:
     /* The world's broad phase (0x140a60; the world at 0x499a0 and
@@ -7463,8 +7506,8 @@ class BroadPhaseLayers00142a40 /* derived name */
 
     /* Slot 7 (0x142e00): the tasks made on first use, then set up from the
      * arguments as they came. derived name. */
-    void FUN_00142e00(void *argument1, void *argument2, void *argument3,
-                      void *argument4); /* derived names */
+    void FUN_00142e00(hknpWorld *world, hknpWorldContextPool *pool, hkBlockStream *pairsOut,
+                      RefArrays1698f80 *arrays); /* derived names */
 
     /* Slot 9 (0x142ea0): under the timer "FindAllPairs", each pair of
      * layers' trees walked against each other through the world's

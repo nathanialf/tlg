@@ -2,8 +2,8 @@
 #include "tlg_game_clamp.h"
 #include "tlg_game_object016a7650.h"
 #include "tlg_game_object016aed28.h"
+#include "tlg_game_unitdirection.h"
 #include "tlg_libc.h"
-#include "tlg_math.h"
 
 extern Type00503fb0 *D_581b510; /* derived name: the "GameObjectExt" component's type */
 
@@ -33,30 +33,6 @@ static inline bool operator!=(const Matrix01343890 &a, const Matrix01343890 &b)
             a.rows[i].z != b.rows[i].z || a.rows[i].w != b.rows[i].w)
             return true;
     return false;
-}
-
-/* derived name: a direction made of unit length where it stands, zero for one
- * within 1e-5 of no length. Twice in slot 10, on a copy each: the three lanes
- * are read together ahead of their squares and the first is made unit before
- * the second is read (0x83f49b to 0x83f502, 0x83f506 to 0x83f55c), as in
- * FUN_00978050 (0x9780a5 to 0x978101, 0x97810c to 0x978166) and FUN_00f7d610
- * (0xf81573 to 0xf815db, 0xf815df to 0xf8164a); the users of unitDirection()
- * read z behind the first two squares */
-static inline void makeUnit(Float4A &v) /* derived name */
-{
-    const float lengthSquared = v.x * v.x + v.y * v.y + v.z * v.z;
-    const float scale = lengthSquared - 1e-5f * 1e-5f > 0.0f ? 1.0f / sqrtf(lengthSquared) : 0.0f;
-    v.x *= scale;
-    v.y *= scale;
-    v.z *= scale;
-}
-
-/* the dot product of the first three lanes, of the two directions slot 10 has
- * made unit: its sum is x, z, y with the first scale the left factor
- * (0x83f56f to 0x83f577), as in FUN_00978050 (0x978178 to 0x978188) */
-static inline float dot(const Float4A &a, const Float4A &b) /* derived name */
-{
-    return a.x * b.x + a.y * b.y + a.z * b.z;
 }
 
 /* derived names: the volume's settings brought into their bounds and what

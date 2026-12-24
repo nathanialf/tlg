@@ -75,9 +75,10 @@ NOINLINE void FUN_0134b910(Float4A *out, const Float4A &q) /* derived name */
  * FUN_002f9ed0 (a tail call) */
 Object016a8430::Object016a8430(const Name &name)
     : Object016b2930(name), CondorAi2Controller(), CondorAi2SlideController(), turnController(),
-      CondorPathGen(), areaInformation(0), tailPulse(), tailSupport(), unknown748(0), unknown750(0),
-      beakAnim(), assumedGaze(), spEdge(), smallAnimalRecognizer(), activeMove(), unknown790(0),
-      unknown18f0(0), unknown18f4(0), unknown1a40(0), unknown1a50(0.0f, 0.0f, 0.0f, 0.0f)
+      CondorPathGen(), Ai2AreaInformation(), tailPulse(), tailSupport(), unknown748(0),
+      unknown750(0), beakAnim(), assumedGaze(), spEdge(), smallAnimalRecognizer(), activeMove(),
+      unknown790(0), unknown18f0(0), unknown18f4(0), unknown1a40(0),
+      unknown1a50(0.0f, 0.0f, 0.0f, 0.0f)
 {
     setLanes(unknown1a70, VECTOR_W);
     unknown1a60 = unknown1a70;

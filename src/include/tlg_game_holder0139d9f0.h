@@ -4,6 +4,8 @@
 #ifndef TLG_GAME_HOLDER0139D9F0_H
 #define TLG_GAME_HOLDER0139D9F0_H
 
+#include "tlg_game_object00d30550.h"
+#include "tlg_game_object01388080.h"
 #include "tlg_game_array01343a80.h"
 
 /* derived names: what the holder's +0x130 points at; only its int at +0x44
@@ -27,5 +29,12 @@ struct Holder0139d9f0 { /* derived name */
 
 /* the object handed back: appended to the array under its lock */
 void FUN_0139d9f0(Holder0139d9f0 *holder, void *object); /* derived name */
+
+inline void Object016ba268::releaseObject()
+{
+    if (unknown38 && D_5938c40->unknown48)
+        FUN_0139d9f0(D_5938c40->unknown48, unknown38);
+    unknown38 = 0;
+}
 
 #endif

@@ -74,10 +74,10 @@ int FUN_003ce380(lua_State *state) /* derived name */
             holder->array3ad0.removeAll();
             holder->unknown3ae8 = -1;
             built = FUN_00ab2fb0(&points, path, &holder->array3ad0, &holder->unknown3ae8, front,
-                                 holder->cutFrontLen, holder->unknown90, path->Interval);
+                                 holder->cutFrontLen, holder->totalBackLen, path->Interval);
         } else {
-            built = FUN_00ab2fb0(&points, path, 0, 0, front, holder->cutFrontLen, holder->unknown90,
-                                 path->Interval);
+            built = FUN_00ab2fb0(&points, path, 0, 0, front, holder->cutFrontLen,
+                                 holder->totalBackLen, path->Interval);
         }
     } else {
         float front = holder->curAnimZProgress * 2.0f;
@@ -89,10 +89,10 @@ int FUN_003ce380(lua_State *state) /* derived name */
             holder->array3ad0.removeAll();
             holder->unknown3ae8 = -1;
             built = FUN_00ab2fb0(&holder->line4f8, path, &holder->array3ad0, &holder->unknown3ae8,
-                                 front, holder->cutFrontLen, holder->unknown90, path->Interval);
+                                 front, holder->cutFrontLen, holder->totalBackLen, path->Interval);
         } else {
             built = FUN_00ab2fb0(&holder->line4f8, path, 0, 0, front, holder->cutFrontLen,
-                                 holder->unknown90, path->Interval);
+                                 holder->totalBackLen, path->Interval);
         }
     }
     pushInteger(state, built);

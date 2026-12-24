@@ -30,8 +30,8 @@ int FUN_0031de50(lua_State *state)
     path->Interval = part->Interval;
     path->TurnRadius = holder->unknownb0->unknown8;
     path->WallSensorRadiusMul = part->WallSensorRadiusMul;
-    path->FrontLen = holder->unknown8c;
-    path->BackLen = holder->unknown90;
+    path->FrontLen = holder->totalFrontLen;
+    path->BackLen = holder->totalBackLen;
     if (!path)
         return 0;
     FUN_013aacc0(state, path->name.string(), path->name.length());

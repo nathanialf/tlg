@@ -592,8 +592,8 @@ void FUN_013398d0(Object013a6a50 *) /* derived name */
             }
             if (under.distance >= FLT_MAX && atHeld) { /* 0x133cbd5 */
                 Hit0021f8b0 nearest;
-                section->grid.FUN_0021f350(&nearest, &placed, &point, section->groundMask, 0,
-                                           FLT_MAX, FLT_MAX, FLT_MAX);
+                section->grid.FUN_0021f350(&nearest, &placed, &point, FLT_MAX, FLT_MAX, FLT_MAX,
+                                           section->groundMask, 0);
                 if (nearest.distance < FLT_MAX) {
                     point = nearest.point;
                     up = nearest.normal;
