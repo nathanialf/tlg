@@ -16,12 +16,11 @@ struct SetBodyMassDistributionCommand : public hkCommand /* derived name */
     hknpMassDistribution massDistribution;
 };
 
-// NONMATCHING: the free list's growth and the record copies, 217 instructions as the base, 899
-// bytes against 883: the base's linking loop is rotated under both guards with the last record
-// at the loop's exit value, where this peels the first record's blend ahead of the inner guard
-// (the select form of hkFreeListArray::grow gives the guards unrotated, the plain loop rotated
-// without the outer guard); the new record's copy is two vectors and two quadwords in the base
-// (stores reversed), three vectors here; the frame is 0x10 smaller.
+// NONMATCHING: 883 bytes and 217 instructions as the base, 134 the same text; the new record's
+// copy (0x5f0f7 to 0x5f121) is the base's. Left: the growth's linking loop (0x5f004 to 0x5f0ca),
+// where the base has only the array's data pointer ahead of the inner guard and blends each record
+// in the loop and the last one behind it, and this blends the first record ahead of the guard; the
+// frame (the mode at rbp - 0x84 in the base, rbp - 0x78 here); the registers from 0x5eeda.
 void hknpWorld::FUN_0005eec0(u32 bodyId, const hknpMassDistribution &massDistribution, int mode)
 {
     SetBodyMassDistributionCommand command(bodyId, massDistribution);
@@ -57,7 +56,7 @@ void hknpWorld::FUN_0005eec0(u32 bodyId, const hknpMassDistribution &massDistrib
         }
         const int index = bodyManager.firstFreeRecord68;
         bodyManager.firstFreeRecord68 = records[index].nextFree;
-        *reinterpret_cast<hknpMassDistribution *>(&records[index]) = massDistribution;
+        new (&records[index]) hknpMassDistribution(massDistribution);
         recordIndices.FUN_000138a0(hkContainerHeapAllocator::get(), hkUlong(bodyId),
                                    hkUlong(u32(index)));
     }

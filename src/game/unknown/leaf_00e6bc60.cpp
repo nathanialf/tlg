@@ -48,8 +48,8 @@ int FUN_00e6bc60(lua_State *state) /* derived name */
     const float targetZ = atof(targetWords.items[2]);
     Object016b85e0 *camera = static_cast<Object016b85e0 *>(D_5938c40->world->Camera.get());
     const Matrix01343890 &space = localTransform(node);
-    const Float4A eye = projected(space, eyeX, eyeY, eyeZ);
-    const Float4A target = projected(space, targetX, targetY, targetZ);
+    const Float4A eye = projected(space, Float4A(eyeX, eyeY, eyeZ, 1.0f));
+    const Float4A target = projected(space, Float4A(targetX, targetY, targetZ, 1.0f));
     float forwardX = target.x - eye.x;
     float forwardY = target.y - eye.y;
     float forwardZ = target.z - eye.z;

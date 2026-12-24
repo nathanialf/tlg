@@ -14,8 +14,8 @@ struct Pair012e05d0 /* derived name */
 {
     Pair012e05d0() : face(0), box(0) {}
 
-    Face0098dc40 *face; /* +0x0 */
-    Box0098dc40 *box;   /* +0x8 */
+    Entry01347230 *face; /* +0x0 */
+    Box0098dc40 *box;    /* +0x8 */
 };
 
 struct Result012e05d0 /* derived name */

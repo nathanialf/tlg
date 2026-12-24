@@ -58,43 +58,40 @@ static inline void pushBooleanInt(lua_State *state, int b)
     state->top = top + 1;
 }
 
-/* derived names: a script C function: for a node argument whose +0x24 has
+/* derived names: the script C function "SoldierMission_HasMirrorShield"
+ * (registered at 0x22333e): for a node argument whose +0x24 has
  * bit 0 set and that has an Object016a9b50 component, true when that
  * component's second name is the name at 0x57d6b54, else, when the node
  * has a component of the type D_57d4a68 points to, whether a kind is 10:
  * its record's (+0x390, false with none) while its part's state is 0 or
  * -1, its own at +0x368 otherwise. Pushes that and false; returns 2. */
-// NONMATCHING: mini (with func_00503fb0.cpp) 505 bytes against 520, 139/142 (round 1107E): the
-// value is an int pushed as it is, so the failure block zeroes it as the base does (`xor ecx, ecx;
-// mov [rax+8], ecx`). Residual: the two kind arms share one `sete al` and one `movzx ecx, al` here
-// (the arms' zexts folded through their join), where the base widens in each arm (`sete al; movzx
-// ecx, al; jmp`, and `xor eax, eax; movzx ecx, al` for no record); the first lookup's loop has
-// count, index and found in eax, ecx, edx where the base has ecx, edx, eax (leaf_00469d40.cpp's
-// class). Round 1113E: pushBooleanInt is a helper written for this call site to move a widening
-// and cannot stand in a row. No push in the tree takes the boolean as an int: tlg_hks.h's
-// pushBoolean takes a bool (it widens at the store), and its only int push, pushInteger, stores a
-// number (tag 3). Lua's own lua_pushboolean takes an int; a row needs the push the tree's other
-// functions use with the int from this function's own variable, which means that form of
-// pushBoolean in tlg_hks.h (465 units include it, so it is not changed in a round).
-// Round 1662E (1 compile): the out-of-line lua_pushboolean(state, result) of hks_lua_pushboolean.cpp
-// (its `b != 0` made by the link) is 61/142, 513 bytes: the arms' values fold to one bool widened
-// once at the join and the second lookup's loop is laid out before the first's exit; excluded.
+// NONMATCHING: mini (with func_00503fb0.cpp) 520 bytes as the base, 130/142, every block the base's.
+// Left: registers of the first look-up alone (0x46be11 to 0x46be67): count, index and found object in
+// ecx, edx and eax where this build has eax, ecx and edx. The allocator takes the longest range first:
+// here the count (592 slots; index and object 576 each). INFERRED: in the base the object's range was
+// the longest; its bytes show no further use of it. findComponent() for component() gives the same
+// bytes. The state
+// is read by the switch itself: a local for it joins the two arms' widening (505 bytes). pushBooleanInt
+// is written for this call: a row needs a push of tlg_hks.h that takes the int
 int FUN_0046bd20(lua_State *state) /* derived name */
 {
     int result = 0;
     if (Object016b9108 *object = activeNodeArgument(state)) {
         Object016b85e0 *node = static_cast<Object016b85e0 *>(object);
-        Object016b9108 *found = node->component(D_57d5968);
-        if (found) {
+        if (Object016b9108 *found = node->component(D_57d5968)) {
             if (static_cast<Object016a9b50 *>(found)->name38 == D_57d6b54) {
                 result = 1;
             } else if (Component0046bd20 *component =
                            static_cast<Component0046bd20 *>(node->component(D_57d4a68))) {
-                const int partState = component->part370->state84;
-                if (partState == -1 || partState == 0)
+                switch (component->part370->state84) {
+                case -1:
+                case 0:
                     result = component->record390 && component->record390->kind10 == 10;
-                else
+                    break;
+                default:
                     result = component->kind368 == 10;
+                    break;
+                }
             }
         }
     }

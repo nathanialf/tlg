@@ -1,0 +1,18 @@
+/* src/include/tlg_game_triangle0021e060.h: where a way meets a triangle (game region;
+ * docs/TARGETS.md). Every name here is derived. */
+#ifndef TLG_GAME_TRIANGLE0021E060_H
+#define TLG_GAME_TRIANGLE0021E060_H
+
+#include "tlg_game_array01368c90.h"
+#include "tlg_math.h"
+
+/* derived name: 1 when the way from one point to another meets the triangle a, b, c, whose plane is
+ * handed over beside its corners, and the place it does (0: not asked for, 0x21e32a). `frontOnly`
+ * not 0: only a way that comes from the side the plane's normal points to, one that starts or ends
+ * in the plane included; 0: a way through it from either side (0x21e099, 0x21e0e2 to 0x21e10b). Its
+ * one call hands the way's end over for the answer too (0x133c382) */
+int FUN_0021e060(const Vector01063ac0 *a, const Vector01063ac0 *b, const Vector01063ac0 *c,
+                 const Vector01063ac0 *plane, const Float4A *from, const Float4A *to, Float4A *met,
+                 int frontOnly);
+
+#endif

@@ -18,12 +18,14 @@ struct Record01047330 { /* derived name */
  * the frame's rotation and moved to its position; the results are not used
  * (the use is compiled out). Called by FUN_01039fe0 at 0x1041660 and
  * 0x10417bf with the second argument 1 */
-// NONMATCHING: 20/110, 246 bytes for 485 (round 2030S, one compile): here every add after a turn is
-// dead and gone and each point a constant stored whole; the base keeps the adds' stores to the point
-// (0x10473e2..0x10473fc) and builds the second and fourth points in a register from scalar constants
-// (0x14dc6b8..0x14dc6c8, `vunpcklps; vunpcklpd`, then four dword stores through rax): the points are
-// read after the adds in the base's source (a use the compile does not see as dead: lead, the use
-// compiled out as a call to an empty function of another unit, inlined only in the link stage).
+// NONMATCHING: 20/110, 246 bytes for 485 (round 2030S): every add after a turn is dead here and gone,
+// and each point is a constant stored whole. In the base the sums behind calls 1 to 3 stand in the
+// point's slot (0x10473e2..0x10473fc, 0x1047468..0x1047472, 0x10474a8..0x10474c2), none follows call 4
+// (0x10474f6), the position is read once for all of them (0x10473af..0x10473b9), and points 2 and 4 are
+// made in a register from scalar constants (0x14dc6b8..0x14dc6c8) and stored by words. Lead (round
+// 2478B, read in the link's passes, not a match): the use that is compiled out reads the slot whole and
+// is still a call when the link removes dead stores; a draw of twelve lines to the empty debug draws
+// is taken in line before that, and the sums go with it. The position is an object of its own.
 // Twin: FUN_0128e3b0.
 void FUN_01047330(Record01047330 *self, int first, int enabled) /* derived name */
 {

@@ -97,16 +97,38 @@ struct Entry013e9a00 /* derived name */
 
 typedef Array05943280<Entry013e9a00> Object013e9a00; /* derived name */
 
+/* derived names: what a face below belongs to; the rest is not traced */
+class Value01347370 : public Object016b9108 /* derived name */
+{
+  public:
+    int unknown24[14];
+    /* +0x5c: a bit for each of its kinds, looked at through a filter's records (0x21f014) */
+    u32 unknown5c;
+};
+
+static_assert(__builtin_offsetof(Value01347370, unknown5c) == 0x5c, "Value01347370::unknown5c");
+
+/* derived names: three words of a face that go to a query's result as one value (eight bytes and
+ * four, 0x21efca and 0x21efd9, then 0x21f0b5 and 0x21f0a9) */
+struct Words01347230 { /* derived name */
+    u32 kinds;         /* +0x0: which of its object's kinds it is of (0x21f022) */
+    int unknown4;      /* +0x4 */
+    u32 flags;         /* +0x8: 0x200000: not taken (0x1053810) */
+};
+
 /* 96 bytes, the reference at +0x58 (0x1347230: `lea rcx, [rcx+rcx*2]; shl
  * rcx, 5; mov r15, [rax+rcx+0x58]`): a face of three or four points, taken
  * by FUN_010532f0 as one triangle or two (0x1053720 to 0x1053a40) */
+/* the points are copied lane by lane (0x21eb60 to 0x21ebec) and the elements aligned on 16 bytes
+ * (0x10 for the block, FUN_01347370); the rest goes over whole */
 struct Entry01347230 /* derived name */
 {
-    Float4Data points[4]; /* +0x0 (derived name) */
-    int unknown40;        /* +0x40: not 0: four points (0x1053a12) */
-    u8 unknown44[0xc];
-    u32 flags; /* +0x50 (derived name): 0x200000: not taken (0x1053810) */
-    Ref00503fb0<Object016b9108> unknown58; /* +0x58 */
+    Float4A points[4];                    /* +0x0 (derived name) */
+    int unknown40;                        /* +0x40: not 0: four points (0x1053a12, 0x21ee50) */
+    int index;                            /* +0x44: a result's +0x60 (0x21eff2, 0x21f0bf) */
+    Words01347230 words;                  /* +0x48 */
+    int unknown54;                        /* +0x54: a result's +0x5c (0x21efe9, 0x21f0ba) */
+    Ref00503fb0<Value01347370> unknown58; /* +0x58 */
 };
 
 typedef Array05943280<Entry01347230> Object01347230; /* derived name */

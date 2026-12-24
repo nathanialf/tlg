@@ -614,7 +614,8 @@ inline void Command016c1640::followTarget()
         }
 
         /* pose 6 moved by the offsets (0x1132581 to 0x1132767), each frame's x axis laid along its way to the next
-         * (0x1132770 to 0x113297f), the last one's turned by FUN_0140b340 alone (0x1132985 to 0x1132a0e) */
+         * (0x1132770 to 0x113297f), the last one's turned by the x axis of its offset's rotation (-0x120 at 0x113298c, in
+         * the array at -0x1f0; 0x1132985 to 0x1132a0e) */
         for (int i = 0; i < 7; ++i)
             followed[i].unknown0.unaligned() += offsets[i].unknown0.unaligned();
         for (int i = 0; i < 6; ++i) {
@@ -630,7 +631,7 @@ inline void Command016c1640::followTarget()
             FUN_01401f60(&turn, &axis, way.unaligned());
             followed[i].unknown10.xyzw = product(turn, followed[i].unknown10.xyzw);
         }
-        const Float4A lastAxis = axisX(followed[6].unknown10.xyzw);
+        const Float4A lastAxis = axisX(offsets[6].unknown10.xyzw);
         const Float4A lastTurn = turnTo(lastAxis.unaligned());
         followed[6].unknown10.xyzw = product(followed[6].unknown10.xyzw, lastTurn);
         FUN_0113d0f0(followed);
@@ -937,9 +938,12 @@ inline void Command016c1640::layNeck()
         /* each from the rotation that turns nothing, its two words read in the frame (0x1130000, 0x1130007; 0x11301ac,
          * 0x11301b3 behind the first arc's calls); the twist and the swing do not change in them and are read whole once
          * ahead of them, each with its lanes and its negation (0x112ff43 to 0x112ffa8, 0x112ffb4 to 0x112fff0) */
-        const Float4A twisted = slerp(unitRotation(), twist.data(), share);
-        const Float4A swayed = slerp(unitRotation(), swing.rotation.xyzw, share);
-        const Float4A carried = product(product(twisted, swayed), rest.unknown10.xyzw);
+        /* each kept as one vector, as the twist is: the blend's three ways out meet in one register, stored once behind
+         * them (0x11301d5, 0x113026d, 0x1130295, the store 0x11302a2; the second's 0x1130506) */
+        const Vector4 twisted(slerp(unitRotation(), twist.data(), share));
+        const Vector4 swayed(slerp(unitRotation(), swing.rotation.xyzw, share));
+        const Float4A carried =
+            product(product(twisted.floats(), swayed.floats()), rest.unknown10.xyzw);
         const AxisValue01353470 frameAxis = axisX(carried);
         const Float4A frameWay = directionTo(frames.at(i).unknown0, frames.at(i + 1).unknown0);
         const Object0020d4b0 along(frameAxis, frameWay);

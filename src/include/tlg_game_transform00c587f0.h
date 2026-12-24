@@ -27,20 +27,23 @@ inline const Matrix01343890 &localTransform(const Object016b85e0 *node) /* deriv
  * coordinates, the fourth added) and scaled by one over the fourth component
  * it gets (FUN_00e6bc60: the fourth column's sum at 0xe6c0b5 to 0xe6c0fd, one
  * `vdivss` of 1.0 by it at 0xe6c160, x and y by it as a pair at 0xe6c187, z at
- * 0xe6c1c1; the second point's at 0xe6c204, 0xe6c23b and 0xe6c248) */
-inline Float4A projected(const Matrix01343890 &matrix, float x, float y, float z)
+ * 0xe6c1c1; the second point's at 0xe6c204, 0xe6c23b and 0xe6c248). INFERRED
+ * from the registers of Object016aed28's slot 45: the point is read in place,
+ * a lane as its term is made (z takes xmm4 at 0x83ff6f, behind the products of
+ * x and y in xmm2 and xmm3, 0x83ff84 and 0x83ff94) */
+inline Float4A projected(const Matrix01343890 &matrix, const Float4A &point)
 {
-    const float w =
-        x * matrix.rows[0][3] + y * matrix.rows[1][3] + z * matrix.rows[2][3] + matrix.rows[3][3];
+    const float w = point.x * matrix.rows[0][3] + point.y * matrix.rows[1][3] +
+                    point.z * matrix.rows[2][3] + matrix.rows[3][3];
     const float scale = 1.0f / w;
-    return Float4A((x * matrix.rows[0][0] + y * matrix.rows[1][0] + z * matrix.rows[2][0] +
-                    matrix.rows[3][0]) *
+    return Float4A((point.x * matrix.rows[0][0] + point.y * matrix.rows[1][0] +
+                    point.z * matrix.rows[2][0] + matrix.rows[3][0]) *
                        scale,
-                   (x * matrix.rows[0][1] + y * matrix.rows[1][1] + z * matrix.rows[2][1] +
-                    matrix.rows[3][1]) *
+                   (point.x * matrix.rows[0][1] + point.y * matrix.rows[1][1] +
+                    point.z * matrix.rows[2][1] + matrix.rows[3][1]) *
                        scale,
-                   (x * matrix.rows[0][2] + y * matrix.rows[1][2] + z * matrix.rows[2][2] +
-                    matrix.rows[3][2]) *
+                   (point.x * matrix.rows[0][2] + point.y * matrix.rows[1][2] +
+                    point.z * matrix.rows[2][2] + matrix.rows[3][2]) *
                        scale,
                    1.0f);
 }

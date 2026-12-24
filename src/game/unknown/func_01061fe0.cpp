@@ -576,7 +576,7 @@ static inline void appendFace(Array01343a80<Element01063ac0> &triangles, const E
     const Vector01063ac0 corners[3] = {Vector01063ac0(face.points[j + 2]),
                                        Vector01063ac0(face.points[j + 1]),
                                        Vector01063ac0(face.points[0])};
-    if (record.entries8.at(i).flags & 0x200000)
+    if (record.entries8.at(i).words.flags & 0x200000)
         return;
     Object016b9108 *const object = record.entries8.at(i).unknown58.get();
     Element01063ac0 triangle;
@@ -900,7 +900,7 @@ static inline Frame016c1128 frameAlong(const Object016d5528 &list, const Frame01
  * 0x105ac9f, 0x105acdd and 0x105ace5), and the division, the last statement the arms could share,
  * stands behind their joint (0x105acf9): what follows it is the two calls' one text. That it is a
  * function is inferred from the two */
-static inline float blendInOutSine(float from, float to, float along)
+static inline float blendInOutSine(float from, float to, float along) /* derived name */
 {
     const float eased = easeInOutSine(along);
     return from * (1.0f - eased) + to * eased;
@@ -1587,10 +1587,10 @@ void Object01052d30::FUN_010532f0(FadeState016c1040 *state)
                     FUN_01063f20(&member.unknown4c, distance, follow);
                     offset = member.place();
                 }
-                Float4A position(offset);
-                FUN_0134b990(&seat.unknown50.unknown10.xyzw, &position);
-                position += seat.unknown50.unknown0; /* 0x1057a06 to 0x1057a39 */
-                placed.unknown0 = static_cast<const Float4Data &>(position);
+                /* taken out of the seat's frame as it was taken in: the turned point is the
+                 * helper's own local, in the slot pointInto()'s had (0x10579bf to 0x1057a54) */
+                placed.unknown0 = static_cast<const Float4Data &>(
+                    pointOutOf(seat.unknown50.unknown0, seat.unknown50.unknown10, offset));
                 if (hand.slots[0].count != 0) {
                     placeUnder(hand.unknown0, hand.unknown40, placed, hand.slots[0].frame);
                 }

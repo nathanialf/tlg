@@ -41,12 +41,6 @@ extern const char D_15a2be0[11]; /* derived name: the format of two numbers apar
  * numbers from the event's name at +0x14 (each -1 when absent) and, unless
  * both are negative, appends an entry of that name with their squares, the
  * second number's worked out first (0xa125fe, 0xa1260c) */
-// NONMATCHING: 460 bytes of 465: the entry's name is released at an address formed again in the release's block
-// (`shl rcx, 5; lock xadd [rcx+r12+0x10]`, 0xa126f6) where the build shares the copy's (`lea rax`). Cause (round
-// 2422E, traced and compiled): the unit stage takes pushOwned() in line here, at a cost of 215 against a limit of
-// 225; in FUN_004bbcf0 the same append costs 225, stays a call until the link, and the address is formed again. With
-// an entry whose copy costs that much more the function is equal; which text of the entry the developers had is not
-// shown by any other function read
 void FUN_00a12560(Object016a7620 *event) /* derived name */
 {
     Holder00a12740 *holder = D_57c9390->unknown58->unknown18;

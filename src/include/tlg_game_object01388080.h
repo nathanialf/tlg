@@ -342,6 +342,8 @@ struct CommandQueue05938c40 { /* derived name */
     virtual void query(State0134b090 *state); /* derived name */
     /* slot 18 (`call [rax+0x90]`, 0x133a174): the components a box touches */
     virtual void query(BoxQuery013398d0 *query); /* derived name */
+    /* slot 19 (`call [rax+0x98]`, 0x21eb10): the faces of one body a box meets */
+    virtual void query(FaceQuery0021e920 *query); /* derived name */
 
     /* derived names: a reader's place in the count at +0x360 taken and given back. Defined out of
      * line in leaf_01345900.cpp: the base holds no body of either (the link drops unreferenced

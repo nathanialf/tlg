@@ -26,14 +26,14 @@ void FUN_01382430(Object0098dc40 *object) /* derived name */
     unsigned count = object->faces.size();
     if (count) {
         object->boxes.resize(count);
-        const Face0098dc40 *face = object->faces.begin();
+        const Entry01347230 *face = object->faces.begin();
         Box0098dc40 *box = object->boxes.begin();
         for (; count; --count, ++face, ++box) {
-            box->low = lowest(lowest(face->corner0, face->corner1), face->corner2);
-            box->high = highest(highest(face->corner0, face->corner1), face->corner2);
-            if (face->quad) {
-                box->low = lowest(face->corner3, box->low);
-                box->high = highest(face->corner3, box->high);
+            box->low = lowest(lowest(face->points[0], face->points[1]), face->points[2]);
+            box->high = highest(highest(face->points[0], face->points[1]), face->points[2]);
+            if (face->unknown40) {
+                box->low = lowest(face->points[3], box->low);
+                box->high = highest(face->points[3], box->high);
             }
         }
     }

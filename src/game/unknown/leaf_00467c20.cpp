@@ -4,6 +4,7 @@
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object016b85e0.h"
+#include "tlg_game_object057d6660.h"
 #include "tlg_hks.h"
 
 void FUN_00c8c290(ArgumentReader00c8c290 *reader, Object016b9108 **object); /* derived name */
@@ -41,15 +42,13 @@ static inline Object016b85e0 *nodeAt(lua_State *state, int argument)
  * weapon's node. A copy of the weapon is made (none for a type with flag 2
  * at +0x2c), marked 0x800 unless the soldier's record is of kind 10, put
  * under the node of the component of the type D_581b510 points to that the
- * soldier's name at +0xa78 names, or else under the object the Name at
- * 0x57d6b8c names (of the type D_57d6660 points to), or else under the game
- * object's node, and handed to the soldier (FUN_0045c470). Pushes the copy
- * (null when none was made); one result. */
-// NONMATCHING: in a mini with func_00503fb0.cpp and func_00cbb000.cpp 794 bytes for 796, every
-// block the base's in its order: the base keeps the stack guard's address in r13 from the entry and
-// loads it again where r13 served another value (0x467da9, 0x467ed8), the first node in rbx and the
-// pushed object in rsi; this build loads the guard's address at the end alone (cookbook 16463, the
-// open region-wide class). 3 compiles.
+ * soldier's name at +0xa78 names, or else under the "Soldiers" object the
+ * Name at 0x57d6b8c names (the class D_57d6660 is registered with), or else
+ * under the game object's node, and handed to the soldier (FUN_0045c470).
+ * The last two meet in a block of their own (0x467ed8), ahead of the first
+ * one's node: held as the root class there and made a node behind it
+ * (inferred from that block). Pushes the copy (null when none was made); one
+ * result. */
 int FUN_00467c20(lua_State *state) /* derived name */
 {
     Object016b85e0 *node = nodeAt(state, 0);
@@ -58,23 +57,25 @@ int FUN_00467c20(lua_State *state) /* derived name */
     if (node && weapon) {
         Component00469b70 *soldier = static_cast<Component00469b70 *>(node->component(D_57d4a68));
         if (soldier && !(weapon->type->flags & 2)) {
-            copy = static_cast<Object016b85e0 *>(
-                FUN_00cb8ac0(weapon->type, 1, weapon, __sync_add_and_fetch(&D_5945a14, 1)));
-            if (copy) {
+            if (Object016b85e0 *made = static_cast<Object016b85e0 *>(
+                    FUN_00cb8ac0(weapon->type, 1, weapon, __sync_add_and_fetch(&D_5945a14, 1)))) {
                 Object016b85e0 *parent = 0;
                 if (soldier->unknown390->kind != 10) {
                     if (Object016b9108 *named = usableNamed(soldier->holderName))
                         if (Object016b9108 *holder = kindOf(named, D_581b510))
                             parent = static_cast<Object01343880 *>(holder)->node;
-                    copy->unknown24 |= 0x800;
+                    made->unknown24 |= 0x800;
                 }
-                if (!parent)
-                    parent = findNamedOf<Object016b85e0>(D_57d6b8c, D_57d6660);
-                if (!parent)
-                    parent = D_5938c40->unknown108;
-                FUN_00c55dd0(copy, parent, 0);
+                if (!parent) {
+                    Object016b9108 *root = findNamedOf<Object057d6660>(D_57d6b8c, D_57d6660);
+                    if (!root)
+                        root = D_5938c40->unknown108;
+                    parent = static_cast<Object016b85e0 *>(root);
+                }
+                FUN_00c55dd0(made, parent, 0);
                 FUN_0045c470(soldier,
-                             static_cast<Value0045c470 *>(static_cast<Object016b9108 *>(copy)));
+                             static_cast<Value0045c470 *>(static_cast<Object016b9108 *>(made)));
+                copy = made;
             }
         }
     }

@@ -6,22 +6,10 @@
 
 #include "tlg_game_array.h"
 #include "tlg_game_node.h"
+#include "tlg_game_object0139b6b0.h"
 #include "tlg_game_object016b9108.h"
 #include "tlg_math.h"
 #include "tlg_simd.h"
-
-/* derived names: a face the query found, 0x60 bytes (0x10d4887): three
- * corners, a fourth for a quad (+0x40 not zero, 0x1382553), and a counted
- * reference its destructor lets go (0x11ed92e) */
-struct Face0098dc40 { /* derived name */
-    Float4A corner0;  /* +0x0 */
-    Float4A corner1;  /* +0x10 */
-    Float4A corner2;  /* +0x20 */
-    Float4A corner3;  /* +0x30 */
-    int quad;         /* +0x40 */
-    u8 unknown44[0x14];
-    Ref00503fb0<Object016b9108> held; /* +0x58 */
-};
 
 /* derived names: a face's box, its lowest and highest corners */
 struct Box0098dc40 { /* derived name */
@@ -29,7 +17,9 @@ struct Box0098dc40 { /* derived name */
     Float4A high;    /* +0x10 */
 };
 
-/* derived names: the query: the faces found, the references kept with them,
+/* derived names: the query: the faces found (0x60 bytes each, 0x10d4887: three corners, a
+ * fourth for a quad, 0x1382553, and the reference let go at 0x11ed92e: the record FUN_0021e920
+ * is given for its boxes, in line there as here), the references kept with them,
  * the box asked for by its center and half extents (FUN_0098de00 takes the
  * extents' magnitudes from and adds them to the center, 0x98de4c to
  * 0x98dec1), and one box per face, made on demand (FUN_01382430) */
@@ -45,7 +35,7 @@ struct Object0098dc40 { /* derived name */
     }
 
     u8 unknown0[0x8];
-    Array05943280<Face0098dc40> faces;                     /* +0x8 */
+    Array05943280<Entry01347230> faces;                    /* +0x8 */
     Array05943280<Ref00503fb0<Object016b9108>> references; /* +0x20 */
     int hasBox;                                            /* +0x38 */
     int boxed;                                             /* +0x3c */

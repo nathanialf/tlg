@@ -37,7 +37,8 @@ class Object013f7070
 
     /* derived name: where the angles and the distance put the member in the root frame's
      * space, zero before any aim() (func_01061fe0.cpp: in line in FUN_010532f0, 0x10578a0 to
-     * 0x10579ac, one site; that it is a function is inferred from its own test of +0x50,
+     * 0x10579ac; the same body ends at 0xf996c5 in FUN_00f96d50 and at 0x122a985 in FUN_01228180,
+     * both unwritten; that it is a function is inferred from those and from its own test of +0x50,
      * 0x10578a4, behind its caller's at 0x10575ee) */
     Float4A place() const;
 

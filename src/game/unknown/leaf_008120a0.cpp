@@ -35,6 +35,8 @@ struct Target008120a0 { /* derived name */
 // destination into the copy's block, 0x8120de). z is folded from rsi (0x8120d3), so in the base's
 // IR z's address is formed from the target itself and y's from the point's address: the two lanes
 // are not read through the same expression.
+// Round 2424E (compiled in a mini of 448 units): the compare as an inline operator!= of two points, the
+// target's point named twice and no local reference, gives the same code byte for byte.
 void FUN_008120a0(Object008120a0 *, Target008120a0 *target) /* derived name */
 {
     if (Record008120a0 *record = target->record) {

@@ -271,11 +271,8 @@ extern Type00503fb0 *D_57d4a68; /* derived name: the component's type */
  * second argument whose node has a component of D_57d4a68's type with its
  * +0x47c clear has its name put in a list (a table made at the first, from
  * 1); 1 result when any was, else 0. Each object is read from the list
- * again for its name. */
-// NONMATCHING: 1140 bytes for 1142 in the mini p9b10.sh (c1461; round 1461C, 2 compiles): only the zeros
-// of the loop are placed otherwise: the base sets the index's 0 (`xor r12d, r12d`) before the call of
-// FUN_00aa9b10 and the count's 0 in each of the two ways after its empty test (0xab048b, 0xab0664); this
-// sets the index's after the test and one count 0 before it
+ * again for its name. The index is declared ahead of the count: inferred
+ * from the order of their zeros alone (0xab0463, then 0xab048b). */
 int FUN_00ab0250(lua_State *state)
 {
     Object016b9108 *object = 0;
@@ -290,8 +287,9 @@ int FUN_00ab0250(lua_State *state)
     Array01343a80<Object016b9108 *> objects;
     objects.clear(holder->links->objects.size());
     FUN_00aa9b10(holder->links, &objects, nearSoldierName().index, 0, 0);
+    unsigned i = 0;
     int found = 0;
-    for (unsigned i = 0; i < objects.size(); ++i) {
+    for (; i < objects.size(); ++i) {
         Object00aabe40 *other = static_cast<Object00aabe40 *>(objects.at(i));
         const float dx = other->pos.x - holder->x;
         const float dy = other->pos.y - holder->y;

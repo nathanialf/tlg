@@ -10,6 +10,7 @@
 #include "tlg_game_boxquery013398d0.h"
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
+#include "tlg_game_object0139b6b0.h"
 #include "tlg_game_object016c70d0.h"
 #include "tlg_libc.h"
 #include "tlg_math.h"
@@ -58,10 +59,13 @@ class Array01368c90 /* derived name */
     u32 allocator;        /* +0x10 */
 };
 
-/* derived names: a record of the filter FUN_0021e920 takes (0x133ad64). It has no destructor: an
- * array of them ends without a walk (0x133b44a). Its members and its size are not traced */
+/* derived names: a record of the filter FUN_0021e920 takes (0x133ad64), 12 bytes (0x21f033). It has no
+ * destructor: an array of them ends without a walk (0x133b44a). What it gives to a triangle's mask goes
+ * by whether the triangle's object is of one of its kinds (0x21f037 to 0x21f04d) */
 struct Record0021e920 { /* derived name */
-    u32 unknown0;
+    u32 kinds;          /* +0x0 */
+    u32 met;            /* +0x4 */
+    u32 other;          /* +0x8 */
 };
 
 /* derived names: a cell of the grid below: the ids of what lies in it, an
@@ -174,10 +178,10 @@ struct Record00220c10 { /* derived name */
     /* +0x48: an object too, stored and compared whole (0x21f09d, 0x20d183, 0x78707b, 0x133c5e8,
      * 0x133c677); of the two one is set and the other null (0x21f094, 0x133ad24) */
     void *unknown48;
-    /* +0x50: one value, stored as eight bytes and four (0x21f0b5, 0x21f0a9) and handed on by its
-     * address (0x20d191); that it is three ints is inferred */
-    int unknown50[3];
-    int unknown5c;     /* +0x5c: -1 (0x21e8cd) */
+    /* +0x50: a face's words, one value: stored as eight bytes and four (0x21f0b5, 0x21f0a9) and
+     * handed on by its address (0x20d191) */
+    Words01347230 unknown50;
+    int unknown5c;     /* +0x5c: -1 (0x21e8cd), a face's +0x54 (0x21f0ba) */
     Mark00220c10 mark; /* +0x60 */
 };
 
@@ -254,8 +258,8 @@ class Object0021e350 /* derived name */
     void addDrawn(const Object016c70d0 *source, const Array01343a80<Record01368c90> *records,
                   const void *unknown); /* derived name */
 
-    /* the triangles of the bodies near the box; not written. Its three callers (0x20c907, 0x747d59,
-     * 0x133ad9a) hand over the same six */
+    /* the triangles of the bodies near the box. Its three callers (0x20c907, 0x747d59, 0x133ad9a)
+     * hand over the same six; the last is not read (r9 is written over at 0x21efe9) */
     void FUN_0021e920(const Array01343a80<Object01343880 *> *bodies, int mask,
                       const Array01343a80<Record0021e920> *records, const Box013398d0 *box,
                       const void *unknown); /* derived name */

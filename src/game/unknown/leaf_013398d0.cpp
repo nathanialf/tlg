@@ -21,6 +21,7 @@
 #include "tlg_game_renderable008f3650.h"
 #include "tlg_game_rigidbodyext.h"
 #include "tlg_game_transform00c587f0.h"
+#include "tlg_game_triangle0021e060.h"
 #include "tlg_game_trianglenormal.h"
 #include "tlg_game_vector.h"
 
@@ -357,12 +358,6 @@ static inline Float4A upOf(const Float4A &q)
     return Float4A(2.0f * (q.x * q.y - q.z * q.w) * inverse, (yy - xx - zz + ww) * inverse,
                    2.0f * (q.y * q.z + q.x * q.w) * inverse, 1.0f);
 }
-
-/* derived name: where the way from one point to another meets a triangle; not written (0x133c382,
- * its one call here). What the last argument is, 1 here, is not traced */
-int FUN_0021e060(const Vector01063ac0 *a, const Vector01063ac0 *b, const Vector01063ac0 *c,
-                 const Vector01063ac0 *plane, const Float4A *from, const Float4A *to, Float4A *met,
-                 int unknown);
 
 /* derived name: the way the section faces: its own direction, or the opposite of what is up where
  * it has none. In line at 0x133c6b4 to 0x133c745 and at 0x133ccc7 to 0x133cd93; that it is a

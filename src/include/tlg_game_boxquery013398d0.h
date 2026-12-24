@@ -5,6 +5,7 @@
 
 #include "tlg_game_heaparray0029ce80.h"
 #include "tlg_game_node.h"
+#include "tlg_game_object0139b6b0.h"
 #include "tlg_math.h"
 
 /* derived names: a box by its lowest and its highest corner; empty from its constructor (0x1339fc1:
@@ -46,6 +47,30 @@ struct BoxQuery013398d0 { /* derived name */
     int mask;        /* +0x20 */
     u8 unknown24[0x4];
     HeapArray0029ce80<Object01343880 *> found; /* +0x28 */
+};
+
+/* derived names: the faces of one body a box meets (slot 19 of the physics' queue, 0x21eb10). Its
+ * constructor empties it once more (0x21ea43 to 0x21eaa9: the box zero, the mask, then the array) */
+struct FaceQuery0021e920 { /* derived name */
+
+    FaceQuery0021e920()
+    {
+        clear();
+    }
+
+    void clear() /* derived name */
+    {
+        box.low.set(0.0f, 0.0f, 0.0f, 0.0f);
+        box.high.set(0.0f, 0.0f, 0.0f, 0.0f);
+        mask = 0;
+        faces.clear(0);
+    }
+
+    Box013398d0 box; /* +0x0 */
+    int mask;        /* +0x20 */
+    u8 unknown24[0x4];
+    Object01343880 *body;               /* +0x28: not set by the constructor */
+    Array01343a80<Entry01347230> faces; /* +0x30 */
 };
 
 #endif

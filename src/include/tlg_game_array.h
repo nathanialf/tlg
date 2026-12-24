@@ -83,13 +83,17 @@ template <class T> class Array05943280 /* derived name */
 
     /* appends a copy of the value, the block grown through the owner its
      * header names when it is full (FUN_008ed120: push() with the growth's
-     * reallocation looking the owner up with a null default) */
-    void pushOwned(const T &value) /* derived name */
+     * reallocation looking the owner up with a null default). The new element
+     * is the result (FUN_00370c20 returns its name: the data read again behind
+     * the copy and the index sign-extended as at() takes it, `movsxd rax, r12d;
+     * lea r12, [rax+rax*2]; shl r12, 3; add r12, [r14]` at 0x370de3) */
+    T &pushOwned(const T &value) /* derived name */
     {
         unsigned index = count++;
         if (count > capacity)
             growOwned(count);
         new (&data[index]) T(value);
+        return at(index);
     }
 
     /* the same append, the owner looked up by the heap table's own function
