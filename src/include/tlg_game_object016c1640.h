@@ -6,6 +6,7 @@
 #include <algorithm>
 #include "tlg_game_array.h"
 #include "tlg_game_block.h"
+#include "tlg_game_chain010efa90.h"
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object00c1b7f0.h"
@@ -420,20 +421,6 @@ struct Follow0112db81 {
     }
 };
 
-/* derived names: one joint on the way to the head, its frame in the space of the one ahead (0x112de69) */
-struct Joint0112de69 {    /* derived name */
-    Frame016c1128 *frame; /* +0x0 */
-    u8 unknown8[0x10];
-};
-
-/* derived name: the object that holds them, its class not traced */
-struct Object0112de61 { /* derived name */
-    u8 unknown0[0x10];
-    const int *bones; /* +0x10: INFERRED: bones of the skeleton, the first the head's (0x112ebdf) */
-    u8 unknown18[0x10];
-    Joint0112de69 *joints; /* +0x28: seven are read (0x112df64) */
-};
-
 /* derived names: the member at +0x1ac0 of Object016c1640 (its last field read is the float at +0x1a80),
  * whose destructor FUN_0112a9b0 passes the name "BirdHead_Command" to
  * FUN_00c89a10, empties the owner's reference and then releases its
@@ -460,7 +447,8 @@ class Command016c1640 /* derived name */
     Object016c1640
         *owner;     /* +0x0: the instance that holds it (its registered Status at 0x112bd3d) */
     void *unknown8; /* +0x8: the owner's +0x40 (0x11195ec) */
-    Object0112de61 *unknown10; /* +0x10 (0x112de61) */
+    Chain010efa90
+        *unknown10; /* +0x10: the neck's chain (0x112de61): handed to FUN_01431450 (0x11308f1) */
     Object0112bd56 *unknown18; /* +0x18 */
     u8 unknown20[0x8];
     Object016cde08 *pivotSet; /* +0x28: the set in use (0x112bd86, 0x112be28) */
@@ -496,7 +484,8 @@ class Command016c1640 /* derived name */
      * it is not read */
     Array05943280<Frame016c1128> *frames14e8;
     u8 unknown14f0[0x10];
-    Array05943280<int> array1500; /* +0x1500: elements not traced */
+    /* +0x1500: a frame for each bone of the skeleton, 0x20 bytes each (0x11308bf to 0x11308d2) */
+    Array05943280<Frame016c1128> array1500;
     u8 unknown1518[0x28];
     Float4A point1540;    /* +0x1540 (0x112cdb8, 0x112cdca, 0x112cde6) */
     Float4A rotation1550; /* +0x1550: turns VECTOR_Z for the neck support (0x112c716) */

@@ -7,22 +7,9 @@
 #include "tlg_types.h"
 #include "tlg_libc.h"
 #include "tlg_math.h"
+#include "tlg_game_array.h"
+#include "tlg_game_object0140dc00.h"
 #include "tlg_game_object016d4d28.h"
-
-/* derived names: a 384-byte segment record: its rest frame at +0x50, a
- * rotation at +0x70 and its length at +0x94 */
-struct Segment01431450 { /* derived name */
-    u8 unknown0[0x50];
-    Frame016c1128 rest; /* +0x50 */
-    Float4A rotation;   /* +0x70 */
-    u8 unknown80[0x14];
-    float length; /* +0x94 */
-    u8 unknown98[0xe8];
-};
-
-struct Segments01431450 {   /* derived name */
-    Segment01431450 *first; /* +0x0 */
-};
 
 /* derived names: an 80-byte curve over the chain's poses (FUN_01445ff0
  * writes one): a cubic's four points from the first pose to the seventh, then
@@ -44,10 +31,31 @@ struct Curve01445ff0 {   /* derived name */
 class Chain010efa90 : public Object016d4d28 /* derived name */
 {
   public:
-    void FUN_010efa90();                                           /* derived name */
-    void FUN_01431450(int pose, const Segments01431450 &segments); /* derived name */
-    void FUN_014362f0(int pose);                                   /* derived name */
-    void FUN_01445ff0(int index);                                  /* derived name */
+    void FUN_010efa90(); /* derived name */
+    /* the records are the 384-byte elements FUN_0113e450 makes: FUN_0112bcd0 makes seven so and hands them over
+     * (0x11306c8, 0x11308f5) */
+    void FUN_01431450(int pose, const Array05943280<Element016d5cb0> &segments); /* derived name */
+    void FUN_014362f0(int pose);                                                 /* derived name */
+    void FUN_01445ff0(int index);                                                /* derived name */
+
+    /* derived name: the frame the first key stands under, copied whole by FUN_0112bcd0 (0x113066a to 0x1130680) */
+    const Frame016c1128 &root() const
+    {
+        return frame60;
+    }
+
+    /* derived name: a key's bone of the skeleton, INFERRED from its use as the index of a bone in FUN_0112bcd0 (0x112ebdf,
+     * 0x112fc20, 0x11308b8: widened with its sign) */
+    int bone(int key) const
+    {
+        return values10.at(key);
+    }
+
+    /* derived name: a key's frame in a pose, under the key before it (0x112ec93, 0x112ed0b) */
+    const Frame016c1128 &local(int key, int pose) const
+    {
+        return sets28.at(key).frames.at(pose);
+    }
 
   protected:
     void measure(int segment) /* derived name */
@@ -81,7 +89,7 @@ class Chain010efa90 : public Object016d4d28 /* derived name */
     u8 unknowne4[0x1c];
     float *stretches; /* +0x100 */
     u8 unknown108[0xa0];
-    Segments01431450 segments; /* +0x1a8 */
+    Array05943280<Element016d5cb0> segments; /* +0x1a8 */
 };
 
 #endif

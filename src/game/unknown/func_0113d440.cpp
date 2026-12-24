@@ -285,11 +285,29 @@ static inline void setTurn(Float4A &turn, const Float4 &axis, float degrees)
     turn.w = cw;
 }
 
+/* derived name: a frame taken into its parent's space: the position less
+ * the parent's, turned back by the parent's rotation, and the rotation
+ * turned by the parent's conjugate (FUN_01430f20 and FUN_01451430, a
+ * frame's copy changed in place: `vmovaps`, then x, y and z read from it,
+ * 0x1430f74, 0x1451470; in line in FUN_0112bcd0 too, 0x1130732 to 0x11307f7) */
+inline Frame016c1128 toParentSpace(const Frame016c1128 &frame,
+                                   const Frame016c1128 &parent) /* derived name */
+{
+    Frame016c1128 local(frame);
+    local.unknown0 =
+        Float4A(local.unknown0.x - parent.unknown0.x, local.unknown0.y - parent.unknown0.y,
+                local.unknown0.z - parent.unknown0.z, local.unknown0.w);
+    FUN_0135b050(&parent.unknown10, &local.unknown0);
+    FUN_013cf1d0(&local.unknown10.xyzw, Float4A(-parent.unknown10.xyzw.x, -parent.unknown10.xyzw.y,
+                                                -parent.unknown10.xyzw.z, parent.unknown10.xyzw.w));
+    return local;
+}
+
 /* derived names: the step of the bird's head. The step's time and its rate are kept and the instance's status begins
  * anew; the pivot set asked for is taken (the one at +0x2e8 once, else the one at +0x2e0, else the first), and the set
  * at +0x2d8, a copy of it when there is none, moves towards it by pivotSetInterp. */
 // In this file for the vector constants it reads (0x5ad3520 to 0x5ad3580: 0x112c6ed, 0x112c754, 0x112c7ab, 0x112c830).
-// NONMATCHING: the first parts alone, 0x112bcd0 to 0x1130656 of 0x112bcd0 to 0x11331b2; the rest is not written. Open in
+// NONMATCHING: the first parts alone, 0x112bcd0 to 0x1130933 of 0x112bcd0 to 0x11331b2; the rest is not written. Open in
 // them: the loop over the pivots' lists is unrolled by five here and stands in the base (its inner body 0x112bfe1 to
 // 0x112c13a); the order of the interpolation's loads (0x112bfed); the way of a released object, which joins the flag's
 // one test in the base (0x112cc2b to 0x112ccb3) and has a test of its own here; ctrlFlags 0x20 and 0x100, two tests
@@ -592,7 +610,7 @@ void Command016c1640::FUN_0112bcd0(float step)
         position = Float4A(root.unknown0);
         rotation = Quaternion(root.unknown10.xyzw);
         for (int i = 0; i < 7; ++i) {
-            const Frame016c1128 &joint = *unknown10->joints[i].frame;
+            const Frame016c1128 &joint = unknown10->local(i, 0);
             Frame016c1128 next(static_cast<const Float4Data &>(position),
                                static_cast<const Float4Data &>(rotation.xyzw));
             Float4A point;
@@ -703,7 +721,7 @@ void Command016c1640::FUN_0112bcd0(float step)
 
     /* the head's bone as the skeleton stands (0x112ebe9, 0x112ebfe) */
     Frame016c1128 pose;
-    const int bone = unknown10->bones[0];
+    const int bone = unknown10->bone(0);
     instance->FUN_013ce2d0(&pose.unknown0, bone, instance->poses);
     instance->FUN_013ce660(&pose.unknown10, bone, instance->poses);
 
@@ -714,9 +732,9 @@ void Command016c1640::FUN_0112bcd0(float step)
         Array05943280<Element016d5cb0> chain;
         chain.resize(7);
         /* read once for the seven, its array at each (0x112ec81; 0x112ec93, 0x112ed0b) */
-        const Object0112de61 &way = *unknown10;
+        const Chain010efa90 &way = *unknown10;
         for (int i = 0; i < 7; ++i) {
-            const Frame016c1128 &joint = *way.joints[i].frame;
+            const Frame016c1128 &joint = way.local(i, 0);
             chain[i].reach94 =
                 sqrtf(joint.unknown0.x * joint.unknown0.x + joint.unknown0.y * joint.unknown0.y +
                       joint.unknown0.z * joint.unknown0.z);
@@ -754,9 +772,9 @@ void Command016c1640::FUN_0112bcd0(float step)
     /* each end is copied whole, by one move, the first write of its slot (0x112f180, 0x112f1b6): assigned */
     Float4A start;
     Float4A end;
-    const Vector0077bac0 fromAxis = directionX(pose.unknown10.xyzw);
+    const AxisValue01353470 fromAxis = axisX(pose.unknown10.xyzw);
     start = pose.unknown0;
-    const Vector0077bac0 toAxis = directionX(aimed.unknown10.xyzw);
+    const AxisValue01353470 toAxis = axisX(aimed.unknown10.xyzw);
     end = aimed.unknown0;
     const Float4 startAxis(fromAxis.x, fromAxis.y, fromAxis.z, 0.0f);
     const Float4 endAxis(toAxis.x, toAxis.y, toAxis.z, 0.0f);
@@ -843,14 +861,14 @@ void Command016c1640::FUN_0112bcd0(float step)
      * (r13), beside the place of its parent */
     Frame016c1128 laid;
     Float4A parentPlace(0.0f, 0.0f, 0.0f, 0.0f);
-    const int headBone = unknown10->bones[0];
+    const int headBone = unknown10->bone(0);
     instance->FUN_013ce2d0(&laid.unknown0, headBone, instance->poses);
     instance->FUN_013ce660(&laid.unknown10, headBone, instance->poses);
     instance->FUN_013ce2d0(&parentPlace, instance->bone(headBone)->parentIndex, instance->poses);
 
     /* its x axis laid along its way from the parent: the axis is made first (0x112fc8c), then the way (0x112fc91 to
      * 0x112fd27) */
-    const Vector0077bac0 boneAxis = directionX(laid.unknown10.xyzw);
+    const AxisValue01353470 boneAxis = axisX(laid.unknown10.xyzw);
     const Float4A boneWay = directionTo(parentPlace, laid.unknown0);
     const Object0020d4b0 straighten(boneAxis.x, boneAxis.y, boneAxis.z, boneWay.x, boneWay.y,
                                     boneWay.z);
@@ -864,7 +882,7 @@ void Command016c1640::FUN_0112bcd0(float step)
     const Vector0077bac0 goalWay(goal.unknown0.x - rest.unknown0.x,
                                  goal.unknown0.y - rest.unknown0.y,
                                  goal.unknown0.z - rest.unknown0.z);
-    const Vector0077bac0 restAxis = directionX(rest.unknown10.xyzw);
+    const AxisValue01353470 restAxis = axisX(rest.unknown10.xyzw);
     const float squared = goalWay.x * goalWay.x + goalWay.y * goalWay.y + goalWay.z * goalWay.z;
     const float scale = squared - 1e-5f * 1e-5f > 0.0f ? 1.0f / sqrtf(squared) : 0.0f;
     const Object0020d4b0 swing(restAxis.x, restAxis.y, restAxis.z, scale * goalWay.x,
@@ -879,10 +897,15 @@ void Command016c1640::FUN_0112bcd0(float step)
     const int lastFrame = frames.size() - 1;
     /* one division ahead of the frames, its 1 read above the test (0x112ff29, 0x112ff60) */
     const float perFrame = 1.0f / static_cast<float>(lastFrame);
+    /* the swing out of the object that made it: read whole once ahead of the frames (0x112ffb4) and used in each
+     * (0x11302d5, 0x1130320) */
+    const Float4A sway(swing.rotation.xyzw);
     for (int i = 0; i < lastFrame; ++i) {
         const float share = static_cast<float>(i) * perFrame;
-        const Float4A twisted = slerp(Float4A(VECTOR_W), twist, share);
-        const Float4A swayed = slerp(Float4A(VECTOR_W), swing.rotation.xyzw, share);
+        /* each from the rotation that turns nothing, its two words read in the frame (0x1130000, 0x1130007; 0x11301ac,
+         * 0x11301b3 behind the first arc's calls) */
+        const Float4A twisted = slerp(unitRotation(), twist, share);
+        const Float4A swayed = slerp(unitRotation(), sway, share);
         const Float4A carried = product(product(twisted, swayed), rest.unknown10.xyzw);
         const AxisValue01353470 frameAxis = axisX(carried);
         const Float4A frameWay = directionTo(frames.at(i).unknown0, frames.at(i + 1).unknown0);
@@ -895,6 +918,25 @@ void Command016c1640::FUN_0112bcd0(float step)
     }
     /* the last one takes the head's own, whatever the count (0x1130633 to 0x1130656) */
     frames.at(lastFrame).unknown10.xyzw = goal.unknown10.xyzw;
+
+    /* the neck's frames handed to the chain as its pose 6 (0x113065c to 0x11308f5): each in the space of the one before
+     * it, the first under the chain's root, its length and its rotation; and each kept as its bone's. The list is read
+     * once more ahead of the seven (0x113065c), its data at each (0x1130714) */
+    const Array05943280<Frame016c1128> &neckFrames = *frames14e8;
+    Frame016c1128 above(unknown10->root());
+    Array05943280<Element016d5cb0> segments;
+    segments.resize(7);
+    for (int i = 0; i < 7; ++i) {
+        const Frame016c1128 placed(neckFrames.at(i));
+        const Frame016c1128 local = toParentSpace(placed, above);
+        segments[i].reach94 =
+            sqrtf(local.unknown0.x * local.unknown0.x + local.unknown0.y * local.unknown0.y +
+                  local.unknown0.z * local.unknown0.z);
+        segments[i].unknown70 = local.unknown10.xyzw;
+        above = placed;
+        array1500.at(unknown10->bone(i)) = placed;
+    }
+    unknown10->FUN_01431450(6, segments);
 }
 
 /* derived name: a value clamped to [low, high] */
@@ -1319,24 +1361,6 @@ inline void Locator014310d0::handDown()
         }
     }
     FUN_014303e0(this);
-}
-
-/* derived name: a frame taken into its parent's space: the position less
- * the parent's, turned back by the parent's rotation, and the rotation
- * turned by the parent's conjugate (FUN_01430f20 and FUN_01451430, a
- * frame's copy changed in place: `vmovaps`, then x, y and z read from it,
- * 0x1430f74, 0x1451470) */
-inline Frame016c1128 toParentSpace(const Frame016c1128 &frame,
-                                   const Frame016c1128 &parent) /* derived name */
-{
-    Frame016c1128 local(frame);
-    local.unknown0 =
-        Float4A(local.unknown0.x - parent.unknown0.x, local.unknown0.y - parent.unknown0.y,
-                local.unknown0.z - parent.unknown0.z, local.unknown0.w);
-    FUN_0135b050(&parent.unknown10, &local.unknown0);
-    FUN_013cf1d0(&local.unknown10.xyzw, Float4A(-parent.unknown10.xyzw.x, -parent.unknown10.xyzw.y,
-                                                -parent.unknown10.xyzw.z, parent.unknown10.xyzw.w));
-    return local;
 }
 
 /* derived name: a frame in its parent's space taken out of it, the inverse

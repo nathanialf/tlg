@@ -34,13 +34,13 @@ void Chain010efa90::FUN_010efa90()
  * `pose` of each list a straight offset of the segment's length turned by
  * the record's rotation, the rest pose and the length, then the stretches;
  * called by 0x111ce41, 0x11308f5 and 0x1132d09 */
-void Chain010efa90::FUN_01431450(int pose, const Segments01431450 &segments)
+void Chain010efa90::FUN_01431450(int pose, const Array05943280<Element016d5cb0> &segments)
 {
     for (int i = 0; i < 7; ++i) {
-        sets28.at(i).frames.at(pose).unknown0.set(segments.first[i].length, 0.0f, 0.0f, 1.0f);
-        sets28.at(i).frames.at(pose).unknown10.xyzw = segments.first[i].rotation;
-        frames40.at(i) = segments.first[i].rest;
-        values80.at(i) = segments.first[i].length;
+        sets28.at(i).frames.at(pose).unknown0.set(segments.at(i).reach94, 0.0f, 0.0f, 1.0f);
+        sets28.at(i).frames.at(pose).unknown10.xyzw = segments.at(i).unknown70;
+        frames40.at(i) = segments.at(i).unknown50;
+        values80.at(i) = segments.at(i).reach94;
     }
     updateStretches();
 }
@@ -50,12 +50,12 @@ void Chain010efa90::FUN_01431450(int pose, const Segments01431450 &segments)
 void Chain010efa90::FUN_014362f0(int pose)
 {
     for (int i = 0; i < 7; ++i) {
-        sets28.at(i).frames.at(pose).unknown0.set(segments.first[i].length, 0.0f, 0.0f, 1.0f);
-        sets28.at(i).frames.at(pose).unknown10.xyzw = segments.first[i].rotation;
-        const Frame016c1128 &rest = segments.first[i].rest;
+        sets28.at(i).frames.at(pose).unknown0.set(segments.at(i).reach94, 0.0f, 0.0f, 1.0f);
+        sets28.at(i).frames.at(pose).unknown10.xyzw = segments.at(i).unknown70;
+        const Frame016c1128 &rest = segments.at(i).unknown50;
         Frame016c1128 &restFrame = frames40.at(i); /* derived name */
         restFrame = rest;
-        values80.at(i) = segments.first[i].length;
+        values80.at(i) = segments.at(i).reach94;
     }
     updateStretches();
 }
