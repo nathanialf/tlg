@@ -1,17 +1,7 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_types.h"
+#include "tlg_game_bounds01406110.h"
 #include "tlg_math.h"
-
-/* derived names: a box kept as its centre and half extent, set by its
- * first box and grown by each one after (FUN_01406110). Not traced
- * further. */
-struct Bounds01406110 { /* derived name */
-    u8 unknown0[0x38];
-    int valid; /* +0x38: set once the first box is taken */
-    u8 unknown3c[4];
-    Float4 center; /* +0x40 */
-    Float4 extent; /* +0x50: half the size on each axis */
-};
 
 /* derived names: two points' lanes added or subtracted, the first one's w
  * kept. The second is taken by value: its lanes are read first (the held

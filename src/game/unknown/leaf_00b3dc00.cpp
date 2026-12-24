@@ -2,7 +2,7 @@
 #include <new>
 
 #include "tlg_game_creation.h"
-#include "tlg_game_multibase.h"
+#include "tlg_game_particleswingset.h"
 
 /* derived name: the record of the class's type, left for Object016b9108's
  * constructor (`mov rax, [0x58331f0]; mov [0x59458a8], rax` before the

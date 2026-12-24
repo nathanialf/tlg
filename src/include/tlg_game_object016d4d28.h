@@ -322,13 +322,13 @@ class Part016d56e8 : public Object016d56e8 /* derived name */
   public:
     Part016d56e8() : Object016d56e8(7), unknown9c(0), unknowna0(1.0f), unknowne0(0)
     {
-        /* the block given back through the owner its header names (resizeOwned): 0x10795eb, 0x107967a, 0x1079709, 0x10797ac */
-        valuesc8.resizeOwned(7);
-        valuese8.resizeOwned(7);
-        values100.resizeOwned(7);
+        /* the test of the block's tag kept (ownerOfBlock(), tlg_game_block.h): 0x10795eb, 0x107967a, 0x1079709, 0x10797ac */
+        valuesc8.resize(7);
+        valuese8.resize(7);
+        values100.resize(7);
         current = 1;
         unknownc4 = 0;
-        springs.resizeOwned(1);
+        springs.resize(1);
         unknown118[0] = 0.45f;
         unknown118[1] = 0.55f;
         unknown118[2] = 0.94f;
@@ -402,13 +402,13 @@ class Object016d56b0 : public Object016d56e8 /* derived name */
     Object016d56b0()
         : Object016d56e8(7), unknown9c(0), unknowna0(0), scale(0.0f), unknowncc(1.0f), unknowne8(0)
     {
-        /* the block given back through the owner its header names (resizeOwned): 0x1079284, 0x1079380 */
-        valuesd0.resizeOwned(7);
+        /* the test of the block's tag kept (ownerOfBlock(), tlg_game_block.h): 0x1079284, 0x1079380 */
+        valuesd0.resize(7);
         for (int i = 0; i < 7; ++i)
             valuesd0[i] = 0;
         current = 0;
         unknownc0 = 1;
-        links.resizeOwned(1);
+        links.resize(1);
         unknown110 = 3;
         shortest = 0.999f;
         longest = 0.9f;
@@ -460,9 +460,9 @@ class Object016d57d0 : public Object016d56e8 /* derived name */
     {
         /* one vector store ahead of the first resize's (0x1079e4b, 0x1079e53) */
         _mm_store_ps(&axis180.x, _mm_setzero_ps());
-        /* the block given back through the owner its header names (resizeOwned): 0x1079e8f, 0x1079f1a */
-        values118.resizeOwned(26);
-        weights138.resizeOwned(26);
+        /* the test of the block's tag kept (ownerOfBlock(), tlg_game_block.h): 0x1079e8f, 0x1079f1a */
+        values118.resize(26);
+        weights138.resize(26);
         for (int i = 0; i < 26; ++i) {
             values118[i] = 0;
             weights138[i] = 1.0f;
@@ -765,7 +765,7 @@ inline Object016d6130::Object016d6130()
     : Object016d6178(5), unknown9c(0), unknownd0(_mm_set1_ps(1.0f))
 {
     vectorSets.resize(5);
-    vectorsb8.resizeOwned(5);
+    vectorsb8.resize(5);
 }
 
 /* derived names: built by FUN_01446550 (called by FUN_01166b80, two of them

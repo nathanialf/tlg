@@ -3,7 +3,8 @@
  * executable's own (its type registrations in FUN_0092ddb0:
  * "ParticleObject" 0x40 bytes, "TricoSwingObjectFactory" 0x40,
  * "ParticleSwingObjectInformation" 0x58, "TricoParticleSwingSetNormal" 0x70
- * with the array "ParticlePositionSwing" at +0x58: tlg_game_multibase.h, "TricoParticleSwingNormal"
+ * with the array "ParticlePositionSwing" at +0x58:
+ * tlg_game_particleswingset.h, "TricoParticleSwingNormal"
  * 0x98 with "amplitude" at +0x40 to "cycleOffsetRange" at +0x8c,
  * "ParticlePositionSwing" 0x98); every other name is derived. */
 #ifndef TLG_GAME_PARTICLESWING_H

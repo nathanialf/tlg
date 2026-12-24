@@ -12,7 +12,7 @@ void Object016cf260::FUN_00b3e370(TricoParticleSwingSetNormal *set)
 {
     if (!set || set->swings.size() == 0)
         return;
-    const Level01395e80 *first = static_cast<ParticlePositionSwing *>(set->swings[0].get());
+    const Level01395e80 *first = set->swings.at(0);
     if (first) {
         level6c = *first;
         unknownc4 = static_cast<Object016b5860 *>(set->linked)->wholeScale;
@@ -22,8 +22,7 @@ void Object016cf260::FUN_00b3e370(TricoParticleSwingSetNormal *set)
         levels.setSize(count - 1);
         const unsigned size = levels.size();
         for (unsigned i = 0; i < size; ++i)
-            levels.at(i) = *static_cast<const Level01395e80 *>(
-                static_cast<ParticlePositionSwing *>(set->swings.at(i + 1).get()));
+            levels.at(i) = *static_cast<const Level01395e80 *>(set->swings.at(i + 1));
         unknown68 = 1;
     } else {
         unknown68 = 0;

@@ -22,7 +22,7 @@
 template <class T, class From> const char *readValues(u32 count, const char *data, void *value)
 {
     Array01343a80<T> &values = *static_cast<Array01343a80<T> *>(value);
-    values.resizeOwned(count);
+    values.resize(count);
     data += sizeof(count);
     for (u32 i = 0; i < count; ++i) {
         /* a value of its own: both words of a colour are read ahead of the
@@ -37,7 +37,7 @@ template <class T, class From> const char *readValues(u32 count, const char *dat
 template <class T> const char *readAlignedValues(u32 count, const char *data, void *value)
 {
     Array01343a80<T> &values = *static_cast<Array01343a80<T> *>(value);
-    values.resizeOwned(count);
+    values.resize(count);
     data += sizeof(count);
     for (u32 i = 0; i < count; ++i) {
         T read;

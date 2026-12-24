@@ -139,11 +139,16 @@ struct Slot016c17c0 { /* derived name */
 class Track016d6178 : public Object016d6178 /* derived name */
 {
   public:
+    /* the keys and the frames of each (0x1167175, 0x1167210) are the class's
+     * own, as the siblings' that stand alone fix theirs (0x1446550, 0x1458a70,
+     * 0x1458df0). setSize() and not resize(): inferred from the growth, which
+     * has no test of the block's tag (0x116722e; ownerOfBlock(),
+     * tlg_game_block.h) */
     Track016d6178() : Object016d6178(9), owner(0)
     {
         frame60 = Frame016c1128(Float4A(0.0f, 0.0f, 0.0f, 0.0f), VECTOR_W.floats());
         for (unsigned i = 0; i < count; ++i)
-            sets28.at(i).frames.resize(1);
+            sets28.at(i).frames.setSize(1);
     }
 
     void *owner; /* +0xa0: null from the constructor; not traced */

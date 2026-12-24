@@ -8,6 +8,7 @@
 #include "tlg_game_object016cc6c0.h"
 #include "tlg_game_object016cf9f8.h"
 #include "tlg_game_particleswing.h"
+#include "tlg_game_particleswingset.h"
 #include "tlg_simd.h"
 
 /* derived names: what slot 9 (FUN_01395e80) walks. The description held at

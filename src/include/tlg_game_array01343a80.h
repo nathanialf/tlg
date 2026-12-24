@@ -314,6 +314,11 @@ class RefArray0134f620 : public Array01343a80<Ref00503fb0<Object016b9108>> /* de
     {
         return data[index];
     }
+
+    const Ref00503fb0<Object016b9108> &slot(int index) const /* derived name */
+    {
+        return data[index];
+    }
 };
 
 template <class T> void RefArray0134f620<T>::clear()

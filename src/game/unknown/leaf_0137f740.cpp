@@ -26,12 +26,15 @@ struct Object0137f740 {
     u32 value48;                          /* +0x48 */
 };
 
-/* the source's references and value copied; nothing for no source */
+/* the source's references and value copied; nothing for no source. The size
+ * is given by setSize(): inferred from the growth, which has no test of the
+ * block's tag (0x137f850) where resize()'s has one (ownerOfBlock(),
+ * tlg_game_block.h) */
 void FUN_0137f740(Object0137f740 *object, const Source0137f740 *source)
 {
     if (!source)
         return;
-    object->items.resize(source->items.size());
+    object->items.setSize(source->items.size());
     for (u32 i = 0; i < object->items.size(); ++i)
         object->items.at(i) = source->items.at(i);
     object->value48 = source->value48;

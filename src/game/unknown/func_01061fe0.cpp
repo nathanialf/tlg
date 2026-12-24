@@ -688,6 +688,10 @@ void FUN_0021d210(const Element01063ac0 *triangle, QuerySource013da830 *hit, voi
                   Object016b9108 *object, const Float4A &unknown5, int unknown50,
                   const Frame016c1128 *frame);
 
+/* derived name: not written: a limb of the state's posed by its entries: the end's, the
+ * upper's and the middle's (0x105be9c with 30, 28, 29; 0x105beb3 with 33, 31, 32) */
+void FUN_01062fb0(FadeState016c1040 *state, int end, int upper, int middle);
+
 /* derived name: the frame along a member's list from one, its last entry given a value
  * while it holds; the frame itself for an empty list (two sites: 0x10563c8 to 0x10565eb
  * with 1.0f, 0x1058711 to 0x1058794 and 0x1055839 with the member's +0x80) */
@@ -834,11 +838,8 @@ inline Ref00503fb0<HomingHandTarget> Object01052d30::touchTarget(int kind)
 /* derived names: the step of the model's fade: its rate's period, its root
  * frame, the target's entries 2 and 6 placed; with +0x40c clear only the
  * reset (FUN_01053020) */
-// NONMATCHING: written to 0x105b26d of its 36,107 bytes (rounds 2374D to 2392D): to the switch (its table at 0x155c400), its
-// cases, and the loop's body behind it to its end's first part, what stands under a reach above zero. Not written: the rest of the
-// body from 0x1058dd7 (what stands under the pointer at +0x4b0) and all behind the loop. The slots and the registers wait on
-// the rest.
-void Object01052d30::FUN_010532f0(const FadeState016c1040 *state)
+// NONMATCHING: the whole body is written (round 2398D); what differs is named by part in the rounds' notes.
+void Object01052d30::FUN_010532f0(FadeState016c1040 *state)
 {
     const float period = model->owner28->rateOf(model->name30)->values.period;
     Frame016c1128 root;
@@ -847,6 +848,9 @@ void Object01052d30::FUN_010532f0(const FadeState016c1040 *state)
     const FadePull01052d30 *const pulls = model->unknown220->unknown28;
     if (!pulls)
         return;
+    /* the entry 2's reference is kept over the whole step (rsp+0xa8, made at 0x1053513 and
+     * 0x1053595, read at 0x105bd6e) */
+    const FadeTargetEntry013d2490 &rootEntry = state->owner->target->entries[2];
     state->placeEntry(2);
     /* the frame the members are seen from: its address is taken ahead of the call that places it
      * (0x1053580), kept over the loop (rsp+0x1b8) and read at seven sites (0x1055b86, 0x1056505,
@@ -1511,5 +1515,36 @@ void Object01052d30::FUN_010532f0(const FadeState016c1040 *state)
             reach.slide = Float4A(aside.x - above.x * drop, aside.y - above.y * drop,
                                   aside.z - above.z * drop, 0.0f);
         }
+        /* the hand's place kept beside the one it has now (0x105ba97 to 0x105bb39) */
+        member.unknown100.slots[1] = member.unknown100.slots[0];
     }
+
+    /* the pelvis, the root and the spine as the two members turned them */
+    state->turnEntry(27, frames.at(27).unknown10);
+    state->turnEntry(2, frames.at(2).unknown10);
+    state->turnEntry(3, frames.at(3).unknown10);
+    state->turnEntry(4, frames.at(4).unknown10);
+    state->turnEntry(5, frames.at(5).unknown10);
+    state->turnEntry(6, frames.at(6).unknown10);
+    /* the root moved by both slides (0x105bd98 to 0x105be11) */
+    const Float4A &rootPlace = rootEntry.unknown50.unknown0;
+    state->entries.at(2).unknown0.unknown0 =
+        Float4A(reaches[0]->slide.x + rootPlace.x + reaches[1]->slide.x,
+                reaches[0]->slide.y + rootPlace.y + reaches[1]->slide.y,
+                reaches[0]->slide.z + rootPlace.z + reaches[1]->slide.z, rootPlace.w);
+    state->entries.at(2).unknown40 |= 2;
+    state->unknown6c = 1;
+
+    /* where the members have their places (0x105be18 to 0x105be75) */
+    model->owned->firstPlaced = reaches[0]->unknown60;
+    model->owned->secondPlaced = reaches[1]->unknown60;
+    if (reaches[0]->unknown60)
+        model->owned->firstPlace = members10[0].unknown20.unknown0;
+    if (reaches[1]->unknown60)
+        model->owned->secondPlace = members10[1].unknown20.unknown0;
+
+    state->owner->slot1(state);
+    FUN_01062fb0(state, 30, 28, 29);
+    FUN_01062fb0(state, 33, 31, 32);
+    frame4d0 = root;
 }

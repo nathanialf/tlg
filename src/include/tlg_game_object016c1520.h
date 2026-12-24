@@ -6,6 +6,7 @@
 #include "tlg_game_base016b4560.h"
 #include "tlg_game_array.h"
 #include "tlg_game_block.h"
+#include "tlg_game_bounds01406110.h"
 #include "tlg_game_fade013e7030.h"
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
@@ -16,6 +17,7 @@
 #include "tlg_game_object013f7ea0.h"
 #include "tlg_game_object0140dc00.h"
 #include "tlg_game_owner00f707b0.h"
+#include "tlg_game_rows0134b9f0.h"
 #include "tlg_math.h"
 #include "tlg_simd.h"
 
@@ -58,13 +60,65 @@ class Object016d59b0 /* derived name */
 struct Matrix016d59e0 { /* derived name */
     Matrix016d59e0();
 
-    template <class Rows> void set(const Rows &m)
+    /* the rows by value: the sixteen lanes are read, as eight 64-bit words,
+     * ahead of the first store (0x10d9ca3 to 0x10d9d56, 0x10d9d9d to
+     * 0x10d9e41) */
+    void set(Rows0134b9f0 m)
     {
-        for (int i = 0; i < 4; ++i)
-            rows[i] = m.rows[i];
+        rows[0] = m.rows[0];
+        rows[1] = m.rows[1];
+        rows[2] = m.rows[2];
+        rows[3] = m.rows[3];
+    }
+
+    /* the rows of a rotation. The rows FUN_0134b9f0 fills are a local of this
+     * function's own: its two uses have one slot between them, whose address
+     * is formed anew for each (0x10d9c97 and 0x10d9d32) where the turn's is
+     * kept over both calls (0x10d9c46) */
+    void setRotation(const Float4Data &rotation) /* derived name */
+    {
+        Rows0134b9f0 m;
+        FUN_0134b9f0(&m, rotation);
+        set(m);
     }
 
     Float4A rows[4];
+};
+
+/* derived names: the member at +0xb0 of Object016d59e0: the boxes with a
+ * direction, a length, the half turn from -y to the direction and its inverse,
+ * and an array. The direction is taken by value: VECTOR_Y is read ahead of the
+ * member's first store (0x10d9a4b, 0x10d9a59), and the registers it was read
+ * into go to the direction's own store (0x10d9b5b) and, behind the last
+ * array's, to the turn's arguments (0x10d9c4a, 0x10d9c4f, 0x10d9c6e): the
+ * constructor's body. Inferred: the class's end */
+struct Reach016d59e0 : Bounds01406110 { /* derived name */
+
+    Reach016d59e0(Float4 direction);
+
+    u8 unknown78[0x8];
+    void *unknown80; /* +0x80: set by FUN_010ddf10 (0x10e0cb0) */
+    u8 unknown88[0x8];
+    Float4 axis;           /* +0x90: VECTOR_Y */
+    float length;          /* +0xa0: 7.5 */
+    Matrix016d59e0 turnb0; /* +0xb0: the inverse half turn */
+    Matrix016d59e0 turnf0; /* +0xf0: the half turn */
+    u8 unknown130[0x8];
+    Array01343a80<u32> array138; /* +0x138: elements not traced */
+};
+
+/* derived names: a place and its up axis, the member at +0x80 of
+ * Object016d59e0: built as the origin, no turn and the unit's VECTOR_Y
+ * (0x10d9a05 to 0x10d9a45), and set the same way by FUN_010ddf10: a position,
+ * a rotation, then the rotation's y axis from FUN_013533f0, its four lanes
+ * read ahead of their stores both times (0x10de310 to 0x10de364). Inferred:
+ * the class's span */
+struct Place016d59e0 { /* derived name */
+    Place016d59e0();
+
+    Vec4 position; /* +0x0 */
+    Vec4 rotation; /* +0x10 */
+    Float4 up;     /* +0x20 */
 };
 
 /* derived names: the class over it whose vtable is at 0x16d59e0 (four
@@ -75,7 +129,15 @@ struct Matrix016d59e0 { /* derived name */
  * +0xd0 and +0xb8). No destructor of its own in the executable. Its
  * constructor (func_010ef520.cpp) turns the two rows from the half turn
  * about the unit's VECTOR_Y (FUN_00208b90 from -y to y) and its inverse. The
- * slots are not traced. */
+ * two floats behind the last array are its own: they are set behind
+ * everything else of the member and stay two stores of four bytes ahead of the
+ * clear at the holder's +0x470 (0x10d9e52, 0x10d9e5c), as two fields inside a
+ * member do and two of the holder's own do not; the holder's +0x468, never
+ * set, is this class's end, 16-byte aligned. Inferred, with that padding
+ * for its one witness: no function from 0x10d5000 to 0x10f6000 reads the two,
+ * at the holder's +0x460 and +0x464 or at +0x200 and +0x204 from a pointer to
+ * this class (0x10ea8cb and 0x10ea8d9 take the holder's own +0x200 and
+ * +0x204). The slots are not read. */
 class Object016d59e0 : public Object016d59b0 /* derived name */
 {
   public:
@@ -87,32 +149,10 @@ class Object016d59e0 : public Object016d59b0 /* derived name */
   private:
     void *unknown70; /* +0x70 */
     u8 unknown78[0x8];
-    Vec4 unknown80;   /* +0x80: cleared */
-    Vec4 unknown90;   /* +0x90: VECTOR_W */
-    Float4 unknowna0; /* +0xa0: VECTOR_Y */
-    int unknownb0;    /* +0xb0 */
-    int unknownb4;    /* +0xb4: -1 */
-    /* +0xb8 to +0x128: two arrays, two ints and a third array, the ints and
-     * the third array cleared again by the constructor; members of the class
-     * itself (FUN_010db160 forms each array's address at its own release:
-     * `lea rdi, [r14+0x318]` at the call, not kept from the release of
-     * +0x370 as a subobject's `this` would be) */
-    Array01343a80<Entry01347230> arrayb8;               /* +0xb8: destroyed by FUN_01347230 */
-    Array01343a80<Ref00503fb0<Object016b9108>> arrayd0; /* +0xd0: destroyed by FUN_0134f620 */
-    int unknowne8;                                      /* +0xe8 */
-    int unknownec;                                      /* +0xec */
-    u8 unknownf0[0x20];
-    Array01343a80<u32> array110; /* +0x110: elements not traced */
-    u8 unknown128[0x8];
-    void *unknown130; /* +0x130 */
-    u8 unknown138[0x8];
-    Float4 unknown140; /* +0x140: VECTOR_Y */
-    float unknown150;  /* +0x150: 7.5 */
-    u8 unknown154[0xc];
-    Matrix016d59e0 turn160; /* +0x160: the inverse half turn */
-    Matrix016d59e0 turn1a0; /* +0x1a0: the half turn */
-    u8 unknown1e0[0x8];
-    Array01343a80<u32> array1e8; /* +0x1e8: elements not traced */
+    Place016d59e0 place80; /* +0x80 */
+    Reach016d59e0 reachb0; /* +0xb0 */
+    float unknown200;      /* +0x200: 0.3 */
+    float unknown204;      /* +0x204: 1/0.3 */
 };
 
 /* derived names: the members at +0x5b70 and +0x5ca0 of Object016c1520: a
@@ -180,8 +220,8 @@ struct Pose016c1520 { /* derived name */
 
 /* derived names: the poses from +0x4b0 of Object016c1520: a vector
  * cleared, six poses, the fourth set to the unit's VECTOR_W in both and
- * copied to the sixth, fifth and third, then three ints, two halves and two
- * shorts (FUN_010d9730's stores from +0x4b0 to +0x594) */
+ * copied to the sixth, fifth and third, then three ints, two halves and a
+ * word of flags (FUN_010d9730's stores from +0x4b0 to +0x594) */
 struct Poses016c1520 { /* derived name */
     Poses016c1520();
 
@@ -192,8 +232,9 @@ struct Poses016c1520 { /* derived name */
     int unknownd8;           /* +0xd8 */
     float unknowndc;         /* +0xdc: 0.5 */
     float unknowne0;         /* +0xe0: 0.5 */
-    short unknowne4;         /* +0xe4: 2 */
-    short unknowne6;         /* +0xe6: 2 */
+    /* +0xe4: one word of flags: FUN_010eab40 reads it whole and tests bits 0
+     * and 1 (0x10eaeb3 to 0x10eaebe) */
+    int flagse4; /* derived name */
 };
 
 /* derived names: 0x20 bytes, the points of a Chain016c1520, not built:
@@ -205,7 +246,13 @@ struct Point016c1520 { /* derived name */
 
 /* derived names: 0x30 bytes, cleared, then set by FUN_014119e0: three
  * rows of four floats */
-struct Joint016c1520 {  /* derived name */
+struct Joint016c1520 { /* derived name */
+
+    /* a joint clears itself: the second run's address is formed for its loop,
+     * ahead of the one clear the two runs' loops become (0x10da0c2 ahead of
+     * 0x10da0cc, 0x10da1a9 ahead of 0x10da1b6) */
+    Joint016c1520() : rows() {}
+
     Float4Data rows[3]; /* +0x0 */
 };
 
@@ -246,9 +293,7 @@ class ChainBase016c1520 /* derived name */
 template <int Count> class Chain016c1520 : public ChainBase016c1520 /* derived name */
 {
   public:
-    Chain016c1520()
-        : ChainBase016c1520(Count, 10, points60), joints(), joints2(), unknownA(300.0f),
-          unknownB(180.0f)
+    Chain016c1520() : ChainBase016c1520(Count, 10, points60), unknownA(300.0f), unknownB(180.0f)
     {
         FUN_014119e0(joints, Count, 300.0f);
         FUN_014119e0(joints2, 10, 180.0f);
@@ -269,9 +314,9 @@ struct Pair5500016c1520 { /* derived name */
 
     Pair5500016c1520()
     {
-        /* the block given back through the owner its header names (resizeOwned): 0x10da2b9, 0x10da347 */
-        array0.resizeOwned(5);
-        array18.resizeOwned(5);
+        /* the test of the block's tag kept (ownerOfBlock(), tlg_game_block.h): 0x10da2b9, 0x10da347 */
+        array0.resize(5);
+        array18.resize(5);
     }
 
     Array01343a80<u32> array0;  /* +0x0 */
@@ -346,6 +391,20 @@ class Track016d5a48 : public Part016d5a48 /* derived name */
     Frame016c1128 frame1b0; /* +0x1b0 */
 };
 
+/* derived names: 0x20 bytes, 16-byte aligned: a vector cleared through its
+ * subscript, as BoundingVolume's are, and a pointer. One 24-byte clear made in
+ * the constructor's own function: it stands ahead of the clear of the array
+ * after it (0x10d9e66, 0x10d9e6e, then 0x10d9e79), and its first store is not
+ * an aligned one. Inferred: the class; the eight bytes ahead of it (+0x468)
+ * and its last eight are never set */
+struct Cleared016c1520 { /* derived name */
+
+    Cleared016c1520() : unknown0(0.0f), unknown10(0) {}
+
+    Float4A unknown0; /* +0x0 */
+    void *unknown10;  /* +0x10 */
+};
+
 /* derived names: the class whose vtable is at 0x016c1520
  * (config/vtables.derived.base.txt, stored by FUN_010d9730), over
  * Object00c1b7f0 and Object013cd320: its destructor FUN_010db160 calls
@@ -417,13 +476,8 @@ class Object016c1520 : public Object00c1b7f0, public Object013cd320 /* derived n
     Waiter010e9860 *waiter258; /* +0x258: the owner's at +0x188 */
 
   private:
-    Object016d59e0 part260; /* +0x260 */
-    float unknown460;       /* +0x460: 0.3 */
-    float unknown464;       /* +0x464: 10/3 */
-    u8 unknown468[0x8];
-    Vec4 unknown470;  /* +0x470: cleared */
-    void *unknown480; /* +0x480 */
-    u8 unknown488[0x8];
+    Object016d59e0 part260;      /* +0x260 */
+    Cleared016c1520 unknown470;  /* +0x470 */
     Array01343a80<u32> array490; /* +0x490: elements not traced */
     u8 unknown4a8[0x8];
     Poses016c1520 poses4b0;        /* +0x4b0 */

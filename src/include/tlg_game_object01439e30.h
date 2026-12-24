@@ -61,10 +61,10 @@ class Object016d5e90 /* derived name */
           frame60(Float4A(0.0f, 0.0f, 0.0f, 0.0f), reinterpret_cast<const Float4A &>(VECTOR_W)),
           count(count)
     {
-        values10.resizeOwned(count);
+        values10.resize(count);
         sets28.resize(count);
-        frames40.resizeOwned(count);
-        values80.resizeOwned(count);
+        frames40.resize(count);
+        values80.resize(count);
         for (u8 key = 0; key < count; ++key) {
             values10[key] = 0;
             values80[key] = 0;
@@ -127,12 +127,13 @@ class Object016d5eb8 : public Object016d5e90 /* derived name */
 
     ~Object016d5eb8();
 
-    /* the current record set from the rest pose of the side
-     * (func_0114ccd0.cpp): FUN_01459630's body */
-    void FUN_0143a060(int side);
-
-    virtual void slot3(); /* derived name; not traced */
-    virtual void slot4(); /* derived name; not traced */
+    /* slot 3: the model kept at +0x8 and the int at +0x9c (FUN_014328e0,
+     * leaf_014328e0.cpp, holds the body); the key function, defined in
+     * func_0114ccd0.cpp with the constructor */
+    virtual void FUN_014328e0(FadeModel013d4610 *model, int value);
+    /* slot 4 (the vtable 0x16d5eb8 holds it at +0x30): the current record set
+     * from the rest pose of the side (func_0114ccd0.cpp): FUN_01459630's body */
+    virtual void FUN_0143a060(int side);
     /* slot 5, FUN_0143ca50 (func_0114ccd0.cpp): the frame between two about a pivot,
      * FUN_01401a00's body with unknown110.z and unknown110.w as its two factors */
     virtual Frame016c1128 slot5(float t, const Frame016c1128 &from, const Frame016c1128 &to,
@@ -216,10 +217,10 @@ class Object016d7dc0 /* derived name */
     explicit Object016d7dc0(unsigned count)
         : model(0), frame60(Float4A(0.0f, 0.0f, 0.0f, 0.0f), VECTOR_W.floats()), count(count)
     {
-        values10.resizeOwned(count);
+        values10.resize(count);
         sets28.resize(count);
-        frames40.resizeOwned(count);
-        values80.resizeOwned(count);
+        frames40.resize(count);
+        values80.resize(count);
         for (u8 key = 0; key < count; ++key) {
             values10[key] = 0;
             values80[key] = 0;
@@ -293,12 +294,13 @@ class Object016d7de8 : public Object016d7dc0 /* derived name */
 
     ~Object016d7de8();
 
-    /* the current record set from the rest pose of the side
-     * (func_012eb300.cpp): FUN_01459630's body */
-    void FUN_01492070(int side);
-
-    virtual void slot3(); /* derived name; not traced */
-    virtual void slot4(); /* derived name; not traced */
+    /* slot 3: the model kept at +0x8 and the int at +0x9c (FUN_014328e0,
+     * leaf_014328e0.cpp, holds the body); the key function, defined in
+     * func_012eb300.cpp with the constructor */
+    virtual void FUN_014328e0(FadeModel013d4610 *model, int value);
+    /* slot 4 (the vtable 0x16d7de8 holds it at +0x30): the current record set
+     * from the rest pose of the side (func_012eb300.cpp): FUN_01459630's body */
+    virtual void FUN_01492070(int side);
     /* slot 5, FUN_01494610 (func_012eb300.cpp): the frame between two about a pivot,
      * FUN_01401a00's body with unknown110.z and unknown110.w as its two factors */
     virtual Frame016c1128 slot5(float t, const Frame016c1128 &from, const Frame016c1128 &to,

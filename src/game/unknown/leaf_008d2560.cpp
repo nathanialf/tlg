@@ -28,7 +28,7 @@ Object016b02e0::Object016b02e0(const Name &name) : Object016c81c0(name, 0xff00ce
     object1c8->unknown8 = this;
     current = 0;
     previous = 1;
-    handedOut.resizeOwned(64);
+    handedOut.resize(64);
     entriesb0.setSizeZeroed(1024);
     reference1f0.set(static_cast<Object0135f9e0 *>(
         D_5945a38->object(Name("__SearchObjectCache", false), D_59459e8)));

@@ -384,7 +384,15 @@ template <class T> class Array05943280 /* derived name */
      * other path `cmp [rbx+0x90], 0` before its own loop). The byte count
      * and the array's owner are worked out before the block is read (the
      * base's `lea eax, [r14*4]` before the table's `lea` at 0xa18aa4, and the
-     * owner's index read before the block at 0x13d28c8 and 0x13fb338). */
+     * owner's index read before the block at 0x13d28c8 and 0x13fb338). The
+     * block's own owner is looked up by ownerOfBlock() (tlg_game_block.h):
+     * inferred, the base holds no copy of it. The growths show it in two
+     * forms: no test of the header's tag where the function that grows is
+     * the final one (FUN_01442a60), the test kept where the link takes that
+     * function into another (0x8758a3, 0x1026d91 to 0x1027072, 0x1277491 to
+     * 0x1277782, 0x110e458, 0x11bd99a). An array whose growth has no test in
+     * such a copy got its size from setSize(), whose emptying is clear(size)
+     * (0x137f850, 0x961ebd, 0x13d3c23) */
     void resize(unsigned size)
     {
         for (unsigned i = 0; i < count; ++i)
@@ -394,28 +402,7 @@ template <class T> class Array05943280 /* derived name */
             capacity = size;
             const unsigned bytes = size * sizeof(T);
             Owner05943280 *first = D_5943280[allocator].get();
-            data = static_cast<T *>(reallocateBlock(data, bytes, alignof(T), first));
-        }
-        if (size) {
-            count = size;
-            for (unsigned i = 0; i < count; ++i)
-                new (&data[i]) T;
-        }
-    }
-
-    /* resize() with the block reallocated through the owner its header
-     * names (FUN_008757a0: `movzx edx, byte [rsi-0x10]; xor edi, edi; cmp
-     * edx, 0xa; jne` at 0x8758a3, then the owner's slot 5) */
-    void resizeOwned(unsigned size) /* derived name */
-    {
-        for (unsigned i = 0; i < count; ++i)
-            data[i].~T();
-        count = 0;
-        if (capacity != size) {
-            capacity = size;
-            const unsigned bytes = size * sizeof(T);
-            Owner05943280 *first = D_5943280[allocator].get();
-            data = static_cast<T *>(reallocateOwnedBlock(data, bytes, alignof(T), first));
+            data = static_cast<T *>(reallocateThroughOwner(data, bytes, alignof(T), first));
         }
         if (size) {
             count = size;

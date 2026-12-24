@@ -15,6 +15,7 @@
 #include "tlg_game_object0139b6b0.h"
 #include "tlg_game_object013f7070.h"
 #include "tlg_game_object013f9a30.h"
+#include "tlg_game_object016d5570.h"
 #include "tlg_game_result013685a0.h"
 
 struct Reach010532f0; /* func_01061fe0.cpp */
@@ -33,8 +34,9 @@ struct Record01052d30 /* derived name */
 };
 
 /* derived names: the fading state whose slot 4 (0x16c1070, FUN_01061fc0)
- * hands itself to FUN_010532f0; its first 8 bytes are its vptr, the rest not
- * traced */
+ * hands itself to FUN_010532f0; its first 8 bytes are its vptr, the fields
+ * those of Object016d5570 (tlg_game_object016d5570.h: the two share the slots
+ * 0 to 3, 5 and 6 of their vtables) over this unit's own model */
 struct FadeState016c1040 { /* derived name */
     u8 unknown0[0x8];
     FadeModel01052d30 *model;              /* +0x8 */
@@ -56,6 +58,24 @@ struct FadeState016c1040 { /* derived name */
             entry.unknown90 = 1;
         }
     }
+
+    /* derived name: an entry's rotation: another followed by the target's own (FUN_010532f0,
+     * six sites with one pair of slots, rsp+0x290 and rsp+0x280: 0x105bb58 to 0x105bd91; that
+     * they are one function's is inferred from the slots); the target's rotation is assigned
+     * whole, one 16-byte move (0x105bb86, 0x105bb8e) */
+    void turnEntry(int i, const Quaternion &by)
+    {
+        Quaternion own;
+        own = owner->target->entries[i].unknown70.unknown10;
+        const Quaternion turned = product(by, own);
+        entries.at(i).unknown20.unknown10 = turned;
+        entries.at(i).unknown40 |= 4;
+        unknown6c = 1;
+    }
+
+    Array01343a80<FadeEntry01061fe0> entries; /* +0x18 */
+    u8 unknown30[0x3c];
+    int unknown6c; /* +0x6c: set with an entry's flags (0x105bbc2) */
 };
 
 /* derived names: the two members Object01052d30 places, taken by number.
@@ -93,7 +113,7 @@ class Object01052d30 /* derived name */
 
     /* the step of the model's fade, from the state's update
      * (func_01061fe0.cpp) */
-    void FUN_010532f0(const FadeState016c1040 *state); /* derived name */
+    void FUN_010532f0(FadeState016c1040 *state); /* derived name */
 
     /* derived names: called by FUN_010532f0 alone, not written. A place for the member
      * looked for, the frame and the cut's index given back, 0 when there is none

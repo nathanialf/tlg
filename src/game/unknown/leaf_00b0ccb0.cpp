@@ -4,6 +4,7 @@
 #include "tlg_types.h"
 #include "tlg_game_array01343a80.h"
 #include "tlg_game_creation.h"
+#include "tlg_game_decalgroups.h"
 #include "tlg_game_object00c29c00.h"
 #include "tlg_game_object016bda38.h"
 #include "tlg_game_object016cebe8.h"
@@ -130,4 +131,13 @@ void Object00b0ccb0::update(float time)
             removeDecal(i);
     }
     Decal.lock.unlock();
+}
+
+/* derived name: the group of the foot prints made under the decals' node, in line in
+ * FUN_001bd010 (0x1daef1 to 0x1daf7a); the type is read once the name is made */
+void createDecalFootPrintGroup(Object016b85e0 *parent)
+{
+    Object016b85e0 *group = static_cast<Object016b85e0 *>(
+        D_5945a38->object(Name("_decal_foot_print", false), D_5831538));
+    FUN_00c55dd0(group, parent, 0);
 }

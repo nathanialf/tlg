@@ -57,6 +57,18 @@ class Chain010efa90 : public Object016d4d28 /* derived name */
         return sets28.at(key).frames.at(pose);
     }
 
+    /* derived names: the number of keys and a key's frame in a pose, to write (0x1133040 to 0x1133097: both read anew at
+     * each key) */
+    unsigned keyCount() const
+    {
+        return count;
+    }
+
+    Frame016c1128 &frame(int key, int pose)
+    {
+        return sets28.at(key).frames.at(pose);
+    }
+
   protected:
     void measure(int segment) /* derived name */
     {

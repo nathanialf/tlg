@@ -156,10 +156,10 @@ class Object016d7bb0 /* derived name */
      * memset (the second induction variable of the loop at 0x129efa0) */
     explicit Object016d7bb0(unsigned count) : model(0), count(count)
     {
-        values10.resizeOwned(count);
+        values10.resize(count);
         sets28.resize(count);
-        frames40.resizeOwned(count);
-        values80.resizeOwned(count);
+        frames40.resize(count);
+        values80.resize(count);
         for (u8 key = 0; key < count; ++key) {
             values10[key] = 0;
             values80[key] = 0;
@@ -192,8 +192,8 @@ class Object016d7bd8 : public Object016d7bb0 /* derived name */
     /* in line in FUN_0129ea30: one length and one ratio for each key */
     explicit Object016d7bd8(unsigned count) : Object016d7bb0(count), lengthc0(0.0f), lengthc4(0.0f)
     {
-        lengthsa8.resizeOwned(count);
-        ratiosc8.resizeOwned(count);
+        lengthsa8.resize(count);
+        ratiosc8.resize(count);
     }
 
     virtual void toLocal(int index); /* derived name: slot 1, the same bytes (leaf_0148a850.cpp) */
@@ -253,7 +253,7 @@ class Member0129f5b0 : public Object016d7bd8 /* derived name */
         : Object016d7bd8(10), unknowne0(0), unknowne8(0), unknown2d0(0.0f, 0.0f, 0.0f, 0.0f),
           unknown3e0(0.0f), unknown3e4(0), unknown3e8(0)
     {
-        points2e0.resizeOwned(10);
+        points2e0.resize(10);
         part300.unknown10 = -1;
         part300.unknown14 = 0x2000;
         part300.unknown20 = 0;

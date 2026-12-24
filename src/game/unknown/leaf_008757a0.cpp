@@ -29,23 +29,30 @@ struct Progress008757a0 : Object016b9108 /* derived name */
 {
     int unknown24;               /* +0x24 */
     Array05943280<int> values28; /* +0x28 */
+
+    /* derived name: the guide's entries and its int taken (0x875871 to
+     * 0x875927). That it is a function is inferred from the test of the
+     * block's tag, kept at 0x8758a3 (ownerOfBlock(), tlg_game_block.h). The
+     * entries are read by a signed index, as the base's 64-bit loop does */
+    void take(const Guide008757a0 &guide)
+    {
+        values28.resize(guide.count);
+        for (int i = 0; i < guide.count; i++)
+            values28.at(i) = guide.entries[i]->unknownc8;
+        unknown24 = guide.unknown114;
+    }
 };
 
 extern Guide008757a0 *D_581e3a8;
 extern const char D_15abd27[15];
 extern const Type00503fb0 *D_5833b80; /* derived name: the progress object's type */
 
-/* the growth through resizeOwned keeps the owner lookup's null arm (0x8758a3); the entries are read by a
- * signed index as the base's 64-bit loop does */
 int FUN_008757a0(lua_State *) /* derived name */
 {
     Guide008757a0 *guide = D_581e3a8;
     if (guide->count != 0) {
         Progress008757a0 *progress = findNamedOf<Progress008757a0>(Name(D_15abd27), D_5833b80);
-        progress->values28.resizeOwned(guide->count);
-        for (int i = 0; i < guide->count; i++)
-            progress->values28.at(i) = guide->entries[i]->unknownc8;
-        progress->unknown24 = guide->unknown114;
+        progress->take(*guide);
     }
     return 0;
 }

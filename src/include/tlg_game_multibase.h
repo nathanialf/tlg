@@ -792,34 +792,6 @@ class Object016b1468 : public Object016ccff8 /* derived name */
     Array01343a80<Ref00503fb0<Object016b9108>> unknown58;
 };
 
-/* "TricoParticleSwingSetNormal" (regs FUN_0092ddb0 0x944255: 0x70 bytes, its
- * type at 0x58331f0, which the creator FUN_00b3dc00 leaves for the root's
- * constructor; the parent "ParticleSwingObjectInformation", 0x58 bytes, the
- * type of the creator of Object016b5900): the class whose vtable is at
- * 0x16b59a0 */
-class TricoParticleSwingSetNormal : public Object016cf1c0
-{
-  public:
-    /* inlined in its creator FUN_00b3dc00 after Object016cf1c0's members and
-     * this class's vptrs: the array at +0x58 empty, its heap the current
-     * one, its lock made free (0xb3dd7f..0xb3ddb0) */
-    TricoParticleSwingSetNormal(const Name &name) : Object016cf1c0(name) {}
-
-    virtual ~TricoParticleSwingSetNormal();
-    void FUN_0137ba50();              /* FUN_00b3e270 */
-    int FUN_00004340(int mask) const; /* FUN_00b3e130 */
-    void *slot9(void *context); /* FUN_00b3de50 (leaf_00b3de50.cpp): the swung particle object */
-
-    /* +0x58: the swings ("ParticlePositionSwing", regs FUN_0092ddb0
-     * 0x944255), an array with its lock: the lock word at +0x6c made free
-     * last (0xb3ddb0); FUN_009629c0 sets its elements by compare-and-swap
-     * (0x962eb6) */
-    Array01343a80<Ref00503fb0<Object016b9108>> swings;
-};
-
-static_assert(sizeof(TricoParticleSwingSetNormal) == 0x70,
-              "TricoParticleSwingSetNormal is registered with 0x70 bytes");
-
 /* The class whose vtable is at 0x16cd098 (config/vtables.derived.base.txt,
  * stored by FUN_0096a0a0, the creator of the class over it at 0x16b1508):
  * three bases, at +0x0 (slot 2 0x69a0, slots 3 and 4 pure), +0x10

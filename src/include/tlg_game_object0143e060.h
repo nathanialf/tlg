@@ -903,7 +903,7 @@ class Object016d6468 : public Object016d6408 /* derived name */
     Object016d6468() : Object016d6408(5), unknownc0(0), unknownc4(0), unknown108(0.0f), unknown10c()
     {
         reinterpret_cast<FrameValue013fac20 &>(frame60) = FrameValue013fac20();
-        valuesf0.resizeOwned(5);
+        valuesf0.resize(5);
         for (int i = 0; i < 5; ++i)
             valuesf0[i] = 0.0f;
         unknowne8 = 1;
@@ -1022,7 +1022,7 @@ class Object016d64d8 : public Object016d6408 /* derived name */
           unknownb0(VECTOR_W.v), unknownc0(0), unknownc4(0), unknown108()
     {
         reinterpret_cast<FrameValue013fac20 &>(frame60) = FrameValue013fac20();
-        arrayf0.resizeOwned(5);
+        arrayf0.resize(5);
         for (int i = 0; i < 5; ++i)
             arrayf0[i] = 0.0f;
         unknowne8 = 1;
@@ -1163,6 +1163,13 @@ struct Element01467950 { /* derived name */
  * one element type per file, as the base holds one resize of them per file
  * (FUN_01467c60, instantiated there) */
 struct FrameEntry011c9570 : FrameEntry013fb310 { /* derived name */
+};
+
+/* derived name: func_011c9570.cpp's spring (tlg_game_frames013fb310.h): one
+ * element type per file, as FrameEntry011c9570: the array's resize is in
+ * line in the constructor and reads that file's own VECTOR_W (0x11bd9f7, the
+ * constant at 0x5ad6980). No spring type is registered. */
+struct Spring011c9570 : Spring01078df0 { /* derived name */
 };
 
 /* derived name: every frame set of a poser made `count` frames long,
@@ -1351,7 +1358,7 @@ class Part016d65f0 : public Object016d65f0 /* derived name */
 
     int unknown9c;                         /* +0x9c: in the base's tail padding; 0 */
     float unknowna0;                       /* +0xa0: 1.0 from the constructor */
-    Array01343a80<Spring01078df0> springs; /* +0xa8: one */
+    Array01343a80<Spring011c9570> springs; /* +0xa8: one */
     int current;                           /* +0xc0: 1 from the constructor */
     int unknownc4;                         /* +0xc4: 0 from the constructor */
     Array01343a80<int> valuesc8;           /* +0xc8: seven, cleared */

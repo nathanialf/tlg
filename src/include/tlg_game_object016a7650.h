@@ -14,6 +14,7 @@
 #include "tlg_game_object016b1bf0.h"
 #include "tlg_game_object016a78c8.h"
 #include "tlg_game_object016abe10.h"
+#include "tlg_game_object016ae5d0.h"
 #include "tlg_game_object016ae890.h"
 #include "tlg_game_object016aeb28.h"
 #include "tlg_game_smallanimalnavipointmanager.h"
@@ -190,7 +191,7 @@ class Object016a7650 /* derived name */
     Ref00503fb0<Object016b9108> helda8;              /* +0xa8 */
     Ref00503fb0<Object016b9108> heldb0;              /* +0xb0 */
     Ref00503fb0<Object016b9108> heldb8;              /* +0xb8 */
-    Ref00503fb0<Object016b9108> heldc0;              /* +0xc0 */
+    Ref00503fb0<Object016ae5d0> heldc0;              /* +0xc0: made at 0x1d7fd4 */
     Ref00503fb0<SmallAnimalNaviPointManager> heldc8; /* +0xc8 */
     Ref00503fb0<Object016b9108> heldd0;              /* +0xd0 */
     Ref00503fb0<Object016b9108> heldd8;              /* +0xd8 */

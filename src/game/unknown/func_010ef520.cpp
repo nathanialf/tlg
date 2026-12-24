@@ -284,14 +284,6 @@ void Object016c1558::slot5(Context016b4560 *context)
         run(object, context);
 }
 
-/* derived names: sixteen floats returned by value, four rows */
-struct Rows0134b9f0 { /* derived name */
-    Float4Data rows[4];
-};
-
-/* derived name: the rotation of a quaternion as four rows (not written) */
-void FUN_0134b9f0(Rows0134b9f0 *rows, const Float4Data &q); /* derived name: func_00315310.cpp */
-
 /* the origin and no turn */
 inline Pose016c1520::Pose016c1520() : position(0.0f, 0.0f, 0.0f, 0.0f)
 {
@@ -311,8 +303,7 @@ inline Poses016c1520::Poses016c1520() : unknown0(_mm_setzero_ps()), unknowndc(0.
     poses10[2].position = poses10[3].position;
     poses10[2].rotation = poses10[3].rotation;
     unknownd0 = 0;
-    unknowne4 = 2;
-    unknowne6 = 2;
+    flagse4 = 0x20002;
     unknownd8 = 0;
     unknownd4 = 0;
 }
@@ -359,26 +350,41 @@ inline Object016d59b0::Object016d59b0()
 {
 }
 
-/* the member at +0x260 (inlined in FUN_010d9730): the rows of the half turn
- * from -y to y and of its inverse, the conjugate */
-inline Object016d59e0::Object016d59e0()
-    : unknown70(0), unknown80(_mm_setzero_ps()), unknown90(VECTOR_W.v), unknowna0(VECTOR_Y),
-      unknownb0(0x2000000), unknownb4(-1), unknowne8(0), unknown140(VECTOR_Y), unknown150(7.5f)
+/* derived name: the unit's y axis turned around, oppositeZ() of tlg_game_vector.h for this axis:
+ * the copy's lanes read as integers and flipped by `xor 0x80000000` (0x10d9c54 to 0x10d9c84) */
+static inline Float4 oppositeY() /* derived name */
 {
-    unknowne8 = 0;
-    unknownec = 0;
-    array110.clear();
+    Float4 axis(VECTOR_Y);
+    axis = Float4(-axis.x, -axis.y, -axis.z, axis.w);
+    return axis;
+}
+
+/* the origin, no turn and the unit's y axis (inlined in FUN_010d9730) */
+inline Place016d59e0::Place016d59e0() : position(_mm_setzero_ps()), rotation(VECTOR_W.v)
+{
     const Float4 y(VECTOR_Y);
+    up = y;
+}
+
+/* the member at +0xb0 of the one at +0x260 (inlined in FUN_010d9730): the rows
+ * of the half turn from -y to the direction and of its inverse, the conjugate */
+inline Reach016d59e0::Reach016d59e0(Float4 direction)
+    : Bounds01406110(0x2000000), axis(direction), length(7.5f)
+{
+    const Float4 down = oppositeY();
     Object0020d4b0 turn;
-    FUN_00208b90(&turn, -y.x, -y.y, -y.z, unknown140.x, unknown140.y, unknown140.z);
-    Rows0134b9f0 rows;
-    FUN_0134b9f0(&rows, turn.rotation.xyzw);
-    turn1a0.set(rows);
-    Float4Data inverse = {-turn.rotation.xyzw.x, -turn.rotation.xyzw.y, -turn.rotation.xyzw.z,
-                          turn.rotation.xyzw.w};
-    FUN_0134b9f0(&rows, inverse);
-    turn160.set(rows);
-    unknown130 = 0;
+    FUN_00208b90(&turn, down.x, down.y, down.z, direction.x, direction.y, direction.z);
+    turnf0.setRotation(turn.rotation.xyzw);
+    const Float4A inverse(-turn.rotation.xyzw.x, -turn.rotation.xyzw.y, -turn.rotation.xyzw.z,
+                          turn.rotation.xyzw.w);
+    turnb0.setRotation(inverse);
+    unknown80 = 0;
+}
+
+/* the member at +0x260 (inlined in FUN_010d9730) */
+inline Object016d59e0::Object016d59e0()
+    : unknown70(0), reachb0(VECTOR_Y), unknown200(0.3f), unknown204(1.0f / 0.3f)
+{
 }
 
 /* derived names: FUN_010d9730, the holder's constructor (made by
@@ -386,17 +392,17 @@ inline Object016d59e0::Object016d59e0()
  * the members built in member order, then the flags, the Name from a string
  * and the pointers after it (Object016c1280's constructor,
  * func_0108cf60.cpp, with this class's members) */
-// NONMATCHING: 6490 bytes for 6704 in a mini of 101 units (round 2394B). Left: (a) VECTOR_Y
-// read a second time between the stores of +0x300 and +0x310 (0x10d9a4b) and kept over the
-// three arrays to +0x3a0 and to the turn's last three arguments (0x10d9c4a), here read again,
-// the frame 0x68 for 0x78 with it; (b) the array's clear from 0x10d9c46; (c) the shorts at
-// +0x594 one dword store (0x10da021), here two; (d) three registers from 0x10da094, behind (a).
+// NONMATCHING: 6704 bytes and 1130 instructions as the base, in a mini of 103 units (round 2402B).
+// Left: the registers of the two copies of the turn's rows (0x10d9ca3, 0x10d9d9d: r9, r8, r10, rsi,
+// rdi, rax, rcx, rdx there; rdi, rax, rcx, rdx, rsi, r10, r9, r8 here), and the address formed at
+// 0x10d9d1b, later here for them. Traced (round 2404B): the allocator gives rax, rcx and rdx to the
+// words whose ranges are longest and takes them back for shorter ones; here the last words are the
+// longest. Inferred from the base's registers by the same rule: there the first ones were.
 Object016c1520::Object016c1520(const Name &name)
     : Object00c1b7f0(name), unknown194(), unknown1ac(0), rate1b0(0), rate1b4(0), unknown1c0(),
       unknown1d4(0), unknown1d8(-1), unknown1dc(-1), unknown1e0(0.2f), unknown1e4(0.24f),
       unknown1e8(0.462f), unknown1ec(0), unknown1f0(1.35f), unknown1f4(5.4f), unknown1f8(0.75f),
-      unknown1fc(3.0f), unknown200(0.7f), unknown204(3.0f), unknown208(1.0f), unknown20c(3.4f),
-      unknown460(0.3f), unknown464(10.0f / 3.0f), unknown470(_mm_setzero_ps()), unknown480(0)
+      unknown1fc(3.0f), unknown200(0.7f), unknown204(3.0f), unknown208(1.0f), unknown20c(3.4f)
 {
     done214 = false;
     unknown218 = -1;

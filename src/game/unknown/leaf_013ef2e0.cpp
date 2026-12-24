@@ -6,9 +6,10 @@
  * the deleting one is the compiler's. */
 Object013ef2e0::~Object013ef2e0() {}
 
+/* the size is set as in Object013d2f90::zeroValues(): one body in the executable */
 void Object013ef2e0::reset()
 {
-    values18.resize(36);
+    values18.setSize(36);
     for (unsigned i = 0; i < values18.size(); ++i)
         values18[i] = 0;
 }

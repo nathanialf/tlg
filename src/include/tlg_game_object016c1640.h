@@ -374,13 +374,17 @@ struct Object0112bd56 { /* derived name */
 
 /* derived name: the object an instance holds at +0x460, its class not traced */
 struct Object0112cbb2 {
-    u8 unknown0[0x2c];
+    u8 unknown0[0x4];
+    int unknown4; /* +0x4: a state: 21 and 18 are told apart (0x1132d53, 0x1132d58) */
+    u8 unknown8[0x24];
     int unknown2c; /* +0x2c (0x112cbf4) */
     u8 unknown30[0x1d60];
     float unknown1d90; /* +0x1d90: scales the neck's ratio (0x112cbcb) */
     u8 unknown1d94[0x34];
     float unknown1dc8; /* +0x1dc8: scales the head's (0x112cbd3) */
-    u8 unknown1dcc[0x314];
+    u8 unknown1dcc[0x29c];
+    float unknown2068; /* +0x2068: scales the share of the followed pose (0x1132d69) */
+    u8 unknown206c[0x74];
     float unknown20e0; /* +0x20e0: the turn of the head's place in degrees (0x112f062, 0x112f0c9) */
     float unknown20e4; /* +0x20e4: the command's +0x1a60 (0x112ebb6) */
     float unknown20e8; /* +0x20e8: the pivot set's neckBoneLenMin (0x112f130) */
@@ -424,6 +428,27 @@ struct Follow0112db81 {
     }
 };
 
+/* derived names: a value drawn to a target by a spring that does not swing over: the step's end solved for ahead of it,
+ * the divisor the square of 1 and the gain by the time, no faster than a speed where one is given (0x1132f58 to
+ * 0x1132fe1) */
+struct Spring0112196c {
+    float value;    /* +0x0 */
+    float target;   /* +0x4 */
+    float velocity; /* +0x8 */
+    float gain;     /* +0xc */
+    float maxVel;   /* +0x10: under 0 for no limit */
+
+    void step(float time)
+    {
+        const float scaled = gain * time;
+        velocity =
+            (velocity + scaled * (gain * (target - value))) / ((1.0f + scaled) * (1.0f + scaled));
+        if (maxVel >= 0.0f)
+            velocity = copySign00fdae80(std::min(fabsf(velocity), maxVel), velocity);
+        value += velocity * time;
+    }
+};
+
 /* derived names: the member at +0x1ac0 of Object016c1640 (its last field read is the float at +0x1a80),
  * whose destructor FUN_0112a9b0 passes the name "BirdHead_Command" to
  * FUN_00c89a10, empties the owner's reference and then releases its
@@ -436,6 +461,8 @@ class Command016c1640 /* derived name */
     ~Command016c1640();
 
     void FUN_011331c0(); /* derived name: not written; called by FUN_0112bcd0 (0x112cb9e) */
+    void FUN_0113d0f0(
+        Frame016c1128 *frames); /* derived name: not written; called by FUN_0112bcd0 (0x1132a12) */
     void FUN_0112bcd0(
         float timeStep); /* derived name (func_0113d440.cpp): called by FUN_01114f30 (0x1119602) */
     /* derived name (leaf_0112ac60.cpp): its script function */
@@ -512,9 +539,8 @@ class Command016c1640 /* derived name */
     float
         unknown1964; /* +0x1964: 0 when that has gone down (0x1130a14), 1 when the segments are held (0x1131202) */
     float unknown1968; /* +0x1968: held against 1e-5 (0x1131154) */
-    u8 unknown196c[0x8];
-    int unknown1974; /* +0x1974: cleared (0x1130965) */
-    u8 unknown1978[0x8];
+    Spring0112196c
+        followedShare; /* +0x196c: derived name: follows how far pose 6 goes over to pose 8 (0x1132f40) */
     Frame016c1128 frames1980
         [7]; /* +0x1980: derived name: pose 3's offsets from what is held, as last made (0x113248d to 0x1132579) */
     float

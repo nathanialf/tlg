@@ -254,8 +254,8 @@ struct FrameSet01078df0 : FrameSet00fda5c0 { /* derived name */
 
     FrameSet01078df0()
     {
-        /* the block given back through the owner its header names (resizeOwned): 0x107a01e */
-        frames.resizeOwned(1);
+        /* the test of the block's tag kept (ownerOfBlock(), tlg_game_block.h): 0x107a01e */
+        frames.resize(1);
     }
 };
 

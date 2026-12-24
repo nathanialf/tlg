@@ -157,6 +157,20 @@ class Object016c0e28 : public Object00c1b7f0, public Object013cd320 /* derived n
     Vec4 unknown4d0;                        /* +0x4d0: VECTOR_W from the constructor */
     Vec4 unknown4e0;                        /* +0x4e0: VECTOR_W from the constructor */
     u8 unknown4f0[0x10];
+
+    /* derived name: the five arrays given their sizes, the constructor's
+     * first statement (0x1026d49 to 0x1027072). That it is a function is
+     * inferred: all five growths keep the test of the block's tag, which goes
+     * where a growth stands in the constructor itself (ownerOfBlock(),
+     * tlg_game_block.h) */
+    void sizeArrays()
+    {
+        frames410.resize(2);
+        frames428.resize(4);
+        frames440.resize(4);
+        values458.resize(4);
+        values470.resize(4);
+    }
 };
 
 static_assert(sizeof(Object016c0e28) == 0x500, "Object016c0e28: the registered 0x500 bytes");

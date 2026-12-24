@@ -8,9 +8,12 @@
  * this file emits the vtable; the deleting one is the compiler's. */
 Object013d6840::~Object013d6840() {}
 
+/* setSize() and not resize(): inferred from the copies of this function in
+ * line at 0x13d3c23, 0x13d49cb and 0x13dcb0b, whose growth has no test of the
+ * block's tag (ownerOfBlock(), tlg_game_block.h) */
 void Object013d6840::reset()
 {
-    values18.resize(72);
+    values18.setSize(72);
     for (unsigned i = 0; i < values18.size(); ++i)
         values18[i] = 0;
 }

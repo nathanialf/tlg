@@ -16,5 +16,5 @@ void FUN_00b15480(Object016b4ce0 *self, lua_State *state)
         self->entries.reserve(entries);
     const unsigned arrays = toNumber(state, 2);
     if (arrays)
-        self->arrays38.resizeOwned(arrays);
+        self->arrays38.resize(arrays);
 }

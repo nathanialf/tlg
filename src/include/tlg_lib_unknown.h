@@ -2017,11 +2017,33 @@ class hknpConvexShape *FUN_00044710(const hkStridedVertices &vertices, float con
  * (FUN_000b6d20, the pointers from +0x10 of the triangle) into positions
  * (0xbc840). */
 struct hkgpConvexHullVertex; /* derived name */
+struct hkgpConvexHullTriangle;
+
+/* An edge's neighbour: the triangle with the neighbour's edge in the
+ * pointer's two low bits (0xb0660, 0xb07d5). derived names. */
+struct hkgpConvexHullLink /* derived name */
+{
+    hkUlong value;
+
+    hkgpConvexHullTriangle *getTriangle() const
+    {
+        return reinterpret_cast<hkgpConvexHullTriangle *>(value & ~hkUlong(3));
+    }
+
+    int getIndex() const
+    {
+        return int(value & 3);
+    }
+};
 
 struct hkgpConvexHullTriangle /* derived name */
 {
-    u8 unknown0[0x10];
+    hkgpConvexHullTriangle *next; /* derived name */
+    void *unknown8;
     hkgpConvexHullVertex *vertices[3]; /* derived name */
+    hkgpConvexHullLink links[3];       /* derived name */
+    u8 unknown40[0x18];
+    s32 plane; /* derived name */
 };
 
 /* A block of a hull's pool (derived names): its storage, then the links
@@ -2065,6 +2087,18 @@ struct hkgpConvexHullData /* derived name */
      * the frames identity, no dimension; the vector at +0x100 cleared
      * unless asked to keep it. derived name. */
     void FUN_000aeb20(bool keep100);
+
+    /* The faces' vertices (0xb02b0; 0xbce90 passes its own arguments on):
+     * the count of each face, then every face's indices, the source's or
+     * the hull's own; the number of faces. derived names. */
+    int FUN_000b02b0(hkArray<int> &verticesPerFaceOut, hkArray<int> &indicesOut,
+                     bool useSourceIndices, bool startAtLargestCorner);
+
+    /* By value: 0xb0414 reads it ahead of the append's test. derived name. */
+    int getNumVertices() const
+    {
+        return numVertices;
+    }
 
     u8 unknown0[0x28];
     hkgpConvexHullBlock<0xa08> *vertexBlocks;    /* derived name */

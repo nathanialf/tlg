@@ -29,6 +29,13 @@ struct FadeOwned01052d30 { /* derived name */
     u8 unknown1608[0x698];
     Float4 unknown1ca0; /* +0x1ca0: summed with the next and taken off the frame (0x10544db) */
     Float4 unknown1cb0; /* +0x1cb0 */
+    u8 unknown1cc0[0x14c];
+    /* derived names: whether each of Object01052d30's members has its place, and its bone's
+     * position where it has (FUN_010532f0, 0x105be18 to 0x105be75) */
+    int firstPlaced;     /* +0x1e0c */
+    Float4A firstPlace;  /* +0x1e10 */
+    int secondPlaced;    /* +0x1e20 */
+    Float4A secondPlace; /* +0x1e30 */
 };
 
 /* derived names: what the object below holds at +0x28: how hard a member is

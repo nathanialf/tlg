@@ -145,6 +145,11 @@ Object016b9108 *FUN_00cb8ac0(const Type00503fb0 *type, int unknown, Object016b91
                              int number); /* derived name */
 
 void FUN_01343bb0(Float4A *out, const Float4A &point, const Float4A &q); /* derived name */
+void FUN_0140b340(void *out, const Float4 &value);                       /* derived name */
+/* derived name: whether a point lies on the grid (0x1132eb7 to 0x1132f0f); what the last three hand over is not read: 0
+ * at the four calls, the last two as 64-bit words in the callee (0x97bc3b, 0x97bc45) */
+int FUN_0097bc20(Grid0097bb30 *grid, const Float4A *point, int unknown2, void *unknown3,
+                 void *unknown4);
 const Float4Data &FUN_013d0100(Float4A &result, const void *object,
                                const Float4 &value);         /* derived name; leaf_013d0100.cpp */
 void FUN_00978520(Grid0097bb30 *grid, const Float4A *point); /* derived name */
@@ -403,7 +408,7 @@ inline Frame016c1128 outOfParentSpace(Frame016c1128 frame,
  * anew; the pivot set asked for is taken (the one at +0x2e8 once, else the one at +0x2e0, else the first), and the set
  * at +0x2d8, a copy of it when there is none, moves towards it by pivotSetInterp. */
 // In this file for the vector constants it reads (0x5ad3520 to 0x5ad3580: 0x112c6ed, 0x112c754, 0x112c7ab, 0x112c830).
-// NONMATCHING: the first parts alone, 0x112bcd0 to 0x1132581 of 0x112bcd0 to 0x11331b2; the rest is not written. Open in
+// NONMATCHING: written whole (0x112bcd0 to 0x11331b2) and not equal: 29,410 bytes for 29,922, round 2420F. Open in
 // them: the order of the interpolation's loads (0x112bfed); the way of a released object, which joins the flag's
 // one test in the base (0x112cc2b to 0x112ccb3) and has a test of its own here; ctrlFlags 0x20 and 0x100, two tests
 // about `forced` in the base (0x112d9b4 to 0x112d9c8) and one here; the head's ratio, loaded on the way out for no time
@@ -552,46 +557,52 @@ void Command016c1640::FUN_0112bcd0(float step)
     const float headScale = strength * bird->unknown460->unknown1dc8;
     float across = 1.0f; /* derived name (0x112bd01; 0x112d4f7, 0x112d534, 0x112d546) */
     if (condor13d8 && bird->unknown460->unknown2c && condor13d8->part5d8.get()) {
-        /* INFERRED as a local: read once behind the null test and ahead of the raise (0x112cc18), kept over the raise
-         * and the release, tested behind them (0x112ccb3) */
-        const bool hidden = unknown18e0 & 1;
-        if (detailPathOf(*condor13d8).get() && !hidden) {
-            const Float4A direction = detailPathOf(*condor13d8).get()->BaseDir;
-            const Float4A moved(point6c0.x - point1540.x, point6c0.y - point1540.y,
-                                point6c0.z - point1540.z, 0.0f);
-            Float4A side = axisX(rotation1550);
-            const Float4A up = axisY(rotation1550);
-            const Float4A position = unknown18->position20;
+        /* read once behind the null test and ahead of the raise (0x112cc18), kept over the raise and the release, tested
+         * behind them (0x112ccb3). An int: the word is masked where it is read (0x112cc1f) and the masked word tested
+         * whole */
+        const int hidden = unknown18e0 & 1;
+        if (detailPathOf(*condor13d8).get()) {
+            if (!hidden) {
+                const Float4A direction = detailPathOf(*condor13d8).get()->BaseDir;
+                const Float4A moved(point6c0.x - point1540.x, point6c0.y - point1540.y,
+                                    point6c0.z - point1540.z, 0.0f);
+                Float4A side = axisX(rotation1550);
+                const Float4A up = axisY(rotation1550);
+                const Float4A position = unknown18->position20;
 
-            /* three points about the position, each put on the plane through it across `up`, and the ways to them:
-             * along the path, along the way moved, to the side (0x112ce61 to 0x112d4de) */
-            Float4 ahead(position.x + direction.x, position.y + direction.y,
-                         position.z + direction.z, position.w);
-            FUN_0113e1a0(&ahead, up, position);
-            const Float4A pathWay = normalizedOr(
-                Float4A(ahead.x - position.x, ahead.y - position.y, ahead.z - position.z, ahead.w),
-                side);
-            Float4 next(position.x + moved.x, position.y + moved.y, position.z + moved.z,
-                        position.w);
-            FUN_0113e1a0(&next, up, position);
-            const Float4A movedWay = normalizedOr(
-                Float4A(next.x - position.x, next.y - position.y, next.z - position.z, next.w),
-                side);
-            Float4 beside(position.x + side.x, position.y + side.y, position.z + side.z,
-                          position.w);
-            FUN_0113e1a0(&beside, up, position);
-            side = normalizedOr(Float4A(beside.x - position.x, beside.y - position.y,
-                                        beside.z - position.z, beside.w),
-                                side);
-            if (pathWay.x * movedWay.x + pathWay.y * movedWay.y + pathWay.z * movedWay.z > 0.0f) {
-                across = 1.0f;
-            } else {
-                /* 0 is stored ahead of the jump (0x112d534) and stays where the place is not at least 0 (0x112d53c); else
-                 * the smaller of it and 1 (0x112d53e) */
-                const float place = side.x * pathWay.x + side.y * pathWay.y + side.z * pathWay.z;
-                across = 0.0f;
-                if (place >= 0.0f)
-                    across = minimum(place, 1.0f);
+                /* three points about the position, each put on the plane through it across `up`, and the ways to them:
+                 * along the path, along the way moved, to the side (0x112ce61 to 0x112d4de) */
+                Float4 ahead(position.x + direction.x, position.y + direction.y,
+                             position.z + direction.z, position.w);
+                FUN_0113e1a0(&ahead, up, position);
+                const Float4A pathWay =
+                    normalizedOr(Float4A(ahead.x - position.x, ahead.y - position.y,
+                                         ahead.z - position.z, ahead.w),
+                                 side);
+                Float4 next(position.x + moved.x, position.y + moved.y, position.z + moved.z,
+                            position.w);
+                FUN_0113e1a0(&next, up, position);
+                const Float4A movedWay = normalizedOr(
+                    Float4A(next.x - position.x, next.y - position.y, next.z - position.z, next.w),
+                    side);
+                Float4 beside(position.x + side.x, position.y + side.y, position.z + side.z,
+                              position.w);
+                FUN_0113e1a0(&beside, up, position);
+                side = normalizedOr(Float4A(beside.x - position.x, beside.y - position.y,
+                                            beside.z - position.z, beside.w),
+                                    side);
+                if (pathWay.x * movedWay.x + pathWay.y * movedWay.y + pathWay.z * movedWay.z >
+                    0.0f) {
+                    across = 1.0f;
+                } else {
+                    /* 0 is stored ahead of the jump (0x112d534) and stays where the place is not at least 0 (0x112d53c); else
+                     * the smaller of it and 1 (0x112d53e) */
+                    const float place =
+                        side.x * pathWay.x + side.y * pathWay.y + side.z * pathWay.z;
+                    across = 0.0f;
+                    if (place >= 0.0f)
+                        across = minimum(place, 1.0f);
+                }
             }
         }
     }
@@ -1035,7 +1046,7 @@ void Command016c1640::FUN_0112bcd0(float step)
     bool taken = false; /* derived name: nothing is followed (0x1130960) */
     if (unknown18->unknown10->unknown8 || unknown18->unknown6c) {
         taken = true;
-        unknown1974 = 0;
+        followedShare.velocity = 0.0f;
     }
 
     /* the value the owner's animation holds, kept for the next step (0x1130970 to 0x1130a1f) */
@@ -1106,6 +1117,8 @@ void Command016c1640::FUN_0112bcd0(float step)
         Frame016c1128 offsets[7];  /* derived name */
         Float4A bend(
             VECTOR_W); /* derived name: from the held end's x axis to pose 6's (0x1132173) */
+        Float4A neckEnd(0.0f, 0.0f, 0.0f,
+                        0.0f); /* derived name: pose 6's last place (0x11320be, 0x113218a) */
         const Frame016c1128 &root = unknown10->root();
         Frame016c1128 above3(Float4A(root.unknown0), Float4A(root.unknown10.xyzw));
         Frame016c1128 aboveHeld(Float4A(root.unknown0), Float4A(frame1920.unknown10.xyzw));
@@ -1135,6 +1148,7 @@ void Command016c1640::FUN_0112bcd0(float step)
                 const AxisValue01353470 heldAxis = axisX(held.unknown10.xyzw);
                 const AxisValue01353470 followedAxis = axisX(followed[i].unknown10.xyzw);
                 FUN_013d0100(bend, &heldAxis, followedAxis.unaligned());
+                neckEnd.data() = followed[i].unknown0;
             }
         }
 
@@ -1161,7 +1175,103 @@ void Command016c1640::FUN_0112bcd0(float step)
             for (int i = 0; i < 7; ++i)
                 frames1980[i] = offsets[i];
         }
+
+        /* pose 6 moved by the offsets (0x1132581 to 0x1132767), each frame's x axis laid along its way to the next
+         * (0x1132770 to 0x113297f), the last one's turned by FUN_0140b340 alone (0x1132985 to 0x1132a0e) */
+        for (int i = 0; i < 7; ++i)
+            followed[i].unknown0.unaligned() += offsets[i].unknown0.unaligned();
+        for (int i = 0; i < 6; ++i) {
+            const Float4A &here = followed[i].unknown0;
+            const Float4A &next = followed[i + 1].unknown0;
+            const AxisValue01353470 axis = axisX(followed[i].unknown10.xyzw);
+            const Float4A way = normalizedOr(
+                Float4A(next.x - here.x, next.y - here.y, next.z - here.z, next.w), axis);
+            Float4A turn;
+            FUN_01401f60(&turn, &axis, way.unaligned());
+            Float4A aligned;
+            FUN_013439c0(&aligned, &turn, &followed[i].unknown10.xyzw);
+            followed[i].unknown10.xyzw = aligned;
+        }
+        const AxisValue01353470 lastAxis = axisX(followed[6].unknown10.xyzw);
+        Float4A lastTurn;
+        FUN_0140b340(&lastTurn, lastAxis.unaligned());
+        Float4A lastAligned;
+        FUN_013439c0(&lastAligned, &followed[6].unknown10.xyzw, &lastTurn);
+        followed[6].unknown10.xyzw = lastAligned;
+        FUN_0113d0f0(followed);
+
+        /* what an offset's rotation turns beyond its x axis goes into each frame (0x1132a30 to 0x1132b15) */
+        for (int i = 0; i < 7; ++i) {
+            const AxisValue01353470 axis = axisX(offsets[i].unknown10.xyzw);
+            Float4A swing;
+            FUN_0140b340(&swing, axis.unaligned());
+            const Float4A undone(-swing.x, -swing.y, -swing.z, swing.w);
+            Float4A twist;
+            FUN_013439c0(&twist, &undone, &offsets[i].unknown10.xyzw);
+            Float4A twisted;
+            FUN_013439c0(&twisted, &followed[i].unknown10.xyzw, &twist);
+            followed[i].unknown10.xyzw = twisted;
+        }
+
+        /* the frames handed to the chain as its pose 8, each in the space of the one before it, as the neck's are as its
+         * pose 6 (0x1132b1b to 0x1132d09) */
+        Frame016c1128 aboveBlended(root);
+        for (int i = 0; i < 7; ++i) {
+            setSegment(blended[i], toParentSpace(followed[i], aboveBlended));
+            aboveBlended = followed[i];
+        }
+        const Float4A end(followed[6].unknown0);
+        unknown10->FUN_01431450(8, blended);
+
+        /* how far pose 6 goes over to pose 8: nothing in two of the instance's states (0x1132d0e to 0x1132d69) */
+        float share = 0.0f; /* derived name */
+        const Object0112cbb2 *const state = self->unknown460;
+        if (!state->unknown2c && state->unknown4 != 21 && state->unknown4 != 18)
+            share = unknown18->unknownc8 * unknown18->unknownc8 * state->unknown2068;
+
+        /* less of it where the owner's grid is met by the old end, the new one, or half their way beyond either
+         * (0x1132d71 to 0x1132f30) */
+        if (Grid0097bb30 *const grid =
+                static_cast<Object016ab5d0 *>(self->owner.get())->held4d8.get()) {
+            const Vector0077bac0 way(end.x - neckEnd.x, end.y - neckEnd.y, end.z - neckEnd.z);
+            if (way.x * way.x + way.y * way.y + way.z * way.z >= 0.5f) {
+                static const float D_1557450[4] = {0.0f, 0.3f, 0.6f, 0.8f}; /* derived name */
+                const Float4A points[4] = {neckEnd,
+                                           Float4A(neckEnd.x + way.x * 0.5f,
+                                                   neckEnd.y + way.y * 0.5f,
+                                                   neckEnd.z + way.z * 0.5f, neckEnd.w),
+                                           end,
+                                           Float4A(end.x + way.x * 0.5f, end.y + way.y * 0.5f,
+                                                   end.z + way.z * 0.5f, end.w)};
+                for (int i = 0; i < 4; ++i) {
+                    if (FUN_0097bc20(grid, &points[i], 0, 0, 0)) {
+                        share *= D_1557450[i];
+                        break;
+                    }
+                }
+            }
+        }
+        followedShare.target = share;
+        followedShare.step(unknown18->unknown10->step14);
+        const float weight =
+            fade013e7030::clamp(followedShare.value, 0.0f, 1.0f); /* derived name */
+        unknown1968 = weight;
+
+        /* every key's pose 6 moved toward its pose 8 (0x1133015 to 0x1133097): the chain read once ahead of them
+         * (0x1133024), its count and its frames at each (0x1133040, 0x113308f); the weight handed on is the value just
+         * stored, kept over the calls (0x113301c, 0x113306e) */
+        Chain010efa90 *const chain = unknown10;
+        for (unsigned i = 0; i < chain->keyCount(); ++i) {
+            Frame016c1128 &frame = chain->frame(i, 6);
+            JointFrame013eb0a0 between;
+            FUN_00f861d0(between, frame, chain->frame(i, 8), weight);
+            setFrame(frame, between);
+        }
     }
+
+    /* on both ways (0x1133167 to 0x113317d) */
+    owner->unknown310[1] = owner->unknown310[0];
+    base->command = 0;
 }
 
 /* derived name: a value clamped to [low, high] */
@@ -1696,7 +1806,6 @@ void FUN_01435930(JointFrame013eb0a0 *out, Mover01435930 *self, int second)
 
 /* derived name: the rotation that takes the x axis to a direction
  * (leaf_0140b340.cpp) */
-void FUN_0140b340(void *out, const Float4 &value); /* derived name */
 
 /* derived name: FUN_01435930's move and turn, then out's rotation turned
  * further by the rotation at +0xe0 conjugated by the turn that takes the x

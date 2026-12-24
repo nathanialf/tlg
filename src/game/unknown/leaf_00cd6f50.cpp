@@ -60,7 +60,7 @@ static const float JOIN_DISTANCE = 0.005f; /* derived name */
 // NONMATCHING: 1316 bytes against 1330, 3 compiles (round 1464D): the resize, the joins' constructor loop, the stack arrays (layout and offsets the base's), the first end's lanes hoisted to the outer loop, the distance and the six stores are the base's; left: registers: the base keeps the path in a spill slot and the address of the joins' count spilled (`lea rax, [rbx+0x48]; mov [rbp-0x1c8], rax`, the count re-read through it), stores the second segment's ends before the first's in the inner loop, and loads the first ends' y and z before the second's in the k loop. Written as a free function: slot 8 of Object016b9330 (this unused), the class's slots 5 to 9 not declared yet
 void FUN_00cd6f50(Object016b9330 *self, Path00cd6f50 *path)
 {
-    path->joins.resizeOwned(path->segments.size());
+    path->joins.resize(path->segments.size());
     for (u32 i = 0; i < path->joins.size(); i++) {
         const Segment00cd6f50 &a = path->segments.at(i);
         Join00cd6f50 &ja = path->joins.at(i);

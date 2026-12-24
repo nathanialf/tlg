@@ -44,10 +44,10 @@ static_assert(sizeof(Object016abe10) == 0x38,
  * record (Object016a7650: its destructor releases it with the other
  * references): every camera (+0x1d0), one slot per kind (+0x1e8) and the
  * current one (+0x210). Nothing else of it is traced. */
-class Cameras00617af0 : public Counted00c14bc0 /* derived name */
+class Cameras00617af0 : public Object016b9108 /* derived name */
 {
   public:
-    u8 unknown10[0x1c0];
+    u8 unknown24[0x1ac];
     Array05943280<Object016abe10 *> cameras; /* +0x1d0 */
     Object016abe10 *slots[5];                /* +0x1e8 */
     Object016abe10 *current;                 /* +0x210 */

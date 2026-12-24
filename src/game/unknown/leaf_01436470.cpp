@@ -79,7 +79,7 @@ void Part016d5ce0::FUN_01436470(int index)
     {
         const float t = 0.485f;
         const float u = 1.0f - t;
-        Spring01078df0 &spring = springs.at(index);
+        Spring0113d440 &spring = springs.at(index);
         const Float4A &target = frames40[3].unknown0;
         const float x =
             target.x -
@@ -103,7 +103,7 @@ void Part016d5ce0::FUN_01436470(int index)
     {
         const float t = 0.175f;
         const float u = 1.0f - t;
-        Spring01078df0 &spring = springs.at(index);
+        Spring0113d440 &spring = springs.at(index);
         const Float4A &target = frames40[1].unknown0;
         const float x =
             target.x -

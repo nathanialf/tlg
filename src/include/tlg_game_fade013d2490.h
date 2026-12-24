@@ -240,10 +240,16 @@ struct FadeClock013d2490 { /* derived name */
     float step; /* +0x14: divided by the fade's length */
 };
 
+class FadeElement016d7b30; /* derived name (below) */
+
 /* derived names: the owner of a unit's fading states, over the unit's own
- * model */
-template <class Model> struct FadeOwnerOf { /* derived name */
-    u8 unknown0[0x8];
+ * model: the rig, whose class below has the same two slots, the model at
+ * +0x8 and, in the rigs, the target at +0x40. FUN_010532f0 calls the second
+ * with its state (0x105be7d to 0x105be87: `call [rax+8]`, rsi the state) */
+template <class Model> struct FadeOwnerOf {                      /* derived name */
+    virtual FadeElement016d7b30 *findElement(const int *id) = 0; /* derived name */
+    virtual void slot1(void *argument) = 0;                      /* derived name */
+
     Model *model; /* +0x8: the model its fading states are made with (FUN_013d6f30) */
     float length; /* +0x10: times the fade's level, the time of its ease (FUN_013d0470) */
     u8 unknown14[0xc];

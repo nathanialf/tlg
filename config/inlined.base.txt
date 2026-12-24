@@ -47,3 +47,8 @@ _Z14readNameValuesPK14Record00c71690jPKcPv
 _ZNK13Value004aeee04Span5drawnEv
 # A pivot's settings part of the way to another's, inlined in FUN_0112bcd0 (0x112bfe1 to 0x112c106), FUN_0112ac60 (from 0x112afc5; to 0x112baed) and FUN_009f38d0 (from 0x9f4170); the member is inferred:
 _ZNK14Object016cdd185Param4lerpERKS0_f
+# The decal groups and the script functions made by FUN_001bd010 (in line there; the names are derived):
+_Z17createDecalGroupsv
+_Z25createDecalFootPrintGroupP14Object016b85e0
+_Z28createDecalParticleSpotGroupP14Object016b85e0
+_Z21registerGameFunctionsP14Object016b89c8

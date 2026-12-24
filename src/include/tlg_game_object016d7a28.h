@@ -83,7 +83,7 @@ class Object016d7a50 : public Object016d7a28 /* derived name */
      * at +0x60 assigned anew (Object016d52f0's) */
     explicit Object016d7a50(unsigned count) : Object016d7a28(count), unknown9c(0), unknowna0(0)
     {
-        framesa8.resizeOwned(2);
+        framesa8.resize(2);
         frame60 = Frame016c1128(Float4A(0.0f, 0.0f, 0.0f, 0.0f), VECTOR_W.floats());
     }
 
@@ -277,7 +277,7 @@ class Object016d54c0 : public Object016d5498 /* derived name */
      * at +0x60 assigned anew (Object016d52f0's) */
     explicit Object016d54c0(unsigned count) : Object016d5498(count), unknown9c(0), unknowna0(0)
     {
-        framesa8.resizeOwned(2);
+        framesa8.resize(2);
         frame60 = Frame016c1128(Float4A(0.0f, 0.0f, 0.0f, 0.0f), VECTOR_W.floats());
     }
 
@@ -469,7 +469,7 @@ class Object016d52f0 : public Object016d52c8 /* derived name */
      * at +0x60 assigned anew */
     explicit Object016d52f0(unsigned count) : Object016d52c8(count), unknown9c(0), unknowna0(0)
     {
-        framesa8.resizeOwned(2);
+        framesa8.resize(2);
         frame60 = Frame016c1128(Float4A(0.0f, 0.0f, 0.0f, 0.0f), VECTOR_W.floats());
     }
 

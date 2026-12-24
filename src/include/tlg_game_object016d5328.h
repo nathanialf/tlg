@@ -40,7 +40,7 @@ class Object016d5328 /* derived name */
           unknown48(1.0f), unknown4c(1.0f), unknown50(unknown50), state(2), level(1.0f),
           unknown60(1.0f), fadeIn(0.5f), fadeOut(0.5f)
     {
-        entries.resizeOwned(owner->target->count);
+        entries.resize(owner->target->count);
     }
 
     virtual ~Object016d5328();

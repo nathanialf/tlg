@@ -4,6 +4,7 @@
 #include "tlg_game_block.h"
 #include "tlg_game_command003e4440.h"
 #include "tlg_game_debuggeometries057c9c60.h"
+#include "tlg_game_decalgroups.h"
 #include "tlg_game_float2.h"
 #include "tlg_game_heaps057c9f40.h"
 #include "tlg_game_links00c63970.h"
@@ -11,7 +12,6 @@
 #include "tlg_game_names05826710.h"
 #include "tlg_game_names05949950.h"
 #include "tlg_game_object01388080.h"
-#include "tlg_game_object05945a38.h"
 #include "tlg_game_object016a7650.h"
 #include "tlg_game_object016ae890.h"
 #include "tlg_game_object016b85e0.h"
@@ -24,9 +24,12 @@
 #include "tlg_game_object016c74e0.h"
 #include "tlg_game_object016cac70.h"
 #include "tlg_game_object016cbe98.h"
+#include "tlg_game_object05945a38.h"
 #include "tlg_game_property00e78f90.h"
 #include "tlg_game_record002033c0.h"
+#include "tlg_game_rigidbodyext.h"
 #include "tlg_game_source00e70120.h"
+#include "tlg_game_trophysetting.h"
 #include "tlg_libc.h"
 
 /* derived names: the creator, the deleter and the script function of the
@@ -128,6 +131,12 @@ void FUN_005fb1d0(); /* leaf_005fb1d0.cpp: types registered */
 void FUN_007dfc40(); /* leaf_007dfc40.cpp: types registered */
 void FUN_00a54ad0(); /* leaf_00a54ad0.cpp: types registered */
 void FUN_00872c10(); /* leaf_00872c10.cpp: types registered */
+/* objects of the root class, made each in a unit of its own
+ * (leaf_005fb120.cpp, leaf_007dfb90.cpp, leaf_00a319f0.cpp) */
+Object016b9108 *FUN_005fb120();
+Object016b9108 *FUN_007dfb90();
+Object016b9108 *FUN_00a319f0();
+
 /* the physics' floating bodies, made (leaf_00b45f10.cpp) */
 Object016b6138 *FUN_00b45e50();
 
@@ -271,6 +280,75 @@ int FUN_00a15b00(lua_State *state);
 int FUN_00a12870(lua_State *state);
 int FUN_00a15c40(lua_State *state);
 int FUN_00a15c80(lua_State *state);
+int FUN_001b0680(lua_State *state);
+int FUN_001b0880(lua_State *state);
+int FUN_001b08b0(lua_State *state);
+int FUN_001b0970(lua_State *state);
+int FUN_001b0a40(lua_State *state);
+int FUN_001b0d00(lua_State *state);
+int FUN_001b0d10(lua_State *state);
+int FUN_001b0f50(lua_State *state);
+int FUN_001b1010(lua_State *state);
+int FUN_001b1040(lua_State *state);
+int FUN_001b1070(lua_State *state);
+int FUN_001b1090(lua_State *state);
+int FUN_001b10f0(lua_State *state);
+int FUN_001b11d0(lua_State *state);
+int FUN_001b13d0(lua_State *state);
+int FUN_001b1790(lua_State *state);
+int FUN_001b17d0(lua_State *state);
+int FUN_001b17e0(lua_State *state);
+int FUN_001b17f0(lua_State *state);
+int FUN_001b1ef0(lua_State *state);
+int FUN_001b25e0(lua_State *state);
+int FUN_001b2700(lua_State *state);
+int FUN_001b2740(lua_State *state);
+int FUN_001b2850(lua_State *state);
+int FUN_001b2960(lua_State *state);
+int FUN_001b29c0(lua_State *state);
+int FUN_001b2b00(lua_State *state);
+int FUN_001b2b20(lua_State *state);
+int FUN_001b2df0(lua_State *state);
+int FUN_001b2e90(lua_State *state);
+int FUN_001b2eb0(lua_State *state);
+int FUN_001b2ed0(lua_State *state);
+int FUN_001b2ef0(lua_State *state);
+int FUN_001b2f20(lua_State *state);
+int FUN_001b2fb0(lua_State *state);
+int FUN_001b2ff0(lua_State *state);
+int FUN_001b3070(lua_State *state);
+int FUN_001b3090(lua_State *state);
+int FUN_001b30d0(lua_State *state);
+int FUN_001b3120(lua_State *state);
+int FUN_001b3180(lua_State *state);
+int FUN_001b3220(lua_State *state);
+int FUN_001b32e0(lua_State *state);
+int FUN_001b3360(lua_State *state);
+int FUN_001b33b0(lua_State *state);
+int FUN_001b3410(lua_State *state);
+int FUN_001b34b0(lua_State *state);
+int FUN_001b3500(lua_State *state);
+int FUN_001b3560(lua_State *state);
+int FUN_001b37c0(lua_State *state);
+int FUN_001b3810(lua_State *state);
+int FUN_001b3870(lua_State *state);
+int FUN_001b38f0(lua_State *state);
+int FUN_001b3940(lua_State *state);
+int FUN_001b39b0(lua_State *state);
+int FUN_001b3a20(lua_State *state);
+int FUN_001b3a80(lua_State *state);
+int FUN_001b3ac0(lua_State *state);
+int FUN_001b3c60(lua_State *state);
+int FUN_001b3e80(lua_State *state);
+int FUN_001b3fd0(lua_State *state);
+int FUN_001b41c0(lua_State *state);
+int FUN_001b4310(lua_State *state);
+int FUN_001b4490(lua_State *state);
+int FUN_001b4b30(lua_State *state);
+int FUN_001b4d50(lua_State *state);
+int FUN_001b51c0(lua_State *state);
+int FUN_001b5740(lua_State *state);
+int FUN_00203740(lua_State *state);
 int FUN_00c248e0(lua_State *state);
 int FUN_00c24ac0(lua_State *state);
 
@@ -337,6 +415,19 @@ extern Type00503fb0 *D_581bd00; /* derived name */
 extern Type00503fb0 *D_581b040; /* derived name */
 extern Type00503fb0 *D_5826740; /* derived name */
 extern Type00503fb0 *D_581c760; /* derived name */
+/* the registered types of the objects the start makes at 0x1d6e44 to
+ * 0x1d8823 */
+extern Type00503fb0 *D_5814530; /* derived name */
+extern Type00503fb0 *D_5820098; /* derived name */
+extern Type00503fb0 *D_5822448; /* derived name */
+extern Type00503fb0 *D_581cdf8; /* derived name */
+extern Type00503fb0 *D_581bb90; /* derived name */
+extern Type00503fb0 *D_581f4c0; /* derived name */
+extern Type00503fb0 *D_581f4c8; /* derived name */
+extern Type00503fb0 *D_581e438; /* derived name */
+extern Type00503fb0 *D_5827ed8; /* derived name */
+extern Type00503fb0 *D_581e3a0; /* derived name */
+extern Type00503fb0 *D_581d028; /* derived name */
 /* the registered type of "Permanents" (FUN_00829c80) */
 extern Type00503fb0 *D_581bce8; /* derived name */
 extern Type00503fb0 *D_5828448; /* derived name */
@@ -380,12 +471,184 @@ extern Object016cbf78 D_17ac648;
 /* derived names: the names of the ray filters (func_00ce2e60.cpp) and those
  * of the buttons' presets (func_007b1580.cpp) */
 extern Object016c7020 D_59460d0;
+extern Object016c7020 D_59461f0; /* derived name: the bits of the user's flags */
+extern Object016c7020 D_5946310; /* derived name: the groups without contact */
 extern Object016cac70 D_5818f50;
 
 /* derived name: the queue of messages (func_00a2f210.cpp) */
 extern AtomicRef0045c470<Object016bdb18> D_5827650;
 
 extern Name D_59396fc; /* func_00c64800.cpp */
+
+/* derived name: the script's functions of the game registered, in line in
+ * FUN_001bd010 (0x1db12c to 0x1db823). Its texts (0x155cfdb to 0x155d7ec)
+ * stand ahead of the start's own (0x155dfa2 on), so it is defined ahead of it;
+ * 40 of them have no description */
+void registerGameFunctions(Object016b89c8 *functions)
+{
+    FUN_00c87e30(functions, "TricoGame_SetGameSpeed", FUN_001b0680,
+                 "TricoGame_SetGameSpeed(speed)");
+    FUN_00c87e30(functions, "TricoGame_GetGameSpeed", FUN_001b0880,
+                 "speed = TricoGame_GetGameSpeed()");
+    FUN_00c87e30(functions, "IsSerializable", FUN_001b08b0, "boolean = IsSerializable( object )");
+    FUN_00c87e30(functions, "SetSerializable", FUN_001b0970, "SetSerializable( object, boolean )");
+    FUN_00c87e30(functions, "PostEvent", FUN_001b0a40, "PostEvent('id', 'from', 'arg')");
+    FUN_00c87e30(functions, "SrvSend", FUN_001b0d00, "SrvSend(client_id, 'msg')");
+    FUN_00c87e30(functions, "GetPropNameList", FUN_001b0d10, "GetPropNameList('class_name')");
+    FUN_00c87e30(functions, "CalcFnv1a", FUN_001b0f50, "CalcFnv1a(string)");
+    FUN_00c87e30(functions, "TricoGame_IsInGame", FUN_001b1010, "isInGame= IsInGame()");
+    FUN_00c87e30(functions, "TricoGame_IsGamePause", FUN_001b1040, "isPaused = IsGamePause()");
+    FUN_00c87e30(functions, "TricoGame_IsBuildWindows", FUN_001b1070,
+                 "isBuildWindows= IsBuildWindows()");
+    FUN_00c87e30(functions, "SetMaxFps", FUN_001b1090, "SetMaxFps( fps ) : 0 = no limitation");
+    FUN_00c87e30(functions, "TricoGame_QueueStatus", FUN_001b10f0,
+                 "[available status] : \"restart\", \"\"");
+    FUN_00c87e30(functions, "FindChildByAssetName", FUN_001b11d0,
+                 "FindChildByAssetName( entity, assetname )");
+    FUN_00c87e30(functions, "InitLedgeBits", FUN_001b13d0, "InitLedgeBits( data_table )");
+    FUN_00c87e30(functions, "IsAsyncLoading", FUN_001b1790, "bool = IsAsyncLoading()");
+    FUN_00c87e30(functions, "BeginProfile", FUN_001b17d0, "handle = BeginProfile( name )");
+    FUN_00c87e30(functions, "EndProfile", FUN_001b17e0, "EndProfile( handle )");
+    FUN_00c87e30(functions, "DumpObjects", FUN_001b17f0, "DumpObjects()");
+    FUN_00c87e30(functions, "RegionControl", FUN_001b1ef0,
+                 "RegionControl(regionName, cmd) 'preload' 'load' 'unload' 'restart' 'disconnect'");
+    FUN_00c87e30(functions, "CombineSceneRoot", FUN_001b25e0, "CombineSceneRoot(root)");
+    FUN_00c87e30(functions, "IsTakeScreenShot", FUN_001b2700, "IsTakeScreenShot()");
+    FUN_00c87e30(functions, "SetScreenShotPath", FUN_001b2740, "SetScreenShotPath( path )");
+    FUN_00c87e30(functions, "SetScreenShotFileName", FUN_001b2850,
+                 "SetScreenShotFileName( filename )");
+    FUN_00c87e30(functions, "SetExportScreenShotLog", FUN_001b2960,
+                 "SetExportScreenShotLog( flag )");
+    FUN_00c87e30(functions, "FindGraphUser", FUN_001b29c0, "FindGraphUser( graphname )");
+    FUN_00c87e30(functions, "GetNetworkIdleFrame", FUN_001b2b00, "int = GetNetworkIdleFrame()");
+    FUN_00c87e30(functions, "CalcLagrange_C", FUN_001b2b20, "CalcLagrange()");
+    FUN_00c87e30(functions, "SetSaveSlot", FUN_001b2df0, 0);
+    FUN_00c87e30(functions, "SaveProgress", FUN_001b2e90, 0);
+    FUN_00c87e30(functions, "SavePerpetual", FUN_001b2eb0, 0);
+    FUN_00c87e30(functions, "SaveConfig", FUN_001b2ed0, 0);
+    FUN_00c87e30(functions, "LoadProgress", FUN_001b2ef0, 0);
+    FUN_00c87e30(functions, "SaveOldData", FUN_001b2f20, 0);
+    FUN_00c87e30(functions, "LoadOldData", FUN_001b2fb0, 0);
+    FUN_00c87e30(functions, "SaveData_NewGame", FUN_001b2ff0, 0);
+    FUN_00c87e30(functions, "SaveData_FinishGame", FUN_001b3070, 0);
+    FUN_00c87e30(functions, "SaveData_FactoryReset", FUN_001b3090, 0);
+    FUN_00c87e30(functions, "Trophy_SetupHint", FUN_001b30d0, 0);
+    FUN_00c87e30(functions, "Trophy_AchieveHint", FUN_001b3120, 0);
+    FUN_00c87e30(functions, "Trophy_SetupCondorEatenBarrels", FUN_001b3180, 0);
+    FUN_00c87e30(functions, "Trophy_AchieveCondorEatenBarrels", FUN_001b3220, 0);
+    FUN_00c87e30(functions, "Trophy_IsAchieveCondorEatenBarrels", FUN_001b32e0, 0);
+    FUN_00c87e30(functions, "Trophy_SetupCondorUsedPeepHole", FUN_001b3360, 0);
+    FUN_00c87e30(functions, "Trophy_AchieveCondorUsedPeepHole", FUN_001b33b0, 0);
+    FUN_00c87e30(functions, "Trophy_AchieveCondorStrokeStage", FUN_001b3410, 0);
+    FUN_00c87e30(functions, "Trophy_SetupCondorTouched", FUN_001b34b0, 0);
+    FUN_00c87e30(functions, "Trophy_AchieveCondorTouched", FUN_001b3500, 0);
+    FUN_00c87e30(functions, "Trophy_StatIncrement", FUN_001b3560, 0);
+    FUN_00c87e30(functions, "Trophy_SetupHungryEvent", FUN_001b37c0, 0);
+    FUN_00c87e30(functions, "Trophy_AchieveHungryEvent", FUN_001b3810, 0);
+    FUN_00c87e30(functions, "Trophy_IsAchieveHungryEvent", FUN_001b3870, 0);
+    FUN_00c87e30(functions, "UnlockTrophy", FUN_001b38f0, 0);
+    FUN_00c87e30(functions, "PlayGoUpdateStatus", FUN_001b3940, 0);
+    FUN_00c87e30(functions, "PlayGoCheckStatus", FUN_001b39b0, 0);
+    FUN_00c87e30(functions, "PlayGoOpenDialog", FUN_001b3a20, 0);
+    FUN_00c87e30(functions, "PlayGoIsDialogOpen", FUN_001b3a80, 0);
+    FUN_00c87e30(functions, "SaveObjectState", FUN_001b3ac0, 0);
+    FUN_00c87e30(functions, "LoadObjectState", FUN_001b3c60, 0);
+    FUN_00c87e30(functions, "SetBreakableState", FUN_001b3e80, 0);
+    FUN_00c87e30(functions, "GetBreakableState", FUN_001b3fd0, 0);
+    FUN_00c87e30(functions, "SetBreakableStatus", FUN_001b41c0, 0);
+    FUN_00c87e30(functions, "GetBreakableStatus", FUN_001b4310, 0);
+    FUN_00c87e30(functions, "SetColorRemap", FUN_001b4490, 0);
+    FUN_00c87e30(functions, "CreateTimeBlocker", FUN_001b4b30, 0);
+    FUN_00c87e30(functions, "NewCondition", FUN_001b4d50, 0);
+    FUN_00c87e30(functions, "NewCondExpr", FUN_001b51c0, 0);
+    FUN_00c87e30(functions, "PropertySwitch_ReverseApply", FUN_001b5740, 0);
+}
+
+/* derived names: the names of the ray filters' layers, of the user's flags and
+ * of the groups without contact, each table filled by a function in line in
+ * FUN_001bd010 (0x1d8cf4, 0x1d9c31, 0x1d9e97): the names' places in the frame
+ * begin again with each */
+inline void setRayFilterNames()
+{
+    D_59460d0.set(Name("Character"), 0, 0, 0);
+    D_59460d0.set(Name("World"), 1, 0, 0);
+    D_59460d0.set(Name("Raycast"), 3, 0, 0);
+    D_59460d0.set(Name("Sensor"), 4, 0, 0);
+    D_59460d0.set(Name("LedgeData"), 5, 0, 0);
+    D_59460d0.set(Name("View"), 2, 0, 0);
+    D_59460d0.set(Name("CharaAction"), 6, 0, 0);
+    D_59460d0.set(Name("Water"), 7, 0, 0);
+    D_59460d0.set(Name("CameraView"), 8, 0, 0);
+    D_59460d0.set(Name("GameObject"), 9, 0, 0);
+    D_59460d0.set(Name("Camera"), 10, 0, 0);
+    D_59460d0.set(Name("CameraBar"), 11, 0, 0);
+    D_59460d0.set(Name("Particle"), 12, 0, 0);
+    D_59460d0.set(Name("CharaParent"), 13, 0, 0);
+    D_59460d0.set(Name("CondorParent"), 14, 0, 0);
+    D_59460d0.set(Name("CharaWall"), 15, 0, 0);
+    D_59460d0.set(Name("PhysicsProps"), 16, 0, 0);
+    D_59460d0.set(Name("PhysicsExtra1"), 17, 0, 0);
+    D_59460d0.set(Name("PhysicsExtra2"), 18, 0, 0);
+    D_59460d0.set(Name("Cushion_Condor"), 19, 0, 0);
+    D_59460d0.set(Name("Cushion_Player"), 20, 0, 0);
+    D_59460d0.set(Name("Cushion_Soldier"), 21, 0, 0);
+    D_59460d0.set(Name("Ragdoll_Condor"), 22, 0, 0);
+    D_59460d0.set(Name("Ragdoll_Human"), 23, 0, 0);
+    D_59460d0.set(Name("CharaPA"), 24, 0, 0);
+    D_59460d0.set(Name("CondorCeiling"), 25, 0, 0);
+    D_59460d0.set(Name("CondorSpaceCheck"), 26, 0, 0);
+    D_59460d0.set(Name("CondorDetail"), 27, 0, 0);
+    D_59460d0.set(Name("PaExtend"), 28, 0, 0);
+    D_59460d0.set(Name("Navmesh"), 29, 0, 0);
+    D_59460d0.set(Name("Grabbable"), 30, 0, 0);
+    D_59460d0.set(Name("Sound"), 31, 0, 0);
+    D_5946608 = true;
+}
+
+inline void setUserFlagNames()
+{
+    D_59461f0.set(Name("NonDynamic"), 0, 0, 0);
+    D_59461f0.set(Name("FixedMotionType"), 1, 0, 0);
+    D_59461f0.set(Name("Navmesh_CondorAI"), 16, 0, 0);
+    D_59461f0.set(Name("Navmesh_SoldierAI"), 17, 0, 0);
+    D_59461f0.set(Name("Navmesh_PA"), 18, 0, 0);
+}
+
+inline void setNonContactGroupNames()
+{
+    D_5946310.set(Name("NonContact_00"), 0, 0, 0);
+    D_5946310.set(Name("NonContact_01"), 1, 0, 0);
+    D_5946310.set(Name("NonContact_02"), 2, 0, 0);
+    D_5946310.set(Name("NonContact_03"), 3, 0, 0);
+    D_5946310.set(Name("NonContact_04"), 4, 0, 0);
+    D_5946310.set(Name("NonContact_05"), 5, 0, 0);
+    D_5946310.set(Name("NonContact_06"), 6, 0, 0);
+    D_5946310.set(Name("NonContact_07"), 7, 0, 0);
+    D_5946310.set(Name("NonContact_08"), 8, 0, 0);
+    D_5946310.set(Name("NonContact_09"), 9, 0, 0);
+    D_5946310.set(Name("NonContact_10"), 10, 0, 0);
+    D_5946310.set(Name("NonContact_11"), 11, 0, 0);
+    D_5946310.set(Name("NonContact_12"), 12, 0, 0);
+    D_5946310.set(Name("NonContact_13"), 13, 0, 0);
+    D_5946310.set(Name("NonContact_14"), 14, 0, 0);
+    D_5946310.set(Name("NonContact_15"), 15, 0, 0);
+    D_5946310.set(Name("NonContact_16"), 16, 0, 0);
+    D_5946310.set(Name("NonContact_17"), 17, 0, 0);
+    D_5946310.set(Name("NonContact_18"), 18, 0, 0);
+    D_5946310.set(Name("NonContact_19"), 19, 0, 0);
+    D_5946310.set(Name("NonContact_20"), 20, 0, 0);
+    D_5946310.set(Name("NonContact_21"), 21, 0, 0);
+    D_5946310.set(Name("NonContact_22"), 22, 0, 0);
+    D_5946310.set(Name("NonContact_23"), 23, 0, 0);
+    D_5946310.set(Name("NonContact_24"), 24, 0, 0);
+    D_5946310.set(Name("NonContact_25"), 25, 0, 0);
+    D_5946310.set(Name("NonContact_26"), 26, 0, 0);
+    D_5946310.set(Name("NonContact_27"), 27, 0, 0);
+    D_5946310.set(Name("NonContact_28"), 28, 0, 0);
+    D_5946310.set(Name("NonContact_29"), 29, 0, 0);
+    D_5946310.set(Name("NonContact_30"), 30, 0, 0);
+    D_5946310.set(Name("NonContact_31"), 31, 0, 0);
+}
 
 /* derived names: guarded statics (0x57c9c48 (guard 0x57c9c40), 0x57c9c58 (guard 0x57c9c50)), each registered with Name's destructor 0x1331800 */
 inline const Name &debugGeometryName() /* derived name */
@@ -1998,12 +2261,14 @@ inline const Name &electricityEffectsName() /* derived name */
  * 0x1db843); it answers 1 (0x1db889). It is slot 2 of the
  * game's class (0x16a7670, tlg_game_object016a7650.h): the object goes to the
  * manager too, and holds what the start makes. Nothing calls it directly */
-// NONMATCHING: a draft from the head: 0x1bd010 to 0x1d6e44 of a function that ends at 0x1db8a6 (125,078 bytes). Left there:
+// NONMATCHING: a draft of the whole, 0x1bd010 to 0x1db8a6 (125,078 bytes). Left there:
 // the frame's size, the argument kept in it (0x1bd02b, read again at 0x1be1ce), what is spilled (the saved heap, first at
 // 0x1bef2e), addresses the linker makes, and the old name of a field read twice where a registration has three fields
 // (0x1bfe3b, 0x1bfe55; DECISIONS-2.md, D116's open class: 77 of 77 such registrations of the base).
 // 0x1d6d16 to 0x1d6d8f (the queue's eleven messages linked, two functions handed to the module's queue).
-// Next: 0x1d6e44, the object of the type at 0x5814530, held at +0x98
+// 0x1d6f24 to 0x1d7014 (+0xa0), 0x1d7144 to 0x1d73a4 (+0x20, +0x28), 0x1d74d4 to 0x1d7594 (+0x38), 0x1d7c74 to 0x1d7d74 (+0x90),
+// 0x1d8344 to 0x1d8410 (+0xa8), 0x1d89f4 to 0x1d8a4d (a mutex made), 0x1d8c44 to 0x1d8cf4 (+0x138): their classes have two models.
+// 0x1db003 to 0x1db07f (two functions handed to the queue, the command "trico"), 0x1db848 to 0x1db880 (two fields cleared).
 int Object016a7650::FUN_001bd010() /* derived name */
 {
     /* read once for both words (0x1bd05a). They are untyped in its class:
@@ -2283,5 +2548,42 @@ int Object016a7650::FUN_001bd010() /* derived name */
     physics->held50.set(new Object00b49750);
     physics->held58.set(FUN_00c63220(64));
     held58.set(physics);
+
+    /* the objects the game holds, each made and taken by its reference
+     * (0x1d6e44 to 0x1d8c44) */
+    held98.set(static_cast<Owner01336680 *>(D_5945a38->object(Name(), D_5814530)));
+    held18.set(D_5945a38->object(Name("navmeshmanager"), D_5820098));
+    held30.set(D_5945a38->object(Name("pamanagertask"), D_5822448));
+    held40.set(static_cast<Cameras00617af0 *>(FUN_005fb120()));
+    held60.set(D_5945a38->object(Name("VolumeManager"), D_581cdf8));
+    held68.set(static_cast<Object016aeb28 *>(D_5945a38->object(Name("PathManager"), D_581bb90)));
+    held70.set(FUN_007dfb90());
+    held78.set(static_cast<Member057c9390_78 *>(FUN_00a319f0()));
+    held80.set(D_5945a38->object(Name("mission_commands"), D_581f4c0));
+    held88.set(D_5945a38->object(Name("mission_commands_break"), D_581f4c8));
+    heldb0.set(D_5945a38->object(Name("_FurControlManager"), D_57db360));
+    heldb8.set(D_5945a38->object(Name("_fade_controller"), D_57c9db8));
+    heldc0.set(new Object016ae5d0);
+    heldc8.set(static_cast<SmallAnimalNaviPointManager *>(
+        D_5945a38->object(Name("SmallAnimalNaviPointManager"), D_57da410)));
+    heldd0.set(D_5945a38->object(Name("MenuManagerInstance"), D_581e438));
+    helde8.set(D_5945a38->object(Name("_SpellSystemTask"), D_5827ed8));
+    heldf0.set(D_5945a38->object(Name("_GuideSystemTask"), D_581e3a0));
+    heldf8.set(D_5945a38->object(Name("_SubtitleSystemTask"), D_5828448));
+    held110.set(D_5945a38->object(Name("EnvironmentMgr"), D_581d028));
+    held118.set(new Object016b1bc8);
+    held120.set(new Object00a073a0);
+    held130.set(FUN_00a285e0());
+
+    /* the names of the physics' tables, the decals' nodes, the version's name
+     * and the script's functions (0x1d8cf4 to 0x1db848) */
+    setRayFilterNames();
+    setUserFlagNames();
+    setNonContactGroupNames();
+    createDecalGroups();
+    D_5938c40->unknown168 = Name("unversioned");
+    registerGameFunctions(D_5938c40->functions);
+    FUN_00c87e30(D_5938c40->functions, "PrintFps", FUN_00203740,
+                 "PrintFps() Print fps, cputime, gputime.");
     return 1;
 }

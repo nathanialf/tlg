@@ -8,14 +8,16 @@
  * renderable's two arrays. The swing set's object goes last in every array,
  * where there is one. Nothing without an owner and a renderable; the
  * renderable's part is left out without FUN_00963260's object. Called by
- * FUN_009643f0 and FUN_009668e0. */
+ * FUN_009643f0 and FUN_009668e0. The references get their size by setSize():
+ * inferred from the growth, which has no test of the block's tag (0x961ebd)
+ * where resize()'s has one (ownerOfBlock(), tlg_game_block.h). */
 void FUN_00961d90(Record00963120 *record) /* derived name */
 {
     if (!record->owner || !record->made10)
         return;
 
     unsigned extra = record->maded0 ? 1 : 0;
-    record->owner->objects48.resize(record->objects.size() + extra);
+    record->owner->objects48.setSize(record->objects.size() + extra);
     Array00969010 &objects = record->owner->objects48;
     unsigned index = 0;
     for (unsigned i = 0, count = record->objects.size(); i < count; ++i)

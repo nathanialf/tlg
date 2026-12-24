@@ -1,5 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
-#include "tlg_game_multibase.h"
+#include "tlg_game_particleswingset.h"
 
 /* derived names: slot 6 of the vtable at 0x16b59a0 and, through the thunk
  * 0xb3e260 (this - 0x28), the one slot of the base at +0x28: the int at
@@ -16,7 +16,7 @@ int TricoParticleSwingSetNormal::FUN_00004340(int mask) const
         result |= linked->FUN_00004340(mask & ~2);
     unsigned count = swings.size();
     for (unsigned i = 0; i < count; ++i) {
-        Ref00503fb0<Class137ba70> child(swings.at(i));
+        Ref00503fb0<Class137ba70> child(swings.slot(i));
         if (child.get())
             result |= child.get()->FUN_00004340(mask);
     }
@@ -32,7 +32,7 @@ void TricoParticleSwingSetNormal::FUN_0137ba50()
     flags &= ~0x30;
     unsigned count = swings.size();
     for (unsigned i = 0; i < count; ++i) {
-        Ref00503fb0<Class137ba70> child(swings.at(i));
+        Ref00503fb0<Class137ba70> child(swings.slot(i));
         if (child.get())
             child.get()->FUN_0137ba50();
     }

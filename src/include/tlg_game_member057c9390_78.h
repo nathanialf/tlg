@@ -35,8 +35,8 @@
  * their lock at +0x234. A counted object: the game's record holds it by a counted
  * reference (Object016a7650::held78, released by FUN_001bbc30), and a new
  * SoundTagSet is handed to it when there is one (0xb55481). */
-struct Member057c9390_78 : public Counted00c14bc0 { /* derived name */
-    u8 unknownc[0x8c];
+struct Member057c9390_78 : public Object016b9108 { /* derived name */
+    u8 unknown24[0x74];
     int unknown98;              /* +0x98: 1 once a sound volume is added to +0x220 (0xa53a8c) */
     int unknown9c;              /* +0x9c: the liners' debug view on (0xb52b5d) */
     RecursiveLock05945a38 lock; /* +0xa0 */

@@ -52,8 +52,7 @@ class Anim01338b20 : public Object01343880 /* derived name */
 };
 
 /* the counted object at +0x98 of the game's record (Object016a7650) */
-struct Owner01336680 : Counted00c14bc0 { /* derived name */
-    u8 unknownc[0x18];
+struct Owner01336680 : Object016b9108 { /* derived name: made by the types' registry (0x1d6e64) */
     float time24;         /* +0x24: the step time the delayed tasks hand on (0x133970d) */
     Object00d25a10 *view; /* +0x28 */
     u8 unknown30[0x8];

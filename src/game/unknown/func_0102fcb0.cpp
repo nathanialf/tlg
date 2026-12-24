@@ -328,11 +328,7 @@ Object016c0e28::Object016c0e28(const Name &name)
       _axis_offset_y(0.58f), _bank_interp_lv(4.5f), _recover_interp_lv(7.0f), _enable_4dir_bank(0),
       _disp_axis(1), _disp_pose(1), unknown3b0(0), unknown4d0(VECTOR_W.v), unknown4e0(VECTOR_W.v)
 {
-    frames410.resizeOwned(2);
-    frames428.resizeOwned(4);
-    frames440.resizeOwned(4);
-    values458.resizeOwned(4);
-    values470.resizeOwned(4);
+    sizeArrays();
     unknown230 = false;
     unknown234 = -1;
     unknown238 = -1;

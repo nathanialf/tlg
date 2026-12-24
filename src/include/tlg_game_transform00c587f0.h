@@ -24,31 +24,38 @@ inline const Matrix01343890 &localTransform(const Object016b85e0 *node) /* deriv
 /* derived names: the node and its parents brought up to date
  * (leaf_00c59ef0.cpp) */
 /* derived name: a point through the matrix (its rows scaled by the point's
- * coordinates, the fourth added) and divided by the fourth component it gets
- * (FUN_00e6bc60: the fourth column's sum at 0xe6c0e4 to 0xe6c110, `vdivss` of
- * 1.0 by it at 0xe6c160) */
+ * coordinates, the fourth added) and scaled by one over the fourth component
+ * it gets (FUN_00e6bc60: the fourth column's sum at 0xe6c0b5 to 0xe6c0fd, one
+ * `vdivss` of 1.0 by it at 0xe6c160, x and y by it as a pair at 0xe6c187, z at
+ * 0xe6c1c1; the second point's at 0xe6c204, 0xe6c23b and 0xe6c248) */
 inline Float4A projected(const Matrix01343890 &matrix, float x, float y, float z)
 {
     const float w =
         x * matrix.rows[0][3] + y * matrix.rows[1][3] + z * matrix.rows[2][3] + matrix.rows[3][3];
+    const float scale = 1.0f / w;
     return Float4A((x * matrix.rows[0][0] + y * matrix.rows[1][0] + z * matrix.rows[2][0] +
-                    matrix.rows[3][0]) /
-                       w,
+                    matrix.rows[3][0]) *
+                       scale,
                    (x * matrix.rows[0][1] + y * matrix.rows[1][1] + z * matrix.rows[2][1] +
-                    matrix.rows[3][1]) /
-                       w,
+                    matrix.rows[3][1]) *
+                       scale,
                    (x * matrix.rows[0][2] + y * matrix.rows[1][2] + z * matrix.rows[2][2] +
-                    matrix.rows[3][2]) /
-                       w,
+                    matrix.rows[3][2]) *
+                       scale,
                    1.0f);
 }
 
-/* derived name: the matrix's inverse by cofactors over the 2x2 minors of
- * its last two and its first two columns, the identity when the
- * determinant's size is not over 1e-5 (FUN_00e6bc60: `vandps; vucomiss
- * [0x14d9f80]; jbe` at 0xe6c332, the four identity rows from 0x1557390 at
- * 0xe6c596; leaf_008f3160.cpp holds the fourth row's form in line) */
-inline Matrix01343890 inverse(const Matrix01343890 &matrix)
+/* derived name: the matrix's inverse by cofactors over the 2x2 minors of its last two and its first
+ * two columns, the identity when the determinant's size is not over 1e-5 (FUN_00e6bc60: `vandps;
+ * vucomiss [0x14d9f80]; jbe` at 0xe6c332, the four identity rows from 0x1557390 at 0xe6c596). The
+ * determinant goes down the first column over the first row's cofactors, each made once (the pair
+ * at 0xe6c31c, read again at 0xe6c434 and 0xe6c451). Local to its unit: the argument's zeros are
+ * folded and the first three rows stored lane by lane (0xe6c439 to 0xe6c52e), so it was in line
+ * before the unit's vectoriser. One sign is
+ * made, on the scale (0xe6c4b9), for the odd cells; the identity's rows are the constants
+ * leaf_00c55320.cpp copies (0xe6c596 to 0xe6c5c6). INFERRED: the size as a choice of two (one `vandps` either way);
+ * a sum under fabsf() gives the vectoriser no pair, and the base has one. */
+static inline Matrix01343890 inverse(const Matrix01343890 &matrix)
 {
     const Float4A *m = matrix.rows;
     Matrix01343890 result;
@@ -64,43 +71,40 @@ inline Matrix01343890 inverse(const Matrix01343890 &matrix)
     const float xy12 = m[1][0] * m[2][1] - m[1][1] * m[2][0];
     const float xy13 = m[1][0] * m[3][1] - m[1][1] * m[3][0];
     const float xy23 = m[2][0] * m[3][1] - m[2][1] * m[3][0];
+    const float cofactor0 = m[1][1] * zw23 - m[2][1] * zw13 + m[3][1] * zw12;
+    const float cofactor1 = m[2][1] * zw03 - m[0][1] * zw23 - m[3][1] * zw02;
+    const float cofactor2 = m[0][1] * zw13 - m[1][1] * zw03 + m[3][1] * zw01;
+    const float cofactor3 = m[1][1] * zw02 - m[0][1] * zw12 - m[2][1] * zw01;
     const float determinant =
-        xy01 * zw23 - xy02 * zw13 + xy03 * zw12 + xy12 * zw03 - xy13 * zw02 + xy23 * zw01;
-    if (fabsf(determinant) > 1e-5f) {
+        m[0][0] * cofactor0 + m[1][0] * cofactor1 + m[2][0] * cofactor2 + m[3][0] * cofactor3;
+    if ((determinant > 0.0f ? determinant : -determinant) > 1e-5f) {
         const float scale = 1.0f / determinant;
-        result.rows[0][0] = (m[1][1] * zw23 - m[2][1] * zw13 + m[3][1] * zw12) * scale;
-        result.rows[0][1] = (m[2][1] * zw03 - m[0][1] * zw23 - m[3][1] * zw02) * scale;
-        result.rows[0][2] = (m[0][1] * zw13 - m[1][1] * zw03 + m[3][1] * zw01) * scale;
-        result.rows[0][3] = (m[1][1] * zw02 - m[0][1] * zw12 - m[2][1] * zw01) * scale;
-        result.rows[1][0] = (m[2][0] * zw13 - m[1][0] * zw23 - m[3][0] * zw12) * scale;
+        const float negatedScale = -scale;
+        result.rows[0][0] = cofactor0 * scale;
+        result.rows[0][1] = cofactor1 * scale;
+        result.rows[0][2] = cofactor2 * scale;
+        result.rows[0][3] = cofactor3 * scale;
+        result.rows[1][0] = (m[1][0] * zw23 - m[2][0] * zw13 + m[3][0] * zw12) * negatedScale;
         result.rows[1][1] = (m[0][0] * zw23 - m[2][0] * zw03 + m[3][0] * zw02) * scale;
-        result.rows[1][2] = (m[1][0] * zw03 - m[0][0] * zw13 - m[3][0] * zw01) * scale;
+        result.rows[1][2] = (m[0][0] * zw13 - m[1][0] * zw03 + m[3][0] * zw01) * negatedScale;
         result.rows[1][3] = (m[0][0] * zw12 - m[1][0] * zw02 + m[2][0] * zw01) * scale;
         result.rows[2][0] = (m[1][3] * xy23 - m[2][3] * xy13 + m[3][3] * xy12) * scale;
-        result.rows[2][1] = (m[2][3] * xy03 - m[0][3] * xy23 - m[3][3] * xy02) * scale;
+        result.rows[2][1] = (m[0][3] * xy23 - m[2][3] * xy03 + m[3][3] * xy02) * negatedScale;
         result.rows[2][2] = (m[0][3] * xy13 - m[1][3] * xy03 + m[3][3] * xy01) * scale;
-        result.rows[2][3] = (m[1][3] * xy02 - m[0][3] * xy12 - m[2][3] * xy01) * scale;
-        result.rows[3][0] = (m[2][2] * xy13 - m[1][2] * xy23 - m[3][2] * xy12) * scale;
+        result.rows[2][3] = (m[0][3] * xy12 - m[1][3] * xy02 + m[2][3] * xy01) * negatedScale;
+        result.rows[3][0] = (m[1][2] * xy23 - m[2][2] * xy13 + m[3][2] * xy12) * negatedScale;
         result.rows[3][1] = (m[0][2] * xy23 - m[2][2] * xy03 + m[3][2] * xy02) * scale;
-        result.rows[3][2] = (m[1][2] * xy03 - m[0][2] * xy13 - m[3][2] * xy01) * scale;
+        result.rows[3][2] = (m[0][2] * xy13 - m[1][2] * xy03 + m[3][2] * xy01) * negatedScale;
         result.rows[3][3] = (m[0][2] * xy12 - m[1][2] * xy02 + m[2][2] * xy01) * scale;
     } else {
-        result.rows[0][0] = 1.0f;
-        result.rows[0][1] = 0.0f;
-        result.rows[0][2] = 0.0f;
-        result.rows[0][3] = 0.0f;
-        result.rows[1][0] = 0.0f;
-        result.rows[1][1] = 1.0f;
-        result.rows[1][2] = 0.0f;
-        result.rows[1][3] = 0.0f;
-        result.rows[2][0] = 0.0f;
-        result.rows[2][1] = 0.0f;
-        result.rows[2][2] = 1.0f;
-        result.rows[2][3] = 0.0f;
-        result.rows[3][0] = 0.0f;
-        result.rows[3][1] = 0.0f;
-        result.rows[3][2] = 0.0f;
-        result.rows[3][3] = 1.0f;
+        const Row016b85e0 axisX = {1.0f, 0.0f, 0.0f, 0.0f};
+        const Row016b85e0 axisY = {0.0f, 1.0f, 0.0f, 0.0f};
+        const Row016b85e0 axisZ = {0.0f, 0.0f, 1.0f, 0.0f};
+        const Row016b85e0 axisW = {0.0f, 0.0f, 0.0f, 1.0f};
+        result.setRow(0, axisX);
+        result.setRow(1, axisY);
+        result.setRow(2, axisZ);
+        result.setRow(3, axisW);
     }
     return result;
 }
