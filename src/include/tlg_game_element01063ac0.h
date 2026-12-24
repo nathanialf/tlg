@@ -59,7 +59,7 @@ struct Cut010532f0 { /* derived name */
 };
 
 /* derived name: where the line between two points crosses the plane through
- * (px, py, pz) across (nx, ny, nz); 0 when both lie on one side. Not written */
+ * (px, py, pz) across (nx, ny, nz); 0 when both lie on one side (leaf_01063fa0.cpp) */
 int FUN_01063fa0(Vector01063ac0 *hit, const Vector01063ac0 &to, float px, float py, float pz,
                  float nx, float ny, float nz, float x, float y, float z);
 

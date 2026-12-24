@@ -23,18 +23,18 @@ struct Condor0041c7c0 : Object016b9108 { /* derived name */
 
     /* the joint, null without a model, without the joint or for an index past
      * the joints (0x41ecd7 to 0x41ece1, 0x41ed93 to 0x41eda1): looked up twice in
-     * the state 7 (0x41e47f, 0x41ed08) */
+     * the state 7 (0x41e47f, 0x41ed08). The count is read ahead of the test
+     * (0x41e4c8, 0x41ed52), as in Object016a8650::placeAhead() (0x331be6) */
     const Joint0148a5e0 *joint() const /* derived name */
     {
-        if (!skeleton.model)
+        const Model0148a5e0 *model = skeleton.model;
+        if (!model)
             return 0;
-        const int index = skeleton.jointIndex(D_57d4164);
-        const int count =
-            skeleton.model->joints
-                .size(); /* the base reads it ahead of the test (0x41e4c8, 0x41ed52) */
+        const s16 index = skeleton.jointIndex(D_57d4164);
+        const int count = model->joints.size();
         if (index < 0 || index >= count)
             return 0;
-        return skeleton.model->joints.at(index);
+        return model->joints.at(index);
     }
 
     /* where the condor looks from: its joint's place, its own without the joint.
@@ -149,23 +149,6 @@ Float4A Condor0041c7c0::lookDirection() const
     heading.z = 2.0f * (q.z * q.x - q.w * q.y) * inverse;
     heading.normalize();
     return Float4A(heading.x, 0.0f, heading.z, 1.0f);
-}
-
-/* derived name: the node of the record under the key D_57cb0d8 of the node
- * or of the nearest above it that has one, null for none. The node is tested
- * on every turn and its parent again behind the call (0x41cb80 and 0x41cba2,
- * 0x41e5eb and 0x41e629; the same at 0x2e3be0 in FUN_002e38f0 and in
- * FUN_004215c0) */
-static inline Object016b85e0 *recordNode(Object016b85e0 *node)
-{
-    while (node) {
-        if (GameObjectExt *record = FUN_002a45c0(node, &D_57cb0d8, 1))
-            return record->node;
-        if (!node->parent)
-            break;
-        node = node->parent;
-    }
-    return 0;
 }
 
 /* derived name: whether a sensor among the node's children, one with no
@@ -328,10 +311,11 @@ static inline float distanceToLine(const Float4A &line, Float4A start, const Flo
 /* derived names: FUN_0041c7c0 works on the state at +0x638: 0, 1 and 9 list
  * the areas of a name the point can use, nearest state first, then go to 2 */
 // NONMATCHING: the whole text is written. Off: the end of the search object behind the second search
-// (0x41d17f to 0x41d2ef), the joints' count read ahead of the test in the table's arm (0x41e4c8,
-// 0x41ed52), the address of an area's place kept in a register (0x41dd5e) with the reads through it
-// (0x41dd97, 0x41ded8), the null arm of the block's owner in the list's push (0x41e21f to 0x41e25b;
-// the open split of tlg_game_block.h); then registers and spills.
+// (0x41d17f to 0x41d2ef), the address of an area kept in a register (0x41dd5e) with the choice of
+// the width behind the test of 0 (0x41de9f), the cosines of the two headings (0x41dfb1, 0x41ea29),
+// the copy of the place the condor looks from (0x41ed04), the null arm of the owner of the block in
+// the push of the list (0x41e21f to 0x41e25b; the open split of tlg_game_block.h); then registers
+// and spills.
 void Object016a9838::FUN_0041c7c0(const Float4A &point)
 {
     switch (unknown638) {
@@ -403,13 +387,18 @@ void Object016a9838::FUN_0041c7c0(const Float4A &point)
                     if (angle != 0.0f && angle < 360.0f) {
                         Float4A axis;
                         FUN_01343bb0(&axis, Float4A(D_57d3f30), area->unknown140.xyzw);
-                        const float axisSquared =
-                            axis.x * axis.x + axis.y * axis.y + axis.z * axis.z;
+                        /* the lanes of the axis are read once (0x41e8a1 to 0x41e8b1) and used
+                         * in its square (0x41e8b9) and in the cosine (0x41e917, 0x41e91b,
+                         * 0x41e947) */
+                        const float axisX = axis.x;
+                        const float axisY = axis.y;
+                        const float axisZ = axis.z;
+                        const float axisSquared = axisX * axisX + axisY * axisY + axisZ * axisZ;
                         const float scale =
                             axisSquared - 1e-5f * 1e-5f > 0.0f ? 1.0f / sqrtf(axisSquared) : 0.0f;
-                        const float cosine = -(x * inverse) * (axis.x * scale) -
-                                             (y * inverse) * (axis.y * scale) -
-                                             (z * inverse) * (axis.z * scale);
+                        const float cosine = -(x * inverse) * (axisX * scale) -
+                                             (y * inverse) * (axisY * scale) -
+                                             (z * inverse) * (axisZ * scale);
                         if (acosf(cosine < -1.0f ? -1.0f : (cosine < 1.0f ? cosine : 1.0f)) *
                                 57.29578f >
                             angle * 0.5f)
@@ -537,10 +526,12 @@ void Object016a9838::FUN_0041c7c0(const Float4A &point)
                     } else {
                         const float width = unknown734 == 2 ? unknown6ec : unknown6e4;
                         const float inner = unknown6fc < width ? unknown6fc : width - 0.1f;
+                        /* the three in the order x, y, z: the square of the height is added to that
+                         * of x, that of z behind them (0x41df14, 0x41df1c) */
                         Heading003cc240 heading;
                         heading.x = target.x - point.x;
-                        heading.z = target.z - point.z;
                         const float height = target.y - point.y;
+                        heading.z = target.z - point.z;
                         const float distance =
                             sqrtf(heading.x * heading.x + height * height + heading.z * heading.z);
                         const float nearness = (1.0f - distance / unknownf0) * unknown704;
@@ -561,7 +552,14 @@ void Object016a9838::FUN_0041c7c0(const Float4A &point)
                             (squared - 1e-5f * 1e-5f > 0.0f ? 1.0f / sqrtf(squared) : 0.0f) * rise;
                         const float sum = facing + nearness; /* ahead of the weight, 0x41e10b */
                         float weight = 0.5f;
-                        if (unknown734 == 2) {
+                        /* the arm of 3 and 6 is the first: it follows the compares
+                         * (0x41e125), that of 2 stands behind it (0x41e13a) */
+                        if (unknown734 == 6 || unknown734 == 3) {
+                            if (slope >= 0.0f)
+                                weight = unknown714;
+                            else
+                                weight = unknown718;
+                        } else if (unknown734 == 2) {
                             if (-unknown71c > unknown6e8) {
                                 if (slope >= 0.0f)
                                     weight = unknown714;
@@ -573,11 +571,6 @@ void Object016a9838::FUN_0041c7c0(const Float4A &point)
                                 else
                                     weight = unknown710;
                             }
-                        } else if (unknown734 == 6 || unknown734 == 3) {
-                            if (slope >= 0.0f)
-                                weight = unknown714;
-                            else
-                                weight = unknown718;
                         }
                         score = weight * sum;
                         records7c8.push(Named00415d50(area->name, distance, nearness, angle, facing,

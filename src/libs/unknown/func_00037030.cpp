@@ -27,13 +27,8 @@ static inline int findEntry(const hkArray<hknpMotionProperties> &elements,
     return -1;
 }
 
-// NONMATCHING: 65 of 165, size 598 against 599: every instruction equal but for two live
-// ranges in each other's callee-saved registers: the id (the search's index, firstFree, the
-// id fired and returned) in r12 where the base has r14, the added signal's address (and the
-// grow loop's counter) in r14 where the base has r12; greedy assigns the signal's range
-// (vreg34) R14 freed by `this` (vreg44) before the id (vreg102) is placed (debug llc
-// -debug-only=regalloc, a79/37.ra.txt); the search written inline or through a helper
-// compiles the same. NOTES Round 79A.
+/* An entry added (0x37030): a shared one equal to an entry already there gives
+ * that entry's id, any other a new entry, its id fired. derived name. */
 hknpMotionPropertiesId
 hknpMotionPropertiesLibrary::FUN_00037030(const hknpMotionProperties &properties)
 {

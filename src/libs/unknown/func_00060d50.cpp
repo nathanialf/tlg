@@ -1,12 +1,11 @@
 /* src/libs/unknown/: library-region functions (below 0x1a3e00; docs/TARGETS.md) matched before their library is known. */
 #include "tlg_lib_unknown.h"
 
-// NONMATCHING: 192 of 194 (781 bytes, the size equal), every register the base's: the set-ups
-// of numUsed and mostUsed (0x60ef2, 0x60ef5) trade places. The scan's locals stand in the
-// order the base sets them up in, but for the least count, set up first (0x60eec): declared
-// first, the least pair's two cmovs (0x60f23, 0x60f27) are swapped. The index set to numPoints
-// and lessened inside the loop gives 765 bytes. The mean's loop has the base's step of 4 with
-// the cells walked by a pointer; with the cells indexed the step is 8.
+/* The cells' sums of every block added up (0x60d50): each used cell's mean is a
+ * point, its count the point's flag. Then one point is given up when more are
+ * used than an eighth of the bodies asks for, or the most used one is shared
+ * with an empty one when fewer are; the empty points are set out of reach.
+ * derived name. */
 void FlaggedPoints00060c70::FUN_00060d50(const CellSumsBlock00060d50 *blocks, int numBlocks,
                                          const hkIntSpaceUtil &intSpace)
 {
@@ -45,8 +44,8 @@ void FlaggedPoints00060c70::FUN_00060d50(const CellSumsBlock00060d50 *blocks, in
     }
 
     const int numPoints = numCells;
-    int numUsed = 0;
     int mostUsed = -1;
+    int numUsed = 0;
     int emptyPoint = -1;
     int i = numPoints - 1; /* set up here in the base (0x60f00) */
     int mostCount = 0;

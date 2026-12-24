@@ -110,6 +110,21 @@ struct Record00220c10 { /* derived name */
         mark = Mark00220c10(-1, 0);
     }
 
+    /* a triangle found, made of its parts: the zeros go to the record ahead of the index's read
+     * (0x21e630, 0x21e63c; 0x133aa5a, 0x133aa6e), and the last two words are two stores
+     * (0x21e8d5, 0x21e8d9; 0x133ad32, 0x133ad36). That it is a constructor is inferred */
+    Record00220c10(const Vector01063ac0 &a, const Vector01063ac0 &b, const Vector01063ac0 &c,
+                   const Vector01063ac0 &plane_, void *element, int index)
+        : unknown40(element), unknown48(), unknown5c(-1)
+    {
+        corners[0] = a;
+        corners[1] = b;
+        corners[2] = c;
+        plane = plane_;
+        mark.index = index;
+        mark.mask = 0;
+    }
+
     Vector01063ac0 corners[3]; /* +0x0 */
     Vector01063ac0 plane;      /* +0x30 */
     void *unknown40;           /* +0x40: an element of the query's object's +0x28 (0x21e8b2) */

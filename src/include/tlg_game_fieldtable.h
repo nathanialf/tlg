@@ -46,6 +46,15 @@ struct Words0057ca430 { /* derived name */
     {
         return words()[index];
     }
+
+    /* the value of one of the table's fields in the word at an index: the field's number is read
+     * behind the object and ahead of the word (0x21e6e2 to 0x21e6eb, 0x133ab26 to 0x133ab2e), as
+     * an argument is; the shift and the width each from the table (0x21e727, 0x21e72e) */
+    unsigned value(unsigned field, unsigned index) const /* derived name */
+    {
+        const unsigned bits = word(index);
+        return (bits >> D_57ca430[field].field.shift) & ((1u << D_57ca430[field].field.width) - 1);
+    }
 };
 
 /* the found component's view (Object016a7870's reference at +0x38) */

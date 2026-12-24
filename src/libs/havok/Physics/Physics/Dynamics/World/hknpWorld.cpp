@@ -39,12 +39,11 @@ Elements000760c0 *hknpWorld::FUN_00051610() const /* derived name */
     return object1d0->elements;
 }
 
-// NONMATCHING: list-ilp order (202 of 212 instructions, 857 bytes as the base): the constraints'
-// pointer is loaded after the created signal's head is tagged, just before the head's store, where the
-// base loads it after the signal's address; after the walk the index's shift comes after the head's
-// untagging, where the base shifts first. The bottom-up ILP pick ties to BURRSort's closestSucc (the
-// load feeds the store's token factor); moving the load after the store in the IR (a85/t2.ll) puts
-// it after the store, so the base's order is not that.
+/* A constraint created (0x4d0a0): refused with a warning where its type is not
+ * supported or its two bodies are one; a free id taken and set up, the created
+ * signal fired; the added signal too when the constraint is to be added at
+ * once. The constraint is read by the manager's accessor: its address is made
+ * ahead of the created signal's walk (the shift at 0x4d2fd). derived name. */
 u32 hknpWorld::FUN_0004d0a0(const hknpConstraintCinfo &cinfo, hkBool32 keepInactive)
 {
     if (cinfo.constraintData->unknownVirtual5() == 3) {
@@ -63,7 +62,7 @@ u32 hknpWorld::FUN_0004d0a0(const hknpConstraintCinfo &cinfo, hkBool32 keepInact
     }
     const u32 constraintId = constraintManager.FUN_0016db90();
     constraintManager.FUN_0016dc90(constraintId, cinfo);
-    const hknpConstraint &constraint = constraintManager.constraints[constraintId];
+    const hknpConstraint &constraint = constraintManager.getConstraint(constraintId);
     signals.constraintCreatedSignal.fire(this, cinfo, constraintId);
     if (!(constraint.flags & 4)) {
         FUN_0004d400(&constraint, keepInactive);
