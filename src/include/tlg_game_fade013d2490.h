@@ -159,18 +159,6 @@ struct FadeListenerEntry013d4610 { /* derived name */
 
 struct FadeFrame0140ef50; /* derived name (leaf_0140ef50.cpp) */
 
-class HomingHandTarget; /* tlg_game_object016b9108_inline.h */
-
-/* derived names: an edge of the model, 0xe0 bytes: its position first (FUN_00f844f0
- * reads x, y and z and copies w), a counted reference to its target at +0x88, made
- * the first time it is asked for (FUN_00f7c7a0). The rest is not traced. */
-struct Edge00f7c7a0 {    /* derived name */
-    Float4Data position; /* +0x0 */
-    u8 unknown10[0x78];
-    AtomicRef0045c470<HomingHandTarget> target; /* +0x88 */
-    u8 unknown90[0x50];
-};
-
 /* derived names: what the models of every fading state have in common, the
  * skeleton; each unit's states read the rest of their own model's class */
 struct FadeModelBase013d4610 : Object00c1b7f0, Object013cd320 { /* derived name */
@@ -228,11 +216,6 @@ struct FadeModel013d4610 : FadeModelBase013d4610 { /* derived name */
     float unknown2d4;
     u8 unknown2d8[0x18];
     FadeSource00f6b880 *source; /* +0x2f0 */
-    u8 unknown2f8[0x4f0 - 0x2f8];
-    /* +0x4f0: one edge per kind of hang target (FUN_00f846e0 hands the model to
-     * FUN_00f844f0, which reads the edge of a side, and to FUN_00f7c7a0, which
-     * makes the edge's target; FUN_00f7ca60 takes the entry at +0x4f0 + side * 0xe0) */
-    Edge00f7c7a0 edges[4];
 };
 
 struct FadeClock013d2490 { /* derived name */

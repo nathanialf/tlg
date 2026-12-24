@@ -148,6 +148,18 @@ template <class E, size_t N> class NameTable /* derived name */
         return 0;
     }
 
+    /* the address of the value of a hash, the names not compared, formed
+     * where the search finds it as findValue()'s is (0x83f5fe to 0x83f607:
+     * `add rax, 8` in the found exit); null for none */
+    template <class T = E>
+    decltype(T::value) *findValueByHash(unsigned hash) const /* derived name */
+    {
+        for (E *entry = buckets[hash % N]; entry; entry = entry->next)
+            if (entry->hash == hash)
+                return &entry->value;
+        return 0;
+    }
+
     /* the entry of a hash taken out as remove() takes one, the names not
      * compared (FUN_00c63e20) */
     void removeByHash(unsigned hash) /* derived name */

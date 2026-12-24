@@ -10,12 +10,14 @@
 #include "tlg_game_object0136a700.h"
 #include "tlg_game_object013d35e0.h"
 #include "tlg_game_object016c7810.h"
+#include "tlg_game_record006df470.h"
 
 /* derived names: the state the class below holds twice, 0x2920 bytes, not
  * polymorphic: its complete destructor is 0x1362e30 (its row named for it,
  * D15; called only from the class's destructor, `lea rdi, [r13+0x2be0];
  * call 0x1362e30` first and `lea rdi, [r13+0x50]` last). Not written; of its
- * fields only the part FUN_0136a700 resets is typed. */
+ * fields only the part FUN_0136a700 resets and the three records
+ * FUN_006dbc80 writes are typed. */
 class Member01362e30 /* derived name */
 {
   public:
@@ -32,7 +34,19 @@ class Member01362e30 /* derived name */
   private:
     u8 unknown0[0xf40];
     Object0136a700 move; /* +0xf40: its arrays at +0x14c8 and +0x14e0 of the class below */
-    u8 unknown14a8[0x1478];
+    u8 unknown14a8[0xe08];
+
+  public:
+    /* the character proxy's records at +0x5a98, +0x5af0 and +0x5b68 as
+     * FUN_006dbc80 copies them (at +0x2300, +0x2320 and +0x2370 of the class
+     * below) */
+    Record006df470 proxyRecord; /* +0x22b0 */
+    u8 unknown22c8[0x8];
+    Record006df5e0 proxyPlacement; /* +0x22d0 */
+    Binding006df730 proxyBinding;  /* +0x2320 */
+
+  private:
+    u8 unknown2340[0x5e0];
 };
 
 static_assert(sizeof(Member01362e30) == 0x2920, "the second state ends the object");
@@ -86,5 +100,10 @@ class CharacterSensorExt : public Object016c78d0, public Member01362e30
 };
 
 static_assert(sizeof(CharacterSensorExt) == 0x5500, "registered with 0x5500 bytes");
+
+/* the three records above copied from the node's character proxy
+ * (leaf_006dbc80.cpp); the script's "CharacterUpdateProxyAndSensors" calls it
+ * under the sensor's lock (0x7d7441) */
+void FUN_006dbc80(CharacterSensorExt *self); /* derived name */
 
 #endif

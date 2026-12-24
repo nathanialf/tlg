@@ -85,6 +85,12 @@ class Object016a8bc8 : public Object016b9108 /* derived name */
      * object's own name */
     Slots00370c20 slots;
 
+    /* what the space check of a name has come to: whether there is one, and
+     * its slot's two ints (object016a8bc8_spacecheckresult.cpp). Held in line
+     * by its one caller, the script's "CondorReceiveSpaceCheck"
+     * (FUN_003352f0) */
+    int spaceCheckResult(const Name &key, int *state, int *result) const; /* derived name */
+
   private:
     u8 unknown128[0x8];
 };

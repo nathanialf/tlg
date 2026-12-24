@@ -19,7 +19,7 @@ void FUN_000cd5f0(const hknpWorldContextPool::Context *threadContext, const hknp
             _mm_prefetch(reinterpret_cast<const char *>(&motions[motionIds[i + 8]]), _MM_HINT_NTA);
         }
         const hknpMotion &motion = motions[motionId];
-        const hknpMotionProperties &motionProperties = properties[motion.motionPropertiesId];
+        const hknpMotionProperties &motionProperties = properties[motion.motionPropertiesId.value];
         Vec4 gravity =
             _mm_mul_ps(_mm_set1_ps(motionProperties.gravityFactor), world->solverInfo.vectorD0);
         const Vec4 inverseInertiaAndMass = loadHalves(motion.inverseInertia);
@@ -51,7 +51,7 @@ void FUN_000cd5f0(const hknpWorldContextPool::Context *threadContext, const hknp
         SolverSumVelocity000cf140 &sum = *sumsOut;
         sum.angular = _mm_setzero_ps();
         sum.linear = _mm_setzero_ps();
-        sum.motionPropertiesId = motion.motionPropertiesId;
+        sum.motionPropertiesId = motion.motionPropertiesId.value;
         sum.motionId = motionId;
         sum.maxRotationPerStep.setReal(_mm_mul_ps(_mm_set1_ps(motion.maxRotationPerStep.getReal()),
                                                   world->solverInfo.vector30));

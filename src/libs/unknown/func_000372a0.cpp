@@ -13,7 +13,7 @@ void hknpMotionPropertiesLibrary::FUN_000372a0(const hknpWorld *worlds, int numW
     for (int i = 0; i < numWorlds; i++) {
         for (hknpMotionManager::MotionIterator it(worlds[i].motionManager); it.index != 0x7fffffff;
              it.next()) {
-            usedIds.set(it.getMotion().motionPropertiesId);
+            usedIds.set(it.getMotion().motionPropertiesId.value);
         }
     }
     for (int i = 5; i < entries.elements.getSize(); i++) {

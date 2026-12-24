@@ -4,13 +4,19 @@
 #include "tlg_game_array.h"
 #include "tlg_game_axis01353470.h"
 #include "tlg_game_fade013d2490.h"
+#include "tlg_game_fade013e7030.h"
 #include "tlg_game_frames013fb310.h"
+#include "tlg_game_joint013eb0a0.h"
+#include "tlg_game_object011f7800.h"
+#include "tlg_game_object01388080.h"
 #include "tlg_game_object016bfba8.h"
 #include "tlg_game_object016d3d88.h"
 #include "tlg_game_object016d3dd0.h"
 #include "tlg_game_object016d3e10.h"
+#include "tlg_game_object05945a38.h"
 #include "tlg_game_name.h"
 #include "tlg_game_rotation.h"
+#include "tlg_game_string01331840.h"
 #include "tlg_game_vector.h"
 #include "tlg_libc.h"
 #include "tlg_simd.h"
@@ -191,6 +197,35 @@ void FUN_00f7b920(Object00f7baf0 *self, Segment00f7b920 *segment) /* derived nam
     }
 }
 
+/* derived name: the record of HomingHandTarget's type (leaf_00991bf0.cpp) */
+extern Type00503fb0 *D_58222f8;
+
+/* derived name: the names of the four kinds of target (leaf_00f8c790.cpp) */
+extern const char *D_16c2ae0[4];
+
+/* derived names: the target of a kind of edge, made the first time it is
+ * asked for: an object of the type at 0x58222f8 named "HangEdgeTarget" and
+ * the kind's name, its +0xa0 the world and four of its fields set, put in the
+ * edge's reference; that reference copied (read again behind both ways,
+ * 0xf7ca23). FUN_00f3bc70's form (func_00f509e0.cpp). */
+static Ref00503fb0<HomingHandTarget> FUN_00f7c7a0(FadeModel00f844f0 *model,
+                                                  int kind) /* derived name */
+{
+    AtomicRef0045c470<HomingHandTarget> &slot = model->edges[kind].target;
+    if (!slot.get()) {
+        Ref00503fb0<HomingHandTarget> made(static_cast<HomingHandTarget *>(D_5945a38->object(
+            Name(String01331840("HangEdgeTarget%s", (unsigned)kind < 4 ? D_16c2ae0[kind] : 0)),
+            D_58222f8)));
+        made.get()->unknowna0 = D_5938c40->world.get();
+        made.get()->allowPAOverwrite = 1;
+        made.get()->isWristPos = 1;
+        made.get()->absoluteRatio = 1.0f;
+        made.get()->wristModifyAxis = 0;
+        slot.set(made.get());
+    }
+    return slot;
+}
+
 /* derived names: the target entry of a joint, its position (+0x50) and
  * rotation (+0x60) computed from the model's pose on first use, the entry's
  * int at +0x90 set (joint() of func_00fba4b0.cpp, for this unit's fade) */
@@ -208,43 +243,87 @@ static inline FadeTargetEntry013d2490 &joint(Object016d3d88 *fade, int i) /* der
     return entry;
 }
 
-/* derived names: where an edge is held: the edge's position moved 0.02
- * along the y axis of the rotation, and that rotation (FUN_00f846e0 reads
- * both) */
-struct EdgeFrame00f844f0 { /* derived name */
-    Float4Data position;   /* +0x0 */
-    Float4A rotation;      /* +0x10 */
-};
-
 /* derived name: the rotation turned toward the side's edge from the root
  * joint's frame (its rotation at +0x10 is read at 0xf7ce92); its body is not
  * written */
-void FUN_00f7ca60(FadeModel013d4610 *model, Float4A *rotation, const Frame016c1128 *root,
+void FUN_00f7ca60(FadeModel00f844f0 *model, Float4A *rotation, const Frame016c1128 *root,
                   int side); /* derived name */
 
 /* derived names: the frame of the side's edge for a joint: the joint's
  * rotation turned by FUN_00f7ca60 from the root joint's position, and the
  * edge's position moved a little along its y axis */
-// NONMATCHING: 109/114, 489 bytes as the base (round 2176B). Left: the last copy: the base reads the
-// rotation (0xf846a0) between the position's first and second lanes' stores and stores it aligned
-// (`vmovaps`, 0xf846b5); here it is read after them and stored with `vmovups`.
-void FUN_00f844f0(EdgeFrame00f844f0 *out, Object016d3d88 *fade, int index,
-                  int side) /* derived name */
+static JointFrame013eb0a0 FUN_00f844f0(Object016d3d88 *fade, int index, int side) /* derived name */
 {
     const FadeTargetEntry013d2490 &entry = joint(fade, index);
     const FadeTargetEntry013d2490 &root = joint(fade, 0);
     Float4A rotation;
     rotation = entry.unknown50.unknown10.xyzw;
     FUN_00f7ca60(fade->model, &rotation, &root.unknown50, side);
-    const FadeModel013d4610 *model = fade->model;
-    EdgeFrame00f844f0 frame;
-    frame.position = model->edges[side].position;
+    const FadeModel00f844f0 *model = fade->model;
+    Float4A position(model->edges[side].position);
     const AxisValue01353470 axis = axisY(rotation);
-    frame.position.x += 0.02f * axis.x;
-    frame.position.y += 0.02f * axis.y;
-    frame.position.z += 0.02f * axis.z;
-    frame.rotation = rotation;
-    *out = frame;
+    position.x += 0.02f * axis.x;
+    position.y += 0.02f * axis.y;
+    position.z += 0.02f * axis.z;
+    return JointFrame013eb0a0(position, rotation);
+}
+
+/* derived name: a share eased in over its first half and out over its second
+ * (func_01061fe0.cpp's; here 0xf84720 to 0xf84790) */
+static inline float easeInOutSine(float x) /* derived name */
+{
+    using fade013e7030::easeInSine;
+    using fade013e7030::easeOutSine;
+    return x < 0.5f ? easeInSine(x * 2.0f) * 0.5f : easeOutSine((x - 0.5f) * 2.0f) * 0.5f + 0.5f;
+}
+
+/* derived names: the class whose vtable is at 0x16bfd48, derived from
+ * Object016d3d88: slot 4 its own, the rest the base's */
+class Object016bfd48 : public Object016d3d88 /* derived name */
+{
+  public:
+    virtual void slot4();
+};
+
+/* FUN_00f846e0: each hand that has a share of the edge gets its homing
+ * target: the wrist's frame against its edge (joints 10 and 16), moved along
+ * its x axis by the length of the bone behind it (entries 11 and 17). The
+ * share of the two edges' heights is eased first; the retail build reads the
+ * result nowhere (the sine's call stands at 0xf84790, its value dropped). */
+void Object016bfd48::slot4()
+{
+    const float eased =
+        easeInOutSine((1.0f - model->edges[1].position.y / model->edges[0].position.y) * 10.0f);
+    if (model->variable->influenceRt > 0.0f) {
+        const JointFrame013eb0a0 frame = FUN_00f844f0(this, 10, 0);
+        HomingHandTarget *target = FUN_00f7c7a0(model, 0).get();
+        target->rotation = frame.rotation;
+        const AxisValue01353470 axis = axisX(frame.rotation);
+        const Float4A &offset = owner->target->entries[11].unknown70.unknown0;
+        const float length = sqrtf(offset.x * offset.x + offset.y * offset.y + offset.z * offset.z);
+        Float4A position(frame.position);
+        position.x += length * axis.x;
+        position.y += length * axis.y;
+        position.z += length * axis.z;
+        target->position = position;
+        target->influence = model->variable->influenceRt;
+        model->edges[0].targetPlaced = 1;
+    }
+    if (model->variable->influenceLf > 0.0f) {
+        const JointFrame013eb0a0 frame = FUN_00f844f0(this, 16, 1);
+        HomingHandTarget *target = FUN_00f7c7a0(model, 1).get();
+        target->rotation = frame.rotation;
+        const AxisValue01353470 axis = axisX(frame.rotation);
+        const Float4A &offset = owner->target->entries[17].unknown70.unknown0;
+        const float length = sqrtf(offset.x * offset.x + offset.y * offset.y + offset.z * offset.z);
+        Float4A position(frame.position);
+        position.x += length * axis.x;
+        position.y += length * axis.y;
+        position.z += length * axis.z;
+        target->position = position;
+        target->influence = model->variable->influenceLf;
+        model->edges[1].targetPlaced = 1;
+    }
 }
 
 /* derived name: the frame between two at a fraction: the position along the

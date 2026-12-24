@@ -22,7 +22,7 @@ static inline void dampVelocities(const hknpWorld *world, const hknpMotion &moti
                                   Vec4 &angularVelocityOut)
 {
     const hknpMotionProperties &properties =
-        world->motionPropertiesLibrary->entries.elements[motion.motionPropertiesId];
+        world->motionPropertiesLibrary->entries.elements[motion.motionPropertiesId.value];
     const Vec4 linearDamping = _mm_set1_ps(properties.linearDamping);
     const Vec4 angularDamping = _mm_set1_ps(properties.angularDamping);
     const Vec4 zero = _mm_setzero_ps();

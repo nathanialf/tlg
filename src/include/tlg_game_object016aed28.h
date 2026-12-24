@@ -56,15 +56,16 @@ class Object016aed28 : public LinkEnds016aed28 /* derived name */
   public:
     Object016aed28(const Name &name); /* FUN_0083dcb0 */
     virtual ~Object016aed28();
-    /* slot 8, FUN_0083de30: the contacts cleared, the name at +0x540 and
+    /* slot 8, FUN_0083de30: the kept transform cleared, the name at +0x540 and
      * the int at +0x554 taken as current, then, with neither end set, the
      * object handed to the world's list (FUN_00845600) */
     virtual void slot8(); /* derived name */
     /* slot 9, FUN_0083def0: slot 47 with 0 */
     virtual void slot9(); /* derived name */
     /* slot 10, FUN_0083ede0: given the frame's time in seconds (slot 10 of
-     * Object016b20d0, FUN_00a535c0, calls it with the time it was given);
-     * not traced */
+     * Object016b20d0, FUN_00a535c0, calls it with the time it was given; not
+     * read here): the settings kept in their bounds after a change, then every
+     * object of the filter's type judged and the table brought up to date */
     virtual void slot10(float time); /* derived name */
     virtual void slot11();           /* derived name; the empty body 0x1af750 */
     /* slot 12, FUN_0083fef0: slot 47 with 0, then the int at +0x2c0 copied
@@ -126,8 +127,12 @@ class Object016aed28 : public LinkEnds016aed28 /* derived name */
     virtual void slot46(int kind, GameObjectExt *object); /* derived name */
     /* slot 47, FUN_0083ea20: with 0 and entries in the table, each entry
      * handled under the lock at +0x4f0 and the table emptied; then the
-     * contacts cleared */
+     * kept transform cleared */
     virtual void slot47(int keep); /* derived name */
+
+    /* the settings brought into their bounds (in line in slot 10, 0x83eee1 to
+     * 0x83f1e1) */
+    void boundSettings(); /* derived name */
 
     /* slot 13's walk over the table (in line there, 0x84082e to 0x840a34):
      * the value of the first entry above zero that names the node */
@@ -142,16 +147,20 @@ class Object016aed28 : public LinkEnds016aed28 /* derived name */
                        point.z - lane(unknown530, 2), point.w);
     }
 
-    /* the contacts zeroed: 64 bytes at +0x250 (two 32-byte stores, the
-     * upper first, 0x83de3d) */
-    void clearContacts() /* derived name */
+    /* the transform kept at +0x250 zeroed, so that the next slot 10 finds the
+     * node moved: 64 bytes (two 32-byte stores, the upper first, 0x83de3d) */
+    void clearJudgedMatrix() /* derived name */
     {
-        for (int i = 0; i < 16; ++i)
-            contacts[i] = 0;
+        for (int i = 0; i < 4; ++i)
+            for (int j = 0; j < 4; ++j)
+                judgedMatrix.rows[i][j] = 0;
     }
 
     u8 unknown248[0x8];
-    float contacts[16];                 /* +0x250 */
+    /* +0x250: the node's own transform as slot 10 last judged with it: its
+     * sixteen floats compared with +0x70's in turn (0x83f1ef to 0x83f369), then
+     * copied whole (0x83f36b) */
+    Matrix01343890 judgedMatrix;        /* derived name */
     Ref00503fb0<Object016b9108> ref290; /* +0x290 */
     Ref00503fb0<Object016b9108> ref298; /* +0x298 */
     Ref00503fb0<Object016b9108> ref2a0; /* +0x2a0 */
@@ -160,8 +169,10 @@ class Object016aed28 : public LinkEnds016aed28 /* derived name */
     int unknown2b8;   /* +0x2b8: zero from the constructor */
     int unknown2bc;   /* +0x2bc: zero from the constructor */
     int unknown2c0;   /* +0x2c0: -1 from the constructor, the value of +0x554 taken by slot 8 */
-    float unknown2c4; /* +0x2c4: the distance slot 44 compares with */
-    u8 unknown2c8[0x4];
+    float unknown2c4; /* +0x2c4: the cosine of the angle at +0x504 (0x83f04e), slot 44's */
+    /* +0x2c8: the cosine of half the entity's angle at +0x510, -1 for a whole
+     * turn (0x83f069 to 0x83f09f) */
+    float unknown2c8;
     Name name2cc;                       /* +0x2cc: the name of +0x540 taken by slot 8 */
     NameTable<Entry016aed28, 64> table; /* +0x2d0 */
     /* +0x4f0: taken around the table's walk (slots 13, 14 and 47: `lock

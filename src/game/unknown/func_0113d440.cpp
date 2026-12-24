@@ -1877,34 +1877,35 @@ struct Mover01435930 { /* derived name */
 };
 
 /* derived name: the object's frame moved forward along its x axis and
- * turned, into out and stored back; out's rotation first this file's
- * VECTOR_W */
-// NONMATCHING: 74/77 at the base's 294 bytes (round 1798F, 6 compiles; k_pool). Left: one store's place: the
-// base stores the first lane of this file's VECTOR_W into out (`mov [rbx+0x10], eax`, 0x1435987) before the
-// frame's rotation reaches its slot (`vmovaps [rbp-0x50], xmm0`, 0x143598e); here the rotation first. The
-// frame's copy, out's lanes, the product's two arms and the store back are the base's. FUN_01353470 and
-// FUN_013439c0 are class K (out of line here as in the base).
-void FUN_01435930(JointFrame013eb0a0 *out, Mover01435930 *self, int second)
+ * turned, handed back and stored back; the result's rotation first this
+ * file's VECTOR_W */
+// NONMATCHING: 297 bytes for 294: every instruction of the base's and one more, `mov rax, rbx`, the
+// result's address handed back. The base's is local (inferred) to the file of its one caller, FUN_01114f30
+// (seven calls, 0x111abea to 0x111ad45, each result a temporary copied whole), where the link drops that
+// copy: static, with a caller, it is equal (77 of 77, round 2486F). It waits for FUN_01114f30 to be written.
+JointFrame013eb0a0 FUN_01435930(Mover01435930 *self, int second)
 {
     const JointFrame013eb0a0 frame(self->frame->position, self->frame->rotation);
-    out->rotation = Float4A(VECTOR_W);
+    JointFrame013eb0a0 out;
+    out.rotation = Float4A(VECTOR_W);
     const AxisValue01353470 axis = axisX(frame.rotation);
     const float reach = self->reach;
     const float x = frame.position.x + reach * axis.x;
     const float y = frame.position.y + reach * axis.y;
     const float z = frame.position.z + reach * axis.z;
     const float w = frame.position.w;
-    out->position.x = x;
-    out->position.y = y;
-    out->position.z = z;
-    out->position.w = w;
+    out.position.x = x;
+    out.position.y = y;
+    out.position.z = z;
+    out.position.w = w;
     if (second)
-        out->rotation = product(frame.rotation, self->turn120);
+        out.rotation = product(frame.rotation, self->turn120);
     else
-        out->rotation = product(frame.rotation, self->turn70);
+        out.rotation = product(frame.rotation, self->turn70);
     JointFrame013eb0a0 &target = *self->frame;
-    target.position = out->position;
-    target.rotation = out->rotation;
+    target.position = out.position;
+    target.rotation = out.rotation;
+    return out;
 }
 
 /* derived name: the rotation that takes the x axis to a direction
@@ -1913,40 +1914,42 @@ void FUN_01435930(JointFrame013eb0a0 *out, Mover01435930 *self, int second)
 /* derived name: FUN_01435930's move and turn, then out's rotation turned
  * further by the rotation at +0xe0 conjugated by the turn that takes the x
  * axis to that rotation's own x axis; stored back as FUN_01435930 does */
-// NONMATCHING: 76/124, 555 bytes for 522 (round 1828F, 2 compiles). Left: FUN_01435930's store order (this
-// file's VECTOR_W lane before the frame's rotation slot, 0x1435aba); the turn FUN_0140b340 writes is handed to
-// FUN_013439c0 itself in the base (`lea rsi, [rbp-0x40]`, 0x1435bfb), where its Float4 type needs a Float4A
-// copy here (16 bytes more frame, four stores). Lead: FUN_0140b340's out is untyped since round 1928C, so
-// the turn can be the aligned vector FUN_013439c0 is handed.
-void FUN_01435a60(JointFrame013eb0a0 *out, Mover01435930 *self, int second)
+// NONMATCHING: 558 bytes for 522. By value as FUN_01435930 (seven calls in FUN_01114f30, 0x111adad to
+// 0x111af22), whose `mov rax, rbx` it has too until that caller is written. Left: the turn FUN_0140b340
+// writes is handed to FUN_013439c0 itself in the base (`lea rsi, [rbp-0x40]`, 0x1435bfb), where its Float4
+// type needs a Float4A copy here (16 bytes more frame, four stores). Lead: FUN_0140b340's out is untyped
+// since round 1928C, so the turn can be the aligned vector FUN_013439c0 is handed.
+JointFrame013eb0a0 FUN_01435a60(Mover01435930 *self, int second)
 {
     const JointFrame013eb0a0 frame(self->frame->position, self->frame->rotation);
-    out->rotation = Float4A(VECTOR_W);
+    JointFrame013eb0a0 out;
+    out.rotation = Float4A(VECTOR_W);
     const AxisValue01353470 axis = axisX(frame.rotation);
     const float reach = self->reach;
     const float x = frame.position.x + reach * axis.x;
     const float y = frame.position.y + reach * axis.y;
     const float z = frame.position.z + reach * axis.z;
     const float w = frame.position.w;
-    out->position.x = x;
-    out->position.y = y;
-    out->position.z = z;
-    out->position.w = w;
+    out.position.x = x;
+    out.position.y = y;
+    out.position.z = z;
+    out.position.w = w;
     if (second)
-        out->rotation = product(frame.rotation, self->turn120);
+        out.rotation = product(frame.rotation, self->turn120);
     else
-        out->rotation = product(frame.rotation, self->turn70);
+        out.rotation = product(frame.rotation, self->turn70);
     Float4 aim;
     setAxis(aim, axisX(self->aime0));
     Float4 turn;
     FUN_0140b340(&turn, aim);
     const Float4A back(-turn.x, -turn.y, -turn.z, turn.w);
     const Float4A rotation =
-        product(out->rotation, product(Float4A(turn), product(back, self->aime0)));
-    out->rotation = rotation;
+        product(out.rotation, product(Float4A(turn), product(back, self->aime0)));
+    out.rotation = rotation;
     JointFrame013eb0a0 &target = *self->frame;
-    target.position = out->position;
+    target.position = out.position;
     target.rotation = rotation;
+    return out;
 }
 
 /* derived name: the axis of a direction's smallest lane (func_0102fcb0.cpp) */
@@ -1956,12 +1959,8 @@ void FUN_013f3530(Float4 &out, const Float4 &direction); /* derived name */
  * each frame taken from the poses given or else from the skeleton's poses,
  * the bone's frame kept as the locator's local frame and, taken into the
  * parent bone's space, as its pose (FUN_011331c0 calls it four times) */
-// NONMATCHING: 9/126, 541 bytes for 568 (round 2034S, 1 compile; the turn into the parent's space is the
-// base's, toParentSpace with its conjugate's slot first). Left: the base tests the poses twice, building the
-// second frame (zero, VECTOR_W) between the tests (0x113e797..0x113e7b7) and keeping each frame's rotation
-// address in a register across the join (0x113e793, 0x113e7a6); here the second test is threaded into the
-// first and the frame's constructor sunk into the skeleton's path. Lead: what keeps the join block over
-// JumpThreading's duplication threshold (JumpThreading.cpp getJumpThreadDuplicationCost) in the base.
+// NONMATCHING: 124/126 at the base's 568 bytes. Left: the first frame's zero (`vxorps xmm0`) stands ahead
+// of the address of its rotation in the base (0x113e70d, 0x113e711), behind it here.
 void FUN_0113e6e0(Locator014310d0 *locator, Object013cd320 *skeleton, int bone,
                   const Frame016c1128 *poses) /* derived name */
 {

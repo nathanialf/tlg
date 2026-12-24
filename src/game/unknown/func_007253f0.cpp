@@ -30,27 +30,29 @@ struct Limits00725d60 { /* derived name */
  * rotation (turned by its inverse), back to within the lean of up: none
  * (VECTOR_W) when it is already up, else the arc from up to it less the
  * lean, kept to [0, 180] degrees (called by FUN_00719c40 and FUN_007204d0) */
-// NONMATCHING: 77/98, 411 bytes as the base's (round 2110S): every slot, copy and call the base's. Left: the dot
-// product, rewritten y + (x + z) by the MachineCombiner where the base keeps (y + x) + z (cookbook 3265: the
-// sum's first use here is the compare with its constant folded in).
-void FUN_00725d60(Float4 *out, const Float4 *rotation,
-                  const Limits00725d60 *limits) /* derived name */
+// NONMATCHING: 414 bytes for 411: every instruction of the base's and one more, `mov rax, rbx`, the
+// result's address handed back. The base's is local (inferred) to the file of its two callers, FUN_00719c40
+// (0x71c448) and FUN_007204d0 (0x723e8b), which hand the result on as an operand of a product; the link drops
+// that copy there. It waits for one of them to be written (round 2486F).
+Float4 FUN_00725d60(const Float4 *rotation, const Limits00725d60 *limits) /* derived name */
 {
-    *out = Float4(VECTOR_W);
+    Float4 out;
+    out = Float4(VECTOR_W);
     Float4A local;
     FUN_01343bb0(&local, Float4A(VECTOR_Y),
                  Float4A(-rotation->x, -rotation->y, -rotation->z, rotation->w));
     const Vector4 &y = VECTOR_Y;
     const float dot = lane(y.v, 0) * local.x + lane(y.v, 1) * local.y + lane(y.v, 2) * local.z;
     if (dot >= 1.0f)
-        return;
+        return out;
     const Float4A turn(Object0020d4b0(y.floats(), local).rotation.xyzw);
     Float4A axis;
     float angle = FUN_0134bb20(turn, axis) - limits->lean;
     angle = angle < 0.0f ? 0.0f : (angle < 180.0f ? angle : 180.0f);
     Object00206a90 back;
     FUN_00206950(&back, axis.x, axis.y, axis.z, angle);
-    *out = Float4(back.rotation);
+    out = Float4(back.rotation);
+    return out;
 }
 
 /* derived names: the segment from `from` to `to` set with each end pulled in

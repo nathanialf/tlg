@@ -23,6 +23,7 @@
 #include "tlg_game_task00ce9460.h"
 #include "tlg_game_object05945a38.h"
 #include "tlg_game_object016b9a08.h"
+#include "tlg_game_object016b9b20.h"
 #include "tlg_game_emitters05938c40.h"
 #include "tlg_game_object013b9d70.h"
 #include "tlg_game_object016b89c8.h"
@@ -319,13 +320,16 @@ class Entry05938c40 /* derived name */
  * count at +0x3d0 (FUN_00d8f280, FUN_013a5580) */
 struct CommandQueue05938c40 { /* derived name */
 
-    virtual void slot0();                     /* derived name; not traced */
-    virtual void slot1();                     /* derived name; not traced */
-    virtual int slot2();                      /* derived name; 0 fails the set-up (0xc35b07) */
-    virtual int slot3();                      /* derived name; 0 fails the set-up (0xc362c3) */
-    virtual void slot4();                     /* derived name; not traced */
-    virtual void slot5();                     /* derived name; not traced */
-    virtual void slot6();                     /* derived name; not traced */
+    virtual void slot0(); /* derived name; not traced */
+    virtual void slot1(); /* derived name; not traced */
+    virtual int slot2();  /* derived name; 0 fails the set-up (0xc35b07) */
+    virtual int slot3();  /* derived name; 0 fails the set-up (0xc362c3) */
+    virtual void slot4(); /* derived name; not traced */
+    /* slots 5 and 6 (`call [rax+0x28]`, 0xcfe040; `call [rax+0x30]`, 0xcfdec4): a physics mesh's
+     * contents loaded and let go (FUN_00e9a5f0 and FUN_00e9a860 of the class over this one). Both
+     * sites hand the resource, its pointer at +0x88 and its count at +0x90, and read no answer */
+    virtual void slot5(Object016b9b20 *resource, const u8 *data, int count); /* derived name */
+    virtual void slot6(Object016b9b20 *resource, const u8 *data, int count); /* derived name */
     virtual void slot7();                     /* derived name; not traced */
     virtual void slot8();                     /* derived name; not traced */
     virtual void slot9();                     /* derived name; not traced */

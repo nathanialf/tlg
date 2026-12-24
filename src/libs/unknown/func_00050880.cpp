@@ -21,3 +21,28 @@ void hknpWorld::FUN_00050880(void *argument, RefArraysOwner *owner)
     }
     stream.timerEnd("EtPhysics");
 }
+
+/* The collide tasks built into the arrays under the timer "BuildCollideTasks":
+ * the arrays given room, the world's step prepared, the object at +0x1d0
+ * adding the collide tasks; then the post-collide task after them when there
+ * are any (0x50506), else its stage run here. derived name. */
+void hknpWorld::FUN_00050480(void *argument, RefArrays1698f80 &arrays)
+{
+    ThreadBuffer &stream = *D_16dc078;
+    stream.timerBegin("TtBuildCollideTasks");
+    arrays.FUN_00092510(32, 32);
+    FUN_0004fe00(argument);
+    arrays.entry50 = 0xffff;
+    object1d0->unknownVirtual2(contextPool, &arrays);
+    if (arrays.array10.getSize() || arrays.array20.getSize()) {
+        postCollideTask->world = this;
+        postCollideTask->unknown20 = object1d0;
+        const RefArrays::EntryId postCollide = arrays.FUN_000922f0(postCollideTask, 1, 0);
+        arrays.entry58 = postCollide.value;
+        arrays.addDependency(arrays.entry56, postCollide.value);
+    } else {
+        simulationStage = 8;
+        FUN_000505f0();
+    }
+    stream.timerEnd("EtBuildCollideTasks");
+}

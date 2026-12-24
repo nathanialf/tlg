@@ -18,7 +18,11 @@
  * "Attributes" +0x68, "References" +0x80 and "AliveTime" +0x98. A node's
  * record of a key (FUN_002a45c0) is one of these, found by its "Type" */
 struct GameObjectExt : Object01343880 {
-    u8 unknown34[0x1c];
+    u8 unknown34[0x8];
+    /* +0x3c: set, a volume judges the object though the volume has not
+     * moved (0x83f46f) */
+    int unknown3c;
+    u8 unknown40[0x10];
     float aliveTimeCount; /* +0x50: "AliveTimeCount", a float (record kind 4) */
     /* +0x54: "Type", the name FUN_002a45c0 finds the record by */
     Name name;

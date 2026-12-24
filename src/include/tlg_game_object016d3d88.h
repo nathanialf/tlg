@@ -6,6 +6,7 @@
 
 #include "tlg_game_array01343a80.h"
 #include "tlg_game_fade013d2490.h"
+#include "tlg_game_fademodel00f844f0.h"
 #include "tlg_game_name.h"
 #include "tlg_types.h"
 
@@ -36,7 +37,7 @@ class Object016d3d88 /* derived name */
      * word is each derived class's own (+0x1e4 for FUN_013d6f30, 0x13d6faa;
      * +0x1e0, +0x1e8 and +0x1f0 in FUN_00f71bc0, 0xf74e52, 0xf750d4,
      * 0xf752c1), worked out before the base's members, as an argument */
-    Object016d3d88(FadeModel013d4610 *model, FadeOwner013d2490 *owner, const Name &name, u32 *word)
+    Object016d3d88(FadeModel00f844f0 *model, FadeOwner00f844f0 *owner, const Name &name, u32 *word)
         : model(model), owner(owner), unknown30(name), unknown40{1.0f, 1.0f, 1.0f, 1.0f},
           unknown50(word), state(2), level(1.0f), unknown60(1.0f), fadeIn(0.5f), fadeOut(0.5f)
     {
@@ -54,8 +55,8 @@ class Object016d3d88 /* derived name */
      * when it has run), not written */
     int FUN_013d7580(); /* derived name */
 
-    FadeModel013d4610 *model;                 /* +0x8 */
-    FadeOwner013d2490 *owner;                 /* +0x10 */
+    FadeModel00f844f0 *model;                 /* +0x8 */
+    FadeOwner00f844f0 *owner;                 /* +0x10 */
     Array01343a80<FadeEntry00f84b30> entries; /* +0x18 */
     Name unknown30;                           /* +0x30 */
     u8 unknown34[0xc];

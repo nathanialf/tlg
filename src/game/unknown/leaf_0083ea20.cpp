@@ -8,7 +8,7 @@ extern Type00503fb0 *D_581b510; /* derived name: the "GameObjectExt" component's
  * assigned, released after the walk) and, for an entry whose value is above
  * zero, the GameObjectExt the name names handed to slot 46 with 1; then the
  * table emptied and the lock given back. Always: the count at +0x558 and the
- * contacts cleared. */
+ * kept transform cleared. */
 void Object016aed28::slot47(int keep)
 {
     const u32 count = table.size();
@@ -26,5 +26,5 @@ void Object016aed28::slot47(int keep)
         lock.unlock();
     }
     unknown558 = 0;
-    clearContacts();
+    clearJudgedMatrix();
 }

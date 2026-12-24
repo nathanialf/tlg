@@ -9,12 +9,6 @@
  * run here; the object at +0x1d0 adding the solver's tasks; then the
  * post-solve task after them when there are any, else its stage run here.
  * derived name. */
-// NONMATCHING: round 72A's class (NOTES "Round 72A", 0x50480): the two tasks' null-checked
-// conversions to their interface (0x50e60, 0x50f2c) are selects here (SimplifyCFG's
-// FoldTwoEntryPHINode once InstCombine makes the cast a struct GEP; CodeGenPrepare turns a
-// select back into a branch only when the compare's load has one use) and cmovs in the
-// output; the base keeps both branches. The entry index's store follows the select's
-// schedule. Every other instruction is the base's.
 void hknpWorld::FUN_00050dc0(RefArrays1698f80 &arrays, void *argument)
 {
     ThreadBuffer &stream = *D_16dc078;

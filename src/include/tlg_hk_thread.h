@@ -382,8 +382,14 @@ void FUN_00017920(Class168e810 *self, int mode);                            /* d
  * task's timer, whose name each one loads). Slot 2 of the second vtable is
  * the this-adjusting thunk of primary slot 5, which is too large to inline
  * into it; slot 3 is primary slot 6's thunk with the body inlined, folded
- * with the body itself where the body does not read the object. */
-class hknpTaskInterface /* derived name */
+ * with the body itself where the body does not read the object.
+ * On 16 bytes, as the tasks' sizes are (0x30, 0x40, 0x50, 0x90, 0x480): the
+ * three step tasks are 0x30 bytes with their last member at +0x20. A task's
+ * own members start at +0x18, in the interface's tail padding, so the base
+ * inside a task is not laid out as the class alone is, and a task's
+ * null-checked conversion to it keeps its branch (0x50541, 0x50e60,
+ * 0x50f2c). */
+class alignas(16) hknpTaskInterface /* derived name */
 {
   public:
     /* Empty and inline: no task destructor calls one or stores this

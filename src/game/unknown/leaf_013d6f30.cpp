@@ -10,9 +10,9 @@
 class Object016bfcb8 : public Object016d3d88 /* derived name */
 {
   public:
-    Object016bfcb8(FadeModel013d4610 *model, FadeOwner013d2490 *owner)
-        : Object016d3d88(model, owner, Name("UpdateRootStage"), &model->unknown1e4[0]),
-          unknown70(0), unknown74(0)
+    Object016bfcb8(FadeModel00f844f0 *model, FadeOwner00f844f0 *owner)
+        : Object016d3d88(model, owner, Name("UpdateRootStage"), &model->unknown1e4), unknown70(0),
+          unknown74(0)
     {
     }
 
@@ -27,7 +27,7 @@ class Object016bfcb8 : public Object016d3d88 /* derived name */
 
 /* derived name: the owner's "UpdateRootStage" fading state made with its
  * model and appended to the states it made (+0x28), then returned */
-Object016d3d88 *FUN_013d6f30(FadeOwner013d2490 *owner)
+Object016d3d88 *FUN_013d6f30(FadeOwner00f844f0 *owner)
 {
     Object016bfcb8 *state = new Object016bfcb8(owner->model, owner);
     owner->made28.push(state);

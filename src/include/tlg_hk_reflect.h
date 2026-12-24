@@ -10842,6 +10842,28 @@ struct hknpBodyManager /* derived name */
     hkArray<u32> bodiesOfChange2; /* derived name */
 };
 
+/* hknpMotionPropertiesId, the motion properties library's handle (the
+ * template argument of its free-list array in the scoped type names,
+ * 0x14bf45a): 16 bits (the library's add returns it in ax, 0x37274).
+ * Inferred: a motion and its construction info hold it as this class. The
+ * motion's set-up copies it whole in one arm and makes the dynamic preset's
+ * in the other, and keeps its branch (0x15724d); with a plain 16-bit member
+ * on both sides the compiler makes a select. The constructors are
+ * derived. */
+struct hknpMotionPropertiesId {
+    hknpMotionPropertiesId() {}
+
+    hknpMotionPropertiesId(u32 newValue) : value(u16(newValue)) {}
+
+    /* The invalid id is every bit set (0x157249). derived name. */
+    bool isValid() const
+    {
+        return value != 0xffff;
+    }
+
+    u16 value; /* derived name */
+};
+
 struct hknpMotionCinfo;
 class hknpSpaceSplitter;
 
@@ -10960,7 +10982,7 @@ struct hknpMotion {
     /* A speed the velocity scale scales too (0x157bfa); the record's
      * name. */
     hkHalf integrationFactor;
-    u16 motionPropertiesId; /* derived name: 0x476a0 clears it */
+    hknpMotionPropertiesId motionPropertiesId; /* derived name: 0x476a0 clears it */
     /* The cinfo's step limits, rounded to halves (0x1571c0). derived
      * names. */
     hkHalf maxLinearAccelerationDistancePerStep;
@@ -13722,13 +13744,6 @@ struct hknpMotionPropertiesDefaults /* derived name */
 extern const hkClassMember D_16948a0[]; /* derived name: hknpMotionProperties's records */
 extern const hkClassEnum D_1694c40[];   /* derived name: its two enums */
 
-/* hknpMotionPropertiesId, the motion properties library's handle (the
- * template argument of its free-list array in the scoped type names,
- * 0x14bf45a): 16 bits (the library's add returns it in ax, 0x37274). */
-struct hknpMotionPropertiesId {
-    u16 value; /* derived name */
-};
-
 /* The library's free-list operations (the name the scoped type names
  * spell): a free entry holds the next free index in its first word and
  * 0xff in numDeactivationFrequencyPasses (the library's add, 0x3718f and
@@ -14083,7 +14098,7 @@ struct hknpMotionCinfo {
      * derived name. */
     void FUN_00159130(const struct hknpBodyCinfo *bodyCinfos, int numBodyCinfos);
 
-    u16 motionPropertiesId;
+    hknpMotionPropertiesId motionPropertiesId;
     hkBool enableDeactivation;
     float inverseMass;
     float maxLinearAccelerationDistancePerStep;
