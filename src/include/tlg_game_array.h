@@ -37,6 +37,14 @@ template <class T> class Array05943280 /* derived name */
      * stored at +0x10) */
     Array05943280() : data(0), count(0), capacity(0), allocator(currentHeapIndex()) {}
 
+    /* an array on a heap of the caller's choice, the thread's own for null: the index is chosen
+     * once and stored once, behind the three zeros (0x1339f81 to 0x1339fc9, 0x133a6f9 to
+     * 0x133a741, 0x133a753 to 0x133a78d). No copy of it out of line was found */
+    explicit Array05943280(const Owner05943280 *heap)
+        : data(0), count(0), capacity(0), allocator(heap ? heap->index : currentHeapIndex())
+    {
+    }
+
     /* the elements destroyed first to last, the array and the count read
      * again at each one, then the block released (0x1373420, an array of
      * Names at +0x28 of its holder: `mov r12, [r14+0x28]; mov ebx, ebx;

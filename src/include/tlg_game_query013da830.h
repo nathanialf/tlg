@@ -10,6 +10,7 @@
 #include "tlg_game_node.h"
 #include "tlg_game_object016b85e0.h"
 #include "tlg_game_result013685a0.h"
+#include "tlg_game_rigidbodyext.h"
 #include "tlg_game_vector.h"
 #include "tlg_math.h"
 
@@ -61,7 +62,12 @@ struct QuerySource013da830 { /* derived name */
     {
     }
 
-    Object01343880 *component;  /* +0x0: preferred */
+    /* +0x0: preferred. The two are of different classes, neither the root's: where a hand-over to
+     * the root class joins them the pointer is tested again (0x1057ff2 behind 0x1056184 and
+     * 0x1057fe4, 0x1058168 behind 0x105638d and 0x105815e; 0x13da942 in FUN_013da830). That this one
+     * is a RigidBodyExt is inferred: FUN_0020c570 keeps those alone (0x20c659 to 0x20c6a9) of the
+     * objects its triangles are of */
+    RigidBodyExt *component;
     Object01343880 *component8; /* +0x8: used when there is no first */
     Range013da830 range;        /* +0x10: taken with the second */
     Float4A point;              /* +0x20 */

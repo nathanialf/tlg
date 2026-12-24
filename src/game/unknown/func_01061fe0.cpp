@@ -811,14 +811,15 @@ extern Type00503fb0 *D_5946a58; /* derived name: RigidBodyExt's type */
 extern Type00503fb0 *D_5945e10; /* derived name */
 extern Type00503fb0 *D_5948180; /* derived name: RenderExt's type */
 
-/* derived name: a component's node, none unless it is of one of three types; a null
- * component is asked for here too, behind the test of who hands it over (0x1057ff2 behind
- * 0x1057fe4, 0x1058168 behind 0x105815e: that the test is a function's own is inferred) */
-static inline Object016b85e0 *nodeOf(const Object01343880 *found)
+/* derived name: an object's node, none unless it is a component of one of three types; a null
+ * object is asked for here too, behind the test of who hands it over (0x1057ff2 behind
+ * 0x1057fe4, 0x1058168 behind 0x105815e: that the test is a function's own is inferred, and that
+ * the object is handed over as its root class, as Result013685a0::setKind() has it) */
+static inline Object016b85e0 *nodeOf(const Object016b9108 *found)
 {
     if (found && (isKindOf(found->type, D_5946a58) || isKindOf(found->type, D_5945e10) ||
                   isKindOf(found->type, D_5948180)))
-        return found->node;
+        return static_cast<const Object01343880 *>(found)->node;
     return 0;
 }
 
@@ -827,12 +828,13 @@ static inline Object016b85e0 *nodeOf(const Object01343880 *found)
  * sites: 0x1056184 with 0x1057fcf to 0x1058064, and 0x1058136 to 0x10581d4) */
 static inline Object016b85e0 *nodeOf(const QuerySource013da830 &hit)
 {
-    const Object01343880 *found = hit.component;
-    if (!found) {
+    const Object016b9108 *found;
+    if (hit.component)
+        found = hit.component;
+    else if (hit.component8)
         found = hit.component8;
-        if (!found)
-            return 0;
-    }
+    else
+        return 0;
     return nodeOf(found);
 }
 
@@ -1330,9 +1332,7 @@ void Object01052d30::FUN_010532f0(FadeState016c1040 *state)
                 }
                 Float4A position(offset);
                 FUN_0134b990(&seat.unknown50.unknown10.xyzw, &position);
-                position.x = seat.unknown50.unknown0.x + position.x;
-                position.y = seat.unknown50.unknown0.y + position.y;
-                position.z = seat.unknown50.unknown0.z + position.z;
+                position += seat.unknown50.unknown0; /* 0x1057a06 to 0x1057a39 */
                 placed.unknown0 = static_cast<const Float4Data &>(position);
                 if (hand.slots[0].count != 0) {
                     const Frame016c1128 wanted =
@@ -1604,7 +1604,12 @@ void Object01052d30::FUN_010532f0(FadeState016c1040 *state)
                                      VECTOR_Y.floats(), VECTOR_Y.floats(), VECTOR_Y.floats()};
             const float weights[6] = {rollWeightPelvis, rollWeightRoot,   rollWeightSpine,
                                       rollWeightSpine1, rollWeightSpine2, rollWeightSpine3};
-            const float signs[3] = {1.0f, -1.0f, 0.0f}; /* three words (0x105b113, 0x105b12f) */
+            /* three words set in the frame at each member (0x105b113, 0x105b125 to 0x105b12f), where
+             * an array with an initialiser of constants is a table of the file's */
+            float signs[3];
+            signs[0] = 1.0f;
+            signs[1] = -1.0f;
+            signs[2] = 0.0f;
             const float leaned = reach.unknown20 * 0.3f;
             for (int k = 0; k < 6; ++k) {
                 const float angle = distance < rollMidDistance
@@ -1708,9 +1713,9 @@ void Object01052d30::FUN_010532f0(FadeState016c1040 *state)
     /* the root moved by both slides (0x105bd98 to 0x105be11) */
     const Float4A &rootPlace = rootEntry.unknown50.unknown0;
     state->entries.at(2).unknown0.unknown0 =
-        Float4A(reaches[0]->slide.x + rootPlace.x + reaches[1]->slide.x,
-                reaches[0]->slide.y + rootPlace.y + reaches[1]->slide.y,
-                reaches[0]->slide.z + rootPlace.z + reaches[1]->slide.z, rootPlace.w);
+        Float4A(rootPlace.x + reaches[0]->slide.x + reaches[1]->slide.x,
+                rootPlace.y + reaches[0]->slide.y + reaches[1]->slide.y,
+                rootPlace.z + reaches[0]->slide.z + reaches[1]->slide.z, rootPlace.w);
     state->entries.at(2).unknown40 |= 2;
     state->unknown6c = 1;
 

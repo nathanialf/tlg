@@ -93,6 +93,9 @@ template <class T> class Array01343a80 : public Array05943280<T> /* derived name
         this->data = static_cast<T *>(reallocateBlock(this->data, bytes, alignof(T), first));
     }
 
+    /* on a heap of the caller's choice (tlg_game_array.h) */
+    explicit Array01343a80(const Owner05943280 *heap) : Array05943280<T>(heap) {}
+
     /* an array that has no block yet put on the calling thread's heap
      * (Object0021e350's constructor in line: `cmp [rsp+0x574], 0; jne`, then
      * the index stored again, 0x1053af2 to 0x1053b19; the same at 0xf48a95).

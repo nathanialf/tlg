@@ -15,6 +15,10 @@
  * traced. */
 template <class T> struct HeapArray0029ce80 : Array01343a80<T> { /* derived name */
 
+    HeapArray0029ce80() {}
+
+    explicit HeapArray0029ce80(const Owner05943280 *heap) : Array01343a80<T>(heap) {}
+
     void setHeap(const Owner05943280 *heap) /* derived name */
     {
         if (this->capacity == 0)

@@ -119,8 +119,7 @@ static inline void findBodies(HeapArray0029ce80<Object01343880 *> &bodies,
     }
 
     if (section.names.size() != 0) {
-        HeapArray0029ce80<Object01343880 *> named;
-        named.setHeap(D_57c9f20.get());
+        HeapArray0029ce80<Object01343880 *> named(D_57c9f20.get());
         for (u32 i = 0; i < bodies.size(); ++i) {
             Object01343880 *component = bodies.at(i);
             const Object016b85e0 *node = component->node;
@@ -207,7 +206,8 @@ static inline Float4A directionOf(const Section013398d0 &section, const Float4A 
 // NONMATCHING: written to 0x133ada2 (the triangles gathered), from 0x133c55f to 0x133d01a (the
 // triangle it stands on, a record for each of its points) and from 0x133d2e5. The grid's cells, the
 // pairs of triangles and the points carried with them (0x133ada2 to 0x133c55f) and the contacts' jobs
-// (0x133d01a to 0x133d2e5) are not written
+// (0x133d01a to 0x133d2e5) are not written; 8,160 B of 15,022: 1,328 of the written parts' 1,538
+// instructions stand, registers aside
 void FUN_013398d0(Object013a6a50 *) /* derived name */
 {
     D_57c9f70.lock.lock();
@@ -266,16 +266,13 @@ void FUN_013398d0(Object013a6a50 *) /* derived name */
         const float reach = fabsf(std::max(section->unknown18, section->unknown1c));
         const Box013398d0 box(Float4A(center.x - reach, center.y - reach, center.z - reach, 1.0f),
                               Float4A(center.x + reach, center.y + reach, center.z + reach, 1.0f));
-        HeapArray0029ce80<Object01343880 *> bodies;
-        bodies.setHeap(D_57c9f20.get());
+        HeapArray0029ce80<Object01343880 *> bodies(D_57c9f20.get());
         findBodies(bodies, *section, box);
 
         if (section->unknowncc) {
             section->grid.clear();
-            HeapArray0029ce80<Record01368c90> noMeshFilter;
-            noMeshFilter.setHeap(D_57c9f20.get());
-            HeapArray0029ce80<Record01368c90> noBodyFilter;
-            noBodyFilter.setHeap(D_57c9f20.get());
+            HeapArray0029ce80<Record01368c90> noMeshFilter(D_57c9f20.get());
+            HeapArray0029ce80<Record01368c90> noBodyFilter(D_57c9f20.get());
             if (section->source->unknown18)
                 section->grid.FUN_0021e410(section->source,
                                            section->filtered ? &section->meshFilter : &noMeshFilter,

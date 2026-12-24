@@ -312,9 +312,8 @@ static inline float distanceToLine(const Float4A &line, Float4A start, const Flo
 // NONMATCHING: the whole text is written. Off: the end of the search object behind the second search
 // (0x41d17f to 0x41d2ef), the address of an area kept in a register (0x41dd5e) with the choice of
 // the width behind the test of 0 (0x41de9f),
-// the copy of the place the condor looks from (0x41ed04), the null arm of the owner of the block in
-// the push of the list (0x41e21f to 0x41e25b; the open split of tlg_game_block.h); then registers
-// and spills.
+// the copy of the place the condor looks from (0x41ed04); then
+// registers and spills.
 void Object016a9838::FUN_0041c7c0(const Float4A &point)
 {
     switch (unknown638) {
@@ -578,8 +577,8 @@ void Object016a9838::FUN_0041c7c0(const Float4A &point)
                             }
                         }
                         score = weight * sum;
-                        records7c8.push(Named00415d50(area->name, distance, nearness, angle, facing,
-                                                      weight, score));
+                        records7c8.pushOwned(Named00415d50(area->name, distance, nearness, angle,
+                                                           facing, weight, score));
                     }
                     if (score > best) {
                         position660 = target;

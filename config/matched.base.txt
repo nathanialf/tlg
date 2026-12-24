@@ -16131,3 +16131,6 @@ FUN_0081bb10 src/game/unknown/leaf_0081bb10.cpp
 FUN_000361e0 src/libs/unknown/func_000361c0.cpp _GLOBAL__I_a
 FUN_00aa3b20 src/game/unknown/leaf_00aa3b20.cpp _ZN14Object016b2d80D1Ev
 FUN_00e10cd0 src/game/unknown/leaf_00e10cd0.cpp
+FUN_001629e0 src/libs/unknown/func_00162db0.cpp _ZN19hknpVehicleInstance12FUN_001629e0Ev
+FUN_00293bf0 src/game/unknown/leaf_00293bf0.cpp _ZN14Object016a79b0D1Ev
+FUN_00295700 src/game/unknown/leaf_00295700.cpp _Z12FUN_00295700P9lua_State

@@ -4626,7 +4626,7 @@ class hknpVehicleData : public hkReferencedObject
      * its unit inertia, under the motion's inverse mass; the friction
      * description computed from the chassis and the axles' wheels
      * (FUN_00083ab0). derived name. */
-    void FUN_0006e0a0(
+    virtual void FUN_0006e0a0(
         const hkArray<hknpVehicleSuspension::SuspensionWheelParameters> &suspensionWheelParams,
         const hkTransform &chassisTransform, const struct hknpMotion &chassisMotion);
 };
@@ -21102,7 +21102,9 @@ class hknpVehicleWheelCollide : public hkReferencedObject
         }
     }
 
-    virtual void unknownVirtual5();
+    /* Slot 5: made ready for a vehicle (the linear cast's 0x1789a0; the
+     * vehicle's 0x162d96). derived name. */
+    virtual void init(const class hknpVehicleInstance *vehicle);
     /* Slot 6 collides every wheel (the ray cast's 0x158bf0, the linear
      * cast's 0x178e40), filling one output per wheel. derived name. */
     virtual void collideWheels(float deltaTime, const class hknpVehicleInstance *vehicle,
@@ -21399,6 +21401,12 @@ class hknpVehicleInstance : public hknpUnaryAction
      * second argument is not read. derived name. */
     void FUN_00162db0(const void *argument1, Slot16Output &out) const;
 
+    /* Slot 11 (0x1629e0): the vehicle made ready: the data set up for its
+     * chassis once, the chassis's inertia set from the data's unit inertia
+     * and its mass, the wheels and the running values cleared, the wheel
+     * collide told. derived name. */
+    void FUN_001629e0();
+
     /* A wheel's current position and orientation (0x1655f0, Havok's
      * calcCurrentPositionAndRotation, a vtable slot). derived name. */
     void FUN_001655f0(const hkTransform &chassisTransform,
@@ -21563,7 +21571,10 @@ class hknpVehicleInstance : public hknpUnaryAction
     float mainSteeringAngle;
     float mainSteeringAngleAssumingNoReduction;
     hkArray<float> wheelsSteeringAngle;
-    hkBool isReversing; /* record 0x1698e08 */
+    hkBool isReversing;         /* record 0x1698e08 */
+    s8 currentGear;             /* record 0x1698e30 */
+    hkBool delayed;             /* record 0x1698e58 */
+    float clutchDelayCountdown; /* record 0x1698e80 */
 };
 
 /* hknpVehicleRayCastWheelCollide (after the vehicle: slot 13 takes a wheel's info). */

@@ -69,6 +69,12 @@ struct Entry013481a0 /* derived name */
     Entry013481a0 *next;                      /* +0x10 */
 };
 
+/* the emptying of a table of tables is compiled once, in its own unit
+ * (leaf_013481a0.cpp), and called by the destructor of Object016a79b0 at
+ * its five sites (0x293d4b, 0x293d91, 0x293dd1, 0x293e11, 0x293e4e).
+ * INFERRED: the declaration, from the calls */
+extern template void NameTable<Entry013481a0, 256>::clear();
+
 /* derived names: a range of values of a link (48 bytes): from `low` up to
  * `high` (a negative high has no bound: 99999), and with flag 2 a name of
  * its own at +0x10 */

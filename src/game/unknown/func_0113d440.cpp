@@ -670,9 +670,10 @@ inline void Command016c1640::followTarget()
             const Float4A axis = axisX(offsets[i].unknown10.xyzw);
             /* the turn, the turn undone and the product stored back are values of their calls, not locals: each has a
              * slot of its own (-0x490 at 0x1132a51, -0x4a0 at 0x1132aad, -0x4b0 at 0x1132a1c; so have the two products
-             * above, -0x470 at 0x11325a2 and -0x480 at 0x11329e3), where the twist's is shared (-0x240) */
-            const Float4A twist =
-                product(conjugate(turnTo(axis.unaligned())), offsets[i].unknown10.xyzw);
+             * above, -0x470 at 0x11325a2 and -0x480 at 0x11329e3), where the twist's is shared (-0x240). The turn's slot
+             * stands ahead of the undone one's: INFERRED from it: a statement of its own, the call's value named */
+            const Float4A &turn = turnTo(axis.unaligned());
+            const Float4A twist = product(conjugate(turn), offsets[i].unknown10.xyzw);
             followed[i].unknown10.xyzw = product(followed[i].unknown10.xyzw, twist);
         }
 
@@ -1204,10 +1205,11 @@ inline void Command016c1640::placeHead()
     } else {
         const Vector0077bac0 placeX = directionX(place.unknown10.xyzw);
         const Vector0077bac0 lastX = directionX(rotation14a0);
-        const float cosineX = placeX.x * lastX.x + placeX.y * lastX.y + placeX.z * lastX.z;
+        const float cosineX = dot(placeX.x, placeX.y, placeX.z, lastX.x, lastX.y, lastX.z);
         const Vector0077bac0 placeY = directionY(place.unknown10.xyzw);
         const Vector0077bac0 lastY = directionY(rotation14a0);
-        const float cosineY = placeY.x * lastY.x + placeY.y * lastY.y + placeY.z * lastY.z;
+        /* its three products are made ahead of the first test (0x112e1ca to 0x112e202), as a call's value is */
+        const float cosineY = dot(placeY.x, placeY.y, placeY.z, lastY.x, lastY.y, lastY.z);
         if (degreesOf(cosineX) > 45.0f || degreesOf(cosineY) > 45.0f)
             near = false;
     }
@@ -1243,15 +1245,14 @@ inline void Command016c1640::placeHead()
  * anew; the pivot set asked for is taken (the one at +0x2e8 once, else the one at +0x2e0, else the first), and the set
  * at +0x2d8, a copy of it when there is none, moves towards it by pivotSetInterp. */
 // In this file for the vector constants it reads (0x5ad3520 to 0x5ad3580: 0x112c6ed, 0x112c754, 0x112c7ab, 0x112c830).
-// NONMATCHING: written whole (0x112bcd0 to 0x11331b2) and not equal: round 2446F, 29,859 bytes of 29,922. Open in
+// NONMATCHING: written whole (0x112bcd0 to 0x11331b2) and not equal: round 2448F, 29,891 bytes of 29,922. Open in
 // it: `this`, spilled at once in the base (0x112bceb) and held in a register here; the order of the interpolation's
 // loads (0x112bfed); the way of a released object, which joins the flag's one test in the base (0x112cc2b to
 // 0x112ccb3) and has a test of its own here; ctrlFlags 0x20 and 0x100, two tests about `forced` in the base (0x112d9b4
-// to 0x112d9c8) and one here; the products of the two y axes, ahead of the first compare in the base (0x112e1ca to
-// 0x112e202) and behind it here; the releases of the chain's lists, two sets in the base (0x1131726 to 0x1132479,
+// to 0x112d9c8) and one here; the order of the two axes' sums, x and y first in the base (0x112e15e)
+// and x and z here; the releases of the chain's lists, two sets in the base (0x1131726 to 0x1132479,
 // 0x11330a7 to 0x1133167) and one here; the address of the root's rotation, kept over the chain's loop in the base
-// (0x1131804, 0x1132b51); the swing's lanes, all read ahead of their negation in the base (0x1132a84 to 0x1132abf);
-// 0x10 bytes of the frame (a slot of its own for the turn made at 0x112c90e).
+// (0x1131804, 0x1132b51); the swing's lanes, all read ahead of their negation in the base (0x1132a84 to 0x1132abf).
 void Command016c1640::FUN_0112bcd0(float step)
 {
     Object016c1640 *const gaze = owner;
@@ -1355,9 +1356,7 @@ void Command016c1640::FUN_0112bcd0(float step)
                                                    point4a0.z - from.z, point4a0.w),
                                            Float4A(VECTOR_W));
                 const Float4A &turn = support->rotation;
-                Float4A turned;
-                FUN_01343bb0(&turned, way, Float4A(-turn.x, -turn.y, -turn.z, turn.w));
-                way = turned;
+                way = FUN_01343bb0(way, Float4A(-turn.x, -turn.y, -turn.z, turn.w));
                 FUN_00978520(support, &way);
             } else if (support->aiStatus == 1) {
                 Float4A forward;

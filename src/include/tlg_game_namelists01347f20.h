@@ -29,6 +29,12 @@ struct Entry01347f20 /* derived name */
     Entry01347f20 *next;        /* +0x10 */
 };
 
+/* the emptying of the lists' table is compiled once, in its own unit
+ * (leaf_01347f20.cpp), and called by its users: its three sites in the
+ * executable are calls (0x293c1f, 0xaa4081, 0xaa51d4). INFERRED: the
+ * declaration, from the calls, as for Entry0134b7a0's table */
+extern template void NameTable<Entry01347f20, 256>::clear();
+
 /* the insert of the lists' table is compiled once, in its own unit
  * (leaf_01349280.cpp), and called by both its users (FUN_00295d50,
  * FUN_00aaba60) */
