@@ -23,9 +23,7 @@ void hkFreeListArray<T, Id, N, Ops>::grow(int growBy)
     for (int i = oldCapacity; i <= last; i++) {
         Id id;
         id.value = i;
-        /* The handle's value indexes the storage as it is: a short id
-         * is widened once, straight to the pointer's width. */
-        T &element = elements.data[id.value];
+        T &element = (*this)[id];
         const int next = i < last ? i + 1 : firstFree;
         Ops::setEmpty(element, next);
     }

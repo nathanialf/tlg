@@ -63,6 +63,27 @@ struct Object05835fb0 { /* derived name */
 
 extern Object05835fb0 *D_5835fb0;
 
+/* derived names: a part of a render shape: where its indices begin in the
+ * geometry's (+0x24) and how many triangles it has (0xcfd6ab to 0xcfd6e3) */
+class RenderPart00cfcfe0 : public Object016b9108 /* derived name */
+{
+  public:
+    unsigned firstIndex;    /* +0x24 */
+    unsigned triangleCount; /* +0x28 */
+};
+
+/* derived names: a shape of a geometry, registered "RenderShape": its counts
+ * and its parts (0xcfd37a, 0xcfd37e, 0xcfd629, 0xcfd6a0) */
+class RenderShape00cfcfe0 : public Object016b9108 /* derived name */
+{
+  public:
+    u8 unknown24[0x8];
+    unsigned numVerts;     /* +0x2c */
+    unsigned numTriangles; /* +0x30 */
+    u8 unknown34[0x4];
+    Array05943280<RenderPart00cfcfe0 *> parts; /* +0x38 */
+};
+
 /* derived names: a set of slots, the type registered as GeometryBuffer
  * (registration 0x593a510: 0xa0 bytes, parent RenderResource, its fields
  * format at +0x40, three StreamBuffer at +0x48, +0x50 and +0x58, a
@@ -92,6 +113,8 @@ class Object00b8a230 : public Object016ba268 /* derived name; registered as Geom
     Object016baa48 *unknown50; /* +0x50 */
     Object016baa48 *unknown58; /* +0x58 */
     Array05943280<Object016baa48 *> unknown60; /* +0x60 */
+    u8 unknown78[0x8];
+    Array05943280<RenderShape00cfcfe0 *> shapes; /* +0x80: registered "RenderShape" */
 };
 
 /* derived name: unless bit 1 of its flags is set, each of the set's buffers

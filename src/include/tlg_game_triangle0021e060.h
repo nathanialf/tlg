@@ -16,8 +16,18 @@ int FUN_0021e060(const Vector01063ac0 *a, const Vector01063ac0 *b, const Vector0
                  int frontOnly);
 
 /* derived name: the place of a triangle nearest to a point, written to the first argument, and which
- * part of it that is (0x21f465, 0x21f46f; what the numbers name is not traced). No value is handed
- * back: rax holds the stack's guard at the return (0x21e034) */
-void FUN_0021da40(Float4A *nearest, const Vector01063ac0 *corners, const Float4A *point, int *part);
+ * part of it that is: 1 its face, 2 an edge, 3 a corner (0x21dc6b, 0x21df7e, 0x21e02d); neither is
+ * written where the point is out of the triangle's reach, but for the origin the place begins as
+ * (0x21dbb8). The triangle is a query's record: both callers hand one over (0x20906c, 0x21f459) and
+ * its plane is read (0x21dbc0). No value is handed back: rax holds the stack's guard at the return
+ * (0x21e034) */
+void FUN_0021da40(Float4A *nearest, const Record00220c10 *triangle, const Float4A *point,
+                  int *part);
+
+/* derived name: the way from a point to a corner */
+static inline Float4A wayTo(const Vector01063ac0 &corner, const Float4A &point)
+{
+    return Float4A(corner.x - point.x, corner.y - point.y, corner.z - point.z, corner.w);
+}
 
 #endif

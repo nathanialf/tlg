@@ -21,7 +21,7 @@ void hknpWorld::FUN_0005d130(int bodyId, const Vec4 &position, int activation)
 
     transform.translation = position;
     body.setTransformKeepingW(transform);
-    FUN_0005c900(bodyId, HK_NULL, 0, activation);
+    FUN_0005c900(hknpBodyId(bodyId), HK_NULL, 0, activation);
 
     if (body.motionId == 0) {
         signals.staticBodyMovedSignal.fire(this, bodyId);

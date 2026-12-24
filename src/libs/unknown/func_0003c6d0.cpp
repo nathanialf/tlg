@@ -14,9 +14,9 @@ hkResult hknpSphereShape::FUN_0003c6d0(const hknpShapeSlot29Input &input,
     for (int i = 0; i < 16; i++) {
         hkVector4 coordinates;
         coordinates.quad = _mm_setzero_ps();
-        lane(coordinates.quad, 0) = float(i) * (1.0f / 15.0f);
+        coordinates(0) = float(i) * (1.0f / 15.0f);
         for (int j = 0; j < 16; j++) {
-            lane(coordinates.quad, 1) = float(j) * (1.0f / 15.0f);
+            coordinates(1) = float(j) * (1.0f / 15.0f);
             hkVector4 direction;
             FUN_000c05b0(coordinates, direction);
             direction.quad = _mm_add_ps(_mm_mul_ps(radius, direction.quad), center);

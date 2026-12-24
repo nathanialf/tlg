@@ -16,7 +16,7 @@ void FUN_0005d6b0(hknpWorld *self, int bodyId, const hkTransform *transform, int
     orientation.setFromRotation(transform->rotation);
     orientation.normalize();
     body.setTransformKeepingW(*transform);
-    self->FUN_0005c900(bodyId, &orientation, 0, activation);
+    self->FUN_0005c900(hknpBodyId(bodyId), &orientation, 0, activation);
 
     if (body.motionId == 0) {
         self->signals.staticBodyMovedSignal.fire(self, bodyId);

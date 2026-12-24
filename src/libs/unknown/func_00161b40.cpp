@@ -14,7 +14,7 @@ void FUN_00161b40(const hknpShape *shape, const hknpMassDistribution *summary,
                   hkDiagonalizedMassProperties &out, float mass)
 {
     if (summary) {
-        out.volume = lane(summary->centerOfMassAndVolume.quad, 3);
+        out.volume = summary->centerOfMassAndVolume(3);
         out.mass = 1.0f;
         out.centerOfMass = setXYZ_0(summary->centerOfMassAndVolume.quad);
         out.inertiaTensor = setXYZ_0(summary->inertiaTensor.quad);

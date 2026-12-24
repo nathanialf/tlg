@@ -8,12 +8,6 @@ static inline float heightOver(const Float4A &point, const Vector01063ac0 &plane
     return point.x * plane.x + point.y * plane.y + point.z * plane.z + plane.w;
 }
 
-/* derived name: the way from a point to a corner */
-static inline Float4A wayTo(const Vector01063ac0 &corner, const Float4A &point)
-{
-    return Float4A(corner.x - point.x, corner.y - point.y, corner.z - point.z, corner.w);
-}
-
 /* derived name: on which side of the edge between two corners a point lies, from the ways to them:
  * their cross product against the plane's normal. In line three times (0x21e1dc to 0x21e23f,
  * 0x21e243 to 0x21e284 and 0x21e2c5 to 0x21e305). The product is a value of its own, all of it made

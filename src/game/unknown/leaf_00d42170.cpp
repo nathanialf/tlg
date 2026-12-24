@@ -21,25 +21,27 @@ struct Scroll00d42170 : Object016b9108 /* derived name */
     int flags60; /* +0x60 */
 };
 
-struct Object05938c40 { /* derived name */
-    u8 unknown0[0x194];
-    float step194; /* +0x194 */
-};
+/* derived name: a frame's time, the game object's `edt` (+0x194). Inferred:
+ * that it is a function of another file. It has no copy of its own in the base:
+ * of the functions that read the pointer at 0x5938c40 two make the field's
+ * address and choose it against their parameter's, this one (0xd4218f to
+ * 0xd4219d) and FUN_00d418a0 (0xd41910 to 0xd4191f), with the same
+ * instructions. Behind the choice the base reads +0x44 again (0xd421ae), and
+ * FUN_00d418a0 its +0x134 (0xd41927), which the file's own pass leaves only
+ * where the choice is not yet one value */
+float frameTime();
 
-extern Object05938c40 *D_5938c40;
-
-// NONMATCHING: the speed test: the base branches on each component (`vucomiss xmm0, xmm1; jne`,
-// then `vucomiss xmm1, [rdi + 0x44]; je`) and reads the second again in the body, the build loads
-// both first and joins the tests (`setne al; setne cl; or cl, al`), nested or joined by `&&`
 int FUN_00d42170(Scroll00d42170 *self, const float &step) /* derived name */
 {
     if (self->flags16 & 2) {
         if (self->speedU != 0 || self->speedV != 0) {
-            const float &time = (self->flags60 & 8) ? D_5938c40->step194 : step;
+            float time = (self->flags60 & 8) ? frameTime() : step;
             float u = self->offsetU + self->speedU * time;
             float v = self->offsetV + self->speedV * time;
-            self->offsetU = u - floorf(u);
-            self->offsetV = v - floorf(v);
+            u -= floorf(u);
+            v -= floorf(v);
+            self->offsetU = u;
+            self->offsetV = v;
         }
     }
     return 1;

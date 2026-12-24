@@ -20,17 +20,7 @@ void hknpWorld::FUN_0005bf80(int bodyId)
     if (!previousAabb.isEmpty()) {
         previousAabb.setEmpty();
         if ((body.flags & 1) && body.broadPhaseId != u32(-1)) {
-            int &index = bodyManager.scheduledBodyChangeIndices[bodyId];
-            hknpBodyManager::ScheduledBodyChange *change;
-            if (index == 0x7fffffff) {
-                index = bodyManager.scheduledBodyChanges.getSize();
-                change = new (&bodyManager.scheduledBodyChanges.expandOneUnconstructed())
-                    hknpBodyManager::ScheduledBodyChange();
-                change->bodyId = bodyId;
-            } else {
-                change = &bodyManager.scheduledBodyChanges[index];
-            }
-            change->flags |= 4;
+            bodyManager.scheduleBodyChange(bodyId, 4);
         }
     }
     body.flags |= 0x400;

@@ -6602,6 +6602,14 @@ inline const hkMatrix3 &identityRotation() /* derived name */
 /* hkQuaternion (the reflection's TYPE_QUATERNION, its name a string of the
  * executable): four floats in one vector. Field name derived. */
 struct hkQuaternion {
+    /* Assigned by its vector, as hkVector4 is (a mass distribution assigned
+     * to its record: 0x5f08b reads the quaternion through the distribution's
+     * own address, where an aggregate copy keeps the member's). */
+    void operator=(const hkQuaternion &q)
+    {
+        vec = q.vec;
+    }
+
     /* The first's inverse times the second (derived name; the body's
      * motion-to-body rotation, 0x3a6ff and 0x3a752): the vector part the
      * first's real times the second's vector, plus the second's cross the
@@ -9893,6 +9901,17 @@ struct alignas(16) hkAabb16 {
         return (u16(~min[0]) | max[0] | u16(~min[1]) | max[1] | u16(~min[2]) | max[2]) == 0;
     }
 
+    /* The same box: the six differences, the maxima's first and each taken as
+     * a box inside the other would have it, joined as one 16-bit or (the
+     * world's 0x5ce20 to 0x5ce67); the keys are not compared. derived
+     * name. */
+    bool operator==(const hkAabb16 &other) const
+    {
+        return (u16(max[0] - other.max[0]) | u16(max[1] - other.max[1]) |
+                u16(max[2] - other.max[2]) | u16(other.min[0] - min[0]) |
+                u16(other.min[1] - min[1]) | u16(other.min[2] - min[2])) == 0;
+    }
+
     /* Grown by another box, the maxima first. derived name. */
     void includeAabb(const hkAabb16 &other)
     {
@@ -10023,6 +10042,20 @@ struct hknpBody {
         RAISE_TRIGGER_EVENTS = 1 << 4
     };
 
+    /* How a body moves (derived names), the values the world's 0x5c470 takes
+     * and a body's construction info holds (0x15b290 tests 1). */
+    enum MotionType { MOTION_STATIC = 0, MOTION_KEYFRAMED = 1, MOTION_DYNAMIC = 2 };
+
+    /* The motion type its flags give (inline in 0x5c470, 0x5c4ba to
+     * 0x5c4d4). derived name. */
+    int getMotionType() const
+    {
+        if (flags & IS_STATIC) {
+            return MOTION_STATIC;
+        }
+        return (flags & IS_KEYFRAMED) ? MOTION_KEYFRAMED : MOTION_DYNAMIC;
+    }
+
     void FUN_0003a670(const Vec4 &centerOfMassLocal); /* derived name */
 
     /* A free body's link to the next free one, its first word (the body
@@ -10061,6 +10094,34 @@ struct hknpBody {
      * four and 0x400 replaced by 0x400) and its user data. derived name. */
     void FUN_0003aa60(u32 bodyId, const struct hknpBodyCinfo &cinfo);
 
+    /* The body's shape exchanged (in line in the body's setup, 0x3aa60, and in
+     * the world's 0x5f5a0, 0x5f662 to 0x5f73d): the new one referenced, its
+     * slot 6 over 16 kept as a byte and the flag 0x10000000 set for a shape
+     * above 0x800 or one not supported on the SPU; then the old one
+     * released. The inliner's cost is 285 at both sites, over the 225 a
+     * function without the keyword is allowed (docs/DECISIONS-3.md, D174).
+     * derived name. */
+    inline void setShape(const hknpShape *newShape)
+    {
+        const hknpShape *oldShape = shape;
+        shape = newShape;
+        if (newShape) {
+            if (D_16dc5f8) {
+                newShape->addReference();
+            }
+            const int value = newShape->unknownVirtual6();
+            shapeSlot6Div16 = u8(value >> 4);
+            if (value > 0x800 || (newShape->flags & hknpShape::SHAPE_NOT_SUPPORTED_ON_SPU)) {
+                flags |= 0x10000000;
+            }
+        } else {
+            shapeSlot6Div16 = 0;
+        }
+        if (oldShape && D_16dc5f8) {
+            oldShape->removeReference();
+        }
+    }
+
     /* A transform taken, each column's w lane (the centre of mass) and the
      * translation's (the look-ahead distance) kept (inline in 0x3aa60 and
      * the world's 0x5d130 and 0x5d330). The columns kept are read through
@@ -10082,9 +10143,9 @@ struct hknpBody {
     /* The collision look-ahead distance, kept in the translation's w and
      * read and written as a float there (the world's 0x5fdd0). derived
      * name. */
-    float *lookAheadDistance()
+    float &lookAheadDistance()
     {
-        return reinterpret_cast<float *>(&transform.translation) + 3;
+        return lane(transform.translation, 3);
     }
 
     hkTransform transform;
@@ -10424,6 +10485,145 @@ BitFieldMap00199770::Block *FUN_00199600(int elementSize, int numElements,
  * solver. */
 struct hknpMotionManager;
 
+/* hkFreeListArray, the free-list array of the scoped type names
+ * (hkFreeListArray<hknpMaterial, hknpMaterialId, 8,
+ * hknpMaterialFreeListArrayOperations>, 0x14bf3cf onward): elements (an
+ * hkArray) at +0 and firstFree (int) at +0x10, records 0x1696a10 and
+ * 0x1696a38. */
+template <typename T, typename Id, int N, typename Ops> struct hkFreeListArray {
+    /* Empty, with no free element (hknpMotionPropertiesLibrary's
+     * constructor, 0x36d90). */
+    hkFreeListArray() : firstFree(-1) {}
+
+    /* A loaded image's array is left as loaded. */
+    hkFreeListArray(hkFinishLoadedObjectFlag flag) : elements(flag) {}
+
+    /* The element of an id, the id taken by value (the compound shape's
+     * key walk, 0x41957: the index widened at each use, no counter of its
+     * own). */
+    const T &operator[](Id id) const
+    {
+        return elements[id.value];
+    }
+
+    T &operator[](Id id)
+    {
+        return elements[id.value];
+    }
+
+    /* The index of the next element in use behind one, -1 past the last (a
+     * compound's instances walked, 0x575a0 from -1 and 0x579b0). derived
+     * name. */
+    int getNextUsed(int index) const
+    {
+        while (++index < elements.getSize()) {
+            Id id;
+            id.value = index;
+            if (!Ops::isEmpty((*this)[id])) {
+                return index;
+            }
+        }
+        return -1;
+    }
+
+    /* The elements in use destroyed, the free ones left alone; the array
+     * then gives its storage back with none left to destroy (the material
+     * library's 0x612f0 and hknpCompoundShape's 0x41720: one walk, then
+     * the size cleared and the storage freed). Declared inline:
+     * hknpCompoundShape's destructor holds it, past the threshold a
+     * function without the keyword gets (0x41650). */
+    inline ~hkFreeListArray()
+    {
+        for (int i = 0; i < elements.getSize(); i++) {
+            if (!Ops::isEmpty(elements[i])) {
+                elements[i].~T();
+            }
+        }
+        elements.setSizeUnchecked(0);
+    }
+
+    /* Room for at least growBy more elements, defined out of the class in
+     * tlg_hk_freelist.h (Havok's .cxx for a container's template members):
+     * a unit that grows its own array includes it and inlines the growth
+     * (the material library's constructor 0x77450, the motion properties
+     * library's add 0x37030); the compound shapes' unit does not, and its
+     * constructor calls the growth at both sites (0x4134d, 0x413f0) where
+     * the inliner would take it (priced 360 against 393): the instances'
+     * growth is instantiated in a unit of its own, 0x410a0, after the
+     * previous unit's initializer 0x41070 and before the compound shape's
+     * first function. */
+    void grow(int growBy);
+
+    /* A free element taken, the array grown by N first when none is free,
+     * and the element copied into it (the motion properties library's add,
+     * 0x3708c to 0x371ee): its id. The element is reached through the
+     * array's own subscript, so its 16-bit index is widened once (0x413fd's
+     * `movsx rdi, r8w`; through hkArray's directly the index is widened to
+     * int and then to 64 bits, two instructions). */
+    Id allocate(const T &element)
+    {
+        if (firstFree < 0) {
+            grow(N);
+        }
+        Id id;
+        id.value = firstFree;
+        firstFree = Ops::getNext((*this)[id]);
+        new (&(*this)[id]) T(element);
+        return id;
+    }
+
+    /* An element given back: destroyed, made the free list's head (its
+     * operations mark it empty over the old head), the id the head (the
+     * material library's removal, 0x77cf6). */
+    void release(Id id)
+    {
+        const int index = id.value;
+        T &element = elements[index];
+        element.~T();
+        Ops::setEmpty(element, firstFree);
+        firstFree = index;
+    }
+
+    hkArray<T> elements;
+    int firstFree;
+};
+
+/* The id of a body's mass distribution in the body manager's array: 32 bits
+ * (0x5f100 widens it with zeros for the map, 0x5f0dc with the sign for the
+ * array's subscript). derived name. */
+struct hknpMassDistributionId {
+    u32 value; /* derived name */
+};
+
+/* The free-list operations of the body manager's mass distributions. A free
+ * one has the table's -1 in its first w and the next free index in the first
+ * word of its inertia (0x5f036 and 0x5f044; read back at 0x5f0e7). derived
+ * names. */
+struct hknpMassDistributionFreeListArrayOperations {
+    static void setEmpty(hknpMassDistribution &element, u32 next)
+    {
+        element.centerOfMassAndVolume.quad =
+            _mm_blend_ps(element.centerOfMassAndVolume.quad, D_14b2060[1], 8);
+        *reinterpret_cast<u32 *>(&element.inertiaTensor) = next;
+    }
+
+    /* Inferred: only the array's destructor asks, over elements that have
+     * nothing to destroy, so no byte shows it. */
+    static hkBool32 isEmpty(const hknpMassDistribution &element)
+    {
+        return lane(element.centerOfMassAndVolume.quad, 3) < 0.0f;
+    }
+
+    static int getNext(const hknpMassDistribution &element)
+    {
+        return *reinterpret_cast<const int *>(&element.inertiaTensor);
+    }
+};
+
+typedef hkFreeListArray<hknpMassDistribution, hknpMassDistributionId, 8,
+                        hknpMassDistributionFreeListArrayOperations>
+    hknpMassDistributionFreeListArray; /* derived name */
+
 struct hknpBodyManager /* derived name */
 {
     /* A body change scheduled for the next step (derived name): the body's
@@ -10509,15 +10709,6 @@ struct hknpBodyManager /* derived name */
      * value is negative, which returns the default -1. */
     float FUN_00160e40(u32 bodyId, float value);
 
-    /* A record of the map at +0x48 (derived names), 0x30 bytes: a vector
-     * whose w is -1 on a free one, the next free record at +0x20. */
-    struct Record48 {
-        Vec4 vector0;
-        u8 unknown10[0x10];
-        int nextFree;
-        u8 unknown24[0xc];
-    };
-
     /* A body given back (0x160660; the world's body removal at 0x4eb73 and
      * the destructor 0x1602c5): its flags cleared, its shape's reference
      * released when the global flag allows, its id and motion invalid, its
@@ -10530,6 +10721,12 @@ struct hknpBodyManager /* derived name */
      * when it has none, its flags given the kind and its place in that
      * kind's list, the body appended to the list. derived name. */
     void FUN_00161790(const hknpBodyId *bodyIds, int numBodyIds, u16 kind);
+
+    /* A body scheduled for a change of a kind that has no list (inline in the
+     * world's 0x5bf80 and 0x5c900, 0x5cc6c to 0x5cd20): its record made when
+     * it has none, the id kept over the record's constructor (0x5cc7a,
+     * 0x5cd02), then the record's flags given the kind. derived name. */
+    void scheduleBodyChange(int bodyId, u16 kind);
 
     /* A new body set up from its construction info (0x160930; the world's
      * body creation passes 2 for a body with a motion, 0 for a static one).
@@ -10570,7 +10767,7 @@ struct hknpBodyManager /* derived name */
     {
         int index;
         if (recordIndices48.get(bodyId, &index) == HK_SUCCESS) {
-            return reinterpret_cast<const hknpMassDistribution *>(&records58[index]);
+            return &massDistributions.elements[index];
         }
         return HK_NULL;
     }
@@ -10621,12 +10818,11 @@ struct hknpBodyManager /* derived name */
     u32 firstFreeBodyId;
     hkArray<hkAabb16> previousAabbs; /* derived name: by body id */
     hkArray<BodyEntry> bodyEntries;  /* derived name: by body id */
-    /* Records by body id: the record's index by the body's id, the
-     * records, the first free one. derived names. */
+    /* The mass distributions of the bodies that have one: each one's index
+     * by its body's id, and the distributions, a free-list array grown by
+     * eight (0x5efa6). derived names. */
     PointerMapOf<u32, int> recordIndices48;
-    hkArray<Record48> records58;
-    int firstFreeRecord68;
-    u8 unknown6c[4];
+    hknpMassDistributionFreeListArray massDistributions;
     /* The bodies' names by body id (0x160cd0 sets one). derived name. */
     hkArray<hkStringPtr> bodyNames;
     /* A bit per body in each field (0x1608ef clears a new body's).
@@ -11949,109 +12145,6 @@ inline void hkSignal5<P0, P1, P2, P3, P4>::fire(P0 p0, P1 p1, P2 p2, P3 p3, P4 p
 struct hknpMaterial; /* the free-list array's element; fields not typed yet */
 struct hknpMaterialFreeListArrayOperations;
 
-/* hkFreeListArray, the free-list array of the scoped type names
- * (hkFreeListArray<hknpMaterial, hknpMaterialId, 8,
- * hknpMaterialFreeListArrayOperations>, 0x14bf3cf onward): elements (an
- * hkArray) at +0 and firstFree (int) at +0x10, records 0x1696a10 and
- * 0x1696a38. */
-template <typename T, typename Id, int N, typename Ops> struct hkFreeListArray {
-    /* Empty, with no free element (hknpMotionPropertiesLibrary's
-     * constructor, 0x36d90). */
-    hkFreeListArray() : firstFree(-1) {}
-
-    /* A loaded image's array is left as loaded. */
-    hkFreeListArray(hkFinishLoadedObjectFlag flag) : elements(flag) {}
-
-    /* The element of an id, the id taken by value (the compound shape's
-     * key walk, 0x41957: the index widened at each use, no counter of its
-     * own). */
-    const T &operator[](Id id) const
-    {
-        return elements[id.value];
-    }
-
-    T &operator[](Id id)
-    {
-        return elements[id.value];
-    }
-
-    /* The index of the next element in use behind one, -1 past the last (a
-     * compound's instances walked, 0x575a0 from -1 and 0x579b0). derived
-     * name. */
-    int getNextUsed(int index) const
-    {
-        while (++index < elements.getSize()) {
-            Id id;
-            id.value = index;
-            if (!Ops::isEmpty((*this)[id])) {
-                return index;
-            }
-        }
-        return -1;
-    }
-
-    /* The elements in use destroyed, the free ones left alone; the array
-     * then gives its storage back with none left to destroy (the material
-     * library's 0x612f0 and hknpCompoundShape's 0x41720: one walk, then
-     * the size cleared and the storage freed). Declared inline:
-     * hknpCompoundShape's destructor holds it, past the threshold a
-     * function without the keyword gets (0x41650). */
-    inline ~hkFreeListArray()
-    {
-        for (int i = 0; i < elements.getSize(); i++) {
-            if (!Ops::isEmpty(elements[i])) {
-                elements[i].~T();
-            }
-        }
-        elements.setSizeUnchecked(0);
-    }
-
-    /* Room for at least growBy more elements, defined out of the class in
-     * tlg_hk_freelist.h (Havok's .cxx for a container's template members):
-     * a unit that grows its own array includes it and inlines the growth
-     * (the material library's constructor 0x77450, the motion properties
-     * library's add 0x37030); the compound shapes' unit does not, and its
-     * constructor calls the growth at both sites (0x4134d, 0x413f0) where
-     * the inliner would take it (priced 360 against 393): the instances'
-     * growth is instantiated in a unit of its own, 0x410a0, after the
-     * previous unit's initializer 0x41070 and before the compound shape's
-     * first function. */
-    void grow(int growBy);
-
-    /* A free element taken, the array grown by N first when none is free,
-     * and the element copied into it (the motion properties library's add,
-     * 0x3708c to 0x371ee): its id. The element is reached through the
-     * array's own subscript, so its 16-bit index is widened once (0x413fd's
-     * `movsx rdi, r8w`; through hkArray's directly the index is widened to
-     * int and then to 64 bits, two instructions). */
-    Id allocate(const T &element)
-    {
-        if (firstFree < 0) {
-            grow(N);
-        }
-        Id id;
-        id.value = firstFree;
-        firstFree = Ops::getNext((*this)[id]);
-        new (&(*this)[id]) T(element);
-        return id;
-    }
-
-    /* An element given back: destroyed, made the free list's head (its
-     * operations mark it empty over the old head), the id the head (the
-     * material library's removal, 0x77cf6). */
-    void release(Id id)
-    {
-        const int index = id.value;
-        T &element = elements[index];
-        element.~T();
-        Ops::setEmpty(element, firstFree);
-        firstFree = index;
-    }
-
-    hkArray<T> elements;
-    int firstFree;
-};
-
 /* hknpMaterialLibrary (vtable 0x1699540, type info registered at 0x6156d):
  * materialAddedSignal, materialModifiedSignal and materialRemovedSignal at
  * +0x10, +0x18 and +0x20 (not serialized, record flags 0x400) and entries,
@@ -12453,10 +12546,15 @@ struct hknpWorldSignals /* derived name */
     /* Fired with the world and a static body's id when the body is moved
      * (0x5d1fb). derived name. */
     hkSignal2<hknpWorld *, int> staticBodyMovedSignal;
-    Signal00093530 signal78;
+    /* Fired with a body's id when its motion is taken from it (1, 0x5be7b) or
+     * one is given to it (0, 0x5bd2b). That the flag is a bool is inferred.
+     * derived name. */
+    hkSignal3<hknpWorld *, int, bool> bodyStaticChangedSignal;
     Signal00093530 signal80;
     Signal00093530 signal88;
-    Signal00093530 signal90;
+    /* Fired with the world, a body's id and the shape it had, still held,
+     * when its shape is set (0x5f85c). derived name. */
+    hkSignal3<hknpWorld *, int, const hkRefPtr<const hknpShape> &> bodyShapeChangedSignal;
     hkSignal2<hknpWorld *, int> bodyChangedSignal; /* 0x5fcf0 (quality), 0x60100 (filter info) */
     /* Fired for each watched shape that changed, once its bodies are
      * updated (0x1562a0): the world, the shape held, its change flags and
@@ -12798,6 +12896,14 @@ struct hknpWorld {
                (bodyManager.bodies[bodyId].flags & (hknpBody::IS_STATIC | hknpBody::IS_DYNAMIC));
     }
 
+    /* A body by its id (inline in 0x5c470: the body manager's address is
+     * made at 0x5c61d, after the motion info's constructor, so the read of
+     * the body at 0x5c4b6 did not make it first). derived name. */
+    hknpBody &getBody(int bodyId)
+    {
+        return bodyManager.bodies[bodyId];
+    }
+
     /* A motion by its id (inline; the body's detach from its motion,
      * 0x4c420, reads it through the world). derived name. */
     hknpMotion &getMotion(int motionId)
@@ -12914,12 +13020,12 @@ struct hknpWorld {
      * then as 0x601e0 does. derived name. */
     void FUN_00060310(hknpBodyId bodyId, u32 flags, int rebuildMode);
     /* A body's motion type set (0x5c470; the overlap sensor's body,
-     * 0xeabed8): nothing when the body already has it (the body's flags
-     * at +0x40 of its 0x90-byte entry give 0 for a static body, else 2
-     * less bit 2), else the body moved between the static and the moving
-     * kinds. The third argument is kept on the stack, not traced. derived
-     * names. */
-    void FUN_0005c470(int bodyId, int motionType, int mode);
+     * 0xeabed8): nothing when the body already has it. A static body is
+     * given a new motion made from its mass properties; a moving one is
+     * given to the static motion, or it and the bodies attached to it are
+     * marked keyframed or not, their collision caches rebuilt unless asked
+     * not to (mode 0) and the body signal fired for each. derived names. */
+    void FUN_0005c470(int bodyId, int motionType, int rebuildMode);
     /* The same for a body's materialId (0x5fc00). derived name. */
     void FUN_0005fc00(int bodyId, hknpMaterialId materialId, int rebuildMode);
     /* A body's motion properties id recorded in the body manager's entry
@@ -12933,9 +13039,19 @@ struct hknpWorld {
     void FUN_0005b580(int bodyId, float value, int mode);
 
     /* The body's transform updated after a change (0x5c900, 0x824 bytes;
-     * 0x5d130 calls it with a null orientation and pivot 0, 0x5d330 with its own). derived
+     * 0x5d130 calls it with a null orientation and pivot 0, 0x5d330 with its
+     * own). A body with a motion: the motion's centre of mass (pivot 0) and
+     * orientation (when one is given) taken from the body, the motion's cell
+     * found again, each body attached to it refreshed and its time of impact
+     * widened by the distance and angle moved, the body's group rebuilt. One
+     * without: its motion frame taken again, its scheduled change marked, its
+     * box computed and, when that differs, handed to the broad phase, the
+     * inactive bodies in the old and the new box activated (activation 0).
+     * The id is a handle by value: it is kept in memory from the entry
+     * (0x5c92f) and its address handed to the broad phase (0x5ce90). derived
      * names. */
-    void FUN_0005c900(int bodyId, const hkQuaternion *orientation, int pivot, int activation);
+    void FUN_0005c900(hknpBodyId bodyId, const hkQuaternion *orientation, int pivot,
+                      int activation);
 
     /* A body moved to a position (0x5d130; the body manager's 0x16eda3 and
      * the game call it): nothing when every coordinate is within epsilon of
@@ -12959,6 +13075,9 @@ struct hknpWorld {
      * derived name. */
     void FUN_0005eec0(u32 bodyId, const hknpMassDistribution &massDistribution, int mode);
     void FUN_0004bcd0(int motionId); /* derived name */
+    /* A body given to a motion by its id, 0 the static one (0x5b680, 0x8f6
+     * bytes; 0x5c470 calls it with a new motion's id or 0). derived name. */
+    void FUN_0005b680(hknpBodyId bodyId, int motionId, int rebuildMode);
     /* A body's collision caches rebuilt (0x5bf80, as 0x5fab0 does): the
      * body's pairs looked up again (an added body's through 0x4e0c0 or its
      * motion record's byte, else its box's through 0x4e0f0); its previous
@@ -12966,9 +13085,12 @@ struct hknpWorld {
      * given a scheduled change with bit 2; the body's flag 0x400 set.
      * derived name. */
     void FUN_0005bf80(int bodyId);
-    /* A body's shape set (0x5f5a0; the game's one call, 0xeb2da0): the body
-     * at the id, 0x90 bytes each, whose old shape's count is held over the
-     * change (0x5f5eb). derived name. */
+    /* A body's shape set (0x5f5a0; called by 0x16eee5 and the game's
+     * 0xeb2da0): the body activated, its old shape held over the change and
+     * its watcher left, the new one taken and watched; the caches rebuilt;
+     * the bounding radius and the attached bodies' boxes refreshed for a
+     * body with a motion, the transform's update run for one without; then
+     * the shape-changed and body-changed signals fired. derived name. */
     void FUN_0005f5a0(int bodyId, const hknpShape *shape);
     /* The collision caches of pairs of bodies rebuilt (0x5c120; the pair
      * filter's enabling of a pair, 0x167953, with one pair). derived

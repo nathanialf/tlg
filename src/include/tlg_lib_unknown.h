@@ -8764,4 +8764,20 @@ struct VolumeIntegrator00029b60 /* derived name */
     Vec4 tp;
 };
 
+/* Here and not in its class: the array's growth and the placement new are
+ * this header's. derived name. */
+inline void hknpBodyManager::scheduleBodyChange(int bodyId, u16 kind)
+{
+    int &index = scheduledBodyChangeIndices[bodyId];
+    ScheduledBodyChange *change;
+    if (index == 0x7fffffff) {
+        index = scheduledBodyChanges.getSize();
+        change = new (&scheduledBodyChanges.expandOneUnconstructed()) ScheduledBodyChange();
+        change->bodyId = bodyId;
+    } else {
+        change = &scheduledBodyChanges[index];
+    }
+    change->flags |= kind;
+}
+
 #endif

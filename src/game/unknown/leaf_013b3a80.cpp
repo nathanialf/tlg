@@ -11,3 +11,10 @@
 #include "tlg_game_object013b3a80.h"
 
 Object013b3a80::~Object013b3a80() {}
+
+/* a frame's time; no copy of its own in the base (in line in FUN_00d42170 at
+ * 0xd4218f and in FUN_00d418a0 at 0xd41910). Inferred: that it is a function */
+float frameTime() /* derived name */
+{
+    return D_5938c40->edt;
+}

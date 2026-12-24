@@ -18,7 +18,7 @@ void ShapeWatcherOwner::FUN_001562a0(hknpWorld *world)
                 hknpBody &body = world->bodyManager.bodies[bodyId];
                 if (watcher->changeFlags.get(1)) {
                     if (!(body.flags & hknpBody::IS_DYNAMIC)) {
-                        world->FUN_0005c900(bodyId, HK_NULL, 1, 0);
+                        world->FUN_0005c900(hknpBodyId(bodyId), HK_NULL, 1, 0);
                     } else {
                         hknpMotion &motion = world->motionManager.motions[body.motionId];
                         body.FUN_0003a820(motion.centerOfMass);

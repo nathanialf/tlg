@@ -141,6 +141,20 @@ struct hkVector4 {
         quad = v.quad;
     }
 
+    /* A lane by its index, the vector taken as its four floats: the lane's
+     * address is made from the vector's own (0x1619ef loads a mass
+     * distribution's volume from the element's address, where the vectors
+     * behind it are indexed from the array, 0x161a16 and 0x161a3a). */
+    float operator()(int i) const
+    {
+        return reinterpret_cast<const float (&)[4]>(quad)[i];
+    }
+
+    float &operator()(int i)
+    {
+        return reinterpret_cast<float (&)[4]>(quad)[i];
+    }
+
     Vec4 quad; /* derived name */
 };
 

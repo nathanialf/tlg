@@ -19,24 +19,7 @@ void hknpBody::FUN_0003aa60(u32 bodyId, const hknpBodyCinfo &cinfo)
     setTransformKeepingW(t);
     lane(transform.translation, 3) = cinfo.collisionLookAheadDistance;
 
-    const hknpShape *oldShape = shape;
-    const hknpShape *newShape = cinfo.shape;
-    shape = newShape;
-    if (newShape) {
-        if (D_16dc5f8) {
-            newShape->addReference();
-        }
-        const int value = newShape->unknownVirtual6();
-        shapeSlot6Div16 = u8(value >> 4);
-        if (value > 0x800 || (newShape->flags & hknpShape::SHAPE_NOT_SUPPORTED_ON_SPU)) {
-            flags |= 0x10000000;
-        }
-    } else {
-        shapeSlot6Div16 = 0;
-    }
-    if (oldShape && D_16dc5f8) {
-        oldShape->removeReference();
-    }
+    setShape(cinfo.shape);
 
     materialId.value = cinfo.materialId;
     qualityId = cinfo.qualityId;

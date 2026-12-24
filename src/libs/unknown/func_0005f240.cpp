@@ -10,12 +10,9 @@ void hknpWorld::FUN_0005f240(u32 bodyId, int mode)
     PointerMap &recordIndices = bodyManager.recordIndices48;
     const PointerMap::Iterator it = recordIndices.FUN_00013ad0(hkUlong(bodyId));
     if (recordIndices.isValid(it)) {
-        const int index = int(recordIndices.getValue(it));
-        const int nextFree = bodyManager.firstFreeRecord68;
-        hknpBodyManager::Record48 &record = bodyManager.records58[index];
-        record.vector0 = _mm_blend_ps(record.vector0, D_14b2060[1], 8);
-        record.nextFree = nextFree;
-        bodyManager.firstFreeRecord68 = index;
+        hknpMassDistributionId id;
+        id.value = u32(recordIndices.getValue(it));
+        bodyManager.massDistributions.release(id);
         recordIndices.FUN_00013c10(it);
     }
 

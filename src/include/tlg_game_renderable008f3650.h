@@ -8,6 +8,7 @@
 
 #include "tlg_game_array.h"
 #include "tlg_game_node.h"
+#include "tlg_game_object00b89eb0.h"
 #include "tlg_game_object0136f730.h"
 
 extern Type00503fb0 *D_5948180; /* derived name: the renderable's class */
@@ -73,6 +74,13 @@ class Renderable008f3650 : public Object01343880 /* derived name */
         renderableFlags = (renderableFlags & ~flag) | (enabled ? flag : 0);
     }
 
+    /* the geometry at +0x88 when it is set, else the one at +0x80: the member's
+     * address is chosen (0xcfd00a to 0xcfd02e) */
+    const AtomicRef0045c470<Object00b8a230> &geometry() const /* derived name */
+    {
+        return geometry88.get() ? geometry88 : geometry80;
+    }
+
     int unknown34; /* +0x34: at most 1 for the shapes FUN_00e7c590 makes */
     /* +0x38: "renderableFlags": FUN_00906400 passes over a renderable with
      * bit 0 or 8 set (`test cx, 0x101`, the compiler's narrowing); bit 17 is
@@ -81,9 +89,13 @@ class Renderable008f3650 : public Object01343880 /* derived name */
     unsigned renderableFlags;
     u8 unknown3c[0x4];
     int unknown40; /* +0x40: "decalId"; set to 1 where it is 0 by FUN_00cf56b0 */
-    u8 unknown44[0x24];
+    u8 unknown44[0x1c];
+    int shapeIndex; /* +0x60: registered */
+    u8 unknown64[0x4];
     Array05943280<AtomicRef0045c470<Part008113a0>> parts; /* +0x68 */
-    u8 unknown80[0x18];
+    AtomicRef0045c470<Object00b8a230> geometry80;         /* +0x80: registered "GeometryBuffer" */
+    AtomicRef0045c470<Object00b8a230> geometry88;         /* +0x88: registered "GeometryBuffer" */
+    u8 unknown90[0x8];
     AtomicRef0045c470<WaterTarget008f3650> waterTarget; /* +0x98 */
     AtomicRef0045c470<Listener00e64950> listener;       /* +0xa0: set by FUN_00e64950 */
 };

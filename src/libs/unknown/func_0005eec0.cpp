@@ -1,4 +1,5 @@
 /* src/libs/unknown/: library-region functions (below 0x1a3e00; docs/TARGETS.md) matched before their library is known. */
+#include "tlg_hk_freelist.h"
 #include "tlg_lib_unknown.h"
 
 /* The command of a body's mass distribution set (derived names): primary
@@ -16,11 +17,12 @@ struct SetBodyMassDistributionCommand : public hkCommand /* derived name */
     hknpMassDistribution massDistribution;
 };
 
-// NONMATCHING: 883 bytes and 217 instructions as the base, 134 the same text; the new record's
-// copy (0x5f0f7 to 0x5f121) is the base's. Left: the growth's linking loop (0x5f004 to 0x5f0ca),
-// where the base has only the array's data pointer ahead of the inner guard and blends each record
-// in the loop and the last one behind it, and this blends the first record ahead of the guard; the
-// frame (the mode at rbp - 0x84 in the base, rbp - 0x78 here); the registers from 0x5eeda.
+// NONMATCHING: 883 bytes as the base, 218 instructions against 217, 161 the same text; the growth's
+// loop (0x5f004 to 0x5f0ca) is the base's but for registers and the exit value, which the base makes
+// behind the loop (0x5f053 to 0x5f05c) and this ahead of it. Left: the registers, from the map's
+// address (a frame slot at 0x5ef21 in the base, r13 here) and the array's (r13 at 0x5ef5d in the
+// base, rsi here, spilled over the growth's call), so the frame's slots (the mode at rbp - 0x84 in
+// the base, rbp - 0x7c here).
 void hknpWorld::FUN_0005eec0(u32 bodyId, const hknpMassDistribution &massDistribution, int mode)
 {
     SetBodyMassDistributionCommand command(bodyId, massDistribution);
@@ -28,37 +30,17 @@ void hknpWorld::FUN_0005eec0(u32 bodyId, const hknpMassDistribution &massDistrib
 
     PointerMap &recordIndices = bodyManager.recordIndices48;
     const PointerMap::Iterator it = recordIndices.FUN_00013ad0(hkUlong(bodyId));
+    /* The array is taken ahead of the test, for both ways (0x5ef5d; read
+     * through at 0x5f082 and 0x5f004). */
+    hknpMassDistributionFreeListArray &massDistributions = bodyManager.massDistributions;
     if (recordIndices.isValid(it)) {
-        const int index = int(recordIndices.getValue(it));
-        *reinterpret_cast<hknpMassDistribution *>(&bodyManager.records58[index]) = massDistribution;
+        hknpMassDistributionId id;
+        id.value = u32(recordIndices.getValue(it));
+        massDistributions[id] = massDistribution;
     } else {
-        hkArray<hknpBodyManager::Record48> &records = bodyManager.records58;
-        if (bodyManager.firstFreeRecord68 < 0) {
-            const int oldCapacity = records.getSize();
-            const int newCapacity =
-                hkMath::max2(oldCapacity + 8, oldCapacity ? 2 * oldCapacity : 1);
-            const int numNew = newCapacity - oldCapacity;
-            records.reserveExactly(newCapacity);
-            records.expandByUnchecked(numNew);
-            const int last = newCapacity - 1;
-            if (oldCapacity <= last) {
-                int i = oldCapacity;
-                for (; i < last; i++) {
-                    hknpBodyManager::Record48 &record = records[i];
-                    record.vector0 = _mm_blend_ps(record.vector0, D_14b2060[1], 8);
-                    record.nextFree = i + 1;
-                }
-                hknpBodyManager::Record48 &record = records[i];
-                record.vector0 = _mm_blend_ps(record.vector0, D_14b2060[1], 8);
-                record.nextFree = bodyManager.firstFreeRecord68;
-            }
-            bodyManager.firstFreeRecord68 = oldCapacity;
-        }
-        const int index = bodyManager.firstFreeRecord68;
-        bodyManager.firstFreeRecord68 = records[index].nextFree;
-        new (&records[index]) hknpMassDistribution(massDistribution);
+        const hknpMassDistributionId id = massDistributions.allocate(massDistribution);
         recordIndices.FUN_000138a0(hkContainerHeapAllocator::get(), hkUlong(bodyId),
-                                   hkUlong(u32(index)));
+                                   hkUlong(id.value));
     }
 
     if (!(body.flags & 1) && mode != 2) {

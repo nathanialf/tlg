@@ -292,10 +292,6 @@ class Object013f9340 /* derived name */
 /* derived name: a new entry made and added at the end of the list
  * (FUN_010532f0 at 0x1058a55, when the list is empty or its last entry's
  * int at +0x344 is clear), the entry returned */
-// NONMATCHING: 321 bytes for 337, the list at +0x8 the base's: the base loads this file's VECTOR_W again
-// before each frame's second vector (three `vmovaps xmm1, [rip+..]`), where the operator new's result
-// (noalias in the unit's IR) lets GVN keep one load; what hides the object from alias analysis in the
-// base is not found.
 Object013f9340 *Object016d5528::FUN_013f7910()
 {
     Object013f9340 *entry = new Object013f9340;

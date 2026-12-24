@@ -13,12 +13,9 @@ void hknpBodyManager::FUN_00160660(u32 bodyId) /* derived name */
 
     const PointerMap::Iterator it = recordIndices48.FUN_00013ad0(hkUlong(bodyId));
     if (recordIndices48.isValid(it)) {
-        const int index = int(recordIndices48.getValue(it));
-        const int nextFree = firstFreeRecord68;
-        Record48 &record = records58[index];
-        record.vector0 = _mm_blend_ps(record.vector0, D_14b2060[1], 8);
-        record.nextFree = nextFree;
-        firstFreeRecord68 = index;
+        hknpMassDistributionId id;
+        id.value = u32(recordIndices48.getValue(it));
+        massDistributions.release(id);
         recordIndices48.FUN_00013c10(it);
     }
 

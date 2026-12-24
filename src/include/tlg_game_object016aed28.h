@@ -129,6 +129,10 @@ class Object016aed28 : public LinkEnds016aed28 /* derived name */
      * contacts cleared */
     virtual void slot47(int keep); /* derived name */
 
+    /* slot 13's walk over the table (in line there, 0x84082e to 0x840a34):
+     * the value of the first entry above zero that names the node */
+    void judgeEntries(Object016b85e0 *node, float *value); /* derived name */
+
     /* derived name: a point less the falloff's offset at +0x530, its fourth
      * word kept (slot 43: the point taken by value, its four words read
      * first in each of slot 43's cases, then the scales) */
@@ -194,5 +198,8 @@ class Object016aed28 : public LinkEnds016aed28 /* derived name */
 };
 
 void FUN_00845600(void *list, Object016aed28 *object); /* derived name */
+
+/* derived name: the GameObjectExt a name stands for, null when there is none */
+GameObjectExt *findGameObjectExt(const Name &name);
 
 #endif

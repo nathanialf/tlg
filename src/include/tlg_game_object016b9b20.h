@@ -26,7 +26,10 @@ struct Triangle00eb28a0 { /* derived name */
     u16 a;
     u16 b;
     u16 c;
-    u8 unknown6[0xe];
+    u16 unknown6;    /* 0xffff from FUN_00cfcfe0 */
+    int unknown8;    /* 0 */
+    int unknownc;    /* 2 */
+    unsigned filter; /* +0x10: derived name, 0xc7001b or 0x5b */
 };
 
 /* derived names: a 64-byte entry of the third table of a resource's view:
@@ -35,13 +38,16 @@ struct Triangle00eb28a0 { /* derived name */
  * counts (+0x28, +0x30), as FUN_00e9a5f0 hands them on; the rest is not
  * traced */
 struct Entry00cfe210 { /* derived name */
-    u8 unknown0[0x20];
+    float boxMin[4];   /* +0x0: the last 0 (0xcfdca1) */
+    float boxMax[4];   /* +0x10 */
     int id;            /* +0x20 */
     u32 firstVertex;   /* +0x24 */
     int vertexCount;   /* +0x28 */
     u32 firstTriangle; /* +0x2c */
     int triangleCount; /* +0x30 */
-    u8 unknown34[0xc];
+    int unknown34;     /* 2 from FUN_00cfcfe0 */
+    unsigned filter;   /* +0x38: derived name, as a triangle's */
+    u8 unknown3c[0x4];
 };
 
 /* derived name: the three pointers and their counts, built from a header:

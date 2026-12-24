@@ -5,6 +5,7 @@
 #define TLG_GAME_PHYSICSSHAPEMESH_H
 
 #include "tlg_game_node.h"
+#include "tlg_game_object016b9b20.h"
 #include "tlg_game_physicsshape.h"
 #include "tlg_game_renderable008f3650.h"
 
@@ -14,7 +15,8 @@
 class PhysicsShapeMesh : public PhysicsShape
 {
   public:
-    u8 unknownc8[0x8];
+    /* +0xc8: derived name; the mesh FUN_00cfcfe0 makes of the renderable's */
+    AtomicRef0045c470<Object016b9b20> meshBuffer;
     AtomicRef0045c470<Renderable008f3650> RenderExt; /* +0xd0 */
     u8 ConvexMeshParams[0x8];                        /* +0xd8 */
 };
