@@ -426,3 +426,18 @@ The track's two bytes stay two u8 members; no array is needed. So the one site n
 **What is not excluded.** An inline function whose parameter carries the debug value: no byte tells it from a local.
 
 **Trigger to revisit.** A rowed library function with a 32-bit or 64-bit site of this shape and no named value in its source; or a named value in a row where the base folds the load.
+
+## D172. The capture analysis's use limit stays at 20: raising it to 24 makes one parked function equal and breaks ten rows (2026-12-24)
+
+**Question.** FUN_00334c40 stops being equal when tree c's held text of FUN_0029e940 and its lists is laid (rounds 2414C to 2430C): a local in FUN_0134c2c0 has 21 uses in our bitcode where the base's code shows 19, and LLVM 3.7.1 treats a pointer as captured past 20 uses (`lib/Analysis/CaptureTracking.cpp:262`, `static int const Threshold = 20;`). The same limit decides the five three-field registrations of FUN_001bd010 (round 2394E: the base's pattern needs 21 uses). Was the developers' compiler built with a higher limit?
+
+**Measurement.** A measuring compiler was built on the build host in a folder of its own (the gate's compiler untouched): the game line's sources and patches with the one constant raised to 24. The whole gate was run against it over main at f4c4e2632 with the held patches 112 to 117 laid (one call renamed to main's `resize()`).
+
+**Result.**
+- FUN_00334c40: equal.
+- Ten established rows differ, none of them near the held text: FUN_00490100, FUN_0050cb90, FUN_007da900, FUN_00824120, FUN_00b7d280, FUN_00bdc120, FUN_00bf9780, FUN_00cab230, FUN_00ccdee0, FUN_00cd1910. Each loses its function-static name table's guard form. 16,052 rows stay equal.
+- Five further rows report a missing symbol; those follow from the held patches' renames with no config laid, and say nothing about the compiler.
+
+**Decision.** The limit is not changed. The condition set before the run was that every row stay equal; ten do not. The limit of 20 is a fact of the developers' compiler as far as the rows show, and the two open functions are answered in their source: a text whose use count falls on the base's side of 20.
+
+**Trigger to revisit.** None for the constant. A source form for FUN_0134c2c0's callers that gives 19 uses; for FUN_001bd010, the registration helpers' place of definition with the array's destructor in line.

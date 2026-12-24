@@ -3,13 +3,16 @@
 #ifndef TLG_GAME_OBJECT016A9838_H
 #define TLG_GAME_OBJECT016A9838_H
 
+#include "tlg_math.h"
 #include "tlg_game_array.h"
+#include "tlg_game_array01343a80.h"
 #include "tlg_game_name.h"
 #include "tlg_game_nametable.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object016b85e0.h"
 #include "tlg_game_object016b9108.h"
 #include "tlg_game_record00415bb0.h"
+#include "tlg_game_record00422a30.h"
 
 /* derived names: the 48-byte entries of the array at +0x6c8 below, each
  * destroyed through its vtable's slot 0, with the records at +0x10 */
@@ -20,7 +23,8 @@ class Entry00415bb0 /* derived name */
 
     u8 unknown8[0x8];
     Record00415bb0 *records; /* +0x10 */
-    u8 unknown18[0x18];
+    unsigned count18;        /* +0x18: how many records (0x41d642, 0x41daa0) */
+    u8 unknown1c[0x14];
 };
 
 /* derived names: the 0x1c-byte records of the array at +0x7c8 below, a
@@ -63,6 +67,18 @@ class Object016a9838 : public Object016b9108 /* derived name */
     /* 0x415d50 (called by FUN_003fcc60, FUN_00412a80 and FUN_0041c7c0) */
     void clear(); /* derived name */
 
+    /* the state at +0x638 worked on; the point's lanes are read (0x41e6cd to 0x41e6de).
+     * Its callers in FUN_00416db0 hand over the address of +0x60 or of +0x640 */
+    void FUN_0041c7c0(const Float4A &point);
+
+    /* the names between two points put in the array: whether it is done. Its two callers, both in
+     * FUN_0041c7c0, hand over the addresses of two points and of the array at +0x690 or +0x6a8
+     * (0x41d379, 0x41ef08) and test the result as an int. What it does with them is not read */
+    int FUN_00420420(const Float4A &from, const Float4A &to, Array05943280<Name> &names);
+
+    /* a direction, returned through a hidden pointer (0x41eb64 to 0x41eb99) */
+    Float4A FUN_00416810();
+
     /* the counters cleared, the value at +0x6e0 copied to +0x6e4, then
      * clear() (inlined in Object016a96d0's slot 9, FUN_003fcc60, in this
      * order: `mov dword [rdi+0x28c], 0` to `call 0x415d50`) */
@@ -80,17 +96,24 @@ class Object016a9838 : public Object016b9108 /* derived name */
     }
 
   private:
-    u8 unknown24[0xc];
+    u8 unknown24[0x4];
+    Object016b85e0 *
+        node28; /* +0x28: the node whose row at +0x70 FUN_0041c7c0 measures headings from (0x41ea31) */
     Ref00503fb0<Object016b9108> reference30; /* +0x30 */
     u8 unknown38[0x10];
     Array05943280<Name> names48; /* +0x48 */
-    u8 unknown60[0xf8];
+    Float4A position60;          /* +0x60: a point (0x41eb7b to 0x41eba9) */
+    u8 unknown70[0x80];
+    float unknownf0; /* +0xf0: the longest distance to an area (0x41e730) */
+    u8 unknownf4[0x64];
     Name name158; /* +0x158 */
     u8 unknown15c[0xac];
     Ref00503fb0<Object016b9108> reference208; /* +0x208 */
     u8 unknown210[0x7c];
     int unknown28c; /* +0x28c */
-    u8 unknown290[0x10];
+    u8 unknown290[0x4];
+    unsigned flags294; /* +0x294: bit 0x40 is tested (0x41d41d, 0x41d9cb); the width is not read */
+    u8 unknown298[0x8];
     Ref00503fb0<Object016b85e0> node2a0; /* +0x2a0 */
     Ref00503fb0<Object016b85e0> node2a8; /* +0x2a8 */
     u8 unknown2b0[0x8];
@@ -112,17 +135,27 @@ class Object016a9838 : public Object016b9108 /* derived name */
     NameTable<Entry016a9838_410, 64> table410; /* +0x410 */
     Ref00503fb0<Object016b9108> reference630;  /* +0x630 */
     int unknown638;                            /* +0x638 */
-    u8 unknown63c[0x34];
-    Name name670;                         /* +0x670 */
-    Array05943280<Name> names678;         /* +0x678 */
-    Array05943280<Name> names690;         /* +0x690 */
-    Array05943280<Name> names6a8;         /* +0x6a8 */
-    int unknown6c0;                       /* +0x6c0 */
-    int unknown6c4;                       /* +0x6c4 */
+    u8 unknown63c[0x4];
+    Float4A position640; /* +0x640: a point (0x41d379) */
+    Float4A position650; /* +0x650: a point (0x41d380) */
+    u8 unknown660[0x10];
+    Name name670;                 /* +0x670 */
+    Array05943280<Name> names678; /* +0x678 */
+    Array05943280<Name> names690; /* +0x690 */
+    Array05943280<Name> names6a8; /* +0x6a8 */
+    unsigned unknown6c0;          /* +0x6c0: the next name of +0x678 to look at (0x41ca48) */
+    int unknown6c4;               /* +0x6c4 */
     Array05943280<Entry00415bb0> entries; /* +0x6c8 */
-    int unknown6e0;                       /* +0x6e0 */
-    int unknown6e4;                       /* +0x6e4: +0x6e0's value, set by restart() */
-    u8 unknown6e8[0x40];
+    float unknown6e0;                     /* +0x6e0 */
+    float unknown6e4;                     /* +0x6e4: +0x6e0's value, set by restart() */
+    u8 unknown6e8[0x4];
+    float unknown6ec; /* +0x6ec: an angle, read for +0x6e4's in the state 2 of +0x734 (0x41e4e7) */
+    float unknown6f0; /* +0x6f0: an angle (0x41e537) */
+    float unknown6f4; /* +0x6f4: a distance (0x41eb0d) */
+    float unknown6f8; /* +0x6f8: how near a search has to end (0x41cea1, 0x41d206) */
+    u8 unknown6fc[0x24];
+    unsigned unknown720; /* +0x720: the parts the names of +0x678 are taken in (0x41ca51) */
+    u8 unknown724[0x4];
     int unknown728; /* +0x728 */
     int unknown72c; /* +0x72c */
     u8 unknown730[0x4];
@@ -136,13 +169,15 @@ class Object016a9838 : public Object016b9108 /* derived name */
     u8 unknown768[0x8];
     Ref00503fb0<Object016b9108> reference770; /* +0x770 */
     u8 unknown778[0x18];
-    Array05943280<Name> names790;               /* +0x790 */
-    Array05943280<Array05943280<u32>> lists7a8; /* +0x7a8 */
-    void *unknown7c0;                           /* +0x7c0 */
-    Array05943280<Named00415d50> records7c8;    /* +0x7c8 */
+    Array05943280<Name> names790; /* +0x790 */
+    /* +0x7a8: the points of each search (FUN_003e4090 appends them) */
+    Array05943280<Array01343a80<Vec4>> lists7a8;
+    float unknown7c0;                        /* +0x7c0: the smaller of the two angles (0x41e540) */
+    float unknown7c4;                        /* +0x7c4: the angle itself (0x41e549) */
+    Array05943280<Named00415d50> records7c8; /* +0x7c8 */
     /* +0x7e0: plain values: the destructor frees the block alone, clear()
-     * clears its count at +0x7e8 */
-    Array05943280<u32> values7e0;
+     * clears its count at +0x7e8; FUN_00422a30 appends to it (0x41d885) */
+    Array05943280<Record00422a30> lines7e0;
     u8 unknown7f8[0x8];
 };
 

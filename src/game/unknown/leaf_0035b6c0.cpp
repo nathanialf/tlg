@@ -15,11 +15,6 @@ struct Part0035b6c0 { /* derived name */
     u32 flags100; /* +0x100 */
 };
 
-struct Record0035b6c0 { /* derived name */
-    u8 unknown0[0x16];
-    u16 flags16; /* +0x16 */
-};
-
 struct Named0035b6c0 { /* derived name */
     u8 unknown0[0xc0];
     Name name; /* +0xc0 */
@@ -62,8 +57,7 @@ void FUN_0035b6c0(Object0035b6c0 *self) /* derived name */
         part->unknown48 = 16 - ((part->flags100 >> 1) & 1);
     Named0035b6c0 *named = D_57c9390->unknown68->unknownc8;
     if (named && named->name.index != 0) {
-        const Record0035b6c0 *record =
-            static_cast<const Record0035b6c0 *>(D_17ac870[named->name.index].record18);
+        const Object016b9108 *record = D_17ac870[named->name.index].record18;
         if (record && ((record->flags16 & 4) || threadMayUse()))
             self->slot10(0);
     }

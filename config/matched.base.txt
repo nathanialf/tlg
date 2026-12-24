@@ -16072,3 +16072,4 @@ FUN_000133e0 src/libs/unknown/func_000133e0.cpp _ZN21hkLargeBlockAllocator9block
 FUN_00157690 src/libs/unknown/func_00157690.cpp _ZNK10hknpMotion12FUN_00157690ERKDv4_fR9hkMatrix3
 _ZN14Object016c16c0C1ERK4Name src/game/unknown/func_0114ccd0.cpp
 _ZN14Object016c3580C1ERK4Name src/game/unknown/func_012eb300.cpp
+_ZN14Object016c1640C1ERK4Name src/game/unknown/func_0113d440.cpp

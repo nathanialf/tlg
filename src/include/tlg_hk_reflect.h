@@ -14547,15 +14547,18 @@ class hknpConvexPolytopeShape : public hknpConvexShape
         if (numFaces <= 255) {
             flags |= USE_SMALL_FACE_INDICES;
         }
-        /* Counted in 16 bits: the builder extends it once (0x152c55). */
-        u16 offset = u16(((sizeOfClass + 15) & ~15) + numVertices * int(sizeof(Vec4)));
-        planes.offset = u16(offset - HK_OFFSET_OF(hknpConvexPolytopeShape, planes));
+        /* The end of the vertices in 16 bits (one cut, 0x152c55); the faces'
+         * bytes are added to it in 64 (0x152c59 to 0x152c84). */
+        const u16 verticesEnd =
+            u16(((sizeOfClass + 15) & ~15) + numVertices * int(sizeof(Vec4))); /* derived name */
+        planes.offset = u16(verticesEnd - HK_OFFSET_OF(hknpConvexPolytopeShape, planes));
         planes.size = u16(numFaces);
-        offset = u16(offset + numFaces * int(sizeof(Vec4)));
-        faces.offset = u16(offset - HK_OFFSET_OF(hknpConvexPolytopeShape, faces));
+        faces.offset = u16(verticesEnd + numFaces * sizeof(Vec4) -
+                           HK_OFFSET_OF(hknpConvexPolytopeShape, faces));
         faces.size = u16(numFaces);
-        offset = u16((offset + numFaces * int(sizeof(Face)) + 15) & ~15);
-        indices.offset = u16(offset - HK_OFFSET_OF(hknpConvexPolytopeShape, indices));
+        indices.offset =
+            u16(((verticesEnd + numFaces * sizeof(Vec4) + numFaces * sizeof(Face) + 15) & ~15) -
+                HK_OFFSET_OF(hknpConvexPolytopeShape, indices));
         indices.size = u16(numIndices);
     }
 

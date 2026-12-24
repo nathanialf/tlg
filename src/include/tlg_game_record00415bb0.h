@@ -16,7 +16,10 @@ struct Record00415bb0 /* derived name */
     Float4A unknown0[9]; /* +0x0 */
     u8 unknown90[0x8];
     Ref00503fb0<Object016b9108> held98; /* +0x98 */
-    u8 unknownA0[0x10];
+    /* +0xa0: the place of the segment's name in the list of names, 8 bytes compared whole
+     * (0x41d88d, 0x41dcfb) and cut to an int as an index (0x41d6bb, 0x41daf9) */
+    u64 index;
+    u8 unknowna8[0x8];
 };
 
 #endif

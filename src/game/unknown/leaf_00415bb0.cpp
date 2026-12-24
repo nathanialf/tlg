@@ -18,9 +18,10 @@ void Object016a9838::clear()
     unknown6c0 = 0;
     unknown6c4 = 0;
     clearEntries();
-    unknown7c0 = 0;
+    unknown7c0 = 0.0f;
+    unknown7c4 = 0.0f;
     names790.removeAll();
     records7c8.removeAll();
-    values7e0.removeAll();
+    lines7e0.removeAll();
     lists7a8.removeAll();
 }

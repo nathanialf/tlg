@@ -124,6 +124,25 @@ Object016d5dc0::Object016d5dc0()
     slot10();
 }
 
+/* derived name: slot 3 of Object016d5d70, its key function: the base holds
+ * one body for it and 18 other slots (FUN_014328e0, leaf_014328e0.cpp), so
+ * this definition is not a row; it makes the unit emit the class's vtable,
+ * which the link stage merges with the identical one of Track016d5d70 */
+void Object016d5d70::FUN_014328e0(FadeModel013d4610 *model, int value)
+{
+    this->model = model;
+    unknown9c = value;
+}
+
+/* derived name: slot 3 of Object016d5dc0, its key function, as
+ * Object016d5d70's above: the vtable emitted here, merged by the link stage
+ * with the identical one of Track016d5dc0 */
+void Object016d5dc0::FUN_014328e0(FadeModel013d4610 *model, int value)
+{
+    this->model = model;
+    unknown9c = value;
+}
+
 /* derived name: FUN_013e5560's body (func_00fda5c0.cpp) with this file's
  * VECTOR_W: every frame set of the poser made `count` frames long */
 // The base's loop is split on the frame count being 0 by the unit pipeline's
@@ -1488,13 +1507,6 @@ void Object016d5cb0::FUN_01431a70(int frame, int from, int to, float start, floa
  * member order, then the flags, the Name from a string and the pointers
  * after it (Object016c1520's constructor, func_010ef520.cpp, with this
  * class's members) */
-// NONMATCHING: every member from +0x194 to the end written in the base's order; every call is the
-// base's, in its order. In a mini of 313 units (round 2430B) one place differs, 0x110d8ea to
-// 0x110d8fa: the constants from +0x7e0 are two 16-byte stores in the base, three dwords, one 16-byte
-// store and a dword here. 29 scalar stores of Sight016c1640's constructor stand ahead of them where
-// the vectoriser runs (its blocks are of 16); the base's form asks for 28. The pointer at +0x650 is
-// not the one too many: it is the member's own first field (FUN_0141f490, 0x141f4c6), and one store
-// more in this constructor would move the group at +0xe44.
 Object016c1640::Object016c1640(const Name &name)
     : Object00c1b7f0(name), unknown194(), unknown1c0(),
       tuning1e0{1.65f, -0.375f, 0.0f,  0.0f,  0.225f, 0.45f, 0.0f,  0.0f,   0.15f, 0.3f,

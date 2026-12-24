@@ -21,10 +21,81 @@ int hknpConvexPolytopeShape::FUN_001542f0(int numVertices, int numFaces, int num
     return (size + 15) & ~15;
 }
 
-// NONMATCHING: 6,036 B for 5,827 and 1,246 instructions for 1,204, of which 1,056 have the base's shape in order and 568
-// its text too (round 2206X, run 3). The text reaches the end of the function (0x15395c). The first differences:
-// the settings are kept in rbx to 0x152314 there and in the frame from the entry here; the copy of sixteen indices
-// is a loop at 0x152f70 and written out here; the third corner is read ahead of the second at 0x153310.
+/* The closest point of a triangle to a point: on its plane where the point
+ * lies inside its three edges, else the nearest of the edges' closest points.
+ * INFERRED as a function taken in line: the same code for one triangle, its
+ * three blended constants made ahead of the test, stands in line in
+ * FUN_000516d0 (0x51a7a to 0x51bf2, the constants from 0x519d2) and here in
+ * the fan (0x153310 to 0x1534d5, the constants from 0x1532a9). derived
+ * name. */
+static inline Vec4 closestPointOnTriangle(const Vec4 &point, const Vec4 &a, const Vec4 &b,
+                                          const Vec4 &c) /* derived name */
+{
+    const Vec4 ab = _mm_sub_ps(b, a);
+    const Vec4 bc = _mm_sub_ps(c, b);
+    const Vec4 ca = _mm_sub_ps(a, c);
+    const Vec4 toPointA = _mm_sub_ps(point, a);
+    const Vec4 toPointB = _mm_sub_ps(point, b);
+    const Vec4 toPointC = _mm_sub_ps(point, c);
+    const Vec4 normal = cross3(ab, bc);
+    const Vec4 sides = _mm_or_ps(_mm_or_ps(_mm_dp_ps(normal, cross3(ab, toPointA), 0x71),
+                                           _mm_dp_ps(normal, cross3(bc, toPointB), 0x72)),
+                                 _mm_dp_ps(normal, cross3(ca, toPointC), 0x74));
+    const Vec4 xyz = _mm_blend_ps(_mm_setzero_ps(), _mm_castsi128_ps(_mm_set1_epi32(-1)), 7);
+    const Vec4 zeroXyz = _mm_blend_ps(D_14b2060[2], D_14b2060[38], 8);
+    const Vec4 oneXyz = _mm_blend_ps(D_14b2060[3], D_14b2060[33], 8);
+    Vec4 offset;
+    if (_mm_testc_si128(_mm_castps_si128(_mm_and_ps(_mm_cmplt_ps(zeroXyz, sides), xyz)),
+                        _mm_castps_si128(xyz))) {
+        const Vec4 lengthSquared = _mm_dp_ps(normal, normal, 0x7F);
+        const Vec4 distance =
+            _mm_mul_ps(_mm_dp_ps(normal, toPointA, 0x7F), _mm_rcp_ps(lengthSquared));
+        offset = _mm_mul_ps(normal,
+                            _mm_andnot_ps(_mm_cmpeq_ps(lengthSquared, _mm_setzero_ps()), distance));
+    } else {
+        const Vec4 along =
+            _mm_or_ps(_mm_or_ps(_mm_dp_ps(ab, toPointA, 0x71), _mm_dp_ps(bc, toPointB, 0x72)),
+                      _mm_dp_ps(ca, toPointC, 0x74));
+        const Vec4 lengthsSquared = _mm_or_ps(
+            _mm_or_ps(_mm_dp_ps(ab, ab, 0x71), _mm_dp_ps(bc, bc, 0x72)), _mm_dp_ps(ca, ca, 0x74));
+        Vec4 fraction = _mm_andnot_ps(_mm_cmpeq_ps(lengthsSquared, _mm_setzero_ps()),
+                                      _mm_mul_ps(_mm_rcp_ps(lengthsSquared), along));
+        fraction = _mm_blendv_ps(oneXyz, fraction, _mm_cmplt_ps(fraction, oneXyz));
+        fraction = _mm_max_ps(zeroXyz, fraction);
+        const Vec4 offsetA =
+            _mm_sub_ps(toPointA, _mm_mul_ps(ab, _mm_shuffle_ps(fraction, fraction, 0x00)));
+        const Vec4 offsetB =
+            _mm_sub_ps(toPointB, _mm_mul_ps(bc, _mm_shuffle_ps(fraction, fraction, 0x55)));
+        const Vec4 offsetC =
+            _mm_sub_ps(toPointC, _mm_mul_ps(ca, _mm_shuffle_ps(fraction, fraction, 0xAA)));
+        offset = _mm_blendv_ps(
+            offsetB, offsetA,
+            _mm_cmplt_ps(_mm_dp_ps(offsetA, offsetA, 0x7F), _mm_dp_ps(offsetB, offsetB, 0x7F)));
+        offset = _mm_blendv_ps(
+            offsetC, offset,
+            _mm_cmplt_ps(_mm_dp_ps(offset, offset, 0x7F), _mm_dp_ps(offsetC, offsetC, 0x7F)));
+    }
+    return _mm_sub_ps(point, offset);
+}
+
+/* A vector scaled to unit length over x, y and z by the exact root, zero
+ * where its squared length is not positive (0x15350d to 0x153530). INFERRED as
+ * a function taken in line: the same root, test, division and mask stand in
+ * FUN_0005e420 over four lanes (0x5e579 to 0x5e590). derived name. */
+static inline Vec4 normalized3Exact(const Vec4 &v) /* derived name */
+{
+    const Vec4 lengthSquared = _mm_dp_ps(v, v, 0x7F);
+    const Vec4 inverseLength = _mm_andnot_ps(_mm_cmple_ps(lengthSquared, _mm_setzero_ps()),
+                                             _mm_div_ps(D_14b2060[3], _mm_sqrt_ps(lengthSquared)));
+    return _mm_mul_ps(v, inverseLength);
+}
+
+// NONMATCHING: the base's size and count of instructions (5,827 B, 1,204). Not equal, by address: 0x152c55 the
+// vertices' end cut by an `and`, a movzx in the base; 0x152e70 the corner loop, which walks the kept indices by a
+// pointer beside a 32-bit counter in the base; 0x1530b0 to 0x153147 the order of the constants' loads; 0x15326b the
+// two flags' tests, one jump in the base: SimplifyCFG joins them while the shared target has three phis at most
+// (LLVM 3.3, SimplifyCFG.cpp:2392), and each Vec4 local of the edge loop leaves one; 0x153291 n - 1 compared with 2
+// for the base's 1; 0x153310 the third corner loaded ahead of the second in the base.
 /* The convex polytope of the vertices: their hull, simplified to the settings, its mass properties, its planes drawn
  * in by the radius, then the shape with its faces' smallest angles. derived name. */
 hknpConvexPolytopeShape *FUN_001522a0(const hkStridedVertices &vertices, float convexRadius,
@@ -47,9 +118,10 @@ hknpConvexPolytopeShape *FUN_001522a0(const hkStridedVertices &vertices, float c
     const hkgpConvexHullTriangle *triangle = hull.FUN_000b6d10();
     for (; triangle; triangle = hull.FUN_000b6d00(triangle)) {
         Vec4 positions[3];
-        for (int i = 0; i < 3; i++) {
-            positions[i] = hull.FUN_000bc840(hull.FUN_000b6d20(triangle, i));
-        }
+        /* The three corners by three calls (0x152390 to 0x1523e9). */
+        positions[0] = hull.FUN_000bc840(hull.FUN_000b6d20(triangle, 0));
+        positions[1] = hull.FUN_000bc840(hull.FUN_000b6d20(triangle, 1));
+        positions[2] = hull.FUN_000bc840(hull.FUN_000b6d20(triangle, 2));
         if (FUN_00185520(positions[0], positions[1], positions[2], tolerance)) {
             break;
         }
@@ -250,6 +322,9 @@ hknpConvexPolytopeShape *FUN_001522a0(const hkStridedVertices &vertices, float c
                     continue;
                 }
                 const int numOtherVertices = faces[j].numIndices;
+                if (numOtherVertices == 0 || numFaceVertices == 0) { /* 0x1535a2, 0x1531e1 */
+                    continue;
+                }
                 for (int k = 0, previous = numOtherVertices - 1; k < numOtherVertices;
                      previous = k++) {
                     const int *const other = &vertexIndices[faces[j].firstIndex];
@@ -267,66 +342,16 @@ hknpConvexPolytopeShape *FUN_001522a0(const hkStridedVertices &vertices, float c
                     } else {
                         continue;
                     }
+                    /* From the edge's other end to the closest point of the
+                     * face, a fan of triangles from its first vertex: the loop
+                     * stands here, not in a function (both corners are loaded
+                     * at each step, 0x153310 and 0x153331). */
                     const Vec4 point = positions[other[end]];
-
                     Vec4 closest = _mm_setzero_ps();
                     Vec4 smallestDistance = D_14b2060[33];
                     for (int m = 1; m < numFaceVertices - 1; m++) {
-                        const Vec4 a = positions[face[0]];
-                        const Vec4 b = positions[face[m]];
-                        const Vec4 c = positions[face[m + 1]];
-                        const Vec4 ab = _mm_sub_ps(b, a);
-                        const Vec4 bc = _mm_sub_ps(c, b);
-                        const Vec4 ca = _mm_sub_ps(a, c);
-                        const Vec4 toPointA = _mm_sub_ps(point, a);
-                        const Vec4 toPointB = _mm_sub_ps(point, b);
-                        const Vec4 toPointC = _mm_sub_ps(point, c);
-                        const Vec4 normal = cross3(ab, bc);
-                        const Vec4 sides =
-                            _mm_or_ps(_mm_or_ps(_mm_dp_ps(normal, cross3(ab, toPointA), 0x71),
-                                                _mm_dp_ps(normal, cross3(bc, toPointB), 0x72)),
-                                      _mm_dp_ps(normal, cross3(ca, toPointC), 0x74));
-                        const Vec4 xyz =
-                            _mm_blend_ps(_mm_setzero_ps(), _mm_castsi128_ps(_mm_set1_epi32(-1)), 7);
-                        const Vec4 zeroXyz = _mm_blend_ps(D_14b2060[2], D_14b2060[38], 8);
-                        Vec4 offset;
-                        if (_mm_testc_si128(
-                                _mm_castps_si128(_mm_and_ps(_mm_cmplt_ps(zeroXyz, sides), xyz)),
-                                _mm_castps_si128(xyz))) {
-                            const Vec4 lengthSquared = _mm_dp_ps(normal, normal, 0x7F);
-                            const Vec4 distance = _mm_mul_ps(_mm_dp_ps(normal, toPointA, 0x7F),
-                                                             _mm_rcp_ps(lengthSquared));
-                            offset = _mm_mul_ps(
-                                normal, _mm_andnot_ps(_mm_cmpeq_ps(lengthSquared, _mm_setzero_ps()),
-                                                      distance));
-                        } else {
-                            const Vec4 along = _mm_or_ps(_mm_or_ps(_mm_dp_ps(ab, toPointA, 0x71),
-                                                                   _mm_dp_ps(bc, toPointB, 0x72)),
-                                                         _mm_dp_ps(ca, toPointC, 0x74));
-                            const Vec4 lengthsSquared = _mm_or_ps(
-                                _mm_or_ps(_mm_dp_ps(ab, ab, 0x71), _mm_dp_ps(bc, bc, 0x72)),
-                                _mm_dp_ps(ca, ca, 0x74));
-                            const Vec4 oneXyz = _mm_blend_ps(D_14b2060[3], D_14b2060[33], 8);
-                            Vec4 fraction =
-                                _mm_andnot_ps(_mm_cmpeq_ps(lengthsSquared, _mm_setzero_ps()),
-                                              _mm_mul_ps(_mm_rcp_ps(lengthsSquared), along));
-                            fraction =
-                                _mm_blendv_ps(oneXyz, fraction, _mm_cmplt_ps(fraction, oneXyz));
-                            fraction = _mm_max_ps(zeroXyz, fraction);
-                            const Vec4 offsetA = _mm_sub_ps(
-                                toPointA, _mm_mul_ps(ab, _mm_shuffle_ps(fraction, fraction, 0x00)));
-                            const Vec4 offsetB = _mm_sub_ps(
-                                toPointB, _mm_mul_ps(bc, _mm_shuffle_ps(fraction, fraction, 0x55)));
-                            const Vec4 offsetC = _mm_sub_ps(
-                                toPointC, _mm_mul_ps(ca, _mm_shuffle_ps(fraction, fraction, 0xAA)));
-                            offset = _mm_blendv_ps(offsetB, offsetA,
-                                                   _mm_cmplt_ps(_mm_dp_ps(offsetA, offsetA, 0x7F),
-                                                                _mm_dp_ps(offsetB, offsetB, 0x7F)));
-                            offset = _mm_blendv_ps(offsetC, offset,
-                                                   _mm_cmplt_ps(_mm_dp_ps(offset, offset, 0x7F),
-                                                                _mm_dp_ps(offsetC, offsetC, 0x7F)));
-                        }
-                        const Vec4 closestOnTriangle = _mm_sub_ps(point, offset);
+                        const Vec4 closestOnTriangle = closestPointOnTriangle(
+                            point, positions[face[0]], positions[face[m]], positions[face[m + 1]]);
                         const Vec4 toTriangle = _mm_sub_ps(closestOnTriangle, point);
                         const Vec4 distance = _mm_dp_ps(toTriangle, toTriangle, 0x7F);
                         if (_mm_cvtss_f32(distance) < _mm_cvtss_f32(smallestDistance)) {
@@ -334,13 +359,7 @@ hknpConvexPolytopeShape *FUN_001522a0(const hkStridedVertices &vertices, float c
                             closest = closestOnTriangle;
                         }
                     }
-
-                    Vec4 direction = _mm_sub_ps(closest, point);
-                    const Vec4 lengthSquared = _mm_dp_ps(direction, direction, 0x7F);
-                    const Vec4 inverseLength =
-                        _mm_andnot_ps(_mm_cmple_ps(lengthSquared, _mm_setzero_ps()),
-                                      _mm_div_ps(D_14b2060[3], _mm_sqrt_ps(lengthSquared)));
-                    direction = _mm_mul_ps(direction, inverseLength);
+                    const Vec4 direction = normalized3Exact(_mm_sub_ps(closest, point));
                     minCosine = _mm_min_ps(minCosine, _mm_dp_ps(direction, planes[i], 0x7F));
                 }
             }

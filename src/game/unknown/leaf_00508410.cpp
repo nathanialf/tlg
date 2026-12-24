@@ -7,11 +7,9 @@
  * is there and its position at +0x120 is nearer to the point than the
  * radius plus 12. Both callers copy a position into a local
  * and pass its address (0x4d1be6, 0x4f4bc0). The
- * object's class is not traced. */
-struct Named00508410 { /* derived name */
-    u8 unknown0[0x16];
-    u16 flags16; /* +0x16 */
-    u8 unknown18[0x108];
+ * object's own class is not traced. */
+struct Named00508410 : Object016b9108 { /* derived name */
+    u8 unknown24[0xfc];
     float x; /* +0x120 */
     float y; /* +0x124 */
     float z; /* +0x128 */

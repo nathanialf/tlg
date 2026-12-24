@@ -8,11 +8,6 @@
  * its entry in the name table) and either that record's flag 4 at +0x16 is
  * set or this thread's flag at 0x16dc098 is, else 0. The record and the slot's
  * meaning are not traced. */
-struct Record00618b00 { /* derived name */
-    u8 unknown0[0x16];
-    u8 unknown16; /* +0x16: flags */
-};
-
 struct Object00618b00 { /* derived name */
     u8 unknown0[0x30];
     Name unknown30; /* +0x30 */
@@ -20,10 +15,9 @@ struct Object00618b00 { /* derived name */
 
 int FUN_00618b00(const Object00618b00 *self) /* derived name */
 {
-    const Record00618b00 *record =
-        static_cast<const Record00618b00 *>(D_17ac870[self->unknown30.index].record18);
+    const Object016b9108 *record = D_17ac870[self->unknown30.index].record18;
     int result = 0;
-    if (record && ((record->unknown16 & 4) || threadMayUse()))
+    if (record && ((record->flags16 & 4) || threadMayUse()))
         result = 1;
     return result;
 }

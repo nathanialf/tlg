@@ -47,6 +47,22 @@ class Object016b2b90 : public Object016b85e0 /* derived name */
 
     virtual ~Object016b2b90();
 
+    /* read by FUN_0041c7c0 (0x41e819, 0x41e671, 0x41e755) */
+    float angleValue() const /* derived name */
+    {
+        return angle;
+    }
+
+    unsigned flagsValue() const /* derived name */
+    {
+        return flags;
+    }
+
+    float satisfyingDistance() const /* derived name */
+    {
+        return satisfyingDist;
+    }
+
   private:
     float angle;          /* +0x238: "angle" */
     unsigned flags;       /* +0x23c: "flags" */

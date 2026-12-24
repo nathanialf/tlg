@@ -65,6 +65,13 @@ class Object0134b370 : public Request00912740 /* derived name */
         return vectors;
     }
 
+    /* the pointer at +0x100, null from the constructors: FUN_0041c7c0 reads the two nodes of an edge
+     * (Object016aeab0) behind it (0x41d147 to 0x41d173) */
+    void *unknown100Value() const /* derived name */
+    {
+        return unknown100;
+    }
+
     /* FUN_003e4f00 (leaf_003e4f00.cpp): the query set up from two ends
      * and the mesh, then handed to the mesh's search (FUN_00912740) */
     static void search(Mesh00912740 *mesh, Object0134b370 *query, const Float4A &from,

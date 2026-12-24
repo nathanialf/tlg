@@ -219,15 +219,17 @@ class Object016c1a48 : public Object00c1b7f0, public Object013cd320 /* derived n
     AtomicRef0045c470<Object016b9108> held; /* +0x2d8: a counted reference */
     void *unknown2e0;                       /* +0x2e0: null from the constructor */
     void *unknown2e8;                       /* +0x2e8: null from the constructor */
-    Object016d6578 part300;                 /* +0x300 */
-    Whole016d65f0 track430;                 /* +0x430 */
-    Track016d6618 track640;                 /* +0x640: destroyed by FUN_01468170 */
-    Track016d6618 track7c0;                 /* +0x7c0: destroyed by FUN_01468170 */
-    Track016d6668 track940;                 /* +0x940: destroyed by FUN_01467f40 */
-    Track016d6668 trackac0;                 /* +0xac0: destroyed by FUN_01467f40 */
-    Member016d65a8 tracksc40[2];            /* +0xc40 */
-    Array01343a80<u8> arrays1060[4];        /* +0x1060: the elements not traced */
-    u8 unknown10b0[0x10]; /* to the registered 0x10c0 bytes ("condorA_revisePose_Instance") */
+    /* +0x2f0: not traced; the constructor leaves it (the part's vtable is stored at +0x300: 0x11bd47c) */
+    u8 unknown2f0[0x10];
+    Object016d6578 part300;      /* +0x300 */
+    Whole016d65f0 track430;      /* +0x430 */
+    Track016d6618 track640;      /* +0x640: destroyed by FUN_01468170 */
+    Track016d6618 track7c0;      /* +0x7c0: destroyed by FUN_01468170 */
+    Track016d6668 track940;      /* +0x940: destroyed by FUN_01467f40 */
+    Track016d6668 trackac0;      /* +0xac0: destroyed by FUN_01467f40 */
+    Member016d65a8 tracksc40[2]; /* +0xc40 */
+    /* +0x1060: the elements not traced; to the registered 0x10c0 bytes ("condorA_revisePose_Instance") */
+    Array01343a80<u8> arrays1060[4];
 };
 
 #endif

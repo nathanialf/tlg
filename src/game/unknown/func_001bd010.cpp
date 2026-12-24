@@ -2402,6 +2402,44 @@ inline Object016b9108 *createEnvironmentManager() /* derived name */
     return D_5945a38->object(Name("EnvironmentMgr"), D_581d028);
 }
 
+/* derived name: the start of the debug geometries: their class registered,
+ * their command, the circle's points, their list and the node they stand
+ * under. READ: a function of its own, since the node's name has the slot
+ * [rbp - 0x1068] (0x1bda9f), which thirteen other names share,
+ * where a name in the start's own body has a slot alone ([rbp - 0x1178],
+ * 0x1c04ac); and it holds the registration, since the slots that one uses
+ * ([rbp - 0x1040] to [rbp - 0x1060]) are passed over. The name is dropped
+ * behind the exchange (0x1bdb64), so the reference is set in here. INFERRED:
+ * the file it stands in, and that it begins with the registration. */
+inline void initDebugGeometry()
+{
+    registerDebugGeometry();
+    FUN_00c87e30(D_5938c40->functions, "DbgGeom_Command", FUN_00204e00, "");
+    for (int i = 0; i < 64; ++i) {
+        const float angle = i * (6.2831855f / 63.0f);
+        circle[i] = Float2(sin(angle), cos(angle));
+    }
+
+    /* the debug geometries: the count of those made starts at 4498
+     * (0x1bda23), then the list of them and the node they stand under */
+    D_57c9b10 = 4498;
+    D_57c9c60 = new DebugGeometries057c9c60;
+    D_57c9c80.set(D_5945a38->object(Name("_debug_geometry_world"), D_5939080));
+    FUN_00c55dd0(static_cast<Object016b85e0 *>(D_57c9c80.get()), D_5938c40->world.get(), 0);
+}
+
+/* derived name. READ: a function of its own, since the empty name is in the
+ * slot the functions taken in line share ([rbp - 0x1040], 0x1bdc89), as
+ * linkPhysicsMessages()'s is (func_00a104a0.cpp). INFERRED: that the queue is
+ * made in here too, and the file it stands in. */
+inline void createMessageQueue()
+{
+    /* the queue of messages, with room for 128, linked under one name
+     * (0x1bdbb5, 0x1bdca1) */
+    D_5827650.set(FUN_00c63220(128));
+    FUN_00c633b0(D_5938c40->links, D_59396fc, Name(), D_5827650);
+}
+
 /* derived name: the game's start, once, before its loop: the resource
  * manager's two words and the look-up of names set (0x1bd05e, 0x1bd06c,
  * 0x1bd073), the tables of angles and roots worked out (0x1bd080 to
@@ -2432,24 +2470,9 @@ int Object016a7650::FUN_001bd010() /* derived name */
         D_16ddc60[i] = sqrtf(i / 1024.0f);
     D_16ddc60[1024] = 1.0f;
 
-    registerDebugGeometry();
-    FUN_00c87e30(D_5938c40->functions, "DbgGeom_Command", FUN_00204e00, "");
-    for (int i = 0; i < 64; ++i) {
-        const float angle = i * (6.2831855f / 63.0f);
-        circle[i] = Float2(sin(angle), cos(angle));
-    }
+    initDebugGeometry();
 
-    /* the debug geometries: the count of those made starts at 4498
-     * (0x1bda23), then the list of them and the node they stand under */
-    D_57c9b10 = 4498;
-    D_57c9c60 = new DebugGeometries057c9c60;
-    D_57c9c80.set(D_5945a38->object(Name("_debug_geometry_world"), D_5939080));
-    FUN_00c55dd0(static_cast<Object016b85e0 *>(D_57c9c80.get()), D_5938c40->world.get(), 0);
-
-    /* the queue of messages, with room for 128, linked under one name
-     * (0x1bdbb5, 0x1bdca1) */
-    D_5827650.set(FUN_00c63220(128));
-    FUN_00c633b0(D_5938c40->links, D_59396fc, Name(), D_5827650);
+    createMessageQueue();
 
     initMeshSectionHeaps();
 

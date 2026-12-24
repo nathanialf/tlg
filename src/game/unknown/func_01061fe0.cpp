@@ -1109,16 +1109,20 @@ void Object01052d30::FUN_010532f0(FadeState016c1040 *state)
         reach.frame = member.member58.FUN_013f7a70(reach.frame);
 
         /* just taken hold of, the member's object starts at the frame (0x105698d to 0x1056adb) */
-        Object013f7390 &hand = member.unknown100;
-        if (member.unknown1e0 != 0 && hand.slots[0].count != 0) {
+        if (member.unknown1e0 != 0 && member.unknown100.slots[0].count != 0) {
             const Frame016c1128 wanted =
-                underRotation(offsetFrom(reach.frame, hand.slots[0].frame.unknown0),
-                              hand.slots[0].frame.unknown10);
-            hand.unknown0 = wanted.unknown0;
-            hand.unknown40 = wanted.unknown10;
+                underRotation(offsetFrom(reach.frame, member.unknown100.slots[0].frame.unknown0),
+                              member.unknown100.slots[0].frame.unknown10);
+            member.unknown100.unknown0 = wanted.unknown0;
+            member.unknown100.unknown40 = wanted.unknown10;
         }
 
         /* the object drawn to the frame, harder while it holds; the member is where the object is */
+        /* both are made ahead of the test, behind the site above, which stores through the member
+         * (0x1056ac2): the member's frame at 0x1056ae3, kept at rsp+0x240 and read at 0x10570ab,
+         * 0x1057b8b and 0x1057da9; its object at 0x1056af5 */
+        Frame016c1128 &placed = member.unknown20;
+        Object013f7390 &hand = member.unknown100;
         if (member.unknown40 == 2) {
             hand.positionPull = pulls->heldPosition;
             hand.rotationPull = pulls->heldRotation;
@@ -1132,7 +1136,7 @@ void Object01052d30::FUN_010532f0(FadeState016c1040 *state)
             spring(hand.unknown0, hand.goal, hand.speed, hand.positionPull, period);
             spring(hand.unknown40, hand.goalRotation, hand.rotationSpeed, hand.rotationPull,
                    period);
-            member.unknown20 = FUN_013f77a0(&hand);
+            placed = FUN_013f77a0(&hand);
             member.aim(seat.unknown50);
         } else {
             hand.positionPull = pulls->position;
@@ -1147,7 +1151,7 @@ void Object01052d30::FUN_010532f0(FadeState016c1040 *state)
             spring(hand.unknown0, hand.goal, hand.speed, hand.positionPull, period);
             spring(hand.unknown40, hand.goalRotation, hand.rotationSpeed, hand.rotationPull,
                    period);
-            member.unknown20 = FUN_013f77a0(&hand);
+            placed = FUN_013f77a0(&hand);
             if (reach.unknown60 == 0) {
                 /* no place found: the member is drawn to where its entry is seen from the seat
                  * (the entry kept at rsp+0x230 and rsp+0x260, its frame at rsp+0x210),
@@ -1172,10 +1176,10 @@ void Object01052d30::FUN_010532f0(FadeState016c1040 *state)
                 position.x = seat.unknown50.unknown0.x + position.x;
                 position.y = seat.unknown50.unknown0.y + position.y;
                 position.z = seat.unknown50.unknown0.z + position.z;
-                member.unknown20.unknown0 = static_cast<const Float4Data &>(position);
+                placed.unknown0 = static_cast<const Float4Data &>(position);
                 if (hand.slots[0].count != 0) {
                     const Frame016c1128 wanted =
-                        underRotation(offsetFrom(member.unknown20, hand.slots[0].frame.unknown0),
+                        underRotation(offsetFrom(placed, hand.slots[0].frame.unknown0),
                                       hand.slots[0].frame.unknown10);
                     hand.unknown0 = wanted.unknown0;
                     hand.unknown40 = wanted.unknown10;
@@ -1187,7 +1191,7 @@ void Object01052d30::FUN_010532f0(FadeState016c1040 *state)
 
         /* let go when the place it has come to is refused (0x1057d7c to 0x1057dcd) */
         if (member.unknown40 == 1 || member.unknown40 == 2) {
-            if (FUN_0105c000(Vector4(member.unknown20.unknown0), 1, i, 1))
+            if (FUN_0105c000(Vector4(placed.unknown0), 1, i, 1))
                 member.unknown40 = 3;
         }
 
@@ -1195,8 +1199,8 @@ void Object01052d30::FUN_010532f0(FadeState016c1040 *state)
         if (reach.unknown20 > 0.0f) {
             HomingHandTarget *const target = touchTarget(i).get();
             target->wristModifyAxis = 0;
-            target->position = member.unknown20.unknown0;
-            target->rotation = member.unknown20.unknown10.xyzw;
+            target->position = placed.unknown0;
+            target->rotation = placed.unknown10.xyzw;
             target->enableLimit = pulls->enableLimit;
             const FadeTargetEntry013d2490 &pivot = state->owner->target->entries[pivotEntries[i]];
             state->placeEntry(pivotEntries[i]);
@@ -1258,7 +1262,7 @@ void Object01052d30::FUN_010532f0(FadeState016c1040 *state)
                 member470.blends().twistForceCloseToWall.current,
                 member470.blends().twistForceCloseToWall.start,
                 member470.target()->twistForceCloseToWall, easedWeight013d43c0(member470.time()));
-            const Float4A &place = member.unknown20.unknown0;
+            const Float4A &place = placed.unknown0;
             const Float4 toMember(place.x - frame.unknown0.x, place.y - frame.unknown0.y,
                                   place.z - frame.unknown0.z, place.w);
             const Float4A up = axisY(frame.unknown10.xyzw);
@@ -1356,7 +1360,7 @@ void Object01052d30::FUN_010532f0(FadeState016c1040 *state)
                 member470.blends().rollEndDistance.current,
                 member470.blends().rollEndDistance.start, member470.target()->rollEndDistance,
                 easedWeight013d43c0(member470.time()));
-            const Float4A &place = member.unknown20.unknown0;
+            const Float4A &place = placed.unknown0;
             const float height = pointInto(frame, place).y;
             const Float4 toMember(place.x - frame.unknown0.x, place.y - frame.unknown0.y,
                                   place.z - frame.unknown0.z, place.w);

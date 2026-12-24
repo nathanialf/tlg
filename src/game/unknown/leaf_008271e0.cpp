@@ -19,15 +19,28 @@ static inline const char *stringArgument(lua_State *state, int argument)
     return value < state->top ? FUN_00db6b20(state, value, 0) : 0;
 }
 
+/* derived name: an object of a graph's type made under a name, null when the
+ * type is no graph's. In line at its one use; read as a function from the
+ * frame: the name it makes stands in the stack slot of the arguments' strings
+ * (0x827dc2, 0x827dd1), and the null of the other types meets the object
+ * before the one test of it (0x827d84, 0x827e15) */
+static inline Object016b9108 *makePath(Object05945a38 *registry, const char *name,
+                                       Type00503fb0 *type)
+{
+    return type->parent == D_581b938 ? registry->object(Name(Name::intern(name)), type) : 0;
+}
+
 /* the script function "PathMngr_Command( command, ... )" (FUN_001db8b0
  * registers it at 0x1ddce2): a command on the graphs and their nodes and
  * edges, each named by an argument. What the command answers is pushed,
  * then whether it was carried out. */
-// NONMATCHING: round 2158C (two compiles, mini): 7760 bytes for 8234, frame 0x1078 for 0x1068, every
-// call the base's and in number, 1333 of 1865 opcodes aligned. Left: (1) the base keeps the canary's
-// address in r12 and splits the state (r13, r8 in the arms, [rbp-0x1060]), the build keeps the state
-// in r14 and copies the canary's address; (2) "DeletePath": the base tests the graph for null again
-// after the lock's wait (0x8286d6, 0x8287b5, 0x828b64), the build's link folds removePath()'s tests.
+// NONMATCHING: round 2376S (mini of 119 units): 7738 bytes for 8234, frame 0x1078 for 0x1068, the
+// local slots and the calls the base's. Register moves and the blocks' order set aside, the base
+// holds 29 instructions the build lacks, 15 of them the canary's address formed again. Left: (1) the
+// state: the build keeps it in r14 throughout, the base splits it (r8, r13, r12, [rbp-0x1060]);
+// inferred: the frame's 16 bytes go with its spill slot; (2) "DeletePath": the base tests the graph
+// for null again after the lock (0x8286d6, 0x8287b5, 0x828b64), the build's link folds removePath()'s
+// tests.
 int FUN_008271e0(lua_State *state)
 {
     int result = -1; /* the values a command has pushed, -1 for a failure */
@@ -40,9 +53,7 @@ int FUN_008271e0(lua_State *state)
                 const Name typeName = nameArgument(state, 3);
                 Object05945a38 *registry = D_5945a38;
                 Type00503fb0 *type = registry->type(typeName);
-                Object016b9108 *path = type->parent == D_581b938
-                                           ? registry->object(Name(Name::intern(pathName)), type)
-                                           : 0;
+                Object016b9108 *path = makePath(registry, pathName, type);
                 result = path ? 0 : -1;
             }
         } else if (strcmp(command, "CreateNode") == 0) {

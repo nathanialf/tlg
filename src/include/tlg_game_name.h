@@ -7,6 +7,8 @@
 #include "tlg_types.h"
 #include "tlg_libc.h"
 
+class Object016b9108; /* tlg_game_object016b9108.h, which holds two names of its own */
+
 /* derived names: one entry of the name table at 0x17ac870, 32 bytes,
  * indexed by a Name's index (`shl 5`): the string at +0x0 (read by
  * FUN_0138d9d0) and the reference count at +0x10, which the Name's
@@ -20,7 +22,11 @@ struct NameTableEntry017ac870 /* derived name */
     int references10;    /* +0x10 */
     u16 length14;        /* +0x14: the string's length (`movzx` at 0x88171b) */
     u16 holds16;         /* +0x16: dropped under the bucket's lock, the entry freed with the last */
-    void *record18;      /* +0x18: a record of the name's, null for none (FUN_00618b00) */
+    /* +0x18: the object the name names, null for none. One function writes an
+     * object here (0xcbc07f, FUN_00cbb990: its argument, whose name at +0xc,
+     * flags at +0x16 and type at +0x18 it sets) and one the null (0xcbc103,
+     * FUN_00cbc0d0); the readers test the flags and walk the type (0x1b2664) */
+    Object016b9108 *record18;
 };
 
 extern NameTableEntry017ac870 D_17ac870[];

@@ -802,19 +802,20 @@ void FUN_0141ce50(FramePoser013fccf0 *self, int count); /* derived name */
  * (func_0113d440.cpp, FUN_0140d390's bytes but for the callees), which ends
  * in slot 6; its destructor FUN_0141d720 is not virtual (no slot holds it):
  * the blocks of the arrays at +0xf0 and +0xc8, then its part's. Two of them
- * 0x130 apart in Object016c1640. The slots are not traced. */
+ * 0x130 apart in Object016c1640. Slots 6 and 7 are not traced. */
 class Object016d5d70 : public Object016d5ce0 /* derived name */
 {
   public:
     Object016d5d70();
     ~Object016d5d70();
 
-    /* the current record set from the rest pose of the side
-     * (func_0113d440.cpp): FUN_01459630's body */
-    void FUN_0141d950(int side);
-
-    virtual void slot3(); /* derived name; not traced */
-    virtual void slot4(); /* derived name; not traced */
+    /* slot 3: the model kept at +0x8 and the int at +0x9c (FUN_014328e0,
+     * leaf_014328e0.cpp, holds the body); the key function, defined in
+     * func_0113d440.cpp with the constructor */
+    virtual void FUN_014328e0(FadeModel013d4610 *model, int value);
+    /* slot 4 (the vtable 0x16d5d70 holds it at +0x30): the current record set
+     * from the rest pose of the side (func_0113d440.cpp): FUN_01459630's body */
+    virtual void FUN_0141d950(int side);
     /* slot 5, FUN_014328f0 (func_0113d440.cpp): the frame between two about a pivot,
      * FUN_01401a00's body with unknown110[2] and unknown110[3] as its two factors */
     virtual Frame016c1128 slot5(float t, const Frame016c1128 &from, const Frame016c1128 &to,
@@ -850,8 +851,8 @@ class Object016d5d70 : public Object016d5ce0 /* derived name */
  * constructor is FUN_0141d0e0 (func_0113d440.cpp, FUN_0140d6a0's bytes but
  * for the callees), which ends in slot 10; its destructor FUN_0141d4f0 is
  * not virtual (no slot holds it): the blocks of the arrays at +0xf0 and
- * +0xc8, then its part's. Two of them 0x130 apart in Object016c1640. The
- * slots are not traced. */
+ * +0xc8, then its part's. Two of them 0x130 apart in Object016c1640. Slots
+ * 4, 5, 10 and 11 are not traced. */
 class Object016d5dc0 : public Object016d5ce0 /* derived name */
 {
   public:
@@ -865,7 +866,10 @@ class Object016d5dc0 : public Object016d5ce0 /* derived name */
     /* FUN_0142fc20 (func_0113d440.cpp; FUN_01114f30 calls it twice): FUN_01400700's form */
     void FUN_0142fc20();
 
-    virtual void slot3(); /* derived name; not traced */
+    /* slot 3: the model kept at +0x8 and the int at +0x9c (FUN_014328e0,
+     * leaf_014328e0.cpp, holds the body); the key function, defined in
+     * func_0113d440.cpp with the constructor */
+    virtual void FUN_014328e0(FadeModel013d4610 *model, int value);
     virtual void slot4(); /* derived name; not traced */
     virtual void slot5(); /* derived name; not traced */
     /* slot 6: the current entry's second frame turned toward the target,
@@ -885,9 +889,10 @@ class Object016d5dc0 : public Object016d5ce0 /* derived name */
     virtual void slot11(); /* derived name; not traced */
 
   protected:
-    Frame016c1128 framea0;                     /* +0xa0 */
-    int unknownc0;                             /* +0xc0: 0 from the constructor */
-    int unknownc4;                             /* +0xc4: 0 from the constructor */
+    int unknown9c;         /* +0x9c: in the part's tail padding; set by slot 3 */
+    Frame016c1128 framea0; /* +0xa0 */
+    int unknownc0;         /* +0xc0: 0 from the constructor */
+    int unknownc4;         /* +0xc4: 0 from the constructor */
     Array01343a80<FrameEntry0113d440> entries; /* +0xc8: two (FUN_0141d310) */
     int unknowne0;                 /* +0xe0: 2 from the constructor (one qword store with +0xe4) */
     int unknowne4;                 /* +0xe4: 0 from the constructor; the current record */

@@ -10,11 +10,6 @@
 /* derived names: the holder the pointer at 0x57c9390 holds at +0x68, as
  * FUN_003447b0 reads it: the object at +0xc8 with a name at +0xc0, an angle
  * at +0xd0 */
-struct Record0035b4e0 { /* derived name */
-    u8 unknown0[0x16];
-    u16 flags16; /* +0x16 */
-};
-
 struct Named0035b4e0 { /* derived name */
     u8 unknown0[0xc0];
     Name name; /* +0xc0 */
@@ -46,8 +41,7 @@ void Object016a8910::FUN_0035b4e0()
     Holder0035b4e0 *holder = D_57c9390->unknown68;
     Named0035b4e0 *named = holder->unknownc8;
     if (named && named->name.index != 0) {
-        const Record0035b4e0 *record =
-            static_cast<const Record0035b4e0 *>(D_17ac870[named->name.index].record18);
+        const Object016b9108 *record = D_17ac870[named->name.index].record18;
         if (record && ((record->flags16 & 4) || threadMayUse())) {
             if (unknown238 & 1) {
                 /* a call in each arm (cookbook 1153: the zero on its own block, the
