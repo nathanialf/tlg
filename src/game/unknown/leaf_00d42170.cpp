@@ -1,5 +1,9 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_creation.h"
+#include "tlg_game_object01388080.h"
+#include "tlg_game_object016b8b70.h"
 #include "tlg_game_object016b9108.h"
+#include "tlg_game_object016bd480.h"
 #include "tlg_libc.h"
 
 /* derived names: the visit FUN_00d38f30 hands FUN_00cb8790 for the objects
@@ -30,6 +34,78 @@ struct Scroll00d42170 : Object016b9108 /* derived name */
  * FUN_00d418a0 its +0x134 (0xd41927), which the file's own pass leaves only
  * where the choice is not yet one value */
 float frameTime();
+
+extern int D_59488e4; /* derived name: every definition's buffers are to be written (0xd39267) */
+
+/* derived name: a definition that is in a batch entered in its table, and the object with its
+ * constant buffers made again where the entering asks for it, made where there is none, and
+ * filled. One function of two users: FUN_00d418a0 and FUN_00d41de0 hold the same text
+ * (0xd41a96 to 0xd41db1, 0xd41e0c to 0xd42141) */
+static inline void updateObject(Object016b8b70 *definition)
+{
+    if (!definition->connectedToBatch)
+        return;
+    const int all = D_59488e4;
+    int changed = FUN_00c99f90(definition);
+    Object016bd480 *object = static_cast<Object016bd480 *>(definition->getObject());
+    definition->objectLock.lockWrite();
+    if (changed && object) {
+        if (definition->getObject() && D_5938c40->unknown48)
+            FUN_0139d9f0(D_5938c40->unknown48, definition->getObject());
+        definition->setObject(0);
+        object = 0;
+    }
+    if (!object) {
+        object = new Object016bd480;
+        object->FUN_00df9d80(definition);
+        definition->setObject(object);
+        changed = 1;
+    }
+    if (changed | all)
+        object->setChanged();
+    object->FUN_00df9f50(definition);
+    definition->objectLock.unlockWrite();
+}
+
+/* derived names: the visits FUN_00d38f30 hands FUN_00cb8790 for the objects of the type at
+ * 0x593ab28 (MaterialDefinition), this one where the frame has a time (0xd392a6): the two
+ * tile pans moved by uvScrollSpeed as FUN_00d42170 moves its offset, then snapped */
+// NONMATCHING: 2/241 (451 bytes, base 1334): updateObject() stays a call here, in line in the
+// base from 0xd41a96; the frame and the registers follow from it
+int FUN_00d418a0(Object016b8b70 *self, const float &step) /* derived name */
+{
+    if (self->flags16 & 2) {
+        if (self->uvScrollSpeed.x != 0 || self->uvScrollSpeed.y != 0 ||
+            self->uvScrollSpeed.z != 0 || self->uvScrollSpeed.w != 0) {
+            float time = (self->materialFlags & 0x1000) ? frameTime() : step;
+            float u = self->texTilePan.z + self->uvScrollSpeed.x * time;
+            float v = self->texTilePan.w + self->uvScrollSpeed.y * time;
+            float detailU = self->detailTilePan.z + self->uvScrollSpeed.z * time;
+            float detailV = self->detailTilePan.w + self->uvScrollSpeed.w * time;
+            u -= floorf(u);
+            v -= floorf(v);
+            detailU -= floorf(detailU);
+            detailV -= floorf(detailV);
+            self->texTilePan.z = u;
+            self->texTilePan.w = v;
+            self->detailTilePan.z = detailU;
+            self->detailTilePan.w = detailV;
+        }
+        self->snapTilePans();
+        updateObject(self);
+    }
+    return 1;
+}
+
+/* derived name: the same visit where the frame has no time (0xd392b9): nothing moves */
+// NONMATCHING: 2/171 (22 bytes, base 902): updateObject() stays a call here, in line in the
+// base from 0xd41e0c
+int FUN_00d41de0(Object016b8b70 *self, const float &)
+{
+    if (self->flags16 & 2)
+        updateObject(self);
+    return 1;
+}
 
 int FUN_00d42170(Scroll00d42170 *self, const float &step) /* derived name */
 {

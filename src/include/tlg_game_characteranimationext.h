@@ -25,7 +25,9 @@ struct AnimationExt : Object01343880 {
     Ref00503fb0<AnimationGraph> graph; /* derived name */
     u8 unknown68[0x20];                /* +0x68: "BhvNode", not traced */
     Name userdata;                     /* +0x88 */
-    u8 unknown8c[0xf4];
+    u8 unknown8c[0xc];
+    void *unknown98; /* +0x98: tested by FUN_007204d0 (0x720841); its class not traced */
+    u8 unknowna0[0xe0];
     /* +0x180: the heap FUN_00be8770 takes its block of transforms from */
     Owner05943280 *heap; /* derived name */
     u8 unknown188[0x2880];

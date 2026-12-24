@@ -5,6 +5,7 @@
 
 #include "tlg_types.h"
 #include "tlg_game_object016b7670.h"
+#include "tlg_game_object016b8b70.h"
 #include "tlg_game_shared.h"
 
 /* derived names: a record of Object016bd480, 0xb0 bytes: 0xa0 bytes zeroed by
@@ -12,21 +13,19 @@
  * traced */
 struct Record016bd480 /* derived name */
 {
+    Record016bd480() : unknown0() {}
+
     u8 unknown0[0xa0];
     SharedRef00901550<JsUnknown> shared; /* +0xa0 */
     u8 unknowna8[0x8];
 };
 
-/* derived names: what FUN_00df9d80 is set up from: an object at +0x40
- * whose +0x58 being set asks for the second row of buffers (not traced) */
-struct Inner00df9d80 { /* derived name */
-    u8 unknown0[0x58];
-    void *unknown58; /* +0x58 */
-};
-
-struct Source00df9d80 { /* derived name */
-    u8 unknown0[0x40];
-    Inner00df9d80 *unknown40; /* +0x40 */
+/* derived name: the layer of a material definition (its +0x40, registered as
+ * "MaterialDefinitionLayer"), whose +0x58 being set asks for the second row
+ * of buffers (not traced) */
+struct Layer00df9d80 : Object016b9108 {
+    u8 unknown24[0x34]; /* from the root class's end, +0x24 */
+    void *unknown58;    /* +0x58 */
 };
 
 /* derived names: the class whose vtable is at 0x16bd480
@@ -39,10 +38,26 @@ struct Source00df9d80 { /* derived name */
 class Object016bd480 : public Object016b7670 /* derived name */
 {
   public:
+    /* in line in FUN_00d418a0 (0xd41bd4 to 0xd41d57) and FUN_00d41de0 */
+    Object016bd480()
+        : unknown440(0), unknown444(0), unknown448(1), buffer4e0(0), unknown4e8(0), buffer4f0(0),
+          unknown4f8(0)
+    {
+    }
+
     virtual ~Object016bd480();
 
+    /* derived name: the buffers are to be written again (0xd41d77) */
+    void setChanged()
+    {
+        unknown448 = 1;
+    }
+
+    /* derived name: the buffers written from the definition (not written) */
+    void FUN_00df9f50(Object016b8b70 *definition);
+
     /* derived name: the records' constant buffers made (leaf_00df9d80.cpp) */
-    void FUN_00df9d80(const Source00df9d80 *source);
+    void FUN_00df9d80(Object016b8b70 *definition);
 
   private:
     /* +0x20: two rows of three records; the second row's shared objects

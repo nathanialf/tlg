@@ -292,8 +292,7 @@ class Object016bfd48 : public Object016d3d88 /* derived name */
  * result nowhere (the sine's call stands at 0xf84790, its value dropped). */
 void Object016bfd48::slot4()
 {
-    const float eased =
-        easeInOutSine((1.0f - model->edges[1].position.y / model->edges[0].position.y) * 10.0f);
+    easeInOutSine((1.0f - model->edges[1].position.y / model->edges[0].position.y) * 10.0f);
     if (model->variable->influenceRt > 0.0f) {
         const JointFrame013eb0a0 frame = FUN_00f844f0(this, 10, 0);
         HomingHandTarget *target = FUN_00f7c7a0(model, 0).get();

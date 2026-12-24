@@ -1,8 +1,15 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_array.h"
+#include "tlg_game_characteranimationext.h"
+#include "tlg_game_joints0148a5e0.h"
 #include "tlg_game_mover0059d4e0.h"
 #include "tlg_game_name.h"
+#include "tlg_game_namedobject00726360.h"
 #include "tlg_game_object0135e680.h"
+#include "tlg_game_object016ac7c8.h"
+#include "tlg_game_scopedlock059458a4.h"
 #include "tlg_game_segment0135ead0.h"
+#include "tlg_game_step007755e0.h"
 #include "tlg_game_vector.h"
 #include "tlg_libc.h"
 #include "tlg_math.h"
@@ -18,6 +25,55 @@ extern const char D_15cb5e6[13];
 
 Name D_5816dd0(D_15cb5dd, false);
 Name D_5816dd4(D_15cb5e6, false);
+
+/* derived name: the character's step, under the lock at +0xad0. Without a time or an active node
+ * only the queue at +0xb40 is emptied (0x720610 to 0x720647). READ and written to 0x720954: the
+ * three flag properties the step changes by name, listed with the object (0x720651 to 0x720710);
+ * the node's model and the first association of the clip its CharacterAnimationExt plays, each
+ * tested (0x720714 to 0x72084b); a node made inactive leaves here (0x720859); the object at
+ * +0x14d0 put back, then stepped; the step's record. */
+// NONMATCHING: written to 0x720954 of 0x7204d0 to 0x724a85. Not written: what follows the record's
+// call, to 0x7249b1; the three members told at the end by the ints at +0x6334, +0x6338 and +0x633c
+// (0x7249b1 to 0x724a04, reached from the failed tests too); and the values read ahead of the
+// record's call for the later parts: the node's rotation and position (0x720863, 0x72089c to
+// 0x7208aa), VECTOR_W (0x72086b), the entry of +0x680 at the index +0x67c (0x7208e0), the point at
+// +0x1760 (0x720913 to 0x720945) and the int zeroed at 0x72066e.
+void Object016ac7c8::FUN_007204d0(float elapsed)
+{
+    ScopedLock059458a4 guard(lockad0);
+    if (fabsf(elapsed) < 0.00001f || !node || !(node->unknown24 & 1)) {
+        FUN_01367fa0(unknownb40);
+        return;
+    }
+    const NamedObject00726360 proxyFlags = {"CustomProxyFlags", this};
+    const NamedObject00726360 deltaFlags = {"RotPosDeltaFlags", this};
+    const NamedObject00726360 physicsFlags = {"PhysicsFlags", this};
+    Array05943280<NamedObject00726360> flagProperties;
+    flagProperties.push(proxyFlags);
+    flagProperties.push(deltaFlags);
+    flagProperties.push(physicsFlags);
+
+    Object016b85e0 *holder = node;
+    const bool hasModel = holder && holder->isKindOf(D_59453d8);
+    Model0148a5e0 *model = hasModel ? FUN_00ca2f80(holder) : 0;
+    CharacterAnimationExt *animation =
+        holder ? static_cast<CharacterAnimationExt *>(holder->component(D_57db090)) : 0;
+    const AnimationAssociationData *association = 0;
+    if (animation) {
+        CustomAnimationClip *clip = animation->customAnimationClip.get();
+        if (clip && clip->animationAssociationDatas.size())
+            association = clip->animationAssociationDatas[0].get();
+    }
+    if (holder && hasModel && model && animation && association && animation->unknown98) {
+        if (!(holder->unknown24 & 1))
+            return;
+        if (unknownae0 & 4)
+            FUN_00214e10(&unknown14d0);
+        if (unknown14d0.unknown8)
+            unknown14d0.FUN_00216780();
+        const Step007755e0 step(this, elapsed);
+    }
+}
 
 /* derived names: what FUN_00725d60 is handed third: the angle up may lean
  * by before it is turned back, at +0xe0 */

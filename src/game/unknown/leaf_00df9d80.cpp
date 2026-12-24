@@ -28,10 +28,11 @@ static inline void makeConstants00df9d80(JsDevice *device, JsUnknown **buffer)
  * FUN_00d2dc80, FUN_00d418a0 and 0xd420f4): the second row is used when the
  * source's +0x40 has its +0x58; each record's buffer made, column by
  * column, the second row's only when used; the block at +0x450 zeroed */
-void Object016bd480::FUN_00df9d80(const Source00df9d80 *source)
+void Object016bd480::FUN_00df9d80(Object016b8b70 *definition)
 {
     JsDevice *device = D_5835fb0->unknown2c8;
-    if (source->unknown40 && source->unknown40->unknown58)
+    const Layer00df9d80 *layer = static_cast<Layer00df9d80 *>(definition->reference40.get());
+    if (layer && layer->unknown58)
         unknown444 = 1;
     else
         unknown444 = 0;

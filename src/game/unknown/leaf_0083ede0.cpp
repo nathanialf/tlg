@@ -2,8 +2,8 @@
 #include "tlg_game_clamp.h"
 #include "tlg_game_object016a7650.h"
 #include "tlg_game_object016aed28.h"
-#include "tlg_game_unitdirection.h"
 #include "tlg_libc.h"
+#include "tlg_math.h"
 
 extern Type00503fb0 *D_581b510; /* derived name: the "GameObjectExt" component's type */
 
@@ -35,14 +35,28 @@ static inline bool operator!=(const Matrix01343890 &a, const Matrix01343890 &b)
     return false;
 }
 
-/* derived name: the cosine of the angle between two directions, each brought
- * to length one first (0x83f49b to 0x83f57b). In line in slot 10; that it is
- * a function of its own is inferred from the one condition it stands in */
-static inline float cosineBetween(const Float4A &a, const Float4A &b)
+/* derived name: a direction made of unit length where it stands, zero for one
+ * within 1e-5 of no length. Twice in slot 10, on a copy each: the three lanes
+ * are read together ahead of their squares and the first is made unit before
+ * the second is read (0x83f49b to 0x83f502, 0x83f506 to 0x83f55c), as in
+ * FUN_00978050 (0x9780a5 to 0x978101, 0x97810c to 0x978166) and FUN_00f7d610
+ * (0xf81573 to 0xf815db, 0xf815df to 0xf8164a); the users of unitDirection()
+ * read z behind the first two squares */
+static inline void makeUnit(Float4A &v) /* derived name */
 {
-    const Float4A from = unitDirection(a);
-    const Float4A to = unitDirection(b);
-    return from.x * to.x + from.y * to.y + from.z * to.z;
+    const float lengthSquared = v.x * v.x + v.y * v.y + v.z * v.z;
+    const float scale = lengthSquared - 1e-5f * 1e-5f > 0.0f ? 1.0f / sqrtf(lengthSquared) : 0.0f;
+    v.x *= scale;
+    v.y *= scale;
+    v.z *= scale;
+}
+
+/* the dot product of the first three lanes, of the two directions slot 10 has
+ * made unit: its sum is x, z, y with the first scale the left factor
+ * (0x83f56f to 0x83f577), as in FUN_00978050 (0x978178 to 0x978188) */
+static inline float dot(const Float4A &a, const Float4A &b) /* derived name */
+{
+    return a.x * b.x + a.y * b.y + a.z * b.z;
 }
 
 /* derived names: the volume's settings brought into their bounds and what
@@ -106,9 +120,6 @@ void Object016aed28::boundSettings()
  * while bit 4 is set), one no more above zero is cleared (slot 46 with 1).
  * Last, under the lock, the entries whose object is gone or of another type
  * are taken out. The hits are kept at +0x558 */
-// NONMATCHING: 4,357 bytes of 4,357, 901 instructions of 901, 893 aligned with registers masked (round 2498C, p2498b).
-// Left: the cosine alone (0x83f47f to 0x83f583): the node's three lanes read together ahead of their squares, the last
-// sum taken x, z, y, the first scale the left factor of its product (0x83f577).
 void Object016aed28::slot10(float)
 {
     if (!unknown558 && (unknown4f8 & 1))
@@ -144,10 +155,15 @@ void Object016aed28::slot10(float)
             if (!(object->flags5c & 1) && object->unknown30 && object->name == *slot15()) {
                 if (object->unknown3c || changed) {
                     const Object016b85e0 *node = object->node;
-                    if ((unknown2c8 <= -1.0f ||
-                         cosineBetween(localMatrix.rows[2], node->localMatrix.rows[2]) >=
-                             unknown2c8) &&
-                        node)
+                    if (unknown2c8 > -1.0f) {
+                        Float4A direction = localMatrix.rows[2];
+                        makeUnit(direction);
+                        Float4A other = node->localMatrix.rows[2];
+                        makeUnit(other);
+                        if (dot(direction, other) < unknown2c8)
+                            node = 0; /* inferred: one test of the node (0x83f5ab) for both */
+                    }
+                    if (node)
                         value = slot45(node->unknown120);
                 } else {
                     judged = 0;

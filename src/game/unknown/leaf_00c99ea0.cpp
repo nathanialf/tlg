@@ -16,23 +16,10 @@
  * arguments are not read. Its layer at +0x40 and the flags at +0x130 (one for
  * each size of the two rectangles) are FUN_00c9a770's. */
 
-/* the size of a rectangle snapped down to a step in each axis */
-static inline void snap(Float4A &snapped, const Float4A &rect, const float *step) /* derived name */
-{
-    snapped = rect;
-    const float width = step[0];
-    const float height = step[1];
-    if (width > 1.0f)
-        snapped.z = floorf(width * rect.z) / width;
-    if (height > 1.0f)
-        snapped.w = floorf(height * rect.w) / height;
-}
-
 static inline void update(Object016b8b70 *object) /* derived name */
 {
     FUN_00c99f90(object);
-    snap(object->snappedTilePan, object->texTilePan, &object->uvScrollSnap.x);
-    snap(object->snappedDetailTilePan, object->detailTilePan, &object->uvScrollSnap.z);
+    object->snapTilePans();
 }
 
 void FUN_00c99ea0(void *, Object016b8b70 *object) /* derived name */

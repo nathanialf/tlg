@@ -5,6 +5,7 @@
 #define TLG_GAME_OBJECT016B8B70_H
 
 #include "tlg_game_color0134a530.h"
+#include "tlg_libc.h"
 #include "tlg_types.h"
 #include "tlg_game_array.h"
 #include "tlg_game_array01343a80.h"
@@ -46,6 +47,19 @@ struct Weight00c9ac00 { /* derived name */
     float weight; /* +0x4 */
 };
 
+/* derived name: a rectangle copied, its last two floats then taken down to a multiple of a
+ * step's inverse in each axis; a step of 1 or less leaves the float as copied */
+inline void snapTilePan(Float4A &snapped, const Float4A &rect, const float *step)
+{
+    snapped = rect;
+    const float width = step[0];
+    const float height = step[1];
+    if (width > 1.0f)
+        snapped.z = floorf(width * rect.z) / width;
+    if (height > 1.0f)
+        snapped.w = floorf(height * rect.w) / height;
+}
+
 class Object016b8b70 : public Object016ba268 /* derived name */
 {
   public:
@@ -55,6 +69,14 @@ class Object016b8b70 : public Object016ba268 /* derived name */
      * values */
     Object016b8b70(const Name &name);
     virtual ~Object016b8b70();
+
+    /* derived name: both tile pans snapped to uvScrollSnap. In line in FUN_00c99ea0,
+     * FUN_00c9a9d0 and FUN_00d418a0 (0xd419b6 to 0xd41a8d) */
+    void snapTilePans()
+    {
+        snapTilePan(snappedTilePan, texTilePan, &uvScrollSnap.x);
+        snapTilePan(snappedDetailTilePan, detailTilePan, &uvScrollSnap.z);
+    }
 
     /* +0x40 to +0x90: eleven counted references, released last first by
      * the destructor (0xc9b93d to 0xc9bec2); Object016b91f0's constructor
@@ -98,10 +120,14 @@ class Object016b8b70 : public Object016ba268 /* derived name */
     float incidenceAngleYupCutoff;     /* +0xc8 */
     float bloomIntensityOffset;        /* +0xcc */
     int uvSelect;                      /* +0xd0 */
-    unsigned materialFlags;            /* +0xd4 */
-    unsigned extStreamFlags;           /* +0xd8 */
-    int twoSidedFlip;                  /* +0xdc */
-    Float2 parallax;                   /* +0xe0 */
+
+  public:
+    unsigned materialFlags; /* +0xd4: 0x1000 scrolls by the frame's time (0xd4191c) */
+
+  private:
+    unsigned extStreamFlags; /* +0xd8 */
+    int twoSidedFlip;        /* +0xdc */
+    Float2 parallax;         /* +0xe0 */
 
   public:
     /* +0xf0: copied whole to +0x110 (0xc99eb1); an emitter's is 1 over its
@@ -161,16 +187,19 @@ class Object016b8b70 : public Object016ba268 /* derived name */
 
   private:
     Ref00503fb0<Object016b9108> reference1d8; /* +0x1d8 */
-    int unknown1e0;                           /* +0x1e0: zero from the constructor */
 
   public:
-    int connectedToBatch; /* +0x1e4: 1 in the default one (0xc34aee) */
+    /* +0x1e0: held as the writer while the object at +0x38 is replaced and
+     * filled (0xd41ac9, 0xd41da6); zero from the constructor */
+    ReadLock01331c10 objectLock; /* derived name */
+    int connectedToBatch;        /* +0x1e4: 1 in the default one (0xc34aee) */
 };
 
 /* derived name: enters a material definition in the table below (called from
- * FUN_00c32940 for the default one, 0xc34afc, and by leaf_00c99ea0.cpp; not
- * written) */
-void FUN_00c99f90(Object016b8b70 *definition);
+ * FUN_00c32940 for the default one, 0xc34afc, by leaf_00c99ea0.cpp and by
+ * leaf_00d42170.cpp; not written). Its answer, not 0 where the object kept at
+ * +0x38 is to be made again, is read at 0xd41b87 and 0xd41ef7 */
+int FUN_00c99f90(Object016b8b70 *definition);
 
 /* derived names: the table of 0x1000 objects by number at 0x593b140, its
  * count at 0x593b13c and its spin lock at 0x593b138; filled by FUN_00c99f90,

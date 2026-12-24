@@ -22,14 +22,15 @@ struct PairKeyGreater0018d960 /* derived name */
     }
 };
 
-// NONMATCHING: the first scan's key load kept apart from its compare (`mov
-// ebx; cmp ebx, r8d`, the base folds it), so one register fewer: the stack
-// guard's address is loaded again at the end where the base keeps it in
-// r12 (docs/NOTES.md, Round 63A; the second scan's two increments are the
-// base's since the template tests j != i, Round 70A). Round 101A: the same TU compiled
-// without -g folds the load as the base (`lea; lea; cmp dword ptr [...], r8d`, the registers
-// still apart): the DBG_VALUE is the cause; the comparator taking its entries by value, or
-// returning hkBool, leaves it in place.
+// NONMATCHING: one instruction. The first scan's key is loaded ahead of its
+// compare (`mov ebx; cmp ebx, r8d`) where the base compares it in memory
+// (0x18e123); every other instruction is the base's. Without -g the load
+// folds (docs/NOTES.md, Round 101A): the comparator's debug value for `b`
+// stands between the load and the compare. ScheduleDAGSDNodes.cpp 866 to 891
+// (LLVM 3.3) puts it there when an ordered instruction comes before the
+// load, here the index's shift (0x18e118); the 8-byte instances (0x18e1e0,
+// 0x18f290) have none and fold. The entries by value and an hkBool result
+// change nothing.
 /* The entries' sort (0x18e0b0, called at 0x18dcf8). */
 template void hkAlgorithm::quickSortRecursive(PairSortEntry0018d960 *pArr, int d, int h,
                                               PairKeyGreater0018d960 cmpLess);

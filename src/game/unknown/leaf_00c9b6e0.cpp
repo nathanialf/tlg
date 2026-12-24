@@ -4,7 +4,7 @@
 #include "tlg_game_object016bda38.h"
 
 /* FUN_00c9ac00 (tlg_game_object016b8b70.h) */
-Object016b8b70::Object016b8b70(const Name &name) : Object016ba268(name), unknown1e0(0)
+Object016b8b70::Object016b8b70(const Name &name) : Object016ba268(name), objectLock()
 {
     Member05938c40_38 *defaults = D_5938c40->unknown38;
     reference50.set(defaults->textures.whiteTexture.get());

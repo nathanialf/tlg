@@ -1,5 +1,6 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_array01368c90.h"
+#include "tlg_game_debug_draw.h"
 #include "tlg_game_direction.h"
 #include "tlg_game_pointrotation.h"
 #include "tlg_game_pose0102fae0.h"
@@ -11,6 +12,16 @@
 template <class V> static inline float squareOf(const V &v)
 {
     return v.x * v.x + v.y * v.y + v.z * v.z;
+}
+
+/* derived name: a point's x, y and z set, its w kept: the three values are formed before the first is
+ * stored (0x21dc04 to 0x21dc0c, 0x21dc1c; 0x21dc10 to 0x21dc18, 0x21dc26). leaf_007a88e0.cpp's helper
+ * of the same name, read there from RagdollNodeConstraint::move (0x7a8ada to 0x7a8afd) */
+static inline void setPoint(Float4A &position, float x, float y, float z)
+{
+    position.x = x;
+    position.y = y;
+    position.z = z;
 }
 
 /* derived name: the box around two boxes, the first one's side first in each compare (0x21db3f to
@@ -25,9 +36,6 @@ static inline Box013398d0 boxAround(const Box013398d0 &a, const Box013398d0 &b)
                                a.high.z > b.high.z ? a.high.z : b.high.z, 1.0f));
 }
 
-// NONMATCHING: 1,504 bytes of 1,564. The plane's last lane is stored into the way's start ahead of the point's reads in the
-// base (0x21dbd7), behind them here; in the walk over the edges the point's x lies in the frame there (0x21dcae), in a
-// register here.
 void FUN_0021da40(Float4A *nearest, const Record00220c10 *triangle, const Float4A *point, int *part)
 {
     /* the longest way there can be between the point and the triangle: the diagonal of the box around
@@ -35,7 +43,10 @@ void FUN_0021da40(Float4A *nearest, const Record00220c10 *triangle, const Float4
     Box013398d0 pointBox;
     pointBox.extend(point->x, point->y, point->z);
     Box013398d0 triangleBox;
-    for (int i = 0; i < 3; ++i)
+    /* the index of the three loops, declared ahead of the nearest edge's: the walk's -1 is made ahead of
+     * its zero (0x21dca2, 0x21dca8). That the three share it is inferred */
+    int i;
+    for (i = 0; i < 3; ++i)
         triangleBox.extend(triangle->corners[i].x, triangle->corners[i].y, triangle->corners[i].z);
     const Box013398d0 box = boxAround(pointBox, triangleBox);
     const Float4A diagonal = box.high - box.low;
@@ -46,11 +57,14 @@ void FUN_0021da40(Float4A *nearest, const Record00220c10 *triangle, const Float4
     nearest->unaligned() = FLOAT4_POINT_ORIGIN;
 
     /* the face: the way through the point along the plane's normal, that far to both sides. Both ends
-     * keep the plane's last lane (0x21dbd7, 0x21dbee) */
+     * begin as the scaled normal and keep the plane's last lane (0x21dbd7, 0x21dbee); the start's is
+     * stored ahead of the point's reads (0x21dbda), the end's behind them */
     const Vector01063ac0 &plane = triangle->plane;
     const Float4A offset(plane.x * reach, plane.y * reach, plane.z * reach, plane.w);
-    const Float4A from = offset + *point;
-    const Float4A to(point->x - offset.x, point->y - offset.y, point->z - offset.z, offset.w);
+    Float4A from = offset;
+    setPoint(from, offset.x + point->x, offset.y + point->y, offset.z + point->z);
+    Float4A to = offset;
+    setPoint(to, point->x - offset.x, point->y - offset.y, point->z - offset.z);
     Float4A met;
     if (FUN_0021e060(&triangle->corners[0], &triangle->corners[1], &triangle->corners[2], &plane,
                      &from, &to, &met, 0)) {
@@ -68,14 +82,20 @@ void FUN_0021da40(Float4A *nearest, const Record00220c10 *triangle, const Float4
     const float reachSquared = reach * reach;
     Float4A ways[3];
     int edge = -1;
-    for (int i = 0; i < 3; ++i) {
-        const Vector01063ac0 &start = triangle->corners[i];
+    for (i = 0; i < 3; ++i) {
+        /* the first corner is a value of its own, its lanes read one by one (0x21dce3, 0x21dce8,
+         * 0x21dced), all three ahead of the second's: that order is inferred, from the registers the
+         * lanes stand in (z before y: xmm11, xmm12) */
+        const Vector01063ac0 &corner = triangle->corners[i];
+        const Vector01063ac0 start(corner.x, corner.y, corner.z, corner.w);
         const Vector01063ac0 &end = triangle->corners[(i + 1) % 3];
         Vector01063ac0 direction(end.x - start.x, end.y - start.y, end.z - start.z, end.w);
         const float lengthSquared = squareOf(direction);
         direction.normalize();
-        const float along = (point->x - start.x) * direction.x +
-                            (point->y - start.y) * direction.y + (point->z - start.z) * direction.z;
+        /* the way from the edge's first corner, made whole ahead of its products (0x21dd9e, 0x21dda7,
+         * 0x21ddac; 0x21ddb1 to 0x21ddb9) */
+        const Float4A past(point->x - start.x, point->y - start.y, point->z - start.z, 0.0f);
+        const float along = past.x * direction.x + past.y * direction.y + past.z * direction.z;
         if (along < 0.0f) {
             /* ahead of the edge: its first corner, kept only within reach (0x21ddcf to 0x21de40) */
             const Float4A way = wayTo(start, *point);
@@ -93,12 +113,12 @@ void FUN_0021da40(Float4A *nearest, const Record00220c10 *triangle, const Float4
             ways[i] = way;
             ways[i].w = sqrtf(squared);
         } else {
-            /* on it: kept ahead of the test (0x21de76 to 0x21deab). The way to the first corner is
-             * written out here: each lane adds the product to that difference (0x21de50 to 0x21de7b),
-             * where through wayTo() y and z are added in another order */
-            ways[i] = Float4A(start.x - point->x + direction.x * along,
-                              start.y - point->y + direction.y * along,
-                              start.z - point->z + direction.z * along, direction.w);
+            /* on it: the foot on the edge, and the way to it kept ahead of the test (0x21de76 to
+             * 0x21deab). The three products are made ahead of the differences: each sum stands in its
+             * product's register (0x21de5d to 0x21de65; 0x21de69, 0x21de6d, 0x21de7b) */
+            const Float4A foot(start.x + direction.x * along, start.y + direction.y * along,
+                               start.z + direction.z * along, direction.w);
+            ways[i] = foot - *point;
             const float squared = squareOf(ways[i]);
             if (squared >= reachSquared)
                 continue;
@@ -117,7 +137,7 @@ void FUN_0021da40(Float4A *nearest, const Record00220c10 *triangle, const Float4
     }
 
     /* the first corner within reach (0x21df8a to 0x21e012) */
-    for (int i = 0; i < 3; ++i) {
+    for (i = 0; i < 3; ++i) {
         const Vector01063ac0 &corner = triangle->corners[i];
         const Float4A way(point->x - corner.x, point->y - corner.y, point->z - corner.z, 0.0f);
         if (squareOf(way) < reachSquared) {
@@ -165,22 +185,20 @@ static inline Float4A unitOr(const Float4A &v, const Float4A &fallback)
     return Float4A(unit.x, unit.y, unit.z, v.w);
 }
 
-// NONMATCHING: 1,381 bytes of 1,365. The level angle is tested ahead of the distance in the base (0x21f6e5 to 0x21f717),
-// behind it here.
+// NONMATCHING: 1,371 bytes of 1,365, 256 instructions of 256: the order in which the held values begin and end (0x21f3b6 to
+// 0x21f425, 0x21f719 to 0x21f785, 0x21f7a3 to 0x21f881), the mask's spill (0x21f36b) and the length's store (0x21f58f).
 void Object0021e350::FUN_0021f350(Hit0021f8b0 *hit, const Float4A *rotation,
                                   const Float4A *position, int mask, int, float farthest,
                                   float fromUp, float fromForward) const
 {
-    /* the answer so far, one record written out member by member at the end: its distance is held as
-     * an integer throughout (0x21f3be, 0x21f726, 0x21f817), as a member only copied there is. Both
-     * places begin as the origin: their lanes are held and written as integers, as the copy of that
-     * constant leaves them (0x21f3c8 to 0x21f425, 0x21f82b to 0x21f881) */
-    Hit0021f8b0 best;
-    best.distance = FLT_MAX;
-    best.index = -1;
-    best.point = Float4A(FLOAT4_POINT_ORIGIN);
-    best.normal = Float4A(FLOAT4_POINT_ORIGIN);
-    best.triangle = -1;
+    /* the answer so far, as FUN_0021f8b0 keeps it. Both places begin as the origin: their lanes are
+     * held and written as integers, as the copy of that constant leaves them (0x21f3c8 to 0x21f425,
+     * 0x21f82b to 0x21f881) */
+    float distance = FLT_MAX;
+    int index = -1;
+    Float4A point(FLOAT4_POINT_ORIGIN);
+    Float4A normal(FLOAT4_POINT_ORIGIN);
+    int triangle = -1;
     for (unsigned i = 0; i < results.size(); ++i) {
         const Record00220c10 &found = results.at(i);
         if (!(found.mark.mask & mask))
@@ -202,17 +220,22 @@ void Object0021e350::FUN_0021f350(Hit0021f8b0 *hit, const Float4A *rotation,
             continue;
         if (fabsf(turn) > fromForward)
             continue;
-        if (best.distance > length) {
-            best.distance = length;
-            best.index = foundIndex;
-            best.point = nearest;
-            best.normal = Float4A(found.plane.x, found.plane.y, found.plane.z, 0.0f);
-            best.triangle = i;
+        if (distance > length) {
+            distance = length;
+            index = foundIndex;
+            point = nearest;
+            normal = Float4A(found.plane.x, found.plane.y, found.plane.z, 0.0f);
+            triangle = i;
         }
     }
-    hit->distance = best.distance;
-    hit->index = best.index;
-    hit->point = best.point;
-    hit->normal = best.normal;
-    hit->triangle = best.triangle;
+    /* INFERRED: a debug draw, empty here, takes the distance by its address (tlg_game_debug_draw.h).
+     * Its trace: the distance is still read from memory where the file stage orders the two last
+     * tests, so the angle's stands ahead of it (0x21f6f1, 0x21f70f), and it is held as an integer
+     * (0x21f3be, 0x21f726, 0x21f817), where FUN_0021f8b0's is a float (0x21f9df) */
+    debugDrawValue(distance);
+    hit->distance = distance;
+    hit->index = index;
+    hit->point = point;
+    hit->normal = normal;
+    hit->triangle = triangle;
 }

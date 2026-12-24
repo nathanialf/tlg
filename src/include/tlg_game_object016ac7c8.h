@@ -7,14 +7,17 @@
 #include <stddef.h>
 
 #include "tlg_game_array.h"
+#include "tlg_game_collection00214e10.h"
 #include "tlg_game_creation.h"
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object00774560.h"
 #include "tlg_game_object0136a700.h"
 #include "tlg_game_object016b85e0.h"
+#include "tlg_game_object016bdb18.h"
 #include "tlg_game_rigidbodyext.h"
 #include "tlg_game_table00205f60.h"
+#include "tlg_math.h"
 #include "tlg_types.h"
 
 /* derived names: the class whose vtable is at 0x16ac7c8
@@ -37,6 +40,11 @@ class Object016ac7c8 : public CharacterProxyExt /* derived name */
 
     /* slot 7 (FUN_00719ab0): named as the base's slot is */
     virtual void FUN_001af750();
+
+    /* the character's step (func_007253f0.cpp): its word stands at 0x16ac860 in the class's
+     * vtable, behind FUN_00719c40's and FUN_0071f220's; the slots between are not declared yet,
+     * so it is a plain member here */
+    void FUN_007204d0(float elapsed); /* derived name */
 
     unsigned FUN_00724a90(Array05943280<Object016b9108 *> &objects) const;
 
@@ -66,12 +74,23 @@ class Object016ac7c8 : public CharacterProxyExt /* derived name */
      * FUN_007d6590 (`lock cmpxchg [rcx+0xad0]` at 0x7d67f2) and around
      * FUN_007251f0 by FUN_007d6b30 (0x7d6ddf) */
     Lock059458a4 lockad0;
-    u8 unknownad4[0x64];
+    u8 unknownad4[0xc];
+    int unknownae0; /* +0xae0: bit 2 puts the object at +0x14d0 back (0x7208b1) */
+    u8 unknownae4[0x54];
     Object016b9108 *unknownb38; /* +0xb38: what slot 10 hands out; not traced */
-    u8 unknownb40[0xb8];
+    Object016bdb18
+        *unknownb40; /* +0xb40: emptied by FUN_01367fa0 when no step is made (0x720640) */
+    u8 unknownb48[0x48];
+    Quaternion rotDelta; /* +0xb90: "rotDelta", its flag 0x20 */
+    Float4A posDelta;    /* +0xba0: "posDelta" */
+    u8 unknownbb0[0x48];
     Ref00503fb0<Object016b85e0> Entity; /* +0xbf8: "Entity": the node slot 7 names */
     void *unknownc00;                   /* +0xc00: "RigidBodyExt"; tested by slot 7 */
-    u8 unknownc08[0x1418];
+    u8 unknownc08[0x8c8];
+    /* +0x14d0: put back by FUN_00214e10 (0x7208f3), then stepped by FUN_00216780 while its int
+     * at +0x8 is set (0x7208f8 to 0x72090e) */
+    Object00214e10 unknown14d0;
+    u8 unknown1790[0x890];
     /* +0x2020: built by the constructor (0x7052a5); FUN_010532f0 reads its wall's marks and
      * distances to the left and to the right (0x1059977 to 0x10599b8) */
     Object0136a700 sensors; /* derived name */
@@ -97,7 +116,10 @@ class Object016ac7c8 : public CharacterProxyExt /* derived name */
 static_assert(offsetof(Object016ac7c8, dynamics) == 0x6b0 &&
                   offsetof(Object016ac7c8, lockad0) == 0xad0 &&
                   offsetof(Object016ac7c8, unknownb38) == 0xb38 &&
+                  offsetof(Object016ac7c8, unknownb40) == 0xb40 &&
+                  offsetof(Object016ac7c8, rotDelta) == 0xb90 &&
                   offsetof(Object016ac7c8, Entity) == 0xbf8 &&
+                  offsetof(Object016ac7c8, unknown14d0) == 0x14d0 &&
                   offsetof(Object016ac7c8, sensors) == 0x2020 &&
                   offsetof(Object016ac7c8, unknown5ab0) == 0x5ab0 &&
                   offsetof(Object016ac7c8, second) == 0x5b50 && sizeof(Object016ac7c8) == 0xade0,

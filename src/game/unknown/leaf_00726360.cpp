@@ -1,18 +1,12 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_name.h"
+#include "tlg_game_namedobject00726360.h"
 #include "tlg_game_object016b9108.h"
 #include "tlg_game_object016c7020.h"
 #include "tlg_game_property00e78f90.h"
 
 /* the property of a name's index in a type's own table (leaf_00cb7d00.cpp) */
 int FUN_00cb7d00(const Type00503fb0 *type, unsigned key, Property00e78f90 *property);
-
-/* derived names: an object with the name of the property to change in it,
- * 0x10 bytes (FUN_007204d0's two calls pass an array of them) */
-struct NamedObject00726360 { /* derived name */
-    const char *name;        /* +0x0 */
-    Object016b9108 *object;  /* +0x8 */
-};
 
 /* derived names: FUN_00726360: the flag that `value` names in each
  * object's property of the flags kind (an enumeration of the kind 1) set
