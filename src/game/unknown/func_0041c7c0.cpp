@@ -187,25 +187,27 @@ static inline float distanceLeft(const Object0134b370 &query)
  * between 0 and 1 and the object it holds with a value at +0x30 (0x41d749 to
  * 0x41d785, 0x41d89d to 0x41d8de; again at 0x41dba4 and 0x41dd11). That the
  * object is an Object01343880 is inferred from that place alone */
-static inline bool isMet(const Record00415bb0 &segment)
+static inline bool isMet(const Member013455b0 &segment)
 {
-    if (segment.fraction < 0.0f || segment.fraction > 1.0f)
+    if (segment.record20.unknown10 < 0.0f || segment.record20.unknown10 > 1.0f)
         return false;
-    const Object01343880 *met = static_cast<const Object01343880 *>(segment.held98.get());
+    const Object01343880 *met =
+        static_cast<const Object01343880 *>(segment.record20.unknown78.get());
     return met && met->unknown30 != 0;
 }
 
 /* derived name: a segment's line put in the list, with the point at its
  * fraction, its w the start's (0x41d73b to 0x41d885, 0x41dba4 to 0x41dcde) */
-static inline void addLine(Array05943280<Record00422a30> &lines, const Record00415bb0 &segment)
+static inline void addLine(Array05943280<Record00422a30> &lines, const Member013455b0 &segment)
 {
-    const Float4A &from = segment.from;
-    const Float4A &to = segment.to;
-    lines.push(Record00422a30(from, to, isMet(segment),
-                              Float4A((to.x - from.x) * segment.fraction + from.x,
-                                      (to.y - from.y) * segment.fraction + from.y,
-                                      (to.z - from.z) * segment.fraction + from.z, from.w),
-                              segment.unknown20));
+    const Float4A &from = segment.rotation0;
+    const Float4A &to = segment.rotation10;
+    lines.push(
+        Record00422a30(from, to, isMet(segment),
+                       Float4A((to.x - from.x) * segment.record20.unknown10 + from.x,
+                               (to.y - from.y) * segment.record20.unknown10 + from.y,
+                               (to.z - from.z) * segment.record20.unknown10 + from.z, from.w),
+                       Float4(segment.record20.unknown0)));
 }
 
 /* derived name: the work of the states 2 and 3: the next names of names678
@@ -457,17 +459,17 @@ void Object016a9838::FUN_0041c7c0(const Float4A &point)
         if (flags294 & 0x40) {
             u64 last = 0xffffffffu;
             for (unsigned i = 0; i < entries.size(); ++i) {
-                const unsigned count = entries.at(i).count18;
-                const Record00415bb0 *segments = entries.at(i).records;
+                const unsigned count = entries.at(i).count;
+                const Member013455b0 *segments = entries.at(i).entries;
                 for (unsigned j = 0; j < count; ++j) {
-                    const Record00415bb0 &segment = segments[j];
-                    const Name &name = names690.at(segment.index);
+                    const Member013455b0 &segment = segments[j];
+                    const Name &name = names690.at(reinterpret_cast<u64>(segment.unknowna0));
                     if (!findNamed<Object016b2b90>(name, D_5829b28))
                         continue;
                     addLine(lines7e0, segment);
                     /* read once: compared, then kept over the calls to be the last
                      * (0x41d88a, 0x41d88d, 0x41d8ef) */
-                    const u64 index = segment.index;
+                    const u64 index = reinterpret_cast<u64>(segment.unknowna0);
                     if (last == index)
                         continue;
                     if (isMet(segment)) {
@@ -502,17 +504,17 @@ void Object016a9838::FUN_0041c7c0(const Float4A &point)
             float best = 0.0f;
             u64 last = 0xffffffffu;
             for (unsigned i = 0; i < entries.size(); ++i) {
-                const unsigned count = entries.at(i).count18;
-                const Record00415bb0 *segments = entries.at(i).records;
+                const unsigned count = entries.at(i).count;
+                const Member013455b0 *segments = entries.at(i).entries;
                 for (unsigned j = 0; j < count; ++j) {
-                    const Record00415bb0 &segment = segments[j];
-                    const Object016b2b90 *area =
-                        findNamed<Object016b2b90>(names6a8.at(segment.index), D_5829b28);
+                    const Member013455b0 &segment = segments[j];
+                    const Object016b2b90 *area = findNamed<Object016b2b90>(
+                        names6a8.at(reinterpret_cast<u64>(segment.unknowna0)), D_5829b28);
                     if (!area)
                         continue;
                     addLine(lines7e0, segment);
                     /* as in the state 6 (0x41dcf8, 0x41dcfb, 0x41e423) */
-                    const u64 index = segment.index;
+                    const u64 index = reinterpret_cast<u64>(segment.unknowna0);
                     if (last == index)
                         continue;
                     if (isMet(segment)) {

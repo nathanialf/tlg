@@ -4,7 +4,7 @@
 void Object016a9838::clearEntries()
 {
     for (unsigned i = 0; i < entries.size(); i++)
-        delete[] entries.at(i).records;
+        delete[] entries.at(i).entries;
     entries.removeAll();
 }
 

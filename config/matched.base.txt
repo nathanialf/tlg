@@ -570,7 +570,7 @@ FUN_000343e0 src/libs/unknown/func_00034490.cpp _ZL46finishLoadedObjecthknpDynam
 FUN_00034440 src/libs/unknown/func_00034490.cpp _ZL45finishLoadedObjecthknpStaticCompoundShapeDataPvi
 FUN_00034e00 src/libs/unknown/func_000349b0.cpp _ZL57finishLoadedObjecthknpCompressedMeshShapeInternalsKeyMaskPvi
 FUN_00035c60 src/libs/unknown/func_00035c60.cpp _ZL50finishLoadedObjecthknpVehicleDefaultVelocityDamperPvi
-FUN_000361c0 src/libs/unknown/func_000361c0.cpp
+FUN_000361c0 src/libs/unknown/func_000361c0.cpp _ZL45finishLoadedObjecthknpCharacterRigidBodyCinfoPvi
 FUN_000377c0 src/libs/unknown/func_000377c0.cpp _ZL37finishLoadedObjecthknpMaterialPalettePvi
 FUN_000378b0 src/libs/unknown/func_00037900.cpp _ZL53finishLoadedObjecthknpVehicleDefaultAnalogDriverInputPvi
 FUN_000378e0 src/libs/unknown/func_00037900.cpp _ZL52finishLoadedObjecthknpVehicleDriverInputAnalogStatusPvi
@@ -16128,3 +16128,6 @@ _ZN14Object00015700C1Ei src/libs/unknown/func_00015e00.cpp
 FUN_00094c60 src/libs/unknown/func_00094c60.cpp _ZN13hkBlockStream12FUN_00094c60EP10BlockCache
 FUN_00094880 src/libs/unknown/func_00094990.cpp _ZN13hkBlockStream12FUN_00094880EP10BlockCache
 FUN_0081bb10 src/game/unknown/leaf_0081bb10.cpp
+FUN_000361e0 src/libs/unknown/func_000361c0.cpp _GLOBAL__I_a
+FUN_00aa3b20 src/game/unknown/leaf_00aa3b20.cpp _ZN14Object016b2d80D1Ev
+FUN_00e10cd0 src/game/unknown/leaf_00e10cd0.cpp

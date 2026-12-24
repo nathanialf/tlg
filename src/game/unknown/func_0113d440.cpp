@@ -310,14 +310,28 @@ static inline void setSegment(Element016d5cb0 &segment, const Frame016c1128 &fra
     segment.unknown70 = frame.unknown10.xyzw;
 }
 
-/* derived name: the same from a position and a rotation just made, as setFrame(): the rotation one copy of four plain
- * floats, unaligned at both ends (0x11316b9, 0x11316bd) */
-static inline void setSegment(Element016d5cb0 &segment, const JointFrame013eb0a0 &frame)
+/* derived name: a position and a rotation just made, stored as a segment: the rotation one copy of four plain
+ * floats, unaligned at both ends (0x11316b9, 0x11316bd). The frame is made ahead of the segment's read: its array's data
+ * is read behind the blend's call (0x1131643, 0x1131660), its place's three lanes together ahead of their products (0x1131648
+ * to 0x1131658; 0x1132c33 to 0x1132c43) */
+static inline void storeAsSegment(const JointFrame013eb0a0 &frame, Element016d5cb0 &segment)
 {
-    segment.reach94 =
-        sqrtf(frame.position.x * frame.position.x + frame.position.y * frame.position.y +
-              frame.position.z * frame.position.z);
+    const Vector0077bac0 place(frame.position);
+    segment.reach94 = sqrtf(place.x * place.x + place.y * place.y + place.z * place.z);
     segment.unknown70.data() = frame.rotation;
+}
+
+/* derived name: a frame between two, handed back by value. FUN_00f861d0 itself writes through its first parameter and hands
+ * nothing back (rax is not set at its return, 0xf865b5). INFERRED from the slots: the two frames made so (0x1131643,
+ * 0x11316f6) stand each in a slot that nothing else in followTarget() takes (-0x270, -0x3d0), as a call's value does and
+ * a local, whose slot is taken again, does not (-0x250 at 0x1133061). The same is seen at 0x10d07d9, 0x10d0825, 0x10d0871
+ * (FUN_010ce940) and 0x119d21b to 0x119d30b (FUN_0119aa00): blends one after another, each in a slot of its own */
+static inline JointFrame013eb0a0 blend(const Frame016c1128 &from, const Frame016c1128 &to,
+                                       float weight)
+{
+    JointFrame013eb0a0 frame;
+    FUN_00f861d0(frame, from, to, weight);
+    return frame;
 }
 
 /* derived names: a pair and a vector moved from one toward another by a weight, as lerp013d43c0() moves a number, the end
@@ -557,14 +571,11 @@ inline void Command016c1640::followTarget()
                 self->unknown404 < 1e-10f ? 1.0f : unknown18->unknown10->step14 / self->unknown404;
             unknown1964 = clampTo(unknown1964, 0.0f, 1.0f);
             for (int i = 0; i < 7; ++i) {
-                JointFrame013eb0a0 between;
-                FUN_00f861d0(between, frameOf(segments18f0[i]), frameOf(segments1908[i]),
-                             unknown1964);
-                setSegment(segments18f0[i], between);
+                storeAsSegment(
+                    blend(frameOf(segments18f0[i]), frameOf(segments1908[i]), unknown1964),
+                    segments18f0[i]);
             }
-            JointFrame013eb0a0 between;
-            FUN_00f861d0(between, frame1920, frame1940, unknown1964);
-            setFrame(frame1920, between);
+            setFrame(frame1920, blend(frame1920, frame1940, unknown1964));
         }
 
         /* pose 3, what is held and pose 6, each segment taken out of the space of the one before it (0x1131785 to
@@ -673,7 +684,7 @@ inline void Command016c1640::followTarget()
              * the length's making (0x1132c58) and copied so into the segment (0x1132ca7, 0x1132caf), where the neck's
              * goes over as one aligned vector (0x1130876, 0x113087c) */
             const Frame016c1128 local = toParentSpace(followed[i], aboveBlended);
-            setSegment(blended[i], JointFrame013eb0a0(local.unknown0, local.unknown10.xyzw));
+            storeAsSegment(JointFrame013eb0a0(local.unknown0, local.unknown10.xyzw), blended[i]);
             aboveBlended = followed[i];
         }
         const Float4A end(followed[6].unknown0);
@@ -1232,7 +1243,7 @@ inline void Command016c1640::placeHead()
  * anew; the pivot set asked for is taken (the one at +0x2e8 once, else the one at +0x2e0, else the first), and the set
  * at +0x2d8, a copy of it when there is none, moves towards it by pivotSetInterp. */
 // In this file for the vector constants it reads (0x5ad3520 to 0x5ad3580: 0x112c6ed, 0x112c754, 0x112c7ab, 0x112c830).
-// NONMATCHING: written whole (0x112bcd0 to 0x11331b2) and not equal: round 2444F, 29,859 bytes of 29,922. Open in
+// NONMATCHING: written whole (0x112bcd0 to 0x11331b2) and not equal: round 2446F, 29,859 bytes of 29,922. Open in
 // it: `this`, spilled at once in the base (0x112bceb) and held in a register here; the order of the interpolation's
 // loads (0x112bfed); the way of a released object, which joins the flag's one test in the base (0x112cc2b to
 // 0x112ccb3) and has a test of its own here; ctrlFlags 0x20 and 0x100, two tests about `forced` in the base (0x112d9b4
@@ -1240,7 +1251,7 @@ inline void Command016c1640::placeHead()
 // 0x112e202) and behind it here; the releases of the chain's lists, two sets in the base (0x1131726 to 0x1132479,
 // 0x11330a7 to 0x1133167) and one here; the address of the root's rotation, kept over the chain's loop in the base
 // (0x1131804, 0x1132b51); the swing's lanes, all read ahead of their negation in the base (0x1132a84 to 0x1132abf);
-// 0x50 bytes of the frame.
+// 0x10 bytes of the frame (a slot of its own for the turn made at 0x112c90e).
 void Command016c1640::FUN_0112bcd0(float step)
 {
     Object016c1640 *const gaze = owner;

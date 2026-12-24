@@ -48,7 +48,7 @@ struct Cut010532f0 { /* derived name */
     Cut010532f0(const Vector01063ac0 &from_, const Vector01063ac0 &to_, const Vector01063ac0 &plane,
                 int triangle_)
         : from(from_.x, from_.y, from_.z, from_.w), to(to_.x, to_.y, to_.z, to_.w),
-          normal(plane.x, plane.y, plane.z, 0.0f), triangle(triangle_)
+          normal(plane[0], plane[1], plane[2], 0.0f), triangle(triangle_)
     {
     }
 

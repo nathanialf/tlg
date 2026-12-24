@@ -11,21 +11,8 @@
 #include "tlg_game_node.h"
 #include "tlg_game_object016b85e0.h"
 #include "tlg_game_object016b9108.h"
-#include "tlg_game_record00415bb0.h"
+#include "tlg_game_object016c70f8.h"
 #include "tlg_game_record00422a30.h"
-
-/* derived names: the 48-byte entries of the array at +0x6c8 below, each
- * destroyed through its vtable's slot 0, with the records at +0x10 */
-class Entry00415bb0 /* derived name */
-{
-  public:
-    virtual ~Entry00415bb0();
-
-    u8 unknown8[0x8];
-    Record00415bb0 *records; /* +0x10 */
-    unsigned count18;        /* +0x18: how many records (0x41d642, 0x41daa0) */
-    u8 unknown1c[0x14];
-};
 
 /* derived names: the 0x1c-byte records of the array at +0x7c8 below: an area and what
  * FUN_0041c7c0 weighs it by (0x41de91 to 0x41e33d) */
@@ -85,10 +72,12 @@ class Object016a9838 : public Object016b9108 /* derived name */
      * Its callers in FUN_00416db0 hand over the address of +0x60 or of +0x640 */
     void FUN_0041c7c0(const Float4A &point);
 
-    /* the names between two points put in the array: whether it is done. Its two callers, both in
-     * FUN_0041c7c0, hand over the addresses of two points and of the array at +0x690 or +0x6a8
-     * (0x41d379, 0x41ef08) and test the result as an int. What it does with them is not read */
-    int FUN_00420420(const Float4A &from, const Float4A &to, Array05943280<Name> &names);
+    /* the world asked whether the nodes named can be seen from a point: up to 64 queries made
+     * for the next names from +0x6c4 on, five for a node (one to its middle, four to the ends
+     * of its width) and one for a narrow one, and put on the queue as one command that entries
+     * keeps. Whether every name was asked about. The point is copied into each query
+     * (0x420a92, 0x420cd5): neither address is kept */
+    int FUN_00420420(const Float4A &from, const Float4A &look, Array05943280<Name> &names);
 
     /* a direction, returned through a hidden pointer (0x41eb64 to 0x41eb99) */
     Float4A FUN_00416810();
@@ -163,11 +152,13 @@ class Object016a9838 : public Object016b9108 /* derived name */
     Array05943280<Name> names690; /* +0x690 */
     Array05943280<Name> names6a8; /* +0x6a8 */
     unsigned unknown6c0;          /* +0x6c0: the next name of +0x678 to look at (0x41ca48) */
-    int unknown6c4;               /* +0x6c4 */
-    Array05943280<Entry00415bb0> entries; /* +0x6c8 */
-    float unknown6e0;                     /* +0x6e0 */
-    float unknown6e4;                     /* +0x6e4: +0x6e0's value, set by restart() */
-    float unknown6e8;                     /* +0x6e8 (0x41e14b) */
+    unsigned unknown6c4; /* +0x6c4: the next name to ask the world about (0x42045e, 0x4207dd) */
+    /* +0x6c8: the commands put on the queue of the world, each with its run of queries at +0x10 (0x42154d
+     * to 0x421560 store the vptr 0x16c7108, the header of kind 13 and size 0x30) */
+    Array05943280<Object016c70f8> entries;
+    float unknown6e0; /* +0x6e0 */
+    float unknown6e4; /* +0x6e4: +0x6e0's value, set by restart() */
+    float unknown6e8; /* +0x6e8 (0x41e14b) */
     float unknown6ec; /* +0x6ec: an angle, read for +0x6e4's in the state 2 of +0x734 (0x41e4e7) */
     float unknown6f0; /* +0x6f0: an angle (0x41e537) */
     float unknown6f4; /* +0x6f4: a distance (0x41eb0d) */
@@ -182,9 +173,9 @@ class Object016a9838 : public Object016b9108 /* derived name */
     float unknown718;
     float unknown71c;    /* +0x71c (0x41e13a) */
     unsigned unknown720; /* +0x720: the parts the names of +0x678 are taken in (0x41ca51) */
-    u8 unknown724[0x4];
-    int unknown728; /* +0x728 */
-    int unknown72c; /* +0x72c */
+    unsigned unknown724; /* +0x724: the parts the names are asked about in (0x42079f) */
+    int unknown728;      /* +0x728 */
+    int unknown72c;      /* +0x72c */
     u8 unknown730[0x4];
     int unknown734;                           /* +0x734 */
     Ref00503fb0<Object016b9108> reference738; /* +0x738 */

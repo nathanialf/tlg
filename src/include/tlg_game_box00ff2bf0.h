@@ -42,11 +42,17 @@ struct Box00ff2bf0 { /* derived name */
         add(low.x - x, low.y - y, low.z - z);
     }
 
-    /* the two have a point in common (0x1054bc2 to 0x1054c05) */
+    /* the two have a point in common: the same two tests for each lane in turn (0x1054bc2 to
+     * 0x1054c05). Where the other box is an array's element both corners' addresses are made once,
+     * ahead of the lanes (0x1054bcd with 0x1054bd2, 0x1054bea and 0x1054c00; 0x1054bdc with
+     * 0x1054bdf and 0x1054bf5); that the lanes are a loop's is inferred from that */
     bool meets(const Box00ff2bf0 &other) const /* derived name */
     {
-        return high.x >= other.low.x && low.x <= other.high.x && high.y >= other.low.y &&
-               low.y <= other.high.y && high.z >= other.low.z && low.z <= other.high.z;
+        for (int i = 0; i < 3; ++i) {
+            if (high[i] < other.low[i] || low[i] > other.high[i])
+                return false;
+        }
+        return true;
     }
 
     /* the box a node's state gives, moved to the node, lies outside this one:

@@ -102,6 +102,14 @@ struct alignas(16) Vector01063ac0 { /* derived name */
         y *= scale;
         z *= scale;
     }
+
+    /* lane `index` of the four, read with a float's alignment: a cut's normal is three 4-byte
+     * loads (0x1055006, 0x105502e, 0x1055033), where x and y named as members of this aligned
+     * class are joined into one of eight */
+    float operator[](int index) const
+    {
+        return (&x)[index];
+    }
 };
 
 /* derived names: the last two words of a query's triangle, one value: a new record's are made
@@ -151,6 +159,17 @@ struct Record00220c10 { /* derived name */
     int unknown50[3];
     int unknown5c;     /* +0x5c: -1 (0x21e8cd) */
     Mark00220c10 mark; /* +0x60 */
+};
+
+/* derived names: what a line or a turned shape meets among a grid's triangles (FUN_0021f8b0,
+ * FUN_0021f350): FLT_MAX as the distance is none (0x133ca7b, 0x133cb79, 0x133cc40) */
+struct Hit0021f8b0 { /* derived name */
+    float distance;  /* +0x0 */
+    u8 unknown4[0xc];
+    Float4A point;  /* +0x10 */
+    Float4A normal; /* +0x20 */
+    int triangle;   /* +0x30: its index among the results */
+    u8 unknown34[0xc];
 };
 
 /* derived names: what the object below keeps of each node it was made from
@@ -227,6 +246,15 @@ class Object0021e350 /* derived name */
         FUN_0021f190();
         results.clearOwned();
     }
+
+    /* the first triangle on the way from one point to another; not written (0x133ca33, 0x133cb62) */
+    void FUN_0021f8b0(Hit0021f8b0 *hit, const Float4A *from, const Float4A *to,
+                      int mask) const; /* derived name */
+
+    /* the triangle nearest to a place; not written (0x133cc2f). What the zero and the three floats
+     * are is not traced */
+    void FUN_0021f350(Hit0021f8b0 *hit, const Float4A *rotation, const Float4A *position, int mask,
+                      int unknown, float x, float y, float z) const; /* derived name */
 
     const Array01343a80<Record00220c10> &found() const /* derived name */
     {
