@@ -368,14 +368,6 @@ static inline Float4A weighted(const Float4A &from, const Float4A &to, float sha
                    from.z * (1.0f - share) + to.z * share, from.w * (1.0f - share) + to.w * share);
 }
 
-/* derived name: a rotation's x axis as three floats */
-static inline Vector0077bac0 directionX(const Float4A &rotation)
-{
-    Float4A axis;
-    FUN_01353470(&axis, rotation);
-    return Vector0077bac0(axis);
-}
-
 /* derived name: a turn of `degrees` about an axis, over this file's VECTOR_HALF (0x112e4a2 to 0x112e5be, 0x112e5c6 to
  * 0x112e6cf): the half angle's sine as the cosine a quarter turn back, its cosine in w */
 static inline void setTurn(Float4A &turn, const Float4 &axis, float degrees)
@@ -558,19 +550,23 @@ inline void Command016c1640::followTarget()
         /* the root and the held rotation are read ahead of the arrays' making (0x1131775, 0x1131785, 0x1131788,
          * 0x11317bd to 0x11317c9; the first array's first store 0x11317cd) */
         const Frame016c1128 &root = unknown10->root();
-        Frame016c1128 above3(Float4A(root.unknown0), Float4A(root.unknown10.xyzw));
+        /* copied whole, as aboveBlended is below: the address of its rotation is made here (0x1131804) and read through
+         * there (0x1132b51) */
+        Frame016c1128 above3(root);
         Frame016c1128 aboveHeld(Float4A(root.unknown0), Float4A(frame1920.unknown10.xyzw));
-        Frame016c1128 above6(Float4A(root.unknown0), Float4A(root.unknown10.xyzw));
+        Frame016c1128 above6(root);
         Frame016c1128 followed[7]; /* derived name: pose 6's */
         Frame016c1128 offsets[7];  /* derived name */
         Float4A bend(
             VECTOR_W); /* derived name: from the held end's x axis to pose 6's (0x1132173) */
         Float4A neckEnd(0.0f, 0.0f, 0.0f,
                         0.0f); /* derived name: pose 6's last place (0x11320be, 0x113218a) */
+        /* the lists read at a signed index: the test of the last one stays 32 bits wide beside a 64-bit counter (`cmp eax,
+         * 0x900` at 0x11320b6) */
         for (int i = 0; i < 7; ++i) {
-            const Frame016c1128 posed = outOfParentSpace(frameOf(segments3[i]), above3);
+            const Frame016c1128 posed = outOfParentSpace(frameOf(segments3.at(i)), above3);
             above3 = Frame016c1128(Float4A(posed.unknown0), Float4A(posed.unknown10.xyzw));
-            const Frame016c1128 held = outOfParentSpace(frameOf(segments18f0[i]), aboveHeld);
+            const Frame016c1128 held = outOfParentSpace(frameOf(segments18f0.at(i)), aboveHeld);
             aboveHeld = Frame016c1128(Float4A(held.unknown0), Float4A(held.unknown10.xyzw));
 
             /* the way first (0x1131e1f, 0x1131e6c, 0x1131e83), then the rotation, both stored behind it */
@@ -585,7 +581,7 @@ inline void Command016c1640::followTarget()
             offsets[i].unknown10.xyzw = turn;
 
             /* the lanes of the next one's parent read back from the list (0x1132051 to 0x11320a8) */
-            followed[i] = outOfParentSpace(frameOf(segments6[i]), above6);
+            followed[i] = outOfParentSpace(frameOf(segments6.at(i)), above6);
             above6 = Frame016c1128(static_cast<const Float4Data &>(followed[i].unknown0),
                                    static_cast<const Float4Data &>(followed[i].unknown10.xyzw));
             if (i == 6) {
@@ -739,8 +735,8 @@ inline void Command016c1640::layNeck()
                                                  point1400.z - first.z, point1400.w),
                                          up);
         const float raised = degreesOf(way.x * up.x + way.y * up.y + way.z * up.z);
-        const Vector0077bac0 ahead = directionX(rotation1410);
-        const float bent = degreesOf(way.x * -ahead.x + way.y * -ahead.y + way.z * -ahead.z);
+        const AxisValue01353470 ahead = axisX(rotation1410);
+        const float bent = degreesOf(-way.x * ahead.x - way.y * ahead.y - way.z * ahead.z);
         const float share = shareOf(bent, 70.0f, 100.0f) * shareOf(raised, 20.0f, 50.0f);
         const float held = share < 0.7f ? 0.7f : minimum(share, 1.0f);
         /* one less it made in each place (0x112eab6, 0x112eb2c) */
@@ -777,8 +773,8 @@ inline void Command016c1640::layNeck()
                       joint.unknown0.z * joint.unknown0.z);
             chain[i].unknown70 = joint.unknown10.xyzw;
         }
-        const Vector0077bac0 upper = directionX(chain[5].unknown70);
-        const Vector0077bac0 last = directionX(chain[6].unknown70);
+        const AxisValue01353470 upper = axisX(chain[5].unknown70);
+        const AxisValue01353470 last = axisX(chain[6].unknown70);
         const float degrees =
             bend * degreesOf(upper.x * last.x + upper.y * last.y + upper.z * last.z);
         Quaternion turnZ;
@@ -1261,7 +1257,7 @@ void Command016c1640::FUN_0112bcd0(float step)
         if (!gaze->ref2d8.get())
             gaze->ref2d8.set(copyOf(pivotSet));
         Object016cde08 &current = *gaze->ref2d8.get();
-        const float weight = clampUnit013d43c0(timeStep * base->pivotSetInterp);
+        const float weight = clampUnit013d43c0(base->pivotSetInterp * timeStep);
         const Object016cde08 &target = *pivotSet;
 
         for (int i = 0; i < 5; ++i) {

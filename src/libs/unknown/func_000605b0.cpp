@@ -8,15 +8,11 @@
  * relaxed to `lea`s. */
 extern u8 D_57c1660[17][17];
 
-// NONMATCHING: classified with D21's unswitch shape (docs/NOTES.md "Round
-// 64A"): the base holds two copies of the inner loop, one for a == 0, the
-// general copy keeping the dead (a | b) == 0 test and tri(a - 1) inside the
-// loop, which is LoopUnswitch's non-trivial unswitch of this loop (3.3 does
-// it at -O3 only, LoopUnswitch.cpp:651); u16(hi + 1) is held as
-// `shl 16; add 0x10000; shr 16`, the form of a 16-bit bitfield read, also
-// at 0x18e820. Round 101A, under D42's compiler: the loop is unswitched as the base (250 of 277
-// bytes, 9 of 76); left is cookbook 335's 16-bit form, whose absence lets SCEV turn the
-// triangular index into recurrences (`add ecx, edi; add edi, 2`) where the base multiplies.
+// NONMATCHING: 192 bytes against 277: the pair index has the base's form (0x60611, 0x6066c,
+// 0x60690), and what is left is the inner loop kept whole: the base holds it twice, once for
+// a == 0 (0x60600 to 0x60632), which is LoopUnswitch's non-trivial split. LLVM 3.3 makes none at
+// -O2 (LoopUnswitch.cpp:651); the library line that would is docs/DECISIONS-3.md D173, not
+// adopted. With that line this text is 293 bytes.
 hknpSpaceSplitter::hknpSpaceSplitter(int type) : type(type)
 {
     for (int a = 0; a < 17; a++) {

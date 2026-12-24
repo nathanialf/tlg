@@ -29,8 +29,11 @@ class Object013f7070
 
     /* derived name: the two angles and the distance the bone's place is seen under
      * from the model's root frame (func_01061fe0.cpp: in line five times in
-     * FUN_010532f0, at 0x1055b65, 0x10564e4, 0x10570bb, 0x1057b8b and 0x105809b) */
-    void aim(const Frame016c1128 &root);
+     * FUN_010532f0, at 0x1055b65, 0x10564e4, 0x10570bb, 0x1057b8b and 0x105809b). The point is
+     * the caller's to name: the loop hands over the frame it has just placed and x is read through
+     * that frame's kept address (0x1057bb3, the address loaded at 0x1057b8b), the other sites the
+     * member's own field, at its offset (0x10564e9, 0x10580a0) */
+    void aim(const Frame016c1128 &root, const Float4A &point);
 
     /* derived name: where the angles and the distance put the member in the root frame's
      * space, zero before any aim() (func_01061fe0.cpp: in line in FUN_010532f0, 0x10578a0 to

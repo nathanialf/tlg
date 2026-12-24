@@ -957,8 +957,44 @@ struct hknpBinaryBodyEvent : public hkCommand /* derived name */
  * dispatcher, 0x5a82d). */
 struct hknpUnaryBodyEvent : public hkCommand /* derived name */
 {
-    u8 unknown6[2];
     hknpEventBody body; /* derived name */
+};
+
+/* A body's activation or deactivation event (derived name, after the text
+ * its print writes, "BodyActivationEvent "): the body's id at +0xc and
+ * whether it was activated at +0x10. The event dispatcher's print
+ * (0x6c110, a switch on the event type at +4) jumps to its print. */
+struct hknpBodyActivationEvent : public hknpUnaryBodyEvent /* derived name */
+{
+    /* The event written to a stream (0x155430). derived name. */
+    void FUN_00155430(hknpWorld *world, hkOstream &stream) const;
+
+    bool activated; /* derived name */
+};
+
+/* A trigger's event (derived name, after the text its print writes,
+ * "TriggerEvent bodyIds="): the two bodies at +8 and +0x10, whether the
+ * body left the trigger at +0x19 and two words the merged events are told
+ * apart by as well (0x5a423, 0x5a42c), the bodies' shape keys by their
+ * place in the manifold's status event. */
+struct hknpTriggerEvent : public hknpBinaryBodyEvent /* derived name */
+{
+    void FUN_00040b70(hknpWorld *world, hkOstream &out) const; /* derived name */
+
+    u8 unknown18;
+
+    /* What its print writes after "Status=" (0x40b70); the third for a merged
+     * event of as many entries as exits (0x5aa02). */
+    enum Status {
+        ENTERED = 0,
+        EXITED = 1,
+        ENTERED_AND_EXITED = 2, /* derived name */
+    };
+
+    u8 status;
+    u8 unknown1a[2];
+    u32 shapeKeyA; /* derived name */
+    u32 shapeKeyB; /* derived name */
 };
 
 /* Posted by the trigger modifier's slot 10 (0x1623a0) with the contact's
@@ -2639,21 +2675,37 @@ class RefArrays0005a230 : public hkReferencedObject /* derived name */
     };
 
     /* The signals of a run that are for the event's type fired (three times
-     * in the dispatch: 0x5a565, 0x5a69b, 0x5a85a). derived name. */
-    inline void fireRun(u16 first, const EventInput &input, const hkCommand &event);
+     * in the dispatch: 0x5a565, 0x5a69b, 0x5a85a; 0x6b879, 0x6b9a5, 0x6bac5).
+     * In line at every place at a cost of 285, over the inliner's 225 and
+     * under the 325 of a function written inline (docs/DECISIONS-3.md
+     * D174). derived name. */
+    inline void fireRun(u16 first, const EventInput &input, const hkCommand &event)
+    {
+        for (u16 i = first; i != 0xffff; i = entries[i].next) {
+            Entry &entry = entries[i];
+            if (event.secondaryType == entry.eventType) {
+                entry.signal.fire(input, event);
+            }
+        }
+    }
 
     /* An event fired to the signals of one of its bodies, the body handed
      * over by value (its two words read as one, 0x6b984 and 0x6baa5) and
      * passed over beyond the bodies' runs (0x6b990, 0x6bab0). derived
      * name. */
-    inline void fireBody(hknpEventBody body, int bodyIndex, EventInput &input,
-                         const hkCommand &event);
+    void fireBody(hknpEventBody body, int bodyIndex, EventInput &input, const hkCommand &event)
+    {
+        if (body.bodyId < u32(array48.getSize())) {
+            input.bodyIndex = bodyIndex;
+            fireRun(array48[body.bodyId], input, event);
+        }
+    }
 
-    /* Slot 5 (0x6b820; its body in line in the derived class's, 0x5a535 to
-     * 0x5a979): an event handed to the signals of every body (the run of
-     * body 0), then to each of its own bodies', removals put off meanwhile
-     * and the runs put off given back. derived name. */
-    void FUN_0006b820(const hkCommand &event);
+    /* Slot 5 (0x6b820; the derived class's 0x5a3a0): an event handed to
+     * the signals of every body (the run of body 0), then to each of its own
+     * bodies', removals put off meanwhile and the runs put off given back.
+     * derived name. */
+    virtual void dispatchEvent(const hkCommand &event);
 
     /* A run of entries given back (0x6bd90; the dirty walks at 0x5a96b,
      * 0x5adbb and 0x5b1db): each entry's signal emptied, the run put at
@@ -2663,7 +2715,11 @@ class RefArrays0005a230 : public hkReferencedObject /* derived name */
     /* Slot 6 (0x6c110): an event written to a stream by its type's
      * printer, with the world; the types without one print nothing.
      * derived name. */
-    void FUN_0006c110(const hkCommand &command, hkOstream &stream) const;
+    virtual void FUN_0006c110(const hkCommand &command, hkOstream &stream) const;
+
+    /* Slot 7 (0x3b640, empty; the derived class's 0x5a9b0): the events put
+     * off dispatched. derived name. */
+    virtual void flushEvents() {}
 
     hknpWorld *world; /* derived name */
     /* Three pointers the constructor clears (0x6bcc3 to 0x6bcd3). derived
@@ -2682,6 +2738,38 @@ class RefArrays0005a230 : public hkReferencedObject /* derived name */
     hkArray<u16> array60;
 };
 
+/* Taken in line at every call whatever its cost, as the query dispatcher's two
+ * dispatches are (docs/DECISIONS-3.md D174): the base holds the whole body in
+ * line in the derived class's slot 5 (0x5a535 to 0x5a979) and twice in its slot
+ * 7 (0x5aa1b to 0x5add1, 0x5ae2e to 0x5b1f1), and calls it nowhere but through
+ * the vtable. LLVM 3.3 prices it at 1240 at the first of them and takes a hinted
+ * function only under 325 (InlineCost.cpp:1132), so the keyword alone leaves a
+ * call. */
+FORCEINLINE void RefArrays0005a230::dispatchEvent(const hkCommand &event)
+{
+    EventInput input;
+    input.world = world;
+    input.pointer18 = pointer18;
+    input.pointer20 = pointer20;
+    input.pointer28 = pointer28;
+    input.bodyIndex = 0;
+    flag58 = true;
+    fireRun(array48[0], input, event);
+    /* The types to 8 name two bodies, 10 to 18 one (0x5a651, 0x5a82d). */
+    if (event.secondaryType <= 8) {
+        for (int i = 0; i < 2; i++) {
+            fireBody(static_cast<const hknpBinaryBodyEvent &>(event).bodies[i], i, input, event);
+        }
+    } else if (event.secondaryType >= 10 && event.secondaryType <= 18) {
+        fireBody(static_cast<const hknpUnaryBodyEvent &>(event).body, 0, input, event);
+    }
+    flag58 = false;
+    for (int i = 0; i < array60.getSize(); i++) {
+        FUN_0006bd90(array60[i]);
+    }
+    array60.clear();
+}
+
 /* The class built over it by hknpWorld's constructor (0x494ff) when the
  * world's construction info asks for it (+0x71): 0x90 bytes, two more
  * arrays (vtable 0x1699260, D14; destructors 0x5a0b0 and 0x5a150 end in
@@ -2698,7 +2786,11 @@ class RefArrays0005a340 : public RefArrays0005a230 /* derived name */
     /* Slot 5 (0x5a3a0): a trigger's or an activation's event counted on
      * the one kept for the same bodies, or kept; any other dispatched at
      * once as the base does. derived name. */
-    void FUN_0005a3a0(const hkCommand &command);
+    virtual void dispatchEvent(const hkCommand &command);
+
+    /* Slot 7 (0x5a9b0): the merged events dispatched as the base does, each
+     * told what its count comes to, and none kept. derived name. */
+    virtual void flushEvents();
 
     /* An event kept until the merged ones are dispatched, with the times it
      * was entered less those it was left (0x5a4c7, 0x5a81c). derived

@@ -96,10 +96,14 @@ template <class T> class Array01343a80 : public Array05943280<T> /* derived name
     /* on a heap of the caller's choice (tlg_game_array.h) */
     explicit Array01343a80(const Owner05943280 *heap) : Array05943280<T>(heap) {}
 
-    /* room for `size` elements on a heap of the caller's choice, the block made through the owner
-     * its header would name (0x133b237 to 0x133b2a3: the lock free, the capacity, the index and the
-     * block read back) */
-    Array01343a80(unsigned size, const Owner05943280 *heap) : Array05943280<T>(size, heap)
+    /* a capacity of `size` on a heap of the caller's choice, the lock free (0x133b1de to 0x133b1f0
+     * and 0x133b209 to 0x133b23a). The block is the caller's to make: makeBlock() */
+    Array01343a80(unsigned size, const Owner05943280 *heap) : Array05943280<T>(size, heap) {}
+
+    /* derived name: the block for the capacity the array has, made through the owner its header
+     * would name (0x133b241 to 0x133b2a3: the capacity, the index and the block read back). That it
+     * is a member is inferred: one site is known */
+    void makeBlock()
     {
         const unsigned bytes = this->capacity * sizeof(T);
         Owner05943280 *first = D_5943280[this->allocator].get();

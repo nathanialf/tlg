@@ -530,11 +530,11 @@ inline Float4A Object013f7070::place() const
 
 /* the depth is turned about for the member whose int at +0x54 is set: five sites, the tests at 0x1055bd7,
  * 0x1056556, 0x1057152 (its body begins at 0x10570bb, behind the frame placed), 0x1057c1b and 0x1058110 */
-inline void Object013f7070::aim(const Frame016c1128 &root)
+inline void Object013f7070::aim(const Frame016c1128 &root, const Float4A &point)
 {
     /* the w is stored ahead of the three differences, which are made before the first of them is
      * stored (0x10564fe to 0x105652f); the x of the point handed back is copied as an int (0x105653d) */
-    const Float4A offset(pointInto(root, unknown20.unknown0));
+    const Float4A offset(pointInto(root, point));
     const float y = offset.y;
     const float z = offset.z;
     const float depth = unknown54 != 0 ? -z : z;
@@ -921,6 +921,7 @@ static inline void spring(Quaternion &value, Quaternion &goal, Float4A &speed, f
                           float step)
 {
     const float ease = pull * step;
+    const float divisor = ease + 1.0f; /* ahead of the test: 0x1056f66, 0x1057272, 0x10588b3 */
     const Float4 from(static_cast<const Float4Data &>(value.xyzw));
     Float4 to(static_cast<const Float4Data &>(goal.xyzw));
     if (from.x * to.x + from.y * to.y + from.z * to.z + from.w * to.w < 0.0f) {
@@ -928,7 +929,7 @@ static inline void spring(Quaternion &value, Quaternion &goal, Float4A &speed, f
         goal.xyzw = Float4A(to.x, to.y, to.z, to.w);
     }
     const float pulled = ease * pull;
-    const float damping = 1.0f / ((ease + 1.0f) * (ease + 1.0f));
+    const float damping = 1.0f / (divisor * divisor);
     const Float4A next(((to.x - from.x) * pulled + speed.x) * damping,
                        ((to.y - from.y) * pulled + speed.y) * damping,
                        ((to.z - from.z) * pulled + speed.z) * damping,
@@ -1290,24 +1291,27 @@ inline void Object01052d30::leanAfter(const Object013f7070 &member, Reach010532f
         member470.blends().rootSlideVerticalEndOffset.current,
         member470.blends().rootSlideVerticalEndOffset.start,
         member470.target()->rootSlideVerticalEndOffset, easedWeight013d43c0(member470.time()));
-    float outward;
+    /* the downward offset is made ahead of the outward one: inferred from the pair's lanes, outward
+     * low and down high at both arms (0x105b78c to 0x105b7b2, 0x105b842 to 0x105b86f), the low one
+     * read at 0x105b955 and the high one at 0x105ba22 */
     float down;
+    float outward;
     if (distance < rootSlideMidDistance) {
         const float share = fade013e7030::easeOutSine(
             ((rootSlideStartDistance > distance ? rootSlideStartDistance : distance) -
              rootSlideStartDistance) /
             (rootSlideMidDistance - rootSlideStartDistance));
+        down = rootSlideVerticalStartOffset * (1.0f - share) + rootSlideVerticalMidOffset * share;
         outward =
             rootSlideHorizontalStartOffset * (1.0f - share) + rootSlideHorizontalMidOffset * share;
-        down = rootSlideVerticalStartOffset * (1.0f - share) + rootSlideVerticalMidOffset * share;
     } else {
         const float share = fade013e7030::easeInSine(
             ((distance < rootSlideEndDistance ? distance : rootSlideEndDistance) -
              rootSlideMidDistance) /
             (rootSlideEndDistance - rootSlideMidDistance));
+        down = rootSlideVerticalMidOffset * (1.0f - share) + rootSlideVerticalEndOffset * share;
         outward =
             rootSlideHorizontalMidOffset * (1.0f - share) + rootSlideHorizontalEndOffset * share;
-        down = rootSlideVerticalMidOffset * (1.0f - share) + rootSlideVerticalEndOffset * share;
     }
     const float away = fabsf(ahead);
     const float near = away < 0.0f ? 0.0f : (away < 0.5f ? away : 0.5f);
@@ -1401,11 +1405,16 @@ void Object01052d30::FUN_010532f0(FadeState016c1040 *state)
                              frame.unknown0.z + lane(VECTOR_Y.v, 2) * height, 1.0f);
         const Float4A thickness(lane(VECTOR_Y.v, 0) * 0.2f, lane(VECTOR_Y.v, 1) * 0.2f,
                                 lane(VECTOR_Y.v, 2) * 0.2f, 0.0f);
+        /* the two axes are objects of this block: each is stored ahead of its own call (0x1054674,
+         * 0x10546b8) in a slot that other objects take behind it (rsp+0x410 at 0x1055656, rsp+0x3d0
+         * at 0x105589e and 0x1056342), where a temporary of the call keeps a slot of its own */
+        const Float4A acrossAxis(1.0f, 1e-5f, 0.0f, 1.0f); /* derived name */
         Float4A turnedAcross;
-        FUN_01343bb0(&turnedAcross, Float4A(1.0f, 1e-5f, 0.0f, 1.0f), frame.unknown10.xyzw);
+        FUN_01343bb0(&turnedAcross, acrossAxis, frame.unknown10.xyzw);
         const Float4 across(turnedAcross); /* read at the call: 0x1054682 to 0x10546d3 */
+        const Float4A alongAxis(0.0f, 1e-5f, 1.0f, 1.0f); /* derived name */
         Float4A turnedAlong;
-        FUN_01343bb0(&turnedAlong, Float4A(0.0f, 1e-5f, 1.0f, 1.0f), frame.unknown10.xyzw);
+        FUN_01343bb0(&turnedAlong, alongAxis, frame.unknown10.xyzw);
         const Float4 along(turnedAlong); /* 0x10546e1 to 0x105473a */
         const Vector4Loop heights = blendTo013d43c0(
             member470.blends().diskOffsetsVec.current, member470.blends().diskOffsetsVec.start,
@@ -1473,7 +1482,7 @@ void Object01052d30::FUN_010532f0(FadeState016c1040 *state)
         case 0:
             if (findHold(state, member, reach, i)) {
                 member.unknown40 = 1;
-                member.aim(seat.unknown50);
+                member.aim(seat.unknown50, member.unknown20.unknown0);
                 member.unknown1e0 = 1;
             }
             break;
@@ -1492,7 +1501,7 @@ void Object01052d30::FUN_010532f0(FadeState016c1040 *state)
              * 0x1055b5f), a switch of two values whose last case is the arm that follows */
             if (next == 1) {
                 member.unknown40 = 0;
-                member.aim(seat.unknown50);
+                member.aim(seat.unknown50, member.unknown20.unknown0);
             } else if (next == 0) {
                 member.unknown40 = 3;
             }
@@ -1505,7 +1514,7 @@ void Object01052d30::FUN_010532f0(FadeState016c1040 *state)
             FUN_013f74d0(&member.unknown100, model->unknown230);
             if (reach.unknown20 < 0.01f) {
                 member.unknown40 = 0;
-                member.aim(seat.unknown50);
+                member.aim(seat.unknown50, member.unknown20.unknown0);
             }
             break;
         }
@@ -1540,7 +1549,7 @@ void Object01052d30::FUN_010532f0(FadeState016c1040 *state)
             spring(hand.unknown40, hand.goalRotation, hand.rotationSpeed, hand.rotationPull,
                    period);
             placed = FUN_013f77a0(&hand);
-            member.aim(seat.unknown50);
+            member.aim(seat.unknown50, placed.unknown0);
         } else {
             setPulls(hand, pulls->position, pulls->rotation);
             if (hand.slots[0].count != 0) {
@@ -1577,7 +1586,7 @@ void Object01052d30::FUN_010532f0(FadeState016c1040 *state)
                     placeUnder(hand.unknown0, hand.unknown40, placed, hand.slots[0].frame);
                 }
             }
-            member.aim(seat.unknown50);
+            member.aim(seat.unknown50, placed.unknown0);
         }
         member.unknown1e0 = 0;
 
@@ -1660,7 +1669,11 @@ void Object01052d30::FUN_010532f0(FadeState016c1040 *state)
             FUN_01062bd0(level, toMember, up.x, up.y, up.z);
             /* the angle in degrees between the way to the member and the frame's z axis, as a
              * share of the way from the second angle to the third (0x105959e to 0x10597f0) */
-            const Float4A way = normalizedOr(level, axisZ(frame.unknown10.xyzw));
+            /* an object of this block, the one axisZ() returns: its second half is read behind the
+             * first two stores (0x10595da), and its slot is taken by other objects too (rsp+0x3d0 at
+             * 0x10546b8, 0x105589e, 0x1056342 and 0x105a528) */
+            const AxisValue01353470 forward = axisZ(frame.unknown10.xyzw); /* derived name */
+            const Float4A way = normalizedOr(level, forward);
             const Float4A front = axisZ(frame.unknown10.xyzw);
             const float cosine = way.x * front.x + way.y * front.y + way.z * front.z;
             const float angle =

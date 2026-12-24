@@ -16,6 +16,7 @@
 #include "tlg_game_object016c70d0.h"
 #include "tlg_game_object016c81c0.h"
 #include "tlg_game_physicsshape.h"
+#include "tlg_game_pointrotation.h"
 #include "tlg_game_record0020c3c0.h"
 #include "tlg_game_renderable008f3650.h"
 #include "tlg_game_rigidbodyext.h"
@@ -385,11 +386,11 @@ static inline void startContact(const JobDescriptor00d680b0 &descriptor,
 
 /* derived name: slot 5 of Object016c66e8 (its table's word at 0x16c6720): each section entered is
  * moved to its body and gathers the triangles about it. The task itself is not read */
-// NONMATCHING: every part is written: 15,126 B of 15,022; 2,573 of 2,851 instructions in common with the
-// registers and the frame's offsets masked. Left, by address: the up vector's four integer loads (0x1339c05)
-// and the way it is held from 0x133c97f on, the ways through slot 4 that stand twice (0x133b285), what the walk
-// over the cells did (0x133b420), the products' order from 0x133bdaf to 0x133c37a, the order of the two tests
-// at 0x133c398
+// NONMATCHING: 14,936 B of 15,022; 2,638 of 2,851 instructions in common with the registers and the
+// frame's offsets masked. Not written: the three loops over the grid's sizes (0x133b3ca, 122 B). Left, by
+// address: the order of the loads and the casts' registers from 0x1339b15, the way the up vector is held
+// from 0x133c97f on, the products' order from 0x133bdaf to 0x133c37a, the order of the two tests at
+// 0x133c398
 void FUN_013398d0(Object013a6a50 *) /* derived name */
 {
     D_57c9f70.lock.lock();
@@ -557,22 +558,22 @@ void FUN_013398d0(Object013a6a50 *) /* derived name */
             if (section->turned) {
                 const Float4A axis(VECTOR_Y);
                 const Float4A &rotation = section->place.rotation;
-                Float4A local;
-                FUN_01343bb0(&local, Float4A(-direction.x, -direction.y, -direction.z, direction.w),
-                             Float4A(-rotation.x, -rotation.y, -rotation.z, rotation.w));
-                facing = Object0020d4b0(axis, local).rotation;
+                /* the way seen from the place is handed back by value: a slot of its own that
+                 * nothing shares (+0x310, 0x133c798), ahead of its two arguments' */
+                facing =
+                    Object0020d4b0(
+                        axis,
+                        turnedPoint(Float4A(-direction.x, -direction.y, -direction.z, direction.w),
+                                    Float4A(-rotation.x, -rotation.y, -rotation.z, rotation.w)))
+                        .rotation;
             }
 
-            const Float4A above(0.0f, section->unknown18, 0.0f, 1.0f);
-            Float4A turnAbove;
-            FUN_013439c0(&turnAbove, &placed, &facing.xyzw);
-            Float4A start;
-            FUN_01343bb0(&start, above, turnAbove);
-            const Float4A below(0.0f, -section->unknown18, 0.0f, 1.0f);
-            Float4A turnBelow;
-            FUN_013439c0(&turnBelow, &placed, &facing.xyzw);
-            Float4A end;
-            FUN_01343bb0(&end, below, turnBelow);
+            /* each result's slot stands ahead of its arguments' (+0x2e0, +0x2d0, +0x2c0 at 0x133c8ae
+             * to 0x133c8f7; +0x2b0, +0x2a0, +0x290 at 0x133c90d to 0x133c95d) */
+            Float4A start = turnedPoint(Float4A(0.0f, section->unknown18, 0.0f, 1.0f),
+                                        product(placed, facing.xyzw));
+            const Float4A end = turnedPoint(Float4A(0.0f, -section->unknown18, 0.0f, 1.0f),
+                                            product(placed, facing.xyzw));
 
             /* up to what is over the point, then down from there */
             /* the point as it is ahead of both: read once (0x133c97a, 0x133c991, 0x133c99a, 0x133c9ed)
@@ -615,10 +616,11 @@ void FUN_013398d0(Object013a6a50 *) /* derived name */
         if (section->turned) {
             const Float4A axis(VECTOR_Y);
             const Float4A &rotation = section->place.rotation;
-            Float4A local;
-            FUN_01343bb0(&local, Float4A(-direction.x, -direction.y, -direction.z, direction.w),
-                         Float4A(-rotation.x, -rotation.y, -rotation.z, rotation.w));
-            faced = Object0020d4b0(axis, local).rotation;
+            faced = Object0020d4b0(
+                        axis,
+                        turnedPoint(Float4A(-direction.x, -direction.y, -direction.z, direction.w),
+                                    Float4A(-rotation.x, -rotation.y, -rotation.z, rotation.w)))
+                        .rotation;
         }
         section->contacts.removeAll(); /* the block kept, 0x133cf11 */
         for (u32 j = 0; j < section->angles.size(); ++j) {

@@ -5,7 +5,7 @@ void RefArrays0005a230::FUN_0006c110(const hkCommand &command, hkOstream &stream
 {
     switch (command.secondaryType) {
     case 0:
-        reinterpret_cast<const hknpTriggerEvent &>(command).FUN_00040b70(world, stream);
+        static_cast<const hknpTriggerEvent &>(command).FUN_00040b70(world, stream);
         break;
     case 1:
         reinterpret_cast<const hknpManifoldEvent &>(command).FUN_00040a20(world, stream);
@@ -21,7 +21,7 @@ void RefArrays0005a230::FUN_0006c110(const hkCommand &command, hkOstream &stream
         reinterpret_cast<const hknpBinaryBodyDebugEvent &>(command).FUN_001554f0(world, stream);
         break;
     case 10:
-        reinterpret_cast<const hknpBodyActivationEvent &>(command).FUN_00155430(world, stream);
+        static_cast<const hknpBodyActivationEvent &>(command).FUN_00155430(world, stream);
         break;
     case 11:
         reinterpret_cast<const hknpBodyExitedBroadPhaseEvent &>(command).FUN_00155490(world,

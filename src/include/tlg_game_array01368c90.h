@@ -69,7 +69,7 @@ struct Record0021e920 { /* derived name */
  * count at +0x8; the destructor gives the block back, FUN_0021f190) */
 struct Cell0021f190 /* derived name */
 {
-    /* room for `size` ids at once, on the grid's heap (0x133b1d4 to 0x133b2a3) */
+    /* for `size` ids at once, on the grid's heap (0x133b1d4 to 0x133b1f0); no block yet */
     Cell0021f190(unsigned size, const Owner05943280 *heap) : ids(size, heap) {}
 
     static void *operator new(size_t size)
@@ -358,9 +358,15 @@ inline void Object0021e350::makeCells(const Box013398d0 &box)
             for (unsigned y = fromY; y <= toY; ++y) {
                 for (unsigned x = fromX; x <= toX; ++x) {
                     Cell0021f190 *&cell = table[(size[1] * z + y) * size[0] + x];
-                    if (!cell)
-                        cell = heap ? new (heap) Cell0021f190(results.size(), heap)
-                                    : new Cell0021f190(results.size(), 0);
+                    if (!cell) {
+                        Cell0021f190 *const made = heap ? new (heap)
+                                                              Cell0021f190(results.size(), heap)
+                                                        : new Cell0021f190(results.size(), 0);
+                        /* once, behind both ways of making the cell (0x133b1f3 to 0x133b237), and
+                         * ahead of the grid's entry (0x133b2a3, then 0x133b2b1) */
+                        made->ids.makeBlock();
+                        cell = made;
+                    }
                     cell->ids.pushOwned(i);
                 }
             }

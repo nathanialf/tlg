@@ -89,11 +89,9 @@ static inline Object01343880 *grandchildRecord(const Object016b85e0 *node)
  * type D_57d79c0 points to is told the second argument's name: D_57d5800
  * runs FUN_004b0d60 and slot 37 of its object at +0x70 with 1, the three
  * after it set its mode to 0, 1 or 2. Returns 0. */
-// NONMATCHING: mini (with func_00503fb0.cpp) 754 bytes against 758, 162/186, every block the
-// base's. Left: scheduling only: the state's reload for the name (`mov rsi, [rbp-0x68]`) placed
-// before the found object's null test where the base has it after the type walk (0x46c122); the
-// record at +0x900 read in an interleave with the node's load where the base reads the whole chain
-// first into rdi (0x46c1af; lead: the chain read before the node in the source)
+// NONMATCHING: mini (with func_00503fb0.cpp) 754 bytes against 758, 167/186, every block the
+// base's. Left: the state's reload for the name alone (`mov rsi, [rbp-0x68]`): placed before the
+// found object's null test where the base has it after the type walk (0x46c122)
 int FUN_0046bf30(lua_State *state) /* derived name */
 {
     Object016b9108 *argument = objectArgument(state);
@@ -122,9 +120,9 @@ int FUN_0046bf30(lua_State *state) /* derived name */
             mode = 2;
         if (mode >= 0) {
             object->mode60 = mode;
-            Object016b85e0 *node28 = object->node28;
-            FUN_00482460(D_57c9390->unknown38->unknown900,
-                         node28 ? (node28->parent ? node28->parent->parent : 0) : 0);
+            FUN_00482460(
+                D_57c9390->unknown38->unknown900,
+                object->node28 ? (object->node28->parent ? object->node28->parent->parent : 0) : 0);
         }
     }
     return 0;

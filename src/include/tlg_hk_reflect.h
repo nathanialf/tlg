@@ -19663,21 +19663,6 @@ struct hknpEventBody /* derived name */
     u32 bodyId; /* derived name */
 };
 
-/* A body's activation or deactivation event (derived name, after the text
- * its print writes, "BodyActivationEvent "): the body's id at +0xc and
- * whether it was activated at +0x10. The event dispatcher's print
- * (0x6c110, a switch on the event type at +4) jumps to its print. */
-struct hknpBodyActivationEvent /* derived name */
-{
-    /* The event written to a stream (0x155430). derived name. */
-    void FUN_00155430(hknpWorld *world, hkOstream &stream) const;
-
-    u8 unknown0[8];
-    hknpEventBody body; /* derived name */
-    bool activated;     /* derived name */
-    u8 unknown11[3];
-};
-
 /* A stream over a caller's buffer (derived name; vtable 0x168c3a0, no type
  * info; its slot 3 is hkOstream's class getter): the constructor 0xda0
  * runs hkOstream's (0x80c0) and builds its writer in place in the last 0x30
@@ -19816,24 +19801,6 @@ struct hknpBinaryBodyDebugEvent /* derived name */
     u8 unknown10[4];
     u32 bodyIdB; /* derived name */
     char text[]; /* derived name */
-};
-
-/* A trigger's event (derived name, after the text its print writes,
- * "TriggerEvent bodyIds="): the two bodies at +8 and +0x10, whether the
- * body left the trigger at +0x19 and two words the merged events are told
- * apart by as well (0x5a423, 0x5a42c), the bodies' shape keys by their
- * place in the manifold's status event. */
-struct hknpTriggerEvent /* derived name */
-{
-    void FUN_00040b70(hknpWorld *world, hkOstream &out) const; /* derived name */
-
-    u8 unknown0[8];
-    hknpEventBody bodies[2]; /* derived name */
-    u8 unknown18;
-    bool exited; /* derived name */
-    u8 unknown1a[2];
-    u32 shapeKeyA; /* derived name */
-    u32 shapeKeyB; /* derived name */
 };
 
 struct hknpBodyBreachedExpandedAabbEvent /* derived name */
@@ -22997,6 +22964,20 @@ struct hknpWorldContextPool /* derived name */
                           BlockStreamAllocator *allocator, bool withCommandWriter,
                           bool writeToOwnCache);
 
+        /* The command range started where the writer is (0x50c3c to
+         * 0x50c75). Apart from the filing: the collide task starts it before a
+         * batch (0x15f368) and files after the batch (0x15f469), and in its
+         * other branch starts it (0x15f0ac, 0x15f1ce) with no filing at all.
+         * derived name. */
+        void startCommandRange();
+
+        /* The commands written since then linked into a list by its index
+         * (0x50b70 to 0x50c3c; the collide task's 0x15f469 to 0x15f615, the
+         * range started again after it). `inline` at its definition: LLVM 3.3
+         * prices it at 275 where the base has it in line (0x50b70), over 225
+         * and under 325 (docs/DECISIONS-3.md D174). derived name. */
+        void fileCommandRange(int listIndex);
+
         int index;
         u8 unknown4[4];
         hknpWorld *world; /* derived name: the prepare-new-pairs task reads it (0x15b814) */
@@ -25117,10 +25098,13 @@ void FUN_0017e860(void *packfileData, int packfileSize);
 
 /* The index of a pair of cells, the larger first (derived name): the
  * splitter's pair table (0x605b0) and a solver stage's command list
- * (0x19900c, a cell with itself). */
+ * (0x198fed, a cell with itself). The larger's successor is a signed 16-bit
+ * value: the base extends it as the compiler extends a sign (shifted up by 16
+ * and down again, 0x198ff0 to 0x198ffb, 0x60692 to 0x6069b, 0x18e820 to
+ * 0x18e829), where an unsigned one would leave a plain addition. */
 static inline u32 cellPairIndex(u32 hi, u32 lo)
 {
-    return (u16(hi + 1) * hi) / 2 + lo;
+    return (s16(hi + 1) * hi) / 2 + lo;
 }
 
 /* The world's space splitter (derived names after the timer

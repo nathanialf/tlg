@@ -24,8 +24,12 @@ void FUN_00cb4350(JobTask00d680b0 *task); /* derived name; not written */
 
 /* derived name: with the object's +0x50 set, a job (flags 0x20) that runs
  * FUN_00cb4350 on the object with the value */
-// NONMATCHING: 214 bytes for 219, 55 of 57 aligned, with leaf_00d6b750.cpp in the mini, where the link drops the
-// unread -1 for FUN_00d6b750. Beside it two residuals, neither a source question: (1) the function's address is
+// NONMATCHING: 214 bytes for 219, 52 of 57 aligned, with leaf_00d6b750.cpp in the mini, where the link drops the
+// unread -1 for FUN_00d6b750. Round 2420E: 97 of the base's 99 calls pass the -1; the two in the callee's own
+// neighbourhood (0xd6bb20, 0xd6da20) set nothing: the argument is dead and was dropped where the body was seen,
+// so the callers elsewhere did not see it (inferred: FUN_00d6b750's unit stood outside their link). An argument
+// the body hands on is refuted by those two calls.
+// Beside it two residuals, neither a source question: (1) the function's address is
 // formed after the zero store (here a GOT load before the float's spill: FUN_00cb4350, 3.8 KB, has no body;
 // leaf_00ce5af0.cpp's equal form in a mini with its job function's unit); (2) the release's -1: the base keeps
 // ecx, this build's post-RA critical anti-dependency breaker (CriticalAntiDepBreaker, the mov's anti edge on the

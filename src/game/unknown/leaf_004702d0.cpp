@@ -38,7 +38,10 @@ void FUN_00455310(Object016b85e0 *root);                    /* derived name */
 // null and released tests as blocks (`je` to a lone `je`, and the released path back to the
 // release's `cmp [r14+8], 0xdeadc0de`), the raise's and the release's addresses formed apart;
 // so the base holds 0xdeadc0de in r15 for the loop and the count on the stack, the build the
-// count in r12 and the constant rematerialised
+// count in r12 and the constant rematerialised. FUN_00acbb20 is the one other place of the base with
+// the null path's lone `je` (0xacbc1a to 0xacbda2): it holds what FUN_0045bad0 gives too. Excluded
+// (round 2414S): the reference handed to a function of another unit that is empty (the released path
+// then compares the count again as the base does, the null path still jumps past the release)
 int FUN_004702d0(lua_State *) /* derived name */
 {
     Soldiers057c9390 *list = D_57c9390->unknown38->unknown900;

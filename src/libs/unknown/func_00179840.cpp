@@ -47,15 +47,14 @@ void hknpPrepareExistingPairsTask::process()
     setup->elements = elements;
     elements->simulationContext = static_cast<hknpWorldContextPool *>(unknown18);
     stream.timerSplitList("StSortNewCollisionCaches");
-    context->commandRange.range.setStartPoint(&context->commandWriter->writer);
+    context->startCommandRange();
     streams->FUN_00174f30(context);
     context->commandRange.range.FUN_00092220(&context->commandWriter->writer);
     LinkedRange0015ea30 commands;
     commands = context->commandRange;
-    hkBlockStreamWriter &commandWriter = context->commandWriter->writer;
-    context->commandRange.range.setStartPoint(&commandWriter);
+    context->startCommandRange();
     if (commands.range.numElements != 0) {
-        appendLinkedRange((*context->commandRanges)[0], commands, commandWriter);
+        appendLinkedRange((*context->commandRanges)[0], commands, context->commandWriter->writer);
     }
     stream.timerSplitList("StInitNarrowPhaseTasks");
     setup->collideExistingPairsTask->FUN_0015e220(static_cast<hknpWorldContextPool *>(unknown18),

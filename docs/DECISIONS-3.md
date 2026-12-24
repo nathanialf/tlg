@@ -490,3 +490,28 @@ The track's two bytes stay two u8 members; no array is needed. So the one site n
 **What is not excluded.** A read-only object the developers defined at namespace scope in a header and that the base keeps as separate copies per unit at different addresses with equal bytes: each reference is checked against the base's own field, so a wrong copy fails only where the bytes differ.
 
 **Trigger to revisit.** A row that passes with a reference to a renamed constant whose address in the base is another object's with the same bytes.
+
+### Addendum to D174 (II): the event dispatch 0x6b820 carries the force-inline mark (2026-12-24)
+
+**The function.** `RefArrays0005a230::dispatchEvent` (derived names), slot 5 of the class with the vtable 0x169ab10: an event fired to the signals of every body, then to those of its own bodies, then the runs put off given back. `FORCEINLINE` stands at its definition in tlg_lib_unknown.h, spelled as on the query dispatcher's two dispatches.
+
+**Its cost.** 1240 against 325 at the call in FUN_0005a3a0 (the assertions build's figure, round 2260X, on a probe of the caller; not measured again on the final text). The cost at the two calls in FUN_0005a9b0 was NOT measured.
+
+**The body's places in the base.**
+
+| Place | Form | Measured |
+|---|---|---|
+| 0x5a535 to 0x5a979 | in line in FUN_0005a3a0, slot 5 of the derived class (vtable 0x1699260) | 1550 of 1550 B, rc 0 |
+| 0x5aa1b to 0x5add1 | in line in FUN_0005a9b0, its slot 7, once for each kept trigger event | 2180 of 2180 B, rc 0 (one function, |
+| 0x5ae2e to 0x5b1f1 | the same function, once for each kept activation event | both copies) |
+| 0x6b820 | the function's own copy, for the vtable's slot | 1064 of 1064 B, rc 0 |
+
+All with the gate's compiler and command and no option. No direct call or jump to 0x6b820 stands in the base's code (round 2262X): it is reached through the vtable alone.
+
+**FUN_0006bd90** is in line in the function's own copy (0x6bbdd) and a call from the three in-line copies (0x5a96b, 0x5adbb, 0x5b1db). The text gives both: its definition stands in the file that holds the class's vtable, and not in the header.
+
+**The wide count.** The headers old against new over all 2,220 library units that reach them, twice (after patch 105 and after 106): 2,217 the same. The three that differ are the new row's unit, the unit that now holds the vtable, and the one joined with it. No unit takes the body in line where the base calls it. The 948 game files that reach the headers were not compiled: the gate of the landing is the proof over them.
+
+**What is not excluded.** A macro, or the body written out at the three places: no byte tells them from a marked function. The body as a separate marked function that the slot calls: the same bytes. A body under 325 with the base's instructions: none is known, none was compiled.
+
+**Trigger to revisit.** A direct call of 0x6b820's body from a unit whose text sees the marked member, or a body under 325.

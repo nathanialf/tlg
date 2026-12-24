@@ -852,6 +852,19 @@ inline void appendLinkedRange(T &list, const T &range, hkBlockStreamWriter &writ
     writer.advance(int(sizeof(T)));
 }
 
+inline void hknpWorldContextPool::Context::startCommandRange()
+{
+    commandRange.range.setStartPoint(&commandWriter->writer);
+}
+
+inline void hknpWorldContextPool::Context::fileCommandRange(int listIndex)
+{
+    commandRange.range.FUN_00092220(&commandWriter->writer);
+    if (commandRange.range.numElements != 0) {
+        appendLinkedRange((*commandRanges)[listIndex], commandRange, commandWriter->writer);
+    }
+}
+
 /* The pairs of a batch through the collision detectors (0x15c5f0; the
  * collide task's slot 5 calls it once a batch, the second consumer null
  * when there are no new pairs to read). derived names. */

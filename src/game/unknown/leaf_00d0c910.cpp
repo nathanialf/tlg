@@ -6,7 +6,9 @@
 // NONMATCHING: one jump (46/54 at the base's 210 bytes): after the '|' the base falls into the test of the
 // flags left (`test esi, esi` at 0xd0c9d0) where this build jumps past it to the next index; the path
 // with no room for the '|' skips the test in both; written with the test in the loop's condition or as
-// a break after the name, the same; round 1711E: the no-room path as a `continue`, the same (one IR)
+// a break after the name, the same; round 1711E: the no-room path as a `continue`, the same (one IR); round
+// 2420E: one append of a C string for the names and the '|', the same: by the unit's second Jump Threading the
+// '|' is a plain block either way and is sent past the test
 void FUN_00d0c910(const Object016c7020 *names, unsigned flags,
                   String01331840 *text) /* derived name */
 {

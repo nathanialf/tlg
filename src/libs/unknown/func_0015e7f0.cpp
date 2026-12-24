@@ -50,7 +50,6 @@ void hknpCollidePairsTask::process()
     for (int i = __sync_fetch_and_add(nextBatch, 1); i < numBatches;
          i = __sync_fetch_and_add(nextBatch, 1)) {
         stream.timerSplitList("StSubTask");
-        hkBlockStreamWriter &commandWriter = context->commandWriter->writer;
         if (pairsKind == 1) {
             Entry20 &cell = cells[i];
             const int cellA = cell.cellA.value;
@@ -78,18 +77,14 @@ void hknpCollidePairsTask::process()
             range0.setStartPoint(&writers.writer0);
             hkBlockStreamRange range50;
             range50.setStartPoint(&writers.writer50);
-            context->commandRange.range.setStartPoint(&commandWriter);
+            context->startCommandRange();
             FUN_0015c5f0(context, shared20, cellB, &consumer, unknown128, unknown78, &newPairs,
                          unknown150, unknown80, &writers.writer0, &writers.writer28,
                          &writers.writer50, &writers.writer78, &writers.writer128,
                          &writers.writer150, &writers.writer100, context->records268[0],
                          context->records268[1], context->records268[2], output);
-            context->commandRange.range.FUN_00092220(&commandWriter);
-            if (context->commandRange.range.numElements != 0) {
-                appendLinkedRange((*context->commandRanges)[cellB], context->commandRange,
-                                  commandWriter);
-            }
-            context->commandRange.range.setStartPoint(&commandWriter);
+            context->fileCommandRange(cellB);
+            context->startCommandRange();
             range0.FUN_00092220(&writers.writer0);
             range50.FUN_00092220(&writers.writer50);
             rangesOut158[cellB] = range0;
@@ -125,14 +120,14 @@ void hknpCollidePairsTask::process()
                                   static_cast<hkBlockStream *>(unknown68), &batch.range);
             hkBlockStreamConsumer noPairs;
             noPairs.currentByteLocation = HK_NULL;
-            context->commandRange.range.setStartPoint(&commandWriter);
+            context->startCommandRange();
             FUN_0015c5f0(context, shared20, 0, &consumer, unknown128, unknown78, &noPairs, HK_NULL,
                          HK_NULL, &writers.writer0, &writers.writer28, &writers.writer50,
                          &writers.writer78, HK_NULL, HK_NULL, &writers.writer100,
                          context->records268[0], context->records268[1], HK_NULL, output);
-            context->commandRange.range.FUN_00092220(&commandWriter);
+            context->commandRange.range.FUN_00092220(&context->commandWriter->writer);
             batch.commands = context->commandRange;
-            context->commandRange.range.setStartPoint(&commandWriter);
+            context->startCommandRange();
             object380->unknownVirtual11(context->records268, 2);
             rangeA.FUN_00092220(&writers.writerA0);
             rangeA.stats.totalSize = writers.writerA0.stats.totalSize;

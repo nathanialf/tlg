@@ -10,22 +10,12 @@
  * motions' velocities integrated (the last step's with the record at +0x220
  * of the context), and the commands the context wrote meanwhile linked into
  * the list of the index's cell with itself. derived name. */
-// NONMATCHING: two residuals, round 142C. (1) cookbook 335: the base holds u16(index + 1) as
-// `shl 16; add 0x10000; shr 16`, which this cellPairIndex folds to `lea [rax + 1]` (index is a u8,
-// so the mask is known redundant); a pair of u16 built and passed by value (coerced to one i32)
-// reproduces it exactly and with it every instruction's shape (cookbook 997), but no developer
-// form of that pair is known. (2) with it, greedy's assignment differs throughout (149 of 230,
-// the same instructions): the command range's address (context + 0x390, FUN_00092220's this and
-// the copy's source) is one GEP with the start's, CSE'd into the entry block and spilled across
-// the integration calls, where the base computes it after them (`lea r15, [r14 + 0x390]` at
-// 0x199165) and spills the timer stream instead; the start's range expression must differ from
-// the end's in the base's IR (not found).
 void FUN_00198f30(hknpWorldContextPool::Context *context, int stage, int subStage, int threadIndex,
                   u8 index, SolverStages0018ef40 *stages)
 {
     ThreadBuffer &stream = *D_16dc078;
     stream.timerBegin("TtSubIntegrate");
-    context->commandRange.range.setStartPoint(&context->commandWriter->writer);
+    context->startCommandRange();
     hknpSolverStep step;
     step.FUN_0006c260(*stages->config, stage, subStage);
     const int listIndex = cellPairIndex(index, index);
@@ -48,12 +38,8 @@ void FUN_00198f30(hknpWorldContextPool::Context *context, int stage, int subStag
                          stages, context, context->pointer240, HK_NULL, 0, 0);
         }
     }
-    context->commandRange.range.FUN_00092220(&context->commandWriter->writer);
-    if (context->commandRange.range.numElements != 0) {
-        appendLinkedRange((*context->commandRanges)[listIndex], context->commandRange,
-                          context->commandWriter->writer);
-    }
-    context->commandRange.range.setStartPoint(&context->commandWriter->writer);
+    context->fileCommandRange(listIndex);
+    context->startCommandRange();
     stream.timerEnd("Et");
     stream.timerEnd("Et");
 }

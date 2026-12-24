@@ -10,6 +10,8 @@
 #include "tlg_game_object016a9838.h"
 #include "tlg_game_object016ab0c8.h"
 #include "tlg_game_object016b2b90.h"
+#include "tlg_game_part0134af20.h"
+#include "tlg_game_side00331ba0.h"
 #include "tlg_game_vector.h"
 #include "tlg_libc.h"
 #include "tlg_math.h"
@@ -130,26 +132,17 @@ static inline Condor0041c7c0 *activeCondor()
 }
 
 /* derived name: where the condor looks, level and of unit length: the first
- * row of its joint's rotation, its own axis without the joint (0x41ed08 to
- * 0x41ee98). The base holds no copy of it: its link took it in line at its one
- * call. That it is a function is inferred: the axis is copied whole, its unread
- * y with it, and the lanes are taken out of that vector (0x41ee98 to 0x41eeb2) */
+ * row of its joint's rotation (rotationSide(), 0x41ede7 to 0x41ee2b), its own
+ * axis without the joint (0x41ed08 to 0x41ee98). The base holds no copy of it:
+ * its link took it in line at its one call. That it is a function is inferred:
+ * the axis is copied whole, its unread y with it, and the lanes are taken out
+ * of that vector (0x41ee98 to 0x41eeb2) */
 Float4A Condor0041c7c0::lookDirection() const
 {
     const Joint0148a5e0 *joint = this->joint();
     if (!joint)
         return axis70;
-    const Float4 &q = joint->rotation();
-    const float xx = q.x * q.x;
-    const float yy = q.y * q.y;
-    const float zz = q.z * q.z;
-    const float ww = q.w * q.w;
-    const float inverse = 1.0f / (xx + yy + zz + ww);
-    Heading003cc240 heading;
-    heading.x = (xx - yy - zz + ww) * inverse;
-    heading.z = 2.0f * (q.z * q.x - q.w * q.y) * inverse;
-    heading.normalize();
-    return Float4A(heading.x, 0.0f, heading.z, 1.0f);
+    return rotationSide(joint->unknown140.xyzw);
 }
 
 /* derived name: whether a sensor among the node's children, one with no
@@ -197,17 +190,16 @@ static inline bool isMet(const Member013455b0 &segment)
 }
 
 /* derived name: a segment's line put in the list, with the point at its
- * fraction, its w the start's (0x41d73b to 0x41d885, 0x41dba4 to 0x41dcde) */
+ * fraction (0x41d73b to 0x41d885, 0x41dba4 to 0x41dcde). The point is
+ * lerpPoint()'s: the end's x, y and z are read ahead of the start's and the
+ * start's w is kept (0x41d790 to 0x41d7b9, 0x41dbeb to 0x41dc02) */
 static inline void addLine(Array05943280<Record00422a30> &lines, const Member013455b0 &segment)
 {
     const Float4A &from = segment.rotation0;
     const Float4A &to = segment.rotation10;
-    lines.push(
-        Record00422a30(from, to, isMet(segment),
-                       Float4A((to.x - from.x) * segment.record20.unknown10 + from.x,
-                               (to.y - from.y) * segment.record20.unknown10 + from.y,
-                               (to.z - from.z) * segment.record20.unknown10 + from.z, from.w),
-                       Float4(segment.record20.unknown0)));
+    lines.push(Record00422a30(from, to, isMet(segment),
+                              lerpPoint(from, to, segment.record20.unknown10),
+                              Float4(segment.record20.unknown0)));
 }
 
 /* derived name: the work of the states 2 and 3: the next names of names678
@@ -292,7 +284,9 @@ inline int Object016a9838::searchFrom(const Condor0041c7c0 &condor)
  * (0x41dd91 to 0x41de69, 0x41eb7b to 0x41ec6c). The start is given by value:
  * its x is read ahead of the point's at both (0x41dd91, 0x41eb7b). The offset
  * from it is taken ahead of the line's lanes: the point's z is read before the
- * line's z (0x41ddaa and 0x41ddd7, 0x41ebb0 and 0x41ebd3) */
+ * line's z (0x41ddaa and 0x41ddd7, 0x41ebb0 and 0x41ebd3). The last length is
+ * lengthOf()'s: the square of x is added to that of y (0x41de34, 0x41ec31),
+ * where a sum written in this function has x first */
 static inline float distanceToLine(const Float4A &line, Float4A start, const Float4A &point)
 {
     const float x = point.x - start.x;
@@ -301,10 +295,7 @@ static inline float distanceToLine(const Float4A &line, Float4A start, const Flo
     const float along = x * line.x + y * line.y + z * line.z;
     if (along < 0.0f)
         return -1.0f;
-    const float dx = point.x - along * line.x - start.x;
-    const float dy = point.y - along * line.y - start.y;
-    const float dz = point.z - along * line.z - start.z;
-    return sqrtf(dx * dx + dy * dy + dz * dz);
+    return lengthOf(point - line * along - start);
 }
 
 /* derived names: FUN_0041c7c0 works on the state at +0x638: 0, 1 and 9 list
