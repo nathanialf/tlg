@@ -213,11 +213,10 @@ void FUN_013f74d0(Object013f7390 *self, const Object016b85e0 *entity) /* derived
     }
 }
 
-/* derived name: tlg_game_placeframe.h's place with the placed frame written
- * to the caller's one member after the other (the rotation read at 0x13f78a8
- * after the position is stored, where place reads both first) */
-static inline void placeInto(Frame016c1128 *out, const Frame016c1128 &under,
-                             const Frame016c1128 &local) /* derived name */
+/* derived name: tlg_game_placeframe.h's place, the placed frame handed back by value: made
+ * from two whole vectors, both words of each loaded ahead of its stores (0x13f788e to
+ * 0x13f78a4, 0x13f78a8 to 0x13f78e5) */
+static inline Frame016c1128 placedUnder(const Frame016c1128 &under, const Frame016c1128 &local)
 {
     Float4A offset;
     const Frame016c1128 parent(static_cast<const Float4Data &>(under.unknown0),
@@ -233,31 +232,21 @@ static inline void placeInto(Frame016c1128 *out, const Frame016c1128 &under,
     placed.unknown0.y = y;
     placed.unknown0.z = z;
     FUN_00616e70(&placed.unknown10.xyzw, &local.unknown10.xyzw);
-    out->unknown0 = Float4A(static_cast<const Float4Data &>(placed.unknown0));
-    out->unknown10.xyzw = Float4A(static_cast<const Float4Data &>(placed.unknown10.xyzw));
+    return Frame016c1128(Float4A(static_cast<const Float4Data &>(placed.unknown0)),
+                         Float4A(static_cast<const Float4Data &>(placed.unknown10.xyzw)));
 }
 
 /* derived names: the first slot's frame as a pose into out: the vectors at
  * +0x0 and +0x40, a position and a rotation, placed under it; with the slot's
  * int zero, the zero position and this file's VECTOR_W */
-// NONMATCHING: 354 bytes for 361, 82 of 83 lines aligned. Solved (round 2156D): the base's function is a file-local
-// one that returns the frame by value. The link's ArgumentPromotion (3.7.1, :209 to :261) turns `sret` into `noalias`
-// for a function of local linkage whose uses are all direct calls, so nothing goes back in rax and the scheduler may
-// move the loads of the placed frame over the stores into the result. This text's own final IR with `noalias` on the
-// first parameter gives every one of the base's 85 instructions. Its three callers are all in FUN_010532f0 (0x105709e,
-// 0x10573b3, 0x10589e9), not written: until that is in this file the static function would be discarded, so the
-// result stays an out pointer here.
-void FUN_013f77a0(Frame016c1128 *out, const Object013f7390 *self) /* derived name */
+// File-local, the frame returned by value: its three calls are all in FUN_010532f0 (0x105709d, 0x10573b2, 0x10589e8).
+static Frame016c1128 FUN_013f77a0(const Object013f7390 *self) /* derived name */
 {
     const Slot013f7390 &slot = self->slots[0];
     if (slot.count == 0) {
-        const Float4A unit(VECTOR_W);
-        out->unknown0 = Float4A(0.0f, 0.0f, 0.0f, 0.0f);
-        out->unknown10.xyzw.set(unit.x, unit.y, unit.z, unit.w);
-        return;
+        return Frame016c1128(Float4A(0.0f, 0.0f, 0.0f, 0.0f), Float4A(VECTOR_W));
     }
-    const Frame016c1128 local(self->unknown0, self->unknown40.xyzw);
-    placeInto(out, slot.frame, local);
+    return placedUnder(slot.frame, Frame016c1128(self->unknown0, self->unknown40.xyzw));
 }
 
 /* derived names: the class whose vtable is at 0x16d55b8 (leaf_013f9340.cpp,
@@ -349,7 +338,7 @@ inline void Object016d5528::step(const Frame016c1128 &from, float value, float p
         last->unknown340 = value;
     }
 
-    for (unsigned i = 0; i < entries.size();) {
+    for (int i = 0; i < entries.size();) {
         if (!entries.at(i)->unknown344)
             entries.at(i)->unknown340 -= period;
         if (entries.at(i)->unknown340 <= 0.0f) {
@@ -402,7 +391,23 @@ inline void Object013f7070::reset(FadeModel01052d30 *model, int part, int value)
     unknown1e0 = 1;
 }
 
-/* the depth is turned about for the member whose int at +0x54 is set (0x1055bd7) */
+/* the angles of aim() taken back: the direction made of their tangent, sine and cosine, brought to
+ * length one and to the distance; the depth turned about as there (0x1057946) */
+inline Float4A Object013f7070::place() const
+{
+    if (unknown50 == 0)
+        return Float4A(0.0f, 0.0f, 0.0f, 0.0f);
+    const float x = tanf(unknown48 * (3.14159265f / 180.0f));
+    const float y = sinf(unknown44 * (3.14159265f / 180.0f));
+    const float z = cosf(unknown44 * (3.14159265f / 180.0f));
+    const float length = sqrtf(x * x + z * z + y * y);
+    const float depth = z * unknown4c / length;
+    return Float4A(x * unknown4c / length, y * unknown4c / length, unknown54 != 0 ? -depth : depth,
+                   1.0f);
+}
+
+/* the depth is turned about for the member whose int at +0x54 is set: five sites, the tests at 0x1055bd7,
+ * 0x1056556, 0x1057152 (its body begins at 0x10570bb, behind the frame placed), 0x1057c1b and 0x1058110 */
 inline void Object013f7070::aim(const Frame016c1128 &root)
 {
     Float4A offset(unknown20.unknown0);
@@ -603,6 +608,8 @@ static inline Object016b85e0 *nodeOf(const QuerySource013da830 &hit)
     return nodeOf(found);
 }
 
+void FUN_01063f20(float *value, float target, float step); /* derived name; leaf_01063f20.cpp */
+
 /* derived name: not written (0x1056157, 0x1056368) */
 void FUN_0021d210(const Element01063ac0 *triangle, QuerySource013da830 *hit, void *unknown48,
                   Object016b9108 *object, const Float4A &unknown5, int unknown50,
@@ -622,6 +629,53 @@ static inline Frame016c1128 frameAlong(const Object016d5528 &list, const Frame01
     return from;
 }
 
+/* derived names: a critically damped spring over a step, the speed first, solved at the
+ * step's end: a position, then a rotation with its goal turned to the value's side. Three
+ * sites in FUN_010532f0, the same instructions at each (0x1056e67 to 0x1057099, 0x105717b to
+ * 0x10573ad, 0x10587ba to 0x10589e4); the goal and the value are given by reference: their
+ * addresses are made ahead of the stores through them (0x105891a, 0x1058932) */
+static inline void spring(Float4A &value, const Float4A &goal, Float4A &speed, float pull,
+                          float step)
+{
+    const float ease = pull * step;
+    const float pulled = ease * pull;
+    const float damping = 1.0f / ((ease + 1.0f) * (ease + 1.0f));
+    const float speedX = ((goal.x - value.x) * pulled + speed.x) * damping;
+    const float speedY = ((goal.y - value.y) * pulled + speed.y) * damping;
+    const float speedZ = ((goal.z - value.z) * pulled + speed.z) * damping;
+    speed.x = speedX;
+    speed.y = speedY;
+    speed.z = speedZ;
+    value.x += speedX * step;
+    value.y += speedY * step;
+    value.z += speedZ * step;
+}
+
+static inline void spring(Quaternion &value, Quaternion &goal, Float4A &speed, float pull,
+                          float step)
+{
+    const float ease = pull * step;
+    const Float4 from(static_cast<const Float4Data &>(value.xyzw));
+    Float4 to(static_cast<const Float4Data &>(goal.xyzw));
+    if (from.x * to.x + from.y * to.y + from.z * to.z + from.w * to.w < 0.0f) {
+        to = Float4(-to.x, -to.y, -to.z, -to.w);
+        goal.xyzw = Float4A(to.x, to.y, to.z, to.w);
+    }
+    const float pulled = ease * pull;
+    const float damping = 1.0f / ((ease + 1.0f) * (ease + 1.0f));
+    const Float4A next(((to.x - from.x) * pulled + speed.x) * damping,
+                       ((to.y - from.y) * pulled + speed.y) * damping,
+                       ((to.z - from.z) * pulled + speed.z) * damping,
+                       ((to.w - from.w) * pulled + speed.w) * damping);
+    speed = next;
+    const Float4 turned(next.x * step + from.x, next.y * step + from.y, next.z * step + from.z,
+                        next.w * step + from.w);
+    const float size =
+        turned.x * turned.x + turned.y * turned.y + turned.z * turned.z + turned.w * turned.w;
+    const float scale = size - 1e-5f * 1e-5f > 0.0f ? 1.0f / sqrtf(size) : 0.0f;
+    value.xyzw = Float4A(turned.x * scale, turned.y * scale, turned.z * scale, turned.w * scale);
+}
+
 /* derived name: a frame at no offset, unturned (six sites, 0x1055456 to 0x10555a4,
  * the array's block read once at each) */
 static inline void resetFrame(Frame016c1128 &frame)
@@ -630,19 +684,73 @@ static inline void resetFrame(Frame016c1128 &frame)
     frame.resetSecond();
 }
 
+inline int Object01052d30::takeHold(const FadeState016c1040 *state, Object013f7070 &member,
+                                    Reach010532f0 &reach, int index)
+{
+    Frame016c1128 found;
+    int cut;
+    if (FUN_0105f430(&found, &cut, state, member, reach, 1, index)) {
+        reach.unknown60 = 1;
+        reach.frame = found;
+        const Element01063ac0 &triangle = reach.triangles->at(reach.cuts->at(cut).triangle);
+        QuerySource013da830 hit;
+        FUN_0021d210(&triangle, &hit, triangle.unknown48, triangle.object,
+                     Float4A(0.0f, 0.0f, 0.0f, 0.0f), triangle.unknown50, &found);
+        FUN_013f74d0(&member.unknown100, nodeOf(hit));
+        if (reach.unknown20 <= 0.98f)
+            return 2;
+        const FadePull01052d30 *pull = model->unknown220->unknown28;
+        if (!pull)
+            return 3;
+        const float step = model->owner28->rateOf(model->name30)->values.period;
+        Object013f7390 &hand = member.unknown100;
+        hand.positionPull = pull->position;
+        hand.rotationPull = pull->rotation;
+        if (hand.slots[0].count != 0) {
+            const Frame016c1128 wanted =
+                underRotation(offsetFrom(reach.frame, hand.slots[0].frame.unknown0),
+                              hand.slots[0].frame.unknown10);
+            hand.goal = wanted.unknown0;
+            hand.goalRotation = wanted.unknown10;
+        }
+
+        spring(hand.unknown0, hand.goal, hand.speed, hand.positionPull, step);
+        spring(hand.unknown40, hand.goalRotation, hand.rotationSpeed, hand.rotationPull, step);
+
+        reach.frame = FUN_013f77a0(&hand);
+
+        /* the list's last entry while it holds, else a new one; what it
+                         * found is looked for again where it holds nothing (0x1058a1f to
+                         * 0x1058a7c, 0x105572c to 0x105578f) */
+        Object013f9340 *entry = member.member58.last();
+        if (!entry || !entry->unknown344)
+            entry = member.member58.FUN_013f7910();
+        Results013da830 &results = entry->results;
+        if (!results.holds() || !results.FUN_013da3f0()) {
+            results.clear();
+            results.run(hit, Vector4(reach.frame.unknown0), Vector4(reach.frame.unknown10.xyzw));
+        }
+        return 0;
+    }
+    FUN_013f74d0(&member.unknown100, model->unknown230);
+    return 3;
+}
+
 /* derived names: the step of the model's fade: its rate's period, its root
  * frame, the target's entries 2 and 6 placed; with +0x40c clear only the
  * reset (FUN_01053020) */
-// NONMATCHING: written to 0x105698d of its 36,107 bytes (rounds 2374D to 2378D): to the switch (its table at 0x155c400), its
-// cases, and the loop's body behind it to the frame along the list. Not written: the loop's body from 0x105698d with two of the
-// three calls of FUN_013f77a0 (0x105709d, 0x10573b2; the third is 0x10589e8), all behind the loop, and the ints 15 and 24
-// (0x105567b). The slots and the registers wait on the rest.
+// NONMATCHING: written to 0x1057de0 of its 36,107 bytes (rounds 2374D to 2382D): to the switch (its table at 0x155c400), its
+// cases, and the loop's body behind it to the member's place looked at again. Not written: the rest of the body from 0x1057de0 (what
+// stands under a reach above zero), all behind the loop, and the ints 15 and 24 (0x105567b). The slots and the registers wait on
+// the rest.
 void Object01052d30::FUN_010532f0(const FadeState016c1040 *state)
 {
     const float period = model->owner28->rateOf(model->name30)->values.period;
     Frame016c1128 root;
     placeAtRoot(root, *model);
-    if (!model->unknown220->unknown28)
+    /* kept for the loop's body (rsp+0x1b0, made at 0x10534d6, read at 0x1056b1e and 0x1056cc0) */
+    const FadePull01052d30 *const pulls = model->unknown220->unknown28;
+    if (!pulls)
         return;
     state->placeEntry(2);
     state->placeEntry(6);
@@ -760,6 +868,7 @@ void Object01052d30::FUN_010532f0(const FadeState016c1040 *state)
     Reach010532f0 *const reaches[2] = {&first, &second};
     const float share = 1.0f < period * 10.0f ? 1.0f : period * 10.0f;
     const float kept = 1.0f - share;
+    const float follow = period * 0.6f; /* rsp+0xb0, made at 0x1055685 */
     for (int i = 0; i < 2; ++i) {
         Reach010532f0 &reach = *reaches[i];
         const FadeTargetEntry013d2490 &entry = state->owner->target->entries[reach.entry];
@@ -790,101 +899,11 @@ void Object01052d30::FUN_010532f0(const FadeState016c1040 *state)
             break;
         }
         case 1: {
-            int next = 3; /* 0 taken hold, 2 not near enough yet, 3 let go (0x10557b6) */
-            Frame016c1128 found;
-            int cut;
-            if (FUN_0105f430(&found, &cut, state, member, reach, 1, i)) {
-                reach.unknown60 = 1;
-                reach.frame = found;
-                const Element01063ac0 &triangle = reach.triangles->at(reach.cuts->at(cut).triangle);
-                QuerySource013da830 hit;
-                FUN_0021d210(&triangle, &hit, triangle.unknown48, triangle.object,
-                             Float4A(0.0f, 0.0f, 0.0f, 0.0f), triangle.unknown50, &found);
-                FUN_013f74d0(&member.unknown100, nodeOf(hit));
-                next = 2;
-                if (reach.unknown20 > 0.98f) {
-                    next = 3;
-                    if (const FadePull01052d30 *pull = model->unknown220->unknown28) {
-                        const float step = model->owner28->rateOf(model->name30)->values.period;
-                        Object013f7390 &hand = member.unknown100;
-                        hand.positionPull = pull->position;
-                        hand.rotationPull = pull->rotation;
-                        if (hand.slots[0].count != 0) {
-                            const Frame016c1128 wanted =
-                                underRotation(offsetFrom(reach.frame, hand.slots[0].frame.unknown0),
-                                              hand.slots[0].frame.unknown10);
-                            hand.goal = wanted.unknown0;
-                            hand.goalRotation = wanted.unknown10;
-                        }
-
-                        /* a critically damped spring over the step, the speed first, solved at
-                         * the step's end: the position (0x10587be to 0x10588a9) */
-                        const float ease = hand.positionPull * step;
-                        const float pulled = ease * hand.positionPull;
-                        const float damping = 1.0f / ((ease + 1.0f) * (ease + 1.0f));
-                        const float speedX =
-                            ((hand.goal.x - hand.unknown0.x) * pulled + hand.speed.x) * damping;
-                        const float speedY =
-                            ((hand.goal.y - hand.unknown0.y) * pulled + hand.speed.y) * damping;
-                        const float speedZ =
-                            ((hand.goal.z - hand.unknown0.z) * pulled + hand.speed.z) * damping;
-                        hand.speed.x = speedX;
-                        hand.speed.y = speedY;
-                        hand.speed.z = speedZ;
-                        hand.unknown0.x += speedX * step;
-                        hand.unknown0.y += speedY * step;
-                        hand.unknown0.z += speedZ * step;
-
-                        /* then the rotation, the goal on its side (0x105885d to 0x10589e4) */
-                        const float turnEase = hand.rotationPull * step;
-                        const Float4 from(static_cast<const Float4Data &>(hand.unknown40.xyzw));
-                        Float4 to(static_cast<const Float4Data &>(hand.goalRotation.xyzw));
-                        if (from.x * to.x + from.y * to.y + from.z * to.z + from.w * to.w < 0.0f) {
-                            to = Float4(-to.x, -to.y, -to.z, -to.w);
-                            hand.goalRotation.xyzw = Float4A(to.x, to.y, to.z, to.w);
-                        }
-                        const float turnPulled = turnEase * hand.rotationPull;
-                        const float turnDamping = 1.0f / ((turnEase + 1.0f) * (turnEase + 1.0f));
-                        const Float4A speed(
-                            ((to.x - from.x) * turnPulled + hand.rotationSpeed.x) * turnDamping,
-                            ((to.y - from.y) * turnPulled + hand.rotationSpeed.y) * turnDamping,
-                            ((to.z - from.z) * turnPulled + hand.rotationSpeed.z) * turnDamping,
-                            ((to.w - from.w) * turnPulled + hand.rotationSpeed.w) * turnDamping);
-                        hand.rotationSpeed = speed;
-                        const Float4 turned(speed.x * step + from.x, speed.y * step + from.y,
-                                            speed.z * step + from.z, speed.w * step + from.w);
-                        const float size = turned.x * turned.x + turned.y * turned.y +
-                                           turned.z * turned.z + turned.w * turned.w;
-                        const float scale = size - 1e-5f * 1e-5f > 0.0f ? 1.0f / sqrtf(size) : 0.0f;
-                        hand.unknown40.xyzw = Float4A(turned.x * scale, turned.y * scale,
-                                                      turned.z * scale, turned.w * scale);
-
-                        Frame016c1128 placed;
-                        FUN_013f77a0(&placed, &hand);
-                        reach.frame = placed;
-
-                        /* the list's last entry while it holds, else a new one; what it
-                         * found is looked for again where it holds nothing (0x1058a1f to
-                         * 0x1058a7c, 0x105572c to 0x105578f) */
-                        Object013f9340 *entry = member.member58.last();
-                        if (!entry || !entry->unknown344)
-                            entry = member.member58.FUN_013f7910();
-                        Results013da830 &results = entry->results;
-                        if (!results.holds() || !results.FUN_013da3f0()) {
-                            results.clear();
-                            results.run(hit, Vector4(reach.frame.unknown0),
-                                        Vector4(reach.frame.unknown10.xyzw));
-                        }
-                        next = 0;
-                    }
-                }
-            } else {
-                FUN_013f74d0(&member.unknown100, model->unknown230);
-            }
-            if (next == 3)
-                member.unknown40 = 3;
-            else if (next == 0)
+            const int next = takeHold(state, member, reach, i);
+            if (next == 0)
                 member.unknown40 = 2;
+            else if (next == 3)
+                member.unknown40 = 3;
             goal = 1.0f;
             break;
         }
@@ -953,7 +972,93 @@ void Object01052d30::FUN_010532f0(const FadeState016c1040 *state)
         member.unknown84.w = member.unknown84.w * kept + goal * share;
 
         /* the member's list, then the frame along it (0x1055ed3 to 0x1056950) */
-        member.member58.step(reach.frame, reach.unknown20, period);
+        member.member58.step(reach.frame, reach.unknown20, period * 2.0f);
         reach.frame = member.member58.FUN_013f7a70(reach.frame);
+
+        /* just taken hold of, the member's object starts at the frame (0x105698d to 0x1056adb) */
+        Object013f7390 &hand = member.unknown100;
+        if (member.unknown1e0 != 0 && hand.slots[0].count != 0) {
+            const Frame016c1128 wanted =
+                underRotation(offsetFrom(reach.frame, hand.slots[0].frame.unknown0),
+                              hand.slots[0].frame.unknown10);
+            hand.unknown0 = wanted.unknown0;
+            hand.unknown40 = wanted.unknown10;
+        }
+
+        /* the object drawn to the frame, harder while it holds; the member is where the object is */
+        if (member.unknown40 == 2) {
+            hand.positionPull = pulls->heldPosition;
+            hand.rotationPull = pulls->heldRotation;
+            if (hand.slots[0].count != 0) {
+                const Frame016c1128 wanted =
+                    underRotation(offsetFrom(reach.frame, hand.slots[0].frame.unknown0),
+                                  hand.slots[0].frame.unknown10);
+                hand.goal = wanted.unknown0;
+                hand.goalRotation = wanted.unknown10;
+            }
+            spring(hand.unknown0, hand.goal, hand.speed, hand.positionPull, period);
+            spring(hand.unknown40, hand.goalRotation, hand.rotationSpeed, hand.rotationPull,
+                   period);
+            member.unknown20 = FUN_013f77a0(&hand);
+            member.aim(frame4d0);
+        } else {
+            hand.positionPull = pulls->position;
+            hand.rotationPull = pulls->rotation;
+            if (hand.slots[0].count != 0) {
+                const Frame016c1128 wanted =
+                    underRotation(offsetFrom(reach.frame, hand.slots[0].frame.unknown0),
+                                  hand.slots[0].frame.unknown10);
+                hand.goal = wanted.unknown0;
+                hand.goalRotation = wanted.unknown10;
+            }
+            spring(hand.unknown0, hand.goal, hand.speed, hand.positionPull, period);
+            spring(hand.unknown40, hand.goalRotation, hand.rotationSpeed, hand.rotationPull,
+                   period);
+            member.unknown20 = FUN_013f77a0(&hand);
+            if (reach.unknown60 == 0) {
+                /* no place found: the member follows where it was seen from the root frame,
+                 * its object with it (0x105753c to 0x1057b7e) */
+                Float4A offset(member.unknown20.unknown0);
+                offset.x -= frame4d0.unknown0.x;
+                offset.y -= frame4d0.unknown0.y;
+                offset.z -= frame4d0.unknown0.z;
+                FUN_0135b050(&frame4d0.unknown10, &offset);
+                if (member.unknown50 != 0) {
+                    const float x = offset.x;
+                    const float y = offset.y;
+                    const float z = offset.z;
+                    const float depth = member.unknown54 != 0 ? -z : z;
+                    const float across = atan2f(y, depth) * (180.0f / 3.14159265f);
+                    const float up =
+                        atan2f(x, sqrtf(depth * depth + y * y)) * (180.0f / 3.14159265f);
+                    const float distance = sqrtf(x * x + z * z + y * y);
+                    FUN_01063f20(&member.unknown44, across, follow);
+                    FUN_01063f20(&member.unknown48, up, follow);
+                    FUN_01063f20(&member.unknown4c, distance, follow);
+                    offset = member.place();
+                }
+                Float4A position(offset);
+                FUN_0134b990(&frame4d0.unknown10.xyzw, &position);
+                position.x = frame4d0.unknown0.x + position.x;
+                position.y = frame4d0.unknown0.y + position.y;
+                position.z = frame4d0.unknown0.z + position.z;
+                member.unknown20.unknown0 = static_cast<const Float4Data &>(position);
+                if (hand.slots[0].count != 0) {
+                    const Frame016c1128 wanted =
+                        underRotation(offsetFrom(member.unknown20, hand.slots[0].frame.unknown0),
+                                      hand.slots[0].frame.unknown10);
+                    hand.unknown0 = wanted.unknown0;
+                    hand.unknown40 = wanted.unknown10;
+                }
+            }
+            member.aim(frame4d0);
+        }
+        member.unknown1e0 = 0;
+
+        /* let go when the place it has come to is refused (0x1057d7c to 0x1057dcd) */
+        if (member.unknown40 == 1 || member.unknown40 == 2) {
+            if (FUN_0105c000(Float4A(member.unknown20.unknown0), 1, i, 1))
+                member.unknown40 = 3;
+        }
     }
 }

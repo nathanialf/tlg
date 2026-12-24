@@ -28,9 +28,10 @@ struct FadeOwned01052d30 { /* derived name */
  * pulled to its place, its position and its rotation (0x105828c, 0x1058298) */
 struct FadePull01052d30 { /* derived name */
     u8 unknown0[0xa8];
-    float position; /* +0xa8 */
-    u8 unknownac[0x4];
-    float rotation; /* +0xb0 */
+    float position;     /* +0xa8 */
+    float heldPosition; /* +0xac: the same two while the member holds (0x1056b26, 0x1056b2c) */
+    float rotation;     /* +0xb0 */
+    float heldRotation; /* +0xb4 */
 };
 
 /* derived names: the object at +0x220 of the model: with nothing at its

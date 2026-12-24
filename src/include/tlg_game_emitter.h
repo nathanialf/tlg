@@ -15,7 +15,13 @@
  * are not read here */
 struct Emitter : Object016b85e0 {
     u8 unknown238[0xf0];
-    int command;           /* +0x328: "command" */
+    /* +0x328: "command": a request left for the emitter by others (the debug
+     * command FUN_013ae870) and taken by its update (FUN_00cc8100 reads it at
+     * 0xcc9360 and clears it at 0xcc9db0). volatile, inferred from the bytes:
+     * FUN_013ae870 reads its uncaptured name again after the stores to it
+     * (0x13aec22), which this compiler does past a volatile store and not
+     * past a plain one. */
+    volatile int command;
     unsigned runtimeFlags; /* +0x32c: "runtimeFlags" */
 };
 

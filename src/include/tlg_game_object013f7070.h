@@ -39,9 +39,15 @@ class Object013f7070
     void reset(FadeModel01052d30 *model, int part, int value);
 
     /* derived name: the two angles and the distance the bone's place is seen under
-     * from the model's root frame (func_01061fe0.cpp: in line three times in
-     * FUN_010532f0, at 0x1055b65, 0x105809b and 0x10564e4) */
+     * from the model's root frame (func_01061fe0.cpp: in line five times in
+     * FUN_010532f0, at 0x1055b65, 0x10564e4, 0x10570bb, 0x1057b8b and 0x105809b) */
     void aim(const Frame016c1128 &root);
+
+    /* derived name: where the angles and the distance put the member in the root frame's
+     * space, zero before any aim() (func_01061fe0.cpp: in line in FUN_010532f0, 0x10578a0 to
+     * 0x10579ac, one site; that it is a function is inferred from its own test of +0x50,
+     * 0x10578a4, behind its caller's at 0x10575ee) */
+    Float4A place() const;
 
     /* the data are Object01052d30's to read and write: FUN_010532f0 stores +0x80
      * (0x1055313, 0x105531a) and switches on +0x40 (0x1055e5b) with no call */

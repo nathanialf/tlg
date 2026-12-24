@@ -15,11 +15,14 @@
 #include "tlg_game_object016b9108.h"
 #include "tlg_game_object016bdb18.h"
 #include "tlg_game_object016c7020.h"
+#include "tlg_game_object016c72e0.h"
+#include "tlg_game_object016c73a8.h"
 #include "tlg_game_object016c73f0.h"
 #include "tlg_game_object016cac70.h"
 #include "tlg_game_object016cbe98.h"
 #include "tlg_game_property00e78f90.h"
 #include "tlg_game_record002033c0.h"
+#include "tlg_game_source00e70120.h"
 #include "tlg_libc.h"
 
 /* derived names: the creator, the deleter and the script function of the
@@ -69,6 +72,12 @@ Object016b9108 *FUN_00d4cdb0(void *, const Name &name);
 void FUN_00d4cf50(Object00cb65f0 *object);
 Object016b9108 *FUN_00206b60(void *, const Name &name);
 void FUN_00206ce0(Object00cb65f0 *object);
+Object016b9108 *FUN_00811ed0(void *, const Name &name);
+void FUN_00812090(Object00cb65f0 *object);
+Object016b9108 *FUN_00507280(void *, const Name &name);
+void FUN_005073d0(Object00cb65f0 *object);
+Object016b9108 *FUN_0083ce00(void *, const Name &name);
+void FUN_0083cf50(Object00cb65f0 *object);
 
 Type00503fb0 *FUN_00cbb0e0(Object05945a38 *registry, const Name &name, unsigned parent,
                            unsigned size, Array05943280<Record002033c0> *fields, int flags,
@@ -89,6 +98,13 @@ void FUN_002370b0(); /* not written */
 void FUN_00a31aa0(); /* not written */
 void FUN_008c25c0(); /* leaf_008c25c0.cpp: types registered */
 void FUN_0052e170(); /* leaf_0052e170.cpp */
+void FUN_0087afb0(); /* leaf_0087afb0.cpp: types registered */
+void FUN_00830fb0(); /* leaf_00830fb0.cpp: types registered */
+
+/* derived names: the callbacks the start hands the resource manager's source
+ * (leaf_0020d8b0.cpp; 0x20d8c0 is not written) */
+void FUN_0020d8b0(void *, void *, Record0020d8b0 *record);
+void FUN_0020d8c0(void *, void *, Record0020d8b0 *record);
 
 /* derived names: the script's functions of the materials, of the animation
  * and of the characters, handed to the list of them by name below */
@@ -180,6 +196,9 @@ extern Type00503fb0 *D_57db360; /* derived name */
 extern Type00503fb0 *D_5809420; /* derived name */
 extern Type00503fb0 *D_5948ef0; /* derived name */
 extern Type00503fb0 *D_57c9db8; /* derived name */
+extern Type00503fb0 *D_581b0b0; /* derived name */
+extern Type00503fb0 *D_57da410; /* derived name */
+extern Type00503fb0 *D_581cb08; /* derived name */
 
 /* derived names: the object PropertySwitchExt's registration hands the
  * registry (lea at 0x1bf8c4): its vptr 0x16c7128 alone. No other reference in
@@ -201,6 +220,12 @@ extern Object016ae7a8 D_17ac660;
  * passed */
 class Object016ae708;
 extern Object016ae708 D_17ac658;
+
+/* derived names: the object DynamicLight's registration hands the registry,
+ * as GameItemExt's hands D_17ac658: its vptr is 0x16ae540. Its class is not
+ * modelled, so it is declared and its address passed */
+class Object016ae540;
+extern Object016ae540 D_17ac650;
 
 /* derived names: the names of the ray filters (func_00ce2e60.cpp) and those
  * of the buttons' presets (func_007b1580.cpp) */
@@ -743,9 +768,9 @@ inline Object016c7020 &flagsNames0581b270() /* derived name */
 
 /* derived names: the named values of "type" of ElectricityLocator: a guarded
  * static table (0x581b398, guard 0x581b390), as typeNames0581c730() */
-inline Object016c73f0 &typeNames0581b398() /* derived name */
+inline Object016c72e0 &typeNames0581b398() /* derived name */
 {
-    static Object016c73f0 D_581b398;
+    static Object016c72e0 D_581b398;
     return D_581b398;
 }
 
@@ -770,7 +795,7 @@ inline void registerElectricityLocator() /* derived name */
             flagsTable.set(Name("Disabled"), 0, 0, 0);
         field.setNamed(0x1, 0x0, &flagsTable, Name("flags", false), 0x34);
         fields.push(field);
-        Object016c73f0 &typeTable = typeNames0581b398();
+        Object016c72e0 &typeTable = typeNames0581b398();
         if (typeTable.size() == 0) {
             typeTable.add(Name("Source"), 0);
             typeTable.add(Name("Destination"), 1);
@@ -1034,6 +1059,169 @@ inline void nameAnimationClipFlags() /* derived name */
     }
 }
 
+/* derived name: a guarded name static (0x581b1e8, guard 0x581b1e0) */
+inline const Name &dynamicLightName() /* derived name */
+{
+    static Name D_581b1e8("DynamicLight", false);
+    return D_581b1e8;
+}
+
+/* derived names: the named bits of "flags" of DynamicLight: a guarded static
+ * table (0x581b0c0, guard 0x581b0b8), as flagsNames057c9b20() */
+inline Object016c7020 &flagsNames0581b0c0() /* derived name */
+{
+    static Object016c7020 D_581b0c0;
+    return D_581b0c0;
+}
+
+/* derived names: the registration of the class "DynamicLight" under
+ * "EntityExt" (0xb0 bytes), as registerTimerExt(): "flags" at +0x70 on its
+ * own table, the speed, the intensity, the jitter and the colours, then the
+ * registry's entry (0x1c8348) */
+inline void registerDynamicLight() /* derived name */
+{
+    Owner05943280 *saved = D_16dc090;
+    if (!saved) {
+        saved = D_5943280[0].get();
+        D_16dc090 = saved;
+    }
+    D_16dc090 = D_5943280[2].get();
+    if (!D_581b0b0) {
+        Array01343a80<Record002033c0> fields;
+        Record002033c0 field;
+        fields.lock.lock();
+        Object016c7020 &flagsTable = flagsNames0581b0c0();
+        if (flagsTable.size() == 0) {
+            flagsTable.set(Name("Disable"), 0, 0, 0);
+            flagsTable.set(Name("RndIntensity"), 1, 0, 0);
+            flagsTable.set(Name("RndJitter"), 2, 0, 0);
+            flagsTable.set(Name("RndColor"), 3, 0, 0);
+        }
+        field.setNamed(0x1, 0x0, &flagsTable, Name("flags", false), 0x70);
+        fields.push(field);
+        field.set(0x4, 0x0, Name("speed", false), noTypeName(), 0x74);
+        fields.push(field);
+        field.set(0x5, 0x0, Name("intensityRange", false), noTypeName(), 0x78);
+        fields.push(field);
+        field.set(0x7, 0x0, Name("jitterRnd", false), noTypeName(), 0x80);
+        fields.push(field);
+        field.set(0x9, 0x0, Name("colorBase", false), noTypeName(), 0x90);
+        fields.push(field);
+        field.set(0x7, 0x0, Name("colorRange", false), noTypeName(), 0xa0);
+        fields.push(field);
+        fields.lock.unlock();
+        D_581b0b0 = FUN_00cbb0e0(D_5945a38, dynamicLightName(), entityExtName().index, 0xb0,
+                                 &fields, 0x100, FUN_00811ed0, FUN_00812090, &D_17ac650, 0);
+    }
+    D_16dc090 = saved;
+}
+
+/* derived name: a guarded name static (0x57da408, guard 0x57da400) */
+inline const Name &smallAnimalNaviPointName() /* derived name */
+{
+    static Name D_57da408("SmallAnimalNaviPoint", false);
+    return D_57da408;
+}
+
+/* derived name: a guarded name static (0x57da420, guard 0x57da418) */
+inline const Name &smallAnimalNaviPointManagerName() /* derived name */
+{
+    static Name D_57da420("SmallAnimalNaviPointManager", false);
+    return D_57da420;
+}
+
+/* derived names: the registration of the class "SmallAnimalNaviPointManager"
+ * under "Task" (0x190 bytes), as registerTimerExt(): the points at +0x98,
+ * whose display is at +0x184, and the range at +0xcc, then the registry's
+ * entry (0x1c8bc5) */
+inline void registerSmallAnimalNaviPointManager() /* derived name */
+{
+    Owner05943280 *saved = D_16dc090;
+    if (!saved) {
+        saved = D_5943280[0].get();
+        D_16dc090 = saved;
+    }
+    D_16dc090 = D_5943280[2].get();
+    if (!D_57da410) {
+        Array01343a80<Record002033c0> fields;
+        Record002033c0 field;
+        fields.lock.lock();
+        field.set(0xc, 0x10000, Name("naviPoints", false), smallAnimalNaviPointName(), 0x98);
+        fields.push(field);
+        field.set(0x0, 0x0, Name("smallAnimalDebugDisp", false), noTypeName(), 0x184);
+        fields.push(field);
+        field.set(0x4, 0x0, Name("condorInterrestRange", false), noTypeName(), 0xcc);
+        fields.push(field);
+        fields.lock.unlock();
+        D_57da410 = FUN_00cbb0e0(D_5945a38, smallAnimalNaviPointManagerName(), taskName().index,
+                                 0x190, &fields, 0x100, FUN_00507280, FUN_005073d0, 0, 2);
+    }
+    D_16dc090 = saved;
+}
+
+/* derived name: a guarded name static (0x57ce7a8, guard 0x57ce7a0) */
+inline const Name &materialDefinitionName() /* derived name */
+{
+    static Name D_57ce7a8("MaterialDefinition", false);
+    return D_57ce7a8;
+}
+
+/* derived name: a guarded name static (0x581cb58, guard 0x581cb50) */
+inline const Name &materialLightExtName() /* derived name */
+{
+    static Name D_581cb58("MaterialLightExt", false);
+    return D_581cb58;
+}
+
+/* derived names: the named values of "actionType" of MaterialLightExt: a
+ * guarded static table (0x581cb18, guard 0x581cb10), as typeNames0581c730() */
+inline Object016c73a8 &actionTypeNames0581cb18() /* derived name */
+{
+    static Object016c73a8 D_581cb18;
+    return D_581cb18;
+}
+
+/* derived names: the registration of the class "MaterialLightExt" under
+ * "TimerExt" (0xa0 bytes), as registerTimerExt(): "actionType" at +0x48 on its
+ * own table, the material at +0x68, the greatest intensity at +0x4c and the
+ * elevator's assets and points at +0x70 and +0x88, then the registry's entry
+ * (0x1c99c2) */
+inline void registerMaterialLightExt() /* derived name */
+{
+    Owner05943280 *saved = D_16dc090;
+    if (!saved) {
+        saved = D_5943280[0].get();
+        D_16dc090 = saved;
+    }
+    D_16dc090 = D_5943280[2].get();
+    if (!D_581cb08) {
+        Array01343a80<Record002033c0> fields;
+        Record002033c0 field;
+        fields.lock.lock();
+        Object016c73a8 &actionTypeTable = actionTypeNames0581cb18();
+        if (actionTypeTable.size() == 0) {
+            actionTypeTable.add(Name("NONE"), 0);
+            actionTypeTable.add(Name("CAGE"), 1);
+            actionTypeTable.add(Name("CAGE_OFF"), 2);
+            actionTypeTable.add(Name("SD_ELEVATOR"), 3);
+        }
+        field.setNamed(0x0, 0x0, &actionTypeTable, Name("actionType", false), 0x48);
+        fields.push(field);
+        field.set(0xc, 0x0, Name("check_material", false), materialDefinitionName(), 0x68);
+        fields.push(field);
+        field.set(0x4, 0x0, Name("intensityMax", false), noTypeName(), 0x4c);
+        fields.push(field);
+        field.set(0xa, 0x10000, Name("elevator_assets", false), noTypeName(), 0x70);
+        fields.push(field);
+        field.set(0x5, 0x10000, Name("elevator_points", false), noTypeName(), 0x88);
+        fields.push(field);
+        fields.lock.unlock();
+        D_581cb08 = FUN_00cbb0e0(D_5945a38, materialLightExtName(), timerExtName().index, 0xa0,
+                                 &fields, 0x100, FUN_0083ce00, FUN_0083cf50, 0, 0);
+    }
+    D_16dc090 = saved;
+}
+
 /* derived name: the game's start, once, before its loop: the resource
  * manager's two words and the look-up of names set (0x1bd05e, 0x1bd06c,
  * 0x1bd073), the tables of angles and roots worked out (0x1bd080 to
@@ -1118,9 +1306,10 @@ int FUN_001bd010(Holder001bd010 *holder) /* derived name */
     FUN_00909420();
     FUN_009c42e0();
     FUN_00218e80();
-    /* not written: two functions (0x20d8b0 of the kind 6, 0x20d8c0 of the
-     * kind 15) appended to the list at +0x10 of the resources' source, whose
-     * array its class lacks yet (0x1c3ff9 to 0x1c418c) */
+    if (Source00e70120 *source = D_5938c40->unknown38->source) {
+        source->callbacks.pushOwned(Callback00e70120(6, FUN_0020d8b0, 0));
+        source->callbacks.pushOwned(Callback00e70120(15, FUN_0020d8c0, 0));
+    }
     FUN_005ccd60();
     nameAnimationClipFlags();
     FUN_007b3320();
@@ -1199,5 +1388,10 @@ int FUN_001bd010(Holder001bd010 *holder) /* derived name */
     registerPlayerSwingParamExt();
     registerSkinDynamicsControlExt();
     registerFadeController();
+    registerDynamicLight();
+    registerSmallAnimalNaviPointManager();
+    FUN_0087afb0();
+    FUN_00830fb0();
+    registerMaterialLightExt();
     return 1;
 }

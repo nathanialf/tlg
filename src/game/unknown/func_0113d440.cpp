@@ -346,9 +346,11 @@ void Command016c1640::FUN_0112bcd0(float step)
             const unsigned to = target.references28[i].size();
             const unsigned count = to < from ? to : from;
             for (unsigned j = 0; j < count; ++j) {
-                Object016cdd18 *pivot = current.references28[i].at(j);
-                const Object016cdd18 *other = target.references28[i].at(j);
-                pivot->param = pivot->param.lerp(other->param, weight);
+                /* a local of the loop, not a returned temporary: its slot (-0x130 to -0xe0: 0x112bfe1, 0x112c08c) is
+                 * the getter's axis's as well (-0x110: 0x112f15a, 0x112f173) */
+                const Object016cdd18::Param param = current.references28[i].at(j)->param.lerp(
+                    target.references28[i].at(j)->param, weight);
+                current.references28[i].at(j)->param = param;
             }
         }
 

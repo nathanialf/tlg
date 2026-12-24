@@ -12042,10 +12042,11 @@ struct hknpSolverInfo /* derived name */
     /* A distance 0xcf4d0's callers hand it, halved by one (0x742cc) and
      * as it is by the other (0x149284). derived name. */
     Vec4 vector80;
-    /* A float the motion properties library's presets take as their
-     * unit scale (0x36e36). derived name. */
-    float unitScale;
-    u8 unknown94[0x1c];
+    /* The unit scale: the motion properties library's presets take its
+     * first lane (0x36e36), the welding's cast scales its least movement
+     * by the whole vector (0x6ab93). derived name. */
+    Vec4 unitScale;
+    u8 unknownA0[0x10];
     float valueB0; /* derived name */
     /* The steps and the micro steps of each (the solve loop at 0x3fbab
      * counts them from the world's +0x444 and +0x44c). derived names. */

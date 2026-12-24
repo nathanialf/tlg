@@ -101,6 +101,13 @@ class Object01052d30 /* derived name */
     int FUN_0105f430(Frame016c1128 *found, int *cut, const FadeState016c1040 *state,
                      const Object013f7070 &member, const Reach010532f0 &reach, int unknown6,
                      int index);
+    /* derived name: the member in state 1, and what becomes of it: 0 taken hold, 2 not near
+     * enough yet, 3 let go (func_01061fe0.cpp: in line in FUN_010532f0, one site; the answer is
+     * a value there, made at 0x10557a4, 0x10581ed and 0x1058200 and asked for at 0x10557b6 and
+     * 0x10557f6; that it is a function's is inferred: no second site holds its body, the other
+     * calls of FUN_0105f430 and FUN_0021d210 (0x1056004, 0x1056157) being state 0's) */
+    inline int takeHold(const FadeState016c1040 *state, Object013f7070 &member,
+                        Reach010532f0 &reach, int index);
     /* 0, 1 or another answer for a position (0x1056624) */
     int FUN_0105c000(const Float4A &position, int unknown2, int index, int unknown4);
     /* the rotation for a frame of the target's at a position, by an up (0x10558a7) */

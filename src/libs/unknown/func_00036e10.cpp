@@ -4,7 +4,7 @@
 void hknpMotionPropertiesLibrary::FUN_00036e10(const hknpWorld *world)
 {
     entries.elements.clear();
-    const float unitScale = world->solverInfo.unitScale;
+    const float unitScale = _mm_cvtss_f32(world->solverInfo.unitScale);
     const float gravity = _mm_cvtss_f32(length3(world->gravity));
     for (int preset = hknpMotionProperties::STATIC; preset <= hknpMotionProperties::DEBRIS;
          preset++) {

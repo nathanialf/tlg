@@ -16,15 +16,6 @@
  * "reset" give it its command (1, 6, 7, and 5 unless it has one). 1 after
  * the usage with fewer than three words and when the command was carried
  * out or not known; 0 after an error (the messages are facts). */
-// NONMATCHING: 230/239, 1034 bytes for 1031 in a mini with words_00c90d90.cpp, func_00503fb0.cpp, leaf_00c831d0.cpp
-// and func_00cbb000.cpp (round 1694E, 1 source compile, 5 diagnostics): every instruction the base's but the
-// name's release at the end: the base reads the name's index once (`mov edi, [rbp-0x540]; test rdi, rdi; je;
-// mov rax, rdi` at 0x13aec22, the call's argument already in edi), here it is read again after the `lock xadd`
-// (two loads in the IR; no pass merges them over a seq_cst atomicrmw). The single read is the MODULE's: the row
-// FUN_003e7260 has the same release, 46/53 single-unit and equal once the callee that takes its name's address
-// (leaf_00c91140.cpp) is in the mini. Here that callee is FUN_00cbc5a0, a draft (leaf_00cbc5a0.cpp): with it in
-// the mini 115/239 at 1041 (the draft's body, not the base's). Remedy: FUN_00cbc5a0 matched, or the landing
-// build's module check of this function as it is.
 int FUN_013ae870(void *self, const char *command) /* derived name */
 {
     Words00c90d90 line(command);
@@ -69,7 +60,9 @@ int FUN_013ae870(void *self, const char *command) /* derived name */
         emitter->command = 6;
     else if (strcmp("stop", action) == 0)
         emitter->command = 7;
-    else if (strcmp("reset", action) == 0)
-        emitter->command = emitter->command != 0 ? emitter->command : 5;
+    else if (strcmp("reset", action) == 0) {
+        int current = emitter->command; /* read once (0x13aeb5c) */
+        emitter->command = current != 0 ? current : 5;
+    }
     return 1;
 }

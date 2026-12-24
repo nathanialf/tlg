@@ -3,6 +3,7 @@
 #ifndef TLG_GAME_SOURCE00E70120_H
 #define TLG_GAME_SOURCE00E70120_H
 
+#include "tlg_game_array.h"
 #include "tlg_types.h"
 
 /* derived names: a kind of file as the source describes it; the int at
@@ -10,6 +11,30 @@
 struct FileKind00e70120 { /* derived name */
     u8 unknown0[0x1c];
     int version; /* +0x1c: derived name */
+};
+
+/* derived names: what a callback of the source is handed third
+ * (FUN_0020d8b0 keeps it at 0x57ca0d0, where FUN_0020d8c0 reads it) */
+struct Record0020d8b0; /* derived name */
+
+/* derived names: one callback of the source, 24 bytes: a kind, a function
+ * (leaf_0020d8b0.cpp's parameters) and a word that is 0 in both the start
+ * appends (0x1c40bb to 0x1c40c7, 0x1c4177 to 0x1c4183). That the kind is
+ * slot 14's and that the word is an argument of the function is inferred:
+ * nothing in the text was found to run them. The constructor is inferred from
+ * the two sites: each stores the three members one by one in the slot, the
+ * kind first (0x1c40bb, 0x1c40c2, 0x1c40c7; 0x1c4177, 0x1c417e, 0x1c4183),
+ * where a record copied from a constant is one 16-byte move */
+struct Callback00e70120 { /* derived name */
+
+    Callback00e70120(int kind, void (*function)(void *, void *, Record0020d8b0 *), void *argument)
+        : kind(kind), function(function), argument(argument)
+    {
+    }
+
+    int kind;                                                 /* +0x0 */
+    void (*function)(void *, void *, Record0020d8b0 *record); /* +0x8 */
+    void *argument;                                           /* +0x10 */
 };
 
 /* derived names: null in the retail game unless something sets it (each
@@ -36,6 +61,13 @@ class Source00e70120 /* derived name */
     /* slot 14: told of a file written, with a kind of it (FUN_00c727d0:
      * 0x11 for a property's data, 0xc73b15) */
     virtual void written(int kind, const char *path); /* derived name */
+
+    void *unknown8; /* +0x8: not traced */
+    /* +0x10: the array the start appends two callbacks to, its block at
+     * +0x10, its count at +0x18, its capacity at +0x1c and its heap at +0x20
+     * (0x1c4014 to 0x1c40c7), grown through the owner the block names
+     * (0x1c4065 to 0x1c4078) */
+    Array05943280<Callback00e70120> callbacks; /* derived name */
 };
 
 #endif
