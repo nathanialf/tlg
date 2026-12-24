@@ -1602,10 +1602,10 @@ struct hkMatrix3 {
      * combineColumns. derived names. */
     inline void setMul(const hkMatrix3 &a, const hkMatrix3 &b);
     inline void setMulTransposed(const hkMatrix3 &a, const hkMatrix3 &b);
-    /* This set to a * b, the first column first, a's columns read before
-     * any is written, so a may be this (the motion's mass matrix 0x157690
-     * multiplies a product by a matrix into itself). derived name. */
-    inline void setMulInPlace(const hkMatrix3 &a, const hkMatrix3 &b);
+    /* This set to a * b, the first column first where setMul has the third
+     * first (inline, twice, in the motion's mass matrix 0x157690: the order
+     * of its operands at 0x1578b2 is this order's). derived name. */
+    inline void setMulInOrder(const hkMatrix3 &a, const hkMatrix3 &b);
     /* This set to the inverse of a symmetric m (inline in the motion's mass
      * matrix, 0x157690): the columns' cross products over the determinant,
      * no transpose, zero where the determinant is within 0x1ae40's
@@ -1837,7 +1837,7 @@ inline void hkMatrix3::setMul(const hkMatrix3 &a, const hkMatrix3 &b)
     col0 = combineColumns(c0, c1, c2, b.col0);
 }
 
-inline void hkMatrix3::setMulInPlace(const hkMatrix3 &a, const hkMatrix3 &b)
+inline void hkMatrix3::setMulInOrder(const hkMatrix3 &a, const hkMatrix3 &b)
 {
     const Vec4 c0 = a.col0;
     const Vec4 c1 = a.col1;

@@ -1,13 +1,13 @@
 /* src/libs/unknown/: library-region functions (below 0x1a3e00; docs/TARGETS.md) matched before their library is known. */
 #include "tlg_hk_reflect.h"
 
-// NONMATCHING: every instruction but the registers of `this` and `mode`
-// (r12 and r15 traded; the size differs by the loop's alignment). Greedy
-// takes `mode` ([16r,880r], 864 slots) before the signal walk's slot pointer
-// (848 slots in eight segments), so `mode` gets r15 and the walk's eviction
-// of `this` from rbx sends it to r12; the base behaves as if the walk's
-// pointer were queued first (docs/NOTES.md, Round 67A).
-
+// NONMATCHING: 98 of 99 by shape, 346 bytes for 330, one class: `this` and `mode` trade r15
+// and r12. Ten of the sixteen bytes are r12's longer addresses (the first at 0x5f266), six
+// the nop ahead of the walk. The allocator takes the longer range first: `mode` lives 54
+// instructions of 16 slots each, 864, erased copies counted, against the signal walk's
+// 848 (docs/NOTES.md, Round 67A); the base's registers are those of the walk taken first.
+// The record's removal as an inline function (0x160660 holds the same statements) gives
+// the same bytes.
 void hknpWorld::FUN_0005f240(u32 bodyId, int mode)
 {
     PointerMap &recordIndices = bodyManager.recordIndices48;

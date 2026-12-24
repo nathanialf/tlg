@@ -57,8 +57,9 @@ struct FadeModel01052d30 : FadeModelBase013d4610 { /* derived name */
     u8 unknown1c0[0x60];
     FadeHeld01052d30 *unknown220; /* +0x220 */
     u8 unknown228[0x8];
-    const Object016b85e0
-        *unknown230; /* +0x230: what a member that found nothing follows (0x1057682) */
+    /* +0x230: what a member that found nothing follows (0x1057682), and the node whose
+     * component of the character's type is asked for (0x10598e3) */
+    Object016b85e0 *unknown230;
     u8 unknown238[0x10];
     FadeOwned01052d30 *owned; /* +0x248 */
     u8 unknown250[0x28];

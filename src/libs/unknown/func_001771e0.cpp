@@ -15,15 +15,16 @@ static inline void *const *bodyProperty(const BitFieldMap00199770 &map, hkUlong 
     return HK_NULL;
 }
 
-// NONMATCHING: 109 of 111 (docs/NOTES.md, Round 826S): the property's index taken as an hkUlong
-// (the sign-extended id; its element index `and`ed to 32 bits, as the base's `mov ecx, ebx`) leaves
-// no zext of the id's load for CodeGenPrepare to move, so the world's load comes first as in the
-// base; left: list-ilp places the bodies' array load (`mov rax, [r15+0x20]`) before the id's
-// `movsxd rbx` (0x17735a), the base after it (0x17735e). Counted by hand, not traced: the two loads
-// are one step apart in depth and two in height, inside list-ilp's window of 6
-// (ScheduleDAGRRList.cpp:97, 2647, 2657); of the later keys the nearest use (:2460) gives our
-// order, as the id's `lea` stands higher than the bodies' `test`. The base's order needs an earlier
-// key to prefer the bodies' load: which property of the source sets it is not found.
+// NONMATCHING: 109 of 111 instructions, 549 bytes as the base: the bodies' array load
+// (`mov rax, [r15+0x20]`, 0x17735e in the base) stands ahead of the id's `movsxd rbx` (0x17735a) here.
+// Round 2196X, read in a print of every pass: the id leaves its block as ONE value, the sign-extended
+// one; the later blocks' 32-bit uses are truncations of it (CodeGenPrepare's OptimizeExtUses). Bottom up,
+// list-ilp (ScheduleDAGRRList.cpp, ilp_ls_rr_sort) has both loads ready behind the `lea`, all keys equal
+// up to BURRSort's nearest use, which takes the id's load first (counted by hand). In the base's order
+// the bodies' load is taken first. INFERRED: the id's load has one more user there that was not yet
+// scheduled, such as a 32-bit value of the id leaving the block beside the 64-bit one; the source that
+// gives it is not found. With the property's index a 32-bit value (Round 826S) CodeGenPrepare moves
+// its zext to the id's load and the world's load no longer comes first.
 void hknpCharacterProxy::FUN_001771e0(const hknpCharacterProxyContact &contact,
                                       const hknpMaterial *material, Elements000760c0 *sink)
 {

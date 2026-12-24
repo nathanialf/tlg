@@ -10,9 +10,8 @@
 #include "tlg_game_object016b9108_inline.h"
 
 /* The classes hold four counted references (from +0x268) to objects of
- * the type at 0x58222f8, "HomingHandTarget" in the executable's type
- * registration: Object016cd3f8 (tlg_game_object016b9108_inline.h; made by
- * FUN_00f3bc70 and FUN_00f7c7a0). While the holder is active its destructor
+ * the type at 0x58222f8, registered as "HomingHandTarget"
+ * (tlg_game_object016b9108_inline.h; made by FUN_00f3bc70 and FUN_00f7c7a0). While the holder is active its destructor
  * clears the object's pointer at +0xa0 before it empties the reference
  * (0x11f79f1: `mov qword [rax+0xa0], 0`). */
 

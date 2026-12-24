@@ -346,7 +346,7 @@ _ZTV14Object016cba38 0x16cba38 Object016cba38 derived ctor FUN_007a28d0 # game r
 _ZTV14Object016cbbc0 0x16cbbc0 Object016cbbc0 derived ctor FUN_007ad930 # game region (round 201A): stored by FUN_007ad930; no type info and no string names the class
 _ZTV14Object016cbfe8 0x16cbfe8 Object016cbfe8 derived ctor FUN_0082fc00 # game region (round 201A): stored by FUN_0082fc00; no type info and no string names the class
 _ZTV14Object016cc1f0 0x16cc1f0 Object016cc1f0 derived ctor FUN_00872910 # game region (round 201A): stored by FUN_00872910; no type info and no string names the class
-_ZTV14Object016cd3f8 0x16cd3f8 Object016cd3f8 derived ctor FUN_00991bf0 # game region (round 201A): stored by FUN_00991bf0; no type info and no string names the class
+_ZTV16HomingHandTarget 0x16cd3f8 HomingHandTarget derived ctor FUN_00991bf0 # stored by FUN_00991bf0; the class name is a fact: registered as "HomingHandTarget" (FUN_009c42e0, 0x9df1db; type record 0x58222f8, size 0xb0)
 _ZTV14Object016cd4d8 0x16cd4d8 Object016cd4d8 derived ctor FUN_009957e0 # game region (round 201A): stored by FUN_009957e0; no type info and no string names the class
 _ZTV14Object016cd510 0x16cd510 Object016cd510 derived ctor FUN_009959a0 # game region (round 201A): stored by FUN_009959a0; no type info and no string names the class
 _ZTV14Object016cd6e0 0x16cd6e0 Object016cd6e0 derived ctor FUN_009b3ef0 # game region (round 201A): stored by FUN_009b3ef0; no type info and no string names the class
@@ -1243,7 +1243,7 @@ _ZTV14Object016cdce0 0x16cdce0 Object016cdce0 derived ctor FUN_009b6090 # stored
 _ZTV14Object016cdd50 0x16cdd50 Object016cdd50 derived ctor FUN_009bb920 # stored by FUN_009bb920 FUN_01384540 FUN_01384660
 _ZTV14Object016cde08 0x16cde08 Object016cde08 derived ctor FUN_009b64b0 # stored by FUN_009b64b0 FUN_013842f0
 _ZTV14Object016cde78 0x16cde78 Object016cde78 derived ctor FUN_009a5af0 # stored by FUN_009a5af0 FUN_01383cb0
-_ZTV14Object016cdee8 0x16cdee8 Object016cdee8 derived ctor FUN_009a5ec0 # stored by FUN_009a5ec0 FUN_01387280 FUN_01387340
+_ZTV14TouchWallParam 0x16cdee8 TouchWallParam derived ctor FUN_009a5ec0 # stored by FUN_009a5ec0 FUN_01387280 FUN_01387340; the class name is a fact: registered as "TouchWallParam" (FUN_009a6510, 0x9b30b7; type record 0x5822348, size 0x3b0)
 _ZTV14Object016cdf58 0x16cdf58 Object016cdf58 derived ctor FUN_00995b40 # stored by FUN_00995b40 FUN_01387a00 FUN_01387b20
 _ZTV14Object016ce038 0x16ce038 Object016ce038 derived ctor FUN_00a036a0 # stored by FUN_00a036a0 FUN_01388680
 _ZTV14Object016ce088 0x16ce088 Object016ce088 derived ctor FUN_00a04750 # stored by FUN_00a04750 FUN_01388780

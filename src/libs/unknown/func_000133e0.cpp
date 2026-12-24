@@ -4,14 +4,11 @@
 /* Slot 3: a block's chunk given back, merged with a free neighbour on
  * either side (dlmalloc's free over tree bins only): into the top when the
  * chunk after it is the top, else into its bin; the totals lessened by the
- * chunk and its payload. */
-// NONMATCHING (NOTES Round 64B): every block, branch and memory operand is the base's; the
-// registers are permuted (the base keeps the pointer in r15, the chunk's size in r14, the
-// merged chunk and size in r13 and r12, this compile r12, r13, r15 and rbx). Round 101A: the
-// IR's sum is already `add (next head & ~3), size` as the base's `and rbx; add rbx, r12`, but
-// this compile ties it to the size's register (`add rbx, r14`, a commuted two-address add) and
-// the base to the next head's, copying the size into it on the in-use path (`mov rbx, r12` at
-// 0x1347e, the one instruction over); the sum written before the unlink changes nothing.
+ * chunk and its payload. That the free next chunk's arm stands first is
+ * inferred from the copy of the size at 0x1347e: LLVM 3.3 joins the size's
+ * copies in the order of the blocks' numbers (RegisterCoalescer.cpp,
+ * compareMBBPriority), and with the arm of the chunk in use first there is
+ * no copy. */
 void hkLargeBlockAllocator::blockFree(void *pointer, int numBytes)
 {
     if (!pointer) {
@@ -29,11 +26,7 @@ void hkLargeBlockAllocator::blockFree(void *pointer, int numBytes)
         size += previousSize;
     }
     const u64 nextHead = next->head;
-    if (nextHead & IN_USE) {
-        next->head = nextHead & ~u64(PREVIOUS_IN_USE);
-        chunk->head = size | PREVIOUS_IN_USE;
-        reinterpret_cast<Chunk *>(reinterpret_cast<char *>(chunk) + size)->prevFoot = size;
-    } else {
+    if (!(nextHead & IN_USE)) {
         if (next == top) {
             topSize += size;
             top = chunk;
@@ -42,6 +35,10 @@ void hkLargeBlockAllocator::blockFree(void *pointer, int numBytes)
         }
         FUN_00012550(static_cast<TreeChunk *>(next));
         size += nextHead & ~u64(IN_USE_BITS);
+        chunk->head = size | PREVIOUS_IN_USE;
+        reinterpret_cast<Chunk *>(reinterpret_cast<char *>(chunk) + size)->prevFoot = size;
+    } else {
+        next->head = nextHead & ~u64(PREVIOUS_IN_USE);
         chunk->head = size | PREVIOUS_IN_USE;
         reinterpret_cast<Chunk *>(reinterpret_cast<char *>(chunk) + size)->prevFoot = size;
     }

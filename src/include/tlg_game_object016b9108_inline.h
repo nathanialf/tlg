@@ -224,24 +224,24 @@ class Object016cc1f0 : public Object016b9108 /* derived name */
     int unknown24[0x11]; /* +0x24: zero from the constructor; not traced */
 };
 
-/* derived names: the class whose vtable is at 0x16cd3f8
- * (config/vtables.derived.base.txt, stored by FUN_00991bf0): its slots 2 to
- * 4 are the base's. 0xb0 bytes (`mov edi, 0xb0` before operator new in its
- * creator). The executable registers it as "HomingHandTarget" (type record
- * 0x58222f8, size 0xb0, registered in FUN_009c42e0): the field names from
+/* the class the executable registers as "HomingHandTarget" (type record
+ * 0x58222f8, size 0xb0, registered in FUN_009c42e0 at 0x9df1db), whose vtable
+ * is at 0x16cd3f8 (config/vtables.derived.base.txt, stored by FUN_00991bf0):
+ * its slots 2 to 4 are the base's. 0xb0 bytes (`mov edi, 0xb0` before operator
+ * new in its creator). The class's name and the field names from
  * +0x24 to +0x70 are the registration's, with its kinds (int, unsigned at
  * +0x44, float, a 16-byte vector at +0x50 and +0x60); +0x74 and +0xa0 are not
  * registered. */
-class Object016cd3f8 : public Object016b9108 /* derived name */
+class HomingHandTarget : public Object016b9108
 {
   public:
     /* inlined in the creator FUN_00991bf0 and defined with it in the unit
      * whose VECTOR_Z it copies (func_009f43e0.cpp): the base built from the
      * name, then the fields in their order, then bit 0 of the flags at +0x16
      * set */
-    Object016cd3f8(const Name &name);
+    HomingHandTarget(const Name &name);
 
-    virtual ~Object016cd3f8() {}
+    virtual ~HomingHandTarget() {}
 
     /* public: FUN_00f8c790 sets five of them on the object it makes */
     int enableDistanceCheck;        /* +0x24: 1 from the constructor */

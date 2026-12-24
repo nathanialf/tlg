@@ -34,12 +34,14 @@ int FUN_000a47e0(const void *shapeA, const Vec4 *verticesA, int numVerticesA, co
                  SimplexCache000a8aa0 *cache, ConvexQueryOutput000a8aa0 *output);
 
 /* The rotation of a direction, its x, y and z broadcast and each scaling a
- * column. derived name. */
+ * column. The third product is written first, inferred from the sum at
+ * 0xa8c7d: Reassociate puts the operand whose column is read first on the
+ * left. derived name. */
 static inline Vec4 rotate000a8aa0(const hkMatrix3 &m, const Vec4 &v)
 {
     return _mm_add_ps(
-        _mm_add_ps(_mm_mul_ps(broadcast<0>(v), m.col0), _mm_mul_ps(broadcast<1>(v), m.col1)),
-        _mm_mul_ps(broadcast<2>(v), m.col2));
+        _mm_mul_ps(broadcast<2>(v), m.col2),
+        _mm_add_ps(_mm_mul_ps(broadcast<0>(v), m.col0), _mm_mul_ps(broadcast<1>(v), m.col1)));
 }
 
 /* derived name: the conservative advancement of the cast along its path
@@ -49,7 +51,12 @@ static inline Vec4 rotate000a8aa0(const hkMatrix3 &m, const Vec4 &v)
  * Returns 1 when no step was taken; else the direction is set to the last
  * normal with its part along the cast's normal removed (normalized, the old
  * direction kept where that is too short) and 0 is returned. */
-// NONMATCHING: two schedule swaps in the entry block (the table's address before the 1.4f store, the step's zero before the HK_REAL_MAX store); the rest equal.
+// NONMATCHING: 141 of 146 (728 bytes, the size equal). In the entry block the table's address
+// stands behind the 1.4f store (0xa8ad6, 0xa8add) and the step's zero behind the HK_REAL_MAX
+// store (0xa8af9, 0xa8afc); at 0xa8bc0 the operands are approach * reciprocal, the base's the
+// other way round. With the reciprocal taken ahead of the test 0xa8bc0 is equal, but the base
+// computes it behind the test (0xa8bb4, the jb at 0xa8ba6) and the translation's read
+// (0xa8be7) then stands behind the minimum: 138.
 int FUN_000a8aa0(const LinearCast000a8aa0 &cast, const SimplexCache000a8aa0 &cacheIn,
                  Vec4 &direction)
 {

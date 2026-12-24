@@ -12,6 +12,8 @@
 #include "tlg_game_names05949950.h"
 #include "tlg_game_object01388080.h"
 #include "tlg_game_object05945a38.h"
+#include "tlg_game_object016a7650.h"
+#include "tlg_game_object016ae890.h"
 #include "tlg_game_object016b85e0.h"
 #include "tlg_game_object016b9108.h"
 #include "tlg_game_object016bdb18.h"
@@ -90,6 +92,14 @@ Object016b9108 *FUN_0082aa80(void *, const Name &name);
 void FUN_0082abd0(Object00cb65f0 *object);
 Object016b9108 *FUN_00810b60(void *, const Name &name);
 void FUN_00810cd0(Object00cb65f0 *object);
+Object016b9108 *FUN_00a63d50(void *, const Name &name);
+void FUN_00a63eb0(Object00cb65f0 *object);
+Object016b9108 *FUN_00a63ec0(void *, const Name &name);
+void FUN_00a64040(Object00cb65f0 *object);
+Object016b9108 *FUN_00a64050(void *, const Name &name);
+void FUN_00a64360(Object00cb65f0 *object);
+Object016b9108 *FUN_0082fc00(void *, const Name &name);
+void FUN_0082fd60(Object00cb65f0 *object);
 Object016b9108 *FUN_00a04b00(void *, const Name &name);
 void FUN_00a04d20(Object00cb65f0 *object);
 
@@ -116,6 +126,32 @@ void FUN_0087afb0(); /* leaf_0087afb0.cpp: types registered */
 void FUN_00830fb0(); /* leaf_00830fb0.cpp: types registered */
 void FUN_005fb1d0(); /* leaf_005fb1d0.cpp: types registered */
 void FUN_007dfc40(); /* leaf_007dfc40.cpp: types registered */
+void FUN_00a54ad0(); /* leaf_00a54ad0.cpp: types registered */
+void FUN_00872c10(); /* leaf_00872c10.cpp: types registered */
+/* the physics' floating bodies, made (leaf_00b45f10.cpp) */
+Object016b6138 *FUN_00b45e50();
+
+/* the table of objects by type, made (leaf_008192d0.cpp) */
+Object016ae890 *FUN_008191e0();
+
+/* types registered, each in a unit of its own; five take the creator, the
+ * destructor and the flags, the first two 0 here (0x1d53e8 to 0x1d542e) */
+void FUN_0092ddb0(); /* not written: no argument set for it (0x1d53d4) */
+void FUN_008f61f0();
+void FUN_0085eb50();
+void FUN_0080b770();
+void FUN_00877a30(Object016b9108 *(*create)(void *, const Name &),
+                  void (*destroy)(Object00cb65f0 *), int flags);
+void FUN_008787e0(Object016b9108 *(*create)(void *, const Name &),
+                  void (*destroy)(Object00cb65f0 *), int flags);
+void FUN_00829c80(Object016b9108 *(*create)(void *, const Name &),
+                  void (*destroy)(Object00cb65f0 *), int flags);
+void FUN_0084cdc0();
+void FUN_00b48280(Object016b9108 *(*create)(void *, const Name &),
+                  void (*destroy)(Object00cb65f0 *), int flags);
+void FUN_00b473b0(Object016b9108 *(*create)(void *, const Name &),
+                  void (*destroy)(Object00cb65f0 *), int flags);
+void FUN_007da900();
 void FUN_00b790b0(); /* leaf_00b790b0.cpp: types registered */
 
 /* derived names: the registrations of AttachBodyExt, AttachingProjectileExt
@@ -214,6 +250,8 @@ int FUN_007d8be0(lua_State *state);
 int FUN_007d8ca0(lua_State *state);
 int FUN_007d8e60(lua_State *state);
 int FUN_00a13d70(lua_State *state);
+int FUN_00830b30(lua_State *state);
+int FUN_00830d10(lua_State *state);
 int FUN_00a13f30(lua_State *state);
 int FUN_00a144c0(lua_State *state);
 int FUN_00a14650(lua_State *state);
@@ -298,6 +336,12 @@ extern Type00503fb0 *D_5833970; /* derived name */
 extern Type00503fb0 *D_581bd00; /* derived name */
 extern Type00503fb0 *D_581b040; /* derived name */
 extern Type00503fb0 *D_5826740; /* derived name */
+extern Type00503fb0 *D_581c760; /* derived name */
+/* the registered type of "Permanents" (FUN_00829c80) */
+extern Type00503fb0 *D_581bce8; /* derived name */
+extern Type00503fb0 *D_5828448; /* derived name */
+extern Type00503fb0 *D_5828440; /* derived name */
+extern Type00503fb0 *D_5828438; /* derived name */
 
 /* derived names: the object PropertySwitchExt's registration hands the
  * registry (lea at 0x1bf8c4): its vptr 0x16c7128 alone. No other reference in
@@ -342,14 +386,6 @@ extern Object016cac70 D_5818f50;
 extern AtomicRef0045c470<Object016bdb18> D_5827650;
 
 extern Name D_59396fc; /* func_00c64800.cpp */
-
-/* derived names: what the start is handed (0x1bd02b): the holder of objects
- * that live as long as the game. Only the reference set here is traced (lea
- * at 0x1c0475) */
-struct Holder001bd010 { /* derived name */
-    u8 pad0[0x10];
-    AtomicRef0045c470<Object016cbe98> buttonSets; /* +0x10: "TricoButtonSets" */
-};
 
 /* derived names: guarded statics (0x57c9c48 (guard 0x57c9c40), 0x57c9c58 (guard 0x57c9c50)), each registered with Name's destructor 0x1331800 */
 inline const Name &debugGeometryName() /* derived name */
@@ -1792,28 +1828,189 @@ inline void registerPhysicsExtraAttr() /* derived name */
     D_16dc090 = saved;
 }
 
+/* derived name: a guarded name static (0x5828460, guard 0x5828458) */
+inline const Name &subTitleParamName() /* derived name */
+{
+    static Name D_5828460("SubTitleParam", false);
+    return D_5828460;
+}
+
+/* derived names: the registration of the class "SubTitleParam" under
+ * "Object" (0x50 bytes), as registerTimerExt(): its fields, then the
+ * registry's entry (0x1d488f) */
+inline void registerSubTitleParam() /* derived name */
+{
+    Owner05943280 *saved = D_16dc090;
+    if (!saved) {
+        saved = D_5943280[0].get();
+        D_16dc090 = saved;
+    }
+    D_16dc090 = D_5943280[2].get();
+    if (!D_5828438) {
+        Array01343a80<Record002033c0> fields;
+        Record002033c0 field;
+        fields.lock.lock();
+        field.set(0xa, 0x0, Name("texture", false), noTypeName(), 0x24);
+        fields.push(field);
+        field.set(0x0, 0x0, Name("LineNum", false), noTypeName(), 0x28);
+        fields.push(field);
+        field.set(0xa, 0x0, Name("voiceName", false), noTypeName(), 0x2c);
+        fields.push(field);
+        field.set(0x4, 0x0, Name("fadeInTime", false), noTypeName(), 0x30);
+        fields.push(field);
+        field.set(0x4, 0x0, Name("loopTime", false), noTypeName(), 0x34);
+        fields.push(field);
+        field.set(0x4, 0x0, Name("fadeOutTime", false), noTypeName(), 0x38);
+        fields.push(field);
+        field.set(0x4, 0x0, Name("offsetX", false), noTypeName(), 0x3c);
+        fields.push(field);
+        field.set(0x4, 0x0, Name("offsetY", false), noTypeName(), 0x40);
+        fields.push(field);
+        field.set(0x4, 0x0, Name("texWidth", false), noTypeName(), 0x44);
+        fields.push(field);
+        field.set(0x4, 0x0, Name("texHeight", false), noTypeName(), 0x48);
+        fields.push(field);
+        field.set(0x0, 0x0, Name("Expression", false), noTypeName(), 0x4c);
+        fields.push(field);
+        fields.lock.unlock();
+        D_5828438 = FUN_00cbb0e0(D_5945a38, subTitleParamName(), D_5949950[0].index, 0x50, &fields,
+                                 0x100, FUN_00a63d50, FUN_00a63eb0, 0, 0);
+    }
+    D_16dc090 = saved;
+}
+
+/* derived name: a guarded name static (0x5828470, guard 0x5828468) */
+inline const Name &subTitleParametersName() /* derived name */
+{
+    static Name D_5828470("SubTitleParameters", false);
+    return D_5828470;
+}
+
+/* derived names: the registration of the class "SubTitleParameters" under
+ * "Object" (0x40 bytes), as registerTimerExt(): the entry at 0x1d4ed4 */
+inline void registerSubTitleParameters() /* derived name */
+{
+    Owner05943280 *saved = D_16dc090;
+    if (!saved) {
+        saved = D_5943280[0].get();
+        D_16dc090 = saved;
+    }
+    D_16dc090 = D_5943280[2].get();
+    if (!D_5828440) {
+        Array01343a80<Record002033c0> fields;
+        Record002033c0 field;
+        fields.lock.lock();
+        field.set(0x4, 0x0, Name("waitTime", false), noTypeName(), 0x24);
+        fields.push(field);
+        field.set(0xc, 0x10000, Name("Property", false), D_5949950[0], 0x28);
+        fields.push(field);
+        fields.lock.unlock();
+        D_5828440 = FUN_00cbb0e0(D_5945a38, subTitleParametersName(), D_5949950[0].index, 0x40,
+                                 &fields, 0x100, FUN_00a63ec0, FUN_00a64040, 0, 0);
+    }
+    D_16dc090 = saved;
+}
+
+/* derived name: a guarded name static (0x5828480, guard 0x5828478) */
+inline const Name &subtitleSystemTaskName() /* derived name */
+{
+    static Name D_5828480("SubtitleSystemTask", false);
+    return D_5828480;
+}
+
+/* derived names: the registration of the class "SubtitleSystemTask" under
+ * "Task" (0x168 bytes), as registerFurControlManager(): no field of its
+ * own (the entry at 0x1d52c2) */
+inline void registerSubtitleSystemTask() /* derived name */
+{
+    Owner05943280 *saved = D_16dc090;
+    if (!saved) {
+        saved = D_5943280[0].get();
+        D_16dc090 = saved;
+    }
+    D_16dc090 = D_5943280[2].get();
+    if (!D_5828448) {
+        Array01343a80<Record002033c0> fields;
+        fields.lock.lock();
+        fields.lock.unlock();
+        D_5828448 = FUN_00cbb0e0(D_5945a38, subtitleSystemTaskName(), taskName().index, 0x168,
+                                 &fields, 0x100, FUN_00a64050, FUN_00a64360, 0, 0);
+    }
+    D_16dc090 = saved;
+}
+
+/* derived name: a guarded name static (0x581c898, guard 0x581c890) */
+inline const Name &trackingExtName() /* derived name */
+{
+    static Name D_581c898("TrackingExt", false);
+    return D_581c898;
+}
+
+/* derived names: the named bits of "Flags" of TrackingExt: a guarded static
+ * table (0x581c770, guard 0x581c768; vtable 0x16c7020, the destructor
+ * 0x1331ee0 registered with __cxa_atexit) */
+inline Object016c7020 &flagsNames0581c770() /* derived name */
+{
+    static Object016c7020 D_581c770;
+    return D_581c770;
+}
+
+/* derived names: the registration of the class "TrackingExt" under
+ * "EntityExt" (0x38 bytes), as registerDebugGeometry(): its one field,
+ * "Flags" at +0x34 (kind 0x1, its table filled first when it is empty:
+ * "Disable" bit 0), then the registry's entry (0x1d591f) */
+inline void registerTrackingExt() /* derived name */
+{
+    Owner05943280 *saved = D_16dc090;
+    if (!saved) {
+        saved = D_5943280[0].get();
+        D_16dc090 = saved;
+    }
+    D_16dc090 = D_5943280[2].get();
+    if (!D_581c760) {
+        Array01343a80<Record002033c0> fields;
+        Record002033c0 field;
+        fields.lock.lock();
+        Object016c7020 &flagsTable = flagsNames0581c770();
+        if (flagsTable.size() == 0)
+            flagsTable.set(Name("Disable"), 0, 0, 0);
+        field.setNamed(0x1, 0x0, &flagsTable, Name("Flags", false), 0x34);
+        fields.push(field);
+        fields.lock.unlock();
+        D_581c760 = FUN_00cbb0e0(D_5945a38, trackingExtName(), entityExtName().index, 0x38, &fields,
+                                 0x100, FUN_0082fc00, FUN_0082fd60, 0, 0);
+    }
+    D_16dc090 = saved;
+}
+
+/* derived name: a guarded name static (0x581b258, guard 0x581b250) */
+inline const Name &electricityEffectsName() /* derived name */
+{
+    static Name D_581b258("electricity_effect_manager", false);
+    return D_581b258;
+}
+
 /* derived name: the game's start, once, before its loop: the resource
  * manager's two words and the look-up of names set (0x1bd05e, 0x1bd06c,
  * 0x1bd073), the tables of angles and roots worked out (0x1bd080 to
  * 0x1bd2df), then every class the game registers and every script function
  * (377 names of fields made in line, 126 calls of FUN_00c87e30, the last at
- * 0x1db843); it answers 1 (0x1db889). Its one argument goes to the manager
- * too, and holds what the start makes.
- * Nothing calls it directly */
-// NONMATCHING: a draft from the head: 0x1bd010 to 0x1c73dc, 41,287 bytes of 125,078; 8,042 of the base's 8,623
-// instructions there aligned (registers masked, round 2370E). Left there: two pieces not written (0x1c3ff9 to
-// 0x1c418c, 0x1c4191 to 0x1c438b, named in the body), the frame's size, the argument kept in it (0x1bd02b, read again
-// at 0x1be1ce), what is spilled (the saved heap, 0x1bef2e), addresses the linker makes, and the old name of a field
-// read twice where a registration has three fields (0x1bfe3b, 0x1bfe55; DECISIONS-2.md, D116's open class: 77 of 77
-// such registrations of the base).
-// Next: 0x1c73dc, the entry of "FadeController" made; the registration after it
-int FUN_001bd010(Holder001bd010 *holder) /* derived name */
+ * 0x1db843); it answers 1 (0x1db889). It is slot 2 of the
+ * game's class (0x16a7670, tlg_game_object016a7650.h): the object goes to the
+ * manager too, and holds what the start makes. Nothing calls it directly */
+// NONMATCHING: a draft from the head: 0x1bd010 to 0x1d6e44 of a function that ends at 0x1db8a6 (125,078 bytes). Left there:
+// the frame's size, the argument kept in it (0x1bd02b, read again at 0x1be1ce), what is spilled (the saved heap, first at
+// 0x1bef2e), addresses the linker makes, and the old name of a field read twice where a registration has three fields
+// (0x1bfe3b, 0x1bfe55; DECISIONS-2.md, D116's open class: 77 of 77 such registrations of the base).
+// 0x1d6d16 to 0x1d6d8f (the queue's eleven messages linked, two functions handed to the module's queue).
+// Next: 0x1d6e44, the object of the type at 0x5814530, held at +0x98
+int Object016a7650::FUN_001bd010() /* derived name */
 {
     /* read once for both words (0x1bd05a). They are untyped in its class:
      * the first is the function that takes a scene's root */
     Member05938c40_38 *resources = D_5938c40->unknown38;
     resources->unknown118[0] = reinterpret_cast<void *>(FUN_001bbc00);
-    resources->unknown118[1] = holder;
+    resources->unknown118[1] = this;
     D_593a588 = FUN_002034c0;
 
     for (int i = 0; i < 257; ++i) {
@@ -1854,7 +2051,7 @@ int FUN_001bd010(Holder001bd010 *holder) /* derived name */
 
     /* the sets of the buttons, made of the type registered above, the type
      * read once the name is made (0x1c04a2) */
-    holder->buttonSets.set(
+    held10.set(
         static_cast<Object016cbe98 *>(D_5945a38->newObject(Name("TricoButtonSets"), D_5818fb8)));
     FUN_00a2b8c0();
     registerGameObjectExt();
@@ -2035,5 +2232,56 @@ int FUN_001bd010(Holder001bd010 *holder) /* derived name */
         source->callbacks.pushOwned(Callback00e70120(6, FUN_0021c660, 0));
         source->callbacks.pushOwned(Callback00e70120(15, FUN_0021c670, 0));
     }
+    FUN_00a54ad0();
+    FUN_00872c10();
+    registerSubTitleParam();
+    registerSubTitleParameters();
+    registerSubtitleSystemTask();
+    FUN_0092ddb0();
+    FUN_008f61f0();
+    FUN_0085eb50();
+    FUN_0080b770();
+    FUN_00877a30(0, 0, 0x100);
+    FUN_008787e0(0, 0, 0x100);
+    FUN_00829c80(0, 0, 0x100);
+    FUN_0084cdc0();
+    FUN_00b48280(0, 0, 0x100);
+    FUN_00b473b0(0, 0, 0x100);
+    FUN_007da900();
+    registerTrackingExt();
+    if (Object016b89c8 *functions = D_5938c40->functions) {
+        FUN_00c87e30(functions, "AddTrackingExt", FUN_00830b30, "Add TrackingExt");
+        FUN_00c87e30(functions, "DelTrackingExt", FUN_00830d10, "Del TrackingExt");
+    }
+
+    /* the objects the game holds: the permanents, the table of objects
+     * by type, the effects of electricity, each made and taken by its
+     * reference; a type is read once the name is made (0x1d5b1c, 0x1d5d51) */
+    held8.set(D_5945a38->object(Name("Permanents"), D_581bce8));
+    held48.set(FUN_008191e0());
+    held50.set(D_5945a38->object(electricityEffectsName(), D_581b1f8));
+
+    /* the physics' object (0x68 bytes): its root node under the world, then
+     * its lists, each made and taken by its reference in the order of their
+     * places (0x1d5e14 to 0x1d6d16); the root is read before the projectiles'
+     * group is made (0x1d6104) and handed on behind it (0x1d623b) */
+    Object016b1bf0 *physics = new Object016b1bf0;
+    physics->held60.set(D_5945a38->object(Name("~~PhysicsGroupRoot~~"), D_5939080));
+    FUN_00c55dd0(static_cast<Object016b85e0 *>(physics->held60.get()), D_5938c40->world.get(), 0);
+    physics->held10.set(new Object016b19c8);
+    Object016b9108 *root = physics->held60.get();
+    D_5823c28.set(D_5945a38->object(Name("~~AttachedProjectileGroup~~"), D_5939080));
+    FUN_00c55dd0(static_cast<Object016b85e0 *>(static_cast<Object016b9108 *>(D_5823c28.get())),
+                 static_cast<Object016b85e0 *>(root), 0);
+    physics->held18.set(new Object016b1aa0);
+    physics->held20.set(FUN_00b45e50());
+    physics->held28.set(new Object00b46660);
+    physics->held30.set(new Object016b1ac8);
+    physics->held38.set(new Object00b45590);
+    physics->held40.set(new Object016b6260);
+    physics->held48.set(new Object00b46c90);
+    physics->held50.set(new Object00b49750);
+    physics->held58.set(FUN_00c63220(64));
+    held58.set(physics);
     return 1;
 }

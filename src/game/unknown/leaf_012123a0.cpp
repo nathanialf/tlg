@@ -45,12 +45,12 @@ class Object016c2050 : public Object016d68e8 /* derived name */
     int unknown70; /* +0x70: the index of the model's listener in use; cleared after the listeners are told */
 };
 
-/* derived name: the record of Object016cd3f8's type (leaf_00991bf0.cpp) */
+/* derived name: the record of HomingHandTarget's type (leaf_00991bf0.cpp) */
 extern Type00503fb0 *D_58222f8;
 
 /* derived names: FUN_01214c00, one of the model's object's references
  * replaced by the model's own through the object's setter, unless the one
- * it holds now (the getter's) is not a hang target (Object016cd3f8) or is
+ * it holds now (the getter's) is not a hang target (HomingHandTarget) or is
  * one whose int at +0x30 is zero. The setter and the getter are pointers to
  * members; the function is this file's own (static), so the adjustments its
  * callers all give as zero are gone from its arguments (the setter's
@@ -69,8 +69,8 @@ static void FUN_01214c00(FadeModel013d4610 *model,
                          const AtomicRef0045c470<Object016b9108> &reference) /* derived name */
 {
     Object016b9108 *current = (model->unknown260->*get)()->get();
-    if (current &&
-        (!isA(current, D_58222f8) || static_cast<Object016cd3f8 *>(current)->allowPAOverwrite == 0))
+    if (current && (!isA(current, D_58222f8) ||
+                    static_cast<HomingHandTarget *>(current)->allowPAOverwrite == 0))
         return;
     (model->unknown260->*set)(reference);
 }

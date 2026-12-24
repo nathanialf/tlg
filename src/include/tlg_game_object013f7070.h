@@ -51,7 +51,7 @@ class Object013f7070
     Object016d5528 member58; /* +0x58: 0x20 bytes, its list from +0x60 */
     /* +0x78: its hand's target ("HomingHandTarget"), null from the constructor (0x1051ef8), made
      * the first time it is asked for (0x1057e0b), its +0xa0 the world while it is held */
-    AtomicRef0045c470<Object016cd3f8> target;
+    AtomicRef0045c470<HomingHandTarget> target;
     float unknown80;  /* +0x80: from the model (0x1055313) */
     Float4 unknown84; /* +0x84 */
     u8 unknown94[0xc];

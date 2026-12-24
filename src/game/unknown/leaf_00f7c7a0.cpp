@@ -7,7 +7,7 @@
 #include "tlg_game_object05945a38.h"
 #include "tlg_game_string01331840.h"
 
-/* derived name: the record of Object016cd3f8's type (leaf_00991bf0.cpp) */
+/* derived name: the record of HomingHandTarget's type (leaf_00991bf0.cpp) */
 extern Type00503fb0 *D_58222f8;
 
 /* derived name: the names of the four kinds of target (leaf_00f8c790.cpp) */
@@ -24,12 +24,12 @@ extern const char *D_16c2ae0[4];
 // skips the making, threads past the null test, and the slot's address is never formed in a
 // register (model and offset kept, the out-pointer spilled). FUN_00f3bc70 escapes it through its
 // store at +0x74 between; what keeps the entry's load from counting as available here is open.
-void FUN_00f7c7a0(Ref00503fb0<Object016cd3f8> *target, FadeModel013d4610 *model,
+void FUN_00f7c7a0(Ref00503fb0<HomingHandTarget> *target, FadeModel013d4610 *model,
                   int kind) /* derived name */
 {
-    AtomicRef0045c470<Object016cd3f8> &slot = model->edges[kind].target;
+    AtomicRef0045c470<HomingHandTarget> &slot = model->edges[kind].target;
     if (!slot.get()) {
-        Ref00503fb0<Object016cd3f8> made(static_cast<Object016cd3f8 *>(D_5945a38->object(
+        Ref00503fb0<HomingHandTarget> made(static_cast<HomingHandTarget *>(D_5945a38->object(
             Name(String01331840("HangEdgeTarget%s", (unsigned)kind < 4 ? D_16c2ae0[kind] : 0)),
             D_58222f8)));
         made.get()->unknowna0 = D_5938c40->world.get();
@@ -39,5 +39,5 @@ void FUN_00f7c7a0(Ref00503fb0<Object016cd3f8> *target, FadeModel013d4610 *model,
         made.get()->wristModifyAxis = 0;
         slot.set(made.get());
     }
-    new (target) Ref00503fb0<Object016cd3f8>(slot.get());
+    new (target) Ref00503fb0<HomingHandTarget>(slot.get());
 }

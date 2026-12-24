@@ -1,18 +1,12 @@
 /* src/libs/unknown/: library-region functions (below 0x1a3e00; docs/TARGETS.md) matched before their library is known. */
 #include "tlg_lib_unknown.h"
 
-// NONMATCHING: 166 of 194 (781 bytes, the size equal). Two classes. (1) The mean's loop: LSR
-// walks the sums and the points on one register stepped by 8 (`rax*4`, `rax*2`, 0x60e40 to
-// 0x60ec7), where the base steps it by 4 (`rax*8`, `rax*4`): both solutions cost 4 registers
-// with the same addrec cost, and LoopStrengthReduce's SolveRecurse keeps the first one it
-// meets; the uses are visited in the IV's use-list order (IVUsers), so the base's source
-// creates them in another order. (2) The scan's registers: greedy gives the used points' count
-// r11d and the least used index r10d where the base has them the other way round, and the
-// scan's index and its truncated copy edx and eax the other way round (0x60f27 to 0x60f67).
-// The declaration order of the scan's locals moves both (alloca order, so phi order and the
-// virtual registers' numbering) and orders the cmovs (the larger count tested first and the
-// indexes declared before their counts give the base's `cmovle r13d; cmovle r11d`); no order
-// tried gives the registers.
+// NONMATCHING: 192 of 194 (781 bytes, the size equal), every register the base's: the set-ups
+// of numUsed and mostUsed (0x60ef2, 0x60ef5) trade places. The scan's locals stand in the
+// order the base sets them up in, but for the least count, set up first (0x60eec): declared
+// first, the least pair's two cmovs (0x60f23, 0x60f27) are swapped. The index set to numPoints
+// and lessened inside the loop gives 765 bytes. The mean's loop has the base's step of 4 with
+// the cells walked by a pointer; with the cells indexed the step is 8.
 void FlaggedPoints00060c70::FUN_00060d50(const CellSumsBlock00060d50 *blocks, int numBlocks,
                                          const hkIntSpaceUtil &intSpace)
 {
@@ -31,15 +25,16 @@ void FlaggedPoints00060c70::FUN_00060d50(const CellSumsBlock00060d50 *blocks, in
     }
 
     unknown24 = 0;
-    for (int i = 0; i < numCells; i++) {
-        const int count = int(sums[i].count);
-        flags[i] = count;
-        if (count == 0) {
+    const CellSums00060d50 *cell = sums;
+    for (int i = 0; i < numCells; i++, cell++) {
+        const s64 count = cell->count;
+        flags[i] = int(count);
+        if (int(count) == 0) {
             points[i] = _mm_setzero_ps();
         } else {
-            unknown24 += count;
-            const Vec4 sum = _mm_setr_ps(float(sums[i].x), float(sums[i].y), float(sums[i].z),
-                                         float(sums[i].count));
+            unknown24 += int(count);
+            const Vec4 sum =
+                _mm_setr_ps(float(cell->x), float(cell->y), float(cell->z), float(count));
             const Vec4 n = _mm_shuffle_ps(sum, sum, _MM_SHUFFLE(3, 3, 3, 3));
             const Vec4 r = _mm_rcp_ps(n);
             const Vec4 invCount =
@@ -51,13 +46,14 @@ void FlaggedPoints00060c70::FUN_00060d50(const CellSumsBlock00060d50 *blocks, in
 
     const int numPoints = numCells;
     int numUsed = 0;
+    int mostUsed = -1;
+    int emptyPoint = -1;
+    int i = numPoints - 1; /* set up here in the base (0x60f00) */
+    int mostCount = 0;
     int leastUsed = -1;
     int leastCount = 0x7fffffff;
-    int mostUsed = -1;
-    int mostCount = 0;
-    int emptyPoint = -1;
     int numBodies = 0;
-    for (int i = numPoints - 1; i >= 0; i--) {
+    for (; i >= 0; i--) {
         const int count = flags[i];
         if (count <= 0) {
             emptyPoint = i;

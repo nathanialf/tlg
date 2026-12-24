@@ -3,7 +3,7 @@
 
 Object013f7070::~Object013f7070()
 {
-    if (Object016cd3f8 *object = target.get()) {
+    if (HomingHandTarget *object = target.get()) {
         object->unknowna0 = 0;
         target.clear();
     }

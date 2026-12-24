@@ -1,11 +1,9 @@
 /* src/libs/unknown/: library-region functions (below 0x1a3e00; docs/TARGETS.md) matched before their library is known. */
 #include "tlg_hk_reflect.h"
 
-// NONMATCHING: one operand order, Reassociate's rank tie (3.3 Reassociate.cpp:1837-1852): the second
-// product's first column takes its z term as `vmulps z, T.c2` in the base and `T.c2, z` here; its
-// operands tie at rank 24 (the product's third column as an expression, the reloaded first column of
-// offsetCross broadcast), so the source order stays. The base has z below T.c2: one fewer movable load
-// between the first product's inertia loads and the reload. 912 bytes as the base, 1 line apart.
+/* The inverse of the mass matrix a point at position sees: the inverse mass
+ * on the diagonal less the offset's cross matrix times the world inverse
+ * inertia times the cross matrix, inverted. */
 void hknpMotion::FUN_00157690(const Vec4 &position, hkMatrix3 &matrixOut) const
 {
     const Vec4 inverseInertiaAndMass = loadHalves(inverseInertia);
@@ -22,9 +20,15 @@ void hknpMotion::FUN_00157690(const Vec4 &position, hkMatrix3 &matrixOut) const
     }
     hkMatrix3 massMatrix;
     massMatrix.setDiagonal(inverseMass, inverseMass, inverseMass);
+    /* Two matrices, the second declared behind the first product: inferred
+     * from the operands at 0x1578b2 (the offset's column ahead of the first
+     * product's). One matrix multiplied into itself reads its first two
+     * columns back ahead of that column, and Reassociate then ranks the two
+     * operands equal and leaves them in the text's order. */
+    hkMatrix3 crossInertia;
+    crossInertia.setMulInOrder(offsetCross, inverseInertiaWorld);
     hkMatrix3 crossProduct;
-    crossProduct.setMulInPlace(offsetCross, inverseInertiaWorld);
-    crossProduct.setMulInPlace(crossProduct, offsetCross);
+    crossProduct.setMulInOrder(crossInertia, offsetCross);
     massMatrix.FUN_0001afa0(crossProduct);
     matrixOut.setInverseSymmetric(massMatrix);
 }

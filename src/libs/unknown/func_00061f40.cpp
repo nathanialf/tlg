@@ -1,10 +1,10 @@
 /* src/libs/unknown/: library-region functions (below 0x1a3e00; docs/TARGETS.md) matched before their library is known. */
 #include "tlg_lib_unknown.h"
 
-// NONMATCHING (NOTES Round 64B): every operation and operand is the base's; the schedule
-// differs: this compile loads the reciprocal square root's constant first (before the input's
-// vectors) and keeps up in xmm9 and the velocity in xmm1, where the base loads the input first
-// and holds them the other way.
+/* The character's velocity raised along up to the speed a jump of a height
+ * needs, where it is slower than that. up and the velocity are read where they
+ * are used: named ahead of the roots, the first root's constant is scheduled
+ * ahead of them, where the base reads the input first (0x61f68 to 0x61f9c). */
 void Object00061f00::FUN_00061f40(hknpCharacterContext &context, const hknpCharacterInput &input,
                                   hknpCharacterOutput &output)
 {
@@ -12,8 +12,6 @@ void Object00061f00::FUN_00061f40(hknpCharacterContext &context, const hknpChara
         context.FUN_0003e9c0(2, input, output);
         return;
     }
-    const Vec4 up = input.up;
-    const Vec4 velocity = input.velocity;
     const Vec4 gravitySquared = _mm_dp_ps(input.gravity, input.gravity, 0x7F);
     const Vec4 e = _mm_rsqrt_ps(gravitySquared);
     const Vec4 invLength =
@@ -31,8 +29,10 @@ void Object00061f00::FUN_00061f40(hknpCharacterContext &context, const hknpChara
                    _mm_mul_ps(_mm_mul_ps(_mm_load_ps(D_14b4360), r),
                               _mm_sub_ps(_mm_load_ps(D_14b4390),
                                          _mm_mul_ps(_mm_mul_ps(r, r), speedSquared)))));
-    const Vec4 currentSpeed = _mm_dp_ps(_mm_sub_ps(velocity, input.surfaceVelocity), up, 0x7F);
+    const Vec4 currentSpeed =
+        _mm_dp_ps(_mm_sub_ps(input.velocity, input.surfaceVelocity), input.up, 0x7F);
     if (_mm_cvtss_f32(currentSpeed) < _mm_cvtss_f32(jumpSpeed)) {
-        output.velocity = _mm_add_ps(velocity, _mm_mul_ps(up, _mm_sub_ps(jumpSpeed, currentSpeed)));
+        output.velocity =
+            _mm_add_ps(input.velocity, _mm_mul_ps(input.up, _mm_sub_ps(jumpSpeed, currentSpeed)));
     }
 }

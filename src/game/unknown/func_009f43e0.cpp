@@ -66,7 +66,7 @@ Object016b9108 *FUN_00991dd0(void *, const Name &name)
     return new (memory) Object016cd430(name);
 }
 
-Object016cd3f8::Object016cd3f8(const Name &name)
+HomingHandTarget::HomingHandTarget(const Name &name)
     : Object016b9108(name), enableDistanceCheck(1), enableCoordinateCorrection(0), isWristPos(1),
       allowPAOverwrite(0), enableLimit(0), absoluteRatio(0.0f), ikBlend(1.0f), aliveTime(0.0f),
       wristModifyAxis(2), wristModifyInfluence(1.0f), maxDistance(2.0f),
@@ -76,22 +76,22 @@ Object016cd3f8::Object016cd3f8(const Name &name)
     flags16 |= 1;
 }
 
-/* derived name: the record of Object016cd3f8's type ("HomingHandTarget"),
+/* derived name: the record of HomingHandTarget's type,
  * left for Object016b9108's constructor (`mov rax, [0x58222f8]; mov
  * [0x59458a8], rax` before the constructor's call, 0x991ce0) */
 extern Type059458a8 *D_58222f8;
 
-/* derived name: the creator of Object016cd3f8, of FUN_002188b0's shape and
+/* derived name: the creator of HomingHandTarget, of FUN_002188b0's shape and
  * signature (the first argument is not used), in this file for the VECTOR_Z
  * it copies: the object's 0xb0 bytes allocated, the creation lock taken, the
  * type's record left, and the object constructed in place: the root's
  * constructor (0xcb6310) out of line, the rest inlined */
 Object016b9108 *FUN_00991bf0(void *, const Name &name)
 {
-    void *memory = operator new(sizeof(Object016cd3f8));
+    void *memory = operator new(sizeof(HomingHandTarget));
     D_59458a4.lock();
     D_59458a8 = D_58222f8;
-    return new (memory) Object016cd3f8(name);
+    return new (memory) HomingHandTarget(name);
 }
 
 Object016cdd18::Object016cdd18(const Name &name) : Object016b9108(name), unknown80(0) {}

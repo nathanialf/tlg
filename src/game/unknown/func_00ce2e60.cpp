@@ -75,15 +75,26 @@ static inline Float4A localCentre(const Object016b85e0 &entity)
     return (entity.localMax + entity.localMin) * 0.5f;
 }
 
+/* derived name: the length of a vector's first three lanes. A function of
+ * its own: the sphere's sum adds y's square to x's though x is read and
+ * squared first (0x13b18b7 to 0x13b18cc), the order the compiler gives this
+ * body from its loads before it is taken in line; the same bytes come from
+ * the same function in FUN_0101e120 (0x101e1c7) and its four copies. The
+ * cylinder's and the capsule's two squares stay in the order written. */
+static inline float lengthOf(const Float4A &v)
+{
+    return sqrtf(v.x * v.x + v.y * v.y + v.z * v.z);
+}
+
 /* the command "physics create <entity> <type> <shape> <options>" (the
  * messages are the executable's): a constraint made on the entity, or a
  * shape measured from the options or else from the entity's local bounds
  * and a volume that takes it, put in the place of the volume the entity has
  * unless it is a trigger. Always 1. */
-// NONMATCHING: FUN_013b0f00 (round 2356S, run r3 in a mini of 108 units): 5937 bytes for 5949, 1192 of 1237
-// instructions aligned (1214 with the registers masked), the frame the base's. Left, by part: two pairs of
-// registers of the bounds (0x13b12f2 and 0x13b1360 on: half.x with the centre's w, half.y with half.z) and one
-// instruction moved each at 0x13b2267, 0x13b23de and 0x13b2469.
+// NONMATCHING: FUN_013b0f00 (round 2362S, a mini of 108 units): the base's 5949 bytes and 1237 instructions, 1222 of
+// 1248 equal, every jump to the base's place. Left: one order of the allocator (half.x and the centre's w in each
+// other's register, 0x13b12f2 to 0x13b1333, and half.y and half.z after it, 0x13b1360 on: the base takes the w before
+// half.x) and one instruction moved each at 0x13b2267 and 0x13b23de.
 int Object016d1dc0::run(const char *command)
 {
     Words00c90d90 words(command);
@@ -154,8 +165,7 @@ int Object016d1dc0::run(const char *command)
             if (words.count >= 6)
                 radius = atof(words[5]);
             else
-                radius = sqrtf(halfSize.x * halfSize.x + halfSize.y * halfSize.y +
-                               halfSize.z * halfSize.z);
+                radius = lengthOf(halfSize);
             PhysicsShapeSphere *sphere =
                 static_cast<PhysicsShapeSphere *>(FUN_00cbc5a0(D_5945a38, D_5946d70, Name(), 0));
             sphere->setRadius(radius);
@@ -215,28 +225,23 @@ int Object016d1dc0::run(const char *command)
                 static_cast<PhysicsShapeCompound *>(FUN_00cbc5a0(D_5945a38, D_5946ce0, Name(), 0)));
         }
         if (physicsShape.get()) {
+            /* the maker's result goes to `volume` in every arm, ahead of what is
+             * set on it: behind a rigid body's setter the base tests neither
+             * it nor `replaces` again (0x13b22a4, 0x13b22ba to 0x13b2408) */
             VolumeExt *volume = 0;
             int replaces = 1; /* derived name */
             if (strcmp("static", type) == 0) {
-                RigidBodyExt *body =
-                    static_cast<RigidBodyExt *>(FUN_00cbc5a0(D_5945a38, D_5946a58, Name(), 0));
-                body->setUnknownac(0);
-                volume = body;
+                volume = static_cast<RigidBodyExt *>(FUN_00cbc5a0(D_5945a38, D_5946a58, Name(), 0));
+                static_cast<RigidBodyExt *>(volume)->setUnknownac(0);
             } else if (strcmp("dynamic", type) == 0) {
-                RigidBodyExt *body =
-                    static_cast<RigidBodyExt *>(FUN_00cbc5a0(D_5945a38, D_5946a58, Name(), 0));
-                body->setUnknownac(1);
-                volume = body;
+                volume = static_cast<RigidBodyExt *>(FUN_00cbc5a0(D_5945a38, D_5946a58, Name(), 0));
+                static_cast<RigidBodyExt *>(volume)->setUnknownac(1);
             } else if (strcmp("kinematic", type) == 0) {
-                RigidBodyExt *body =
-                    static_cast<RigidBodyExt *>(FUN_00cbc5a0(D_5945a38, D_5946a58, Name(), 0));
-                body->setUnknownac(2);
-                volume = body;
+                volume = static_cast<RigidBodyExt *>(FUN_00cbc5a0(D_5945a38, D_5946a58, Name(), 0));
+                static_cast<RigidBodyExt *>(volume)->setUnknownac(2);
             } else if (strcmp("ragdoll", type) == 0) {
-                RigidBodyExt *body =
-                    static_cast<RigidBodyExt *>(FUN_00cbc5a0(D_5945a38, D_5946a58, Name(), 0));
-                body->setUnknownac(3);
-                volume = body;
+                volume = static_cast<RigidBodyExt *>(FUN_00cbc5a0(D_5945a38, D_5946a58, Name(), 0));
+                static_cast<RigidBodyExt *>(volume)->setUnknownac(3);
             } else if (strcmp("trigger", type) == 0) {
                 volume =
                     static_cast<OverlapSensorExt *>(FUN_00cbc5a0(D_5945a38, D_5945fa0, Name(), 0));

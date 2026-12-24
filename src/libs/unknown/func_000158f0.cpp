@@ -1,24 +1,19 @@
 /* src/libs/unknown/: library-region functions (below 0x1a3e00; docs/TARGETS.md) matched before their library is known. */
 #include "tlg_lib_unknown.h"
 
-// NONMATCHING: the loop's induction variables. The base keeps the next
-// entry's index a 32-bit value sign-extended after the select (`mov rax, r12;
-// sar rax, 32` from a counter stepped by 1 << 32, the compare `-count + i ==
-// -1`), where InstCombine's FoldOpIntoSelect pushes the sext into this
-// select's arms before IndVarSimplify, which then widens i + 1 to 64 bits
-// (one counter from 1); the inner shrink and the lock are the base's
-// (docs/NOTES.md, Round 76A). Round 77A: the base's `sar` from a counter
-// stepped by 1 << 32 is InstCombine's ashr(shl) for a sext of a trunc, so
-// at IndVarSimplify the sext still sat on the select (the widened i + 1
-// reaching the select as a trunc); FoldOpIntoSelect folds a cast only into
-// a select of one use with a constant arm, so the base's select had a
-// second use or no constant arm at the InstCombine before IndVarSimplify.
-// The arms as two loads (`i + 1 == count ? entries[0] : entries[i + 1]`)
-// give a select of the two addresses instead (42 of 140).
-
+// NONMATCHING: 20 of 140 equal, 123 by shape (496 bytes for 487), one class: the loop's
+// counters. The next index has the base's counter stepped by 1 << 32, its sar and its select
+// (0x15993, 0x159b2, 0x159be), but LSR steps a pointer and counts down where the base indexes
+// the entries and adds the index to the negated count (0x159a0, 0x159ab, 0x15a60) and holds
+// the allocator's address in a register (0x1598c). The next index written as a conditional
+// gives 46 of 140 equal, 128 by shape (456 bytes): the index, the negated count and the held
+// address, but no shifted counter.
 /* derived name: entries given back under the lock: each marked free and
  * linked to the next one given (the last to the first), its values' storage
- * shrunk, then the whole run put at the head of the free entries. */
+ * shrunk, then the whole run put at the head of the free entries. The next
+ * index is inferred to be a remainder: LLVM 3.3 rewrites (i + 1) % count in
+ * such a loop to the select the base holds at 0x159b6 (SimplifyIndVar.cpp,
+ * eliminateIVRemainder). */
 void FUN_000158f0(Object00015700 *self, void *pointer, int count)
 {
     if (count > 0) {
@@ -28,7 +23,7 @@ void FUN_000158f0(Object00015700 *self, void *pointer, int count)
         for (int i = 0; i < count; i++) {
             Object00015700::Entry *entry = entries[i];
             entry->state = -2;
-            entry->next = entries[i + 1 == count ? 0 : i + 1];
+            entry->next = entries[(i + 1) % count];
             entry->values.optimizeCapacity();
         }
         entries[count - 1]->next = self->freeEntries;

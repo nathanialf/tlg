@@ -145,7 +145,9 @@ Object016b9108 *FUN_00cb8ac0(const Type00503fb0 *type, int unknown, Object016b91
                              int number); /* derived name */
 
 void FUN_01343bb0(Float4A *out, const Float4A &point, const Float4A &q); /* derived name */
-void FUN_00978520(Grid0097bb30 *grid, const Float4A *point);             /* derived name */
+const Float4Data &FUN_013d0100(Float4A &result, const void *object,
+                               const Float4 &value);         /* derived name; leaf_013d0100.cpp */
+void FUN_00978520(Grid0097bb30 *grid, const Float4A *point); /* derived name */
 
 /* derived name: normalized() (tlg_game_vector.h) with another vector where the length is under the epsilon, w its own
  * (0x112c7d2 to 0x112c92e: VECTOR_W for the short one, 0x112c7ab). The length is compared with the four limits once, as
@@ -265,12 +267,31 @@ static inline void segmentsOf(const Chain010efa90 &chain, int pose,
     }
 }
 
-/* derived name: a segment's length, without its sign, and its rotation kept in another: three sites of FUN_0112bcd0
- * (0x1131190, 0x11311c9, 0x1131258) */
-static inline void holdSegment(Element016d5cb0 &to, const Element016d5cb0 &from)
+/* derived names: a segment as a frame, its length along x and its rotation; and a segment set from one: the way there and
+ * back is sqrtf(x * x), which leaves the length without its sign (0x11311a6, 0x11311df, 0x1131283), and the rotation
+ * goes through the frame's (0x11311aa to 0x11311c3, 0x11311e3 to 0x11311fc, 0x1131273 to 0x1131297). The frame alone:
+ * 0x11315c8 to 0x11315fe, 0x1131609 to 0x113163f, 0x1131a64 to 0x1131b03 */
+static inline Frame016c1128 frameOf(const Element016d5cb0 &segment)
 {
-    to.reach94 = fabs(from.reach94);
-    to.unknown70 = from.unknown70;
+    return Frame016c1128(Float4A(segment.reach94, 0.0f, 0.0f, 1.0f), segment.unknown70);
+}
+
+static inline void setSegment(Element016d5cb0 &segment, const Frame016c1128 &frame)
+{
+    segment.reach94 =
+        sqrtf(frame.unknown0.x * frame.unknown0.x + frame.unknown0.y * frame.unknown0.y +
+              frame.unknown0.z * frame.unknown0.z);
+    segment.unknown70 = frame.unknown10.xyzw;
+}
+
+/* derived name: the same from a position and a rotation just made, as setFrame(): the rotation one copy of four plain
+ * floats, unaligned at both ends (0x11316b9, 0x11316bd) */
+static inline void setSegment(Element016d5cb0 &segment, const JointFrame013eb0a0 &frame)
+{
+    segment.reach94 =
+        sqrtf(frame.position.x * frame.position.x + frame.position.y * frame.position.y +
+              frame.position.z * frame.position.z);
+    segment.unknown70.data() = frame.rotation;
 }
 
 /* derived names: a pair and a vector moved from one toward another by a weight, as lerp013d43c0() moves a number: the end
@@ -345,18 +366,51 @@ inline Frame016c1128 toParentSpace(const Frame016c1128 &frame,
     return local;
 }
 
+/* derived name: a frame in its parent's space taken out of it, the inverse
+ * of toParentSpace: the parent's frame copied lane by lane, the frame's
+ * position turned by the parent's rotation and added to the parent's, and
+ * the parent's rotation followed by the frame's. In
+ * FUN_01430ae0 the parent's position, read for the copy (0x1430b21), stands
+ * in registers over the turn and is added from them (0x1430bad): the file
+ * sees that no call keeps the parent's address */
+inline void fromParentSpace(Frame016c1128 &frame, const Frame016c1128 &parent) /* derived name */
+{
+    Float4A point;
+    Frame016c1128 result(static_cast<const Float4Data &>(parent.unknown0),
+                         static_cast<const Float4Data &>(parent.unknown10.xyzw));
+    point = static_cast<const Float4Data &>(frame.unknown0);
+    FUN_0134b990(&result.unknown10.xyzw, &point);
+    const float x = parent.unknown0.x + point.x;
+    const float y = parent.unknown0.y + point.y;
+    const float z = parent.unknown0.z + point.z;
+    result.unknown0.x = x;
+    result.unknown0.y = y;
+    result.unknown0.z = z;
+    FUN_00616e70(&result.unknown10.xyzw, &frame.unknown10.xyzw);
+    frame = result;
+}
+
+/* derived name: the same for a frame handed on by value and handed back: the frame goes in a slot of its own and is copied
+ * out of it behind the turn (0x1131b57 to 0x1131bb2, 0x1131d42 to 0x1131d85, 0x1132018 to 0x1132047) */
+inline Frame016c1128 outOfParentSpace(Frame016c1128 frame,
+                                      const Frame016c1128 &parent) /* derived name */
+{
+    fromParentSpace(frame, parent);
+    return frame;
+}
+
 /* derived names: the step of the bird's head. The step's time and its rate are kept and the instance's status begins
  * anew; the pivot set asked for is taken (the one at +0x2e8 once, else the one at +0x2e0, else the first), and the set
  * at +0x2d8, a copy of it when there is none, moves towards it by pivotSetInterp. */
 // In this file for the vector constants it reads (0x5ad3520 to 0x5ad3580: 0x112c6ed, 0x112c754, 0x112c7ab, 0x112c830).
-// NONMATCHING: the first parts alone, 0x112bcd0 to 0x11314de of 0x112bcd0 to 0x11331b2; the rest is not written. Open in
+// NONMATCHING: the first parts alone, 0x112bcd0 to 0x1132581 of 0x112bcd0 to 0x11331b2; the rest is not written. Open in
 // them: the order of the interpolation's loads (0x112bfed); the way of a released object, which joins the flag's
 // one test in the base (0x112cc2b to 0x112ccb3) and has a test of its own here; ctrlFlags 0x20 and 0x100, two tests
 // about `forced` in the base (0x112d9b4 to 0x112d9c8) and one here; the head's ratio, loaded on the way out for no time
 // in the base (0x112dc74) and behind the next test here; the products of the two y axes, ahead of the first compare in
 // the base (0x112e1ca to 0x112e202) and behind it here.
 // The release of the array of 0x113068c (0x11308fa, at the function's end here), the bit of 0x1130a28 to 0x1130a57
-// (its user is not written) and the slots each rotation goes through (0x11311aa, 0x11311e3, 0x1131273) are open as well.
+// (its user is not written) are open as well.
 void Command016c1640::FUN_0112bcd0(float step)
 {
     Object016c1640 *const gaze = owner;
@@ -1011,8 +1065,8 @@ void Command016c1640::FUN_0112bcd0(float step)
      * alone (0x1131258 to 0x11314d5); the root is copied with each of the seven (0x113121f to 0x113123e, 0x11312a0) */
     if (taken || stopped || unknown1968 < 1e-5f) {
         for (int i = 0; i < 7; ++i) {
-            holdSegment(segments18f0[i], segments3[i]);
-            holdSegment(segments1908[i], segments3[i]);
+            setSegment(segments18f0[i], frameOf(segments3[i]));
+            setSegment(segments1908[i], frameOf(segments3[i]));
             unknown1964 = 1.0f;
             frame1940 = unknown10->root();
             frame1920 = frame1940;
@@ -1020,8 +1074,92 @@ void Command016c1640::FUN_0112bcd0(float step)
     }
     if (lowered) {
         for (int i = 0; i < 7; ++i) {
-            holdSegment(segments1908[i], segments3[i]);
+            setSegment(segments1908[i], frameOf(segments3[i]));
             frame1940 = unknown10->root();
+        }
+    }
+
+    /* not while the instance is stopped (0x11314de): what is behind it releases the three lists and goes on to the
+     * function's end, as the way here does (0x1131726 to 0x1132479, 0x1133099 to 0x1133167) */
+    if (!stopped) {
+        /* what is held moves to what is to be followed, over the instance's time (0x11314e7 to 0x11315a0): each segment
+         * (0x11315b0 to 0x11316d2), then the root (0x11316d8 to 0x113171b) */
+        if (unknown1964 < 1.0f) {
+            unknown1964 +=
+                self->unknown404 < 1e-10f ? 1.0f : unknown18->unknown10->step14 / self->unknown404;
+            unknown1964 = clampTo(unknown1964, 0.0f, 1.0f);
+            for (int i = 0; i < 7; ++i) {
+                JointFrame013eb0a0 between;
+                FUN_00f861d0(between, frameOf(segments18f0[i]), frameOf(segments1908[i]),
+                             unknown1964);
+                setSegment(segments18f0[i], between);
+            }
+            JointFrame013eb0a0 between;
+            FUN_00f861d0(between, frame1920, frame1940, unknown1964);
+            setFrame(frame1920, between);
+        }
+
+        /* pose 3, what is held and pose 6, each segment taken out of the space of the one before it (0x1131785 to
+         * 0x11321e8), the held ones under the root's place with the held rotation (0x11317ed, 0x1131808): what turns and
+         * moves a held frame into pose 3's is its offset, w pose 3's (0x1131d51) */
+        Frame016c1128 followed[7]; /* derived name: pose 6's */
+        Frame016c1128 offsets[7];  /* derived name */
+        Float4A bend(
+            VECTOR_W); /* derived name: from the held end's x axis to pose 6's (0x1132173) */
+        const Frame016c1128 &root = unknown10->root();
+        Frame016c1128 above3(Float4A(root.unknown0), Float4A(root.unknown10.xyzw));
+        Frame016c1128 aboveHeld(Float4A(root.unknown0), Float4A(frame1920.unknown10.xyzw));
+        Frame016c1128 above6(Float4A(root.unknown0), Float4A(root.unknown10.xyzw));
+        for (int i = 0; i < 7; ++i) {
+            const Frame016c1128 posed = outOfParentSpace(frameOf(segments3[i]), above3);
+            above3 = Frame016c1128(Float4A(posed.unknown0), Float4A(posed.unknown10.xyzw));
+            const Frame016c1128 held = outOfParentSpace(frameOf(segments18f0[i]), aboveHeld);
+            aboveHeld = Frame016c1128(Float4A(held.unknown0), Float4A(held.unknown10.xyzw));
+
+            /* the way first (0x1131e1f, 0x1131e6c, 0x1131e83), then the rotation, both stored behind it */
+            const Float4A apart(posed.unknown0.x - held.unknown0.x,
+                                posed.unknown0.y - held.unknown0.y,
+                                posed.unknown0.z - held.unknown0.z, posed.unknown0.w);
+            const Float4A undone(-held.unknown10.xyzw.x, -held.unknown10.xyzw.y,
+                                 -held.unknown10.xyzw.z, held.unknown10.xyzw.w);
+            Float4A turn;
+            FUN_013439c0(&turn, &undone, &posed.unknown10.xyzw);
+            offsets[i].unknown0.data() = apart;
+            offsets[i].unknown10.xyzw = turn;
+
+            /* the lanes of the next one's parent read back from the list (0x1132051 to 0x11320a8) */
+            followed[i] = outOfParentSpace(frameOf(segments6[i]), above6);
+            above6 = Frame016c1128(static_cast<const Float4Data &>(followed[i].unknown0),
+                                   static_cast<const Float4Data &>(followed[i].unknown10.xyzw));
+            if (i == 6) {
+                const AxisValue01353470 heldAxis = axisX(held.unknown10.xyzw);
+                const AxisValue01353470 followedAxis = axisX(followed[i].unknown10.xyzw);
+                FUN_013d0100(bend, &heldAxis, followedAxis.unaligned());
+            }
+        }
+
+        /* an offset with a length is bent, none at the first and wholly at the last (0x1132230 to 0x11322fb) */
+        for (int i = 0; i < 7; ++i) {
+            Float4A &offset = offsets[i].unknown0;
+            if (sqrtf(offset.x * offset.x + offset.y * offset.y + offset.z * offset.z) > 1e-10f) {
+                const float share = i / 6.0f;
+                Float4A bent;
+                FUN_01343bb0(&bent, offset, bend);
+                offset = Float4A(offset.x * (1.0f - share) + bent.x * share,
+                                 offset.y * (1.0f - share) + bent.y * share,
+                                 offset.z * (1.0f - share) + bent.z * share,
+                                 offset.w * (1.0f - share) + bent.w * share);
+            }
+        }
+
+        /* the offsets as they were last left while nothing is followed (0x1132318 to 0x1132417), else kept for that
+         * (0x113247e to 0x1132579) */
+        if (taken) {
+            for (int i = 0; i < 7; ++i)
+                offsets[i] = frames1980[i];
+        } else {
+            for (int i = 0; i < 7; ++i)
+                frames1980[i] = offsets[i];
         }
     }
 }
@@ -1448,30 +1586,6 @@ inline void Locator014310d0::handDown()
         }
     }
     FUN_014303e0(this);
-}
-
-/* derived name: a frame in its parent's space taken out of it, the inverse
- * of toParentSpace: the parent's frame copied lane by lane, the frame's
- * position turned by the parent's rotation and added to the parent's, and
- * the parent's rotation followed by the frame's. In
- * FUN_01430ae0 the parent's position, read for the copy (0x1430b21), stands
- * in registers over the turn and is added from them (0x1430bad): the file
- * sees that no call keeps the parent's address */
-inline void fromParentSpace(Frame016c1128 &frame, const Frame016c1128 &parent) /* derived name */
-{
-    Float4A point;
-    Frame016c1128 result(static_cast<const Float4Data &>(parent.unknown0),
-                         static_cast<const Float4Data &>(parent.unknown10.xyzw));
-    point = static_cast<const Float4Data &>(frame.unknown0);
-    FUN_0134b990(&result.unknown10.xyzw, &point);
-    const float x = parent.unknown0.x + point.x;
-    const float y = parent.unknown0.y + point.y;
-    const float z = parent.unknown0.z + point.z;
-    result.unknown0.x = x;
-    result.unknown0.y = y;
-    result.unknown0.z = z;
-    FUN_00616e70(&result.unknown10.xyzw, &frame.unknown10.xyzw);
-    frame = result;
 }
 
 /* derived names: the locator's pose taken out of its parent's space as its

@@ -111,7 +111,7 @@ class Object01052d30 /* derived name */
     /* derived name: the target of a member's hand, made the first time it is asked for
      * (func_01061fe0.cpp: in line in FUN_010532f0, one site, 0x1057df3 to 0x1058bb2; that it is a
      * function's is shown by the reference handed back: raised at 0x1058b27 and dropped at once) */
-    inline Ref00503fb0<Object016cd3f8> touchTarget(int kind);
+    inline Ref00503fb0<HomingHandTarget> touchTarget(int kind);
     /* 0, 1 or another answer for a position (0x1056624) */
     int FUN_0105c000(const Float4A &position, int unknown2, int index, int unknown4);
     /* the rotation for a frame of the target's at a position, by an up (0x10558a7) */

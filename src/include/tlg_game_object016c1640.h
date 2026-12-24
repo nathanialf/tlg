@@ -514,7 +514,9 @@ class Command016c1640 /* derived name */
     float unknown1968; /* +0x1968: held against 1e-5 (0x1131154) */
     u8 unknown196c[0x8];
     int unknown1974; /* +0x1974: cleared (0x1130965) */
-    u8 unknown1978[0xe8];
+    u8 unknown1978[0x8];
+    Frame016c1128 frames1980
+        [7]; /* +0x1980: derived name: pose 3's offsets from what is held, as last made (0x113248d to 0x1132579) */
     float
         straight1a60; /* +0x1a60: derived name: follows how far the neck lies from the line at which it is
                            bent, 0 to 0.3 (0x112eb4c) */
@@ -656,9 +658,13 @@ class Object016c1640 : public Object00c1b7f0, public Object013cd320 /* derived n
     Float4 unknown3f0; /* +0x3f0: 0, 10, 1, 1; its x is registered "Dbg_OwOutputRatio" */
 
   private:
-    int unknown400;   /* +0x400 */
-    float unknown404; /* +0x404: 0.5 */
-    int unknown408;   /* +0x408: 1 */
+    int unknown400; /* +0x400 */
+
+  public:
+    float unknown404; /* +0x404: 0.5: the time in which what is held is left (0x113151c) */
+
+  private:
+    int unknown408; /* +0x408: 1 */
 
   public:
     float unknown40c; /* +0x40c: 0.2 */

@@ -1,23 +1,25 @@
-/* src/include/tlg_game_object016cdee8.h: the class whose vtable is at 0x016cdee8,
- * registered as "TouchWallParam" (its type's record at 0x5822348). */
-#ifndef TLG_GAME_OBJECT016CDEE8_H
-#define TLG_GAME_OBJECT016CDEE8_H
+/* src/include/tlg_game_touchwallparam.h: the class registered as "TouchWallParam"
+ * (its type's record at 0x5822348), whose vtable is at 0x016cdee8. */
+#ifndef TLG_GAME_TOUCHWALLPARAM_H
+#define TLG_GAME_TOUCHWALLPARAM_H
 
 #include "tlg_types.h"
 #include "tlg_game_name.h"
 #include "tlg_game_object016b9108.h"
+#include "tlg_game_vector00fdab40.h"
 #include "tlg_math.h"
 
-/* derived names: the class whose vtable is at 0x016cdee8
- * (config/vtables.derived.base.txt), registered as "TouchWallParam" (regs: 0x3b0,
- * bytes, its fields' names and kinds), derived from Object016b9108: its
+/* the class registered as "TouchWallParam" (0x3b0 bytes, its fields' names and kinds),
+ * whose vtable is at 0x016cdee8 (config/vtables.derived.base.txt), derived from Object016b9108: its
  * slots 2 to 4 are the base's. The constructor is inlined in its creator
  * FUN_009a5ec0 (the constant stores after the call to 0xcb6310, each field at
- * its registered type); a "_DF" field follows each value. */
-class Object016cdee8 : public Object016b9108 /* derived name */
+ * its registered type); a "_DF" field follows each value. FUN_010532f0 reads it
+ * as what its blends move toward (0x10543a5 to 0x10594c7): the fields are
+ * public, the vectors read lane by lane in a loop. */
+class TouchWallParam : public Object016b9108
 {
   public:
-    Object016cdee8(const Name &name)
+    TouchWallParam(const Name &name)
         : Object016b9108(name), defaultName(), paramInterpTime(0.1f), paramInterpTime_DF(0),
           diskHeight(0.8f), diskHeight_DF(0), raycastStartHeight(0.825f), raycastStartHeight_DF(0),
           applySlopeStandOffset(0.0f), applySlopeStandOffset_DF(0),
@@ -71,9 +73,8 @@ class Object016cdee8 : public Object016b9108 /* derived name */
     {
     }
 
-    virtual ~Object016cdee8();
+    virtual ~TouchWallParam();
 
-  private:
     Name
         defaultName; /* +0x24: registered as "default", a C++ keyword; released by the destructor */
     float paramInterpTime;        /* +0x28 */
@@ -85,22 +86,22 @@ class Object016cdee8 : public Object016b9108 /* derived name */
     float applySlopeStandOffset;  /* +0x40 */
     int applySlopeStandOffset_DF; /* +0x44 */
     u8 unknown48[0x8];
-    Float4 handOffset; /* +0x50 */
-    int handOffset_DF; /* +0x60 */
+    Vector4Loop handOffset; /* +0x50 */
+    int handOffset_DF;      /* +0x60 */
     u8 unknown64[0xc];
-    Float4 basePosOffset; /* +0x70 */
-    int basePosOffset_DF; /* +0x80 */
+    Vector4Loop basePosOffset; /* +0x70 */
+    int basePosOffset_DF;      /* +0x80 */
     u8 unknown84[0xc];
-    Float4 diskOffsetsVec; /* +0x90 */
-    int diskOffsetsVec_DF; /* +0xa0 */
+    Vector4Loop diskOffsetsVec; /* +0x90 */
+    int diskOffsetsVec_DF;      /* +0xa0 */
     u8 unknowna4[0xc];
-    Float4 diskSlopeAnglesVec; /* +0xb0 */
-    int diskSlopeAnglesVec_DF; /* +0xc0 */
+    Vector4Loop diskSlopeAnglesVec; /* +0xb0 */
+    int diskSlopeAnglesVec_DF;      /* +0xc0 */
     u8 unknownc4[0xc];
-    Float4 testHeightIn; /* +0xd0 */
-    int testHeightIn_DF; /* +0xe0 */
+    Vector4Loop testHeightIn; /* +0xd0 */
+    int testHeightIn_DF;      /* +0xe0 */
     u8 unknowne4[0xc];
-    Float4 testHeightOut;      /* +0xf0 */
+    Vector4Loop testHeightOut; /* +0xf0 */
     int testHeightOut_DF;      /* +0x100 */
     float testBehindIn;        /* +0x104 */
     int testBehindIn_DF;       /* +0x108 */
@@ -111,31 +112,31 @@ class Object016cdee8 : public Object016b9108 /* derived name */
     float testBehindAngleOut;  /* +0x11c */
     int testBehindAngleOut_DF; /* +0x120 */
     u8 unknown124[0xc];
-    Float4 testDistanceFrontMinMax; /* +0x130 */
-    int testDistanceFrontMinMax_DF; /* +0x140 */
+    Vector4Loop testDistanceFrontMinMax; /* +0x130 */
+    int testDistanceFrontMinMax_DF;      /* +0x140 */
     u8 unknown144[0xc];
-    Float4 testDistanceSideMinMax; /* +0x150 */
-    int testDistanceSideMinMax_DF; /* +0x160 */
+    Vector4Loop testDistanceSideMinMax; /* +0x150 */
+    int testDistanceSideMinMax_DF;      /* +0x160 */
     u8 unknown164[0xc];
-    Float4 testDistanceBackMinMax; /* +0x170 */
-    int testDistanceBackMinMax_DF; /* +0x180 */
+    Vector4Loop testDistanceBackMinMax; /* +0x170 */
+    int testDistanceBackMinMax_DF;      /* +0x180 */
     u8 unknown184[0xc];
-    Float4 testMarginFrontMinMax; /* +0x190 */
-    int testMarginFrontMinMax_DF; /* +0x1a0 */
+    Vector4Loop testMarginFrontMinMax; /* +0x190 */
+    int testMarginFrontMinMax_DF;      /* +0x1a0 */
     u8 unknown1a4[0xc];
-    Float4 testMarginSideMinMax; /* +0x1b0 */
-    int testMarginSideMinMax_DF; /* +0x1c0 */
+    Vector4Loop testMarginSideMinMax; /* +0x1b0 */
+    int testMarginSideMinMax_DF;      /* +0x1c0 */
     u8 unknown1c4[0xc];
-    Float4 testMarginBackMinMax; /* +0x1d0 */
-    int testMarginBackMinMax_DF; /* +0x1e0 */
+    Vector4Loop testMarginBackMinMax; /* +0x1d0 */
+    int testMarginBackMinMax_DF;      /* +0x1e0 */
     u8 unknown1e4[0xc];
-    Float4 testTangentFrontMinMax; /* +0x1f0 */
-    int testTangentFrontMinMax_DF; /* +0x200 */
+    Vector4Loop testTangentFrontMinMax; /* +0x1f0 */
+    int testTangentFrontMinMax_DF;      /* +0x200 */
     u8 unknown204[0xc];
-    Float4 testTangentSideMinMax; /* +0x210 */
-    int testTangentSideMinMax_DF; /* +0x220 */
+    Vector4Loop testTangentSideMinMax; /* +0x210 */
+    int testTangentSideMinMax_DF;      /* +0x220 */
     u8 unknown224[0xc];
-    Float4 testTangentBackMinMax;          /* +0x230 */
+    Vector4Loop testTangentBackMinMax;     /* +0x230 */
     int testTangentBackMinMax_DF;          /* +0x240 */
     float testAnglerVelocity;              /* +0x244 */
     int testAnglerVelocity_DF;             /* +0x248 */

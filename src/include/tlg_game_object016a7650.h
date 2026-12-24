@@ -50,6 +50,14 @@ class Object016a7650 /* derived name */
 
     virtual ~Object016a7650();
 
+    /* slot 2 (0x16a7670): the game's start, once, before its loop; it
+     * answers 1 (func_001bd010.cpp) */
+    virtual int FUN_001bd010(); /* derived name */
+
+    /* slot 3 (0x16a7678): not written; that it takes and answers nothing is
+     * inferred, and slots behind it were not read */
+    virtual void FUN_001db8b0(); /* derived name */
+
     /* the object at +0x78, null when there is none */
     Member057c9390_78 *sounds() const /* derived name */
     {

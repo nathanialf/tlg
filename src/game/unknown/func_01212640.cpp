@@ -237,7 +237,7 @@ Object016c1cd0::Object016c1cd0(const Name &name)
     unknown250 = 0;
 }
 
-/* derived name: the record of Object016cd3f8's type (leaf_00991bf0.cpp) */
+/* derived name: the record of HomingHandTarget's type (leaf_00991bf0.cpp) */
 extern Type00503fb0 *D_58222f8;
 
 /* derived name: the names of the four kinds of target (leaf_00f8c790.cpp) */
@@ -245,12 +245,12 @@ extern const char *D_16c2ae0[4];
 
 /* derived names: FUN_00f3bc70's body (func_00f509e0.cpp, where it is
  * described) for this class, the name read from the object at +0x248 */
-void FUN_01206150(Ref00503fb0<Object016cd3f8> *target, Object016c1cd0 *owner,
+void FUN_01206150(Ref00503fb0<HomingHandTarget> *target, Object016c1cd0 *owner,
                   int kind) /* derived name */
 {
-    AtomicRef0045c470<Object016cd3f8> &slot = owner->refs268[kind];
+    AtomicRef0045c470<HomingHandTarget> &slot = owner->refs268[kind];
     if (!slot.get()) {
-        Ref00503fb0<Object016cd3f8> made(static_cast<Object016cd3f8 *>(D_5945a38->object(
+        Ref00503fb0<HomingHandTarget> made(static_cast<HomingHandTarget *>(D_5945a38->object(
             Name(String01331840("ChoiceTarget%s%s", owner->unknown248->name.string(),
                                 (unsigned)kind < 4 ? D_16c2ae0[kind] : 0)),
             D_58222f8)));
@@ -259,7 +259,7 @@ void FUN_01206150(Ref00503fb0<Object016cd3f8> *target, Object016c1cd0 *owner,
         slot.set(made.get());
     }
     slot.get()->unknown74 = 0;
-    new (target) Ref00503fb0<Object016cd3f8>(slot.get());
+    new (target) Ref00503fb0<HomingHandTarget>(slot.get());
 }
 
 /* derived name: a point turned back in place by the inverse of a rotation (leaf_0135b050.cpp) */

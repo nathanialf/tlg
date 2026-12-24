@@ -174,7 +174,14 @@ the stamp no longer matches the patch set and `tools/build_llvm.sh 3.7.1`, or to
    module change, none of them a row). The 0x1b5a90 family's and 0x5344a0's notes already name D88's flags copy as
    their only residual and need no change.
 
-INSTALLED: pending.
+INSTALLED: no. **Measured 2026-12-24 and refused.** The patch was built into LLVM 3.7.1 in a measuring tree
+(clang-3.7 sha256 818650ad4af49a98, opt 310740b151bf9ca7) and the whole gate run against it over the tree of
+commit ea10789af: 16,051 of 16,052 rows equal and the image differs. The row that stops matching is FUN_001a44b0
+(`src/sce/unknown/leaf_001a4350.cpp`, 16 bytes in the base): with the patch its tail call of 0x1a4350 passes a
+zeroed first argument (`xor edi, edi`, 21 bytes), an argument the base's build has removed from the callee. So
+the base's DeadArgumentElimination does drop that unused argument at a function that is not variadic, and
+"variadic callers only" is too narrow a statement of the base's rule. The installed compiler is unchanged. The
+patch stays in `tools/patches/proposed/` as a refuted form; a narrower rule has to keep FUN_001a44b0 equal.
 
 ## D101. A variable the base holds no bytes of may be a row of the local data: `<symbol> folded <unit>` (2026-12-06)
 

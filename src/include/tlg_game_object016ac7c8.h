@@ -11,6 +11,7 @@
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object00774560.h"
+#include "tlg_game_object0136a700.h"
 #include "tlg_game_object016b85e0.h"
 #include "tlg_game_rigidbodyext.h"
 #include "tlg_game_table00205f60.h"
@@ -70,7 +71,11 @@ class Object016ac7c8 : public CharacterProxyExt /* derived name */
     u8 unknownb40[0xb8];
     Ref00503fb0<Object016b85e0> Entity; /* +0xbf8: "Entity": the node slot 7 names */
     void *unknownc00;                   /* +0xc00: "RigidBodyExt"; tested by slot 7 */
-    u8 unknownc08[0x4ea8];
+    u8 unknownc08[0x1418];
+    /* +0x2020: built by the constructor (0x7052a5); FUN_010532f0 reads its wall's marks and
+     * distances to the left and to the right (0x1059977 to 0x10599b8) */
+    Object0136a700 sensors; /* derived name */
+    u8 unknown2588[0x5ab0 - 0x2020 - sizeof(Object0136a700)];
     int unknown5ab0; /* +0x5ab0: 1 once the three below are set (FUN_007251f0) */
     u8 unknown5ab4[0x4];
     /* +0x5ab8, +0x5ac0, +0x5ac8: a pair of nodes and a name FUN_007251f0
@@ -93,6 +98,7 @@ static_assert(offsetof(Object016ac7c8, dynamics) == 0x6b0 &&
                   offsetof(Object016ac7c8, lockad0) == 0xad0 &&
                   offsetof(Object016ac7c8, unknownb38) == 0xb38 &&
                   offsetof(Object016ac7c8, Entity) == 0xbf8 &&
+                  offsetof(Object016ac7c8, sensors) == 0x2020 &&
                   offsetof(Object016ac7c8, unknown5ab0) == 0x5ab0 &&
                   offsetof(Object016ac7c8, second) == 0x5b50 && sizeof(Object016ac7c8) == 0xade0,
               "Object016ac7c8");
