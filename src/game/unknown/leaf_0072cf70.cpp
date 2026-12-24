@@ -1,5 +1,6 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_name.h"
+#include "tlg_game_object016ac7c8.h"
 #include "tlg_game_object016b9108.h"
 #include "tlg_game_table01352a50.h"
 
@@ -38,16 +39,11 @@ class NamedObjects0072cf70 /* derived name */
     Table0072d130::Iterator entries;
 };
 
-struct Owner0072cf70 { /* derived name */
-    u8 unknown0[0x1190];
-    Table0072d130 table1190; /* +0x1190: FUN_0072c040 removes from it too (FUN_0072d130) */
-};
-
-/* derived names: whether an object of the owner's table has the name given
+/* derived names: whether an object of the character's table has the name given
  * (FUN_007204d0, FUN_00742080): the object's own name, not the entry's */
-int FUN_0072cf70(const Owner0072cf70 *self, const Name &name) /* derived name */
+int Object016ac7c8::FUN_0072cf70(const Name &name) const /* derived name */
 {
-    NamedObjects0072cf70 objects(self->table1190);
+    NamedObjects0072cf70 objects(namedObjects);
     for (objects.advance(); objects.current(); objects.advance())
         if ((*objects.current())->name == name)
             return 1;

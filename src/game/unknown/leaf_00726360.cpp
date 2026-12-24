@@ -19,7 +19,7 @@ int FUN_00cb7d00(const Type00503fb0 *type, unsigned key, Property00e78f90 *prope
 // loop, the streams are equal but for the search's -1, still tested after the inlined search
 // (`test ecx, ecx; js`, twice, one per unswitched copy) and the alignment nop after it: next, a
 // search whose found arm is control flow (the base leaves the inlined loop straight into the store)
-void FUN_00726360(const NamedObject00726360 *entries, unsigned count, const int &value, int set)
+void FUN_00726360(const NamedObject00726360 *entries, unsigned count, const Name &value, int set)
 {
     for (const NamedObject00726360 *entry = entries, *end = entries + count; entry != end;
          ++entry) {
@@ -31,7 +31,8 @@ void FUN_00726360(const NamedObject00726360 *entries, unsigned count, const int 
                 reinterpret_cast<unsigned *>(reinterpret_cast<char *>(object) + property.offset);
             const Enumeration00e78f90 *enumeration = property.enumeration;
             if (enumeration && enumeration->kind == 1) {
-                const int bit = static_cast<const Object016c7020 *>(enumeration)->indexOf(value);
+                const int bit =
+                    static_cast<const Object016c7020 *>(enumeration)->indexOf(value.index);
                 if (bit >= 0) {
                     if (set)
                         *flags |= 1u << bit;

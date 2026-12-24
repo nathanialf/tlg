@@ -7,18 +7,37 @@
 #include <stddef.h>
 
 #include "tlg_game_array.h"
+#include "tlg_game_array01343a80.h"
 #include "tlg_game_collection00214e10.h"
+#include "tlg_game_counted007262a0.h"
 #include "tlg_game_creation.h"
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object00774560.h"
+#include "tlg_game_object0135e680.h"
 #include "tlg_game_object0136a700.h"
+#include "tlg_game_object016a7620.h"
 #include "tlg_game_object016b85e0.h"
 #include "tlg_game_object016bdb18.h"
+#include "tlg_game_result013685a0.h"
 #include "tlg_game_rigidbodyext.h"
 #include "tlg_game_table00205f60.h"
+#include "tlg_game_table01352a50.h"
 #include "tlg_math.h"
 #include "tlg_types.h"
+
+/* derived names: a message the character keeps in its array at +0x5fe0, from
+ * the queue at +0xb40: what two are compared by is the message's second name
+ * (0x720bab). FUN_007261e0 appends a reference to the array
+ * (tlg_game_array.h's push; leaf_007261e0.cpp). INFERRED: that it is a class
+ * of its own over the message: each append hands over a reference made for it
+ * (0x7211b3, 0x720e00), where the appends of plain messages take the queue's
+ * own */
+struct Counted007261e0 : Object016a7620 { /* derived name */
+};
+
+void FUN_007261e0(Array05943280<Ref00503fb0<Counted007261e0>> *array,
+                  const Ref00503fb0<Counted007261e0> &value); /* derived name */
 
 /* derived names: the class whose vtable is at 0x16ac7c8
  * (config/vtables.derived.base.txt, stored by FUN_00704230 FUN_00712f40),
@@ -31,7 +50,7 @@
  * vtable at +0x0 (0x70434a); the 0x16b4ac0 it also stores (0x70f9af) is
  * another object's, one it allocates. Its constructor and its destructor
  * (slot 0, 23,170 bytes) are not written; of its fields only the ones slots
- * 7 and 10 read are traced. */
+ * 7 and 10 and the step read are traced. */
 class Object016ac7c8 : public CharacterProxyExt /* derived name */
 {
   public:
@@ -48,6 +67,10 @@ class Object016ac7c8 : public CharacterProxyExt /* derived name */
 
     unsigned FUN_00724a90(Array05943280<Object016b9108 *> &objects) const;
 
+    /* whether an object of the table at +0x1190 has the name given: 1 or 0
+     * (leaf_0072cf70.cpp; asked by the step at 0x721964 and by FUN_00742080) */
+    int FUN_0072cf70(const Name &name) const; /* derived name */
+
     /* the object at +0xb38, by value (slot 10 reads it before the array
      * grows) */
     Object016b9108 *object() const /* derived name */
@@ -63,10 +86,14 @@ class Object016ac7c8 : public CharacterProxyExt /* derived name */
      * (leaf_00724ca0.cpp) */
     Object00774560 *FUN_00724ca0(const char *name); /* derived name */
 
+    u8 unknowne4[0x57c];
+    /* +0x660: handed to both fall detectors as their segment's owner (0x721cae, 0x721e57);
+     * Body0077bac0's held660 (tlg_game_object00774560.h) */
+    AtomicRef0045c470<Object016b9108> held660;
     /* to 0x6b0: two arrays last, the one at +0x680 of the character's 26
      * dynamics ("DynamicsCharacter" and the classes registered under it),
      * made by the constructor (0x710561 on) */
-    u8 unknowne4[0x5cc];
+    u8 unknown668[0x48];
     /* +0x6b0: the same dynamics by the names of their types: filled in line
      * by the constructor (0x711c04 to 0x712410) */
     Table00205f60<AtomicRef0045c470<Object00774560>, 128> dynamics;
@@ -74,27 +101,99 @@ class Object016ac7c8 : public CharacterProxyExt /* derived name */
      * FUN_007d6590 (`lock cmpxchg [rcx+0xad0]` at 0x7d67f2) and around
      * FUN_007251f0 by FUN_007d6b30 (0x7d6ddf) */
     Lock059458a4 lockad0;
-    u8 unknownad4[0xc];
+    u8 unknownad4[0x4];
+    /* +0xad8: "CustomProxyFlags": its bit 5 is "FallDetectorAfterPhysics", its bit 9
+     * "DivideRayFilterTargetToGroundAndWall" */
+    int CustomProxyFlags;
+    u8 unknownadc[0x4];
     int unknownae0; /* +0xae0: bit 2 puts the object at +0x14d0 back (0x7208b1) */
-    u8 unknownae4[0x54];
+    u8 unknownae4[0x14];
+    int rayFilterTarget;       /* +0xaf8: "rayFilterTarget" */
+    int groundRayFilterTarget; /* +0xafc: "groundRayFilterTarget" */
+    u8 unknownb00[0x38];
     Object016b9108 *unknownb38; /* +0xb38: what slot 10 hands out; not traced */
-    Object016bdb18
-        *unknownb40; /* +0xb40: emptied by FUN_01367fa0 when no step is made (0x720640) */
-    u8 unknownb48[0x48];
+    /* +0xb40, +0xb48, +0xb50: three queues of messages: the step takes the first's and the
+     * second's (0x720aea, 0x72131b), or empties the first when no step is made (0x720640); slot 9
+     * empties the first and the third (leaf_007204a0.cpp) */
+    Object016bdb18 *unknownb40;
+    Object016bdb18 *unknownb48;
+    Object016bdb18 *unknownb50;
+    u8 unknownb58[0x38];
     Quaternion rotDelta; /* +0xb90: "rotDelta", its flag 0x20 */
     Float4A posDelta;    /* +0xba0: "posDelta" */
     u8 unknownbb0[0x48];
     Ref00503fb0<Object016b85e0> Entity; /* +0xbf8: "Entity": the node slot 7 names */
     void *unknownc00;                   /* +0xc00: "RigidBodyExt"; tested by slot 7 */
-    u8 unknownc08[0x8c8];
+    u8 unknownc08[0x278];
+    Ref00503fb0<RigidBodyExt> bodye80; /* +0xe80: "RigidBodyExt" (leaf_007267f0.cpp) */
+    u8 unknowne88[0x308];
+    /* +0x1190: walked whole for an object's own name by FUN_0072cf70 (`lea r15, [rdi+0x1190]`);
+     * FUN_0072c040 walks it too and takes entries out (FUN_0072d130) */
+    NameTable<TableEntry01352a50, 32> namedObjects; /* derived name */
+    u8 unknown12b0[0x1330 - 0x1190 - sizeof(NameTable<TableEntry01352a50, 32>)];
+    /* +0x1330, +0x13a0, +0x13d0: Body0077bac0's fields of the same offsets
+     * (tlg_game_object00774560.h): the int is set while the body is put back; the step keeps what
+     * the four were (0x721a94 to 0x721ad1) */
+    int unknown1330;
+    u8 unknown1334[0x6c];
+    Float4A unknown13a0;
+    Float4A unknown13b0;
+    u8 unknown13c0[0x10];
+    Float4A unknown13d0;
+    u8 unknown13e0[0x20];
+    /* +0x1400, +0x1410: the ends of the segment the fall detectors are given, about the place
+     * unless the int at +0x1330 is set (0x721b3e to 0x721bd8) */
+    Float4A fallFrom; /* derived name */
+    Float4A fallTo;   /* derived name */
+    u8 unknown1420[0xb0];
     /* +0x14d0: put back by FUN_00214e10 (0x7208f3), then stepped by FUN_00216780 while its int
      * at +0x8 is set (0x7208f8 to 0x72090e) */
     Object00214e10 unknown14d0;
-    u8 unknown1790[0x890];
+    u8 unknown1790[0x37c];
+    int onLand;                    /* +0x1b0c: "onLand" */
+    int isPreventedPenetration;    /* +0x1b10: "isPreventedPenetration" */
+    int preventedPenetrationPhase; /* +0x1b14: "preventedPenetrationPhase" */
+    u8 unknown1b18[0x8];
+    Result013685a0 result1b20; /* +0x1b20: copied whole into the step's record (0x720a14) */
+    /* +0x1b90 to +0x1c0f: set at the head of the step's second half (0x721a50 to 0x721b37): the
+     * second is what the first was, the next four are what +0x13d0, +0x13a0, +0x13b0 and +0x1330
+     * are, the first and the last two this file's VECTOR_W */
+    Float4A unknown1b90;
+    Float4A previous1b90; /* derived name */
+    Float4A kept13d0;     /* derived name */
+    Float4A kept13a0;     /* derived name */
+    Float4A kept13b0;     /* derived name */
+    int kept1330;         /* derived name */
+    u8 unknown1be4[0xc];
+    Float4A unknown1bf0;
+    Float4A unknown1c00;
+    u8 unknown1c10[0x410];
     /* +0x2020: built by the constructor (0x7052a5); FUN_010532f0 reads its wall's marks and
      * distances to the left and to the right (0x1059977 to 0x10599b8) */
     Object0136a700 sensors; /* derived name */
-    u8 unknown2588[0x5ab0 - 0x2020 - sizeof(Object0136a700)];
+    u8 unknown2588[0x26a8 - 0x2020 - sizeof(Object0136a700)];
+    /* +0x26a8, +0x26ac: "General_EventIdVolumeEnter", "General_EventIdVolumeLeave": the kinds of the
+     * two messages of the second queue that name a volume (the type D_581cb60): one lists it below
+     * (0x7217ea), the other takes it off (0x7218a0) */
+    Name General_EventIdVolumeEnter;
+    Name General_EventIdVolumeLeave;
+    u8 unknown26b0[0x10];
+    /* +0x26c0: the kind of the message of the second queue whose second name is kept at +0x6308
+     * when an object of namedObjects has it (0x721950) */
+    Name namedObjectKind;
+    u8 unknown26c4[0x3c];
+    /* +0x2700, +0x2900: what looks for the ground under the character: they are given their
+     * segment here only with the flag "FallDetectorAfterPhysics" (0x721c0b); FUN_00719c40 gives
+     * it to them too. INFERRED from that flag: that they are the fall detectors it names */
+    Object016cb318 fallDetector; /* derived name */
+    u8 unknown28f0[0x10];
+    Object016cb318 secondFallDetector; /* derived name */
+    u8 unknown2af0[0xdf8];
+    /* +0x38e8, +0x3900: the volumes listed and what slot 16 of each names it by, one index for
+     * both (0x721607 on): added to at 0x7213c9 and 0x7213e5, taken from at 0x7215b1 and 0x72160f */
+    RefArray0134f620<Counted007262a0> volumes;
+    Array05943280<Name> volumeNames;
+    u8 unknown3918[0x2198];
     int unknown5ab0; /* +0x5ab0: 1 once the three below are set (FUN_007251f0) */
     u8 unknown5ab4[0x4];
     /* +0x5ab8, +0x5ac0, +0x5ac8: a pair of nodes and a name FUN_007251f0
@@ -110,19 +209,51 @@ class Object016ac7c8 : public CharacterProxyExt /* derived name */
      * argument first) */
     AtomicRef0045c470<Object016b9108> first;  /* +0x5b48 */
     AtomicRef0045c470<Object016b9108> second; /* +0x5b50 */
-    u8 unknown5b58[0x5288];                   /* to 0xade0 */
+    u8 unknown5b58[0x47c];
+    /* +0x5fd4, +0x5fd8, +0x5fdc: the kinds of three messages about the array behind them: one
+     * keeps the message (0x7211a6), one drops those kept with its second name (0x720b4a), one
+     * empties the array and keeps itself alone (0x720caf) */
+    Name addKind;
+    Name removeKind;
+    Name setKind;
+    Array01343a80<Ref00503fb0<Counted007261e0>> kept; /* +0x5fe0 */
+    u8 unknown5ff8[0x310];
+    Name namedObject; /* +0x6308: the name the last such message gave (0x721975 to 0x7219d2) */
+    u8 unknown630c[0x4c];
+    Name flagKind; /* +0x6358: the kind of the message that sets the int below (0x7210f3) */
+    u8 unknown635c[0x18];
+    int flagged; /* +0x6374: 1 from 0x721104 */
+    u8 unknown6378[0x4a68];
 };
 
-static_assert(offsetof(Object016ac7c8, dynamics) == 0x6b0 &&
+static_assert(offsetof(Object016ac7c8, held660) == 0x660 &&
+                  offsetof(Object016ac7c8, dynamics) == 0x6b0 &&
                   offsetof(Object016ac7c8, lockad0) == 0xad0 &&
+                  offsetof(Object016ac7c8, CustomProxyFlags) == 0xad8 &&
+                  offsetof(Object016ac7c8, rayFilterTarget) == 0xaf8 &&
                   offsetof(Object016ac7c8, unknownb38) == 0xb38 &&
                   offsetof(Object016ac7c8, unknownb40) == 0xb40 &&
                   offsetof(Object016ac7c8, rotDelta) == 0xb90 &&
                   offsetof(Object016ac7c8, Entity) == 0xbf8 &&
+                  offsetof(Object016ac7c8, bodye80) == 0xe80 &&
+                  offsetof(Object016ac7c8, namedObjects) == 0x1190 &&
+                  offsetof(Object016ac7c8, unknown1330) == 0x1330 &&
+                  offsetof(Object016ac7c8, unknown13d0) == 0x13d0 &&
+                  offsetof(Object016ac7c8, fallFrom) == 0x1400 &&
                   offsetof(Object016ac7c8, unknown14d0) == 0x14d0 &&
+                  offsetof(Object016ac7c8, onLand) == 0x1b0c &&
+                  offsetof(Object016ac7c8, result1b20) == 0x1b20 &&
+                  offsetof(Object016ac7c8, unknown1b90) == 0x1b90 &&
+                  offsetof(Object016ac7c8, unknown1c00) == 0x1c00 &&
                   offsetof(Object016ac7c8, sensors) == 0x2020 &&
+                  offsetof(Object016ac7c8, namedObjectKind) == 0x26c0 &&
+                  offsetof(Object016ac7c8, fallDetector) == 0x2700 &&
+                  offsetof(Object016ac7c8, secondFallDetector) == 0x2900 &&
                   offsetof(Object016ac7c8, unknown5ab0) == 0x5ab0 &&
-                  offsetof(Object016ac7c8, second) == 0x5b50 && sizeof(Object016ac7c8) == 0xade0,
+                  offsetof(Object016ac7c8, second) == 0x5b50 &&
+                  offsetof(Object016ac7c8, kept) == 0x5fe0 &&
+                  offsetof(Object016ac7c8, namedObject) == 0x6308 &&
+                  offsetof(Object016ac7c8, flagged) == 0x6374 && sizeof(Object016ac7c8) == 0xade0,
               "Object016ac7c8");
 
 #endif

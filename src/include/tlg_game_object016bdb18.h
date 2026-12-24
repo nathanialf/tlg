@@ -132,8 +132,11 @@ class Object016bdb18 : public Counted00c14bc0 /* derived name */
      * (`mov dword [rax+0x40], 0` at 0x471a6c) */
     int active; /* derived name */
 
+    /* +0x44: 0 from FUN_00c63220; FUN_007204d0 keeps it in its step's record (0x720af1); its
+     * writer is not traced */
+    int unknown44;
+
   private:
-    int unknown44; /* +0x44: 0 from FUN_00c63220; not traced */
     int unknown48; /* +0x48: 0 from FUN_00c63220; not traced */
 };
 

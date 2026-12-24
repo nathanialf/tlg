@@ -165,7 +165,7 @@ static inline float normalizeInPlace(Float4A &v)
  * to 0x21f6cf) */
 static inline float degreesOf(float cosine)
 {
-    return acosf(cosine < -1.0f ? -1.0f : (cosine < 1.0f ? cosine : 1.0f)) * 57.29578f;
+    return acosf(cosine < -1.0f ? -1.0f : (cosine < 1.0f ? cosine : 1.0f)) * (180.0f / 3.14159265f);
 }
 
 /* derived name: a vector made of unit length, lane by lane, or the one handed over where it is

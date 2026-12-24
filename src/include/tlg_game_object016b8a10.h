@@ -48,9 +48,10 @@ class Object016b8a10 : public Object016ba268 /* derived name */
   private:
     /* +0x58: an array of references, each released, then its block */
     Array002e2940<Ref00503fb0<Element016b8a10>> array58;
-    Weight00c9ac00 weight70; /* +0x70 */
 
   public:
+    Weight00c9ac00 weight70; /* +0x70: registered "color", copied whole (0xd2daac) */
+
     /* +0x78: zero from the constructor; bits 0 to 2 an emitter's blend mode
      * (FUN_00e86d70) */
     unsigned flags78; /* derived name */

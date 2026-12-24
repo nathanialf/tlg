@@ -34,6 +34,23 @@ struct PathState016cb318 { /* derived name */
 
 static_assert(sizeof(PathState016cb318) == 0x60, "PathState016cb318");
 
+/* derived names: a choice made once: whether it was made, and the index of
+ * the entry chosen, -1 for none */
+struct Pick0135f640 { /* derived name */
+
+    Pick0135f640() : state(0) {}
+
+    /* 0x135f640 (leaf_0135f640.cpp): the entry with the smallest value in
+     * [0, 1] whose object is set, is not `except`, has its int at +0x30 set
+     * and none of `mask`'s bits; each entry's object referenced while it is
+     * looked at */
+    void choose(const Object0135f390 *path, const Object016b9108 *except,
+                int mask); /* derived name */
+
+    int state; /* +0x0 */
+    int index; /* +0x4 */
+};
+
 /* derived name: the class whose vtable is at 0x16cb318
  * (config/vtables.derived.base.txt, stored by FUN_00615670, FUN_007204d0
  * and FUN_0135e680): two slots, the destructors (the vtable at 0x16cb358
@@ -54,7 +71,7 @@ class Object016cb318 /* derived name */
   public:
     /* inlined in the constructor of the class over it (0x615670): the three
      * queries built, the references empty, the state's part reset again */
-    Object016cb318() : unknown1d4(0)
+    Object016cb318()
     {
         state10.part10.reset();
     }
@@ -71,7 +88,7 @@ class Object016cb318 /* derived name */
     {
         if (!unknown1c4)
             return state10.part().holdsPoint();
-        return unknown1d8 >= 0;
+        return pick1d4.index >= 0;
     }
 
     /* derived names: that point: from +0xb0 to +0xc0 as far as the picked
@@ -80,8 +97,17 @@ class Object016cb318 /* derived name */
     {
         if (unknown1c4)
             return lerpPoint(statea0.path10.unknown0, statea0.path10.unknown10,
-                             statea0.path10.entries30.at(unknown1d8).unknown20);
+                             statea0.path10.entries30.at(pick1d4.index).unknown20);
         return state10.part().point();
+    }
+
+    /* derived names: the entry picked, once, passing over the object it is
+     * for and those of its mask (0x721c0f to 0x721c35 and 0x721c3f to
+     * 0x721c69 in FUN_007204d0) */
+    void pick() /* derived name */
+    {
+        if (!pick1d4.state)
+            pick1d4.choose(&statea0.path10, held1c8.get(), mask1d0);
     }
 
     /* derived name: the sphere's radius (FUN_00725f00 pulls a segment's
@@ -106,9 +132,8 @@ class Object016cb318 /* derived name */
     int unknown1c0;                      /* +0x1c0: not traced */
     int unknown1c4;                      /* +0x1c4: the entries are in use */
     Ref00503fb0<Object016b9108> held1c8; /* +0x1c8 */
-    u8 unknown1d0[0x4];
-    int unknown1d4; /* +0x1d4: zero from the constructor */
-    int unknown1d8; /* +0x1d8: the entry picked, none when negative */
+    int mask1d0;          /* +0x1d0: the bits an entry's object may not have (0x721c20) */
+    Pick0135f640 pick1d4; /* +0x1d4: not made yet from the constructor; none when negative */
     u8 unknown1dc[0x4];
 
   protected:

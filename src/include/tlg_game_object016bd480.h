@@ -65,6 +65,12 @@ class Object016bd480 : public Object016b7670 /* derived name */
         unknown448 = 1;
     }
 
+    /* derived name: whether they are (0xd2daf1) */
+    bool isChanged() const
+    {
+        return unknown448 != 0;
+    }
+
     /* derived name: the buffers written from the definition (not written) */
     void FUN_00df9f50(Object016b8b70 *definition);
 

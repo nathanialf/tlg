@@ -11,6 +11,40 @@
 #include "tlg_game_object013b58e0.h"
 #include "tlg_math.h"
 
+/* derived names: what a block's +0x290 points at, as far as FUN_00d2d0e0
+ * reads it: the kinds have lists of their own where its +0x40 is at most 1
+ * (0xd2eb33) */
+struct View00d24b20 { /* derived name */
+    u8 unknown0[0x40];
+    int unknown40; /* +0x40 */
+};
+
+/* derived names: one of a view's lists that are kept in an order: a value is
+ * put at a place found before, the ones from there on moved up one. The number
+ * behind the place is tested and then multiplied (0xd2dfa1 `mov r15d, ecx; sub
+ * r15d, r14d; jne`, 0xd2e0e7 `shl r15d, 3`; the keys' at 0xd2e513 and
+ * 0xd2e5a3), as in RefArray0134f620's insertAt(), and the place has no test of
+ * its sign, which the shared array's insert() makes. That it is a member of
+ * these two lists' own class is inferred: FUN_00d2d0e0 holds both sites */
+template <class T> class SortedArray00d24b20 : public Array01343a80<T> /* derived name */
+{
+  public:
+    void insertAt(unsigned index, const T &value) /* derived name */
+    {
+        const unsigned behind = this->count - index;
+        if (!behind) {
+            this->push(value);
+            return;
+        }
+        const unsigned bytes = behind * unsigned(sizeof(T));
+        ++this->count;
+        if (this->count > this->capacity)
+            this->grow(this->count);
+        memmove(&this->data[index] + 1, &this->data[index], bytes);
+        this->data[index] = value;
+    }
+};
+
 /* derived names: what the frame keeps of one view: 0xa60 bytes, the frame's
  * blocks from +0x5d0. The frame points at the block being filled at +0x31e20
  * and at another at +0x31e28 (0xd3b922, 0xd3bb16); FUN_00d3b1c0 and
@@ -28,7 +62,7 @@ class alignas(16) Object00d24b20 /* derived name */
     u8 unknown0[0x290];
 
   public:
-    void *view290; /* +0x290: copied from the block at +0x31e28 (0xd3b93b) */
+    View00d24b20 *view290; /* +0x290: copied from the block at +0x31e28 (0xd3b93b) */
     AtomicRef0045c470<Object016b9108> held; /* +0x298: copied with it (0xd3b953) */
     Float4A unknown2a0;                     /* +0x2a0: copied with both (0xd3b929) */
 
@@ -73,8 +107,8 @@ class alignas(16) Object00d24b20 /* derived name */
     /* +0x730, +0x760: two lists kept in the order of their keys: the key's
      * place is searched in the first, the object enters the second at the
      * same index (0xd2df41 to 0xd2dfa7) */
-    Array01343a80<u32> keys730[2];
-    Array01343a80<void *> sorted760[2];
+    SortedArray00d24b20<u32> keys730[2];
+    SortedArray00d24b20<void *> sorted760[2];
 
     Name name790; /* +0x790 */
     int index794; /* +0x794: -1 for none */

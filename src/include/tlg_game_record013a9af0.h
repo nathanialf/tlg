@@ -5,6 +5,7 @@
 #define TLG_GAME_RECORD013A9AF0_H
 
 #include "tlg_game_name.h"
+#include "tlg_game_object00d25a10.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object016b9108.h"
 #include "tlg_simd.h"
@@ -25,9 +26,7 @@ struct Pair00d2fa60 { /* derived name */
     Vec4 second;
 };
 
-struct Owner00d2fa60; /* derived name: leaf_00d2fa60.cpp */
-
-void FUN_00d2fa60(Owner00d2fa60 *owner, const Name &name, int a, int b, void *pointer,
+void FUN_00d2fa60(Object00d25a10 *frame, const Name &name, int a, int b, void *pointer,
                   const Held00d2fa60 &held, const Pair00d2fa60 &vectors, int c); /* derived name */
 
 /* derived names: a record with no virtual function whose destructor is a

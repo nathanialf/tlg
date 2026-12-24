@@ -2,6 +2,7 @@
 #include "tlg_game_array.h"
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
+#include "tlg_game_object00d25a10.h"
 #include "tlg_game_object016b9108.h"
 #include "tlg_simd.h"
 #include "tlg_game_record013a9af0.h"
@@ -20,36 +21,15 @@ struct Record00d2fa60 { /* derived name */
     u8 unknown48[0x8];
 };
 
-/* derived names: the lists the owner's records go to, at +0x31e20 of the
- * owner; this record's at +0x688 (the arena records of the siblings
- * FUN_00d2f2f0 and on go to the arrays beside it) */
-struct Lists00d2fa60 { /* derived name */
-    u8 unknown0[0x688];
-    Array05943280<Record00d2fa60 *> records; /* +0x688 */
-};
-
-/* derived names: the owner: a bump arena at +0x5b8, whose blocks start on 16
- * bytes, a count of the records made at +0x29de0 and the lists at +0x31e20 */
-struct Owner00d2fa60 { /* derived name */
-    u8 unknown0[0x5b8];
-    u8 *arena; /* +0x5b8 */
-    u8 unknown5c0[0x29de0 - 0x5c0];
-    int records; /* +0x29de0 */
-    u8 unknown29de4[0x31e20 - 0x29de4];
-    Lists00d2fa60 *lists; /* +0x31e20 */
-};
-
-/* derived name: a record made in the owner's arena, counted and listed, then
+/* derived name: a record made in the frame's block, counted and listed, then
  * filled: its +0x44, the name, the two ints, the pointer, the two objects
  * (each given a reference) and the two vectors */
-void FUN_00d2fa60(Owner00d2fa60 *owner, const Name &name, int a, int b, void *pointer,
+void FUN_00d2fa60(Object00d25a10 *frame, const Name &name, int a, int b, void *pointer,
                   const Held00d2fa60 &held, const Pair00d2fa60 &vectors, int c) /* derived name */
 {
-    u8 *memory = reinterpret_cast<u8 *>((reinterpret_cast<u64>(owner->arena) + 15) & ~u64(15));
-    owner->arena = memory + sizeof(Record00d2fa60);
-    Record00d2fa60 *record = new (memory) Record00d2fa60;
-    ++owner->records;
-    owner->lists->records.push(record);
+    Record00d2fa60 *record = new (frame->allocate(sizeof(Record00d2fa60))) Record00d2fa60;
+    ++frame->count29de0;
+    frame->pointer31e20->items688.push(record);
     record->unknown44 = c;
     record->name = name;
     record->unknown3c = a;

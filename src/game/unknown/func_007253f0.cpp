@@ -7,6 +7,7 @@
 #include "tlg_game_namedobject00726360.h"
 #include "tlg_game_object0135e680.h"
 #include "tlg_game_object016ac7c8.h"
+#include "tlg_game_object016c7cb8.h"
 #include "tlg_game_scopedlock059458a4.h"
 #include "tlg_game_segment0135ead0.h"
 #include "tlg_game_step007755e0.h"
@@ -26,18 +27,47 @@ extern const char D_15cb5e6[13];
 Name D_5816dd0(D_15cb5dd, false);
 Name D_5816dd4(D_15cb5e6, false);
 
+extern Name D_5826494;                /* derived name: a message's kind (func_00a04340.cpp) */
+extern const Type00503fb0 *D_581cb60; /* derived name: Volume's type (regs) */
+
+/* derived names: the segment from `from` to `to` set with each end pulled in by the shape's radius
+ * along it. The step holds the body twice in line, for two drawers over the same ends (0x721c73 to
+ * 0x721e4a and 0x721e4f to 0x721fa8: the length's test is made again, 0x721cec and 0x721e76).
+ * FUN_00725f00 and FUN_01367e50 below hold the same body with their own owner and last int */
+static inline void setPulledSegment(Object016cb318 *drawer, const Float4 &from, const Float4 &to,
+                                    int kind, void *owner, int unknown2) /* derived name */
+{
+    const float dx = to.x - from.x;
+    const float dy = to.y - from.y;
+    const float dz = to.z - from.z;
+    const float lengthSquared = dx * dx + dy * dy + dz * dz;
+    const float scale =
+        lengthSquared - VECTOR_EPSILON_SQ_VALUE > 0.0f ? 1.0f / sqrtf(lengthSquared) : 0.0f;
+    const Float4 direction(scale * dx, scale * dy, scale * dz, to.w);
+    const float radius = drawer->radius();
+    const float ox = direction.x * radius;
+    const float oy = direction.y * radius;
+    const float oz = direction.z * radius;
+    setSegment(drawer, Float4A(from.x + ox, from.y + oy, from.z + oz, from.w),
+               Float4A(to.x - ox, to.y - oy, to.z - oz, to.w), kind, owner, unknown2);
+}
+
 /* derived name: the character's step, under the lock at +0xad0. Without a time or an active node
- * only the queue at +0xb40 is emptied (0x720610 to 0x720647). READ and written to 0x720954: the
+ * only the queue at +0xb40 is emptied (0x720610 to 0x720647). READ and written to 0x721fc2: the
  * three flag properties the step changes by name, listed with the object (0x720651 to 0x720710);
  * the node's model and the first association of the clip its CharacterAnimationExt plays, each
  * tested (0x720714 to 0x72084b); a node made inactive leaves here (0x720859); the object at
- * +0x14d0 put back, then stepped; the step's record. */
-// NONMATCHING: written to 0x720954 of 0x7204d0 to 0x724a85. Not written: what follows the record's
-// call, to 0x7249b1; the three members told at the end by the ints at +0x6334, +0x6338 and +0x633c
-// (0x7249b1 to 0x724a04, reached from the failed tests too); and the values read ahead of the
-// record's call for the later parts: the node's rotation and position (0x720863, 0x72089c to
-// 0x7208aa), VECTOR_W (0x72086b), the entry of +0x680 at the index +0x67c (0x7208e0), the point at
-// +0x1760 (0x720913 to 0x720945) and the int zeroed at 0x72066e.
+ * +0x14d0 put back, then stepped; the step's record (0x720954 to 0x720aa3); the messages of the
+ * queue at +0xb40, each listed, then sorted by whom its second name names: the rigid body, the
+ * object at +0xb38, or a component of the node (0x720ed0 to 0x721315); those of the queue at
+ * +0xb48, each listed too, which add a volume to the character's, take one off, or name an object
+ * of its table (0x72131b to 0x7219f1). */
+// NONMATCHING: written to 0x7219f7 of 0x7204d0 to 0x724a85. Not written: what follows the second
+// queue, to 0x7249b1; the three members told at the end by the ints at +0x6334, +0x6338 and
+// +0x633c (0x7249b1 to 0x724a04, reached from the failed tests too); and the values read ahead of
+// the record's call for the later parts: the node's rotation and position (0x720863, 0x72089c to
+// 0x7208aa), VECTOR_W (0x72086b), the entry of +0x680 at the index +0x67c (0x7208e0) and the point
+// at +0x1760 (0x720913 to 0x720945).
 void Object016ac7c8::FUN_007204d0(float elapsed)
 {
     ScopedLock059458a4 guard(lockad0);
@@ -53,7 +83,7 @@ void Object016ac7c8::FUN_007204d0(float elapsed)
     const NamedObject00726360 proxyFlags = {"CustomProxyFlags", this};
     const NamedObject00726360 deltaFlags = {"RotPosDeltaFlags", this};
     const NamedObject00726360 physicsFlags = {"PhysicsFlags", this};
-    Array05943280<NamedObject00726360> flagProperties;
+    Array01343a80<NamedObject00726360> flagProperties; /* its lock's zero at 0x72066e */
     flagProperties.push(proxyFlags);
     flagProperties.push(deltaFlags);
     flagProperties.push(physicsFlags);
@@ -91,9 +121,131 @@ void Object016ac7c8::FUN_007204d0(float elapsed)
             FUN_00214e10(&unknown14d0);
         if (unknown14d0.unknown8)
             unknown14d0.FUN_00216780();
+        /* read here, ahead of the record's making, and used behind both queues (0x720913 to
+         * 0x720945; 0x721b7f to 0x721b8b): the value of then, not of now */
+        const Float4A place = unknown14d0.unknown290;
         /* the association is read again by the part not written, at 0x722e0e: with that read the
-         * six tests above stand as the base's do (measured by a diagnostic, round 2494F) */
-        const Step007755e0 step(this, elapsed);
+         * first five tests above stand as the base's do (measured by a diagnostic, round 2494F) */
+        StepRecord007204d0 step(this, elapsed);
+        /* every message of the first queue, in its order (0x720ed0) */
+        Array01343a80<Ref00503fb0<Object016a7620>> messages;
+        /* one message for both queues: emptied at 0x720ad6, handed to the second at 0x721329,
+         * released with the locals (0x724647) */
+        Ref00503fb0<Object016a7620> message;
+        step.unknown158 = unknownb40->unknown44;
+        while (FUN_0134d990(unknownb40, &message)) {
+            messages.push(message);
+            if (message.get()->second() == bodye80.get()->name) {
+                if (message.get()->first() == D_5826494)
+                    step.messages140.push(message);
+            } else if (message.get()->second() == unknownb38->name) {
+                step.messages128.push(message);
+            } else if (message.get()->first() == flagKind) {
+                flagged = 1;
+            } else {
+                /* the node's component of the message's second name: the components are walked by
+                 * address, their number read once (0x721143 to 0x721185: eight on, eight less) */
+                holder->lockRead();
+                const Object016b9108 *component = 0;
+                for (const Ref00503fb0<Object016b9108> *i = holder->components.begin(),
+                                                       *end = i + holder->components.size();
+                     i != end; ++i) {
+                    if (i->get()->name == message.get()->second()) {
+                        component = i->get();
+                        break;
+                    }
+                }
+                holder->unlockRead();
+                if (component) {
+                    const Name &kind = message.get()->first();
+                    if (kind == addKind) {
+                        FUN_007261e0(&kept, Ref00503fb0<Counted007261e0>(
+                                                static_cast<Counted007261e0 *>(message.get())));
+                    } else if (kind == removeKind) {
+                        for (unsigned i = 0; i < kept.size();) {
+                            if (kept.at(i).get()->second() == message.get()->second())
+                                kept.removeAt(i);
+                            else
+                                ++i;
+                        }
+                    } else if (kind == setKind) {
+                        kept.clear();
+                        FUN_007261e0(&kept, Ref00503fb0<Counted007261e0>(
+                                                static_cast<Counted007261e0 *>(message.get())));
+                    }
+                }
+            }
+        }
+        /* every message of the second (0x7216f0): the volume its third name names is held while the
+         * character's arrays and its flags take it (0x7213b5) or let it go (0x721498); or its second
+         * name is kept, when an object of the character's table has it (0x721950 to 0x7219d2) */
+        while (FUN_0134d990(unknownb48, &message)) {
+            messages.push(message);
+            if (message.get()->second() == holder->name &&
+                message.get()->first() == General_EventIdVolumeEnter) {
+                Ref00503fb0<Counted007262a0> volume(
+                    findNamed<Counted007262a0>(message.get()->third(), D_581cb60));
+                if (volume.get()) {
+                    volumes.push(volume);
+                    volumeNames.add(volume.get()->slot16());
+                    FUN_00726360(flagProperties.begin(), flagProperties.size(),
+                                 volume.get()->slot16(), 1);
+                }
+            } else if (message.get()->second() == holder->name &&
+                       message.get()->first() == General_EventIdVolumeLeave) {
+                Ref00503fb0<Object016b9108> volume(
+                    findNamed<Counted007262a0>(message.get()->third(), D_581cb60));
+                if (volume.get()) {
+                    /* -1 and the count are both tested (0x7214e0, 0x7214ea) */
+                    const int index = volumes.indexOf(volume);
+                    if (index != -1 && index < volumes.size()) {
+                        volumes.removeAt(index);
+                        volumeNames.removeAt(index);
+                        FUN_00726360(flagProperties.begin(), flagProperties.size(),
+                                     static_cast<Counted007262a0 *>(volume.get())->slot16(), 0);
+                    }
+                }
+            } else if (message.get()->first() == namedObjectKind &&
+                       FUN_0072cf70(message.get()->second())) {
+                namedObject = message.get()->second();
+            }
+        }
+        /* what the step finds is emptied, what it starts from kept (0x7219f7 to 0x721b37) */
+        onLand = 0;
+        isPreventedPenetration = 0;
+        preventedPenetrationPhase = 0;
+        result1b20.reset();
+        previous1b90 = unknown1b90;
+        unknown1b90 = Float4(VECTOR_W);
+        kept13d0 = unknown13d0;
+        kept13a0 = unknown13a0;
+        kept13b0 = unknown13b0;
+        kept1330 = unknown1330;
+        unknown1bf0 = Float4(VECTOR_W);
+        unknown1c00 = Float4(VECTOR_W);
+        Float4 from(fallFrom);
+        Float4 to(fallTo);
+        if (!unknown1330) {
+            from.x += place.x;
+            from.y += place.y;
+            from.z += place.z;
+            to.x += place.x;
+            to.y += place.y;
+            to.z += place.z;
+        }
+        /* "FallDetectorAfterPhysics": without it the detectors pick from what they found already */
+        if (!(CustomProxyFlags & 0x20)) {
+            fallDetector.pick();
+            secondFallDetector.pick();
+        } else {
+            /* "DivideRayFilterTargetToGroundAndWall": asked again for the second (0x721e4f) */
+            setPulledSegment(&fallDetector, from, to,
+                             CustomProxyFlags & 0x200 ? groundRayFilterTarget : rayFilterTarget,
+                             held660.get(), 1);
+            setPulledSegment(&secondFallDetector, from, to,
+                             CustomProxyFlags & 0x200 ? groundRayFilterTarget : rayFilterTarget,
+                             held660.get(), 1);
+        }
     }
 }
 

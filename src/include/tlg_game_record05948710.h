@@ -8,14 +8,7 @@
 #include "tlg_game_array01343a80.h"
 #include "tlg_game_constantbuffer.h"
 #include "tlg_game_jsdesc.h"
-
-/* derived name: the renderer (the object at 0x5835fb0), its device at +0x2c8 */
-struct Object05835fb0 { /* derived name */
-    u8 unknown0[0x2c8];
-    JsDevice *device; /* +0x2c8 */
-};
-
-extern Object05835fb0 *D_5835fb0;
+#include "tlg_game_object05835fb0.h"
 
 /* derived names: 0x130 bytes of constants, cleared, and the device's buffer
  * made for them (its description's 16 bytes at 0x1543af0: 0x130, default
@@ -44,8 +37,9 @@ static_assert(sizeof(Record05948710) == 0x140, "Record05948710"); /* 0xc3606c */
  * before that many are made and appended: the block reallocated to the count
  * exactly when its capacity is smaller, through the owner its header names
  * (0xc35ff0: `cmp dword [r15+0xc], 0x2000; jae`, then `movzx eax, byte
- * [rsi-0x10]; mov edi, 0; cmp eax, 0xa`; the same before 0x100 more at
- * 0xd2e8c5 and 0xd2f487), as tlg_game_owner002d9ae0.h's array has it */
+ * [rsi-0x10]; mov edi, 0; cmp eax, 0xa`), as tlg_game_owner002d9ae0.h's
+ * array has it. Not so before 0x100 more in FUN_00d2d0e0: the array's own
+ * reserve() and push(), the tag not read (0xd2e8f2, 0xd2ea47) */
 class Records05948710 : public Array01343a80<Record05948710 *> /* derived name */
 {
   public:
@@ -68,7 +62,7 @@ class Records05948710 : public Array01343a80<Record05948710 *> /* derived name *
 extern Records05948710 D_5948710[3];
 
 /* which of the three the frame uses: raised by one modulo 3 once a frame
- * (0xc5167c) */
-extern int D_5948758;
+ * (0xc5167c); read as an unsigned index (0xd2e896) */
+extern unsigned D_5948758;
 
 #endif

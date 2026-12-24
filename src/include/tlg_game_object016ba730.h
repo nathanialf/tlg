@@ -6,39 +6,10 @@
 #include "tlg_game_array01343a80.h"
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
+#include "tlg_game_object05835fb0.h"
 #include "tlg_game_object016ba190.h"
 #include "tlg_libc.h"
 #include "tlg_math.h"
-
-/* derived names: a table of up to 0x400 objects, each with its count of
- * users, under a spin lock: FUN_00b88760 gives an object its place (the
- * index it already has, its count raised; else the first free entry, else
- * a new one at the end while there is room; -1 when full), FUN_00b88940
- * takes a user off an index. The renderer holds one at +0x45f0
- * (FUN_0095be70 at 0x95c2e2, FUN_00d501d0 at 0xd5162c) */
-struct Record00d4d6b0 { /* derived name */
-
-    struct Entry {          /* derived name */
-        int count;          /* +0x0: its users */
-        const void *object; /* +0x8: compared, never read through */
-    };
-
-    int FUN_00b88760(const void *object);
-
-    Entry entries[0x400]; /* +0x0 */
-    unsigned count;       /* +0x4000: the entries in use */
-    Lock059458a4 lock;    /* +0x4004 */
-};
-
-/* derived names: the object D_5835fb0 points to, as far as the destructor
- * reads it: the record at +0x45f0 it hands to FUN_00b88940 */
-
-struct Object05835fb0 {
-    u8 unknown0[0x45f0];
-    Record00d4d6b0 record45f0; /* +0x45f0 */
-};
-
-extern Object05835fb0 *D_5835fb0;
 
 void FUN_00b88940(Record00d4d6b0 *record, int index); /* derived name; not traced */
 
@@ -62,7 +33,6 @@ class Object016ba730 : public Object016ba190 /* derived name */
     Object016ba730(const Name &name); /* FUN_00d4d3b0 */
     virtual ~Object016ba730();
 
-  private:
     Ref00503fb0<Object016b9108> heldF8;  /* +0xf8 */
     Ref00503fb0<Object016b9108> held100; /* +0x100 */
     u8 unknown108[0x8];
@@ -81,7 +51,9 @@ class Object016ba730 : public Object016ba190 /* derived name */
     /* +0x1e0, +0x1e8: emptied by compare-and-swap in the constructor's body
      * (0xd4d570, 0xd4d600) */
     AtomicRef0045c470<Object016b9108> held1e0[2];
-    int unknown1f0; /* +0x1f0: zero */
+    /* +0x1f0: zero from the constructor; which of the two, the other one read
+     * by FUN_00d2d0e0 (0xd2ed4b: `mov eax, dword; xor rax, 1`) */
+    unsigned unknown1f0;
     u8 unknown1f4[0x4];
     Ref00503fb0<Object016b9108> held1f8;     /* +0x1f8 */
     Array01343a80<Element00d4d6b0> array200; /* +0x200 */

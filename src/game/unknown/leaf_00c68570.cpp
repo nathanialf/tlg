@@ -27,7 +27,7 @@ struct Owner00c68570 { /* derived name */
  * pair of pointers, the count read once), the records destroyed and their
  * count cleared, then the target's reference set to the object the game's
  * +0x38 holds */
-void FUN_00c68570(Owner00c68570 *self, Owner00d2fa60 *owner) /* derived name */
+void FUN_00c68570(Owner00c68570 *self, Object00d25a10 *owner) /* derived name */
 {
     const unsigned count = self->records.size();
     for (unsigned i = 0; i < count; ++i) {

@@ -20,6 +20,17 @@ class Item00d25a10d : public Object016b9108 /* derived name */
 {
 };
 
+struct Batch00d2d0e0; /* derived name (func_00d2d0e0.cpp) */
+
+/* derived names: the frame's list of the instance buffers it draws from, each
+ * with the last batch made over it: 0x18 bytes of the frame's block
+ * (0xd2f13e to 0xd2f189) */
+struct InstanceNode00d25a10 { /* derived name */
+    InstanceNode00d25a10 *next;
+    Object016b9108 *buffer; /* +0x8 */
+    Batch00d2d0e0 *batch;   /* +0x10 */
+};
+
 /* derived names: the object of 0x31f00 bytes Object016cb648 makes and holds
  * at +0x28, and each of the views the object at 0x5938c40 turns between
  * (FUN_013a68e0; made at 0xc35f8a): its constructor 0xd25a10 builds its members in place;
@@ -29,6 +40,16 @@ class Item00d25a10d : public Object016b9108 /* derived name */
 class Object00d25a10 /* derived name */
 {
   public:
+    /* derived name: `size` bytes of the frame's block, from the next multiple
+     * of 16: in line at every place that takes some (0xd2d5a9, 0xd2d7d4 and
+     * on, FUN_00d2fa60) */
+    u8 *allocate(unsigned size)
+    {
+        u8 *memory = reinterpret_cast<u8 *>((reinterpret_cast<u64>(cursor) + 15) & ~u64(15));
+        cursor = memory + size;
+        return memory;
+    }
+
     Object00d25a10(); /* 0xd25a10, its row named after it (D15) */
 
     /* 0xd25ed0: FUN_00d26810 first, then the block given back and the
@@ -66,17 +87,17 @@ class Object00d25a10 /* derived name */
     u32 count29dd4;
     u32 count29dd8;
     u32 count29ddc;
-    u32 count29de0;
-    u32 count29de4;
+    u32 count29de0; /* the records of FUN_00d2fa60 */
+    u32 count29de4; /* the draws of FUN_00d2d0e0 (0xd2d81c) */
     void *pointer29de8;
     void *pointer29df0;
     u32 count29df8;
     void *pointer29e00;
     void *pointer29e08;
-    void *pointer29e10;
-    void *pointer29e18;
+    InstanceNode00d25a10 *pointer29e10; /* the first */
+    InstanceNode00d25a10 *pointer29e18; /* the last */
     u8 unknown29e20[0x8000];
-    void *pointer31e20;
+    Object00d24b20 *pointer31e20; /* +0x31e20: the block being filled (0xd3bb16) */
     void *pointer31e28;
 
     Object00c20c00 holder31e30; /* +0x31e30: what the frame draws, appended by other threads */

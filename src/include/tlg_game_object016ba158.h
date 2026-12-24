@@ -45,7 +45,6 @@ class Object016ba158 : public Object016b9108 /* derived name */
 
     virtual ~Object016ba158();
 
-  private:
     u8 unknown24[0x4];
     Ref00503fb0<Object016b9108> held28; /* +0x28: registered "MaterialDefinition" */
     Ref00503fb0<Object016b9108> held30; /* +0x30: registered "MaterialDefinition" */
@@ -54,11 +53,11 @@ class Object016ba158 : public Object016b9108 /* derived name */
 
   public:
     Ref00503fb0<Object016b9108> held50; /* +0x50: registered "Material" */
+    int primType;                       /* +0x58: registered */
+    u32 start;                          /* +0x5c: registered */
+    u32 numTris;                        /* +0x60: registered */
 
   private:
-    int primType;                        /* +0x58: registered */
-    u32 start;                           /* +0x5c: registered */
-    u32 numTris;                         /* +0x60: registered */
     NameTable<Entry00d1f7d0, 8> table68; /* +0x68 */
     void *unknownc8[3];                  /* +0xc8: null from the constructor; not traced */
 };

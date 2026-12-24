@@ -4,6 +4,7 @@
 #ifndef TLG_GAME_OBJECT016B8DB8_H
 #define TLG_GAME_OBJECT016B8DB8_H
 
+#include "tlg_game_array01343a80.h"
 #include "tlg_game_base016cbbf8.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object016b9108.h"
@@ -31,8 +32,9 @@ class Target016b8db8 : public Object01343880 /* derived name */
     unsigned count58;
     u8 unknown5c[0x68 - 0x5c];
     /* +0x68: registered "RenderBatch"; its address returned by
-     * Object016b8db8's slot 8; type and size not traced */
-    u8 unknown68[0x80 - 0x68];
+     * Object016b8db8's slot 8: the array of references FUN_00d2d0e0 reads
+     * there (0xd2d16b), as tlg_game_object016ba190.h has it */
+    Array01343a80<AtomicRef0045c470<Object016b9108>> references68;
     void *unknown80; /* +0x80: registered "GeometryBuffer" */
     void *unknown88; /* +0x88: registered "GeometryBuffer" */
     u8 unknown90[0xc0 - 0x90];
@@ -83,11 +85,11 @@ class Object016b8db8 : public Object016b9108, public Base016d2068 /* derived nam
     virtual int slot7() const;                        /* derived name; FUN_008f08f0 */
     /* derived name; FUN_01373fc0 (leaf_01373fc0.cpp): the address of the
      * record's field at +0x68 */
-    virtual u8 *slot8() const; /* derived name */
-    virtual void slot9();      /* derived name; FUN_013abfd0, not traced */
-    virtual void slot10();     /* derived name; FUN_000042d0, not traced */
-    virtual void slot11();     /* derived name; FUN_000042d0, not traced */
-    virtual void slot12();     /* derived name; FUN_001af750, not traced */
+    virtual Array01343a80<AtomicRef0045c470<Object016b9108>> *slot8() const; /* derived name */
+    virtual void slot9();  /* derived name; FUN_013abfd0, not traced */
+    virtual void slot10(); /* derived name; FUN_000042d0, not traced */
+    virtual void slot11(); /* derived name; FUN_000042d0, not traced */
+    virtual void slot12(); /* derived name; FUN_001af750, not traced */
     /* derived name; FUN_00ca41b0 (leaf_00ca41b0.cpp): the record stored, 1 */
     virtual int slot13(Target016b8db8 *const *target); /* derived name */
     virtual void slot14();                             /* derived name; FUN_001af750, not traced */

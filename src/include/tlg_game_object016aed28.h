@@ -121,9 +121,9 @@ class Object016aed28 : public LinkEnds016aed28 /* derived name */
     virtual float slot43(const Float4A &point);         /* derived name; FUN_008400b0 */
     virtual int slot44(const Float4A &point, int clip); /* derived name; FUN_00840460 */
     virtual float slot45(const Float4A &point);         /* derived name; FUN_0083ff30 */
-    /* FUN_0083e370, not traced: an int (sign-extended, a table's index) and
-     * an object, null or of GameObjectExt's type (slot 47 hands it 1 and the
-     * object an entry's name names) */
+    /* slot 46, FUN_0083e370: an object, null or not, has entered (kind 0) or
+     * left (1) the volume: its events posted, then its script's function
+     * called (slot 47 hands it 1 and the object an entry's name names) */
     virtual void slot46(int kind, GameObjectExt *object); /* derived name */
     /* slot 47, FUN_0083ea20: with 0 and entries in the table, each entry
      * handled under the lock at +0x4f0 and the table emptied; then the

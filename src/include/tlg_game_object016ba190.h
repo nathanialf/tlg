@@ -33,6 +33,14 @@ class Object016ba190 : public Object01343880 /* derived name */
     Object016ba190(const Name &name); /* FUN_00d23490 */
     virtual ~Object016ba190();
 
+    /* derived name: the geometry at +0x88 when it is set, else the one at
+     * +0x80 (0xd2d47e; slot 6 of the class at 0x16b9048 and of
+     * Object016b8db8) */
+    const AtomicRef0045c470<Object016b9108> &geometry() const
+    {
+        return held88.get() ? held88 : held80;
+    }
+
     /* +0x34: zero from the constructor (one 16-byte store of 0, 0, -1, 0
      * over +0x34 to +0x40, 0xd2357a); made 1 by the constructor of the
      * class at 0x16ba730 (0xd4d4c6); not traced */
