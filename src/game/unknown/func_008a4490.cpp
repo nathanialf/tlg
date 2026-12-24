@@ -108,34 +108,25 @@ void FUN_008a4490(Owner008a4490 *self, int unknown) /* derived name */
     auto setText = [&menu](Name id, Name text) {
         ::setText(menu->entry(menu->indexOf(id.index)), text);
     };
-    // NONMATCHING: 0x8addb0 and 0x8ae210 (484 bytes each) are the two
-    // closures below, each called twice with the closure above (the
-    // reference they capture handed over itself: `lea rdi, [rbp-0x50]`,
-    // then two loads to the menu). The base inlines setText and the entry's
-    // setter into them and keeps the two out of line; this build keeps
-    // the entry's setText out of line at the unit stage (four callers,
-    // its cost over the threshold with ::isKindOf a call) and inlines the
-    // closures into this function, so neither has a symbol to compare. The
-    // same question is FUN_008ab9e0's in func_0088b4e0.cpp (the base's find
-    // loop there is component()'s: `movsxd` index, the found component read
-    // once), where component() in place of Panel008ab9e0::find stops the
-    // setter's inlining and costs FUN_008ac480 its match; not kept there.
+    // NONMATCHING: 0x8addb0 (clear) and 0x8ae210 (clear2), 484 bytes each, are
+    // the two closures below, each called twice with the closure above (the
+    // reference they capture handed over itself: `lea rdi, [rbp-0x50]`, then
+    // two loads to the menu). The base inlines setText and the entry's setter
+    // into them and keeps the two out of line. Here the setter goes into
+    // setText (cost 140), but the inliner puts setText off in each closure
+    // ("increases the cost of inlining in other contexts"), takes the
+    // closures into this function (205 of 325) and setText after them (300):
+    // neither has a symbol (round 2520C, the unit's inline remarks). The
+    // same question is FUN_008ab9e0's in func_0088b4e0.cpp.
     auto clear = [&setText](const Name &id) { setText(id, D_581e80c); };
     auto clear2 = [&setText](const Name &id) { setText(id, D_581e81c); };
     /* the closure at rbp-0x60 (FUN_008ae400, called at 0x8a59eb and
      * 0x8a5e30): each entry of a list cleared to D_581e81c */
-    // NONMATCHING: FUN_008ae400 (565 bytes) is this closure with setText,
-    // the entry's setter and its component search inlined, kept out of line
-    // (round 1564C, 3 unit compiles with -Rpass-analysis=inline): here the
-    // entry's setter stays out of line (cost 260 against 225, a linkonce
-    // function with ::isKindOf a call) and the closure goes into this
-    // function (a lambda's call operator carries the inline hint: threshold
-    // 325). With the entry and its item in an anonymous namespace the setter
-    // goes into setText (the last call to a local function) but setText then
-    // costs 420 and stays out of line, where the base has it in each of its
-    // five closures (0x8addb0, 0x8adfa0, 0x8ae210, 0x8ae400, 0x8ae640) and
-    // those out of line. Lead: the five closures' common shape (FUN_008ac480
-    // in func_0088b4e0.cpp is the same question).
+    // NONMATCHING: FUN_008ae400 (565 bytes) is this closure with setText in
+    // line, kept out of line: setText is put off here too, and this closure
+    // goes into this function (220 of 325). The base has setText in each of
+    // its five closures (0x8addb0, 0x8adfa0, 0x8ae210, 0x8ae400, 0x8ae640)
+    // and those out of line.
     auto clearList = [&setText](const Name *ids, unsigned count) {
         for (unsigned i = 0; i < count; i++)
             setText(ids[i], D_581e81c);

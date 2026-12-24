@@ -241,3 +241,29 @@ hkMemoryResourceContainer::FUN_001806b0(const char *childName, const hkResourceC
     }
     return 0;
 }
+
+/* The reference taken first (0x1807b0) keeps the container while neither
+ * array holds it. */
+hkResult hkMemoryResourceContainer::FUN_00180740(hkMemoryResourceContainer *newParent)
+{
+    for (hkResourceContainer *ancestor = newParent; ancestor; ancestor = ancestor->FUN_0000d2b0()) {
+        if (ancestor == this) {
+            char assertBuf[512];
+            BufferOstream ostr(assertBuf, sizeof(assertBuf));
+            ostr.FUN_00008440("Cannot parent '")
+                .FUN_00008940(name)
+                .FUN_00008440("' to '")
+                .FUN_00008940(newParent->name)
+                .FUN_00008440("' as this would create a circular dependency ");
+            hkError::FUN_00014c70(0xabba4554, assertBuf, HK_RESOURCE_HANDLE_CPP, 413);
+            return HK_FAILURE;
+        }
+    }
+    addReference();
+    const int index = parent->children.indexOf(this);
+    parent->children.removeAtAndCopy(index);
+    newParent->children.pushBack(this);
+    parent = newParent;
+    removeReference();
+    return HK_SUCCESS;
+}

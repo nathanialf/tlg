@@ -8,6 +8,7 @@
 #include "tlg_game_object0135e680.h"
 #include "tlg_game_object016ac7c8.h"
 #include "tlg_game_object016c7cb8.h"
+#include "tlg_game_query01345900.h"
 #include "tlg_game_scopedlock059458a4.h"
 #include "tlg_game_segment0135ead0.h"
 #include "tlg_game_step007755e0.h"
@@ -15,6 +16,29 @@
 #include "tlg_libc.h"
 #include "tlg_math.h"
 #include "tlg_types.h"
+
+/* derived names: a segment handed to the world's scene in a request of its own, under the scene's
+ * reader count, and what the scene leaves in the request copied back into it: what FUN_0136abc0
+ * does with each of its members (leaf_0136abc0.cpp), here with 1 as the request's second int. The
+ * detector is handed over whole: what it looks for is read behind the request's making (0x72213f). A
+ * body of its own: the request ends behind the copy (its reference is released at 0x7221b7, the
+ * segment's at 0x7227d3) and its slot serves again (0x7226d0) */
+static inline void queryScene(Member013455b0 *segment,
+                              const Object016cb318 &detector) /* derived name */
+{
+    Object01345900 request;
+    request.unknown4 = 1;
+    request.unknown0 = detector.filter();
+    request.member10.rotation0 = segment->rotation0;
+    request.member10.rotation10 = segment->rotation10;
+    request.member10.record20 = segment->record20;
+    request.member10.unknowna0 = segment->unknowna0;
+    CommandQueue05938c40 *scene = D_5938c40->queue;
+    scene->lockRead();
+    scene->query(&request);
+    scene->unlockRead();
+    segment->record20 = request.member10.record20;
+}
 
 /* derived names: FUN_007253f0 is this file's static initializer. It builds
  * the vector constants of tlg_game_vector.h into the file's own copies
@@ -61,13 +85,13 @@ static inline void setPulledSegment(Object016cb318 *drawer, const Float4 &from, 
  * queue at +0xb40, each listed, then sorted by whom its second name names: the rigid body, the
  * object at +0xb38, or a component of the node (0x720ed0 to 0x721315); those of the queue at
  * +0xb48, each listed too, which add a volume to the character's, take one off, or name an object
- * of its table (0x72131b to 0x7219f1). */
-// NONMATCHING: written to 0x7219f7 of 0x7204d0 to 0x724a85. Not written: what follows the second
-// queue, to 0x7249b1; the three members told at the end by the ints at +0x6334, +0x6338 and
-// +0x633c (0x7249b1 to 0x724a04, reached from the failed tests too); and the values read ahead of
-// the record's call for the later parts: the node's rotation and position (0x720863, 0x72089c to
-// 0x7208aa), VECTOR_W (0x72086b), the entry of +0x680 at the index +0x67c (0x7208e0) and the point
-// at +0x1760 (0x720913 to 0x720945).
+ * of its table (0x72131b to 0x7219f1); the place the fall detector has under the character looked
+ * at once more, from above it to below it (0x721fc2 to 0x722230). */
+// NONMATCHING: written to 0x722230 of 0x7204d0 to 0x724a85, but for the end of its last `if`, which
+// goes on to 0x72285f. Not written: that, and what follows to 0x7249b1; the three members told at
+// the end by the ints at +0x6334, +0x6338 and +0x633c (0x7249b1 to 0x724a04, reached from the
+// failed tests too); and the values read ahead of the record's call for the later parts: the node's
+// rotation and position (0x720863, 0x72089c to 0x7208aa) and VECTOR_W (0x72086b).
 void Object016ac7c8::FUN_007204d0(float elapsed)
 {
     ScopedLock059458a4 guard(lockad0);
@@ -117,6 +141,8 @@ void Object016ac7c8::FUN_007204d0(float elapsed)
     if (hasNode && hasModel && model && hasAnimation && association && animation->unknown98) {
         if (!(holder->unknown24 & 1))
             return;
+        /* the dynamics in force, read once and kept over the whole step (0x7208aa to 0x7208e0) */
+        const Object00774560 *current = dynamicsList.at(currentDynamics).get();
         if (unknownae0 & 4)
             FUN_00214e10(&unknown14d0);
         if (unknown14d0.unknown8)
@@ -245,6 +271,21 @@ void Object016ac7c8::FUN_007204d0(float elapsed)
             setPulledSegment(&secondFallDetector, from, to,
                              CustomProxyFlags & 0x200 ? groundRayFilterTarget : rayFilterTarget,
                              held660.get(), 1);
+        }
+        /* a dynamics that lands and a place found under the character: that place looked at once
+         * more, from 0.1 above it to 0.2 back along this file's VECTOR_Y; the far end is made from
+         * the near one's own row (its x and z are the integers just stored, 0x7220b1, 0x7220c0) */
+        if (current->unknown24.unknownc && fallDetector.hasPoint()) {
+            const Float4 landing = fallDetector.FUN_01368450();
+            Member013455b0 way;
+            Float4A start(landing.x, landing.y, landing.z, 1.0f);
+            start.y += 0.1f;
+            way.rotation0 = start;
+            const Vector4 &up = VECTOR_Y;
+            way.rotation10 = Float4A(way.rotation0.x - 0.2f * lane(up.v, 0),
+                                     way.rotation0.y - 0.2f * lane(up.v, 1),
+                                     way.rotation0.z - 0.2f * lane(up.v, 2), 1.0f);
+            queryScene(&way, fallDetector);
         }
     }
 }

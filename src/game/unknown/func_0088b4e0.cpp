@@ -215,18 +215,7 @@ struct SetText008ac030 { /* derived name */
 void FUN_0087acf0(Vec2 *position, const Object016cc378 *entry); /* derived name */
 void FUN_0087a660(Object016cc378 *entry, const Vec2 *position); /* derived name */
 
-/* the child FUN_00c57870 finds in the panel, as this unit reads it: its
- * bounds at +0x150 and +0x160 */
-struct Record008acb00 { /* derived name */
-    u8 unknown0[0x150];
-    float unknown150; /* +0x150 */
-    float unknown154; /* +0x154 */
-    u8 unknown158[0x8];
-    float unknown160; /* +0x160 */
-    float unknown164; /* +0x164 */
-};
-
-extern const Type00503fb0 *D_59453d0; /* derived name: the type looked up */
+extern const Type00503fb0 *D_59453d0; /* derived name: the type of Object016d16a0, "Mesh" */
 
 /* the creating function's closure FUN_008ac030 hands on to (0x8ac1a6): the
  * setText closure, the owner and a flag, each captured by reference */
@@ -257,11 +246,8 @@ void FUN_008acb00(Show008acb00 *closure, const Name *labels, Name a, Name b, /* 
     FUN_0087acf0(&position, selected);
     float gap = 12.0f;
     if (selected->panel.get()) {
-        /* the panel is a scene node (tlg_game_object016b85e0.h) and the record
-         * one of its children; this unit keeps its own view of both */
-        if (Record008acb00 *record = reinterpret_cast<Record008acb00 *>(
-                FUN_00c57870(selected->panel.get(), D_59453d0, 0)))
-            gap = (record->unknown160 - record->unknown150) * 500.0f + 12.0f;
+        if (const Object016b85e0 *mesh = FUN_00c57870(selected->panel.get(), D_59453d0, 0))
+            gap = (mesh->localMax.x - mesh->localMin.x) * 500.0f + 12.0f;
     }
     if (*closure->raised)
         position.y += 3.0f;
@@ -846,10 +832,9 @@ void FUN_008ac610(Value008ac610 *closure, Name label, Name help,
     float width = 0.0f;
     float height = 0.0f;
     if (first->panel.get()) {
-        if (Record008acb00 *record = reinterpret_cast<Record008acb00 *>(
-                FUN_00c57870(first->panel.get(), D_59453d0, 0))) {
-            width = (record->unknown160 - record->unknown150) * 1000.0f;
-            height = (record->unknown164 - record->unknown154) * 1000.0f;
+        if (const Object016b85e0 *mesh = FUN_00c57870(first->panel.get(), D_59453d0, 0)) {
+            width = (mesh->localMax.x - mesh->localMin.x) * 1000.0f;
+            height = (mesh->localMax.y - mesh->localMin.y) * 1000.0f;
         }
     }
     const float fill = scale * 0.01f * current * width;
@@ -889,10 +874,9 @@ void FUN_008ac880(Slider008ac880 *closure, Name label, Name help, /* derived nam
     float width = 0.0f;
     float height = 0.0f;
     if (first->panel.get()) {
-        if (Record008acb00 *record = reinterpret_cast<Record008acb00 *>(
-                FUN_00c57870(first->panel.get(), D_59453d0, 0))) {
-            width = (record->unknown160 - record->unknown150) * 1000.0f;
-            height = (record->unknown164 - record->unknown154) * 1000.0f;
+        if (const Object016b85e0 *mesh = FUN_00c57870(first->panel.get(), D_59453d0, 0)) {
+            width = (mesh->localMax.x - mesh->localMin.x) * 1000.0f;
+            height = (mesh->localMax.y - mesh->localMin.y) * 1000.0f;
         }
     }
     const float fill = scale * 0.01f * after * width;

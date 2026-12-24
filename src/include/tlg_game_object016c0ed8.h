@@ -10,10 +10,12 @@
 #include "tlg_game_collection012ec7e0.h"
 #include "tlg_game_frame.h"
 #include "tlg_game_frames013fb310.h"
+#include "tlg_game_joint_chain.h"
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object00c1b7f0.h"
 #include "tlg_game_object016d7a28.h"
+#include "tlg_game_vector00fdab40.h"
 
 class Base016b4560;     /* tlg_game_base016b4560.h */
 struct Context016b4560; /* tlg_game_base016b4560.h */
@@ -26,10 +28,67 @@ struct FrameRecord01046bb0 : FrameRecord013ef6b0 { /* derived name */
 };
 
 /* derived names: the 0x110-byte element of the array at +0xa90, its vtable at
- * 0x16c0f58 (two from FUN_01035ba0, 0x10363db); the rest is not traced here
- * (slot 0 is FUN_01045f00, leaf_01045f00.cpp) */
+ * 0x16c0f58: two made by FUN_01035ba0 (0x10363d0 to 0x10364e0), which clears
+ * every field from +0x8 on but the rotations (VECTOR_W) and the two directions
+ * at +0x70 and +0x90 (VECTOR_Y, copied lane by lane). */
 struct Foot016c0f58 { /* derived name */
-    u8 unknown0[0x110];
+
+    /* slot 0: FUN_01045f00 (leaf_01045f00.cpp), written there as a function */
+    virtual void FUN_01045f00(const JointFrame &source);
+
+    /* slot 1: one step of the foot (func_01046bb0.cpp), called by
+     * FUN_01039fe0 without an argument (0x1041188) */
+    virtual void FUN_01045f90();
+
+    /* derived names: the normal's angle from the axis and the axis that turns it back, in line in
+     * FUN_01045f90 (0x1046512 to 0x1046595, 0x10465ed to 0x104661e) and, the same six reads in the
+     * same order, in FUN_0128d040 (0x128d5fd to 0x128d61b). That they are bodies of the foot's own
+     * is INFERRED: both callers make the normal's address for the first time behind both, beside
+     * the call that needs it (0x10467d0; 0x128d8ee), and make it anew later (0x1046a1c; 0x128d9f6,
+     * 0x128da32) */
+    float degreesFromAxis() const;
+    Float4A axisOfReturn() const;
+
+    const Track016d54f8 *track; /* +0x8 */
+    Frame016c1128 frame;        /* +0x10 */
+    Vector4Loop axis;           /* +0x30: the rotation's y axis (FUN_01045f00) */
+    u8 unknown40[0x10];
+    float height;            /* +0x50: added to the plane's height (0x1045d4c) */
+    float upright;           /* +0x54: the share of the way back to the axis (0x10464fb) */
+    Vector4Loop place;       /* +0x60: its y the height walked to */
+    Vector4Loop normal;      /* +0x70 */
+    float walkedHeight;      /* +0x80: walked by FUN_01047160 (0x1046a0b) */
+    Vector4Loop walked;      /* +0x90: walked by FUN_01047230 (0x1046a46) */
+    int isLimited;           /* +0xa0: the normal held to the axis (0x104606d) */
+    Frame016c1128 frames[2]; /* +0xb0: not traced */
+    float lowest;            /* +0xf0: the place's least height (0x10468e9) */
+    float lowestShare;       /* +0xf4 */
+    Vector4Loop last;        /* +0x100: the place before the walk's height is taken (0x1046a20) */
+};
+
+static_assert(sizeof(Foot016c0f58) == 0x110, "Foot016c0f58: 0x110 bytes");
+
+/* derived names: where a foot is on its way to its plane, at +0x1120 one for
+ * each foot: the position the walk FUN_01047230 is called on in place
+ * (0x1045e7d), its own vector type; the rotation as Frame016c1128's */
+struct FootGoal01045bf0 { /* derived name */
+
+    /* the position set whole, an aligned store in FUN_01034670 */
+    FootGoal01045bf0()
+    {
+        position = Float4A(0.0f, 0.0f, 0.0f, 0.0f);
+        rotation.xyzw = VECTOR_W.floats();
+    }
+
+    FootGoal01045bf0 &operator=(const Frame016c1128 &o)
+    {
+        position = o.unknown0;
+        rotation = o.unknown10;
+        return *this;
+    }
+
+    Vector4Loop position; /* +0x0 */
+    Quaternion rotation;  /* +0x10 */
 };
 
 /* derived names: the plane a foot stands on, 0x30 bytes, one for each foot at
@@ -136,7 +195,8 @@ class Object016c0ed8 : public Object00c1b7f0, public Object013cd320 /* derived n
     u8 unknown1000[0x4];
     float unknown1004;
     int unknown1008[11]; /* +0x1008 to +0x1033: flags and counts, 0 or 1 */
-    u8 unknown1034[0xc];
+    float unknown1034;   /* +0x1034: compared with 0.00001 (0x10469cc) */
+    u8 unknown1038[0x8];
     Float4A unknown1040; /* +0x1040: zero from the constructor */
     Float4A unknown1050; /* +0x1050: zero from the constructor */
     void *unknown1060;
@@ -145,7 +205,7 @@ class Object016c0ed8 : public Object00c1b7f0, public Object013cd320 /* derived n
     int unknown10b0; /* +0x10b0: -1 where no foot holds the edge */
     u8 unknown10b4[0xc];
     FootPlane010391bd planes10c0[2]; /* +0x10c0: one for each foot */
-    Frame016c1128 frames1120[2];
+    FootGoal01045bf0 goals1120[2];   /* +0x1120: one for each foot */
     float unknown1160;
     float unknown1164;
     float unknown1168;
@@ -163,6 +223,23 @@ class Object016c0ed8 : public Object00c1b7f0, public Object013cd320 /* derived n
     u8 unknown1818[0x8];
 
   public:
+    /* one of the bits of DisableFlag, read by a foot's step (0x10468c6, 0x10469bb) */
+    bool isDisabled(u32 flag) const /* derived name */
+    {
+        return (DisableFlag & flag) != 0;
+    }
+
+    /* read by a foot's step (0x10469cc) */
+    float value1034() const /* derived name */
+    {
+        return unknown1034;
+    }
+
+    /* where a foot stands on its plane (func_01046bb0.cpp); called for each of the two by
+     * FUN_01035ba0 (0x10394cf, 0x1039512) */
+    Frame016c1128 FUN_01045bf0(const FootPlane010391bd &plane, int foot,
+                               float *drop); /* derived name */
+
     /* called by its maker's slot 5 with the context (FUN_01045500); not traced */
     void FUN_01035ba0(Context016b4560 *context); /* derived name */
 };

@@ -16209,3 +16209,7 @@ FUN_00c24ff0 src/game/unknown/leaf_00c24ff0.cpp _Z12FUN_00c24ff0P14Stream00c24ff
 FUN_00978050 src/game/unknown/leaf_00978050.cpp _Z12FUN_00978050P14Object00978050
 FUN_009781d0 src/game/unknown/leaf_00978050.cpp _Z12FUN_009781d0P14Object00978050RK6Float4S3_S3_S3_
 FUN_002e9a20 src/game/unknown/leaf_002e9a20.cpp _Z12FUN_002e9a20P9lua_State
+FUN_01045f90 src/game/unknown/func_01046bb0.cpp _ZN12Foot016c0f5812FUN_01045f90Ev
+FUN_008aa070 src/game/unknown/leaf_008aa070.cpp _Z12FUN_008aa070P13Place008aa070jjj
+FUN_0021e060 src/game/unknown/leaf_0021e060.cpp _Z12FUN_0021e060PK14Vector01063ac0S1_S1_S1_PK7Float4AS4_PS2_i
+FUN_00180740 src/libs/havok/Common/Serialize/ResourceDatabase/hkResourceHandle.cpp _ZN25hkMemoryResourceContainer12FUN_00180740EPS_

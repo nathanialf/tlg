@@ -1,75 +1,43 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_object0135e680.h"
 #include "tlg_game_vector.h"
 #include "tlg_libc.h"
 #include "tlg_math.h"
 
-/* derived names: a 0x40-byte entry of the table at +0xe0 of the object
- * below (`shl rax, 6` at 0x1368497), its fraction at +0x20 */
-struct Entry01368450 { /* derived name */
-    u8 unknown0[0x20];
-    float fraction; /* +0x20, derived name */
-    u8 unknown24[0x1c];
-};
-
-/* derived names: the object at +0x1e0 of the one below, its distance at
- * +0xc8 */
-struct Settings01368450 { /* derived name */
-    u8 unknown0[0xc8];
-    float distance; /* +0xc8, derived name */
-};
-
-/* derived names: FUN_01368450's object (FUN_007204d0 passes it four times):
- * two lines, each a start and an end point, the one at +0x20 taken at its
- * own fraction (+0x70), the one at +0xb0 at the fraction of the table's
- * entry at +0x1d8 while +0x1c4 is set */
-struct Object01368450 { /* derived name */
-    u8 unknown0[0x20];
-    Float4 start; /* +0x20, derived name */
-    Float4 end;   /* +0x30, derived name */
-    u8 unknown40[0x30];
-    float fraction; /* +0x70, derived name */
-    u8 unknown74[0x3c];
-    Float4 otherStart; /* +0xb0, derived name */
-    Float4 otherEnd;   /* +0xc0, derived name */
-    u8 unknownd0[0x10];
-    Entry01368450 *entries; /* +0xe0, derived name */
-    u8 unknowne8[0xdc];
-    int useOther; /* +0x1c4, derived name */
-    u8 unknown1c8[0x10];
-    int entry; /* +0x1d8, derived name */
-    u8 unknown1dc[0x4];
-    Settings01368450 *settings; /* +0x1e0, derived name */
-};
-
-/* derived names: the point at the line's fraction, moved on along the line
- * by the settings' distance (the line's direction normalised, 0 when it is
- * too short); w the start's. Written through `out` (no `mov rax, rdi`). */
-// NONMATCHING: 327 bytes against 333, 5/69 (round 2000S, 5 compiles): the loads and the
-// subtractions in each arm are the base's; left: the start's w. The base loads it in each arm
-// (`mov eax, [rsi+0xbc]` at 0x13684ae, `[rsi+0x2c]` at 0x13684e5) where InstCombine's
-// FoldPHIArgLoadIntoPHI here makes one load from a phi of the two addresses (`lea rax` in each
-// arm), after which BranchFolder merges the two arms' identical products (the base keeps the
-// three `vmulss` by the fraction in each arm, its tail merged from 0x1368501). The fold is
-// refused only when the load has a second use or a store follows it in its block
+/* derived name: the point the shape stands at where the segment was stopped: the segment's own at
+ * its result's fraction, or the path's at the picked entry's while the entries are in use
+ * (+0x1c4), moved on along the way by the sphere's radius (the direction normalised, 0 when the way
+ * is too short); w the start's. Handed back by value (FUN_007204d0 copies each of its four answers
+ * out of a slot of its own: 0x722067, 0x72237f, 0x7226ea); that no `mov rax, rdi` stands here is
+ * the link's doing (INFERRED), which drops it from a function local to the module. */
+// NONMATCHING: 327 bytes against 333, 5/69 (round 2000S, 5 compiles, as a function that writes
+// through a pointer): the loads and the subtractions in each arm are the base's; left: the start's
+// w. The base loads it in each arm (`mov eax, [rsi+0xbc]` at 0x13684ae, `[rsi+0x2c]` at 0x13684e5)
+// where InstCombine's FoldPHIArgLoadIntoPHI here makes one load from a phi of the two addresses
+// (`lea rax` in each arm), after which BranchFolder merges the two arms' identical products (the
+// base keeps the three `vmulss` by the fraction in each arm, its tail merged from 0x1368501). The
+// fold is refused only when the load has a second use or a store follows it in its block
 // (InstCombinePHI.cpp:247-282, 318-326): the lead is what else read or wrote there.
-void FUN_01368450(Float4 *out, const Object01368450 *object) /* derived name */
+Float4 Object016cb318::FUN_01368450() const
 {
     Float4 start;
     Float4 direction;
     Float4 along; /* derived name */
-    if (object->useOther) {
-        const float fraction = object->entries[object->entry].fraction;
-        direction = Float4(object->otherEnd.x - object->otherStart.x,
-                           object->otherEnd.y - object->otherStart.y,
-                           object->otherEnd.z - object->otherStart.z, 0.0f);
-        start = object->otherStart;
+    if (unknown1c4) {
+        const Object0135f390 &path = statea0.path10;
+        const float fraction = path.entries30.at(pick1d4.index).unknown20;
+        direction = Float4(path.unknown10.x - path.unknown0.x, path.unknown10.y - path.unknown0.y,
+                           path.unknown10.z - path.unknown0.z, 0.0f);
+        start = path.unknown0;
         along =
             Float4(direction.x * fraction, direction.y * fraction, direction.z * fraction, 0.0f);
     } else {
-        const float fraction = object->fraction;
-        direction = Float4(object->end.x - object->start.x, object->end.y - object->start.y,
-                           object->end.z - object->start.z, 0.0f);
-        start = object->start;
+        const Part0134af20 &part = state10.part();
+        const float fraction = part.result30.fraction;
+        direction =
+            Float4(part.rotation10.x - part.rotation0.x, part.rotation10.y - part.rotation0.y,
+                   part.rotation10.z - part.rotation0.z, 0.0f);
+        start = part.rotation0;
         along =
             Float4(direction.x * fraction, direction.y * fraction, direction.z * fraction, 0.0f);
     }
@@ -80,8 +48,8 @@ void FUN_01368450(Float4 *out, const Object01368450 *object) /* derived name */
     float scale = 0.0f;
     if (lengthSquared - VECTOR_EPSILON_SQ_VALUE > 0.0f)
         scale = 1.0f / sqrtf(lengthSquared);
-    const float distance = object->settings->distance;
-    *out = Float4(start.x + along.x + distance * (dx * scale),
+    const float distance = radius();
+    return Float4(start.x + along.x + distance * (dx * scale),
                   start.y + along.y + distance * (dy * scale),
                   start.z + along.z + distance * (dz * scale), start.w);
 }

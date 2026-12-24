@@ -101,6 +101,18 @@ class Object016cb318 /* derived name */
         return state10.part().point();
     }
 
+    /* that point moved on along the way by the sphere's radius: where the
+     * shape stands then (leaf_01368450.cpp; called four times by
+     * FUN_007204d0: 0x722055, 0x72237a, 0x7226e5, 0x72294a) */
+    Float4 FUN_01368450() const; /* derived name */
+
+    /* derived name: what the drawer looks for, handed on as the first int of
+     * a query of the world (0x72213f in FUN_007204d0) */
+    int filter() const /* derived name */
+    {
+        return unknown1c0;
+    }
+
     /* derived names: the entry picked, once, passing over the object it is
      * for and those of its mask (0x721c0f to 0x721c35 and 0x721c3f to
      * 0x721c69 in FUN_007204d0) */

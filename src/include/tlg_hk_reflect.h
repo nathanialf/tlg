@@ -19126,7 +19126,10 @@ class hkResourceContainer : public hkResourceBase
     virtual void unknownVirtual9();
     virtual hkResourceHandle *FUN_0017ff90(const char *name, const hkClass *klass,
                                            const hkResourceHandle *previous);
-    virtual void unknownVirtual11();
+    /* Slot 11: the container this one is a child of, null for none
+     * (hkMemoryResourceContainer's is the folded 0xd2b0, the pointer at
+     * +0x18; called at 0x18077f). derived name. */
+    virtual hkResourceContainer *FUN_0000d2b0();
     /* Slot 12: the child container of a name, made when there is none
      * (hkMemoryResourceContainer's 0x180360). derived name. */
     virtual hkResourceContainer *FUN_00180360(const char *name);
@@ -19214,6 +19217,11 @@ class hkMemoryResourceContainer : public hkResourceContainer
      * its place in the resources (those after it moved down). derived
      * name. */
     void FUN_001801f0(hkResourceHandle *handle);
+
+    /* Slot 16 (0x180740): moved from its parent's children to another
+     * container's; refused with a warning when the other is this container
+     * or stands below it. derived name. */
+    hkResult FUN_00180740(hkMemoryResourceContainer *newParent);
 
     hkStringPtr name;
     hkMemoryResourceContainer *parent;

@@ -75,6 +75,14 @@ struct alignas(16) Vector4Loop { /* derived name */
         return _mm_loadu_ps(v);
     }
 
+    /* the same four as the aligned floats FUN_0134b990 turns in place, as
+     * Vector4::floats() (tlg_game_vector.h): one object is handed to it
+     * (0x10467d0, 0x10467fb) and to the walk FUN_01047230 (0x1046a1c) */
+    Float4A &floats() /* derived name */
+    {
+        return *reinterpret_cast<Float4A *>(v);
+    }
+
     /* the four floats as plain data (tlg_math.h): the same lanes in order */
     operator const Float4Data &() const
     {

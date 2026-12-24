@@ -92,6 +92,16 @@ struct Batch00d2d0e0 { /* derived name */
 
 static_assert(sizeof(Batch00d2d0e0) == 0x80, "Batch00d2d0e0"); /* 0xd2e87f */
 
+/* an array made in the frame's block. All six byte counts of the draws are
+ * worked out in 64 bits and cut to 32 (`and rsi, 0xfffffff8` behind the
+ * product, 0xd2d7de, 0xd2d845, 0xd2d8a8, 0xd2d915, 0xd2d978 and 0xd2d9e5), where
+ * the sorted meshes' is a product of 32 bits (0xd2d58f); that the cut stands in
+ * an operator of the array new is inferred from it */
+inline void *operator new[](size_t size, Object00d25a10 *frame)
+{
+    return frame->allocate(unsigned(size));
+}
+
 /* derived name: called for every batch once it is in its list, `early` for a
  * pass below 13 (0xd2ed33); not written */
 void FUN_00d2be90(Object00d25a10 *frame, Object016ba190 *object, Object00d24b20 *view,
@@ -122,7 +132,7 @@ void FUN_00d2d0e0(Object00d25a10 *frame, int pass, Object016ba190 *object, u32 c
     const u32 cascades = object->cascadeFlagSunIndexMask;
     if ((cascades & cascade) >= 2 && object->referencese0.size()) {
         const unsigned index = _mm_popcnt_u32(cascades & (cascade - 1));
-        if (index < object->referencese0.size()) {
+        if (object->referencese0.size() > index) {
             const AtomicRef0045c470<Object016b9108> &set = object->referencese0[index];
             const unsigned size = static_cast<ObjectArray *>(set.get())->objects.size();
             if (!size)
@@ -164,14 +174,13 @@ void FUN_00d2d0e0(Object00d25a10 *frame, int pass, Object016ba190 *object, u32 c
     for (unsigned i = 0; i < count; ++i) {
         const Object016ba158 *mesh = static_cast<Object016ba158 *>(meshes->at(i).get());
         Object016b8a10 *material = static_cast<Object016b8a10 *>(mesh->held50.get());
-        Object016b8b70 *definition =
-            static_cast<Object016b8b70 *>((mesh->held38.get() ? mesh->held38 : mesh->held28).get());
-        /* the material's, or none: without a material the way goes to the
-         * default with no second test (0xd2d613) */
-        if (!definition)
-            definition = material ? static_cast<Object016b8b70 *>(
-                                        Ref00503fb0<Object016b9108>(material->definition).get())
-                                  : 0;
+        /* the mesh's own definition, which goes past the test of none
+         * (0xd2d60a), else the material's, or none: without a material the way
+         * goes to the default with no second test (0xd2d613) */
+        Object016b9108 *held = (mesh->held38.get() ? mesh->held38 : mesh->held28).get();
+        if (!held)
+            held = material ? Ref00503fb0<Object016b9108>(material->definition).get() : 0;
+        Object016b8b70 *definition = static_cast<Object016b8b70 *>(held);
         unsigned kind = KIND_DEFERRED;
         if (!definition) {
             definition = FUN_00c9aac0(0);
@@ -207,9 +216,7 @@ void FUN_00d2d0e0(Object00d25a10 *frame, int pass, Object016ba190 *object, u32 c
     for (int i = 0; i < KIND_COUNT; ++i) {
         const unsigned drawCount = counts[i];
         if (drawCount) {
-            Draw00d2d0e0 *kindDraws =
-                new (frame->allocate(drawCount * unsigned(sizeof(Draw00d2d0e0))))
-                    Draw00d2d0e0[drawCount];
+            Draw00d2d0e0 *kindDraws = new (frame) Draw00d2d0e0[drawCount];
             frame->count29de4 += drawCount;
             draws[i] = kindDraws;
         }
@@ -250,7 +257,7 @@ void FUN_00d2d0e0(Object00d25a10 *frame, int pass, Object016ba190 *object, u32 c
 
     /* the batches: one for each kind, but one for each draw of the two kinds
      * whose lists are kept in the order of their definitions' renderPriority */
-    const bool streamedFirst = pass == 0 && stream;
+    const bool streamedFirst = stream && pass == 0;
     for (unsigned kind = 0; kind < KIND_COUNT; ++kind) {
         unsigned drawCount = counts[kind];
         if (!drawCount)

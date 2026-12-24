@@ -14,6 +14,8 @@
 #include "tlg_game_frames013fb310.h"
 #include "tlg_game_object016d7eb0.h"
 
+class Object016c0ed8; /* tlg_game_object016c0ed8.h */
+
 /* derived names: the list of tlg_game_object013cf780.h with its own six
  * records at +0x30, as Object013e8670's four (tlg_game_object0140ccc0.h): its
  * constructor is in line in FUN_01280e30 (+0x330) and FUN_01034670 (+0x350).
@@ -245,6 +247,18 @@ class Object016d5498 /* derived name */
      * cleared (the file's own VECTOR_W) */
     explicit Object016d5498(unsigned count);
 
+    /* the bone a key stands for (0x1045c63, 0x1045c7e) */
+    int bone(int key) /* derived name */
+    {
+        return values10[key];
+    }
+
+    /* the frame of a key (0x1045def) */
+    const Frame016c1128 &frame(int key) /* derived name */
+    {
+        return frames40[key];
+    }
+
     /* slot 0 (FUN_013e7660's body, leaf_013e7660.cpp): the frame kept at +0x60 */
     virtual void FUN_013e7660(const Frame016c1128 &frame);
     /* slot 1, FUN_013f5820 (leaf_013f5820.cpp): Object016d4d28's toLocal, the
@@ -363,8 +377,26 @@ class Object016d54f8 : public FadeTrack013e8390 /* derived name */
     /* slot 3: one step of the sine fade (leaf_013f56a0.cpp) */
     virtual void FUN_013f56a0();
 
+    /* read by FUN_01045bf0 (0x1045ce4, 0x1045e31) and FUN_01045f90 (0x1046958, 0x10469fd) */
+    int isRestarted() const /* derived name */
+    {
+        return restarted;
+    }
+
+    float step() const /* derived name */
+    {
+        return control->step;
+    }
+
+    const Object016c0ed8 *instance() const /* derived name */
+    {
+        return owner;
+    }
+
   protected:
-    Owner013fca70 *owner;         /* +0x8: null from the constructor */
+    /* +0x8: null from the constructor; the object the track is a member of: FUN_01045f90 reads its
+     * DisableFlag (0x10468c2, 0x10469b7) and the float at +0x1034 (0x10469cc) */
+    Object016c0ed8 *owner;
     FadeControl013e7030 *control; /* +0x10: null from the constructor */
     int unknown18;                /* +0x18: zero from the constructor */
     Vec4 unknown20;               /* +0x20: zero from the constructor */
@@ -384,6 +416,45 @@ class Object016d54f8 : public FadeTrack013e8390 /* derived name */
 class Track016d54f8 : public Object016d54f8 /* derived name */
 {
   public:
+    /* the vector at +0xc0 by reference: FUN_01045f90 reads its y alone, a float in the sum's
+     * operand (0x10469ed); the copy whose y FUN_01045bf0 keeps as an integer (0x1045d1c) is that
+     * function's own */
+    const Float4A &offset() const /* derived name */
+    {
+        return unknownc0;
+    }
+
+    /* compared with 9 by FUN_01045f90 (0x104697c) */
+    int kind() const /* derived name */
+    {
+        return unknown74;
+    }
+
+    /* the share of the quicker of two speeds (0x1046986 to 0x10469a6) */
+    float share() const /* derived name */
+    {
+        return unknownd0;
+    }
+
+    /* derived names: how quickly a foot is walked to its place: 10 on a track of one kind, else
+     * between 8 and 10 by the share; and 10 whatever the track for a foot that is not limited. Two
+     * sites, the same reads in the same order, the kind alone another: FUN_01045f90 (0x1046974 to
+     * 0x10469b3, the kind 9) and FUN_0128d040 (0x128da3a to 0x128da79, the kind 4). That they are
+     * two bodies of the track's is INFERRED from the two sites */
+    float speed(int quickKind) const /* derived name */
+    {
+        const float mixed = (1.0f - share()) * 8.0f + share() * 10.0f;
+        return kind() == quickKind ? 10.0f : mixed;
+    }
+
+    float speedFor(int isLimited, int quickKind) const /* derived name */
+    {
+        const float own = speed(quickKind);
+        if (!isLimited)
+            return 10.0f;
+        return own;
+    }
+
     Track016d54f8()
         : unknown70(0), unknown74(-1), unknown78(-1), unknown7c(0), unknown80(0.0f),
           unknown8c(1.0f), unknowna0(0.0f, 0.0f, 0.0f, 0.0f), unknownb0(0.0f, 0.0f, 0.0f, 0.0f),

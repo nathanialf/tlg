@@ -3,24 +3,14 @@
 #include "tlg_game_object016b85e0.h"
 #include "tlg_game_object01372e50.h"
 
-/* the child FUN_00c57870 finds in the panel, as func_0088b4e0.cpp reads it:
- * its bounds at +0x150 and +0x160 */
-struct Record008acb00 { /* derived name */
-    u8 unknown0[0x150];
-    float unknown150; /* +0x150 */
-    u8 unknown154[0xc];
-    float unknown160; /* +0x160 */
-};
+extern const Type00503fb0 *D_59453d0; /* derived name: the type of Object016d16a0, "Mesh" */
 
-extern const Type00503fb0 *D_59453d0; /* derived name: the type looked up */
-
-/* derived names: half the width of the panel's label (the child of the
- * type D_59453d0 holds), on the screen's scale; zero without one */
+/* derived names: half the width of the panel's label (its child of the
+ * type "Mesh"), on the screen's scale; zero without one */
 static inline float labelHalfWidth(Object016b85e0 *panel) /* derived name */
 {
-    if (Record008acb00 *record =
-            reinterpret_cast<Record008acb00 *>(FUN_00c57870(panel, D_59453d0, 0)))
-        return (record->unknown160 - record->unknown150) * 500.0f;
+    if (const Object016b85e0 *mesh = FUN_00c57870(panel, D_59453d0, 0))
+        return (mesh->localMax.x - mesh->localMin.x) * 500.0f;
     return 0.0f;
 }
 

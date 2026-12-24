@@ -8,7 +8,12 @@
 #include "tlg_game_pose013e58c0.h"
 #include "tlg_game_object016c0ed8.h"
 #include "tlg_game_object016d7a28.h"
+#include "tlg_game_clamp.h"
+#include "tlg_game_debugcolor013e8e90.h"
+#include "tlg_game_direction.h"
+#include "tlg_game_ease01401530.h"
 #include "tlg_game_reachframe.h"
+#include "tlg_game_rotation.h"
 
 /* derived names: FUN_01046bb0 is this file's static initializer. It builds
  * the vector constants of tlg_game_vector.h into the file's own copies
@@ -114,6 +119,244 @@ void FUN_01047730(Vector4Loop *out, const Float4A *target, const Float4A *vector
         const Float4A w(VECTOR_W);
         out->set(w.x, w.y, w.z, w.w);
     }
+}
+
+/* derived name: a point walked toward a target at a speed (leaf_01047230.cpp) */
+void FUN_01047230(Vector4Loop *value, const Vector4Loop &target, float speed, float step);
+
+/* derived names: the frame of a foot over the plane it stands on: the third
+ * key's bone of the foot's leg, its position walked toward the plane's height
+ * (the more the plane leans from the body's y axis the higher, a little lower
+ * on some kinds of ground, held between 0.6 and 0.2 under the hip) or, with no
+ * plane, toward the bone's own; `drop` is how far it went down. Returned by
+ * value: the link makes the hidden pointer of a function local to its file an
+ * ordinary one (no rax at 0x1045edb). */
+// NONMATCHING: 767 bytes for 776, 114/174 aligned (round 2492B, two runs in a mini with a stand-in for the caller's two
+// calls). No object of its own until FUN_01035ba0 (17,471 bytes, not written) is in the module: the link then makes it
+// local. What is left, by address: `foot` is sign-extended once ahead of the first test (0x1045cef), here at each use;
+// the copy handed to the walk without a plane has a slot of its own (-0x50, 0x1045e24), here the axis's; the bone and
+// `plane` stand in registers over the calls (0x1045c0c, 0x1045c7e) for the same reason (inferred).
+inline Frame016c1128 Object016c0ed8::FUN_01045bf0(const FootPlane010391bd &plane, int foot,
+                                                  float *drop) /* derived name */
+{
+    Frame016c1128 frame(Float4Data(VECTOR_W.data()), Float4Data(VECTOR_W.data()));
+    if (foot) {
+        const int bone = tracke90.bone(2);
+        FUN_013ce2d0(&frame.unknown0, bone, poses);
+        FUN_013ce660(&frame.unknown10, bone, poses);
+    } else {
+        const int bone = trackd50.bone(2);
+        FUN_013ce2d0(&frame.unknown0, bone, poses);
+        FUN_013ce660(&frame.unknown10, bone, poses);
+    }
+    const float height = frame.unknown0.y;
+    if (track270.isRestarted())
+        goals1120[foot] = frame;
+    const Float4A offset = track270.offset();
+    if (plane.unknown24) {
+        Vector4Loop target;
+        target = frame.unknown0;
+        const float own = feeta90.at(foot).height;
+        const AxisValue01353470 up = axisY(frames1070[0].unknown10.xyzw);
+        const float lean =
+            1.0f - (up.x * plane.normal.x + up.y * plane.normal.y + up.z * plane.normal.z);
+        const float raise = fade013e7030::clamp(lean, 0.0f, 1.0f) * 0.05f;
+        float sink = 0.0f;
+        if (!plane.unknown28) {
+            switch (plane.unknown24) {
+            case 1:
+                sink = -0.03f;
+                break;
+            case 6:
+            case 7:
+            case 8:
+            case 11:
+            case 14:
+            case 15:
+            case 16:
+            case 31:
+                sink = -0.05f;
+                break;
+            }
+        }
+        target[1] = raise + own + sink + plane.point.y;
+        const float hip = trackc60.frame(0).unknown0.y;
+        if (target[1] > hip - 0.2f)
+            target[1] = hip - 0.2f;
+        else if (target[1] < hip - 0.6f)
+            target[1] = hip - 0.6f;
+        FUN_01047230(&goals1120[foot].position, target, 8.5f, track270.step());
+        _mm_store_ps(&frame.unknown0.x, _mm_load_ps(goals1120[foot].position.v));
+        frame.unknown0.y += offset.y;
+    } else {
+        Vector4Loop target;
+        target = frame.unknown0;
+        FUN_01047230(&goals1120[foot].position, target, 9.8f, track270.step());
+        frame.unknown0.y = goals1120[foot].position[1] + offset.y;
+    }
+    *drop = height - frame.unknown0.y;
+    return frame;
+}
+
+/* derived name: a value walked toward a target at a speed (leaf_01047160.cpp) */
+void FUN_01047160(float *value, float target, float speed, float step);
+
+/* derived name: a foot's normal drawn in a colour: nothing in this build, as drawAxis()
+ * (tlg_game_debugcolor013e8e90.h). Four sites here and four in FUN_0128d040: the palette is made
+ * at each (0x1045faf, 0x104643d, 0x1046800, 0x1046ac8). It takes the foot and not the foot's
+ * vectors: the base makes the address of `normal` anew at 0x10467d0 and at 0x1046a1c, so none of
+ * the three sites ahead of the second names it. That the normal is what is drawn (it alone changes
+ * between the sites) and the colours are INFERRED */
+static inline void drawNormal(const Foot016c0f58 &, const Float4A &) {}
+
+/* derived name: the angle between two directions of unit length, in degrees (two sites:
+ * 0x1046084 to 0x1046124, 0x1046512 to 0x104659d) */
+static inline float degreesBetween(const Float4Data &a, const Float4Data &b)
+{
+    const float cosine = a.x * b.x + a.y * b.y + a.z * b.z;
+    return acosf(cosine < -1.0f ? -1.0f : (cosine < 1.0f ? cosine : 1.0f)) * 57.295776f;
+}
+
+/* derived name: the axis that turns one direction to another (two sites: 0x104629e to 0x10462db,
+ * 0x10465ed to 0x104661e) */
+static inline Float4A axisBetween(const Float4Data &from, const Float4Data &to)
+{
+    return Float4A(from.y * to.z - from.z * to.y, from.z * to.x - from.x * to.z,
+                   from.x * to.y - from.y * to.x, 0.0f);
+}
+
+/* derived name: a turn of `degrees` about an axis over this file's VECTOR_HALF, the half angle's
+ * sine as the cosine a quarter turn back, its cosine in w (func_0113d440.cpp's; two sites:
+ * 0x10462cb to 0x104642a, 0x10466ce to 0x10467f6). That the three differences are made ahead of the
+ * products with the constant is INFERRED from the constant's load, which stands ahead of y's and x's
+ * parts at both sites and in FUN_0128d040 (0x10462d3, 0x10466d6; 0x128d3a0, 0x128d7d9) */
+static inline void setTurn(Float4A &turn, const Float4A &axis, float degrees)
+{
+    const Vector4 &half = VECTOR_HALF;
+    const float backX = degrees * lane(half.v, 0) - 90.0f;
+    const float backY = degrees * lane(half.v, 1) - 90.0f;
+    const float backZ = degrees * lane(half.v, 2) - 90.0f;
+    const float ax = backX * 0.017453292f;
+    const float ay = backY * 0.017453292f;
+    const float az = backZ * 0.017453292f;
+    const float aw = degrees * 0.017453292f * lane(half.v, 3);
+    const float cx = cosf(ax);
+    const float cy = cosf(ay);
+    const float cz = cosf(az);
+    const float cw = cosf(aw);
+    turn = Float4A(axis.x * cx, axis.y * cy, axis.z * cz, cw);
+}
+
+/* derived name: a vector turned, the vector itself kept: the point moved is this body's own. Two
+ * sites: its slot stands ahead of the turn's in both (0x10463df, 0x10463e3; in FUN_0128d040
+ * 0x128d4c7, 0x128d4cb), which is all this body rests on: it is INFERRED, and a point declared
+ * ahead of the turn in the body that holds both is not excluded. The four floats are read behind
+ * the call with a float's alignment (0x1046434, 0x128d51f) */
+static inline void turnedBy(Vector4Loop &result, const Float4A &turn, const Vector4Loop &vector)
+{
+    Vector4Loop point(vector);
+    const Float4Data &moved = *FUN_0134b990(&turn, &point.floats());
+    result.set(moved.x, moved.y, moved.z, moved.w);
+}
+
+/* derived name: how far a value is from low to high, 0 to 1 (leaf_011e4080.cpp's; two sites:
+ * 0x10468ef to 0x1046919, and in FUN_01039fe0 0x1041145 to 0x1041172): the value taken once, so
+ * that the choice is one of values */
+static inline float partBetween(float value, float low, float high)
+{
+    return (clampTo(value, low, high) - low) / (high - low);
+}
+
+/* derived names (tlg_game_object016c0ed8.h): both vectors are taken by value: their six lanes are
+ * read ahead of the first product, the normal's first (0x1046512 to 0x1046530; in FUN_0128d040
+ * 0x128d5fd to 0x128d61b) */
+inline float Foot016c0f58::degreesFromAxis() const
+{
+    const Float4A standing(normal);
+    const Float4A upward(axis);
+    return degreesBetween(upward, standing);
+}
+
+inline Float4A Foot016c0f58::axisOfReturn() const
+{
+    return axisBetween(normal, axis);
+}
+
+/* derived names: one step of a foot (slot 1): the normal it stands on held within 12.5 degrees of
+ * its own axis (eased to 22.5) and turned back to the axis by its share; the place raised to the
+ * least height; then the height and the normal walked toward them, quicker or slower by what the
+ * track does */
+void Foot016c0f58::FUN_01045f90()
+{
+    drawNormal(*this, debugColor(0));
+    if (isLimited) {
+        /* the normal held softly to 12.5 degrees of the axis: past them it is the axis turned toward
+         * it by the angle eased toward 22.5. Both are read whole ahead of the angle, the axis first
+         * (0x104607a, 0x104607f); the held one is a vector of its own (0x1046093, 0x104612c), its
+         * four lanes set at once behind the turn (0x1046434). It stands here and not in a helper:
+         * the curve's sum has the finish's slope first (0x1046240), as where the limit is called
+         * from the function itself (0x13ffc2d); one body more between the two turns it round */
+        const Vector4Loop from(axis);
+        const Vector4Loop direction(normal);
+        Vector4Loop within(direction);
+        const float degrees = degreesBetween(direction, from);
+        if (degrees > 12.5f) {
+            const float eased = softLimit01403bc0(degrees, 12.5f, 22.5f);
+            Float4A about = axisBetween(from, direction);
+            const float scale = 1.0f / sqrtf(lengthSquared(about.x, about.y, about.z));
+            about = Float4A(about.x * scale, about.y * scale, about.z * scale, 0.0f);
+            Float4A turn;
+            turn = VECTOR_W.floats();
+            setTurn(turn, about, eased);
+            turnedBy(within, turn, from);
+        }
+        normal = within;
+    }
+    drawNormal(*this, debugColor(1));
+    if (upright >= 1e-5f) {
+        const float degrees = degreesFromAxis() * upright;
+        if (degrees >= 0.02f) {
+            const Float4A about = normalizedOr(axisOfReturn(), Float4A(VECTOR_Y.floats()));
+            Float4A turn;
+            turn = VECTOR_W.floats();
+            setTurn(turn, about, degrees);
+            FUN_0134b990(&turn, &normal.floats());
+        }
+    }
+    drawNormal(*this, debugColor(2));
+    if (!track->instance()->isDisabled(0x20)) {
+        /* its four lanes by name: x, z and w are carried as they are, y is worked on (0x10468d3 to
+         * 0x10468e6), and all four are put back apart (0x104694a to 0x1046955) */
+        Vector4Loop raised(place[0], place[1], place[2], place[3]);
+        if (raised[1] < lowest) {
+            const float part = partBetween(height, 0.05f, 0.5f);
+            const float share = (part < 0.0f ? 0.0f : (part < 1.0f ? part : 1.0f)) * lowestShare;
+            raised[1] = (1.0f - share) * raised[1] + share * lowest;
+        }
+        place = raised;
+    }
+    if (track->isRestarted()) {
+        walkedHeight = place[1];
+        walked = normal;
+    }
+    float speed = track->speedFor(isLimited, 9);
+    if (!track->instance()->isDisabled(0x100) && track->instance()->value1034() > 1e-5f)
+        speed = 8.0f;
+    walkedHeight += track->offset().y;
+    FUN_01047160(&walkedHeight, place[1], speed, track->step());
+    last = place;
+    place[1] = walkedHeight;
+    FUN_01047230(&walked, normal, 9.0f, track->step());
+    /* the length written out, as in FUN_00f85580: z is read behind the first sum; handed to
+     * lengthSquared() the three are read ahead of it (0x1046a5b to 0x1046a73) */
+    const float scale =
+        1.0f / sqrtf(walked[0] * walked[0] + walked[1] * walked[1] + walked[2] * walked[2]);
+    const float x = scale * walked[0], y = scale * walked[1], z = scale * walked[2];
+    walked[0] = x;
+    walked[1] = y;
+    walked[2] = z;
+    normal = walked;
+    drawNormal(*this, debugColor(3));
 }
 
 /* derived names: the two bones' turns about an axis for their lengths (a,

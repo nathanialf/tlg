@@ -18,30 +18,15 @@ extern Record0087aab0 *D_57c9390;
 
 /* derived names: the type of the layout component, Object016af280 (its
  * creator leaves it for Object016b9108's constructor, leaf_00879700.cpp),
- * and the type of the panel's child that holds the text's bounds */
+ * and the type of the panel's child whose bounds are the text's ("Mesh") */
 extern const Type00503fb0 *D_581e430;
 extern const Type00503fb0 *D_59453d0;
-
-/* derived names: the panel's child as this unit reads it: the text's left
- * and right bounds at +0x150 and +0x160 (func_0088b4e0.cpp's Record008acb00) */
-struct Bounds0087a660 { /* derived name */
-    u8 unknown0[0x150];
-    float left; /* +0x150 */
-    u8 unknown154[0xc];
-    float right; /* +0x160 */
-};
-
-/* derived name: the bounds of the panel's text, null for none */
-static inline Bounds0087a660 *textBounds(Object016b85e0 *panel)
-{
-    return reinterpret_cast<Bounds0087a660 *>(FUN_00c57870(panel, D_59453d0, 0));
-}
 
 /* derived name: the width of the panel's text, 0 for none */
 static inline float textWidth(Object016b85e0 *panel)
 {
-    if (Bounds0087a660 *bounds = textBounds(panel))
-        return bounds->right - bounds->left;
+    if (const Object016b85e0 *mesh = FUN_00c57870(panel, D_59453d0, 0))
+        return mesh->localMax.x - mesh->localMin.x;
     return 0.0f;
 }
 

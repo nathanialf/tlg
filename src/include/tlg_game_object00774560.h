@@ -700,7 +700,12 @@ class Object00774560 : public Object016b9108 /* derived name */
         unknown68->rotation.xyzw = unknown68->unknown13e0;
     }
 
-    Block00774760 unknown24; /* +0x24 */
+  public:
+    /* +0x24: the character's step reads three of its ints from outside the class, of the dynamics in
+     * force (0x721fc4, 0x7222fc and 0x72251a in FUN_007204d0) */
+    Block00774760 unknown24;
+
+  protected:
     u8 unknown64[0x4];
     Body0077bac0 *unknown68;   /* +0x68 */
     Object0136b6f0 *unknown70; /* +0x70 */

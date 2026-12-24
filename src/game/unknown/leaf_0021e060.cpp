@@ -1,13 +1,6 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_triangle0021e060.h"
 
-/* derived name: a point's height over a plane. The points' lanes are loaded ahead of the plane's
- * (0x21e06e and 0x21e074 ahead of 0x21e07a, 0x21e07f and 0x21e085 ahead of 0x21e08b) */
-static inline float heightOver(const Float4A &point, const Vector01063ac0 &plane)
-{
-    return point.x * plane.x + point.y * plane.y + point.z * plane.z + plane.w;
-}
-
 /* derived name: on which side of the edge between two corners a point lies, from the ways to them:
  * their cross product against the plane's normal. In line three times (0x21e1dc to 0x21e23f,
  * 0x21e243 to 0x21e284 and 0x21e2c5 to 0x21e305). The product is a value of its own, all of it made
@@ -20,21 +13,28 @@ static inline float sideOf(const Vector01063ac0 &plane, const Float4A &a, const 
     return plane.x * cross.x + plane.y * cross.y + plane.z * cross.z;
 }
 
-// NONMATCHING: 783 bytes of 748, registers alone. The second corner's z puts the first corner's y out of xmm7 where the
-// base's puts the first side out of xmm1 (0x21e1ef, 0x21e23f): the two weigh 1.2228e-3 and 1.2255e-3 in the allocator.
-// That the rest follows from this one choice is derived from the allocator's rules, not measured.
+/* where the way between two points meets the plane of a triangle, and whether that place is inside the triangle.
+ * With frontOnly the way must go from the plane's front to its back */
 int FUN_0021e060(const Vector01063ac0 *a, const Vector01063ac0 *b, const Vector01063ac0 *c,
                  const Vector01063ac0 *plane, const Float4A *from, const Float4A *to, Float4A *met,
                  int frontOnly)
 {
-    /* taken ahead of the heights: inferred from the start's lane loaded before the end's (0x21e064,
-     * 0x21e06e), which every text with the way here has and none with the way in its arm */
-    const Float4A way(to->x - from->x, to->y - from->y, to->z - from->z, 0.0f);
+    /* the lanes of both ends, all taken ahead of the plane's w (0x21e064 to 0x21e090) */
+    const float fromX = from->x;
+    const float toX = to->x;
+    const float fromY = from->y;
+    const float toY = to->y;
+    const float fromZ = from->z;
+    const float toZ = to->z;
     /* the place in the plane: it begins as the end, whose last lane it keeps, copied as a whole
      * word (0x21e095, 0x21e347) */
     Float4A point = *to;
-    const float fromHeight = heightOver(*from, *plane);
-    const float toHeight = heightOver(*to, *plane);
+    const float fromHeight = fromX * plane->x + fromY * plane->y + fromZ * plane->z + plane->w;
+    const float toHeight = toX * plane->x + toY * plane->y + toZ * plane->z + plane->w;
+    /* taken behind the heights and ahead of the first test: INFERRED from the registers of the way
+     * and the range (0x21e139 to 0x21e146), which are the base's with it here, and neither with it
+     * ahead of the heights nor with it behind the range */
+    const Float4A way(toX - fromX, toY - fromY, toZ - fromZ, 0.0f);
     if (frontOnly) {
         if (fromHeight < 0.0f || toHeight > 0.0f)
             return 0;
@@ -43,24 +43,30 @@ int FUN_0021e060(const Vector01063ac0 *a, const Vector01063ac0 *b, const Vector0
     }
 
     /* the start itself, whose last lane is loaded only here (0x21e11b), or the start moved along the
-     * way. The three sums name the product first (0x21e18a to 0x21e192), so the start's lanes are
-     * taken once, ahead of the part, and not loaded again behind it */
+     * way. How far it moves is a value of its own, its three lanes made ahead of the three sums
+     * (0x21e17d to 0x21e186, 0x21e18b to 0x21e193): INFERRED from the way's registers, which are the
+     * base's (0x21e139, 0x21e142, 0x21e146) with it and not without. The sums name the product first */
     if (fromHeight == 0.0f) {
         point = *from;
     } else {
-        const Float4A start = *from;
         const float range = toHeight - fromHeight;
-        float part = 0.0f;
-        if (range != 0.0f) {
+        /* the test is for a way that lies along the plane: INFERRED from the registers behind it. Which
+         * of the first corner and the first side gives its register up (0x21e1ef, 0x21e23f) follows
+         * from how often the compiler takes each part to run, and an equality is taken as likely */
+        float part;
+        if (range == 0.0f) {
+            part = 0.0f;
+        } else {
             if (fromHeight >= 0.0f)
                 part = 1.0f / (fromHeight - toHeight);
             else
                 part = -1.0f / range;
             part *= fromHeight;
         }
-        point.x = way.x * part + start.x;
-        point.y = way.y * part + start.y;
-        point.z = way.z * part + start.z;
+        const Float4A step(way.x * part, way.y * part, way.z * part, 0.0f);
+        point.x = step.x + fromX;
+        point.y = step.y + fromY;
+        point.z = step.z + fromZ;
     }
 
     /* a bit for each edge the place is not inside of: it is in the triangle when all are alike. An

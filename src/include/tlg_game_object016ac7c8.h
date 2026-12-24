@@ -93,7 +93,12 @@ class Object016ac7c8 : public CharacterProxyExt /* derived name */
     /* to 0x6b0: two arrays last, the one at +0x680 of the character's 26
      * dynamics ("DynamicsCharacter" and the classes registered under it),
      * made by the constructor (0x710561 on) */
-    u8 unknown668[0x48];
+    u8 unknown668[0x14];
+    /* +0x67c: the one of them in force: the step reads it once, ahead of all it does (0x7208aa to
+     * 0x7208e0) */
+    int currentDynamics;                                           /* derived name */
+    Array01343a80<AtomicRef0045c470<Object00774560>> dynamicsList; /* +0x680 (derived name) */
+    u8 unknown698[0x18];
     /* +0x6b0: the same dynamics by the names of their types: filled in line
      * by the constructor (0x711c04 to 0x712410) */
     Table00205f60<AtomicRef0045c470<Object00774560>, 128> dynamics;
