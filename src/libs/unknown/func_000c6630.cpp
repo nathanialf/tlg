@@ -5,23 +5,19 @@
 /* The gathered constraints from first to last cut into groups, a new one
  * where the cell pair changes, each weighed by its constraints' solver
  * work; then the groups sorted. */
-// NONMATCHING: 112 of 121, same size (round 820D): every instruction the base's but one
-// register pair, the start of the open group in r13 and the gather in r12 where the base has
-// them the other way. Their two live ranges tie in Greedy's queue; llc (the 3.3 debug build)
-// on this unit's own -O2 .ll, and the live clang on the same .ll with the pipeline off
-// (`-Xclang -disable-llvm-optzns`), both give the base's r12/r13: the text round trip's
-// use-list order decides it. Lead: a source order of the loop's uses of the gather and the
-// start that gives that use-list order in the one-step compile (D58's note: LSR and the queue
-// follow use lists). Tried: start as its own local or as the parameter reused.
 void ConstraintGroups000c6630::FUN_000c6630(hknpWorld *world,
                                             const ConstraintGather000c5e30 *gather, int first,
                                             int last, hknpConstraint *constraints)
 {
     groups.clear();
     groups.reserve(world->spaceSplitter->numCellPairs);
-    int start = first;
+    // The order of the three locals is the base's: the cost is set up ahead of the cell pair
+    // (0xc669a, 0xc669c), the reverse of their order here, and the start of the open group is in
+    // r12, the gather in r13 (0xc668a, 0xc6693): 3.3 gives the start the first of the two only
+    // where it is declared behind the cost.
     int cellPair = -1;
     int cost = 0;
+    int start = first;
     for (int i = first; i <= last; i++) {
         if (gather->entries[i].cellPair != cellPair && cellPair != -1) {
             Group *group = groups.expandByUnchecked(1);

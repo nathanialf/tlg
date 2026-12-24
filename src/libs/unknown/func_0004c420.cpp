@@ -1,17 +1,6 @@
 /* src/libs/unknown/: library-region functions (below 0x1a3e00; docs/TARGETS.md) matched before their library is known. */
 #include "tlg_hk_reflect.h"
 
-// NONMATCHING: equal but for the registers of the attached bodies' walk
-// (the bodies' storage in rsi and the next id in edx in the base, the other
-// way round here). The motion read through the world's getMotion, inlined
-// after its own InstCombine merged its GEP chain, leaves the motion
-// manager's address to each arm as the base computes it (`add r15, 0x110`;
-// round 75A's EarlyCSE residual, NOTES "Round 76A").
-// Measured (round 830B, debug llc -debug-only=regalloc): the bodies' storage
-// (%vreg4, live 46 + 256 + 18) and the walk's id copy (%vreg17, 238 + 82)
-// tie at 320 in RAGreedy::enqueue, and the lower vreg (the storage) is
-// taken first and gets RDX; the base's allocation follows from the id copy
-// first. The arms swapped (the walk first) moved the whole function.
 void hknpWorld::FUN_0004c420(hknpBody *body)
 {
     hknpMotion &motion = getMotion(body->motionId);
@@ -23,7 +12,10 @@ void hknpWorld::FUN_0004c420(hknpBody *body)
         motionManager.FUN_000476a0(motionId);
     } else {
         int prevId = body->nextAttachedBodyId;
-        hkArray<hknpBody> &bodies = bodyManager.bodies;
+        /* The storage is read once ahead of the walk (0x4c485) and again for the
+         * second one (0x4c502). That the first read is a statement of its own is
+         * inferred from the registers of the walk (rsi, edx, ebx). */
+        hknpBody *bodies = bodyManager.bodies.data;
         while (bodies[prevId].nextAttachedBodyId != u32(bodyId)) {
             prevId = bodies[prevId].nextAttachedBodyId;
         }
@@ -41,16 +33,19 @@ void hknpWorld::FUN_0004c420(hknpBody *body)
             if (oldMotion.solverId != 0x7fffffff) {
                 const int firstId = oldMotion.firstAttachedBodyId;
                 int id = firstId;
-                do {
-                    if (bodies[id].broadPhaseId != 0xffffffff) {
-                        goto done;
+                for (;;) {
+                    if (bodyManager.bodies[id].broadPhaseId != 0xffffffff) {
+                        break;
                     }
-                    id = bodies[id].nextAttachedBodyId;
-                } while (id != firstId);
-                motionManager.FUN_00047790(oldMotion, body->motionId);
+                    id = bodyManager.bodies[id].nextAttachedBodyId;
+                    if (id == firstId) {
+                        /* Back at the first: no body of the motion is in the broad phase. */
+                        motionManager.FUN_00047790(oldMotion, body->motionId);
+                        break;
+                    }
+                }
             }
         }
     }
-done:
     body->motionId = 0x7fffffff;
 }

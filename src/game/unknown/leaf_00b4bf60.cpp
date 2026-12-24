@@ -32,11 +32,13 @@ void FUN_00c57220(Object016b85e0 *node); /* derived name */
  * +0xa0 of the object at +0x78 of the one 0x57c9390 points to is taken and
  * given back (when that object is there) and the pointer at +0x48
  * cleared. */
-// NONMATCHING: 324 bytes against 346, every instruction in the base's order but the registers: the
-// base computes the name's address once (`lea r12, [r14+0x78]` at entry) and reads the name through it
-// in each block, with a fifth callee-saved register; the build folds the offset into each access.
-// Model (not compiled): CodeGenPrepare sinks the field's address into each block when every use is an
-// address, so in the base's IR the address had another use.
+// NONMATCHING: 341 bytes against 346: the base makes the name's address once (`lea r12, [r14+0x78]`
+// at 0xb4c768) and reads, drops and clears the name through it, with a fifth callee-saved register.
+// Cause, measured (round 2392S): the unit's GVN leaves a phi of that address at the release, one made
+// where the type is null and one where the name is read. Here SimplifyCFG hoists both above the type's
+// test, each side beginning with it, and InstCombine folds the phi. In the base something stood ahead
+// of the name's read that left no byte. With a stand-in there the function is equal; what the
+// developers wrote there is not known.
 void Object016b6590::slot8()
 {
     Node00b4c750 *node = findNamed<Node00b4c750>(name78, D_5833e58);

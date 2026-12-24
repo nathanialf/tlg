@@ -344,6 +344,31 @@ static inline Float4A alignedLanes(const Vector4 &src)
     return Float4A(reinterpret_cast<const Float4Data &>(src));
 }
 
+/* derived names: the turn that brings the x axis to a direction, handed back by value: the last axis' stands in a
+ * local's slot, shared with the getter's (-0x250: 0x11329a9), and the offsets' is handed on as it comes back, in a slot
+ * of its own (-0x490: 0x1132a51, read at 0x1132a84 to 0x1132aa4) */
+static inline Float4A turnTo(const Float4 &direction)
+{
+    Float4A turn;
+    FUN_0140b340(&turn, direction);
+    return turn;
+}
+
+/* derived name: a rotation undone: its four lanes read, then x, y and z negated (0x1132a84 to 0x1132adb) */
+static inline Float4A conjugate(const Float4A &q)
+{
+    return Float4A(-q.x, -q.y, -q.z, q.w);
+}
+
+/* derived name: two vectors' four lanes added by their shares. INFERRED as a function: the turned offset is made
+ * (0x11322a3) ahead of the offset's read (0x11322e4) and of what is left of the share (0x11322cc), as an argument is, and
+ * its slot (-0x460) is no other object's. The base holds no second site of it. */
+static inline Float4A weighted(const Float4A &from, const Float4A &to, float share)
+{
+    return Float4A(from.x * (1.0f - share) + to.x * share, from.y * (1.0f - share) + to.y * share,
+                   from.z * (1.0f - share) + to.z * share, from.w * (1.0f - share) + to.w * share);
+}
+
 /* derived names: a rotation's x and y axis as three floats: each of the four calls hands the same slot anew and x, y and
  * z alone are read from it, as floats (0x112e0cf to 0x112e202), where axisX() and axisY() copy the four in two words
  * (0x112e2c8 to 0x112e348) */
@@ -591,12 +616,7 @@ inline void Command016c1640::followTarget()
             Float4A &offset = offsets[i].unknown0;
             if (sqrtf(offset.x * offset.x + offset.y * offset.y + offset.z * offset.z) > 1e-10f) {
                 const float share = i / 6.0f;
-                Float4A bent;
-                FUN_01343bb0(&bent, offset, bend);
-                offset = Float4A(offset.x * (1.0f - share) + bent.x * share,
-                                 offset.y * (1.0f - share) + bent.y * share,
-                                 offset.z * (1.0f - share) + bent.z * share,
-                                 offset.w * (1.0f - share) + bent.w * share);
+                offset = weighted(offset, FUN_01343bb0(offset, bend), share);
             }
         }
 
@@ -617,29 +637,29 @@ inline void Command016c1640::followTarget()
         for (int i = 0; i < 6; ++i) {
             const Float4A &here = followed[i].unknown0;
             const Float4A &next = followed[i + 1].unknown0;
-            const AxisValue01353470 axis = axisX(followed[i].unknown10.xyzw);
+            /* a copy of the axis handed back, as the two below: both its words are read ahead of the first store
+             * (0x11327d3 to 0x11327f0; 0x113299b, 0x11329a2; 0x1132a43, 0x1132a4a), where the two ends' axes above are
+             * the objects handed back, a word read and stored after the other (0x11320f2 to 0x1132125) */
+            const Float4A axis = axisX(followed[i].unknown10.xyzw);
             const Float4A way = normalizedOr(
                 Float4A(next.x - here.x, next.y - here.y, next.z - here.z, next.w), axis);
             Float4A turn;
             FUN_01401f60(&turn, &axis, way.unaligned());
             followed[i].unknown10.xyzw = product(turn, followed[i].unknown10.xyzw);
         }
-        const AxisValue01353470 lastAxis = axisX(followed[6].unknown10.xyzw);
-        Float4A lastTurn;
-        FUN_0140b340(&lastTurn, lastAxis.unaligned());
+        const Float4A lastAxis = axisX(followed[6].unknown10.xyzw);
+        const Float4A lastTurn = turnTo(lastAxis.unaligned());
         followed[6].unknown10.xyzw = product(followed[6].unknown10.xyzw, lastTurn);
         FUN_0113d0f0(followed);
 
         /* what an offset's rotation turns beyond its x axis goes into each frame (0x1132a30 to 0x1132b15) */
         for (int i = 0; i < 7; ++i) {
-            const AxisValue01353470 axis = axisX(offsets[i].unknown10.xyzw);
-            Float4A swing;
-            FUN_0140b340(&swing, axis.unaligned());
-            /* the turn undone and the product stored back are values of their calls, not locals: each has a slot of its
-             * own (-0x4a0 at 0x1132aad, -0x4b0 at 0x1132a1c; so have the two products above, -0x470 at 0x11325a2 and
-             * -0x480 at 0x11329e3), where the twist's is shared (-0x240) */
+            const Float4A axis = axisX(offsets[i].unknown10.xyzw);
+            /* the turn, the turn undone and the product stored back are values of their calls, not locals: each has a
+             * slot of its own (-0x490 at 0x1132a51, -0x4a0 at 0x1132aad, -0x4b0 at 0x1132a1c; so have the two products
+             * above, -0x470 at 0x11325a2 and -0x480 at 0x11329e3), where the twist's is shared (-0x240) */
             const Float4A twist =
-                product(Float4A(-swing.x, -swing.y, -swing.z, swing.w), offsets[i].unknown10.xyzw);
+                product(conjugate(turnTo(axis.unaligned())), offsets[i].unknown10.xyzw);
             followed[i].unknown10.xyzw = product(followed[i].unknown10.xyzw, twist);
         }
 
@@ -1210,12 +1230,16 @@ inline void Command016c1640::placeHead()
  * anew; the pivot set asked for is taken (the one at +0x2e8 once, else the one at +0x2e0, else the first), and the set
  * at +0x2d8, a copy of it when there is none, moves towards it by pivotSetInterp. */
 // In this file for the vector constants it reads (0x5ad3520 to 0x5ad3580: 0x112c6ed, 0x112c754, 0x112c7ab, 0x112c830).
-// NONMATCHING: written whole (0x112bcd0 to 0x11331b2) and not equal: round 2424F. Open in
-// them: the order of the interpolation's loads (0x112bfed); the way of a released object, which joins the flag's
-// one test in the base (0x112cc2b to 0x112ccb3) and has a test of its own here; ctrlFlags 0x20 and 0x100, two tests
-// about `forced` in the base (0x112d9b4 to 0x112d9c8) and one here; the head's ratio, loaded on the way out for no time
-// in the base (0x112dc74) and behind the next test here; the products of the two y axes, ahead of the first compare in
-// the base (0x112e1ca to 0x112e202) and behind it here.
+// NONMATCHING: written whole (0x112bcd0 to 0x11331b2) and not equal: round 2442F, 29,859 bytes of 29,922. Open in
+// it: `this`, spilled at once in the base (0x112bceb) and held in a register here; the order of the interpolation's
+// loads (0x112bfed); the settings' four vectors, the end's z read ahead of the first difference in the base (0x112c245)
+// and behind it here; the way of a released object, which joins the flag's one test in the base (0x112cc2b to
+// 0x112ccb3) and has a test of its own here; ctrlFlags 0x20 and 0x100, two tests about `forced` in the base (0x112d9b4
+// to 0x112d9c8) and one here; the products of the two y axes, ahead of the first compare in the base (0x112e1ca to
+// 0x112e202) and behind it here; the releases of the chain's lists, two sets in the base (0x1131726 to 0x1132479,
+// 0x11330a7 to 0x1133167) and one here; the address of the root's rotation, kept over the chain's loop in the base
+// (0x1131804, 0x1132b51); the swing's lanes, all read ahead of their negation in the base (0x1132a84 to 0x1132abf);
+// 0x50 bytes of the frame.
 void Command016c1640::FUN_0112bcd0(float step)
 {
     Object016c1640 *const gaze = owner;

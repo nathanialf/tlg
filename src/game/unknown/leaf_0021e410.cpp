@@ -3,6 +3,7 @@
 #include "tlg_game_fieldtable.h"
 #include "tlg_game_object016b85e0.h"
 #include "tlg_game_object016b9108.h"
+#include "tlg_game_trianglenormal.h"
 #include "tlg_libc.h"
 
 /* derived names: what the object below keeps of each node it was made from
@@ -33,11 +34,9 @@ class Object0021e410 : public Counted00c14bc0 /* derived name */
 };
 
 /* a result for each triangle of the object that has an area: its corners and plane, its element, its
- * word's index and the mask the records make. The records are only read through (0x21e64c, 0x21e679) */
-// NONMATCHING: 265 of 298 instructions aligned, 1,260 bytes for 1,281 (round 2414D). In order: (1) the base
-// holds the corners' lanes as floats, the first eight from one 32-byte move, the third's x, y and z single
-// and its w an int (0x21e521 to 0x21e53c); here all twelve are ints, moved to the float registers one by
-// one, the third corner one 16-byte move. The view of the component is a cast still, and so is the object's
+ * word's index and the mask the records make. The records are only read through (0x21e64c, 0x21e679).
+ * The object is handed over as its base (seven callers, 0x20c8cd to 0x133a7d9); that it is of the class
+ * above is inferred from what is read of it */
 void Object0021e350::FUN_0021e410(const Counted00c14bc0 *object,
                                   const Array01343a80<Record01368c90> *records, const void *)
 {
@@ -56,25 +55,20 @@ void Object0021e350::FUN_0021e410(const Counted00c14bc0 *object,
 
         /* its corners, lane by lane (the third's are four loads, 0x21e527 to 0x21e53c), and its
          * plane; a triangle without area is left out */
-        const Vector01063ac0 a(triangle.corners[0]);
-        const Vector01063ac0 b(triangle.corners[1]);
-        const Vector01063ac0 c(triangle.corners[2]);
-        const float ux = b.x - a.x, uy = b.y - a.y, uz = b.z - a.z;
-        const float vx = c.x - a.x, vy = c.y - a.y, vz = c.z - a.z;
-        const float nx = uy * vz - uz * vy;
-        const float ny = uz * vx - ux * vz;
-        const float nz = ux * vy - uy * vx;
-        const float lengthSquared = nx * nx + ny * ny + nz * nz;
-        const float scale =
-            lengthSquared - 1e-5f * 1e-5f > 0.0f ? 1.0f / sqrtf(lengthSquared) : 0.0f;
-        const float x = nx * scale;
-        const float y = ny * scale;
-        const float z = nz * scale;
-        if (x == 0.0f && y == 0.0f && z == 0.0f)
+        const Float4Data &p = triangle.corners[0];
+        const Float4Data &q = triangle.corners[1];
+        const Float4Data &r = triangle.corners[2];
+        const Vector01063ac0 a(p.x, p.y, p.z, p.w);
+        const Vector01063ac0 b(q.x, q.y, q.z, q.w);
+        const Vector01063ac0 c(r.x, r.y, r.z, r.w);
+        const Vector01063ac0 plane =
+            trianglePlane(Float4Data{a.x, a.y, a.z, a.w}, Float4Data{b.x, b.y, b.z, b.w},
+                          Float4Data{c.x, c.y, c.z, c.w});
+        if (plane.x == 0.0f && plane.y == 0.0f && plane.z == 0.0f)
             continue;
 
-        Record00220c10 found(a, b, c, Vector01063ac0(x, y, z, -(x * a.x + y * a.y + z * a.z)),
-                             element, triangle.index);
+        Record00220c10 found(a, b, c, plane, element);
+        found.mark.index = triangle.index;
 
         /* every bit without a record; else those the records set and none clears */
         u32 mask = 0xffffffff;
@@ -87,9 +81,9 @@ void Object0021e350::FUN_0021e410(const Counted00c14bc0 *object,
                     continue;
                 if (record.unknown20.size() == 0)
                     continue;
-                if (attributes && record.unknown20.contains(
-                                      reinterpret_cast<Fields0057ca430 *>(attributes)
-                                          ->held->value(record.attribute, triangle.index))) {
+                if (attributes &&
+                    record.unknown20.contains(
+                        wordsOf(attributes)->value(record.attribute, triangle.index))) {
                     set |= record.setListed;
                     cleared |= record.clearedListed;
                     continue;

@@ -2,8 +2,7 @@
 #include "tlg_lib_unknown.h"
 
 /* BlockListAllocator's constructor (derived name): nothing drawn yet. */
-BlockListAllocator::BlockListAllocator(AllocatorBase *parent)
-    : lock(1000), parent(parent), blocks(0)
+BlockListAllocator::BlockListAllocator(AllocatorBase *parent) : lock(1000), parent(parent), blocks()
 {
     statistics.allocated = 0;
     statistics.inUse = 0;

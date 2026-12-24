@@ -191,11 +191,6 @@ inline void registerGcPath()
 }
 
 /* derived name: the registrations of "GcPathNode" and "GcPathEdge" and "GcPath", in this order */
-// NONMATCHING: 1848/1883 in the wide mini (8946 bytes, base 8962): the three-set reload class of the
-// single registrations with three fields (tree f's notes): in GcPathNode's record sets the base compares
-// the field's old name from memory (`cmp dword ptr [rbp - N], ebx`) and reloads it after the release
-// (`mov edi, [rbp - N]; test rdi, rdi`), the build loads it once into edi first; the same with the
-// type name's set. GcPathEdge and GcPath equal. Body form (one function's blocks): the same.
 void FUN_006720d0()
 {
     registerGcPathNode();

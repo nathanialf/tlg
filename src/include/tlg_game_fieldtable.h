@@ -6,6 +6,7 @@
 #define TLG_GAME_FIELDTABLE_H
 
 #include "tlg_game_node.h"
+#include "tlg_game_object016a7870.h"
 #include "tlg_game_object016c7250.h"
 
 /* the table of the collision attributes (FUN_0021c350 builds it): each
@@ -29,8 +30,10 @@ struct Source0057ca430 { /* derived name */
 /* the object the component holds at +0x38: the words are its own at +0x50
  * unless a source at +0x38 is set and the mode at +0x40 is neither 1 nor
  * 2, the source's then (`dec; cmp 2; jae` at 0x7260d2 and 0x75e8f6) */
-struct Words0057ca430 { /* derived name */
-    u8 unknown0[0x38];
+class Words0057ca430 : public Object016b9108 /* derived name */
+{
+  public:
+    u8 unknown30[0x38 - sizeof(Object016b9108)];
     Source0057ca430 *source; /* +0x38 */
     int mode;                /* +0x40 */
     u8 unknown44[0xc];
@@ -57,10 +60,13 @@ struct Words0057ca430 { /* derived name */
     }
 };
 
-/* the found component's view (Object016a7870's reference at +0x38) */
-struct Fields0057ca430 { /* derived name */
-    u8 unknown0[0x38];
-    Words0057ca430 *held; /* +0x38 */
-};
+/* derived name: the words of a component found by the type at 0x57ca3d0, which is Object016a7870's: the
+ * object it holds at +0x38. That the held object is of the class above is inferred from what the three
+ * readers read of it (0x21e6e2, 0x7260d2, 0x75e8f6) */
+inline const Words0057ca430 *wordsOf(const Object01343880 *component)
+{
+    return static_cast<const Words0057ca430 *>(
+        static_cast<const Object016a7870 *>(component)->held());
+}
 
 #endif

@@ -182,12 +182,17 @@ class Object016af178 : public Object016cc130 /* derived name */
     virtual ~Object016af178();
 
   private:
-    int unknown58;                                              /* +0x58: 0 from the constructor */
-    int unknown5c;                                              /* +0x5c: -1 from the constructor */
+    int unknown58; /* +0x58: 0 from the constructor */
+    int unknown5c; /* +0x5c: -1 from the constructor */
+
+  public:
+    /* registered one by one (FUN_0085eb50, 0x861470 to 0x861686) */
     Array01343a80<Ref00503fb0<Object016b9108>> references60[3]; /* +0x60, +0x78, +0x90 */
-    Float4 unknownA8;                                           /* +0xa8 */
-    Float4 unknownB8;                                           /* +0xb8 */
-    int unknownC8;                                              /* +0xc8: 0 from the constructor */
+
+  private:
+    Float4 unknownA8; /* +0xa8 */
+    Float4 unknownB8; /* +0xb8 */
+    int unknownC8;    /* +0xc8: 0 from the constructor */
     u8 unknownCc[0x4];
 };
 

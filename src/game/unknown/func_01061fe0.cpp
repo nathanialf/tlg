@@ -627,21 +627,23 @@ static inline void appendCut(Array01343a80<Cut010532f0> &cuts, const Float4A &po
                              int index)
 {
     const Element01063ac0 &triangle = triangles.at(index);
-    const Vector01063ac0 a = triangle.corners[0];
-    const Vector01063ac0 b = triangle.corners[1];
-    const Vector01063ac0 c = triangle.corners[2];
+    /* the corners' own array: three whole moves (0x1054c9f to 0x1054cc0), each lane read from it at
+     * its call (0x1054ce3, 0x1054d0c, 0x1054e11) */
+    Vector01063ac0 corners[3];
+    for (int i = 0; i < 3; ++i)
+        corners[i] = triangle.corners[i];
     Vector01063ac0 first(0.0f, 0.0f, 0.0f, 0.0f);
     Vector01063ac0 second(0.0f, 0.0f, 0.0f, 0.0f);
     Vector01063ac0 third(0.0f, 0.0f, 0.0f, 0.0f);
     int crossed = 0;
-    if (FUN_01063fa0(&first, b, point.x, point.y, point.z, normal.x, normal.y, normal.z, a.x, a.y,
-                     a.z))
+    if (FUN_01063fa0(&first, corners[1], point.x, point.y, point.z, normal.x, normal.y, normal.z,
+                     corners[0].x, corners[0].y, corners[0].z))
         crossed |= 1;
-    if (FUN_01063fa0(&second, c, point.x, point.y, point.z, normal.x, normal.y, normal.z, b.x, b.y,
-                     b.z))
+    if (FUN_01063fa0(&second, corners[2], point.x, point.y, point.z, normal.x, normal.y, normal.z,
+                     corners[1].x, corners[1].y, corners[1].z))
         crossed |= 2;
-    if (crossed != 3 && FUN_01063fa0(&third, a, point.x, point.y, point.z, normal.x, normal.y,
-                                     normal.z, c.x, c.y, c.z))
+    if (crossed != 3 && FUN_01063fa0(&third, corners[0], point.x, point.y, point.z, normal.x,
+                                     normal.y, normal.z, corners[2].x, corners[2].y, corners[2].z))
         crossed |= 4;
     if (!crossed)
         return;
@@ -658,6 +660,31 @@ static inline void appendCut(Array01343a80<Cut010532f0> &cuts, const Float4A &po
     if (count != 2)
         return;
     cuts.pushOwned(Cut010532f0(points[0], points[1], triangles.at(index).plane, index));
+}
+
+/* derived names: a vector's x, y and z raised or lowered by another's, the three made before any is
+ * stored and w neither read nor written: tlg_game_float4_operators.h's for the aligned vector (the
+ * sums 0x10543dc to 0x1054415, the differences 0x1054524 to 0x1054548) */
+static inline Float4A &operator+=(Float4A &sum, const Float4A &by)
+{
+    const float x = sum.x + by.x;
+    const float y = sum.y + by.y;
+    const float z = sum.z + by.z;
+    sum.x = x;
+    sum.y = y;
+    sum.z = z;
+    return sum;
+}
+
+static inline Float4A &operator-=(Float4A &left, const Float4A &by)
+{
+    const float x = left.x - by.x;
+    const float y = left.y - by.y;
+    const float z = left.z - by.z;
+    left.x = x;
+    left.y = y;
+    left.z = z;
+    return left;
 }
 
 /* derived name: how far the model sways off its place, nothing without a target
@@ -701,14 +728,30 @@ static inline float easeInOutSine(float x) /* derived name */
 }
 
 /* derived name: a blended vector turned by a rotation, copied into the turned point a lane at a
- * time: each lane is stored before the next is read (0x1054399 to 0x10543c2, 0x1058ff1 to
- * 0x105901a, 0x105a0b7 to 0x105a0e0; the same in FUN_0105c000 at 0x105c21b and FUN_0105db20 at
- * 0x105df69) */
+ * time: each lane is stored before the next is read (0x1054399 to 0x10543c2; the same in
+ * FUN_0105c000 at 0x105c21b) */
 static inline Float4A turnedOffset(const Float4A &rotation, const Vector4Loop &offset)
 {
     Float4A point(static_cast<const Float4Data &>(offset));
     const Float4A &moved = *FUN_0134b990(&rotation, &point);
     return Float4A(moved.x, moved.y, moved.z, moved.w);
+}
+
+/* derived name: a frame moved by a vector turned by its own rotation: its place is read ahead of the
+ * turn and kept over the call, the turned lanes added where they lie (two sites: 0x1059026 to
+ * 0x1059068, 0x105a0ec to 0x105a12e, the lanes kept from 0x1058e69 and 0x1059f38; the same in
+ * FUN_0105db20 at 0x105df96 to 0x105dfd3) */
+static inline void moveTurned(Frame016c1128 &frame, const Vector4Loop &offset)
+{
+    const Float4A place = frame.unknown0;
+    Float4A point(static_cast<const Float4Data &>(offset));
+    const Float4A &moved = *FUN_0134b990(&frame.unknown10.xyzw, &point);
+    const float x = place.x + moved.x;
+    const float y = place.y + moved.y;
+    const float z = place.z + moved.z;
+    frame.unknown0.x = x;
+    frame.unknown0.y = y;
+    frame.unknown0.z = z;
 }
 
 /* derived name: a direction turned back by a rotation, in a local of its own (two sites:
@@ -1055,7 +1098,7 @@ void Object01052d30::FUN_010532f0(FadeState016c1040 *state)
     Array01343a80<Element01063ac0> triangles(128);
     const Record01052d30 *record = record400;
     const unsigned faces = record->entries8.size();
-    for (int i = 0; i < faces; ++i) {
+    for (unsigned i = 0; i < faces; ++i) {
         const Entry01347230 &face = record->entries8.at(i);
         for (int j = 0; j < (face.unknown40 != 0 ? 2 : 1); ++j) {
             appendFace(triangles, face, *record, i, j);
@@ -1090,14 +1133,8 @@ void Object01052d30::FUN_010532f0(FadeState016c1040 *state)
         const Vector4Loop &offset = blendTo013d43c0(
             member470.blends().basePosOffset.current, member470.blends().basePosOffset.start,
             member470.target()->basePosOffset, easedWeight013d43c0(member470.time()));
-        const Float4A moved = turnedOffset(frame.unknown10.xyzw, offset);
-        frame.unknown0.x += moved.x;
-        frame.unknown0.y += moved.y;
-        frame.unknown0.z += moved.z;
-        const Float4A sway = swayOf(member470, *model);
-        frame.unknown0.x -= sway.x;
-        frame.unknown0.y -= sway.y;
-        frame.unknown0.z -= sway.z;
+        frame.unknown0 += turnedOffset(frame.unknown10.xyzw, offset);
+        frame.unknown0 -= swayOf(member470, *model);
         const float height = blendTo013d43c0(
             member470.blends().diskHeight.current, member470.blends().diskHeight.start,
             member470.target()->diskHeight, easedWeight013d43c0(member470.time()));
@@ -1337,10 +1374,7 @@ void Object01052d30::FUN_010532f0(FadeState016c1040 *state)
             const Vector4Loop &offset = blendTo013d43c0(
                 member470.blends().basePosOffset.current, member470.blends().basePosOffset.start,
                 member470.target()->basePosOffset, easedWeight013d43c0(member470.time()));
-            const Float4A moved = turnedOffset(frame.unknown10.xyzw, offset);
-            frame.unknown0.x += moved.x;
-            frame.unknown0.y += moved.y;
-            frame.unknown0.z += moved.z;
+            moveTurned(frame, offset);
             /* each is kept by its address and read again behind the calls (0x10597b1, 0x10597b9) */
             const float &maxTwistAngle = blendTo013d43c0(
                 member470.blends().maxTwistAngle.current, member470.blends().maxTwistAngle.start,
@@ -1449,10 +1483,7 @@ void Object01052d30::FUN_010532f0(FadeState016c1040 *state)
             const Vector4Loop &offset = blendTo013d43c0(
                 member470.blends().basePosOffset.current, member470.blends().basePosOffset.start,
                 member470.target()->basePosOffset, easedWeight013d43c0(member470.time()));
-            const Float4A moved = turnedOffset(frame.unknown10.xyzw, offset);
-            frame.unknown0.x += moved.x;
-            frame.unknown0.y += moved.y;
-            frame.unknown0.z += moved.z;
+            moveTurned(frame, offset);
             const float &rollStartAngle = blendTo013d43c0(
                 member470.blends().rollStartAngle.current, member470.blends().rollStartAngle.start,
                 member470.target()->rollStartAngle, easedWeight013d43c0(member470.time()));

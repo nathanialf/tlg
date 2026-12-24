@@ -923,9 +923,6 @@ inline void registerBhvExternInstance()
     D_16dc090 = saved;
 }
 
-// NONMATCHING: 1272/8714 in its registration mini (round 2076C, r76h1; 40786 bytes, base 40866): the
-// three-set class (round 2072C): a segment's Name assignments keep the old index after the lock inc
-// where the base reloads it (`cmp [rbp-0xac], ebx` at 0xe04a7c).
 /* derived name: the registrations of "BhvNode" and "BhvNull" and "BhvSequence" and "BhvSelector" and "BhvParallel" and "BhvSwitch" and "BhvCondition" and "BhvLoop" and "BhvModule" and "BhvModuleImplementation" and "BhvInputFeed" and "BhvSetData" and "BhvLuaScript" and "BhvExtern" and "BhvNodeInstance" and "BhvNodeInstanceSet" and "BhvSequenceInstance" and "BhvSelectorInstance" and "BhvSwitchInstance" and "BhvInputFeedInstance" and "BhvSetDataInstance" and "BhvExternInstance", in this order */
 void FUN_00e03660()
 {

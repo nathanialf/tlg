@@ -3930,9 +3930,14 @@ class BlockListAllocator : public AllocatorBase /* derived name */
 
     /* The header before each block (0x8f2b1 to 0x8f2c2): the next block
      * on the list, the size drawn from the parent and the size asked for.
-     * derived names. */
-    struct Block {
-        Block *next;
+     * The link stands alone as the list itself, which slot 3 copies to the
+     * stack whole (8 bytes, 0x8f3c2) and walks as one more link before the
+     * first block (0x8f3e0). derived names. */
+    struct Link {
+        Link *next;
+    };
+
+    struct Block : Link {
         int size;
         int numBytes;
     };
@@ -3941,7 +3946,7 @@ class BlockListAllocator : public AllocatorBase /* derived name */
     mutable hkCriticalSection lock; /* derived name */
     AllocatorBase *parent;          /* derived name */
     MemoryStatistics statistics;    /* derived name */
-    Block *blocks;                  /* derived name */
+    Link blocks;                    /* derived name */
 };
 
 /* A thread's allocator (derived name; vtable 0x168e460, address point

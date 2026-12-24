@@ -24,8 +24,10 @@ hkResult hkFreeListMemorySystem::getMemorySnapshot(MemorySnapshot00011280 &snaps
         return HK_FAILURE;
     }
     const int debugId = snapshot.FUN_00011170("hkRecallAllocator(Debug)", systemId);
-    for (const BlockListAllocator::Block *block = blockListAllocator.blocks; block;
-         block = block->next) {
+    for (const BlockListAllocator::Link *link = blockListAllocator.blocks.next; link;
+         link = link->next) {
+        const BlockListAllocator::Block *block =
+            static_cast<const BlockListAllocator::Block *>(link);
         snapshot.FUN_00011280(systemId, MemorySnapshot00011280::STATUS_USED, block, block->size);
         snapshot.FUN_00011280(debugId, MemorySnapshot00011280::STATUS_OVERHEAD, block,
                               sizeof(BlockListAllocator::Block));

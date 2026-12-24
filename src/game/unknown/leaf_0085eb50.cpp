@@ -3,16 +3,27 @@
 #include "tlg_game_block.h"
 #include "tlg_game_name.h"
 #include "tlg_game_names05949950.h"
+#include "tlg_game_object016af0f8.h"
 #include "tlg_game_object016b9108.h"
 #include "tlg_game_object016c7020.h"
 #include "tlg_game_object016c72e0.h"
 #include "tlg_game_object016c73f0.h"
 #include "tlg_game_object016cad60.h"
+#include "tlg_game_object016cc130.h"
 #include "tlg_game_object016cc170.h"
 #include "tlg_game_object016ce718.h"
 #include "tlg_game_object05945a38.h"
 #include "tlg_game_record002033c0.h"
 #include "tlg_game_text0086b850.h"
+
+/* derived name: where a member stands in its class, as the member's address in
+ * an object at 0. INFERRED from the two loops that register an array's
+ * elements: the offset is kept in 64 bits (add r14, 0x18 at 0x86167e; mov
+ * eax, 0x70 and add qword [rbp-0x1a0], 0x18 at 0x864363 and 0x8645a8) and
+ * only its low half stored (0x861568), which an address turned into a number
+ * gives and an offset worked out in integers, the compiler's own offsetof
+ * among them, does not */
+#define MEMBER_OFFSET(type, member) reinterpret_cast<size_t>(&static_cast<type *>(0)->member)
 
 /* derived names: the footwear a sound effect is chosen by, its three values
  * named "none", "sandal" and "shoe" by the switch of FUN_0085eb50's loop over
@@ -449,7 +460,7 @@ inline void registerSoundFx()
                 break;
             }
             field.set(0xc, 0x10010, Name(Name::intern(footwear.text)), soundFxDataName(),
-                      0x60 + type * sizeof(Array01343a80<Ref00503fb0<Object016b9108>>));
+                      MEMBER_OFFSET(Object016af178, references60[type]));
             fields.push(field);
         }
         field.set(0x0, 0x0, Name("check_wire", false), noTypeName(), 0xa8);
@@ -566,7 +577,7 @@ inline void registerMaterialFx()
         for (size_t material = 0; material < 34; ++material) {
             effect.format("mfx_%s", materialTypes05828960().FUN_0138dbc0(material, "<ERROR>"));
             field.set(0xc, 0x10010, Name(Name::intern(effect.text)), effectProcedureName(),
-                      0x70 + material * sizeof(Array01343a80<Ref00503fb0<Object016b9108>>));
+                      MEMBER_OFFSET(Object016af0f8, references70[material]));
             fields.push(field);
         }
         fields.lock.unlock();
@@ -843,12 +854,9 @@ inline void registerDecalFx()
     D_16dc090 = saved;
 }
 
-// NONMATCHING: 4863/9766 in its registration mini (round 2084C, m85c; 45266 bytes, base 45314): the
-// three-set class (round 2072C) in three segments, 16 bytes each (the Name assignments keep the old
-// index after the lock inc where the base reloads it: `cmp [rbp-0x6c], ebx` at 0x86088c, and the
-// segments from 0x864111 and 0x86697e); and the offset of both loops a 32-bit induction variable
-// where the base's is 64-bit (`add r14, 0x18` at 0x86167e; `mov eax, 0x70` .. `mov [rbp-0x1a0],
-// rax` at 0x864363 / 0x86438c and `add qword [rbp-0x1a0], 0x18` at 0x8645a8).
+// NONMATCHING: 9761/9766 in the full mini (round 2402E; the base's 45,314 bytes): one place, 0x8643c2, the
+// making of the material types' static (Object016ce718): the base stores the 6 at +0x18 ahead of the vptr
+// and the four words, this build after them.
 /* derived name: the registrations of "EffectProcedure" and "ArrayFx" and "EntityFx" and "SoundFx_Data" and "SoundFx" and "ParticleFx" and "MaterialFx" and "VelocityFx" and "AngleFx" and "SelectableArrayFx" and "FxCommandObject" and "FxCommandObjectGroup" and "VibrationFx" and "DecalFx", in this order */
 void FUN_0085eb50()
 {

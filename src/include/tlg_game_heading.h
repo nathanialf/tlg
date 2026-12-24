@@ -13,6 +13,12 @@
 /* x and z made of unit length together, zero when they have none */
 void normalizeXZ(Float4 &v); /* derived name */
 
+/* the square of the length by x and z. That it is a function is inferred:
+ * FUN_0041c7c0 adds the square of x to that of z (0x41e9dc), the order
+ * normalizeXZ() gives (0x41df20), where a sum written in the unit has x first;
+ * the sum is kept over the angle's calls (0x41e9e8) */
+float lengthSquaredXZ(const Float4 &v); /* derived name */
+
 /* a direction laid level: x and z made of unit length together, y zero, its
  * own w kept. That it is a function is inferred: FUN_0041c7c0 takes the w out
  * beside x and z ahead of the test of the length (0x41eeb2) and stores the

@@ -16,6 +16,11 @@ void normalizeXZ(Float4 &v)
     v.z = scale * z;
 }
 
+float lengthSquaredXZ(const Float4 &v)
+{
+    return v.x * v.x + v.z * v.z;
+}
+
 Float4A levelDirection(const Float4A &v)
 {
     Float4 level(v.x, 0.0f, v.z, v.w);

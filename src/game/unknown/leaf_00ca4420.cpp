@@ -286,10 +286,6 @@ inline void registerWaterTarget()
     D_16dc090 = saved;
 }
 
-// NONMATCHING: 352/2624 in its registration mini (round 2084C, c1; 12425 bytes, base 12457): only the
-// three-set class (round 2072C): in the ModifierTarget segment's Name assignments the base reloads the
-// old index after the lock inc (`cmp [rbp-0xac], ebx` at 0xca49b4) where this keeps it (`mov edi, ...;
-// cmp edi, r14d`), 13 rows from 0xca49a0 to 0xca4a05.
 /* derived name: the registrations of "Modifier" and "ModifierGroup" and "ModifierTarget" and "WaterModifier" and "WaterTarget", in this order */
 void FUN_00ca4420()
 {

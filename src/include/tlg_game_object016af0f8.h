@@ -26,7 +26,10 @@ class Object016af0f8 : public Object016cc130 /* derived name */
     virtual ~Object016af0f8();
 
   private:
-    Array01343a80<Ref00503fb0<Object016b9108>> references58;     /* +0x58 */
+    Array01343a80<Ref00503fb0<Object016b9108>> references58; /* +0x58 */
+
+  public:
+    /* registered one by one (FUN_0085eb50, 0x864363 to 0x8645b7) */
     Array01343a80<Ref00503fb0<Object016b9108>> references70[34]; /* +0x70 to +0x388 */
 };
 

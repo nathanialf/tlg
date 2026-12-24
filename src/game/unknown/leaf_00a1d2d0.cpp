@@ -435,10 +435,6 @@ inline void registerSaveData()
 }
 
 /* derived name: the registrations of "GameConfig" and "CondorState" and "GuideProgress" and "GameProgress_Breakable" and "GameProgress_Breakable_Val" and "GameProgress" and "SaveData", in this order */
-// NONMATCHING: 7302/7372, 35458 bytes for 35490 in a mini with the creators' units (r2088 u_a1d.txt): six of the
-// eight segments equal in size; the two three-field registrations (GameProgress_Breakable_Val at 0xa21bcb and
-// SaveData at 0xa255ab) are 16 bytes short each: the three-set class (the base reloads the old index after
-// four of the six `lock inc`, RRRRKK; the build keeps it in all six). FUN_00a1cfe0 (its creator) is a draft.
 void FUN_00a1d2d0()
 {
     registerGameConfig();

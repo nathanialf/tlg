@@ -31,6 +31,6 @@ int FUN_0075e810(Object0075e810 *self, unsigned field) /* derived name */
     if (!found)
         return -1;
     const BitField0057ca430 &bits = D_57ca430[field].field;
-    unsigned value = reinterpret_cast<Fields0057ca430 *>(found)->held->word(word);
+    unsigned value = wordsOf(found)->word(word);
     return (value >> bits.shift) & ((1u << bits.width) - 1);
 }

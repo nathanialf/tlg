@@ -1,13 +1,6 @@
 /* src/libs/unknown/: library-region functions (below 0x1a3e00; docs/TARGETS.md) matched before their library is known. */
 #include "tlg_lib_unknown.h"
 
-// NONMATCHING: 96 of 108, same size: only the last block's registers. The
-// base computes the last word's address (`mov rax, [r12]; sar edx, 5;
-// movsxd rdx, edx`) before the mask (`mov esi, -1; shl esi, cl`), lastBit in
-// edx and its rounded copy in eax; here the mask comes first and the two
-// registers trade. Every spelling of the tail tried (a named index, a pointer,
-// the mask first, the size read once) compiles the same (docs/NOTES.md,
-// Round 66A); 96 of 108 again on 2026-11-09 under both compilers (Round 97A).
 /* The words for the new size; the bits gained, from the old size to the
  * new one, set to the value; then the bits of the last word past the size
  * set to it too. */
@@ -44,11 +37,15 @@ void hkBitField::FUN_00047b30(int startBit, int numBits, int fillValue) /* deriv
         const int numBitsInLastWord = storage.numBits - (lastBit & ~31);
         if (numBitsInLastWord < 32) {
             u32 &lastWord = storage.words.data[lastBit >> 5];
-            const u32 mask = ~0u << numBitsInLastWord;
+            // The mask is written in each arm: the base sets it up behind the word's address and
+            // directly ahead of the test (0x47c4f, 0x47c54, 0x47c56), where 3.3 lifts what both
+            // arms begin with after the registers are given. It is not lifted in the IR, so one
+            // arm reads the word first; that it is the clearing one is inferred (its form is the
+            // one of the words above).
             if (fillValue) {
-                lastWord |= mask;
+                lastWord |= ~0u << numBitsInLastWord;
             } else {
-                lastWord &= ~mask;
+                lastWord = lastWord & ~(~0u << numBitsInLastWord);
             }
         }
     }

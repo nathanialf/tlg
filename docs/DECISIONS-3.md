@@ -441,3 +441,22 @@ The track's two bytes stay two u8 members; no array is needed. So the one site n
 **Decision.** The limit is not changed. The condition set before the run was that every row stay equal; ten do not. The limit of 20 is a fact of the developers' compiler as far as the rows show, and the two open functions are answered in their source: a text whose use count falls on the base's side of 20.
 
 **Trigger to revisit.** None for the constant. A source form for FUN_0134c2c0's callers that gives 19 uses; for FUN_001bd010, the registration helpers' place of definition with the array's destructor in line.
+
+## D173. D42's unswitch line is studied over the whole gate and not adopted: one row needs budget spent ahead of it that our text does not spend (2026-12-24)
+
+**Question.** D42 records that the library compiler unswitches loops at -O2 under LoopUnswitch's budget. Four library functions (0x14ce0, 0x17ff90, 0xab150, 0xab4f0) are equal only with D42's one-line unswitch change. Does the line hold over every row?
+
+**Measurement.** A release build of LLVM 3.3 with the one line was made on the build host in a folder of its own (the gate's compiler untouched), and the whole gate was run against it over main.
+
+**Result.**
+- 16,074 of 16,075 rows equal.
+- One row breaks: FUN_001985d0 (`src/libs/unknown/func_00195ee0.cpp`), 889 bytes for the base's 597: a loop is unswitched that the base does not unswitch.
+- The line makes 0x14ce0, 0x17ff90, 0xab150 and 0xab4f0 equal. It does not make 0x605b0, 0x72c10, 0x92040 or 0x183c0 equal.
+
+**Mechanism, read in the source** (`lib/Transforms/Scalar/LoopUnswitch.cpp`, LLVM 3.3): the threshold is 100 (:66); a loop's size is the lesser of its instructions and five times its blocks (:250); the budget is set only in the cache's constructor (:98-101); the cache is a member of the pass (:133) and is not reset per function, so the budget carries over a unit's functions; each loop debits it (:250-252), a forgotten loop gives its size back (:284) and each unswitch lowers the quota (:316).
+
+**What makes the row equal.** With `-loop-unswitch-threshold=69` FUN_001985d0 and the unit's ten other rows are equal. A scratch function with a cheap unswitchable loop placed ahead of the row has the same effect. So the developers' unit spent 31 of the budget ahead of this function. Our texts spend 0 of it, and no bytes of the base show the spender. Inferred, not measured: an inline function, or a function the linker dropped, in the developers' unit.
+
+**Decision.** Not adopted. The condition is that every row stay equal; one does not. The line is not wrong by the four functions it explains, so the question is parked on evidence, not closed: the four functions stay drafts with their notes.
+
+**Trigger to revisit.** A function of the base that belongs ahead of FUN_001985d0 in its unit and holds an unswitchable loop of that size (found by the unit's neighbours in address order, or by an inline function the unit's other rows call); then the gate is run again with the line.

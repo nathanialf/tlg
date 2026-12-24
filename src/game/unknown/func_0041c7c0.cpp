@@ -406,14 +406,14 @@ void Object016a9838::FUN_0041c7c0(const Float4A &point)
                          * functions of heading.cpp, in line by the link */
                         Float4 heading(area->unknown120.x - point.x, 0.0f,
                                        area->unknown120.z - point.z, 0.0f);
-                        const float length = heading.x * heading.x + heading.z * heading.z;
+                        const float squaredXZ = lengthSquaredXZ(heading);
                         normalizeXZ(heading);
                         const Float4 forward(node28->localMatrix.rows[0].x, 0.0f,
                                              node28->localMatrix.rows[0].z, 0.0f);
                         const float degrees = degreesBetweenXYZ(forward, heading);
                         if (degrees > width * 0.5f)
                             continue;
-                        if (degrees > unknown6f0 * 0.5f && sqrtf(length) > unknown6f4)
+                        if (degrees > unknown6f0 * 0.5f && sqrtf(squaredXZ) > unknown6f4)
                             continue;
                         names790.add(area->name);
                     } else {

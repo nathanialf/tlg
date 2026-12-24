@@ -24,8 +24,7 @@ struct Object00726050 { /* derived name */
 int FUN_00726050(Object00726050 *self, unsigned index) /* derived name */
 {
     if (Object01343880 *found = self->node->component(D_57ca3d0)) {
-        if (!bitFieldOf(reinterpret_cast<Fields0057ca430 *>(found)->held->word(index),
-                        D_57ca430[4].field))
+        if (!bitFieldOf(wordsOf(found)->word(index), D_57ca430[4].field))
             return 0;
     }
     return 1;

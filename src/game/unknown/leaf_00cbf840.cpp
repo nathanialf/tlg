@@ -515,7 +515,6 @@ inline void registerParticleRenderExt()
 }
 
 /* derived name: the registrations of "EmissionBase" and "EmissionSphere" and "EmissionPlane" and "EmissionLine" and "EmissionBox" and "EmitterTexAnim" and "EmitterSwing" and "EmitterCollision" and "EmitterInstance" and "EmitterBound" and "EmitterRenderable" and "ParticleRenderExt", in this order */
-// NONMATCHING: 3551/5352 in the mini with FUN_00e82e80 and the creators (round 2074C), 25266 bytes for 25314: one registration keeps the old name index after the lock inc where the base reloads it (16 bytes), the three-set class of FUN_00cfc5d0
 void FUN_00cbf840()
 {
     FUN_00e82e80();

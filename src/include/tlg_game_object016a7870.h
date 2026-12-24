@@ -22,6 +22,12 @@ class Object016a7870 : public Object01343880 /* derived name */
 
     virtual ~Object016a7870();
 
+    /* derived name: the object it holds (its readers: tlg_game_fieldtable.h) */
+    Object016b9108 *held() const
+    {
+        return held38.get();
+    }
+
   private:
     /* +0x38: a counted reference, empty from the constructor, released by
      * the destructor (the pointer cleared, `cmp dword [r+8], 0xdeadc0de`,
