@@ -320,6 +320,7 @@ class Walker:
         while work:
             pc, this, regs = work.pop()
             steps = 0
+            table: int | None = None
             while pc in ins_by and steps < 2000:
                 steps += 1
                 ins = ins_by[pc]
@@ -328,10 +329,23 @@ class Walker:
                 m = ins.mnemonic
                 if m == "ret":
                     break
+                if m == "movsxd" and branches and ops[1].type == X86_OP_MEM and ops[1].mem.index \
+                        and ops[1].mem.scale == 4 and ops[1].mem.base and ins.reg_name(ops[1].mem.base) in regs:
+                    table = regs[ins.reg_name(ops[1].mem.base)]     # a switch's table: offsets from its own start
                 if m == "jmp":
                     if ops[0].type == X86_OP_IMM and ctor <= ops[0].imm < ctor + self.funcs[ctor][0]:
                         pc = ops[0].imm
                         continue
+                    if branches and ops[0].type == X86_OP_REG and table is not None:
+                        # a switch (`lea rcx, [rip+T]; movsxd rdx, [rcx+rax*4]; add rdx, rcx; jmp rdx`,
+                        # 0xb3687e): each case is walked once, as a conditional jump's target is. The
+                        # table's entries are read while they name an instruction of this function.
+                        at = table
+                        while (to := table + struct.unpack("<i", self.elf.read(at, 4))[0]) in ins_by and ctor <= to < end:
+                            if to not in taken:
+                                taken.add(to)
+                                work.append((to, set(this), dict(regs)))
+                            at += 4
                     break                                   # a tail call: the callee's stores are not seen
                 if m.startswith("j") and branches and ops[0].type == X86_OP_IMM \
                         and ctor <= ops[0].imm < end and ops[0].imm not in taken:

@@ -13,10 +13,18 @@
 /* x and z made of unit length together, zero when they have none */
 void normalizeXZ(Float4 &v); /* derived name */
 
-/* the angle in degrees between two directions of unit length in x and z */
-float degreesBetweenXZ(const Float4 &a, const Float4 &b); /* derived name */
+/* a direction laid level: x and z made of unit length together, y zero, its
+ * own w kept. That it is a function is inferred: FUN_0041c7c0 takes the w out
+ * beside x and z ahead of the test of the length (0x41eeb2) and stores the
+ * four lanes one by one behind it (0x41ef16 to 0x41ef30) */
+Float4A levelDirection(const Float4A &v); /* derived name */
 
-/* the same of all three lanes: FUN_0034c480 (0x34c708 to 0x34c768) and func_0045f8f0.cpp's three uses. At the link too:
+/* the angle in degrees between two directions of unit length, by all three
+ * lanes: of level ones too, whose y is zero (0x2ee6a9 to 0x2ee6b1, 0x41dfb9 to
+ * 0x41dfd4, 0x41ea35 to 0x41ea3f). The axis measured from is the first */
+float degreesBetweenXYZ(const Float4 &a, const Float4 &b); /* derived name */
+
+/* the same of two aligned ones: FUN_0034c480 (0x34c708 to 0x34c768) and func_0045f8f0.cpp's three uses. At the link too:
  * FUN_0043c7b0 tests a flag again behind it (0x43ff68) that the link would know had the unit put the body in line */
 float degreesBetweenXYZ(const Float4A &a, const Float4A &b); /* derived name */
 

@@ -11,14 +11,20 @@ BroadPhaseTree00142a40::BroadPhaseTree00142a40(int maxLeafEntries) : maxLeafEntr
     reset();
 }
 
+/* The base destructor (0x195ff0): the tree reset, then its arrays given
+ * back, the last member's first. */
+BroadPhaseTree00142a40::~BroadPhaseTree00142a40()
+{
+    reset();
+}
+
 /* derived names: BroadPhaseTree00142a40's complete destructor (its row is
  * the D1 since the layers' destructor 0x140e70, which deletes each layer's
- * tree with it, became the compiler's): it runs the base destructor
- * FUN_00195ff0, which resets the tree and frees its arrays at +0x40, +0x30,
- * +0x10 and +0. Two functions because the destructor was inline where the
- * linker kept it (3.3 aliases D1 to D2 only for a strong definition,
- * CGCXX.cpp TryEmitDefinitionAsAlias); still written as a call over a
- * stand-in until the base destructor's body is. */
+ * tree with it, became the compiler's): it runs the base destructor above
+ * (0x195ff0). Two functions in the base, a jump and the body, as a weak
+ * definition gives them (inferred); of the strong one above 3.3 makes the
+ * D1 an alias of the D2 (CGCXX.cpp TryEmitDefinitionAsAlias), so the jump is
+ * still written as a call over a stand-in. */
 struct Object00195ff0; /* derived name */
 
 void FUN_00195ff0(Object00195ff0 *self); /* derived name */
@@ -485,8 +491,6 @@ struct SkippedPairs00198030 /* derived name */
     int count; /* derived name */
 };
 
-// NONMATCHING: 429 bytes as the base: the base computes the larger minima (`vpmaxsw`, 0x19805f)
-// ahead of the smaller maxima, here after them, with the registers that follow.
 /* The overlapping pairs of two leaves' buckets (0x198030; the new pairs
  * between two trees, 0x197d79): within one bucket the sweep of its own
  * boxes; between two, each bucket's boxes inside the two leaves' common box
@@ -513,7 +517,10 @@ int FUN_00198030(const BroadPhaseTree00142a40::Bucket *bucketA,
     hkAabb16 common;
     _mm_store_si128(reinterpret_cast<__m128i *>(&common), commonMax);
     _mm_storel_epi64(reinterpret_cast<__m128i *>(&common), commonMin);
+    // both lists' boxes declared ahead of the first walk (inferred): the base takes the larger
+    // minima before the smaller maxima (0x19805f, 0x198063), as 3.3 does with both in scope here
     hkAabb16 boxesA[31];
+    hkAabb16 boxesB[31];
     const hkAabb16 *boxA = bucketA->entries;
     while (boxA->max[0] < bucketB->entries[0].min[0]) {
         boxA++;
@@ -530,7 +537,6 @@ int FUN_00198030(const BroadPhaseTree00142a40::Bucket *bucketA,
     endA[1].min[0] = 0xffff;
     const int numBoxesA = int(endA - boxesA);
 
-    hkAabb16 boxesB[31];
     const hkAabb16 *boxB = bucketB->entries;
     while (boxB->max[0] < common.min[0]) {
         boxB++;

@@ -141,11 +141,12 @@ struct Record00220c10 { /* derived name */
 class Object0021e350 /* derived name */
 {
   public:
-    /* in line at 0x1053a75 to 0x1053b2b and 0xf48a60 to 0xf48aba: no heap, no
-     * results, an empty box, no cells; the results' heap asked for again */
-    Object0021e350()
-        : heap0(0), cells(0), low(1e9f, 1e9f, 1e9f, 1.0f), high(-1e9f, -1e9f, -1e9f, 1.0f)
+    /* in line at 0x1053a75 to 0x1053b2b and 0xf48a60 to 0xf48aba: no results, no
+     * cells, an empty box; then no heap (stored behind the box: 0x1053ae6, 0xf48a87) and the
+     * results' heap asked for again */
+    Object0021e350() : cells(0), low(1e9f, 1e9f, 1e9f, 1.0f), high(-1e9f, -1e9f, -1e9f, 1.0f)
     {
+        heap0 = 0;
         results.useThreadHeap();
         size[0] = 0;
         size[1] = 0;

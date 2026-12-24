@@ -61,3 +61,7 @@ _ZNK14Condor0041c7c013lookDirectionEv
 _ZN18RecordList002033c04growEj
 _ZN14Record002033c08setNamedEiiPKvRK4Nameii
 _ZN14Record002033c03setEiiRK4NameS2_ii
+# The navigation mesh checker's update and its two queries, inlined in FUN_00b36600 (0xb366cf to 0xb36b4b, 0xb36bac to 0xb36d9b); the names are inferred:
+_ZN14Object016b56c06updateEv
+_ZN14Object016b56c05queryEP12Mesh00912740
+_ZN14Object016b56c010queryPointEP12Mesh00912740RK10Float4Data

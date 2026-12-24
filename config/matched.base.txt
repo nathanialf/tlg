@@ -16105,3 +16105,8 @@ FUN_00ced910 src/game/unknown/leaf_00ced910.cpp
 FUN_00cfc5d0 src/game/unknown/leaf_00cfc5d0.cpp
 FUN_00dfdaf0 src/game/unknown/leaf_00dfdaf0.cpp
 FUN_00e58dd0 src/game/unknown/leaf_00e58dd0.cpp
+FUN_00195ff0 src/libs/unknown/func_00195ee0.cpp _ZN22BroadPhaseTree00142a40D2Ev
+FUN_00198030 src/libs/unknown/func_00195ee0.cpp _Z12FUN_00198030PKN22BroadPhaseTree00142a406BucketES2_PKN19ElementPool00198a207ElementES6_P9hkKeyPairi
+FUN_00b36600 src/game/unknown/leaf_00b36600.cpp _Z12FUN_00b36600P9lua_State
+FUN_01062fb0 src/game/unknown/func_01061fe0.cpp _Z12FUN_01062fb0P17FadeState016c1040iii
+FUN_002ee610 src/game/unknown/func_002ee1b0.cpp _Z12FUN_002ee610jPK6Float4Pjfff

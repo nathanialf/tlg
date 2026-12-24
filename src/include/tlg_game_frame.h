@@ -15,9 +15,11 @@
  * FUN_013fb310 and FUN_013fa8d0). Not traced further. */
 struct Frame016c1128 { /* derived name */
 
+    /* the rotation a copy of the constant whole, as FrameValue013fac20's: fourteen local frames made in a row read
+     * VECTOR_W anew for each (0x1131779 to 0x1131a23), where a value loaded as one vector is read once and kept */
     Frame016c1128() : unknown0(0.0f, 0.0f, 0.0f, 0.0f)
     {
-        _mm_store_ps(&unknown10.xyzw.x, VECTOR_W.v);
+        unknown10.xyzw = VECTOR_W.floats();
     }
 
     /* copied and assigned member by member, each a whole aligned vector

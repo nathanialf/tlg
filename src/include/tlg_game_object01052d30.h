@@ -9,6 +9,7 @@
 #include "tlg_game_block.h"
 #include "tlg_game_fademodel01052d30.h"
 #include "tlg_game_frame.h"
+#include "tlg_game_joint01403320.h"
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object0134f620.h"
@@ -70,6 +71,18 @@ struct FadeState016c1040 { /* derived name */
         const Quaternion turned = product(by, own);
         entries.at(i).unknown20.unknown10 = turned;
         entries.at(i).unknown40 |= 4;
+        unknown6c = 1;
+    }
+
+    /* derived name: an entry's rotation, handed over by value, the entry's flag 1 and the
+     * state's word after it (FUN_01062fb0, three sites: 0x10639b2 to 0x10639ed, 0x10639f4 to
+     * 0x1063a0f, 0x1063a35 to 0x1063a63). By value: the target's rotation is stored whole in a
+     * slot nothing else uses and read from it again (0x1063a3c, 0x1063a4c); the other two come
+     * from locals and are not copied. That the three are one function's is inferred */
+    void setRotation(int i, Position01403320 rotation)
+    {
+        entries.at(i).unknown0.unknown10.xyzw = rotation;
+        entries.at(i).unknown40 |= 1;
         unknown6c = 1;
     }
 

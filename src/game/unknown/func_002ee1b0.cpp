@@ -20,11 +20,6 @@ Name D_57cc060(D_15ca420, false);
  * for none), its angle from x in degrees (acosf of the clamped dot product,
  * 360 less it on the other side), then the nearest sector, the one below and
  * the one above, each 0 past the last. 0 for no sectors, else 1. */
-// NONMATCHING: 87/92, 400 bytes as the base (round 2168B, in a mini with heading.cpp): operand
-// orders only. The base has the scale first in both products (0x2ee685), the heading first in
-// both of the cosine's and x's product first in its sum, with x's product computed first; here
-// the axis is first and z's product leads the sum. Written z first with the pair read once
-// (three compiles) every operand order is the base's but z's product is computed first.
 int FUN_002ee610(unsigned count, const Float4 *point, unsigned *sectors, float x, float,
                  float z) /* derived name */
 {
@@ -33,7 +28,7 @@ int FUN_002ee610(unsigned count, const Float4 *point, unsigned *sectors, float x
     const Float4 axis(VECTOR_X);
     Float4 heading(point->x - x, 0.0f, point->z - z, 0.0f);
     normalizeXZ(heading);
-    float angle = degreesBetweenXZ(heading, axis);
+    float angle = degreesBetweenXYZ(axis, heading);
     if (axis.z * heading.x - axis.x * heading.z < 0.0f)
         angle = 360.0f - angle;
     const float sector = count / 360.0f * angle;

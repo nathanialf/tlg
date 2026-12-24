@@ -1,6 +1,7 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_component002a45c0.h"
 #include "tlg_game_direction.h"
+#include "tlg_game_heading.h"
 #include "tlg_game_joints0148a5e0.h"
 #include "tlg_game_nametable.h"
 #include "tlg_game_object0134b370.h"
@@ -281,11 +282,7 @@ inline int Object016a9838::searchFrom(const Condor0041c7c0 &condor)
 {
     const Float4A from = condor.lookPosition();
     const Float4A look = condor.lookDirection();
-    Heading003cc240 heading;
-    heading.x = look.x;
-    heading.z = look.z;
-    heading.normalize();
-    return FUN_00420420(from, Float4A(heading.x, 0.0f, heading.z, look.w), names6a8);
+    return FUN_00420420(from, levelDirection(look), names6a8);
 }
 
 /* derived name: how far a point lies from the line through `start` along
@@ -312,7 +309,7 @@ static inline float distanceToLine(const Float4A &line, Float4A start, const Flo
  * the areas of a name the point can use, nearest state first, then go to 2 */
 // NONMATCHING: the whole text is written. Off: the end of the search object behind the second search
 // (0x41d17f to 0x41d2ef), the address of an area kept in a register (0x41dd5e) with the choice of
-// the width behind the test of 0 (0x41de9f), the cosines of the two headings (0x41dfb1, 0x41ea29),
+// the width behind the test of 0 (0x41de9f),
 // the copy of the place the condor looks from (0x41ed04), the null arm of the owner of the block in
 // the push of the list (0x41e21f to 0x41e25b; the open split of tlg_game_block.h); then registers
 // and spills.
@@ -405,15 +402,15 @@ void Object016a9838::FUN_0041c7c0(const Float4A &point)
                             continue;
                     }
                     if (unknown734 != 0) {
-                        Heading003cc240 heading;
-                        heading.x = area->unknown120.x - point.x;
-                        heading.z = area->unknown120.z - point.z;
+                        /* the scale stands on x and z apart (0x41ea29, 0x41ea2d): the two
+                         * functions of heading.cpp, in line by the link */
+                        Float4 heading(area->unknown120.x - point.x, 0.0f,
+                                       area->unknown120.z - point.z, 0.0f);
                         const float length = heading.x * heading.x + heading.z * heading.z;
-                        heading.normalize();
-                        Heading003cc240 forward;
-                        forward.x = node28->localMatrix.rows[0].x;
-                        forward.z = node28->localMatrix.rows[0].z;
-                        const float degrees = heading.degreesTo(forward);
+                        normalizeXZ(heading);
+                        const Float4 forward(node28->localMatrix.rows[0].x, 0.0f,
+                                             node28->localMatrix.rows[0].z, 0.0f);
+                        const float degrees = degreesBetweenXYZ(forward, heading);
                         if (degrees > width * 0.5f)
                             continue;
                         if (degrees > unknown6f0 * 0.5f && sqrtf(length) > unknown6f4)
@@ -468,14 +465,17 @@ void Object016a9838::FUN_0041c7c0(const Float4A &point)
                     if (!findNamed<Object016b2b90>(name, D_5829b28))
                         continue;
                     addLine(lines7e0, segment);
-                    if (last == segment.index)
+                    /* read once: compared, then kept over the calls to be the last
+                     * (0x41d88a, 0x41d88d, 0x41d8ef) */
+                    const u64 index = segment.index;
+                    if (last == index)
                         continue;
                     if (isMet(segment)) {
                         last = 0xffffffffu;
                         continue;
                     }
                     names6a8.add(name);
-                    last = segment.index;
+                    last = index;
                 }
             }
         } else {
@@ -511,7 +511,9 @@ void Object016a9838::FUN_0041c7c0(const Float4A &point)
                     if (!area)
                         continue;
                     addLine(lines7e0, segment);
-                    if (last == segment.index)
+                    /* as in the state 6 (0x41dcf8, 0x41dcfb, 0x41e423) */
+                    const u64 index = segment.index;
+                    if (last == index)
                         continue;
                     if (isMet(segment)) {
                         last = 0xffffffffu;
@@ -526,20 +528,21 @@ void Object016a9838::FUN_0041c7c0(const Float4A &point)
                     } else {
                         const float width = unknown734 == 2 ? unknown6ec : unknown6e4;
                         const float inner = unknown6fc < width ? unknown6fc : width - 0.1f;
-                        /* the three in the order x, y, z: the square of the height is added to that
-                         * of x, that of z behind them (0x41df14, 0x41df1c) */
-                        Heading003cc240 heading;
-                        heading.x = target.x - point.x;
-                        const float height = target.y - point.y;
-                        heading.z = target.z - point.z;
-                        const float distance =
-                            sqrtf(heading.x * heading.x + height * height + heading.z * heading.z);
+                        /* the axis the point looks along, taken once: its node is read here
+                         * (0x41deb9), ahead of the offset, and its two lanes behind the
+                         * scale (0x41dfb9, 0x41dfbe) */
+                        const Float4A &axis = node28->localMatrix.rows[0];
+                        /* the three in the order x, y, z: the square of y is added to that of x,
+                         * that of z behind them (0x41df14, 0x41df1c) */
+                        Float4 heading(target.x - point.x, target.y - point.y, target.z - point.z,
+                                       0.0f);
+                        const float distance = sqrtf(heading.x * heading.x + heading.y * heading.y +
+                                                     heading.z * heading.z);
                         const float nearness = (1.0f - distance / unknownf0) * unknown704;
-                        heading.normalize();
-                        Heading003cc240 forward;
-                        forward.x = node28->localMatrix.rows[0].x;
-                        forward.z = node28->localMatrix.rows[0].z;
-                        const float angle = heading.degreesTo(forward);
+                        /* as in the states 0, 1 and 9 (0x41dfb1, 0x41dfb5) */
+                        normalizeXZ(heading);
+                        const Float4 forward(axis.x, 0.0f, axis.z, 0.0f);
+                        const float angle = degreesBetweenXYZ(forward, heading);
                         float turned = 1.0f;
                         if (angle >= inner * 0.5f)
                             turned = powf((inner * 0.5f - angle) / ((width - inner) * 0.5f) + 1.0f,
@@ -582,7 +585,7 @@ void Object016a9838::FUN_0041c7c0(const Float4A &point)
                         unknown28c |= 4;
                         best = score;
                     }
-                    last = segment.index;
+                    last = index;
                 }
             }
         }

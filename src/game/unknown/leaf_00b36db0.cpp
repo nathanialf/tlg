@@ -22,15 +22,15 @@ void FUN_00c89b70(lua_State *s, const char *name, int (*function)(lua_State *sta
  * leaf_00cbc5a0.cpp (the names' temporaries kept in registers once the node
  * maker is defined); single-unit the names are reloaded from their slots */
 Object016b56c0::Object016b56c0(const Name &name)
-    : Object016b85e0(name), mode(0), area(0), areaCost(20.0f), unknown258(0), radius(3.0f),
-      unknown260(0)
+    : Object016b85e0(name), queryType(0), areaId(0), areaCost(20.0f), yfit(0),
+      raycastVUpperLimit(3.0f), raycastVBack(0)
 {
     start.set(D_5945a38->object(Name("NavmeshChecker_S_NODE"), D_5939080));
     goal.set(D_5945a38->object(Name("NavmeshChecker_G_NODE"), D_5939080));
     FUN_00c55dd0(start.get(), this, 0);
     FUN_00c55dd0(goal.get(), this, 0);
-    for (int i = 0; i < 2; ++i)
-        extents[i].set(0.3f, 5.0f, 0.3f, 1.0f);
+    inFromExtents.set(0.3f, 5.0f, 0.3f, 1.0f);
+    inToExtents.set(0.3f, 5.0f, 0.3f, 1.0f);
     if (Object016b89c8 *functions = D_5938c40->functions)
         FUN_00c89b70(functions->state(), "NavmeshCheckerUpdate", FUN_00b36600);
 }

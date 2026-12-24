@@ -51,22 +51,23 @@ static inline Vec4 rotate000a8aa0(const hkMatrix3 &m, const Vec4 &v)
  * Returns 1 when no step was taken; else the direction is set to the last
  * normal with its part along the cast's normal removed (normalized, the old
  * direction kept where that is too short) and 0 is returned. */
-// NONMATCHING: 141 of 146 (728 bytes, the size equal). In the entry block the table's address
-// stands behind the 1.4f store (0xa8ad6, 0xa8add) and the step's zero behind the HK_REAL_MAX
-// store (0xa8af9, 0xa8afc); at 0xa8bc0 the operands are approach * reciprocal, the base's the
-// other way round. With the reciprocal taken ahead of the test 0xa8bc0 is equal, but the base
-// computes it behind the test (0xa8bb4, the jb at 0xa8ba6) and the translation's read
-// (0xa8be7) then stands behind the minimum: 138.
+// NONMATCHING: 145 of 146 (728 bytes, the size equal). At 0xa8bc0 the operands are approach *
+// reciprocal, the base's the other way round. With the reciprocal taken ahead of the test
+// 0xa8bc0 is equal, and it still comes out behind the test (0xa8bb4, the jb at 0xa8ba6), but the
+// translation's read (0xa8be7) then stands behind the minimum.
 int FUN_000a8aa0(const LinearCast000a8aa0 &cast, const SimplexCache000a8aa0 &cacheIn,
                  Vec4 &direction)
 {
+    // the query's input and output declared together (inferred: the output has no constructor
+    // to place it): the base reads the table's address ahead of the 1.4f store and clears the
+    // step ahead of the last limit's (0xa8ad6, 0xa8af9), as 3.3 does with both in scope here
     ConvexQueryInput000a8aa0 input;
+    ConvexQueryOutput000a8aa0 output;
     input.flags = 1;
     const Vec4 tolerance = D_14b2060[2];
     input.scale = 1.4f;
     input.maxDistance = D_14b2060[33];
     input.transform = cast.transform;
-    ConvexQueryOutput000a8aa0 output;
     int step = 0;
     Vec4 dir = direction;
     Vec4 distance = _mm_sub_ps(cast.startDistance, cast.tolerance);

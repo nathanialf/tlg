@@ -319,11 +319,11 @@ static inline void setSegment(Element016d5cb0 &segment, const JointFrame013eb0a0
     segment.unknown70.data() = frame.rotation;
 }
 
-/* derived names: a pair and a vector moved from one toward another by a weight, as lerp013d43c0() moves a number: the end
- * and the start read lane by lane in turn, the end first, the way between them made whole, then scaled, then the start
- * added to it (0x112dfee to 0x112e00e: three differences, three products, three sums; the others: 0x112c1a4 to 0x112c1ed,
- * 0x112c21f to 0x112c291, 0x112c29a, 0x112c315, 0x112c390). A vector's w is the start's: stored with the head's place
- * (0x112e02a), the same word where a set moves itself (0x112c21f to 0x112c402 leave it). */
+/* derived names: a pair and a vector moved from one toward another by a weight, as lerp013d43c0() moves a number, the end
+ * read ahead of the start. The pair's way is made whole, then scaled, then the start added (0x112c1a4 to 0x112c1ed); a
+ * vector goes lane by lane, z's difference, product and sum behind the stores of x and y at each of the four
+ * (0x112c284, 0x112c2ff, 0x112c37a, 0x112c3f5). A vector's w is the start's, the same word where a set moves itself
+ * (0x112c21f to 0x112c402 leave it). */
 static inline Float2 lerp013d43c0(const Float2 &from, const Float2 &to, float weight)
 {
     const Float2 way(to.x - from.x, to.y - from.y);
@@ -332,9 +332,8 @@ static inline Float2 lerp013d43c0(const Float2 &from, const Float2 &to, float we
 
 static inline Float4 lerp013d43c0(const Float4 &from, const Float4 &to, float weight)
 {
-    const Vector0077bac0 way(to.x - from.x, to.y - from.y, to.z - from.z);
-    const Vector0077bac0 step(way.x * weight, way.y * weight, way.z * weight);
-    return Float4(step.x + from.x, step.y + from.y, step.z + from.z, from.w);
+    return Float4((to.x - from.x) * weight + from.x, (to.y - from.y) * weight + from.y,
+                  (to.z - from.z) * weight + from.z, from.w);
 }
 
 /* derived name: lanes() (tlg_game_rotation.h) for the aligned four floats: handed back by value, so the member made
@@ -544,16 +543,18 @@ inline void Command016c1640::followTarget()
         /* pose 3, what is held and pose 6, each segment taken out of the space of the one before it (0x1131785 to
          * 0x11321e8), the held ones under the root's place with the held rotation (0x11317ed, 0x1131808): what turns and
          * moves a held frame into pose 3's is its offset, w pose 3's (0x1131d51) */
+        /* the root and the held rotation are read ahead of the arrays' making (0x1131775, 0x1131785, 0x1131788,
+         * 0x11317bd to 0x11317c9; the first array's first store 0x11317cd) */
+        const Frame016c1128 &root = unknown10->root();
+        Frame016c1128 above3(Float4A(root.unknown0), Float4A(root.unknown10.xyzw));
+        Frame016c1128 aboveHeld(Float4A(root.unknown0), Float4A(frame1920.unknown10.xyzw));
+        Frame016c1128 above6(Float4A(root.unknown0), Float4A(root.unknown10.xyzw));
         Frame016c1128 followed[7]; /* derived name: pose 6's */
         Frame016c1128 offsets[7];  /* derived name */
         Float4A bend(
             VECTOR_W); /* derived name: from the held end's x axis to pose 6's (0x1132173) */
         Float4A neckEnd(0.0f, 0.0f, 0.0f,
                         0.0f); /* derived name: pose 6's last place (0x11320be, 0x113218a) */
-        const Frame016c1128 &root = unknown10->root();
-        Frame016c1128 above3(Float4A(root.unknown0), Float4A(root.unknown10.xyzw));
-        Frame016c1128 aboveHeld(Float4A(root.unknown0), Float4A(frame1920.unknown10.xyzw));
-        Frame016c1128 above6(Float4A(root.unknown0), Float4A(root.unknown10.xyzw));
         for (int i = 0; i < 7; ++i) {
             const Frame016c1128 posed = outOfParentSpace(frameOf(segments3[i]), above3);
             above3 = Frame016c1128(Float4A(posed.unknown0), Float4A(posed.unknown10.xyzw));
@@ -646,7 +647,11 @@ inline void Command016c1640::followTarget()
          * pose 6 (0x1132b1b to 0x1132d09) */
         Frame016c1128 aboveBlended(root);
         for (int i = 0; i < 7; ++i) {
-            setSegment(blended[i], toParentSpace(followed[i], aboveBlended));
+            /* made a pair again ahead of the segment: its rotation read as four plain floats (0x1132c4b), kept beside
+             * the length's making (0x1132c58) and copied so into the segment (0x1132ca7, 0x1132caf), where the neck's
+             * goes over as one aligned vector (0x1130876, 0x113087c) */
+            const Frame016c1128 local = toParentSpace(followed[i], aboveBlended);
+            setSegment(blended[i], JointFrame013eb0a0(local.unknown0, local.unknown10.xyzw));
             aboveBlended = followed[i];
         }
         const Float4A end(followed[6].unknown0);
@@ -1094,8 +1099,10 @@ inline void Command016c1640::placeHead()
     if (unknown18->unknown6c) {
         neckRatio.reset();
         headRatio.reset();
-        neckNow = neckRatio.value;
-        headNow = headRatio.value;
+        /* two plain zeros (0x112dd25, 0x112dd29): the head's value is read on the ways of its step alone (0x112dc74,
+         * 0x112dd0a), none of them behind this test */
+        neckNow = 0.0f;
+        headNow = 0.0f;
     }
     if (support && (baseParamOf(*bird)->ctrlFlags & 0x20) &&
         (baseParamOf(*bird)->ctrlFlags & 0x100)) {
@@ -1140,7 +1147,13 @@ inline void Command016c1640::placeHead()
     const Frame016c1128 place(static_cast<const Float4Data &>(position),
                               static_cast<const Float4Data &>(rotation.xyzw));
 
-    point1400.unaligned() = lerp013d43c0(place.unknown0.unaligned(), pointe60.unaligned(), neckNow);
+    /* the place moved toward the one kept by the neck's ratio, the way between them made whole, then scaled, then added
+     * (0x112dfee to 0x112e00e: three differences, three products, three sums); w the place's (0x112e02a) */
+    const Float4 &here = place.unknown0.unaligned();
+    const Float4 &kept = pointe60.unaligned();
+    const Vector0077bac0 way(kept.x - here.x, kept.y - here.y, kept.z - here.z);
+    const Vector0077bac0 moved(way.x * neckNow, way.y * neckNow, way.z * neckNow);
+    point1400.unaligned() = Float4(moved.x + here.x, moved.y + here.y, moved.z + here.z, here.w);
 
     /* the rotation at +0xe70 as the place sees it: turned by the place's own, undone (0x112dfc3 to 0x112e05e) */
     const Float4A back(-place.unknown10.xyzw.x, -place.unknown10.xyzw.y, -place.unknown10.xyzw.z,

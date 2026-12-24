@@ -447,11 +447,8 @@ inline void Object016d5528::step(const Frame016c1128 &from, float value, float p
         if (results.holds())
             results.FUN_013da3f0();
         Frame016c1128 to(from);
-        if (results.holds() && results.FUN_013da3f0()) {
-            Frame016c1128 found;
-            results.FUN_013da610(found);
-            to = found;
-        }
+        if (results.holds() && results.FUN_013da3f0())
+            to = frameOf(results);
         JointFrame013eb0a0 between;
         FUN_00f861d0(between, from, to, value);
         last->unknown340 = value;
@@ -673,9 +670,9 @@ static inline Float4A swayOf(const Object013f9a30 &step, const FadeModel01052d30
         step.blends().applySlopeStandOffset.current, step.blends().applySlopeStandOffset.start,
         step.target()->applySlopeStandOffset, easedWeight013d43c0(step.time()));
     const FadeOwned01052d30 &owned = *model.owned;
-    return Float4A((owned.unknown1cb0.x + owned.unknown1ca0.x) * weight,
-                   (owned.unknown1cb0.y + owned.unknown1ca0.y) * weight,
-                   (owned.unknown1cb0.z + owned.unknown1ca0.z) * weight, 1.0f);
+    return Float4A((owned.unknown1ca0.x + owned.unknown1cb0.x) * weight,
+                   (owned.unknown1ca0.y + owned.unknown1cb0.y) * weight,
+                   (owned.unknown1ca0.z + owned.unknown1cb0.z) * weight, 1.0f);
 }
 
 /* derived name: normalized() (tlg_game_vector.h) with another vector where the length is under
@@ -984,7 +981,8 @@ inline int Object01052d30::keepHold(const FadeState016c1040 *state, Object013f70
     const Frame016c1128 held = frameAlong(member.member58, reach.frame, 1.0f);
     const int answer = FUN_0105c000(Vector4(held.unknown0), 1, index, 0);
     if (Object013f9340 *last = member.member58.last()) {
-        const Vector013685a0 up = last->results.set.records130[1].unknown40;
+        Vector013685a0 up;
+        up = last->results.set.records130[1].unknown40;
         const FadeTargetEntry013d2490 &place = state->owner->target->entries[reach.entry];
         state->placeEntry(reach.entry);
         const Frame016c1128 now = frameAlong(member.member58, reach.frame, reach.unknown20);
@@ -1751,8 +1749,6 @@ inline Float4A limbLengths(FadeState016c1040 *fade, const Float4A &point, int en
  * end its target entry's rotation (+0x20), each entry's flag 1 and the fade's word at +0x6c set
  * after it: FUN_00fbc9b0 (func_00fba4b0.cpp) over this file's constants, its solver in line
  * (0x1063505 to 0x1063999: the file calls it once) */
-// NONMATCHING: 2,819 bytes for 2,825: every instruction the base's (525 of 525) but the frame, 0x218 for 0x228: the
-// end's rotation has a slot of its own in the base (rbp-0x1e0: 0x1063a3c, 0x1063a4c), here one it shares (rbp-0x70).
 void FUN_01062fb0(FadeState016c1040 *fade, int end, int root, int middle)
 {
     const Vector4 target(fade->owner->target->entries[end].unknown10.unknown0);
@@ -1765,16 +1761,8 @@ void FUN_01062fb0(FadeState016c1040 *fade, int end, int root, int middle)
     turns.root = VECTOR_W.floats();
     turns.middle = VECTOR_W.floats();
     if (solveLimb<FadeState016c1040>(&turns, &reach)) {
-        fade->entries.at(root).unknown0.unknown10.xyzw = turns.root;
-        fade->entries.at(root).unknown40 |= 1;
-        fade->unknown6c = 1;
-        fade->entries.at(middle).unknown0.unknown10.xyzw = turns.middle;
-        fade->entries.at(middle).unknown40 |= 1;
-        fade->unknown6c = 1;
+        fade->setRotation(root, turns.root);
+        fade->setRotation(middle, turns.middle);
     }
-    Float4A rotation;
-    rotation = fade->owner->target->entries[end].unknown10.unknown10.xyzw;
-    fade->entries.at(end).unknown0.unknown10.xyzw = rotation;
-    fade->entries.at(end).unknown40 |= 1;
-    fade->unknown6c = 1;
+    fade->setRotation(end, fade->owner->target->entries[end].unknown10.unknown10.xyzw);
 }
