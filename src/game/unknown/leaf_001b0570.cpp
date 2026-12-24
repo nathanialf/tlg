@@ -31,7 +31,7 @@ struct TypeWalk05945a38 {
     void skipEmpty()
     {
         while (chain < 0x200) {
-            entry = registry->types[chain++];
+            entry = registry->types.buckets[chain++];
             if (entry)
                 break;
         }
@@ -52,10 +52,10 @@ int FUN_001b0570() /* derived name */
 {
     TypeWalk05945a38 walk(D_5945a38);
     while (TypeEntry05945a38 *entry = walk.next()) {
-        Type00503fb0 *type = entry->type;
+        Type00503fb0 *type = entry->value;
         FUN_00c831d0(0, D_15b44d1, type->name.string(),
                      type->parent ? type->parent->name.string() : D_15c054e, type->size,
-                     type->count);
+                     type->objects.count);
     }
     return 0;
 }

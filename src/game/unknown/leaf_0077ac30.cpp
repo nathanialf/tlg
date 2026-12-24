@@ -56,7 +56,7 @@ void Object016ad2f0::slot7(Pose0077bac0 *pose)
     const Float4A rotation = product(product(facing, left), unknownb0);
     const Float4A &own = pose->rotationd0.xyzw;
     const Float4A result = product(Float4A(-own.x, -own.y, -own.z, own.w), rotation);
-    const Float4A turned = FUN_01343bb0(jointPoint, rotation);
+    const Float4A turned = turnedPoint(jointPoint, rotation);
     const Vector0077bac0 offset =
         Vector0077bac0(place) - Vector0077bac0(turned) - Vector0077bac0(pose->pointe0);
     const float fraction = unknown84;

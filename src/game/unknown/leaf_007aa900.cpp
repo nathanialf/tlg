@@ -43,7 +43,7 @@ void Object016addb8::slot5(Object016b85e0 *character, Object016b85e0 *, const Qu
         jointc8 = static_cast<RdNode *>(node38.get())->unknown240;
     const Entry00c14000 &placement = currentPlacement(poseb8, jointc8);
     const Float4A placed =
-        FUN_01343bb0(placement.transform.position, rotation.xyzw) + Vector0077bac0(position);
+        turnedPoint(placement.transform.position, rotation.xyzw) + Vector0077bac0(position);
     Quaternion product;
     FUN_013439c0(&product.xyzw, &rotation.xyzw, &placement.transform.rotation.xyzw);
     if (parameter.get()->DistanceFromReferenceBone > 0.0f &&
@@ -53,7 +53,7 @@ void Object016addb8::slot5(Object016b85e0 *character, Object016b85e0 *, const Qu
         if (reference != -1) {
             const Entry00c14000 &bone = currentPlacement(poseb8, reference);
             const Float4A from =
-                FUN_01343bb0(bone.transform.position, rotation.xyzw) + Vector0077bac0(position);
+                turnedPoint(bone.transform.position, rotation.xyzw) + Vector0077bac0(position);
         }
     }
     held100.set(sensor);

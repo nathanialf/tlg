@@ -19,8 +19,9 @@ void FUN_00cbc0d0(Object05945a38 *self, Object016b9108 *object) /* derived name 
     D_17ac870[name.index].record18 = 0;
     for (Type00503fb0 *table = object->type; table; table = table->parent) {
         table->lock.lock();
-        if (table->bucketCount) {
-            Type00503fb0::Entry **bucket = &table->buckets[name.index % table->bucketCount];
+        if (table->objects.bucketCount) {
+            Type00503fb0::Entry **bucket =
+                &table->objects.buckets[name.index % table->objects.bucketCount];
             Type00503fb0::Entry *previous = 0;
             for (Type00503fb0::Entry *entry = *bucket; entry; entry = entry->next) {
                 if (entry->key == name.index) {
@@ -29,9 +30,9 @@ void FUN_00cbc0d0(Object05945a38 *self, Object016b9108 *object) /* derived name 
                     else
                         *bucket = entry->next;
                     entry->name.release();
-                    entry->next = table->freeEntries;
-                    table->freeEntries = entry;
-                    --table->count;
+                    entry->next = table->objects.freeEntries;
+                    table->objects.freeEntries = entry;
+                    --table->objects.count;
                     break;
                 }
                 previous = entry;

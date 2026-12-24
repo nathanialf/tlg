@@ -22,7 +22,7 @@ void Object016add18::slot6(const Quaternion &rotation, const Float4A &position, 
         }
         const Entry00c14000 &placement = pose->entries40[joint];
         const Float4A placed =
-            FUN_01343bb0(placement.transform.position, rotation.xyzw) + Vector0077bac0(position);
+            turnedPoint(placement.transform.position, rotation.xyzw) + Vector0077bac0(position);
         Quaternion product;
         FUN_013439c0(&product.xyzw, &rotation.xyzw, &placement.transform.rotation.xyzw);
         FUN_007a7ef0(product.xyzw, placed);

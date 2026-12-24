@@ -60,7 +60,7 @@ int FUN_00e73d90(lua_State *state) /* derived name */
                     FUN_00d91880(state, 0, 0);
                     for (unsigned i = 0; i < properties.size(); ++i) {
                         const Property00e78f90 *entry = properties.at(i);
-                        if (entry->unknown9)
+                        if (entry->bits.unknown9)
                             continue;
                         pushString(state, entry->name14.string());
                         FUN_00e78f90(state, entry);

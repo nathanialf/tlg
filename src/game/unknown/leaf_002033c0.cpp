@@ -36,25 +36,25 @@ void RecordList002033c0::push(const Record002033c0 &record)
 void Record002033c0::setNamed(int kind, int flags, const void *named, const Name &field, int offset,
                               int word8)
 {
-    unknown0 = kind;
-    unknown4 = flags;
+    this->kind = kind;
+    this->flags = flags;
     unknown8 = word8;
-    unknownc = -1;
-    unknown10 = offset;
+    index = -1;
+    this->offset = offset;
     name14 = field;
-    name18 = Name();
-    unknown20 = named;
+    className = Name();
+    enumeration = static_cast<Enumeration00e78f90 *>(const_cast<void *>(named));
 }
 
 void Record002033c0::set(int kind, int flags, const Name &field, const Name &type, int offset,
                          int word8)
 {
-    unknown0 = kind;
-    unknown4 = flags;
+    this->kind = kind;
+    this->flags = flags;
     unknown8 = word8;
-    unknownc = -1;
-    unknown10 = offset;
+    index = -1;
+    this->offset = offset;
     name14 = field;
-    name18 = type;
-    unknown20 = 0;
+    className = type;
+    enumeration = 0;
 }

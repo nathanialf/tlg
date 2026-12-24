@@ -43,8 +43,8 @@ void Object016a9238::FUN_003e8300(const Array05943280<Owner00908fb0 *> &owners, 
         for (unsigned j = 0; j < count; ++j) {
             Object016a9200 *obstacle = static_cast<Object016a9200 *>(Ai2Obstacle.at(j).get());
             const Float4A turned =
-                FUN_01343bb0(obstacle->translation(), rotationOf(obstacle->rotation()));
-            const Float4A offset = FUN_01343bb0(turned, rotation);
+                turnedPoint(obstacle->translation(), rotationOf(obstacle->rotation()));
+            const Float4A offset = turnedPoint(turned, rotation);
             Float4A point = position + Vector0077bac0(offset);
             point.y -= obstacle->height * 0.5f;
             obstacle->handles[i] =

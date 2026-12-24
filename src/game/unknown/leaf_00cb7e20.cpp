@@ -10,10 +10,11 @@ int FUN_00cb7e20(const Type00503fb0 *type, const Name &name, Property00e78f90 *p
     if (type) {
         const unsigned key = name.index;
         for (; type; type = type->parent) {
-            if (type->propertyChains == 0)
+            if (type->properties.chainCount == 0)
                 continue;
-            for (PropertyNode00cb7e20 *node = type->properties[key % type->propertyChains]; node;
-                 node = node->next) {
+            for (PropertyNode00cb7e20 *node =
+                     type->properties.chains[key % type->properties.chainCount];
+                 node; node = node->next) {
                 if (node->key == key) {
                     found = 1;
                     if (property)

@@ -35,7 +35,7 @@ int FUN_00477b80(lua_State *state) /* derived name */
     if (!name.index)
         return 0;
     const Property00e78f90 *property = findProperty(object->type, name);
-    if (!property || property->unknown9 || property->isArray || property->kind != 1)
+    if (!property || property->bits.unknown9 || property->bits.isArray || property->kind != 1)
         return 0;
     if (!property->enumeration || property->enumeration->kind != 1)
         return 0;

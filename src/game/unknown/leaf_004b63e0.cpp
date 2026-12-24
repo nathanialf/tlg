@@ -27,7 +27,7 @@ static inline bool isTargetTilted(const SoldierTargetItem *self)
     Float4A rotation;
     if (!targetRotation(self, rotation))
         return true;
-    const Float4A axis = FUN_01343bb0(Float4A(1.0f, 0.0f, 0.0f, 0.0f), rotation);
+    const Float4A axis = turnedPoint(Float4A(1.0f, 0.0f, 0.0f, 0.0f), rotation);
     return fabsf(axis.y) > 0.25f;
 }
 

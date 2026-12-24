@@ -25,7 +25,8 @@ typedef double f64;
 #define NOINLINE __attribute__((noinline))
 
 /* Takes a function in line at every call whatever its cost (the compiler's
- * always-inline attribute). On slerp() (tlg_game_vector.h) alone.
+ * always-inline attribute). On slerp() (tlg_game_vector.h, D168) and the
+ * collision dispatcher's two dispatches (tlg_hk_reflect.h, D174).
  * Measured: the base holds its body in line at every site read, in files with
  * up to 18 of them (nine functions read one file's VECTOR_W, 0x5ad7990; ten
  * sites read 0x5ad5380), where this compiler's file stage prices the body at 495 to 555

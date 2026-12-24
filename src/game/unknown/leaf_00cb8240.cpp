@@ -9,8 +9,8 @@
  * read before the lock is given back (0xcb8454). */
 int FUN_00cb8240(Type00503fb0 *self, Array05943280<Object016b9108 *> *objects)
 {
-    ScopedLock05945a38 lock(&self->lock);
-    objects->reserve(objects->size() + self->count);
+    MutexLock013847e0 lock(self->lock);
+    objects->reserve(objects->size() + self->objects.count);
     Type00503fb0::Iterator iterator(self);
     while (!iterator.done()) {
         Object016b9108 *object = iterator.next();
@@ -31,8 +31,8 @@ int FUN_00cb8240(Type00503fb0 *self, Array05943280<Object016b9108 *> *objects)
 int FUN_00cb7f50(Type00503fb0 *self, Object0134f620 *objects)
 {
     D_5945a38->lock201028.lock();
-    ScopedLock05945a38 lock(&self->lock);
-    objects->reserve(objects->size() + self->count);
+    MutexLock013847e0 lock(self->lock);
+    objects->reserve(objects->size() + self->objects.count);
     Type00503fb0::Iterator iterator(self);
     while (!iterator.done()) {
         Object016b9108 *object = iterator.next();

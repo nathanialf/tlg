@@ -7,37 +7,15 @@
 #include "tlg_game_enumeration00e78f90.h"
 #include "tlg_game_name.h"
 #include "tlg_game_object016b9108.h"
+#include "tlg_game_propertyrecord00e78f90.h"
 #include "tlg_game_type.h"
 #include "tlg_hks_string.h"
-
-/* 0x28 bytes: the value of an entry of a type's table of properties
- * (FUN_00cb7e20 copies it out: the first 0x14 bytes, the two names, the
- * enumeration). A local one has only its names made (`mov qword
- * [rbp-0x9c], 0` at 0xe66ecf) */
-struct Property00e78f90 { /* derived name */
-    int kind;             /* +0x0 */
-    /* +0x4: one word of flags: bit 16 the array flag ("isArray", read as
-     * the word at +0x6: `movzx eax, word [r14+6]` at 0xe7908a), bit 9 and
-     * bit 16 tested in one `test dword [rdi+0xc], 0x10200` (0xe7760e) */
-    unsigned unknown4 : 9;
-    unsigned unknown9 : 1; /* bit 9 */
-    unsigned unknown10 : 6;
-    unsigned isArray : 1; /* bit 16 */
-    unsigned unknown17 : 15;
-    u32 unknown8; /* +0x8 */
-    int index;    /* +0xc: the property's place in the type's list (FUN_00cb89b0, 0xcb8a93) */
-    /* +0x10: the field's offset in the object (FUN_013ca090: `mov r10d,
-     * [r14+0x10]; add r10, r8`) */
-    unsigned offset;
-    Name name14;                      /* +0x14 */
-    Name className;                   /* +0x18 */
-    Enumeration00e78f90 *enumeration; /* +0x20 */
-};
 
 /* derived names: an entry of a type's table of properties: the name's
  * index, the property and the next entry of its chain. 0x38 bytes. */
 struct PropertyNode00cb7e20 {   /* derived name */
     unsigned key;               /* +0x0 */
+    Name name;                  /* +0x4: a reference to the name (0xcbb484, 0xcbb4f5) */
     Property00e78f90 property;  /* +0x8 */
     PropertyNode00cb7e20 *next; /* +0x30 */
 };
@@ -48,9 +26,10 @@ struct PropertyNode00cb7e20 {   /* derived name */
 inline const Property00e78f90 *findProperty(const Type00503fb0 *type, const Name &name)
 {
     for (; type; type = type->parent) {
-        if (type->propertyChains == 0)
+        if (type->properties.chainCount == 0)
             continue;
-        for (const PropertyNode00cb7e20 *node = type->properties[name.index % type->propertyChains];
+        for (const PropertyNode00cb7e20 *node =
+                 type->properties.chains[name.index % type->properties.chainCount];
              node; node = node->next) {
             if (node->key == name.index)
                 return &node->property;

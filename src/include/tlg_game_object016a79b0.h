@@ -8,19 +8,27 @@
 #include "tlg_game_array01343a80.h"
 #include "tlg_game_name.h"
 #include "tlg_game_namelists01347f20.h"
+#include "tlg_game_names013490a0.h"
 #include "tlg_game_nametable.h"
 #include "tlg_game_object016b9108.h"
 
-/* derived names: the object an entry owns, deleted through its virtual
- * destructor (slot 1, `call [rax+8]`). Its class is not traced. */
-class Object013480b0 /* derived name */
+/* derived names: the class whose vtable is at 0x16c7290
+ * (config/vtables.derived.base.txt): an array of Names at +0x10. An entry of
+ * the tables at +0x28c8 and +0x2948 of Object016a79b0 owns one and deletes it
+ * through its virtual destructor (slot 1, `call [rax+8]`); FUN_00294950 makes
+ * it, zeroed whole ahead of its vptr (0x294e16 to 0x294e27). The destructor is
+ * the class's key function (leaf_0134a180.cpp), so that unit emits the
+ * vtable. A counted class of three slots, as Object016c72b8 (the vtable's
+ * third slot, 0x16c72b0, is 0x69a0). */
+class Object016c7290 : public Counted00c14bc0 /* derived name */
 {
   public:
-    virtual ~Object013480b0();
+    virtual ~Object016c7290();
 
-    u8 unknown8[0x8];
-    /* +0x10: names (FUN_00312520 adds each to the condor's +0x530) */
-    Array05943280<Name> names10;
+    /* +0x10: names (FUN_00312520 adds each to the condor's +0x530), the array
+     * with the lock: its word at +0x24 cleared behind the owner's index
+     * where FUN_00294950 makes one (0x294e51) */
+    Array01343a80<Name> names10;
 };
 
 /* derived names: an entry of the tables of 12 buckets at +0x28c8 and
@@ -31,13 +39,13 @@ struct Entry013480b0 /* derived name */
 {
     ~Entry013480b0()
     {
-        delete object;
+        delete value;
     }
 
-    u32 hash;               /* +0x0 */
-    Name name;              /* +0x4 */
-    Object013480b0 *object; /* +0x8 */
-    Entry013480b0 *next;    /* +0x10 */
+    u32 hash;              /* +0x0 */
+    Name name;             /* +0x4 */
+    Object016c7290 *value; /* +0x8 */
+    Entry013480b0 *next;   /* +0x10 */
 };
 
 /* derived names: an entry of the inner tables of 24 buckets, 0x18 bytes:
@@ -75,18 +83,6 @@ struct Entry013481a0 /* derived name */
  * INFERRED: the declaration, from the calls */
 extern template void NameTable<Entry013481a0, 256>::clear();
 
-/* derived names: a range of values of a link (48 bytes): from `low` up to
- * `high` (a negative high has no bound: 99999), and with flag 2 a name of
- * its own at +0x10 */
-struct Range002e1b30 { /* derived name */
-    int low;           /* +0x0 */
-    int high;          /* +0x4 */
-    unsigned flags;    /* +0x8: bit 1, the range has its own name */
-    u8 unknownc[0x4];
-    Name name; /* +0x10 */
-    u8 unknown14[0x1c];
-};
-
 /* derived names: a link of a chain, the class whose vtable is at 0x16c72b8
  * (config/vtables.derived.base.txt: stored where the script's
  * "Ai2RegisterCondorTransition", FUN_00295700, makes one, 0x58 bytes): its
@@ -95,7 +91,8 @@ struct Range002e1b30 { /* derived name */
  * searched. Its entry in the table at +0x29c8 of Object016a79b0 deletes it
  * through its virtual destructor (slot 1, `call [rax+8]`, in that class's
  * destructor). A counted class of three
- * slots (the vtable ends at 0x16c72e0). */
+ * slots (the vtable ends at 0x16c72e0), its destructor the key function
+ * (leaf_01349ef0.cpp, which emits the vtable). */
 class Object016c72b8 : public Counted00c14bc0 /* derived name */
 {
   public:
@@ -113,11 +110,11 @@ class Object016c72b8 : public Counted00c14bc0 /* derived name */
     Name nameOf(int value) const /* derived name */
     {
         for (unsigned i = 2; i < ranges.size(); ++i) {
-            const Range002e1b30 &range = ranges.at(i);
+            const Names013490a0 &range = ranges.at(i);
             int high = range.high < 0 ? 99999 : range.high;
             if (range.low <= value && value < high) {
                 if (range.flags & 2)
-                    return range.name;
+                    return range.names[1];
                 break;
             }
         }
@@ -134,7 +131,7 @@ class Object016c72b8 : public Counted00c14bc0 /* derived name */
      * (FUN_002e24a0: `mov eax, [r15+r12*4+0x18]`); the second, at +0x1c,
      * the link after it */
     Name names[9];
-    Array01343a80<Range002e1b30> ranges; /* +0x40: its lock at +0x54 */
+    Array01343a80<Names013490a0> ranges; /* +0x40: its lock at +0x54 */
 };
 
 /* derived names: an entry of the links' table by name (24 bytes), the
@@ -210,16 +207,24 @@ class Object016a79b0 : public Object016b9108 /* derived name */
 
   private:
     u8 unknown24[0x4];
-    NameTable<Entry013481a0, 256> tables28;   /* +0x28 */
-    NameTable<Entry013481a0, 256> tables848;  /* +0x848 */
-    NameTable<Entry013481a0, 256> tables1068; /* +0x1068 */
-    NameTable<Entry013481a0, 256> tables1888; /* +0x1888 */
-    NameTable<Entry013481a0, 256> tables20a8; /* +0x20a8 */
-    NameTable<Entry013480b0, 12> objects28c8; /* +0x28c8 */
-    NameTable<Entry013480b0, 12> objects2948; /* +0x2948 */
 
   public:
-    NameTable<LinkEntry002e1b30, 10> links; /* +0x29c8: the links by name (FUN_002e14e0) */
+    /* the parameters of an interest by its name, a table of floats by name
+     * for each, one table a kind of character. Public: the script's
+     * "Ai2RegisterInterestParam", FUN_00293f30, takes the address of the one
+     * its first argument names (0x2941b5, 0x29423a, 0x2942ba, 0x29433a,
+     * 0x2943bb) */
+    NameTable<Entry013481a0, 256> tables28;   /* +0x28: "Condor" */
+    NameTable<Entry013481a0, 256> tables848;  /* +0x848: "Soldier" */
+    NameTable<Entry013481a0, 256> tables1068; /* +0x1068: "Player" */
+    NameTable<Entry013481a0, 256> tables1888; /* +0x1888: "Arico" */
+    NameTable<Entry013481a0, 256> tables20a8; /* +0x20a8: "EnemyCondor" */
+
+    /* the script function FUN_00294950 takes the address of either
+     * (0x294b17, 0x294c8a) */
+    NameTable<Entry013480b0, 12> objects28c8; /* +0x28c8: the player's */
+    NameTable<Entry013480b0, 12> objects2948; /* +0x2948: the condors' */
+    NameTable<LinkEntry002e1b30, 10> links;   /* +0x29c8: the links by name (FUN_002e14e0) */
 
     /* +0x2a38: nonzero for the script's "Ai2RegisterCondorTransition" to
      * register a link (FUN_00295700: `cmp dword [r15+0x2a38], 0`) */

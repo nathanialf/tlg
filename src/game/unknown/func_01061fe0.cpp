@@ -772,6 +772,22 @@ static inline Float4 turnedBack(const Quaternion &rotation, const Float4A &direc
 
 extern Type00503fb0 *D_5814e08; /* the character's type, registered "CustomProxyExt" */
 
+/* derived names: a vector for each of the two members and a word of zero behind them, which
+ * nothing here reads. The class is inferred from its stores. The vectors clear themselves: what is
+ * left of that is the second's and the word's, 20 bytes from +0x10 on (0x105b949 to 0x105b95e;
+ * twice in FUN_00f40940, 0xf457fd and 0xf45808 to 0xf45818), the first's is gone under its value */
+struct SideVectors010532f0 { /* derived name */
+
+    SideVectors010532f0(const Float4A &first, const Float4A &second) : unknown20(0)
+    {
+        values[0].floats() = first;
+        values[1].floats() = second;
+    }
+
+    Vector4 values[2]; /* +0x0 */
+    int unknown20;     /* +0x20 */
+};
+
 /* derived names: what one of the two members is placed with: the target's entry it
  * follows, the lists of FUN_010532f0, and the entry's frame (0x70 bytes, two at
  * rsp+0x430 and rsp+0x4a0: 0x10555b9 to 0x10556e9) */
@@ -918,6 +934,21 @@ static inline void resetFrame(Frame016c1128 &frame)
     frame.resetSecond();
 }
 
+/* derived name: a place and a rotation made from a frame taken into another's space: less that
+ * one's place, turned back by its rotation. The hold's object, or its goal, is placed under its
+ * slot so at five sites, one sequence at each, the two stores with it (0x10569b3 to 0x1056ad1,
+ * 0x1056b51 to 0x1056c9e, 0x1056cf3 to 0x1056e40, 0x1057a7f to 0x1057b7a, 0x10582f7 to 0x1058404).
+ * That they stand in a function of their own is inferred from the one slot of the first four
+ * (rsp+0x560) */
+static inline void placeUnder(Float4A &place, Quaternion &rotation, const Frame016c1128 &frame,
+                              const Frame016c1128 &parent)
+{
+    const Frame016c1128 wanted =
+        underRotation(offsetFrom(frame, parent.unknown0), parent.unknown10);
+    place = wanted.unknown0;
+    rotation = wanted.unknown10;
+}
+
 /* derived name: how hard the object is drawn to its place and to its turn. Both are read ahead of the
  * first one's store at 0x1056b26, 0x1056b2c, 0x1056b32 and at 0x105828c, 0x1058298, 0x105829f */
 static inline void setPulls(Object013f7390 &hand, float position, float rotation)
@@ -969,11 +1000,7 @@ inline int Object01052d30::takeHold(const FadeState016c1040 *state, Object013f70
         Object013f7390 &hand = member.unknown100;
         setPulls(hand, pull->position, pull->rotation);
         if (hand.slots[0].count != 0) {
-            const Frame016c1128 wanted =
-                underRotation(offsetFrom(reach.frame, hand.slots[0].frame.unknown0),
-                              hand.slots[0].frame.unknown10);
-            hand.goal = wanted.unknown0;
-            hand.goalRotation = wanted.unknown10;
+            placeUnder(hand.goal, hand.goalRotation, reach.frame, hand.slots[0].frame);
         }
 
         spring(hand.unknown0, hand.goal, hand.speed, hand.positionPull, step);
@@ -1038,7 +1065,8 @@ inline int Object01052d30::keepHold(const FadeState016c1040 *state, Object013f70
         state->placeEntry(reach.entry);
         const Frame016c1128 now = frameAlong(member.member58, reach.frame, reach.unknown20);
         reach.frame.unknown10 = FUN_0105db20(place.unknown50, Vector4(now.unknown0), up, index);
-        FUN_013f74d0(&member.unknown100, last->results.set.node38.get());
+        /* the parent of the node the set follows: two loads, 0x10558ca and 0x10558d6 */
+        FUN_013f74d0(&member.unknown100, last->results.set.node38.get()->parent);
     } else {
         FUN_013f74d0(&member.unknown100, model->unknown230);
     }
@@ -1073,6 +1101,211 @@ inline int Object01052d30::keepHold(const FadeState016c1040 *state, Object013f70
         last->unknown344 = 0;
     unknown418 = 0.0f;
     return 0;
+}
+
+/* derived name: how far the member is to the side of the root's frame, and how far the body leans
+ * and the root slides after it (0x1059e90 to 0x105ba97): one entry, one end, a target's test and a
+ * frame of its own. That it is a function is inferred from the side: an int at its two uses
+ * (0x105b13a and 0x105b13d to 0x105b149, 0x105b965) beside the loop's whole counter (0x1058c12) */
+inline void Object01052d30::leanAfter(const Object013f7070 &member, Reach010532f0 &reach, int index)
+{
+    if (!member470.target())
+        return;
+
+    Frame016c1128 frame;
+    placeAtRoot(frame, *model);
+    const Vector4Loop &offset = blendTo013d43c0(
+        member470.blends().basePosOffset.current, member470.blends().basePosOffset.start,
+        member470.target()->basePosOffset, easedWeight013d43c0(member470.time()));
+    moveTurned(frame, offset);
+    const float &rollStartAngle = blendTo013d43c0(
+        member470.blends().rollStartAngle.current, member470.blends().rollStartAngle.start,
+        member470.target()->rollStartAngle, easedWeight013d43c0(member470.time()));
+    const float &rollMidAngle = blendTo013d43c0(
+        member470.blends().rollMidAngle.current, member470.blends().rollMidAngle.start,
+        member470.target()->rollMidAngle, easedWeight013d43c0(member470.time()));
+    const float &rollEndAngle = blendTo013d43c0(
+        member470.blends().rollEndAngle.current, member470.blends().rollEndAngle.start,
+        member470.target()->rollEndAngle, easedWeight013d43c0(member470.time()));
+    const float &rollStartDistance = blendTo013d43c0(
+        member470.blends().rollStartDistance.current, member470.blends().rollStartDistance.start,
+        member470.target()->rollStartDistance, easedWeight013d43c0(member470.time()));
+    const float &rollMidDistance = blendTo013d43c0(
+        member470.blends().rollMidDistance.current, member470.blends().rollMidDistance.start,
+        member470.target()->rollMidDistance, easedWeight013d43c0(member470.time()));
+    const float &rollEndDistance = blendTo013d43c0(
+        member470.blends().rollEndDistance.current, member470.blends().rollEndDistance.start,
+        member470.target()->rollEndDistance, easedWeight013d43c0(member470.time()));
+    const Float4A &place = member.unknown20.unknown0;
+    const float height = pointInto(frame, place).y;
+    const Float4 toMember(place.x - frame.unknown0.x, place.y - frame.unknown0.y,
+                          place.z - frame.unknown0.z, place.w);
+    const Float4A front = axisZ(frame.unknown10.xyzw);
+    Float4A beside;
+    FUN_01062bd0(beside.unaligned(), toMember, front.x, front.y, front.z);
+    const float side = turnedBack(frame.unknown10, beside).x;
+    const Float4A up = axisY(frame.unknown10.xyzw);
+    Float4A level;
+    FUN_01062bd0(level.unaligned(), toMember, up.x, up.y, up.z);
+    const float ahead = turnedBack(frame.unknown10, level).z; /* read at 0x105b8b4 */
+    const float &rollStartHeight = blendTo013d43c0(
+        member470.blends().rollStartHeight.current, member470.blends().rollStartHeight.start,
+        member470.target()->rollStartHeight, easedWeight013d43c0(member470.time()));
+    const float &rollMidHeight = blendTo013d43c0(
+        member470.blends().rollMidHeight.current, member470.blends().rollMidHeight.start,
+        member470.target()->rollMidHeight, easedWeight013d43c0(member470.time()));
+    const float &rollEndHeight = blendTo013d43c0(
+        member470.blends().rollEndHeight.current, member470.blends().rollEndHeight.start,
+        member470.target()->rollEndHeight, easedWeight013d43c0(member470.time()));
+    const float &rollHeightRatioStart = blendTo013d43c0(
+        member470.blends().rollHeightRatioStart.current,
+        member470.blends().rollHeightRatioStart.start, member470.target()->rollHeightRatioStart,
+        easedWeight013d43c0(member470.time()));
+    const float &rollHeightRatioMid = blendTo013d43c0(
+        member470.blends().rollHeightRatioMid.current, member470.blends().rollHeightRatioMid.start,
+        member470.target()->rollHeightRatioMid, easedWeight013d43c0(member470.time()));
+    const float &rollHeightRatioEnd = blendTo013d43c0(
+        member470.blends().rollHeightRatioEnd.current, member470.blends().rollHeightRatioEnd.start,
+        member470.target()->rollHeightRatioEnd, easedWeight013d43c0(member470.time()));
+    const float &rollWeightPelvis = blendTo013d43c0(
+        member470.blends().rollWeightPelvis.current, member470.blends().rollWeightPelvis.start,
+        member470.target()->rollWeightPelvis, easedWeight013d43c0(member470.time()));
+    const float &rollWeightRoot = blendTo013d43c0(
+        member470.blends().rollWeightRoot.current, member470.blends().rollWeightRoot.start,
+        member470.target()->rollWeightRoot, easedWeight013d43c0(member470.time()));
+    const float &rollWeightSpine = blendTo013d43c0(
+        member470.blends().rollWeightSpine.current, member470.blends().rollWeightSpine.start,
+        member470.target()->rollWeightSpine, easedWeight013d43c0(member470.time()));
+    const float &rollWeightSpine1 = blendTo013d43c0(
+        member470.blends().rollWeightSpine1.current, member470.blends().rollWeightSpine1.start,
+        member470.target()->rollWeightSpine1, easedWeight013d43c0(member470.time()));
+    const float &rollWeightSpine2 = blendTo013d43c0(
+        member470.blends().rollWeightSpine2.current, member470.blends().rollWeightSpine2.start,
+        member470.target()->rollWeightSpine2, easedWeight013d43c0(member470.time()));
+    const float &rollWeightSpine3 = blendTo013d43c0(
+        member470.blends().rollWeightSpine3.current, member470.blends().rollWeightSpine3.start,
+        member470.target()->rollWeightSpine3, easedWeight013d43c0(member470.time()));
+    /* the share of the distance the member's height leaves (0x105ac61 to 0x105ae54) */
+    float along;
+    float from;
+    float to;
+    if (height < rollMidHeight) {
+        along = ((rollStartHeight > height ? rollStartHeight : height) - rollStartHeight) /
+                (rollMidHeight - rollStartHeight);
+        from = rollHeightRatioStart;
+        to = rollHeightRatioMid;
+    } else {
+        along = ((height < rollEndHeight ? height : rollEndHeight) - rollMidHeight) /
+                (rollEndHeight - rollMidHeight);
+        from = rollHeightRatioMid;
+        to = rollHeightRatioEnd;
+    }
+    const float eased = easeInOutSine(along);
+    const float ratio = from * (1.0f - eased) + to * eased;
+    const float distance = ratio * fabsf(side);
+    /* in to the middle distance, out from it (0x105ae76 to 0x105af90) */
+    float lean;
+    if (distance < rollMidDistance) {
+        lean = fade013e7030::easeInSine(
+            ((rollStartDistance > distance ? rollStartDistance : distance) - rollStartDistance) /
+            (rollMidDistance - rollStartDistance));
+    } else {
+        lean = fade013e7030::easeOutSine(
+            ((distance < rollEndDistance ? distance : rollEndDistance) - rollMidDistance) /
+            (rollEndDistance - rollMidDistance));
+    }
+    /* the pelvis, the root and the spine leaned (0x105af90 to 0x105b26d) */
+    static const int D_1523f60[6] = {27, 2, 3, 4, 5, 6};
+    const Float4A axes[6] = {VECTOR_Y.floats(), VECTOR_X.floats(), VECTOR_X.floats(),
+                             VECTOR_Y.floats(), VECTOR_Y.floats(), VECTOR_Y.floats()};
+    const float weights[6] = {rollWeightPelvis, rollWeightRoot,   rollWeightSpine,
+                              rollWeightSpine1, rollWeightSpine2, rollWeightSpine3};
+    /* three words set in the frame at each member, the zero ahead of the two signs (0x105b113,
+     * then 0x105b125 to 0x105b12f; FUN_00f40940 the same: 0xf44c11, then 0xf44c5d), where an
+     * array with an initialiser of constants is a table of the file's */
+    float signs[3];
+    signs[2] = 0.0f;
+    signs[0] = 1.0f;
+    signs[1] = -1.0f;
+    const float leaned = reach.unknown20 * 0.3f;
+    for (int k = 0; k < 6; ++k) {
+        const float angle = distance < rollMidDistance
+                                ? rollStartAngle * (1.0f - lean) + rollMidAngle * lean
+                                : rollMidAngle * (1.0f - lean) + rollEndAngle * lean;
+        const Object00206a90 turn(axes[k].x, axes[k].y, axes[k].z,
+                                  angle * leaned * weights[k] * signs[index]);
+        rotateBy(reach.frames->at(D_1523f60[k]).unknown10.xyzw, turn.rotation);
+    }
+    /* the root slides out to the member's side and down, by its distance as it leans, less
+     * where the member is well ahead or behind (0x105b26d to 0x105ba97) */
+    const float &rootSlideStartDistance = blendTo013d43c0(
+        member470.blends().rootSlideStartDistance.current,
+        member470.blends().rootSlideStartDistance.start, member470.target()->rootSlideStartDistance,
+        easedWeight013d43c0(member470.time()));
+    const float &rootSlideMidDistance = blendTo013d43c0(
+        member470.blends().rootSlideMidDistance.current,
+        member470.blends().rootSlideMidDistance.start, member470.target()->rootSlideMidDistance,
+        easedWeight013d43c0(member470.time()));
+    const float &rootSlideEndDistance = blendTo013d43c0(
+        member470.blends().rootSlideEndDistance.current,
+        member470.blends().rootSlideEndDistance.start, member470.target()->rootSlideEndDistance,
+        easedWeight013d43c0(member470.time()));
+    const float &rootSlideHorizontalStartOffset = blendTo013d43c0(
+        member470.blends().rootSlideHorizontalStartOffset.current,
+        member470.blends().rootSlideHorizontalStartOffset.start,
+        member470.target()->rootSlideHorizontalStartOffset, easedWeight013d43c0(member470.time()));
+    const float &rootSlideVerticalStartOffset = blendTo013d43c0(
+        member470.blends().rootSlideVerticalStartOffset.current,
+        member470.blends().rootSlideVerticalStartOffset.start,
+        member470.target()->rootSlideVerticalStartOffset, easedWeight013d43c0(member470.time()));
+    const float &rootSlideHorizontalMidOffset = blendTo013d43c0(
+        member470.blends().rootSlideHorizontalMidOffset.current,
+        member470.blends().rootSlideHorizontalMidOffset.start,
+        member470.target()->rootSlideHorizontalMidOffset, easedWeight013d43c0(member470.time()));
+    const float &rootSlideVerticalMidOffset = blendTo013d43c0(
+        member470.blends().rootSlideVerticalMidOffset.current,
+        member470.blends().rootSlideVerticalMidOffset.start,
+        member470.target()->rootSlideVerticalMidOffset, easedWeight013d43c0(member470.time()));
+    const float &rootSlideHorizontalEndOffset = blendTo013d43c0(
+        member470.blends().rootSlideHorizontalEndOffset.current,
+        member470.blends().rootSlideHorizontalEndOffset.start,
+        member470.target()->rootSlideHorizontalEndOffset, easedWeight013d43c0(member470.time()));
+    const float &rootSlideVerticalEndOffset = blendTo013d43c0(
+        member470.blends().rootSlideVerticalEndOffset.current,
+        member470.blends().rootSlideVerticalEndOffset.start,
+        member470.target()->rootSlideVerticalEndOffset, easedWeight013d43c0(member470.time()));
+    float outward;
+    float down;
+    if (distance < rootSlideMidDistance) {
+        const float share = fade013e7030::easeOutSine(
+            ((rootSlideStartDistance > distance ? rootSlideStartDistance : distance) -
+             rootSlideStartDistance) /
+            (rootSlideMidDistance - rootSlideStartDistance));
+        outward =
+            rootSlideHorizontalStartOffset * (1.0f - share) + rootSlideHorizontalMidOffset * share;
+        down = rootSlideVerticalStartOffset * (1.0f - share) + rootSlideVerticalMidOffset * share;
+    } else {
+        const float share = fade013e7030::easeInSine(
+            ((distance < rootSlideEndDistance ? distance : rootSlideEndDistance) -
+             rootSlideMidDistance) /
+            (rootSlideEndDistance - rootSlideMidDistance));
+        outward =
+            rootSlideHorizontalMidOffset * (1.0f - share) + rootSlideHorizontalEndOffset * share;
+        down = rootSlideVerticalMidOffset * (1.0f - share) + rootSlideVerticalEndOffset * share;
+    }
+    const float away = fabsf(ahead);
+    const float near = away < 0.0f ? 0.0f : (away < 0.5f ? away : 0.5f);
+    const float slid = ratio * reach.unknown20 * (1.0f - fade013e7030::easeOutSine(near / 0.5f));
+    const Float4A across = axisX(frame.unknown10.xyzw);
+    /* the first member's side is against the axis (0x105b986 to 0x105b9dd) */
+    const SideVectors010532f0 sides(Float4A(-across.x, -across.y, -across.z, across.w), across);
+    const Float4A &way = sides.values[index].floats();
+    const float amount = outward * slid;
+    const Float4 aside(way.x * amount, way.y * amount, way.z * amount, 0.0f);
+    const Float4A above = axisY(frame.unknown10.xyzw);
+    const float drop = down * slid;
+    reach.slide =
+        Float4A(aside.x - above.x * drop, aside.y - above.y * drop, aside.z - above.z * drop, 0.0f);
 }
 
 /* derived names: the step of the model's fade: its rate's period, its root
@@ -1267,15 +1500,14 @@ void Object01052d30::FUN_010532f0(FadeState016c1040 *state)
 
         /* the member's list, then the frame along it (0x1055ed3 to 0x1056950) */
         member.member58.step(reach.frame, reach.unknown20, period * 2.0f);
-        reach.frame = member.member58.FUN_013f7a70(reach.frame);
+        /* the place alone is taken from the frame along the list: one store behind the call, the
+         * rotation read again as it stood (0x1056968 to 0x1056989, 0x10569ce) */
+        reach.frame.unknown0 = member.member58.FUN_013f7a70(reach.frame).unknown0;
 
         /* just taken hold of, the member's object starts at the frame (0x105698d to 0x1056adb) */
         if (member.unknown1e0 != 0 && member.unknown100.slots[0].count != 0) {
-            const Frame016c1128 wanted =
-                underRotation(offsetFrom(reach.frame, member.unknown100.slots[0].frame.unknown0),
-                              member.unknown100.slots[0].frame.unknown10);
-            member.unknown100.unknown0 = wanted.unknown0;
-            member.unknown100.unknown40 = wanted.unknown10;
+            placeUnder(member.unknown100.unknown0, member.unknown100.unknown40, reach.frame,
+                       member.unknown100.slots[0].frame);
         }
 
         /* the object drawn to the frame, harder while it holds; the member is where the object is */
@@ -1287,11 +1519,7 @@ void Object01052d30::FUN_010532f0(FadeState016c1040 *state)
         if (member.unknown40 == 2) {
             setPulls(hand, pulls->heldPosition, pulls->heldRotation);
             if (hand.slots[0].count != 0) {
-                const Frame016c1128 wanted =
-                    underRotation(offsetFrom(reach.frame, hand.slots[0].frame.unknown0),
-                                  hand.slots[0].frame.unknown10);
-                hand.goal = wanted.unknown0;
-                hand.goalRotation = wanted.unknown10;
+                placeUnder(hand.goal, hand.goalRotation, reach.frame, hand.slots[0].frame);
             }
             spring(hand.unknown0, hand.goal, hand.speed, hand.positionPull, period);
             spring(hand.unknown40, hand.goalRotation, hand.rotationSpeed, hand.rotationPull,
@@ -1301,11 +1529,7 @@ void Object01052d30::FUN_010532f0(FadeState016c1040 *state)
         } else {
             setPulls(hand, pulls->position, pulls->rotation);
             if (hand.slots[0].count != 0) {
-                const Frame016c1128 wanted =
-                    underRotation(offsetFrom(reach.frame, hand.slots[0].frame.unknown0),
-                                  hand.slots[0].frame.unknown10);
-                hand.goal = wanted.unknown0;
-                hand.goalRotation = wanted.unknown10;
+                placeUnder(hand.goal, hand.goalRotation, reach.frame, hand.slots[0].frame);
             }
             spring(hand.unknown0, hand.goal, hand.speed, hand.positionPull, period);
             spring(hand.unknown40, hand.goalRotation, hand.rotationSpeed, hand.rotationPull,
@@ -1335,11 +1559,7 @@ void Object01052d30::FUN_010532f0(FadeState016c1040 *state)
                 position += seat.unknown50.unknown0; /* 0x1057a06 to 0x1057a39 */
                 placed.unknown0 = static_cast<const Float4Data &>(position);
                 if (hand.slots[0].count != 0) {
-                    const Frame016c1128 wanted =
-                        underRotation(offsetFrom(placed, hand.slots[0].frame.unknown0),
-                                      hand.slots[0].frame.unknown10);
-                    hand.unknown0 = wanted.unknown0;
-                    hand.unknown40 = wanted.unknown10;
+                    placeUnder(hand.unknown0, hand.unknown40, placed, hand.slots[0].frame);
                 }
             }
             member.aim(seat.unknown50);
@@ -1481,224 +1701,8 @@ void Object01052d30::FUN_010532f0(FadeState016c1040 *state)
             }
         }
 
-        /* how far the member is to the side of that frame, and how far the body leans after it
-         * (0x1059e90 to 0x105b26d) */
-        if (member470.target()) {
-            Frame016c1128 frame;
-            placeAtRoot(frame, *model);
-            const Vector4Loop &offset = blendTo013d43c0(
-                member470.blends().basePosOffset.current, member470.blends().basePosOffset.start,
-                member470.target()->basePosOffset, easedWeight013d43c0(member470.time()));
-            moveTurned(frame, offset);
-            const float &rollStartAngle = blendTo013d43c0(
-                member470.blends().rollStartAngle.current, member470.blends().rollStartAngle.start,
-                member470.target()->rollStartAngle, easedWeight013d43c0(member470.time()));
-            const float &rollMidAngle = blendTo013d43c0(
-                member470.blends().rollMidAngle.current, member470.blends().rollMidAngle.start,
-                member470.target()->rollMidAngle, easedWeight013d43c0(member470.time()));
-            const float &rollEndAngle = blendTo013d43c0(
-                member470.blends().rollEndAngle.current, member470.blends().rollEndAngle.start,
-                member470.target()->rollEndAngle, easedWeight013d43c0(member470.time()));
-            const float &rollStartDistance = blendTo013d43c0(
-                member470.blends().rollStartDistance.current,
-                member470.blends().rollStartDistance.start, member470.target()->rollStartDistance,
-                easedWeight013d43c0(member470.time()));
-            const float &rollMidDistance = blendTo013d43c0(
-                member470.blends().rollMidDistance.current,
-                member470.blends().rollMidDistance.start, member470.target()->rollMidDistance,
-                easedWeight013d43c0(member470.time()));
-            const float &rollEndDistance = blendTo013d43c0(
-                member470.blends().rollEndDistance.current,
-                member470.blends().rollEndDistance.start, member470.target()->rollEndDistance,
-                easedWeight013d43c0(member470.time()));
-            const Float4A &place = placed.unknown0;
-            const float height = pointInto(frame, place).y;
-            const Float4 toMember(place.x - frame.unknown0.x, place.y - frame.unknown0.y,
-                                  place.z - frame.unknown0.z, place.w);
-            const Float4A front = axisZ(frame.unknown10.xyzw);
-            Float4A beside;
-            FUN_01062bd0(beside.unaligned(), toMember, front.x, front.y, front.z);
-            const float side = turnedBack(frame.unknown10, beside).x;
-            const Float4A up = axisY(frame.unknown10.xyzw);
-            Float4A level;
-            FUN_01062bd0(level.unaligned(), toMember, up.x, up.y, up.z);
-            const float ahead = turnedBack(frame.unknown10, level).z; /* read at 0x105b8b4 */
-            const float &rollStartHeight = blendTo013d43c0(
-                member470.blends().rollStartHeight.current,
-                member470.blends().rollStartHeight.start, member470.target()->rollStartHeight,
-                easedWeight013d43c0(member470.time()));
-            const float &rollMidHeight = blendTo013d43c0(
-                member470.blends().rollMidHeight.current, member470.blends().rollMidHeight.start,
-                member470.target()->rollMidHeight, easedWeight013d43c0(member470.time()));
-            const float &rollEndHeight = blendTo013d43c0(
-                member470.blends().rollEndHeight.current, member470.blends().rollEndHeight.start,
-                member470.target()->rollEndHeight, easedWeight013d43c0(member470.time()));
-            const float &rollHeightRatioStart = blendTo013d43c0(
-                member470.blends().rollHeightRatioStart.current,
-                member470.blends().rollHeightRatioStart.start,
-                member470.target()->rollHeightRatioStart, easedWeight013d43c0(member470.time()));
-            const float &rollHeightRatioMid = blendTo013d43c0(
-                member470.blends().rollHeightRatioMid.current,
-                member470.blends().rollHeightRatioMid.start, member470.target()->rollHeightRatioMid,
-                easedWeight013d43c0(member470.time()));
-            const float &rollHeightRatioEnd = blendTo013d43c0(
-                member470.blends().rollHeightRatioEnd.current,
-                member470.blends().rollHeightRatioEnd.start, member470.target()->rollHeightRatioEnd,
-                easedWeight013d43c0(member470.time()));
-            const float &rollWeightPelvis = blendTo013d43c0(
-                member470.blends().rollWeightPelvis.current,
-                member470.blends().rollWeightPelvis.start, member470.target()->rollWeightPelvis,
-                easedWeight013d43c0(member470.time()));
-            const float &rollWeightRoot = blendTo013d43c0(
-                member470.blends().rollWeightRoot.current, member470.blends().rollWeightRoot.start,
-                member470.target()->rollWeightRoot, easedWeight013d43c0(member470.time()));
-            const float &rollWeightSpine = blendTo013d43c0(
-                member470.blends().rollWeightSpine.current,
-                member470.blends().rollWeightSpine.start, member470.target()->rollWeightSpine,
-                easedWeight013d43c0(member470.time()));
-            const float &rollWeightSpine1 = blendTo013d43c0(
-                member470.blends().rollWeightSpine1.current,
-                member470.blends().rollWeightSpine1.start, member470.target()->rollWeightSpine1,
-                easedWeight013d43c0(member470.time()));
-            const float &rollWeightSpine2 = blendTo013d43c0(
-                member470.blends().rollWeightSpine2.current,
-                member470.blends().rollWeightSpine2.start, member470.target()->rollWeightSpine2,
-                easedWeight013d43c0(member470.time()));
-            const float &rollWeightSpine3 = blendTo013d43c0(
-                member470.blends().rollWeightSpine3.current,
-                member470.blends().rollWeightSpine3.start, member470.target()->rollWeightSpine3,
-                easedWeight013d43c0(member470.time()));
-            /* the share of the distance the member's height leaves (0x105ac61 to 0x105ae54) */
-            float along;
-            float from;
-            float to;
-            if (height < rollMidHeight) {
-                along = ((rollStartHeight > height ? rollStartHeight : height) - rollStartHeight) /
-                        (rollMidHeight - rollStartHeight);
-                from = rollHeightRatioStart;
-                to = rollHeightRatioMid;
-            } else {
-                along = ((height < rollEndHeight ? height : rollEndHeight) - rollMidHeight) /
-                        (rollEndHeight - rollMidHeight);
-                from = rollHeightRatioMid;
-                to = rollHeightRatioEnd;
-            }
-            const float eased = easeInOutSine(along);
-            const float ratio = from * (1.0f - eased) + to * eased;
-            const float distance = ratio * fabsf(side);
-            /* in to the middle distance, out from it (0x105ae76 to 0x105af90) */
-            float lean;
-            if (distance < rollMidDistance) {
-                lean = fade013e7030::easeInSine(
-                    ((rollStartDistance > distance ? rollStartDistance : distance) -
-                     rollStartDistance) /
-                    (rollMidDistance - rollStartDistance));
-            } else {
-                lean = fade013e7030::easeOutSine(
-                    ((distance < rollEndDistance ? distance : rollEndDistance) - rollMidDistance) /
-                    (rollEndDistance - rollMidDistance));
-            }
-            /* the pelvis, the root and the spine leaned (0x105af90 to 0x105b26d) */
-            static const int D_1523f60[6] = {27, 2, 3, 4, 5, 6};
-            const Float4A axes[6] = {VECTOR_Y.floats(), VECTOR_X.floats(), VECTOR_X.floats(),
-                                     VECTOR_Y.floats(), VECTOR_Y.floats(), VECTOR_Y.floats()};
-            const float weights[6] = {rollWeightPelvis, rollWeightRoot,   rollWeightSpine,
-                                      rollWeightSpine1, rollWeightSpine2, rollWeightSpine3};
-            /* three words set in the frame at each member (0x105b113, 0x105b125 to 0x105b12f), where
-             * an array with an initialiser of constants is a table of the file's */
-            float signs[3];
-            signs[0] = 1.0f;
-            signs[1] = -1.0f;
-            signs[2] = 0.0f;
-            const float leaned = reach.unknown20 * 0.3f;
-            for (int k = 0; k < 6; ++k) {
-                const float angle = distance < rollMidDistance
-                                        ? rollStartAngle * (1.0f - lean) + rollMidAngle * lean
-                                        : rollMidAngle * (1.0f - lean) + rollEndAngle * lean;
-                const Object00206a90 turn(axes[k].x, axes[k].y, axes[k].z,
-                                          angle * leaned * weights[k] * signs[i]);
-                rotateBy(reach.frames->at(D_1523f60[k]).unknown10.xyzw, turn.rotation);
-            }
-            /* the root slides out to the member's side and down, by its distance as it leans, less
-             * where the member is well ahead or behind (0x105b26d to 0x105ba97) */
-            const float &rootSlideStartDistance = blendTo013d43c0(
-                member470.blends().rootSlideStartDistance.current,
-                member470.blends().rootSlideStartDistance.start,
-                member470.target()->rootSlideStartDistance, easedWeight013d43c0(member470.time()));
-            const float &rootSlideMidDistance = blendTo013d43c0(
-                member470.blends().rootSlideMidDistance.current,
-                member470.blends().rootSlideMidDistance.start,
-                member470.target()->rootSlideMidDistance, easedWeight013d43c0(member470.time()));
-            const float &rootSlideEndDistance = blendTo013d43c0(
-                member470.blends().rootSlideEndDistance.current,
-                member470.blends().rootSlideEndDistance.start,
-                member470.target()->rootSlideEndDistance, easedWeight013d43c0(member470.time()));
-            const float &rootSlideHorizontalStartOffset =
-                blendTo013d43c0(member470.blends().rootSlideHorizontalStartOffset.current,
-                                member470.blends().rootSlideHorizontalStartOffset.start,
-                                member470.target()->rootSlideHorizontalStartOffset,
-                                easedWeight013d43c0(member470.time()));
-            const float &rootSlideVerticalStartOffset =
-                blendTo013d43c0(member470.blends().rootSlideVerticalStartOffset.current,
-                                member470.blends().rootSlideVerticalStartOffset.start,
-                                member470.target()->rootSlideVerticalStartOffset,
-                                easedWeight013d43c0(member470.time()));
-            const float &rootSlideHorizontalMidOffset =
-                blendTo013d43c0(member470.blends().rootSlideHorizontalMidOffset.current,
-                                member470.blends().rootSlideHorizontalMidOffset.start,
-                                member470.target()->rootSlideHorizontalMidOffset,
-                                easedWeight013d43c0(member470.time()));
-            const float &rootSlideVerticalMidOffset =
-                blendTo013d43c0(member470.blends().rootSlideVerticalMidOffset.current,
-                                member470.blends().rootSlideVerticalMidOffset.start,
-                                member470.target()->rootSlideVerticalMidOffset,
-                                easedWeight013d43c0(member470.time()));
-            const float &rootSlideHorizontalEndOffset =
-                blendTo013d43c0(member470.blends().rootSlideHorizontalEndOffset.current,
-                                member470.blends().rootSlideHorizontalEndOffset.start,
-                                member470.target()->rootSlideHorizontalEndOffset,
-                                easedWeight013d43c0(member470.time()));
-            const float &rootSlideVerticalEndOffset =
-                blendTo013d43c0(member470.blends().rootSlideVerticalEndOffset.current,
-                                member470.blends().rootSlideVerticalEndOffset.start,
-                                member470.target()->rootSlideVerticalEndOffset,
-                                easedWeight013d43c0(member470.time()));
-            float outward;
-            float down;
-            if (distance < rootSlideMidDistance) {
-                const float share = fade013e7030::easeOutSine(
-                    ((rootSlideStartDistance > distance ? rootSlideStartDistance : distance) -
-                     rootSlideStartDistance) /
-                    (rootSlideMidDistance - rootSlideStartDistance));
-                outward = rootSlideHorizontalStartOffset * (1.0f - share) +
-                          rootSlideHorizontalMidOffset * share;
-                down = rootSlideVerticalStartOffset * (1.0f - share) +
-                       rootSlideVerticalMidOffset * share;
-            } else {
-                const float share = fade013e7030::easeInSine(
-                    ((distance < rootSlideEndDistance ? distance : rootSlideEndDistance) -
-                     rootSlideMidDistance) /
-                    (rootSlideEndDistance - rootSlideMidDistance));
-                outward = rootSlideHorizontalMidOffset * (1.0f - share) +
-                          rootSlideHorizontalEndOffset * share;
-                down = rootSlideVerticalMidOffset * (1.0f - share) +
-                       rootSlideVerticalEndOffset * share;
-            }
-            const float away = fabsf(ahead);
-            const float near = away < 0.0f ? 0.0f : (away < 0.5f ? away : 0.5f);
-            const float slid =
-                ratio * reach.unknown20 * (1.0f - fade013e7030::easeOutSine(near / 0.5f));
-            const Float4A across = axisX(frame.unknown10.xyzw);
-            /* the first member's side is against the axis (0x105b986 to 0x105b9dd) */
-            const Float4A sides[2] = {Float4A(-across.x, -across.y, -across.z, across.w), across};
-            const Float4A &way = sides[i];
-            const float amount = outward * slid;
-            const Float4 aside(way.x * amount, way.y * amount, way.z * amount, 0.0f);
-            const Float4A above = axisY(frame.unknown10.xyzw);
-            const float drop = down * slid;
-            reach.slide = Float4A(aside.x - above.x * drop, aside.y - above.y * drop,
-                                  aside.z - above.z * drop, 0.0f);
-        }
+        leanAfter(member, reach, i);
+
         /* the hand's place kept beside the one it has now (0x105ba97 to 0x105bb39) */
         member.unknown100.slots[1] = member.unknown100.slots[0];
     }
@@ -1710,12 +1714,13 @@ void Object01052d30::FUN_010532f0(FadeState016c1040 *state)
     state->turnEntry(4, frames.at(4).unknown10);
     state->turnEntry(5, frames.at(5).unknown10);
     state->turnEntry(6, frames.at(6).unknown10);
-    /* the root moved by both slides (0x105bd98 to 0x105be11) */
-    const Float4A &rootPlace = rootEntry.unknown50.unknown0;
-    state->entries.at(2).unknown0.unknown0 =
-        Float4A(rootPlace.x + reaches[0]->slide.x + reaches[1]->slide.x,
-                rootPlace.y + reaches[0]->slide.y + reaches[1]->slide.y,
-                rootPlace.z + reaches[0]->slide.z + reaches[1]->slide.z, rootPlace.w);
+    /* the root moved by both slides (0x105bd98 to 0x105be11): its place is copied, w with it
+     * (0x105bda8, ahead of the sums), and the entry it goes to is read behind the first of them
+     * (0x105bdd5) */
+    Float4A rootPlace = rootEntry.unknown50.unknown0;
+    rootPlace += reaches[0]->slide;
+    rootPlace += reaches[1]->slide;
+    state->entries.at(2).unknown0.unknown0 = rootPlace;
     state->entries.at(2).unknown40 |= 2;
     state->unknown6c = 1;
 

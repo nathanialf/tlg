@@ -385,20 +385,11 @@ static inline Float4A weighted(const Float4A &from, const Float4A &to, float sha
                    from.z * (1.0f - share) + to.z * share, from.w * (1.0f - share) + to.w * share);
 }
 
-/* derived names: a rotation's x and y axis as three floats: each of the four calls hands the same slot anew and x, y and
- * z alone are read from it, as floats (0x112e0cf to 0x112e202), where axisX() and axisY() copy the four in two words
- * (0x112e2c8 to 0x112e348) */
+/* derived name: a rotation's x axis as three floats */
 static inline Vector0077bac0 directionX(const Float4A &rotation)
 {
     Float4A axis;
     FUN_01353470(&axis, rotation);
-    return Vector0077bac0(axis);
-}
-
-static inline Vector0077bac0 directionY(const Float4A &rotation)
-{
-    Float4A axis;
-    FUN_013533f0(&axis, rotation);
     return Vector0077bac0(axis);
 }
 
@@ -629,7 +620,7 @@ inline void Command016c1640::followTarget()
             Float4A &offset = offsets[i].unknown0;
             if (sqrtf(offset.x * offset.x + offset.y * offset.y + offset.z * offset.z) > 1e-10f) {
                 const float share = i / 6.0f;
-                offset = weighted(offset, FUN_01343bb0(offset, bend), share);
+                offset = weighted(offset, turnedPoint(offset, bend), share);
             }
         }
 
@@ -1203,11 +1194,11 @@ inline void Command016c1640::placeHead()
         rotation1490 = turn;
         rotation14a0 = turn;
     } else {
-        const Vector0077bac0 placeX = directionX(place.unknown10.xyzw);
-        const Vector0077bac0 lastX = directionX(rotation14a0);
+        const AxisValue01353470 placeX = axisX(place.unknown10.xyzw);
+        const AxisValue01353470 lastX = axisX(rotation14a0);
         const float cosineX = dot(placeX.x, placeX.y, placeX.z, lastX.x, lastX.y, lastX.z);
-        const Vector0077bac0 placeY = directionY(place.unknown10.xyzw);
-        const Vector0077bac0 lastY = directionY(rotation14a0);
+        const AxisValue01353470 placeY = axisY(place.unknown10.xyzw);
+        const AxisValue01353470 lastY = axisY(rotation14a0);
         /* its three products are made ahead of the first test (0x112e1ca to 0x112e202), as a call's value is */
         const float cosineY = dot(placeY.x, placeY.y, placeY.z, lastY.x, lastY.y, lastY.z);
         if (degreesOf(cosineX) > 45.0f || degreesOf(cosineY) > 45.0f)
@@ -1356,7 +1347,7 @@ void Command016c1640::FUN_0112bcd0(float step)
                                                    point4a0.z - from.z, point4a0.w),
                                            Float4A(VECTOR_W));
                 const Float4A &turn = support->rotation;
-                way = FUN_01343bb0(way, Float4A(-turn.x, -turn.y, -turn.z, turn.w));
+                way = turnedPoint(way, Float4A(-turn.x, -turn.y, -turn.z, turn.w));
                 FUN_00978520(support, &way);
             } else if (support->aiStatus == 1) {
                 Float4A forward;

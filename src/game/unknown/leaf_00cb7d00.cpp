@@ -8,10 +8,10 @@
 int FUN_00cb7d00(const Type00503fb0 *type, unsigned key, Property00e78f90 *property)
 {
     int found = 0;
-    if (type->propertyChains == 0)
+    if (type->properties.chainCount == 0)
         return found;
-    for (PropertyNode00cb7e20 *node = type->properties[key % type->propertyChains]; node;
-         node = node->next) {
+    for (PropertyNode00cb7e20 *node = type->properties.chains[key % type->properties.chainCount];
+         node; node = node->next) {
         if (node->key == key) {
             found = 1;
             if (property)

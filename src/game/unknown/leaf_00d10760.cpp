@@ -4,6 +4,7 @@
 #include "tlg_game_array.h"
 #include "tlg_game_object00c14000.h"
 #include "tlg_game_rotationproduct.h"
+#include "tlg_game_pointrotation.h"
 
 /* derived names: an element of the list below: an entity's world position,
  * scale and rotation at +0x120, +0x130 and +0x140 (the rotation read as one
@@ -26,10 +27,6 @@ struct Object00d10760 { /* derived name */
     Array05943280<Joint00d10760 *> joints; /* +0x240 */
     void *unknown258;                      /* +0x258 */
 };
-
-/* derived name: a point turned by a rotation (its body is not written;
- * tlg_game_object00774560.h declares the rotation a Float4A) */
-Float4A FUN_01343bb0(const Float4A &point, const Float4A &rotation); /* derived name */
 
 /* derived name: each enabled joint's world transform taken into the frame
  * of a root transform: the position less the root's, turned by the root's
@@ -61,7 +58,7 @@ void FUN_00d10760(const Object00d10760 *self, Entry00c14000 *entries,
         const Float4A rotation(joint->rotation);
         const Float4 scale(joint->scale);
         Entry00c14000 &entry = entries[i];
-        entry.transform.position = FUN_01343bb0(
+        entry.transform.position = turnedPoint(
             Float4A(joint->position.x - root->position.x, joint->position.y - root->position.y,
                     joint->position.z - root->position.z, joint->position.w),
             inverse);

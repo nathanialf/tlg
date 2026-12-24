@@ -96,6 +96,16 @@ template <class T> class Array01343a80 : public Array05943280<T> /* derived name
     /* on a heap of the caller's choice (tlg_game_array.h) */
     explicit Array01343a80(const Owner05943280 *heap) : Array05943280<T>(heap) {}
 
+    /* room for `size` elements on a heap of the caller's choice, the block made through the owner
+     * its header would name (0x133b237 to 0x133b2a3: the lock free, the capacity, the index and the
+     * block read back) */
+    Array01343a80(unsigned size, const Owner05943280 *heap) : Array05943280<T>(size, heap)
+    {
+        const unsigned bytes = this->capacity * sizeof(T);
+        Owner05943280 *first = D_5943280[this->allocator].get();
+        this->data = static_cast<T *>(reallocateOwnedBlock(this->data, bytes, alignof(T), first));
+    }
+
     /* an array that has no block yet put on the calling thread's heap
      * (Object0021e350's constructor in line: `cmp [rsp+0x574], 0; jne`, then
      * the index stored again, 0x1053af2 to 0x1053b19; the same at 0xf48a95).

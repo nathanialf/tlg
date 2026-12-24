@@ -18,7 +18,7 @@ inline Float4A turnedAboutY(const Float4A &direction, float angle)
 {
     const Object00206a90 rotation(lane(VECTOR_Y.v, 0), lane(VECTOR_Y.v, 1), lane(VECTOR_Y.v, 2),
                                   angle);
-    return FUN_01343bb0(direction, rotation.rotation);
+    return turnedPoint(direction, rotation.rotation);
 }
 
 /* derived names: a fan drawn for debugging ("Ai2DrawFan", FUN_003e27d0, makes

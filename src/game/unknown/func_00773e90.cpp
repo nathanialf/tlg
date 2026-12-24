@@ -123,5 +123,5 @@ void Object016accb0::slot19(Pose0077bac0 *pose)
         point.z = lane(VECTOR_W.v, 2);
         point.w = lane(VECTOR_W.v, 3);
     }
-    unknown70->unknownd0 = FUN_01343bb0(point, turn.xyzw);
+    unknown70->unknownd0 = turnedPoint(point, turn.xyzw);
 }

@@ -5,8 +5,7 @@
 /* derived names: a point turned by a rotation (the rotation's matrix, each
  * entry divided by its squared length, as FUN_01343890 builds it), written
  * to its first argument as a whole point whose w is the point's (no value
- * returned: rax is not set). tlg_game_object00774560.h's declaration is of
- * another name. */
+ * returned: rax is not set). */
 // NONMATCHING: 292 bytes for 293, 66 instructions as the base (round 2174D, 2 compiles): every
 // operand order, both spills and the balanced squared length are the base's, and the instructions
 // after the products stand in its order; left: the registers, and x*y made after w*y. The operand

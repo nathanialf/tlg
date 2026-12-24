@@ -7601,6 +7601,11 @@ class hkcdDynamicAabbTree : public hkReferencedObject
 
 extern const hkClass D_57bc310; /* hkcdStaticMeshTreeBase's hkClass */
 
+/* The number of a mesh tree primitive's triangles by its type (derived
+ * name): none for an unused or a custom one, 1 and 2 for a triangle and a
+ * quad (read at 0x10fd65, 0x10ff6f and 0x10ffdf). */
+extern const int D_14c6b00[4];
+
 /* hkcdStaticMeshTreeBase (type info 0x57bc360, size 0x70; hkClass 0x57bc310,
  * parent the static tree over the dynamic storage 5, 0x57bab00): an empty
  * finish constructor (one shared body) and an out-of-line destructor. Its
@@ -7648,6 +7653,13 @@ struct hkcdStaticMeshTreeBase {
                 return data >> 8;
             }
 
+            /* The number of the section's primitives, compared unsigned
+             * (0x10fd71 to 0x10fd7b). derived name. */
+            u32 getCount() const
+            {
+                return data & 0xff;
+            }
+
             u32 data;
         };
 
@@ -7687,13 +7699,16 @@ struct hkcdStaticMeshTreeBase {
          * one-use load) and the type a value the caller's switch tests
          * (0x10be70); the unused marker's test is an if, its four compares
          * folded to one condition before InstCombine can split the last into
-         * a select of its own. */
+         * a select of its own. They are int: INFERRED from the mesh shape's
+         * slot 21, whose first test compares the second index in memory
+         * behind the first's branch (0x10fe0d); with u8 locals it is loaded
+         * in a register there. */
         Type getType() const
         {
-            const u8 a = indices[0];
-            const u8 b = indices[1];
-            const u8 c = indices[2];
-            const u8 d = indices[3];
+            const int a = indices[0];
+            const int b = indices[1];
+            const int c = indices[2];
+            const int d = indices[3];
             if (d == c) {
                 return c == b ? CUSTOM : TRIANGLE;
             }
@@ -7715,6 +7730,52 @@ struct hkcdStaticMeshTreeBase {
     /* Out of line (0x20700): its arrays given back from the last, each
      * section's nodes first. */
     ~hkcdStaticMeshTreeBase();
+
+    /* A key names a section (from bit 8), a primitive of it (7 bits) and one
+     * of the primitive's triangles (bit 0). The walk over the keys, inline
+     * three times in the compressed mesh shape's slot 21 (0x10fcd4, 0x10fe1e
+     * and 0x10feef); all ones when there is none. The next key carries the
+     * keyword: LLVM 3.3 prices it at 255 at each of the three, over the plain
+     * limit of 225 and under the hint's 325. derived names. */
+    u32 getFirstKey() const
+    {
+        return sections.getSize() == 0 ? 0xffffffff : 0;
+    }
+
+    inline u32 getNextKey(u32 key) const
+    {
+        int sectionIndex = key >> 8;
+        int primitiveIndex = (key >> 1) & 0x7f;
+        const int triangleIndex = key & 1;
+        const Section::Primitives &run = sections[sectionIndex].primitives;
+        const Primitive &primitive = primitives[run.getStart() + primitiveIndex];
+        /* Formed before the test (0x10fcfd, 0x10fe37, 0x10ff1e). */
+        int nextTriangleIndex = triangleIndex + 1;
+        if (triangleIndex >= D_14c6b00[primitive.getType()] - 1) {
+            nextTriangleIndex = 0;
+            primitiveIndex++;
+            if (primitiveIndex >= run.getCount()) {
+                primitiveIndex = 0;
+                sectionIndex++;
+                if (sectionIndex >= sections.getSize()) {
+                    return 0xffffffff;
+                }
+            }
+        }
+        return (sectionIndex << 8) | (primitiveIndex << 1) | nextTriangleIndex;
+    }
+
+    /* The primitive a key names: the section's first primitive, then the
+     * key's from there (two steps, their sum 64-bit, 0x10fdf4). derived
+     * name. */
+    const Primitive &getPrimitive(u32 key) const
+    {
+        const u32 sectionIndex = key >> 8;
+        const u32 primitiveIndex = (key >> 1) & 0x7f;
+        const Primitive *sectionPrimitives =
+            &primitives[sections[sectionIndex].primitives.getStart()]; /* derived name */
+        return sectionPrimitives[primitiveIndex];
+    }
 
     /* The static tree over the sections (its parent's, over the dynamic
      * storage 5): the nodes, five bytes each (the destructor frees them at
@@ -8207,6 +8268,10 @@ extern const u32 D_14ca040[33];
  * the head of the shapes' queries (slots 21 and 23). */
 struct hknpShapeKeyPath /* derived name */
 {
+    /* An empty path: no key, no bits in use (the infos the character's
+     * queries make, 0x17362d and 0x1736bc; 0x16a0c6 and 0x16a0d0). */
+    hknpShapeKeyPath() : key(0xffffffff), keySize(0) {}
+
     /* The key (the convex shape's box query pushes it, 0x43267). derived
      * name. */
     u32 getKey() const
@@ -8217,21 +8282,22 @@ struct hknpShapeKeyPath /* derived name */
     u32 key;
     int keySize;
 
-    /* A sub-key appended below the key's bits in use: the key's leading
-     * bits kept, the sub-key plus one in the next numBits and every bit
-     * below it set (the LOD shape's 0x68380 and 0x68810). derived name. */
-    /* The key with a sub-key appended the same way, the path left as it
-     * is (the height field's slot 21, 0x12b28c). derived name. */
+    /* The key with a sub-key appended below its bits in use: the sub-key
+     * plus one in the next numBits, every bit below it set, the key's
+     * leading bits kept. The sub-key's part stands first: the closest
+     * points from a LOD query shape read the bits used back from the copied
+     * info (0x586c4), behind the shape's bits (0x586bd). derived name. */
     u32 makeKey(int subKey, int numBits) const
     {
-        return (key & D_14ca040[keySize]) | (((subKey + 1) << (32 - numBits - keySize)) - 1);
+        return (((subKey + 1) << (32 - numBits - keySize)) - 1) | (key & D_14ca040[keySize]);
     }
 
+    /* The sub-key appended to the path itself (the LOD shape's 0x68380 and
+     * 0x68810). derived name. */
     void appendSubKey(int subKey, int numBits)
     {
-        const int size = keySize; /* derived name */
-        key = (key & D_14ca040[size]) | (((subKey + 1) << (32 - numBits - size)) - 1);
-        keySize = size + numBits;
+        key = makeKey(subKey, numBits);
+        keySize += numBits;
     }
 };
 
@@ -8789,11 +8855,22 @@ class hknpCompressedMeshShapeInternals::KeyMask : public hknpShapeKeyMask
  * hknpShapeQueryInfo, round 81A). */
 struct alignas(16) hknpShapeQueryInfo /* derived name */
 {
+    /* A copy: every member assigned in the order of its stores (the radius
+     * last, 0x58638), the key's path made empty first. The empty path is
+     * INFERRED: its two stores are dead, but with them the first block of
+     * the ten functions that copy two infos is long enough for the words
+     * the base reads back from the copies (0x549ad, 0x586c4, 0x59348,
+     * 0x596e6) and short enough for those it keeps (0x53000, 0x57e10). */
     hknpShapeQueryInfo(const hknpShapeQueryInfo &other)
-        : body(other.body), unknown8(other.unknown8), unknown10(other.unknown10),
-          keyPath(other.keyPath), shapeToWorld(other.shapeToWorld), mask(other.mask),
-          flag30(other.flag30), unknown34(other.unknown34)
     {
+        body = other.body;
+        unknown8 = other.unknown8;
+        unknown10 = other.unknown10;
+        keyPath = other.keyPath;
+        shapeToWorld = other.shapeToWorld;
+        mask = other.mask;
+        flag30 = other.flag30;
+        unknown34 = other.unknown34;
         shapeScale = other.shapeScale;
         shapeScaleOffset = other.shapeScaleOffset;
         unknown38 = other.unknown38;
@@ -8803,10 +8880,15 @@ struct alignas(16) hknpShapeQueryInfo /* derived name */
      * extern mesh's triangles, 0x57080, store no mask in the copy's place).
      * derived name. */
     hknpShapeQueryInfo(const hknpShapeQueryInfo &other, const hknpShapeKeyMask *newMask)
-        : body(other.body), unknown8(other.unknown8), unknown10(other.unknown10),
-          keyPath(other.keyPath), shapeToWorld(other.shapeToWorld), mask(newMask),
-          flag30(other.flag30), unknown34(other.unknown34)
     {
+        body = other.body;
+        unknown8 = other.unknown8;
+        unknown10 = other.unknown10;
+        keyPath = other.keyPath;
+        shapeToWorld = other.shapeToWorld;
+        mask = newMask;
+        flag30 = other.flag30;
+        unknown34 = other.unknown34;
         shapeScale = other.shapeScale;
         shapeScaleOffset = other.shapeScaleOffset;
         unknown38 = other.unknown38;
@@ -9006,6 +9088,10 @@ struct hknpCollisionQueryContext /* derived name */
     int externallyAllocatedTriangles;
 };
 
+struct hknpClosestPointsQuery;
+struct hknpShapeCastQuery;
+class hknpCollisionQueryCollector;
+
 /* The shape functions by shape type (derived names; 0x7e8 bytes from the
  * thread's heap, built by the world's constructor at 0x4a56b): each shape
  * type's row, the rows of 11 functions of the closest points (+0x58, nine
@@ -9015,35 +9101,54 @@ class hknpCollisionQueryDispatcher /* derived name */
 {
   public:
     typedef void (*ClosestPointsFunction)(
-        hknpCollisionQueryContext *context, const hknpShapeQuery &query,
+        hknpCollisionQueryContext *context, const hknpClosestPointsQuery &query,
         const hknpShapeQueryInfo &queryInfo, const hknpShape &targetShape,
         const hknpQueryFilterData &targetFilterData, const hknpShapeQueryInfo &targetInfo,
-        const hkTransform &queryToTarget, bool flipped, void *collector); /* derived names */
-    typedef void (*ShapeCastFunction)(hknpCollisionQueryContext *context,
-                                      const hknpShapeQuery &query,
-                                      const hknpShapeQueryInfo &queryInfo,
-                                      const hknpShape &targetShape,
-                                      const hknpQueryFilterData &targetFilterData,
-                                      const hknpShapeQueryInfo &targetInfo,
-                                      const hkTransform &queryToTarget, bool flipped,
-                                      void *argument9, void *collector); /* derived names */
+        const hkTransform &queryToTarget, bool flipped,
+        hknpCollisionQueryCollector *collector); /* derived names */
+    typedef void (*ShapeCastFunction)(
+        hknpCollisionQueryContext *context, const hknpShapeCastQuery &query,
+        const hknpShapeQueryInfo &queryInfo, const hknpShape &targetShape,
+        const hknpQueryFilterData &targetFilterData, const hknpShapeQueryInfo &targetInfo,
+        const hkTransform &queryToTarget, bool flipped, hknpCollisionQueryCollector *hitCollector,
+        hknpCollisionQueryCollector *startPointCollector); /* derived names */
 
     /* The closest points between the query's shape and a target shape
      * (0x70ae0): unless the query's filter refuses the pair (query type
      * 4, the target as B unless flipped), the function of the two shapes'
      * rows. derived name. */
-    void FUN_00070ae0(hknpCollisionQueryContext *context, const hknpShapeQuery &query,
+    void FUN_00070ae0(hknpCollisionQueryContext *context, const hknpClosestPointsQuery &query,
                       const hknpShapeQueryInfo &queryInfo, const hknpShape &targetShape,
                       const hknpQueryFilterData &targetFilterData,
                       const hknpShapeQueryInfo &targetInfo, const hkTransform &queryToTarget,
-                      bool flipped, void *collector) const;
+                      bool flipped, hknpCollisionQueryCollector *collector) const;
     /* The query's shape cast against a target shape (0x70d20), filtered as
      * query type 2. derived name. */
-    void FUN_00070d20(hknpCollisionQueryContext *context, const hknpShapeQuery &query,
+    void FUN_00070d20(hknpCollisionQueryContext *context, const hknpShapeCastQuery &query,
                       const hknpShapeQueryInfo &queryInfo, const hknpShape &targetShape,
                       const hknpQueryFilterData &targetFilterData,
                       const hknpShapeQueryInfo &targetInfo, const hkTransform &queryToTarget,
-                      bool flipped, void *argument9, void *collector) const;
+                      bool flipped, hknpCollisionQueryCollector *hitCollector,
+                      hknpCollisionQueryCollector *startPointCollector) const;
+
+    /* The two dispatches themselves, without the context's store of the
+     * dispatcher: in line in the members above and in the masked shapes'
+     * functions, which run inside a query and store nothing (the closest
+     * points: 0x57e10, 0x581c0, 0x594a0; the casts: 0x53000, 0x533c0,
+     * 0x54750). Force-inlined below. derived names. */
+    void dispatchClosestPoints(hknpCollisionQueryContext *context,
+                               const hknpClosestPointsQuery &query,
+                               const hknpShapeQueryInfo &queryInfo, const hknpShape &targetShape,
+                               const hknpQueryFilterData &targetFilterData,
+                               const hknpShapeQueryInfo &targetInfo,
+                               const hkTransform &queryToTarget, bool flipped,
+                               hknpCollisionQueryCollector *collector) const;
+    void dispatchShapeCast(hknpCollisionQueryContext *context, const hknpShapeCastQuery &query,
+                           const hknpShapeQueryInfo &queryInfo, const hknpShape &targetShape,
+                           const hknpQueryFilterData &targetFilterData,
+                           const hknpShapeQueryInfo &targetInfo, const hkTransform &queryToTarget,
+                           bool flipped, hknpCollisionQueryCollector *hitCollector,
+                           hknpCollisionQueryCollector *startPointCollector) const;
 
     /* The row of a shape type (inline in both dispatches: the dispatcher
      * read before the shape is asked its type, 0x70e9e). derived name. */
@@ -15549,6 +15654,14 @@ class hknpCompressedMeshShape : public hknpCompositeShape
     void FUN_0010be70();
 
     const hkAabb *FUN_0010bf40() const; /* derived name */
+
+    /* Slot 21 (0x10fc90): the mesh tree's keys after a key (from the first
+     * for -1), unused primitives left out, each the query's path with the
+     * tree's key appended, those the query's mask refuses left out; the
+     * number written, at most the room. derived name. */
+    int FUN_0010fc90(void *keysOut, int maxNumKeys, int key,
+                     const ShapeKeyQuery000380b0 &query) const;
+
     /* Slot 20 (0x117200): a new key mask over the shape, its filter built
      * by the mesh tree with every key enabled. derived name. */
     hknpShapeKeyMask *FUN_00117200() const;
@@ -21983,6 +22096,74 @@ struct hknpShapeCastQuery : public hknpShapeQuery /* derived name */
     const void *body;
 };
 
+/* What the query's filter is asked about each side: the side's filter data
+ * and its query info's first three words and key, the shape set after
+ * (derived name). The inputs are value-initialized, so cleared first (one
+ * 32-byte store, the frame realigned for it). */
+inline void fillFilterInput(hknpCollisionFilterShapeInput &input,
+                            const hknpQueryFilterData &filterData,
+                            const hknpShapeQueryInfo &info) /* derived name */
+{
+    input.filterData = filterData;
+    input.unknown10 = info.body;
+    input.unknown18 = info.unknown8;
+    input.unknown20 = info.unknown10;
+    input.shapeKey = info.keyPath.key;
+}
+
+/* Both are taken in line at every call whatever their cost: the base holds them
+ * in line in the two members above and in the shape queries that forward to
+ * them (the casts 0x53000, 0x533c0, 0x54750; the closest points 0x57e10,
+ * 0x581c0, 0x58530, 0x58920, 0x58d00, 0x590e0, 0x594a0). LLVM 3.3 prices
+ * each at 325 at every call and takes a hinted function only under 325
+ * (InlineCost.cpp:1132), so the keyword alone leaves a call. */
+FORCEINLINE void hknpCollisionQueryDispatcher::dispatchClosestPoints(
+    hknpCollisionQueryContext *context, const hknpClosestPointsQuery &query,
+    const hknpShapeQueryInfo &queryInfo, const hknpShape &targetShape,
+    const hknpQueryFilterData &targetFilterData, const hknpShapeQueryInfo &targetInfo,
+    const hkTransform &queryToTarget, bool flipped, hknpCollisionQueryCollector *collector) const
+{
+    if (query.filter) {
+        hknpCollisionFilterShapeInput queryInput = hknpCollisionFilterShapeInput();
+        fillFilterInput(queryInput, query.filterData, queryInfo);
+        queryInput.shape = query.shape;
+        hknpCollisionFilterShapeInput targetInput = hknpCollisionFilterShapeInput();
+        fillFilterInput(targetInput, targetFilterData, targetInfo);
+        targetInput.shape = &targetShape;
+        if (!query.filter->FUN_00167c00(4, !flipped, queryInput, targetInput)) {
+            return;
+        }
+    }
+    const u32 rowA = context->dispatcher->getShapeTypeRow(query.shape->unknownVirtual5());
+    const u32 rowB = context->dispatcher->getShapeTypeRow(targetShape.unknownVirtual5());
+    closestPoints[rowA][rowB](context, query, queryInfo, targetShape, targetFilterData, targetInfo,
+                              queryToTarget, flipped, collector);
+}
+
+FORCEINLINE void hknpCollisionQueryDispatcher::dispatchShapeCast(
+    hknpCollisionQueryContext *context, const hknpShapeCastQuery &query,
+    const hknpShapeQueryInfo &queryInfo, const hknpShape &targetShape,
+    const hknpQueryFilterData &targetFilterData, const hknpShapeQueryInfo &targetInfo,
+    const hkTransform &queryToTarget, bool flipped, hknpCollisionQueryCollector *hitCollector,
+    hknpCollisionQueryCollector *startPointCollector) const
+{
+    if (query.filter) {
+        hknpCollisionFilterShapeInput queryInput = hknpCollisionFilterShapeInput();
+        fillFilterInput(queryInput, query.filterData, queryInfo);
+        queryInput.shape = query.shape;
+        hknpCollisionFilterShapeInput targetInput = hknpCollisionFilterShapeInput();
+        fillFilterInput(targetInput, targetFilterData, targetInfo);
+        targetInput.shape = &targetShape;
+        if (!query.filter->FUN_00167c00(2, !flipped, queryInput, targetInput)) {
+            return;
+        }
+    }
+    const u32 rowA = context->dispatcher->getShapeTypeRow(query.shape->unknownVirtual5());
+    const u32 rowB = context->dispatcher->getShapeTypeRow(targetShape.unknownVirtual5());
+    shapeCast[rowA][rowB](context, query, queryInfo, targetShape, targetFilterData, targetInfo,
+                          queryToTarget, flipped, hitCollector, startPointCollector);
+}
+
 /* The closest points of the query's shape within a box against the target
  * shape (0x132790 and 0x12efe0; 0x12eda0 calls the first when the target's
  * info has its flag at +0x30, the second otherwise): the box's centre and
@@ -22055,7 +22236,8 @@ void FUN_000533c0(hknpCollisionQueryContext *context, const hknpShapeCastQuery &
                   const hknpShapeQueryInfo &queryShapeInfo, const hknpShape &targetShape,
                   const hknpQueryFilterData &targetShapeFilterData,
                   const hknpShapeQueryInfo &targetShapeInfo, const hkTransform &queryToTarget,
-                  bool queryAndTargetSwapped, void *argument9, void *collector);
+                  bool queryAndTargetSwapped, hknpCollisionQueryCollector *hitCollector,
+                  hknpCollisionQueryCollector *startPointCollector);
 
 /* The same, the two swapped first when the query's shape has more key bits
  * than the target (0x57c00; 0x57530 calls it). derived name. */

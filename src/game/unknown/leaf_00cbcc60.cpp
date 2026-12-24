@@ -44,7 +44,7 @@ void *FUN_00cbcc60(Object016b9108 *object, const char *path, Property00e78f90 *p
     for (const Type00503fb0 *type = object->type; type; type = type->parent) {
         if (FUN_00cb7d00(type, key.index, property)) {
             char *field = reinterpret_cast<char *>(object) + property->offset;
-            if (!property->isArray || index == -1) {
+            if (!property->bits.isArray || index == -1) {
                 result = field;
             } else {
                 Array05943280<s64> *array = reinterpret_cast<Array05943280<s64> *>(field);

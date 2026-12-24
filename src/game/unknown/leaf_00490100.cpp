@@ -86,7 +86,7 @@ extern const Name D_57d6ff8; /* derived name */
 inline void setFlagNames(Object016c7020 &table, const Type00503fb0 *type, const Name &field)
 {
     const Property00e78f90 *property = findProperty(type, field);
-    if (!property || property->unknown9 || property->isArray || property->kind != 1)
+    if (!property || property->bits.unknown9 || property->bits.isArray || property->kind != 1)
         return;
     if (!property->enumeration || property->enumeration->kind != 1)
         return;

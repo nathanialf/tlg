@@ -45,6 +45,13 @@ template <class T> class Array05943280 /* derived name */
     {
     }
 
+    /* the same with a capacity from the start: the size stored with the zeros, ahead of the choice of
+     * the heap (0x133b1e5, 0x133b217). The caller makes the block */
+    Array05943280(unsigned size, const Owner05943280 *heap)
+        : data(0), count(0), capacity(size), allocator(heap ? heap->index : currentHeapIndex())
+    {
+    }
+
     /* the elements destroyed first to last, the array and the count read
      * again at each one, then the block released (0x1373420, an array of
      * Names at +0x28 of its holder: `mov r12, [r14+0x28]; mov ebx, ebx;

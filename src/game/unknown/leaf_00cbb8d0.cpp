@@ -10,19 +10,5 @@
  * the destructors of leaf_00e826f0.cpp and tlg_game_object012ada80.h. */
 void FUN_00cbb8d0(Object05945a38 *self, int id)
 {
-    TypeEntry05945a38 *previous = 0;
-    for (TypeEntry05945a38 *entry = self->types[id & 0x1ff]; entry; entry = entry->next) {
-        if (entry->name == id) {
-            if (previous)
-                previous->next = entry->next;
-            else
-                self->types[id & 0x1ff] = entry->next;
-            entry->~TypeEntry05945a38();
-            entry->next = self->freeEntries;
-            self->freeEntries = entry;
-            --self->entryCount;
-            return;
-        }
-        previous = entry;
-    }
+    self->types.removeByHash(id);
 }

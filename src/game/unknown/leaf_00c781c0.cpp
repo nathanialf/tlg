@@ -227,7 +227,7 @@ const char *readArray(Record00c71690 *record, const char *position, const char *
             *reinterpret_cast<Array01343a80<Ref00503fb0<Object016b9108>> *>(
                 reinterpret_cast<char *>(object) + property.offset);
         const char *from = 0;
-        if (property.unknown4 & 0x40)
+        if (property.bits.unknown4 & 0x40)
             from = originalValue(object, &property);
         const Array01343a80<Ref00503fb0<Object016b9108>> old(objects);
         const u32 count = array->count;
@@ -248,7 +248,7 @@ const char *readArray(Record00c71690 *record, const char *position, const char *
                     found = kindOf(found, D_5945a38->type(property.className));
                 } else {
                     void *place = &objects.at(i);
-                    const int plain = property.unknown17 & 1;
+                    const int plain = property.bits.unknown17 & 1;
                     Name key(Name::intern(target.string()));
                     if (resolveName(key))
                         addPlace(record, key, place, plain);
@@ -281,7 +281,7 @@ const char *readArray(Record00c71690 *record, const char *position, const char *
         char *value = reinterpret_cast<char *>(object) + property.offset;
         const u32 size = records->size;
         const char *from = 0;
-        if (property.unknown4 & 0x40)
+        if (property.bits.unknown4 & 0x40)
             from = originalValue(object, &property);
         if (from) {
             records->assign(value, from);
@@ -307,7 +307,7 @@ const char *readArray(Record00c71690 *record, const char *position, const char *
     } else {
         char *value = reinterpret_cast<char *>(object) + property.offset;
         const char *from = 0;
-        if (property.unknown4 & 0x40)
+        if (property.bits.unknown4 & 0x40)
             from = originalValue(object, &property);
         if (from) {
             switch (property.kind) {
@@ -561,15 +561,15 @@ int FUN_00c74fd0(Record00c71690 *record, const void *data, u32 size, Object016b9
                  * behind the arrays' (each arm has its own copy of their end's
                  * move, 0xc772cd, 0xc77332, 0xc77763) */
                 if (FUN_00cb7e20(type, record->names0.array.at(place), &property) &&
-                    !(property.unknown4 & 2)) {
+                    !(property.bits.unknown4 & 2)) {
                     if (referencesOnly) {
                         /* `== 0`: inferred from the order of the two ways at
                          * 0xc75e27 (a value in line, an array behind the jump);
                          * no second place shows it */
-                        if (property.isArray == 0)
+                        if (property.bits.isArray == 0)
                             FUN_00c781c0(record, data, &property, each, objectName, 1, 1);
                         data += length;
-                    } else if (property.isArray == 0) {
+                    } else if (property.bits.isArray == 0) {
                         data = FUN_00c781c0(record, data, &property, each, objectName, 0, skip);
                     } else if (length) {
                         data = readArray(record, reinterpret_cast<const char *>(member), data,
@@ -649,18 +649,18 @@ static const char *FUN_00c781c0(Record00c71690 *record, const char *data,
         if (target->index) {
             /* the entry is worked out once (`shl r13, 5` at 0xc78338) */
             const NameTableEntry017ac870 &entry = D_17ac870[target->index];
-            if ((property->unknown4 & 0x51) == 0x51)
+            if ((property->bits.unknown4 & 0x51) == 0x51)
                 found = usableOf(entry);
             /* the null answer first, as a reference made from a name has it
              * (tlg_game_node.h): the flag is tested so at 0xc783a3 and, in
              * FUN_00c1d590, at 0xc1d741 */
             if (!found) {
                 found = usableOf(entry);
-                if (!(property->unknown4 & 4) && !(property->unknown17 & 1)) {
+                if (!(property->bits.unknown4 & 4) && !(property->bits.unknown17 & 1)) {
                     Name key(Name::intern(target->string()));
                     if (resolveName(key))
                         addPlace(record, key, reinterpret_cast<char *>(object) + property->offset,
-                                 property->unknown17 & 1);
+                                 property->bits.unknown17 & 1);
                 }
             } else {
                 List00c71690<Name> &names = record->namesE0;
@@ -677,16 +677,17 @@ static const char *FUN_00c781c0(Record00c71690 *record, const char *data,
         if (referencesOnly)
             return data;
         char *value = reinterpret_cast<char *>(object) + property->offset;
-        if (!found && target->index && ((property->unknown4 & 4) || (property->unknown17 & 1)) &&
-            !(property->unknown4 & 0x40)) {
+        if (!found && target->index &&
+            ((property->bits.unknown4 & 4) || (property->bits.unknown17 & 1)) &&
+            !(property->bits.unknown4 & 0x40)) {
             Name key(Name::intern(target->string()));
             if (resolveName(key))
-                addPlace(record, key, value, property->unknown17 & 1);
+                addPlace(record, key, value, property->bits.unknown17 & 1);
         }
         const char *from = 0;
-        if (property->unknown4 & 0x40)
+        if (property->bits.unknown4 & 0x40)
             from = originalValue(object, property);
-        if (property->unknown17 & 1) {
+        if (property->bits.unknown17 & 1) {
             Object016b9108 **held = reinterpret_cast<Object016b9108 **>(value);
             if (from) {
                 *held = *reinterpret_cast<Object016b9108 *const *>(from);
@@ -716,7 +717,7 @@ static const char *FUN_00c781c0(Record00c71690 *record, const char *data,
             return data;
         char *value = reinterpret_cast<char *>(object) + property->offset;
         const char *from = 0;
-        if (property->unknown4 & 0x40)
+        if (property->bits.unknown4 & 0x40)
             from = originalValue(object, property);
         if (!skip) {
             *reinterpret_cast<u64 *>(value) = *reinterpret_cast<const u64 *>(data);
@@ -731,7 +732,7 @@ static const char *FUN_00c781c0(Record00c71690 *record, const char *data,
             return data;
         char *value = reinterpret_cast<char *>(object) + property->offset;
         const char *from = 0;
-        if (property->unknown4 & 0x40)
+        if (property->bits.unknown4 & 0x40)
             from = originalValue(object, property);
         const Array01343a80<Name> &names = record->names0.array;
         const int *place = reinterpret_cast<const int *>(data);

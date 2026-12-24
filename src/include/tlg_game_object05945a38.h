@@ -10,6 +10,7 @@
 
 #include "tlg_game_array01343a80.h"
 #include "tlg_game_mutex.h"
+#include "tlg_game_nametable.h"
 #include "tlg_game_node.h"
 #include "tlg_game_recursivelock.h"
 #include "tlg_sce_kernel.h"
@@ -24,73 +25,25 @@ struct TypeEntry05945a38 { /* derived name */
      * of +0x4) */
     ~TypeEntry05945a38()
     {
-        delete type;
+        delete value;
     }
 
-    unsigned name;           /* +0x0 */
-    Name reference;          /* +0x4: a reference to the name (derived name) */
-    Type00503fb0 *type;      /* +0x8 */
+    unsigned hash;           /* +0x0: the name's index */
+    Name name;               /* +0x4 */
+    Type00503fb0 *value;     /* +0x8 */
     TypeEntry05945a38 *next; /* +0x10 */
 };
 
-/* derived name: a block of entries the table made, chained by the pointer
- * at +0x8 and given back with free() when the table goes (FUN_00cbad60) */
-struct TypeBlock05945a38 { /* derived name */
-    u8 unknown0[0x8];
-    TypeBlock05945a38 *next; /* +0x8 */
-};
-
-/* derived names: the types by name: 512 chains by the name's index's low
- * nine bits, the blocks the entries are made in, the entries taken out and
- * the count of entries in use. Emptied, every entry is destroyed in place
- * (its type deleted, its name's reference dropped) and put on the free
- * entries, each chain cleared and the count with them; destroyed, it is
- * emptied while it holds entries, then its blocks are freed (FUN_00cbad60,
- * the registry's destructor: the emptying in its body, then both again as
- * this base's destructor after the members') */
-struct TypeTable05945a38 { /* derived name */
-
-    ~TypeTable05945a38()
-    {
-        if (entryCount)
-            clear();
-        while (blocks) {
-            TypeBlock05945a38 *block = blocks;
-            blocks = block->next;
-            free(block);
-        }
-    }
-
-    void clear() /* derived name */
-    {
-        for (int i = 0; i < 0x200; ++i) {
-            TypeEntry05945a38 *entry = types[i];
-            while (entry) {
-                TypeEntry05945a38 *next = entry->next;
-                entry->~TypeEntry05945a38();
-                entry->next = freeEntries;
-                freeEntries = entry;
-                entry = next;
-            }
-            types[i] = 0;
-        }
-        entryCount = 0;
-    }
-
-    TypeEntry05945a38 *types[0x200]; /* +0x0 */
-    TypeBlock05945a38 *blocks;       /* +0x1000 */
-    /* +0x1008: the entries taken out, chained by their next, for reuse, and
-     * +0x1018 the count of entries in use (FUN_00cbb8d0) */
-    TypeEntry05945a38 *freeEntries; /* derived name */
-    u8 unknown1010[0x8];
-    int entryCount; /* derived name */
-    u8 unknown101c[0x4];
-};
-
-struct Object05945a38 : TypeTable05945a38 { /* derived name */
+/* the registry: the types by name in 512 chains by the index's low nine bits
+ * (NameTable: a new entry's block, its size and its links at 0xcbb6fe to
+ * 0xcbb7f8, the entries a block holds and their size read from +0x1010 and
+ * +0x1014). The table is a member and no base: the count of objects stands
+ * behind its whole size, at +0x1020 and not in its last word at +0x101c
+ * (0xe76545, 0xcb6400) */
+struct Object05945a38 { /* derived name */
 
     /* the table emptied under the lock and the lock's mutex destroyed; the
-     * members' destructors and the table's follow (FUN_00cbad60, called by
+     * members' destructors follow, the table's last (FUN_00cbad60, called by
      * FUN_00c4fdb0 before operator delete) */
     ~Object05945a38();
 
@@ -98,12 +51,14 @@ struct Object05945a38 : TypeTable05945a38 { /* derived name */
      * nine bits walked to the entry of the index (FUN_00e73bb0) */
     Type00503fb0 *type(const Name &name) const /* derived name */
     {
-        for (TypeEntry05945a38 *entry = types[name.index & 0x1ff]; entry; entry = entry->next)
-            if (entry->name == name.index)
-                return entry->type;
+        for (TypeEntry05945a38 *entry = types.buckets[name.index & 0x1ff]; entry;
+             entry = entry->next)
+            if (entry->hash == name.index)
+                return entry->value;
         return 0;
     }
 
+    NameTable<TypeEntry05945a38, 0x200> types; /* +0x0: derived name */
     int count; /* +0x1020: the objects of every type (the script's "Count", FUN_00e76460) */
     /* +0x1024: while set, every object made is also kept by a list of
      * references: the calling thread's (D_16dc0a0, FUN_00cbd1a0) on a thread
@@ -191,17 +146,19 @@ inline Object016b9108 *Object05945a38::newObject(const Name &name, Type00503fb0 
 
 inline Object016b9108 *Object05945a38::object(const Name &typeName, const Name &name)
 {
-    for (TypeEntry05945a38 *entry = types[typeName.index & 0x1ff]; entry; entry = entry->next)
-        if (entry->name == typeName.index)
-            return object(name, entry->type);
+    for (TypeEntry05945a38 *entry = types.buckets[typeName.index & 0x1ff]; entry;
+         entry = entry->next)
+        if (entry->hash == typeName.index)
+            return object(name, entry->value);
     return 0;
 }
 
 inline Object016b9108 *Object05945a38::newObject(const Name &typeName, const Name &name)
 {
-    for (TypeEntry05945a38 *entry = types[typeName.index & 0x1ff]; entry; entry = entry->next)
-        if (entry->name == typeName.index)
-            return newObject(name, entry->type);
+    for (TypeEntry05945a38 *entry = types.buckets[typeName.index & 0x1ff]; entry;
+         entry = entry->next)
+        if (entry->hash == typeName.index)
+            return newObject(name, entry->value);
     return 0;
 }
 

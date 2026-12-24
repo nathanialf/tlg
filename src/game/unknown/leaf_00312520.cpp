@@ -32,9 +32,9 @@ void Object016a8430::FUN_00a8eae0(void *a, void *b, void *c, void *d)
             Entry013480b0 *entry = objects->objectEntry(playingAnimStates.at(i));
             if (!entry)
                 continue;
-            const unsigned number = entry->object->names10.size();
+            const unsigned number = entry->value->names10.size();
             for (unsigned j = 0; j < number; ++j)
-                names530.add(entry->object->names10.at(j));
+                names530.add(entry->value->names10.at(j));
         }
     }
     names530.lock.unlock();

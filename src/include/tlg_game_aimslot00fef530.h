@@ -155,12 +155,16 @@ Float4A *FUN_0135b050(const Quaternion *rotation, Float4A *point); /* derived na
 
 /* derived name: a point taken into a frame: less its position, turned back by
  * its rotation */
-static inline AxisValue01353470 pointInto(const Frame016c1128 &frame, const Float4A &point)
+/* The point is a copy: x, y and z are read as floats and w as a word that goes on as it is, all
+ * ahead of the subtractions (0x1057564 to 0x105757c, 0x105a46a to 0x105a47f) */
+static inline AxisValue01353470 pointInto(const Frame016c1128 &frame, Float4A point)
 {
     Float4A moved(point[0], point[1], point[2], point[3]);
-    const float x = point[0] - frame.unknown0[0];
-    const float y = point[1] - frame.unknown0[1];
-    const float z = point[2] - frame.unknown0[2];
+    /* the frame's y and z are read from the object the frame stands in, its x through the kept
+     * address (0x1058cff to 0x1058d0a) */
+    const float x = point[0] - frame.unknown0.x;
+    const float y = point[1] - frame.unknown0.y;
+    const float z = point[2] - frame.unknown0.z;
     moved.x = x;
     moved.y = y;
     moved.z = z;

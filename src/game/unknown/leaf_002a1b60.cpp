@@ -4,8 +4,8 @@
 #include "tlg_hks_string.h"
 #include "tlg_libc.h"
 
-/* derived names: the script C functions "Ai2CheckPathWidths" (FUN_002a1b60)
- * and "Ai2CutAndExtendPath" (FUN_002a2030), FUN_002212a0's registrations
+/* derived names: the script C functions "Ai2CheckPathGearLimit" (FUN_002a1b60)
+ * and "Ai2CheckPathWidths" (FUN_002a2030), FUN_002212a0's registrations
  * (lea at 0x22278e and 0x2227a4), of the object of the type D_57caf68 points
  * to (Object016a7be0's, leaf_00297ae0.cpp), each reading its first
  * argument as an object through FUN_00c8c290 and the next ones as numbers
@@ -45,14 +45,26 @@ int FUN_002a1b60(lua_State *state) /* derived name */
     return 1;
 }
 
+/* derived name: whether a width of the track reaches the one asked for.
+ * INFERRED from one site: the row of steps goes on in the arm the test falls
+ * into and is cleared in a block of its own behind it (0x2a21c8 to 0x2a21d0),
+ * the order of an answer handed back by an inlined function; no second site
+ * is known. */
+static inline bool isWideEnough(float width, float level)
+{
+    return width >= level;
+}
+
 /* derived names: whether the object's first track (+0x1c0, a level per
  * step of +0x78) holds more than `length / step` steps in a row at or
  * above `level`, and the time (the step's index times the step) of the
  * last step that ends such a row: pushes the answer (1 or 0) and the time,
  * returns 2; 0 for no object or a step that is not positive. */
-// NONMATCHING: the loop: the base keeps the run in esi and the index in edi with the found flag's
-// `cmova` after the time's block (a select in the join); this build puts the `cmova` before
-// that block and copies the run through eax and edi, the step in xmm1 for xmm0 (528 bytes, 525).
+// NONMATCHING: 525 bytes as the base, 118 of 126 in a mini (round 2408S). Left: the run stands in
+// edi and the index in esi where the base has them the other way (0x2a21c0 to 0x2a21e7), and the
+// product's operands (0x2a21dd): with the interval read in the loop the product is the base's, but
+// worked out at the head of the turn it moves the index's copy ahead of the width's test (524
+// bytes). Next: the interval read in the taken arm.
 int FUN_002a2030(lua_State *state) /* derived name */
 {
     Object016b9108 *object = 0;
@@ -70,15 +82,15 @@ int FUN_002a2030(lua_State *state) /* derived name */
     const float step = track->widthInterval;
     if (!(step > 0.0f))
         return 0;
-    int found = 0;
     float time = 0.0f;
+    int found = 0;
     const unsigned need = (unsigned)(length / step);
     unsigned run = 0;
     for (unsigned i = 0; i < track->widths.size(); ++i) {
-        if (level > track->widths.at(i))
-            run = 0;
-        else
+        if (isWideEnough(track->widths.at(i), level))
             ++run;
+        else
+            run = 0;
         if (run > need) {
             time = step * (float)i;
             found = 1;

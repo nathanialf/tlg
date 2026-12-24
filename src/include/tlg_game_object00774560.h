@@ -18,6 +18,7 @@
 #include "tlg_game_object0136b4f0.h"
 #include "tlg_game_joints0148a5e0.h"
 #include "tlg_game_path00b0bbf0.h"
+#include "tlg_game_pointrotation.h"
 #include "tlg_game_record0136a480.h"
 #include "tlg_game_result013685a0.h"
 #include "tlg_game_rotationproduct.h"
@@ -96,12 +97,6 @@ inline Float4A operator+(const Vector0077bac0 &v, const Float4A &point)
 {
     return Float4A(v.x + point.x, v.y + point.y, v.z + point.z, point.w);
 }
-
-/* derived name: a point turned by a rotation, returned through the hidden
- * pointer as a whole point, its w the point's (0x1343bc3: `mov eax, [rsi+0xc]`,
- * stored at +0xc of the result; 0x773e0b: the result's 16 bytes copied with
- * `vmovaps`; 0x777c36: the callers that add it read its x, y and z) */
-Float4A FUN_01343bb0(const Float4A &point, const Float4A &rotation);
 
 /* derived names: a tracker of the body's (+0x50e0): its value at +0x30
  * set by slot 17 of the holders, the whole cleared to its start when the

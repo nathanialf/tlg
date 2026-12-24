@@ -310,10 +310,8 @@ static inline float distanceToLine(const Float4A &line, Float4A start, const Flo
 /* derived names: FUN_0041c7c0 works on the state at +0x638: 0, 1 and 9 list
  * the areas of a name the point can use, nearest state first, then go to 2 */
 // NONMATCHING: the whole text is written. Off: the end of the search object behind the second search
-// (0x41d17f to 0x41d2ef), the address of an area kept in a register (0x41dd5e) with the choice of
-// the width behind the test of 0 (0x41de9f),
-// the copy of the place the condor looks from (0x41ed04); then
-// registers and spills.
+// (0x41d17f to 0x41d2ef), the address of an area kept in a register (0x41dd5e), the place of the
+// weight at +0x718 (0x41e12d, 0x41e16b); then registers and spills.
 void Object016a9838::FUN_0041c7c0(const Float4A &point)
 {
     switch (unknown638) {
@@ -522,11 +520,9 @@ void Object016a9838::FUN_0041c7c0(const Float4A &point)
                     }
                     const Float4A &target = area->unknown120;
                     float score;
-                    if (unknown734 == 0) {
-                        const Float4A line = FUN_00416810();
-                        const float distance = distanceToLine(line, position60, target);
-                        score = 1.0f - distance / unknownf0;
-                    } else {
+                    /* the state is tested for 0 (0x41dd65), then for 2 (0x41de9f): the arm of the
+                     * others is the first, as in the states 0, 1 and 9 */
+                    if (unknown734 != 0) {
                         const float width = unknown734 == 2 ? unknown6ec : unknown6e4;
                         const float inner = unknown6fc < width ? unknown6fc : width - 0.1f;
                         /* the axis the point looks along, taken once: its node is read here
@@ -579,6 +575,10 @@ void Object016a9838::FUN_0041c7c0(const Float4A &point)
                         score = weight * sum;
                         records7c8.pushOwned(Named00415d50(area->name, distance, nearness, angle,
                                                            facing, weight, score));
+                    } else {
+                        const Float4A line = FUN_00416810();
+                        const float distance = distanceToLine(line, position60, target);
+                        score = 1.0f - distance / unknownf0;
                     }
                     if (score > best) {
                         position660 = target;

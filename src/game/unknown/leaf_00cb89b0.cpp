@@ -11,8 +11,8 @@ class PropertyWalk00cb89b0 /* derived name */
   public:
     explicit PropertyWalk00cb89b0(const Type00503fb0 *owner) : type(owner), node(0), chain(0)
     {
-        while (chain < type->propertyChains) {
-            node = type->properties[chain++];
+        while (chain < type->properties.chainCount) {
+            node = type->properties.chains[chain++];
             if (node)
                 break;
         }
@@ -27,8 +27,8 @@ class PropertyWalk00cb89b0 /* derived name */
     {
         const PropertyNode00cb7e20 *current = node;
         node = current->next;
-        while (!node && chain < type->propertyChains)
-            node = type->properties[chain++];
+        while (!node && chain < type->properties.chainCount)
+            node = type->properties.chains[chain++];
         return &current->property;
     }
 
@@ -45,7 +45,7 @@ class PropertyWalk00cb89b0 /* derived name */
 void FUN_00cb89b0(const Type00503fb0 *type,
                   Array05943280<const Property00e78f90 *> *properties) /* derived name */
 {
-    const unsigned count = type->propertyCount;
+    const unsigned count = type->properties.count;
     properties->setSize(count);
     if (!count)
         return;

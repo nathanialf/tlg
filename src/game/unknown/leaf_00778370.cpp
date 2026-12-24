@@ -39,8 +39,8 @@ void FUN_00778370(Object00778370 *self, const Start00774760 *start) /* derived n
     self->unknown100 = Float4A(0.0f, 1.0f, 0.0f, 0.0f);
     const Quaternion &rotation = start->rotationd0;
     const Float4A local =
-        FUN_01343bb0(Float4A(0.0f, 1.0f, 0.0f, 0.0f), Float4A(-rotation.xyzw.x, -rotation.xyzw.y,
-                                                              -rotation.xyzw.z, rotation.xyzw.w));
+        turnedPoint(Float4A(0.0f, 1.0f, 0.0f, 0.0f),
+                    Float4A(-rotation.xyzw.x, -rotation.xyzw.y, -rotation.xyzw.z, rotation.xyzw.w));
     const Quaternion turn(Object0020d4b0(Float4A(0.0f, 1.0f, 0.0f, 0.0f), local).rotation);
     Quaternion turned;
     FUN_013439c0(&turned.xyzw, &rotation.xyzw, &turn.xyzw);

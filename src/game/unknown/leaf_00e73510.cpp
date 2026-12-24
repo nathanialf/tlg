@@ -89,7 +89,7 @@ int FUN_00e737d0(lua_State *state)
             Property00e78f90 property;
             const void *value = FUN_00cbc910(path, &property, 0);
             if (value && property.kind == 12) {
-                if (!property.isArray) {
+                if (!property.bits.isArray) {
                     pushString(state,
                                (*static_cast<Object016b9108 *const *>(value))->name.string());
                 } else {

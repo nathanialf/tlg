@@ -2,11 +2,9 @@
 #include "tlg_types.h"
 #include "tlg_libc.h"
 #include "tlg_math.h"
+#include "tlg_game_pointrotation.h"
 
 static const float EPSILON = 1e-5f; /* derived name: as leaf_00206a90.cpp's */
-
-/* a point turned by a rotation (tlg_game_object00774560.h) */
-Float4A FUN_01343bb0(const Float4A &point, const Float4A &rotation); /* derived name */
 
 /* derived names: the body at +0x28: its position at +0x120 and its rotation
  * at +0x140 */
@@ -30,7 +28,7 @@ void FUN_004b64e0(Object004b64e0 *self, Float4A *position, Float4A *heading) /* 
 {
     if (Body004b64e0 *body = self->body) {
         *position = body->position;
-        const Float4A turned = FUN_01343bb0(Float4A(1.0f, 0.0f, 0.0f, 0.0f), body->rotation);
+        const Float4A turned = turnedPoint(Float4A(1.0f, 0.0f, 0.0f, 0.0f), body->rotation);
         const Float4A flat(turned.x, 0.0f, turned.z, turned.w);
         const float lengthSquared = flat.x * flat.x + flat.z * flat.z;
         float scale = 0.0f;

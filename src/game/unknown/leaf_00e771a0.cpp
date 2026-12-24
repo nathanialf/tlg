@@ -27,7 +27,7 @@ static inline void removeValue(lua_State *state, int index)
 static inline const Property00e78f90 *readableProperty(const Type00503fb0 *type, const Name &name)
 {
     const Property00e78f90 *property = findProperty(type, name);
-    return property && !property->unknown9 ? property : 0;
+    return property && !property->bits.unknown9 ? property : 0;
 }
 
 /* the script C function "__index" (FUN_00e77a00's registration) of the

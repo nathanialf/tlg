@@ -219,7 +219,7 @@ static inline void updateFloatBody(Object016b6d10 *component)
             const float angle = high + (low - high) * (rand() / (float)RAND_MAX);
             const Float4A around = component->twistAxis();
             const Object00206a90 turn(around.x, around.y, around.z, angle);
-            axis = FUN_01343bb0(axis, turn.rotation);
+            axis = turnedPoint(axis, turn.rotation);
         }
         component->stabilizeAxisLocalNormalized =
             directionOr(axis, Vector4(0.0f, 1.0f, 0.0f, 0.0f).floats());

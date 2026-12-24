@@ -99,9 +99,9 @@ static inline unsigned innerStateOf(int mode, const Pose0077bac0 *pose)
 static inline Float4A limitedIn(const Float4A &rotation, const Float4A &point, const Float4A &most)
 {
     const Float4A bound = magnitude(most);
-    Float4A local = FUN_01343bb0(point, Float4A(-rotation.x, -rotation.y, -rotation.z, rotation.w));
+    Float4A local = turnedPoint(point, Float4A(-rotation.x, -rotation.y, -rotation.z, rotation.w));
     local = clampLanes(local, -bound, bound);
-    return FUN_01343bb0(local, rotation);
+    return turnedPoint(local, rotation);
 }
 
 /* derived name: a rotation turned upright: the turn from VECTOR_Y to VECTOR_Y
@@ -112,7 +112,7 @@ static inline Float4A limitedIn(const Float4A &rotation, const Float4A &point, c
 static inline Float4A uprighted(const Float4A &rotation)
 {
     const Float4A turned =
-        FUN_01343bb0(Float4A(VECTOR_Y), Float4A(-rotation.x, -rotation.y, -rotation.z, rotation.w));
+        turnedPoint(Float4A(VECTOR_Y), Float4A(-rotation.x, -rotation.y, -rotation.z, rotation.w));
     const Float4A upright(Object0020d4b0(VECTOR_Y.floats(), turned).rotation.xyzw);
     return product(rotation, upright);
 }
@@ -153,10 +153,10 @@ void Object016ac8c8::slot7(Pose0077bac0 *pose)
         if (joint != -1 && IsTransitioning) {
             const Entry00c14000 &placement = currentPlacement(&unknown68->joints1aa0, joint);
             const Float4A place =
-                FUN_01343bb0(placement.transform.position, own) + Vector0077bac0(pose->pointe0);
+                turnedPoint(placement.transform.position, own) + Vector0077bac0(pose->pointe0);
             const Float4Data &at = pose->transforms[joint].transform.position;
             const Float4A jointPoint(at.x, at.y, at.z, at.w);
-            const Float4A moved = FUN_01343bb0(jointPoint, rotation);
+            const Float4A moved = turnedPoint(jointPoint, rotation);
             const Vector0077bac0 way =
                 Vector0077bac0(place) - Vector0077bac0(moved) - Vector0077bac0(pose->pointe0);
             offset = Float4A(way.x, way.y, way.z, offset.w);

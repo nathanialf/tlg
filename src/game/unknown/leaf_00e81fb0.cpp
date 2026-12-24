@@ -49,7 +49,7 @@ void FUN_00e81fb0(Object016b9108 *object) /* derived name */
     for (unsigned i = 0; i < count; ++i) {
         const Property00e78f90 *property = properties.at(i);
         void *field = reinterpret_cast<char *>(object) + property->offset;
-        if (property->isArray) {
+        if (property->bits.isArray) {
             switch (property->kind) {
             case 0:
                 new (field) Array01343a80<s32>;
@@ -85,7 +85,7 @@ void FUN_00e81fb0(Object016b9108 *object) /* derived name */
                 new (field) Array01343a80<Name>;
                 break;
             case 12:
-                if (property->unknown17 & 1)
+                if (property->bits.unknown17 & 1)
                     new (field) Array01343a80<Object016b9108 *>;
                 else
                     new (field) Array01343a80<AtomicRef0045c470<Object016b9108>>;
@@ -97,7 +97,7 @@ void FUN_00e81fb0(Object016b9108 *object) /* derived name */
                 new (field) Name();
                 break;
             case 12:
-                if (!(property->unknown17 & 1))
+                if (!(property->bits.unknown17 & 1))
                     new (field) AtomicRef0045c470<Object016b9108>();
                 break;
             }

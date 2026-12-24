@@ -259,13 +259,13 @@ void FUN_00c727d0(Record00c71690 *record, Object016b9108 *object, TextBuffer00d7
         FUN_00cba3b0(object->type, &properties);
         for (u32 i = 0; i < properties.size(); ++i) {
             const Property00e78f90 *property = properties.at(i);
-            if (property->unknown4 & 2)
+            if (property->bits.unknown4 & 2)
                 continue;
             const int place = FUN_013aa640(&record->names0, property->name14);
             body->FUN_00d70520(&place, sizeof(place));
             record->size += sizeof(place) + sizeof(u32);
             const char *value = reinterpret_cast<const char *>(object) + property->offset;
-            if (property->isArray) {
+            if (property->bits.isArray) {
                 switch (property->kind) {
                 case 0:
                     writeElements<int>(record, body, value);
@@ -470,7 +470,7 @@ void FUN_00c727d0(Record00c71690 *record, Object016b9108 *object, TextBuffer00d7
                         body->FUN_00d70520(&each, sizeof(each));
                         body->FUN_00d70520(&each, sizeof(each));
                         record->size += 2 * sizeof(each);
-                    } else if (property->unknown17 & 1) {
+                    } else if (property->bits.unknown17 & 1) {
                         Object016b9108 *const *held =
                             reinterpret_cast<Object016b9108 *const *>(value);
                         writeObject(record, body, held ? *held : 0);

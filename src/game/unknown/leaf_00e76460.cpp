@@ -20,7 +20,7 @@ int FUN_00e76460(lua_State *state) /* derived name */
             return 1;
         }
         if (Type00503fb0 *type = D_5945a38->type(name)) {
-            pushInteger(state, type->count);
+            pushInteger(state, type->objects.count);
             return 1;
         }
     }

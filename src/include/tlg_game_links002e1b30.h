@@ -4,6 +4,7 @@
 #ifndef TLG_GAME_LINKS002E1B30_H
 #define TLG_GAME_LINKS002E1B30_H
 
+#include "tlg_game_object016a7978.h"
 #include "tlg_game_array.h"
 #include "tlg_game_name.h"
 #include "tlg_game_object016a79b0.h"
@@ -30,7 +31,11 @@ struct World057c9390 { /* derived name */
     Owner05943280 *heap8a8;
     u8 unknown8b0[0x8];
     Object016a79b0 *object8b8; /* +0x8b8: its links by name, its lists of names by name */
-    u8 unknown8c0[0x30];
+    u8 unknown8c0[0x8];
+    /* +0x8c8: the pulse manager (registered as "Ai2PulseManager"; read by the
+     * script's "Ai2PulseManager_" functions, 0x236ccd and 0x236dad) */
+    Object016a7978 *pulseManager8c8;
+    u8 unknown8d0[0x20];
     Keeper057c9390 *keeper8f0; /* +0x8f0 */
     u8 unknown8f8[0x8];
     Object00481ec0 *soldiers900; /* +0x900: the soldiers (tlg_game_soldiers00481ec0.h) */

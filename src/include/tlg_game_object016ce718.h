@@ -4,8 +4,8 @@
 #ifndef TLG_GAME_OBJECT016CE718_H
 #define TLG_GAME_OBJECT016CE718_H
 
-#include "tlg_game_enumeration00e78f90.h"
 #include "tlg_game_name.h"
+#include "tlg_game_shiftedenumeration.h"
 
 /* derived names: slots 2 to 4 of the vtable at 0x16ce718 (stored by
  * FUN_0069d690 and FUN_0085eb50; slots 0 and 1 the shared empty and deleting bodies 0x1af750
@@ -14,16 +14,15 @@
  * are defined). The accessor's return is the constant address of its static
  * (IPSCCP over the module), so the call is kept and the table is reached at
  * 0x5828630 directly. */
-class Object016ce718 : public Enumeration00e78f90 /* derived name */
+class Object016ce718 : public ShiftedEnumeration /* derived name */
 {
   public:
-    /* kind 3 of the base (the script tables call it shifted), four bytes a
-     * value, the names of the low six bits: {3, 4, 64, 0} one 16-byte store
-     * from 0x1534670 / 0x1538b20, made after the 6 at +0x18 (FUN_0069d690
-     * 0x6a1404 to 0x6a1415, FUN_0085eb50 0x8643d0 to 0x8643e1). INFERRED from
-     * that order: the count is set last, from the bits. No destructor
+    /* the low six bits of the word: {3, 4, 64, 0} one 16-byte store from
+     * 0x1534670 / 0x1538b20, made after the vptr (FUN_0069d690 0x6a140e and
+     * 0x6a1415, FUN_0085eb50 0x8643da and 0x8643e1). INFERRED from that
+     * order: this class sets the count, from the bits. No destructor
      * registered (the destructor is empty) */
-    Object016ce718() : Enumeration00e78f90(3, sizeof(u32)), shift(0), bits(6)
+    Object016ce718() : ShiftedEnumeration(0, 6)
     {
         count = 1 << bits;
     }
@@ -33,10 +32,6 @@ class Object016ce718 : public Enumeration00e78f90 /* derived name */
     virtual const Name *FUN_0138db60(int index) const;
     virtual int FUN_0138db90(int index) const;
     virtual const char *FUN_0138dbc0(int index, const char *fallback) const;
-
-  private:
-    int shift; /* +0x14 */
-    int bits;  /* +0x18 */
 };
 
 /* derived name: the guarded static reader at 0x5828960 (guard 0x5828958)

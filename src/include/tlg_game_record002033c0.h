@@ -12,14 +12,18 @@
 #include "tlg_game_block.h"
 #include "tlg_game_creation.h"
 #include "tlg_game_name.h"
+#include "tlg_game_propertyrecord00e78f90.h"
 
 /* derived names: the element of an array appended to by FUN_001bd010 (0x1bd709 and more), with the pointer 0x57c9b20 at 0x1bd6ce:
  * five ints copied together (the last first, then one 16-byte move), two Names, then a pointer.
  * In a registration the first int is the field's kind (0x0c for a value
  * named by a table of named values, FUN_00a06650), the fifth its offset in
  * the registered class, the first Name the field's name, the pointer the
- * kind's table; the others are not traced */
-struct Record002033c0 { /* derived name */
+ * kind's table. INFERRED from the registry's entry of a type (FUN_00cbb0e0):
+ * a property of the type itself, since the registry copies it into the
+ * type's table whole, its last int first and then one 16-byte move, as an
+ * object of the same class is copied (0xcbb543 to 0xcbb61a) */
+struct Record002033c0 : Property00e78f90 { /* derived name */
 
     /* a field whose value is one of a table's named values: the four
      * descriptor words one 16-byte store ({0xc, 0x1000000, 0, -1} from
@@ -40,15 +44,6 @@ struct Record002033c0 { /* derived name */
      * 0x57c9dc8 for kind 0xa), then no table (FUN_00b85570, FUN_00b87f10) */
     void set(int kind, int flags, const Name &field, const Name &type, int offset,
              int word8 = 0); /* derived name */
-
-    int unknown0;          /* +0x0: the kind */
-    int unknown4;          /* +0x4 */
-    int unknown8;          /* +0x8 */
-    int unknownc;          /* +0xc */
-    int unknown10;         /* +0x10: the offset */
-    Name name14;           /* +0x14 */
-    Name name18;           /* +0x18 */
-    const void *unknown20; /* +0x20 */
 };
 
 /* the fields of one registration: the records' block, their count and
@@ -71,6 +66,16 @@ class RecordList002033c0 /* derived name */
     /* appends a copy of the record, growing the block first when it is full
      * (FUN_002033c0; a call at all 9,428 places) */
     void push(const Record002033c0 &record); /* derived name */
+
+    unsigned size() const /* derived name */
+    {
+        return count;
+    }
+
+    const Record002033c0 &operator[](int i) const
+    {
+        return data[i];
+    }
 
   private:
     void grow(unsigned size); /* derived name */

@@ -53,7 +53,7 @@ int FUN_00e78c30(lua_State *state) /* derived name */
     for (unsigned i = 0; i < properties.size(); ++i) {
         const Property00e78f90 *const &property = properties.at(i);
         PropertyPusher013513b0 pusher(state, read, property);
-        if (!property->isArray) {
+        if (!property->bits.isArray) {
             FUN_013513b0(property, read, &pusher);
         } else {
             u8 *field = reinterpret_cast<u8 *>(read) + property->offset;
@@ -80,10 +80,10 @@ int FUN_00e78c30(lua_State *state) /* derived name */
                 pusher.pushWhole(field);
                 break;
             case 7:
-                if (property->unknown4 & 0x20)
+                if (property->bits.unknown4 & 0x20)
                     pusher.pushWhole(field);
                 else
-                    FUN_01352590(property->unknown10 & 1, field, &pusher);
+                    FUN_01352590(property->bits.unknown10 & 1, field, &pusher);
                 break;
             case 8:
                 pusher.pushWhole(field);

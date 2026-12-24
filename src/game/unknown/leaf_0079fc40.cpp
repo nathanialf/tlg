@@ -48,7 +48,7 @@ inline Float4A Object016adb88::putOnNode(Pose0077bac0 *pose)
     const Entry00c14000 *transforms = pose->transforms;
     const Float4A &at = transforms[joint].transform.position;
     const Float4A jointPoint(at.x, 0.0f, at.z, 1.0f);
-    const Float4A turned = FUN_01343bb0(jointPoint, own);
+    const Float4A turned = turnedPoint(jointPoint, own);
     const Vector0077bac0 jointPlace = Vector0077bac0(pose->pointe0) + Vector0077bac0(turned);
     const Vector0077bac0 offset(place[0] - jointPlace.x, place[1] - jointPlace.y,
                                 place[2] - jointPlace.z);

@@ -70,6 +70,13 @@ class SimpleAi2Ext : public Pair0042c8c0
         return referencec0.get();
     }
 
+    /* the kind of character, as the script functions read it (0x236d54: the
+     * condor's is 2; 0x236e34: 8) */
+    int kind() const /* derived name */
+    {
+        return charaType;
+    }
+
     /* slot 8 (FUN_0042d380, leaf_0042d380.cpp): the two counted
      * references at +0xb8 and +0xc0 emptied */
     virtual void slot8(); /* derived name */

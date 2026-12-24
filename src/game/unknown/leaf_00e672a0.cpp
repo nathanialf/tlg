@@ -28,9 +28,9 @@ int FUN_00e672a0(lua_State *state) /* derived name */
         if (!object)
             return 0;
         Property00e78f90 property;
-        if (FUN_00cb7e20(object->type, handle.name, &property) && !(property.unknown4 & 1)) {
+        if (FUN_00cb7e20(object->type, handle.name, &property) && !(property.bits.unknown4 & 1)) {
             void *field = reinterpret_cast<char *>(object) + property.offset;
-            if (property.isArray) {
+            if (property.bits.isArray) {
                 switch (property.kind) {
                 case 0:
                 case 1:
@@ -56,7 +56,7 @@ int FUN_00e672a0(lua_State *state) /* derived name */
                     break;
                 }
             } else if (property.kind == 12) {
-                if (property.unknown17 & 1) {
+                if (property.bits.unknown17 & 1) {
                     Object016b9108 *&pointer = *static_cast<Object016b9108 **>(field);
                     Object016b9108 *value = pointer;
                     if (!value)

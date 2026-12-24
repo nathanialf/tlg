@@ -157,6 +157,10 @@ class Object01052d30 /* derived name */
      * (func_01061fe0.cpp: in line in FUN_010532f0, one site, 0x1057df3 to 0x1058bb2; that it is a
      * function's is shown by the reference handed back: raised at 0x1058b27 and dropped at once) */
     inline Ref00503fb0<HomingHandTarget> touchTarget(int kind);
+    /* derived name: the body's lean and the root's slide after a member (func_01061fe0.cpp: in line in
+     * FUN_010532f0, one site, 0x1059e90 to 0x105ba97; that it is a function's is inferred from its
+     * index, an int there and the loop's whole counter outside) */
+    inline void leanAfter(const Object013f7070 &member, Reach010532f0 &reach, int index);
     /* 0, 1 or another answer for a position (0x1056624), handed over as one whole vector at
      * every site (0x10565ef, 0x1057da9, 0x10615b9), as FUN_0105db20's is (0x1055867) */
     int FUN_0105c000(const Vector4 &position, int unknown2, int index, int unknown4);

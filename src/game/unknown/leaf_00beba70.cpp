@@ -208,7 +208,7 @@ int Object016b7c08::FUN_00beb3b0(const Entry00bebd10 *entry, Object016b85e0 *nod
                 }
             } else if (property.kind == 10) {
                 u8 *value = columns->values + start;
-                if (property.isArray)
+                if (property.bits.isArray)
                     memset(value, 0, 0x80);
                 else
                     *reinterpret_cast<u32 *>(value) = 0;
@@ -217,11 +217,11 @@ int Object016b7c08::FUN_00beb3b0(const Entry00bebd10 *entry, Object016b85e0 *nod
             added = 1;
         } else if (D_594996c == entry->name || D_5949970 == entry->name) {
             property.kind = 4;
-            property.unknown4 = 0;
-            property.unknown9 = 0;
-            property.unknown10 = 0;
-            property.isArray = 0;
-            property.unknown17 = 0;
+            property.bits.unknown4 = 0;
+            property.bits.unknown9 = 0;
+            property.bits.unknown10 = 0;
+            property.bits.isArray = 0;
+            property.bits.unknown17 = 0;
             property.unknown8 = 0;
             property.index = 0;
             property.offset = 0;
