@@ -41,14 +41,12 @@ extern const char D_15a2be0[11]; /* derived name: the format of two numbers apar
  * numbers from the event's name at +0x14 (each -1 when absent) and, unless
  * both are negative, appends an entry of that name with their squares, the
  * second number's worked out first (0xa125fe, 0xa1260c) */
-// NONMATCHING: the append is pushOwned(), its growth looking the block's owner up with the base's
-// null default; left: the entry's name is released at
-// an address formed again in the release's block (`shl rcx, 5; lock xadd [rcx+r12+0x10]`) where the
-// build shares the copy's (`lea rax`); seven functions of the base have that release (0x301ea0,
-// 0x370c20, 0x48b520, 0x4b5960, 0x4bbcf0, this one, 0xa4a4e0), no matched row. Round 2420E: the build joins
-// the two addresses in the unit stage's Early CSE, and in the link's GVN when the push is taken in line there
-// (a probe): any text whose copy and release take one index value ends so. The two targets the gate reports
-// (0xa1270e, 0xa1272b) are right: it reads them 5 bytes early
+// NONMATCHING: 460 bytes of 465: the entry's name is released at an address formed again in the release's block
+// (`shl rcx, 5; lock xadd [rcx+r12+0x10]`, 0xa126f6) where the build shares the copy's (`lea rax`). Cause (round
+// 2422E, traced and compiled): the unit stage takes pushOwned() in line here, at a cost of 215 against a limit of
+// 225; in FUN_004bbcf0 the same append costs 225, stays a call until the link, and the address is formed again. With
+// an entry whose copy costs that much more the function is equal; which text of the entry the developers had is not
+// shown by any other function read
 void FUN_00a12560(Object016a7620 *event) /* derived name */
 {
     Holder00a12740 *holder = D_57c9390->unknown58->unknown18;

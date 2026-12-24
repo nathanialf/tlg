@@ -4,12 +4,6 @@
 /* The defaults: the sub steps' times first (their last two vectors are
  * written again by the step's settings, from the steps over the time),
  * then the step's settings, the velocity scale and its reciprocal. */
-// NONMATCHING: 8 of 80 (510 bytes against 509): the stores are the base's, in its order (the
-// sub steps' times, then the step's settings whose last two vectors take the sub steps' values
-// times the steps over the time, 138.89 and -69.44); left, list-ilp's order of the constant
-// work: the base computes the gravity's length and its select first (the select's branch at
-// 0x61a1e splits the block there) and the reciprocal of the velocity scale early, where this
-// compile computes the step gravity's length first and the select last. NOTES Round 79A.
 hknpSolverInfo::hknpSolverInfo()
 {
     FUN_00061b30(0.5f, 0.9f);
@@ -41,13 +35,9 @@ void hknpSolverInfo::FUN_00061b30(float timeStep, float numSubSteps)
     vector120 = _mm_set1_ps(-(halfSubStep * lane(vector50, 0)));
 }
 
-// NONMATCHING: 21 of 66 (size equal). Round 79A: the last two vectors scale the sub step's
-// values by vector50's first lane (the base's xmm1 at 0x61cc2 is the vmulps at 0x61c6f), not by
-// the sub step's time: the earlier draft's tail was equal in bytes with another value in xmm1.
-// With the dataflow the base's, the steps' conversion comes first as in the base; left: the
-// head's order (the micro steps' conversion and its division before the steps' division, the
-// time's last), list-ilp among the three divisions; the IR order of the conversions and
-// divisions does not change it (Round 70A, Round 79A).
+/* The step's settings (0x61be0): the times and the steps with their inverses,
+ * the gravity over a sub step and over the step, the sub steps' last two
+ * vectors, and the gravity's length, 9.81 for none. */
 void hknpSolverInfo::FUN_00061be0(const Vec4 &gravity, float collisionTolerance, float deltaTime,
                                   int numSteps, int numMicroSteps) /* derived name */
 {
@@ -72,5 +62,8 @@ void hknpSolverInfo::FUN_00061be0(const Vec4 &gravity, float collisionTolerance,
     vector110 = _mm_set1_ps(lane(vector50, 0) * value134);
     vector120 = _mm_set1_ps(-(lane(vector50, 0) * value13c));
     const Vec4 length = length3(gravity);
-    gravityLength = _mm_ucomineq_ss(length, _mm_setzero_ps()) ? _mm_cvtss_f32(length) : 9.81f;
+    /* The lane is read ahead of the choice: a first block that copied the 9.81
+     * out would have the micro steps' division after the time's (0x61bfd). */
+    const float lengthValue = _mm_cvtss_f32(length);
+    gravityLength = _mm_ucomineq_ss(length, _mm_setzero_ps()) ? lengthValue : 9.81f;
 }

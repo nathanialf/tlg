@@ -11208,7 +11208,7 @@ class hknpWorldObject380 : public hkReferencedObject /* derived name */
   public:
     /* Slots 5 to 20 of its vtable (address point 0x16926e0), in order; the
      * shared bodies are 0x42d0 (returns 0) and the empty 0x1c1e0, and the
-     * arguments of slots 6, 14, 18 and 19 are not yet read. */
+     * arguments of slots 14, 18 and 19 are not yet read. */
 
     /* Slot 5 (0x2d790): each node of a run sharing the first one's key
      * given its range of the writer's stream, its bytes counted as 4-byte
@@ -11216,7 +11216,15 @@ class hknpWorldObject380 : public hkReferencedObject /* derived name */
      * after the run, or null. derived name. */
     virtual hknpWorldObject388Node *FUN_0002d790(hknpWorldObject388Node *first,
                                                  hkBlockStreamWriter *const *writer);
-    virtual void FUN_0002d880();
+    /* Slot 6 (0x2d880; called at 0x198d47 and 0x198d96): the nodes of a run
+     * sharing the first one's key solved for a step over the velocities of
+     * two motion ranges; the node after the run, or null. The context is a
+     * hknpWorldContextPool::Context, declared below. derived name. */
+    virtual hknpWorldObject388Node *FUN_0002d880(
+        void *context, const struct SolverStages0018ef40 *stages, const struct hknpSolverStep &step,
+        hknpWorldObject388Node *first, struct SolverVelocity000cf140 *velocitiesA,
+        struct SolverVelocity000cf140 *velocitiesB, const struct SolverMotionRange0018ef40 *rangeA,
+        const struct SolverMotionRange0018ef40 *rangeB);
     virtual int unknownVirtual7(); /* the shared 0x42d0 */
     /* Slot 8 (0x310f0): count records in one block from the allocator at
      * 0x57b8480, their addresses stored in order. derived name. */

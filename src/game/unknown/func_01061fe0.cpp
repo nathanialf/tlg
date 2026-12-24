@@ -895,52 +895,68 @@ static inline Frame016c1128 frameAlong(const Object016d5528 &list, const Frame01
     return from;
 }
 
+/* derived name: from one value to another by the eased share. Two calls, one in each arm of the
+ * height's test: each reads its two values at their own offsets ahead of the sine (0x105ac97 and
+ * 0x105ac9f, 0x105acdd and 0x105ace5), and the division, the last statement the arms could share,
+ * stands behind their joint (0x105acf9): what follows it is the two calls' one text. That it is a
+ * function is inferred from the two */
+static inline float blendInOutSine(float from, float to, float along)
+{
+    const float eased = easeInOutSine(along);
+    return from * (1.0f - eased) + to * eased;
+}
+
 /* derived names: a critically damped spring over a step, the speed first, solved at the
  * step's end: a position, then a rotation with its goal turned to the value's side. Three
  * sites in FUN_010532f0, the same instructions at each (0x1056e67 to 0x1057099, 0x105717b to
- * 0x10573ad, 0x10587ba to 0x10589e4); the goal and the value are given by reference: their
- * addresses are made ahead of the stores through them (0x105891a, 0x1058932) */
+ * 0x10573ad, 0x10587ba to 0x10589e4) */
 static inline void spring(Float4A &value, const Float4A &goal, Float4A &speed, float pull,
                           float step)
 {
     const float ease = pull * step;
     const float pulled = ease * pull;
     const float damping = 1.0f / ((ease + 1.0f) * (ease + 1.0f));
-    const float speedX = ((goal.x - value.x) * pulled + speed.x) * damping;
-    const float speedY = ((goal.y - value.y) * pulled + speed.y) * damping;
-    const float speedZ = ((goal.z - value.z) * pulled + speed.z) * damping;
+    /* the value read ahead of the goal, as the rotation's is (0x1056e78, 0x1056e88, 0x1056e9c) */
+    const Float4 from(static_cast<const Float4Data &>(value));
+    const float speedX = ((goal.x - from.x) * pulled + speed.x) * damping;
+    const float speedY = ((goal.y - from.y) * pulled + speed.y) * damping;
+    const float speedZ = ((goal.z - from.z) * pulled + speed.z) * damping;
     speed.x = speedX;
     speed.y = speedY;
     speed.z = speedZ;
-    value.x += speedX * step;
-    value.y += speedY * step;
-    value.z += speedZ * step;
+    value.x = speedX * step + from.x;
+    value.y = speedY * step + from.y;
+    value.z = speedZ * step + from.z;
 }
 
-static inline void spring(Quaternion &value, Quaternion &goal, Float4A &speed, float pull,
-                          float step)
+/* derived name: the rotation's, over the object that holds it: its fields are read and written at
+ * their own offsets where they are used: the goal behind the arm that assigns it (0x1056f75,
+ * 0x1057281), the speed behind the goal's test, read and stored (0x1056ffb and 0x105700f,
+ * 0x105730f), where the address of a reference given to the function would be made ahead of the
+ * test. That it is a function is inferred from its three sites */
+static inline void springRotation(Object013f7390 &object, float step)
 {
+    const float pull = object.rotationPull;
     const float ease = pull * step;
     const float divisor = ease + 1.0f; /* ahead of the test: 0x1056f66, 0x1057272, 0x10588b3 */
-    const Float4 from(static_cast<const Float4Data &>(value.xyzw));
-    Float4 to(static_cast<const Float4Data &>(goal.xyzw));
-    if (from.x * to.x + from.y * to.y + from.z * to.z + from.w * to.w < 0.0f) {
-        to = Float4(-to.x, -to.y, -to.z, -to.w);
-        goal.xyzw = Float4A(to.x, to.y, to.z, to.w);
-    }
+    const Float4 from(static_cast<const Float4Data &>(object.unknown40.xyzw));
+    const Float4Data &to = object.goalRotation.xyzw;
+    if (from.x * to.x + from.y * to.y + from.z * to.z + from.w * to.w < 0.0f)
+        object.goalRotation.xyzw = Float4A(-to.x, -to.y, -to.z, -to.w);
     const float pulled = ease * pull;
     const float damping = 1.0f / (divisor * divisor);
-    const Float4A next(((to.x - from.x) * pulled + speed.x) * damping,
-                       ((to.y - from.y) * pulled + speed.y) * damping,
-                       ((to.z - from.z) * pulled + speed.z) * damping,
-                       ((to.w - from.w) * pulled + speed.w) * damping);
-    speed = next;
+    const Float4A next(((to.x - from.x) * pulled + object.rotationSpeed.x) * damping,
+                       ((to.y - from.y) * pulled + object.rotationSpeed.y) * damping,
+                       ((to.z - from.z) * pulled + object.rotationSpeed.z) * damping,
+                       ((to.w - from.w) * pulled + object.rotationSpeed.w) * damping);
+    object.rotationSpeed = next;
     const Float4 turned(next.x * step + from.x, next.y * step + from.y, next.z * step + from.z,
                         next.w * step + from.w);
     const float size =
         turned.x * turned.x + turned.y * turned.y + turned.z * turned.z + turned.w * turned.w;
     const float scale = size - 1e-5f * 1e-5f > 0.0f ? 1.0f / sqrtf(size) : 0.0f;
-    value.xyzw = Float4A(turned.x * scale, turned.y * scale, turned.z * scale, turned.w * scale);
+    object.unknown40.xyzw =
+        Float4A(turned.x * scale, turned.y * scale, turned.z * scale, turned.w * scale);
 }
 
 /* derived name: a frame at no offset, unturned (six sites, 0x1055456 to 0x10555a4,
@@ -1021,7 +1037,7 @@ inline int Object01052d30::takeHold(const FadeState016c1040 *state, Object013f70
         }
 
         spring(hand.unknown0, hand.goal, hand.speed, hand.positionPull, step);
-        spring(hand.unknown40, hand.goalRotation, hand.rotationSpeed, hand.rotationPull, step);
+        springRotation(hand, step);
 
         reach.frame = FUN_013f77a0(&hand);
 
@@ -1203,22 +1219,17 @@ inline void Object01052d30::leanAfter(const Object013f7070 &member, Reach010532f
         member470.blends().rollWeightSpine3.current, member470.blends().rollWeightSpine3.start,
         member470.target()->rollWeightSpine3, easedWeight013d43c0(member470.time()));
     /* the share of the distance the member's height leaves (0x105ac61 to 0x105ae54) */
-    float along;
-    float from;
-    float to;
+    float ratio;
     if (height < rollMidHeight) {
-        along = ((rollStartHeight > height ? rollStartHeight : height) - rollStartHeight) /
-                (rollMidHeight - rollStartHeight);
-        from = rollHeightRatioStart;
-        to = rollHeightRatioMid;
+        ratio = blendInOutSine(
+            rollHeightRatioStart, rollHeightRatioMid,
+            ((rollStartHeight > height ? rollStartHeight : height) - rollStartHeight) /
+                (rollMidHeight - rollStartHeight));
     } else {
-        along = ((height < rollEndHeight ? height : rollEndHeight) - rollMidHeight) /
-                (rollEndHeight - rollMidHeight);
-        from = rollHeightRatioMid;
-        to = rollHeightRatioEnd;
+        ratio = blendInOutSine(rollHeightRatioMid, rollHeightRatioEnd,
+                               ((height < rollEndHeight ? height : rollEndHeight) - rollMidHeight) /
+                                   (rollEndHeight - rollMidHeight));
     }
-    const float eased = easeInOutSine(along);
-    const float ratio = from * (1.0f - eased) + to * eased;
     const float distance = ratio * fabsf(side);
     /* in to the middle distance, out from it (0x105ae76 to 0x105af90) */
     float lean;
@@ -1546,8 +1557,7 @@ void Object01052d30::FUN_010532f0(FadeState016c1040 *state)
                 placeUnder(hand.goal, hand.goalRotation, reach.frame, hand.slots[0].frame);
             }
             spring(hand.unknown0, hand.goal, hand.speed, hand.positionPull, period);
-            spring(hand.unknown40, hand.goalRotation, hand.rotationSpeed, hand.rotationPull,
-                   period);
+            springRotation(hand, period);
             placed = FUN_013f77a0(&hand);
             member.aim(seat.unknown50, placed.unknown0);
         } else {
@@ -1556,8 +1566,7 @@ void Object01052d30::FUN_010532f0(FadeState016c1040 *state)
                 placeUnder(hand.goal, hand.goalRotation, reach.frame, hand.slots[0].frame);
             }
             spring(hand.unknown0, hand.goal, hand.speed, hand.positionPull, period);
-            spring(hand.unknown40, hand.goalRotation, hand.rotationSpeed, hand.rotationPull,
-                   period);
+            springRotation(hand, period);
             placed = FUN_013f77a0(&hand);
             if (reach.unknown60 == 0) {
                 /* no place found: the member is drawn to where its entry is seen from the seat

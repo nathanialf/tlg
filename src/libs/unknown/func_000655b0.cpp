@@ -3,12 +3,9 @@
 
 /* Two bodies of a pair, both in an island or active: two inactive ones
  * join their islands, an inactive one paired with an active one has its
- * island activated; a static body links nothing. */
-// NONMATCHING: the join test: the base keeps two branches, the second
-// body's (flags & 9) first (`and ecx, 9; jne`) and then the first body's as a
-// bool computed before it (`setne bl; ...; test bl, bl`); here SimplifyCFG's
-// SimplifyCondBranchToCondBranch merges the two branches (`brmerge`) and
-// InstCombine folds them into ((a | b) & 9) (docs/NOTES.md, Round 63A).
+ * island activated; a static body links nothing. The first body's test is held as inactive and the second's as fixed: the
+ * base keeps the two apart, the first in bl over the second's jump (0x65606,
+ * 0x65614); two tests of one sense come out as one mask of both flags. */
 void hknpWorldObject4f8::FUN_000655b0(int bodyIdA, int bodyIdB) /* derived name */
 {
     const hknpBody &bodyA = world->bodyManager.bodies[bodyIdA];
@@ -21,13 +18,13 @@ void hknpWorldObject4f8::FUN_000655b0(int bodyIdA, int bodyIdB) /* derived name 
     if (islandB == 0x7fffffff) {
         return;
     }
-    const bool fixedA = (bodyA.flags & (hknpBody::IS_STATIC | hknpBody::IS_ACTIVE)) != 0;
+    const bool inactiveA = (bodyA.flags & (hknpBody::IS_STATIC | hknpBody::IS_ACTIVE)) == 0;
     const bool fixedB = (bodyB.flags & (hknpBody::IS_STATIC | hknpBody::IS_ACTIVE)) != 0;
-    if (!fixedA && !fixedB) {
+    if (inactiveA && !fixedB) {
         if (islandA != islandB) {
             FUN_000656e0(islandA, islandB);
         }
-    } else if (!fixedA && (bodyB.flags & hknpBody::IS_ACTIVE)) {
+    } else if (inactiveA && (bodyB.flags & hknpBody::IS_ACTIVE)) {
         activateGroup(unknown18[islandA]);
     } else if ((bodyA.flags & hknpBody::IS_ACTIVE) && !fixedB) {
         activateGroup(unknown18[islandB]);

@@ -16166,3 +16166,7 @@ FUN_0005a3a0 src/libs/unknown/func_0005a3a0.cpp _ZN17RefArrays0005a34013dispatch
 FUN_0005a9b0 src/libs/unknown/func_0005a9b0.cpp _ZN17RefArrays0005a34011flushEventsEv
 FUN_000509f0 src/libs/unknown/func_000509f0.cpp _ZN9hknpWorld12FUN_000509f0Ev
 FUN_00198f30 src/libs/unknown/func_00198b40.cpp _Z12FUN_00198f30PN20hknpWorldContextPool7ContextEiiihP20SolverStages0018ef40
+FUN_0046b6c0 src/game/unknown/leaf_0046b6c0.cpp _Z12FUN_0046b6c0P9lua_State
+FUN_000655b0 src/libs/unknown/func_000655b0.cpp _ZN18hknpWorldObject4f812FUN_000655b0Eii
+FUN_00061930 src/libs/unknown/func_00061930.cpp _ZN14hknpSolverInfoC1Ev
+FUN_00061be0 src/libs/unknown/func_00061930.cpp _ZN14hknpSolverInfo12FUN_00061be0ERKDv4_fffii

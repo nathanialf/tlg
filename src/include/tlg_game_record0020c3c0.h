@@ -21,8 +21,10 @@ struct Record0020c3c0 { /* derived name */
     Vec4 unknown80;     /* +0x80 */
 };
 
-/* the record of a turned shape at a point; not written. What the two floats are is not traced */
-void FUN_01343ce0(Record0020c3c0 *record, const Float4A *position, const Float4A *rotation, float x,
+/* the record of a turned shape at a point; not written. What the two floats are is not traced. Its
+ * three callers hand over the addresses of both (0x207e9f and 0x207ea3, 0x133cfb9 and 0x133cfc1,
+ * 0x133d7bb and 0x133d7cd) */
+void FUN_01343ce0(Record0020c3c0 *record, const Float4A &position, const Float4A &rotation, float x,
                   float y); /* derived name */
 
 #endif

@@ -1047,7 +1047,9 @@ inline void Command016c1640::placeHead()
     Grid0097bb30 *support = 0;
     if (bird->owner.get())
         support = static_cast<Object016ab5d0 *>(bird->owner.get())->neckSupport();
-    if (support && (baseParamOf(*bird)->ctrlFlags & 0x20) &&
+    /* derived name: the answer kept as a byte (0x112d6bf, 0x112d6df, 0x112d710) and tested again as one (0x112da33) */
+    const bool supported = support != 0;
+    if (supported && (baseParamOf(*bird)->ctrlFlags & 0x20) &&
         (baseParamOf(*bird)->ctrlFlags & 0x100) && !support->unknown1d8)
         neck = 1.0f;
     /* derived name: an int (`movzx esi, al` at 0x112d729, `test ecx, ecx` at 0x112d9bf) */
@@ -1078,7 +1080,7 @@ inline void Command016c1640::placeHead()
             clampUnit013d43c0((way - parentRadius[0]) / (parentRadius[1] - parentRadius[0]));
         float headLimit =
             clampUnit013d43c0((way - parentRadius[2]) / (parentRadius[3] - parentRadius[2]));
-        if (support && (baseParamOf(*bird)->ctrlFlags & 0x20) && !forced &&
+        if (supported && (baseParamOf(*bird)->ctrlFlags & 0x20) && !forced &&
             (baseParamOf(*bird)->ctrlFlags & 0x100) &&
             (support->adjustNeckCurrentTime > 0.0f || support->unknown884 > 0.0f) &&
             !support->isUnsteady()) {
@@ -1091,7 +1093,7 @@ inline void Command016c1640::placeHead()
             head = headLimit;
         parentTime -= timeStep;
     }
-    if (support && !forced &&
+    if (supported && !forced &&
         bird->unknown460->unknown3be0 * bird->unknown460->unknown3ba4 > 0.0f) {
         /* INFERRED as locals: stored here alone, ahead of the tests (0x112da74, 0x112da82), and stored again clamped
          * (0x112db24, 0x112db43); the ratios themselves stay in a register */

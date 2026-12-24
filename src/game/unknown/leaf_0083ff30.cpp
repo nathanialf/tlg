@@ -1,6 +1,7 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_clamp.h"
 #include "tlg_game_object016aed28.h"
+#include "tlg_game_transform00c587f0.h"
 #include "tlg_libc.h"
 
 /* derived name: the epsilon whose square bounds a length worth normalizing
@@ -100,14 +101,18 @@ float Object016aed28::slot43(const Float4A &point)
 
 /* derived names: slot 45 of the class at 0x16aed28: nothing (0) while bit 0
  * of the flags at +0x4f8 is set or the transparency at +0x50c is not above
- * zero; else the point taken through the node's transform at +0xb0 (its
- * fourth column the divisor), then tested by slot 43 when bit 3 is set, else
- * by slot 44 with 1 (1 when it answers 1, else 0), the answer times the
- * transparency */
-// NONMATCHING: 52/77 single-unit, 373 bytes as the base's (round 1183C, 2 compiles): the divisor's sum is
-// regrouped (xa + yb) + (zc + d) where the base keeps d's add last, after y*b + (x*a + z*c) (the MachineCombiner's
-// choice, cookbook 3265; the base also loads z first), and the last product's operands are the other way round
-// (the base reads the reloaded transparency first: perhaps a product in each arm, sunk)
+ * zero; else the point through the node's transform at +0xb0, over the fourth
+ * component it gets (projected(): one division of 1.0 at 0x83ffd4, the three
+ * lanes by it at 0x840018, 0x840039 and 0x84003d, w 1 at 0x84004b), tested by
+ * slot 43 when bit 3 is set, else by slot 44 with 1 (1 when it answers 1, else
+ * 0). Each arm returns its own product with the transparency: the two are one
+ * at 0x84008b with the transparency its first operand, which one product
+ * behind the arms does not give. INFERRED: that the point is made by the
+ * function: its fourth column is summed as the other three are (0x83ffb4 to
+ * 0x83ffc4) */
+// NONMATCHING: 373 bytes, every one of the 76 instructions in the base's place with its operands (round 2472C, three
+// compiles); left: 29 bytes, one rotation of three registers: the point's z, the fourth column's sum and its y
+// product stand in xmm2, xmm3 and xmm4 where the base has xmm4, xmm2 and xmm3 (0x83ff6f to 0x84003d).
 float Object016aed28::slot45(const Float4A &point)
 {
     if (unknown4f8 & 1)
@@ -115,18 +120,10 @@ float Object016aed28::slot45(const Float4A &point)
     const float transparency = unknown50c;
     if (transparency <= 0.0f)
         return 0.0f;
-    const Float4A *m = worldMatrix.rows;
-    const float inverse = 1.0f / (point.x * m[0].w + point.y * m[1].w + point.z * m[2].w + m[3].w);
-    const Float4A local((point.x * m[0].x + point.y * m[1].x + point.z * m[2].x + m[3].x) * inverse,
-                        (point.x * m[0].y + point.y * m[1].y + point.z * m[2].y + m[3].y) * inverse,
-                        (point.x * m[0].z + point.y * m[1].z + point.z * m[2].z + m[3].z) * inverse,
-                        1.0f);
-    float value;
+    const Float4A local = projected(worldMatrix, point.x, point.y, point.z);
     if (unknown4f8 & 8)
-        value = slot43(local);
-    else
-        value = slot44(local, 1) == 1 ? 1.0f : 0.0f;
-    return value * transparency;
+        return transparency * slot43(local);
+    return transparency * (slot44(local, 1) == 1 ? 1.0f : 0.0f);
 }
 
 /* derived names: slot 44 of the class at 0x16aed28: where the point (in the

@@ -72,12 +72,12 @@ void Markers004bb990::FUN_004bb990(const Name &name, const Name &name8, const Fl
  * marker's index (none when the table has no entry of the hash) set in the
  * element of that name, or a new element appended with its index, the name
  * and the bit */
-// NONMATCHING: 124/126 at 448 bytes of 448 single-unit (round 1684E, 4 compiles): one pair in the other
-// order after the growth: the base has `shl rsi, 4` (the new slot's offset) before `mov rdi, rcx` (the
-// copy the name's raise shifts), this build the copy first (0x4bbe66). Before the post-RA scheduler the
-// order is the base's (pa.sh: the shift, the index's store, the widening, the copy, its shift); the
-// scheduler lifts the copy, an input of the `lock inc`: the post-RA tie class of the proposed
-// llvm-3.7.1-lockinc-01 patch (a compiler question, region-wide; not a source order).
+// NONMATCHING: 448 bytes of 448 in a mini of 448 units (round 2422E), every instruction and target the base's but
+// one pair in the other order after the growth: the base has `shl rsi, 4` (the new slot's offset, 0x4bbe60) before
+// `mov rdi, rcx` (the copy the name's raise shifts, 0x4bbe64), this build the copy first. FUN_00a12560 has the same
+// pair (0xa126cb, 0xa126cf), and there this compiler gives the base's order. The name's release forms its entry's
+// address again (0x4bbe83) here as in the base: pushOwned() costs the unit stage 225 of a limit of 225, stays a call
+// there and comes in line at the link, behind the unit stage's one value for the released index
 void Markers004bb990::FUN_004bbcf0(const Name &name, unsigned hash)
 {
     u64 bit = 0;

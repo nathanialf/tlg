@@ -13,14 +13,17 @@ static inline bool isBlank(unsigned char c)
 }
 
 /* derived name: the first character of a string that is not blank, null
- * when there is none */
+ * when there is none; both loops test for a blank at their end (0x46b714 and
+ * 0x46b719, 0x46b79f and 0x46b7a4) and are entered without a test */
 static inline const char *skipBlanks(const char *text)
 {
-    for (; *text; ++text) {
-        if (!isBlank(*text))
-            return text;
-    }
-    return 0;
+    char c;
+    do {
+        c = *text++;
+        if (!c)
+            return 0;
+    } while (isBlank(c));
+    return text - 1;
 }
 
 /* derived names: the script C function "Soldier_ParseEntityGeneratorSubType"
@@ -29,10 +32,6 @@ static inline const char *skipBlanks(const char *text)
  * nothing but blanks or no `(`, pushes nothing and returns 0; pushes the
  * type (FUN_00470ed0) and, when a `)` closes the list with only blanks
  * after it, each entry of the list, returning how many were pushed. */
-// NONMATCHING: the unrotated loop class: the two blank-skipping loops stay unrotated in the base
-// (`dec rbx; mov al, [rbx+1]; test al, al; je; inc rbx` at 0x46b6fb, the second from
-// `lea rax, [r15+1]`); the build rotates both, the first character's load peeled (350 bytes
-// as the base, every call, test and branch arm in the base's order)
 int FUN_0046b6c0(lua_State *state) /* derived name */
 {
     HksObject *value = state->base;

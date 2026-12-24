@@ -28,6 +28,16 @@ void FUN_013439c0(Float4A *out, const Float4A *a, const Float4A *b); /* derived 
 
 void FUN_0020c3b0(Float4A *rotation, float x, float y, float z); /* derived name */
 
+/* derived name: the rotation of three angles in degrees, as leaf_003e8300.cpp has it: a value, whose
+ * slot is its own and stands behind the products' it goes into (+0x200, 0x133cf6b). The base has the
+ * three floats of a record, the call and the product also at 0x2b751a, 0x41c52d and 0x41f22e */
+static inline Float4A rotationOf(const Float4Data &angles)
+{
+    Float4A rotation;
+    FUN_0020c3b0(&rotation, angles.x, angles.y, angles.z);
+    return rotation;
+}
+
 class Object013a6a50; /* derived name */
 
 extern const Type00503fb0 *D_5946a58; /* derived name: RigidBodyExt's type */
@@ -386,11 +396,12 @@ static inline void startContact(const JobDescriptor00d680b0 &descriptor,
 
 /* derived name: slot 5 of Object016c66e8 (its table's word at 0x16c6720): each section entered is
  * moved to its body and gathers the triangles about it. The task itself is not read */
-// NONMATCHING: 14,936 B of 15,022; 2,638 of 2,851 instructions in common with the registers and the
+// NONMATCHING: 14,856 B of 15,022; 2,656 of 2,851 instructions in common with the registers and the
 // frame's offsets masked. Not written: the three loops over the grid's sizes (0x133b3ca, 122 B). Left, by
-// address: the order of the loads and the casts' registers from 0x1339b15, the way the up vector is held
-// from 0x133c97f on, the products' order from 0x133bdaf to 0x133c37a, the order of the two tests at
-// 0x133c398
+// address: which registers hold the body and its rotation's address from 0x1339a1e to 0x1339dc5, the second
+// tests the base makes at 0x133c6a7 and 0x133ccb0 where ours goes past them, the products' order from
+// 0x133bdaf to 0x133c37a, which of the two selects at 0x133c39b and 0x133c3a0 is the outer one, the bodies'
+// heap index read ahead of their loop (0x133a192; FUN_0021e920, which is handed them, is not written)
 void FUN_013398d0(Object013a6a50 *) /* derived name */
 {
     D_57c9f70.lock.lock();
@@ -469,12 +480,13 @@ void FUN_013398d0(Object013a6a50 *) /* derived name */
                                        &box, section->unknownf8);
             section->grid.makeCells(box);
             /* 0x133b3ca to 0x133b448, with +0xf0 set and cells made: three loops over the grid's size
-             * that count and do nothing else: what stood in them is not known, and not written */
+             * that count and do nothing else, and no count is read on either way out of them
+             * (0x133b457, 0x133b49b): what stood in them is not known, and not written */
         }
         Float4A point;
-        /* copied whole as plain floats: an unaligned load (0x133b65b), where the vector's own copy
-         * is an aligned one (0x133bc8f) */
-        point.data() = section->place.position;
+        /* read whole into a vector register by one unaligned load, straight from the section
+         * (0x133b65b), where the vector's own copy is an aligned one (0x133bc8f) */
+        _mm_store_ps(&point.x, static_cast<const Float4Data &>(section->place.position).vector());
         int carriedAlong = 0; /* 0x133b663, 0x133c3cf */
 
         if (section->unknownc8) {
@@ -624,15 +636,12 @@ void FUN_013398d0(Object013a6a50 *) /* derived name */
         }
         section->contacts.removeAll(); /* the block kept, 0x133cf11 */
         for (u32 j = 0; j < section->angles.size(); ++j) {
-            Float4A whole;
-            FUN_013439c0(&whole, &placed, &faced.xyzw);
-            const Float4Data &angle = section->angles.at(j);
-            Float4A own;
-            FUN_0020c3b0(&own, angle.x, angle.y, angle.z);
-            Float4A pose;
-            FUN_013439c0(&pose, &whole, &own);
+            /* the product, its first factor and the angles' rotation: three values, each in a slot
+             * of its own in that order (+0x220, +0x210, +0x200; 0x133cf90, 0x133cf48, 0x133cf6b) */
             Record0020c3c0 contact;
-            FUN_01343ce0(&contact, &point, &pose, section->unknown18, 0.0f);
+            FUN_01343ce0(&contact, point,
+                         product(product(placed, faced.xyzw), rotationOf(section->angles.at(j))),
+                         section->unknown18, 0.0f);
             /* two pushes, one for all points and one for the one asked for: each has its arguments
              * made (0x133cfdc to 0x133cfe4, 0x133cff0 to 0x133cff8), the call alone is shared */
             if (section->only < 0)

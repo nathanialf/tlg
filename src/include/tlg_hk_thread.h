@@ -1140,23 +1140,27 @@ class BroadPhaseCollideTask : public hknpTaskInterface /* derived name */
  * shared empty body 0x17de10. */
 
 /* A stage list of the solver (derived names): records of a stride at +0
- * from +0x18, each with a count at +0xc that the stage task's name prints
- * (0x18f1a6). */
+ * from +0x18, each starting with a list's first node: its count is printed by
+ * the stage task's name (0x18f1a6), its nodes are walked by the stage's solve
+ * (0x198cd0). */
 struct SolverStageList0018f140 /* derived name */
 {
-    struct Record {
-        u8 unknown0[0xc];
-        int count;
-    };
-
-    const Record &get(int i) const
+    hknpWorldObject388Node &get(int i) const
     {
-        return *reinterpret_cast<const Record *>(records + i * stride);
+        return *reinterpret_cast<hknpWorldObject388Node *>(records + i * stride);
     }
 
     int stride;
     u8 unknown4[0x14];
-    const char *records;
+    char *records;
+};
+
+/* The motions of a stage's index: the first and how many (0x199014,
+ * 0x19905e). */
+struct SolverMotionRange0018ef40 /* derived name */
+{
+    int first;
+    int count;
 };
 
 struct SolverVelocity000cf140;    /* tlg_lib_unknown.h */
@@ -1170,19 +1174,12 @@ struct SolverSumVelocity000cf140; /* tlg_lib_unknown.h */
  * 0x199062). The solve of 0x3fa40 builds one on its stack. */
 struct SolverStages0018ef40 /* derived name */
 {
-    /* The motions of a stage's index: the first and how many (0x199014,
-     * 0x19905e). */
-    struct MotionRange {
-        int first;
-        int count;
-    };
-
     u8 unknown0[0x10];
     hknpWorldContextPool *contextPool; /* derived name */
     u8 unknown18[0x10];
     const hknpSolverInfo *config; /* derived name */
     u8 unknown30[0x10];
-    const MotionRange *motionRanges; /* derived name */
+    const SolverMotionRange0018ef40 *motionRanges; /* derived name */
     u8 unknown48[8];
     const void *data50; /* derived name: the last sub-integration's fifth argument */
     u8 unknown58[8];
@@ -1231,7 +1228,7 @@ class hknpSolverStageTask : public hkReferencedObject, public hknpTaskInterface 
 void FUN_00198f30(hknpWorldContextPool::Context *context, int stage, int subStage, int threadIndex,
                   u8 index, SolverStages0018ef40 *stages); /* derived name */
 void FUN_00198b40(hknpWorldContextPool::Context *context, int stage, int subStage, int threadIndex,
-                  u8 index1, u8 index2, u8 index3, u8 index4,
+                  u32 index1, int index2, u8 index3, u8 index4,
                   SolverStages0018ef40 *stages); /* derived name */
 
 /* A stage's work on a context from the pool (0x18f030): the stage's
