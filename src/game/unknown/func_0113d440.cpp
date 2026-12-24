@@ -1275,8 +1275,7 @@ void Command016c1640::FUN_0112bcd0(float step)
      * 0x112fd27) */
     const AxisValue01353470 boneAxis = axisX(laid.unknown10.xyzw);
     const Float4A boneWay = directionTo(parentPlace, laid.unknown0);
-    const Object0020d4b0 straighten(boneAxis.x, boneAxis.y, boneAxis.z, boneWay.x, boneWay.y,
-                                    boneWay.z);
+    const Object0020d4b0 straighten(boneAxis, boneWay);
     laid.unknown10.xyzw = product(straighten.rotation.xyzw, laid.unknown10.xyzw);
 
     /* two frames, each copied whole (0x112fd7f to 0x112fdbe): the head's new one and the bone's as it was laid */
@@ -1290,12 +1289,15 @@ void Command016c1640::FUN_0112bcd0(float step)
     const AxisValue01353470 restAxis = axisX(rest.unknown10.xyzw);
     const float squared = goalWay.x * goalWay.x + goalWay.y * goalWay.y + goalWay.z * goalWay.z;
     const float scale = squared - 1e-5f * 1e-5f > 0.0f ? 1.0f / sqrtf(squared) : 0.0f;
-    const Object0020d4b0 swing(restAxis.x, restAxis.y, restAxis.z, scale * goalWay.x,
-                               scale * goalWay.y, scale * goalWay.z);
+    const Object0020d4b0 swing(
+        restAxis, Float4A(scale * goalWay.x, scale * goalWay.y, scale * goalWay.z, 0.0f));
     /* what the head's rotation is turned by beyond that swing (0x112feb5 to 0x112ff1f) */
     const Float4A swung = product(swing.rotation.xyzw, rest.unknown10.xyzw);
     const Float4A undone(-swung.x, -swung.y, -swung.z, swung.w);
-    const Float4A twist = product(goal.unknown10.xyzw, undone);
+    /* kept as one vector: the product's slot is read whole once (0x112ff43) and the lanes are taken from that register,
+     * ahead of its negation (0x112ff64 to 0x112ff8c, 0x112ffa8); INFERRED from the order: the swing's lanes stand behind
+     * its negation (0x112ffbc to 0x112ffd2) */
+    const Vector4 twist(product(goal.unknown10.xyzw, undone));
 
     /* the frames' rotations: the twist and the swing shared out evenly from none at the first (0x112ff24 to 0x113062d),
      * and each frame's x axis laid along its way to the next, the axis made first (0x1130536, 0x1130559) */
@@ -1307,13 +1309,12 @@ void Command016c1640::FUN_0112bcd0(float step)
         /* each from the rotation that turns nothing, its two words read in the frame (0x1130000, 0x1130007; 0x11301ac,
          * 0x11301b3 behind the first arc's calls); the twist and the swing do not change in them and are read whole once
          * ahead of them, each with its lanes and its negation (0x112ff43 to 0x112ffa8, 0x112ffb4 to 0x112fff0) */
-        const Float4A twisted = slerp(unitRotation(), twist, share);
+        const Float4A twisted = slerp(unitRotation(), twist.data(), share);
         const Float4A swayed = slerp(unitRotation(), swing.rotation.xyzw, share);
         const Float4A carried = product(product(twisted, swayed), rest.unknown10.xyzw);
         const AxisValue01353470 frameAxis = axisX(carried);
         const Float4A frameWay = directionTo(frames.at(i).unknown0, frames.at(i + 1).unknown0);
-        const Object0020d4b0 along(frameAxis.x, frameAxis.y, frameAxis.z, frameWay.x, frameWay.y,
-                                   frameWay.z);
+        const Object0020d4b0 along(frameAxis, frameWay);
         /* made in a slot the axis has left (0x11305ef), then copied whole (0x113061f) */
         Float4A aligned;
         FUN_013439c0(&aligned, &along.rotation.xyzw, &carried);

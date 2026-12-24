@@ -39,15 +39,12 @@ class Object016cee80 : public Request00912740 /* derived name */
  * start ("failed to query" drawn at the checker when there is none), 1 the
  * line from the start to the goal, 2 the points within the radius, 3 a path
  * with the area costs, 4 to 7 the mesh drawn into the geometry. Returns 1. */
-// NONMATCHING: in a mini with func_00503fb0.cpp, leaf_0134a810.cpp and leaf_0134b370.cpp
-// 2172 bytes for 1958, the switch and its five queries in the base's order and frame
-// places; the base moves every point whole (the nodes' +0x120 read `vmovups` into an
-// aligned temporary, as an unaligned trivially copied 16 bytes would be) where the Float4
-// and Float4A copies here go lane by lane, passes the checker's own +0x120 to "failed to
-// query" without a copy, has the arrays' release (FUN_00ebf3f0) in line and reads +0x70 of
-// the kind-1 query after the hit's text (`mov eax, [rbp-0xe0]; test eax, eax` at 0xb369d2,
-// its result unused). Round 1524D, 2 compiles
-// Round 1557D, against the registered DebugGeometry (Object016a76f8): single-unit 22/386, 2132 bytes; unchanged.
+// NONMATCHING: the queries' points are plain data moved whole, as the base's (0xb3695c, 0xb369ed,
+// 0xb36a8c, 0xb36bd2). Left: the two texts' points, which the base also moves whole into the
+// aligned temporary at -0x150 (0xb367d0, 0xb36828) where Float4's constructor goes lane by lane;
+// the hit's, the same (0xb36993); the checker's own +0x120 passed to "failed to query" without a
+// copy; the arrays' release (FUN_00ebf3f0) in line; +0x70 of the first query read after the hit's
+// text (0xb369d2: `mov eax, [rbp-0xe0]; test eax, eax`, its result unused)
 int FUN_00b36600(lua_State *state) /* derived name */
 {
     Name name;
@@ -75,7 +72,7 @@ int FUN_00b36600(lua_State *state) /* derived name */
         switch (checker->mode) {
         case 0:
             if (navmesh) {
-                const Float4A start = checker->start.get()->unknown120;
+                const Float4Data start = checker->start.get()->unknown120;
                 Object0134a810 query(start, checker->extents[0], 0);
                 query.unknown38 = 1;
                 FUN_00912740(navmesh, &query);
@@ -89,22 +86,25 @@ int FUN_00b36600(lua_State *state) /* derived name */
             }
             break;
         case 1: {
-            Object016c7368 query(checker->start.get()->unknown120, checker->goal.get()->unknown120);
+            const Float4Data start = checker->start.get()->unknown120;
+            const Float4Data goal = checker->goal.get()->unknown120;
+            Object016c7368 query(start, goal);
             FUN_00912740(navmesh, &query);
             break;
         }
         case 2:
             if (navmesh) {
+                const Float4Data start = checker->start.get()->unknown120;
                 Filter00b36600 filter;
-                Object016c7458 query(checker->start.get()->unknown120, checker->radius, &filter);
+                Object016c7458 query(Float4A(start), checker->radius, &filter);
                 query.unknown30 = checker->unknown260;
                 FUN_00912740(navmesh, &query);
             }
             break;
         case 3:
             if (navmesh) {
-                const Float4A start = checker->start.get()->unknown120;
-                const Float4A goal = checker->goal.get()->unknown120;
+                const Float4Data start = checker->start.get()->unknown120;
+                const Float4Data goal = checker->goal.get()->unknown120;
                 Object0134b370 query(start, goal, 0);
                 Filter00b36600 filter;
                 query.unknown50 = checker->extents[0];

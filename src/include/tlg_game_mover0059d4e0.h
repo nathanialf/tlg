@@ -17,6 +17,8 @@
 #include "tlg_game_object016b85e0.h"
 #include "tlg_game_rotation.h"
 #include "tlg_game_stacks00c09610.h"
+#include "tlg_game_vector.h"
+#include "tlg_libc.h"
 #include "tlg_game_record006df470.h"
 #include "tlg_game_result013685a0.h"
 #include "tlg_math.h"
@@ -247,35 +249,74 @@ struct Argument0059d4e0 {
     int unknown48; /* +0x48 */
 };
 
-/* derived names: the rotation between two directions (FUN_00208b90,
- * leaf_00208b90.cpp), 16-byte aligned: a copy of it lane by lane is two
- * 64-bit loads and four 32-bit stores (0x5a639a to 0x5a63d3, 0x5a5f0a to
- * 0x5a5f43), the first of each pair of loads widened over the second, which
- * takes an alignment of eight at least */
-struct Object0020d4b0;
-void FUN_00208b90(Object0020d4b0 *self, float ax, float ay, float az, float bx, float by,
-                  float bz); /* derived name */
-
+/* derived names: the rotation that turns one direction to another by the
+ * shorter arc, 16-byte aligned: a copy of it lane by lane is two 64-bit loads
+ * and four 32-bit stores (0x5a639a to 0x5a63d3, 0x5a5f0a to 0x5a5f43), the
+ * first of each pair of loads widened over the second, which takes an
+ * alignment of eight at least */
 struct Object0020d4b0 {
     Object0020d4b0() {}
 
-    Object0020d4b0(float ax, float ay, float az, float bx, float by, float bz)
-    {
-        FUN_00208b90(this, ax, ay, az, bx, by, bz);
-    }
-
-    /* from two vectors, the first a copy made before the second is computed
-     * (leaf_00208b90.cpp, the unit of the constructor it calls: the callers
-     * hold a unit's VECTOR_Z as integers while the other direction is made
-     * unit: a 64-bit load of the copy's x and y and a 32-bit one of its z at
-     * 0x43c372 and 0x43c394, and the lanes handed over from integer registers
-     * at the calls of 0x31599d, 0x74dfc8, 0xa14241 and 0xb0ab1d too. Their
-     * units did not see that the copy is read as three floats, and only the
-     * link puts this body in line; the executable keeps no copy) */
     Object0020d4b0(const Float4A &from, const Float4A &to);
 
     Quaternion rotation;
 };
+
+/* derived names: the cross product of the two directions in x, y and z, their
+ * dot product and the product of their lengths in w, made unit. Where the two
+ * point opposite ways (w at most 1e-5) it is half a turn about an axis across
+ * the first: from VECTOR_X, or from VECTOR_Y where the first lies along x.
+ * The complete form is 0x208b90, a bare jump to the base form at 0x20d4b0,
+ * which nothing else names; 311 call sites, all of the complete form. Inline
+ * (inferred): a constructor defined once in one file is one function under
+ * two names, and only an inline one keeps two bodies. The directions are
+ * taken by reference (inferred): each of the nine products of the two has its
+ * operands in the order from.x, to.x, from.y, to.y, from.z, to.z (0x20d4b8 to
+ * 0x20d55b), the order the dot product reads them in; six floats would stand
+ * in the order of the parameters. The link hands their lanes on in xmm0 to
+ * xmm5. The base's copy reads the vectors of the file whose initialiser is
+ * 0x208600 (0x57ca040, 0x57c9f30, 0x57ca000, 0x57c9f10). NOINLINE (D106): the
+ * 311 sites are calls of the bare jump, which without the mark is taken in
+ * line at every one (measured: no copy of it is left) */
+NOINLINE inline Object0020d4b0::Object0020d4b0(const Float4A &from, const Float4A &to)
+{
+    Float4A &turn = rotation.xyzw; /* derived name */
+    const float w = from.x * to.x + from.y * to.y + from.z * to.z +
+                    sqrtf((from.x * from.x + from.y * from.y + from.z * from.z) *
+                          (to.x * to.x + to.y * to.y + to.z * to.z));
+    if (w > 1e-5f) {
+        turn.set(from.y * to.z - from.z * to.y, from.z * to.x - from.x * to.z,
+                 from.x * to.y - from.y * to.x, w);
+    } else {
+        const Float4A &side = VECTOR_X.floats(); /* derived name */
+        float x = side.y * from.z - side.z * from.y;
+        float y = side.z * from.x - side.x * from.z;
+        float z = side.x * from.y - side.y * from.x;
+        if (x * x + y * y + z * z < 1e-5f) {
+            const Float4A &up = VECTOR_Y.floats(); /* derived name */
+            x = up.y * from.z - up.z * from.y;
+            y = up.z * from.x - up.x * from.z;
+            z = up.x * from.y - up.y * from.x;
+        }
+        turn.set(x, y, z, 0.0f);
+    }
+    /* made unit, VECTOR_W where its length is under VECTOR_EPSILON's lane, as normalizeRotation()
+     * does (tlg_game_fade013d2490.h), but over the four floats: the two arms hand their lanes on
+     * in registers (0x20d64a to 0x20d66a) and the unit rotation is stored a lane at a time
+     * (0x20d6b3 to 0x20d6c2), where that one reads the rotation as one vector. The lanes are
+     * copied once, ahead of the inverse, and used by the length and by the four products
+     * (0x20d6a3 to 0x20d6af: the inverse is their first operand; inferred from the order the
+     * compiler gives two operands, the later made first) */
+    const Float4A q(turn); /* derived name */
+    const float length2 = q.x * q.x + q.y * q.y + q.z * q.z + q.w * q.w;
+    const float length = sqrtf(length2);
+    bool shorter[4]; /* derived name */
+    for (int i = 0; i < 4; ++i)
+        shorter[i] = length < lane(VECTOR_EPSILON.v, i);
+    const float inverse = 1.0f / sqrtf(length2);
+    const Float4A unit(q.x * inverse, q.y * inverse, q.z * inverse, q.w * inverse);
+    turn = select(unit, VECTOR_W.floats(), shorter);
+}
 
 /* derived names: a point turned by a rotation (leaf_01343bb0.cpp) */
 void FUN_01343bb0(Float4A *out, const Float4A &point, const Float4A &q); /* derived name */

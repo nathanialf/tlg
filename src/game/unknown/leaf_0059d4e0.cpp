@@ -146,7 +146,8 @@ int FUN_005a5b90(void *vm, const CallArguments583950 *arguments) /* derived name
     const float scale = 1.0f / sqrtf(local.z * local.z + local.x * local.x);
     const float sign = argument->unknown48 ? -1.0f : 1.0f;
     Object00206a90 turn(
-        Object0020d4b0(0.0f, 0.0f, 1.0f, local.x * scale * sign, 0.0f, local.z * scale * sign)
+        Object0020d4b0(Float4A(0.0f, 0.0f, 1.0f, 0.0f),
+                       Float4A(local.x * scale * sign, 0.0f, local.z * scale * sign, 0.0f))
             .rotation.xyzw);
     Float4A axis;
     float angle = FUN_0134bb20(turn.rotation, axis);
@@ -179,7 +180,7 @@ int FUN_005a6110(void *vm, const CallArguments583950 *arguments) /* derived name
     const Float4A world = product(product(nodeRotation, top), body->rotation);
     Float4A local;
     FUN_01343bb0(&local, slider->up, conjugate(world));
-    Object00206a90 turn(Object0020d4b0(0.0f, 0.0f, 1.0f, local.x, local.y, local.z).rotation.xyzw);
+    Object00206a90 turn(Object0020d4b0(Float4A(0.0f, 0.0f, 1.0f, 0.0f), local).rotation.xyzw);
     Float4A axis;
     float angle = FUN_0134bb20(turn.rotation, axis);
     const float rate = step * limits->unknown58;

@@ -372,8 +372,7 @@ inline Reach016d59e0::Reach016d59e0(Float4 direction)
     : Bounds01406110(0x2000000), axis(direction), length(7.5f)
 {
     const Float4 down = oppositeY();
-    Object0020d4b0 turn;
-    FUN_00208b90(&turn, down.x, down.y, down.z, direction.x, direction.y, direction.z);
+    const Object0020d4b0 turn(down, direction);
     turnf0.setRotation(turn.rotation.xyzw);
     const Float4A inverse(-turn.rotation.xyzw.x, -turn.rotation.xyzw.y, -turn.rotation.xyzw.z,
                           turn.rotation.xyzw.w);

@@ -964,8 +964,7 @@ void Object01052d30::FUN_010532f0(FadeState016c1040 *state)
         for (const Record00220c10 *found = query.found().begin(); found != last; ++found)
             FUN_01063ac0(&triangles,
                          Element01063ac0(found->corners[0], found->corners[1], found->corners[2],
-                                         found->plane, 0, found->unknown40,
-                                         static_cast<int>(found->unknown60)));
+                                         found->plane, 0, found->unknown40, found->mark.index));
     }
 
     /* a box about each triangle, a little larger than it */

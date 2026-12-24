@@ -60,7 +60,7 @@ void FUN_0067ed00(Float4A *rotation, GameCamera *camera) /* derived name */
         FUN_01343bb0(&z, VECTOR_Z, *rotation);
         Float4A x;
         FUN_01343bb0(&x, VECTOR_X, *rotation);
-        FUN_00208b90(&arc, z.x, z.y, z.z, x.x, x.y, x.z);
+        arc = Object0020d4b0(z, x);
         rotateBy(*rotation, arc.rotation.xyzw);
     }
 }
@@ -134,7 +134,7 @@ static inline Float4 zAxisOf(const Float4A &q)
 // four dwords in the base (16 bytes of the shortfall). Measured (compile 6): the arc handed back by
 // value from an inline function as an integer-class value (a union of four floats and four words)
 // gives the base's copy (525 bytes, 25/118) but merges the arc's slot with the copy's (frame 0x38);
-// it cast the arc's address for FUN_00208b90 and is not kept. Lead: Object0020d4b0
+// it cast the arc's address for its constructor and is not kept. Lead: Object0020d4b0
 // (tlg_game_mover0059d4e0.h) itself that integer-class value, built here and passed by value to the
 // product's helper (FUN_0075cee0's note: passed by value, the slots stay apart). (2) the registers
 // (the scale in xmm4 and its double in xmm8 in the base).
@@ -150,10 +150,9 @@ void FUN_0067efd0(GameCamera *camera) /* derived name */
     const float yz = y * z, wx = w * x; /* both axes use them */
     Float4 forward;
     if (level) {
-        const Vector4 &level = VECTOR_Y;
-        Object0020d4b0 arc;
-        FUN_00208b90(&arc, s2 * (x * y - w * z), (ww - xx + yy - zz) * s, s2 * (yz + wx),
-                     lane(level.v, 0), lane(level.v, 1), lane(level.v, 2));
+        const Object0020d4b0 arc(
+            Float4A(s2 * (x * y - w * z), (ww - xx + yy - zz) * s, s2 * (yz + wx), 0.0f),
+            VECTOR_Y.floats());
         const Quaternion turn(arc.rotation);
         Quaternion turned;
         FUN_013439c0(&turned.xyzw, &turn.xyzw, &rotation.xyzw);

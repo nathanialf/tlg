@@ -330,9 +330,7 @@ int Object00774560::slot21(const Source00774b50 *source, const Vector0077bac0 &p
  * lane copy of a 16-byte aligned value: two qword loads, four dword stores
  * at 0x774d51); a rotation's axis and angle in degrees (leaf_0134bb20.cpp) */
 void FUN_01343bb0(Float4A *out, const Float4A &point, const Float4A &q); /* derived name */
-void FUN_00208b90(Float4A *rotation, float ax, float ay, float az, float bx, float by,
-                  float bz);                                /* derived name */
-float FUN_0134bb20(const Float4A &rotation, Float4A &axis); /* derived name */
+float FUN_0134bb20(const Float4A &rotation, Float4A &axis);              /* derived name */
 
 /* derived names: the angle of the object at +0x70 kept toward a member of
  * the pose's group named as +0xe4: set when the member is first found, from
@@ -364,11 +362,8 @@ void Object00774560::trackMember(const Pose0077bac0 *pose)
             FUN_01343bb0(
                 &turned, Float4A(VECTOR_Y),
                 Float4A(-product.xyzw.x, -product.xyzw.y, -product.xyzw.z, product.xyzw.w));
-            const Vector4 &up = VECTOR_Y;
-            Float4A between;
-            FUN_00208b90(&between, lane(up.v, 0), lane(up.v, 1), lane(up.v, 2), turned.x, turned.y,
-                         turned.z);
-            const Float4A rotation(between);
+            const Object0020d4b0 between(VECTOR_Y.floats(), turned);
+            const Float4A rotation(between.rotation.xyzw);
             Float4A axis;
             unknown70->unknowne0 = FUN_0134bb20(rotation, axis);
         }

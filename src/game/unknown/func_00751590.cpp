@@ -55,10 +55,7 @@ float FUN_007517d0(const Float4A &direction, const Float4A &rotation) /* derived
     FUN_01343bb0(&local, Float4A(scale * x, scale * y, scale * z, direction.w),
                  conjugate(rotation));
     const Float4A ground(local.x, 0.0f, local.z, 0.0f);
-    const Vector4 &axis = VECTOR_Z;
-    const Float4A turned(Object0020d4b0(lane(axis.v, 0), lane(axis.v, 1), lane(axis.v, 2), ground.x,
-                                        ground.y, ground.z)
-                             .rotation.xyzw);
+    const Float4A turned(Object0020d4b0(VECTOR_Z.floats(), ground).rotation.xyzw);
     Float4A angles;
     FUN_0134ab60(&angles, &turned);
     return angles.y;
@@ -86,10 +83,7 @@ float FUN_00751a30(const Heading00751a30 *from, int index) /* derived name */
     const Float4A front = rotationFront(node->unknown140.xyzw);
     Float4A local;
     FUN_01343bb0(&local, front, conjugate(*from->rotation));
-    const Vector4 &axis = VECTOR_Z;
-    const Float4A turned(
-        Object0020d4b0(lane(axis.v, 0), lane(axis.v, 1), lane(axis.v, 2), local.x, local.y, local.z)
-            .rotation.xyzw);
+    const Float4A turned(Object0020d4b0(VECTOR_Z.floats(), local).rotation.xyzw);
     Float4A angles;
     FUN_0134ab60(&angles, &turned);
     const float heading = angles.y >= 0.0f ? angles.y : angles.y + 360.0f;

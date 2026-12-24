@@ -907,7 +907,7 @@ void Object00ff18f0::slot5(Object016d5140 *fade) /* derived name */
                 facing = Float4A(-facing.x, -facing.y, -facing.z, facing.w);
             Object0020d4b0 turn;
             const AxisValue01353470 up = axisY(pose.unknown10.xyzw);
-            FUN_00208b90(&turn, up.x, up.y, up.z, facing.x, facing.y, facing.z);
+            turn = Object0020d4b0(up, facing);
             joints->joints[i].rotation.xyzw =
                 product(product(Float4A(-held.unknown10.xyzw.x, -held.unknown10.xyzw.y,
                                         -held.unknown10.xyzw.z, held.unknown10.xyzw.w),

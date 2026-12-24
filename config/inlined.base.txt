@@ -54,3 +54,5 @@ _Z28createDecalParticleSpotGroupP14Object016b85e0
 _Z21registerGameFunctionsP14Object016b89c8
 # The physics messages linked to their table by FUN_001bd010 (in line there; that it is a function is inferred from the table's file and the shared slot):
 _Z19linkPhysicsMessagesP14Object016b1bf0
+# Where the condor looks, inlined in FUN_0041c7c0 (0x41ed08 to 0x41ee9d); the function is inferred:
+_ZNK14Condor0041c7c013lookDirectionEv

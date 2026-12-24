@@ -273,6 +273,19 @@ class Track016d5668 : public Object016d5668 /* derived name */
     void *unknown160; /* +0x160: null from the constructor */
 };
 
+/* derived names: the last members of Object016c1280 as a class of their own, INFERRED: FUN_0107a1c0
+ * holds the destructor of Track016d5668 in line twice, straight-line (0x107a5c5 and 0x107a845), as
+ * FUN_011be310 holds the pair of Tail016c1a48 (tlg_game_object016c1a48.h). Measured: with
+ * the four members in the holder, or only the first two of them here, the pair is one loop; with
+ * the four here the function is the base's. That no member ahead of the pair belongs here is not
+ * proved. The members are other types than that class's: the two are two classes. */
+struct Tail016c1280 {           /* derived name */
+    Track016d5668 tracks[2];    /* +0x0 */
+    Track016d57d0 track2e0;     /* +0x2e0 */
+    FrameSet01078df0 set490;    /* +0x490 */
+    Array01343a80<u8> array4a8; /* +0x4a8: the elements not traced */
+};
+
 /* derived names: the class whose vtable is at 0x016c1280
  * (config/vtables.derived.base.txt, stored by FUN_01078df0), over
  * Object00c1b7f0 and Object013cd320: its destructor FUN_0107a1c0 calls
@@ -338,10 +351,7 @@ class Object016c1280 : public Object00c1b7f0, public Object013cd320 /* derived n
     Track016d5710 trackd20;          /* +0xd20: destroyed by FUN_013fb820 */
     Track016d5760 tracke80;          /* +0xe80: destroyed by FUN_013fb5f0 */
     Track016d5760 trackfe0;          /* +0xfe0: destroyed by FUN_013fb5f0 */
-    Track016d5668 tracks1140[2];     /* +0x1140 */
-    Track016d57d0 track1420;         /* +0x1420 */
-    FrameSet01078df0 set15d0;        /* +0x15d0 */
-    Array01343a80<u8> array15e8;     /* +0x15e8: the elements not traced */
+    Tail016c1280 tail1140;           /* +0x1140 */
 };
 
 #endif

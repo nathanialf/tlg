@@ -113,10 +113,7 @@ static inline Float4A uprighted(const Float4A &rotation)
 {
     const Float4A turned =
         FUN_01343bb0(Float4A(VECTOR_Y), Float4A(-rotation.x, -rotation.y, -rotation.z, rotation.w));
-    const Vector4 &up = VECTOR_Y;
-    const Float4A upright(
-        Object0020d4b0(lane(up.v, 0), lane(up.v, 1), lane(up.v, 2), turned.x, turned.y, turned.z)
-            .rotation.xyzw);
+    const Float4A upright(Object0020d4b0(VECTOR_Y.floats(), turned).rotation.xyzw);
     return product(rotation, upright);
 }
 

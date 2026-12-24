@@ -14,14 +14,21 @@
 
 /* derived names: one record of the array below, 0x48 bytes: an array of
  * names at +0x8 and an array of plain values at +0x20 (FUN_01368c90 gives
- * the second's block back first, then releases the names). The rest is not
- * traced. */
+ * the second's block back first, then releases the names). A query's filter
+ * (FUN_0021e410): it is for the nodes it names, or for every node when it
+ * names none, and what it sets and clears in a triangle's mask goes by
+ * whether the triangle's value of the attribute is listed (0x21e697 to
+ * 0x21e770) */
 struct Record01368c90 /* derived name */
 {
-    u8 unknown0[0x8];
+    unsigned attribute; /* +0x0: which record of the table D_57ca430 (0x21e6e6) */
+    u8 unknown4[0x4];
     Array05943280<Name> names8;   /* +0x8 */
-    Array05943280<u32> unknown20; /* +0x20 */
-    u8 unknown38[0x10];
+    Array05943280<u32> unknown20; /* +0x20: the values listed */
+    u32 setListed;                /* +0x38 */
+    u32 setOther;                 /* +0x3c */
+    u32 clearedListed;            /* +0x40 */
+    u32 clearedOther;             /* +0x44 */
 };
 
 /* derived names: an array of those records whose elements are destroyed
@@ -80,23 +87,35 @@ struct alignas(16) Vector01063ac0 { /* derived name */
     }
 };
 
+/* derived names: the last two words of a query's triangle, one value: a new record's are made
+ * whole, by one 64-bit store (0x220ce2; docs/COOKBOOK.md 2141), and a found one's set one by one */
+struct Mark00220c10 { /* derived name */
+
+    Mark00220c10() {}
+
+    Mark00220c10(int index_, u32 mask_) : index(index_), mask(mask_) {}
+
+    int index; /* +0x0: the triangle's word among its node's attributes (0x21e8d5) */
+    u32 mask;  /* +0x4: made from the filter records above (0x21e8d9) */
+};
+
 /* derived names: one triangle a query found (FUN_0021e410, FUN_0021e920 and
  * FUN_013398d0 extend an array of them, FUN_00220c10): its corners and its
  * plane as FUN_0021e410 stores them (0x21e87b to 0x21e8ac), the object it
  * belongs to and two values of it; the rest is not traced */
 struct Record00220c10 { /* derived name */
 
-    Record00220c10() : unknown40(0), unknown48(), unknown5c(-1), unknown60(0xffffffffu) {}
+    Record00220c10() : unknown40(0), unknown48(), unknown5c(-1)
+    {
+        mark = Mark00220c10(-1, 0);
+    }
 
     Vector01063ac0 corners[3]; /* +0x0 */
     Vector01063ac0 plane;      /* +0x30 */
     void *unknown40;           /* +0x40: an element of the query's object's +0x28 (0x21e8b2) */
     int unknown48[5];          /* +0x48 */
     int unknown5c;             /* +0x5c: -1 (0x21e8cd) */
-    /* +0x60: made by one 64-bit store (0x220ce2) and filled as two ints
-     * (0x21e8d5, 0x21e8d9): an index of the triangle's below, a mask made
-     * from the filter records above */
-    u64 unknown60;
+    Mark00220c10 mark;         /* +0x60 */
 };
 
 /* derived names: a member whose destructor is out of line (0x21e350, its
@@ -122,7 +141,8 @@ class Object0021e350 /* derived name */
 
     /* the object's triangles gathered into the results, each with a mask
      * from the records that name its object and its value (0x21e690 to
-     * 0x21e861); the last argument is 0 at 0x1053b47, a pointer at 0x20c8c2 */
+     * 0x21e861); the last argument, 0 at 0x1053b47 and a pointer at 0x20c8c2, is not
+     * read (its register is written over at 0x21e42c) */
     void FUN_0021e410(const Counted00c14bc0 *object, const Array01343a80<Record01368c90> *records,
                       const void *unknown); /* derived name */
 

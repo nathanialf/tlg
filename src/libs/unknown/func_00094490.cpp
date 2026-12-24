@@ -71,13 +71,13 @@ int BufferedStreamReader::FUN_00094490(int numBytes)
     return numSkipped + n;
 }
 
-// NONMATCHING: 0x945a0, 71 of 98: the fill's guard. The base keeps the free
-// space's subtraction in the guard's block after the readability test (`xor
-// r13d, r13d; sub ebx, r15d; je`, the compare folded into the sub), where
-// here InstCombine turns the rotated guard `size != 0` into `bufferSize !=
-// numBuffered` and the subtraction sinks into the loop's preheader (`cmp ebx,
-// r15d; je; sub ebx, r15d`). Lead: a guard that keeps reading the
-// difference (docs/NOTES.md, Round 66A).
+/* The next bytes copied out and left in the buffer (the reader's vtable
+ * slot at 0x16a3610): when too few are held, the bytes left move down to end
+ * on a 512-byte boundary and the rest of the buffer is filled behind them.
+ * Both places in the buffer are made by hkAddByteOffset, as readAll makes its
+ * own: the fill's is one integer sum (0x9464c, 0x9464f) that the loop goes on
+ * adding to (0x94673), the copy's keeps the buffer's load apart from its add
+ * (0x946a8, 0x946ad). */
 int BufferedStreamReader::peek(void *dst, int numBytes)
 {
     if (bufferSize - 512 < numBytes) {
@@ -91,9 +91,10 @@ int BufferedStreamReader::peek(void *dst, int numBytes)
         }
         position = newPosition;
         numBuffered = newPosition + numLeft;
-        numBuffered += readAll(stream, buffer + numBuffered, bufferSize - numBuffered);
+        numBuffered +=
+            readAll(stream, hkAddByteOffset(buffer, numBuffered), bufferSize - numBuffered);
     }
     const int n = hkMath::min2(numBytes, numBuffered - position);
-    FUN_000910e0(dst, buffer + position, n);
+    FUN_000910e0(dst, hkAddByteOffset(buffer, position), n);
     return n;
 }

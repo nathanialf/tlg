@@ -90,12 +90,39 @@ static inline Vec4 normalized3Exact(const Vec4 &v) /* derived name */
     return _mm_mul_ps(v, inverseLength);
 }
 
-// NONMATCHING: the base's size and count of instructions (5,827 B, 1,204). Not equal, by address: 0x152c55 the
-// vertices' end cut by an `and`, a movzx in the base; 0x152e70 the corner loop, which walks the kept indices by a
-// pointer beside a 32-bit counter in the base; 0x1530b0 to 0x153147 the order of the constants' loads; 0x15326b the
-// two flags' tests, one jump in the base: SimplifyCFG joins them while the shared target has three phis at most
-// (LLVM 3.3, SimplifyCFG.cpp:2392), and each Vec4 local of the edge loop leaves one; 0x153291 n - 1 compared with 2
-// for the base's 1; 0x153310 the third corner loaded ahead of the second in the base.
+/* The cosine between a face's normal and the way from a point to the closest
+ * point of that face, a fan of triangles from its first vertex (0x153279 to
+ * 0x15353b, in line there). INFERRED from the two tests joined at 0x15326b,
+ * which stay apart when these locals are the edge loop's own. The corners are
+ * indexed from the face's first index (0x1532a5), so both are loaded at each
+ * step (0x153310, 0x153331). derived name. */
+static inline Vec4 cosineToFace(Vec4 point, const hkArray<Vec4> &positions,
+                                const hkArray<int> &vertexIndices, int firstIndex,
+                                int numFaceVertices, const Vec4 &plane) /* derived name */
+{
+    Vec4 closest = _mm_setzero_ps();
+    Vec4 smallestDistance = D_14b2060[33];
+    for (int m = 1; m < numFaceVertices - 1; m++) {
+        const Vec4 closestOnTriangle = closestPointOnTriangle(
+            point, positions[vertexIndices[firstIndex]], positions[vertexIndices[firstIndex + m]],
+            positions[vertexIndices[firstIndex + m + 1]]);
+        const Vec4 toTriangle = _mm_sub_ps(closestOnTriangle, point);
+        const Vec4 distance = _mm_dp_ps(toTriangle, toTriangle, 0x7F);
+        if (_mm_cvtss_f32(distance) < _mm_cvtss_f32(smallestDistance)) {
+            smallestDistance = distance;
+            closest = closestOnTriangle;
+        }
+    }
+    return _mm_dp_ps(normalized3Exact(_mm_sub_ps(closest, point)), plane, 0x7F);
+}
+
+// NONMATCHING: the base's size (5,827 B), 1,201 instructions for 1,204, 1,142 of the base's shape in order (round 2222X,
+// run 4). Not equal, by address: 0x152c55 the vertices' end cut by an `and`, a movzx in the base; 0x152e70 the corner
+// loop, which walks the kept indices by a pointer beside a 32-bit counter in the base; 0x1530b0 to 0x153147 the order
+// of the constants' loads; 0x153291 n - 1 compared with 2 for the base's 1; 0x153310 the second corner loaded ahead of
+// the third, the third first in the base. The two flags' tests are one jump and both corners are loaded at each step,
+// as in the base, since cosineToFace() indexes from the face's first index (an address of two variable terms is not
+// carried through a phi: LLVM 3.3, PHITransAddr.cpp:262).
 /* The convex polytope of the vertices: their hull, simplified to the settings, its mass properties, its planes drawn
  * in by the radius, then the shape with its faces' smallest angles. derived name. */
 hknpConvexPolytopeShape *FUN_001522a0(const hkStridedVertices &vertices, float convexRadius,
@@ -342,25 +369,9 @@ hknpConvexPolytopeShape *FUN_001522a0(const hkStridedVertices &vertices, float c
                     } else {
                         continue;
                     }
-                    /* From the edge's other end to the closest point of the
-                     * face, a fan of triangles from its first vertex: the loop
-                     * stands here, not in a function (both corners are loaded
-                     * at each step, 0x153310 and 0x153331). */
-                    const Vec4 point = positions[other[end]];
-                    Vec4 closest = _mm_setzero_ps();
-                    Vec4 smallestDistance = D_14b2060[33];
-                    for (int m = 1; m < numFaceVertices - 1; m++) {
-                        const Vec4 closestOnTriangle = closestPointOnTriangle(
-                            point, positions[face[0]], positions[face[m]], positions[face[m + 1]]);
-                        const Vec4 toTriangle = _mm_sub_ps(closestOnTriangle, point);
-                        const Vec4 distance = _mm_dp_ps(toTriangle, toTriangle, 0x7F);
-                        if (_mm_cvtss_f32(distance) < _mm_cvtss_f32(smallestDistance)) {
-                            smallestDistance = distance;
-                            closest = closestOnTriangle;
-                        }
-                    }
-                    const Vec4 direction = normalized3Exact(_mm_sub_ps(closest, point));
-                    minCosine = _mm_min_ps(minCosine, _mm_dp_ps(direction, planes[i], 0x7F));
+                    minCosine = _mm_min_ps(
+                        minCosine, cosineToFace(positions[other[end]], positions, vertexIndices,
+                                                faces[i].firstIndex, numFaceVertices, planes[i]));
                 }
             }
             /* 255 steps to a half turn; what is added stands so in the base

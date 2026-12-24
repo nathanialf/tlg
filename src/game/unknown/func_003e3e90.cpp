@@ -1,6 +1,7 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_drawfan003e4230.h"
 #include "tlg_game_object016b2930.h"
+#include "tlg_game_mover0059d4e0.h"
 #include "tlg_game_name.h"
 #include "tlg_game_vector.h"
 
@@ -17,14 +18,11 @@ Name D_57d23e0(D_15cb5dd, false);
 Name D_57d23e4(D_15cb5e6, false);
 Name D_57d23e8(D_15ca420, false);
 
-void FUN_00208b90(Float4A *rotation, float fromX, float fromY, float fromZ, float toX, float toY,
-                  float toZ); /* derived name */
-
 /* derived names: the script C function "Ai2DrawArc" (its registration
  * string), this file's (it reads the file's own copy of VECTOR_Z, 0x57d2290
  * at 0x3e2d20): as FUN_003e12d0, for a command of the class at 0x16a90d8: a
  * vector from the second argument, the rotation from the z axis to the
- * third argument's vector (FUN_00208b90), three numbers from the fourth to
+ * third argument's vector (0x208b90), three numbers from the fourth to
  * the sixth (FUN_00c8d380) and the value from the seventh. Returns 0. */
 int FUN_003e2b80(lua_State *state) /* derived name */
 {
@@ -40,10 +38,8 @@ int FUN_003e2b80(lua_State *state) /* derived name */
             Float4A direction;
             ArgumentReader00c8c290 third(state, 2);
             FUN_00c8edb0(&third, &direction);
-            Float4A rotation;
-            FUN_00208b90(&rotation, lane(VECTOR_Z.v, 0), lane(VECTOR_Z.v, 1), lane(VECTOR_Z.v, 2),
-                         direction.x, direction.y, direction.z);
-            command->rotation40 = rotation;
+            const Object0020d4b0 turn(VECTOR_Z.floats(), direction);
+            command->rotation40 = turn.rotation.xyzw;
             ArgumentReader00c8c290 fourth(state, 3);
             FUN_00c8d380(&fourth, &command->unknown50);
             ArgumentReader00c8c290 fifth(state, 4);

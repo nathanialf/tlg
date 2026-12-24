@@ -128,7 +128,7 @@ struct Place016d59e0 { /* derived name */
  * 0x134f620` and `lea rdi, [r14+0x318]; call 0x1347230`: the arrays at
  * +0xd0 and +0xb8). No destructor of its own in the executable. Its
  * constructor (func_010ef520.cpp) turns the two rows from the half turn
- * about the unit's VECTOR_Y (FUN_00208b90 from -y to y) and its inverse. The
+ * about the unit's VECTOR_Y (0x208b90 from -y to y) and its inverse. The
  * two floats behind the last array are its own: they are set behind
  * everything else of the member and stay two stores of four bytes ahead of the
  * clear at the holder's +0x470 (0x10d9e52, 0x10d9e5c), as two fields inside a

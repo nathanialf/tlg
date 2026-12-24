@@ -78,9 +78,7 @@ float FUN_0075cee0(const Float4A &rotation, const Float4A &direction) /* derived
         (&local.x)[k] = (&(small[k] ? none : unit).x)[k];
     if (!(length > VECTOR_EPSILON_VALUE))
         return 0.0f;
-    const Vector4 &z = VECTOR_Z;
-    Object0020d4b0 arc;
-    FUN_00208b90(&arc, lane(z.v, 0), lane(z.v, 1), lane(z.v, 2), local.x, local.y, local.z);
+    const Object0020d4b0 arc(VECTOR_Z.floats(), local);
     const Float4A turn(arc.rotation.xyzw.x, arc.rotation.xyzw.y, arc.rotation.xyzw.z,
                        arc.rotation.xyzw.w);
     Float4A angles;

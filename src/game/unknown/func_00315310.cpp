@@ -1,6 +1,7 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_types.h"
 #include "tlg_game_axis01353470.h"
+#include "tlg_game_mover0059d4e0.h"
 #include "tlg_game_name.h"
 #include "tlg_libc.h"
 #include "tlg_game_object016a8430.h"
@@ -84,15 +85,6 @@ Object016a8430::Object016a8430(const Name &name)
     FUN_002f9ed0();
 }
 
-/* derived names: the turn from the first direction to the second
- * (tlg_game_mover0059d4e0.h) */
-struct Object0020d4b0 { /* derived name */
-    Float4Data rotation;
-};
-
-void FUN_00208b90(Object0020d4b0 *self, float ax, float ay, float az, float bx, float by,
-                  float bz); /* derived name */
-
 /* derived names: a rotation as four rows, returned by value (func_010ef520.cpp's
  * Rows0134b9f0; read here a row at a time) */
 struct Rows00315840 { /* derived name */
@@ -137,12 +129,10 @@ NOINLINE void FUN_0134b9f0(Rows00315840 *rows, const Float4Data &q) /* derived n
 // copies are vector moves and the product is copied out in 32-bit pieces.
 Float4A FUN_00315840(float x, float y, float z, Float4A point) /* derived name */
 {
-    const Vector4 &axis = VECTOR_Z;
-    Object0020d4b0 turn;
-    FUN_00208b90(&turn, lane(axis.v, 0), lane(axis.v, 1), lane(axis.v, 2), x, y, z);
+    const Object0020d4b0 turn(VECTOR_Z, Float4A(x, y, z, 0.0f));
     const Quaternion rotation(turn.rotation);
-    const Float4Data inverse = {-turn.rotation.x, -turn.rotation.y, -turn.rotation.z,
-                                turn.rotation.w};
+    const Float4Data inverse = {-turn.rotation.xyzw.x, -turn.rotation.xyzw.y, -turn.rotation.xyzw.z,
+                                turn.rotation.xyzw.w};
     Rows00315840 m;
     FUN_0134b9f0(&m, inverse);
     const Vec4 local = _mm_set1_ps(point.x) * m.rows[0].vector() +
@@ -153,9 +143,7 @@ Float4A FUN_00315840(float x, float y, float z, Float4A point) /* derived name *
     if (lengthSquared < 1e-10f)
         return rotation.xyzw;
     const float scale = lengthSquared - 1e-10f > 0.0f ? 1.0f / sqrtf(lengthSquared) : 0.0f;
-    const Float4 up(VECTOR_Y);
-    Object0020d4b0 spin;
-    FUN_00208b90(&spin, up.x, up.y, up.z, scale * local[0], scale * local[1], 0.0f);
+    const Object0020d4b0 spin(VECTOR_Y, Float4A(scale * local[0], scale * local[1], 0.0f, 0.0f));
     const Quaternion second(spin.rotation);
     Quaternion product;
     FUN_013439c0(&product.xyzw, &rotation.xyzw, &second.xyzw);

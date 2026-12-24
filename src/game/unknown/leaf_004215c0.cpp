@@ -22,27 +22,37 @@ struct Holder004215c0 { /* derived name */
     Link004215c0 *link28; /* +0x28 */
 };
 
+/* derived name: the node of the record under the key D_57cb0d8 of the node
+ * or of the nearest above it that has one, null for none. The node is tested
+ * on every turn and its parent again behind the call (0x421670 and 0x42168e;
+ * the walk stands in line at fifteen places of the base: eleven in
+ * FUN_002e38f0, the first at 0x2e3be0, 0x2e6738 in FUN_002e6470, 0x41cb80 and
+ * 0x41e5eb in FUN_0041c7c0) */
+static inline Object016b85e0 *recordNode(Object016b85e0 *node)
+{
+    while (node) {
+        if (GameObjectExt *record = FUN_002a45c0(node, &D_57cb0d8, 1))
+            return record->node;
+        if (!node->parent)
+            break;
+        node = node->parent;
+    }
+    return 0;
+}
+
 /* derived names: the owner of the record under the key at 0x57cb0d8 of the
  * node the name names (of the type D_5939080 points to) or of the nearest
  * of its parents that has one; the three names (the one at 0x57d4168, the
  * name of the holder's object, the owner's name or the empty one) posted
  * to the world's links */
-// NONMATCHING: mini with func_00503fb0.cpp 605 bytes against 635, 12/172 (round 1117E): the
-// order of the loads and the four copies is the base's; left the parent walk: the base tests the
-// node at the loop's head and again after `mov rbx, [rbx+0x38]` (the head not rotated, the owner
-// zeroed on each way out, `xor r13d, r13d`), here the loop is rotated into findNamed's test and
-// the owner is ecx; the frame is 0x28 against 0x18 (a third spill slot). The same output with
-// the walk as a tail-recursive static helper.
+// NONMATCHING: 637 bytes for 635: every instruction the base's but for registers. The base holds
+// the type in r14, the holder in r15 and the owner's name's index in r12 (0x4215d1, 0x4215d8,
+// 0x4216a0), here r15, r14 and r15; the name table at 0x4216dc is in rdx there, in rsi here
 void FUN_004215c0(const Holder004215c0 *holder, const Name &name) /* derived name */
 {
     Object016b85e0 *owner = 0;
-    for (Object016b85e0 *node = findNamed<Object016b85e0>(name, D_5939080); node;
-         node = node->parent) {
-        if (GameObjectExt *record = FUN_002a45c0(node, &D_57cb0d8, 1)) {
-            owner = record->node;
-            break;
-        }
-    }
+    if (Object016b85e0 *node = findNamed<Object016b85e0>(name, D_5939080))
+        owner = recordNode(node);
     Dispatcher00c644d0 *links = D_5938c40->links;
     const Object016b9108 *sender = holder->link28->object28;
     const Name ownerName = owner ? owner->name : Name();

@@ -21,11 +21,44 @@ extern Name D_57d4164; /* the name of the condor's joint this function looks fro
  * load (0x41ed04, 0x41ee98) */
 struct Condor0041c7c0 : Object016b9108 { /* derived name */
 
-    /* the joint, null without a model or without the joint: looked up twice
-     * in the state 7 (0x41e47f to 0x41ecf5, 0x41ed08 to 0x41edb9) */
+    /* the joint, null without a model, without the joint or for an index past
+     * the joints (0x41ecd7 to 0x41ece1, 0x41ed93 to 0x41eda1): looked up twice in
+     * the state 7 (0x41e47f, 0x41ed08) */
     const Joint0148a5e0 *joint() const /* derived name */
     {
-        return skeleton.model ? skeleton.joint(D_57d4164) : 0;
+        if (!skeleton.model)
+            return 0;
+        const int index = skeleton.jointIndex(D_57d4164);
+        const int count =
+            skeleton.model->joints
+                .size(); /* the base reads it ahead of the test (0x41e4c8, 0x41ed52) */
+        if (index < 0 || index >= count)
+            return 0;
+        return skeleton.model->joints.at(index);
+    }
+
+    /* where the condor looks from: its joint's place, its own without the joint.
+     * Returned by value: the four floats are copied whole into the caller's slot
+     * (0x41ed04, 0x41ed0b); that this is a function is inferred from that copy */
+    Float4A lookPosition() const /* derived name */
+    {
+        const Joint0148a5e0 *joint = this->joint();
+        return joint ? joint->position() : position;
+    }
+
+    Float4A lookDirection() const; /* derived name */
+
+    /* where a search starts: 0.1 behind the condor along its axis, the same
+     * sixteen instructions at both searches (0x41cd86, 0x41d0d2). The step back
+     * is a value of its own: its x and z are made ahead of the position's x
+     * (0x41cd94 to 0x41cd9e, 0x41d0e0 to 0x41d0ea), in the same order as where a
+     * scaled axis is taken from a place kept in memory (0x1170f99) */
+    Float4A searchStart() const /* derived name */
+    {
+        const float backX = axis70.x * 0.1f;
+        const float backY = axis70.y * 0.1f;
+        const float backZ = axis70.z * 0.1f;
+        return Float4A(position.x - backX, position.y - backY, position.z - backZ, position.w);
     }
 
     u8 unknown24[0x24];
@@ -97,12 +130,14 @@ static inline Condor0041c7c0 *activeCondor()
 
 /* derived name: where the condor looks, level and of unit length: the first
  * row of its joint's rotation, its own axis without the joint (0x41ed08 to
- * 0x41ee98) */
-static inline Float4A lookDirection(const Condor0041c7c0 &condor)
+ * 0x41ee98). The base holds no copy of it: its link took it in line at its one
+ * call. That it is a function is inferred: the axis is copied whole, its unread
+ * y with it, and the lanes are taken out of that vector (0x41ee98 to 0x41eeb2) */
+Float4A Condor0041c7c0::lookDirection() const
 {
-    const Joint0148a5e0 *joint = condor.joint();
+    const Joint0148a5e0 *joint = this->joint();
     if (!joint)
-        return condor.axis70;
+        return axis70;
     const Float4 &q = joint->rotation();
     const float xx = q.x * q.x;
     const float yy = q.y * q.y;
@@ -189,14 +224,114 @@ static inline void addLine(Array05943280<Record00422a30> &lines, const Record004
                               segment.unknown20));
 }
 
+/* derived name: the work of the states 2 and 3: the next names of names678
+ * looked at, those the condor can reach added to names690. That it is a
+ * function is inferred: the state is stored apart on the two ways behind it
+ * (0x41d369, 0x41d9f3), as behind the call of the state 4 */
+inline void Object016a9838::selectNext()
+{
+    if (unknown6c0 == 0)
+        lists7a8.removeAll();
+    const Condor0041c7c0 *condor = activeCondor();
+    const unsigned end = unknown6c0 + names678.size() / unknown720 + 1;
+    for (unsigned i = unknown6c0; i < names678.size() && i < end; ++i) {
+        ++unknown6c0;
+        const Name &name = names678.at(i);
+        Object016b2b90 *area = findNamed<Object016b2b90>(name, D_5829b28);
+        if (!area)
+            continue;
+        const Object016b85e0 *holder = recordNode(area);
+        if (!holder)
+            continue;
+        if (area->flagsValue() & 0x38) {
+            names690.add(name);
+            continue;
+        }
+        Array01343a80<Object016b9108 *> edges;
+        const unsigned count = FUN_00cb8240(D_57dabf8, &edges);
+        int reached = 0;
+        for (unsigned j = 0; j < count; ++j) {
+            Object016b9108 *object = edges.at(j);
+            const Object016ab0c8 *edge =
+                object->isKindOf(D_57dabf8) ? static_cast<Object016ab0c8 *>(object) : 0;
+            if (!edge->isOpen())
+                continue;
+            if (!edge->second() || !isTargetBelow(edge->second(), holder->name))
+                continue;
+            Object0134b370 query;
+            Object0134b370::search(condor->mesh, &query, condor->searchStart(),
+                                   edge->first()->unknown120);
+            FUN_003e4090(&lists7a8, query.points());
+            if (query.points().size() < 2)
+                continue;
+            if (distanceLeft(query) < unknown6f8) {
+                Array01343a80<Vec4> ends;
+                ends.resize(2);
+                ends[0] = edge->first()->unknown120.vector();
+                ends[1] = edge->second()->unknown120.vector();
+                FUN_003e4090(&lists7a8, ends);
+                reached = 1;
+            }
+        }
+        if (!reached) {
+            Object0134b370 query;
+            Object0134b370::search(condor->mesh, &query, condor->searchStart(), holder->unknown120);
+            FUN_003e4090(&lists7a8, query.points());
+            if (const Object016aeab0 *edge =
+                    static_cast<const Object016aeab0 *>(query.unknown100Value())) {
+                if (edge->first() == holder->parent || edge->second() == holder->parent ||
+                    (query.points().size() > 1 && distanceLeft(query) < unknown6f8))
+                    reached = 1;
+            }
+        }
+        if (reached)
+            names690.add(name);
+    }
+}
+
+/* derived name: the names between where the condor looks from and its level
+ * direction put in names6a8: whether it is done. That it is a function is
+ * inferred: the slot of `from` is another object's elsewhere (-0x150: 0x41ed0b,
+ * 0x41d21c), and the state is stored apart on the two ways behind the call
+ * (0x41ef3f, 0x41ef4f), where no local ends */
+inline int Object016a9838::searchFrom(const Condor0041c7c0 &condor)
+{
+    const Float4A from = condor.lookPosition();
+    const Float4A look = condor.lookDirection();
+    Heading003cc240 heading;
+    heading.x = look.x;
+    heading.z = look.z;
+    heading.normalize();
+    return FUN_00420420(from, Float4A(heading.x, 0.0f, heading.z, look.w), names6a8);
+}
+
+/* derived name: how far a point lies from the line through `start` along
+ * `line`, -1 for one behind the start: the same instructions at both sites
+ * (0x41dd91 to 0x41de69, 0x41eb7b to 0x41ec6c). The start is given by value:
+ * its x is read ahead of the point's at both (0x41dd91, 0x41eb7b). The offset
+ * from it is taken ahead of the line's lanes: the point's z is read before the
+ * line's z (0x41ddaa and 0x41ddd7, 0x41ebb0 and 0x41ebd3) */
+static inline float distanceToLine(const Float4A &line, Float4A start, const Float4A &point)
+{
+    const float x = point.x - start.x;
+    const float y = point.y - start.y;
+    const float z = point.z - start.z;
+    const float along = x * line.x + y * line.y + z * line.z;
+    if (along < 0.0f)
+        return -1.0f;
+    const float dx = point.x - along * line.x - start.x;
+    const float dy = point.y - along * line.y - start.y;
+    const float dz = point.z - along * line.z - start.z;
+    return sqrtf(dx * dx + dy * dy + dz * dz);
+}
+
 /* derived names: FUN_0041c7c0 works on the state at +0x638: 0, 1 and 9 list
  * the areas of a name the point can use, nearest state first, then go to 2 */
-// NONMATCHING: written: the states 0, 1 and 9 (0x41c806, 0x41e4d4 to 0x41ecb8), 2 and 3
-// (0x41c935), 4 and 5 (0x41d379), 6 (0x41d41d, 0x41d5f2 to 0x41d92b), 7 (0x41d932, 0x41e47f to
-// 0x41e52b, 0x41ecd7 to 0x41ef5a) and 8 (0x41d48b, 0x41da03 to 0x41e468): the whole text. Off: the
-// array of the two ends and the list of +0x7c8 keep the null arm of their block's owner in the base
-// (0x41cf35 to 0x41cf52, 0x41e21f to 0x41e25b; the open split of tlg_game_block.h); then registers
-// and spills.
+// NONMATCHING: the whole text is written. Off: the end of the search object behind the second search
+// (0x41d17f to 0x41d2ef), the joints' count read ahead of the test in the table's arm (0x41e4c8,
+// 0x41ed52), the address of an area's place kept in a register (0x41dd5e) with the reads through it
+// (0x41dd97, 0x41ded8), the null arm of the block's owner in the list's push (0x41e21f to 0x41e25b;
+// the open split of tlg_game_block.h); then registers and spills.
 void Object016a9838::FUN_0041c7c0(const Float4A &point)
 {
     switch (unknown638) {
@@ -299,15 +434,8 @@ void Object016a9838::FUN_0041c7c0(const Float4A &point)
                         names790.add(area->name);
                         const float radius = area->scale.x;
                         const Float4A line = FUN_00416810();
-                        const float along = line.x * (area->unknown120.x - position60.x) +
-                                            line.y * (area->unknown120.y - position60.y) +
-                                            line.z * (area->unknown120.z - position60.z);
-                        if (along < 0.0f)
-                            continue;
-                        const float dx = area->unknown120.x - along * line.x - position60.x;
-                        const float dy = area->unknown120.y - along * line.y - position60.y;
-                        const float dz = area->unknown120.z - along * line.z - position60.z;
-                        if (sqrtf(dx * dx + dy * dy + dz * dz) > radius)
+                        const float offLine = distanceToLine(line, position60, area->unknown120);
+                        if (offLine < 0.0f || offLine > radius)
                             continue;
                     }
                     names678.add(area->name);
@@ -320,66 +448,7 @@ void Object016a9838::FUN_0041c7c0(const Float4A &point)
     case 2:
     case 3:
         if (unknown734 == 2 || unknown734 == 3 || unknown734 == 6) {
-            if (unknown6c0 == 0)
-                lists7a8.removeAll();
-            const Condor0041c7c0 *condor = activeCondor();
-            const unsigned end = unknown6c0 + names678.size() / unknown720 + 1;
-            for (unsigned i = unknown6c0; i < names678.size() && i < end; ++i) {
-                ++unknown6c0;
-                const Name &name = names678.at(i);
-                Object016b2b90 *area = findNamed<Object016b2b90>(name, D_5829b28);
-                if (!area)
-                    continue;
-                const Object016b85e0 *holder = recordNode(area);
-                if (!holder)
-                    continue;
-                if (area->flagsValue() & 0x38) {
-                    names690.add(name);
-                    continue;
-                }
-                Array01343a80<Object016b9108 *> edges;
-                const unsigned count = FUN_00cb8240(D_57dabf8, &edges);
-                int reached = 0;
-                for (unsigned j = 0; j < count; ++j) {
-                    Object016b9108 *object = edges.at(j);
-                    const Object016ab0c8 *edge =
-                        object->isKindOf(D_57dabf8) ? static_cast<Object016ab0c8 *>(object) : 0;
-                    if (!edge->isOpen())
-                        continue;
-                    if (!edge->second() || !isTargetBelow(edge->second(), holder->name))
-                        continue;
-                    Object0134b370 query;
-                    Object0134b370::search(condor->mesh, &query,
-                                           condor->position - condor->axis70 * 0.1f,
-                                           edge->first()->unknown120);
-                    FUN_003e4090(&lists7a8, query.points());
-                    if (query.points().size() < 2)
-                        continue;
-                    if (distanceLeft(query) < unknown6f8) {
-                        Array01343a80<Vec4> ends;
-                        ends.resize(2);
-                        ends[0] = edge->first()->unknown120.vector();
-                        ends[1] = edge->second()->unknown120.vector();
-                        FUN_003e4090(&lists7a8, ends);
-                        reached = 1;
-                    }
-                }
-                if (!reached) {
-                    Object0134b370 query;
-                    Object0134b370::search(condor->mesh, &query,
-                                           condor->position - condor->axis70 * 0.1f,
-                                           holder->unknown120);
-                    FUN_003e4090(&lists7a8, query.points());
-                    if (const Object016aeab0 *edge =
-                            static_cast<const Object016aeab0 *>(query.unknown100Value())) {
-                        if (edge->first() == holder->parent || edge->second() == holder->parent ||
-                            (query.points().size() > 1 && distanceLeft(query) < unknown6f8))
-                            reached = 1;
-                    }
-                }
-                if (reached)
-                    names690.add(name);
-            }
+            selectNext();
             if (unknown6c0 == names678.size()) {
                 unknown6c0 = 0;
                 unknown638 = 4;
@@ -427,14 +496,7 @@ void Object016a9838::FUN_0041c7c0(const Float4A &point)
     case 7: {
         const Condor0041c7c0 *condor = activeCondor();
         if (condor && (flags294 & 0x40)) {
-            const Joint0148a5e0 *joint = condor->joint();
-            const Float4A from = joint ? joint->position() : condor->position;
-            const Float4A look = lookDirection(*condor);
-            Heading003cc240 heading;
-            heading.x = look.x;
-            heading.z = look.z;
-            heading.normalize();
-            if (FUN_00420420(from, Float4A(heading.x, 0.0f, heading.z, look.w), names6a8))
+            if (searchFrom(*condor))
                 unknown638 = 8;
             else
                 unknown638 = 7;
@@ -470,16 +532,7 @@ void Object016a9838::FUN_0041c7c0(const Float4A &point)
                     float score;
                     if (unknown734 == 0) {
                         const Float4A line = FUN_00416810();
-                        const float along = line.x * (target.x - position60.x) +
-                                            line.y * (target.y - position60.y) +
-                                            line.z * (target.z - position60.z);
-                        float distance = -1.0f;
-                        if (along >= 0.0f) {
-                            const float dx = target.x - along * line.x - position60.x;
-                            const float dy = target.y - along * line.y - position60.y;
-                            const float dz = target.z - along * line.z - position60.z;
-                            distance = sqrtf(dx * dx + dy * dy + dz * dz);
-                        }
+                        const float distance = distanceToLine(line, position60, target);
                         score = 1.0f - distance / unknownf0;
                     } else {
                         const float width = unknown734 == 2 ? unknown6ec : unknown6e4;
@@ -506,6 +559,7 @@ void Object016a9838::FUN_0041c7c0(const Float4A &point)
                         const float squared = rise * rise + run * run;
                         const float slope =
                             (squared - 1e-5f * 1e-5f > 0.0f ? 1.0f / sqrtf(squared) : 0.0f) * rise;
+                        const float sum = facing + nearness; /* ahead of the weight, 0x41e10b */
                         float weight = 0.5f;
                         if (unknown734 == 2) {
                             if (-unknown71c > unknown6e8) {
@@ -525,7 +579,7 @@ void Object016a9838::FUN_0041c7c0(const Float4A &point)
                             else
                                 weight = unknown718;
                         }
-                        score = weight * (facing + nearness);
+                        score = weight * sum;
                         records7c8.push(Named00415d50(area->name, distance, nearness, angle, facing,
                                                       weight, score));
                     }

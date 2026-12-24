@@ -3613,7 +3613,7 @@ FUN_004eee70 src/game/unknown/leaf_004eee70.cpp _ZN14Object016aa7d85slot8Ev
 FUN_004f4140 src/game/unknown/leaf_004f4140.cpp _Z12FUN_004f4140P14Object0042d4e0
 FUN_00501440 src/game/unknown/leaf_00501440.cpp _Z12FUN_00501440P14Object0042d4e0
 FUN_00206950 src/game/unknown/leaf_00206950.cpp _Z12FUN_00206950P14Object00206a90ffff
-FUN_00208b90 src/game/unknown/leaf_00208b90.cpp _Z12FUN_00208b90P14Object0020d4b0ffffff
+FUN_00208b90 src/game/unknown/func_0113d440.cpp _ZN14Object0020d4b0C1ERK7Float4AS2_
 FUN_0020c3b0 src/game/unknown/leaf_0020c3b0.cpp _Z12FUN_0020c3b0P7Float4Afff
 FUN_001aaae0 src/sce/unknown/leaf_001aaaf0.cpp _Z12FUN_001aaae0P14Object001aaaf0PK21SurfaceParams001aebe0
 FUN_001ac860 src/sce/unknown/leaf_001aaaf0.cpp _Z12FUN_001ac860P14Object001ac870PK21SurfaceParams001aebe0
@@ -16078,3 +16078,5 @@ _ZN11hkAlgorithm18quickSortRecursiveI8hkAabb16NS_4lessIS1_EEEEvPT_iiT0_ src/libs
 _ZN11hkAlgorithm18quickSortRecursiveIN20hknpCollidePairsTask7Entry20ENS1_12HeavierFirstEEEvPT_iiT0_ src/libs/unknown/func_0015e0c0.cpp
 _ZN14Object016c1a48C1ERK4Name src/game/unknown/func_011c9570.cpp
 FUN_011be310 src/game/unknown/leaf_011be310.cpp _ZN14Object016c1a48D1Ev
+FUN_000945a0 src/libs/unknown/func_00094490.cpp _ZN20BufferedStreamReader4peekEPvi
+FUN_0107a1c0 src/game/unknown/leaf_0107a1c0.cpp _ZN14Object016c1280D1Ev

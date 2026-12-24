@@ -58,6 +58,8 @@ struct Entry016a9838_410 /* derived name */
     Entry016a9838_410 *next; /* +0x10 */
 };
 
+struct Condor0041c7c0; /* func_0041c7c0.cpp */
+
 /* derived names: the class whose vtable is at 0x16a9838
  * (config/vtables.derived.base.txt, stored by FUN_00412a80 FUN_004143d0), 0x800 bytes
  * (`mov edi, 0x800` before operator new in its creator FUN_00407f70),
@@ -108,6 +110,11 @@ class Object016a9838 : public Object016b9108 /* derived name */
     }
 
   private:
+    /* the parts of FUN_0041c7c0 that are functions of their own there, in line at their one
+     * site (func_0041c7c0.cpp): the states 2 and 3's, and the state 7's */
+    void selectNext();                            /* derived name */
+    int searchFrom(const Condor0041c7c0 &condor); /* derived name */
+
     u8 unknown24[0x4];
     Object016b85e0 *
         node28; /* +0x28: the node whose row at +0x70 FUN_0041c7c0 measures headings from (0x41ea31) */
