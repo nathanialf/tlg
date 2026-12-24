@@ -6,3 +6,13 @@ Object0021e350::~Object0021e350()
     FUN_0021f190();
     results.clear();
 }
+
+void Box013398d0::extend(float x, float y, float z) /* derived name */
+{
+    low.x = low.x < x ? low.x : x;
+    low.y = low.y < y ? low.y : y;
+    low.z = low.z < z ? low.z : z;
+    high.x = high.x > x ? high.x : x;
+    high.y = high.y > y ? high.y : y;
+    high.z = high.z > z ? high.z : z;
+}

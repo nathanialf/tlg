@@ -3,6 +3,7 @@
 
 #include "tlg_hks.h"
 #include "tlg_math.h"
+#include "tlg_game_unitdirection.h"
 
 /* derived names: a reader of the frame's arguments for FUN_00c8edb0 (as
  * leaf_002a50a0.cpp's), its index the argument's offset from the first
@@ -25,20 +26,25 @@ struct ArgumentReader00c8edb0 { /* derived name */
 
 void FUN_00c8edb0(ArgumentReader00c8edb0 *reader, Float4A *vector); /* derived name */
 
+/* derived name: the angle in degrees between two directions, each made of
+ * unit length first. That it is a function of its own is INFERRED from the
+ * order at 0x2a4c46 to 0x2a4c69: the two scales stand outside the sum, and the
+ * sum's terms and the product are sorted once more (y and x, then z; the sum by
+ * the first scale, then by the second) with the lanes already read ahead of the
+ * second scale, as where a body is worked through before it is put in line. */
+static inline float degreesBetweenDirections(const Float4A &a, const Float4A &b)
+{
+    const Float4A aUnit = unitDirection(a);
+    const Float4A bUnit = unitDirection(b);
+    const float cosine = aUnit.x * bUnit.x + aUnit.y * bUnit.y + aUnit.z * bUnit.z;
+    return acosf(cosine < -1.0f ? -1.0f : (cosine < 1.0f ? cosine : 1.0f)) * 57.295776f;
+}
+
 /* derived names: a script C function beside "Ai2GetDistanceXZ"
  * (leaf_002a50a0.cpp): reads its first two arguments as vectors
  * (FUN_00c8edb0) and pushes the angle between them in degrees (acosf of the
  * dot product of the two made unit, each scale 0 for a length within
- * 1e-10, clamped to [-1, 1]); returns 1. */
-// NONMATCHING: 76/100, 439 bytes as the base (round 1874S, two compiles). Each point's lanes read
-// once (the from lanes before the first scale, the to lanes after it): the cosine is now the base's,
-// to * from products in the last block summed and multiplied (dot * fromScale) * toScale (0x2a4c46
-// to 0x2a4c69: Reassociate ranks the to lanes above the from lanes and the dot below toScale). Left:
-// the loads' order and the registers that follow: the base loads from's z after the first add
-// (0x2a4bb2) and to's lanes x, z, y (0x2a4bf5..0x2a4bff); here all three in turn ahead of the
-// squares. Read at each use (92/100 under the 2026-12-13 compiler) the squares are the base's and the
-// cosine is (toScale * fromScale) * dot (the dot's loads in the last block outrank toScale); the dot
-// written between the two scales keeps its products in the middle block.
+ * 1e-5, clamped to [-1, 1]); returns 1. */
 int FUN_002a4b10(lua_State *state) /* derived name */
 {
     Float4A from;
@@ -47,13 +53,6 @@ int FUN_002a4b10(lua_State *state) /* derived name */
     Float4A to;
     ArgumentReader00c8edb0 toReader(state, 1);
     FUN_00c8edb0(&toReader, &to);
-    const float fromX = from.x, fromY = from.y, fromZ = from.z;
-    const float fromSquared = fromX * fromX + fromY * fromY + fromZ * fromZ;
-    const float fromScale = fromSquared - 1e-10f > 0.0f ? 1.0f / sqrtf(fromSquared) : 0.0f;
-    const float toX = to.x, toY = to.y, toZ = to.z;
-    const float toSquared = toX * toX + toY * toY + toZ * toZ;
-    const float toScale = toSquared - 1e-10f > 0.0f ? 1.0f / sqrtf(toSquared) : 0.0f;
-    const float cosine = (toX * fromX + toY * fromY + toZ * fromZ) * fromScale * toScale;
-    pushNumber(state, acosf(cosine < -1.0f ? -1.0f : (cosine < 1.0f ? cosine : 1.0f)) * 57.295776f);
+    pushNumber(state, degreesBetweenDirections(from, to));
     return 1;
 }

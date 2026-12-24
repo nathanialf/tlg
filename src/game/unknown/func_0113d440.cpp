@@ -159,8 +159,7 @@ void FUN_0141ce50(FramePoser013fccf0 *self, int count) /* derived name */
 const Float4 *FUN_0134b990(void *field, const Float4A *point);            /* derived name */
 void FUN_00fdae80(Float4A &rotation, int axis, float sine, float cosine); /* derived name */
 
-extern Type00503fb0 *D_5822430; /* derived name: the type "BirdHeadPivotSet" (leaf_009b6a60.cpp) */
-extern int D_5945a14;           /* derived name: the count of the objects made */
+extern int D_5945a14; /* derived name: the count of the objects made */
 
 Object016b9108 *FUN_00cb8ac0(const Type00503fb0 *type, int unknown, Object016b9108 *source,
                              int number); /* derived name */
@@ -244,22 +243,6 @@ static inline Ref00503fb0<Object016ab1d8> detailPathOf(const Object016a8430 &con
 static inline Object016cdd88 *baseParamOf(Object016c1640 &bird)
 {
     return static_cast<Object016cdd88 *>(bird.ref2c0.get());
-}
-
-/* derived name: the ratios of the neck and the head held up by the support's registered blend rates while it escapes;
- * whether they were. INFERRED as a function: its answer is kept in a register over the clamps (dl, 0x112da80, 0x112db41)
- * and chooses between the ratios as they were and its two results (0x112db68); its body in line at the site keeps no
- * flag (measured). One site */
-static inline int holdEscapeRatios(const Grid0097bb30 &support, float &neck, float &head)
-{
-    if (support.unknown910 != 1 || support.unknown914 != 1 || support.aiStatus != 4)
-        return 0;
-    if (support.adjustNeckCurrentTime > 0.0f || support.unknown884 > 0.0f) {
-        neck = clampTo(neck, support.escapePositionBlendRate, 1.0f);
-        head = clampTo(head, support.escapeRotationBlendRate, 1.0f);
-        return 1;
-    }
-    return 0;
 }
 
 int FUN_014312a0(const Float4 &rotation, Float4 &axisAngle); /* derived name; below */
@@ -973,6 +956,23 @@ inline void Command016c1640::layNeck()
     frames.at(lastFrame).unknown10.xyzw = goal.unknown10.xyzw;
 }
 
+/* derived name: whether a rotation is within 45 degrees of another, by its x and its y axis (0x112e0c8 to 0x112e28d).
+ * INFERRED as a function, called once: the base keeps 1 for near on every way (0x112e07e, 0x112e280, 0x112e28d), as an
+ * answer handed back is kept; a flag of the caller's cleared behind the test is kept as its opposite */
+static inline bool isNear(const Float4A &rotation, const Float4A &last)
+{
+    const AxisValue01353470 placeX = axisX(rotation);
+    const AxisValue01353470 lastX = axisX(last);
+    const float cosineX = dot(placeX.x, placeX.y, placeX.z, lastX.x, lastX.y, lastX.z);
+    const AxisValue01353470 placeY = axisY(rotation);
+    const AxisValue01353470 lastY = axisY(last);
+    /* its three products are made ahead of the first test (0x112e1ca to 0x112e202), as a call's value is */
+    const float cosineY = dot(placeY.x, placeY.y, placeY.z, lastY.x, lastY.y, lastY.z);
+    if (degreesOf(cosineX) > 45.0f || degreesOf(cosineY) > 45.0f)
+        return false;
+    return true;
+}
+
 /* derived name: the neck's and the head's ratios, their ease, the head's place and the turn it is given (0x112cba3 to
  * 0x112e734). INFERRED as a function of its own, called once: behind FUN_011331c0 the instance is read again (0x112cba3)
  * and its settings with it (0x112cbc0), though the caller holds those settings to its end (-0x6c8, 0x113317d); both are
@@ -1047,12 +1047,10 @@ inline void Command016c1640::placeHead()
     easedSide = eased;
 
     float neck = eased * neckScale;
-    /* the neck support of the owner, its reference taken for the look alone: raised at 0x112d645, dropped at 0x112d65a */
+    /* the neck support of the owner */
     Grid0097bb30 *support = 0;
     if (bird->owner.get())
-        support =
-            Ref00503fb0<Grid0097bb30>(static_cast<Object016ab5d0 *>(bird->owner.get())->held4d8)
-                .get();
+        support = static_cast<Object016ab5d0 *>(bird->owner.get())->neckSupport();
     if (support && (baseParamOf(*bird)->ctrlFlags & 0x20) &&
         (baseParamOf(*bird)->ctrlFlags & 0x100) && !support->unknown1d8)
         neck = 1.0f;
@@ -1103,7 +1101,7 @@ inline void Command016c1640::placeHead()
          * (0x112db24, 0x112db43); the ratios themselves stay in a register */
         float neckEscape = neck;
         float headEscape = head;
-        if (holdEscapeRatios(*support, neckEscape, headEscape)) {
+        if (support->holdEscapeRatios(neckEscape, headEscape)) {
             neck = neckEscape;
             head = headEscape;
         }
@@ -1186,23 +1184,15 @@ inline void Command016c1640::placeHead()
     Float4A turn;
     FUN_013439c0(&turn, &back, &rotatione70);
 
-    /* whether the place's rotation is within 45 degrees of the last one, by its x and its y axis (0x112e0c8 to
-     * 0x112e28d); followed at once, there is no last one (0x112e070 to 0x112e0ba) */
+    /* whether the place's rotation is near the last one; followed at once, there is no last one (0x112e070 to
+     * 0x112e0ba) */
     bool near = true; /* derived name */
     if (unknown18->unknown6c) {
         turn = Float4A(VECTOR_W);
         rotation1490 = turn;
         rotation14a0 = turn;
     } else {
-        const AxisValue01353470 placeX = axisX(place.unknown10.xyzw);
-        const AxisValue01353470 lastX = axisX(rotation14a0);
-        const float cosineX = dot(placeX.x, placeX.y, placeX.z, lastX.x, lastX.y, lastX.z);
-        const AxisValue01353470 placeY = axisY(place.unknown10.xyzw);
-        const AxisValue01353470 lastY = axisY(rotation14a0);
-        /* its three products are made ahead of the first test (0x112e1ca to 0x112e202), as a call's value is */
-        const float cosineY = dot(placeY.x, placeY.y, placeY.z, lastY.x, lastY.y, lastY.z);
-        if (degreesOf(cosineX) > 45.0f || degreesOf(cosineY) > 45.0f)
-            near = false;
+        near = isNear(place.unknown10.xyzw, rotation14a0);
     }
 
     /* the turn by half and by the head's ratio (0x112e290 to 0x112e2c3); where half of it has gone over to the other side
@@ -1215,15 +1205,18 @@ inline void Command016c1640::placeHead()
     const AxisValue01353470 x1 = axisX(rotation1490);
     const AxisValue01353470 y0 = axisY(half);
     const AxisValue01353470 y1 = axisY(rotation1490);
-    if (near &&
-        (x0.x * x1.x + x0.y * x1.y + x0.z * x1.z < 0.0f ||
-         y0.x * y1.x + y0.y * y1.y + y0.z * y1.z < 0.0f) &&
-        !unknown18->unknowncc) {
-        Float4A axisAngle(0.0f, 0.0f, 0.0f, 0.0f);
-        FUN_014312a0(turn.unaligned(), axisAngle.unaligned());
-        const Float4 around(-axisAngle.x, -axisAngle.y, -axisAngle.z, 360.0f - axisAngle.w);
-        setTurn(scaled, around, around.w * headNow);
-        setTurn(half, around, around.w * 0.5f);
+    if (near) {
+        /* both made ahead of the first test: each lane of the y axes is cut from its word where the second is tested
+         * (0x112e3aa to 0x112e3e6), not behind its call (0x112e329, 0x112e330) */
+        const float alongX = x0.x * x1.x + x0.y * x1.y + x0.z * x1.z;
+        const float alongY = y0.x * y1.x + y0.y * y1.y + y0.z * y1.z;
+        if ((alongX < 0.0f || alongY < 0.0f) && !unknown18->unknowncc) {
+            Float4A axisAngle(0.0f, 0.0f, 0.0f, 0.0f);
+            FUN_014312a0(turn.unaligned(), axisAngle.unaligned());
+            const Float4 around(-axisAngle.x, -axisAngle.y, -axisAngle.z, 360.0f - axisAngle.w);
+            setTurn(scaled, around, around.w * headNow);
+            setTurn(half, around, around.w * 0.5f);
+        }
     }
     Float4A aim;
     FUN_013439c0(&aim, &place.unknown10.xyzw, &scaled);
@@ -1366,10 +1359,9 @@ void Command016c1640::FUN_0112bcd0(float step)
                 name = support->hillPitch < 0.0f ? &support->narrowUpHillPivotSetName
                                                  : &support->narrowDownHillPivotSetName;
             if (name) {
-                const Ref00503fb0<Object016cde08> asked(
-                    findNamedOf<Object016cde08>(*name, D_5822430));
+                const AtomicRef0045c470<Object016cde08> asked = Object016cde08::find(*name);
                 if (asked.get())
-                    gaze->ref2e8.set(asked.get());
+                    gaze->ref2e8 = asked;
             }
         }
     }

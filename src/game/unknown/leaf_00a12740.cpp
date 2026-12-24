@@ -39,9 +39,10 @@ extern const char D_15a2be0[11]; /* derived name: the format of two numbers apar
 
 /* derived name: a handler FUN_00a104a0 stores beside FUN_00a12740: reads two
  * numbers from the event's name at +0x14 (each -1 when absent) and, unless
- * both are negative, appends an entry of that name with their squares */
-// NONMATCHING: 84/124, 460 bytes against 465 (round 1274C): the append is pushOwned(), its growth
-// looking the block's owner up with the base's null default; left: the entry's name is released at
+ * both are negative, appends an entry of that name with their squares, the
+ * second number's worked out first (0xa125fe, 0xa1260c) */
+// NONMATCHING: the append is pushOwned(), its growth looking the block's owner up with the base's
+// null default; left: the entry's name is released at
 // an address formed again in the release's block (`shl rcx, 5; lock xadd [rcx+r12+0x10]`) where the
 // build shares the copy's (`lea rax`); seven functions of the base have that release (0x301ea0,
 // 0x370c20, 0x48b520, 0x4b5960, 0x4bbcf0, this one, 0xa4a4e0), no matched row
@@ -55,8 +56,8 @@ void FUN_00a12560(Object016a7620 *event) /* derived name */
         return;
     Entry00a12740 entry;
     entry.name = event->third();
-    entry.unknown4 = first * first;
     entry.unknown8 = second * second;
+    entry.unknown4 = first * first;
     entry.unknownc = false;
     holder->entries.pushOwned(entry);
 }

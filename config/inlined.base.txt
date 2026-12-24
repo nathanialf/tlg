@@ -67,3 +67,9 @@ _ZN14Object016b56c05queryEP12Mesh00912740
 _ZN14Object016b56c010queryPointEP12Mesh00912740RK10Float4Data
 # The plane of a triangle, inlined in FUN_0021e410 (0x21e541 to 0x21e624) and in FUN_013398d0's body (0x133a96b to 0x133aa4e):
 _Z13trianglePlane10Float4DataS_S_
+# The owner's neck support, inlined in FUN_0112bcd0 (0x112d5f0 to 0x112d6bd):
+_ZNK14Object016ab5d011neckSupportEv
+# The ratios held up by the neck support, inlined in FUN_0112bcd0 (0x112da8e to 0x112db43):
+_ZNK12Grid0097bb3016holdEscapeRatiosERfS0_
+# The pivot set found by its name, inlined in FUN_0112bcd0 (0x112c9d2 to 0x112ca3d):
+_ZN14Object016cde084findERK4Name

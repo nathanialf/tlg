@@ -8,11 +8,11 @@
  * 0x653b0 for another mode), an active one taken off the active list; the
  * broad phase then removes them all, each is marked out of it, and a motion
  * none of whose bodies is left in it is taken out of the solver. */
-// NONMATCHING: greedy's assignment, the base's size (939 bytes), 194 of 243 by difflib: the base keeps
-// numBodyIds in r12 across both loops (spilled at -0x3c, reloaded after the signal's timer and after
-// the deactivation's calls) and the mode at -0x40; here the count lives only in its slot and the body's
-// address takes r12 and r13, one more slot in the frame. The list's select took the base's form
-// (cmove, the first list's address hoisted first) from the default-then-override spelling.
+// NONMATCHING: the base's size (939 bytes), 215 of 243 instructions the same text: the first ones
+// apart are the scheduled change's registers from 0x4e64b, its list index read before the test of
+// its flags (0x4e705), and the place of the counter's increment (0x4e7e5). The list's select took
+// the base's form (cmove, the first list's address hoisted first) from the default-then-override
+// spelling.
 void hknpWorld::FUN_0004e5d0(const hknpBodyId *bodyIds, int numBodyIds, int mode)
 {
     int numRemoved = 0;

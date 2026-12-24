@@ -27,9 +27,9 @@ void CommandPrinter00171040::FUN_00171040(const hkCommand &command,
         const hknpValidateTriggerEventCommand &c =
             static_cast<const hknpValidateTriggerEventCommand &>(command);
         out.FUN_00008440("hknpValidateTriggerEventCommand id[0]=")
-            .FUN_00008550(c.bodyIdA)
+            .FUN_00008550(c.bodies[0].bodyId)
             .FUN_00008440(" id[1]=")
-            .FUN_00008550(c.bodyIdB);
+            .FUN_00008550(c.bodies[1].bodyId);
         break;
     }
     case 3:

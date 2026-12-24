@@ -7,5 +7,5 @@ void hknpBodyActivationEvent::FUN_00155430(hknpWorld *world, hkOstream &stream) 
 {
     stream.FUN_00008440("BodyActivationEvent ");
     stream.FUN_00008440(activated ? " Activated" : " Deactivated");
-    stream.FUN_00008440(" Id=").FUN_00008550(bodyId);
+    stream.FUN_00008440(" Id=").FUN_00008550(body.bodyId);
 }

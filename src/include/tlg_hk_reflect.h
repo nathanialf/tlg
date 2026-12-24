@@ -1767,6 +1767,11 @@ struct hkTransform {
      * read, then a's translation added. */
     void FUN_00010b40(const hkTransform &a, const hkTransform &b);
 
+    /* The same inline (the closest points of a compound's instances hold it
+     * at 0x57778 to 0x57868, behind a call of 0x10b40 itself at 0x57773).
+     * Defined below. derived name. */
+    inline void setMul(const hkTransform &a, const hkTransform &b);
+
     /* derived name: set to a transform with its w lanes made clean, the
      * columns' zero and the translation's one: one body with hkMatrix4's
      * set from a transform at 0x10a70, which the game calls into a local
@@ -1835,6 +1840,18 @@ inline void hkMatrix3::setMul(const hkMatrix3 &a, const hkMatrix3 &b)
     col2 = combineColumns(c0, c1, c2, b.col2);
     col1 = combineColumns(c0, c1, c2, b.col1);
     col0 = combineColumns(c0, c1, c2, b.col0);
+}
+
+inline void hkTransform::setMul(const hkTransform &a, const hkTransform &b)
+{
+    const Vec4 c0 = a.rotation.col0;
+    const Vec4 c1 = a.rotation.col1;
+    const Vec4 c2 = a.rotation.col2;
+    translation = combineColumns(c0, c1, c2, b.translation);
+    rotation.col2 = combineColumns(c0, c1, c2, b.rotation.col2);
+    rotation.col1 = combineColumns(c0, c1, c2, b.rotation.col1);
+    rotation.col0 = combineColumns(c0, c1, c2, b.rotation.col0);
+    translation = _mm_add_ps(translation, a.translation);
 }
 
 inline void hkMatrix3::setMulInOrder(const hkMatrix3 &a, const hkMatrix3 &b)
@@ -11789,6 +11806,18 @@ inline hkSlot::hkSlot(Signal00093530 *signal, void *object)
         reinterpret_cast<void *>(slotLinkFlags(signal->slots) | reinterpret_cast<hkUlong>(this));
 }
 
+/* A slot unsubscribed before its call or during it: deleted, and the link
+ * that led to it handed the next one, its flags kept. The signals' walks
+ * take it on both ways: the event dispatcher's loop over an event's two
+ * bodies (0x6b980 to 0x6ba8d, and in line at 0x5a670, 0x5ab50 and 0x5af70)
+ * stays a loop, which a walk with one removal is too small for. derived
+ * name. */
+inline void removeSlot(hkUlong *prevLink, hkSlot *slot, hkSlot *next)
+{
+    delete slot;
+    *prevLink = (*prevLink & 3) | reinterpret_cast<hkUlong>(next);
+}
+
 /* The head is walked as the first link: prevLink starts at the signal
  * itself, the address the signal's destructor is then called on
  * (hknpCompoundShape's 0x4166f keeps it in %r14 for both). The link it
@@ -11800,18 +11829,16 @@ inline void hkSignal0::fire()
     slots = reinterpret_cast<void *>(reinterpret_cast<hkUlong>(slot) | 1);
     while (slot) {
         hkSlot *next = untagSlotLink(slot->next);
-        if (slotLinkFlags(slot->next) == 0) {
+        if (slotLinkFlags(slot->next) != 0) {
+            removeSlot(prevLink, slot, next);
+        } else {
             static_cast<hkSlot0 *>(slot)->call();
-            if (slotLinkFlags(slot->next) == 0) {
+            if (slotLinkFlags(slot->next) != 0) {
+                removeSlot(prevLink, slot, next);
+            } else {
                 prevLink = reinterpret_cast<hkUlong *>(&slot->next);
-                slot = next;
-                continue;
             }
         }
-        /* Unsubscribed, before the call or during it: unlinked and
-         * deleted, the predecessor's flags kept. */
-        delete slot;
-        *prevLink = (*prevLink & 3) | reinterpret_cast<hkUlong>(next);
         slot = next;
     }
     slots = untagSlotLink(slots);
@@ -11825,16 +11852,16 @@ template <typename P0> inline void hkSignal1<P0>::fire(P0 p0)
     slots = reinterpret_cast<void *>(reinterpret_cast<hkUlong>(slot) | 1);
     while (slot) {
         hkSlot *next = untagSlotLink(slot->next);
-        if (slotLinkFlags(slot->next) == 0) {
+        if (slotLinkFlags(slot->next) != 0) {
+            removeSlot(prevLink, slot, next);
+        } else {
             static_cast<hkSlot1<P0> *>(slot)->call(p0);
-            if (slotLinkFlags(slot->next) == 0) {
+            if (slotLinkFlags(slot->next) != 0) {
+                removeSlot(prevLink, slot, next);
+            } else {
                 prevLink = reinterpret_cast<hkUlong *>(&slot->next);
-                slot = next;
-                continue;
             }
         }
-        delete slot;
-        *prevLink = (*prevLink & 3) | reinterpret_cast<hkUlong>(next);
         slot = next;
     }
     slots = untagSlotLink(slots);
@@ -11848,16 +11875,16 @@ template <typename P0, typename P1> inline void hkSignal2<P0, P1>::fire(P0 p0, P
     slots = reinterpret_cast<void *>(reinterpret_cast<hkUlong>(slot) | 1);
     while (slot) {
         hkSlot *next = untagSlotLink(slot->next);
-        if (slotLinkFlags(slot->next) == 0) {
+        if (slotLinkFlags(slot->next) != 0) {
+            removeSlot(prevLink, slot, next);
+        } else {
             static_cast<hkSlot2<P0, P1> *>(slot)->call(p0, p1);
-            if (slotLinkFlags(slot->next) == 0) {
+            if (slotLinkFlags(slot->next) != 0) {
+                removeSlot(prevLink, slot, next);
+            } else {
                 prevLink = reinterpret_cast<hkUlong *>(&slot->next);
-                slot = next;
-                continue;
             }
         }
-        delete slot;
-        *prevLink = (*prevLink & 3) | reinterpret_cast<hkUlong>(next);
         slot = next;
     }
     slots = untagSlotLink(slots);
@@ -11872,16 +11899,16 @@ inline void hkSignal3<P0, P1, P2>::fire(P0 p0, P1 p1, P2 p2)
     slots = reinterpret_cast<void *>(reinterpret_cast<hkUlong>(slot) | 1);
     while (slot) {
         hkSlot *next = untagSlotLink(slot->next);
-        if (slotLinkFlags(slot->next) == 0) {
+        if (slotLinkFlags(slot->next) != 0) {
+            removeSlot(prevLink, slot, next);
+        } else {
             static_cast<hkSlot3<P0, P1, P2> *>(slot)->call(p0, p1, p2);
-            if (slotLinkFlags(slot->next) == 0) {
+            if (slotLinkFlags(slot->next) != 0) {
+                removeSlot(prevLink, slot, next);
+            } else {
                 prevLink = reinterpret_cast<hkUlong *>(&slot->next);
-                slot = next;
-                continue;
             }
         }
-        delete slot;
-        *prevLink = (*prevLink & 3) | reinterpret_cast<hkUlong>(next);
         slot = next;
     }
     slots = untagSlotLink(slots);
@@ -11896,16 +11923,16 @@ inline void hkSignal5<P0, P1, P2, P3, P4>::fire(P0 p0, P1 p1, P2 p2, P3 p3, P4 p
     slots = reinterpret_cast<void *>(reinterpret_cast<hkUlong>(slot) | 1);
     while (slot) {
         hkSlot *next = untagSlotLink(slot->next);
-        if (slotLinkFlags(slot->next) == 0) {
+        if (slotLinkFlags(slot->next) != 0) {
+            removeSlot(prevLink, slot, next);
+        } else {
             static_cast<hkSlot5<P0, P1, P2, P3, P4> *>(slot)->call(p0, p1, p2, p3, p4);
-            if (slotLinkFlags(slot->next) == 0) {
+            if (slotLinkFlags(slot->next) != 0) {
+                removeSlot(prevLink, slot, next);
+            } else {
                 prevLink = reinterpret_cast<hkUlong *>(&slot->next);
-                slot = next;
-                continue;
             }
         }
-        delete slot;
-        *prevLink = (*prevLink & 3) | reinterpret_cast<hkUlong>(next);
         slot = next;
     }
     slots = untagSlotLink(slots);
@@ -11938,6 +11965,21 @@ template <typename T, typename Id, int N, typename Ops> struct hkFreeListArray {
     T &operator[](Id id)
     {
         return elements[id.value];
+    }
+
+    /* The index of the next element in use behind one, -1 past the last (a
+     * compound's instances walked, 0x575a0 from -1 and 0x579b0). derived
+     * name. */
+    int getNextUsed(int index) const
+    {
+        while (++index < elements.getSize()) {
+            Id id;
+            id.value = index;
+            if (!Ops::isEmpty((*this)[id])) {
+                return index;
+            }
+        }
+        return -1;
     }
 
     /* The elements in use destroyed, the free ones left alone; the array
@@ -19606,6 +19648,21 @@ class hkOstream : public hkReferencedObject
     hkStreamWriter *writer; /* derived name */
 };
 
+/* A body as the physics' events name it (derived names): its byte at +0x7f
+ * and its id, two words on a 4-byte boundary (the events' sizes, 0x14 and
+ * 0x24, kept with a count behind them, 0x5a4c7 and 0x5a81c), the pair
+ * compared whole as one 64-bit word (0x5a410, 0x5a526). */
+struct hknpEventBody /* derived name */
+{
+    bool isSame(const hknpEventBody &other) const /* derived name */
+    {
+        return *reinterpret_cast<const u64 *>(this) == *reinterpret_cast<const u64 *>(&other);
+    }
+
+    u32 byte7f; /* derived name */
+    u32 bodyId; /* derived name */
+};
+
 /* A body's activation or deactivation event (derived name, after the text
  * its print writes, "BodyActivationEvent "): the body's id at +0xc and
  * whether it was activated at +0x10. The event dispatcher's print
@@ -19615,9 +19672,10 @@ struct hknpBodyActivationEvent /* derived name */
     /* The event written to a stream (0x155430). derived name. */
     void FUN_00155430(hknpWorld *world, hkOstream &stream) const;
 
-    u8 unknown0[0xc];
-    u32 bodyId;     /* derived name */
-    bool activated; /* derived name */
+    u8 unknown0[8];
+    hknpEventBody body; /* derived name */
+    bool activated;     /* derived name */
+    u8 unknown11[3];
 };
 
 /* A stream over a caller's buffer (derived name; vtable 0x168c3a0, no type
@@ -19761,18 +19819,21 @@ struct hknpBinaryBodyDebugEvent /* derived name */
 };
 
 /* A trigger's event (derived name, after the text its print writes,
- * "TriggerEvent bodyIds="): the two bodies' ids at +0xc and +0x14 and
- * whether the body left the trigger at +0x19. */
+ * "TriggerEvent bodyIds="): the two bodies at +8 and +0x10, whether the
+ * body left the trigger at +0x19 and two words the merged events are told
+ * apart by as well (0x5a423, 0x5a42c), the bodies' shape keys by their
+ * place in the manifold's status event. */
 struct hknpTriggerEvent /* derived name */
 {
     void FUN_00040b70(hknpWorld *world, hkOstream &out) const; /* derived name */
 
-    u8 unknown0[0xc];
-    u32 bodyIdA; /* derived name */
-    u8 unknown10[4];
-    u32 bodyIdB; /* derived name */
+    u8 unknown0[8];
+    hknpEventBody bodies[2]; /* derived name */
     u8 unknown18;
     bool exited; /* derived name */
+    u8 unknown1a[2];
+    u32 shapeKeyA; /* derived name */
+    u32 shapeKeyB; /* derived name */
 };
 
 struct hknpBodyBreachedExpandedAabbEvent /* derived name */

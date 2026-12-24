@@ -58,12 +58,32 @@ class Array01368c90 /* derived name */
     u32 allocator;        /* +0x10 */
 };
 
+/* derived names: a record of the filter FUN_0021e920 takes (0x133ad64). It has no destructor: an
+ * array of them ends without a walk (0x133b44a). Its members and its size are not traced */
+struct Record0021e920 { /* derived name */
+    u32 unknown0;
+};
+
 /* derived names: a cell of the grid below: the ids of what lies in it, an
  * array of 32-bit values (FUN_00220d00 reads the block at +0x0 and the
  * count at +0x8; the destructor gives the block back, FUN_0021f190) */
 struct Cell0021f190 /* derived name */
 {
-    Array05943280<u32> ids; /* +0x0 */
+    /* room for `size` ids at once, on the grid's heap (0x133b1d4 to 0x133b2a3) */
+    Cell0021f190(unsigned size, const Owner05943280 *heap) : ids(size, heap) {}
+
+    static void *operator new(size_t size)
+    {
+        return ::operator new(size);
+    }
+
+    /* from the grid's heap (0x133b1bb to 0x133b1d1) */
+    static void *operator new(size_t size, Owner05943280 *heap)
+    {
+        return heap->slot4(size, 32, 1);
+    }
+
+    Array01343a80<u32> ids; /* +0x0: with the lock at +0x14 (0x133b23a) */
 };
 
 /* derived names: the vector of a triangle: four floats, 16 bytes aligned,
@@ -237,7 +257,7 @@ class Object0021e350 /* derived name */
     /* the triangles of the bodies near the box; not written. Its three callers (0x20c907, 0x747d59,
      * 0x133ad9a) hand over the same six */
     void FUN_0021e920(const Array01343a80<Object01343880 *> *bodies, int mask,
-                      const Array01343a80<Record01368c90> *records, const Box013398d0 *box,
+                      const Array01343a80<Record0021e920> *records, const Box013398d0 *box,
                       const void *unknown); /* derived name */
 
     /* derived name: the grid emptied, then the results and their block (0x133a656 to 0x133a6eb) */
@@ -246,6 +266,11 @@ class Object0021e350 /* derived name */
         FUN_0021f190();
         results.clearOwned();
     }
+
+    /* derived name: the grid laid over a box in cells of 0.2, each result put in every cell its own box
+     * overlaps, a thousandth more on each side (0x133ada2 to 0x133b3ca). That it is a member is
+     * inferred */
+    void makeCells(const Box013398d0 &box);
 
     /* the first triangle on the way from one point to another; not written (0x133ca33, 0x133cb62) */
     void FUN_0021f8b0(Hit0021f8b0 *hit, const Float4A *from, const Float4A *to,
@@ -268,7 +293,7 @@ class Object0021e350 /* derived name */
     void FUN_0021f190();
 
   private:
-    void *heap0; /* +0x0: the cells' heap, when they come from one (tested only) */
+    Owner05943280 *heap0; /* +0x0: the cells' heap, when they come from one (0x133b1bb) */
     Array01343a80<Record00220c10> results; /* +0x8 (FUN_00220c10 on it, 0x21e445) */
     Cell0021f190 **cells;                  /* +0x20: size[0] * size[1] * size[2] of them */
     u8 unknown28[0x8];
@@ -277,6 +302,71 @@ class Object0021e350 /* derived name */
     u32 size[3];  /* +0x50: the cells along x, y and z */
     u8 unknown5c[0x4];
 };
+
+/* derived name: a block from a heap, or from the calling thread's for null; null for a size of 0,
+ * asked behind the heap (0x133ae5d to 0x133aee2) */
+static inline void *allocateOn(Owner05943280 *heap, unsigned size, unsigned alignment)
+{
+    if (heap)
+        return size ? heap->slot4(size, alignment, 1) : 0;
+    return allocateBlock(size, alignment);
+}
+
+/* the cell of a coordinate along one axis of `size` cells of 0.2, held to
+ * the grid (the index compared with the last before its sign): FUN_00220d00 and makeCells()
+ * (0x133b03d to 0x133b055) */
+static inline int cellOf(float coordinate, u32 size) /* derived name */
+{
+    const int index = int(coordinate * 5.0f);
+    const int last = int(size) - 1;
+    return index < 0 ? 0 : (index <= last ? index : last);
+}
+
+inline void Object0021e350::makeCells(const Box013398d0 &box)
+{
+    if (results.size() == 0)
+        return;
+    low = box.low;
+    high = box.high;
+    /* a vector's difference, then its product, then the three counts: the three loads stand together,
+     * then the three subtractions, the three products, the three conversions (0x133ade3 to 0x133ae35).
+     * cells of 0.2 */
+    const Float4A extent(high.x - low.x, high.y - low.y, high.z - low.z, 0.0f);
+    const Float4A along(extent.x * 5.0f, extent.y * 5.0f, extent.z * 5.0f, 0.0f);
+    size[0] = u32(along.x) + 1;
+    size[1] = u32(along.y) + 1;
+    size[2] = u32(along.z) + 1;
+    const unsigned bytes = size[0] * size[1] * size[2] * unsigned(sizeof(Cell0021f190 *));
+    cells = static_cast<Cell0021f190 **>(allocateOn(heap0, bytes, 32));
+    memset(cells, 0, sizeof(Cell0021f190 *) * size[0] * size[1] * size[2]);
+
+    /* read once, ahead of the walk (0x133af2b, 0x133af32) */
+    Owner05943280 *const heap = heap0;
+    Cell0021f190 **const table = cells;
+    for (u32 i = 0; i < results.size(); ++i) {
+        const Record00220c10 &record = results.at(i);
+        Box013398d0 bounds;
+        for (int k = 0; k < 3; ++k)
+            bounds.extend(record.corners[k].x, record.corners[k].y, record.corners[k].z);
+        const unsigned fromX = cellOf(bounds.low.x - 0.001f - low.x, size[0]);
+        const unsigned fromY = cellOf(bounds.low.y - 0.001f - low.y, size[1]);
+        const unsigned fromZ = cellOf(bounds.low.z - 0.001f - low.z, size[2]);
+        const unsigned toX = cellOf(bounds.high.x + 0.001f - low.x, size[0]);
+        const unsigned toY = cellOf(bounds.high.y + 0.001f - low.y, size[1]);
+        const unsigned toZ = cellOf(bounds.high.z + 0.001f - low.z, size[2]);
+        for (unsigned z = fromZ; z <= toZ; ++z) {
+            for (unsigned y = fromY; y <= toY; ++y) {
+                for (unsigned x = fromX; x <= toX; ++x) {
+                    Cell0021f190 *&cell = table[(size[1] * z + y) * size[0] + x];
+                    if (!cell)
+                        cell = heap ? new (heap) Cell0021f190(results.size(), heap)
+                                    : new Cell0021f190(results.size(), 0);
+                    cell->ids.pushOwned(i);
+                }
+            }
+        }
+    }
+}
 
 /* derived name: the ids of the cells a box overlaps (its corners measured
  * from the grid's origin, cells of 0.2), each id added once

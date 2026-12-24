@@ -443,6 +443,21 @@ template <class T> class Array05943280 /* derived name */
         }
     }
 
+    /* setSize() with the block reallocated through the owner its header
+     * names, as assignOwned() empties its array (0x133d01a to 0x133d111:
+     * the count cleared, the capacity compared and stored, the header's tag
+     * tested at 0x133d074 to 0x133d080, slot 5 or slot 4, then the count
+     * stored for a size that is not zero and the elements made) */
+    void setSizeOwned(unsigned size) /* derived name */
+    {
+        clearOwned(size);
+        if (size) {
+            count = size;
+            for (unsigned i = 0; i < count; ++i)
+                new (&data[i]) T;
+        }
+    }
+
     /* setSize() with the elements value-initialised: FUN_008d19c0 clears
      * all 0xa8 bytes of each of its 1,024 records (`call 0x1373a80`, the
      * count stored at 0x8d2148, five ymm and a qword of zeros at 0x8d2172),

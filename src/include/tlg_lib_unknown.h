@@ -943,16 +943,22 @@ struct hknpBinaryBodyEvent : public hkCommand /* derived name */
         unknown2 = 0;
         primaryType = 4;
         secondaryType = type;
-        byte7fA = bodyByte7fA;
-        bodyIdA = idA;
-        byte7fB = bodyByte7fB;
-        bodyIdB = idB;
+        bodies[0].byte7f = bodyByte7fA;
+        bodies[0].bodyId = idA;
+        bodies[1].byte7f = bodyByte7fB;
+        bodies[1].bodyId = idB;
     }
 
-    u32 byte7fA;
-    u32 bodyIdA;
-    u32 byte7fB;
-    u32 bodyIdB;
+    u8 unknown6[2];
+    hknpEventBody bodies[2]; /* derived name: the dispatcher takes each by its index (0x5a677) */
+};
+
+/* An event of one body (derived names; the types 10 to 18 to the event
+ * dispatcher, 0x5a82d). */
+struct hknpUnaryBodyEvent : public hkCommand /* derived name */
+{
+    u8 unknown6[2];
+    hknpEventBody body; /* derived name */
 };
 
 /* Posted by the trigger modifier's slot 10 (0x1623a0) with the contact's
@@ -2598,6 +2604,17 @@ void FUN_00178310(Object00178580 *self, const Vec4 &linearVelocity, const Vec4 &
 class RefArrays0005a230 : public hkReferencedObject /* derived name */
 {
   public:
+    /* What an event's slots get with it (0x5a535 to 0x5a555): the world, the
+     * dispatcher's three pointers and which of the event's bodies the signal
+     * is of (0x5a694). derived names. */
+    struct EventInput {
+        hknpWorld *world;
+        void *pointer18;
+        void *pointer20;
+        void *pointer28;
+        int bodyIndex;
+    };
+
     /* 0x6bc50: over the world (stored at +0x10), the arrays sized from it
      * (the world builds it at 0x49594 and, under the derived class, at
      * 0x5a349). */
@@ -2613,11 +2630,30 @@ class RefArrays0005a230 : public hkReferencedObject /* derived name */
     static void operator delete(void *object, unsigned long numBytes);
 
     /* A 16-byte entry (derived names): the next entry of its run, 0xffff
-     * at the end, and a signal at +8. */
+     * at the end, the type of event it is for, and a signal at +8 whose slots
+     * take the input and the event (0x5a5f5, 0x5a5f8). */
     struct Entry {
         u16 next;
-        Signal00093530 signal;
+        u16 eventType;
+        hkSignal2<const EventInput &, const hkCommand &> signal;
     };
+
+    /* The signals of a run that are for the event's type fired (three times
+     * in the dispatch: 0x5a565, 0x5a69b, 0x5a85a). derived name. */
+    inline void fireRun(u16 first, const EventInput &input, const hkCommand &event);
+
+    /* An event fired to the signals of one of its bodies, the body handed
+     * over by value (its two words read as one, 0x6b984 and 0x6baa5) and
+     * passed over beyond the bodies' runs (0x6b990, 0x6bab0). derived
+     * name. */
+    inline void fireBody(hknpEventBody body, int bodyIndex, EventInput &input,
+                         const hkCommand &event);
+
+    /* Slot 5 (0x6b820; its body in line in the derived class's, 0x5a535 to
+     * 0x5a979): an event handed to the signals of every body (the run of
+     * body 0), then to each of its own bodies', removals put off meanwhile
+     * and the runs put off given back. derived name. */
+    void FUN_0006b820(const hkCommand &event);
 
     /* A run of entries given back (0x6bd90; the dirty walks at 0x5a96b,
      * 0x5adbb and 0x5b1db): each entry's signal emptied, the run put at
@@ -2659,17 +2695,23 @@ class RefArrays0005a340 : public RefArrays0005a230 /* derived name */
     /* Out of line (0x5a0b0, slot 0; 0x5a150, slot 1). */
     virtual ~RefArrays0005a340();
 
-    /* The arrays' elements, not typed yet (derived names). */
-    struct Element28 {
-        u8 unknown0[0x28];
+    /* Slot 5 (0x5a3a0): a trigger's or an activation's event counted on
+     * the one kept for the same bodies, or kept; any other dispatched at
+     * once as the base does. derived name. */
+    void FUN_0005a3a0(const hkCommand &command);
+
+    /* An event kept until the merged ones are dispatched, with the times it
+     * was entered less those it was left (0x5a4c7, 0x5a81c). derived
+     * names. */
+    template <typename Event> struct MergedEvent {
+        MergedEvent(const Event &event_, int count_) : event(event_), count(count_) {}
+
+        Event event;
+        int count;
     };
 
-    struct Element18 {
-        u8 unknown0[0x18];
-    };
-
-    hkArray<Element28> unknown70; /* 0x28-byte elements */
-    hkArray<Element18> unknown80; /* 0x18-byte elements */
+    hkArray<MergedEvent<hknpTriggerEvent>> triggerEvents;           /* derived name */
+    hkArray<MergedEvent<hknpBodyActivationEvent>> activationEvents; /* derived name */
 };
 
 /* A reference-counted object of 0x58 bytes (vtable 0x168d5b0, D14: slots 5

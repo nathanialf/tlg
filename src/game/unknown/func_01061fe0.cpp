@@ -788,6 +788,22 @@ struct SideVectors010532f0 { /* derived name */
     int unknown20;     /* +0x20 */
 };
 
+/* derived names: a value for each of the two members and a word of zero behind them, which nothing
+ * here reads, as SideVectors010532f0 has: the two reaches (rsp+0x410, the word at 0x105564b) and the
+ * two pivot entries (rsp+0x520, the word at 0x1055666). The class is inferred from its stores: an
+ * array of three would clear eight bytes behind the two addresses, the base clears four */
+template <typename T> struct MemberPair010532f0 { /* derived name */
+
+    MemberPair010532f0(T first, T second) : last(0)
+    {
+        values[0] = first;
+        values[1] = second;
+    }
+
+    T values[2];
+    int last;
+};
+
 /* derived names: what one of the two members is placed with: the target's entry it
  * follows, the lists of FUN_010532f0, and the entry's frame (0x70 bytes, two at
  * rsp+0x430 and rsp+0x4a0: 0x10555b9 to 0x10556e9) */
@@ -1352,10 +1368,11 @@ void Object01052d30::FUN_010532f0(FadeState016c1040 *state)
         Object0021e350 query;
         query.FUN_0021e410(unknown410.get(), &records, 0);
         const Record00220c10 *last = query.found().end();
-        for (const Record00220c10 *found = query.found().begin(); found != last; ++found)
-            FUN_01063ac0(&triangles,
-                         Element01063ac0(found->corners[0], found->corners[1], found->corners[2],
-                                         found->plane, 0, found->unknown40, found->mark.index));
+        for (const Record00220c10 *found = query.found().begin(); found != last; ++found) {
+            const Element01063ac0 triangle(found->corners[0], found->corners[1], found->corners[2],
+                                           found->plane, 0, found->unknown40, found->mark.index);
+            FUN_01063ac0(&triangles, triangle);
+        }
     }
 
     /* a box about each triangle, a little larger than it */
@@ -1437,16 +1454,14 @@ void Object01052d30::FUN_010532f0(FadeState016c1040 *state)
     /* what each member is placed with, then each by its entry's frame */
     Reach010532f0 first(11, &boxes, &cuts, &triangles, members10[0].unknown80, &frames);
     Reach010532f0 second(20, &boxes, &cuts, &triangles, members10[1].unknown80, &frames);
-    Reach010532f0 *const reaches[2] = {&first, &second};
+    const MemberPair010532f0<Reach010532f0 *> reaches(&first, &second);
     /* the entries whose place in the members' own is their targets' pivot (0x105567b, 0x1058c12) */
-    int pivotEntries[2];
-    pivotEntries[0] = 15;
-    pivotEntries[1] = 24;
+    const MemberPair010532f0<int> pivotEntries(15, 24);
     const float share = 1.0f < period * 10.0f ? 1.0f : period * 10.0f;
     const float kept = 1.0f - share;
     const float follow = period * 0.6f; /* rsp+0xb0, made at 0x1055685 */
     for (int i = 0; i < 2; ++i) {
-        Reach010532f0 &reach = *reaches[i];
+        Reach010532f0 &reach = *reaches.values[i];
         Object013f7070 &member = members10[i]; /* its place made first, 0x1055d3c */
         const FadeTargetEntry013d2490 &entry = state->owner->target->entries[reach.entry];
         state->placeEntry(reach.entry);
@@ -1579,8 +1594,9 @@ void Object01052d30::FUN_010532f0(FadeState016c1040 *state)
             target->position = placed.unknown0;
             target->rotation = placed.unknown10.xyzw;
             target->enableLimit = pulls->enableLimit;
-            const FadeTargetEntry013d2490 &pivot = state->owner->target->entries[pivotEntries[i]];
-            state->placeEntry(pivotEntries[i]);
+            const FadeTargetEntry013d2490 &pivot =
+                state->owner->target->entries[pivotEntries.values[i]];
+            state->placeEntry(pivotEntries.values[i]);
             target->pivot = static_cast<const Float4Data &>(
                 pointInto(entry.unknown50, pivot.unknown50.unknown0));
             target->absoluteRatio = weight;
@@ -1707,29 +1723,31 @@ void Object01052d30::FUN_010532f0(FadeState016c1040 *state)
         member.unknown100.slots[1] = member.unknown100.slots[0];
     }
 
-    /* the pelvis, the root and the spine as the two members turned them */
-    state->turnEntry(27, frames.at(27).unknown10);
-    state->turnEntry(2, frames.at(2).unknown10);
-    state->turnEntry(3, frames.at(3).unknown10);
-    state->turnEntry(4, frames.at(4).unknown10);
-    state->turnEntry(5, frames.at(5).unknown10);
-    state->turnEntry(6, frames.at(6).unknown10);
+    /* the pelvis, the root and the spine as the two members turned them. One site over a list: the
+     * addresses of the product and of the copied turn are made once (0x105bb61, 0x105bb69) and handed
+     * over at each of the six (0x105bb79 to 0x105bd1b); that it is a loop is inferred from that. Both
+     * are values of this function's own statement: their slots, rsp+0x280 and rsp+0x290, hold nothing
+     * else in it */
+    static const int turnedParts[6] = {27, 2, 3, 4, 5, 6};
+    for (int i = 0; i < 6; ++i)
+        state->setTurn(turnedParts[i], product(frames.at(turnedParts[i]).unknown10,
+                                               state->targetRotation(turnedParts[i])));
     /* the root moved by both slides (0x105bd98 to 0x105be11): its place is copied, w with it
      * (0x105bda8, ahead of the sums), and the entry it goes to is read behind the first of them
      * (0x105bdd5) */
     Float4A rootPlace = rootEntry.unknown50.unknown0;
-    rootPlace += reaches[0]->slide;
-    rootPlace += reaches[1]->slide;
+    rootPlace += reaches.values[0]->slide;
+    rootPlace += reaches.values[1]->slide;
     state->entries.at(2).unknown0.unknown0 = rootPlace;
     state->entries.at(2).unknown40 |= 2;
     state->unknown6c = 1;
 
     /* where the members have their places (0x105be18 to 0x105be75) */
-    model->owned->firstPlaced = reaches[0]->unknown60;
-    model->owned->secondPlaced = reaches[1]->unknown60;
-    if (reaches[0]->unknown60)
+    model->owned->firstPlaced = reaches.values[0]->unknown60;
+    model->owned->secondPlaced = reaches.values[1]->unknown60;
+    if (reaches.values[0]->unknown60)
         model->owned->firstPlace = members10[0].unknown20.unknown0;
-    if (reaches[1]->unknown60)
+    if (reaches.values[1]->unknown60)
         model->owned->secondPlace = members10[1].unknown20.unknown0;
 
     state->owner->slot1(state);

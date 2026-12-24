@@ -42,6 +42,9 @@ class Object016ab5d0 : public PaVariableExt /* derived name */
     Object016ab5d0(const Name &name); /* FUN_00547030 */
     virtual ~Object016ab5d0();
 
+    /* derived name: the neck support held at +0x4d8, null when there is none (object016ab5d0_necksupport.cpp) */
+    Grid0097bb30 *neckSupport() const;
+
   private:
     Holder016ab5d0_188 *holder188; /* +0x188: deleted by the destructor */
     Array05943280<u32> values190;  /* +0x190: elements not traced */

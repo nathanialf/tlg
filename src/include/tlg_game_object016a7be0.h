@@ -145,7 +145,8 @@ class Object016a7be0 : public Object01343880 /* derived name */
 
     /* the distance along the second track from `from` up to the first step
      * inside [from, to] whose limit is below `level`, or `to - from` when
-     * there is none ("Ai2CheckPathWidths"): the three are arguments by value,
+     * there is none ("Ai2CheckPathGearLimit", the string registered with
+     * FUN_002a1b60 at 0x22278e): the three are arguments by value,
      * read in their order before the walk (0x2a1d05, 0x2a1d0d, 0x2a1d23), the
      * level already a whole number (rounded down ahead of the interval's
      * read, 0x2a1d2f) */

@@ -44,6 +44,9 @@ inline Object016cdd18::Param::Param()
 class Object016cde08 : public Object016b9108 /* derived name */
 {
   public:
+    /* derived name: the pivot set a name names, empty when there is none of this type (object016cde08_find.cpp) */
+    static AtomicRef0045c470<Object016cde08> find(const Name &name);
+
     Object016cde08(const Name &name)
         : Object016b9108(name), limitRange(0.0f, 0.0f), limitRatio(1.0f),
           ofsPos(Float4Data(VECTOR_W.data())), ofsRot(Float4Data(VECTOR_W.data())),

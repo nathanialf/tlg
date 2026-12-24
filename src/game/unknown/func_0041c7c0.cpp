@@ -310,8 +310,8 @@ static inline float distanceToLine(const Float4A &line, Float4A start, const Flo
 /* derived names: FUN_0041c7c0 works on the state at +0x638: 0, 1 and 9 list
  * the areas of a name the point can use, nearest state first, then go to 2 */
 // NONMATCHING: the whole text is written. Off: the end of the search object behind the second search
-// (0x41d17f to 0x41d2ef), the address of an area kept in a register (0x41dd5e), the place of the
-// weight at +0x718 (0x41e12d, 0x41e16b); then registers and spills.
+// (0x41d17f to 0x41d2ef), the address of an area kept in a register (0x41dd5e), the test of the
+// record's name behind its stores (0x41e343); then registers and spills.
 void Object016a9838::FUN_0041c7c0(const Float4A &point)
 {
     switch (unknown638) {
@@ -551,22 +551,26 @@ void Object016a9838::FUN_0041c7c0(const Float4A &point)
                         const float slope =
                             (squared - 1e-5f * 1e-5f > 0.0f ? 1.0f / sqrtf(squared) : 0.0f) * rise;
                         const float sum = facing + nearness; /* ahead of the weight, 0x41e10b */
+                        /* taken once for the three pairs of weights: each of the three branches keeps
+                         * the arm of +0x714 or +0x70c first (0x41e12d, 0x41e15e, 0x41e17e); that the
+                         * one value stood in a local is INFERRED from the first of them */
+                        const bool rising = slope >= 0.0f; /* derived name */
                         float weight = 0.5f;
                         /* the arm of 3 and 6 is the first: it follows the compares
                          * (0x41e125), that of 2 stands behind it (0x41e13a) */
                         if (unknown734 == 6 || unknown734 == 3) {
-                            if (slope >= 0.0f)
+                            if (rising)
                                 weight = unknown714;
                             else
                                 weight = unknown718;
                         } else if (unknown734 == 2) {
                             if (-unknown71c > unknown6e8) {
-                                if (slope >= 0.0f)
+                                if (rising)
                                     weight = unknown714;
                                 else
                                     weight = unknown718;
                             } else {
-                                if (slope >= 0.0f)
+                                if (rising)
                                     weight = unknown70c;
                                 else
                                     weight = unknown710;

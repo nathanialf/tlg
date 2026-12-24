@@ -15,6 +15,11 @@ struct Box013398d0 { /* derived name */
 
     Box013398d0(const Float4A &low_, const Float4A &high_) : low(low_), high(high_) {}
 
+    /* derived name: made to hold a point (0x133afa6 to 0x133b026: each compare has the box's side
+     * first). Defined in the grid's file (leaf_0021e350.cpp); that it is no inline function is
+     * inferred, from the order of three additions its caller makes behind it (0x133b08d) */
+    void extend(float x, float y, float z);
+
     Float4A low;  /* +0x0 */
     Float4A high; /* +0x10 */
 };

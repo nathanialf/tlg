@@ -587,7 +587,15 @@ def header_static_names(ver: str, obj: Path | None = None) -> set[str]:
         import game_module as gm
         _by_tu, renamed = gm.load_symbols(ver)
         objs = {HEADER_STATIC_SUFFIX.sub("", c) for c in local_objects(obj)}
-        names |= {n for n in renamed if n in objs and not gm.compiler_local(n)
+        # a constant is no unit's copy: an object whose every spelling lies in
+        # a section the program cannot write (a function-local `static const`
+        # of an inline function two units keep: the link renames all but one
+        # and the base holds the one constant) has no initializer to prove a
+        # copy by and needs none: a reference to it is placed by its bytes at
+        # the base's field like any local constant (layout_link
+        # resolve_symbol_address), so it is left out here
+        const = read_only_objects(obj)
+        names |= {n for n in renamed if n in objs and n not in const and not gm.compiler_local(n)
                   and not BaseElf.base_identifier(n).startswith(("D_", "FUN_"))}
     _HEADER_NAMES[key] = names
     return names
@@ -612,6 +620,30 @@ def local_objects(obj: Path) -> set[str]:
 
 
 _LOCAL_OBJECTS: dict[tuple, set[str]] = {}
+
+
+def read_only_objects(obj: Path) -> set[str]:
+    """The names, less any link suffix `.N`, of the local data objects every
+    spelling of which lies in an allocated section that is not writable."""
+    st = obj.stat()
+    key = (str(obj), st.st_mtime_ns, st.st_size)
+    if key not in _READ_ONLY_OBJECTS:
+        from elftools.elf.elffile import ELFFile
+        ro: dict[str, bool] = {}
+        with obj.open("rb") as f:
+            elf = ELFFile(f)
+            for s in elf.get_section_by_name(".symtab").iter_symbols():
+                if s["st_info"]["bind"] != "STB_LOCAL" or s["st_info"]["type"] != "STT_OBJECT" or not s.name:
+                    continue
+                i = s["st_shndx"]
+                flags = elf.get_section(i)["sh_flags"] if isinstance(i, int) else 0
+                k = HEADER_STATIC_SUFFIX.sub("", s.name)
+                ro[k] = ro.get(k, True) and flags & 0x3 == 0x2   # SHF_ALLOC, not SHF_WRITE
+        _READ_ONLY_OBJECTS[key] = {k for k, v in ro.items() if v}
+    return _READ_ONLY_OBJECTS[key]
+
+
+_READ_ONLY_OBJECTS: dict[tuple, set[str]] = {}
 
 
 def _local_objects_by_name(obj: Path) -> dict[str, frozenset[str]]:

@@ -2,10 +2,9 @@
 #include "tlg_hk_thread.h"
 #include "tlg_lib_unknown.h"
 
-// NONMATCHING: 182 of 229 (962 bytes against 961), every instruction and block the base's but
-// greedy's assignment in two places: the signal walk's link and next (r13 and r14 in the base, as
-// 0x505f0's walk has them; swapped here) and the command ranges' loop (the pool, the context's
-// offset and the list's offset in rbx, r13 and r15 in the base; r15, rbx and r13 here).
+// NONMATCHING: 962 bytes against 961: the signal's walk is the base's; what is left starts at
+// 0x50b4c, the command ranges' loop: the pool, the context's offset and the list's offset in rbx,
+// r13 and r15 in the base; r15, rbx and r13 here.
 void hknpWorld::FUN_000509f0()
 {
     ThreadBuffer &stream = *D_16dc078;

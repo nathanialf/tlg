@@ -60,16 +60,21 @@ struct FadeState016c1040 { /* derived name */
         }
     }
 
-    /* derived name: an entry's rotation: another followed by the target's own (FUN_010532f0,
-     * six sites with one pair of slots, rsp+0x290 and rsp+0x280: 0x105bb58 to 0x105bd91; that
-     * they are one function's is inferred from the slots); the target's rotation is assigned
-     * whole, one 16-byte move (0x105bb86, 0x105bb8e) */
-    void turnEntry(int i, const Quaternion &by)
+    /* derived name: the target's own rotation of an entry, handed back by value: copied whole, one
+     * 16-byte move, ahead of each product (0x105bb86 and 0x105bb8e to 0x105bd4b and 0x105bd53) */
+    Quaternion targetRotation(int i) const
     {
         Quaternion own;
         own = owner->target->entries[i].unknown70.unknown10;
-        const Quaternion turned = product(by, own);
-        entries.at(i).unknown20.unknown10 = turned;
+        return own;
+    }
+
+    /* derived name: an entry's rotation, the entry's flag 4 and the state's word after it
+     * (FUN_010532f0, one site in a loop over six parts: 0x105bbaf to 0x105bbc2 and five more, the
+     * last 0x105bd7e to 0x105bd91), as setRotation() below; that it is a function is inferred */
+    void setTurn(int i, const Quaternion &rotation)
+    {
+        entries.at(i).unknown20.unknown10 = rotation;
         entries.at(i).unknown40 |= 4;
         unknown6c = 1;
     }

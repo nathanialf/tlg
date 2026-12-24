@@ -115,6 +115,10 @@ class Grid0097bb30 : public Object016b9108 /* derived name */
         return index % width;
     }
 
+    /* derived name: the ratios of the bird's neck and head held up by the two blend rates while it escapes; whether they
+     * were (grid0097bb30_escape.cpp) */
+    int holdEscapeRatios(float &neck, float &head) const;
+
     /* derived name: +0x910 is clear, or was ahead of its last change: an int, 1 kept for the first and `sete; movzx` for
      * the second, then tested (0x112d9e2 to 0x112d9fd); the same two tests at 0x984f6a, 0x98537d, 0x97da58, 0x9800f3 and
      * 0x980552 */

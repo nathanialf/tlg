@@ -79,10 +79,11 @@ void FUN_00058d00(hknpCollisionQueryContext *context, const hknpClosestPointsQue
     hknpShapeQueryInfo targetInfo(targetShapeInfo, HK_NULL);
     const hknpScaledConvexShapeBase *scaledShape =
         static_cast<const hknpScaledConvexShapeBase *>(coreQuery.shape);
-    const __m128 xyz = _mm_blend_ps(_mm_setzero_ps(), _mm_castsi128_ps(_mm_set1_epi32(-1)), 7);
-    const Vec4 difference = hkMath::quadFabs(_mm_sub_ps(scaledShape->scale, D_14b2060[3]));
-    if (!_mm_testc_si128(_mm_castps_si128(_mm_and_ps(_mm_cmple_ps(difference, D_14b2060[35]), xyz)),
-                         _mm_castps_si128(xyz))) {
+    const __m128i close = _mm_castps_si128(_mm_cmple_ps(
+        hkMath::quadFabs(_mm_sub_ps(scaledShape->scale, D_14b2060[3])), D_14b2060[35]));
+    const __m128i xyz =
+        _mm_castps_si128(_mm_blend_ps(_mm_setzero_ps(), _mm_castsi128_ps(_mm_set1_epi32(-1)), 7));
+    if (!_mm_testc_si128(_mm_and_si128(close, xyz), xyz)) {
         queryInfo.flag30 = true;
         queryInfo.shapeScale = scaledShape->scale;
         queryInfo.shapeScaleOffset = scaledShape->translation;
@@ -109,10 +110,11 @@ void FUN_000590e0(hknpCollisionQueryContext *context, const hknpClosestPointsQue
     hknpClosestPointsQuery coreQuery = query;
     hknpShapeQueryInfo queryInfo(queryShapeInfo, HK_NULL);
     hknpShapeQueryInfo targetInfo(targetShapeInfo, HK_NULL);
-    const __m128 xyz = _mm_blend_ps(_mm_setzero_ps(), _mm_castsi128_ps(_mm_set1_epi32(-1)), 7);
-    const Vec4 difference = hkMath::quadFabs(_mm_sub_ps(scaledShape.scale, D_14b2060[3]));
-    if (!_mm_testc_si128(_mm_castps_si128(_mm_and_ps(_mm_cmple_ps(difference, D_14b2060[35]), xyz)),
-                         _mm_castps_si128(xyz))) {
+    const __m128i close = _mm_castps_si128(
+        _mm_cmple_ps(hkMath::quadFabs(_mm_sub_ps(scaledShape.scale, D_14b2060[3])), D_14b2060[35]));
+    const __m128i xyz =
+        _mm_castps_si128(_mm_blend_ps(_mm_setzero_ps(), _mm_castsi128_ps(_mm_set1_epi32(-1)), 7));
+    if (!_mm_testc_si128(_mm_and_si128(close, xyz), xyz)) {
         targetInfo.flag30 = true;
         targetInfo.shapeScale = scaledShape.scale;
         targetInfo.shapeScaleOffset = scaledShape.translation;
