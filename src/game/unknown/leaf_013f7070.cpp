@@ -3,8 +3,8 @@
 
 Object013f7070::~Object013f7070()
 {
-    if (Linked013f7070 *object = linked.get()) {
-        object->holder = 0;
-        linked.clear();
+    if (Object016cd3f8 *object = target.get()) {
+        object->unknowna0 = 0;
+        target.clear();
     }
 }

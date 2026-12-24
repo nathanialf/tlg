@@ -3,15 +3,16 @@
 
 // NONMATCHING: 100 of 104, 560 bytes for 558: the volume test's result is `sete al; movzx r15d, al`
 // where the base has `je` (0x16875c) over `xor r15d, r15d` (0x16875e) into the elements'
-// destructor. Traced: the test's two results meet in a block that holds the lifetime end of
-// massProperties, so SimplifyCFG folds their phi [1, 0] into a select (SimplifyCFG.cpp:1727) and
-// InstCombine makes it a zext. The base's branch reads as each result entering the destructor's
-// block on its own edge, as the two failures above do (inferred). The compare's form does not do
-// that (the fold takes any condition) and r15d is only the value returned. A scope of
-// massProperties that ends ahead of the success return might (not compiled): the bytes do not
-// show which construct would close it, and there is no second site for a helper with this tail
-// (the combining and packing calls stand together at 0x4222d, 0x4c00d and 0x4f6d1, without the
-// test).
+// destructor. Traced (round 2184X, the passes printed, an inline form of the same tail): the
+// first SimplifyCFG after the variables are promoted finds the test with two empty arms that end
+// in the same branch; HoistThenElseCodeToIf (LLVM 3.3 SimplifyCFG.cpp:1060) takes the branch up
+// and joins 1 and 0 by a select, which InstCombine makes a zext. A branch on a floating compare
+// with one arm left is kept by SpeculativelyExecuteBB (:1439), so the base's success arm still
+// held something when the failure's arm was folded away (inferred); between 0x16875c and
+// 0x168761 the bytes show the xor alone. Measured with the same `sete`: the test turned round, one
+// result variable, an else arm, a chain of arms, the tail in an inline function that gives the
+// result or the volume, the properties bound to a returned temporary. With the branch but
+// another layout: one joined condition, two nested ones, either failure returned at once.
 hkResult FUN_00168590(const MassConfig00168340 &config, const Vec4 *vertices, float radius,
                       hkDiagonalizedMassProperties &propertiesOut)
 {

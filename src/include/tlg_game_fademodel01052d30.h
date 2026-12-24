@@ -13,12 +13,19 @@
 /* derived names: the object at +0x248 of the model (0x104d0e6: the pointer
  * its +0x1b8 holds); the rest is not traced */
 struct FadeOwned01052d30 { /* derived name */
-    u8 unknown0[0xee0];
+    u8 unknown0[0x910];
+    /* +0x910, +0x948, +0x1604: the names are the variable table's (func_005b2010.cpp:
+     * "common.homingHand.influenceRt", "common.homingHand.influenceLf",
+     * "common.homingHandSubRatio") */
+    float influenceRt;
+    u8 unknown914[0x34];
+    float influenceLf; /* +0x948 */
+    u8 unknown94c[0x594];
     float unknownee0; /* +0xee0: handed to the first of Object01052d30's members (0x1055307) */
     u8 unknownee4[0x34];
     float unknownf18; /* +0xf18: handed to the second (0x105530d) */
     u8 unknownf1c[0x6e8];
-    float unknown1604; /* +0x1604: a weight (stored as a float at 0x1058dbd) */
+    float homingHandSubRatio; /* +0x1604: what the two influences leave (0x1058dbd) */
     u8 unknown1608[0x698];
     Float4 unknown1ca0; /* +0x1ca0: summed with the next and taken off the frame (0x10544db) */
     Float4 unknown1cb0; /* +0x1cb0 */
@@ -27,7 +34,9 @@ struct FadeOwned01052d30 { /* derived name */
 /* derived names: what the object below holds at +0x28: how hard a member is
  * pulled to its place, its position and its rotation (0x105828c, 0x1058298) */
 struct FadePull01052d30 { /* derived name */
-    u8 unknown0[0xa8];
+    u8 unknown0[0x9c];
+    int enableLimit; /* +0x9c: handed to a hand's target (0x1058c04) */
+    u8 unknowna0[0x8];
     float position;     /* +0xa8 */
     float heldPosition; /* +0xac: the same two while the member holds (0x1056b26, 0x1056b2c) */
     float rotation;     /* +0xb0 */
@@ -54,6 +63,8 @@ struct FadeModel01052d30 : FadeModelBase013d4610 { /* derived name */
     FadeOwned01052d30 *owned; /* +0x248 */
     u8 unknown250[0x28];
     const int *bones; /* +0x278: the skeleton's index of each bone by its part (0x1052b3f) */
+    u8 unknown280[0x28];
+    int targetsPlaced[2]; /* +0x2a8: set when the member's hand has its target (0x1058d93) */
 };
 
 #endif

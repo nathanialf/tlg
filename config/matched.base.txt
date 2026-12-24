@@ -2154,7 +2154,7 @@ FUN_000071a0 src/libs/unknown/func_000071a0.cpp
 FUN_00025590 src/libs/unknown/func_00025590.cpp
 FUN_000ea610 src/libs/unknown/func_000ea540.cpp _Z12FUN_000ea610PKN19hknpExternMeshShape8GeometryEbfP7hkArrayIi24hkContainerHeapAllocatorE
 FUN_00196570 src/libs/unknown/func_00195ee0.cpp _ZN19ElementPool00198a2012FUN_00196570Ej
-FUN_000a6d60 src/libs/unknown/func_000a6d60.cpp _Z12FUN_000a6d60PKDv4_fiPKvP14RayHit000a6d60
+FUN_000a6d60 src/libs/unknown/func_000a6d60.cpp _Z12FUN_000a6d60PK14Vertex000a6d60iPKvP14RayHit000a6d60
 FUN_0008a9d0 src/libs/unknown/func_0008a9b0.cpp _GLOBAL__I_a
 FUN_0008b3b0 src/libs/unknown/func_0008b390.cpp _GLOBAL__I_a
 FUN_0008bcf0 src/libs/unknown/func_0008bcd0.cpp _GLOBAL__I_a
@@ -4063,10 +4063,10 @@ FUN_01485050 src/game/unknown/leaf_01485050.cpp _Z12FUN_01485050P14Object0127577
 FUN_013cbfb0 src/game/unknown/leaf_013cbfb0.cpp _ZN11Pool16d3380D1Ev
 FUN_0139ef00 src/game/unknown/leaf_0139ef00.cpp _Z12FUN_0139ef00P14Object0139ef00
 FUN_001a7020 src/sce/unknown/leaf_001a7020.cpp _Z12FUN_001a7020j
-FUN_0020d8b0 src/game/unknown/leaf_0020d8b0.cpp _Z12FUN_0020d8b0PvS_P14Record0020d8b0
-FUN_0021c640 src/game/unknown/leaf_0021c640.cpp _Z12FUN_0021c640PvS_P14Record0021c640
-FUN_0021c650 src/game/unknown/leaf_0021c650.cpp _Z12FUN_0021c650PvS_P14Record0021c650
-FUN_0021c660 src/game/unknown/leaf_0021c660.cpp _Z12FUN_0021c660PvS_P14Record0021c660
+FUN_0020d8b0 src/game/unknown/leaf_0020d8b0.cpp _Z12FUN_0020d8b0PvS_S_
+FUN_0021c640 src/game/unknown/leaf_0021c640.cpp _Z12FUN_0021c640PvS_S_
+FUN_0021c650 src/game/unknown/leaf_0021c650.cpp _Z12FUN_0021c650PvS_S_
+FUN_0021c660 src/game/unknown/leaf_0021c660.cpp _Z12FUN_0021c660PvS_S_
 FUN_004ad5f0 src/game/unknown/leaf_004ad5f0.cpp _Z12FUN_004ad5f0PvP14Object004ad5f0
 FUN_007a0830 src/game/unknown/leaf_007a0830.cpp _Z12FUN_007a0830P14Object007a0830
 FUN_0080b3c0 src/game/unknown/leaf_0080b3c0.cpp _Z12FUN_0080b3c0P14Object0080b3c0Pv
@@ -6237,7 +6237,7 @@ FUN_009f8890 src/game/unknown/leaf_009f8890.cpp _Z12FUN_009f8890P14Object009f889
 FUN_00818cf0 src/game/unknown/leaf_00818cf0.cpp _Z12FUN_00818cf0P14Object00818cf0P16Argument00818cf0
 FUN_0134d6e0 src/game/unknown/leaf_0134d6e0.cpp _Z12FUN_0134d6e0PK14Object0134d6e0
 FUN_013c9e00 src/game/unknown/leaf_013c9e00.cpp _Z12FUN_013c9e00P14Object013c9e00RK14Handle013c9e00
-FUN_0021c620 src/game/unknown/leaf_0021c620.cpp _Z12FUN_0021c620PvS_PK12Pair0021c620
+FUN_0021c620 src/game/unknown/leaf_0021c620.cpp _Z12FUN_0021c620PvS_S_
 FUN_00c9cf90 src/game/unknown/leaf_00c9cf90.cpp _ZN14Object00c9cf90D1Ev
 FUN_00ca24c0 src/game/unknown/leaf_00ca24c0.cpp _ZN14Object016b8c00D1Ev
 FUN_00d1da30 src/game/unknown/leaf_00d1da30.cpp _ZN14Object00d1da30D1Ev
@@ -12339,7 +12339,7 @@ FUN_0141ee00 src/game/unknown/leaf_0141ee00.cpp _Z12FUN_0141ee00P14Object0141ee0
 FUN_0143af10 src/game/unknown/leaf_0143af10.cpp _Z12FUN_0143af10P14Object0143af10
 FUN_0143f5b0 src/game/unknown/leaf_0143f5b0.cpp _Z12FUN_0143f5b0P14Object0143f5b0
 FUN_0143f720 src/game/unknown/leaf_0143f720.cpp _Z12FUN_0143f720P14Object0143f720
-FUN_0021c600 src/game/unknown/leaf_0021c600.cpp _Z12FUN_0021c600PvS_PKc
+FUN_0021c600 src/game/unknown/leaf_0021c600.cpp _Z12FUN_0021c600PvS_S_
 FUN_00aa9e70 src/game/unknown/leaf_00aa9e70.cpp
 FUN_00bd2ce0 src/game/unknown/leaf_00bd2ce0.cpp
 FUN_00bd31e0 src/game/unknown/leaf_00bd31e0.cpp
@@ -16064,3 +16064,6 @@ FUN_0013db00 src/libs/unknown/func_0013cf50.cpp _ZN22BroadPhaseTree00142a4012FUN
 FUN_0019da90 src/libs/unknown/func_0019da90.cpp _ZN11hkXmlParser12FUN_0019da90EPPNS_4NodeEP12StreamReader
 FUN_000273c0 src/libs/unknown/func_000273c0.cpp _ZN24hkMemoryMeshVertexBuffer12FUN_000273c0ERK14hkVertexFormat
 FUN_00606f00 src/game/unknown/leaf_00606f00.cpp _Z12FUN_00606f00PiS_PK6Float4i
+FUN_0016fcb0 src/libs/unknown/func_0016fcb0.cpp _ZN20hknpWorldContextPool12FUN_0016fcb0EP9hknpWorldRKNS_6CountsEP20BlockStreamAllocator
+FUN_00073950 src/libs/unknown/func_00072e50.cpp _ZNK16hknpCapsuleShape16unknownVirtual18ERK19SignedDistanceQueryP21SignedDistanceContact
+FUN_000a1960 src/libs/unknown/func_000a1960.cpp _ZNK17Collector000a6d6012FUN_000a1960EPK18VertexView000a6d60RKDv4_fPKvS7_PS3_S8_S8_

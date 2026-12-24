@@ -13,8 +13,8 @@
 extern int D_57ca6b8;
 static const char *D_57ca6b0;
 
-void FUN_0021c600(void *, void *, const char *prefix) /* derived name */
+void FUN_0021c600(void *, void *, void *value) /* derived name */
 {
-    D_57ca6b0 = prefix;
+    D_57ca6b0 = static_cast<const char *>(value);
     D_57ca6b8 = 1;
 }

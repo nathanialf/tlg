@@ -38,6 +38,12 @@ static_assert(sizeof(AnimationExt) == 0x3aa0 && __builtin_offsetof(AnimationExt,
                   __builtin_offsetof(AnimationExt, records) == 0x2a08,
               "AnimationExt's registered size");
 
+/* derived name: what CharacterAnimationExt holds at +0x4a28, its class not traced */
+struct Object011309eb {
+    u8 unknown0[0x4];
+    float unknown4; /* +0x4 (0x11309fb) */
+};
+
 struct CharacterAnimationExt : AnimationExt {
     u8 unknown3aa0[0xd38]; /* not traced */
     /* +0x47d8: the named parts (animation states) played, the last the
@@ -49,7 +55,8 @@ struct CharacterAnimationExt : AnimationExt {
     Array05943280<Object016b9108 *> baseParts; /* derived name */
     u8 unknown4850[0x1d0];
     Ref00503fb0<CustomAnimationClip> customAnimationClip; /* +0x4a20: "CustomAnimationClip" */
-    u8 unknown4a28[0x3d8];
+    Object011309eb *unknown4a28;                          /* +0x4a28 (0x11309eb) */
+    u8 unknown4a30[0x3d0];
     int isSoundMarkerOff; /* +0x4e00: set while the focus is over 30 away (FUN_00502410) */
     u8 unknown4e04[0x3c]; /* from +0x4e0c the registered scalars, not traced */
 };

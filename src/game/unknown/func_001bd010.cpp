@@ -8,6 +8,7 @@
 #include "tlg_game_heaps057c9f40.h"
 #include "tlg_game_links00c63970.h"
 #include "tlg_game_name.h"
+#include "tlg_game_names05826710.h"
 #include "tlg_game_names05949950.h"
 #include "tlg_game_object01388080.h"
 #include "tlg_game_object05945a38.h"
@@ -89,6 +90,8 @@ Object016b9108 *FUN_0082aa80(void *, const Name &name);
 void FUN_0082abd0(Object00cb65f0 *object);
 Object016b9108 *FUN_00810b60(void *, const Name &name);
 void FUN_00810cd0(Object00cb65f0 *object);
+Object016b9108 *FUN_00a04b00(void *, const Name &name);
+void FUN_00a04d20(Object00cb65f0 *object);
 
 Type00503fb0 *FUN_00cbb0e0(Object05945a38 *registry, const Name &name, unsigned parent,
                            unsigned size, Array05943280<Record002033c0> *fields, int flags,
@@ -111,6 +114,8 @@ void FUN_008c25c0(); /* leaf_008c25c0.cpp: types registered */
 void FUN_0052e170(); /* leaf_0052e170.cpp */
 void FUN_0087afb0(); /* leaf_0087afb0.cpp: types registered */
 void FUN_00830fb0(); /* leaf_00830fb0.cpp: types registered */
+void FUN_005fb1d0(); /* leaf_005fb1d0.cpp: types registered */
+void FUN_007dfc40(); /* leaf_007dfc40.cpp: types registered */
 void FUN_00b790b0(); /* leaf_00b790b0.cpp: types registered */
 
 /* derived names: the registrations of AttachBodyExt, AttachingProjectileExt
@@ -157,13 +162,25 @@ void FUN_00b87f10(Object016b9108 *(*create)(void *, const Name &),
 void FUN_00a06650(Object016b9108 *(*create)(void *, const Name &),
                   void (*destroy)(Object00cb65f0 *), int flags);
 
-/* derived names: the callbacks the start hands the resource manager's source
- * (leaf_0020d8b0.cpp; 0x20d8c0 is not written) */
-void FUN_0020d8b0(void *, void *, Record0020d8b0 *record);
-void FUN_0020d8c0(void *, void *, Record0020d8b0 *record);
+/* derived name: one more of them, called at 0x1cfdfd (leaf_005a7130.cpp) */
+void FUN_005a7130(Object016b9108 *(*create)(void *, const Name &),
+                  void (*destroy)(Object00cb65f0 *), int flags);
 
-/* derived names: the script's functions of the materials, of the animation
- * and of the characters, handed to the list of them by name below */
+/* derived names: the callbacks the start hands the resource manager's source
+ * (leaf_0020d8b0.cpp, leaf_0021c600.cpp to leaf_0021c660.cpp). 0x20d8c0 and
+ * 0x21c670 are not written: their parameters are inferred from the others' */
+void FUN_0020d8b0(void *, void *, void *value);
+void FUN_0020d8c0(void *, void *, void *value);
+void FUN_0021c600(void *, void *, void *value);
+void FUN_0021c620(void *, void *, void *value);
+void FUN_0021c640(void *, void *, void *value);
+void FUN_0021c650(void *, void *, void *value);
+void FUN_0021c660(void *, void *, void *value);
+void FUN_0021c670(void *, void *, void *value);
+
+/* derived names: the script's functions of the materials, of the animation,
+ * of the characters and of the physics (0xa13f30, 0xa150a0 and 0xa156b0 are not
+ * written: their parameter is inferred from the others'), handed to the list of them by name below */
 int FUN_005f1b70(lua_State *state);
 int FUN_005f2150(lua_State *state);
 int FUN_005f2470(lua_State *state);
@@ -196,6 +213,26 @@ int FUN_007d8880(lua_State *state);
 int FUN_007d8be0(lua_State *state);
 int FUN_007d8ca0(lua_State *state);
 int FUN_007d8e60(lua_State *state);
+int FUN_00a13d70(lua_State *state);
+int FUN_00a13f30(lua_State *state);
+int FUN_00a144c0(lua_State *state);
+int FUN_00a14650(lua_State *state);
+int FUN_00a14710(lua_State *state);
+int FUN_00a14760(lua_State *state);
+int FUN_00a148f0(lua_State *state);
+int FUN_00a14a50(lua_State *state);
+int FUN_00a14a60(lua_State *state);
+int FUN_00a14bf0(lua_State *state);
+int FUN_00a14d80(lua_State *state);
+int FUN_00a14f10(lua_State *state);
+int FUN_00a150a0(lua_State *state);
+int FUN_00a156b0(lua_State *state);
+int FUN_00a15a10(lua_State *state);
+int FUN_00a12990(lua_State *state);
+int FUN_00a15b00(lua_State *state);
+int FUN_00a12870(lua_State *state);
+int FUN_00a15c40(lua_State *state);
+int FUN_00a15c80(lua_State *state);
 int FUN_00c248e0(lua_State *state);
 int FUN_00c24ac0(lua_State *state);
 
@@ -260,6 +297,7 @@ extern Type00503fb0 *D_581ce88; /* derived name */
 extern Type00503fb0 *D_5833970; /* derived name */
 extern Type00503fb0 *D_581bd00; /* derived name */
 extern Type00503fb0 *D_581b040; /* derived name */
+extern Type00503fb0 *D_5826740; /* derived name */
 
 /* derived names: the object PropertySwitchExt's registration hands the
  * registry (lea at 0x1bf8c4): its vptr 0x16c7128 alone. No other reference in
@@ -1602,6 +1640,158 @@ inline void registerCloneMaterialExt() /* derived name */
     D_16dc090 = saved;
 }
 
+/* derived names: the named values of the two targets (0x5826750, guard
+ * 0x5826748, vtable 0x16c72e0) and of "constraintType" (0x5826780, guard
+ * 0x5826778, vtable 0x16c73f0) of PhysicsExtraAttr, and the named bits of its
+ * "carryAttribute" (0x58267b8, guard 0x58267b0) and "carryFeatureFlags"
+ * (0x58268e0, guard 0x58268d8): four guarded static tables */
+inline Object016c72e0 &targetNames05826750() /* derived name */
+{
+    static Object016c72e0 D_5826750;
+    return D_5826750;
+}
+
+inline Object016c73f0 &constraintNames05826780() /* derived name */
+{
+    static Object016c73f0 D_5826780;
+    return D_5826780;
+}
+
+inline Object016c7020 &attributeNames058267b8() /* derived name */
+{
+    static Object016c7020 D_58267b8;
+    return D_58267b8;
+}
+
+inline Object016c7020 &featureNames058268e0() /* derived name */
+{
+    static Object016c7020 D_58268e0;
+    return D_58268e0;
+}
+
+/* derived name: a guarded name static (0x5826a08, guard 0x5826a00) */
+inline const Name &physicsShapeName() /* derived name */
+{
+    static Name D_5826a08("PhysicsShape", false);
+    return D_5826a08;
+}
+
+/* derived name: a guarded name static (0x57cd9e0, guard 0x57cd9d8) */
+inline const Name &rigidBodyExtName() /* derived name */
+{
+    static Name D_57cd9e0("RigidBodyExt", false);
+    return D_57cd9e0;
+}
+
+/* derived name: a guarded name static (0x5826a18, guard 0x5826a10) */
+inline const Name &physicsExtraAttrName() /* derived name */
+{
+    static Name D_5826a18("PhysicsExtraAttr", false);
+    return D_5826a18;
+}
+
+/* derived names: the registration of the class "PhysicsExtraAttr" under
+ * "Object" (0xe0 bytes), as registerTimerExt(): its four tables filled first,
+ * the attributes' names from the list D_5826710 (0x1d03d8 to 0x1d04fc), then
+ * its fields and the registry's entry (0x1d2d7b) */
+inline void registerPhysicsExtraAttr() /* derived name */
+{
+    Owner05943280 *saved = D_16dc090;
+    if (!saved) {
+        saved = D_5943280[0].get();
+        D_16dc090 = saved;
+    }
+    D_16dc090 = D_5943280[2].get();
+    if (!D_5826740) {
+        Array01343a80<Record002033c0> fields;
+        Record002033c0 field;
+        fields.lock.lock();
+        Object016c72e0 &targetTable = targetNames05826750();
+        if (targetTable.size() == 0) {
+            targetTable.add(Name("CenterOfMass"), 0);
+            targetTable.add(Name("AtPosition"), 1);
+        }
+        Object016c73f0 &constraintTable = constraintNames05826780();
+        if (constraintTable.size() == 0) {
+            constraintTable.add(Name("BallSocket"), 0);
+            constraintTable.add(Name("Ragdoll"), 1);
+            constraintTable.add(Name("Fix"), 2);
+        }
+        Object016c7020 &attributeTable = attributeNames058267b8();
+        if (attributeTable.size() == 0) {
+            for (unsigned i = 0; i < 12; ++i)
+                attributeTable.set(D_5826710[i], i, 0, 0);
+        }
+        Object016c7020 &featureTable = featureNames058268e0();
+        if (featureTable.size() == 0) {
+            featureTable.set(Name("ConfrontPreProcess"), 0, 0, 0);
+            featureTable.set(Name("ConfrontPostProcess"), 1, 0, 0);
+            featureTable.set(Name("KeyFrame"), 2, 0, 0);
+            featureTable.set(Name("Leveling"), 3, 0, 0);
+            featureTable.set(Name("2PointConstraint"), 4, 0, 0);
+            featureTable.set(Name("BindPosOffset"), 5, 0, 0);
+            featureTable.set(Name("InvalidateColliderAngularVelocity"), 6, 0, 0);
+            featureTable.set(Name("HeightOffsetPivot"), 7, 0, 0);
+            featureTable.set(Name("ApproachConfrontCheck"), 8, 0, 0);
+            featureTable.set(Name("IgnoreConfrontCheck"), 9, 0, 0);
+            featureTable.set(Name("AdjustImpulseBySurfaceCoord"), 10, 0, 0);
+            featureTable.set(Name("TargetParentZImpulse"), 11, 0, 0);
+        }
+        field.set(0x0, 0x0, Name("acceptImpulse", false), noTypeName(), 0x24);
+        fields.push(field);
+        field.set(0x4, 0x0, Name("overrideMass", false), noTypeName(), 0x28);
+        fields.push(field);
+        field.set(0x4, 0x0, Name("impulseScale", false), noTypeName(), 0x2c);
+        fields.push(field);
+        field.set(0x4, 0x0, Name("gravityImpulseScale", false), noTypeName(), 0x30);
+        fields.push(field);
+        field.set(0x4, 0x0, Name("velocityThreshold", false), noTypeName(), 0x34);
+        fields.push(field);
+        field.set(0x7, 0x0, Name("impulseScaleForVelocity", false), noTypeName(), 0x40);
+        fields.push(field);
+        field.set(0xa, 0x10000, Name("specificImpulseParamNames", false), noTypeName(), 0x70);
+        fields.push(field);
+        field.setNamed(0x0, 0x0, &targetTable, Name("specificImpulseTarget", false), 0x88);
+        fields.push(field);
+        field.setNamed(0x0, 0x0, &targetTable, Name("generalImpulseTarget", false), 0x8c);
+        fields.push(field);
+        field.setNamed(0x1, 0x0, &featureTable, Name("carryFeatureFlags", false), 0x90);
+        fields.push(field);
+        field.setNamed(0x0, 0x0, &constraintTable, Name("constraintType", false), 0x94);
+        fields.push(field);
+        field.setNamed(0x1, 0x0, &attributeTable, Name("carryAttribute", false), 0x98);
+        fields.push(field);
+        field.set(0x4, 0x0, Name("condorFrictionCarryImpulseScale", false), noTypeName(), 0x9c);
+        fields.push(field);
+        field.set(0x0, 0x0, Name("useTargetParam", false), noTypeName(), 0xa0);
+        fields.push(field);
+        field.set(0x7, 0x0, Name("gravityImpulseMin", false), noTypeName(), 0x50);
+        fields.push(field);
+        field.set(0x7, 0x0, Name("gravityImpulseMax", false), noTypeName(), 0x60);
+        fields.push(field);
+        field.set(0x0, 0x0, Name("isTerrainDifferenceAcceptActively", false), noTypeName(), 0xa4);
+        fields.push(field);
+        field.set(0x0, 0x0, Name("enableCompundShapeOfCaptured", false), noTypeName(), 0xa8);
+        fields.push(field);
+        field.set(0xc, 0x0, Name("impactRigidBodyShapeOfCaptured", false), physicsShapeName(),
+                  0xb0);
+        fields.push(field);
+        field.set(0x4, 0x0, Name("impactRigidBodyMassOfCaptured", false), noTypeName(), 0xb8);
+        fields.push(field);
+        field.set(0xc, 0x0, Name("colliderRigidBodyShapeOfCaptured", false), physicsShapeName(),
+                  0xc0);
+        fields.push(field);
+        field.set(0xc, 0x0, Name("impulseTargetRigidBody", false), rigidBodyExtName(), 0xc8);
+        fields.push(field);
+        field.set(0xc, 0x0, Name("lockWatchRigidBody", false), rigidBodyExtName(), 0xd0);
+        fields.push(field);
+        fields.lock.unlock();
+        D_5826740 = FUN_00cbb0e0(D_5945a38, physicsExtraAttrName(), D_5949950[0].index, 0xe0,
+                                 &fields, 0x100, FUN_00a04b00, FUN_00a04d20, 0, 0);
+    }
+    D_16dc090 = saved;
+}
+
 /* derived name: the game's start, once, before its loop: the resource
  * manager's two words and the look-up of names set (0x1bd05e, 0x1bd06c,
  * 0x1bd073), the tables of angles and roots worked out (0x1bd080 to
@@ -1796,5 +1986,54 @@ int FUN_001bd010(Holder001bd010 *holder) /* derived name */
     FUN_00a06650(0, 0, 0x100);
     registerRegion();
     registerCloneMaterialExt();
+    FUN_005a7130(0, 0, 0x100);
+    FUN_005fb1d0();
+    FUN_007dfc40();
+    registerPhysicsExtraAttr();
+    if (Object016b89c8 *functions = D_5938c40->functions) {
+        FUN_00c87e30(functions, "PhysicsRebuildCollisionCache", FUN_00a13d70,
+                     "rebuild collision cache");
+        FUN_00c87e30(functions, "PhysicsThrowProjectile", FUN_00a13f30, "throw projectile");
+        FUN_00c87e30(functions, "PhysicsDetachProjectile", FUN_00a144c0, "detach projectile");
+        FUN_00c87e30(functions, "PhysicsDetachAllProjectile", FUN_00a14650,
+                     "detach all projectile");
+        FUN_00c87e30(functions, "PhysicsGetNumAttachedProjectile", FUN_00a14710,
+                     "get number of attached projectiles");
+        FUN_00c87e30(functions, "PhysicsGetAttachedProjectileList", FUN_00a14760,
+                     "get name list of attached projectiles");
+        FUN_00c87e30(functions, "PhysicsIsAttachedProjectile", FUN_00a148f0,
+                     "is attached projectile");
+        FUN_00c87e30(functions, "PhysicsClearAttachingProjectileTemplate", FUN_00a14a50,
+                     "clear attaching projectile template");
+        FUN_00c87e30(functions, "PhysicsSetAPFlag_Unused", FUN_00a14a60, "set spear flag (unused)");
+        FUN_00c87e30(functions, "PhysicsSetAPFlag_BusyLookAt", FUN_00a14bf0,
+                     "set spear flag (busy_lookat)");
+        FUN_00c87e30(functions, "PhysicsSetAPFlag_BusyHold", FUN_00a14d80,
+                     "set spear flag (busy_hold)");
+        FUN_00c87e30(functions, "PhysicsSetAPFlag_BusyPull", FUN_00a14f10,
+                     "set spear flag (budy_pull)");
+        FUN_00c87e30(functions, "PhysicsAttachProjectileToNearestPointOnMesh", FUN_00a150a0,
+                     "attach projectile immediate");
+        FUN_00c87e30(functions, "PhysicsAttachProjectileToTriangle", FUN_00a156b0,
+                     "attach projectile immediate");
+        FUN_00c87e30(functions, "PhysicsAddForceField", FUN_00a15a10, "add force field");
+        FUN_00c87e30(functions, "PhysicsRestoreBodyTransform", FUN_00a12990,
+                     "restore body transform");
+        FUN_00c87e30(functions, "PhysicsSetSplashEffect", FUN_00a15b00, "set splash effect");
+        FUN_00c87e30(functions, "PhysicsSetCondorTailPulseForceField", FUN_00a12870,
+                     "set condor tail pulse force field");
+        FUN_00c87e30(functions, "PhysicsCondorStateGetNumSpearInfo", FUN_00a15c40,
+                     "get num spearinfo");
+        FUN_00c87e30(functions, "PhysicsCondorStateRestoreSpearInfo", FUN_00a15c80,
+                     "restore spearinfo");
+    }
+    if (Source00e70120 *source = D_5938c40->unknown38->source) {
+        source->callbacks.pushOwned(Callback00e70120(1, FUN_0021c600, 0));
+        source->callbacks.pushOwned(Callback00e70120(2, FUN_0021c620, 0));
+        source->callbacks.pushOwned(Callback00e70120(3, FUN_0021c640, 0));
+        source->callbacks.pushOwned(Callback00e70120(5, FUN_0021c650, 0));
+        source->callbacks.pushOwned(Callback00e70120(6, FUN_0021c660, 0));
+        source->callbacks.pushOwned(Callback00e70120(15, FUN_0021c670, 0));
+    }
     return 1;
 }

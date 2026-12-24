@@ -19,10 +19,13 @@
 #include "tlg_game_placeframe.h"
 #include "tlg_game_query013da830.h"
 #include "tlg_game_object013f7390.h"
+#include "tlg_game_object01388080.h"
 #include "tlg_game_object016c0f78.h"
+#include "tlg_game_object05945a38.h"
 #include "tlg_game_owner00f707b0.h"
 #include "tlg_game_reach013df660.h"
 #include "tlg_game_rotation.h"
+#include "tlg_game_string01331840.h"
 #include "tlg_game_vector.h"
 
 /* derived names: FUN_01061fe0 is this file's static initializer. It builds
@@ -443,7 +446,7 @@ void Object01052d30::FUN_01053020()
     placeAtRoot(frame4d0, *model);
     members10[0].reset(model, 11, 1);
     members10[1].reset(model, 20, 0);
-    model->owned->unknown1604 = 0.0f;
+    model->owned->homingHandSubRatio = 0.0f;
 }
 
 /* derived names: the triangle `j` of the fan a record's face is, unless the face
@@ -742,12 +745,34 @@ inline int Object01052d30::takeHold(const FadeState016c1040 *state, Object013f70
     return 3;
 }
 
+/* derived name: the record of Object016cd3f8's type (leaf_00991bf0.cpp) */
+extern Type00503fb0 *D_58222f8;
+
+/* derived name: the names of the four kinds of target (leaf_00f8c790.cpp) */
+extern const char *D_16c2ae0[4];
+
+/* an object of the type at 0x58222f8 named "TouchWallTarget" and the kind's name, its +0xa0 the world
+ * and its +0x30 set, put in the member's reference. FUN_00f3bc70's form (func_00f509e0.cpp) */
+inline Ref00503fb0<Object016cd3f8> Object01052d30::touchTarget(int kind)
+{
+    AtomicRef0045c470<Object016cd3f8> &slot = members10[kind].target;
+    if (!slot.get()) {
+        Ref00503fb0<Object016cd3f8> made(static_cast<Object016cd3f8 *>(D_5945a38->object(
+            Name(String01331840("TouchWallTarget%s", (unsigned)kind < 4 ? D_16c2ae0[kind] : 0)),
+            D_58222f8)));
+        made.get()->unknowna0 = D_5938c40->world.get();
+        made.get()->allowPAOverwrite = 1;
+        slot.set(made.get());
+    }
+    return Ref00503fb0<Object016cd3f8>(slot.get());
+}
+
 /* derived names: the step of the model's fade: its rate's period, its root
  * frame, the target's entries 2 and 6 placed; with +0x40c clear only the
  * reset (FUN_01053020) */
-// NONMATCHING: written to 0x1057de0 of its 36,107 bytes (rounds 2374D to 2382D): to the switch (its table at 0x155c400), its
-// cases, and the loop's body behind it to the member's place looked at again. Not written: the rest of the body from 0x1057de0 (what
-// stands under a reach above zero), all behind the loop, and the ints 15 and 24 (0x105567b). The slots and the registers wait on
+// NONMATCHING: written to 0x1058dd7 of its 36,107 bytes (rounds 2374D to 2390D): to the switch (its table at 0x155c400), its
+// cases, and the loop's body behind it to its end's first part, what stands under a reach above zero. Not written: the rest of the
+// body from 0x1058dd7 (what stands under the pointer at +0x4b0) and all behind the loop. The slots and the registers wait on
 // the rest.
 void Object01052d30::FUN_010532f0(const FadeState016c1040 *state)
 {
@@ -876,6 +901,8 @@ void Object01052d30::FUN_010532f0(const FadeState016c1040 *state)
     Reach010532f0 first(11, &boxes, &cuts, &triangles, members10[0].unknown80, &frames);
     Reach010532f0 second(20, &boxes, &cuts, &triangles, members10[1].unknown80, &frames);
     Reach010532f0 *const reaches[2] = {&first, &second};
+    /* the entries whose place in the members' own is their targets' pivot (0x105567b, 0x1058c12) */
+    const int pivotEntries[2] = {15, 24};
     const float share = 1.0f < period * 10.0f ? 1.0f : period * 10.0f;
     const float kept = 1.0f - share;
     const float follow = period * 0.6f; /* rsp+0xb0, made at 0x1055685 */
@@ -979,7 +1006,9 @@ void Object01052d30::FUN_010532f0(const FadeState016c1040 *state)
             }
             break;
         }
-        member.unknown84.w = member.unknown84.w * kept + goal * share;
+        /* kept for the target below (rsp+0x1e0, made at 0x1055eca, read at 0x1058d41) */
+        const float weight = member.unknown84.w * kept + goal * share;
+        member.unknown84.w = weight;
 
         /* the member's list, then the frame along it (0x1055ed3 to 0x1056950) */
         member.member58.step(reach.frame, reach.unknown20, period * 2.0f);
@@ -1066,6 +1095,26 @@ void Object01052d30::FUN_010532f0(const FadeState016c1040 *state)
         if (member.unknown40 == 1 || member.unknown40 == 2) {
             if (FUN_0105c000(Float4A(member.unknown20.unknown0), 1, i, 1))
                 member.unknown40 = 3;
+        }
+
+        /* the hand's target put where the member is (0x1057de0 to 0x1058dd3) */
+        if (reach.unknown20 > 0.0f) {
+            Object016cd3f8 *const target = touchTarget(i).get();
+            target->wristModifyAxis = 0;
+            target->position = member.unknown20.unknown0;
+            target->rotation = member.unknown20.unknown10.xyzw;
+            target->enableLimit = pulls->enableLimit;
+            const FadeTargetEntry013d2490 &pivot = state->owner->target->entries[pivotEntries[i]];
+            state->placeEntry(pivotEntries[i]);
+            target->pivot = static_cast<const Float4Data &>(
+                pointInto(entry.unknown50, pivot.unknown50.unknown0));
+            target->absoluteRatio = weight;
+            model->targetsPlaced[i] = 1;
+            FadeOwned01052d30 *const owned = model->owned;
+            owned->homingHandSubRatio =
+                1.0f -
+                (owned->influenceRt > owned->influenceLf ? owned->influenceRt : owned->influenceLf);
+            target->influence = owned->homingHandSubRatio * reach.unknown20;
         }
     }
 }

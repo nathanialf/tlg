@@ -23,8 +23,8 @@ void hknpConvexPolytopeShape::unknownVirtual18(const SignedDistanceQuery &query,
         Vec4 distance;
         Vec4 closest;
         SignedDistanceContact &contact = contactsOut[i];
-        FUN_00187750(query.sphereCenters[i], planes.begin(), faces.getSize(), tolerance, 1, closest,
-                     contact.normal, distance, &numIterations);
+        FUN_00187750(query.sphereCenters[i].quad, planes.begin(), faces.getSize(), tolerance, 1,
+                     closest, contact.normal, distance, &numIterations);
         const Vec4 sphereRadius = simdFromFloat(query.sphereRadius);
         distance = _mm_add_ps(_mm_sub_ps(sphereRadius, simdFromFloat(convexRadius)), distance);
         contact.sphereIndex = u16(i);

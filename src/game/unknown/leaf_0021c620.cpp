@@ -22,8 +22,9 @@ struct Pair0021c620 { /* derived name */
 static Record0021c620 *D_57ca6c0;
 static void *D_57ca6c8;
 
-void FUN_0021c620(void *, void *, const Pair0021c620 *pair) /* derived name */
+void FUN_0021c620(void *, void *, void *value) /* derived name */
 {
+    const Pair0021c620 *pair = static_cast<const Pair0021c620 *>(value);
     if (pair->unknown0->unknown8 != 0) {
         D_57ca6c0 = pair->unknown0;
         D_57ca6c8 = pair->unknown8;

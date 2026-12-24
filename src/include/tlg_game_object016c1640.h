@@ -14,6 +14,7 @@
 #include "tlg_game_axisturn00fdae80.h"
 #include "tlg_game_frame.h"
 #include "tlg_game_object016a8430.h"
+#include "tlg_game_object016b85e0.h"
 #include "tlg_game_object016cde08.h"
 #include "tlg_game_vector00fdab40.h"
 
@@ -344,7 +345,9 @@ class Object016c1640;
 
 /* derived name: the object at +0x10 of the next, its class not traced */
 struct Object0112d76c {
-    u8 unknown0[0x14];
+    u8 unknown0[0x8];
+    int unknown8; /* +0x8: set, the command's +0x1974 is cleared (0x1130952) */
+    u8 unknownc[0x8];
     float step14; /* +0x14: the step of FUN_0113e290's walk (0x112d777) */
 };
 
@@ -499,9 +502,19 @@ class Command016c1640 /* derived name */
     int unknown18e0; /* +0x18e0: cleared, its value kept in the next (0x112bd27 to 0x112bd33) */
     int unknown18e4; /* +0x18e4: +0x18e0 as the last call left it */
     Ref00503fb0<Object016b9108> ref18e8; /* +0x18e8 */
-    Array05943280<int> array18f0;        /* +0x18f0: elements not traced */
-    Array05943280<int> array1908;        /* +0x1908: elements not traced */
-    u8 unknown1920[0x140];
+    /* the chain's segments as they are left and as they are to be, 0x180 bytes each (0x1131199, 0x11311d2, 0x1131214) */
+    Array05943280<Element016d5cb0> segments18f0; /* +0x18f0: derived name */
+    Array05943280<Element016d5cb0> segments1908; /* +0x1908: derived name */
+    Frame016c1128 frame1920;                     /* +0x1920: a copy of the next (0x1131235) */
+    Frame016c1128 frame1940; /* +0x1940: a copy of the chain's root (0x1131224) */
+    float
+        clipValue; /* +0x1960: derived name: the owner's animation's +0x4a28's float, as last read (0x1130a1f) */
+    float
+        unknown1964; /* +0x1964: 0 when that has gone down (0x1130a14), 1 when the segments are held (0x1131202) */
+    float unknown1968; /* +0x1968: held against 1e-5 (0x1131154) */
+    u8 unknown196c[0x8];
+    int unknown1974; /* +0x1974: cleared (0x1130965) */
+    u8 unknown1978[0xe8];
     float
         straight1a60; /* +0x1a60: derived name: follows how far the neck lies from the line at which it is
                            bent, 0 to 0.3 (0x112eb4c) */
@@ -663,8 +676,13 @@ class Object016c1640 : public Object00c1b7f0, public Object013cd320 /* derived n
     Registry00f516f0 *registry; /* +0x430: the array this object is entered in, or null */
     void *unknown438;           /* +0x438: not traced */
     AtomicRef0045c470<Object016b9108> held; /* +0x440: a counted reference */
-    void *unknown448;                       /* +0x448: null from the constructor */
-    void *unknown450;                       /* +0x450: null from the constructor */
+
+  public:
+    /* +0x448: null from the constructor; its components are searched under its reader lock (0x1130984 to 0x11309db) */
+    Object016b85e0 *unknown448;
+
+  private:
+    void *unknown450; /* +0x450: null from the constructor */
 
   public:
     Holder0112a9b0 *holder;     /* +0x458 (FUN_0112a9b0) */

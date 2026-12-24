@@ -8388,12 +8388,19 @@ struct LoadedObjectRecord /* derived name */
  * info, then the block freed; always 0. derived name. */
 int FUN_0019bb80(void *buffer); /* derived name */
 
+/* INFERRED: a vertex as a class of its own over hkVector4. No type info names it; two sites show it:
+ * the search 0xa1960 starts its loop pointer behind the first four (0xa19b6), which LLVM 3.3 gives
+ * where the pointer was converted to hkVector4's on the way in, and 0x16a9c0 keeps a vertex's w
+ * through the scale and the translation, so w is no coordinate. */
+struct Vertex000a6d60 : hkVector4 /* derived name */
+{};
+
 /* A convex shape's vertices as the ray cast against them reads them
  * (derived names): the first and their count, a convex shape's
  * hkRelArray<hkVector4> (0x435a0 passes hknpConvexShape's vertices). */
 struct VertexView000a6d60 /* derived name */
 {
-    const Vec4 *vertices;
+    const Vertex000a6d60 *vertices;
     int numVertices;
 };
 
@@ -8444,7 +8451,8 @@ bool FUN_0009fed0(RayCastStorage0009fed0 *storage, const Collector000a6d60 *shap
 
 /* A ray cast against a set of vertices (0xa6d60): true when it hits with a
  * fraction other than zero. derived name. */
-bool FUN_000a6d60(const Vec4 *vertices, int numVertices, const void *ray, RayHit000a6d60 *hit);
+bool FUN_000a6d60(const Vertex000a6d60 *vertices, int numVertices, const void *ray,
+                  RayHit000a6d60 *hit);
 
 /* Lists of indices and their packed copy (derived names): a list is its
  * indices and their count, 16 bytes; a range is where a list's copy starts

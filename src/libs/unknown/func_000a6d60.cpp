@@ -15,7 +15,8 @@ static bool castRay(const VertexView000a6d60 &view, const void *ray, RayHit000a6
 /* A ray cast against a set of vertices (0xa6d60; hknpConvexShape's
  * vertices from 0x435a0 and six other callers): true when it hits with a
  * fraction other than zero. derived name. */
-bool FUN_000a6d60(const Vec4 *vertices, int numVertices, const void *ray, RayHit000a6d60 *hit)
+bool FUN_000a6d60(const Vertex000a6d60 *vertices, int numVertices, const void *ray,
+                  RayHit000a6d60 *hit)
 {
     VertexView000a6d60 view;
     view.vertices = vertices;

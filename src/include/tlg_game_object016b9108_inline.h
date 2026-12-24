@@ -259,7 +259,11 @@ class Object016cd3f8 : public Object016b9108 /* derived name */
     Float4 detachMask;              /* +0x60: VECTOR_Z (func_009f43e0.cpp's, 0x58224c0) */
     float influence;                /* +0x70: 1.0 from the constructor */
     int unknown74;                  /* +0x74: 0 from the constructor */
-    u8 unknown78[0x28];
+    u8 unknown78[0x8];
+    /* +0x80, +0x90: where the hand is wanted; neither is set by the constructor. Each is copied
+     * whole from a frame's (FUN_010532f0, 0x1058bd0 to 0x1058bfb) */
+    Float4A position;
+    Float4A rotation;
     void *unknowna0; /* +0xa0: null from the constructor */
     u8 unknowna8[0x8];
 };

@@ -35,6 +35,17 @@ class PhysicsShape : public Object016b9108, public Base016d2068
 
     virtual ~PhysicsShape();
 
+    /* the translation set and the shape marked where x, y or z differs by
+     * 0.0001 or more (0x13b1740 to 0x13b17de; FUN_00a05f50 holds the same
+     * test over another shape's, 0xa060a3) */
+    void setTranslation(const Float4A &value) /* derived name */
+    {
+        if (isApart(translation, value)) {
+            translation = value;
+            flags |= 1;
+        }
+    }
+
     u8 unknown38[0x8];
     Float4A translation; /* +0x40: "translation" */
     Float4A rotation;    /* +0x50: "rotation" */
@@ -60,6 +71,22 @@ class PhysicsShape : public Object016b9108, public Base016d2068
     {
         boxMin = FieldVector(-extent.v[0], -extent.v[1], -extent.v[2], extent.v[3]);
         boxMax = extent;
+    }
+
+    /* derived names: the magnitude of a difference, the greater of it and
+     * its opposite (`vcmpltss; vblendvps` over both differences, 0x13b16a8
+     * to 0x13b16b9), and whether two vectors' x, y or z are 0.0001 or more
+     * apart (`jae` after each) */
+    static float distance(float a, float b)
+    {
+        const float d = a - b;
+        return d > 0.0f ? d : -d;
+    }
+
+    static bool isApart(const Float4A &a, const Float4A &b)
+    {
+        return distance(a.x, b.x) >= 0.0001f || distance(a.y, b.y) >= 0.0001f ||
+               distance(a.z, b.z) >= 0.0001f;
     }
 };
 
@@ -137,6 +164,23 @@ class PhysicsShapeBox : public PhysicsShape
 
     virtual ~PhysicsShapeBox();
 
+    /* set and marked as the translation (0x13b1698 to 0x13b173c). The value
+     * is of the member's own type: its caller FUN_013b0f00 measures a
+     * Float4A, whose four lanes are integers from the bounds on (`vmovd esi,
+     * xmm3` 0x13b12f2, `mov eax, 0x3f000000` 0x13b1322) and are stored one
+     * by one (`mov dword [rcx+0xd0], r15d` 0x13b1721): the conversion's
+     * copies; the translation, a Float4A to a Float4A, stays in floats
+     * (0x13b17cc) */
+    void setHalfSize(const FieldVector &value) /* derived name */
+    {
+        if (distance(halfSize.v[0], value.v[0]) >= 0.0001f ||
+            distance(halfSize.v[1], value.v[1]) >= 0.0001f ||
+            distance(halfSize.v[2], value.v[2]) >= 0.0001f) {
+            halfSize = value;
+            flags |= 1;
+        }
+    }
+
     /* +0xd0: "halfSize"; the creator stores it unaligned (`vmovups` at
      * 0xcf848e) and reads it whole, aligned, into the bounds' upper corner
      * (`vmovaps` 0xcf84b8, 0xcf84c0) */
@@ -159,6 +203,23 @@ class PhysicsShapeCylinder : public PhysicsShape
      * vptr, the three fields, then the bounds from +0x90 for a radius and a
      * half height of 1 (0xcfa8a8 to 0xcfa8ce) */
     PhysicsShapeCylinder(const Name &name);
+
+    /* set and marked as the sphere's radius (0x13b1b71, 0x13b1ba3) */
+    void setHalfHeight(float value) /* derived name */
+    {
+        if (fabsf(halfHeight - value) > 0.0001f) {
+            halfHeight = value;
+            flags |= 1;
+        }
+    }
+
+    void setRadius(float value) /* derived name */
+    {
+        if (fabsf(radius - value) > 0.0001f) {
+            radius = value;
+            flags |= 1;
+        }
+    }
 
     float halfHeight; /* +0xc8 */
     float radius;     /* +0xcc */

@@ -11,7 +11,7 @@ struct Record0021c660; /* derived name */
 
 static Record0021c660 *D_57ca6e0;
 
-void FUN_0021c660(void *, void *, Record0021c660 *record) /* derived name */
+void FUN_0021c660(void *, void *, void *value) /* derived name */
 {
-    D_57ca6e0 = record;
+    D_57ca6e0 = static_cast<Record0021c660 *>(value);
 }

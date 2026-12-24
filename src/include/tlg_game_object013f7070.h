@@ -8,22 +8,11 @@
 #include "tlg_game_frame.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object013f7390.h"
-#include "tlg_game_object016b9108.h"
+#include "tlg_game_object016b9108_inline.h"
 #include "tlg_game_object016d5528.h"
 
-class Object013f7070;
-
-/* derived name: the counted object the reference at +0x78 holds, which
- * points back at its holder from +0xa0 */
-class Linked013f7070 : public Counted00c14bc0
-{
-  public:
-    u8 unknownc[0x94];
-    Object013f7070 *holder; /* +0xa0 */
-};
-
 /* derived names: a class with no vtable whose destructor is FUN_013f7070
- * (leaf_013f7070.cpp): it unlinks and drops the object it holds at +0x78
+ * (leaf_013f7070.cpp): it clears +0xa0 of the target it holds at +0x78 and drops it
  * (the reference emptied by compare-and-swap), then its members go, the
  * names of the two slots at +0x180, the reference and the member at +0x58
  * (Object016d5528, its destructor in line). 0x1f0 bytes: Object01052d30 holds two, at +0x10 and
@@ -51,18 +40,20 @@ class Object013f7070
 
     /* the data are Object01052d30's to read and write: FUN_010532f0 stores +0x80
      * (0x1055313, 0x105531a) and switches on +0x40 (0x1055e5b) with no call */
-    Frame016c1128 unknown0;             /* +0x0 */
-    Frame016c1128 unknown20;            /* +0x20: the bone's frame from reset() */
-    int unknown40;                      /* +0x40 */
-    float unknown44;                    /* +0x44: degrees, from aim() */
-    float unknown48;                    /* +0x48: degrees, from aim() */
-    float unknown4c;                    /* +0x4c: the distance, from aim() */
-    int unknown50;                      /* +0x50 */
-    int unknown54;                      /* +0x54: reset()'s third argument */
-    Object016d5528 member58;            /* +0x58: 0x20 bytes, its list from +0x60 */
-    Ref00503fb0<Linked013f7070> linked; /* +0x78 */
-    float unknown80;                    /* +0x80: from the model (0x1055313) */
-    Float4 unknown84;                   /* +0x84 */
+    Frame016c1128 unknown0;  /* +0x0 */
+    Frame016c1128 unknown20; /* +0x20: the bone's frame from reset() */
+    int unknown40;           /* +0x40 */
+    float unknown44;         /* +0x44: degrees, from aim() */
+    float unknown48;         /* +0x48: degrees, from aim() */
+    float unknown4c;         /* +0x4c: the distance, from aim() */
+    int unknown50;           /* +0x50 */
+    int unknown54;           /* +0x54: reset()'s third argument */
+    Object016d5528 member58; /* +0x58: 0x20 bytes, its list from +0x60 */
+    /* +0x78: its hand's target ("HomingHandTarget"), null from the constructor (0x1051ef8), made
+     * the first time it is asked for (0x1057e0b), its +0xa0 the world while it is held */
+    AtomicRef0045c470<Object016cd3f8> target;
+    float unknown80;  /* +0x80: from the model (0x1055313) */
+    Float4 unknown84; /* +0x84 */
     u8 unknown94[0xc];
     Frame016c1128 unknowna0; /* +0xa0 */
     Float4A unknownc0;       /* +0xc0: the position at +0x0 from reset() */

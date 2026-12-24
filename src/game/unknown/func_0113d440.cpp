@@ -22,6 +22,7 @@
 #include "tlg_game_reach013ff4e0.h"
 #include "tlg_game_limb01459630.h"
 #include "tlg_game_blend013d43c0.h"
+#include "tlg_game_characteranimationext.h"
 #include "tlg_game_clamp.h"
 #include "tlg_game_float4_operators.h"
 #include "tlg_game_grid0097bb30.h"
@@ -249,11 +250,34 @@ static inline float shareOf(float angle, float from, float to)
     return (within - from) / (to - from);
 }
 
+/* derived name: the chain's seven frames of a pose as segments, each its length and its rotation. INFERRED as a function
+ * from its two sites in FUN_0112bcd0 (pose 3, 0x1130b3d to 0x1130e21; pose 6, 0x1130e29 on): the chain is read once for
+ * the seven and the list of its sets at each. */
+static inline void segmentsOf(const Chain010efa90 &chain, int pose,
+                              Array05943280<Element016d5cb0> &segments)
+{
+    for (int i = 0; i < 7; ++i) {
+        const Frame016c1128 &local = chain.local(i, pose);
+        segments[i].reach94 =
+            sqrtf(local.unknown0.x * local.unknown0.x + local.unknown0.y * local.unknown0.y +
+                  local.unknown0.z * local.unknown0.z);
+        segments[i].unknown70 = local.unknown10.xyzw;
+    }
+}
+
+/* derived name: a segment's length, without its sign, and its rotation kept in another: three sites of FUN_0112bcd0
+ * (0x1131190, 0x11311c9, 0x1131258) */
+static inline void holdSegment(Element016d5cb0 &to, const Element016d5cb0 &from)
+{
+    to.reach94 = fabs(from.reach94);
+    to.unknown70 = from.unknown70;
+}
+
 /* derived names: a pair and a vector moved from one toward another by a weight, as lerp013d43c0() moves a number: the end
- * and the start read lane by lane in turn, the end first, the way between them whole before it is scaled
- * (0x112dfee to 0x112e00e: three differences, three products, three sums) and the start added to it (0x112c1a4 to 0x112c1ed,
- * 0x112c21f to 0x112c291, 0x112c29a, 0x112c315, 0x112c390, 0x112dfd6 to 0x112e02a). A vector's w is the start's: stored
- * with the head's place (0x112e02a), the same word where a set moves itself (0x112c21f to 0x112c402 leave it). */
+ * and the start read lane by lane in turn, the end first, the way between them made whole, then scaled, then the start
+ * added to it (0x112dfee to 0x112e00e: three differences, three products, three sums; the others: 0x112c1a4 to 0x112c1ed,
+ * 0x112c21f to 0x112c291, 0x112c29a, 0x112c315, 0x112c390). A vector's w is the start's: stored with the head's place
+ * (0x112e02a), the same word where a set moves itself (0x112c21f to 0x112c402 leave it). */
 static inline Float2 lerp013d43c0(const Float2 &from, const Float2 &to, float weight)
 {
     const Float2 way(to.x - from.x, to.y - from.y);
@@ -263,8 +287,8 @@ static inline Float2 lerp013d43c0(const Float2 &from, const Float2 &to, float we
 static inline Float4 lerp013d43c0(const Float4 &from, const Float4 &to, float weight)
 {
     const Vector0077bac0 way(to.x - from.x, to.y - from.y, to.z - from.z);
-    return Float4(way.x * weight + from.x, way.y * weight + from.y, way.z * weight + from.z,
-                  from.w);
+    const Vector0077bac0 step(way.x * weight, way.y * weight, way.z * weight);
+    return Float4(step.x + from.x, step.y + from.y, step.z + from.z, from.w);
 }
 
 /* derived names: a rotation's x and y axis as three floats: each of the four calls hands the same slot anew and x, y and
@@ -325,12 +349,14 @@ inline Frame016c1128 toParentSpace(const Frame016c1128 &frame,
  * anew; the pivot set asked for is taken (the one at +0x2e8 once, else the one at +0x2e0, else the first), and the set
  * at +0x2d8, a copy of it when there is none, moves towards it by pivotSetInterp. */
 // In this file for the vector constants it reads (0x5ad3520 to 0x5ad3580: 0x112c6ed, 0x112c754, 0x112c7ab, 0x112c830).
-// NONMATCHING: the first parts alone, 0x112bcd0 to 0x1130933 of 0x112bcd0 to 0x11331b2; the rest is not written. Open in
+// NONMATCHING: the first parts alone, 0x112bcd0 to 0x11314de of 0x112bcd0 to 0x11331b2; the rest is not written. Open in
 // them: the order of the interpolation's loads (0x112bfed); the way of a released object, which joins the flag's
 // one test in the base (0x112cc2b to 0x112ccb3) and has a test of its own here; ctrlFlags 0x20 and 0x100, two tests
 // about `forced` in the base (0x112d9b4 to 0x112d9c8) and one here; the head's ratio, loaded on the way out for no time
 // in the base (0x112dc74) and behind the next test here; the products of the two y axes, ahead of the first compare in
 // the base (0x112e1ca to 0x112e202) and behind it here.
+// The release of the array of 0x113068c (0x11308fa, at the function's end here), the bit of 0x1130a28 to 0x1130a57
+// (its user is not written) and the slots each rotation goes through (0x11311aa, 0x11311e3, 0x1131273) are open as well.
 void Command016c1640::FUN_0112bcd0(float step)
 {
     Object016c1640 *const gaze = owner;
@@ -948,6 +974,56 @@ void Command016c1640::FUN_0112bcd0(float step)
         array1500.at(unknown10->bone(i)) = placed;
     }
     unknown10->FUN_01431450(6, segments);
+
+    /* the instance, read once and kept for the three reads behind it (0x1130937; 0x1130970, 0x1130a37) */
+    Object016c1640 *const self = owner;
+    const bool stopped = self->unknown1c0[0] & 0x1000; /* derived name (0x1130944, 0x1130b58) */
+    bool taken = false; /* derived name: nothing is followed (0x1130960) */
+    if (unknown18->unknown10->unknown8 || unknown18->unknown6c) {
+        taken = true;
+        unknown1974 = 0;
+    }
+
+    /* the value the owner's animation holds, kept for the next step (0x1130970 to 0x1130a1f) */
+    bool lowered = false; /* derived name (0x1130a0e, 0x113124f) */
+    if (const CharacterAnimationExt *const animation =
+            static_cast<const CharacterAnimationExt *>(self->unknown448->component(D_57db090))) {
+        const float value = animation->unknown4a28 ? animation->unknown4a28->unknown4 : 0.0f;
+        if (value < clipValue) {
+            lowered = true;
+            unknown1964 = 0.0f;
+        }
+        clipValue = value;
+    }
+
+    /* the chain's poses 3 and 6 as segments, and the seven made of them (0x1130a63 to 0x1130b38, one after another, then
+     * each made seven long) */
+    Array05943280<Element016d5cb0> segments3;
+    Array05943280<Element016d5cb0> segments6;
+    Array05943280<Element016d5cb0> blended;
+    segments3.resize(7);
+    segments6.resize(7);
+    blended.resize(7);
+    segmentsOf(*unknown10, 3, segments3);
+    segmentsOf(*unknown10, 6, segments6);
+
+    /* the segments and the root as they stand, held at once (0x1131163 to 0x1131242), or as what is to be followed
+     * alone (0x1131258 to 0x11314d5); the root is copied with each of the seven (0x113121f to 0x113123e, 0x11312a0) */
+    if (taken || stopped || unknown1968 < 1e-5f) {
+        for (int i = 0; i < 7; ++i) {
+            holdSegment(segments18f0[i], segments3[i]);
+            holdSegment(segments1908[i], segments3[i]);
+            unknown1964 = 1.0f;
+            frame1940 = unknown10->root();
+            frame1920 = frame1940;
+        }
+    }
+    if (lowered) {
+        for (int i = 0; i < 7; ++i) {
+            holdSegment(segments1908[i], segments3[i]);
+            frame1940 = unknown10->root();
+        }
+    }
 }
 
 /* derived name: a value clamped to [low, high] */

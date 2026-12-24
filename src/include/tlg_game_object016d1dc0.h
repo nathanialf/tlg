@@ -9,7 +9,7 @@
 /* derived names: the class whose vtable is at 0x16d1dc0
  * (config/vtables.derived.base.txt, stored by FUN_00ce2e60): slots 0 and 1
  * its empty inline destructor's (0x1af750, 0x21a00), slot 2 FUN_013b0f00
- * (not written; it tests its first argument for null). A command: the one
+ * (func_00ce2e60.cpp, the object's own file). A command: the one
  * object of it is added to the game's commands as "physics" (0xcd86fd,
  * FUN_00c521e0) */
 class Object016d1dc0 : public Command05938c40 /* derived name */

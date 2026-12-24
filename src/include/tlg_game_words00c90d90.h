@@ -6,7 +6,7 @@
 #include "tlg_libc.h"
 
 /* derived name: whether a character parts two words (a space does); its
- * body is words_00c90d90.cpp. A call at the including unit's stage: the 33
+ * body is char_00c90d90.cpp. A call at the including unit's stage: the 33
  * splits of the base (29 functions, 0x13a2f80 one of them) keep the end's
  * test and the space's test apart in both loops, the character known at
  * each way out of the word's scan (`xor eax, eax` / `mov al, 0x20`,
@@ -23,36 +23,14 @@ struct Words00c90d90 { /* derived name */
 
     /* derived name: made from a text: its words, none without a text
      * (the words cleared before the text's test at every site, and in
-     * FUN_00e6cea0 once on each way to it: 0xe6cf6e and 0xe6d0f8) */
-    Words00c90d90(const char *text) : items(), count(0)
-    {
-        if (text)
-            split(text);
-    }
+     * FUN_00e6cea0 once on each way to it: 0xe6cf6e and 0xe6d0f8). Its body
+     * is words_00c90d90.cpp, a call until the link: in FUN_013b0f00 the way
+     * without a text goes past the count's test (`je 0x13b1049` at
+     * 0x13b0f6d) and still loads the second word there, which the link's
+     * GVN would know to be null had the unit's stage threaded that way. */
+    Words00c90d90(const char *text);
 
-    /* derived name: the text copied and cut into its words: every space
-     * written over, a word's start kept until there are 32. The pointer
-     * moves on with the store over a space (`lea rbx, [rbx+1]` after the
-     * next character's read, 0x13a2f8e). */
-    void split(const char *text)
-    {
-        strcpy(line, text);
-        char *p = line;
-        char c = *p;
-        while (c != '\0') {
-            while (c != '\0' && isSpace00c90d90(c)) {
-                *p++ = '\0';
-                c = *p;
-            }
-            if (c != '\0') {
-                items[count++] = p;
-                for (c = *p; c != '\0' && !isSpace00c90d90(c); c = *++p) {}
-            }
-            if (count == 32)
-                break;
-        }
-        *p = '\0';
-    }
+    void split(const char *text); /* derived name */
 
     /* derived name: the count of words as the engine's arrays give
      * theirs, unsigned (`cmp eax, 2; jb` at 0xd4821a) */

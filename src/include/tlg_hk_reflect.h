@@ -8295,7 +8295,7 @@ struct hknpFaceAngle /* derived name */
  * their number and their common radius (the capsule's 0x73950 reads them). */
 struct SignedDistanceQuery /* derived name */
 {
-    const Vec4 *sphereCenters;
+    const hkVector4 *sphereCenters;
     int numSpheres;
     float sphereRadius;
 };
