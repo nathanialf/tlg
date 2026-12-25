@@ -172,8 +172,8 @@ void Object0021e350::FUN_0021e920(const Array01343a80<Object01343880 *> *bodies,
 
                 Record00220c10 found(a, b, c, plane, 0);
                 found.unknown48 = body;
-                found.unknown50 = face.words;
-                found.unknown5c = face.unknown54;
+                found.unknown50.words = face.words;
+                found.unknown50.index = face.unknown54;
                 found.mark.index = face.index;
 
                 /* every bit without a record; else what each record gives for the bits of the

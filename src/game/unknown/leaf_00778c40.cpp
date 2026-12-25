@@ -13,10 +13,10 @@ void Object016acfd0::slot14(Pose0077bac0 *pose)
     goHome();
     if (!unknown68->unknown1330) {
         unknown68->turn(pose->rotation.xyzw);
-        const Vector0077bac0 &position = pose->position;
+        const Float4A &position = pose->position;
         if (sqrtf(position.x * position.x + position.y * position.y + position.z * position.z) >
             5e-5f)
-            unknown68->move(position - unknown68->unknown1440);
+            unknown68->move(Vector0077bac0(position) - unknown68->unknown1440);
     }
     unknown24.unknown18 = unknown68->unknown1b0c;
 }

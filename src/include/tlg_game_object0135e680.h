@@ -11,49 +11,7 @@
 #include "tlg_game_object0139b6b0.h"
 #include "tlg_game_state0134b090.h"
 #include "tlg_game_part0134af20.h"
-
-/* derived name: a path's entries, 64 bytes each, aligned 16, the reference at +0x38 (0x135f4e0: `shl rax,
- * 6; mov r15, [rcx+rax+0x38]`; the block made with alignment 16 in FUN_0135f390). An entry is what a part's
- * query fills in: FUN_007204d0 reads the normal, the fraction, the int, the 16 bytes and the object at one
- * set of offsets, whichever of the two it goes by (0x722271, 0x7222f7, 0x7226c5, 0x72271f) */
-typedef Array05943280<Result0134af20> Object0135f4e0;
-
-/* derived names: the part of Object016cb318 from +0xb0 (FUN_0135f390 is
- * called with its address: 0x6156ff, 0x723484, 0x723609, 0x7238b1,
- * 0x135ec83): two points the entries' values are taken between (+0x0 and
- * +0x10), the entries at +0x30 and a pointer at +0x48; the rest not traced */
-struct Object0135f390 /* derived name */
-{
-    Float4A unknown0;  /* +0x0 */
-    Float4A unknown10; /* +0x10 */
-    u8 unknown20[0x10];
-    /* +0x30: with its lock (+0x44, cleared at 0x6156de) */
-    Array01343a80<Result0134af20> entries30;
-    void *unknown48; /* +0x48 */
-};
-
-/* FUN_0135f390 (leaf_0135f390.cpp): the path's pointer cleared and its
- * entries emptied to no capacity */
-void FUN_0135f390(Object0135f390 *object);
-
-/* derived names: the state of a path's query, State0134b090's shape over
- * the path: an int, a pointer and the path at +0x10, reset by the
- * constructor (0x6156e9 to 0x6156ff). 0x60 bytes. */
-struct PathState016cb318 { /* derived name */
-
-    PathState016cb318()
-    {
-        unknown0 = 0;
-        unknown8 = 0;
-        FUN_0135f390(&path10);
-    }
-
-    int unknown0;          /* +0x0 */
-    void *unknown8;        /* +0x8 */
-    Object0135f390 path10; /* +0x10: its entries at +0x40 */
-};
-
-static_assert(sizeof(PathState016cb318) == 0x60, "PathState016cb318");
+#include "tlg_game_pathstate016cb318.h"
 
 /* derived names: a choice made once: whether it was made, and the index of
  * the entry chosen, -1 for none */
@@ -72,9 +30,16 @@ struct Pick0135f640 { /* derived name */
     int index; /* +0x4 */
 };
 
-/* derived name: the class whose vtable is at 0x16cb318
- * (config/vtables.derived.base.txt, stored by FUN_00615670, FUN_007204d0
- * and FUN_0135e680): two slots, the destructors (the vtable at 0x16cb358
+/* FUN_00cf8120 (leaf_00cf8120.cpp): the object handed to the world's collector */
+void FUN_00cf8120(Object016b9108 *object);
+
+/* derived name: a detector over the shape it holds, one template and two of its instances: the sphere's,
+ * whose vtable is at 0x16cb318 (config/vtables.derived.base.txt, stored by FUN_00615670, FUN_007204d0
+ * and FUN_0135e680), and the capsule's, 0x16cb7b0 (stored by FUN_007204d0 and by 0x1368710). READ: the
+ * two destructors, 0x135e680 and 0x1368710, are the same 0x23f bytes but for the vtable; the two
+ * constructors in FUN_007204d0 (0x723407 to 0x7237b0, 0x723591 to 0x723d32) are the same steps at the same
+ * offsets, each storing its own vtable first; +0xc8 or +0xcc of the shape is all that tells them apart.
+ * INFERRED from that: a template and not two classes. Its sphere: two slots, the destructors (the vtable at 0x16cb358
  * holds the same two). A member at +0x120 of Object016adec8
  * (leaf_007af0d0.cpp), destroyed there by a call of the destructor, and an
  * element of the array of three at +0x530 of PointingCamera
@@ -87,17 +52,27 @@ struct Pick0135f640 { /* derived name */
  * and the state at +0x10 (tlg_game_state0134b090.h; its part's counted
  * reference at +0x88), built by FUN_00615670's call of its constructor.
  * The rest is not traced. */
-class Object016cb318 /* derived name */
+template <class Shape> class Detector0135e680 /* derived name */
 {
   public:
     /* inlined in the constructor of the class over it (0x615670): the three
      * queries built, the references empty, the state's part reset again */
-    Object016cb318()
+    Detector0135e680()
     {
         state10.part10.reset();
     }
 
-    virtual ~Object016cb318();
+    /* the same with a shape given: held, handed to the world's collector, and the state's part
+     * reset behind that (0x7235a0 to 0x723d32 in FUN_007204d0, all ahead of the derived class's
+     * vtable at 0x723d50) */
+    explicit Detector0135e680(Shape *shape)
+    {
+        held1e0.set(shape);
+        FUN_00cf8120(held1e0.get());
+        state10.part10.reset();
+    }
+
+    virtual ~Detector0135e680();
 
     /* derived names: whether the object has a point now: with its entries
      * in use (+0x1c4) when one is picked (+0x1d8), else when its state's
@@ -172,6 +147,14 @@ class Object016cb318 /* derived name */
         held1e0.get()->setRadius(radius);
     }
 
+    /* derived names: the shape sent from one place to the other with a turn, looking for what the
+     * filter names, and what it meets kept: along a path when there is an owner or a mask to pass
+     * over, else by the state's part. FUN_0135ead0 is the sphere's instance; the capsule's has one
+     * use and stands in line there (0x7237b7 to 0x723bcd in FUN_007204d0), the same steps at the same
+     * offsets (tlg_game_segment0135ead0.h) */
+    void detect(const Float4A &from, const Float4A &to, const Float4A &rotation, int filter,
+                Object016b9108 *owner, int mask, int immediate); /* derived name */
+
   private:
     u8 unknown8[0x8];
     State0134b090 state10;               /* +0x10: its part's reference at +0x88 */
@@ -185,13 +168,26 @@ class Object016cb318 /* derived name */
     u8 unknown1dc[0x4];
 
   protected:
-    Ref00503fb0<PhysicsShapeSphere> held1e0; /* +0x1e0: the sphere */
+    Ref00503fb0<Shape> held1e0; /* +0x1e0: the shape */
 
   private:
     u8 unknown1e8[0x8];
 };
 
-static_assert(sizeof(Object016cb318) == 0x1f0, "Object016cb318");
+/* the two instances the executable holds, by their vtables' addresses */
+typedef Detector0135e680<PhysicsShapeSphere> Object016cb318;  /* derived name */
+typedef Detector0135e680<PhysicsShapeCapsule> Object016cb7b0; /* derived name */
+
+static_assert(sizeof(Object016cb318) == 0x1f0 && sizeof(Object016cb7b0) == 0x1f0,
+              "Detector0135e680");
+
+/* derived names: the two destructors and the readers whose bodies stand in units of their own
+ * (leaf_0135f4d0.cpp, leaf_01368710.cpp, leaf_01368450.cpp) */
+template <> Detector0135e680<PhysicsShapeSphere>::~Detector0135e680();
+template <> Detector0135e680<PhysicsShapeCapsule>::~Detector0135e680();
+template <> const Result0134af20 &Detector0135e680<PhysicsShapeSphere>::result() const;
+template <> Result0134af20 &Detector0135e680<PhysicsShapeSphere>::result();
+template <> Float4 Detector0135e680<PhysicsShapeSphere>::FUN_01368450() const;
 
 /* derived name: the class whose vtable is at 0x16cb358, over
  * Object016cb318: its constructor FUN_00615670 builds the base (storing
@@ -203,32 +199,20 @@ class Object016cb358 : public Object016cb318 /* derived name */
 {
   public:
     Object016cb358(); /* 0x615670 (leaf_00615670.cpp) */
+
+    /* over a sphere that is there already (0x723591 to 0x723d50 in FUN_007204d0) */
+    explicit Object016cb358(PhysicsShapeSphere *sphere) : Object016cb318(sphere) {}
 };
 
-/* derived name: the class whose vtable is at 0x16cb7b0
- * (config/vtables.derived.base.txt, stored by FUN_007204d0 and by its
- * destructor 0x1368710, whose row is named for the address, D15): the
- * destructor is Object016cb318's instruction for instruction but for the
- * vtable, so the members it tears down are the same at the same offsets.
- * The class of vtable 0x16cb718 is built on it (leaf_01369c70.cpp). What
- * the two classes share beyond these members is not traced. */
-class Object016cb7b0 /* derived name */
+/* derived name: the class whose vtable is at 0x16cb718, over the capsule's detector as Object016cb358 is
+ * over the sphere's (0x723407 to 0x7237db in FUN_007204d0, the base's vtable first). Its destructors are
+ * 0x1369c70 and 0x1369c80 (leaf_01369c70.cpp) */
+class Object016cb718 : public Object016cb7b0 /* derived name */
 {
   public:
-    virtual ~Object016cb7b0();
+    explicit Object016cb718(PhysicsShapeCapsule *capsule) : Object016cb7b0(capsule) {}
 
-  private:
-    u8 unknown8[0x80];
-    Ref00503fb0<Object016b9108> held88; /* +0x88 */
-    u8 unknown90[0x50];
-    Object0135f4e0 entriese0; /* +0xe0 */
-    u8 unknownf8[0xb0];
-    Ref00503fb0<Object016b9108> held1a8; /* +0x1a8 */
-    u8 unknown1b0[0x18];
-    Ref00503fb0<Object016b9108> held1c8; /* +0x1c8 */
-    u8 unknown1d0[0x10];
-    Ref00503fb0<Object016b9108> held1e0; /* +0x1e0 */
-    u8 unknown1e8[0x8];
+    virtual ~Object016cb718();
 };
 
 #endif

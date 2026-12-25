@@ -280,10 +280,9 @@ class Object016c0ed8 : public Object00c1b7f0, public Object013cd320 /* derived n
     void FUN_01039fe0(); /* derived name */
 
   private:
-    /* derived names: bodies in line in FUN_01035ba0 (func_01046bb0.cpp): the rate and a leg's
-     * move are there twice each; the stay holds a Name of its own (0x1037b1c to 0x1037fe2) */
+    /* derived names: bodies in line in FUN_01035ba0 (func_01046bb0.cpp): the rate is there twice;
+     * the stay holds a Name of its own (0x1037b1c to 0x1037fe2) */
     void readRate();
-    void moveLeg(Track016d5458 &leg, const Frame016c1128 &hip, const Frame016c1128 &foot);
     int staysPut(int foot);
 };
 

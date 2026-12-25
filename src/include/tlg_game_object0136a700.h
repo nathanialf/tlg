@@ -61,17 +61,6 @@ struct Record01364660 { /* derived name */
     Array01343a80<int> bitFields; /* derived name */
 };
 
-/* derived name: two floats set together (one 8-byte store of the pair) */
-struct Range01364830 { /* derived name */
-
-    Range01364830() {}
-
-    Range01364830(float low, float high) : low(low), high(high) {}
-
-    float low;  /* +0x0 */
-    float high; /* +0x4 */
-};
-
 /* derived names: a record FUN_01360fd0, FUN_01364e80 and FUN_0136a700
  * reset by FUN_01364830 (leaf_01364830.cpp); every field below is one that
  * reset stores, typed from its store's width and constant, but for the two
@@ -80,8 +69,10 @@ struct Range01364830 { /* derived name */
 struct Record01364830 { /* derived name */
     Record01364830();   /* in FUN_01360fd0 (func_006dbd70.cpp) */
 
-    void *unknown0;                           /* +0x0 */
-    Range01364830 range8;                     /* +0x8 */
+    int isDetect;                             /* +0x0: registered "Ground_IsDetect" */
+    int isDetectForward;                      /* +0x4: "Ground_IsDetectForward" */
+    int isDetectLanding;                      /* +0x8: "Ground_IsDetectLanding" */
+    float heightDiff;                         /* +0xc: "Ground_HeightDiff" */
     Value004af700 point10;                    /* +0x10 */
     Value004af700 point20;                    /* +0x20 */
     Value004af700 point30;                    /* +0x30 */
@@ -111,7 +102,7 @@ struct Record01364830 { /* derived name */
     u8 cleared1d0[0x10]; /* +0x1d0 */
     int unknown1e0;      /* +0x1e0 */
     float best1e4;       /* +0x1e4 */
-    int unknown1e8;      /* +0x1e8 */
+    float unknown1e8;    /* +0x1e8 */
     float unknown1ec;    /* +0x1ec */
     int unknown1f0;      /* +0x1f0 */
     /* +0x1f4: registered "Ground_ContinuationDirectionTime" */

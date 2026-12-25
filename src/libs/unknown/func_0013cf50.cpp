@@ -44,13 +44,15 @@ static inline void includeCentreSum(hkAabbUint32 &sums, const u32 (&sum)[3]) /* 
     }
 }
 
-/* It halved into a box of centres (0x13ca3f to 0x13caba), whose keys no
- * job reads. derived name. */
+/* It halved into a box of centres, the maxima first (0x13ca58 to 0x13ca87),
+ * whose keys no job reads. derived name. */
 static inline void halveSums(const hkAabbUint32 &sums, hkAabb16 &centres) /* derived name */
 {
     for (int i = 0; i < 3; i++) {
-        centres.min[i] = u16(sums.min[i] >> 1);
         centres.max[i] = u16(sums.max[i] >> 1);
+    }
+    for (int i = 0; i < 3; i++) {
+        centres.min[i] = u16(sums.min[i] >> 1);
     }
 }
 
@@ -73,11 +75,11 @@ static inline int splitJob(const hkAabb16 &centres, int start, int count, const 
     if (extent[axis] < extent[2]) {
         axis = 2;
     }
+    const u32 split = centres.max[axis] + centres.min[axis];
     // named: the base loads it alone (0x13c544), which -g leaves unfolded only for a named value
     const u32 longest = extent[axis]; /* derived name */
     int mid;
     if (longest >= 2) {
-        const u32 split = centres.max[axis] + centres.min[axis];
         hkAabbUint32 sumsA;
         hkAabbUint32 sumsB;
         setEmpty(sumsA);
@@ -91,8 +93,10 @@ static inline int splitJob(const hkAabb16 &centres, int start, int count, const 
                 if (sumI[axis] > split) {
                     break;
                 }
-                includeCentreSum(sumsA, sumI);
+                // the step is ahead of the grow in both scans: with it behind, no order of the six
+                // operations comes out as the base has them (0x13c676 to 0x13c6b4)
                 i++;
+                includeCentreSum(sumsA, sumI);
             }
             u32 sumJ[3];
             while (j > i) {
@@ -100,8 +104,8 @@ static inline int splitJob(const hkAabb16 &centres, int start, int count, const 
                 if (sumJ[axis] <= split) {
                     break;
                 }
-                includeCentreSum(sumsB, sumJ);
                 j--;
+                includeCentreSum(sumsB, sumJ);
             }
             if (i >= j) {
                 break;
@@ -130,9 +134,6 @@ static inline int splitJob(const hkAabb16 &centres, int start, int count, const 
  * than a leaf holds kept for the end, else its keys split and two nodes taken
  * for the halves; then each kept job made one leaf (0x13de80). derived
  * name. */
-// NONMATCHING: the six grows of each scan come out of the scheduler in another order
-// (0x13c676 to 0x13c6b4, 0x13c794 to 0x13c7ea; the exchange, 0x13c86e to 0x13c936, has the
-// maxima first), and the registers after them.
 void FUN_0013c340(BroadPhaseTree00142a40 *tree, int nodeIndex, const hkAabb16 *centres,
                   const hknpBody *bodies, int *keys, int numKeys)
 {
@@ -194,7 +195,7 @@ void FUN_0013c340(BroadPhaseTree00142a40 *tree, int nodeIndex, const hkAabb16 *c
     }
 }
 
-void BroadPhaseTree00142a40::FUN_0013cf50(u32 bodyIndex, const hknpBody *bodies)
+void BroadPhaseTree00142a40::FUN_0013cf50(u32 bodyIndex, hknpBody *bodies)
 {
     Entry entry;
     entry.key = bodyIndex;
@@ -217,7 +218,7 @@ void BroadPhaseTree00142a40::FUN_0013cf50(u32 bodyIndex, const hknpBody *bodies)
     } else {
         leafIndex = FUN_001981e0(&nodes.elements[root], this, entry.centre.sum, -1);
     }
-    FUN_0013bc20(&entry, 1, bodies, this, leafIndex);
+    FUN_0013bc20(&entry.key, 1, bodies, this, leafIndex);
     nodes.FUN_00197610(&nodes.elements[root]);
 }
 
@@ -285,6 +286,82 @@ void FUN_0013d110(const u32 *keys, int numKeys, const hknpBody *bodies,
             node.aabb = aabb;
         }
     }
+}
+
+/* The bodies of one leaf added to it: their indices gathered from the leaf's
+ * run of the keys into a buffer of the thread's stack. The run's number comes
+ * ahead of its first key: the caller evaluates k first (0x13d800) and makes
+ * the key's address itself (0x13d9a6 ahead of 0x13d9a8); the order of the two
+ * parameters is inferred from that. derived name. */
+static inline void addBodiesToLeaf(BroadPhaseTree00142a40 *tree, const u32 *bodyIndices,
+                                   int numKeys, const KeyIndex0013b870 *keys, hknpBody *bodies,
+                                   int nodeIndex) /* derived name */
+{
+    LocalBuffer<u32> indices(numKeys);
+    u32 *out = indices.data;
+    for (int i = 0; i < numKeys; i++) {
+        *out++ = bodyIndices[keys[i].index];
+    }
+    FUN_0013bc20(indices.data, numKeys, bodies, tree, nodeIndex);
+}
+
+/* derived name: the bodies' boxes added to the tree, each body's broad phase id given the layer:
+ * the last body on its own when the tree is empty, which gives it its first leaf; then the leaf
+ * nearest each body's centre found and gathered with the body's place in the list, both in
+ * buffers of the thread's stack, the leaves sorted, the bodies of each leaf added to it together
+ * and the tree refitted. */
+void BroadPhaseTree00142a40::FUN_0013d530(u8 layer, const u32 *bodyIndices, int numBodies,
+                                          hknpBody *bodies)
+{
+    if (root == Node::NO_CHILD) {
+        numBodies--;
+        hknpBody &body = bodies[bodyIndices[numBodies]];
+        body.broadPhaseId = (u32(layer) << 29) | (body.broadPhaseId & 0x1fffffff);
+        FUN_0013cf50(bodyIndices[numBodies], bodies);
+        if (numBodies == 0) {
+            return;
+        }
+    }
+
+    numEntries += numBodies;
+    {
+        // Both buffers are given back ahead of the refit (0x13da39 to 0x13dab7, 0x13dace).
+        LocalBuffer<int> leaves(numBodies);
+        LocalBuffer<KeyIndex0013b870> keys(numBodies);
+        for (int i = 0; i < numBodies; i++) {
+            hknpBody &body = bodies[bodyIndices[i]];
+            u32 centre2[3]; /* derived name: twice the centre */
+            for (int axis = 0; axis < 3; axis++) {
+                centre2[axis] = (body.aabb.max[axis] >> 1) + (body.aabb.min[axis] >> 1);
+            }
+            body.broadPhaseId = (u32(layer) << 29) | (body.broadPhaseId & 0x1fffffff);
+            leaves.data[i] = FUN_001981e0(&nodes.elements[root], this, centre2, -1);
+        }
+        for (int i = 0; i < numBodies; i++) {
+            keys.data[i].key = leaves.data[i];
+            keys.data[i].index = i;
+        }
+
+        hkAlgorithm::quickSort(keys.data, numBodies, hkAlgorithm::less<KeyIndex0013b870>());
+        int nodeIndex = -1;
+        int first = -1;
+        for (int k = 0; k < numBodies; k++) {
+            // read once and kept over the call (0x13d7e0, 0x13d912)
+            const int index = keys.data[k].index; /* derived name */
+            // named: the base loads it alone (0x13d7e9), as at 0x13dc30 below
+            const int leaf = leaves.data[index]; /* derived name */
+            if (leaf != nodeIndex) {
+                if (nodeIndex != -1) {
+                    addBodiesToLeaf(this, bodyIndices, k - first, keys.data + first, bodies,
+                                    nodeIndex);
+                }
+                first = k;
+                nodeIndex = leaves.data[index];
+            }
+        }
+        addBodiesToLeaf(this, bodyIndices, numBodies - first, keys.data + first, bodies, nodeIndex);
+    }
+    nodes.FUN_00197610(&nodes.elements[root]);
 }
 
 /* The bodies of one leaf removed from it: their indices gathered from the
@@ -448,13 +525,11 @@ static inline void appendEntries(BroadPhaseTree00142a40::Entry *list,
 // D35. Classified: the leaf jobs' gather loop stands twice in the base
 // (0x140250, 0x140430), split on the split test behind the loop's guard
 // (0x140221, 0x140237): the unswitch at -O2 of D42, which the installed
-// compiler does not make (D173). Open beside it: the centres box is promoted
-// across the gather loop's calls in the base, which needs FUN_0013c340
-// defined in this unit (its centres argument then nocapture, so the box does
-// not escape); the two dissolve loops' block order; the extent, read and
-// shifted again behind the left one (0x13f2ec, 0x13ed26); the dissolved
-// boxes' stores, counted from the key in the base (0x13f22c); the other
-// buffer's index, shifted once in the base (0x13eaef).
+// compiler does not make (D173). Open beside it: the two dissolve loops'
+// block order; the extent, read and shifted again behind the left one
+// (0x13f2ec, 0x13ed26); the dissolved boxes' stores, counted from the key in
+// the base (0x13f22c); the other buffer's index, shifted once in the base
+// (0x13eaef).
 void FUN_0013e090(BroadPhaseLayers00142a40 *layers, BroadPhaseTree00142a40 *tree,
                   const hknpBody *bodies, int layer, bool keepAabbs, int maxAgedLeaves)
 {

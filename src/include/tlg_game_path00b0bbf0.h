@@ -32,9 +32,9 @@ struct Support00776990 { /* derived name */
  * next and previous points, each with a flag saying it is there */
 struct PathPoint00b0bbf0 { /* derived name */
     Float4 position;       /* +0x0 */
-    u8 unknown10[0x10];
-    Float4 direction; /* +0x20 */
-    Float4 side;      /* +0x30 */
+    Float4 end;            /* +0x10: where the way from it ends (FUN_00759270) */
+    Float4 direction;      /* +0x20 */
+    Float4 side;           /* +0x30 */
     u8 unknown40[0x10];
     u32 flags;       /* +0x50 */
     float length;    /* +0x54 */
@@ -55,6 +55,18 @@ inline int indexOfPoint(const Array05943280<PathPoint00b0bbf0> &points, u64 valu
 {
     for (unsigned i = 0; i < points.size(); ++i)
         if (points.at(i).support.is(value, object))
+            return i;
+    return -1;
+}
+
+/* derived name: the same over points an owner only borrows, a block and a
+ * number (the walker's, FUN_00790260: 0x79032c to 0x790374, and FUN_0078ef00
+ * at 0x78efa5 to 0x78efdd) */
+inline int indexOfPoint(const PathPoint00b0bbf0 *points, unsigned number, u64 value,
+                        const Object016b9108 *object)
+{
+    for (unsigned i = 0; i < number; ++i)
+        if (points[(int)i].support.is(value, object))
             return i;
     return -1;
 }

@@ -7,15 +7,18 @@
 #include "tlg_game_array01343a80.h"
 #include "tlg_game_creation.h"
 #include "tlg_game_entry01388db0.h"
+#include "tlg_game_float2.h"
 #include "tlg_game_name.h"
 #include "tlg_game_object016b9108.h"
 
 /* derived names: a spear info, an element of the array at +0x150, 16
  * bytes: found by its word at +0xc from the last one down (FUN_00a16960,
- * FUN_00a167f0); its first twelve bytes are not traced */
+ * FUN_00a167f0); its first twelve bytes are the triangle and the point of it
+ * that FUN_00a15c80 puts in the record of the attached projectile */
 struct SpearInfo016ce150 { /* derived name */
-    u32 unknown0[3];
-    int id; /* +0xc */
+    int triangle;          /* +0x0 */
+    Float2Data point;      /* +0x4 */
+    int id;                /* +0xc */
 };
 
 /* derived names: the class whose vtable is at 0x16ce150

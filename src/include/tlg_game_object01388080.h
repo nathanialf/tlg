@@ -34,6 +34,7 @@
 #include "tlg_game_object016bdb18.h"
 #include "tlg_game_objectlist.h"
 #include "tlg_game_source00e70120.h"
+#include "tlg_game_pathstate016cb318.h"
 #include "tlg_game_state0134b090.h"
 #include "tlg_types.h"
 
@@ -348,6 +349,9 @@ struct CommandQueue05938c40 { /* derived name */
     virtual void query(BoxQuery013398d0 *query); /* derived name */
     /* slot 19 (`call [rax+0x98]`, 0x21eb10): the faces of one body a box meets */
     virtual void query(FaceQuery0021e920 *query); /* derived name */
+    virtual void slot20();                        /* derived name; not traced */
+    /* slot 21 (`call [rax+0xa8]`, 0x135ed76 and 0x723a31): what stands along a path */
+    virtual void query(PathState016cb318 *state); /* derived name */
 
     /* derived names: a reader's place in the count at +0x360 taken and given back. Defined out of
      * line in leaf_01345900.cpp: the base holds no body of either (the link drops unreferenced

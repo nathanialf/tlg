@@ -7238,12 +7238,12 @@ struct BroadPhaseTree00142a40 /* derived name */
      * the entry goes to found from the root (0x1981e0); the entry put in
      * that leaf (0x13bc20) and the tree refitted (0x197610). derived
      * name. */
-    void FUN_0013cf50(u32 bodyIndex, const struct hknpBody *bodies);
+    void FUN_0013cf50(u32 bodyIndex, struct hknpBody *bodies);
 
     /* Several bodies' boxes added (0x13d530; the layers' additions at
-     * 0x1411d9), the layer they go to first. derived name. */
-    void FUN_0013d530(u8 layer, const u32 *bodyIndices, int numBodies,
-                      const struct hknpBody *bodies);
+     * 0x1411d9), the layer they go to first: written in each body's broad
+     * phase id (0x13d58c, 0x13d71a). derived name. */
+    void FUN_0013d530(u8 layer, const u32 *bodyIndices, int numBodies, struct hknpBody *bodies);
 
     /* The tree rebuilt over bodies' boxes (0x13b940): the boxes gathered
      * in the thread's stack, the tree built over them and the bodies' ids
@@ -7315,10 +7315,10 @@ int FUN_001981e0(BroadPhaseTree00142a40::Node *node, BroadPhaseTree00142a40 *tre
  * updates at 0x13bac3 and 0x14319c start from the root). derived name. */
 void FUN_00198830(int nodeIndex, const BroadPhaseTree00142a40 *tree, hkArray<int> &leavesOut);
 
-/* Entries put in a leaf's bucket (0x13bc20), the bodies' boxes read.
- * derived name. */
-void FUN_0013bc20(const BroadPhaseTree00142a40::Entry *entries, int numEntries,
-                  const hknpBody *bodies, BroadPhaseTree00142a40 *tree, int nodeIndex);
+/* Bodies put in a leaf's bucket by their indices (0x13bc20, four bytes apart at 0x13bcf0),
+ * their broad phase ids pointed at the node (0x13bd42). derived name. */
+void FUN_0013bc20(const u32 *bodyIndices, int numBodies, hknpBody *bodies,
+                  BroadPhaseTree00142a40 *tree, int nodeIndex);
 
 /* A record 0x14a990 fills and sorts (derived names), 0x50 bytes: three
  * vectors; a key at +0x30, a float's bits made to sort as unsigned (the

@@ -15,7 +15,7 @@ extern Type00503fb0 *D_57d4a68; /* derived name: the component's type */
  * is 1, the body at +0x68 takes the two references at +0x110 and +0x118,
  * and, when the first holds a node with a component of the type D_57d4a68
  * points to, the component's int at +0x3e0; the argument is not read */
-void Object016ac990::slot17(Context0079c700 *)
+void Object016ac990::slot17(Pose0077bac0 *)
 {
     if (unknown104 == 1) {
         Body0077bac0 *body = unknown68;

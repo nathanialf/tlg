@@ -38,8 +38,8 @@ class Object016ac990 : public Object00774560 /* derived name */
     }
 
     virtual ~Object016ac990();
-    virtual void slot14(Pose0077bac0 *pose);       /* FUN_00764ff0 */
-    virtual void slot17(Context0079c700 *context); /* FUN_00765280 */
+    virtual void slot14(Pose0077bac0 *pose); /* FUN_00764ff0 */
+    virtual void slot17(Pose0077bac0 *pose); /* FUN_00765280 */
 
   private:
     Name namefc;  /* +0xfc: empty from the constructor, released by the destructor */

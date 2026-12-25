@@ -18,7 +18,7 @@
 // base keeps the three `vmulss` by the fraction in each arm, its tail merged from 0x1368501). The
 // fold is refused only when the load has a second use or a store follows it in its block
 // (InstCombinePHI.cpp:247-282, 318-326): the lead is what else read or wrote there.
-Float4 Object016cb318::FUN_01368450() const
+template <> Float4 Object016cb318::FUN_01368450() const
 {
     Float4 start;
     Float4 direction;

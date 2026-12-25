@@ -1165,7 +1165,7 @@ _ZTV12Part016cb1a0 0x16cb1a0 Part016cb1a0 derived ctor FUN_005b05b0 merges _ZTV1
 _ZTV14Object016cb240 0x16cb240 Object016cb240 derived ctor FUN_0135c520 # stored by FUN_0135c520 FUN_0135de10
 _ZTV14Object016cb260 0x16cb260 Object016cb260 derived ctor FUN_005c6060 # stored by FUN_005c6060 FUN_005c6620
 _ZTV14Object016cb2f0 0x16cb2f0 Object016cb2f0 derived ctor FUN_00614980 # stored by FUN_00614980 FUN_0135f7e0
-_ZTV14Object016cb318 0x16cb318 Object016cb318 derived ctor FUN_00615670 # stored by FUN_00615670 FUN_007204d0 FUN_0135e680
+_ZTV16Detector0135e680I18PhysicsShapeSphereE 0x16cb318 Detector0135e680<PhysicsShapeSphere> derived ctor FUN_00615670 # stored by FUN_00615670 FUN_007204d0 FUN_0135e680
 _ZTV14Object016cb358 0x16cb358 Object016cb358 derived ctor FUN_00615670 # stored by FUN_00615670 FUN_007204d0
 _ZTV14Object016cb378 0x16cb378 Object016cb378 derived ctor FUN_0061cee0 # stored by FUN_0061cee0 FUN_0135fc40 FUN_0135fd80
 _ZTV14Object016cb3b0 0x16cb3b0 Object016cb3b0 derived ctor FUN_00623110 # stored by FUN_00623110 FUN_0135fed0
@@ -1176,7 +1176,7 @@ _ZTV14Object016cb648 0x16cb648 Object016cb648 derived ctor FUN_0069bed0 # stored
 _ZTV15JobTask00d680b0 0x16cb680 JobTask00d680b0 derived ctor FUN_00d6c0a0 # stored by FUN_00d6c0a0 FUN_01337360
 _ZTV14Object016cb738 0x16cb738 Object016cb738 derived ctor FUN_013695d0 # stored by FUN_013695d0 FUN_01369e30
 _ZTV14Object016cb788 0x16cb788 Object016cb788 derived ctor FUN_01368dd0 # stored by FUN_01368dd0 FUN_0136a140
-_ZTV14Object016cb7b0 0x16cb7b0 Object016cb7b0 derived ctor FUN_007204d0 # stored by FUN_007204d0 FUN_01368710
+_ZTV16Detector0135e680I19PhysicsShapeCapsuleE 0x16cb7b0 Detector0135e680<PhysicsShapeCapsule> derived ctor FUN_007204d0 # stored by FUN_007204d0 FUN_01368710
 _ZTV14Object016cb8f8 0x16cb8f8 Object016cb8f8 derived ctor FUN_00783b40 # stored by FUN_00783b40 FUN_00f871d0 FUN_0136b9f0
 _ZTV14Object016cb958 0x16cb958 Object016cb958 derived ctor FUN_007a2150 # stored by FUN_007a2150 FUN_0136c1e0 FUN_0136c2a0
 _ZTV14Object016cb990 0x16cb990 Object016cb990 derived ctor FUN_007a2300 # stored by FUN_007a2300 FUN_0136c060 FUN_0136c120

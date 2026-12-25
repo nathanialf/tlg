@@ -11,7 +11,7 @@ struct Record01344560 { /* derived name */
     Float4A unknown0;   /* +0x0 */
     Float4A unknown10;  /* +0x10 */
     Float4A unknown20;  /* +0x20 */
-    Float4A unknown30;  /* +0x30 */
+    Float4A unknown30;  /* +0x30: the direction from the first point to the second (0x20cb12) */
     void *unknown40;    /* +0x40 */
     Float4A unknown50;  /* +0x50 */
     Float4A unknown60;  /* +0x60 */
@@ -19,8 +19,8 @@ struct Record01344560 { /* derived name */
     Float4A unknown80;  /* +0x80 */
     Float4A unknown90;  /* +0x90 */
     Float4A unknowna0;  /* +0xa0 */
-    int unknownb0;      /* +0xb0 */
-    int unknownb4;      /* +0xb4 */
+    float unknownb0;    /* +0xb0: how far apart the two are: a float's compare (0x20cb5f) */
+    int unknownb4;      /* +0xb4: its triangle among the grid's, negative for none (0x20cacb) */
     int unknownb8;      /* +0xb8 */
 };
 

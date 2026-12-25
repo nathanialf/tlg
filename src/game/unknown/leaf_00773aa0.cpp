@@ -3,7 +3,7 @@
 
 /* derived name: the class's own step before slot 17 hands its fields to
  * the body (not written) */
-void FUN_0076f970(Object016accb0 *self, Context0079c700 *context);
+void FUN_0076f970(Object016accb0 *self, Pose0077bac0 *pose);
 
 /* derived names: slot 17 of the vtable at 0x16accb0: when slot 22 allows
  * it, after FUN_0076f970, the body at +0x68 is given the member the int at
@@ -12,11 +12,11 @@ void FUN_0076f970(Object016accb0 *self, Context0079c700 *context);
  * class's fields from +0x134 and its two Names, whether a side of the
  * body's object at +0x5c70 is active (asked only when bit 0x10 of +0x5bf2
  * is set), that object's flags and the float at +0x160 */
-void Object016accb0::slot17(Context0079c700 *context)
+void Object016accb0::slot17(Pose0077bac0 *pose)
 {
     if (!slot22())
         return;
-    FUN_0076f970(this, context);
+    FUN_0076f970(this, pose);
     Body0077bac0 *body = unknown68;
     const Group00773aa0 *group = body->groups5c18[unknown10c];
     Object016b9108 *member = group->members[unknown130];

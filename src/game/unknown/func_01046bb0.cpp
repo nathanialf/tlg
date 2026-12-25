@@ -646,10 +646,11 @@ static inline Float4A solid(const Float4A &colour)
 }
 
 /* derived name: a leg moved with the hip so that its foot reaches its frame (0x10395fb to
- * 0x10397b0, 0x10397b3 to 0x103995b). The colour is made in the call's own arguments: the slot is
- * read ahead of the palette's guard (0x1039689 and 0x103968d, 0x103983c and 0x1039840). */
-inline void Object016c0ed8::moveLeg(Track016d5458 &leg, const Frame016c1128 &hip,
-                                    const Frame016c1128 &foot)
+ * 0x10397b0, 0x10397b3 to 0x103995b). It reads nothing of the instance but through the leg. The
+ * second foot's frame is an argument: its address is made ahead of the leg's own test (0x103976b,
+ * used at 0x1039815). The colour is made in the call's own arguments: the slot is read ahead of
+ * the palette's guard (0x1039689 and 0x103968d, 0x103983c and 0x1039840). */
+static void moveLeg(Track016d5458 &leg, const Frame016c1128 &hip, const Frame016c1128 &foot)
 {
     leg.shiftFrames();
     Track016d5458 *moved = &leg;
@@ -1095,8 +1096,10 @@ void Object016c0ed8::FUN_01035ba0(Context016b4560 *context) /* derived name */
                 const int bone = trackc60.bone(0);
                 FUN_013ce2d0(&hip.unknown0, bone, poses);
                 FUN_013ce660(&hip.unknown10, bone, poses);
-                moveLeg(trackd50, hip, feet[0]);
-                moveLeg(tracke90, hip, feet[1]);
+                /* inferred: a loop over the two feet, as the feet's own above (0x1039484 to
+                 * 0x103953c), the leg chosen by its number as at 0x1037e8d and 0x103804b */
+                for (int i = 0; i < 2; ++i)
+                    moveLeg(i == 0 ? trackd50 : tracke90, hip, feet[i]);
                 if (unknown1164 > 0.0f) {
                     layPoses(trackd50);
                     layPoses(tracke90);

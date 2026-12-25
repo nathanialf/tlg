@@ -5,8 +5,7 @@ extern Type00503fb0 *D_5939080; /* derived name: the scene node's type */
 extern Type00503fb0 *D_5948180; /* derived name: a component's type (leaf_00e7c590.cpp) */
 
 /* derived name: not traced (0x7595d0, 2582 bytes) */
-void FUN_007595d0(Part007595d0 *part, Context0079c700 *context, Body0077bac0 *body,
-                  Object016b9108 *held);
+void FUN_007595d0(Part007595d0 *part, Pose0077bac0 *pose, Body0077bac0 *body, Object016b9108 *held);
 
 /* derived name: the constructor (tlg_game_object016ad9f8.h): its base
  * Object00774560 is built from the name passed on (FUN_00774370), the Name,
@@ -58,11 +57,11 @@ void Object016ad9f8::slot14(Pose0077bac0 *pose)
 // Round 1373C (no compile): a `return` inside the scope and the scope's end share one cleanup in
 // clang 3.7 (CGCleanup.cpp:697 on, one block and a switch on the destination), so the early exit
 // alone cannot give two; the base's two are two cleanups in the source
-void Object016ad9f8::slot17(Context0079c700 *context)
+void Object016ad9f8::slot17(Pose0077bac0 *pose)
 {
     Body0077bac0 *body = unknown68;
     if (body->items5fe0.size() == 0 && held158.get()) {
-        FUN_007595d0(&body->part5f50, context, body, held158.get());
+        FUN_007595d0(&body->part5f50, pose, body, held158.get());
         return;
     }
     if (body->current5ff8 == -1)

@@ -29,7 +29,7 @@ void Object016ad480::slot11()
 // SLP's 16-store chunks: a static constant gives +0x29c as the base's, then
 // +0x2b8..+0x2c4 as one vector; an extern one folded at the link, one 8-wide
 // vector at +0x29c
-void Object016ad480::slot15()
+void Object016ad480::slot15(Pose0077bac0 *)
 {
     unknown250.reset();
     unknown5a0.reset();

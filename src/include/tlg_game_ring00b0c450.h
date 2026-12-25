@@ -35,6 +35,8 @@ struct Ring00b0c450 {          /* derived name */
     Entry00b0c450 entries[60]; /* +0x0 */
     unsigned next;             /* +0x12c0 */
 
+    void FUN_01368950(); /* derived name: the ring emptied (0x723ed2) */
+
     void add(const Vector4 &a, const Vector4 &b, const Vector4 &c, int p, int q, int r, int s,
              int t, const Owner00b0c450 *owner);
 

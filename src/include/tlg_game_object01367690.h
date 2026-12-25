@@ -1,0 +1,53 @@
+/* src/include/tlg_game_object01367690.h: the object at +0x53c0 of the body
+ * Object00774560 holds: a way along edges, walked for a point (game region;
+ * docs/TARGETS.md). Every name here is derived. */
+#ifndef TLG_GAME_OBJECT01367690_H
+#define TLG_GAME_OBJECT01367690_H
+
+#include "tlg_game_array.h"
+#include "tlg_game_member01367690.h"
+#include "tlg_game_node.h"
+#include "tlg_game_object0136b4f0.h"
+#include "tlg_game_path00b0bbf0.h"
+#include "tlg_types.h"
+
+/* derived names: a 16-byte element of the array at +0x298: a counted
+ * reference at +0x8, dropped by FUN_01367690; the rest is not traced */
+struct Element01367690 { /* derived name */
+    u8 unknown0[0x8];
+    Ref00503fb0<Object016b9108> reference; /* +0x8 */
+};
+
+/* derived names: the walker: flags at +0x2, an id at +0x8, two sides at
+ * +0x30, where its answers go at +0x1c0, a reach at +0x28c and its edges at
+ * +0x2b0. FUN_01367690 resets it (leaf_01367690.cpp); the body's at +0x53c0
+ * is walked by FUN_00790260 (0x790345: the edges at +0x5670, 0x790484: the
+ * member at +0x5580) */
+struct Object01367690 { /* derived name */
+
+    void FUN_00758e20(Member01367690 *target, int index, const PathPoint00b0bbf0 *edge,
+                      const Float4A &a, const Float4A &b, const Float4A &c,
+                      const Float4A &d); /* derived name */
+    void FUN_00759270(Member01367690 *target, int index, const PathPoint00b0bbf0 *edge,
+                      const Float4A &a, const Float4A &b, const Float4A &c,
+                      const Float4A &d); /* derived name */
+
+    u8 unknown0[0x2];
+    u8 flags2; /* +0x2: bit 0x10 makes FUN_00790260 ask the sides */
+    u8 unknown3[0x5];
+    int id; /* +0x8 */
+    u8 unknownc[0x24];
+    Object0136b4f0 sides30; /* +0x30: read by FUN_0136b4f0 */
+    u8 unknown1b0[0x10];
+    Member01367690 member1c0; /* +0x1c0 */
+    u8 unknown280[0xc];
+    float reach; /* +0x28c */
+    u8 unknown290[0x8];
+    Array05943280<Element01367690> elements; /* +0x298 */
+    /* +0x2b0, +0x2b8: the edges and their number, inferred to be borrowed: the reset clears the
+     * number and drops no edge's support (FUN_01367690) */
+    PathPoint00b0bbf0 *edges;
+    unsigned edgeCount;
+};
+
+#endif

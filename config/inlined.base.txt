@@ -75,3 +75,6 @@ _ZNK12Grid0097bb3016holdEscapeRatiosERfS0_
 _ZN14Object016cde084findERK4Name
 # The bound settings read by FUN_0083ede0 (slot 10 of 0x16aed28, a draft): inlined there (inferred):
 _ZN14Object016aed2813boundSettingsEv
+# The attached projectile's record made, inlined in FUN_00a156b0 (0xa1593a) and FUN_00a15c80 (0xa15f11):
+_ZN14Record009fa810C1Ev
+_ZN14Record009fa810C2Ev

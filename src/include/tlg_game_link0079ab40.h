@@ -5,13 +5,15 @@
 
 #include "tlg_game_node.h"
 #include "tlg_math.h"
+#include "tlg_game_object016b85e0.h"
 
 /* derived names: what a link holds: an object of the root class with an
  * int at +0x58 that slot 17 of the holders tests for zero (`cmp dword
  * [rcx+0x58], 0` at 0x777ccc and 0x79c739); the rest is not traced */
 struct Target00777cb0 : public Object016b9108 /* derived name */
 {
-    u8 unknown24[0x34];
+    Object016b85e0 *node; /* +0x28: searched for a component (0x790385) */
+    u8 unknown30[0x28];
     int unknown58; /* +0x58 */
 };
 

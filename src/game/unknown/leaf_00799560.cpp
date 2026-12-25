@@ -13,32 +13,29 @@ void FUN_007563b0(Part00799560 *part, TrackerC00799560 *tracker, const Float4A &
 
 /* derived names: slot 17 of the vtable at 0x16ad7a0: the record of the
  * body's part at +0x4f80 that holds the first link's object and value is
- * handed, with the context's rotation turned by the body's and the
- * context's point moved by the body's (the body read again), to
+ * handed, with the pose's rotation turned by the body's and the
+ * pose's point moved by the body's (the body read again), to
  * FUN_00755d60 and then FUN_007563b0; the int at +0x170 goes to the body's
  * tracker at +0x4fe0, which is cleared when the link's object has a zero
  * at +0x58 */
-// NONMATCHING: (1) the address of the link's object (`lea r12, [r15+0x108]`)
-// is kept in a register from the search to the clear at the end, where the
-// base reads `[r13+0x108]` again and keeps the addresses of the body's part
-// and tracker (r8, r9) instead; with Array05943280::find the frame is 0x58
-// against 0x48, with the search written out 0x48 but the value at +0x100 read
-// in the loop. (2) The tracker's four zero floats at +0x50 are one aligned
-// store (`vmovaps`) where the base's is `vmovups`. 559 bytes against 552.
-void Object016ad7a0::slot17(Context0079c700 *context)
+void Object016ad7a0::slot17(Pose0077bac0 *pose)
 {
     Body0077bac0 *body = unknown68;
-    const int index = indexOfPoint(body->part4f80.records, link100.unknown0, link100.held8.get());
+    /* both addresses are made ahead of the search (0x7995ad, 0x7995b4) and
+     * kept over the calls (-0x58, -0x60) */
+    Part00799560 &part = body->part4f80;
+    TrackerC00799560 &tracker = body->trackerC;
+    const int index = indexOfPoint(part.records, link100.unknown0, link100.held8.get());
     if (index != -1) {
-        PathPoint00b0bbf0 &record = body->part4f80.records.at(index);
+        PathPoint00b0bbf0 &record = part.records.at(index);
         Quaternion turn;
-        FUN_013439c0(&turn.xyzw, &context->rotationd0.xyzw, &body->rotation.xyzw);
-        const Float4A point = context->pointe0 + Vector0077bac0(unknown68->position);
-        FUN_00755d60(&body->part4f80, &body->trackerC, index, &record, link100.unknown20, turn.xyzw,
-                     point, link100.unknown20);
-        FUN_007563b0(&body->part4f80, &body->trackerC, turn.xyzw, point);
+        FUN_013439c0(&turn.xyzw, &pose->rotationd0.xyzw, &body->rotation.xyzw);
+        const Float4A point = pose->pointe0 + Vector0077bac0(unknown68->position);
+        FUN_00755d60(&part, &tracker, index, &record, link100.unknown20, turn.xyzw, point,
+                     link100.unknown20);
+        FUN_007563b0(&part, &tracker, turn.xyzw, point);
     }
-    body->trackerC.unknown68 = unknown170;
+    tracker.unknown68 = unknown170;
     if (link100.held8.get() && link100.held8.get()->unknown58 == 0)
-        body->trackerC.reset();
+        tracker.reset();
 }

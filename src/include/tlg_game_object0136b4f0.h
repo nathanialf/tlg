@@ -26,17 +26,18 @@ struct Target0136b4f0 { /* derived name */
     Shape0136b4f0 *shape; /* +0x68 */
 };
 
-/* derived names: one of the two 0xb0-byte sides: a weight at +0x10 in
- * [0, 1], flags at +0x70 used when the int at +0x74 is not negative, the
- * target at +0x78 */
+/* derived names: one of the two 0xb0-byte sides: a weight at +0x40 in
+ * [0, 1], flags at +0xa0 used when the int at +0xa4 is not negative, the
+ * target at +0xa8. Where a side starts is inferred: the target is its last
+ * field, since the second side of the object at +0x53f0 of the body ends
+ * (0x5568, FUN_00790260) before the member at +0x5580 */
 struct Side0136b4f0 { /* derived name */
-    u8 unknown0[0x10];
-    float weight; /* +0x10 */
+    u8 unknown0[0x40];
+    float weight; /* +0x40 */
     u8 unknown14[0x5c];
-    int flags;              /* +0x70 */
-    int unknown74;          /* +0x74 */
-    Target0136b4f0 *target; /* +0x78 */
-    u8 unknown80[0x30];
+    int flags;              /* +0xa0 */
+    int unknown74;          /* +0xa4 */
+    Target0136b4f0 *target; /* +0xa8 */
 
     /* the weight inside [0, 1] */
     bool weighted() const /* derived name */
@@ -55,10 +56,11 @@ struct Side0136b4f0 { /* derived name */
 };
 
 /* derived names: the object at +0x5c70 of the callers' (FUN_00773aa0 and
- * three others: Body0077bac0, tlg_game_object00774560.h), its sides at +0x50 */
+ * three others: Body0077bac0, tlg_game_object00774560.h) and at +0x53f0 of
+ * FUN_00790260's (tlg_game_object01367690.h), its sides at +0x20 */
 struct Object0136b4f0 { /* derived name */
-    u8 unknown0[0x50];
-    Side0136b4f0 sides[2]; /* +0x50 */
+    u8 unknown0[0x20];
+    Side0136b4f0 sides[2]; /* +0x20 */
 };
 
 /* derived name: the flags of the first active side (leaf_0136b4f0.cpp) */

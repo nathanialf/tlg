@@ -148,13 +148,21 @@ struct Mark00220c10 { /* derived name */
     u32 mask;  /* +0x4: made from the filter records above (0x21e8d9) */
 };
 
+/* derived names: a face's words with the int behind them, 16 bytes: FUN_0021d210 takes the two as
+ * one, unaligned, into its hit (0x21d21c, 0x21d221: QuerySource013da830::range, whose class
+ * Hit00503860 is INFERRED to be this one: the same size, the index in the same place) */
+struct FacePart0021d210 { /* derived name */
+    Words01347230 words;  /* +0x0 */
+    int index;            /* +0xc: -1 for none (0x21e8cd) */
+};
+
 /* derived names: one triangle a query found (FUN_0021e410, FUN_0021e920 and
  * FUN_013398d0 extend an array of them, FUN_00220c10): its corners and its
  * plane as FUN_0021e410 stores them (0x21e87b to 0x21e8ac), the object it
  * belongs to and two values of it; the rest is not traced */
 struct Record00220c10 { /* derived name */
 
-    Record00220c10() : unknown40(0), unknown48(0), unknown50(), unknown5c(-1)
+    Record00220c10() : unknown40(0), unknown48(0), unknown50{Words01347230(), -1}
     {
         mark = Mark00220c10(-1, 0);
     }
@@ -164,7 +172,7 @@ struct Record00220c10 { /* derived name */
      * are two stores (0x21e8d5, 0x21e8d9; 0x133ad32, 0x133ad36). That it is a constructor is inferred */
     Record00220c10(const Vector01063ac0 &a, const Vector01063ac0 &b, const Vector01063ac0 &c,
                    const Vector01063ac0 &plane_, void *element)
-        : unknown40(element), unknown48(0), unknown50(), unknown5c(-1)
+        : unknown40(element), unknown48(0), unknown50{Words01347230(), -1}
     {
         corners[0] = a;
         corners[1] = b;
@@ -178,10 +186,9 @@ struct Record00220c10 { /* derived name */
     /* +0x48: an object too, stored and compared whole (0x21f09d, 0x20d183, 0x78707b, 0x133c5e8,
      * 0x133c677); of the two one is set and the other null (0x21f094, 0x133ad24) */
     void *unknown48;
-    /* +0x50: a face's words, one value: stored as eight bytes and four (0x21f0b5, 0x21f0a9) and
-     * handed on by its address (0x20d191) */
-    Words01347230 unknown50;
-    int unknown5c;     /* +0x5c: -1 (0x21e8cd), a face's +0x54 (0x21f0ba) */
+    /* +0x50: a face's words, one value: stored as eight bytes and four (0x21f0b5, 0x21f0a9), and its
+     * +0x54 (0x21f0ba), -1 without one (0x21e8cd); handed on by the address of the two (0x20d191) */
+    FacePart0021d210 unknown50;
     Mark00220c10 mark; /* +0x60 */
 };
 

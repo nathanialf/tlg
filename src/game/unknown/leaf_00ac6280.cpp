@@ -68,12 +68,10 @@ void FUN_00ad7ec0(const Object016b9108 *from, const Object016b9108 *to,
  * the node switched on or off by the order's flag at +0x34, the mode's
  * entry looked up by the order's key (or its kind's) unless the two flags
  * differ, and the two targets of the world told of the soldier */
-// NONMATCHING: 80 of 188, 684 bytes for 739 (with func_00503fb0.cpp): the base keeps the two
-// flags' difference in r13b and spills the order (`mov [rbp-0x30], r12`) where this build keeps
-// the order and spills the difference; the base then runs the node's switch-on call and
-// FUN_0048fc20 twice, once per side of the difference, the flag at +0x34 tested in each (`test al,
-// al; je; xor esi, esi`), where this build has one copy and `sete`: the two calls written in both
-// arms are hoisted back to one by SimplifyCFG (compiled, round 1383C)
+// NONMATCHING: 717 bytes for 739, 137 of 188 instructions alike (round 2544C, in a mini): the base reads
+// the soldier once (rbx, 0xac6295) where this build reads it twice, for the soldier and for the
+// component; it leaves the entry's store behind the function's end (0xac655a) and ends in a jump to
+// FUN_00ad7ec0 (0xac6546)
 void FUN_00ac6280(Mode016b3730 *self) /* derived name */
 {
     Soldier016b3730 *soldier = self->soldier();
@@ -103,9 +101,20 @@ void FUN_00ac6280(Mode016b3730 *self) /* derived name */
             }
         }
     }
-    FUN_0048af30(soldier->node, !order->unknown34, 0);
-    FUN_0048fc20(self->soldier()->node);
-    if (!differ) {
+    /* the two calls stand once a side of the difference (0xac6409 and
+     * 0xac6419, 0xac642a and 0xac643a), the flag tested in each */
+    if (differ) {
+        if (order->unknown34)
+            FUN_0048af30(soldier->node, false, 0);
+        else
+            FUN_0048af30(soldier->node, true, 0);
+        FUN_0048fc20(self->soldier()->node);
+    } else {
+        if (order->unknown34)
+            FUN_0048af30(soldier->node, false, 0);
+        else
+            FUN_0048af30(soldier->node, true, 0);
+        FUN_0048fc20(self->soldier()->node);
         int key = order->key;
         if (key < 0) {
             if (!self->soldier()->unknown358)

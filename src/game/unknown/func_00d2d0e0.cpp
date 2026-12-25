@@ -347,10 +347,15 @@ void FUN_00d2d0e0(Object00d25a10 *frame, int pass, Object016ba190 *object, u32 c
                     case KIND_PASS4:
                         if (streamedFirst)
                             view->items6b8.push(batch);
-                        else if (distance >= 200.0f)
-                            view->items6e8.push(batch);
-                        else
+                        /* the near list's push is the first of the two: its grown
+                         * block's store stands once, ahead of the end both share
+                         * (0xd2e2f9 to 0xd2e805), the far one's twice (0xd2e3e7,
+                         * 0xd2e82b); the test is that of 200 or more (0xd2e25d,
+                         * `jae` at 0xd2e265) */
+                        else if (!(distance >= 200.0f))
                             view->items6d0.push(batch);
+                        else
+                            view->items6e8.push(batch);
                         break;
                     }
                 } else {

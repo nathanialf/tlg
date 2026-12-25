@@ -48,6 +48,7 @@ void Member01367690::reset()
     unknowna8 = 0;
     unknownb0 = 0;
     unknownb8 = 0;
+    unknownbc = 0;
 }
 
 /* derived name: FUN_01361760, the reset of one of Object013672d0's seven
@@ -190,7 +191,7 @@ void Object0136a700::restart()
     recordC0.reset();
     recordC0.point40 = VECTOR_W;
     recordC0.point50 = VECTOR_W;
-    recordC0.unknown1e8 = 0;
+    recordC0.unknown1e8 = 0.0f;
     wall.clearDetection();
     wall.point90 = VECTOR_W;
     wall.impulseRawMS = VECTOR_W;

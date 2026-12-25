@@ -9,6 +9,7 @@
 #include "tlg_game_array.h"
 #include "tlg_game_array01343a80.h"
 #include "tlg_game_collection00214e10.h"
+#include "tlg_game_commandtable0135f060.h"
 #include "tlg_game_counted007262a0.h"
 #include "tlg_game_creation.h"
 #include "tlg_game_name.h"
@@ -39,6 +40,12 @@ struct Counted007261e0 : Object016a7620 { /* derived name */
 
 void FUN_007261e0(Array05943280<Ref00503fb0<Counted007261e0>> *array,
                   const Ref00503fb0<Counted007261e0> &value); /* derived name */
+
+/* derived names: a place the character landed on and the normal there, 0x20 bytes (0x723138) */
+struct Landing007204d0 { /* derived name */
+    Float4 point;        /* +0x0 */
+    Float4A normal;      /* +0x10 */
+};
 
 /* derived names: the class whose vtable is at 0x16ac7c8
  * (config/vtables.derived.base.txt, stored by FUN_00704230 FUN_00712f40),
@@ -87,14 +94,27 @@ class Object016ac7c8 : public CharacterProxyExt /* derived name */
      * (leaf_00724ca0.cpp) */
     Object00774560 *FUN_00724ca0(const char *name); /* derived name */
 
-    u8 unknowne4[0x57c];
-    /* +0x660: handed to both fall detectors as their segment's owner (0x721cae, 0x721e57);
+    u8 unknowne4[0x4];
+    /* +0xe8: the commands the character's controller names (0x722e79 to 0x722ec5) */
+    CommandTable0135f060 commands; /* derived name */
+    u8 unknown4f4[0x4c];
+    /* +0x540, +0x550: the turn and the move the commands have made, one step's upon the last's
+     * (0x723001 to 0x7230b5) */
+    Quaternion commandsRotation; /* derived name */
+    Float4A commandsPosition;    /* derived name */
+    /* +0x560: what the dynamics leave about the way (0x723e79 hands it whole to FUN_00725d60). Its
+     * reference, +0x660, is handed to both fall detectors as their segment's owner (0x721cae, 0x721e57);
      * Body0077bac0's held660 (tlg_game_object00774560.h) */
-    AtomicRef0045c470<Object016b9108> held660;
+    Object0136b6f0 limits; /* derived name */
     /* to 0x6b0: two arrays last, the one at +0x680 of the character's 26
      * dynamics ("DynamicsCharacter" and the classes registered under it),
      * made by the constructor (0x710561 on) */
-    u8 unknown668[0x14];
+    /* +0x670, +0x678: set, the step hands its record to slot 15 of the dynamics at this index and to
+     * slot 13 of the one in force (0x723188 to 0x7231be). INFERRED from those two calls: that the one
+     * is left and the other entered */
+    int dynamicsChanged; /* derived name */
+    u8 unknown674[0x4];
+    int previousDynamics; /* derived name */
     /* +0x67c: the one of them in force: the step reads it once, ahead of all it does (0x7208aa to
      * 0x7208e0) */
     int currentDynamics;                                           /* derived name */
@@ -113,7 +133,10 @@ class Object016ac7c8 : public CharacterProxyExt /* derived name */
     int CustomProxyFlags;
     u8 unknownadc[0x4];
     int unknownae0; /* +0xae0: bit 2 puts the object at +0x14d0 back (0x7208b1) */
-    u8 unknownae4[0x14];
+    /* +0xae4: what the step leaves out behind the dynamics, a bit each and bit 0 all of it (0x723fa1 to
+     * 0x72416f) */
+    int leftOut; /* derived name */
+    u8 unknownae8[0x10];
     int rayFilterTarget;       /* +0xaf8: "rayFilterTarget" */
     int groundRayFilterTarget; /* +0xafc: "groundRayFilterTarget" */
     u8 unknownb00[0x38];
@@ -130,7 +153,11 @@ class Object016ac7c8 : public CharacterProxyExt /* derived name */
     u8 unknownbb0[0x48];
     Ref00503fb0<Object016b85e0> Entity; /* +0xbf8: "Entity": the node slot 7 names */
     void *unknownc00;                   /* +0xc00: "RigidBodyExt"; tested by slot 7 */
-    u8 unknownc08[0x278];
+    u8 unknownc08[0x20];
+    /* +0xc28: a physics shape, a sphere or a capsule by its type (0x7233a6, 0x72336e): what the
+     * step looks along its raise with. Who holds it is not traced */
+    Object016b9108 *unknownc28;
+    u8 unknownc30[0x250];
     Ref00503fb0<RigidBodyExt> bodye80; /* +0xe80: "RigidBodyExt" (leaf_007267f0.cpp) */
     u8 unknowne88[0x308];
     /* +0x1190: walked whole for an object's own name by FUN_0072cf70 (`lea r15, [rdi+0x1190]`);
@@ -178,7 +205,11 @@ class Object016ac7c8 : public CharacterProxyExt /* derived name */
     u8 unknown1be4[0xc];
     Float4A unknown1bf0;
     Float4A unknown1c00;
-    u8 unknown1c10[0x410];
+    u8 unknown1c10[0x400];
+    /* +0x2010: flags with the bits of CustomProxyFlags, a word of their own: FUN_00719c40 writes them
+     * (0x71be12) and tests bit 5 (0x71d168), as FUN_0071f220 (0x71fdfe) and FUN_007204d0 (0x7229f0) do */
+    int stepFlags; /* derived name */
+    u8 unknown2014[0xc];
     /* +0x2020: built by the constructor (0x7052a5); FUN_010532f0 reads its wall's marks and
      * distances to the left and to the right (0x1059977 to 0x10599b8) */
     Object0136a700 sensors; /* derived name */
@@ -238,16 +269,32 @@ class Object016ac7c8 : public CharacterProxyExt /* derived name */
     Name flagKind; /* +0x6358: the kind of the message that sets the int below (0x7210f3) */
     u8 unknown635c[0x18];
     int flagged; /* +0x6374: 1 from 0x721104 */
-    u8 unknown6378[0x2fe8];
+    u8 unknown6378[0x48];
+    /* +0x63c0: landing on a node with an "AreaFx" of one of these names is no landing (0x722c8d to
+     * 0x722d3c) */
+    Array05943280<Name> areasNotLandedOn; /* derived name */
+    u8 unknown63d8[0x2f88];
     /* +0x9360: the collider's last sixty penetrations, which the script function
      * "CharacterColliderPenetrationHistoryPicker" picks among (0x7d89a1 to 0x7d8bae) */
     Ring00b0c450 penetrationHistory; /* derived name */
     /* +0xa630: what a record's box is grown by, its sign dropped (0x7d8a7e) */
     float penetrationMargin; /* derived name */
-    u8 unknowna634[0x7ac];   /* to 0xade0 */
+    u8 unknowna634[0xc];
+    /* +0xa640, +0xadc0: the last 60 places landed on, each with its normal, and where the next one
+     * goes (0x723121 to 0x723181) */
+    Landing007204d0 landings[60]; /* derived name */
+    unsigned nextLanding;         /* derived name */
+    u8 unknownadc4[0x1c];
 };
 
-static_assert(offsetof(Object016ac7c8, held660) == 0x660 &&
+static_assert(offsetof(Object016ac7c8, commands) == 0xe8 &&
+                  offsetof(Object016ac7c8, commandsRotation) == 0x540 &&
+                  offsetof(Object016ac7c8, areasNotLandedOn) == 0x63c0 &&
+                  offsetof(Object016ac7c8, landings) == 0xa640 &&
+                  offsetof(Object016ac7c8, nextLanding) == 0xadc0 &&
+                  offsetof(Object016ac7c8, limits) == 0x560 &&
+                  offsetof(Object016ac7c8, dynamicsChanged) == 0x670 &&
+                  offsetof(Object016ac7c8, leftOut) == 0xae4 &&
                   offsetof(Object016ac7c8, dynamics) == 0x6b0 &&
                   offsetof(Object016ac7c8, lockad0) == 0xad0 &&
                   offsetof(Object016ac7c8, CustomProxyFlags) == 0xad8 &&

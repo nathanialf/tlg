@@ -15,6 +15,7 @@
 #include "tlg_game_object016ac7c8.h"
 #include "tlg_game_object016d5570.h"
 #include "tlg_game_object016d5528.h"
+#include "tlg_game_hit0021d210.h"
 #include "tlg_game_joint013eb0a0.h"
 #include "tlg_game_localframe.h"
 #include "tlg_game_name.h"
@@ -868,11 +869,6 @@ static inline Object016b85e0 *nodeOf(const QuerySource013da830 &hit)
 
 void FUN_01063f20(float *value, float target, float step); /* derived name; leaf_01063f20.cpp */
 
-/* derived name: not written (0x1056157, 0x1056368) */
-void FUN_0021d210(const Element01063ac0 *triangle, QuerySource013da830 *hit, void *unknown48,
-                  Object016b9108 *object, const Float4A &unknown5, int unknown50,
-                  const Frame016c1128 *frame);
-
 /* derived name: a limb of the state's bent to its target: the entries of its end, its root and
  * its middle (0x105be9c with 30, 28, 29; 0x105beb3 with 33, 31, 32) */
 void FUN_01062fb0(FadeState016c1040 *fade, int end, int root, int middle);
@@ -998,8 +994,8 @@ inline bool Object01052d30::findHold(const FadeState016c1040 *state, Object013f7
         reach.frame = found;
         const Element01063ac0 &triangle = reach.triangles->at(reach.cuts->at(cut).triangle);
         QuerySource013da830 hit;
-        FUN_0021d210(&triangle, &hit, triangle.unknown48, triangle.object,
-                     Float4A(0.0f, 0.0f, 0.0f, 0.0f), triangle.unknown50, &found);
+        FUN_0021d210(triangle.corners, &hit, triangle.unknown48, triangle.object,
+                     FacePart0021d210(), triangle.unknown50, &found.unknown0);
         FUN_013f74d0(&member.unknown100, nodeOf(hit));
         return true;
     }
@@ -1017,8 +1013,8 @@ inline int Object01052d30::takeHold(const FadeState016c1040 *state, Object013f70
         reach.frame = found;
         const Element01063ac0 &triangle = reach.triangles->at(reach.cuts->at(cut).triangle);
         QuerySource013da830 hit;
-        FUN_0021d210(&triangle, &hit, triangle.unknown48, triangle.object,
-                     Float4A(0.0f, 0.0f, 0.0f, 0.0f), triangle.unknown50, &found);
+        FUN_0021d210(triangle.corners, &hit, triangle.unknown48, triangle.object,
+                     FacePart0021d210(), triangle.unknown50, &found.unknown0);
         FUN_013f74d0(&member.unknown100, nodeOf(hit));
         if (reach.unknown20 <= 0.98f)
             return 2;

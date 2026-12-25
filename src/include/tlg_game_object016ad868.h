@@ -18,7 +18,7 @@ class Object016ad868 : public Object00774560 /* derived name */
   public:
     Object016ad868(const Name &name); /* 0x799900, its row named after it (D15) */
     virtual ~Object016ad868();
-    virtual void slot17(Context0079c700 *context); /* derived name; FUN_0079a690 */
+    virtual void slot17(Pose0077bac0 *pose); /* derived name; FUN_0079a690 */
 
   private:
     Name namefc;    /* +0xfc */

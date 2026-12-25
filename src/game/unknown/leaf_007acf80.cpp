@@ -29,8 +29,8 @@ void Object007ac460::FUN_00d15950(Object016b85e0 *ragdoll, float elapsed)
         proxy->unknown14d0.unknown8 ? proxy->unknown14d0.node38.get()->parent : node->parent;
     if (!RagdollNodeConstraint.size())
         return;
-    const Float4A point(step.point);
-    const Quaternion before(step.rotation.xyzw);
+    const Float4A point(step.pointe0);
+    const Quaternion before(step.rotationd0.xyzw);
     const Float4A offset(proxy->posDelta);
     const Float4A position = point + Vector0077bac0(offset);
     const Quaternion rotation = product(before, proxy->rotDelta);

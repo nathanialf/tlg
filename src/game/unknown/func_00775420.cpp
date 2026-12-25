@@ -317,10 +317,10 @@ void FUN_007a09d0(Object00774760 *self, const Start00774760 *start) /* derived n
 /* Slot 21: slot 20 given a copy of this file's VECTOR_W (as plain floats,
  * lane by lane) and the offset (0, lift, 0, 1), the lift the source's
  * +0x94 when below zero plus its +0x104, times the body's scale */
-int Object00774560::slot21(const Source00774b50 *source, const Vector0077bac0 &point, int flag)
+int Object00774560::slot21(const Pose0077bac0 *pose, const Float4A &point, int flag)
 {
-    const float below = 0.0f < source->unknown94 ? 0.0f : source->unknown94;
-    const Float4A offset(0.0f, (below + source->unknown104) * unknown68->unknownd0, 0.0f, 1.0f);
+    const float below = 0.0f < pose->point90.y ? 0.0f : pose->point90.y;
+    const Float4A offset(0.0f, (below + pose->fallStep.y) * unknown68->unknownd0, 0.0f, 1.0f);
     return slot20(Float4A(lanes(VECTOR_W)), point, offset, 1, flag);
 }
 

@@ -10,6 +10,7 @@
 
 #include "tlg_math.h"
 #include "tlg_game_object0135e680.h"
+#include "tlg_game_object01388080.h"
 #include "tlg_game_vector.h"
 
 /* derived names: sets the drawer's segment, colour and kind (1418 bytes,
@@ -30,6 +31,49 @@ static inline void setSegment(Object016cb318 *drawer, const Float4A &from, const
                               int kind, void *owner, int unknown2) /* derived name */
 {
     FUN_0135ead0(drawer, from, to, Float4(VECTOR_W), kind, owner, 0, unknown2);
+}
+
+/* derived names: the detector's question (tlg_game_object0135e680.h). NOT written: the way without
+ * `immediate`, where the sphere's instance leaves a command for the scene (0x135edb2 to 0x135f046) */
+template <class Shape>
+void Detector0135e680<Shape>::detect(const Float4A &from, const Float4A &to,
+                                     const Float4A &rotation, int filter, Object016b9108 *owner,
+                                     int mask, int immediate)
+{
+    unknown1c0 = filter;
+    held1c8.set(owner);
+    mask1d0 = mask;
+    if (mask || held1c8.get()) {
+        FUN_0135f390(&statea0.path10);
+        statea0.path10.unknown0 = from;
+        statea0.path10.unknown10 = to;
+        statea0.path10.rotation = rotation;
+        unknown1c4 = 1;
+    } else {
+        state10.part10.reset();
+        state10.part10.rotation0 = from;
+        state10.part10.rotation10 = to;
+        state10.part10.position20 = rotation;
+        unknown1c4 = 0;
+    }
+    if (immediate && held1e0.get()->body) {
+        if (unknown1c4) {
+            statea0.unknown0 = filter;
+            statea0.unknown8 = held1e0.get();
+            CommandQueue05938c40 *scene = D_5938c40->queue;
+            scene->lockRead();
+            scene->query(&statea0);
+            scene->unlockRead();
+            pick1d4.choose(&statea0.path10, held1c8.get(), mask1d0);
+        } else {
+            state10.unknown0 = filter;
+            state10.unknown8 = held1e0.get();
+            CommandQueue05938c40 *scene = D_5938c40->queue;
+            scene->lockRead();
+            scene->query(&state10);
+            scene->unlockRead();
+        }
+    }
 }
 
 #endif

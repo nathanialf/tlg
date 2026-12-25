@@ -38,7 +38,7 @@ void Object016ad7a0::slot14(Pose0077bac0 *pose)
             unknown160 = 1;
         } else {
             unknown68->turn(pose->rotation.xyzw);
-            unknown68->move(pose->position - unknown68->unknown1440);
+            unknown68->move(Vector0077bac0(pose->position) - unknown68->unknown1440);
         }
         Quaternion turn;
         FUN_013439c0(&turn.xyzw, &pose->rotationd0.xyzw, &unknown68->rotation.xyzw);

@@ -1,15 +1,19 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_array.h"
 #include "tlg_game_characteranimationext.h"
+#include "tlg_game_charactercontrollerext.h"
+#include "tlg_game_commandtable0135f060.h"
 #include "tlg_game_hits013685a0.h"
 #include "tlg_game_joints0148a5e0.h"
 #include "tlg_game_mover0059d4e0.h"
 #include "tlg_game_name.h"
 #include "tlg_game_namedobject00726360.h"
 #include "tlg_game_object0135e680.h"
+#include "tlg_game_object014068b0.h"
 #include "tlg_game_object016ac7c8.h"
 #include "tlg_game_object016c7cb8.h"
 #include "tlg_game_query01345900.h"
+#include "tlg_game_rotationproduct.h"
 #include "tlg_game_scopedlock059458a4.h"
 #include "tlg_game_segment0135ead0.h"
 #include "tlg_game_step007755e0.h"
@@ -67,6 +71,26 @@ Name D_5816dd4(D_15cb5e6, false);
 extern Name D_5826494;                /* derived name: a message's kind (func_00a04340.cpp) */
 extern const Type00503fb0 *D_581cb60; /* derived name: Volume's type (regs) */
 extern const Type00503fb0 *D_5946a58; /* RigidBodyExt's registered type */
+extern const Type00503fb0 *D_5946cc8; /* PhysicsShapeCapsule's registered type */
+extern const Type00503fb0 *D_5946d70; /* PhysicsShapeSphere's registered type */
+extern const Type00503fb0 *D_58143e0; /* CharacterControllerExt's registered type */
+
+/* derived names: what the step does behind the dynamics, each handed the character and the step's record
+ * (0x723ebe to 0x723eed, 0x724054 to 0x72416f). Not written; what they return was not read */
+void FUN_00b07b90(Object016ac7c8 *self, Pose0077bac0 *step);
+void FUN_00b08b70(Object016ac7c8 *self, Pose0077bac0 *step);
+void FUN_00742080(Object016ac7c8 *self, Pose0077bac0 *step);
+void FUN_00728510(Object016ac7c8 *self, Pose0077bac0 *step);
+void FUN_00728ac0(Object016ac7c8 *self, Pose0077bac0 *step);
+void FUN_00759ff0(Object016ac7c8 *self, Pose0077bac0 *step);
+void FUN_00729f90(Object016ac7c8 *self, Pose0077bac0 *step);
+void FUN_0072e720(Object016ac7c8 *self, Pose0077bac0 *step);
+void FUN_00729190(Object016ac7c8 *self, Pose0077bac0 *step);
+
+Quaternion FUN_00725d60(const Quaternion &rotation, const Object0136b6f0 *limits);
+
+int FUN_0075d750(Object016b85e0 *node, const Array05943280<Name> *names,
+                 int skipMarked); /* derived name (leaf_0075d750.cpp) */
 
 /* derived names: the segment from `from` to `to` set with each end pulled in by the shape's radius
  * along it. The step holds the body twice in line, for two drawers over the same ends (0x721c73 to
@@ -101,11 +125,11 @@ static inline void setPulledSegment(Object016cb318 *drawer, const Float4 &from, 
  * +0xb48, each listed too, which add a volume to the character's, take one off, or name an object
  * of its table (0x72131b to 0x7219f1); the place the fall detector has under the character looked
  * at once more, from above it to below it (0x721fc2 to 0x722230). */
-// NONMATCHING: written to 0x722230 of 0x7204d0 to 0x724a85, but for the end of its last `if`, which
-// goes on to 0x72285f. Not written: that, and what follows to 0x7249b1; the three members told at
-// the end by the ints at +0x6334, +0x6338 and +0x633c (0x7249b1 to 0x724a04, reached from the
-// failed tests too); and the values read ahead of the record's call for the later parts: the node's
-// rotation and position (0x720863, 0x72089c to 0x7208aa) and VECTOR_W (0x72086b).
+// NONMATCHING: written to 0x723188 of 0x7204d0 to 0x724a85. Not written: what follows to 0x7249b1;
+// the three members told at the end by the ints at +0x6334, +0x6338 and +0x633c (0x7249b1 to
+// 0x724a04, reached from the failed tests too); and the values read ahead of the record's call for
+// the later parts: the node's rotation and position (0x720863, 0x72089c to 0x7208aa) and VECTOR_W
+// (0x72086b).
 void Object016ac7c8::FUN_007204d0(float elapsed)
 {
     ScopedLock059458a4 guard(lockad0);
@@ -155,8 +179,12 @@ void Object016ac7c8::FUN_007204d0(float elapsed)
     if (hasNode && hasModel && model && hasAnimation && association && animation->unknown98) {
         if (!(holder->unknown24 & 1))
             return;
+        /* the turn and the place before the step, read ahead of the dynamics (0x720863 to
+         * 0x7208e4) */
+        const Quaternion before(holder->unknown140);
+        const Float4 position(holder->unknown120);
         /* the dynamics in force, read once and kept over the whole step (0x7208aa to 0x7208e0) */
-        const Object00774560 *current = dynamicsList.at(currentDynamics).get();
+        Object00774560 *current = dynamicsList.at(currentDynamics).get();
         if (unknownae0 & 4)
             FUN_00214e10(&unknown14d0);
         if (unknown14d0.unknown8)
@@ -164,9 +192,7 @@ void Object016ac7c8::FUN_007204d0(float elapsed)
         /* read here, ahead of the record's making, and used behind both queues (0x720913 to
          * 0x720945; 0x721b7f to 0x721b8b): the value of then, not of now */
         const Float4A place = unknown14d0.unknown290;
-        /* the association is read again by the part not written, at 0x722e0e: with that read the
-         * first five tests above stand as the base's do (measured by a diagnostic, round 2494F) */
-        StepRecord007204d0 step(this, elapsed);
+        Pose0077bac0 step(this, elapsed);
         /* every message of the first queue, in its order (0x720ed0) */
         Array01343a80<Ref00503fb0<Object016a7620>> messages;
         /* one message for both queues: emptied at 0x720ad6, handed to the second at 0x721329,
@@ -281,10 +307,10 @@ void Object016ac7c8::FUN_007204d0(float elapsed)
             /* "DivideRayFilterTargetToGroundAndWall": asked again for the second (0x721e4f) */
             setPulledSegment(&fallDetector, from, to,
                              CustomProxyFlags & 0x200 ? groundRayFilterTarget : rayFilterTarget,
-                             held660.get(), 1);
+                             limits.ref100.get(), 1);
             setPulledSegment(&secondFallDetector, from, to,
                              CustomProxyFlags & 0x200 ? groundRayFilterTarget : rayFilterTarget,
-                             held660.get(), 1);
+                             limits.ref100.get(), 1);
         }
         /* a dynamics that lands and a place found under the character: that place looked at once
          * more, from 0.1 above it to 0.2 back along this file's VECTOR_Y; the far end is made from
@@ -350,7 +376,7 @@ void Object016ac7c8::FUN_007204d0(float elapsed)
          * tested: what the step itself hit is landed on when nothing else was, or when it is higher.
          * Its result is the collection's third, else the first of the hits. INFERRED: `landed`, each
          * arm's own answer (behind the hits' the result's `found` is not looked at, 0x722b0a) */
-        if (CustomProxyFlags & 0x20 && current->unknown24.unknownc &&
+        if (stepFlags & 0x20 && current->unknown24.unknownc &&
             !current->unknown24.LandUpperVelocityTest) {
             Result013685a0 result;
             bool landed = false;
@@ -371,15 +397,174 @@ void Object016ac7c8::FUN_007204d0(float elapsed)
                 ground = 0;
             }
         }
+        /* what was landed on stands in one of the areas not landed on: no landing (0x722c8d) */
+        if (result1b20.found && FUN_0075d750(result1b20.node, &areasNotLandedOn, 0)) {
+            onLand = 0;
+            standing = VECTOR_W;
+            result1b20.reset();
+            ground = 0;
+        }
+        /* "UnavailableProxyCommand" clear: each command the character's controller names changes the
+         * step's turn and move; what they changed is kept beside them too (0x722d4e to 0x7230cf) */
+        if (!(CustomProxyFlags & 8)) {
+            const CharacterControllerExt *controller =
+                static_cast<CharacterControllerExt *>(holder->component(D_58143e0));
+            if (controller) {
+                /* filled member by member: each vector goes over whole (0x722e1c to 0x722e55) */
+                ProxyDelta0135f060 delta;
+                delta.character = this;
+                delta.association = association;
+                delta.elapsed = elapsed;
+                delta.rotDelta = rotDelta;
+                delta.posDelta = posDelta;
+                for (unsigned i = 0; i < controller->proxyCommands.size(); ++i) {
+                    Ref00503fb0<Command0135f060> command;
+                    if (FUN_0135f060(&commands,
+                                     D_17ac870[controller->proxyCommands.at(i).index].string0,
+                                     &command))
+                        command.get()->change(delta);
+                }
+                const Quaternion inverse(-rotDelta.xyzw.x, -rotDelta.xyzw.y, -rotDelta.xyzw.z,
+                                         rotDelta.xyzw.w);
+                Quaternion turn;
+                FUN_013439c0(&turn.xyzw, &inverse.xyzw, &delta.rotDelta.xyzw);
+                Quaternion product;
+                FUN_013439c0(&product.xyzw, &commandsRotation.xyzw, &turn.xyzw);
+                commandsRotation = product;
+                /* the three sums stand ahead of the first store (0x723088 to 0x7230a3) */
+                add(commandsPosition,
+                    Float4A(delta.posDelta.x - posDelta.x, delta.posDelta.y - posDelta.y,
+                            delta.posDelta.z - posDelta.z, 0.0f));
+                rotDelta = delta.rotDelta;
+                posDelta = delta.posDelta;
+            }
+        }
+        step.standing = standing;
+        step.ground = ground;
+        if (onLand) {
+            const unsigned index = nextLanding;
+            landings[index].point = standing;
+            landings[index].normal = landNormal;
+            nextLanding = (index + 1) % 60;
+        }
+        /* the record is handed to the dynamics: to the one left and the one entered when they have
+         * changed, then to the one in force (0x723188 to 0x7231d2) */
+        if (dynamicsChanged) {
+            dynamicsList.at(previousDynamics).get()->slot15(&step);
+            current->slot13(&step);
+        }
+        current->slot14(&step);
+        /* a dynamics that follows its landing's height, landed on something found: the place the
+         * step would reach is raised to the landing's, by the ratio when it stands too high or
+         * within the limits, else at once (0x7231d5 to 0x7232f7) */
+        if (current->unknown24.unknown18 && onLand && result1b20.found) {
+            const Float4A point(position.x + posDelta.x, position.y + posDelta.y,
+                                position.z + posDelta.z, position.w);
+            const Quaternion turned = product(before, rotDelta);
+            const float difference = result1b20.point.y - point.y;
+            const float size = difference > 0.0f ? difference : -difference;
+            /* the answers are made ahead of the one test and joined there, as the two at the head are
+             * (0x7232b6 to 0x7232d9) */
+            const int below = difference <= -limits.unknown4[0];
+            const int within = (size >= limits.unknown4[0]) & (size <= limits.unknown4[1]);
+            const float raise = difference * (below | within ? limits.unknown0 : 1.0f);
+            const Float4A raised(point.x, point.y + raise, point.z, point.w);
+            /* whether the way up is free: the character's shape is sent up from the point with a
+             * detector of its own over the shape held at +0xc28, a capsule's (0x72336e to 0x723c6b)
+             * or a sphere's (0x7233a6 to 0x723df1); the shape is read once in each
+             * arm (0x72336e, 0x7233a6) */
+            int obstructed = 0;
+            if (PhysicsShape.get()->isKindOf(D_5946cc8)) {
+                Object016b9108 *const shape = unknownc28;
+                PhysicsShapeCapsule *capsule = shape && shape->isKindOf(D_5946cc8)
+                                                   ? static_cast<PhysicsShapeCapsule *>(shape)
+                                                   : 0;
+                Object016cb718 detector(capsule);
+                detector.detect(point, raised, turned.xyzw,
+                                CustomProxyFlags & 0x200 ? groundRayFilterTarget : rayFilterTarget,
+                                0, 0, 1);
+                obstructed = detector.hasPoint();
+            } else if (PhysicsShape.get()->isKindOf(D_5946d70)) {
+                Object016b9108 *const shape = unknownc28;
+                PhysicsShapeSphere *sphere = shape && shape->isKindOf(D_5946d70)
+                                                 ? static_cast<PhysicsShapeSphere *>(shape)
+                                                 : 0;
+                Object016cb358 detector(sphere);
+                FUN_0135ead0(&detector, point, raised, turned.xyzw,
+                             CustomProxyFlags & 0x200 ? groundRayFilterTarget : rayFilterTarget, 0,
+                             0, 1);
+                obstructed = detector.hasPoint();
+            }
+            /* the raise is kept beside the step's move, and left out of it when the flags' bit 7
+             * says so (0x723e0c to 0x723e44) */
+            if (obstructed || !current->unknown24.unknown1c) {
+                unknown1b90 = Float4(0.0f, raise, 0.0f, 1.0f);
+                if (!(CustomProxyFlags & 0x80))
+                    posDelta.y += raise;
+            } else {
+                posDelta.y += raise;
+            }
+        }
+        /* a dynamics that keeps its character upright: what the turn would leave leaning is turned back
+         * (0x723e4d to 0x723eb2) */
+        if (current->unknown24.unknown0) {
+            const Quaternion turned = product(before, rotDelta);
+            rotDelta = product(rotDelta, FUN_00725d60(turned, &limits));
+        }
+        /* the penetrations are kept or forgotten (0x723eb8 to 0x723ed2) */
+        if (current->unknown24.unknown2c)
+            FUN_00b07b90(this, &step);
+        else
+            penetrationHistory.FUN_01368950();
+        FUN_00b08b70(this, &step);
+        FUN_00742080(this, &step);
+        /* the record is handed round again: to the one left and the one entered, then twice to the one in
+         * force (0x723ef2 to 0x723f51) */
+        if (dynamicsChanged) {
+            dynamicsList.at(previousDynamics).get()->slot18(&step);
+            current->slot16(&step);
+        }
+        current->slot17(&step);
+        current->slot19(&step);
+        if (sensors.recordC0.isDetectLanding || !sensors.recordC0.isDetect)
+            sensors.recordC0.unknown1ec = sensors.recordC0.unknown1e8;
+        if (current->unknown24.unknown24)
+            current->slot21(&step, limits.unknownd0, limits.unknownc8);
+        /* a body that struck the character and is of the kind 1: a request of the turn the character has
+         * made, for it (0x723fa1 to 0x724042). NOT WRITTEN: the request's point is the impactor's at +0x40
+         * (0x724016, 0x72401f), read whole as an aligned vector where the header has four ints */
+        if (!(leftOut & 0x41)) {
+            RigidBodyExt *striker = static_cast<RigidBodyExt *>(sensors.impactor.held58.get());
+            if (striker) {
+                const Quaternion turned = product(step.rotationd0, rotDelta);
+                if (striker->unknownac == 1) {
+                    Record0136a480 request;
+                    request.unknown0 = striker;
+                    request.unknown10 = turned.xyzw;
+                    request.unknown30 = Float4A(0.0f, 0.0f, 0.0f, 1.0f);
+                    request.unknown40 = 0;
+                    request.unknown44 = 2;
+                    limits.arrayb0.add(request);
+                }
+            }
+        }
+        if (!(leftOut & 0x2001))
+            FUN_00728510(this, &step);
+        if (!(leftOut & 0x4001))
+            FUN_00728ac0(this, &step);
+        if (!(leftOut & 0x201))
+            FUN_00759ff0(this, &step);
+        /* the requests are dropped but where the dynamics has made one that is still to be served
+         * (0x72409e to 0x724123) */
+        if (!current->unknown24.requested || leftOut & 1)
+            limits.arrayb0.clear();
+        FUN_00729f90(this, &step);
+        if (!(leftOut & 0x181))
+            FUN_0072e720(this, &step);
+        if (!(leftOut & 0x8001))
+            FUN_00729190(this, &step);
     }
 }
-
-/* derived names: what FUN_00725d60 is handed third: the angle up may lean
- * by before it is turned back, at +0xe0 */
-struct Limits00725d60 { /* derived name */
-    u8 unknown0[0xe0];
-    float lean; /* +0xe0 */
-};
 
 /* derived names: the turn that brings this file's VECTOR_Y, seen from the
  * rotation (turned by its inverse), back to within the lean of up: none
@@ -389,24 +574,24 @@ struct Limits00725d60 { /* derived name */
 // result's address handed back. The base's is local (inferred) to the file of its two callers, FUN_00719c40
 // (0x71c448) and FUN_007204d0 (0x723e8b), which hand the result on as an operand of a product; the link drops
 // that copy there. It waits for one of them to be written (round 2486F).
-Float4 FUN_00725d60(const Float4 *rotation, const Limits00725d60 *limits) /* derived name */
+Quaternion FUN_00725d60(const Quaternion &rotation, const Object0136b6f0 *limits) /* derived name */
 {
-    Float4 out;
-    out = Float4(VECTOR_W);
+    Quaternion out;
+    out.xyzw = Float4A(VECTOR_W);
     Float4A local;
     FUN_01343bb0(&local, Float4A(VECTOR_Y),
-                 Float4A(-rotation->x, -rotation->y, -rotation->z, rotation->w));
+                 Float4A(-rotation.xyzw.x, -rotation.xyzw.y, -rotation.xyzw.z, rotation.xyzw.w));
     const Vector4 &y = VECTOR_Y;
     const float dot = lane(y.v, 0) * local.x + lane(y.v, 1) * local.y + lane(y.v, 2) * local.z;
     if (dot >= 1.0f)
         return out;
     const Float4A turn(Object0020d4b0(y.floats(), local).rotation.xyzw);
     Float4A axis;
-    float angle = FUN_0134bb20(turn, axis) - limits->lean;
+    float angle = FUN_0134bb20(turn, axis) - limits->unknowne0;
     angle = angle < 0.0f ? 0.0f : (angle < 180.0f ? angle : 180.0f);
     Object00206a90 back;
     FUN_00206950(&back, axis.x, axis.y, axis.z, angle);
-    out = Float4(back.rotation);
+    out.xyzw = Float4A(back.rotation);
     return out;
 }
 

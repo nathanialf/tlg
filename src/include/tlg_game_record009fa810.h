@@ -4,6 +4,7 @@
 #define TLG_GAME_RECORD009FA810_H
 
 #include "tlg_game_array.h"
+#include "tlg_game_float2.h"
 
 /* derived names: the two pointers a record starts with (copied as one
  * 16-byte block: `vmovups xmm0, [rbx]` at 0x9fa8dc) */
@@ -12,40 +13,33 @@ struct Pair009fa810 { /* derived name */
     void *second;     /* +0x8 */
 };
 
-/* derived names: a record of 32 bytes: two pointers, three ints and a
- * byte, copied member by member in its copy constructor's order (FUN_009fa810:
- * +0x10 first, then the pair, then +0x14, +0x18, +0x1c each on its own) */
+/* derived names: a projectile attached to a triangle of a skin mesh, 32 bytes:
+ * the two components, the triangle's index, a point of it and a byte (what
+ * FUN_00a156b0 fills), copied member by member in its copy constructor's order
+ * (FUN_009fa810: +0x10 first, then the pair, then +0x14, +0x18, +0x1c each on
+ * its own). The point is two floats: its script reader stores it by `vmovss`
+ * (0xc8d9d5, 0xc8dbed) */
 struct Record009fa810 { /* derived name */
 
-    /* the pair cleared as one 16-byte block (`vmovaps xmmword [rbp-0xb0]`
-     * at 0xa15f11, its two pointers stored over it after) and the byte
-     * cleared (0xa15f55) */
-    Record009fa810() : pair(), unknown1c(0) {}
+    /* the pair cleared; the byte is each user's own last store (0xa15972,
+     * 0xa15f55). Defined beside FUN_009fa810 (leaf_009fa810.cpp). INFERRED
+     * from its two users: each stores both pointers right behind the clear
+     * and still holds it (0xa1593a the first half, 0xa15f11 the whole), so
+     * neither user's file saw the body, and the link puts it in line */
+    Record009fa810();
 
     Record009fa810(const Record009fa810 &o)
     {
-        unknown10 = o.unknown10;
+        triangle = o.triangle;
         pair = o.pair;
-        unknown14 = o.unknown14;
-        unknown18 = o.unknown18;
+        point = o.point;
         unknown1c = o.unknown1c;
     }
 
     Pair009fa810 pair; /* +0x0 */
-    int unknown10;     /* +0x10 */
-    int unknown14;     /* +0x14 */
-    int unknown18;     /* +0x18 */
+    int triangle;      /* +0x10 */
+    Float2 point;      /* +0x14 */
     u8 unknown1c;      /* +0x1c */
 };
-
-/* derived names: the object whose records are kept at +0x40 */
-struct Holder009fa810 { /* derived name */
-    u8 unknown0[0x40];
-    Array05943280<Record009fa810> records; /* +0x40 */
-};
-
-/* derived name: the record appended when both its pointers are set
- * (leaf_009fa810.cpp) */
-void FUN_009fa810(Holder009fa810 *self, const Record009fa810 &record);
 
 #endif

@@ -42,7 +42,7 @@ void Object016ace40::slot14(Pose0077bac0 *pose)
 /* derived name: slot 17: the int at +0x160 handed to the body's tracker at
  * +0x50e0 (the body read once), which is cleared when the held object at
  * +0x108 has a zero at +0x58; the argument is not read */
-void Object016ace40::slot17(Context0079c700 *)
+void Object016ace40::slot17(Pose0077bac0 *)
 {
     TrackerA00777cb0 &tracker = unknown68->trackerA;
     tracker.unknown30 = unknown160;

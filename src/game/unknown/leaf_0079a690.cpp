@@ -38,20 +38,20 @@ static inline void makeUnitOrZero(Float4A &direction)
 
 /* derived name: slot 17 (FUN_0079a690): when the body's int at +0x20e8 is
  * set, the body's offset is this object's point at +0x110 less the
- * context's position, and +0x100 is marked; when the body's int at +0x20e0
+ * pose's position, and +0x100 is marked; when the body's int at +0x20e0
  * is set, the direction at +0x140 is moved toward the body's at +0x2100 by
  * the rate at +0x134, made unit (zero when shorter than 1e-5) and copied to
- * the body's +0x2110; else the RigidBodyExt of the context's node adds its
- * upward velocity times the context's float at +0x4 to the body's total,
+ * the body's +0x2110; else the RigidBodyExt of the pose's node adds its
+ * upward velocity times the pose's float at +0x4 to the body's total,
  * which starts from zero again when the two differ in sign */
-void Object016ad868::slot17(Context0079c700 *context)
+void Object016ad868::slot17(Pose0077bac0 *pose)
 {
     Body0077bac0 *body = unknown68;
     if (body->unknown20e8) {
         Float4A offset = unknown110;
-        offset.x -= context->position180.x;
-        offset.y -= context->position180.y;
-        offset.z -= context->position180.z;
+        offset.x -= pose->standing.x;
+        offset.y -= pose->standing.y;
+        offset.z -= pose->standing.z;
         body->offset2130 = offset;
         unknown100 = 1;
     }
@@ -62,9 +62,9 @@ void Object016ad868::slot17(Context0079c700 *context)
         unknown140 = lerpPoint(target, direction, rate);
         makeUnitOrZero(unknown140);
         body->unknown2110 = unknown140;
-    } else if (Object016b85e0 *node = context->node30) {
+    } else if (Object016b85e0 *node = pose->node30) {
         if (RigidBodyExt *rigidBody = static_cast<RigidBodyExt *>(node->component(D_5946a58))) {
-            const float step = context->unknown4 * rigidBody->velocity.y;
+            const float step = pose->unknown4 * rigidBody->velocity.y;
             if (signOf(body->total22c8) != signOf(step))
                 body->total22c8 = 0.0f;
             body->total22c8 += step;

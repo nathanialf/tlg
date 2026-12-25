@@ -14,14 +14,18 @@
  * vector at +0x80, two Names, a counted reference at +0xa0 and plain
  * fields between. The vectors are VECTOR_W, each copied whole
  * as plain floats and stored lane by lane (two 64-bit loads, then four
- * 32-bit stores, read again for each vector). The fields' meaning is not
+ * 32-bit stores, read again for each vector). They are the aligned vector:
+ * FUN_00758e20 stores those at +0x0, +0x30 and +0x80 whole by aligned moves
+ * (0x758f34, 0x758fa0, 0x75923d) and FUN_00759270 loads the first so
+ * (0x7593be, 0x759533); that those at +0x10, +0x20 and +0x40, stored lane by
+ * lane there, are of the same type is inferred. The fields' meaning is not
  * traced. */
 struct Member01367690 { /* derived name */
-    Float4 unknown0;    /* +0x0 */
-    Float4 unknown10;   /* +0x10 */
-    Float4 unknown20;   /* +0x20 */
-    Float4 unknown30;   /* +0x30 */
-    Float4 unknown40;   /* +0x40 */
+    Float4A unknown0;   /* +0x0 */
+    Float4A unknown10;  /* +0x10 */
+    Float4A unknown20;  /* +0x20 */
+    Float4A unknown30;  /* +0x30 */
+    Float4A unknown40;  /* +0x40 */
     void *unknown50;    /* +0x50 */
     int unknown58;      /* +0x58 */
     Name name5c;        /* +0x5c */
@@ -30,14 +34,16 @@ struct Member01367690 { /* derived name */
     float unknown60;
     float unknown64[6];
     float unknown7c;
-    Float4 unknown80;                              /* +0x80 */
+    Float4A unknown80;                             /* +0x80 */
     Name name90;                                   /* +0x90 */
     float unknown94;                               /* +0x94 */
     void *unknown98;                               /* +0x98 */
     AtomicRef0045c470<Object016b9108> referencea0; /* +0xa0 */
     void *unknowna8;                               /* +0xa8 */
     void *unknownb0;                               /* +0xb0 */
-    void *unknownb8;                               /* +0xb8 */
+    /* +0xb8: 1, or whether a side of the owner's is active (FUN_00790260); cleared with the next */
+    int unknownb8;
+    int unknownbc; /* +0xbc: FUN_0136b4f0's flags of the owner's sides (FUN_00790260) */
 
     /* derived name: FUN_013618c0 (func_006dbd70.cpp: the vectors are that
      * file's VECTOR_W) */

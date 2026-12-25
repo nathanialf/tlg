@@ -95,8 +95,8 @@ class Object016ad480 : public Object00774560 /* derived name */
 {
   public:
     virtual ~Object016ad480();
-    virtual void slot11(); /* FUN_0078b710 */
-    virtual void slot15(); /* FUN_0078ce00 */
+    virtual void slot11();                   /* FUN_0078b710 */
+    virtual void slot15(Pose0077bac0 *pose); /* FUN_0078ce00 */
 
   private:
     u8 unknownfc[0x4];

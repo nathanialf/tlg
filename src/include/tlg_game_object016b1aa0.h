@@ -10,6 +10,7 @@
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object016b9108.h"
+#include "tlg_game_record009fa810.h"
 #include "tlg_game_record01388120.h"
 
 /* derived names: the class whose vtable is at 0x16b1aa0
@@ -47,9 +48,16 @@ class Object016b1aa0 : public Counted00c14bc0 /* derived name */
         AtomicRef0045c470<Object016b9108> held8; /* +0x8 */
     };
 
-    Array01343a80<Record01388120> records10;                 /* +0x10 */
-    Array01343a80<u32> unknown28;                            /* +0x28: elements not traced */
-    Array01343a80<u32> unknown40;                            /* +0x40: elements not traced */
+    Array01343a80<Record01388120> records10; /* +0x10 */
+    Array01343a80<u32> unknown28;            /* +0x28: elements not traced */
+
+  public:
+    /* +0x40: the projectiles to attach: the physics' member at +0x18 is handed to FUN_009fa810
+     * (0xa159e3), which appends to the array at its +0x40. The lock behind the array's fields is
+     * made free with the object (0x1d630c: `mov dword [r14+0x54], 0`) */
+    Array01343a80<Record009fa810> records40;
+
+  private:
     Array01343a80<Named> named58;                            /* +0x58 */
     Array01343a80<AtomicRef0045c470<Object016b9108>> held70; /* +0x70 */
     Array01343a80<Entry88> entries88;                        /* +0x88 */
@@ -60,5 +68,9 @@ class Object016b1aa0 : public Counted00c14bc0 /* derived name */
  * the unit of FUN_00a00440, which registers its destructor); flagged with
  * bit 7 of +0x24 by Object016b1aa0's destructor before it is emptied */
 extern AtomicRef0045c470<Source00d47a90> D_5823c28;
+
+/* derived name: the record appended when both its pointers are set
+ * (leaf_009fa810.cpp) */
+void FUN_009fa810(Object016b1aa0 *self, const Record009fa810 &record);
 
 #endif

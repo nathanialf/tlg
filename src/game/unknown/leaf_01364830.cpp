@@ -12,8 +12,10 @@ extern Value004af700 D_5814c90;
 /* derived name: the record emptied, its points the w and y axes, its indices -1 */
 void Record01364830::reset()
 {
-    unknown0 = 0;
-    range8 = Range01364830(0.0f, FLT_MAX);
+    isDetect = 0;
+    isDetectForward = 0;
+    isDetectLanding = 0;
+    heightDiff = FLT_MAX;
     point10.set(D_5814c80);
     point20.set(D_5814c90);
     point30.set(D_5814c90);

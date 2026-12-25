@@ -3,6 +3,7 @@
 #ifndef TLG_GAME_OBJECT016AD548_H
 #define TLG_GAME_OBJECT016AD548_H
 
+#include "tlg_game_link0079ab40.h"
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object00774560.h"
@@ -33,8 +34,8 @@ struct Link0078de30 /* derived name */
         unknown34 = 0.5f;
     }
 
-    void *unknown0;                          /* +0x0 */
-    AtomicRef0045c470<Object016b9108> held8; /* +0x8: released by the holder's destructor */
+    u64 unknown0;                            /* +0x0: the value of an edge's support (0x790362) */
+    AtomicRef0045c470<Target00777cb0> held8; /* +0x8: released by the holder's destructor */
     int unknown10;                           /* +0x10 */
     u8 unknown14[0xc];
     Value004af700 unknown20; /* +0x20 */
@@ -53,6 +54,7 @@ class Object016ad548 : public Object00774560 /* derived name */
     Object016ad548(const Name &name); /* FUN_0078de30 */
     virtual ~Object016ad548();
     virtual void slot14(Pose0077bac0 *pose); /* FUN_00790150 */
+    virtual void slot17(Pose0077bac0 *pose); /* FUN_00790260 */
 
   private:
     Name namefc; /* +0xfc: released by the destructor (`mov eax, [rbx+0xfc]; shl 5`) */

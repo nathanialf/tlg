@@ -5,7 +5,7 @@
  * of the list at 0x59396d0 (last first, each as many times as it is
  * counted: unlinkAll()'s loop over another list) and the reference
  * emptied; then the body's int at +0x58fc cleared */
-void Object016acbe8::slot15()
+void Object016acbe8::slot15(Pose0077bac0 *)
 {
     if (const Object016bdb18 *linked = held210.get()) {
         if (linked->links.size() != 0) {
