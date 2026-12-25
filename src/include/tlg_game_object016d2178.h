@@ -9,6 +9,7 @@
 #include "tlg_game_name.h"
 #include "tlg_game_nametable.h"
 #include "tlg_game_node.h"
+#include "tlg_game_object00cf14d0.h"
 #include "tlg_game_object016b7e70.h"
 #include "tlg_game_object016b85e0.h"
 #include "tlg_game_rdnode.h"
@@ -114,9 +115,10 @@ class Object016d2178 : public Object016b85e0 /* derived name */
     u8 unknown490[0x20];
 
   public:
-    /* +0x4b0: released by the destructor (0x13b4f36); public: FUN_00719c40, a member of another
-     * class, sets it to the node's snooper (0x71a8b2 to 0x71a8cb) */
-    Ref00503fb0<Object016b9108> held4b0;
+    /* +0x4b0: the node's snooper: released by the destructor (0x13b4f36); public: FUN_00719c40, a
+     * member of another class, sets it (0x71a8b2 to 0x71a8cb), and the RagdollPenetrationSolver's
+     * slots 10 and 11 test bit 0 of its requests (FUN_00d1f5a0, FUN_00d1f5d0) */
+    Ref00503fb0<Object00cf14d0> held4b0;
 
   private:
     /* +0x4b8, +0x6d8: two tables of 64 buckets (tlg_game_nametable.h: the

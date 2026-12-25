@@ -41,7 +41,7 @@ class Object007ac460 : public Object016ba058 /* derived name */
   public:
     /* +0x48 and +0x50 public: FUN_00719c40, a member of the character's class, sets both and
      * the mark (0x71af85 to 0x71af8d). +0x48: zero from the constructor; FUN_00719c40 stores the
-     * character's CharacterAnimationExt here (0x71af89: what it keeps at [rsp + 0xb8]); nothing
+     * character's CharacterAnimationExt's pose (its +0xa0) here (0x71af89: [rsp + 0xb8]); nothing
      * traced reads it, so its type is left */
     void *unknown48;
     /* +0x50: derived name: the character's Model (0x59453d8): FUN_00719c40

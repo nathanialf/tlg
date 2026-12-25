@@ -57,11 +57,11 @@ class Object016b9fe8 : public Object016ba058 /* derived name */
 
     /* +0x48, +0x50, +0xa8 public: FUN_00719c40, a member of the character's class, sets the
      * animation (0x71a9ce) and makes the two poses (0x71a9ef to 0x71aa08, 0x71aa14 to 0x71aaf6).
-     * +0x48: zero from the constructor. Inferred: the animation is what the base keeps at
+     * +0x48: zero from the constructor. READ (0x719ec6): the animation's pose is what is kept at
      * [rsp + 0xb8] there */
-    CharacterAnimationExt *animation; /* derived name */
-    Object016b7e70 unknown50;         /* +0x50 */
-    Object016b7e70 unknowna8;         /* +0xa8 */
+    Object016b7e70 *animation; /* derived name: the pose of the character's animation (its +0xa0) */
+    Object016b7e70 unknown50;  /* +0x50 */
+    Object016b7e70 unknowna8;  /* +0xa8 */
 
   private:
     u32 flags;                          /* +0x100 */

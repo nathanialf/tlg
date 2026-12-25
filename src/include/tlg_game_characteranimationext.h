@@ -15,6 +15,7 @@
 #include "tlg_game_map00be3040.h"
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
+#include "tlg_game_object016b7e70.h"
 #include "tlg_math.h"
 
 /* the type "CharacterAnimationExt" registers (0x52537e) */
@@ -28,7 +29,12 @@ struct AnimationExt : Object01343880 {
     Name userdata;                     /* +0x88 */
     u8 unknown8c[0xc];
     void *unknown98; /* +0x98: tested by FUN_007204d0 (0x720841); its class not traced */
-    u8 unknowna0[0xa0];
+    /* +0xa0: a pose: FUN_00719c40 keeps its address (0x719ec6), hands it to the ragdoll's driver
+     * and constraint controller (0x71a9ce, 0x71af89) and copies its first table into the
+     * character's own (0x71b098 to 0x71b246: its count, parents, entries38, marks and first
+     * read there) */
+    Object016b7e70 unknowna0;
+    u8 unknownf8[0x48];
     /* +0x140, +0x150: read by FUN_007204d0 into the character's "posDeltaOs" and "rotDeltaOs"
      * (0x72460c to 0x724625) */
     Float4A posDeltaOs;    /* derived name */

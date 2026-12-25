@@ -24,6 +24,10 @@ void FUN_00c13de0(Object016b7e70 *object, Owner05943280 *heap,
 /* brings an entry of the second table up to date from its parents' */
 void FUN_00c14490(Object016b7e70 *object, unsigned index); /* derived name; not traced */
 
+/* brings an entry of the first table up to date (inferred from its place: the entries marked 1
+ * are handed to it, FUN_00c14000 and FUN_00719c40 at 0x71b185) */
+void FUN_00c140b0(Object016b7e70 *object, unsigned index); /* derived name; not traced */
+
 /* derived name: a joint's placement, brought up to date when it is marked
  * stale (FUN_007aa900 at 0x7ab108 and 0x7ab200, FUN_00761f10 at 0x762258) */
 inline const Entry00c14000 &currentPlacement(Object016b7e70 *pose, unsigned joint)

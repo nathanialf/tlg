@@ -20,6 +20,7 @@
 #include "tlg_game_object0135e680.h"
 #include "tlg_game_object0136a700.h"
 #include "tlg_game_object016a7620.h"
+#include "tlg_game_object016b7e70.h"
 #include "tlg_game_object016b85e0.h"
 #include "tlg_game_object016bdb18.h"
 #include "tlg_game_result013685a0.h"
@@ -243,7 +244,11 @@ class Object016ac7c8 : public CharacterProxyExt /* derived name */
      * landed on (0x7224f8 to 0x72250d, 0x72254e) */
     Float4A groundVelocity; /* derived name */
     Float4A landNormal;     /* derived name */
-    u8 unknown1a80[0x8c];
+    u8 unknown1a80[0x20];
+    /* +0x1aa0: the character's own pose: FUN_00719c40 empties it and makes it again over the
+     * animation's first table where their counts differ (0x71b0ac to 0x71b246) */
+    Object016b7e70 unknown1aa0;
+    u8 unknown1af8[0x14];
     int onLand;                    /* +0x1b0c: "onLand" */
     int isPreventedPenetration;    /* +0x1b10: "isPreventedPenetration" */
     int preventedPenetrationPhase; /* +0x1b14: "preventedPenetrationPhase" */

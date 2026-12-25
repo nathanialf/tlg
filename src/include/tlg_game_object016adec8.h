@@ -10,18 +10,8 @@
 #include "tlg_game_node.h"
 #include "tlg_game_object016ba058.h"
 #include "tlg_game_object0135e680.h"
+#include "tlg_game_object016b8c98.h"
 #include "tlg_game_part0134af20.h"
-
-/* derived name: an element of the array the class below owns at +0x318:
- * 0xb0 bytes (`imul rax, rax, 0xb0` over the count before the block), a
- * counted reference at +0x98 the only part with a destructor; 16-aligned
- * (the array's cookie is 16 bytes: the count at -0x8, the block from
- * -0x10), as Element00d1e230 (leaf_00d1e230.cpp). The rest is not traced. */
-struct alignas(16) Element007af0d0 { /* derived name */
-    u8 unknown0[0x98];
-    Ref00503fb0<Object016b9108> held; /* +0x98 */
-    u8 unknowna0[0x10];
-};
 
 /* derived names: the class whose vtable is at 0x16adec8
  * (config/vtables.derived.base.txt, stored by its creator FUN_007aeee0),
@@ -41,7 +31,7 @@ class Object016adec8 : public Object016ba058 /* derived name */
      * members' constructors called (0x13455b0, 0x615670), radius 0.1 and the
      * zeros after it, then the base's priority set to 4 (0x7af093) */
     Object016adec8(const Name &name)
-        : Object016ba058(name), unknown48(0), unknown4c(0), checkType(0), ignoreFilterTarget(0),
+        : Object016ba058(name), character(0), checkType(0), ignoreFilterTarget(0),
           lengthOfOffsetFromHitLocation(0.00001f), radius(0.1f), elements(0), block320(0),
           unknown328(0), DebugPrimFlags(0)
     {
@@ -50,9 +40,11 @@ class Object016adec8 : public Object016ba058 /* derived name */
 
     virtual ~Object016adec8();
 
+    /* +0x48, public: derived name: the character's Model (0x59453d8): FUN_00719c40, a member of
+     * the character's class, sets it ahead of the mark (0x71b00c) */
+    Object016b8c98 *character;
+
   private:
-    int unknown48;          /* +0x48: zero from the constructor; not traced */
-    int unknown4c;          /* +0x4c: zero from the constructor; not traced */
     int checkType;          /* +0x50 */
     u32 ignoreFilterTarget; /* +0x54 */
     u8 unknown58[0x4];
@@ -62,10 +54,17 @@ class Object016adec8 : public Object016ba058 /* derived name */
     Object016cb358 member120; /* +0x120 */
     float radius;             /* +0x310 */
     u8 unknown314[0x4];
-    Element007af0d0 *elements; /* +0x318 */
-    int *block320;             /* +0x320: deleted with delete[]; its contents not traced */
-    int unknown328;            /* +0x328: zero from the constructor; not traced */
-    u32 DebugPrimFlags;        /* +0x32c */
+
+  public:
+    /* +0x318 to +0x328, public: FUN_00719c40 makes both blocks (0x71b030 to 0x71b091). The
+     * elements are the scene query's members: the base makes each with FUN_013455b0 (0x71b053),
+     * 0xb0 bytes each (`imul r15, rbx, 0xb0`, 0x71b01e) behind a 16-byte cookie */
+    Member013455b0 *elements; /* +0x318: one for each RdNode */
+    int *block320; /* +0x320: a word for each; deleted with delete[]; its contents not traced */
+    unsigned unknown328; /* +0x328: the RdNodes' count (0x71b025), read unsigned (0x71b068) */
+
+  private:
+    u32 DebugPrimFlags; /* +0x32c */
 };
 
 static_assert(sizeof(Object016adec8) == 0x330, "Object016adec8: the registered size");

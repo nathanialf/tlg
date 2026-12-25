@@ -8,6 +8,7 @@
 #include "tlg_game_array01343a80.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object016ba058.h"
+#include "tlg_game_object016d2178.h"
 #include "tlg_game_part0134af20.h"
 
 /* derived names: what FUN_00d1ebf0 appends for each element: 64 bytes,
@@ -23,23 +24,6 @@ struct Sample00d1ebf0 { /* derived name */
     Float4A unknown20;    /* +0x20: the vector of the element's record */
     Object016b85e0 *node; /* +0x30: the node of the element's component */
     u64 unknown38;
-};
-
-/* derived names: the record and the argument FUN_00d1f5a0 and FUN_00d1f5d0
- * are handed (slots 10 and 11): +0x238 a count tested for zero, +0x260 a
- * value for each index, +0x4b0 a record whose bit 0 at +0x4c holds them */
-struct Record00d1f5a0 { /* derived name */
-    u8 unknown0[0x4c];
-    u8 unknown4c;
-};
-
-struct Argument00d1f5a0 { /* derived name */
-    u8 unknown0[0x238];
-    int unknown238;
-    u8 unknown23c[0x24];
-    int *values; /* +0x260 */
-    u8 unknown268[0x248];
-    Record00d1f5a0 *unknown4b0;
 };
 
 /* derived names: the class whose vtable is at 0x16ba0e8
@@ -92,7 +76,7 @@ class Object016ba0e8 : public Object016ba058 /* derived name */
     u32 DebugPrimFlags;        /* +0xb4 */
 };
 
-void FUN_00d1ebf0(Object016ba0e8 *self, Argument00d1f5a0 *argument);
+void FUN_00d1ebf0(Object016ba0e8 *self, Object016d2178 *ragdoll);
 
 static_assert(sizeof(Sample00d1ebf0) == 0x40, "Sample00d1ebf0");
 static_assert(sizeof(Member013455b0) == 0xb0, "Member013455b0");

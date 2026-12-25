@@ -18,6 +18,7 @@
 #include "tlg_game_object014068b0.h"
 #include "tlg_game_object016a7650.h"
 #include "tlg_game_object016ac7c8.h"
+#include "tlg_game_object016adec8.h"
 #include "tlg_game_object016b9f78.h"
 #include "tlg_game_object016b9fe8.h"
 #include "tlg_game_object016ba0e8.h"
@@ -130,6 +131,7 @@ extern const Type00503fb0
     *D_5946918;                 /* derived name: the snooper's type (tlg_game_object00cf14d0.h) */
 extern Type00503fb0 *D_5947a50; /* derived name: RagdollDriver's registered type (regs.txt) */
 extern Type00503fb0 *D_58188a0; /* derived name: RagdollConstraintController's type (regs.txt) */
+extern Type00503fb0 *D_5818de0; /* derived name: RagdollRootPenetrationSolver's type (regs.txt) */
 extern Type00503fb0
     *D_5947f10; /* derived name: RagdollPenetrationSolver's registered type (regs.txt) */
 
@@ -204,8 +206,8 @@ static inline void addLocked(Object016b85e0 *node, Object016b9108 *child) /* der
  * (0x719e7a joins at 0x719ee9, ahead of 0x719f01). To 0x71a0ef: the object at +0xb38 put under the
  * node where it is under another, a mass asked for given to the body, the four nodes of the
  * character's own put under its node. */
-// NONMATCHING: written to the constraint controller's mark (0x71af8d) of 0x719c40 to 0x71f1f8. What
-// stands behind it (the ragdoll's RagdollRootPenetrationSolver, 0x71af94, and on) is not written;
+// NONMATCHING: written to the character's own pose (0x71b246) of 0x719c40 to 0x71f1f8. What
+// stands behind it (where the ragdoll's block joins, 0x71b25b, and on) is not written;
 // `model` (0x719df8) is read by a stretch behind it. The two names' second argument is `false`: the
 // zero in ecx where each name is made (0x71a5a1, 0x71a70c). The driver's elements are made with
 // an aligned 16-byte store where the base's is unaligned (0x71abce).
@@ -217,6 +219,7 @@ void Object016ac7c8::FUN_00719c40(float elapsed)
     Object016b85e0 *holder = node;
     Object016d2178 *child = 0; /* derived name: the node's ragdoll */
     CharacterAnimationExt *animation = 0;
+    Object016b7e70 *pose = 0; /* derived name: the animation's pose */
     Model0148a5e0 *model = 0;
     Object016b8c98 *character = 0; /* derived name: the node as its model's class */
     if (holder) {
@@ -225,9 +228,12 @@ void Object016ac7c8::FUN_00719c40(float elapsed)
             model = FUN_00ca2f80(holder);
             child = FUN_00ca30a0(holder);
         }
+        /* 0x719eb7 to 0x719ecd: the component kept, and the address of its pose (+0xa0) beside it */
         if (CharacterAnimationExt *found =
-                static_cast<CharacterAnimationExt *>(holder->component(D_57db090)))
+                static_cast<CharacterAnimationExt *>(holder->component(D_57db090))) {
             animation = found;
+            pose = &found->unknowna0;
+        }
     }
     unknownb6c = unknownb68;
     const Object00cf14d0 *snooper = /* derived name */
@@ -311,7 +317,7 @@ void Object016ac7c8::FUN_00719c40(float elapsed)
         Object016b9fe8 *driver = /* derived name */
             static_cast<Object016b9fe8 *>(child->componentInLine(D_5947a50));
         if (driver && !driver->unknown34) {
-            driver->animation = animation;
+            driver->animation = pose;
             const Entry00c14000 *placements = 0; /* derived name */
             if (Model0148a5e0 *owned = child->held258.get())
                 placements = owned->transforms->entries;
@@ -346,16 +352,50 @@ void Object016ac7c8::FUN_00719c40(float elapsed)
             solver->elements = new Member013455b0[count];
             solver->samples.clearOwned(child->Constraint.size());
             solver->unknown34 = 1;
-            /* 0x71af14 to 0x71af94: the ragdoll's RagdollConstraintController by the walk in line: the
-         * node as its model's class (0x71af85: what the base keeps at [rsp + 0x48], set at
-         * 0x719e15), the animation (0x71af89), the mark (0x71af8d) */
-            Object007ac460 *constraints = /* derived name */
-                static_cast<Object007ac460 *>(child->componentInLine(D_58188a0));
-            if (constraints && !constraints->unknown34) {
-                constraints->character = character;
-                constraints->unknown48 = animation;
-                constraints->unknown34 = 1;
+        }
+        /* 0x71af14 to 0x71af94: the ragdoll's RagdollConstraintController by the walk in line: the
+         * node as its model's class (0x71af85), the animation (0x71af89), the mark (0x71af8d).
+         * Looked for whether a penetration solver was found or not (`je 0x71af0f` at 0x71ad74 and
+         * `jne 0x71af0f` at 0x71ad7f, the walk at 0x71af14) */
+        Object007ac460 *constraints = /* derived name */
+            static_cast<Object007ac460 *>(child->componentInLine(D_58188a0));
+        if (constraints && !constraints->unknown34) {
+            constraints->character = character;
+            constraints->unknown48 = pose;
+            constraints->unknown34 = 1;
+        }
+        /* 0x71af94 to 0x71b098: the ragdoll's RagdollRootPenetrationSolver by the walk in line:
+         * the node as its model's class (0x71b00c), THE MARK FIRST (0x71b010), the RdNodes' count
+         * (0x71b025), a query of the scene made for each (new[], 0x71b030 to 0x71b073), a word for
+         * each (0x71b07a to 0x71b091: the count read again out of the solver, 0x71b068) */
+        Object016adec8 *root = /* derived name */
+            static_cast<Object016adec8 *>(child->componentInLine(D_5818de0));
+        if (root && !root->unknown34) {
+            root->character = character;
+            root->unknown34 = 1;
+            root->unknown328 = child->rdNodes().size();
+            root->elements = new Member013455b0[root->unknown328];
+            root->block320 = new int[root->unknown328];
+        }
+        /* 0x71b098 to 0x71b25b: the character's own pose (+0x1aa0) made again over the animation's
+         * where their counts differ (0x71b0ac): emptied (reset() in line, 0x71b0b9 to 0x71b150);
+         * the animation's first table brought up to date (0x71b15b to 0x71b1a1: each entry marked
+         * 1 handed to FUN_00c140b0, the count read at each turn, 0x71b196); and where it has such
+         * a table (0x71b1bf) its entries copied in as FUN_00c13b80 does in its mode 1 (in line,
+         * 0x71b1c8 to 0x71b246) */
+        if (pose->count != unknown1aa0.count) {
+            unknown1aa0.reset();
+            if (!pose->first) {
+                for (unsigned i = 0; i < pose->count; ++i) {
+                    if (pose->marks[i] & 1) {
+                        FUN_00c140b0(pose, i);
+                        pose->marks[i] &= ~1;
+                    }
+                }
+                pose->first = 1;
             }
+            if (const Entry00c14000 *entries = pose->entries38)
+                FUN_00c13b80(&unknown1aa0, &pose->parents, 1, entries, 0);
         }
     }
 }
