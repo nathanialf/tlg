@@ -19,6 +19,7 @@
 #include "tlg_game_object00cf14d0.h"
 #include "tlg_game_object0135e680.h"
 #include "tlg_game_object0136a700.h"
+#include "tlg_game_object013d35e0.h"
 #include "tlg_game_object016a7620.h"
 #include "tlg_game_object016b7e70.h"
 #include "tlg_game_object016b85e0.h"
@@ -348,7 +349,15 @@ class Object016ac7c8 : public CharacterProxyExt /* derived name */
      * goes (0x723121 to 0x723181) */
     Landing007204d0 landings[60]; /* derived name */
     unsigned nextLanding;         /* derived name */
-    u8 unknownadc4[0x1c];
+    u8 unknownadc4[0xc];
+    /* +0xadd0, +0xadd8: two debug geometries FUN_00719c40 puts under the character's node where the
+     * node has no component of ProxyDebugMesh's type (0x71b462, 0x71b503: each handed to the node's
+     * slot 5 under the world's write lock); it then sets each one's layer again and hands every
+     * entry of its table on (0x71b5a3 to 0x71b6e8: the layer at +0x48, the flags at +0x100, the 128
+     * lists at +0x110). INFERRED: that they are ProxyDebugMesh, the class over this one that the
+     * node is asked for; the bytes show DebugGeometry's fields */
+    Object016a76f8 *unknownadd0;
+    Object016a76f8 *unknownadd8;
 };
 
 static_assert(offsetof(Object016ac7c8, commands) == 0xe8 &&
@@ -400,7 +409,9 @@ static_assert(offsetof(Object016ac7c8, commands) == 0xe8 &&
                   offsetof(Object016ac7c8, flagged) == 0x6374 && sizeof(Object016ac7c8) == 0xade0,
               "Object016ac7c8");
 static_assert(offsetof(Object016ac7c8, penetrationHistory) == 0x9360 &&
-                  offsetof(Object016ac7c8, penetrationMargin) == 0xa630,
+                  offsetof(Object016ac7c8, penetrationMargin) == 0xa630 &&
+                  offsetof(Object016ac7c8, unknownadd0) == 0xadd0 &&
+                  offsetof(Object016ac7c8, unknownadd8) == 0xadd8,
               "Object016ac7c8 penetration history");
 
 /* derived names: one of the character's rigid bodies entered in a snooper's array under its lock

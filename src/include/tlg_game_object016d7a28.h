@@ -271,7 +271,7 @@ class Object016d5498 /* derived name */
 
     Frame016c1128 &kept(int key, int index)
     {
-        return sets28[key].frames[index];
+        return sets28.at(key).frames.at(index);
     }
 
     void shiftFrames()
@@ -293,7 +293,7 @@ class Object016d5498 /* derived name */
     /* the bone a key stands for (0x1045c63, 0x1045c7e) */
     int bone(int key) /* derived name */
     {
-        return values10[key];
+        return values10.at(key);
     }
 
     /* the frame of a key (0x1045def) */

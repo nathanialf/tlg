@@ -134,6 +134,9 @@ extern Type00503fb0 *D_58188a0; /* derived name: RagdollConstraintController's t
 extern Type00503fb0 *D_5818de0; /* derived name: RagdollRootPenetrationSolver's type (regs.txt) */
 extern Type00503fb0
     *D_5947f10; /* derived name: RagdollPenetrationSolver's registered type (regs.txt) */
+/* ProxyDebugMesh's registered type, as leaf_007609e0.cpp has it: FUN_00719c40 asks the node's
+ * components for it (0x71b3e0) */
+extern Type00503fb0 *D_5817460;
 
 int FUN_0075d750(Object016b85e0 *node, const Array05943280<Name> *names,
                  int skipMarked); /* derived name (leaf_0075d750.cpp) */
@@ -197,6 +200,17 @@ static inline void addLocked(Object016b85e0 *node, Object016b9108 *child) /* der
     D_5938c40->world->unlockWrite();
 }
 
+/* every entry of a debug geometry's table handed to FUN_002049f0 with one command, as close() and
+ * the class's destructor hand theirs with the command 2 (tlg_game_object013d35e0.h,
+ * leaf_00204320.cpp): four sites in FUN_00719c40, the commands 0 and 1 for each of two geometries
+ * (0x71b5d0, 0x71b610, 0x71b670, 0x71b6b0) */
+static inline void commandAll(Object016a76f8 *geometry, int kind) /* derived name */
+{
+    for (int i = 0; i < 0x80; ++i)
+        for (Table01343090::Entry *entry = geometry->table.buckets[i]; entry; entry = entry->next)
+            FUN_002049f0(kind, false, entry->key, entry->value);
+}
+
 /* derived name: the slot ahead of the step's first half (its word stands at 0x16ac850; no direct
  * call reaches it), under the lock at +0xad0. Without a time it does nothing (0x719d90). READ and
  * written to 0x719f74: the node's model and its child of the model's kind where the node is of the
@@ -206,12 +220,11 @@ static inline void addLocked(Object016b85e0 *node, Object016b9108 *child) /* der
  * (0x719e7a joins at 0x719ee9, ahead of 0x719f01). To 0x71a0ef: the object at +0xb38 put under the
  * node where it is under another, a mass asked for given to the body, the four nodes of the
  * character's own put under its node. */
-// NONMATCHING: written to the reference at +0xc10 let go (0x71b3d6) of 0x719c40 to 0x71f1f8. What
-// stands behind it (the node's component of the type D_5817460, 0x71b3db, and on to 0x71e810) is
-// not written. The condition at 0x71b25b also tests the answer of the type's test (0x71b26a to
-// 0x71b275), which is not written. The two names' second argument is `false`: the
-// zero in ecx where each name is made (0x71a5a1, 0x71a70c). The driver's elements are made with
-// an aligned 16-byte store where the base's is unaligned (0x71abce).
+// NONMATCHING: written to the second walk of the second debug geometry's table (0x71b6e8) of
+// 0x719c40 to 0x71f1f8. What stands behind it (what the animation holds at +0x4a20, 0x71b6e8, and
+// on to 0x71e810) is not written. The two names' second argument is `false`: the zero in ecx where
+// each name is made (0x71a5a1, 0x71a70c). The driver's elements are made with an aligned 16-byte
+// store where the base's is unaligned (0x71abce).
 void Object016ac7c8::FUN_00719c40(float elapsed)
 {
     ScopedLock059458a4 guard(lockad0);
@@ -226,11 +239,18 @@ void Object016ac7c8::FUN_00719c40(float elapsed)
     void *unknown98 = 0;
     Model0148a5e0 *model = 0;
     Object016b8c98 *character = 0; /* derived name: the node as its model's class */
+    /* two answers kept as bytes and tested together at 0x71b26a: that the node is of the model's
+     * type (the base's [rsp + 0x90]: 1 at 0x719e08, 0 at 0x719de1 and 0x719e8a) and that there is a
+     * node (r12b: 1 at 0x719eaa, 0 at 0x719e7c), as the step holds its own. INFERRED: u8, as there */
+    u8 hasModel = 0;
+    u8 hasNode = 0;
     if (holder) {
+        hasNode = 1;
         if (holder->isKindOf(D_59453d8)) {
             character = static_cast<Object016b8c98 *>(holder);
             model = FUN_00ca2f80(holder);
             child = FUN_00ca30a0(holder);
+            hasModel = 1;
         }
         /* 0x719eb7 to 0x719ecd: the component kept, and the address of its pose (+0xa0) beside it */
         if (CharacterAnimationExt *found =
@@ -403,10 +423,13 @@ void Object016ac7c8::FUN_00719c40(float elapsed)
                 FUN_00c13b80(&unknown1aa0, &pose->parents, 1, entries, 0);
         }
     }
-    /* 0x71b25b to 0x71b2a6: one condition, its other way 0x71e810: the model, what the animation
-     * holds at +0x98, bit 0 of the node's word at +0x24 (0x71b28a) and a mass that is not at or
-     * under 0.00001 (`vucomiss` with the constant first, then `jae` out: 0x71b295 to 0x71b2a6) */
-    if (model && unknown98 && (holder->unknown24 & 1) && !(mass <= 0.00001f)) {
+    /* 0x71b25b to 0x71b2a6: one condition, its other way 0x71e810: the model (0x71b25b), the two
+     * answers kept as bytes, joined (0x71b26a to 0x71b275; the type's is loaded first), what the
+     * animation holds at +0x98 (0x71b27b), bit 0 of the node's word at +0x24 (0x71b28a) and a mass
+     * that is not at or under 0.00001 (`vucomiss` with the constant first, then `jae` out:
+     * 0x71b295 to 0x71b2a6) */
+    if (model && hasModel && hasNode && unknown98 && (holder->unknown24 & 1) &&
+        !(mass <= 0.00001f)) {
         /* 0x71b2ac to 0x71b344: the commands' turn and move put back to this file's VECTOR_W, each
          * from both its 64-bit halves as four words (0x71b2db to 0x71b338), then the two vectors at
          * +0x1310 in one 32-byte store (0x71b344) */
@@ -418,6 +441,24 @@ void Object016ac7c8::FUN_00719c40(float elapsed)
          * exchanged with null and let go */
         record1330.reset();
         unknownc10.clear();
+        /* 0x71b3db to 0x71b5a3: where the node has no component of the type D_5817460 (the walk in
+         * line under the readers' count, 0x71b3e7 to 0x71b43d), the two objects at +0xadd0 and
+         * +0xadd8 are put under it, each under the world's write lock (0x71b45b to 0x71b4f7,
+         * 0x71b4fc to 0x71b59e), each read ahead of its lock's call (0x71b462, 0x71b503) */
+        if (!holder->componentInLine(D_5817460)) {
+            addLocked(holder, unknownadd0);
+            addLocked(holder, unknownadd8);
+        }
+        /* 0x71b5a3 to 0x71b6e8: each one's layer set again (0x71b5aa to 0x71b5c2, 0x71b64b to
+         * 0x71b663), then every entry of its table handed on with the command 0 and with the
+         * command 1; the member is read anew for each of the three (0x71b5a3, 0x71b5c5, 0x71b605;
+         * 0x71b648, 0x71b666, 0x71b6a5) */
+        unknownadd0->resetLayer();
+        commandAll(unknownadd0, 0);
+        commandAll(unknownadd0, 1);
+        unknownadd8->resetLayer();
+        commandAll(unknownadd8, 0);
+        commandAll(unknownadd8, 1);
     }
 }
 

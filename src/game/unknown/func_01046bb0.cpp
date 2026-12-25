@@ -844,8 +844,8 @@ void Object016c0ed8::FUN_01035ba0(Context016b4560 *context) /* derived name */
             /* read once a key (0x1036afd), ahead of the frames and the bones (0x1036b04,
              * 0x1036b0b), and read through twice (0x1036b19, 0x1036b3e) */
             FadeModel013d4610 *const posed = trackc60.posed();
-            const int bone = trackc60.bone(i);
             Frame016c1128 &frame = trackc60.kept(i, at);
+            const int bone = trackc60.bone(i);
             frame.unknown10 = posed->model->transforms->at(bone).rotation;
             frame.unknown0 = posed->model->transforms->at(bone).position;
         }
