@@ -112,6 +112,10 @@ void FUN_00ed5e10(int handle);
 int FUN_00ed8100(u32 handle);
 /* The bits of that state the report prints; defined in the getter's unit
  * (src/game/sndx/leaf_00ed7980.cpp). */
+/* a fact: FUN_00eb6be0's print loops run eleven turns and print bit i of
+ * the state each turn (`bt rax, rbx` and `cmp rbx, 0xb` at 0xeb9f5f and
+ * 0xeb9f72). Inferred: that the count is a named constant of the getter's
+ * unit and its name */
 extern const u64 kInstanceStateBits; /* derived name */
 
 /* derived names (its definition's, src/game/sndx/leaf_00ed7980.cpp, which

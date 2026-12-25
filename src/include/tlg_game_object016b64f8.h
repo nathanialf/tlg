@@ -65,12 +65,4 @@ static_assert(offsetof(Object016b64f8, ticks18c) == 0x18c &&
 /* slot 8 (leaf_00b4b950.cpp) */
 void FUN_00b4b950(Object016b64f8 *self); /* derived name */
 
-/* derived names: what slot 14 is given: two speeds */
-struct Motion00b4b9b0 { /* derived name */
-    u8 unknown0[0x20];
-    float velocity; /* +0x20 */
-    u8 unknown24[0x1c];
-    float angularVelocity; /* +0x40 */
-};
-
 #endif

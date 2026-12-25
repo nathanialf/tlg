@@ -69,8 +69,8 @@ class SoundListenerExt : public Object01343880
     u8 unknown50[0x8]; /* +0x50: registered "cutoffRadius" and "gain"; not read yet */
 
   public:
-    /* +0x58: registered "direction" (the third of the three names from
-     * +0x50: its place is INFERRED from their order); FUN_00eb6be0 reads it
+    /* +0x58: registered "direction" (a fact: the type's registration names
+     * the field and its offset, 0x58); FUN_00eb6be0 reads it
      * as an int and compares it with 1 (`mov ebx, [rax+0x58]` at 0xeb92a8,
      * `cmp ebx, 1` at 0xeb92cc) */
     int direction;

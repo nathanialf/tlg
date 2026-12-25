@@ -1,31 +1,25 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_curve00517a50.h"
+#include "tlg_game_record01344560.h"
 #include "tlg_libc.h"
 #include "tlg_math.h"
 #include "tlg_types.h"
 
-/* derived names: a segment of the path FUN_00a72830 walks, 0xc0 bytes
- * (`lea r8, [rax+rax*2]; shl r8, 6`): its two ends with a width each, its
- * unit direction and its length */
-struct Segment00a6cc50 { /* derived name */
-    u8 unknown0[0x50];
-    Float4A start; /* +0x50: w the width there */
-    Float4A end;   /* +0x60: w the width there */
-    u8 unknown70[0x10];
-    Float4A direction; /* +0x80: x, y and z are read */
-    u8 unknown90[0x20];
-    float length; /* +0xb0 */
-    u8 unknownb4[0xc];
-};
-
-/* derived name: the point of the segment nearest to `point`: its foot on the
- * segment, or the nearer end when the foot falls outside, with the width
- * there in w; the place along the segment goes to `place` (-0.5 at the start
- * to 0.5 at the end). Inferred to be a function of its own: where the
- * branches join, the base holds the place as a 32-bit integer (0xa6cdaf and
- * 0xa6cdc9 `mov r9d, imm`, 0xa6ce00 `vmovd r9d, xmm0`, 0xa6ce07 an integer
- * store), as a float handed out by reference and then copied is held. */
-static void nearestOnSegment(const Segment00a6cc50 &s, const Float4A &point, Float4A &nearest,
+/* derived name: the point of a record's second segment nearest to `point`:
+ * its foot on the segment, or the nearer end when the foot falls outside,
+ * with the width there in w; the place along the segment goes to `place`
+ * (-0.5 at the start to 0.5 at the end). The segment is the record's members
+ * at +0x50 (its start, w the width there), +0x60 (its end, w the width
+ * there) and +0x80 (its unit direction: x, y and z are read), with the
+ * length at +0xb0; the record is 0xc0 bytes (0xa6cc98 `lea r8, [rax+rax*2]`,
+ * 0xa6ccaa `shl r8, 6`) and is the element FUN_00208ba0 holds an array of:
+ * the same body stands in line there on the same offsets (0x209d68 to
+ * 0x20a02f), behind a search by the record's +0xb4 (0x209d4b). Inferred to
+ * be a function of its own: where the branches join, the base holds the
+ * place as a 32-bit integer (0xa6cdaf and 0xa6cdc9 `mov r9d, imm`, 0xa6ce00
+ * `vmovd r9d, xmm0`, 0xa6ce07 an integer store), as a float handed out by
+ * reference and then copied is held. */
+static void nearestOnSegment(const Record01344560 &record, const Float4A &point, Float4A &nearest,
                              float &place) /* derived name */
 {
     /* the segment's lanes are named ahead of the point's (inferred from the
@@ -38,23 +32,23 @@ static void nearestOnSegment(const Segment00a6cc50 &s, const Float4A &point, Flo
      * their differences: the x difference is made ahead of the point's y
      * and z (0xa6cce1 xmm0; 0xa6cca0 xmm2, 0xa6cca5 xmm3); inferred from
      * the registers */
-    const float dirX = s.direction.x;
-    const float dirY = s.direction.y;
-    const float dirZ = s.direction.z;
-    const float sx = s.start.x;
-    const float sy = s.start.y;
-    const float sz = s.start.z;
+    const float dirX = record.unknown80.x;
+    const float dirY = record.unknown80.y;
+    const float dirZ = record.unknown80.z;
+    const float sx = record.unknown50.x;
+    const float sy = record.unknown50.y;
+    const float sz = record.unknown50.z;
     const float dx = point.x - sx;
     const float dy = point.y - sy;
     const float dz = point.z - sz;
     const float along = dx * dirX + dy * dirY + dz * dirZ;
     float x, y, z, w;
-    if (along >= 0.0f && along <= s.length) {
-        place = along / s.length - 0.5f;
+    if (along >= 0.0f && along <= record.unknownb0) {
+        place = along / record.unknownb0 - 0.5f;
         /* the foot by the class's operators: the three products together
          * (0xa6cdd5 to 0xa6cddf), then the three sums (0xa6cde9 to 0xa6cdf3);
          * the sum's w is the start's (0xa6cde4) */
-        const Float4A foot = s.start + s.direction * along;
+        const Float4A foot = record.unknown50 + record.unknown80 * along;
         x = foot.x;
         y = foot.y;
         z = foot.z;
@@ -64,7 +58,7 @@ static void nearestOnSegment(const Segment00a6cc50 &s, const Float4A &point, Flo
          * right side by value: the end's three lanes are read together
          * (0xa6cd25 to 0xa6cd33) ahead of the three differences (0xa6cd3a to
          * 0xa6cd43) */
-        const Float4A fromEnd = point - s.end;
+        const Float4A fromEnd = point - record.unknown60;
         const float toStart = sqrtf(dx * dx + dy * dy + dz * dz);
         const float toEnd =
             sqrtf(fromEnd.x * fromEnd.x + fromEnd.y * fromEnd.y + fromEnd.z * fromEnd.z);
@@ -76,13 +70,13 @@ static void nearestOnSegment(const Segment00a6cc50 &s, const Float4A &point, Flo
             x = sx;
             y = sy;
             z = sz;
-            w = s.start.w;
+            w = record.unknown50.w;
         } else {
             place = 0.5f;
-            x = s.end.x;
-            y = s.end.y;
-            z = s.end.z;
-            w = s.end.w;
+            x = record.unknown60.x;
+            y = record.unknown60.y;
+            z = record.unknown60.z;
+            w = record.unknown60.w;
         }
     }
     nearest.x = x;
@@ -91,14 +85,12 @@ static void nearestOnSegment(const Segment00a6cc50 &s, const Float4A &point, Flo
     nearest.w = w;
 }
 
-/* derived name: the point put on the first segment (in the order given) whose
- * level reaches the limit, or on the last one: the point moves to the place
- * nearest to it on that segment and takes the width there in w; the place
- * along the segment goes to *offset and the segment's index to *index. The
- * last argument is not read. */
-// NONMATCHING: not equal yet: what is left, by address, is in the round's
-// note (STATE_END of round 2570D)
-void FUN_00a6cc50(float *offset, Float4A *point, int *index, const Segment00a6cc50 *segments,
+/* derived name: the point put on the second segment of the first record (in
+ * the order given) whose level reaches the limit, or of the last one: the
+ * point moves to the place nearest to it on that segment and takes the width
+ * there in w; the place along the segment goes to *offset and the record's
+ * index to *index. The last argument is not read. */
+void FUN_00a6cc50(float *offset, Float4A *point, int *index, const Record01344560 *records,
                   u32 count, const int *order, const int *levels, int limit, const void *unused)
 {
     if (count == 0)
@@ -114,7 +106,7 @@ void FUN_00a6cc50(float *offset, Float4A *point, int *index, const Segment00a6cc
         return;
     Float4A nearest;
     float place;
-    nearestOnSegment(segments[found], *point, nearest, place);
+    nearestOnSegment(records[found], *point, nearest, place);
     *offset = place;
     *point = nearest;
     *index = found;

@@ -8,6 +8,7 @@
 #include "tlg_game_object016ba7c0.h"
 #include "tlg_game_object016ba7f8.h"
 #include "tlg_game_object016d3628.h"
+#include "tlg_game_rows0134b9f0.h"
 #include "tlg_game_soundlistenerext.h"
 #include "tlg_math.h"
 #include "tlg_sndx.h"
@@ -45,6 +46,22 @@
             }                                                                                      \
         }                                                                                          \
     } while (0)
+
+/* derived name: a turn's part of a whole, in 0 to 1: the product less its
+ * whole part, plus 1.0 when the product is below 0 (`vcvttss2si`,
+ * `vcvtsi2ss`, `vsubss`, `vcmpless`, `vaddss`, `vblendvps`: 0xeb98c7 to
+ * 0xeb98dc, 0xeb98fd to 0xeb9912 and 0xeb9975 to 0xeb998a: three sites of
+ * FUN_00eb6be0). NOT MEASURED: its callers' results have no reader yet */
+static float fraction(float value) /* derived name */
+{
+    const float part = value - (float)(int)value;
+    return value < 0.0f ? part + 1.0f : part;
+}
+
+/* the four floats at 0x5a8dd80, read one by one (`vbroadcastss` at 0xeb938c
+ * to 0xeb93c2). Where they are written, their type and whose they are is NOT
+ * READ: the matrices of 0xeb7a0e read them first */
+extern Float4A D_5a8dd80;
 
 /* derived names: one emitter's turn in the sound manager's pass over its
  * emitters' list (called once, 0xebd4a2 in FUN_00ebbba0). An emitter that
@@ -198,7 +215,7 @@
  * and 2 the volume to 0 (0xebafb6); without it 1 has the volume set to 0
  * (0xebaed4) ahead of the searches for "rev_send" and on (0xebaee1),
  * which are not written. */
-// NONMATCHING: the head, the "LoopEnd" message and its other arm, the start through the callback handler's call, the join's first test, the category and the request's first tests, the direction's angle, the "ragdoll_hit" value, the category flags read again, the volume with its factor, the five calls of FUN_00eb6250, the "footcontact_speed" and the spell_rate and the scale values with their prints, the "no_buss" search and the category's arms (0xeb6be0 to 0xeb7995, 0xeb83ed to 0xeb85fe, 0xeb8a38 to 0xeb8adf, 0xeb99a3 to 0xeb9a9b and 0xeba9dc to 0xebaee1 and 0xebaf9e to 0xebafc0; of the arm of bit 2 set the component's look-up, the two speeds, the move factor and the position's copy, 0xeb7995 to 0xeb7a0e, 0xeb85fe to 0xeb861e and 0xeb8735 to 0xeb88cd, the emitter's own points and their store, 0xeb83ba to 0xeb83ed, 0xeb895b to 0xeb8a38, 0xebbaa8 to 0xebbadc and 0xeb8b59 to 0xeb8b85, the darkness_distance value, 0xeb8d50 to 0xeb8dcd, the two distances, 0xeb88cd to 0xeb8956 and 0xeb8b10 to 0xeb8bed, the distance's share under the owner's id 0, 0xeb8dfd to 0xeb8ef0, the manager's +0x2f8, 0xeb8ef0 to 0xeb8f22, the turn, 0xeb8f4e to 0xeb91a9, and the value under the owner's id 1, 0xeb91a9 to 0xeb935f; of 20,362 bytes, round 2546E): the matrices of 0xeb7a0e to 0xeb83ab and 0xeb861e to 0xeb8735, the call of FUN_00f0df90 at 0xeb8adf, the pitch of 0xeb8be4 to 0xeb8d50, the gain of 0xeb8f22 to 0xeb8f48, the arm's rest from 0xeb935f, the arm at 0xebb64f and the text from 0xebaee1 are not written
+// NONMATCHING: the head, the "LoopEnd" message and its other arm, the start through the callback handler's call, the join's first test, the category and the request's first tests, the direction's angle, the "ragdoll_hit" value, the category flags read again, the volume with its factor, the five calls of FUN_00eb6250, the "footcontact_speed" and the spell_rate and the scale values with their prints, the "no_buss" search and the category's arms (0xeb6be0 to 0xeb7995, 0xeb83ed to 0xeb85fe, 0xeb8a38 to 0xeb8adf, 0xeb99a3 to 0xeb9a9b and 0xeba9dc to 0xebaee1 and 0xebaf9e to 0xebafc0; of the arm of bit 2 set the component's look-up, the two speeds, the move factor and the position's copy, 0xeb7995 to 0xeb7a0e, 0xeb85fe to 0xeb861e and 0xeb8735 to 0xeb88cd, the emitter's own points and their store, 0xeb83ba to 0xeb83ed, 0xeb895b to 0xeb8a38, 0xebbaa8 to 0xebbadc and 0xeb8b59 to 0xeb8b85, the darkness_distance value, 0xeb8d50 to 0xeb8dcd, the two distances, 0xeb88cd to 0xeb8956 and 0xeb8b10 to 0xeb8bed, the distance's share under the owner's id 0, 0xeb8dfd to 0xeb8ef0, the manager's +0x2f8, 0xeb8ef0 to 0xeb8f22, the turn, 0xeb8f4e to 0xeb91a9, the value under the owner's id 1, 0xeb91a9 to 0xeb935f, and the direction's level with the arm's volume, 0xeb8f22 to 0xeb8f48 and 0xeb935f to 0xeb9ae2 less 0xeb99a3 to 0xeb9a9b, whose float lines have no reader yet and are not in the object, and the motion handed to slot 14, 0xebb635 to 0xebb647; of 20,362 bytes, round 2550E): the matrices of 0xeb7a0e to 0xeb83ab and 0xeb861e to 0xeb8735, the call of FUN_00f0df90 at 0xeb8adf, the pitch of 0xeb8be4 to 0xeb8d50, the arm's rest from 0xeb9ae2 (the volume's factors and its set: the readers of the direction's level), the arm at 0xebb64f and the text from 0xebaee1 but slot 14's call are not written
 void Object00eb3c90::FUN_00eb6be0(Object016ba7f8 *emitter) /* derived name */
 {
     if (emitter->unknown68 != 0 || emitter->unknown6c >= 3) {
@@ -288,16 +305,19 @@ void Object00eb3c90::FUN_00eb6be0(Object016ba7f8 *emitter) /* derived name */
         else
             emitter->category_id = 3;
     }
-    /* two of the locals cleared ahead of the request's switch: the 32 bytes
-     * at [rsp+0x220] by one aligned 32-byte store (0xeb7677, 0xeb767b), whose
-     * second half is this vector (`vmovaps [rsp+0x230], xmm0` at 0xeb7a5a),
-     * and the 16 at [rsp+0x250] (0xeb7693). Round 2546E's struct of two
-     * vectors for the 32 bytes is WITHDRAWN (tag e54: no `and rsp, -32` in
-     * ours); the first half's type is not decided */
-    Float4A velocity;
-    memset(&velocity, 0, sizeof(velocity));
-    Float4A spin;
-    memset(&spin, 0, sizeof(spin));
+    /* the motion slot 14 is given at the arm's end, its five members cleared
+     * ahead of the request's switch: the two vectors at +0x00 and +0x10 and
+     * the speed at +0x20 by one 32-byte store and a word (0xeb7677 to
+     * 0xeb7688), the vector at +0x30 and the speed at +0x40 (0xeb7693,
+     * 0xeb769c); the bytes between the members are not written. That the
+     * members are cleared one by one here, and not by a constructor of the
+     * struct, is inferred */
+    Motion00b4b9b0 motion;
+    memset(&motion.position, 0, sizeof(motion.position));
+    memset(&motion.linear, 0, sizeof(motion.linear));
+    motion.velocity = 0.0f;
+    memset(&motion.angular, 0, sizeof(motion.angular));
+    motion.angularVelocity = 0.0f;
     const int request = emitter->unknownD0;
     emitter->unknownD0 = 0;
     switch (request) {
@@ -344,7 +364,7 @@ void Object00eb3c90::FUN_00eb6be0(Object016ba7f8 *emitter) /* derived name */
                     Counted00d5d040 *param = emitter->arrayA0.at(i).get();
                     /* its guard (0x5a8dd48) is tested in every turn of the
                      * loop (0xeb7911): the static stands in the loop's body */
-                    static Name D_5a8dd50("ragdoll_hit");
+                    static Name D_5a8dd50("ragdoll_hit", false);
                     if (param->name == D_5a8dd50) {
                         value = emitter->arrayA0.at(i).get()->value;
                         break;
@@ -435,17 +455,20 @@ void Object00eb3c90::FUN_00eb6be0(Object016ba7f8 *emitter) /* derived name */
                     /* its +0x130 and +0x140 copied whole (0xeb7a1e and 0xeb7a5a,
                  * 0xeb8735 and 0xeb873d); the two matrices between (0xeb7a0e
                  * to 0xeb83a6, 0xeb868a to 0xeb872a) are not written */
-                    velocity = body->unknown130;
-                    spin = body->unknown140;
+                    motion.linear = body->unknown130;
+                    motion.angular = body->unknown140;
                 }
                 /* the two lengths: a square root by its estimate with one
              * refinement and 0 for 0 (`vrsqrtss`, the constants at 0x14da104
              * and 0x14da100, `vcmpeqss` and `vandnps`: 0xeb8746 to 0xeb879b,
              * 0xeb87a9 to 0xeb87f9), stored at the emitter's +0xfc and +0x100
              * (0xeb879f, 0xeb87fd) */
-                emitter->speed = sqrtf(velocity.x * velocity.x + velocity.y * velocity.y +
-                                       velocity.z * velocity.z);
-                emitter->ang_speed = sqrtf(spin.x * spin.x + spin.y * spin.y + spin.z * spin.z);
+                emitter->speed =
+                    sqrtf(motion.linear.x * motion.linear.x + motion.linear.y * motion.linear.y +
+                          motion.linear.z * motion.linear.z);
+                emitter->ang_speed = sqrtf(motion.angular.x * motion.angular.x +
+                                           motion.angular.y * motion.angular.y +
+                                           motion.angular.z * motion.angular.z);
                 /* the speed times the float at +0x19c of D_5938c40 (0xeb880b,
              * 0xeb8812); above 0 (`vucomiss xmm1, xmm0; jbe` at 0xeb881a) the
              * way from the emitter's +0x110 to the node's +0x120 (0xeb8824 to
@@ -582,6 +605,11 @@ void Object00eb3c90::FUN_00eb6be0(Object016ba7f8 *emitter) /* derived name */
              * That the two arms are two copies in the developers' text is
              * INFERRED from the bytes holding the rows' lines twice */
             const int mode = emitter->flags;
+            /* the arm's volume: the emitter's gain times the float at +0x84 of
+             * the listener's frame (0xeb8f2a, 0xeb8f37), kept at [rsp+0x1b0]
+             * (0xeb8f3f): the earlier arm's product (0xeb8542). Its readers
+             * from 0xeb9ae2 are not written */
+            float volume = emitter->gain * listener->unknown48->unknown84;
             if (!(mode & 2)) {
                 const SoundListenerFrame *frame = listener->unknown48;
                 float angle;
@@ -643,6 +671,110 @@ void Object00eb3c90::FUN_00eb6be0(Object016ba7f8 *emitter) /* derived name */
                 const int direction = listener->direction;
                 SET_VARIABLE(1, direction == 1 ? inverse * z : -(inverse * z));
             }
+            /* THE DIRECTION'S LEVEL, with bit 7 of the emitter's flags, read
+             * again (`mov eax, [r12+0xd4]; test al, 0x80` at 0xeb935f). The
+             * direction is the emitter's own (one unaligned move of +0x140 at
+             * 0xeb937d) or, with bit 9 (`test ah, 2` at 0xeb9378), the node's
+             * worldRotation's rows (FUN_0134b9f0 at 0xeb93e6, `add r13, 0x140`
+             * at 0xeb93a7) each times one of the four floats at 0x5a8dd80,
+             * summed (0xeb93eb to 0xeb943b); it is kept whole and aligned
+             * (`vmovaps [rsp+0x140]` at 0xeb9448). The emitter's named values
+             * give four floats that have no first value (their slots are
+             * filled from xmm0 at 0xeb9451 to 0xeb946c and 0xeb947e to
+             * 0xeb9499): the value's pointer is read ahead of each guard
+             * (0xeb94ad, 0xeb953e, 0xeb95e6, 0xeb968e) and the element is read
+             * again for its value (0xeb9544, 0xeb95ec, 0xeb9694, 0xeb9730).
+             * dirLevel0 held between 0 and 1.0 is the level (0xeb975b to
+             * 0xeb979a) where the listener's frame's offset is the point
+             * (0xeb97b8 to 0xeb97c8) or the angle between the direction and
+             * the way to the listener (0xeb97d7 to 0xeb98aa, acosf at
+             * 0xeb98aa), as a part of a whole turn, is below dirAngle0's
+             * (0xeb9918); above dirAngle1's it is dirLevel1 (0xeb9990,
+             * 0xeb999a); between them it goes from the one to the other
+             * (0xeb9a9b to 0xeb9ab8). The volume is multiplied by it
+             * (0xeb9ac4 to 0xeb9ad9). INFERRED, NOT MEASURED: the volume has
+             * no reader yet, so none of the float lines is in the object: the
+             * rows' sum as written, the two lengths' form and the order of
+             * the operands are not settled */
+            if (emitter->flags & 0x80) {
+                Float4A heading; /* derived name */
+                if (emitter->flags & 0x200) {
+                    Rows0134b9f0 rows;
+                    FUN_0134b9f0(&rows, node->unknown140.xyzw);
+                    heading =
+                        Float4A(rows.rows[0].x * D_5a8dd80.x + rows.rows[1].x * D_5a8dd80.y +
+                                    rows.rows[2].x * D_5a8dd80.z + rows.rows[3].x * D_5a8dd80.w,
+                                rows.rows[0].y * D_5a8dd80.x + rows.rows[1].y * D_5a8dd80.y +
+                                    rows.rows[2].y * D_5a8dd80.z + rows.rows[3].y * D_5a8dd80.w,
+                                rows.rows[0].z * D_5a8dd80.x + rows.rows[1].z * D_5a8dd80.y +
+                                    rows.rows[2].z * D_5a8dd80.z + rows.rows[3].z * D_5a8dd80.w,
+                                rows.rows[0].w * D_5a8dd80.x + rows.rows[1].w * D_5a8dd80.y +
+                                    rows.rows[2].w * D_5a8dd80.z + rows.rows[3].w * D_5a8dd80.w);
+                } else {
+                    heading = Float4A(emitter->direction.x, emitter->direction.y,
+                                      emitter->direction.z, emitter->direction.w);
+                }
+                float dirLevel0;
+                float dirLevel1;
+                float dirAngle0;
+                float dirAngle1;
+                for (int i = 0; i < emitter->arrayA0.size(); ++i) {
+                    Counted00d5d040 *param = emitter->arrayA0.at(i).get();
+                    static Name D_5a8dda8("dirLevel0", false);
+                    if (param->name == D_5a8dda8) {
+                        dirLevel0 = emitter->arrayA0.at(i).get()->value;
+                        continue;
+                    }
+                    param = emitter->arrayA0.at(i).get();
+                    static Name D_5a8ddb8("dirLevel1", false);
+                    if (param->name == D_5a8ddb8) {
+                        dirLevel1 = emitter->arrayA0.at(i).get()->value;
+                        continue;
+                    }
+                    param = emitter->arrayA0.at(i).get();
+                    static Name D_5a8ddc8("dirAngle0", false);
+                    if (param->name == D_5a8ddc8) {
+                        dirAngle0 = emitter->arrayA0.at(i).get()->value;
+                        continue;
+                    }
+                    param = emitter->arrayA0.at(i).get();
+                    static Name D_5a8ddd8("dirAngle1", false);
+                    if (param->name == D_5a8ddd8)
+                        dirAngle1 = emitter->arrayA0.at(i).get()->value;
+                }
+                float level = dirLevel0 < 0.0f ? 0.0f : dirLevel0 < 1.0f ? dirLevel0 : 1.0f;
+                const SoundListenerFrame *frame = listener->unknown48;
+                if (point.x != frame->offset.x || frame->offset.y != point.y ||
+                    frame->offset.z != point.z) {
+                    const float wx = frame->offset.x - point.x;
+                    const float wy = frame->offset.y - point.y;
+                    const float wz = frame->offset.z - point.z;
+                    const float dot = wx * heading.x + wy * heading.y + wz * heading.z;
+                    const float way = wx * wx + wy * wy + wz * wz;
+                    const float length =
+                        heading.x * heading.x + heading.y * heading.y + heading.z * heading.z;
+                    const float turn = fraction(
+                        acosf(dot * (1.0f / sqrtf(way)) * (1.0f / sqrtf(length))) * 0.15915494f);
+                    const float turn0 = fraction((dirAngle0 < 0.0f         ? 0.0f
+                                                  : dirAngle0 < 3.1415927f ? dirAngle0
+                                                                           : 3.1415927f) *
+                                                 0.15915494f);
+                    if (turn >= turn0) {
+                        const float level1 = dirLevel1 < 0.0f   ? 0.0f
+                                             : dirLevel1 < 1.0f ? dirLevel1
+                                                                : 1.0f;
+                        const float turn1 = fraction((dirAngle1 < 0.0f         ? 0.0f
+                                                      : dirAngle1 < 3.1415927f ? dirAngle1
+                                                                               : 3.1415927f) *
+                                                     0.15915494f);
+                        if (turn1 >= turn)
+                            level = level + (level1 - level) * (turn - turn0) / (turn1 - turn0);
+                        else
+                            level = level1;
+                    }
+                }
+                volume *= level;
+            }
         }
         if (owner->variables20[6] >= 0) {
             bool found = false;
@@ -651,7 +783,7 @@ void Object00eb3c90::FUN_00eb6be0(Object016ba7f8 *emitter) /* derived name */
                 Counted00d5d040 *param = emitter->arrayA0.at(i).get();
                 /* its guard (0x5a8de30) is tested in every turn of the loop
                  * (0xebaa26): the static stands in the loop's body */
-                static Name D_5a8de38("footcontact_speed");
+                static Name D_5a8de38("footcontact_speed", false);
                 if (param->name == D_5a8de38) {
                     found = true;
                     break;
@@ -686,7 +818,7 @@ void Object00eb3c90::FUN_00eb6be0(Object016ba7f8 *emitter) /* derived name */
         bool noBuss = false;
         for (int i = 0; i < emitter->arrayA0.size(); ++i) {
             Counted00d5d040 *param = emitter->arrayA0.at(i).get();
-            static Name D_5a8de48("no_buss");
+            static Name D_5a8de48("no_buss", false);
             if (param->name == D_5a8de48) {
                 noBuss = true;
                 break;
@@ -713,5 +845,9 @@ void Object00eb3c90::FUN_00eb6be0(Object016ba7f8 *emitter) /* derived name */
                     FUN_00ed7280(entry->handle(), 0.0f);
             }
         }
+        /* the arm's last statement: the motion handed to the emitter's slot
+         * 14 (0xebb635 to 0xebb644); what stands between 0xebaee1 and it is
+         * not written */
+        emitter->slot14(&motion);
     }
 }

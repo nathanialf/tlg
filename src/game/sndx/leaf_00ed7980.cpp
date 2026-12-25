@@ -134,6 +134,10 @@ int _FDclass(float x);
  * is this library's own and is defined here, in the unit of the state's
  * getter FUN_00ed8100, external as a C file's const is; the unit that walks
  * it reads its declaration only (tlg_game_object00f0e560.h). */
+/* that the count is defined in THIS unit is inferred (it stands beside the
+ * state's getter, whose bits it counts); the base's print loop shows the
+ * eleven and one bit of the state a turn (0xeb9f55 to 0xeb9f72), not the
+ * count's place, and not that it is the element count of D_1520f80 */
 extern const u64 kInstanceStateBits = 11; /* derived name */
 
 static const int kFloatNan = 2;           /* derived name */

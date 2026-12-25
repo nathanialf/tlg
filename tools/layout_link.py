@@ -344,25 +344,53 @@ def jump_table(base: BaseElf, obj: Path, r: mc.Reloc, own: str, addr: int, size:
     return T, bytes(out)
 
 
+_RIP_CODE: bytes | None = None
+_RIP_TABLE: tuple[list, list] = ([], [])
+
+
+def _instruction_at(code: bytes, offset: int) -> tuple[int, int, str, int, list] | None:
+    """The instruction of `code` that holds the byte at `offset`: (address,
+    size, mnemonic, the displacement's offset in it, the width of each of its
+    RIP-relative memory operands). The function is disassembled once, in a
+    straight line from its first byte, and the list kept while the same code
+    is asked about: a function has a relocation in most of its instructions,
+    and a walk from the start for each made the layout quadratic in a
+    function's size (621 s for the one function of 273 KB)."""
+    global _RIP_CODE, _RIP_TABLE
+    import bisect
+    if _RIP_CODE is None or not (_RIP_CODE is code or _RIP_CODE == code):
+        from capstone import CS_ARCH_X86, CS_MODE_64, Cs
+        from capstone.x86 import X86_OP_MEM, X86_REG_RIP
+        md = Cs(CS_ARCH_X86, CS_MODE_64)
+        md.detail = True
+        starts, rows = [], []
+        for ins in md.disasm(code, 0):
+            starts.append(ins.address)
+            rows.append((ins.address, ins.size, ins.mnemonic, ins.disp_offset,
+                         [op.size for op in ins.operands if op.type == X86_OP_MEM and op.mem.base == X86_REG_RIP]))
+        _RIP_CODE, _RIP_TABLE = code, (starts, rows)
+    starts, rows = _RIP_TABLE
+    i = bisect.bisect_right(starts, offset) - 1
+    if i < 0 or offset >= rows[i][0] + rows[i][1]:
+        return None
+    return rows[i]
+
+
 def rip_access(code: bytes, offset: int) -> tuple[int, int, str] | None:
     """What the instruction holding the relocated field at `offset` reads or
     writes through its RIP-relative operand: (bytes from the field to the
     instruction's end, the operand's width in bytes, the mnemonic); None when
     the field is not the displacement of such an operand or the instruction
     only takes the address (`lea`: no width to read)."""
-    from capstone import CS_ARCH_X86, CS_MODE_64, Cs
-    from capstone.x86 import X86_OP_MEM, X86_REG_RIP
-    md = Cs(CS_ARCH_X86, CS_MODE_64)
-    md.detail = True
-    for ins in md.disasm(code, 0):
-        if ins.address + ins.size <= offset:
-            continue
-        if ins.address > offset or ins.mnemonic == "lea" or ins.disp_offset != offset - ins.address:
-            return None
-        for op in ins.operands:
-            if op.type == X86_OP_MEM and op.mem.base == X86_REG_RIP and op.size:
-                return ins.address + ins.size - offset, op.size, ins.mnemonic
+    ins = _instruction_at(code, offset)
+    if ins is None:
         return None
+    address, size, mnemonic, disp_offset, widths = ins
+    if mnemonic == "lea" or disp_offset != offset - address:
+        return None
+    for width in widths:
+        if width:
+            return address + size - offset, width, mnemonic
     return None
 
 
@@ -376,19 +404,15 @@ def rodata_table_access(view, code: bytes, r: mc.Reloc) -> tuple[int, int, str] 
     reaches (the next table or constant), or to the section's end; the whole
     of it must then equal the base's bytes where the base's `lea` points, as
     rodata_constant compares a read. None when the field is not a `lea`'s."""
-    from capstone import CS_ARCH_X86, CS_MODE_64, Cs
-    from capstone.x86 import X86_OP_MEM, X86_REG_RIP
-    md = Cs(CS_ARCH_X86, CS_MODE_64)
-    md.detail = True
     tail = None
-    for ins in md.disasm(code, 0):
-        if ins.address + ins.size <= r.offset:
-            continue
-        if ins.address > r.offset or ins.mnemonic != "lea" or ins.disp_offset != r.offset - ins.address:
-            return None
-        if any(op.type == X86_OP_MEM and op.mem.base == X86_REG_RIP for op in ins.operands):
-            tail = ins.address + ins.size - r.offset
-        break
+    ins = _instruction_at(code, r.offset)
+    if ins is None:
+        return None
+    address, size, mnemonic, disp_offset, widths = ins
+    if mnemonic != "lea" or disp_offset != r.offset - address:
+        return None
+    if widths:
+        tail = address + size - r.offset
     if tail is None:
         return None
     data = view.sections[r.sym_section][0]

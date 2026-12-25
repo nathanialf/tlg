@@ -41,6 +41,25 @@ class Object016b85e0; /* tlg_game_object016b85e0.h */
  * FUN_00d636f0 (leaf_00d636f0.cpp); not traced */
 void FUN_00d5c810(Object016ba7f8 *self);
 
+/* derived names: what slot 14 is given. FUN_00b4b9b0 (Object016b64f8's
+ * slot 14) reads the two speeds; FUN_00eb6be0 keeps the object on its frame
+ * and hands its address over (`lea rsi, [rsp+0x220]` at 0xebb639, the call
+ * at 0xebb644). The three vectors are FUN_00eb6be0's sites: +0x00 written as
+ * three floats and 1.0 (0xeb8707 to 0xeb872a), +0x10 and +0x30 stored whole
+ * (0xeb7a5a, 0xeb873d) */
+struct Motion00b4b9b0 {    /* derived name; field names derived */
+    Float4A position;      /* +0x00 */
+    Float4A linear;        /* +0x10 */
+    float velocity;        /* +0x20 */
+    Float4A angular;       /* +0x30 */
+    float angularVelocity; /* +0x40 */
+};
+
+static_assert(offsetof(Motion00b4b9b0, velocity) == 0x20 &&
+                  offsetof(Motion00b4b9b0, angular) == 0x30 &&
+                  offsetof(Motion00b4b9b0, angularVelocity) == 0x40,
+              "Motion00b4b9b0");
+
 /* derived names: the class whose vtable is at 0x16ba7f8
  * (config/vtables.derived.base.txt, stored by its constructor FUN_00d5bd60
  * and its destructor FUN_00d5c340). Its type registers as "SoundEmitterExt"
@@ -75,8 +94,10 @@ class Object016ba7f8 : public Object01343880, public Base016d2068 /* derived nam
      * xmm1; vucomiss xmm0, xmm1; jb` at 0xeb781d) and behind the one at
      * 0xeb8f55 (the `jb` at 0xeb8f87) */
     virtual float FUN_000790c0(); /* derived name; slot 13 */
-    virtual void slot14();        /* derived name; FUN_00b4b9b0 in Object016b64f8 */
-    virtual void slot15();        /* derived name; the emitter has ended (0xeb680a) */
+    /* slot 14 is given the motion: rsi at 0xebb639; the row FUN_00b4b9b0 reads it */
+    virtual void
+    slot14(const Motion00b4b9b0 *motion); /* derived name; FUN_00b4b9b0 in Object016b64f8 */
+    virtual void slot15();                /* derived name; the emitter has ended (0xeb680a) */
 
     /* The members FUN_00eb6be0 (the sound manager's, called once, 0xebd4a2)
      * reaches at +0x48, +0x50, +0x58, +0x60, +0x64, +0x6c, +0x70, +0x78,

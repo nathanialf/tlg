@@ -7,9 +7,11 @@
 // in esi, the two joined in r14d). Left, by the base's address: the shape is kept in r11 and saved
 // only over the inner stretch in the base (0x10fcb7, 0x10fcf2, 0x10fe80, 0x10fea0), in a frame
 // slot from the entry here; the primitives' run word is in r15d (0x10fd01, 0x10fd71), in r11d
-// here; 0x701 is formed inside the loop (0x10fdd0), ahead of it here; the two tables are reached
-// by address in the base (0x10fd5e, 0x10febe), through a pointer here. The runs behind 0x10fece
-// were not read against the base in that round.
+// here; 0x701 is formed inside the loop (0x10fdd0), ahead of it here and again at the tail; the
+// tail's type test reads its bytes +1, +3, +2 behind the triangle's mask in the base (0x10ff0b to
+// 0x10ff1e) and +2, the next triangle, +1, +3 here, where the entry's and the invalid arm's tests
+// (0x10fd12, 0x10fe24) are the base's. Behind 0x10ff79 the instructions and registers are the
+// base's but for the count's slot (round 2438X).
 int hknpCompressedMeshShape::FUN_0010fc90(void *keysOut, int maxNumKeys, int key,
                                           const ShapeKeyQuery000380b0 &query) const
 {
