@@ -75,12 +75,13 @@ class Object016ba7f8 : public Object01343880, public Base016d2068 /* derived nam
 
     /* The members FUN_00eb6be0 (the sound manager's, called once, 0xebd4a2)
      * reaches at +0x48, +0x50, +0x58, +0x60, +0x64, +0x6c, +0x70, +0x78,
-     * +0xd4, +0xec, +0x140 and +0x17c are public from that ONE outside
-     * function, each with its site beside it: a member of another class that
-     * the function reads in line was reachable at that site. A second outside
-     * function is not found for them (round 2534E's scans of the base: the
-     * callers of 0xeb6660, 0xeb6be0 and 0xd5c810 hold no other in-line site;
-     * round 2540E's scan of 0xeb3c00 to 0xeb6be0 for +0x140: none). */
+     * +0xd4, +0xd8, +0xec, +0x140, +0x174 and +0x17c are public from that ONE
+     * outside function, each with its site beside it: a member of another
+     * class that the function reads in line was reachable at that site. A
+     * second outside function is not found for them (round 2534E's scans of
+     * the base: the callers of 0xeb6660, 0xeb6be0 and 0xd5c810 hold no other
+     * in-line site; round 2540E's scan of 0xeb3c00 to 0xeb6be0 for +0x140:
+     * none; +0xd8 and +0x174 were not scanned for in round 2542E). */
 
     /* +0x48: the manager's list entry for the emitter's sound, made and
      * replaced by FUN_00eb6be0 (0xeb6cd9 to 0xeb6d95; nine sites there). */
@@ -153,8 +154,11 @@ class Object016ba7f8 : public Object01343880, public Base016d2068 /* derived nam
      * al, 4` at 0xeb7794) */
     int flags;
 
+    /* +0xd8: registered; FUN_00eb6be0 reads it (`vmovss xmm0, [r12+0xd8]` at
+     * 0xeb8542, times the float at +0x84 of the listener's frame) */
+    float gain;
+
   private:
-    float gain;               /* +0xd8: registered */
     float pitch;              /* +0xdc: registered */
     float maxDistance;        /* +0xe0: registered */
     float distanceMultiplier; /* +0xe4: registered */
@@ -192,8 +196,12 @@ class Object016ba7f8 : public Object01343880, public Base016d2068 /* derived nam
   public:
     Name parent_orgName; /* +0x170: registered */
 
+    /* +0x174: registered; FUN_00eb6be0 tests it (`cmp dword [r12+0x174], 0`
+     * at 0xeb8a4c) and gives the instance the volume 0 while it is set
+     * (0xeb8a57 to 0xeb8a5e, the call at 0xeb99eb) */
+    int mute;
+
   private:
-    int mute;                /* +0x174: registered */
     float darkness_distance; /* +0x178: registered */
 
   public:

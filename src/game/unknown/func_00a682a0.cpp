@@ -148,13 +148,13 @@ void FUN_00a67170(Array01343a80<Record01344560> *contacts, const void *unknown1,
                   const void *unknown4, const void *unknown5); /* derived name */
 
 /* derived name: how far two points are from each other (0x20cb35 to 0x20cc25 twice side by side,
- * 0x20cce1 to 0x20cd32, 0x20d0b6 to 0x20d11c) */
+ * 0x20cce1 to 0x20cd32, 0x20d0b6 to 0x20d11c), by the class's own difference, which takes its right
+ * side by value (tlg_game_curve00517a50.h): the far end's lanes are read x, y, z ahead of the
+ * differences (0x20cb77, 0x20cb86, 0x20cb8d). That it is a function is inferred */
 static inline float distanceBetween(const Float4A &a, const Float4A &b)
 {
-    const float x = a.x - b.x;
-    const float y = a.y - b.y;
-    const float z = a.z - b.z;
-    return sqrtf(x * x + y * y + z * z);
+    const Float4A way = a - b;
+    return sqrtf(way.x * way.x + way.y * way.y + way.z * way.z);
 }
 
 /* derived name: a direction through a matrix's first three rows, made level (y is 0: 0x20cedf) and

@@ -7,15 +7,8 @@
 #include "tlg_game_object016ba7f8.h"
 #include "tlg_game_object016d3628.h"
 #include "tlg_game_soundlistenerext.h"
+#include "tlg_math.h"
 #include "tlg_sndx.h"
-
-/* The import behind the stub at 0x14b03c8 (`jmp [0x16d8308]`), under its
- * address: its name is NOT verified (config/imports.base.txt names an import
- * by its NID, and the stub's NID was not read in round 2540E), so no name is
- * given to it. Two floats go in xmm0 and xmm1 and a float is read from xmm0
- * behind the call (0xeb7898 to 0xeb78a9). It is declared here until
- * tools/nid_names.py names it; then it is its library header's. */
-extern "C" float FUN_014b03c8(float, float);
 
 /* derived names: one emitter's turn in the sound manager's pass over its
  * emitters' list (called once, 0xebd4a2 in FUN_00ebbba0). An emitter that
@@ -83,16 +76,18 @@ extern "C" float FUN_014b03c8(float, float);
  * 0xeb782e): neither answer is read after 0xeb7831. The sums go through the
  * frame's rows, the first and the third float of each (0xeb7831 to
  * 0xeb7894), the second answer negated (`vxorps` with the sign mask at
- * 0x1548e90, 0xeb789c), both to the import at 0x14b03c8; its answer times
+ * 0x1548e90, 0xeb789c), both to atan2f (the import behind the stub at
+ * 0x14b03c8, named by the project's own table: BaseElf.plt_stubs in
+ * tools/base_elf.py); its answer times
  * the float at 0x14da114 (bytes 83 f9 22 3e: 0.15915494, one turn's
  * reciprocal) is given to FUN_00ed73d0 with the entry's handle, read behind
  * the import's call (0xeb78b1), and 1.0 (0x14da0fc), at 0xeb78bd.
- * An owner whose +0x5c is not negative (`js 0xeb84b1` at 0xeb78c6) has the
- * emitter's named values searched for "ragdoll_hit" (0xeb78cc to 0xeb798a:
- * the index an int, `movsxd rcx, r13d` at 0xeb7902, compared unsigned with
- * the count, `jb` at 0xeb798a; the element taken ahead of the static's
- * guard, 0xeb790d and 0xeb7911; the guard 0x5a8dd48 tested in every turn,
- * the static 0x5a8dd50 its own); the value of the one so named is read
+ * An owner whose id at +0x5c is not negative (`js 0xeb84b1` at 0xeb78c6) has
+ * the emitter's named values searched for "ragdoll_hit" (0xeb78cc to
+ * 0xeb798a: the index an int, `movsxd rcx, r13d` at 0xeb7902, compared
+ * unsigned with the count, `jb` at 0xeb798a; the element taken ahead of the
+ * static's guard, 0xeb790d and 0xeb7911; the guard 0x5a8dd48 tested in every
+ * turn, the static 0x5a8dd50 its own); the value of the one so named is read
  * through the array again (0xeb83ed to 0xeb8401), 0 when none is (0xeb78d5).
  * Unless the instance's state has bit 7 (FUN_00ed8100, `test al, 0x80` at
  * 0xeb8428) the value is given to FUN_00ed7b50 with the entry's handle, the
@@ -100,12 +95,66 @@ extern "C" float FUN_014b03c8(float, float);
  * becomes 1 (0xeb8458). The prints behind that store (0xeb844c to 0xeb84a1:
  * eleven "%d " of the state's bits and two of the text at 0x14b3b19, through
  * FUN_00c831d0) are not written.
- * Both ways meet at 0xeb84b1: a word of the frame is cleared (`mov dword
- * [rsp+0x270], 0`) and handed to FUN_00ed7980 with the entry's handle
- * (0xeb84ce): the instance's category flags, read again. That the meeting
- * is inside the arm of bit 2 clear is INFERRED: the other arm (0xeb7995) is
- * not read to its end. */
-// NONMATCHING: the head, the "LoopEnd" message and its other arm, the start through the callback handler's call, the join's first test, the category and the request's first tests, the direction's angle, the "ragdoll_hit" value, the category flags read again (0xeb6be0 to 0xeb7995 and 0xeb83ed to 0xeb84d3 of 20,362 bytes, round 2540E): the four cleared locals of 0xeb7677 to 0xeb769c, the prints of 0xeb844c to 0xeb84a1, the arms at 0xeb7995 and 0xebb64f and the text from 0xeb84d3 are not written
+ * Both ways meet at 0xeb84b1 (its three jumps are 0xeb78c6, 0xeb842a and
+ * 0xeb844a, all of the arm of bit 2 clear: the meeting is inside that arm):
+ * a word of the frame is cleared (`mov dword [rsp+0x270], 0`) and handed to
+ * FUN_00ed7980 with the entry's handle (0xeb84ce): the instance's category
+ * flags, read again.
+ * The volume (0xeb84d3 to 0xeb85f9, 0xeb8a38 to 0xeb8a9d, 0xeb99a3 to
+ * 0xeb99f0): a flag (r14d, cleared at 0xeb84d3) is set while the manager's
+ * +0x140 is 0, the flags hold a bit of 0x3ffd70 and the emitter's flags lack
+ * bit 8 (`test byte [r12+0xd5], 1` at 0xeb84ed): the listener's
+ * gamespeed_script is given to FUN_00ed7550 and to FUN_00ed76a0 with the
+ * entry's handle (0xeb8511, 0xeb8535) and the flag is whether it is below
+ * 0.99 (0x14da124; `vucomiss xmm1, xmm0; seta al` at 0xeb852a). The
+ * emitter's gain times the float at +0x84 of the listener's frame (0xeb8542
+ * to 0xeb854f) is multiplied by the manager's +0x2f0 (0xeb85bd) when slot 16
+ * answers nonzero and the flags hold a bit of 0x3fffc4 (0xeb8563, 0xeb8574),
+ * or when it answers 0 and the flags hold a bit of 0x3ffff4 (0xeb8587) or
+ * slot 15 answers nonzero and they hold one of 0x2c00000 (0xeb8595,
+ * 0xeb85a9); then by the listener's volume_se with a bit of 0x3ff7d6
+ * (0xeb85c8), else its volume_bgm with one of 0x2c00000 (0xeb85e1), else its
+ * volume_voice with one of 0x5000828 (0xeb8a38). A muted emitter (`cmp dword
+ * [r12+0x174], 0` at 0xeb8a4c) has the instance's volume set to 0
+ * (FUN_00ed7280, 0xeb99eb). Else, with the manager's +0x131 and +0x130 both
+ * clear (0xeb8a63, 0xeb8a6d), the volume is multiplied by the manager's
+ * +0x2ec when the flag is set and the manager's +0x140 is 0 (0xeb99a3 to
+ * 0xeb99b3); with one of them set, an emitter without bit 20 of its flags
+ * (`test byte [r12+0xd6], 0x10` at 0xeb8a7b) and flags without bit 1
+ * (0xeb8a8a) and without bit 17 (0xeb8a92) has no volume set (`je 0xeb99f0`).
+ * The volume is given to FUN_00ed7280 held between 0 and 1 (`vminss` with
+ * 1.0, `vcmpltss` with 0 and `vandnps`, 0xeb99d3 to 0xeb99e4; a second copy
+ * at 0xeb99bc). NOT written: with bit 17 and the manager's +0x140 zero the
+ * base multiplies the volume by the manager's +0x134 times -5 plus 1
+ * (`vmovss xmm0, [r15+0x134]` at 0xeb8aab to 0xeb8ac7) and by +0x2ec when
+ * the flag is set (0xeb8ad1): main declares +0x134 an int
+ * (tlg_game_object013b9d70.h) and the bytes read a float, so the member's
+ * type is to be sieved over its includers before that text is written.
+ * FUN_00eb6250 is then called five times with the emitter, the owner, the
+ * entry's handle, the owner's, the indexes 16 to 20 and the texts "main" and
+ * "sub_01" to "sub_04" (0xeb99f0 to 0xeb9a8e; the two handles loaded again
+ * ahead of each call), and the arm jumps to 0xeba9dc (0xeb9a96).
+ * From 0xeba9dc (that the arm of bit 2 set comes here too is INFERRED from
+ * the entry's move to r14 ahead of the jump, 0xeb9a93: its own jump is not
+ * read): an owner whose id at +0x38 is not negative (`js 0xebabd7` at
+ * 0xeba9e8) has the named values searched for "footcontact_speed" (0xeba9ee
+ * to 0xebaa9f, as the first search: the guard 0x5a8de30 tested in every
+ * turn, the static 0x5a8de38). Found or not, the instance's state is asked
+ * first (FUN_00ed8100, 0xebab31 and 0xebaab1), and without bit 7 the value
+ * of the one found, read through the array behind that test (0xebab46 to
+ * 0xebab64), or 0 when none is (`vxorps` at 0xebaad0), goes to FUN_00ed7b50
+ * with the owner's +0x38 (0xebab69, 0xebaad4); below 0 the emitter's +0x68
+ * becomes 1 (0xebab7e, 0xebaaed). An owner whose id at +0x3c is not negative
+ * (`js 0xebad17` at 0xebabe3) has the manager's listener, else the world's
+ * (0xebabe9 to 0xebac03, no test of the second), asked for its spell_rate
+ * (`vmovss xmm0, [r14+0x80]` at 0xebac3a), 0 with no listener (0xebaca8):
+ * the state asked once ahead of the listener's test (0xebac15, 0xebac1f),
+ * FUN_00ed7b50 with the owner's +0x3c (0xebac46, 0xebacaf), the emitter's
+ * +0x68 as above (0xebac60, 0xebacc5). The prints behind each of those four
+ * stores (0xebaae1, 0xebab72, 0xebac53, 0xebacb8: the same eleven "%d " and
+ * two texts as at 0xeb844c; rdi is not set ahead of any FUN_00c831d0 call
+ * there either) are not written. */
+// NONMATCHING: the head, the "LoopEnd" message and its other arm, the start through the callback handler's call, the join's first test, the category and the request's first tests, the direction's angle, the "ragdoll_hit" value, the category flags read again, the volume, the five calls of FUN_00eb6250, the "footcontact_speed" and the spell_rate values (0xeb6be0 to 0xeb7995, 0xeb83ed to 0xeb85fe, 0xeb8a38 to 0xeb8a9d, 0xeb99a3 to 0xeb9a9b and 0xeba9dc to 0xebad17 of 20,362 bytes, round 2542E): the four cleared locals of 0xeb7677 to 0xeb769c, the prints of 0xeb844c to 0xeb84a1 and of the three later sites, the factor of 0xeb8a9d to 0xeb8adf, the arms at 0xeb7995 and 0xebb64f and the text from 0xebad17 are not written
 void Object00eb3c90::FUN_00eb6be0(Object016ba7f8 *emitter) /* derived name */
 {
     if (emitter->unknown68 != 0 || emitter->unknown6c >= 3) {
@@ -232,10 +281,10 @@ void Object00eb3c90::FUN_00eb6be0(Object016ba7f8 *emitter) /* derived name */
                                    z * frame->rows[2].x + frame->rows[3].x;
                 const float front = x * frame->rows[0].z + y * frame->rows[1].z +
                                     z * frame->rows[2].z + frame->rows[3].z;
-                const float turn = FUN_014b03c8(side, -front) * 0.15915494f;
+                const float turn = atan2f(side, -front) * 0.15915494f;
                 FUN_00ed73d0(entry->handle(), turn, 1.0f);
             }
-            if (owner->unknown5c >= 0) {
+            if (owner->variables20[15] >= 0) {
                 float value = 0.0f;
                 for (int i = 0; i < emitter->arrayA0.size(); ++i) {
                     Counted00d5d040 *param = emitter->arrayA0.at(i).get();
@@ -248,12 +297,88 @@ void Object00eb3c90::FUN_00eb6be0(Object016ba7f8 *emitter) /* derived name */
                     }
                 }
                 if (!(FUN_00ed8100(entry->handle()) & 0x80)) {
-                    if (FUN_00ed7b50(entry->handle(), owner->handle, owner->unknown5c, value) < 0)
+                    if (FUN_00ed7b50(entry->handle(), owner->handle, owner->variables20[15],
+                                     value) < 0)
                         emitter->unknown68 = 1;
                 }
             }
             u32 categories = 0;
             FUN_00ed7980(entry->handle(), &categories);
+            int slowed = 0;
+            if (unknown140 == 0 && (categories & 0x3ffd70) && !(emitter->flags & 0x100)) {
+                const float speed = listener->gamespeed_script;
+                FUN_00ed7550(entry->handle(), speed);
+                slowed = speed < 0.99f;
+                FUN_00ed76a0(entry->handle(), speed);
+            }
+            float volume = emitter->gain * listener->unknown48->unknown84;
+            if (FUN_013ba1f0()) {
+                if (categories & 0x3fffc4)
+                    volume *= unknown2f0;
+            } else if ((categories & 0x3ffff4) || (FUN_013ba1e0() && (categories & 0x2c00000))) {
+                volume *= unknown2f0;
+            }
+            if (categories & 0x3ff7d6)
+                volume *= listener->volume_se;
+            else if (categories & 0x2c00000)
+                volume *= listener->volume_bgm;
+            else if (categories & 0x5000828)
+                volume *= listener->volume_voice;
+            if (emitter->mute != 0) {
+                FUN_00ed7280(entry->handle(), 0.0f);
+            } else {
+                bool set = true;
+                if (unknown131 || unknown130) {
+                    /* with bit 17 the base goes on to the factor of the
+                     * manager's +0x134 (0xeb8a9d to 0xeb8adf): not written */
+                    if (!(emitter->flags & 0x100000) && !(categories & 2) &&
+                        !(categories & 0x20000))
+                        set = false;
+                } else if (slowed && unknown140 == 0) {
+                    volume *= unknown2ec;
+                }
+                if (set) {
+                    FUN_00ed7280(entry->handle(), volume < 0.0f   ? 0.0f
+                                                  : volume < 1.0f ? volume
+                                                                  : 1.0f);
+                }
+            }
+            FUN_00eb6250(emitter, owner, entry->handle(), owner->handle, 16, "main");
+            FUN_00eb6250(emitter, owner, entry->handle(), owner->handle, 17, "sub_01");
+            FUN_00eb6250(emitter, owner, entry->handle(), owner->handle, 18, "sub_02");
+            FUN_00eb6250(emitter, owner, entry->handle(), owner->handle, 19, "sub_03");
+            FUN_00eb6250(emitter, owner, entry->handle(), owner->handle, 20, "sub_04");
+        }
+        if (owner->variables20[6] >= 0) {
+            bool found = false;
+            int i;
+            for (i = 0; i < emitter->arrayA0.size(); ++i) {
+                Counted00d5d040 *param = emitter->arrayA0.at(i).get();
+                /* its guard (0x5a8de30) is tested in every turn of the loop
+                 * (0xebaa26): the static stands in the loop's body */
+                static Name D_5a8de38("footcontact_speed");
+                if (param->name == D_5a8de38) {
+                    found = true;
+                    break;
+                }
+            }
+            /* the value is read behind the state's test when one is found
+             * (0xebab46 to 0xebab64) */
+            if (!(FUN_00ed8100(entry->handle()) & 0x80)) {
+                if (FUN_00ed7b50(entry->handle(), owner->handle, owner->variables20[6],
+                                 found ? emitter->arrayA0.at(i).get()->value : 0.0f) < 0)
+                    emitter->unknown68 = 1;
+            }
+        }
+        if (owner->variables20[7] >= 0) {
+            SoundListenerExt *source = unknown160;
+            if (!source)
+                source = D_5938c40->world->camera2d8.get();
+            if (!(FUN_00ed8100(entry->handle()) & 0x80)) {
+                if (FUN_00ed7b50(entry->handle(), owner->handle, owner->variables20[7],
+                                 source ? source->spell_rate : 0.0f) < 0)
+                    emitter->unknown68 = 1;
+            }
         }
     }
 }

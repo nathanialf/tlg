@@ -16,6 +16,21 @@
  * emitter as its last argument (0xeb751e, 0xeb7549) */
 int FUN_00eb6840(void *, int event, int number, int, const char *marker, void *argument);
 
+/* derived name: the function at 0xeb6250 (0x407 bytes; not written yet),
+ * declared from its own first instructions and its five calls in
+ * FUN_00eb6be0 (0xeb99f0 to 0xeb9a8e): rdi the emitter (its array at +0xa0
+ * and the count at +0xa8 are read through it, 0xeb6299 and 0xeb62b0), rsi the
+ * sound's owner (`cmp dword [rsi+rax*4+0x20], 0` at 0xeb6286: the owner's
+ * ids, indexed by the fifth argument zero-extended, `mov eax, r8d` at
+ * 0xeb6283: unsigned), edx the entry's handle and ecx the owner's (both
+ * loaded as dwords from +0xc, 0xeb99f0 and 0xeb99f3), r9 a text ("main",
+ * "sub_01" to "sub_04"; handed on as a text, `mov rsi, rbx` at 0xeb62ca). No
+ * answer is read behind any of the five calls (0xeb9a17 on): void is
+ * INFERRED from that; that it is no member is shown by rdi, the emitter and
+ * not the manager (r15 there). */
+void FUN_00eb6250(Object016ba7f8 *emitter, Owner016beae0 *owner, int handle, int resource,
+                  u32 index, const char *name);
+
 /* derived names: the class built by its constructor FUN_00eb3c90
  * (config/vtables.derived.base.txt names it from that constructor's vtable
  * store), over Object016ba8e0 (the constructor first calls that class's,

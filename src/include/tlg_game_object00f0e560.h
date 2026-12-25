@@ -128,16 +128,24 @@ struct Owner016beae0 { /* derived name; field names derived */
     /* +0xc: its handle of the sound runtime, negative for none (`cmp dword
      * [rbx+0xc], 0; js` at 0xeb6cd3) */
     int handle;
-    u8 unknown10[0x4c];
-    /* +0x5c: negative for none (`cmp dword [rbx+0x5c], 0; js` at 0xeb78c2);
-     * FUN_00eb6be0 hands it to FUN_00ed7b50 as the id (`mov edx, [rbx+0x5c]`
-     * at 0xeb8437) */
-    int unknown5c;
-    u8 unknown60[0x24];
+    u8 unknown10[0x10];
+    /* +0x20: the ids of the resource's variables, each negative for none: an
+     * array of ints indexed by FUN_00eb6250's fifth argument (`mov eax, r8d;
+     * cmp dword [rsi+rax*4+0x20], 0; js` at 0xeb6283 to 0xeb628f; FUN_00eb6be0
+     * calls it with 0x10 to 0x14, 0xeb99fe to 0xeb9a82: twenty-one elements
+     * at least). FUN_00eb6be0 reads three in line, each tested for its sign
+     * and handed to FUN_00ed7b50 as the id: +0x38 (`cmp dword [rbx+0x38], 0;
+     * js` at 0xeba9e4, `mov edx, [rbx+0x38]` at 0xebaacd), +0x3c (0xebabd7,
+     * 0xebac37) and +0x5c (0xeb78c2, 0xeb8437). That those three are
+     * elements 6, 7 and 15 of the one array is INFERRED from their type,
+     * their use and their place inside the range the indexed read reaches;
+     * the elements behind the twenty-first are not shown by any byte read. */
+    int variables20[21];
+    u8 unknown74[0x10];
     int count84; /* +0x84 */
 };
 
-static_assert(offsetof(Owner016beae0, unknown5c) == 0x5c &&
+static_assert(offsetof(Owner016beae0, variables20) == 0x20 &&
                   offsetof(Owner016beae0, count84) == 0x84,
               "Owner016beae0");
 

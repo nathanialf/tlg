@@ -306,7 +306,7 @@ void Object016ac7c8::FUN_0071f220(float elapsed)
             segment.dy = fallTo.y - fallFrom.y;
             segment.dz = fallTo.z - fallFrom.z;
             segment.w = fallTo.w;
-            landingHits->rays.push(segment);
+            *landingHits->rays.append() = segment;
             FUN_00c20a30(&D_57c9390->currentView()->holder31e30, landingHits);
         }
         /* both ends about the place the collection's first record has, their w the node's place's

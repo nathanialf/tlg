@@ -80,6 +80,33 @@ findDataRun(const hknpCompressedMeshShapeTreeDataRun *runs, int numRuns,
     }
 }
 
+/* The box of a primitive's leaf in its section's tree: the leaf is the
+ * primitive's third index where the primitive is marked custom, else the
+ * leaf that names the primitive (0x127cdf to 0x127d0d). A body of its own
+ * by the frame's witness: the base keeps the two walks' boxes together, the
+ * first walk's above the second's (0x127c15 at 0x130 and 0x127c4f at 0x100
+ * above 0x127d14 at 0xe0 and 0x127d4e at 0xc0), under the unpacking's
+ * stream (0x128296 at 0x158). Inferred: no second site of it was read.
+ * derived name. */
+void getPrimitiveAabb(const MeshTreeSectionView00104110 *view, int primitiveIndex,
+                      hkAabb &aabb) /* derived name */
+{
+    const hkcdStaticMeshTreeBase::Section *section = view->section;
+    if (view->primitives[primitiveIndex].getType() == hkcdStaticMeshTreeBase::Primitive::CUSTOM) {
+        section->getNodeAabb(view->primitives[primitiveIndex].indices[2], aabb);
+    } else {
+        int leaf = -1;
+        for (int i = 0; i < section->nodes.getSize(); i++) {
+            const u8 data = section->nodes[i].data;
+            if (!(data & 1) && (data >> 1) == primitiveIndex) {
+                leaf = i;
+                break;
+            }
+        }
+        section->getNodeAabb(leaf, aabb);
+    }
+}
+
 /* A custom primitive's vertices unpacked by the packing its record names.
  * The report names the mesh tree's own in-line file (line 499), and its
  * stream and buffer stand in the base's frame AHEAD of the query's boxes
@@ -210,19 +237,7 @@ void TreeQuery00127a50::unknownVirtual3(const MeshTreeSectionView00104110 *view,
     const int material = run->value.data;
 
     hkAabb aabb;
-    if (view->primitives[primitiveIndex].getType() == hkcdStaticMeshTreeBase::Primitive::CUSTOM) {
-        section->getNodeAabb(view->primitives[primitiveIndex].indices[2], aabb);
-    } else {
-        int leaf = -1;
-        for (int i = 0; i < section->nodes.getSize(); i++) {
-            const u8 data = section->nodes[i].data;
-            if (!(data & 1) && (data >> 1) == primitiveIndex) {
-                leaf = i;
-                break;
-            }
-        }
-        section->getNodeAabb(leaf, aabb);
-    }
+    getPrimitiveAabb(view, primitiveIndex, aabb);
 
     float radius = this->radius;
     if (view->customPrimitives[view->primitives[primitiveIndex].indices[0]] & 0xc0) {
@@ -249,8 +264,14 @@ void TreeQuery00127a50::unknownVirtual3(const MeshTreeSectionView00104110 *view,
         Vec4 scale = this->scale;
         Vec4 offset;
         FUN_00169c90(3, vertices, numVertices, value, scale, radius, offset);
-        vertices[0] = _mm_add_ps(_mm_mul_ps(scale, vertices[0]), offset);
-        vertices[1] = _mm_add_ps(_mm_mul_ps(scale, vertices[1]), offset);
+        /* Both ends are scaled before either is written back: the base
+         * reads vertices[1] (0x1283e1) ahead of its store to vertices[0]
+         * (0x1283ea), and both sums take the product first (0x1283dd,
+         * 0x1283f3). */
+        const Vec4 start = _mm_mul_ps(scale, vertices[0]);
+        const Vec4 end = _mm_mul_ps(scale, vertices[1]);
+        vertices[0] = _mm_add_ps(start, offset);
+        vertices[1] = _mm_add_ps(end, offset);
         hkGeometry capsule;
         FUN_00189d70(vertices[0], vertices[1], radius, 1, 8, identityTransform(), &capsule);
         collector->FUN_00093c90(capsule, 0);

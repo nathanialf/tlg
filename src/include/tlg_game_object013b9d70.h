@@ -117,12 +117,28 @@ class Object016ba8e0 /* derived name */
   private:
     int unknown128;   /* +0x128 */
     float unknown12c; /* +0x12c: 1 from the constructor */
-    bool unknown130;  /* +0x130 */
-    bool unknown131;  /* +0x131 */
-    int unknown134;   /* +0x134 */
-    bool unknown138;  /* +0x138 */
-    int unknown13c;   /* +0x13c: slots 11 and 12 */
-    int unknown140;   /* +0x140: slot 20 */
+
+  protected:
+    /* +0x130 and +0x131: Object00eb3c90's FUN_00eb6be0, a member of the
+     * derived class, tests both in line (`cmp byte [r15+0x131], 0` at
+     * 0xeb8a63, `cmp byte [r15+0x130], 0` at 0xeb8a6d) */
+    bool unknown130;
+    bool unknown131;
+
+  private:
+    /* +0x134: FUN_00eb6be0 reads a FLOAT here (`vmovss xmm0, [r15+0x134]` at
+     * 0xeb8aab); its other users were not read in round 2542E, so the type
+     * stands as it was until they are (the sieve of its includers first) */
+    int unknown134;
+    bool unknown138; /* +0x138 */
+    int unknown13c;  /* +0x13c: slots 11 and 12 */
+
+  protected:
+    /* +0x140: slot 20; FUN_00eb6be0 compares it with 0 in line (`cmp dword
+     * [r15+0x140], 0` at 0xeb84d6; `mov eax, [r15+0x140]` at 0xeb99a8) */
+    int unknown140;
+
+  private:
     float unknown144; /* +0x144: slots 20 and 21; the constructor leaves it */
     float unknown148; /* +0x148: slots 22 and 23; the constructor leaves it */
     int unknown14c;   /* +0x14c: slots 13 and 14 */

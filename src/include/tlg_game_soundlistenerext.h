@@ -42,20 +42,55 @@ static_assert(offsetof(SoundListenerFrame, rows) == 0x20 &&
  * "EntityExt" and no other parent (FUN_00d5d260 at 0xd5f286: 0xa0 bytes; its
  * registered fields run from "cutoffRadius" at +0x50). Written only as far
  * as FUN_00eb6be0 reads it: the word at +0x48 (0xeb6ddb), tested for null
- * there and kept ([rsp+0x200]) for the reads listed above; the fields from
- * +0x50 are not written yet. The sixteen bytes between EntityExt's end and
- * that word are not traced: the class's vtable and constructor are not found
- * yet, so nothing is said of them (the emitter has its link there; that the
- * listener has one too is not shown by any byte read). unknown48 is public
- * from one outside site only (0xeb6ddb): INFERRED, no second site is found. */
+ * there and kept ([rsp+0x200]) for the reads listed above, and five of the
+ * registered fields, each a float by the instruction that reads it:
+ * "gamespeed_script" at +0x5c (`vmovss xmm0, [rax+0x5c]` at 0xeb8503),
+ * "volume_bgm" at +0x68 (`vmulss xmm2, xmm2, [rcx+0x68]` at 0xeb85f4),
+ * "volume_se" at +0x6c (0xeb85d7), "volume_voice" at +0x70 (0xeb8a47) and
+ * "spell_rate" at +0x80 (`vmovss xmm0, [r14+0x80]` at 0xebac3a);
+ * the other registered fields are not written yet. The sixteen bytes between
+ * EntityExt's end and the word at +0x48 are not traced: the class's vtable
+ * and constructor are not found yet, so nothing is said of them (the emitter
+ * has its link there; that the listener has one too is not shown by any byte
+ * read). unknown48 and the five floats are public from one outside function
+ * only (FUN_00eb6be0, the sites above): INFERRED, no second one is found. */
 class SoundListenerExt : public Object01343880
 {
     u8 unknown38[0x10]; /* +0x38 */
 
   public:
     SoundListenerFrame *unknown48; /* +0x48 */
+
+  private:
+    u8 unknown50[0xc]; /* +0x50: registered "cutoffRadius", "gain" and "direction"; not read yet */
+
+  public:
+    float gamespeed_script; /* +0x5c: registered */
+
+  private:
+    u8 unknown60[0x8]; /* +0x60: registered "gamespeed_spell" and "sound_mode"; not read yet */
+
+  public:
+    float volume_bgm;   /* +0x68: registered */
+    float volume_se;    /* +0x6c: registered */
+    float volume_voice; /* +0x70: registered */
+
+  private:
+    u8 unknown74[0xc]; /* +0x74: registered "room1", "room2" and "scene"; not read yet */
+
+  public:
+    float spell_rate; /* +0x80: registered */
+
+  private:
+    u8 unknown84[0x1c]; /* +0x84: the registered fields from "lift_rate"; not read yet */
 };
 
-static_assert(offsetof(SoundListenerExt, unknown48) == 0x48, "SoundListenerExt");
+/* 0xa0 bytes by the registration (0xd5f286) */
+static_assert(offsetof(SoundListenerExt, unknown48) == 0x48 &&
+                  offsetof(SoundListenerExt, gamespeed_script) == 0x5c &&
+                  offsetof(SoundListenerExt, volume_bgm) == 0x68 &&
+                  offsetof(SoundListenerExt, spell_rate) == 0x80 &&
+                  sizeof(SoundListenerExt) == 0xa0,
+              "SoundListenerExt");
 
 #endif

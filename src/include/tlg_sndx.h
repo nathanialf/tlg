@@ -214,6 +214,16 @@ void FUN_00ed7980(u32 handle, u32 *flags);
  * read behind either call (0xeb78c2, 0xeb9184) */
 void FUN_00ed73d0(u32 handle, float pan, float depth);
 
+/* derived names (their definitions', src/game/sndx/leaf_00ed7980.cpp, lines 177, 215 and 253 of
+ * the commit 1bd9fb82b): a float given to the instance of `handle`. FUN_00eb6be0 calls each with
+ * the entry's handle in edi and a float in xmm0: FUN_00ed7280 at 0xeb99eb (the volume, 0 to 1),
+ * FUN_00ed7550 at 0xeb8511 and FUN_00ed76a0 at 0xeb8535 (the listener's gamespeed_script, loaded
+ * ahead of the first call at 0xeb8503 and again from the frame at 0xeb851e); no answer is read
+ * behind any of the three (0xeb99f0, 0xeb8516, 0xeb853a) */
+void FUN_00ed7280(u32 handle, float volume);
+void FUN_00ed7550(u32 handle, float value);
+void FUN_00ed76a0(u32 handle, float value);
+
 static const u32 kTraceInstance = 0x1000; /* derived name: the instances' trace bit */
 
 /* volatile: no code of the executable stores to it (leaf_00ed7980.cpp's) */
