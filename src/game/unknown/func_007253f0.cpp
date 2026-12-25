@@ -107,6 +107,12 @@ void FUN_00733470(Object016ac7c8 *self);
 
 Quaternion FUN_00725d60(const Quaternion &rotation, const Object0136b6f0 *limits);
 
+extern const Type00503fb0
+    *D_5946918; /* derived name: the snooper's type (tlg_game_object00cf14d0.h) */
+
+/* derived name: the node's child of the type D_59473c8 (leaf_00ca2f80.cpp) */
+Object016b85e0 *FUN_00ca30a0(Object016b85e0 *node);
+
 int FUN_0075d750(Object016b85e0 *node, const Array05943280<Name> *names,
                  int skipMarked); /* derived name (leaf_0075d750.cpp) */
 
@@ -156,6 +162,39 @@ static inline Float4A normalized(const Float4A &q) /* derived name */
         return Float4A(q.x * scale, q.y * scale, q.z * scale, q.w * scale);
     }
     return Float4A(VECTOR_W);
+}
+
+/* derived name: the slot ahead of the step's first half (its word stands at 0x16ac850; no direct
+ * call reaches it), under the lock at +0xad0. Without a time it does nothing (0x719d90). READ and
+ * written to 0x719f74: the node's model and its child of the model's kind where the node is of the
+ * model's type (0x719ded to 0x719e05), its animation (0x719e1a to 0x719ead; kept only where one is
+ * found, as the step keeps it), the snooper's first request kept with what it was the time before
+ * (0x719efa to 0x719f6d). The node is asked for its snooper whether or not there is a node
+ * (0x719e7a joins at 0x719ee9, ahead of 0x719f01). */
+// NONMATCHING: written to 0x719f74 of 0x719c40 to 0x71f1f8. The model, the child and the animation are set here
+// (0x719df8, 0x719e05, 0x719ec1) and read from 0x71a0f1 on, which is not written.
+void Object016ac7c8::FUN_00719c40(float elapsed)
+{
+    ScopedLock059458a4 guard(lockad0);
+    if (fabsf(elapsed) < 0.00001f)
+        return;
+    Object016b85e0 *holder = node;
+    Object016b85e0 *child = 0; /* derived name */
+    CharacterAnimationExt *animation = 0;
+    Model0148a5e0 *model = 0;
+    if (holder) {
+        if (holder->isKindOf(D_59453d8)) {
+            model = FUN_00ca2f80(holder);
+            child = FUN_00ca30a0(holder);
+        }
+        if (CharacterAnimationExt *found =
+                static_cast<CharacterAnimationExt *>(holder->component(D_57db090)))
+            animation = found;
+    }
+    unknownb6c = unknownb68;
+    const Object00cf14d0 *snooper = /* derived name */
+        static_cast<Object00cf14d0 *>(holder->component(D_5946918));
+    unknownb68 = snooper ? snooper->requests4c & 1 : 1;
 }
 
 /* derived name: the step's first half, ahead of the physics, under the lock at +0xad0: the messages

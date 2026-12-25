@@ -1115,7 +1115,6 @@ void Object016c0ed8::FUN_01035ba0(Context016b4560 *context) /* derived name */
 
         /* 0x103927c */
         unknown117c = reinterpret_cast<const RateValues00f707b0 *>(track270.pace())->rate;
-        FadeOwned01052d30 *moved = reinterpret_cast<FadeOwned01052d30 *>(unknown268);
         if (reinterpret_cast<const RateValues00f707b0 *>(track270.pace())->state) {
             /* 0x1039299 to 0x10393b3: the walk's offset */
             Float4A walk;
@@ -1173,7 +1172,9 @@ void Object016c0ed8::FUN_01035ba0(Context016b4560 *context) /* derived name */
              * int (0x1039c19) that one block clears for [8] and for [7] both (0x1039c15, entered from
              * 0x1039bf8 and 0x1039c13), tested once behind the join (0x1039c20). INFERRED, that the
              * product is taken ahead of that test (0x1039c31 stands behind it in the base) */
-            int isMoved = moved->unknown1d4 != 1;
+            /* the owner is read from its member at each use (0x103936d, 0x1039bfa, 0x1039c90,
+             * 0x1039f50: a load of +0x268 beside each): no local holds it */
+            int isMoved = reinterpret_cast<FadeOwned01052d30 *>(unknown268)->unknown1d4 != 1;
             if (unknown1008[8] == 1 || unknown1008[7] == 1)
                 isMoved = 0;
             /* +0x2d0 is the one loaded, +0x2f0 the one multiplied by (0x1039c31, 0x1039c3a) */
@@ -1182,7 +1183,7 @@ void Object016c0ed8::FUN_01035ba0(Context016b4560 *context) /* derived name */
                 Frame016c1128 root;
                 Float4A position(0.0f, 0.0f, 0.0f, 0.0f);
                 const float height = track270.offset().y;
-                const int above = moved->unknown198;
+                const int above = reinterpret_cast<FadeOwned01052d30 *>(unknown268)->unknown198;
                 FUN_013ce2d0(&root.unknown0, above, poses);
                 FUN_013ce660(&root.unknown10, above, poses);
                 FUN_013ce2d0(&position, track270.bone(), poses);
@@ -1202,10 +1203,12 @@ void Object016c0ed8::FUN_01035ba0(Context016b4560 *context) /* derived name */
                     FUN_013d0160(&world, unknownfd4, 1);
                 }
             }
-            moved->unknown1cb0 = Float4(0.0f, raised, 0.0f, 0.0f);
+            reinterpret_cast<FadeOwned01052d30 *>(unknown268)->unknown1cb0 =
+                Float4(0.0f, raised, 0.0f, 0.0f);
         } else {
             /* 0x103936d */
-            moved->unknown1cb0 = Float4(0.0f, 0.0f, 0.0f, 0.0f);
+            reinterpret_cast<FadeOwned01052d30 *>(unknown268)->unknown1cb0 =
+                Float4(0.0f, 0.0f, 0.0f, 0.0f);
         }
 
         /* 0x1039f74 */

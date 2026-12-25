@@ -91,7 +91,17 @@ class SoundListenerExt : public Object01343880
     float spell_rate; /* +0x80: registered */
 
   private:
-    u8 unknown84[0x1c]; /* +0x84: the registered fields from "lift_rate"; not read yet */
+    u8 unknown84[0x10]; /* +0x84: registered from "lift_rate" to "depth_camera"; not read yet */
+
+  public:
+    /* +0x94 and +0x98: registered; FUN_00eb6be0 gives one of them to the
+     * owner's id at +0x48 (`vmovss xmm0, [rax+0x94]` at 0xeba95e, `[rax+0x98]`
+     * at 0xeba8e3) */
+    float depth_boy;
+    float depth_condor;
+
+  private:
+    u8 unknown9c[0x4]; /* +0x9c: not read yet */
 };
 
 /* 0xa0 bytes by the registration (0xd5f286) */

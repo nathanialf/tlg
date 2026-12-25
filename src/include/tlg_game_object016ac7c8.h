@@ -74,6 +74,10 @@ class Object016ac7c8 : public CharacterProxyExt /* derived name */
     /* slot 7 (FUN_00719ab0): named as the base's slot is */
     virtual void FUN_001af750();
 
+    /* the slot ahead of that one (its word stands at 0x16ac850; func_007253f0.cpp). No direct call
+     * reaches it, and no string names it; a plain member as the two below are */
+    void FUN_00719c40(float elapsed); /* derived name */
+
     /* the slot ahead of the step's (its word stands at 0x16ac858): what the step takes in before the
      * physics (func_007253f0.cpp). No direct call reaches it */
     void FUN_0071f220(float elapsed); /* derived name */
@@ -157,7 +161,11 @@ class Object016ac7c8 : public CharacterProxyExt /* derived name */
     Object016bdb18 *unknownb40;
     Object016bdb18 *unknownb48;
     Object016bdb18 *unknownb50;
-    u8 unknownb58[0x18];
+    u8 unknownb58[0x10];
+    /* +0xb68, +0xb6c: bit 0 of the requests of the node's snooper, 1 where the node has none
+     * (0x719f58 to 0x719f6d), and what it was the time before (0x719efa, 0x719f0a); FUN_00719c40 */
+    int unknownb68;
+    int unknownb6c;
     Quaternion rotDeltaOs; /* +0xb70: "rotDeltaOs" */
     Float4A posDeltaOs;    /* +0xb80: "posDeltaOs" */
     Quaternion rotDelta;   /* +0xb90: "rotDelta", its flag 0x20 */
