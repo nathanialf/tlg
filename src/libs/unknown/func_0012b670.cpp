@@ -27,7 +27,7 @@ void hknpHeightFieldShape::FUN_0012b670(int level, int x, int z, Vec4 *minOut, V
     }
 }
 
-// NONMATCHING: 8 of 180 by the comparer (777 against 803 bytes; 121 lines of the side by side
+// NONMATCHING: 8 of 180 by the comparer (770 against 803 bytes; 121 lines of the side by side
 // differ, most of them register names): the code is the base's but greedy's assignment across
 // the quad's virtual call, where the base keeps the output in r14 and spills the shape twice
 // (0x12b35a, 0x12b415: two slots for one value, a split's), and this compile keeps the shape in

@@ -4,10 +4,24 @@
 #include "tlg_game_matrix01343890.h"
 #include "tlg_game_object016a7790.h"
 #include "tlg_game_object016c8208.h"
+#include "tlg_game_record0020c3c0.h"
 #include "tlg_game_record01344560.h"
 #include "tlg_game_transform00c587f0.h"
 #include "tlg_game_triangle0021e060.h"
+#include "tlg_game_vector.h"
 #include "tlg_libc.h"
+
+/* the heaps of the mesh sections (tlg_game_heaps057c9f40.h) are this file's own: its static
+ * initialiser (FUN_00208600, 0x208600, not written) makes the vectors' nineteen statics (0x208640
+ * to 0x208752: VECTOR_Y at 0x57c9f30, VECTOR_W at 0x57c9f10, VECTOR_X at 0x57ca040 and VECTOR_Z
+ * at 0x57ca050 among them), clears these four and registers their destructor (0x1346b00, read at
+ * 0x208627: 0x208635 and 0x20875a, 0x20876c, 0x208789, 0x2087a6), in this order. Four arrays
+ * follow there (0x57c9f58, 0x57c9f70, 0x57c9f88, 0x57c9fa0; the first is leaf_0020d3d0.cpp's
+ * still): not brought here yet */
+AtomicRef0045c470<Object016b8c00> D_57c9f40; /* derived name */
+AtomicRef0045c470<Object016b8c00> D_57c9f20; /* derived name */
+AtomicRef0045c470<Object016b8c00> D_57c9f48; /* derived name */
+AtomicRef0045c470<Object016b8c00> D_57c9f50; /* derived name */
 
 /* the triangles met by the section's own shape, a record each; not written. The second argument
  * is an array of 4-byte words made here beside the records' (0x208d90 to 0x208e49; the callee
@@ -42,11 +56,7 @@ static int contactOfTriangle(const Array01343a80<Record01344560> &contacts,
 // the task's +0x68 that the calls take, the two arrays, the contact's copy, the search for the
 // task's triangle, its nearest point, the copy's point moved off it, the copy's second four rows
 // made again as the inverse of its first four, the triangles met again); 0x2097c8 to 0x20c3af is
-// not written and the four other words of +0x68 are not read yet. Left in what is written: the
-// inverse's arm for a matrix with no inverse (0x2096c7 to 0x209725) takes the four rows from
-// this unit's VECTOR_X, VECTOR_Y, VECTOR_Z and VECTOR_W (0x57ca040, 0x57c9f30, 0x57ca050,
-// 0x57c9f10) where inverse() of tlg_game_transform00c587f0.h has four constant rows, and the
-// record's eight points are not typed as the two matrices the base reads them as.
+// not written and the four other words of +0x68 are not read yet.
 void FUN_00208ba0(Object016a7790 *task) /* derived name */
 {
     /* the calling worker's heap: the thread's number less one (0x208bd7 to 0x208be3, the index
@@ -83,7 +93,7 @@ void FUN_00208ba0(Object016a7790 *task) /* derived name */
     if (triangle >= 0 && contactOfTriangle(contacts, triangle) < 0) {
         const Record00220c10 &ground = task->triangles->at(triangle);
         Float4A nearest;
-        const Float4A point = contact.unknown30;
+        const Float4A point = contact.frame.rows[3];
         FUN_0021da40(&nearest, &ground, &point, 0);
 
         /* the contact's point: the nearest one moved a thousandth toward the middle of the
@@ -103,23 +113,15 @@ void FUN_00208ba0(Object016a7790 *task) /* derived name */
         const float dz = middleZ - nearest.z;
         const float squared = dx * dx + dy * dy + dz * dz;
         const float inverse = squared - 1e-10f > 0.0f ? 1.0f / sqrtf(squared) : 0.0f;
-        contact.unknown30 =
+        contact.frame.rows[3] =
             Float4A(nearest.x + dx * 0.001f * inverse, nearest.y + dy * 0.001f * inverse,
                     nearest.z + dz * 0.001f * inverse, 1.0f);
 
-        /* the copy's second four rows made again from its first four with the moved point: their
-         * inverse as a matrix's (the sixteen floats read at 0x2091ab to 0x20934a, the fourth row
-         * from the registers that hold the point; the size of the determinant tested at 0x209399;
-         * the rows stored at 0x20972d to 0x209781) */
-        const Matrix01343890 back = ::inverse(Matrix01343890(
-            contact.unknown0.x, contact.unknown0.y, contact.unknown0.z, contact.unknown0.w,
-            contact.unknown10.x, contact.unknown10.y, contact.unknown10.z, contact.unknown10.w,
-            contact.unknown20.x, contact.unknown20.y, contact.unknown20.z, contact.unknown20.w,
-            contact.unknown30.x, contact.unknown30.y, contact.unknown30.z, contact.unknown30.w));
-        contact.unknown40 = back.rows[0];
-        contact.unknown50 = back.rows[1];
-        contact.unknown60 = back.rows[2];
-        contact.unknown70 = back.rows[3];
+        /* the copy's second matrix made again from its first with the moved point: its inverse
+         * (the sixteen floats read at 0x2091ab to 0x20934a, the fourth row from the registers
+         * that hold the point; the size of the determinant tested at 0x209399; the rows stored
+         * at 0x20972d to 0x209781) */
+        contact.back = ::inverse(contact.frame);
 
         /* the triangles met again, by the copy: both arrays emptied, their blocks kept
          * (0x20978a, 0x209795), and the call (0x2097c3) */
@@ -127,4 +129,23 @@ void FUN_00208ba0(Object016a7790 *task) /* derived name */
         found.removeAll();
         FUN_00a67170(&contacts, &found, task->triangles, &contact, unknown10, unknown48);
     }
+}
+
+/* derived name: the record of a turned shape at a point: the two floats and the eight bytes
+ * behind them, a default-made value stored whole (0x1343d1c to 0x1343d2c, ahead of the call),
+ * the rotation's matrix with the point as its fourth row (FUN_01343890 into a matrix of the
+ * frame, 0x1343d39; copied to the record, 0x1343d3e to 0x1343d55; the fourth row's w made 1,
+ * 0x1343d59) and its inverse (0x1343d60 to 0x13442a0). In this unit: it reads the four statics
+ * FUN_00208ba0 reads (0x57ca040, 0x57c9f30, 0x57ca050, 0x57c9f10) */
+void FUN_01343ce0(Record0020c3c0 *record, const Float4A &position, const Float4A &rotation, float x,
+                  float y) /* derived name */
+{
+    record->x = x;
+    record->y = y;
+    record->unknown88 = Words00316b2b();
+    Matrix01343890 frame;
+    FUN_01343890(&frame, rotation, position);
+    record->frame = frame;
+    record->frame.rows[3].w = 1.0f;
+    record->back = inverse(record->frame);
 }

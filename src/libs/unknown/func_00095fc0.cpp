@@ -28,7 +28,7 @@ static inline __m128d absolute(__m128d value)
  * carries (the quotient times the error of w over w, the quotient's ulp
  * over w and the ulp) is below one somewhere, else from the exact
  * determinants divided as integers. */
-// NONMATCHING: size equal (595), the exact path equal; the estimate's block is list-ilp's
+// NONMATCHING: 608 bytes for 595, 19 of 138 (census 2452X); the estimate's block is list-ilp's
 // order: the base divides y, then z, the w error and x, and selects the ulps z, y, x
 // (CMOV_FR64's branches), the products ordered r * y, r * z, x * r by Reassociate's ranks;
 // the order of these statements' definitions does not move the schedule (twelve orders

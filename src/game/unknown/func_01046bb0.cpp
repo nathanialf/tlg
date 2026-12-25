@@ -1132,9 +1132,14 @@ void Object016c0ed8::FUN_01035ba0(Context016b4560 *context) /* derived name */
             const float period = owner28->rateOf(name30)->values.period;
             track270.setOffset(Float4A(period * walk.x, period * walk.y, period * walk.z, walk.w));
             if (componentd0) {
-                const int isGiven = unknown1008[9];
-                if (isGiven || (!isDisabled(1) && track270.kind() != 7 && !unknown1008[3] &&
-                                (planes10c0[0].unknown24 || planes10c0[1].unknown24)))
+                /* the given offset is asked LAST: its value is read first (0x1039342) and tested
+                 * behind the three of the walk (0x1039349, 0x1039353, 0x103935d: at 0x1039367). A
+                 * bool: the one test is asked at both ends, at 0x1039367 and as a byte made ahead
+                 * of the second plane's test (0x103938f to 0x10393a0) */
+                const bool isGiven = unknown1008[9] != 0;
+                if ((!isDisabled(1) && track270.kind() != 7 && !unknown1008[3] &&
+                     (planes10c0[0].unknown24 || planes10c0[1].unknown24)) ||
+                    isGiven)
                     track270.setOffset(static_cast<const Component05814e08 *>(componentd0)->offset);
             }
 

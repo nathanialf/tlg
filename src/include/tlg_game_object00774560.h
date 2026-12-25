@@ -343,11 +343,20 @@ struct Body0077bac0 { /* derived name */
     u8 unknownd4[0x58c];
     /* +0x660: a reference emptied by compare-and-swap (FUN_0076c070) */
     AtomicRef0045c470<Object016b9108> held660;
-    u8 unknown668[0x478];
+    u8 unknown668[0x10];
+    int unknown678; /* +0x678: a kind: 2 read by Object016ad868's slot 6, 2, 3 and 24 by Object016ad9f8's */
+    u8 unknown67c[0x45d];
+    u8 unknownad9; /* +0xad9: its bit 2 read by Object016ad480's slot 6 (FUN_00785d40) */
+    u8 unknownada[0x6];
     /* +0xae0: bit 8 lets DynamicsAerial's slot 7 add the inherited velocity
      * to the root motion (0x7624f3) */
     unsigned flagsae0;
-    u8 unknownae4[0x24];
+    u8 unknownae4[0x14];
+    /* +0xaf8, +0xafc, +0xb00: flags Object016ad480's slot 6 joins to those at +0x3928 (FUN_00785d40) */
+    int unknownaf8;
+    int unknownafc;
+    int unknownb00;
+    u8 unknownb04[0x4];
     int unknownb08; /* +0xb08: masked by Object016accb0's int at +0x168 in its slot 7 */
     /* +0xb0c: the state's at +0x64 (the overrides of slot 6 in
      * func_00775420.cpp); Object016acbe8's slot 7 hands it over with bit 31
@@ -362,7 +371,9 @@ struct Body0077bac0 { /* derived name */
     float unknownbf4; /* +0xbf4: the state's at +0xb8 (FUN_0076c070) */
     u8 unknownbf8[0x8];
     State00774760 *unknownc00; /* +0xc00 */
-    u8 unknownc08[0x728];
+    u8 unknownc08[0x48];
+    Float4A unknownc50; /* +0xc50: (0, 0, 0, 1) from Object016ad480's slot 6 (FUN_00785d40) */
+    u8 unknownc60[0x6d0];
     int unknown1330; /* +0x1330: while it is not zero slot 14 leaves the body where it put it back (FUN_0079d4a0) */
     u8 unknown1334[0x5c];
     /* +0x1390, +0x13a0, +0x13d0, +0x13f0: copied out with +0x1330, +0x13c0
@@ -402,8 +413,8 @@ struct Body0077bac0 { /* derived name */
     u8 unknown20ec[0x14];
     Float4A unknown2100; /* +0x2100 */
     Float4A unknown2110; /* +0x2110 */
-    u8 unknown2120[0x10];
-    Float4A offset2130; /* +0x2130: a point less the context's position */
+    Float4A unknown2120; /* +0x2120: a point Object016ad868's slot 6 copies (FUN_00799ae0) */
+    Float4A offset2130;  /* +0x2130: a point less the context's position */
     u8 unknown2140[0x188];
     /* +0x22c8: a total that starts from zero again when a step of the other
      * sign is added (FUN_0079a690, FUN_007790f0) */
@@ -411,7 +422,9 @@ struct Body0077bac0 { /* derived name */
     u8 unknown22cc[0xc4];
     Vector0077bac0
         unknown2390; /* +0x2390: the offsets of slot 20's requests added up (FUN_00774950) */
-    u8 unknown239c[0x2334];
+    u8 unknown239c[0x158c];
+    int unknown3928; /* +0x3928: flags Object016ad480's slot 6 copies (FUN_00785d40) */
+    u8 unknown392c[0xda4];
     Array05943280<PathPoint00b0bbf0> path; /* +0x46d0 */
     u8 unknown46e8[0xc];
     float reach; /* +0x46f4: handed to FUN_007a5d90 with the path */
@@ -427,7 +440,11 @@ struct Body0077bac0 { /* derived name */
     TrackerB0079c700 trackerB2; /* +0x51e0 */
     u8 unknown5240[0x53c0 - 0x5240];
     Object01367690 walker53c0; /* +0x53c0: walked by Object016ad548's slot 17 (FUN_00790260) */
-    u8 unknown5680[0x58fc - 0x5680];
+    u8 unknown5680[0x80];
+    /* +0x5700: a direction, four floats read whole without the vector's
+     * alignment (`vmovdqu` at 0x77c001, FUN_0077bec0) */
+    Float4 unknown5700;
+    u8 unknown5710[0x58fc - 0x5710];
     int unknown58fc; /* +0x58fc: cleared by Object016acbe8's slot 15 (FUN_0076cd70) */
     u8 unknown5900[0x5bf2 - 0x5900];
     u8 flags5bf2; /* +0x5bf2: bit 0x10 makes FUN_00773aa0 ask the object at +0x5c70 */
@@ -621,6 +638,32 @@ static_assert(sizeof(Object0136b6f0) == 0x110 && offsetof(Object0136b6f0, arrayb
                   offsetof(Object0136b6f0, ref100) == 0x100,
               "Object0136b6f0");
 
+/* derived names: the object at +0x58 of slot 6's argument: an int at +0x13c
+ * tested by Object016ad480's slot 6 (FUN_00785d40) */
+struct Mode00785d40 { /* derived name */
+    u8 unknown0[0x13c];
+    int unknown13c; /* +0x13c */
+    /* +0x140, +0x144: the two scales Object016ad9f8's slot 6 takes when its
+     * own is below zero (FUN_0079cbe0) */
+    float unknown140;
+    float unknown144;
+};
+
+/* derived names: what slot 6 is handed (rsi), as its bodies read it */
+struct Start00774760 { /* derived name */
+    u8 unknown0[0x8];
+    float length; /* +0x8 */
+    u8 unknownc[0x24];
+    Object016b85e0 *node30; /* +0x30: its mover read by FUN_0079cbe0 */
+    u8 unknown38[0x20];
+    Mode00785d40 *unknown58; /* +0x58 */
+    u8 unknown60[0x70];
+    Quaternion rotationd0; /* +0xd0: a rotation (FUN_00778370) */
+    Float4A unknowne0;     /* +0xe0: a point, copied by FUN_00799ae0 */
+    u8 unknownf0[0x10];
+    Float4A unknown100; /* +0x100: a velocity, copied by FUN_0079cbe0 */
+};
+
 /* derived names: the block at +0x24 of Object00774560, 0x40 bytes the
  * constructor clears whole before anything else (0x77438c, 0x774391: a
  * value-initialised member, the names' zeros after it) and slot 6 clears
@@ -667,8 +710,9 @@ class Object00774560 : public Object016b9108 /* derived name */
             name); /* 0x774370, its row named after it (D15): the derived classes' creators call it (FUN_00763020) */
     virtual ~Object00774560();
     virtual void slot5(); /* derived name; FUN_001af750, not traced */
-    virtual void
-    slot6(); /* derived name; FUN_00774760 (func_00775420.cpp, a free function there) */
+    /* FUN_00774760 (func_00775420.cpp): the object made ready to start again from what rsi
+     * carries (every body of the slot reads it: the float at +0x8 here) */
+    virtual void slot6(const Start00774760 *start); /* derived name */
     virtual void slot7(Pose0077bac0 *pose);  /* derived name; FUN_00774820 (func_00775420.cpp) */
     virtual void slot8();                    /* derived name; FUN_00774890, not traced */
     virtual void slot9();                    /* derived name; FUN_007748a0, not traced */
@@ -775,12 +819,9 @@ class Object00774560 : public Object016b9108 /* derived name */
      * [rbx+0x7c], 0x3e4ccccd`): a float; not traced */
     float unknown7c;
 
-  private:
     /* +0x80 to +0x94: zero from the constructor; slot 6 sets the length
-     * (FUN_00774760) */
+     * (FUN_00774760) and Object016ad9f8's reads it back (FUN_0079cbe0) */
     float unknown80;
-
-  protected:
     float unknown84; /* +0x84: a fraction (FUN_0136b280, FUN_0077b4f0) */
 
   private:
@@ -800,8 +841,11 @@ class Object00774560 : public Object016b9108 /* derived name */
   protected:
     Float4A unknownb0; /* +0xb0: a rotation, one aligned store (0x77b72c) */
 
+    /* +0xc0: a rotation, one aligned store (0x79a3e8); set by the slot 6 of
+     * Object016acfd0 and of Object016ad3b8 (FUN_00778370, FUN_0077bec0) */
+    Float4A unknownc0;
+
   private:
-    Float4A unknownc0; /* +0xc0: a rotation, one aligned store (0x79a3e8) */
     Float4 unknownd0;
 
   protected:

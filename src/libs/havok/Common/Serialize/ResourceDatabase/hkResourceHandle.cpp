@@ -147,7 +147,7 @@ static inline bool hasName(const hkResourceHandle *handle, const char *name)
     return FUN_00017f40(name, handle->getName(buffer)) == 0;
 }
 
-// NONMATCHING: equal under D42's compiler; claimed when the patch lands. One loop with the name
+// NONMATCHING: 28 of 152, 522 bytes against 601 (round 2452X's census). One loop with the name
 // and the class tested inside; the base holds it twice, chosen by `objectName`, the non-trivial
 // unswitch of docs/DECISIONS.md D42, which spends the compile's budget before 0x1806b0's search
 // loop (left whole in the base). Under the gate's compiler: one loop, 522 bytes against 601.

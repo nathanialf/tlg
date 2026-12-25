@@ -29,6 +29,7 @@ class Object016acfd0 : public Object00774560 /* derived name */
     }
 
     virtual ~Object016acfd0();
+    virtual void slot6(const Start00774760 *start); /* FUN_00778370 */
 
     /* FUN_00778c40 (leaf_00778c40.cpp) */
     virtual void slot14(Pose0077bac0 *pose);

@@ -617,3 +617,29 @@ with a static array that a second unit comes to emit.
 **What it does not show.** FUN_00144c30 and FUN_001462a0 are not written yet; each is expected on the same template and is the next check. If either cannot be brought to the base's walk on it, this decision is reopened.
 
 **Source forms excluded by bytes.** The walk written out in each function with the leaf in its body (FUN_00144170 at 2,203 B, both pushes inside the inner loop); the walk as a static function with the leaf in its body (identical figures); a vector local carried over the pushes (neither larger sibling writes one: 0x145930 to 0x1459b8, 0x146bf0 to 0x146c78); an inline keyword or a force-inline mark (none is needed: the template goes in line by its price).
+
+## D180. The vectors' matrix `inverse()` carries the force-inline mark: its body stands in line at three sites of the base at a cost the inliner refuses (2026-12-25)
+
+**The question.** FUN_01343ce0 (1,505 B) and FUN_00208ba0 (14,351 B) each hold in line the inverse of the vectors' four-row matrix: the cofactors, the test of the determinant, and for a matrix with no inverse the identity made from the unit's `VECTOR_X`, `VECTOR_Y`, `VECTOR_Z` and `VECTOR_W`. Written once as `inverse(const Matrix01343ce0 &)` (derived name) in `src/include/tlg_game_vector.h`, the game compiler leaves it a call in both. D174 (II) asks a decision of its own for a force-inline mark.
+
+**The base (read by tree d in rounds 2582D and 2584D).** The body stands in line at 0x1343d60 in FUN_01343ce0 (to 0x13442a0: the test at 0x1343f0c, the cofactors to 0x134420c, the statics' arm 0x134420e to 0x1344262, the rows' sixteen stores 0x134426c to 0x13442a0), at 0x2091ab in FUN_00208ba0 (the test at 0x209399, the arm 0x2096c7 to 0x20971b) and at 0x133bfaf in FUN_013398d0. No copy out of line was found by the worker's scan; the base was not searched whole. The base's initialiser FUN_00208600 makes the statics of FUN_00208ba0 and FUN_01343ce0 in one unit, so the two callers share a unit.
+
+**The compiler's rule (LLVM 3.7.1, read and cited by tree d, round 2582D).** A function with local linkage and one use takes the last-call bonus of 15,000 and goes in line at any size (InlineCost.cpp 1114 to 1117; InlineCost.h 33); with two uses it is priced at 5 an instruction (InlineCost.h 30) against the game module's limit of 175 (`tools/game_module.py`, D85).
+
+**The measurement (tree d; the gate's compiler pair).**
+- No mark, `static inline`, both callers in `leaf_00208ba0.cpp` (runs r18, r20, r21): `inverse()` is a function of 1,336 B, 259 instructions, and a call in both callers.
+- One caller a unit (run r19): in line by the one-use bonus.
+- The mark (run r22, round 2584D): no function `inverse` or `invertRows` is left in the object; FUN_01343ce0 holds the body in line with the base's frame alignment and its two calls alone; FUN_00208ba0 holds no call of the inverse.
+- The row (run r25, round 2586D): with the mark and the identity's rows assigned whole, FUN_01343ce0 is 1,505 of 1,505 B, 264 of 264 instructions, its relocations identical. Its row is laid with this decision.
+- The mark stands on `inverse()` alone: `invertRows()`, the shared cofactors, comes in line by its price with no mark, and the three rowed functions that share it (FUN_007563b0, FUN_00753b90, FUN_007540e0) stay equal.
+
+**Source forms excluded.** No mark with the keyword, by runs r18, r20 and r21. One caller a unit, by the base's one initialiser for both callers' statics. The body written out at each site, by the base: three copies of the same statements in the same order are one function's text.
+
+**Decision.** `FORCEINLINE` stands on `inverse(const Matrix01343ce0 &)` under D174 (II).
+
+**What is not shown.**
+- The price is computed (259 instructions at 5 against 175), not traced: the mini keeps no cost trace.
+- The form with no keyword at all was not compiled apart; it is refused a fortiori, since the 3.7 line gives a function without the hint no higher limit.
+- FUN_00208ba0 and FUN_013398d0 are drafts. The mark's equal witness is FUN_01343ce0 alone, and the third site was not measured by a mini.
+
+**Trigger to revisit.** A site in the base where this body is a call; FUN_01343ce0 equal without the mark; or a cheaper text of the body that the inliner takes at two sites.

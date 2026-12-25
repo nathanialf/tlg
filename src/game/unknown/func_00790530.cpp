@@ -4,6 +4,7 @@
 #include "tlg_math.h"
 #include "tlg_game_vector.h"
 #include "tlg_game_quaternion.h"
+#include "tlg_game_object016ad548.h"
 
 /* derived names: FUN_00790530 is this file's static initializer. It builds
  * the vector constants of tlg_game_vector.h into the file's own copies
@@ -60,4 +61,27 @@ void FUN_00790760(Float4 *out, float x, float y, float z, float referenceX, floa
     out->y = rotation.xyzw.y;
     out->z = rotation.xyzw.z;
     out->w = rotation.xyzw.w;
+}
+
+/* FUN_0078e160: slot 6 of the vtable at 0x16ad548 (the word at 0x16ad588). It starts with the base's
+ * slot 6 in line (0x78e174 to 0x78e23b; that body is func_00775420.cpp's and keeps that file's w axis,
+ * 0x5817a20: it arrives at the link), then sets this class's flags (0x78e242 to 0x78e28d) and the
+ * body's state (0x78e294 to 0x78e2cd). */
+// NONMATCHING: a draft of the first two of nine stretches only (0x78e160 to 0x78e2cd of 2,952 bytes;
+// round 2504S); from slot 22's call at 0x78e2d7 on nothing is written
+void Object016ad548::slot6(const Start00774760 *start)
+{
+    Object00774560::slot6(start);
+    unknown24.unknown4 = 1;
+    unknown24.unknown8 = 1;
+    unknown24.unknownc = 1;
+    unknown24.requested = 1;
+    unknown24.unknown24 = 1;
+    unknown70->unknownc8 = 0;
+    unknown24.unknown18 = 0;
+    unknown70->unknown0 = 1.0f;
+    unknown70->unknown4[0] = 0.01f;
+    unknown70->unknown4[1] = 0.4f;
+    unknown68->unknownc00->setUnknown60(0);
+    unknown68->unknownc00->setUnknown64(unknown68->unknownb0c);
 }

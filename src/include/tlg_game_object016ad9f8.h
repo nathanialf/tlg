@@ -17,24 +17,29 @@ class Object016ad9f8 : public Object00774560 /* derived name */
   public:
     Object016ad9f8(const Name &name); /* FUN_0079c900 */
     virtual ~Object016ad9f8();
-    virtual void slot14(Pose0077bac0 *pose); /* FUN_0079d4a0 */
-    virtual void slot17(Pose0077bac0 *pose); /* FUN_0079d640 */
+    virtual void slot6(const Start00774760 *start); /* FUN_0079cbe0 (func_00775420.cpp) */
+    virtual void slot14(Pose0077bac0 *pose);        /* FUN_0079d4a0 */
+    virtual void slot17(Pose0077bac0 *pose);        /* FUN_0079d640 */
 
   private:
-    Name namefc; /* +0xfc: released by the destructor (`mov eax, [rbx+0xfc]; shl 5`) */
-    u8 unknown100[0x20];
-    float unknown120; /* +0x120: 0.0 from the constructor; not traced */
-    float unknown124; /* +0x124: 4.9 from the constructor; not traced */
-    float unknown128; /* +0x128: 0.0 from the constructor; not traced */
-    float unknown12c; /* +0x12c: 1.0 from the constructor; not traced */
-    float unknown130; /* +0x130: 0.0 from the constructor; not traced */
-    float unknown134; /* +0x134: 0.3 from the constructor; not traced */
-    float unknown138; /* +0x138: 0.0 from the constructor; not traced */
-    float unknown13c; /* +0x13c: 1.0 from the constructor; not traced */
-    float unknown140; /* +0x140: 1.0 from the constructor; not traced */
-    int unknown144;   /* +0x144: zero from the constructor; not traced */
-    int unknown148;   /* +0x148: zero from the constructor; not traced */
-    u8 unknown14c[0xc];
+    Name namefc;        /* +0xfc: released by the destructor (`mov eax, [rbx+0xfc]; shl 5`) */
+    Float4A scale100;   /* +0x100: a scale, set by slot 6 (FUN_0079cbe0); derived name */
+    Float4A unknown110; /* +0x110: a velocity, set by slot 6 */
+    float unknown120;   /* +0x120: 0.0 from the constructor; not traced */
+    float unknown124;   /* +0x124: 4.9 from the constructor; not traced */
+    float unknown128;   /* +0x128: 0.0 from the constructor; not traced */
+    float unknown12c;   /* +0x12c: 1.0 from the constructor; not traced */
+    float unknown130;   /* +0x130: 0.0 from the constructor; not traced */
+    float unknown134;   /* +0x134: 0.3 from the constructor; not traced */
+    float unknown138;   /* +0x138: 0.0 from the constructor; not traced */
+    float unknown13c;   /* +0x13c: 1.0 from the constructor; not traced */
+    float unknown140;   /* +0x140: 1.0 from the constructor; not traced */
+    float unknown144;   /* +0x144: zero from the constructor; the length again from slot 6 */
+    int unknown148;     /* +0x148: zero from the constructor; not traced */
+    /* +0x14c to +0x154: zero from slot 6 (FUN_0079cbe0) */
+    int unknown14c;
+    int unknown150;
+    int unknown154;
     /* +0x158: a counted reference, released by the destructor (the pointer
      * cleared, `cmp dword [r+8], 0xdeadc0de`, the count dropped) */
     AtomicRef0045c470<Object016b9108> held158;

@@ -66,6 +66,54 @@ struct Matrix01343890 { /* derived name */
     Float4A rows[4];
 };
 
+/* derived name: the inverse of four rows by cofactors, false where the determinant's size is
+ * not over 1e-5 and nothing is stored. The text is inverse()'s of tlg_game_transform00c587f0.h,
+ * moved here whole: the same test and the same cofactors stand in FUN_01343ce0 (the test at
+ * 0x1343f0c, the cofactors 0x1343f1a to 0x134420c) and in FUN_00208ba0 (0x209399) ahead of an
+ * arm that is not inverse()'s. INFERRED to be one function for both: no byte shows the
+ * boundary; the rows of inverse()'s users are its measure */
+static inline bool invertRows(const Float4A *m, Float4A *result) /* derived name */
+{
+    const float zw01 = m[0][2] * m[1][3] - m[0][3] * m[1][2];
+    const float zw02 = m[0][2] * m[2][3] - m[0][3] * m[2][2];
+    const float zw03 = m[0][2] * m[3][3] - m[0][3] * m[3][2];
+    const float zw12 = m[1][2] * m[2][3] - m[1][3] * m[2][2];
+    const float zw13 = m[1][2] * m[3][3] - m[1][3] * m[3][2];
+    const float zw23 = m[2][2] * m[3][3] - m[2][3] * m[3][2];
+    const float determinant = m[0][0] * (m[1][1] * zw23 - m[2][1] * zw13 + m[3][1] * zw12) -
+                              m[1][0] * (m[0][1] * zw23 - m[2][1] * zw03 + m[3][1] * zw02) +
+                              m[2][0] * (m[0][1] * zw13 - m[1][1] * zw03 + m[3][1] * zw01) -
+                              m[3][0] * (m[0][1] * zw12 - m[1][1] * zw02 + m[2][1] * zw01);
+    if ((determinant > 0.0f ? determinant : -determinant) > 1e-5f) {
+        const float xy01 = m[0][0] * m[1][1] - m[0][1] * m[1][0];
+        const float xy02 = m[0][0] * m[2][1] - m[0][1] * m[2][0];
+        const float xy03 = m[0][0] * m[3][1] - m[0][1] * m[3][0];
+        const float xy12 = m[1][0] * m[2][1] - m[1][1] * m[2][0];
+        const float xy13 = m[1][0] * m[3][1] - m[1][1] * m[3][0];
+        const float xy23 = m[2][0] * m[3][1] - m[2][1] * m[3][0];
+        const float scale = 1.0f / determinant;
+        const float negatedScale = -scale;
+        result[0][0] = (m[1][1] * zw23 - m[2][1] * zw13 + m[3][1] * zw12) * scale;
+        result[0][1] = (m[0][1] * zw23 - m[2][1] * zw03 + m[3][1] * zw02) * negatedScale;
+        result[0][2] = (m[0][1] * zw13 - m[1][1] * zw03 + m[3][1] * zw01) * scale;
+        result[0][3] = (m[0][1] * zw12 - m[1][1] * zw02 + m[2][1] * zw01) * negatedScale;
+        result[1][0] = (m[1][0] * zw23 - m[2][0] * zw13 + m[3][0] * zw12) * negatedScale;
+        result[1][1] = (m[0][0] * zw23 - m[2][0] * zw03 + m[3][0] * zw02) * scale;
+        result[1][2] = (m[0][0] * zw13 - m[1][0] * zw03 + m[3][0] * zw01) * negatedScale;
+        result[1][3] = (m[0][0] * zw12 - m[1][0] * zw02 + m[2][0] * zw01) * scale;
+        result[2][0] = (m[1][3] * xy23 - m[2][3] * xy13 + m[3][3] * xy12) * scale;
+        result[2][1] = (m[0][3] * xy23 - m[2][3] * xy03 + m[3][3] * xy02) * negatedScale;
+        result[2][2] = (m[0][3] * xy13 - m[1][3] * xy03 + m[3][3] * xy01) * scale;
+        result[2][3] = (m[0][3] * xy12 - m[1][3] * xy02 + m[2][3] * xy01) * negatedScale;
+        result[3][0] = (m[1][2] * xy23 - m[2][2] * xy13 + m[3][2] * xy12) * negatedScale;
+        result[3][1] = (m[0][2] * xy23 - m[2][2] * xy03 + m[3][2] * xy02) * scale;
+        result[3][2] = (m[0][2] * xy13 - m[1][2] * xy03 + m[3][2] * xy01) * negatedScale;
+        result[3][3] = (m[0][2] * xy12 - m[1][2] * xy02 + m[2][2] * xy01) * scale;
+        return true;
+    }
+    return false;
+}
+
 /* the product a * b: each row of a carried through b. Local to its unit: in
  * line before the unit's vectoriser at 0xc55fec and 0xc593cb (the position
  * read after each is its sums: `vmovss; vextractps` at 0xc562f2, 0xc596b9),

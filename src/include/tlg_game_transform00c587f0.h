@@ -67,44 +67,8 @@ inline Float4A projected(const Matrix01343890 &matrix, const Float4A &point)
  * a sum under fabsf() gives the vectoriser no pair, and the base has one. */
 static inline Matrix01343890 inverse(const Matrix01343890 &matrix)
 {
-    const Float4A *m = matrix.rows;
     Matrix01343890 result;
-    const float zw01 = m[0][2] * m[1][3] - m[0][3] * m[1][2];
-    const float zw02 = m[0][2] * m[2][3] - m[0][3] * m[2][2];
-    const float zw03 = m[0][2] * m[3][3] - m[0][3] * m[3][2];
-    const float zw12 = m[1][2] * m[2][3] - m[1][3] * m[2][2];
-    const float zw13 = m[1][2] * m[3][3] - m[1][3] * m[3][2];
-    const float zw23 = m[2][2] * m[3][3] - m[2][3] * m[3][2];
-    const float determinant = m[0][0] * (m[1][1] * zw23 - m[2][1] * zw13 + m[3][1] * zw12) -
-                              m[1][0] * (m[0][1] * zw23 - m[2][1] * zw03 + m[3][1] * zw02) +
-                              m[2][0] * (m[0][1] * zw13 - m[1][1] * zw03 + m[3][1] * zw01) -
-                              m[3][0] * (m[0][1] * zw12 - m[1][1] * zw02 + m[2][1] * zw01);
-    if ((determinant > 0.0f ? determinant : -determinant) > 1e-5f) {
-        const float xy01 = m[0][0] * m[1][1] - m[0][1] * m[1][0];
-        const float xy02 = m[0][0] * m[2][1] - m[0][1] * m[2][0];
-        const float xy03 = m[0][0] * m[3][1] - m[0][1] * m[3][0];
-        const float xy12 = m[1][0] * m[2][1] - m[1][1] * m[2][0];
-        const float xy13 = m[1][0] * m[3][1] - m[1][1] * m[3][0];
-        const float xy23 = m[2][0] * m[3][1] - m[2][1] * m[3][0];
-        const float scale = 1.0f / determinant;
-        const float negatedScale = -scale;
-        result.rows[0][0] = (m[1][1] * zw23 - m[2][1] * zw13 + m[3][1] * zw12) * scale;
-        result.rows[0][1] = (m[0][1] * zw23 - m[2][1] * zw03 + m[3][1] * zw02) * negatedScale;
-        result.rows[0][2] = (m[0][1] * zw13 - m[1][1] * zw03 + m[3][1] * zw01) * scale;
-        result.rows[0][3] = (m[0][1] * zw12 - m[1][1] * zw02 + m[2][1] * zw01) * negatedScale;
-        result.rows[1][0] = (m[1][0] * zw23 - m[2][0] * zw13 + m[3][0] * zw12) * negatedScale;
-        result.rows[1][1] = (m[0][0] * zw23 - m[2][0] * zw03 + m[3][0] * zw02) * scale;
-        result.rows[1][2] = (m[0][0] * zw13 - m[1][0] * zw03 + m[3][0] * zw01) * negatedScale;
-        result.rows[1][3] = (m[0][0] * zw12 - m[1][0] * zw02 + m[2][0] * zw01) * scale;
-        result.rows[2][0] = (m[1][3] * xy23 - m[2][3] * xy13 + m[3][3] * xy12) * scale;
-        result.rows[2][1] = (m[0][3] * xy23 - m[2][3] * xy03 + m[3][3] * xy02) * negatedScale;
-        result.rows[2][2] = (m[0][3] * xy13 - m[1][3] * xy03 + m[3][3] * xy01) * scale;
-        result.rows[2][3] = (m[0][3] * xy12 - m[1][3] * xy02 + m[2][3] * xy01) * negatedScale;
-        result.rows[3][0] = (m[1][2] * xy23 - m[2][2] * xy13 + m[3][2] * xy12) * negatedScale;
-        result.rows[3][1] = (m[0][2] * xy23 - m[2][2] * xy03 + m[3][2] * xy02) * scale;
-        result.rows[3][2] = (m[0][2] * xy13 - m[1][2] * xy03 + m[3][2] * xy01) * negatedScale;
-        result.rows[3][3] = (m[0][2] * xy12 - m[1][2] * xy02 + m[2][2] * xy01) * scale;
-    } else {
+    if (!invertRows(matrix.rows, result.rows)) {
         const Row016b85e0 axisX = {1.0f, 0.0f, 0.0f, 0.0f};
         const Row016b85e0 axisY = {0.0f, 1.0f, 0.0f, 0.0f};
         const Row016b85e0 axisZ = {0.0f, 0.0f, 1.0f, 0.0f};

@@ -1,7 +1,7 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_matrix01343890.h"
 #include "tlg_game_object00774560.h"
-#include "tlg_game_object00774760.h"
+#include "tlg_game_object016ad3b8.h"
 #include "tlg_game_quaternion.h"
 #include "tlg_libc.h"
 #include "tlg_math.h"
@@ -23,20 +23,20 @@ static const float EPSILON = 1e-5f; /* derived name */
  * the up axis, the direction as it is and the w axis. The base's body
  * (FUN_00774760) reads func_00775420.cpp's VECTOR_W (0x5817a20): it reaches
  * this one at the link, as FUN_00778370's */
-void FUN_0077bec0(Object00774760 *self, const Start00774760 *start) /* derived name */
+void Object016ad3b8::slot6(const Start00774760 *start)
 {
-    FUN_00774760(self, start);
-    self->unknown24.unknown0 = 1;
-    self->unknown24.unknown4 = 1;
-    self->unknown24.unknown8 = 1;
-    self->unknown24.requested = 1;
-    self->unknown24.unknown24 = 1;
-    self->unknown70->unknownc8 = 0;
-    self->unknown68->unknownc00->setUnknown60(0);
-    self->unknown68->unknownc00->setUnknown64(self->unknown68->unknownb0c);
-    if (!self->slot22())
+    Object00774560::slot6(start);
+    unknown24.unknown0 = 1;
+    unknown24.unknown4 = 1;
+    unknown24.unknown8 = 1;
+    unknown24.requested = 1;
+    unknown24.unknown24 = 1;
+    unknown70->unknownc8 = 0;
+    unknown68->unknownc00->setUnknown60(0);
+    unknown68->unknownc00->setUnknown64(unknown68->unknownb0c);
+    if (!slot22())
         return;
-    const Float4 direction(self->unknown68->unknown5700);
+    const Float4 direction(unknown68->unknown5700);
     const Float4A side(direction.z, 0.0f, -direction.x, 0.0f); /* the up axis across it */
     const float lengthSquared = side.x * side.x + side.y * side.y + side.z * side.z;
     const float scale =
@@ -51,8 +51,8 @@ void FUN_0077bec0(Object00774760 *self, const Start00774760 *start) /* derived n
     Quaternion result, relative;
     const Quaternion inverse(-facing.xyzw.x, -facing.xyzw.y, -facing.xyzw.z, facing.xyzw.w);
     FUN_013439c0(&relative.xyzw, &inverse.xyzw, &start->rotationd0.xyzw);
-    const Float4A &before = self->unknownb0;
+    const Float4A &before = unknownb0;
     const Quaternion beforeBack(-before.x, -before.y, -before.z, before.w);
     FUN_013439c0(&result.xyzw, &relative.xyzw, &beforeBack.xyzw);
-    self->unknownc0 = result.xyzw;
+    unknownc0 = result.xyzw;
 }

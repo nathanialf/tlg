@@ -1414,8 +1414,9 @@ static inline void widenAabb(const hkAabb16 &aabbIn, hkAabb &aabbOut) /* derived
 /* The ids as FUN_00143550 gives them, the trees walked with a larger box: a body in it whose box the
  * query's misses cuts the box given back on the axes that part the two (0x143d79, 0x143dac), so that
  * inside it the ids stay the same. */
-// NONMATCHING: the base's 1,347 bytes, 264 of 292 lines equal. Five more differ only by the linker's
-// form of the router's address. Left are registers, 0x143c74 to 0x143d22: the entry's minimum in eax
+// NONMATCHING: the base's 1,347 bytes, 270 of 292 instructions equal by the gate's compare (round
+// 2452X's census; it holds the linker's form of the router's address equal). Left are registers,
+// 0x143c74 to 0x143d22: the entry's minimum in eax
 // for the base's r8d and its third word in r8d for ecx; every load and use is the base's.
 void BroadPhaseLayers00142a40::FUN_00143940(const BroadPhaseAabbQuery &query,
                                             const hkAabb16 &outerAabb, hkAabb &validAabbOut,

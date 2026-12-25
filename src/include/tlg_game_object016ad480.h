@@ -95,8 +95,9 @@ class Object016ad480 : public Object00774560 /* derived name */
 {
   public:
     virtual ~Object016ad480();
-    virtual void slot11(Pose0077bac0 *pose); /* FUN_0078b710 */
-    virtual void slot15(Pose0077bac0 *pose); /* FUN_0078ce00 */
+    virtual void slot6(const Start00774760 *start); /* FUN_00785d40 */
+    virtual void slot11(Pose0077bac0 *pose);        /* FUN_0078b710 */
+    virtual void slot15(Pose0077bac0 *pose);        /* FUN_0078ce00 */
 
   private:
     u8 unknownfc[0x4];
@@ -104,7 +105,12 @@ class Object016ad480 : public Object00774560 /* derived name */
      * exchange with 0 at 0x7847ea), then released again as a member */
     AtomicRef0045c470<Object016b9108> held100;
     Name name108; /* +0x108 */
-    u8 unknown10c[0x18];
+    u8 unknown10c[0x8];
+    /* +0x114, +0x11c, +0x120: -1.0, and the second copied to the third, by slot 6 (FUN_00785d40) */
+    float unknown114;
+    u8 unknown118[0x4];
+    float unknown11c;
+    float unknown120;
 
   public:
     float unknown124; /* +0x124: the fraction FUN_00785910 turns by */
@@ -112,7 +118,9 @@ class Object016ad480 : public Object00774560 /* derived name */
     Float4 unknown130; /* +0x130: a rotation, read by FUN_00785910 */
 
   private:
-    u8 unknown140[0x20];
+    Float4A unknown140; /* +0x140: (0, 0, 0, 1) from slot 6 */
+    int unknown150;     /* +0x150: the bits of the body's +0xb08 slot 6 does not pass on */
+    u8 unknown154[0xc];
     /* +0x160: rotations, the identity appended by the constructor
      * (`shl r15, 4` and the 16-byte store at 0x7840db) */
     Array01343a80<Float4A> rotations160;
@@ -122,9 +130,17 @@ class Object016ad480 : public Object00774560 /* derived name */
     u8 unknown1d0[0x18];
     Ref00503fb0<Record0078b710> unknown1e8; /* +0x1e8 */
     Ref00503fb0<Object016b9108> held1f0;    /* +0x1f0 */
-    u8 unknown1f8[0x28];
+    u8 unknown1f8[0xc];
+    /* +0x204, +0x208, +0x218, +0x21c: set by slot 6 from the body's mode (FUN_00785d40) */
+    int unknown204;
+    int unknown208;
+    u8 unknown20c[0xc];
+    int unknown218;
+    int unknown21c;
     Array01343a80<Name> names220; /* +0x220 */
-    u8 unknown238[0x18];
+    u8 unknown238[0x4];
+    int unknown23c; /* +0x23c: zero from slot 6 */
+    u8 unknown240[0x10];
     Track0078ce00 unknown250;  /* +0x250 */
     Object00214e10 unknown2e0; /* +0x2e0 */
     Track0078ce00 unknown5a0;  /* +0x5a0 */
@@ -132,6 +148,8 @@ class Object016ad480 : public Object00774560 /* derived name */
     AtomicRef0045c470<Object016b85e0> unknown650; /* +0x650 */
     u8 unknown658[0x78];
     Object0134f620 objects6d0; /* +0x6d0 */
+    u8 unknown6e8[0x2c];
+    int unknown714; /* +0x714: -1 from slot 6 (FUN_00785d40) */
 };
 
 static_assert(__builtin_offsetof(Object016ad480, unknown124) == 0x124,

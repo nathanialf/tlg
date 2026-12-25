@@ -53,7 +53,7 @@ void FUN_00175010(hknpWorld *world, BlockCache *cache, const hkArray<BodyKeyPair
     writer.FUN_00093a10();
 }
 
-// NONMATCHING: the inline-cost margin (654 bytes against 869): the base inlines 0x175010 for the
+// NONMATCHING: the inline-cost margin (657 bytes against 869): the base inlines 0x175010 for the
 // flag's other arm, which 3.3 prices at 230 against 225 (`-debug-only=inline`, a85/inl.sh); the
 // sixth witness of the class. Inlined for a diagnostic (`-inline-threshold=1000`) the function is 869
 // bytes as the base with 19 lines apart: the inactive body's index chosen in 32 bits and then

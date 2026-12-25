@@ -2,7 +2,14 @@
 #include "tlg_game_name.h"
 #include "tlg_game_vector.h"
 #include "tlg_game_object00774560.h"
-#include "tlg_game_object00774760.h"
+#include "tlg_game_object016aca58.h"
+#include "tlg_game_object016ac990.h"
+#include "tlg_game_object016acf08.h"
+#include "tlg_game_object016ad098.h"
+#include "tlg_game_object016ad160.h"
+#include "tlg_game_object016ad868.h"
+#include "tlg_game_object016ad9f8.h"
+#include "tlg_game_object016adc50.h"
 #include "tlg_game_mover0059d4e0.h"
 #include "tlg_game_part0134af20.h"
 #include "tlg_math.h"
@@ -73,8 +80,8 @@ Record00774db0::Record00774db0()
  * cleared, the object at +0x70 handed to FUN_0136b6f0, the length at +0x80
  * taken from the argument's float at +0x8 or, when that is negative, from
  * +0x7c, and the fields after it reset, the rotation at +0xa0 to VECTOR_W
- * (copied whole as plain floats, then lane by lane). Class and method
- * unknown; the fields' meaning is not traced. */
+ * (copied whole as plain floats, then lane by lane). The fields' meaning
+ * is not traced. */
 void FUN_0136b6f0(Object0136b6f0 *object); /* derived name */
 
 /* derived name: the object at +0x70 reset: 1.0 then a zero block, -1 in
@@ -97,45 +104,31 @@ void FUN_0136b6f0(Object0136b6f0 *object)
     object->ref100.clear();
 }
 
-void FUN_00774760(Object00774760 *self, const Start00774760 *start) /* derived name */
+void Object00774560::slot6(const Start00774760 *start)
 {
-    memset(&self->unknown24, 0, sizeof(self->unknown24));
-    FUN_0136b6f0(self->unknown70);
-    self->unknown78 = 0;
+    memset(&unknown24, 0, sizeof(unknown24));
+    FUN_0136b6f0(unknown70);
+    ElapsedTime = 0.0f;
     float length = start->length;
     if (length < 0.0f)
-        length = self->unknown7c;
-    self->length = length;
-    self->unknown84 = 0.0f;
-    self->unknown88 = 0.0f;
-    self->unknown8c = 1;
-    self->unknown90 = 1;
-    self->unknown94 = 0;
-    self->unknownf4 = 1;
-    self->unknownf8 = 0.0f;
+        length = unknown7c;
+    unknown80 = length;
+    unknown84 = 0.0f;
+    unknown88 = 0.0f;
+    IsTransitEnter = 1;
+    IsTransitioning = 1;
+    unknown94 = 0;
+    unknownf4 = 1;
+    unknownf8 = 0.0f;
     const Float4A unit(VECTOR_W);
-    self->rotation = unit;
+    unknowna0 = unit;
 }
 
-/* FUN_00765630: the same body */
-void FUN_00765630(Object00774760 *self, const Start00774760 *start) /* derived name */
+/* FUN_00765630: slot 6 of the vtable at 0x16aca58: the base's body and
+ * nothing of its own (the same bytes at an address of its own) */
+void Object016aca58::slot6(const Start00774760 *start)
 {
-    memset(&self->unknown24, 0, sizeof(self->unknown24));
-    FUN_0136b6f0(self->unknown70);
-    self->unknown78 = 0;
-    float length = start->length;
-    if (length < 0.0f)
-        length = self->unknown7c;
-    self->length = length;
-    self->unknown84 = 0.0f;
-    self->unknown88 = 0.0f;
-    self->unknown8c = 1;
-    self->unknown90 = 1;
-    self->unknown94 = 0;
-    self->unknownf4 = 1;
-    self->unknownf8 = 0.0f;
-    const Float4A unit(VECTOR_W);
-    self->rotation = unit;
+    Object00774560::slot6(start);
 }
 
 /* derived names: slot 7 of the vtable at 0x16acd78: the pose not read; the
@@ -148,82 +141,68 @@ void Object00774560::slot7(Pose0077bac0 *)
     unknown68->position = VECTOR_W;
 }
 
-/* derived names: the overrides of slot 6 in the classes over 0x16acd78 that
- * read this file's VECTOR_W: each starts with the base's body (FUN_00774760,
- * inlined), then sets its own fields */
+/* The overrides of slot 6 in the classes over 0x16acd78 that read this
+ * file's VECTOR_W: each starts with the base's body (FUN_00774760, in
+ * line), then sets its own fields */
 /* derived name: not traced; the tail of Object016ac990's slot 6 */
-void FUN_007633f0(Object00774760 *self, const Start00774760 *start);
+void FUN_007633f0(Object016ac990 *self, const Start00774760 *start);
 
 /* FUN_007640a0: slot 6 of the vtable at 0x16ac990 */
-void FUN_007640a0(Object00774760 *self, const Start00774760 *start) /* derived name */
+void Object016ac990::slot6(const Start00774760 *start)
 {
-    FUN_00774760(self, start);
-    self->unknown24.unknown4 = 1;
-    self->unknown24.unknown8 = 1;
-    self->unknown24.unknown2c = 1;
-    self->unknown68->unknownc00->setUnknown60(0);
-    self->unknown68->unknown22c8 = 0;
-    FUN_007633f0(self, start);
+    Object00774560::slot6(start);
+    unknown24.unknown4 = 1;
+    unknown24.unknown8 = 1;
+    unknown24.unknown2c = 1;
+    unknown68->unknownc00->setUnknown60(0);
+    unknown68->total22c8 = 0.0f;
+    FUN_007633f0(this, start);
 }
 
-/* derived names: Object016acf08's own int at +0x120 */
-struct Object00777fb0 : public Object00774760 { /* derived name */
-    u8 unknownfc[0x24];
-    int unknown120; /* +0x120 */
-};
-
 /* FUN_00777fb0: slot 6 of the vtable at 0x16acf08 */
-void FUN_00777fb0(Object00777fb0 *self, const Start00774760 *start) /* derived name */
+void Object016acf08::slot6(const Start00774760 *start)
 {
-    FUN_00774760(self, start);
-    if (self->unknown120)
-        self->unknown24.unknown2c = 1;
+    Object00774560::slot6(start);
+    if (unknown120)
+        unknown24.unknown2c = 1;
 }
 
 /* FUN_00778f70: slot 6 of the vtable at 0x16ad098 */
-void FUN_00778f70(Object00774760 *self, const Start00774760 *start) /* derived name */
+void Object016ad098::slot6(const Start00774760 *start)
 {
-    FUN_00774760(self, start);
-    self->unknown24.unknownc = 1;
-    self->unknown68->unknownc00->setUnknown60(0);
-    self->unknown68->unknownc00->setUnknown64(self->unknown68->unknownb0c);
+    Object00774560::slot6(start);
+    unknown24.unknownc = 1;
+    unknown68->unknownc00->setUnknown60(0);
+    unknown68->unknownc00->setUnknown64(unknown68->unknownb0c);
 }
 
 /* FUN_007792e0: slot 6 of the vtable at 0x16ad160 */
-void FUN_007792e0(Object00774760 *self, const Start00774760 *start) /* derived name */
+void Object016ad160::slot6(const Start00774760 *start)
 {
-    FUN_00774760(self, start);
-    self->unknown24.unknown0 = 1;
-    self->unknown24.unknownc = 1;
-    self->unknown68->unknownc00->setUnknown60(0);
-    self->unknown68->unknownc00->setUnknown64(self->unknown68->unknownb0c);
+    Object00774560::slot6(start);
+    unknown24.unknown0 = 1;
+    unknown24.unknownc = 1;
+    unknown68->unknownc00->setUnknown60(0);
+    unknown68->unknownc00->setUnknown64(unknown68->unknownb0c);
 }
-
-/* derived names: Object016ad868's own int at +0x100 and point at +0x110 */
-struct Object00799ae0 : public Object00774760 { /* derived name */
-    u8 unknownfc[0x4];
-    int unknown100; /* +0x100 */
-    u8 unknown104[0xc];
-    Float4A unknown110; /* +0x110 */
-};
 
 /* FUN_00799ae0: slot 6 of the vtable at 0x16ad868: the point at +0x110
  * the body's at +0x2120 when its int at +0x678 is 2, else the argument's at
  * +0xe0 */
-void FUN_00799ae0(Object00799ae0 *self, const Start00774760 *start) /* derived name */
+void Object016ad868::slot6(const Start00774760 *start)
 {
-    FUN_00774760(self, start);
-    self->unknown24.unknownc = 1;
-    self->unknown24.unknown2c = 1;
-    self->unknown24.requested = 1;
-    const int value = self->unknown68->unknownb08;
-    self->unknown68->unknownc00->setUnknown60(value);
-    self->unknown68->unknownc00->setUnknown64(self->unknown68->unknownb0c);
-    self->unknown100 = 0;
-    if (self->unknown68->unknown678 == 2)
-        self->unknown110 = self->unknown68->unknown2120;
+    Object00774560::slot6(start);
+    unknown24.unknownc = 1;
+    unknown24.unknown2c = 1;
+    unknown24.requested = 1;
+    const int value = unknown68->unknownb08;
+    unknown68->unknownc00->setUnknown60(value);
+    unknown68->unknownc00->setUnknown64(unknown68->unknownb0c);
+    unknown100 = 0;
+    if (unknown68->unknown678 == 2)
+        unknown110 = unknown68->unknown2120;
     else
-        self->unknown110 = start->unknowne0;
+        unknown110 = start->unknowne0;
 }
 
 /* derived names: the movers' type (leaf_007a88e0.cpp); a mover's velocity
@@ -235,83 +214,64 @@ struct Mover0079cbe0 : Object01343880 { /* derived name */
     Float4A velocity; /* +0x130 */
 };
 
-/* derived names: Object016ad9f8's own fields its slot 6 sets: a scale at
- * +0x100, a velocity at +0x110, the length again at +0x144 and the four
- * ints after it, the fixed scale at +0x160 (below zero: the argument's
- * object's two) */
-struct Object0079cbe0 : public Object00774760 { /* derived name */
-    u8 unknownfc[0x4];
-    Float4A scale100;   /* +0x100 */
-    Float4A unknown110; /* +0x110 */
-    u8 unknown120[0x24];
-    float unknown144; /* +0x144 */
-    int unknown148;   /* +0x148 */
-    int unknown14c;   /* +0x14c */
-    int unknown150;   /* +0x150 */
-    int unknown154;   /* +0x154 */
-    u8 unknown158[0x8];
-    float unknown160; /* +0x160 */
-};
-
 /* FUN_0079cbe0: slot 6 of the vtable at 0x16ad9f8: after the body's reset
  * and flags, the scale from the fixed one at +0x160 or, below zero, the
  * argument's object's two (1 without one), none below zero; the velocity
  * the argument's at +0x100, or, in the body's modes 42 to 45 with its kind
  * 2, 3 or 24, the argument's node's mover's scaled */
-void FUN_0079cbe0(Object0079cbe0 *self, const Start00774760 *start) /* derived name */
+void Object016ad9f8::slot6(const Start00774760 *start)
 {
-    FUN_00774760(self, start);
-    self->unknown144 = self->length;
-    self->unknown148 = 0;
-    self->unknown14c = 0;
-    self->unknown150 = 0;
-    self->unknown154 = 0;
-    self->unknown24.unknown0 = 1;
-    self->unknown24.unknownc = 1;
-    self->unknown24.unknown28 = 1;
-    self->unknown24.unknown2c = 1;
-    const int value = self->unknown68->unknownb08;
-    self->unknown68->unknownc00->setUnknown60(value);
-    self->unknown68->unknownc00->setUnknown64(self->unknown68->unknownb0c);
+    Object00774560::slot6(start);
+    unknown144 = unknown80;
+    unknown148 = 0;
+    unknown14c = 0;
+    unknown150 = 0;
+    unknown154 = 0;
+    unknown24.unknown0 = 1;
+    unknown24.unknownc = 1;
+    unknown24.unknown28 = 1;
+    unknown24.unknown2c = 1;
+    const int value = unknown68->unknownb08;
+    unknown68->unknownc00->setUnknown60(value);
+    unknown68->unknownc00->setUnknown64(unknown68->unknownb0c);
     float high = 1.0f;
     float low = 1.0f;
     if (const Mode00785d40 *mode = start->unknown58) {
         low = mode->unknown140;
         high = mode->unknown144;
     }
-    const float fixed = self->unknown160;
+    const float fixed = unknown160;
     if (!(fixed < 0.0f)) {
         low = fixed;
         high = fixed;
     }
     low = low > 0.0f ? low : 0.0f;
     high = high > 0.0f ? high : 0.0f;
-    self->scale100 = Float4A(low, high, low, 1.0f);
-    self->unknown110 = start->unknown100;
-    const int mode = self->unknown68->unknown1c18;
-    const int kind = self->unknown68->unknown678;
+    scale100 = Float4A(low, high, low, 1.0f);
+    unknown110 = start->unknown100;
+    const int mode = unknown68->unknown1c18;
+    const int kind = unknown68->unknown678;
     if (mode >= 42 && mode <= 45 && (kind == 2 || kind == 3 || kind == 24) && start->node30) {
         if (const Mover0079cbe0 *mover =
                 static_cast<const Mover0079cbe0 *>(start->node30->component(D_5946a58))) {
-            self->unknown110 =
-                Float4A(self->scale100.x * mover->velocity.x, self->scale100.y * mover->velocity.y,
-                        self->scale100.z * mover->velocity.z, mover->velocity.w);
+            unknown110 = Float4A(scale100.x * mover->velocity.x, scale100.y * mover->velocity.y,
+                                 scale100.z * mover->velocity.z, mover->velocity.w);
         }
     }
 }
 
 /* FUN_007a09d0: slot 6 of the vtable at 0x16adc50 */
-void FUN_007a09d0(Object00774760 *self, const Start00774760 *start) /* derived name */
+void Object016adc50::slot6(const Start00774760 *start)
 {
-    FUN_00774760(self, start);
-    self->unknown24.unknown0 = 1;
-    self->unknown24.unknown4 = 1;
-    self->unknown24.unknown8 = 1;
-    self->unknown24.unknownc = 1;
-    self->unknown24.unknown14 = 1;
-    const int value = self->unknown68->unknownb08;
-    self->unknown68->unknownc00->setUnknown60(value);
-    self->unknown68->unknownc00->setUnknown64(self->unknown68->unknownb0c);
+    Object00774560::slot6(start);
+    unknown24.unknown0 = 1;
+    unknown24.unknown4 = 1;
+    unknown24.unknown8 = 1;
+    unknown24.unknownc = 1;
+    unknown24.unknown14 = 1;
+    const int value = unknown68->unknownb08;
+    unknown68->unknownc00->setUnknown60(value);
+    unknown68->unknownc00->setUnknown64(unknown68->unknownb0c);
 }
 
 /* Slot 21: slot 20 given a copy of this file's VECTOR_W (as plain floats,

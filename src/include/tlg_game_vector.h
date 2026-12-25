@@ -20,6 +20,7 @@
 #include "tlg_simd.h"
 #include "tlg_types.h"
 #include "tlg_game_vector00fdab40.h"
+#include "tlg_game_matrix01343890.h"
 
 /* derived name: four floats in one 16-byte register, set lane by lane from
  * floats, or from four integers for a lane mask (the x mask is built as an
@@ -125,6 +126,49 @@ static const Vector4 VECTOR_X(1.0f, 0.0f, 0.0f, 0.0f); /* derived name */
 static const Vector4 VECTOR_Y(0.0f, 1.0f, 0.0f, 0.0f); /* derived name */
 static const Vector4 VECTOR_Z(0.0f, 0.0f, 1.0f, 0.0f); /* derived name */
 static const Vector4 VECTOR_W(0.0f, 0.0f, 0.0f, 1.0f); /* derived name */
+
+/* derived name: the vectors' 4x4 matrix, four rows; the record of a mesh's section holds two
+ * (tlg_game_record0020c3c0.h). Copied row by row, each row by its lanes (FUN_0020c3c0; 0x208e7e
+ * to 0x208fca), where Matrix01343890's own copy is two 32-byte moves. INFERRED to be a class of
+ * its own from its inverse's second arm (below) */
+struct Matrix01343ce0 { /* derived name */
+
+    Matrix01343ce0() {}
+
+    /* the matrix FUN_01343890 writes, taken whole: ONE copy of its 64 bytes (0x1343d3e to
+     * 0x1343d55, the one site read: two 32-byte loads, then the two stores). INFERRED a copy
+     * of the bytes: the rows' own assignment moves lane by lane */
+    Matrix01343ce0 &operator=(const Matrix01343890 &o)
+    {
+        memcpy(rows, o.rows, sizeof(rows));
+        return *this;
+    }
+
+    Float4A rows[4];
+};
+
+/* derived name: the vectors' matrix's inverse: invertRows()'s cofactors and test, and for a
+ * matrix with no inverse the identity made from the unit's VECTOR_X, VECTOR_Y, VECTOR_Z and
+ * VECTOR_W (FUN_01343ce0: the test at 0x1343f0c, the arm at 0x134420e to 0x1344262, the rows
+ * stored at 0x134426c to 0x13442a0; FUN_00208ba0: 0x209399, the arm at 0x2096c7 to 0x20971b).
+ * Each row is assigned from the constant WHOLE, sixteen bytes in one copy: the arm reads the
+ * constants as floats (VECTOR_W's and VECTOR_X's one load a lane, 0x134420e to 0x134423c and
+ * 0x1344246 to 0x1344262; VECTOR_Y's and VECTOR_Z's as one aligned vector each, 0x1344216 and
+ * 0x1344232), never as two 64-bit words, which a lane read and stored on its own gives */
+/* D180: the force-inline mark: the base holds this body in line at three sites (0x1343d60 in
+ * FUN_01343ce0, 0x2091ab in FUN_00208ba0, 0x133bfaf in FUN_013398d0) at a price the inliner
+ * refuses with and without the keyword. */
+static FORCEINLINE Matrix01343ce0 inverse(const Matrix01343ce0 &matrix) /* derived name */
+{
+    Matrix01343ce0 result;
+    if (!invertRows(matrix.rows, result.rows)) {
+        result.rows[0] = VECTOR_X.floats();
+        result.rows[1] = VECTOR_Y.floats();
+        result.rows[2] = VECTOR_Z.floats();
+        result.rows[3] = VECTOR_W.floats();
+    }
+    return result;
+}
 
 /* derived name: the unit's z axis turned around, x, y and z negated and w
  * kept, built in the value returned: the copy's lanes move as integers (two

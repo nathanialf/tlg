@@ -343,7 +343,7 @@ hkMeshVertexBufferUtil::FUN_000ab150(const hkMeshVertexBuffer::LockedVertices &l
 /* derived name: an element set from ints for every locked vertex, its value count a vertex:
  * narrowed to the integer types, packed four a vertex into the packed bytes, converted to floats;
  * a failure for half floats and the other types (hkMeshVertexBuffer's slot 0x260d0 jumps here). */
-// NONMATCHING: equal under D42's compiler; claimed when the patch lands. As 0xab150: the
+// NONMATCHING: 25 of 247, 924 bytes as the base (round 2452X's census). As 0xab150: the
 // count's test leaves the loop for INT8 and UINT8 only, the budget then spent; the packed
 // case's shifts (a loop of four, unrolled) are the base's. Under the gate's compiler 924 bytes
 // as the base, 25 of 247.

@@ -53,8 +53,9 @@ class Object016ad548 : public Object00774560 /* derived name */
   public:
     Object016ad548(const Name &name); /* FUN_0078de30 */
     virtual ~Object016ad548();
-    virtual void slot14(Pose0077bac0 *pose); /* FUN_00790150 */
-    virtual void slot17(Pose0077bac0 *pose); /* FUN_00790260 */
+    virtual void slot6(const Start00774760 *start); /* FUN_0078e160 (func_00790530.cpp) */
+    virtual void slot14(Pose0077bac0 *pose);        /* FUN_00790150 */
+    virtual void slot17(Pose0077bac0 *pose);        /* FUN_00790260 */
 
   private:
     Name namefc; /* +0xfc: released by the destructor (`mov eax, [rbx+0xfc]; shl 5`) */

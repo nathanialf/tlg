@@ -52,7 +52,7 @@ static void combineMassProperties(const hknpBodyCinfo *bodyCinfos, int numBodyCi
     FUN_000298a0(elements, massPropertiesOut);
 }
 
-// NONMATCHING: greedy's assignment, round 142C (164 of 192 by sequence, 967 bytes for 951, every
+// NONMATCHING: greedy's assignment (64 of 194 by the gate, census 2452X; 967 bytes for 951, every
 // instruction's shape and the frame layout the base's): the body count lives in r14 and the first
 // body's orientation address in rbx, each copied into the loop (`mov r13d, r14d`, `mov r12, rbx`)
 // where the base holds them in r13 and r12 from the start; inside the loop the base spills the
