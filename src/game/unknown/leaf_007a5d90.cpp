@@ -21,7 +21,7 @@ void FUN_007a5d90(float *out, const PathPoint00b0bbf0 *path, int index, int forw
     const float half = point.length * 0.5f;
     const float range = reach < half ? reach : half;
     const float left = point.length - distance;
-    const Float4 result = point.direction;
+    const Float4 result = point.direction.unaligned();
     out[0] = result.x;
     out[1] = result.y;
     out[2] = result.z;

@@ -693,11 +693,14 @@ static void moveLeg(Track016d5458 &leg, const Frame016c1128 &hip, const Frame016
 /* derived name: whether a foot stays where it stands: the body still in the same animation and at
  * rest, the leg's third bone near where it was (0x1037b1c to 0x1037fe2). The foot's ground is
  * reached behind the names' test (0x1037d29). The leg's kept frame is chosen behind the other
- * tests (0x1037e86, 0x1037e8d). Each way out asks for its own colour (the palette's guard read at
- * 0x1037d59, 0x1037e7b and, for the last test's two, 0x1037ec7). The foot's number is an int
- * (the loop's one movsxd of it, 0x1037d26, read at 0x1037d29 and 0x1037e93). */
+ * tests (0x1037e86, 0x1037e8d). A colour is asked for on entry, ahead of the name (the palette's
+ * guard read at 0x1037b24, its table filled at 0x1037b49 to 0x1037be0), and by each way out (read
+ * at 0x1037d59, 0x1037e7b and, for the last test's two, 0x1037ec7). INFERRED, the entry's number
+ * and state: the draw is empty here and nothing reads them. The foot's number is an int (the
+ * loop's one movsxd of it, 0x1037d26, read at 0x1037d29 and 0x1037e93). */
 inline int Object016c0ed8::staysPut(int foot)
 {
+    drawState(0, debugColor(6));
     const Name before(name1180);
     if (componentc0) {
         const CharacterAnimationExt *played =
@@ -930,9 +933,12 @@ void Object016c0ed8::FUN_01035ba0(Context016b4560 *context) /* derived name */
 
                 /* 0x1037fe2 to 0x10389fe: without a hit nothing holds the foot; a foot that moved
                  * is put on what is under it now */
-                const bool isHit = found.marks[i].flags && holdsHit(found.marks[i]);
-                if (!isHit) {
+                bool isHit = true; /* 0x1038025 */
+                if (!found.marks[i].flags || !holdsHit(found.marks[i])) {
+                    /* the two let go side by side, behind the call (0x103801a, 0x103801d); INFERRED,
+                     * that they are two statements */
                     collections1190[i].clear();
+                    isHit = false;
                     stays = 0;
                 } else if (!stays) {
                     Track016d5458 leg(i == 0 ? trackd50 : tracke90);
@@ -968,9 +974,12 @@ void Object016c0ed8::FUN_01035ba0(Context016b4560 *context) /* derived name */
                     collections1190[i].FUN_013da610(stand);
                     isFree = false;
                     if (isHit) {
+                        /* the frame's place is read first (0x1038ad1, 0x1038ada), ahead of the
+                         * length down the ray, and taken from the point (0x1038b58, 0x1038b5c) */
+                        const Float4A place(stand.unknown0);
                         const Float4A point = found.point(i);
-                        const float x = point.x - stand.unknown0.x;
-                        const float z = point.z - stand.unknown0.z;
+                        const float x = point.x - place.x;
+                        const float z = point.z - place.z;
                         if (sqrtf(z * z + x * x) > 0.1f) {
                             collections1190[i].clear();
                             unknown1810[i] = 0.0f;

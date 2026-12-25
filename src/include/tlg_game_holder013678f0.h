@@ -1,0 +1,25 @@
+/* src/include/tlg_game_holder013678f0.h: the object whose reset is FUN_013678f0
+ * (game region; docs/TARGETS.md). */
+#ifndef TLG_GAME_HOLDER013678F0_H
+#define TLG_GAME_HOLDER013678F0_H
+
+#include "tlg_game_array.h"
+#include "tlg_game_node.h"
+#include "tlg_game_record013625c0.h"
+
+/* derived names: an object with two arrays (counted references at +0x10,
+ * plain pointers at +0x28) and two of Record013625c0 at +0x220 and +0x2c0 */
+struct Holder013678f0 { /* derived name */
+    u8 unknown0[0x10];
+    Array05943280<Ref00503fb0<Counted00c14bc0>> references; /* +0x10 */
+    Array05943280<void *> pointers;                         /* +0x28 */
+    u8 unknown40[0x1e0];
+    Record013625c0 record220; /* +0x220 */
+    Record013625c0 record2c0; /* +0x2c0 */
+
+    void reset(); /* derived name */
+};
+
+static_assert(sizeof(Holder013678f0) == 0x360, "two records of 0xa0 bytes behind +0x220");
+
+#endif

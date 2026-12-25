@@ -13,6 +13,7 @@
  * is the scene node's (the parent at +0x38, the children at +0x40, the
  * index -1 from its constructor). */
 
+void FUN_00c55060(Object016b85e0 *node); /* derived name */
 void FUN_00c56780(Object016b85e0 *node); /* derived name */
 
 void FUN_00c57120(Object016b85e0 *self) /* derived name */
@@ -55,8 +56,7 @@ void FUN_00c572d0(Object016b85e0 *self) /* derived name */
     FUN_00c57120(self);
 }
 
-/* derived name: not traced; the node and an int handed on (`mov esi,
- * r14d`) */
+/* derived name: below, behind its caller as in the executable */
 void FUN_00c579f0(Object016b85e0 *self, int value); /* derived name */
 
 /* derived name: FUN_00c579f0 under the world's write lock */
@@ -67,4 +67,22 @@ void FUN_00c57940(Object016b85e0 *self, int value) /* derived name */
 {
     WorldWriteLock05938c40 lock;
     FUN_00c579f0(self, value);
+}
+
+/* derived names: a node and every node below it brought in line with its flags (FUN_00c55060): first the node, then each child
+ * through this function, over a copy of the children's array made before the first of them (0xc57a2e to 0xc57ab3), as a child's
+ * call may change the array itself. The copy is an array of the shared class with room for the count from the start (the lock's
+ * store at 0xc57a51, then the block for the capacity read back) filled by the shared array's append (0x13a6db0). `value` is only
+ * handed on (0xc57ad3): its meaning is not known */
+// NONMATCHING: 285 bytes of 531 (a mini of 551 units with the append's, the destructor's and leaf_008d8960.cpp's units): up to
+// 0xc57ae4 the base's blocks and operations, other registers. Left: the base holds the copy's destructor in line (0xc57ae6 to
+// 0xc57bd9) where the unit's inliner refuses it (270 of 225, 290 over a member) and calls 0x134f620, as in FUN_008d8960
+void FUN_00c579f0(Object016b85e0 *self, int value)
+{
+    FUN_00c55060(self);
+    const unsigned count = self->children.size();
+    Array01343a80<Ref00503fb0<Object016b9108>> children(count);
+    children.append(self->children);
+    for (unsigned i = 0; i < count; ++i)
+        FUN_00c579f0(static_cast<Object016b85e0 *>(children.at(i).get()), value);
 }

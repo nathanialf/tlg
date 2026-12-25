@@ -301,8 +301,9 @@ class Object016d5498 /* derived name */
     Array01343a80<u32> values10;            /* +0x10: one for each key, cleared */
     Array01343a80<FrameSet00fda5c0> sets28; /* +0x28: one for each key (FUN_013e71b0) */
     Array01343a80<Frame016c1128> frames40;  /* +0x40: one for each key */
-    u8 unknown58[0x8];
-    Frame016c1128 frame60; /* +0x60 */
+    /* +0x60, by its alignment: nothing stands at +0x58 (the copy in FUN_01035ba0 goes from the
+     * array to this frame, 0x103826e, 0x1038273) */
+    Frame016c1128 frame60;
     /* +0x80: one for each key, cleared: the lengths between the keys, read
      * as floats (FUN_013e63b0's copies) */
     Array01343a80<float> values80;

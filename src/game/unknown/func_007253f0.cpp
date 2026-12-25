@@ -88,6 +88,10 @@ void FUN_00729f90(Object016ac7c8 *self, Pose0077bac0 *step);
 void FUN_0072e720(Object016ac7c8 *self, Pose0077bac0 *step);
 void FUN_00729190(Object016ac7c8 *self, Pose0077bac0 *step);
 
+/* derived names: what "IsResetRequest" and "IsReleaseRequestAllSensor" ask for (0x7249c5, 0x7249e0). Not written */
+void FUN_007196a0(Object016ac7c8 *self);
+void FUN_00733470(Object016ac7c8 *self);
+
 Quaternion FUN_00725d60(const Quaternion &rotation, const Object0136b6f0 *limits);
 
 int FUN_0075d750(Object016b85e0 *node, const Array05943280<Name> *names,
@@ -126,23 +130,19 @@ static inline void setPulledSegment(Object016cb318 *drawer, const Float4 &from, 
  * +0xb48, each listed too, which add a volume to the character's, take one off, or name an object
  * of its table (0x72131b to 0x7219f1); the place the fall detector has under the character looked
  * at once more, from above it to below it (0x721fc2 to 0x722230). */
-// NONMATCHING: written to 0x723188 of 0x7204d0 to 0x724a85. Not written: what follows to 0x7249b1;
-// the three members told at the end by the ints at +0x6334, +0x6338 and +0x633c (0x7249b1 to
-// 0x724a04, reached from the failed tests too); and the values read ahead of the record's call for
-// the later parts: the node's rotation and position (0x720863, 0x72089c to 0x7208aa) and VECTOR_W
-// (0x72086b).
+// NONMATCHING: written whole, 0x7204d0 to 0x724a85. The arrays of messages are destroyed by calls here, in line
+// in the base (0x7246c6 to 0x7249b1).
 /* derived name: a rotation made unit, the unit rotation where its squared length is no more than the
  * epsilon's square (leaf_00764ff0.cpp has the same); two sites, 0x7242a0 to 0x724348 and 0x724437 to
  * 0x7244df, the unit rotation this file's VECTOR_W (0x72432c, 0x7244c3) */
-static inline Quaternion normalized(const Quaternion &q) /* derived name */
+static inline Float4A normalized(const Float4A &q) /* derived name */
 {
-    const float lengthSquared =
-        q.xyzw.x * q.xyzw.x + q.xyzw.y * q.xyzw.y + q.xyzw.z * q.xyzw.z + q.xyzw.w * q.xyzw.w;
+    const float lengthSquared = q.x * q.x + q.y * q.y + q.z * q.z + q.w * q.w;
     if (lengthSquared > VECTOR_EPSILON_SQ_VALUE) {
         const float scale = 1.0f / sqrtf(lengthSquared);
-        return Quaternion(q.xyzw.x * scale, q.xyzw.y * scale, q.xyzw.z * scale, q.xyzw.w * scale);
+        return Float4A(q.x * scale, q.y * scale, q.z * scale, q.w * scale);
     }
-    return Quaternion(VECTOR_W);
+    return Float4A(VECTOR_W);
 }
 
 void Object016ac7c8::FUN_007204d0(float elapsed)
@@ -584,11 +584,11 @@ void Object016ac7c8::FUN_007204d0(float elapsed)
          * (0x724174 to 0x72462e) */
         if (moved) {
             normalizeRotation(rotDelta.xyzw);
-            const Quaternion turned = normalized(product(before, rotDelta));
+            const Quaternion turned(normalized(product(before, rotDelta).xyzw));
             const float rate = 1.0f / elapsed; /* kept over the calls (0x7243a6, 0x724510) */
             velocity = Float4A(rate * posDelta.x, rate * posDelta.y, rate * posDelta.z, posDelta.w);
             const Quaternion inverse(-before.xyzw.x, -before.xyzw.y, -before.xyzw.z, before.xyzw.w);
-            const Quaternion turn = normalized(product(turned, inverse));
+            const Quaternion turn(normalized(product(turned, inverse).xyzw));
             /* the turn's angles, degrees to radians (0x72452d) */
             const Float4A angles = anglesOf(turn.xyzw);
             const float radians = rate * 0.017453292f;
@@ -604,6 +604,21 @@ void Object016ac7c8::FUN_007204d0(float elapsed)
             rotDeltaOs = source->rotDeltaOs;
             posDeltaOs = source->posDeltaOs;
         }
+        lastElapsed = elapsed;
+    }
+    /* what was asked for by name is served behind the step, without one too (0x720818 to 0x72084b go
+     * to 0x7249b1) */
+    if (IsResetRequest) {
+        FUN_007196a0(this);
+        IsResetRequest = 0;
+    }
+    if (IsReleaseRequestAllSensor) {
+        FUN_00733470(this);
+        IsReleaseRequestAllSensor = 0;
+    }
+    if (IsReleaseRequestChainSensor) {
+        chainSensor.reset();
+        IsReleaseRequestChainSensor = 0;
     }
 }
 

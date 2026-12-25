@@ -24,7 +24,7 @@ void Object016ad7a0::slot17(Pose0077bac0 *pose)
     /* both addresses are made ahead of the search (0x7995ad, 0x7995b4) and
      * kept over the calls (-0x58, -0x60) */
     Part00799560 &part = body->part4f80;
-    TrackerC00799560 &tracker = body->trackerC;
+    TrackerC00799560 &tracker = part.tracker;
     const int index = indexOfPoint(part.records, link100.unknown0, link100.held8.get());
     if (index != -1) {
         PathPoint00b0bbf0 &record = part.records.at(index);
@@ -35,7 +35,7 @@ void Object016ad7a0::slot17(Pose0077bac0 *pose)
                      link100.unknown20);
         FUN_007563b0(&part, &tracker, turn.xyzw, point);
     }
-    tracker.unknown68 = unknown170;
+    tracker.values.unknown68 = unknown170;
     if (link100.held8.get() && link100.held8.get()->unknown58 == 0)
         tracker.reset();
 }

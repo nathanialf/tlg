@@ -33,7 +33,7 @@ struct Support00776990 { /* derived name */
 struct PathPoint00b0bbf0 { /* derived name */
     Float4 position;       /* +0x0 */
     Float4 end;            /* +0x10: where the way from it ends (FUN_00759270) */
-    Float4 direction;      /* +0x20 */
+    Float4A direction;     /* +0x20: copied whole by an aligned move (0x756447) */
     Float4 side;           /* +0x30 */
     u8 unknown40[0x10];
     u32 flags;       /* +0x50 */

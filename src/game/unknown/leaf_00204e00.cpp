@@ -27,8 +27,8 @@ static inline const char *toString(lua_State *state, int argument)
 /* derived name: a geometry's trace under a key, null when there is none. In
  * line at both sites that ask for one (0x205000 to 0x205025 and 0x20543a to
  * 0x20545a): the key is read ahead of the table's address, and what is found
- * shares its slot with Tracker_Add's first colour. INFERRED: that it is a
- * function of its own */
+ * is done with ahead of the test on it. INFERRED: that it is a function of
+ * its own */
 static inline Record00204260 *findTrace(Object016a76f8 *geometry, const char *key)
 {
     void *trace;
@@ -44,6 +44,37 @@ static inline Record00204260 *makeTrace(int flags, int capacity, Object016b9108 
     return new Record00204260(flags, capacity, object, colour, secondColour);
 }
 
+/* "Tracker_Add": a trace of the node the third argument names, put under the
+ * fourth; -1 where an argument is missing or of another kind. INFERRED: that
+ * it is a function of its own, as the camera editor's "AddVolume" is
+ * (FUN_00618dc0): its colours stand in the frame ahead of the traces found
+ * (0x205270 and 0x205262 beside 0x205007) */
+inline int addTrace(lua_State *state, Object016a76f8 *geometry) /* derived name */
+{
+    if (argumentCount(state) < 8)
+        return -1;
+    const char *target = toString(state, 3);
+    const char *key = toString(state, 4);
+    Object016b85e0 *node = findNamed<Object016b85e0>(Name(Name::intern(target)), D_5939080);
+    if (!node || scriptKind(typeOf(state, 5)) != 3 || scriptKind(typeOf(state, 6)) != 3)
+        return -1;
+    const char *first = toString(state, 5);
+    const char *second = toString(state, 6);
+    u32 colour;
+    u32 secondColour;
+    sscanf_s(first, D_15c03d8, &colour);
+    sscanf_s(second, D_15c03d8, &secondColour);
+    Record00204260 *trace =
+        makeTrace(static_cast<int>(toNumber(state, 7)), static_cast<int>(toNumber(state, 8)), node,
+                  colour, secondColour);
+    if (!key)
+        key = node->name.string();
+    if (geometry->table.find(key, static_cast<void **>(0)))
+        geometry->table.remove(key);
+    geometry->table.add(key, trace);
+    return 0;
+}
+
 /* derived name: the script C function "DbgGeom_Command" (the name
  * FUN_001bd010's registration gives it, 0x1bd9ae). The first argument is the
  * command, the second names a "DebugGeometry"; the third is the key of one of
@@ -57,44 +88,19 @@ static inline Record00204260 *makeTrace(int flags, int capacity, Object016b9108 
  *   Tracker_Exist  whether there is one
  *   Tracker_Color  its two colours
  * Returns what the command pushed and true, or false alone. */
-// NONMATCHING: 1,744 bytes of 1,741, the base's 465 instructions, 408 of 467 in place, no error in the relocation
-// step (a mini of 648 units, round 2478S). What is left: (1) the arm that pushes true stands behind the return in ours;
-// the base falls into it from Tracker_Exist's answer (0x205463 `jne 0x20548d`); (2) two stack slots: the base has the
-// trace found and the first colour at [rbp-0x40] and the second colour at [rbp-0x34], ours -0x38 and -0x3c. With the
-// lookup written out in both arms the slots are the base's, but Tracker_Color's exits carry -1 to the common test.
+// NONMATCHING: 1,744 bytes of 1,741, the base's 465 instructions, 416 of 467 in place, no error in the relocation
+// step (a mini of 648 units, round 2480S). One difference is left, the place of one block: the base falls into the arm
+// that pushes true from Tracker_Exist's answer (0x205463 to 0x20548b), ours has it behind the return.
 int FUN_00204e00(lua_State *state)
 {
-    int results = -1;
+    int results = -1; /* the values a command has pushed, -1 for a failure */
     if (argumentCount(state) > 0) {
         const char *command = toString(state, 1);
         Object016a76f8 *geometry =
             findNamed<Object016a76f8>(Name(Name::intern(toString(state, 2))), D_57c9b08);
         if (geometry) {
             if (strcmp(command, "Tracker_Add") == 0) {
-                if (argumentCount(state) >= 8) {
-                    const char *target = toString(state, 3);
-                    const char *key = toString(state, 4);
-                    Object016b85e0 *node =
-                        findNamed<Object016b85e0>(Name(Name::intern(target)), D_5939080);
-                    if (node && scriptKind(typeOf(state, 5)) == 3 &&
-                        scriptKind(typeOf(state, 6)) == 3) {
-                        const char *first = toString(state, 5);
-                        const char *second = toString(state, 6);
-                        u32 colour;
-                        u32 secondColour;
-                        sscanf_s(first, D_15c03d8, &colour);
-                        sscanf_s(second, D_15c03d8, &secondColour);
-                        Record00204260 *trace = makeTrace(static_cast<int>(toNumber(state, 7)),
-                                                          static_cast<int>(toNumber(state, 8)),
-                                                          node, colour, secondColour);
-                        if (!key)
-                            key = node->name.string();
-                        if (geometry->table.find(key, static_cast<void **>(0)))
-                            geometry->table.remove(key);
-                        geometry->table.add(key, trace);
-                        results = 0;
-                    }
-                }
+                results = addTrace(state, geometry);
             } else if (strcmp(command, "Tracker_Del") == 0) {
                 if (argumentCount(state) >= 3) {
                     const char *key = toString(state, 3);
@@ -115,7 +121,7 @@ int FUN_00204e00(lua_State *state)
             }
         }
     }
-    if (results >= 0) {
+    if (results != -1) {
         pushBoolean(state, true);
         return results + 1;
     }

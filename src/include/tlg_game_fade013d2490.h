@@ -263,10 +263,14 @@ struct FadeOwner013d2490 : FadeOwnerOf<FadeModel013d4610> { /* derived name */
  * object and the rotation assigned from it whole: the four lanes read as
  * integers, the first by a branch (`mov eax, [VECTOR_W]` or `vextractps
  * eax, xmm7, 0` at 0x13d12bd..0x13d12c5), the others through the chosen
- * address, then stored in a row (0x13d1302..0x13d130b) */
+ * address, then stored in a row (0x13d1302..0x13d130b). The rotation is
+ * read whole with a float's alignment: `vmovups` at the nine places of the
+ * base where this sum of squares follows the load of a member, no `vmovaps`
+ * of a member among them, though the member is aligned (0x724183: +0xb90,
+ * loaded aligned at 0x720a9a) */
 static inline void normalizeRotation(Float4A &rotation)
 {
-    const Vector4 q(rotation);
+    const Vector4 q(rotation.unaligned());
     const float length2 = dot4(q.v, q.v);
     const float length = sqrtf(length2);
     const Vector4 lengths(length, length, length, length);

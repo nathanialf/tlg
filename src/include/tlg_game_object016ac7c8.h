@@ -12,6 +12,7 @@
 #include "tlg_game_commandtable0135f060.h"
 #include "tlg_game_counted007262a0.h"
 #include "tlg_game_creation.h"
+#include "tlg_game_holder013678f0.h"
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object00774560.h"
@@ -259,7 +260,10 @@ class Object016ac7c8 : public CharacterProxyExt /* derived name */
      * argument first) */
     AtomicRef0045c470<Object016b9108> first;  /* +0x5b48 */
     AtomicRef0045c470<Object016b9108> second; /* +0x5b50 */
-    u8 unknown5b58[0x47c];
+    u8 unknown5b58[0x98];
+    Holder013678f0
+        chainSensor; /* +0x5bf0, derived name: "IsReleaseRequestChainSensor" resets it (0x7249f8) */
+    u8 unknown5f50[0x84];
     /* +0x5fd4, +0x5fd8, +0x5fdc: the kinds of three messages about the array behind them: one
      * keeps the message (0x7211a6), one drops those kept with its second name (0x720b4a), one
      * empties the array and keeps itself alone (0x720caf) */
@@ -269,7 +273,17 @@ class Object016ac7c8 : public CharacterProxyExt /* derived name */
     Array01343a80<Ref00503fb0<Counted007261e0>> kept; /* +0x5fe0 */
     u8 unknown5ff8[0x310];
     Name namedObject; /* +0x6308: the name the last such message gave (0x721975 to 0x7219d2) */
-    u8 unknown630c[0x4c];
+    u8 unknown630c[0x28];
+    /* +0x6334, +0x6338, +0x633c: asked for by name, served and put back at the step's end (0x7249b1 to
+     * 0x724a04) */
+    int IsResetRequest;
+    int IsReleaseRequestAllSensor;
+    int IsReleaseRequestChainSensor;
+    u8 unknown6340[0xc];
+    /* +0x634c: the time of the step before, a thirtieth of a second from the constructor (0x70fd3a);
+     * the step keeps its own there (0x72463e) */
+    float lastElapsed; /* derived name */
+    u8 unknown6350[0x8];
     Name flagKind; /* +0x6358: the kind of the message that sets the int below (0x7210f3) */
     u8 unknown635c[0x18];
     int flagged; /* +0x6374: 1 from 0x721104 */
@@ -325,7 +339,11 @@ static_assert(offsetof(Object016ac7c8, commands) == 0xe8 &&
                   offsetof(Object016ac7c8, secondFallDetector) == 0x2900 &&
                   offsetof(Object016ac7c8, unknown5ab0) == 0x5ab0 &&
                   offsetof(Object016ac7c8, second) == 0x5b50 &&
+                  offsetof(Object016ac7c8, chainSensor) == 0x5bf0 &&
                   offsetof(Object016ac7c8, kept) == 0x5fe0 &&
+                  offsetof(Object016ac7c8, IsResetRequest) == 0x6334 &&
+                  offsetof(Object016ac7c8, lastElapsed) == 0x634c &&
+                  offsetof(Object016ac7c8, flagKind) == 0x6358 &&
                   offsetof(Object016ac7c8, namedObject) == 0x6308 &&
                   offsetof(Object016ac7c8, flagged) == 0x6374 && sizeof(Object016ac7c8) == 0xade0,
               "Object016ac7c8");

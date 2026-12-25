@@ -171,6 +171,27 @@ struct alignas(16) TrackerB0079c700 { /* derived name */
     int unknown5c;     /* +0x5c */
 };
 
+/* derived names: the plain fields of the tracker below, copied as one block
+ * of 0x3c bytes (two overlapping 32-byte moves, at +0x30 and +0x4c: 0x7563fe
+ * to 0x756413) */
+struct Values00799560 { /* derived name */
+    int isSet;       /* +0x30: 1 from FUN_00755d60; nothing is asked while it is zero (0x75641c) */
+    float unknown34; /* +0x34 */
+    float unknown38; /* +0x38 */
+    float unknown3c; /* +0x3c */
+    float unknown40; /* +0x40 */
+    int unknown44;   /* +0x44 */
+    int index;       /* +0x48: the record's among the part's (0x75642a) */
+    float unknown4c; /* +0x4c */
+    float unknown50; /* +0x50: what FUN_0075cee0 gives FUN_00755d60 (0x756099) */
+    float unknown54; /* +0x54: a length, from FUN_00755d60 (0x75609e) */
+    /* +0x58: whether the way one way and the other was answered (0x75680a,
+     * 0x75698b) */
+    int hasFound[2];
+    float found[2]; /* +0x60: the answers (0x756819, 0x75699a) */
+    int unknown68;  /* +0x68 */
+};
+
 /* derived names: the body's tracker at +0x4fe0, the int at +0x68 set by
  * Object016ad7a0's slot 17, the whole cleared when its first link's held
  * object has a zero at +0x58 (FUN_00799560) */
@@ -181,46 +202,53 @@ struct alignas(16) TrackerC00799560 { /* derived name */
         unknown0 = Float4A(0.0f, 0.0f, 0.0f, 1.0f);
         unknown10 = Float4A(0.0f, 0.0f, 0.0f, 1.0f);
         unknown20 = Float4A(0.0f, 0.0f, 0.0f, 1.0f);
-        unknown30 = 0;
-        unknown34 = FLT_MAX;
-        unknown38 = FLT_MAX;
-        unknown3c = FLT_MAX;
-        unknown40 = FLT_MAX;
-        unknown44 = 0;
-        unknown48 = -1;
-        unknown4c = 1.0f;
-        for (int i = 0; i < 4; ++i)
-            unknown50[i] = 0.0f;
-        unknown60 = FLT_MAX;
-        unknown64 = FLT_MAX;
-        unknown68 = 0;
+        values.isSet = 0;
+        values.unknown34 = FLT_MAX;
+        values.unknown38 = FLT_MAX;
+        values.unknown3c = FLT_MAX;
+        values.unknown40 = FLT_MAX;
+        values.unknown44 = 0;
+        values.index = -1;
+        values.unknown4c = 1.0f;
+        values.unknown50 = 0.0f;
+        values.unknown54 = 0.0f;
+        values.hasFound[0] = 0;
+        values.hasFound[1] = 0;
+        values.found[0] = FLT_MAX;
+        values.found[1] = FLT_MAX;
+        values.unknown68 = 0;
     }
 
-    Float4A unknown0;  /* +0x0 */
-    Float4A unknown10; /* +0x10 */
-    Float4A unknown20; /* +0x20 */
-    int unknown30;     /* +0x30 */
-    float unknown34;   /* +0x34 */
-    float unknown38;   /* +0x38 */
-    float unknown3c;   /* +0x3c */
-    float unknown40;   /* +0x40 */
-    int unknown44;     /* +0x44 */
-    int unknown48;     /* +0x48 */
-    float unknown4c;   /* +0x4c */
-    /* +0x50: an array: cleared by one store of a float's alignment though the
-     * offset is a vector's (`vmovups [r15+0x5030]`, 0x799740) */
-    float unknown50[4];
-    float unknown60; /* +0x60 */
-    float unknown64; /* +0x64 */
-    int unknown68;   /* +0x68 */
+    /* INFERRED that it is written; the bytes show the copy alone: the vectors
+     * one by one, the rest as one block (0x7563d8 to 0x756413) */
+    TrackerC00799560 &operator=(const TrackerC00799560 &other)
+    {
+        unknown0 = other.unknown0;
+        unknown10 = other.unknown10;
+        unknown20 = other.unknown20;
+        values = other.values;
+        return *this;
+    }
+
+    Float4A unknown0;      /* +0x0 */
+    Float4A unknown10;     /* +0x10 */
+    Float4A unknown20;     /* +0x20 */
+    Values00799560 values; /* +0x30 */
 };
 
 /* derived names: the body's part at +0x4f80: its records at +0x38, points
- * of a path; the rest is not traced */
+ * of a path; the tracker is its own (FUN_007563b0 writes it at +0x60 of the
+ * part, and FUN_00799560 hands that one in with the part); the rest is not
+ * traced */
 struct Part00799560 { /* derived name */
-    u8 unknown0[0x38];
+    u8 unknown0[0x8];
+    int id; /* +0x8: handed on in FUN_007a5aa0's request (0x7567e3) */
+    u8 unknownc[0x2c];
     Array05943280<PathPoint00b0bbf0> records; /* +0x38 */
-    u8 unknown50[0x10];
+    u8 unknown50[0xc];
+    float unknown5c;          /* +0x5c: the most a length counts in FUN_00755d60 (0x755f42) */
+    TrackerC00799560 tracker; /* +0x60 */
+    Float4A direction;        /* +0xd0: the tracked record's (0x75644e) */
 };
 
 /* derived names: the body's object at +0xc00 keeps two ints at +0x60 and
@@ -390,10 +418,8 @@ struct Body0077bac0 { /* derived name */
     u8 unknown46f8[0x868];
     Float4A unknown4f60; /* +0x4f60: the up of the hit FUN_0077b4f0 makes of a point */
     u8 unknown4f70[0x10];
-    Part00799560 part4f80;     /* +0x4f80 */
-    TrackerC00799560 trackerC; /* +0x4fe0 */
-    u8 unknown5050[0x10];
-    Float4A unknown5060; /* +0x5060: a copy of the point FUN_00799350 sets */
+    Part00799560 part4f80; /* +0x4f80 */
+    Float4A unknown5060;   /* +0x5060: a copy of the point FUN_00799350 sets */
     u8 unknown5070[0x70];
     TrackerA00777cb0 trackerA; /* +0x50e0 */
     u8 unknown5120[0x60];
@@ -799,6 +825,10 @@ class Object00774560 : public Object016b9108 /* derived name */
     float unknownf8;
 };
 
+static_assert(sizeof(Values00799560) == 0x3c && __builtin_offsetof(Part00799560, tracker) == 0x60 &&
+                  __builtin_offsetof(Part00799560, direction) == 0xd0 &&
+                  __builtin_offsetof(Body0077bac0, unknown5060) == 0x5060,
+              "Part00799560");
 static_assert(__builtin_offsetof(Body0077bac0, unknown20e0) == 0x20e0 &&
                   __builtin_offsetof(Body0077bac0, offset2130) == 0x2130 &&
                   __builtin_offsetof(Body0077bac0, total22c8) == 0x22c8 &&
