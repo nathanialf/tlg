@@ -4,6 +4,7 @@
 #define TLG_GAME_OBJECT016D2178_H
 
 #include "tlg_game_array01343a80.h"
+#include "tlg_game_indices00d10a20.h"
 #include "tlg_game_name.h"
 #include "tlg_game_nametable.h"
 #include "tlg_game_node.h"
@@ -11,17 +12,6 @@
 #include "tlg_game_object016b85e0.h"
 #include "tlg_game_rdnode.h"
 #include "tlg_math.h"
-
-/* derived names: an entry of the two tables at +0x4b8 and +0x6d8 of the
- * class below, 0x18 bytes (the tables' entry size, 0xd0e422 and 0xd0e44a):
- * the hash and the name NameTable reads, the next entry at +0x10 (the
- * destructor's walk, 0x13b4dc3); the eight bytes between are not traced. */
-struct Entry016d2178 { /* derived name */
-    u32 hash;          /* +0x0 */
-    Name name;         /* +0x4 */
-    u8 unknown8[0x8];
-    Entry016d2178 *next; /* +0x10 */
-};
 
 /* derived names: the class whose vtable is at 0x16d2178
  * (config/vtables.derived.base.txt, stored by its constructor FUN_00d0df00
@@ -49,6 +39,19 @@ class Object016d2178 : public Object016b85e0 /* derived name */
     const Array01343a80<Ref00503fb0<class RdNode>> &rdNodes() const /* derived name */
     {
         return RdNode;
+    }
+
+    /* derived name: the RdNode a name names, null for none: its index from the table at
+     * +0x4b8, negative for none. The rowed FUN_00454f40 and FUN_00455050 hold this in line,
+     * with the name at 0x57d5368 */
+    class RdNode *node(const Name &name) const
+    {
+        if (const IndexEntry00d10a20 *entry = table4b8.find(name.index)) {
+            const int index = entry->value;
+            if (index >= 0)
+                return RdNode.at(index).get();
+        }
+        return 0;
     }
 
     int active; /* +0x238: tested by RagdollConstraintController's slot 10 (0x7acfae) */
@@ -89,9 +92,11 @@ class Object016d2178 : public Object016b85e0 /* derived name */
     Ref00503fb0<Object016b9108> held4b0; /* +0x4b0: released by the destructor (0x13b4f36) */
     /* +0x4b8, +0x6d8: two tables of 64 buckets (tlg_game_nametable.h: the
      * buckets and lists cleared, then 64, 24 and the count, 0xd0e405 to
-     * 0xd0e454) */
-    NameTable<Entry016d2178, 64> table4b8;
-    NameTable<Entry016d2178, 64> table6d8;
+     * 0xd0e454), their entries 0x18 bytes (0xd0e422 and 0xd0e44a; the next
+     * entry at +0x10, the destructor's walk, 0x13b4dc3): an RdNode's index by
+     * its name (tlg_game_indices00d10a20.h's table, which node() searches) */
+    IndexTable00d10a20 table4b8;
+    IndexTable00d10a20 table6d8;
     u8 unknown8f8[0x8];
 };
 

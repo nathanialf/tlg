@@ -11,8 +11,8 @@ bool FUN_00454f40(Object016b9108 *object) /* derived name */
     bool found = false;
     int state;
     if (object && object->isKindOf(D_59453d8)) {
-        if (Rig00ca30a0 *rig = FUN_00ca30a0(object)) {
-            if (Object016b85e0 *named = rig->node(D_57d5368)) {
+        if (Object016d2178 *ragdoll = FUN_00ca30a0(object)) {
+            if (Object016b85e0 *named = ragdoll->node(D_57d5368)) {
                 Part05945e10 *part = static_cast<Part05945e10 *>(
                     static_cast<Object016b9108 *>(named->component(D_5945e10)));
                 if (part) {

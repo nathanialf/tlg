@@ -20,6 +20,7 @@
 #include "tlg_game_physicsshape.h"
 #include "tlg_game_pointrotation.h"
 #include "tlg_game_query01345900.h"
+#include "tlg_game_rig00ca30a0.h"
 #include "tlg_game_rotationproduct.h"
 #include "tlg_game_scopedlock059458a4.h"
 #include "tlg_game_segment0135ead0.h"
@@ -112,9 +113,6 @@ Quaternion FUN_00725d60(const Quaternion &rotation, const Object0136b6f0 *limits
 extern const Type00503fb0
     *D_5946918; /* derived name: the snooper's type (tlg_game_object00cf14d0.h) */
 
-/* derived name: the node's child of the type D_59473c8 (leaf_00ca2f80.cpp) */
-Object016b85e0 *FUN_00ca30a0(Object016b85e0 *node);
-
 int FUN_0075d750(Object016b85e0 *node, const Array05943280<Name> *names,
                  int skipMarked); /* derived name (leaf_0075d750.cpp) */
 
@@ -194,7 +192,7 @@ void Object016ac7c8::FUN_00719c40(float elapsed)
     if (fabsf(elapsed) < 0.00001f)
         return;
     Object016b85e0 *holder = node;
-    Object016b85e0 *child = 0; /* derived name */
+    Object016d2178 *child = 0; /* derived name: the node's ragdoll */
     CharacterAnimationExt *animation = 0;
     Model0148a5e0 *model = 0;
     if (holder) {

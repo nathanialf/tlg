@@ -228,11 +228,11 @@ struct Look01216580 { /* derived name */
 // The base's form needs the else arm to be the class's lane-wise copy of a constant typed on the class.
 void FUN_01225d40(Look01216580 *out, Object016b9108 *object, const Name &name) /* derived name */
 {
-    Rig00ca30a0 *rig = FUN_00ca30a0(object);
+    Object016d2178 *rig = FUN_00ca30a0(object);
     Object016b85e0 *node = 0;
-    for (unsigned i = 0; i < rig->nodeCount; ++i) {
-        if (rig->nodeAt(i)->name210.index == name.index) {
-            node = rig->nodeAt(i);
+    for (unsigned i = 0; i < rig->rdNodes().size(); ++i) {
+        if (rig->rdNodes().at(i).get()->name210.index == name.index) {
+            node = rig->rdNodes().at(i).get();
             break;
         }
     }

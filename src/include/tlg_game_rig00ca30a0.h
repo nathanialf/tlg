@@ -1,41 +1,18 @@
-/* src/include/tlg_game_rig00ca30a0.h: the object FUN_00ca30a0 gives for an
- * object of the type D_59453d8 points to, as FUN_00454f40 and FUN_00455050
- * read it (game region; docs/TARGETS.md). Every name here is derived. */
+/* src/include/tlg_game_rig00ca30a0.h: FUN_00ca30a0, which gives the ragdoll
+ * of an object of the type D_59453d8 points to, and the part FUN_00454f40
+ * and FUN_00455050 read of one of its nodes (game region; docs/TARGETS.md).
+ * Every name here is derived. */
 #ifndef TLG_GAME_RIG00CA30A0_H
 #define TLG_GAME_RIG00CA30A0_H
 
-#include "tlg_game_indices00d10a20.h"
 #include "tlg_game_object016b85e0.h"
+#include "tlg_game_object016d2178.h"
 
-/* derived names: its nodes (+0x240) and the table of their indices by name
- * at +0x4b8 (the layout of Indices00d10a20's first table: 64 buckets by the
- * name's index, the index at +0x8 of the entry, negative for none) */
-struct Rig00ca30a0 { /* derived name */
-    u8 unknown0[0x240];
-    Object016b85e0 **nodes; /* +0x240 */
-    unsigned nodeCount;     /* +0x248: searched unsigned (FUN_01225d40) */
-    u8 unknown24c[0x26c];
-    IndexTable00d10a20 indices; /* +0x4b8 */
-
-    Object016b85e0 *nodeAt(int index) const /* derived name */
-    {
-        return nodes[index];
-    }
-
-    /* the node a name names, null for none */
-    Object016b85e0 *node(const Name &name) const
-    {
-        if (const IndexEntry00d10a20 *entry = indices.find(name.index)) {
-            const int index = entry->value;
-            if (index >= 0)
-                return nodes[index];
-        }
-        return 0;
-    }
-};
-
-/* the rig of an object of the type D_59453d8 points to (not traced) */
-Rig00ca30a0 *FUN_00ca30a0(Object016b9108 *object); /* derived name */
+/* the object's child of the type D_59473c8 points to, which registers as
+ * "Ragdoll": main's class of it is Object016d2178 (leaf_00ca2f80.cpp; null
+ * for none). Its nodes and the table of their indices by name are that
+ * class's (rdNodes(), node()) */
+Object016d2178 *FUN_00ca30a0(Object016b9108 *object); /* derived name */
 
 /* derived names: a triangle of the mesh below, 0x28 bytes: its three
  * corners and the bits of the slots it belongs to (FUN_013e96f0 tests them

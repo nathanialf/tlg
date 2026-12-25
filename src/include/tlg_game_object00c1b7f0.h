@@ -116,7 +116,7 @@ class Owner00f707b0;
 struct Body0059d4e0;   /* tlg_game_mover0059d4e0.h */
 struct Limits0059d4e0; /* tlg_game_mover0059d4e0.h */
 struct Second0059d4e0; /* tlg_game_mover0059d4e0.h */
-struct Rig00ca30a0;    /* tlg_game_rig00ca30a0.h */
+class Object016d2178;  /* tlg_game_object016d2178.h: the registered "Ragdoll" */
 struct Target0059d4e0; /* tlg_game_mover0059d4e0.h */
 
 /* derived names: the first records of a target, null for none, set from a
@@ -232,8 +232,8 @@ class Object013cd320 : public Skeleton0148a5e0 /* derived name */
     }
 
   public:
-    Rig00ca30a0 *rig8; /* +0x8: the node's rig (FUN_013cd810) */
-    int count10;       /* +0x10: the count of slots, from the transform at the context's top */
+    Object016d2178 *rig8; /* +0x8: the node's ragdoll (FUN_013cd810) */
+    int count10;          /* +0x10: the count of slots, from the transform at the context's top */
     u8 unknown14[0x4];
     Context016b4560 *context18; /* +0x18: the context FUN_013cd810 is given */
     Body0059d4e0 *body20;       /* +0x20: the context's body */

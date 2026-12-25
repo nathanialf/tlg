@@ -247,6 +247,20 @@ class Object016d5498 /* derived name */
      * cleared (the file's own VECTOR_W) */
     explicit Object016d5498(unsigned count);
 
+    /* the copy, member by member, in the members' order (FUN_01035ba0, 0x103803c to 0x103838d). The
+     * three arrays whose blocks are made in line are made through the owner their header names, null
+     * for a header not tagged 10 (`movzx ecx, byte [rsi-0x10]; mov edi, 0; cmp ecx, 0xa; jne` at
+     * 0x10380d5, 0x10381bd and 0x1038322, ahead of slot 5 at 0x1038102, 0x10381ea and 0x103834f);
+     * the frames' array by the plain copy, a call of FUN_01047b50 (0x103826e). PROVISIONAL with
+     * Array01343a80's Owned (tlg_game_array01343a80.h): the two spellings of the one lookup. */
+    Object016d5498(const Object016d5498 &other)
+        : model(other.model), values10(other.values10, Array01343a80<u32>::Owned()),
+          sets28(other.sets28, Array01343a80<FrameSet00fda5c0>::Owned()), frames40(other.frames40),
+          frame60(other.frame60), values80(other.values80, Array01343a80<float>::Owned()),
+          count(other.count)
+    {
+    }
+
     /* derived names, from FUN_01035ba0: a key's bone set (0x10366f2), the frames kept for a key
      * (0x1037218, 0x1038863), the frame before made the frame now for every key (0x103960c), the
      * model whose poses are laid (0x10399a2) */

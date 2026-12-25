@@ -32,12 +32,16 @@ void FUN_013435f0(Quaternion *out, const Matrix01343890 *matrix); /* derived nam
  * 0x7907f7 to 0x79080b, ahead of the first row's stores at 0x79080f); the
  * up axis is copied into the third row whole (vmovaps at 0x790843 and
  * 0x79084b); the w axis is this file's VECTOR_W (two qword loads at
- * 0x7907bc and 0x7907c3, four dword stores at 0x790850 to 0x790861) */
-// NONMATCHING: round 2500S, run q2: the figures are in that round's STATE_4
+ * 0x7907bc and 0x7907c3, four dword stores at 0x790850 to 0x790861); the
+ * result is copied lane after lane (z and w are read at 0x790876, behind
+ * the stores of x and y) */
+// NONMATCHING: 78/81 in the mini, 316 bytes as the base's (rounds 2500S and 2502S): the test's three products
+// have the direction's lane first in the base (0x790772, 0x790776, 0x790781: `vmulss xmm3, xmm0, xmm3`) and the
+// reference's first here, whichever way the text has them
 void FUN_00790760(Float4 *out, float x, float y, float z, float referenceX, float referenceY,
                   float referenceZ, const Float4A &up) /* derived name */
 {
-    if (referenceX * x + referenceY * y + referenceZ * z < 0.0f) {
+    if (x * referenceX + y * referenceY + z * referenceZ < 0.0f) {
         x = -x;
         y = -y;
         z = -z;
@@ -52,5 +56,8 @@ void FUN_00790760(Float4 *out, float x, float y, float z, float referenceX, floa
     matrix.rows[3] = Float4A(VECTOR_W);
     Quaternion rotation;
     FUN_013435f0(&rotation, &matrix);
-    *out = Float4(rotation.xyzw.x, rotation.xyzw.y, rotation.xyzw.z, rotation.xyzw.w);
+    out->x = rotation.xyzw.x;
+    out->y = rotation.xyzw.y;
+    out->z = rotation.xyzw.z;
+    out->w = rotation.xyzw.w;
 }

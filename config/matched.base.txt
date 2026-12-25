@@ -12511,7 +12511,7 @@ FUN_00c0a830 src/game/unknown/leaf_00c0ab80.cpp _Z12FUN_00c0a830P14Target00c0ab8
 FUN_00cff710 src/game/unknown/leaf_00cff710.cpp _Z12FUN_00cff710v
 FUN_00be60f0 src/game/unknown/leaf_00be60f0.cpp
 FUN_00ca2f80 src/game/unknown/leaf_00ca2f80.cpp _Z12FUN_00ca2f80P14Object016b9108
-FUN_00ca30a0 src/game/unknown/leaf_00ca2f80.cpp _Z12FUN_00ca30a0P14Object016b85e0
+FUN_00ca30a0 src/game/unknown/leaf_00ca2f80.cpp _Z12FUN_00ca30a0P14Object016b9108
 FUN_00c14720 src/game/unknown/leaf_00c14720.cpp _Z12FUN_00c14720P14Object016b7e70jRK13Entry00c14000
 FUN_01358440 src/game/unknown/leaf_01358440.cpp
 FUN_01368950 src/game/unknown/leaf_01368950.cpp _ZN12List013689505resetEv

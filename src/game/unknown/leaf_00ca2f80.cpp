@@ -2,6 +2,7 @@
 #include "tlg_game_joints0148a5e0.h"
 #include "tlg_game_object01388080.h"
 #include "tlg_game_object016b85e0.h"
+#include "tlg_game_rig00ca30a0.h"
 
 /* derived names: the types FUN_00ca2f80 and FUN_00ca30a0 look for, and the
  * type of the children whose own children are searched with them */
@@ -54,7 +55,10 @@ Model0148a5e0 *FUN_00ca2f80(Object016b9108 *object) /* derived name */
         findChildOfType<&D_5948ec8>(static_cast<Object016b85e0 *>(object)));
 }
 
-Object016b85e0 *FUN_00ca30a0(Object016b85e0 *node) /* derived name */
+/* the ragdoll of an object: its child of the Ragdoll's type (the ragdoll is a
+ * node, Object016d2178) */
+Object016d2178 *FUN_00ca30a0(Object016b9108 *object) /* derived name */
 {
-    return findChildOfType<&D_59473c8>(node);
+    return static_cast<Object016d2178 *>(
+        findChildOfType<&D_59473c8>(static_cast<Object016b85e0 *>(object)));
 }

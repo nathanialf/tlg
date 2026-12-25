@@ -141,7 +141,7 @@ void FUN_01047230(Vector4Loop *value, const Vector4Loop &target, float speed, fl
  * value: the link makes the hidden pointer of a function local to its file an
  * ordinary one (no rax at 0x1045edb). */
 // NONMATCHING: 767 bytes for 776, 114/174 aligned (round 2492B, two runs in a mini with a stand-in for the caller's two
-// calls). No object of its own until FUN_01035ba0 (17,471 bytes, not written) is in the module: the link then makes it
+// calls). No object of its own until FUN_01035ba0 (17,471 bytes, the draft below, not equal yet) is in the module: the link then makes it
 // local. What is left, by address: `foot` is sign-extended once ahead of the first test (0x1045cef), here at each use;
 // the copy handed to the walk without a plane has a slot of its own (-0x50, 0x1045e24), here the axis's; the bone and
 // `plane` stand in registers over the calls (0x1045c0c, 0x1045c7e) for the same reason (inferred).
