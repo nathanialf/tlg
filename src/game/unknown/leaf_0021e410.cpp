@@ -86,6 +86,28 @@ static inline bool hasFaces(const Object01343880 *body)
     return shape && (shape->shapeType == 5 || shape->shapeType == 6);
 }
 
+/* derived name: a list of faces for each body, made and given back together. INFERRED from the
+ * delete's test: the count itself is tested, ahead of its scaling by 24 (0x21f131 to 0x21f13a), as in
+ * Object016c7770's destructor (0x3dec5b), where the block's making is not in sight */
+class FaceLists0021e920 /* derived name */
+{
+  public:
+    explicit FaceLists0021e920(unsigned count) : lists(new Array01343a80<Entry01347230>[count]) {}
+
+    ~FaceLists0021e920()
+    {
+        delete[] lists;
+    }
+
+    Array01343a80<Entry01347230> &at(unsigned index) /* derived name */
+    {
+        return lists[index];
+    }
+
+  private:
+    Array01343a80<Entry01347230> *lists; /* derived name */
+};
+
 /* the corners of a face's one triangle or two */
 static const unsigned D_14efa20[2][3] = {{0, 1, 2}, {0, 2, 3}};
 
@@ -101,7 +123,7 @@ void Object0021e350::FUN_0021e920(const Array01343a80<Object01343880 *> *bodies,
 {
     if (bodies->size() == 0)
         return;
-    Array01343a80<Entry01347230> *lists = new Array01343a80<Entry01347230>[bodies->size()];
+    FaceLists0021e920 lists(bodies->size());
     unsigned filled = 0;
     for (unsigned i = 0; i < bodies->size(); ++i) {
         Object01343880 *body = bodies->at(i);
@@ -118,7 +140,7 @@ void Object0021e350::FUN_0021e920(const Array01343a80<Object01343880 *> *bodies,
         queue->query(&query);
         queue->unlockRead();
 
-        lists[filled] = query.faces;
+        lists.at(filled) = query.faces;
         ++filled;
     }
 
@@ -128,7 +150,7 @@ void Object0021e350::FUN_0021e920(const Array01343a80<Object01343880 *> *bodies,
         Object01343880 *body = bodies->at(i);
         if (!hasFaces(body))
             continue;
-        const Array01343a80<Entry01347230> &faces = lists[list];
+        const Array01343a80<Entry01347230> &faces = lists.at(list);
         const unsigned count = faces.size();
         results.addDefault(count);
         for (unsigned j = 0; j < count; ++j, ++next) {
@@ -177,5 +199,4 @@ void Object0021e350::FUN_0021e920(const Array01343a80<Object01343880 *> *bodies,
         }
         ++list;
     }
-    delete[] lists;
 }

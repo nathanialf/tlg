@@ -15,3 +15,14 @@ Object016b8a10::Object016b8a10(const Name &name) : Object016ba268(name), flags78
  * destructor is the class's key function, so this file emits the
  * vtable. */
 Object016b8a10::~Object016b8a10() {}
+
+/* derived name: the definition, a reference to it held while it is read.
+ * It has no address of its own: that it is a function of this file, taken in
+ * line by the link, is inferred from its caller, which tests the answer once
+ * more after the reference is dropped (`test r13, r13` at 0xd2d6c3), as the
+ * callers of Controller00471a40::target() do (0xa8d6c2, 0xa8d792) */
+Object016b9108 *Object016b8a10::materialDefinition() const
+{
+    const Ref00503fb0<Object016b9108> held(definition);
+    return held.get();
+}

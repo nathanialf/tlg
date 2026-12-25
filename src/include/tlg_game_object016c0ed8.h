@@ -284,7 +284,7 @@ class Object016c0ed8 : public Object00c1b7f0, public Object013cd320 /* derived n
      * move are there twice each; the stay holds a Name of its own (0x1037b1c to 0x1037fe2) */
     void readRate();
     void moveLeg(Track016d5458 &leg, const Frame016c1128 &hip, const Frame016c1128 &foot);
-    int staysPut(const Collection012ec7e0 &ground, const Float4A &last, const Float4A &now);
+    int staysPut(int foot);
 };
 
 static_assert(sizeof(Object016c0ed8) == 0x1820, "Object016c0ed8: the registered 0x1820 bytes");

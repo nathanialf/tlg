@@ -164,8 +164,11 @@ void FUN_00d2d0e0(Object00d25a10 *frame, int pass, Object016ba190 *object, u32 c
     /* the object's own stream, where it has an element for each of the geometry's */
     Object016baa48 *stream = 0;
     if (!(object->renderableFlags & 0x40)) {
+        /* by a counted reference of the stream's own type: its raise and its
+         * release share the count's address (0xd2d4e6, 0xd2d4ed), as in
+         * FUN_00bc2d20 (0xbc2dc1, 0xbc2dc8) */
         stream =
-            static_cast<Object016baa48 *>(AtomicRef0045c470<Object016b9108>(object->helda8).get());
+            Ref00503fb0<Object016baa48>(static_cast<Object016baa48 *>(object->helda8.get())).get();
         if (stream && stream->num != geometry->unknown48->num)
             stream = 0;
     }
@@ -185,7 +188,7 @@ void FUN_00d2d0e0(Object00d25a10 *frame, int pass, Object016ba190 *object, u32 c
          * goes to the default with no second test (0xd2d613) */
         Object016b9108 *held = (mesh->held38.get() ? mesh->held38 : mesh->held28).get();
         if (!held)
-            held = material ? Ref00503fb0<Object016b9108>(material->definition).get() : 0;
+            held = material ? material->materialDefinition() : 0;
         Object016b8b70 *definition = static_cast<Object016b8b70 *>(held);
         unsigned kind = KIND_DEFERRED;
         if (!definition) {
@@ -268,7 +271,7 @@ void FUN_00d2d0e0(Object00d25a10 *frame, int pass, Object016ba190 *object, u32 c
         if (!drawCount)
             continue;
         unsigned drawn = 0;
-        int list = 0;
+        unsigned list = 0; /* read without a sign (0xd2df1a) */
         int more = 0;
         do {
             Draw00d2d0e0 *batchDraws = draws[kind];

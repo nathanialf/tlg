@@ -32,17 +32,37 @@ void BroadPhaseTree00142a40::FUN_0013cf50(u32 bodyIndex, const hknpBody *bodies)
     nodes.FUN_00197610(&nodes.elements[root]);
 }
 
-/* NONMATCHING: draft; defined here because the layers' removal below
- * passes it nothing in its unused third argument (dead argument
- * elimination replaces the argument with undef at the call sites of a
- * function defined in the same file). */
+/* An entry taken out of a leaf's bucket by its place: those behind it moved
+ * down by one, the place left at the end an empty box. A function with the
+ * place its parameter: the test ahead of the move has the count first
+ * (0x13d326), the test at its end the counter first (0x13d344). derived name. */
+static void removeEntry(BroadPhaseTree00142a40::Bucket &bucket, int index) /* derived name */
+{
+    bucket.numEntries--;
+    for (int i = index; i < bucket.numEntries; i++) {
+        bucket.entries[i] = bucket.entries[i + 1];
+    }
+    hkAabb16 &freed = bucket.entries[bucket.numEntries];
+    freed.min[0] = 0xffff;
+    freed.min[1] = freed.min[2] = 0x7fff;
+    freed.max[0] = freed.max[1] = freed.max[2] = 0;
+}
+
+/* Boxes removed from one leaf by their keys (0x13d110): each entry found by
+ * its key and taken out, the node's box made anew over those left when the
+ * removed one touched a face of it. Defined here because the layers'
+ * removal below passes it nothing in its unused third argument (dead
+ * argument elimination replaces the argument with undef at the call sites
+ * of a function defined in the same file). */
 void FUN_0013d110(const u32 *keys, int numKeys, const hknpBody *bodies,
                   BroadPhaseTree00142a40 *tree, int nodeIndex)
 {
     BroadPhaseTree00142a40::Node &node = tree->nodes.elements[nodeIndex];
     BroadPhaseTree00142a40::Bucket &bucket = tree->buckets[node.children[0]];
+    /* The bucket's count is read ahead of the step of the tree's (0x13d144, 0x13d147). */
+    const int numEntries = bucket.numEntries;
     tree->numEntries -= numKeys;
-    if (bucket.numEntries == numKeys) {
+    if (numEntries == numKeys) {
         bucket.numEntries = 0;
         node.aabb.setEmpty();
         return;
@@ -56,21 +76,19 @@ void FUN_0013d110(const u32 *keys, int numKeys, const hknpBody *bodies,
                 break;
             }
         }
-        const hkAabb16 removed = bucket.entries[index];
-        const hkAabb16 nodeAabb = node.aabb;
-        bucket.numEntries--;
-        for (int i = index; i < bucket.numEntries; i++) {
-            bucket.entries[i] = bucket.entries[i + 1];
-        }
-        hkAabb16 &freed = bucket.entries[bucket.numEntries];
-        freed.min[0] = 0xffff;
-        freed.min[1] = freed.min[2] = 0x7fff;
-        freed.max[0] = freed.max[1] = freed.max[2] = 0;
+        /* Does the removed box touch a face of the node's: asked of the two boxes
+         * where they lie, ahead of the count's step (the reads 0x13d2bc to 0x13d31b, the
+         * step 0x13d320), the maxima and then the minima (0x13d2ec, 0x13d2ef), its answer
+         * kept (0x13d391) and tested behind the freed box's words (0x13d3c1). */
+        const hkAabb16 &removed = bucket.entries[index];
         const int onEdge =
-            (nodeAabb.max[0] - removed.max[0] - 1) | (nodeAabb.max[1] - removed.max[1] - 1) |
-            (nodeAabb.max[2] - removed.max[2] - 1) | (removed.min[0] - nodeAabb.min[0] - 1) |
-            (removed.min[1] - nodeAabb.min[1] - 1) | (removed.min[2] - nodeAabb.min[2] - 1);
-        if (onEdge & 0x8000) {
+            (((node.aabb.max[0] - removed.max[0] - 1) | (node.aabb.max[1] - removed.max[1] - 1) |
+              (node.aabb.max[2] - removed.max[2] - 1)) |
+             ((removed.min[0] - node.aabb.min[0] - 1) | (removed.min[1] - node.aabb.min[1] - 1) |
+              (removed.min[2] - node.aabb.min[2] - 1))) &
+            0x8000;
+        removeEntry(bucket, index);
+        if (onEdge) {
             hkAabb16 aabb = bucket.entries[0];
             for (int i = 1; i < bucket.numEntries; i++) {
                 aabb.includeAabb(bucket.entries[i]);
@@ -647,13 +665,9 @@ void FUN_0013e090(BroadPhaseLayers00142a40 *layers, BroadPhaseTree00142a40 *tree
     tree->nodes.FUN_00197610(&tree->nodes.elements[tree->root]);
 }
 
-// NONMATCHING: round 142C, 150 of 246 by sequence, 992 bytes for 955; the bit field's and the
-// reference's code in the base's shape. Residuals: (1) greedy's assignment from the first
-// instruction (this in r12, the capacity in ebx, where the base has rbx and r15d); (2) the words'
-// pointer for the fill's memset is read before the size store and the guard, where the base reads
-// it in the guarded block (the loop's preheader); an in-loop read is not hoisted at all (measured);
-// (3) the layer index is copied to rsi as 64 bits (`mov rsi, r15`) where the base copies 32
-// (`mov esi, r14d`): its index is an i32 zero-extended at the call, the u8 counter widened once.
+/* The broad phase's trees by layer (0x140a60): the marked bodies' field for
+ * every body, the configuration held, a tree for each of its layers, and each
+ * pair of layers either of which collides with the other. */
 BroadPhaseLayers00142a40::BroadPhaseLayers00142a40(int bodyCapacity, hknpBroadPhaseConfig *config_)
     : markedBodies(bodyCapacity, 0), lowestMarkedId(0xffffffff), highestMarkedId(0), tasks(HK_NULL)
 {

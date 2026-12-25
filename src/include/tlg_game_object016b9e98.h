@@ -48,7 +48,6 @@ class Object016b9e98 : public Object016b85e0 /* derived name */
 
     virtual ~Object016b9e98();
 
-  private:
     u8 unknown238[0x8];
     Matrix016b9e98 matrix240;  /* +0x240 */
     Matrix016b9e98 matrix280;  /* +0x280 */

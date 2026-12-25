@@ -29,7 +29,6 @@ class Object016ba2c8 : public Object016ba268 /* derived name */
 
     virtual ~Object016ba2c8();
 
-  private:
     u32 unknown40;      /* +0x40: zero from the constructor; not traced */
     int xoff;           /* +0x44: registered */
     int yoff;           /* +0x48: registered */

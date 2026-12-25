@@ -40,6 +40,10 @@ class Object016b8a10 : public Object016ba268 /* derived name */
     Object016b8a10(const Name &name);
     virtual ~Object016b8a10();
 
+    /* the definition, read under a reference of its own (the count raised,
+     * then dropped, 0xd2d634 to 0xd2d6c3); defined in the class's file */
+    Object016b9108 *materialDefinition() const; /* derived name */
+
     /* +0x40, +0x48: an emitter's two textures (FUN_00e86d70) */
     Ref00503fb0<Object016b9108> held40;
     Ref00503fb0<Object016b9108> held48;

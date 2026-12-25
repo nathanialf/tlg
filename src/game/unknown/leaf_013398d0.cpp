@@ -576,11 +576,13 @@ void FUN_013398d0(Object013a6a50 *) /* derived name */
              * though the first is handed the point's address (0x133c9b7) */
             const Float4A at = point; /* derived name */
             const Float4A top(at.x + start.x, at.y + start.y, at.z + start.z, at.w);
-            Hit0021f8b0 over;
-            section->grid.FUN_0021f8b0(&over, &point, &top, -1);
-            if (over.distance < FLT_MAX)
-                start.set(over.point.x - at.x, over.point.y - at.y, over.point.z - at.z,
-                          over.point.w);
+            /* one answer for the first search and the last: +0x3a0, written by the call at 0x133ca38 and
+             * read to 0x133caa1, written again by the call at 0x133cc2f and read to 0x133cc61. The
+             * second search has its own, +0x440 (0x133cb62, read to 0x133cb99) */
+            Hit0021f8b0 hit;
+            section->grid.FUN_0021f8b0(&hit, &point, &top, -1);
+            if (hit.distance < FLT_MAX)
+                start.set(hit.point.x - at.x, hit.point.y - at.y, hit.point.z - at.z, hit.point.w);
             const Float4A from(at.x + start.x, at.y + start.y, at.z + start.z, at.w);
             const Float4A to(at.x + end.x, at.y + end.y, at.z + end.z, at.w);
             Hit0021f8b0 under;
@@ -591,13 +593,12 @@ void FUN_013398d0(Object013a6a50 *) /* derived name */
                 triangle = under.triangle;
             }
             if (under.distance >= FLT_MAX && atHeld) { /* 0x133cbd5 */
-                Hit0021f8b0 nearest;
-                section->grid.FUN_0021f350(&nearest, &placed, &point, FLT_MAX, FLT_MAX, FLT_MAX,
+                section->grid.FUN_0021f350(&hit, &placed, &point, FLT_MAX, FLT_MAX, FLT_MAX,
                                            section->groundMask, 0);
-                if (nearest.distance < FLT_MAX) {
-                    point = nearest.point;
-                    up = nearest.normal;
-                    triangle = nearest.triangle;
+                if (hit.distance < FLT_MAX) {
+                    point = hit.point;
+                    up = hit.normal;
+                    triangle = hit.triangle;
                 }
             }
         }

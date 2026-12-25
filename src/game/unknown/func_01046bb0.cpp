@@ -518,6 +518,14 @@ struct FootMark {
     int index;
 };
 
+/* derived name: whether the set's hits hold one for the foot. The mark comes by value: the base reads
+ * it whole, eight bytes, where this is asked (0x1038f7d, 0x1039190), and apart from the read of its
+ * flags alone ahead of it (0x1037fe2, 0x1037fe9). */
+static inline bool holdsHit(FootMark mark)
+{
+    return (mark.flags & 2) != 0;
+}
+
 /* derived names: the rays of both feet, the hits of the set they were cast with, and the marks */
 struct FootHits {
     const Member013455b0 *rays;
@@ -650,9 +658,11 @@ inline void Object016c0ed8::moveLeg(Track016d5458 &leg, const Frame016c1128 &hip
 }
 
 /* derived name: whether a foot stays where it stands: the body still in the same animation and at
- * rest, the leg's third bone near where it was (0x1037b1c to 0x1037fe2) */
-inline int Object016c0ed8::staysPut(const Collection012ec7e0 &ground, const Float4A &last,
-                                    const Float4A &now)
+ * rest, the leg's third bone near where it was (0x1037b1c to 0x1037fe2). The foot's ground is
+ * reached behind the names' test (0x1037d29). The leg's kept frame is chosen behind the other
+ * tests (0x1037e86, 0x1037e8d). The foot's number is an int (the loop's one movsxd of it,
+ * 0x1037d26, read at 0x1037d29 and 0x1037e93). */
+inline int Object016c0ed8::staysPut(int foot)
 {
     const Name before(name1180);
     if (componentc0) {
@@ -664,10 +674,13 @@ inline int Object016c0ed8::staysPut(const Collection012ec7e0 &ground, const Floa
             name1180 = Name();
     }
     int stays = 0;
-    if (before == name1180 && ground.holds() &&
-        lengthSquared(unknown1040.x, unknown1040.y, unknown1040.z) <= 1e-10f &&
-        lengthSquared(now.x - last.x, now.y - last.y, now.z - last.z) <= 0.04f)
-        stays = 1;
+    if (before == name1180 && collections1190[foot].holds() &&
+        lengthSquared(unknown1040.x, unknown1040.y, unknown1040.z) <= 1e-10f) {
+        const Float4A &now = foot ? tracke90.kept(2, 0).unknown0 : trackd50.kept(2, 0).unknown0;
+        const Float4A &last = reinterpret_cast<const Float4A &>(unknown17f0[foot]);
+        if (lengthSquared(now.x - last.x, now.y - last.y, now.z - last.z) <= 0.04f)
+            stays = 1;
+    }
     drawState(stays, debugColor(stays ? 4 : 6));
     return stays;
 }
@@ -866,40 +879,36 @@ void Object016c0ed8::FUN_01035ba0(Context016b4560 *context) /* derived name */
             }
 
             for (int i = 0; i < 2; ++i) {
-                Collection012ec7e0 &ground = collections1190[i];
-                Track016d5458 &side = i ? tracke90 : trackd50;
-
                 /* 0x1037af2 */
                 if (track270.isRestarted())
-                    ground.clear();
+                    collections1190[i].clear();
 
                 /* 0x1037b1c to 0x1037fe2: whether the foot stays where it stands: the body still
                  * in the same animation, the third bone near where it was */
-                int stays = staysPut(ground, reinterpret_cast<const Float4A &>(unknown17f0[i]),
-                                     side.kept(2, 0).unknown0);
+                int stays = staysPut(i);
 
                 /* 0x1037fe2 to 0x10389fe: without a hit nothing holds the foot; a foot that moved
                  * is put on what is under it now */
-                const bool isHit = found.marks[i].flags && (found.marks[i].flags & 2);
+                const bool isHit = found.marks[i].flags && holdsHit(found.marks[i]);
                 if (!isHit) {
-                    ground.clear();
+                    collections1190[i].clear();
                     stays = 0;
                 } else if (!stays) {
-                    Track016d5458 leg(side);
+                    Track016d5458 leg(i == 0 ? trackd50 : tracke90);
                     const Frame016c1128 foot(leg.frame(2));
                     const Vector4 point(found.point(i));
                     const Vector4 turn(foot.unknown10.xyzw);
                     const FootMark &mark = found.marks[i];
                     const float along = mark.flags & 1 ? found.rays[i].record20.unknown10 : 2.0f;
                     if ((mark.flags & 2) && along > found.hit(i).unknown0.w) {
-                        ground.clear();
+                        collections1190[i].clear();
                         const Result013685a0 result(*found.hits, mark.index);
-                        FUN_00f91500(&ground, &result, &point, &turn, 2);
+                        FUN_00f91500(&collections1190[i], &result, &point, &turn, 2);
                     } else if (mark.flags & 1) {
-                        ground.clear();
+                        collections1190[i].clear();
                         Result013685a0 result;
                         takeRay(result, found.rays[i]);
-                        FUN_00f91500(&ground, &result, &point, &turn, 1);
+                        FUN_00f91500(&collections1190[i], &result, &point, &turn, 1);
                     }
                     unknown17f0[i] = Vector4(leg.kept(2, 0).unknown0);
                 }
@@ -908,15 +917,15 @@ void Object016c0ed8::FUN_01035ba0(Context016b4560 *context) /* derived name */
                  * from it on the ground */
                 Frame016c1128 stand(Float4Data(VECTOR_W.data()), Float4Data(VECTOR_W.data()));
                 bool isFree = true;
-                if (stays && ground.holds() && ground.FUN_013da3f0()) {
-                    ground.FUN_013da610(stand);
+                if (stays && collections1190[i].holds() && collections1190[i].FUN_013da3f0()) {
+                    collections1190[i].FUN_013da610(stand);
                     isFree = false;
                     if (isHit) {
                         const Float4A point = found.point(i);
                         const float x = point.x - stand.unknown0.x;
                         const float z = point.z - stand.unknown0.z;
                         if (sqrtf(z * z + x * x) > 0.1f) {
-                            ground.clear();
+                            collections1190[i].clear();
                             unknown1810[i] = 0.0f;
                             isFree = true;
                         }
@@ -954,7 +963,7 @@ void Object016c0ed8::FUN_01035ba0(Context016b4560 *context) /* derived name */
 
                 /* 0x1038f54 to 0x103915b: the height the plane is awaited at */
                 FootPlane010391bd &plane = planes10c0[i];
-                if ((plane.flags & 2) && (mark.flags & 2)) {
+                if ((plane.flags & 2) && holdsHit(mark)) {
                     if (fabsf(plane.point.y - point.y) > _pred_after_threshold) {
                         unknown116c[i] = 0;
                     } else {
@@ -990,7 +999,7 @@ void Object016c0ed8::FUN_01035ba0(Context016b4560 *context) /* derived name */
 
                 /* 0x103915b to 0x10391dc */
                 const float speed2 = lengthSquared(unknown1040.x, unknown1040.y, unknown1040.z);
-                if ((plane.flags & 2) && speed2 < 1e-10f && !(mark.flags & 2))
+                if ((plane.flags & 2) && speed2 < 1e-10f && !holdsHit(mark))
                     plane.unknown2c = 1;
                 if (speed2 >= 1e-10f || track270.isRestarted())
                     plane.unknown2c = 0;

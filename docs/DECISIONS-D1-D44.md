@@ -1155,6 +1155,12 @@ same mechanism; the macro names the mechanism once.
 builtin's lowering cannot produce (the builtin is a scheduling barrier only
 as far as `ISD::DEBUGTRAP` is), which would be a classified note first.
 
+**Addendum (2026-12-25, round 2344X): the break is an assembly statement.** D19's own trigger is met: a conditional int3 whose surrounding code the builtin's lowering cannot produce. FUN_00005020 holds `hkCriticalSection::leave()` in line five times (0x5279, 0x53b0, 0x541a, 0x5534, 0x55d4), each with its failed check's report whole (0x5283, 0x53bd, 0x5422, 0x5541, 0x55e1). With `__builtin_debugtrap()` LLVM 3.3's tail merge joins three of the copies with the last (1,405 B for 1,565); it stops a common tail at an inline assembly statement (BranchFolding.cpp 340 to 352), the mechanism D34 rules on for rdtsc. With `__asm__ __volatile__("int3")` the function is equal (1,565 B). The statement emits its own byte, so it is not a form that exists only to steer the compiler; that Havok's own gcc spelling of the break is an assembly statement is from memory and is not the ground of this ruling. The two changed headers old against new over their 3,196 includers (2,223 library, 973 game): 3,069 the same IR, 125 the same assembly, 1 whose assembly differs in label comments alone (hkStructureLayout.cpp), 1 the new row's unit; the gate holds every row. D19's sentence against `asm("int3")` is withdrawn for the library.
+
+**What is not excluded.** Another statement that ends a common tail; none was looked for.
+
+**Trigger to revisit.** A library function whose base joins two reports that end in the break.
+
 ## D20. Both regions were built with the strong stack protector (2026-10-26)
 
 **Decision.** The stack protector level of both regions is strong:

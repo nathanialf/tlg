@@ -21,6 +21,7 @@
 #include "tlg_game_object016bdb18.h"
 #include "tlg_game_result013685a0.h"
 #include "tlg_game_rigidbodyext.h"
+#include "tlg_game_ring00b0c450.h"
 #include "tlg_game_table00205f60.h"
 #include "tlg_game_table01352a50.h"
 #include "tlg_math.h"
@@ -233,7 +234,13 @@ class Object016ac7c8 : public CharacterProxyExt /* derived name */
     Name flagKind; /* +0x6358: the kind of the message that sets the int below (0x7210f3) */
     u8 unknown635c[0x18];
     int flagged; /* +0x6374: 1 from 0x721104 */
-    u8 unknown6378[0x4a68];
+    u8 unknown6378[0x2fe8];
+    /* +0x9360: the collider's last sixty penetrations, which the script function
+     * "CharacterColliderPenetrationHistoryPicker" picks among (0x7d89a1 to 0x7d8bae) */
+    Ring00b0c450 penetrationHistory; /* derived name */
+    /* +0xa630: what a record's box is grown by, its sign dropped (0x7d8a7e) */
+    float penetrationMargin; /* derived name */
+    u8 unknowna634[0x7ac];   /* to 0xade0 */
 };
 
 static_assert(offsetof(Object016ac7c8, held660) == 0x660 &&
@@ -266,5 +273,8 @@ static_assert(offsetof(Object016ac7c8, held660) == 0x660 &&
                   offsetof(Object016ac7c8, namedObject) == 0x6308 &&
                   offsetof(Object016ac7c8, flagged) == 0x6374 && sizeof(Object016ac7c8) == 0xade0,
               "Object016ac7c8");
+static_assert(offsetof(Object016ac7c8, penetrationHistory) == 0x9360 &&
+                  offsetof(Object016ac7c8, penetrationMargin) == 0xa630,
+              "Object016ac7c8 penetration history");
 
 #endif

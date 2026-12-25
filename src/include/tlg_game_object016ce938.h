@@ -29,6 +29,13 @@ class Object016ce938 /* derived name */
      * linker folded the classes' copies) */
     virtual void add(const Name &name, unsigned value); /* derived name */
 
+    /* slots 3 to 5, in the order of the other tables of names (Object016ce490,
+     * tlg_game_name.h); slot 5 gives an index its name's string, or the text
+     * handed for one out of range (0x7d8b5c: "<ERROR>") */
+    virtual const Name *entry(int index) const;                      /* derived name */
+    virtual int value(int index) const;                              /* derived name */
+    virtual const char *name(int index, const char *fallback) const; /* derived name */
+
     /* the count, read before the list is filled (0xada0e9) */
     unsigned size() const
     {

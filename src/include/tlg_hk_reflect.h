@@ -46,11 +46,15 @@ template <typename T> inline T *hkAddByteOffset(T *base, long offset)
  * where the original id is not in the executable. */
 #define HK_ASSERT(id, condition) ((void)0)
 
-/* The break the library's kept checks stop on: an int3 (the debug trap,
- * tools/cc/src/llvm-3.3.src/lib/Target/X86/X86InstrSystem.td:37), after
- * which execution goes on; 92 of the library region's 214 int3s are reached
- * through a conditional branch (docs/DECISIONS.md D19). derived name. */
-#define HK_BREAKPOINT(id) __builtin_debugtrap()
+/* The break the library's kept checks stop on: an int3, after which
+ * execution goes on; 92 of the library region's 214 int3s are reached
+ * through a conditional branch (docs/DECISIONS.md D19). It is inline
+ * assembly: the job queue's 0x5020 keeps the failed unlock's report whole
+ * in each of leave()'s five copies (0x5283, 0x53bd, 0x5422, 0x5541,
+ * 0x55e1), where 3.3 joins equal tails that end in the debug trap's machine
+ * instruction and stops at an assembly statement (BranchFolding.cpp
+ * 340-346, as for the timers' rdtsc, D34). derived name. */
+#define HK_BREAKPOINT(id) __asm__ __volatile__("int3")
 
 /* Havok's restrict qualifier for its output parameters (an aliasing
  * promise, part of the signature's meaning): an output that does not
@@ -15946,9 +15950,11 @@ class hknpBroadPhaseConfig : public hkReferencedObject
 
     /* Slots 5 to 7 (the default configuration's 0x78150, which returns 4,
      * 0x154e00 and 0x154e10; the layers' additions call slot 7, 0x1410d8).
-     * derived names. */
+     * A layer's index is a byte: the layers' constructor hands it over in 32
+     * bits (0x140c5b, 0x140d0d, 0x140d46) and slot 6 uses the whole register
+     * without widening it. derived names. */
     virtual int getNumLayers() const = 0;
-    virtual Layer *FUN_00154e00(hkUlong layerIndex) = 0;
+    virtual Layer *FUN_00154e00(u8 layerIndex) = 0;
     virtual void FUN_00154e10(const struct hknpBodyId *bodyIds, int numBodyIds,
                               const hknpBody *bodies, u8 *layersOut) const = 0;
 };
@@ -15962,8 +15968,8 @@ class hknpDefaultBroadPhaseConfig : public hknpBroadPhaseConfig
 
     hknpDefaultBroadPhaseConfig(hkFinishLoadedObjectFlag flag);
 
-    int getNumLayers() const;                /* vtable slot 5, the shared 0x78150 */
-    Layer *FUN_00154e00(hkUlong layerIndex); /* vtable slot 6; derived name */
+    int getNumLayers() const;           /* vtable slot 5, the shared 0x78150 */
+    Layer *FUN_00154e00(u8 layerIndex); /* vtable slot 6; derived name */
     /* Slot 7 (0x154e10): each body's layer from its flags, by the first
      * of bits 8, 3 and 0 it has: 1, 0, 3, and 2 for none. derived name. */
     void FUN_00154e10(const struct hknpBodyId *bodyIds, int numBodyIds, const hknpBody *bodies,

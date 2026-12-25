@@ -2,8 +2,15 @@
 #include "tlg_game_name.h"
 #include "tlg_game_object016abd90.h"
 #include "tlg_game_object01388080.h"
+#include "tlg_game_direction.h"
+#include "tlg_game_object013b3a80.h"
 #include "tlg_game_object016b85e0.h"
+#include "tlg_game_object016b9e98.h"
+#include "tlg_game_object016ba2c8.h"
+#include "tlg_game_transform00c587f0.h"
 #include "tlg_game_vector.h"
+#include "tlg_libc.h"
+#include "tlg_math.h"
 
 /* derived names: FUN_006151c0 is this file's static initializer. Among its
  * objects are, after the vector constants of tlg_game_vector.h
@@ -43,6 +50,111 @@ Name D_580e770(D_15895c1);
 Name D_580e76c(D_15895ca);
 Name D_580e6b8(D_15895d2, false);
 Name D_580e6bc(D_15895ec, false);
+
+/* derived name: projected() of tlg_game_transform00c587f0.h over the rows the projector's matrices
+ * are made of: a point through the matrix, scaled by one over the fourth component it gets, that
+ * component's column read first */
+static inline Float4A projected(const Matrix016b9e98 &matrix, const Float4A &point)
+{
+    const Row016b85e0 *m = matrix.rows;
+    const float w = point.x * m[0].w + point.y * m[1].w + point.z * m[2].w + m[3].w;
+    const float scale = 1.0f / w;
+    return Float4A((point.x * m[0].x + point.y * m[1].x + point.z * m[2].x + m[3].x) * scale,
+                   (point.x * m[0].y + point.y * m[1].y + point.z * m[2].y + m[3].y) * scale,
+                   (point.x * m[0].z + point.y * m[1].z + point.z * m[2].z + m[3].z) * scale, 1.0f);
+}
+
+/* derived name: a matrix's inverse by cofactors over the 2x2 minors of its last two and its first
+ * two columns; where the determinant's size is not over 1e-5 the rows are the unit's own vector
+ * constants. Not inverse() of tlg_game_transform00c587f0.h, whose signs stand otherwise.
+ * INFERRED: the result is a local matrix whose rows both arms set in place and which is copied
+ * out at the end: its sixteen lanes meet at 0x606def as floats, each four with the fourth lane
+ * first (0x606d4f to 0x606de5 gathers the constants so). The products with the row's own first
+ * element are made first and added last to the difference of the two others: in the first row's
+ * cofactors (0x6069f2 to 0x606a1e, 0x606a96) and in the second row (0x606b8a to 0x606bae,
+ * 0x606be2). In the third and the fourth row they are made in the order of the rows they come
+ * from (0x606ca3 to 0x606cc9, 0x606d0a to 0x606d39). The minors of the first two columns are
+ * made behind the test (0x606b02 to 0x606b7e) */
+static inline void inverseOf(Matrix01343890 *out, const Matrix016b9e98 &matrix)
+{
+    const Row016b85e0 *m = matrix.rows;
+    Matrix01343890 result;
+    const float zw01 = m[0].z * m[1].w - m[1].z * m[0].w;
+    const float zw02 = m[0].z * m[2].w - m[2].z * m[0].w;
+    const float zw03 = m[0].z * m[3].w - m[3].z * m[0].w;
+    const float zw12 = m[1].z * m[2].w - m[2].z * m[1].w;
+    const float zw13 = m[1].z * m[3].w - m[3].z * m[1].w;
+    const float zw23 = m[2].z * m[3].w - m[3].z * m[2].w;
+    const float cofactor0 = m[1].y * zw23 - m[2].y * zw13 + m[3].y * zw12;
+    const float cofactor1 = m[0].y * zw23 + (m[3].y * zw02 - m[2].y * zw03);
+    const float cofactor2 = m[0].y * zw13 + (m[3].y * zw01 - m[1].y * zw03);
+    const float cofactor3 = m[0].y * zw12 + (m[2].y * zw01 - m[1].y * zw02);
+    const float determinant =
+        m[0].x * cofactor0 - m[1].x * cofactor1 + m[2].x * cofactor2 - m[3].x * cofactor3;
+    if (fabsf(determinant) > 1e-5f) {
+        const float xy01 = m[0].x * m[1].y - m[0].y * m[1].x;
+        const float xy02 = m[0].x * m[2].y - m[0].y * m[2].x;
+        const float xy03 = m[0].x * m[3].y - m[0].y * m[3].x;
+        const float xy12 = m[1].x * m[2].y - m[1].y * m[2].x;
+        const float xy13 = m[1].x * m[3].y - m[1].y * m[3].x;
+        const float xy23 = m[2].x * m[3].y - m[2].y * m[3].x;
+        const float scale = 1.0f / determinant;
+        const float negated = -scale;
+        result.rows[0].set(cofactor0 * scale, cofactor1 * negated, cofactor2 * scale,
+                           cofactor3 * negated);
+        result.rows[1].set((m[1].x * zw23 + (m[3].x * zw12 - m[2].x * zw13)) * negated,
+                           (m[0].x * zw23 + (m[3].x * zw02 - m[2].x * zw03)) * scale,
+                           (m[0].x * zw13 + (m[3].x * zw01 - m[1].x * zw03)) * negated,
+                           (m[0].x * zw12 + (m[2].x * zw01 - m[1].x * zw02)) * scale);
+        result.rows[2].set((m[1].w * xy23 - m[2].w * xy13 + m[3].w * xy12) * scale,
+                           (m[0].w * xy23 - m[2].w * xy03 + m[3].w * xy02) * negated,
+                           (m[0].w * xy13 - m[1].w * xy03 + m[3].w * xy01) * scale,
+                           (m[0].w * xy12 - m[1].w * xy02 + m[2].w * xy01) * negated);
+        result.rows[3].set((m[1].z * xy23 - m[2].z * xy13 + m[3].z * xy12) * negated,
+                           (m[0].z * xy23 - m[2].z * xy03 + m[3].z * xy02) * scale,
+                           (m[0].z * xy13 - m[1].z * xy03 + m[3].z * xy01) * negated,
+                           (m[0].z * xy12 - m[1].z * xy02 + m[2].z * xy01) * scale);
+    } else {
+        result.rows[0] = VECTOR_X.floats();
+        result.rows[1] = VECTOR_Y.floats();
+        result.rows[2] = VECTOR_Z.floats();
+        result.rows[3] = VECTOR_W.floats();
+    }
+    *out = result;
+}
+
+void FUN_01343bb0(Float4A *out, const Float4A &point, const Float4A &q); /* derived name */
+
+/* derived name: FUN_006067a0: the point of the world under a place of the main view at a depth: the
+ * camera's position and its forward way by the depth give the depth on the screen, and the place
+ * on the screen, from -1 to 1 with y upward, goes back through the inverse of the camera's
+ * matrix. The view's size is read ahead of the call (0x606822, 0x606826) and made floats behind
+ * it. INFERRED: the depth is the third lane of projected(), whose first two are made nowhere
+ * (0x6068dc to 0x60693e): the matrix is read in its order, the fourth column first (0x606848),
+ * then the first, the second and the third, and the compiler sorts the inverse's sums by it: the
+ * fourth row's have the last product outermost (0x606d3d, 0x606d41), the second's and the
+ * third's the first one (0x606be2, 0x606cd1). NONMATCHING: the order of the loads behind the
+ * call (0x606848) and the registers that follow it. */
+void FUN_006067a0(Float4A &point, int x, int y, float depth)
+{
+    const Object016b9e98 *camera =
+        static_cast<const Object016b9e98 *>(D_5938c40->world->Camera.get());
+    const Object016ba2c8 *viewport =
+        static_cast<const Object016ba2c8 *>(D_5938c40->viewports[0].get());
+    const u32 width = viewport->width;
+    const u32 height = viewport->height;
+
+    const Float4A front = VECTOR_Z.floats() * depth;
+    Float4A turned;
+    FUN_01343bb0(&turned, Float4A(-front.x, -front.y, -front.z, front.w), camera->rotation.xyzw);
+    const Float4A place = turned + camera->position;
+    const float screenZ = projected(camera->matrix280, place).z;
+    const float screenX = (static_cast<float>(x) / static_cast<float>(width) - 0.5f) * 2.0f;
+    const float screenY = (static_cast<float>(y) / static_cast<float>(height) - 0.5f) * -2.0f;
+    Matrix01343890 inverse;
+    inverseOf(&inverse, camera->matrix280);
+    point = projected(inverse, Float4A(screenX, screenY, screenZ, 1.0f));
+}
 
 /* derived names: the node a state machine drives: a scene node whose
  * object at +0x500 has a flag at +0xe4 */

@@ -4,7 +4,7 @@
 /* derived name: slot 6 of hknpDefaultBroadPhaseConfig's vtable (address point
  * 0x16a4600) returns the layer at the given index. */
 hknpBroadPhaseConfig::Layer *
-hknpDefaultBroadPhaseConfig::FUN_00154e00(hkUlong layerIndex) /* derived name */
+hknpDefaultBroadPhaseConfig::FUN_00154e00(u8 layerIndex) /* derived name */
 {
     return &layers[layerIndex];
 }

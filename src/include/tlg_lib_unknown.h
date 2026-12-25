@@ -1488,9 +1488,12 @@ inline hkBitField::hkBitField(int numBits, int initialValue) : storage((numBits 
     const int numWords = (numBits + 31) >> 5;
     storage.words.setSize(numWords);
     const u32 fill = initialValue ? 0xffffffffu : 0u;
-    u32 *words = storage.words.data;
-    for (int i = 0; i < numWords; i++) {
-        words[i] = fill;
+    /* The words' pointer read once there are words to fill (0x140b6c, 0x140b6e). */
+    if (numWords > 0) {
+        u32 *words = storage.words.data;
+        for (int i = 0; i < numWords; i++) {
+            words[i] = fill;
+        }
     }
 }
 
@@ -4953,14 +4956,17 @@ struct hkJobQueue /* derived name */
          * it back after the queues). */
         static void operator delete(void *object, unsigned long numBytes);
 
-        s16 numThreadsWaiting[7];             /* derived name */
+        u16 numThreadsWaiting[7];             /* derived name (0x54f0 widens it without a sign) */
         hkQueue<JobQueueEntry> jobQueues[20]; /* derived name */
         u8 unknown218[8];
     };
 
-    /* A 12-byte record of the array at +0x318 (derived name). */
+    /* A job type and subtype for one thread alone: a 12-byte record of the
+     * array at +0x318 (0x5a93, 0x5aa2, 0x5abd). derived names. */
     struct Entry318 {
-        u32 values[3]; /* derived name */
+        int jobType;
+        u8 jobSubType;
+        int threadNumber;
     };
 
     /* derived name: when a job is queued and a thread waits for one,
@@ -4980,6 +4986,31 @@ struct hkJobQueue /* derived name */
             }
         }
         return jobTypeQueuesBegin + job.jobType;
+    }
+
+    /* A thread that waits for a queue's jobs woken, else any that waits
+     * (inline twice in 0x5020, 0x51d1 and 0x5237). derived name. */
+    void releaseWaitingThread(int queueId, DynamicData *data)
+    {
+        if (numWaitingThreadSemaphores > queueId && data->numThreadsWaiting[queueId] != 0) {
+            data->numThreadsWaiting[queueId]--;
+            waitingThreadSemaphores[queueId]->FUN_0001a4a0(1);
+        } else {
+            FUN_00006480(data);
+        }
+    }
+
+    /* Every waiting thread woken (inline twice in 0x5020, 0x54d7 and
+     * 0x5580). derived name. */
+    void releaseAllWaitingThreads(DynamicData *data)
+    {
+        for (int i = 0; i < numWaitingThreadSemaphores; i++) {
+            int numThreads = data->numThreadsWaiting[i];
+            data->numThreadsWaiting[i] = 0;
+            for (; numThreads > 0; numThreads--) {
+                waitingThreadSemaphores[i]->FUN_0001a4a0(1);
+            }
+        }
     }
 
     /* A job taken with the lock held, which it leaves (0x5020): a thread
@@ -5018,20 +5049,23 @@ struct hkJobQueue /* derived name */
     JobPopFunc popJobFunc;             /* derived name */
     FinishJobFunc finishJobFunc;       /* derived name */
     int numCustomJobTypes;             /* derived name: the info's count */
-    u8 unknown2c[8];
-    int jobTypeQueuesBegin;            /* derived name: a queue for each job type from here */
-    int numJobQueues;                  /* derived name */
+    int threadQueuesBegin;  /* derived name: a queue for each group of threads (0x5930) */
+    int customQueuesBegin;  /* derived name: a queue for each setup below (0x5aab) */
+    int jobTypeQueuesBegin; /* derived name: a queue for each job type from here */
+    int numJobQueues;       /* derived name */
     CustomJobSetup customJobSetups[2]; /* derived name */
     int numCustomJobSetups;            /* derived name */
     int cpuQueuesBegin;                /* derived name */
     int cpuQueuesEnd;                  /* derived name */
-    u8 unknown58[8];
+    int firstThreadSemaphoreIndex;     /* derived name: thread 0's row of queueOrder (0x5081) */
+    u8 unknown5c[4];
     hkJobQueueHwSetup hwSetup; /* derived name */
     hkBool unknown80;
     hkSemaphore *waitingThreadSemaphores[5]; /* derived name */
     int numWaitingThreadSemaphores;          /* derived name */
-    u8 unknownb4[0x7c];
-    CustomJobType customJobs[15]; /* derived name */
+    s8 queueOrder[5][22];                    /* derived name: the queues asked, -1 last (0x50a0) */
+    s8 threadSemaphoreIndex[14];             /* derived name: by thread number (0x5076) */
+    CustomJobType customJobs[15];            /* derived name */
     u64 unknown310;
     hkArray<Entry318> unknown318;
     JobProfiler *profiler; /* derived name */
@@ -5879,6 +5913,11 @@ inline void BroadPhaseCollideTask::operator delete(void *object, unsigned long n
 inline void hkJobQueue::DynamicData::operator delete(void *object, unsigned long numBytes)
 {
     D_16dc070->temp58->blockFree(object, static_cast<int>(numBytes));
+}
+
+inline void *hkSemaphore::operator new(unsigned long numBytes)
+{
+    return D_16dc070->temp58->blockAlloc(static_cast<int>(numBytes));
 }
 
 inline void hkSemaphore::operator delete(void *object, unsigned long numBytes)
