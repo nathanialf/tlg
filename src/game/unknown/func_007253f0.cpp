@@ -428,7 +428,7 @@ void Object016ac7c8::FUN_00719c40(float elapsed)
      * animation holds at +0x98 (0x71b27b), bit 0 of the node's word at +0x24 (0x71b28a) and a mass
      * that is not at or under 0.00001 (`vucomiss` with the constant first, then `jae` out:
      * 0x71b295 to 0x71b2a6) */
-    if (model && hasModel && hasNode && unknown98 && (holder->unknown24 & 1) &&
+    if (model && (hasModel & hasNode) && unknown98 && (holder->unknown24 & 1) &&
         !(mass <= 0.00001f)) {
         /* 0x71b2ac to 0x71b344: the commands' turn and move put back to this file's VECTOR_W, each
          * from both its 64-bit halves as four words (0x71b2db to 0x71b338), then the two vectors at

@@ -713,26 +713,6 @@ static inline Float4A solid(const Float4A &colour)
     return Float4A(colour.x, colour.y, colour.z, 1.0f);
 }
 
-/* derived name: a leg moved with the hip so that its foot reaches its frame (0x10395fb to
- * 0x10397b0, 0x10397b3 to 0x103995b). It reads nothing of the instance but through the leg. The
- * second foot's frame is an argument: its address is made ahead of the leg's own test (0x103976b,
- * used at 0x1039815). The colour is made in the call's own arguments: the slot is read ahead of
- * the palette's guard (0x1039689 and 0x103968d, 0x103983c and 0x1039840). */
-static void moveLeg(Track016d5458 &leg, const Frame016c1128 &hip, const Frame016c1128 &foot)
-{
-    leg.shiftFrames();
-    Track016d5458 *moved = &leg;
-    moved->FUN_013e7660(hip);
-    moved->Object016d5458::toWorld(0);
-    moved->reachTo(foot);
-    moved->FUN_013f4950();
-    moved->FUN_013f51e0();
-    moved->toLocal(1);
-    moved->FUN_001af750(solid(debugColor(0)),
-                        static_cast<const Track016d54f8 *>(leg.owner)->instance()->debugBits(4),
-                        0.015f);
-}
-
 /* derived name: whether a foot stays where it stands: the body still in the same animation and at
  * rest, the leg's third bone near where it was (0x1037b1c to 0x1037fe2). The foot's ground is
  * reached behind the names' test (0x1037d29). The leg's kept frame is chosen behind the other
@@ -1184,10 +1164,39 @@ void Object016c0ed8::FUN_01035ba0(Context016b4560 *context) /* derived name */
                 const int bone = trackc60.bone(0);
                 FUN_013ce2d0(&hip.unknown0, bone, poses);
                 FUN_013ce660(&hip.unknown10, bone, poses);
-                /* inferred: a loop over the two feet, as the feet's own above (0x1039484 to
-                 * 0x103953c), the leg chosen by its number as at 0x1037e8d and 0x103804b */
-                for (int i = 0; i < 2; ++i)
-                    moveLeg(i == 0 ? trackd50 : tracke90, hip, feet[i]);
+                /* each leg moved with the hip so that its foot reaches its frame, the two one after
+                 * the other in line (0x10395fb to 0x10397b0, 0x10397b3 to 0x103995b): a function
+                 * called twice stays a function under this compiler (measured, round 2578B) and
+                 * the base has none. Each leg is reached through a reference of its own: its calls
+                 * go through the table (0x103964b, 0x1039665, 0x1039683, 0x10397b0; 0x1039803,
+                 * 0x1039818, 0x1039836, 0x103995b) and its address is made behind its own test
+                 * (0x1039603, 0x10397bb). The colour is made in the call's own arguments: the slot
+                 * is read ahead of the palette's guard (0x1039689 and 0x103968d, 0x103983c and
+                 * 0x1039840). */
+                Track016d5458 &first = trackd50; /* derived name */
+                first.shiftFrames();
+                first.FUN_013e7660(hip);
+                first.Object016d5458::toWorld(0);
+                first.reachTo(feet[0]);
+                first.FUN_013f4950();
+                first.FUN_013f51e0();
+                first.toLocal(1);
+                first.FUN_001af750(
+                    solid(debugColor(0)),
+                    static_cast<const Track016d54f8 *>(first.owner)->instance()->debugBits(4),
+                    0.015f);
+                Track016d5458 &second = tracke90; /* derived name */
+                second.shiftFrames();
+                second.FUN_013e7660(hip);
+                second.Object016d5458::toWorld(0);
+                second.reachTo(feet[1]);
+                second.FUN_013f4950();
+                second.FUN_013f51e0();
+                second.toLocal(1);
+                second.FUN_001af750(
+                    solid(debugColor(0)),
+                    static_cast<const Track016d54f8 *>(second.owner)->instance()->debugBits(4),
+                    0.015f);
                 if (unknown1164 > 0.0f) {
                     layPoses(trackd50);
                     layPoses(tracke90);
