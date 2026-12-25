@@ -1476,18 +1476,33 @@ static inline Vec4 horizontalMax3(const Vec4 &v) /* derived name */
     return _mm_max_ps(broadcast<2>(v), _mm_max_ps(broadcast<1>(v), broadcast<0>(v)));
 }
 
-/* Whether a ray in the 16-bit space meets a box no farther than a fraction, and how near: each of a
- * node's two children is asked (0x144294, 0x1442d9). derived name. */
-static inline int castRayAabb(const hkcdRay &ray, const hkAabb16 &aabb16, const Vec4 &fraction,
-                              Vec4 &nearOut) /* derived name */
+/* Whether a ray in the 16-bit space meets each of a node's two boxes no farther than a fraction, and how
+ * near. Both boxes at once: their lesser corners are widened ahead of the inverse direction's one load
+ * (0x14427c), which so stands on the right of both products (0x1442bb, 0x144305), and their greater
+ * corners behind it (on the left, 0x1442aa, 0x1442f4). The fraction comes by value: read through a
+ * reference it is loaded ahead of the ray, where the base has it behind (0x144281). That the two boxes
+ * are one test, and the fraction its value, is inferred from these places. derived name. */
+static inline void castRayAabbs(const hkcdRay &ray, const hkAabb16 &aabb0, const hkAabb16 &aabb1,
+                                Vec4 fraction, Vec4 &nearOut0, Vec4 &nearOut1, int &hitOut0,
+                                int &hitOut1) /* derived name */
 {
-    hkAabb aabb;
-    widenAabb(aabb16, aabb);
-    const Vec4 toMin = _mm_mul_ps(_mm_sub_ps(aabb.min, ray.origin), ray.invDirection);
-    const Vec4 toMax = _mm_mul_ps(_mm_sub_ps(aabb.max, ray.origin), ray.invDirection);
-    const Vec4 farthest = _mm_min_ps(horizontalMin3(_mm_max_ps(toMin, toMax)), fraction);
-    nearOut = _mm_max_ps(horizontalMax3(_mm_min_ps(toMin, toMax)), D_14b2060[2]);
-    return _mm_ucomile_ss(nearOut, farthest);
+    const __m128i packed0 = _mm_load_si128(reinterpret_cast<const __m128i *>(&aabb0));
+    const __m128i packed1 = _mm_load_si128(reinterpret_cast<const __m128i *>(&aabb1));
+    const __m128i zero = _mm_setzero_si128();
+    const Vec4 min0 = _mm_cvtepi32_ps(_mm_unpacklo_epi16(packed0, zero));
+    const Vec4 min1 = _mm_cvtepi32_ps(_mm_unpacklo_epi16(packed1, zero));
+    const Vec4 toMin0 = _mm_mul_ps(_mm_sub_ps(min0, ray.origin), ray.invDirection);
+    const Vec4 toMin1 = _mm_mul_ps(_mm_sub_ps(min1, ray.origin), ray.invDirection);
+    const Vec4 max0 = _mm_cvtepi32_ps(_mm_unpackhi_epi16(packed0, zero));
+    const Vec4 max1 = _mm_cvtepi32_ps(_mm_unpackhi_epi16(packed1, zero));
+    const Vec4 toMax0 = _mm_mul_ps(_mm_sub_ps(max0, ray.origin), ray.invDirection);
+    const Vec4 toMax1 = _mm_mul_ps(_mm_sub_ps(max1, ray.origin), ray.invDirection);
+    const Vec4 farthest0 = _mm_min_ps(horizontalMin3(_mm_max_ps(toMin0, toMax0)), fraction);
+    const Vec4 farthest1 = _mm_min_ps(horizontalMin3(_mm_max_ps(toMin1, toMax1)), fraction);
+    nearOut0 = _mm_max_ps(horizontalMax3(_mm_min_ps(toMin0, toMax0)), D_14b2060[2]);
+    nearOut1 = _mm_max_ps(horizontalMax3(_mm_min_ps(toMin1, toMax1)), D_14b2060[2]);
+    hitOut0 = _mm_ucomile_ss(nearOut0, farthest0);
+    hitOut1 = _mm_ucomile_ss(nearOut1, farthest1);
 }
 
 /* A body's shape cast at, timed: the filter data a copy of its own, which the codec decodes into where
@@ -1517,9 +1532,10 @@ namespace
 {
 struct RayWalk00144170 /* derived name */
 {
-    int testNode(const hkAabb16 &aabb, Vec4 &nearOut) const /* derived name */
+    void testNodes(const hkAabb16 &aabb0, const hkAabb16 &aabb1, Vec4 &near0, Vec4 &near1,
+                   int &hit0, int &hit1) const /* derived name */
     {
-        return castRayAabb(*ray, aabb, context->fraction, nearOut);
+        castRayAabbs(*ray, aabb0, aabb1, context->fraction, near0, near1, hit0, hit1);
     }
 
     bool processBucket(const BroadPhaseTree00142a40::Bucket &bucket) const; /* derived name */
@@ -1532,6 +1548,9 @@ struct RayWalk00144170 /* derived name */
 bool RayWalk00144170::processBucket(const BroadPhaseTree00142a40::Bucket &bucket) const
 {
     hknpShapeQueryInfo targetInfo;
+    /* The context's query by one address: the filter is read through the pointer the shape's cast
+     * is given (0x144666, 0x144872). */
+    hknpRayCastQuery &query = context->query;
     const int numEntries = bucket.numEntries;
     /* The last four boxes first, then from the front (0x144474 to 0x144480, 0x14491d). */
     int first = hkMath::max2(numEntries - 4, 0);
@@ -1547,31 +1566,33 @@ bool RayWalk00144170::processBucket(const BroadPhaseTree00142a40::Bucket &bucket
         const __m128i max01 = _mm_unpackhi_epi16(box0, box1);
         const __m128i max23 = _mm_unpackhi_epi16(box2, box3);
         const __m128i minXY = _mm_unpacklo_epi32(min01, min23);
-        const __m128i minZ = _mm_unpackhi_epi32(min01, min23);
+        const __m128i minZW = _mm_unpackhi_epi32(min01, min23);
         const __m128i maxXY = _mm_unpacklo_epi32(max01, max23);
-        const __m128i maxZ = _mm_unpackhi_epi32(max01, max23);
+        const __m128i maxZW = _mm_unpackhi_epi32(max01, max23);
 
-        /* The ray of the context, not the argument (0x1444fc). */
+        const Vec4 minX = _mm_cvtepi32_ps(_mm_unpacklo_epi16(minXY, zero));
+        const Vec4 minY = _mm_cvtepi32_ps(_mm_unpackhi_epi16(minXY, zero));
+        const Vec4 minZ = _mm_cvtepi32_ps(_mm_unpacklo_epi16(minZW, zero));
+        const Vec4 maxX = _mm_cvtepi32_ps(_mm_unpacklo_epi16(maxXY, zero));
+        const Vec4 maxY = _mm_cvtepi32_ps(_mm_unpackhi_epi16(maxXY, zero));
+        const Vec4 maxZ = _mm_cvtepi32_ps(_mm_unpacklo_epi16(maxZW, zero));
+
+        /* The ray of the context, not the argument (0x1444fc), read behind the words of all six
+         * sides: each product has its difference on the left (0x144534 to 0x144594). */
         const Vec4 &origin = context->ray->origin;
         const Vec4 &inverse = context->ray->invDirection;
-        const Vec4 toMinX = _mm_mul_ps(
-            _mm_sub_ps(_mm_cvtepi32_ps(_mm_unpacklo_epi16(minXY, zero)), broadcast<0>(origin)),
-            broadcast<0>(inverse));
-        const Vec4 toMinY = _mm_mul_ps(
-            _mm_sub_ps(_mm_cvtepi32_ps(_mm_unpackhi_epi16(minXY, zero)), broadcast<1>(origin)),
-            broadcast<1>(inverse));
-        const Vec4 toMinZ = _mm_mul_ps(
-            _mm_sub_ps(_mm_cvtepi32_ps(_mm_unpacklo_epi16(minZ, zero)), broadcast<2>(origin)),
-            broadcast<2>(inverse));
-        const Vec4 toMaxX = _mm_mul_ps(
-            _mm_sub_ps(_mm_cvtepi32_ps(_mm_unpacklo_epi16(maxXY, zero)), broadcast<0>(origin)),
-            broadcast<0>(inverse));
-        const Vec4 toMaxY = _mm_mul_ps(
-            _mm_sub_ps(_mm_cvtepi32_ps(_mm_unpackhi_epi16(maxXY, zero)), broadcast<1>(origin)),
-            broadcast<1>(inverse));
-        const Vec4 toMaxZ = _mm_mul_ps(
-            _mm_sub_ps(_mm_cvtepi32_ps(_mm_unpacklo_epi16(maxZ, zero)), broadcast<2>(origin)),
-            broadcast<2>(inverse));
+        const Vec4 toMinX =
+            _mm_mul_ps(_mm_sub_ps(minX, broadcast<0>(origin)), broadcast<0>(inverse));
+        const Vec4 toMinY =
+            _mm_mul_ps(_mm_sub_ps(minY, broadcast<1>(origin)), broadcast<1>(inverse));
+        const Vec4 toMinZ =
+            _mm_mul_ps(_mm_sub_ps(minZ, broadcast<2>(origin)), broadcast<2>(inverse));
+        const Vec4 toMaxX =
+            _mm_mul_ps(_mm_sub_ps(maxX, broadcast<0>(origin)), broadcast<0>(inverse));
+        const Vec4 toMaxY =
+            _mm_mul_ps(_mm_sub_ps(maxY, broadcast<1>(origin)), broadcast<1>(inverse));
+        const Vec4 toMaxZ =
+            _mm_mul_ps(_mm_sub_ps(maxZ, broadcast<2>(origin)), broadcast<2>(inverse));
         const Vec4 farthest =
             _mm_min_ps(_mm_min_ps(_mm_max_ps(toMinX, toMaxX), context->fraction),
                        _mm_min_ps(_mm_max_ps(toMinY, toMaxY), _mm_max_ps(toMinZ, toMaxZ)));
@@ -1588,11 +1609,10 @@ bool RayWalk00144170::processBucket(const BroadPhaseTree00142a40::Bucket &bucket
                 if (body.broadPhaseId == 0xffffffff) {
                     continue;
                 }
-                if (context->query.filter &&
-                    !context->query.filter->FUN_00167be0(1, context->query.filterData, body)) {
+                if (query.filter && !query.filter->FUN_00167be0(1, query.filterData, body)) {
                     continue;
                 }
-                context->query.ray.setOriginDirection(
+                query.ray.setOriginDirection(
                     transformInversePosition(body.transform, context->origin),
                     transformInverseDirection(body.transform, context->direction),
                     context->fraction);
@@ -1604,7 +1624,7 @@ bool RayWalk00144170::processBucket(const BroadPhaseTree00142a40::Bucket &bucket
                 targetInfo.body = &body;
                 targetInfo.unknown8 = shape;
                 targetInfo.shapeToWorld = &body.transform;
-                castRayAtShape(context->queryContext, context->query, shape, filterData, targetInfo,
+                castRayAtShape(context->queryContext, query, shape, filterData, targetInfo,
                                context->collector);
                 context->fraction = context->collector->earlyOut;
                 if (context->earlyOutHint && context->collector->unknownVirtual6()) {
@@ -1639,8 +1659,9 @@ static void walkTree(const BroadPhaseTree00142a40 *tree, int root, const Query &
         if (child1 != Node::NO_CHILD) {
             Vec4 near0;
             Vec4 near1;
-            const int hit0 = query.testNode(nodes[child0].aabb, near0);
-            const int hit1 = query.testNode(nodes[child1].aabb, near1);
+            int hit0;
+            int hit1;
+            query.testNodes(nodes[child0].aabb, nodes[child1].aabb, near0, near1, hit0, hit1);
             if (hit0 & hit1) {
                 if (_mm_ucomilt_ss(near0, near1)) {
                     nodeIndex = child0;
@@ -1673,11 +1694,6 @@ static void walkTree(const BroadPhaseTree00142a40 *tree, int root, const Query &
 }
 
 /* A tree's ray cast, down the boxes the ray meets before the fraction found so far. */
-// NONMATCHING: 2,269 bytes of 2,285, 446 of 464 instructions the same with registers aside; the
-// walk's loops and the order of the target info's clears are the base's. Left: the products of the
-// ray's test (0x14429d to 0x144305), the clears' zero in its integer form (0x1443dd), the query's
-// address kept beside the context's (0x144666), the context's origin and direction loaded ahead of
-// the body's columns (0x144692).
 void FUN_00144170(const BroadPhaseTree00142a40 *tree, int root, const hknpRayCastQuery *query,
                   const hkcdRay *ray, RayCastContext00144a60 *context,
                   hknpCollisionQueryCollector *collector)
@@ -1745,6 +1761,13 @@ struct PointWalk00145ad0 /* derived name */
         aabb.max = _mm_add_ps(aabb.max, D_14b2060[2]);
         distanceSquaredOut = distanceSquared(aabb, query->position);
         return _mm_ucomile_ss(distanceSquaredOut, context->maxDistanceSquared);
+    }
+
+    void testNodes(const hkAabb16 &aabb0, const hkAabb16 &aabb1, Vec4 &near0, Vec4 &near1,
+                   int &hit0, int &hit1) const /* derived name */
+    {
+        hit0 = testNode(aabb0, near0);
+        hit1 = testNode(aabb1, near1);
     }
 
     bool processBucket(const BroadPhaseTree00142a40::Bucket &bucket) const; /* derived name */

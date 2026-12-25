@@ -1909,19 +1909,19 @@ inline Vec4 transformPosition(const hkTransform &t, const Vec4 &v)
 inline Vec4 transformInversePosition(const hkTransform &t, const Vec4 &v)
 {
     const Vec4 d = _mm_sub_ps(v, t.translation);
-    return _mm_or_ps(_mm_or_ps(_mm_dp_ps(d, t.rotation.getColumn(0), 0x71),
-                               _mm_dp_ps(d, t.rotation.getColumn(1), 0x72)),
-                     _mm_dp_ps(d, t.rotation.getColumn(2), 0x74));
+    return _mm_or_ps(_mm_or_ps(_mm_dp_ps(t.rotation.getColumn(0), d, 0x71),
+                               _mm_dp_ps(t.rotation.getColumn(1), d, 0x72)),
+                     _mm_dp_ps(t.rotation.getColumn(2), d, 0x74));
 }
 
 /* derived name: the direction v in t's frame, dotted with each of the
  * rotation's columns into its lane (inline in the broad phase's ray cast,
- * 0x1446b0 to 0x1446dd, beside the position's). */
+ * 0x1446b0 to 0x1446dd, beside the position's; the column left). */
 inline Vec4 transformInverseDirection(const hkTransform &t, const Vec4 &v)
 {
-    return _mm_or_ps(_mm_or_ps(_mm_dp_ps(v, t.rotation.getColumn(0), 0x71),
-                               _mm_dp_ps(v, t.rotation.getColumn(1), 0x72)),
-                     _mm_dp_ps(v, t.rotation.getColumn(2), 0x74));
+    return _mm_or_ps(_mm_or_ps(_mm_dp_ps(t.rotation.getColumn(0), v, 0x71),
+                               _mm_dp_ps(t.rotation.getColumn(1), v, 0x72)),
+                     _mm_dp_ps(t.rotation.getColumn(2), v, 0x74));
 }
 
 /* hkMatrix4 (the reflection's type name): four columns of four floats. */

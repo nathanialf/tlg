@@ -30,6 +30,19 @@ class Object016a7620 : public Counted00c14bc0 /* derived name */
     {
     }
 
+    /* a copy takes the three names and starts its own count at 0: nothing
+     * holds it yet. The base clears the copy's +0x8 where the source's count
+     * is set by a constructor called out of line (`mov dword [rbx+8], 0` at
+     * 0xeb68da, behind the call of 0x13ccbf0 at 0xeb68a6) and at the copies
+     * of the text message, a class derived from this one (0x2af8d1,
+     * 0xaa9fba); a scan of the game's text found no copy that reads the
+     * source's. That the count's own class has such a constructor instead is
+     * not excluded: every copy read is a message's */
+    Object016a7620(const Object016a7620 &other)
+        : unknownc(other.unknownc), unknown10(other.unknown10), unknown14(other.unknown14)
+    {
+    }
+
     /* the first two names, which select the message's receivers
      * (FUN_00c644d0) */
     const Name &first() const /* derived name */

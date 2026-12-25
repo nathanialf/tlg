@@ -25,12 +25,17 @@ static inline Float4A weighted(const Vector01063ac0 &corner, float weight)
     return Float4A(corner.x * weight, corner.y * weight, corner.z * weight, corner.w);
 }
 
-/* derived name: a point moved, its last lane kept (0x21d38f to 0x21d399, 0x21d3b9 to 0x21d3c3) */
-static inline void movePoint(Float4A &point, const Float4A &way)
+/* a point moved, its last lane kept: the three sums are made ahead of the first store (0x21d37b to 0x21d383 of
+ * 0x21d38f, 0x21d3ad to 0x21d3b5 of 0x21d3b9), as func_01061fe0.cpp's own does */
+static inline Float4A &operator+=(Float4A &sum, const Float4A &by)
 {
-    point.x += way.x;
-    point.y += way.y;
-    point.z += way.z;
+    const float x = sum.x + by.x;
+    const float y = sum.y + by.y;
+    const float z = sum.z + by.z;
+    sum.x = x;
+    sum.y = y;
+    sum.z = z;
+    return sum;
 }
 
 /* derived name: the direction from one corner to another (0x21d477 to 0x21d4ec, 0x21d4f0 to 0x21d560), the first
@@ -45,6 +50,13 @@ static inline Vector01063ac0 directionBetween(const Vector01063ac0 &from, const 
     return direction;
 }
 
+/* derived name: a corner as a point, its four lanes copied (read together at 0x21d3c8 to 0x21d3d6). INFERRED: that
+ * the copy is a function's; it is the one FUN_008400b0 copies its kept points with (leaf_0083ff30.cpp) */
+static inline Float4A pointOf(const Vector01063ac0 &corner)
+{
+    return Float4A(corner.x, corner.y, corner.z, corner.w);
+}
+
 /* derived name: a point and a corner added, lane by lane (0x21d3d9 to 0x21d3e3, 0x21d3e8 to 0x21d3f2) */
 static inline Float4A added(const Float4A &a, const Vector01063ac0 &b)
 {
@@ -54,7 +66,6 @@ static inline Float4A added(const Float4A &a, const Vector01063ac0 &b)
 /* a hit filled from a triangle and a place on it: what was met, the place, how much of the second and of
  * the third corner it is, the place made again from those, the direction out of the triangle's middle to
  * its first corner, and its normal */
-// NONMATCHING: 998 B of 998, 220 instructions of 220: registers and the order of reads (from 0x21d23d)
 void FUN_0021d210(const Vector01063ac0 *corners, QuerySource013da830 *hit, void *component,
                   Object016b9108 *component8, const Hit00503860 &part, int index,
                   const Float4A *place)
@@ -83,12 +94,12 @@ void FUN_0021d210(const Vector01063ac0 *corners, QuerySource013da830 *hit, void 
     hit->unknown58 = thirdWeight;
 
     hit->unknown60 = weighted(corners[0], 1.0f - secondWeight - thirdWeight);
-    movePoint(hit->unknown60, weighted(corners[1], secondWeight));
-    movePoint(hit->unknown60, weighted(corners[2], thirdWeight));
+    hit->unknown60 += weighted(corners[1], secondWeight);
+    hit->unknown60 += weighted(corners[2], thirdWeight);
 
     /* from the middle to the first corner: the sums, the thirds and the differences each three at a time
      * (0x21d3c8 to 0x21d40b) */
-    const Float4A corner(corners[0].x, corners[0].y, corners[0].z, corners[0].w);
+    const Float4A corner = pointOf(corners[0]);
     const Float4A sum = added(added(corner, corners[1]), corners[2]);
     const Float4A middle(sum.x * (1.0f / 3.0f), sum.y * (1.0f / 3.0f), sum.z * (1.0f / 3.0f),
                          sum.w);
