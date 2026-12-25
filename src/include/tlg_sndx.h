@@ -244,6 +244,15 @@ void sceSndxInstanceDoRelease(u32 handle);
  * result (0xebb685, 0xebb6a8, 0xebb80b) */
 int FUN_00ed6df0(u32 handle);
 
+/* derived names (its definition's, src/game/sndx/leaf_00ed7980.cpp): the instance's fade.
+ * FUN_00eb6be0 calls it with the entry's handle in edi and the seconds in xmm0 (0xebb869) */
+void FUN_00ed7010(u32 handle, float seconds);
+
+/* sceSndxInstanceGetFadeInfo (the name the library's own message makes of its text; no trace;
+ * its definition's, src/game/sndx/leaf_00ed7980.cpp): how far the instance's fade has come, 0
+ * to 1.0. FUN_00eb6be0 holds it in line at 0xebb876 to 0xebba3f with the entry's handle */
+float sceSndxInstanceGetFadeInfo(u32 handle);
+
 /* derived names (its definition's, src/game/sndx/leaf_00ed7980.cpp). FUN_00eb6be0 calls it
  * with the entry's handle and 0 (`xor esi, esi` at 0xebb600) or 1 (`mov esi, 1` at
  * 0xebb62b); no answer is read behind either call (0xebb607, 0xebb635) */

@@ -683,6 +683,40 @@ void sceSndxInstanceDoRelease(u32 handle)
                      handle);
 }
 
+extern const char D_15c2a06[]; /* "GetFadeInfo" */
+
+/* sceSndxInstanceGetFadeInfo: the name is the one the library's own message makes of the
+ * text it passes FUN_00ed88e0 ("sceSndxInstance%s() unknown handle (%d)" at 0x15c2dc6 with
+ * "GetFadeInfo" at 0x15c2a06): a name from a message. It has no trace; the parameter's and
+ * the result's names are derived. The executable holds no copy of it out of line: its text
+ * has ONE reference, FUN_00eb6be0's (0xebb8c7), where it stands in line: 0 first (0xebb87a,
+ * and again behind the look-up, 0xebb8e6); under the API lock (0xebb87e to 0xebb8c5) and the
+ * instance's own (0xebb8fa to 0xebb969) the instance's +0x450 over its +0x454, or 1.0 where
+ * the first is not below the second (0xebb96b to 0xebb989); the instance unlocked and
+ * released (0xebb991 to 0xebb9f8), the API lock left with its result unread (0xebb9fa to
+ * 0xebba3d). The shape is FUN_00ed7980's and FUN_00ed8100's */
+float sceSndxInstanceGetFadeInfo(u32 handle)
+{
+    SndxInstance05a8e008 *instance;
+    /* volatile: the API lock's slots (tlg_sndx_lock.h) */
+    volatile s32 current;
+    /* volatile: the API lock's slots (tlg_sndx_lock.h) */
+    volatile s32 next;
+    float progress = 0.0f; /* derived name */
+    if (sndxEnter(current, next) == 0) {
+        if (FUN_00ed88e0(handle, true, D_15c2a06, &instance) >= 0) {
+            sndxInstanceLock(instance);
+            progress = instance->unknown450 >= instance->unknown454
+                           ? 1.0f
+                           : instance->unknown450 / instance->unknown454;
+            sndxInstanceUnlock(instance);
+            sndxInstanceRelease(instance);
+        }
+        sndxLeave(current, next);
+    }
+    return progress;
+}
+
 extern const char D_15c2a12[]; /* "CancelKeep" */
 extern const char D_15c2a1d[]; /* "sceSndxInstanceCancelKeep" */
 

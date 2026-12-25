@@ -195,8 +195,9 @@ class Object016ba7f8 : public Object01343880, public Base016d2068 /* derived nam
     float maxDistance;
     float distanceMultiplier;
 
-  private:
-    float fadeTime; /* +0xe8: registered */
+    /* +0xe8: registered; FUN_00eb6be0 reads it (`vmovss xmm0, [r12+0xe8]` at
+     * 0xebb7aa) */
+    float fadeTime;
 
   public:
     /* +0xec: registered; FUN_00eb6be0 reads it (0xeb6e5e) */

@@ -61,7 +61,11 @@ static float fraction(float value) /* derived name */
 /* the four floats at 0x5a8dd80, read one by one (`vbroadcastss` at 0xeb938c
  * to 0xeb93c2). Where they are written, their type and whose they are is NOT
  * READ: the matrices of 0xeb7a0e read them first */
-extern Float4A D_5a8dd80;
+/* the sixteen floats at 0x5a8dd60 to 0x5a8dd9c are one object of four rows: the base
+ * loads them one by one ahead of FUN_0134b9f0 (0xeb7a0e to 0xeb7b21) and multiplies them
+ * with that function's rows (0xeb7b40 on); the turn reads its third row (0x5a8dd80). The
+ * type is inferred from those loads; who fills it was not read */
+extern Rows0134b9f0 D_5a8dd60;
 
 /* derived names: one emitter's turn in the sound manager's pass over its
  * emitters' list (called once, 0xebd4a2 in FUN_00ebbba0). An emitter that
@@ -215,7 +219,7 @@ extern Float4A D_5a8dd80;
  * and 2 the volume to 0 (0xebafb6); without it 1 has the volume set to 0
  * (0xebaed4) ahead of the searches for "rev_send" and on (0xebaee1),
  * which are not written. */
-// NONMATCHING: the head, the "LoopEnd" message and its other arm, the start through the callback handler's call, the join's first test, the category and the request's first tests, the direction's angle, the "ragdoll_hit" value, the category flags read again, the volume with its factor, the five calls of FUN_00eb6250, the "footcontact_speed" and the spell_rate and the scale values with their prints, the "no_buss" search and the category's arms (0xeb6be0 to 0xeb7995, 0xeb83ed to 0xeb85fe, 0xeb8a38 to 0xeb8adf, 0xeb99a3 to 0xeb9a9b and 0xeba9dc to 0xebaee1 and 0xebaf9e to 0xebafc0; of the arm of bit 2 set the component's look-up, the two speeds, the move factor and the position's copy, 0xeb7995 to 0xeb7a0e, 0xeb85fe to 0xeb861e and 0xeb8735 to 0xeb88cd, the emitter's own points and their store, 0xeb83ba to 0xeb83ed, 0xeb895b to 0xeb8a38, 0xebbaa8 to 0xebbadc and 0xeb8b59 to 0xeb8b85, the darkness_distance value, 0xeb8d50 to 0xeb8dcd, the two distances, 0xeb88cd to 0xeb8956 and 0xeb8b10 to 0xeb8bed, the distance's share under the owner's id 0, 0xeb8dfd to 0xeb8ef0, the manager's +0x2f8, 0xeb8ef0 to 0xeb8f22, the turn, 0xeb8f4e to 0xeb91a9, the value under the owner's id 1, 0xeb91a9 to 0xeb935f, and the direction's level with the arm's volume, 0xeb8f22 to 0xeb8f48 and 0xeb935f to 0xeb9ae2 less 0xeb99a3 to 0xeb9a9b, and the arm's volume's factors and its set, 0xeb9ae2 to 0xeb9cde, with the two ways out at 0xebba5d and 0xebbadc written as the other arm's and not read, and the owner's id 4 with the "impulse" and the "velocity" values, 0xeb9cde to 0xeba14e, and the owner's id 5 with the "ang_velocity" value, 0xeba14e to 0xeba40d, and the owner's ids 13 and 12 with the manager's slots 21 and 23 or the "ragdoll_slide" value, 0xeba40d to 0xeba706, and the owner's ids 15 and 10 with the "ragdoll_hit" value of this arm and the listener's depth_boy or depth_condor, 0xeba706 to 0xeba9dc, and the "rev_send" and "rev_send_ratio" values with their product given to the send 1, 0xebaee1 to 0xebb103 less 0xebaf9e to 0xebafc0, and the "del_send" and "del_send_ratio" values with their product given to the send 2, 0xebb103 to 0xebb30e, the "room_send_sub" value given to the send 3, 0xebb30e to 0xebb3fd, the filter (sceSndxInstanceSetFilter, in line), 0xebb3fd to 0xebb596, the instance's flags and the two calls of FUN_00ed6ef0, 0xebb596 to 0xebb635, and the motion handed to slot 14, 0xebb635 to 0xebb647; of 20,362 bytes, round 2556E): the matrices of 0xeb7a0e to 0xeb83ab and 0xeb861e to 0xeb8735, the call of FUN_00f0df90 at 0xeb8adf, the pitch of 0xeb8be4 to 0xeb8d50, the request's second switch from 0xebb647 is written to its case 2 (0xebb7aa; sceSndxInstanceDoRelease in line; round 2562E): its cases 3 to 8 (0xebb7aa to 0xebb876) and the text from 0xebb876 are not written
+// NONMATCHING: the head, the "LoopEnd" message and its other arm, the start through the callback handler's call, the join's first test, the category and the request's first tests, the direction's angle, the "ragdoll_hit" value, the category flags read again, the volume with its factor, the five calls of FUN_00eb6250, the "footcontact_speed" and the spell_rate and the scale values with their prints, the "no_buss" search and the category's arms (0xeb6be0 to 0xeb7995, 0xeb83ed to 0xeb85fe, 0xeb8a38 to 0xeb8adf, 0xeb99a3 to 0xeb9a9b and 0xeba9dc to 0xebaee1 and 0xebaf9e to 0xebafc0; of the arm of bit 2 set the component's look-up, the two speeds, the move factor and the position's copy, 0xeb7995 to 0xeb7a0e, 0xeb85fe to 0xeb861e and 0xeb8735 to 0xeb88cd, the emitter's own points and their store, 0xeb83ba to 0xeb83ed, 0xeb895b to 0xeb8a38, 0xebbaa8 to 0xebbadc and 0xeb8b59 to 0xeb8b85, the darkness_distance value, 0xeb8d50 to 0xeb8dcd, the two distances, 0xeb88cd to 0xeb8956 and 0xeb8b10 to 0xeb8bed, the distance's share under the owner's id 0, 0xeb8dfd to 0xeb8ef0, the manager's +0x2f8, 0xeb8ef0 to 0xeb8f22, the turn, 0xeb8f4e to 0xeb91a9, the value under the owner's id 1, 0xeb91a9 to 0xeb935f, and the direction's level with the arm's volume, 0xeb8f22 to 0xeb8f48 and 0xeb935f to 0xeb9ae2 less 0xeb99a3 to 0xeb9a9b, and the arm's volume's factors and its set, 0xeb9ae2 to 0xeb9cde, with the two ways out at 0xebba5d and 0xebbadc written as the other arm's and not read, and the owner's id 4 with the "impulse" and the "velocity" values, 0xeb9cde to 0xeba14e, and the owner's id 5 with the "ang_velocity" value, 0xeba14e to 0xeba40d, and the owner's ids 13 and 12 with the manager's slots 21 and 23 or the "ragdoll_slide" value, 0xeba40d to 0xeba706, and the owner's ids 15 and 10 with the "ragdoll_hit" value of this arm and the listener's depth_boy or depth_condor, 0xeba706 to 0xeba9dc, and the "rev_send" and "rev_send_ratio" values with their product given to the send 1, 0xebaee1 to 0xebb103 less 0xebaf9e to 0xebafc0, and the "del_send" and "del_send_ratio" values with their product given to the send 2, 0xebb103 to 0xebb30e, the "room_send_sub" value given to the send 3, 0xebb30e to 0xebb3fd, the filter (sceSndxInstanceSetFilter, in line), 0xebb3fd to 0xebb596, the instance's flags and the two calls of FUN_00ed6ef0, 0xebb596 to 0xebb635, and the motion handed to slot 14, 0xebb635 to 0xebb647; of 20,362 bytes, round 2556E): the matrices of 0xeb7a0e to 0xeb83ab and 0xeb861e to 0xeb8735, the call of FUN_00f0df90 at 0xeb8adf, the pitch of 0xeb8be4 to 0xeb8d50, the request's second switch from 0xebb647 is written whole and the fade's test behind it (to 0xebba51; sceSndxInstanceDoRelease and sceSndxInstanceGetFadeInfo in line; rounds 2562E and 2564E)
 void Object00eb3c90::FUN_00eb6be0(Object016ba7f8 *emitter) /* derived name */
 {
     if (emitter->unknown68 != 0 || emitter->unknown6c >= 3) {
@@ -519,8 +523,10 @@ void Object00eb3c90::FUN_00eb6be0(Object016ba7f8 *emitter) /* derived name */
                      * 0xeb89fc) below 0 gives the first (`vucomiss xmm7, xmm4;
                      * jae 0xebbaa8` at 0xeb8a04), above 1.0 the second
                      * (0xebbaa8 to 0xebbad0), else the place between (its
-                     * first float at 0xebbb21 and 0xebbb25; the rest of it and
-                     * its fourth float were NOT READ) */
+                     * three sums at 0xebbb21 to 0xebbb4b) with 1.0 as its
+                     * fourth float (`mov dword [rsp+0x27c], 0x3f800000` at
+                     * 0xebbb54), where the two ends keep their own (0xeb8a29,
+                     * 0xebbacd) */
                     const Float4 &a = points[0];
                     const Float4 &b = points[1];
                     if (a.x == b.x && a.y == b.y && a.z == b.z) {
@@ -538,7 +544,7 @@ void Object00eb3c90::FUN_00eb6be0(Object016ba7f8 *emitter) /* derived name */
                         else if (t > 1.0f)
                             point = b;
                         else
-                            point = Float4(a.x + dx * t, a.y + dy * t, a.z + dz * t, a.w);
+                            point = Float4(a.x + dx * t, a.y + dy * t, a.z + dz * t, 1.0f);
                     }
                 }
                 /* more than two go through FUN_00f0df90 with the frame's
@@ -700,15 +706,22 @@ void Object00eb3c90::FUN_00eb6be0(Object016ba7f8 *emitter) /* derived name */
                 if (emitter->flags & 0x200) {
                     Rows0134b9f0 rows;
                     FUN_0134b9f0(&rows, node->unknown140.xyzw);
-                    heading =
-                        Float4A(rows.rows[0].x * D_5a8dd80.x + rows.rows[1].x * D_5a8dd80.y +
-                                    rows.rows[2].x * D_5a8dd80.z + rows.rows[3].x * D_5a8dd80.w,
-                                rows.rows[0].y * D_5a8dd80.x + rows.rows[1].y * D_5a8dd80.y +
-                                    rows.rows[2].y * D_5a8dd80.z + rows.rows[3].y * D_5a8dd80.w,
-                                rows.rows[0].z * D_5a8dd80.x + rows.rows[1].z * D_5a8dd80.y +
-                                    rows.rows[2].z * D_5a8dd80.z + rows.rows[3].z * D_5a8dd80.w,
-                                rows.rows[0].w * D_5a8dd80.x + rows.rows[1].w * D_5a8dd80.y +
-                                    rows.rows[2].w * D_5a8dd80.z + rows.rows[3].w * D_5a8dd80.w);
+                    heading = Float4A(rows.rows[0].x * D_5a8dd60.rows[2].x +
+                                          rows.rows[1].x * D_5a8dd60.rows[2].y +
+                                          rows.rows[2].x * D_5a8dd60.rows[2].z +
+                                          rows.rows[3].x * D_5a8dd60.rows[2].w,
+                                      rows.rows[0].y * D_5a8dd60.rows[2].x +
+                                          rows.rows[1].y * D_5a8dd60.rows[2].y +
+                                          rows.rows[2].y * D_5a8dd60.rows[2].z +
+                                          rows.rows[3].y * D_5a8dd60.rows[2].w,
+                                      rows.rows[0].z * D_5a8dd60.rows[2].x +
+                                          rows.rows[1].z * D_5a8dd60.rows[2].y +
+                                          rows.rows[2].z * D_5a8dd60.rows[2].z +
+                                          rows.rows[3].z * D_5a8dd60.rows[2].w,
+                                      rows.rows[0].w * D_5a8dd60.rows[2].x +
+                                          rows.rows[1].w * D_5a8dd60.rows[2].y +
+                                          rows.rows[2].w * D_5a8dd60.rows[2].z +
+                                          rows.rows[3].w * D_5a8dd60.rows[2].w);
                 } else {
                     heading = Float4A(emitter->direction.x, emitter->direction.y,
                                       emitter->direction.z, emitter->direction.w);
@@ -1187,7 +1200,18 @@ void Object00eb3c90::FUN_00eb6be0(Object016ba7f8 *emitter) /* derived name */
      * 1 (0xebb681): the instance started (FUN_00ed6df0), +0x2c becomes 2.
      * 2 (0xebb697): started unless its state has bit 1 (FUN_00ed8100, `test
      * al, 2` at 0xebb6a0), then released (sceSndxInstanceDoRelease in line,
-     * 0xebb6ad to 0xebb79d), +0x2c becomes 2 */
+     * 0xebb6ad to 0xebb79d), +0x2c becomes 2.
+     * 3 (0xebb7aa): the fade (FUN_00ed7010) over the emitter's fadeTime,
+     * read ahead of the handle (0xebb7aa, 0xebb7b4), or over 0.2 where
+     * that is not above 0.00001 (`vucomiss xmm1, xmm0; jae` at 0xebb7c0: the
+     * floats at 0x14da108 and 0x14da130); +0x2c becomes 1.
+     * 4 (0xebb7cf): paused (FUN_00ed6ef0 with 1), +0x2c becomes 3.
+     * 5 (0xebb7ea): the state asked first (kept in r15d across the call at
+     * 0xebb7f9), resumed (FUN_00ed6ef0 with 0), started unless the state
+     * had bit 1 (0xebb801), +0x2c becomes 2.
+     * 6 (0xebb81d): paused, the emitter's request becomes 7 (0xebb82b),
+     * +0x2c becomes 3. 7 (0xebb844): the request becomes 5, +0x2c becomes 3.
+     * 8 (0xebb85d): the fade over 0.2, +0x2c becomes 1 */
     if (entry->unknown2c == 4)
         return;
     switch (request) {
@@ -1201,5 +1225,55 @@ void Object00eb3c90::FUN_00eb6be0(Object016ba7f8 *emitter) /* derived name */
         sceSndxInstanceDoRelease(entry->handle());
         entry->unknown2c = 2;
         break;
+    case 3:
+        /* two calls, each with its +0x2c = 1: the base's compare is a
+         * branch into case 8's block (`jae 0xebb861` at 0xebb7c4: the
+         * 0.2's arm is the one jumped to), the fade's arm its fall (`jmp
+         * 0xebb869` at 0xebb7ca), not a choice of the seconds ahead of one
+         * call */
+        if (emitter->fadeTime > 0.00001f) {
+            FUN_00ed7010(entry->handle(), emitter->fadeTime);
+            entry->unknown2c = 1;
+            break;
+        }
+        FUN_00ed7010(entry->handle(), 0.2f);
+        entry->unknown2c = 1;
+        break;
+    case 4:
+        FUN_00ed6ef0(entry->handle(), true);
+        entry->unknown2c = 3;
+        break;
+    case 5: {
+        const int state = FUN_00ed8100(entry->handle()); /* derived name */
+        FUN_00ed6ef0(entry->handle(), false);
+        if (!(state & 2))
+            FUN_00ed6df0(entry->handle());
+        entry->unknown2c = 2;
+        break;
+    }
+    case 6:
+        FUN_00ed6ef0(entry->handle(), true);
+        emitter->unknownD0 = 7;
+        entry->unknown2c = 3;
+        break;
+    case 7:
+        emitter->unknownD0 = 5;
+        entry->unknown2c = 3;
+        break;
+    case 8:
+        FUN_00ed7010(entry->handle(), 0.2f);
+        entry->unknown2c = 1;
+        break;
+    }
+    /* behind the switch an entry whose +0x2c is 1 (`cmp eax, 1; jne
+     * 0xebba51` at 0xebb663 on the default's way; cases 3 and 8 fall in at
+     * 0xebb876) asks how far the instance's fade has come (the library's
+     * GetFadeInfo in line, 0xebb876 to 0xebba3f) and, past 0.99999
+     * (`vucomiss xmm0, [0x14da134]; jbe` at 0xebba3f), has its +0x2c cleared
+     * (0xebba49). 0xebba51 is the one way out of every case (the guard's
+     * word read again, the jump to the common return at 0xeb6c9f) */
+    if (entry->unknown2c == 1) {
+        if (sceSndxInstanceGetFadeInfo(entry->handle()) > 0.99999f)
+            entry->unknown2c = 0;
     }
 }
