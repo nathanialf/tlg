@@ -234,6 +234,16 @@ void FUN_00ed77f0(u32 handle, u32 send, float level);
 void sceSndxInstanceSetFilter(u32 handle, u32 kind, u32 unknown2, u32 unknown3, float unknown4,
                               float unknown5, float unknown6, u32 unknown7);
 
+/* sceSndxInstanceDoRelease (the name it traces; the parameter's name is derived; its
+ * definition's, src/game/sndx/leaf_00ed7980.cpp): FUN_00eb6be0 holds it in line at 0xebb6ad
+ * to 0xebb79d with the entry's handle */
+void sceSndxInstanceDoRelease(u32 handle);
+
+/* derived names (its definition's, src/game/sndx/leaf_00ed7980.cpp): sceSndxInstanceStart by
+ * the name it traces. FUN_00eb6be0 calls it with the entry's handle in edi and reads no
+ * result (0xebb685, 0xebb6a8, 0xebb80b) */
+int FUN_00ed6df0(u32 handle);
+
 /* derived names (its definition's, src/game/sndx/leaf_00ed7980.cpp). FUN_00eb6be0 calls it
  * with the entry's handle and 0 (`xor esi, esi` at 0xebb600) or 1 (`mov esi, 1` at
  * 0xebb62b); no answer is read behind either call (0xebb607, 0xebb635) */

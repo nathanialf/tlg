@@ -648,6 +648,41 @@ void FUN_00ed6ef0(u32 handle, bool paused) /* derived name */
     }
 }
 
+extern const char D_15c2996[]; /* "DoRelease" */
+extern const char D_15c29a0[]; /* "sceSndxInstanceDoRelease" */
+
+/* derived name: sceSndxInstanceDoRelease's work under the API lock (-3 when the runtime
+ * is not running, or stopped while it ran): command 3 with no argument, as FUN_00eb6be0
+ * holds it in line (the lock 0xebb6b1 to 0xebb6fd, `mov esi, 3`, `xor edx, edx` and `mov
+ * ecx, 1` at 0xebb706 to 0xebb70d, FUN_00ed8e50 at 0xebb715, the lock left 0xebb71c to
+ * 0xebb75f) */
+static inline int sndxInstanceDoReleaseLocked(u32 handle) /* derived name */
+{
+    /* volatile: the API lock's slots (tlg_sndx_lock.h) */
+    volatile s32 current;
+    /* volatile: the API lock's slots (tlg_sndx_lock.h) */
+    volatile s32 next;
+    if (sndxEnter(current, next) != 0)
+        return -3;
+    const int done = FUN_00ed8e50(handle, 3, 0, true, D_15c2996);
+    if (sndxLeave(current, next) != 0)
+        return -3;
+    return done;
+}
+
+/* sceSndxInstanceDoRelease (the name it traces: a fact; the parameter's name is derived):
+ * the executable holds no copy of it out of line: its two texts are referenced by
+ * FUN_00eb6be0 alone (0xebb6ff, 0xebb779), where it stands in line. Its format is "H",
+ * the one of sceSndxInstanceStart (FUN_00ed6df0, 0xed6eac) and of
+ * sceSndxInstanceCancelKeep (FUN_00ed7180, 0xed723c): the handle alone */
+void sceSndxInstanceDoRelease(u32 handle)
+{
+    const int result = sndxInstanceDoReleaseLocked(handle);
+    if ((D_179efa0 & kTraceInstance) || D_5a8e0c4 != 0)
+        FUN_00ef9ba0(0, kTraceInstance, __builtin_return_address(1), result, D_15c29a0, D_15c2950,
+                     handle);
+}
+
 extern const char D_15c2a12[]; /* "CancelKeep" */
 extern const char D_15c2a1d[]; /* "sceSndxInstanceCancelKeep" */
 

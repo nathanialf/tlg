@@ -120,7 +120,7 @@ extern Float4A D_5a8dd80;
  * (0xeb774d to 0xeb7766), makes the entry's +0x2c 5 (0xeb7768) and ends the
  * turn (0xeb7770).
  * With a node whose bit 0 is set and an entry whose +0x2c is not 4 (0xeb7775
- * to 0xeb778e; the other way, 0xebb64f, is not written) the emitter's flags
+ * to 0xeb778e; the other way goes to 0xebb64f) the emitter's flags
  * are read (0xeb7794). With bit 2 clear (`test al, 4; jne 0xeb7995`; that
  * arm is not written) and bit 6 set with bit 1 clear (`and eax, 0x42; cmp
  * eax, 0x40` at 0xeb77ac) the emitter's direction is added to the three
@@ -215,7 +215,7 @@ extern Float4A D_5a8dd80;
  * and 2 the volume to 0 (0xebafb6); without it 1 has the volume set to 0
  * (0xebaed4) ahead of the searches for "rev_send" and on (0xebaee1),
  * which are not written. */
-// NONMATCHING: the head, the "LoopEnd" message and its other arm, the start through the callback handler's call, the join's first test, the category and the request's first tests, the direction's angle, the "ragdoll_hit" value, the category flags read again, the volume with its factor, the five calls of FUN_00eb6250, the "footcontact_speed" and the spell_rate and the scale values with their prints, the "no_buss" search and the category's arms (0xeb6be0 to 0xeb7995, 0xeb83ed to 0xeb85fe, 0xeb8a38 to 0xeb8adf, 0xeb99a3 to 0xeb9a9b and 0xeba9dc to 0xebaee1 and 0xebaf9e to 0xebafc0; of the arm of bit 2 set the component's look-up, the two speeds, the move factor and the position's copy, 0xeb7995 to 0xeb7a0e, 0xeb85fe to 0xeb861e and 0xeb8735 to 0xeb88cd, the emitter's own points and their store, 0xeb83ba to 0xeb83ed, 0xeb895b to 0xeb8a38, 0xebbaa8 to 0xebbadc and 0xeb8b59 to 0xeb8b85, the darkness_distance value, 0xeb8d50 to 0xeb8dcd, the two distances, 0xeb88cd to 0xeb8956 and 0xeb8b10 to 0xeb8bed, the distance's share under the owner's id 0, 0xeb8dfd to 0xeb8ef0, the manager's +0x2f8, 0xeb8ef0 to 0xeb8f22, the turn, 0xeb8f4e to 0xeb91a9, the value under the owner's id 1, 0xeb91a9 to 0xeb935f, and the direction's level with the arm's volume, 0xeb8f22 to 0xeb8f48 and 0xeb935f to 0xeb9ae2 less 0xeb99a3 to 0xeb9a9b, and the arm's volume's factors and its set, 0xeb9ae2 to 0xeb9cde, with the two ways out at 0xebba5d and 0xebbadc written as the other arm's and not read, and the owner's id 4 with the "impulse" and the "velocity" values, 0xeb9cde to 0xeba14e, and the owner's id 5 with the "ang_velocity" value, 0xeba14e to 0xeba40d, and the owner's ids 13 and 12 with the manager's slots 21 and 23 or the "ragdoll_slide" value, 0xeba40d to 0xeba706, and the owner's ids 15 and 10 with the "ragdoll_hit" value of this arm and the listener's depth_boy or depth_condor, 0xeba706 to 0xeba9dc, and the "rev_send" and "rev_send_ratio" values with their product given to the send 1, 0xebaee1 to 0xebb103 less 0xebaf9e to 0xebafc0, and the "del_send" and "del_send_ratio" values with their product given to the send 2, 0xebb103 to 0xebb30e, the "room_send_sub" value given to the send 3, 0xebb30e to 0xebb3fd, the filter (sceSndxInstanceSetFilter, in line), 0xebb3fd to 0xebb596, the instance's flags and the two calls of FUN_00ed6ef0, 0xebb596 to 0xebb635, and the motion handed to slot 14, 0xebb635 to 0xebb647; of 20,362 bytes, round 2556E): the matrices of 0xeb7a0e to 0xeb83ab and 0xeb861e to 0xeb8735, the call of FUN_00f0df90 at 0xeb8adf, the pitch of 0xeb8be4 to 0xeb8d50, the arm at 0xebb64f and the text from 0xebb647 are not written
+// NONMATCHING: the head, the "LoopEnd" message and its other arm, the start through the callback handler's call, the join's first test, the category and the request's first tests, the direction's angle, the "ragdoll_hit" value, the category flags read again, the volume with its factor, the five calls of FUN_00eb6250, the "footcontact_speed" and the spell_rate and the scale values with their prints, the "no_buss" search and the category's arms (0xeb6be0 to 0xeb7995, 0xeb83ed to 0xeb85fe, 0xeb8a38 to 0xeb8adf, 0xeb99a3 to 0xeb9a9b and 0xeba9dc to 0xebaee1 and 0xebaf9e to 0xebafc0; of the arm of bit 2 set the component's look-up, the two speeds, the move factor and the position's copy, 0xeb7995 to 0xeb7a0e, 0xeb85fe to 0xeb861e and 0xeb8735 to 0xeb88cd, the emitter's own points and their store, 0xeb83ba to 0xeb83ed, 0xeb895b to 0xeb8a38, 0xebbaa8 to 0xebbadc and 0xeb8b59 to 0xeb8b85, the darkness_distance value, 0xeb8d50 to 0xeb8dcd, the two distances, 0xeb88cd to 0xeb8956 and 0xeb8b10 to 0xeb8bed, the distance's share under the owner's id 0, 0xeb8dfd to 0xeb8ef0, the manager's +0x2f8, 0xeb8ef0 to 0xeb8f22, the turn, 0xeb8f4e to 0xeb91a9, the value under the owner's id 1, 0xeb91a9 to 0xeb935f, and the direction's level with the arm's volume, 0xeb8f22 to 0xeb8f48 and 0xeb935f to 0xeb9ae2 less 0xeb99a3 to 0xeb9a9b, and the arm's volume's factors and its set, 0xeb9ae2 to 0xeb9cde, with the two ways out at 0xebba5d and 0xebbadc written as the other arm's and not read, and the owner's id 4 with the "impulse" and the "velocity" values, 0xeb9cde to 0xeba14e, and the owner's id 5 with the "ang_velocity" value, 0xeba14e to 0xeba40d, and the owner's ids 13 and 12 with the manager's slots 21 and 23 or the "ragdoll_slide" value, 0xeba40d to 0xeba706, and the owner's ids 15 and 10 with the "ragdoll_hit" value of this arm and the listener's depth_boy or depth_condor, 0xeba706 to 0xeba9dc, and the "rev_send" and "rev_send_ratio" values with their product given to the send 1, 0xebaee1 to 0xebb103 less 0xebaf9e to 0xebafc0, and the "del_send" and "del_send_ratio" values with their product given to the send 2, 0xebb103 to 0xebb30e, the "room_send_sub" value given to the send 3, 0xebb30e to 0xebb3fd, the filter (sceSndxInstanceSetFilter, in line), 0xebb3fd to 0xebb596, the instance's flags and the two calls of FUN_00ed6ef0, 0xebb596 to 0xebb635, and the motion handed to slot 14, 0xebb635 to 0xebb647; of 20,362 bytes, round 2556E): the matrices of 0xeb7a0e to 0xeb83ab and 0xeb861e to 0xeb8735, the call of FUN_00f0df90 at 0xeb8adf, the pitch of 0xeb8be4 to 0xeb8d50, the request's second switch from 0xebb647 is written to its case 2 (0xebb7aa; sceSndxInstanceDoRelease in line; round 2562E): its cases 3 to 8 (0xebb7aa to 0xebb876) and the text from 0xebb876 are not written
 void Object00eb3c90::FUN_00eb6be0(Object016ba7f8 *emitter) /* derived name */
 {
     if (emitter->unknown68 != 0 || emitter->unknown6c >= 3) {
@@ -1177,5 +1177,29 @@ void Object00eb3c90::FUN_00eb6be0(Object016ba7f8 *emitter) /* derived name */
         /* the arm's last statement: the motion handed to the emitter's slot
          * 14 (0xebb635 to 0xebb644) */
         emitter->slot14(&motion);
+    }
+    /* every way that goes on meets here (0xebb64f: from 0xeb7778, 0xeb7783,
+     * 0xeb778e and the arm's end). An entry whose +0x2c is 4 is left as it
+     * is (`cmp eax, 4; je 0xebba51` at 0xebb653); for the others the request
+     * taken at the start (kept at [rsp+0x1c8], loaded at 0xebb647) is
+     * switched on: 1 to 8 through the table at 0x155b1b0 (`dec ecx; cmp ecx,
+     * 7; jbe` at 0xebb65c, the jump at 0xebb67f).
+     * 1 (0xebb681): the instance started (FUN_00ed6df0), +0x2c becomes 2.
+     * 2 (0xebb697): started unless its state has bit 1 (FUN_00ed8100, `test
+     * al, 2` at 0xebb6a0), then released (sceSndxInstanceDoRelease in line,
+     * 0xebb6ad to 0xebb79d), +0x2c becomes 2 */
+    if (entry->unknown2c == 4)
+        return;
+    switch (request) {
+    case 1:
+        FUN_00ed6df0(entry->handle());
+        entry->unknown2c = 2;
+        break;
+    case 2:
+        if (!(FUN_00ed8100(entry->handle()) & 2))
+            FUN_00ed6df0(entry->handle());
+        sceSndxInstanceDoRelease(entry->handle());
+        entry->unknown2c = 2;
+        break;
     }
 }

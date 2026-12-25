@@ -80,3 +80,5 @@ _ZN14Record009fa810C1Ev
 _ZN14Record009fa810C2Ev
 # sceSndxInstanceSetFilter, inlined in FUN_00eb6be0 (0xebb41b to 0xebb591):
 _Z24sceSndxInstanceSetFilterjjjjfffj
+# sceSndxInstanceDoRelease, inlined in FUN_00eb6be0 (0xebb6ff to 0xebb7aa):
+_Z24sceSndxInstanceDoReleasej
