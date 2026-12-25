@@ -81,8 +81,11 @@ class JsUnorderedAccessView : public JsView
     /* the kind 0x19 (0x13248bb) */
     JsUnorderedAccessView() : JsView(0x19) {}
 
-    /* slot 3 (0x149acd0) */
-    inline virtual long UpdateResourceAddress();
+    /* slot 3 (0x149acd0), defined in JsUnorderedAccessView.cpp with the
+     * keyword there (Initialize, in that file, names it without the vtable,
+     * 0x1324f33). The base has no direct call or jump to 0x149acd0: the
+     * slot is its only user. */
+    virtual long UpdateResourceAddress();
 
     /* derived names: the view set up over its resource, which it takes a
      * reference of (the maker inlines it, 0x1324e66 to 0x1324f8d); false

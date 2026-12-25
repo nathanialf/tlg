@@ -29,6 +29,7 @@
 #include "tlg_game_object016b89c8.h"
 #include "tlg_game_object00cef280.h"
 #include "tlg_game_rigidbodyext.h"
+#include "tlg_game_soundlistenerext.h"
 #include "tlg_game_table00205f60.h"
 #include "tlg_game_object016b9958.h"
 #include "tlg_game_object016bdb18.h"
@@ -572,8 +573,13 @@ struct World05938c40 : public Object016b85e0 { /* derived name */
     AtomicRef0045c470<Object016b9108> Camera;
     u8 Light[0x8]; /* +0x2d0: not traced */
     /* +0x2d8: a counted reference emptied by compare-and-swap when it holds
-     * the camera's node (FUN_0060d9d0, 0x60da10) */
-    AtomicRef0045c470<Object016b9108> camera2d8;
+     * the camera's node (FUN_0060d9d0, 0x60da10). The sound manager's
+     * FUN_00eb6be0 takes it as the listener where the emitter and the
+     * manager name none, and reads the listener's word at +0x48 through it
+     * with no adjustment (0xeb6dbd to 0xeb6ddb): a SoundListenerExt at its
+     * declaration (round 2536E; no other unit of src/game names the
+     * member) */
+    AtomicRef0045c470<SoundListenerExt> camera2d8;
     /* +0x2e0: an object whose +0x2b0 holds a record with an int at +0x268
      * (the slot at 0x16b4730 stores AnimationCamera's +0x198 there,
      * 0xafcf47) and a counted reference at +0x100 (0x1b44c3); read through

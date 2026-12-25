@@ -10,8 +10,11 @@
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
 #include "tlg_game_base016cbbf8.h"
+#include "tlg_game_object00f0e560.h"
 #include "tlg_game_object01343880.h"
 #include "tlg_game_object016b9108.h"
+#include "tlg_game_object016ba7c0.h"
+#include "tlg_game_soundlistenerext.h"
 #include "tlg_math.h"
 
 /* derived names: the objects the array at +0xa0 holds (counted, derived
@@ -45,7 +48,9 @@ void FUN_00d5c810(Object016ba7f8 *self);
  * fields are named below, the names already used elsewhere kept with the
  * registered name beside them): Object01343880 (EntityExt) and the link
  * Base016d2068 at +0x38, as Object016ba888 (the constructor clears +0x28,
- * +0x30 and +0x38 before the vptr store, 0xd5bd96 to 0xd5bdaa) */
+ * +0x30 and +0x38 before the vptr store, 0xd5bd96 to 0xd5bdaa; the sound
+ * manager's pass walks the emitters by that link, `mov rbx, [rbx+0x38]` at
+ * 0xebd4a7 in FUN_00ebbba0) */
 class Object016ba7f8 : public Object01343880, public Base016d2068 /* derived name */
 {
   public:
@@ -63,24 +68,48 @@ class Object016ba7f8 : public Object01343880, public Base016d2068 /* derived nam
     virtual void slot14();          /* derived name; FUN_00b4b9b0 in Object016b64f8 */
     virtual void slot15();          /* derived name; the emitter has ended (0xeb680a) */
 
-  private:
-    void *unknown48;                              /* +0x48 */
-    Ref00503fb0<Object016b9108> SoundListenerExt; /* +0x50: registered */
-    void *unknown58;                              /* +0x58 */
-    Name xfade;                                   /* +0x60: registered */
-    int xfadeIdx;                                 /* +0x64: registered */
+    /* The members FUN_00eb6be0 (the sound manager's, called once, 0xebd4a2)
+     * reaches at +0x48, +0x50, +0x58, +0x60, +0x64, +0x6c, +0x70, +0x78,
+     * +0xd4, +0xec and +0x17c are public from that ONE outside function, each
+     * with its site beside it: a member of another class that the function
+     * reads in line was reachable at that site. A second outside function is
+     * not found for them (round 2534E's scans of the base: the callers of
+     * 0xeb6660, 0xeb6be0 and 0xd5c810 hold no other in-line site). */
 
-  public:
+    /* +0x48: the manager's list entry for the emitter's sound, made and
+     * replaced by FUN_00eb6be0 (0xeb6cd9 to 0xeb6d95; nine sites there). */
+    Object016beae0 *unknown48;
+
+    /* +0x50: registered under its class's name, as +0x70 is; FUN_00eb6be0
+     * reads the word at the listener's +0x48 through it with no adjustment
+     * (0xeb6da7, 0xeb6ddb) */
+    Ref00503fb0<class SoundListenerExt> SoundListenerExt;
+
+    /* +0x58: a function FUN_00eb6be0 calls with the emitter and 1 when it is
+     * set and the entry's +0x2c is 2 (`mov rax, [r12+0x58]; test rax, rax;
+     * je; mov esi, 1; mov rdi, r12; call rax` at 0xeb7333 to 0xeb7345 and
+     * again at 0xeb7754 to 0xeb7766; no answer is read there) */
+    void (*unknown58)(Object016ba7f8 *emitter, int value);
+    /* +0x60: registered; FUN_00eb6be0 reads its index and its text
+     * (0xeb70a6, 0xeb70d5) */
+    Name xfade;
+    /* +0x64: registered; FUN_00eb6be0 reads it (0xeb70c0, 0xeb74bb) */
+    int xfadeIdx;
+
     /* +0x68: 1 from SoundSourceLiner's slot 9 before it gives the emitter up
      * (`mov dword [rax+0x68], 1` at 0xb515b8) */
     int unknown68;
 
-  private:
-    int unknown6c;                     /* +0x6c: zero from the constructor */
-    Ref00503fb0<Object016b9108> Sound; /* +0x70: registered */
-    Name soundFx;                      /* +0x78: registered */
+    /* +0x6c: zero from the constructor; FUN_00eb6be0 compares it with 3
+     * unsigned (`cmp dword [r12+0x6c], 3` at 0xeb6c19, `jb` at 0xeb6c1f) */
+    u32 unknown6c;
+    /* +0x70: registered "Sound"; FUN_00eb6be0 reads it (0xeb6cc0) */
+    Ref00503fb0<Object016ba7c0> Sound;
 
-  public:
+    /* +0x78: registered; FUN_00eb6be0 reads its index and its text
+     * (0xeb7039, 0xeb705e) */
+    Name soundFx;
+
     /* +0x7c: registered; the derived class's slot 7 (FUN_00b4b730) puts
      * the object in its array only when it is set, then clears it */
     int has_line;
@@ -111,22 +140,30 @@ class Object016ba7f8 : public Object01343880, public Base016d2068 /* derived nam
 
   public:
     /* +0xd0: registered "request"; set with the state at +0x19c by
-     * FUN_00b4b9b0 */
+     * FUN_00b4b9b0; FUN_00eb6be0 reads and clears it (0xeb76a7, 0xeb76af) */
     int unknownD0;
 
+    /* +0xd4: registered; FUN_00eb6be0 reads it (`mov eax, [r12+0xd4]; test
+     * al, 4` at 0xeb7794) */
+    int flags;
+
   private:
-    int flags;                /* +0xd4: registered */
     float gain;               /* +0xd8: registered */
     float pitch;              /* +0xdc: registered */
     float maxDistance;        /* +0xe0: registered */
     float distanceMultiplier; /* +0xe4: registered */
     float fadeTime;           /* +0xe8: registered */
-    int loop;                 /* +0xec: registered */
-    int unknownf0;            /* +0xf0 */
-    int staticPoint;          /* +0xf4: registered */
-    float scale;              /* +0xf8: registered */
-    float speed;              /* +0xfc: registered */
-    float ang_speed;          /* +0x100: registered */
+
+  public:
+    /* +0xec: registered; FUN_00eb6be0 reads it (0xeb6e5e) */
+    int loop;
+
+  private:
+    int unknownf0;   /* +0xf0 */
+    int staticPoint; /* +0xf4: registered */
+    float scale;     /* +0xf8: registered */
+    float speed;     /* +0xfc: registered */
+    float ang_speed; /* +0x100: registered */
     u8 unknown104[0xc];
     Float4 unknown110;         /* +0x110: VECTOR_W from the constructor */
     float move_factor;         /* +0x120: registered */
@@ -145,7 +182,12 @@ class Object016ba7f8 : public Object01343880, public Base016d2068 /* derived nam
   private:
     int mute;                /* +0x174: registered */
     float darkness_distance; /* +0x178: registered */
-    int category_id;         /* +0x17c: registered */
+
+  public:
+    /* +0x17c: registered; FUN_00eb6be0 sets it once from the instance's
+     * category flags while it is 0 (`cmp dword [r12+0x17c], 0` at 0xeb7620,
+     * the stores at 0xeb764f, 0xeb765d and 0xeb766b) */
+    int category_id;
 };
 
 static_assert(offsetof(Object016ba7f8, node) == 0x28 &&

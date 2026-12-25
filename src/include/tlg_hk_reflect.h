@@ -7743,6 +7743,34 @@ struct hkcdStaticMeshTreeBase {
         /* The section's static tree over the dynamic storage 4: its nodes
          * and domain (the mesh tree's destructor frees the nodes, four bytes
          * each). derived names. */
+        /* A node's box by its index: the domain narrowed node by node on
+         * the way to it, a node's sibling standing behind its subtree (the
+         * fourth byte's upper seven bits). In line twice in the compressed
+         * mesh shape's query (0x127c11 to 0x127cd8, 0x127d10 to 0x127dd8),
+         * each copy with its own two boxes and the two sharing the array of
+         * the two next indices (0x878 of the frame). derived name. */
+        hkAabb getNodeAabb(int nodeIndex) const
+        {
+            hkAabb aabb;
+            aabb.min = domain.min;
+            aabb.max = domain.max;
+            if (nodeIndex != 0) {
+                int i = 0;
+                do {
+                    const hkcdStaticTree::Codec3Axis4 *all = nodes.begin();
+                    int next[2];
+                    next[0] = i + 1;
+                    next[1] = i + (all[i].data & 0xfe);
+                    i = next[next[1] <= nodeIndex];
+                    hkAabb child = hkAabb();
+                    FUN_000a9f10(aabb, all[i].xyz, child);
+                    aabb.min = child.min;
+                    aabb.max = child.max;
+                } while (i != nodeIndex);
+            }
+            return aabb;
+        }
+
         hkArray<hkcdStaticTree::Codec3Axis4> nodes;
         hkAabb domain;
         float codecParms[6];
@@ -7906,6 +7934,7 @@ void FUN_000a9140(hknpCompressedMeshShapeTree *self,
                   hkFinishLoadedObjectFlag flag); /* derived name */
 
 class hkGeometry;
+struct MeshTreeSectionView00104110;
 
 /* What the mesh tree's walk (0x104000, its per-section pass 0x104110) asks
  * of the query it is given (derived names): slot 2 whether a key is wanted
@@ -7919,7 +7948,8 @@ class MeshTreeQuery00104000 /* derived name */
     virtual ~MeshTreeQuery00104000() {}
 
     virtual bool unknownVirtual2(u32 key) const = 0;
-    virtual void unknownVirtual3(const void *section, int primitiveIndex, void *collector) = 0;
+    virtual void unknownVirtual3(const MeshTreeSectionView00104110 *view, int primitiveIndex,
+                                 hkGeometry *collector) = 0;
     virtual const Vec4 *unknownVirtual4() const = 0;
 };
 
@@ -7932,6 +7962,27 @@ struct hknpCompressedMeshShapeTreeDataRunData {
 
 struct hknpCompressedMeshShapeTreeDataRun
     : public hkcdStaticMeshTreeBase::PrimitiveDataRunBase<hknpCompressedMeshShapeTreeDataRunData> {
+};
+
+/* What the mesh tree's per-section pass (0x104110) hands slot 3 of its
+ * query for one section (0x10456f), by the offsets the compressed mesh
+ * shape's query reads (0x127b20): the shared vertices' origin and scale
+ * (0x128134, 0x128139), the section (0x127b57), its primitives (0x127bde),
+ * the vertex words a custom primitive counts from in units of eight bytes
+ * (0x127e76, 0x127fdc, 0x12811d), the custom primitives' 16-bit words
+ * (0x127df6) and the section's data runs (0x127b5b). The pass itself is not
+ * written: bytes 0x20 to 0x47 and 0x58 to 0x5f are not read by the query
+ * and stay pads until it is. field names derived */
+struct MeshTreeSectionView00104110 /* derived name */ {
+    Vec4 origin;
+    Vec4 scale;
+    u8 pad20[40];
+    const hkcdStaticMeshTreeBase::Section *section;
+    const hkcdStaticMeshTreeBase::Primitive *primitives;
+    u8 pad58[8];
+    const u64 *vertices;
+    const u16 *customPrimitives;
+    const hknpCompressedMeshShapeTreeDataRun *dataRuns;
 };
 
 /* Its hkClass 0x57be2a0 (size 0xa0, no members of its own) has the mesh
@@ -8292,6 +8343,25 @@ extern const hkClassMember D_1695f50[]; /* derived name: hknpShapeInstance's rec
  * names. */
 void FUN_00169c90(int shapeType, const Vec4 *vertices, int numVertices, int scaleMode,
                   Vec4 &scaleInOut, float &radiusInOut, Vec4 &offsetOut);
+
+/* The three geometries the compressed mesh shape's query writes a custom
+ * primitive as, each by its registers at the one call read (0x128578,
+ * 0x128470, 0x128612): a convex hull of scaled vertices (0x1698f0; the
+ * radius in xmm0, its place among the parameters not fixed by the call), a
+ * capsule between two points under a transform (0x189d70) and a sphere
+ * (0x188ed0). derived names. */
+void FUN_001698f0(const Vec4 *vertices, int numVertices, int mode, const Vec4 &scale,
+                  const Vec4 &offset, hkGeometry *geometryOut, float radius, int material);
+void FUN_00189d70(const Vec4 &start, const Vec4 &end, float radius, int heightSamples,
+                  int thetaSamples, const Mat4 &transform, hkGeometry *geometryOut);
+void FUN_00188ed0(const Vec4 &center, float radius, int n, hkGeometry *geometryOut, int material);
+
+/* The steps of a custom primitive's vertices packed in 32 bits (11, 11
+ * and 10: 1/2047, 1/2047, 1/1023, 1) and in 16 (5, 5 and 6: 1/31, 1/31,
+ * 1/63, 1), each reached through the table of addresses (0x127e7a,
+ * 0x127fe4). */
+extern Vec4 D_16dc740;
+extern Vec4 D_16dc730;
 extern const hkClassEnum D_16960b0[]; /* derived name: its one enum */
 
 /* derived name: what slot 24 of hknpShape does by default (0x169e50, 0x51d
@@ -13487,7 +13557,7 @@ class hknpFirstPersonGun : public hkReferencedObject
      * hint's, cookbook 164), while the derived guns' destructors, which do
      * not see the definition, call it (0x15802c, 0x159744). The vtable and
      * both variants are emitted with slot 5, the key function. */
-    inline virtual ~hknpFirstPersonGun();
+    virtual ~hknpFirstPersonGun();
 
     /* The class allocator's delete, for the guns derived from it too:
      * their deleting destructors free at the recorded size (0x156680 for

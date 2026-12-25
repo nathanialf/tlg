@@ -7,6 +7,7 @@
 #include "tlg_game_buffer00d650e0.h"
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
+#include "tlg_game_object00f0e560.h"
 #include "tlg_game_object016b9108.h"
 
 /* derived names: the object Object016ba7c0 holds at +0x38: an object of the
@@ -15,13 +16,6 @@
 struct Source00d56ed0 : Object016b9108 { /* derived name */
     u8 unknown24[0x4];
     Buffer00d650e0 buffer28; /* +0x28 */
-};
-
-/* derived names: what Object016ba7c0 points to at +0x48: an int at +0x8 that
- * FUN_00d56ed0 sets to 1 before it lets go of it. Not traced further. */
-struct Signal00d56ed0 { /* derived name */
-    u8 unknown0[0x8];
-    int done8; /* +0x8 */
 };
 
 /* derived names: the class whose vtable is at 0x16ba7c0
@@ -43,7 +37,9 @@ class Object016ba7c0 : public Object016b9108, public Base016d2068 /* derived nam
 
     AtomicRef0045c470<Source00d56ed0> held38; /* +0x38 */
     Name name40;                              /* +0x40 */
-    Signal00d56ed0 *signal48;                 /* +0x48 */
+    /* +0x48: the owner of the manager's list entries for this sound
+     * (tlg_game_object00f0e560.h; 0xeb6cca) */
+    Owner016beae0 *signal48;
 };
 
 #endif

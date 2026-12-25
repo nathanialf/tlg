@@ -3,6 +3,8 @@
 #ifndef TLG_GAME_OBJECT013B9D70_H
 #define TLG_GAME_OBJECT013B9D70_H
 
+#include "tlg_game_object016b9108.h"
+
 #include "tlg_types.h"
 #include "tlg_game_array.h"
 #include "tlg_game_array01343a80.h"
@@ -13,6 +15,7 @@
 #include "tlg_game_node.h"
 #include "tlg_game_object016be370.h"
 #include "tlg_game_objectlist.h"
+#include "tlg_game_soundlistenerext.h"
 
 class Object016ba7c0; /* tlg_game_object016ba7c0.h */
 class Object016ba7f8; /* tlg_game_object016ba7f8.h */
@@ -126,9 +129,14 @@ class Object016ba8e0 /* derived name */
     int unknown150;   /* +0x150: slots 13 and 15 */
     int unknown154;   /* +0x154: slots 13 and 16 */
     int unknown158;   /* +0x158: slots 17 and 18 */
-    void *unknown160; /* +0x160 */
 
   protected:
+    /* +0x160: the listener Object00eb3c90's FUN_00eb6be0 takes when the
+     * emitter names none (0xeb6db1); the word at the listener's +0x48 is
+     * read through it with no adjustment (0xeb6ddb), so it is a
+     * SoundListenerExt at its declaration (round 2536E). Reached by that one
+     * function, a member of the derived class */
+    SoundListenerExt *unknown160;
     /* +0x168: a counted reference to a heap of the table, another thread
      * may replace it; released by the destructor 0x13b9d70 (`mov r14,
      * [r12+0x168]; mov qword [r12+0x168], 0`), set to a new heap by

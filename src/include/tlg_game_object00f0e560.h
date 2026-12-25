@@ -40,10 +40,12 @@ class Object013cd310 /* derived name */
         return sound.id;
     }
 
-  protected:
-    /* +0x8: 0 when built (0xeb6d22, 0xebbc54, 0xebe5d5), 1 before the
-     * entry is deleted (0xeb6cf6, 0xebe648); read and written as a dword
-     * by every user found */
+    /* +0x8: 0 when built (0xeb6d22, 0xebd59b, 0xebbc54, 0xebe5d5), 1 before
+     * the entry is deleted; read and written as a dword by every user
+     * found. Public: two functions outside the class write the 1 ahead of
+     * the deleting call through slot 1, FUN_00eb6be0 (0xeb6cf6) and
+     * FUN_00ebe480 (`mov dword [r15+8], 1; mov rdi, r15; mov rax, [r15];
+     * call [rax+8]` at 0xebe648) */
     int unknown8;
 
     SoundHandle sound; /* +0xc */
@@ -102,33 +104,47 @@ void FUN_00ed7e60(int handle, u32 xfader);
 void FUN_00ed7180(int handle);
 void FUN_00ed5e10(int handle);
 
-/* derived names: the owner of the entries below, which counts them at +0x84 */
-struct Owner016beae0 { /* derived name */
-    u8 unknown0[0x84];
+/* derived name: the state bits of a handle's instance (FUN_00eb6be0 tests
+ * bit 8, `test ah, 1` at 0xeb6e0d); defined in
+ * src/game/sndx/leaf_00ed7980.cpp */
+int FUN_00ed8100(u32 handle);
+
+/* derived names: the owner of the entries below, which counts them at
+ * +0x84: what the registered class "Sound" (Object016ba7c0) points to at
+ * +0x48 (0xeb6cca). Its class is not traced. */
+struct Owner016beae0 { /* derived name; field names derived */
+    u8 unknown0[0x8];
+    /* +0x8: set to 1 by FUN_00d56ed0 before the sound lets go of it */
+    int done8;
+    /* +0xc: its handle of the sound runtime, negative for none (`cmp dword
+     * [rbx+0xc], 0; js` at 0xeb6cd3) */
+    int handle;
+    u8 unknown10[0x74];
     int count84; /* +0x84 */
 };
 
 /* derived names: the class whose vtable is at 0x16beae0
- * (config/vtables.derived.base.txt; built by FUN_00eb6be0), an entry of an
- * intrusive list over Object00f0e560 holding a handle of the sound runtime
- * (+0xc, negative for none) and another at +0x28. Its destructor
- * (0xebf4d0; the deleting one 0xebf580, leaf_00ebf4d0.cpp) gives the handle
- * back, tells its owner (+0x20) there is one fewer, then the base takes it
- * out of its list. */
+ * (config/vtables.derived.base.txt), an entry of an intrusive list over
+ * Object00f0e560 holding a handle of the sound runtime (+0xc, negative for
+ * none) and another at +0x28. Its destructor (0xebf4d0; the deleting one
+ * 0xebf580, leaf_00ebf4d0.cpp) gives the handle back, tells its owner
+ * (+0x20) there is one fewer, then the base takes it out of its list.
+ * 0x40 bytes: both places that build one ask operator new for that (`mov
+ * edi, 0x40` at 0xeb6d07 and at 0xebd57a). */
 class Object016beae0 : public Object00f0e560 /* derived name */
 {
   public:
-    /* The one place that builds an entry is FUN_00eb6be0 (0xeb6d07 to
-     * 0xeb6d90): after the list's push, this class's vtable, the owner
-     * (0xeb6d6b), one 8-byte store of 0xffffffff at +0x28 (0xeb6d6f: no
-     * second handle, and a dword 0 at +0x2c joined to it), a dword 0 at
-     * +0x30 (0xeb6d73), the owner's count raised (0xeb6d7b), then four
-     * single byte stores at +0x34 to +0x37 (0xeb6d81, 0xeb6d86, 0xeb6d8b,
-     * 0xeb6d90), the pair's two bytes each on its own. Inferred, not
-     * measured in a caller yet: that the three dwords are written ahead of
-     * the count and the four bytes behind it, as the base's order has
-     * them; the widths of +0x2c and +0x30 are the stores', their
-     * signedness is not shown here. */
+    /* Two places of the base build an entry, each in line: FUN_00eb6be0
+     * (0xeb6d07 to 0xeb6d90) and FUN_00ebbba0 (0xebd57a to 0xebd617), with
+     * the same stores in the same order: after the list's push, this
+     * class's vtable, the owner (0xeb6d6b, 0xebd5f2), one 8-byte store of
+     * 0xffffffff at +0x28 (0xeb6d6f, 0xebd5f6: no second handle, and a
+     * dword 0 at +0x2c joined to it), a dword 0 at +0x30 (0xeb6d73,
+     * 0xebd5fa), the owner's count raised (0xeb6d7b, 0xebd602), then four
+     * single byte stores at +0x34 to +0x37 (0xeb6d81 to 0xeb6d90, 0xebd608
+     * to 0xebd617), the pair's two bytes each on its own. Neither place
+     * stores at +0x38. The widths of +0x2c and +0x30 are the stores';
+     * their signedness is not shown here. */
     Object016beae0(Object00f0e560 **head, Owner016beae0 *owner) : Object00f0e560(head), owner(owner)
     {
         other28.id = -1;
@@ -172,14 +188,37 @@ class Object016beae0 : public Object00f0e560 /* derived name */
         }
     }
 
+    /* +0x20: compared from outside the class by FUN_00eb6be0 (0xeb6ce3):
+     * public, inferred from that one site; a second outside function that
+     * reads it is not found */
+    Owner016beae0 *owner;
+
+    SoundHandle other28; /* +0x28 */
+    /* +0x2c: written from outside the class by two functions: cleared by
+     * FUN_00eb6be0 (0xeb6f5f), set to 2 by FUN_00ebbba0 (`mov dword
+     * [r15+0x2c], 2` at 0xebd697): public */
+    int unknown2c;
+
   private:
-    Owner016beae0 *owner; /* +0x20 */
-    SoundHandle other28;  /* +0x28 */
-    int unknown2c;        /* +0x2c */
-    int unknown30;        /* +0x30 */
-    s8 unknown34;         /* +0x34 */
-    s8 unknown35[2];      /* +0x35 */
-    s8 unknown37;         /* +0x37 */
+    int unknown30; /* +0x30 */
+
+  public:
+    /* +0x34 to +0x37: written from outside the class by FUN_00eb6be0 where
+     * it starts a sound (`mov byte [r14+0x34], 0xfe; mov word [r14+0x35],
+     * 0xffff; mov byte [r14+0x37], 0xff` at 0xeb7095 to 0xeb70a1, after
+     * the new handle's store and the second handle's -1): public from that
+     * site */
+    s8 unknown34;    /* +0x34 */
+    s8 unknown35[2]; /* +0x35 */
+    s8 unknown37;    /* +0x37 */
+
+  private:
+    /* +0x38: eight bytes neither building place stores (the last store of
+     * each is the byte at +0x37, 0xeb6d90 and 0xebd617); no user is read
+     * yet, so no type is claimed */
+    u8 unknown38[0x8];
 };
+
+static_assert(sizeof(Object016beae0) == 0x40, "Object016beae0");
 
 #endif

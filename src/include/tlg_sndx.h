@@ -194,4 +194,141 @@ inline void sceSndxCategorySetVolume(u32 category, float volume)
                      category, volume);
 }
 
+/* derived names: request `request` of a resource played, by its place or by
+ * the request's name (sceSndxInstancePlay and sceSndxInstancePlayByName by
+ * the names they trace; src/game/sndx/leaf_00ed7980.cpp). The sound
+ * manager's FUN_00eb6be0 calls both with the request 3 and keeps the
+ * instance's handle they answer (0xeb7062, 0xeb7076, 0xeb707b) */
+int FUN_00ed6a80(u32 resource, u32 request);
+int FUN_00ed6c20(u32 handle, const char *name, u32 request);
+
+/* derived name: the category flags of the instance of `handle` through `flags`
+ * (sceSndxInstanceGetCategoryFlags by the name it passes on; its definition is
+ * src/game/sndx/leaf_00ed7980.cpp's). FUN_00eb6be0 calls it with the entry's handle and reads
+ * the word it fills (0xeb7637, 0xeb763c) */
+void FUN_00ed7980(u32 handle, u32 *flags);
+
+static const u32 kTraceInstance = 0x1000; /* derived name: the instances' trace bit */
+
+/* volatile: no code of the executable stores to it (leaf_00ed7980.cpp's) */
+extern volatile s32 D_5a8e0c4; /* derived name */
+
+/* derived name: the crossfaders an instance has (leaf_00ed7980.cpp's) */
+extern u32 D_179ef94;
+
+extern const char D_15c2ca8[]; /* the report of a crossfader past the count; its text is not read */
+extern const char D_15c2cca[]; /* "SetXfaderByName" */
+extern const char D_15c2cda[]; /* "sceSndxInstanceSetXfaderByName" */
+extern const char D_15c2cf9[]; /* "H U H T" */
+
+/* derived name: sceSndxInstanceSetXfaderByName's work under the API lock (-3 when the runtime is
+ * not running, or stopped while it ran), read in line in FUN_00eb6be0 (0xeb70d9 to 0xeb7467):
+ * a crossfader past the count is reported (line 5623, 0xeb7354); else the instance of `handle`
+ * is taken under the caller's name (0xeb715b) and locked (0xeb7183 to 0xeb71f6), the crossfader
+ * set by FUN_00f0d120 with the resource and the name (0xeb7229) and its bit of the mask set, or
+ * cleared when that failed (0xeb7245, 0xeb7387), then the instance unlocked and let go (0xeb7399
+ * to 0xeb73ff) */
+inline int sndxInstanceSetXfaderByNameLocked(int handle, u32 xfader, int resource,
+                                             const char *name) /* derived name */
+{
+    SndxInstance05a8e008 *instance;
+    /* volatile: the API lock's slots (tlg_sndx_lock.h) */
+    volatile s32 current;
+    /* volatile: the API lock's slots (tlg_sndx_lock.h) */
+    volatile s32 next;
+    if (sndxEnter(current, next) != 0)
+        return -3;
+    int done;
+    if (xfader >= D_179ef94) {
+        done = FUN_00ed8740(-7, 0, 5623, D_15c2ca8, xfader);
+    } else {
+        done = FUN_00ed88e0(handle, true, D_15c2cca, &instance);
+        if (done >= 0) {
+            sndxInstanceLock(instance);
+            done = FUN_00f0d120(&instance->xfaders[xfader], resource, 0, 0, name);
+            if (done >= 0)
+                instance->xfaderMask |= 1ULL << xfader;
+            else
+                instance->xfaderMask &= ~(1ULL << xfader);
+            sndxInstanceUnlock(instance);
+            sndxInstanceRelease(instance);
+        }
+    }
+    if (sndxLeave(current, next) != 0)
+        return -3;
+    return done;
+}
+
+/* the name it traces ("H U H T": the instance's handle, the crossfader, the resource's handle and
+ * the name's text, 0xeb7485 to 0xeb74b1); no address of its own: FUN_00eb6be0 holds it in line
+ * (first at 0xeb70b4 to 0xeb74b6) and reads its answer (`test r13d, r13d; js` at 0xeb74b6).
+ * Crossfader `xfader` of the instance of `handle` set to the entry `name` of the resource */
+inline int sceSndxInstanceSetXfaderByName(int handle, u32 xfader, int resource, const char *name)
+{
+    const int result = sndxInstanceSetXfaderByNameLocked(handle, xfader, resource, name);
+    if ((D_179efa0 & kTraceInstance) || D_5a8e0c4 != 0)
+        FUN_00ef9ba0(0, kTraceInstance, __builtin_return_address(1), result, D_15c2cda, D_15c2cf9,
+                     handle, xfader, resource, name);
+    return result;
+}
+
+/* derived name: a command of kind `unknown1` sent to the instance of `handle` with what it
+ * carries (src/game/sndx/leaf_00ed7980.cpp declares it for its own callers) */
+int FUN_00ed8e50(u32 handle, u32 unknown1, void *unknown2, bool unknown3, const char *caller);
+
+/* derived name: an instance's callback as the runtime keeps it: its last parameter is the pointer
+ * the caller gave with the handler, of no type to the runtime (traced as "P", 0xeb75bc). The
+ * parameters are the game's handler's (FUN_00eb6840, leaf_00eb6840.cpp); the first's and the
+ * fourth's types are INFERRED there */
+typedef int (*SndxCallbackHandler)(void *, int event, int number, int, const char *marker,
+                                   void *argument); /* derived name */
+
+/* derived name: what command 0x26 of an instance carries: the handler stored at +0 and its
+ * argument at +8 of the block handed to FUN_00ed8e50 (0xeb7541, 0xeb7549, `lea rdx, [rsp+0x220]`
+ * at 0xeb752c) */
+struct SndxCallbackCommand { /* derived name; field names derived */
+    SndxCallbackHandler handler;
+    void *argument;
+};
+
+static const u32 kCommandSetCallbackHandler = 0x26; /* derived name: `mov esi, 0x26` at 0xeb7534 */
+
+extern const char D_15c2bea[]; /* "SetCallbackHandler" */
+extern const char D_15c2bfd[]; /* "sceSndxInstanceSetCallbackHandler" */
+extern const char D_15c2c1f[]; /* "H P P" */
+
+/* derived name: sceSndxInstanceSetCallbackHandler's work under the API lock (-3 when the runtime
+ * is not running, or stopped while it ran), read in line in FUN_00eb6be0 (0xeb74d0 to 0xeb759d):
+ * the command sent under the caller's name (0xeb7551) */
+inline int sndxInstanceSetCallbackHandlerLocked(int handle, SndxCallbackHandler handler,
+                                                void *argument) /* derived name */
+{
+    SndxCallbackCommand command;
+    /* volatile: the API lock's slots (tlg_sndx_lock.h) */
+    volatile s32 current;
+    /* volatile: the API lock's slots (tlg_sndx_lock.h) */
+    volatile s32 next;
+    if (sndxEnter(current, next) != 0)
+        return -3;
+    command.handler = handler;
+    command.argument = argument;
+    const int done = FUN_00ed8e50(handle, kCommandSetCallbackHandler, &command, true, D_15c2bea);
+    if (sndxLeave(current, next) != 0)
+        return -3;
+    return done;
+}
+
+/* the name it traces ("H P P": the instance's handle, the handler and its argument, 0xeb75b5 to
+ * 0xeb75e5); no address of its own: FUN_00eb6be0 holds it in line (0xeb74c4 to 0xeb75ea) and does
+ * not read an answer (ebx is traced at 0xeb75c8 and not used after 0xeb75ea). The instance of
+ * `handle` given the handler the runtime calls with `argument` */
+inline void sceSndxInstanceSetCallbackHandler(int handle, SndxCallbackHandler handler,
+                                              void *argument)
+{
+    const int result = sndxInstanceSetCallbackHandlerLocked(handle, handler, argument);
+    if ((D_179efa0 & kTraceInstance) || D_5a8e0c4 != 0)
+        FUN_00ef9ba0(0, kTraceInstance, __builtin_return_address(1), result, D_15c2bfd, D_15c2c1f,
+                     handle, handler, argument);
+}
+
 #endif
