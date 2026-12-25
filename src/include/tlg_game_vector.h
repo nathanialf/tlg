@@ -155,9 +155,9 @@ struct Matrix01343ce0 { /* derived name */
  * constants as floats (VECTOR_W's and VECTOR_X's one load a lane, 0x134420e to 0x134423c and
  * 0x1344246 to 0x1344262; VECTOR_Y's and VECTOR_Z's as one aligned vector each, 0x1344216 and
  * 0x1344232), never as two 64-bit words, which a lane read and stored on its own gives */
-/* D180: the force-inline mark: the base holds this body in line at three sites (0x1343d60 in
- * FUN_01343ce0, 0x2091ab in FUN_00208ba0, 0x133bfaf in FUN_013398d0) at a price the inliner
- * refuses with and without the keyword. */
+/* D180: the force-inline mark: the base holds this body in line at two sites (0x1343d60 in
+ * FUN_01343ce0, 0x2091ab in FUN_00208ba0) at a price the inliner refuses with and without the
+ * keyword. The site in FUN_013398d0 is the node matrix's inverse(), by its default (D182). */
 static FORCEINLINE Matrix01343ce0 inverse(const Matrix01343ce0 &matrix) /* derived name */
 {
     Matrix01343ce0 result;

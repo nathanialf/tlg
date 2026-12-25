@@ -109,8 +109,8 @@ static float shareOfWay(const Float4 &side, const Float4A &point, const Float4A 
     const float toX = to.x - point.x;
     const float toY = to.y - point.y;
     const float toZ = to.z - point.z;
-    return sqrtf(fromX * fromX + fromY * fromY + fromZ * fromZ) <
-                   sqrtf(toX * toX + toY * toY + toZ * toZ)
+    return sqrtf(toX * toX + toY * toY + toZ * toZ) >
+                   sqrtf(fromX * fromX + fromY * fromY + fromZ * fromZ)
                ? 0.0f
                : 1.0f;
 }
@@ -157,8 +157,8 @@ static float shareOfWay(const Float4 &side, const Float4A &point, const Float4A 
 // NONMATCHING: every stretch has its statements (2,952 bytes in the base; rounds 2504S to 2512S); not
 // equal: in the third stretch the point is read and stored ahead of the index here, behind it in the
 // base (0x78e2e1, 0x78e309); fmodf's call stands inside the arm of its reader here, ahead of the test
-// in the base (0x78e6c0); the count's test at 0x78e74a is `dec` and a sign test in the base, a
-// compare with nothing here; the record's point is one aligned move in the base (0x78e812)
+// in the base (0x78e6c0); the record's point is one aligned move in the base (0x78e812); the two ends
+// of the second share are read whole in the base, by lanes here (0x78e8f8)
 void Object016ad548::slot6(const Start00774760 *start)
 {
     Object00774560::slot6(start);
@@ -228,9 +228,11 @@ void Object016ad548::slot6(const Start00774760 *start)
         record.unknownc = 0.1f;
         FUN_007a5270(&walker.elements, &record, &target, &way.position);
         const PathPoint00b0bbf0 &found = walker.edges[record.found];
-        /* the point found is kept by value (its halves at 0x78e844 and
-         * 0x78e848, used again past the call) and handed in a place of the
-         * call's own, which no later local shares (0x78e84c, [rbp-0xb0]) */
+        /* the point found is kept by value: its halves are read once (0x78e844,
+         * 0x78e848), the low one kept over the call (stored at 0x78e861, read
+         * again at 0x78e8a6; the high one stays in a register, read at 0x78e8ad);
+         * the copy handed on is the call's own, stored by lanes at [rbp-0xb0]
+         * (0x78e868, 0x78e881, 0x78e887, 0x78e891) and handed at 0x78e84c */
         const Float4 point = record.point;
         FUN_0078ecf0(&found, Float4A(point));
         const bool rising = found.end.y > found.position.y;
@@ -246,10 +248,15 @@ void Object016ad548::slot6(const Start00774760 *start)
     FUN_00790760(&rotation, edge.side.x, edge.side.y, edge.side.z, reference.x, reference.y,
                  reference.z, walker.member1c0.unknown30);
     const int state = unknown68->unknown1c18;
-    if (state == 26 || state == 27)
+    switch (state) {
+    case 26:
+    case 27:
         unknownb0 = Float4A(VECTOR_W);
-    else if (state == 25)
+        break;
+    case 25:
         unknownb0 = rotationY(180.0f).xyzw;
+        break;
+    }
     const Float4A back(-rotation.x, -rotation.y, -rotation.z, rotation.w);
     Float4A turned;
     FUN_013439c0(&turned, &back, &start->rotationd0.xyzw);

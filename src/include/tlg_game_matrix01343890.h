@@ -7,6 +7,7 @@
 
 #include "tlg_libc.h"
 #include "tlg_math.h"
+#include "tlg_types.h"
 
 /* derived name: a row of the node's matrices, four floats as plain data
  * aligned 16, with no constructor: the constructor copies each row from a
@@ -71,8 +72,11 @@ struct Matrix01343890 { /* derived name */
  * moved here whole: the same test and the same cofactors stand in FUN_01343ce0 (the test at
  * 0x1343f0c, the cofactors 0x1343f1a to 0x134420c) and in FUN_00208ba0 (0x209399) ahead of an
  * arm that is not inverse()'s. INFERRED to be one function for both: no byte shows the
- * boundary; the rows of inverse()'s users are its measure */
-static inline bool invertRows(const Float4A *m, Float4A *result) /* derived name */
+ * boundary; the rows of inverse()'s users are its measure. FORCEINLINE as tlg_game_vector.h's
+ * inverse() is: leaf_00208ba0.cpp's unit holds a call of each inverse() (FUN_01343ce0's stands
+ * at 0x1343d60 to 0x13442a0, FUN_00208ba0's and FUN_013398d0's beside it), so this function
+ * has two call sites in that unit and the base has no call there */
+static FORCEINLINE bool invertRows(const Float4A *m, Float4A *result) /* derived name */
 {
     const float zw01 = m[0][2] * m[1][3] - m[0][3] * m[1][2];
     const float zw02 = m[0][2] * m[2][3] - m[0][3] * m[2][2];

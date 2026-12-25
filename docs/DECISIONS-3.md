@@ -631,7 +631,7 @@ with a static array that a second unit comes to emit.
 - One caller a unit (run r19): in line by the one-use bonus.
 - The mark (run r22, round 2584D): no function `inverse` or `invertRows` is left in the object; FUN_01343ce0 holds the body in line with the base's frame alignment and its two calls alone; FUN_00208ba0 holds no call of the inverse.
 - The row (run r25, round 2586D): with the mark and the identity's rows assigned whole, FUN_01343ce0 is 1,505 of 1,505 B, 264 of 264 instructions, its relocations identical. Its row is laid with this decision.
-- The mark stands on `inverse()` alone: `invertRows()`, the shared cofactors, comes in line by its price with no mark, and the three rowed functions that share it (FUN_007563b0, FUN_00753b90, FUN_007540e0) stay equal.
+- The mark stands on `inverse()` alone (superseded by D182 for a unit that calls both `inverse()` forms; D182 also re-attributes the site in FUN_013398d0 to the node matrix's form): `invertRows()`, the shared cofactors, comes in line by its price with no mark, and the three rowed functions that share it (FUN_007563b0, FUN_00753b90, FUN_007540e0) stay equal.
 
 **Source forms excluded.** No mark with the keyword, by runs r18, r20 and r21. One caller a unit, by the base's one initialiser for both callers' statics. The body written out at each site, by the base: three copies of the same statements in the same order are one function's text.
 
@@ -643,3 +643,35 @@ with a static array that a second unit comes to emit.
 - FUN_00208ba0 and FUN_013398d0 are drafts. The mark's equal witness is FUN_01343ce0 alone, and the third site was not measured by a mini.
 
 **Trigger to revisit.** A site in the base where this body is a call; FUN_01343ce0 equal without the mark; or a cheaper text of the body that the inliner takes at two sites.
+
+## D182. `invertRows()`, the cofactors two `inverse()` forms share, carries the force-inline mark: one unit calls both forms and the base holds the body in line at each (2026-12-25)
+
+**The question.** `invertRows()` (derived name, `src/include/tlg_game_matrix01343890.h`) is the cofactor inverse of four rows. Two `inverse()` forms call it: the vectors' matrix's (`src/include/tlg_game_vector.h`, marked under D180) and the node matrix's (`src/include/tlg_game_transform00c587f0.h`). D180 said the shared body comes in line by its price with no mark. That held while each unit called one form. `leaf_00208ba0.cpp` holds FUN_00208ba0, FUN_013398d0 and FUN_01343ce0, whose statics one initialiser makes (FUN_00208600, a row), and it calls both forms, so `invertRows()` has two call sites in that unit.
+
+**The base (read by tree d, round 2598D; `D182_evidence.txt` of that round).**
+- FUN_013398d0: the test at 0x133beb7 behind the mask at 0x133beaf, the float run 0x133bdd0 to 0x133c141 (881 B) with no call in it; the default for a matrix with no inverse is stored as constants AHEAD of the test (zero at 0x133be9d, 1.0 at 0x133bec7, 0x133bed0, 0x133bed9) and reads no static.
+- FUN_01343ce0 (a row): the test at 0x1343f0c, the run 0x1343d60 to 0x134420c (1,196 B); the default BEHIND the test, 0x134420e to 0x1344262, read from the unit's statics.
+- FUN_00208ba0: the test at 0x209399, the run 0x2091a2 to 0x2096c5 (1,315 B); the default 0x2096c7 to 0x20971b from the same statics.
+- The two defaults in one unit are two texts: statics an initialiser makes at run time cannot be folded to constants in one function and read from memory in two others. So the unit called two `inverse()` forms over one body, and D180's mark on the vectors' form does not reach the site in FUN_013398d0.
+- No copy of the body out of line was found: of 212 tests against a 1e-5 in the base, 44 sites in 34 functions hold a straight float run of 500 B or more, and none of those functions is the body alone (the smallest holders are callers with the body inside).
+
+**The compiler's rule.** As D180 cites (LLVM 3.7.1, InlineCost.cpp 1114 to 1117, InlineCost.h 30 and 33): a function with local linkage and one use goes in line by the last-call bonus; with two uses it is priced against the game module's limit of 175 (`tools/game_module.py`, D85).
+
+**The measurement (tree d; the gate's compiler pair).**
+- `static inline`, both forms called in the unit (run r33, round 2596D): FUN_01343ce0 is 244 of 1,505 B, a call. One row lost.
+- `inline` without `static` (run r36, round 2598D): FUN_01343ce0 244 of 1,505 B, FUN_007563b0 1,235 of 1,619, FUN_007540e0 2,107 of 2,479: a call at every site, the one-site units too. Three rows lost.
+- The mark with the draft in its own unit (run r37): FUN_01343ce0 equal at 1,505, FUN_00208600 equal at 780, FUN_007563b0, FUN_007540e0, FUN_00753b90 and FUN_00207b30 equal; no row lost.
+- The mark with the draft moved into the unit (run r35): the same rows equal, and the eight rowed units outside the worker's list that include the header directly are equal (FUN_013435f0, FUN_00c8ada0, FUN_00d0c4f0, FUN_00760bf0, FUN_00517520, FUN_00606f00, FUN_00790530, FUN_0077bec0).
+- The landing's gate measured the 2,132 rowed units that reach the header through another header.
+
+**Source forms excluded.** `static inline` and plain `inline`, by the runs above. No keyword, a fortiori (D180). The body written once for each form: two texts of one thing. One caller a unit: refused by the unit's one initialiser and by the three functions' constants, which stand within 0x110 bytes of each other (0x14d324c, 0x14d3340, 0x14d335c).
+
+**Decision.** `FORCEINLINE` stands on `invertRows()` under D174 (II). `tools/dev_native_allow.txt` names it. D180's line that the shared body needs no mark is superseded for a unit that calls both forms, and D180's third site (0x133bfaf in FUN_013398d0) is a site of the node matrix's `inverse()`, not of the vectors': it remains a site of the shared body.
+
+**What is not shown.**
+- The inliner's choice is read from sizes and rows, not from a cost trace.
+- FUN_013398d0 and FUN_00208ba0 are drafts: the mark's equal witnesses are the rows FUN_01343ce0, FUN_007563b0 and FUN_007540e0 and the eight units; the two large sites are witnessed by the base's addresses.
+- The search for a copy out of line sees only a body whose test reads its 1e-5 by `vucomiss`.
+- Whether the two matrix classes are one class with two `inverse()` functions is not decided by these bytes and does not bear on the mark.
+
+**Trigger to revisit.** A function of the base that is the body alone; FUN_01343ce0 equal in the joined unit without the mark; a row that moves under the mark.
