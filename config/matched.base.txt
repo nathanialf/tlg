@@ -11317,7 +11317,7 @@ FUN_01396a10 src/game/unknown/leaf_01396a10.cpp _ZN14Object016cf260D1Ev
 FUN_01396b60 src/game/unknown/leaf_01396a10.cpp _ZN14Object016cf260D0Ev
 FUN_00d56ed0 src/game/unknown/leaf_00d56d80.cpp _Z12FUN_00d56ed0P14Object016ba7c0
 FUN_00d68cf0 src/game/unknown/leaf_00d68cf0.cpp _Z12FUN_00d68cf0P14Holder00d68cf0P14Object016b9108
-FUN_01367c70 src/game/unknown/leaf_01367c70.cpp _Z12FUN_01367c70P13Blend01367c70P14Object016b9108f
+FUN_01367c70 src/game/unknown/leaf_01367c70.cpp _Z12FUN_01367c70P23AnimAssocTransitContextP14Object016b9108f
 _ZN12Part0134af20C1Ev src/game/unknown/leaf_0134af20.cpp
 FUN_00e0d770 src/game/unknown/leaf_00e0d770.cpp _ZN14Object016bd620D1Ev
 FUN_00e0d910 src/game/unknown/leaf_00e0d770.cpp _ZN14Object016bd620D0Ev

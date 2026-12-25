@@ -17,6 +17,12 @@ static hkSlot *untagSlot(const void *link) /* derived name */
 // order (ClusterNeighboringLoads); the base's loads come from two copies of
 // the slot (LoopRotate's twin phis), which the last SimplifyCFG of the -O2
 // pipeline merges in every form compiled (docs/NOTES.md, Round 34).
+// Round 2478X: selection's list has one PHI under both loads and the IR one
+// integer phi with two inttoptr casts of it. Round 2480X: the walk fed the
+// raw link (`while (hkSlot *slot = untagSlot(link))` under the outer test)
+// keeps the vptr first and adds a second test (`cmp rdi, 4; jb` ahead of the
+// mask, 22 instructions): the base's one test at 0x9357d is the loop entered
+// with the untagged slot, as here.
 void FUN_00093570(Signal00093530 *self) /* derived name */
 {
     hkSlot *slot = untagSlot(self->slots);

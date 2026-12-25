@@ -969,6 +969,10 @@ void Object016c0ed8::FUN_01035ba0(Context016b4560 *context) /* derived name */
                 } else if (!stays) {
                     Track016d5458 leg(i == 0 ? trackd50 : tracke90);
                     const Frame016c1128 foot(leg.frame(2));
+                    /* declared ahead of the point: the element's offset is made ahead of the lanes'
+                     * loads (0x103850d against 0x103851f); used in either arm: emptied (0x10385f5)
+                     * and handed on (0x1038628, 0x1038838) */
+                    Results013da830 &results = collections1190[i];
                     /* the point set lane by lane (0x103855e to 0x1038589), the turn assigned whole
                      * from the frame's own copy (0x10384a3 to 0x10384ab, 0x1038585 to 0x1038594) */
                     const Float4A point(found.point(i));
@@ -976,9 +980,6 @@ void Object016c0ed8::FUN_01035ba0(Context016b4560 *context) /* derived name */
                     turn = foot.unknown10.xyzw;
                     const FootMark &mark = found.marks[i];
                     const float along = mark.flags & 1 ? found.rays[i].record20.unknown10 : 2.0f;
-                    /* made once, ahead of both tests (0x10385c4), and used in either arm: emptied
-                     * (0x10385f5) and handed on (0x1038628, 0x1038838) */
-                    Results013da830 &results = collections1190[i];
                     if ((mark.flags & 2) && along > found.hit(i).unknown0.w) {
                         results.clear();
                         const Result013685a0 result(*found.hits, mark.index);
