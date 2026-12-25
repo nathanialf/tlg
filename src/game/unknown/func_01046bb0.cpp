@@ -21,7 +21,6 @@
 #include "tlg_game_query01345900.h"
 #include "tlg_game_query013da830.h"
 #include "tlg_game_owner00f707b0.h"
-#include "tlg_game_owner00f707b0.h"
 #include "tlg_game_reachframe.h"
 #include "tlg_game_rotation.h"
 
@@ -535,6 +534,14 @@ struct FootHits {
     /* the index taken unsigned: `mov edx, ecx` ahead of the store at 0x103780e, `mov edx, [...]` of
      * the hit's ray at 0x1037863 */
     FootMark &mark(unsigned foot) const
+    {
+        return marks[foot];
+    }
+
+    /* the mark by value. INFERRED from the read at 0x10379d3: four bytes read once behind the
+     * plane's normal, stored (0x10379d7) and tested (0x10379dc), where the first read (0x103922d)
+     * stands in a register still (0x1037968); one site */
+    FootMark held(int foot) const /* derived name */
     {
         return marks[foot];
     }
@@ -1098,12 +1105,14 @@ void Object016c0ed8::FUN_01035ba0(Context016b4560 *context) /* derived name */
                 if (mark.flags && !plane.unknown2c) {
                     plane.point = point;
                     plane.normal = found.normal(i);
-                    /* the mark is read again behind the normal, and what is read is both stored
-                     * and tested (0x10379d3, 0x10379d7, 0x10379dc) */
-                    const bool isHeld = holdsHit(mark);
-                    plane.flags = mark.flags;
+                    /* the mark is taken by value behind the normal: its flags are read once, four bytes
+                     * (0x10379d3), stored (0x10379d7) and tested (0x10379dc): the test is of what was read
+                     * here and not of the first read (0x103922d, tested at 0x1037968); the hit's index is
+                     * read from the marks again behind it (0x10379e9) */
+                    const FootMark held = found.held(i);
+                    plane.flags = held.flags;
                     plane.unknown28 = crack;
-                    if (isHeld)
+                    if (held.flags & 2)
                         plane.unknown24 = groundOf(found, i);
                 } else {
                     plane.flags = 0;
@@ -1132,10 +1141,15 @@ void Object016c0ed8::FUN_01035ba0(Context016b4560 *context) /* derived name */
             /* 0x10393b3 to 0x1039bf0: the feet and the legs */
             float drop = 0.0f;
             if (!unknown1008[3] && !isDisabled(1) && track270.kind() != 7) {
-                const float step = track270.step();
-                unknown1164 +=
-                    planes10c0[0].unknown24 || planes10c0[1].unknown24 ? step + step : step * -0.5f;
-                unknown1164 = fade013e7030::clamp(unknown1164, 0.0f, 1.0f);
+                /* the step is read in each arm (0x10393fd and 0x1039fc0) and the arms join at the
+                 * sum (0x103940d) */
+                unknown1164 += planes10c0[0].unknown24 || planes10c0[1].unknown24
+                                   ? track270.step() * 2.0f
+                                   : track270.step() * -0.5f;
+                /* by reference to one of the three (0x1039416 to 0x1039466: the two bounds stand in
+                 * the frame, rsp + 0xec and rsp + 0xe8, the select takes an address and the value
+                 * is copied through it): main's clampTo */
+                unknown1164 = clampTo(unknown1164, 0.0f, 1.0f);
                 if (track270.isRestarted())
                     unknown1164 = 0.0f;
                 Frame016c1128 feet[2];

@@ -166,6 +166,17 @@ static inline Float4A normalized(const Float4A &q) /* derived name */
     return Float4A(VECTOR_W);
 }
 
+/* a child put under a node with the world's write lock held, as leaf_00466420.cpp and
+ * leaf_00b5bc90.cpp have it (the rowed FUN_00466420 and FUN_00b5bc90 call theirs): the child is
+ * read before the lock is taken (`mov rsi, [r13+0xb38]`, 0x719f91, ahead of `call 0xd8f040`,
+ * 0x719f9f) */
+static inline void addLocked(Object016b85e0 *node, Object016b9108 *child) /* derived name */
+{
+    D_5938c40->world->lockWrite();
+    node->addChild(child);
+    D_5938c40->world->unlockWrite();
+}
+
 /* derived name: the slot ahead of the step's first half (its word stands at 0x16ac850; no direct
  * call reaches it), under the lock at +0xad0. Without a time it does nothing (0x719d90). READ and
  * written to 0x719f74: the node's model and its child of the model's kind where the node is of the
@@ -203,8 +214,7 @@ void Object016ac7c8::FUN_00719c40(float elapsed)
      * one under the world's write lock */
     if (unknownb38->node != holder) {
         FUN_00c5a160(unknownb38);
-        WorldWriteLock05938c40 lock;
-        holder->addChild(unknownb38);
+        addLocked(holder, unknownb38);
     }
     /* 0x71a02c to 0x71a08f: none is asked where it is below zero (`ja` at 0x71a03d: whatever is
      * not below zero is given); read again behind the body's stores (0x71a070) */
