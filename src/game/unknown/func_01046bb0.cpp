@@ -841,10 +841,13 @@ void Object016c0ed8::FUN_01035ba0(Context016b4560 *context) /* derived name */
         trackc60.unknownd0 = &recordbd0;
         const int at = trackc60.keptIndex();
         for (unsigned i = 0; i < trackc60.size(); ++i) {
+            /* read once a key (0x1036afd), ahead of the frames and the bones (0x1036b04,
+             * 0x1036b0b), and read through twice (0x1036b19, 0x1036b3e) */
+            FadeModel013d4610 *const posed = trackc60.posed();
             const int bone = trackc60.bone(i);
             Frame016c1128 &frame = trackc60.kept(i, at);
-            frame.unknown10 = trackc60.posed()->model->transforms->at(bone).rotation;
-            frame.unknown0 = trackc60.posed()->model->transforms->at(bone).position;
+            frame.unknown10 = posed->model->transforms->at(bone).rotation;
+            frame.unknown0 = posed->model->transforms->at(bone).position;
         }
 
         /* 0x1036b5d to 0x10371dc: the legs */
@@ -1137,10 +1140,18 @@ void Object016c0ed8::FUN_01035ba0(Context016b4560 *context) /* derived name */
                  * bool: the one test is asked at both ends, at 0x1039367 and as a byte made ahead
                  * of the second plane's test (0x103938f to 0x10393a0) */
                 const bool isGiven = unknown1008[9] != 0;
-                if ((!isDisabled(1) && track270.kind() != 7 && !unknown1008[3] &&
-                     (planes10c0[0].unknown24 || planes10c0[1].unknown24)) ||
-                    isGiven)
+                if (!isDisabled(1) && track270.kind() != 7 && !unknown1008[3]) {
+                    /* a value: the byte made at 0x1039391 ahead of the second plane's test and
+                     * read behind it (0x103939e) */
+                    const bool stays = /* derived name */
+                        !planes10c0[0].unknown24 && !planes10c0[1].unknown24 && !isGiven;
+                    if (!stays)
+                        track270.setOffset(
+                            static_cast<const Component05814e08 *>(componentd0)->offset);
+                } else if (isGiven) {
+                    /* 0x1039367: the word itself, tested where the walk's three fail */
                     track270.setOffset(static_cast<const Component05814e08 *>(componentd0)->offset);
+                }
             }
 
             /* 0x10393b3 to 0x1039bf0: the feet and the legs */

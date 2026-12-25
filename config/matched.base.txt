@@ -16253,3 +16253,4 @@ FUN_00168590 src/libs/unknown/func_00168590.cpp
 FUN_01343ce0 src/game/unknown/leaf_00208ba0.cpp _Z12FUN_01343ce0P14Record0020c3c0RK7Float4AS3_ff
 FUN_00208600 src/game/unknown/leaf_00208ba0.cpp _GLOBAL__sub_I_leaf_00208ba0.cpp
 FUN_00179ed0 src/libs/unknown/func_00179ed0.cpp
+FUN_0003d860 src/libs/unknown/func_0003d860.cpp _ZNK24hknpMotionWeldTOICommand12FUN_0003d860EPK9hknpWorldRKDv4_f

@@ -12,32 +12,39 @@ void hknpMotionWeldTOICommand::FUN_0003d7d0(const hknpWorld *world, Output0002b3
     FUN_00034920(record, &world->solverInfo, motionA, motionB, out);
 }
 
-// NONMATCHING: 93 of 117, 496 bytes as the base. Left: the pre-RA list-ilp
-// scheduler (ScheduleDAGRRList's ilp_ls_rr_sort) takes the step fraction's
-// last product (depth 33) before the point count's vmovd (depth 26) at the
-// block's sixth bottom-up step, the spread over MaxReorderWindow (6) deciding
-// by depth, so the count's min is read in the middle of the float chain where
-// the base has it last before the compare (0x3d9a0 to 0x3d9ad); the count
-// taken before the arithmetic and min2's operands swapped compile the same
-// (docs/NOTES.md, Round 75B).
+/* The distance each point closes over the step, from the two motions'
+ * velocities at the points, never less than row 35 of the constant table.
+ * The velocities live only here: their end stands ahead of the caller's
+ * reads of the allowed distance (0x3d98e) and of the count (0x3d9a0).
+ * derived name. */
+static inline Vec4 closedDistances(const hknpMotionWeldTOICommand &command, const hknpWorld *world,
+                                   const Output0002b3b0 &output) /* derived name */
+{
+    Vec4 velocities;
+    FUN_00040070(&output,
+                 &world->motionManager.motions[world->bodyManager.bodies[command.bodyIdA].motionId],
+                 &world->motionManager.motions[world->bodyManager.bodies[command.bodyIdB].motionId],
+                 &velocities);
+
+    const Vec4 distances = output.distances;
+    const Vec4 nextDistances =
+        _mm_add_ps(distances, _mm_mul_ps(world->solverInfo.vector20, velocities));
+    return _mm_max_ps(_mm_sub_ps(distances, nextDistances), D_14b2060[35]);
+}
+
 Vec4 hknpMotionWeldTOICommand::FUN_0003d860(const hknpWorld *world,
                                             const Vec4 &allowedDistance) const
 {
     Output0002b3b0 output;
     FUN_0003d7d0(world, &output);
 
-    Vec4 velocities;
-    FUN_00040070(
-        &output, &world->motionManager.motions[world->bodyManager.bodies[bodyIdA].motionId],
-        &world->motionManager.motions[world->bodyManager.bodies[bodyIdB].motionId], &velocities);
+    const Vec4 closed = closedDistances(*this, world, output);
 
-    /* Each point's distance closed over the step, and how much of it the
-     * point may close before it reaches the allowed distance. */
+    /* How much of the step each point may close before it reaches the
+     * allowed distance: the way to the target over the distance closed,
+     * the reciprocal refined by one step. */
     const Vec4 distances = output.distances;
     const Vec4 target = _mm_min_ps(_mm_sub_ps(distances, allowedDistance), D_14b2060[2]);
-    const Vec4 nextDistances =
-        _mm_add_ps(distances, _mm_mul_ps(world->solverInfo.vector20, velocities));
-    const Vec4 closed = _mm_max_ps(_mm_sub_ps(distances, nextDistances), D_14b2060[35]);
     const Vec4 r = _mm_rcp_ps(closed);
     const Vec4 invClosed = _mm_mul_ps(r, _mm_sub_ps(_mm_load_ps(D_14b4380), _mm_mul_ps(closed, r)));
     const Vec4 fractions = _mm_mul_ps(_mm_sub_ps(distances, target), invClosed);
