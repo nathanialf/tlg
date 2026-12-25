@@ -1,4 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_curve00517a50.h"
 #include "tlg_libc.h"
 #include "tlg_math.h"
 #include "tlg_types.h"
@@ -8,30 +9,91 @@
  * unit direction and its length */
 struct Segment00a6cc50 { /* derived name */
     u8 unknown0[0x50];
-    Float4 start; /* +0x50: w the width there */
-    Float4 end;   /* +0x60: w the width there */
+    Float4A start; /* +0x50: w the width there */
+    Float4A end;   /* +0x60: w the width there */
     u8 unknown70[0x10];
-    float directionX; /* +0x80 */
-    float directionY; /* +0x84 */
-    float directionZ; /* +0x88 */
-    u8 unknown8c[0x24];
+    Float4A direction; /* +0x80: x, y and z are read */
+    u8 unknown90[0x20];
     float length; /* +0xb0 */
     u8 unknownb4[0xc];
 };
 
+/* derived name: the point of the segment nearest to `point`: its foot on the
+ * segment, or the nearer end when the foot falls outside, with the width
+ * there in w; the place along the segment goes to `place` (-0.5 at the start
+ * to 0.5 at the end). Inferred to be a function of its own: where the
+ * branches join, the base holds the place as a 32-bit integer (0xa6cdaf and
+ * 0xa6cdc9 `mov r9d, imm`, 0xa6ce00 `vmovd r9d, xmm0`, 0xa6ce07 an integer
+ * store), as a float handed out by reference and then copied is held. */
+static void nearestOnSegment(const Segment00a6cc50 &s, const Float4A &point, Float4A &nearest,
+                             float &place) /* derived name */
+{
+    /* the three vectors' lanes are read ahead of the differences (the nine
+     * loads 0xa6cc9c to 0xa6ccd7; the first difference 0xa6cce1); the
+     * direction is named ahead of the start: each product takes its
+     * difference first (0xa6ccf0, 0xa6ccf5, 0xa6ccfe), as the value made
+     * later is taken; inferred from the products' operand order */
+    const float px = point.x;
+    const float py = point.y;
+    const float pz = point.z;
+    const float dirX = s.direction.x;
+    const float dirY = s.direction.y;
+    const float dirZ = s.direction.z;
+    const float sx = s.start.x;
+    const float sy = s.start.y;
+    const float sz = s.start.z;
+    const float dx = px - sx;
+    const float dy = py - sy;
+    const float dz = pz - sz;
+    const float along = dx * dirX + dy * dirY + dz * dirZ;
+    float x, y, z, w;
+    if (along >= 0.0f && along <= s.length) {
+        place = along / s.length - 0.5f;
+        /* the foot by the class's operators: the three products together
+         * (0xa6cdd5 to 0xa6cddf), then the three sums (0xa6cde9 to 0xa6cdf3);
+         * the sum's w is the start's (0xa6cde4) */
+        const Float4A foot = s.start + s.direction * along;
+        x = foot.x;
+        y = foot.y;
+        z = foot.z;
+        w = foot.w;
+    } else {
+        /* the point from the end by the class's difference, which takes its
+         * right side by value: the end's three lanes are read together
+         * (0xa6cd25 to 0xa6cd33) ahead of the three differences (0xa6cd3a to
+         * 0xa6cd43) */
+        const Float4A fromEnd = point - s.end;
+        const float toStart = sqrtf(dx * dx + dy * dy + dz * dz);
+        const float toEnd =
+            sqrtf(fromEnd.x * fromEnd.x + fromEnd.y * fromEnd.y + fromEnd.z * fromEnd.z);
+        if (toStart > toEnd) {
+            place = 0.5f;
+            x = s.end.x;
+            y = s.end.y;
+            z = s.end.z;
+            w = s.end.w;
+        } else {
+            place = -0.5f;
+            x = sx;
+            y = sy;
+            z = sz;
+            w = s.start.w;
+        }
+    }
+    nearest.x = x;
+    nearest.y = y;
+    nearest.z = z;
+    nearest.w = w;
+}
+
 /* derived name: the point put on the first segment (in the order given) whose
- * level reaches the limit, or on the last one: the point moves to its foot on
- * the segment, or to the nearer end when the foot falls outside, and takes the
- * width there in w; the place along the segment goes to *offset (-0.5 at the
- * start to 0.5 at the end) and the segment's index to *index. The last
- * argument is not read. */
-// NONMATCHING: 31/102, 461 bytes for 465: the loop's two registers exchanged;
-// the segment's start and direction loaded before the subtractions in the base
-// (here the direction's z after them); the base's place is an integer phi
-// (`mov r9d, 0x3f000000` / `0xbf000000`, `vmovd r9d, xmm0`, an integer store),
-// as a 4-byte copy (a memcpy SROA gives an i32) of a local the branches set
-// would give, here a float store
-void FUN_00a6cc50(float *offset, Float4 *point, int *index, const Segment00a6cc50 *segments,
+ * level reaches the limit, or on the last one: the point moves to the place
+ * nearest to it on that segment and takes the width there in w; the place
+ * along the segment goes to *offset and the segment's index to *index. The
+ * last argument is not read. */
+// NONMATCHING: not equal yet: what is left, by address, is in the round's
+// note (STATE_END of round 2568D)
+void FUN_00a6cc50(float *offset, Float4A *point, int *index, const Segment00a6cc50 *segments,
                   u32 count, const int *order, const int *levels, int limit, const void *unused)
 {
     if (count == 0)
@@ -45,45 +107,10 @@ void FUN_00a6cc50(float *offset, Float4 *point, int *index, const Segment00a6cc5
     }
     if (found < 0)
         return;
-    const Segment00a6cc50 &s = segments[found];
-    const float px = point->x;
-    const float py = point->y;
-    const float pz = point->z;
-    const float dx = px - s.start.x;
-    const float dy = py - s.start.y;
-    const float dz = pz - s.start.z;
-    const float along = dx * s.directionX + dy * s.directionY + dz * s.directionZ;
-    float x, y, z, w, place;
-    if (along >= 0.0f && along <= s.length) {
-        place = along / s.length - 0.5f;
-        x = s.start.x + s.directionX * along;
-        y = s.start.y + s.directionY * along;
-        z = s.start.z + s.directionZ * along;
-        w = s.start.w;
-    } else {
-        const float ex = px - s.end.x;
-        const float ey = py - s.end.y;
-        const float ez = pz - s.end.z;
-        const float toStart = sqrtf(dx * dx + dy * dy + dz * dz);
-        const float toEnd = sqrtf(ex * ex + ey * ey + ez * ez);
-        if (toStart > toEnd) {
-            place = 0.5f;
-            x = s.end.x;
-            y = s.end.y;
-            z = s.end.z;
-            w = s.end.w;
-        } else {
-            place = -0.5f;
-            x = s.start.x;
-            y = s.start.y;
-            z = s.start.z;
-            w = s.start.w;
-        }
-    }
+    Float4A nearest;
+    float place;
+    nearestOnSegment(segments[found], *point, nearest, place);
     *offset = place;
-    point->x = x;
-    point->y = y;
-    point->z = z;
-    point->w = w;
+    *point = nearest;
     *index = found;
 }
