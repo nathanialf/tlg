@@ -29,7 +29,9 @@
 class Counted00d5d040 : public Object016b9108
 {
   public:
-    u8 unknown24[0x4];
+    /* +0x24: registered; FUN_00eb6be0 tests its bit 4 (`test byte [rax+0x24],
+     * 0x10` at 0xeb9df8) and reads it whole (`mov ecx, [rcx+0x24]` at 0xeb9fc7) */
+    int flags;
     Name name;   /* +0x28 */
     float value; /* +0x2c */
 };
@@ -200,8 +202,13 @@ class Object016ba7f8 : public Object01343880, public Base016d2068 /* derived nam
     /* +0xec: registered; FUN_00eb6be0 reads it (0xeb6e5e) */
     int loop;
 
+  public:
+    /* +0xf0: FUN_00eb6be0 tests it and makes it 1 once the "impulse" value
+     * has been made from the emitter's speed (`cmp dword [r12+0xf0], 0` at
+     * 0xeb9dcf, `mov dword [r12+0xf0], 1` at 0xeb9e35) */
+    int unknownf0;
+
   private:
-    int unknownf0;   /* +0xf0 */
     int staticPoint; /* +0xf4: registered */
 
   public:

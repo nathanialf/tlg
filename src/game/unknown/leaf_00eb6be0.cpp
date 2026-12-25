@@ -215,7 +215,7 @@ extern Float4A D_5a8dd80;
  * and 2 the volume to 0 (0xebafb6); without it 1 has the volume set to 0
  * (0xebaed4) ahead of the searches for "rev_send" and on (0xebaee1),
  * which are not written. */
-// NONMATCHING: the head, the "LoopEnd" message and its other arm, the start through the callback handler's call, the join's first test, the category and the request's first tests, the direction's angle, the "ragdoll_hit" value, the category flags read again, the volume with its factor, the five calls of FUN_00eb6250, the "footcontact_speed" and the spell_rate and the scale values with their prints, the "no_buss" search and the category's arms (0xeb6be0 to 0xeb7995, 0xeb83ed to 0xeb85fe, 0xeb8a38 to 0xeb8adf, 0xeb99a3 to 0xeb9a9b and 0xeba9dc to 0xebaee1 and 0xebaf9e to 0xebafc0; of the arm of bit 2 set the component's look-up, the two speeds, the move factor and the position's copy, 0xeb7995 to 0xeb7a0e, 0xeb85fe to 0xeb861e and 0xeb8735 to 0xeb88cd, the emitter's own points and their store, 0xeb83ba to 0xeb83ed, 0xeb895b to 0xeb8a38, 0xebbaa8 to 0xebbadc and 0xeb8b59 to 0xeb8b85, the darkness_distance value, 0xeb8d50 to 0xeb8dcd, the two distances, 0xeb88cd to 0xeb8956 and 0xeb8b10 to 0xeb8bed, the distance's share under the owner's id 0, 0xeb8dfd to 0xeb8ef0, the manager's +0x2f8, 0xeb8ef0 to 0xeb8f22, the turn, 0xeb8f4e to 0xeb91a9, the value under the owner's id 1, 0xeb91a9 to 0xeb935f, and the direction's level with the arm's volume, 0xeb8f22 to 0xeb8f48 and 0xeb935f to 0xeb9ae2 less 0xeb99a3 to 0xeb9a9b, whose float lines have no reader yet and are not in the object, and the motion handed to slot 14, 0xebb635 to 0xebb647; of 20,362 bytes, round 2550E): the matrices of 0xeb7a0e to 0xeb83ab and 0xeb861e to 0xeb8735, the call of FUN_00f0df90 at 0xeb8adf, the pitch of 0xeb8be4 to 0xeb8d50, the arm's rest from 0xeb9ae2 (the volume's factors and its set: the readers of the direction's level), the arm at 0xebb64f and the text from 0xebaee1 but slot 14's call are not written
+// NONMATCHING: the head, the "LoopEnd" message and its other arm, the start through the callback handler's call, the join's first test, the category and the request's first tests, the direction's angle, the "ragdoll_hit" value, the category flags read again, the volume with its factor, the five calls of FUN_00eb6250, the "footcontact_speed" and the spell_rate and the scale values with their prints, the "no_buss" search and the category's arms (0xeb6be0 to 0xeb7995, 0xeb83ed to 0xeb85fe, 0xeb8a38 to 0xeb8adf, 0xeb99a3 to 0xeb9a9b and 0xeba9dc to 0xebaee1 and 0xebaf9e to 0xebafc0; of the arm of bit 2 set the component's look-up, the two speeds, the move factor and the position's copy, 0xeb7995 to 0xeb7a0e, 0xeb85fe to 0xeb861e and 0xeb8735 to 0xeb88cd, the emitter's own points and their store, 0xeb83ba to 0xeb83ed, 0xeb895b to 0xeb8a38, 0xebbaa8 to 0xebbadc and 0xeb8b59 to 0xeb8b85, the darkness_distance value, 0xeb8d50 to 0xeb8dcd, the two distances, 0xeb88cd to 0xeb8956 and 0xeb8b10 to 0xeb8bed, the distance's share under the owner's id 0, 0xeb8dfd to 0xeb8ef0, the manager's +0x2f8, 0xeb8ef0 to 0xeb8f22, the turn, 0xeb8f4e to 0xeb91a9, the value under the owner's id 1, 0xeb91a9 to 0xeb935f, and the direction's level with the arm's volume, 0xeb8f22 to 0xeb8f48 and 0xeb935f to 0xeb9ae2 less 0xeb99a3 to 0xeb9a9b, and the arm's volume's factors and its set, 0xeb9ae2 to 0xeb9cde, with the two ways out at 0xebba5d and 0xebbadc written as the other arm's and not read, and the owner's id 4 with the "impulse" and the "velocity" values, 0xeb9cde to 0xeba14e, and the owner's id 5 with the "ang_velocity" value, 0xeba14e to 0xeba40d, and the owner's ids 13 and 12 with the manager's slots 21 and 23 or the "ragdoll_slide" value, 0xeba40d to 0xeba706, and the motion handed to slot 14, 0xebb635 to 0xebb647; of 20,362 bytes, round 2556E): the matrices of 0xeb7a0e to 0xeb83ab and 0xeb861e to 0xeb8735, the call of FUN_00f0df90 at 0xeb8adf, the pitch of 0xeb8be4 to 0xeb8d50, the arm's rest from 0xeba706, the arm at 0xebb64f and the text from 0xebaee1 but slot 14's call are not written
 void Object00eb3c90::FUN_00eb6be0(Object016ba7f8 *emitter) /* derived name */
 {
     if (emitter->unknown68 != 0 || emitter->unknown6c >= 3) {
@@ -608,7 +608,7 @@ void Object00eb3c90::FUN_00eb6be0(Object016ba7f8 *emitter) /* derived name */
             /* the arm's volume: the emitter's gain times the float at +0x84 of
              * the listener's frame (0xeb8f2a, 0xeb8f37), kept at [rsp+0x1b0]
              * (0xeb8f3f): the earlier arm's product (0xeb8542). Its readers
-             * from 0xeb9ae2 are not written */
+             * stand from 0xeb9ae2 on (round 2556E) */
             float volume = emitter->gain * listener->unknown48->unknown84;
             if (!(mode & 2)) {
                 const SoundListenerFrame *frame = listener->unknown48;
@@ -692,10 +692,9 @@ void Object00eb3c90::FUN_00eb6be0(Object016ba7f8 *emitter) /* derived name */
              * (0xeb9918); above dirAngle1's it is dirLevel1 (0xeb9990,
              * 0xeb999a); between them it goes from the one to the other
              * (0xeb9a9b to 0xeb9ab8). The volume is multiplied by it
-             * (0xeb9ac4 to 0xeb9ad9). INFERRED, NOT MEASURED: the volume has
-             * no reader yet, so none of the float lines is in the object: the
-             * rows' sum as written, the two lengths' form and the order of
-             * the operands are not settled */
+             * (0xeb9ac4 to 0xeb9ad9). NOT SETTLED: the rows' sum as
+             * written, the two lengths' form and the order of the operands
+             * (the volume's readers stand from 0xeb9ae2, round 2556E) */
             if (emitter->flags & 0x80) {
                 Float4A heading; /* derived name */
                 if (emitter->flags & 0x200) {
@@ -774,6 +773,204 @@ void Object00eb3c90::FUN_00eb6be0(Object016ba7f8 *emitter) /* derived name */
                     }
                 }
                 volume *= level;
+            }
+            /* THE ARM'S VOLUME, its own copy of the other arm's (0xeb84b1 to
+             * 0xeb8adf) in another order. With bit 10 of the emitter's flags
+             * (`test ah, 4` at 0xeb9ae2) the volume is multiplied by 1.0 less
+             * the emitter's level at +0x8c (0xeb9ae7 to 0xeb9b06). The
+             * category flags are read again (0xeb9b0f to 0xeb9b25); the
+             * manager's factor comes first here (slot 16 at 0xeb9b30, slot 15
+             * at 0xeb9b62, +0x2f0 at 0xeb9b88), then the listener's
+             * gamespeed_script under the mask 0x3ffd50 (0xeb9b94 to 0xeb9bfc;
+             * the other arm's mask is 0x3ffd70), the listener's three volumes
+             * (0xeb9c0a to 0xeb9c54), the mute and the set (0xeb9c6d to
+             * 0xeb9cd9). The two ways out, 0xebba5d and 0xebbadc, were NOT
+             * READ: they are written as the other arm's */
+            if (emitter->flags & 0x400)
+                volume = (1.0f - emitter->level8c) * volume;
+            u32 categories = 0;
+            FUN_00ed7980(entry->handle(), &categories);
+            if (FUN_013ba1f0()) {
+                if (categories & 0x3fffc4)
+                    volume *= unknown2f0;
+            } else if ((categories & 0x3ffff4) || (FUN_013ba1e0() && (categories & 0x2c00000))) {
+                volume *= unknown2f0;
+            }
+            int slowed = 0;
+            if (unknown140 == 0 && (categories & 0x3ffd50) && !(emitter->flags & 0x100)) {
+                const float speed = listener->gamespeed_script;
+                FUN_00ed7550(entry->handle(), speed);
+                slowed = speed < 0.99f;
+                FUN_00ed76a0(entry->handle(), speed);
+            }
+            if (categories & 0x3ff7d6)
+                volume *= listener->volume_se;
+            else if (categories & 0x2c00000)
+                volume *= listener->volume_bgm;
+            else if (categories & 0x5000828)
+                volume *= listener->volume_voice;
+            if (emitter->mute != 0) {
+                FUN_00ed7280(entry->handle(), 0.0f);
+            } else {
+                bool set = true;
+                if (unknown131 || unknown130) {
+                    if (!(emitter->flags & 0x100000) && !(categories & 2)) {
+                        if (!(categories & 0x20000)) {
+                            set = false;
+                        } else if (unknown140 == 0) {
+                            volume = (unknown134 * -5.0f + 1.0f) * volume;
+                            if (slowed)
+                                volume *= unknown2ec;
+                        }
+                    }
+                } else if (slowed && unknown140 == 0) {
+                    volume *= unknown2ec;
+                }
+                if (set) {
+                    FUN_00ed7280(entry->handle(), volume < 0.0f   ? 0.0f
+                                                  : volume < 1.0f ? volume
+                                                                  : 1.0f);
+                }
+            }
+            /* the owner's id at +0x30 (`cmp dword [r13+0x30], 0; js 0xeba14e`
+             * at 0xeb9ce9): the emitter's speed as a share of its "velocity"
+             * value. The named values are searched for "impulse" first
+             * (0xeb9cf4 to 0xeb9d9c: the guard 0x5a8dde0 tested in every turn,
+             * the static 0x5a8dde8); the one so named is read through the
+             * array again (0xeb9dbf to 0xeb9dd8). Once the emitter's +0xf0 is
+             * set its value is the speed as it stands (0xeb9dde); before that
+             * the speed is the emitter's, times the move factor unless the
+             * value's flags hold bit 4 (0xeb9dee to 0xeb9e1a), stored in the
+             * value with bit 0 of the root's flags (0xeb9e2c, 0xeb9e31), and
+             * the emitter's +0xf0 becomes 1 (0xeb9e35). Whether one was found
+             * is kept (`mov dword [rsp+0x1d0], 1` at 0xeb9e49, 0 at 0xeb9da6).
+             * Then the search for "velocity" (0xeb9e5c to 0xeb9ef5: the guard
+             * 0x5a8ddf0, the static 0x5a8ddf8). With none the value 0 is set
+             * (0xeb9efb to 0xeb9f78). With one and no "impulse" the speed is
+             * the length of the motion's position, or with bit 3 of the
+             * value's flags of its linear part (three `cmov` of the members'
+             * addresses, 0xeb9f9b to 0xeb9ff1), each float taken under bit 0,
+             * 1 or 2 (0xeb9ff5 to 0xeba014), times the move factor
+             * (0xeba059), and the emitter's speed becomes it (0xeba06c). The
+             * speed over the value, 1.0 at most (0xeba093, 0xeba098), is the
+             * motion's velocity (0xeba0a0) and is set as the other values are
+             * (0xeba0b2 to 0xeba143) */
+            if (owner->variables20[4] >= 0) {
+                bool pushed = false;
+                float speed = 0.0f;
+                for (int i = 0; i < emitter->arrayA0.size(); ++i) {
+                    Counted00d5d040 *param = emitter->arrayA0.at(i).get();
+                    static Name D_5a8dde8("impulse", false);
+                    if (param->name == D_5a8dde8) {
+                        param = emitter->arrayA0.at(i).get();
+                        if (emitter->unknownf0 != 0) {
+                            speed = param->value;
+                        } else {
+                            speed = emitter->speed;
+                            if (!(param->flags & 0x10))
+                                speed *= emitter->move_factor;
+                            param->value = speed;
+                            param->Object016b9108::flags |= 1;
+                            emitter->unknownf0 = 1;
+                        }
+                        pushed = true;
+                        break;
+                    }
+                }
+                bool found = false;
+                int i;
+                for (i = 0; i < emitter->arrayA0.size(); ++i) {
+                    Counted00d5d040 *param = emitter->arrayA0.at(i).get();
+                    static Name D_5a8ddf8("velocity", false);
+                    if (param->name == D_5a8ddf8) {
+                        found = true;
+                        break;
+                    }
+                }
+                if (found) {
+                    if (!pushed) {
+                        const int axes = emitter->arrayA0.at(i).get()->flags;
+                        const Float4A &from = (axes & 8) ? motion.linear : motion.position;
+                        const float x = (axes & 1) ? from.x : 0.0f;
+                        const float y = (axes & 2) ? from.y : 0.0f;
+                        const float z = (axes & 4) ? from.z : 0.0f;
+                        speed = sqrtf(x * x + y * y + z * z) * emitter->move_factor;
+                        emitter->speed = speed;
+                    }
+                    const float ratio = speed / emitter->arrayA0.at(i).get()->value;
+                    const float share = ratio < 1.0f ? ratio : 1.0f;
+                    motion.velocity = share;
+                    SET_VARIABLE(4, share);
+                } else {
+                    SET_VARIABLE(4, 0.0f);
+                }
+            }
+            /* the owner's id at +0x34 (`cmp dword [r13+0x34], 0; js 0xeba40d`
+             * at 0xeba14e): the named values searched for "ang_velocity"
+             * (0xeba159 to 0xeba209: the guard 0x5a8de00, the static
+             * 0x5a8de08). With none the value 0 is set (0xeba20f to 0xeba28c).
+             * With one, each float of the motion's angular part is cleared
+             * where the value's flags lack bit 0, 1 or 2 (0xeba2a8 to
+             * 0xeba2d1); its length (0xeba2e7 to 0xeba34e) over the value, 1.0
+             * at most (0xeba352, 0xeba357), is the motion's angularVelocity
+             * (0xeba35f) and is set as the other values are (0xeba371 to
+             * 0xeba402) */
+            if (owner->variables20[5] >= 0) {
+                bool found = false;
+                int i;
+                for (i = 0; i < emitter->arrayA0.size(); ++i) {
+                    Counted00d5d040 *param = emitter->arrayA0.at(i).get();
+                    static Name D_5a8de08("ang_velocity", false);
+                    if (param->name == D_5a8de08) {
+                        found = true;
+                        break;
+                    }
+                }
+                if (found) {
+                    const int axes = emitter->arrayA0.at(i).get()->flags;
+                    if (!(axes & 1))
+                        motion.angular.x = 0.0f;
+                    if (!(axes & 2))
+                        motion.angular.y = 0.0f;
+                    if (!(axes & 4))
+                        motion.angular.z = 0.0f;
+                    const float ratio = sqrtf(motion.angular.x * motion.angular.x +
+                                              motion.angular.y * motion.angular.y +
+                                              motion.angular.z * motion.angular.z) /
+                                        emitter->arrayA0.at(i).get()->value;
+                    const float share = ratio < 1.0f ? ratio : 1.0f;
+                    motion.angularVelocity = share;
+                    SET_VARIABLE(5, share);
+                } else {
+                    SET_VARIABLE(5, 0.0f);
+                }
+            }
+            /* the owner's id at +0x54 (`cmp dword [r13+0x54], 0; js 0xeba573`
+             * at 0xeba40d): the manager's slot 21 answers its value (`call
+             * [rax+0xa8]` at 0xeba44c, behind the state's test and the loads
+             * of the two handles and the id, 0xeba429 to 0xeba445), and the
+             * id at +0x50 is then given slot 23's answer with no test of its
+             * own (`call [rax+0xb8]` at 0xeba508). Without the first id, the
+             * id at +0x50 (`cmp dword [r13+0x50], 0; js 0xeba706` at 0xeba573)
+             * takes the named value "ragdoll_slide" (0xeba57e to 0xeba659: the
+             * guard 0x5a8de10 tested in every turn, the static 0x5a8de18; the
+             * value read through the array again), 0 when none is so named
+             * (0xeba587, 0xeba593). 0xeba6c0 to 0xeba706, the last prints,
+             * were NOT listed */
+            if (owner->variables20[13] >= 0) {
+                SET_VARIABLE(13, FUN_013ba230());
+                SET_VARIABLE(12, FUN_013ba250());
+            } else if (owner->variables20[12] >= 0) {
+                float value = 0.0f;
+                for (int i = 0; i < emitter->arrayA0.size(); ++i) {
+                    Counted00d5d040 *param = emitter->arrayA0.at(i).get();
+                    static Name D_5a8de18("ragdoll_slide", false);
+                    if (param->name == D_5a8de18) {
+                        value = emitter->arrayA0.at(i).get()->value;
+                        break;
+                    }
+                }
+                SET_VARIABLE(12, value);
             }
         }
         if (owner->variables20[6] >= 0) {
