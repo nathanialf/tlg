@@ -675,3 +675,40 @@ with a static array that a second unit comes to emit.
 - Whether the two matrix classes are one class with two `inverse()` functions is not decided by these bytes and does not bear on the mark.
 
 **Trigger to revisit.** A function of the base that is the body alone; FUN_01343ce0 equal in the joined unit without the mark; a row that moves under the mark.
+
+## D183. A block scope stands where its end runs destructors the base shows at that place: first use, the query of FUN_013398d0 (2026-12-25)
+
+**The rule it reads.** D1 to D44 ban "a block scope that exists to move a live range" (docs/DECISIONS-D1-D44.md,
+"What the checker cannot see"). The ban is the crutch test: a line that emits no bytes of its own and exists to steer the
+compiler. A scope that ends an object with a destructor is not that line. Its closing brace emits the destructor's calls
+at that place, and the engine's developers wrote such scopes to give a scratch array or a query's block back before a
+function goes on.
+
+**The ruling.** A block scope is written only in this order.
+
+1. The base is read at the scope's start for a branch that goes past the scope's end. Where one stands, that statement's
+   body (an `if`, a loop) is the scope and no bare block is written.
+2. Where none stands, the block is written, and its comment cites the addresses of the releases the base runs at its
+   end, in the reverse of the objects' declaration, and the address of the next statement.
+3. A block whose end runs nothing (no destructor, no release in the base's bytes there) stays banned.
+
+**First use (round 2608D, tree d; the worker's measurements in its minis on the build host, main e942a101c).**
+FUN_013398d0, `src/game/unknown/leaf_00208ba0.cpp`: the physics query and the list of the named bodies.
+
+- The base gives the list's block back at 0x133a59e and the query's at 0x133a5eb, mid-function, ahead of the next
+  statement's test (0x133a63b). Every branch in 0x1339f8c to 0x133a0e4, where the query is made, lands inside that
+  range: no `if` or loop of the base is the scope.
+- The cause that asked for it (round 2606D, read in ours' IR and the base's bytes; round 2608D run r43, measured): with
+  the names loop in a helper that took the bodies' array by reference, the array's own self test
+  (`if (this == &other) return;`, `tlg_game_array.h`; the rowed FUN_013af280 opens with it, 0x13af290) compared a
+  parameter with a local and did not fold, the local was not split (`SROA.cpp:996`), and the count's load was widened.
+  The base carries the count in two registers (0x133a3f8 `lea r14d, [r15 + 1]`; 0x133a3cc, 0x133a3e0, 0x133a3f0;
+  0x133a4c2) and reads the section back from its slot (0x133a49d): the bytes of the two arrays as locals of one
+  function. With the loop in the function itself the prediction held at every address named.
+- With the block (run r44): ours' +0xd2b to +0xd78 is the base's 0x133a5eb to 0x133a638 one for one but the section's
+  register. The function stays a draft (14,992 of 15,022 bytes); every row of the worker's list stayed equal, and the
+  gate of the landing that carries the text decides for main.
+
+**What it does not allow.** A block around a local without a destructor; a block whose releases the base runs
+elsewhere; a block where an enclosing statement of the base is the scope. `tools/check_dev_native.py` does not see
+scopes: the comment's addresses are the reviewer's check, and an audit reads them against the base.

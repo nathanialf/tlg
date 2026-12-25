@@ -258,49 +258,6 @@ static inline Float4A normalized(const Float4A &q)
     return Float4A(VECTOR_W);
 }
 
-/* derived name: the rigid bodies the physics find in the box, each once, on the heap
- * "mesh_section_before"; when the section names nodes, those of these nodes alone (0x1339f8c to
- * 0x133a63b). That it is a function is inferred: its query is destroyed at its end (0x133a5eb),
- * ahead of what comes next */
-static inline void findBodies(HeapArray0029ce80<Object01343880 *> &bodies,
-                              const Section013398d0 &section, const Box013398d0 &box)
-{
-    BoxQuery013398d0 query;
-    /* the two corners one behind the other, 16 bytes each (0x133a0e4 to 0x133a107), as makeCells()
-     * takes them */
-    query.box.low = box.low;
-    query.box.high = box.high;
-    query.mask = section.mask;
-    query.found.setHeap(D_57c9f20.get());
-
-    CommandQueue05938c40 *queue = D_5938c40->queue;
-    queue->lockRead();
-    queue->query(&query);
-    queue->unlockRead();
-
-    const u32 number = query.found.size();
-    for (u32 i = 0; i < number; ++i) {
-        Object01343880 *component = query.found.at(i);
-        const int type = static_cast<const VolumeExt *>(component)->PhysicsShape.get()->shapeType;
-        if (type != 5 && type != 6)
-            continue;
-        if (!component->isKindOf(D_5946a58))
-            continue;
-        bodies.addUniqueOwned(component);
-    }
-
-    if (section.names.size() != 0) {
-        HeapArray0029ce80<Object01343880 *> named(D_57c9f20.get());
-        for (u32 i = 0; i < bodies.size(); ++i) {
-            Object01343880 *component = bodies.at(i);
-            const Object016b85e0 *node = component->node;
-            if (node && section.names.contains(node->name210))
-                named.pushOwned(component);
-        }
-        bodies.assignOwned(named);
-    }
-}
-
 /* a result for each triangle of what the body draws that has an area, as FUN_0021e410 makes them
  * from its own source (leaf_0021e410.cpp): the statements are its own where the instructions are
  * (0x133a949 to 0x133ad43 beside 0x21e4f0 to 0x21e8e6); the triangle's element is the object's
@@ -546,7 +503,50 @@ void FUN_013398d0(Object013a6a50 *) /* derived name */
         box.high.y = center.y + reach;
         box.high.z = center.z + reach;
         HeapArray0029ce80<Object01343880 *> bodies(D_57c9f20.get());
-        findBodies(bodies, *section, box);
+        /* the rigid bodies the physics find in the box, each once, on the heap "mesh_section_before";
+         * when the section names nodes, those of these nodes alone. The query and the list of the
+         * named ones end HERE, mid-function: the list's block is given back at 0x133a59e and the
+         * query's at 0x133a5eb, in the reverse of their declaration, ahead of the next statement
+         * (0x133a63b). No branch of the base at the query's making (0x1339f8c to 0x133a0e4) goes past
+         * them, so no `if` or loop is their scope: the block is the developers' own */
+        {
+            BoxQuery013398d0 query;
+            /* the two corners one behind the other, 16 bytes each (0x133a0e4 to 0x133a107), as
+             * makeCells() takes them */
+            query.box.low = box.low;
+            query.box.high = box.high;
+            query.mask = section->mask;
+            query.found.setHeap(D_57c9f20.get());
+
+            CommandQueue05938c40 *queue = D_5938c40->queue;
+            queue->lockRead();
+            queue->query(&query);
+            queue->unlockRead();
+
+            const u32 number = query.found.size();
+            for (u32 j = 0; j < number; ++j) {
+                Object01343880 *component = query.found.at(j);
+                const int type =
+                    static_cast<const VolumeExt *>(component)->PhysicsShape.get()->shapeType;
+                if (type != 5 && type != 6)
+                    continue;
+                if (!component->isKindOf(D_5946a58))
+                    continue;
+                bodies.addUniqueOwned(component);
+            }
+
+            /* the list is a local beside the bodies (the assign in line from 0x133a4d3) */
+            if (section->names.size() != 0) {
+                HeapArray0029ce80<Object01343880 *> named(D_57c9f20.get());
+                for (u32 j = 0; j < bodies.size(); ++j) {
+                    Object01343880 *component = bodies.at(j);
+                    const Object016b85e0 *node = component->node;
+                    if (node && section->names.contains(node->name210))
+                        named.pushOwned(component);
+                }
+                bodies.assignOwned(named);
+            }
+        }
 
         if (section->unknowncc) {
             section->grid.clear();
