@@ -27,14 +27,34 @@ struct FrameRecord01046bb0 : FrameRecord013ef6b0 { /* derived name */
     FrameRecord01046bb0();
 };
 
+/* derived name: a constant's four lanes by value as the walk's vector: the constant is copied first,
+ * so both its 64-bit halves are read ahead of the four 32-bit stores, as setLanes()
+ * (tlg_game_rotation.h): `mov rdi, [Y]; mov rbx, [Y+8]; mov [rdx+rsi+0x70], edi; shr rdi, 0x20; ...`
+ * at 0x1036418 and again at 0x1036449 */
+inline Vector4Loop loopLanes(const Vector4 &src) /* derived name */
+{
+    const Float4A value(src);
+    return Vector4Loop(value.x, value.y, value.z, value.w);
+}
+
 /* derived names: the 0x110-byte element of the array at +0xa90, its vtable at
  * 0x16c0f58: two made by FUN_01035ba0 (0x10363d0 to 0x10364e0), which clears
  * every field from +0x8 on but the rotations (VECTOR_W) and the two directions
  * at +0x70 and +0x90 (VECTOR_Y, copied lane by lane). */
 struct Foot016c0f58 { /* derived name */
 
-    /* slot 0: FUN_01045f00 (leaf_01045f00.cpp), written there as a function */
-    virtual void FUN_01045f00(const JointFrame &source);
+    /* in line where FUN_01035ba0 makes the two feet (0x10363e2 to 0x10364d0): everything zero, the
+     * rotations the unit's w axis, the ground's normal and the one walked its y axis */
+    Foot016c0f58()
+        : track(0), axis(_mm_setzero_ps()), unknown40(_mm_setzero_ps()), height(0.0f),
+          upright(0.0f), place(_mm_setzero_ps()), normal(loopLanes(VECTOR_Y)), walkedHeight(0.0f),
+          walked(loopLanes(VECTOR_Y)), isLimited(0), lowest(0.0f), lowestShare(0.0f),
+          last(_mm_setzero_ps())
+    {
+    }
+
+    /* slot 0: the frame and its rotation's y axis (leaf_01045f00.cpp) */
+    virtual void FUN_01045f00(const Frame016c1128 &source);
 
     /* slot 1: one step of the foot (func_01046bb0.cpp), called by
      * FUN_01039fe0 without an argument (0x1041188) */
@@ -52,18 +72,18 @@ struct Foot016c0f58 { /* derived name */
     const Track016d54f8 *track; /* +0x8 */
     Frame016c1128 frame;        /* +0x10 */
     Vector4Loop axis;           /* +0x30: the rotation's y axis (FUN_01045f00) */
-    u8 unknown40[0x10];
-    float height;            /* +0x50: added to the plane's height (0x1045d4c) */
-    float upright;           /* +0x54: the share of the way back to the axis (0x10464fb) */
-    Vector4Loop place;       /* +0x60: its y the height walked to */
-    Vector4Loop normal;      /* +0x70 */
-    float walkedHeight;      /* +0x80: walked by FUN_01047160 (0x1046a0b) */
-    Vector4Loop walked;      /* +0x90: walked by FUN_01047230 (0x1046a46) */
-    int isLimited;           /* +0xa0: the normal held to the axis (0x104606d) */
-    Frame016c1128 frames[2]; /* +0xb0: not traced */
-    float lowest;            /* +0xf0: the place's least height (0x10468e9) */
-    float lowestShare;       /* +0xf4 */
-    Vector4Loop last;        /* +0x100: the place before the walk's height is taken (0x1046a20) */
+    Vector4Loop unknown40;      /* +0x40: zero from the constructor (0x1036409) */
+    float height;               /* +0x50: added to the plane's height (0x1045d4c) */
+    float upright;              /* +0x54: the share of the way back to the axis (0x10464fb) */
+    Vector4Loop place;          /* +0x60: its y the height walked to */
+    Vector4Loop normal;         /* +0x70 */
+    float walkedHeight;         /* +0x80: walked by FUN_01047160 (0x1046a0b) */
+    Vector4Loop walked;         /* +0x90: walked by FUN_01047230 (0x1046a46) */
+    int isLimited;              /* +0xa0: the normal held to the axis (0x104606d) */
+    Frame016c1128 frames[2];    /* +0xb0: not traced */
+    float lowest;               /* +0xf0: the place's least height (0x10468e9) */
+    float lowestShare;          /* +0xf4 */
+    Vector4Loop last; /* +0x100: the place before the walk's height is taken (0x1046a20) */
 };
 
 static_assert(sizeof(Foot016c0f58) == 0x110, "Foot016c0f58: 0x110 bytes");
@@ -129,8 +149,13 @@ class Object016c0ed8 : public Object00c1b7f0, public Object013cd320 /* derived n
     virtual ~Object016c0ed8();
 
   private:
-    u8 unknown194
-        [0x24]; /* +0x194: in the tail padding of Object013cd320; zero from the constructor; not traced */
+    /* +0x194: in the tail padding of Object013cd320; zero from the constructor */
+    struct Head { /* derived name */
+        u8 unknown194[0x18];
+        int unknown1ac; /* +0x1ac: with it the step is not taken (0x1035eb1) */
+        int rate1b0;    /* +0x1b0: derived names, the rate's two words (0x1035f59, 0x1035fa4) */
+        int rate1b4;    /* +0x1b4 */
+    } unknown194;
 
   public:
     AtomicRef0045c470<Object016b9108> owner; /* +0x1b8: the owner, a counted reference */
@@ -173,9 +198,11 @@ class Object016c0ed8 : public Object00c1b7f0, public Object013cd320 /* derived n
     AtomicRef0045c470<Object016b9108> held;
 
   private:
-    void *unknown250; /* +0x250: null from the constructor; not traced */
-    void *unknown258; /* +0x258: null from the constructor; not traced */
-    u8 unknown260[0x10];
+    Object016b85e0 *unknown250; /* +0x250: the context's node (0x1035c65) */
+    void *unknown258;           /* +0x258: the owner's at +0xb8 (0x1035c84) */
+    /* +0x260: the owner twice (0x1035e78, 0x1035e7f) */
+    Owner00f707b0 *unknown260;
+    Owner00f707b0 *unknown268;
     Track016d54f8 track270;                  /* +0x270 */
     Array01343a80<Foot016c0f58> feeta90;     /* +0xa90: two from FUN_01035ba0 */
     Slope01281273 slopeab0;                  /* +0xab0 */
@@ -229,6 +256,12 @@ class Object016c0ed8 : public Object00c1b7f0, public Object013cd320 /* derived n
         return (DisableFlag & flag) != 0;
     }
 
+    /* one of DebugFlag's bits, 0 or 1 (0x10397a7) */
+    int debugBits(int bit) const /* derived name */
+    {
+        return (DebugFlag >> bit) & 1;
+    }
+
     /* read by a foot's step (0x10469cc) */
     float value1034() const /* derived name */
     {
@@ -240,8 +273,18 @@ class Object016c0ed8 : public Object00c1b7f0, public Object013cd320 /* derived n
     Frame016c1128 FUN_01045bf0(const FootPlane010391bd &plane, int foot,
                                float *drop); /* derived name */
 
-    /* called by its maker's slot 5 with the context (FUN_01045500); not traced */
+    /* called by its maker's slot 5 with the context (FUN_01045500): the step (func_01046bb0.cpp) */
     void FUN_01035ba0(Context016b4560 *context); /* derived name */
+
+    /* its first pass, 46,016 bytes, called by FUN_01035ba0 alone (0x10376c9); not written */
+    void FUN_01039fe0(); /* derived name */
+
+  private:
+    /* derived names: bodies in line in FUN_01035ba0 (func_01046bb0.cpp): the rate and a leg's
+     * move are there twice each; the stay holds a Name of its own (0x1037b1c to 0x1037fe2) */
+    void readRate();
+    void moveLeg(Track016d5458 &leg, const Frame016c1128 &hip, const Frame016c1128 &foot);
+    int staysPut(const Collection012ec7e0 &ground, const Float4A &last, const Float4A &now);
 };
 
 static_assert(sizeof(Object016c0ed8) == 0x1820, "Object016c0ed8: the registered 0x1820 bytes");

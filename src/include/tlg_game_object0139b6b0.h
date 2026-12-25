@@ -46,34 +46,6 @@ struct Entry0072bbc0 /* derived name */
 
 typedef Array05943280<Entry0072bbc0> Object0072bbc0; /* derived name */
 
-/* 64 bytes, the reference at +0x38 (0x135f4e0: `shl rax, 6; mov r15,
- * [rcx+rax+0x38]`), aligned 16: its block is made with alignment 16
- * (FUN_0135f390's emptying, the reallocation with 0x10) */
-struct Entry0135f4e0 /* derived name */
-{
-    Float4A unknown0; /* +0x0 */
-    u8 unknown10[0x10];
-    float unknown20; /* +0x20: a value in [0, 1] FUN_0135f640 picks the least of */
-    u8 unknown24[0x14];
-    Ref00503fb0<Object016b9108> unknown38; /* +0x38 */
-};
-
-typedef Array05943280<Entry0135f4e0> Object0135f4e0; /* derived name */
-
-/* derived names: the part of Object016cb318 from +0xb0 (FUN_0135f390 is
- * called with its address: 0x6156ff, 0x723484, 0x723609, 0x7238b1,
- * 0x135ec83): two points the entries' values are taken between (+0x0 and
- * +0x10), the entries at +0x30 and a pointer at +0x48; the rest not traced */
-struct Object0135f390 /* derived name */
-{
-    Float4A unknown0;  /* +0x0 */
-    Float4A unknown10; /* +0x10 */
-    u8 unknown20[0x10];
-    /* +0x30: with its lock (+0x44, cleared at 0x6156de) */
-    Array01343a80<Entry0135f4e0> entries30;
-    void *unknown48; /* +0x48 */
-};
-
 /* 80 bytes, the reference at +0x48 (0x13e9a00: `lea rcx, [rcx+rcx*4]; shl
  * rcx, 4; mov r15, [rax+rcx+0x48]`). The array at +0x8 of Object013e99e0
  * and Object0147fb20 (leaf_013e99e0.cpp, leaf_0147fb20.cpp), which

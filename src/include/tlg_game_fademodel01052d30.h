@@ -13,7 +13,11 @@
 /* derived names: the object at +0x248 of the model (0x104d0e6: the pointer
  * its +0x1b8 holds); the rest is not traced */
 struct FadeOwned01052d30 { /* derived name */
-    u8 unknown0[0x910];
+    u8 unknown0[0x198];
+    int unknown198; /* +0x198: a bone (0x1039ca7) */
+    u8 unknown19c[0x38];
+    int unknown1d4; /* +0x1d4: compared with 1 (0x1039c01) */
+    u8 unknown1d8[0x738];
     /* +0x910, +0x948, +0x1604: the names are the variable table's (func_005b2010.cpp:
      * "common.homingHand.influenceRt", "common.homingHand.influenceLf",
      * "common.homingHandSubRatio") */

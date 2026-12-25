@@ -13566,6 +13566,42 @@ struct hkQueue /* derived name */
         elementsInUse--;
     }
 
+    /* An element put behind the tail or in front of the head (derived
+     * names; both inline in the job queue's 0x61a0, 0x6359 and 0x6347, the
+     * front again in 0x5020, 0x516e): a full ring grown first, to 8 places
+     * or twice as many. */
+    void enqueue(const T &element)
+    {
+        if (elementsInUse >= capacity) {
+            if (capacity == 0) {
+                setCapacity(8);
+            } else {
+                setCapacity(capacity * 2);
+            }
+        }
+        if (tail == capacity) {
+            tail = 0;
+        }
+        data[tail++] = element;
+        elementsInUse++;
+    }
+
+    void enqueueInFront(const T &element)
+    {
+        if (elementsInUse >= capacity) {
+            if (capacity == 0) {
+                setCapacity(8);
+            } else {
+                setCapacity(capacity * 2);
+            }
+        }
+        if (head == 0) {
+            head = capacity;
+        }
+        data[--head] = element;
+        elementsInUse++;
+    }
+
     /* The storage given back when there is any (inline in the ball gun's
      * destructor, 0x157f82; defined in tlg_lib_unknown.h). */
     inline ~hkQueue();

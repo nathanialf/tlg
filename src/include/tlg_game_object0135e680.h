@@ -10,6 +10,27 @@
 #include "tlg_game_physicsshape.h"
 #include "tlg_game_object0139b6b0.h"
 #include "tlg_game_state0134b090.h"
+#include "tlg_game_part0134af20.h"
+
+/* derived name: a path's entries, 64 bytes each, aligned 16, the reference at +0x38 (0x135f4e0: `shl rax,
+ * 6; mov r15, [rcx+rax+0x38]`; the block made with alignment 16 in FUN_0135f390). An entry is what a part's
+ * query fills in: FUN_007204d0 reads the normal, the fraction, the int, the 16 bytes and the object at one
+ * set of offsets, whichever of the two it goes by (0x722271, 0x7222f7, 0x7226c5, 0x72271f) */
+typedef Array05943280<Result0134af20> Object0135f4e0;
+
+/* derived names: the part of Object016cb318 from +0xb0 (FUN_0135f390 is
+ * called with its address: 0x6156ff, 0x723484, 0x723609, 0x7238b1,
+ * 0x135ec83): two points the entries' values are taken between (+0x0 and
+ * +0x10), the entries at +0x30 and a pointer at +0x48; the rest not traced */
+struct Object0135f390 /* derived name */
+{
+    Float4A unknown0;  /* +0x0 */
+    Float4A unknown10; /* +0x10 */
+    u8 unknown20[0x10];
+    /* +0x30: with its lock (+0x44, cleared at 0x6156de) */
+    Array01343a80<Result0134af20> entries30;
+    void *unknown48; /* +0x48 */
+};
 
 /* FUN_0135f390 (leaf_0135f390.cpp): the path's pointer cleared and its
  * entries emptied to no capacity */
@@ -97,8 +118,23 @@ class Object016cb318 /* derived name */
     {
         if (unknown1c4)
             return lerpPoint(statea0.path10.unknown0, statea0.path10.unknown10,
-                             statea0.path10.entries30.at(pick1d4.index).unknown20);
+                             statea0.path10.entries30.at(pick1d4.index).fraction);
         return state10.part().point();
+    }
+
+    /* derived name: what it goes by: with its entries in use the picked one, else its part's result
+     * (0x72224b to 0x72226a and six more in FUN_007204d0). In the class's own unit
+     * (leaf_0135f4d0.cpp), INFERRED: three reads in a row each load the index and the entries' start
+     * anew (0x722640, 0x722665, 0x722685), so the link put them in line, past its last pass that joins
+     * equal loads; the executable keeps no copy */
+    const Result0134af20 &result() const;
+    Result0134af20 &result();
+
+    /* derived name: that result's normal as four plain floats, by value: both of its readers load the
+     * aligned member unaligned (0x7222f7, 0x72271f) where the one that writes it stores it aligned (0x7222cd) */
+    Float4 normal() const
+    {
+        return result().unknown10.unaligned();
     }
 
     /* that point moved on along the way by the sphere's radius: where the

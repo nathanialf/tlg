@@ -2,27 +2,15 @@
 #include "tlg_types.h"
 
 #include "tlg_game_axis01353470.h"
-#include "tlg_game_joint_chain.h"
-#include "tlg_game_vector.h"
-#include "tlg_math.h"
+#include "tlg_game_object016c0ed8.h"
 
-/* derived names: the object FUN_01045f00 is called on (its address is
- * stored at 0x16c4f68 and 0x5824fc8), as far as it writes it: the layout of
- * Object016c2ed8 (leaf_0128cf70.cpp), a frame at +0x10 and its rotation's y
- * axis at +0x30 */
-struct Object01045f00 /* derived name */
+/* slot 0 of the vtable at 0x16c0f58 (the address stored at 0x16c0f68): the
+ * frame set from a copy of the argument, and its rotation's y axis
+ * (FUN_013533f0) kept beside it, as FUN_0128cf70 does */
+void Foot016c0f58::FUN_01045f00(const Frame016c1128 &source)
 {
-    u8 unknown0[0x10];
-    JointFrame frame; /* +0x10 */
-    Float4 axis;      /* +0x30: the rotation's y axis */
-};
-
-/* derived name: the frame set from a copy of the argument, and its
- * rotation's y axis (FUN_013533f0) kept beside it, as FUN_0128cf70 does */
-void FUN_01045f00(Object01045f00 *self, const JointFrame &source) /* derived name */
-{
-    JointFrame frame;
-    frame = source;
-    self->frame = frame;
-    setAxis(self->axis, axisY(frame.unknown10));
+    Frame016c1128 placed(source);
+    frame = placed;
+    const AxisValue01353470 up = axisY(placed.unknown10.xyzw);
+    axis.set(up.x, up.y, up.z, up.w);
 }

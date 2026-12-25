@@ -138,9 +138,15 @@ void FUN_00d2d0e0(Object00d25a10 *frame, int pass, Object016ba190 *object, u32 c
             if (!size)
                 return;
             cascadeMeshes.reserve(size);
-            for (unsigned i = 0; i < static_cast<ObjectArray *>(set.get())->objects.size(); ++i)
-                cascadeMeshes.push(AtomicRef0045c470<Object016b9108>(
-                    static_cast<ObjectArray *>(set.get())->objects.at(i)));
+            /* the element is made from the object's pointer beside the pass's own
+             * reference: the element's raise and that reference's release share the
+             * count's address (0xd2d3b2, 0xd2d3b6, 0xd2d3b9), as in FUN_00ce22e0
+             * (0xce23b5, 0xce23e7) */
+            for (unsigned i = 0; i < static_cast<ObjectArray *>(set.get())->objects.size(); ++i) {
+                const AtomicRef0045c470<Object016b9108> mesh(
+                    static_cast<ObjectArray *>(set.get())->objects.at(i));
+                new (cascadeMeshes.append()) AtomicRef0045c470<Object016b9108>(mesh.get());
+            }
             meshes = &cascadeMeshes;
         }
     }
@@ -257,7 +263,6 @@ void FUN_00d2d0e0(Object00d25a10 *frame, int pass, Object016ba190 *object, u32 c
 
     /* the batches: one for each kind, but one for each draw of the two kinds
      * whose lists are kept in the order of their definitions' renderPriority */
-    const bool streamedFirst = stream && pass == 0;
     for (unsigned kind = 0; kind < KIND_COUNT; ++kind) {
         unsigned drawCount = counts[kind];
         if (!drawCount)
@@ -288,6 +293,10 @@ void FUN_00d2d0e0(Object00d25a10 *frame, int pass, Object016ba190 *object, u32 c
             if (!(flags & 0x101020)) {
                 Object00d24b20 *view = frame->pointer31e20;
                 if (view->view290 && view->view290->unknown40 <= 1) {
+                    /* behind the first test of the flags and ahead of the
+                     * second, the order the values have ahead of the loop
+                     * (0xd2dd38, 0xd2dd3d to 0xd2dd53, 0xd2dd57) */
+                    const bool streamedFirst = stream && pass == 0;
                     switch (kind) {
                     case KIND_DEFERRED:
                         if (streamedFirst)

@@ -2679,7 +2679,7 @@ FUN_0007ede0 src/libs/unknown/func_0007ede0.cpp _ZN22hkpHingeConstraintData12FUN
 FUN_000189d0 src/libs/unknown/func_000189d0.cpp _ZN8FreeList12FUN_000189d0EP13FreeListBlock
 FUN_0003ad80 src/libs/unknown/func_0003ad80.cpp _GLOBAL__I_a
 FUN_00089160 src/libs/unknown/func_00089160.cpp _GLOBAL__I_a
-FUN_00005fc0 src/libs/unknown/func_00005fc0.cpp _ZN14Object00005fc012FUN_00005fc0Eb
+FUN_00005fc0 src/libs/unknown/func_00005fc0.cpp _ZN10hkJobQueue12FUN_00005fc0Eb
 FUN_000aacb0 src/libs/havok/Common/GeometryUtilities/Mesh/Utils/VertexBufferUtil/hkMeshVertexBufferUtil.cpp
 FUN_0013cf50 src/libs/unknown/func_0013cf50.cpp _ZN22BroadPhaseTree00142a4012FUN_0013cf50EjPK8hknpBody
 FUN_0007ce60 src/libs/unknown/func_0007ce60.cpp _GLOBAL__I_a
@@ -8403,7 +8403,7 @@ FUN_006749c0 src/game/unknown/leaf_006749c0.cpp
 FUN_012fd300 src/game/unknown/leaf_012fd300.cpp
 FUN_012fd390 src/game/unknown/leaf_012fd390.cpp
 FUN_013d2860 src/game/unknown/leaf_013d2860.cpp
-_ZN13Array05943280I13Entry0135f4e0ED1Ev src/game/unknown/leaf_0135f4e0.cpp _ZN13Array05943280I13Entry0135f4e0ED2Ev
+_ZN13Array05943280I14Result0134af20ED1Ev src/game/unknown/leaf_0135f4e0.cpp _ZN13Array05943280I14Result0134af20ED2Ev
 _ZN13Array05943280I13Entry0139b6b0ED1Ev src/game/unknown/leaf_0139b6b0.cpp _ZN13Array05943280I13Entry0139b6b0ED2Ev
 _ZN13Array05943280I13Entry013e9b40ED1Ev src/game/unknown/leaf_013e9b40.cpp _ZN13Array05943280I13Entry013e9b40ED2Ev
 FUN_00f1a950 src/game/unknown/leaf_00f1a950.cpp _ZN14Object016bedd8D1Ev
@@ -14628,7 +14628,7 @@ FUN_013b0910 src/game/unknown/leaf_013b0460.cpp _Z12FUN_013b0910P20CommandQueue0
 FUN_013b0ab0 src/game/unknown/leaf_013b0460.cpp _Z12FUN_013b0ab0P20CommandQueue05938c40P14Object00cef1f0
 FUN_01332270 src/game/unknown/leaf_01332270.cpp _ZN14Object016c61485slot5Ev
 FUN_00a073e0 src/game/unknown/leaf_00a073a0.cpp _ZN14Object00a073a012FUN_00a073e0Ev
-FUN_01045f00 src/game/unknown/leaf_01045f00.cpp _Z12FUN_01045f00P14Object01045f00RK10JointFrame
+FUN_01045f00 src/game/unknown/leaf_01045f00.cpp _ZN12Foot016c0f5812FUN_01045f00ERK13Frame016c1128
 FUN_00c1af80 src/game/unknown/leaf_00c1af80.cpp
 FUN_00a52b70 src/game/unknown/leaf_00a52b70.cpp
 FUN_0134b9f0 src/game/unknown/func_00315310.cpp
@@ -16213,3 +16213,9 @@ FUN_01045f90 src/game/unknown/func_01046bb0.cpp _ZN12Foot016c0f5812FUN_01045f90E
 FUN_008aa070 src/game/unknown/leaf_008aa070.cpp _Z12FUN_008aa070P13Place008aa070jjj
 FUN_0021e060 src/game/unknown/leaf_0021e060.cpp _Z12FUN_0021e060PK14Vector01063ac0S1_S1_S1_PK7Float4AS4_PS2_i
 FUN_00180740 src/libs/havok/Common/Serialize/ResourceDatabase/hkResourceHandle.cpp _ZN25hkMemoryResourceContainer12FUN_00180740EPS_
+FUN_0021f350 src/game/unknown/leaf_0021f350.cpp _ZNK14Object0021e35012FUN_0021f350EP11Hit0021f8b0PK7Float4AS4_fffiPKv
+FUN_0017abe0 src/libs/unknown/func_0017abe0.cpp _Z12FUN_0017abe0RK23CompositeTimers0017abe0R12ThreadBuffer
+FUN_0017a970 src/libs/unknown/func_0017a970.cpp _Z12FUN_0017a970RK23CompositeTimers0017a970R12ThreadBuffer
+FUN_0017a3c0 src/libs/unknown/func_0017a3c0.cpp _Z12FUN_0017a3c0RK20ConvexTimers0017a3c0R12ThreadBuffer
+FUN_0017a680 src/libs/unknown/func_0017a680.cpp _Z12FUN_0017a680RK19ChildTimers0017a680R12ThreadBuffer
+FUN_000061a0 src/libs/unknown/func_000061a0.cpp _ZN10hkJobQueue12FUN_000061a0EPK13hkJobQueueJobRNS_13JobQueueEntryEi

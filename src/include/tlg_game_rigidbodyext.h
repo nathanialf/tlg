@@ -220,6 +220,12 @@ class RigidBodyExt : public VolumeExt
         }
     }
 
+    /* derived name: the velocity of a point the body carries: its own and what its turning adds at that
+     * point, about the node's place, or this vector's zeros without a node (0x722428 to 0x7224ec in
+     * FUN_007204d0, 0x750254 to 0x750332 in FUN_00742080, both in line by the link: the zeros are leaf_00cf2ea0.cpp's VECTOR_W, 0x5946aa0;
+     * the executable keeps no copy) */
+    Float4 velocityAt(const Float4 &point) const;
+
     /* +0xac: a field record with no name (an int); a change sets flag 0x10
      * of `flags` (0x48f771, 0xac50c0); slot 7 hands the node's components
      * whether it is set */

@@ -25,7 +25,7 @@ Float4 Object016cb318::FUN_01368450() const
     Float4 along; /* derived name */
     if (unknown1c4) {
         const Object0135f390 &path = statea0.path10;
-        const float fraction = path.entries30.at(pick1d4.index).unknown20;
+        const float fraction = path.entries30.at(pick1d4.index).fraction;
         direction = Float4(path.unknown10.x - path.unknown0.x, path.unknown10.y - path.unknown0.y,
                            path.unknown10.z - path.unknown0.z, 0.0f);
         start = path.unknown0;

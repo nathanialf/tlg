@@ -16,6 +16,16 @@ Object01343880 *Object016b85e0::component(const Type00503fb0 *type)
     return nextComponent(type, next);
 }
 
+/* where the node stands, by value (+0x120, beside the registered worldScale and worldRotation). No
+ * address of its own: a body's centre is read through it at 0x722431 to 0x72243d in FUN_007204d0 and
+ * at 0x75025d to 0x750269 in FUN_00742080, three ints one by one, where the other arm of the same
+ * choice, that file's VECTOR_W, is read as eight bytes and four. INFERRED: so the file that chooses did
+ * not see this body, and the link puts it in line */
+Float4 Object016b85e0::worldPosition() const
+{
+    return unknown120.unaligned();
+}
+
 /* the scan of tlg_game_object016b85e0.h. It has no address of its own: the
  * link inlines it at every call; out of line, `next` escapes in its caller,
  * whose later calls are then no tail calls (0xb4a510: slot 47 called, then

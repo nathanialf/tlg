@@ -51,7 +51,10 @@ struct CharacterAnimationExt : AnimationExt {
     /* +0x47d8: the named parts (animation states) played, the last the
      * one playing (FUN_00502410, FUN_0050a0e0 read its name) */
     Array05943280<Object016b9108 *> parts; /* derived name */
-    u8 unknown47f0[0x48];
+    /* +0x47f0: an array whose first is tested ahead of the first part (FUN_01035ba0, 0x1037c16 to
+     * 0x1037c30) */
+    Array05943280<Object016b9108 *> unknown47f0;
+    u8 unknown4808[0x30];
     /* +0x4838: the base layer's states, the first the one playing
      * (FUN_002dbfe0 reads its name) */
     Array05943280<Object016b9108 *> baseParts; /* derived name */

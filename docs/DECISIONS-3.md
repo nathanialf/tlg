@@ -515,3 +515,21 @@ All with the gate's compiler and command and no option. No direct call or jump t
 **What is not excluded.** A macro, or the body written out at the three places: no byte tells them from a marked function. The body as a separate marked function that the slot calls: the same bytes. A body under 325 with the base's instructions: none is known, none was compiled.
 
 **Trigger to revisit.** A direct call of 0x6b820's body from a unit whose text sees the marked member, or a body under 325.
+
+### Addendum to D174 (I): a cost of exactly 225 takes the keyword (2026-12-24)
+
+**The case (D174's own trigger: a (I) function whose measured cost is at or under 225).** `CvxCvxTimers::addToStream` (derived names; tlg_lib_unknown.h), the writer of the convex pair's timers with its GSK query, costs exactly 225 at its calls in FUN_0017a3c0 and FUN_0017a680 (round 2340X, the assertions build of the library compiler; round 2342X, the same sum from the gate compiler's own IR). The base holds the body in line at 0x17a4f3 and 0x17a761.
+
+**The compiler's rule.** A callee goes in line only when its cost is under the limit (LLVM 3.3 InlineCost.cpp 1132, as D174 cites it). 225 is not under 225, so without the hint the writer is a call, and both functions came out with it as a call (round 2340X: 489 B for 686, 528 B for 742).
+
+**The price by term (round 2342X; InlineCost.cpp 303 to 313, 727 to 730, 828 to 831, 950, 1066 to 1069).** 41 instructions 205, six block ends that join the next block 30, two arguments -10. Two terms have no instruction in the base's in-line bodies: the read of the stream's end at the head (the caller holds it in a register) and the six joins (each block falls through); neither is a statement of the source that could be removed. Every other term stands in both bodies.
+
+**Source forms not written.** An argument added, a static copy, the writer moved out of its class: each would be chosen for the price and none has a witness (round 2340X wrote none of them).
+
+**Decision.** D174 (I) reads: a function the base holds in line at a measured cost of 225 or over and under 325 is written with `inline`, the cost and the base's in-line sites cited in its comment; under 225 no keyword is written. The keyword stands on `CvxCvxTimers::addToStream`.
+
+**The measurement (round 2342X, the gate's compiler and command).** FUN_0017a3c0 equal (686 B, 179 of 179 lines) and FUN_0017a680 equal (742 B, 190 of 190 lines), each on its first run; the family's other rows (FUN_0017aeb0, FUN_0017a970, FUN_0017abe0) stay equal. The header compared old against new over its 3,195 includers (2,222 library, 973 game): 3,095 the same IR, 94 the same assembly, 4 that need the new header and the 2 new rows' units. The gate of the landing that carries this addendum is the proof.
+
+**What is not excluded.** A body that prices 220 or less with every instruction the base shows; none was found.
+
+**Trigger to revisit.** A (I) function measured under 225 that the base holds in line and that no text puts there.

@@ -154,7 +154,12 @@ class Object016ac7c8 : public CharacterProxyExt /* derived name */
     /* +0x14d0: put back by FUN_00214e10 (0x7208f3), then stepped by FUN_00216780 while its int
      * at +0x8 is set (0x7208f8 to 0x72090e) */
     Object00214e10 unknown14d0;
-    u8 unknown1790[0x37c];
+    u8 unknown1790[0x2d0];
+    /* +0x1a60, +0x1a70: the velocity of what the character stands on, at its place, and the normal it
+     * landed on (0x7224f8 to 0x72250d, 0x72254e) */
+    Float4A groundVelocity; /* derived name */
+    Float4A landNormal;     /* derived name */
+    u8 unknown1a80[0x8c];
     int onLand;                    /* +0x1b0c: "onLand" */
     int isPreventedPenetration;    /* +0x1b10: "isPreventedPenetration" */
     int preventedPenetrationPhase; /* +0x1b14: "preventedPenetrationPhase" */
@@ -246,6 +251,7 @@ static_assert(offsetof(Object016ac7c8, held660) == 0x660 &&
                   offsetof(Object016ac7c8, unknown13d0) == 0x13d0 &&
                   offsetof(Object016ac7c8, fallFrom) == 0x1400 &&
                   offsetof(Object016ac7c8, unknown14d0) == 0x14d0 &&
+                  offsetof(Object016ac7c8, groundVelocity) == 0x1a60 &&
                   offsetof(Object016ac7c8, onLand) == 0x1b0c &&
                   offsetof(Object016ac7c8, result1b20) == 0x1b20 &&
                   offsetof(Object016ac7c8, unknown1b90) == 0x1b90 &&

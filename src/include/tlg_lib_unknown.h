@@ -4876,8 +4876,11 @@ class BufferedStreamReader : public StreamReader /* derived name */
  * (0x62a0). A job's type is its byte at +1. */
 struct hkJobQueueJob /* derived name */
 {
-    u8 jobSubType; /* derived name */
-    u8 jobType;    /* derived name */
+    /* On 16 bytes: a job on the stack stands so (0x61a0 and 0x5020, at
+     * rbp - 0x130), and the member's own read is known aligned (0x62d7
+     * reads it and the type as one word). */
+    u8 jobSubType __attribute__((aligned(16))); /* derived name */
+    u8 jobType;                                 /* derived name */
 };
 
 struct hkJobQueue /* derived name */
@@ -4887,19 +4890,51 @@ struct hkJobQueue /* derived name */
     typedef int (*FinishJobFunc)(hkJobQueue &queue, void *data, const hkJobQueueJob &jobIn,
                                  void *newJobOut); /* derived name */
 
+    /* A queued job (derived name): 256 bytes, the queues' element (0x50f1
+     * scales the head by 256 and copies 0xf8 bytes out), a job with its
+     * data behind it. */
+    struct JobQueueEntry : public hkJobQueueJob /* derived name */
+    {
+        u8 jobData[0xe8]; /* derived name */
+    };
+
+    /* What runs a job of a type and subtype: its status back, 0 when there
+     * is a next job (0x5fc0). derived name. */
+    typedef int (*ProcessJobFunc)(hkJobQueue &queue, JobQueueEntry &job);
+
     struct CustomJobType /* derived name */
     {
-        u64 unknown0;
+        ProcessJobFunc *processJobFuncs; /* derived name: by subtype */
         u32 unknown8;
         JobPopFunc popJobFunc;       /* derived name */
         FinishJobFunc finishJobFunc; /* derived name */
     };
 
-    /* A queued job (derived name): 256 bytes, the queues' element (0x50f1
-     * scales the head by 256 and copies 0xf8 bytes out). */
-    struct JobQueueEntry /* derived name */
+    /* A job type and subtype with a queue of its own (derived names): the
+     * first two from a record at +0x318, the queue's number (0x5a96,
+     * 0x5aa6, 0x5ab1). */
+    struct CustomJobSetup /* derived name */
     {
-        u8 unknown0[0x100];
+        int jobType;   /* derived name */
+        u8 jobSubType; /* derived name */
+        u8 queueId;    /* derived name */
+    };
+
+    /* What a finish function gives back when it makes a new job (0x62a0):
+     * whether it goes in front, and the job. derived names. */
+    struct NewJob /* derived name */
+    {
+        int priority; /* derived name: 0 goes in front (0x633e) */
+        JobQueueEntry job;
+    };
+
+    /* Told of each job (slots 2 and 3; 0x5fc0). derived names. */
+    class JobProfiler
+    {
+      public:
+        virtual ~JobProfiler();
+        virtual void onStartJob(int jobType, int jobSubType) = 0;
+        virtual void onEndJob(int jobType) = 0;
     };
 
     /* The shared state (derived name), 0x220 bytes from the heap
@@ -4910,8 +4945,8 @@ struct hkJobQueue /* derived name */
      * entries. */
     struct DynamicData /* derived name */
     {
-        s16 unknown0[16];
-        u32 jobTypesMask; /* derived name */
+        s16 numActiveJobs[16]; /* derived name: raised as one is handed out (0x521a) */
+        u32 jobTypesMask;      /* derived name */
         int unknown24;
         hkBool unknown28;
         /* From the thread's heap at its size (the destructor 0x5c80 gives
@@ -4934,6 +4969,34 @@ struct hkJobQueue /* derived name */
      * holds a job, the first waiting thread from the first CPU queue on. */
     void FUN_00006480(DynamicData *data); /* derived name */
 
+    /* The queue of a job (derived name): its setup's own, else its type's
+     * (inline in 0x61a0, 0x62b8 to 0x6300). */
+    int getQueueId(const hkJobQueueJob &job) const
+    {
+        for (int i = 0; i < numCustomJobSetups; i++) {
+            if (static_cast<u8>(customJobSetups[i].jobType) == job.jobType &&
+                job.jobSubType == customJobSetups[i].jobSubType) {
+                return customJobSetups[i].queueId;
+            }
+        }
+        return jobTypeQueuesBegin + job.jobType;
+    }
+
+    /* A job taken with the lock held, which it leaves (0x5020): a thread
+     * woken for the queue a finished job's went to (-1 for none), then the
+     * first job the thread's queues give; else, by the wait status, back
+     * at once or after a wait, -1 to be asked again. derived name. */
+    int FUN_00005020(int queueId, DynamicData *data, int waitStatus, JobQueueEntry &jobOut);
+
+    /* The next job taken after an old one is finished (0x61a0; no old job,
+     * the wait status 0 to wait for one). derived name. */
+    int FUN_000061a0(const hkJobQueueJob *oldJob, JobQueueEntry &jobOut, int waitStatus);
+
+    /* Every job run until the queue has none, each timed under its type's
+     * name when asked (0x5fc0; a pool's worker runs it through
+     * FUN_000076c0). derived name. */
+    int FUN_00005fc0(bool addTimers);
+
     /* Out of line (0x56c0): the lock without spinning, the job types the
      * info asks for and the setup's defaults, the thread's number cleared,
      * the shared state from the thread's heap zeroed, the info's setup
@@ -4955,11 +5018,13 @@ struct hkJobQueue /* derived name */
     JobPopFunc popJobFunc;             /* derived name */
     FinishJobFunc finishJobFunc;       /* derived name */
     int numCustomJobTypes;             /* derived name: the info's count */
-    u8 unknown2c[0xc];
-    int numJobQueues; /* derived name */
-    u8 unknown3c[0x14];
-    int cpuQueuesBegin; /* derived name */
-    int cpuQueuesEnd;   /* derived name */
+    u8 unknown2c[8];
+    int jobTypeQueuesBegin;            /* derived name: a queue for each job type from here */
+    int numJobQueues;                  /* derived name */
+    CustomJobSetup customJobSetups[2]; /* derived name */
+    int numCustomJobSetups;            /* derived name */
+    int cpuQueuesBegin;                /* derived name */
+    int cpuQueuesEnd;                  /* derived name */
     u8 unknown58[8];
     hkJobQueueHwSetup hwSetup; /* derived name */
     hkBool unknown80;
@@ -4969,7 +5034,7 @@ struct hkJobQueue /* derived name */
     CustomJobType customJobs[15]; /* derived name */
     u64 unknown310;
     hkArray<Entry318> unknown318;
-    void *unknown328;
+    JobProfiler *profiler; /* derived name */
 };
 
 int FUN_00005680(hkJobQueue &queue, void *data, hkJobQueueJob &jobIn,
@@ -5389,50 +5454,6 @@ struct ThreadBuffer /* derived name */
 
 extern __thread ThreadBuffer *D_16dc078;
 
-/* A queue of jobs (derived names; Havok's job queue by its use: a pool's
- * worker runs 0x5fc0 on it through FUN_000076c0): a job's type and subtype
- * in its first two bytes, each type's functions by subtype at +0x130, an
- * object told when each job starts and ends at +0x328. */
-struct Object00005fc0 /* derived name */
-{
-    struct Job {
-        u8 jobSubType;
-        u8 jobType;
-        u8 unknown2[0xfe];
-    } __attribute__((aligned(16)));
-
-    /* What runs a job of a type and subtype: its status back, 0 when there
-     * is a next job. */
-    typedef int (*ProcessJobFunc)(Object00005fc0 &queue, Job &job);
-
-    struct JobFuncs {
-        ProcessJobFunc *funcs;
-        u8 unknown8[0x18];
-    };
-
-    /* Told of each job (slots 2 and 3). */
-    class JobProfiler
-    {
-      public:
-        virtual ~JobProfiler();
-        virtual void onStartJob(int jobType, int jobSubType) = 0;
-        virtual void onEndJob(int jobType) = 0;
-    };
-
-    /* The next job taken after an old one is finished (0x61a0; no old job,
-     * the wait status 0 to wait for one). derived name. */
-    int FUN_000061a0(const Job *oldJob, Job &jobOut, int waitStatus);
-
-    /* Every job run until the queue has none, each timed under its type's
-     * name when asked (0x5fc0). derived name. */
-    int FUN_00005fc0(bool addTimers);
-
-    u8 unknown0[0x130];
-    JobFuncs jobFuncs[15];
-    u8 unknown310[0x18];
-    JobProfiler *profiler;
-};
-
 /* A timer kept by its owner between steps and written to the stream whole
  * under a new name (0x17aeb0 copies 20 bytes, the record's data size: the
  * value at +0x10 after the two counters). derived names. */
@@ -5454,27 +5475,8 @@ struct TimerRecord : public TimerRecordBase /* derived name */
     u32 value;
 };
 
-/* The convex against composite collision's timers (derived names, after
- * the markers 0x17a970 writes): the whole of it, the box query with its
- * sort and hit count, the contact cache's reuse with the caches reused, its
- * check with the two limits exceeded, then the timers at +0x90 that 0x17a680
- * writes. */
-struct CompositeTimers0017a970 /* derived name */
-{
-    TimerRecord total;
-    TimerRecord queryAabb;
-    TimerRecord sort;
-    u32 numHits;
-    TimerRecord reuseContactCache;
-    u32 numCachesReused;
-    TimerRecord checkContactCache;
-    u32 numMaxRotationExceeded;
-    u32 numMaxPositionExceeded;
-    u8 unknown90[0x100];
-};
-
-/* The composite timers' writers (0x17a3c0, 0x17a680, 0x17a970) write their
- * markers, counts and timers through these. */
+/* The collision timers' writers (0x17a3c0, 0x17a680, 0x17a970, 0x17abe0)
+ * write their markers, counts and timers through these. */
 /* A marker written to the stream when it has room (derived name). */
 inline void addMarker(ThreadBuffer &stream, const char *name)
 {
@@ -5513,27 +5515,151 @@ inline void addTimer(ThreadBuffer &stream, const TimerRecord &timer)
     }
 }
 
-/* The convex against convex collision's timers (derived names, after the
- * markers 0x17a3c0 writes): the whole of it, the contact cache's check with
- * the two limits exceeded and its reuse with the caches reused, the GSK
- * query with its two counts, the pair's own timer, the Jacobians' build. */
-struct ConvexTimers0017a3c0 /* derived name */
+/* The parts of a collision's timers, each a record that writes itself; each
+ * stands in two groups or three. The stream is HK_RESTRICT
+ * (docs/DECISIONS.md D9): a part does not read the stream's limit again
+ * behind the stores through its end (0x17a9c9, 0x17ab10, 0x17a4a0,
+ * 0x17a52e). */
+/* The box query (derived names): the whole of it, its sort, the hits
+ * (0x17a9ab, 0x17ac36). */
+struct QueryAabbTimers /* derived name */
 {
-    TimerRecord total;
+    TimerRecord queryAabb;
+    TimerRecord sort;
+    u32 numHits;
+
+    void addToStream(ThreadBuffer &HK_RESTRICT stream) const /* derived name */
+    {
+        addMarker(stream, "YtQueryAabb");
+        addCount(stream, "MinumHits", numHits);
+        if (sort.value) {
+            addMarker(stream, "Ytsort");
+            addTimer(stream, sort);
+        }
+        addTimer(stream, queryAabb);
+    }
+};
+
+/* The contact cache's reuse (derived names): its time, the caches reused
+ * (0x17a47f, 0x17aa75, 0x17ad31). */
+struct ReuseContactCacheTimers /* derived name */
+{
+    TimerRecord reuseContactCache;
+    u32 numCachesReused;
+
+    void addToStream(ThreadBuffer &HK_RESTRICT stream) const /* derived name */
+    {
+        addMarker(stream, "YtreuseContactCache");
+        addCount(stream, "MicompositeNumCachesReused", numCachesReused);
+        addTimer(stream, reuseContactCache);
+    }
+};
+
+/* The contact cache's check (derived names): its time, the two limits
+ * exceeded (0x17a3df, 0x17aaeb, 0x17adb0). */
+struct CheckContactCacheTimers /* derived name */
+{
     TimerRecord checkContactCache;
     u32 numMaxRotationExceeded;
     u32 numMaxPositionExceeded;
-    TimerRecord reuseContactCache;
-    u32 numCachesReused;
+
+    void addToStream(ThreadBuffer &HK_RESTRICT stream) const /* derived name */
+    {
+        addMarker(stream, "YtcheckContactCache");
+        addCount(stream, "MimaxRotationExceeded", numMaxRotationExceeded);
+        addCount(stream, "MimaxPositionExceeded", numMaxPositionExceeded);
+        addTimer(stream, checkContactCache);
+    }
+};
+
+/* A convex pair (derived names): the whole of it, its GSK query with the
+ * two counts (0x17a4f3, 0x17a761). */
+struct CvxCvxTimers /* derived name */
+{
     TimerRecord cvxCvx;
     TimerRecord gsk;
     u32 numRerunGskBecauseOfNormal;
     u32 numSkippedSinceNoPredictedHit;
+
+    /* `inline` by docs/DECISIONS.md D174 (I): its measured cost is 225, the
+     * inliner's limit itself, and only a cost under the limit goes in line
+     * without the hint; the base holds it in line at 0x17a4f3 and
+     * 0x17a761. */
+    inline void addToStream(ThreadBuffer &HK_RESTRICT stream) const /* derived name */
+    {
+        addMarker(stream, "YtCvxCvx");
+        addMarker(stream, "YtGsk");
+        addCount(stream, "MirerunGskBecauseOfNormal", numRerunGskBecauseOfNormal);
+        addCount(stream, "MiskippedSinceNoPredictedHit", numSkippedSinceNoPredictedHit);
+        addTimer(stream, gsk);
+        addTimer(stream, cvxCvx);
+    }
+};
+
+/* The convex against convex collision's timers (derived names, after the
+ * markers 0x17a3c0 writes): the whole of it, the contact cache's check and
+ * reuse, the pair, the Jacobians' build. */
+struct ConvexTimers0017a3c0 /* derived name */
+{
+    TimerRecord total;
+    CheckContactCacheTimers check;
+    ReuseContactCacheTimers reuse;
+    CvxCvxTimers pair;
     TimerRecord buildJac;
 };
 
-/* The timers at +0x90 of the group written (0x17a680). derived name. */
-void FUN_0017a680(void *timers, ThreadBuffer &stream); /* derived name */
+/* The timers of a composite's children (derived names, after the markers
+ * 0x17a680 writes): the shapes' data and leaves fetched, a cache created,
+ * the convex pair, a convex against a plane, the welding modifier, the
+ * modifiers run. */
+struct ChildTimers0017a680 /* derived name */
+{
+    u8 unknown0[0x20];
+    TimerRecord getData;
+    TimerRecord getLeafShapes;
+    TimerRecord createNewCache;
+    CvxCvxTimers pair;
+    TimerRecord cvxVsPlane;
+    u8 unknownb8[0x18];
+    TimerRecord weldingModifier;
+    TimerRecord processModifiers;
+};
+
+/* The convex against composite collision's timers (derived names, after
+ * the markers 0x17a970 writes): the whole of it, the box query, the contact
+ * cache's reuse and check, then the children's. */
+struct CompositeTimers0017a970 /* derived name */
+{
+    TimerRecord total;
+    QueryAabbTimers query;
+    ReuseContactCacheTimers reuse;
+    CheckContactCacheTimers check;
+    ChildTimers0017a680 children;
+};
+
+/* The composite against composite collision's timers (derived names, after
+ * the markers 0x17abe0 writes): the whole of it, the bounds' check and
+ * query, the query alone, the contact cache's check, the children's, the
+ * cache's reuse. */
+struct CompositeTimers0017abe0 /* derived name */
+{
+    TimerRecord total;
+    TimerRecord checkAndQueryAabb;
+    QueryAabbTimers query;
+    CheckContactCacheTimers check;
+    ChildTimers0017a680 children;
+    ReuseContactCacheTimers reuse;
+};
+
+/* The writers of the convex pair's timers and of the children's: neither
+ * hands the stream on, and the limit is held over their first stores
+ * (0x17a3df; 0x17a69f, 0x17a6cb), so it is HK_RESTRICT here too (D9). */
+void FUN_0017a3c0(const ConvexTimers0017a3c0 &timers, /* derived name */
+                  ThreadBuffer &HK_RESTRICT stream);
+void FUN_0017a680(const ChildTimers0017a680 &timers, /* derived name */
+                  ThreadBuffer &HK_RESTRICT stream);
+void FUN_0017a970(const CompositeTimers0017a970 &timers, ThreadBuffer &stream); /* derived name */
+void FUN_0017abe0(const CompositeTimers0017abe0 &timers, ThreadBuffer &stream); /* derived name */
 
 /* An owner of step timers (derived name): two records at +0xa8 and +0xc0,
  * the Sdf section's whole and its Jacobians' build, the second written only
@@ -5546,18 +5672,15 @@ struct StepTimers /* derived name */
     /* 0x17aeb0. derived name. */
     void FUN_0017aeb0(ThreadBuffer &stream);
 
-    ConvexTimers0017a3c0 convex;     /* derived name */
-    TimerRecord sdfTimer;            /* derived name */
-    TimerRecord buildJacTimer;       /* derived name */
-    CompositeTimers0017a970 groupD8; /* derived name */
-    u8 group268[0x1a8];              /* derived name */
-    bool enabled;                    /* derived name */
+    ConvexTimers0017a3c0 convex;      /* derived name */
+    TimerRecord sdfTimer;             /* derived name */
+    TimerRecord buildJacTimer;        /* derived name */
+    CompositeTimers0017a970 groupD8;  /* derived name */
+    CompositeTimers0017abe0 group268; /* derived name */
+    bool enabled;                     /* derived name */
 };
 
-void FUN_0017a3c0(const ConvexTimers0017a3c0 &timers, ThreadBuffer &stream);    /* derived name */
-void FUN_0017a970(const CompositeTimers0017a970 &timers, ThreadBuffer &stream); /* derived name */
-void FUN_0017abe0(void *group, ThreadBuffer &stream);                           /* derived name */
-void FUN_0000ead0(ThreadBuffer *buffer);                                        /* derived name */
+void FUN_0000ead0(ThreadBuffer *buffer); /* derived name */
 
 inline void *hknpRefMassDistribution::operator new(unsigned long numBytes)
 {

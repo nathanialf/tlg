@@ -5,7 +5,7 @@
  * stores at +0x310 of its object (its argument at +0x318), run by each
  * worker of the pool (0x7316) on that argument; it runs FUN_00005fc0 on the
  * argument with its flag set. */
-void FUN_000076c0(Object00005fc0 *self) /* derived name */
+void FUN_000076c0(hkJobQueue *self) /* derived name */
 {
     self->FUN_00005fc0(true);
 }

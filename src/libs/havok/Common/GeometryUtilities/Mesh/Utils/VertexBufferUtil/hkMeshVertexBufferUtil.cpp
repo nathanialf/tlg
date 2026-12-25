@@ -481,8 +481,8 @@ static void convertUint8ToInt16(const LockedBuffer &src, const LockedBuffer &dst
         for (int j = 0; j < numValues; j++) {
             d[j] = srcData[j];
         }
-        srcData += srcStride;
         dstData += dstStride;
+        srcData += srcStride;
     }
 }
 
@@ -507,8 +507,8 @@ static void convertUint8ToUint16(const LockedBuffer &src, const LockedBuffer &ds
         for (int j = numSrcValues; j < numDstValues; j++) {
             d[j] = srcData[numSrcValues - 1];
         }
-        srcData += srcStride;
         dstData += dstStride;
+        srcData += srcStride;
     }
 }
 
@@ -658,8 +658,8 @@ static void convertInt16ToUint8(const LockedBuffer &src, const LockedBuffer &dst
         for (int j = 0; j < numValues; j++) {
             dstData[j] = u8(s[j]);
         }
-        srcData += srcStride;
         dstData += dstStride;
+        srcData += srcStride;
     }
 }
 
@@ -943,13 +943,13 @@ static void convertArgb32ToFloat32(const LockedBuffer &src, const LockedBuffer &
  * 16-bit ones, are copied as they stand; the pairs of types the utility knows are converted, each
  * by a function that tests its own counts and types and does nothing when they do not fit; a
  * warning for the other source types. */
-// NONMATCHING: 417 of 966 lines, 3852 bytes against 3892 (round 2334X). The converters, the jump
+// NONMATCHING: 420 of 966 lines, 3852 bytes against 3892 (round 2336X). The converters, the jump
 // tables and the calls are the base's; most lines left differ in registers. Open: the chain on the
 // source's type. The base carries the target's type into 0xabd23 as a value of its own (0xabcbc)
 // and keeps the source's as it was read; here it is the other way round, which also turns the
 // entry's two registers over (0xab8fb, 0xab902) and moves the blocks of 0xabd4c and 0xabd95. The
-// order the converters read their strides in (0xac368, 0xac39f, 0xabdb7). UINT8 to INT16's count
-// test stands outside its vertex loop (0xac360, 0xac58e), as 0xab150's first loops: LoopUnswitch's
+// target's step behind the count's in two loops (0xaba2c, 0xabc10). UINT8 to INT16's count test
+// stands outside its vertex loop (0xac360, 0xac58e), as 0xab150's first loops: LoopUnswitch's
 // work (docs/DECISIONS.md D42, D173), which this compiler refuses.
 void hkMeshVertexBufferUtil::FUN_000ab8d0(const hkMeshVertexBuffer::LockedVertices::Buffer &src,
                                           const hkMeshVertexBuffer::LockedVertices::Buffer &dst,

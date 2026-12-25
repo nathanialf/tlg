@@ -17,7 +17,7 @@ static int defaultFinishJob(hkJobQueue &queue, void *data, const hkJobQueueJob &
 }
 
 hkJobQueue::hkJobQueue(const JobQueueCinfo &cinfo)
-    : criticalSection(0), numCustomJobTypes(cinfo.maxNumJobTypes), unknown328(HK_NULL)
+    : criticalSection(0), numCustomJobTypes(cinfo.maxNumJobTypes), profiler(HK_NULL)
 {
     D_16dc068 = 0;
 
@@ -34,10 +34,10 @@ hkJobQueue::hkJobQueue(const JobQueueCinfo &cinfo)
     data->jobTypesMask = 0;
     for (int i = 0; i < numCustomJobTypes; i++) {
         customJobs[i].unknown8 = 0;
-        customJobs[i].unknown0 = 0;
+        customJobs[i].processJobFuncs = HK_NULL;
         customJobs[i].popJobFunc = defaultPopJob;
         customJobs[i].finishJobFunc = defaultFinishJob;
-        data->unknown0[i] = 0;
+        data->numActiveJobs[i] = 0;
         data->jobTypesMask |= 1 << i;
     }
     popJobFunc = FUN_00005680;

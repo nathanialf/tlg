@@ -17,6 +17,18 @@
 #include "tlg_math.h"
 #include "tlg_types.h"
 
+/* derived name: whether a segment's query hit something that counts: a fraction within [0, 1] and
+ * an object with its int at +0x30 set (0x72227c to 0x7222a6), as leaf_002e9a20.cpp asks it */
+static inline bool isHit(const Member013455b0 &segment)
+{
+    const float fraction = segment.record20.unknown10;
+    if (fraction < 0.0f || fraction > 1.0f)
+        return false;
+    const Holder0134af20 *holder =
+        static_cast<const Holder0134af20 *>(segment.record20.unknown78.get());
+    return holder && holder->unknown30 != 0;
+}
+
 /* derived names: a segment handed to the world's scene in a request of its own, under the scene's
  * reader count, and what the scene leaves in the request copied back into it: what FUN_0136abc0
  * does with each of its members (leaf_0136abc0.cpp), here with 1 as the request's second int. The
@@ -53,6 +65,7 @@ Name D_5816dd4(D_15cb5e6, false);
 
 extern Name D_5826494;                /* derived name: a message's kind (func_00a04340.cpp) */
 extern const Type00503fb0 *D_581cb60; /* derived name: Volume's type (regs) */
+extern const Type00503fb0 *D_5946a58; /* RigidBodyExt's registered type */
 
 /* derived names: the segment from `from` to `to` set with each end pulled in by the shape's radius
  * along it. The step holds the body twice in line, for two drawers over the same ends (0x721c73 to
@@ -275,6 +288,8 @@ void Object016ac7c8::FUN_007204d0(float elapsed)
         /* a dynamics that lands and a place found under the character: that place looked at once
          * more, from 0.1 above it to 0.2 back along this file's VECTOR_Y; the far end is made from
          * the near one's own row (its x and z are the integers just stored, 0x7220b1, 0x7220c0) */
+        RigidBodyExt *ground = 0; /* derived name: the body stood on */
+        Float4 standing;          /* derived name: where */
         if (current->unknown24.unknownc && fallDetector.hasPoint()) {
             const Float4 landing = fallDetector.FUN_01368450();
             Member013455b0 way;
@@ -286,6 +301,49 @@ void Object016ac7c8::FUN_007204d0(float elapsed)
                                      way.rotation0.y - 0.2f * lane(up.v, 1),
                                      way.rotation0.z - 0.2f * lane(up.v, 2), 1.0f);
             queryScene(&way, fallDetector);
+            /* "DetailDetectedGroundNormal" clear: a detector that began in the ground has no normal
+             * of its own and takes the segment's */
+            if (!(CustomProxyFlags & 0x1000) && fallDetector.result().fraction == 0.0f &&
+                isHit(way))
+                fallDetector.result().unknown10 = way.record20.unknown0;
+            const Float4 normal = fallDetector.normal();
+            /* "UnavailableSurfaceSlopeTest" */
+            if (!current->unknown24.unknown14 || CustomProxyFlags & 0x800 ||
+                normal.x * lane(up.v, 0) + normal.y * lane(up.v, 1) + normal.z * lane(up.v, 2) >
+                    0.00001f) {
+                standing = fallDetector.FUN_01368450();
+                Object016b9108 *hit = fallDetector.result().held.get();
+                if (hit && hit->isKindOf(D_5946a58))
+                    ground = static_cast<RigidBodyExt *>(hit);
+                groundVelocity = ground ? ground->velocityAt(standing) : Float4(VECTOR_W);
+                if (groundVelocity.y > 0.0f || !current->unknown24.LandUpperVelocityTest) {
+                    onLand = 1;
+                    landNormal = normal;
+                    result1b20.reset();
+                    if (fallDetector.hasPoint()) {
+                        result1b20.found = 1;
+                        result1b20.object = fallDetector.result().held.get();
+                        result1b20.range18 = fallDetector.result().hit;
+                        result1b20.pair60.unknown0 = fallDetector.result().unknown24;
+                        result1b20.point = fallDetector.FUN_01368450();
+                        result1b20.unknown40 = fallDetector.normal();
+                        result1b20.setKind();
+                    }
+                }
+            }
+        }
+        /* landed, and bit 4 of the flags clear: the place and the body are the second detector's when
+         * it has a point (0x72285f to 0x7229ed), its slope tested as the first's */
+        if (onLand && !(CustomProxyFlags & 0x10) && secondFallDetector.hasPoint()) {
+            const Float4A &slope = secondFallDetector.result().unknown10;
+            const Vector4 &up = VECTOR_Y;
+            if (!current->unknown24.unknown14 ||
+                slope.x * lane(up.v, 0) + slope.y * lane(up.v, 1) + slope.z * lane(up.v, 2) >
+                    0.00001f) {
+                standing = secondFallDetector.FUN_01368450();
+                Object016b9108 *hit = secondFallDetector.result().held.get();
+                ground = hit && hit->isKindOf(D_5946a58) ? static_cast<RigidBodyExt *>(hit) : 0;
+            }
         }
     }
 }

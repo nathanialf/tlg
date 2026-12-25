@@ -69,7 +69,7 @@ struct QuerySource013da830 { /* derived name */
      * objects its triangles are of */
     RigidBodyExt *component;
     Object01343880 *component8; /* +0x8: used when there is no first */
-    Range013da830 range;        /* +0x10: taken with the second */
+    Hit00503860 range;          /* +0x10: taken with the second */
     Float4A point;              /* +0x20 */
     Float4A unknown30;          /* +0x30 */
     Float4A unknown40;          /* +0x40: taken with the first */

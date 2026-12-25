@@ -5,6 +5,7 @@
 #include "tlg_game_block.h"
 #include "tlg_game_creation.h"
 #include "tlg_game_name.h"
+#include "tlg_game_object016b85e0.h"
 #include "tlg_game_object016b9108.h"
 #include "tlg_game_object016b9a90.h"
 #include "tlg_game_object016c72e0.h"
@@ -190,4 +191,16 @@ void FUN_00cf2ea0(Object016b9108 *(*create)(void *, const Name &),
                                  destroy ? destroy : FUN_00cf2e90, 0, 0);
     }
     D_16dc090 = saved;
+}
+
+/* derived name (tlg_game_rigidbodyext.h) */
+Float4 RigidBodyExt::velocityAt(const Float4 &point) const
+{
+    const Float4 centre = node ? node->worldPosition() : Float4(VECTOR_W);
+    const float x = point.x - centre.x;
+    const float y = point.y - centre.y;
+    const float z = point.z - centre.z;
+    return Float4(velocity.x + (angularVelocity.y * z - angularVelocity.z * y),
+                  velocity.y + (angularVelocity.z * x - angularVelocity.x * z),
+                  velocity.z + (angularVelocity.x * y - angularVelocity.y * x), velocity.w);
 }

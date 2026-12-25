@@ -15,3 +15,14 @@ void FUN_0135f4d0(Object016cb318 *self) /* derived name */
 {
     self->Object016cb318::~Object016cb318();
 }
+
+/* derived name (tlg_game_object0135e680.h) */
+const Result0134af20 &Object016cb318::result() const
+{
+    return unknown1c4 ? statea0.path10.entries30.at(pick1d4.index) : state10.part10.result30;
+}
+
+Result0134af20 &Object016cb318::result()
+{
+    return unknown1c4 ? statea0.path10.entries30.at(pick1d4.index) : state10.part10.result30;
+}

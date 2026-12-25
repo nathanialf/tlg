@@ -11,10 +11,12 @@
 struct Float4A; /* tlg_math.h */
 
 void debugDrawValue(const float &value); /* derived name */
-/* derived name: a value beside the object it is shown with, null for none (FUN_0021f350's callers
- * set it, 0x747e15, 0x747ea0 and 0x133cc0e) */
-void debugDrawValue(const float &value, const void *const &object); /* derived name */
-void debugDrawVector(const Float4A &value);                         /* derived name */
+/* derived name: a triangle a walk has found, its distance and its number, beside the object it is
+ * shown with, null for none (FUN_0021f350's callers set that one, 0x747e15, 0x747ea0 and 0x133cc0e).
+ * INFERRED, from FUN_0021f350's held values and its tests */
+void debugDrawFound(const float &distance, const unsigned &number,
+                    const void *const &object); /* derived name */
+void debugDrawVector(const Float4A &value);     /* derived name */
 /* derived name: a point in a colour, with the draw's flags (FUN_0051b500's
  * callers load both for it, 0x51b35c and 0x51b361) */
 void debugDrawVector(const Float4A &value, const unsigned &colour,

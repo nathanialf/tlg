@@ -184,8 +184,57 @@ static inline Float4A unitOr(const Float4A &v, const Float4A &fallback)
     return Float4A(unit.x, unit.y, unit.z, v.w);
 }
 
-// NONMATCHING: the base's size; what is left is the first four held values (0x21f3be to 0x21f3dc, 0x21f7a5 to 0x21f7c3; two
-// slots, the triangle's and normal's x, are each other's).
+/* derived name: one triangle of the grid against the nearest so far. INFERRED, no second site known: a
+ * function of its own, taken in line, that is handed the answers by reference. Its witness is the
+ * frame: the answers' first values stand first lane first (0x21f3be to 0x21f425, 0x21f7a5 to 0x21f809)
+ * though the walk is a `for`, whose exit stands ahead of its body (the zero at 0x21f40b, written
+ * without the flags). Measured: with it FUN_0021f350 is equal, 256 of 256 instructions; with the same
+ * statements in place in the loop's body 205 of 256, 1,397 bytes for 1,365 */
+static inline void takeIfNearer(const Record00220c10 &found, unsigned number,
+                                const Float4A *rotation, const Float4A *position, float farthest,
+                                float fromUp, float fromForward, int mask, const void *shown,
+                                float &distance, int &index, Float4A &point, Float4A &normal,
+                                int &triangle)
+{
+    if (!(found.mark.mask & mask))
+        return;
+    const int foundIndex = found.mark.index;
+    int part = 0; /* above the place in the frame (0x21f461, 0x21f45d) */
+    Float4A nearest;
+    FUN_0021da40(&nearest, &found, position, &part);
+
+    /* the way to it as the rotation sees it */
+    Float4A way = turnedPoint(nearest - *position, conjugate(*rotation));
+    const float length = normalizeInPlace(way);
+    const Float4A level =
+        unitOr(Float4A(way.x, 0.0f, way.z, 1.0f), Float4A(0.0f, 0.0f, 1.0f, 0.0f));
+    const float turn = degreesOf(level.z);
+    if (length > farthest)
+        return;
+    if (fabsf(degreesOf(way.y)) > fromUp)
+        return;
+    if (fabsf(turn) > fromForward)
+        return;
+    /* INFERRED: a debug draw, empty here, takes the length and the number of each that passes
+     * and the object it is shown with (tlg_game_debug_draw.h). Its traces: the angle's test
+     * stands ahead of the distance's (0x21f6f1, 0x21f70f); the number becomes a register
+     * behind the five values (0x21f3d2 and 0x21f3dc against 0x21f7b9 and 0x21f7c3); the
+     * callers set the object (0x747e15, 0x747ea0, 0x133cc0e) */
+    debugDrawFound(length, number, shown);
+    if (distance > length) {
+        distance = length;
+        index = foundIndex;
+        point = nearest;
+        /* the plane's lanes one by one, 4 bytes each, and a zero of its own (0x21f71d, 0x21f750,
+         * 0x21f767); the point is copied whole (0x21f719 to 0x21f760) */
+        normal.x = found.plane.x;
+        normal.y = found.plane.y;
+        normal.z = found.plane.z;
+        normal.w = 0.0f;
+        triangle = number;
+    }
+}
+
 void Object0021e350::FUN_0021f350(Hit0021f8b0 *hit, const Float4A *rotation,
                                   const Float4A *position, float farthest, float fromUp,
                                   float fromForward, int mask, const void *shown) const
@@ -198,47 +247,9 @@ void Object0021e350::FUN_0021f350(Hit0021f8b0 *hit, const Float4A *rotation,
     Float4A point(FLOAT4_POINT_ORIGIN);
     Float4A normal(FLOAT4_POINT_ORIGIN);
     int triangle = -1;
-    /* the walk tests at its end: each place's lanes begin x first (0x21f3dc to 0x21f3f0, 0x21f404 to
-     * 0x21f425; 0x21f7b9 to 0x21f809), as the values' promotion leaves them; a `for` is turned round
-     * by the compiler, and its lanes with it, w first. The size is asked once ahead (0x21f3a9) */
-    if (results.size() > 0) {
-        unsigned i = 0;
-        do {
-            const Record00220c10 &found = results.at(i);
-            if (!(found.mark.mask & mask))
-                continue;
-            const int foundIndex = found.mark.index;
-            int part = 0; /* above the place in the frame (0x21f461, 0x21f45d) */
-            Float4A nearest;
-            FUN_0021da40(&nearest, &found, position, &part);
-
-            /* the way to it as the rotation sees it */
-            Float4A way = turnedPoint(nearest - *position, conjugate(*rotation));
-            const float length = normalizeInPlace(way);
-            const Float4A level =
-                unitOr(Float4A(way.x, 0.0f, way.z, 1.0f), Float4A(0.0f, 0.0f, 1.0f, 0.0f));
-            const float turn = degreesOf(level.z);
-            if (length > farthest)
-                continue;
-            if (fabsf(degreesOf(way.y)) > fromUp)
-                continue;
-            if (fabsf(turn) > fromForward)
-                continue;
-            if (distance > length) {
-                distance = length;
-                index = foundIndex;
-                point = nearest;
-                normal = Float4A(found.plane.x, found.plane.y, found.plane.z, 0.0f);
-                triangle = i;
-            }
-        } while (++i < results.size());
-    }
-    /* INFERRED: a debug draw, empty here, takes the distance and the object it is shown with by their
-     * addresses (tlg_game_debug_draw.h). Its traces: the distance is still read from memory where the
-     * file stage orders the two last tests, so the angle's stands ahead of it (0x21f6f1, 0x21f70f),
-     * and it is held as an integer (0x21f3be, 0x21f726, 0x21f817), where FUN_0021f8b0's is a float
-     * (0x21f9df); the callers set the object (0x747e15, 0x747ea0, 0x133cc0e) */
-    debugDrawValue(distance, shown);
+    for (unsigned i = 0; i < results.size(); ++i)
+        takeIfNearer(results.at(i), i, rotation, position, farthest, fromUp, fromForward, mask,
+                     shown, distance, index, point, normal, triangle);
     hit->distance = distance;
     hit->index = index;
     hit->point = point;

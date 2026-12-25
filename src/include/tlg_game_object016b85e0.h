@@ -228,6 +228,8 @@ class Object016b85e0 : public Object016b9108 /* derived name */
      * turn), the node marked changed in bit 0 of the root's flags
      * (FUN_00a12990: `vucomiss; jne` three times, `vmovaps`, `or byte
      * [rcx+0x20], 1`) */
+    Float4 worldPosition() const; /* derived name */
+
     void setPosition(const Float4A &value) /* derived name */
     {
         if (position.x != value.x || position.y != value.y || position.z != value.z) {

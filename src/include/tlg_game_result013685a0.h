@@ -5,6 +5,7 @@
 #define TLG_GAME_RESULT013685A0_H
 
 #include "tlg_game_object01343880.h"
+#include "tlg_game_record00503860.h"
 #include "tlg_math.h"
 
 struct Hits013685a0; /* leaf_013685a0.cpp */
@@ -18,14 +19,6 @@ struct Pair013685a0 { /* derived name */
 
     int unknown0; /* +0x0: the hit's int at +0x70 */
     int unknown4; /* +0x4: the hit's int at +0x60 */
-};
-
-/* derived names: 16 bytes a query's second object comes with, copied whole
- * (`vmovups` at 0x13da922) */
-struct Range013da830 { /* derived name */
-    void *unknown0;    /* +0x0 */
-    int unknown8;      /* +0x8 */
-    int unknownc;      /* +0xc */
 };
 
 /* derived names: a vector of the record below, assigned whole by itself: the
@@ -76,8 +69,8 @@ struct Result013685a0 { /* derived name */
         object = 0;
         node = 0;
         range18.unknown0 = 0;
-        range18.unknown8 = 0;
-        range18.unknownc = -1;
+        range18.surface = Surface00502600();
+        range18.index = -1;
         pair60 = Pair013685a0();
         unknown68 = 0.0f;
     }
@@ -93,8 +86,8 @@ struct Result013685a0 { /* derived name */
         object = 0;
         node = 0;
         range18.unknown0 = 0;
-        range18.unknown8 = 0;
-        range18.unknownc = -1;
+        range18.surface = Surface00502600();
+        range18.index = -1;
         pair60.unknown0 = -1;
         pair60.unknown4 = 0;
         unknown68 = 0.0f;
@@ -120,8 +113,9 @@ struct Result013685a0 { /* derived name */
      * stored (FUN_013da830's test at 0x13da942 does not know its two values
      * from the tests of the components, 0x13da8a7 and 0x13da8f7) */
     Object016b9108 *object;
-    Object016b85e0 *node;     /* +0x10 */
-    Range013da830 range18;    /* +0x18 */
+    Object016b85e0 *node; /* +0x10 */
+    /* +0x18: what the query's hit comes with; its surface is cleared as one dword (0x72255e) */
+    Hit00503860 range18;
     Vector013685a0 point;     /* +0x30 */
     Vector013685a0 unknown40; /* +0x40: the up a turn is made with (queryFrame) */
     Vector013685a0 unknown50; /* +0x50: the direction it is turned toward */

@@ -416,7 +416,6 @@ _ZTV14Object016b69f0 0x16b69f0 Object016b69f0 stored FUN_00b550b0
 _ZTV14Object016b9d90 0x16b9d90 Object016b9d90 stored FUN_00cffd90
 _ZTV14Object016bd558 0x16bd558 Object016bd558 stored FUN_00e016b0
 _ZTV14Object016bf3f8 0x16bf3f8 Object016bf3f8 stored FUN_00f59e00
-_ZTV14Object016c0f58 0x16c0f58 Object016c0f58 stored FUN_01035ba0
 _ZTV14Object016c2ed8 0x16c2ed8 Object016c2ed8 stored FUN_01287fd0
 _ZTV14Object016c5de8 0x16c5de8 Object016c5de8 stored FUN_001b5a90
 _ZTV14Object016c5e30 0x16c5e30 Object016c5e30 stored FUN_001b5c10

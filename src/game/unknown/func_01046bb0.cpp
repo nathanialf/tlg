@@ -12,6 +12,16 @@
 #include "tlg_game_debugcolor013e8e90.h"
 #include "tlg_game_direction.h"
 #include "tlg_game_ease01401530.h"
+#include "tlg_game_base016b4560.h"
+#include "tlg_game_characteranimationext.h"
+#include "tlg_game_condorpavariableext.h"
+#include "tlg_game_fademodel01052d30.h"
+#include "tlg_game_fieldtable.h"
+#include "tlg_game_hits013685a0.h"
+#include "tlg_game_query01345900.h"
+#include "tlg_game_query013da830.h"
+#include "tlg_game_owner00f707b0.h"
+#include "tlg_game_owner00f707b0.h"
 #include "tlg_game_reachframe.h"
 #include "tlg_game_rotation.h"
 
@@ -454,4 +464,662 @@ Object016c0ed8::Object016c0ed8(const Name &name)
     registry = 0;
     unknown250 = 0;
     unknown258 = 0;
+}
+
+/* derived names: the types FUN_01035ba0 finds its components by (0x1035bf2, 0x1035d45, 0x1035da6,
+ * 0x1035e06), the condor's model's (0x103738f) */
+extern Type00503fb0 *D_57db090;
+extern Type00503fb0 *D_5814678;
+extern Type00503fb0 *D_5814e08;
+extern Type00503fb0 *D_5829020;
+extern Type00503fb0 *D_59453d8;
+
+extern const char D_15ca12f[10]; /* "jt_Pelvis" */
+extern const char D_15ca367[8];  /* "jt_Root" */
+extern const char D_15ca27a[9];  /* "jt_Spine" */
+extern const char D_15ca283[10]; /* "jt_Spine1" */
+extern const char D_15ca28d[10]; /* "jt_Spine2" */
+extern const char D_15cb266[10]; /* "jt_Spine3" */
+extern const char D_15cb090[12]; /* "jt_LegUp_Lf" */
+extern const char D_15cb083[13]; /* "jt_LegLow_Lf" */
+extern const char D_15cb078[11]; /* "jt_Foot_Lf" */
+extern const char D_15ca25a[10]; /* "jt_Toe_Lf" */
+extern const char D_15cb0dd[12]; /* "jt_LegUp_Rt" */
+extern const char D_15cb0d0[13]; /* "jt_LegLow_Rt" */
+extern const char D_15cb0c5[11]; /* "jt_Foot_Rt" */
+extern const char D_15ca264[10]; /* "jt_Toe_Rt" */
+extern const char D_15c9d96[11]; /* "jt_AttachA" */
+extern const char D_15c8db4[7];  /* "Condor" */
+extern const char D_15c676f[21]; /* "cdrA_armor_crack_low" */
+extern const char D_15c6784[20]; /* "cdrA_mask_crack_low" */
+
+struct Object01047010;  /* leaf_01047010.cpp */
+struct Context013e5710; /* leaf_013e5710.cpp */
+
+/* derived names: leaf_01047010.cpp, leaf_013e5710.cpp, func_00f909f0.cpp's not written one */
+void FUN_01047010(Object01047010 *self);
+void FUN_013e5710(Float4A &out, const Context013e5710 *context);
+void FUN_01046d70(View010ef7f0 *batch); /* leaf_01046d70.cpp */
+void FUN_00f91500(Results013da830 *results, const Result013685a0 *hit, const Vector4 *from,
+                  const Vector4 *to, int mode);
+
+/* derived names: the component at +0x110 of the instance: the offset it gives the walk */
+struct Component05814e08 : Object01343880 {
+    u8 unknown34[0xba0 - 0x34];
+    Float4A offset; /* +0xba0 (0x10393a2) */
+};
+
+/* derived names: what was found under a foot, eight bytes (0x10377aa): bit 0 a ray's hit, bit 1 a
+ * hit of the set, whose index stands beside it and is not made at rest (0x10377c6) */
+struct FootMark {
+    FootMark() : flags(0) {}
+
+    int flags;
+    int index;
+};
+
+/* derived names: the rays of both feet, the hits of the set they were cast with, and the marks */
+struct FootHits {
+    const Member013455b0 *rays;
+    const Hits013685a0 *hits;
+    FootMark *marks;
+
+    /* the index taken unsigned: `mov edx, ecx` ahead of the store at 0x103780e, `mov edx, [...]` of
+     * the hit's ray at 0x1037863 */
+    FootMark &mark(unsigned foot) const
+    {
+        return marks[foot];
+    }
+
+    const Entry013685a0 &hit(int foot) const
+    {
+        return hits->entries.at(marks[foot].index);
+    }
+
+    /* how far down its ray the ground is: the ray's own, 2 without one, or the set's where that is
+     * nearer (0x10384af, 0x1038acd, 0x1038c45, 0x1038d67) */
+    float share(int foot) const
+    {
+        float share = 2.0f;
+        if (marks[foot].flags & 1)
+            share = rays[foot].record20.unknown10;
+        if ((marks[foot].flags & 2) && share > hit(foot).unknown0.w)
+            share = hit(foot).unknown0.w;
+        return share;
+    }
+
+    /* the point there (0x10384fe, 0x1038b2a, 0x1038c9c, 0x1038dae) */
+    Float4A point(int foot) const
+    {
+        const float along = share(foot);
+        const Float4A &from = rays[foot].rotation0;
+        const Float4A &to = rays[foot].rotation10;
+        return Float4A(from.x + (to.x - from.x) * along, from.y + (to.y - from.y) * along,
+                       from.z + (to.z - from.z) * along, from.w);
+    }
+};
+
+/* derived name: a ray's hit as a query's result (0x1038658 to 0x103882a) */
+static inline void takeRay(Result013685a0 &result, const Member013455b0 &ray)
+{
+    const float along = ray.record20.unknown10;
+    if (0.0f > along || along > 1.0f)
+        return;
+    result.found = 1;
+    result.object = ray.record20.unknown78.get();
+    result.range18 = reinterpret_cast<const Hit00503860 &>(ray.record20.unknown68);
+    result.pair60.unknown0 = ray.record20.unknown14;
+    const Float4A &from = ray.rotation0;
+    const Float4A &to = ray.rotation10;
+    result.point = Float4A(from.x + (to.x - from.x) * along, from.y + (to.y - from.y) * along,
+                           from.z + (to.z - from.z) * along, from.w);
+    result.unknown40 = ray.record20.unknown0;
+    result.setKind();
+}
+
+/* derived name: the kind of ground at a hit, -1 where its object has no such component (0x10379e4
+ * to 0x1037aca, 0x1039043 to 0x1039126) */
+static inline int groundOf(const FootHits &found, int foot)
+{
+    const Entry013685a0 &hit = found.hit(foot);
+    Object016b85e0 *node = static_cast<Object01343880 *>(found.hits->objects.at(hit.object))->node;
+    Object01343880 *attributes = node->component(D_57ca3d0);
+    return attributes ? wordsOf(attributes)->value(0, hit.unknown70) : -1;
+}
+
+/* derived name: whether the object under a foot, or one it stands in, is a crack of the condor's
+ * armor or mask (0x1038e1d to 0x1038f51) */
+static inline int isCrack(const Object016b85e0 *node)
+{
+    for (; node; node = node->parent) {
+        static Name D_5ad04b8(D_15c676f, false);
+        if (node->name210 == D_5ad04b8)
+            return 1;
+        static Name D_5ad04c8(D_15c6784, false);
+        if (node->name210 == D_5ad04c8)
+            return 1;
+    }
+    return 0;
+}
+
+/* derived name: the state of a foot drawn in a colour: nothing in this build; the palette is made
+ * for its argument (0x1037b24, 0x1037d59, 0x1037e7b) */
+static inline void drawState(int, const Float4A &) {}
+
+/* derived name: the frames a leg's keys were moved to laid in the model's poses (0x1039971 to
+ * 0x1039aa3, 0x1039aa9 to 0x1039bdb) */
+static inline void layPoses(Track016d5458 &leg)
+{
+    for (unsigned i = 0; i < leg.size(); ++i) {
+        const Frame016c1128 &frame = leg.kept(i, 1);
+        const int bone = leg.bone(i);
+        FadeModel013d4610 *model = leg.posed();
+        model->setRotation(bone, frame.unknown10.xyzw, false);
+        const Float4A position = frame.unknown0;
+        Float4A &out = model->poses[bone].transform.position;
+        out = position;
+        out.w = 1.0f;
+    }
+}
+
+/* derived name: the owner's rate under the instance's name (0x1035f00 to 0x1035fa4, 0x1036177 to
+ * 0x1036208) */
+inline void Object016c0ed8::readRate()
+{
+    unknown194.rate1b0 = owner28->rateOf(name21c)->values.state;
+    unknown194.rate1b4 = owner28->rateOf(name21c)->values.on;
+}
+
+/* derived name: a leg moved with the hip so that its foot reaches its frame (0x10395fb to
+ * 0x10397b0, 0x10397b3 to 0x103995b) */
+inline void Object016c0ed8::moveLeg(Track016d5458 &leg, const Frame016c1128 &hip,
+                                    const Frame016c1128 &foot)
+{
+    leg.shiftFrames();
+    Track016d5458 *moved = &leg;
+    moved->FUN_013e7660(hip);
+    moved->Object016d5458::toWorld(0);
+    moved->reachTo(foot);
+    moved->FUN_013f4950();
+    moved->FUN_013f51e0();
+    moved->toLocal(1);
+    const Float4A &colour = debugColor(0);
+    moved->FUN_001af750(Float4A(colour.x, colour.y, colour.z, 1.0f),
+                        static_cast<const Track016d54f8 *>(leg.owner)->instance()->debugBits(4),
+                        0.015f);
+}
+
+/* derived name: whether a foot stays where it stands: the body still in the same animation and at
+ * rest, the leg's third bone near where it was (0x1037b1c to 0x1037fe2) */
+inline int Object016c0ed8::staysPut(const Collection012ec7e0 &ground, const Float4A &last,
+                                    const Float4A &now)
+{
+    const Name before(name1180);
+    if (componentc0) {
+        const CharacterAnimationExt *played =
+            static_cast<const CharacterAnimationExt *>(componentc0);
+        if (played->unknown47f0.size() && played->unknown47f0.at(0))
+            name1180 = played->parts.at(0)->name;
+        else
+            name1180 = Name();
+    }
+    int stays = 0;
+    if (before == name1180 && ground.holds() &&
+        lengthSquared(unknown1040.x, unknown1040.y, unknown1040.z) <= 1e-10f &&
+        lengthSquared(now.x - last.x, now.y - last.y, now.z - last.z) <= 0.04f)
+        stays = 1;
+    drawState(stays, debugColor(stays ? 4 : 6));
+    return stays;
+}
+
+/* derived names: one step of the instance, the run of tlg_game_object016c1520's FUN_010e9860 over
+ * its own members: bound and set up in its first pass 1, its first pass handed to FUN_01039fe0;
+ * in the others the ground under each foot taken from the rays cast before, the legs moved to it
+ * and the body moved by what they went down. */
+// NONMATCHING: written whole in round 2510B, the first draft; the figures by address stand in the round's notes. Three
+// callees' own models (FUN_01047010, FUN_013e5710, the set of hits behind an element's reference) are not joined with
+// the ones here: each is reached by a cast that has to go before a row.
+void Object016c0ed8::FUN_01035ba0(Context016b4560 *context) /* derived name */
+{
+    FadeModel013d4610 *self = reinterpret_cast<FadeModel013d4610 *>(this);
+    const int pass = context->pass678;
+
+    /* 0x1035bd7 to 0x1035e86: the first pass 1 binds the instance to the context's node */
+    if (pass == 1) {
+        if (!unknown230) {
+            Object016b85e0 *node = context->node;
+            componentc0 = node->componentInLine(D_57db090);
+            unknown250 = node;
+            Owner00f707b0 *first = static_cast<Owner00f707b0 *>(owner.get());
+            unknown258 = first->unknownb8;
+            first->held.add(Ref00503fb0<Object016b9108>(this));
+            componentc8 = node->componentInLine(D_5814678);
+            componentd0 = node->componentInLine(D_5814e08);
+            componentd8 = node->componentInLine(D_5829020);
+            unknown260 = static_cast<Owner00f707b0 *>(owner.get());
+            unknown268 = static_cast<Owner00f707b0 *>(owner.get());
+        }
+    } else if (!active22c)
+        return;
+
+    /* 0x1035e86 to 0x1035ebf */
+    Owner00f707b0 *holder = static_cast<Owner00f707b0 *>(owner.get());
+    if (!holder || !componentc0 || holder->unknownb0 || unknown194.unknown1ac)
+        return;
+
+    /* 0x1035ebf */
+    FUN_013cd810(context, holder, name21c, pass != 2);
+    if (pass == 1 && !unknown230) {
+        /* 0x1035fc0 to 0x1036317: the rate and the slots */
+        holder->startRate(name21c);
+        readRate();
+        makeSlots();
+
+        /* 0x1036317 to 0x103665a: the feet and the tracks */
+        unknownfd0 = 0.0f;
+        feeta90.resize(2);
+        /* the test of the block's tag kept (0x1036520; the sibling's own two at 0x1288c8d) */
+        entriesc40.setSizeOwned(2);
+        track270.FUN_013e8390(self,
+                              reinterpret_cast<FadeControl013e7030 *>(owner28->rateOf(name30)));
+        slopeab0.track = &track270;
+        feeta90.at(0).track = &track270;
+        feeta90.at(1).track = &track270;
+        trackc60.owner = &track270;
+        trackd50.owner = &track270;
+        tracke90.owner = &track270;
+
+        /* 0x103665a to 0x1036b5d: the spine */
+        trackc60.FUN_013f5e70(self, 3, 0, 2);
+        trackc60.setBone(0, jointIndex(Name(D_15ca12f)));
+        trackc60.setBone(1, jointIndex(Name(D_15ca367)));
+        trackc60.setBone(2, jointIndex(Name(D_15ca27a)));
+        trackc60.setBone(3, jointIndex(Name(D_15ca283)));
+        trackc60.setBone(4, jointIndex(Name(D_15ca28d)));
+        trackc60.setBone(5, jointIndex(Name(D_15cb266)));
+        trackc60.unknownc8 = &recordb60;
+        trackc60.unknownd0 = &recordbd0;
+        const int at = trackc60.keptIndex();
+        for (unsigned i = 0; i < trackc60.size(); ++i) {
+            const int bone = trackc60.bone(i);
+            Frame016c1128 &frame = trackc60.kept(i, at);
+            frame.unknown10 = trackc60.posed()->model->transforms->at(bone).rotation;
+            frame.unknown0 = trackc60.posed()->model->transforms->at(bone).position;
+        }
+
+        /* 0x1036b5d to 0x10371dc: the legs */
+        trackd50.FUN_013f66a0(self, 0, 3, 0, 2);
+        trackd50.setBone(0, jointIndex(Name(D_15cb090)));
+        trackd50.setBone(1, jointIndex(Name(D_15cb083)));
+        trackd50.setBone(2, jointIndex(Name(D_15cb078)));
+        trackd50.setBone(3, jointIndex(Name(D_15ca25a)));
+        FUN_01047010(reinterpret_cast<Object01047010 *>(&trackd50));
+        tracke90.FUN_013f66a0(self, 1, 3, 0, 2);
+        tracke90.setBone(0, jointIndex(Name(D_15cb0dd)));
+        tracke90.setBone(1, jointIndex(Name(D_15cb0d0)));
+        tracke90.setBone(2, jointIndex(Name(D_15cb0c5)));
+        tracke90.setBone(3, jointIndex(Name(D_15ca264)));
+        FUN_01047010(reinterpret_cast<Object01047010 *>(&tracke90));
+
+        /* 0x10371dc to 0x1037318 */
+        slopeab0.unknown8 = &recordb60;
+        slopeab0.unknown10 = &recordbd0;
+        slopeab0.setReach(0, trackd50.reach());
+        slopeab0.setReach(1, tracke90.reach());
+        recordb60.unknown50.v = trackd50.kept(0, 2).unknown0.vector();
+        recordb60.unknown60.v = tracke90.kept(0, 2).unknown0.vector();
+        recordbd0.unknown50.v = trackd50.kept(0, 2).unknown0.vector();
+        recordbd0.unknown60.v = tracke90.kept(0, 2).unknown0.vector();
+        unknownfd4 = jointIndex(Name(D_15c9d96));
+
+        /* 0x1037318 to 0x1037498: the rest cleared, the condor's variables found */
+        unknownfe0 = Float4A(0.0f, 0.0f, 0.0f, 0.0f);
+        unknownff0 = Float4A(0.0f, 0.0f, 0.0f, 0.0f);
+        unknown1168 = 0.0f;
+        unknown1004 = 0.0f;
+        for (int i = 0; i < 11; ++i)
+            unknown1008[i] = 0;
+        unknown1034 = 0.0f;
+        unknown1040 = Float4A(0.0f, 0.0f, 0.0f, 0.0f);
+        unknown1050 = Float4A(0.0f, 0.0f, 0.0f, 0.0f);
+        unknown1060 = 0;
+        Object016b85e0 *condor = findNamed<Object016b85e0>(Name(D_15c8db4), D_59453d8);
+        unknown1060 = condor ? condor->component(D_57db6d8) : 0;
+
+        /* 0x103749f to 0x1037696 */
+        unknown10b0 = -1;
+        unknown1160 = 0.0f;
+        unknown1164 = 0.0f;
+        for (int i = 0; i < 2; ++i) {
+            const Float4A unit(VECTOR_W);
+            frames1070[i].unknown0 = unit;
+            frames1070[i].unknown10.xyzw = unit;
+        }
+        for (int i = 0; i < 2; ++i) {
+            unknown116c[i] = 0;
+            unknown1174[i] = 0.0f;
+        }
+        unknown117c = 30.0f;
+        static Name D_5ad0458;
+        name1180 = D_5ad0458;
+        for (int i = 0; i < 2; ++i) {
+            collections1190[i].clear();
+            unknown17f0[i] = Vector4();
+            unknown1810[i] = 0.0f;
+        }
+        DisableFlag |= 0x200;
+        DebugFlag |= 1;
+        active22c = 1;
+    } else {
+        /* 0x1035f00 to 0x1035fbb */
+        readRate();
+        resetSlots();
+    }
+
+    /* 0x10376a1 */
+    if (unknown220)
+        return;
+    if (pass == 1) {
+        /* 0x10376c6 to 0x1037753: the rays cast */
+        FUN_01039fe0();
+        const int count = array108.size();
+        for (int i = 0; i < count; ++i) {
+            Element013cd320 &element = array108[i];
+            if (element.unknown8) {
+                View010ef7f0 view = {element.unknown0, unsigned(element.unknown8), 0,
+                                     element.unknown14};
+                FUN_01046d70(&view);
+            }
+            if (array108[i].unknown20)
+                FUN_013cdc40(&array108[i]);
+        }
+    } else {
+        if (unknown10b0 != -1) {
+            /* 0x1037769 to 0x1037877: what the rays and the set of hits found, by foot */
+            const unsigned index = unknown10b0;
+            const Member013455b0 *rays = 0;
+            unsigned count = 0;
+            if (array108.size() > index) {
+                rays = array108.at(index).unknown0;
+                count = array108.at(index).unknown8;
+            }
+            FootHits found;
+            found.rays = rays;
+            found.hits = reinterpret_cast<const Hits013685a0 *>(array108.at(index).ref18.get());
+            found.marks = new FootMark[count];
+            for (unsigned i = 0; i < count; ++i) {
+                const Record00503860 &result = rays[i].record20;
+                if (0.0f > result.unknown10 || result.unknown10 > 1.0f)
+                    continue;
+                const Object01343880 *object =
+                    static_cast<const Object01343880 *>(result.unknown78.get());
+                if (object && object->unknown30)
+                    found.mark(i).flags |= 1;
+            }
+            if (found.hits) {
+                const unsigned hitCount = found.hits->entries.size();
+                for (unsigned i = 0; i < hitCount; ++i) {
+                    FootMark &mark = found.mark(found.hits->entries.at(i).ray);
+                    mark.flags |= 2;
+                    mark.index = i;
+                }
+            }
+
+            for (int i = 0; i < 2; ++i) {
+                Collection012ec7e0 &ground = collections1190[i];
+                Track016d5458 &side = i ? tracke90 : trackd50;
+
+                /* 0x1037af2 */
+                if (track270.isRestarted())
+                    ground.clear();
+
+                /* 0x1037b1c to 0x1037fe2: whether the foot stays where it stands: the body still
+                 * in the same animation, the third bone near where it was */
+                int stays = staysPut(ground, reinterpret_cast<const Float4A &>(unknown17f0[i]),
+                                     side.kept(2, 0).unknown0);
+
+                /* 0x1037fe2 to 0x10389fe: without a hit nothing holds the foot; a foot that moved
+                 * is put on what is under it now */
+                const bool isHit = found.marks[i].flags && (found.marks[i].flags & 2);
+                if (!isHit) {
+                    ground.clear();
+                    stays = 0;
+                } else if (!stays) {
+                    Track016d5458 leg(side);
+                    const Frame016c1128 foot(leg.frame(2));
+                    const Vector4 point(found.point(i));
+                    const Vector4 turn(foot.unknown10.xyzw);
+                    const FootMark &mark = found.marks[i];
+                    const float along = mark.flags & 1 ? found.rays[i].record20.unknown10 : 2.0f;
+                    if ((mark.flags & 2) && along > found.hit(i).unknown0.w) {
+                        ground.clear();
+                        const Result013685a0 result(*found.hits, mark.index);
+                        FUN_00f91500(&ground, &result, &point, &turn, 2);
+                    } else if (mark.flags & 1) {
+                        ground.clear();
+                        Result013685a0 result;
+                        takeRay(result, found.rays[i]);
+                        FUN_00f91500(&ground, &result, &point, &turn, 1);
+                    }
+                    unknown17f0[i] = Vector4(leg.kept(2, 0).unknown0);
+                }
+
+                /* 0x1038a01 to 0x1038c3a: the frame it stands in, let go where the ray is over 0.1
+                 * from it on the ground */
+                Frame016c1128 stand(Float4Data(VECTOR_W.data()), Float4Data(VECTOR_W.data()));
+                bool isFree = true;
+                if (stays && ground.holds() && ground.FUN_013da3f0()) {
+                    ground.FUN_013da610(stand);
+                    isFree = false;
+                    if (isHit) {
+                        const Float4A point = found.point(i);
+                        const float x = point.x - stand.unknown0.x;
+                        const float z = point.z - stand.unknown0.z;
+                        if (sqrtf(z * z + x * x) > 0.1f) {
+                            ground.clear();
+                            unknown1810[i] = 0.0f;
+                            isFree = true;
+                        }
+                    }
+                }
+                if (isFree)
+                    unknown1810[i] = 0.0f;
+                else
+                    FUN_01047160(&unknown1810[i], 1.0f, 9.0f, track270.step());
+
+                /* 0x1038c3c to 0x1038e11: the point under the foot */
+                Float4A point;
+                if (isHit) {
+                    point = found.point(i);
+                    if (!isFree) {
+                        const float share = unknown1810[i];
+                        const float rest = 1.0f - share;
+                        point = Float4A(rest * point.x + share * stand.unknown0.x,
+                                        rest * point.y + share * stand.unknown0.y,
+                                        rest * point.z + share * stand.unknown0.z,
+                                        rest * point.w + share * stand.unknown0.w);
+                    }
+                } else {
+                    const Vector4Loop &place = feeta90.at(i).place;
+                    point = Float4A(place.v[0], place.v[1], place.v[2], place.v[3]);
+                }
+
+                /* 0x1038e11 to 0x1038f54 */
+                const FootMark &mark = found.marks[i];
+                int crack = 0;
+                if (mark.flags & 2)
+                    crack = isCrack(
+                        static_cast<Object01343880 *>(found.hits->objects.at(found.hit(i).object))
+                            ->node);
+
+                /* 0x1038f54 to 0x103915b: the height the plane is awaited at */
+                FootPlane010391bd &plane = planes10c0[i];
+                if ((plane.flags & 2) && (mark.flags & 2)) {
+                    if (fabsf(plane.point.y - point.y) > _pred_after_threshold) {
+                        unknown116c[i] = 0;
+                    } else {
+                        unknown116c[i] = 1;
+                        const float rate = track270.isRestarted() ? 0.0f : unknown117c;
+                        unknown1174[i] =
+                            rate * (point.y - plane.point.y) * track270.step() + point.y;
+                    }
+                    if (!crack) {
+                        float sink = 0.0f;
+                        if (mark.flags & 2) {
+                            switch (groundOf(found, i)) {
+                            case 1:
+                                sink = -0.03f;
+                                break;
+                            case 6:
+                            case 7:
+                            case 8:
+                            case 11:
+                            case 14:
+                            case 15:
+                            case 16:
+                            case 31:
+                                sink = -0.05f;
+                                break;
+                            }
+                        }
+                        unknown1174[i] += sink;
+                    }
+                } else {
+                    unknown116c[i] = 0;
+                }
+
+                /* 0x103915b to 0x10391dc */
+                const float speed2 = lengthSquared(unknown1040.x, unknown1040.y, unknown1040.z);
+                if ((plane.flags & 2) && speed2 < 1e-10f && !(mark.flags & 2))
+                    plane.unknown2c = 1;
+                if (speed2 >= 1e-10f || track270.isRestarted())
+                    plane.unknown2c = 0;
+
+                /* 0x10391dc to 0x103924e, 0x10378c7 to 0x1037ad7: the plane put back, then made
+                 * from what is under the foot */
+                plane.point = Float4A(0.0f, 0.0f, 0.0f, 0.0f);
+                plane.normal = Float4A(VECTOR_Y);
+                plane.flags = 0;
+                plane.unknown24 = 0;
+                plane.unknown28 = 0;
+                if (mark.flags && !plane.unknown2c) {
+                    plane.point = point;
+                    Float4A normal(VECTOR_Y);
+                    float along = 2.0f;
+                    if (mark.flags & 1) {
+                        normal = found.rays[i].record20.unknown0;
+                        along = found.rays[i].record20.unknown10;
+                    }
+                    if ((mark.flags & 2) && along > found.hit(i).unknown0.w) {
+                        const Entry013685a0 &hit = found.hit(i);
+                        normal = Float4A(hit.unknown0.x, hit.unknown0.y, hit.unknown0.z, 1.0f);
+                    }
+                    plane.normal = normal;
+                    plane.flags = mark.flags;
+                    plane.unknown28 = crack;
+                    if (mark.flags & 2)
+                        plane.unknown24 = groundOf(found, i);
+                } else {
+                    plane.flags = 0;
+                }
+            }
+            delete[] found.marks;
+            unknown10b0 = -1;
+        }
+
+        /* 0x103927c */
+        unknown117c = reinterpret_cast<const RateValues00f707b0 *>(track270.pace())->rate;
+        FadeOwned01052d30 *moved = reinterpret_cast<FadeOwned01052d30 *>(unknown268);
+        if (reinterpret_cast<const RateValues00f707b0 *>(track270.pace())->state) {
+            /* 0x1039299 to 0x10393b3: the walk's offset */
+            Float4A walk;
+            FUN_013e5710(walk, reinterpret_cast<const Context013e5710 *>(
+                                   static_cast<const Object013cd320 *>(this)));
+            const float period = owner28->rateOf(name30)->values.period;
+            track270.setOffset(Float4A(period * walk.x, period * walk.y, period * walk.z, walk.w));
+            if (componentd0) {
+                const int isGiven = unknown1008[9];
+                if (isGiven || (!isDisabled(1) && track270.kind() != 7 && !unknown1008[3] &&
+                                (planes10c0[0].unknown24 || planes10c0[1].unknown24)))
+                    track270.setOffset(static_cast<const Component05814e08 *>(componentd0)->offset);
+            }
+
+            /* 0x10393b3 to 0x1039bf0: the feet and the legs */
+            float drop = 0.0f;
+            if (!unknown1008[3] && !isDisabled(1) && track270.kind() != 7) {
+                const float step = track270.step();
+                unknown1164 +=
+                    planes10c0[0].unknown24 || planes10c0[1].unknown24 ? step + step : step * -0.5f;
+                unknown1164 = fade013e7030::clamp(unknown1164, 0.0f, 1.0f);
+                if (track270.isRestarted())
+                    unknown1164 = 0.0f;
+                Frame016c1128 feet[2];
+                float drops[2];
+                for (int i = 0; i < 2; ++i)
+                    feet[i] = FUN_01045bf0(planes10c0[i], i, &drops[i]);
+                FUN_01047160(&unknown1160, fabsf(drops[1]) < fabsf(drops[0]) ? drops[1] : drops[0],
+                             6.0f, track270.step());
+                if (track270.isRestarted())
+                    unknown1160 = 0.0f;
+                Frame016c1128 hip(trackc60.frame(0));
+                const int bone = trackc60.bone(0);
+                FUN_013ce2d0(&hip.unknown0, bone, poses);
+                FUN_013ce660(&hip.unknown10, bone, poses);
+                moveLeg(trackd50, hip, feet[0]);
+                moveLeg(tracke90, hip, feet[1]);
+                if (unknown1164 > 0.0f) {
+                    layPoses(trackd50);
+                    layPoses(tracke90);
+                }
+                if (isDisabled(0x40))
+                    drop = unknown1160;
+            }
+
+            /* 0x1039bf0 to 0x1039f50: the body moved up and down with them */
+            float raised = 0.0f;
+            if (unknown1008[8] != 1 && unknown1008[7] != 1 && moved->unknown1d4 != 1 &&
+                track270.share60() * track270.scale80() >= 0.00001f) {
+                Frame016c1128 root;
+                Float4A position(0.0f, 0.0f, 0.0f, 0.0f);
+                const float height = track270.offset().y;
+                const int above = moved->unknown198;
+                FUN_013ce2d0(&root.unknown0, above, poses);
+                FUN_013ce660(&root.unknown10, above, poses);
+                FUN_013ce2d0(&position, track270.bone(), poses);
+                const float lift = height - drop;
+                const float top = lift + frames1070[0].unknown0.y;
+                raised = top - position.y;
+                Float4A local(position.x - root.unknown0.x, top - root.unknown0.y,
+                              position.z - root.unknown0.z, position.w);
+                FUN_0135b050(&root.unknown10, &local);
+                position = local;
+                poses[track270.bone()].transform.position = position;
+                poses[track270.bone()].transform.position.w = 1.0f;
+                FUN_013d0160(&world, track270.bone(), 1);
+                if (!unknown1008[2]) {
+                    Float4A attached(0.0f, 0.0f, 0.0f, 0.0f);
+                    FUN_013ce2d0(&attached, unknownfd4, poses);
+                    Float4A beside(attached.x - root.unknown0.x,
+                                   lift + frames1070[1].unknown0.y - root.unknown0.y,
+                                   attached.z - root.unknown0.z, attached.w);
+                    FUN_0135b050(&root.unknown10, &beside);
+                    attached = beside;
+                    poses[unknownfd4].transform.position = attached;
+                    poses[unknownfd4].transform.position.w = 1.0f;
+                    FUN_013d0160(&world, unknownfd4, 1);
+                }
+            }
+            moved->unknown1cb0 = Float4(0.0f, raised, 0.0f, 0.0f);
+        } else {
+            /* 0x103936d */
+            moved->unknown1cb0 = Float4(0.0f, 0.0f, 0.0f, 0.0f);
+        }
+
+        /* 0x1039f74 */
+        FUN_013cd5c0();
+    }
+
+    /* 0x1039f7e */
+    if (pass == 2 && !unknown230)
+        unknown230 = 1;
 }

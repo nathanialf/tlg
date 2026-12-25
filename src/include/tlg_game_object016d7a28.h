@@ -247,6 +247,35 @@ class Object016d5498 /* derived name */
      * cleared (the file's own VECTOR_W) */
     explicit Object016d5498(unsigned count);
 
+    /* derived names, from FUN_01035ba0: a key's bone set (0x10366f2), the frames kept for a key
+     * (0x1037218, 0x1038863), the frame before made the frame now for every key (0x103960c), the
+     * model whose poses are laid (0x10399a2) */
+    void setBone(int key, int bone)
+    {
+        values10[key] = bone;
+    }
+
+    Frame016c1128 &kept(int key, int index)
+    {
+        return sets28[key].frames[index];
+    }
+
+    void shiftFrames()
+    {
+        for (unsigned i = 0; i < count; ++i)
+            sets28.at(i).frames[0] = sets28.at(i).frames[1];
+    }
+
+    unsigned size() const
+    {
+        return count;
+    }
+
+    FadeModel013d4610 *posed() const
+    {
+        return model;
+    }
+
     /* the bone a key stands for (0x1045c63, 0x1045c7e) */
     int bone(int key) /* derived name */
     {
@@ -264,7 +293,8 @@ class Object016d5498 /* derived name */
     /* slot 1, FUN_013f5820 (leaf_013f5820.cpp): Object016d4d28's toLocal, the
      * same bytes */
     virtual void toLocal(int index); /* derived name */
-    virtual void FUN_001af750();     /* slot 2; not traced */
+    /* slot 2: a drawing, empty in this build: a colour, whether, a size (0x10397b0) */
+    virtual void FUN_001af750(const Float4A &colour, int isDrawn, float size);
 
   protected:
     FadeModel013d4610 *model;               /* +0x8: null from the constructor, set by slot 3 */
@@ -289,6 +319,11 @@ class Object016d54c0 : public Object016d5498 /* derived name */
   public:
     /* in line in FUN_01034670 with six keys: the two frames made, the frame
      * at +0x60 assigned anew (Object016d52f0's) */
+    int keptIndex() const /* derived name: the kept frame its rest pose is laid in (0x1036af0) */
+    {
+        return unknowna0;
+    }
+
     explicit Object016d54c0(unsigned count) : Object016d5498(count), unknown9c(0), unknowna0(0)
     {
         framesa8.resize(2);
@@ -378,6 +413,21 @@ class Object016d54f8 : public FadeTrack013e8390 /* derived name */
     virtual void FUN_013f56a0();
 
     /* read by FUN_01045bf0 (0x1045ce4, 0x1045e31) and FUN_01045f90 (0x1046958, 0x10469fd) */
+    const FadeControl013e7030 *pace() const /* derived name (0x1039288) */
+    {
+        return control;
+    }
+
+    float share60() const /* derived name (0x1039c31) */
+    {
+        return value;
+    }
+
+    int bone() const /* derived name (0x1039cd4) */
+    {
+        return unknown18;
+    }
+
     int isRestarted() const /* derived name */
     {
         return restarted;
@@ -422,6 +472,16 @@ class Track016d54f8 : public Object016d54f8 /* derived name */
     const Float4A &offset() const /* derived name */
     {
         return unknownc0;
+    }
+
+    void setOffset(const Float4A &offset) /* derived name (0x1039314, 0x10393aa) */
+    {
+        unknownc0 = offset;
+    }
+
+    float scale80() const /* derived name (0x1039c3a) */
+    {
+        return unknown80;
     }
 
     /* compared with 9 by FUN_01045f90 (0x104697c) */
@@ -681,6 +741,13 @@ class Object016d5458 : public Object016d5498 /* derived name */
   public:
     /* in line twice in FUN_01034670 with four keys: the fields cleared, the
      * frame at +0x60 assigned anew (Object016d5288's) */
+    float reach() const /* derived name (0x10371f9) */
+    {
+        return longestReach;
+    }
+
+    void FUN_013f4950(); /* derived name: 2,178 bytes; not written */
+
     explicit Object016d5458(unsigned count)
         : Object016d5498(count), unknown9c(0), unknowna0(0), unknowna4(0), reach130(0.0f),
           longestReach(0.0f)
@@ -842,6 +909,11 @@ class Slope01281273 /* derived name */
     void *track;     /* +0x0: null from the constructor */
     void *unknown8;  /* +0x8: null from the constructor */
     void *unknown10; /* +0x10: null from the constructor */
+
+    void setReach(int foot, float reach) /* derived name (0x1037203, 0x1037211) */
+    {
+        unknown90[foot] = reach;
+    }
 
   private:
     Frame016c1128 frame20; /* +0x20 */

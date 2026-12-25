@@ -31,6 +31,13 @@ struct alignas(16) Vector4Loop { /* derived name */
         v[3] = w;
     }
 
+    /* from one vector, stored whole and aligned: a foot whose zeros are made so keeps the place's and
+     * the last place's as one `vmovaps` each (0x1036403, 0x10364d0; Foot016c0f58) */
+    explicit Vector4Loop(Vec4 value)
+    {
+        _mm_store_ps(v, value);
+    }
+
     /* its four floats set at once: the four values are made first and the
      * four stores, each with a float's alignment, are one unaligned store
      * (`vmovups [rdi]`, FUN_013cee80 at 0x13cf003) */
