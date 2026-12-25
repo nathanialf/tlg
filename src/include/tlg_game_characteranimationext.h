@@ -75,7 +75,12 @@ struct CharacterAnimationExt : AnimationExt {
     u8 unknown4850[0x1d0];
     Ref00503fb0<CustomAnimationClip> customAnimationClip; /* +0x4a20: "CustomAnimationClip" */
     Object011309eb *unknown4a28;                          /* +0x4a28 (0x11309eb) */
-    u8 unknown4a30[0x3d0];
+    u8 unknown4a30[0x390];
+    /* +0x4dc0: the markers the clips posted (the count at +0x4dc8, FUN_00719c40 0x71b759). The
+     * element type is INFERRED: the registered AnimationMarker, by the names FUN_00719c40 reads
+     * at +0x34 and +0x38 of each (0x71b77c, 0x71b789) */
+    Array01343a80<Ref00503fb0<Object016b7c98>> markers; /* derived name */
+    u8 unknown4dd8[0x28];
     int isSoundMarkerOff; /* +0x4e00: set while the focus is over 30 away (FUN_00502410) */
     u8 unknown4e04[0x3c]; /* from +0x4e0c the registered scalars, not traced */
 };

@@ -233,8 +233,8 @@ class Object016ba7f8 : public Object01343880, public Base016d2068 /* derived nam
     float cutoffRadius; /* +0x128: registered; slot 13 answers it */
 
   public:
-    int unknown12c;   /* +0x12c */
-    void *unknown130; /* +0x130 */
+    int unknown12c;     /* +0x12c */
+    Float4 *unknown130; /* +0x130: the block of points FUN_00f0df90 takes */
     u8 unknown138[0x8];
 
   public:

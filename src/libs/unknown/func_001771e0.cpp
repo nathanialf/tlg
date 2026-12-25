@@ -21,9 +21,10 @@ static inline void *const *bodyProperty(const BitFieldMap00199770 &map, hkUlong 
 // one; the later blocks' 32-bit uses are truncations of it (CodeGenPrepare's OptimizeExtUses). Bottom up,
 // list-ilp (ScheduleDAGRRList.cpp, ilp_ls_rr_sort) has both loads ready behind the `lea`, all keys equal
 // up to BURRSort's nearest use, which takes the id's load first (counted by hand). In the base's order
-// the bodies' load is taken first. INFERRED: the id's load has one more user there that was not yet
-// scheduled, such as a 32-bit value of the id leaving the block beside the 64-bit one; the source that
-// gives it is not found. With the property's index a 32-bit value (Round 826S) CodeGenPrepare moves
+// the bodies' load is taken first. Round 2478X: the id is read twice by the source (the argument at
+// 0x177322, the local at 0x17735a, the call 0x177353 between them); the base's order needs a chain from
+// the id's load to the bodies' load, not one more user of the id; the source that gives it is not
+// found. With the property's index a 32-bit value (Round 826S) CodeGenPrepare moves
 // its zext to the id's load and the world's load no longer comes first.
 void hknpCharacterProxy::FUN_001771e0(const hknpCharacterProxyContact &contact,
                                       const hknpMaterial *material, Elements000760c0 *sink)

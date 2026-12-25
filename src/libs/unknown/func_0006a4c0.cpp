@@ -23,6 +23,8 @@ struct ScopedTimer0006a4c0 /* derived name */
 // the difference, the shift, the radius; here the doubled cosine is first and the pointer comes after the shift. The same
 // products computed behind the test of the count (run 1) come in the base's order, but with the four addresses of 0x6a959
 // to 0x6a968 among them.
+// Round 2476X: the order of `absCos` and `radius` in the text changes nothing (run g1). Ours' block comes in the order of
+// the scheduler's priority numbers (ScheduleDAGRRList.cpp 2428, 2429); the base's is level by level.
 void hknpMotionWeldingModifier::FUN_0006a4c0(const ThreadContext0006a4c0 *threadContext,
                                              const ModifierSharedData *sharedData,
                                              const void *argument3,

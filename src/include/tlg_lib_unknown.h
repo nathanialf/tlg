@@ -2729,6 +2729,11 @@ struct PairSortEntry0018d960 /* derived name */
     int layerA;
     int layerB;
     int key;
+
+    bool operator<(const PairSortEntry0018d960 &other) const
+    {
+        return other.key > key;
+    }
 };
 
 /* The entries' order, the larger key first. derived name. */
@@ -2736,7 +2741,7 @@ struct PairKeyGreater0018d960 /* derived name */
 {
     bool operator()(const PairSortEntry0018d960 &a, const PairSortEntry0018d960 &b) const
     {
-        return a.key > b.key;
+        return b < a;
     }
 };
 

@@ -35,6 +35,10 @@ class Object016ce938 /* derived name */
     virtual const Name *entry(int index) const;                      /* derived name */
     virtual int value(int index) const;                              /* derived name */
     virtual const char *name(int index, const char *fallback) const; /* derived name */
+    /* slot 6, as the other tables of names declare it: the int of the name whose string is
+     * handed (called by FUN_00719c40 at 0x71b7a9, `call [rax + 0x30]`, with a marker's argument's
+     * string). Its body is NOT read */
+    virtual int find(const char *string) const; /* derived name */
 
     /* the count, read before the list is filled (0xada0e9) */
     unsigned size() const

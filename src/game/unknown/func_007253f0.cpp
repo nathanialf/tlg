@@ -23,6 +23,7 @@
 #include "tlg_game_object016b9fe8.h"
 #include "tlg_game_object016ba0e8.h"
 #include "tlg_game_object016c7cb8.h"
+#include "tlg_game_object016ce938.h"
 #include "tlg_game_object016d21d8.h"
 #include "tlg_game_object05945a38.h"
 #include "tlg_game_physicsshape.h"
@@ -95,6 +96,10 @@ extern const Type00503fb0 *D_5946a58; /* RigidBodyExt's registered type */
 extern const Type00503fb0 *D_5946cc8; /* PhysicsShapeCapsule's registered type */
 extern const Type00503fb0 *D_5946d70; /* PhysicsShapeSphere's registered type */
 extern const Type00503fb0 *D_58143e0; /* CharacterControllerExt's registered type */
+/* derived name: the name of the marker that gives the proxy its state (func_007606f0.cpp) */
+extern Name D_581736c;
+/* derived name: the proxy states' names (set by FUN_00ad9d20, leaf_00ad9d20.cpp) */
+extern Object016ce938 *D_582d990;
 extern Type00503fb0
     *D_5947508; /* RdNodePropertyWriter's registered type, as leaf_00d15970.cpp has it */
 extern Type00503fb0
@@ -220,9 +225,11 @@ static inline void commandAll(Object016a76f8 *geometry, int kind) /* derived nam
  * (0x719e7a joins at 0x719ee9, ahead of 0x719f01). To 0x71a0ef: the object at +0xb38 put under the
  * node where it is under another, a mass asked for given to the body, the four nodes of the
  * character's own put under its node. */
-// NONMATCHING: written to the second walk of the second debug geometry's table (0x71b6e8) of
-// 0x719c40 to 0x71f1f8. What stands behind it (what the animation holds at +0x4a20, 0x71b6e8, and
-// on to 0x71e810) is not written. The two names' second argument is `false`: the zero in ecx where
+// NONMATCHING: written to the proxy state's making from the clip's association and its marker
+// (0x71b7af) of 0x719c40 to 0x71f1f8. What stands behind it (the association's transit at
+// 0x71b7b2 and on to 0x71e810) is not written, and so the state made at 0x71b755 to 0x71b7ac has
+// no reader in this text yet (the base keeps it at [rsp + 0x30] for 0x71bd49 on). The two names'
+// second argument is `false`: the zero in ecx where
 // each name is made (0x71a5a1, 0x71a70c). The driver's elements are made with an aligned 16-byte
 // store where the base's is unaligned (0x71abce).
 void Object016ac7c8::FUN_00719c40(float elapsed)
@@ -459,6 +466,28 @@ void Object016ac7c8::FUN_00719c40(float elapsed)
         unknownadd8->resetLayer();
         commandAll(unknownadd8, 0);
         commandAll(unknownadd8, 1);
+        /* 0x71b6e8 to 0x71b7af: the animation's clip (0x71b6f2) and, where it holds any, its
+         * first association (0x71b710, 0x71b72c to 0x71b738: as FUN_0071f220 reads them); the
+         * proxy's state is the association's (0x71b755) or, where the animation holds a marker
+         * named D_581736c (0x71b759 to 0x71b785: the count read once, the index signed under an
+         * unsigned compare), what the proxy states' names answer for that marker's argument
+         * (0x71b789 to 0x71b7ac). INFERRED: the element type of the animation's markers (the
+         * registered AnimationMarker, by its names at +0x34 and +0x38) */
+        CustomAnimationClip *clip = animation->customAnimationClip.get();
+        if (clip && clip->animationAssociationDatas.size()) {
+            const AnimationAssociationData *association = clip->animationAssociationDatas[0].get();
+            if (association) {
+                int state = association->proxyState;
+                const unsigned count = animation->markers.size();
+                for (int i = 0; (unsigned)i < count; i++) {
+                    const Object016b7c98 *marker = animation->markers.at(i).get();
+                    if (marker->marker == D_581736c) {
+                        state = D_582d990->find(marker->eventArg.string());
+                        break;
+                    }
+                }
+            }
+        }
     }
 }
 
