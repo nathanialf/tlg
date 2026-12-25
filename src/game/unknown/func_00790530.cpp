@@ -8,6 +8,7 @@
 #include "tlg_game_quaternion.h"
 #include "tlg_game_object016ad548.h"
 #include "tlg_game_record0136ad80.h"
+#include "tlg_game_fade013e7030.h"
 
 /* derived names: FUN_00790530 is this file's static initializer. It builds
  * the vector constants of tlg_game_vector.h into the file's own copies
@@ -78,30 +79,45 @@ void FUN_00790760(Float4 *out, float x, float y, float z, float referenceX, floa
     out->w = rotation.xyzw.w;
 }
 
-/* derived name: a share held between nothing and all: FUN_0078e160 has it three times in line
- * (`vminss` with one, `vcmpltss` with zero, `vandnps`: 0x78e5ef, 0x78e6f4, 0x78e9ac); file-local,
- * as every caller is this unit's and the base holds no body of it */
+/* derived name: a share held between nothing and all, by value: FUN_0078e160 has it twice in line
+ * with its user below (`vminss` with one, `vcmpltss` with zero, the choice at the join: 0x78e5ef
+ * and 0x78e5f7, 0x78e9ac and 0x78e9b4); file-local, as every caller is this unit's and the base
+ * holds no body of it */
 static float saturate(float value)
 {
     return value < 0.0f ? 0.0f : (value < 1.0f ? value : 1.0f);
 }
 
+/* derived name: how far `point` stands off the plane whose normal is `side` and which lies
+ * `offset` along it. FUN_0078e160 has it four times in line, each time as one chain that starts
+ * with the first product less the offset (0x78e59b to 0x78e5a7 and 0x78e5ba to 0x78e5c2 in the
+ * first share, 0x78e95e to 0x78e967 and 0x78e97e to 0x78e986 in the second): the sum of the three
+ * products is never a value of its own there, so the two readers of one end are two calls of
+ * this, not one sum read twice; file-local, as every caller is this unit's and the base holds
+ * no body of it */
+static float offPlane(const Float4 &side, const Float4A &point, float offset)
+{
+    return point.x * side.x + point.y * side.y + point.z * side.z - offset;
+}
+
 /* derived name: how far along the way from `from` to `to` the plane through `point` whose normal
  * is `side` cuts it, as a share of the way; where both ends stand on one side of the plane, or the
  * way runs along it (their difference within 0.00001), nothing for the end `from` nearer to the
- * point and all for the other. FUN_0078e160 has it twice in line: 0x78e557 to 0x78e68d over the
- * walker's member, 0x78e8e0 to 0x78ea43 over an edge's own two points; file-local, as every caller
- * is this unit's and the base holds no body of it */
+ * point and all for the other. How far `from` stands off the plane is one value, read by the test
+ * and, negated, by the quotient (0x78e58b, 0x78e5af and 0x78e5d8; 0x78e96b, 0x78e970 and
+ * 0x78e99c). FUN_0078e160 has it twice in line: 0x78e557 to 0x78e68d over the walker's member,
+ * 0x78e8e0 to 0x78ea43 over an edge's own two points; file-local, as every caller is this unit's
+ * and the base holds no body of it */
 static float shareOfWay(const Float4 &side, const Float4A &point, const Float4A &from,
                         const Float4A &to)
 {
     const float pointSide = point.x * side.x + point.y * side.y + point.z * side.z;
     const float fromSide = from.x * side.x + from.y * side.y + from.z * side.z;
-    const float toSide = to.x * side.x + to.y * side.y + to.z * side.z;
-    if ((toSide - pointSide) * (fromSide - pointSide) <= 0.0f) {
-        const float way = toSide - fromSide;
+    const float fromOff = fromSide - pointSide;
+    if (offPlane(side, to, pointSide) * fromOff <= 0.0f) {
+        const float way = offPlane(side, to, fromSide);
         if (fabsf(way) > 0.00001f)
-            return saturate((pointSide - fromSide) / way);
+            return saturate(-fromOff / way);
     }
     const float fromX = from.x - point.x;
     const float fromY = from.y - point.y;
@@ -154,11 +170,15 @@ static float shareOfWay(const Float4 &side, const Float4A &point, const Float4A 
  * left as it is in any other. The rotation at +0xc0 is the made rotation turned back (x, y and z
  * negated, w copied: 0x78ebd8 to 0x78ec36) times the start's (0x78ec3c), times the one at +0xb0
  * turned back the same way (0x78ec41 to 0x78ecaa), stored whole (0x78ecbe). */
-// NONMATCHING: every stretch has its statements (2,952 bytes in the base; rounds 2504S to 2512S); not
-// equal: in the third stretch the point is read and stored ahead of the index here, behind it in the
-// base (0x78e2e1, 0x78e309); fmodf's call stands inside the arm of its reader here, ahead of the test
-// in the base (0x78e6c0); the record's point is one aligned move in the base (0x78e812); the two ends
-// of the second share are read whole in the base, by lanes here (0x78e8f8)
+// NONMATCHING: every stretch has its statements (2,952 bytes in the base; rounds 2504S to 2522S); not
+// equal: `start` is stored to the frame at the entry here, kept in a register in the base until
+// 0x78e5e0; in the third stretch the point is read and stored ahead of the index here, behind it in the
+// base (0x78e2e1, 0x78e309); the first share's three products of the point have the point's lane first
+// in the base (0x78e557 to 0x78e563); of the products beside fmodf's call the way gone's has its
+// operands turned (0x78e69c); the record's point is one aligned move in the base (0x78e812); in the
+// second share the point's side is summed ahead of the choice of the two ends in the base (0x78e8e0 to
+// 0x78e8f8), behind their loads and from the frame's copy of the point here; the frame is 0x118 here,
+// 0x128 in the base
 void Object016ad548::slot6(const Start00774760 *start)
 {
     Object00774560::slot6(start);
@@ -205,13 +225,19 @@ void Object016ad548::slot6(const Start00774760 *start)
     const float share = shareOfWay(way.side, start->unknowne0, walker.member1c0.unknown10,
                                    walker.member1c0.unknown20);
     const float length = walker.member1c0.unknown60;
-    const float step = walker.step;
     const float gone = share * length;
+    /* the step is read behind the way gone (0x78e69c, 0x78e6a8) */
+    const float step = walker.step;
     const float rest = fmodf(gone, step);
-    const float rate = 1.0f / step;
-    u32 steps = static_cast<u32>(gone * rate);
+    u32 steps = static_cast<u32>(gone / step);
+    /* the rest's share of a step is made ahead of the flag's test and held between nothing and
+     * all by the engine's clamp, its value and bounds by reference: fmodf's call stands ahead of
+     * the test (0x78e6c0, 0x78e6ee) and the product first in the arm (0x78e6f0). It and the steps
+     * are two divisions by the step: the compiler makes the one reciprocal of the two (0x78e6db)
+     * and each a product with its dividend first (0x78e6e1, 0x78e6f0) */
+    const float over = rest / step;
     if (counted) {
-        if (saturate(rest * rate) > unknown134)
+        if (fade013e7030::clamp(over, 0.0f, 1.0f) > unknown134)
             ++steps;
     }
     const u32 all = static_cast<u32>(length / step);
