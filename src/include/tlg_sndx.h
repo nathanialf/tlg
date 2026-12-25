@@ -224,6 +224,10 @@ void FUN_00ed7280(u32 handle, float volume);
 void FUN_00ed7550(u32 handle, float value);
 void FUN_00ed76a0(u32 handle, float value);
 
+/* derived names (its definition's, src/game/sndx/leaf_00ed7980.cpp): FUN_00eb6be0 calls it with
+ * the entry's handle in edi, 1, 2 and 3 in esi and 0 in xmm0 (0xebae88 to 0xebaeb6) */
+void FUN_00ed77f0(u32 handle, u32 send, float level);
+
 static const u32 kTraceInstance = 0x1000; /* derived name: the instances' trace bit */
 
 /* volatile: no code of the executable stores to it (leaf_00ed7980.cpp's) */

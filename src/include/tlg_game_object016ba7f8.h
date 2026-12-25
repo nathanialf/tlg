@@ -171,7 +171,13 @@ class Object016ba7f8 : public Object01343880, public Base016d2068 /* derived nam
   private:
     int unknownf0;   /* +0xf0 */
     int staticPoint; /* +0xf4: registered */
-    float scale;     /* +0xf8: registered */
+
+  public:
+    /* +0xf8: registered; FUN_00eb6be0 reads it (`vmovss xmm0, [r12+0xf8]`
+     * at 0xebad47) */
+    float scale;
+
+  private:
     float speed;     /* +0xfc: registered */
     float ang_speed; /* +0x100: registered */
     u8 unknown104[0xc];

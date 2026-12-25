@@ -1,5 +1,6 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_dispatcher00c644d0.h"
+#include "tlg_game_log.h"
 #include "tlg_game_object00eb3c90.h"
 #include "tlg_game_object00f0e560.h"
 #include "tlg_game_object013b3a80.h"
@@ -9,6 +10,37 @@
 #include "tlg_game_soundlistenerext.h"
 #include "tlg_math.h"
 #include "tlg_sndx.h"
+
+/* One body at six places of FUN_00eb6be0 (0xeb8417, 0xebaaa5, 0xebab25,
+ * 0xebac24, 0xebac96, 0xebad21): unless the instance's state has bit 7
+ * (FUN_00ed8100, `test al, 0x80` at 0xeb8428) the value goes to
+ * FUN_00ed7b50 with the entry's handle, the owner's and the owner's id
+ * (0xeb8430 to 0xeb8443); below 0 the emitter's +0x68 becomes 1 (0xeb8458)
+ * and the state's low eleven bits are printed, the state asked again for
+ * each (`cdqe; bt rax, rbx; sbb edx, edx; and edx, 1` with a 64-bit count,
+ * 0xeb8464 to 0xeb8489), then the text "\n" (0x14b3b19) twice (0xeb848b to
+ * 0xeb84a1). The id and the value are read where the body uses them, behind
+ * the state's test (`mov edx, [rbx+0x74]` at 0xebad44, `vmovss xmm0,
+ * [r12+0xf8]` at 0xebad47, behind the call of 0xebad2c): a macro's
+ * arguments. As an in-line member of the emitter's class taking the value
+ * by reference (round 2544E, tags e48 and e49) the compiler left it out of
+ * line at all six. The prints' first argument is INFERRED from the rowed
+ * callers of FUN_00c831d0 (FUN_0061adc0 and three more hand `this`); the
+ * base sets no rdi ahead of the calls here. */
+#define SET_VARIABLE(index, value) /* derived name */                                              \
+    do {                                                                                           \
+        if (!(FUN_00ed8100(entry->handle()) & 0x80)) {                                             \
+            if (FUN_00ed7b50(entry->handle(), owner->handle, owner->variables20[index], value) <   \
+                0) {                                                                               \
+                emitter->unknown68 = 1;                                                            \
+                for (u64 bit = 0; bit < 11; ++bit)                                                 \
+                    FUN_00c831d0(this, "%d ",                                                      \
+                                 (FUN_00ed8100(entry->handle()) & (1ULL << bit)) != 0);            \
+                FUN_00c831d0(this, "\n");                                                          \
+                FUN_00c831d0(this, "\n");                                                          \
+            }                                                                                      \
+        }                                                                                          \
+    } while (0)
 
 /* derived names: one emitter's turn in the sound manager's pass over its
  * emitters' list (called once, 0xebd4a2 in FUN_00ebbba0). An emitter that
@@ -153,8 +185,16 @@
  * +0x68 as above (0xebac60, 0xebacc5). The prints behind each of those four
  * stores (0xebaae1, 0xebab72, 0xebac53, 0xebacb8: the same eleven "%d " and
  * two texts as at 0xeb844c; rdi is not set ahead of any FUN_00c831d0 call
- * there either) are not written. */
-// NONMATCHING: the head, the "LoopEnd" message and its other arm, the start through the callback handler's call, the join's first test, the category and the request's first tests, the direction's angle, the "ragdoll_hit" value, the category flags read again, the volume, the five calls of FUN_00eb6250, the "footcontact_speed" and the spell_rate values (0xeb6be0 to 0xeb7995, 0xeb83ed to 0xeb85fe, 0xeb8a38 to 0xeb8a9d, 0xeb99a3 to 0xeb9a9b and 0xeba9dc to 0xebad17 of 20,362 bytes, round 2542E): the four cleared locals of 0xeb7677 to 0xeb769c, the prints of 0xeb844c to 0xeb84a1 and of the three later sites, the factor of 0xeb8a9d to 0xeb8adf, the arms at 0xeb7995 and 0xebb64f and the text from 0xebad17 are not written
+ * there either) are the macro SET_VARIABLE's, as the tests and the
+ * store are. An owner whose id at +0x74 is not negative (0xebad17) has
+ * the emitter's scale (0xebad47) set the same way. Unless one of the
+ * named values is "no_buss" (0xebadb9 to 0xebae5f) the emitter's
+ * category_id decides (0xebae65): with the manager's +0x13c set, 3 has
+ * the sends 1 to 3 set to level 0 (FUN_00ed77f0, 0xebae94 to 0xebaeb6)
+ * and 2 the volume to 0 (0xebafb6); without it 1 has the volume set to 0
+ * (0xebaed4) ahead of the searches for "rev_send" and on (0xebaee1),
+ * which are not written. */
+// NONMATCHING: the head, the "LoopEnd" message and its other arm, the start through the callback handler's call, the join's first test, the category and the request's first tests, the direction's angle, the "ragdoll_hit" value, the category flags read again, the volume with its factor, the five calls of FUN_00eb6250, the "footcontact_speed" and the spell_rate and the scale values with their prints, the "no_buss" search and the category's arms (0xeb6be0 to 0xeb7995, 0xeb83ed to 0xeb85fe, 0xeb8a38 to 0xeb8adf, 0xeb99a3 to 0xeb9a9b and 0xeba9dc to 0xebaee1 and 0xebaf9e to 0xebafc0 of 20,362 bytes, round 2544E): the four cleared locals of 0xeb7677 to 0xeb769c, the arms at 0xeb7995 and 0xebb64f and the text from 0xebaee1 are not written
 void Object00eb3c90::FUN_00eb6be0(Object016ba7f8 *emitter) /* derived name */
 {
     if (emitter->unknown68 != 0 || emitter->unknown6c >= 3) {
@@ -296,11 +336,7 @@ void Object00eb3c90::FUN_00eb6be0(Object016ba7f8 *emitter) /* derived name */
                         break;
                     }
                 }
-                if (!(FUN_00ed8100(entry->handle()) & 0x80)) {
-                    if (FUN_00ed7b50(entry->handle(), owner->handle, owner->variables20[15],
-                                     value) < 0)
-                        emitter->unknown68 = 1;
-                }
+                SET_VARIABLE(15, value);
             }
             u32 categories = 0;
             FUN_00ed7980(entry->handle(), &categories);
@@ -329,11 +365,21 @@ void Object00eb3c90::FUN_00eb6be0(Object016ba7f8 *emitter) /* derived name */
             } else {
                 bool set = true;
                 if (unknown131 || unknown130) {
-                    /* with bit 17 the base goes on to the factor of the
-                     * manager's +0x134 (0xeb8a9d to 0xeb8adf): not written */
-                    if (!(emitter->flags & 0x100000) && !(categories & 2) &&
-                        !(categories & 0x20000))
-                        set = false;
+                    /* without bit 17 nothing is set; with it and the manager's
+                     * +0x140 clear (`cmp dword [r15+0x140], 0; jne` at 0xeb8a9d)
+                     * the volume takes the factor of the manager's +0x134
+                     * (0xeb8aab to 0xeb8ac7; the constants at 0x14da128 and
+                     * 0x14da0fc as round 2542E read them) and, slowed (`test
+                     * r14d, r14d` at 0xeb8ab4), the manager's +0x2ec (0xeb8ad1) */
+                    if (!(emitter->flags & 0x100000) && !(categories & 2)) {
+                        if (!(categories & 0x20000)) {
+                            set = false;
+                        } else if (unknown140 == 0) {
+                            volume = (unknown134 * -5.0f + 1.0f) * volume;
+                            if (slowed)
+                                volume *= unknown2ec;
+                        }
+                    }
                 } else if (slowed && unknown140 == 0) {
                     volume *= unknown2ec;
                 }
@@ -362,22 +408,60 @@ void Object00eb3c90::FUN_00eb6be0(Object016ba7f8 *emitter) /* derived name */
                     break;
                 }
             }
-            /* the value is read behind the state's test when one is found
-             * (0xebab46 to 0xebab64) */
-            if (!(FUN_00ed8100(entry->handle()) & 0x80)) {
-                if (FUN_00ed7b50(entry->handle(), owner->handle, owner->variables20[6],
-                                 found ? emitter->arrayA0.at(i).get()->value : 0.0f) < 0)
-                    emitter->unknown68 = 1;
-            }
+            /* found or not the tail stands whole (0xebab25, 0xebaaa5): the value
+             * is read behind the state's test when one is found (0xebab46 to
+             * 0xebab64), 0 when none is (0xebaad0) */
+            if (found)
+                SET_VARIABLE(6, emitter->arrayA0.at(i).get()->value);
+            else
+                SET_VARIABLE(6, 0.0f);
         }
         if (owner->variables20[7] >= 0) {
             SoundListenerExt *source = unknown160;
             if (!source)
                 source = D_5938c40->world->camera2d8.get();
-            if (!(FUN_00ed8100(entry->handle()) & 0x80)) {
-                if (FUN_00ed7b50(entry->handle(), owner->handle, owner->variables20[7],
-                                 source ? source->spell_rate : 0.0f) < 0)
-                    emitter->unknown68 = 1;
+            /* with a listener and without, the tail stands whole (0xebac24,
+             * 0xebac96) */
+            if (source)
+                SET_VARIABLE(7, source->spell_rate);
+            else
+                SET_VARIABLE(7, 0.0f);
+        }
+        /* the owner's id at +0x74 (`cmp dword [rbx+0x74], 0; js` at 0xebad17):
+         * the emitter's scale (0xebad47) */
+        if (owner->variables20[21] >= 0)
+            SET_VARIABLE(21, emitter->scale);
+        /* the named values searched for "no_buss" (0xebadb9 to 0xebae5f: the
+         * guard 0x5a8de40 tested in every turn, the static 0x5a8de48); with one
+         * so named nothing below is done (`je 0xebb596` at 0xebae4b) */
+        bool noBuss = false;
+        for (int i = 0; i < emitter->arrayA0.size(); ++i) {
+            Counted00d5d040 *param = emitter->arrayA0.at(i).get();
+            static Name D_5a8de48("no_buss");
+            if (param->name == D_5a8de48) {
+                noBuss = true;
+                break;
+            }
+        }
+        if (!noBuss) {
+            /* the emitter's category_id is read ahead of the manager's +0x13c
+             * (0xebae65, 0xebae6d) */
+            const int category = emitter->category_id;
+            if (unknown13c != 0) {
+                /* 3: the sends 1 to 3 at level 0 (0xebae80 to 0xebaeb6); 2: the
+                 * volume 0 (0xebaf9e to 0xebafb6) */
+                if (category == 3) {
+                    FUN_00ed77f0(entry->handle(), 1, 0.0f);
+                    FUN_00ed77f0(entry->handle(), 2, 0.0f);
+                    FUN_00ed77f0(entry->handle(), 3, 0.0f);
+                } else if (category == 2) {
+                    FUN_00ed7280(entry->handle(), 0.0f);
+                }
+            } else {
+                /* 1: the volume 0 (0xebaec8 to 0xebaed4); the searches for
+                 * "rev_send" and on (0xebaee1) are not written */
+                if (category == 1)
+                    FUN_00ed7280(entry->handle(), 0.0f);
             }
         }
     }

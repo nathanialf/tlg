@@ -3,15 +3,20 @@
 
 // NONMATCHING: not yet the base's 505 bytes. The walk is the base's in
 // shape: one loop, the next-triangle step at the start and at its tail with
-// each count inside its test (the old value compared). Left: the query kept
-// in a register where the base spills it at entry (0x12b151), the keys'
-// pointer and the triangle carried across the filter's call (0x12b215,
-// 0x12b240, 0x12b263, 0x12b2a3, 0x12b2c0), the registers of the x mask and
-// the shifts (0x12b183 to 0x12b1b1), and the key's mask loaded after the
-// shift count (0x12b27b to 0x12b296).
+// each count inside its test (the old value compared). Left: which values
+// are kept in registers across the filter's call (the base spills the query
+// at entry, 0x12b151, and carries the keys' pointer, 0x12b215; ours the
+// reverse), and the order of the key's making (0x12b274 to 0x12b2a0).
 int hknpHeightFieldShape::FUN_0012b140(void *keysOut, int maxNumKeys, int key,
                                        const ShapeKeyQuery000380b0 &query) const
 {
+    /* The output's cursor and count stand ahead of the walk's three values
+     * (inferred): the base zeroes x, then z, then the triangle wherever the
+     * three are set together (0x12b176, 0x12b178, 0x12b17f; the wrap at
+     * 0x12b31e; the loop's at 0x12b2ec and 0x12b2fd). */
+    u32 *keys = static_cast<u32 *>(keysOut);
+    int numKeys = 0;
+
     /* Where to start: the first triangle, or the one after the key's. */
     int x = 0;
     int z = 0;
@@ -38,8 +43,6 @@ int hknpHeightFieldShape::FUN_0012b140(void *keysOut, int maxNumKeys, int key,
         }
     }
 
-    u32 *keys = static_cast<u32 *>(keysOut);
-    int numKeys = 0;
     for (;;) {
         const int subKey = (z << (numBitsX + 1)) + 2 * x + triangle;
         if (!query.mask || query.mask->FUN_000381f0(((subKey + 1) << (32 - numShapeKeyBits)) - 1)) {

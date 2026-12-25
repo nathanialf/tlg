@@ -139,9 +139,12 @@ struct Owner016beae0 { /* derived name; field names derived */
      * 0xebac37) and +0x5c (0xeb78c2, 0xeb8437). That those three are
      * elements 6, 7 and 15 of the one array is INFERRED from their type,
      * their use and their place inside the range the indexed read reaches;
-     * the elements behind the twenty-first are not shown by any byte read. */
-    int variables20[21];
-    u8 unknown74[0x10];
+     * +0x74, element 21, is tested and handed the same way (`cmp dword
+     * [rbx+0x74], 0; js` at 0xebad17, `mov edx, [rbx+0x74]` at 0xebad44):
+     * twenty-two elements at least; the elements behind are not shown by
+     * any byte read. */
+    int variables20[22];
+    u8 unknown78[0xc];
     int count84; /* +0x84 */
 };
 

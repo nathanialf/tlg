@@ -125,15 +125,23 @@ class Object016ba8e0 /* derived name */
     bool unknown130;
     bool unknown131;
 
+    /* +0x134: a float at every user read: the constructor's `mov dword
+     * [rbx+0x134], 0` (0xd5f9f7), FUN_00eb6be0's `vmovss xmm0, [r15+0x134]`
+     * (0xeb8aab, 0xebbadc) and FUN_00ebbba0's `vaddss xmm0, xmm2,
+     * [r12+0x134]` and `vmovss [r12+0x134], xmm0` (0xebd2cb, 0xebd2f9). No
+     * instruction of the 114 rowed functions whose units read this header
+     * (78 units of the round's mini) names it as an integer (round 2544E).
+     * Protected: Object00eb3c90's FUN_00eb6be0 reads it in line (0xeb8aab). */
+    float unknown134;
+
   private:
-    /* +0x134: FUN_00eb6be0 reads a FLOAT here (`vmovss xmm0, [r15+0x134]` at
-     * 0xeb8aab); its other users were not read in round 2542E, so the type
-     * stands as it was until they are (the sieve of its includers first) */
-    int unknown134;
     bool unknown138; /* +0x138 */
-    int unknown13c;  /* +0x13c: slots 11 and 12 */
 
   protected:
+    /* +0x13c: slots 11 and 12; Object00eb3c90's FUN_00eb6be0 compares it
+     * with 0 in line (`cmp dword [r15+0x13c], 0` at 0xebae6d) */
+    int unknown13c;
+
     /* +0x140: slot 20; FUN_00eb6be0 compares it with 0 in line (`cmp dword
      * [r15+0x140], 0` at 0xeb84d6; `mov eax, [r15+0x140]` at 0xeb99a8) */
     int unknown140;
