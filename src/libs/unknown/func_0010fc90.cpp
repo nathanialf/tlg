@@ -1,16 +1,15 @@
 /* src/libs/unknown/: library-region functions (below 0x1a3e00; docs/TARGETS.md) matched before their library is known. */
 #include "tlg_hk_reflect.h"
 
-// NONMATCHING: 987 bytes against 981, 52 differing runs, 50 of 291 instructions equal by the gate's
-// compare; the blocks and the key's four statements stand in the base's order. Left, by the base's
-// address: the next key is joined in the primitive index's register in the base (0x10fd99 to
-// 0x10fda2, 0x110014, 0x110034: the section shifted first, the index doubled, the two joined in
-// r14d) and in the section's here: the expression is the mesh tree's getNextKey in
-// tlg_hk_reflect.h. Read as following from it, not measured: the index kept in r14d in the base
-// (0x10fce2, 0x10fd6e) and in the count's frame slot here; the shape in r11, saved only over the
-// mask's call (0x10fcb7, 0x10fcf2, 0x10fe80), on the stack here; 0x701 formed inside the loop
-// (0x10fdd0), ahead of it here. The tail's three bytes are read +1, +3, +2 in the base (0x10ff0f
-// to 0x10ff19) and +2, +1, +3 here.
+// NONMATCHING: 965 bytes against 981, 34 differing runs, 117 of 284 instructions equal by the gate's
+// compare (round 2436X); the blocks and the key's four statements stand in the base's order, and
+// the next key's first join is the base's (0x10fd6e to 0x10fda2: the index in r14d, the section
+// in esi, the two joined in r14d). Left, by the base's address: the shape is kept in r11 and saved
+// only over the inner stretch in the base (0x10fcb7, 0x10fcf2, 0x10fe80, 0x10fea0), in a frame
+// slot from the entry here; the primitives' run word is in r15d (0x10fd01, 0x10fd71), in r11d
+// here; 0x701 is formed inside the loop (0x10fdd0), ahead of it here; the two tables are reached
+// by address in the base (0x10fd5e, 0x10febe), through a pointer here. The runs behind 0x10fece
+// were not read against the base in that round.
 int hknpCompressedMeshShape::FUN_0010fc90(void *keysOut, int maxNumKeys, int key,
                                           const ShapeKeyQuery000380b0 &query) const
 {

@@ -28,23 +28,25 @@ struct Segment00a6cc50 { /* derived name */
 static void nearestOnSegment(const Segment00a6cc50 &s, const Float4A &point, Float4A &nearest,
                              float &place) /* derived name */
 {
-    /* the three vectors' lanes are read ahead of the differences (the nine
-     * loads 0xa6cc9c to 0xa6ccd7; the first difference 0xa6cce1); the
-     * direction is named ahead of the start: each product takes its
+    /* the segment's lanes are named ahead of the point's (inferred from the
+     * registers of the limit and the index, 0xa6cc5b r10d and 0xa6cc70
+     * r11d), the direction ahead of the start: each product takes its
      * difference first (0xa6ccf0, 0xa6ccf5, 0xa6ccfe), as the value made
-     * later is taken; inferred from the products' operand order */
-    const float px = point.x;
-    const float py = point.y;
-    const float pz = point.z;
+     * later is taken; inferred from the products' operand order. The start's
+     * w is not read here: its address is made in the foot and again in the
+     * start's arm (0xa6cde4, 0xa6cdc4). The point's lanes are read inside
+     * their differences: the x difference is made ahead of the point's y
+     * and z (0xa6cce1 xmm0; 0xa6cca0 xmm2, 0xa6cca5 xmm3); inferred from
+     * the registers */
     const float dirX = s.direction.x;
     const float dirY = s.direction.y;
     const float dirZ = s.direction.z;
     const float sx = s.start.x;
     const float sy = s.start.y;
     const float sz = s.start.z;
-    const float dx = px - sx;
-    const float dy = py - sy;
-    const float dz = pz - sz;
+    const float dx = point.x - sx;
+    const float dy = point.y - sy;
+    const float dz = point.z - sz;
     const float along = dx * dirX + dy * dirY + dz * dirZ;
     float x, y, z, w;
     if (along >= 0.0f && along <= s.length) {
@@ -66,18 +68,21 @@ static void nearestOnSegment(const Segment00a6cc50 &s, const Float4A &point, Flo
         const float toStart = sqrtf(dx * dx + dy * dy + dz * dz);
         const float toEnd =
             sqrtf(fromEnd.x * fromEnd.x + fromEnd.y * fromEnd.y + fromEnd.z * fromEnd.z);
-        if (toStart > toEnd) {
-            place = 0.5f;
-            x = s.end.x;
-            y = s.end.y;
-            z = s.end.z;
-            w = s.end.w;
-        } else {
+        /* the start's arm first: the result is held in the start's lanes
+         * and the end's are moved into them (0xa6cdb5 to 0xa6cdbd; no move
+         * in the start's arm, 0xa6cdc4 to 0xa6cdcf) */
+        if (toStart <= toEnd) {
             place = -0.5f;
             x = sx;
             y = sy;
             z = sz;
             w = s.start.w;
+        } else {
+            place = 0.5f;
+            x = s.end.x;
+            y = s.end.y;
+            z = s.end.z;
+            w = s.end.w;
         }
     }
     nearest.x = x;
@@ -92,7 +97,7 @@ static void nearestOnSegment(const Segment00a6cc50 &s, const Float4A &point, Flo
  * along the segment goes to *offset and the segment's index to *index. The
  * last argument is not read. */
 // NONMATCHING: not equal yet: what is left, by address, is in the round's
-// note (STATE_END of round 2568D)
+// note (STATE_END of round 2570D)
 void FUN_00a6cc50(float *offset, Float4A *point, int *index, const Segment00a6cc50 *segments,
                   u32 count, const int *order, const int *levels, int limit, const void *unused)
 {

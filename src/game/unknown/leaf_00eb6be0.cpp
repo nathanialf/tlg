@@ -27,14 +27,17 @@
  * by reference (round 2544E, tags e48 and e49) the compiler left it out of
  * line at all six. The prints' first argument is INFERRED from the rowed
  * callers of FUN_00c831d0 (FUN_0061adc0 and three more hand `this`); the
- * base sets no rdi ahead of the calls here. */
+ * base sets no rdi ahead of the calls here. The loop's bound is the
+ * library's count kInstanceStateBits, declared beside the state's getter
+ * and defined in the getter's unit: the base keeps one rolled turn with
+ * `cmp rbx, 0xb` at every site (0xeb8485). */
 #define SET_VARIABLE(index, value) /* derived name */                                              \
     do {                                                                                           \
         if (!(FUN_00ed8100(entry->handle()) & 0x80)) {                                             \
             if (FUN_00ed7b50(entry->handle(), owner->handle, owner->variables20[index], value) <   \
                 0) {                                                                               \
                 emitter->unknown68 = 1;                                                            \
-                for (u64 bit = 0; bit < 11; ++bit)                                                 \
+                for (u64 bit = 0; bit < kInstanceStateBits; ++bit)                                 \
                     FUN_00c831d0(this, "%d ",                                                      \
                                  (FUN_00ed8100(entry->handle()) & (1ULL << bit)) != 0);            \
                 FUN_00c831d0(this, "\n");                                                          \

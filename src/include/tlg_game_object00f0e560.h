@@ -110,6 +110,9 @@ void FUN_00ed5e10(int handle);
  * bit 8, `test ah, 1` at 0xeb6e0d, and bit 7, `test al, 0x80` at 0xeb8428);
  * defined in src/game/sndx/leaf_00ed7980.cpp */
 int FUN_00ed8100(u32 handle);
+/* The bits of that state the report prints; defined in the getter's unit
+ * (src/game/sndx/leaf_00ed7980.cpp). */
+extern const u64 kInstanceStateBits; /* derived name */
 
 /* derived names (its definition's, src/game/sndx/leaf_00ed7980.cpp, which
  * traces it as an instance's variable set by id to a float): FUN_00eb6be0

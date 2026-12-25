@@ -7852,9 +7852,13 @@ struct hkcdStaticMeshTreeBase {
 
     inline u32 getNextKey(u32 key) const
     {
-        int sectionIndex = key >> 8;
-        int primitiveIndex = (key >> 1) & 0x7f;
+        /* The fields from the low bit. Inferred: the base joins the next
+         * key as (index << 1) | (section << 8) in the index's register
+         * (0x10fd99 to 0x10fd9f, 0x110014, 0x110034), which LLVM 3.3 gives
+         * with the index declared ahead of the section. */
         const int triangleIndex = key & 1;
+        int primitiveIndex = (key >> 1) & 0x7f;
+        int sectionIndex = key >> 8;
         const Section::Primitives &run = sections[sectionIndex].primitives;
         const Primitive &primitive = primitives[run.getStart() + primitiveIndex];
         /* Formed before the test (0x10fcfd, 0x10fe37, 0x10ff1e). */

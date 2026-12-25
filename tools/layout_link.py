@@ -1099,21 +1099,28 @@ def _lay_parallel(units: list, base: BaseElf, ver: str, compiled, segs: list, re
         _GUARDS.clear()
         _GUARD_AT.clear()
         base.begin_unit()
+        began = time.monotonic()
         sgs = [{**sg, "image": _Laid(), "from_source": 0, "claims": []} for sg in segs]
         rep, tabs = {"functions": {}, "errors": {}}, []
         _lay_units([unit], base, ver, compiled, seg_among(sgs), rep, tabs)
         return {"segs": [(sg["image"], sg["from_source"], sg["claims"]) for sg in sgs], "report": rep, "tables": tabs,
-                "rows": (_ROW_BY_SYMBOL.read, _ROW_BY_SYMBOL.own), "guards": dict(_GUARDS), "vtables": base.unit_state()}
+                "rows": (_ROW_BY_SYMBOL.read, _ROW_BY_SYMBOL.own), "guards": dict(_GUARDS), "vtables": base.unit_state(),
+                "seconds": time.monotonic() - began}
 
     def stale(v: dict) -> bool:
         return (bool(v["report"]["errors"]) or base.unit_stale(v["vtables"])
                 or any(rows.get(k) != a for k, a in v["rows"][0].items())
                 or any(_GUARDS.get(g, (S,))[0] != S or _GUARD_AT.get(S, g) != g for g, (S, _site) in v["guards"].items()))
 
+    spent: list[tuple[float, str]] = []
+    again: list[tuple[float, str]] = []
     for answer, unit in zip(gate_pool.ordered_map(one, units), units):
         v = answer.value
+        spent.append((v["seconds"], unit[0]))
         if stale(v):
+            began = time.monotonic()
             _lay_units([unit], base, ver, compiled, seg_among(segs), report, jump_tables)
+            again.append((time.monotonic() - began, unit[0]))
             continue
         answer.accept()
         for sg, (laid, n, claims) in zip(segs, v["segs"]):
@@ -1128,6 +1135,12 @@ def _lay_parallel(units: list, base: BaseElf, ver: str, compiled, segs: list, re
             _GUARDS.setdefault(g, (S, site))
             _GUARD_AT[S] = g
         base.vtables.update(v["vtables"][0])
+    print(f"gate: layout functions: {len(units)} units, {sum(s for s, _ in spent):.0f} s in the workers, "
+          f"{len(again)} laid again here in {sum(s for s, _ in again):.0f} s", file=sys.stderr)
+    for title, times in (("slowest in a worker", spent), ("slowest laid again", again)):
+        if times:
+            print(f"gate: layout functions: {title}: "
+                  + ", ".join(f"{tu} {s:.0f} s" for s, tu in sorted(times, reverse=True)[:5]), file=sys.stderr)
 
 
 def build_image(ver: str, log=print) -> dict:
