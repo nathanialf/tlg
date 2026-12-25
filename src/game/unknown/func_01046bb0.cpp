@@ -1223,11 +1223,11 @@ void Object016c0ed8::FUN_01035ba0(Context016b4560 *context) /* derived name */
                 }
             }
             reinterpret_cast<FadeOwned01052d30 *>(unknown268)->unknown1cb0 =
-                Float4(0.0f, raised, 0.0f, 0.0f);
+                Float4A(0.0f, raised, 0.0f, 0.0f);
         } else {
             /* 0x103936d */
             reinterpret_cast<FadeOwned01052d30 *>(unknown268)->unknown1cb0 =
-                Float4(0.0f, 0.0f, 0.0f, 0.0f);
+                Float4A(0.0f, 0.0f, 0.0f, 0.0f);
         }
 
         /* 0x1039f74 */

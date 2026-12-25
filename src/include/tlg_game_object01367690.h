@@ -36,7 +36,10 @@ struct Object01367690 { /* derived name */
     u8 flags2; /* +0x2: bit 0x10 makes FUN_00790260 ask the sides */
     u8 unknown3[0x5];
     int id; /* +0x8 */
-    u8 unknownc[0x24];
+    /* +0xc: the length of one step along an edge: FUN_0078e160 counts the way gone and an edge's
+     * whole length in it (0x78e6a8, 0x78e728, 0x78ea5b) */
+    float step;
+    u8 unknown10[0x20];
     Object0136b4f0 sides30; /* +0x30: read by FUN_0136b4f0 */
     u8 unknown1b0[0x10];
     Member01367690 member1c0; /* +0x1c0 */

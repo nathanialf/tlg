@@ -2,6 +2,7 @@
 #include "tlg_game_gameobjectext.h"
 #include "tlg_game_matrix01343890.h"
 #include "tlg_game_name.h"
+#include "tlg_libc.h"
 #include "tlg_math.h"
 #include "tlg_game_vector.h"
 #include "tlg_game_quaternion.h"
@@ -66,6 +67,43 @@ void FUN_00790760(Float4 *out, float x, float y, float z, float referenceX, floa
     out->w = rotation.xyzw.w;
 }
 
+/* derived name: a share held between nothing and all: FUN_0078e160 has it three times in line
+ * (`vminss` with one, `vcmpltss` with zero, `vandnps`: 0x78e5ef, 0x78e6f4, 0x78e9ac); file-local,
+ * as every caller is this unit's and the base holds no body of it */
+static float saturate(float value)
+{
+    return value < 0.0f ? 0.0f : (value < 1.0f ? value : 1.0f);
+}
+
+/* derived name: how far along the way from `from` to `to` the plane through `point` whose normal
+ * is `side` cuts it, as a share of the way; where both ends stand on one side of the plane, or the
+ * way runs along it (their difference within 0.00001), nothing for the end `from` nearer to the
+ * point and all for the other. FUN_0078e160 has it twice in line: 0x78e557 to 0x78e68d over the
+ * walker's member, 0x78e8e0 to 0x78ea43 over an edge's own two points; file-local, as every caller
+ * is this unit's and the base holds no body of it */
+static float shareOfWay(const Float4 &side, const Float4A &point, const Float4A &from,
+                        const Float4A &to)
+{
+    const float pointSide = point.x * side.x + point.y * side.y + point.z * side.z;
+    const float fromSide = from.x * side.x + from.y * side.y + from.z * side.z;
+    const float toSide = to.x * side.x + to.y * side.y + to.z * side.z;
+    if ((toSide - pointSide) * (fromSide - pointSide) <= 0.0f) {
+        const float way = toSide - fromSide;
+        if (fabsf(way) > 0.00001f)
+            return saturate((pointSide - fromSide) / way);
+    }
+    const float fromX = from.x - point.x;
+    const float fromY = from.y - point.y;
+    const float fromZ = from.z - point.z;
+    const float toX = to.x - point.x;
+    const float toY = to.y - point.y;
+    const float toZ = to.z - point.z;
+    return sqrtf(fromX * fromX + fromY * fromY + fromZ * fromZ) <
+                   sqrtf(toX * toX + toY * toY + toZ * toZ)
+               ? 0.0f
+               : 1.0f;
+}
+
 /* FUN_0078e160: slot 6 of the vtable at 0x16ad548 (the word at 0x16ad588). It starts with the base's
  * slot 6 in line (0x78e174 to 0x78e23b; that body is func_00775420.cpp's and keeps that file's w axis,
  * 0x5817a20: it arrives at the link), then sets this class's flags (0x78e242 to 0x78e28d) and the
@@ -81,14 +119,22 @@ void FUN_00790760(Float4 *out, float x, float y, float z, float referenceX, floa
  * assignment's own, against the empty name). The reference direction is this file's VECTOR_Y for
  * the name D_5818344 (one qword and one dword of 0x5818350, 0x78e3f0), else the y axis of the
  * start's rotation over the rotation's squared length (0x78e41a to 0x78e4ae: the squares summed as
- * x with z and y with w, 0x78e44e to 0x78e456). The walker's edge of the link's support is searched
- * for as slot 17 does (0x78eab3 to 0x78eb0b) and read with no test of the answer (0x78eb42), and
- * the rotation is made from its side, the reference and the member's vector at +0x30 (0x78eb63). */
-// NONMATCHING: a draft of stretches one to five and eight of nine only (0x78e160 to 0x78e4ae and
-// 0x78eab0 to 0x78eb63 of 2,952 bytes; rounds 2504S to 2508S): 0x78e4b5 to 0x78eab0 (the count at
-// +0x130 and the query) and 0x78eb68 on (the reader of the rotation) are not written, and in the
-// third stretch the point is read and stored ahead of the index here, behind it in the base (0x78e2e1,
-// 0x78e309)
+ * x with z and y with w, 0x78e44e to 0x78e456). The steps left at +0x130: the member's edge and
+ * its index are read first (0x78e4b9, 0x78e4bf), then whether a begun step counts (0x78e4c8 to
+ * 0x78e4f7: always, but in the body's state 25 only for its kind 3 above the ground's 0.00001);
+ * the start's point's share of the member's way times the way's length (0x78e691) is the way
+ * gone, and the steps are the way gone in the walker's steps (one reciprocal of the step behind
+ * fmodf's call, 0x78e6db, and two products, 0x78e6e1 and 0x78e6f0), one more where the rest of
+ * the last is past the share at +0x134 (0x78e709), and never more than the whole way's (a division
+ * of its own, 0x78e728; the lesser of the two as unsigned, 0x78e731). The walker's edge of the
+ * link's support is searched for as slot 17 does (0x78eab3 to 0x78eb0b) and read with no test of
+ * the answer (0x78eb42), and the rotation is made from its side, the reference and the member's
+ * vector at +0x30 (0x78eb63). */
+// NONMATCHING: a draft of stretches one to six and eight of nine only (0x78e160 to 0x78e73d and
+// 0x78eab0 to 0x78eb63 of 2,952 bytes; rounds 2504S to 2510S): 0x78e73d to 0x78eab0 (the body's
+// state 7 with no step left: the query) and 0x78eb68 on (the reader of the rotation) are not
+// written, and in the third stretch the point is read and stored ahead of the index here, behind it
+// in the base (0x78e2e1, 0x78e309)
 void Object016ad548::slot6(const Start00774760 *start)
 {
     Object00774560::slot6(start);
@@ -128,6 +174,24 @@ void Object016ad548::slot6(const Start00774760 *start)
         reference.y = (y * y - x * x - z * z + w * w) * scale;
         reference.z = scale * ((w * x + z * y) * 2.0f);
     }
+    const PathPoint00b0bbf0 &way = walker.edges[walker.member1c0.unknown58];
+    bool counted = true;
+    if (unknown68->unknown1c18 == 25)
+        counted = unknown68->unknown678 == 3 && 0.00001f < unknown68->position.y;
+    const float share = shareOfWay(way.side, start->unknowne0, walker.member1c0.unknown10,
+                                   walker.member1c0.unknown20);
+    const float length = walker.member1c0.unknown60;
+    const float step = walker.step;
+    const float gone = share * length;
+    const float rest = fmodf(gone, step);
+    const float rate = 1.0f / step;
+    u32 steps = static_cast<u32>(gone * rate);
+    if (counted) {
+        if (saturate(rest * rate) > unknown134)
+            ++steps;
+    }
+    const u32 all = static_cast<u32>(length / step);
+    unknown130 = steps < all ? steps : all;
     const int index =
         indexOfPoint(walker.edges, walker.edgeCount, link100.unknown0, link100.held8.get());
     const PathPoint00b0bbf0 &edge = walker.edges[index];
