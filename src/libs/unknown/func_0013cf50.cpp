@@ -1800,9 +1800,8 @@ castShapeAtShape(hknpCollisionQueryContext *queryContext, const hknpShapeCastQue
     ThreadBuffer &stream = *D_16dc078;
     stream.timerBegin("TtCastShape");
     hknpShapeCastQuery query = originalQuery;
-    const hkTransform &target = *targetShapeInfo.shapeToWorld;
     hkTransform queryToWorld = *originalQueryInfo.shapeToWorld;
-    queryToWorld.translation = transformPosition(target, query.ray.origin);
+    queryToWorld.translation = transformPosition(*targetShapeInfo.shapeToWorld, query.ray.origin);
     hknpShapeQueryInfo queryInfo(originalQueryInfo, HK_NULL);
     queryInfo.shapeToWorld = &queryToWorld;
     hknpQueryFilterData filterData = targetShapeFilterData;
@@ -1813,6 +1812,11 @@ castShapeAtShape(hknpCollisionQueryContext *queryContext, const hknpShapeCastQue
                                                      &filterData);
     }
     collector->earlyOut = _mm_min_ps(broadcast<3>(query.ray.direction), collector->earlyOut);
+    /* Both transforms read from their infos again behind the codec's calls and the cut, as
+     * closestPointsAtShape() reads them ahead of the same block: the source's pointer from its info at
+     * 0x14578c, the target's from its info at 0x145798 (inferred: that rbp - 0x700 is the target info's
+     * member and not a kept copy). */
+    const hkTransform &target = *targetShapeInfo.shapeToWorld;
     const hkTransform &source = *originalQueryInfo.shapeToWorld;
     hkTransform queryToTarget;
     queryToTarget.translation = transformInverseDirection(target, source.translation);
@@ -1838,11 +1842,11 @@ bool ShapeCastWalk00144c30::processBucket(const BroadPhaseTree00142a40::Bucket &
          * own fraction, not the context's (0x145312). */
         hkAabb aabb;
         widenAabb(entry, aabb);
-        aabb.max = _mm_add_ps(aabb.max, context->halfExtents);
-        const hkcdRay &ray = *context->ray;
-        const Vec4 toMax = _mm_mul_ps(ray.invDirection, _mm_sub_ps(aabb.max, ray.origin));
         aabb.min = _mm_sub_ps(aabb.min, context->halfExtents);
+        const hkcdRay &ray = *context->ray;
         const Vec4 toMin = _mm_mul_ps(_mm_sub_ps(aabb.min, ray.origin), ray.invDirection);
+        aabb.max = _mm_add_ps(aabb.max, context->halfExtents);
+        const Vec4 toMax = _mm_mul_ps(ray.invDirection, _mm_sub_ps(aabb.max, ray.origin));
         const Vec4 farthest =
             _mm_min_ps(horizontalMin3(_mm_max_ps(toMin, toMax)), context->collector->earlyOut);
         const Vec4 nearest = _mm_max_ps(horizontalMax3(_mm_min_ps(toMin, toMax)), D_14b2060[2]);
@@ -1904,10 +1908,10 @@ void BroadPhaseLayers00142a40::FUN_00144c30(const hknpShapeCastQuery &query,
      * and the left of the greater's (0x144d4b to 0x144d78). */
     const Vec4 gridMin = _mm_mul_ps(_mm_add_ps(intSpace.bitOffsetLow, aabb.min), intSpace.bitScale);
     const Vec4 gridMax = _mm_mul_ps(intSpace.bitScale, _mm_add_ps(intSpace.bitOffsetLow, aabb.max));
+    const Vec4 halfExtents = _mm_mul_ps(D_14b2060[18], _mm_sub_ps(gridMax, gridMin));
     hkcdRay ray;
     ray.setOriginDirection(_mm_mul_ps(D_14b2060[18], _mm_add_ps(gridMin, gridMax)),
                            _mm_mul_ps(intSpace.bitScale, query.ray.direction));
-    const Vec4 halfExtents = _mm_mul_ps(D_14b2060[18], _mm_sub_ps(gridMax, gridMin));
     for (u8 layer = 0; layer < numLayers; layer++) {
         if (!query.filter || query.filter->FUN_00167ad0(2, layer)) {
             const BroadPhaseTree00142a40 *tree = trees[layer];

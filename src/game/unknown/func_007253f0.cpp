@@ -213,8 +213,9 @@ void Object016ac7c8::FUN_0071f220(float elapsed)
         }
     }
     FUN_00b073e0(this, &step);
-    /* each point made whole in either arm (0x71f8de to 0x71f92f moved, 0x71f939 to 0x71f96f as they
-     * stand) */
+    /* each point made whole in either arm from its four lanes (0x71f8de to 0x71f92f moved; 0x71f939
+     * to 0x71f96f as they stand, six float loads; each w one load behind both arms, 0x71f984 and
+     * 0x71f98b), as FUN_007b3160 hands a vector's four lanes on (func_007b3160.cpp) */
     Float4 from;
     Float4 to;
     if (current->unknown24.unknown28 && unknown1330) {
@@ -223,8 +224,8 @@ void Object016ac7c8::FUN_0071f220(float elapsed)
         to = Float4(fallToLocal.x + unknown13d0.x, fallToLocal.y + unknown13d0.y,
                     fallToLocal.z + unknown13d0.z, fallToLocal.w);
     } else {
-        from = Float4(fallFromLocal);
-        to = Float4(fallToLocal);
+        from = Float4(fallFromLocal.x, fallFromLocal.y, fallFromLocal.z, fallFromLocal.w);
+        to = Float4(fallToLocal.x, fallToLocal.y, fallToLocal.z, fallToLocal.w);
     }
     if (joint != -1 && current->unknown24.unknown38) {
         /* the joint's place turned with the character: the record's transforms are read ahead of the
@@ -273,8 +274,11 @@ void Object016ac7c8::FUN_0071f220(float elapsed)
             to = Float4(from.x, to.y, from.z, 1.0f);
         }
     }
-    fallFrom = Float4A(from);
-    fallTo = Float4A(to);
+    /* each point handed on by its four lanes, a temporary of four floats copied whole (the lanes
+     * floats from the join on, 0x71f992 to 0x71fad3; one aligned copy through a slot, 0x71feab), as
+     * FUN_0021d210 hands a vector's lanes on (leaf_0021d210.cpp, `hit->unknown40`) */
+    fallFrom = Float4A(from.x, from.y, from.z, from.w);
+    fallTo = Float4A(to.x, to.y, to.z, to.w);
     if (dynamicsChanged) {
         dynamicsList.at(previousDynamics).get()->slot12(&step);
         current->slot10(&step);

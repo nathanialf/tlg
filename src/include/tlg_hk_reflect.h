@@ -512,7 +512,7 @@ struct hkFinishLoadedObjectFlag {
  * (the group filter's 0x3a290 tests the value once, after both paths). */
 typedef int hkBool32;
 
-class AllocatorBase;             /* tlg_lib_unknown.h */
+class AllocatorBase;             /* at the end of this file */
 struct hkContainerHeapAllocator; /* below */
 struct hkContainerTempAllocator; /* below */
 
@@ -806,7 +806,7 @@ struct hkArray : public hkArrayBase<T> {
     }
 
     /* n elements, their storage from the containers' allocator's slot 4,
-     * which may round it up (defined in tlg_lib_unknown.h; the image's row
+     * which may round it up (defined below in this header; the image's row
      * swap, 0x188650). */
     explicit inline hkArray(int n);
 
@@ -821,7 +821,7 @@ struct hkArray : public hkArrayBase<T> {
     inline void reserve(int n);
 
     /* A copy of another array: empty, then its elements appended (defined
-     * in tlg_lib_unknown.h; the loaded image's constructor 0x1a04d0, the
+     * below in this header; the loaded image's constructor 0x1a04d0, the
      * storage taken at the other's size when it has any). */
     inline hkArray(const hkArray &other);
 
@@ -837,8 +837,8 @@ struct hkArray : public hkArrayBase<T> {
     }
 
     /* Drop the elements and give the storage back to the containers'
-     * allocator unless the array does not own it (defined in
-     * tlg_lib_unknown.h, after AllocatorBase). The keyword is on this
+     * allocator unless the array does not own it (defined below
+     * in this header). The keyword is on this
      * declaration: a class template's member takes it from the declaration
      * in the class, not from the definition outside (0x41650 inlines it).
      * derived name. */
@@ -878,7 +878,7 @@ struct hkArray : public hkArrayBase<T> {
     /* n elements, the storage grown from the containers' allocator when it
      * is too small and the elements it gains default-constructed, nothing
      * for plain old data or a trivial constructor, those it loses
-     * destroyed from the last (defined in tlg_lib_unknown.h). Inline by
+     * destroyed from the last (defined below in this header). Inline by
      * keyword: the mesh material's counted textures inline it beyond the
      * plain threshold (0xad096). */
     inline void setSize(int n);
@@ -25762,5 +25762,418 @@ struct LinearJacobian00085550 /* derived name */
  * appended to the output. */
 void FUN_00085550(const LinearConstraintInfo00085550 &info, const ConstraintQueryIn00085450 &in,
                   LinearJacobian00085550 *&jacobians);
+
+/* The two polymorphic bases of the allocators below: the primary, whose slot
+ * 12 (the shared FUN_00001620) returns the object as its second base, and a
+ * second interface of eleven slots at +8. The interface's slots 2 to 10 are
+ * overridden by every allocator met so far, so its vtable in each holds the
+ * this-adjusting thunks of the overriders (or their folded bodies). Slot 8
+ * returns a byte count (TwoBaseAllocator: FUN_000022d0, thunk FUN_00002300;
+ * hkLargeBlockAllocator: FUN_00012e20, thunk FUN_00012e30). */
+class AllocatorInterface;
+struct MemoryStatistics;
+
+class AllocatorBase /* derived name */
+{
+  public:
+    /* Empty and out of line (0x8d60): every allocator's destructor ends in
+     * a call or jump to it (0x4ac0, 0x14a79, 0x8f17b and a dozen more). The
+     * same one-instruction body stands in the slots of other vtables
+     * (hkDummySingleton's slots 0 and 5), which cite it by address. */
+    virtual ~AllocatorBase();
+
+    /* The class's own placement form (the memory setup FUN_00001140 builds
+     * its allocators in static storage with it). A member, not the reserved
+     * global form clang folds to its argument while it builds the IR, so
+     * the pointers the setup records are calls' results when GlobalOpt runs,
+     * before the inliner: the quit function FUN_00001200 then reaches each
+     * vtable through the loaded pointer, not through the storage. */
+    static void *operator new(unsigned long, void *where)
+    {
+        return where;
+    }
+
+    /* Its delete frees nothing: an allocator lives in storage its owner
+     * gives it, so a deleting destructor is the complete destructor's body
+     * (BlockListAllocator's slots 0 and 1 are one body, 0x8f120;
+     * BufferAllocator's are two equal ones, 0x909a0 and 0x90930). */
+    static void operator delete(void *, unsigned long) {}
+
+    /* Slots 2 and 3 allocate and free a block of a given size; slots 4 and
+     * 5 (FUN_00008d70, FUN_00008d80) are defaults the allocators keep that
+     * forward to them (the layout of Havok's hkMemoryAllocator). */
+    virtual void *blockAlloc(int numBytes) = 0;              /* slot 2; derived name */
+    virtual void blockFree(void *pointer, int numBytes) = 0; /* slot 3; derived name */
+    virtual void *FUN_00008d70(int &numBytes);               /* slot 4; derived name */
+    virtual void FUN_00008d80(void *pointer, int numBytes);  /* slot 5; derived name */
+
+    /* Slot 5 for a number of elements of a type (the arrays' frees): the
+     * pointer and the count are the caller's arguments, read before the
+     * call loads the slot (0x9ce1 after 0x9cde). derived name. */
+    template <typename T> void freeElements(void *pointer, int numElements)
+    {
+        FUN_00008d80(pointer, numElements * sizeof(T));
+    }
+
+    /* Slot 5 for a size in bytes the caller has computed, the pointer read
+     * before the call loads the slot as above (hkArray's storage). derived
+     * name. */
+    void freeBytes(void *pointer, int numBytes)
+    {
+        FUN_00008d80(pointer, numBytes);
+    }
+
+    /* Slot 6 (the default 0x8d90): a buffer resized, from its old size to
+     * the size asked for, which the allocator may round up in place (the
+     * slab allocator's 0xefd0). derived name. Slot 11's signature is not
+     * recovered (the peak reset). */
+    virtual void *FUN_00008d90(void *pointer, int oldNumBytes, int &numBytesInOut);
+    /* Slot 7 (the default 0x8e00): numBlocks blocks of blockSize bytes,
+     * each from slot 2, into blocksOut. derived name. */
+    virtual void blockAllocBatch(void **blocksOut, int numBlocks, int blockSize);
+    /* Slot 8 (the default 0x8e50): the non-null of numBlocks blocks of
+     * blockSize bytes, each to slot 3. derived name. */
+    virtual void blockFreeBatch(void **blocks, int numBlocks, int blockSize);
+    /* Slot 9: the allocator's statistics into the caller's record
+     * (MemoryStatistics, below). derived name. */
+    virtual void getMemoryStatistics(MemoryStatistics &statistics) const;
+    /* Slot 10: the size a block of the given request occupies (the large
+     * block allocator's 0x13500; the router adaptors forward it). derived
+     * name. */
+    virtual int getAllocatedSize(const void *pointer, int numBytes) const;
+    /* Slot 11: the peak use reset to the current use (TwoBaseAllocator's
+     * 0x2670, the buffer allocator's 0x910d0). derived name. */
+    virtual void resetPeak();
+    /* Slot 12: the allocator's second interface, null by default (the
+     * shared 0x42d0); named after TwoBaseAllocator's overrider, which
+     * returns its second base. */
+    virtual AllocatorInterface *FUN_00001620();
+};
+
+template <typename T, typename Allocator> inline void hkArray<T, Allocator>::clearAndDeallocate()
+{
+    /* The elements destroyed first, from the last (nothing for an element
+     * with no destructor; the string map's cleanup 0x360 runs each
+     * string's). */
+    this->clear();
+    if ((this->capacityAndFlags & hkArrayBase<T>::DONT_DEALLOCATE_FLAG) == 0) {
+        /* The storage's size in bytes first, then the pointer: an array
+         * destroyed in a loop keeps the data pointer's store behind a phi
+         * (0x40dd0, 0x12a8c0: `mov rax, rbx` after the free, the address
+         * rebuilt from the index on the other path), which a pointer read
+         * first would let SimplifyCFG hoist away (cookbook 190). */
+        const int numBytes = this->getCapacity() * sizeof(T);
+        Allocator::get().freeBytes(this->data, numBytes);
+    }
+    this->data = 0;
+    this->capacityAndFlags = hkArrayBase<T>::DONT_DEALLOCATE_FLAG;
+}
+
+template <typename T> inline void hkArrayBase<T>::clearAndDeallocate(AllocatorBase &allocator)
+{
+    clear();
+    if ((capacityAndFlags & DONT_DEALLOCATE_FLAG) == 0) {
+        const int numBytes = getCapacity() * sizeof(T);
+        allocator.freeBytes(data, numBytes);
+    }
+    data = 0;
+    capacityAndFlags = DONT_DEALLOCATE_FLAG;
+}
+
+/* The memory copies at 0x910e0 to 0x91210 (derived names), each with a
+ * signed int count: FUN_000910e0 forwards to memcpy, FUN_00091100 copies
+ * backwards in the widest unit the count and both pointers' alignment allow,
+ * and FUN_00091210 moves overlapping memory, backwards when the destination
+ * is above the source. */
+void FUN_000910e0(void *dst, const void *src, int n); /* derived name */
+void FUN_00091100(void *dst, const void *src, int n); /* derived name */
+void FUN_00091210(void *dst, const void *src, int n); /* derived name */
+
+/* The array's storage set to a capacity, through an allocator, for elements
+ * of a size (0xa70: reallocated in place by the allocator's slot 6 when the
+ * array owns its storage, else allocated and copied); the result is
+ * nonzero when the allocation failed. derived name. */
+hkResult FUN_00000a70(AllocatorBase &allocator, void *array, int numElements,
+                      int elementSize); /* derived name */
+
+/* Room for n elements at least: the capacity doubled, or n when that is
+ * more (hkArrayStreamWriter's terminator, 0x8ffa0). */
+template <typename T> inline hkResult hkArrayBase<T>::reserve(AllocatorBase &allocator, int n)
+{
+    const int capacity = getCapacity();
+    if (capacity < n) {
+        const int doubled = 2 * capacity;
+        return FUN_00000a70(allocator, this, n < doubled ? doubled : n, sizeof(T));
+    }
+    return HK_SUCCESS;
+}
+
+template <typename T> inline hkResult hkArrayBase<T>::trySetSize(AllocatorBase &allocator, int n)
+{
+    if (getCapacity() < n) {
+        if (reserve(allocator, n) != HK_SUCCESS) {
+            return HK_FAILURE;
+        }
+    }
+    size = n;
+    return HK_SUCCESS;
+}
+
+template <typename T>
+inline T *hkArrayBase<T>::expandAt(AllocatorBase &allocator, int index, int numToInsert)
+{
+    const int numToMove = size - index;
+    const int newSize = size + numToInsert;
+    const int capacity = getCapacity();
+    if (newSize > capacity) {
+        const int doubled = 2 * capacity;
+        FUN_00000a70(allocator, this, doubled > newSize ? doubled : newSize, sizeof(T));
+    }
+    FUN_00091210(data + index + numToInsert, data + index, numToMove * int(sizeof(T)));
+    size = newSize;
+    return data + index;
+}
+
+template <typename T>
+void hkArrayBase<T>::spliceInto(AllocatorBase &allocator, int index, int numToDel,
+                                const T *elements, int numToInsert)
+{
+    const int numToMove = size - (index + numToDel);
+    const int newSize = size + numToInsert - numToDel;
+    if (newSize > getCapacity()) {
+        const int doubled = 2 * getCapacity();
+        FUN_00000a70(allocator, this, doubled > newSize ? doubled : newSize, sizeof(T));
+    }
+    destructElements(data + index, numToDel);
+    FUN_00091210(data + index + numToInsert, data + index + numToDel, numToMove * int(sizeof(T)));
+    hkArrayUtil::constructWithArray(data + index, numToInsert, elements);
+    size = newSize;
+}
+
+template <typename T, typename Allocator> inline T *hkArray<T, Allocator>::expandBy(int n)
+{
+    const int oldSize = this->size;
+    this->reserve(Allocator::get(), oldSize + n);
+    hkArrayUtil::construct(this->data + this->size, n);
+    this->size += n;
+    return this->data + oldSize;
+}
+
+template <typename T, typename Allocator> inline void hkArray<T, Allocator>::setSize(int n)
+{
+    this->reserve(Allocator::get(), n);
+    hkArrayUtil::destruct(this->data + n, this->size - n);
+    hkArrayUtil::construct(this->data + this->size, n - this->size);
+    this->size = n;
+}
+
+template <typename T> inline void hkArrayBase<T>::setSize(AllocatorBase &allocator, int n)
+{
+    reserve(allocator, n);
+    hkArrayUtil::construct(data + size, n - size);
+    size = n;
+}
+
+template <typename T>
+inline void hkArrayBase<T>::setSize(AllocatorBase &allocator, int n, const T &fill)
+{
+    reserve(allocator, n);
+    setSizeElements(n, fill, typename hkTrait::PodSelect<hkTrait::IsPodType<T>::result>::type());
+    size = n;
+}
+
+template <typename T>
+inline void hkArrayBase<T>::setSizeElements(int n, const T &fill, hkTrait::TypeIsPod)
+{
+    T *const added = data + size;
+    const int numNew = n - size;
+    for (int i = 0; i < numNew; i++) {
+        added[i] = fill;
+    }
+}
+
+template <typename T>
+inline void hkArrayBase<T>::setSizeElements(int n, const T &fill, hkTrait::TypeIsClass)
+{
+    destructElements(data + n, size - n);
+    const int numToConstruct = n - size;
+    if (numToConstruct > 0) {
+        hkArrayUtil::constructWithCopy(data + size, numToConstruct, fill);
+    }
+}
+
+template <typename T, typename Allocator> inline void hkArray<T, Allocator>::reserveExactly(int n)
+{
+    if (this->getCapacity() < n) {
+        FUN_00000a70(Allocator::get(), this, n, sizeof(T));
+    }
+}
+
+template <typename T, typename Allocator> inline void hkArray<T, Allocator>::reserve(int n)
+{
+    hkArrayBase<T>::reserve(Allocator::get(), n);
+}
+
+template <typename T, typename Allocator>
+inline void hkArray<T, Allocator>::insertAt(int index, const T *elements, int numElements)
+{
+    const int numToMove = this->size - index;
+    const int newSize = this->size + numElements;
+    const int capacity = this->getCapacity();
+    if (newSize > capacity) {
+        const int doubled = 2 * capacity;
+        FUN_00000a70(Allocator::get(), this, doubled > newSize ? doubled : newSize, sizeof(T));
+    }
+    FUN_00091210(this->data + index + numElements, this->data + index, numToMove * int(sizeof(T)));
+    T *const dst = this->data + index;
+    for (int i = 0; i < numElements; i++) {
+        dst[i] = elements[i];
+    }
+    this->size = newSize;
+}
+
+template <typename T, typename Allocator>
+inline hkArray<T, Allocator>::hkArray(const hkArray &other)
+{
+    append(other.data, other.size);
+}
+
+template <typename T, typename Allocator>
+inline void hkArray<T, Allocator>::append(const T *elements, int numElements)
+{
+    const int newSize = this->size + numElements;
+    const int capacity = this->getCapacity();
+    if (newSize > capacity) {
+        const int doubled = 2 * capacity;
+        FUN_00000a70(Allocator::get(), this, doubled > newSize ? doubled : newSize, sizeof(T));
+    }
+    T *dst = this->data + this->size;
+    for (int i = 0; i < numElements; i++) {
+        dst[i] = elements[i];
+    }
+    this->size = newSize;
+}
+
+template <typename T>
+inline void hkArrayBase<T>::append(AllocatorBase &allocator, const T *elements, int numElements)
+{
+    const int newSize = size + numElements;
+    const int capacity = getCapacity();
+    if (newSize > capacity) {
+        const int doubled = 2 * capacity;
+        FUN_00000a70(allocator, this, doubled > newSize ? doubled : newSize, sizeof(T));
+    }
+    T *dst = data + size;
+    for (int i = 0; i < numElements; i++) {
+        dst[i] = elements[i];
+    }
+    size = newSize;
+}
+
+template <typename T, typename Allocator>
+inline hkArray<T, Allocator> &hkArray<T, Allocator>::operator=(const hkArray &other)
+{
+    this->_copyFromArray(Allocator::get(), other);
+    return *this;
+}
+
+template <typename T>
+inline void hkArrayBase<T>::_copyFromArray(AllocatorBase &allocator, const hkArrayBase &other)
+{
+    if (hkTrait::IsPodType<T>::result) {
+        /* Plain old data: storage too small given back and taken again at
+         * the other's size, exactly, then the elements copied (the hardware
+         * setup's thread id lists, 0x4cc0). */
+        const int capacity = getCapacity();
+        if (capacity < other.size) {
+            if ((capacityAndFlags & DONT_DEALLOCATE_FLAG) == 0) {
+                allocator.freeBytes(data, capacity * int(sizeof(T)));
+            }
+            int numBytes = other.size * int(sizeof(T));
+            data = static_cast<T *>(allocator.FUN_00008d70(numBytes));
+            capacityAndFlags = numBytes / int(sizeof(T));
+        }
+        size = other.size;
+        hkArrayUtil::copy(data, other.data, size);
+        return;
+    }
+    const int oldSize = size;
+    const int newSize = other.size;
+    const int numAssigned = newSize > oldSize ? oldSize : newSize;
+    reserve(allocator, newSize);
+    destructElements(data + newSize, oldSize - newSize);
+    hkArrayUtil::copy(data, other.data, numAssigned);
+    hkArrayUtil::constructWithArray(data + numAssigned, newSize - numAssigned,
+                                    other.data + numAssigned);
+    size = newSize;
+}
+
+/* The array's grow by one more element at least, through an allocator, for
+ * elements of a size (0xb40, 470 call sites; the capacity doubled, or one
+ * when empty, by the allocator's slot 6). derived name. */
+void FUN_00000b40(AllocatorBase &allocator, void *array, int elementSize); /* derived name */
+/* An array's storage reduced to a number of elements, into the buffer given
+ * when there is one and they fit (0xbf0; hkInplaceArray's optimizeCapacity).
+ * derived name. */
+void FUN_00000bf0(AllocatorBase &allocator, void *array, int elementSize, void *buffer,
+                  int numElements);
+
+template <typename T, typename Allocator>
+inline void hkArray<T, Allocator>::pushBack(const T &element)
+{
+    if (this->size == this->getCapacity()) {
+        FUN_00000b40(Allocator::get(), this, sizeof(T));
+    }
+    /* Copy-constructed in place, or assigned when the type is plain old
+     * data (a skinned mesh part goes over whole, 0xae9a0, where its
+     * assignment copies the handles one by one; a body's record goes member
+     * by member, 0x63930). */
+    hkArrayUtil::constructWithCopy(this->data + this->size, element);
+    this->size++;
+}
+
+template <typename T, typename Allocator> inline T &hkArray<T, Allocator>::expandOneUnconstructed()
+{
+    if (this->size == this->getCapacity()) {
+        FUN_00000b40(Allocator::get(), this, sizeof(T));
+    }
+    return this->data[this->size++];
+}
+
+template <typename T, typename Allocator> inline T &hkArray<T, Allocator>::expandOne()
+{
+    if (this->size == this->getCapacity()) {
+        FUN_00000b40(Allocator::get(), this, sizeof(T));
+    }
+    hkArrayUtil::construct(this->data + this->size);
+    return this->data[this->size++];
+}
+
+/* Storage for a number of elements from an allocator's slot 4, which may
+ * round the bytes up: the elements they hold given back through the count
+ * (the shape of Havok's hkMemHeapBufAlloc). Its own function: inlined into
+ * hkArray(int n) first, the byte count's lifetime is the allocation's
+ * block alone, so the array's member stores around it are scheduled
+ * freely (0x1891e0's second and third arrays, cookbook 770). derived
+ * name. */
+template <typename T> inline T *allocateElements(AllocatorBase &allocator, int &numElements)
+{
+    int numBytes = numElements * int(sizeof(T));
+    T *storage = static_cast<T *>(allocator.FUN_00008d70(numBytes));
+    numElements = numBytes / int(sizeof(T));
+    return storage;
+}
+
+template <typename T, typename Allocator> inline hkArray<T, Allocator>::hkArray(int n)
+{
+    int capacity = n;
+    T *storage = HK_NULL;
+    if (capacity) {
+        storage = allocateElements<T>(Allocator::get(), capacity);
+    }
+    this->data = storage;
+    this->size = n;
+    this->capacityAndFlags = capacity ? capacity : hkArrayBase<T>::DONT_DEALLOCATE_FLAG;
+}
 
 #endif
