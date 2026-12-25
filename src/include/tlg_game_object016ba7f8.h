@@ -63,7 +63,12 @@ class Object016ba7f8 : public Object01343880, public Base016d2068 /* derived nam
     virtual void slot9(float time); /* derived name; FUN_00b4b3d0 in Object016b64f8 */
     virtual void slot10();          /* derived name */
     virtual Name FUN_0057e840();    /* derived name; slot 11: a name (0xeb726b) */
-    virtual void FUN_013b9b70();    /* derived name; slot 12 */
+    /* slot 12 answers a float: FUN_00eb6be0 reads xmm0 behind the call at
+     * 0xeb8e33 (`vmovss [rsp+0x1b0], xmm0` at 0xeb8e3a). The slot is named
+     * here by its implementation, and main's row of that name
+     * (leaf_013b9b70.cpp) returns a float; the vtable's word was not read
+     * in round 2546E */
+    virtual float FUN_013b9b70(); /* derived name; slot 12 */
     /* slot 13 answers a float: the function the slot holds is `vmovss xmm0,
      * [rdi+0x128]; ret` (0x790c0, the float at +0x128, cutoffRadius), and
      * FUN_00eb6be0 reads xmm0 behind the call at 0xeb781a (`vxorps xmm1, xmm1,
@@ -159,10 +164,16 @@ class Object016ba7f8 : public Object01343880, public Base016d2068 /* derived nam
     float gain;
 
   private:
-    float pitch;              /* +0xdc: registered */
-    float maxDistance;        /* +0xe0: registered */
-    float distanceMultiplier; /* +0xe4: registered */
-    float fadeTime;           /* +0xe8: registered */
+    float pitch; /* +0xdc: registered */
+
+  public:
+    /* +0xe0 and +0xe4: registered; FUN_00eb6be0 multiplies them (`vmovss xmm0,
+     * [r12+0xe4]` at 0xeb8e0f, `vmulss xmm0, xmm0, [r12+0xe0]` at 0xeb8e20) */
+    float maxDistance;
+    float distanceMultiplier;
+
+  private:
+    float fadeTime; /* +0xe8: registered */
 
   public:
     /* +0xec: registered; FUN_00eb6be0 reads it (0xeb6e5e) */
@@ -189,9 +200,13 @@ class Object016ba7f8 : public Object01343880, public Base016d2068 /* derived nam
     Float4 unknown110;         /* +0x110: VECTOR_W from the constructor */
     float move_factor;         /* +0x120: registered */
     float additional_distance; /* +0x124: registered */
-    float cutoffRadius;        /* +0x128: registered */
-    int unknown12c;            /* +0x12c */
-    void *unknown130;          /* +0x130 */
+
+  private:
+    float cutoffRadius; /* +0x128: registered; slot 13 answers it */
+
+  public:
+    int unknown12c;   /* +0x12c */
+    void *unknown130; /* +0x130 */
     u8 unknown138[0x8];
 
   public:

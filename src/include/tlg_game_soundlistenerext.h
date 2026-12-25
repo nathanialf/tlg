@@ -27,9 +27,13 @@ class SoundListenerFrame /* derived name */
     Float4 offset;  /* +0x60 */
 
   private:
-    u8 unknown70[0x14];
+    u8 unknown70[0x10];
 
   public:
+    /* +0x80: FUN_00eb6be0 reads it where the emitter's slot 13 answers
+     * below 0 (`vmovss xmm0, [rax+0x80]` at 0xeb8f76): the radius the frame
+     * holds for an emitter without one (INFERRED from that use) */
+    float unknown80;
     float unknown84; /* +0x84 */
 };
 
@@ -62,9 +66,14 @@ class SoundListenerExt : public Object01343880
     SoundListenerFrame *unknown48; /* +0x48 */
 
   private:
-    u8 unknown50[0xc]; /* +0x50: registered "cutoffRadius", "gain" and "direction"; not read yet */
+    u8 unknown50[0x8]; /* +0x50: registered "cutoffRadius" and "gain"; not read yet */
 
   public:
+    /* +0x58: registered "direction" (the third of the three names from
+     * +0x50: its place is INFERRED from their order); FUN_00eb6be0 reads it
+     * as an int and compares it with 1 (`mov ebx, [rax+0x58]` at 0xeb92a8,
+     * `cmp ebx, 1` at 0xeb92cc) */
+    int direction;
     float gamespeed_script; /* +0x5c: registered */
 
   private:

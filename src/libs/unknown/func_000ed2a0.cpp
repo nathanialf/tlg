@@ -1,28 +1,28 @@
 /* src/libs/unknown/: library-region functions (below 0x1a3e00; docs/TARGETS.md) matched before their library is known. */
 #include "tlg_hk_reflect.h"
 
-/* The index of the next leaf of a static tree after a node, or -1 when
- * there is none. derived name. */
-static int nextLeaf(const hkArray<hkcdStaticTree::Codec3Axis6> &nodes, int index) /* derived name */
+/* The index of the first leaf of a static tree at or after a node, or -1
+ * when there is none. The start is the caller's: the base widens index + 1
+ * ahead of each search behind a leaf (0xed456, 0xed530) and starts the first
+ * search at node 0 (0xed3c9, 0xed3ce). derived name. */
+static int firstLeaf(const hkArray<hkcdStaticTree::Codec3Axis6> &nodes,
+                     int start) /* derived name */
 {
-    for (int next = index + 1; next < nodes.getSize(); next++) {
-        if (!(nodes[next].hiData & 0x80)) {
-            return next;
+    for (int index = start; index < nodes.getSize(); index++) {
+        if (!(nodes[index].hiData & 0x80)) {
+            return index;
         }
     }
     return -1;
 }
 
-// NONMATCHING: 700 bytes against 728, the -1 start's leaf search and the triangle search equal
-// in form. Left: (1) the build context's outer loop (the key count against the room) is
-// rotated here, guarded by `room > 0` in the entry; the base enters it unrotated
-// (`xor r13d, r13d; jmp` to the count's test, 0xed30e), its inner loop (the next triangle the
-// mask takes) already the base's; 3.3 with D36 refuses rotation only when the latch exits,
-// which no form tried gives (for/while with `&&` and continue, nested do-while). (2) The
-// next-leaf searches after the triangle search and after each key: the base widens the
-// search's index from sext(index + 1) (`lea ecx, [r15 + 1]; movsxd`, 0xed456, 0xed530),
-// here InstCombine folds the phi of the two `+ 1`s and the wide start is sext(index) + 1,
-// reusing 3 * index across the mask's call, which costs the keys pointer its register.
+// NONMATCHING: 716 bytes against 728, 15 differing runs, 24 of 210 instructions equal by the gate's
+// compare. Left, by the base's address: the count's test stands ahead of the triangle's loop
+// (0xed35c, the loop's head 0xed370) and a refused triangle does not pass it (0xed3ae); here it is
+// made in the loop's head on every turn. The build context's loop stands in place (0xed320 to
+// 0xed3b0), behind the tree's walk here. The triangles' number is in r14d (0xed2e3, 0xed373), in
+// the frame here; the query is read from the frame (0xed2b1, 0xed32c, 0xed4fd), from a register
+// here; the keys' cursor is in rbx (0xed3b5, 0xed51f, 0xed528), in the frame here.
 /* Slot 21: the keys of the triangles after a key (from the first for -1),
  * each the query's path with the triangle's sub-key appended, those the
  * query's mask refuses left out; the number written, at most the room.
@@ -43,17 +43,21 @@ int hknpExternMeshShape::FUN_000ed2a0(void *keysOut, int maxNumKeys, int key,
             triangle = int(u32(key) >> (32 - numShapeKeyBits)) + 1;
         }
         u32 *keys = static_cast<u32 *>(keysOut);
-        for (; numKeys < maxNumKeys; numKeys++) {
-            /* The next triangle the mask takes. */
-            int current;
-            do {
-                if (triangle >= numTriangles) {
-                    return numKeys;
-                }
-                current = triangle++;
-            } while (query.mask &&
-                     !query.mask->FUN_000381f0(((current + 1) << (32 - numShapeKeyBits)) - 1));
+        /* One loop on the count, as the base has it: the entry goes to the
+         * count's test (0xed311 to 0xed35c), and a triangle the mask
+         * refuses goes round without a key and without that test (0xed3ae
+         * back to 0xed370). */
+        while (numKeys < maxNumKeys) {
+            if (triangle >= numTriangles) {
+                return numKeys;
+            }
+            const int current = triangle++;
+            if (query.mask &&
+                !query.mask->FUN_000381f0(((current + 1) << (32 - numShapeKeyBits)) - 1)) {
+                continue;
+            }
             keys[numKeys] = query.path.makeKey(current, numShapeKeyBits);
+            numKeys++;
         }
         return numKeys;
     }
@@ -61,7 +65,7 @@ int hknpExternMeshShape::FUN_000ed2a0(void *keysOut, int maxNumKeys, int key,
     const hkArray<hkcdStaticTree::Codec3Axis6> &nodes = data->aabbTree.nodes;
     int index;
     if (key == -1) {
-        index = nextLeaf(nodes, -1);
+        index = firstLeaf(nodes, 0);
     } else {
         const int triangle = int(u32(key) >> (32 - numShapeKeyBits));
         for (index = 0; index < nodes.getSize(); index++) {
@@ -70,23 +74,27 @@ int hknpExternMeshShape::FUN_000ed2a0(void *keysOut, int maxNumKeys, int key,
                 break;
             }
         }
-        index = nextLeaf(nodes, index);
+        index = firstLeaf(nodes, index + 1);
     }
 
     u32 *keys = static_cast<u32 *>(keysOut);
     int numKeys = 0;
-    for (; index >= 0; index = nextLeaf(nodes, index)) {
+    for (; index >= 0; index = firstLeaf(nodes, index + 1)) {
         const hkcdStaticTree::Codec3Axis6 &node = nodes[index];
         const int triangle = (node.hiData << 16) | node.loData;
         if (query.mask &&
             !query.mask->FUN_000381f0(((triangle + 1) << (32 - numShapeKeyBits)) - 1)) {
             continue;
         }
-        *keys++ = query.path.makeKey(triangle, numShapeKeyBits);
+        /* The cursor is stepped behind the count's test, as the base has
+         * it: the store (0xed51f), the count (0xed519), the test (0xed522,
+         * 0xed526), then the step (0xed528). */
+        *keys = query.path.makeKey(triangle, numShapeKeyBits);
         numKeys++;
         if (numKeys == maxNumKeys) {
             return maxNumKeys;
         }
+        keys++;
     }
     return numKeys;
 }

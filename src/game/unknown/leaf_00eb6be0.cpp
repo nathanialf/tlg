@@ -195,7 +195,7 @@
  * and 2 the volume to 0 (0xebafb6); without it 1 has the volume set to 0
  * (0xebaed4) ahead of the searches for "rev_send" and on (0xebaee1),
  * which are not written. */
-// NONMATCHING: the head, the "LoopEnd" message and its other arm, the start through the callback handler's call, the join's first test, the category and the request's first tests, the direction's angle, the "ragdoll_hit" value, the category flags read again, the volume with its factor, the five calls of FUN_00eb6250, the "footcontact_speed" and the spell_rate and the scale values with their prints, the "no_buss" search and the category's arms (0xeb6be0 to 0xeb7995, 0xeb83ed to 0xeb85fe, 0xeb8a38 to 0xeb8adf, 0xeb99a3 to 0xeb9a9b and 0xeba9dc to 0xebaee1 and 0xebaf9e to 0xebafc0; of the arm of bit 2 set the component's look-up, the two speeds, the move factor and the position's copy, 0xeb7995 to 0xeb7a0e, 0xeb85fe to 0xeb861e and 0xeb8735 to 0xeb88cd, the emitter's own points and their store, 0xeb83ba to 0xeb83ed, 0xeb895b to 0xeb8a38, 0xebbaa8 to 0xebbadc and 0xeb8b59 to 0xeb8b85, and the darkness_distance value, 0xeb8d50 to 0xeb8dcd; of 20,362 bytes, round 2546E): the matrices of 0xeb7a0e to 0xeb83ab and 0xeb861e to 0xeb8735, the call of FUN_00f0df90 at 0xeb8adf, the distances and the pitch of 0xeb88cd to 0xeb8d50, the arm's rest from 0xeb8dfd, the arm at 0xebb64f and the text from 0xebaee1 are not written
+// NONMATCHING: the head, the "LoopEnd" message and its other arm, the start through the callback handler's call, the join's first test, the category and the request's first tests, the direction's angle, the "ragdoll_hit" value, the category flags read again, the volume with its factor, the five calls of FUN_00eb6250, the "footcontact_speed" and the spell_rate and the scale values with their prints, the "no_buss" search and the category's arms (0xeb6be0 to 0xeb7995, 0xeb83ed to 0xeb85fe, 0xeb8a38 to 0xeb8adf, 0xeb99a3 to 0xeb9a9b and 0xeba9dc to 0xebaee1 and 0xebaf9e to 0xebafc0; of the arm of bit 2 set the component's look-up, the two speeds, the move factor and the position's copy, 0xeb7995 to 0xeb7a0e, 0xeb85fe to 0xeb861e and 0xeb8735 to 0xeb88cd, the emitter's own points and their store, 0xeb83ba to 0xeb83ed, 0xeb895b to 0xeb8a38, 0xebbaa8 to 0xebbadc and 0xeb8b59 to 0xeb8b85, the darkness_distance value, 0xeb8d50 to 0xeb8dcd, the two distances, 0xeb88cd to 0xeb8956 and 0xeb8b10 to 0xeb8bed, the distance's share under the owner's id 0, 0xeb8dfd to 0xeb8ef0, the manager's +0x2f8, 0xeb8ef0 to 0xeb8f22, the turn, 0xeb8f4e to 0xeb91a9, and the value under the owner's id 1, 0xeb91a9 to 0xeb935f; of 20,362 bytes, round 2546E): the matrices of 0xeb7a0e to 0xeb83ab and 0xeb861e to 0xeb8735, the call of FUN_00f0df90 at 0xeb8adf, the pitch of 0xeb8be4 to 0xeb8d50, the gain of 0xeb8f22 to 0xeb8f48, the arm's rest from 0xeb935f, the arm at 0xebb64f and the text from 0xebaee1 are not written
 void Object00eb3c90::FUN_00eb6be0(Object016ba7f8 *emitter) /* derived name */
 {
     if (emitter->unknown68 != 0 || emitter->unknown6c >= 3) {
@@ -411,6 +411,13 @@ void Object00eb3c90::FUN_00eb6be0(Object016ba7f8 *emitter) /* derived name */
              * to 0xeb83c4). That the developers' text is this one condition is
              * NOT shown: the jump to the arm's end fits a function of its own
              * taken in line as well */
+            float distance;
+            /* the place the sound is heard from: the node's +0x120 without bit
+             * 3 (0xeb88cd, 0xeb88d4), the emitter's own point with it; the turn
+             * reads its three floats in both (0xeb8f9b to 0xeb8fd3). That it is
+             * four floats in both arms is INFERRED from the point's store
+             * (0xeb8b59 on): the base moves 8 and 4 bytes at 0xeb88cd */
+            Float4 point;
             if (!(flags & 8)) {
                 /* the arm of bit 2 set, without bit 3 (`test al, 8; jne 0xeb83ab`
              * at 0xeb799d): the node's
@@ -456,6 +463,16 @@ void Object00eb3c90::FUN_00eb6be0(Object016ba7f8 *emitter) /* derived name */
              * (`vmovaps xmm1, [r13+0x120]; vmovaps [rax], xmm1` at 0xeb88c0
              * and 0xeb88c9, rax the address formed at 0xeb875e) */
                 emitter->unknown110 = Float4(node->unknown120);
+                /* the way from the listener's frame's offset to the node's
+                 * +0x120 (its three floats read again at 0xeb88cd and
+                 * 0xeb88d4, the differences at 0xeb88df to 0xeb8908), its
+                 * length by a square root (0xeb8915 to 0xeb8952) */
+                point = Float4(node->unknown120);
+                const Float4 &from = listener->unknown48->offset;
+                const float wx = point.x - from.x;
+                const float wy = point.y - from.y;
+                const float wz = point.z - from.z;
+                distance = sqrtf(wx * wx + wy * wy + wz * wz);
             } else {
                 /* with bit 3 the emitter's own points: their count at +0x12c,
                  * compared unsigned (`cmp edx, 1; ja` at 0xeb83d2, `cmp edx, 2;
@@ -465,7 +482,6 @@ void Object00eb3c90::FUN_00eb6be0(Object016ba7f8 *emitter) /* derived name */
                  * other user of them was sieved */
                 const unsigned count = emitter->unknown12c;
                 const Float4 *points = static_cast<const Float4 *>(emitter->unknown130);
-                Float4 point;
                 if (count < 2) {
                     /* one: copied whole (0xeb83db, 0xeb83df) */
                     point = points[0];
@@ -507,9 +523,20 @@ void Object00eb3c90::FUN_00eb6be0(Object016ba7f8 *emitter) /* derived name */
                 emitter->unknown150 = 1;
                 emitter->unknown160 = point;
                 emitter->move_factor = 1.0f;
+                /* the way from the point to the frame's offset (0xeb8b10 to
+                 * 0xeb8b55, 0xeb8b99), its length the same way (0xeb8b91 to
+                 * 0xeb8bd6) */
+                const Float4 &to = listener->unknown48->offset;
+                const float wx = to.x - point.x;
+                const float wy = to.y - point.y;
+                const float wz = to.z - point.z;
+                distance = sqrtf(wx * wx + wy * wy + wz * wz);
             }
-            /* the distances and the pitch (0xeb88cd to 0xeb8956, 0xeb8b91 to
-             * 0xeb8d4b) are not written. The owner's id at +0x80 (`cmp dword
+            /* the emitter's additional_distance added (0xeb8bda), the sum kept
+             * (`vmovss [rsp+0x1e0], xmm0` at 0xeb8bed) */
+            distance += emitter->additional_distance;
+            /* the pitch (0xeb8be4 to 0xeb8d4b, the second distance under bit 5
+             * with it) is not written. The owner's id at +0x80 (`cmp dword
              * [rax+0x80], 0; js` at 0xeb8d58): the emitter's darkness_distance,
              * read ahead of the state's call (`vmovss xmm0, [r12+0x178]` at
              * 0xeb8d65, kept at [rsp+0x1d0] over the call of 0xeb8d7c), set
@@ -518,6 +545,100 @@ void Object00eb3c90::FUN_00eb6be0(Object016ba7f8 *emitter) /* derived name */
             if (owner->variables20[24] >= 0) {
                 const float darkness = emitter->darkness_distance;
                 SET_VARIABLE(24, darkness);
+            }
+            /* the owner's id at +0x20 (`cmp dword [rax+0x20], 0; js` at
+             * 0xeb8e05): the emitter's maxDistance times its distanceMultiplier
+             * (0xeb8e0f, 0xeb8e20) and slot 12's answer (0xeb8e33, kept at
+             * 0xeb8e3a) are taken ahead of the state's call; behind it the
+             * distance over their product (0xeb8e72, 0xeb8e81), held between 0
+             * and 1.0 (0xeb8e85 to 0xeb8e92), is set as the other values are
+             * (0xeb8e96 to 0xeb8eeb) */
+            if (owner->variables20[0] >= 0) {
+                const float range = emitter->maxDistance * emitter->distanceMultiplier;
+                const float radius = emitter->FUN_013b9b70();
+                const float share = distance / (radius * range);
+                SET_VARIABLE(0, share < 0.0f ? 0.0f : share < 1.0f ? share : 1.0f);
+            }
+            /* with bit 19 of the emitter's flags, read again (0xeb8ef0), the
+             * distance is kept by the manager at +0x2f8 (`test ebx, 0x80000`
+             * at 0xeb8f00, `vmovss [r15+0x2f8], xmm0` at 0xeb8f11) */
+            if (emitter->flags & 0x80000)
+                unknown2f8 = distance;
+            /* THE TURN. The emitter's flags are read once more and held over
+             * slot 13's call (`mov ebx, [r12+0xd4]` at 0xeb8ef0 and 0xeb8f1a,
+             * `test bl, 2` at 0xeb8f34, `test ebx, 0x20000` at 0xeb8f5c behind
+             * the call of 0xeb8f55). Without bit 1 the point goes through the
+             * listener's frame's rows, the first and third float of each
+             * (0xeb8fab to 0xeb900f, 0xeb905c to 0xeb90c0), and atan2f gives
+             * the angle (0xeb901f, 0xeb90d9). Slot 13 is asked, and asked again
+             * when its answer is not below 0 (0xeb8f89, 0xeb9031); with bit 17
+             * neither answer is read; without it the second, or the frame's
+             * +0x80 (0xeb8f76), is the radius: above 0 and the way's square
+             * under its square (0xeb90f3, 0xeb911b) the width is the way's
+             * length over it (0xeb9121 to 0xeb9152), else 1.0 (0x14da0fc).
+             * That the two arms are two copies in the developers' text is
+             * INFERRED from the bytes holding the rows' lines twice */
+            const int mode = emitter->flags;
+            if (!(mode & 2)) {
+                const SoundListenerFrame *frame = listener->unknown48;
+                float angle;
+                float width = 1.0f;
+                if (mode & 0x20000) {
+                    if (emitter->FUN_000790c0() >= 0.0f)
+                        emitter->FUN_000790c0();
+                    const float side = point.x * frame->rows[0].x + point.y * frame->rows[1].x +
+                                       point.z * frame->rows[2].x + frame->rows[3].x;
+                    const float front = point.x * frame->rows[0].z + point.y * frame->rows[1].z +
+                                        point.z * frame->rows[2].z + frame->rows[3].z;
+                    angle = atan2f(side, -front);
+                } else {
+                    const float radius = emitter->FUN_000790c0() >= 0.0f ? emitter->FUN_000790c0()
+                                                                         : frame->unknown80;
+                    const float side = point.x * frame->rows[0].x + point.y * frame->rows[1].x +
+                                       point.z * frame->rows[2].x + frame->rows[3].x;
+                    const float front = point.x * frame->rows[0].z + point.y * frame->rows[1].z +
+                                        point.z * frame->rows[2].z + frame->rows[3].z;
+                    angle = atan2f(side, -front);
+                    if (radius > 0.0f) {
+                        const float square = side * side + front * front;
+                        if (square < radius * radius)
+                            width = sqrtf(square) / radius;
+                    }
+                }
+                /* the angle in turns (0x14da114, 1 over 2 pi) and the width to
+                 * the entry's handle (0xeb916c to 0xeb917f); with bit 19 of the
+                 * flags, read again (`test byte [r12+0xd6], 8` at 0xeb9184),
+                 * the angle in degrees (0x14da118) is the manager's +0x2f4
+                 * (0xeb91a0) */
+                FUN_00ed73d0(entry->handle(), angle * 0.15915494f, width);
+                if (emitter->flags & 0x80000)
+                    unknown2f4 = angle * 57.29578f;
+            }
+            /* the owner's id at +0x24 (`cmp dword [rax+0x24], 0; js` at
+             * 0xeb91b1): the point through the listener's frame's rows, all
+             * three floats of each (0xeb91bb to 0xeb9236); the third over the
+             * three's length (0xeb923b to 0xeb9297, 0xeb92cf), 0 where the
+             * squared length less the constant at 0x14da11c is not above 0
+             * (0xeb925c to 0xeb9275; its bytes fe e6 db ae are the product of
+             * two 0.00001f, negated: that the text spells it as that product
+             * is INFERRED); the sign by the listener's direction, read ahead
+             * of the state's call (`mov ebx, [rax+0x58]` at 0xeb92a8, `cmp
+             * ebx, 1` at 0xeb92cc, the sign's mask 0x1548e90 at 0xeb92da); set
+             * as the other values are (0xeb92ab to 0xeb935a) */
+            if (owner->variables20[1] >= 0) {
+                const SoundListenerFrame *frame = listener->unknown48;
+                const float x = point.x * frame->rows[0].x + point.y * frame->rows[1].x +
+                                point.z * frame->rows[2].x + frame->rows[3].x;
+                const float y = point.x * frame->rows[0].y + point.y * frame->rows[1].y +
+                                point.z * frame->rows[2].y + frame->rows[3].y;
+                const float z = point.x * frame->rows[0].z + point.y * frame->rows[1].z +
+                                point.z * frame->rows[2].z + frame->rows[3].z;
+                const float square = x * x + y * y + z * z;
+                float inverse = 0.0f;
+                if (square - 0.00001f * 0.00001f > 0.0f)
+                    inverse = 1.0f / sqrtf(square);
+                const int direction = listener->direction;
+                SET_VARIABLE(1, direction == 1 ? inverse * z : -(inverse * z));
             }
         }
         if (owner->variables20[6] >= 0) {
