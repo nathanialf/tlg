@@ -8,8 +8,13 @@
 #include "tlg_math.h"
 
 /* derived names: the colour and the scale of a debug text, 8 bytes, passed
- * by address (0x3e3d31: the colour, then 1.0f at +0x4) */
+ * by address (0x3e3d31: the colour, then 1.0f at +0x4). Made with no
+ * argument it is 0xffff0000 at 1.0f: four sites make that pair as one value
+ * of eight bytes (0x316b2b, 0x35669c, 0x84af6b, and 0x1343cff with
+ * 0x1343d2c), and no site that names a colour carries it */
 struct TextStyle00205810 { /* derived name */
+
+    TextStyle00205810() : colour(0xffff0000), scale(1.0f) {}
 
     TextStyle00205810(u32 colour, float scale) : colour(colour), scale(scale) {}
 

@@ -13,17 +13,17 @@
 /* derived names: four heaps over the C library's allocator, made by the
  * game's start while the first is not there (0x1bdca6; their names stand
  * there), each put in by exchange (0x1bdcfa, 0x1bddca,
- * 0x1bde9a, 0x1bdf6a). FUN_00208600 (not written) clears the references and
- * registers 0x1346b00 for them, the destructor AtomicRef0045c470's
- * references share (0x208627) */
+ * 0x1bde9a, 0x1bdf6a). FUN_00208600 (leaf_00208ba0.cpp's initialiser) clears
+ * the references and registers 0x1346b00 for them, the destructor
+ * AtomicRef0045c470's references share (0x208627) */
 extern AtomicRef0045c470<Object016b8c00> D_57c9f40;
 extern AtomicRef0045c470<Object016b8c00> D_57c9f20;
 extern AtomicRef0045c470<Object016b8c00> D_57c9f48;
 extern AtomicRef0045c470<Object016b8c00> D_57c9f50;
 
 /* derived name: the heaps of the jobs that work on the mesh sections, one for
- * each: the same file's array (FUN_00208600 clears its lock, 0x208801), defined
- * in leaf_0020d3d0.cpp */
+ * each: the same file's array (FUN_00208600 makes it at 0x2087bc and clears
+ * its lock, 0x208801), defined in leaf_00208ba0.cpp behind the references */
 extern Array05943280<Ref00503fb0<Object016b8bb0>> D_57c9f58;
 
 /* derived name: the heaps made, once, by the game's start (0x1bdca6 to

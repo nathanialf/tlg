@@ -12,16 +12,20 @@
 #include "tlg_libc.h"
 
 /* the heaps of the mesh sections (tlg_game_heaps057c9f40.h) are this file's own: its static
- * initialiser (FUN_00208600, 0x208600, not written) makes the vectors' nineteen statics (0x208640
- * to 0x208752: VECTOR_Y at 0x57c9f30, VECTOR_W at 0x57c9f10, VECTOR_X at 0x57ca040 and VECTOR_Z
- * at 0x57ca050 among them), clears these four and registers their destructor (0x1346b00, read at
- * 0x208627: 0x208635 and 0x20875a, 0x20876c, 0x208789, 0x2087a6), in this order. Four arrays
- * follow there (0x57c9f58, 0x57c9f70, 0x57c9f88, 0x57c9fa0; the first is leaf_0020d3d0.cpp's
- * still): not brought here yet */
+ * initialiser (FUN_00208600, 0x208600, not equal yet) makes the vectors' nineteen statics
+ * (0x208640 to 0x208752: VECTOR_Y at 0x57c9f30, VECTOR_W at 0x57c9f10, VECTOR_X at 0x57ca040 and
+ * VECTOR_Z at 0x57ca050 among them), clears these four and registers their destructor (0x1346b00,
+ * read at 0x208627: 0x208635 and 0x20875a, 0x20876c, 0x208789, 0x2087a6), in this order. Four
+ * arrays follow there (0x2087bc, 0x208812, 0x208865, 0x2088bb: 0x57c9f58, 0x57c9f70, 0x57c9f88,
+ * 0x57c9fa0), each registered with 0x134f620: the first is defined here; the second is
+ * leaf_013398d0.cpp's and the third leaf_00207b30.cpp's still (their element classes stand inside
+ * those files), and the fourth is not written */
 AtomicRef0045c470<Object016b8c00> D_57c9f40; /* derived name */
 AtomicRef0045c470<Object016b8c00> D_57c9f20; /* derived name */
 AtomicRef0045c470<Object016b8c00> D_57c9f48; /* derived name */
 AtomicRef0045c470<Object016b8c00> D_57c9f50; /* derived name */
+
+Array05943280<Ref00503fb0<Object016b8bb0>> D_57c9f58; /* derived name */
 
 /* the triangles met by the section's own shape, a record each; not written. The second argument
  * is an array of 4-byte words made here beside the records' (0x208d90 to 0x208e49; the callee
@@ -131,18 +135,18 @@ void FUN_00208ba0(Object016a7790 *task) /* derived name */
     }
 }
 
-/* derived name: the record of a turned shape at a point: the two floats and the eight bytes
- * behind them, a default-made value stored whole (0x1343d1c to 0x1343d2c, ahead of the call),
- * the rotation's matrix with the point as its fourth row (FUN_01343890 into a matrix of the
- * frame, 0x1343d39; copied to the record, 0x1343d3e to 0x1343d55; the fourth row's w made 1,
- * 0x1343d59) and its inverse (0x1343d60 to 0x13442a0). In this unit: it reads the four statics
- * FUN_00208ba0 reads (0x57ca040, 0x57c9f30, 0x57ca050, 0x57c9f10) */
+/* derived name: the record of a turned shape at a point: the two floats and the style behind
+ * them, a default-made one stored whole (0x1343d1c to 0x1343d2c, ahead of the call), the
+ * rotation's matrix with the point as its fourth row (FUN_01343890 into a matrix of the frame,
+ * 0x1343d39; copied to the record, 0x1343d3e to 0x1343d55; the fourth row's w made 1, 0x1343d59)
+ * and its inverse (0x1343d60 to 0x13442a0). In this unit: it reads the four statics FUN_00208ba0
+ * reads (0x57ca040, 0x57c9f30, 0x57ca050, 0x57c9f10) */
 void FUN_01343ce0(Record0020c3c0 *record, const Float4A &position, const Float4A &rotation, float x,
                   float y) /* derived name */
 {
     record->x = x;
     record->y = y;
-    record->unknown88 = Words00316b2b();
+    record->style = TextStyle00205810();
     Matrix01343890 frame;
     FUN_01343890(&frame, rotation, position);
     record->frame = frame;
