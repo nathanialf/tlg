@@ -398,7 +398,10 @@ struct Body0077bac0 { /* derived name */
         joints1aa0; /* +0x1aa0: the joints' placements, handed to FUN_00c14490 (0x762267) */
     u8 unknown1af8[0x14];
     int unknown1b0c; /* +0x1b0c: copied to +0x3c of the object by FUN_007950a0 */
-    u8 unknown1b10[0x108];
+    u8 unknown1b10[0x104];
+    /* +0x1c14: 7 where FUN_0078e160 asks the walker's elements for the edge to
+     * count its steps on (0x78e73d) */
+    int unknown1c14;
     /* +0x1c18: 39, 40 or 41 choose where Object016accb0's slot 7 takes the
      * rotation from (FUN_007701b0) */
     int unknown1c18;

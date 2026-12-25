@@ -7,17 +7,18 @@
  * (the first one's word kept), its words and its component's node,
  * appended (the block grown through the owner its header names). Slot 11
  * of the class (FUN_00d1f5d0) calls it */
-// NONMATCHING: 2 compiles (round 1509D), 621 bytes for 691. The base has no stack canary (here the local
-// sample's word array gives one), copies the four words as two qwords kept in r10/r11 and stored as four dwords
-// (here one vmovups through the frame), loads every field of the element before the count's raise (here the
-// lerp is computed between loads), and asks the growth for an alignment of 0x10 (the sample is 16-aligned in
-// the base; here 8). Lead: the words as four int fields, no array in the sample
+// NONMATCHING: not equal. Round 1509D read (2 compiles): the base has no stack canary, copies the element's
+// vector as two qwords kept in r10/r11 and stored as four dwords, and loads every field of the element
+// before the count's raise. Round 2610F (1 compile, its size in that round's result): the elements are
+// the scene query's members (FUN_00719c40 makes them with FUN_013455b0), the sample's point and vector
+// four aligned floats each: the growth is then asked for the base's alignment of 0x10. Inferred: the
+// component held is read as an Object01343880 for its node, as the draft had it
 void FUN_00d1ebf0(Object016ba0e8 *self, Argument00d1f5a0 *argument)
 {
     self->samples.removeAll();
     for (unsigned i = 0; i < self->indices.size(); ++i) {
-        const Element00d1e230 &element = self->elements[i];
-        const float weight = element.weight;
+        const Member013455b0 &element = self->elements[i];
+        const float weight = element.record20.unknown10;
         if (weight == -1.0f)
             continue;
         Sample00d1ebf0 sample;
@@ -25,12 +26,15 @@ void FUN_00d1ebf0(Object016ba0e8 *self, Argument00d1f5a0 *argument)
         sample.value = argument->values[index];
         sample.index = index;
         sample.element = i;
-        sample.position.x = element.from.x + (element.to.x - element.from.x) * weight;
-        sample.position.y = element.from.y + (element.to.y - element.from.y) * weight;
-        sample.position.z = element.from.z + (element.to.z - element.from.z) * weight;
-        sample.position.word = element.from.word;
-        sample.words = element.words;
-        sample.node = element.held.get()->node;
+        sample.position.x =
+            element.rotation0.x + (element.rotation10.x - element.rotation0.x) * weight;
+        sample.position.y =
+            element.rotation0.y + (element.rotation10.y - element.rotation0.y) * weight;
+        sample.position.z =
+            element.rotation0.z + (element.rotation10.z - element.rotation0.z) * weight;
+        sample.position.w = element.rotation0.w;
+        sample.unknown20 = element.record20.unknown0;
+        sample.node = static_cast<const Object01343880 *>(element.record20.unknown78.get())->node;
         self->samples.pushOwned(sample);
     }
 }

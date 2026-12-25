@@ -8,48 +8,20 @@
 #include "tlg_game_array01343a80.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object016ba058.h"
+#include "tlg_game_part0134af20.h"
 
-/* derived names: three floats and a word copied with them as a word
- * (`mov r9d, [rax+rcx+0xc]` beside the floats' `vmovss`, 0xd1ec84) */
-struct Point00d1ebf0 { /* derived name */
-    float x;           /* +0x0 */
-    float y;           /* +0x4 */
-    float z;           /* +0x8 */
-    int word;          /* +0xc */
-};
-
-/* derived name: four words copied together (two qword loads, 0xd1ec7a) */
-struct Words00d1ebf0 { /* derived name */
-    int word[4];
-};
-
-/* derived name: an element of the array the class below owns at +0x98:
- * 0xb0 bytes (`imul rax, rax, 0xb0` over the count before the block), a
- * counted reference at +0x98 the only part with a destructor; 16-aligned
- * (the array's cookie is 16 bytes: the count at -0x8, the block from
- * -0x10). Two points and a weight between them (-1 for none: FUN_00d1ebf0
- * passes such an element over), four words, and the component held (its
- * node is what FUN_00d1ebf0 reads). The rest is not traced. */
-struct alignas(16) Element00d1e230 { /* derived name */
-    Point00d1ebf0 from;              /* +0x0 */
-    Point00d1ebf0 to;                /* +0x10 */
-    Words00d1ebf0 words;             /* +0x20 */
-    float weight;                    /* +0x30 */
-    u8 unknown34[0x64];
-    Ref00503fb0<Object01343880> held; /* +0x98 */
-    u8 unknowna0[0x10];
-};
-
-/* derived names: what FUN_00d1ebf0 appends for each element: 64 bytes.
- * The word at +0xc and the last eight bytes are not written there */
+/* derived names: what FUN_00d1ebf0 appends for each element: 64 bytes,
+ * aligned to 16 (the owner is asked for 0x10 where FUN_00719c40 makes the
+ * array's room, 0x71aed8). The word at +0xc and the last eight bytes are not
+ * written there */
 struct Sample00d1ebf0 { /* derived name */
     int value;          /* +0x0: the argument's value for the index */
     int index;          /* +0x4: the index the class keeps for the element */
     unsigned element;   /* +0x8: the element's own index */
     int unknownc;
-    Point00d1ebf0 position; /* +0x10: the element's point at its weight */
-    Words00d1ebf0 words;    /* +0x20 */
-    Object016b85e0 *node;   /* +0x30: the node of the element's component */
+    Float4A position;     /* +0x10: the element's point at its fraction */
+    Float4A unknown20;    /* +0x20: the vector of the element's record */
+    Object016b85e0 *node; /* +0x30: the node of the element's component */
     u64 unknown38;
 };
 
@@ -106,19 +78,24 @@ class Object016ba0e8 : public Object016ba058 /* derived name */
     Array01343a80<int> array50;            /* +0x50 */
     Array01343a80<int> indices;            /* +0x68: one for each element */
     Array01343a80<Sample00d1ebf0> samples; /* +0x80 */
-    Element00d1e230 *elements;             /* +0x98 */
-    int validDoubleSidedTest;              /* +0xa0 */
-    int ragdollMotionTypeOnly;             /* +0xa4 */
-    float kickVelocity;                    /* +0xa8 */
-    int immediateMode;                     /* +0xac */
-    u32 debugFlags;                        /* +0xb0 */
-    u32 DebugPrimFlags;                    /* +0xb4 */
+    /* +0x98: one query of the scene (0xb0 bytes, 16-aligned: the array's cookie is 16 bytes,
+     * the count at -0x8) for each of the ragdoll's parentIndices, made with new[] by
+     * FUN_00719c40 (0x71ae35 to 0x71ae7d: FUN_013455b0 at each). FUN_00d1ebf0 passes over one
+     * whose fraction is -1 and reads the two ends, the record's vector and the component held
+     * of the others */
+    Member013455b0 *elements;
+    int validDoubleSidedTest;  /* +0xa0 */
+    int ragdollMotionTypeOnly; /* +0xa4 */
+    float kickVelocity;        /* +0xa8 */
+    int immediateMode;         /* +0xac */
+    u32 debugFlags;            /* +0xb0 */
+    u32 DebugPrimFlags;        /* +0xb4 */
 };
 
 void FUN_00d1ebf0(Object016ba0e8 *self, Argument00d1f5a0 *argument);
 
 static_assert(sizeof(Sample00d1ebf0) == 0x40, "Sample00d1ebf0");
-static_assert(sizeof(Element00d1e230) == 0xb0, "Element00d1e230");
+static_assert(sizeof(Member013455b0) == 0xb0, "Member013455b0");
 static_assert(sizeof(Object016ba0e8) == 0xb8, "Object016ba0e8");
 
 #endif

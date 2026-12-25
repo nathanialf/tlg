@@ -38,15 +38,19 @@ class Object007ac460 : public Object016ba058 /* derived name */
     /* slot 10 (0x7acf80; leaf_007acf80.cpp) */
     virtual void FUN_00d15950(Object016b85e0 *ragdoll, float elapsed);
 
-  private:
-    /* +0x48: zero from the constructor; FUN_00719c40 stores a pointer here
-     * with the character (0x71af89); not traced */
+  public:
+    /* +0x48 and +0x50 public: FUN_00719c40, a member of the character's class, sets both and
+     * the mark (0x71af85 to 0x71af8d). +0x48: zero from the constructor; FUN_00719c40 stores the
+     * character's CharacterAnimationExt here (0x71af89: what it keeps at [rsp + 0xb8]); nothing
+     * traced reads it, so its type is left */
     void *unknown48;
     /* +0x50: derived name: the character's Model (0x59453d8): FUN_00719c40
      * stores its CustomProxyExt's owner here once it is found to be of that
      * type (0x719dae, 0x71af85); slot 10 looks the CustomProxyExt up in it
      * (0x7acfbb); zero from the constructor */
     Object016b8c98 *character;
+
+  private:
     /* +0x58: "RagdollNodeConstraint", torn down by the destructor (0x134f620) */
     Array01343a80<Ref00503fb0<Object016b9108>> RagdollNodeConstraint;
     float TransitTime;                 /* +0x70 */

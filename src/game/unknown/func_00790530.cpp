@@ -7,6 +7,7 @@
 #include "tlg_game_vector.h"
 #include "tlg_game_quaternion.h"
 #include "tlg_game_object016ad548.h"
+#include "tlg_game_record0136ad80.h"
 
 /* derived names: FUN_00790530 is this file's static initializer. It builds
  * the vector constants of tlg_game_vector.h into the file's own copies
@@ -26,7 +27,17 @@ Name D_5818480(D_15955b9, false);
 /* the quaternion of a 4x4 matrix's rotation (leaf_013435f0.cpp) */
 void FUN_013435f0(Quaternion *out, const Matrix01343890 *matrix); /* derived name */
 
+/* the product of two rotations (func_01249ca0.cpp) */
+void FUN_013439c0(Float4A *out, const Float4A *a, const Float4A *b); /* derived name */
+
 Object01343880 *FUN_0075d110(Object016b85e0 *node, const Name &name, int active); /* derived name */
+
+/* the walker's elements asked with a record: the record, the point asked
+ * for and the edge's first point go in by address (0x78e834: rdi the
+ * elements at +0x298 of the walker, rsi the record, rdx the point the record
+ * holds a copy of, rcx the edge); the answer comes back in the record */
+void FUN_007a5270(Array05943280<Element01367690> *elements, Record0136ad80 *record,
+                  const Float4 *target, const Float4 *from); /* derived name */
 
 /* derived names: the rotation whose axes are a direction (turned to the
  * side of a reference direction), the up axis, and the two crosses between:
@@ -126,15 +137,28 @@ static float shareOfWay(const Float4 &side, const Float4A &point, const Float4A 
  * gone, and the steps are the way gone in the walker's steps (one reciprocal of the step behind
  * fmodf's call, 0x78e6db, and two products, 0x78e6e1 and 0x78e6f0), one more where the rest of
  * the last is past the share at +0x134 (0x78e709), and never more than the whole way's (a division
- * of its own, 0x78e728; the lesser of the two as unsigned, 0x78e731). The walker's edge of the
+ * of its own, 0x78e728; the lesser of the two as unsigned, 0x78e731). Where the body's +0x1c14 is
+ * 7 and no step is left (0x78e73d; the count less one below nothing, 0x78e74a), the walker's
+ * elements are asked with a record (0x78e78e to 0x78e834): the member's edge, whether the reference
+ * points against the edge's side (the products summed as x with z, then y: 0x78e7ef, 0x78e7f3), the
+ * edge's end where it does and its first point where not (one address chosen at 0x78e805 and handed
+ * on as well), the walker's id and 0.1. The answer's edge is aimed at from the answer's point
+ * (0x78e897) and the steps are that point's share of the edge's own way, from the lower of its two
+ * points to the higher (0x78e8da to 0x78e8f4), times the edge's length in the walker's steps
+ * (0x78ea47 to 0x78ea68). The walker's edge of the
  * link's support is searched for as slot 17 does (0x78eab3 to 0x78eb0b) and read with no test of
  * the answer (0x78eb42), and the rotation is made from its side, the reference and the member's
- * vector at +0x30 (0x78eb63). */
-// NONMATCHING: a draft of stretches one to six and eight of nine only (0x78e160 to 0x78e73d and
-// 0x78eab0 to 0x78eb63 of 2,952 bytes; rounds 2504S to 2510S): 0x78e73d to 0x78eab0 (the body's
-// state 7 with no step left: the query) and 0x78eb68 on (the reader of the rotation) are not
-// written, and in the third stretch the point is read and stored ahead of the index here, behind it
-// in the base (0x78e2e1, 0x78e309)
+ * vector at +0x30 (0x78eb63). The rotation at +0xb0 is this file's VECTOR_W in the body's states
+ * 26 and 27 (one test of the state less 26 below 2, 0x78eb72; two qword loads and four dword
+ * stores, 0x78eb7a to 0x78eba5), half a turn about the y axis in state 25 (0x78ebb3 to 0x78ebcf) and
+ * left as it is in any other. The rotation at +0xc0 is the made rotation turned back (x, y and z
+ * negated, w copied: 0x78ebd8 to 0x78ec36) times the start's (0x78ec3c), times the one at +0xb0
+ * turned back the same way (0x78ec41 to 0x78ecaa), stored whole (0x78ecbe). */
+// NONMATCHING: every stretch has its statements (2,952 bytes in the base; rounds 2504S to 2512S); not
+// equal: in the third stretch the point is read and stored ahead of the index here, behind it in the
+// base (0x78e2e1, 0x78e309); fmodf's call stands inside the arm of its reader here, ahead of the test
+// in the base (0x78e6c0); the count's test at 0x78e74a is `dec` and a sign test in the base, a
+// compare with nothing here; the record's point is one aligned move in the base (0x78e812)
 void Object016ad548::slot6(const Start00774760 *start)
 {
     Object00774560::slot6(start);
@@ -192,10 +216,45 @@ void Object016ad548::slot6(const Start00774760 *start)
     }
     const u32 all = static_cast<u32>(length / step);
     unknown130 = steps < all ? steps : all;
+    if (unknown68->unknown1c14 == 7 && static_cast<int>(unknown130 - 1) < 0) {
+        Record0136ad80 record;
+        const bool against =
+            reference.x * way.side.x + reference.z * way.side.z + reference.y * way.side.y < 0.0f;
+        record.edge = walker.member1c0.unknown58;
+        record.unknown4 = against;
+        const Float4 &target = against ? way.end : way.position;
+        record.target = Float4A(target);
+        record.id = walker.id;
+        record.unknownc = 0.1f;
+        FUN_007a5270(&walker.elements, &record, &target, &way.position);
+        const PathPoint00b0bbf0 &found = walker.edges[record.found];
+        /* the point found is kept by value (its halves at 0x78e844 and
+         * 0x78e848, used again past the call) and handed in a place of the
+         * call's own, which no later local shares (0x78e84c, [rbp-0xb0]) */
+        const Float4 point = record.point;
+        FUN_0078ecf0(&found, Float4A(point));
+        const bool rising = found.end.y > found.position.y;
+        const float part =
+            shareOfWay(found.side, Float4A(point), Float4A(rising ? found.position : found.end),
+                       Float4A(rising ? found.end : found.position));
+        unknown130 = static_cast<u32>(part * found.length / walker.step);
+    }
     const int index =
         indexOfPoint(walker.edges, walker.edgeCount, link100.unknown0, link100.held8.get());
     const PathPoint00b0bbf0 &edge = walker.edges[index];
     Float4 rotation;
     FUN_00790760(&rotation, edge.side.x, edge.side.y, edge.side.z, reference.x, reference.y,
                  reference.z, walker.member1c0.unknown30);
+    const int state = unknown68->unknown1c18;
+    if (state == 26 || state == 27)
+        unknownb0 = Float4A(VECTOR_W);
+    else if (state == 25)
+        unknownb0 = rotationY(180.0f).xyzw;
+    const Float4A back(-rotation.x, -rotation.y, -rotation.z, rotation.w);
+    Float4A turned;
+    FUN_013439c0(&turned, &back, &start->rotationd0.xyzw);
+    const Float4A held(-unknownb0.x, -unknownb0.y, -unknownb0.z, unknownb0.w);
+    Float4A product;
+    FUN_013439c0(&product, &turned, &held);
+    unknownc0 = product;
 }

@@ -16251,3 +16251,4 @@ FUN_0012b140 src/libs/unknown/func_0012b140.cpp _ZNK20hknpHeightFieldShape12FUN_
 FUN_00a6cc50 src/game/unknown/leaf_00a6cc50.cpp _Z12FUN_00a6cc50PfP7Float4APiPK14Record01344560jPKiS7_iPKv
 FUN_00168590 src/libs/unknown/func_00168590.cpp
 FUN_01343ce0 src/game/unknown/leaf_00208ba0.cpp _Z12FUN_01343ce0P14Record0020c3c0RK7Float4AS3_ff
+FUN_00208600 src/game/unknown/leaf_00208ba0.cpp _GLOBAL__sub_I_leaf_00208ba0.cpp

@@ -4,6 +4,7 @@
 #define TLG_GAME_HEAPS057C9F40_H
 
 #include "tlg_game_array.h"
+#include "tlg_game_array01343a80.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object016b8bb0.h"
 #include "tlg_game_object016b8c00.h"
@@ -24,7 +25,7 @@ extern AtomicRef0045c470<Object016b8c00> D_57c9f50;
 /* derived name: the heaps of the jobs that work on the mesh sections, one for
  * each: the same file's array (FUN_00208600 makes it at 0x2087bc and clears
  * its lock, 0x208801), defined in leaf_00208ba0.cpp behind the references */
-extern Array05943280<Ref00503fb0<Object016b8bb0>> D_57c9f58;
+extern Array01343a80<Ref00503fb0<Object016b8bb0>> D_57c9f58;
 
 /* derived name: the heaps made, once, by the game's start (0x1bdca6 to
  * 0x1be18a in FUN_001bd010, its one caller; the executable has no copy of

@@ -82,8 +82,9 @@ class Object016ad548 : public Object00774560 /* derived name */
     /* +0x100: a link, reset by the constructor's body */
     Link0078de30 link100;
     /* +0x130, +0x134: zero and 0.5 from the constructor's body, one store
-     * (`movabs rax, 0x3f00000000000000; mov [r15+0x130], rax`) */
-    int unknown130;
+     * (`movabs rax, 0x3f00000000000000; mov [r15+0x130], rax`); the count
+     * is unsigned (`cmovb` at 0x78e733, `dec ecx; jns` at 0x78e74a) */
+    u32 unknown130;
     float unknown134;
     Name name138; /* +0x138: released by the destructor (`mov eax, [rbx+0x138]; shl 5`) */
 };

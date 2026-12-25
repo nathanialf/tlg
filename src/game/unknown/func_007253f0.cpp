@@ -9,6 +9,7 @@
 #include "tlg_game_mover0059d4e0.h"
 #include "tlg_game_name.h"
 #include "tlg_game_namedobject00726360.h"
+#include "tlg_game_object007ac460.h"
 #include "tlg_game_object00c14000.h"
 #include "tlg_game_object01343880.h"
 #include "tlg_game_object0135e680.h"
@@ -19,6 +20,7 @@
 #include "tlg_game_object016ac7c8.h"
 #include "tlg_game_object016b9f78.h"
 #include "tlg_game_object016b9fe8.h"
+#include "tlg_game_object016ba0e8.h"
 #include "tlg_game_object016c7cb8.h"
 #include "tlg_game_object016d21d8.h"
 #include "tlg_game_object05945a38.h"
@@ -127,6 +129,9 @@ Quaternion FUN_00725d60(const Quaternion &rotation, const Object0136b6f0 *limits
 extern const Type00503fb0
     *D_5946918;                 /* derived name: the snooper's type (tlg_game_object00cf14d0.h) */
 extern Type00503fb0 *D_5947a50; /* derived name: RagdollDriver's registered type (regs.txt) */
+extern Type00503fb0 *D_58188a0; /* derived name: RagdollConstraintController's type (regs.txt) */
+extern Type00503fb0
+    *D_5947f10; /* derived name: RagdollPenetrationSolver's registered type (regs.txt) */
 
 int FUN_0075d750(Object016b85e0 *node, const Array05943280<Name> *names,
                  int skipMarked); /* derived name (leaf_0075d750.cpp) */
@@ -199,10 +204,11 @@ static inline void addLocked(Object016b85e0 *node, Object016b9108 *child) /* der
  * (0x719e7a joins at 0x719ee9, ahead of 0x719f01). To 0x71a0ef: the object at +0xb38 put under the
  * node where it is under another, a mass asked for given to the body, the four nodes of the
  * character's own put under its node. */
-// NONMATCHING: written to the driver's second pose (0x71aafb) of 0x719c40 to 0x71f1f8. What stands
-// behind it (the driver's two arrays and its mark, 0x71aafb to 0x71ad08, and on) is not written;
-// `model` (0x719df8) is read by a stretch behind it. The two names' second argument is `false`:
-// the zero in ecx where each name is made (0x71a5a1, 0x71a70c).
+// NONMATCHING: written to the constraint controller's mark (0x71af8d) of 0x719c40 to 0x71f1f8. What
+// stands behind it (the ragdoll's RagdollRootPenetrationSolver, 0x71af94, and on) is not written;
+// `model` (0x719df8) is read by a stretch behind it. The two names' second argument is `false`: the
+// zero in ecx where each name is made (0x71a5a1, 0x71a70c). The driver's elements are made with
+// an aligned 16-byte store where the base's is unaligned (0x71abce).
 void Object016ac7c8::FUN_00719c40(float elapsed)
 {
     ScopedLock059458a4 guard(lockad0);
@@ -212,8 +218,10 @@ void Object016ac7c8::FUN_00719c40(float elapsed)
     Object016d2178 *child = 0; /* derived name: the node's ragdoll */
     CharacterAnimationExt *animation = 0;
     Model0148a5e0 *model = 0;
+    Object016b8c98 *character = 0; /* derived name: the node as its model's class */
     if (holder) {
         if (holder->isKindOf(D_59453d8)) {
+            character = static_cast<Object016b8c98 *>(holder);
             model = FUN_00ca2f80(holder);
             child = FUN_00ca30a0(holder);
         }
@@ -305,11 +313,49 @@ void Object016ac7c8::FUN_00719c40(float elapsed)
         if (driver && !driver->unknown34) {
             driver->animation = animation;
             const Entry00c14000 *placements = 0; /* derived name */
-            if (Model0148a5e0 *owned = static_cast<Model0148a5e0 *>(child->held258.get()))
+            if (Model0148a5e0 *owned = child->held258.get())
                 placements = owned->transforms->entries;
             FUN_00c13b80(&driver->unknown50, &child->values2e8, placements != 0, placements, 0);
             FUN_00c13b80(&driver->unknowna8, &child->values300, 2,
                          currentPlacements(&child->unknown410), 0);
+            /* 0x71aafe to 0x71ad00: a record and a reset count for each RdNode, the count read
+             * once (0x71aafe); each array sized through its owner (slots 5 and 4: 0x71ab66,
+             * 0x71ab7e; 0x71ac90, 0x71aca8), every record then set again as it is made (0x71ac0f
+             * to 0x71ac1e) and every count cleared (0x71aceb), the array's size read at each turn
+             * (0x71ac24, 0x71acf2); then the driver's mark (0x71ad00) */
+            const unsigned count = child->rdNodes().size();
+            driver->unknown138.setSizeOwned(count);
+            for (unsigned i = 0; i < driver->unknown138.size(); ++i)
+                driver->unknown138[i] = Entry016b9fe8();
+            driver->rigidBodyResetCount.setSizeOwned(count);
+            for (unsigned i = 0; i < driver->rigidBodyResetCount.size(); ++i)
+                driver->rigidBodyResetCount[i] = 0;
+            driver->unknown34 = 1;
+        }
+        /* 0x71ad08 to 0x71af0f: the ragdoll's RagdollPenetrationSolver by the walk in line: a
+         * word for each of the ragdoll's parentIndices, cleared (0x71ad90 to 0x71ae33, the count
+         * read once, 0x71ad8a), a query of the scene made for each (new[], 0x71ae35 to 0x71ae7d),
+         * room for one sample for each Constraint (0x71ae84 to 0x71af00), the mark (0x71af07) */
+        Object016ba0e8 *solver = /* derived name */
+            static_cast<Object016ba0e8 *>(child->componentInLine(D_5947f10));
+        if (solver && !solver->unknown34) {
+            const unsigned count = child->parentIndices.size();
+            solver->array50.setSizeOwned(count);
+            for (unsigned i = 0; i < solver->array50.size(); ++i)
+                solver->array50[i] = 0;
+            solver->elements = new Member013455b0[count];
+            solver->samples.clearOwned(child->Constraint.size());
+            solver->unknown34 = 1;
+            /* 0x71af14 to 0x71af94: the ragdoll's RagdollConstraintController by the walk in line: the
+         * node as its model's class (0x71af85: what the base keeps at [rsp + 0x48], set at
+         * 0x719e15), the animation (0x71af89), the mark (0x71af8d) */
+            Object007ac460 *constraints = /* derived name */
+                static_cast<Object007ac460 *>(child->componentInLine(D_58188a0));
+            if (constraints && !constraints->unknown34) {
+                constraints->character = character;
+                constraints->unknown48 = animation;
+                constraints->unknown34 = 1;
+            }
         }
     }
 }

@@ -5,6 +5,7 @@
 
 #include "tlg_game_array01343a80.h"
 #include "tlg_game_indices00d10a20.h"
+#include "tlg_game_joints0148a5e0.h"
 #include "tlg_game_name.h"
 #include "tlg_game_nametable.h"
 #include "tlg_game_node.h"
@@ -60,17 +61,22 @@ class Object016d2178 : public Object016b85e0 /* derived name */
     Array01343a80<Ref00503fb0<class RdNode>> RdNode; /* +0x240 */
 
   public:
-    /* +0x258; public: FUN_00719c40, a member of another class, tests it (0x71a10f to 0x71a11c) */
-    Ref00503fb0<Object016b9108> held258;
+    /* +0x258: the model (derived: FUN_00719c40 reads the transforms at +0x250 of what it holds,
+     * 0x71a9de, and their entries at +0x10; nothing else in the tree reads it); public: that
+     * function, a member of another class, tests it (0x71a10f to 0x71a11c) */
+    Ref00503fb0<Model0148a5e0> held258;
 
-  private:
+    /* +0x260 and +0x278 public too: FUN_00719c40 sizes the RagdollPenetrationSolver's arrays by
+     * their counts (0x71ad8a, 0x71ae84) */
     Array01343a80<int> parentIndices;                      /* +0x260 */
     Array01343a80<Ref00503fb0<Object016b9108>> Constraint; /* +0x278 */
-    Array01343a80<int> constraintDataIndices;              /* +0x290 */
-    Array01343a80<int> enforceBones;                       /* +0x2a8 */
-    Array01343a80<Name> excludeEnforceBoneNames;           /* +0x2c0 */
-    void *unknown2d8;                                      /* +0x2d8: null when made */
-    int unknown2e0;                                        /* +0x2e0: 0 when made */
+
+  private:
+    Array01343a80<int> constraintDataIndices;    /* +0x290 */
+    Array01343a80<int> enforceBones;             /* +0x2a8 */
+    Array01343a80<Name> excludeEnforceBoneNames; /* +0x2c0 */
+    void *unknown2d8;                            /* +0x2d8: null when made */
+    int unknown2e0;                              /* +0x2e0: 0 when made */
 
   public:
     /* public: FUN_00719c40 hands them to the driver's two poses as their entries' parents
