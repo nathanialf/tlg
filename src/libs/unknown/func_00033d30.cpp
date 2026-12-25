@@ -51,13 +51,3 @@ void hknpCompoundShapeInternalsKeyMask::FUN_000381b0(u32 key, bool enabled) /* d
     }
     setInstanceEnabled(instanceId, enabled);
 }
-
-/* Slot 0 (0x338d0): every instance's own mask deleted, then the filter and
- * the masks' array given back. The deleting destructor (0x33990, slot 1)
- * holds this body and the class delete's null test. */
-hknpCompoundShapeInternalsKeyMask::~hknpCompoundShapeInternalsKeyMask()
-{
-    for (int i = 0; i < instanceMasks.size; i++) {
-        delete instanceMasks[i];
-    }
-}

@@ -187,7 +187,13 @@ void Object016ac7c8::FUN_0071f220(float elapsed)
         if (clip && clip->animationAssociationDatas.size())
             association = clip->animationAssociationDatas[0].get();
     }
-    if (!(hasModel && model) || !association || !animation->unknown98 || !(holder->unknown24 & 1))
+    if (!(hasModel && model))
+        return;
+    /* the field and the association in one condition, the field written first: the base tests the
+     * association first (0x71f49b) and loads the field apart from its own test behind it (0x71f4a4,
+     * 0x71f4ab), as FUN_008d3550 does for `impulse->rigidBodyA && impulse->rigidBodyB` (0x8d3685 to
+     * 0x8d3696; leaf_008d3550.cpp). Inferred: the order of the two in the text */
+    if (!animation->unknown98 || !association || !(holder->unknown24 & 1))
         return;
     /* the turn before the step, one unaligned load of the aligned member (0x71f4bf), and the place,
      * of which the w alone is used (0x71f4d0, 0x72007f) */

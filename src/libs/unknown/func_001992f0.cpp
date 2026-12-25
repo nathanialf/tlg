@@ -1,8 +1,12 @@
 /* src/libs/unknown/: library-region functions (below 0x1a3e00; docs/TARGETS.md) matched before their library is known. */
 #include "tlg_lib_unknown.h"
 
-/* derived name: the pointer map's insert (0x138a0) over 16-bit keys. */
-template <typename V> int U16PointerMap::FUN_001992f0(AllocatorBase &allocator, u16 key, V value)
+/* derived name: the pointer map's insert (0x138a0) over 16-bit keys. Written
+ * inline: the rebuild below (0x199390) holds its instance for the stored
+ * values in line, past the limit a function without the keyword gets (D174
+ * (I), cookbook 164; the cost was not measured again). */
+template <typename V>
+inline int U16PointerMap::FUN_001992f0(AllocatorBase &allocator, u16 key, V value)
 {
     if (2 * numEntries > hashMod) {
         FUN_00199390(allocator, hashMod + hashMod + 2);

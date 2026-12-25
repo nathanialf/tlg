@@ -3740,10 +3740,10 @@ class ThreadMemory : public AllocatorBase /* derived name */
 
     virtual void *blockAlloc(int numBytes); /* slot 2 (0x140e0) */
 
-    /* Slot 13 (0x14690), declared `inline`: the destructor (0x13ea0) holds
-     * it, past -O2's threshold of 225, which needs the hint's 325 (defined
-     * in func_00014690.cpp, the class's file). derived name. */
-    inline virtual void FUN_00014690();
+    /* Slot 13 (0x14690), defined in func_00014690.cpp, the class's file,
+     * with the keyword there: the destructor (0x13ea0), emitted in that
+     * file with the vtable, holds it in line. derived name. */
+    virtual void FUN_00014690();
 
     /* Gives the thread's allocator the allocator it draws from and how many
      * blocks each free list may keep (FUN_0000c590 passes 8); a null
@@ -5949,19 +5949,6 @@ inline void hknpMaterialPalette::operator delete(void *object, unsigned long num
     freeReferencedObject(object, numBytes);
 }
 
-/* The map's own destructor, out of line and empty: defined in the pair
- * filter's file, where the filter's destructor holds it (0x1671f0), and
- * called by the constraint filter's (0x159c7b), where the linker folded it
- * onto the shared empty body 0x158a30 (as 0xe5c0 for the pointer maps). */
-void FUN_00158a30(hknpPairCollisionFilterMapPairFilterKeyOverrideType *self); /* derived name */
-
-inline hknpPairCollisionFilterMapPairFilterKeyOverrideType::
-    ~hknpPairCollisionFilterMapPairFilterKeyOverrideType()
-{
-    FUN_00167170(hkContainerHeapAllocator::get());
-    FUN_00158a30(this);
-}
-
 inline void hkMemoryMeshTexture::operator delete(void *object, unsigned long numBytes)
 {
     freeReferencedObject(object, numBytes);
@@ -6482,13 +6469,6 @@ inline void hknpVehicleDefaultEngine::operator delete(void *object, unsigned lon
 inline void hknpTyremarksInfo::operator delete(void *object, unsigned long numBytes)
 {
     freeReferencedObject(object, numBytes);
-}
-
-inline hknpTyremarksInfo::~hknpTyremarksInfo()
-{
-    for (int i = 0; i < tyremarksWheel.getSize(); i++) {
-        tyremarksWheel[i]->releaseReference();
-    }
 }
 
 inline void hknpCharacterProxyCinfo::operator delete(void *object, unsigned long numBytes)

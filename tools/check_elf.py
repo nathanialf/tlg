@@ -43,6 +43,7 @@ import pickle
 import re
 import subprocess
 import sys
+import time
 from collections import Counter
 from pathlib import Path
 
@@ -310,7 +311,10 @@ def gate_cache_dir() -> Path:
 def run_gate(args) -> int:
     from base_elf import gate_cache_enable, gate_cache_flush
     gate_cache_enable(None if args.full else gate_cache_dir())
+    # the two phases are timed, so a slow gate says where its time went
+    started = time.monotonic()
     results, ok = check_all()
+    compared = time.monotonic()
     print(f"gate ({VERSION}): {len(results)} claimed function(s)")
     for fn, r in sorted(results.items(), key=lambda kv: kv[1]["tu"]):
         if r["score"] == 1.0 and r["targets_ok"]:
@@ -324,6 +328,7 @@ def run_gate(args) -> int:
     # its relocations resolved, the rest of the segment from the base, and the
     # image compared with the base byte for byte (tools/layout_link.py)
     lay = layout_link.build_image(VERSION)
+    print(f"gate: compare {compared - started:.0f} s, layout {time.monotonic() - compared:.0f} s", file=sys.stderr)
     print(gate_cache_flush(prune=True), file=sys.stderr)
     # the key after the run: the run may have built the objects it reads
     key = gate_result_key()

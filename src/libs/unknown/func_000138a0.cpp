@@ -3,9 +3,13 @@
 
 /* derived name: the table rebuilt at twice its size plus two when more than
  * half full, then the key probed for as the key search does; a new key takes
- * the empty slot the probe stops at and is counted. */
+ * the empty slot the probe stops at and is counted. Written inline: the
+ * rebuild below (0x13940) holds this body in line, past the limit a function
+ * without the keyword gets (D174 (I), cookbook 164; the cost was not measured
+ * again), while every other caller calls the instance at 0x138a0. */
 template <typename V>
-int PointerMap::FUN_000138a0(AllocatorBase &allocator, hkUlong key, V value) /* derived name */
+inline int PointerMap::FUN_000138a0(AllocatorBase &allocator, hkUlong key,
+                                    V value) /* derived name */
 {
     if (2 * numEntries > hashMod) {
         FUN_00013940(allocator, hashMod + hashMod + 2);

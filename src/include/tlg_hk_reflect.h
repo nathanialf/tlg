@@ -5296,9 +5296,9 @@ class hknpTyremarksInfo : public hkReferencedObject
     /* Slot 0 (0x68e80; the deleting destructor 0x68d80, slot 1, before
      * it, holds the same body): each wheel released, the first first, then
      * the array's storage given back. Declared `inline` for the hint (the
-     * deleting destructor holds the body, cookbook 194) and defined in
-     * tlg_lib_unknown.h; both variants are emitted with the vtable, in the
-     * file of the key function, slot 6. */
+     * deleting destructor holds the body, cookbook 194) and defined below,
+     * behind the wheel's class; both variants are emitted with the vtable,
+     * in the file of the key function, slot 6. */
     inline virtual ~hknpTyremarksInfo();
 
     /* The class delete (defined in tlg_lib_unknown.h): the deleting
@@ -5384,6 +5384,15 @@ class hknpTyremarksWheel : public hkReferencedObject
     int numPoints;
     hkArray<hknpTyremarkPoint> tyremarkPoints;
 };
+
+/* The info's destructor (0x68e80), behind the class of the wheels it
+ * releases. */
+inline hknpTyremarksInfo::~hknpTyremarksInfo()
+{
+    for (int i = 0; i < tyremarksWheel.getSize(); i++) {
+        tyremarksWheel[i]->releaseReference();
+    }
+}
 
 /* hkcdFourAabb (hkClass 0x57ba890 built at 0x1e100: 0x60 bytes, six
  * member records at 0x168fc60): four boxes as six vectors of their
@@ -8821,9 +8830,14 @@ class hknpCompoundShapeInternalsKeyMask : public hknpCompoundShapeKeyMask
      * the vtable's). */
     hknpCompoundShapeInternalsKeyMask() : shape(HK_NULL) {}
 
-    /* Slots 0 and 1, 0x338d0 and 0x33990 (func_00033d30.cpp). Declared
-     * inline: the deleting destructor holds the whole body, which only the
-     * inliner's hinted threshold admits. */
+    /* Slots 0 and 1, 0x338d0 and 0x33990 (emitted with the vtable, in
+     * func_00033d30.cpp's unit). Declared inline, its body behind the
+     * class: the deleting destructor holds the whole body, which only
+     * the inliner's hinted threshold admits. The static compound's
+     * mask's table (0x1692790) names these same two functions in its
+     * slots 0 and 1 (0x16927a0, 0x16927a8), 187 and 254 B: that class's
+     * own destructors are these bytes, the body in line, so the body
+     * stood where its unit read it. */
     inline virtual ~hknpCompoundShapeInternalsKeyMask();
 
     /* The class delete: back to the thread's heap at the class's size,
@@ -8851,6 +8865,16 @@ class hknpCompoundShapeInternalsKeyMask : public hknpCompoundShapeKeyMask
     hkArray<hknpShapeKeyMask *> instanceMasks;
     hkArray<u32> filter;
 };
+
+/* Slot 0 (0x338d0): every instance's own mask deleted, then the filter and
+ * the masks' array given back. The deleting destructor (0x33990, slot 1)
+ * holds this body and the class delete's null test. */
+inline hknpCompoundShapeInternalsKeyMask::~hknpCompoundShapeInternalsKeyMask()
+{
+    for (int i = 0; i < instanceMasks.size; i++) {
+        delete instanceMasks[i];
+    }
+}
 
 /* hknpStaticCompoundShapeKeyMask (hkClass 0x57bdea0, built at 0x34162: size
  * 0x30, parent hknpCompoundShapeInternalsKeyMask's 0x57bdf20, no members):
@@ -10339,11 +10363,12 @@ struct PointerMap /* derived name */
     /* Sets the value of a key, growing the entries from the allocator given
      * when the map is more than half full (0x138a0); nonzero when the key
      * was new. A member template over the value's word, as the 16-bit
-     * map's insert (0x1992f0) is, declared inline: the rebuild (0x13940)
-     * holds it, past the threshold a function without the keyword gets
-     * (cookbook 164); its file instantiates it for the word. */
+     * map's insert (0x1992f0) is: its file (func_000138a0.cpp) holds the
+     * body, with the keyword, and instantiates it for the word: the
+     * loaded image has the one function at 0x138a0, which its callers
+     * call. */
     template <typename V>
-    inline int FUN_000138a0(AllocatorBase &allocator, hkUlong key, V value); /* derived name */
+    int FUN_000138a0(AllocatorBase &allocator, hkUlong key, V value); /* derived name */
     /* Rebuilds the entries at a new capacity (at least 8) from the
      * allocator given, reinserting every used one (0x13940); a failure
      * when the allocator gives nothing. */
@@ -10398,11 +10423,9 @@ struct U16PointerMap /* derived name */
     template <typename V> V FUN_00199520(u16 key, V defaultValue) const;
     /* derived name: the value of a key set, the table rebuilt first when
      * more than half full (0x1992f0, as the pointer map's 0x138a0); nonzero
-     * when the key was new. */
-    /* Declared inline: the rebuild (0x199390) holds its instance for the
-     * stored values, past the threshold a function without the keyword
-     * gets (cookbook 164). */
-    template <typename V> inline int FUN_001992f0(AllocatorBase &allocator, u16 key, V value);
+     * when the key was new. Its file (func_001992f0.cpp) holds the body,
+     * with the keyword, and its instance for the bit field map's blocks. */
+    template <typename V> int FUN_001992f0(AllocatorBase &allocator, u16 key, V value);
     /* derived name: the table rebuilt at a new capacity (at least 8) from
      * the allocator given, every used entry inserted again, the old table
      * given back unless the map did not own it; a failure when the
@@ -14383,9 +14406,10 @@ struct hknpPairCollisionFilterMapPairFilterKeyOverrideType {
     /* An empty map: no storage, no elements, the hash modulus -1. */
     hknpPairCollisionFilterMapPairFilterKeyOverrideType() : elem(0), numElems(0), hashMod(-1) {}
 
-    /* Given back to the containers' allocator (defined in tlg_lib_unknown.h;
-     * the body it runs, 0x167170, is out of line in the pair filter's
-     * file, where the filter's destructor holds it, 0x1671f0). */
+    /* Given back to the containers' allocator (defined below, behind the
+     * allocator's class; the body it runs, 0x167170, is out of line in
+     * the pair filter's file, where the filter's destructor holds it,
+     * 0x1671f0). */
     inline ~hknpPairCollisionFilterMapPairFilterKeyOverrideType();
 
     /* A key marked empty, both ids (the removal, 0x166fef, through the
@@ -24478,6 +24502,22 @@ struct hkContainerHeapAllocator {
     /* Defined in tlg_lib_unknown.h, after the allocator's class. */
     static AllocatorBase &get(); /* derived name */
 };
+
+/* The pair filter's key map's own destructor, out of line and empty:
+ * defined in the pair filter's file, where the filter's destructor holds it
+ * (0x1671f0), and called by the constraint filter's (0x159c7b), where the
+ * linker folded it onto the shared empty body 0x158a30 (as 0xe5c0 for the
+ * pointer maps). */
+void FUN_00158a30(hknpPairCollisionFilterMapPairFilterKeyOverrideType *self); /* derived name */
+
+/* The key map's storage given back to the containers' allocator: behind
+ * the allocator's class, which its body names. */
+inline hknpPairCollisionFilterMapPairFilterKeyOverrideType::
+    ~hknpPairCollisionFilterMapPairFilterKeyOverrideType()
+{
+    FUN_00167170(hkContainerHeapAllocator::get());
+    FUN_00158a30(this);
+}
 
 /* The folded empty out-of-line destructor the map's runs last (0x17de10).
  * derived name. */

@@ -79,8 +79,11 @@ ThreadMemory::ThreadMemory()
 }
 
 /* Slot 13: every block the free lists keep given back to the allocator the
- * thread draws from, the last row first, four at a time. */
-void ThreadMemory::FUN_00014690()
+ * thread draws from, the last row first, four at a time. Written inline: the
+ * destructor (0x13ea0), emitted in this file with the vtable, holds this
+ * body in line past 225, which needs the hint's 325 (D174 (I), cookbook
+ * 300; the cost was not measured again). */
+inline void ThreadMemory::FUN_00014690()
 {
     for (int row = 16 - 1; row >= 0; row--) {
         FreeList &list = freeLists[row];
