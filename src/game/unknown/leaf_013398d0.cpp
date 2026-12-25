@@ -12,6 +12,7 @@
 #include "tlg_game_mover0059d4e0.h"
 #include "tlg_game_object01388080.h"
 #include "tlg_game_object013b3a80.h"
+#include "tlg_game_object016a7790.h"
 #include "tlg_game_object016b85e0.h"
 #include "tlg_game_object016c70d0.h"
 #include "tlg_game_object016c81c0.h"
@@ -45,57 +46,7 @@ class Object013a6a50; /* derived name */
 extern const Type00503fb0 *D_5946a58; /* derived name: RigidBodyExt's type */
 extern Type00503fb0 *D_59465f8;       /* derived name: PhysicsExt's type */
 
-/* derived names: what the jobs below fill for the section, 0x1c bytes, all zero from its
- * constructor (0x133d0ff, 0x133d105); its members are not traced */
-struct Record013398d0 { /* derived name */
-
-    Record013398d0()
-        : unknown0(0), unknown4(0), unknown8(0), unknownc(0), unknown10(0), unknown14(0),
-          unknown18(0)
-    {
-    }
-
-    int unknown0;
-    int unknown4;
-    int unknown8;
-    int unknownc;
-    int unknown10;
-    int unknown14;
-    int unknown18;
-};
-
-/* derived names: the task of the job for one record of a section's contacts (vtable 0x16a7790,
- * whose destructors stand in leaf_0020d890.cpp; its fields from 0x133d1f0 to 0x133d26c).
- * FUN_00208ba0 reads the records at +0x18, the index at +0x20, the triangles at +0x30, the
- * contact at +0x38 and the pointer at +0x68 (0x208bf3, 0x208c2f, 0x208c7a) */
-class Object016a7790 : public JobTask00d680b0 /* derived name */
-{
-  public:
-    Object016a7790(Array01343a80<u32> *unknown10_, Array01343a80<Record013398d0> *results_,
-                   u32 index_, int *unknown28_, const Array01343a80<Record00220c10> *triangles_,
-                   Record0020c3c0 *contact_, int groundMask_, int unknown44_, int unknown48_,
-                   const Float4A &direction_, int triangle_, const void *unknown68_)
-        : unknown10(unknown10_), results(results_), index(index_), unknown28(unknown28_),
-          triangles(triangles_), contact(contact_), groundMask(groundMask_), unknown44(unknown44_),
-          unknown48(unknown48_), direction(direction_), triangle(triangle_), unknown68(unknown68_)
-    {
-    }
-
-    Array01343a80<u32> *unknown10;                  /* +0x10 */
-    Array01343a80<Record013398d0> *results;         /* +0x18 */
-    u32 index;                                      /* +0x20 */
-    int *unknown28;                                 /* +0x28 */
-    const Array01343a80<Record00220c10> *triangles; /* +0x30 */
-    Record0020c3c0 *contact;                        /* +0x38 */
-    int groundMask;                                 /* +0x40 */
-    int unknown44;                                  /* +0x44 */
-    int unknown48;                                  /* +0x48 */
-    Float4A direction;                              /* +0x50 */
-    int triangle;                                   /* +0x60 */
-    const void *unknown68;                          /* +0x68 */
-};
-
-void FUN_00208ba0(Object016a7790 *task); /* derived name; not written */
+void FUN_00208ba0(Object016a7790 *task); /* derived name: the job's function (leaf_00208ba0.cpp) */
 
 /* derived names: a section of a mesh that looks for what is about it: entered in the list below by
  * FUN_002075e0 (0x207a0f), taken out by FUN_00206f70. The rest is not traced */
@@ -127,7 +78,8 @@ struct Section013398d0 : Counted00c14bc0 { /* derived name */
     u8 unknown100[0x8];
     const void
         *unknown108; /* +0x108: tested beside each triangle that carries the point (0x133bc88) */
-    const void *unknown110; /* +0x110: goes to the jobs (0x133d187) */
+    /* +0x110: goes to the jobs (0x133d187), whose function reads its words (0x208c5b to 0x208c76) */
+    const Extra016a7790 *unknown110;
     u8 unknown118[0x8];
     int unknown120; /* +0x120 */
     u8 unknown124[0x3c];
@@ -366,7 +318,7 @@ static inline void startContact(const JobDescriptor00d680b0 &descriptor,
                                 const Array01343a80<Record00220c10> *triangles,
                                 Record0020c3c0 *contact, int groundMask, int unknown44,
                                 int unknown48, const Float4A &direction, int triangle,
-                                const void *unknown68)
+                                const Extra016a7790 *unknown68)
 {
     Job00d680b0 *job = FUN_00d680b0(descriptor);
     Object016a7790 *task = new (job->space())

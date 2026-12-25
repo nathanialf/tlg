@@ -13,12 +13,13 @@ void hknpBuildConstraintsTask::getName(hkStringBuf *name, hkStringBuf *descripti
     }
 }
 
-/* NONMATCHING: 82 of 167, size equal, every instruction but the registers:
- * greedy keeps the context in r15 across the sub-task loop (copied to r10 at
- * its end) and spills the groups at -0x40 at their load, `this` in rbx; here
- * the groups stay in rbx and the context is spilled, `this` in r15. The
- * select of the element (`jne; xor`) took the base's form once the element
- * is passed as itself (0x77250's form). */
+/* NONMATCHING: 160 of 167, size equal, with the element passed to 0xc5340
+ * as an element (its tenth parameter's type): the block ahead of the loop
+ * and every register are the base's. Left, 0x155257 to 0x155273: the base
+ * reads the element array's start (0x15525a) and the context's index
+ * (0x155261) ahead of the world (0x155264) and the constraints (0x15526c);
+ * here the world and the constraints come first. Binding the element behind
+ * the constraints moves the index's read only (measured, round 2440X). */
 /* Slot 5: the constraints' groups taken one at a time, each group's
  * jacobians built into the context's element under its own timer, its
  * constraint count recorded as a monitor value. The interface's thunk

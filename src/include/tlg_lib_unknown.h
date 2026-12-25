@@ -2673,7 +2673,7 @@ class Elements000760c0 : public hkBaseObject /* derived name */
 void FUN_000c5340(hknpWorldContextPool::Context *context, hknpWorld *world,
                   hknpConstraint *constraints, const ConstraintGather000c5e30 *gather, int first,
                   int last, void *argument7, hkBlockStream *streamA, hkBlockStream *streamB,
-                  void *argument10); /* derived name */
+                  Elements000760c0::Element *element); /* derived name */
 
 class Elements000768c0 : public Elements000760c0 /* derived name */
 {

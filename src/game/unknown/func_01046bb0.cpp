@@ -1169,8 +1169,16 @@ void Object016c0ed8::FUN_01035ba0(Context016b4560 *context) /* derived name */
 
             /* 0x1039bf0 to 0x1039f50: the body moved up and down with them */
             float raised = 0.0f;
-            if (unknown1008[8] != 1 && unknown1008[7] != 1 && moved->unknown1d4 != 1 &&
-                track270.share60() * track270.scale80() >= 0.00001f) {
+            /* the owner's word is made a value ahead of the test of [7] (0x1039c08, 0x1039c0b), an
+             * int (0x1039c19) that one block clears for [8] and for [7] both (0x1039c15, entered from
+             * 0x1039bf8 and 0x1039c13), tested once behind the join (0x1039c20). INFERRED, that the
+             * product is taken ahead of that test (0x1039c31 stands behind it in the base) */
+            int isMoved = moved->unknown1d4 != 1;
+            if (unknown1008[8] == 1 || unknown1008[7] == 1)
+                isMoved = 0;
+            /* +0x2d0 is the one loaded, +0x2f0 the one multiplied by (0x1039c31, 0x1039c3a) */
+            const float share = track270.scale80() * track270.share60();
+            if (isMoved && share >= 0.00001f) {
                 Frame016c1128 root;
                 Float4A position(0.0f, 0.0f, 0.0f, 0.0f);
                 const float height = track270.offset().y;
