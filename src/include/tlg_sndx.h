@@ -228,6 +228,17 @@ void FUN_00ed76a0(u32 handle, float value);
  * the entry's handle in edi, 1, 2 and 3 in esi and 0 in xmm0 (0xebae88 to 0xebaeb6) */
 void FUN_00ed77f0(u32 handle, u32 send, float level);
 
+/* sceSndxInstanceSetFilter (the name it traces; the parameters' names are derived; its
+ * definition's, src/game/sndx/leaf_00ed7980.cpp): FUN_00eb6be0 holds it in line at 0xebb41b
+ * to 0xebb596 with 7, 0, 0, 0.0, 0.0, the emitter's level at +0x98 times 0.01, and 0x10 */
+void sceSndxInstanceSetFilter(u32 handle, u32 kind, u32 unknown2, u32 unknown3, float unknown4,
+                              float unknown5, float unknown6, u32 unknown7);
+
+/* derived names (its definition's, src/game/sndx/leaf_00ed7980.cpp). FUN_00eb6be0 calls it
+ * with the entry's handle and 0 (`xor esi, esi` at 0xebb600) or 1 (`mov esi, 1` at
+ * 0xebb62b); no answer is read behind either call (0xebb607, 0xebb635) */
+void FUN_00ed6ef0(u32 handle, bool paused);
+
 static const u32 kTraceInstance = 0x1000; /* derived name: the instances' trace bit */
 
 /* volatile: no code of the executable stores to it (leaf_00ed7980.cpp's) */

@@ -215,7 +215,7 @@ extern Float4A D_5a8dd80;
  * and 2 the volume to 0 (0xebafb6); without it 1 has the volume set to 0
  * (0xebaed4) ahead of the searches for "rev_send" and on (0xebaee1),
  * which are not written. */
-// NONMATCHING: the head, the "LoopEnd" message and its other arm, the start through the callback handler's call, the join's first test, the category and the request's first tests, the direction's angle, the "ragdoll_hit" value, the category flags read again, the volume with its factor, the five calls of FUN_00eb6250, the "footcontact_speed" and the spell_rate and the scale values with their prints, the "no_buss" search and the category's arms (0xeb6be0 to 0xeb7995, 0xeb83ed to 0xeb85fe, 0xeb8a38 to 0xeb8adf, 0xeb99a3 to 0xeb9a9b and 0xeba9dc to 0xebaee1 and 0xebaf9e to 0xebafc0; of the arm of bit 2 set the component's look-up, the two speeds, the move factor and the position's copy, 0xeb7995 to 0xeb7a0e, 0xeb85fe to 0xeb861e and 0xeb8735 to 0xeb88cd, the emitter's own points and their store, 0xeb83ba to 0xeb83ed, 0xeb895b to 0xeb8a38, 0xebbaa8 to 0xebbadc and 0xeb8b59 to 0xeb8b85, the darkness_distance value, 0xeb8d50 to 0xeb8dcd, the two distances, 0xeb88cd to 0xeb8956 and 0xeb8b10 to 0xeb8bed, the distance's share under the owner's id 0, 0xeb8dfd to 0xeb8ef0, the manager's +0x2f8, 0xeb8ef0 to 0xeb8f22, the turn, 0xeb8f4e to 0xeb91a9, the value under the owner's id 1, 0xeb91a9 to 0xeb935f, and the direction's level with the arm's volume, 0xeb8f22 to 0xeb8f48 and 0xeb935f to 0xeb9ae2 less 0xeb99a3 to 0xeb9a9b, and the arm's volume's factors and its set, 0xeb9ae2 to 0xeb9cde, with the two ways out at 0xebba5d and 0xebbadc written as the other arm's and not read, and the owner's id 4 with the "impulse" and the "velocity" values, 0xeb9cde to 0xeba14e, and the owner's id 5 with the "ang_velocity" value, 0xeba14e to 0xeba40d, and the owner's ids 13 and 12 with the manager's slots 21 and 23 or the "ragdoll_slide" value, 0xeba40d to 0xeba706, and the owner's ids 15 and 10 with the "ragdoll_hit" value of this arm and the listener's depth_boy or depth_condor, 0xeba706 to 0xeba9dc, and the "rev_send" and "rev_send_ratio" values with their product given to the send 1, 0xebaee1 to 0xebb103 less 0xebaf9e to 0xebafc0, and the "del_send" and "del_send_ratio" values with their product given to the send 2, 0xebb103 to 0xebb30e, and the motion handed to slot 14, 0xebb635 to 0xebb647; of 20,362 bytes, round 2556E): the matrices of 0xeb7a0e to 0xeb83ab and 0xeb861e to 0xeb8735, the call of FUN_00f0df90 at 0xeb8adf, the pitch of 0xeb8be4 to 0xeb8d50, the arm at 0xebb64f and the text from 0xebb30e but slot 14's call are not written
+// NONMATCHING: the head, the "LoopEnd" message and its other arm, the start through the callback handler's call, the join's first test, the category and the request's first tests, the direction's angle, the "ragdoll_hit" value, the category flags read again, the volume with its factor, the five calls of FUN_00eb6250, the "footcontact_speed" and the spell_rate and the scale values with their prints, the "no_buss" search and the category's arms (0xeb6be0 to 0xeb7995, 0xeb83ed to 0xeb85fe, 0xeb8a38 to 0xeb8adf, 0xeb99a3 to 0xeb9a9b and 0xeba9dc to 0xebaee1 and 0xebaf9e to 0xebafc0; of the arm of bit 2 set the component's look-up, the two speeds, the move factor and the position's copy, 0xeb7995 to 0xeb7a0e, 0xeb85fe to 0xeb861e and 0xeb8735 to 0xeb88cd, the emitter's own points and their store, 0xeb83ba to 0xeb83ed, 0xeb895b to 0xeb8a38, 0xebbaa8 to 0xebbadc and 0xeb8b59 to 0xeb8b85, the darkness_distance value, 0xeb8d50 to 0xeb8dcd, the two distances, 0xeb88cd to 0xeb8956 and 0xeb8b10 to 0xeb8bed, the distance's share under the owner's id 0, 0xeb8dfd to 0xeb8ef0, the manager's +0x2f8, 0xeb8ef0 to 0xeb8f22, the turn, 0xeb8f4e to 0xeb91a9, the value under the owner's id 1, 0xeb91a9 to 0xeb935f, and the direction's level with the arm's volume, 0xeb8f22 to 0xeb8f48 and 0xeb935f to 0xeb9ae2 less 0xeb99a3 to 0xeb9a9b, and the arm's volume's factors and its set, 0xeb9ae2 to 0xeb9cde, with the two ways out at 0xebba5d and 0xebbadc written as the other arm's and not read, and the owner's id 4 with the "impulse" and the "velocity" values, 0xeb9cde to 0xeba14e, and the owner's id 5 with the "ang_velocity" value, 0xeba14e to 0xeba40d, and the owner's ids 13 and 12 with the manager's slots 21 and 23 or the "ragdoll_slide" value, 0xeba40d to 0xeba706, and the owner's ids 15 and 10 with the "ragdoll_hit" value of this arm and the listener's depth_boy or depth_condor, 0xeba706 to 0xeba9dc, and the "rev_send" and "rev_send_ratio" values with their product given to the send 1, 0xebaee1 to 0xebb103 less 0xebaf9e to 0xebafc0, and the "del_send" and "del_send_ratio" values with their product given to the send 2, 0xebb103 to 0xebb30e, the "room_send_sub" value given to the send 3, 0xebb30e to 0xebb3fd, the filter (sceSndxInstanceSetFilter, in line), 0xebb3fd to 0xebb596, the instance's flags and the two calls of FUN_00ed6ef0, 0xebb596 to 0xebb635, and the motion handed to slot 14, 0xebb635 to 0xebb647; of 20,362 bytes, round 2556E): the matrices of 0xeb7a0e to 0xeb83ab and 0xeb861e to 0xeb8735, the call of FUN_00f0df90 at 0xeb8adf, the pitch of 0xeb8be4 to 0xeb8d50, the arm at 0xebb64f and the text from 0xebb647 are not written
 void Object00eb3c90::FUN_00eb6be0(Object016ba7f8 *emitter) /* derived name */
 {
     if (emitter->unknown68 != 0 || emitter->unknown6c >= 3) {
@@ -1076,7 +1076,7 @@ void Object00eb3c90::FUN_00eb6be0(Object016ba7f8 *emitter) /* derived name */
                  * (0xebb08e: the float at 0x14da0fc); the product (`vmulss
                  * xmm1, xmm0, xmm1` at 0xebb0d6) held between 0 and 1.0
                  * (0xebb0de to 0xebb0f2) is the send 1's level (FUN_00ed77f0
-                 * at 0xebb0fe). "room_send_sub" and on (0xebb30e) are not written */
+                 * at 0xebb0fe). The join (0xebb596) stands below */
                 float revSend = 0.0f; /* derived name */
                 for (int i = 0; i < emitter->arrayA0.size(); ++i) {
                     Counted00d5d040 *param = emitter->arrayA0.at(i).get();
@@ -1124,10 +1124,58 @@ void Object00eb3c90::FUN_00eb6be0(Object016ba7f8 *emitter) /* derived name */
                 }
                 const float del = delSendRatio * delSend; /* derived name */
                 FUN_00ed77f0(entry->handle(), 2, del > 1.0f ? 1.0f : del >= 0.0f ? del : 0.0f);
+                /* "room_send_sub" (0xebb320 to 0xebb3b3: the guard 0x5a8de90
+                 * tested in every turn, the static 0x5a8de98) is the send 3's
+                 * level as it stands: no ratio, no product and no bounds
+                 * (`vmovss xmm0, [rax+0x2c]` at 0xebb3f3 goes to FUN_00ed77f0
+                 * at 0xebb3f8). Found or not, the handle and the send's
+                 * number are loaded in each arm (`mov esi, 3` at 0xebb3c1 and
+                 * at 0xebb3e7; `mov edi, [rbx+0xc]` at 0xebb3ca and 0xebb3f0)
+                 * and only the call is shared: two calls, 0 given with none
+                 * (`vxorps xmm0` at 0xebb3c6). The three sends are not one
+                 * body: this one has one search, the other two have two */
+                bool found = false;
+                int i;
+                for (i = 0; i < emitter->arrayA0.size(); ++i) {
+                    Counted00d5d040 *param = emitter->arrayA0.at(i).get();
+                    static Name D_5a8de98("room_send_sub", false);
+                    if (param->name == D_5a8de98) {
+                        found = true;
+                        break;
+                    }
+                }
+                if (found)
+                    FUN_00ed77f0(entry->handle(), 3, emitter->arrayA0.at(i).get()->value);
+                else
+                    FUN_00ed77f0(entry->handle(), 3, 0.0f);
+                /* the filter (0xebb3fd to 0xebb596): the emitter's level at
+                 * +0x98 times 0.01 (`vmulss xmm0, xmm0, [0x14da12c]` at
+                 * 0xebb413) is the third float of sceSndxInstanceSetFilter,
+                 * in line here with 7 (0xebb485), 0x10 (0xebb4ce) and zeros;
+                 * its trace at 0xebb530 to 0xebb591 */
+                sceSndxInstanceSetFilter(entry->handle(), 7, 0, 0, 0.0f, 0.0f,
+                                         emitter->level98 * 0.01f, 0x10);
             }
         }
+        /* the join of every way above (0xebb596): the instance's flags read
+         * again (the word cleared at 0xebb59e, FUN_00ed7980 at 0xebb5b5).
+         * With neither bit 1 nor bit 17 (`test dword [rsp+0x270], 0x20002`
+         * at 0xebb5ba): where +0x138 differs from whether +0x131 or +0x130
+         * is set (0xebb5c7 to 0xebb5ec) and neither is (0xebb5ee to
+         * 0xebb5fa), FUN_00ed6ef0 with 0 (0xebb602); the two are read again
+         * behind that call (0xebb607 to 0xebb61a) and, with one set and the
+         * emitter's flags lacking bit 20 (`test byte [r12+0xd6], 0x10` at
+         * 0xebb61c), FUN_00ed6ef0 with 1 (0xebb630) */
+        u32 instanceFlags = 0; /* derived name */
+        FUN_00ed7980(entry->handle(), &instanceFlags);
+        if (!(instanceFlags & 0x20002)) {
+            if (unknown138 != (unknown131 || unknown130) && !(unknown131 || unknown130))
+                FUN_00ed6ef0(entry->handle(), false);
+            if ((unknown131 || unknown130) && !(emitter->flags & 0x100000))
+                FUN_00ed6ef0(entry->handle(), true);
+        }
         /* the arm's last statement: the motion handed to the emitter's slot
-         * 14 (0xebb635 to 0xebb644); what stands between 0xebb30e and it is not written */
+         * 14 (0xebb635 to 0xebb644) */
         emitter->slot14(&motion);
     }
 }

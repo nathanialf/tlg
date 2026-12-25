@@ -1,0 +1,38 @@
+/* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_types.h"
+#include "tlg_math.h"
+#include "tlg_libc.h"
+
+/* derived names: a copy of FUN_00f85400 (leaf_00f85400.cpp), byte for byte
+ * but for the place of its constants: where the segment from q to p crosses
+ * the plane through (ox, oy, oz) whose unit normal is (nx, ny, nz), p's
+ * fourth word copied, written through out; one helper per unit, called from
+ * its own neighbourhood (0x125fabc, which tests eax at 0x125fac1). The
+ * reasons for its parameters are recorded with FUN_00f85400. */
+// NONMATCHING: q comes through its address here and as three floats in the base (xmm6, xmm7 and the stack at 0x126ed38): the link's promotion of a local function's argument, which needs the caller FUN_0125f2c0 in the module; the row waits on the caller
+int FUN_0126ed30(Float4 &out, const Float4 &p, float ox, float oy, float oz, float nx, float ny,
+                 float nz, const Float4 &q) /* derived name */
+{
+    const float d = ox * nx + oy * ny + oz * nz;
+    const float cx = d * nx;
+    const float cy = d * ny;
+    const float cz = d * nz;
+    float s = (cx - q.x) * nx + (cy - q.y) * ny + (cz - q.z) * nz;
+    float t = (cx - p.x) * nx + (cy - p.y) * ny + (cz - p.z) * nz;
+    if (fabsf(s) < 0.00001f)
+        s = 0.0f;
+    if (fabsf(t) < 0.00001f)
+        t = 0.0f;
+    if (s == 0.0f && t == 0.0f)
+        return 0;
+    if ((s >= 0.0f && t <= 0.0f) || (s <= 0.0f && t >= 0.0f)) {
+        const float r = fabsf(s) / (fabsf(s) + fabsf(t));
+        Float4 hit(p);
+        hit.x = q.x + (p.x - q.x) * r;
+        hit.y = q.y + (p.y - q.y) * r;
+        hit.z = q.z + (p.z - q.z) * r;
+        out = hit;
+        return 1;
+    }
+    return 0;
+}

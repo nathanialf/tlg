@@ -1,14 +1,15 @@
 /* src/libs/unknown/: library-region functions (below 0x1a3e00; docs/TARGETS.md) matched before their library is known. */
 #include "tlg_lib_unknown.h"
 
-/* NONMATCHING: 552 bytes against 575 (17 of 159): the structure is the
- * base's (the insert inline here, its copy in the resize unit; the count
- * read by the map's own probe with the found block's value, 1 preset; the
- * count returned), the residual greedy's: the base gives the hash index
- * eax and the modulus r11d, the map's address r12 and the filter r14 (then
- * spilled to [rbp-0x38] for the count), the frame 0x38; here the index is
- * ebx, the two pointers swapped, a copy block `mov rdi, r10` on the probe's
- * exits and the found block placed inline, not after the return. */
+/* NONMATCHING: 575 bytes of 575, 151 of 159 instructions equal (measured
+ * over b069baae7, round 2450X): every line is the base's but for ONE
+ * exchange of two saved registers around the resize's call: the base holds
+ * the map's address in r12 (0x167515, 0x167518, 0x167533, read at 0x167555)
+ * and the filter's pointer in r14 (0x16751b, spilled at 0x16751e, read at
+ * 0x167527); here the map is in r14 and the filter in r12, and the jump at
+ * 0x167505 is one byte longer for it. The address of the allocator is
+ * taken once in both (0x16750e). The order of the key's two assignments
+ * was measured to change nothing here. */
 /* The map's insert held inline (0x16753a to 0x1675e2): the pair's count
  * of disablings raised by one, then the dynamic body of the two whose
  * bounding radius is not the smaller has its pairs rebuilt (the second

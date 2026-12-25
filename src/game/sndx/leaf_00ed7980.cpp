@@ -233,6 +233,55 @@ void FUN_00ed7550(u32 handle, float value) /* derived name */
     }
 }
 
+extern const char D_15c2b6b[]; /* "SetFilter" */
+extern const char D_15c2b75[]; /* "sceSndxInstanceSetFilter" */
+extern const char D_15c2b8e[]; /* "H U U U F F F X" */
+
+/* derived names: sceSndxInstanceSetFilter's work under the API lock (-3 when the runtime
+ * is not running, or stopped while it ran): command 28 with seven words, as FUN_00eb6be0
+ * holds it in line (the lock 0xebb41b to 0xebb467, the words stored at 0xebb485 to 0xebb4ce,
+ * `mov esi, 0x1c` at 0xebb478, FUN_00ed8e50 at 0xebb4d9, the lock left 0xebb4e0 to 0xebb525).
+ * No float is tested for a NaN there */
+static inline int sndxInstanceSetFilterLocked(u32 handle, u32 kind, u32 unknown2, u32 unknown3,
+                                              float unknown4, float unknown5, float unknown6,
+                                              u32 unknown7) /* derived names */
+{
+    Argument00ed8e50 argument;
+    /* volatile: the API lock's slots (tlg_sndx_lock.h) */
+    volatile s32 current;
+    /* volatile: the API lock's slots (tlg_sndx_lock.h) */
+    volatile s32 next;
+    if (sndxEnter(current, next) != 0)
+        return -3;
+    argument.numbers[0] = kind;
+    argument.numbers[1] = unknown2;
+    argument.numbers[2] = unknown3;
+    argument.floats[3] = unknown4;
+    argument.floats[4] = unknown5;
+    argument.floats[5] = unknown6;
+    argument.numbers[6] = unknown7;
+    const int done = FUN_00ed8e50(handle, 28, &argument, true, D_15c2b6b);
+    if (sndxLeave(current, next) != 0)
+        return -3;
+    return done;
+}
+
+/* sceSndxInstanceSetFilter (the name it traces: a fact; the parameters' names are derived):
+ * the executable holds no copy of it out of line: its three texts are referenced by
+ * FUN_00eb6be0 alone (0xebb469, 0xebb54a, 0xebb551), where it stands in line. Its
+ * parameters are read from the trace's format, "H U U U F F F X": the handle, three
+ * unsigned words, three floats and a word printed in hexadecimal */
+void sceSndxInstanceSetFilter(u32 handle, u32 kind, u32 unknown2, u32 unknown3, float unknown4,
+                              float unknown5, float unknown6, u32 unknown7)
+{
+    const int result = sndxInstanceSetFilterLocked(handle, kind, unknown2, unknown3, unknown4,
+                                                   unknown5, unknown6, unknown7);
+    if ((D_179efa0 & kTraceInstance) || D_5a8e0c4 != 0) {
+        FUN_00ef9ba0(0, kTraceInstance, __builtin_return_address(1), result, D_15c2b75, D_15c2b8e,
+                     handle, kind, unknown2, unknown3, unknown4, unknown5, unknown6, unknown7);
+    }
+}
+
 extern const char D_15c2b1f[]; /* "Invalid SetSpeed parameter handle=%d (%f)\n" */
 extern const char D_15c2b4a[]; /* "SetSpeed" */
 extern const char D_15c2b53[]; /* "sceSndxInstanceSetSpeed" */

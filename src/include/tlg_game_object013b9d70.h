@@ -134,10 +134,11 @@ class Object016ba8e0 /* derived name */
      * Protected: Object00eb3c90's FUN_00eb6be0 reads it in line (0xeb8aab). */
     float unknown134;
 
-  private:
-    bool unknown138; /* +0x138 */
+    /* +0x138: Object00eb3c90's FUN_00eb6be0 compares it in line with
+     * whether +0x131 or +0x130 is set (`movzx ecx, byte [r15+0x138]` at
+     * 0xebb5ce, `cmp ecx, edx` at 0xebb5ea): protected for that site */
+    bool unknown138;
 
-  protected:
     /* +0x13c: slots 11 and 12; Object00eb3c90's FUN_00eb6be0 compares it
      * with 0 in line (`cmp dword [r15+0x13c], 0` at 0xebae6d) */
     int unknown13c;
