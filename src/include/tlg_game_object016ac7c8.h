@@ -154,7 +154,10 @@ class Object016ac7c8 : public CharacterProxyExt /* derived name */
     int rayFilterTarget;       /* +0xaf8: "rayFilterTarget" */
     int groundRayFilterTarget; /* +0xafc: "groundRayFilterTarget" */
     u8 unknownb00[0x38];
-    Object016b9108 *unknownb38; /* +0xb38: what slot 10 hands out; not traced */
+    /* +0xb38: what slot 10 hands out: an object of a node (its node at +0x28 is read at 0x719f7b and
+     * it is FUN_00c5a160's argument at 0x719f85), put under the character's node where it is under
+     * another (FUN_00719c40) */
+    Object01343880 *unknownb38;
     /* +0xb40, +0xb48, +0xb50: three queues of messages: the step takes the first's and the
      * second's (0x720aea, 0x72131b), or empties the first when no step is made (0x720640); slot 9
      * empties the first and the third (leaf_007204a0.cpp) */
@@ -170,20 +173,28 @@ class Object016ac7c8 : public CharacterProxyExt /* derived name */
     Float4A posDeltaOs;    /* +0xb80: "posDeltaOs" */
     Quaternion rotDelta;   /* +0xb90: "rotDelta", its flag 0x20 */
     Float4A posDelta;      /* +0xba0: "posDelta" */
-    u8 unknownbb0[0x48];
+    u8 unknownbb0[0x40];
+    /* +0xbf0: "RequestColliderMass": a mass asked for the body at +0xc00, -1 once it is given
+     * (0x71a02c to 0x71a084); +0xbf4: the one given last (0x71a07d) */
+    float RequestColliderMass;
+    float unknownbf4;
     Ref00503fb0<Object016b85e0> Entity; /* +0xbf8: "Entity": the node slot 7 names */
     RigidBodyExt *unknownc00;           /* +0xc00: "RigidBodyExt"; tested by slot 7 */
     u8 unknownc08[0x20];
     /* +0xc28: a physics shape, a sphere or a capsule by its type (0x7233a6, 0x72336e): what the
      * step looks along its raise with. Who holds it is not traced */
     Object016b9108 *unknownc28;
-    u8 unknownc30[0x250];
-    Ref00503fb0<RigidBodyExt> bodye80; /* +0xe80: "RigidBodyExt" (leaf_007267f0.cpp) */
+    u8 unknownc30[0x248];
+    /* +0xe78, +0x12b8, +0x1490: "Entity" each, as the member at +0xbf8 is registered, which has the
+     * name: a node put under the character's node where it has no parent (0x71a0a7 to 0x71a0ef) */
+    Ref00503fb0<Object016b85e0> entitye78; /* derived name */
+    Ref00503fb0<RigidBodyExt> bodye80;     /* +0xe80: "RigidBodyExt" (leaf_007267f0.cpp) */
     u8 unknowne88[0x308];
     /* +0x1190: walked whole for an object's own name by FUN_0072cf70 (`lea r15, [rdi+0x1190]`);
      * FUN_0072c040 walks it too and takes entries out (FUN_0072d130) */
     NameTable<TableEntry01352a50, 32> namedObjects; /* derived name */
-    u8 unknown12b0[0x12c0 - 0x1190 - sizeof(NameTable<TableEntry01352a50, 32>)];
+    u8 unknown12b0[0x12b8 - 0x1190 - sizeof(NameTable<TableEntry01352a50, 32>)];
+    Ref00503fb0<Object016b85e0> entity12b8; /* derived name; +0x12b8: "Entity" */
     /* +0x12c0: an object messages of the third queue name (0x71f85b); not traced */
     Object016b9108 *unknown12c0;
     u8 unknown12c8[0x68];
@@ -211,7 +222,9 @@ class Object016ac7c8 : public CharacterProxyExt /* derived name */
      * unless the int at +0x1330 is set (0x721b3e to 0x721bd8) */
     Float4A fallFrom; /* derived name */
     Float4A fallTo;   /* derived name */
-    u8 unknown1420[0x90];
+    u8 unknown1420[0x70];
+    Ref00503fb0<Object016b85e0> entity1490; /* derived name; +0x1490: "Entity" */
+    u8 unknown1498[0x18];
     /* +0x14b0, +0x14c0: the turn and the move of the step (0x724595 to 0x7245a8) */
     Quaternion lastRotDelta; /* derived name */
     Float4A lastPosDelta;    /* derived name */

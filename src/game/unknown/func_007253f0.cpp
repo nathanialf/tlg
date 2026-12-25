@@ -9,8 +9,10 @@
 #include "tlg_game_mover0059d4e0.h"
 #include "tlg_game_name.h"
 #include "tlg_game_namedobject00726360.h"
+#include "tlg_game_object01343880.h"
 #include "tlg_game_object0135e680.h"
 #include "tlg_game_object013544e0.h"
+#include "tlg_game_object01388080.h"
 #include "tlg_game_object014068b0.h"
 #include "tlg_game_object016a7650.h"
 #include "tlg_game_object016ac7c8.h"
@@ -170,8 +172,10 @@ static inline Float4A normalized(const Float4A &q) /* derived name */
  * model's type (0x719ded to 0x719e05), its animation (0x719e1a to 0x719ead; kept only where one is
  * found, as the step keeps it), the snooper's first request kept with what it was the time before
  * (0x719efa to 0x719f6d). The node is asked for its snooper whether or not there is a node
- * (0x719e7a joins at 0x719ee9, ahead of 0x719f01). */
-// NONMATCHING: written to 0x719f74 of 0x719c40 to 0x71f1f8. The model, the child and the animation are set here
+ * (0x719e7a joins at 0x719ee9, ahead of 0x719f01). To 0x71a0ef: the object at +0xb38 put under the
+ * node where it is under another, a mass asked for given to the body, the four nodes of the
+ * character's own put under its node. */
+// NONMATCHING: written to 0x71a0ef of 0x719c40 to 0x71f1f8. The model, the child and the animation are set here
 // (0x719df8, 0x719e05, 0x719ec1) and read from 0x71a0f1 on, which is not written.
 void Object016ac7c8::FUN_00719c40(float elapsed)
 {
@@ -195,6 +199,29 @@ void Object016ac7c8::FUN_00719c40(float elapsed)
     const Object00cf14d0 *snooper = /* derived name */
         static_cast<Object00cf14d0 *>(holder->component(D_5946918));
     unknownb68 = snooper ? snooper->requests4c & 1 : 1;
+    /* 0x719f74 to 0x71a02c: taken out of the node it is under (FUN_00c5a160), then added to this
+     * one under the world's write lock */
+    if (unknownb38->node != holder) {
+        FUN_00c5a160(unknownb38);
+        WorldWriteLock05938c40 lock;
+        holder->addChild(unknownb38);
+    }
+    /* 0x71a02c to 0x71a08f: none is asked where it is below zero (`ja` at 0x71a03d: whatever is
+     * not below zero is given); read again behind the body's stores (0x71a070) */
+    if (!(RequestColliderMass < 0.0f)) {
+        unknownc00->setMass(RequestColliderMass);
+        unknownbf4 = RequestColliderMass;
+        RequestColliderMass = -1.0f;
+    }
+    /* 0x71a08f to 0x71a0ef */
+    if (!Entity.get()->parent)
+        FUN_00c55dd0(Entity.get(), holder, 0);
+    if (!entitye78.get()->parent)
+        FUN_00c55dd0(entitye78.get(), holder, 0);
+    if (!entity12b8.get()->parent)
+        FUN_00c55dd0(entity12b8.get(), holder, 0);
+    if (!entity1490.get()->parent)
+        FUN_00c55dd0(entity1490.get(), holder, 0);
 }
 
 /* derived name: the step's first half, ahead of the physics, under the lock at +0xad0: the messages
