@@ -533,3 +533,25 @@ All with the gate's compiler and command and no option. No direct call or jump t
 **What is not excluded.** A body that prices 220 or less with every instruction the base shows; none was found.
 
 **Trigger to revisit.** A (I) function measured under 225 that the base holds in line and that no text puts there.
+
+## D176. A compiler-named local is also proven through a header function's static that its unit alone defines (2026-12-25)
+`compiler_local_aliases` in `tools/match_check.py` proves which module function is a unit's
+`__cxx_global_array_dtor` by the unit's own names it reaches: internal objects (D56), then external `D_<hex>` objects
+(D143). A static array of a member function that is written in its class in a header (`slot 23` of `Object016af2d8`,
+`src/include/tlg_game_object016af2d8.h`) has link-once linkage (`_ZZ<owner>E9D_<hex>`), so the eight destroy helpers of
+`leaf_00880310.cpp` reached nothing the check counted and had no name, although the function and its arrays are
+emitted by that one unit.
+
+**The decision.** A third pass counts a link-once OBJECT of the form `_ZZ<owner>E9D_<hex>` as the unit's own when
+`build/<slug>/game/symbols.txt` shows that this unit alone defines it and alone defines its owner function: no other
+file holds a copy the link could choose, so the name is the unit's alone, as an internal or a strong external name is.
+It runs last, only on what the first two passes leave unproven, and an earlier pass's proof stands over a later one's,
+so a proof that held before holds on the same terms. A link-once object two units define stays out.
+
+**Measured.** On the build host over main `ddb98ead2`, the installed proof against the three-pass one for every game
+unit with a compiler-given name: 1,000 units, 21,745 names, none differs. Landing 2284 brings the first user (the
+eight destroy rows FUN_008ad9f0 to FUN_008add30 re-pointed to `leaf_00880310.cpp`); the gate over the whole tree
+compares each at its address and is the proof.
+
+**Trigger to revisit.** A unit whose two compiler-named helpers reach the same link-once static, or a header function
+with a static array that a second unit comes to emit.

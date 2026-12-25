@@ -5,6 +5,7 @@
 #include "tlg_game_object016af2d8.h"
 #include "tlg_game_object016b85e0.h"
 #include "tlg_game_object01372e50.h"
+#include "tlg_game_object016d16a0.h"
 
 /* derived names: the game record at 0x57c9390 as this unit reads it: the
  * MenuManager (Object016af2d8) at +0xd0 */
@@ -17,10 +18,8 @@ struct Record0087aab0 /* derived name */
 extern Record0087aab0 *D_57c9390;
 
 /* derived names: the type of the layout component, Object016af280 (its
- * creator leaves it for Object016b9108's constructor, leaf_00879700.cpp),
- * and the type of the panel's child whose bounds are the text's ("Mesh") */
+ * creator leaves it for Object016b9108's constructor, leaf_00879700.cpp) */
 extern const Type00503fb0 *D_581e430;
-extern const Type00503fb0 *D_59453d0;
 
 /* derived name: the width of the panel's text, 0 for none */
 static inline float textWidth(Object016b85e0 *panel)

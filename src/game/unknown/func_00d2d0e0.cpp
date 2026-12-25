@@ -182,14 +182,15 @@ void FUN_00d2d0e0(Object00d25a10 *frame, int pass, Object016ba190 *object, u32 c
         frame->allocate(count * unsigned(sizeof(SortedMesh00d2d0e0))));
     for (unsigned i = 0; i < count; ++i) {
         const Object016ba158 *mesh = static_cast<Object016ba158 *>(meshes->at(i).get());
-        Object016b8a10 *material = static_cast<Object016b8a10 *>(mesh->held50.get());
+        Object016b8a10 *material = mesh->held50.get();
         /* the mesh's own definition, which goes past the test of none
          * (0xd2d60a), else the material's, or none: without a material the way
-         * goes to the default with no second test (0xd2d613) */
-        Object016b9108 *held = (mesh->held38.get() ? mesh->held38 : mesh->held28).get();
-        if (!held)
-            held = material ? material->materialDefinition() : 0;
-        Object016b8b70 *definition = static_cast<Object016b8b70 *>(held);
+         * goes to the default with no second test (0xd2d613). One value of one
+         * type: the switch's way to its end carries the kind's 0 alone
+         * (0xd2d6de, 0xd2d6e6) */
+        Object016b8b70 *definition = (mesh->held38.get() ? mesh->held38 : mesh->held28).get();
+        if (!definition)
+            definition = material ? material->materialDefinition() : 0;
         unsigned kind = KIND_DEFERRED;
         if (!definition) {
             definition = FUN_00c9aac0(0);
@@ -288,9 +289,13 @@ void FUN_00d2d0e0(Object00d25a10 *frame, int pass, Object016ba190 *object, u32 c
                     D_5948710[D_5948758].push(made);
                 }
             }
-            batch->record = D_5948710[D_5948758].at(frame->count31ea4++);
+            /* read, the count raised and stored, then the record stored and used
+             * again from its register (0xd2eae1, 0xd2eaee, 0xd2eafb, 0xd2eaff) */
+            Record05948710 *record = D_5948710[D_5948758].at(frame->count31ea4);
+            ++frame->count31ea4;
+            batch->record = record;
             Constants00d2d0e0 *constants = static_cast<Constants00d2d0e0 *>(
-                static_cast<JsBuffer *>(batch->record->buffer.get())->memory());
+                static_cast<JsBuffer *>(record->buffer.get())->memory());
             constants->baseVertex = baseVertex;
 
             if (!(flags & 0x101020)) {
@@ -317,14 +322,20 @@ void FUN_00d2d0e0(Object00d25a10 *frame, int pass, Object016ba190 *object, u32 c
                         list = 1;
                         /* falls through (0xd2df0c) */
                     case KIND_BLENDED: {
-                        /* the key is the kind's first draw's (0xd2df16) */
-                        const unsigned key = batchDraws->definition->renderPriority;
-                        batchDraws = &draws[kind][drawn];
+                        /* the list's number is read ahead of the key's (0xd2df1a,
+                         * 0xd2df31); the key is the kind's first draw's (0xd2df16) */
                         const Array01343a80<u32> &keys = view->keys730[list];
-                        unsigned place = 0;
-                        for (; place < keys.size(); ++place) {
-                            if (key <= keys.at(place))
+                        const unsigned key = batchDraws->definition->renderPriority;
+                        /* behind every key unless one stops the walk: the count is
+                         * read ahead of the draws' address (0xd2df41, 0xd2df49) and is
+                         * the place where the walk runs out (0xd2df80) */
+                        unsigned place = keys.size();
+                        batchDraws = &draws[kind][drawn];
+                        for (unsigned i = 0; i < keys.size(); ++i) {
+                            if (key <= keys.at(i)) {
+                                place = i;
                                 break;
+                            }
                         }
                         frame->pointer31e20->sorted760[list].insertAt(place, batch);
                         frame->pointer31e20->keys730[list].insertAt(place, key);

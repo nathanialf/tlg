@@ -11,6 +11,7 @@
 #include "tlg_game_object016c74e0.h"
 #include "tlg_game_object016cac28.h"
 #include "tlg_game_object016cb078.h"
+#include "tlg_game_object016d16a0.h"
 #include "tlg_game_object05945a38.h"
 #include "tlg_game_record002033c0.h"
 
@@ -560,7 +561,6 @@ extern Type00503fb0 *D_59383f0; /* derived name */
 extern Type00503fb0 *D_59383f8; /* derived name */
 extern Type00503fb0 *D_5938400; /* derived name */
 extern Type00503fb0 *D_598a9f0; /* derived name */
-extern Type00503fb0 *D_59453d0; /* derived name */
 extern Type00503fb0 *D_59453d8; /* derived name */
 extern Type00503fb0 *D_5948eb8; /* derived name */
 extern Type00503fb0 *D_5948ec8; /* derived name */

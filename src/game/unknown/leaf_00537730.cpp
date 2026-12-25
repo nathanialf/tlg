@@ -7,9 +7,9 @@
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object016b85e0.h"
+#include "tlg_game_object016d16a0.h"
 
-extern const Type00503fb0 *D_59453d0; /* derived name */
-extern const char D_15714ce[9];       /* "_furBody" */
+extern const char D_15714ce[9]; /* "_furBody" */
 
 /* derived name: the nodes of a tree whose type is D_59453d0's (or derives
  * from it) and whose name holds "_furBody", each added once to the list

@@ -2,8 +2,7 @@
 #include "tlg_types.h"
 #include "tlg_game_object016b85e0.h"
 #include "tlg_game_object01372e50.h"
-
-extern const Type00503fb0 *D_59453d0; /* derived name: the type of Object016d16a0, "Mesh" */
+#include "tlg_game_object016d16a0.h"
 
 void FUN_0087acf0(Vec2 *position, const Object016cc378 *entry); /* derived name */
 void FUN_0087a660(Object016cc378 *entry, const Vec2 *position); /* derived name */

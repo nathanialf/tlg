@@ -51,19 +51,6 @@ Name D_580e76c(D_15895ca);
 Name D_580e6b8(D_15895d2, false);
 Name D_580e6bc(D_15895ec, false);
 
-/* derived name: projected() of tlg_game_transform00c587f0.h over the rows the projector's matrices
- * are made of: a point through the matrix, scaled by one over the fourth component it gets, that
- * component's column read first */
-static inline Float4A projected(const Matrix016b9e98 &matrix, const Float4A &point)
-{
-    const Row016b85e0 *m = matrix.rows;
-    const float w = point.x * m[0].w + point.y * m[1].w + point.z * m[2].w + m[3].w;
-    const float scale = 1.0f / w;
-    return Float4A((point.x * m[0].x + point.y * m[1].x + point.z * m[2].x + m[3].x) * scale,
-                   (point.x * m[0].y + point.y * m[1].y + point.z * m[2].y + m[3].y) * scale,
-                   (point.x * m[0].z + point.y * m[1].z + point.z * m[2].z + m[3].z) * scale, 1.0f);
-}
-
 /* derived name: a matrix's inverse by cofactors over the 2x2 minors of its last two and its first
  * two columns; where the determinant's size is not over 1e-5 the rows are the unit's own vector
  * constants. Not inverse() of tlg_game_transform00c587f0.h, whose signs stand otherwise.
@@ -75,45 +62,45 @@ static inline Float4A projected(const Matrix016b9e98 &matrix, const Float4A &poi
  * 0x606be2). In the third and the fourth row they are made in the order of the rows they come
  * from (0x606ca3 to 0x606cc9, 0x606d0a to 0x606d39). The minors of the first two columns are
  * made behind the test (0x606b02 to 0x606b7e) */
-static inline void inverseOf(Matrix01343890 *out, const Matrix016b9e98 &matrix)
+static inline void inverseOf(Matrix01343890 *out, const Matrix01343890 &matrix)
 {
-    const Row016b85e0 *m = matrix.rows;
+    const Float4A *m = matrix.rows;
     Matrix01343890 result;
-    const float zw01 = m[0].z * m[1].w - m[1].z * m[0].w;
-    const float zw02 = m[0].z * m[2].w - m[2].z * m[0].w;
-    const float zw03 = m[0].z * m[3].w - m[3].z * m[0].w;
-    const float zw12 = m[1].z * m[2].w - m[2].z * m[1].w;
-    const float zw13 = m[1].z * m[3].w - m[3].z * m[1].w;
-    const float zw23 = m[2].z * m[3].w - m[3].z * m[2].w;
-    const float cofactor0 = m[1].y * zw23 - m[2].y * zw13 + m[3].y * zw12;
-    const float cofactor1 = m[0].y * zw23 + (m[3].y * zw02 - m[2].y * zw03);
-    const float cofactor2 = m[0].y * zw13 + (m[3].y * zw01 - m[1].y * zw03);
-    const float cofactor3 = m[0].y * zw12 + (m[2].y * zw01 - m[1].y * zw02);
+    const float zw01 = m[0][2] * m[1][3] - m[1][2] * m[0][3];
+    const float zw02 = m[0][2] * m[2][3] - m[2][2] * m[0][3];
+    const float zw03 = m[0][2] * m[3][3] - m[3][2] * m[0][3];
+    const float zw12 = m[1][2] * m[2][3] - m[2][2] * m[1][3];
+    const float zw13 = m[1][2] * m[3][3] - m[3][2] * m[1][3];
+    const float zw23 = m[2][2] * m[3][3] - m[3][2] * m[2][3];
+    const float cofactor0 = m[1][1] * zw23 - m[2][1] * zw13 + m[3][1] * zw12;
+    const float cofactor1 = m[0][1] * zw23 + (m[3][1] * zw02 - m[2][1] * zw03);
+    const float cofactor2 = m[0][1] * zw13 + (m[3][1] * zw01 - m[1][1] * zw03);
+    const float cofactor3 = m[0][1] * zw12 + (m[2][1] * zw01 - m[1][1] * zw02);
     const float determinant =
-        m[0].x * cofactor0 - m[1].x * cofactor1 + m[2].x * cofactor2 - m[3].x * cofactor3;
+        m[0][0] * cofactor0 - m[1][0] * cofactor1 + m[2][0] * cofactor2 - m[3][0] * cofactor3;
     if (fabsf(determinant) > 1e-5f) {
-        const float xy01 = m[0].x * m[1].y - m[0].y * m[1].x;
-        const float xy02 = m[0].x * m[2].y - m[0].y * m[2].x;
-        const float xy03 = m[0].x * m[3].y - m[0].y * m[3].x;
-        const float xy12 = m[1].x * m[2].y - m[1].y * m[2].x;
-        const float xy13 = m[1].x * m[3].y - m[1].y * m[3].x;
-        const float xy23 = m[2].x * m[3].y - m[2].y * m[3].x;
+        const float xy01 = m[0][0] * m[1][1] - m[0][1] * m[1][0];
+        const float xy02 = m[0][0] * m[2][1] - m[0][1] * m[2][0];
+        const float xy03 = m[0][0] * m[3][1] - m[0][1] * m[3][0];
+        const float xy12 = m[1][0] * m[2][1] - m[1][1] * m[2][0];
+        const float xy13 = m[1][0] * m[3][1] - m[1][1] * m[3][0];
+        const float xy23 = m[2][0] * m[3][1] - m[2][1] * m[3][0];
         const float scale = 1.0f / determinant;
         const float negated = -scale;
         result.rows[0].set(cofactor0 * scale, cofactor1 * negated, cofactor2 * scale,
                            cofactor3 * negated);
-        result.rows[1].set((m[1].x * zw23 + (m[3].x * zw12 - m[2].x * zw13)) * negated,
-                           (m[0].x * zw23 + (m[3].x * zw02 - m[2].x * zw03)) * scale,
-                           (m[0].x * zw13 + (m[3].x * zw01 - m[1].x * zw03)) * negated,
-                           (m[0].x * zw12 + (m[2].x * zw01 - m[1].x * zw02)) * scale);
-        result.rows[2].set((m[1].w * xy23 - m[2].w * xy13 + m[3].w * xy12) * scale,
-                           (m[0].w * xy23 - m[2].w * xy03 + m[3].w * xy02) * negated,
-                           (m[0].w * xy13 - m[1].w * xy03 + m[3].w * xy01) * scale,
-                           (m[0].w * xy12 - m[1].w * xy02 + m[2].w * xy01) * negated);
-        result.rows[3].set((m[1].z * xy23 - m[2].z * xy13 + m[3].z * xy12) * negated,
-                           (m[0].z * xy23 - m[2].z * xy03 + m[3].z * xy02) * scale,
-                           (m[0].z * xy13 - m[1].z * xy03 + m[3].z * xy01) * negated,
-                           (m[0].z * xy12 - m[1].z * xy02 + m[2].z * xy01) * scale);
+        result.rows[1].set((m[1][0] * zw23 + (m[3][0] * zw12 - m[2][0] * zw13)) * negated,
+                           (m[0][0] * zw23 + (m[3][0] * zw02 - m[2][0] * zw03)) * scale,
+                           (m[0][0] * zw13 + (m[3][0] * zw01 - m[1][0] * zw03)) * negated,
+                           (m[0][0] * zw12 + (m[2][0] * zw01 - m[1][0] * zw02)) * scale);
+        result.rows[2].set((m[1][3] * xy23 - m[2][3] * xy13 + m[3][3] * xy12) * scale,
+                           (m[0][3] * xy23 - m[2][3] * xy03 + m[3][3] * xy02) * negated,
+                           (m[0][3] * xy13 - m[1][3] * xy03 + m[3][3] * xy01) * scale,
+                           (m[0][3] * xy12 - m[1][3] * xy02 + m[2][3] * xy01) * negated);
+        result.rows[3].set((m[1][2] * xy23 - m[2][2] * xy13 + m[3][2] * xy12) * negated,
+                           (m[0][2] * xy23 - m[2][2] * xy03 + m[3][2] * xy02) * scale,
+                           (m[0][2] * xy13 - m[1][2] * xy03 + m[3][2] * xy01) * negated,
+                           (m[0][2] * xy12 - m[1][2] * xy02 + m[2][2] * xy01) * scale);
     } else {
         result.rows[0] = VECTOR_X.floats();
         result.rows[1] = VECTOR_Y.floats();

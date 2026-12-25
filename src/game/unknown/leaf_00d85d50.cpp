@@ -1,9 +1,9 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_node.h"
 #include "tlg_game_object016b85e0.h"
+#include "tlg_game_object016d16a0.h"
 
-extern const Type00503fb0 *D_59453d0; /* derived name: the type of the children searched */
-extern Type00503fb0 *D_5948180;       /* derived name: the type of the component answered */
+extern Type00503fb0 *D_5948180; /* derived name: the type of the component answered */
 
 /* derived names: what the walk below is given (FUN_00d826c0 builds it on
  * its frame, 0xd82ec2: sixteen bytes of zero, then a counted copy of a

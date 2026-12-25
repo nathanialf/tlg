@@ -76,7 +76,10 @@ class Object016b3a88 : public Object016b85e0 /* derived name */
     Object016b9108 *unknown250[7];
     AtomicRef0045c470<Object016bdb18> unknown288; /* +0x288: an object's links */
     int unknown290;                               /* +0x290: 0 from FUN_00ad77d0 */
-    int unknown294;                               /* +0x294: -1 from FUN_00ad77d0 */
+
+  public:
+    /* +0x294: -1 from FUN_00ad77d0; the modes set it from outside (FUN_00ac7130: 4 and 1) */
+    int unknown294;
 };
 
 #endif

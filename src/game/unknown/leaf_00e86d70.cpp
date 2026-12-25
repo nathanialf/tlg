@@ -16,8 +16,7 @@ void FUN_00e86d70(Object016ba190 *renderable, Object016be130 *emitter) /* derive
 {
     Member05938c40_38 *defaults = D_5938c40->unknown38;
     const AtomicRef0045c470<Object016b9108> batch = renderable->references68.at(0);
-    Object016b8a10 *material =
-        static_cast<Object016b8a10 *>(static_cast<Object016ba158 *>(batch.get())->held50.get());
+    Object016b8a10 *material = static_cast<Object016ba158 *>(batch.get())->held50.get();
     material->flags78 &= ~7;
     switch (emitter->blendMode) {
     case 0:
@@ -44,10 +43,9 @@ void FUN_00e86d70(Object016ba190 *renderable, Object016be130 *emitter) /* derive
         const unsigned orientations = animation->numOrientations;
         const float columns = keyframes == 0 ? 1.0f : float(keyframes);
         const float rows = orientations == 0 ? 1.0f : float(orientations);
-        static_cast<Object016b8b70 *>(material->definition.get())->texTilePan =
+        material->definition.get()->texTilePan =
             Float4A(1.0f / columns, 1.0f / rows, columns, rows);
     } else {
-        static_cast<Object016b8b70 *>(material->definition.get())->texTilePan =
-            Float4A(1.0f, 1.0f, 1.0f, 1.0f);
+        material->definition.get()->texTilePan = Float4A(1.0f, 1.0f, 1.0f, 1.0f);
     }
 }

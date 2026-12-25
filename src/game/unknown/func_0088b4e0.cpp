@@ -6,6 +6,7 @@
 #include "tlg_game_object016b85e0.h"
 #include "tlg_game_object01372e50.h"
 #include "tlg_game_characteranimationext.h"
+#include "tlg_game_object016d16a0.h"
 #include "tlg_libc.h"
 #include <functional>
 
@@ -31,41 +32,12 @@
  * other members are not traced. */
 void FUN_0088b2b0(const char *name); /* derived name: plays the named sound */
 
-/* derived name: whether the type is `of` or derives from it, the parents
- * walked here (the unit's own walk, not ::isKindOf: see FUN_008ab9e0) */
-inline bool isTypeOf(const Type00503fb0 *type, const Type00503fb0 *of)
-{
-    const Type00503fb0 *c = type;
-    while (c != of) {
-        c = c->parent;
-        if (!c)
-            return false;
-    }
-    return true;
-}
-
-/* derived name: the panel's first component of the type `kind` points to
- * or one derived from it, read under the panel's reader lock */
-inline Object01343880 *findComponent(Object016b85e0 *panel, const Type00503fb0 *kind)
-{
-    FUN_01331c10(&panel->readers);
-    Object01343880 *found = 0;
-    for (int i = 0; i < panel->components.size(); i++) {
-        if (isTypeOf(panel->components.at(i)->type, kind)) {
-            found = panel->components.at(i);
-            break;
-        }
-    }
-    __sync_fetch_and_sub(&panel->readers.count, 1);
-    return found;
-}
-
 /* the entry's text set: its panel's CharacterAnimationExt takes it as its
  * userdata */
 inline void setEntryText(Object016cc378 *entry, Name text)
 {
     if (Object016b85e0 *panel = entry->panel.get()) {
-        if (Object01343880 *widget = findComponent(panel, D_57db090))
+        if (Object01343880 *widget = panel->component(D_57db090))
             static_cast<CharacterAnimationExt *>(widget)->userdata = text;
     }
 }
@@ -128,20 +100,6 @@ struct Object057c9390 { /* derived name */
 
 extern Object057c9390 *D_57c9390;
 
-/* the entry of `self`'s list whose id is `id` (+0x28 of the item at +0x8 of
- * each 0x30-byte element) is given `text` (the entry's setter copies it,
- * 0x8aba47; the caller's copy is setText's parameter) */
-// NONMATCHING: 38/112 single-unit, 381 bytes for 395 (round 1227C): the widget search. The base indexes
-// the widgets signed under an unsigned counter (`movsxd rsi, ecx`, componentAt's form) and walks the type
-// in the link's rotation (the type compared before the loop, isKindOf inlined by the link from
-// func_00503fb0.cpp); with that form (::isKindOf a call in the unit) setText is no longer inlined here
-// and this function is inlined into the SetText closure, which the base calls out of line. The
-// widget is the panel's CharacterAnimationExt (its userdata at +0x88), the walk findComponent's.
-void FUN_008ab9e0(Owner0088b4e0 *self, unsigned id, const Name &text) /* derived name */
-{
-    setEntryText(self->entry(self->indexOf(id)), text);
-}
-
 struct SetText008ac030;
 
 /* the creating function's closure at rbp-0xa18 the four builders of entries
@@ -199,23 +157,23 @@ void FUN_008ac270(Entries008abb70 *closure, const Name *label,
 
 extern Name D_581e80c; /* derived name: the text an entry is cleared to */
 
-/* the creating function's setText as the refresh closure sees it: the
- * reference to the owner it captures (three loads to the owner, 0x8ac063);
- * both names taken by value, so the text is copied before the owner is read
- * (0x8ac07e, then 0x8ac09b) */
+/* slot 22's setText (0x8ab9e0): the entry whose item is named `id` shows
+ * `text`. It holds the creating function's reference to the owner (three
+ * loads to the owner, 0x8ac063); both names are taken by value, so the text is
+ * copied before the owner is read (0x8ac07e, then 0x8ac09b). A class of its own
+ * and no closure, inferred: the base calls it at every site (0x8ac0a1, 0x8b1e2f,
+ * 0x8b234f), where this build takes a closure of this body in line. */
 struct SetText008ac030 { /* derived name */
     Owner0088b4e0 **owner;
 
     void operator()(Name id, Name text) const
     {
-        FUN_008ab9e0(*owner, id.index, text);
+        setEntryText((*owner)->entry((*owner)->indexOf(id.index)), text);
     }
 };
 
 void FUN_0087acf0(Vec2 *position, const Object016cc378 *entry); /* derived name */
 void FUN_0087a660(Object016cc378 *entry, const Vec2 *position); /* derived name */
-
-extern const Type00503fb0 *D_59453d0; /* derived name: the type of Object016d16a0, "Mesh" */
 
 /* the creating function's closure FUN_008ac030 hands on to (0x8ac1a6): the
  * setText closure, the owner and a flag, each captured by reference */
@@ -439,7 +397,7 @@ void FUN_0088b4e0(Owner0088b4e0 *self) /* derived name */
                                a1,    b1,   a2,    b2,    a3,   b3,   a4,    b4,   a5,   a6,
                                b6,    a7,   yes,   no,    yes2, no2,  label, help, yes3, yes4,
                                yes5,  no3,  title, a1,    b1,   a2,   b2,    a3,   b3};
-    auto setText = [&owner](Name id, Name text) { FUN_008ab9e0(owner, id.index, text); };
+    SetText008ac030 setText = {&owner};
     auto clearTitle = [&setText, &title]() { setText(title, D_581e81c); };
     /* the list and its count taken by value: each read once (0x8af42a,
      * 0x8b10d5), the count stepped down after each entry (0x8b2126) */

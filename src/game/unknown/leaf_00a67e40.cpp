@@ -128,11 +128,9 @@ struct LinkEnd00a680d0 {
 /* the areas' debug draws, empty in the retail build: the areas, the box that
  * holds them, and the one link chosen when the used ends are not two for each
  * area */
-// NONMATCHING: 437 of 452 bytes (round 2524C). The areas' loop (0xa6810c to
-// 0xa68124) is deleted here where the base keeps it as an empty count, as this
-// build keeps the links' loop, whose draw stands behind a test; the links'
-// test of a negative index (0xa68259 to 0xa6825e) is gone here; the bounds are
-// six floats in the base (spills at rbp-0x54 to -0x68), one 32-byte value here.
+// NONMATCHING: the bounds are six floats in the base (spills at rbp-0x54 to
+// -0x68), one 32-byte value here; the link's index is loaded and then tested in
+// the base (0xa68259 to 0xa6825e), compared in memory here.
 void FUN_00a680d0(const Array05943280<Area00a67e40> &areas,
                   const Array05943280<Link00a680d0> &links,
                   const Array05943280<LinkEnd00a680d0> &ends,
@@ -141,8 +139,13 @@ void FUN_00a680d0(const Array05943280<Area00a67e40> &areas,
     if (!draws)
         return;
     if (draws->areas) {
-        for (unsigned i = 0; i < areas.size(); i++)
-            debugDrawObject(&areas.at(i));
+        for (unsigned i = 0; i < areas.size(); i++) {
+            /* a test stood ahead of the draw: the base keeps the loop as an
+             * empty count (0xa68114 to 0xa68124). Which test is inferred: the
+             * bounds' own below (0xa68180 to 0xa6818a) */
+            if (draws->areaIndex < 0 || (int)i == draws->areaIndex)
+                debugDrawObject(&areas.at(i));
+        }
     }
     if (draws->bounds) {
         Box00a67e40 bounds;
@@ -165,10 +168,15 @@ void FUN_00a680d0(const Array05943280<Area00a67e40> &areas,
                 used++;
         }
         if (used != areas.size() * 2) {
-            /* read once, ahead of the loop (0xa68259) */
-            int index = draws->linkIndex;
+            if (links.size() == 0)
+                return;
+            /* read once, behind the count's test and ahead of the loop (0xa68259) */
+            int linkIndex = draws->linkIndex;
             for (unsigned i = 0; i < links.size(); i++) {
-                if (index >= 0 && (int)i == index)
+                /* no link is drawn (0xa6825c to 0xa6825e) */
+                if (linkIndex < 0)
+                    return;
+                if ((int)i == linkIndex)
                     debugDrawObject(&links.at(i));
             }
         }

@@ -1,6 +1,7 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_node.h"
 #include "tlg_game_object016b85e0.h"
+#include "tlg_game_object016d16a0.h"
 
 /* derived names: the node under `node` whose type is D_5948b00's (or
  * derives from it) and whose int at +0x260 is `id`: the node's children of
@@ -15,7 +16,6 @@ struct Node00607090 : Object016b85e0 { /* derived name */
 
 extern const Type00503fb0 *D_5939080; /* derived name: the node's type */
 extern const Type00503fb0 *D_5948b00; /* derived name: the type of the node with an id */
-extern const Type00503fb0 *D_59453d0; /* derived name: the type not searched */
 
 Object016b85e0 *FUN_00607090(Object016b85e0 *node, const int &id) /* derived name */
 {

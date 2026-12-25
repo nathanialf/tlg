@@ -1,9 +1,198 @@
 /* src/libs/unknown/: library-region functions (below 0x1a3e00; docs/TARGETS.md) matched before their library is known. */
-/* The broad phase trees and layers, one unit in the base's address order (0x13cf50 to
+/* The broad phase trees and layers, one unit in the base's address order (0x13c340 to
  * 0x142bb0): 0x13e090's unswitched gather loop spends the compile's unswitch budget before
  * the layers' removals (docs/DECISIONS.md D42). */
 #include "tlg_hk_algorithm.h"
 #include "tlg_lib_unknown.h"
+
+/* A subtree waiting to be built (derived names), 32 bytes: the box around
+ * its bodies' centres, its run of the keys and the node it becomes. */
+struct BuildJob0013c340 /* derived name */
+{
+    hkAabb16 centres;
+    int start;
+    int count;
+    int nodeIndex;
+};
+
+/* Twice a box's centre: the sum of its bounds on each axis. derived name. */
+static inline void getCentreSum(const hkAabb16 &aabb, u32 (&sum)[3]) /* derived name */
+{
+    for (int i = 0; i < 3; i++) {
+        sum[i] = aabb.max[i] + aabb.min[i];
+    }
+}
+
+/* The box of such sums, in 32-bit words, made empty (0x13c57b to 0x13c5df:
+ * the minima all ones, the maxima zero). derived name. */
+static inline void setEmpty(hkAabbUint32 &sums) /* derived name */
+{
+    for (int i = 0; i < 3; i++) {
+        sums.min[i] = 0xffffffff;
+        sums.max[i] = 0;
+    }
+}
+
+/* It grown by one body's (0x13c676 to 0x13c6b4). derived name. */
+static inline void includeCentreSum(hkAabbUint32 &sums, const u32 (&sum)[3]) /* derived name */
+{
+    for (int i = 0; i < 3; i++) {
+        sums.max[i] = hkMath::max2(sums.max[i], sum[i]);
+    }
+    for (int i = 0; i < 3; i++) {
+        sums.min[i] = hkMath::min2(sums.min[i], sum[i]);
+    }
+}
+
+/* It halved into a box of centres (0x13ca3f to 0x13caba), whose keys no
+ * job reads. derived name. */
+static inline void halveSums(const hkAabbUint32 &sums, hkAabb16 &centres) /* derived name */
+{
+    for (int i = 0; i < 3; i++) {
+        centres.min[i] = u16(sums.min[i] >> 1);
+        centres.max[i] = u16(sums.max[i] >> 1);
+    }
+}
+
+/* A job's run of the keys split at the centre of the longest axis of its
+ * centres' box (in half when that axis is shorter than 2), the two halves'
+ * centres' boxes grown as they are sorted; the first half's count made
+ * back. As the build over boxes splits its indices (0x196720), a function of
+ * its own: its three arrays of three words (-0x3c, -0x48, -0x54) stand ahead
+ * of the caller's job arrays in the frame. The run comes by value: its start is
+ * read once ahead of the extents (0x13c4cd), its count never again. derived
+ * name. */
+static inline int splitJob(const hkAabb16 &centres, int start, int count, const hknpBody *bodies,
+                           int *keys, hkAabb16 &centresA, hkAabb16 &centresB) /* derived name */
+{
+    u32 extent[3];
+    for (int i = 0; i < 3; i++) {
+        extent[i] = centres.max[i] - centres.min[i];
+    }
+    int axis = extent[0] < extent[1] ? 1 : 0;
+    if (extent[axis] < extent[2]) {
+        axis = 2;
+    }
+    // named: the base loads it alone (0x13c544), which -g leaves unfolded only for a named value
+    const u32 longest = extent[axis]; /* derived name */
+    int mid;
+    if (longest >= 2) {
+        const u32 split = centres.max[axis] + centres.min[axis];
+        hkAabbUint32 sumsA;
+        hkAabbUint32 sumsB;
+        setEmpty(sumsA);
+        setEmpty(sumsB);
+        int i = start;
+        int j = start + count - 1;
+        do {
+            u32 sumI[3];
+            while (i < j) {
+                getCentreSum(bodies[keys[i]].aabb, sumI);
+                if (sumI[axis] > split) {
+                    break;
+                }
+                includeCentreSum(sumsA, sumI);
+                i++;
+            }
+            u32 sumJ[3];
+            while (j > i) {
+                getCentreSum(bodies[keys[j]].aabb, sumJ);
+                if (sumJ[axis] <= split) {
+                    break;
+                }
+                includeCentreSum(sumsB, sumJ);
+                j--;
+            }
+            if (i >= j) {
+                break;
+            }
+            const int key = keys[i];
+            keys[i] = keys[j];
+            keys[j] = key;
+            includeCentreSum(sumsA, sumJ);
+            includeCentreSum(sumsB, sumI);
+            i++;
+            j--;
+        } while (i <= j);
+        halveSums(sumsA, centresA);
+        halveSums(sumsB, centresB);
+        mid = i;
+    } else {
+        centresA = centres;
+        centresB = centres;
+        mid = start + (count >> 1);
+    }
+    return mid - start;
+}
+
+/* A node's subtree built over the bodies the keys name, from a stack of
+ * jobs, as the build over boxes does it (0x196720): a job of fewer bodies
+ * than a leaf holds kept for the end, else its keys split and two nodes taken
+ * for the halves; then each kept job made one leaf (0x13de80). derived
+ * name. */
+// NONMATCHING: the six grows of each scan come out of the scheduler in another order
+// (0x13c676 to 0x13c6b4, 0x13c794 to 0x13c7ea; the exchange, 0x13c86e to 0x13c936, has the
+// maxima first), and the registers after them.
+void FUN_0013c340(BroadPhaseTree00142a40 *tree, int nodeIndex, const hkAabb16 *centres,
+                  const hknpBody *bodies, int *keys, int numKeys)
+{
+    hkInplaceArrayAligned16<BuildJob0013c340, 64, hkContainerTempAllocator> leafJobs;
+    { // the jobs' storage is given back before the leaves are made (0x13ce9d)
+        hkInplaceArrayAligned16<BuildJob0013c340, 64, hkContainerTempAllocator> jobs;
+        BuildJob0013c340 &first = *jobs.expandByUnchecked(1);
+        first.start = 0;
+        first.count = numKeys;
+        first.centres = *centres;
+        first.nodeIndex = nodeIndex;
+        while (jobs.getSize()) {
+            const BuildJob0013c340 job = jobs[jobs.getSize() - 1];
+            jobs.popBack();
+            const int count = job.count;
+            if (count < tree->maxLeafEntries) {
+                leafJobs.pushBack(job);
+                continue;
+            }
+            hkAabb16 centresB;
+            hkAabb16 centresA;
+            const int countA =
+                splitJob(job.centres, job.start, count, bodies, keys, centresA, centresB);
+            BuildJob0013c340 jobA;
+            BuildJob0013c340 jobB;
+            // each job has its node ahead of the parent's link (0x13cafb, 0x13cb2e)
+            int indexA;
+            tree->nodes.FUN_00196630(&indexA);
+            jobA.nodeIndex = indexA;
+            tree->nodes.elements[job.nodeIndex].children[0] = indexA;
+            int indexB;
+            tree->nodes.FUN_00196630(&indexB);
+            jobB.nodeIndex = indexB;
+            tree->nodes.elements[job.nodeIndex].children[1] = indexB;
+            const int countB = count - countA;
+
+            jobB.centres = centresB;
+            jobB.start = job.start + countA;
+            jobB.count = countB;
+            if (countB < tree->maxLeafEntries) {
+                leafJobs.pushBack(jobB);
+            } else {
+                jobs.pushBack(jobB);
+            }
+            jobA.centres = centresA;
+            jobA.start = job.start;
+            jobA.count = countA;
+            if (countA < tree->maxLeafEntries) {
+                leafJobs.pushBack(jobA);
+            } else {
+                jobs.pushBack(jobA);
+            }
+        }
+    }
+
+    for (int i = 0; i < leafJobs.getSize(); i++) {
+        const BuildJob0013c340 &job = leafJobs[i];
+        FUN_0013de80(tree, job.nodeIndex, bodies, keys + job.start, job.count);
+    }
+}
 
 void BroadPhaseTree00142a40::FUN_0013cf50(u32 bodyIndex, const hknpBody *bodies)
 {
@@ -12,7 +201,7 @@ void BroadPhaseTree00142a40::FUN_0013cf50(u32 bodyIndex, const hknpBody *bodies)
     numEntries++;
     const hkAabb16 &aabb = bodies[bodyIndex].aabb;
     for (int i = 0; i < 3; i++) {
-        entry.centre2[i] = (aabb.max[i] >> 1) + (aabb.min[i] >> 1);
+        entry.centre.sum[i] = (aabb.max[i] >> 1) + (aabb.min[i] >> 1);
     }
 
     int leafIndex;
@@ -26,7 +215,7 @@ void BroadPhaseTree00142a40::FUN_0013cf50(u32 bodyIndex, const hknpBody *bodies)
         buckets[bucketIndex].numEntries = 0;
         leafIndex = root;
     } else {
-        leafIndex = FUN_001981e0(&nodes.elements[root], this, entry.centre2, -1);
+        leafIndex = FUN_001981e0(&nodes.elements[root], this, entry.centre.sum, -1);
     }
     FUN_0013bc20(&entry, 1, bodies, this, leafIndex);
     nodes.FUN_00197610(&nodes.elements[root]);
@@ -201,11 +390,11 @@ void FUN_0013de80(BroadPhaseTree00142a40 *tree, int nodeIndex, hknpBody *bodies,
 static inline void includeCentre(hkAabb16 &aabb, const BroadPhaseTree00142a40::Entry &entry)
 {
     for (int i = 0; i < 3; i++) {
-        const u16 centre = u16(entry.centre2[i] >> 1);
+        const u16 centre = u16(entry.centre.sum[i] >> 1);
         aabb.max[i] = aabb.max[i] <= centre ? centre : aabb.max[i];
     }
     for (int i = 0; i < 3; i++) {
-        const u16 centre = u16(entry.centre2[i] >> 1);
+        const u16 centre = u16(entry.centre.sum[i] >> 1);
         aabb.min[i] = aabb.min[i] >= centre ? centre : aabb.min[i];
     }
 }
@@ -246,9 +435,9 @@ static inline void appendEntries(BroadPhaseTree00142a40::Entry *list,
     for (int i = 0; i < bucket.numEntries; i++) {
         const hkAabb16 &entry = bucket.entries[i];
         list[i].key = entryKey(entry);
-        list[i].centre2[0] = entry.min[0] + entry.max[0];
-        list[i].centre2[1] = entry.min[1] + entry.max[1];
-        list[i].centre2[2] = entry.min[2] + entry.max[2];
+        list[i].centre.sum[0] = entry.min[0] + entry.max[0];
+        list[i].centre.sum[1] = entry.min[1] + entry.max[1];
+        list[i].centre.sum[2] = entry.min[2] + entry.max[2];
     }
 }
 
@@ -256,14 +445,16 @@ static inline void appendEntries(BroadPhaseTree00142a40::Entry *list,
 // sake (its first and fourth arguments are not read, so 3.3's
 // DeadArgumentElimination passes neither from a caller in this unit); in
 // progress (docs/NOTES.md, Rounds 56 to 58). The frame is the base's under
-// D35. Classified (Round 58): the leaf jobs' gather loop is unswitched on
-// the split test in the base (two copies, the loop's guard before the
-// test), the shape D21 parks for 0x187750, which 3.3 makes only with the
-// non-trivial unswitch -O2 does not run. Open beside it: the centres box is
-// promoted across the gather loop's calls in the base, which needs
-// FUN_0013c340 defined in this unit (its centres argument then nocapture,
-// so the box does not escape); the two dissolve loops' block order and the
-// extent's reload after the left one; the jobs' size reload.
+// D35. Classified: the leaf jobs' gather loop stands twice in the base
+// (0x140250, 0x140430), split on the split test behind the loop's guard
+// (0x140221, 0x140237): the unswitch at -O2 of D42, which the installed
+// compiler does not make (D173). Open beside it: the centres box is promoted
+// across the gather loop's calls in the base, which needs FUN_0013c340
+// defined in this unit (its centres argument then nocapture, so the box does
+// not escape); the two dissolve loops' block order; the extent, read and
+// shifted again behind the left one (0x13f2ec, 0x13ed26); the dissolved
+// boxes' stores, counted from the key in the base (0x13f22c); the other
+// buffer's index, shifted once in the base (0x13eaef).
 void FUN_0013e090(BroadPhaseLayers00142a40 *layers, BroadPhaseTree00142a40 *tree,
                   const hknpBody *bodies, int layer, bool keepAabbs, int maxAgedLeaves)
 {
@@ -407,19 +598,17 @@ void FUN_0013e090(BroadPhaseLayers00142a40 *layers, BroadPhaseTree00142a40 *tree
     leafJobs.reserve(hkContainerTempAllocator::get(), tree->numLeaves);
     LocalBuffer<Entry> buffers[2] = {tree->numEntries, tree->numEntries};
     TempInplaceArray<Job, 64> jobs;
-    {
-        Job &job = jobs.expandOne(hkContainerTempAllocator::get());
-        job.node = tree->root;
-        job.start = 0;
-        job.numInherited = 0;
-        job.count = tree->numEntries;
-        job.buffer = 0;
-        job.item = 0;
-    }
+    Job &first = *jobs.expandByUnchecked(1);
+    first.node = tree->root;
+    first.start = 0;
+    first.numInherited = 0;
+    first.count = tree->numEntries;
+    first.buffer = 0;
+    first.item = 0;
     TempInplaceArray<int, 64> droppedNodes;
-    do {
-        const Job job = jobs[jobs.size - 1];
-        jobs.size--;
+    while (jobs.getSize()) {
+        const Job job = jobs[jobs.getSize() - 1];
+        jobs.popBack();
         const int other = job.buffer ^ 1;
         Node *node = &tree->nodes.elements[job.node];
         if (node->children[1] == Node::NO_CHILD || job.count <= tree->maxLeafEntries) {
@@ -472,6 +661,11 @@ void FUN_0013e090(BroadPhaseLayers00142a40 *layers, BroadPhaseTree00142a40 *tree
         const u32 middle = (aabb.max[axis] >> 1) + (aabb.min[axis] >> 1);
         const u32 slack = u32(extent[axis]) >> 4;
 
+        /* The other buffer, behind the loop that reads it by index (0x13eb71):
+         * its place is made once (0x13ecc1), and the two loops that dissolve
+         * leaves (0x13f210, 0x13f3b1) and the partition read through it. */
+        const LocalBuffer<Entry> &inherited = buffers[other]; /* derived name */
+
         /* A leaf that reaches well past the middle on the other side, and
          * has not aged, is dissolved into the boxes the children inherit. */
         const u32 upper = middle + slack;
@@ -486,9 +680,9 @@ void FUN_0013e090(BroadPhaseLayers00142a40 *layers, BroadPhaseTree00142a40 *tree
                 if (leaves.removed[leafIndex] || leaves.aabbs[leafIndex].max[axis] <= upper) {
                     continue;
                 }
-                appendEntries(buffers[other].data + job.start + numInherited, bucket);
-                tree->freeBuckets.pushBack(bucketIndex);
+                appendEntries(inherited.data + (job.start + numInherited), bucket);
                 numInherited += bucket.numEntries;
+                tree->freeBuckets.pushBack(bucketIndex);
                 tree->numLeaves--;
                 leaves.removed[leafIndex] = true;
             }
@@ -505,9 +699,9 @@ void FUN_0013e090(BroadPhaseLayers00142a40 *layers, BroadPhaseTree00142a40 *tree
                 if (leaves.removed[leafIndex] || leaves.aabbs[leafIndex].min[axis] >= lower) {
                     continue;
                 }
-                appendEntries(buffers[other].data + job.start + numInherited, bucket);
-                tree->freeBuckets.pushBack(bucketIndex);
+                appendEntries(inherited.data + (job.start + numInherited), bucket);
                 numInherited += bucket.numEntries;
+                tree->freeBuckets.pushBack(bucketIndex);
                 tree->numLeaves--;
                 leaves.removed[leafIndex] = true;
                 numRightEntries -= bucket.numEntries;
@@ -523,11 +717,15 @@ void FUN_0013e090(BroadPhaseLayers00142a40 *layers, BroadPhaseTree00142a40 *tree
         Entry *left = leftStart;
         Entry *right = rightStart;
         for (int i = 0; i < numInherited; i++) {
-            const Entry entry = buffers[other].data[job.start + i];
-            if (entry.centre2[axis] > 2 * middle) {
-                *right-- = entry;
+            const Entry entry = inherited.data[job.start + i];
+            if (entry.centre.sum[axis] > 2 * middle) {
+                right->key = entry.key;
+                right->centre = entry.centre;
+                right--;
             } else {
-                *left++ = entry;
+                left->key = entry.key;
+                left->centre = entry.centre;
+                left++;
             }
         }
         const int split = job.start + int(right - leftStart) + 1;
@@ -545,34 +743,38 @@ void FUN_0013e090(BroadPhaseLayers00142a40 *layers, BroadPhaseTree00142a40 *tree
         if (numLeftEntries == 0) {
             *node = nodes[rightChild];
             tree->nodes.FUN_00198a20(rightChild);
-            droppedNodes.expandOne(hkContainerTempAllocator::get()) = leftChild;
+            droppedNodes.pushBack(hkContainerTempAllocator::get(), leftChild);
             rightNode = job.node;
         }
         if (job.count == numLeftEntries) {
             *node = nodes[leftChild];
             tree->nodes.FUN_00198a20(leftChild);
-            droppedNodes.expandOne(hkContainerTempAllocator::get()) = rightChild;
+            droppedNodes.pushBack(hkContainerTempAllocator::get(), rightChild);
             leftNode = job.node;
         }
+        /* Each side's job is made whole ahead of the array's question (0x13f011,
+         * 0x13f0ae) and counted last (0x13f089, 0x13f13b). */
         if (numLeftEntries != 0) {
-            Job &leftJob = jobs.expandOne(hkContainerTempAllocator::get());
+            Job leftJob;
             leftJob.node = leftNode;
             leftJob.start = job.start;
             leftJob.numInherited = int(left - leftStart);
             leftJob.count = numLeftEntries;
             leftJob.buffer = other;
             leftJob.item = leftItem;
+            jobs.pushBack(hkContainerTempAllocator::get(), leftJob);
         }
         if (job.count != numLeftEntries) {
-            Job &rightJob = jobs.expandOne(hkContainerTempAllocator::get());
+            Job rightJob;
             rightJob.node = rightNode;
             rightJob.start = split;
             rightJob.numInherited = int(rightStart - right);
             rightJob.count = job.count - numLeftEntries;
             rightJob.buffer = other;
             rightJob.item = rightItem;
+            jobs.pushBack(hkContainerTempAllocator::get(), rightJob);
         }
-    } while (jobs.size != 0);
+    }
 
     /* The dropped subtrees' nodes back to the pool. */
     for (int i = 0; i < droppedNodes.size; i++) {
@@ -641,8 +843,8 @@ void FUN_0013e090(BroadPhaseLayers00142a40 *layers, BroadPhaseTree00142a40 *tree
                     for (int j = 0; j < bucket.numEntries; j++) {
                         keys.pushBackUnchecked(int(entryKey(bucket.entries[j])));
                     }
-                    tree->freeBuckets.pushBack(bucketIndex);
                     numKeys += bucket.numEntries;
+                    tree->freeBuckets.pushBack(bucketIndex);
                     tree->numLeaves--;
                 }
                 if (leafNodes[i] != leafJob.node) {

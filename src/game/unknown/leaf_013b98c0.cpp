@@ -4,6 +4,7 @@
 #include "tlg_game_node.h"
 #include "tlg_game_object016b85e0.h"
 #include "tlg_game_object016b9108.h"
+#include "tlg_game_object016d16a0.h"
 #include "tlg_types.h"
 
 /* derived names: slot 13 of the vtable at 0x16d22f0 (its pointer at
@@ -113,7 +114,6 @@ void FUN_013b98c0(Object013b98c0 *, void *, Owner013b98c0 *owner) /* derived nam
 }
 
 /* derived names: the types asked for; not traced */
-extern const Type00503fb0 *D_59453d0; /* the node's */
 extern const Type00503fb0 *D_5948f08; /* the component's */
 
 struct Object05938c40 { /* derived name: the object, seen from here */

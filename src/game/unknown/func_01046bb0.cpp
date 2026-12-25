@@ -638,8 +638,16 @@ inline void Object016c0ed8::readRate()
     unknown194.rate1b4 = owner28->rateOf(name21c)->values.on;
 }
 
+/* derived name: a colour drawn solid, its own alpha left out (0x1039773 to 0x103978c, 0x103991e to
+ * 0x1039937) */
+static inline Float4A solid(const Float4A &colour)
+{
+    return Float4A(colour.x, colour.y, colour.z, 1.0f);
+}
+
 /* derived name: a leg moved with the hip so that its foot reaches its frame (0x10395fb to
- * 0x10397b0, 0x10397b3 to 0x103995b) */
+ * 0x10397b0, 0x10397b3 to 0x103995b). The colour is made in the call's own arguments: the slot is
+ * read ahead of the palette's guard (0x1039689 and 0x103968d, 0x103983c and 0x1039840). */
 inline void Object016c0ed8::moveLeg(Track016d5458 &leg, const Frame016c1128 &hip,
                                     const Frame016c1128 &foot)
 {
@@ -651,8 +659,7 @@ inline void Object016c0ed8::moveLeg(Track016d5458 &leg, const Frame016c1128 &hip
     moved->FUN_013f4950();
     moved->FUN_013f51e0();
     moved->toLocal(1);
-    const Float4A &colour = debugColor(0);
-    moved->FUN_001af750(Float4A(colour.x, colour.y, colour.z, 1.0f),
+    moved->FUN_001af750(solid(debugColor(0)),
                         static_cast<const Track016d54f8 *>(leg.owner)->instance()->debugBits(4),
                         0.015f);
 }
@@ -660,8 +667,9 @@ inline void Object016c0ed8::moveLeg(Track016d5458 &leg, const Frame016c1128 &hip
 /* derived name: whether a foot stays where it stands: the body still in the same animation and at
  * rest, the leg's third bone near where it was (0x1037b1c to 0x1037fe2). The foot's ground is
  * reached behind the names' test (0x1037d29). The leg's kept frame is chosen behind the other
- * tests (0x1037e86, 0x1037e8d). The foot's number is an int (the loop's one movsxd of it,
- * 0x1037d26, read at 0x1037d29 and 0x1037e93). */
+ * tests (0x1037e86, 0x1037e8d). Each way out asks for its own colour (the palette's guard read at
+ * 0x1037d59, 0x1037e7b and, for the last test's two, 0x1037ec7). The foot's number is an int
+ * (the loop's one movsxd of it, 0x1037d26, read at 0x1037d29 and 0x1037e93). */
 inline int Object016c0ed8::staysPut(int foot)
 {
     const Name before(name1180);
@@ -673,16 +681,23 @@ inline int Object016c0ed8::staysPut(int foot)
         else
             name1180 = Name();
     }
-    int stays = 0;
-    if (before == name1180 && collections1190[foot].holds() &&
-        lengthSquared(unknown1040.x, unknown1040.y, unknown1040.z) <= 1e-10f) {
-        const Float4A &now = foot ? tracke90.kept(2, 0).unknown0 : trackd50.kept(2, 0).unknown0;
-        const Float4A &last = reinterpret_cast<const Float4A &>(unknown17f0[foot]);
-        if (lengthSquared(now.x - last.x, now.y - last.y, now.z - last.z) <= 0.04f)
-            stays = 1;
+    if (!(before == name1180)) {
+        drawState(0, debugColor(6));
+        return 0;
     }
-    drawState(stays, debugColor(stays ? 4 : 6));
-    return stays;
+    if (!collections1190[foot].holds() ||
+        lengthSquared(unknown1040.x, unknown1040.y, unknown1040.z) > 1e-10f) {
+        drawState(0, debugColor(6));
+        return 0;
+    }
+    const Float4A &now = foot == 0 ? trackd50.kept(2, 0).unknown0 : tracke90.kept(2, 0).unknown0;
+    const Float4A &last = reinterpret_cast<const Float4A &>(unknown17f0[foot]);
+    if (lengthSquared(now.x - last.x, now.y - last.y, now.z - last.z) > 0.04f) {
+        drawState(0, debugColor(6));
+        return 0;
+    }
+    drawState(1, debugColor(4));
+    return 1;
 }
 
 /* derived names: one step of the instance, the run of tlg_game_object016c1520's FUN_010e9860 over
@@ -936,21 +951,21 @@ void Object016c0ed8::FUN_01035ba0(Context016b4560 *context) /* derived name */
                 else
                     FUN_01047160(&unknown1810[i], 1.0f, 9.0f, track270.step());
 
-                /* 0x1038c3c to 0x1038e11: the point under the foot */
-                Float4A point;
+                /* 0x1038c3c to 0x1038e11: the point under the foot, one vector (written whole at
+                 * 0x1038d28, 0x1038d59 and 0x1038e08); where it is blended with the frame the foot
+                 * stands in it is asked for again (0x1038d67 to 0x1038dca), and only then its share
+                 * read (0x1038dc2) */
+                Vector4 point;
                 if (isHit) {
-                    point = found.point(i);
+                    point = Vector4(found.point(i));
                     if (!isFree) {
+                        const Vector4 under(found.point(i));
                         const float share = unknown1810[i];
-                        const float rest = 1.0f - share;
-                        point = Float4A(rest * point.x + share * stand.unknown0.x,
-                                        rest * point.y + share * stand.unknown0.y,
-                                        rest * point.z + share * stand.unknown0.z,
-                                        rest * point.w + share * stand.unknown0.w);
+                        point.v = _mm_set1_ps(1.0f - share) * under.v +
+                                  _mm_set1_ps(share) * Vector4(stand.unknown0).v;
                     }
                 } else {
-                    const Vector4Loop &place = feeta90.at(i).place;
-                    point = Float4A(place.v[0], place.v[1], place.v[2], place.v[3]);
+                    point = Vector4(feeta90.at(i).place);
                 }
 
                 /* 0x1038e11 to 0x1038f54 */
@@ -964,13 +979,15 @@ void Object016c0ed8::FUN_01035ba0(Context016b4560 *context) /* derived name */
                 /* 0x1038f54 to 0x103915b: the height the plane is awaited at */
                 FootPlane010391bd &plane = planes10c0[i];
                 if ((plane.flags & 2) && holdsHit(mark)) {
-                    if (fabsf(plane.point.y - point.y) > _pred_after_threshold) {
+                    /* the difference or its negation (0x1038fb6 to 0x1038fc3) */
+                    const float ground = lane(point.v, 1);
+                    const float height = plane.point.y - ground;
+                    if ((height > 0.0f ? height : -height) > _pred_after_threshold) {
                         unknown116c[i] = 0;
                     } else {
                         unknown116c[i] = 1;
                         const float rate = track270.isRestarted() ? 0.0f : unknown117c;
-                        unknown1174[i] =
-                            rate * (point.y - plane.point.y) * track270.step() + point.y;
+                        unknown1174[i] = rate * (ground - plane.point.y) * track270.step() + ground;
                     }
                     if (!crack) {
                         float sink = 0.0f;
@@ -999,8 +1016,12 @@ void Object016c0ed8::FUN_01035ba0(Context016b4560 *context) /* derived name */
 
                 /* 0x103915b to 0x10391dc */
                 const float speed2 = lengthSquared(unknown1040.x, unknown1040.y, unknown1040.z);
-                if ((plane.flags & 2) && speed2 < 1e-10f && !holdsHit(mark))
-                    plane.unknown2c = 1;
+                if (plane.flags & 2) {
+                    /* asked ahead of the speed's test (0x1039190 to 0x10391a1) */
+                    const bool isHeld = holdsHit(mark);
+                    if (speed2 < 1e-10f && !isHeld)
+                        plane.unknown2c = 1;
+                }
                 if (speed2 >= 1e-10f || track270.isRestarted())
                     plane.unknown2c = 0;
 

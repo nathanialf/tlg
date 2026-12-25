@@ -21,8 +21,8 @@ Object016b8a10::~Object016b8a10() {}
  * line by the link, is inferred from its caller, which tests the answer once
  * more after the reference is dropped (`test r13, r13` at 0xd2d6c3), as the
  * callers of Controller00471a40::target() do (0xa8d6c2, 0xa8d792) */
-Object016b9108 *Object016b8a10::materialDefinition() const
+Object016b8b70 *Object016b8a10::materialDefinition() const
 {
-    const Ref00503fb0<Object016b9108> held(definition);
+    const Ref00503fb0<Object016b8b70> held(definition);
     return held.get();
 }

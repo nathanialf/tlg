@@ -182,7 +182,11 @@ class Object016ac7c8 : public CharacterProxyExt /* derived name */
     /* +0x2020: built by the constructor (0x7052a5); FUN_010532f0 reads its wall's marks and
      * distances to the left and to the right (0x1059977 to 0x10599b8) */
     Object0136a700 sensors; /* derived name */
-    u8 unknown2588[0x26a8 - 0x2020 - sizeof(Object0136a700)];
+    u8 unknown2588[0x8];
+    /* +0x2590: the hits a landing's result is made from when the collection at +0x14d0 has none
+     * (0x722ae7 to 0x722b05) */
+    const Hits013685a0 *landingHits; /* derived name */
+    u8 unknown2598[0x110];
     /* +0x26a8, +0x26ac: "General_EventIdVolumeEnter", "General_EventIdVolumeLeave": the kinds of the
      * two messages of the second queue that name a volume (the type D_581cb60): one lists it below
      * (0x7217ea), the other takes it off (0x7218a0) */
@@ -264,6 +268,7 @@ static_assert(offsetof(Object016ac7c8, held660) == 0x660 &&
                   offsetof(Object016ac7c8, unknown1b90) == 0x1b90 &&
                   offsetof(Object016ac7c8, unknown1c00) == 0x1c00 &&
                   offsetof(Object016ac7c8, sensors) == 0x2020 &&
+                  offsetof(Object016ac7c8, landingHits) == 0x2590 &&
                   offsetof(Object016ac7c8, namedObjectKind) == 0x26c0 &&
                   offsetof(Object016ac7c8, fallDetector) == 0x2700 &&
                   offsetof(Object016ac7c8, secondFallDetector) == 0x2900 &&

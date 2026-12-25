@@ -337,6 +337,8 @@ def object_symbol_names(obj: Path) -> set[str]:
 
 
 _ALIASES: dict[tuple, tuple[dict[str, str], dict[str, str]]] = {}
+# a function's static object as the unit names it: `_ZZ<owner's encoding>E9D_<hex>`
+ODR_STATIC = re.compile(r"^_ZZ(.+)E9D_[0-9a-f]+$")
 
 
 def compiler_local_aliases(tu: str, obj: Path, ver: str) -> tuple[dict[str, str], dict[str, str]]:
@@ -416,8 +418,22 @@ def compiler_local_aliases(tu: str, obj: Path, ver: str) -> tuple[dict[str, str]
         wide_own = local_own | {n for n, (lk, _tls) in unit.defs.items()
                                 if lk == "external" and n.startswith("D_") and n not in refs
                                 and n not in renamed and "." not in n}
+        # (D176) or a function's static OBJECT of link-once linkage
+        # (`_ZZ<owner>E9D_<hex>`: a static of a function a header defines)
+        # that this unit alone defines, as it alone defines the owner: no
+        # other file holds a copy for the link to choose, so the name is this
+        # unit's alone. Tried last, on what the two proofs above leave unproven
+        odr_own = wide_own | {n for n, (lk, _tls) in unit.defs.items()
+                              if lk == "linkonce_odr" and n not in refs and n not in renamed and "." not in n
+                              and (m := ODR_STATIC.match(n))
+                              and all(x in by_tu.get(tu, ()) and sum(1 for t in by_tu.values() if x in t) == 1
+                                      for x in (n, "_Z" + m.group(1)))}
+        owns = [local_own]
+        for more in (wide_own, odr_own):
+            if more != owns[-1]:
+                owns.append(more)
         passes: list[tuple[dict[str, str], dict[str, str]]] = []
-        for own in ((local_own, wide_own) if wide_own != local_own else (local_own,)):
+        for own in owns:
             aliases, why = {}, {}
             stable = {n for n in refs if not gm.compiler_local(n) and n not in renamed and "." not in n}
             funcs = object_functions(obj)
@@ -508,12 +524,15 @@ def compiler_local_aliases(tu: str, obj: Path, ver: str) -> tuple[dict[str, str]
             passes.append((aliases, why))
             if not any(n not in aliases for n in names):
                 break
-        aliases = dict(passes[-1][0])
-        aliases.update(passes[0][0])
-        why = {n: w for n, w in passes[-1][1].items() if n not in aliases}
-        for n, w in passes[0][1].items():
-            if n not in aliases:
-                why.setdefault(n, w)
+        # an earlier pass's proof stands over a later one's
+        aliases = {}
+        for found, _w in reversed(passes):
+            aliases.update(found)
+        why = {}
+        for _found, w in reversed(passes):
+            for n, x in w.items():
+                if n not in aliases:
+                    why.setdefault(n, x)
     _ALIASES[key] = (aliases, why)
     return aliases, why
 

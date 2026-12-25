@@ -1,6 +1,7 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_array.h"
 #include "tlg_game_characteranimationext.h"
+#include "tlg_game_hits013685a0.h"
 #include "tlg_game_joints0148a5e0.h"
 #include "tlg_game_mover0059d4e0.h"
 #include "tlg_game_name.h"
@@ -343,6 +344,31 @@ void Object016ac7c8::FUN_007204d0(float elapsed)
                 standing = secondFallDetector.FUN_01368450();
                 Object016b9108 *hit = secondFallDetector.result().held.get();
                 ground = hit && hit->isKindOf(D_5946a58) ? static_cast<RigidBodyExt *>(hit) : 0;
+            }
+        }
+        /* the fall detected after the physics, and a dynamics that lands without its upper velocity
+         * tested: what the step itself hit is landed on when nothing else was, or when it is higher.
+         * Its result is the collection's third, else the first of the hits. INFERRED: `landed`, each
+         * arm's own answer (behind the hits' the result's `found` is not looked at, 0x722b0a) */
+        if (CustomProxyFlags & 0x20 && current->unknown24.unknownc &&
+            !current->unknown24.LandUpperVelocityTest) {
+            Result013685a0 result;
+            bool landed = false;
+            if (unknown14d0.unknown60 && unknown14d0.unknown8 == 2) {
+                if (unknown14d0.records130[2].found) {
+                    result = unknown14d0.records130[2];
+                    landed = true;
+                }
+            } else if (landingHits->entries.size()) {
+                result = Result013685a0(*landingHits, 0);
+                landed = true;
+            }
+            if (landed && (!onLand || result.point.y > standing.y)) {
+                onLand = 1;
+                standing = result.point;
+                landNormal = result.unknown40;
+                result1b20 = result;
+                ground = 0;
             }
         }
     }

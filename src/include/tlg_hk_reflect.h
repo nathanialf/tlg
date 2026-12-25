@@ -932,8 +932,9 @@ inline int hkNextPowerOf2(int value)
  * collide task's array at +0x40 starts its storage at +0x60, the world
  * contexts' at +0x2a0 at +0x2c0). derived
  * name. */
-template <typename T, int N> struct hkInplaceArrayAligned16 : public hkArray<T> /* derived name */ {
-    hkInplaceArrayAligned16() : hkArray<T>(storage, 0, N) {}
+template <typename T, int N, typename Allocator = hkContainerHeapAllocator>
+struct hkInplaceArrayAligned16 : public hkArray<T, Allocator> /* derived name */ {
+    hkInplaceArrayAligned16() : hkArray<T, Allocator>(storage, 0, N) {}
 
     int padding;
     T storage[N] __attribute__((aligned(16)));

@@ -24,6 +24,21 @@ template <class T> struct HeapArray0029ce80 : Array01343a80<T> { /* derived name
         if (this->capacity == 0)
             this->allocator = heap ? heap->index : currentHeapIndex();
     }
+
+    /* derived name: addUnique() with the block grown through the owner its header names, as
+     * pushOwned() grows it (0x133a210 to 0x133a2fb). The count is read again behind the search, which
+     * shows in the new element's index: 0 on the way past the search (0x133a218), the count behind it
+     * (0x133a241); an element that equals the value goes straight out (0x133a234) */
+    void addUniqueOwned(const T &value) /* derived name */
+    {
+        for (unsigned i = 0; i < this->count; ++i)
+            if (this->data[i] == value)
+                return;
+        unsigned index = this->count++;
+        if (this->count > this->capacity)
+            this->growOwned(this->count);
+        new (&this->data[index]) T(value);
+    }
 };
 
 #endif

@@ -4,27 +4,26 @@
 #define TLG_GAME_OBJECT016B9E98_H
 
 #include "tlg_types.h"
+#include "tlg_game_matrix01343890.h"
 #include "tlg_game_object016b85e0.h"
 
-/* derived name: a 4x4 transform of rows, the identity on construction,
- * row by row from the base's constants (0x15573a0, 0x1557390, 0x15573b0,
- * 0x15573c0: one `vmovaps` load of each, shared by the four in FUN_00d0b590) */
-struct Matrix016b9e98 { /* derived name */
-
-    Matrix016b9e98()
-    {
-        const Row016b85e0 axisX = {1.0f, 0.0f, 0.0f, 0.0f};
-        const Row016b85e0 axisY = {0.0f, 1.0f, 0.0f, 0.0f};
-        const Row016b85e0 axisZ = {0.0f, 0.0f, 1.0f, 0.0f};
-        const Row016b85e0 axisW = {0.0f, 0.0f, 0.0f, 1.0f};
-        rows[0] = axisX;
-        rows[1] = axisY;
-        rows[2] = axisZ;
-        rows[3] = axisW;
-    }
-
-    Row016b85e0 rows[4];
-};
+/* derived name: the identity, row by row from the base's constants (0x15573a0, 0x1557390,
+ * 0x15573b0, 0x15573c0: one `vmovaps` load of each, shared by the four in FUN_00d0b590). A
+ * value, so that the projector's matrices are made ahead of its other members, as the creator
+ * stores them */
+static inline Matrix01343890 identityMatrix() /* derived name */
+{
+    const Row016b85e0 axisX = {1.0f, 0.0f, 0.0f, 0.0f};
+    const Row016b85e0 axisY = {0.0f, 1.0f, 0.0f, 0.0f};
+    const Row016b85e0 axisZ = {0.0f, 0.0f, 1.0f, 0.0f};
+    const Row016b85e0 axisW = {0.0f, 0.0f, 0.0f, 1.0f};
+    Matrix01343890 result;
+    result.setRow(0, axisX);
+    result.setRow(1, axisY);
+    result.setRow(2, axisZ);
+    result.setRow(3, axisW);
+    return result;
+}
 
 /* derived names: the class whose vtable is at 0x16b9e98
  * (config/vtables.derived.base.txt, stored by its creator FUN_00d0b590 and by
@@ -49,11 +48,11 @@ class Object016b9e98 : public Object016b85e0 /* derived name */
     virtual ~Object016b9e98();
 
     u8 unknown238[0x8];
-    Matrix016b9e98 matrix240;  /* +0x240 */
-    Matrix016b9e98 matrix280;  /* +0x280 */
-    Matrix016b9e98 matrix2c0;  /* +0x2c0 */
+    Matrix01343890 matrix240;  /* +0x240 */
+    Matrix01343890 matrix280;  /* +0x280 */
+    Matrix01343890 matrix2c0;  /* +0x2c0 */
     Row016b85e0 matrix300[4];  /* +0x300: not stored by the creator */
-    Matrix016b9e98 matrix340;  /* +0x340 */
+    Matrix01343890 matrix340;  /* +0x340 */
     Row016b85e0 unknown380[6]; /* +0x380: zero from the creator */
     Row016b85e0 unknown3e0;    /* +0x3e0: zero from the creator */
     float screenOffset[2];     /* +0x3f0 */

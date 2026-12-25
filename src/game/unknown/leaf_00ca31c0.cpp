@@ -2,9 +2,9 @@
 #include "tlg_game_array.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object016b85e0.h"
+#include "tlg_game_object016d16a0.h"
 
 extern const Type00503fb0 *D_5948f08; /* derived name: FUN_00d4d100's type */
-extern const Type00503fb0 *D_59453d0; /* derived name */
 
 /* derived names: the components of the type at 0x5948f08 of a node and of
  * every node under it reached through children of the type at 0x59453d0 (or one

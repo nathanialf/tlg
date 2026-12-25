@@ -3,6 +3,7 @@
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object016b85e0.h"
+#include "tlg_game_object016d16a0.h"
 #include "tlg_game_object05945a38.h"
 #include "tlg_game_renderable008f3650.h"
 #include "tlg_hks.h"
@@ -10,7 +11,6 @@
 /* derived names: the types asked for; not traced */
 extern Type00503fb0 *D_5939080; /* the entity's */
 extern Type00503fb0 *D_5948f08; /* a shape component's: an entity with one gets none */
-extern Type00503fb0 *D_59453d0; /* the children's that are counted (at most one) */
 /* D_5948180: the child's component the shape takes (tlg_game_renderable008f3650.h) */
 extern Type00503fb0 *D_5946d30; /* the shape's */
 

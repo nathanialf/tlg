@@ -7176,10 +7176,16 @@ struct BroadPhaseTree00142a40 /* derived name */
     };
 
     /* A box on the rebuild's lists, 16 bytes: its body's key, then twice
-     * its centre (the sum of the bounds) on each axis. */
+     * its centre (the sum of the bounds) on each axis: a member of its own,
+     * 12 bytes, which the layer update copies behind the key (0x13ee09 to
+     * 0x13ee12, 0x13ee23 to 0x13ee2d). */
     struct Entry {
+        struct Centre /* derived name */ {
+            u32 sum[3]; /* derived name */
+        };
+
         u32 key;
-        u32 centre2[3];
+        Centre centre;
     };
 
     /* A tree of no nodes over the leaf size given (0x195ee0; the broad
@@ -7542,7 +7548,7 @@ void FUN_001985d0(int nodeIndex, const BroadPhaseTree00142a40 *tree, hkArray<int
  * under the box of their centres, 0x13de80 puts them in one leaf. derived
  * names. */
 void FUN_0013c340(BroadPhaseTree00142a40 *tree, int nodeIndex, const hkAabb16 *centres,
-                  const hknpBody *bodies, const int *keys, int numKeys); /* derived name */
+                  const hknpBody *bodies, int *keys, int numKeys); /* derived name */
 void FUN_0013de80(BroadPhaseTree00142a40 *tree, int nodeIndex, const hknpBody *bodies,
                   const int *keys, int numKeys); /* derived name */
 /* The leaf's own types (0x13de80): the bodies written (each body's

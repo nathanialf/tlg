@@ -12,6 +12,7 @@
 #include "tlg_game_node.h"
 #include "tlg_game_object00abf490.h"
 #include "tlg_game_object016aa220.h"
+#include "tlg_game_object016b3a88.h"
 #include "tlg_game_object016b85e0.h"
 #include "tlg_game_part016a9a38_388.h"
 #include "tlg_game_request00912740.h"
@@ -134,7 +135,9 @@ struct Part0043c0c0_348 { /* derived name */
 /* derived names: the state at +0x390: a byte at +0x2f (`cmp byte
  * [rax+0x2f], 0` at 0x4590db) */
 struct State004590c0 { /* derived name */
-    u8 unknown0[0x2f];
+    u8 unknown0[0x28];
+    float unknown28; /* +0x28: negative for none (FUN_00ac7130, 0xac73e1) */
+    u8 unknown2c[0x3];
     bool enabled;   /* +0x2f */
     u8 unknown30;   /* +0x30: compared with 0 (0x4426de, 0x4642d2) */
     bool unknown31; /* +0x31 */
@@ -339,7 +342,9 @@ struct SimpleSoldierAi2Ext : Object01343880 {
     Record00458fe0 *record; /* +0x3a8 */
     /* registered here and not read yet: "NeckLife" +0x3b8, "HelmetLife" +0x3bc, "debugDisp" +0x3ec,
      * "debugDispSoldier" +0x3f0, "debugSuspend" +0x3f4, "debugSoldier" +0x3f8 */
-    u8 unknown3b0[0x34];
+    Name name3b0;    /* +0x3b0: released when the first mode ends (0xac7154) */
+    bool unknown3b4; /* +0x3b4 */
+    u8 unknown3b5[0x2f];
     Name name3e4; /* +0x3e4 */
     u8 unknown3e8[0x18];
     Array05943280<u32> codes; /* +0x400 */
@@ -422,9 +427,10 @@ struct SimpleSoldierAi2Ext : Object01343880 {
     int unknowna74;   /* +0xa74 */
     Name namea78;     /* +0xa78 */
     u8 unknowna7c[0x4];
-    float timea80; /* +0xa80 */
-    u8 unknowna84[0x2e4];
-    Object016b9108 *unknownd68; /* +0xd68 */
+    float timea80;  /* +0xa80 */
+    int unknowna84; /* +0xa84: 1 from the first mode's end, when it is 0 (0xac73eb) */
+    u8 unknowna88[0x2e0];
+    Object016b3a88 *unknownd68; /* +0xd68: "SoldierVolumeEntity" (leaf_004673d0.cpp's) */
 
     /* leaf_0042e5e0.cpp; in line in FUN_00463a90 */
     int nextCondorState(const Part016a9a38_388 *part, bool noticed) const; /* derived name */

@@ -195,8 +195,7 @@ static inline void findBodies(HeapArray0029ce80<Object01343880 *> &bodies,
             continue;
         if (!component->isKindOf(D_5946a58))
             continue;
-        if (!bodies.contains(component))
-            bodies.pushOwned(component);
+        bodies.addUniqueOwned(component);
     }
 
     if (section.names.size() != 0) {
@@ -379,12 +378,11 @@ static inline void startContact(const JobDescriptor00d680b0 &descriptor,
 
 /* derived name: slot 5 of Object016c66e8 (its table's word at 0x16c6720): each section entered is
  * moved to its body and gathers the triangles about it. The task itself is not read */
-// NONMATCHING: 14,856 B of 15,022; 2,656 of 2,851 instructions in common with the registers and the
-// frame's offsets masked. Not written: the three loops over the grid's sizes (0x133b3ca, 122 B). Left, by
-// address: which registers hold the body and its rotation's address from 0x1339a1e to 0x1339dc5, the second
-// tests the base makes at 0x133c6a7 and 0x133ccb0 where ours goes past them, the products' order from
-// 0x133bdaf to 0x133c37a, which of the two selects at 0x133c39b and 0x133c3a0 is the outer one, the bodies'
-// heap index read ahead of their loop (0x133a192; FUN_0021e920, which is handed them, is not written)
+// NONMATCHING: the three loops over the grid's sizes (0x133b3ca, 122 B) are not written; registers,
+// spills, the order of some sums and two tests made again. Left, by address: which registers hold the
+// body and its rotation's address from 0x1339a1e to 0x1339dc5, the second tests the base makes at
+// 0x133c6a7 and 0x133ccb0 where ours goes past them, the products' order from 0x133bdaf to
+// 0x133c37a, and which of the two selects at 0x133c39b and 0x133c3a0 is the outer one
 void FUN_013398d0(Object013a6a50 *) /* derived name */
 {
     D_57c9f70.lock.lock();
@@ -407,6 +405,8 @@ void FUN_013398d0(Object013a6a50 *) /* derived name */
          * 0x1339c44), where an aligned vector copied by its lanes is two of 8 (0x133cb89) */
         Float4A up(static_cast<const Float4Data &>(ground.unknown40));
         const int groundTriangle = ground.pair60.unknown0;
+        /* made ahead of both tests (0x1339c1a) and handed on behind them (0x1339dc5) */
+        const Float4A &bodyRotation = body->frame10.rotation; /* derived name */
         int atHeld = 0;
         Float4A turn(unitRotation());
         Float4A offset;
@@ -425,12 +425,12 @@ void FUN_013398d0(Object013a6a50 *) /* derived name */
             offset.set(0.0f, 0.0f, 0.0f, 0.0f);
         }
         Float4A rotation;
-        FUN_013439c0(&rotation, &body->frame10.rotation, &turn);
+        FUN_013439c0(&rotation, &bodyRotation, &turn);
         section->place.rotation = rotation;
         section->place.position.set(offset.x + position.x, offset.y + position.y,
                                     offset.z + position.z, position.w);
         if (atHeld)
-            up = upOf(body->frame10.rotation);
+            up = upOf(bodyRotation);
 
         /* the place is read once, ahead of the box: its lanes stay in registers over the box's stores
          * (xmm9 to xmm11, 0x1339f2f to 0x1339f62) */

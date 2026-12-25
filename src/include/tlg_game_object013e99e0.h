@@ -11,10 +11,10 @@
 #include "tlg_game_object0139b6b0.h"
 #include "tlg_game_object016b85e0.h"
 #include "tlg_game_object016c7020.h"
+#include "tlg_game_object016d16a0.h"
 #include "tlg_game_rig00ca30a0.h"
 
-extern const Type00503fb0 *D_59453d0; /* derived name: the type of the child looked up */
-extern Object016c7020 *D_5945e00;     /* derived name: the slots' names (leaf_013668d0.cpp) */
+extern Object016c7020 *D_5945e00; /* derived name: the slots' names (leaf_013668d0.cpp) */
 
 /* derived name: what fill() asks about each triangle before it takes it, by
  * its index; 0 passes the triangle over. A std::function: its caller lets it

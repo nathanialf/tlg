@@ -1,6 +1,7 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_joints0148a5e0.h"
 #include "tlg_game_object016b85e0.h"
+#include "tlg_game_object016d16a0.h"
 
 /* derived names: a component with a skeleton at +0xc0 (as
  * leaf_002d4140.cpp's holder) */
@@ -19,7 +20,6 @@ class Part0048dec0 : public Object016b9108 /* derived name */
     int state58; /* +0x58 */
 };
 
-extern Type00503fb0 *D_59453d0; /* derived name: the children's type */
 extern Type00503fb0 *D_5946a58; /* derived name: the part's type */
 
 /* derived names: for each child of the component's node, each joint of its

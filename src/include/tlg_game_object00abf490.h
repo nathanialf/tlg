@@ -55,7 +55,10 @@ class Object00abf490 /* derived name */
      * game's (leaf_00abf750.cpp); the states' slot 2 ask it */
     State00abf750 *FUN_00abf840();
 
-    void *owner;              /* +0x0: the second argument of FUN_00abf490; not traced */
+    /* +0x0: the second argument of FUN_00abf490; not traced. volatile: every read is made,
+     * the modes ask for it again with nothing between that writes (0xac3542 and 0xac3553,
+     * 0xac2562 and 0xac2577, 0xac73d7 and 0xac73e8, 0xac8243 and 0xac8268) */
+    void *volatile owner;
     State00abf750 *unknown8;  /* +0x8 */
     State00abf750 *unknown10; /* +0x10 */
     State00abf750 *unknown18; /* +0x18 */

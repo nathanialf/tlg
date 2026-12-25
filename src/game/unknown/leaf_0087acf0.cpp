@@ -2,8 +2,7 @@
 #include "tlg_types.h"
 #include "tlg_game_object016b85e0.h"
 #include "tlg_game_object01372e50.h"
-
-extern const Type00503fb0 *D_59453d0; /* derived name: the type of Object016d16a0, "Mesh" */
+#include "tlg_game_object016d16a0.h"
 
 /* derived names: half the width of the panel's label (its child of the
  * type "Mesh"), on the screen's scale; zero without one */
