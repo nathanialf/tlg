@@ -7726,6 +7726,21 @@ class BroadPhaseLayers00142a40 : public hknpWorldObject1e0 /* derived name */
                       const hknpWorld *world, const hkIntSpaceUtil &intSpace,
                       hknpCollisionQueryCollector *collector) const;
 
+    /* A shape's nearest bodies (0x1462a0, timed as "TtGetClosestPoints"): as the point's above, the
+     * nodes' and the bodies' boxes grown by half the shape's own. derived name. */
+    void FUN_001462a0(const hknpClosestPointsQuery &query, const hkTransform &transform,
+                      const hknpBody *bodies, const hknpWorld *world,
+                      const hkIntSpaceUtil &intSpace, hknpCollisionQueryCollector *collector) const;
+
+    /* A shape's cast (0x144c30): each layer's tree the filter lets through walked along the cast's ray in the
+     * broad phase's space, the nearer child first. The second argument's type is INFERRED: three columns are
+     * read from it (0x144c77 to 0x144c9e) and the query's start stands in the fourth's place (0x144cab); its
+     * callers were not read. derived name. */
+    void FUN_00144c30(const hknpShapeCastQuery &query, const hkTransform &transform,
+                      const hknpBody *bodies, const hknpWorld *world,
+                      const hkIntSpaceUtil &intSpace, hknpCollisionQueryCollector *collector,
+                      hknpCollisionQueryCollector *startPointCollector) const;
+
     hkRefPtr<hknpBroadPhaseConfig> config; /* derived name: the world's (0x4999d) */
     BroadPhaseTree00142a40 *trees[8];
     bool flag50[8];

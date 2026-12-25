@@ -10,9 +10,13 @@
 #include "tlg_game_name.h"
 #include "tlg_game_namedobject00726360.h"
 #include "tlg_game_object0135e680.h"
+#include "tlg_game_object013544e0.h"
 #include "tlg_game_object014068b0.h"
+#include "tlg_game_object016a7650.h"
 #include "tlg_game_object016ac7c8.h"
 #include "tlg_game_object016c7cb8.h"
+#include "tlg_game_physicsshape.h"
+#include "tlg_game_pointrotation.h"
 #include "tlg_game_query01345900.h"
 #include "tlg_game_rotationproduct.h"
 #include "tlg_game_scopedlock059458a4.h"
@@ -88,6 +92,15 @@ void FUN_00729f90(Object016ac7c8 *self, Pose0077bac0 *step);
 void FUN_0072e720(Object016ac7c8 *self, Pose0077bac0 *step);
 void FUN_00729190(Object016ac7c8 *self, Pose0077bac0 *step);
 
+/* derived names: called by the step's first half (0x71f8c2; the address stored at 0x71fe84). Not
+ * written; what the second takes was not read */
+void FUN_00b073e0(Object016ac7c8 *self, Pose0077bac0 *step);
+void FUN_00726050();
+
+/* derived name: leaf_01368190.cpp */
+void FUN_01368190(Float4 *out, const Float4A &rotation, const Float4 &centre, const Float4 &point,
+                  float radius, float halfHeight, float margin);
+
 /* derived names: what "IsResetRequest" and "IsReleaseRequestAllSensor" ask for (0x7249c5, 0x7249e0). Not written */
 void FUN_007196a0(Object016ac7c8 *self);
 void FUN_00733470(Object016ac7c8 *self);
@@ -143,6 +156,159 @@ static inline Float4A normalized(const Float4A &q) /* derived name */
         return Float4A(q.x * scale, q.y * scale, q.z * scale, q.w * scale);
     }
     return Float4A(VECTOR_W);
+}
+
+/* derived name: the step's first half, ahead of the physics, under the lock at +0xad0: the messages
+ * of the queue at +0xb50, each listed, those of one kind kept for the body and for the object at
+ * +0x12c0 (0x71f6ec to 0x71f8ab); the segment the fall detectors are given, moved with the body and
+ * with a joint, held inside the character's own shape (0x71f8ce to 0x71fd94); the dynamics changed
+ * and asked (0x71fd9b to 0x71fde0); what is hit along the segment asked of the view (0x71fde3 on). */
+// NONMATCHING: written whole from the bytes; not yet compared past its first divergence.
+void Object016ac7c8::FUN_0071f220(float elapsed)
+{
+    ScopedLock059458a4 guard(lockad0);
+    if (fabsf(elapsed) < 0.00001f || !node || !(node->unknown24 & 1)) {
+        FUN_01367fa0(unknownb50);
+        return;
+    }
+    Object016b85e0 *holder = node;
+    /* the answer of the type's test, kept and tested again beside the model it gave (r12b: 1 at
+     * 0x71f3f3, 0 at 0x71f3d8; joined with the model's test at 0x71f488) */
+    const bool hasModel = holder->isKindOf(D_59453d8);
+    Model0148a5e0 *model = hasModel ? FUN_00ca2f80(holder) : 0;
+    const AnimationAssociationData *association = 0;
+    /* kept only where one is found: a constant null where none is (0x71f448; 0x71f462, 0x71f473 and
+     * 0x71f482 where one is), as the second half has it */
+    CharacterAnimationExt *animation = 0;
+    if (CharacterAnimationExt *found =
+            static_cast<CharacterAnimationExt *>(holder->component(D_57db090))) {
+        animation = found;
+        CustomAnimationClip *clip = animation->customAnimationClip.get();
+        if (clip && clip->animationAssociationDatas.size())
+            association = clip->animationAssociationDatas[0].get();
+    }
+    if (!(hasModel && model) || !association || !animation->unknown98 || !(holder->unknown24 & 1))
+        return;
+    /* the turn before the step, one unaligned load of the aligned member (0x71f4bf), and the place,
+     * of which the w alone is used (0x71f4d0, 0x72007f) */
+    const Float4Data &turnLanes = holder->unknown140.xyzw; /* derived name */
+    const Quaternion before(turnLanes);
+    const Float4 position(holder->unknown120);
+    const Skeleton0148a5e0 skeleton = {model};
+    const s16 joint = skeleton.jointIndex(fallJoint);
+    /* the dynamics in force, read ahead of the record's making (0x71f55f to 0x71f57f) */
+    Object00774560 *current = dynamicsList.at(currentDynamics).get();
+    Pose0077bac0 step(this, elapsed);
+    Array01343a80<Ref00503fb0<Object016a7620>> messages;
+    Ref00503fb0<Object016a7620> message;
+    while (FUN_0134d990(unknownb50, &message)) {
+        messages.push(message);
+        if (message.get()->second() == unknownc00->name) {
+            if (message.get()->first() == D_5826494)
+                FUN_00726120(&messages1338, message);
+            unknown1330 = 1;
+        } else if (message.get()->second() == unknown12c0->name) {
+            if (message.get()->first() == D_5826494)
+                FUN_00726120(&messages1350, message);
+        }
+    }
+    FUN_00b073e0(this, &step);
+    /* each point made whole in either arm (0x71f8de to 0x71f92f moved, 0x71f939 to 0x71f96f as they
+     * stand) */
+    Float4 from;
+    Float4 to;
+    if (current->unknown24.unknown28 && unknown1330) {
+        from = Float4(fallFromLocal.x + unknown13d0.x, fallFromLocal.y + unknown13d0.y,
+                      fallFromLocal.z + unknown13d0.z, fallFromLocal.w);
+        to = Float4(fallToLocal.x + unknown13d0.x, fallToLocal.y + unknown13d0.y,
+                    fallToLocal.z + unknown13d0.z, fallToLocal.w);
+    } else {
+        from = Float4(fallFromLocal);
+        to = Float4(fallToLocal);
+    }
+    if (joint != -1 && current->unknown24.unknown38) {
+        /* the joint's place turned with the character: the record's transforms are read ahead of the
+         * product's call (0x71f9dd, 0x71f9f6) */
+        Float4A offset;
+        FUN_01343bb0(&offset, step.transforms[joint].transform.position,
+                     product(before, rotDelta).xyzw);
+        from.x += offset.x;
+        from.y += offset.y;
+        from.z += offset.z;
+        to.x += offset.x;
+        to.y += offset.y;
+        to.z += offset.z;
+    }
+    if (CustomProxyFlags & 0x4000) {
+        /* the way's direction as setPulledSegment() makes it (0x71fadb to 0x71fb45) */
+        const float dx = to.x - from.x;
+        const float dy = to.y - from.y;
+        const float dz = to.z - from.z;
+        const float lengthSquared = dx * dx + dy * dy + dz * dz;
+        const float scale =
+            lengthSquared - VECTOR_EPSILON_SQ_VALUE > 0.0f ? 1.0f / sqrtf(lengthSquared) : 0.0f;
+        const Float4 direction(scale * dx, scale * dy, scale * dz, to.w);
+        const float radius = fallDetector.radius();
+        const float ox = direction.x * radius;
+        const float oy = direction.y * radius;
+        const float oz = direction.z * radius;
+        const Float4A rotation(shapeRotation);
+        const Float4 centre(shapePosition);
+        const Object016b9108 *shape = PhysicsShape.get();
+        if (shape->isKindOf(D_5946cc8)) {
+            const PhysicsShapeCapsule *capsule = static_cast<const PhysicsShapeCapsule *>(shape);
+            Float4 inside;
+            FUN_01368190(&inside, rotation, centre,
+                         Float4(from.x + ox, from.y + oy, from.z + oz, from.w),
+                         shapeRadiusScale * capsule->radius, capsule->halfHeight, radius);
+            from = Float4(inside.x - ox, inside.y - oy, inside.z - oz, inside.w);
+            to = Float4(from.x, to.y, from.z, 1.0f);
+        } else if (shape->isKindOf(D_5946d70)) {
+            const PhysicsShapeSphere *sphere = static_cast<const PhysicsShapeSphere *>(shape);
+            Float4 inside;
+            FUN_01368190(&inside, rotation, centre,
+                         Float4(from.x + ox, from.y + oy, from.z + oz, from.w),
+                         shapeRadiusScale * sphere->radius, 0.0f, radius);
+            from = Float4(inside.x - ox, inside.y - oy, inside.z - oz, inside.w);
+            to = Float4(from.x, to.y, from.z, 1.0f);
+        }
+    }
+    fallFrom = Float4A(from);
+    fallTo = Float4A(to);
+    if (dynamicsChanged) {
+        dynamicsList.at(previousDynamics).get()->slot12(&step);
+        current->slot10(&step);
+    }
+    current->slot11(&step);
+    if (!(D_57c9390->viewOwner()->flags & 1) && stepFlags & 0x20 && CustomProxyFlags & 0x20) {
+        if (unknown1330 && unknown14d0.unknown60 && unknown14d0.unknown8 == 2) {
+            if (unknown14d0.held120.get()->records30.size())
+                unknown14d0.held120.get()->records30.at(0).unknown30.unknownc = 0;
+            unknown14d0.unknown60 = 0;
+        }
+        FUN_013544e0(landingHits);
+        landingHits->unknown50 = FUN_00726050;
+        FUN_0075de10(&landingHits->objects, &unknown13a0, 40.0f);
+        if (landingHits->objects.size()) {
+            Segment013cdc40 segment;
+            segment.start = fallFrom;
+            segment.dx = fallTo.x - fallFrom.x;
+            segment.dy = fallTo.y - fallFrom.y;
+            segment.dz = fallTo.z - fallFrom.z;
+            segment.w = fallTo.w;
+            landingHits->rays.push(segment);
+            FUN_00c20a30(&D_57c9390->currentView()->holder31e30, landingHits);
+        }
+        /* both ends about the place the collection's first record has, their w the node's place's
+         * (0x720049 to 0x720103) */
+        if (unknown14d0.unknown60 && unknown14d0.unknown8 == 2) {
+            const Float4A &point = unknown14d0.records130[0].point;
+            unknown14d0.FUN_002160f0(
+                Float4A(fallFrom.x - point.x, fallFrom.y - point.y, fallFrom.z - point.z,
+                        position.w),
+                Float4A(fallTo.x - point.x, fallTo.y - point.y, fallTo.z - point.z, position.w));
+        }
+    }
 }
 
 void Object016ac7c8::FUN_007204d0(float elapsed)

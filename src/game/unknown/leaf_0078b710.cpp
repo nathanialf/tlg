@@ -5,7 +5,7 @@
  * the body's int at +0x1330 and its values at +0x1390, +0x13a0 and +0x13c0 to
  * +0x13f0 are copied to the record at +0x1e8 (the body and the record read
  * again for each), which is then handed to FUN_00206df0 */
-void Object016ad480::slot11()
+void Object016ad480::slot11(Pose0077bac0 *)
 {
     if (slot22()) {
         unknown1e8.get()->unknown120 = unknown68->unknown1330;

@@ -3,16 +3,11 @@
 #ifndef TLG_GAME_HITS013685A0_H
 #define TLG_GAME_HITS013685A0_H
 
-#include "tlg_game_array.h"
+#include "tlg_game_array01343a80.h"
+#include "tlg_game_node.h"
+#include "tlg_game_object00c20c00.h"
 #include "tlg_game_object016b9108.h"
 #include "tlg_math.h"
-
-/* derived names: a ray of the hits: its origin and its direction, the hit's
- * point the origin plus the direction scaled by the hit's distance */
-struct Ray013685a0 {  /* derived name */
-    Float4 origin;    /* +0x0 */
-    Float4 direction; /* +0x10 */
-};
 
 /* derived names: one hit, 0x80 bytes: two vectors (the first's w the
  * distance along the ray), three ints, the object's and the ray's indices
@@ -29,14 +24,27 @@ struct Entry013685a0 { /* derived name */
     u8 unknown74[0xc];
 };
 
-/* derived names: a set of hits: the rays at +0x10, the objects at +0x28 and
- * the hits at +0x58 (arrays of 0x18 bytes) */
-struct Hits013685a0 { /* derived name */
-    u8 unknown0[0x10];
-    Array05943280<Ray013685a0> rays;         /* +0x10 */
-    Array05943280<Object016b9108 *> objects; /* +0x28 */
-    u8 unknown40[0x18];
-    Array05943280<Entry013685a0> entries; /* +0x58 */
+/* derived names: an entry of the first array (32 bytes, FUN_013cdc40): a
+ * point, the way from it to a second point, and that point's w (copied
+ * whole, 0x13cdd6d: the w of the end a query starts with, 1 from the pool,
+ * 0x2d9f94) */
+struct Segment013cdc40 { /* derived name */
+    Float4A start;       /* +0x0 */
+    float dx;            /* +0x10 */
+    float dy;            /* +0x14 */
+    float dz;            /* +0x18 */
+    float w;             /* +0x1c */
+};
+
+/* derived names: a set of hits: the segments asked for, the objects they were asked of and the hits.
+ * FUN_013544e0 empties it, FUN_013cdc40 and the character's step fill its segments and its objects
+ * and hand it to the view, which counts it at +0x8 (FUN_00c20a30 at 0xc20b2d) */
+struct Hits013685a0 : Counted00c23800 {                 /* derived name */
+    Array01343a80<Segment013cdc40> rays;                /* +0x10 */
+    Array01343a80<Ref00503fb0<Object016b9108>> objects; /* +0x28 */
+    Float4A unknown40;                                  /* +0x40 */
+    void (*unknown50)(); /* +0x50: a function's address (0x71fe84); its arguments are not read */
+    Array01343a80<Entry013685a0> entries; /* +0x58 */
 };
 
 #endif

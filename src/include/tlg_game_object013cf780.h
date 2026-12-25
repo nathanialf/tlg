@@ -6,8 +6,8 @@
 #include "tlg_game_part0134af20.h"
 #include "tlg_game_object016cae70.h"
 
-struct Object013544e0;
-void FUN_013544e0(Object013544e0 *self); /* derived name */
+struct Hits013685a0;
+void FUN_013544e0(Hits013685a0 *self); /* derived name */
 
 /* derived names: the list FUN_013cf780 builds (its stores: a pointer and two
  * counts at +0x0, +0x8 and +0xc, two ints of -1 at +0x10 and +0x14, a
@@ -21,14 +21,14 @@ class Object013cf780 /* derived name */
 
     /* the list emptied: the block, the count and the capacity cleared (one
      * 16-byte store), the holder's arrays emptied (FUN_013544e0, the
-     * holder modelled there as Object013544e0), the two ints put back to
+     * holder modelled there as Hits013685a0), the two ints put back to
      * -1 (one 8-byte store) and the int at +0x20 cleared (0x13cf914) */
     void clear() /* derived name */
     {
         items = 0;
         count = 0;
         capacity = 0;
-        FUN_013544e0(reinterpret_cast<Object013544e0 *>(unknown18.get()));
+        FUN_013544e0(reinterpret_cast<Hits013685a0 *>(unknown18.get()));
         unknown10 = -1;
         unknown14 = -1;
         unknown20 = 0;

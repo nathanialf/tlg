@@ -83,7 +83,9 @@ say "tree and compilers identical on $HOST ($(sha256sum < "$TMP/local.txt" | cut
 # Four gate workers, not twelve: the host's 16 GB is shared with other work there. Twelve held
 # about 11 GB, and six still ran it out during the layout step while the workers' builds ran
 # (2026-12-24, twice: its kernel ended processes for lack of memory).
-printf 'cd "$1" || exit 1\nTLG_JOBS=${TLG_GATE_JOBS:-20} TLG_LOAD=${TLG_GATE_LOAD:-40} TLG_GATE_WORKERS=${TLG_GATE_WORKERS:-4} tools/build.sh gate-all\necho "TLG_GATE_EXIT=$?"\n' |
+# The three figures are read here, so a landing can run a lighter gate when the host is busy.
+printf 'cd "$1" || exit 1\nTLG_JOBS=%s TLG_LOAD=%s TLG_GATE_WORKERS=%s tools/build.sh gate-all\necho "TLG_GATE_EXIT=$?"\n' \
+    "${TLG_GATE_JOBS:-20}" "${TLG_GATE_LOAD:-40}" "${TLG_GATE_WORKERS:-4}" |
     remote bash -s "$ROOT" 2>&1 | tee "$TMP/gate.log"
 RESULT="$(grep -a '^TLG_GATE_EXIT=' "$TMP/gate.log" | tail -n 1 | tr -d '\r')"
 case "$RESULT" in

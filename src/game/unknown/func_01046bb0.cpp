@@ -638,7 +638,8 @@ static inline int groundOf(const FootHits &found, int foot)
     /* the part hit, read ahead of the object's index (0x1037a04 and 0x1037a08; 0x1039065 and
      * 0x1039069) and kept over the look-up (0x1037a11, 0x1037aa7; 0x1039072, 0x1039101) */
     const int part = hit.unknown70;
-    Object016b85e0 *node = static_cast<Object01343880 *>(found.hits->objects.at(hit.object))->node;
+    Object016b85e0 *node =
+        static_cast<Object01343880 *>(found.hits->objects.at(hit.object).get())->node;
     Object01343880 *attributes = node->component(D_57ca3d0);
     return attributes ? wordsOf(attributes)->value(0, part) : -1;
 }
@@ -1034,9 +1035,9 @@ void Object016c0ed8::FUN_01035ba0(Context016b4560 *context) /* derived name */
                 const FootMark &mark = found.marks[i];
                 int crack = 0;
                 if (mark.flags & 2)
-                    crack = isCrack(
-                        static_cast<Object01343880 *>(found.hits->objects.at(found.hit(i).object))
-                            ->node);
+                    crack = isCrack(static_cast<Object01343880 *>(
+                                        found.hits->objects.at(found.hit(i).object).get())
+                                        ->node);
 
                 /* 0x1038f54 to 0x103915b: the height the plane is awaited at */
                 FootPlane010391bd &plane = planes10c0[i];

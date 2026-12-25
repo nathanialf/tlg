@@ -11,7 +11,7 @@
  * by the name (0xeb6a28), 36 with its number too (0xeb6897), which alone gives
  * 1 back. The first and the fourth argument are not read; their types are
  * INFERRED. What the kinds stand for is not traced. */
-// NONMATCHING: 923 bytes of 923, 97/220 (round 2516E): kind 36 forms the third name's table address twice (0xeb6971)
+// NONMATCHING: 925 bytes of 923, 161/220 (round 2520E): the second name's index is copied later than the base's (0xeb690f, 0xeb6aa3)
 int FUN_00eb6840(void *, int event, int number, int, const char *marker,
                  const Object016a7620 *started) /* derived name */
 {

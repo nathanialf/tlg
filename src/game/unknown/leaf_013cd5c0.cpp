@@ -5,8 +5,8 @@
 /* derived names: the holder of three arrays the element's reference at
  * +0x18 points to, emptied by FUN_013544e0 (leaf_013544e0.cpp, where it is
  * typed) */
-struct Object013544e0;
-void FUN_013544e0(Object013544e0 *self); /* derived name */
+struct Hits013685a0;
+void FUN_013544e0(Hits013685a0 *self); /* derived name */
 
 /* derived name: the elements of the array at +0x108 emptied: each one's
  * array at +0x0 deleted and its first 16 bytes cleared, the holder its
@@ -22,7 +22,7 @@ void Object013cd320::FUN_013cd5c0()
         element.unknown0 = 0;
         element.unknown8 = 0;
         element.unknownc = 0;
-        FUN_013544e0(reinterpret_cast<Object013544e0 *>(element.ref18.get()));
+        FUN_013544e0(reinterpret_cast<Hits013685a0 *>(element.ref18.get()));
     }
     array108.removeAll();
 }

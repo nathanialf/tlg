@@ -39,6 +39,11 @@
 struct Counted007261e0 : Object016a7620 { /* derived name */
 };
 
+/* FUN_00726120: the same for a plain message, handed the taker's own reference (0x71f842, 0x71f87c;
+ * leaf_00726120.cpp) */
+void FUN_00726120(Array05943280<Ref00503fb0<Object016a7620>> *array,
+                  const Ref00503fb0<Object016a7620> &value); /* derived name */
+
 void FUN_007261e0(Array05943280<Ref00503fb0<Counted007261e0>> *array,
                   const Ref00503fb0<Counted007261e0> &value); /* derived name */
 
@@ -68,6 +73,10 @@ class Object016ac7c8 : public CharacterProxyExt /* derived name */
 
     /* slot 7 (FUN_00719ab0): named as the base's slot is */
     virtual void FUN_001af750();
+
+    /* the slot ahead of the step's (its word stands at 0x16ac858): what the step takes in before the
+     * physics (func_007253f0.cpp). No direct call reaches it */
+    void FUN_0071f220(float elapsed); /* derived name */
 
     /* the character's step (func_007253f0.cpp): its word stands at 0x16ac860 in the class's
      * vtable, behind FUN_00719c40's and FUN_0071f220's; the slots between are not declared yet,
@@ -155,7 +164,7 @@ class Object016ac7c8 : public CharacterProxyExt /* derived name */
     Float4A posDelta;      /* +0xba0: "posDelta" */
     u8 unknownbb0[0x48];
     Ref00503fb0<Object016b85e0> Entity; /* +0xbf8: "Entity": the node slot 7 names */
-    void *unknownc00;                   /* +0xc00: "RigidBodyExt"; tested by slot 7 */
+    RigidBodyExt *unknownc00;           /* +0xc00: "RigidBodyExt"; tested by slot 7 */
     u8 unknownc08[0x20];
     /* +0xc28: a physics shape, a sphere or a capsule by its type (0x7233a6, 0x72336e): what the
      * step looks along its raise with. Who holds it is not traced */
@@ -166,12 +175,25 @@ class Object016ac7c8 : public CharacterProxyExt /* derived name */
     /* +0x1190: walked whole for an object's own name by FUN_0072cf70 (`lea r15, [rdi+0x1190]`);
      * FUN_0072c040 walks it too and takes entries out (FUN_0072d130) */
     NameTable<TableEntry01352a50, 32> namedObjects; /* derived name */
-    u8 unknown12b0[0x1330 - 0x1190 - sizeof(NameTable<TableEntry01352a50, 32>)];
+    u8 unknown12b0[0x12c0 - 0x1190 - sizeof(NameTable<TableEntry01352a50, 32>)];
+    /* +0x12c0: an object messages of the third queue name (0x71f85b); not traced */
+    Object016b9108 *unknown12c0;
+    u8 unknown12c8[0x68];
     /* +0x1330, +0x13a0, +0x13d0: Body0077bac0's fields of the same offsets
      * (tlg_game_object00774560.h): the int is set while the body is put back; the step keeps what
      * the four were (0x721a94 to 0x721ad1) */
     int unknown1330;
-    u8 unknown1334[0x6c];
+    u8 unknown1334[0x4];
+    /* +0x1338, +0x1350: the messages of the third queue of the kind D_5826494: the rigid body's at
+     * +0xc00 and those of the object at +0x12c0 (0x71f842, 0x71f87c) */
+    Array01343a80<Ref00503fb0<Object016a7620>> messages1338; /* derived name */
+    Array01343a80<Ref00503fb0<Object016a7620>> messages1350; /* derived name */
+    u8 unknown1368[0x8];
+    /* +0x1370, +0x1380: where the character's shape stands and how it is turned, as FUN_01368190 is
+     * handed them; each read by one unaligned load (0x71fb6e, 0x71fb55) */
+    Float4 shapePosition; /* derived name */
+    Float4 shapeRotation; /* derived name */
+    u8 unknown1390[0x10];
     Float4A unknown13a0;
     Float4A unknown13b0;
     u8 unknown13c0[0x10];
@@ -221,7 +243,7 @@ class Object016ac7c8 : public CharacterProxyExt /* derived name */
     Object0136a700 sensors; /* derived name */
     /* +0x2590: the hits a landing's result is made from when the collection at +0x14d0 has none
      * (0x722ae7 to 0x722b05) */
-    const Hits013685a0 *landingHits; /* derived name */
+    Hits013685a0 *landingHits; /* derived name */
     u8 unknown2598[0x110];
     /* +0x26a8, +0x26ac: "General_EventIdVolumeEnter", "General_EventIdVolumeLeave": the kinds of the
      * two messages of the second queue that name a volume (the type D_581cb60): one lists it below
@@ -237,7 +259,9 @@ class Object016ac7c8 : public CharacterProxyExt /* derived name */
      * segment here only with the flag "FallDetectorAfterPhysics" (0x721c0b); FUN_00719c40 gives
      * it to them too. INFERRED from that flag: that they are the fall detectors it names */
     Object016cb318 fallDetector; /* derived name */
-    u8 unknown28f0[0x10];
+    /* +0x28f0: what the radius of the character's shape is scaled by (0x71fbc2, 0x71fc8e) */
+    float shapeRadiusScale; /* derived name */
+    u8 unknown28f4[0xc];
     Object016cb318 secondFallDetector; /* derived name */
     u8 unknown2af0[0xdf8];
     /* +0x38e8, +0x3900: the volumes listed and what slot 16 of each names it by, one index for
@@ -283,7 +307,8 @@ class Object016ac7c8 : public CharacterProxyExt /* derived name */
     /* +0x634c: the time of the step before, a thirtieth of a second from the constructor (0x70fd3a);
      * the step keeps its own there (0x72463e) */
     float lastElapsed; /* derived name */
-    u8 unknown6350[0x8];
+    Name fallJoint;    /* +0x6350: the joint the fall's points move with (0x71f4e1); derived name */
+    u8 unknown6354[0x4];
     Name flagKind; /* +0x6358: the kind of the message that sets the int below (0x7210f3) */
     u8 unknown635c[0x18];
     int flagged; /* +0x6374: 1 from 0x721104 */
@@ -291,7 +316,12 @@ class Object016ac7c8 : public CharacterProxyExt /* derived name */
     /* +0x63c0: landing on a node with an "AreaFx" of one of these names is no landing (0x722c8d to
      * 0x722d3c) */
     Array05943280<Name> areasNotLandedOn; /* derived name */
-    u8 unknown63d8[0x2f88];
+    u8 unknown63d8[0x2d8];
+    /* +0x66b0, +0x66c0: the ends of the fall detectors' segment as set, before the step moves them
+     * (0x71f8de to 0x71f96f) */
+    Float4A fallFromLocal; /* derived name */
+    Float4A fallToLocal;   /* derived name */
+    u8 unknown66d0[0x2c90];
     /* +0x9360: the collider's last sixty penetrations, which the script function
      * "CharacterColliderPenetrationHistoryPicker" picks among (0x7d89a1 to 0x7d8bae) */
     Ring00b0c450 penetrationHistory; /* derived name */
@@ -324,7 +354,13 @@ static_assert(offsetof(Object016ac7c8, commands) == 0xe8 &&
                   offsetof(Object016ac7c8, bodye80) == 0xe80 &&
                   offsetof(Object016ac7c8, namedObjects) == 0x1190 &&
                   offsetof(Object016ac7c8, unknown1330) == 0x1330 &&
+                  offsetof(Object016ac7c8, unknown12c0) == 0x12c0 &&
+                  offsetof(Object016ac7c8, messages1338) == 0x1338 &&
+                  offsetof(Object016ac7c8, shapeRotation) == 0x1380 &&
                   offsetof(Object016ac7c8, unknown13d0) == 0x13d0 &&
+                  offsetof(Object016ac7c8, shapeRadiusScale) == 0x28f0 &&
+                  offsetof(Object016ac7c8, fallJoint) == 0x6350 &&
+                  offsetof(Object016ac7c8, fallFromLocal) == 0x66b0 &&
                   offsetof(Object016ac7c8, fallFrom) == 0x1400 &&
                   offsetof(Object016ac7c8, unknown14d0) == 0x14d0 &&
                   offsetof(Object016ac7c8, groundVelocity) == 0x1a60 &&

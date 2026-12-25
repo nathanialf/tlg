@@ -118,6 +118,24 @@ In this order, per region then for the whole:
   fingerprint tool, the match-era notes, leaving the build as the tracked
   flags, the two compilers, the layout and the gate. `docs/DECISIONS.md`
   and the probe tables in `docs/TARGETS.md` stay as the record.
+- **F16 Compiler rules.** Every file of `tools/patches` is a claim about
+  the original compiler that the bytes support and nothing else attests. Before
+  the release each one is tested for being needed and for being right.
+  (a) Leave one out: the compiler is built without the patch and the whole
+  gate is run. A patch whose absence loses no row is removed, with its
+  decision marked withdrawn. A patch whose absence loses rows keeps the list
+  of them in its decision.
+  (b) The rows it carries: for each row lost in (a), the function's source
+  is read once more against the rules of this file. A row that stands only
+  through a rule and a source form the standing rules would refuse is a hold,
+  not a match.
+  (c) Families: where several patches bear on one mechanism (the locked
+  instructions' scheduling, the frame stores beside them), one change to the
+  model that gives the same rows replaces them, and the narrower patches go.
+  A family that cannot be reduced says in its decision what was tried.
+  (d) The report lists each patch kept with its row count from (a), and each
+  removed. Sony's authorship is claimed for none that the public record does
+  not show.
 - **F15 Review.** A code review of `src/` on the newest opus-tier model at
   high effort, fixes applied under the gate, once, after every other ticket.
 

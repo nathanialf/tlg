@@ -24,7 +24,16 @@ class Object016d3628 : public Object016a7620 /* derived name */
     {
     }
 
-    Object016d3628(const Object016a7620 &message, const char *marker, int number); /* 0x13ccbf0 */
+    /* FUN_013ccbf0: the number's text made the third name. Defined in the
+     * class: 0x13ccbf0 lies in the stretch of inline functions (from
+     * 0x1340000) and two functions call it, FUN_00eb6840 (0xeb68a6) and
+     * FUN_00eb6be0 (0xeb6e89) */
+    Object016d3628(const Object016a7620 &message, const char *marker, int number)
+        : Object016a7620(Name(String01331840("SoundMarker.%s", marker)), message.first(), Name())
+    {
+        String01331840 text("%d", number);
+        unknown14 = Name(text);
+    }
 };
 
 #endif

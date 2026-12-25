@@ -10,7 +10,7 @@
 /* the objects of the three arrays, each counted by the references the array
  * holds (the count at +0x8, tlg_game_node.h's Ref00503fb0): the last
  * reference destroys an object through slot 2 (`call [rax+0x10]` at
- * 0xc20ba5, 0xc20d65 and 0xc20f25). Object013544e0 is one of the first
+ * 0xc20ba5, 0xc20d65 and 0xc20f25). Hits013685a0 is one of the first
  * (0x13cdde6), Object016c70d0 one of the second */
 struct Counted00c23800 : Counted00c14bc0 { /* derived name */
 };

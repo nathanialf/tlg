@@ -22332,10 +22332,11 @@ class hknpFlippedGetClosestPointsQueryCollector
  * whole, 0x57ce4 to 0x57d2d). */
 struct hknpClosestPointsQuery : public hknpShapeQuery /* derived name */
 {
-    /* Two words 0x57530 reads (0x578b7); no array, the query an
-     * address-taken object below the flips' transform. derived names. */
-    const void *unknown28;
-    const void *unknown30;
+    /* The greatest distance asked for, a float (0x14652e and 0x146b07 broadcast it), and the
+     * query's body, none for a shape of no body (0x14684f, 0x14650a); 0x57530 reads both words
+     * (0x578b7). derived names. */
+    float maxDistance;
+    const hknpBody *body;
 };
 
 /* A shape cast query (derived names): the shape query, then a vector at
@@ -22370,7 +22371,10 @@ struct hknpShapeCastQuery : public hknpShapeQuery /* derived name */
     hkcdRay ray;
     float accuracy;
     float unknown64;
-    const void *body;
+    /* A body: the broad phase's cast reads its id (0x14537a) and stores it as
+     * the query info's body (0x144fb4); the flips take it from the target's
+     * info (0x523fe to 0x52456), whose member is a body. */
+    const hknpBody *body;
 };
 
 /* What the query's filter is asked about each side: the side's filter data

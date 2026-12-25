@@ -35,12 +35,11 @@ Result013685a0::Result013685a0(const Hits013685a0 &hits, int index)
         return;
     found = 1;
     const Entry013685a0 &entry = hits.entries.at(index);
-    const Ray013685a0 &ray = hits.rays.at(entry.ray);
-    object = hits.objects.at(entry.object);
+    const Segment013cdc40 &ray = hits.rays.at(entry.ray);
+    object = hits.objects.at(entry.object).get();
     const float distance = entry.unknown0.w;
-    point = Float4A(ray.origin.x + ray.direction.x * distance,
-                    ray.origin.y + ray.direction.y * distance,
-                    ray.origin.z + ray.direction.z * distance, ray.origin.w);
+    point = Float4A(ray.start.x + ray.dx * distance, ray.start.y + ray.dy * distance,
+                    ray.start.z + ray.dz * distance, ray.start.w);
     unknown40 = entry.unknown0;
     unknown50 = entry.unknown10;
     pair60.unknown0 = entry.unknown70;

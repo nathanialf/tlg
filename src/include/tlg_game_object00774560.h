@@ -646,7 +646,7 @@ struct Block00774760 { /* derived name */
     int unknown2c; /* +0x50 */
     int unknown30; /* +0x54 */
     int unknown34; /* +0x58 */
-    u8 unknown38[0x4];
+    int unknown38; /* +0x5c: the fall's points move with a joint (0x71f9a0) */
     int unknown3c; /* +0x60 */
 };
 
@@ -672,9 +672,9 @@ class Object00774560 : public Object016b9108 /* derived name */
     virtual void slot7(Pose0077bac0 *pose);  /* derived name; FUN_00774820 (func_00775420.cpp) */
     virtual void slot8();                    /* derived name; FUN_00774890, not traced */
     virtual void slot9();                    /* derived name; FUN_007748a0, not traced */
-    virtual void slot10();                   /* derived name; FUN_007748b0, not traced */
-    virtual void slot11();                   /* derived name; FUN_007748c0, not traced */
-    virtual void slot12();                   /* derived name; FUN_007748d0, not traced */
+    virtual void slot10(Pose0077bac0 *pose); /* derived name; FUN_007748b0, not traced */
+    virtual void slot11(Pose0077bac0 *pose); /* derived name; FUN_007748c0, not traced */
+    virtual void slot12(Pose0077bac0 *pose); /* derived name; FUN_007748d0, not traced */
     virtual void slot13(Pose0077bac0 *pose); /* derived name; FUN_007748e0, not traced */
     /* FUN_007748f0, empty; the derived classes' FUN_0077bac0 and
      * FUN_0077c5a0 turn the body at +0x68 by the pose and move it */

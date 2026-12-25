@@ -1705,6 +1705,233 @@ void FUN_00144170(const BroadPhaseTree00142a40 *tree, int root, const hknpRayCas
     walkTree(tree, root, walk);
 }
 
+/* What a layer's shape cast runs in, one object on the stack (rbp - 0x560 to - 0x240; 0x144e29 to 0x144fde):
+ * the cast's start and direction in world space, half the extents of the shape's box in the broad phase's
+ * space, the fraction found so far, a query context over two triangles of its own, a copy of the query whose
+ * ray is turned into each body's space (0x14544d to 0x145528), the ray in the broad phase's space, and what
+ * the query's side of each cast is. derived names. */
+namespace
+{
+struct ShapeCastContext00144c30 /* derived name */
+{
+    ShapeCastContext00144c30(const Vec4 &halfExtents_, const hknpShapeCastQuery &query_,
+                             const hkcdRay *ray_, const hknpBody *bodies_,
+                             hknpCollisionQueryCollector *collector_,
+                             hknpCollisionQueryCollector *startPointCollector_)
+        : halfExtents(halfExtents_), queryTriangle(0.0f), targetTriangle(0.0f),
+          queryContext(reinterpret_cast<hknpTriangleShape *>(queryTriangle.buffer),
+                       reinterpret_cast<hknpTriangleShape *>(targetTriangle.buffer)),
+          query(query_), ray(ray_), bodies(bodies_), collector(collector_),
+          startPointCollector(startPointCollector_)
+    {
+    }
+
+    Vec4 origin;
+    Vec4 direction;
+    Vec4 halfExtents;
+    Vec4 fraction;
+    InplaceTriangle00078160 queryTriangle;
+    InplaceTriangle00078160 targetTriangle;
+    hknpCollisionQueryContext queryContext;
+    hknpShapeCastQuery query;
+    const hkcdRay *ray;
+    const hknpBody *bodies;
+    hknpCollisionQueryCollector *collector;
+    hknpCollisionQueryCollector *startPointCollector;
+    hknpShapeQueryInfo queryInfo;
+};
+
+/* What the shape cast asks of a tree's walk: whether the ray meets a node's box, grown by half the shape's,
+ * before the fraction found so far, two boxes in one test as the ray cast's (0x1450fb to 0x1451c0 are
+ * 0x1442c0 to 0x144380 register for register); a leaf's boxes one at a time, and the shape cast at the shape
+ * of each body met. */
+struct ShapeCastWalk00144c30 /* derived name */
+{
+    void testNodes(const hkAabb16 &aabb0, const hkAabb16 &aabb1, Vec4 &near0, Vec4 &near1,
+                   int &hit0, int &hit1) const /* derived name */
+    {
+        const __m128i zero = _mm_setzero_si128();
+        /* The greater corner first, the inverse the left operand of each product (0x1450cd to 0x1450f4,
+         * 0x145116 to 0x145146); the second box's words are read behind the first's products (0x14510d). */
+        const __m128i packed0 = _mm_load_si128(reinterpret_cast<const __m128i *>(&aabb0));
+        const Vec4 max0 =
+            _mm_add_ps(halfExtents, _mm_cvtepi32_ps(_mm_unpackhi_epi16(packed0, zero)));
+        const Vec4 toMax0 = _mm_mul_ps(ray->invDirection, _mm_sub_ps(max0, ray->origin));
+        const Vec4 min0 =
+            _mm_sub_ps(_mm_cvtepi32_ps(_mm_unpacklo_epi16(packed0, zero)), halfExtents);
+        const Vec4 toMin0 = _mm_mul_ps(ray->invDirection, _mm_sub_ps(min0, ray->origin));
+        const __m128i packed1 = _mm_load_si128(reinterpret_cast<const __m128i *>(&aabb1));
+        const Vec4 max1 =
+            _mm_add_ps(halfExtents, _mm_cvtepi32_ps(_mm_unpackhi_epi16(packed1, zero)));
+        const Vec4 toMax1 = _mm_mul_ps(ray->invDirection, _mm_sub_ps(max1, ray->origin));
+        const Vec4 min1 =
+            _mm_sub_ps(_mm_cvtepi32_ps(_mm_unpacklo_epi16(packed1, zero)), halfExtents);
+        const Vec4 toMin1 = _mm_mul_ps(ray->invDirection, _mm_sub_ps(min1, ray->origin));
+        const Vec4 farthest0 =
+            _mm_min_ps(horizontalMin3(_mm_max_ps(toMin0, toMax0)), context->fraction);
+        const Vec4 farthest1 =
+            _mm_min_ps(horizontalMin3(_mm_max_ps(toMin1, toMax1)), context->fraction);
+        near0 = _mm_max_ps(horizontalMax3(_mm_min_ps(toMin0, toMax0)), D_14b2060[2]);
+        near1 = _mm_max_ps(horizontalMax3(_mm_min_ps(toMin1, toMax1)), D_14b2060[2]);
+        hit0 = _mm_ucomile_ss(near0, farthest0);
+        hit1 = _mm_ucomile_ss(near1, farthest1);
+    }
+
+    bool processBucket(const BroadPhaseTree00142a40::Bucket &bucket) const; /* derived name */
+
+    Vec4 halfExtents;
+    const hkcdRay *ray;
+    ShapeCastContext00144c30 *context;
+};
+} // namespace
+
+/* The query's shape cast at a body's, timed, as castRayAtShape() casts a ray at one: a query of its own
+ * (0x14559d to 0x1455f9), the query's transform with its translation at the ray's start (0x145600 to
+ * 0x145674) in an info of its own with no mask (0x14567c to 0x14570d), and behind the codec's two calls the
+ * query's transform in the target's frame, as closestPointsAtShape() makes it (0x14578c to 0x145863). The
+ * timer is named by the base (the string at 0x14c97d4, read). derived name. */
+static inline void
+castShapeAtShape(hknpCollisionQueryContext *queryContext, const hknpShapeCastQuery &originalQuery,
+                 const hknpShapeQueryInfo &originalQueryInfo, const hknpShape *targetShape,
+                 const hknpQueryFilterData &targetShapeFilterData,
+                 const hknpShapeQueryInfo &targetShapeInfo, hknpCollisionQueryCollector *collector,
+                 hknpCollisionQueryCollector *startPointCollector) /* derived name */
+{
+    ThreadBuffer &stream = *D_16dc078;
+    stream.timerBegin("TtCastShape");
+    hknpShapeCastQuery query = originalQuery;
+    const hkTransform &target = *targetShapeInfo.shapeToWorld;
+    hkTransform queryToWorld = *originalQueryInfo.shapeToWorld;
+    queryToWorld.translation = transformPosition(target, query.ray.origin);
+    hknpShapeQueryInfo queryInfo(originalQueryInfo, HK_NULL);
+    queryInfo.shapeToWorld = &queryToWorld;
+    hknpQueryFilterData filterData = targetShapeFilterData;
+    if (queryContext->shapeTagCodec) {
+        queryContext->shapeTagCodec->unknownVirtual5(2, originalQueryInfo.body, originalQuery.shape,
+                                                     &query.filterData);
+        queryContext->shapeTagCodec->unknownVirtual5(2, targetShapeInfo.body, targetShape,
+                                                     &filterData);
+    }
+    collector->earlyOut = _mm_min_ps(broadcast<3>(query.ray.direction), collector->earlyOut);
+    const hkTransform &source = *originalQueryInfo.shapeToWorld;
+    hkTransform queryToTarget;
+    queryToTarget.translation = transformInverseDirection(target, source.translation);
+    queryToTarget.rotation.col2 = transformInverseDirection(target, source.rotation.col2);
+    queryToTarget.rotation.col1 = transformInverseDirection(target, source.rotation.col1);
+    queryToTarget.rotation.col0 = transformInverseDirection(target, source.rotation.col0);
+    queryToTarget.translation = transformInversePosition(target, source.translation);
+    queryContext->dispatcher->FUN_00070d20(queryContext, query, queryInfo, *targetShape, filterData,
+                                           targetShapeInfo, queryToTarget, false, collector,
+                                           startPointCollector);
+    stream.timerEnd("Et");
+}
+
+bool ShapeCastWalk00144c30::processBucket(const BroadPhaseTree00142a40::Bucket &bucket) const
+{
+    hknpShapeQueryInfo targetInfo;
+    hknpShapeCastQuery &query = context->query;
+    const int numEntries = bucket.numEntries;
+    for (int i = 0; i < numEntries; i++) {
+        const hkAabb16 &entry = bucket.entries[i];
+        /* Both corners widened, then grown (0x1452b0 to 0x1452e4); the inverse the left operand of the
+         * greater corner's product and the right of the lesser's (0x1452dc, 0x1452ec); the collector's
+         * own fraction, not the context's (0x145312). */
+        hkAabb aabb;
+        widenAabb(entry, aabb);
+        aabb.max = _mm_add_ps(aabb.max, context->halfExtents);
+        const hkcdRay &ray = *context->ray;
+        const Vec4 toMax = _mm_mul_ps(ray.invDirection, _mm_sub_ps(aabb.max, ray.origin));
+        aabb.min = _mm_sub_ps(aabb.min, context->halfExtents);
+        const Vec4 toMin = _mm_mul_ps(_mm_sub_ps(aabb.min, ray.origin), ray.invDirection);
+        const Vec4 farthest =
+            _mm_min_ps(horizontalMin3(_mm_max_ps(toMin, toMax)), context->collector->earlyOut);
+        const Vec4 nearest = _mm_max_ps(horizontalMax3(_mm_min_ps(toMin, toMax)), D_14b2060[2]);
+        if (!_mm_ucomile_ss(nearest, farthest)) {
+            continue;
+        }
+        const hknpBody &body = context->bodies[entry.getKey()];
+        /* Not the query's own body (0x145370 to 0x14537d: its id read at 0x14537a). */
+        const hknpBody *queryBody = query.body;
+        if (queryBody && body.id == queryBody->id) {
+            continue;
+        }
+        if (query.filter) {
+            if (queryBody && !query.filter->FUN_00167af0(2, queryBody->id, body.id)) {
+                continue;
+            }
+            if (!query.filter->FUN_00167be0(2, query.filterData, body)) {
+                continue;
+            }
+        }
+        query.ray.setOriginDirection(transformInversePosition(body.transform, context->origin),
+                                     transformInverseDirection(body.transform, context->direction),
+                                     context->fraction);
+        hknpQueryFilterData filterData;
+        filterData.materialId = body.materialId;
+        filterData.collisionFilterInfo = body.collisionFilterInfo;
+        filterData.userData = body.userData;
+        const hknpShape *shape = body.shape;
+        targetInfo.body = &body;
+        targetInfo.unknown8 = shape;
+        targetInfo.shapeToWorld = &body.transform;
+        castShapeAtShape(&context->queryContext, query, context->queryInfo, shape, filterData,
+                         targetInfo, context->collector, context->startPointCollector);
+        context->fraction = context->collector->earlyOut;
+    }
+    return false;
+}
+
+/* A shape's cast through the layers: the shape's box about its start (0x144cc3), grown by the query's word
+ * at +0x64 where that is above zero (0x144cf2 to 0x144d18), taken into the broad phase's space (0x144d4b to
+ * 0x144d78) as a ray from its centre (0x144d8e, 0x144db0) and half its extents (0x144dc3); then each layer's
+ * tree the filter lets through walked, in a context made anew for the layer. */
+// NONMATCHING: 3,743 B of 3,743; the entry from 0x144d4f to 0x144d96 and registers behind it
+void BroadPhaseLayers00142a40::FUN_00144c30(const hknpShapeCastQuery &query,
+                                            const hkTransform &transform, const hknpBody *bodies,
+                                            const hknpWorld *world, const hkIntSpaceUtil &intSpace,
+                                            hknpCollisionQueryCollector *collector,
+                                            hknpCollisionQueryCollector *startPointCollector) const
+{
+    hkTransform queryToWorld;
+    queryToWorld.rotation = transform.rotation;
+    queryToWorld.translation = query.ray.origin;
+    hkAabb aabb;
+    query.shape->unknownVirtual7(reinterpret_cast<const Mat4 &>(queryToWorld), aabb);
+    const Vec4 radius = _mm_max_ps(D_14b2060[2], _mm_set1_ps(query.unknown64));
+    aabb.max = _mm_add_ps(radius, aabb.max);
+    aabb.min = _mm_sub_ps(aabb.min, radius);
+    /* The offset the left operand of each sum; the scale the right operand of the lesser corner's product
+     * and the left of the greater's (0x144d4b to 0x144d78). */
+    const Vec4 gridMin = _mm_mul_ps(_mm_add_ps(intSpace.bitOffsetLow, aabb.min), intSpace.bitScale);
+    const Vec4 gridMax = _mm_mul_ps(intSpace.bitScale, _mm_add_ps(intSpace.bitOffsetLow, aabb.max));
+    hkcdRay ray;
+    ray.setOriginDirection(_mm_mul_ps(D_14b2060[18], _mm_add_ps(gridMin, gridMax)),
+                           _mm_mul_ps(intSpace.bitScale, query.ray.direction));
+    const Vec4 halfExtents = _mm_mul_ps(D_14b2060[18], _mm_sub_ps(gridMax, gridMin));
+    for (u8 layer = 0; layer < numLayers; layer++) {
+        if (!query.filter || query.filter->FUN_00167ad0(2, layer)) {
+            const BroadPhaseTree00142a40 *tree = trees[layer];
+            const int root = tree->root;
+            ShapeCastContext00144c30 context(halfExtents, query, &ray, bodies, collector,
+                                             startPointCollector);
+            context.queryContext.dispatcher = world->collisionQueryDispatcher;
+            context.queryContext.shapeTagCodec = reinterpret_cast<const hknpShapeTagCodec *>(
+                static_cast<hknpWorldObject6c0 *>(world->object6b8));
+            context.origin = query.ray.origin;
+            context.direction = query.ray.direction;
+            context.queryInfo.body = query.body;
+            context.queryInfo.unknown8 = query.shape;
+            context.queryInfo.shapeToWorld = &queryToWorld;
+            context.fraction = _mm_min_ps(broadcast<3>(query.ray.direction), collector->earlyOut);
+            ShapeCastWalk00144c30 walk;
+            walk.halfExtents = halfExtents;
+            walk.ray = &ray;
+            walk.context = &context;
+            walkTree(tree, root, walk);
+        }
+    }
+}
+
 /* The distance squared from a point to a box (0x145d50 to 0x145d6b, 0x145edd to 0x145ee9). derived name. */
 static inline Vec4 distanceSquared(const hkAabb &aabb, const Vec4 &point) /* derived name */
 {
@@ -1856,6 +2083,223 @@ void BroadPhaseLayers00142a40::FUN_00145ad0(const PointQuery0014a090 &query, con
             walk.query = &query;
             walk.intSpace = &intSpace;
             walk.context = &context;
+            walkTree(tree, root, walk);
+        }
+    }
+}
+
+/* What a layer's closest points query runs in, one object on the stack (0x1463a2 to 0x14648b): the query's
+ * box as its centre and half its extents, the greatest distance squared, cut as bodies are found, and what
+ * the query's side of each test is. derived names. */
+namespace
+{
+struct ClosestPointsContext001462a0 /* derived name */
+{
+    ClosestPointsContext001462a0(const Vec4 &center_, const Vec4 &halfExtents_,
+                                 const hknpClosestPointsQuery &query_, const hknpBody *bodies_,
+                                 hknpCollisionQueryCollector *collector_,
+                                 const hkIntSpaceUtil &intSpace_)
+        : center(center_), halfExtents(halfExtents_), queryContext(HK_NULL), query(&query_),
+          bodies(bodies_), collector(collector_), intSpace(&intSpace_)
+    {
+        maxDistanceSquared = _mm_mul_ps(collector->earlyOut, collector->earlyOut);
+        gridCenter = _mm_mul_ps(_mm_add_ps(center, intSpace->bitOffsetLow), intSpace->bitScale);
+    }
+
+    Vec4 pad0; /* neither set nor read in 0x1462a0 */
+    Vec4 center;
+    Vec4 gridCenter; /* the centre in the 16-bit space (0x146482 to 0x14648b); not read here */
+    Vec4 halfExtents;
+    Vec4 maxDistanceSquared;
+    hknpCollisionQueryContext *queryContext;
+    const hknpClosestPointsQuery *query;
+    const hknpBody *bodies;
+    hknpCollisionQueryCollector *collector;
+    hknpShapeQueryInfo queryInfo;
+    const hkIntSpaceUtil *intSpace;
+};
+
+/* The context with two triangles and a query context over them, one object (rbp - 0x510 to - 0x240, no
+ * gap at 0x146493, 0x1464a6 and 0x1464b9). Where it begins is inferred: the query copied below it
+ * (0x14696d) ends at rbp - 0x510, and the first store is to rbp - 0x500 (0x1463aa). Its constructor sets
+ * the query context and the query's side behind the triangles (0x1464e0 to 0x146527); that these are the
+ * constructor's is inferred. derived names. */
+struct ClosestPointsLayerContext001462a0 /* derived name */
+{
+    ClosestPointsLayerContext001462a0(const Vec4 &center, const Vec4 &halfExtents,
+                                      const hknpClosestPointsQuery &query,
+                                      const hkTransform &transform, const hknpBody *bodies,
+                                      const hknpWorld *world,
+                                      hknpCollisionQueryCollector *collector,
+                                      const hkIntSpaceUtil &intSpace)
+        : context(center, halfExtents, query, bodies, collector, intSpace), queryTriangle(0.0f),
+          targetTriangle(0.0f),
+          queryContext(reinterpret_cast<hknpTriangleShape *>(queryTriangle.buffer),
+                       reinterpret_cast<hknpTriangleShape *>(targetTriangle.buffer))
+    {
+        context.queryContext = &queryContext;
+        queryContext.dispatcher = world->collisionQueryDispatcher;
+        queryContext.shapeTagCodec = reinterpret_cast<const hknpShapeTagCodec *>(
+            static_cast<hknpWorldObject6c0 *>(world->object6b8));
+        context.queryInfo.body = query.body;
+        context.queryInfo.unknown8 = query.shape;
+        context.queryInfo.shapeToWorld = &transform;
+    }
+
+    ClosestPointsContext001462a0 context;
+    InplaceTriangle00078160 queryTriangle;
+    InplaceTriangle00078160 targetTriangle;
+    hknpCollisionQueryContext queryContext;
+};
+
+/* What the closest points query asks of a tree's walk: whether a node's box, grown by half the query's, is
+ * within the greatest distance of its centre; a leaf's boxes one at a time, and the closest points to the
+ * shape of each body met. */
+struct ClosestPointsWalk001462a0 /* derived name */
+{
+    int testNode(const hkAabb16 &aabb16, Vec4 &distanceSquaredOut) const /* derived name */
+    {
+        const __m128i packed = _mm_load_si128(reinterpret_cast<const __m128i *>(&aabb16));
+        const __m128i zero = _mm_setzero_si128();
+        /* The scale the left operand (0x146645, 0x14665d), as in FUN_00145ad0's test. */
+        hkAabb aabb;
+        aabb.min = _mm_sub_ps(
+            _mm_mul_ps(intSpace->bitScaleInv, _mm_cvtepi32_ps(_mm_unpacklo_epi16(packed, zero))),
+            intSpace->bitOffsetLow);
+        aabb.max = _mm_sub_ps(
+            _mm_mul_ps(intSpace->bitScaleInv, _mm_cvtepi32_ps(_mm_unpackhi_epi16(packed, zero))),
+            intSpace->bitOffsetLow);
+        aabb.min = _mm_sub_ps(aabb.min, halfExtents);
+        aabb.max = _mm_add_ps(aabb.max, halfExtents);
+        distanceSquaredOut = distanceSquared(aabb, center);
+        return _mm_ucomile_ss(distanceSquaredOut, context->maxDistanceSquared);
+    }
+
+    void testNodes(const hkAabb16 &aabb0, const hkAabb16 &aabb1, Vec4 &near0, Vec4 &near1,
+                   int &hit0, int &hit1) const /* derived name */
+    {
+        hit0 = testNode(aabb0, near0);
+        hit1 = testNode(aabb1, near1);
+    }
+
+    bool processBucket(const BroadPhaseTree00142a40::Bucket &bucket) const; /* derived name */
+
+    Vec4 center;
+    Vec4 halfExtents;
+    const hkIntSpaceUtil *intSpace;
+    ClosestPointsContext001462a0 *context;
+};
+} // namespace
+
+/* The closest points between the query's shape and a body's, timed, as castRayAtShape() casts at one: a
+ * query of its own (0x146961 to 0x1469a6), whose filter data the codec decodes into beside the target's,
+ * and the query's transform in the target's frame, its four columns from the last to the first
+ * (0x1469b4 to 0x146a5b), then the translation again less the target's (0x146a63). derived name. */
+static inline void closestPointsAtShape(hknpCollisionQueryContext *queryContext,
+                                        const hknpClosestPointsQuery &originalQuery,
+                                        const hknpShapeQueryInfo &queryInfo,
+                                        const hknpShape *targetShape,
+                                        const hknpQueryFilterData &targetShapeFilterData,
+                                        const hknpShapeQueryInfo &targetShapeInfo,
+                                        hknpCollisionQueryCollector *collector) /* derived name */
+{
+    ThreadBuffer &stream = *D_16dc078;
+    stream.timerBegin("TtGetClosestPoints");
+    hknpClosestPointsQuery query = originalQuery;
+    const hkTransform &target = *targetShapeInfo.shapeToWorld;
+    const hkTransform &source = *queryInfo.shapeToWorld;
+    hkTransform queryToTarget;
+    queryToTarget.translation = transformInverseDirection(target, source.translation);
+    queryToTarget.rotation.col2 = transformInverseDirection(target, source.rotation.col2);
+    queryToTarget.rotation.col1 = transformInverseDirection(target, source.rotation.col1);
+    queryToTarget.rotation.col0 = transformInverseDirection(target, source.rotation.col0);
+    queryToTarget.translation = transformInversePosition(target, source.translation);
+    hknpQueryFilterData filterData = targetShapeFilterData;
+    if (queryContext->shapeTagCodec) {
+        queryContext->shapeTagCodec->unknownVirtual5(4, queryInfo.body, originalQuery.shape,
+                                                     &query.filterData);
+        queryContext->shapeTagCodec->unknownVirtual5(4, targetShapeInfo.body, targetShape,
+                                                     &filterData);
+    }
+    collector->earlyOut = _mm_min_ps(_mm_set1_ps(query.maxDistance), collector->earlyOut);
+    queryContext->dispatcher->FUN_00070ae0(queryContext, query, queryInfo, *targetShape, filterData,
+                                           targetShapeInfo, queryToTarget, false, collector);
+    stream.timerEnd("Et");
+}
+
+bool ClosestPointsWalk001462a0::processBucket(const BroadPhaseTree00142a40::Bucket &bucket) const
+{
+    hknpShapeQueryInfo targetInfo;
+    const int numEntries = bucket.numEntries;
+    for (int i = 0; i < numEntries; i++) {
+        const hkAabb16 &entry = bucket.entries[i];
+        /* Both corners widened, then scaled (the scale the right operand, 0x1467d8, 0x1467fc). */
+        const hkIntSpaceUtil &space = *context->intSpace;
+        hkAabb aabb;
+        widenAabb(entry, aabb);
+        aabb.min = _mm_sub_ps(_mm_mul_ps(aabb.min, space.bitScaleInv), space.bitOffsetLow);
+        aabb.max = _mm_sub_ps(_mm_mul_ps(aabb.max, space.bitScaleInv), space.bitOffsetLow);
+        aabb.min = _mm_sub_ps(aabb.min, context->halfExtents);
+        /* Half the extents the left operand (0x146804). */
+        aabb.max = _mm_add_ps(context->halfExtents, aabb.max);
+        if (!_mm_ucomile_ss(distanceSquared(aabb, context->center), context->maxDistanceSquared)) {
+            continue;
+        }
+        const hknpBody &body = context->bodies[entry.getKey()];
+        /* Not the query's own body (0x14685d). */
+        if (context->query->body && body.id == context->query->body->id) {
+            continue;
+        }
+        if (context->query->filter) {
+            if (context->query->body &&
+                !context->query->filter->FUN_00167af0(4, context->query->body->id, body.id)) {
+                continue;
+            }
+            if (!context->query->filter->FUN_00167be0(4, context->query->filterData, body)) {
+                continue;
+            }
+        }
+        hknpQueryFilterData filterData;
+        filterData.materialId = body.materialId;
+        filterData.collisionFilterInfo = body.collisionFilterInfo;
+        filterData.userData = body.userData;
+        const hknpShape *shape = body.shape;
+        targetInfo.body = &body;
+        targetInfo.unknown8 = shape;
+        targetInfo.shapeToWorld = &body.transform;
+        closestPointsAtShape(context->queryContext, *context->query, context->queryInfo, shape,
+                             filterData, targetInfo, context->collector);
+        context->maxDistanceSquared =
+            _mm_mul_ps(context->collector->earlyOut, context->collector->earlyOut);
+    }
+    return false;
+}
+
+/* A shape's nearest bodies: each layer's tree the filter lets through walked, the nearer child first, in a
+ * context made anew for the layer. */
+void BroadPhaseLayers00142a40::FUN_001462a0(const hknpClosestPointsQuery &query,
+                                            const hkTransform &transform, const hknpBody *bodies,
+                                            const hknpWorld *world, const hkIntSpaceUtil &intSpace,
+                                            hknpCollisionQueryCollector *collector) const
+{
+    hkAabb aabb;
+    query.shape->unknownVirtual7(reinterpret_cast<const Mat4 &>(transform), aabb);
+    const Vec4 center = _mm_mul_ps(D_14b2060[18], _mm_add_ps(aabb.min, aabb.max));
+    const Vec4 halfExtents = _mm_mul_ps(D_14b2060[18], aabb.getExtents());
+    for (u8 layer = 0; layer < numLayers; layer++) {
+        if (!query.filter || query.filter->FUN_00167ad0(4, layer)) {
+            const BroadPhaseTree00142a40 *tree = trees[layer];
+            const int root = tree->root;
+            ClosestPointsLayerContext001462a0 layerContext(center, halfExtents, query, transform,
+                                                           bodies, world, collector, intSpace);
+            const Vec4 maxDistance =
+                _mm_min_ps(_mm_set1_ps(query.maxDistance), collector->earlyOut);
+            layerContext.context.maxDistanceSquared = _mm_mul_ps(maxDistance, maxDistance);
+            ClosestPointsWalk001462a0 walk;
+            walk.center = center;
+            walk.halfExtents = halfExtents;
+            walk.intSpace = &intSpace;
+            walk.context = &layerContext.context;
             walkTree(tree, root, walk);
         }
     }
