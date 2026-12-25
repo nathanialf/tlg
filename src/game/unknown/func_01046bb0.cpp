@@ -500,8 +500,8 @@ struct Context013e5710; /* leaf_013e5710.cpp */
 void FUN_01047010(Object01047010 *self);
 void FUN_013e5710(Float4A &out, const Context013e5710 *context);
 void FUN_01046d70(View010ef7f0 *batch); /* leaf_01046d70.cpp */
-void FUN_00f91500(Results013da830 *results, const Result013685a0 *hit, const Vector4 *from,
-                  const Vector4 *to, int mode);
+void FUN_00f91500(Results013da830 *results, const Result013685a0 *hit, const Float4A *from,
+                  const Float4A *to, int mode);
 
 /* derived names: the component at +0x110 of the instance: the offset it gives the walk */
 struct Component05814e08 : Object01343880 {
@@ -583,6 +583,31 @@ static inline void takeRay(Result013685a0 &result, const Member013455b0 &ray)
                            from.z + (to.z - from.z) * along, from.w);
     result.unknown40 = ray.record20.unknown0;
     result.setKind();
+}
+
+/* derived name: the point under a foot (0x1038c3c to 0x1038e11). It is made ahead of the test
+ * (0x1038cb1): the ray's two ends, their differences and w are read once for both ways
+ * (0x1038cb3 to 0x1038ce2); where it is blended with the frame the foot stands in it is asked for
+ * again (0x1038d67 to 0x1038dca), only then its share read (0x1038dc2), and written over whole
+ * (0x1038e08). Without a hit it is the place kept for the foot, read with a float's alignment
+ * (0x1038d4f). INFERRED, that it is a function: the base holds the point as one vector of integers
+ * (gathered at 0x1038d06 to 0x1038d22, its y taken at 0x1038fac), the mark of four lanes copied from
+ * each arm's own value; the same arms written in the loop keep them floats. */
+inline Float4A Object016c0ed8::underFoot(const FootHits &found, int foot, bool isHit, bool isFree,
+                                         const Frame016c1128 &stand) const
+{
+    if (isHit) {
+        Float4A point(found.point(foot));
+        if (!isFree) {
+            Vector4 under(found.point(foot));
+            const float share = unknown1810[foot];
+            under.v = _mm_set1_ps(1.0f - share) * under.v +
+                      _mm_set1_ps(share) * Vector4(stand.unknown0).v;
+            point = under;
+        }
+        return point;
+    }
+    return Float4A(feeta90.at(foot).place);
 }
 
 /* derived name: the kind of ground at a hit, -1 where its object has no such component (0x10379e4
@@ -912,19 +937,25 @@ void Object016c0ed8::FUN_01035ba0(Context016b4560 *context) /* derived name */
                 } else if (!stays) {
                     Track016d5458 leg(i == 0 ? trackd50 : tracke90);
                     const Frame016c1128 foot(leg.frame(2));
-                    const Vector4 point(found.point(i));
-                    const Vector4 turn(foot.unknown10.xyzw);
+                    /* the point set lane by lane (0x103855e to 0x1038589), the turn assigned whole
+                     * from the frame's own copy (0x10384a3 to 0x10384ab, 0x1038585 to 0x1038594) */
+                    const Float4A point(found.point(i));
+                    Float4A turn;
+                    turn = foot.unknown10.xyzw;
                     const FootMark &mark = found.marks[i];
                     const float along = mark.flags & 1 ? found.rays[i].record20.unknown10 : 2.0f;
+                    /* made once, ahead of both tests (0x10385c4), and used in either arm: emptied
+                     * (0x10385f5) and handed on (0x1038628, 0x1038838) */
+                    Results013da830 &results = collections1190[i];
                     if ((mark.flags & 2) && along > found.hit(i).unknown0.w) {
-                        collections1190[i].clear();
+                        results.clear();
                         const Result013685a0 result(*found.hits, mark.index);
-                        FUN_00f91500(&collections1190[i], &result, &point, &turn, 2);
+                        FUN_00f91500(&results, &result, &point, &turn, 2);
                     } else if (mark.flags & 1) {
-                        collections1190[i].clear();
+                        results.clear();
                         Result013685a0 result;
                         takeRay(result, found.rays[i]);
-                        FUN_00f91500(&collections1190[i], &result, &point, &turn, 1);
+                        FUN_00f91500(&results, &result, &point, &turn, 1);
                     }
                     unknown17f0[i] = Vector4(leg.kept(2, 0).unknown0);
                 }
@@ -952,22 +983,8 @@ void Object016c0ed8::FUN_01035ba0(Context016b4560 *context) /* derived name */
                 else
                     FUN_01047160(&unknown1810[i], 1.0f, 9.0f, track270.step());
 
-                /* 0x1038c3c to 0x1038e11: the point under the foot, one vector (written whole at
-                 * 0x1038d28, 0x1038d59 and 0x1038e08); where it is blended with the frame the foot
-                 * stands in it is asked for again (0x1038d67 to 0x1038dca), and only then its share
-                 * read (0x1038dc2) */
-                Vector4 point;
-                if (isHit) {
-                    point = Vector4(found.point(i));
-                    if (!isFree) {
-                        const Vector4 under(found.point(i));
-                        const float share = unknown1810[i];
-                        point.v = _mm_set1_ps(1.0f - share) * under.v +
-                                  _mm_set1_ps(share) * Vector4(stand.unknown0).v;
-                    }
-                } else {
-                    point = Vector4(feeta90.at(i).place);
-                }
+                /* 0x1038c3c to 0x1038e11 */
+                const Float4A point(underFoot(found, i, isHit, isFree, stand));
 
                 /* 0x1038e11 to 0x1038f54 */
                 const FootMark &mark = found.marks[i];
@@ -981,7 +998,7 @@ void Object016c0ed8::FUN_01035ba0(Context016b4560 *context) /* derived name */
                 FootPlane010391bd &plane = planes10c0[i];
                 if ((plane.flags & 2) && holdsHit(mark)) {
                     /* the difference or its negation (0x1038fb6 to 0x1038fc3) */
-                    const float ground = lane(point.v, 1);
+                    const float ground = point.y;
                     const float height = plane.point.y - ground;
                     if ((height > 0.0f ? height : -height) > _pred_after_threshold) {
                         unknown116c[i] = 0;

@@ -107,6 +107,22 @@ void Record01364660::reset()
     unknowna0 = 0;
 }
 
+/* derived name: the record of an impulse emptied: its points this file's VECTOR_W, its references
+ * dropped, its index -1 and its names released (0x1364c20) */
+void Record01364c20::reset()
+{
+    point0 = VECTOR_W;
+    point10 = VECTOR_W;
+    point20 = VECTOR_W;
+    unknown30 = 0;
+    point40 = VECTOR_W;
+    held50.clear();
+    held58.clear();
+    index60 = -1;
+    name64.release();
+    name68.release();
+}
+
 /* derived name: the record emptied, its points this file's VECTOR_W and its
  * distances the largest float */
 void Record01361d60::reset()

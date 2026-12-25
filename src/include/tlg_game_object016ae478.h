@@ -15,6 +15,12 @@ class MaterialDefinition : public Object016b9108
   public:
     u8 pad0[0x74];
     Color00c8abb0 color; /* +0x98: registered "color" */
+    u8 pada0[0x1c];
+    /* registered by these names (leaf_00c93c40.cpp) */
+    float incidenceAngleRampIntensity; /* +0xbc */
+    float incidenceAngleMaxIntensity;  /* +0xc0 */
+    float incidenceAngleRampRange;     /* +0xc4 */
+    float incidenceAngleYupCutoff;     /* +0xc8 */
 };
 
 /* derived names: the class whose vtable is at 0x16ae478

@@ -147,9 +147,11 @@ class Object016ac7c8 : public CharacterProxyExt /* derived name */
     Object016bdb18 *unknownb40;
     Object016bdb18 *unknownb48;
     Object016bdb18 *unknownb50;
-    u8 unknownb58[0x38];
-    Quaternion rotDelta; /* +0xb90: "rotDelta", its flag 0x20 */
-    Float4A posDelta;    /* +0xba0: "posDelta" */
+    u8 unknownb58[0x18];
+    Quaternion rotDeltaOs; /* +0xb70: "rotDeltaOs" */
+    Float4A posDeltaOs;    /* +0xb80: "posDeltaOs" */
+    Quaternion rotDelta;   /* +0xb90: "rotDelta", its flag 0x20 */
+    Float4A posDelta;      /* +0xba0: "posDelta" */
     u8 unknownbb0[0x48];
     Ref00503fb0<Object016b85e0> Entity; /* +0xbf8: "Entity": the node slot 7 names */
     void *unknownc00;                   /* +0xc00: "RigidBodyExt"; tested by slot 7 */
@@ -178,7 +180,10 @@ class Object016ac7c8 : public CharacterProxyExt /* derived name */
      * unless the int at +0x1330 is set (0x721b3e to 0x721bd8) */
     Float4A fallFrom; /* derived name */
     Float4A fallTo;   /* derived name */
-    u8 unknown1420[0xb0];
+    u8 unknown1420[0x90];
+    /* +0x14b0, +0x14c0: the turn and the move of the step (0x724595 to 0x7245a8) */
+    Quaternion lastRotDelta; /* derived name */
+    Float4A lastPosDelta;    /* derived name */
     /* +0x14d0: put back by FUN_00214e10 (0x7208f3), then stepped by FUN_00216780 while its int
      * at +0x8 is set (0x7208f8 to 0x72090e) */
     Object00214e10 unknown14d0;
@@ -213,7 +218,6 @@ class Object016ac7c8 : public CharacterProxyExt /* derived name */
     /* +0x2020: built by the constructor (0x7052a5); FUN_010532f0 reads its wall's marks and
      * distances to the left and to the right (0x1059977 to 0x10599b8) */
     Object0136a700 sensors; /* derived name */
-    u8 unknown2588[0x8];
     /* +0x2590: the hits a landing's result is made from when the collection at +0x14d0 has none
      * (0x722ae7 to 0x722b05) */
     const Hits013685a0 *landingHits; /* derived name */

@@ -15,6 +15,7 @@
 #include "tlg_game_map00be3040.h"
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
+#include "tlg_math.h"
 
 /* the type "CharacterAnimationExt" registers (0x52537e) */
 extern Type00503fb0 *D_57db090;
@@ -27,7 +28,14 @@ struct AnimationExt : Object01343880 {
     Name userdata;                     /* +0x88 */
     u8 unknown8c[0xc];
     void *unknown98; /* +0x98: tested by FUN_007204d0 (0x720841); its class not traced */
-    u8 unknowna0[0xe0];
+    u8 unknowna0[0xa0];
+    /* +0x140, +0x150: read by FUN_007204d0 into the character's "posDeltaOs" and "rotDeltaOs"
+     * (0x72460c to 0x724625) */
+    Float4A posDeltaOs;    /* derived name */
+    Quaternion rotDeltaOs; /* derived name */
+    /* +0x160, +0x170: the step's move and turn, set by FUN_007204d0 (0x724576 to 0x72458d) */
+    Float4A posDelta;    /* derived name */
+    Quaternion rotDelta; /* derived name */
     /* +0x180: the heap FUN_00be8770 takes its block of transforms from */
     Owner05943280 *heap; /* derived name */
     u8 unknown188[0x2880];

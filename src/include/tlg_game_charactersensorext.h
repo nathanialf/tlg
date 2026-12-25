@@ -34,7 +34,7 @@ class Member01362e30 /* derived name */
   private:
     u8 unknown0[0xf40];
     Object0136a700 move; /* +0xf40: its arrays at +0x14c8 and +0x14e0 of the class below */
-    u8 unknown14a8[0xe08];
+    u8 unknown14b0[0xe00];
 
   public:
     /* the character proxy's records at +0x5a98, +0x5af0 and +0x5b68 as

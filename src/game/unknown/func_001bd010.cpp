@@ -36,8 +36,8 @@
 #include "tlg_libc.h"
 
 /* derived names: the creator, the deleter and the script function of the
- * debug geometry (leaf_00204080.cpp, leaf_00204250.cpp; 0x204e00 is not
- * written), and the registry's entry of a new type (func_00a06650.cpp) */
+ * debug geometry (leaf_00204080.cpp, leaf_00204250.cpp,
+ * leaf_00204e00.cpp), and the registry's entry of a new type (func_00a06650.cpp) */
 class Object00cb65f0;
 Object016b9108 *FUN_00204080(void *, const Name &name);
 void FUN_00204250(Object00cb65f0 *object);
@@ -2402,17 +2402,23 @@ inline Object016b9108 *createEnvironmentManager() /* derived name */
     return D_5945a38->object(Name("EnvironmentMgr"), D_581d028);
 }
 
-/* derived name: the start of the debug geometries: their class registered,
- * their command, the circle's points, their list and the node they stand
- * under. READ: a function of its own, since the node's name has the slot
+/* derived name: the start of the debug geometries: the table of roots worked
+ * out, their class registered, their command, the circle's points, their list
+ * and the node they stand under. READ: a function of its own, since the node's name has the slot
  * [rbp - 0x1068] (0x1bda9f), which thirteen other names share,
  * where a name in the start's own body has a slot alone ([rbp - 0x1178],
  * 0x1c04ac); and it holds the registration, since the slots that one uses
  * ([rbp - 0x1040] to [rbp - 0x1060]) are passed over. The name is dropped
  * behind the exchange (0x1bdb64), so the reference is set in here. INFERRED:
- * the file it stands in, and that it begins with the registration. */
+ * the file it stands in, and that it begins with the roots: their loop's
+ * zero is made between the two loops (0x1bd161), in a block that the slots
+ * of this function's names keep there. */
 inline void initDebugGeometry()
 {
+    /* the root of 1, the last of the 1,025, is a constant (0x1bd2d5) */
+    for (int i = 0; i < 1025; ++i)
+        D_16ddc60[i] = sqrtf(i / 1024.0f);
+
     registerDebugGeometry();
     FUN_00c87e30(D_5938c40->functions, "DbgGeom_Command", FUN_00204e00, "");
     for (int i = 0; i < 64; ++i) {
@@ -2466,9 +2472,6 @@ int Object016a7650::FUN_001bd010() /* derived name */
         D_16dd440[i] = atanf(tangent) * 57.295776f;
         D_16dd850[i] = atanf(sqrtf(tangent)) * 57.295776f;
     }
-    for (int i = 0; i < 1024; ++i)
-        D_16ddc60[i] = sqrtf(i / 1024.0f);
-    D_16ddc60[1024] = 1.0f;
 
     initDebugGeometry();
 

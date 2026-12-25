@@ -104,6 +104,14 @@ struct Machines00ad5370 { /* derived name */
  * its state (+0xd0) and the action requested (+0xd4: 1 or 2), as the script
  * function FUN_0046b140 reads and writes them */
 struct Part0043c0c0_348 { /* derived name */
+
+    /* where the soldier stands and when (FUN_00ac6280) */
+    void stand(const Float4A &point, float time) /* derived name */
+    {
+        ground = point;
+        time3c = time;
+    }
+
     u8 unknown0[0x30];
     float time30; /* +0x30 */
     u8 unknown34[0x4];
@@ -135,13 +143,21 @@ struct Part0043c0c0_348 { /* derived name */
 /* derived names: the state at +0x390: a byte at +0x2f (`cmp byte
  * [rax+0x2f], 0` at 0x4590db) */
 struct State004590c0 { /* derived name */
-    u8 unknown0[0x28];
+    u8 unknown0[0xc];
+    int key;  /* +0xc: into the first mode's table at 0x582ba10, negative for none (FUN_00ac6280) */
+    int kind; /* +0x10: 9 and 10 have keys of their own there, 101 and 100 */
+    u8 unknown14[0x14];
     float unknown28; /* +0x28: negative for none (FUN_00ac7130, 0xac73e1) */
-    u8 unknown2c[0x3];
+    u8 unknown2c[0x2];
+    u8 unknown2e;   /* +0x2e: compared with the soldier's +0x9dc (FUN_00ac6280) */
     bool enabled;   /* +0x2f */
     u8 unknown30;   /* +0x30: compared with 0 (0x4426de, 0x4642d2) */
     bool unknown31; /* +0x31 */
-    u8 unknown32[0x3];
+    /* +0x32, +0x33: which of the world's two targets are told of the soldier, +0x34: whether its
+     * node is switched off, when the first mode starts (FUN_00ac6280) */
+    bool unknown32;
+    bool unknown33;
+    bool unknown34;
     bool unknown35; /* +0x35: FUN_00abfac0 leaves the state 1 alone while it is set */
     bool unknown36; /* +0x36 */
     bool unknown37; /* +0x37 (FUN_00481ec0) */
@@ -310,8 +326,9 @@ struct SimpleSoldierAi2Ext : Object01343880 {
     u64 unknown220;     /* +0x220: handed to the path search (FUN_004417e0) */
     Mesh00912740 *mesh; /* +0x228: the navigation mesh (FUN_00441580) */
     u8 unknown230[0x30];
-    Float4A position;    /* +0x260: copied whole (0x43da28) */
-    u8 unknown270[0x10]; /* +0x270: handed to FUN_0044e770 */
+    Float4A position; /* +0x260: copied whole (0x43da28) */
+    Float4A
+        unknown270; /* +0x270: "dirXZ" kept when the first mode starts; handed to FUN_0044e770 */
     /* +0x280: the position FUN_00430580 keeps: its target's (+0x40 of the
      * record at +0x350) while that is shown, its own (+0x50) otherwise */
     Float4A shownPosition;
@@ -324,7 +341,7 @@ struct SimpleSoldierAi2Ext : Object01343880 {
     /* +0x350: "SoldierTargetInfoManager" (the soldier type's field record at
      * 0x494977's registration) */
     SoldierTargetInfoManager *targetInfo;
-    u8 unknown358[0x8];
+    Object016b9108 *unknown358; /* +0x358: tested alone (FUN_00ac6280) */
     /* +0x360: the weapon it holds (FUN_00431100 compares it with the one it is given);
      * FUN_00ac7c90 sends nothing while there is one; FUN_00abfac0 reads its parent */
     Object016b85e0 *weapon;
@@ -367,7 +384,8 @@ struct SimpleSoldierAi2Ext : Object01343880 {
     bool unknown489; /* +0x489 */
     bool unknown48a; /* +0x48a */
     bool unknown48b; /* +0x48b */
-    u8 unknown48c[0x2];
+    bool unknown48c; /* +0x48c: set when the first mode starts */
+    u8 unknown48d;
     bool unknown48e; /* +0x48e */
     bool unknown48f; /* +0x48f */
     u8 unknown490[0x5];
@@ -403,7 +421,7 @@ struct SimpleSoldierAi2Ext : Object01343880 {
     Name name9c8;                                 /* +0x9c8 */
     u8 unknown9cc[0xc];
     int unknown9d8;     /* +0x9d8 */
-    bool unknown9dc;    /* +0x9dc (FUN_00abf840) */
+    u8 unknown9dc;      /* +0x9dc: compared with 0 (0xac6338; FUN_00abf840) */
     int unknown9e0;     /* +0x9e0 */
     Float4A unknown9f0; /* +0x9f0: three times one value, 0 to 1 */
     int unknowna00;     /* +0xa00 */

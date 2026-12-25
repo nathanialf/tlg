@@ -16,6 +16,11 @@ void debugDrawValue(const float &value); /* derived name */
  * INFERRED, from FUN_0021f350's held values and its tests */
 void debugDrawFound(const float &distance, const unsigned &number,
                     const void *const &object); /* derived name */
+/* derived name: what a grid's triangles are shown with, null for nothing. Its trace: FUN_0021e410 and
+ * FUN_0021e920 read their last argument nowhere (its register is written over at 0x21e42c and
+ * 0x21efe9), and their callers set it (0x20c8c2, 0x20c8f0), as D110's callers do. INFERRED: which
+ * draw it was, and where in the two it stood */
+void debugDrawShown(const void *const &object); /* derived name */
 void debugDrawVector(const Float4A &value);     /* derived name */
 /* derived name: a point in a colour, with the draw's flags (FUN_0051b500's
  * callers load both for it, 0x51b35c and 0x51b361) */

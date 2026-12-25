@@ -18,6 +18,24 @@
  * destructor and deletes the record. */
 struct Record00204260 /* derived name */
 {
+    /* made in line at two sites (0x2052db to 0x205361 and 0x63732a to
+     * 0x637384): the object held, the rings empty, the colours and their
+     * scales behind them (0x205318 ahead of 0x20532b, 0x63735d ahead of
+     * 0x63736a), then the ring of points and, when one of the three low flags
+     * asks for it, the ring of rotations (0x205355) */
+    Record00204260(u32 flags, u32 capacity, Object016b9108 *object, u32 colour, u32 secondColour)
+        : flags(flags), capacity(capacity), held8(object), points(0), rotations(0), filled(0),
+          next(0)
+    {
+        this->colour = colour;
+        scale = 1.0f;
+        this->secondColour = secondColour;
+        secondScale = 1.0f;
+        points = new Float4A[capacity];
+        if (flags & 7)
+            rotations = new Float4A[capacity];
+    }
+
     ~Record00204260();
 
     /* both rings freed and forgotten (0x204a51, inlined in command 2) */
@@ -55,7 +73,14 @@ struct Record00204260 /* derived name */
     u32 flags;                         /* +0x0 */
     u32 capacity;                      /* +0x4 */
     Ref00503fb0<Object016b9108> held8; /* +0x8 */
-    u8 unknown10[0x10];
+    /* two colours, which the script function "DbgGeom_Command" takes in
+     * hexadecimal and hands back (0x20502b, 0x205052), each with a float of
+     * its own, 1 at both sites that make a record; that the float is a scale
+     * is INFERRED */
+    u32 colour;         /* +0x10 */
+    float scale;        /* +0x14 */
+    u32 secondColour;   /* +0x18 */
+    float secondScale;  /* +0x1c */
     Float4A *points;    /* +0x20 */
     Float4A *rotations; /* +0x28 */
     u32 filled;         /* +0x30 */

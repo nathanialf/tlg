@@ -1,5 +1,6 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_array01368c90.h"
+#include "tlg_game_debug_draw.h"
 #include "tlg_game_fieldtable.h"
 #include "tlg_game_object01388080.h"
 #include "tlg_game_object0139b6b0.h"
@@ -16,8 +17,9 @@
  * The object is handed over as its base (seven callers, 0x20c8cd to 0x133a7d9); that it is of the class
  * above is inferred from what is read of it */
 void Object0021e350::FUN_0021e410(const Counted00c14bc0 *object,
-                                  const Array01343a80<Record01368c90> *records, const void *)
+                                  const Array01343a80<Record01368c90> *records, const void *shown)
 {
+    debugDrawShown(shown);
     const Object0021e410 *source = static_cast<const Object0021e410 *>(object);
     if (source->triangles.size() == 0)
         return;
@@ -119,8 +121,9 @@ static const unsigned D_14efa20[2][3] = {{0, 1, 2}, {0, 2, 3}};
 // destructor costs the unit's inliner 270 of 225 for a local; the base calls it for the lists (0x21f145).
 void Object0021e350::FUN_0021e920(const Array01343a80<Object01343880 *> *bodies, int mask,
                                   const Array01343a80<Record0021e920> *records,
-                                  const Box013398d0 *box, const void *)
+                                  const Box013398d0 *box, const void *shown)
 {
+    debugDrawShown(shown);
     if (bodies->size() == 0)
         return;
     FaceLists0021e920 lists(bodies->size());

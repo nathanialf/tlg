@@ -3,6 +3,7 @@
 #include "tlg_game_characteranimationext.h"
 #include "tlg_game_charactercontrollerext.h"
 #include "tlg_game_commandtable0135f060.h"
+#include "tlg_game_fade013d2490.h"
 #include "tlg_game_hits013685a0.h"
 #include "tlg_game_joints0148a5e0.h"
 #include "tlg_game_mover0059d4e0.h"
@@ -130,6 +131,20 @@ static inline void setPulledSegment(Object016cb318 *drawer, const Float4 &from, 
 // 0x724a04, reached from the failed tests too); and the values read ahead of the record's call for
 // the later parts: the node's rotation and position (0x720863, 0x72089c to 0x7208aa) and VECTOR_W
 // (0x72086b).
+/* derived name: a rotation made unit, the unit rotation where its squared length is no more than the
+ * epsilon's square (leaf_00764ff0.cpp has the same); two sites, 0x7242a0 to 0x724348 and 0x724437 to
+ * 0x7244df, the unit rotation this file's VECTOR_W (0x72432c, 0x7244c3) */
+static inline Quaternion normalized(const Quaternion &q) /* derived name */
+{
+    const float lengthSquared =
+        q.xyzw.x * q.xyzw.x + q.xyzw.y * q.xyzw.y + q.xyzw.z * q.xyzw.z + q.xyzw.w * q.xyzw.w;
+    if (lengthSquared > VECTOR_EPSILON_SQ_VALUE) {
+        const float scale = 1.0f / sqrtf(lengthSquared);
+        return Quaternion(q.xyzw.x * scale, q.xyzw.y * scale, q.xyzw.z * scale, q.xyzw.w * scale);
+    }
+    return Quaternion(VECTOR_W);
+}
+
 void Object016ac7c8::FUN_007204d0(float elapsed)
 {
     ScopedLock059458a4 guard(lockad0);
@@ -439,6 +454,8 @@ void Object016ac7c8::FUN_007204d0(float elapsed)
                 posDelta = delta.posDelta;
             }
         }
+        /* read once, ahead of the dynamics, and tested behind them (0x7230e8, 0x724174) */
+        void *const moved = animation->unknown98; /* derived name */
         step.standing = standing;
         step.ground = ground;
         if (onLand) {
@@ -466,7 +483,7 @@ void Object016ac7c8::FUN_007204d0(float elapsed)
             /* the answers are made ahead of the one test and joined there, as the two at the head are
              * (0x7232b6 to 0x7232d9) */
             const int below = difference <= -limits.unknown4[0];
-            const int within = (size >= limits.unknown4[0]) & (size <= limits.unknown4[1]);
+            const int within = (size <= limits.unknown4[1]) & (size >= limits.unknown4[0]);
             const float raise = difference * (below | within ? limits.unknown0 : 1.0f);
             const Float4A raised(point.x, point.y + raise, point.z, point.w);
             /* whether the way up is free: the character's shape is sent up from the point with a
@@ -531,8 +548,7 @@ void Object016ac7c8::FUN_007204d0(float elapsed)
         if (current->unknown24.unknown24)
             current->slot21(&step, limits.unknownd0, limits.unknownc8);
         /* a body that struck the character and is of the kind 1: a request of the turn the character has
-         * made, for it (0x723fa1 to 0x724042). NOT WRITTEN: the request's point is the impactor's at +0x40
-         * (0x724016, 0x72401f), read whole as an aligned vector where the header has four ints */
+         * made, for it, at the impactor's point (0x723fa1 to 0x724042) */
         if (!(leftOut & 0x41)) {
             RigidBodyExt *striker = static_cast<RigidBodyExt *>(sensors.impactor.held58.get());
             if (striker) {
@@ -541,6 +557,7 @@ void Object016ac7c8::FUN_007204d0(float elapsed)
                     Record0136a480 request;
                     request.unknown0 = striker;
                     request.unknown10 = turned.xyzw;
+                    request.unknown20 = sensors.impactor.point40;
                     request.unknown30 = Float4A(0.0f, 0.0f, 0.0f, 1.0f);
                     request.unknown40 = 0;
                     request.unknown44 = 2;
@@ -563,6 +580,30 @@ void Object016ac7c8::FUN_007204d0(float elapsed)
             FUN_0072e720(this, &step);
         if (!(leftOut & 0x8001))
             FUN_00729190(this, &step);
+        /* what the step has turned and moved: made the velocities, handed to the animation and kept
+         * (0x724174 to 0x72462e) */
+        if (moved) {
+            normalizeRotation(rotDelta.xyzw);
+            const Quaternion turned = normalized(product(before, rotDelta));
+            const float rate = 1.0f / elapsed; /* kept over the calls (0x7243a6, 0x724510) */
+            velocity = Float4A(rate * posDelta.x, rate * posDelta.y, rate * posDelta.z, posDelta.w);
+            const Quaternion inverse(-before.xyzw.x, -before.xyzw.y, -before.xyzw.z, before.xyzw.w);
+            const Quaternion turn = normalized(product(turned, inverse));
+            /* the turn's angles, degrees to radians (0x72452d) */
+            const Float4A angles = anglesOf(turn.xyzw);
+            const float radians = rate * 0.017453292f;
+            angularVelocity =
+                Float4A(radians * angles.x, radians * angles.y, radians * angles.z, angles.w);
+            animation->rotDelta = rotDelta;
+            animation->posDelta = posDelta;
+            lastRotDelta = rotDelta;
+            lastPosDelta = posDelta;
+            /* looked up again, its answer not tested (0x7245b1 to 0x72460c) */
+            const CharacterAnimationExt *source =
+                static_cast<CharacterAnimationExt *>(holder->component(D_57db090));
+            rotDeltaOs = source->rotDeltaOs;
+            posDeltaOs = source->posDeltaOs;
+        }
     }
 }
 

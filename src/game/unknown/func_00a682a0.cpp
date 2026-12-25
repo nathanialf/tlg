@@ -1,6 +1,7 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_array.h"
 #include "tlg_game_array01368c90.h"
+#include "tlg_game_debug_draw.h"
 #include "tlg_game_heaparray0029ce80.h"
 #include "tlg_game_heaps057c9f40.h"
 #include "tlg_game_hit0021d210.h"
@@ -263,7 +264,12 @@ void FUN_0020c570(Object016a77b0 *task) /* derived name */
                 }
             }
         }
-        if (distance < nearest) {
+        /* INFERRED: the debug draw FUN_0021f350 has between its own two tests (leaf_0021f350.cpp), empty
+         * here. Its trace is the order alone: the angle's test ends (0x20cfd4, 0x20cfdc) before the
+         * distance is compared (0x20d02e); no argument is seen made. That it is shown with +0xa8, as
+         * the grid's triangles are, is INFERRED too */
+        debugDrawFound(distance, i, section->unknowna8);
+        if (nearest > distance) {
             index = i;
             nearestPlace = place;
             nearest = distance;

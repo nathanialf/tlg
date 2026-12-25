@@ -20,6 +20,7 @@ FUN_00140a60 src/libs/unknown/func_0013cf50.cpp _ZN24BroadPhaseLayers00142a40C2E
 FUN_004ba5f0 src/game/unknown/leaf_004ba5f0.cpp _Z12FUN_004ba5f0PK11Owner4ba5f0PDv4_fS3_
 FUN_004ba630 src/game/unknown/leaf_004ba630.cpp _ZNK19SoldierTargetPlayer5slot8Ei
 FUN_00639e60 src/game/unknown/leaf_00639e60.cpp _Z12FUN_00639e60PK11Owner639e60
+FUN_00759270 src/game/unknown/leaf_00759270.cpp _ZN14Object0136769012FUN_00759270EP14Member01367690iPK17PathPoint00b0bbf0RK7Float4AS7_S7_S7_
 FUN_00778dc0 src/game/unknown/leaf_00778dc0.cpp _Z12FUN_00778dc0PK11Owner778dc0
 FUN_00779070 src/game/unknown/leaf_00779070.cpp _Z12FUN_00779070PK11Owner779070PK12Source779070
 FUN_007793f0 src/game/unknown/leaf_007793f0.cpp _Z12FUN_007793f0PK11Owner779070PK12Source779070
@@ -3156,6 +3157,7 @@ FUN_00a8e430 src/game/unknown/leaf_00a8e430.cpp _Z12FUN_00a8e430P14Object00a8e43
 FUN_00abec80 src/game/unknown/leaf_00abec80.cpp _Z12FUN_00abec80P14Object00abec80
 FUN_00ac0d80 src/game/unknown/leaf_00ac0d80.cpp _Z12FUN_00ac0d80P14Object00ac0d80
 FUN_00ac31b0 src/game/unknown/leaf_00ac31b0.cpp _Z12FUN_00ac31b0P14Object00ac31b0
+FUN_00ac6280 src/game/unknown/leaf_00ac6280.cpp _Z12FUN_00ac6280P12Mode016b3730
 FUN_00ac7130 src/game/unknown/leaf_00ac7130.cpp _Z12FUN_00ac7130P12Mode016b3730PK13State00abf750
 FUN_00ac7f30 src/game/unknown/leaf_00ac7f30.cpp _Z12FUN_00ac7f30P14Object00ac7f30
 FUN_00acb420 src/game/unknown/leaf_00acb420.cpp _Z12FUN_00acb420P14Object00acb420
@@ -11308,7 +11310,7 @@ _ZN12Part0134af20C1Ev src/game/unknown/leaf_0134af20.cpp
 FUN_00e0d770 src/game/unknown/leaf_00e0d770.cpp _ZN14Object016bd620D1Ev
 FUN_00e0d910 src/game/unknown/leaf_00e0d770.cpp _ZN14Object016bd620D0Ev
 FUN_013622f0 src/game/unknown/leaf_013622f0.cpp _ZN14Record013622f05resetEv
-FUN_01364c20 src/game/unknown/leaf_01364c20.cpp _ZN14Record01364c205resetEv
+FUN_01364c20 src/game/unknown/func_006dbd70.cpp _ZN14Record01364c205resetEv
 FUN_01361b20 src/game/unknown/leaf_01361b20.cpp _ZN14Record01361b205resetEv
 FUN_01362b70 src/game/unknown/leaf_01362b70.cpp _ZN14Record01362b705resetEv
 FUN_01367aa0 src/game/unknown/leaf_01367aa0.cpp _ZN14Record01367aa05resetEv

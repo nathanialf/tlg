@@ -1449,7 +1449,7 @@ float FUN_00441cd0(SimpleSoldierAi2Ext *self, const Float4A &direction) /* deriv
 
 /* derived names: FUN_0044e770 (4714 bytes) works out the point the object
  * goes to from its position; not written */
-Float4 FUN_0044e770(SimpleSoldierAi2Ext *self, const Float4 &position, u8 *unknown270,
+Float4 FUN_0044e770(SimpleSoldierAi2Ext *self, const Float4 &position, Float4A *unknown270,
                     const Source00459a00 *source);
 
 /* derived name: whether the mesh finds a point: false without the mesh at
@@ -1510,7 +1510,7 @@ bool FUN_00459a00(SimpleSoldierAi2Ext *self) /* derived name */
         return true;
     }
     const Float4 position(self->position);
-    const Float4 goal = FUN_0044e770(self, position, self->unknown270, source);
+    const Float4 goal = FUN_0044e770(self, position, &self->unknown270, source);
     const float reach = self->source ? self->source->reach : 1.0f;
     const float dy = position.y - goal.y;
     if (dy > 2.0f || dy < -2.0f)

@@ -125,19 +125,23 @@ struct Record01364c20 { /* derived name */
         reset();
     }
 
-    Value004af700 point0;  /* +0x0 */
-    Value004af700 point10; /* +0x10 */
-    Value004af700 point20; /* +0x20 */
-    void *unknown30;       /* +0x30 */
+    /* the four points are set alike (0x1364c2a to 0x1364cca); +0x40 is read by an aligned move
+     * (0x724016). INFERRED: the other three are aligned as it is */
+    Float4A point0;  /* +0x0 */
+    Float4A point10; /* +0x10 */
+    Float4A point20; /* +0x20 */
+    void *unknown30; /* +0x30 */
     u8 unknown38[0x8];
-    Value004af700 point40;                    /* +0x40 */
+    Float4A point40;                          /* +0x40 */
     AtomicRef0045c470<Object016b9108> held50; /* +0x50 */
     AtomicRef0045c470<Object016b9108> held58; /* +0x58 */
     int index60;                              /* +0x60 */
     Name name64;                              /* +0x64 */
     Name name68;                              /* +0x68 */
 
-    void reset(); /* derived name: FUN_01364c20 (leaf_01364c20.cpp) */
+    /* derived name: FUN_01364c20 (func_006dbd70.cpp: the points are that
+     * file's VECTOR_W, 0x5814c80) */
+    void reset();
 };
 
 /* derived names: the record of the fields registered "Collider_...": its
