@@ -206,9 +206,10 @@ static inline void addLocked(Object016b85e0 *node, Object016b9108 *child) /* der
  * (0x719e7a joins at 0x719ee9, ahead of 0x719f01). To 0x71a0ef: the object at +0xb38 put under the
  * node where it is under another, a mass asked for given to the body, the four nodes of the
  * character's own put under its node. */
-// NONMATCHING: written to the character's own pose (0x71b246) of 0x719c40 to 0x71f1f8. What
-// stands behind it (where the ragdoll's block joins, 0x71b25b, and on) is not written;
-// `model` (0x719df8) is read by a stretch behind it. The two names' second argument is `false`: the
+// NONMATCHING: written to the reference at +0xc10 let go (0x71b3d6) of 0x719c40 to 0x71f1f8. What
+// stands behind it (the node's component of the type D_5817460, 0x71b3db, and on to 0x71e810) is
+// not written. The condition at 0x71b25b also tests the answer of the type's test (0x71b26a to
+// 0x71b275), which is not written. The two names' second argument is `false`: the
 // zero in ecx where each name is made (0x71a5a1, 0x71a70c). The driver's elements are made with
 // an aligned 16-byte store where the base's is unaligned (0x71abce).
 void Object016ac7c8::FUN_00719c40(float elapsed)
@@ -220,6 +221,9 @@ void Object016ac7c8::FUN_00719c40(float elapsed)
     Object016d2178 *child = 0; /* derived name: the node's ragdoll */
     CharacterAnimationExt *animation = 0;
     Object016b7e70 *pose = 0; /* derived name: the animation's pose */
+    /* what the animation holds at +0x98, null where the node has none: kept beside the component
+     * (the base's [rsp + 0x80]) and tested at 0x71b27b */
+    void *unknown98 = 0;
     Model0148a5e0 *model = 0;
     Object016b8c98 *character = 0; /* derived name: the node as its model's class */
     if (holder) {
@@ -232,6 +236,7 @@ void Object016ac7c8::FUN_00719c40(float elapsed)
         if (CharacterAnimationExt *found =
                 static_cast<CharacterAnimationExt *>(holder->component(D_57db090))) {
             animation = found;
+            unknown98 = found->unknown98;
             pose = &found->unknowna0;
         }
     }
@@ -398,6 +403,22 @@ void Object016ac7c8::FUN_00719c40(float elapsed)
                 FUN_00c13b80(&unknown1aa0, &pose->parents, 1, entries, 0);
         }
     }
+    /* 0x71b25b to 0x71b2a6: one condition, its other way 0x71e810: the model, what the animation
+     * holds at +0x98, bit 0 of the node's word at +0x24 (0x71b28a) and a mass that is not at or
+     * under 0.00001 (`vucomiss` with the constant first, then `jae` out: 0x71b295 to 0x71b2a6) */
+    if (model && unknown98 && (holder->unknown24 & 1) && !(mass <= 0.00001f)) {
+        /* 0x71b2ac to 0x71b344: the commands' turn and move put back to this file's VECTOR_W, each
+         * from both its 64-bit halves as four words (0x71b2db to 0x71b338), then the two vectors at
+         * +0x1310 in one 32-byte store (0x71b344) */
+        commandsRotation.xyzw = Float4A(VECTOR_W);
+        commandsPosition = Float4A(VECTOR_W);
+        unknown1310 = Float4A(1000000000.0f, 1000000000.0f, 1000000000.0f, 1.0f);
+        unknown1320 = Float4A(-1000000000.0f, -1000000000.0f, -1000000000.0f, 1.0f);
+        /* 0x71b34d: the record at +0x1330 emptied; 0x71b352 to 0x71b3d6: the reference at +0xc10
+         * exchanged with null and let go */
+        record1330.reset();
+        unknownc10.clear();
+    }
 }
 
 /* derived name: the step's first half, ahead of the physics, under the lock at +0xad0: the messages
@@ -453,11 +474,11 @@ void Object016ac7c8::FUN_0071f220(float elapsed)
         messages.push(message);
         if (message.get()->second() == bodyc00.get()->name) {
             if (message.get()->first() == D_5826494)
-                FUN_00726120(&messages1338, message);
-            unknown1330 = 1;
+                record1330.bodyMessages.push(message);
+            record1330.state = 1;
         } else if (message.get()->second() == body12c0.get()->name) {
             if (message.get()->first() == D_5826494)
-                FUN_00726120(&messages1350, message);
+                record1330.objectMessages.push(message);
         }
     }
     FUN_00b073e0(this, &step);
@@ -466,11 +487,12 @@ void Object016ac7c8::FUN_0071f220(float elapsed)
      * 0x71f98b), as FUN_007b3160 hands a vector's four lanes on (func_007b3160.cpp) */
     Float4 from;
     Float4 to;
-    if (current->unknown24.unknown28 && unknown1330) {
-        from = Float4(fallFromLocal.x + unknown13d0.x, fallFromLocal.y + unknown13d0.y,
-                      fallFromLocal.z + unknown13d0.z, fallFromLocal.w);
-        to = Float4(fallToLocal.x + unknown13d0.x, fallToLocal.y + unknown13d0.y,
-                    fallToLocal.z + unknown13d0.z, fallToLocal.w);
+    if (current->unknown24.unknown28 && record1330.state) {
+        from = Float4(fallFromLocal.x + record1330.unknowna0.x,
+                      fallFromLocal.y + record1330.unknowna0.y,
+                      fallFromLocal.z + record1330.unknowna0.z, fallFromLocal.w);
+        to = Float4(fallToLocal.x + record1330.unknowna0.x, fallToLocal.y + record1330.unknowna0.y,
+                    fallToLocal.z + record1330.unknowna0.z, fallToLocal.w);
     } else {
         from = Float4(fallFromLocal.x, fallFromLocal.y, fallFromLocal.z, fallFromLocal.w);
         to = Float4(fallToLocal.x, fallToLocal.y, fallToLocal.z, fallToLocal.w);
@@ -501,8 +523,8 @@ void Object016ac7c8::FUN_0071f220(float elapsed)
         const float ox = direction.x * radius;
         const float oy = direction.y * radius;
         const float oz = direction.z * radius;
-        const Float4A rotation(shapeRotation);
-        const Float4 centre(shapePosition);
+        const Float4A rotation(record1330.shapeRotation);
+        const Float4 centre(record1330.shapePosition);
         const Object016b9108 *shape = PhysicsShape.get();
         if (shape->isKindOf(D_5946cc8)) {
             const PhysicsShapeCapsule *capsule = static_cast<const PhysicsShapeCapsule *>(shape);
@@ -525,29 +547,29 @@ void Object016ac7c8::FUN_0071f220(float elapsed)
     /* each point handed on by its four lanes, a temporary of four floats copied whole (the lanes
      * floats from the join on, 0x71f992 to 0x71fad3; one aligned copy through a slot, 0x71feab), as
      * FUN_0021d210 hands a vector's lanes on (leaf_0021d210.cpp, `hit->unknown40`) */
-    fallFrom = Float4A(from.x, from.y, from.z, from.w);
-    fallTo = Float4A(to.x, to.y, to.z, to.w);
+    record1330.fallFrom = Float4A(from.x, from.y, from.z, from.w);
+    record1330.fallTo = Float4A(to.x, to.y, to.z, to.w);
     if (dynamicsChanged) {
         dynamicsList.at(previousDynamics).get()->slot12(&step);
         current->slot10(&step);
     }
     current->slot11(&step);
     if (!(D_57c9390->viewOwner()->flags & 1) && stepFlags & 0x20 && CustomProxyFlags & 0x20) {
-        if (unknown1330 && unknown14d0.unknown60 && unknown14d0.unknown8 == 2) {
+        if (record1330.state && unknown14d0.unknown60 && unknown14d0.unknown8 == 2) {
             if (unknown14d0.held120.get()->records30.size())
                 unknown14d0.held120.get()->records30.at(0).unknown30.unknownc = 0;
             unknown14d0.unknown60 = 0;
         }
         FUN_013544e0(landingHits);
         landingHits->unknown50 = FUN_00726050;
-        FUN_0075de10(&landingHits->objects, &unknown13a0, 40.0f);
+        FUN_0075de10(&landingHits->objects, &record1330.unknown70, 40.0f);
         if (landingHits->objects.size()) {
             Segment013cdc40 segment;
-            segment.start = fallFrom;
-            segment.dx = fallTo.x - fallFrom.x;
-            segment.dy = fallTo.y - fallFrom.y;
-            segment.dz = fallTo.z - fallFrom.z;
-            segment.w = fallTo.w;
+            segment.start = record1330.fallFrom;
+            segment.dx = record1330.fallTo.x - record1330.fallFrom.x;
+            segment.dy = record1330.fallTo.y - record1330.fallFrom.y;
+            segment.dz = record1330.fallTo.z - record1330.fallFrom.z;
+            segment.w = record1330.fallTo.w;
             *landingHits->rays.append() = segment;
             FUN_00c20a30(&D_57c9390->currentView()->holder31e30, landingHits);
         }
@@ -556,9 +578,10 @@ void Object016ac7c8::FUN_0071f220(float elapsed)
         if (unknown14d0.unknown60 && unknown14d0.unknown8 == 2) {
             const Float4A &point = unknown14d0.records130[0].point;
             unknown14d0.FUN_002160f0(
-                Float4A(fallFrom.x - point.x, fallFrom.y - point.y, fallFrom.z - point.z,
-                        position.w),
-                Float4A(fallTo.x - point.x, fallTo.y - point.y, fallTo.z - point.z, position.w));
+                Float4A(record1330.fallFrom.x - point.x, record1330.fallFrom.y - point.y,
+                        record1330.fallFrom.z - point.z, position.w),
+                Float4A(record1330.fallTo.x - point.x, record1330.fallTo.y - point.y,
+                        record1330.fallTo.z - point.z, position.w));
         }
     }
 }
@@ -727,15 +750,15 @@ void Object016ac7c8::FUN_007204d0(float elapsed)
         result1b20.reset();
         previous1b90 = unknown1b90;
         unknown1b90 = Float4(VECTOR_W);
-        kept13d0 = unknown13d0;
-        kept13a0 = unknown13a0;
-        kept13b0 = unknown13b0;
-        kept1330 = unknown1330;
+        kept13d0 = record1330.unknowna0;
+        kept13a0 = record1330.unknown70;
+        kept13b0 = record1330.unknown80;
+        kept1330 = record1330.state;
         unknown1bf0 = Float4(VECTOR_W);
         unknown1c00 = Float4(VECTOR_W);
-        Float4 from(fallFrom);
-        Float4 to(fallTo);
-        if (!unknown1330) {
+        Float4 from(record1330.fallFrom);
+        Float4 to(record1330.fallTo);
+        if (!record1330.state) {
             from.x += place.x;
             from.y += place.y;
             from.z += place.z;

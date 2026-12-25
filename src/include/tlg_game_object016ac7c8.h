@@ -23,6 +23,7 @@
 #include "tlg_game_object016b7e70.h"
 #include "tlg_game_object016b85e0.h"
 #include "tlg_game_object016bdb18.h"
+#include "tlg_game_record013665e0.h"
 #include "tlg_game_result013685a0.h"
 #include "tlg_game_rigidbodyext.h"
 #include "tlg_game_ring00b0c450.h"
@@ -40,11 +41,6 @@
  * own */
 struct Counted007261e0 : Object016a7620 { /* derived name */
 };
-
-/* FUN_00726120: the same for a plain message, handed the taker's own reference (0x71f842, 0x71f87c;
- * leaf_00726120.cpp) */
-void FUN_00726120(Array05943280<Ref00503fb0<Object016a7620>> *array,
-                  const Ref00503fb0<Object016a7620> &value); /* derived name */
 
 void FUN_007261e0(Array05943280<Ref00503fb0<Counted007261e0>> *array,
                   const Ref00503fb0<Counted007261e0> &value); /* derived name */
@@ -182,7 +178,11 @@ class Object016ac7c8 : public CharacterProxyExt /* derived name */
     float unknownbf4;
     Ref00503fb0<Object016b85e0> Entity; /* +0xbf8: "Entity": the node slot 7 names */
     Ref00503fb0<RigidBodyExt> bodyc00;  /* +0xc00: "RigidBodyExt"; tested by slot 7 */
-    u8 unknownc08[0x20];
+    u8 unknownc08[0x8];
+    /* +0xc10: a counted reference FUN_00719c40 empties behind the record's reset: exchanged with
+     * null, then let go (0x71b352 to 0x71b3d6). INFERRED: the class it refers to (not read) */
+    AtomicRef0045c470<Object016b9108> unknownc10;
+    u8 unknownc18[0x10];
     /* +0xc28: a physics shape, a sphere or a capsule by its type (0x7233a6, 0x72336e): what the
      * step looks along its raise with. Who holds it is not traced */
     Object016b9108 *unknownc28;
@@ -204,32 +204,15 @@ class Object016ac7c8 : public CharacterProxyExt /* derived name */
     Ref00503fb0<Object016b85e0> entity12b8; /* derived name; +0x12b8: "Entity" */
     /* +0x12c0: "RigidBodyExt": a body messages of the third queue name (0x71f85b) */
     Ref00503fb0<RigidBodyExt> body12c0;
-    u8 unknown12c8[0x68];
-    /* +0x1330, +0x13a0, +0x13d0: Body0077bac0's fields of the same offsets
-     * (tlg_game_object00774560.h): the int is set while the body is put back; the step keeps what
-     * the four were (0x721a94 to 0x721ad1) */
-    int unknown1330;
-    u8 unknown1334[0x4];
-    /* +0x1338, +0x1350: the messages of the third queue of the kind D_5826494: the rigid body's at
-     * +0xc00 and those of the object at +0x12c0 (0x71f842, 0x71f87c) */
-    Array01343a80<Ref00503fb0<Object016a7620>> messages1338; /* derived name */
-    Array01343a80<Ref00503fb0<Object016a7620>> messages1350; /* derived name */
-    u8 unknown1368[0x8];
-    /* +0x1370, +0x1380: where the character's shape stands and how it is turned, as FUN_01368190 is
-     * handed them; each read by one unaligned load (0x71fb6e, 0x71fb55) */
-    Float4 shapePosition; /* derived name */
-    Float4 shapeRotation; /* derived name */
-    u8 unknown1390[0x10];
-    Float4A unknown13a0;
-    Float4A unknown13b0;
-    u8 unknown13c0[0x10];
-    Float4A unknown13d0;
-    u8 unknown13e0[0x20];
-    /* +0x1400, +0x1410: the ends of the segment the fall detectors are given, about the place
-     * unless the int at +0x1330 is set (0x721b3e to 0x721bd8) */
-    Float4A fallFrom; /* derived name */
-    Float4A fallTo;   /* derived name */
-    u8 unknown1420[0x70];
+    u8 unknown12c8[0x48];
+    /* +0x1310, +0x1320: set by FUN_00719c40 in one 32-byte store ahead of the record's reset
+     * (0x71b2bf, 0x71b344): a thousand million along each axis, then the same below zero, each
+     * with a w of 1 (the constant at 0x14e4800). INFERRED: two vectors of four floats */
+    Float4A unknown1310;
+    Float4A unknown1320;
+    /* +0x1330: emptied by FUN_013665e0 (0x71b34d). Body0077bac0 holds fields of its offsets
+     * (tlg_game_object00774560.h) */
+    Record013665e0 record1330;              /* derived name */
     Ref00503fb0<Object016b85e0> entity1490; /* derived name; +0x1490: "Entity" */
     Ref00503fb0<RigidBodyExt> body1498;     /* +0x1498: "RigidBodyExt" (leaf_007267f0.cpp) */
     u8 unknown14a0[0x10];
@@ -384,17 +367,17 @@ static_assert(offsetof(Object016ac7c8, commands) == 0xe8 &&
                   offsetof(Object016ac7c8, unknownb40) == 0xb40 &&
                   offsetof(Object016ac7c8, rotDelta) == 0xb90 &&
                   offsetof(Object016ac7c8, Entity) == 0xbf8 &&
+                  offsetof(Object016ac7c8, unknownc10) == 0xc10 &&
+                  offsetof(Object016ac7c8, unknownc28) == 0xc28 &&
                   offsetof(Object016ac7c8, bodye80) == 0xe80 &&
                   offsetof(Object016ac7c8, namedObjects) == 0x1190 &&
-                  offsetof(Object016ac7c8, unknown1330) == 0x1330 &&
                   offsetof(Object016ac7c8, body12c0) == 0x12c0 &&
-                  offsetof(Object016ac7c8, messages1338) == 0x1338 &&
-                  offsetof(Object016ac7c8, shapeRotation) == 0x1380 &&
-                  offsetof(Object016ac7c8, unknown13d0) == 0x13d0 &&
+                  offsetof(Object016ac7c8, unknown1310) == 0x1310 &&
+                  offsetof(Object016ac7c8, record1330) == 0x1330 &&
+                  offsetof(Object016ac7c8, entity1490) == 0x1490 &&
                   offsetof(Object016ac7c8, shapeRadiusScale) == 0x28f0 &&
                   offsetof(Object016ac7c8, fallJoint) == 0x6350 &&
                   offsetof(Object016ac7c8, fallFromLocal) == 0x66b0 &&
-                  offsetof(Object016ac7c8, fallFrom) == 0x1400 &&
                   offsetof(Object016ac7c8, unknown14d0) == 0x14d0 &&
                   offsetof(Object016ac7c8, groundVelocity) == 0x1a60 &&
                   offsetof(Object016ac7c8, onLand) == 0x1b0c &&

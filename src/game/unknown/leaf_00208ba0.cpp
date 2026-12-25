@@ -425,7 +425,17 @@ void FUN_013398d0(Object013a6a50 *) /* derived name */
         const Result013685a0 &ground = body->records130[1];
         const Object016b9108 *object = ground.object;
         const Float4A carriedOffset = body->unknown290; /* read ahead of the casts, 0x1339b22 */
-        const Object016b9108 *drawn = object && object->isKindOf(D_5948180) ? object : 0;
+        /* the drawn object as the renderable it is: its own type's hit is taken straight (0x1339b76
+         * to 0x1339ba0), only the parents' walk goes through the choice (0x1339ba7 to 0x1339bb2) */
+        const Renderable008f3650 *drawn = 0;
+        if (object) {
+            if (object->type == D_5948180)
+                drawn = static_cast<const Renderable008f3650 *>(object);
+            else
+                drawn = derivesFrom(object->type, D_5948180)
+                            ? static_cast<const Renderable008f3650 *>(object)
+                            : 0;
+        }
         const Object016b9108 *physics = object && object->isKindOf(D_59465f8) ? object : 0;
         /* read as four plain floats: four loads of 4 bytes (0x1339c05, 0x1339c26, 0x1339c35,
          * 0x1339c44), where an aligned vector copied by its lanes is two of 8 (0x133cb89) */
