@@ -58,7 +58,7 @@ struct QuerySource013da830 { /* derived name */
 
     QuerySource013da830()
         : component(0), component8(0), point(VECTOR_W), unknown30(VECTOR_W), unknown40(VECTOR_W),
-          unknown50(-1), unknown54(0), unknown58(0.0f), unknown60(VECTOR_W)
+          unknown50(-1), unknown54(0.0f), unknown58(0.0f), unknown60(VECTOR_W)
     {
     }
 
@@ -74,9 +74,11 @@ struct QuerySource013da830 { /* derived name */
     Float4A unknown30;          /* +0x30 */
     Float4A unknown40;          /* +0x40: taken with the first */
     int unknown50;              /* +0x50 */
-    int unknown54;              /* +0x54 */
-    float unknown58;            /* +0x58 */
-    Float4A unknown60;          /* +0x60: VECTOR_W from the constructor; not traced */
+    /* how much of the triangle's second corner the point is, and of its third (FUN_0021d210:
+     * 0x21d33b, 0x21d340) */
+    float unknown54;   /* +0x54 */
+    float unknown58;   /* +0x58 */
+    Float4A unknown60; /* +0x60: VECTOR_W from the constructor; not traced */
 };
 
 /* derived names: the results of a query and how they are placed: the mode of the

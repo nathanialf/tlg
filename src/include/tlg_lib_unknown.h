@@ -7581,15 +7581,15 @@ void FUN_00197c60(const SimulationContext00142fa0 *context, hknpCollisionFilter 
  * 0x143390, marks them; slot 5 is the update 0x142bb0). */
 /* What the broad phase's ray cast hands its trees' walk (derived names):
  * the query's ray in world space, a fraction the walk sets (0x144170), the
- * collector's early-out hint, the caller's first argument, a copy of the
- * query, the ray in the broad phase's space, the caller's third argument
- * and the collector. */
+ * collector's early-out hint, the query context (its codec asked at 0x144831),
+ * a copy of the query, the ray in the broad phase's space, the world's bodies
+ * (0x144646 indexes them by an entry's key) and the collector. */
 struct RayCastContext00144a60 /* derived name */
 {
-    RayCastContext00144a60(const void *argument1_, const hknpRayCastQuery &query_,
-                           const hkcdRay *ray_, void *argument3_,
-                           hknpCollisionQueryCollector *collector_)
-        : argument1(argument1_), query(query_), ray(ray_), argument3(argument3_),
+    RayCastContext00144a60(const hknpCollisionQueryContext *queryContext_,
+                           const hknpRayCastQuery &query_, const hkcdRay *ray_,
+                           const hknpBody *bodies_, hknpCollisionQueryCollector *collector_)
+        : queryContext(queryContext_), query(query_), ray(ray_), bodies(bodies_),
           collector(collector_)
     {
         setUp(query_, collector_);
@@ -7599,9 +7599,9 @@ struct RayCastContext00144a60 /* derived name */
     /* For a context that sets its query context in its own constructor
      * (0x143e90's, over a triangle it holds): no query context yet, the
      * rest set by setUp once it has one. derived name. */
-    RayCastContext00144a60(const hknpRayCastQuery &query_, const hkcdRay *ray_, void *argument3_,
-                           hknpCollisionQueryCollector *collector_)
-        : argument1(HK_NULL), query(query_), ray(ray_), argument3(argument3_), collector(collector_)
+    RayCastContext00144a60(const hknpRayCastQuery &query_, const hkcdRay *ray_,
+                           const hknpBody *bodies_, hknpCollisionQueryCollector *collector_)
+        : queryContext(HK_NULL), query(query_), ray(ray_), bodies(bodies_), collector(collector_)
     {
     }
 
@@ -7618,10 +7618,10 @@ struct RayCastContext00144a60 /* derived name */
     Vec4 direction;
     Vec4 fraction;
     int earlyOutHint;
-    const void *argument1;
+    const hknpCollisionQueryContext *queryContext;
     hknpRayCastQuery query;
     const hkcdRay *ray;
-    void *argument3;
+    const hknpBody *bodies;
     hknpCollisionQueryCollector *collector;
 };
 
@@ -7707,15 +7707,15 @@ class BroadPhaseLayers00142a40 : public hknpWorldObject1e0 /* derived name */
     /* Slot 13 (0x143e90): the same ray cast run in a query context of
      * its own over a triangle on the stack, the world's codec at +0x6b8
      * given to it. derived name. */
-    void FUN_00143e90(const hknpRayCastQuery &query, void *argument3, const hknpWorld *world,
+    void FUN_00143e90(const hknpRayCastQuery &query, const hknpBody *bodies, const hknpWorld *world,
                       const hkIntSpaceUtil &intSpace, hknpCollisionQueryCollector *collector) const;
 
     /* Slot 14 (0x144a60): a ray cast against each layer's tree the query's
      * filter lets through (0x144170), the ray brought into the broad
      * phase's 16-bit space; the fourth argument is not read. derived
      * name. */
-    void FUN_00144a60(const void *argument1, const hknpRayCastQuery &query, void *argument3,
-                      const void *argument4, const hkIntSpaceUtil &intSpace,
+    void FUN_00144a60(const hknpCollisionQueryContext *queryContext, const hknpRayCastQuery &query,
+                      const hknpBody *bodies, const void *argument4, const hkIntSpaceUtil &intSpace,
                       hknpCollisionQueryCollector *collector) const;
 
     hkRefPtr<hknpBroadPhaseConfig> config; /* derived name: the world's (0x4999d) */

@@ -1914,6 +1914,16 @@ inline Vec4 transformInversePosition(const hkTransform &t, const Vec4 &v)
                      _mm_dp_ps(d, t.rotation.getColumn(2), 0x74));
 }
 
+/* derived name: the direction v in t's frame, dotted with each of the
+ * rotation's columns into its lane (inline in the broad phase's ray cast,
+ * 0x1446b0 to 0x1446dd, beside the position's). */
+inline Vec4 transformInverseDirection(const hkTransform &t, const Vec4 &v)
+{
+    return _mm_or_ps(_mm_or_ps(_mm_dp_ps(v, t.rotation.getColumn(0), 0x71),
+                               _mm_dp_ps(v, t.rotation.getColumn(1), 0x72)),
+                     _mm_dp_ps(v, t.rotation.getColumn(2), 0x74));
+}
+
 /* hkMatrix4 (the reflection's type name): four columns of four floats. */
 struct hkMatrix4 {
     /* derived name: the matrix of a transform, the rotation's columns with
@@ -3862,7 +3872,10 @@ struct hknpQueryFilterData;
 class hknpShapeTagCodec : public hkReferencedObject
 {
   public:
-    virtual void unknownVirtual5() const = 0;
+    /* Slot 5: the filter data of a body's shape decoded for a query of a type
+     * (the broad phase's ray cast, 0x14484f, query type 1). derived name. */
+    virtual void unknownVirtual5(int queryType, const void *body, const hknpShape *shape,
+                                 hknpQueryFilterData *filterDataOut) const = 0;
     /* Slot 6: a shape tag decoded into the filter data of the shape a query
      * meets (the extern mesh's triangles, 0x572a2, query type 4 for the
      * closest points): the query's body, the shape's root and parent, its
@@ -4020,6 +4033,10 @@ struct hkcdRay /* derived name */
     /* From an origin and a direction, the direction's w zero (inline in
      * the broad phase's ray cast, 0x144a60). derived name. */
     void setOriginDirection(const Vec4 &newOrigin, const Vec4 &newDirection);
+
+    /* The same with a fraction as the direction's w (inline in the broad
+     * phase's ray cast, 0x1446e1 to 0x1447b5). derived name. */
+    void setOriginDirection(const Vec4 &newOrigin, const Vec4 &newDirection, const Vec4 &fraction);
 
     Vec4 origin;
     Vec4 direction;
@@ -6545,6 +6562,23 @@ inline void hkcdRay::setOriginDirection(const Vec4 &newOrigin, const Vec4 &newDi
     origin = newOrigin;
 }
 
+inline void hkcdRay::setOriginDirection(const Vec4 &newOrigin, const Vec4 &newDirection,
+                                        const Vec4 &fraction)
+{
+    Vec4 dir = _mm_blend_ps(newDirection, fraction, 8);
+    dir = _mm_andnot_ps(_mm_cmpeq_ps(dir, _mm_setzero_ps()), dir);
+    const Vec4 r = _mm_rcp_ps(dir);
+    const Vec4 inv = _mm_mul_ps(r, _mm_sub_ps(_mm_load_ps(D_14b4380), _mm_mul_ps(r, dir)));
+    const __m128i sign = _mm_slli_epi32(_mm_srli_epi32(_mm_castps_si128(dir), 31), 31);
+    const Vec4 signedMax =
+        _mm_castsi128_ps(_mm_xor_si128(sign, _mm_castps_si128(_mm_set1_ps(HK_REAL_MAX))));
+    const Vec4 safeInv = _mm_blendv_ps(inv, signedMax, _mm_cmpeq_ps(dir, _mm_setzero_ps()));
+    const int signs = (_mm_movemask_ps(_mm_cmple_ps(_mm_setzero_ps(), dir)) & 7) | 0x3f000000;
+    direction = dir;
+    invDirection = _mm_insert_ps(safeInv, _mm_castsi128_ps(_mm_cvtsi32_si128(signs)), 0x30);
+    origin = newOrigin;
+}
+
 /* Four hkHalf read as a vector: each into the top 16 bits of its lane,
  * the 8 bytes loaded as one double (`vmovsd; vpunpcklwd` from zero,
  * 0x5f56a). derived name. */
@@ -8885,6 +8919,19 @@ class hknpCompressedMeshShapeInternals::KeyMask : public hknpShapeKeyMask
  * hknpShapeQueryInfo, round 81A). */
 struct alignas(16) hknpShapeQueryInfo /* derived name */
 {
+    /* No body, no shape, an empty key path, no transform and no mask, a unit
+     * scale and no offset (in line ahead of the broad phase's ray cast over
+     * a leaf's boxes, 0x1443d3 to 0x144449). */
+    hknpShapeQueryInfo()
+        : body(HK_NULL), unknown8(HK_NULL), unknown10(HK_NULL), shapeToWorld(HK_NULL),
+          mask(HK_NULL), flag30(false)
+    {
+        unknown34 = 0;
+        shapeScale = _mm_set1_ps(1.0f);
+        shapeScaleOffset = _mm_setzero_ps();
+        unknown38 = 0.0f;
+    }
+
     /* A copy: every member assigned in the order of its stores (the radius
      * last, 0x58638), the key's path made empty first. The empty path is
      * INFERRED: its two stores are dead, but with them the first block of

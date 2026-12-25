@@ -7,20 +7,20 @@
  * rest after it). derived name. */
 struct OwnQueryContext00143e90 : public RayCastContext00144a60 /* derived name */
 {
-    OwnQueryContext00143e90(const hknpRayCastQuery &query_, const hkcdRay *ray_, void *argument3_,
-                            hknpCollisionQueryCollector *collector_)
-        : RayCastContext00144a60(query_, ray_, argument3_, collector_), triangle(0.0f),
-          queryContext(HK_NULL, reinterpret_cast<hknpTriangleShape *>(triangle.buffer))
+    OwnQueryContext00143e90(const hknpRayCastQuery &query_, const hkcdRay *ray_,
+                            const hknpBody *bodies_, hknpCollisionQueryCollector *collector_)
+        : RayCastContext00144a60(query_, ray_, bodies_, collector_), triangle(0.0f),
+          ownContext(HK_NULL, reinterpret_cast<hknpTriangleShape *>(triangle.buffer))
     {
-        argument1 = &queryContext;
+        queryContext = &ownContext;
         setUp(query_, collector_);
     }
 
     InplaceTriangle00078160 triangle;
-    hknpCollisionQueryContext queryContext;
+    hknpCollisionQueryContext ownContext;
 };
 
-void BroadPhaseLayers00142a40::FUN_00143e90(const hknpRayCastQuery &query, void *argument3,
+void BroadPhaseLayers00142a40::FUN_00143e90(const hknpRayCastQuery &query, const hknpBody *bodies,
                                             const hknpWorld *world, const hkIntSpaceUtil &intSpace,
                                             hknpCollisionQueryCollector *collector) const
 {
@@ -31,8 +31,8 @@ void BroadPhaseLayers00142a40::FUN_00143e90(const hknpRayCastQuery &query, void 
     const Vec4 direction = _mm_mul_ps(intSpace.bitScale, query.ray.direction);
     hkcdRay ray;
     ray.setOriginDirection(origin, direction);
-    OwnQueryContext00143e90 context(query, &ray, argument3, collector);
-    context.queryContext.shapeTagCodec = reinterpret_cast<const hknpShapeTagCodec *>(
+    OwnQueryContext00143e90 context(query, &ray, bodies, collector);
+    context.ownContext.shapeTagCodec = reinterpret_cast<const hknpShapeTagCodec *>(
         static_cast<hknpWorldObject6c0 *>(world->object6b8));
     for (u8 layer = 0; layer < numLayers; layer++) {
         if (!query.filter || query.filter->FUN_00167ad0(1, layer)) {

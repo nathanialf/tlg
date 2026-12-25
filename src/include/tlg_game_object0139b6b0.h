@@ -18,6 +18,7 @@
 #include "tlg_game_name.h"
 #include "tlg_math.h"
 #include "tlg_game_node.h"
+#include "tlg_game_record00503860.h"
 
 /* 16 bytes, the reference at +0x8 (0x139b6b0: `shl rax, 4; mov r15,
  * [rcx+rax+8]`): a request to a locked list of objects (tlg_game_entry00b470a0.h,
@@ -79,14 +80,6 @@ class Value01347370 : public Object016b9108 /* derived name */
 };
 
 static_assert(__builtin_offsetof(Value01347370, unknown5c) == 0x5c, "Value01347370::unknown5c");
-
-/* derived names: three words of a face that go to a query's result as one value (eight bytes and
- * four, 0x21efca and 0x21efd9, then 0x21f0b5 and 0x21f0a9) */
-struct Words01347230 { /* derived name */
-    u32 kinds;         /* +0x0: which of its object's kinds it is of (0x21f022) */
-    int unknown4;      /* +0x4 */
-    u32 flags;         /* +0x8: 0x200000: not taken (0x1053810) */
-};
 
 /* 96 bytes, the reference at +0x58 (0x1347230: `lea rcx, [rcx+rcx*2]; shl
  * rcx, 5; mov r15, [rax+rcx+0x58]`): a face of three or four points, taken

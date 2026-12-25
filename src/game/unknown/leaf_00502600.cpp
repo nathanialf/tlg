@@ -35,7 +35,7 @@ float FUN_00502600(Record00503860 *hit, Surface00502600 *surface, int mask, cons
         distance = sqrtf(x * x + y * y + z * z) * fraction;
     }
     if (query.member10.record20.unknown68.index >= 0)
-        *surface = query.member10.record20.unknown68.surface;
+        *surface = query.member10.record20.unknown68.words.surface;
     if (hit)
         *hit = query.member10.record20;
     return distance;

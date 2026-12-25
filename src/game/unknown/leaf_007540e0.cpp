@@ -106,7 +106,7 @@ static inline float normalizeLevel(Float4A &v)
  * nearer end up to the reach or the edge's middle, the way to the second point
  * on the ground with a sign (below 0 against the edge's direction), and the
  * angles of the edge and of that way seen from the rotation */
-// NONMATCHING: 252 of 303 instructions alike, 1355 bytes of 1353 (round 2562C): the reach is read ahead of the edge's half (0x753d76).
+// NONMATCHING: 263 of 303 instructions alike, 1354 bytes of 1353 (round 2564C): the two lengths' registers from 0x753da1 on.
 void Object007540e0::FUN_00753b90(Target007540e0 *target, int index, const PathPoint00b0bbf0 *edge,
                                   const Float4A &point, const Float4A &turn,
                                   const Float4A &position, const Float4A &d)
@@ -126,16 +126,16 @@ void Object007540e0::FUN_00753b90(Target007540e0 *target, int index, const PathP
     const float edgeLength =
         sqrtf(edgeWay.x * edgeWay.x + edgeWay.y * edgeWay.y + edgeWay.z * edgeWay.z);
     const float away = distance(point, nearEnd);
-    const float half = edgeLength * 0.5f;
-    const float limit = reach < half ? reach : half;
+    const float limit = reach < edgeLength * 0.5f ? reach : edgeLength * 0.5f;
     const float ratio = (away < limit ? away : limit) / limit;
     const float weight = ratio < 0.0f ? 0.0f : (ratio < 1.0f ? ratio : 1.0f);
     const Float4A way(d.x - point.x, d.y - point.y, d.z - point.z, d.w);
-    /* both sums stand ahead of both roots, the whole one made from the ground's (0x753de7, 0x753def) */
+    /* both sums stand ahead of both roots, the whole one made from the ground's (0x753de7, 0x753def), and
+     * the whole one's root ahead of the ground's (0x753e2f, 0x753e45) */
     const float lengthSquaredXZ = way.x * way.x + way.z * way.z;
     const float lengthSquared = lengthSquaredXZ + way.y * way.y;
-    const float distanceXZ = sqrtf(lengthSquaredXZ);
     const float length = sqrtf(lengthSquared);
+    const float distanceXZ = sqrtf(lengthSquaredXZ);
     const float scale = lengthSquared - 1e-5f * 1e-5f > 0.0f ? 1.0f / length : 0.0f;
     const float along =
         (way.x * edge->direction.x + way.y * edge->direction.y + way.z * edge->direction.z) * scale;

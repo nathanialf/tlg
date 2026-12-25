@@ -21,7 +21,7 @@ struct Entry013685a0 { /* derived name */
     Float4A unknown0;  /* +0x0 */
     Float4A unknown10; /* +0x10 */
     u8 unknown20[0x40];
-    int unknown60;   /* +0x60 */
+    float unknown60; /* +0x60: goes where a query's first weight goes (Pair013685a0) */
     float unknown64; /* +0x64 */
     int object;      /* +0x68 */
     int ray;         /* +0x6c */

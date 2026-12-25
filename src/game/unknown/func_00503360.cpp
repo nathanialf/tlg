@@ -72,7 +72,7 @@ float FUN_00502860(Result0134af20 *hit, Surface00502600 *surface, void *const &s
         distance = sqrtf(x * x + y * y + z * z) * fraction;
     }
     if (state.part10.result30.hit.index >= 0)
-        *surface = state.part10.result30.hit.surface;
+        *surface = state.part10.result30.hit.words.surface;
     if (hit)
         *hit = state.part10.result30;
     return distance;

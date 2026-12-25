@@ -68,23 +68,28 @@ extern const char *const D_16bdc40[4];
 
 /* Slot 3: a handle for the file at a path opened in one of four modes (the
  * mode's low two bits), null when no handle is free or the file does not
- * open (the handle then given back). */
-// NONMATCHING: one decrement: the base merges the lock's count of the two failing paths (0xe5bafd, reached from
-// 0xe5ba53), the build keeps `dec [rbx+0x120]` in both: 80 of 80 instructions but that one and its jump (round
-// 2184E). The tail merge's local rule (tailmerge-01) ends a common tail at a volatile read-modify-write of four
-// bytes, which this plain decrement is; the base's is not atomic (no lock prefix)
+ * open (the handle then given back). The two failures end in one unlock
+ * (0xe5bafd, reached from 0xe5ba53 with no handle free and from 0xe5bafa
+ * behind the handle put back). */
 FileHandle00e5b7e0 *Object00e5b7e0::slot3(const char *path, int mode)
 {
-    FileHandle00e5b7e0 *handle = handles.acquire();
-    if (!handle)
-        return 0;
-    FILE *file = fopen(path, D_16bdc40[mode & 3]);
-    if (!file) {
-        handles.release(handle);
-        return 0;
+    handles.lock.lock();
+    if (handles.firstFree != 0xffffffff) {
+        const u32 index = handles.firstFree;
+        handles.firstFree = handles.handles[index].next;
+        ++handles.used;
+        handles.lock.unlock();
+        FileHandle00e5b7e0 *handle = &handles.handles[index];
+        FILE *file = fopen(path, D_16bdc40[mode & 3]);
+        if (file) {
+            handle->file = file;
+            return handle;
+        }
+        handles.lock.lock();
+        handles.put(handle);
     }
-    handle->file = file;
-    return handle;
+    handles.lock.unlock();
+    return 0;
 }
 
 /* the file at the path deleted; nothing for no path */

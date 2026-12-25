@@ -28,15 +28,25 @@ struct Surface00502600 { /* derived name */
     u8 unknown2;         /* +0x2 */
 };
 
-/* derived names: the 16 bytes of a record from +0x68, moved unaligned:
- * a pointer not traced, the surface and an index (FUN_00502600 takes the
- * surface only when the index is not negative). A result keeps them whole
+/* derived names: three words of a face that go to a query's result as one value (eight bytes and
+ * four, 0x21efca and 0x21efd9, then 0x21f0b5 and 0x21f0a9). That the third is the surface is
+ * INFERRED: the same place in the 16 bytes below, which go from a grid's triangle to a hit whole
+ * (0x21d21c, 0x21d221) */
+struct Words01347230 {       /* derived name */
+    u32 kinds;               /* +0x0: which of its object's kinds it is of (0x21f022) */
+    int unknown4;            /* +0x4 */
+    Surface00502600 surface; /* +0x8: 0x20 of its last byte: not taken (0x1053810) */
+};
+
+/* derived names: the 16 bytes of a record from +0x68, moved unaligned: a
+ * face's words and the int behind them (FUN_00502600 takes the surface only
+ * when the index is not negative). A result keeps them whole
  * (tlg_game_result013685a0.h: `vmovups` at 0x72267d and 0x7226bd, from the
- * record at +0x28 of a part's result) */
-struct Hit00503860 {         /* derived name */
-    void *unknown0;          /* +0x0: cleared as one with the pointers ahead of it (0x72255a) */
-    Surface00502600 surface; /* +0x8 */
-    int index;               /* +0xc */
+ * record at +0x28 of a part's result), and FUN_0021d210 takes them from a
+ * grid's triangle (Record00220c10) into its hit (0x21d21c, 0x21d221) */
+struct Hit00503860 {     /* derived name */
+    Words01347230 words; /* +0x0: the first two cleared as one with the pointers ahead (0x72255a) */
+    int index;           /* +0xc: -1 for none (0x21e8cd) */
 };
 
 /* derived names: a 16-byte aligned vector, a float (-1 from

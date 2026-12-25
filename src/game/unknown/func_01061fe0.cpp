@@ -573,7 +573,7 @@ static inline void appendFace(Array01343a80<Element01063ac0> &triangles, const E
     const Vector01063ac0 corners[3] = {Vector01063ac0(face.points[j + 2]),
                                        Vector01063ac0(face.points[j + 1]),
                                        Vector01063ac0(face.points[0])};
-    if (record.entries8.at(i).words.flags & 0x200000)
+    if (record.entries8.at(i).words.surface.unknown2 & 0x20)
         return;
     Object016b9108 *const object = record.entries8.at(i).unknown58.get();
     Element01063ac0 triangle;
@@ -994,8 +994,8 @@ inline bool Object01052d30::findHold(const FadeState016c1040 *state, Object013f7
         reach.frame = found;
         const Element01063ac0 &triangle = reach.triangles->at(reach.cuts->at(cut).triangle);
         QuerySource013da830 hit;
-        FUN_0021d210(triangle.corners, &hit, triangle.unknown48, triangle.object,
-                     FacePart0021d210(), triangle.unknown50, &found.unknown0);
+        FUN_0021d210(triangle.corners, &hit, triangle.unknown48, triangle.object, Hit00503860(),
+                     triangle.unknown50, &found.unknown0);
         FUN_013f74d0(&member.unknown100, nodeOf(hit));
         return true;
     }
@@ -1013,8 +1013,8 @@ inline int Object01052d30::takeHold(const FadeState016c1040 *state, Object013f70
         reach.frame = found;
         const Element01063ac0 &triangle = reach.triangles->at(reach.cuts->at(cut).triangle);
         QuerySource013da830 hit;
-        FUN_0021d210(triangle.corners, &hit, triangle.unknown48, triangle.object,
-                     FacePart0021d210(), triangle.unknown50, &found.unknown0);
+        FUN_0021d210(triangle.corners, &hit, triangle.unknown48, triangle.object, Hit00503860(),
+                     triangle.unknown50, &found.unknown0);
         FUN_013f74d0(&member.unknown100, nodeOf(hit));
         if (reach.unknown20 <= 0.98f)
             return 2;

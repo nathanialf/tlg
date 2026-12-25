@@ -21,31 +21,26 @@ union FileHandle00e5b7e0 /* derived name */
  * 0xe5bb40, and slot 3 when its file does not open). */
 struct HandlePool00e5b7e0 /* derived name */
 {
-    /* the first free handle taken off the list, null with none (slot 3) */
-    FileHandle00e5b7e0 *acquire()
+    /* a handle put back on the list, the lock held by the caller: slot 3 gives
+     * its handle back with no unlock of its own (0xe5bad5 to 0xe5bafa, the one
+     * unlock behind it reached with no handle free too), slot 4 through
+     * release(). That it was a member of its own is inferred from the index made
+     * again from the handle's address at both (0xe5bae6 in slot 3). The entry's
+     * address is formed before the list's head is read (slot 4: the index's mask
+     * at 0xe5bb92, the head at 0xe5bb9c; slot 3: 0xe5bad9, 0xe5bae3) */
+    void put(FileHandle00e5b7e0 *handle) /* derived name */
     {
-        lock.lock();
-        if (firstFree == 0xffffffff) {
-            lock.unlock();
-            return 0;
-        }
-        const u32 index = firstFree;
-        firstFree = handles[index].next;
-        ++used;
-        lock.unlock();
-        return &handles[index];
-    }
-
-    /* the entry's address is formed before the list's head is read (slot 4: the
-     * index's mask at 0xe5bb92, the head at 0xe5bb9c; slot 3: 0xe5bad9, 0xe5bae3) */
-    void release(FileHandle00e5b7e0 *handle)
-    {
-        lock.lock();
         const u32 index = u32(handle - handles);
         FileHandle00e5b7e0 &entry = handles[index];
         entry.next = firstFree;
         firstFree = index;
         --used;
+    }
+
+    void release(FileHandle00e5b7e0 *handle)
+    {
+        lock.lock();
+        put(handle);
         lock.unlock();
     }
 

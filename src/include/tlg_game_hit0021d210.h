@@ -15,7 +15,7 @@
  * hit's +0x10 (0x21d21c, 0x21d221), `index` to its +0x50 (0x21d226), `place` is read as a point
  * (0x21d22a) */
 void FUN_0021d210(const Vector01063ac0 *corners, QuerySource013da830 *hit, void *component,
-                  Object016b9108 *component8, const FacePart0021d210 &part, int index,
+                  Object016b9108 *component8, const Hit00503860 &part, int index,
                   const Float4A *place);
 
 #endif

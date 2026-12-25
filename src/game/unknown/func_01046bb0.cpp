@@ -595,7 +595,7 @@ static inline void takeRay(Result013685a0 &result, const Member013455b0 &ray)
         return;
     result.found = 1;
     result.object = ray.record20.unknown78.get();
-    result.range18 = reinterpret_cast<const Hit00503860 &>(ray.record20.unknown68);
+    result.range18 = ray.record20.unknown68;
     result.pair60.unknown0 = ray.record20.unknown14;
     const Float4A &from = ray.rotation0;
     const Float4A &to = ray.rotation10;
@@ -684,6 +684,18 @@ inline void Object016c0ed8::readRate()
 {
     unknown194.rate1b0 = owner28->rateOf(name21c)->values.state;
     unknown194.rate1b4 = owner28->rateOf(name21c)->values.on;
+}
+
+/* derived name: a point taken from the root's place at a height of its own and turned with the root
+ * (0x1039d7a to 0x1039df1, 0x1039e63 to 0x1039f07). INFERRED, that it is a function: the same steps
+ * stand twice, and the point turned stands in one slot both times (rsp + 0x240: 0x1039d95,
+ * 0x1039eb2), the first dead where the second is made */
+static inline void setUnder(Float4A &point, Frame016c1128 &root, float height)
+{
+    Float4A local(point.x - root.unknown0.x, height - root.unknown0.y, point.z - root.unknown0.z,
+                  point.w);
+    FUN_0135b050(&root.unknown10, &local);
+    point = local;
 }
 
 /* derived name: a colour drawn solid, its own alpha left out (0x1039773 to 0x103978c, 0x103991e to
@@ -1168,21 +1180,14 @@ void Object016c0ed8::FUN_01035ba0(Context016b4560 *context) /* derived name */
                 const float lift = height - drop;
                 const float top = lift + frames1070[0].unknown0.y;
                 raised = top - position.y;
-                Float4A local(position.x - root.unknown0.x, top - root.unknown0.y,
-                              position.z - root.unknown0.z, position.w);
-                FUN_0135b050(&root.unknown10, &local);
-                position = local;
+                setUnder(position, root, top);
                 poses[track270.bone()].transform.position = position;
                 poses[track270.bone()].transform.position.w = 1.0f;
                 FUN_013d0160(&world, track270.bone(), 1);
                 if (!unknown1008[2]) {
                     Float4A attached(0.0f, 0.0f, 0.0f, 0.0f);
                     FUN_013ce2d0(&attached, unknownfd4, poses);
-                    Float4A beside(attached.x - root.unknown0.x,
-                                   lift + frames1070[1].unknown0.y - root.unknown0.y,
-                                   attached.z - root.unknown0.z, attached.w);
-                    FUN_0135b050(&root.unknown10, &beside);
-                    attached = beside;
+                    setUnder(attached, root, lift + frames1070[1].unknown0.y);
                     poses[unknownfd4].transform.position = attached;
                     poses[unknownfd4].transform.position.w = 1.0f;
                     FUN_013d0160(&world, unknownfd4, 1);

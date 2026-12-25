@@ -1463,3 +1463,195 @@ void BroadPhaseLayers00142a40::FUN_00143940(const BroadPhaseAabbQuery &query,
     }
     validAabbOut = validAabb;
 }
+
+/* The least and the greatest of a vector's x, y and z, in x (0x1442c7 to 0x1442f0, 0x14432e to
+ * 0x144341, and the second child's). derived names. */
+static inline Vec4 horizontalMin3(const Vec4 &v) /* derived name */
+{
+    return _mm_min_ps(broadcast<2>(v), _mm_min_ps(broadcast<1>(v), broadcast<0>(v)));
+}
+
+static inline Vec4 horizontalMax3(const Vec4 &v) /* derived name */
+{
+    return _mm_max_ps(broadcast<2>(v), _mm_max_ps(broadcast<1>(v), broadcast<0>(v)));
+}
+
+/* Whether a ray in the 16-bit space meets a box no farther than a fraction, and how near: each of a
+ * node's two children is asked (0x144294, 0x1442d9). derived name. */
+static inline int castRayAabb(const hkcdRay &ray, const hkAabb16 &aabb16, const Vec4 &fraction,
+                              Vec4 &nearOut) /* derived name */
+{
+    hkAabb aabb;
+    widenAabb(aabb16, aabb);
+    const Vec4 toMin = _mm_mul_ps(_mm_sub_ps(aabb.min, ray.origin), ray.invDirection);
+    const Vec4 toMax = _mm_mul_ps(_mm_sub_ps(aabb.max, ray.origin), ray.invDirection);
+    const Vec4 farthest = _mm_min_ps(horizontalMin3(_mm_max_ps(toMin, toMax)), fraction);
+    nearOut = _mm_max_ps(horizontalMax3(_mm_min_ps(toMin, toMax)), D_14b2060[2]);
+    return _mm_ucomile_ss(nearOut, farthest);
+}
+
+/* A body's shape cast at, timed: the filter data a copy of its own, which the codec decodes into where
+ * the context has one (the body's words are read ahead of the timer, 0x1447bc to 0x1447c9, and stored
+ * behind it, 0x14481d to 0x14482a); the collector's fraction cut to the query's. derived name. */
+static inline void castRayAtShape(const hknpCollisionQueryContext *queryContext,
+                                  const hknpRayCastQuery &query, const hknpShape *targetShape,
+                                  const hknpQueryFilterData &targetShapeFilterData,
+                                  const hknpShapeQueryInfo &targetShapeInfo,
+                                  hknpCollisionQueryCollector *collector) /* derived name */
+{
+    ThreadBuffer &stream = *D_16dc078;
+    stream.timerBegin("TtCastRay");
+    hknpQueryFilterData filterData = targetShapeFilterData;
+    if (queryContext->shapeTagCodec) {
+        queryContext->shapeTagCodec->unknownVirtual5(1, targetShapeInfo.body, targetShape,
+                                                     &filterData);
+    }
+    collector->earlyOut = _mm_min_ps(broadcast<3>(query.ray.direction), collector->earlyOut);
+    targetShape->unknownVirtual23(queryContext, &query, &filterData, &targetShapeInfo, collector);
+    stream.timerEnd("Et");
+}
+
+/* A tree's ray cast: down the boxes the ray meets before the fraction found so far, the nearer child
+ * first; a leaf's boxes four at a time, and the shape of each body met cast at in its own space. */
+// NONMATCHING: the descent. The base keeps only the single hits in an inner loop (0x144290 to 0x1443c2)
+// and sends both pushes to the outer head 0x144246; here both pushes stay inside. Measured: a vector
+// value of the both-hit branch's own parts them as the base does; which value it is no byte names.
+void FUN_00144170(const BroadPhaseTree00142a40 *tree, int root, const hknpRayCastQuery *query,
+                  const hkcdRay *ray, RayCastContext00144a60 *context,
+                  hknpCollisionQueryCollector *collector)
+{
+    typedef BroadPhaseTree00142a40::Node Node;
+
+    context->fraction = _mm_min_ps(broadcast<3>(query->ray.direction), collector->earlyOut);
+    if (tree->root == Node::NO_CHILD) {
+        return;
+    }
+    hkInplaceArray<int, 128> stack;
+    int nodeIndex = root;
+    while (true) {
+        const hkArray<Node> &nodes = tree->nodes.elements;
+        const Node &node = nodes[nodeIndex];
+        const int child0 = node.getChild(0);
+        const int child1 = node.getChild(1);
+        if (child1 != Node::NO_CHILD) {
+            Vec4 near0;
+            Vec4 near1;
+            const int hit0 = castRayAabb(*ray, nodes[child0].aabb, context->fraction, near0);
+            const int hit1 = castRayAabb(*ray, nodes[child1].aabb, context->fraction, near1);
+            if (hit0 & hit1) {
+                if (_mm_ucomilt_ss(near0, near1)) {
+                    nodeIndex = child0;
+                    stack.pushBack(node.getChild(1));
+                } else {
+                    nodeIndex = child1;
+                    stack.pushBack(node.getChild(0));
+                }
+                continue;
+            }
+            if (hit0) {
+                nodeIndex = child0;
+                continue;
+            }
+            if (hit1) {
+                nodeIndex = child1;
+                continue;
+            }
+        } else {
+            const BroadPhaseTree00142a40::Bucket &bucket = tree->buckets[child0];
+            hknpShapeQueryInfo targetInfo;
+            const int numEntries = bucket.numEntries;
+            /* The last four boxes first, then from the front (0x144474 to 0x144480, 0x14491d). */
+            int first = hkMath::max2(numEntries - 4, 0);
+            for (int i = 0; i < numEntries; i += 4) {
+                const __m128i *boxes = reinterpret_cast<const __m128i *>(&bucket.entries[first]);
+                const __m128i box0 = _mm_load_si128(boxes);
+                const __m128i box1 = _mm_load_si128(boxes + 1);
+                const __m128i box2 = _mm_load_si128(boxes + 2);
+                const __m128i box3 = _mm_load_si128(boxes + 3);
+                const __m128i zero = _mm_setzero_si128();
+                const __m128i min01 = _mm_unpacklo_epi16(box0, box1);
+                const __m128i min23 = _mm_unpacklo_epi16(box2, box3);
+                const __m128i max01 = _mm_unpackhi_epi16(box0, box1);
+                const __m128i max23 = _mm_unpackhi_epi16(box2, box3);
+                const __m128i minXY = _mm_unpacklo_epi32(min01, min23);
+                const __m128i minZ = _mm_unpackhi_epi32(min01, min23);
+                const __m128i maxXY = _mm_unpacklo_epi32(max01, max23);
+                const __m128i maxZ = _mm_unpackhi_epi32(max01, max23);
+
+                /* The ray of the context, not the argument (0x1444fc). */
+                const Vec4 &origin = context->ray->origin;
+                const Vec4 &inverse = context->ray->invDirection;
+                const Vec4 toMinX =
+                    _mm_mul_ps(_mm_sub_ps(_mm_cvtepi32_ps(_mm_unpacklo_epi16(minXY, zero)),
+                                          broadcast<0>(origin)),
+                               broadcast<0>(inverse));
+                const Vec4 toMinY =
+                    _mm_mul_ps(_mm_sub_ps(_mm_cvtepi32_ps(_mm_unpackhi_epi16(minXY, zero)),
+                                          broadcast<1>(origin)),
+                               broadcast<1>(inverse));
+                const Vec4 toMinZ =
+                    _mm_mul_ps(_mm_sub_ps(_mm_cvtepi32_ps(_mm_unpacklo_epi16(minZ, zero)),
+                                          broadcast<2>(origin)),
+                               broadcast<2>(inverse));
+                const Vec4 toMaxX =
+                    _mm_mul_ps(_mm_sub_ps(_mm_cvtepi32_ps(_mm_unpacklo_epi16(maxXY, zero)),
+                                          broadcast<0>(origin)),
+                               broadcast<0>(inverse));
+                const Vec4 toMaxY =
+                    _mm_mul_ps(_mm_sub_ps(_mm_cvtepi32_ps(_mm_unpackhi_epi16(maxXY, zero)),
+                                          broadcast<1>(origin)),
+                               broadcast<1>(inverse));
+                const Vec4 toMaxZ =
+                    _mm_mul_ps(_mm_sub_ps(_mm_cvtepi32_ps(_mm_unpacklo_epi16(maxZ, zero)),
+                                          broadcast<2>(origin)),
+                               broadcast<2>(inverse));
+                const Vec4 farthest =
+                    _mm_min_ps(_mm_min_ps(_mm_max_ps(toMinX, toMaxX), context->fraction),
+                               _mm_min_ps(_mm_max_ps(toMinY, toMaxY), _mm_max_ps(toMinZ, toMaxZ)));
+                const Vec4 nearest =
+                    _mm_max_ps(_mm_max_ps(_mm_min_ps(toMinX, toMaxX), D_14b2060[2]),
+                               _mm_max_ps(_mm_min_ps(toMinY, toMaxY), _mm_min_ps(toMinZ, toMaxZ)));
+                int hits = _mm_movemask_ps(_mm_cmple_ps(nearest, farthest));
+                if (hits) {
+                    for (int j = 0; j < 4; j++, hits >>= 1) {
+                        if (!(hits & 1) || j >= numEntries - i) {
+                            continue;
+                        }
+                        const hknpBody &body = context->bodies[bucket.entries[first + j].getKey()];
+                        if (body.broadPhaseId == 0xffffffff) {
+                            continue;
+                        }
+                        if (context->query.filter && !context->query.filter->FUN_00167be0(
+                                                         1, context->query.filterData, body)) {
+                            continue;
+                        }
+                        context->query.ray.setOriginDirection(
+                            transformInversePosition(body.transform, context->origin),
+                            transformInverseDirection(body.transform, context->direction),
+                            context->fraction);
+                        hknpQueryFilterData filterData;
+                        filterData.materialId = body.materialId;
+                        filterData.collisionFilterInfo = body.collisionFilterInfo;
+                        filterData.userData = body.userData;
+                        const hknpShape *shape = body.shape;
+                        targetInfo.body = &body;
+                        targetInfo.unknown8 = shape;
+                        targetInfo.shapeToWorld = &body.transform;
+                        castRayAtShape(context->queryContext, context->query, shape, filterData,
+                                       targetInfo, context->collector);
+                        context->fraction = context->collector->earlyOut;
+                        if (context->earlyOutHint && context->collector->unknownVirtual6()) {
+                            return;
+                        }
+                    }
+                }
+                first = i;
+            }
+        }
+        if (stack.getSize() == 0) {
+            break;
+        }
+        nodeIndex = stack[stack.getSize() - 1];
+        stack.popBack();
+    }
+}

@@ -10,6 +10,7 @@
 #include "tlg_game_creation.h"
 #include "tlg_game_links00c63970.h"
 #include "tlg_game_list0138c3b0.h"
+#include "tlg_game_table00205f60.h"
 #include "tlg_game_table0134fb80.h"
 #include "tlg_game_name.h"
 #include "tlg_game_nametable.h"
@@ -41,142 +42,6 @@ struct Entry007f2ba0 {                      /* derived name */
     Name name;                              /* +0x4 */
     AtomicRef0045c470<Object016b85e0> node; /* +0x8 */
     Entry007f2ba0 *next;                    /* +0x10 */
-};
-
-/* derived names: an entry of the locked table at +0x570 of Object016ae088,
- * 0x18 bytes: its key, a copy of the string from the table's first heap
- * given back with the entry, lookup3's hash of the key, a name at +0xc, the
- * next entry of its bucket (0x7ebe70 to 0x7ec05a; FUN_007f3430 stores them,
- * 0x7f395d to 0x7f39b8) */
-struct Entry016ae088 {   /* derived name */
-    char *key;           /* +0x0 */
-    u32 hash;            /* +0x8 */
-    Name name;           /* +0xc */
-    Entry016ae088 *next; /* +0x10 */
-};
-
-/* derived names: a block of 128 entries of the pool below: the entries in
- * use, the first free one (a free entry's first word is the next free
- * one's number), the entries, the next block (`lea rax, [rbx+8]` and `lea
- * rax, [rbx+0xc08]` bound an entry's block, 0x7ebfc7 to 0x7ebfe4) */
-struct EntryBlock016ae088 {     /* derived name */
-    u32 used;                   /* +0x0 */
-    u32 firstFree;              /* +0x4 */
-    Entry016ae088 entries[128]; /* +0x8 */
-    EntryBlock016ae088 *next;   /* +0xc08 */
-};
-
-/* derived names: the blocks the locked table's entries come from, with a
- * lock of their own */
-struct EntryPool016ae088 { /* derived name */
-
-    EntryPool016ae088() : blocks(0) {}
-
-    /* the blocks given back first to last, the head stored after each
-     * (0x7ec0b7 to 0x7ec123) */
-    ~EntryPool016ae088()
-    {
-        while (blocks) {
-            EntryBlock016ae088 *next = blocks->next;
-            releaseBlock(blocks);
-            blocks = next;
-        }
-    }
-
-    /* an entry taken under the lock: from the first block with a free one,
-     * or from a new block of the table's first heap put at the head, each of
-     * its entries numbering the next, the last -1 (0x7f38b6 to 0x7f3924);
-     * the entry's name made empty before the lock is given back (0x7f3948) */
-    Entry016ae088 *allocate() /* derived name */
-    {
-        lock.lock();
-        EntryBlock016ae088 *block = blocks;
-        while (block && block->firstFree == 0xffffffff)
-            block = block->next;
-        if (!block) {
-            block = static_cast<EntryBlock016ae088 *>(
-                D_5943280[0].get()->slot4(sizeof(EntryBlock016ae088), 0x20, 1));
-            block->used = 0;
-            block->firstFree = 0;
-            for (u32 i = 0; i < 127; ++i)
-                *reinterpret_cast<u32 *>(&block->entries[i]) = i + 1;
-            *reinterpret_cast<u32 *>(&block->entries[127]) = 0xffffffff;
-            block->next = blocks;
-            blocks = block;
-        }
-        const u32 number = block->firstFree;
-        Entry016ae088 *entry = &block->entries[number];
-        block->firstFree = *reinterpret_cast<u32 *>(entry);
-        ++block->used;
-        new (entry) Entry016ae088;
-        lock.unlock();
-        return entry;
-    }
-
-    /* an entry given back under the lock: its block found by address, the
-     * entry's name released, the entry made the block's first free one
-     * (0x7ebfb0 to 0x7ec03f) */
-    void free(Entry016ae088 *entry) /* derived name */
-    {
-        lock.lock();
-        for (EntryBlock016ae088 *block = blocks; block; block = block->next)
-            if (entry >= block->entries && entry < block->entries + 128) {
-                entry->name.~Name();
-                const u32 number = u32(entry - block->entries);
-                *reinterpret_cast<u32 *>(&block->entries[number]) = block->firstFree;
-                block->firstFree = number;
-                --block->used;
-                break;
-            }
-        lock.unlock();
-    }
-
-    EntryBlock016ae088 *blocks; /* +0x0 */
-    Lock059458a4 lock;          /* +0x8 */
-};
-
-/* derived names: a table of 128 buckets under a lock, its entries from the
- * pool after it: emptied by the destructor when it holds any */
-struct Table016ae088 { /* derived name */
-
-    /* the lock, the count, the pool, then the buckets cleared (0x7ead57 to
-     * 0x7ead83: the memset of 0x400 bytes at +0x578 after the stores) */
-    Table016ae088() : count(0)
-    {
-        for (int i = 0; i < 128; ++i)
-            buckets[i] = 0;
-    }
-
-    ~Table016ae088()
-    {
-        if (count)
-            clear();
-    }
-
-    /* under the lock, each bucket's entries given back first to last (each
-     * entry's block, then the entry to the pool), the bucket cleared after
-     * them, then the count (0x7ebd36 to 0x7ec0ae) */
-    void clear()
-    {
-        lock.lock();
-        for (int i = 0; i < 128; ++i) {
-            Entry016ae088 *entry = buckets[i];
-            while (entry) {
-                Entry016ae088 *next = entry->next;
-                releaseBlock(entry->key);
-                pool.free(entry);
-                entry = next;
-            }
-            buckets[i] = 0;
-        }
-        count = 0;
-        lock.unlock();
-    }
-
-    Lock059458a4 lock;           /* +0x0 */
-    Entry016ae088 *buckets[128]; /* +0x8 */
-    u32 count;                   /* +0x408 */
-    EntryPool016ae088 pool;      /* +0x410 */
 };
 
 /* derived names: the kind of pool the reference at +0x2e98 refers to;
@@ -217,7 +82,11 @@ class Object016ae088 : public Object016c81c0 /* derived name */
     Array01343a80<Entry008043f0> entries550;
     int playingCharaNum; /* +0x568 */
     u8 unknown56c[0x4];
-    Table016ae088 table570;               /* +0x570 */
+    /* +0x570: names under strings (FUN_007f3430 adds to it: entries of 0x18
+     * bytes, the name at +0xc). Emptied by the destructor, each entry's name
+     * copied and the copy dropped before the pool's lock (0x7ebec8 to
+     * 0x7ebf08), as the shared table gives its values up */
+    Table00205f60<Name, 128> table570;
     Array01343a80<Name> equipmentList;    /* +0x990 */
     Table0134fb80 table9a8;               /* +0x9a8 */
     Array01343a80<Name> namesdc8;         /* +0xdc8 */

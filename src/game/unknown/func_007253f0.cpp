@@ -169,22 +169,27 @@ void Object016ac7c8::FUN_007204d0(float elapsed)
      * hand on each way: a node (al: 1 at 0x7207ef and 0x72080f, 0 at 0x7207ce), one of the model's
      * type (r14b: 1 at 0x720769, 0 at 0x720748 and 0x7207d3), an animation (cl: 1 at 0x72080b, 0 at
      * 0x720814). INFERRED: that they are u8 and not bool, from their tests standing in one row with
-     * the pointers' (0x720816 to 0x72083b) */
+     * the pointers' (0x720816 to 0x72083b). The six are declared in the order those tests give: node,
+     * type, model, animation, association, each left where the source has it, which asks the reverse
+     * order here */
     Object016b85e0 *holder = node;
-    u8 hasNode = 0;
-    u8 hasModel = 0;
-    u8 hasAnimation = 0;
-    Model0148a5e0 *model = 0;
-    CharacterAnimationExt *animation = 0;
     const AnimationAssociationData *association = 0;
+    u8 hasAnimation = 0;
+    CharacterAnimationExt *animation = 0;
+    Model0148a5e0 *model = 0;
+    u8 hasModel = 0;
+    u8 hasNode = 0;
     if (holder) {
         hasNode = 1;
         if (holder->isKindOf(D_59453d8)) {
             model = FUN_00ca2f80(holder);
             hasModel = 1;
         }
-        animation = static_cast<CharacterAnimationExt *>(holder->component(D_57db090));
-        if (animation) {
+        /* kept only where one is found: where none is, the pointer kept is a constant null, though the
+         * one handed back has just been tested (0x7207e1; 0x720811, where the way without a node joins) */
+        if (CharacterAnimationExt *found =
+                static_cast<CharacterAnimationExt *>(holder->component(D_57db090))) {
+            animation = found;
             hasAnimation = 1;
             CustomAnimationClip *clip = animation->customAnimationClip.get();
             if (clip && clip->animationAssociationDatas.size())

@@ -64,11 +64,12 @@ Object00b0a830::~Object00b0a830() {}
  * turning */
 // The push is the axis crossed with the unit direction, taken from the velocity: axisY is the first lane
 // the last block reads (0xb0a95f has the direction's x ahead of it, 0xb0a953 to 0xb0a95b the axis ahead),
-// and the velocity is read behind the three lanes of the push. The strength times the scale is made once
-// (0xb0a96b) and is the second factor of each lane (0xb0a970, 0xb0a974, 0xb0a98a)
-// NONMATCHING: 323 bytes of 323, 36/67 (round 2502E): the base's instructions in number; the strength times
-// the scale is made ahead of the push here and behind it in the base (0xb0a96b, after 0xb0a963 and
-// 0xb0a967), and the registers with it. With the two factors taken in turn at each lane: 60/67
+// and the velocity is read behind the three lanes of the push. The strength times the scale is made once,
+// behind the push (0xb0a96b, after 0xb0a963 and 0xb0a967), and is the second factor of each lane (0xb0a970,
+// 0xb0a974, 0xb0a98a)
+// NONMATCHING: 323 bytes of 323, 63/67 (round 2504E): the registers of two sums and of their stores: the x sum
+// (0xb0a978, 0xb0a993) is xmm4 in the base and xmm2 here, the y sum (0xb0a98e, 0xb0a998) xmm2 and xmm3 here.
+// With each lane changed in place: 56/67, the x lane stored ahead of the y sum
 void Object00b0a830::apply(Step00b0a860 *step) const
 {
     const Owner00b0a860 *owner = step->owner;
@@ -94,10 +95,10 @@ void Object00b0a830::apply(Step00b0a860 *step) const
     const float nx = sx * unit;
     const float ny = sy * unit;
     const float nz = sz * unit;
-    const float force = strength * scale;
     const float pushX = owner->axisY * nz - ny * owner->axisZ;
     const float pushY = owner->axisZ * nx - nz * owner->axisX;
     const float pushZ = owner->axisX * ny - nx * owner->axisY;
+    const float force = strength * scale;
     const float velocityX = step->velocityX - pushX * force;
     const float velocityY = step->velocityY - pushY * force;
     const float velocityZ = step->velocityZ - pushZ * force;

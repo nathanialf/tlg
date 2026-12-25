@@ -10,15 +10,22 @@
 
 struct Hits013685a0; /* leaf_013685a0.cpp */
 
-/* derived names: two ints of a result copied as one: FUN_007204d0 reads a
- * result's back as a quad (0x722b75), and clear() below stores an empty one's
- * the same way */
+/* derived names: a triangle's word and a weight of a result, copied as one: FUN_007204d0 reads a
+ * result's back as a quad and takes the upper half of it into a float's register (0x722b78 to
+ * 0x722b89), and FUN_0021d210 makes the weight as a float (0x21d33b) */
 struct Pair013685a0 { /* derived name */
 
-    Pair013685a0() : unknown0(-1), unknown4(0) {}
+    Pair013685a0() : unknown0(-1), unknown4(0.0f) {}
 
-    int unknown0; /* +0x0: the hit's int at +0x70 */
-    int unknown4; /* +0x4: the hit's int at +0x60 */
+    /* derived name: an empty result's, handed back by value: one 64-bit word, stored as one
+     * (0x13685bb, 0x13da897, 0x7aa9fa). That a function hands it back is INFERRED from that */
+    static Pair013685a0 none()
+    {
+        return Pair013685a0();
+    }
+
+    int unknown0;   /* +0x0: the hit's int at +0x70 */
+    float unknown4; /* +0x4: the hit's weight at +0x60 */
 };
 
 /* derived names: a vector of the record below, assigned whole by itself: the
@@ -68,10 +75,11 @@ struct Result013685a0 { /* derived name */
         kind = 0;
         object = 0;
         node = 0;
-        range18.unknown0 = 0;
-        range18.surface = Surface00502600();
+        range18.words.kinds = 0;
+        range18.words.unknown4 = 0;
+        range18.words.surface = Surface00502600();
         range18.index = -1;
-        pair60 = Pair013685a0();
+        pair60 = Pair013685a0::none();
         unknown68 = 0.0f;
     }
 
@@ -85,11 +93,12 @@ struct Result013685a0 { /* derived name */
         kind = 0;
         object = 0;
         node = 0;
-        range18.unknown0 = 0;
-        range18.surface = Surface00502600();
+        range18.words.kinds = 0;
+        range18.words.unknown4 = 0;
+        range18.words.surface = Surface00502600();
         range18.index = -1;
         pair60.unknown0 = -1;
-        pair60.unknown4 = 0;
+        pair60.unknown4 = 0.0f;
         unknown68 = 0.0f;
     }
 
