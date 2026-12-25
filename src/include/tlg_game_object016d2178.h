@@ -71,20 +71,32 @@ class Object016d2178 : public Object016b85e0 /* derived name */
     Array01343a80<Name> excludeEnforceBoneNames;           /* +0x2c0 */
     void *unknown2d8;                                      /* +0x2d8: null when made */
     int unknown2e0;                                        /* +0x2e0: 0 when made */
-    Array01343a80<u32> values2e8;                          /* +0x2e8 */
-    Array01343a80<u32> values300;                          /* +0x300 */
-    Array01343a80<u32> values318;                          /* +0x318 */
-    Array01343a80<u32> values330;                          /* +0x330 */
-    Array01343a80<u32> values348;                          /* +0x348 */
-    Array01343a80<u32> values360;                          /* +0x360 */
-    int unknown378;                                        /* +0x378: 0 when made */
-    Array01343a80<u32> values380;                          /* +0x380 */
-    Array01343a80<u32> values398;                          /* +0x398 */
-    Array01343a80<u32> values3b0;                          /* +0x3b0 */
-    Array01343a80<u32> values3c8;                          /* +0x3c8 */
-    Array01343a80<u32> values3e0;                          /* +0x3e0 */
-    Array01343a80<u32> values3f8;                          /* +0x3f8 */
-    Object016b7e70 unknown410;                             /* +0x410 */
+
+  public:
+    /* public: FUN_00719c40 hands them to the driver's two poses as their entries' parents
+     * (0x71a9fb, 0x71aa1b) */
+    Array01343a80<u32> values2e8; /* +0x2e8 */
+    Array01343a80<u32> values300; /* +0x300 */
+
+  private:
+    Array01343a80<u32> values318; /* +0x318 */
+    Array01343a80<u32> values330; /* +0x330 */
+    Array01343a80<u32> values348; /* +0x348 */
+    Array01343a80<u32> values360; /* +0x360 */
+    int unknown378;               /* +0x378: 0 when made */
+    Array01343a80<u32> values380; /* +0x380 */
+    Array01343a80<u32> values398; /* +0x398 */
+    Array01343a80<u32> values3b0; /* +0x3b0 */
+    Array01343a80<u32> values3c8; /* +0x3c8 */
+    Array01343a80<u32> values3e0; /* +0x3e0 */
+    Array01343a80<u32> values3f8; /* +0x3f8 */
+
+  public:
+    /* +0x410; public: FUN_00719c40 brings its placements up to date and copies them into the
+     * driver's second pose (0x71aa0d to 0x71aab3) */
+    Object016b7e70 unknown410;
+
+  private:
     u8 unknown468[0x8];
     /* +0x470: three floats, four floats and one float the constructor's
      * body sets to (0, 0, 0), the x axis FLOAT4_X (1, 0, 0, 0: one 16-byte
@@ -94,7 +106,13 @@ class Object016d2178 : public Object016b85e0 /* derived name */
     Float4 unknown47c;
     float unknown48c;
     u8 unknown490[0x20];
-    Ref00503fb0<Object016b9108> held4b0; /* +0x4b0: released by the destructor (0x13b4f36) */
+
+  public:
+    /* +0x4b0: released by the destructor (0x13b4f36); public: FUN_00719c40, a member of another
+     * class, sets it to the node's snooper (0x71a8b2 to 0x71a8cb) */
+    Ref00503fb0<Object016b9108> held4b0;
+
+  private:
     /* +0x4b8, +0x6d8: two tables of 64 buckets (tlg_game_nametable.h: the
      * buckets and lists cleared, then 64, 24 and the count, 0xd0e405 to
      * 0xd0e454), their entries 0x18 bytes (0xd0e422 and 0xd0e44a; the next

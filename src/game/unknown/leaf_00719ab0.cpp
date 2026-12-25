@@ -12,7 +12,7 @@
 void Object016ac7c8::FUN_001af750()
 {
     PhysicsExt::FUN_001af750();
-    if (unknownc00 && Entity.get() && node) {
+    if (bodyc00.get() && Entity.get() && node) {
         const char *name = Entity.get()->name.string();
         const char *nodeName = node->name.string();
         if (!strstr(name, nodeName)) {

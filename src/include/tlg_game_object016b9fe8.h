@@ -7,6 +7,7 @@
 
 #include "tlg_types.h"
 #include "tlg_game_array01343a80.h"
+#include "tlg_game_characteranimationext.h"
 #include "tlg_game_object016b7e70.h"
 #include "tlg_game_object016ba058.h"
 
@@ -29,7 +30,7 @@ class Object016b9fe8 : public Object016ba058 /* derived name */
      * 32-byte constant, 0xd120c7; pivotTransitTime 0.25), then the base's
      * priority set to 1 (0xd12171) */
     Object016b9fe8(const Name &name)
-        : Object016ba058(name), unknown48(0), flags(0), debugFlags(0), debugPropsFlags(0),
+        : Object016ba058(name), animation(0), flags(0), debugFlags(0), debugPropsFlags(0),
           minForce(-3.402823466e+38f), maxForce(3.402823466e+38f), stiffness(1.0f), damping(0.5f),
           proportionalRecoveryVelocity(0.0f), constantRecoveryVelocity(0.0f),
           maxFrictionTorque(0.0f), angularLimitsTauFactor(0.8f), rdNodeFlags(0), debugPrimFlags(0),
@@ -40,10 +41,15 @@ class Object016b9fe8 : public Object016ba058 /* derived name */
 
     virtual ~Object016b9fe8();
 
+    /* +0x48, +0x50, +0xa8 public: FUN_00719c40, a member of the character's class, sets the
+     * animation (0x71a9ce) and makes the two poses (0x71a9ef to 0x71aa08, 0x71aa14 to 0x71aaf6).
+     * +0x48: zero from the constructor. Inferred: the animation is what the base keeps at
+     * [rsp + 0xb8] there */
+    CharacterAnimationExt *animation; /* derived name */
+    Object016b7e70 unknown50;         /* +0x50 */
+    Object016b7e70 unknowna8;         /* +0xa8 */
+
   private:
-    u64 unknown48;                      /* +0x48: zero from the constructor; not traced */
-    Object016b7e70 unknown50;           /* +0x50 */
-    Object016b7e70 unknowna8;           /* +0xa8 */
     u32 flags;                          /* +0x100 */
     u32 debugFlags;                     /* +0x104 */
     u32 debugPropsFlags;                /* +0x108 */

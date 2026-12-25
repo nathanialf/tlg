@@ -22,6 +22,7 @@
 #include "tlg_game_renderable008f3650.h"
 #include "tlg_game_rigidbodyext.h"
 #include "tlg_game_rotationaxis.h"
+#include "tlg_game_section013398d0.h"
 #include "tlg_game_transform00c587f0.h"
 #include "tlg_game_triangle0021e060.h"
 #include "tlg_game_trianglenormal.h"
@@ -47,64 +48,6 @@ extern const Type00503fb0 *D_5946a58; /* derived name: RigidBodyExt's type */
 extern Type00503fb0 *D_59465f8;       /* derived name: PhysicsExt's type */
 
 void FUN_00208ba0(Object016a7790 *task); /* derived name: the job's function (leaf_00208ba0.cpp) */
-
-/* derived names: a section of a mesh that looks for what is about it: entered in the list below by
- * FUN_002075e0 (0x207a0f), taken out by FUN_00206f70. The rest is not traced */
-struct Section013398d0 : Counted00c14bc0 { /* derived name */
-    Object00214e10 *body;                  /* +0x10 */
-    float unknown18;                       /* +0x18 */
-    float unknown1c;                       /* +0x1c */
-    u8 unknown20[0x8];
-    Array01343a80<Float4Data> angles; /* +0x28: the turn of each of its points, in degrees */
-    int groundMask; /* +0x40: handed on with the search for the ground (0x133cb5e, 0x133cc02) */
-    int unknown44;  /* +0x44: goes to the jobs as the other two do (0x133d18e, 0x133d183) */
-    int unknown48;  /* +0x48 */
-    int only;       /* +0x4c: the one point to do, negative for all */
-    int mask;       /* +0x50: the search's */
-    u8 unknown54[0x1c];
-    Array01343a80<Name> names;                /* +0x70: the nodes it is for; none names them all */
-    int filtered;                             /* +0x88: whether the two filters below are used */
-    Array01343a80<Record01368c90> meshFilter; /* +0x90 */
-    Array01343a80<Record0021e920> bodyFilter; /* +0xa8 */
-    int following;                            /* +0xc0 */
-    int held;                                 /* +0xc4 */
-    int unknownc8;                            /* +0xc8 */
-    int unknowncc;                            /* +0xcc */
-    int turned;                               /* +0xd0: whether it is turned to the direction */
-    u8 unknownd4[0xc];
-    Float4A direction;     /* +0xe0: all zero for none */
-    const void *unknownf0; /* +0xf0: whether the cells are walked (0x133b3ca) */
-    const void *unknownf8; /* +0xf8 */
-    u8 unknown100[0x8];
-    const void
-        *unknown108; /* +0x108: tested beside each triangle that carries the point (0x133bc88) */
-    /* +0x110: goes to the jobs (0x133d187), whose function reads its words (0x208c5b to 0x208c76) */
-    const Extra016a7790 *unknown110;
-    u8 unknown118[0x8];
-    int unknown120; /* +0x120 */
-    u8 unknown124[0x3c];
-    Float4A heldPosition; /* +0x160 */
-    u8 unknown170[0x10];
-    Float4A heldRotation; /* +0x180 */
-    Place00214e10 place;  /* +0x190 */
-    int triangleChanged;  /* +0x1b0 */
-    int triangle;         /* +0x1b4: the one it stands on, an index of the grid's results */
-    Array05943280<Record0020c3c0> contacts; /* +0x1b8 */
-    Object0021e350 grid;                    /* +0x1d0 */
-    Array01343a80<u32>
-        unknown230; /* +0x230: emptied ahead of the jobs (0x133d01a); its elements are
-                                    * not traced */
-    Array01343a80<Record013398d0> results; /* +0x248: two for each record of contacts */
-    const Object0021e410 *source;          /* +0x260 */
-    u8 unknown268[0x28];
-    int unknown290; /* +0x290: its address goes to the jobs (0x133d14e); the class is not traced */
-};
-
-/* derived name: the sections entered (the block at 0x57c9f70, the count at 0x57c9f78, the lock at
- * 0x57c9f84): this file has it, as its initialiser shows (FUN_00208600, 0x208812 to 0x208850),
- * which makes it beside the constants of tlg_game_vector.h that the function below reads (W at
- * 0x57c9f10, Y at 0x57c9f30) */
-Array01343a80<Ref00503fb0<Section013398d0>> D_57c9f70;
 
 /* derived name: a rotation made unit length, or this file's VECTOR_W when it is too short to scale
  * (0x1339a1e to 0x1339ae3), as func_00f909f0.cpp has it: the lanes of either arm are moved as four
@@ -328,8 +271,9 @@ static inline void startContact(const JobDescriptor00d680b0 &descriptor,
     job->release();
 }
 
-/* derived name: slot 5 of Object016c66e8 (its table's word at 0x16c6720): each section entered is
- * moved to its body and gathers the triangles about it. The task itself is not read */
+/* derived name: slot 5 of Object016c66e8 (its table's word at 0x16c6720): each section entered
+ * (D_57c9f70, tlg_game_section013398d0.h) is moved to its body and gathers the triangles about it.
+ * The task itself is not read */
 // NONMATCHING: the walk at 0x133b3ca: what it draws a cell is inferred; registers,
 // spills, the order of some sums and two tests made again. Left, by address: which registers hold the
 // body and its rotation's address from 0x1339a1e to 0x1339dc5, the second tests the base makes at

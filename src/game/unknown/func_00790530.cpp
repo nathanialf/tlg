@@ -1,4 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_gameobjectext.h"
 #include "tlg_game_matrix01343890.h"
 #include "tlg_game_name.h"
 #include "tlg_math.h"
@@ -23,6 +24,8 @@ Name D_5818480(D_15955b9, false);
 
 /* the quaternion of a 4x4 matrix's rotation (leaf_013435f0.cpp) */
 void FUN_013435f0(Quaternion *out, const Matrix01343890 *matrix); /* derived name */
+
+Object01343880 *FUN_0075d110(Object016b85e0 *node, const Name &name, int active); /* derived name */
 
 /* derived names: the rotation whose axes are a direction (turned to the
  * side of a reference direction), the up axis, and the two crosses between:
@@ -71,9 +74,21 @@ void FUN_00790760(Float4 *out, float x, float y, float z, float referenceX, floa
  * 0x78e2e1 to 0x78e302): where slot 22 answers, the walker's edge of its member's index is aimed at
  * from the member's first point, which is copied whole with a float's alignment into a point of this
  * function's own (`vmovups` at 0x78e2e8, `vmovaps` to the frame at 0x78e309: the read slot 17 makes
- * of the pose's rotation, leaf_00790260.cpp) and handed on by its address (0x78e2f0). */
-// NONMATCHING: a draft of the first three of nine stretches only (0x78e160 to 0x78e311 of 2,952 bytes;
-// rounds 2504S and 2506S); from FUN_0075d110's call at 0x78e32d on nothing is written
+ * of the pose's rotation, leaf_00790260.cpp) and handed on by its address (0x78e2f0). Then the
+ * object's name at +0x138 is the subtype of the component D_5818340 names under the held object's
+ * node: it is emptied whatever the answer (0x78e335 to 0x78e368) and assigned where there is a
+ * component (0x78e378 to 0x78e3d9: the one test of the component's name at 0x78e382 is the
+ * assignment's own, against the empty name). The reference direction is this file's VECTOR_Y for
+ * the name D_5818344 (one qword and one dword of 0x5818350, 0x78e3f0), else the y axis of the
+ * start's rotation over the rotation's squared length (0x78e41a to 0x78e4ae: the squares summed as
+ * x with z and y with w, 0x78e44e to 0x78e456). The walker's edge of the link's support is searched
+ * for as slot 17 does (0x78eab3 to 0x78eb0b) and read with no test of the answer (0x78eb42), and
+ * the rotation is made from its side, the reference and the member's vector at +0x30 (0x78eb63). */
+// NONMATCHING: a draft of stretches one to five and eight of nine only (0x78e160 to 0x78e4ae and
+// 0x78eab0 to 0x78eb63 of 2,952 bytes; rounds 2504S to 2508S): 0x78e4b5 to 0x78eab0 (the count at
+// +0x130 and the query) and 0x78eb68 on (the reader of the rotation) are not written, and in the
+// third stretch the point is read and stored ahead of the index here, behind it in the base (0x78e2e1,
+// 0x78e309)
 void Object016ad548::slot6(const Start00774760 *start)
 {
     Object00774560::slot6(start);
@@ -95,4 +110,28 @@ void Object016ad548::slot6(const Start00774760 *start)
         point = walker.member1c0.unknown0.unaligned();
         FUN_0078ecf0(&walker.edges[walker.member1c0.unknown58], point);
     }
+    const GameObjectExt *component =
+        static_cast<const GameObjectExt *>(FUN_0075d110(link100.held8.get()->node, D_5818340, 1));
+    name138.release();
+    if (component)
+        name138 = component->name58;
+    Float4A reference;
+    if (name138 == D_5818344) {
+        reference = Float4A(VECTOR_Y);
+    } else {
+        const float x = start->rotationd0.xyzw.x;
+        const float y = start->rotationd0.xyzw.y;
+        const float z = start->rotationd0.xyzw.z;
+        const float w = start->rotationd0.xyzw.w;
+        const float scale = 1.0f / ((x * x + z * z) + (y * y + w * w));
+        reference.x = scale * ((y * x - w * z) * 2.0f);
+        reference.y = (y * y - x * x - z * z + w * w) * scale;
+        reference.z = scale * ((w * x + z * y) * 2.0f);
+    }
+    const int index =
+        indexOfPoint(walker.edges, walker.edgeCount, link100.unknown0, link100.held8.get());
+    const PathPoint00b0bbf0 &edge = walker.edges[index];
+    Float4 rotation;
+    FUN_00790760(&rotation, edge.side.x, edge.side.y, edge.side.z, reference.x, reference.y,
+                 reference.z, walker.member1c0.unknown30);
 }

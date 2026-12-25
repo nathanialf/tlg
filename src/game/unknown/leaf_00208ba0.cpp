@@ -2,10 +2,12 @@
 #include "tlg_game_array01343a80.h"
 #include "tlg_game_heaps057c9f40.h"
 #include "tlg_game_matrix01343890.h"
+#include "tlg_game_object00207b30.h"
 #include "tlg_game_object016a7790.h"
 #include "tlg_game_object016c8208.h"
 #include "tlg_game_record0020c3c0.h"
 #include "tlg_game_record01344560.h"
+#include "tlg_game_section013398d0.h"
 #include "tlg_game_transform00c587f0.h"
 #include "tlg_game_triangle0021e060.h"
 #include "tlg_game_vector.h"
@@ -17,15 +19,16 @@
  * VECTOR_Z at 0x57ca050 among them), clears these four and registers their destructor (0x1346b00,
  * read at 0x208627: 0x208635 and 0x20875a, 0x20876c, 0x208789, 0x2087a6), in this order. Four
  * arrays follow there (0x2087bc, 0x208812, 0x208865, 0x2088bb: 0x57c9f58, 0x57c9f70, 0x57c9f88,
- * 0x57c9fa0), each registered with 0x134f620: the first is defined here; the second is
- * leaf_013398d0.cpp's and the third leaf_00207b30.cpp's still (their element classes stand inside
- * those files), and the fourth is not written */
+ * 0x57c9fa0), each registered with 0x134f620: the first three are defined here, and the fourth
+ * is not written */
 AtomicRef0045c470<Object016b8c00> D_57c9f40; /* derived name */
 AtomicRef0045c470<Object016b8c00> D_57c9f20; /* derived name */
 AtomicRef0045c470<Object016b8c00> D_57c9f48; /* derived name */
 AtomicRef0045c470<Object016b8c00> D_57c9f50; /* derived name */
 
-Array05943280<Ref00503fb0<Object016b8bb0>> D_57c9f58; /* derived name */
+Array05943280<Ref00503fb0<Object016b8bb0>> D_57c9f58;  /* derived name */
+Array01343a80<Ref00503fb0<Section013398d0>> D_57c9f70; /* derived name */
+Array01343a80<Ref00503fb0<Object00207b30>> D_57c9f88;  /* derived name */
 
 /* the triangles met by the section's own shape, a record each; not written. The second argument
  * is an array of 4-byte words made here beside the records' (0x208d90 to 0x208e49; the callee

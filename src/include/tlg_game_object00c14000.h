@@ -35,6 +35,29 @@ inline const Entry00c14000 &currentPlacement(Object016b7e70 *pose, unsigned join
     return pose->entries40[joint];
 }
 
+/* derived name: the placements, every one brought up to date first. FUN_00719c40 holds it in
+ * line as an argument of FUN_00c13b80: the two `lea`s of the arguments ahead of it stand before
+ * its loop (0x71aa14, 0x71aa1b; the loop 0x71aa24 to 0x71aa7e), the table read behind it
+ * (0x71aa88) */
+inline const Entry00c14000 *currentPlacements(Object016b7e70 *pose)
+{
+    if (!pose->second) {
+        for (unsigned i = 0; i < pose->count; ++i) {
+            if (pose->marks[i] & 2) {
+                FUN_00c14490(pose, i);
+                pose->marks[i] &= ~2;
+            }
+        }
+        pose->second = 1;
+    }
+    return pose->entries40;
+}
+
+/* the tables made over the parents given, then the entries copied into the table of the mode and
+ * the passes run unless `keep` is set (leaf_00c13b80.cpp) */
+void FUN_00c13b80(Object016b7e70 *object, void *value, int mode, const Entry00c14000 *entries,
+                  int keep); /* derived name */
+
 /* runs the passes still to run (leaf_00c14000.cpp) */
 void FUN_00c14000(Object016b7e70 *object); /* derived name */
 

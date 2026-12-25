@@ -16,6 +16,7 @@
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object00774560.h"
+#include "tlg_game_object00cf14d0.h"
 #include "tlg_game_object0135e680.h"
 #include "tlg_game_object0136a700.h"
 #include "tlg_game_object016a7620.h"
@@ -179,7 +180,7 @@ class Object016ac7c8 : public CharacterProxyExt /* derived name */
     float RequestColliderMass;
     float unknownbf4;
     Ref00503fb0<Object016b85e0> Entity; /* +0xbf8: "Entity": the node slot 7 names */
-    RigidBodyExt *unknownc00;           /* +0xc00: "RigidBodyExt"; tested by slot 7 */
+    Ref00503fb0<RigidBodyExt> bodyc00;  /* +0xc00: "RigidBodyExt"; tested by slot 7 */
     u8 unknownc08[0x20];
     /* +0xc28: a physics shape, a sphere or a capsule by its type (0x7233a6, 0x72336e): what the
      * step looks along its raise with. Who holds it is not traced */
@@ -189,14 +190,19 @@ class Object016ac7c8 : public CharacterProxyExt /* derived name */
      * name: a node put under the character's node where it has no parent (0x71a0a7 to 0x71a0ef) */
     Ref00503fb0<Object016b85e0> entitye78; /* derived name */
     Ref00503fb0<RigidBodyExt> bodye80;     /* +0xe80: "RigidBodyExt" (leaf_007267f0.cpp) */
-    u8 unknowne88[0x308];
+    u8 unknowne88[0x38];
+    /* +0xec0: "Entity": the nodes whose rigid bodies FUN_00719c40 enters in the node's snooper
+     * (0x71a830 to 0x71a865: the count at +0xec8, eight bytes an element). Inferred: references,
+     * as the other members registered "Entity" are */
+    Array01343a80<Ref00503fb0<Object016b85e0>> entitiesec0; /* derived name */
+    u8 unknowned8[0x2b8];
     /* +0x1190: walked whole for an object's own name by FUN_0072cf70 (`lea r15, [rdi+0x1190]`);
      * FUN_0072c040 walks it too and takes entries out (FUN_0072d130) */
     NameTable<TableEntry01352a50, 32> namedObjects; /* derived name */
     u8 unknown12b0[0x12b8 - 0x1190 - sizeof(NameTable<TableEntry01352a50, 32>)];
     Ref00503fb0<Object016b85e0> entity12b8; /* derived name; +0x12b8: "Entity" */
-    /* +0x12c0: an object messages of the third queue name (0x71f85b); not traced */
-    Object016b9108 *unknown12c0;
+    /* +0x12c0: "RigidBodyExt": a body messages of the third queue name (0x71f85b) */
+    Ref00503fb0<RigidBodyExt> body12c0;
     u8 unknown12c8[0x68];
     /* +0x1330, +0x13a0, +0x13d0: Body0077bac0's fields of the same offsets
      * (tlg_game_object00774560.h): the int is set while the body is put back; the step keeps what
@@ -224,7 +230,8 @@ class Object016ac7c8 : public CharacterProxyExt /* derived name */
     Float4A fallTo;   /* derived name */
     u8 unknown1420[0x70];
     Ref00503fb0<Object016b85e0> entity1490; /* derived name; +0x1490: "Entity" */
-    u8 unknown1498[0x18];
+    Ref00503fb0<RigidBodyExt> body1498;     /* +0x1498: "RigidBodyExt" (leaf_007267f0.cpp) */
+    u8 unknown14a0[0x10];
     /* +0x14b0, +0x14c0: the turn and the move of the step (0x724595 to 0x7245a8) */
     Quaternion lastRotDelta; /* derived name */
     Float4A lastPosDelta;    /* derived name */
@@ -375,7 +382,7 @@ static_assert(offsetof(Object016ac7c8, commands) == 0xe8 &&
                   offsetof(Object016ac7c8, bodye80) == 0xe80 &&
                   offsetof(Object016ac7c8, namedObjects) == 0x1190 &&
                   offsetof(Object016ac7c8, unknown1330) == 0x1330 &&
-                  offsetof(Object016ac7c8, unknown12c0) == 0x12c0 &&
+                  offsetof(Object016ac7c8, body12c0) == 0x12c0 &&
                   offsetof(Object016ac7c8, messages1338) == 0x1338 &&
                   offsetof(Object016ac7c8, shapeRotation) == 0x1380 &&
                   offsetof(Object016ac7c8, unknown13d0) == 0x13d0 &&
@@ -407,5 +414,15 @@ static_assert(offsetof(Object016ac7c8, commands) == 0xe8 &&
 static_assert(offsetof(Object016ac7c8, penetrationHistory) == 0x9360 &&
                   offsetof(Object016ac7c8, penetrationMargin) == 0xa630,
               "Object016ac7c8 penetration history");
+
+/* derived names: one of the character's rigid bodies entered in a snooper's array under its lock
+ * unless it is there (FUN_007267f0 the one at +0xe80, FUN_00b00e00 the one at +0x1498, FUN_00b01ae0
+ * the ones at +0xc00 and +0x12c0), or taken out of it (FUN_00726a70, FUN_00b01080):
+ * leaf_007267f0.cpp */
+void FUN_007267f0(Object016ac7c8 *owner, Object00cf14d0 *snooper);
+void FUN_00726a70(Object016ac7c8 *owner, Object00cf14d0 *snooper);
+void FUN_00b00e00(Object016ac7c8 *owner, Object00cf14d0 *snooper);
+void FUN_00b01080(Object016ac7c8 *owner, Object00cf14d0 *snooper);
+void FUN_00b01ae0(Object016ac7c8 *owner, Object00cf14d0 *snooper);
 
 #endif

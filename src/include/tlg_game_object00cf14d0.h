@@ -7,6 +7,7 @@
 #include "tlg_game_array01343a80.h"
 #include "tlg_game_linkedext.h"
 #include "tlg_game_node.h"
+#include "tlg_game_object016b85e0.h"
 #include "tlg_game_rigidbodyext.h"
 
 /* derived names: the snooper the script functions "RBSnooper_Suspend" and
@@ -32,6 +33,9 @@ class Object00cf14d0 : public LinkedExt013b2e90 /* derived name */
 
 void FUN_00cf14d0(Object00cf14d0 *self); /* derived name: suspends the elements */
 void FUN_00cf1630(Object00cf14d0 *self); /* derived name: resumes the elements */
+/* derived name: the node's rigid body entered in the snooper's array, its children's too where
+ * `children` is set (leaf_00cf0e60.cpp) */
+void FUN_00cf0e60(Object00cf14d0 *snooper, Object016b85e0 *node, int children);
 void FUN_00cf1790(Object00cf14d0 *self); /* derived name: the elements' word at +0x58 set */
 void FUN_00cf18e0(Object00cf14d0 *self); /* derived name: the elements' word at +0x58 cleared */
 

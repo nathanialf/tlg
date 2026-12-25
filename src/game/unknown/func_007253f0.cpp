@@ -9,6 +9,7 @@
 #include "tlg_game_mover0059d4e0.h"
 #include "tlg_game_name.h"
 #include "tlg_game_namedobject00726360.h"
+#include "tlg_game_object00c14000.h"
 #include "tlg_game_object01343880.h"
 #include "tlg_game_object0135e680.h"
 #include "tlg_game_object013544e0.h"
@@ -17,6 +18,7 @@
 #include "tlg_game_object016a7650.h"
 #include "tlg_game_object016ac7c8.h"
 #include "tlg_game_object016b9f78.h"
+#include "tlg_game_object016b9fe8.h"
 #include "tlg_game_object016c7cb8.h"
 #include "tlg_game_object016d21d8.h"
 #include "tlg_game_object05945a38.h"
@@ -123,7 +125,8 @@ void FUN_00733470(Object016ac7c8 *self);
 Quaternion FUN_00725d60(const Quaternion &rotation, const Object0136b6f0 *limits);
 
 extern const Type00503fb0
-    *D_5946918; /* derived name: the snooper's type (tlg_game_object00cf14d0.h) */
+    *D_5946918;                 /* derived name: the snooper's type (tlg_game_object00cf14d0.h) */
+extern Type00503fb0 *D_5947a50; /* derived name: RagdollDriver's registered type (regs.txt) */
 
 int FUN_0075d750(Object016b85e0 *node, const Array05943280<Name> *names,
                  int skipMarked); /* derived name (leaf_0075d750.cpp) */
@@ -196,10 +199,10 @@ static inline void addLocked(Object016b85e0 *node, Object016b9108 *child) /* der
  * (0x719e7a joins at 0x719ee9, ahead of 0x719f01). To 0x71a0ef: the object at +0xb38 put under the
  * node where it is under another, a mass asked for given to the body, the four nodes of the
  * character's own put under its node. */
-// NONMATCHING: written to the debug writer's name (0x71a764) of 0x719c40 to 0x71f1f8. What stands
-// behind it and the two far ways out (0x71a94b, 0x71b25b) are not written; `model` (0x719df8) is read
-// by a stretch behind them. Inferred: `false` as the two names' second argument (the zero handed to
-// the name's making, 0x71a5a1 and 0x71a70c).
+// NONMATCHING: written to the driver's second pose (0x71aafb) of 0x719c40 to 0x71f1f8. What stands
+// behind it (the driver's two arrays and its mark, 0x71aafb to 0x71ad08, and on) is not written;
+// `model` (0x719df8) is read by a stretch behind it. The two names' second argument is `false`:
+// the zero in ecx where each name is made (0x71a5a1, 0x71a70c).
 void Object016ac7c8::FUN_00719c40(float elapsed)
 {
     ScopedLock059458a4 guard(lockad0);
@@ -231,7 +234,7 @@ void Object016ac7c8::FUN_00719c40(float elapsed)
     /* 0x71a02c to 0x71a08f: none is asked where it is below zero (`ja` at 0x71a03d: whatever is
      * not below zero is given); read again behind the body's stores (0x71a070) */
     if (!(RequestColliderMass < 0.0f)) {
-        unknownc00->setMass(RequestColliderMass);
+        bodyc00.get()->setMass(RequestColliderMass);
         unknownbf4 = RequestColliderMass;
         RequestColliderMass = -1.0f;
     }
@@ -269,6 +272,44 @@ void Object016ac7c8::FUN_00719c40(float elapsed)
             controller->debugPropertyWriter.set(
                 static_cast<Object016d21d8 *>(FUN_00cbc5a0(D_5945a38, D_5947508, Name(), 0)));
             controller->debugPropertyWriter.get()->boneName = Name(D_15b9838, false);
+            /* 0x71a78c to 0x71a94b: the controller marked (0x71a794); the node read again out of
+             * the object (0x71a79c) and its snooper found by the walk in line (0x71a7a9 to
+             * 0x71a801): the character's four bodies, its entities' and the ragdoll's entered */
+            controller->unknown34 = 1;
+            if (Object016b85e0 *owner = node) { /* derived name */
+                if (Object00cf14d0 *bodies =    /* derived name */
+                    static_cast<Object00cf14d0 *>(owner->componentInLine(D_5946918))) {
+                    FUN_00b01ae0(this, bodies);
+                    FUN_007267f0(this, bodies);
+                    FUN_00b00e00(this, bodies);
+                    for (const Ref00503fb0<Object016b85e0> *entry = entitiesec0.begin(),
+                                                           *last = entitiesec0.end();
+                         entry != last; ++entry)
+                        FUN_00cf0e60(bodies, entry->get(), 0);
+                    if (owner->isKindOf(D_59453d8)) {
+                        if (Object016d2178 *ragdoll = FUN_00ca30a0(owner)) {
+                            FUN_00cf0e60(bodies, ragdoll, 1);
+                            ragdoll->held4b0.set(bodies);
+                        }
+                    }
+                }
+            }
+        }
+        /* 0x71a94b to 0x71aafb: the ragdoll's RagdollDriver by the walk in line. The animation is
+         * kept (0x71a9ce); the first pose is made over the model's own placements where the ragdoll
+         * holds a model (0x71a9d2 to 0x71aa08), the second over the ragdoll's, brought up to date
+         * (0x71aa0d to 0x71aaf6: FUN_00c13b80 in line, its mode 2). Inferred: the object at +0x258
+         * is the model (its +0x250 read as the transforms, 0x71a9de) */
+        Object016b9fe8 *driver = /* derived name */
+            static_cast<Object016b9fe8 *>(child->componentInLine(D_5947a50));
+        if (driver && !driver->unknown34) {
+            driver->animation = animation;
+            const Entry00c14000 *placements = 0; /* derived name */
+            if (Model0148a5e0 *owned = static_cast<Model0148a5e0 *>(child->held258.get()))
+                placements = owned->transforms->entries;
+            FUN_00c13b80(&driver->unknown50, &child->values2e8, placements != 0, placements, 0);
+            FUN_00c13b80(&driver->unknowna8, &child->values300, 2,
+                         currentPlacements(&child->unknown410), 0);
         }
     }
 }
@@ -324,11 +365,11 @@ void Object016ac7c8::FUN_0071f220(float elapsed)
     Ref00503fb0<Object016a7620> message;
     while (FUN_0134d990(unknownb50, &message)) {
         messages.push(message);
-        if (message.get()->second() == unknownc00->name) {
+        if (message.get()->second() == bodyc00.get()->name) {
             if (message.get()->first() == D_5826494)
                 FUN_00726120(&messages1338, message);
             unknown1330 = 1;
-        } else if (message.get()->second() == unknown12c0->name) {
+        } else if (message.get()->second() == body12c0.get()->name) {
             if (message.get()->first() == D_5826494)
                 FUN_00726120(&messages1350, message);
         }
