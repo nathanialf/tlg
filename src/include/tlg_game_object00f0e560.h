@@ -141,10 +141,10 @@ struct Owner016beae0 { /* derived name; field names derived */
      * their use and their place inside the range the indexed read reaches;
      * +0x74, element 21, is tested and handed the same way (`cmp dword
      * [rbx+0x74], 0; js` at 0xebad17, `mov edx, [rbx+0x74]` at 0xebad44):
-     * twenty-two elements at least; the elements behind are not shown by
-     * any byte read. */
-    int variables20[22];
-    u8 unknown78[0xc];
+     * +0x80, element 24, likewise (`cmp dword [rax+0x80], 0; js` at
+     * 0xeb8d58, `mov edx, [rax+0x80]` at 0xeb8d9d): twenty-five elements, to
+     * the count at +0x84; elements 22 and 23 are not shown by any byte read. */
+    int variables20[25];
     int count84; /* +0x84 */
 };
 

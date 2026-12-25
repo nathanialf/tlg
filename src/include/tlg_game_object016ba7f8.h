@@ -177,7 +177,12 @@ class Object016ba7f8 : public Object01343880, public Base016d2068 /* derived nam
      * at 0xebad47) */
     float scale;
 
-  private:
+  public:
+    /* +0xfc to +0x130: FUN_00eb6be0, the manager's, reads and writes them in
+     * line (`vmovss [r12+0xfc], xmm1` at 0xeb879f, `vmovss [r12+0x100], xmm2`
+     * at 0xeb87fd, `vsubss xmm2, xmm2, [r12+0x110]` at 0xeb883f, `vmovss
+     * [r12+0x120], xmm2` at 0xeb88ae, `mov edx, [r12+0x12c]` at 0xeb83ba, `mov
+     * rsi, [r12+0x130]` at 0xeb83ca) */
     float speed;     /* +0xfc: registered */
     float ang_speed; /* +0x100: registered */
     u8 unknown104[0xc];
@@ -195,9 +200,17 @@ class Object016ba7f8 : public Object01343880, public Base016d2068 /* derived nam
      * 0xeb77eb, +0x148 at 0xeb7807) */
     Float4 direction;
 
-  private:
+  public:
+    /* +0x150 and +0x160: FUN_00eb6be0 stores 1 and a point's four floats
+     * (`mov dword [r12+0x150], 1` at 0xeb8b59, `mov [r12+0x160], edx` to `mov
+     * [r12+0x16c], eax` at 0xeb8b65 to 0xeb8b7d) */
     int unknown150; /* +0x150 */
-    u8 unknown154[0x1c];
+
+  private:
+    u8 unknown154[0xc];
+
+  public:
+    Float4 unknown160; /* +0x160 */
 
   public:
     Name parent_orgName; /* +0x170: registered */
@@ -207,8 +220,10 @@ class Object016ba7f8 : public Object01343880, public Base016d2068 /* derived nam
      * (0xeb8a57 to 0xeb8a5e, the call at 0xeb99eb) */
     int mute;
 
-  private:
-    float darkness_distance; /* +0x178: registered */
+  public:
+    /* +0x178: registered; FUN_00eb6be0 reads it (`vmovss xmm0, [r12+0x178]`
+     * at 0xeb8d65) */
+    float darkness_distance;
 
   public:
     /* +0x17c: registered; FUN_00eb6be0 sets it once from the instance's

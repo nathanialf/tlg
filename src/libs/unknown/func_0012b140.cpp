@@ -1,12 +1,8 @@
 /* src/libs/unknown/: library-region functions (below 0x1a3e00; docs/TARGETS.md) matched before their library is known. */
 #include "tlg_hk_reflect.h"
 
-// NONMATCHING: not yet the base's 505 bytes. The walk is the base's in
-// shape: one loop, the next-triangle step at the start and at its tail with
-// each count inside its test (the old value compared). Left: which values
-// are kept in registers across the filter's call (the base spills the query
-// at entry, 0x12b151, and carries the keys' pointer, 0x12b215; ours the
-// reverse), and the order of the key's making (0x12b274 to 0x12b2a0).
+/* Writes the keys of the triangles behind `key` (all of them for -1) that
+ * the query's mask lets through, up to maxNumKeys; returns how many. */
 int hknpHeightFieldShape::FUN_0012b140(void *keysOut, int maxNumKeys, int key,
                                        const ShapeKeyQuery000380b0 &query) const
 {
@@ -46,11 +42,15 @@ int hknpHeightFieldShape::FUN_0012b140(void *keysOut, int maxNumKeys, int key,
     for (;;) {
         const int subKey = (z << (numBitsX + 1)) + 2 * x + triangle;
         if (!query.mask || query.mask->FUN_000381f0(((subKey + 1) << (32 - numShapeKeyBits)) - 1)) {
-            *keys++ = query.path.makeKey(subKey, numShapeKeyBits);
+            /* The cursor is stepped behind the count's test, as the base
+             * has it: the store (0x12b2a6), the count (0x12b29e), the test
+             * (0x12b2a9, 0x12b2ac), then the step (0x12b2ae). */
+            *keys = query.path.makeKey(subKey, numShapeKeyBits);
             numKeys++;
             if (numKeys == maxNumKeys) {
                 return maxNumKeys;
             }
+            keys++;
         }
         /* The next triangle, as at the start: the old triangle tested
          * (0x12b2c6) and counted on the way back (0x12b213); x + 1 made

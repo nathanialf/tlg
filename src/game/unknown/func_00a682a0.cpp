@@ -1,6 +1,7 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_array.h"
 #include "tlg_game_array01368c90.h"
+#include "tlg_game_contactnearest0020c570.h"
 #include "tlg_game_curve00517a50.h"
 #include "tlg_game_debug_draw.h"
 #include "tlg_game_heaparray0029ce80.h"
@@ -147,16 +148,6 @@ void FUN_00a67170(Array01343a80<Record01344560> *contacts, const void *unknown1,
                   const Array01343a80<Record00220c10> *triangles, const Matrix01343890 *place,
                   const void *unknown4, const void *unknown5); /* derived name */
 
-/* derived name: how far two points are from each other (0x20cb35 to 0x20cc25 twice side by side,
- * 0x20cce1 to 0x20cd32, 0x20d0b6 to 0x20d11c), by the class's own difference, which takes its right
- * side by value (tlg_game_curve00517a50.h): the far end's lanes are read x, y, z ahead of the
- * differences (0x20cb77, 0x20cb86, 0x20cb8d). That it is a function is inferred */
-static inline float distanceBetween(const Float4A &a, const Float4A &b)
-{
-    const Float4A way = a - b;
-    return sqrtf(way.x * way.x + way.y * way.y + way.z * way.z);
-}
-
 /* derived name: a direction through a matrix's first three rows, made level (y is 0: 0x20cedf) and
  * w 1 (0x20cec6) (0x20cdcb to 0x20ce2a). That it is a function is inferred */
 static inline Float4A levelBy(const Matrix01343890 &matrix, const Vector01063ac0 &v)
@@ -228,45 +219,11 @@ void FUN_0020c570(Object016a77b0 *task) /* derived name */
             contact.unknownb4 >= 0 ? &section->grid.found().at(contact.unknownb4) : 0;
         if (triangle && !(triangle->mark.mask & triangleMask))
             continue;
-        /* the direction by value: its lanes are made ahead of the differences and of `along`, so each
-         * product has the later-made value first: the difference (0x20cb41, 0x20cb46, 0x20cb4f) and
-         * `along` (0x20ccb0, 0x20ccb5, 0x20ccba); inferred from the products' operand order */
-        const Float4A direction = contact.unknown30;
-        /* the position from the start, by the difference that takes its right side by value
-         * (tlg_game_curve00517a50.h; leaf_00517a50.cpp:23, FUN_01405660): the start's lane is read
-         * ahead of the position's (0x20caf7, 0x20cafd; 0x20cb04, 0x20cb0b; 0x20cb20, 0x20cb27), the
-         * three differences stand together (0x20cb35 to 0x20cb3d) and the first distance takes them
-         * again (0x20cbcc, 0x20cbd2, 0x20cbe4) */
-        const Float4A offset = section->position - contact.unknown0;
-        const float along =
-            offset.x * direction.x + offset.y * direction.y + offset.z * direction.z;
+        /* the nearest place on the contact's segment and how far it is, both through references
+         * (tlg_game_contactnearest0020c570.h) */
         Float4A place;
         float distance;
-        if (along < 0.0f || along > contact.unknownb0) {
-            /* beyond an end: the nearer one, moved a little inwards (0x20cc2f, 0x20cc70) */
-            const float first = distanceBetween(section->position, contact.unknown0);
-            const float second = distanceBetween(section->position, contact.unknown10);
-            if (first > second) {
-                /* the end's point whole, its w's address ahead of the products (0x20cc3f), then the three
-                 * members moved (0x20cc48 to 0x20cc68); the same at the start (0x20cc78 to 0x20cc9d) */
-                place = contact.unknown10;
-                place.x -= direction.x * 0.00001f;
-                place.y -= direction.y * 0.00001f;
-                place.z -= direction.z * 0.00001f;
-                distance = second;
-            } else {
-                place = contact.unknown0;
-                place.x += direction.x * 0.00001f;
-                place.y += direction.y * 0.00001f;
-                place.z += direction.z * 0.00001f;
-                distance = first;
-            }
-        } else {
-            place = Float4A(contact.unknown0.x + direction.x * along,
-                            contact.unknown0.y + direction.y * along,
-                            contact.unknown0.z + direction.z * along, contact.unknown0.w);
-            distance = distanceBetween(section->position, place);
-        }
+        nearestOnContact(contact, section->position, place, distance);
         if (angle >= 0.0f) {
             /* only a place within the angle of the section's own ahead, both taken level */
             Vector01063ac0 toward(place.x - section->position.x, place.y - section->position.y,
@@ -280,12 +237,6 @@ void FUN_0020c570(Object016a77b0 *task) /* derived name */
                 }
             }
         }
-        /* INFERRED: the debug draw FUN_0021f350 has between its own two tests (leaf_0021f350.cpp), empty
-         * here. Its trace is the order alone: the angle's test ends (0x20cfd4, 0x20cfdc) before the
-         * distance is compared (0x20d02e); no argument is seen made. The loop's index is none of them: it is
-         * a plain counter, asked for equality with the count (0x20d085). That the number is the triangle's, as
-         * in FUN_0021f350, and that it is shown with +0xa8, as the grid's triangles are, is INFERRED too */
-        debugDrawFound(distance, contact.unknownb4, section->unknowna8);
         if (nearest > distance) {
             index = i;
             nearestPlace = place;

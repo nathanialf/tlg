@@ -96,6 +96,13 @@ struct State00ff5660 { /* derived name */
 struct Component00ff5660 : Object01343880 { /* derived name */
     u8 unknown34[0x34];
     State00ff5660 *state68; /* +0x68 */
+    u8 unknown70[0xc0];
+    /* +0x130 and +0x140: FUN_00eb6be0 copies each whole from the component it
+     * finds by the type at 0x5946a58 (`vmovaps xmm0, [rdi+0x130]` at
+     * 0xeb7a1e, `vmovaps xmm0, [rbx+0x140]` at 0xeb8735); the lengths of
+     * their three floats become the emitter's speed and ang_speed */
+    Float4A unknown130; /* +0x130 */
+    Float4A unknown140; /* +0x140 */
 };
 
 extern Type00503fb0 *D_5946a58; /* derived name */

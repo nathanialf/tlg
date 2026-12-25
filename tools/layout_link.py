@@ -75,6 +75,7 @@ import re
 import struct
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -1164,6 +1165,8 @@ def build_image(ver: str, log=print) -> dict:
 
     # every claimed unit's object first, so a symbol one unit defines and
     # another references resolves whatever the units' order
+    # each part is timed, so a slow layout says where its time went
+    marks = [("start", time.monotonic())]
     if gate_pool.parallel():
         mc.warm_module(sorted(by_tu), ver)
     _CLAIMED_OBJECTS[:] = list(dict.fromkeys(o for o in (compiled(tu) for tu in sorted(by_tu)) if o is not None))
@@ -1173,6 +1176,7 @@ def build_image(ver: str, log=print) -> dict:
     # before any unit is laid out, so the owner's reference to it resolves
     # through the row whatever the order: a wrong alias puts the owner's field
     # at another address and the segment differs from the base
+    marks.append(("objects", time.monotonic()))
     _ROW_BY_SYMBOL.clear()
     _GUARDS.clear()
     _GUARD_AT.clear()
@@ -1182,10 +1186,12 @@ def build_image(ver: str, log=print) -> dict:
             if obj is not None and fn in base.func_by_name and mc.module_symbol(tu, sym, obj, ver) != sym:
                 _ROW_BY_SYMBOL[(obj, mc.module_symbol(tu, sym, obj, ver))] = base.func_by_name[fn][0]
     units = sorted(by_tu.items())
+    marks.append(("aliases", time.monotonic()))
     if gate_pool.parallel():
         _lay_parallel(units, base, ver, compiled, segs, report, jump_tables)
     else:
         _lay_units(units, base, ver, compiled, seg_for, report, jump_tables)
+    marks.append(("functions", time.monotonic()))
 
     # --- data objects -----------------------------------------------------------
     for dn, tu, sym in load_data_rows(ver):
@@ -1320,6 +1326,7 @@ def build_image(ver: str, log=print) -> dict:
         if why:
             report["errors"][key] = "; ".join(why)
 
+    marks.append(("data, tables, statics, guards", time.monotonic()))
     # --- local data -----------------------------------------------------------------
     # every row of config/local_data.<slug>.txt (a variable tools/game_module.py makes
     # local before the pipeline, D74), used by a source yet or not: the base's code
@@ -1343,6 +1350,7 @@ def build_image(ver: str, log=print) -> dict:
         for e in refusals:
             report["errors"]["local data row " + e.split()[3].rstrip(":")] = e
 
+    marks.append(("local data", time.monotonic()))
     # --- compare ------------------------------------------------------------------
     import bisect
     fstarts = [a for a, _, _ in base.functions]
@@ -1383,6 +1391,9 @@ def build_image(ver: str, log=print) -> dict:
     report["differing"] = t.get("differing", [])
     report["gap_bytes_differing"] = t.get("gap_bytes_differing", 0)
     (bd / "layout.json").write_text(json.dumps(report, indent=1))
+    marks.append(("compare", time.monotonic()))
+    print("gate: layout by part: " + ", ".join(f"{name} {at - before:.0f} s" for (_, before), (name, at) in zip(marks, marks[1:])),
+          file=sys.stderr)
     return report
 
 

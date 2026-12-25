@@ -109,8 +109,12 @@ def _check_parallel(units: list, funcs: dict, base: BaseElf) -> tuple[dict[str, 
     """_check_units over every core (tools/gate_pool.py), one unit at a time
     in a worker, its answer entered here in the serial order; a unit that
     read a vtable an earlier one placed since is checked here instead."""
+    # each part is timed, so a slow compare says where its time went
+    started = time.monotonic()
     mc.warm_module([tu for tu, _ in units], VERSION)
+    warmed = time.monotonic()
     _warm_walks(units, funcs, base)
+    walked = time.monotonic()
 
     def one(unit):
         base.begin_unit()
@@ -127,6 +131,8 @@ def _check_parallel(units: list, funcs: dict, base: BaseElf) -> tuple[dict[str, 
             base.vtables.update(state[0])
         results.update(res)
         ok = ok and good
+    print(f"gate: compare by part: module {warmed - started:.0f} s, walks {walked - warmed:.0f} s, "
+          f"rows {time.monotonic() - walked:.0f} s", file=sys.stderr)
     return results, ok
 
 

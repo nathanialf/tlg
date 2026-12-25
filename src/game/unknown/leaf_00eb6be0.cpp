@@ -1,4 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_aimslot00fef530.h"
 #include "tlg_game_dispatcher00c644d0.h"
 #include "tlg_game_log.h"
 #include "tlg_game_object00eb3c90.h"
@@ -126,7 +127,7 @@
  * owner's and the owner's +0x5c (0xeb8443); below 0 the emitter's +0x68
  * becomes 1 (0xeb8458). The prints behind that store (0xeb844c to 0xeb84a1:
  * eleven "%d " of the state's bits and two of the text at 0x14b3b19, through
- * FUN_00c831d0) are not written.
+ * FUN_00c831d0) are the macro SET_VARIABLE's (round 2544E).
  * Both ways meet at 0xeb84b1 (its three jumps are 0xeb78c6, 0xeb842a and
  * 0xeb844a, all of the arm of bit 2 clear: the meeting is inside that arm):
  * a word of the frame is cleared (`mov dword [rsp+0x270], 0`) and handed to
@@ -194,7 +195,7 @@
  * and 2 the volume to 0 (0xebafb6); without it 1 has the volume set to 0
  * (0xebaed4) ahead of the searches for "rev_send" and on (0xebaee1),
  * which are not written. */
-// NONMATCHING: the head, the "LoopEnd" message and its other arm, the start through the callback handler's call, the join's first test, the category and the request's first tests, the direction's angle, the "ragdoll_hit" value, the category flags read again, the volume with its factor, the five calls of FUN_00eb6250, the "footcontact_speed" and the spell_rate and the scale values with their prints, the "no_buss" search and the category's arms (0xeb6be0 to 0xeb7995, 0xeb83ed to 0xeb85fe, 0xeb8a38 to 0xeb8adf, 0xeb99a3 to 0xeb9a9b and 0xeba9dc to 0xebaee1 and 0xebaf9e to 0xebafc0 of 20,362 bytes, round 2544E): the four cleared locals of 0xeb7677 to 0xeb769c, the arms at 0xeb7995 and 0xebb64f and the text from 0xebaee1 are not written
+// NONMATCHING: the head, the "LoopEnd" message and its other arm, the start through the callback handler's call, the join's first test, the category and the request's first tests, the direction's angle, the "ragdoll_hit" value, the category flags read again, the volume with its factor, the five calls of FUN_00eb6250, the "footcontact_speed" and the spell_rate and the scale values with their prints, the "no_buss" search and the category's arms (0xeb6be0 to 0xeb7995, 0xeb83ed to 0xeb85fe, 0xeb8a38 to 0xeb8adf, 0xeb99a3 to 0xeb9a9b and 0xeba9dc to 0xebaee1 and 0xebaf9e to 0xebafc0; of the arm of bit 2 set the component's look-up, the two speeds, the move factor and the position's copy, 0xeb7995 to 0xeb7a0e, 0xeb85fe to 0xeb861e and 0xeb8735 to 0xeb88cd, the emitter's own points and their store, 0xeb83ba to 0xeb83ed, 0xeb895b to 0xeb8a38, 0xebbaa8 to 0xebbadc and 0xeb8b59 to 0xeb8b85, and the darkness_distance value, 0xeb8d50 to 0xeb8dcd; of 20,362 bytes, round 2546E): the matrices of 0xeb7a0e to 0xeb83ab and 0xeb861e to 0xeb8735, the call of FUN_00f0df90 at 0xeb8adf, the distances and the pitch of 0xeb88cd to 0xeb8d50, the arm's rest from 0xeb8dfd, the arm at 0xebb64f and the text from 0xebaee1 are not written
 void Object00eb3c90::FUN_00eb6be0(Object016ba7f8 *emitter) /* derived name */
 {
     if (emitter->unknown68 != 0 || emitter->unknown6c >= 3) {
@@ -284,6 +285,16 @@ void Object00eb3c90::FUN_00eb6be0(Object016ba7f8 *emitter) /* derived name */
         else
             emitter->category_id = 3;
     }
+    /* two of the locals cleared ahead of the request's switch: the 32 bytes
+     * at [rsp+0x220] by one aligned 32-byte store (0xeb7677, 0xeb767b), whose
+     * second half is this vector (`vmovaps [rsp+0x230], xmm0` at 0xeb7a5a),
+     * and the 16 at [rsp+0x250] (0xeb7693). Round 2546E's struct of two
+     * vectors for the 32 bytes is WITHDRAWN (tag e54: no `and rsp, -32` in
+     * ours); the first half's type is not decided */
+    Float4A velocity;
+    memset(&velocity, 0, sizeof(velocity));
+    Float4A spin;
+    memset(&spin, 0, sizeof(spin));
     const int request = emitter->unknownD0;
     emitter->unknownD0 = 0;
     switch (request) {
@@ -394,6 +405,120 @@ void Object00eb3c90::FUN_00eb6be0(Object016ba7f8 *emitter) /* derived name */
             FUN_00eb6250(emitter, owner, entry->handle(), owner->handle, 18, "sub_02");
             FUN_00eb6250(emitter, owner, entry->handle(), owner->handle, 19, "sub_03");
             FUN_00eb6250(emitter, owner, entry->handle(), owner->handle, 20, "sub_04");
+        } else if (!(flags & 8) || emitter->unknown12c != 0) {
+            /* the arm of bit 2 set; with bit 3 and no point it ends at once
+             * (`mov edx, [r12+0x12c]; test edx, edx; je 0xeba9dc` at 0xeb83ba
+             * to 0xeb83c4). That the developers' text is this one condition is
+             * NOT shown: the jump to the arm's end fits a function of its own
+             * taken in line as well */
+            if (!(flags & 8)) {
+                /* the arm of bit 2 set, without bit 3 (`test al, 8; jne 0xeb83ab`
+             * at 0xeb799d): the node's
+             * component of the type at 0x5946a58, looked up under the node's
+             * read lock (FUN_01331c10 with the node's +0x30 at 0xeb79b8, the
+             * components' count and block at 0xeb79bd and 0xeb79cc, each
+             * type's chain walked at 0xeb79d7 to 0xeb79eb, `lock dec dword
+             * [r13+0x30]` at 0xeb79f8) */
+                Component00ff5660 *body =
+                    static_cast<Component00ff5660 *>(node->component(D_5946a58));
+                if (body) {
+                    /* its +0x130 and +0x140 copied whole (0xeb7a1e and 0xeb7a5a,
+                 * 0xeb8735 and 0xeb873d); the two matrices between (0xeb7a0e
+                 * to 0xeb83a6, 0xeb868a to 0xeb872a) are not written */
+                    velocity = body->unknown130;
+                    spin = body->unknown140;
+                }
+                /* the two lengths: a square root by its estimate with one
+             * refinement and 0 for 0 (`vrsqrtss`, the constants at 0x14da104
+             * and 0x14da100, `vcmpeqss` and `vandnps`: 0xeb8746 to 0xeb879b,
+             * 0xeb87a9 to 0xeb87f9), stored at the emitter's +0xfc and +0x100
+             * (0xeb879f, 0xeb87fd) */
+                emitter->speed = sqrtf(velocity.x * velocity.x + velocity.y * velocity.y +
+                                       velocity.z * velocity.z);
+                emitter->ang_speed = sqrtf(spin.x * spin.x + spin.y * spin.y + spin.z * spin.z);
+                /* the speed times the float at +0x19c of D_5938c40 (0xeb880b,
+             * 0xeb8812); above 0 (`vucomiss xmm1, xmm0; jbe` at 0xeb881a) the
+             * way from the emitter's +0x110 to the node's +0x120 (0xeb8824 to
+             * 0xeb889e) over it, 1.0 at most (`vdivss`, `vminss` with
+             * 0x14da0fc: 0xeb88a2, 0xeb88a6), else 0 (0xeb8807), is the
+             * emitter's +0x120 (0xeb88ae) */
+                const float step = emitter->speed * D_5938c40->unknown19c;
+                float factor = 0.0f;
+                if (step > 0.0f) {
+                    const float x = node->unknown120.x - emitter->unknown110.x;
+                    const float y = node->unknown120.y - emitter->unknown110.y;
+                    const float z = node->unknown120.z - emitter->unknown110.z;
+                    const float ratio = sqrtf(x * x + y * y + z * z) / step;
+                    factor = ratio < 1.0f ? ratio : 1.0f;
+                }
+                emitter->move_factor = factor;
+                /* the node's +0x120 copied whole to the emitter's +0x110
+             * (`vmovaps xmm1, [r13+0x120]; vmovaps [rax], xmm1` at 0xeb88c0
+             * and 0xeb88c9, rax the address formed at 0xeb875e) */
+                emitter->unknown110 = Float4(node->unknown120);
+            } else {
+                /* with bit 3 the emitter's own points: their count at +0x12c,
+                 * compared unsigned (`cmp edx, 1; ja` at 0xeb83d2, `cmp edx, 2;
+                 * ja` at 0xeb895b), their block at +0x130, four floats each
+                 * (0xeb83db, 0xeb8964 to 0xeb897c, 0xeb8a29, 0xebbacd). The
+                 * header's types (an int, a void pointer) are not changed: no
+                 * other user of them was sieved */
+                const unsigned count = emitter->unknown12c;
+                const Float4 *points = static_cast<const Float4 *>(emitter->unknown130);
+                Float4 point;
+                if (count < 2) {
+                    /* one: copied whole (0xeb83db, 0xeb83df) */
+                    point = points[0];
+                } else if (count < 3) {
+                    /* two: the first when both are one place (0xeb8981 to
+                     * 0xeb8993, 0xeb8a0e to 0xeb8a2c); else the place on the
+                     * way from the first to the second nearest the listener's
+                     * frame's offset: the share of the way (0xeb8995 to
+                     * 0xeb89fc) below 0 gives the first (`vucomiss xmm7, xmm4;
+                     * jae 0xebbaa8` at 0xeb8a04), above 1.0 the second
+                     * (0xebbaa8 to 0xebbad0), else the place between (its
+                     * first float at 0xebbb21 and 0xebbb25; the rest of it and
+                     * its fourth float were NOT READ) */
+                    const Float4 &a = points[0];
+                    const Float4 &b = points[1];
+                    if (a.x == b.x && a.y == b.y && a.z == b.z) {
+                        point = a;
+                    } else {
+                        const Float4 &from = listener->unknown48->offset;
+                        const float dx = b.x - a.x;
+                        const float dy = b.y - a.y;
+                        const float dz = b.z - a.z;
+                        const float t =
+                            ((from.x - a.x) * dx + (from.y - a.y) * dy + (from.z - a.z) * dz) /
+                            (dx * dx + dy * dy + dz * dz);
+                        if (t < 0.0f)
+                            point = a;
+                        else if (t > 1.0f)
+                            point = b;
+                        else
+                            point = Float4(a.x + dx * t, a.y + dy * t, a.z + dz * t, a.w);
+                    }
+                }
+                /* more than two go through FUN_00f0df90 with the frame's
+                 * offset, the block, the count and the point (0xeb8adf to
+                 * 0xeb8af3): not written (no header declares it) */
+                /* the point kept by the emitter, with 1 at +0x150 and 1.0 as
+                 * the move factor (0xeb8b59 to 0xeb8b85) */
+                emitter->unknown150 = 1;
+                emitter->unknown160 = point;
+                emitter->move_factor = 1.0f;
+            }
+            /* the distances and the pitch (0xeb88cd to 0xeb8956, 0xeb8b91 to
+             * 0xeb8d4b) are not written. The owner's id at +0x80 (`cmp dword
+             * [rax+0x80], 0; js` at 0xeb8d58): the emitter's darkness_distance,
+             * read ahead of the state's call (`vmovss xmm0, [r12+0x178]` at
+             * 0xeb8d65, kept at [rsp+0x1d0] over the call of 0xeb8d7c), set
+             * as the other values are (0xeb8d7c to 0xeb8dcd; from 0xeb8dcd
+             * NOT READ) */
+            if (owner->variables20[24] >= 0) {
+                const float darkness = emitter->darkness_distance;
+                SET_VARIABLE(24, darkness);
+            }
         }
         if (owner->variables20[6] >= 0) {
             bool found = false;
