@@ -2,12 +2,11 @@
 #include "tlg_hk_reflect.h"
 
 /* Slot 7: enabled unless the child filter, when there is one, says no. */
-bool hknpPairCollisionFilter::FUN_00167be0(int queryType,
-                                           const hknpCollisionFilterQueryInput &query,
-                                           const hknpCollisionFilterTargetInput &target) const
+bool hknpPairCollisionFilter::FUN_00167be0(int queryType, const hknpQueryFilterData &filterData,
+                                           const hknpBody &body) const
 {
     if (childFilter) {
-        return childFilter->FUN_00167be0(queryType, query, target);
+        return childFilter->FUN_00167be0(queryType, filterData, body);
     }
     return true;
 }

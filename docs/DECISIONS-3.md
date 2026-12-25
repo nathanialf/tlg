@@ -555,3 +555,49 @@ compares each at its address and is the proof.
 
 **Trigger to revisit.** A unit whose two compiler-named helpers reach the same link-once static, or a header function
 with a static array that a second unit comes to emit.
+
+## D177. `MarkedBodyUpdater::flush()` carries the force-inline mark: its body stands in line twice in the base at a cost the inliner refuses with and without the keyword (2026-12-25)
+
+**The question.** FUN_00141500 (5,427 B, 980 instructions; it takes marked bodies out of their trees into their layers' trees, 256 at a time) holds one body twice in line. Written as a member `flush()` (derived name) of the updater, the library compiler leaves it a call at both places. D174 (II) asks a decision of its own for every further force-inline mark.
+
+**The base (read with `tools/base_elf.py` and capstone, 2026-12-25).** The first copy runs from 0x1416eb (`mov rax, fs:[0]`) to 0x141ff6 (`xor r13d, r13d`): 402 instructions, 2,318 B, 21 calls. The second runs from 0x142046 (`mov rax, fs:[0]`) to 0x142968 (`jmp 0x142971`): 408 instructions, 2,340 B, 21 calls. Tree x read them side by side (round 2368X): the same statements in the same order, the 21 calls in the same order, 387 instructions the same with registers and frame places masked; the places that differ are the count (0x100 against r13d), the spilled bodies pointer, one `lea r8`, paddings, where two registers are zeroed, and the ends.
+
+**The compiler's rule (LLVM 3.3, read and cited by tree x, round 2364X).** The limit is 225, and 325 with the inline hint (Inliner.cpp 46, 50, 249 to 255); a callee goes in line only when its cost is under the limit (InlineCost.cpp 978, 1132).
+
+**The measurement (round 2368X, the gate's compiler, on the text kept: patch 181).** `flush()` defined in its class with no mark: cost 230 against 225, refused at both sites. With `inline`: cost 330 against 325, refused at both sites. The analysis stops once over the limit, so both figures are lower bounds; the body mover that `flush()` holds goes into it at 2,505 before the only-call bonus. Without the mark the object holds `flush()` as a function of 2,406 B and FUN_00141500 is 753 B with two calls of it. With the mark FUN_00141500 is 5,427 B, the base's size, with 967 of 980 instructions the same text; the unit's fourteen rows stay equal, and FUN_00142bb0 and FUN_0018d050, which the header's change reaches, stay equal. The same two figures (230, 330) were measured in round 2364X on an earlier text of the body.
+
+**Source forms excluded.** The in-class definition and the keyword, by the two measurements. The body written twice by hand, by the base: two copies of the same statements in the same order are one function's text.
+
+**Decision.** `FORCEINLINE` stands on `MarkedBodyUpdater::flush()` under D174 (II): the base's bytes show the body in line twice, and at a cost of about ten times the limit the mark is the only text that puts it there. `tools/dev_native_allow.txt` allows the line. This is a vendor library's helper, where such marks are ordinary text.
+
+**What is not excluded.** FUN_00141500 is a draft, not a row: one instruction (`lea r8, [rbp - 0x1230]` at 0x142072, ahead of the branch at 0x14208b in the base, behind it in ours) is out of place. The mark's witness is the two in-line bodies and the same-text count, not an equal function.
+
+**Trigger to revisit.** FUN_00141500 equal without the mark; or a site in the base where this body is a call.
+
+**Addendum (2026-12-25, round 2376X).** The figures 230 and 330 above are floors, not prices: the analysis returns once the cost is over the limit (InlineCost.cpp 853, 978, 1041), so the trace of a refused call prints where the count stopped. The two refusals stand as measured. Counted to its end with the assertions build and the limit raised for the count alone, `flush()` costs 2,540 at a site; that count also took in four `LocalBuffer<u32>` destructor calls, and whether one of them stands inside `flush()` was not read.
+
+## D178. The broad phase's `collectBuckets()` carries the force-inline mark: its body stands in line in two functions of one object at a cost the inliner refuses with and without the keyword (2026-12-25)
+
+**The question.** FUN_00143550 (999 B) and FUN_00143940 (1,347 B), slots 11 and 12 of `BroadPhaseLayers00142a40`, each hold in line the walk that gathers the buckets of the tree's leaves whose boxes meet a box. Written once as a static function, `collectBuckets()` (derived name), the library compiler leaves it a call in both. FUN_00143550's row was first equal in a unit of its own (patch 184), where the walk has one site and takes the inliner's bonus for a static function's last call. The base has no such unit: 0x13b5a0 to 0x146da0 is one object (`tools/eh_objects.py`). D174 (II) asks a decision of its own for every further force-inline mark.
+
+**The base (read by tree x in round 2376X, and again with `tools/base_elf.py` and capstone, 2026-12-25).** The first copy runs from 0x1435fc to 0x14379b: 86 instructions as decoded, alignment padding included, 422 B through the last one. The second runs from 0x143a40 to 0x143bdb: 87 instructions, 418 B. Each holds three calls. With registers and frame places masked they are the same instructions in the same order; the second has one more, a reload of the tree's pointer from the frame (0x143aa7). Both keep their stack at rbp - 0x240, above the caller's list at rbp - 0x450. No third copy was found in the object's 37 functions (0x13b5a0 to 0x146da0): of the 62 runs of five instructions the two copies share, no other function holds more than 11. FUN_00144170, FUN_00144c30, FUN_00145ad0 and FUN_001462a0 hold a walk with a stack at the same two frame places, sharing 10 or 11 of those runs.
+
+**The compiler's rule (LLVM 3.3, read and cited by tree x, rounds 2364X and 2374X).** The limit is 225, and 325 with the inline hint (Inliner.cpp 46, 50, 249 to 255); a callee goes in line only when its cost is under the limit (InlineCost.cpp 978, 1132). The analysis returns as soon as the cost is over the limit (InlineCost.cpp 853, 978, 1041), so the figure printed for a refused call is a floor and not its price.
+
+**The measurement (round 2376X; origin/main c276a4d99 with patches 179 to 184, both functions in `func_0013cf50.cpp`).**
+- The price: 530 a site, counted to its end (the assertions build, the hinted limit raised to 20,000 for the count alone).
+- No mark: refused at both sites (the count stops at 230 over 225). `collectBuckets()` is a function of 456 B, FUN_00143550 is 633 B, FUN_00143940 1,007 B.
+- `inline`: refused at both sites (the count stops at 330 over 325); the same three sizes.
+- The mark (the gate's compiler and command): FUN_00143550 999 B, equal; FUN_00143940 1,347 B, the base's size, 264 of 292 lines equal and 286 of 292 with registers and frame places masked. The unit's sixteen rows are equal and laid at their addresses.
+- The header's change (FUN_00143940's declaration): the front end's output is the same in every unit that reaches it but this one (1,147 of 1,148).
+
+**Source forms excluded.** No mark and the keyword, by the two measurements. A unit of its own for FUN_00143550, by the base's one object. The body written twice by hand, by the base: two copies of the same statements in the same order are one function's text.
+
+**Decision.** `FORCEINLINE` stands on `collectBuckets()` under D174 (II), and FUN_00143550's row moves to the object's unit. `tools/dev_native_allow.txt` names it. This is a vendor library's helper, where such marks are ordinary text.
+
+**What is not shown.**
+- FUN_00143940 is a draft, not a row: registers differ between 0x143c74 and 0x143d22. The mark's equal witness is FUN_00143550 alone.
+- A cheaper body: none under 325 was found. The walk's IR was read against the base's copy in round 2374X and every load, compare, store and call of it stands there.
+- FUN_00144170 was read whole: its walk tests two children at once and goes to the nearer, and the runs it shares with this one are the list's set-up and its growth. The other three were not read line by line: whether one of them shares a template or a macro with this walk is open, and either would be another way to the same bytes.
+
+**Trigger to revisit.** Both functions equal without the mark; a site in the base where this body is a call; or one text found for this walk and one of the three not read.

@@ -1,9 +1,112 @@
 /* src/libs/unknown/: library-region functions (below 0x1a3e00; docs/TARGETS.md) matched before their library is known. */
-/* The broad phase trees and layers, one unit in the base's address order (0x13c340 to
+/* The broad phase trees and layers, one unit in the base's address order (0x13bc20 to
  * 0x142bb0): 0x13e090's unswitched gather loop spends the compile's unswitch budget before
  * the layers' removals (docs/DECISIONS.md D42). */
 #include "tlg_hk_algorithm.h"
 #include "tlg_lib_unknown.h"
+
+/* The sort's order: by the minimum x (derived name). */
+static inline bool lessMinX(const hkAabb16 &a, const hkAabb16 &b)
+{
+    return a.min[0] < b.min[0];
+}
+
+/* Boxes sorted by their minimum x, by insertion (the bucket's boxes and
+ * their count handed over once, 0x13e3f0 reads the count before the walk),
+ * the order a function of the two boxes (the entry's copy reaches it by
+ * reference, so it is split only after the inliner, cookbook 191). */
+static inline void sortEntries(hkAabb16 *entries, int numEntries)
+{
+    for (int i = 0; i < numEntries; i++) {
+        int j = i;
+        const hkAabb16 entry = entries[i];
+        while (j > 0 && lessMinX(entry, entries[j - 1])) {
+            entries[j] = entries[j - 1];
+            j--;
+        }
+        entries[j] = entry;
+    }
+}
+
+/* A box's centre in 32-bit words, each half taken before the sum (0x13c064 to 0x13c095, 0x13c182 to
+ * 0x13c1b7), as FUN_0013cf50 makes an entry's. derived name. */
+static inline void getCentre(const hkAabb16 &aabb, u32 (&centre)[3]) /* derived name */
+{
+    for (int i = 0; i < 3; i++) {
+        centre[i] = (aabb.max[i] >> 1) + (aabb.min[i] >> 1);
+    }
+}
+
+/* A box grown by such a centre, cut to 16 bits where it is compared (0x13c091, 0x13c0ac). derived
+ * name. */
+static inline void includeCentre(hkAabb16 &aabb, const u32 (&centre)[3]) /* derived name */
+{
+    for (int i = 0; i < 3; i++) {
+        const u16 value = u16(centre[i]);
+        aabb.max[i] = aabb.max[i] <= value ? value : aabb.max[i];
+    }
+    for (int i = 0; i < 3; i++) {
+        const u16 value = u16(centre[i]);
+        aabb.min[i] = aabb.min[i] >= value ? value : aabb.min[i];
+    }
+}
+
+/* Bodies put in a leaf. Where its bucket has room for them, each body's box is put behind the last
+ * one, keyed by the body's index, the boxes sorted and the node's box grown by it. Where it has not,
+ * the keys of the bucket's boxes and of the bodies are gathered with the box around their centres,
+ * the bucket is given back, and the node is built anew over them all. That it stands in this file is
+ * inferred: the centres' box stays in registers over both loops (0x13c060, 0x13c170) although its
+ * address goes to FUN_0013c340. */
+void FUN_0013bc20(const u32 *bodyIndices, int numBodies, hknpBody *bodies,
+                  BroadPhaseTree00142a40 *tree, int nodeIndex)
+{
+    BroadPhaseTree00142a40::Node &node = tree->nodes.elements[nodeIndex];
+    BroadPhaseTree00142a40::Bucket &bucket = tree->buckets[node.children[0]];
+    if (bucket.numEntries < tree->maxLeafEntries - numBodies) {
+        for (int i = 0; i < numBodies; i++) {
+            // signed here (0x13bcf0), unsigned in the gathering below (0x13c174)
+            const int key = bodyIndices[i];
+            hknpBody &body = bodies[key];
+            hkAabb16 entry = body.aabb;
+            entry.key = u16(key);
+            entry.key1 = u16(key >> 16);
+            body.broadPhaseId = (body.broadPhaseId & 0xe0000000) | nodeIndex;
+            bucket.entries[bucket.numEntries++] = entry;
+            sortEntries(bucket.entries, bucket.numEntries);
+            for (int j = 0; j < 2; j++) {
+                hkAabb16 &end = bucket.entries[bucket.numEntries + j];
+                end.min[0] = 0xffff;
+                end.min[1] = end.min[2] = 0x7fff;
+                end.max[0] = end.max[1] = end.max[2] = 0;
+            }
+            node.aabb.includeAabb(entry);
+        }
+    } else {
+        const int numKeys = bucket.numEntries + numBodies;
+        LocalArray<int> keys(numKeys);
+        hkAabb16 centres;
+        centres.setEmpty();
+        for (int i = 0; i < bucket.numEntries; i++) {
+            const hkAabb16 &entry = bucket.entries[i];
+            u32 centre[3];
+            getCentre(entry, centre);
+            includeCentre(centres, centre);
+            keys.pushBackUnchecked(entry.getKey());
+        }
+        for (int i = 0; i < numBodies; i++) {
+            const u32 key = bodyIndices[i];
+            u32 centre[3];
+            getCentre(bodies[key].aabb, centre);
+            includeCentre(centres, centre);
+            keys.pushBackUnchecked(key);
+        }
+        // the index by value: it is read ahead of the list's growth (0x13c257, 0x13c271)
+        tree->freeBuckets.pushBack(node.getChild(0));
+        tree->numLeaves--;
+        tree->nodes.FUN_00198a70(2 * (numKeys / (tree->maxLeafEntries >> 2)) + 1);
+        FUN_0013c340(tree, nodeIndex, &centres, bodies, keys.data, numKeys);
+    }
+}
 
 /* A subtree waiting to be built (derived names), 32 bytes: the box around
  * its bodies' centres, its run of the keys and the node it becomes. */
@@ -473,29 +576,6 @@ static inline void includeCentre(hkAabb16 &aabb, const BroadPhaseTree00142a40::E
     for (int i = 0; i < 3; i++) {
         const u16 centre = u16(entry.centre.sum[i] >> 1);
         aabb.min[i] = aabb.min[i] >= centre ? centre : aabb.min[i];
-    }
-}
-
-/* The sort's order: by the minimum x (derived name). */
-static inline bool lessMinX(const hkAabb16 &a, const hkAabb16 &b)
-{
-    return a.min[0] < b.min[0];
-}
-
-/* Boxes sorted by their minimum x, by insertion (the bucket's boxes and
- * their count handed over once, 0x13e3f0 reads the count before the walk),
- * the order a function of the two boxes (the entry's copy reaches it by
- * reference, so it is split only after the inliner, cookbook 191). */
-static inline void sortEntries(hkAabb16 *entries, int numEntries)
-{
-    for (int i = 0; i < numEntries; i++) {
-        int j = i;
-        const hkAabb16 entry = entries[i];
-        while (j > 0 && lessMinX(entry, entries[j - 1])) {
-            entries[j] = entries[j - 1];
-            j--;
-        }
-        entries[j] = entry;
     }
 }
 
@@ -1057,6 +1137,163 @@ void BroadPhaseLayers00142a40::FUN_001412e0(const hknpBodyId *bodyIds, int numBo
     }
 }
 
+/* Every bit set between two bits of a field, both counted in, handed to a function object from the
+ * lowest up; the range is held to the field first. A word is read again behind each bit
+ * (0x14200c). derived names. */
+template <typename Function>
+static inline void forEachBitSet(const hkBitField &bits, int firstBit, int lastBit,
+                                 Function &function) /* derived name */
+{
+    firstBit = hkMath::max2(firstBit, 0);
+    lastBit = hkMath::min2(lastBit, bits.storage.numBits - 1);
+    if (lastBit >= firstBit) {
+        const int firstWord = firstBit >> 5;
+        const int numWords = (lastBit >> 5) - firstWord + 1;
+        // stepped: the count beside it stays 32 bits wide (0x141604, 0x142016 to 0x142022)
+        const u32 *word = bits.storage.words.data + firstWord;
+        for (int i = 0; i < numWords; i++, word++) {
+            u32 mask = 0xffffffff;
+            while (const u32 bitsLeft = *word & mask) {
+                const int bit = countTrailingZeros(bitsLeft);
+                mask &= 0xfffffffe << bit; // ahead of the call (0x141697)
+                function((firstWord + i) * 32 + bit);
+            }
+        }
+    }
+}
+
+/* Bodies moved to the trees of their layers, which the configuration is asked for: a body whose
+ * layer changed, or whose layer's tree is not volatile, gathered for the tree it leaves and for the
+ * one it enters, and both groups handed to the trees whenever one is full, and at the end. The
+ * order of the arguments is that of FUN_00140ff0 and FUN_001412e0: they are read ahead of the timer,
+ * the ids behind the two pointers beside each other (0x141702 to 0x141710, 0x14205d to 0x142079),
+ * and held over every call. derived name. */
+static void updateBodies(BroadPhaseLayers00142a40 *layers, const hknpBodyId *bodyIds, int numBodies,
+                         hknpBody *bodies, u8 *bodyLayers) /* derived name */
+{
+    D_16dc078->timerBegin("TtGetLayerIndices");
+    layers->config->FUN_00154e10(bodyIds, numBodies, bodies, bodyLayers);
+    D_16dc078->timerEnd("Et");
+
+    hkInplaceArray<u32, 64> removed[8]; /* derived name */
+    hkInplaceArray<u32, 64> added[8];   /* derived name */
+    for (int i = 0; i < numBodies; i++) {
+        const u32 oldLayer = bodies[bodyIds[i].value].broadPhaseId >> 29;
+        const u32 newLayer = bodyLayers[i];
+        if (oldLayer != newLayer || !layers->flag50[newLayer]) {
+            removed[oldLayer].pushBackUnchecked(bodyIds[i].value);
+            added[newLayer].pushBackUnchecked(bodyIds[i].value);
+            if (removed[oldLayer].size == 64 || added[newLayer].size == 64) {
+                for (u8 layer = 0; layer < layers->numLayers; layer++) {
+                    if (removed[layer].size > 0) {
+                        layers->trees[layer]->FUN_0013db00(removed[layer].data, removed[layer].size,
+                                                           bodies);
+                        layers->updatePending[layer] = true;
+                        removed[layer].setSizeUnchecked(0);
+                    }
+                }
+                for (u8 layer = 0; layer < layers->numLayers; layer++) {
+                    if (added[layer].size > 0) {
+                        layers->trees[layer]->FUN_0013d530(layer, added[layer].data,
+                                                           added[layer].size, bodies);
+                        layers->updatePending[layer] = true;
+                        added[layer].setSizeUnchecked(0);
+                    }
+                }
+            }
+        }
+    }
+
+    // What is left; the arrays die here and are not emptied (0x141b9a to 0x141bf4).
+    for (u8 layer = 0; layer < layers->numLayers; layer++) {
+        if (removed[layer].size > 0) {
+            layers->trees[layer]->FUN_0013db00(removed[layer].data, removed[layer].size, bodies);
+            layers->updatePending[layer] = true;
+        }
+    }
+    for (u8 layer = 0; layer < layers->numLayers; layer++) {
+        if (added[layer].size > 0) {
+            layers->trees[layer]->FUN_0013d530(layer, added[layer].data, added[layer].size, bodies);
+            layers->updatePending[layer] = true;
+        }
+    }
+}
+
+namespace
+{
+/* What the walk over the marked bodies calls (0x14155c to 0x141582): the bodies that are in the
+ * broad phase collected and updated 256 at a time. derived names. */
+struct MarkedBodyUpdater /* derived name */
+{
+    MarkedBodyUpdater(BroadPhaseLayers00142a40 *layers_, hknpBody *bodies_)
+        : layers(layers_), bodies(bodies_)
+    {
+    }
+
+    /* What is left is given to the trees when the walk is over. The count is tested here and not in
+     * flush(): a full buffer's is not (0x1419b1), and the ids' address stands at this test
+     * (0x142036) for their own destructor (0x14298f, 0x142998). */
+    ~MarkedBodyUpdater()
+    {
+        if (bodyIds.size) {
+            flush();
+        }
+    }
+
+    void operator()(int bodyIndex)
+    {
+        if (bodies[bodyIndex].broadPhaseId != 0xffffffff) {
+            bodyIds.pushBackUnchecked(hknpBodyId(bodyIndex));
+            if (bodyIds.size == 256) {
+                flush();
+            }
+        }
+    }
+
+    /* The collected bodies moved to the trees of their layers, which the configuration is asked for.
+     * In line at both of its sites in the base (0x1416eb to 0x141ff6 and 0x142046 to 0x142968, the
+     * same statements in the same order). Unmarked it is refused at both: the inliner stops at 230
+     * over its limit of 225, and with the plain keyword at 330 over 325; updateBodies(), which it
+     * holds, is priced at 2,505. */
+    FORCEINLINE void flush()
+    {
+        u8 bodyLayers[256];
+        updateBodies(layers, bodyIds.data, bodyIds.size, bodies, bodyLayers);
+        bodyIds.setSizeUnchecked(0);
+    }
+
+    BroadPhaseLayers00142a40 *layers;
+    hknpBody *bodies;
+    hkInplaceArray<hknpBodyId, 256> bodyIds;
+};
+} // namespace
+
+/* The marked bodies updated; the collected ids are given back here, ahead of the marks' clear
+ * (0x142971 to 0x142998, 0x14299f). derived name. */
+static inline void updateMarkedBodies(BroadPhaseLayers00142a40 *layers,
+                                      hknpBody *bodies) /* derived name */
+{
+    MarkedBodyUpdater updater(layers, bodies);
+    forEachBitSet(layers->markedBodies, layers->lowestMarkedId, layers->highestMarkedId, updater);
+}
+
+/* The bodies marked since the last update taken out of the trees they are in and put into those of
+ * their layers, then every mark cleared and the range of the marks emptied. */
+// NONMATCHING: the base's 5,427 bytes, 967 of 980 instructions equal. Left: the address of the bytes
+// for the layers, made ahead of the timer's branch at the second emptying (0x142072) and here in the
+// call's block behind it. As a member of the updater the bytes have one address for both emptyings:
+// EarlyCSE joins the two once updateMarkedBodies() is in line here, and the base's are apart.
+void FUN_00141500(BroadPhaseLayers00142a40 *layers, hknpBody *bodies)
+{
+    D_16dc078->timerBegin("TtUpdateDirtyBodies");
+    updateMarkedBodies(layers, bodies);
+    hkArray<u32> &words = layers->markedBodies.storage.words;
+    hkString::memSet4(words.data, 0, words.size);
+    layers->lowestMarkedId = 0xffffffff;
+    layers->highestMarkedId = 0;
+    D_16dc078->timerEnd("Et");
+}
+
 /* A layer's volatile tree updated, its boxes refreshed from the bodies and
  * no bucket's age reset beyond the tree's own leaves, then the layer's
  * pending flag cleared. */
@@ -1083,7 +1320,7 @@ void FUN_00142af0(BroadPhaseLayers00142a40 *layers, const hknpBody *bodies, int 
 
 /* The two layer updates' timer ends keep their own counter reads (the
  * tail merge stops at the asm, docs/DECISIONS.md D34). */
-void FUN_00142bb0(BroadPhaseLayers00142a40 *layers, const hknpBody *bodies, int mode)
+void FUN_00142bb0(BroadPhaseLayers00142a40 *layers, hknpBody *bodies, int mode)
 {
     D_16dc078->timerBegin("TtUpdateBroadPhase");
     if (layers->lowestMarkedId <= layers->highestMarkedId) {
@@ -1100,4 +1337,129 @@ void FUN_00142bb0(BroadPhaseLayers00142a40 *layers, const hknpBody *bodies, int 
         layers->updatePending[i] = false;
     }
     D_16dc078->timerEnd("Et");
+}
+
+/* The buckets of the leaves under a node whose boxes meet a box, walked down the boxes that meet it. A
+ * function of its own, in line at both of its sites in the base (0x1435fc to 0x14379b and 0x143a40 to
+ * 0x143bdb, the same statements in the same order), its stack at rbp - 0x240 above the caller's list
+ * at rbp - 0x450. Unmarked it is refused at both: it is priced at 530 a site, over the inliner's limit
+ * of 225 and over the 325 of the plain keyword. derived name. */
+static FORCEINLINE void collectBuckets(int nodeIndex, const BroadPhaseTree00142a40 *tree,
+                                       const hkAabb16 &aabb,
+                                       hkArray<int> &bucketIndicesOut) /* derived name */
+{
+    hkInplaceArray<int, 128> stack;
+    while (true) {
+        const BroadPhaseTree00142a40::Node &node = tree->nodes.elements[nodeIndex];
+        if (!node.aabb.disjoint(aabb)) {
+            // read once, ahead of the stack's growth (0x14369b, 0x14373c, 0x14365b)
+            nodeIndex = node.getChild(1);
+            if (nodeIndex != BroadPhaseTree00142a40::Node::NO_CHILD) {
+                stack.pushBack(node.getChild(0));
+                continue;
+            }
+            bucketIndicesOut.pushBack(node.children[0]);
+        }
+        if (stack.getSize() == 0) {
+            break;
+        }
+        nodeIndex = stack[stack.getSize() - 1];
+        stack.popBack();
+    }
+}
+
+/* Each layer the query's filter lets through (0x1435b8): the buckets of its tree's leaves whose boxes
+ * meet the query's gathered, then the bodies of those buckets' boxes that meet it too and that the
+ * filter lets through (0x14385d) added to the ids. */
+void BroadPhaseLayers00142a40::FUN_00143550(const BroadPhaseAabbQuery &query,
+                                            hkArray<int> &bodyIdsOut) const
+{
+    for (u8 layer = 0; layer < numLayers; layer++) {
+        if (!query.filter || query.filter->FUN_00167ad0(5, layer)) {
+            const BroadPhaseTree00142a40 *tree = trees[layer];
+            // read here and again in the test below, the list's stores between (0x1435d6, 0x1435fc)
+            const int root = tree->root;
+            hkInplaceArray<int, 128> bucketIndices;
+            if (tree->root != BroadPhaseTree00142a40::Node::NO_CHILD) {
+                collectBuckets(root, tree, query.aabb, bucketIndices);
+            }
+            for (int i = 0; i < bucketIndices.getSize(); i++) {
+                const BroadPhaseTree00142a40::Bucket &bucket = tree->buckets[bucketIndices[i]];
+                const int numEntries = bucket.numEntries;
+                for (int j = 0; j < numEntries; j++) {
+                    const hkAabb16 &entry = bucket.entries[j];
+                    if (!entry.disjoint(query.aabb)) {
+                        const u32 key = entry.getKey();
+                        if (!query.filter ||
+                            query.filter->FUN_00167be0(5, query.filterData, query.bodies[key])) {
+                            bodyIdsOut.pushBack(key);
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/* The words of a box in the 16-bit space as floats, not scaled. Three sites in FUN_00143940:
+ * 0x143981, 0x143a10 with 0x143bea, 0x143d67. derived name. */
+static inline void widenAabb(const hkAabb16 &aabbIn, hkAabb &aabbOut) /* derived name */
+{
+    const __m128i packed = _mm_load_si128(reinterpret_cast<const __m128i *>(&aabbIn));
+    const __m128i zero = _mm_setzero_si128();
+    aabbOut.min = _mm_cvtepi32_ps(_mm_unpacklo_epi16(packed, zero));
+    aabbOut.max = _mm_cvtepi32_ps(_mm_unpackhi_epi16(packed, zero));
+}
+
+/* The ids as FUN_00143550 gives them, the trees walked with a larger box: a body in it whose box the
+ * query's misses cuts the box given back on the axes that part the two (0x143d79, 0x143dac), so that
+ * inside it the ids stay the same. */
+// NONMATCHING: the base's 1,347 bytes, 264 of 292 lines equal. Five more differ only by the linker's
+// form of the router's address. Left are registers, 0x143c74 to 0x143d22: the entry's minimum in eax
+// for the base's r8d and its third word in r8d for ecx; every load and use is the base's.
+void BroadPhaseLayers00142a40::FUN_00143940(const BroadPhaseAabbQuery &query,
+                                            const hkAabb16 &outerAabb, hkAabb &validAabbOut,
+                                            hkArray<int> &bodyIdsOut) const
+{
+    hkAabb validAabb;
+    widenAabb(outerAabb, validAabb);
+    for (u8 layer = 0; layer < numLayers; layer++) {
+        if (!query.filter || query.filter->FUN_00167ad0(5, layer)) {
+            const BroadPhaseTree00142a40 *tree = trees[layer];
+            // read here and again in the test below, the query's box read between (0x143a0c, 0x143a40)
+            const int root = tree->root;
+            hkAabb queryAabb;
+            widenAabb(query.aabb, queryAabb);
+            hkInplaceArray<int, 128> bucketIndices;
+            if (tree->root != BroadPhaseTree00142a40::Node::NO_CHILD) {
+                collectBuckets(root, tree, outerAabb, bucketIndices);
+            }
+            for (int i = 0; i < bucketIndices.getSize(); i++) {
+                const BroadPhaseTree00142a40::Bucket &bucket = tree->buckets[bucketIndices[i]];
+                const int numEntries = bucket.numEntries;
+                for (int j = 0; j < numEntries; j++) {
+                    const hkAabb16 &entry = bucket.entries[j];
+                    if (!entry.disjoint(outerAabb)) {
+                        const u32 key = entry.getKey();
+                        if (!query.filter ||
+                            query.filter->FUN_00167be0(5, query.filterData, query.bodies[key])) {
+                            if (!entry.disjoint(query.aabb)) {
+                                bodyIdsOut.pushBack(key);
+                            } else {
+                                hkAabb entryAabb;
+                                widenAabb(entry, entryAabb);
+                                validAabb.min = _mm_blendv_ps(
+                                    _mm_max_ps(validAabb.min, entryAabb.max), validAabb.min,
+                                    _mm_cmple_ps(queryAabb.min, entryAabb.max));
+                                validAabb.max = _mm_blendv_ps(
+                                    _mm_min_ps(validAabb.max, entryAabb.min), validAabb.max,
+                                    _mm_cmple_ps(entryAabb.min, queryAabb.max));
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    validAabbOut = validAabb;
 }

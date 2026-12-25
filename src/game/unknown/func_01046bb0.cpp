@@ -565,6 +565,26 @@ struct FootHits {
         return Float4A(from.x + (to.x - from.x) * along, from.y + (to.y - from.y) * along,
                        from.z + (to.z - from.z) * along, from.w);
     }
+
+    /* the ground's normal there: the ray's own, upright without one, or the set's where that is
+     * nearer (0x10378e2 to 0x10379b3). INFERRED, that it is a function as share() and point() are:
+     * the base reads the upright one as two halves beside the ray's lanes (0x103791f to 0x1037939);
+     * the same statements written where it is asked for part from the base at 0x10378e2, an address
+     * made for each lane in place of the halves */
+    Float4A normal(int foot) const
+    {
+        Float4A normal(VECTOR_Y);
+        float share = 2.0f;
+        if (marks[foot].flags & 1) {
+            normal = rays[foot].record20.unknown0;
+            share = rays[foot].record20.unknown10;
+        }
+        if ((marks[foot].flags & 2) && share > hit(foot).unknown0.w) {
+            const Float4A &nearer = hit(foot).unknown0;
+            normal = Float4A(nearer.x, nearer.y, nearer.z, 1.0f);
+        }
+        return normal;
+    }
 };
 
 /* derived name: a ray's hit as a query's result (0x1038658 to 0x103882a) */
@@ -615,9 +635,12 @@ inline Float4A Object016c0ed8::underFoot(const FootHits &found, int foot, bool i
 static inline int groundOf(const FootHits &found, int foot)
 {
     const Entry013685a0 &hit = found.hit(foot);
+    /* the part hit, read ahead of the object's index (0x1037a04 and 0x1037a08; 0x1039065 and
+     * 0x1039069) and kept over the look-up (0x1037a11, 0x1037aa7; 0x1039072, 0x1039101) */
+    const int part = hit.unknown70;
     Object016b85e0 *node = static_cast<Object01343880 *>(found.hits->objects.at(hit.object))->node;
     Object01343880 *attributes = node->component(D_57ca3d0);
-    return attributes ? wordsOf(attributes)->value(0, hit.unknown70) : -1;
+    return attributes ? wordsOf(attributes)->value(0, part) : -1;
 }
 
 /* derived name: whether the object under a foot, or one it stands in, is a crack of the condor's
@@ -1061,20 +1084,13 @@ void Object016c0ed8::FUN_01035ba0(Context016b4560 *context) /* derived name */
                 plane.unknown28 = 0;
                 if (mark.flags && !plane.unknown2c) {
                     plane.point = point;
-                    Float4A normal(VECTOR_Y);
-                    float along = 2.0f;
-                    if (mark.flags & 1) {
-                        normal = found.rays[i].record20.unknown0;
-                        along = found.rays[i].record20.unknown10;
-                    }
-                    if ((mark.flags & 2) && along > found.hit(i).unknown0.w) {
-                        const Entry013685a0 &hit = found.hit(i);
-                        normal = Float4A(hit.unknown0.x, hit.unknown0.y, hit.unknown0.z, 1.0f);
-                    }
-                    plane.normal = normal;
+                    plane.normal = found.normal(i);
+                    /* the mark is read again behind the normal, and what is read is both stored
+                     * and tested (0x10379d3, 0x10379d7, 0x10379dc) */
+                    const bool isHeld = holdsHit(mark);
                     plane.flags = mark.flags;
                     plane.unknown28 = crack;
-                    if (mark.flags & 2)
+                    if (isHeld)
                         plane.unknown24 = groundOf(found, i);
                 } else {
                     plane.flags = 0;
@@ -1112,8 +1128,12 @@ void Object016c0ed8::FUN_01035ba0(Context016b4560 *context) /* derived name */
                     unknown1164 = 0.0f;
                 Frame016c1128 feet[2];
                 float drops[2];
-                for (int i = 0; i < 2; ++i)
-                    feet[i] = FUN_01045bf0(planes10c0[i], i, &drops[i]);
+                for (int i = 0; i < 2; ++i) {
+                    /* a local of its own: it stands where the ray's result stood in the loop above
+                     * (rsp + 0x240: 0x1038668, 0x10394d4, 0x1039517) */
+                    const Frame016c1128 frame(FUN_01045bf0(planes10c0[i], i, &drops[i]));
+                    feet[i] = frame;
+                }
                 FUN_01047160(&unknown1160, fabsf(drops[1]) < fabsf(drops[0]) ? drops[1] : drops[0],
                              6.0f, track270.step());
                 if (track270.isRestarted())

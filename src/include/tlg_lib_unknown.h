@@ -7693,6 +7693,17 @@ class BroadPhaseLayers00142a40 : public hknpWorldObject1e0 /* derived name */
     void FUN_00142fa0(const SimulationContext00142fa0 *context, void *argument2, void *argument3,
                       void *argument4);
 
+    /* Slot 11 (0x143550): the ids of the bodies whose boxes meet the query's,
+     * from the tree of every layer its filter lets through. derived name. */
+    void FUN_00143550(const BroadPhaseAabbQuery &query, hkArray<int> &bodyIdsOut) const;
+
+    /* Slot 12 (0x143940): slot 11's ids, and a box around the query's in which
+     * they stay the same: the outer box, cut back from every body in it that
+     * the query's box misses. No direct caller was found; the arguments' types
+     * are the ones its own reads and stores show. derived names. */
+    void FUN_00143940(const BroadPhaseAabbQuery &query, const hkAabb16 &outerAabb,
+                      hkAabb &validAabbOut, hkArray<int> &bodyIdsOut) const;
+
     /* Slot 13 (0x143e90): the same ray cast run in a query context of
      * its own over a triangle on the stack, the world's codec at +0x6b8
      * given to it. derived name. */
@@ -7788,9 +7799,11 @@ void FUN_00197c60(const hknpWorldContextPool::Context *context, hknpCollisionFil
                   const BroadPhaseTree00142a40 *treeA, const BroadPhaseTree00142a40 *treeB,
                   hkBlockStreamWriter *pairsOut, const hkAabb16 *previousAabbs); /* derived name */
 
-/* The work the broad phase's update runs first (0x141500, 0x1533 bytes).
+/* The work the broad phase's update runs first (0x141500): the marked
+ * bodies moved to the trees of their layers, then the marks cleared. The
+ * bodies' broad phase ids are written (0x13d530, called at 0x141b10).
  * derived name. */
-void FUN_00141500(BroadPhaseLayers00142a40 *layers, const hknpBody *bodies);
+void FUN_00141500(BroadPhaseLayers00142a40 *layers, hknpBody *bodies);
 
 /* Boxes removed from one leaf of a tree (0x13d110, defined with the
  * layers' removal 0x1412e0, whose single body it takes, and called by the
@@ -7818,7 +7831,7 @@ void FUN_00142af0(BroadPhaseLayers00142a40 *layers, const hknpBody *bodies, int 
 /* The broad phase's update (0x142bb0): every layer's tree that holds
  * boxes updated, the volatile one when flagged, else the non-volatile one
  * when pending or in mode 1, which refreshes its boxes. derived name. */
-void FUN_00142bb0(BroadPhaseLayers00142a40 *layers, const hknpBody *bodies, int mode);
+void FUN_00142bb0(BroadPhaseLayers00142a40 *layers, hknpBody *bodies, int mode);
 
 void FUN_0000bb40(hkMemoryRouter *router); /* derived name */
 

@@ -195,8 +195,14 @@ void Object016ac7c8::FUN_007204d0(float elapsed)
         if (!(holder->unknown24 & 1))
             return;
         /* the turn and the place before the step, read ahead of the dynamics (0x720863 to
-         * 0x7208e4) */
-        const Quaternion before(holder->unknown140);
+         * 0x7208e4), the turn as four plain floats: one unaligned load of the aligned member
+         * (0x720863), as FUN_005a6110 and FUN_004b63e0 read a node's */
+        const Float4Data &turnLanes = holder->unknown140.xyzw; /* derived name */
+        const Quaternion before(turnLanes);
+        /* where the character stands: the unit rotation's four words, loaded between the turn and the place
+         * (0x72086b, 0x720877) and kept over the queues (0x72088f, 0x720894), until a place is found
+         * under it; first read at 0x721bdd */
+        Float4 standing(VECTOR_W); /* derived name */
         const Float4 position(holder->unknown120);
         /* the dynamics in force, read once and kept over the whole step (0x7208aa to 0x7208e0) */
         Object00774560 *current = dynamicsList.at(currentDynamics).get();
@@ -331,9 +337,8 @@ void Object016ac7c8::FUN_007204d0(float elapsed)
          * more, from 0.1 above it to 0.2 back along this file's VECTOR_Y; the far end is made from
          * the near one's own row (its x and z are the integers just stored, 0x7220b1, 0x7220c0) */
         RigidBodyExt *ground = 0; /* derived name: the body stood on */
-        Float4 standing;          /* derived name: where */
         if (current->unknown24.unknownc && fallDetector.hasPoint()) {
-            const Float4 landing = fallDetector.FUN_01368450();
+            const Float4A landing = fallDetector.FUN_01368450();
             Member013455b0 way;
             Float4A start(landing.x, landing.y, landing.z, 1.0f);
             start.y += 0.1f;
@@ -407,7 +412,8 @@ void Object016ac7c8::FUN_007204d0(float elapsed)
             if (landed && (!onLand || result.point.y > standing.y)) {
                 onLand = 1;
                 standing = result.point;
-                landNormal = result.unknown40;
+                /* read by its four lanes, as the place is (0x722bad to 0x722be2) */
+                landNormal = Float4(result.unknown40);
                 result1b20 = result;
                 ground = 0;
             }
@@ -481,9 +487,10 @@ void Object016ac7c8::FUN_007204d0(float elapsed)
             const float difference = result1b20.point.y - point.y;
             const float size = difference > 0.0f ? difference : -difference;
             /* the answers are made ahead of the one test and joined there, as the two at the head are
-             * (0x7232b6 to 0x7232d9) */
-            const int below = difference <= -limits.unknown4[0];
+             * (0x7232b6 to 0x7232d9), the two limits' first: the lower one is negated behind both of
+             * their compares (0x7232c6) */
             const int within = (size <= limits.unknown4[1]) & (size >= limits.unknown4[0]);
+            const int below = difference <= -limits.unknown4[0];
             const float raise = difference * (below | within ? limits.unknown0 : 1.0f);
             const Float4A raised(point.x, point.y + raise, point.z, point.w);
             /* whether the way up is free: the character's shape is sent up from the point with a
@@ -548,7 +555,8 @@ void Object016ac7c8::FUN_007204d0(float elapsed)
         if (current->unknown24.unknown24)
             current->slot21(&step, limits.unknownd0, limits.unknownc8);
         /* a body that struck the character and is of the kind 1: a request of the turn the character has
-         * made, for it, at the impactor's point (0x723fa1 to 0x724042) */
+         * made, for it, at the impactor's point (0x723fa1 to 0x724042). The point is written ahead of
+         * the turn (0x72401f, 0x724028): each of the request's makers has an order of its own */
         if (!(leftOut & 0x41)) {
             RigidBodyExt *striker = static_cast<RigidBodyExt *>(sensors.impactor.held58.get());
             if (striker) {
@@ -556,8 +564,8 @@ void Object016ac7c8::FUN_007204d0(float elapsed)
                 if (striker->unknownac == 1) {
                     Record0136a480 request;
                     request.unknown0 = striker;
-                    request.unknown10 = turned.xyzw;
                     request.unknown20 = sensors.impactor.point40;
+                    request.unknown10 = turned.xyzw;
                     request.unknown30 = Float4A(0.0f, 0.0f, 0.0f, 1.0f);
                     request.unknown40 = 0;
                     request.unknown44 = 2;

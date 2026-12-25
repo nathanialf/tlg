@@ -175,7 +175,7 @@ static inline float degreesBetween(const Float4A &a, const Float4A &b)
 /* derived name: the function of the jobs FUN_0133dc50 makes (0x133dd3e): the rigid bodies the section
  * touches, each once, the grid filled from the mesh and from them, then the contacts and the place
  * on one of them that is nearest to the section */
-// NONMATCHING: the walk over the grid (0x20c90c to 0x20c988) is not written; the second question of
+// NONMATCHING: what the walk over the grid (0x20c90c to 0x20c988) draws is inferred; the second question of
 // the kind holds its answer the other way round (0x20c698, 0x20c6a7)
 void FUN_0020c570(Object016a77b0 *task) /* derived name */
 {
@@ -206,12 +206,15 @@ void FUN_0020c570(Object016a77b0 *task) /* derived name */
     section->grid.FUN_0021e920(&bodies, section->mask,
                                section->filtered ? &section->bodyFilter : &noBodyFilter,
                                &section->box, section->unknowna8);
+    section->grid.drawCells(section->unknowna0);
 
     section->contacts.removeAll();
     FUN_00a67170(&section->contacts, 0, &section->grid.found(), &section->unknownc0, unknown10,
                  unknown48);
 
     const u32 contactCount = section->contacts.size();
+    if (contactCount == 0) /* asked ahead of all that follows (0x20c9d7) */
+        return;
     /* both read once (0x20c9df, 0x20c9e4), where the position is read again for each contact */
     const int triangleMask = section->triangleMask;
     const float angle = section->angle;
@@ -266,9 +269,10 @@ void FUN_0020c570(Object016a77b0 *task) /* derived name */
         }
         /* INFERRED: the debug draw FUN_0021f350 has between its own two tests (leaf_0021f350.cpp), empty
          * here. Its trace is the order alone: the angle's test ends (0x20cfd4, 0x20cfdc) before the
-         * distance is compared (0x20d02e); no argument is seen made. That it is shown with +0xa8, as
-         * the grid's triangles are, is INFERRED too */
-        debugDrawFound(distance, i, section->unknowna8);
+         * distance is compared (0x20d02e); no argument is seen made. The loop's index is none of them: it is
+         * a plain counter, asked for equality with the count (0x20d085). That the number is the triangle's, as
+         * in FUN_0021f350, and that it is shown with +0xa8, as the grid's triangles are, is INFERRED too */
+        debugDrawFound(distance, contact.unknownb4, section->unknowna8);
         if (nearest > distance) {
             index = i;
             nearestPlace = place;
@@ -277,11 +281,13 @@ void FUN_0020c570(Object016a77b0 *task) /* derived name */
     }
 
     if (index >= 0) {
-        const Record01344560 &contact = section->contacts.at(index);
+        /* worked out ahead of what is stored (0x20d097 to 0x20d11c), itself stored last (0x20d14a) */
+        const float distance = distanceBetween(nearestPlace, section->position);
         section->met = 1;
-        section->distance = distanceBetween(nearestPlace, section->position);
         section->place = nearestPlace;
+        const Record01344560 &contact = section->contacts.at(index);
         section->unknown1f0 = contact.unknown20;
+        section->distance = distance;
         section->triangle = contact.unknownb4;
         const Record00220c10 &found = section->grid.found().at(contact.unknownb4);
         FUN_0021d210(found.corners, &section->hit, found.unknown40,

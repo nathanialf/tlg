@@ -1,8 +1,11 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_axisangle.h"
 #include "tlg_game_matrix01343890.h"
+#include "tlg_game_mover0059d4e0.h"
 #include "tlg_game_path00b0bbf0.h"
 #include "tlg_game_request00759270.h"
 #include "tlg_game_transform00c587f0.h"
+#include "tlg_libc.h"
 #include "tlg_math.h"
 #include "tlg_types.h"
 
@@ -15,9 +18,25 @@ struct Answers007540e0 { /* derived name */
 };
 
 /* derived names: what the two functions below fill: FUN_00753b90 writes +0x0
- * to +0x67 (0x753e8d to 0x7540ac), FUN_007540e0 the two groups behind */
-struct Target007540e0 { /* derived name */
-    u8 unknown0[0x7c];
+ * to +0x67 (0x753e8d to 0x7540ac), a point as it stands to an edge and to a
+ * second point; FUN_007540e0 the two groups behind */
+struct Target007540e0 {           /* derived name */
+    Float4A point;                /* +0x0 */
+    Float4A nearEnd;              /* +0x10: the edge's end nearer to the point */
+    Float4A farEnd;               /* +0x20 */
+    int isSet;                    /* +0x30: 1 (0x753ede) */
+    float distance;               /* +0x34: to the second point */
+    float wayAlong;               /* +0x38: the next, below 0 against the edge's direction */
+    float distanceXZ;             /* +0x3c: the same on the ground */
+    float height;                 /* +0x40: the point's y over the position's */
+    u32 flags;                    /* +0x44: the edge's */
+    int index;                    /* +0x48: the edge's */
+    const Object016b9108 *object; /* +0x50: the edge's support, not counted (0x753eee) */
+    float weight;                 /* +0x58: 0 at the nearer end, 1 from the reach on */
+    float edgeAngle;              /* +0x5c: FUN_0075cee0's, of the edge's direction */
+    float edgeLength;             /* +0x60 */
+    float angle;                  /* +0x64: from ahead to the second point, 0 beside it */
+    u8 unknown68[0x14];
     Answers007540e0 answers;      /* +0x7c: the walks with the first flags */
     Answers007540e0 otherAnswers; /* +0x94: the walks with the other flags */
 };
@@ -34,7 +53,9 @@ struct Object007540e0 { /* derived name */
 
     u8 unknown0[0x8];
     int flags; /* +0x8: used where the caller gives none */
-    u8 unknownc[0x94];
+    u8 unknownc[0x20];
+    float reach; /* +0x2c: how far from an edge's end the weight grows (0x753d82) */
+    u8 unknown30[0x70];
     const PathPoint00b0bbf0 *edges; /* +0xa0 */
 };
 
@@ -45,6 +66,104 @@ static inline Float4 transformPoint(const Matrix01343890 &matrix, const Float4 &
     return Float4(point.x * m[0][0] + point.y * m[1][0] + point.z * m[2][0] + m[3][0],
                   point.x * m[0][1] + point.y * m[1][1] + point.z * m[2][1] + m[3][1],
                   point.x * m[0][2] + point.y * m[1][2] + point.z * m[2][2] + m[3][2], 1.0f);
+}
+
+/* derived name: the angle from ahead to a direction seen from a rotation
+ * (func_007606f0.cpp); given the path point's own where it stands (0x753e6b) */
+float FUN_0075cee0(const Float4A &rotation, const Float4A &direction); /* derived name */
+
+static inline float distance(const Float4A &a, const Float4A &b) /* derived name */
+{
+    const float x = a.x - b.x;
+    const float y = a.y - b.y;
+    const float z = a.z - b.z;
+    return sqrtf(x * x + y * y + z * z);
+}
+
+/* derived name: a vector laid flat and made of unit length in place, zero where
+ * it is shorter than 0.00001, its w kept, and the length it had on the ground:
+ * leaf_0021f350.cpp's unitOr() with y 0. The one chosen is read whole ahead of
+ * the first store (0x754023 to 0x75402f) */
+static inline float normalizeLevel(Float4A &v)
+{
+    v.y = 0.0f;
+    const float length = sqrtf(v.x * v.x + v.y * v.y + v.z * v.z);
+    const bool tiny = length < 0.00001f;
+    const Float4A lengths(length, length, length, length);
+    const Float4Data &divisor = tiny ? FLOAT4_ONE : static_cast<const Float4Data &>(lengths);
+    const Float4A quotient(v.x / divisor.x, v.y / divisor.y, v.z / divisor.z, v.w / divisor.w);
+    const Float4A zero(0.0f, 0.0f, 0.0f, 0.0f);
+    const Float4A &unit = tiny ? zero : quotient;
+    const float x = unit.x, y = unit.y, z = unit.z;
+    v.x = x;
+    v.y = y;
+    v.z = z;
+    return length;
+}
+
+/* derived names: how a point stands to an edge and to a second point: the
+ * edge's ends by their distance from the point, a weight that grows from the
+ * nearer end up to the reach or the edge's middle, the way to the second point
+ * on the ground with a sign (below 0 against the edge's direction), and the
+ * angles of the edge and of that way seen from the rotation */
+// NONMATCHING: 252 of 303 instructions alike, 1355 bytes of 1353 (round 2562C): the reach is read ahead of the edge's half (0x753d76).
+void Object007540e0::FUN_00753b90(Target007540e0 *target, int index, const PathPoint00b0bbf0 *edge,
+                                  const Float4A &point, const Float4A &turn,
+                                  const Float4A &position, const Float4A &d)
+{
+    Float4A nearEnd(edge->position);
+    Float4A farEnd(edge->end);
+    if (distance(farEnd, point) < distance(nearEnd, point)) {
+        nearEnd = Float4A(edge->end);
+        farEnd = Float4A(edge->position);
+    }
+    /* the way from the nearer end to the farther, made in place: the nearer end's lane is read ahead of
+     * the farther's in each pair (0x753ca8, 0x753cad), as in triangle_normal.cpp */
+    Float4A edgeWay(farEnd);
+    edgeWay.x -= nearEnd.x;
+    edgeWay.y -= nearEnd.y;
+    edgeWay.z -= nearEnd.z;
+    const float edgeLength =
+        sqrtf(edgeWay.x * edgeWay.x + edgeWay.y * edgeWay.y + edgeWay.z * edgeWay.z);
+    const float away = distance(point, nearEnd);
+    const float half = edgeLength * 0.5f;
+    const float limit = reach < half ? reach : half;
+    const float ratio = (away < limit ? away : limit) / limit;
+    const float weight = ratio < 0.0f ? 0.0f : (ratio < 1.0f ? ratio : 1.0f);
+    const Float4A way(d.x - point.x, d.y - point.y, d.z - point.z, d.w);
+    /* both sums stand ahead of both roots, the whole one made from the ground's (0x753de7, 0x753def) */
+    const float lengthSquaredXZ = way.x * way.x + way.z * way.z;
+    const float lengthSquared = lengthSquaredXZ + way.y * way.y;
+    const float distanceXZ = sqrtf(lengthSquaredXZ);
+    const float length = sqrtf(lengthSquared);
+    const float scale = lengthSquared - 1e-5f * 1e-5f > 0.0f ? 1.0f / length : 0.0f;
+    const float along =
+        (way.x * edge->direction.x + way.y * edge->direction.y + way.z * edge->direction.z) * scale;
+    target->point = point;
+    target->nearEnd = nearEnd;
+    target->farEnd = farEnd;
+    target->distance = length;
+    target->wayAlong = along >= 0.0f ? distanceXZ : -distanceXZ;
+    target->distanceXZ = distanceXZ;
+    target->height = point.y - position.y;
+    target->isSet = 1;
+    target->flags = edge->flags;
+    target->index = index;
+    target->object = edge->support.object.get();
+    target->weight = weight;
+    target->edgeAngle = FUN_0075cee0(turn, edge->direction);
+    target->edgeLength = edgeLength;
+    target->angle = 0.0f;
+    Float4A local;
+    FUN_01343bb0(&local, way, Float4A(-turn.x, -turn.y, -turn.z, turn.w));
+    if (normalizeLevel(local) > 0.00001f) {
+        const Float4A turned(Object0020d4b0(Float4A(0.0f, 0.0f, 1.0f, 0.0f), local).rotation.xyzw);
+        Float4A axis;
+        float angle = FUN_0134bb20(turned, axis);
+        if (axis.y < 0.0f)
+            angle = -angle;
+        target->angle = angle;
+    }
 }
 
 /* derived names: FUN_00753b90 with the same arguments; then, seen from the

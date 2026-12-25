@@ -9040,9 +9040,9 @@ void FUN_00038230(hknpMaskedShape::MaskWrapper *self,
  * by hknpPairCollisionFilter's bodies (derived names): slot 5 (0x1679a0)
  * filters an array of 8-byte pairs of body ids and returns how many are
  * left; slots 6 to 9 answer whether a collision is enabled, from a query
- * type and, by slot: a flag (6), two inputs whose filter info sits at +4 of
- * the first and +0x44 of the second (7, as hknpGroupCollisionFilter's
- * 0x3a290 reads them), two body ids (8), a flag and two inputs with their
+ * type and, by slot: a layer (6), a query's filter data and a body (7, as
+ * hknpGroupCollisionFilter's 0x3a290 reads them and the box query's 0x14385d
+ * hands them), two body ids (8), a flag and two inputs with their
  * filter info at +4 (9, 0x3a2f0). */
 struct hknpBody;
 
@@ -9056,8 +9056,6 @@ struct hknpBodyIdPair /* derived name */
     hknpBodyId bodyIdA;
     hknpBodyId bodyIdB;
 };
-struct hknpCollisionFilterQueryInput;  /* derived name */
-struct hknpCollisionFilterTargetInput; /* derived name */
 
 /* What slot 9 asks about each side of a shape query (derived names, 0x38
  * bytes; the convex shape's box query builds two on its stack, 0x4319c):
@@ -9202,9 +9200,8 @@ class hknpCollisionFilter : public hkReferencedObject
     virtual int FUN_001679a0(const hknpWorld &world, hknpBodyIdPair *pairs,
                              int numPairs) const = 0;                  /* derived name */
     virtual bool FUN_00167ad0(int queryType, u8 layerIndex) const = 0; /* derived name */
-    virtual bool
-    FUN_00167be0(int queryType, const hknpCollisionFilterQueryInput &query,
-                 const hknpCollisionFilterTargetInput &target) const = 0;         /* derived name */
+    virtual bool FUN_00167be0(int queryType, const hknpQueryFilterData &filterData,
+                              const hknpBody &body) const = 0;                    /* derived name */
     virtual bool FUN_00167af0(int queryType, u32 bodyIdA, u32 bodyIdB) const = 0; /* derived name */
     virtual bool FUN_00167c00(int queryType, bool targetIsB, const hknpCollisionFilterShapeInput &a,
                               const hknpCollisionFilterShapeInput &b) const = 0; /* derived name */
@@ -9229,8 +9226,8 @@ class hknpDisableCollisionFilter : public hknpCollisionFilter
 
     int FUN_001679a0(const hknpWorld &world, hknpBodyIdPair *pairs, int numPairs) const;
     bool FUN_00167ad0(int queryType, u8 layerIndex) const;
-    bool FUN_00167be0(int queryType, const hknpCollisionFilterQueryInput &query,
-                      const hknpCollisionFilterTargetInput &target) const;
+    bool FUN_00167be0(int queryType, const hknpQueryFilterData &filterData,
+                      const hknpBody &body) const;
     bool FUN_00167af0(int queryType, u32 bodyIdA, u32 bodyIdB) const;
     bool FUN_00167c00(int queryType, bool targetIsB, const hknpCollisionFilterShapeInput &a,
                       const hknpCollisionFilterShapeInput &b) const;
@@ -14479,9 +14476,9 @@ class hknpPairCollisionFilter : public hknpCollisionFilter
     int FUN_001679a0(const hknpWorld &world, hknpBodyIdPair *pairs,
                      int numPairs) const;                  /* derived name */
     bool FUN_00167ad0(int queryType, u8 layerIndex) const; /* derived name */
-    bool FUN_00167be0(int queryType, const hknpCollisionFilterQueryInput &query,
-                      const hknpCollisionFilterTargetInput &target) const; /* derived name */
-    bool FUN_00167af0(int queryType, u32 bodyIdA, u32 bodyIdB) const;      /* derived name */
+    bool FUN_00167be0(int queryType, const hknpQueryFilterData &filterData,
+                      const hknpBody &body) const;                    /* derived name */
+    bool FUN_00167af0(int queryType, u32 bodyIdA, u32 bodyIdB) const; /* derived name */
     bool FUN_00167c00(int queryType, bool targetIsB, const hknpCollisionFilterShapeInput &a,
                       const hknpCollisionFilterShapeInput &b) const; /* derived name */
 

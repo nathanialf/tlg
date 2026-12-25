@@ -18,7 +18,7 @@
 // base keeps the three `vmulss` by the fraction in each arm, its tail merged from 0x1368501). The
 // fold is refused only when the load has a second use or a store follows it in its block
 // (InstCombinePHI.cpp:247-282, 318-326): the lead is what else read or wrote there.
-template <> Float4 Object016cb318::FUN_01368450() const
+template <> Float4A Object016cb318::FUN_01368450() const
 {
     Float4 start;
     Float4 direction;
@@ -49,7 +49,7 @@ template <> Float4 Object016cb318::FUN_01368450() const
     if (lengthSquared - VECTOR_EPSILON_SQ_VALUE > 0.0f)
         scale = 1.0f / sqrtf(lengthSquared);
     const float distance = radius();
-    return Float4(start.x + along.x + distance * (dx * scale),
-                  start.y + along.y + distance * (dy * scale),
-                  start.z + along.z + distance * (dz * scale), start.w);
+    return Float4A(start.x + along.x + distance * (dx * scale),
+                   start.y + along.y + distance * (dy * scale),
+                   start.z + along.z + distance * (dz * scale), start.w);
 }

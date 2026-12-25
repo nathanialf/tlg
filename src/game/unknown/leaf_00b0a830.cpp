@@ -58,15 +58,17 @@ class Object00b0a830 /* derived name */
 Object00b0a830::~Object00b0a830() {}
 
 /* derived name: a push around the owner's axis: the direction across the
- * axis and the owner's offset from its centre on the ground plane, crossed
- * with the axis again, times the source's strength and the step's scale,
- * added to the velocity; nothing without the body or while the owner is not
+ * axis and the owner's offset from its centre on the ground plane, the axis
+ * crossed with it again, times the source's strength and the step's scale,
+ * taken from the velocity; nothing without the body or while the owner is not
  * turning */
-// NONMATCHING: 17/67, 318 bytes against 323 (round 2186E, 3 compiles): every instruction the base's in kind
-// and order but the last sums; the body and the flag read into locals before one test give the base's `mov
-// edx; test edx` (0xb0a879). Left: registers from the zero on (xmm4 there, xmm5 here) and one product's
-// operand order: the base has az*ny, az*nx, ax*ny, ax*nz with the axis first (its lanes read again in the last
-// block: Reassociate's ranks, as here) but nx*ay with the axis second (here ay*nx), and sums z before x
+// The push is the axis crossed with the unit direction, taken from the velocity: axisY is the first lane
+// the last block reads (0xb0a95f has the direction's x ahead of it, 0xb0a953 to 0xb0a95b the axis ahead),
+// and the velocity is read behind the three lanes of the push. The strength times the scale is made once
+// (0xb0a96b) and is the second factor of each lane (0xb0a970, 0xb0a974, 0xb0a98a)
+// NONMATCHING: 323 bytes of 323, 36/67 (round 2502E): the base's instructions in number; the strength times
+// the scale is made ahead of the push here and behind it in the base (0xb0a96b, after 0xb0a963 and
+// 0xb0a967), and the registers with it. With the two factors taken in turn at each lane: 60/67
 void Object00b0a830::apply(Step00b0a860 *step) const
 {
     const Owner00b0a860 *owner = step->owner;
@@ -92,12 +94,13 @@ void Object00b0a830::apply(Step00b0a860 *step) const
     const float nx = sx * unit;
     const float ny = sy * unit;
     const float nz = sz * unit;
-    const float velocityX =
-        step->velocityX + (ny * owner->axisZ - nz * owner->axisY) * strength * scale;
-    const float velocityY =
-        step->velocityY + (nz * owner->axisX - nx * owner->axisZ) * strength * scale;
-    const float velocityZ =
-        step->velocityZ + (nx * owner->axisY - ny * owner->axisX) * strength * scale;
+    const float force = strength * scale;
+    const float pushX = owner->axisY * nz - ny * owner->axisZ;
+    const float pushY = owner->axisZ * nx - nz * owner->axisX;
+    const float pushZ = owner->axisX * ny - nx * owner->axisY;
+    const float velocityX = step->velocityX - pushX * force;
+    const float velocityY = step->velocityY - pushY * force;
+    const float velocityZ = step->velocityZ - pushZ * force;
     step->velocityX = velocityX;
     step->velocityY = velocityY;
     step->velocityZ = velocityZ;

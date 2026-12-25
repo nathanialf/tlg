@@ -28,7 +28,10 @@ static inline const char *toString(lua_State *state, int argument)
  * line at both sites that ask for one (0x205000 to 0x205025 and 0x20543a to
  * 0x20545a): the key is read ahead of the table's address, and what is found
  * is done with ahead of the test on it. INFERRED: that it is a function of
- * its own */
+ * its own here. The camera asks the same of the same table in the function
+ * itself (FUN_0063a7c0, 0x63a960 to 0x63a989); written so in both arms, the
+ * failure's -1 is loaded ahead of the test at 0x205016, where the base goes
+ * to the arm that pushes false with nothing loaded */
 static inline Record00204260 *findTrace(Object016a76f8 *geometry, const char *key)
 {
     void *trace;
@@ -45,19 +48,24 @@ static inline Record00204260 *makeTrace(int flags, int capacity, Object016b9108 
 }
 
 /* "Tracker_Add": a trace of the node the third argument names, put under the
- * fourth; -1 where an argument is missing or of another kind. INFERRED: that
- * it is a function of its own, as the camera editor's "AddVolume" is
- * (FUN_00618dc0): its colours stand in the frame ahead of the traces found
- * (0x205270 and 0x205262 beside 0x205007) */
-inline int addTrace(lua_State *state, Object016a76f8 *geometry) /* derived name */
+ * fourth; the count of the values pushed stays as it is where an argument is
+ * missing or of another kind. INFERRED: that it is a function of its own, as
+ * the camera editor's "AddVolume" is (FUN_00618dc0): its colours stand in the
+ * frame ahead of the traces found (0x205270 and 0x205262 beside 0x205007).
+ * INFERRED: that it sets the count itself. With the count returned, each
+ * spelling of the last test differs from the base in Tracker_Exist's answer:
+ * `>= 0` tests its two parts again and jumps twice (0x205450 to 0x205465),
+ * `== -1` compares it with 1 (0x20545d), and `!= -1` leaves the arm that
+ * pushes true behind the return (0x205463) */
+inline void addTrace(lua_State *state, Object016a76f8 *geometry, int &results) /* derived name */
 {
     if (argumentCount(state) < 8)
-        return -1;
+        return;
     const char *target = toString(state, 3);
     const char *key = toString(state, 4);
     Object016b85e0 *node = findNamed<Object016b85e0>(Name(Name::intern(target)), D_5939080);
     if (!node || scriptKind(typeOf(state, 5)) != 3 || scriptKind(typeOf(state, 6)) != 3)
-        return -1;
+        return;
     const char *first = toString(state, 5);
     const char *second = toString(state, 6);
     u32 colour;
@@ -72,7 +80,7 @@ inline int addTrace(lua_State *state, Object016a76f8 *geometry) /* derived name 
     if (geometry->table.find(key, static_cast<void **>(0)))
         geometry->table.remove(key);
     geometry->table.add(key, trace);
-    return 0;
+    results = 0;
 }
 
 /* derived name: the script C function "DbgGeom_Command" (the name
@@ -88,9 +96,6 @@ inline int addTrace(lua_State *state, Object016a76f8 *geometry) /* derived name 
  *   Tracker_Exist  whether there is one
  *   Tracker_Color  its two colours
  * Returns what the command pushed and true, or false alone. */
-// NONMATCHING: 1,744 bytes of 1,741, the base's 465 instructions, 416 of 467 in place, no error in the relocation
-// step (a mini of 648 units, round 2480S). One difference is left, the place of one block: the base falls into the arm
-// that pushes true from Tracker_Exist's answer (0x205463 to 0x20548b), ours has it behind the return.
 int FUN_00204e00(lua_State *state)
 {
     int results = -1; /* the values a command has pushed, -1 for a failure */
@@ -100,7 +105,7 @@ int FUN_00204e00(lua_State *state)
             findNamed<Object016a76f8>(Name(Name::intern(toString(state, 2))), D_57c9b08);
         if (geometry) {
             if (strcmp(command, "Tracker_Add") == 0) {
-                results = addTrace(state, geometry);
+                addTrace(state, geometry, results);
             } else if (strcmp(command, "Tracker_Del") == 0) {
                 if (argumentCount(state) >= 3) {
                     const char *key = toString(state, 3);

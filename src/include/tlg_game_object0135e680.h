@@ -114,8 +114,10 @@ template <class Shape> class Detector0135e680 /* derived name */
 
     /* that point moved on along the way by the sphere's radius: where the
      * shape stands then (leaf_01368450.cpp; called four times by
-     * FUN_007204d0: 0x722055, 0x72237a, 0x7226e5, 0x72294a) */
-    Float4 FUN_01368450() const; /* derived name */
+     * FUN_007204d0: 0x722055, 0x72237a, 0x7226e5, 0x72294a). By value, in an
+     * aligned vector: its four slots there stand at 16-byte places (0x1f0,
+     * 0x1a0, 0x200, 0x190) and one is copied by an aligned load (0x7226ea) */
+    Float4A FUN_01368450() const; /* derived name */
 
     /* derived name: what the drawer looks for, handed on as the first int of
      * a query of the world (0x72213f in FUN_007204d0) */
@@ -187,7 +189,7 @@ template <> Detector0135e680<PhysicsShapeSphere>::~Detector0135e680();
 template <> Detector0135e680<PhysicsShapeCapsule>::~Detector0135e680();
 template <> const Result0134af20 &Detector0135e680<PhysicsShapeSphere>::result() const;
 template <> Result0134af20 &Detector0135e680<PhysicsShapeSphere>::result();
-template <> Float4 Detector0135e680<PhysicsShapeSphere>::FUN_01368450() const;
+template <> Float4A Detector0135e680<PhysicsShapeSphere>::FUN_01368450() const;
 
 /* derived name: the class whose vtable is at 0x16cb358, over
  * Object016cb318: its constructor FUN_00615670 builds the base (storing

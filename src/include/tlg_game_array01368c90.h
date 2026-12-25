@@ -8,6 +8,7 @@
 #include "tlg_game_array01343a80.h"
 #include "tlg_game_block.h"
 #include "tlg_game_boxquery013398d0.h"
+#include "tlg_game_debug_draw.h"
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object0139b6b0.h"
@@ -283,6 +284,32 @@ class Object0021e350 /* derived name */
      * overlaps, a thousandth more on each side (0x133ada2 to 0x133b3ca). That it is a member is
      * inferred */
     void makeCells(const Box013398d0 &box);
+
+    /* derived name: the grid's cells drawn, for a debug build. In line at 0x133b3ca to 0x133b448 and at
+     * 0x20c90c to 0x20c988: nothing without what it is shown with (+0xf0 and +0xa0 of the two callers)
+     * or without cells (+0x20), then the sizes z, y and x (+0x58, +0x54, +0x50) and a number that runs
+     * over all three and that nothing reads (0x133b426, 0x20c966). INFERRED: the draw that took the
+     * number, the point draw of a series (leaf_0069af80.cpp), the point it was handed, and the cell's
+     * own test: the table is asked for ahead of the loops (0x133b3d4, 0x20c917) and the number is a
+     * cell's place in it, but no byte of the loops reads it */
+    void drawCells(const void *shown) const
+    {
+        if (!shown || !cells)
+            return;
+        unsigned number = 0;
+        for (unsigned z = 0; z < size[2]; ++z) {
+            for (unsigned y = 0; y < size[1]; ++y) {
+                for (unsigned x = 0; x < size[0]; ++x) {
+                    if (cells[number]) {
+                        debugDrawPoint(
+                            Float4A(low.x + x * 0.2f, low.y + y * 0.2f, low.z + z * 0.2f, 1.0f),
+                            number);
+                    }
+                    ++number;
+                }
+            }
+        }
+    }
 
     /* the first triangle on the way from one point to another, met from the side its plane faces
      * (0x21fa39); three callers: 0x7d8138, 0x133ca38, 0x133cb62 */

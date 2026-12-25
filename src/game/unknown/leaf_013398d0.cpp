@@ -378,7 +378,7 @@ static inline void startContact(const JobDescriptor00d680b0 &descriptor,
 
 /* derived name: slot 5 of Object016c66e8 (its table's word at 0x16c6720): each section entered is
  * moved to its body and gathers the triangles about it. The task itself is not read */
-// NONMATCHING: the three loops over the grid's sizes (0x133b3ca, 122 B) are not written; registers,
+// NONMATCHING: the walk at 0x133b3ca: what it draws a cell is inferred; registers,
 // spills, the order of some sums and two tests made again. Left, by address: which registers hold the
 // body and its rotation's address from 0x1339a1e to 0x1339dc5, the second tests the base makes at
 // 0x133c6a7 and 0x133ccb0 where ours goes past them, the products' order from 0x133bdaf to
@@ -462,9 +462,7 @@ void FUN_013398d0(Object013a6a50 *) /* derived name */
                                        section->filtered ? &section->bodyFilter : &noBodyFilter,
                                        &box, section->unknownf8);
             section->grid.makeCells(box);
-            /* 0x133b3ca to 0x133b448, with +0xf0 set and cells made: three loops over the grid's size
-             * that count and do nothing else, and no count is read on either way out of them
-             * (0x133b457, 0x133b49b): what stood in them is not known, and not written */
+            section->grid.drawCells(section->unknownf0);
         }
         Float4A point;
         /* read whole into a vector register by one unaligned load, straight from the section
