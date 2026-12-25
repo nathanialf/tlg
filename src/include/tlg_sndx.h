@@ -208,6 +208,12 @@ int FUN_00ed6c20(u32 handle, const char *name, u32 request);
  * the word it fills (0xeb7637, 0xeb763c) */
 void FUN_00ed7980(u32 handle, u32 *flags);
 
+/* derived names (its definition's, src/game/sndx/leaf_00ed7980.cpp): two floats given to the
+ * instance of `handle`. FUN_00eb6be0 calls it with the entry's handle in edi, a float in xmm0 and
+ * a float in xmm1 at 0xeb78bd (the angle's share of a turn and 1.0) and at 0xeb917f; no answer is
+ * read behind either call (0xeb78c2, 0xeb9184) */
+void FUN_00ed73d0(u32 handle, float pan, float depth);
+
 static const u32 kTraceInstance = 0x1000; /* derived name: the instances' trace bit */
 
 /* volatile: no code of the executable stores to it (leaf_00ed7980.cpp's) */

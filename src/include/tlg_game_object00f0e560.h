@@ -4,6 +4,8 @@
 #ifndef TLG_GAME_OBJECT00F0E560_H
 #define TLG_GAME_OBJECT00F0E560_H
 
+#include <stddef.h>
+
 #include "tlg_libc.h"
 #include "tlg_types.h"
 
@@ -105,9 +107,16 @@ void FUN_00ed7180(int handle);
 void FUN_00ed5e10(int handle);
 
 /* derived name: the state bits of a handle's instance (FUN_00eb6be0 tests
- * bit 8, `test ah, 1` at 0xeb6e0d); defined in
- * src/game/sndx/leaf_00ed7980.cpp */
+ * bit 8, `test ah, 1` at 0xeb6e0d, and bit 7, `test al, 0x80` at 0xeb8428);
+ * defined in src/game/sndx/leaf_00ed7980.cpp */
 int FUN_00ed8100(u32 handle);
+
+/* derived names (its definition's, src/game/sndx/leaf_00ed7980.cpp, which
+ * traces it as an instance's variable set by id to a float): FUN_00eb6be0
+ * calls it with the entry's handle, the owner's handle, the owner's +0x5c
+ * and a float in xmm0 (0xeb8430 to 0xeb8443) and tests its answer's sign
+ * (`test eax, eax; jns` at 0xeb8448) */
+int FUN_00ed7b50(int handle, u32 resource, u32 id, float value);
 
 /* derived names: the owner of the entries below, which counts them at
  * +0x84: what the registered class "Sound" (Object016ba7c0) points to at
@@ -119,9 +128,18 @@ struct Owner016beae0 { /* derived name; field names derived */
     /* +0xc: its handle of the sound runtime, negative for none (`cmp dword
      * [rbx+0xc], 0; js` at 0xeb6cd3) */
     int handle;
-    u8 unknown10[0x74];
+    u8 unknown10[0x4c];
+    /* +0x5c: negative for none (`cmp dword [rbx+0x5c], 0; js` at 0xeb78c2);
+     * FUN_00eb6be0 hands it to FUN_00ed7b50 as the id (`mov edx, [rbx+0x5c]`
+     * at 0xeb8437) */
+    int unknown5c;
+    u8 unknown60[0x24];
     int count84; /* +0x84 */
 };
+
+static_assert(offsetof(Owner016beae0, unknown5c) == 0x5c &&
+                  offsetof(Owner016beae0, count84) == 0x84,
+              "Owner016beae0");
 
 /* derived names: the class whose vtable is at 0x16beae0
  * (config/vtables.derived.base.txt), an entry of an intrusive list over

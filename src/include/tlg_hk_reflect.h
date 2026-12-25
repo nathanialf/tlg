@@ -7748,10 +7748,16 @@ struct hkcdStaticMeshTreeBase {
          * fourth byte's upper seven bits). In line twice in the compressed
          * mesh shape's query (0x127c11 to 0x127cd8, 0x127d10 to 0x127dd8),
          * each copy with its own two boxes and the two sharing the array of
-         * the two next indices (0x878 of the frame). derived name. */
-        hkAabb getNodeAabb(int nodeIndex) const
+         * the two next indices (0x878 of the frame). The box is the walk's
+         * own, zeroed and then given the domain's corners (the zero of its
+         * first vector stands at 0x127c11 and 0x127d10 ahead of the
+         * domain's loads; the frame holds each walk's box above its child,
+         * 0x130 over 0x100 and 0xe0 over 0xc0), and handed out at the end:
+         * the form of the rowed FUN_000d0950's walk (its zero at 0xd09a2).
+         * derived name. */
+        void getNodeAabb(int nodeIndex, hkAabb &aabbOut) const
         {
-            hkAabb aabb;
+            hkAabb aabb = hkAabb();
             aabb.min = domain.min;
             aabb.max = domain.max;
             if (nodeIndex != 0) {
@@ -7768,7 +7774,8 @@ struct hkcdStaticMeshTreeBase {
                     aabb.max = child.max;
                 } while (i != nodeIndex);
             }
-            return aabb;
+            aabbOut.min = aabb.min;
+            aabbOut.max = aabb.max;
         }
 
         hkArray<hkcdStaticTree::Codec3Axis4> nodes;

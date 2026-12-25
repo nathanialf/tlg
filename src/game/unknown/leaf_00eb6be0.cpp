@@ -9,6 +9,14 @@
 #include "tlg_game_soundlistenerext.h"
 #include "tlg_sndx.h"
 
+/* The import behind the stub at 0x14b03c8 (`jmp [0x16d8308]`), under its
+ * address: its name is NOT verified (config/imports.base.txt names an import
+ * by its NID, and the stub's NID was not read in round 2540E), so no name is
+ * given to it. Two floats go in xmm0 and xmm1 and a float is read from xmm0
+ * behind the call (0xeb7898 to 0xeb78a9). It is declared here until
+ * tools/nid_names.py names it; then it is its library header's. */
+extern "C" float FUN_014b03c8(float, float);
+
 /* derived names: one emitter's turn in the sound manager's pass over its
  * emitters' list (called once, 0xebd4a2 in FUN_00ebbba0). An emitter that
  * has been given up (+0x68 set) or whose state at +0x6c is past 2 (an
@@ -64,8 +72,40 @@
  * emitter on the ended list under its own name (slot 11 at 0xeb76fe,
  * FUN_00eb6660 at 0xeb770a), calls the function at +0x58 as above
  * (0xeb774d to 0xeb7766), makes the entry's +0x2c 5 (0xeb7768) and ends the
- * turn (0xeb7770). */
-// NONMATCHING: the head, the "LoopEnd" message and its other arm, the start through the callback handler's call, the join's first test, the category and the request's first tests (0xeb6be0 to 0xeb7775 of 20,362 bytes, round 2538E): the four cleared locals of 0xeb7677 to 0xeb769c and the text from 0xeb7775 are not written
+ * turn (0xeb7770).
+ * With a node whose bit 0 is set and an entry whose +0x2c is not 4 (0xeb7775
+ * to 0xeb778e; the other way, 0xebb64f, is not written) the emitter's flags
+ * are read (0xeb7794). With bit 2 clear (`test al, 4; jne 0xeb7995`; that
+ * arm is not written) and bit 6 set with bit 1 clear (`and eax, 0x42; cmp
+ * eax, 0x40` at 0xeb77ac) the emitter's direction is added to the three
+ * floats at +0x60 of the listener's frame (0xeb77cb to 0xeb7807); slot 13 is
+ * called and, when its answer is not below 0, called again (0xeb781a,
+ * 0xeb782e): neither answer is read after 0xeb7831. The sums go through the
+ * frame's rows, the first and the third float of each (0xeb7831 to
+ * 0xeb7894), the second answer negated (`vxorps` with the sign mask at
+ * 0x1548e90, 0xeb789c), both to the import at 0x14b03c8; its answer times
+ * the float at 0x14da114 (bytes 83 f9 22 3e: 0.15915494, one turn's
+ * reciprocal) is given to FUN_00ed73d0 with the entry's handle, read behind
+ * the import's call (0xeb78b1), and 1.0 (0x14da0fc), at 0xeb78bd.
+ * An owner whose +0x5c is not negative (`js 0xeb84b1` at 0xeb78c6) has the
+ * emitter's named values searched for "ragdoll_hit" (0xeb78cc to 0xeb798a:
+ * the index an int, `movsxd rcx, r13d` at 0xeb7902, compared unsigned with
+ * the count, `jb` at 0xeb798a; the element taken ahead of the static's
+ * guard, 0xeb790d and 0xeb7911; the guard 0x5a8dd48 tested in every turn,
+ * the static 0x5a8dd50 its own); the value of the one so named is read
+ * through the array again (0xeb83ed to 0xeb8401), 0 when none is (0xeb78d5).
+ * Unless the instance's state has bit 7 (FUN_00ed8100, `test al, 0x80` at
+ * 0xeb8428) the value is given to FUN_00ed7b50 with the entry's handle, the
+ * owner's and the owner's +0x5c (0xeb8443); below 0 the emitter's +0x68
+ * becomes 1 (0xeb8458). The prints behind that store (0xeb844c to 0xeb84a1:
+ * eleven "%d " of the state's bits and two of the text at 0x14b3b19, through
+ * FUN_00c831d0) are not written.
+ * Both ways meet at 0xeb84b1: a word of the frame is cleared (`mov dword
+ * [rsp+0x270], 0`) and handed to FUN_00ed7980 with the entry's handle
+ * (0xeb84ce): the instance's category flags, read again. That the meeting
+ * is inside the arm of bit 2 clear is INFERRED: the other arm (0xeb7995) is
+ * not read to its end. */
+// NONMATCHING: the head, the "LoopEnd" message and its other arm, the start through the callback handler's call, the join's first test, the category and the request's first tests, the direction's angle, the "ragdoll_hit" value, the category flags read again (0xeb6be0 to 0xeb7995 and 0xeb83ed to 0xeb84d3 of 20,362 bytes, round 2540E): the four cleared locals of 0xeb7677 to 0xeb769c, the prints of 0xeb844c to 0xeb84a1, the arms at 0xeb7995 and 0xebb64f and the text from 0xeb84d3 are not written
 void Object00eb3c90::FUN_00eb6be0(Object016ba7f8 *emitter) /* derived name */
 {
     if (emitter->unknown68 != 0 || emitter->unknown6c >= 3) {
@@ -174,5 +214,46 @@ void Object00eb3c90::FUN_00eb6be0(Object016ba7f8 *emitter) /* derived name */
             return;
         }
         break;
+    }
+    if (node && (node->unknown24 & 1) && entry->unknown2c != 4) {
+        const int flags = emitter->flags;
+        if (!(flags & 4)) {
+            if ((flags & 0x42) == 0x40) {
+                const SoundListenerFrame *frame = listener->unknown48;
+                const float x = frame->offset.x + emitter->direction.x;
+                const float y = frame->offset.y + emitter->direction.y;
+                const float z = frame->offset.z + emitter->direction.z;
+                /* slot 13 asked, and asked again when its answer is not
+                 * below 0 (0xeb781a to 0xeb782e); neither answer is read
+                 * after 0xeb7831 */
+                if (emitter->FUN_000790c0() >= 0.0f)
+                    emitter->FUN_000790c0();
+                const float side = x * frame->rows[0].x + y * frame->rows[1].x +
+                                   z * frame->rows[2].x + frame->rows[3].x;
+                const float front = x * frame->rows[0].z + y * frame->rows[1].z +
+                                    z * frame->rows[2].z + frame->rows[3].z;
+                const float turn = FUN_014b03c8(side, -front) * 0.15915494f;
+                FUN_00ed73d0(entry->handle(), turn, 1.0f);
+            }
+            if (owner->unknown5c >= 0) {
+                float value = 0.0f;
+                for (int i = 0; i < emitter->arrayA0.size(); ++i) {
+                    Counted00d5d040 *param = emitter->arrayA0.at(i).get();
+                    /* its guard (0x5a8dd48) is tested in every turn of the
+                     * loop (0xeb7911): the static stands in the loop's body */
+                    static Name D_5a8dd50("ragdoll_hit");
+                    if (param->name == D_5a8dd50) {
+                        value = emitter->arrayA0.at(i).get()->value;
+                        break;
+                    }
+                }
+                if (!(FUN_00ed8100(entry->handle()) & 0x80)) {
+                    if (FUN_00ed7b50(entry->handle(), owner->handle, owner->unknown5c, value) < 0)
+                        emitter->unknown68 = 1;
+                }
+            }
+            u32 categories = 0;
+            FUN_00ed7980(entry->handle(), &categories);
+        }
     }
 }

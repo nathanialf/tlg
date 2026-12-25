@@ -55,9 +55,10 @@ last step is the gate.
 `check_elf.py --gate` (and `--progress`) keep the answers of the gate's costly computations in
 `build/<slug>/gate-cache/` (never committed) and reuse one only when every input it is a function of
 hashes the same (`base_elf.py`, "the gate's cache"). It trusts nothing but SHA-256 hashes of contents:
-never a path, a size or a time. Every key also holds the tools' digest: every file under `tools/` (not
+never a path, a size or a time. Every key also holds the tools' digest: every Python file under `tools/` (not
 `tools/cc`, `tools/ext`, `tools/ghidra`), the Python version and the capstone and pyelftools versions,
-so a change to any tool makes every entry a miss. What is kept, and its key:
+so a change to any of the gate's code makes every entry a miss; a shell script or a compiler patch computes no
+answer, and what it changes reaches a key as an object's bytes. What is kept, and its key:
 
 | kind | the answer | its key, besides the tools' digest |
 | --- | --- | --- |

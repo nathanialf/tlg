@@ -73,10 +73,12 @@ _TOOLS_DIGEST: list[str] = []
 
 
 def tools_digest() -> str:
-    """SHA-256 over every file under tools/ (path and bytes; not the
+    """SHA-256 over every Python file under tools/ (path and bytes; not the
     compilers under tools/cc, the fetched tools/ext and tools/ghidra, or
     __pycache__), the Python version and the capstone and pyelftools
-    versions: a change to any tool invalidates every entry."""
+    versions: a change to any of the gate's code invalidates every entry.
+    The shell scripts, the patches and the notes compute no answer: what
+    they change (a compiler, an object) reaches a key as its bytes."""
     if not _TOOLS_DIGEST:
         import capstone
         import elftools
@@ -87,7 +89,7 @@ def tools_digest() -> str:
             rel = Path(d).relative_to(root)
             dirs[:] = sorted(x for x in dirs if not (rel == Path(".") and x in ("cc", "ext", "ghidra"))
                              and x != "__pycache__")
-            for f in sorted(files):
+            for f in sorted(x for x in files if x.endswith(".py")):
                 p = Path(d) / f
                 h.update(f"{(rel / f).as_posix()}\0{p.stat().st_size}\0".encode())
                 h.update(p.read_bytes())

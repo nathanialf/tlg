@@ -64,17 +64,23 @@ class Object016ba7f8 : public Object01343880, public Base016d2068 /* derived nam
     virtual void slot10();          /* derived name */
     virtual Name FUN_0057e840();    /* derived name; slot 11: a name (0xeb726b) */
     virtual void FUN_013b9b70();    /* derived name; slot 12 */
-    virtual void FUN_000790c0();    /* derived name; slot 13 */
-    virtual void slot14();          /* derived name; FUN_00b4b9b0 in Object016b64f8 */
-    virtual void slot15();          /* derived name; the emitter has ended (0xeb680a) */
+    /* slot 13 answers a float: the function the slot holds is `vmovss xmm0,
+     * [rdi+0x128]; ret` (0x790c0, the float at +0x128, cutoffRadius), and
+     * FUN_00eb6be0 reads xmm0 behind the call at 0xeb781a (`vxorps xmm1, xmm1,
+     * xmm1; vucomiss xmm0, xmm1; jb` at 0xeb781d) and behind the one at
+     * 0xeb8f55 (the `jb` at 0xeb8f87) */
+    virtual float FUN_000790c0(); /* derived name; slot 13 */
+    virtual void slot14();        /* derived name; FUN_00b4b9b0 in Object016b64f8 */
+    virtual void slot15();        /* derived name; the emitter has ended (0xeb680a) */
 
     /* The members FUN_00eb6be0 (the sound manager's, called once, 0xebd4a2)
      * reaches at +0x48, +0x50, +0x58, +0x60, +0x64, +0x6c, +0x70, +0x78,
-     * +0xd4, +0xec and +0x17c are public from that ONE outside function, each
-     * with its site beside it: a member of another class that the function
-     * reads in line was reachable at that site. A second outside function is
-     * not found for them (round 2534E's scans of the base: the callers of
-     * 0xeb6660, 0xeb6be0 and 0xd5c810 hold no other in-line site). */
+     * +0xd4, +0xec, +0x140 and +0x17c are public from that ONE outside
+     * function, each with its site beside it: a member of another class that
+     * the function reads in line was reachable at that site. A second outside
+     * function is not found for them (round 2534E's scans of the base: the
+     * callers of 0xeb6660, 0xeb6be0 and 0xd5c810 hold no other in-line site;
+     * round 2540E's scan of 0xeb3c00 to 0xeb6be0 for +0x140: none). */
 
     /* +0x48: the manager's list entry for the emitter's sound, made and
      * replaced by FUN_00eb6be0 (0xeb6cd9 to 0xeb6d95; nine sites there). */
@@ -172,8 +178,15 @@ class Object016ba7f8 : public Object01343880, public Base016d2068 /* derived nam
     int unknown12c;            /* +0x12c */
     void *unknown130;          /* +0x130 */
     u8 unknown138[0x8];
-    Float4 direction; /* +0x140: registered */
-    int unknown150;   /* +0x150 */
+
+  public:
+    /* +0x140: registered; FUN_00eb6be0 adds its three floats to the
+     * listener's (`vaddss xmm0, xmm0, [r12+0x140]` at 0xeb77d8, +0x144 at
+     * 0xeb77eb, +0x148 at 0xeb7807) */
+    Float4 direction;
+
+  private:
+    int unknown150; /* +0x150 */
     u8 unknown154[0x1c];
 
   public:
