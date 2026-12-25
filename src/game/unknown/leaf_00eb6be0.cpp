@@ -2,6 +2,7 @@
 #include "tlg_game_aimslot00fef530.h"
 #include "tlg_game_dispatcher00c644d0.h"
 #include "tlg_game_log.h"
+#include "tlg_game_matrix01343890.h"
 #include "tlg_game_object00eb3c90.h"
 #include "tlg_game_object00f0e560.h"
 #include "tlg_game_object013b3a80.h"
@@ -64,8 +65,60 @@ static float fraction(float value) /* derived name */
 /* the sixteen floats at 0x5a8dd60 to 0x5a8dd9c are one object of four rows: the base
  * loads them one by one ahead of FUN_0134b9f0 (0xeb7a0e to 0xeb7b21) and multiplies them
  * with that function's rows (0xeb7b40 on); the turn reads its third row (0x5a8dd80). The
- * type is inferred from those loads; who fills it was not read */
-extern Rows0134b9f0 D_5a8dd60;
+ * type is inferred from those loads; who fills it was not read. Its class is the
+ * matrix's: it is the left operand of the product (each sum takes one of its rows by its
+ * lanes: 0xeb7b9a to 0xeb7c08 is its first row with the rows' first column), never the
+ * argument of FUN_0134b9f0, and it is the matrix the motion's point goes through where
+ * the product has no inverse (0xeb861e to 0xeb8680) */
+extern Matrix01343890 D_5a8dd60;
+
+/* derived name: the matrix's inverse written to `out`, and true, where the determinant's
+ * size is over 1e-5, by the sums of inverse() (tlg_game_transform00c587f0.h); false and
+ * nothing written otherwise: the base's way of `jbe 0xeb861e` (0xeb813d) reads the object
+ * at 0x5a8dd60 anew, float by float, and not the identity's rows, so that function's
+ * other arm is not this one's. ONE site; no second site of this form was looked for */
+static bool invert(Matrix01343890 *out, const Matrix01343890 &matrix)
+{
+    const Float4A *m = matrix.rows;
+    const float zw01 = m[0][2] * m[1][3] - m[0][3] * m[1][2];
+    const float zw02 = m[0][2] * m[2][3] - m[0][3] * m[2][2];
+    const float zw03 = m[0][2] * m[3][3] - m[0][3] * m[3][2];
+    const float zw12 = m[1][2] * m[2][3] - m[1][3] * m[2][2];
+    const float zw13 = m[1][2] * m[3][3] - m[1][3] * m[3][2];
+    const float zw23 = m[2][2] * m[3][3] - m[2][3] * m[3][2];
+    const float determinant = m[0][0] * (m[1][1] * zw23 - m[2][1] * zw13 + m[3][1] * zw12) -
+                              m[1][0] * (m[0][1] * zw23 - m[2][1] * zw03 + m[3][1] * zw02) +
+                              m[2][0] * (m[0][1] * zw13 - m[1][1] * zw03 + m[3][1] * zw01) -
+                              m[3][0] * (m[0][1] * zw12 - m[1][1] * zw02 + m[2][1] * zw01);
+    if ((determinant > 0.0f ? determinant : -determinant) > 1e-5f) {
+        const float xy01 = m[0][0] * m[1][1] - m[0][1] * m[1][0];
+        const float xy02 = m[0][0] * m[2][1] - m[0][1] * m[2][0];
+        const float xy03 = m[0][0] * m[3][1] - m[0][1] * m[3][0];
+        const float xy12 = m[1][0] * m[2][1] - m[1][1] * m[2][0];
+        const float xy13 = m[1][0] * m[3][1] - m[1][1] * m[3][0];
+        const float xy23 = m[2][0] * m[3][1] - m[2][1] * m[3][0];
+        const float scale = 1.0f / determinant;
+        const float negatedScale = -scale;
+        out->rows[0][0] = (m[1][1] * zw23 - m[2][1] * zw13 + m[3][1] * zw12) * scale;
+        out->rows[0][1] = (m[0][1] * zw23 - m[2][1] * zw03 + m[3][1] * zw02) * negatedScale;
+        out->rows[0][2] = (m[0][1] * zw13 - m[1][1] * zw03 + m[3][1] * zw01) * scale;
+        out->rows[0][3] = (m[0][1] * zw12 - m[1][1] * zw02 + m[2][1] * zw01) * negatedScale;
+        out->rows[1][0] = (m[1][0] * zw23 - m[2][0] * zw13 + m[3][0] * zw12) * negatedScale;
+        out->rows[1][1] = (m[0][0] * zw23 - m[2][0] * zw03 + m[3][0] * zw02) * scale;
+        out->rows[1][2] = (m[0][0] * zw13 - m[1][0] * zw03 + m[3][0] * zw01) * negatedScale;
+        out->rows[1][3] = (m[0][0] * zw12 - m[1][0] * zw02 + m[2][0] * zw01) * scale;
+        out->rows[2][0] = (m[1][3] * xy23 - m[2][3] * xy13 + m[3][3] * xy12) * scale;
+        out->rows[2][1] = (m[0][3] * xy23 - m[2][3] * xy03 + m[3][3] * xy02) * negatedScale;
+        out->rows[2][2] = (m[0][3] * xy13 - m[1][3] * xy03 + m[3][3] * xy01) * scale;
+        out->rows[2][3] = (m[0][3] * xy12 - m[1][3] * xy02 + m[2][3] * xy01) * negatedScale;
+        out->rows[3][0] = (m[1][2] * xy23 - m[2][2] * xy13 + m[3][2] * xy12) * negatedScale;
+        out->rows[3][1] = (m[0][2] * xy23 - m[2][2] * xy03 + m[3][2] * xy02) * scale;
+        out->rows[3][2] = (m[0][2] * xy13 - m[1][2] * xy03 + m[3][2] * xy01) * negatedScale;
+        out->rows[3][3] = (m[0][2] * xy12 - m[1][2] * xy02 + m[2][2] * xy01) * scale;
+        return true;
+    }
+    return false;
+}
 
 /* derived names: one emitter's turn in the sound manager's pass over its
  * emitters' list (called once, 0xebd4a2 in FUN_00ebbba0). An emitter that
@@ -219,7 +272,7 @@ extern Rows0134b9f0 D_5a8dd60;
  * and 2 the volume to 0 (0xebafb6); without it 1 has the volume set to 0
  * (0xebaed4) ahead of the searches for "rev_send" and on (0xebaee1),
  * which are not written. */
-// NONMATCHING: the head, the "LoopEnd" message and its other arm, the start through the callback handler's call, the join's first test, the category and the request's first tests, the direction's angle, the "ragdoll_hit" value, the category flags read again, the volume with its factor, the five calls of FUN_00eb6250, the "footcontact_speed" and the spell_rate and the scale values with their prints, the "no_buss" search and the category's arms (0xeb6be0 to 0xeb7995, 0xeb83ed to 0xeb85fe, 0xeb8a38 to 0xeb8adf, 0xeb99a3 to 0xeb9a9b and 0xeba9dc to 0xebaee1 and 0xebaf9e to 0xebafc0; of the arm of bit 2 set the component's look-up, the two speeds, the move factor and the position's copy, 0xeb7995 to 0xeb7a0e, 0xeb85fe to 0xeb861e and 0xeb8735 to 0xeb88cd, the emitter's own points and their store, 0xeb83ba to 0xeb83ed, 0xeb895b to 0xeb8a38, 0xebbaa8 to 0xebbadc and 0xeb8b59 to 0xeb8b85, the darkness_distance value, 0xeb8d50 to 0xeb8dcd, the two distances, 0xeb88cd to 0xeb8956 and 0xeb8b10 to 0xeb8bed, the distance's share under the owner's id 0, 0xeb8dfd to 0xeb8ef0, the manager's +0x2f8, 0xeb8ef0 to 0xeb8f22, the turn, 0xeb8f4e to 0xeb91a9, the value under the owner's id 1, 0xeb91a9 to 0xeb935f, and the direction's level with the arm's volume, 0xeb8f22 to 0xeb8f48 and 0xeb935f to 0xeb9ae2 less 0xeb99a3 to 0xeb9a9b, and the arm's volume's factors and its set, 0xeb9ae2 to 0xeb9cde, with the two ways out at 0xebba5d and 0xebbadc written as the other arm's and not read, and the owner's id 4 with the "impulse" and the "velocity" values, 0xeb9cde to 0xeba14e, and the owner's id 5 with the "ang_velocity" value, 0xeba14e to 0xeba40d, and the owner's ids 13 and 12 with the manager's slots 21 and 23 or the "ragdoll_slide" value, 0xeba40d to 0xeba706, and the owner's ids 15 and 10 with the "ragdoll_hit" value of this arm and the listener's depth_boy or depth_condor, 0xeba706 to 0xeba9dc, and the "rev_send" and "rev_send_ratio" values with their product given to the send 1, 0xebaee1 to 0xebb103 less 0xebaf9e to 0xebafc0, and the "del_send" and "del_send_ratio" values with their product given to the send 2, 0xebb103 to 0xebb30e, the "room_send_sub" value given to the send 3, 0xebb30e to 0xebb3fd, the filter (sceSndxInstanceSetFilter, in line), 0xebb3fd to 0xebb596, the instance's flags and the two calls of FUN_00ed6ef0, 0xebb596 to 0xebb635, and the motion handed to slot 14, 0xebb635 to 0xebb647; of 20,362 bytes, round 2556E): the matrices of 0xeb7a0e to 0xeb83ab and 0xeb861e to 0xeb8735, the call of FUN_00f0df90 at 0xeb8adf, the pitch of 0xeb8be4 to 0xeb8d50, the request's second switch from 0xebb647 is written whole and the fade's test behind it (to 0xebba51; sceSndxInstanceDoRelease and sceSndxInstanceGetFadeInfo in line; rounds 2562E and 2564E)
+// NONMATCHING: the head, the "LoopEnd" message and its other arm, the start through the callback handler's call, the join's first test, the category and the request's first tests, the direction's angle, the "ragdoll_hit" value, the category flags read again, the volume with its factor, the five calls of FUN_00eb6250, the "footcontact_speed" and the spell_rate and the scale values with their prints, the "no_buss" search and the category's arms (0xeb6be0 to 0xeb7995, 0xeb83ed to 0xeb85fe, 0xeb8a38 to 0xeb8adf, 0xeb99a3 to 0xeb9a9b and 0xeba9dc to 0xebaee1 and 0xebaf9e to 0xebafc0; of the arm of bit 2 set the component's look-up, the two speeds, the move factor and the position's copy, 0xeb7995 to 0xeb7a0e, 0xeb85fe to 0xeb861e and 0xeb8735 to 0xeb88cd, the emitter's own points and their store, 0xeb83ba to 0xeb83ed, 0xeb895b to 0xeb8a38, 0xebbaa8 to 0xebbadc and 0xeb8b59 to 0xeb8b85, the darkness_distance value, 0xeb8d50 to 0xeb8dcd, the two distances, 0xeb88cd to 0xeb8956 and 0xeb8b10 to 0xeb8bed, the distance's share under the owner's id 0, 0xeb8dfd to 0xeb8ef0, the manager's +0x2f8, 0xeb8ef0 to 0xeb8f22, the turn, 0xeb8f4e to 0xeb91a9, the value under the owner's id 1, 0xeb91a9 to 0xeb935f, and the direction's level with the arm's volume, 0xeb8f22 to 0xeb8f48 and 0xeb935f to 0xeb9ae2 less 0xeb99a3 to 0xeb9a9b, and the arm's volume's factors and its set, 0xeb9ae2 to 0xeb9cde, with the two ways out at 0xebba5d and 0xebbadc written as the other arm's and not read, and the owner's id 4 with the "impulse" and the "velocity" values, 0xeb9cde to 0xeba14e, and the owner's id 5 with the "ang_velocity" value, 0xeba14e to 0xeba40d, and the owner's ids 13 and 12 with the manager's slots 21 and 23 or the "ragdoll_slide" value, 0xeba40d to 0xeba706, and the owner's ids 15 and 10 with the "ragdoll_hit" value of this arm and the listener's depth_boy or depth_condor, 0xeba706 to 0xeba9dc, and the "rev_send" and "rev_send_ratio" values with their product given to the send 1, 0xebaee1 to 0xebb103 less 0xebaf9e to 0xebafc0, and the "del_send" and "del_send_ratio" values with their product given to the send 2, 0xebb103 to 0xebb30e, the "room_send_sub" value given to the send 3, 0xebb30e to 0xebb3fd, the filter (sceSndxInstanceSetFilter, in line), 0xebb3fd to 0xebb596, the instance's flags and the two calls of FUN_00ed6ef0, 0xebb596 to 0xebb635, and the motion handed to slot 14, 0xebb635 to 0xebb647; of 20,362 bytes, round 2556E): the matrices of 0xeb7a0e to 0xeb83ab and 0xeb861e to 0xeb8735 with their use and the pitch of 0xeb8be4 to 0xeb8d50 are written (round 2566E; neither stretch is equal); NOT WRITTEN: the call of FUN_00f0df90 with more than two points, 0xeb8adf to 0xeb8af8; ours is shorter than the base's 20,362 bytes; the request's second switch from 0xebb647 is written whole and the fade's test behind it (to 0xebba51; sceSndxInstanceDoRelease and sceSndxInstanceGetFadeInfo in line; rounds 2562E and 2564E)
 void Object00eb3c90::FUN_00eb6be0(Object016ba7f8 *emitter) /* derived name */
 {
     if (emitter->unknown68 != 0 || emitter->unknown6c >= 3) {
@@ -457,9 +510,62 @@ void Object00eb3c90::FUN_00eb6be0(Object016ba7f8 *emitter) /* derived name */
                     static_cast<Component00ff5660 *>(node->component(D_5946a58));
                 if (body) {
                     /* its +0x130 and +0x140 copied whole (0xeb7a1e and 0xeb7a5a,
-                 * 0xeb8735 and 0xeb873d); the two matrices between (0xeb7a0e
-                 * to 0xeb83a6, 0xeb868a to 0xeb872a) are not written */
+                 * 0xeb8735 and 0xeb873d) */
                     motion.linear = body->unknown130;
+                    /* the object at 0x5a8dd60 taken by value ahead of the rows' call (its
+                     * sixteen loads at 0xeb7a0e to 0xeb7b21, FUN_0134b9f0 at 0xeb7b3b with
+                     * the node's +0x140), their product (sixteen sums, 0xeb7b40 on) and its
+                     * inverse, or the object itself read anew (0xeb861e to 0xeb8680 where
+                     * the determinant is too small); the body's +0x130 through that matrix
+                     * as a point is the motion's position, its fourth float 1.0 (0xeb868a
+                     * to 0xeb872a) */
+                    const Matrix01343890 object(D_5a8dd60);
+                    Rows0134b9f0 rows;
+                    FUN_0134b9f0(&rows, node->unknown140.xyzw);
+                    const Matrix01343890 turned(
+                        rows.rows[0].x * object.rows[0].x + rows.rows[1].x * object.rows[0].y +
+                            rows.rows[2].x * object.rows[0].z + rows.rows[3].x * object.rows[0].w,
+                        rows.rows[0].y * object.rows[0].x + rows.rows[1].y * object.rows[0].y +
+                            rows.rows[2].y * object.rows[0].z + rows.rows[3].y * object.rows[0].w,
+                        rows.rows[0].z * object.rows[0].x + rows.rows[1].z * object.rows[0].y +
+                            rows.rows[2].z * object.rows[0].z + rows.rows[3].z * object.rows[0].w,
+                        rows.rows[0].w * object.rows[0].x + rows.rows[1].w * object.rows[0].y +
+                            rows.rows[2].w * object.rows[0].z + rows.rows[3].w * object.rows[0].w,
+                        rows.rows[0].x * object.rows[1].x + rows.rows[1].x * object.rows[1].y +
+                            rows.rows[2].x * object.rows[1].z + rows.rows[3].x * object.rows[1].w,
+                        rows.rows[0].y * object.rows[1].x + rows.rows[1].y * object.rows[1].y +
+                            rows.rows[2].y * object.rows[1].z + rows.rows[3].y * object.rows[1].w,
+                        rows.rows[0].z * object.rows[1].x + rows.rows[1].z * object.rows[1].y +
+                            rows.rows[2].z * object.rows[1].z + rows.rows[3].z * object.rows[1].w,
+                        rows.rows[0].w * object.rows[1].x + rows.rows[1].w * object.rows[1].y +
+                            rows.rows[2].w * object.rows[1].z + rows.rows[3].w * object.rows[1].w,
+                        rows.rows[0].x * object.rows[2].x + rows.rows[1].x * object.rows[2].y +
+                            rows.rows[2].x * object.rows[2].z + rows.rows[3].x * object.rows[2].w,
+                        rows.rows[0].y * object.rows[2].x + rows.rows[1].y * object.rows[2].y +
+                            rows.rows[2].y * object.rows[2].z + rows.rows[3].y * object.rows[2].w,
+                        rows.rows[0].z * object.rows[2].x + rows.rows[1].z * object.rows[2].y +
+                            rows.rows[2].z * object.rows[2].z + rows.rows[3].z * object.rows[2].w,
+                        rows.rows[0].w * object.rows[2].x + rows.rows[1].w * object.rows[2].y +
+                            rows.rows[2].w * object.rows[2].z + rows.rows[3].w * object.rows[2].w,
+                        rows.rows[0].x * object.rows[3].x + rows.rows[1].x * object.rows[3].y +
+                            rows.rows[2].x * object.rows[3].z + rows.rows[3].x * object.rows[3].w,
+                        rows.rows[0].y * object.rows[3].x + rows.rows[1].y * object.rows[3].y +
+                            rows.rows[2].y * object.rows[3].z + rows.rows[3].y * object.rows[3].w,
+                        rows.rows[0].z * object.rows[3].x + rows.rows[1].z * object.rows[3].y +
+                            rows.rows[2].z * object.rows[3].z + rows.rows[3].z * object.rows[3].w,
+                        rows.rows[0].w * object.rows[3].x + rows.rows[1].w * object.rows[3].y +
+                            rows.rows[2].w * object.rows[3].z + rows.rows[3].w * object.rows[3].w);
+                    Matrix01343890 back;
+                    if (!invert(&back, turned))
+                        back = D_5a8dd60;
+                    motion.position = Float4A(
+                        motion.linear.x * back.rows[0].x + motion.linear.y * back.rows[1].x +
+                            motion.linear.z * back.rows[2].x + back.rows[3].x,
+                        motion.linear.x * back.rows[0].y + motion.linear.y * back.rows[1].y +
+                            motion.linear.z * back.rows[2].y + back.rows[3].y,
+                        motion.linear.x * back.rows[0].z + motion.linear.y * back.rows[1].z +
+                            motion.linear.z * back.rows[2].z + back.rows[3].z,
+                        1.0f);
                     motion.angular = body->unknown140;
                 }
                 /* the two lengths: a square root by its estimate with one
@@ -567,8 +673,29 @@ void Object00eb3c90::FUN_00eb6be0(Object016ba7f8 *emitter) /* derived name */
             /* the emitter's additional_distance added (0xeb8bda), the sum kept
              * (`vmovss [rsp+0x1e0], xmm0` at 0xeb8bed) */
             distance += emitter->additional_distance;
-            /* the pitch (0xeb8be4 to 0xeb8d4b, the second distance under bit 5
-             * with it) is not written. The owner's id at +0x80 (`cmp dword
+            /* the pitch: the emitter's own (`vmovss xmm0, [r12+0xdc]` at 0xeb8bf6) and, with
+             * bit 5 of its flags (`test byte [r12+0xd4], 0x20` at 0xeb8be4), the share of the
+             * sound's speed (343.2 at 0x14da10c) in that speed with the way the distance grows
+             * in one step: the point's distance from the frame's offset now (0xeb8c5b to
+             * 0xeb8cd9) and with the frame's +0x70 and the motion's linear part added (0xeb8c52
+             * to 0xeb8d15), times the manager's doppler value (0xeb8d29); held between 0 and
+             * 4.0 (0xeb8d32 to 0xeb8d47, 4.0 at 0x14da110) and set (FUN_00ed7550 at 0xeb8d4b) */
+            float pitch = emitter->pitch;
+            if (emitter->flags & 0x20) {
+                const Float4 &from = listener->unknown48->offset;
+                const Float4 &step = listener->unknown48->unknown70;
+                const float nx = from.x - point.x;
+                const float ny = from.y - point.y;
+                const float nz = from.z - point.z;
+                const float now = sqrtf(nx * nx + ny * ny + nz * nz);
+                const float lx = (from.x + step.x) - (point.x + motion.linear.x);
+                const float ly = (from.y + step.y) - (point.y + motion.linear.y);
+                const float lz = (from.z + step.z) - (point.z + motion.linear.z);
+                const float later = sqrtf(lx * lx + ly * ly + lz * lz);
+                pitch = 343.2f / (later + 343.2f - now) * pitch * doppler2e8;
+            }
+            FUN_00ed7550(entry->handle(), pitch < 0.0f ? 0.0f : pitch < 4.0f ? pitch : 4.0f);
+            /* the owner's id at +0x80 (`cmp dword
              * [rax+0x80], 0; js` at 0xeb8d58): the emitter's darkness_distance,
              * read ahead of the state's call (`vmovss xmm0, [r12+0x178]` at
              * 0xeb8d65, kept at [rsp+0x1d0] over the call of 0xeb8d7c), set

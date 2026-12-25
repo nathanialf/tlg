@@ -66,9 +66,14 @@ void FUN_00790760(Float4 *out, float x, float y, float z, float referenceX, floa
 /* FUN_0078e160: slot 6 of the vtable at 0x16ad548 (the word at 0x16ad588). It starts with the base's
  * slot 6 in line (0x78e174 to 0x78e23b; that body is func_00775420.cpp's and keeps that file's w axis,
  * 0x5817a20: it arrives at the link), then sets this class's flags (0x78e242 to 0x78e28d) and the
- * body's state (0x78e294 to 0x78e2cd). */
-// NONMATCHING: a draft of the first two of nine stretches only (0x78e160 to 0x78e2cd of 2,952 bytes;
-// round 2504S); from slot 22's call at 0x78e2d7 on nothing is written
+ * body's state (0x78e294 to 0x78e2cd). The body's walker is taken once, ahead of slot 22's call
+ * (`mov rbx, [r14+0x68]` at 0x78e2cd, kept over the call; only the walker's fields are read through it,
+ * 0x78e2e1 to 0x78e302): where slot 22 answers, the walker's edge of its member's index is aimed at
+ * from the member's first point, which is copied whole with a float's alignment into a point of this
+ * function's own (`vmovups` at 0x78e2e8, `vmovaps` to the frame at 0x78e309: the read slot 17 makes
+ * of the pose's rotation, leaf_00790260.cpp) and handed on by its address (0x78e2f0). */
+// NONMATCHING: a draft of the first three of nine stretches only (0x78e160 to 0x78e311 of 2,952 bytes;
+// rounds 2504S and 2506S); from FUN_0075d110's call at 0x78e32d on nothing is written
 void Object016ad548::slot6(const Start00774760 *start)
 {
     Object00774560::slot6(start);
@@ -84,4 +89,10 @@ void Object016ad548::slot6(const Start00774760 *start)
     unknown70->unknown4[1] = 0.4f;
     unknown68->unknownc00->setUnknown60(0);
     unknown68->unknownc00->setUnknown64(unknown68->unknownb0c);
+    Object01367690 &walker = unknown68->walker53c0;
+    if (slot22()) {
+        Float4A point;
+        point = walker.member1c0.unknown0.unaligned();
+        FUN_0078ecf0(&walker.edges[walker.member1c0.unknown58], point);
+    }
 }

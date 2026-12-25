@@ -62,7 +62,15 @@ class Object016d21d8 : public Object016b9108 /* derived name */
 
   private:
     int unknown24; /* +0x24: zero from the constructor; not traced */
-    Name name28;   /* +0x28: released by the destructor (`mov eax, [rbx+0x28]; shl 5`) */
+
+  public:
+    /* +0x28: the registered "boneName" (a fact: the class is the registered
+     * RdNodePropertyWriter, type D_5947508, 0xb0 bytes, made by FUN_00d10e60), released by the
+     * destructor (`mov eax, [rbx+0x28]; shl 5`); public: FUN_00719c40, a member of another
+     * class, assigns it (0x71a379 to 0x71a3d0) */
+    Name boneName;
+
+  private:
     u8 unknown2c[0x4];
     int unknown30;   /* +0x30: zero from the constructor; not traced */
     int unknown34;   /* +0x34: zero from the constructor; not traced */

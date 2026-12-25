@@ -9,6 +9,7 @@
 #include "tlg_game_array01343a80.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object016ba058.h"
+#include "tlg_game_object016d21d8.h"
 
 /* derived names: the class whose vtable is at 0x16b9f78
  * (config/vtables.derived.base.txt, stored by its creator FUN_00d11040 and
@@ -31,6 +32,14 @@ class Object016b9f78 : public Object016ba058 /* derived name */
 
     virtual ~Object016b9f78();
 
+    /* the registered "rdNodePropertyWriters" (+0x60), one writer for each RdNode of the
+     * ragdoll: sized and filled in line by FUN_00719c40 (0x71a1b5 to 0x71a402) and indexed
+     * in line by FUN_00786cb0 (0x78b32a) */
+    RefArray0134f620<Object016d21d8> &writers() /* derived name */
+    {
+        return rdNodePropertyWriters;
+    }
+
   private:
     u32 kinematicTargetFilter;  /* +0x48 */
     int motionControlType;      /* +0x4c */
@@ -42,9 +51,14 @@ class Object016b9f78 : public Object016ba058 /* derived name */
      * the destructor tears the array down (`lea rdi, [rbx+0x60]; call
      * 0x134f620`) and releases the two references (the pointer cleared,
      * `cmp dword [r+8], 0xdeadc0de`, the count dropped) */
-    Array01343a80<Ref00503fb0<Object016b9108>> record60;
-    Ref00503fb0<Object016b9108> held78;
-    Ref00503fb0<Object016b9108> held80;
+    RefArray0134f620<Object016d21d8> rdNodePropertyWriters;
+
+  public:
+    /* +0x78, +0x80: the registered "ragdollPropertyWriter" and "debugPropertyWriter" (facts:
+     * leaf_00d15970.cpp's registration), each of the writers' class; public: FUN_00719c40, a
+     * member of another class, makes and names both (0x71a4e0 to 0x71a5f5, 0x71a647 on) */
+    Ref00503fb0<Object016d21d8> ragdollPropertyWriter;
+    Ref00503fb0<Object016d21d8> debugPropertyWriter;
 };
 
 static_assert(sizeof(Object016b9f78) == 0x88, "Object016b9f78: the registered size");

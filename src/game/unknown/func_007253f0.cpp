@@ -16,10 +16,14 @@
 #include "tlg_game_object014068b0.h"
 #include "tlg_game_object016a7650.h"
 #include "tlg_game_object016ac7c8.h"
+#include "tlg_game_object016b9f78.h"
 #include "tlg_game_object016c7cb8.h"
+#include "tlg_game_object016d21d8.h"
+#include "tlg_game_object05945a38.h"
 #include "tlg_game_physicsshape.h"
 #include "tlg_game_pointrotation.h"
 #include "tlg_game_query01345900.h"
+#include "tlg_game_rdnode.h"
 #include "tlg_game_rig00ca30a0.h"
 #include "tlg_game_rotationproduct.h"
 #include "tlg_game_scopedlock059458a4.h"
@@ -72,6 +76,10 @@ static inline void queryScene(Member013455b0 *segment,
 
 extern const char D_15cb5dd[9];
 extern const char D_15cb5e6[13];
+/* the names FUN_00719c40 gives the controller's two own writers: 7 and 5 characters (the
+ * lengths handed to Name's making, 0x71a59c and 0x71a707) */
+extern const char D_15b64a0[8];
+extern const char D_15b9838[6];
 
 Name D_5816dd0(D_15cb5dd, false);
 Name D_5816dd4(D_15cb5e6, false);
@@ -82,6 +90,10 @@ extern const Type00503fb0 *D_5946a58; /* RigidBodyExt's registered type */
 extern const Type00503fb0 *D_5946cc8; /* PhysicsShapeCapsule's registered type */
 extern const Type00503fb0 *D_5946d70; /* PhysicsShapeSphere's registered type */
 extern const Type00503fb0 *D_58143e0; /* CharacterControllerExt's registered type */
+extern Type00503fb0
+    *D_5947508; /* RdNodePropertyWriter's registered type, as leaf_00d15970.cpp has it */
+extern Type00503fb0
+    *D_5947510; /* RagdollController's registered type, as leaf_00d15970.cpp has it */
 
 /* derived names: what the step does behind the dynamics, each handed the character and the step's record
  * (0x723ebe to 0x723eed, 0x724054 to 0x72416f). Not written; what they return was not read */
@@ -184,8 +196,10 @@ static inline void addLocked(Object016b85e0 *node, Object016b9108 *child) /* der
  * (0x719e7a joins at 0x719ee9, ahead of 0x719f01). To 0x71a0ef: the object at +0xb38 put under the
  * node where it is under another, a mass asked for given to the body, the four nodes of the
  * character's own put under its node. */
-// NONMATCHING: written to 0x71a0ef of 0x719c40 to 0x71f1f8. The model, the child and the animation are set here
-// (0x719df8, 0x719e05, 0x719ec1) and read from 0x71a0f1 on, which is not written.
+// NONMATCHING: written to the debug writer's name (0x71a764) of 0x719c40 to 0x71f1f8. What stands
+// behind it and the two far ways out (0x71a94b, 0x71b25b) are not written; `model` (0x719df8) is read
+// by a stretch behind them. Inferred: `false` as the two names' second argument (the zero handed to
+// the name's making, 0x71a5a1 and 0x71a70c).
 void Object016ac7c8::FUN_00719c40(float elapsed)
 {
     ScopedLock059458a4 guard(lockad0);
@@ -230,6 +244,33 @@ void Object016ac7c8::FUN_00719c40(float elapsed)
         FUN_00c55dd0(entity12b8.get(), holder, 0);
     if (!entity1490.get()->parent)
         FUN_00c55dd0(entity1490.get(), holder, 0);
+    /* 0x71a0f1 to 0x71a11c: the ragdoll, the animation, then what the ragdoll holds at +0x258 */
+    if (child && animation && child->held258.get()) {
+        /* 0x71a122 to 0x71a17e: the ragdoll's RagdollController, the walk in line under the readers' count */
+        Object016b9f78 *controller = /* derived name */
+            static_cast<Object016b9f78 *>(child->componentInLine(D_5947510));
+        if (controller && !controller->unknown34) {
+            /* 0x71a1aa to 0x71a314: one writer's place for each RdNode, the count read once (0x71a1aa) */
+            const unsigned count = child->rdNodes().size();
+            controller->writers().setSize(count);
+            /* 0x71a316 on: the index signed (`movsxd r14, r12d`, 0x71a36f), the count read again (0x71a316) */
+            for (int i = 0; i < child->rdNodes().size(); ++i) {
+                Object016d21d8 *writer = /* derived name */
+                    static_cast<Object016d21d8 *>(FUN_00cbc5a0(D_5945a38, D_5947508, Name(), 0));
+                writer->boneName = child->rdNodes().at(i).get()->boneName;
+                controller->writers().slot(i).set(writer);
+            }
+            /* 0x71a4bd to 0x71a621: the controller's own writer made (the slot's address ahead of the
+             * call, 0x71a4e0), read back out of its slot (0x71a58a) and named */
+            controller->ragdollPropertyWriter.set(
+                static_cast<Object016d21d8 *>(FUN_00cbc5a0(D_5945a38, D_5947508, Name(), 0)));
+            controller->ragdollPropertyWriter.get()->boneName = Name(D_15b64a0, false);
+            /* 0x71a621 on: the debug writer, the same (0x71a647, 0x71a6f5) */
+            controller->debugPropertyWriter.set(
+                static_cast<Object016d21d8 *>(FUN_00cbc5a0(D_5945a38, D_5947508, Name(), 0)));
+            controller->debugPropertyWriter.get()->boneName = Name(D_15b9838, false);
+        }
+    }
 }
 
 /* derived name: the step's first half, ahead of the physics, under the lock at +0xad0: the messages

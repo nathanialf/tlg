@@ -57,8 +57,13 @@ class Object016d2178 : public Object016b85e0 /* derived name */
     int active; /* +0x238: tested by RagdollConstraintController's slot 10 (0x7acfae) */
 
   private:
-    Array01343a80<Ref00503fb0<class RdNode>> RdNode;       /* +0x240 */
-    Ref00503fb0<Object016b9108> held258;                   /* +0x258 */
+    Array01343a80<Ref00503fb0<class RdNode>> RdNode; /* +0x240 */
+
+  public:
+    /* +0x258; public: FUN_00719c40, a member of another class, tests it (0x71a10f to 0x71a11c) */
+    Ref00503fb0<Object016b9108> held258;
+
+  private:
     Array01343a80<int> parentIndices;                      /* +0x260 */
     Array01343a80<Ref00503fb0<Object016b9108>> Constraint; /* +0x278 */
     Array01343a80<int> constraintDataIndices;              /* +0x290 */

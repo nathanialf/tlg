@@ -5,12 +5,14 @@
  * Object00774560 is built from the name passed on (FUN_00774370), the Names
  * and the link cleared; then the body: the base's float at +0x7c, the Name
  * at +0xfc set to "jt_ProxySamplingA", interned as a copy (`xor
- * ecx, ecx`), and the link reset. */
+ * ecx, ecx`), the link reset and the two words behind it set (one store). */
 Object016ad548::Object016ad548(const Name &name) : Object00774560(name)
 {
     unknown7c = 0.2f;
     namefc = Name("jt_ProxySamplingA", false);
     link100.reset();
+    unknown130 = 0;
+    unknown134 = 0.5f;
 }
 
 /* derived name: the complete destructor: the body is empty; the members are released, last first, then the base's

@@ -25,11 +25,11 @@ class SoundListenerFrame /* derived name */
   public:
     Float4 rows[4]; /* +0x20 */
     Float4 offset;  /* +0x60 */
+    /* +0x70: three floats FUN_00eb6be0 adds to the offset's for the place one step on
+     * (`vaddss xmm2, xmm2, [rdx+0x70]` at 0xeb8c65, `[rdx+0x74]` at 0xeb8c6a, `[rdx+0x78]`
+     * at 0xeb8c52); that they are a Float4 is INFERRED from the sixteen bytes */
+    Float4 unknown70;
 
-  private:
-    u8 unknown70[0x10];
-
-  public:
     /* +0x80: FUN_00eb6be0 reads it where the emitter's slot 13 answers
      * below 0 (`vmovss xmm0, [rax+0x80]` at 0xeb8f76): the radius the frame
      * holds for an emitter without one (INFERRED from that use) */

@@ -186,10 +186,9 @@ class Object016ba7f8 : public Object01343880, public Base016d2068 /* derived nam
      * 0xeb8542, times the float at +0x84 of the listener's frame) */
     float gain;
 
-  private:
-    float pitch; /* +0xdc: registered */
+    /* +0xdc: registered; FUN_00eb6be0 reads it (`vmovss xmm0, [r12+0xdc]` at 0xeb8bf6) */
+    float pitch;
 
-  public:
     /* +0xe0 and +0xe4: registered; FUN_00eb6be0 multiplies them (`vmovss xmm0,
      * [r12+0xe4]` at 0xeb8e0f, `vmulss xmm0, xmm0, [r12+0xe0]` at 0xeb8e20) */
     float maxDistance;
