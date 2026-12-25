@@ -80,24 +80,32 @@ static inline float distance(const Float4A &a, const Float4A &b) /* derived name
     return sqrtf(x * x + y * y + z * z);
 }
 
-/* derived name: a vector laid flat and made of unit length in place, zero where
- * it is shorter than 0.00001, its w kept, and the length it had on the ground:
- * leaf_0021f350.cpp's unitOr() with y 0. The one chosen is read whole ahead of
- * the first store (0x754023 to 0x75402f) */
-static inline float normalizeLevel(Float4A &v)
+/* derived name: one of two vectors by one answer, the address chosen (0x753fea,
+ * 0x754000): tlg_game_vector.h's select() with a single answer */
+static inline Float4A select(const Float4Data &a, const Float4Data &b, bool second)
 {
-    v.y = 0.0f;
+    const Float4Data &chosen = second ? b : a;
+    return Float4A(chosen.x, chosen.y, chosen.z, chosen.w);
+}
+
+/* derived name: a vector made of unit length in place, zero where it is shorter
+ * than 0.00001, its w kept, and the length it had. It squares all three lanes:
+ * the one site lays the vector flat first, as directionXZ() of func_0045f8f0.cpp
+ * does ahead of normalized(). The lengths, the quotient and the zero are
+ * temporaries of the two choices, as normalized()'s are (rbp-0x40, rbp-0x50 and
+ * rbp-0x60, the zero made last: 0x753fe5, 0x754004, 0x75401e). The one chosen is
+ * read whole ahead of the first store (0x754023 to 0x75402f) */
+static inline float normalizeOrZero(Float4A &v)
+{
     const float length = sqrtf(v.x * v.x + v.y * v.y + v.z * v.z);
     const bool tiny = length < 0.00001f;
-    const Float4A lengths(length, length, length, length);
-    const Float4Data &divisor = tiny ? FLOAT4_ONE : static_cast<const Float4Data &>(lengths);
-    const Float4A quotient(v.x / divisor.x, v.y / divisor.y, v.z / divisor.z, v.w / divisor.w);
-    const Float4A zero(0.0f, 0.0f, 0.0f, 0.0f);
-    const Float4A &unit = tiny ? zero : quotient;
-    const float x = unit.x, y = unit.y, z = unit.z;
-    v.x = x;
-    v.y = y;
-    v.z = z;
+    const Float4A divisor = select(Float4A(length, length, length, length), FLOAT4_ONE, tiny);
+    const Float4A unit =
+        select(Float4A(v.x / divisor.x, v.y / divisor.y, v.z / divisor.z, v.w / divisor.w),
+               Float4A(0.0f, 0.0f, 0.0f, 0.0f), tiny);
+    v.x = unit.x;
+    v.y = unit.y;
+    v.z = unit.z;
     return length;
 }
 
@@ -106,7 +114,6 @@ static inline float normalizeLevel(Float4A &v)
  * nearer end up to the reach or the edge's middle, the way to the second point
  * on the ground with a sign (below 0 against the edge's direction), and the
  * angles of the edge and of that way seen from the rotation */
-// NONMATCHING: 263 of 303 instructions alike, 1354 bytes of 1353 (round 2564C): the two lengths' registers from 0x753da1 on.
 void Object007540e0::FUN_00753b90(Target007540e0 *target, int index, const PathPoint00b0bbf0 *edge,
                                   const Float4A &point, const Float4A &turn,
                                   const Float4A &position, const Float4A &d)
@@ -130,20 +137,26 @@ void Object007540e0::FUN_00753b90(Target007540e0 *target, int index, const PathP
     const float ratio = (away < limit ? away : limit) / limit;
     const float weight = ratio < 0.0f ? 0.0f : (ratio < 1.0f ? ratio : 1.0f);
     const Float4A way(d.x - point.x, d.y - point.y, d.z - point.z, d.w);
-    /* both sums stand ahead of both roots, the whole one made from the ground's (0x753de7, 0x753def), and
-     * the whole one's root ahead of the ground's (0x753e2f, 0x753e45) */
-    const float lengthSquaredXZ = way.x * way.x + way.z * way.z;
-    const float lengthSquared = lengthSquaredXZ + way.y * way.y;
+    /* the lanes are read one after the other and squared in that order: y's square keeps the register the
+     * whole sum takes over (0x753da1, 0x753def) */
+    const float x = way.x, y = way.y, z = way.z;
+    /* both sums stand ahead of both roots (0x753de7, 0x753def), and the whole one's root ahead of the
+     * ground's (0x753e2f, 0x753e45) */
+    const float lengthSquared = x * x + y * y + z * z;
+    const float lengthSquaredXZ = x * x + z * z;
     const float length = sqrtf(lengthSquared);
     const float distanceXZ = sqrtf(lengthSquaredXZ);
     const float scale = lengthSquared - 1e-5f * 1e-5f > 0.0f ? 1.0f / length : 0.0f;
     const float along =
         (way.x * edge->direction.x + way.y * edge->direction.y + way.z * edge->direction.z) * scale;
+    /* the sign is chosen ahead of the stores: the negated length is made ahead of the point's load
+     * (0x753e73, 0x753e7f) */
+    const float wayAlong = along >= 0.0f ? distanceXZ : -distanceXZ;
     target->point = point;
     target->nearEnd = nearEnd;
     target->farEnd = farEnd;
     target->distance = length;
-    target->wayAlong = along >= 0.0f ? distanceXZ : -distanceXZ;
+    target->wayAlong = wayAlong;
     target->distanceXZ = distanceXZ;
     target->height = point.y - position.y;
     target->isSet = 1;
@@ -156,7 +169,8 @@ void Object007540e0::FUN_00753b90(Target007540e0 *target, int index, const PathP
     target->angle = 0.0f;
     Float4A local;
     FUN_01343bb0(&local, way, Float4A(-turn.x, -turn.y, -turn.z, turn.w));
-    if (normalizeLevel(local) > 0.00001f) {
+    local.y = 0.0f; /* the sum has no y (0x753fa1), nor has the division (0x75400d) */
+    if (normalizeOrZero(local) > 0.00001f) {
         const Float4A turned(Object0020d4b0(Float4A(0.0f, 0.0f, 1.0f, 0.0f), local).rotation.xyzw);
         Float4A axis;
         float angle = FUN_0134bb20(turned, axis);
@@ -191,7 +205,7 @@ void Object007540e0::FUN_007540e0(Target007540e0 *target, int index, const PathP
         request.index = index;
         request.upward = upward;
         request.point = point;
-        request.id = flags;
+        request.flags = flags;
         FUN_007a5aa0(edges, &request);
         target->answers.hasFound[0] = request.answered != 0;
         if (target->answers.hasFound[0]) {
@@ -204,7 +218,7 @@ void Object007540e0::FUN_007540e0(Target007540e0 *target, int index, const PathP
         request.index = index;
         request.upward = !upward;
         request.point = point;
-        request.id = flags;
+        request.flags = flags;
         FUN_007a5aa0(edges, &request);
         target->answers.hasFound[1] = request.answered != 0;
         if (target->answers.hasFound[1]) {
@@ -218,7 +232,7 @@ void Object007540e0::FUN_007540e0(Target007540e0 *target, int index, const PathP
         request.index = index;
         request.upward = upward;
         request.point = point;
-        request.id = otherFlags;
+        request.flags = otherFlags;
         request.unknown8 = isWithout;
         FUN_007a5aa0(edges, &request);
         target->otherAnswers.hasFound[0] = request.answered != 0;
@@ -232,7 +246,7 @@ void Object007540e0::FUN_007540e0(Target007540e0 *target, int index, const PathP
         request.index = index;
         request.upward = !upward;
         request.point = point;
-        request.id = otherFlags;
+        request.flags = otherFlags;
         request.unknown8 = isWithout;
         FUN_007a5aa0(edges, &request);
         target->otherAnswers.hasFound[1] = request.answered != 0;

@@ -104,15 +104,22 @@ class Object016ba8e0 /* derived name */
   private:
     ObjectList00ce2900<Object016ba7c0> listc0; /* +0xc0 */
     Array01343a80<Named013b9d70> namedF8;      /* +0xf8 */
-    Array01343a80<Name> names110;              /* +0x110 */
-    int unknown128;                            /* +0x128 */
-    float unknown12c;                          /* +0x12c: 1 from the constructor */
-    bool unknown130;                           /* +0x130 */
-    bool unknown131;                           /* +0x131 */
-    int unknown134;                            /* +0x134 */
-    bool unknown138;                           /* +0x138 */
-    int unknown13c;                            /* +0x13c: slots 11 and 12 */
-    int unknown140;                            /* +0x140: slot 20 */
+
+  protected:
+    /* +0x110: the ended emitters, each a pair of names, the emitter's and its
+     * parent's: Object00eb3c90's FUN_00eb6660 adds them, FUN_00a45680 hands
+     * them to the scripts */
+    Array01343a80<Name> names110;
+
+  private:
+    int unknown128;   /* +0x128 */
+    float unknown12c; /* +0x12c: 1 from the constructor */
+    bool unknown130;  /* +0x130 */
+    bool unknown131;  /* +0x131 */
+    int unknown134;   /* +0x134 */
+    bool unknown138;  /* +0x138 */
+    int unknown13c;   /* +0x13c: slots 11 and 12 */
+    int unknown140;   /* +0x140: slot 20 */
     float unknown144; /* +0x144: slots 20 and 21; the constructor leaves it */
     float unknown148; /* +0x148: slots 22 and 23; the constructor leaves it */
     int unknown14c;   /* +0x14c: slots 13 and 14 */

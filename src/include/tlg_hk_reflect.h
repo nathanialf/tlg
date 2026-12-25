@@ -8920,14 +8920,20 @@ class hknpCompressedMeshShapeInternals::KeyMask : public hknpShapeKeyMask
 struct alignas(16) hknpShapeQueryInfo /* derived name */
 {
     /* No body, no shape, an empty key path, no transform and no mask, a unit
-     * scale and no offset (in line ahead of the broad phase's ray cast over
-     * a leaf's boxes, 0x1443d3 to 0x144449). */
+     * scale and no offset (in line ahead of the broad phase's ray cast and
+     * point query over a leaf's boxes, 0x1443d3 to 0x144449 and 0x145e09 to
+     * 0x145e71: the key path's own -1 ahead of every clear, the word at +0x34
+     * behind the scale). */
     hknpShapeQueryInfo()
-        : body(HK_NULL), unknown8(HK_NULL), unknown10(HK_NULL), shapeToWorld(HK_NULL),
-          mask(HK_NULL), flag30(false)
     {
-        unknown34 = 0;
+        body = HK_NULL;
+        unknown8 = HK_NULL;
+        unknown10 = HK_NULL;
+        shapeToWorld = HK_NULL;
+        mask = HK_NULL;
+        flag30 = false;
         shapeScale = _mm_set1_ps(1.0f);
+        unknown34 = 0;
         shapeScaleOffset = _mm_setzero_ps();
         unknown38 = 0.0f;
     }
@@ -13364,7 +13370,9 @@ struct hknpWorld {
     /* Handed first to the broad phase's pair walk (0x174eea). derived
      * name. */
     struct hknpCollisionDispatcher *collisionDispatcher; /* derived name */
-    u8 unknown270[8];
+    /* Handed to the broad phase's point query, whose context takes it
+     * (0x145c3d). derived name. */
+    const hknpCollisionQueryDispatcher *collisionQueryDispatcher;
     hkBool enabled278;
     u8 unknown279[7];
     u8 unknown280[0x108];
@@ -15203,9 +15211,8 @@ inline hknpCollisionQueryContext::~hknpCollisionQueryContext()
  * was last outside of (derived names; 0x14a090, the queries 0x55b05,
  * 0x1080ba and 0x10a8bb): the query's position at +0x20 and its maximum
  * distance at +0x30. */
-struct PointQuery0014a090 /* derived name */
+struct PointQuery0014a090 : public hknpCollisionQuery /* derived name */
 {
-    u8 unknown0[0x20];
     Vec4 position;     /* derived name */
     float maxDistance; /* derived name */
 };

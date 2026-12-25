@@ -51,6 +51,17 @@ class Object016ba7f8 : public Object01343880, public Base016d2068 /* derived nam
   public:
     Object016ba7f8(const Name &name);
     virtual ~Object016ba7f8();
+    /* slots 9 to 15, the class's own (the vtable ends behind them), named by
+     * their implementation here where it is no other slot's; 9, 10, 14 and 15
+     * hold the shared empty function FUN_001af750. void and no parameters
+     * where none is traced */
+    virtual void slot9(float time); /* derived name; FUN_00b4b3d0 in Object016b64f8 */
+    virtual void slot10();          /* derived name */
+    virtual Name FUN_0057e840();    /* derived name; slot 11: a name (0xeb726b) */
+    virtual void FUN_013b9b70();    /* derived name; slot 12 */
+    virtual void FUN_000790c0();    /* derived name; slot 13 */
+    virtual void slot14();          /* derived name; FUN_00b4b9b0 in Object016b64f8 */
+    virtual void slot15();          /* derived name; the emitter has ended (0xeb680a) */
 
   private:
     void *unknown48;                              /* +0x48 */

@@ -39,7 +39,7 @@ void FUN_007563b0(Part00799560 *part, TrackerC00799560 *tracker, const Float4A &
         request.index = tracker->values.index;
         request.upward = upward;
         request.point = tracker->unknown0;
-        request.id = part->id;
+        request.flags = part->id;
         FUN_007a5aa0(part->records.begin(), &request);
         part->tracker.values.hasFound[0] = request.answered != 0;
         if (part->tracker.values.hasFound[0])
@@ -50,7 +50,7 @@ void FUN_007563b0(Part00799560 *part, TrackerC00799560 *tracker, const Float4A &
         request.index = tracker->values.index;
         request.upward = !upward;
         request.point = tracker->unknown0;
-        request.id = part->id;
+        request.flags = part->id;
         FUN_007a5aa0(part->records.begin(), &request);
         part->tracker.values.hasFound[1] = request.answered != 0;
         if (part->tracker.values.hasFound[1])

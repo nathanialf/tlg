@@ -7718,6 +7718,14 @@ class BroadPhaseLayers00142a40 : public hknpWorldObject1e0 /* derived name */
                       const hknpBody *bodies, const void *argument4, const hkIntSpaceUtil &intSpace,
                       hknpCollisionQueryCollector *collector) const;
 
+    /* A point's nearest bodies (0x145ad0, timed as "TtQueryPoint"): each
+     * layer's tree the query's filter lets through walked with a query
+     * context of its own over two triangles on the stack, the world's
+     * dispatcher and codec given to it. derived name. */
+    void FUN_00145ad0(const PointQuery0014a090 &query, const hknpBody *bodies,
+                      const hknpWorld *world, const hkIntSpaceUtil &intSpace,
+                      hknpCollisionQueryCollector *collector) const;
+
     hkRefPtr<hknpBroadPhaseConfig> config; /* derived name: the world's (0x4999d) */
     BroadPhaseTree00142a40 *trees[8];
     bool flag50[8];

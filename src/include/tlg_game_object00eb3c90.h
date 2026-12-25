@@ -36,6 +36,9 @@ class Object00eb3c90 /* derived name */ : public Object016ba8e0
     virtual void FUN_00eb6220() const;                     /* derived name; slot 19 */
     virtual void FUN_00ebe2a0(const char *name, float value); /* derived name; slot 24 */
 
+    /* an ended emitter put on names110 with its parent's name (leaf_00eb6660.cpp) */
+    void FUN_00eb6660(Object016ba7f8 *emitter, const Name &parent); /* derived name */
+
   private:
     u8 unknown18c[0x10c]; /* +0x18c: behind the base's last word; not traced */
     /* the fields below are typed from the constructor's stores (0xeb3cb4 to

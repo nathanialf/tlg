@@ -19,7 +19,7 @@ void Object01367690::FUN_00759270(Member01367690 *target, int index, const PathP
         request.index = index;
         request.upward = edge.end.y >= edge.position.y;
         request.point = target->unknown0;
-        request.id = id;
+        request.flags = id;
         request.reach = reach;
         FUN_007a5aa0(edges, &request);
         target->unknown64[4] = request.found;
@@ -29,7 +29,7 @@ void Object01367690::FUN_00759270(Member01367690 *target, int index, const PathP
         request.index = index;
         request.upward = edge.end.y < edge.position.y;
         request.point = target->unknown0;
-        request.id = id;
+        request.flags = id;
         request.reach = reach;
         FUN_007a5aa0(edges, &request);
         target->unknown64[5] = request.found;

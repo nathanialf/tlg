@@ -11,9 +11,11 @@
 #include "tlg_types.h"
 
 /* derived names: what FUN_007a5aa0 is asked: the edge to start from, which
- * way along it, the walker's id and reach, the point sought; it answers at
- * +0x38 and keeps the indices it passed in its array of 64 at +0x58. The
- * constructor's values are 0, 1, 0, 0 (0x1535880), 2.0 at +0x10, the point
+ * way along it, the flags each edge's own are tested against (0x7a5bc4,
+ * 0x7a5c94) and which answer ends the walk (0x7a5b9f: with +0x8 zero the first
+ * edge without one of them, else the first with one), the reach, the point
+ * sought; it answers at +0x38 and keeps the indices it passed in its array of
+ * 64 at +0x58. The constructor's values are 0, 1, 0, 0 (0x1535880), 2.0 at +0x10, the point
  * 0, 0, 0, 1 (0x1535890) and 0 at +0x30. */
 struct Request00759270 { /* derived name */
 
@@ -31,7 +33,7 @@ struct Request00759270 { /* derived name */
         index = 0;
         upward = 1;
         unknown8 = 0;
-        id = 0;
+        flags = 0;
         reach = 2.0f;
         point = Vector4(0.0f, 0.0f, 0.0f, 1.0f).floats();
         answered = 0;
@@ -41,7 +43,7 @@ struct Request00759270 { /* derived name */
     int index;    /* +0x0 */
     int upward;   /* +0x4 */
     int unknown8; /* +0x8 */
-    int id;       /* +0xc */
+    int flags;    /* +0xc */
     float reach;  /* +0x10 */
     u8 unknown14[0xc];
     Float4A point; /* +0x20 */
