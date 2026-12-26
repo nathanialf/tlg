@@ -32,6 +32,14 @@ WayEnds01367690 WayEnds01367690::ordered(const Float4A &first, const Float4A &se
                            (forward ? second : first).unaligned());
 }
 
+/* derived name: in line at the link in func_00790530.cpp's FUN_0078e160 (0x78e7ef to 0x78e7ff) and
+ * FUN_0078ef00, whose reference direction is handed on by its address: its lanes stay integers up to
+ * here (0x78f1b9 to 0x78f1cd) */
+float alongSide(const Float4A &direction, const Float4 &side)
+{
+    return direction.x * side.x + direction.y * side.y + direction.z * side.z;
+}
+
 /* derived name: how far along the way between `ends` the plane whose normal is `side`, `offset`
  * along it, cuts it, as a share of the way; nothing or all, by the end nearer to `point`, where it
  * does not. In line at the link in FUN_0078e160 (0x78e56b to 0x78e68d, 0x78e906 to 0x78ea43) and

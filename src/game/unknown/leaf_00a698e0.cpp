@@ -68,7 +68,7 @@ void FUN_00a698e0(Array01343a80<Record01344560> *records, Array01343a80<int> *wo
         found.index = -1;
         FUN_00a6f1b0(&found, ids[i], sides[i], number, unknown4,
                      static_cast<const Array01343a80<int> *>(unknown5), alongs[i], 0,
-                     Float4A(i == 0 ? -1.0f : 1.0f, 0.0f, 0.0f, 1.0f), triangles, contacts, contact,
+                     Float4A(0.0f, i == 0 ? -1.0f : 1.0f, 0.0f, 1.0f), triangles, contacts, contact,
                      groundMask, 0, 0, heap);
         if (found.index < 0)
             continue;
@@ -98,7 +98,8 @@ void FUN_00a698e0(Array01343a80<Record01344560> *records, Array01343a80<int> *wo
         words->push(ids[i]);
         float length = made[i].unknownb0;
         int closed = 0;
-        const Float4A direction(i == 0 ? -1.0f : 1.0f, 0.0f, 0.0f, 1.0f);
+        /* up or down: the y lane (0xa6a847, 0xa6a8bf, 0xa6a8c9) */
+        const Float4A direction(0.0f, i == 0 ? -1.0f : 1.0f, 0.0f, 1.0f);
         FUN_00a710f0(records, words, &length, &closed, number, unknown4, alongs[i], unknown5, first,
                      ids[i], sides[i], colour, darkColour, direction, triangles, contacts, contact,
                      groundMask, 0, unknown15, unknown17,
@@ -128,12 +129,14 @@ void FUN_00a698e0(Array01343a80<Record01344560> *records, Array01343a80<int> *wo
         /* the last record drawn out to the contact's length (0xa6ab33 to 0xa6abe1) */
         const float before = length;
         if (drawnOut) {
-            const float rest = contact->x - length;
+            /* read once and kept as the new length (0xa6ab3d, 0xa6abe1) */
+            const float whole = contact->x;
+            const float rest = whole - length;
             Record01344560 &last = records->at(records->size() - 1);
             last.unknown10 = last.unknown10 + last.unknown30 * rest;
             last.unknown60 = last.unknown60 + last.unknown80 * rest;
             last.unknownb0 += rest;
-            length = contact->x;
+            length = whole;
         }
 
         Record013398d0 result;

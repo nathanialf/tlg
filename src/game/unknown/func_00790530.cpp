@@ -9,7 +9,6 @@
 #include "tlg_game_vector.h"
 #include "tlg_game_quaternion.h"
 #include "tlg_game_rotation.h"
-#include "tlg_game_rotationaxis.h"
 #include "tlg_game_up0078e160.h"
 #include "tlg_game_object016ad548.h"
 #include "tlg_game_object00c14000.h"
@@ -254,8 +253,7 @@ void Object016ad548::slot6(const Start00774760 *start)
         Record0136ad80 record;
         /* the record's own type, as FUN_0078ef00 keeps its flag (made at 0x78e7ff, ahead of the
          * second test at 0x78e801) */
-        const int against =
-            reference.x * way.side.x + reference.y * way.side.y + reference.z * way.side.z < 0.0f;
+        const int against = alongSide(reference, way.side) < 0.0f;
         /* the way's end is aimed at, its address taken ahead of the edge's store (0x78e7ac,
          * 0x78e7e2), and the first point's put over it where the reference points along the
          * side (0x78e805: the end's register is the one written); moved whole (0x78e812) */
@@ -352,10 +350,11 @@ void Object016ad548::slot6(const Start00774760 *start)
  * (0x78ffbc to 0x78fff3) is put behind the step's (0x78fff8 to 0x79003e), as trackMember
  * (func_00775420.cpp) makes its own, and the sides are handed on with it, the step's point and the
  * body, read again (0x790043 to 0x790059). */
-// NONMATCHING: every stretch of the base has its statements; 4,479 bytes of its 4,479, 751 of its 828
-// instructions alike with registers masked; not equal: the reference (0x78f036 to 0x78f20f), the
-// stride's home (0x78f897 to 0x78f932), the place (0x78f998 to 0x78faa6), the cut's share
-// (0x78fdfd to 0x78fe05)
+// NONMATCHING: every stretch of the base has its statements; 4,495 bytes of its 4,479, 809 of its 828
+// instructions alike with registers masked; not equal: the sum along the edge's side (0x78f1c5 to
+// 0x78f20b, and by registers 0x78f075 to 0x78f08f), the edges' register (0x78f334, 0x78f44d to
+// 0x78f4bb), the stride's home (0x78f897 to 0x78f932), the order of the cut's factors (0x78fdfd to
+// 0x78fe05)
 void Object016ad548::slot9(const Start00774760 *step)
 {
     unknown68->rotation.xyzw = Float4A(VECTOR_W);
@@ -402,16 +401,13 @@ void Object016ad548::slot9(const Start00774760 *step)
         /* the step's up axis is made ahead of the name's test, as slot 6 makes its own (its 1.0 is
          * loaded at 0x78f036, the test is at 0x78f0fc), of a copy of the rotation, whose lanes are
          * integers up to the first product (0x78f12b to 0x78f15b), and written over where the name is
-         * D_5818344 (0x78f104, 0x78f10b); the reference is a copy of it: the lanes of either are
-         * integers up to here (0x78f1b9 to 0x78f1cd) */
-        Float4A chosen = rotationUp(rotation.unaligned()); /* derived name */
+         * D_5818344 (0x78f104, 0x78f10b) */
+        Float4A reference = rotationUp(rotation.unaligned());
         if (name138 == D_5818344)
-            chosen = Float4A(VECTOR_Y);
-        const Float4A reference(chosen);
-        /* the reference's three lanes are read ahead of the first product (0x78f1c5 to 0x78f1cd,
-         * 0x78f1f3) */
-        const float along =
-            dot(reference.x, reference.y, reference.z, edge.side.x, edge.side.y, edge.side.z);
+            reference = Float4A(VECTOR_Y);
+        /* the reference is handed on by its address: its three lanes are integers up to here
+         * (0x78f1b9 to 0x78f1cd) and read ahead of the first product (0x78f1f3) */
+        const float along = alongSide(reference, edge.side);
         const float side = step->unknown74;
         FUN_01343890(&matrix, stepRotation, stepPoint);
         /* the step's float is tested a second time in the arm of its own sign (0x78f246), and the
@@ -436,10 +432,12 @@ void Object016ad548::slot9(const Start00774760 *step)
         Float4A up;
         FUN_007a5d90(&up.x, walker.edges, foundIndex, record.unknown50, 0, walker.edgeReach,
                      record.unknown34);
-        const bool rising =
-            reference.x * found.side.x + reference.y * found.side.y + reference.z * found.side.z >=
-            0.0f;
-        const WayEnds01367690 ends = WayEnds01367690::ordered(found.position, found.end, rising);
+        const bool rising = alongSide(reference, found.side) >= 0.0f;
+        /* the first end is chosen and copied (0x78f3c5, 0x78f3c9) ahead of the second's choice
+         * (0x78f3d0, 0x78f3dc): one after the other, where slot 6 chooses both first (0x78e8f0) */
+        WayEnds01367690 ends;
+        ends.from = (rising ? found.position : found.end).unaligned();
+        ends.to = (rising ? found.end : found.position).unaligned();
         Float4 way(found.side);
         if (!rising) {
             way.x = -way.x;
@@ -495,17 +493,27 @@ void Object016ad548::slot9(const Start00774760 *step)
         const Float4A place(ends.from + moved * Vector0077bac0(way.x, way.y, way.z));
         if (IsTransitEnter) {
             /* the joint's offset is read whole (0x78f97a to 0x78f98a), the place taken off it and the
-             * start's point added, its w kept (0x78f992 to 0x78f9b7), as the fade's below */
-            const Float4A apart = /* derived name */
-                (Vector0077bac0(offset) - Vector0077bac0(place)) + step->pointe0;
+             * start's point added, its w kept (0x78f992 to 0x78f9b7), lane by lane: y is finished
+             * (0x78f9a2) ahead of z's first step (0x78f9aa) */
+            const Vector0077bac0 reach(offset);                      /* derived name */
+            const Float4A apart(reach.x - place.x + step->pointe0.x, /* derived name */
+                                reach.y - place.y + step->pointe0.y,
+                                reach.z - place.z + step->pointe0.z, step->pointe0.w);
             unknownd0 = Float4(apart.x, apart.y, apart.z, apart.w);
         }
         const Vector0077bac0 start(unknownd0.x, unknownd0.y, unknownd0.z);
         /* the fade's three lanes are read (0x78f9e7 to 0x78f9fb) ahead of the offset's (0x78fa05 to
-         * 0x78fa15), which are read again on the way that does not enter; the place is added first
-         * (0x78fa76 to 0x78fa8d), its w kept, then the offset taken off (0x78fa83 to 0x78faa6) */
-        const Vector0077bac0 faded =
-            unknown84 * (Vector0077bac0(VECTOR_W.floats()) - start) + start;
+         * 0x78fa15), which are read again on the way that does not enter; this file's w axis is read
+         * whole (0x78fa1d, 0x78fa2f, 0x78fa37: each lane in a register of its own) and the fade is
+         * made of it lane by lane (0x78fa5a to 0x78fa62 x's, whose register y's first step takes at
+         * 0x78fa66); the place is added first (0x78fa76 to 0x78fa8d), its w kept, then the offset
+         * taken off (0x78fa83 to 0x78faa6). The transition's fraction is read once (0x78fa25), ahead
+         * of the axis: it is the second factor of each product (0x78fa5e, 0x78fa6e, 0x78fa72) */
+        const float fraction = unknown84;              /* derived name */
+        const Vector0077bac0 still(VECTOR_W.floats()); /* derived name */
+        const Vector0077bac0 faded((still.x - start.x) * fraction + start.x,
+                                   (still.y - start.y) * fraction + start.y,
+                                   (still.z - start.z) * fraction + start.z);
         const Float4A reached = faded + place;
         const Float4A goal(reached.x - offset.x, reached.y - offset.y, reached.z - offset.z,
                            reached.w);

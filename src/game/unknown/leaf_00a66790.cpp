@@ -1,5 +1,6 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_array.h"
+#include "tlg_game_plane_clip.h"
 #include "tlg_libc.h"
 #include "tlg_math.h"
 
@@ -7,18 +8,29 @@
  * 0x16b2358 (config/vtables.derived.base.txt): it stores the vtable and releases
  * the block the pointer at +0x40 holds (tlg_game_block.h). The destructor is
  * the class's key function, so this file emits the vtable; the deleting one
- * is the compiler's. The other members are not traced. */
+ * is the compiler's. */
 class Object00a66790 /* derived name */
 {
   public:
-    virtual void slot0(); /* derived name; FUN_00a66ab0, not traced */
-    virtual void slot1(); /* derived name; FUN_00a66f50 */
+    virtual int clip(Float4A *a, Float4A *b) const; /* derived name; FUN_00a66ab0 */
+    virtual void slot1();                           /* derived name; FUN_00a66f50 */
     virtual ~Object00a66790();
 
     void set(const Float4A &size, const Float4A &rotation,
              const Float4A &position); /* derived name */
 
   private:
+    /* whether a point in the box's own space lies within its bounds: asked of each
+     * end (0xa66dd1 to 0xa66e13, 0xa66e15 to 0xa66e6c) */
+    bool isInside(const Float4A &p) const /* derived name */
+    {
+        bool isWithin = false;
+        if (boundsMin.x <= p.x && p.x <= boundsMax.x && boundsMin.y <= p.y && p.y <= boundsMax.y &&
+            boundsMin.z <= p.z && p.z <= boundsMax.z)
+            isWithin = true;
+        return isWithin;
+    }
+
     u8 unknown8[0x8];
     /* +0x10: half the box's size on each axis (slot 1 places the centres
      * of its faces with them), its w the size's */
@@ -62,6 +74,51 @@ void Object00a66790::slot1()
 }
 
 Object00a66790::~Object00a66790() {}
+
+/* derived names: the difference of two points and a point moved by an offset, the
+ * point's w kept */
+static inline Float4A operator-(const Float4A &a, const Float4A &b)
+{
+    return Float4A(a.x - b.x, a.y - b.y, a.z - b.z, a.w);
+}
+
+static inline Float4A moved(const Float4A &point, const Float4A &offset) /* derived name */
+{
+    return Float4A(offset.x + point.x, offset.y + point.y, offset.z + point.z, point.w);
+}
+
+/* derived name: slot 0, FUN_00a66ab0: the segment from a to b cut by the box:
+ * its ends taken into the box's space, 0 when a face has both of them behind
+ * it, then cut by each face in turn; 0 when an end is still outside the
+ * bounds, else 1, the ends taken back and written */
+// NONMATCHING: 1,185 bytes against 1,177, 176 of 262 alike (round 2718C): the frame, the first loop, the bounds and
+// the way back are the base's but for registers. Left: the second loop (0xa66cb0 to 0xa66dc4): the build carries the
+// start's three lanes through copies at the loop's end, which the base does not make, and loads the plane's z ahead of
+// its w; the registers of both loops follow from it
+int Object00a66790::clip(Float4A *a, Float4A *b) const
+{
+    Float4A start;
+    FUN_01343bb0(&start, *a - position, -rotation);
+    Float4A end;
+    FUN_01343bb0(&end, *b - position, -rotation);
+    for (unsigned i = 0; i < planes.size(); ++i) {
+        if (areBehind(planes.at(i), start, end))
+            return 0;
+    }
+    for (unsigned i = 0; i < planes.size(); ++i)
+        cutByPlane(planes.at(i), &start, &end);
+    const bool isStartInside = isInside(start);
+    const bool isEndInside = isInside(end);
+    if (!isStartInside || !isEndInside)
+        return 0;
+    Float4A turnedStart;
+    FUN_01343bb0(&turnedStart, start, rotation);
+    *a = moved(turnedStart, position);
+    Float4A turnedEnd;
+    FUN_01343bb0(&turnedEnd, end, rotation);
+    *b = moved(turnedEnd, position);
+    return 1;
+}
 
 /* the append is FUN_00a670a0, instantiated in its own unit (leaf_00a670a0.cpp) */
 extern template void Array05943280<Float4A>::push(const Float4A &);

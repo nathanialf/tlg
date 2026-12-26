@@ -124,3 +124,5 @@ _ZN15WayEnds013676907orderedERK7Float4AS2_b
 _Z10shareOfWayPfRK6Float4fRK7Float4ARK15WayEnds01367690
 # The product of two directions, a function of heading.cpp, inlined in FUN_01114f30 (0x1117c05 to 0x1117c30; the loop at 0x1117b70 is kept only with the product a call in the unit); inferred:
 _Z13dotProductXYZRK7Float4AS1_
+# The reference along a side, a function of leaf_00759270.cpp, inlined in FUN_0078ef00 (0x78f104 to 0x78f1ad) and FUN_0078e160 (0x78e7ef), whose row stays equal with it:
+_Z9alongSideRK7Float4ARK6Float4

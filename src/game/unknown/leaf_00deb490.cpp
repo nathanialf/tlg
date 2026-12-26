@@ -14,28 +14,22 @@ int FUN_00db7c80(lua_State *s, const HksObject *object, const HksObject *env);
  * index set to the stack's top, which is popped on either way (the base
  * stores the top in each arm: `mov [rbx+0x48], rdx` at 0xdeb4f5, `add qword
  * [rbx+0x48], -0x10` after the call at 0xdeb505); whether it took */
-inline int setEnvironment(lua_State *state, int index)
+inline bool setEnvironment(lua_State *state, int index)
 {
     HksObject *object;
     if (indexToHksObjectUnchecked(state, index, &object)) {
         --state->top;
-        return 0;
+        return false;
     }
     const int result = FUN_00db7c80(state, object, state->top - 1);
     --state->top;
     return result != 0;
 }
 
-// NONMATCHING: 141 bytes for 137, every block, store and test the base's (round 1703E, 3 compiles: the
-// helper with an exit in each arm and its result `!= 0` returned by this function gives the base's
-// `add qword [rbx+0x48], -0x10; test eax, eax; setne al; movzx eax, al` and the short arm's own store).
-// Left: the zero. The base makes it in one block the count's test jumps to and the short arm falls
-// into (`xor eax, eax; jmp` at 0xdeb4f9); here the three results are one phi, MachineCSE joins the two
-// zeros into the entry's (both feed that phi), and it lives in r14 across the calls (`xor r14d, r14d`
-// at the entry, `movzx r14d, al`, `mov eax, r14d`). The base's two zeros are not one phi's inputs: the
-// form that keeps the helper's join apart from the return is not found (an out-parameter local through
-// indexToHksObjectUnchecked: the same bytes). Before round 1703E: 31/46 with the tail as `mov eax, 1`
-// and a branch (the helper's result tested) and the top's store sunk to the join.
+// NONMATCHING: 139 bytes for 137 (round 2726E): the helper's result a bool puts the short arm's zero in place (no zero in
+// r14 across the calls any more). Left, the zero of the count's test: the base makes it in the block both paths reach
+// (`xor eax, eax; jmp` at 0xdeb4f9), the build at the entry ahead of the stack's reads. MachineSink moves a zero over a
+// critical edge only when it is a copy (an 8-bit result); FUN_00ff0ab0 and FUN_0125d180 have the same residual
 int FUN_00deb490(lua_State *state)
 {
     if (argumentCount(state) >= 2) {

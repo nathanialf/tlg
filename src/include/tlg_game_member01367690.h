@@ -38,6 +38,11 @@ inline float offPlane(const Float4 &side, const Float4A &point, float offset)
     return point.x * side.x + point.y * side.y + point.z * side.z - offset;
 }
 
+/* derived name: how much of `direction` runs along an edge's `side`: FUN_0078e160 has it against the
+ * reference direction (0x78e7ef), FUN_0078ef00 twice (0x78f1f3 to 0x78f20b, 0x78f36c to 0x78f3bd); in
+ * line at the link (leaf_00759270.cpp) */
+float alongSide(const Float4A &direction, const Float4 &side);
+
 /* derived name: how far along the way from `from` to `to` the plane through `point` whose normal
  * is `side` cuts it, as a share of the way; where both ends stand on one side of the plane, or the
  * way runs along it (their difference within 0.00001), nothing for the end `from` nearer to the

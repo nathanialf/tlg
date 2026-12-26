@@ -98,15 +98,16 @@ class Grid0097bb30 : public Object016b9108 /* derived name */
     Name pathWalkPivotSetName; /* +0x9a0 */
     u8 unknown9a4[0x4c];
 
-    /* the cell at an index clamped to the grid */
-    Cell0097bb30 *cell(int index) /* derived name */
+    /* derived name: an index held between two others */
+    static int clamp(int value, int low, int high)
     {
-        int last = width * height - 1;
-        if (index < 0)
-            index = 0;
-        else if (index > last)
-            index = last;
-        return &cells[index];
+        return value < low ? low : (value > high ? high : value);
+    }
+
+    /* the cell at an index clamped to the grid */
+    Cell0097bb30 *cell(const int &index) /* derived name */
+    {
+        return &cells[clamp(index, 0, width * height - 1)];
     }
 
     /* the column of a cell's index (the index taken unsigned: `div`) */

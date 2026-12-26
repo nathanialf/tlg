@@ -3049,10 +3049,34 @@ inline void Command016c1640::poseToAsked()
     frame1460 = unknown10->frames40.at(6);
 }
 
-/* not written: where a line from a point to another meets a plane, INFERRED from its arguments (0x111e6b7 to 0x111e75f) */
-void FUN_01142390(Float4A *met, const Float4A *from, float planeX, float planeY, float planeZ,
-                  float normalX, float normalY, float normalZ, float toX, float toY,
-                  float toZ); /* derived name */
+/* derived names: where the line from a point to another meets the plane given by a point of it and its normal, `from`'s w with
+ * it; nothing is done for two points in one place or for a line along the plane. Local to this file: both its callers are
+ * here, the plane and the second point by reference: the link passes their lanes in registers, as FUN_0113e1a0's. Never
+ * inlined (D106): both its references in the base are calls (0x111e75f, 0x111fd66), no copy of the body in line in the
+ * base; without the mark both are taken in line. */
+// NONMATCHING: 267 bytes of 267, every operation the base's (round 2712Q). Open: at 0x1142451 the base adds the
+// plane's y product and its x, ours x and y; the registers from 0x1142390 on.
+static NOINLINE void FUN_01142390(Float4A *met, const Float4A *from, const Float4A &origin,
+                                  const Float4A &normal, const Float4A &to) /* derived name */
+{
+    const float wayX = to.x - from->x;
+    const float wayY = to.y - from->y;
+    const float wayZ = to.z - from->z;
+    const float lengthSquared = wayX * wayX + wayY * wayY + wayZ * wayZ;
+    if (lengthSquared < 1e-30f)
+        return;
+    const float scale = 1.0f / sqrtf(lengthSquared);
+    const float x = scale * wayX;
+    const float y = scale * wayY;
+    const float z = scale * wayZ;
+    const float slope = x * normal.x + y * normal.y + z * normal.z;
+    if (fabsf(slope) > 1e-10f) {
+        const float d = -(from->x * normal.x + from->y * normal.y + from->z * normal.z);
+        const float height = origin.x * normal.x + origin.y * normal.y + origin.z * normal.z;
+        const float along = (height + d) / slope;
+        *met = Float4A(along * x + from->x, along * y + from->y, along * z + from->z, from->w);
+    }
+}
 
 /* defined in leaf_0113f4e0.cpp */
 void FUN_0113f4e0(float *value, float *previous, float target, float time,
@@ -3245,13 +3269,11 @@ inline void Object016d5cb0::stepReach()
                 facing = Float4A(VECTOR_W);
             }
             const AxisValue01353470 above = axisY(facing);
-            const float overX = outerEnd.up * above.x + tip.x;
-            const float overY = outerEnd.up * above.y + tip.y;
-            const float overZ = outerEnd.up * above.z + tip.z;
+            const Float4A over(outerEnd.up * above.x + tip.x, outerEnd.up * above.y + tip.y,
+                               outerEnd.up * above.z + tip.z, tip.w);
             Float4A met(0.0f, 0.0f, 0.0f, 0.0f);
             const Float4A normal(source198->owner->unknown460->unknown2140);
-            FUN_01142390(&met, &tip, overX, top, overZ, normal.x, normal.y, normal.z, overX, overY,
-                         overZ);
+            FUN_01142390(&met, &tip, Float4A(over.x, top, over.z, over.w), normal, over);
             const float room = distance(tip, met);
             if (room < outerEnd.up) {
                 const Object0112cbb2 &scaled = *source198->owner->unknown460;
@@ -3264,6 +3286,7 @@ inline void Object016d5cb0::stepReach()
         }
 
         farthest = reached + innerEnd.depth;
+        const float perLength = 1.0f / length(aim); /* derived name (0x111e8b3 to 0x111e8dc) */
 
         /* the farthest any of the probes that hit asks (0x111ea60 to 0x111f459) */
         for (int i = 0; i < 13; ++i) {
@@ -3274,7 +3297,7 @@ inline void Object016d5cb0::stepReach()
                 const float x = probe.length * probe.way.x;
                 const float y = probe.length * probe.way.y;
                 const float z = probe.length * probe.way.z;
-                const float along = (x * aim.x + y * aim.y + z * aim.z) / length(aim);
+                const float along = (x * aim.x + y * aim.y + z * aim.z) * perLength;
                 float asks = 0.0f;
                 if (along >= -outer.depth && along <= reached + outerEnd.depth) {
                     Quaternion facing;
@@ -3435,17 +3458,13 @@ inline void Object016d5cb0::stepDrawnBack()
             /* over the root's plane across the way, the end is lifted over it, the more the farther past it (0x111fca4 to
              * 0x112027b) */
             const float scale = 1.0f / movedLength;
-            const float wayX = scale * moved.x;
-            const float wayY = scale * moved.y;
-            const float wayZ = scale * moved.z;
+            const Float4A way(scale * moved.x, scale * moved.y, scale * moved.z, moved.w);
             Float4A met(0.0f, 0.0f, 0.0f, 0.0f);
-            FUN_01142390(&met, &held.unknown0, root.unknown0.x, root.unknown0.y, root.unknown0.z,
-                         wayX, wayY, wayZ, drawnEnd.unknown0.x, drawnEnd.unknown0.y,
-                         drawnEnd.unknown0.z);
-            const float unit = 1.0f / sqrtf(wayX * wayX + wayY * wayY + wayZ * wayZ);
-            const float acrossX = unit * wayX;
-            const float acrossY = unit * wayY;
-            const float acrossZ = unit * wayZ;
+            FUN_01142390(&met, &held.unknown0, root.unknown0, way, drawnEnd.unknown0);
+            const float unit = 1.0f / sqrtf(way.x * way.x + way.y * way.y + way.z * way.z);
+            const float acrossX = unit * way.x;
+            const float acrossY = unit * way.y;
+            const float acrossZ = unit * way.z;
             const float past = acrossX * drawnEnd.unknown0.x + acrossY * drawnEnd.unknown0.y +
                                acrossZ * drawnEnd.unknown0.z -
                                (acrossX * met.x + acrossY * met.y + acrossZ * met.z);
@@ -3458,8 +3477,8 @@ inline void Object016d5cb0::stepDrawnBack()
                                  root.unknown0.z + lifted.z, lifted.w);
                 if (pushedShare > 1e-5f)
                     lifted = weighted(lifted,
-                                      Float4A(met.x - 0.8f * wayX, met.y - 0.8f * wayY,
-                                              met.z - 0.8f * wayZ, met.w),
+                                      Float4A(met.x - 0.8f * way.x, met.y - 0.8f * way.y,
+                                              met.z - 0.8f * way.z, met.w),
                                       pushedShare);
                 drawnEnd.unknown0 = weighted(drawnEnd.unknown0, lifted, eased);
                 far = fromRoot(drawnEnd.unknown0);
@@ -3533,7 +3552,9 @@ inline void Object016d5cb0::stepDrawnBack()
         place(drawnEnd, *look1a0->source0->frame1c8, frames3b0[1]);
         frames3b0[0] = drawnEnd;
     } else {
-        frames3b0[1] = toParentSpace(frames3b0[0], *look1a0->source0->frame1c8);
+        /* the frame by lanes (0x111ff10 to 0x111ff62), its parent read once (0x111ff47) */
+        const Frame016c1128 &source = *look1a0->source0->frame1c8;
+        frames3b0[1] = underParent(offsetFrom(frames3b0[0], source), source);
     }
 }
 
@@ -4129,7 +4150,7 @@ static inline void carryOn(Frame016c1128 &placed, const Frame016c1128 &local)
 /* derived name: the step of the bird's gaze: nothing while its control is at rest; the keys of the
  * neck and of the track behind it from the model's pose, the four tracks after them the same way, then
  * the neck's elements and seven frames from the parameters at +0x460 */
-// NONMATCHING: written whole (0x1114f30 to 0x11249ff) and not equal: round 2708Q, 63,855 bytes of 64,207. Open: at 0x1115c3d
+// NONMATCHING: written whole (0x1114f30 to 0x11249ff) and not equal: round 2712Q, 63,882 bytes of 64,207. Open: at 0x1115c3d
 // the base adds the link's point up ahead of the first axis' call, ours behind the last one; at 0x1116000 it keeps the four
 // stores of the turned lanes, ours has none; at 0x1117c62 the lower bound of a turn stands in the frame, in a register in
 // the base.
@@ -4156,8 +4177,8 @@ void Object016c1640::FUN_01114f30()
         frames.at(i) = Frame016c1128(Float4A(reach, 0.0f, 0.0f, 1.0f),
                                      product(from.unknown10, from.unknown40));
     }
-    _mm_store_ps(&track1370.frame60.unknown0.x, member470.unknown20);
-    _mm_store_ps(&track1370.frame60.unknown10.xyzw.x, member470.unknown30);
+    _mm_store_ps(&track1370.frame60.unknown0.x, member470.unknown20.v);
+    _mm_store_ps(&track1370.frame60.unknown10.xyzw.x, member470.unknown30.v);
     track1370.rig = &rig1a00;
     for (unsigned i = 0; i < track1370.count; ++i)
         track1370.values80.at(i) = length(track1370.sets28.at(i).frames.at(0).unknown0);
@@ -4400,15 +4421,11 @@ void Object016c1640::FUN_01114f30()
                                 ? easeInOutSine(clamp0113f6f0(member470.time, 0.0f, 0.65f) / 0.65f)
                                 : member470.time;
         track1370.drawBack(1, 0, share);
-        Frame016c1128 head;
-        _mm_store_ps(&head.unknown0.x, member470.unknown20);
-        _mm_store_ps(&head.unknown10.xyzw.x, member470.unknown30);
+        Frame016c1128 head(member470.unknown20.floats(), member470.unknown30.floats());
         for (int i = 1; i < 7; ++i)
             carryOn(head, track1370.sets28.at(i).frames.at(1));
         rig1a60.frames20[0] = head;
-        Frame016c1128 root;
-        _mm_store_ps(&root.unknown0.x, member470.unknown20);
-        _mm_store_ps(&root.unknown10.xyzw.x, member470.unknown30);
+        Frame016c1128 root(member470.unknown20.floats(), member470.unknown30.floats());
         carryOn(root, track1370.sets28.at(1).frames.at(1));
         carryOn(root, track1370.sets28.at(0).frames.at(1));
         rig1a60.frames20[1] = root;

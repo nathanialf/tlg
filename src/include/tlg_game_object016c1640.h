@@ -31,8 +31,8 @@ class Object016d5e30 /* derived name */
 {
   public:
     Object016d5e30()
-        : owner(0), control(0), unknown18(0), unknown20(_mm_setzero_ps()), unknown30(VECTOR_W.v),
-          unknown40(), unknown50(), value(0.0f), time(0.0f), duration(0.75f), restarted(0)
+        : owner(0), control(0), unknown18(0), unknown20(), unknown30(VECTOR_W), unknown40(),
+          unknown50(), value(0.0f), time(0.0f), duration(0.75f), restarted(0)
     {
     }
 
@@ -46,8 +46,8 @@ class Object016d5e30 /* derived name */
         *owner; /* +0x8: the instance: its +0x460, +0x1c0, +0x30c (0x1118b72 to 0x1118ceb) */
     FadeControl013e7030 *control; /* +0x10 */
     int unknown18;                /* +0x18 */
-    Vec4 unknown20;               /* +0x20: cleared */
-    Vec4 unknown30;               /* +0x30: VECTOR_W */
+    Vector4 unknown20;            /* +0x20: cleared; a frame's place, copied whole (0x1123130) */
+    Vector4 unknown30;            /* +0x30: VECTOR_W; its rotation (0x112314f) */
     Vector4 unknown40;            /* +0x40: cleared; a way (0x1117189) */
     Vector4 unknown50;            /* +0x50: cleared; the up of it (0x111701b) */
     float value;                  /* +0x60 */
