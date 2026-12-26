@@ -15,6 +15,7 @@
 #include "tlg_game_creation.h"
 #include "tlg_game_holder013678f0.h"
 #include "tlg_game_name.h"
+#include "tlg_game_nametable.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object00774560.h"
 #include "tlg_game_object00cf14d0.h"
@@ -22,6 +23,7 @@
 #include "tlg_game_object0136a700.h"
 #include "tlg_game_object013d35e0.h"
 #include "tlg_game_object016a7620.h"
+#include "tlg_game_object016b7c98.h"
 #include "tlg_game_object016b7e70.h"
 #include "tlg_game_object016b85e0.h"
 #include "tlg_game_object016bdb18.h"
@@ -33,6 +35,25 @@
 #include "tlg_game_table01352a50.h"
 #include "tlg_math.h"
 #include "tlg_types.h"
+
+/* derived names: an entry of the table of 32 buckets at +0x1ed8 of Object016ac7c8, as FUN_00719c40
+ * empties it in line (0x71b802 to 0x71b8bd): the hash, the name, an array of its own that it
+ * deletes (the array's destructor, FUN_0134f620, then operator delete, ahead of the name's
+ * release), the next entry at +0x10. The shape is tlg_game_namelists01347f20.h's entry over
+ * another value. INFERRED: the array's element type, from the push that fills it (FUN_0057e6b0,
+ * rowed as RefArray0134f620<Object016b7c98>::push; 0x71b966) */
+struct MarkerEntry00719c40 /* derived name */
+{
+    ~MarkerEntry00719c40()
+    {
+        delete value;
+    }
+
+    u32 hash;                                /* +0x0 */
+    Name name;                               /* +0x4 */
+    RefArray0134f620<Object016b7c98> *value; /* +0x8 */
+    MarkerEntry00719c40 *next;               /* +0x10 */
+};
 
 /* derived names: a message the character keeps in its array at +0x5fe0, from
  * the queue at +0xb40: what two are compared by is the message's second name
@@ -260,7 +281,13 @@ class Object016ac7c8 : public CharacterProxyExt /* derived name */
      * clip's first association (`lea rdi, [r13 + 0x1c20]`, 0x71b7bb). The member's own name is not
      * registered */
     AnimAssocTransitContext transitContext; /* derived name */
-    u8 unknown1c40[0x3d0];
+    u8 unknown1c40[0x298];
+    /* +0x1ed8: the animation's markers gathered by name, 32 buckets (0x120 bytes: the free
+     * entries' list at +0x1fe0, the count at +0x1ff0); FUN_00719c40 empties it in line (0x71b802
+     * to 0x71b8bd) and fills it from the animation's markers (0x71b8bd to 0x71bd10). The member's
+     * name is not registered */
+    NameTable<MarkerEntry00719c40, 32> markersByName; /* derived name */
+    u8 unknown1ff8[0x18];
     /* +0x2010: flags with the bits of CustomProxyFlags, a word of their own: FUN_00719c40 writes them
      * (0x71be12) and tests bit 5 (0x71d168), as FUN_0071f220 (0x71fdfe) and FUN_007204d0 (0x7229f0) do */
     int stepFlags; /* derived name */

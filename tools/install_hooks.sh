@@ -59,6 +59,10 @@ case "$GITDIR" in /*) ;; *) GITDIR="$ROOT/$GITDIR" ;; esac
 # and exists to steer the compiler (CLAUDE.md, docs/MATCH.md "Crutches").
 "$ROOT/.venv/bin/python" -I "$ROOT/tools/check_dev_native.py"
 
+# Every compiler patch has its line in config/patches.base.txt and the line's
+# bytes (docs/DECISIONS-3.md D181).
+"$ROOT/.venv/bin/python" -I "$ROOT/tools/check_patches.py"
+
 STAGED_SRC=$(git diff --cached --name-only --diff-filter=ACMR -z | tr '\0' '\n' |
     grep -E '^src/(.*\.(c|cpp|cc|h|hpp|inl)|include/[a-z_]+)$' || true)
 if [[ -n "$STAGED_SRC" ]]; then

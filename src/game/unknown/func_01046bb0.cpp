@@ -679,7 +679,11 @@ static inline void layPoses(Track016d5458 &leg)
         const int bone = leg.bone(i);
         FadeModel013d4610 *model = leg.posed();
         model->setRotation(bone, frame.unknown10.xyzw, false);
-        const Float4A position = frame.unknown0;
+        /* a local assigned whole and assigned on whole: one slot (rsp + 0xf0) stored at 0x1039a76
+         * and 0x1039bae and read back at 0x1039a86 and 0x1039bbe, behind the poses' load
+         * (0x1039a7f, 0x1039bb7); w is set in the pose behind it (0x1039a94, 0x1039bcc) */
+        Float4A position;
+        position = frame.unknown0;
         Float4A &out = model->poses[bone].transform.position;
         out = position;
         out.w = 1.0f;

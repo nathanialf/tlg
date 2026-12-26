@@ -1,0 +1,58 @@
+# Manifest of tools/patches (docs/DECISIONS-3.md D181; tools/check_patches.py). <patch file> <kind> <decisions> <reference> <rows carried: from the leave-one-out sweep, phase B> <sha256 of the patch>
+llvm-3.3-bextr-01-and-shift-mask-combine.patch	port	D29	b25f0f5538fb	UNMEASURED	be6e9ec4c1fd65fa88a23a749c8db10fde57b464b9b0eaea48a91a3021e7458b
+llvm-3.3-host-01-llvm-build-python3.patch	host	D99	-	UNMEASURED	4e64567bf31eff52190bec0aecbeff7f57eb7457565367e5aad347c99f237bd3
+llvm-3.3-inlinedbg-01-dbg-not-counted-in-vector-bonus.patch	port	D33	r200609	UNMEASURED	3e1c39d9c3681b01bbe0ea3fca3132203952431bb635e7a1959d968fb666107a
+llvm-3.3-jumptable-01-table-before-function-end.patch	local	D28	-	UNMEASURED	0a831edca11d891f5bd747afe8415eeac656b75ab87c919456b8775ded1f10fa
+llvm-3.3-looprotate-01-no-rotation-after-latch-fold.patch	port	D36,D99	before r181230	UNMEASURED	3f307993db34256b1bb9907c414359e353015eb9cdc619c9f689fd191da85686
+llvm-3.3-memdepdbg-01-dbg-before-scan-limit.patch	port	D33	r194646	UNMEASURED	a8e3325943dfc8357d0bab120274603ae82595b658633a527f65da9ed846033d
+llvm-3.3-scalarfp-01-lane0-op-insert.patch	port	D31	r196925	UNMEASURED	c9d14f2d79c29c0a9cfcbff974f74197b135b06569e8cb0ad782d0dacf91df74
+llvm-3.3-ssplayout-01-protector-layout-analysis.patch	port	D35	three commits (header)	UNMEASURED	bfe8abad1d52aa27893669ee9e5f315457e75f65add880d70ddb7dc45f918766
+llvm-3.3-ssplayout-02-sspstrong-layout-rules.patch	port	D35	two commits (header)	UNMEASURED	e351653b78ecca2250fd234154b31220f6424feeed45c37b7a5708f71794023c
+llvm-3.3-sspnop-01-stack-chk-fail-nop.patch	local	D26,D54,D78,D81,D99	-	UNMEASURED	2377052ab4a855ddb6ba73a3e847efddac448163ec9be9ed373398a7fb4553cf
+llvm-3.3-sspstrong-01-fstack-protector-strong.patch	port	D20,D99	clang 3.5	UNMEASURED	c30798075ea4eb73d85950de5886e3efd9bb274ef7a32b4c82cadc0851190437
+llvm-3.3-storemerge-01-single-merge-per-visit.patch	port	D27	3.2 state	UNMEASURED	ab78c380de09aa6c3e1e47af0f160bc013374a9a767c9ecd7375585c83e23533
+llvm-3.3-vtable-01-no-available-externally.patch	port	D37	r189852	UNMEASURED	7398eaa614e44266245a3045bf20f2ccc6e8d599bb5385faeab1cc869e3014a7
+llvm-3.4-host-01-llvm-build-python3.patch	host	D99	-	UNMEASURED	f76ff8e288af34f41327636c159709ed3f3924754b8793bb47b357c4c3885334
+llvm-3.4-looprotate-01-no-rotation-after-latch-fold.patch	port	D36,D99	before r181230	UNMEASURED	9c99c0ac47d48f3a1736db9fe85aa30b3c55835afaee5dacff1dd13ce2a62cbd
+llvm-3.4-sspnop-01-stack-chk-fail-nop.patch	local	D26,D54,D78,D81,D99	-	UNMEASURED	aa926011c680251e8dac9223df501f391ba06d0e8f7e5d420b97e1dc3f4e31e0
+llvm-3.4-sspstrong-01-fstack-protector-strong.patch	port	D20,D99	clang 3.5	UNMEASURED	666c52bc230ebc41d7f1cb8acd52a0c472b6265ba4495c0901e9c42b325359cf
+llvm-3.6.2-host-01-valuemap-bool.patch	host	D99	-	UNMEASURED	44b3dce8e9f3d36fa9ae66d9dad7aa89543ec9bbcfa02fcdbcf765992914aac5
+llvm-3.7.1-atomic-02-ordered-rmw-uncaptured-local-no-writer-clause.patch	local	D93,D97,D112	-	UNMEASURED	f459513f581c7cca52a665f5b87c07846328fdb7e8d122aea6720b175ed67285
+llvm-3.7.1-bcdemand-01-vector-bitcast-demanded-elts.patch	port	D105	r248784	UNMEASURED	66b2d81a1cdc9239c70c05fa25e54299b1ef4ed4d027dcc766d98348f7d04b3f
+llvm-3.7.1-cvtzero-01-extload-cvtss2sd-zero-passthrough.patch	local	D95,D100	-	UNMEASURED	1c7d7391e31d72c4535de6656298737c8568c9a1b021cde308010a3f6af42eda
+llvm-3.7.1-extuse-01-narrow-use-after-atomic.patch	local	D112	-	UNMEASURED	27c4d891da8d03f3f752d5970f2f6d4a5bd0d20fc933b7a2b4d39a1f447659ca
+llvm-3.7.1-fieldalign-01-aligned-struct-field.patch	port	D81,D100,D157	r246985 (one number)	UNMEASURED	08757e98b09cfc52d22531ef967d4d85d6de951144c9b36d18603d225853af8e
+llvm-3.7.1-frmstore-01-free-frame-store-before-cmpxchg.patch	local	D111,D112,D115,D119,D120,D147	-	UNMEASURED	9c5744610cb09112de84fe87e634b7a2db936fac7c8a24148bd793a7cc26dc4d
+llvm-3.7.1-frmstore-02-live-through-frame-store-before-cmpxchg.patch	local	D119,D120,D121	-	UNMEASURED	dd00cc5c138342cebd8900102e9367a8cd8cab06c8ad06bb7b7320914308dd81
+llvm-3.7.1-frmstore-03-loaded-frame-store-before-cmpxchg.patch	local	D147,D149,D150,D151,D152	-	UNMEASURED	81b97a28b7da0a32ae25567ba37fc3214544f9e32e49d3b07650ae7d19b32cc0
+llvm-3.7.1-frmstore-04-incoming-frame-store-before-locked-inc-xadd.patch	local	D147	-	UNMEASURED	edd6dd931cee40ee94541f3f09ef782efdfa4a2bf45fc0904ac4001a761bdfbf
+llvm-3.7.1-fwdzero-01-integer-pointer-copy-not-predicted.patch	local	D116	-	UNMEASURED	1087202f24206aded77b04d8ee816f849bda2f740805c6f15d7df649606d087b
+llvm-3.7.1-host-01-valuemap-bool.patch	host	D99	-	UNMEASURED	fca629045be339bd43e784d311e56715382b9f894c92b1faeb629de4ee1c4174
+llvm-3.7.1-initattrs-01-init-destroy-function-attributes.patch	port	D81	header	UNMEASURED	de6fe2978326a7f2ef512f3380e981ba9b62acc10ce3a25ee6810460f695552c
+llvm-3.7.1-inlinecall-01-call-instruction-credited.patch	port	D81,D117	r286814	UNMEASURED	bcc5e9ec2ddc9c9ec226a52177cd657d0515a0a363743d1462b4450c07db059a
+llvm-3.7.1-insertfold-01-spilled-vector-lane-into-insertps.patch	port	D164	r252074	UNMEASURED	f4a8eefc032d7327a058828ae552945e402781493d7534900806caba72a4a2ba
+llvm-3.7.1-jumpthread-01-atomic-block-not-duplicated.patch	local	D94	-	UNMEASURED	86c371281047192e1a69b0e7854abf2324dc6ca726027a0b8bd5e243e7162eac
+llvm-3.7.1-lastcall-01-local-one-use-callee-always-inlined.patch	local	D116,D117,D118	-	UNMEASURED	e2337382c0c7e3ed7a8387c689d9a7e6a7f31ebd254a60b58b20dbbc55c63db9
+llvm-3.7.1-lockdec-01-locked-dec-one-micro-op.patch	local	D97	-	UNMEASURED	16c95e4c58a7fa08c4db181e73359738a8f46f9b5ddc22cc4675df021b502059
+llvm-3.7.1-lockdec-02-postra-locked-dec-last.patch	local	D97,D111,D112,D115,D120,D121	-	UNMEASURED	47f3a7018fca57b5f43f74d56a10bd00fad94409288c5f98810383ce56ec7814
+llvm-3.7.1-lockexit-01-cmpxchg-xadd-full-latency-to-exit.patch	local	D150,D151,D152	-	UNMEASURED	02ad1ccde1261684a8a8ef3a101f0c25eebc297d0f6a8653728c67685ff8445a
+llvm-3.7.1-lockinc-01-postra-locked-inc-loses-height-tie.patch	local	D104,D115,D119,D121	-	UNMEASURED	d179c492ef98da9379782127dc79c263d5e59d75db8455e10df635a5f454f6ce
+llvm-3.7.1-lockinput-01-lock-input-after-holder-of-its-register.patch	local	D119,D120,D121	-	UNMEASURED	5c516d919e63663bb6489965457f32d096d1a99498fb0acaaea43326f9688cff
+llvm-3.7.1-lockload-01-locked-inc-xadd-waits-for-loads.patch	local	D119,D120,D121,D122,D151	-	UNMEASURED	3860d49bb84c0091c1f170c2e6af2e58823982f9e974f6f08521a63c6afeced9
+llvm-3.7.1-lockreload-01-spill-reload-into-lock-at-use.patch	local	D122,D146	-	UNMEASURED	e254046fbc1ed7b74424ece7376cf5dfcb81a8cc468568b333e079aab411ceb0
+llvm-3.7.1-lockreload-02-cmpxchg-reload-taken-last.patch	local	D146,D147	-	UNMEASURED	e3544037ba39aa3d98ce291d81e37688b6c815173789ccd00f9a5dd0c4ba3509
+llvm-3.7.1-locktie-01-copy-of-lock-input-not-blocked.patch	local	D150,D151,D152	-	UNMEASURED	bdabd28cbd98f9c1f301a0fd88538115f483353703280e18da9b705dbe0ecdce
+llvm-3.7.1-ltopre-01-link-gvn-no-scalar-pre.patch	local	D83,D87,D92,D93,D94,D97,D156,D160	-	UNMEASURED	912c6df36fa5144ce05eb25d9bc7692bd688a9f64e5a2deb8c522d2e02c8ffc7
+llvm-3.7.1-lxadd-01-locked-xadd-one-micro-op.patch	model	D83,D84,D87,D92,D93,D94,D97,D98	-	UNMEASURED	f9fb9fd2b9dde071450785e8c5a7a0f0d88076bcb9c27d8480fdcf09559a2048
+llvm-3.7.1-remat-01-spill-weight-traces-split-copies.patch	port	D104	header	UNMEASURED	11cd115fa847f16691b282b13526756e245e478a06e6407e4ea0a30d877d78f8
+llvm-3.7.1-selnull-01-bool-phi-select-null-first.patch	local	D98	-	UNMEASURED	4b875033cd0aeb689b6c4deeaf9dc8519da8532acd3a33745a49c703b144574c
+llvm-3.7.1-selsink-01-select-operand-sunk-into-branch.patch	port	D81,D98	three commits (header)	UNMEASURED	c2a67843cd46c158e4ec65459d1622b754a142a5b4d13c794c3903755fa02d61
+llvm-3.7.1-sspnop-01-stack-chk-fail-nop.patch	local	D26,D54,D78,D81,D99	-	UNMEASURED	b4588eb2cebde00efa53a75ec076d01716f3aa4b8dc9cdbc95389f61fae309fe
+llvm-3.7.1-structor-01-weak-structor-emitted.patch	port	D45,D78,D81,D96,D97,D98	clang 3.3 rule	UNMEASURED	ccf2bdcf2b6a066df4749bda0236858f8103d9647e7133f532cc23cfb09e6909
+llvm-3.7.1-subxor-02-low-mask-minus-value-kept-as-shift-amount.patch	local	D154	-	UNMEASURED	24714c33d2a8c94ab469c3351d40cc45d1b9a28f1554fff06937860c99f69663
+llvm-3.7.1-tailmerge-01-narrow-atomic-ends-tail.patch	local	D96	-	UNMEASURED	593159c34a2402bab32c7f84725ecaa99d2a515fa602aed5a5ce793a303bcb1d
+llvm-3.7.1-tlsprot-01-local-tls-general-dynamic.patch	local	D51,D78,D81,D96	-	UNMEASURED	a41ea1ad6269a5cbfd7b8bbbdff7fa2f5610db6c10d488c3aa3fa739b593c935
+llvm-3.7.1-trap-01-ud2-after-noreturn-call.patch	port	D81	r264224	UNMEASURED	6c52d99001b2f5dd3fb74bd8baafe3bcc4fe2b21e38a636c0330af885162d59b
+llvm-3.7.1-unrollcost-01-atomic-loop-size.patch	local	D103,D159	-	UNMEASURED	b8daa6a7c0efea030946276ee8c6cadd52b067c2490cc406176732f549ae363c
+llvm-3.7.1-unswitch-03-atomic-size-whole-invariant-branch.patch	local	D159,D162	-	UNMEASURED	c983b16b4914153a5f3a83a3ee1e1f6061a56d6fc3662dc7182383630cdc9a2c
+llvm-4.0.0-host-01-openmp-lambda-capture.patch	host	D99	-	UNMEASURED	4298b6719a9956f5c2d85648bb8e90506e201e9f9ba97c65c3c2e231b1736cd6

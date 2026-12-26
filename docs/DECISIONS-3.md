@@ -712,3 +712,49 @@ FUN_013398d0, `src/game/unknown/leaf_00208ba0.cpp`: the physics query and the li
 **What it does not allow.** A block around a local without a destructor; a block whose releases the base runs
 elsewhere; a block where an enclosing statement of the base is the scope. `tools/check_dev_native.py` does not see
 scopes: the comment's addresses are the reviewer's check, and an audit reads them against the base.
+
+## D181. How a compiler patch is admitted: a manifest, a check in the hook, and seven conditions (2026-12-26)
+
+**The question (maintainer, 2026-12-25).** The tree holds 57 compiler patches (`tools/patches`). Each is a claim
+about a compiler nobody can read, and the only attestation is the bytes. Why were so many found late, how is a wrong
+one (a rule that fits its witness and is not the original's) kept out, and how is a wrong one found afterwards?
+`docs/FINISHING.md` F16 answers the last (leave one out, read the rows it carries). This entry answers the second:
+the path in.
+
+**What the audit's first phase found (records only, 2026-12-25).** Of the 57: 5 fix the host build and change no
+code generation; 21 port a public upstream change and cite its revision; 1 is a cost model built over eight
+decisions; 30 are local rules with no public reference. About twenty decisions hold a without-the-patch figure;
+nine of the 3.3 patches were named in no decision by their file name. None had a machine-checked record: a patch
+could be changed or added without its decision.
+
+**The ruling.** A patch enters `tools/patches` only with all of the following, in this order.
+
+1. **A classified residual.** A worker's note with the function, the addresses and both sides' bytes. The worker
+   does not build compilers and does not conclude "different compiler" (`docs/MATCH.md`).
+2. **Source forms excluded by bytes.** The decision lists the source forms that were compiled and refused, each with
+   its figure. A patch must be narrower than any source form: where a developer's text gives the bytes, the text is
+   the answer and the patch is refused.
+3. **The mechanism, cited.** The pass, file and line in the public source that produces our bytes, and the smallest
+   change there that produces the base's. The kind is stated: `host`, `port` (with the upstream revision), `model`
+   or `local`.
+4. **A prediction before the build.** Which functions of the region change, counted by `tools/fingerprint.py` or a
+   census over the module, with one falsifier. A patch whose effect was not predicted is a probe, kept out of
+   `tools/patches`.
+5. **Two witnesses for a local rule.** A `local` patch needs the base's bytes at two sites in two functions of two
+   units, each read by address. One witness is a probe.
+6. **The whole gate.** No established row lost. The rows gained are listed in the decision; for a `local` patch the
+   list is a file in the tree and the manifest names it.
+7. **The manifest line.** `config/patches.base.txt`: file, kind, decisions, reference, rows carried, SHA-256.
+   `tools/check_patches.py` runs in the pre-commit hook and fails the commit when a patch has no line, a line no
+   patch, the bytes differ, a decision is missing, a port has no reference, or a local rule's list is absent.
+
+**Rows carried.** The field reads `UNMEASURED` until F16's leave-one-out sweep has run for that patch. The check
+prints the count (57 at this entry) and `--strict`, the release's form, refuses any. A patch whose absence loses no
+row is removed and its decision marked withdrawn (F16 a).
+
+**What this does not do.** It does not prove a rule is the original compiler's: nothing in the tree can. It makes a
+patch's admission a recorded prediction that could have failed, ties its bytes to its decision, and leaves the
+withdrawal test to F16.
+
+**Tested (2026-12-26, on origin/main 52dc9ed55's files outside the work tree).** The check passes on the 57
+patches; a byte added to a patch, a line removed from the manifest and an unknown decision each fail it by name.

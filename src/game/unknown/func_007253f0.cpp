@@ -235,11 +235,12 @@ static inline void commandAll(Object016a76f8 *geometry, int kind) /* derived nam
  * (0x719e7a joins at 0x719ee9, ahead of 0x719f01). To 0x71a0ef: the object at +0xb38 put under the
  * node where it is under another, a mass asked for given to the body, the four nodes of the
  * character's own put under its node. */
-// NONMATCHING: written to the shape parameters' update under "IsAllowShapeParameterUpdate" (the
-// call at 0x71b7fd, to 0x71b802) of 0x719c40 to 0x71f1f8. What stands behind it (the name
-// table's emptying, 0x71b802 to 0x71b8bd, and on to 0x71e810) is not written, and so
-// the state made at 0x71b755 to 0x71b7ac has no reader in this text yet (the base keeps it at
-// [rsp + 0x30] for 0x71bd49 on), nor has the byte the base sets at 0x71b7d2. The two names'
+// NONMATCHING: written to the markers' gathering by name (0x71b8bd to 0x71bd10: its walk and
+// the arm of a name the table holds, to 0x71b9e0) of 0x719c40 to 0x71f1f8. The arm of a new
+// name (0x71b9e0 to 0x71bcfe) and what stands behind the walk (0x71bd10 to 0x71e810) are not
+// written, and so the state made at 0x71b755 to 0x71b7ac has no reader in this text yet (the
+// base keeps it at [rsp + 0x30] for 0x71bd49 on), nor has the byte the base sets at 0x71b7d2
+// (kept at [rsp + 0x48] for 0x71c0b4). The two names'
 // second argument is `false`: the zero in ecx where
 // each name is made (0x71a5a1, 0x71a70c). The driver's elements are made with an aligned 16-byte
 // store where the base's is unaligned (0x71abce).
@@ -506,11 +507,33 @@ void Object016ac7c8::FUN_00719c40(float elapsed)
                 /* 0x71b7ca to 0x71b802: where the registered IsAllowShapeParameterUpdate is set,
                  * the sensor's shape (the OverlapSensorExt's, +0x68 read at 0x71b7f1) takes the
                  * association's FrontSensor fields, each factor 1.0 (the call at 0x71b7fd). The
-                 * byte the base sets at 0x71b7d2 is not written: its reader was not read */
+                 * byte the base sets at 0x71b7d2 is not written: its reader (0x71c0b4) stands
+                 * behind this text's end */
                 if (IsAllowShapeParameterUpdate)
                     FUN_0075ee90(&association->FrontSensor, OverlapSensorExt->PhysicsShape.get(),
                                  1.0f, 1.0f, 1.0f);
             }
+        }
+        /* 0x71b802 to 0x71b8bd: the markers' table by name emptied in line (the three ways round
+         * the association join here, at 0x71b808: 0x71b708, 0x71b726, 0x71b74a): each entry's
+         * array destroyed and freed where it has one (FUN_0134f620, then operator delete), its
+         * name released, the entry put on the free list (+0x1fe0), each bucket zeroed after its
+         * entries, then the count (+0x1ff0) */
+        markersByName.clear();
+        /* 0x71b8bd to 0x71bd10: each of the animation's markers (the count read again, 0x71b8c2;
+         * the walk by address to the array's end, kept at [rsp + 0x80]) gathered under its name
+         * (+0x34, 0x71b903): the table searched in line (0x71b90a to 0x71b934: the bucket by the
+         * name's low bits, the hash then the name compared) and, where the name has its entry,
+         * a reference to the marker made (0x71b93a to 0x71b95b) and pushed into the entry's
+         * array (the array read first, 0x71b936; the call at 0x71b966). NOT WRITTEN: the arm of
+         * a name the table has not (0x71b9e0 to 0x71bcfe) */
+        for (const Ref00503fb0<Object016b7c98> *it = animation->markers.begin(),
+                                               *last = animation->markers.end();
+             it != last; ++it) {
+            Object016b7c98 *marker = it->get();
+            MarkerEntry00719c40 *entry = markersByName.find(marker->marker.index);
+            if (entry)
+                entry->value->push(Ref00503fb0<Object016b7c98>(marker));
         }
     }
 }
