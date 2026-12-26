@@ -3,6 +3,7 @@
 #include "tlg_game_vector.h"
 
 #include "tlg_game_object00774560.h"
+#include "tlg_game_object016ac7c8.h"
 #include "tlg_game_object016aca58.h"
 #include "tlg_game_object016ac990.h"
 #include "tlg_game_object016acf08.h"
@@ -54,22 +55,8 @@ Object00774560::Object00774560(const Name &name) : Object016b9108(name), unknown
     unknownf8 = 0;
 }
 
-/* derived names: three points or rotations and two members of the queries'
- * class, seven of them made by Object016ac7c8's constructor (0x705354 and
- * on): FUN_00774db0 sets the three to this file's VECTOR_W and resets both
- * members after their constructors (FUN_013455b0, called) */
-struct Record00774db0 { /* derived name */
-    Record00774db0();   /* FUN_00774db0 */
-
-    Float4 unknown0;         /* +0x0 */
-    Float4 unknown10;        /* +0x10 */
-    Float4 unknown20;        /* +0x20 */
-    Member013455b0 member30; /* +0x30 */
-    Member013455b0 membere0; /* +0xe0 */
-};
-
 Record00774db0::Record00774db0()
-    : unknown0(lanes(VECTOR_W)), unknown10(lanes(VECTOR_W)), unknown20(lanes(VECTOR_W))
+    : StartOs(lanes(VECTOR_W)), ViaOs(lanes(VECTOR_W)), EndOs(lanes(VECTOR_W))
 {
     member30.reset();
     membere0.reset();

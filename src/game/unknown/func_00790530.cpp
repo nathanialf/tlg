@@ -389,8 +389,9 @@ void Object016ad548::slot6(const Start00774760 *start)
  * body, read again (0x790043 to 0x790059). */
 // NONMATCHING: every stretch of the base's 4,479 bytes has its statements; not equal: the choice of
 // the side is the plain one here, where the base tests the step's float a second time (0x78f246) and
-// has the unordered form of the product's test (0x78f250); the matrix has no reader; the found index
-// is read from the record again here, kept in the base (0x78f8a9)
+// has the unordered form of the product's test (0x78f250); the matrix has no reader; the rotation at
+// +0xb0 is stored at its member's offset here, through a register in the base (0x78f4a8); the
+// joint's height is read from the local here, from the copy's kept value in the base (0x78f608)
 void Object016ad548::slot9(const Start00774760 *step)
 {
     unknown68->rotation.xyzw = Float4A(VECTOR_W);
@@ -405,6 +406,8 @@ void Object016ad548::slot9(const Start00774760 *step)
     const Float4A &stepTurn = step->rotation60;
     const Held00773d80 *held = step->unknown58;
     Object01367690 &walker = unknown68->walker53c0;
+    /* taken ahead of the search too (0x78efe4), read behind it (0x78f298) */
+    Array05943280<Element01367690> &elements = walker.elements;
     const int index =
         indexOfPoint(walker.edges, walker.edgeCount, link100.unknown0, link100.held8.get());
     if (index == -1)
@@ -437,10 +440,12 @@ void Object016ad548::slot9(const Start00774760 *step)
         record.target = Float4A(point);
         record.id = walker.id;
         record.unknownc = fabsf(step->unknown74);
-        FUN_007a5270(&walker.elements, &record);
-        const PathPoint00b0bbf0 &found = walker.edges[record.found];
+        FUN_007a5270(&elements, &record);
+        /* read once (0x78f302) and kept over the calls (0x78f326) for the test at 0x78f8a9 */
+        const int foundIndex = record.found;
+        const PathPoint00b0bbf0 &found = walker.edges[foundIndex];
         Float4A up;
-        FUN_007a5d90(&up.x, walker.edges, record.found, record.unknown50, 0, unknown68->unknown5694,
+        FUN_007a5d90(&up.x, walker.edges, foundIndex, record.unknown50, 0, unknown68->unknown5694,
                      record.unknown34);
         const bool rising = found.side.y * reference.y +
                                 (found.side.x * reference.x + found.side.z * reference.z) >=
@@ -462,7 +467,9 @@ void Object016ad548::slot9(const Start00774760 *step)
             unknownb0 = turned;
         }
         const s16 joint = step->skeleton.jointIndex(namefc);
-        Float4A foot(step->transforms[joint].transform.position.unaligned());
+        /* copied whole (0x78f5aa, 0x78f5b8) */
+        Float4A foot;
+        foot.unaligned() = step->transforms[joint].transform.position.unaligned();
         const Float4A left = FUN_0136b280();
         Float4A turned;
         FUN_013439c0(&turned, &rotation, &left);
@@ -478,7 +485,7 @@ void Object016ad548::slot9(const Start00774760 *step)
         const float share = shareOfWay(found.side, step->pointe0, from, to);
         const float gone = clampBetween(share * found.length + step->unknown74, 0.0f, found.length);
         const float rest = fmodf(gone, stride);
-        if (!IsTransitioning && (record.found != index || fabsf(height) < 0.1f)) {
+        if (!IsTransitioning && (foundIndex != index || fabsf(height) < 0.1f)) {
             u32 steps = static_cast<u32>(gone / stride);
             if (clampBetween(rest / stride, 0.0f, 1.0f) > unknown134)
                 ++steps;

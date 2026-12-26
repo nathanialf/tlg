@@ -17,6 +17,8 @@
 #include "tlg_game_physicsshape.h"
 #include "tlg_game_record01344560.h"
 #include "tlg_game_rigidbodyext.h"
+#include "tlg_game_debug_draw.h"
+#include "tlg_game_directionto.h"
 #include "tlg_game_rotation.h"
 #include "tlg_game_section0020c570.h"
 #include "tlg_game_vector.h"
@@ -201,6 +203,19 @@ void FUN_00a6d870(Array01343a80<Record01344560> *records, Array01343a80<int> *in
                   const Record01344560 *next, const Record01344560 *last,
                   const Record0020c3c0 *contact); /* derived name */
 
+/* not written. Declared from its one call instruction here (0x20bcb0, reached from two places),
+ * nine arguments; no unit of main declares it. In registers: the job's three arrays by their
+ * addresses (rdi, rsi, rdx: [rsp+0x258], [rsp+0x240], [rsp+0x228]), the index of a record of the
+ * path (ecx), a place's address (r8: [rsp+0x560], 0x20ba8b, or [rsp+0x420], 0x20bc69) and the int
+ * that FUN_00a6ce30 sets (r9d, 0x20ba6b, 0x20bc59). On the stack: the path's records (0x20ba9c,
+ * 0x20bc95), the contact's copy (0x20ba97, 0x20bc90) and the task's +0x48 (4 bytes, 0x20ba93,
+ * 0x20bc8c). Inferred: which pointer is to a constant and that nothing is handed back (rax is not
+ * read behind it, 0x20bcb5; its body is not read) */
+void FUN_00a6dff0(Array01343a80<Record01344560> *records, Array01343a80<int> *words,
+                  Array01343a80<Record013398d0> *results, int index, const Float4A *place,
+                  int whole, Array01343a80<Record01344560> *path, const Record0020c3c0 *contact,
+                  int unknown48); /* derived name */
+
 /* derived name: the point of a record's second segment nearest to a point: its foot on the segment
  * with the start's w, or the nearer end whole. The record's fields are nearestOnSegment()'s
  * (tlg_game_record01344560.h), but no place along it is made, the ends' arm stands first
@@ -260,7 +275,7 @@ static inline void holdPoint(Record01344560 &record, const Float4A &point) /* de
  * reads this file's own copies of the vector constants (VECTOR_EPSILON at 0x209b05, VECTOR_ONE at
  * 0x209b0d and 0x209b25: 0x5828b40 and 0x5828b50), which the initializer fills; the link inlined
  * it in FUN_00208ba0, its one caller, and the base holds no copy (config/inlined.base.txt).
- * Written to FUN_00a6de40's call (0x20b517), not behind it. What it is handed by
+ * Written to its end (0x20c09b). What it is handed by
  * value the base reads ahead of 0x209abf, in this order: the task's +0x48 (0x209a09), its
  * triangles (0x209a0e), its mask (0x209a13), its +0x44 (0x209a18), its triangle (0x209a1f) and
  * three words of the task's +0x68, or -1 where it is null (0x209a4f, 0x209a52, 0x209a59;
@@ -273,9 +288,9 @@ void nearestToContact(Array01343a80<Record01344560> *contacts, const Array01343a
                       const void *unknown0, Array01343a80<Record01344560> *records,
                       Array01343a80<int> *words, Array01343a80<Record013398d0> *results,
                       int unknown48, const Array01343a80<Record00220c10> *triangles, int groundMask,
-                      float unknown44, int triangle, const Float4A &direction, const void *extra18,
-                      const void *extra20, const void *extra48, int unknown50, int unknown54,
-                      int unknown60, int unknown64) /* derived name */
+                      float unknown44, int triangle, const Float4A &direction, const void *extra8,
+                      const void *extra18, const void *extra20, const void *extra48, int unknown50,
+                      int unknown54, int unknown58, int unknown60, int unknown64) /* derived name */
 {
     /* one more than twenty for each unit of the contact's first float (0x209abf to 0x209af0: the
      * product made an unsigned number, 0x209aeb), with the contacts, the copy and the heap
@@ -325,12 +340,13 @@ void nearestToContact(Array01343a80<Record01344560> *contacts, const Array01343a
                      triangles, contacts, contact, groundMask, unknown0, heap);
     }
 
-    /* where a place is nearest (0x209fab, 0x209fad: the jump past the block goes to 0x20bd9a,
-     * which is not the function's end: a loop stands there that reads the pointer's +0x58 at
-     * 0x20be00; it is not written) */
+    /* where a place is nearest (0x209fab, 0x209fad: the jump past the block goes to 0x20bd9a, the
+     * grid's draw) */
     if (index >= 0) {
-        /* the results' count as it stands ahead of the call (0x20a08a): FUN_00a6ad30 takes it
-         * (0x20a52a, 0x20a559) */
+        /* the records' and the results' counts as they stand ahead of the call (0x20a04c, 0x20a08a):
+         * the arrays are cut back to them below (0x20b7f2, 0x20b809), and FUN_00a6ad30 takes the
+         * second (0x20a52a, 0x20a559) */
+        const u32 recordsBefore = records->size();
         const u32 resultsBefore = results->size();
 
         /* the three arrays filled from the place found (0x20a036 to 0x20a11d, twenty-three
@@ -356,47 +372,51 @@ void nearestToContact(Array01343a80<Record01344560> *contacts, const Array01343a
             int nearLast = -1;
             int nearWhole = 0;
             Float4A nearPlace(place);
-            Array01343a80<Record01344560> firstRecords(heap);
-            Array01343a80<Record01344560> secondRecords(heap);
-            Array01343a80<Record01344560> thirdRecords(heap);
-            Array01343a80<int> firstInts(heap);
-            Array01343a80<int> secondInts(heap);
-            Array01343a80<int> thirdInts(heap);
-            Array01343a80<int> fourthInts(heap);
-            int count = 0;
-            FUN_00a6ad30(&firstRecords, &firstInts, &secondRecords, &secondInts, &thirdRecords,
-                         &thirdInts, distance, unknown44, &fourthInts, &count, records, words,
-                         results, number, answer, resultsBefore, &place, triangles, contacts,
-                         contact, groundMask, extra18, extra20, extra48, unknown50, unknown54,
-                         unknown60, unknown64, heap);
+            /* a block: its end gives the seven arrays back (0x20b624 to 0x20b7ed, the last made
+             * first) ahead of the next statement (0x20b7f2), while the two above live on to
+             * 0x20bd0e and 0x20bd58; no branch of the base goes from its start past its end */
+            {
+                Array01343a80<Record01344560> firstRecords(heap);
+                Array01343a80<Record01344560> secondRecords(heap);
+                Array01343a80<Record01344560> thirdRecords(heap);
+                Array01343a80<int> firstInts(heap);
+                Array01343a80<int> secondInts(heap);
+                Array01343a80<int> thirdInts(heap);
+                Array01343a80<int> fourthInts(heap);
+                int count = 0;
+                FUN_00a6ad30(&firstRecords, &firstInts, &secondRecords, &secondInts, &thirdRecords,
+                             &thirdInts, distance, unknown44, &fourthInts, &count, records, words,
+                             results, number, answer, resultsBefore, &place, triangles, contacts,
+                             contact, groundMask, extra18, extra20, extra48, unknown50, unknown54,
+                             unknown60, unknown64, heap);
 
-            /* the first of the records filled whose word in the fourth array, found through
+                /* the first of the records filled whose word in the fourth array, found through
              * the second array's, is not negative and not under the sixth array's first word,
              * else the last of them (0x20a5c4 to 0x20a61e), and the place's copy put on that
              * record's second segment (0x20a62b to 0x20a7ea) with the place along it kept
              * ([rsp+0x210]): nearestOfOrder() is tlg_game_record01344560.h's. Inferred: that
              * the fourth and sixth arrays hold ints (the signed tests at 0x20a60d and
              * 0x20a613) */
-            int first = -1;
-            float along;
-            nearestOfOrder(&along, &nearPlace, &first, &firstRecords.at(0), firstRecords.size(),
-                           &firstInts.at(0), &secondInts.at(0), thirdInts.at(0));
-            if (first >= 0) {
-                /* FUN_00a68d00 again over the records filled (0x20a7f1) */
-                Cell0021f190 **const nearAnswer =
-                    FUN_00a68d00(number, &firstRecords, contact, heap);
+                int first = -1;
+                float along;
+                nearestOfOrder(&along, &nearPlace, &first, &firstRecords.at(0), firstRecords.size(),
+                               &firstInts.at(0), &secondInts.at(0), thirdInts.at(0));
+                if (first >= 0) {
+                    /* FUN_00a68d00 again over the records filled (0x20a7f1) */
+                    Cell0021f190 **const nearAnswer =
+                        FUN_00a68d00(number, &firstRecords, contact, heap);
 
-                /* room for two hundred records, two hundred words and two results on the heap
+                    /* room for two hundred records, two hundred words and two results on the heap
                  * (0x20a7f6 to 0x20a8dc, the block of 200 * 0xc0 bytes; 0x20a8c6 to 0x20a9a7,
                  * 200 * 4; 0x20a991 to 0x20aa93, 2 * 0x1c), as the job's own three */
-                Array01343a80<Record01344560> nearRecords(200, heap);
-                nearRecords.makeBlock();
-                Array01343a80<int> nearWords(200, heap);
-                nearWords.makeBlock();
-                Array01343a80<Record013398d0> nearResults(2, heap);
-                nearResults.makeBlock();
+                    Array01343a80<Record01344560> nearRecords(200, heap);
+                    nearRecords.makeBlock();
+                    Array01343a80<int> nearWords(200, heap);
+                    nearWords.makeBlock();
+                    Array01343a80<Record013398d0> nearResults(2, heap);
+                    nearResults.makeBlock();
 
-                /* the three filled from the place on the segment (0x20aa6a to 0x20ab70), the
+                    /* the three filled from the place on the segment (0x20aa6a to 0x20ab70), the
                  * same twenty-three arguments: the index found (0x20ab54), the place along for
                  * the distance (0x20aa7f), the copy for the place (0x20ab3f), the record's
                  * +0x70 turned about for the level direction (0x20aab9 to 0x20aae6), the
@@ -404,73 +424,175 @@ void nearestToContact(Array01343a80<Record01344560> *contacts, const Array01343a
                  * ints (0x20ab68, 0x20ab60, 0x20ab58), and the fifth 8-byte word of the task's
                  * +0x68 only where its fourth 4-byte word is 10 and the word is there
                  * (0x20aa72, 0x20aab2, 0x20aab6, 0x20aad4) */
-                FUN_00a698e0(&nearRecords, &nearWords, &nearResults, number, nearAnswer, 0, first,
-                             along, &nearPlace, -firstRecords.at(first).unknown70.x,
-                             -firstRecords.at(first).unknown70.z, triangles, &firstRecords, contact,
-                             groundMask, false, 0, 1, extra20 && unknown64 == 10 ? extra20 : 0,
-                             unknown50, unknown54, unknown60, heap);
+                    FUN_00a698e0(&nearRecords, &nearWords, &nearResults, number, nearAnswer, 0,
+                                 first, along, &nearPlace, -firstRecords.at(first).unknown70.x,
+                                 -firstRecords.at(first).unknown70.z, triangles, &firstRecords,
+                                 contact, groundMask, false, 0, 1,
+                                 extra20 && unknown64 == 10 ? extra20 : 0, unknown50, unknown54,
+                                 unknown60, heap);
 
-                /* an empty array on the heap (0x20ab78 to 0x20abc4) for FUN_00a6ce30 to fill
+                    /* an empty array on the heap (0x20ab78 to 0x20abc4) for FUN_00a6ce30 to fill
                  * from the three, with the two ints (0x20ac0b) */
-                Array01343a80<Record01344560> joined(heap);
-                FUN_00a6ce30(&joined, &nearWhole, &nearLast, &nearRecords, &nearWords, &nearResults,
-                             0, heap);
+                    Array01343a80<Record01344560> joined(heap);
+                    FUN_00a6ce30(&joined, &nearWhole, &nearLast, &nearRecords, &nearWords,
+                                 &nearResults, 0, heap);
 
-                /* the count, the int and the block, each read once behind the call and kept over
+                    /* the count, the int and the block, each read once behind the call and kept over
                  * the loop (0x20ac10, 0x20ac17, 0x20ac34) */
-                const u32 joinedCount = joined.size();
-                const int whole = nearWhole;
-                const Record01344560 *const joinedRecords = &joined.at(0);
-                for (u32 i = 0; i < joinedCount; ++i) {
-                    /* the index as an int: sign-extended (0x20ac58) and kept so (0x20b4a8) */
-                    const int index = i;
-                    const Record01344560 &one = joinedRecords[index];
-                    if (one.unknownb4 < 0) /* no triangle (0x20ac63) */
-                        continue;
+                    const u32 joinedCount = joined.size();
+                    const int whole = nearWhole;
+                    const Record01344560 *const joinedRecords = &joined.at(0);
+                    for (u32 i = 0; i < joinedCount; ++i) {
+                        /* the index as an int: sign-extended (0x20ac58) and kept so (0x20b4a8) */
+                        const int index = i;
+                        const Record01344560 &one = joinedRecords[index];
+                        if (one.unknownb4 < 0) /* no triangle (0x20ac63) */
+                            continue;
 
-                    /* a record made anew (0x20ac71 to 0x20ad6d): its second segment is that of the
+                        /* a record made anew (0x20ac71 to 0x20ad6d): its second segment is that of the
                      * contact of the same triangle, through the words found beside the contacts
                      * (0x20ad78 to 0x20ada8), between the two places on it nearest to this one's
                      * ends (0x20ad8b to 0x20b068) */
-                    Record01344560 made;
-                    const Record01344560 &touched = contacts->at(found->at(one.unknownb4));
-                    nearestOfSegment(touched, one.unknown50, made.unknown50);
-                    nearestOfSegment(touched, one.unknown60, made.unknown60);
+                        Record01344560 made;
+                        const Record01344560 &touched = contacts->at(found->at(one.unknownb4));
+                        nearestOfSegment(touched, one.unknown50, made.unknown50);
+                        nearestOfSegment(touched, one.unknown60, made.unknown60);
 
-                    /* its first segment is the second through the contact's matrix (0x20b06f to
+                        /* its first segment is the second through the contact's matrix (0x20b06f to
                      * 0x20b286), then its length (0x20b22f to 0x20b2a1) and what it keeps of the
                      * joined one (0x20b2aa to 0x20b310) */
-                    made.unknown0 = pointBy(contact->frame, made.unknown50);
-                    made.unknown10 = pointBy(contact->frame, made.unknown60);
-                    made.unknownb0 = distanceBetween(made.unknown60, made.unknown50);
-                    made.unknown70 = one.unknown70;
-                    made.unknown20 = one.unknown20;
-                    made.unknown80 = one.unknown80;
-                    made.unknown30 = one.unknown30;
-                    made.unknownb4 = one.unknownb4;
-                    holdPoint(made, made.unknown50);
-                    holdPoint(made, made.unknown60);
-                    made.color = one.color; /* 0x20b388 */
+                        made.unknown0 = pointBy(contact->frame, made.unknown50);
+                        made.unknown10 = pointBy(contact->frame, made.unknown60);
+                        made.unknownb0 = distanceBetween(made.unknown60, made.unknown50);
+                        made.unknown70 = one.unknown70;
+                        made.unknown20 = one.unknown20;
+                        made.unknown80 = one.unknown80;
+                        made.unknown30 = one.unknown30;
+                        made.unknownb4 = one.unknownb4;
+                        holdPoint(made, made.unknown50);
+                        holdPoint(made, made.unknown60);
+                        made.color = one.color; /* 0x20b388 */
 
-                    /* joined to the last one put in, where there is one (0x20b395 to 0x20b3ca), then
+                        /* joined to the last one put in, where there is one (0x20b395 to 0x20b3ca), then
                      * put in itself (0x20b3d5) with the index beside it (0x20b3da to 0x20b4a8) */
-                    if (pathRecords.size() != 0)
-                        FUN_00a6d870(&pathRecords, &pathIndices, &made,
+                        if (pathRecords.size() != 0)
+                            FUN_00a6d870(&pathRecords, &pathIndices, &made,
+                                         &pathRecords.at(pathRecords.size() - 1), contact);
+                        pathRecords.add(made);
+                        pathIndices.pushOwned(index);
+                    }
+
+                    /* and the first to the last, where FUN_00a6ce30 set the int (0x20b4ba to 0x20b4ff) */
+                    if (whole != 0 && pathRecords.size() != 0)
+                        FUN_00a6d870(&pathRecords, &pathIndices, &pathRecords.at(0),
                                      &pathRecords.at(pathRecords.size() - 1), contact);
-                    pathRecords.add(made);
-                    pathIndices.pushOwned(index);
+
+                    /* the second grid given back (0x20b504 to 0x20b517) */
+                    FUN_00a6de40(nearAnswer, number, heap);
+                }
+            }
+
+            /* what the calls above put behind the job's own is taken off again (0x20b7f2 to
+             * 0x20b829): the words are as many as the records */
+            if (records->size() > recordsBefore)
+                records->removeLast(records->size() - recordsBefore);
+            if (words->size() > recordsBefore)
+                words->removeLast(words->size() - recordsBefore);
+            if (results->size() > resultsBefore)
+                results->removeLast(results->size() - resultsBefore);
+
+            /* the count is read once and kept over the calls (ebx, 0x20b830, 0x20bb05) */
+            const u32 pathCount = pathRecords.size();
+            if (pathCount != 0) {
+                /* a grid of the path's own records (0x20b83f to 0x20b85d) */
+                Cell0021f190 **const pathAnswer = FUN_00a68d00(number, &pathRecords, contact, heap);
+
+                /* the search from the place on the path towards the first place found, and as far
+                 * past it as the contact's first float (0x20b862 to 0x20ba54), as the first search
+                 * above. The place's lanes are read once, ahead of the call, and used again behind
+                 * it (0x20bac4 to 0x20bad6): a copy, as the call takes the place's address */
+                const Float4A start(nearPlace);
+                const Float4A toward = directionTo(start, place);
+                const Float4A target = place + toward * contact->x;
+                const Float4A away(-toward.x, -toward.y, -toward.z, toward.w);
+                int hit = -1;
+                float hitDistance;
+                Float4A hitPlace;
+                FUN_00a69120(&hit, &hitDistance, &hitPlace, &nearPlace, &target, &away, 0, number,
+                             pathAnswer, 0, triangles, &pathRecords, contact, groundMask,
+                             extra20 && unknown64 == 12 ? extra20 : 0, heap);
+                if (hit >= 0) {
+                    FUN_00a6dff0(records, words, results, hit, &hitPlace, nearWhole, &pathRecords,
+                                 contact, unknown48);
+                } else {
+                    /* where it meets none: the first record of the path whose index is not negative
+                     * and not under the int FUN_00a6ce30 set, else the last (0x20baad to 0x20bb0c),
+                     * and the place put on that record's second segment (0x20bb12 to 0x20bc9c) */
+                    int step = -1;
+                    for (u32 i = 0; i < pathCount; ++i) {
+                        step = i;
+                        const int joinedIndex = pathIndices.at(step);
+                        if (joinedIndex >= 0 && joinedIndex >= nearLast)
+                            break;
+                    }
+                    if (step >= 0) {
+                        Float4A nearest;
+                        float stepAlong;
+                        nearestOnSegment(pathRecords.at(step), start, nearest, stepAlong);
+                        nearPlace = nearest;
+                        FUN_00a6dff0(records, words, results, step, &nearPlace, nearWhole,
+                                     &pathRecords, contact, unknown48);
+                    }
                 }
 
-                /* and the first to the last, where FUN_00a6ce30 set the int (0x20b4ba to 0x20b4ff) */
-                if (whole != 0 && pathRecords.size() != 0)
-                    FUN_00a6d870(&pathRecords, &pathIndices, &pathRecords.at(0),
-                                 &pathRecords.at(pathRecords.size() - 1), contact);
+                /* the records shown, for a debug build: the loop over their count is left (0x20bcf0
+                 * to 0x20bcf4) with nothing read in it, behind the word, 14, the count and the int
+                 * (0x20bcb5 to 0x20bcdd: the count ahead of the int, so the int was asked in the
+                 * loop). INFERRED: which draw it was and what of a record it was handed */
+                if (extra18 && unknown64 == 14) {
+                    for (u32 i = 0; i < records->size(); ++i) {
+                        if (unknown54 >= 0)
+                            debugDrawPoint(records->at(i).unknown50, i);
+                    }
+                }
 
-                /* the second grid given back (0x20b504 to 0x20b517) */
-                FUN_00a6de40(nearAnswer, number, heap);
+                /* the third grid given back (0x20bcf6 to 0x20bd09) */
+                FUN_00a6de40(pathAnswer, number, heap);
             }
         }
     }
+
+    /* the first grid's cells shown, for a debug build: each cell, or the one the +0x58 word names
+     * (0x20be00 to 0x20be08), a tenth wide: its corners and the first of them again (0x20be80 to
+     * 0x20bf4f), less the contact's first float in x and z and through the contact's matrix
+     * (0x20bfb0 to 0x20c066). Nothing reads the points behind that. INFERRED: which draw took them */
+    if (extra8) {
+        for (u32 z = 0; z < number; ++z) {
+            for (u32 x = 0; x < number; ++x) {
+                const int cell = z * number + x;
+                if (unknown58 >= 0 && cell != unknown58)
+                    continue;
+                const float left = x * 0.1f;
+                const float right = left + 0.1f;
+                const float back = z * 0.1f;
+                const float front = back + 0.1f;
+                Float4A corners[5] = {
+                    Float4A(left, 0.0f, back, 1.0f),   Float4A(right, 0.0f, back, 1.0f),
+                    Float4A(right, 0.0f, front, 1.0f), Float4A(left, 0.0f, front, 1.0f),
+                    Float4A(left, 0.0f, back, 1.0f),
+                };
+                for (int k = 0; k < 5; ++k) {
+                    corners[k] =
+                        pointBy(contact->frame, Float4A(corners[k].x - contact->x, corners[k].y,
+                                                        corners[k].z - contact->x, 1.0f));
+                    debugDrawPoint(corners[k], k);
+                }
+            }
+        }
+    }
+
+    /* the first grid given back (0x20c088 to 0x20c09b) */
+    FUN_00a6de40(answer, number, heap);
 }
 
 /* derived name: the angle in degrees between two directions of unit length, the cosine held to

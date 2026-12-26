@@ -27,6 +27,7 @@
 #include "tlg_game_object016b7e70.h"
 #include "tlg_game_object016b85e0.h"
 #include "tlg_game_object016bdb18.h"
+#include "tlg_game_part0134af20.h"
 #include "tlg_game_record013665e0.h"
 #include "tlg_game_result013685a0.h"
 #include "tlg_game_rigidbodyext.h"
@@ -104,22 +105,26 @@ void FUN_00b09040(Ease00b09040 *self, const Start00774760 *step); /* derived nam
  * 7 and 10 and the step read are traced. */
 class Object016ac7c8;
 
-/* derived names: one of the two rays a jump is tried along, in two parts. The first three members carry
- * the names registered behind "GroundFrontJumpRay_" (+0x2cf0 of the character) and
- * "GroundStickJumpRay_" (+0x2e80); behind them FUN_00774fd0 keeps what each part is cast with and
- * finds, 0xb0 bytes a part (0x775005 to 0x7750bc empties the first): not typed */
-struct JumpRay00774fd0 {
-    Float4A StartOs; /* +0x0 */
-    Float4A ViaOs;   /* +0x10 */
-    Float4A EndOs;   /* +0x20 */
-    u8 unknown30[0x160];
+/* derived names: a ray in two parts and the queries of both, seven of them made by the character's
+ * constructor (0x705354 and on). The first three members carry the names registered behind
+ * "GroundFrontJumpRay_" (+0x2cf0 of the character) and "GroundStickJumpRay_" (+0x2e80).
+ * FUN_00774db0 sets the three to its file's VECTOR_W and resets both queries after their
+ * constructors (FUN_013455b0, called); FUN_00774fd0 resets the first again (0x775005 to 0x7750bc) */
+struct Record00774db0 { /* derived name */
+    Record00774db0();   /* FUN_00774db0 */
+
+    Float4 StartOs;          /* +0x0 */
+    Float4 ViaOs;            /* +0x10 */
+    Float4 EndOs;            /* +0x20 */
+    Member013455b0 member30; /* +0x30 */
+    Member013455b0 membere0; /* +0xe0 */
 };
 
-static_assert(sizeof(JumpRay00774fd0) == 0x190, "JumpRay00774fd0");
+static_assert(sizeof(Record00774db0) == 0x190, "Record00774db0");
 
 /* derived name: the ray cast from the place, turned by the rotation. INFERRED from its calls (0x71ce66,
  * 0x71d0ed) and its head (0x774fe8 to 0x774ff2): four pointers, the last the character */
-void FUN_00774fd0(JumpRay00774fd0 *ray, const Quaternion &rotation, const Float4A &place,
+void FUN_00774fd0(Record00774db0 *ray, const Quaternion &rotation, const Float4A &place,
                   Object016ac7c8 *owner);
 
 class Object016ac7c8 : public CharacterProxyExt /* derived name */
@@ -407,8 +412,8 @@ class Object016ac7c8 : public CharacterProxyExt /* derived name */
     u8 unknown28f4[0xc];
     Object016cb318 secondFallDetector; /* derived name */
     u8 unknown2af0[0x200];
-    JumpRay00774fd0 GroundFrontJumpRay; /* +0x2cf0: registered "GroundFrontJumpRay_..." */
-    JumpRay00774fd0 GroundStickJumpRay; /* +0x2e80: registered "GroundStickJumpRay_..." */
+    Record00774db0 GroundFrontJumpRay; /* +0x2cf0: registered "GroundFrontJumpRay_..." */
+    Record00774db0 GroundStickJumpRay; /* +0x2e80: registered "GroundStickJumpRay_..." */
     u8 unknown3010[0x8d8];
     /* +0x38e8, +0x3900: the volumes listed and what slot 16 of each names it by, one index for
      * both (0x721607 on): added to at 0x7213c9 and 0x7213e5, taken from at 0x7215b1 and 0x72160f */
@@ -471,7 +476,7 @@ class Object016ac7c8 : public CharacterProxyExt /* derived name */
     u8 unknown5bc4[0x2c];
     Holder013678f0
         chainSensor; /* +0x5bf0, derived name: "IsReleaseRequestChainSensor" resets it (0x7249f8) */
-    int unknown5f50; /* +0x5f50: the sensors' flags (0x71be82) */
+    int unknown5f50; /* +0x5f50: the sensors' flags (0x71be82); bit 14 asks for placeRay (0x71d338) */
     u8 unknown5f54[0x80];
     /* +0x5fd4, +0x5fd8, +0x5fdc: the kinds of three messages about the array behind them: one
      * keeps the message (0x7211a6), one drops those kept with its second name (0x720b4a), one
@@ -516,23 +521,15 @@ class Object016ac7c8 : public CharacterProxyExt /* derived name */
      * 0x722d3c) */
     Array05943280<Name> areasNotLandedOn; /* derived name */
     u8 unknown63d8[0x2d8];
-    /* +0x66b0, +0x66c0: the ends of the fall detectors' segment as set, before the step moves them
-     * (0x71f8de to 0x71f96f) */
-    Float4A fallFromLocal; /* derived name */
-    Float4A fallToLocal;   /* derived name */
-    u8 unknown66d0[0x10];
-    /* +0x66e0, +0x66e4, +0x6730, +0x6748, +0x6750: put back together by FUN_00719c40 ahead of the look for
-     * the ground (0x71c618 to 0x71c70a): the two to -1, the reference let go, the others to nothing. Their
-     * readers are not read. INFERRED: that the two eight-byte words are pointers, and the class the
-     * reference counts */
-    float unknown66e0;
-    int unknown66e4;
-    u8 unknown66e8[0x48];
-    void *unknown6730;
-    u8 unknown6738[0x10];
-    AtomicRef0045c470<Object016b9108> unknown6748;
-    void *unknown6750;
-    u8 unknown6758[0x2c08];
+    /* +0x66b0: the ray the ground is looked for along: reset by FUN_00719c40 (0x71c618 to 0x71c70a),
+     * its two ends the fall detectors' segment as set, before the step moves them (0x71f8de to
+     * 0x71f96f) */
+    Member013455b0 groundRay; /* derived name */
+    u8 unknown6760[0xb0];
+    /* +0x6810: the ray from the ground ray's height at the character's place to 25 under it, put in
+     * the world's queue by FUN_00719c40 (0x71d346 to 0x71d508) */
+    Member013455b0 placeRay; /* derived name */
+    u8 unknown68c0[0x2aa0];
     /* +0x9360: the collider's last sixty penetrations, which the script function
      * "CharacterColliderPenetrationHistoryPicker" picks among (0x7d89a1 to 0x7d8bae) */
     Ring00b0c450 penetrationHistory; /* derived name */
@@ -580,7 +577,8 @@ static_assert(offsetof(Object016ac7c8, commands) == 0xe8 &&
                   offsetof(Object016ac7c8, entity1490) == 0x1490 &&
                   offsetof(Object016ac7c8, shapeRadiusScale) == 0x28f0 &&
                   offsetof(Object016ac7c8, fallJoint) == 0x6350 &&
-                  offsetof(Object016ac7c8, fallFromLocal) == 0x66b0 &&
+                  offsetof(Object016ac7c8, groundRay) == 0x66b0 &&
+                  offsetof(Object016ac7c8, placeRay) == 0x6810 &&
                   offsetof(Object016ac7c8, unknown14d0) == 0x14d0 &&
                   offsetof(Object016ac7c8, groundVelocity) == 0x1a60 &&
                   offsetof(Object016ac7c8, onLand) == 0x1b0c &&

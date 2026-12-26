@@ -33,6 +33,7 @@
 #include "tlg_game_pointrotation.h"
 #include "tlg_game_quaternion.h"
 #include "tlg_game_query01345900.h"
+#include "tlg_game_object016c70f8.h"
 #include "tlg_game_rdnode.h"
 #include "tlg_game_rig00ca30a0.h"
 #include "tlg_game_rotationproduct.h"
@@ -245,8 +246,8 @@ static inline void commandAll(Object016a76f8 *geometry, int kind) /* derived nam
  * (0x719e7a joins at 0x719ee9, ahead of 0x719f01). To 0x71a0ef: the object at +0xb38 put under the
  * node where it is under another, a mass asked for given to the body, the four nodes of the
  * character's own put under its node. */
-// NONMATCHING: written to the two fall detectors given their segment (0x71d0f2 to 0x71d168) of 0x719c40
-// to 0x71f1f8. What stands behind them (0x71d168 to 0x71e810) is not written.
+// NONMATCHING: written to the ray at the character's place put in the queue (0x71d346 to 0x71d538) of 0x719c40
+// to 0x71f1f8. What stands behind it (0x71d538 to 0x71e810) is not written.
 // The two names' second argument is `false`: the zero in ecx where
 // each name is made (0x71a5a1, 0x71a70c). The driver's elements are made with an aligned 16-byte
 // store where the base's is unaligned (0x71abce).
@@ -729,11 +730,7 @@ void Object016ac7c8::FUN_00719c40(float elapsed)
         float rayEnd = -ownEnd;
         float rayX = 0.0f;
         float rayZ = 0.0f;
-        unknown66e0 = -1.0f;
-        unknown6748.clear();
-        unknown6730 = 0;
-        unknown66e4 = -1;
-        unknown6750 = 0;
+        groundRay.reset();
         /* 0x71c715 to 0x71c865: where the transit was told an association, the start of the ray is the
          * association's, or the character's own where that is below zero (0x71c743); unless bit 8 of
          * CustomProxyFlags is set (0x71c73b) it is eased to: begun anew where the association has
@@ -824,9 +821,9 @@ void Object016ac7c8::FUN_00719c40(float elapsed)
             }
         }
         /* 0x71cd25 to 0x71cda0: the two ends, from the place the step leaves the character at */
-        fallFromLocal =
+        groundRay.rotation0 =
             Float4A(stepPlace.x + rayX, stepPlace.y + rayStart, stepPlace.z + rayZ, stepPlace.w);
-        fallToLocal =
+        groundRay.rotation10 =
             Float4A(stepPlace.x + rayX, stepPlace.y + rayEnd, stepPlace.z + rayZ, stepPlace.w);
         /* 0x71cda7 to 0x71ce66: the ray of a jump to the front, as the step's record has the character
          * turned, brought down by the ground's pitch where that is below zero (0x71ce0c) */
@@ -857,12 +854,47 @@ void Object016ac7c8::FUN_00719c40(float elapsed)
         /* 0x71d0f2 to 0x71d163: both fall detectors given the ray, unless bit 5 of CustomProxyFlags is
          * set; what they look for is the ground's where bit 9 is */
         if (!(CustomProxyFlags & 0x20)) {
-            FUN_00725f00(&fallDetector, &fallFromLocal.unaligned(), &fallToLocal.unaligned(),
+            FUN_00725f00(&fallDetector, &groundRay.rotation0.unaligned(),
+                         &groundRay.rotation10.unaligned(),
                          CustomProxyFlags & 0x200 ? groundRayFilterTarget : rayFilterTarget,
                          limits.ref100.get());
-            FUN_00725f00(&secondFallDetector, &fallFromLocal.unaligned(), &fallToLocal.unaligned(),
+            FUN_00725f00(&secondFallDetector, &groundRay.rotation0.unaligned(),
+                         &groundRay.rotation10.unaligned(),
                          CustomProxyFlags & 0x200 ? groundRayFilterTarget : rayFilterTarget,
                          limits.ref100.get());
+        }
+        /* 0x71d168 to 0x71d32b: what a landing's result is made from: the objects within 40 of the
+         * step's place and, where there are any, the ground's ray, handed to the view, as
+         * FUN_0071f220 does with the segment the step has moved */
+        if (stepFlags & 0x20) {
+            FUN_013544e0(landingHits);
+            landingHits->unknown50 = FUN_00726050;
+            FUN_0075de10(&landingHits->objects, &step.pointe0, 40.0f);
+            if (landingHits->objects.size()) {
+                Segment013cdc40 segment;
+                segment.start = groundRay.rotation0;
+                segment.dx = groundRay.rotation10.x - groundRay.rotation0.x;
+                segment.dy = groundRay.rotation10.y - groundRay.rotation0.y;
+                segment.dz = groundRay.rotation10.z - groundRay.rotation0.z;
+                segment.w = groundRay.rotation10.w;
+                *landingHits->rays.append() = segment;
+                FUN_00c20a30(&D_57c9390->currentView()->holder31e30, landingHits);
+            }
+        }
+        /* 0x71d330 to 0x71d533: the ray straight down at the step's place, from the ground ray's
+         * height to 25 under the place, asked of the world by a command of its queue; what it looks
+         * for is the ground's where bit 9 is set, as the fall detectors do */
+        if (unknown5f50 & 0x4000) {
+            placeRay.reset();
+            placeRay.rotation0 = step.pointe0;
+            placeRay.rotation10 = step.pointe0;
+            placeRay.rotation0.y = groundRay.rotation0.y;
+            placeRay.rotation10.y -= 25.0f;
+            Object016c70f8 command;
+            command.entries = &placeRay;
+            command.count = 1;
+            command.unknown24 = CustomProxyFlags & 0x200 ? groundRayFilterTarget : rayFilterTarget;
+            D_5938c40->queue->push(&command, 1);
         }
     }
 }
@@ -934,14 +966,17 @@ void Object016ac7c8::FUN_0071f220(float elapsed)
     Float4 from;
     Float4 to;
     if (current->unknown24.unknown28 && record1330.state) {
-        from = Float4(fallFromLocal.x + record1330.unknowna0.x,
-                      fallFromLocal.y + record1330.unknowna0.y,
-                      fallFromLocal.z + record1330.unknowna0.z, fallFromLocal.w);
-        to = Float4(fallToLocal.x + record1330.unknowna0.x, fallToLocal.y + record1330.unknowna0.y,
-                    fallToLocal.z + record1330.unknowna0.z, fallToLocal.w);
+        from = Float4(groundRay.rotation0.x + record1330.unknowna0.x,
+                      groundRay.rotation0.y + record1330.unknowna0.y,
+                      groundRay.rotation0.z + record1330.unknowna0.z, groundRay.rotation0.w);
+        to = Float4(groundRay.rotation10.x + record1330.unknowna0.x,
+                    groundRay.rotation10.y + record1330.unknowna0.y,
+                    groundRay.rotation10.z + record1330.unknowna0.z, groundRay.rotation10.w);
     } else {
-        from = Float4(fallFromLocal.x, fallFromLocal.y, fallFromLocal.z, fallFromLocal.w);
-        to = Float4(fallToLocal.x, fallToLocal.y, fallToLocal.z, fallToLocal.w);
+        from = Float4(groundRay.rotation0.x, groundRay.rotation0.y, groundRay.rotation0.z,
+                      groundRay.rotation0.w);
+        to = Float4(groundRay.rotation10.x, groundRay.rotation10.y, groundRay.rotation10.z,
+                    groundRay.rotation10.w);
     }
     if (joint != -1 && current->unknown24.unknown38) {
         /* the joint's place turned with the character: the record's transforms are read ahead of the

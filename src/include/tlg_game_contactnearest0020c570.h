@@ -41,9 +41,10 @@ void nearestToContact(Array01343a80<Record01344560> *contacts, const Array01343a
                       const void *unknown0, Array01343a80<Record01344560> *records,
                       Array01343a80<int> *words, Array01343a80<Record013398d0> *results,
                       int unknown48, const Array01343a80<Record00220c10> *triangles, int groundMask,
-                      float unknown44, int triangle, const Float4A &direction, const void *extra18,
-                      const void *extra20, const void *extra48, int unknown50, int unknown54,
-                      int unknown60, int unknown64); /* derived name */
+                      float unknown44, int triangle, const Float4A &direction, const void *extra8,
+                      const void *extra18, const void *extra20, const void *extra48, int unknown50,
+                      int unknown54, int unknown58, int unknown60,
+                      int unknown64); /* derived name */
 
 /* derived name: how far two points are from each other (0x20cb35 to 0x20cc25 twice side by side,
  * 0x20cce1 to 0x20cd32, 0x20d0b6 to 0x20d11c), by the class's own difference, which takes its right

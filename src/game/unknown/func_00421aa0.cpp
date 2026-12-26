@@ -8,6 +8,7 @@
 #include "tlg_game_object016cacb8.h"
 #include "tlg_game_name.h"
 #include "tlg_game_rotationaxis.h"
+#include "tlg_game_up0078e160.h"
 #include "tlg_game_vector.h"
 
 /* derived names: FUN_00421aa0 is this file's static initializer. It builds
@@ -176,10 +177,6 @@ static inline Float4A frontOfAngles(const Float4A &angles)
  * up for the place; else the front turned by the node of +0x30. The function
  * stands in this file as it reads its copies of VECTOR_Z, VECTOR_EPSILON and
  * VECTOR_ONE (0x57d3f30, 0x57d4020, 0x57d4030) */
-// NONMATCHING: 1,115 bytes of 1,115, 238 instructions of 238, 235 aligned (round 2484C, p2484b). Left,
-// all in the three axes: the registers of the squares of z and w, of their sum and of the divide
-// (0x41687e to 0x41689b); w loaded ahead of z, and w * y and z * y ahead of the sums (0x416b14 to
-// 0x416b41); the registers of 0x416bbd to 0x416c38.
 void Object016a9838::FUN_00416810(Float4A &out, const Object016a9838 &instruction)
 {
     /* the function's own, not the arm's: the two arms below store their last lane each for
@@ -196,7 +193,7 @@ void Object016a9838::FUN_00416810(Float4A &out, const Object016a9838 &instructio
             out = normalizedOr(instruction.position3c0 - (turned + place.position),
                                Float4A(VECTOR_Z));
         else
-            out = upOf(instruction.reference3a0.get()->rotation.xyzw);
+            out = rotationUp(instruction.reference3a0.get()->rotation.xyzw);
     } else if (instruction.reference30.get()) {
         FUN_01343bb0(&out, frontOfAngles(instruction.anglesa0),
                      instruction.reference30.get()->unknown140.xyzw);

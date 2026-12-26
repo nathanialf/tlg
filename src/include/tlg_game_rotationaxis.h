@@ -13,18 +13,15 @@
  * 0x41685a to 0x4168e5 and at 0x416b0a to 0x416b9a (FUN_00416810) */
 static inline Float4A frontOf(Float4A q)
 {
-    const float xx = q.x * q.x;
-    const float yy = q.y * q.y;
-    const float zz = q.z * q.z;
-    const float ww = q.w * q.w;
-    const float inverse = 1.0f / (xx + yy + zz + ww);
+    const float inverse = 1.0f / (q.x * q.x + q.y * q.y + q.z * q.z + q.w * q.w);
     return Float4A(2.0f * (q.x * q.z + q.y * q.w) * inverse,
-                   2.0f * (q.y * q.z - q.x * q.w) * inverse, (zz - xx - yy + ww) * inverse, 1.0f);
+                   2.0f * (q.y * q.z - q.x * q.w) * inverse,
+                   (q.z * q.z - q.x * q.x - q.y * q.y + q.w * q.w) * inverse, 1.0f);
 }
 
-/* derived name: what is up for a rotation, its y axis. In line at 0x416bbd to
- * 0x416c4c (FUN_00416810), at 0x41a704 to 0x41a793 (FUN_00416db0), and at
- * 0x1339e47 to 0x1339eec and 0x133c3d3 to 0x133c47e (FUN_013398d0).
+/* derived name: what is up for a rotation, its y axis. In line at 0x41a704 to
+ * 0x41a793 (FUN_00416db0), and at 0x1339e47 to 0x1339eec and 0x133c3d3 to
+ * 0x133c47e (FUN_013398d0).
  * FUN_013533f0's formula is another, without the division */
 static inline Float4A upOf(Float4A q)
 {

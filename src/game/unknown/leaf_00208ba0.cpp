@@ -72,10 +72,10 @@ void FUN_00a67170(Array01343a80<Record01344560> *contacts, Array01343a80<u32> *f
 // triangle, its nearest point, the copy's point moved off it, the copy's second four rows made
 // again as the inverse of its first four, the triangles met again, the blocks for two hundred
 // records, two hundred words and two results) and the one call of nearestToContact()
-// (func_00a682a0.cpp), which holds what stands behind 0x209abf as far as it is written (to
-// FUN_00a6de40's call at 0x20b517). One of the five words that 0x209a4f
-// to 0x209a5c read (+0x58, 0x209a55) is not handed over yet: it has no reader in the text
-// written; the second 8-byte word of +0x68 (0x208c5e) is not kept yet.
+// (func_00a682a0.cpp), which holds 0x209abf to 0x20c09b. NOT
+// written: 0x20c0a0 to 0x20c17b, which opens with a locked exchange on what the task's +0x28
+// points to. What its two draws for a debug build (0x20bcb5 to 0x20bcf4, 0x20bd9a to 0x20c082)
+// were is inferred.
 void FUN_00208ba0(Object016a7790 *task) /* derived name */
 {
     /* the calling worker's heap: the thread's number less one (0x208bd7 to 0x208be3, the index
@@ -87,6 +87,7 @@ void FUN_00208ba0(Object016a7790 *task) /* derived name */
     /* the words of the task's +0x68, where it is there and is for every record or for this one
      * (0x208c1b to 0x208c59); null otherwise (0x208bfa to 0x208c16) */
     const void *unknown0 = 0;
+    const void *unknown8 = 0; /* 0x208c5e, kept at [rsp+0x1d8], read at 0x20bd9a */
     const void *unknown10 = 0;
     const void *unknown18 = 0; /* 0x208c6e, kept at [rsp+0x150] (0x208cb9, 0x208cd3) */
     const void *unknown20 = 0; /* 0x208c72, kept at [rsp+0x158] (0x208cb1, 0x208ccb) */
@@ -94,6 +95,7 @@ void FUN_00208ba0(Object016a7790 *task) /* derived name */
     const Extra016a7790 *extra = task->unknown68;
     if (extra && (extra->unknown5c < 0 || static_cast<u32>(extra->unknown5c) == task->index)) {
         unknown0 = extra->unknown0;
+        unknown8 = extra->unknown8;
         unknown10 = extra->unknown10;
         unknown18 = extra->unknown18;
         unknown20 = extra->unknown20;
@@ -194,23 +196,26 @@ void FUN_00208ba0(Object016a7790 *task) /* derived name */
      * (0x208df5, 0x209a5f, 0x209a85): FUN_00a6ad30 takes them (0x20a504 to 0x20a525) */
     int unknown50;
     int unknown54;
+    int unknown58; /* 0x209a55, or -1 (0x209ab9): kept in r15d for 0x20be00 */
     int unknown60;
     int unknown64;
     if (extra) {
         unknown50 = extra->unknown50;
         unknown54 = extra->unknown54;
+        unknown58 = extra->unknown58;
         unknown60 = extra->unknown60;
         unknown64 = extra->unknown64;
     } else {
         unknown50 = -1;
         unknown54 = -1;
+        unknown58 = -1;
         unknown60 = -1;
         unknown64 = 0;
     }
     nearestToContact(&contacts, &found, &contact, heap, unknown0, &records, &words, &results,
                      task->unknown48, task->triangles, task->groundMask, task->unknown44,
-                     task->triangle, task->direction, unknown18, unknown20, unknown48, unknown50,
-                     unknown54, unknown60, unknown64);
+                     task->triangle, task->direction, unknown8, unknown18, unknown20, unknown48,
+                     unknown50, unknown54, unknown58, unknown60, unknown64);
 }
 
 /* a result for each triangle of the object that has an area: its corners and plane, its element, its
