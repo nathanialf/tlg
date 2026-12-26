@@ -888,7 +888,13 @@ void Object00eb3c90::FUN_00eb6be0(Object016ba7f8 *emitter) /* derived name */
                     if (param->name == D_5a8ddd8)
                         dirAngle1 = emitter->arrayA0.at(i).get()->value;
                 }
-                float level = dirLevel0 < 0.0f ? 0.0f : dirLevel0 < 1.0f ? dirLevel0 : 1.0f;
+                float level = dirLevel0 < 0.0f ? 0.0f : (dirLevel0 > 1.0f ? 1.0f : dirLevel0);
+                const float level1 =
+                    dirLevel1 < 0.0f ? 0.0f : (dirLevel1 > 1.0f ? 1.0f : dirLevel1);
+                const float angle0 =
+                    dirAngle0 < 0.0f ? 0.0f : (dirAngle0 > 3.1415927f ? 3.1415927f : dirAngle0);
+                const float angle1 =
+                    dirAngle1 < 0.0f ? 0.0f : (dirAngle1 > 3.1415927f ? 3.1415927f : dirAngle1);
                 if (point.x != frame->offset.x || frame->offset.y != point.y ||
                     frame->offset.z != point.z) {
                     const float wx = frame->offset.x - point.x;
@@ -898,20 +904,11 @@ void Object00eb3c90::FUN_00eb6be0(Object016ba7f8 *emitter) /* derived name */
                     const float way = wx * wx + wy * wy + wz * wz;
                     const float length =
                         heading.x * heading.x + heading.y * heading.y + heading.z * heading.z;
-                    const float angle0 = dirAngle0 < 0.0f         ? 0.0f
-                                         : dirAngle0 < 3.1415927f ? dirAngle0
-                                                                  : 3.1415927f;
                     const float turn = fraction(
                         acosf(dot * (1.0f / sqrtf(way)) * (1.0f / sqrtf(length))) * 0.15915494f);
                     const float turn0 = fraction(angle0 * 0.15915494f);
                     if (turn >= turn0) {
-                        const float level1 = dirLevel1 < 0.0f   ? 0.0f
-                                             : dirLevel1 < 1.0f ? dirLevel1
-                                                                : 1.0f;
-                        const float turn1 = fraction((dirAngle1 < 0.0f         ? 0.0f
-                                                      : dirAngle1 < 3.1415927f ? dirAngle1
-                                                                               : 3.1415927f) *
-                                                     0.15915494f);
+                        const float turn1 = fraction(angle1 * 0.15915494f);
                         if (turn1 >= turn)
                             level = level + (level1 - level) * (turn - turn0) / (turn1 - turn0);
                         else

@@ -6,7 +6,7 @@
 #include "tlg_math.h"
 #include "tlg_game_vector.h"
 #include "tlg_game_quaternion.h"
-#include "tlg_game_rotationaxis.h"
+#include "tlg_game_up0078e160.h"
 #include "tlg_game_object016ad548.h"
 #include "tlg_game_record0136ad80.h"
 #include "tlg_game_fade013e7030.h"
@@ -195,8 +195,8 @@ static float shareOfWay(const Float4 &side, const Float4A &point, const Float4A 
 // way gone's has its operands turned (0x78e69c); the record's point is one aligned move in the base
 // (0x78e812); in the second share the point's side is summed ahead of the choice of the two ends in
 // the base (0x78e8e0 to 0x78e8f8), behind their loads and from the frame's copy of the point here;
-// round 2548S's run, ahead of the reference taken from upOf(): 2,931 bytes, 566 instructions of the
-// base's 577, a frame of 0x118 against the base's 0x128
+// round 2552S's run: 2,931 bytes, 566 instructions of the base's 577, a frame of 0x118 against the
+// base's 0x128
 void Object016ad548::slot6(const Start00774760 *start)
 {
     Object00774560::slot6(start);
@@ -224,12 +224,8 @@ void Object016ad548::slot6(const Start00774760 *start)
     name138.release();
     if (component)
         name138 = component->name58;
-    Float4 reference;
-    if (name138 == D_5818344) {
-        reference = Float4(VECTOR_Y);
-    } else {
-        reference = upOf(start->rotationd0.xyzw).unaligned();
-    }
+    const Float4A reference =
+        name138 == D_5818344 ? Float4A(VECTOR_Y) : rotationUp(start->rotationd0.xyzw);
     /* the walker's edge is read once as an integer (0x78e4b9), widened for the element (0x78e4d5),
      * kept in the frame (0x78e4cf) and read from there for the record (0x78e7a2) */
     const int current = walker.member1c0.unknown58;
@@ -353,20 +349,8 @@ void Object016ad548::slot9(const Start00774760 *step)
     point.y = edge.side.y * distance + edge.position.y;
     point.z = edge.side.z * distance + edge.position.z;
     point.w = edge.position.w;
-    Vector4 rotation(step->rotationd0.xyzw.unaligned());
-    Float4 reference;
-    if (name138 == D_5818344) {
-        reference = Float4(VECTOR_Y);
-    } else {
-        const float x = rotation.floats().x;
-        const float y = rotation.floats().y;
-        const float z = rotation.floats().z;
-        const float w = rotation.floats().w;
-        const float scale = 1.0f / ((y * y + x * x) + (z * z + w * w));
-        reference.x = scale * ((y * x - w * z) * 2.0f);
-        reference.y = (y * y - x * x - z * z + w * w) * scale;
-        reference.z = scale * ((w * x + z * y) * 2.0f);
-    }
+    Float4A rotation(step->rotationd0.xyzw.unaligned());
+    const Float4A reference = name138 == D_5818344 ? Float4A(VECTOR_Y) : rotationUp(rotation);
     const float along =
         edge.side.y * reference.y + (edge.side.x * reference.x + edge.side.z * reference.z);
     const float side = step->unknown74;
@@ -384,5 +368,5 @@ void Object016ad548::slot9(const Start00774760 *step)
     Float4A up;
     FUN_007a5d90(&up.x, walker.edges, record.found, record.unknown50, 0, unknown68->unknown5694,
                  record.unknown34);
-    FUN_00790760(&rotation.floats().unaligned(), found.side, reference, up);
+    FUN_00790760(&rotation.unaligned(), found.side, reference, up);
 }
