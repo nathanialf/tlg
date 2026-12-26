@@ -264,7 +264,7 @@ void FUN_00a6d870(Array01343a80<Record01344560> *records, Array01343a80<int> *in
     const u32 colour = next.color.color;
     made.color = Value0134a530((colour & 0xff000000) | ((colour >> 1) & 0x7f7f7f), 1.0f);
     records->add(made);
-    indices->pushOwned(-1);
+    indices->push(-1);
 }
 
 /* leaf_00a6dff0.cpp. Its one call instruction here is 0x20bcb0, reached from two places, with nine

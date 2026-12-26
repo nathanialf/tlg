@@ -8,6 +8,7 @@
 #include "tlg_game_array01343a80.h"
 #include "tlg_game_block.h"
 #include "tlg_game_collection012ec7e0.h"
+#include "tlg_game_fademodel01052d30.h"
 #include "tlg_game_frame.h"
 #include "tlg_game_frames013fb310.h"
 #include "tlg_game_joint_chain.h"
@@ -202,9 +203,10 @@ class Object016c0ed8 : public Object00c1b7f0, public Object013cd320 /* derived n
   private:
     Object016b85e0 *unknown250; /* +0x250: the context's node (0x1035c65) */
     void *unknown258;           /* +0x258: the owner's at +0xb8 (0x1035c84) */
-    /* +0x260: the owner twice (0x1035e78, 0x1035e7f) */
+    /* +0x260: the owner twice (0x1035e78, 0x1035e7f), the second as the class it is: its words
+     * at +0x198, +0x1d4 and +0x1cb0 are reached through it (0x1039ca7, 0x1039c01, 0x1039f57) */
     Owner00f707b0 *unknown260;
-    Owner00f707b0 *unknown268;
+    FadeOwned01052d30 *unknown268;
     Track016d54f8 track270;                  /* +0x270 */
     Array01343a80<Foot016c0f58> feeta90;     /* +0xa90: two from FUN_01035ba0 */
     Slope01281273 slopeab0;                  /* +0xab0 */

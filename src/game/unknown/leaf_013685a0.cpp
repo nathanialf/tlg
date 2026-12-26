@@ -36,7 +36,7 @@ Result013685a0::Result013685a0(const Hits013685a0 &hits, int index)
     found = 1;
     const Entry013685a0 &entry = hits.entries.at(index);
     const Segment013cdc40 &ray = hits.rays.at(entry.ray);
-    object = hits.objects.at(entry.object).get();
+    object = hits.objects.at(entry.object);
     const float distance = entry.unknown0.w;
     point = Float4A(ray.start.x + ray.dx * distance, ray.start.y + ray.dy * distance,
                     ray.start.z + ray.dz * distance, ray.start.w);

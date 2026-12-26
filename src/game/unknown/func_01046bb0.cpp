@@ -589,8 +589,7 @@ static inline int groundOf(const FootHits &found, int foot)
     /* the part hit, read ahead of the object's index (0x1037a04 and 0x1037a08; 0x1039065 and
      * 0x1039069) and kept over the look-up (0x1037a11, 0x1037aa7; 0x1039072, 0x1039101) */
     const int part = hit.unknown70;
-    Object016b85e0 *node =
-        static_cast<Object01343880 *>(found.hits->objects.at(hit.object).get())->node;
+    Object016b85e0 *node = found.hits->objects.at(hit.object)->node;
     Object01343880 *attributes = node->component(D_57ca3d0);
     return attributes ? wordsOf(attributes)->value(0, part) : -1;
 }
@@ -782,7 +781,7 @@ void Object016c0ed8::FUN_01035ba0(Context016b4560 *context) /* derived name */
             componentd0 = node->componentInLine(D_5814e08);
             componentd8 = node->componentInLine(D_5829020);
             unknown260 = static_cast<Owner00f707b0 *>(owner.get());
-            unknown268 = static_cast<Owner00f707b0 *>(owner.get());
+            unknown268 = static_cast<FadeOwned01052d30 *>(owner.get());
         }
     } else if (!active22c)
         return;
@@ -992,9 +991,7 @@ void Object016c0ed8::FUN_01035ba0(Context016b4560 *context) /* derived name */
                 const FootMark &mark = found.marks[i];
                 int crack = 0;
                 if (mark.flags & 2)
-                    crack = isCrack(static_cast<Object01343880 *>(
-                                        found.hits->objects.at(found.hit(i).object).get())
-                                        ->node);
+                    crack = isCrack(found.hits->objects.at(found.hit(i).object)->node);
 
                 /* 0x1038f54 to 0x103915b: the height the plane is awaited at */
                 FootPlane010391bd &plane = planes10c0[i];
@@ -1183,7 +1180,7 @@ void Object016c0ed8::FUN_01035ba0(Context016b4560 *context) /* derived name */
              * product is taken ahead of that test (0x1039c31 stands behind it in the base) */
             /* the owner is read from its member at each use (0x103936d, 0x1039bfa, 0x1039c90,
              * 0x1039f50: a load of +0x268 beside each): no local holds it */
-            int isMoved = reinterpret_cast<FadeOwned01052d30 *>(unknown268)->unknown1d4 != 1;
+            int isMoved = unknown268->unknown1d4 != 1;
             if (unknown1008[8] == 1 || unknown1008[7] == 1)
                 isMoved = 0;
             /* +0x2d0 is the one loaded, +0x2f0 the one multiplied by (0x1039c31, 0x1039c3a) */
@@ -1192,7 +1189,7 @@ void Object016c0ed8::FUN_01035ba0(Context016b4560 *context) /* derived name */
                 Frame016c1128 root;
                 Float4A position(0.0f, 0.0f, 0.0f, 0.0f);
                 const float height = track270.offset().y;
-                const int above = reinterpret_cast<FadeOwned01052d30 *>(unknown268)->unknown198;
+                const int above = unknown268->unknown198;
                 FUN_013ce2d0(&root.unknown0, above, poses);
                 FUN_013ce660(&root.unknown10, above, poses);
                 FUN_013ce2d0(&position, track270.bone(), poses);
@@ -1223,11 +1220,10 @@ void Object016c0ed8::FUN_01035ba0(Context016b4560 *context) /* derived name */
                     FUN_013d0160(&world, attachedBone, 1);
                 }
             }
-            reinterpret_cast<FadeOwned01052d30 *>(unknown268)->unknown1cb0.data() = raised;
+            unknown268->unknown1cb0.data() = raised;
         } else {
             /* 0x103936d */
-            reinterpret_cast<FadeOwned01052d30 *>(unknown268)->unknown1cb0 =
-                Float4A(0.0f, 0.0f, 0.0f, 0.0f);
+            unknown268->unknown1cb0 = Float4A(0.0f, 0.0f, 0.0f, 0.0f);
         }
 
         /* 0x1039f74 */

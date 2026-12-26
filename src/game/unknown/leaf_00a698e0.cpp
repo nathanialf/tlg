@@ -66,7 +66,8 @@ void FUN_00a698e0(Array01343a80<Record01344560> *records, Array01343a80<int> *wo
             continue;
         Found00a6f1b0 found;
         found.index = -1;
-        FUN_00a6f1b0(&found, ids[i], sides[i], number, unknown4, unknown5, alongs[i], 0,
+        FUN_00a6f1b0(&found, ids[i], sides[i], number, unknown4,
+                     static_cast<const Array01343a80<int> *>(unknown5), alongs[i], 0,
                      Float4A(i == 0 ? -1.0f : 1.0f, 0.0f, 0.0f, 1.0f), triangles, contacts, contact,
                      groundMask, 0, 0, heap);
         if (found.index < 0)

@@ -224,6 +224,26 @@ class RefArray0134f620 : public Array01343a80<Ref00503fb0<Object016b9108>> /* de
         }
     }
 
+    /* the references of another array of the layer: the shared array's assignment as the layer's own,
+     * the emptying the layer's clear(size), in line, then the count stored and each reference copied
+     * (FUN_00215f30: the releases 0x215f90 to 0x216027, the capacity 0x216039 to 0x21609b, the copies
+     * 0x2160b0 to 0x2160d8, where the shared array's clear(size) would be a call of 0x138c8d0;
+     * FUN_00208a00 is another class's, out of line) */
+    RefArray0134f620 &operator=(const RefArray0134f620 &other)
+    {
+        if (this == &other)
+            return *this;
+        const unsigned size = other.count;
+        clear(size);
+        if (size) {
+            count = size;
+            const Ref00503fb0<Object016b9108> *values = other.data;
+            for (unsigned i = 0; i < count; ++i)
+                new (&data[i]) Ref00503fb0<Object016b9108>(values[i]);
+        }
+        return *this;
+    }
+
     void setSize(unsigned size); /* derived name */
     template <class U> void push(const Ref00503fb0<U> &value);
     void removeUnordered(unsigned index); /* derived name */

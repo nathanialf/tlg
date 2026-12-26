@@ -1,4 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_halfaxes0111e0ed.h"
 #include "tlg_libc.h"
 #include "tlg_types.h"
 
@@ -34,4 +35,11 @@ NOINLINE float FUN_0113fa30(float ax, float ay, float az, float bx, float by,
     if (!(absolute(sum) > 1e-10f))
         return 0.0f;
     return 1.0f / sqrtf(sum < 0.0f ? 0.0f : sum);
+}
+
+/* in line in FUN_01114f30 at its four sites (0x111ee09 to 0x111eefc, 0x111f0af to 0x111f1a2), brought there by the link */
+float HalfAxes0111e0ed::toward(const Float4A &way) const
+{
+    return FUN_0113fa30(way.x < 0.0f ? left : right, way.y < 0.0f ? down : up, depth, way.x, way.y,
+                        way.z);
 }

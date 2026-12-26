@@ -2,6 +2,7 @@
 #include "tlg_game_object013b9d70.h"
 #include "tlg_game_name.h"
 #include "tlg_game_object016ba7f8.h"
+#include "tlg_game_object016cb5f0.h"
 #include "tlg_game_object05945a38.h"
 #include "tlg_game_rotation.h"
 #include "tlg_game_vector.h"
@@ -43,7 +44,7 @@ Object016ba7f8::Object016ba7f8(const Name &name)
       has_line(0), unknown80(0), unknown84(true), target88(0.0f), level8c(0.0f), unknown90(true),
       target94(100.0f), level98(100.0f), unknownD0(0), flags(0), gain(1.0f), pitch(1.0f),
       maxDistance(10.0f), distanceMultiplier(1.0f), fadeTime(0.0f), loop(0), unknownf0(0),
-      staticPoint(0), scale(0.0f), speed(0.0f), ang_speed(0.0f), unknown110(lanes(VECTOR_W)),
+      staticPoint(0), scale(0.0f), speed(0.0f), ang_speed(0.0f), unknown110(alignedLanes(VECTOR_W)),
       move_factor(0.0f), additional_distance(0.0f), cutoffRadius(-1.0f), unknown12c(0),
       unknown130(0), direction(0.0f, 0.0f, 0.0f, 0.0f), unknown150(0), mute(0),
       darkness_distance(0.0f), category_id(0)

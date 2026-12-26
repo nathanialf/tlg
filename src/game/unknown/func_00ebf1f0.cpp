@@ -676,22 +676,23 @@ void Object00eb3c90::FUN_00eb6be0(Object016ba7f8 *emitter) /* derived name */
              * subscript, as positionOf (node_place.cpp) reads them: INFERRED
              * from the third one's address, which the base forms at each of its
              * two reads (0xeb8836, 0xeb88d4) and does not share */
+                    /* the place the emitter had, its address taken once, ahead of the test
+             * (`lea rax, [r12+0x110]` at 0xeb875e, stored through at 0xeb88c9) */
+                    Float4A &last = emitter->unknown110; /* derived name */
                     const float step = emitter->speed * D_5938c40->unknown19c;
                     float factor = 0.0f;
                     if (step > 0.0f) {
-                        const float x = node->unknown120[0] - emitter->unknown110.x;
-                        const float y = node->unknown120[1] - emitter->unknown110.y;
-                        const float z = node->unknown120[2] - emitter->unknown110.z;
+                        const float x = node->unknown120[0] - last.x;
+                        const float y = node->unknown120[1] - last.y;
+                        const float z = node->unknown120[2] - last.z;
                         const float ratio = sqrtf(x * x + y * y + z * z) / step;
                         factor = ratio < 1.0f ? ratio : 1.0f;
                     }
                     emitter->move_factor = factor;
                     /* the node's +0x120 copied whole to the emitter's +0x110
              * (`vmovaps xmm1, [r13+0x120]; vmovaps [rax], xmm1` at 0xeb88c0
-             * and 0xeb88c9, rax the address formed at 0xeb875e): the vector
-             * read whole and stored whole, as the aim slot's rotation is
-             * (tlg_game_aimslot00fef530.h) */
-                    _mm_store_ps(&emitter->unknown110.x, node->unknown120.vector());
+             * and 0xeb88c9, rax the address formed at 0xeb875e) */
+                    last = node->unknown120;
                     /* the way from the listener's frame's offset to the node's
                  * +0x120 (its three floats read again at 0xeb88cd and
                  * 0xeb88d4, the differences at 0xeb88df to 0xeb8908), its

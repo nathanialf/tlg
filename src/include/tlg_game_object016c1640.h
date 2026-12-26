@@ -300,6 +300,10 @@ class Object016d5cb0 : public Part016d5ce0 /* derived name */
     /* derived name (func_0113d440.cpp): the neck's own step, in line in FUN_01114f30 behind the command's (0x111d6c2 on) */
     void stepReach();
 
+    /* derived names (func_0113d440.cpp): its frames 3, or frames handed over, added up from a root */
+    void placeFrom(const Frame016c1128 &root);
+    void placeAlong(const Array01343a80<Frame016c1128> &steps, const Frame016c1128 &root);
+
     /* public, as +0x230 is: FUN_01114f30 sets them (0x11193d5, 0x11193e7, 0x111947e) */
     /* +0x1c0: the root's, taken again ahead of the segments' placing (0x111abbc, 0x111abd8, 0x111ad8d) */
     Frame016c1128 frame1c0;
@@ -470,6 +474,11 @@ class Track016d5d38 : public Object016d5d38 /* derived name */
         unknown9c = 0;
         unknowna0 = 2;
     }
+
+    /* derived names (func_0113d440.cpp): the track's own steps, in line in FUN_01114f30 (0x11158c5, 0x1115bd6, 0x11181cd on) */
+    void placeLink();
+    void placeWay();
+    void turnHead();
 
     /* public: FUN_01114f30 writes them (0x11157b9, 0x111607f to 0x11160db) */
     const Object016d5d08 *
@@ -876,6 +885,10 @@ class Object016c1640 : public Object00c1b7f0, public Object013cd320 /* derived n
     Object016c1640(const Name &name);
     /* derived name: the instance's step; called by FUN_01124b60 alone (0x11252e6) */
     void FUN_01114f30();
+
+    /* derived names (func_0113d440.cpp): two of its steps, in line in it */
+    void restNeck();
+    void aimGaze(Frame016c1128 &gaze, const Frame016c1128 &upright);
     virtual ~Object016c1640();
 
   public:

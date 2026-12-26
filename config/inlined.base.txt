@@ -108,3 +108,5 @@ _ZN14Record01344560C1Ev
 _ZN14Record01344560C2Ev
 # A value kept between two bounds, inlined in FUN_00758e20 (0x7591c6 to 0x7591cf, 0x7591e8 to 0x7591fd); that it is a function of func_00762e20.cpp is inferred:
 _Z12clampBetweenfff
+# HalfAxes0111e0ed::toward(), a member defined in leaf_0113fa30.cpp, inlined in FUN_01114f30:
+_ZNK16HalfAxes0111e0ed6towardERK7Float4A

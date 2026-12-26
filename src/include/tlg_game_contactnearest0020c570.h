@@ -61,19 +61,25 @@ struct Found00a6f1b0 { /* derived name */ /* field names derived */
     Float4A place;    /* +0x40: in the world (0xa6a41a) */
     int side;         /* +0x50: which of its two ends the way goes to (0xa6a408 to 0xa6a464) */
     float length;     /* +0x54: from the place to that end (0xa6a446, 0xa6a578) */
+    int joined;       /* +0x58: whether an end of one is an end of the other (0xa70d87) */
 };
 
-/* not written. Declared from its one call in FUN_00a698e0 (0xa6a3ef), sixteen arguments: the answer
- * (rdi), the contact's index and its side (esi, edx), the count (ecx), the grid (r8), an 8-byte word
- * (r9), the place along (xmm0); on the stack 0 (8 bytes), a direction's address, the triangles, the
- * contacts, the contact, the mask, 0 (4 bytes), 0 (8 bytes) and the heap. Inferred: where the float
- * stands among the others, which pointer is to a constant and what the zeros are */
+/* leaf_00a6f1b0.cpp. Its calls in FUN_00a698e0 (0xa6a3ef) and FUN_00a710f0 (0xa71581), sixteen
+ * arguments: the answer (rdi), the contact's index and its side (esi, edx), the count (ecx), the grid
+ * (r8), the contacts to leave out (r9: ints compared, 0xa6f5bf to 0xa6f5ee), the place along (xmm0);
+ * on the stack the turns kept, lists of ints (0xa6f601 to 0xa6f6b8), a direction, the triangles, the
+ * contacts, the contact, the mask, whether contacts of one +0xb8 are passed over (0xa6f9c6 to
+ * 0xa6f9e4), a word tested alone (0xa701b4) and the heap. Inferred: where the float stands among the
+ * others and which pointer is to a constant */
 void FUN_00a6f1b0(Found00a6f1b0 *found, int index, int side, u32 number, void *answer,
-                  const void *unknown5, float along, const void *unknown7, const Float4A &direction,
+                  const Array01343a80<int> *leftOut, float along,
+                  const Array01343a80<Array01343a80<int>> *turns, const Float4A &direction,
                   const Array01343a80<Record00220c10> *triangles,
                   const Array01343a80<Record01344560> *path, const Record0020c3c0 *contact,
                   int groundMask, int unknown13, const void *unknown14,
                   const Owner05943280 *heap); /* derived name */
+
+int FUN_00a710d0(const void *a, const void *b); /* derived name: leaf_00a710d0.cpp */
 
 /* derived name: a record's direction as it is, or turned about, its w kept (0xa69cc6 to 0xa69cfc,
  * 0xa69d2b to 0xa69d71, 0xa6a4b3 to 0xa6a4e6 and 0xa6a517 to 0xa6a53b in FUN_00a698e0; 0xa71914 to

@@ -5,6 +5,7 @@
 
 #include "tlg_types.h"
 #include "tlg_game_array01343a80.h"
+#include "tlg_game_counted00760920.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object00c20c00.h"
 #include "tlg_game_object016b9108.h"
@@ -47,16 +48,17 @@ class Object016c70d0 : public Counted00c238c0 /* derived name */
     /* +0x10: set from an object of a class over the counted base (the
      * argument compared first, `cmp rsi, rbx` at 0xa00094) */
     AtomicRef0045c470<Counted00c14bc0> held10;
-    Array01343a80<Ref00503fb0<Object016b9108>> references18; /* +0x18 */
-    Array01343a80<Record00217500> records30;                 /* +0x30 */
-    Array01343a80<Triangle016c70d0> triangles;               /* +0x48 */
+    RefArray0134f620<Counted00760920>
+        references18;                          /* +0x18: a set of hits' objects (FUN_00215f30) */
+    Array01343a80<Record00217500> records30;   /* +0x30 */
+    Array01343a80<Triangle016c70d0> triangles; /* +0x48 */
 
     /* what a triangle is of: the held object for every one while there are no references (0x133a88b
      * to 0x133a8ad) */
     Counted00c14bc0 *reference(int index) const /* derived name */
     {
         if (references18.size() != 0)
-            return references18.at(index).get();
+            return references18.at(index);
         return held10.get();
     }
 };

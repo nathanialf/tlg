@@ -238,7 +238,9 @@ class Object016ba7f8 : public Object01343880, public Base016d2068 /* derived nam
     float speed;     /* +0xfc: registered */
     float ang_speed; /* +0x100: registered */
     u8 unknown104[0xc];
-    Float4 unknown110;         /* +0x110: VECTOR_W from the constructor */
+    /* +0x110: VECTOR_W from the constructor; written whole by an aligned move in FUN_00eb6be0
+     * (0xeb88c9) */
+    Float4A unknown110;
     float move_factor;         /* +0x120: registered */
     float additional_distance; /* +0x124: registered */
 

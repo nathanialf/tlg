@@ -4,6 +4,7 @@
 #define TLG_GAME_HITS013685A0_H
 
 #include "tlg_game_array01343a80.h"
+#include "tlg_game_counted00760920.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object00c20c00.h"
 #include "tlg_game_object016b9108.h"
@@ -39,10 +40,11 @@ struct Segment013cdc40 { /* derived name */
 /* derived names: a set of hits: the segments asked for, the objects they were asked of and the hits.
  * FUN_013544e0 empties it, FUN_013cdc40 and the character's step fill its segments and its objects
  * and hand it to the view, which counts it at +0x8 (FUN_00c20a30 at 0xc20b2d) */
-struct Hits013685a0 : Counted00c23800 {                 /* derived name */
-    Array01343a80<Segment013cdc40> rays;                /* +0x10 */
-    Array01343a80<Ref00503fb0<Object016b9108>> objects; /* +0x28 */
-    Float4A unknown40;                                  /* +0x40 */
+struct Hits013685a0 : Counted00c23800 {  /* derived name */
+    Array01343a80<Segment013cdc40> rays; /* +0x10 */
+    RefArray0134f620<Counted00760920>
+        objects;         /* +0x28: the class FUN_0075de10 appends (0x760920) */
+    Float4A unknown40;   /* +0x40 */
     void (*unknown50)(); /* +0x50: a function's address (0x71fe84); its arguments are not read */
     Array01343a80<Entry013685a0> entries; /* +0x58 */
 };

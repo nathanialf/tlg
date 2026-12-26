@@ -31,6 +31,7 @@
 #include "tlg_game_clamp.h"
 #include "tlg_game_float4_operators.h"
 #include "tlg_game_grid0097bb30.h"
+#include "tlg_game_halfaxes0111e0ed.h"
 #include "tlg_game_object016ab1d8.h"
 #include "tlg_game_object016ab5d0.h"
 #include "tlg_game_object016b9108_inline.h"
@@ -2890,7 +2891,7 @@ static inline float absolute(float x)
 
 static inline bool isNear(float a, float b)
 {
-    return absolute(a - b) < std::max(1e-5f, std::max(absolute(a), absolute(b)) * 1e-5f);
+    return absolute(a - b) < std::max(std::max(absolute(b), absolute(a)) * 1e-5f, 1e-5f);
 }
 
 /* derived name: the keys' pose 1 taken from their pose 6 (0x111d0d9 to 0x111d131) and, but for two of the instance's flags, moved toward
@@ -2927,11 +2928,14 @@ inline void Command016c1640::poseToAsked()
         /* whole where neither turns the bird, nothing from a tenth of either on (0x111d274 to 0x111d330) */
         float share = 0.0f; /* derived name */
         if (!unknown18->unknown6c && !(neck > 0.1f) && !(head > 0.1f)) {
-            if (isNear(neck, 0.0f) && isNear(head, 0.0f))
+            /* each asked once, ahead of the first branch (0x111d2c2 to 0x111d2de) */
+            const bool noNeck = isNear(neck, 0.0f); /* derived name */
+            const bool noHead = isNear(head, 0.0f); /* derived name */
+            if (noNeck && noHead)
                 share = 1.0f;
-            else if (isNear(head, 0.0f))
+            else if (noHead)
                 share = 1.0f - neck * 10.0f;
-            else if (isNear(neck, 0.0f))
+            else if (noNeck)
                 share = 1.0f - head * 10.0f;
             else
                 share = 1.0f - (neck * 10.0f) * (head * 10.0f);
@@ -2969,8 +2973,7 @@ void FUN_01142390(Float4A *met, const Float4A *from, float planeX, float planeY,
                   float normalX, float normalY, float normalZ, float toX, float toY,
                   float toZ); /* derived name */
 
-/* defined in leaf_0113fa30.cpp and leaf_0113f4e0.cpp */
-float FUN_0113fa30(float ax, float ay, float az, float bx, float by, float bz); /* derived name */
+/* defined in leaf_0113f4e0.cpp */
 void FUN_0113f4e0(float *value, float *previous, float target, float time,
                   float rate); /* derived name */
 
@@ -2980,29 +2983,6 @@ static inline float shareLeft(float value, float low, float high)
 {
     return 1.0f - (clamp0113f6f0(value, low, high) - low) / (high - low);
 }
-
-/* derived names: a body's half axes, none under 0.01: four of them (0x111e109 to 0x111e190), read by a way's signs at four sites
- * (0x111ee09 to 0x111eefc, 0x111f0af to 0x111f1a2) */
-struct HalfAxes0111e0ed {
-    HalfAxes0111e0ed(const float *from)
-        : depth(std::max(from[0], 0.01f)), up(std::max(from[1], 0.01f)),
-          down(std::max(from[2], 0.01f)), right(std::max(from[3], 0.01f)),
-          left(std::max(from[4], 0.01f))
-    {
-    }
-
-    float toward(const Float4A &way) const
-    {
-        return FUN_0113fa30(way.x < 0.0f ? left : right, way.y < 0.0f ? down : up, depth, way.x,
-                            way.y, way.z);
-    }
-
-    float depth;
-    float up;
-    float down;
-    float right;
-    float left;
-};
 
 /* derived name: the neck's end as it is held (+0x3b0), pushed along the parameters' way where an ellipsoid at it comes over a height
  * (0x111d6c2 to 0x111dac5, 0x111e46d to 0x111e66b); then the way to its point from the parameters' frame, kept within 11 degrees of the
@@ -3127,14 +3107,29 @@ inline void Object016d5cb0::stepReach()
         0.0f; /* derived name: how far the probes ask the neck to be drawn back (0x111e0ce) */
     if (source198->owner->unknown460->unknown3ba0 == 1) {
         /* two bodies round the way, at its start and at its end, each with an inner and an outer half axis every way */
-        const Object016c1640 &bird = *source198->owner;
-        const HalfAxes0111e0ed inner(bird.tuning1e0 + 20);
-        const HalfAxes0111e0ed outer(bird.tuning1e0 + 25);
-        HalfAxes0111e0ed innerEnd(bird.tuning1e0 + 30);
-        HalfAxes0111e0ed outerEnd(bird.tuning1e0 + 35);
+        const HalfAxes0111e0ed inner(std::max(source198->owner->tuning1e0[21], 0.01f),
+                                     std::max(source198->owner->tuning1e0[22], 0.01f),
+                                     std::max(source198->owner->tuning1e0[23], 0.01f),
+                                     std::max(source198->owner->tuning1e0[24], 0.01f),
+                                     std::max(source198->owner->tuning1e0[20], 0.01f));
+        const HalfAxes0111e0ed outer(std::max(source198->owner->tuning1e0[26], 0.01f),
+                                     std::max(source198->owner->tuning1e0[27], 0.01f),
+                                     std::max(source198->owner->tuning1e0[28], 0.01f),
+                                     std::max(source198->owner->tuning1e0[29], 0.01f),
+                                     std::max(source198->owner->tuning1e0[25], 0.01f));
+        HalfAxes0111e0ed innerEnd(std::max(source198->owner->tuning1e0[31], 0.01f),
+                                  std::max(source198->owner->tuning1e0[32], 0.01f),
+                                  std::max(source198->owner->tuning1e0[33], 0.01f),
+                                  std::max(source198->owner->tuning1e0[34], 0.01f),
+                                  std::max(source198->owner->tuning1e0[30], 0.01f));
+        HalfAxes0111e0ed outerEnd(std::max(source198->owner->tuning1e0[36], 0.01f),
+                                  std::max(source198->owner->tuning1e0[37], 0.01f),
+                                  std::max(source198->owner->tuning1e0[38], 0.01f),
+                                  std::max(source198->owner->tuning1e0[39], 0.01f),
+                                  std::max(source198->owner->tuning1e0[35], 0.01f));
 
         /* the end's upper ones less where the way up from it meets the height (0x111e198 to 0x111e847) */
-        const Object0112cbb2 &limits = *bird.unknown460;
+        const Object0112cbb2 &limits = *source198->owner->unknown460;
         if (limits.unknown3bac * limits.unknown3b94 > 1e-10f && unknown39c == 1) {
             const float top = limits.unknown2234;
             Float4A turned(aim);
@@ -3282,27 +3277,199 @@ inline void Object016d5cb0::stepReach()
     }
 }
 
-/* derived name: the step of the bird's gaze: nothing while its control is at rest; the keys of the
- * neck and of the track behind it from the model's pose, the four tracks after them the same way, then
- * the neck's elements and seven frames from the parameters at +0x460 */
-// NONMATCHING: written from the entry to 0x111f831 (drawToAsked() from 0x1119607 to 0x111cfc6); what
-// follows (to 0x11249ff) is not written.
-void Object016c1640::FUN_01114f30()
+/* derived name: the middle of the track's link (0x11158c5 to 0x1115b92). INFERRED as a function of the
+ * track's: it reads its members alone. */
+inline void Track016d5d38::placeLink()
 {
-    Object016d5e30 &fade = member470;
-    if (fade.control->state == 0)
-        return;
-    fade.slot1();
-    Array01343a80<Frame016c1128> frames;
-    frames.resize(7);
-    trackf40.takePoses(0);
-    trackf40.copyFrames(1, 0);
-    track1370.takePoses(0);
-    track1370.copyFrames(1, 0);
-    FUN_0141ec90(reinterpret_cast<Object0141ec90 *>(&track1540));
-    FUN_0141ec90(reinterpret_cast<Object0141ec90 *>(&track1670));
-    FUN_0141ee00(reinterpret_cast<Object0141ee00 *>(&track17a0));
-    FUN_0141ee00(reinterpret_cast<Object0141ee00 *>(&track18d0));
+    /* the mean of the link's two ends and of a point along the x axis of each */
+    const int linked = current; /* derived name */
+    Link01078df0 &link = links.at(linked);
+    Float4A sum(link.first.unknown0.x + link.second.unknown0.x,
+                link.first.unknown0.y + link.second.unknown0.y,
+                link.first.unknown0.z + link.second.unknown0.z, link.first.unknown0.w);
+    Float4A before(-1.3913406f, 0.0f, 0.0f, 1.0f);
+    FUN_0134b990(&link.first.unknown10.xyzw, &before);
+    sum.x = sum.x + before.x + link.first.unknown0.x;
+    sum.y = sum.y + before.y + link.first.unknown0.y;
+    sum.z = sum.z + before.z + link.first.unknown0.z;
+    const Frame016c1128 &second = links.at(linked).second;
+    Float4A behind(1.3913406f, 0.0f, 0.0f, 1.0f);
+    FUN_0134b990(&second.unknown10.xyzw, &behind);
+    sum.x = sum.x + behind.x + second.unknown0.x;
+    sum.y = sum.y + behind.y + second.unknown0.y;
+    sum.z = sum.z + behind.z + second.unknown0.z;
+    link.vector.floats() = Float4A(sum.x * 0.25f, sum.y * 0.25f, sum.z * 0.25f, sum.w);
+}
+
+/* derived name: the frame on the way from key 2 to key 6 and how far the keys between lie off it (its matrix from 0x1115bd6, its spreads to 0x1116304). INFERRED as a function of the
+ * track's: it reads its members alone. */
+inline void Track016d5d38::placeWay()
+{
+    /* a point on the way from key 2 to key 6, and there a rotation along that way, its up toward
+     * the mean of the five keys' points 5 along their y axes */
+    const Frame016c1128 &key = frames40.at(2);
+    const Float4A &end = frames40.at(6).unknown0;
+    const float wayX = end.x - key.unknown0.x;
+    const float wayY = end.y - key.unknown0.y;
+    const float wayZ = end.z - key.unknown0.z;
+    const Float4A point(key.unknown0.x + wayX * 0.35f, key.unknown0.y + wayY * 0.35f,
+                        key.unknown0.z + wayZ * 0.35f, key.unknown0.w);
+    const AxisValue01353470 axis = axisY(key.unknown10.xyzw);
+    float x = axis.x * 5.0f + key.unknown0.x;
+    float y = axis.y * 5.0f + key.unknown0.y;
+    float z = axis.z * 5.0f + key.unknown0.z;
+    for (int i = 3; i < 7; ++i) {
+        const Frame016c1128 &next = frames40.at(i);
+        const AxisValue01353470 up = axisY(next.unknown10.xyzw);
+        x = x + up.x * 5.0f + next.unknown0.x;
+        y = y + up.y * 5.0f + next.unknown0.y;
+        z = z + up.z * 5.0f + next.unknown0.z;
+    }
+    const Float4A up(x * 0.2f - point.x, y * 0.2f - point.y, z * 0.2f - point.z, 0.0f);
+    Vector4Loop rotation;
+    Matrix010c25d0 matrix;
+    if (FUN_00f52470(&matrix, &up, 0.0f, 0.0f, 0.0f, wayX, wayY, wayZ, 1)) {
+        matrix.getRotation(rotation);
+    } else {
+        const Float4A w(VECTOR_W);
+        rotation.set(w.x, w.y, w.z, w.w);
+    }
+    frame140.unknown0 = point;
+    frame140.unknown10.xyzw = Float4A(rotation.v[0], rotation.v[1], rotation.v[2], rotation.v[3]);
+    for (int i = 0; i < 4; ++i)
+        spread1a8[i] = 0.0f;
+
+    /* how far keys 3 to 5 lie off the straight way from key 2 to key 6, in the frame on that way and
+     * scaled by the root of 2: the farthest to each side is kept */
+    for (int i = 3; i < 6; ++i) {
+        /* each point copied whole (0x1116105, 0x1116113, 0x1116121) */
+        Float4A nearest, from, to;
+        _mm_store_ps(&nearest.x, frames40.at(i).unknown0.vector());
+        _mm_store_ps(&from.x, frames40.at(2).unknown0.vector());
+        _mm_store_ps(&to.x, frames40.at(6).unknown0.vector());
+        FUN_0113e080(&nearest, &from, &to);
+        const Float4A &place = frames40.at(i).unknown0;
+        Float4A away(place.x - nearest.x, place.y - nearest.y, place.z - nearest.z, place.w);
+        const Float4A &local = *FUN_0135b050(&frame140.unknown10, &away);
+        const float localY = local.y;
+        const float localZ = local.z;
+        if (fabsf(sqrtf(localY * localY + localZ * localZ)) > 1e-5f) {
+            const float acrossZ = fabsf(localZ);
+            const float acrossY = fabsf(localY);
+            static const float D_5ad35b8 = sqrtf(2.0f);
+            const float farZ = D_5ad35b8 * acrossZ;
+            const float farY = D_5ad35b8 * acrossY;
+            const int sideZ = localZ >= 0.0f ? 3 : 2;
+            if (farZ > spread1a8[sideZ])
+                spread1a8[sideZ] = farZ;
+            const int sideY = localY >= 0.0f ? 0 : 1;
+            if (farY > spread1a8[sideY])
+                spread1a8[sideY] = farY;
+        }
+    }
+}
+
+/* derived name: the head's frame and the turn it asks of the track (0x11181cd to 0x11189d6). INFERRED as a function of the
+ * track's: it reads its members alone. */
+inline void Track016d5d38::turnHead()
+{
+    /* the head's frame at key 6, turned as the frame the gaze's source hangs on; in it the ways to the neck's two
+     * ends, the way up counted for less than the way down */
+    frame160.unknown0 = frames40.at(6).unknown0;
+    frame160.unknown10.xyzw = look130->source0->frame1c8->unknown10.xyzw;
+    Float4A held160 = pointWithin(frame160, neck138->frames240[0].unknown0);
+    const Frame016c1128 &source160 = *neck138->look1a0->source0->frame1c8;
+    Float4A asked160 =
+        pointWithin(frame160, Float4A(placed(source160.unknown0, source160.unknown10.xyzw,
+                                             neck138->frames240[2].unknown0.unaligned())));
+    held160.y = (held160.y >= 0.0f ? 0.2f : 0.4f) * held160.y;
+    asked160.y = (asked160.y >= 0.0f ? 0.2f : 0.4f) * asked160.y;
+    const float heldLength =
+        sqrtf(held160.x * held160.x + held160.y * held160.y + held160.z * held160.z);
+    const float askedLength =
+        sqrtf(asked160.x * asked160.x + asked160.y * asked160.y + asked160.z * asked160.z);
+    if (heldLength > 1e-10f) {
+        const float scale = 1.0f / heldLength;
+        held160.x = scale * held160.x;
+        held160.y = scale * held160.y;
+        held160.z = scale * held160.z;
+    } else {
+        held160 = Float4A(VECTOR_X);
+    }
+    if (askedLength > 1e-10f) {
+        const float scale = 1.0f / askedLength;
+        asked160.x = scale * asked160.x;
+        asked160.y = scale * asked160.y;
+        asked160.z = scale * asked160.z;
+    } else {
+        asked160 = Float4A(VECTOR_X);
+    }
+    held160 = turnedBy(frame160.unknown10.xyzw, held160.unaligned());
+    asked160 = turnedBy(frame160.unknown10.xyzw, asked160.unaligned());
+    Float4A between;
+    FUN_01401f60(&between, &held160, asked160.unaligned());
+
+    /* that turn held softly under the track's limits, its share of it taken, and the track's own turn led by it */
+    makeWPositive(between);
+    const float turnedBy160 = degreesOf(between.w) * 2.0f;
+    if (turnedBy160 > 0.02f) {
+        const float kept = softLimit01403bc0(turnedBy160, unknown1a0, unknown1a4);
+        Float4A scaled;
+        FUN_013f33a0(&scaled, &between, kept * shares1b8->at(0).unknown0[1] / turnedBy160);
+        between = scaled;
+    }
+    FUN_0113ef30(&unknown180.floats().unaligned(), &unknown190.floats().unaligned(), &between,
+                 shares1b8->at(0).unknown0[2], source128->control->step);
+}
+
+/* derived name: the neck's frames 3 added up from a root (0x1116bab to 0x1116d02). INFERRED as a function of the neck's: it reads
+ * its members and the root alone. */
+inline void Object016d5cb0::placeFrom(const Frame016c1128 &root)
+{
+    Frame016c1128 placed(root);
+    float placedX = placed.unknown0.x;
+    float placedY = placed.unknown0.y;
+    float placedZ = placed.unknown0.z;
+    for (int i = 0; i < 7; ++i) {
+        Float4A offset;
+        offset = static_cast<const Float4Data &>(sets28.at(i).frames.at(3).unknown0);
+        const Float4A &moved = *FUN_0134b990(&placed.unknown10.xyzw, &offset);
+        placedX += moved.x;
+        placedY += moved.y;
+        placedZ += moved.z;
+        placed.unknown0.x = placedX;
+        placed.unknown0.y = placedY;
+        placed.unknown0.z = placedZ;
+        rotateBy(placed.unknown10.xyzw, sets28.at(i).frames.at(3).unknown10.xyzw);
+    }
+    frames240[0] = placed;
+}
+
+/* derived name: the same way along seven frames handed over (0x1116e79 to 0x1116feb) */
+inline void Object016d5cb0::placeAlong(const Array01343a80<Frame016c1128> &steps,
+                                       const Frame016c1128 &root)
+{
+    Frame016c1128 along(root);
+    float alongX = along.unknown0.x;
+    float alongY = along.unknown0.y;
+    float alongZ = along.unknown0.z;
+    for (int i = 0; i < 7; ++i) {
+        Float4A offset(steps.at(i).unknown0);
+        const Float4A &moved = *FUN_0134b990(&along.unknown10.xyzw, &offset);
+        alongX += moved.x;
+        alongY += moved.y;
+        alongZ += moved.z;
+        along.unknown0.x = alongX;
+        along.unknown0.y = alongY;
+        along.unknown0.z = alongZ;
+        rotateBy(along.unknown10.xyzw, steps.at(i).unknown10.xyzw);
+    }
+    frames240[1] = along;
+}
+
+/* derived name: the neck's elements and its frames 3 at rest, from the parameters at +0x460 (0x11153b3 to 0x1115555) */
+inline void Object016c1640::restNeck()
+{
     Float4A turn;
     _mm_store_ps(&turn.x, VECTOR_W.v);
     for (int i = 0; i < 7; ++i) {
@@ -3321,172 +3488,13 @@ void Object016c1640::FUN_01114f30()
         frame.unknown0 = Float4A(reach, 0.0f, 0.0f, 1.0f);
         frame.unknown10.xyzw = turn;
     }
-    for (int i = 0; i < 7; ++i) {
-        const Element011153d0 &from = unknown460->elementsa3f0[i];
-        const float reach = from.reach;
-        const Float4A rotation = product(from.unknown10, from.unknown40);
-        frames.at(i).unknown0 = Float4A(reach, 0.0f, 0.0f, 1.0f);
-        frames.at(i).unknown10.xyzw = rotation;
-    }
-    _mm_store_ps(&track1370.frame60.unknown0.x, member470.unknown20);
-    _mm_store_ps(&track1370.frame60.unknown10.xyzw.x, member470.unknown30);
-    track1370.rig = &rig1a00;
-    for (unsigned i = 0; i < track1370.count; ++i)
-        track1370.values80.at(i) = length(track1370.sets28.at(i).frames.at(0).unknown0);
-    track1370.FUN_01432050(track1370.frame60, 0);
-    track1370.scale = track1370.values80.at(3) + track1370.values80.at(4) +
-                      track1370.values80.at(5) + track1370.values80.at(6);
-    track1370.unknowncc =
-        track1370.unknowne8 < 1e-5f ? 1.0f : track1370.scale / track1370.unknowne8;
-    track1370.links.at(track1370.current).first = track1370.frames40.at(6);
-    track1370.links.at(track1370.current).second = track1370.frames40.at(2);
-    track1370.framef0 =
-        toParentSpace(track1370.frames40.at(0), track1370.links.at(track1370.current).second);
+}
 
-    /* the mean of the link's two ends and of a point along the x axis of each */
-    const int current = track1370.current;
-    Link01078df0 &link = track1370.links.at(current);
-    Float4A sum(link.first.unknown0.x + link.second.unknown0.x,
-                link.first.unknown0.y + link.second.unknown0.y,
-                link.first.unknown0.z + link.second.unknown0.z, link.first.unknown0.w);
-    Float4A before(-1.3913406f, 0.0f, 0.0f, 1.0f);
-    FUN_0134b990(&link.first.unknown10.xyzw, &before);
-    sum.x = sum.x + before.x + link.first.unknown0.x;
-    sum.y = sum.y + before.y + link.first.unknown0.y;
-    sum.z = sum.z + before.z + link.first.unknown0.z;
-    const Frame016c1128 &second = track1370.links.at(current).second;
-    Float4A behind(1.3913406f, 0.0f, 0.0f, 1.0f);
-    FUN_0134b990(&second.unknown10.xyzw, &behind);
-    sum.x = sum.x + behind.x + second.unknown0.x;
-    sum.y = sum.y + behind.y + second.unknown0.y;
-    sum.z = sum.z + behind.z + second.unknown0.z;
-    link.vector.floats() = Float4A(sum.x * 0.25f, sum.y * 0.25f, sum.z * 0.25f, sum.w);
-
-    /* a point on the way from key 2 to key 6, and there a rotation along that way, its up toward
-     * the mean of the five keys' points 5 along their y axes */
-    const Frame016c1128 &key = track1370.frames40.at(2);
-    const Float4A &end = track1370.frames40.at(6).unknown0;
-    const float wayX = end.x - key.unknown0.x;
-    const float wayY = end.y - key.unknown0.y;
-    const float wayZ = end.z - key.unknown0.z;
-    const Float4A point(key.unknown0.x + wayX * 0.35f, key.unknown0.y + wayY * 0.35f,
-                        key.unknown0.z + wayZ * 0.35f, key.unknown0.w);
-    const AxisValue01353470 axis = axisY(key.unknown10.xyzw);
-    float x = axis.x * 5.0f + key.unknown0.x;
-    float y = axis.y * 5.0f + key.unknown0.y;
-    float z = axis.z * 5.0f + key.unknown0.z;
-    for (int i = 3; i < 7; ++i) {
-        const Frame016c1128 &next = track1370.frames40.at(i);
-        const AxisValue01353470 up = axisY(next.unknown10.xyzw);
-        x = x + up.x * 5.0f + next.unknown0.x;
-        y = y + up.y * 5.0f + next.unknown0.y;
-        z = z + up.z * 5.0f + next.unknown0.z;
-    }
-    const Float4A up(x * 0.2f - point.x, y * 0.2f - point.y, z * 0.2f - point.z, 0.0f);
-    Vector4Loop rotation;
-    Matrix010c25d0 matrix;
-    if (FUN_00f52470(&matrix, &up, 0.0f, 0.0f, 0.0f, wayX, wayY, wayZ, 1)) {
-        matrix.getRotation(rotation);
-    } else {
-        const Float4A w(VECTOR_W);
-        rotation.set(w.x, w.y, w.z, w.w);
-    }
-    track1370.frame140.unknown0 = point;
-    track1370.frame140.unknown10.xyzw =
-        Float4A(rotation.v[0], rotation.v[1], rotation.v[2], rotation.v[3]);
-    for (int i = 0; i < 4; ++i)
-        track1370.spread1a8[i] = 0.0f;
-
-    /* how far keys 3 to 5 lie off the straight way from key 2 to key 6, in the frame on that way and
-     * scaled by the root of 2: the farthest to each side is kept */
-    for (int i = 3; i < 6; ++i) {
-        /* each point copied whole (0x1116105, 0x1116113, 0x1116121) */
-        Float4A nearest, from, to;
-        _mm_store_ps(&nearest.x, track1370.frames40.at(i).unknown0.vector());
-        _mm_store_ps(&from.x, track1370.frames40.at(2).unknown0.vector());
-        _mm_store_ps(&to.x, track1370.frames40.at(6).unknown0.vector());
-        FUN_0113e080(&nearest, &from, &to);
-        const Float4A &place = track1370.frames40.at(i).unknown0;
-        Float4A away(place.x - nearest.x, place.y - nearest.y, place.z - nearest.z, place.w);
-        const Float4A &local = *FUN_0135b050(&track1370.frame140.unknown10, &away);
-        const float localY = local.y;
-        const float localZ = local.z;
-        if (fabsf(sqrtf(localY * localY + localZ * localZ)) > 1e-5f) {
-            const float acrossZ = fabsf(localZ);
-            const float acrossY = fabsf(localY);
-            static const float D_5ad35b8 = sqrtf(2.0f);
-            const float farZ = D_5ad35b8 * acrossZ;
-            const float farY = D_5ad35b8 * acrossY;
-            const int sideZ = localZ >= 0.0f ? 3 : 2;
-            if (farZ > track1370.spread1a8[sideZ])
-                track1370.spread1a8[sideZ] = farZ;
-            const int sideY = localY >= 0.0f ? 0 : 1;
-            if (farY > track1370.spread1a8[sideY])
-                track1370.spread1a8[sideY] = farY;
-        }
-    }
-
-    /* the two frames the four tracks behind the neck hang on: keys 6 and 0 of the track */
-    rig1a00.frames20[0] = track1370.frames40.at(6);
-    rig1a00.frames20[1] = track1370.frames40.at(0);
-    track1540.poseUnder(rig1a00.frames20[0]);
-    track1670.poseUnder(rig1a00.frames20[0]);
-    track17a0.poseUnder(rig1a00.frames20[1]);
-    track18d0.poseUnder(rig1a00.frames20[1]);
-    rig1a00.set.frames.at(0) = track1540.frames40.at(4);
-    rig1a00.set.frames.at(1) = track1670.frames40.at(4);
-    rig1a00.set.frames.at(2) = track17a0.frames40.at(4);
-    rig1a00.set.frames.at(3) = track18d0.frames40.at(4);
-
-    /* the neck's keys under the first of the two, then what its frames 3 add up to from there */
-    trackf40.FUN_013e7660(rig1a00.frames20[0]);
-    trackf40.FUN_013e7a70(&rig1a00.frames20[0], 0);
-    trackf40.frames240[3] = trackf40.frames40.at(6);
-    Frame016c1128 placed(rig1a00.frames20[0]);
-    float placedX = placed.unknown0.x;
-    float placedY = placed.unknown0.y;
-    float placedZ = placed.unknown0.z;
-    for (int i = 0; i < 7; ++i) {
-        Float4A offset;
-        offset = static_cast<const Float4Data &>(trackf40.sets28.at(i).frames.at(3).unknown0);
-        const Float4A &moved = *FUN_0134b990(&placed.unknown10.xyzw, &offset);
-        placedX += moved.x;
-        placedY += moved.y;
-        placedZ += moved.z;
-        placed.unknown0.x = placedX;
-        placed.unknown0.y = placedY;
-        placed.unknown0.z = placedZ;
-        rotateBy(placed.unknown10.xyzw, trackf40.sets28.at(i).frames.at(3).unknown10.xyzw);
-    }
-    trackf40.frames240[0] = placed;
-
-    /* that frame in the space of the frame the gaze's source hangs on */
-    if (member470.restarted)
-        trackf40.frames240[2] =
-            toParentSpace(trackf40.frames240[0], *trackf40.look1a0->source0->frame1c8);
-
-    /* the same way along the seven frames of the parameters */
-    Frame016c1128 along(rig1a00.frames20[0]);
-    float alongX = along.unknown0.x;
-    float alongY = along.unknown0.y;
-    float alongZ = along.unknown0.z;
-    for (int i = 0; i < 7; ++i) {
-        Float4A offset(frames.at(i).unknown0);
-        const Float4A &moved = *FUN_0134b990(&along.unknown10.xyzw, &offset);
-        alongX += moved.x;
-        alongY += moved.y;
-        alongZ += moved.z;
-        along.unknown0.x = alongX;
-        along.unknown0.y = alongY;
-        along.unknown0.z = alongZ;
-        rotateBy(along.unknown10.xyzw, frames.at(i).unknown10.xyzw);
-    }
-    trackf40.frames240[1] = along;
-
+/* derived name: the gaze's frame, a little before and under the first of the two the tracks hang on, and what is looked at (from 0x111701b on) */
+inline void Object016c1640::aimGaze(Frame016c1128 &gaze, const Frame016c1128 &upright)
+{
     /* where the neck's root looks: its x axis laid flat across the fade's up, or toward the fade's own
      * way where little of it is left; then kept near the way of the track's frame set upright */
-    const Frame016c1128 upright(track1370.frame140);
-    Frame016c1128 gaze(Float4A(0.0f, 0.0f, 0.0f, 0.0f), VECTOR_W.floats());
     const Float4A above = alignedLanes(member470.unknown50);
     Float4A way(axisX(rig1a00.frames20[0].unknown10.xyzw));
     Float4A flat;
@@ -3555,6 +3563,82 @@ void Object016c1640::FUN_01114f30()
         gaze650.look.unknown10.floats().set(goal.x, goal.y, goal.z, goal.w);
         FUN_0141f490(&gaze650);
     }
+}
+
+/* derived name: the step of the bird's gaze: nothing while its control is at rest; the keys of the
+ * neck and of the track behind it from the model's pose, the four tracks after them the same way, then
+ * the neck's elements and seven frames from the parameters at +0x460 */
+// NONMATCHING: written from the entry to 0x111f831 (drawToAsked() from 0x1119607 to 0x111cfc6); what
+// follows (to 0x11249ff) is not written.
+void Object016c1640::FUN_01114f30()
+{
+    Object016d5e30 &fade = member470;
+    if (fade.control->state == 0)
+        return;
+    fade.slot1();
+    Array01343a80<Frame016c1128> frames;
+    frames.resize(7);
+    trackf40.takePoses(0);
+    trackf40.copyFrames(1, 0);
+    track1370.takePoses(0);
+    track1370.copyFrames(1, 0);
+    FUN_0141ec90(reinterpret_cast<Object0141ec90 *>(&track1540));
+    FUN_0141ec90(reinterpret_cast<Object0141ec90 *>(&track1670));
+    FUN_0141ee00(reinterpret_cast<Object0141ee00 *>(&track17a0));
+    FUN_0141ee00(reinterpret_cast<Object0141ee00 *>(&track18d0));
+    restNeck();
+    for (int i = 0; i < 7; ++i) {
+        const Element011153d0 &from = unknown460->elementsa3f0[i];
+        const float reach = from.reach;
+        frames.at(i) = Frame016c1128(Float4A(reach, 0.0f, 0.0f, 1.0f),
+                                     product(from.unknown10, from.unknown40));
+    }
+    _mm_store_ps(&track1370.frame60.unknown0.x, member470.unknown20);
+    _mm_store_ps(&track1370.frame60.unknown10.xyzw.x, member470.unknown30);
+    track1370.rig = &rig1a00;
+    for (unsigned i = 0; i < track1370.count; ++i)
+        track1370.values80.at(i) = length(track1370.sets28.at(i).frames.at(0).unknown0);
+    track1370.FUN_01432050(track1370.frame60, 0);
+    track1370.scale = track1370.values80.at(3) + track1370.values80.at(4) +
+                      track1370.values80.at(5) + track1370.values80.at(6);
+    track1370.unknowncc =
+        track1370.unknowne8 < 1e-5f ? 1.0f : track1370.scale / track1370.unknowne8;
+    track1370.links.at(track1370.current).first = track1370.frames40.at(6);
+    track1370.links.at(track1370.current).second = track1370.frames40.at(2);
+    track1370.framef0 =
+        toParentSpace(track1370.frames40.at(0), track1370.links.at(track1370.current).second);
+
+    track1370.placeLink();
+    track1370.placeWay();
+
+    /* the two frames the four tracks behind the neck hang on: keys 6 and 0 of the track */
+    rig1a00.frames20[0] = track1370.frames40.at(6);
+    rig1a00.frames20[1] = track1370.frames40.at(0);
+    track1540.poseUnder(rig1a00.frames20[0]);
+    track1670.poseUnder(rig1a00.frames20[0]);
+    track17a0.poseUnder(rig1a00.frames20[1]);
+    track18d0.poseUnder(rig1a00.frames20[1]);
+    rig1a00.set.frames.at(0) = track1540.frames40.at(4);
+    rig1a00.set.frames.at(1) = track1670.frames40.at(4);
+    rig1a00.set.frames.at(2) = track17a0.frames40.at(4);
+    rig1a00.set.frames.at(3) = track18d0.frames40.at(4);
+
+    /* the neck's keys under the first of the two, then what its frames 3 add up to from there */
+    trackf40.FUN_013e7660(rig1a00.frames20[0]);
+    trackf40.FUN_013e7a70(&rig1a00.frames20[0], 0);
+    trackf40.frames240[3] = trackf40.frames40.at(6);
+    trackf40.placeFrom(rig1a00.frames20[0]);
+
+    /* that frame in the space of the frame the gaze's source hangs on */
+    if (member470.restarted)
+        trackf40.frames240[2] =
+            toParentSpace(trackf40.frames240[0], *trackf40.look1a0->source0->frame1c8);
+
+    trackf40.placeAlong(frames, rig1a00.frames20[0]);
+
+    const Frame016c1128 upright(track1370.frame140);
+    Frame016c1128 gaze(Float4A(0.0f, 0.0f, 0.0f, 0.0f), VECTOR_W.floats());
+    aimGaze(gaze, upright);
 
     /* how much of its share each of the neck's seven elements has: none while the source asks for that; else drawn
      * to what the look's first point and the three behind it ask for, each by the turn from the way before it, the
@@ -3598,57 +3682,7 @@ void Object016c1640::FUN_01114f30()
     rig1a60.frames20[1] = rig1a00.frames20[1];
     rig1a60.set.frames = rig1a00.set.frames;
 
-    /* the head's frame at key 6, turned as the frame the gaze's source hangs on; in it the ways to the neck's two
-     * ends, the way up counted for less than the way down */
-    track1370.frame160.unknown0 = track1370.frames40.at(6).unknown0;
-    track1370.frame160.unknown10.xyzw = track1370.look130->source0->frame1c8->unknown10.xyzw;
-    Float4A held160 = pointWithin(track1370.frame160, track1370.neck138->frames240[0].unknown0);
-    const Frame016c1128 &source160 = *track1370.neck138->look1a0->source0->frame1c8;
-    Float4A asked160 =
-        pointWithin(track1370.frame160,
-                    Float4A(::placed(source160.unknown0, source160.unknown10.xyzw,
-                                     track1370.neck138->frames240[2].unknown0.unaligned())));
-    held160.y = (held160.y >= 0.0f ? 0.2f : 0.4f) * held160.y;
-    asked160.y = (asked160.y >= 0.0f ? 0.2f : 0.4f) * asked160.y;
-    const float heldLength =
-        sqrtf(held160.x * held160.x + held160.y * held160.y + held160.z * held160.z);
-    const float askedLength =
-        sqrtf(asked160.x * asked160.x + asked160.y * asked160.y + asked160.z * asked160.z);
-    if (heldLength > 1e-10f) {
-        const float scale = 1.0f / heldLength;
-        held160.x = scale * held160.x;
-        held160.y = scale * held160.y;
-        held160.z = scale * held160.z;
-    } else {
-        held160 = Float4A(VECTOR_X);
-    }
-    if (askedLength > 1e-10f) {
-        const float scale = 1.0f / askedLength;
-        asked160.x = scale * asked160.x;
-        asked160.y = scale * asked160.y;
-        asked160.z = scale * asked160.z;
-    } else {
-        asked160 = Float4A(VECTOR_X);
-    }
-    held160 = turnedBy(track1370.frame160.unknown10.xyzw, held160.unaligned());
-    asked160 = turnedBy(track1370.frame160.unknown10.xyzw, asked160.unaligned());
-    Float4A between;
-    FUN_01401f60(&between, &held160, asked160.unaligned());
-
-    /* that turn held softly under the track's limits, its share of it taken, and the track's own turn led by it */
-    makeWPositive(between);
-    const float turnedBy160 = degreesOf(between.w) * 2.0f;
-    if (turnedBy160 > 0.02f) {
-        const float kept =
-            softLimit01403bc0(turnedBy160, track1370.unknown1a0, track1370.unknown1a4);
-        Float4A scaled;
-        FUN_013f33a0(&scaled, &between,
-                     kept * track1370.shares1b8->at(0).unknown0[1] / turnedBy160);
-        between = scaled;
-    }
-    FUN_0113ef30(&track1370.unknown180.floats().unaligned(),
-                 &track1370.unknown190.floats().unaligned(), &between,
-                 track1370.shares1b8->at(0).unknown0[2], track1370.source128->control->step);
+    track1370.turnHead();
 
     /* the two frames the posed neck hangs on, and what is looked at as the source's frame has it */
     rig1a60.frames20[0] = track1370.frames40.at(6);

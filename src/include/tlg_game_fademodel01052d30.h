@@ -9,11 +9,13 @@
 #include "tlg_game_fade013d2490.h"
 #include "tlg_game_joint013eb0a0.h"
 #include "tlg_game_object016b85e0.h"
+#include "tlg_game_owner00f707b0.h"
 
 /* derived names: the object at +0x248 of the model (0x104d0e6: the pointer
- * its +0x1b8 holds); the rest is not traced */
-struct FadeOwned01052d30 { /* derived name */
-    u8 unknown0[0x198];
+ * its +0x1b8 holds), an owner of parts: Object016c0ed8 takes it from its
+ * owner's reference (0x1035e7f); the rest is not traced */
+struct FadeOwned01052d30 : Owner00f707b0 { /* derived name */
+    u8 unknown190[0x8];
     int unknown198; /* +0x198: a bone (0x1039ca7) */
     u8 unknown19c[0x38];
     int unknown1d4; /* +0x1d4: compared with 1 (0x1039c01) */
