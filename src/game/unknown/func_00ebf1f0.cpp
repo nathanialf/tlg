@@ -1509,7 +1509,9 @@ void Object00eb3c90::FUN_00eb6be0(Object016ba7f8 *emitter) /* derived name */
      * (0xebba49). 0xebba51 is the one way out of every case (the guard's
      * word read again, the jump to the common return at 0xeb6c9f) */
     if (entry->unknown2c == 1) {
-        if (sceSndxInstanceGetFadeInfo(entry->handle()) > 0.99999f)
+        float progress; /* derived name */
+        sceSndxInstanceGetFadeInfo(entry->handle(), &progress);
+        if (progress > 0.99999f)
             entry->unknown2c = 0;
     }
 }

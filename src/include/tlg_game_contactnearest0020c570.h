@@ -106,16 +106,25 @@ Cell0021f190 **FUN_00a68d00(u32 number, const Array01343a80<Record01344560> *con
 void FUN_00a6de40(Cell0021f190 **cells, u32 size,
                   const Owner05943280 *heap); /* derived name: leaf_00a6de40.cpp */
 
-/* not written. Declared from its one call here (0x209f8d), sixteen arguments: the addresses of an
+/* FUN_00a69120 asks both for the records near a segment and for where it meets each (0xa69264,
+ * 0xa69360). The first is leaf_00a70ec0.cpp's. The second is not written: its answer is tested as an
+ * int (0xa69365, 0xa6980a), two places are written by the first address and two floats by the second
+ * (0xa6936d, 0xa69390, 0xa69812), and the four points are read. Inferred: that they are constants */
+void FUN_00a70ec0(Array01343a80<int> *indices, int size, Array05943280<u32> *const *cells,
+                  float left, float top, float right, float bottom); /* derived name */
+int FUN_00a68460(Float4A *places, float *ratios, const Float4A &first, const Float4A &second,
+                 const Vector013685a0 &start, const Vector013685a0 &end); /* derived name */
+
+/* leaf_00a69120.cpp. Its call in nearestToContact() (0x209f8d), sixteen arguments: the addresses of an
  * index, a distance and a place that it fills (rdi, rsi, rdx: [rsp+0x4ac], [rsp+0x4a8],
  * [rsp+0x490]), of two ends and a direction (rcx, r8, r9: [rsp+0x4c0], [rsp+0x4b0],
  * [rsp+0x480]), then on the stack 1 (4 bytes), the count, FUN_00a68d00's answer, 0 (8 bytes), the
  * task's triangles, the contacts, the contact's copy, the task's +0x40 (4 bytes), the first word
- * of the task's +0x68 and the heap. Its answer in rax is not read (0x209f92). Inferred: which
- * pointer is to a constant and what the 1 and the 0 are (its body is not read) */
+ * of the task's +0x68 and the heap. The 0 is an array of the indices to leave out (0xa69309 to
+ * 0xa6932f). Inferred: which pointer is to a constant */
 void FUN_00a69120(int *index, float *distance, Float4A *place, const Float4A &first,
                   const Float4A &second, const Float4A &direction, int unknown6, u32 number,
-                  void *unknown8, const void *unknown9,
+                  void *unknown8, const Array01343a80<int> *unknown9,
                   const Array01343a80<Record00220c10> *triangles,
                   Array01343a80<Record01344560> *contacts, const Record0020c3c0 *contact,
                   int groundMask, const void *unknown14,
@@ -176,17 +185,16 @@ void FUN_00a6ad30(Array01343a80<Record01344560> *unknown0, Array01343a80<int> *u
                   int unknown50, int unknown54, int unknown60, int unknown64,
                   Owner05943280 *heap); /* derived name */
 
-/* not written. Declared from its one call here (0x20ac0b), eight arguments; no unit of main
- * declares it. In registers: the address of an array the caller makes empty (rdi, [rsp+0x2d0]:
+/* leaf_00a6ce30.cpp. Its call in nearestToContact() (0x20ac0b), eight arguments. In registers: the
+ * address of an array the caller makes empty (rdi, [rsp+0x2d0]:
  * the callee sets its count to 0, 0xa6ce68, and extends it by FUN_00a734c0, 0xa6cf7a, so its
  * elements are that function's), of an int that starts at 0 (rsi, [rsp+0x438]: the callee stores
  * 1 there, 0xa6cec0), of an int that starts at -1 (rdx, [rsp+0x43c]: kept at 0xa6ce4c), and of
  * three arrays filled by FUN_00a698e0 (rcx, r8, r9: [rsp+0x320], 0x308, 0x2f0; the callee reads
  * 4-byte words of the second, 0xa6cf42, and 0x1c-byte records of the third, 0xa6cf0e). On the
  * stack: 0 (4 bytes, 0x20ac04: the callee takes it from the third array's count, 0xa6ceb1) and
- * the heap (0x20abcf). Inferred: that the number is unsigned and a count of results to leave
- * out, and that nothing is handed back (its body is not read past 0xa6cfc0, and what follows
- * its call in the caller is not read) */
+ * the heap (0x20abcf). The number is a count of results to leave out (0xa6ceb1). Inferred: that it
+ * is unsigned, and that nothing is handed back */
 void FUN_00a6ce30(Array01343a80<Record01344560> *joined, int *whole, int *last,
                   Array01343a80<Record01344560> *records, Array01343a80<int> *words,
                   Array01343a80<Record013398d0> *results, u32 resultsBefore,
