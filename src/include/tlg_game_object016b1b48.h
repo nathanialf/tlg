@@ -22,6 +22,13 @@ union PackedAttribute016b1b48 { /* derived name */
     } fields;
 
     int word;
+
+    /* derived: the material and the action, every other bit 0 */
+    PackedAttribute016b1b48(int material, int action) : word(0)
+    {
+        fields.material = material;
+        fields.action = action;
+    }
 };
 
 /* derived names: the class whose vtable is at 0x16b1b48
@@ -50,10 +57,7 @@ class Object016b1b48 : public Object01343880 /* derived name */
      * places (0x136b642, 0x232699, 0x743cfa, 0x855a05, 0x92c81c) */
     int packed() const /* derived name */
     {
-        PackedAttribute016b1b48 packed;
-        packed.word = 0;
-        packed.fields.material = material;
-        packed.fields.action = action;
+        PackedAttribute016b1b48 packed(material, action);
         packed.fields.beam = beam;
         packed.fields.bgParts = bgParts;
         packed.fields.grip = grip;

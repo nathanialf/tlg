@@ -271,6 +271,89 @@ static inline void boxSecondSegment(Record01344560 &record) /* derived name */
     record.unknowna0 = box.maximum;
 }
 
+/* One cell of a contact's grid shown, for a debug build: every cell, or the one of the number asked
+ * for (0x20be00 to 0x20be08), a tenth wide: its corners and the first of them again (0x20be80 to
+ * 0x20bf4f), less the contact's first float in x and z and through the contact's matrix (0x20bfb0
+ * to 0x20c066). Nothing reads the points behind that. INFERRED: which draw took them. The link
+ * inlined it in nearestToContact(), its one caller, and the base holds no copy
+ * (config/inlined.base.txt): the number is asked in every cell there, which the unit's passes
+ * would have asked once, ahead of the cells */
+void drawContactCell(const Record0020c3c0 *contact, u32 x, u32 z, int cell,
+                     int shown) /* derived name */
+{
+    if (shown >= 0 && cell != shown)
+        return;
+    const float left = x * 0.1f;
+    const float right = left + 0.1f;
+    const float back = z * 0.1f;
+    const float front = back + 0.1f;
+    Float4A corners[5] = {
+        Float4A(left, 0.0f, back, 1.0f),   Float4A(right, 0.0f, back, 1.0f),
+        Float4A(right, 0.0f, front, 1.0f), Float4A(left, 0.0f, front, 1.0f),
+        Float4A(left, 0.0f, back, 1.0f),
+    };
+    for (int k = 0; k < 5; ++k) {
+        corners[k] = pointBy(contact->frame, Float4A(corners[k].x - contact->x, corners[k].y,
+                                                     corners[k].z - contact->x, 1.0f));
+        debugDrawPoint(corners[k], k);
+    }
+}
+
+/* The path made from the joined records (0x20ac34 to 0x20b4ff of FUN_00208ba0): each one that has a
+ * triangle is put on its contact's own second segment and joined to the one before it, and the
+ * first to the last where FUN_00a6ce30 set the int. The link inlined it in nearestToContact(), its
+ * one caller, and the base holds no copy (config/inlined.base.txt): there the path's add() is a
+ * call (0x20b3d5), as in FUN_00a72830, which is handed its path too. The count, the int and the
+ * block are handed over by value: each is read once and kept over the loop (0x20ac10, 0x20ac17,
+ * 0x20ac34) */
+void pathOfJoined(Array01343a80<Record01344560> *path, Array01343a80<int> *pathIndices,
+                  u32 joinedCount, int whole, const Record01344560 *joined,
+                  const Array01343a80<Record01344560> *contacts, const Array01343a80<u32> *found,
+                  const Record0020c3c0 *contact) /* derived name */
+{
+    for (u32 i = 0; i < joinedCount; ++i) {
+        /* the index as an int: sign-extended (0x20ac58) and kept so (0x20b4a8) */
+        const int index = i;
+        const Record01344560 &one = joined[index];
+        if (one.unknownb4 < 0) /* no triangle (0x20ac63) */
+            continue;
+
+        /* a record made anew (0x20ac71 to 0x20ad6d): its second segment is that of the contact of
+         * the same triangle, through the words found beside the contacts (0x20ad78 to 0x20ada8),
+         * between the two places on it nearest to this one's ends (0x20ad8b to 0x20b068) */
+        Record01344560 made;
+        const Record01344560 &touched = contacts->at(found->at(one.unknownb4));
+        nearestOfSegment(touched, one.unknown50, made.unknown50);
+        nearestOfSegment(touched, one.unknown60, made.unknown60);
+
+        /* its first segment is the second through the contact's matrix (0x20b06f to 0x20b286),
+         * then its length (0x20b22f to 0x20b2a1) and what it keeps of the joined one (0x20b2aa to
+         * 0x20b310) */
+        made.unknown0 = pointBy(contact->frame, made.unknown50);
+        made.unknown10 = pointBy(contact->frame, made.unknown60);
+        made.unknownb0 = distanceBetween(made.unknown60, made.unknown50);
+        made.unknown70 = one.unknown70;
+        made.unknown20 = one.unknown20;
+        made.unknown80 = one.unknown80;
+        made.unknown30 = one.unknown30;
+        made.unknownb4 = one.unknownb4;
+
+        boxSecondSegment(made); /* 0x20b2f1 to 0x20b37d */
+        made.color = one.color; /* 0x20b388 */
+
+        /* joined to the last one put in, where there is one (0x20b395 to 0x20b3ca), then put in
+         * itself (0x20b3d5) with the index beside it (0x20b3da to 0x20b4a8) */
+        if (path->size() != 0)
+            FUN_00a6d870(path, pathIndices, &made, &path->at(path->size() - 1), contact);
+        path->add(made);
+        pathIndices->pushOwned(index);
+    }
+
+    /* and the first to the last (0x20b4ba to 0x20b4ff) */
+    if (whole != 0 && path->size() != 0)
+        FUN_00a6d870(path, pathIndices, &path->at(0), &path->at(path->size() - 1), contact);
+}
+
 /* derived name: what the job of one record of a section's contacts (FUN_00208ba0,
  * leaf_00208ba0.cpp) does behind its arrays, 0x209abf on. It stands in this unit because its body
  * reads this file's own copies of the vector constants (VECTOR_EPSILON at 0x209b05, VECTOR_ONE at
@@ -438,55 +521,8 @@ void nearestToContact(Array01343a80<Record01344560> *contacts, const Array01343a
                     FUN_00a6ce30(&joined, &nearWhole, &nearLast, &nearRecords, &nearWords,
                                  &nearResults, 0, heap);
 
-                    /* the count, the int and the block, each read once behind the call and kept over
-                 * the loop (0x20ac10, 0x20ac17, 0x20ac34) */
-                    const u32 joinedCount = joined.size();
-                    const int whole = nearWhole;
-                    const Record01344560 *const joinedRecords = &joined.at(0);
-                    for (u32 i = 0; i < joinedCount; ++i) {
-                        /* the index as an int: sign-extended (0x20ac58) and kept so (0x20b4a8) */
-                        const int index = i;
-                        const Record01344560 &one = joinedRecords[index];
-                        if (one.unknownb4 < 0) /* no triangle (0x20ac63) */
-                            continue;
-
-                        /* a record made anew (0x20ac71 to 0x20ad6d): its second segment is that of the
-                     * contact of the same triangle, through the words found beside the contacts
-                     * (0x20ad78 to 0x20ada8), between the two places on it nearest to this one's
-                     * ends (0x20ad8b to 0x20b068) */
-                        Record01344560 made;
-                        const Record01344560 &touched = contacts->at(found->at(one.unknownb4));
-                        nearestOfSegment(touched, one.unknown50, made.unknown50);
-                        nearestOfSegment(touched, one.unknown60, made.unknown60);
-
-                        /* its first segment is the second through the contact's matrix (0x20b06f to
-                     * 0x20b286), then its length (0x20b22f to 0x20b2a1) and what it keeps of the
-                     * joined one (0x20b2aa to 0x20b310) */
-                        made.unknown0 = pointBy(contact->frame, made.unknown50);
-                        made.unknown10 = pointBy(contact->frame, made.unknown60);
-                        made.unknownb0 = distanceBetween(made.unknown60, made.unknown50);
-                        made.unknown70 = one.unknown70;
-                        made.unknown20 = one.unknown20;
-                        made.unknown80 = one.unknown80;
-                        made.unknown30 = one.unknown30;
-                        made.unknownb4 = one.unknownb4;
-
-                        boxSecondSegment(made); /* 0x20b2f1 to 0x20b37d */
-                        made.color = one.color; /* 0x20b388 */
-
-                        /* joined to the last one put in, where there is one (0x20b395 to 0x20b3ca), then
-                     * put in itself (0x20b3d5) with the index beside it (0x20b3da to 0x20b4a8) */
-                        if (pathRecords.size() != 0)
-                            FUN_00a6d870(&pathRecords, &pathIndices, &made,
-                                         &pathRecords.at(pathRecords.size() - 1), contact);
-                        pathRecords.add(made);
-                        pathIndices.pushOwned(index);
-                    }
-
-                    /* and the first to the last, where FUN_00a6ce30 set the int (0x20b4ba to 0x20b4ff) */
-                    if (whole != 0 && pathRecords.size() != 0)
-                        FUN_00a6d870(&pathRecords, &pathIndices, &pathRecords.at(0),
-                                     &pathRecords.at(pathRecords.size() - 1), contact);
+                    pathOfJoined(&pathRecords, &pathIndices, joined.size(), nearWhole,
+                                 &joined.at(0), contacts, found, contact);
 
                     /* the second grid given back (0x20b504 to 0x20b517) */
                     FUN_00a6de40(nearAnswer, number, heap);
@@ -565,30 +601,11 @@ void nearestToContact(Array01343a80<Record01344560> *contacts, const Array01343a
     }
 
     /* the first grid's cells shown, for a debug build: each cell, or the one the +0x58 word names
-     * (0x20be00 to 0x20be08), a tenth wide: its corners and the first of them again (0x20be80 to
-     * 0x20bf4f), less the contact's first float in x and z and through the contact's matrix
-     * (0x20bfb0 to 0x20c066). Nothing reads the points behind that. INFERRED: which draw took them */
+     * (0x20bd9a to 0x20c082) */
     if (extra8) {
         for (u32 z = 0; z < number; ++z) {
             for (u32 x = 0; x < number; ++x) {
-                const int cell = z * number + x;
-                if (unknown58 >= 0 && cell != unknown58)
-                    continue;
-                const float left = x * 0.1f;
-                const float right = left + 0.1f;
-                const float back = z * 0.1f;
-                const float front = back + 0.1f;
-                Float4A corners[5] = {
-                    Float4A(left, 0.0f, back, 1.0f),   Float4A(right, 0.0f, back, 1.0f),
-                    Float4A(right, 0.0f, front, 1.0f), Float4A(left, 0.0f, front, 1.0f),
-                    Float4A(left, 0.0f, back, 1.0f),
-                };
-                for (int k = 0; k < 5; ++k) {
-                    corners[k] =
-                        pointBy(contact->frame, Float4A(corners[k].x - contact->x, corners[k].y,
-                                                        corners[k].z - contact->x, 1.0f));
-                    debugDrawPoint(corners[k], k);
-                }
+                drawContactCell(contact, x, z, z * number + x, unknown58);
             }
         }
     }

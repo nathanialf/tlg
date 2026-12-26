@@ -90,3 +90,5 @@ _Z16nearestToContactP13Array01343a80I14Record01344560EPKS_IjEPK14Record0020c3c0P
 _ZN14Object016ba7f87angleInEPK18SoundListenerFrame7Float4APf
 # A side's test of its weight and target, inlined in FUN_0136b4f0, FUN_00773aa0 and FUN_00790260 (0x136b523, 0x136b533, 0x136b569):
 _ZNK12Side0136b4f06activeEv
+_Z12pathOfJoinedP13Array01343a80I14Record01344560EPS_IiEjiPKS0_PKS1_PKS_IjEPK14Record0020c3c0
+_Z15drawContactCellPK14Record0020c3c0jjii

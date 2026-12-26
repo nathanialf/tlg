@@ -15,39 +15,35 @@ static inline void copyPoint(Point00f0df90 *to, const Point00f0df90 *from) /* de
 /* derived name: the point of the segment from `a` to `b` that is nearest to
  * the listener, its w 1; `a` itself when the two are the same point or the
  * listener is behind it, `b` when the listener is past it */
-// NONMATCHING: 38/70: the two sums are formed as one 2-lane chain as in the base, but each
-// product takes the b - a splat on the left and gathers {listener - a, b - a}; the base
-// subtracts {listener, b} - {a, a} as a vector and multiplies it by its own high lane. The
-// product must reach the SLP vectorizer as (listener - a) * (b - a): Reassociate's
-// canonicalizeOperands (Reassociate.cpp:334) swaps it while the listener's loads rank
-// above b's (they do in the block after the compare). Loading the listener in the entry
-// before b keeps the order and gives the base's vector form, but then nothing sinks below
-// the compare (the base has the listener's loads and the arithmetic after it).
 void FUN_00f0de80(const Point00f0df90 *listener, const Point00f0df90 *a, const Point00f0df90 *b,
                   Point00f0df90 *out) /* derived name */
 {
-    const f32 ax = a->v[0];
-    const f32 bx = b->v[0];
-    const f32 ay = a->v[1];
-    const f32 by = b->v[1];
-    const f32 az = a->v[2];
-    const f32 bz = b->v[2];
-    if (ax == bx && ay == by && az == bz) {
+    bool same = true;
+    for (u32 i = 0; i < 3; ++i)
+        same &= a->v[i] == b->v[i];
+    if (same) {
         copyPoint(out, a);
         return;
     }
-    const f32 dx = bx - ax;
-    const f32 dy = by - ay;
-    const f32 dz = bz - az;
-    const f32 t =
-        ((listener->v[0] - ax) * dx + (listener->v[1] - ay) * dy + (listener->v[2] - az) * dz) /
-        (dx * dx + dy * dy + dz * dz);
+    const f32 x = listener->v[0] - a->v[0];
+    const f32 y = listener->v[1] - a->v[1];
+    const f32 z = listener->v[2] - a->v[2];
+    const f32 dx = b->v[0] - a->v[0];
+    const f32 dy = b->v[1] - a->v[1];
+    const f32 dz = b->v[2] - a->v[2];
+    const f32 alongX = x * dx;
+    const f32 alongY = y * dy;
+    const f32 alongZ = z * dz;
+    const f32 squareX = dx * dx;
+    const f32 squareY = dy * dy;
+    const f32 squareZ = dz * dz;
+    const f32 t = (alongX + alongY + alongZ) / (squareX + squareY + squareZ);
     if (t < 0.0f) {
         copyPoint(out, a);
     } else if (t > 1.0f) {
         copyPoint(out, b);
     } else {
-        out->v[0] = ax + dx * t;
+        out->v[0] = a->v[0] + dx * t;
         out->v[1] = a->v[1] + dy * t;
         out->v[2] = a->v[2] + dz * t;
         out->v[3] = 1.0f;
