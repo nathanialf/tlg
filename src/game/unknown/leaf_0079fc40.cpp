@@ -33,7 +33,7 @@ Object016adb88::~Object016adb88() {}
  * that ends their lifetimes there would stand between; and the point's w is
  * read into the body's register after the last sum (0x7a051b), as it is when
  * the hit's address is read behind those ends and not beside the body's. */
-inline Float4A Object016adb88::putOnNode(Pose0077bac0 *pose)
+inline Float4A Object016adb88::putOnNode(Start00774760 *pose)
 {
     const Float4A &own = pose->rotationd0.xyzw;
     const Object016b85e0 *node = held100.get();
@@ -60,7 +60,7 @@ inline Float4A Object016adb88::putOnNode(Pose0077bac0 *pose)
 /* derived names: slot 7: when slot 22 allows it, the body put on the node
  * held, and the hit at +0x70 made of the object held: the point where the
  * body is, facing the node's front. */
-void Object016adb88::slot7(Pose0077bac0 *pose)
+void Object016adb88::slot7(Start00774760 *pose)
 {
     if (!slot22())
         return;

@@ -595,7 +595,11 @@ struct Start00774760 { /* derived name */
     u8 unknown110[0x18];
 };
 
-/* derived names: the argument of slots 7, 13 to 19 and 21 (0x723f1c, 0x723f2b, 0x723f42, 0x723f51 and
+/* Slot 7 is handed the first part alone (Start00774760): FUN_00719c40 hands it the record
+ * FUN_007755e0 made by itself (0x71bf37 to 0x71bf87), FUN_007204d0 its own whole one, and none of
+ * the slot's six rowed bodies reads behind the record's end at +0x128 (the largest offset off the
+ * argument is +0xec, 0x7a051b; FUN_00774820 and FUN_00778080 do not read it). */
+/* derived names: the argument of slots 13 to 19 and 21 (0x723f1c, 0x723f2b, 0x723f42, 0x723f51 and
  * 0x723f9b hand the one address to slots 18, 16, 17, 19 and 21): the record FUN_007204d0 makes at
  * [rsp+0x510], 0x230 bytes, whole, and hands to slots 15, 13 and 14 (0x7231b2, 0x7231be, 0x7231d2):
  * behind FUN_007755e0's part two arrays of messages (0x72095f to 0x7209ce, each with its lock at
@@ -715,8 +719,12 @@ class Object00774560 : public Object016b9108 /* derived name */
     /* FUN_00774760 (func_00775420.cpp): the object made ready to start again from what rsi
      * carries (every body of the slot reads it: the float at +0x8 here) */
     virtual void slot6(const Start00774760 *start); /* derived name */
-    virtual void slot7(Pose0077bac0 *pose); /* derived name; FUN_00774820 (func_00775420.cpp) */
-    virtual void slot8();                   /* derived name; FUN_00774890, not traced */
+    /* derived name: the transition's clock moved on by the step's time, ahead of slot 7 (in line in
+     * FUN_00719c40, 0x71bec5 to 0x71bf7e: its one site among the seven callers of FUN_007755e0; a
+     * member because it writes the class's private members at +0x88, +0x94, +0xf4 and +0xf8) */
+    void advance(const Start00774760 *start); /* derived name */
+    virtual void slot7(Start00774760 *pose);  /* derived name; FUN_00774820 (func_00775420.cpp) */
+    virtual void slot8();                     /* derived name; FUN_00774890, not traced */
     virtual void slot9(const Start00774760 *start); /* derived name; FUN_007748a0, not traced */
     virtual void slot10(Pose0077bac0 *pose);        /* derived name; FUN_007748b0, not traced */
     virtual void slot11(Pose0077bac0 *pose);        /* derived name; FUN_007748c0, not traced */
@@ -867,8 +875,10 @@ class Object00774560 : public Object016b9108 /* derived name */
     /* +0xf4, +0xf8: 0 and 0.0 from the constructor, 1 and 0.0 from slot 6
      * (FUN_00774760); the derived
      * classes' own fields start after them, at +0xfc */
+    /* +0xf8 is an int: the steps counted since slot 6 started the object (`inc eax`, 0x71bf73), and
+     * +0xf4 is set while that count is still zero (0x71bf68 to 0x71bf7e) */
     int unknownf4;
-    float unknownf8;
+    int unknownf8;
 };
 
 static_assert(sizeof(Values00799560) == 0x3c && __builtin_offsetof(Part00799560, tracker) == 0x60 &&

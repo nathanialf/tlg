@@ -46,7 +46,7 @@ class Object016ad2f0 : public Object00774560 /* derived name */
   public:
     Object016ad2f0(const Name &name); /* FUN_0077a9d0 */
     virtual ~Object016ad2f0();
-    virtual void slot7(Pose0077bac0 *pose);  /* FUN_0077b4f0 */
+    virtual void slot7(Start00774760 *pose); /* FUN_0077b4f0 */
     virtual void slot14(Pose0077bac0 *pose); /* FUN_0077bac0 */
 
   private:

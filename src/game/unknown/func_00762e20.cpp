@@ -32,13 +32,6 @@ static inline float magnitude(float value)
     return value > 0.0f ? value : -value;
 }
 
-/* derived name: a value kept between two bounds, by value: both choices are
- * made without a branch (0x761f75, 0x7626e8, 0x762776) */
-static inline float clamp(float value, float low, float high)
-{
-    return value < low ? low : (value < high ? value : high);
-}
-
 /* derived name: a point's x, y and z each by its own ratio, its w kept (slot
  * 7's state 1, twice: for the speed at 0x76269f, of which y alone is used but
  * all three ratios are read as floats, 0x76269f, 0x762701 and 0x762709, and
@@ -74,7 +67,7 @@ static inline Float4A clampLanes(const Float4A &v, const Float4A &low, const Flo
 /* derived name: the inner state by the body's int at +0x1c18: 11 falls when
  * the pose's point is below zero. Several returns: the tests are for 9, 11 and
  * then 10 (0x761fc4 to 0x761fe3), and the state is stored once (0x761ff4) */
-static inline unsigned innerStateOf(int mode, const Pose0077bac0 *pose)
+static inline unsigned innerStateOf(int mode, const Start00774760 *pose)
 {
     switch (mode) {
     case 9:
@@ -123,11 +116,11 @@ static inline Float4A uprighted(const Float4A &rotation)
  * the body's, turned upright, then the turn left over, then PivotRotation,
  * with the pose's own taken out. In state 0 the body follows the root motion,
  * in state 1 it falls. Last the offset that keeps the held joint where it is. */
-void Object016ac8c8::slot7(Pose0077bac0 *pose)
+void Object016ac8c8::slot7(Start00774760 *pose)
 {
     const Float4A &own = pose->rotationd0.xyzw;
     const float elapsed = pose->unknown4;
-    const float weight = clamp(ElapsedTime / inheritLerpTime, 0.0f, 1.0f);
+    const float weight = clampBetween(ElapsedTime / inheritLerpTime, 0.0f, 1.0f);
     const Vector0077bac0 whole(1.0f, 1.0f, 1.0f);
     Vector0077bac0 ratio = whole + weight * (Vector0077bac0(inheritVelocityRatio) - whole);
     if (!IsTransitEnter) {
@@ -204,11 +197,11 @@ void Object016ac8c8::slot7(Pose0077bac0 *pose)
         const float threshold = std::min(-limit.y - 0.5f * time * gravity, 0.0f);
         float share = 1.0f;
         if (fallLerpTime >= 0.0f)
-            share = clamp(ElapsedTime / fallLerpTime, 0.0f, 1.0f);
+            share = clampBetween(ElapsedTime / fallLerpTime, 0.0f, 1.0f);
         float brake = 0.0f;
         if (time > 0.0f && speed < threshold) {
             brake = sqrtf(2.0f * time * (speed - threshold) / gravity);
-            share = clamp(1.0f - brake / time, 0.0f, 1.0f);
+            share = clampBetween(1.0f - brake / time, 0.0f, 1.0f);
         }
         fallVelocity = fallVelocity + Vector0077bac0(share * pose->fallStep);
         fallRatio = share;

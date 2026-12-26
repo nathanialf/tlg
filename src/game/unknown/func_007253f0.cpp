@@ -235,9 +235,9 @@ static inline void commandAll(Object016a76f8 *geometry, int kind) /* derived nam
  * (0x719e7a joins at 0x719ee9, ahead of 0x719f01). To 0x71a0ef: the object at +0xb38 put under the
  * node where it is under another, a mass asked for given to the body, the four nodes of the
  * character's own put under its node. */
-// NONMATCHING: written to the sensors' flags and the collection's reset behind them (0x71bdcd
-// to 0x71bec5: the two slots handed the step's record, the 23 stores, FUN_00214e10) of
-// 0x719c40 to 0x71f1f8. What stands behind it (0x71bec5 to 0x71e810)
+// NONMATCHING: written to slot 7 of the dynamics in force behind its transition's clock (0x71bec5
+// to 0x71bf8a: the clock's members, then slot 7 handed the step's record) of
+// 0x719c40 to 0x71f1f8. What stands behind it (0x71bf8a to 0x71e810)
 // is not written, and so the byte the base sets at 0x71b7d2 (kept at [rsp + 0x48] for
 // 0x71c0b4) has no reader in this text yet. The two names'
 // second argument is `false`: the zero in ecx where
@@ -619,6 +619,10 @@ void Object016ac7c8::FUN_00719c40(float elapsed)
          * +0x28 is set */
         if (!current->unknown24.unknown4)
             FUN_00214e10(&unknown14d0);
+        /* 0x71bec5 to 0x71bf8a: the transition's clock of the dynamics in force moved on by the
+         * step's time (in line in the base), then its slot 7 with the record */
+        current->advance(&step);
+        current->slot7(&step);
     }
 }
 

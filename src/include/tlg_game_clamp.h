@@ -12,4 +12,12 @@ template <class T> inline const T &clampTo(const T &value, const T &low, const T
     return value < low ? low : value < high ? value : high;
 }
 
+/* derived name: a value kept between two bounds, by value: both choices are made without a branch
+ * (FUN_00761f10: 0x761f75, 0x7626e8, 0x762776; Object00774560::advance in line in FUN_00719c40:
+ * 0x71bf1a to 0x71bf27). Moved here from func_00762e20.cpp when a second unit needed it. */
+inline float clampBetween(float value, float low, float high)
+{
+    return value < low ? low : (value < high ? value : high);
+}
+
 #endif

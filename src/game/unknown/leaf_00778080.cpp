@@ -7,7 +7,7 @@ void FUN_007196a0(Body0077bac0 *body); /* derived name: not traced */
  * FUN_007196a0, then the waiting point given to the body unless its x, y
  * and z are all zero, and the waiting rotation unless it is the identity,
  * each put back to (0, 0, 0, 1) once given */
-void Object016acf08::slot7(Pose0077bac0 *)
+void Object016acf08::slot7(Start00774760 *)
 {
     FUN_007196a0(unknown68);
     if (unknown100.x != 0.0f || unknown100.y != 0.0f || unknown100.z != 0.0f) {

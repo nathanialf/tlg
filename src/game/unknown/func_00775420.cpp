@@ -1,6 +1,7 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_name.h"
 #include "tlg_game_vector.h"
+#include "tlg_game_clamp.h"
 #include "tlg_game_object00774560.h"
 #include "tlg_game_object016aca58.h"
 #include "tlg_game_object016ac990.h"
@@ -50,7 +51,7 @@ Object00774560::Object00774560(const Name &name) : Object016b9108(name), unknown
     unknownec = 1.0f;
     unknownf0 = 1.0f;
     unknownf4 = 0;
-    unknownf8 = 0.0f;
+    unknownf8 = 0;
 }
 
 /* derived names: three points or rotations and two members of the queries'
@@ -119,9 +120,27 @@ void Object00774560::slot6(const Start00774760 *start)
     IsTransitioning = 1;
     unknown94 = 0;
     unknownf4 = 1;
-    unknownf8 = 0.0f;
+    unknownf8 = 0;
     const Float4A unit(VECTOR_W);
     unknowna0 = unit;
+}
+
+/* derived name: the transition's clock moved on by the step's time (in line in FUN_00719c40,
+ * 0x71bec5 to 0x71bf7e, the stores in this order): whether the transition is entered now, the
+ * time, the fraction's old value kept, the fraction (the time over the length slot 6 took, kept
+ * between zero and one: `vminss`, then `vcmpltss` and `vandnps`; one where the length is zero),
+ * whether it still ran before this step and whether it ended in it, then the count of steps.
+ * INFERRED, not read: that the constant at 0x14d6e38 (both operands, 0x71bee7 and 0x71bf1a) is 1.0 */
+void Object00774560::advance(const Start00774760 *start)
+{
+    IsTransitEnter = ElapsedTime == 0.0f;
+    ElapsedTime += start->unknown4;
+    unknown88 = unknown84;
+    unknown84 = unknown80 != 0.0f ? clampBetween(ElapsedTime / unknown80, 0.0f, 1.0f) : 1.0f;
+    IsTransitioning = unknown88 < 1.0f;
+    unknown94 = IsTransitioning && unknown84 == 1.0f;
+    unknownf4 = unknownf8 == 0;
+    ++unknownf8;
 }
 
 /* FUN_00765630: slot 6 of the vtable at 0x16aca58: the base's body and
@@ -135,7 +154,7 @@ void Object016aca58::slot6(const Start00774760 *start)
  * body's rotation and point both set to this file's VECTOR_W, each a copy of it as plain
  * floats taken after the body is read, then stored lane by lane (the body
  * and the constant read again for the second) */
-void Object00774560::slot7(Pose0077bac0 *)
+void Object00774560::slot7(Start00774760 *)
 {
     unknown68->rotation.xyzw = VECTOR_W;
     unknown68->position = VECTOR_W;

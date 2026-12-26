@@ -31,7 +31,7 @@ Object016ad2f0::~Object016ad2f0() {}
  * the pose turns first; the body takes it with the pose's own taken out, and
  * the offset that puts the named joint on the place, scaled by the fraction
  * at +0x84. The hit at +0x70 is made of the point. */
-void Object016ad2f0::slot7(Pose0077bac0 *pose)
+void Object016ad2f0::slot7(Start00774760 *pose)
 {
     const Body0077bac0 *body = unknown68;
     const int index = indexOfPoint(body->path, held100.unknown0, held100.held.get());

@@ -38,7 +38,7 @@ class Object016ac8c8 : public Object00774560 /* derived name */
     }
 
     virtual ~Object016ac8c8();
-    virtual void slot7(Pose0077bac0 *pose);  /* FUN_00761f10, func_00762e20.cpp */
+    virtual void slot7(Start00774760 *pose); /* FUN_00761f10, func_00762e20.cpp */
     virtual void slot14(Pose0077bac0 *pose); /* FUN_00762b30 */
 
     /* the fields from here to +0x1ec without quotes are named from slot 7 */

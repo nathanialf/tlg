@@ -19,11 +19,11 @@ class Object016adb88 : public Object00774560 /* derived name */
   public:
     Object016adb88(const Name &name); /* FUN_0079fb60 */
     virtual ~Object016adb88();
-    virtual void slot7(Pose0077bac0 *pose);  /* FUN_007a01e0 */
+    virtual void slot7(Start00774760 *pose); /* FUN_007a01e0 */
     virtual void slot14(Pose0077bac0 *pose); /* FUN_007a0710 */
 
   private:
-    Float4A putOnNode(Pose0077bac0 *pose); /* derived name: slot 7's first part */
+    Float4A putOnNode(Start00774760 *pose); /* derived name: slot 7's first part */
 
     Name namefc; /* +0xfc: released by the destructor (`mov eax, [rbx+0xfc]; shl 5`) */
     /* +0x100: a counted reference, released by the destructor (the pointer

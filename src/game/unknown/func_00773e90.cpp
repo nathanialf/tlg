@@ -74,7 +74,7 @@ Object016accb0::Object016accb0(const Name &name) : Object00774560(name)
  * the class's at +0x168), then the body's rotation taken from the pose (39,
  * 40) or set to VECTOR_W (41, a copy as plain floats), and its point from
  * the pose's; any other value leaves the body as it is */
-void Object016accb0::slot7(Pose0077bac0 *pose)
+void Object016accb0::slot7(Start00774760 *pose)
 {
     if (!slot22())
         return;

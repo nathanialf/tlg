@@ -28,7 +28,7 @@ class Object016acf08 : public Object00774560 /* derived name */
 
     virtual ~Object016acf08();
     virtual void slot6(const Start00774760 *start); /* FUN_00777fb0 (func_00775420.cpp) */
-    virtual void slot7(Pose0077bac0 *pose);         /* FUN_00778080 */
+    virtual void slot7(Start00774760 *pose);        /* FUN_00778080 */
 
   private:
     u8 unknownfc[0x4];
