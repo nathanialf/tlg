@@ -235,11 +235,10 @@ static inline void commandAll(Object016a76f8 *geometry, int kind) /* derived nam
  * (0x719e7a joins at 0x719ee9, ahead of 0x719f01). To 0x71a0ef: the object at +0xb38 put under the
  * node where it is under another, a mass asked for given to the body, the four nodes of the
  * character's own put under its node. */
-// NONMATCHING: written to the filling of the controller's proxy commands behind slot 7 (0x71bf8a
-// to 0x71c046: the look-up in line, FUN_01344d90, then the loop of FUN_01344a20) of
-// 0x719c40 to 0x71f1f8. What stands behind it (0x71c046 to 0x71e810)
-// is not written, and so the byte the base sets at 0x71b7d2 (kept at [rsp + 0x48] for
-// 0x71c0b4) has no reader in this text yet. The two names'
+// NONMATCHING: written to the proxy commands' turn and move behind the call of FUN_00b09040
+// (0x71c0de to 0x71c3fa: the record, the table's walk, the controller's commands, the sums) of
+// 0x719c40 to 0x71f1f8. What stands behind it (0x71c3fa to 0x71e810)
+// is not written. The joined test of 0x71c0b1 is two branches here. The two names'
 // second argument is `false`: the zero in ecx where
 // each name is made (0x71a5a1, 0x71a70c). The driver's elements are made with an aligned 16-byte
 // store where the base's is unaligned (0x71abce).
@@ -493,9 +492,11 @@ void Object016ac7c8::FUN_00719c40(float elapsed)
          * at 0x71b808 with zero in eax, kept at [rsp + 0x30] (0x71b80b) for its reader at
          * 0x71bd28 */
         int state = 0;
+        AnimationAssociationData *association = 0;
+        bool associated = false; /* derived name */
         CustomAnimationClip *clip = animation->customAnimationClip.get();
         if (clip && clip->animationAssociationDatas.size()) {
-            AnimationAssociationData *association = clip->animationAssociationDatas[0].get();
+            association = clip->animationAssociationDatas[0].get();
             if (association) {
                 state = association->proxyState;
                 const unsigned count = animation->markers.size();
@@ -507,11 +508,12 @@ void Object016ac7c8::FUN_00719c40(float elapsed)
                     }
                 }
                 FUN_01367c70(&transitContext, association, elapsed);
+                /* 0x71b7d2: `mov al, 1`, kept at [rsp + 0x48] for its reader at 0x71c0b4; zero on
+                 * the three ways round the association (0x71b6fb, 0x71b71c, 0x71b73d) */
+                associated = true;
                 /* 0x71b7ca to 0x71b802: where the registered IsAllowShapeParameterUpdate is set,
                  * the sensor's shape (the OverlapSensorExt's, +0x68 read at 0x71b7f1) takes the
-                 * association's FrontSensor fields, each factor 1.0 (the call at 0x71b7fd). The
-                 * byte the base sets at 0x71b7d2 is not written: its reader (0x71c0b4) stands
-                 * behind this text's end */
+                 * association's FrontSensor fields, each factor 1.0 (the call at 0x71b7fd) */
                 if (IsAllowShapeParameterUpdate)
                     FUN_0075ee90(&association->FrontSensor, OverlapSensorExt->PhysicsShape.get(),
                                  1.0f, 1.0f, 1.0f);
@@ -636,6 +638,53 @@ void Object016ac7c8::FUN_00719c40(float elapsed)
              * 0x71c034), the count read again each turn */
             for (unsigned i = 0; i < animation->proxyCommands.size(); ++i)
                 commanded->proxyCommands.add(animation->proxyCommands.at(i));
+        }
+        /* 0x71c046 to 0x71c0de: unless bit 3 of the registered CustomProxyFlags is set (0x71c046)
+         * the controller is looked up again, in line, and where there is one and the transit was
+         * told an association (the byte of 0x71b7d2 read at 0x71c0b4, the two joined by an `and`)
+         * the level at +0x508 is eased by the step's record (FUN_00b09040, 0x71c0d9) */
+        if (!(CustomProxyFlags & 8)) {
+            const CharacterControllerExt *controller =
+                static_cast<CharacterControllerExt *>(holder->componentInLine(D_58143e0));
+            if (controller && associated) {
+                FUN_00b09040(&markerEase, &step);
+                /* 0x71c0de to 0x71c3fa: the record filled member by member, the association the
+                 * one of 0x71b738 or none (kept at [rsp + 0x28], zero on the three ways round,
+                 * 0x71b80f); every command of the table is handed it by its slot 3 (0x71c160 to
+                 * 0x71c190: the 0x80 buckets, each entry's command at +0x10, the next at +0x18),
+                 * then each command the controller names by its slot 4 (0x71c222), where
+                 * FUN_007204d0 calls slot 5; the turn and the move are kept as there (0x71c2bd to
+                 * 0x71c3f6) */
+                ProxyDelta0135f060 delta;
+                delta.character = this;
+                delta.association = association;
+                delta.elapsed = elapsed;
+                delta.rotDelta = rotDelta;
+                delta.posDelta = posDelta;
+                for (unsigned i = 0; i < 0x80; ++i)
+                    for (CommandEntry0135f060 *entry = commands.buckets[i]; entry;
+                         entry = entry->next)
+                        entry->command->slot3(delta);
+                for (unsigned i = 0; i < controller->proxyCommands.size(); ++i) {
+                    Ref00503fb0<Command0135f060> command;
+                    if (FUN_0135f060(&commands,
+                                     D_17ac870[controller->proxyCommands.at(i).index].string0,
+                                     &command))
+                        command.get()->slot4(delta);
+                }
+                const Quaternion inverse(-rotDelta.xyzw.x, -rotDelta.xyzw.y, -rotDelta.xyzw.z,
+                                         rotDelta.xyzw.w);
+                Quaternion turn;
+                FUN_013439c0(&turn.xyzw, &inverse.xyzw, &delta.rotDelta.xyzw);
+                Quaternion product;
+                FUN_013439c0(&product.xyzw, &commandsRotation.xyzw, &turn.xyzw);
+                commandsRotation = product;
+                add(commandsPosition,
+                    Float4A(delta.posDelta.x - posDelta.x, delta.posDelta.y - posDelta.y,
+                            delta.posDelta.z - posDelta.z, 0.0f));
+                rotDelta = delta.rotDelta;
+                posDelta = delta.posDelta;
+            }
         }
     }
 }

@@ -898,12 +898,12 @@ void Object00eb3c90::FUN_00eb6be0(Object016ba7f8 *emitter) /* derived name */
                     const float way = wx * wx + wy * wy + wz * wz;
                     const float length =
                         heading.x * heading.x + heading.y * heading.y + heading.z * heading.z;
+                    const float angle0 = dirAngle0 < 0.0f         ? 0.0f
+                                         : dirAngle0 < 3.1415927f ? dirAngle0
+                                                                  : 3.1415927f;
                     const float turn = fraction(
                         acosf(dot * (1.0f / sqrtf(way)) * (1.0f / sqrtf(length))) * 0.15915494f);
-                    const float turn0 = fraction((dirAngle0 < 0.0f         ? 0.0f
-                                                  : dirAngle0 < 3.1415927f ? dirAngle0
-                                                                           : 3.1415927f) *
-                                                 0.15915494f);
+                    const float turn0 = fraction(angle0 * 0.15915494f);
                     if (turn >= turn0) {
                         const float level1 = dirLevel1 < 0.0f   ? 0.0f
                                              : dirLevel1 < 1.0f ? dirLevel1

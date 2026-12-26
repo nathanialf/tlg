@@ -74,6 +74,22 @@ struct Landing007204d0 { /* derived name */
     Float4A normal;      /* +0x10 */
 };
 
+/* derived names: a level eased toward a target over a tenth of a second, at +0x508 of
+ * Object016ac7c8 (FUN_00b09040, func_00b0bd60.cpp, which FUN_00719c40 calls with it at 0x71c0d9):
+ * the character it reads the markers of, the ease's length and clock, the level it left from, the
+ * one it goes to and the one it is at. 0x1c bytes of members */
+struct Ease00b09040 /* derived name */
+{
+    Object016ac7c8 *owner; /* +0x0 */
+    float duration;        /* +0x8 */
+    float time;            /* +0xc */
+    float from;            /* +0x10 */
+    float target;          /* +0x14 */
+    float level;           /* +0x18 */
+};
+
+void FUN_00b09040(Ease00b09040 *self, const Start00774760 *step); /* derived name */
+
 /* derived names: the class whose vtable is at 0x16ac7c8
  * (config/vtables.derived.base.txt, stored by FUN_00704230 FUN_00712f40),
  * the class of the type D_5814e08 points to: FUN_006e1f00 registers it
@@ -140,7 +156,10 @@ class Object016ac7c8 : public CharacterProxyExt /* derived name */
     u8 unknowne4[0x4];
     /* +0xe8: the commands the character's controller names (0x722e79 to 0x722ec5) */
     CommandTable0135f060 commands; /* derived name */
-    u8 unknown4f4[0x4c];
+    u8 unknown4f8[0x10];
+    /* +0x508: the level FUN_00b09040 eases each step (0x71c0d9: `lea rdi, [character + 0x508]`) */
+    Ease00b09040 markerEase; /* derived name */
+    u8 unknown528[0x18];
     /* +0x540, +0x550: the turn and the move the commands have made, one step's upon the last's
      * (0x723001 to 0x7230b5) */
     Quaternion commandsRotation; /* derived name */

@@ -520,7 +520,10 @@ struct Group00790150 { /* derived name */
  * and +0x110 (Object016accb0's slot 19), four-byte aligned (`vmovups`); the
  * rest is not traced */
 struct Held00773d80 { /* derived name */
-    u8 unknown0[0xcc];
+    u8 unknown0[0x58];
+    float
+        level; /* +0x58: what FUN_00b09040 eases toward where no marker names another (derived name) */
+    u8 unknown5c[0x70];
     float convergeTime; /* +0xcc: stands for DynamicsAerial's own unless below zero (0x76267d) */
     u8 unknownd0[0x10];
     Float4 unknowne0; /* +0xe0: stands for DynamicsAerial's FallMaxVelocityOs (0x762646) */

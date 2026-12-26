@@ -150,8 +150,8 @@ static inline Float4A levelBy(const Matrix01343ce0 &matrix, const Float4A &v) /*
  * 0 (4 bytes, 0x20a115), the first word of the task's +0x68 (0x20a0b1), three words of it or -1
  * (4 bytes each: 0x20a0a5, 0x20a078, 0x20a06d) and the heap (0x20a068). Inferred: where the three
  * floats stand among the others (the registers do not say), which pointer is to a constant, what
- * the two zeros are, that the flag is a bool and that nothing is handed back (0x20a122 on is not
- * written; its body is not read) */
+ * the two zeros are, that the flag is a bool and that nothing is handed back (rax is not read
+ * behind it, 0x20a122 to 0x20a15b; its body is not read) */
 void FUN_00a698e0(Array01343a80<Record01344560> *records, Array01343a80<u32> *words,
                   Array01343a80<Record013398d0> *results, u32 number, void *unknown4,
                   const void *unknown5, int index, float distance, Float4A *place, float levelX,
@@ -161,12 +161,44 @@ void FUN_00a698e0(Array01343a80<Record01344560> *records, Array01343a80<u32> *wo
                   const void *unknown18, int unknown50, int unknown54, int unknown60,
                   const Owner05943280 *heap); /* derived name */
 
+/* not written. Declared from its one call here (0x20a5bf), twenty-nine arguments; no unit of main
+ * declares it. In registers: the addresses of six arrays the caller makes empty: rdi [rsp+0x400],
+ * rsi [rsp+0x3a0], rdx [rsp+0x3e0], rcx [rsp+0x380], r8 [rsp+0x3c0], r9 [rsp+0x360]; the
+ * distance (xmm0, 0x20a4c7) and the task's +0x44 (xmm1, 0x20a4d0). On the stack: the address of a
+ * seventh empty array ([rsp+0x340], 0x20a5ab), of a count that starts at 0 (0x20a4a7, 0x20a5a6:
+ * the callee adds one to it, 0xa6b076), of the job's three arrays (0x20a591, 0x20a58c, 0x20a577),
+ * the count (4 bytes, 0x20a572), FUN_00a68d00's answer (0x20a56d), the results' count as it was
+ * ahead of FUN_00a698e0's call (4 bytes, 0x20a559), the place's address (0x20a554), the
+ * triangles (0x20a547), the contacts (0x20a53a), the contact's copy (0x20a535), the mask
+ * (4 bytes, 0x20a531), the fourth, fifth and sixth 8-byte words of the task's +0x68 (0x20a525,
+ * 0x20a509, 0x20a504), four 4-byte words of it or -1, -1, -1 and 0 (0x20a4fd, 0x20a4e7,
+ * 0x20a4e0, 0x20a4d9) and the heap (0x20a48f). The arrays' elements, from the callee's own
+ * bytes: 0xc0-byte records where it makes room in the first, the third and the fifth (0xa6b253
+ * and 0xa6b265; 0xa6b316; 0xa6b4f5 and 0xa6b507, each record put in by FUN_01344560, 0xa6b566);
+ * ints where the second and the seventh take another array's ints (FUN_0136ae70, 0xa6b2f0 and
+ * 0xa6b628) and 4-byte words in the fourth (0xa6b3b3). Inferred: that the 0xc0-byte records are
+ * this record, that the fourth and the sixth hold ints (the caller compares them signed, 0x20a60d
+ * to 0x20a613; the sixth takes one 4-byte word at a time, 0xa6b57b), where the two floats stand
+ * among the others, which pointer is to a constant, that the two counts are unsigned and that
+ * nothing is handed back (its body is not read past those places) */
+void FUN_00a6ad30(Array01343a80<Record01344560> *unknown0, Array01343a80<int> *unknown1,
+                  Array01343a80<Record01344560> *unknown2, Array01343a80<int> *unknown3,
+                  Array01343a80<Record01344560> *unknown4, Array01343a80<int> *unknown5,
+                  float distance, float unknown44, Array01343a80<int> *unknown8, int *count,
+                  Array01343a80<Record01344560> *records, Array01343a80<u32> *words,
+                  Array01343a80<Record013398d0> *results, u32 number, void *answer,
+                  u32 resultsBefore, Float4A *place, const Array01343a80<Record00220c10> *triangles,
+                  Array01343a80<Record01344560> *contacts, const Record0020c3c0 *contact,
+                  int groundMask, const void *extra18, const void *extra20, const void *extra48,
+                  int unknown50, int unknown54, int unknown60, int unknown64,
+                  const Owner05943280 *heap); /* derived name */
+
 /* derived name: what the job of one record of a section's contacts (FUN_00208ba0,
  * leaf_00208ba0.cpp) does behind its arrays, 0x209abf on. It stands in this unit because its body
  * reads this file's own copies of the vector constants (VECTOR_EPSILON at 0x209b05, VECTOR_ONE at
  * 0x209b0d and 0x209b25: 0x5828b40 and 0x5828b50), which the initializer fills; the link inlined
  * it in FUN_00208ba0, its one caller, and the base holds no copy (config/inlined.base.txt).
- * Written to FUN_00a698e0's call (0x20a11d): 0x20a122 on is not written. What it is handed by
+ * Written to FUN_00a6ad30's call (0x20a5bf): 0x20a5c4 on is not written. What it is handed by
  * value the base reads ahead of 0x209abf, in this order: the task's +0x48 (0x209a09), its
  * triangles (0x209a0e), its mask (0x209a13), its +0x44 (0x209a18), its triangle (0x209a1f) and
  * three words of the task's +0x68, or -1 where it is null (0x209a4f, 0x209a52, 0x209a59;
@@ -178,7 +210,8 @@ void nearestToContact(Array01343a80<Record01344560> *contacts, const Record0020c
                       Array01343a80<Record013398d0> *results, int unknown48,
                       const Array01343a80<Record00220c10> *triangles, int groundMask,
                       float unknown44, int triangle, const Float4A &direction, int unknown50,
-                      int unknown54, int unknown60) /* derived name */
+                      int unknown54, int unknown60, int unknown64, const void *extra18,
+                      const void *extra20, const void *extra48) /* derived name */
 {
     /* one more than twenty for each unit of the contact's first float (0x209abf to 0x209af0: the
      * product made an unsigned number, 0x209aeb), with the contacts, the copy and the heap
@@ -228,16 +261,45 @@ void nearestToContact(Array01343a80<Record01344560> *contacts, const Record0020c
                      triangles, contacts, contact, groundMask, unknown0, heap);
     }
 
-    /* nothing nearest: no more is done (0x209fab, 0x209fad) */
-    if (index < 0)
-        return;
+    /* where a place is nearest (0x209fab, 0x209fad: the jump past the block goes to 0x20bd9a,
+     * which is not the function's end: a loop stands there that reads the pointer's +0x58 at
+     * 0x20be00; it is not written) */
+    if (index >= 0) {
+        /* the results' count as it stands ahead of the call (0x20a08a): FUN_00a6ad30 takes it
+         * (0x20a52a, 0x20a559) */
+        const u32 resultsBefore = results->size();
 
-    /* the three arrays filled from the place found (0x20a036 to 0x20a11d, twenty-three
-     * arguments): the task's +0x44 goes as whether it is not above zero (0x20a091, `setbe` at
-     * 0x20a0ce) */
-    FUN_00a698e0(records, words, results, number, answer, 0, index, distance, &place, level.x,
-                 level.z, triangles, contacts, contact, groundMask, !(unknown44 > 0.0f), unknown48,
-                 0, unknown0, unknown50, unknown54, unknown60, heap);
+        /* the three arrays filled from the place found (0x20a036 to 0x20a11d, twenty-three
+         * arguments): the task's +0x44 goes as whether it is not above zero (0x20a091, `setbe`
+         * at 0x20a0ce) */
+        FUN_00a698e0(records, words, results, number, answer, 0, index, distance, &place, level.x,
+                     level.z, triangles, contacts, contact, groundMask, !(unknown44 > 0.0f),
+                     unknown48, 0, unknown0, unknown50, unknown54, unknown60, heap);
+
+        /* where the task's +0x44 is above zero (0x20a122 to 0x20a133; else on to 0x20bd9a):
+         * seven arrays made empty on the heap, in the base's order of making ([rsp+0x400] at
+         * 0x20a1fb, 0x3e0 at 0x20a276, 0x3c0 at 0x20a2c2, 0x3a0 at 0x20a30e, 0x380 at 0x20a35a,
+         * 0x360 at 0x20a3a6, 0x340 at 0x20a3f2), and a count of zero (0x20a4a7), all for
+         * FUN_00a6ad30 to fill (0x20a5bf). NOT written: two more arrays the base makes ahead of
+         * them ([rsp+0x460], 0x20a145; 0x440, 0x20a194) and the place's copy with two ints
+         * (0x20a1dd to 0x20a22c): their readers stand behind the call (0x20a62b, 0x20af9d,
+         * 0x20b3a5) */
+        if (unknown44 > 0.0f) {
+            Array01343a80<Record01344560> firstRecords(heap);
+            Array01343a80<Record01344560> secondRecords(heap);
+            Array01343a80<Record01344560> thirdRecords(heap);
+            Array01343a80<int> firstInts(heap);
+            Array01343a80<int> secondInts(heap);
+            Array01343a80<int> thirdInts(heap);
+            Array01343a80<int> fourthInts(heap);
+            int count = 0;
+            FUN_00a6ad30(&firstRecords, &firstInts, &secondRecords, &secondInts, &thirdRecords,
+                         &thirdInts, distance, unknown44, &fourthInts, &count, records, words,
+                         results, number, answer, resultsBefore, &place, triangles, contacts,
+                         contact, groundMask, extra18, extra20, extra48, unknown50, unknown54,
+                         unknown60, unknown64, heap);
+        }
+    }
 }
 
 /* derived name: the angle in degrees between two directions of unit length, the cosine held to

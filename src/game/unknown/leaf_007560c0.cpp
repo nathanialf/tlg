@@ -34,12 +34,15 @@ void between(Float4 *out, const Float4 &a, const Float4 &b, float t) /* derived 
  * 0x756160). Each end's side of the plane is the normal's product with the
  * end, lane by lane, and then the three lanes' sum (0x756184 to 0x75619e:
  * the three products of the two ends, ahead of both sums at 0x7561a2 and
- * 0x7561a6; leaf_00ff5c30.cpp has the same figure in a row); the nearer end
- * is stored with its own distance in each arm (0x756234, 0x756330 to
- * 0x756334). The part and the tracker are taken by reference, as
- * leaf_00799560.cpp holds them: what the tracker holds is read ahead of its
- * own test, apart from the compare (0x756340, 0x756347) */
-// NONMATCHING: 748 of 748 bytes, 175 of 175 instructions, 170 alike (round 2590C): b's y and z stand in each other's registers (0x756248, 0x75624c), and the b arm stores the end before it copies the distance (0x756330, 0x756334)
+ * 0x7561a6; leaf_00ff5c30.cpp has the same figure in a row). The crossing is
+ * asked first and the two ends' distances second (0x7561be, 0x7561c2): the
+ * end b's arm is the last thing ahead of the limit's test, so its distance
+ * is carried over before its end is stored (0x756330, 0x756334), where the
+ * end a's arm stores and leaves (0x756234, 0x756239). The part and the
+ * tracker are taken by reference, as leaf_00799560.cpp holds them: what the
+ * tracker holds is read ahead of its own test, apart from the compare
+ * (0x756340, 0x756347) */
+// NONMATCHING: 748 of 748 bytes, 175 of 175 instructions, 171 alike as last measured (p92a, this text's code): b's y and z hold xmm9 and xmm8 where the base holds xmm8 and xmm9 (0x756248, 0x75624c, read at 0x756296, 0x75629a); nothing else differs
 void FUN_007560c0(Part00799560 &part, TrackerC00799560 &tracker, const Float4A &turn,
                   const Float4A &point, const Float4A &origin, float limit) /* derived name */
 {
@@ -55,7 +58,15 @@ void FUN_007560c0(Part00799560 &part, TrackerC00799560 &tracker, const Float4A &
         const float sideB = productB.x + productB.y + productB.z - height;
         Float4A place;
         float away;
-        if (sideB * sideA > 0.0f) {
+        if (sideB * sideA <= 0.0f) {
+            float t = 0.5f;
+            if (absolute(sideB - sideA) > 1e-5f) {
+                t = -sideA / (sideB - sideA);
+                t = t < 0.0f ? 0.0f : (t < 1.0f ? t : 1.0f);
+            }
+            between(&place.unaligned(), a, b, t);
+            away = distance(place.unaligned(), origin.x, origin.y, origin.z);
+        } else {
             const float distanceA = distance(a, origin.x, origin.y, origin.z);
             const float distanceB = distance(b, origin.x, origin.y, origin.z);
             if (distanceA < distanceB) {
@@ -65,14 +76,6 @@ void FUN_007560c0(Part00799560 &part, TrackerC00799560 &tracker, const Float4A &
                 away = distanceB;
                 place = b;
             }
-        } else {
-            float t = 0.5f;
-            if (absolute(sideB - sideA) > 1e-5f) {
-                t = -sideA / (sideB - sideA);
-                t = t < 0.0f ? 0.0f : (t < 1.0f ? t : 1.0f);
-            }
-            between(&place.unaligned(), a, b, t);
-            away = distance(place.unaligned(), origin.x, origin.y, origin.z);
         }
         if (away > limit)
             continue;
