@@ -110,4 +110,38 @@ static inline void nearestOnSegment(const Record01344560 &record, const Float4A 
     nearest.w = w;
 }
 
+/* derived name: the point put on the second segment of the first record (in
+ * the order given) whose level is not negative and not under the limit, or of
+ * the last one: the point moves to the place nearest to it on that segment
+ * and takes the width there in w; the place along the segment goes to
+ * *offset and the record's index to *index. Nothing is set where there is no
+ * record. The base holds this body at two sites: FUN_00a6cc50 whole
+ * (0xa6cc50, leaf_00a6cc50.cpp) and in line in nearestToContact() (0x20a5c4
+ * to 0x20a7ea, func_00a682a0.cpp), where the four blocks and the limit are
+ * read ahead of the loop (0x20a5d3 to 0x20a5ef). Inferred: that the two
+ * sites share it as a function of the header and that FUN_00a6cc50 is not
+ * itself what stands in line */
+static inline void nearestOfOrder(float *offset, Float4A *point, int *index,
+                                  const Record01344560 *records, u32 count, const int *order,
+                                  const int *levels, int limit) /* derived name */
+{
+    if (count == 0)
+        return;
+    int found = -1;
+    for (u32 i = 0; i < count; ++i) {
+        found = i;
+        const int level = levels[order[found]];
+        if (level >= 0 && level >= limit)
+            break;
+    }
+    if (found < 0)
+        return;
+    Float4A nearest;
+    float place;
+    nearestOnSegment(records[found], *point, nearest, place);
+    *offset = place;
+    *point = nearest;
+    *index = found;
+}
+
 #endif

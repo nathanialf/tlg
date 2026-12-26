@@ -323,27 +323,17 @@ void nearestToContact(Array01343a80<Record01344560> *contacts, const Record0020c
 
             /* the first of the records filled whose word in the fourth array, found through
              * the second array's, is not negative and not under the sixth array's first word,
-             * else the last of them (0x20a5c4 to 0x20a61c: the index is kept from each turn,
-             * r12d at 0x20a600, and its sign is tested behind the loop, 0x20a61e). Inferred:
-             * that the fourth and sixth arrays hold ints (the signed tests at 0x20a60d and
+             * else the last of them (0x20a5c4 to 0x20a61e), and the place's copy put on that
+             * record's second segment (0x20a62b to 0x20a7ea) with the place along it kept
+             * ([rsp+0x210]): nearestOfOrder() is tlg_game_record01344560.h's. Inferred: that
+             * the fourth and sixth arrays hold ints (the signed tests at 0x20a60d and
              * 0x20a613) */
             int found = -1;
-            for (u32 i = 0; i < firstRecords.size(); ++i) {
-                found = i;
-                const int word = secondInts.at(firstInts.at(i));
-                /* read on every turn: the base holds it from ahead of the loop (0x20a5ed) */
-                const int limit = thirdInts.at(0);
-                if (word >= 0 && word >= limit)
-                    break;
-            }
+            float along;
+            nearestOfOrder(&along, &nearPlace, &found, &firstRecords.at(0), firstRecords.size(),
+                           &firstInts.at(0), &secondInts.at(0), thirdInts.at(0));
             if (found >= 0) {
-                /* the place on that record's second segment nearest to the place's copy, put
-                 * back in the copy (0x20a62b to 0x20a7ea; nearestOnSegment() is
-                 * tlg_game_record01344560.h's) with the place along the segment kept
-                 * ([rsp+0x210], 0x20a758, 0x20a76a, 0x20a7a6), then FUN_00a68d00 again over the
-                 * records filled (0x20a7f1) */
-                float along;
-                nearestOnSegment(firstRecords.at(found), nearPlace, nearPlace, along);
+                /* FUN_00a68d00 again over the records filled (0x20a7f1) */
                 void *const nearAnswer = FUN_00a68d00(number, &firstRecords, contact, heap);
 
                 /* room for two hundred records, two hundred words and two results on the heap
@@ -367,7 +357,7 @@ void nearestToContact(Array01343a80<Record01344560> *contacts, const Record0020c
                 FUN_00a698e0(&nearRecords, &nearWords, &nearResults, number, nearAnswer, 0, found,
                              along, &nearPlace, -firstRecords.at(found).unknown70.x,
                              -firstRecords.at(found).unknown70.z, triangles, &firstRecords, contact,
-                             groundMask, false, 0, 1, unknown64 == 10 && extra20 ? extra20 : 0,
+                             groundMask, false, 0, 1, extra20 && unknown64 == 10 ? extra20 : 0,
                              unknown50, unknown54, unknown60, heap);
 
                 /* an empty array on the heap (0x20ab78 to 0x20abc4) for FUN_00a6ce30 to fill

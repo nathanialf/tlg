@@ -752,7 +752,8 @@ class Object00774560 : public Object016b9108 /* derived name */
     }
 
     virtual void slot7(Start00774760 *pose); /* derived name; FUN_00774820 (func_00775420.cpp) */
-    virtual void slot8();                    /* derived name; FUN_00774890, not traced */
+    /* FUN_00774890, not traced; handed the step's record by FUN_00719c40 (0x71c47d to 0x71c48b) */
+    virtual void slot8(Start00774760 *pose);        /* derived name */
     virtual void slot9(const Start00774760 *start); /* derived name; FUN_007748a0, not traced */
     virtual void slot10(Pose0077bac0 *pose);        /* derived name; FUN_007748b0, not traced */
     virtual void slot11(Pose0077bac0 *pose);        /* derived name; FUN_007748c0, not traced */

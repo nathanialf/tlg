@@ -207,10 +207,17 @@ class Object016ac7c8 : public CharacterProxyExt /* derived name */
     /* +0xaf0: "sensorAvailableFlags" (registered); the step gives every sensor what the dynamics
      * in force do not mask of it (FUN_00719c40, 0x71be09) */
     int sensorAvailableFlags;
-    u8 unknownaf4[0x4];
+    /* +0xaf4: goes into the collection at +0x14d0 beside the target chosen of the two below
+     * (0x71c557, 0x71c586). INFERRED: int, as those two are */
+    int rayFilterSelf;         /* derived name */
     int rayFilterTarget;       /* +0xaf8: "rayFilterTarget" */
     int groundRayFilterTarget; /* +0xafc: "groundRayFilterTarget" */
-    u8 unknownb00[0x38];
+    u8 unknownb00[0x24];
+    /* +0xb24, +0xb28: what FUN_00719c40 sets the sensor's selfFilter and targetFilter to (0x71c507 to
+     * 0x71c537). INFERRED: unsigned, as those two are */
+    unsigned sensorSelfFilter;   /* derived name */
+    unsigned sensorTargetFilter; /* derived name */
+    u8 unknownb2c[0xc];
     /* +0xb38: what slot 10 hands out: an object of a node (its node at +0x28 is read at 0x719f7b and
      * it is FUN_00c5a160's argument at 0x719f85), put under the character's node where it is under
      * another (FUN_00719c40) */

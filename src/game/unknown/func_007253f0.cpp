@@ -140,6 +140,11 @@ void FUN_0075ee90(const Source0075ee90 *source, PhysicsShape *self, float scale,
 void FUN_007196a0(Object016ac7c8 *self);
 void FUN_00733470(Object016ac7c8 *self);
 
+/* what FUN_00719c40 hands the character and the step's record to behind slot 8 of the dynamics
+ * (0x71c4f0 to 0x71c4fb). Not written; INFERRED from that one call: the two parameters, and that
+ * nothing is returned (rax is written over at 0x71c500) */
+void FUN_00b04920(Object016ac7c8 *self, Start00774760 *step); /* derived name */
+
 Quaternion FUN_00725d60(const Quaternion &rotation, const Object0136b6f0 *limits);
 
 extern const Type00503fb0
@@ -235,11 +240,9 @@ static inline void commandAll(Object016a76f8 *geometry, int kind) /* derived nam
  * (0x719e7a joins at 0x719ee9, ahead of 0x719f01). To 0x71a0ef: the object at +0xb38 put under the
  * node where it is under another, a mass asked for given to the body, the four nodes of the
  * character's own put under its node. */
-// NONMATCHING: written to the proxy commands' turn and move behind the call of FUN_00b09040
-// (0x71c0de to 0x71c3fa: the record, the table's walk, the controller's commands, the sums) of
-// 0x719c40 to 0x71f1f8. What stands behind it (0x71c3fa to 0x71e810)
-// is not written. The joined test of 0x71c0b1 is two branches here. The two names'
-// second argument is `false`: the zero in ecx where
+// NONMATCHING: written to the filters of the sensor and of the collection at +0x14d0 (0x71c500 to
+// 0x71c599) of 0x719c40 to 0x71f1f8. What stands behind it (0x71c599 to 0x71e810)
+// is not written. The two names' second argument is `false`: the zero in ecx where
 // each name is made (0x71a5a1, 0x71a70c). The driver's elements are made with an aligned 16-byte
 // store where the base's is unaligned (0x71abce).
 void Object016ac7c8::FUN_00719c40(float elapsed)
@@ -640,13 +643,14 @@ void Object016ac7c8::FUN_00719c40(float elapsed)
                 commanded->proxyCommands.add(animation->proxyCommands.at(i));
         }
         /* 0x71c046 to 0x71c0de: unless bit 3 of the registered CustomProxyFlags is set (0x71c046)
-         * the controller is looked up again, in line, and where there is one and the transit was
-         * told an association (the byte of 0x71b7d2 read at 0x71c0b4, the two joined by an `and`)
-         * the level at +0x508 is eased by the step's record (FUN_00b09040, 0x71c0d9) */
+         * the controller is looked up again, in line, and where the transit was told an association
+         * (the byte of 0x71b7d2, read at 0x71c0b4) and there is a controller, the two joined by an
+         * `and` in their written sense (0x71c0bc), the level at +0x508 is eased by the step's record
+         * (FUN_00b09040, 0x71c0d9) */
         if (!(CustomProxyFlags & 8)) {
             const CharacterControllerExt *controller =
                 static_cast<CharacterControllerExt *>(holder->componentInLine(D_58143e0));
-            if (controller && associated) {
+            if (associated && controller) {
                 FUN_00b09040(&markerEase, &step);
                 /* 0x71c0de to 0x71c3fa: the record filled member by member, the association the
                  * one of 0x71b738 or none (kept at [rsp + 0x28], zero on the three ways round,
@@ -686,6 +690,27 @@ void Object016ac7c8::FUN_00719c40(float elapsed)
                 posDelta = delta.posDelta;
             }
         }
+        /* 0x71c3fa to 0x71c47a: where the dynamics in force ask for it (+0x24), the step's turn put
+         * between the limits, as FUN_007204d0 does behind the dynamics (FUN_00725d60, 0x71c448) */
+        if (current->unknown24.unknown0) {
+            const Quaternion turned = product(step.rotationd0, rotDelta);
+            rotDelta = product(rotDelta, FUN_00725d60(turned, &limits));
+        }
+        current->slot8(&step);
+        /* 0x71c48e to 0x71c4f0: the raise the step before left at +0x1b90 taken into the move, where
+         * the dynamics have +0x3c and bit 7 of CustomProxyFlags is set */
+        if (current->unknown24.unknown18 && CustomProxyFlags & 0x80)
+            add(posDelta, unknown1b90);
+        FUN_00b04920(this, &step);
+        /* 0x71c500 to 0x71c542: the sensor's two filters, each marked in its flags where it changes
+         * (0x71c519, 0x71c533), then marked whatever they were (0x71c53e) */
+        OverlapSensorExt->setSelfFilter(sensorSelfFilter);
+        OverlapSensorExt->setTargetFilter(sensorTargetFilter);
+        OverlapSensorExt->flags |= 4;
+        /* 0x71c542 to 0x71c599: the two filters of the collection at +0x14d0 (its +0x64 and +0x68):
+         * the target is the ground's where "DivideRayFilterTargetToGroundAndWall" is set */
+        unknown14d0.unknown64 = rayFilterSelf;
+        unknown14d0.unknown68 = CustomProxyFlags & 0x200 ? groundRayFilterTarget : rayFilterTarget;
     }
 }
 

@@ -6,6 +6,7 @@
 #include "tlg_math.h"
 #include "tlg_game_vector.h"
 #include "tlg_game_quaternion.h"
+#include "tlg_game_rotationaxis.h"
 #include "tlg_game_object016ad548.h"
 #include "tlg_game_record0136ad80.h"
 #include "tlg_game_fade013e7030.h"
@@ -194,10 +195,8 @@ static float shareOfWay(const Float4 &side, const Float4A &point, const Float4A 
 // way gone's has its operands turned (0x78e69c); the record's point is one aligned move in the base
 // (0x78e812); in the second share the point's side is summed ahead of the choice of the two ends in
 // the base (0x78e8e0 to 0x78e8f8), behind their loads and from the frame's copy of the point here;
-// the computed reference's arm stands in other registers and order (0x78e482 to 0x78e4aa) and its
-// 1.0f is loaded inside it here, ahead of the name's compare in the base (0x78e3e0); round 2546S's
-// run, ahead of the edge's index kept in a local: 2,915 bytes, 564 instructions of the base's 577, a
-// frame of 0x118 against the base's 0x128
+// round 2548S's run, ahead of the reference taken from upOf(): 2,931 bytes, 566 instructions of the
+// base's 577, a frame of 0x118 against the base's 0x128
 void Object016ad548::slot6(const Start00774760 *start)
 {
     Object00774560::slot6(start);
@@ -229,14 +228,7 @@ void Object016ad548::slot6(const Start00774760 *start)
     if (name138 == D_5818344) {
         reference = Float4(VECTOR_Y);
     } else {
-        const float x = start->rotationd0.xyzw.x;
-        const float y = start->rotationd0.xyzw.y;
-        const float z = start->rotationd0.xyzw.z;
-        const float w = start->rotationd0.xyzw.w;
-        const float scale = 1.0f / ((x * x + z * z) + (y * y + w * w));
-        reference.x = scale * ((y * x - w * z) * 2.0f);
-        reference.y = (y * y - x * x - z * z + w * w) * scale;
-        reference.z = scale * ((w * x + z * y) * 2.0f);
+        reference = upOf(start->rotationd0.xyzw).unaligned();
     }
     /* the walker's edge is read once as an integer (0x78e4b9), widened for the element (0x78e4d5),
      * kept in the frame (0x78e4cf) and read from there for the record (0x78e7a2) */
