@@ -116,36 +116,44 @@ static float saturate(float value)
     return value < 0.0f ? 0.0f : (value < 1.0f ? value : 1.0f);
 }
 
-/* derived name: how far `point` stands off the plane whose normal is `side` and which lies
+/* derived name: the plane through `point` whose normal is `side`: the normal's lanes, and in w how far
+ * along the normal it lies, the side's lane times the point's, lane after lane: each product has the
+ * point's lane as its first operand in the base (0x78e557, 0x78e55b and 0x78e563). A value:
+ * FUN_0078ef00 makes it once (0x78f67b to 0x78f6e6), keeps its four floats (0x78f6b2, 0x78f6ba,
+ * 0x78f6de, 0x78f706) and reads them again for its second cut (0x78fd1e, 0x78fd2d, 0x78fd3c,
+ * 0x78fd69) */
+static Float4A planeThrough(const Float4 &side, const Float4A &point)
+{
+    return Float4A(side.x, side.y, side.z, side.x * point.x + side.y * point.y + side.z * point.z);
+}
+
+/* derived name: how far `point` stands off the plane whose normal is that of `plane` and which lies
  * `offset` along it. FUN_0078e160 has it four times in line, each time as one chain that starts
  * with the first product less the offset (0x78e59b to 0x78e5a7 and 0x78e5ba to 0x78e5c2 in the
  * first share, 0x78e95e to 0x78e967 and 0x78e97e to 0x78e986 in the second): the sum of the three
  * products is never a value of its own there, so the two readers of one end are two calls of
  * this, not one sum read twice; file-local, as every caller is this unit's and the base holds
  * no body of it */
-static float offPlane(const Float4 &side, const Float4A &point, float offset)
+static float offPlane(const Float4A &plane, const Float4A &point, float offset)
 {
-    return point.x * side.x + point.y * side.y + point.z * side.z - offset;
+    return point.x * plane.x + point.y * plane.y + point.z * plane.z - offset;
 }
 
-/* derived name: how far along the way from `from` to `to` the plane through `point` whose normal
- * is `side` cuts it, as a share of the way; where both ends stand on one side of the plane, or the
+/* derived name: how far along the way from `from` to `to` the plane `plane` through `point` cuts it,
+ * as a share of the way; where both ends stand on one side of the plane, or the
  * way runs along it (their difference within 0.00001), nothing for the end `from` nearer to the
- * point and all for the other. Where the plane lies along its normal is the side's lane times the
- * point's, lane after lane: each product has the point's lane as its first operand in the base
- * (0x78e557, 0x78e55b and 0x78e563). How far `from` stands off the plane is one value, read by the
+ * point and all for the other. How far `from` stands off the plane is one value, read by the
  * test and, negated, by the quotient (0x78e58b, 0x78e5af and 0x78e5d8; 0x78e96b, 0x78e970 and
  * 0x78e99c). FUN_0078e160 has it twice in line: 0x78e557 to 0x78e68d over the walker's member,
  * 0x78e8e0 to 0x78ea43 over an edge's own two points; file-local, as every caller is this unit's
  * and the base holds no body of it */
-static float shareOfWay(const Float4 &side, const Float4A &point, const Float4A &from,
+static float shareOfWay(const Float4A &plane, const Float4A &point, const Float4A &from,
                         const Float4A &to)
 {
-    const float pointSide = side.x * point.x + side.y * point.y + side.z * point.z;
-    const float fromSide = from.x * side.x + from.y * side.y + from.z * side.z;
-    const float fromOff = fromSide - pointSide;
-    if (offPlane(side, to, pointSide) * fromOff <= 0.0f) {
-        const float way = offPlane(side, to, fromSide);
+    const float fromSide = from.x * plane.x + from.y * plane.y + from.z * plane.z;
+    const float fromOff = fromSide - plane.w;
+    if (offPlane(plane, to, plane.w) * fromOff <= 0.0f) {
+        const float way = offPlane(plane, to, fromSide);
         if (fabsf(way) > 0.00001f)
             return saturate(-fromOff / way);
     }
@@ -161,21 +169,20 @@ static float shareOfWay(const Float4 &side, const Float4A &point, const Float4A 
                : 1.0f;
 }
 
-/* derived name: the point of the way from `from` to `to` that the plane through `point` whose normal
- * is `side` cuts; where both ends stand on one side of the plane, or the way runs along it, the end
+/* derived name: the point of the way from `from` to `to` that `plane` cuts;
+ * where both ends stand on one side of the plane, or the way runs along it, the end
  * nearer to `beside`. The test, the quotient and its bounds are shareOfWay's (0x78fd55 to 0x78fdee),
  * the point is made lane by lane with the first end's w (0x78fdd5 to 0x78fe30) or is one of the two
  * ends whole (0x78fec0 to 0x78fec8), each written straight into the caller's local. FUN_0078ef00 has
  * it once in line, over an edge's own two points; file-local, as its caller is this unit's and the
  * base holds no body of it */
-static void pointOfWay(Float4A *cut, const Float4 &side, const Float4A &point,
-                       const Float4A &beside, const Float4A &from, const Float4A &to)
+static void pointOfWay(Float4A *cut, const Float4A &plane, const Float4A &beside,
+                       const Float4A &from, const Float4A &to)
 {
-    const float pointSide = side.x * point.x + side.y * point.y + side.z * point.z;
-    const float fromSide = from.x * side.x + from.y * side.y + from.z * side.z;
-    const float fromOff = fromSide - pointSide;
-    if (offPlane(side, to, pointSide) * fromOff <= 0.0f) {
-        const float way = offPlane(side, to, fromSide);
+    const float fromSide = from.x * plane.x + from.y * plane.y + from.z * plane.z;
+    const float fromOff = fromSide - plane.w;
+    if (offPlane(plane, to, plane.w) * fromOff <= 0.0f) {
+        const float way = offPlane(plane, to, fromSide);
         if (fabsf(way) > 0.00001f) {
             const float share = saturate(-fromOff / way);
             *cut = Float4A((to.x - from.x) * share + from.x, (to.y - from.y) * share + from.y,
@@ -279,8 +286,8 @@ void Object016ad548::slot6(const Start00774760 *start)
     bool counted = true;
     if (unknown68->unknown1c18 == 25)
         counted = unknown68->unknown678 == 3 && 0.00001f < unknown68->position.y;
-    const float share = shareOfWay(way.side, start->pointe0, walker.member1c0.unknown10,
-                                   walker.member1c0.unknown20);
+    const float share = shareOfWay(planeThrough(way.side, start->pointe0), start->pointe0,
+                                   walker.member1c0.unknown10, walker.member1c0.unknown20);
     const float length = walker.member1c0.unknown60;
     const float gone = share * length;
     /* the step is read behind the way gone (0x78e69c, 0x78e6a8) */
@@ -319,7 +326,7 @@ void Object016ad548::slot6(const Start00774760 *start)
         const Float4 point = record.point;
         FUN_0078ecf0(&found, Float4A(point));
         const bool rising = found.end.y > found.position.y;
-        const float part = shareOfWay(found.side, Float4A(point),
+        const float part = shareOfWay(planeThrough(found.side, Float4A(point)), Float4A(point),
                                       Float4A((rising ? found.position : found.end).unaligned()),
                                       Float4A((rising ? found.end : found.position).unaligned()));
         unknown130 = static_cast<u32>(part * found.length / walker.step);
@@ -359,8 +366,8 @@ void Object016ad548::slot6(const Start00774760 *start)
  * product first, the w the edge's own). The step's rotation is copied whole with a float's
  * alignment (0x78f0e4, as slot 17 reads the pose's) and the reference direction is made of the step's as
  * slot 6 makes its own (0x78f0f4 to 0x78f1c1; the squares summed as y with x and z with w,
- * 0x78f16f to 0x78f181). The edge's side times the reference (x with z, then y ahead of the sum:
- * 0x78f1f3 to 0x78f20b) and the step's float at +0x74 (0x78f20f) are read ahead of the matrix made
+ * 0x78f16f to 0x78f181). The edge's side times the reference (0x78f1f3 to 0x78f20b)
+ * and the step's float at +0x74 (0x78f20f) are read ahead of the matrix made
  * of the step's rotation and point (0x78f224); the record is made behind the choice of the side
  * (0x78f277) and filled in its members' order of use: the edge's index, the side, the point, the
  * walker's id and the float's size (0x78f284 to 0x78f2f5), and the walker's elements are asked
@@ -393,7 +400,7 @@ void Object016ad548::slot6(const Start00774760 *start)
  * body, read again (0x790043 to 0x790059). */
 // NONMATCHING: every stretch of the base's 4,479 bytes has its statements; not equal: the rotation
 // chosen for +0xb0 is kept in the frame here, in a register in the base (0x78f472 to 0x78f4a8); the
-// start's point and the side are read by turns here, ahead of the share's products in the base (0x78f67b)
+// far end's lanes are kept one by one here, whole in the base (0x78f712 to 0x78f732)
 void Object016ad548::slot9(const Start00774760 *step)
 {
     unknown68->rotation.xyzw = Float4A(VECTOR_W);
@@ -445,7 +452,7 @@ void Object016ad548::slot9(const Start00774760 *step)
         Float4A reference;
         reference = name138 == D_5818344 ? Float4A(VECTOR_Y) : upOf(step->rotationd0.xyzw);
         const float along =
-            edge.side.y * reference.y + (edge.side.x * reference.x + edge.side.z * reference.z);
+            reference.x * edge.side.x + reference.y * edge.side.y + reference.z * edge.side.z;
         const float side = step->unknown74;
         FUN_01343890(&matrix, stepRotation, stepPoint);
         /* the step's float is tested a second time in the arm of its own sign (0x78f246), and the
@@ -470,9 +477,9 @@ void Object016ad548::slot9(const Start00774760 *step)
         Float4A up;
         FUN_007a5d90(&up.x, walker.edges, foundIndex, record.unknown50, 0, unknown68->unknown5694,
                      record.unknown34);
-        const bool rising = found.side.y * reference.y +
-                                (found.side.x * reference.x + found.side.z * reference.z) >=
-                            0.0f;
+        const bool rising =
+            reference.x * found.side.x + reference.y * found.side.y + reference.z * found.side.z >=
+            0.0f;
         const Float4A from((rising ? found.position : found.end).unaligned());
         const Float4A to((rising ? found.end : found.position).unaligned());
         Float4 way(found.side);
@@ -515,7 +522,9 @@ void Object016ad548::slot9(const Start00774760 *step)
         FUN_013439c0(&turn, &rotation, &unknownb0);
         Float4A offset;
         FUN_01343bb0(&offset, foot, turn);
-        const float share = shareOfWay(found.side, step->pointe0, from, to);
+        /* made once (0x78f67b to 0x78f6e6) and kept over the calls for the cut at the end */
+        const Float4A plane = planeThrough(found.side, step->pointe0);
+        const float share = shareOfWay(plane, step->pointe0, from, to);
         const float gone = clampBetween(share * found.length + step->unknown74, 0.0f, found.length);
         const float rest = fmodf(gone, stride);
         if (!IsTransitioning && (foundIndex != index || fabsf(height) < 0.1f)) {
@@ -543,16 +552,16 @@ void Object016ad548::slot9(const Start00774760 *step)
                                       goal.z - step->pointe0.z, goal.w);
         unknown68->rotation.xyzw = product;
         trackMember(step);
-        const Float4A at(step->pointe0.x + unknown68->position.x,
-                         step->pointe0.y + unknown68->position.y,
-                         step->pointe0.z + unknown68->position.z, step->pointe0.w);
+        const Float4A at(unknown68->position.x + step->pointe0.x,
+                         unknown68->position.y + step->pointe0.y,
+                         unknown68->position.z + step->pointe0.z, step->pointe0.w);
         unknown70->hit.reset();
         unknown70->hit.found = 1;
         unknown70->hit.point = at;
         unknown70->hit.unknown40 = found.direction;
         unknown70->hit.object = found.support.object.get();
         unknown70->hit.setKind();
-        pointOfWay(&point, found.side, step->pointe0, goal, found.position, found.end);
+        pointOfWay(&point, plane, goal, found.position, found.end);
         FUN_0078ecf0(&found, point);
     }
     Float4A turned;

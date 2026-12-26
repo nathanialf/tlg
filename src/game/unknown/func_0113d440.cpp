@@ -1486,8 +1486,9 @@ inline Look016c1640::Look016c1640()
 /* the fields behind the two parts (inlined in FUN_0110cc00): each fan turned
  * 45 degrees past the one before about the unit's VECTOR_Z */
 inline Sight016c1640::Sight016c1640()
-    : source220(0), unknown730(_mm_setzero_ps()), unknown740(VECTOR_W.v), unknown750(VECTOR_W.v),
-      unknown770(), unknown7b0(60.0f), unknown7b4(18.0f)
+    : source220(0), unknown730(_mm_setzero_ps()), unknown740(VECTOR_W), unknown750(VECTOR_W.v),
+      unknown770(), unknown790(0.0f, 0.0f, 0.0f, 0.0f), unknown7a0(), unknown7b0(60.0f),
+      unknown7b4(18.0f)
 {
     unknown760 = 0;
     float degrees = 0.0f;
@@ -2536,6 +2537,33 @@ void FUN_0113e080(Float4A *point, const Float4A *a, const Float4A *b);
  * 0x11169bb). INFERRED: the entry asked for, which the bytes do not show */
 static inline void drawKeys(const Object016d5ce0 &, const Float4A &) {}
 
+/* defined in leaf_0113f570.cpp */
+void FUN_0113f570(Array05943280<float> *values, const Array05943280<float> *targets, float speed,
+                  float step); /* derived name */
+
+/* derived name: a point turned by a rotation, both copied: the rotation whole as the aligned vector (0x1118067,
+ * 0x1118623, 0x111867e), the point whole as the engine's four-byte aligned one (0x1118089); what comes back is
+ * read whole the same way (0x11180a0, 0x1118669, 0x11186bb) */
+static inline Float4A turnedBy(const Float4A &rotation, const Float4 &point)
+{
+    Float4A by;
+    by = rotation;
+    Float4A turned;
+    turned.unaligned() = point;
+    Float4A reached;
+    reached.unaligned() = FUN_0134b990(&by, &turned)->unaligned();
+    return reached;
+}
+
+/* derived name: a point in a frame's own space, the frame a copy (0x1118205 to 0x111828b, 0x11182d4 to 0x11183e0) */
+static inline Float4A pointWithin(const Frame016c1128 frame, const Float4A &point)
+{
+    Float4A local(point.x - frame.unknown0.x, point.y - frame.unknown0.y,
+                  point.z - frame.unknown0.z, point.w);
+    FUN_0135b050(&frame.unknown10, &local);
+    return local;
+}
+
 inline void Object016d5d70::poseUnder(const Frame016c1128 &under)
 {
     frame60 = under;
@@ -2561,7 +2589,7 @@ inline void Object016d5dc0::poseUnder(const Frame016c1128 &under)
 /* derived name: the step of the bird's gaze: nothing while its control is at rest; the keys of the
  * neck and of the track behind it from the model's pose, the four tracks after them the same way, then
  * the neck's elements and seven frames from the parameters at +0x460 */
-// NONMATCHING: written from the entry to 0x1117942 alone; what follows (0x1117947 to 0x11249ff) is not
+// NONMATCHING: written from the entry to 0x11186e6 alone; what follows (0x11186eb to 0x11249ff) is not
 // written.
 void Object016c1640::FUN_01114f30()
 {
@@ -2831,4 +2859,83 @@ void Object016c1640::FUN_01114f30()
         gaze650.look.unknown10.floats().set(goal.x, goal.y, goal.z, goal.w);
         FUN_0141f490(&gaze650);
     }
+
+    /* how much of its share each of the neck's seven elements has: none while the source asks for that; else drawn
+     * to what the look's first point and the three behind it ask for, each by the turn from the way before it, the
+     * last element's first */
+    if (gaze650.look.source0->unknownc4[2]) {
+        for (int i = 0; i < 7; ++i)
+            valuesf08.at(i).share = 0.0f;
+    } else {
+        Array01343a80<float> targets;
+        targets.setSizeOwned(7);
+        const Float4A from(gaze650.look.source0->frame1c8->unknown0);
+        Float4A way0 = directionTo(from, gaze650.look.unknown20);
+        float turns[3];
+        for (int i = 0; i < 3; ++i) {
+            const Float4A ahead0 = directionTo(from, gaze650.points7c0[i]);
+            turns[i] = std::max(
+                degreesOf(ahead0.x * way0.x + ahead0.y * way0.y + ahead0.z * way0.z) - 0.5f, 0.0f);
+            way0 = ahead0;
+        }
+        targets.at(6) = 0.0f;
+        for (int i = 0; i < 3; ++i) {
+            targets.at(5 - 2 * i) = targets.at(6 - 2 * i) + turns[i] * 0.5f;
+            targets.at(4 - 2 * i) = targets.at(5 - 2 * i) + turns[i] * 0.5f;
+        }
+        /* the degrees at which each element has all of its share (0x1117e03 to 0x1117f41) */
+        static const float FULL_TURNS[7] = {0.5f, 2.5f, 3.5f, 4.0f, 4.5f, 5.0f, 20.0f};
+        Array01343a80<float> shares;
+        shares.setSizeOwned(7);
+        for (int i = 0; i < 7; ++i) {
+            targets.at(i) = clamp0113f6f0(targets.at(i), 0.0f, FULL_TURNS[i]) / FULL_TURNS[i];
+            shares.at(i) = valuesf08.at(i).share;
+        }
+        FUN_0113f570(&shares, &targets, 4.0f, gaze650.look.source0->control->step);
+        for (int i = 0; i < 7; ++i)
+            valuesf08.at(i).share = shares.at(i);
+    }
+    gaze650.unknown790 = turnedBy(gaze650.unknown740.floats(), gaze650.unknown790.unaligned());
+
+    /* the two frames and the four of the tracks as this step has them */
+    rig1a60.frames20[0] = rig1a00.frames20[0];
+    rig1a60.frames20[1] = rig1a00.frames20[1];
+    rig1a60.set.frames = rig1a00.set.frames;
+
+    /* the head's frame at key 6, turned as the frame the gaze's source hangs on; in it the ways to the neck's two
+     * ends, the way up counted for less than the way down */
+    track1370.frame160.unknown0 = track1370.frames40.at(6).unknown0;
+    track1370.frame160.unknown10.xyzw = track1370.look130->source0->frame1c8->unknown10.xyzw;
+    Float4A held160 = pointWithin(track1370.frame160, track1370.neck138->frames240[0].unknown0);
+    const Frame016c1128 &source160 = *track1370.neck138->looks198[1]->source0->frame1c8;
+    Float4A asked160 =
+        pointWithin(track1370.frame160,
+                    Float4A(::placed(source160.unknown0, source160.unknown10.xyzw,
+                                     track1370.neck138->frames240[2].unknown0.unaligned())));
+    held160.y = (held160.y >= 0.0f ? 0.2f : 0.4f) * held160.y;
+    asked160.y = (asked160.y >= 0.0f ? 0.2f : 0.4f) * asked160.y;
+    const float heldLength =
+        sqrtf(held160.x * held160.x + held160.y * held160.y + held160.z * held160.z);
+    const float askedLength =
+        sqrtf(asked160.x * asked160.x + asked160.y * asked160.y + asked160.z * asked160.z);
+    if (heldLength > 1e-10f) {
+        const float scale = 1.0f / heldLength;
+        held160.x = scale * held160.x;
+        held160.y = scale * held160.y;
+        held160.z = scale * held160.z;
+    } else {
+        held160 = Float4A(VECTOR_X);
+    }
+    if (askedLength > 1e-10f) {
+        const float scale = 1.0f / askedLength;
+        asked160.x = scale * asked160.x;
+        asked160.y = scale * asked160.y;
+        asked160.z = scale * asked160.z;
+    } else {
+        asked160 = Float4A(VECTOR_X);
+    }
+    held160 = turnedBy(track1370.frame160.unknown10.xyzw, held160.unaligned());
+    asked160 = turnedBy(track1370.frame160.unknown10.xyzw, asked160.unaligned());
+    Float4A between;
+    FUN_01401f60(&between, &held160, asked160.unaligned());
 }

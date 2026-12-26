@@ -105,13 +105,18 @@ class Object016d2178 : public Object016b85e0 /* derived name */
 
   private:
     u8 unknown468[0x8];
-    /* +0x470: three floats, four floats and one float the constructor's
-     * body sets to (0, 0, 0), the x axis FLOAT4_X (1, 0, 0, 0: one 16-byte
-     * store of integers, `mov eax, 0x3f800000; vmovd xmm0, eax` at
-     * 0xd0e43b, cookbook 2320) and 1 after the tables are made */
-    float unknown470[3];
-    Float4 unknown47c;
-    float unknown48c;
+
+  public:
+    /* derived names: the turn and the place a step leaves the character at, each stored whole
+     * by FUN_00719c40 (0x71e7d4, 0x71e7e5). The constructor's body sets both to (0, 0, 0, 1)
+     * after the tables are made: the turn's x, y and z floats of its own (0xd0e45e to
+     * 0xd0e472), its w and the place copies of another unit's constants, which reach the link
+     * as integers (one 16-byte store across the two at 0xd0e480, then 0xd0e488;
+     * cookbook 2320) */
+    Quaternion stepRotation; /* +0x470 */
+    Float4A stepPosition;    /* +0x480 */
+
+  private:
     u8 unknown490[0x20];
 
   public:

@@ -36,12 +36,12 @@ static inline Box013398d0 boxAround(const Box013398d0 &a, const Box013398d0 &b)
                                a.high.z > b.high.z ? a.high.z : b.high.z, 1.0f));
 }
 
-void FUN_0021da40(Float4A *nearest, const Record00220c10 *triangle, const Float4A *point, int *part)
+void FUN_0021da40(Float4A *nearest, const Record00220c10 *triangle, const Float4A &point, int *part)
 {
     /* the longest way there can be between the point and the triangle: the diagonal of the box around
      * both, each with a box of its own first (0x21dac1 to 0x21dadd, 0x21db3f), and a little more */
     Box013398d0 pointBox;
-    pointBox.extend(point->x, point->y, point->z);
+    pointBox.extend(point.x, point.y, point.z);
     Box013398d0 triangleBox;
     /* the index of the three loops, declared ahead of the nearest edge's: the walk's -1 is made ahead of
      * its zero (0x21dca2, 0x21dca8). That the three share it is inferred */
@@ -62,9 +62,9 @@ void FUN_0021da40(Float4A *nearest, const Record00220c10 *triangle, const Float4
     const Vector01063ac0 &plane = triangle->plane;
     const Float4A offset(plane.x * reach, plane.y * reach, plane.z * reach, plane.w);
     Float4A from = offset;
-    setPoint(from, offset.x + point->x, offset.y + point->y, offset.z + point->z);
+    setPoint(from, offset.x + point.x, offset.y + point.y, offset.z + point.z);
     Float4A to = offset;
-    setPoint(to, point->x - offset.x, point->y - offset.y, point->z - offset.z);
+    setPoint(to, point.x - offset.x, point.y - offset.y, point.z - offset.z);
     Float4A met;
     if (FUN_0021e060(&triangle->corners[0], &triangle->corners[1], &triangle->corners[2], &plane,
                      &from, &to, &met, 0)) {
@@ -94,11 +94,11 @@ void FUN_0021da40(Float4A *nearest, const Record00220c10 *triangle, const Float4
         direction.normalize();
         /* the way from the edge's first corner, made whole ahead of its products (0x21dd9e, 0x21dda7,
          * 0x21ddac; 0x21ddb1 to 0x21ddb9) */
-        const Float4A past(point->x - start.x, point->y - start.y, point->z - start.z, 0.0f);
+        const Float4A past(point.x - start.x, point.y - start.y, point.z - start.z, 0.0f);
         const float along = past.x * direction.x + past.y * direction.y + past.z * direction.z;
         if (along < 0.0f) {
             /* ahead of the edge: its first corner, kept only within reach (0x21ddcf to 0x21de40) */
-            const Float4A way = wayTo(start, *point);
+            const Float4A way = wayTo(start, point);
             const float squared = squareOf(way);
             if (squared >= reachSquared)
                 continue;
@@ -106,7 +106,7 @@ void FUN_0021da40(Float4A *nearest, const Record00220c10 *triangle, const Float4
             ways[i].w = sqrtf(squared);
         } else if (lengthSquared < along * along) {
             /* past it: its second (0x21ddf0 to 0x21de0b) */
-            const Float4A way = wayTo(end, *point);
+            const Float4A way = wayTo(end, point);
             const float squared = squareOf(way);
             if (squared >= reachSquared)
                 continue;
@@ -118,7 +118,7 @@ void FUN_0021da40(Float4A *nearest, const Record00220c10 *triangle, const Float4
              * product's register (0x21de5d to 0x21de65; 0x21de69, 0x21de6d, 0x21de7b) */
             const Float4A foot(start.x + direction.x * along, start.y + direction.y * along,
                                start.z + direction.z * along, direction.w);
-            ways[i] = foot - *point;
+            ways[i] = foot - point;
             const float squared = squareOf(ways[i]);
             if (squared >= reachSquared)
                 continue;
@@ -129,8 +129,8 @@ void FUN_0021da40(Float4A *nearest, const Record00220c10 *triangle, const Float4
     }
     if (edge >= 0) {
         if (nearest)
-            *nearest = Float4A(point->x + ways[edge].x, point->y + ways[edge].y,
-                               point->z + ways[edge].z, 1.0f);
+            *nearest = Float4A(point.x + ways[edge].x, point.y + ways[edge].y,
+                               point.z + ways[edge].z, 1.0f);
         if (part)
             *part = 2;
         return;
@@ -139,7 +139,7 @@ void FUN_0021da40(Float4A *nearest, const Record00220c10 *triangle, const Float4
     /* the first corner within reach (0x21df8a to 0x21e012) */
     for (i = 0; i < 3; ++i) {
         const Vector01063ac0 &corner = triangle->corners[i];
-        const Float4A way(point->x - corner.x, point->y - corner.y, point->z - corner.z, 0.0f);
+        const Float4A way(point.x - corner.x, point.y - corner.y, point.z - corner.z, 0.0f);
         if (squareOf(way) < reachSquared) {
             if (nearest)
                 _mm_store_ps(&nearest->x, _mm_load_ps(&corner.x)); /* 0x21e020 */
@@ -201,7 +201,7 @@ static inline void takeIfNearer(const Record00220c10 &found, unsigned number,
     const int foundIndex = found.mark.index;
     int part = 0; /* above the place in the frame (0x21f461, 0x21f45d) */
     Float4A nearest;
-    FUN_0021da40(&nearest, &found, position, &part);
+    FUN_0021da40(&nearest, &found, *position, &part);
 
     /* the way to it as the rotation sees it */
     Float4A way = turnedPoint(nearest - *position, conjugate(*rotation));

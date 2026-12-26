@@ -262,7 +262,7 @@ static void endStandalone(Object00eb3c90 *manager, Object016ba7f8 *emitter) /* d
  * and 2 the volume to 0 (0xebafb6); without it 1 has the volume set to 0
  * (0xebaed4) ahead of the searches for "rev_send" and on (0xebaee1),
  * which are not written. */
-// NONMATCHING: the head, the "LoopEnd" message and its other arm, the start through the callback handler's call, the join's first test, the category and the request's first tests, the direction's angle, the "ragdoll_hit" value, the category flags read again, the volume with its factor, the five calls of FUN_00eb6250, the "footcontact_speed" and the spell_rate and the scale values with their prints, the "no_buss" search and the category's arms (0xeb6be0 to 0xeb7995, 0xeb83ed to 0xeb85fe, 0xeb8a38 to 0xeb8adf, 0xeb99a3 to 0xeb9a9b and 0xeba9dc to 0xebaee1 and 0xebaf9e to 0xebafc0; of the arm of bit 2 set the component's look-up, the two speeds, the move factor and the position's copy, 0xeb7995 to 0xeb7a0e, 0xeb85fe to 0xeb861e and 0xeb8735 to 0xeb88cd, the emitter's own points and their store, 0xeb83ba to 0xeb83ed, 0xeb895b to 0xeb8a38, 0xebbaa8 to 0xebbadc and 0xeb8b59 to 0xeb8b85, the darkness_distance value, 0xeb8d50 to 0xeb8dcd, the two distances, 0xeb88cd to 0xeb8956 and 0xeb8b10 to 0xeb8bed, the distance's share under the owner's id 0, 0xeb8dfd to 0xeb8ef0, the manager's +0x2f8, 0xeb8ef0 to 0xeb8f22, the turn, 0xeb8f4e to 0xeb91a9, the value under the owner's id 1, 0xeb91a9 to 0xeb935f, and the direction's level with the arm's volume, 0xeb8f22 to 0xeb8f48 and 0xeb935f to 0xeb9ae2 less 0xeb99a3 to 0xeb9a9b, and the arm's volume's factors and its set, 0xeb9ae2 to 0xeb9cde, with the two ways out at 0xebba5d and 0xebbadc written as the other arm's and not read, and the owner's id 4 with the "impulse" and the "velocity" values, 0xeb9cde to 0xeba14e, and the owner's id 5 with the "ang_velocity" value, 0xeba14e to 0xeba40d, and the owner's ids 13 and 12 with the manager's slots 21 and 23 or the "ragdoll_slide" value, 0xeba40d to 0xeba706, and the owner's ids 15 and 10 with the "ragdoll_hit" value of this arm and the listener's depth_boy or depth_condor, 0xeba706 to 0xeba9dc, and the "rev_send" and "rev_send_ratio" values with their product given to the send 1, 0xebaee1 to 0xebb103 less 0xebaf9e to 0xebafc0, and the "del_send" and "del_send_ratio" values with their product given to the send 2, 0xebb103 to 0xebb30e, the "room_send_sub" value given to the send 3, 0xebb30e to 0xebb3fd, the filter (sceSndxInstanceSetFilter, in line), 0xebb3fd to 0xebb596, the instance's flags and the two calls of FUN_00ed6ef0, 0xebb596 to 0xebb635, and the motion handed to slot 14, 0xebb635 to 0xebb647; of 20,362 bytes, round 2556E): the matrices of 0xeb7a0e to 0xeb83ab and 0xeb861e to 0xeb8735 with their use and the pitch of 0xeb8be4 to 0xeb8d50 are written (round 2566E; neither stretch is equal); the call of FUN_00f0df90 with more than two points, 0xeb8adf to 0xeb8af8, is written (round 2584E: the runtime's header tlg_sndx.h declares it and the vectors are cast at the call); no stretch named here is equal as a whole; the direction of 0xeb937d to 0xeb9448 is held as one vector (round 2616E: its product is the base's in kind, its lanes leave by other instructions than the base's at 0xeb9801 to 0xeb9836, and the frame is 0x300 bytes for the base's 0x2e0); ours is shorter than the base's 20,362 bytes; the request's second switch from 0xebb647 is written whole and the fade's test behind it (to 0xebba51; sceSndxInstanceDoRelease and sceSndxInstanceGetFadeInfo in line; rounds 2562E and 2564E)
+// NONMATCHING: the head, the "LoopEnd" message and its other arm, the start through the callback handler's call, the join's first test, the category and the request's first tests, the direction's angle, the "ragdoll_hit" value, the category flags read again, the volume with its factor, the five calls of FUN_00eb6250, the "footcontact_speed" and the spell_rate and the scale values with their prints, the "no_buss" search and the category's arms (0xeb6be0 to 0xeb7995, 0xeb83ed to 0xeb85fe, 0xeb8a38 to 0xeb8adf, 0xeb99a3 to 0xeb9a9b and 0xeba9dc to 0xebaee1 and 0xebaf9e to 0xebafc0; of the arm of bit 2 set the component's look-up, the two speeds, the move factor and the position's copy, 0xeb7995 to 0xeb7a0e, 0xeb85fe to 0xeb861e and 0xeb8735 to 0xeb88cd, the emitter's own points and their store, 0xeb83ab to 0xeb83ed, 0xeb895b to 0xeb8a38, 0xebbaa8 to 0xebbadc and 0xeb8b59 to 0xeb8b85, the darkness_distance value, 0xeb8d50 to 0xeb8dcd, the two distances, 0xeb88cd to 0xeb8956 and 0xeb8b10 to 0xeb8bed, the distance's share under the owner's id 0, 0xeb8dfd to 0xeb8ef0, the manager's +0x2f8, 0xeb8ef0 to 0xeb8f22, the turn, 0xeb8f4e to 0xeb91a9, the value under the owner's id 1, 0xeb91a9 to 0xeb935f, and the direction's level with the arm's volume, 0xeb8f22 to 0xeb8f48 and 0xeb935f to 0xeb9ae2 less 0xeb99a3 to 0xeb9a9b, and the arm's volume's factors and its set, 0xeb9ae2 to 0xeb9cde, with the two ways out at 0xebba5d and 0xebbadc written as the other arm's and not read, and the owner's id 4 with the "impulse" and the "velocity" values, 0xeb9cde to 0xeba14e, and the owner's id 5 with the "ang_velocity" value, 0xeba14e to 0xeba40d, and the owner's ids 13 and 12 with the manager's slots 21 and 23 or the "ragdoll_slide" value, 0xeba40d to 0xeba706, and the owner's ids 15 and 10 with the "ragdoll_hit" value of this arm and the listener's depth_boy or depth_condor, 0xeba706 to 0xeba9dc, and the "rev_send" and "rev_send_ratio" values with their product given to the send 1, 0xebaee1 to 0xebb103 less 0xebaf9e to 0xebafc0, and the "del_send" and "del_send_ratio" values with their product given to the send 2, 0xebb103 to 0xebb30e, the "room_send_sub" value given to the send 3, 0xebb30e to 0xebb3fd, the filter (sceSndxInstanceSetFilter, in line), 0xebb3fd to 0xebb596, the instance's flags and the two calls of FUN_00ed6ef0, 0xebb596 to 0xebb635, and the motion handed to slot 14, 0xebb635 to 0xebb647; of 20,362 bytes, round 2556E): the matrices of 0xeb7a0e to 0xeb83ab and 0xeb861e to 0xeb8735 with their use and the pitch of 0xeb8be4 to 0xeb8d50 are written (round 2566E; neither stretch is equal); the call of FUN_00f0df90 with more than two points, 0xeb8adf to 0xeb8af8, is written (round 2584E: the runtime's header tlg_sndx.h declares it and the vectors are cast at the call); no stretch named here is equal as a whole; the direction of 0xeb937d to 0xeb9448 is held as one vector (round 2648E: its lanes leave by the base's instructions at 0xeb9801 to 0xeb9836; the frame is 0x300 bytes for the base's 0x2e0); ours is shorter than the base's 20,362 bytes; the request's second switch from 0xebb647 is written whole and the fade's test behind it (to 0xebba51; sceSndxInstanceDoRelease and sceSndxInstanceGetFadeInfo in line; rounds 2562E and 2564E)
 void Object00eb3c90::FUN_00eb6be0(Object016ba7f8 *emitter) /* derived name */
 {
     if (emitter->unknown68 != 0 || emitter->unknown6c >= 3) {
@@ -390,9 +390,9 @@ void Object00eb3c90::FUN_00eb6be0(Object016ba7f8 *emitter) /* derived name */
                 /* the place's three sums are made ahead of slot 13's call
                  * (0xeb77cb to 0xeb7811); its fourth float is read by nothing,
                  * 1.0 as the function's other points have it */
-                const Float4A place(frame->offset.x + emitter->direction.x,
-                                    frame->offset.y + emitter->direction.y,
-                                    frame->offset.z + emitter->direction.z, 1.0f);
+                const Float4A place(emitter->direction.x + frame->offset.x,
+                                    emitter->direction.y + frame->offset.y,
+                                    emitter->direction.z + frame->offset.z, 1.0f);
                 /* the width is not asked for: slot 13's answers are read by
                  * nothing (0xeb781a to 0xeb782e) */
                 const float turn = emitter->angleIn(frame, place, 0) * 0.15915494f;
@@ -421,7 +421,7 @@ void Object00eb3c90::FUN_00eb6be0(Object016ba7f8 *emitter) /* derived name */
                 slowed = speed < 0.99f;
                 FUN_00ed76a0(entry->handle(), speed);
             }
-            float volume = emitter->gain * frame->unknown84;
+            float volume = frame->unknown84 * emitter->gain;
             if (FUN_013ba1f0()) {
                 if (categories & 0x3fffc4)
                     volume *= unknown2f0;
@@ -478,36 +478,42 @@ void Object00eb3c90::FUN_00eb6be0(Object016ba7f8 *emitter) /* derived name */
             FUN_00eb6250(emitter, owner, entry->handle(), owner->handle, 18, "sub_02");
             FUN_00eb6250(emitter, owner, entry->handle(), owner->handle, 19, "sub_03");
             FUN_00eb6250(emitter, owner, entry->handle(), owner->handle, 20, "sub_04");
-        } else if (!(flags & 8) || emitter->unknown12c != 0) {
-            /* the arm of bit 2 set; with bit 3 and no point it ends at once
-             * (`mov edx, [r12+0x12c]; test edx, edx; je 0xeba9dc` at 0xeb83ba
-             * to 0xeb83c4). That the developers' text is this one condition is
-             * NOT shown: the jump to the arm's end fits a function of its own
-             * taken in line as well */
-            float distance;
-            /* the place the sound is heard from: the node's +0x120 without bit
+        } else {
+            /* the arm of bit 2 set. With bit 3 the motion's linear part is given the
+             * emitter's speed as its x alone (0xeb83ab, 0xeb83b3), ahead of the count
+             * of its own points (0xeb83ba); the later distance adds it to the point
+             * (0xeb8c7c) */
+            if (flags & 8)
+                motion.linear.x = emitter->speed;
+            /* with bit 3 and no point the arm ends at once (`mov edx, [r12+0x12c];
+             * test edx, edx; je 0xeba9dc` at 0xeb83ba to 0xeb83c4). That the
+             * developers' text is this one condition is NOT shown: the jump to the
+             * arm's end fits a function of its own taken in line as well */
+            if (!(flags & 8) || emitter->unknown12c != 0) {
+                float distance;
+                /* the place the sound is heard from: the node's +0x120 without bit
              * 3 (0xeb88cd, 0xeb88d4), the emitter's own point with it; the turn
              * reads its three floats in both (0xeb8f9b to 0xeb8fd3). That it is
              * four floats in both arms is INFERRED from the point's store
              * (0xeb8b59 on): the base moves 8 and 4 bytes at 0xeb88cd */
-            Float4A point;
-            if (!(flags & 8)) {
-                /* the arm of bit 2 set, without bit 3 (`test al, 8; jne 0xeb83ab`
+                Float4A point;
+                if (!(flags & 8)) {
+                    /* the arm of bit 2 set, without bit 3 (`test al, 8; jne 0xeb83ab`
              * at 0xeb799d): the node's
              * component of the type at 0x5946a58, looked up under the node's
              * read lock (FUN_01331c10 with the node's +0x30 at 0xeb79b8, the
              * components' count and block at 0xeb79bd and 0xeb79cc, each
              * type's chain walked at 0xeb79d7 to 0xeb79eb, `lock dec dword
              * [r13+0x30]` at 0xeb79f8) */
-                Component00ff5660 *body =
-                    static_cast<Component00ff5660 *>(node->component(D_5946a58));
-                if (body) {
-                    /* its +0x130 and +0x140 copied whole (0xeb7a1e and 0xeb7a5a,
+                    Component00ff5660 *body =
+                        static_cast<Component00ff5660 *>(node->component(D_5946a58));
+                    if (body) {
+                        /* its +0x130 and +0x140 copied whole (0xeb7a1e and 0xeb7a5a,
                  * 0xeb8735 and 0xeb873d) */
-                    /* each a load and a store of the four floats as one vector,
+                        /* each a load and a store of the four floats as one vector,
                      * the store by the frame's displacement (0xeb7a5a, 0xeb873d) */
-                    motion.linear = body->unknown130;
-                    /* the unit's four axes as a matrix's rows, taken by value ahead of the
+                        motion.linear = body->unknown130;
+                        /* the unit's four axes as a matrix's rows, taken by value ahead of the
                      * rows' call (sixteen loads at 0xeb7a0e to 0xeb7b21, FUN_0134b9f0 at
                      * 0xeb7b3b with the node's +0x140), their product (sixteen sums,
                      * 0xeb7b40 on) and its inverse, or the axes read anew (0xeb861e to
@@ -515,70 +521,86 @@ void Object00eb3c90::FUN_00eb6be0(Object016ba7f8 *emitter) /* derived name */
                      * inverse()); the body's +0x130 through that matrix
                      * as a point is the motion's position, its fourth float 1.0 (0xeb868a
                      * to 0xeb872a) */
-                    Matrix01343ce0 object;
-                    object.rows[0] = Float4A(VECTOR_X);
-                    object.rows[1] = Float4A(VECTOR_Y);
-                    object.rows[2] = Float4A(VECTOR_Z);
-                    object.rows[3] = Float4A(VECTOR_W);
-                    Rows0134b9f0 rows;
-                    FUN_0134b9f0(&rows, node->unknown140.xyzw);
-                    Matrix01343ce0 turned;
-                    turned = Matrix01343890(
-                        rows.rows[0].x * object.rows[0].x + rows.rows[1].x * object.rows[0].y +
-                            rows.rows[2].x * object.rows[0].z + rows.rows[3].x * object.rows[0].w,
-                        rows.rows[0].y * object.rows[0].x + rows.rows[1].y * object.rows[0].y +
-                            rows.rows[2].y * object.rows[0].z + rows.rows[3].y * object.rows[0].w,
-                        rows.rows[0].z * object.rows[0].x + rows.rows[1].z * object.rows[0].y +
-                            rows.rows[2].z * object.rows[0].z + rows.rows[3].z * object.rows[0].w,
-                        rows.rows[0].w * object.rows[0].x + rows.rows[1].w * object.rows[0].y +
-                            rows.rows[2].w * object.rows[0].z + rows.rows[3].w * object.rows[0].w,
-                        rows.rows[0].x * object.rows[1].x + rows.rows[1].x * object.rows[1].y +
-                            rows.rows[2].x * object.rows[1].z + rows.rows[3].x * object.rows[1].w,
-                        rows.rows[0].y * object.rows[1].x + rows.rows[1].y * object.rows[1].y +
-                            rows.rows[2].y * object.rows[1].z + rows.rows[3].y * object.rows[1].w,
-                        rows.rows[0].z * object.rows[1].x + rows.rows[1].z * object.rows[1].y +
-                            rows.rows[2].z * object.rows[1].z + rows.rows[3].z * object.rows[1].w,
-                        rows.rows[0].w * object.rows[1].x + rows.rows[1].w * object.rows[1].y +
-                            rows.rows[2].w * object.rows[1].z + rows.rows[3].w * object.rows[1].w,
-                        rows.rows[0].x * object.rows[2].x + rows.rows[1].x * object.rows[2].y +
-                            rows.rows[2].x * object.rows[2].z + rows.rows[3].x * object.rows[2].w,
-                        rows.rows[0].y * object.rows[2].x + rows.rows[1].y * object.rows[2].y +
-                            rows.rows[2].y * object.rows[2].z + rows.rows[3].y * object.rows[2].w,
-                        rows.rows[0].z * object.rows[2].x + rows.rows[1].z * object.rows[2].y +
-                            rows.rows[2].z * object.rows[2].z + rows.rows[3].z * object.rows[2].w,
-                        rows.rows[0].w * object.rows[2].x + rows.rows[1].w * object.rows[2].y +
-                            rows.rows[2].w * object.rows[2].z + rows.rows[3].w * object.rows[2].w,
-                        rows.rows[0].x * object.rows[3].x + rows.rows[1].x * object.rows[3].y +
-                            rows.rows[2].x * object.rows[3].z + rows.rows[3].x * object.rows[3].w,
-                        rows.rows[0].y * object.rows[3].x + rows.rows[1].y * object.rows[3].y +
-                            rows.rows[2].y * object.rows[3].z + rows.rows[3].y * object.rows[3].w,
-                        rows.rows[0].z * object.rows[3].x + rows.rows[1].z * object.rows[3].y +
-                            rows.rows[2].z * object.rows[3].z + rows.rows[3].z * object.rows[3].w,
-                        rows.rows[0].w * object.rows[3].x + rows.rows[1].w * object.rows[3].y +
-                            rows.rows[2].w * object.rows[3].z + rows.rows[3].w * object.rows[3].w);
-                    const Matrix01343ce0 back = inverse(turned);
-                    motion.position = Float4A(
-                        motion.linear.x * back.rows[0].x + motion.linear.y * back.rows[1].x +
-                            motion.linear.z * back.rows[2].x + back.rows[3].x,
-                        motion.linear.x * back.rows[0].y + motion.linear.y * back.rows[1].y +
-                            motion.linear.z * back.rows[2].y + back.rows[3].y,
-                        motion.linear.x * back.rows[0].z + motion.linear.y * back.rows[1].z +
-                            motion.linear.z * back.rows[2].z + back.rows[3].z,
-                        1.0f);
-                    motion.angular = body->unknown140;
-                }
-                /* the two lengths: a square root by its estimate with one
+                        Matrix01343ce0 object;
+                        object.rows[0] = Float4A(VECTOR_X);
+                        object.rows[1] = Float4A(VECTOR_Y);
+                        object.rows[2] = Float4A(VECTOR_Z);
+                        object.rows[3] = Float4A(VECTOR_W);
+                        Rows0134b9f0 rows;
+                        FUN_0134b9f0(&rows, node->unknown140.xyzw);
+                        Matrix01343ce0 turned;
+                        turned = Matrix01343890(
+                            rows.rows[0].x * object.rows[0].x + rows.rows[1].x * object.rows[0].y +
+                                rows.rows[2].x * object.rows[0].z +
+                                rows.rows[3].x * object.rows[0].w,
+                            rows.rows[0].y * object.rows[0].x + rows.rows[1].y * object.rows[0].y +
+                                rows.rows[2].y * object.rows[0].z +
+                                rows.rows[3].y * object.rows[0].w,
+                            rows.rows[0].z * object.rows[0].x + rows.rows[1].z * object.rows[0].y +
+                                rows.rows[2].z * object.rows[0].z +
+                                rows.rows[3].z * object.rows[0].w,
+                            rows.rows[0].w * object.rows[0].x + rows.rows[1].w * object.rows[0].y +
+                                rows.rows[2].w * object.rows[0].z +
+                                rows.rows[3].w * object.rows[0].w,
+                            rows.rows[0].x * object.rows[1].x + rows.rows[1].x * object.rows[1].y +
+                                rows.rows[2].x * object.rows[1].z +
+                                rows.rows[3].x * object.rows[1].w,
+                            rows.rows[0].y * object.rows[1].x + rows.rows[1].y * object.rows[1].y +
+                                rows.rows[2].y * object.rows[1].z +
+                                rows.rows[3].y * object.rows[1].w,
+                            rows.rows[0].z * object.rows[1].x + rows.rows[1].z * object.rows[1].y +
+                                rows.rows[2].z * object.rows[1].z +
+                                rows.rows[3].z * object.rows[1].w,
+                            rows.rows[0].w * object.rows[1].x + rows.rows[1].w * object.rows[1].y +
+                                rows.rows[2].w * object.rows[1].z +
+                                rows.rows[3].w * object.rows[1].w,
+                            rows.rows[0].x * object.rows[2].x + rows.rows[1].x * object.rows[2].y +
+                                rows.rows[2].x * object.rows[2].z +
+                                rows.rows[3].x * object.rows[2].w,
+                            rows.rows[0].y * object.rows[2].x + rows.rows[1].y * object.rows[2].y +
+                                rows.rows[2].y * object.rows[2].z +
+                                rows.rows[3].y * object.rows[2].w,
+                            rows.rows[0].z * object.rows[2].x + rows.rows[1].z * object.rows[2].y +
+                                rows.rows[2].z * object.rows[2].z +
+                                rows.rows[3].z * object.rows[2].w,
+                            rows.rows[0].w * object.rows[2].x + rows.rows[1].w * object.rows[2].y +
+                                rows.rows[2].w * object.rows[2].z +
+                                rows.rows[3].w * object.rows[2].w,
+                            rows.rows[0].x * object.rows[3].x + rows.rows[1].x * object.rows[3].y +
+                                rows.rows[2].x * object.rows[3].z +
+                                rows.rows[3].x * object.rows[3].w,
+                            rows.rows[0].y * object.rows[3].x + rows.rows[1].y * object.rows[3].y +
+                                rows.rows[2].y * object.rows[3].z +
+                                rows.rows[3].y * object.rows[3].w,
+                            rows.rows[0].z * object.rows[3].x + rows.rows[1].z * object.rows[3].y +
+                                rows.rows[2].z * object.rows[3].z +
+                                rows.rows[3].z * object.rows[3].w,
+                            rows.rows[0].w * object.rows[3].x + rows.rows[1].w * object.rows[3].y +
+                                rows.rows[2].w * object.rows[3].z +
+                                rows.rows[3].w * object.rows[3].w);
+                        const Matrix01343ce0 back = inverse(turned);
+                        motion.position = Float4A(
+                            motion.linear.x * back.rows[0].x + motion.linear.y * back.rows[1].x +
+                                motion.linear.z * back.rows[2].x + back.rows[3].x,
+                            motion.linear.x * back.rows[0].y + motion.linear.y * back.rows[1].y +
+                                motion.linear.z * back.rows[2].y + back.rows[3].y,
+                            motion.linear.x * back.rows[0].z + motion.linear.y * back.rows[1].z +
+                                motion.linear.z * back.rows[2].z + back.rows[3].z,
+                            1.0f);
+                        motion.angular = body->unknown140;
+                    }
+                    /* the two lengths: a square root by its estimate with one
              * refinement and 0 for 0 (`vrsqrtss`, the constants at 0x14da104
              * and 0x14da100, `vcmpeqss` and `vandnps`: 0xeb8746 to 0xeb879b,
              * 0xeb87a9 to 0xeb87f9), stored at the emitter's +0xfc and +0x100
              * (0xeb879f, 0xeb87fd) */
-                emitter->speed =
-                    sqrtf(motion.linear.x * motion.linear.x + motion.linear.y * motion.linear.y +
-                          motion.linear.z * motion.linear.z);
-                emitter->ang_speed = sqrtf(motion.angular.x * motion.angular.x +
-                                           motion.angular.y * motion.angular.y +
-                                           motion.angular.z * motion.angular.z);
-                /* the speed times the float at +0x19c of D_5938c40 (0xeb880b,
+                    emitter->speed = sqrtf(motion.linear.x * motion.linear.x +
+                                           motion.linear.y * motion.linear.y +
+                                           motion.linear.z * motion.linear.z);
+                    emitter->ang_speed = sqrtf(motion.angular.x * motion.angular.x +
+                                               motion.angular.y * motion.angular.y +
+                                               motion.angular.z * motion.angular.z);
+                    /* the speed times the float at +0x19c of D_5938c40 (0xeb880b,
              * 0xeb8812); above 0 (`vucomiss xmm1, xmm0; jbe` at 0xeb881a) the
              * way from the emitter's +0x110 to the node's +0x120 (0xeb8824 to
              * 0xeb889e) over it, 1.0 at most (`vdivss`, `vminss` with
@@ -587,59 +609,59 @@ void Object00eb3c90::FUN_00eb6be0(Object016ba7f8 *emitter) /* derived name */
              * subscript, as positionOf (node_place.cpp) reads them: INFERRED
              * from the third one's address, which the base forms at each of its
              * two reads (0xeb8836, 0xeb88d4) and does not share */
-                const float step = emitter->speed * D_5938c40->unknown19c;
-                float factor = 0.0f;
-                if (step > 0.0f) {
-                    const float x = node->unknown120[0] - emitter->unknown110.x;
-                    const float y = node->unknown120[1] - emitter->unknown110.y;
-                    const float z = node->unknown120[2] - emitter->unknown110.z;
-                    const float ratio = sqrtf(x * x + y * y + z * z) / step;
-                    factor = ratio < 1.0f ? ratio : 1.0f;
-                }
-                emitter->move_factor = factor;
-                /* the node's +0x120 copied whole to the emitter's +0x110
+                    const float step = emitter->speed * D_5938c40->unknown19c;
+                    float factor = 0.0f;
+                    if (step > 0.0f) {
+                        const float x = node->unknown120[0] - emitter->unknown110.x;
+                        const float y = node->unknown120[1] - emitter->unknown110.y;
+                        const float z = node->unknown120[2] - emitter->unknown110.z;
+                        const float ratio = sqrtf(x * x + y * y + z * z) / step;
+                        factor = ratio < 1.0f ? ratio : 1.0f;
+                    }
+                    emitter->move_factor = factor;
+                    /* the node's +0x120 copied whole to the emitter's +0x110
              * (`vmovaps xmm1, [r13+0x120]; vmovaps [rax], xmm1` at 0xeb88c0
              * and 0xeb88c9, rax the address formed at 0xeb875e): the vector
              * read whole and stored whole, as the aim slot's rotation is
              * (tlg_game_aimslot00fef530.h) */
-                _mm_store_ps(&emitter->unknown110.x, node->unknown120.vector());
-                /* the way from the listener's frame's offset to the node's
+                    _mm_store_ps(&emitter->unknown110.x, node->unknown120.vector());
+                    /* the way from the listener's frame's offset to the node's
                  * +0x120 (its three floats read again at 0xeb88cd and
                  * 0xeb88d4, the differences at 0xeb88df to 0xeb8908), its
                  * length by a square root (0xeb8915 to 0xeb8952) */
-                point.x = node->unknown120.x;
-                point.y = node->unknown120.y;
-                point.z = node->unknown120.z;
-                const Float4 &from = frame->offset;
-                /* the differences taken from the node's own floats: the third
+                    point.x = node->unknown120.x;
+                    point.y = node->unknown120.y;
+                    point.z = node->unknown120.z;
+                    const Float4 &from = frame->offset;
+                    /* the differences taken from the node's own floats: the third
                  * is loaded as a word and moved to the vector register
                  * (`mov ecx, [r13+0x128]; vmovd xmm3, ecx` at 0xeb88d4 and
                  * 0xeb88e4) and kept as a word (0xeb88f8) */
-                const float wx = node->unknown120.x - from.x;
-                const float wy = node->unknown120.y - from.y;
-                const float wz = node->unknown120.z - from.z;
-                distance = sqrtf(wx * wx + wy * wy + wz * wz);
-            } else {
-                /* with bit 3 the emitter's own points: their count at +0x12c,
+                    const float wx = node->unknown120.x - from.x;
+                    const float wy = node->unknown120.y - from.y;
+                    const float wz = node->unknown120.z - from.z;
+                    distance = sqrtf(wx * wx + wy * wy + wz * wz);
+                } else {
+                    /* with bit 3 the emitter's own points: their count at +0x12c,
                  * compared unsigned (`cmp edx, 1; ja` at 0xeb83d2, `cmp edx, 2;
                  * ja` at 0xeb895b), their block at +0x130, four floats each
                  * (0xeb83db, 0xeb8964 to 0xeb897c, 0xeb8a29, 0xebbacd) */
-                const unsigned count = emitter->unknown12c;
-                const Float4 *points = emitter->unknown130;
-                /* the nearest of them is a local of this arm: its slot at
+                    const unsigned count = emitter->unknown12c;
+                    const Float4 *points = emitter->unknown130;
+                    /* the nearest of them is a local of this arm: its slot at
                  * [rsp+0x270] is written and read from 0xeb83db to 0xeb8b08
                  * and nowhere behind, and the rows of 0xeb7a30 and 0xeb93ae
                  * stand in it; the later statements read the three words
                  * kept at 0xeb8b28, 0xeb8b30 and 0xeb8b44 (0xeb8c06, 0xeb8f9b,
                  * 0xeb9043, 0xeb91bb, 0xeb9774), which the other arm sets at
                  * 0xeb88f0 to 0xeb890d */
-                Float4A nearest; /* derived name */
-                if (count < 2) {
-                    /* one: copied whole (0xeb83db, 0xeb83df), the join reading
+                    Float4A nearest; /* derived name */
+                    if (count < 2) {
+                        /* one: copied whole (0xeb83db, 0xeb83df), the join reading
                      * its lanes from the local again (0xeb8b00, 0xeb8b08) */
-                    nearest.unaligned() = points[0];
-                } else if (count < 3) {
-                    /* two: the first when both are one place (0xeb8981 to
+                        nearest.unaligned() = points[0];
+                    } else if (count < 3) {
+                        /* two: the first when both are one place (0xeb8981 to
                      * 0xeb8993, 0xeb8a0e to 0xeb8a2c); else the place on the
                      * way from the first to the second nearest the listener's
                      * frame's offset: the share of the way (0xeb8995 to
@@ -650,102 +672,102 @@ void Object00eb3c90::FUN_00eb6be0(Object016ba7f8 *emitter) /* derived name */
                      * fourth float (`mov dword [rsp+0x27c], 0x3f800000` at
                      * 0xebbb54), where the two ends keep their own (0xeb8a29,
                      * 0xebbacd) */
-                    /* the body is the runtime's FUN_00f0de80, which FUN_00f0df90 calls for
+                        /* the body is the runtime's FUN_00f0de80, which FUN_00f0df90 calls for
                      * each pair: its six loads ahead of the first test (0xf0de80 to
                      * 0xf0de97, here 0xeb8964 to 0xeb897c), its one copy of the first point
                      * for both ways to it, its three sums; it comes in line here */
-                    FUN_00f0de80(reinterpret_cast<const Point00f0df90 *>(&frame->offset),
-                                 reinterpret_cast<const Point00f0df90 *>(&points[0]),
-                                 reinterpret_cast<const Point00f0df90 *>(&points[1]),
-                                 reinterpret_cast<Point00f0df90 *>(&nearest));
-                } else {
-                    /* more than two go through the runtime's FUN_00f0df90 with
+                        FUN_00f0de80(reinterpret_cast<const Point00f0df90 *>(&frame->offset),
+                                     reinterpret_cast<const Point00f0df90 *>(&points[0]),
+                                     reinterpret_cast<const Point00f0df90 *>(&points[1]),
+                                     reinterpret_cast<Point00f0df90 *>(&nearest));
+                    } else {
+                        /* more than two go through the runtime's FUN_00f0df90 with
                      * the frame's offset, the block, the count and the point
                      * (`lea rcx, [rsp+0x270]` at 0xeb8ae7, `lea rdi, [rax+0x60]`
                      * at 0xeb8aef, the call at 0xeb8af3): the runtime is a C
                      * library with a point of its own, four floats (it reads
                      * +0, +4, +8 and +0xc of each), so each vector is handed
                      * over by a cast at the call */
-                    FUN_00f0df90(reinterpret_cast<const Point00f0df90 *>(&frame->offset),
-                                 reinterpret_cast<const Point00f0df90 *>(points), count,
-                                 reinterpret_cast<Point00f0df90 *>(&nearest));
-                }
-                point = nearest;
-                /* the way from the point to the frame's offset (0xeb8b10 to
+                        FUN_00f0df90(reinterpret_cast<const Point00f0df90 *>(&frame->offset),
+                                     reinterpret_cast<const Point00f0df90 *>(points), count,
+                                     reinterpret_cast<Point00f0df90 *>(&nearest));
+                    }
+                    point = nearest;
+                    /* the way from the point to the frame's offset (0xeb8b10 to
                  * 0xeb8b55, 0xeb8b99), its length the same way (0xeb8b91 to
                  * 0xeb8bd6) */
-                const Float4 &to = frame->offset;
-                const float wx = to.x - point.x;
-                const float wy = to.y - point.y;
-                const float wz = to.z - point.z;
-                distance = sqrtf(wx * wx + wy * wy + wz * wz);
-                /* the point kept by the emitter, with 1 at +0x150 and 1.0 as
+                    const Float4 &to = frame->offset;
+                    const float wx = to.x - point.x;
+                    const float wy = to.y - point.y;
+                    const float wz = to.z - point.z;
+                    distance = sqrtf(wx * wx + wy * wy + wz * wz);
+                    /* the point kept by the emitter, with 1 at +0x150 and 1.0 as
                  * the move factor (0xeb8b59 to 0xeb8b85): its four floats one
                  * by one (four dword stores, 0xeb8b65 to 0xeb8b7d, out of the
                  * two words read at 0xeb8b00 and 0xeb8b08), behind the
                  * distance: the frame's offset is loaded ahead of them
                  * (0xeb8b10, 0xeb8b18, 0xeb8b50), and again for the pitch
                  * (0xeb8c0e on) */
-                emitter->unknown150 = 1;
-                emitter->unknown160.x = nearest.x;
-                emitter->unknown160.y = nearest.y;
-                emitter->unknown160.z = nearest.z;
-                emitter->unknown160.w = nearest.w;
-                emitter->move_factor = 1.0f;
-            }
-            /* the emitter's additional_distance added (0xeb8bda), the sum kept
+                    emitter->unknown150 = 1;
+                    emitter->unknown160.x = nearest.x;
+                    emitter->unknown160.y = nearest.y;
+                    emitter->unknown160.z = nearest.z;
+                    emitter->unknown160.w = nearest.w;
+                    emitter->move_factor = 1.0f;
+                }
+                /* the emitter's additional_distance added (0xeb8bda), the sum kept
              * (`vmovss [rsp+0x1e0], xmm0` at 0xeb8bed) */
-            distance += emitter->additional_distance;
-            /* the pitch: the emitter's own (`vmovss xmm0, [r12+0xdc]` at 0xeb8bf6) and, with
+                distance += emitter->additional_distance;
+                /* the pitch: the emitter's own (`vmovss xmm0, [r12+0xdc]` at 0xeb8bf6) and, with
              * bit 5 of its flags (`test byte [r12+0xd4], 0x20` at 0xeb8be4), the share of the
              * sound's speed (343.2 at 0x14da10c) in that speed with the way the distance grows
              * in one step: the point's distance from the frame's offset now (0xeb8c5b to
              * 0xeb8cd9) and with the frame's +0x70 and the motion's linear part added (0xeb8c52
              * to 0xeb8d15), times the manager's doppler value (0xeb8d29); held between 0 and
              * 4.0 (0xeb8d32 to 0xeb8d47, 4.0 at 0x14da110) and set (FUN_00ed7550 at 0xeb8d4b) */
-            float pitch = emitter->pitch;
-            if (emitter->flags & 0x20) {
-                const Float4 &from = frame->offset;
-                const Float4 &step = frame->unknown70;
-                /* the second distance's two places are each made whole, the frame's
+                float pitch = emitter->pitch;
+                if (emitter->flags & 0x20) {
+                    const Float4 &from = frame->offset;
+                    const Float4 &step = frame->unknown70;
+                    /* the second distance's two places are each made whole, the frame's
                  * (0xeb8c52, 0xeb8c65, 0xeb8c6a) and the point's (0xeb8c73, 0xeb8c7c,
                  * 0xeb8cd0), before the one is taken from the other (0xeb8c99, 0xeb8c9d,
                  * 0xeb8cdd). The later one is worked out first: the present one is the last
                  * term of the sum (0xeb8d19, 0xeb8d1d) */
-                const float later = pointDistance(from + step, point + motion.linear);
-                const float now = pointDistance(from, point);
-                pitch = 343.2f / (later + 343.2f - now) * pitch * doppler2e8;
-            }
-            FUN_00ed7550(entry->handle(), pitch < 0.0f ? 0.0f : pitch < 4.0f ? pitch : 4.0f);
-            /* the owner's id at +0x80 (`cmp dword
+                    const float later = pointDistance(from + step, point + motion.linear);
+                    const float now = pointDistance(from, point);
+                    pitch = 343.2f / (later + 343.2f - now) * pitch * doppler2e8;
+                }
+                FUN_00ed7550(entry->handle(), pitch < 0.0f ? 0.0f : pitch < 4.0f ? pitch : 4.0f);
+                /* the owner's id at +0x80 (`cmp dword
              * [rax+0x80], 0; js` at 0xeb8d58): the emitter's darkness_distance,
              * read ahead of the state's call (`vmovss xmm0, [r12+0x178]` at
              * 0xeb8d65, kept at [rsp+0x1d0] over the call of 0xeb8d7c), set
              * as the other values are (0xeb8d7c to 0xeb8dcd; from 0xeb8dcd
              * NOT READ) */
-            if (owner->variables20[24] >= 0) {
-                const float darkness = emitter->darkness_distance;
-                SET_VARIABLE(24, darkness);
-            }
-            /* the owner's id at +0x20 (`cmp dword [rax+0x20], 0; js` at
+                if (owner->variables20[24] >= 0) {
+                    const float darkness = emitter->darkness_distance;
+                    SET_VARIABLE(24, darkness);
+                }
+                /* the owner's id at +0x20 (`cmp dword [rax+0x20], 0; js` at
              * 0xeb8e05): the emitter's maxDistance times its distanceMultiplier
              * (0xeb8e0f, 0xeb8e20) and slot 12's answer (0xeb8e33, kept at
              * 0xeb8e3a) are taken ahead of the state's call; behind it the
              * distance over their product (0xeb8e72, 0xeb8e81), held between 0
              * and 1.0 (0xeb8e85 to 0xeb8e92), is set as the other values are
              * (0xeb8e96 to 0xeb8eeb) */
-            if (owner->variables20[0] >= 0) {
-                const float range = emitter->maxDistance * emitter->distanceMultiplier;
-                const float radius = emitter->FUN_013b9b70();
-                const float share = distance / (radius * range);
-                SET_VARIABLE(0, share < 0.0f ? 0.0f : share < 1.0f ? share : 1.0f);
-            }
-            /* with bit 19 of the emitter's flags, read again (0xeb8ef0), the
+                if (owner->variables20[0] >= 0) {
+                    const float range = emitter->maxDistance * emitter->distanceMultiplier;
+                    const float radius = emitter->FUN_013b9b70();
+                    const float share = distance / (radius * range);
+                    SET_VARIABLE(0, share < 0.0f ? 0.0f : share < 1.0f ? share : 1.0f);
+                }
+                /* with bit 19 of the emitter's flags, read again (0xeb8ef0), the
              * distance is kept by the manager at +0x2f8 (`test ebx, 0x80000`
              * at 0xeb8f00, `vmovss [r15+0x2f8], xmm0` at 0xeb8f11) */
-            if (emitter->flags & 0x80000)
-                unknown2f8 = distance;
-            /* THE TURN. The emitter's flags are read once more and held over
+                if (emitter->flags & 0x80000)
+                    unknown2f8 = distance;
+                /* THE TURN. The emitter's flags are read once more and held over
              * slot 13's call (`mov ebx, [r12+0xd4]` at 0xeb8ef0 and 0xeb8f1a,
              * `test bl, 2` at 0xeb8f34, `test ebx, 0x20000` at 0xeb8f5c behind
              * the call of 0xeb8f55). Without bit 1 the point goes through the
@@ -758,29 +780,29 @@ void Object00eb3c90::FUN_00eb6be0(Object016ba7f8 *emitter) /* derived name */
              * under its square (0xeb90f3, 0xeb911b) the width is the way's
              * length over it (0xeb9121 to 0xeb9152), else 1.0 (0x14da0fc).
              * The two arms are one body's (soundlistenerframe.cpp) */
-            const int mode = emitter->flags;
-            /* the arm's volume: the emitter's gain times the float at +0x84 of
+                const int mode = emitter->flags;
+                /* the arm's volume: the emitter's gain times the float at +0x84 of
              * the listener's frame (0xeb8f2a, 0xeb8f37), kept at [rsp+0x1b0]
              * (0xeb8f3f): the earlier arm's product (0xeb8542). Its readers
              * stand from 0xeb9ae2 on (round 2556E) */
-            float volume = emitter->gain * frame->unknown84;
-            if (!(mode & 2)) {
-                float angle;
-                float width = 1.0f;
-                if (mode & 0x20000)
-                    angle = emitter->angleIn(frame, point, 0);
-                else
-                    angle = emitter->angleIn(frame, point, &width);
-                /* the angle in turns (0x14da114, 1 over 2 pi) and the width to
+                float volume = frame->unknown84 * emitter->gain;
+                if (!(mode & 2)) {
+                    float angle;
+                    float width = 1.0f;
+                    if (mode & 0x20000)
+                        angle = emitter->angleIn(frame, point, 0);
+                    else
+                        angle = emitter->angleIn(frame, point, &width);
+                    /* the angle in turns (0x14da114, 1 over 2 pi) and the width to
                  * the entry's handle (0xeb916c to 0xeb917f); with bit 19 of the
                  * flags, read again (`test byte [r12+0xd6], 8` at 0xeb9184),
                  * the angle in degrees (0x14da118) is the manager's +0x2f4
                  * (0xeb91a0) */
-                FUN_00ed73d0(entry->handle(), angle * 0.15915494f, width);
-                if (emitter->flags & 0x80000)
-                    unknown2f4 = angle * 57.29578f;
-            }
-            /* the owner's id at +0x24 (`cmp dword [rax+0x24], 0; js` at
+                    FUN_00ed73d0(entry->handle(), angle * 0.15915494f, width);
+                    if (emitter->flags & 0x80000)
+                        unknown2f4 = angle * 57.29578f;
+                }
+                /* the owner's id at +0x24 (`cmp dword [rax+0x24], 0; js` at
              * 0xeb91b1): the point through the listener's frame's rows, all
              * three floats of each (0xeb91bb to 0xeb9236); the third over the
              * three's length (0xeb923b to 0xeb9297, 0xeb92cf), 0 where the
@@ -791,21 +813,21 @@ void Object00eb3c90::FUN_00eb6be0(Object016ba7f8 *emitter) /* derived name */
              * of the state's call (`mov ebx, [rax+0x58]` at 0xeb92a8, `cmp
              * ebx, 1` at 0xeb92cc, the sign's mask 0x1548e90 at 0xeb92da); set
              * as the other values are (0xeb92ab to 0xeb935a) */
-            if (owner->variables20[1] >= 0) {
-                const float x = point.x * frame->rows[0].x + point.y * frame->rows[1].x +
-                                point.z * frame->rows[2].x + frame->rows[3].x;
-                const float y = point.x * frame->rows[0].y + point.y * frame->rows[1].y +
-                                point.z * frame->rows[2].y + frame->rows[3].y;
-                const float z = point.x * frame->rows[0].z + point.y * frame->rows[1].z +
-                                point.z * frame->rows[2].z + frame->rows[3].z;
-                const float square = x * x + y * y + z * z;
-                float inverse = 0.0f;
-                if (square - 0.00001f * 0.00001f > 0.0f)
-                    inverse = 1.0f / sqrtf(square);
-                const int direction = listener->direction;
-                SET_VARIABLE(1, direction == 1 ? inverse * z : -(inverse * z));
-            }
-            /* THE DIRECTION'S LEVEL, with bit 7 of the emitter's flags, read
+                if (owner->variables20[1] >= 0) {
+                    const float x = point.x * frame->rows[0].x + point.y * frame->rows[1].x +
+                                    point.z * frame->rows[2].x + frame->rows[3].x;
+                    const float y = point.x * frame->rows[0].y + point.y * frame->rows[1].y +
+                                    point.z * frame->rows[2].y + frame->rows[3].y;
+                    const float z = point.x * frame->rows[0].z + point.y * frame->rows[1].z +
+                                    point.z * frame->rows[2].z + frame->rows[3].z;
+                    const float square = x * x + y * y + z * z;
+                    float inverse = 0.0f;
+                    if (square - 0.00001f * 0.00001f > 0.0f)
+                        inverse = 1.0f / sqrtf(square);
+                    const int direction = listener->direction;
+                    SET_VARIABLE(1, direction == 1 ? inverse * z : -(inverse * z));
+                }
+                /* THE DIRECTION'S LEVEL, with bit 7 of the emitter's flags, read
              * again (`mov eax, [r12+0xd4]; test al, 0x80` at 0xeb935f). The
              * direction is the emitter's own (one unaligned move of +0x140 at
              * 0xeb937d) or, with bit 9 (`test ah, 2` at 0xeb9378), the node's
@@ -829,79 +851,79 @@ void Object00eb3c90::FUN_00eb6be0(Object016ba7f8 *emitter) /* derived name */
              * (0xeb9ac4 to 0xeb9ad9). NOT SETTLED: the rows' sum as
              * written, the two lengths' form and the order of the operands
              * (the volume's readers stand from 0xeb9ae2, round 2556E) */
-            if (emitter->flags & 0x80) {
-                Vector4 heading; /* derived name */
-                if (emitter->flags & 0x200) {
-                    const Float4A axis(VECTOR_Z);
-                    Rows0134b9f0 rows;
-                    FUN_0134b9f0(&rows, node->unknown140.xyzw);
-                    heading = Vector4(rows.rows[0].x * axis.x + rows.rows[1].x * axis.y +
-                                          rows.rows[2].x * axis.z + rows.rows[3].x * axis.w,
-                                      rows.rows[0].y * axis.x + rows.rows[1].y * axis.y +
-                                          rows.rows[2].y * axis.z + rows.rows[3].y * axis.w,
-                                      rows.rows[0].z * axis.x + rows.rows[1].z * axis.y +
-                                          rows.rows[2].z * axis.z + rows.rows[3].z * axis.w,
-                                      rows.rows[0].w * axis.x + rows.rows[1].w * axis.y +
-                                          rows.rows[2].w * axis.z + rows.rows[3].w * axis.w);
-                } else {
-                    heading = Vector4(emitter->direction);
+                if (emitter->flags & 0x80) {
+                    Float4A heading; /* derived name */
+                    if (emitter->flags & 0x200) {
+                        const Float4A axis(VECTOR_Z);
+                        Rows0134b9f0 rows;
+                        FUN_0134b9f0(&rows, node->unknown140.xyzw);
+                        heading = Float4A(rows.rows[0].x * axis.x + rows.rows[1].x * axis.y +
+                                              rows.rows[2].x * axis.z + rows.rows[3].x * axis.w,
+                                          rows.rows[0].y * axis.x + rows.rows[1].y * axis.y +
+                                              rows.rows[2].y * axis.z + rows.rows[3].y * axis.w,
+                                          rows.rows[0].z * axis.x + rows.rows[1].z * axis.y +
+                                              rows.rows[2].z * axis.z + rows.rows[3].z * axis.w,
+                                          rows.rows[0].w * axis.x + rows.rows[1].w * axis.y +
+                                              rows.rows[2].w * axis.z + rows.rows[3].w * axis.w);
+                    } else {
+                        heading = Float4A(emitter->direction);
+                    }
+                    float dirLevel0;
+                    float dirLevel1;
+                    float dirAngle0;
+                    float dirAngle1;
+                    for (unsigned i = 0; i < emitter->arrayA0.size(); ++i) {
+                        Counted00d5d040 *param = emitter->arrayA0.at(i).get();
+                        static Name D_5a8dda8("dirLevel0", false);
+                        if (param->name == D_5a8dda8) {
+                            dirLevel0 = emitter->arrayA0.at(i).get()->value;
+                            continue;
+                        }
+                        param = emitter->arrayA0.at(i).get();
+                        static Name D_5a8ddb8("dirLevel1", false);
+                        if (param->name == D_5a8ddb8) {
+                            dirLevel1 = emitter->arrayA0.at(i).get()->value;
+                            continue;
+                        }
+                        param = emitter->arrayA0.at(i).get();
+                        static Name D_5a8ddc8("dirAngle0", false);
+                        if (param->name == D_5a8ddc8) {
+                            dirAngle0 = emitter->arrayA0.at(i).get()->value;
+                            continue;
+                        }
+                        param = emitter->arrayA0.at(i).get();
+                        static Name D_5a8ddd8("dirAngle1", false);
+                        if (param->name == D_5a8ddd8)
+                            dirAngle1 = emitter->arrayA0.at(i).get()->value;
+                    }
+                    float level = dirLevel0 < 0.0f ? 0.0f : (dirLevel0 > 1.0f ? 1.0f : dirLevel0);
+                    const float level1 =
+                        dirLevel1 < 0.0f ? 0.0f : (dirLevel1 > 1.0f ? 1.0f : dirLevel1);
+                    const float angle0 =
+                        dirAngle0 < 0.0f ? 0.0f : (dirAngle0 > 3.1415927f ? 3.1415927f : dirAngle0);
+                    const float angle1 =
+                        dirAngle1 < 0.0f ? 0.0f : (dirAngle1 > 3.1415927f ? 3.1415927f : dirAngle1);
+                    if (point.x != frame->offset.x || frame->offset.y != point.y ||
+                        frame->offset.z != point.z) {
+                        const Float4A away = frame->offset - point; /* derived name */
+                        const float dot = dotProduct(away, heading);
+                        const float way = dotProduct(away, away);
+                        const float length = dotProduct(heading, heading);
+                        const float turn =
+                            fraction(acosf(dot * (1.0f / sqrtf(way)) * (1.0f / sqrtf(length))) *
+                                     0.15915494f);
+                        const float turn0 = fraction(angle0 * 0.15915494f);
+                        if (turn >= turn0) {
+                            const float turn1 = fraction(angle1 * 0.15915494f);
+                            if (turn1 >= turn)
+                                level = level + (level1 - level) * (turn - turn0) / (turn1 - turn0);
+                            else
+                                level = level1;
+                        }
+                    }
+                    volume *= level;
                 }
-                float dirLevel0;
-                float dirLevel1;
-                float dirAngle0;
-                float dirAngle1;
-                for (unsigned i = 0; i < emitter->arrayA0.size(); ++i) {
-                    Counted00d5d040 *param = emitter->arrayA0.at(i).get();
-                    static Name D_5a8dda8("dirLevel0", false);
-                    if (param->name == D_5a8dda8) {
-                        dirLevel0 = emitter->arrayA0.at(i).get()->value;
-                        continue;
-                    }
-                    param = emitter->arrayA0.at(i).get();
-                    static Name D_5a8ddb8("dirLevel1", false);
-                    if (param->name == D_5a8ddb8) {
-                        dirLevel1 = emitter->arrayA0.at(i).get()->value;
-                        continue;
-                    }
-                    param = emitter->arrayA0.at(i).get();
-                    static Name D_5a8ddc8("dirAngle0", false);
-                    if (param->name == D_5a8ddc8) {
-                        dirAngle0 = emitter->arrayA0.at(i).get()->value;
-                        continue;
-                    }
-                    param = emitter->arrayA0.at(i).get();
-                    static Name D_5a8ddd8("dirAngle1", false);
-                    if (param->name == D_5a8ddd8)
-                        dirAngle1 = emitter->arrayA0.at(i).get()->value;
-                }
-                float level = dirLevel0 < 0.0f ? 0.0f : (dirLevel0 > 1.0f ? 1.0f : dirLevel0);
-                const float level1 =
-                    dirLevel1 < 0.0f ? 0.0f : (dirLevel1 > 1.0f ? 1.0f : dirLevel1);
-                const float angle0 =
-                    dirAngle0 < 0.0f ? 0.0f : (dirAngle0 > 3.1415927f ? 3.1415927f : dirAngle0);
-                const float angle1 =
-                    dirAngle1 < 0.0f ? 0.0f : (dirAngle1 > 3.1415927f ? 3.1415927f : dirAngle1);
-                if (point.x != frame->offset.x || frame->offset.y != point.y ||
-                    frame->offset.z != point.z) {
-                    const Float4A away = frame->offset - point; /* derived name */
-                    const Float4A along(heading);               /* derived name */
-                    const float dot = dotProduct(away, along);
-                    const float way = dotProduct(away, away);
-                    const float length = dotProduct(along, along);
-                    const float turn = fraction(
-                        acosf(dot * (1.0f / sqrtf(way)) * (1.0f / sqrtf(length))) * 0.15915494f);
-                    const float turn0 = fraction(angle0 * 0.15915494f);
-                    if (turn >= turn0) {
-                        const float turn1 = fraction(angle1 * 0.15915494f);
-                        if (turn1 >= turn)
-                            level = level + (level1 - level) * (turn - turn0) / (turn1 - turn0);
-                        else
-                            level = level1;
-                    }
-                }
-                volume *= level;
-            }
-            /* THE ARM'S VOLUME, its own copy of the other arm's (0xeb84b1 to
+                /* THE ARM'S VOLUME, its own copy of the other arm's (0xeb84b1 to
              * 0xeb8adf) in another order. With bit 10 of the emitter's flags
              * (`test ah, 4` at 0xeb9ae2) the volume is multiplied by 1.0 less
              * the emitter's level at +0x8c (0xeb9ae7 to 0xeb9b06). The
@@ -913,62 +935,63 @@ void Object00eb3c90::FUN_00eb6be0(Object016ba7f8 *emitter) /* derived name */
              * (0xeb9c0a to 0xeb9c54), the mute and the set (0xeb9c6d to
              * 0xeb9cd9). The two ways out, 0xebba5d and 0xebbadc, were NOT
              * READ: they are written as the other arm's */
-            if (emitter->flags & 0x400)
-                volume = (1.0f - emitter->level8c) * volume;
-            u32 categories = 0;
-            FUN_00ed7980(entry->handle(), &categories);
-            if (FUN_013ba1f0()) {
-                if (categories & 0x3fffc4)
+                if (emitter->flags & 0x400)
+                    volume = (1.0f - emitter->level8c) * volume;
+                u32 categories = 0;
+                FUN_00ed7980(entry->handle(), &categories);
+                if (FUN_013ba1f0()) {
+                    if (categories & 0x3fffc4)
+                        volume *= unknown2f0;
+                } else if ((categories & 0x3ffff4) ||
+                           (FUN_013ba1e0() && (categories & 0x2c00000))) {
                     volume *= unknown2f0;
-            } else if ((categories & 0x3ffff4) || (FUN_013ba1e0() && (categories & 0x2c00000))) {
-                volume *= unknown2f0;
-            }
-            int slowed = 0;
-            if (unknown140 == 0 && (categories & 0x3ffd50) && !(emitter->flags & 0x100)) {
-                const float speed = listener->gamespeed_script;
-                FUN_00ed7550(entry->handle(), speed);
-                slowed = speed < 0.99f;
-                FUN_00ed76a0(entry->handle(), speed);
-            }
-            if (categories & 0x3ff7d6)
-                volume *= listener->volume_se;
-            else if (categories & 0x2c00000)
-                volume *= listener->volume_bgm;
-            else if (categories & 0x5000828)
-                volume *= listener->volume_voice;
-            if (emitter->mute != 0) {
-                FUN_00ed7280(entry->handle(), 0.0f);
-            } else if (unknown131 || unknown130) {
-                /* as at the first place: two tests, two jumps (0xeb9c99,
+                }
+                int slowed = 0;
+                if (unknown140 == 0 && (categories & 0x3ffd50) && !(emitter->flags & 0x100)) {
+                    const float speed = listener->gamespeed_script;
+                    FUN_00ed7550(entry->handle(), speed);
+                    slowed = speed < 0.99f;
+                    FUN_00ed76a0(entry->handle(), speed);
+                }
+                if (categories & 0x3ff7d6)
+                    volume *= listener->volume_se;
+                else if (categories & 0x2c00000)
+                    volume *= listener->volume_bgm;
+                else if (categories & 0x5000828)
+                    volume *= listener->volume_voice;
+                if (emitter->mute != 0) {
+                    FUN_00ed7280(entry->handle(), 0.0f);
+                } else if (unknown131 || unknown130) {
+                    /* as at the first place: two tests, two jumps (0xeb9c99,
                  * 0xeb9ca4); the clamp on the volume as it came (0xeb9cc1) and
                  * on the product (0xebbb07) */
-                if (emitter->flags & 0x100000) {
-                    volume = volume < 0.0f ? 0.0f : volume < 1.0f ? volume : 1.0f;
-                    FUN_00ed7280(entry->handle(), volume);
-                } else if (categories & 2) {
-                    volume = volume < 0.0f ? 0.0f : volume < 1.0f ? volume : 1.0f;
-                    FUN_00ed7280(entry->handle(), volume);
-                } else if (categories & 0x20000) {
-                    if (unknown140 != 0) {
+                    if (emitter->flags & 0x100000) {
                         volume = volume < 0.0f ? 0.0f : volume < 1.0f ? volume : 1.0f;
                         FUN_00ed7280(entry->handle(), volume);
-                    } else {
-                        volume = (unknown134 * -5.0f + 1.0f) * volume;
-                        if (slowed)
-                            volume *= unknown2ec;
+                    } else if (categories & 2) {
                         volume = volume < 0.0f ? 0.0f : volume < 1.0f ? volume : 1.0f;
                         FUN_00ed7280(entry->handle(), volume);
+                    } else if (categories & 0x20000) {
+                        if (unknown140 != 0) {
+                            volume = volume < 0.0f ? 0.0f : volume < 1.0f ? volume : 1.0f;
+                            FUN_00ed7280(entry->handle(), volume);
+                        } else {
+                            volume = (unknown134 * -5.0f + 1.0f) * volume;
+                            if (slowed)
+                                volume *= unknown2ec;
+                            volume = volume < 0.0f ? 0.0f : volume < 1.0f ? volume : 1.0f;
+                            FUN_00ed7280(entry->handle(), volume);
+                        }
                     }
+                } else if (slowed && unknown140 == 0) {
+                    volume *= unknown2ec;
+                    volume = volume < 0.0f ? 0.0f : volume < 1.0f ? volume : 1.0f;
+                    FUN_00ed7280(entry->handle(), volume);
+                } else {
+                    volume = volume < 0.0f ? 0.0f : volume < 1.0f ? volume : 1.0f;
+                    FUN_00ed7280(entry->handle(), volume);
                 }
-            } else if (slowed && unknown140 == 0) {
-                volume *= unknown2ec;
-                volume = volume < 0.0f ? 0.0f : volume < 1.0f ? volume : 1.0f;
-                FUN_00ed7280(entry->handle(), volume);
-            } else {
-                volume = volume < 0.0f ? 0.0f : volume < 1.0f ? volume : 1.0f;
-                FUN_00ed7280(entry->handle(), volume);
-            }
-            /* the owner's id at +0x30 (`cmp dword [r13+0x30], 0; js 0xeba14e`
+                /* the owner's id at +0x30 (`cmp dword [r13+0x30], 0; js 0xeba14e`
              * at 0xeb9ce9): the emitter's speed as a share of its "velocity"
              * value. The named values are searched for "impulse" first
              * (0xeb9cf4 to 0xeb9d9c: the guard 0x5a8dde0 tested in every turn,
@@ -991,57 +1014,59 @@ void Object00eb3c90::FUN_00eb6be0(Object016ba7f8 *emitter) /* derived name */
              * speed over the value, 1.0 at most (0xeba093, 0xeba098), is the
              * motion's velocity (0xeba0a0) and is set as the other values are
              * (0xeba0b2 to 0xeba143) */
-            if (owner->variables20[4] >= 0) {
-                bool pushed = false;
-                float speed = 0.0f;
-                for (unsigned i = 0; i < emitter->arrayA0.size(); ++i) {
-                    Counted00d5d040 *param = emitter->arrayA0.at(i).get();
-                    static Name D_5a8dde8("impulse", false);
-                    if (param->name == D_5a8dde8) {
-                        param = emitter->arrayA0.at(i).get();
-                        if (emitter->unknownf0 != 0) {
-                            speed = param->value;
-                        } else {
-                            speed = emitter->speed;
-                            if (!(param->flags & 0x10))
-                                speed *= emitter->move_factor;
-                            param->value = speed;
-                            param->Object016b9108::flags |= 1;
-                            emitter->unknownf0 = 1;
+                if (owner->variables20[4] >= 0) {
+                    /* four bytes in the base, as `slowed` is: 0 at 0xeb9da6, 1 at
+                     * 0xeb9e49, tested by `cmp dword` at 0xeb9f85 */
+                    int pushed = 0;
+                    float speed = 0.0f;
+                    for (unsigned i = 0; i < emitter->arrayA0.size(); ++i) {
+                        Counted00d5d040 *param = emitter->arrayA0.at(i).get();
+                        static Name D_5a8dde8("impulse", false);
+                        if (param->name == D_5a8dde8) {
+                            param = emitter->arrayA0.at(i).get();
+                            if (emitter->unknownf0 != 0) {
+                                speed = param->value;
+                            } else {
+                                speed = emitter->speed;
+                                if (!(param->flags & 0x10))
+                                    speed *= emitter->move_factor;
+                                param->value = speed;
+                                param->Object016b9108::flags |= 1;
+                                emitter->unknownf0 = 1;
+                            }
+                            pushed = 1;
+                            break;
                         }
-                        pushed = true;
-                        break;
+                    }
+                    bool found = false;
+                    unsigned i;
+                    for (i = 0; i < emitter->arrayA0.size(); ++i) {
+                        Counted00d5d040 *param = emitter->arrayA0.at(i).get();
+                        static Name D_5a8ddf8("velocity", false);
+                        if (param->name == D_5a8ddf8) {
+                            found = true;
+                            break;
+                        }
+                    }
+                    if (found) {
+                        if (!pushed) {
+                            const int axes = emitter->arrayA0.at(i).get()->flags;
+                            const Float4A &from = (axes & 8) ? motion.linear : motion.position;
+                            const float x = (axes & 1) ? from.x : 0.0f;
+                            const float y = (axes & 2) ? from.y : 0.0f;
+                            const float z = (axes & 4) ? from.z : 0.0f;
+                            speed = sqrtf(x * x + y * y + z * z) * emitter->move_factor;
+                            emitter->speed = speed;
+                        }
+                        const float ratio = speed / emitter->arrayA0.at(i).get()->value;
+                        const float share = ratio < 1.0f ? ratio : 1.0f;
+                        motion.velocity = share;
+                        SET_VARIABLE(4, share);
+                    } else {
+                        SET_VARIABLE(4, 0.0f);
                     }
                 }
-                bool found = false;
-                unsigned i;
-                for (i = 0; i < emitter->arrayA0.size(); ++i) {
-                    Counted00d5d040 *param = emitter->arrayA0.at(i).get();
-                    static Name D_5a8ddf8("velocity", false);
-                    if (param->name == D_5a8ddf8) {
-                        found = true;
-                        break;
-                    }
-                }
-                if (found) {
-                    if (!pushed) {
-                        const int axes = emitter->arrayA0.at(i).get()->flags;
-                        const Float4A &from = (axes & 8) ? motion.linear : motion.position;
-                        const float x = (axes & 1) ? from.x : 0.0f;
-                        const float y = (axes & 2) ? from.y : 0.0f;
-                        const float z = (axes & 4) ? from.z : 0.0f;
-                        speed = sqrtf(x * x + y * y + z * z) * emitter->move_factor;
-                        emitter->speed = speed;
-                    }
-                    const float ratio = speed / emitter->arrayA0.at(i).get()->value;
-                    const float share = ratio < 1.0f ? ratio : 1.0f;
-                    motion.velocity = share;
-                    SET_VARIABLE(4, share);
-                } else {
-                    SET_VARIABLE(4, 0.0f);
-                }
-            }
-            /* the owner's id at +0x34 (`cmp dword [r13+0x34], 0; js 0xeba40d`
+                /* the owner's id at +0x34 (`cmp dword [r13+0x34], 0; js 0xeba40d`
              * at 0xeba14e): the named values searched for "ang_velocity"
              * (0xeba159 to 0xeba209: the guard 0x5a8de00, the static
              * 0x5a8de08). With none the value 0 is set (0xeba20f to 0xeba28c).
@@ -1051,37 +1076,37 @@ void Object00eb3c90::FUN_00eb6be0(Object016ba7f8 *emitter) /* derived name */
              * at most (0xeba352, 0xeba357), is the motion's angularVelocity
              * (0xeba35f) and is set as the other values are (0xeba371 to
              * 0xeba402) */
-            if (owner->variables20[5] >= 0) {
-                bool found = false;
-                unsigned i;
-                for (i = 0; i < emitter->arrayA0.size(); ++i) {
-                    Counted00d5d040 *param = emitter->arrayA0.at(i).get();
-                    static Name D_5a8de08("ang_velocity", false);
-                    if (param->name == D_5a8de08) {
-                        found = true;
-                        break;
+                if (owner->variables20[5] >= 0) {
+                    bool found = false;
+                    unsigned i;
+                    for (i = 0; i < emitter->arrayA0.size(); ++i) {
+                        Counted00d5d040 *param = emitter->arrayA0.at(i).get();
+                        static Name D_5a8de08("ang_velocity", false);
+                        if (param->name == D_5a8de08) {
+                            found = true;
+                            break;
+                        }
+                    }
+                    if (found) {
+                        const int axes = emitter->arrayA0.at(i).get()->flags;
+                        if (!(axes & 1))
+                            motion.angular.x = 0.0f;
+                        if (!(axes & 2))
+                            motion.angular.y = 0.0f;
+                        if (!(axes & 4))
+                            motion.angular.z = 0.0f;
+                        const float ratio = sqrtf(motion.angular.x * motion.angular.x +
+                                                  motion.angular.y * motion.angular.y +
+                                                  motion.angular.z * motion.angular.z) /
+                                            emitter->arrayA0.at(i).get()->value;
+                        const float share = ratio < 1.0f ? ratio : 1.0f;
+                        motion.angularVelocity = share;
+                        SET_VARIABLE(5, share);
+                    } else {
+                        SET_VARIABLE(5, 0.0f);
                     }
                 }
-                if (found) {
-                    const int axes = emitter->arrayA0.at(i).get()->flags;
-                    if (!(axes & 1))
-                        motion.angular.x = 0.0f;
-                    if (!(axes & 2))
-                        motion.angular.y = 0.0f;
-                    if (!(axes & 4))
-                        motion.angular.z = 0.0f;
-                    const float ratio = sqrtf(motion.angular.x * motion.angular.x +
-                                              motion.angular.y * motion.angular.y +
-                                              motion.angular.z * motion.angular.z) /
-                                        emitter->arrayA0.at(i).get()->value;
-                    const float share = ratio < 1.0f ? ratio : 1.0f;
-                    motion.angularVelocity = share;
-                    SET_VARIABLE(5, share);
-                } else {
-                    SET_VARIABLE(5, 0.0f);
-                }
-            }
-            /* the owner's id at +0x54 (`cmp dword [r13+0x54], 0; js 0xeba573`
+                /* the owner's id at +0x54 (`cmp dword [r13+0x54], 0; js 0xeba573`
              * at 0xeba40d): the manager's slot 21 answers its value (`call
              * [rax+0xa8]` at 0xeba44c, behind the state's test and the loads
              * of the two handles and the id, 0xeba429 to 0xeba445), and the
@@ -1093,22 +1118,22 @@ void Object00eb3c90::FUN_00eb6be0(Object016ba7f8 *emitter) /* derived name */
              * value read through the array again), 0 when none is so named
              * (0xeba587, 0xeba593). 0xeba6c0 to 0xeba706, the last prints,
              * were NOT listed */
-            if (owner->variables20[13] >= 0) {
-                SET_VARIABLE(13, FUN_013ba230());
-                SET_VARIABLE(12, FUN_013ba250());
-            } else if (owner->variables20[12] >= 0) {
-                float value = 0.0f;
-                for (unsigned i = 0; i < emitter->arrayA0.size(); ++i) {
-                    Counted00d5d040 *param = emitter->arrayA0.at(i).get();
-                    static Name D_5a8de18("ragdoll_slide", false);
-                    if (param->name == D_5a8de18) {
-                        value = emitter->arrayA0.at(i).get()->value;
-                        break;
+                if (owner->variables20[13] >= 0) {
+                    SET_VARIABLE(13, FUN_013ba230());
+                    SET_VARIABLE(12, FUN_013ba250());
+                } else if (owner->variables20[12] >= 0) {
+                    float value = 0.0f;
+                    for (unsigned i = 0; i < emitter->arrayA0.size(); ++i) {
+                        Counted00d5d040 *param = emitter->arrayA0.at(i).get();
+                        static Name D_5a8de18("ragdoll_slide", false);
+                        if (param->name == D_5a8de18) {
+                            value = emitter->arrayA0.at(i).get()->value;
+                            break;
+                        }
                     }
+                    SET_VARIABLE(12, value);
                 }
-                SET_VARIABLE(12, value);
-            }
-            /* the owner's id at +0x5c (`cmp dword [r13+0x5c], 0; js 0xeba899`
+                /* the owner's id at +0x5c (`cmp dword [r13+0x5c], 0; js 0xeba899`
              * at 0xeba706) takes the named value "ragdoll_hit" (0xeba711 to
              * 0xeba7ec: the guard 0x5a8de20 tested in every turn, the static
              * 0x5a8de28; the value read through the array again), 0 when none
@@ -1118,23 +1143,24 @@ void Object00eb3c90::FUN_00eb6be0(Object016ba7f8 *emitter) /* derived name */
              * at 0xeba8ac; `vmovss xmm0, [rax+0x94]` at 0xeba95e) or its
              * depth_condor with bit 14 (`test ah, 0x40` at 0xeba8b5;
              * `[rax+0x98]` at 0xeba8e3) */
-            if (owner->variables20[15] >= 0) {
-                float value = 0.0f;
-                for (unsigned i = 0; i < emitter->arrayA0.size(); ++i) {
-                    Counted00d5d040 *param = emitter->arrayA0.at(i).get();
-                    static Name D_5a8de28("ragdoll_hit", false);
-                    if (param->name == D_5a8de28) {
-                        value = emitter->arrayA0.at(i).get()->value;
-                        break;
+                if (owner->variables20[15] >= 0) {
+                    float value = 0.0f;
+                    for (unsigned i = 0; i < emitter->arrayA0.size(); ++i) {
+                        Counted00d5d040 *param = emitter->arrayA0.at(i).get();
+                        static Name D_5a8de28("ragdoll_hit", false);
+                        if (param->name == D_5a8de28) {
+                            value = emitter->arrayA0.at(i).get()->value;
+                            break;
+                        }
                     }
+                    SET_VARIABLE(15, value);
                 }
-                SET_VARIABLE(15, value);
-            }
-            if (owner->variables20[10] >= 0) {
-                if (emitter->flags & 0x2000) {
-                    SET_VARIABLE(10, listener->depth_boy);
-                } else if (emitter->flags & 0x4000) {
-                    SET_VARIABLE(10, listener->depth_condor);
+                if (owner->variables20[10] >= 0) {
+                    if (emitter->flags & 0x2000) {
+                        SET_VARIABLE(10, listener->depth_boy);
+                    } else if (emitter->flags & 0x4000) {
+                        SET_VARIABLE(10, listener->depth_condor);
+                    }
                 }
             }
         }

@@ -86,13 +86,14 @@ void FUN_00208ba0(Object016a7790 *task) /* derived name */
     const Owner05943280 *heap = D_57c9f58.at(worker).get();
 
     /* the words of the task's +0x68, where it is there and is for every record or for this one
-     * (0x208c1b to 0x208c59); null otherwise (0x208bfa to 0x208c16) */
-    const void *unknown0 = 0;
-    const void *unknown8 = 0; /* 0x208c5e, kept at [rsp+0x1d8], read at 0x20bd9a */
-    const void *unknown10 = 0;
-    const void *unknown18 = 0; /* 0x208c6e, kept at [rsp+0x150] (0x208cb9, 0x208cd3) */
-    const void *unknown20 = 0; /* 0x208c72, kept at [rsp+0x158] (0x208cb1, 0x208ccb) */
+     * (0x208c1b to 0x208c59); null otherwise (0x208bfa to 0x208c16). INFERRED: the order they are
+     * declared in, from the order of the zeros (0x208c2f to 0x208c54) */
     const void *unknown48 = 0;
+    const void *unknown18 = 0; /* 0x208c6e, kept at [rsp+0x150] (0x208cb9, 0x208cd3) */
+    const void *unknown8 = 0;  /* 0x208c5e, kept at [rsp+0x1d8], read at 0x20bd9a */
+    const void *unknown0 = 0;
+    const void *unknown10 = 0;
+    const void *unknown20 = 0; /* 0x208c72, kept at [rsp+0x158] (0x208cb1, 0x208ccb) */
     const Extra016a7790 *extra = task->unknown68;
     if (extra && (extra->unknown5c < 0 || static_cast<u32>(extra->unknown5c) == task->index)) {
         unknown0 = extra->unknown0;
@@ -116,13 +117,13 @@ void FUN_00208ba0(Object016a7790 *task) /* derived name */
     Record0020c3c0 contact = *task->contact;
 
     /* the triangle the section stands on, where no record is of it (0x208fd3 to 0x20901e): the
-     * point of it nearest to the contact's (0x209024 to 0x209082) */
+     * point of it nearest to the contact's (0x209024 to 0x209082), which is handed as a copy made
+     * in the call ([rsp+0x270], no other thing's: 0x209050 to 0x20907b) */
     const int triangle = task->triangle;
     if (triangle >= 0 && contactOfTriangle(contacts, triangle) < 0) {
         const Record00220c10 &ground = task->triangles->at(triangle);
         Float4A nearest;
-        const Float4A point = contact.frame.rows[3];
-        FUN_0021da40(&nearest, &ground, &point, 0);
+        FUN_0021da40(&nearest, &ground, Float4A(contact.frame.rows[3]), 0);
 
         /* the contact's point: the nearest one moved a thousandth toward the middle of the
          * triangle (0x209087 to 0x20918e; moved in place, its three lanes written back at 0x2092c5

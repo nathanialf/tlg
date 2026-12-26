@@ -16,10 +16,7 @@
 Object016d2178::Object016d2178(const Name &name)
     : Object016b85e0(name), active(0), unknown2d8(0), unknown2e0(0), unknown378(0)
 {
-    unknown470[0] = 0.0f;
-    unknown470[1] = 0.0f;
-    unknown470[2] = 0.0f;
-    unknown47c = FLOAT4_X;
-    unknown48c = 1.0f;
+    stepRotation.xyzw.set(0.0f, 0.0f, 0.0f, FLOAT_ONE);
+    stepPosition = FLOAT4_POINT_ORIGIN;
     flags |= 0x10;
 }

@@ -121,6 +121,22 @@ class Object016d5d08 : public Object016d5e30 /* derived name */
     float unknown1d8; /* +0x1d8: a float (0x141e9ac, 0x141e9e4) */
 };
 
+/* derived names: 0x74 bytes, seven of them behind +0xf08 of Object016c1640, one for each of the neck's elements, whose
+ * +0x20 points at it (0x1112260 to 0x111245e); the values from +0x1c on set by FUN_01110010, not written (0x1112508 to
+ * 0x1112e88) */
+struct Share01112260 { /* derived name */
+    float unknown0
+        [3]; /* +0x0: FUN_01124b60's, each from an array of its own (0x11277b4 to 0x11277dd) */
+    float
+        share; /* +0xc: derived name: 0 to 1: how much of the turn asked for the element makes (0x1117e27) */
+    u8 unknown10[0xc];
+    float unknown1c[16]; /* +0x1c */
+    u8 unknown5c[0x4];
+    float unknown60[5]; /* +0x60: the first is read by FUN_01124b60 (0x11277f6) */
+};
+
+static_assert(sizeof(Share01112260) == 0x74, "Share01112260");
+
 /* derived names: 0x100 bytes, five of them from +0x880 of Object016c1640: a
  * turn about the unit's VECTOR_Z, the half angle of a fan (60 degrees) and
  * its sine, then seven directions across the fan (from -60 to 60 degrees in
@@ -255,11 +271,14 @@ struct Sight016c1640 { /* derived name */
     u8 unknown228[0x8];
     Fan016c1640 fans[5]; /* +0x230 */
     Vec4 unknown730;     /* +0x730: cleared */
-    Vec4 unknown740;     /* +0x740: VECTOR_W */
+    Vector4 unknown740;  /* +0x740: VECTOR_W; a turn (0x1118067) */
     Vec4 unknown750;     /* +0x750: VECTOR_W */
     void *unknown760;    /* +0x760 */
     u8 unknown768[0x8];
-    int unknown770[14]; /* +0x770: cleared */
+    int unknown770[8]; /* +0x770: cleared */
+    Float4A
+        unknown790;    /* +0x790: cleared; turned by +0x740 at each step (0x1118089 to 0x11180a4) */
+    int unknown7a0[2]; /* +0x7a0: cleared */
     u8 unknown7a8[0x8];
     float unknown7b0; /* +0x7b0: 60 */
     float unknown7b4; /* +0x7b4: 18 */
@@ -272,7 +291,7 @@ struct Sight016c1640 { /* derived name */
 struct Gaze016c1640 : Sight016c1640 { /* derived name */
 
     Gaze016c1640()
-        : unknown7c0(), unknown820(), unknown840(0), unknown850(), unknown870(0), unknown87c(),
+        : points7c0(), unknown820(), unknown840(0), unknown850(), unknown870(0), unknown87c(),
           unknown888(0), unknown88c()
     {
         look.unknown80 = 0.75f;
@@ -291,10 +310,10 @@ struct Gaze016c1640 : Sight016c1640 { /* derived name */
         unknown878 = 1.5f;
     }
 
-    int unknown7c0[12];  /* +0x7c0: cleared */
-    float unknown7f0;    /* +0x7f0: 2.5 */
-    float unknown7f4[8]; /* +0x7f4 */
-    float unknown814;    /* +0x814: 6 */
+    Float4Data points7c0[3]; /* +0x7c0: cleared; points ahead (0x1117b70 to 0x1117b84) */
+    float unknown7f0;        /* +0x7f0: 2.5 */
+    float unknown7f4[8];     /* +0x7f4 */
+    float unknown814;        /* +0x814: 6 */
     u8 unknown818[0x8];
     int unknown820[8]; /* +0x820: cleared */
     int unknown840;    /* +0x840 */
@@ -322,8 +341,8 @@ class Track016d5d38 : public Object016d5d38 /* derived name */
 {
   public:
     Track016d5d38()
-        : unknown128(), unknown180(VECTOR_W), unknown190(VECTOR_W), spread1a8(), unknown1b8(),
-          rig(0)
+        : unknown128(0), look130(0), neck138(0), unknown180(VECTOR_W), unknown190(VECTOR_W),
+          spread1a8(), unknown1b8(), rig(0)
     {
         unknown1a0 = 6.0f;
         unknown1a4 = 30.0f;
@@ -334,13 +353,15 @@ class Track016d5d38 : public Object016d5d38 /* derived name */
     }
 
     /* public: FUN_01114f30 writes them (0x11157b9, 0x111607f to 0x11160db) */
-    void *unknown128[3];    /* +0x128: null from the constructor */
-    Frame016c1128 frame140; /* +0x140: on the way from key 2 to key 6 */
-    Frame016c1128 frame160; /* +0x160 */
-    Vector4 unknown180;     /* +0x180: whole from the constructor (0x110ed9a) */
-    Vector4 unknown190;     /* +0x190: whole, then lane by lane (0x110edaa, 0x110edd6) */
-    float unknown1a0;       /* +0x1a0: 6 */
-    float unknown1a4;       /* +0x1a4: 30 */
+    void *unknown128;              /* +0x128: null from the constructor, as the next two */
+    const Look016c1640 *look130;   /* +0x130: derived name (0x11181e6) */
+    const Object016d5cb0 *neck138; /* +0x138: derived name (0x1118229, 0x11182f8) */
+    Frame016c1128 frame140;        /* +0x140: on the way from key 2 to key 6 */
+    Frame016c1128 frame160;        /* +0x160 */
+    Vector4 unknown180;            /* +0x180: whole from the constructor (0x110ed9a) */
+    Vector4 unknown190;            /* +0x190: whole, then lane by lane (0x110edaa, 0x110edd6) */
+    float unknown1a0;              /* +0x1a0: 6 */
+    float unknown1a4;              /* +0x1a4: 30 */
     /* +0x1a8: cleared; derived name: how far keys 3 to 5 lie off the way from key 2 to key 6, along the
      * y axis of frame140 (up, down) and along its z axis (down, up) (0x11162cb to 0x1116304) */
     float spread1a8[4];
@@ -399,8 +420,8 @@ struct Element011153d0 {
     Float4A unknown50; /* +0x50: the element's +0xd0 (0x111545a) */
     Float4A unknown60; /* +0x60: its +0xe0 (0x11154d6) */
     u8 unknown70[0x10];
-    Float4 unknown80; /* +0x80: its +0x80 (0x1115479 to 0x11154a8) */
-    float unknown90;  /* +0x90: its +0x90 (0x11154bb) */
+    Float4Data unknown80; /* +0x80: its +0x80 (0x1115479 to 0x11154a8) */
+    float unknown90;      /* +0x90: its +0x90 (0x11154bb) */
     u8 unknown94[0x1c];
 };
 
@@ -767,12 +788,12 @@ class Object016c1640 : public Object00c1b7f0, public Object013cd320 /* derived n
 
   private:
     u8 unknown468[0x8];
-    Object016d5d08 member470;     /* +0x470 */
-    Gaze016c1640 gaze650;         /* +0x650 */
-    Array01343a80<int> valuesef0; /* +0xef0 */
-    Array01343a80<int> valuesf08; /* +0xf08 */
-    Vec4 unknownf20;              /* +0xf20: cleared */
-    Vec4 unknownf30;              /* +0xf30: VECTOR_W */
+    Object016d5d08 member470;               /* +0x470 */
+    Gaze016c1640 gaze650;                   /* +0x650 */
+    Array01343a80<int> valuesef0;           /* +0xef0 */
+    Array01343a80<Share01112260> valuesf08; /* +0xf08: seven */
+    Vec4 unknownf20;                        /* +0xf20: cleared */
+    Vec4 unknownf30;                        /* +0xf30: VECTOR_W */
 
   public:
     Object016d5cb0 trackf40; /* +0xf40 */

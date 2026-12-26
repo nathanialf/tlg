@@ -303,16 +303,16 @@ static void drawContactCell(const Record0020c3c0 *contact, u32 x, u32 z, int cel
 
 /* The path made from the joined records (0x20ac34 to 0x20b4ff of FUN_00208ba0): each one that has a
  * triangle is put on its contact's own second segment and joined to the one before it, and the
- * first to the last where FUN_00a6ce30 set the int. The link inlined it in nearestToContact(), its
- * one caller, and the base holds no copy (config/inlined.base.txt): there the path's add() is a
- * call (0x20b3d5), as in FUN_00a72830, which is handed its path too. The joined ones come as their
- * array: a record's triangle is read again behind the stores to the one made (0x20ac63, 0x20ad88,
- * 0x20b2f9), while the array's count and block are read once, ahead of the loop (0x20ac10,
- * 0x20ac34) */
-void pathOfJoined(Array01343a80<Record01344560> *path, Array01343a80<int> *pathIndices,
-                  const Array01343a80<Record01344560> *joined, int whole,
-                  const Array01343a80<Record01344560> *contacts, const Array01343a80<u32> *found,
-                  const Record0020c3c0 *contact) /* derived name */
+ * first to the last where FUN_00a6ce30 set the int. nearestToContact() is its one caller and the
+ * base holds no copy; the path's add() is a call there (0x20b3d5), as in FUN_00a72830, which is
+ * handed its path too. The joined ones come as their array: a record's triangle is read again
+ * behind the stores to the one made (0x20ac63, 0x20ad88, 0x20b2f9), while the array's count and
+ * block are read once, ahead of the loop (0x20ac10, 0x20ac34) */
+static void pathOfJoined(Array01343a80<Record01344560> *path, Array01343a80<int> *pathIndices,
+                         const Array01343a80<Record01344560> *joined, int whole,
+                         const Array01343a80<Record01344560> *contacts,
+                         const Array01343a80<u32> *found,
+                         const Record0020c3c0 *contact) /* derived name */
 {
     const u32 joinedCount = joined->size();
     const Record01344560 *const joinedRecords = &joined->at(0);
@@ -413,11 +413,11 @@ void nearestToContact(Array01343a80<Record01344560> *contacts, const Array01343a
      * to 0x209cb5) */
     const Float4A level = levelBy(contact->back, direction);
 
-    /* the two ends: as far along it as the contact's first float and as far back, w 1 each
-     * (0x209c79 to 0x209d12: [rsp+0x4b0] and [rsp+0x4c0]); no place yet, the distance FLT_MAX
-     * ([rsp+0x4a8]) and the index -1 ([rsp+0x4ac]) */
-    const Float4A ahead(level.x * contact->x, level.y * contact->x, level.z * contact->x, 1.0f);
+    /* the two ends: as far back along it as the contact's first float ([rsp+0x4c0], 0x209cb9 to
+     * 0x209cec), then as far ahead ([rsp+0x4b0], 0x209cd7 to 0x209d12), w 1 each; no place yet,
+     * the distance FLT_MAX ([rsp+0x4a8]) and the index -1 ([rsp+0x4ac]) */
     const Float4A behind(level.x * -contact->x, level.y * -contact->x, level.z * -contact->x, 1.0f);
+    const Float4A ahead(level.x * contact->x, level.y * contact->x, level.z * contact->x, 1.0f);
     int index = -1;
     float distance = FLT_MAX;
     Float4A place;
@@ -444,10 +444,11 @@ void nearestToContact(Array01343a80<Record01344560> *contacts, const Array01343a
     } else if (level.x != 0.0f || level.y != 0.0f || level.z != 0.0f) {
         /* where none is and the level direction is not zero (0x209e99 to 0x209ead): the search
          * along the two ends, against the direction turned about with w 1 (0x209f24 to
-         * 0x209f60), sixteen arguments (0x209f8d) */
-        const Float4A away(-level.x, -level.y, -level.z, 1.0f);
-        FUN_00a69120(&index, &distance, &place, behind, ahead, away, 1, number, answer, 0,
-                     triangles, contacts, contact, groundMask, unknown0, heap);
+         * 0x209f60), sixteen arguments (0x209f8d). The direction is made in the call: its place,
+         * [rsp+0x480], is no other thing's, as a named one's would be */
+        FUN_00a69120(&index, &distance, &place, behind, ahead,
+                     Float4A(-level.x, -level.y, -level.z, 1.0f), 1, number, answer, 0, triangles,
+                     contacts, contact, groundMask, unknown0, heap);
     }
 
     /* where a place is nearest (0x209fab, 0x209fad: the jump past the block goes to 0x20bd9a, the
@@ -582,9 +583,10 @@ void nearestToContact(Array01343a80<Record01344560> *contacts, const Array01343a
                 /* what the search is shown with, chosen ahead of the target (0x20b93e to 0x20b98b,
                  * the target's products from 0x20b96b) */
                 const void *const shown = extra20 && unknown64 == 12 ? extra20 : 0;
-                const Float4A target = place + toward * contact->x;
-                const Float4A away(-toward.x, -toward.y, -toward.z, toward.w);
-                FUN_00a69120(&hit, &hitDistance, &hitPlace, nearPlace, target, away, 0, number,
+                /* the target and the direction turned about are made in the call ([rsp+0x2c0] and
+                 * [rsp+0x2b0], no other thing's) */
+                FUN_00a69120(&hit, &hitDistance, &hitPlace, nearPlace, place + toward * contact->x,
+                             Float4A(-toward.x, -toward.y, -toward.z, toward.w), 0, number,
                              pathAnswer, 0, triangles, &pathRecords, contact, groundMask, shown,
                              heap);
                 if (hit >= 0) {
@@ -593,7 +595,9 @@ void nearestToContact(Array01343a80<Record01344560> *contacts, const Array01343a
                 } else {
                     /* where it meets none: the first record of the path whose index is not negative
                      * and not under the int FUN_00a6ce30 set, else the last (0x20baad to 0x20bb0c),
-                     * and the place put on that record's second segment (0x20bb12 to 0x20bc9c) */
+                     * and the place put on that record's second segment (0x20bb12 to 0x20bc9c).
+                     * The records' block is read ahead of the walk (0x20bab4) */
+                    const Record01344560 *const pathBlock = &pathRecords.at(0);
                     int step = -1;
                     for (u32 i = 0; i < pathCount; ++i) {
                         step = i;
@@ -604,7 +608,7 @@ void nearestToContact(Array01343a80<Record01344560> *contacts, const Array01343a
                     if (step >= 0) {
                         Float4A nearest;
                         float stepAlong;
-                        nearestOnSegment(pathRecords.at(step), start, nearest, stepAlong);
+                        nearestOnSegment(pathBlock[step], start, nearest, stepAlong);
                         nearPlace = nearest;
                         FUN_00a6dff0(&records, words, results, step, &nearPlace, nearWhole,
                                      &pathRecords, contact, unknown48);

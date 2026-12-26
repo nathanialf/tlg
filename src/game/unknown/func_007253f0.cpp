@@ -5,6 +5,7 @@
 #include "tlg_game_characteranimationext.h"
 #include "tlg_game_charactercontrollerext.h"
 #include "tlg_game_charactersensorext.h"
+#include "tlg_game_clamp.h"
 #include "tlg_game_commandtable0135f060.h"
 #include "tlg_game_direction.h"
 #include "tlg_game_fade013d2490.h"
@@ -281,8 +282,7 @@ static inline void commandAll(Object016a76f8 *geometry, int kind) /* derived nam
  * (0x719e7a joins at 0x719ee9, ahead of 0x719f01). To 0x71a0ef: the object at +0xb38 put under the
  * node where it is under another, a mass asked for given to the body, the four nodes of the
  * character's own put under its node. */
-// NONMATCHING: written whole, 0x719c40 to 0x71f1f8, but for the two stores into the ragdoll at 0x71e7d4 and
-// 0x71e7e5.
+// NONMATCHING: written whole, 0x719c40 to 0x71f1f8.
 // The two names' second argument is `false`: the zero in ecx where
 // each name is made (0x71a5a1, 0x71a70c). The driver's elements are made with an aligned 16-byte
 // store where the base's is unaligned (0x71abce).
@@ -347,138 +347,145 @@ void Object016ac7c8::FUN_00719c40(float elapsed)
         FUN_00c55dd0(entity12b8.get(), holder, 0);
     if (!entity1490.get()->parent)
         FUN_00c55dd0(entity1490.get(), holder, 0);
-    /* 0x71a0f1 to 0x71a11c: the ragdoll, the animation, then what the ragdoll holds at +0x258 */
-    if (child && animation && child->held258.get()) {
-        /* 0x71a122 to 0x71a17e: the ragdoll's RagdollController, the walk in line under the readers' count */
-        Object016b9f78 *controller = /* derived name */
-            static_cast<Object016b9f78 *>(child->componentInLine(D_5947510));
-        if (controller && !controller->unknown34) {
-            /* 0x71a1aa to 0x71a314: one writer's place for each RdNode, the count read once (0x71a1aa) */
-            const unsigned count = child->rdNodes().size();
-            controller->writers().setSize(count);
-            /* 0x71a316 on: the index signed (`movsxd r14, r12d`, 0x71a36f), the count read again (0x71a316) */
-            for (int i = 0; i < child->rdNodes().size(); ++i) {
-                Object016d21d8 *writer = makeNodePropertyWriter(); /* derived name */
-                writer->boneName = child->rdNodes().at(i).get()->boneName;
-                controller->writers().slot(i).set(writer);
-            }
-            /* 0x71a4bd to 0x71a621: the controller's own writer made (the slot's address ahead of the
+    /* derived name: the ragdoll the step is handed to: null (0x71a0ef), the node's where it has one
+     * (0x71a106, 0x71a116); kept to the step's end (0x71b2b3) and read there alone (0x71e7cf) */
+    Object016d2178 *driven = 0;
+    /* 0x71a0f1 to 0x71a11c: the ragdoll, the animation's pose, then what the ragdoll holds at
+     * +0x258 */
+    if (child) {
+        driven = child;
+        if (pose && child->held258.get()) {
+            /* 0x71a122 to 0x71a17e: the ragdoll's RagdollController, the walk in line under the readers' count */
+            Object016b9f78 *controller = /* derived name */
+                static_cast<Object016b9f78 *>(child->componentInLine(D_5947510));
+            if (controller && !controller->unknown34) {
+                /* 0x71a1aa to 0x71a314: one writer's place for each RdNode, the count read once (0x71a1aa) */
+                const unsigned count = child->rdNodes().size();
+                controller->writers().setSize(count);
+                /* 0x71a316 on: the index signed (`movsxd r14, r12d`, 0x71a36f), the count read again (0x71a316) */
+                for (int i = 0; i < child->rdNodes().size(); ++i) {
+                    Object016d21d8 *writer = makeNodePropertyWriter(); /* derived name */
+                    writer->boneName = child->rdNodes().at(i).get()->boneName;
+                    controller->writers().slot(i).set(writer);
+                }
+                /* 0x71a4bd to 0x71a621: the controller's own writer made (the slot's address ahead of the
              * call, 0x71a4e0), read back out of its slot (0x71a58a) and named */
-            controller->ragdollPropertyWriter.set(makeNodePropertyWriter());
-            controller->ragdollPropertyWriter.get()->boneName = Name(D_15b64a0, false);
-            /* 0x71a621 on: the debug writer, the same (0x71a647, 0x71a6f5) */
-            controller->debugPropertyWriter.set(makeNodePropertyWriter());
-            controller->debugPropertyWriter.get()->boneName = Name(D_15b9838, false);
-            /* 0x71a78c to 0x71a94b: the controller marked (0x71a794); the node read again out of
+                controller->ragdollPropertyWriter.set(makeNodePropertyWriter());
+                controller->ragdollPropertyWriter.get()->boneName = Name(D_15b64a0, false);
+                /* 0x71a621 on: the debug writer, the same (0x71a647, 0x71a6f5) */
+                controller->debugPropertyWriter.set(makeNodePropertyWriter());
+                controller->debugPropertyWriter.get()->boneName = Name(D_15b9838, false);
+                /* 0x71a78c to 0x71a94b: the controller marked (0x71a794); the node read again out of
              * the object (0x71a79c) and its snooper found by the walk in line (0x71a7a9 to
              * 0x71a801): the character's four bodies, its entities' and the ragdoll's entered */
-            controller->unknown34 = 1;
-            if (Object016b85e0 *owner = node) { /* derived name */
-                if (Object00cf14d0 *bodies =    /* derived name */
-                    static_cast<Object00cf14d0 *>(owner->componentInLine(D_5946918))) {
-                    FUN_00b01ae0(this, bodies);
-                    FUN_007267f0(this, bodies);
-                    FUN_00b00e00(this, bodies);
-                    for (const Ref00503fb0<Object016b85e0> *entry = entitiesec0.begin(),
-                                                           *last = entitiesec0.end();
-                         entry != last; ++entry)
-                        FUN_00cf0e60(bodies, entry->get(), 0);
-                    if (owner->isKindOf(D_59453d8)) {
-                        if (Object016d2178 *ragdoll = FUN_00ca30a0(owner)) {
-                            FUN_00cf0e60(bodies, ragdoll, 1);
-                            ragdoll->held4b0.set(bodies);
+                controller->unknown34 = 1;
+                if (Object016b85e0 *owner = node) { /* derived name */
+                    if (Object00cf14d0 *bodies =    /* derived name */
+                        static_cast<Object00cf14d0 *>(owner->componentInLine(D_5946918))) {
+                        FUN_00b01ae0(this, bodies);
+                        FUN_007267f0(this, bodies);
+                        FUN_00b00e00(this, bodies);
+                        for (const Ref00503fb0<Object016b85e0> *entry = entitiesec0.begin(),
+                                                               *last = entitiesec0.end();
+                             entry != last; ++entry)
+                            FUN_00cf0e60(bodies, entry->get(), 0);
+                        if (owner->isKindOf(D_59453d8)) {
+                            if (Object016d2178 *ragdoll = FUN_00ca30a0(owner)) {
+                                FUN_00cf0e60(bodies, ragdoll, 1);
+                                ragdoll->held4b0.set(bodies);
+                            }
                         }
                     }
                 }
             }
-        }
-        /* 0x71a94b to 0x71aafb: the ragdoll's RagdollDriver by the walk in line. The animation is
+            /* 0x71a94b to 0x71aafb: the ragdoll's RagdollDriver by the walk in line. The animation is
          * kept (0x71a9ce); the first pose is made over the model's own placements where the ragdoll
          * holds a model (0x71a9d2 to 0x71aa08), the second over the ragdoll's, brought up to date
          * (0x71aa0d to 0x71aaf6: FUN_00c13b80 in line, its mode 2). Inferred: the object at +0x258
          * is the model (its +0x250 read as the transforms, 0x71a9de) */
-        Object016b9fe8 *driver = /* derived name */
-            static_cast<Object016b9fe8 *>(child->componentInLine(D_5947a50));
-        if (driver && !driver->unknown34) {
-            driver->animation = pose;
-            const Entry00c14000 *placements = 0; /* derived name */
-            if (Model0148a5e0 *owned = child->held258.get())
-                placements = owned->transforms->entries;
-            FUN_00c13b80(&driver->unknown50, &child->values2e8, placements != 0, placements, 0);
-            FUN_00c13b80(&driver->unknowna8, &child->values300, 2,
-                         currentPlacements(&child->unknown410), 0);
-            /* 0x71aafe to 0x71ad00: a record and a reset count for each RdNode, the count read
+            Object016b9fe8 *driver = /* derived name */
+                static_cast<Object016b9fe8 *>(child->componentInLine(D_5947a50));
+            if (driver && !driver->unknown34) {
+                driver->animation = pose;
+                const Entry00c14000 *placements = 0; /* derived name */
+                if (Model0148a5e0 *owned = child->held258.get())
+                    placements = owned->transforms->entries;
+                FUN_00c13b80(&driver->unknown50, &child->values2e8, placements != 0, placements, 0);
+                FUN_00c13b80(&driver->unknowna8, &child->values300, 2,
+                             currentPlacements(&child->unknown410), 0);
+                /* 0x71aafe to 0x71ad00: a record and a reset count for each RdNode, the count read
              * once (0x71aafe); each array sized through its owner (slots 5 and 4: 0x71ab66,
              * 0x71ab7e; 0x71ac90, 0x71aca8), every record then set again as it is made (0x71ac0f
              * to 0x71ac1e) and every count cleared (0x71aceb), the array's size read at each turn
              * (0x71ac24, 0x71acf2); then the driver's mark (0x71ad00) */
-            const unsigned count = child->rdNodes().size();
-            driver->unknown138.setSizeOwned(count);
-            for (unsigned i = 0; i < driver->unknown138.size(); ++i)
-                driver->unknown138[i] = Entry016b9fe8();
-            driver->rigidBodyResetCount.setSizeOwned(count);
-            for (unsigned i = 0; i < driver->rigidBodyResetCount.size(); ++i)
-                driver->rigidBodyResetCount[i] = 0;
-            driver->unknown34 = 1;
-        }
-        /* 0x71ad08 to 0x71af0f: the ragdoll's RagdollPenetrationSolver by the walk in line: a
+                const unsigned count = child->rdNodes().size();
+                driver->unknown138.setSizeOwned(count);
+                for (unsigned i = 0; i < driver->unknown138.size(); ++i)
+                    driver->unknown138[i] = Entry016b9fe8();
+                driver->rigidBodyResetCount.setSizeOwned(count);
+                for (unsigned i = 0; i < driver->rigidBodyResetCount.size(); ++i)
+                    driver->rigidBodyResetCount[i] = 0;
+                driver->unknown34 = 1;
+            }
+            /* 0x71ad08 to 0x71af0f: the ragdoll's RagdollPenetrationSolver by the walk in line: a
          * word for each of the ragdoll's parentIndices, cleared (0x71ad90 to 0x71ae33, the count
          * read once, 0x71ad8a), a query of the scene made for each (new[], 0x71ae35 to 0x71ae7d),
          * room for one sample for each Constraint (0x71ae84 to 0x71af00), the mark (0x71af07) */
-        Object016ba0e8 *solver = /* derived name */
-            static_cast<Object016ba0e8 *>(child->componentInLine(D_5947f10));
-        if (solver && !solver->unknown34) {
-            const unsigned count = child->parentIndices.size();
-            solver->array50.setSizeOwned(count);
-            for (unsigned i = 0; i < solver->array50.size(); ++i)
-                solver->array50[i] = 0;
-            solver->elements = new Member013455b0[count];
-            solver->samples.clearOwned(child->Constraint.size());
-            solver->unknown34 = 1;
-        }
-        /* 0x71af14 to 0x71af94: the ragdoll's RagdollConstraintController by the walk in line: the
+            Object016ba0e8 *solver = /* derived name */
+                static_cast<Object016ba0e8 *>(child->componentInLine(D_5947f10));
+            if (solver && !solver->unknown34) {
+                const unsigned count = child->parentIndices.size();
+                solver->array50.setSizeOwned(count);
+                for (unsigned i = 0; i < solver->array50.size(); ++i)
+                    solver->array50[i] = 0;
+                solver->elements = new Member013455b0[count];
+                solver->samples.clearOwned(child->Constraint.size());
+                solver->unknown34 = 1;
+            }
+            /* 0x71af14 to 0x71af94: the ragdoll's RagdollConstraintController by the walk in line: the
          * node as its model's class (0x71af85), the animation (0x71af89), the mark (0x71af8d).
          * Looked for whether a penetration solver was found or not (`je 0x71af0f` at 0x71ad74 and
          * `jne 0x71af0f` at 0x71ad7f, the walk at 0x71af14) */
-        Object007ac460 *constraints = /* derived name */
-            static_cast<Object007ac460 *>(child->componentInLine(D_58188a0));
-        if (constraints && !constraints->unknown34) {
-            constraints->character = character;
-            constraints->unknown48 = pose;
-            constraints->unknown34 = 1;
-        }
-        /* 0x71af94 to 0x71b098: the ragdoll's RagdollRootPenetrationSolver by the walk in line:
+            Object007ac460 *constraints = /* derived name */
+                static_cast<Object007ac460 *>(child->componentInLine(D_58188a0));
+            if (constraints && !constraints->unknown34) {
+                constraints->character = character;
+                constraints->unknown48 = pose;
+                constraints->unknown34 = 1;
+            }
+            /* 0x71af94 to 0x71b098: the ragdoll's RagdollRootPenetrationSolver by the walk in line:
          * the node as its model's class (0x71b00c), THE MARK FIRST (0x71b010), the RdNodes' count
          * (0x71b025), a query of the scene made for each (new[], 0x71b030 to 0x71b073), a word for
          * each (0x71b07a to 0x71b091: the count read again out of the solver, 0x71b068) */
-        Object016adec8 *root = /* derived name */
-            static_cast<Object016adec8 *>(child->componentInLine(D_5818de0));
-        if (root && !root->unknown34) {
-            root->character = character;
-            root->unknown34 = 1;
-            root->unknown328 = child->rdNodes().size();
-            root->elements = new Member013455b0[root->unknown328];
-            root->block320 = new int[root->unknown328];
-        }
-        /* 0x71b098 to 0x71b25b: the character's own pose (+0x1aa0) made again over the animation's
+            Object016adec8 *root = /* derived name */
+                static_cast<Object016adec8 *>(child->componentInLine(D_5818de0));
+            if (root && !root->unknown34) {
+                root->character = character;
+                root->unknown34 = 1;
+                root->unknown328 = child->rdNodes().size();
+                root->elements = new Member013455b0[root->unknown328];
+                root->block320 = new int[root->unknown328];
+            }
+            /* 0x71b098 to 0x71b25b: the character's own pose (+0x1aa0) made again over the animation's
          * where their counts differ (0x71b0ac): emptied (reset() in line, 0x71b0b9 to 0x71b150);
          * the animation's first table brought up to date (0x71b15b to 0x71b1a1: each entry marked
          * 1 handed to FUN_00c140b0, the count read at each turn, 0x71b196); and where it has such
          * a table (0x71b1bf) its entries copied in as FUN_00c13b80 does in its mode 1 (in line,
          * 0x71b1c8 to 0x71b246) */
-        if (pose->count != unknown1aa0.count) {
-            unknown1aa0.reset();
-            if (!pose->first) {
-                for (unsigned i = 0; i < pose->count; ++i) {
-                    if (pose->marks[i] & 1) {
-                        FUN_00c140b0(pose, i);
-                        pose->marks[i] &= ~1;
+            if (pose->count != unknown1aa0.count) {
+                unknown1aa0.reset();
+                if (!pose->first) {
+                    for (unsigned i = 0; i < pose->count; ++i) {
+                        if (pose->marks[i] & 1) {
+                            FUN_00c140b0(pose, i);
+                            pose->marks[i] &= ~1;
+                        }
                     }
+                    pose->first = 1;
                 }
-                pose->first = 1;
+                if (const Entry00c14000 *entries = pose->entries38)
+                    FUN_00c13b80(&unknown1aa0, &pose->parents, 1, entries, 0);
             }
-            if (const Entry00c14000 *entries = pose->entries38)
-                FUN_00c13b80(&unknown1aa0, &pose->parents, 1, entries, 0);
         }
     }
     /* 0x71b25b to 0x71b2a6: one condition, its other way 0x71e810: the model (0x71b25b), the two
@@ -714,11 +721,11 @@ void Object016ac7c8::FUN_00719c40(float elapsed)
                                      &command))
                         command.get()->slot4(delta);
                 }
-                const Quaternion inverse(-rotDelta.xyzw.x, -rotDelta.xyzw.y, -rotDelta.xyzw.z,
-                                         rotDelta.xyzw.w);
-                Quaternion turn;
-                FUN_013439c0(&turn.xyzw, &inverse.xyzw, &delta.rotDelta.xyzw);
-                rotateBy(commandsRotation.xyzw, turn.xyzw);
+                rotateBy(commandsRotation.xyzw,
+                         product(Quaternion(-rotDelta.xyzw.x, -rotDelta.xyzw.y, -rotDelta.xyzw.z,
+                                            rotDelta.xyzw.w),
+                                 delta.rotDelta)
+                             .xyzw);
                 add(commandsPosition,
                     Float4A(delta.posDelta.x - posDelta.x, delta.posDelta.y - posDelta.y,
                             delta.posDelta.z - posDelta.z, 0.0f));
@@ -729,8 +736,8 @@ void Object016ac7c8::FUN_00719c40(float elapsed)
         /* 0x71c3fa to 0x71c47a: where the dynamics in force ask for it (+0x24), the step's turn put
          * between the limits, as FUN_007204d0 does behind the dynamics (FUN_00725d60, 0x71c448) */
         if (current->unknown24.unknown0) {
-            const Quaternion turned = product(step.rotationd0, rotDelta);
-            const Quaternion limited = FUN_00725d60(turned, &limits); /* derived name */
+            const Quaternion limited =
+                FUN_00725d60(product(step.rotationd0, rotDelta), &limits); /* derived name */
             rotateBy(rotDelta.xyzw, limited.xyzw);
         }
         current->slot8(&step);
@@ -975,19 +982,19 @@ void Object016ac7c8::FUN_00719c40(float elapsed)
                 const Quaternion turn(Object0020d4b0(front, way).rotation);
                 const float angle = anglesOf(turn.xyzw).y;
                 sensors.recordC0.condorLandingPlaceSensorAngle =
-                    clampTo(angle < 0.0f ? angle + 360.0f : angle, 0.0f, 360.0f);
+                    clampBetween(angle >= 0.0f ? angle : angle + 360.0f, 0.0f, 360.0f);
                 /* 0x71db6d to 0x71ddca: the way the camera looks, level, turned to the stick's side;
                  * his front where the stick is let go (0x71dc5b). The stick is read ahead of the
                  * test for a sensor (0x71dbe9, 0x71dd2f) */
                 const CharacterSensorExt *sensor =
                     static_cast<CharacterSensorExt *>(holder->componentInLine(D_5814678));
                 const float magnitude = sensor->AnalogStickLeft_NormMagnitude;
-                const Float4A view = turnedPoint(Float4A(-VECTOR_Z.floats().x, -VECTOR_Z.floats().y,
-                                                         -VECTOR_Z.floats().z, VECTOR_Z.floats().w),
-                                                 D_57c9390->cameras()->rotation.xyzw);
+                const Float4A view =
+                    turnedPoint(Float4A(oppositeZ()), D_57c9390->cameras()->rotation.xyzw);
                 Float4A look;
                 if (magnitude < VECTOR_EPSILON_VALUE) {
-                    look = front;
+                    /* four floats in turn (0x71dc66 to 0x71dc9b) */
+                    look.set(front.x, front.y, front.z, front.w);
                 } else {
                     const float lengthSquared = view.x * view.x + view.z * view.z;
                     const float scale = lengthSquared - VECTOR_EPSILON_SQ_VALUE > 0.0f
@@ -1162,15 +1169,16 @@ void Object016ac7c8::FUN_00719c40(float elapsed)
          * own or the collider's, each with a bit that keeps it down */
         const Float4Data &limitLanes = limits.unknownf0;
         const Quaternion limitTurn = /* derived name */
-            !(ColliderFlags & 0x40) ? Quaternion(limitLanes) : Quaternion(Float4A(VECTOR_W));
-        FUN_00b06810(this, &step, &limitTurn,
-                     !(ColliderFlags & 0x10) &&
-                         ((ColliderFlags & 8) | current->unknown24.unknown30) != 0,
-                     !(ColliderFlags & 0x100) &&
-                         ((ColliderFlags & 0x80) | current->unknown24.unknown34) != 0);
-        /* 0x71e7be to 0x71e80b: the ragdoll is given the step's turn and place ahead of this (its
-         * +0x470 and +0x480: not written) */
+            !(ColliderFlags & 0x40) ? Quaternion(limitLanes) : Quaternion(VECTOR_W);
+        FUN_00b06810(
+            this, &step, &limitTurn,
+            ColliderFlags & 0x10 ? 0 : ((ColliderFlags & 8) | current->unknown24.unknown30) != 0,
+            ColliderFlags & 0x100 ? 0
+                                  : ((ColliderFlags & 0x80) | current->unknown24.unknown34) != 0);
+        /* 0x71e7be to 0x71e80b: the ragdoll is given the step's turn and place */
         if (child) {
+            driven->stepRotation = stepTurn;
+            driven->stepPosition = stepPlace;
             if (!(leftOut & 0x81) && leftOut & 0x100)
                 FUN_0072e720(this, &step);
         }

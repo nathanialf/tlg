@@ -7,8 +7,8 @@
  * (point_distance.cpp) */
 float pointDistance(Float4A from, Float4A to);
 
-/* derived name: the product of two vectors' first three lanes, both taken by
- * value (point_distance.cpp) */
-float dotProduct(Float4A a, Float4A b);
+/* derived name: the product of two vectors' first three lanes
+ * (point_distance.cpp) */
+float dotProduct(const Float4A &a, const Float4A &b);
 
 #endif
