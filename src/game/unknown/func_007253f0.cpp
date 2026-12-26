@@ -235,9 +235,9 @@ static inline void commandAll(Object016a76f8 *geometry, int kind) /* derived nam
  * (0x719e7a joins at 0x719ee9, ahead of 0x719f01). To 0x71a0ef: the object at +0xb38 put under the
  * node where it is under another, a mass asked for given to the body, the four nodes of the
  * character's own put under its node. */
-// NONMATCHING: written to the emptying of the controller's proxy commands behind slot 7 (0x71bf8a
-// to 0x71c011: the look-up in line, then FUN_01344d90; the loop of 0x71c011 is not written) of
-// 0x719c40 to 0x71f1f8. What stands behind it (0x71c011 to 0x71e810)
+// NONMATCHING: written to the filling of the controller's proxy commands behind slot 7 (0x71bf8a
+// to 0x71c046: the look-up in line, FUN_01344d90, then the loop of FUN_01344a20) of
+// 0x719c40 to 0x71f1f8. What stands behind it (0x71c046 to 0x71e810)
 // is not written, and so the byte the base sets at 0x71b7d2 (kept at [rsp + 0x48] for
 // 0x71c0b4) has no reader in this text yet. The two names'
 // second argument is `false`: the zero in ecx where
@@ -632,6 +632,10 @@ void Object016ac7c8::FUN_00719c40(float elapsed)
             CharacterControllerExt *commanded = /* derived name */
                 static_cast<CharacterControllerExt *>(holder->componentInLine(D_58143e0));
             commanded->proxyCommands.clear(0);
+            /* 0x71c011 to 0x71c046: the animation's names put there one by one (FUN_01344a20,
+             * 0x71c034), the count read again each turn */
+            for (unsigned i = 0; i < animation->proxyCommands.size(); ++i)
+                commanded->proxyCommands.add(animation->proxyCommands.at(i));
         }
     }
 }

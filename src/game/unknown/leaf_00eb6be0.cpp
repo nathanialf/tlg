@@ -56,7 +56,7 @@
 static float fraction(float value) /* derived name */
 {
     const float part = value - (float)(int)value;
-    return value < 0.0f ? part + 1.0f : part;
+    return value >= 0.0f ? part : part + 1.0f;
 }
 
 /* the four floats at 0x5a8dd80, read one by one (`vbroadcastss` at 0xeb938c
@@ -378,11 +378,11 @@ void Object00eb3c90::FUN_00eb6be0(Object016ba7f8 *emitter) /* derived name */
                  * after 0xeb7831 */
                 if (emitter->FUN_000790c0() >= 0.0f)
                     emitter->FUN_000790c0();
-                const float side = x * frame->rows[0].x + y * frame->rows[1].x +
-                                   z * frame->rows[2].x + frame->rows[3].x;
-                const float front = x * frame->rows[0].z + y * frame->rows[1].z +
-                                    z * frame->rows[2].z + frame->rows[3].z;
-                const float turn = atan2f(side, -front) * 0.15915494f;
+                /* the place's side and front in the listener's frame as one
+                 * pair (two lanes of one register from 0xeb7831 to 0xeb7894,
+                 * the front taken out at 0xeb7898) */
+                const Float2 flat = frame->sideAndFront(x, y, z);
+                const float turn = atan2f(flat.x, -flat.y) * 0.15915494f;
                 FUN_00ed73d0(entry->handle(), turn, 1.0f);
             }
             if (owner->variables20[15] >= 0) {
@@ -764,21 +764,15 @@ void Object00eb3c90::FUN_00eb6be0(Object016ba7f8 *emitter) /* derived name */
                 if (mode & 0x20000) {
                     if (emitter->FUN_000790c0() >= 0.0f)
                         emitter->FUN_000790c0();
-                    const float side = point.x * frame->rows[0].x + point.y * frame->rows[1].x +
-                                       point.z * frame->rows[2].x + frame->rows[3].x;
-                    const float front = point.x * frame->rows[0].z + point.y * frame->rows[1].z +
-                                        point.z * frame->rows[2].z + frame->rows[3].z;
-                    angle = atan2f(side, -front);
+                    const Float2 flat = frame->sideAndFront(point.x, point.y, point.z);
+                    angle = atan2f(flat.x, -flat.y);
                 } else {
                     const float radius = emitter->FUN_000790c0() >= 0.0f ? emitter->FUN_000790c0()
                                                                          : frame->unknown80;
-                    const float side = point.x * frame->rows[0].x + point.y * frame->rows[1].x +
-                                       point.z * frame->rows[2].x + frame->rows[3].x;
-                    const float front = point.x * frame->rows[0].z + point.y * frame->rows[1].z +
-                                        point.z * frame->rows[2].z + frame->rows[3].z;
-                    angle = atan2f(side, -front);
+                    const Float2 flat = frame->sideAndFront(point.x, point.y, point.z);
+                    angle = atan2f(flat.x, -flat.y);
                     if (radius > 0.0f) {
-                        const float square = side * side + front * front;
+                        const float square = flat.x * flat.x + flat.y * flat.y;
                         if (square < radius * radius)
                             width = sqrtf(square) / radius;
                     }

@@ -131,8 +131,8 @@ void FUN_00a69120(int *index, float *distance, Float4A *place, const Float4A *fi
  * reads this file's own copies of the vector constants (VECTOR_EPSILON at 0x209b05, VECTOR_ONE at
  * 0x209b0d and 0x209b25: 0x5828b40 and 0x5828b50), which the initializer fills; the link inlined
  * it in FUN_00208ba0, its one caller, and the base holds no copy (config/inlined.base.txt).
- * Written to 0x209f8d: the place on the second segment of the triangle's record (0x209d68 to
- * 0x20a02f) and 0x20a036 on are not written */
+ * Written to 0x20a02f: 0x20a036 on is not written, so the index, the distance and the place have
+ * no reader yet */
 void nearestToContact(Array01343a80<Record01344560> *contacts, const Record0020c3c0 *contact,
                       const Owner05943280 *heap, const void *unknown0,
                       const Array01343a80<Record00220c10> *triangles, int groundMask, int triangle,
@@ -162,11 +162,25 @@ void nearestToContact(Array01343a80<Record01344560> *contacts, const Record0020c
      * triangle against -1 (0x209cb1, 0x209d1d), then the search (0x209d23 to 0x209d62) */
     const int record = triangle != -1 ? contactOfTriangle(*contacts, triangle) : -1;
 
-    /* where no record is of it (the place on a record's second segment, 0x209d68 to 0x20a02f, is
-     * not written) and the level direction is not zero (0x209e99 to 0x209ead): the search along
-     * the two ends, against the direction turned about with w 1 (0x209f24 to 0x209f60), sixteen
-     * arguments (0x209f8d) */
-    if (record < 0 && (level.x != 0.0f || level.y != 0.0f || level.z != 0.0f)) {
+    if (record >= 0) {
+        /* where a record is of it: the place on that record's second segment nearest to this
+         * unit's VECTOR_W (0x209d68 to 0x20a02f; 0x209d6e, 0x209d7c and 0x209d9c read 0x5828b30);
+         * nearestOnSegment() is tlg_game_record01344560.h's. Its two answers are held here and
+         * copied out behind it, as FUN_00a6cc50 does (0xa6ce05 to 0xa6ce1b): the base keeps the
+         * place along the segment as a 32-bit integer to the join (0x209e7b, 0x209fc3, 0x209ff9)
+         * and stores there, in this order, the place (0x209fff), the record as the index
+         * (0x20a01d, [rsp+0x4ac]) and the place along where the distance stands (0x20a024,
+         * [rsp+0x4a8]) */
+        Float4A nearest;
+        float along;
+        nearestOnSegment(contacts->at(record), VECTOR_W.floats(), nearest, along);
+        place = nearest;
+        index = record;
+        distance = along;
+    } else if (level.x != 0.0f || level.y != 0.0f || level.z != 0.0f) {
+        /* where none is and the level direction is not zero (0x209e99 to 0x209ead): the search
+         * along the two ends, against the direction turned about with w 1 (0x209f24 to
+         * 0x209f60), sixteen arguments (0x209f8d) */
         const Float4A away(-level.x, -level.y, -level.z, 1.0f);
         FUN_00a69120(&index, &distance, &place, &behind, &ahead, &away, 1, number, answer, 0,
                      triangles, contacts, contact, groundMask, unknown0, heap);

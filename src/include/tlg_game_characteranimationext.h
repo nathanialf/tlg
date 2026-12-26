@@ -75,7 +75,13 @@ struct CharacterAnimationExt : AnimationExt {
     u8 unknown4850[0x1d0];
     Ref00503fb0<CustomAnimationClip> customAnimationClip; /* +0x4a20: "CustomAnimationClip" */
     Object011309eb *unknown4a28;                          /* +0x4a28 (0x11309eb) */
-    u8 unknown4a30[0x390];
+    u8 unknown4a30[0xf0];
+    /* +0x4b20: the names FUN_00719c40 hands to the controller's "ProxyCommands" each step (the
+     * block at +0x4b20 read by fours, the count at +0x4b28 read again each turn: 0x71c011 to
+     * 0x71c044). The element type is INFERRED from FUN_01344a20's argument
+     * (Array05943280<Name>::add); the array's layer was not read (the constructor's bytes) */
+    Array05943280<Name> proxyCommands; /* derived name */
+    u8 unknown4b38[0x288];
     /* +0x4dc0: the markers the clips posted (the count at +0x4dc8, FUN_00719c40 0x71b759). The
      * element type is INFERRED: the registered AnimationMarker, by the names FUN_00719c40 reads
      * at +0x34 and +0x38 of each (0x71b77c, 0x71b789) */
@@ -89,6 +95,7 @@ static_assert(sizeof(CharacterAnimationExt) == 0x4e40 &&
                   __builtin_offsetof(CharacterAnimationExt, parts) == 0x47d8 &&
                   __builtin_offsetof(CharacterAnimationExt, baseParts) == 0x4838 &&
                   __builtin_offsetof(CharacterAnimationExt, customAnimationClip) == 0x4a20 &&
+                  __builtin_offsetof(CharacterAnimationExt, proxyCommands) == 0x4b20 &&
                   __builtin_offsetof(CharacterAnimationExt, isSoundMarkerOff) == 0x4e00,
               "CharacterAnimationExt's registered layout");
 

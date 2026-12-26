@@ -31,20 +31,28 @@ void between(Float4 *out, const Float4 &a, const Float4 &b, float t) /* derived 
  * before anything is asked of them (0x75613f, 0x756144: each end read whole,
  * every later use a lane of the copy; 0x75612d to 0x756139: the normal's
  * three lanes, each then made a pair where it was read, 0x756156 to
- * 0x756160); the nearer end is stored with its own distance in each arm
- * (0x756234, 0x756330 to 0x756334) */
-// NONMATCHING: 744 of 748 bytes, 123 of 175 instructions alike as last measured on the text kept before this one (p84a: the normal's lanes read out of the record at each use): there one lane of the normal was made a pair ahead of the height's sums and the other two late, each before its product, where the base makes the three together (0x756156 to 0x756160); the two tests at the end are two blocks where the base reads the tracker's float before the limit's test (0x756340, 0x756347)
-void FUN_007560c0(Part00799560 *part, TrackerC00799560 *tracker, const Float4A &turn,
+ * 0x756160). Each end's side of the plane is the normal's product with the
+ * end, lane by lane, and then the three lanes' sum (0x756184 to 0x75619e:
+ * the three products of the two ends, ahead of both sums at 0x7561a2 and
+ * 0x7561a6; leaf_00ff5c30.cpp has the same figure in a row); the nearer end
+ * is stored with its own distance in each arm (0x756234, 0x756330 to
+ * 0x756334). The part and the tracker are taken by reference, as
+ * leaf_00799560.cpp holds them: what the tracker holds is read ahead of its
+ * own test, apart from the compare (0x756340, 0x756347) */
+// NONMATCHING: 748 of 748 bytes, 175 of 175 instructions, 170 alike (round 2590C): b's y and z stand in each other's registers (0x756248, 0x75624c), and the b arm stores the end before it copies the distance (0x756330, 0x756334)
+void FUN_007560c0(Part00799560 &part, TrackerC00799560 &tracker, const Float4A &turn,
                   const Float4A &point, const Float4A &origin, float limit) /* derived name */
 {
-    for (unsigned i = 0; i < part->records.size(); ++i) {
-        PathPoint00b0bbf0 &record = part->records.at(i);
+    for (unsigned i = 0; i < part.records.size(); ++i) {
+        PathPoint00b0bbf0 &record = part.records.at(i);
         const Float4 a = record.position;
         const Float4 b = record.end;
         const Float4 normal = record.normal;
         const float height = normal.x * origin.x + normal.y * origin.y + normal.z * origin.z;
-        const float sideA = normal.x * a.x + normal.y * a.y + normal.z * a.z - height;
-        const float sideB = normal.x * b.x + normal.y * b.y + normal.z * b.z - height;
+        const Float4 productA(normal.x * a.x, normal.y * a.y, normal.z * a.z, 0.0f);
+        const float sideA = productA.x + productA.y + productA.z - height;
+        const Float4 productB(normal.x * b.x, normal.y * b.y, normal.z * b.z, 0.0f);
+        const float sideB = productB.x + productB.y + productB.z - height;
         Float4A place;
         float away;
         if (sideB * sideA > 0.0f) {
@@ -68,7 +76,7 @@ void FUN_007560c0(Part00799560 *part, TrackerC00799560 *tracker, const Float4A &
         }
         if (away > limit)
             continue;
-        if (tracker->values.unknown34 > away)
-            FUN_00755d60(part, tracker, i, &record, place, turn, point, origin);
+        if (tracker.values.unknown34 > away)
+            FUN_00755d60(&part, &tracker, i, &record, place, turn, point, origin);
     }
 }

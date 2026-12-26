@@ -86,3 +86,5 @@ _Z24sceSndxInstanceDoReleasej
 _Z26sceSndxInstanceGetFadeInfoj
 # What the job of one record of a section's contacts does behind its arrays, inlined in FUN_00208ba0 (0x209abf on):
 _Z16nearestToContactP13Array01343a80I14Record01344560EPK14Record0020c3c0PK13Owner05943280PKvPKS_I14Record00220c10EiiRK7Float4A
+# The place's side and front in the listener's frame, inlined in FUN_00eb6be0 (0xeb7831, 0xeb8fab, 0xeb905c):
+_ZNK18SoundListenerFrame12sideAndFrontEfff

@@ -355,16 +355,15 @@ void Object016ad548::slot9(const Start00774760 *step)
     point.y = edge.side.y * distance + edge.position.y;
     point.z = edge.side.z * distance + edge.position.z;
     point.w = edge.position.w;
-    Float4 rotation;
-    rotation = step->rotationd0.xyzw.unaligned();
+    Vector4 rotation(step->rotationd0.xyzw.unaligned());
     Float4A reference;
     if (name138 == D_5818344) {
         reference = Float4A(VECTOR_Y);
     } else {
-        const float x = rotation.x;
-        const float y = rotation.y;
-        const float z = rotation.z;
-        const float w = rotation.w;
+        const float x = rotation.floats().x;
+        const float y = rotation.floats().y;
+        const float z = rotation.floats().z;
+        const float w = rotation.floats().w;
         const float scale = 1.0f / ((y * y + x * x) + (z * z + w * w));
         reference.x = scale * ((y * x - w * z) * 2.0f);
         reference.y = (y * y - x * x - z * z + w * w) * scale;
@@ -387,5 +386,5 @@ void Object016ad548::slot9(const Start00774760 *step)
     Float4A up;
     FUN_007a5d90(&up.x, walker.edges, record.found, record.unknown50, 0, unknown68->unknown5694,
                  record.unknown34);
-    FUN_00790760(&rotation, found.side, reference, up);
+    FUN_00790760(&rotation.floats().unaligned(), found.side, reference, up);
 }

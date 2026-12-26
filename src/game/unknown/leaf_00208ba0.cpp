@@ -73,7 +73,7 @@ void FUN_00a67170(Array01343a80<Record01344560> *contacts, Array01343a80<u32> *f
 // again as the inverse of its first four, the triangles met again, the blocks for two hundred
 // records, two hundred words and two results, which have no reader yet) and the one call of
 // nearestToContact() (func_00a682a0.cpp), which holds what stands behind 0x209abf as far as it is
-// written (to 0x209f8d, without the place on the triangle's record). The three blocks, the task's
+// written (to 0x20a02f, with the place on the triangle's record). The three blocks, the task's
 // +0x48 and +0x44 (0x209a09, 0x209a18) and the five words of what 0x209a2a reads (0x209a4f to
 // 0x209a5c) are not handed over yet: they have no reader in the text written; three other words
 // of +0x68 are not read yet.
