@@ -19,9 +19,24 @@ struct WayEnds01367690 { /* derived name */
 
     WayEnds01367690(const Float4 &from_, const Float4 &to_) : from(from_), to(to_) {}
 
+    /* derived name: an edge's two points in the order the way is gone, the first one first where
+     * `forward` (leaf_00759270.cpp) */
+    static WayEnds01367690 ordered(const Float4A &first, const Float4A &second, bool forward);
+
     Float4A from; /* +0x0 */
     Float4A to;   /* +0x10 */
 };
+
+/* derived name: how far `point` stands off the plane whose normal is `side` and which lies
+ * `offset` along it. FUN_0078e160 has it four times in line, each time as one chain that starts
+ * with the first product less the offset (0x78e59b to 0x78e5a7 and 0x78e5ba to 0x78e5c2 in the
+ * first share, 0x78e95e to 0x78e967 and 0x78e97e to 0x78e986 in the second): the sum of the three
+ * products is never a value of its own there, so the two readers of one end are two calls of
+ * this, not one sum read twice */
+inline float offPlane(const Float4 &side, const Float4A &point, float offset)
+{
+    return point.x * side.x + point.y * side.y + point.z * side.z - offset;
+}
 
 /* derived names: the member at +0x1c0 of the object FUN_01367690 resets
  * (leaf_01367690.cpp): five vectors at +0x0, a

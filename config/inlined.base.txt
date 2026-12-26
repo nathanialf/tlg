@@ -99,6 +99,7 @@ _Z13pointDistance7Float4AS_
 _Z10dotProductRK7Float4AS1_
 _ZpLR7Float4ARK14Vector01063ac0
 _Z7layFootR15Results013da830R13Track016d5458RK8FootHitsm
+_ZN14Object016c0ed85setUpEv
 _ZNK8FootHits5shareEm
 _ZplRK14Vector0077bac07Float4A
 # A point's x, y and z set, FUN_0021da40's helper, inlined in FUN_00208ba0 (0x20917c to 0x20918e, 0x2092c5 to 0x2092d7):
@@ -118,3 +119,6 @@ _Z12turnedTowardRK7Float4AS1_
 _Z11objectNamedRK4Name
 # The pitch's ratio of two distances, a member of soundlistenerframe.cpp (no -ffast-math there: the sum at 0xeb8d19 keeps its order), inlined in FUN_00eb6be0 (0xeb8c06 to 0xeb8d29); inferred:
 _ZNK18SoundListenerFrame12dopplerRatioE7Float4AS0_
+# The two ends of a way in walking order and the share of the way, functions of leaf_00759270.cpp, inlined in FUN_0078e160 and FUN_0078ef00 (the whole reads at 0x78e8fc, 0x78e900 behind the caller's sum); inferred:
+_ZN15WayEnds013676907orderedERK7Float4AS2_b
+_Z10shareOfWayPfRK6Float4fRK7Float4ARK15WayEnds01367690

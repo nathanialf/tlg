@@ -768,23 +768,25 @@ void Object016ac7c8::FUN_00719c40(float elapsed)
          * over the call, 0x71c67b), then what the last look for the ground left put back */
         const float ownStart = GeneralSensor_GroundDetectRayStartOffset;
         const float ownEnd = GeneralSensor_GroundDetectRayEndOffset;
-        float rayStart = ownStart;
-        float rayEnd = -ownEnd;
-        float rayX = 0.0f;
-        float rayZ = 0.0f;
+        /* derived names: the ray's two ends off the place it is cast from: added to the step's place
+         * (0x71cd31 to 0x71cda0) and to the hit's (0x71e410 to 0x71e501) */
+        Float4A rayStart(0.0f, ownStart, 0.0f, 0.0f);
+        Float4A rayEnd(0.0f, -ownEnd, 0.0f, 0.0f);
         groundRay.reset();
         /* 0x71c715 to 0x71c865: where the transit was told an association, the start of the ray is the
          * association's, or the character's own where that is below zero (0x71c743); unless bit 8 of
          * CustomProxyFlags is set (0x71c73b) it is eased to: begun anew where the association has
          * changed (0x71c74b), over the association's time or the default (0x71c78e) */
         if (associated) {
-            rayStart = association->GroundDetectRayStartOffset < 0.0f
-                           ? ownStart
-                           : association->GroundDetectRayStartOffset;
+            rayStart.y = association->GroundDetectRayStartOffset < 0.0f
+                             ? ownStart
+                             : association->GroundDetectRayStartOffset;
+            /* derived name: read beside the start (0x71c734), ahead of what the easing stores */
+            const float associationEnd = association->GroundDetectRayEndOffset;
             if (!(CustomProxyFlags & 0x100)) {
                 if (transitContext.m_Changed) {
                     groundRayStartFrom = groundRayStartCurrent;
-                    groundRayStartTo = rayStart;
+                    groundRayStartTo = rayStart.y;
                     groundRayStartTime = 0.0f;
                 }
                 const float duration = association->ColliderRigidBodyShapeInterpolateTime < 0.0f
@@ -794,14 +796,14 @@ void Object016ac7c8::FUN_00719c40(float elapsed)
                 groundRayStartCurrent =
                     groundRayStartFrom + (groundRayStartTo - groundRayStartFrom) * ratio;
                 groundRayStartTime = clampTo(groundRayStartTime + elapsed, 0.0f, duration);
-                rayStart = groundRayStartCurrent;
+                rayStart.y = groundRayStartCurrent;
             }
             /* 0x71c865 to 0x71cb1d: the ray's end, below the character: the association's where it
              * gives one; else, unless bit 10 of CustomProxyFlags is set (0x71c891) or the box at
              * +0x1310 is empty (0x71c881), the box's lowest corner, turned as the step leaves the
              * character, is taken in where it is below him (0x71caf7), with his own length under it */
-            if (association->GroundDetectRayEndOffset >= 0.0f) {
-                rayEnd = -association->GroundDetectRayEndOffset;
+            if (associationEnd >= 0.0f) {
+                rayEnd.y = -associationEnd;
             } else {
                 float lowest = 1000000000.0f;
                 if (!(unknown1310.x > unknown1320.x) && !(CustomProxyFlags & 0x400)) {
@@ -820,17 +822,15 @@ void Object016ac7c8::FUN_00719c40(float elapsed)
                     }
                 }
                 if (!(-lowest <= 0.0f))
-                    rayEnd = lowest - ownEnd;
+                    rayEnd.y = lowest - ownEnd;
             }
             /* 0x71cb27 to 0x71cd21: what the association moves the ray by, eased as the start is
              * unless bit 8 is set (0x71cb27), and turned as the step leaves the character */
             if (CustomProxyFlags & 0x100) {
                 const Float4A offset =
                     turnedPoint(association->GroundDetectRayOffsetMs, stepTurn.xyzw);
-                rayX = offset.x;
-                rayStart += offset.y;
-                rayEnd += offset.y;
-                rayZ = offset.z;
+                rayStart = Float4A(offset.x, rayStart.y + offset.y, offset.z, 0.0f);
+                rayEnd = Float4A(offset.x, rayEnd.y + offset.y, offset.z, 0.0f);
             } else {
                 if (transitContext.m_Changed) {
                     groundRayOffsetFrom = GeneralSensor_GroundDetectRayOffsetMsCurrent;
@@ -854,17 +854,15 @@ void Object016ac7c8::FUN_00719c40(float elapsed)
                             0.0f, duration);
                 const Float4A offset =
                     turnedPoint(GeneralSensor_GroundDetectRayOffsetMsCurrent, stepTurn.xyzw);
-                rayX = offset.x;
-                rayStart += offset.y;
-                rayEnd += offset.y;
-                rayZ = offset.z;
+                rayStart = Float4A(offset.x, rayStart.y + offset.y, offset.z, 0.0f);
+                rayEnd = Float4A(offset.x, rayEnd.y + offset.y, offset.z, 0.0f);
             }
         }
         /* 0x71cd25 to 0x71cda0: the two ends, from the place the step leaves the character at */
-        groundRay.rotation0 =
-            Float4A(stepPlace.x + rayX, stepPlace.y + rayStart, stepPlace.z + rayZ, stepPlace.w);
-        groundRay.rotation10 =
-            Float4A(stepPlace.x + rayX, stepPlace.y + rayEnd, stepPlace.z + rayZ, stepPlace.w);
+        groundRay.rotation0 = Float4A(stepPlace.x + rayStart.x, stepPlace.y + rayStart.y,
+                                      stepPlace.z + rayStart.z, stepPlace.w);
+        groundRay.rotation10 = Float4A(stepPlace.x + rayEnd.x, stepPlace.y + rayEnd.y,
+                                       stepPlace.z + rayEnd.z, stepPlace.w);
         /* 0x71cda7 to 0x71ce66: the ray of a jump to the front, as the step's record has the character
          * turned, brought down by the ground's pitch where that is below zero (0x71ce0c) */
         if (stepFlags & 0x100000) {
@@ -1144,10 +1142,10 @@ void Object016ac7c8::FUN_00719c40(float elapsed)
             const float x = step.pointe0.x - point.x;
             const float y = step.pointe0.y - point.y;
             const float z = step.pointe0.z - point.z;
-            const Float4A from(x + posDelta.x + rayX, y + posDelta.y + rayStart,
-                               z + posDelta.z + rayZ, step.pointe0.w);
-            const Float4A to(x + posDelta.x + rayX, y + posDelta.y + rayEnd, z + posDelta.z + rayZ,
-                             step.pointe0.w);
+            const Float4A from(x + posDelta.x + rayStart.x, y + posDelta.y + rayStart.y,
+                               z + posDelta.z + rayStart.z, step.pointe0.w);
+            const Float4A to(x + posDelta.x + rayEnd.x, y + posDelta.y + rayEnd.y,
+                             z + posDelta.z + rayEnd.z, step.pointe0.w);
             FUN_00215f30(&unknown14d0, landingHits->objects);
             unknown14d0.FUN_002160f0(from, to);
         }

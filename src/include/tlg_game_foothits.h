@@ -49,14 +49,11 @@ struct FootHits {
     /* how far down its ray the ground is (0x10384af, 0x1038acd, 0x1038c45, 0x1038d67): foothits.cpp */
     float share(unsigned long foot) const;
 
-    /* the point there (0x10384fe, 0x1038b2a, 0x1038c9c, 0x1038dae) */
+    /* the point there (0x10384fe, 0x1038b2a, 0x1038c9c, 0x1038dae): lerpPoint()'s, the end read
+     * ahead of the start (0x103851f and 0x1038525, 0x1038cb3 and 0x1038cb9) */
     Float4A point(unsigned long foot) const
     {
-        const float along = share(foot);
-        const Float4A &from = rays[foot].rotation0;
-        const Float4A &to = rays[foot].rotation10;
-        return Float4A(from.x + (to.x - from.x) * along, from.y + (to.y - from.y) * along,
-                       from.z + (to.z - from.z) * along, from.w);
+        return lerpPoint(rays[foot].rotation0, rays[foot].rotation10, share(foot));
     }
 
     Float4A normal(int foot) const;

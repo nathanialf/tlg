@@ -117,8 +117,9 @@ void FUN_00a67170(Array01343a80<Record01344560> *contacts, Array01343a80<u32> *f
     for (u32 i = 0; i < triangles->size(); ++i) {
         const Record00220c10 &triangle = triangles->at(i);
         Record01344560 record;
-        const Float4A up(contact->frame.rows[1]);
+        /* the contact's place, then its up: row 3 is read ahead of row 1 (0xa673f7, 0xa673fc) */
         const Float4A middle(contact->frame.rows[3]);
+        const Float4A up(contact->frame.rows[1]);
         /* the record's first two points, taken by their number (0xa676ee to 0xa67709), and whether
          * each is within reach (0xa67710, 0xa67793) */
         Vector013685a0 *const ends = &record.unknown0;
@@ -129,21 +130,24 @@ void FUN_00a67170(Array01343a80<Record01344560> *contacts, Array01343a80<u32> *f
             const Vector01063ac0 &first = triangle.corners[side];
             const Vector01063ac0 &second = triangle.corners[next];
             /* both corners copied, then measured (0xa674af to 0xa674e6 ahead of 0xa674f5) */
-            Float4A high(first.x, first.y, first.z, first.w);
-            Float4A low(second.x, second.y, second.z, second.w);
-            const Float4A toFirst(high.x - middle.x, high.y - middle.y, high.z - middle.z, 0.0f);
-            const Float4A toSecond(low.x - middle.x, low.y - middle.y, low.z - middle.z, 0.0f);
+            Float4A low(first.x, first.y, first.z, first.w);
+            Float4A high(second.x, second.y, second.z, second.w);
+            const Float4A toFirst(low.x - middle.x, low.y - middle.y, low.z - middle.z, 0.0f);
+            const Float4A toSecond(high.x - middle.x, high.y - middle.y, high.z - middle.z, 0.0f);
             const float firstHeight = toFirst.x * up.x + toFirst.y * up.y + toFirst.z * up.z;
             const float secondHeight = toSecond.x * up.x + toSecond.y * up.y + toSecond.z * up.z;
 
-            /* the two corners by their heights, the higher one first: the points themselves
-             * changed round where they stand the other way (0xa67536 to 0xa6755f) */
-            float highHeight = firstHeight;
-            float lowHeight = secondHeight;
-            if (highHeight <= lowHeight) {
-                std::swap(high, low);
-                highHeight = secondHeight;
-                lowHeight = firstHeight;
+            /* the two corners by their heights: the points themselves changed round where the
+             * first is the higher (0xa67536 to 0xa6755f). The high one is asked first (0xa67566,
+             * 0xa6756d) */
+            float highHeight = secondHeight;
+            float lowHeight = firstHeight;
+            if (lowHeight > highHeight) {
+                const Float4A higher = low;
+                low = high;
+                high = higher;
+                highHeight = firstHeight;
+                lowHeight = secondHeight;
             }
 
             if (highHeight != 0.0f && lowHeight == 0.0f) {
@@ -205,7 +209,10 @@ void FUN_00a67170(Array01343a80<Record01344560> *contacts, Array01343a80<u32> *f
             if (way.z * record.unknown70.x - way.x * record.unknown70.z < 0.0f)
                 along = Float4A(-along.x, -along.y, -along.z, along.w);
             record.unknown80 = along;
-            record.unknown30 = turnedBy(contact->frame, record.unknown80);
+            /* the way along the cut in the world, held by its lanes to the reach test (read there
+             * from registers and not from the record, 0xa67202 to 0xa6720c, 0xa6722e to 0xa67238) */
+            const Float4A ahead = turnedBy(contact->frame, record.unknown80);
+            record.unknown30 = ahead;
 
             record.unknownb0 = distanceBetween(record.unknown50, record.unknown60);
             if (record.unknownb0 > 0.0f) {
@@ -217,12 +224,10 @@ void FUN_00a67170(Array01343a80<Record01344560> *contacts, Array01343a80<u32> *f
                     /* the contact's place, read again behind the calls (0xa671e7 to 0xa671f1) */
                     const Float4A place(contact->frame.rows[3]);
                     const Float4A offset = place - record.unknown0;
-                    const float distance = offset.x * record.unknown30.x +
-                                           offset.y * record.unknown30.y +
-                                           offset.z * record.unknown30.z;
+                    const float distance =
+                        offset.x * ahead.x + offset.y * ahead.y + offset.z * ahead.z;
                     if (distance >= 0.0f && distance <= record.unknownb0 &&
-                        distanceBetween(place, record.unknown0 + record.unknown30 * distance) <=
-                            contact->x)
+                        distanceBetween(place, record.unknown0 + ahead * distance) <= contact->x)
                         index = contacts->add(record);
                 }
             }

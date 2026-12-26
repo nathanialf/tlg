@@ -538,10 +538,7 @@ static inline void takeRay(Result013685a0 &result, const Member013455b0 &ray)
     result.object = ray.record20.unknown78.get();
     result.range18 = ray.record20.unknown68;
     result.pair60.unknown0 = ray.record20.unknown14;
-    const Float4A &from = ray.rotation0;
-    const Float4A &to = ray.rotation10;
-    result.point = Float4A(from.x + (to.x - from.x) * along, from.y + (to.y - from.y) * along,
-                           from.z + (to.z - from.z) * along, from.w);
+    result.point = lerpPoint(ray.rotation0, ray.rotation10, along);
     result.unknown40 = ray.record20.unknown0;
     result.setKind();
 }
@@ -765,6 +762,34 @@ inline bool Object016c0ed8::groundFoot(int foot, const FootHits &found, int &sta
     return true;
 }
 
+/* derived name: the instance bound to the context's node, in line in FUN_01035ba0 (0x1035bd7 to
+ * 0x1035e86). INFERRED, that it is a function: the reference handed to the holder (rsp + 0x100:
+ * 0x1035c8b) has ended where the later places on rsp + 0x100 are made. */
+inline void Object016c0ed8::bindTo(Object016b85e0 *node)
+{
+    componentc0 = node->componentInLine(D_57db090);
+    unknown250 = node;
+    Owner00f707b0 *first = static_cast<Owner00f707b0 *>(owner.get());
+    unknown258 = first->unknownb8;
+    first->held.add(Ref00503fb0<Object016b9108>(this));
+    componentc8 = node->componentInLine(D_5814678);
+    componentd0 = node->componentInLine(D_5814e08);
+    componentd8 = node->componentInLine(D_5829020);
+    unknown260 = static_cast<Owner00f707b0 *>(owner.get());
+    unknown268 = static_cast<FadeOwned01052d30 *>(owner.get());
+}
+
+/* derived name: the track's offset from the walk over the instance's period, in line in FUN_01035ba0
+ * (0x1039299 to 0x1039339). INFERRED, that it is a function: the walk's vector (rsp + 0x100:
+ * 0x103929e) has ended where the feet (0x10394a0) and the root (0x1039c62) are made in its place. */
+inline void Object016c0ed8::offsetByWalk()
+{
+    Float4A walk;
+    FUN_013e5710(walk, this);
+    const float period = owner28->rateOf(name30)->values.step;
+    track270.setOffset(Float4A(period * walk.x, period * walk.y, period * walk.z, walk.w));
+}
+
 /* derived name: the feet laid on their planes and the legs moved to them, in line in FUN_01035ba0
  * (0x10393c5 to 0x1039bf0). What is returned is how far the body goes down, nothing where the step
  * is not taken: that zero is made behind the first of the two tests (0x10393cd), apart from the one
@@ -789,10 +814,10 @@ inline float Object016c0ed8::stepLegs() /* derived name */
     Frame016c1128 feet[2];
     float drops[2];
     for (int i = 0; i < 2; ++i) {
-        /* a local of its own: it stands where the ray's result stood in the loop above
-         * (rsp + 0x240: 0x1038668, 0x10394d4, 0x1039517) */
-        const Frame016c1128 frame(FUN_01045bf0(planes10c0[i], i, &drops[i]));
-        feet[i] = frame;
+        /* the frame handed back has no name: its place in the frame (rsp + 0x240: 0x1039484,
+         * 0x10394d4, 0x1039517) is not given to the hip, which is made behind the loop in a place
+         * of its own (rsp + 0xc0: 0x103959f) */
+        feet[i] = FUN_01045bf0(planes10c0[i], i, &drops[i]);
     }
     FUN_01047160(&unknown1160, fabsf(drops[1]) < fabsf(drops[0]) ? drops[1] : drops[0], 6.0f,
                  track270.step());
@@ -834,6 +859,114 @@ inline float Object016c0ed8::stepLegs() /* derived name */
     return isDisabled(0x40) ? unknown1160 : 0.0f;
 }
 
+/* derived name: what the first pass 1 sets up, in line in FUN_01035ba0 (0x1036317 to 0x1037696): the
+ * tracks and their bones, the rest cleared. INFERRED, that it is a function:
+ * the legs' colour and bounds stand in the frame (rsp + 0xf0, rsp + 0xe8: 0x1039760, 0x103941d) above
+ * the foot (rsp + 0xc0: 0x1038495), so stepLegs() came in line behind layFoot(), and it does so only
+ * where the joints' fifteen look-ups have come in line ahead of both, in a function of their own. */
+void Object016c0ed8::setUp()
+{
+    /* 0x1036317 to 0x103665a: the feet and the tracks */
+    unknownfd0 = 0.0f;
+    feeta90.resize(2);
+    /* the test of the block's tag kept (0x1036520; the sibling's own two at 0x1288c8d) */
+    entriesc40.setSizeOwned(2);
+    track270.FUN_013e8390(reinterpret_cast<FadeModel013d4610 *>(this),
+                          &owner28->rateOf(name30)->values);
+    slopeab0.track = &track270;
+    feeta90.at(0).track = &track270;
+    feeta90.at(1).track = &track270;
+    trackc60.owner = &track270;
+    trackd50.owner = &track270;
+    tracke90.owner = &track270;
+
+    /* 0x103665a to 0x1036b5d: the spine */
+    trackc60.FUN_013f5e70(this, 3, 0, 2);
+    trackc60.setBone(0, jointIndex(Name(D_15ca12f)));
+    trackc60.setBone(1, jointIndex(Name(D_15ca367)));
+    trackc60.setBone(2, jointIndex(Name(D_15ca27a)));
+    trackc60.setBone(3, jointIndex(Name(D_15ca283)));
+    trackc60.setBone(4, jointIndex(Name(D_15ca28d)));
+    trackc60.setBone(5, jointIndex(Name(D_15cb266)));
+    trackc60.unknownc8 = &recordb60;
+    trackc60.unknownd0 = &recordbd0;
+    const int at = trackc60.keptIndex();
+    for (unsigned i = 0; i < trackc60.size(); ++i) {
+        /* read once a key (0x1036afd), ahead of the frames and the bones (0x1036b04,
+         * 0x1036b0b), and read through twice (0x1036b19, 0x1036b3e) */
+        Object016c0ed8 *const posed = trackc60.posed();
+        Frame016c1128 &frame = trackc60.kept(i, at);
+        const int bone = trackc60.bone(i);
+        frame.unknown10 = posed->model->transforms->at(bone).rotation;
+        frame.unknown0 = posed->model->transforms->at(bone).position;
+    }
+
+    /* 0x1036b5d to 0x10371dc: the legs */
+    trackd50.FUN_013f66a0(this, 0, 3, 0, 2);
+    trackd50.setBone(0, jointIndex(Name(D_15cb090)));
+    trackd50.setBone(1, jointIndex(Name(D_15cb083)));
+    trackd50.setBone(2, jointIndex(Name(D_15cb078)));
+    trackd50.setBone(3, jointIndex(Name(D_15ca25a)));
+    trackd50.FUN_01047010();
+    tracke90.FUN_013f66a0(this, 1, 3, 0, 2);
+    tracke90.setBone(0, jointIndex(Name(D_15cb0dd)));
+    tracke90.setBone(1, jointIndex(Name(D_15cb0d0)));
+    tracke90.setBone(2, jointIndex(Name(D_15cb0c5)));
+    tracke90.setBone(3, jointIndex(Name(D_15ca264)));
+    tracke90.FUN_01047010();
+
+    /* 0x10371dc to 0x1037318 */
+    slopeab0.unknown8 = &recordb60;
+    slopeab0.unknown10 = &recordbd0;
+    slopeab0.setReach(0, trackd50.reach());
+    slopeab0.setReach(1, tracke90.reach());
+    recordb60.unknown50.v = trackd50.kept(0, 2).unknown0.vector();
+    recordb60.unknown60.v = tracke90.kept(0, 2).unknown0.vector();
+    recordbd0.unknown50.v = trackd50.kept(0, 2).unknown0.vector();
+    recordbd0.unknown60.v = tracke90.kept(0, 2).unknown0.vector();
+    unknownfd4 = jointIndex(Name(D_15c9d96));
+
+    /* 0x1037318 to 0x1037498: the rest cleared, the condor's variables found */
+    _mm_store_ps(&unknownfe0.x, vector3(0.0f, 0.0f, 0.0f));
+    _mm_store_ps(&unknownff0.x, vector3(0.0f, 0.0f, 0.0f));
+    unknown1168 = 0.0f;
+    unknown1004 = 0.0f;
+    for (int i = 0; i < 11; ++i)
+        unknown1008[i] = 0;
+    unknown1034 = 0.0f;
+    _mm_store_ps(&unknown1040.x, vector3(0.0f, 0.0f, 0.0f));
+    _mm_store_ps(&unknown1050.x, vector3(0.0f, 0.0f, 0.0f));
+    unknown1060 = 0;
+    Object016b85e0 *condor = findNamed<Object016b85e0>(Name(D_15c8db4), D_59453d8);
+    /* the count is dropped through the one address (0x103744a, 0x1037494) */
+    unknown1060 = condor ? condor->findComponent(D_57db6d8) : 0;
+
+    /* 0x103749f to 0x1037696 */
+    unknown10b0 = -1;
+    unknown1160 = 0.0f;
+    unknown1164 = 0.0f;
+    for (int i = 0; i < 2; ++i) {
+        const Float4A unit(VECTOR_W);
+        frames1070[i].unknown0 = unit;
+        frames1070[i].unknown10.xyzw = unit;
+    }
+    for (int i = 0; i < 2; ++i) {
+        unknown116c[i] = 0;
+        unknown1174[i] = 0.0f;
+    }
+    unknown117c = 30.0f;
+    static Name D_5ad0458;
+    name1180 = D_5ad0458;
+    for (int i = 0; i < 2; ++i) {
+        collections1190[i].clear();
+        unknown17f0[i] = Vector4();
+        unknown1810[i] = 0.0f;
+    }
+    DisableFlag |= 0x200;
+    DebugFlag |= 1;
+    active22c = 1;
+}
+
 /* derived names: one step of the instance, the run of tlg_game_object016c1520's FUN_010e9860 over
  * its own members: bound and set up in its first pass 1, its first pass handed to FUN_01039fe0;
  * in the others the ground under each foot taken from the rays cast before, the legs moved to it
@@ -846,19 +979,8 @@ void Object016c0ed8::FUN_01035ba0(Context016b4560 *context) /* derived name */
 
     /* 0x1035bd7 to 0x1035e86: the first pass 1 binds the instance to the context's node */
     if (pass == 1) {
-        if (!unknown230) {
-            Object016b85e0 *node = context->node;
-            componentc0 = node->componentInLine(D_57db090);
-            unknown250 = node;
-            Owner00f707b0 *first = static_cast<Owner00f707b0 *>(owner.get());
-            unknown258 = first->unknownb8;
-            first->held.add(Ref00503fb0<Object016b9108>(this));
-            componentc8 = node->componentInLine(D_5814678);
-            componentd0 = node->componentInLine(D_5814e08);
-            componentd8 = node->componentInLine(D_5829020);
-            unknown260 = static_cast<Owner00f707b0 *>(owner.get());
-            unknown268 = static_cast<FadeOwned01052d30 *>(owner.get());
-        }
+        if (!unknown230)
+            bindTo(context->node);
     } else if (!active22c)
         return;
 
@@ -875,105 +997,8 @@ void Object016c0ed8::FUN_01035ba0(Context016b4560 *context) /* derived name */
         readRate();
         makeSlots();
 
-        /* 0x1036317 to 0x103665a: the feet and the tracks */
-        unknownfd0 = 0.0f;
-        feeta90.resize(2);
-        /* the test of the block's tag kept (0x1036520; the sibling's own two at 0x1288c8d) */
-        entriesc40.setSizeOwned(2);
-        track270.FUN_013e8390(reinterpret_cast<FadeModel013d4610 *>(this),
-                              &owner28->rateOf(name30)->values);
-        slopeab0.track = &track270;
-        feeta90.at(0).track = &track270;
-        feeta90.at(1).track = &track270;
-        trackc60.owner = &track270;
-        trackd50.owner = &track270;
-        tracke90.owner = &track270;
-
-        /* 0x103665a to 0x1036b5d: the spine */
-        trackc60.FUN_013f5e70(this, 3, 0, 2);
-        trackc60.setBone(0, jointIndex(Name(D_15ca12f)));
-        trackc60.setBone(1, jointIndex(Name(D_15ca367)));
-        trackc60.setBone(2, jointIndex(Name(D_15ca27a)));
-        trackc60.setBone(3, jointIndex(Name(D_15ca283)));
-        trackc60.setBone(4, jointIndex(Name(D_15ca28d)));
-        trackc60.setBone(5, jointIndex(Name(D_15cb266)));
-        trackc60.unknownc8 = &recordb60;
-        trackc60.unknownd0 = &recordbd0;
-        const int at = trackc60.keptIndex();
-        for (unsigned i = 0; i < trackc60.size(); ++i) {
-            /* read once a key (0x1036afd), ahead of the frames and the bones (0x1036b04,
-             * 0x1036b0b), and read through twice (0x1036b19, 0x1036b3e) */
-            Object016c0ed8 *const posed = trackc60.posed();
-            Frame016c1128 &frame = trackc60.kept(i, at);
-            const int bone = trackc60.bone(i);
-            frame.unknown10 = posed->model->transforms->at(bone).rotation;
-            frame.unknown0 = posed->model->transforms->at(bone).position;
-        }
-
-        /* 0x1036b5d to 0x10371dc: the legs */
-        trackd50.FUN_013f66a0(this, 0, 3, 0, 2);
-        trackd50.setBone(0, jointIndex(Name(D_15cb090)));
-        trackd50.setBone(1, jointIndex(Name(D_15cb083)));
-        trackd50.setBone(2, jointIndex(Name(D_15cb078)));
-        trackd50.setBone(3, jointIndex(Name(D_15ca25a)));
-        trackd50.FUN_01047010();
-        tracke90.FUN_013f66a0(this, 1, 3, 0, 2);
-        tracke90.setBone(0, jointIndex(Name(D_15cb0dd)));
-        tracke90.setBone(1, jointIndex(Name(D_15cb0d0)));
-        tracke90.setBone(2, jointIndex(Name(D_15cb0c5)));
-        tracke90.setBone(3, jointIndex(Name(D_15ca264)));
-        tracke90.FUN_01047010();
-
-        /* 0x10371dc to 0x1037318 */
-        slopeab0.unknown8 = &recordb60;
-        slopeab0.unknown10 = &recordbd0;
-        slopeab0.setReach(0, trackd50.reach());
-        slopeab0.setReach(1, tracke90.reach());
-        recordb60.unknown50.v = trackd50.kept(0, 2).unknown0.vector();
-        recordb60.unknown60.v = tracke90.kept(0, 2).unknown0.vector();
-        recordbd0.unknown50.v = trackd50.kept(0, 2).unknown0.vector();
-        recordbd0.unknown60.v = tracke90.kept(0, 2).unknown0.vector();
-        unknownfd4 = jointIndex(Name(D_15c9d96));
-
-        /* 0x1037318 to 0x1037498: the rest cleared, the condor's variables found */
-        _mm_store_ps(&unknownfe0.x, vector3(0.0f, 0.0f, 0.0f));
-        _mm_store_ps(&unknownff0.x, vector3(0.0f, 0.0f, 0.0f));
-        unknown1168 = 0.0f;
-        unknown1004 = 0.0f;
-        for (int i = 0; i < 11; ++i)
-            unknown1008[i] = 0;
-        unknown1034 = 0.0f;
-        _mm_store_ps(&unknown1040.x, vector3(0.0f, 0.0f, 0.0f));
-        _mm_store_ps(&unknown1050.x, vector3(0.0f, 0.0f, 0.0f));
-        unknown1060 = 0;
-        Object016b85e0 *condor = findNamed<Object016b85e0>(Name(D_15c8db4), D_59453d8);
-        /* the count is dropped through the one address (0x103744a, 0x1037494) */
-        unknown1060 = condor ? condor->findComponent(D_57db6d8) : 0;
-
-        /* 0x103749f to 0x1037696 */
-        unknown10b0 = -1;
-        unknown1160 = 0.0f;
-        unknown1164 = 0.0f;
-        for (int i = 0; i < 2; ++i) {
-            const Float4A unit(VECTOR_W);
-            frames1070[i].unknown0 = unit;
-            frames1070[i].unknown10.xyzw = unit;
-        }
-        for (int i = 0; i < 2; ++i) {
-            unknown116c[i] = 0;
-            unknown1174[i] = 0.0f;
-        }
-        unknown117c = 30.0f;
-        static Name D_5ad0458;
-        name1180 = D_5ad0458;
-        for (int i = 0; i < 2; ++i) {
-            collections1190[i].clear();
-            unknown17f0[i] = Vector4();
-            unknown1810[i] = 0.0f;
-        }
-        DisableFlag |= 0x200;
-        DebugFlag |= 1;
-        active22c = 1;
+        /* 0x1036317 to 0x1037696 */
+        setUp();
     } else {
         /* 0x1035f00 to 0x1035fbb */
         readRate();
@@ -1143,10 +1168,7 @@ void Object016c0ed8::FUN_01035ba0(Context016b4560 *context) /* derived name */
         unknown117c = track270.pace()->rate;
         if (track270.pace()->state) {
             /* 0x1039299 to 0x10393b3: the walk's offset */
-            Float4A walk;
-            FUN_013e5710(walk, this);
-            const float period = owner28->rateOf(name30)->values.step;
-            track270.setOffset(Float4A(period * walk.x, period * walk.y, period * walk.z, walk.w));
+            offsetByWalk();
             if (componentd0) {
                 /* the given offset is asked LAST: its value is read first (0x1039342) and tested
                  * behind the three of the walk (0x1039349, 0x1039353, 0x103935d: at 0x1039367). A
