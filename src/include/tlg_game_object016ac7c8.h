@@ -226,7 +226,9 @@ class Object016ac7c8 : public CharacterProxyExt /* derived name */
     /* +0xad8: "CustomProxyFlags": its bit 5 is "FallDetectorAfterPhysics", its bit 9
      * "DivideRayFilterTargetToGroundAndWall" */
     int CustomProxyFlags;
-    u8 unknownadc[0x4];
+    /* +0xadc: "ColliderFlags" (registered): bit 6 has FUN_00b06810 handed no turn, bits 4 and 8 keep
+     * down the two flags that bits 3 and 7 set (0x71e712 to 0x71e7a2) */
+    int ColliderFlags;
     int unknownae0; /* +0xae0: bit 2 puts the object at +0x14d0 back (0x7208b1) */
     /* +0xae4: what the step leaves out behind the dynamics, a bit each and bit 0 all of it (0x723fa1 to
      * 0x72416f) */
@@ -264,13 +266,15 @@ class Object016ac7c8 : public CharacterProxyExt /* derived name */
      * (0x719f58 to 0x719f6d), and what it was the time before (0x719efa, 0x719f0a); FUN_00719c40 */
     int unknownb68;
     int unknownb6c;
-    Quaternion rotDeltaOs; /* +0xb70: "rotDeltaOs" */
-    Float4A posDeltaOs;    /* +0xb80: "posDeltaOs" */
-    Quaternion rotDelta;   /* +0xb90: "rotDelta", its flag 0x20 */
-    Float4A posDelta;      /* +0xba0: "posDelta" */
-    u8 unknownbb0[0x10];
-    Float4A preProcessPosDelta; /* +0xbc0: registered name */
-    u8 unknownbd0[0x20];
+    Quaternion rotDeltaOs;         /* +0xb70: "rotDeltaOs" */
+    Float4A posDeltaOs;            /* +0xb80: "posDeltaOs" */
+    Quaternion rotDelta;           /* +0xb90: "rotDelta", its flag 0x20 */
+    Float4A posDelta;              /* +0xba0: "posDelta" */
+    Quaternion preProcessRotDelta; /* +0xbb0: registered name */
+    Float4A preProcessPosDelta;    /* +0xbc0: registered name */
+    /* +0xbd0, +0xbe0: the node's turn and place as FUN_00719c40 leaves them (0x71eb72, 0x71eb7b) */
+    Quaternion preProcessRotation; /* derived name */
+    Float4A preProcessPosition;    /* derived name */
     /* +0xbf0: "RequestColliderMass": a mass asked for the body at +0xc00, -1 once it is given
      * (0x71a02c to 0x71a084); +0xbf4: the one given last (0x71a07d) */
     float RequestColliderMass;

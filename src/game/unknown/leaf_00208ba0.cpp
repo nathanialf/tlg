@@ -212,7 +212,7 @@ void FUN_00208ba0(Object016a7790 *task) /* derived name */
         unknown60 = -1;
         unknown64 = 0;
     }
-    nearestToContact(&contacts, &found, &contact, heap, unknown0, &records, &words, &results,
+    nearestToContact(&contacts, &found, &contact, heap, unknown0, records, &words, &results,
                      task->unknown48, task->triangles, task->groundMask, task->unknown44,
                      task->triangle, task->direction, unknown8, unknown18, unknown20, unknown48,
                      unknown50, unknown54, unknown58, unknown60, unknown64);

@@ -421,12 +421,11 @@ void Object016ad548::slot9(const Start00774760 *step)
     const PathPoint00b0bbf0 &edge = walker.edges[index];
     const float distance = link100.distance;
     /* one local for the point asked for and, at the end, the cut's (0x78f0ae to 0x78f0c6, 0x78fe18 to
-     * 0x78fed0: the same slot) */
-    Float4A point;
-    point.x = edge.side.x * distance + edge.position.x;
-    point.y = edge.side.y * distance + edge.position.y;
-    point.z = edge.side.z * distance + edge.position.z;
-    point.w = edge.position.w;
+     * 0x78fed0: the same slot); its four lanes are made ahead of the first store (0x78f093 to
+     * 0x78f0a4) */
+    Float4A point(edge.side.x * distance + edge.position.x,
+                  edge.side.y * distance + edge.position.y,
+                  edge.side.z * distance + edge.position.z, edge.position.w);
     Float4A rotation(step->rotationd0.xyzw.unaligned());
     /* chosen, then copied whole: the lanes of either are moved once behind the choice (0x78f1c5 to
      * 0x78f1cd) */

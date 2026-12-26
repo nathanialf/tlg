@@ -101,9 +101,6 @@ struct LinkEnd00a680d0 {
 /* the areas' debug draws, empty in the retail build: the areas, the box that
  * holds them, and the one link chosen when the used ends are not two for each
  * area */
-// NONMATCHING: the bounds are six floats in the base (spills at rbp-0x54 to
-// -0x68), one 32-byte value here; the link's index is loaded and then tested in
-// the base (0xa68259 to 0xa6825e), compared in memory here.
 void FUN_00a680d0(const Array05943280<Area00a67e40> &areas,
                   const Array05943280<Link00a680d0> &links,
                   const Array05943280<LinkEnd00a680d0> &ends,
@@ -131,8 +128,14 @@ void FUN_00a680d0(const Array05943280<Area00a67e40> &areas,
                 bounds.add(box);
             }
         }
-        debugDrawVector(bounds.minimum);
-        debugDrawVector(bounds.maximum);
+        /* the box shown by its centre and its size. INFERRED: the base keeps the six lanes apart
+         * (0xa68154 to 0xa6816d), so the draws took values made from them, not the two corners */
+        debugDrawVector(Float4A((bounds.minimum.x + bounds.maximum.x) * 0.5f,
+                                (bounds.minimum.y + bounds.maximum.y) * 0.5f,
+                                (bounds.minimum.z + bounds.maximum.z) * 0.5f, 1.0f));
+        debugDrawVector(Float4A(bounds.maximum.x - bounds.minimum.x,
+                                bounds.maximum.y - bounds.minimum.y,
+                                bounds.maximum.z - bounds.minimum.z, 0.0f));
     }
     if (draws->links) {
         unsigned used = 0;
@@ -141,10 +144,10 @@ void FUN_00a680d0(const Array05943280<Area00a67e40> &areas,
                 used++;
         }
         if (used != areas.size() * 2) {
+            /* read once, ahead of the loop: in a register before its test (0xa68259, 0xa6825c) */
+            int linkIndex = draws->linkIndex;
             if (links.size() == 0)
                 return;
-            /* read once, behind the count's test and ahead of the loop (0xa68259) */
-            int linkIndex = draws->linkIndex;
             for (unsigned i = 0; i < links.size(); i++) {
                 /* no link is drawn (0xa6825c to 0xa6825e) */
                 if (linkIndex < 0)

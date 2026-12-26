@@ -123,7 +123,7 @@ void FUN_00728510(Object016ac7c8 *self, Pose0077bac0 *step);
 void FUN_00728ac0(Object016ac7c8 *self, Pose0077bac0 *step);
 void FUN_00759ff0(Object016ac7c8 *self, Pose0077bac0 *step);
 void FUN_00729f90(Object016ac7c8 *self, Pose0077bac0 *step);
-void FUN_0072e720(Object016ac7c8 *self, Pose0077bac0 *step);
+void FUN_0072e720(Object016ac7c8 *self, Start00774760 *step); /* FUN_00719c40 hands it its own */
 void FUN_00729190(Object016ac7c8 *self, Pose0077bac0 *step);
 
 /* derived names: called by the step's first half (0x71f8c2; the address stored at 0x71fe84). Not
@@ -183,6 +183,11 @@ void FUN_007275d0(Object016ac7c8 *self, Start00774760 *step, Object016cb958 **pa
 void FUN_0072d3d0(Object016ac7c8 *self, Start00774760 *step,
                   NameTable<BodyParams00726d00, 16> *byName);
 void FUN_00b01310(Object016ac7c8 *self, Start00774760 *step);
+
+/* derived name: not written yet; the two ints are flags (ecx and r8d, each 0 or 1: 0x71e768 to
+ * 0x71e7b9) */
+void FUN_00b06810(Object016ac7c8 *self, Start00774760 *step, const Quaternion *rotation, int first,
+                  int second);
 
 /* derived names: the segment from `from` to `to` set with each end pulled in by the shape's radius
  * along it. The step holds the body twice in line, for two drawers over the same ends (0x721c73 to
@@ -266,7 +271,8 @@ static inline void commandAll(Object016a76f8 *geometry, int kind) /* derived nam
  * (0x719e7a joins at 0x719ee9, ahead of 0x719f01). To 0x71a0ef: the object at +0xb38 put under the
  * node where it is under another, a mass asked for given to the body, the four nodes of the
  * character's own put under its node. */
-// NONMATCHING: written to 0x71e712 of 0x719c40 to 0x71f1f8, with the arm at 0x71ec85 to 0x71f1ed.
+// NONMATCHING: written whole, 0x719c40 to 0x71f1f8, but for the two stores into the ragdoll at 0x71e7d4 and
+// 0x71e7e5.
 // The two names' second argument is `false`: the zero in ecx where
 // each name is made (0x71a5a1, 0x71a70c). The driver's elements are made with an aligned 16-byte
 // store where the base's is unaligned (0x71abce).
@@ -1135,14 +1141,77 @@ void Object016ac7c8::FUN_00719c40(float elapsed)
             unknown14d0.FUN_002160f0(from, to);
         }
         /* 0x71e506 to 0x71e600: the impact parameters of the bodies that the clip's name picks
-         * gathered, those of no name of their own in the array, the others in the table */
-        Array01343a80<Object016cb958 *> impactParams;
-        NameTable<BodyParams00726d00, 16> impactParamsByName;
-        if (clip)
-            FUN_00726d00(this, clip, &impactParams, &impactParamsByName);
-        FUN_007275d0(this, &step, impactParams.begin(), impactParams.size());
-        FUN_0072d3d0(this, &step, &impactParamsByName);
-        FUN_00b01310(this, &step);
+         * gathered, those of no name of their own in the array, the others in the table; both are
+         * destroyed behind the third call (0x71e605 to 0x71e712) */
+        {
+            Array01343a80<Object016cb958 *> impactParams;
+            NameTable<BodyParams00726d00, 16> impactParamsByName;
+            if (clip)
+                FUN_00726d00(this, clip, &impactParams, &impactParamsByName);
+            FUN_007275d0(this, &step, impactParams.begin(), impactParams.size());
+            FUN_0072d3d0(this, &step, &impactParamsByName);
+            FUN_00b01310(this, &step);
+        }
+        /* 0x71e712 to 0x71e7b9: the turn the limits hold, or none; the two flags are the dynamics'
+         * own or the collider's, each with a bit that keeps it down */
+        const Float4Data &limitLanes = limits.unknownf0;
+        const Quaternion limitTurn = /* derived name */
+            !(ColliderFlags & 0x40) ? Quaternion(limitLanes) : Quaternion(Float4A(VECTOR_W));
+        FUN_00b06810(this, &step, &limitTurn,
+                     !(ColliderFlags & 0x10) &&
+                         ((ColliderFlags & 8) | current->unknown24.unknown30) != 0,
+                     !(ColliderFlags & 0x100) &&
+                         ((ColliderFlags & 0x80) | current->unknown24.unknown34) != 0);
+        /* 0x71e7be to 0x71e80b: the ragdoll is given the step's turn and place ahead of this (its
+         * +0x470 and +0x480: not written) */
+        if (child) {
+            if (!(leftOut & 0x81) && leftOut & 0x100)
+                FUN_0072e720(this, &step);
+        }
+    }
+    /* 0x71e810 to 0x71eb7b: what the step has turned and moved, kept as it is before the physics, and
+     * made the velocities, as the step itself makes them (0x7242a0 to 0x724558) */
+    preProcessRotDelta = rotDelta;
+    preProcessPosDelta = posDelta;
+    const float rate = 1.0f / elapsed;
+    velocity = Float4A(rate * posDelta.x, rate * posDelta.y, rate * posDelta.z, posDelta.w);
+    if (hasNode) {
+        const Float4Data &nodeLanes = holder->unknown140.xyzw;
+        const Quaternion before(nodeLanes);
+        const Float4Data &nodePlace = holder->unknown120;
+        const Float4A place(nodePlace);
+        const Quaternion turned(normalized(product(before, rotDelta).xyzw));
+        const Quaternion inverse(-before.xyzw.x, -before.xyzw.y, -before.xyzw.z, before.xyzw.w);
+        const Quaternion turn(normalized(product(turned, inverse).xyzw));
+        /* the turn's angles, degrees to radians (0x71eb1b) */
+        const Float4A angles = anglesOf(turn.xyzw);
+        const float radians = rate * 0.017453292f;
+        angularVelocity =
+            Float4A(radians * angles.x, radians * angles.y, radians * angles.z, angles.w);
+        preProcessRotation = before;
+        preProcessPosition = place;
+    }
+    /* 0x71eb84 to 0x71ec46: the animation's pose copied into the character's own, which stands over
+     * as many joints: the first table brought up to date, then taken as FUN_00c13b80 takes one in its
+     * mode 1 */
+    if (pose && pose->count == unknown1aa0.count) {
+        if (!pose->first) {
+            for (unsigned i = 0; i < pose->count; ++i) {
+                if (pose->marks[i] & 1) {
+                    FUN_00c140b0(pose, i);
+                    pose->marks[i] &= ~1;
+                }
+            }
+            pose->first = 1;
+        }
+        if (const Entry00c14000 *entries = pose->entries38) {
+            memcpy(unknown1aa0.entries38, entries, unknown1aa0.count * sizeof(Entry00c14000));
+            unknown1aa0.first = 1;
+            for (unsigned i = 0; i < unknown1aa0.count; ++i)
+                unknown1aa0.marks[i] = 2;
+            unknown1aa0.second = 0;
+            FUN_00c14000(&unknown1aa0);
+        }
     }
 }
 

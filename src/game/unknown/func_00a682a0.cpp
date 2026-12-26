@@ -271,20 +271,6 @@ static inline void boxSecondSegment(Record01344560 &record) /* derived name */
     record.unknowna0 = box.maximum;
 }
 
-/* derived name: one record of an array shown, for a debug build; none for a negative index. The base
- * keeps the walk as an empty count (0x20bcf0 in nearestToContact()); FUN_00a72830 writes two of its
- * own (0xa72db0, 0xa73440). INFERRED: which draw it was and what of the record it took */
-static inline void drawRecord(const Array01343a80<Record01344560> &records,
-                              int index) /* derived name */
-{
-    for (u32 i = 0; i < records.size(); ++i) {
-        if (index < 0)
-            return;
-        if ((int)i == index)
-            debugDrawPoint(records.at(i).unknown50, i);
-    }
-}
-
 /* derived name: what the job of one record of a section's contacts (FUN_00208ba0,
  * leaf_00208ba0.cpp) does behind its arrays, 0x209abf on. It stands in this unit because its body
  * reads this file's own copies of the vector constants (VECTOR_EPSILON at 0x209b05, VECTOR_ONE at
@@ -300,7 +286,7 @@ static inline void drawRecord(const Array01343a80<Record01344560> &records,
  * have them (0x20a504 to 0x20a525 for the first three, 0x20a4d9 to 0x20a4fd for the four) */
 void nearestToContact(Array01343a80<Record01344560> *contacts, const Array01343a80<u32> *found,
                       const Record0020c3c0 *contact, const Owner05943280 *heap,
-                      const void *unknown0, Array01343a80<Record01344560> *records,
+                      const void *unknown0, Array01343a80<Record01344560> &records,
                       Array01343a80<int> *words, Array01343a80<Record013398d0> *results,
                       int unknown48, const Array01343a80<Record00220c10> *triangles, int groundMask,
                       float unknown44, int triangle, const Float4A &direction, const void *extra8,
@@ -361,13 +347,13 @@ void nearestToContact(Array01343a80<Record01344560> *contacts, const Array01343a
         /* the records' and the results' counts as they stand ahead of the call (0x20a04c, 0x20a08a):
          * the arrays are cut back to them below (0x20b7f2, 0x20b809), and FUN_00a6ad30 takes the
          * second (0x20a52a, 0x20a559) */
-        const u32 recordsBefore = records->size();
+        const u32 recordsBefore = records.size();
         const u32 resultsBefore = results->size();
 
         /* the three arrays filled from the place found (0x20a036 to 0x20a11d, twenty-three
          * arguments): the task's +0x44 goes as whether it is not above zero (0x20a091, `setbe`
          * at 0x20a0ce) */
-        FUN_00a698e0(records, words, results, number, answer, 0, index, distance, &place, level.x,
+        FUN_00a698e0(&records, words, results, number, answer, 0, index, distance, &place, level.x,
                      level.z, triangles, contacts, contact, groundMask, !(unknown44 > 0.0f),
                      unknown48, 0, unknown0, unknown50, unknown54, unknown60, heap);
 
@@ -400,7 +386,7 @@ void nearestToContact(Array01343a80<Record01344560> *contacts, const Array01343a
                 Array01343a80<int> fourthInts(heap);
                 int count = 0;
                 FUN_00a6ad30(&firstRecords, &firstInts, &secondRecords, &secondInts, &thirdRecords,
-                             &thirdInts, distance, unknown44, &fourthInts, &count, records, words,
+                             &thirdInts, distance, unknown44, &fourthInts, &count, &records, words,
                              results, number, answer, resultsBefore, &place, triangles, contacts,
                              contact, groundMask, extra18, extra20, extra48, unknown50, unknown54,
                              unknown60, unknown64, heap);
@@ -509,8 +495,8 @@ void nearestToContact(Array01343a80<Record01344560> *contacts, const Array01343a
 
             /* what the calls above put behind the job's own is taken off again (0x20b7f2 to
              * 0x20b829): the words are as many as the records */
-            if (records->size() > recordsBefore)
-                records->removeLast(records->size() - recordsBefore);
+            if (records.size() > recordsBefore)
+                records.removeLast(records.size() - recordsBefore);
             if (words->size() > recordsBefore)
                 words->removeLast(words->size() - recordsBefore);
             if (results->size() > resultsBefore)
@@ -537,7 +523,7 @@ void nearestToContact(Array01343a80<Record01344560> *contacts, const Array01343a
                              pathAnswer, 0, triangles, &pathRecords, contact, groundMask,
                              extra20 && unknown64 == 12 ? extra20 : 0, heap);
                 if (hit >= 0) {
-                    FUN_00a6dff0(records, words, results, hit, &hitPlace, nearWhole, &pathRecords,
+                    FUN_00a6dff0(&records, words, results, hit, &hitPlace, nearWhole, &pathRecords,
                                  contact, unknown48);
                 } else {
                     /* where it meets none: the first record of the path whose index is not negative
@@ -555,14 +541,22 @@ void nearestToContact(Array01343a80<Record01344560> *contacts, const Array01343a
                         float stepAlong;
                         nearestOnSegment(pathRecords.at(step), start, nearest, stepAlong);
                         nearPlace = nearest;
-                        FUN_00a6dff0(records, words, results, step, &nearPlace, nearWhole,
+                        FUN_00a6dff0(&records, words, results, step, &nearPlace, nearWhole,
                                      &pathRecords, contact, unknown48);
                     }
                 }
 
-                /* one of the records shown, for a debug build (0x20bcb5 to 0x20bcf4) */
-                if (extra18 && unknown64 == 14)
-                    drawRecord(*records, unknown54);
+                /* one of the records shown, for a debug build (0x20bcb5 to 0x20bcf4): the count
+                 * asked, then the index's sign (0x20bcd1, 0x20bcd5), and an empty count left
+                 * (0x20bcf0). INFERRED: which draw it was and what of the record it took */
+                if (extra18 && unknown64 == 14 && records.size() != 0) {
+                    for (u32 i = 0; i < records.size(); ++i) {
+                        if (unknown54 < 0)
+                            break;
+                        if ((int)i == unknown54)
+                            debugDrawPoint(records.at(i).unknown50, i);
+                    }
+                }
 
                 /* the third grid given back (0x20bcf6 to 0x20bd09) */
                 FUN_00a6de40(pathAnswer, number, heap);
