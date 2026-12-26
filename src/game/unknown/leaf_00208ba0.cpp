@@ -95,7 +95,7 @@ void FUN_00208ba0(Object016a7790 *task) /* derived name */
      * sign-extended at 0x208bf2). The count of workers is asked for and not read (0x208be8) */
     const int worker = D_5989c08->slot10() - 1;
     D_5989c08->slot9();
-    const Owner05943280 *heap = D_57c9f58.at(worker).get();
+    Owner05943280 *heap = D_57c9f58.at(worker).get();
 
     /* the words of the task's +0x68, where it is there and is for every record or for this one
      * (0x208c1b to 0x208c59); null otherwise (0x208bfa to 0x208c16). INFERRED: the order they are

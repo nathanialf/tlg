@@ -723,7 +723,8 @@ class Object016d5ce0 /* derived name */
     /* slot 1, FUN_0142eab0 (leaf_0142eab0.cpp): Object016d4d28's toLocal, the
      * same bytes */
     virtual void toLocal(int index); /* derived name */
-    virtual void FUN_001af750();     /* slot 2, not written */
+    /* slot 2, not written; called by FUN_01114f30 (0x111971e) */
+    virtual void FUN_001af750(const Float4A &colour, int isDrawn, float size);
 
     /* derived names: frame `frame` of every key's set from the model's pose, and one frame of every
      * set from another; in line in FUN_01114f30 for the members at +0xf40 (0x1115058 to 0x111519e)
@@ -735,6 +736,37 @@ class Object016d5ce0 /* derived name */
     /* derived name: Object016d4d28's member of the address (tlg_game_object016d4d28.h), called on this
      * class too (0x111645a, 0x1116627, 0x11167d1, 0x111698c, 0x1116b3f) */
     void FUN_013e7a70(const Frame016c1128 *root, int pose);
+
+    /* derived name: the frame the first key stands under, copied whole by FUN_0112bcd0 (0x113066a to 0x1130680) */
+    const Frame016c1128 &root() const
+    {
+        return frame60;
+    }
+
+    /* derived name: a key's bone of the skeleton, INFERRED from its use as the index of a bone in FUN_0112bcd0 (0x112ebdf,
+     * 0x112fc20, 0x11308b8: widened with its sign) */
+    int bone(int key) const
+    {
+        return values10.at(key);
+    }
+
+    /* derived name: a key's frame in a pose, under the key before it (0x112ec93, 0x112ed0b) */
+    const Frame016c1128 &local(int key, int pose) const
+    {
+        return sets28.at(key).frames.at(pose);
+    }
+
+    /* derived names: the number of keys and a key's frame in a pose, to write (0x1133040 to 0x1133097: both read anew at
+     * each key) */
+    unsigned keyCount() const
+    {
+        return count;
+    }
+
+    Frame016c1128 &frame(int key, int pose)
+    {
+        return sets28.at(key).frames.at(pose);
+    }
 
   protected:
     /* derived name: Object016d56e8's layKey, in line four times in
@@ -942,11 +974,11 @@ class Part016d5ce0 : public Object016d5ce0 /* derived name */
      * seven frames as a cubic curve */
     void FUN_01436470(int index);
 
-    Part016d5ce0() : Object016d5ce0(7), unknown9c(0), unknowna0(1.0f), unknowne0(0)
+    Part016d5ce0() : Object016d5ce0(7), total(0.0f), stretch(1.0f), restTotal(0.0f)
     {
-        valuesc8.resize(7);
+        restLengths.resize(7);
         valuese8.resize(7);
-        values100.resize(7);
+        stretches.resize(7);
         current = 1;
         unknownc4 = 0;
         springs.resize(1);
@@ -975,7 +1007,7 @@ class Part016d5ce0 : public Object016d5ce0 /* derived name */
         unknown178[5] = 135.0f;
         unknown178[6] = 150.0f;
         for (int i = 0; i < 7; ++i) {
-            valuesc8[i] = 0;
+            restLengths[i] = 0.0f;
             valuese8[i] = 0;
         }
     }
@@ -988,15 +1020,29 @@ class Part016d5ce0 : public Object016d5ce0 /* derived name */
         cosines[i] = cosf(degrees * (3.14159265f / 180.0f));
     }
 
-    int unknown9c;                         /* +0x9c: in the base's tail padding; 0 */
-    float unknowna0;                       /* +0xa0: 1.0 from the constructor */
+    /* derived name: each of the seven lengths over its rest length, and the whole behind the first over its rest (1 where
+     * a rest is zero): in line in FUN_01431450 and FUN_014362f0 */
+    void updateStretches()
+    {
+        total = 0.0f;
+        for (int i = 0; i < 7; ++i) {
+            total += values80.at(i);
+            stretches.at(i) =
+                restLengths.at(i) < 1e-10f ? 1.0f : values80.at(i) / restLengths.at(i);
+        }
+        total -= values80.at(0);
+        stretch = restTotal < 1e-10f ? 1.0f : total / restTotal;
+    }
+
+    float total;   /* +0x9c: in the base's tail padding; 0; the lengths behind the first */
+    float stretch; /* +0xa0: 1.0 from the constructor; total over restTotal */
     Array01343a80<Spring0113d440> springs; /* +0xa8: one */
     int current;                           /* +0xc0: 1 from the constructor */
     int unknownc4;                         /* +0xc4: 0 from the constructor */
-    Array01343a80<int> valuesc8;           /* +0xc8: seven, cleared */
-    int unknowne0;                         /* +0xe0: 0 from the constructor */
+    Array01343a80<float> restLengths;      /* +0xc8: seven, cleared */
+    float restTotal;                       /* +0xe0: 0 from the constructor */
     Array01343a80<int> valuese8;           /* +0xe8: seven, cleared */
-    Array01343a80<float> values100;        /* +0x100: seven */
+    Array01343a80<float> stretches;        /* +0x100: seven */
     float unknown118[4];                   /* +0x118: 0.45, 0.55, 0.94, 0.55 */
     float unknown128;                      /* +0x128: 0.45 */
     float unknown12c;                      /* +0x12c: 1.05 */
@@ -1108,103 +1154,6 @@ static_assert(offsetof(Element016d5cb0, frame) == 0x10 &&
                   offsetof(Element016d5cb0, unknown140) == 0x140 &&
                   sizeof(Element016d5cb0) == 0x180,
               "Element016d5cb0");
-
-/* derived names: the four axes and the value at +0x1e0 of Object016d5cb0: each axis copied whole, then
- * reset(), as Element016d5cb0 is built (0x110e7a1 to 0x110e881, ahead of the clear of the holder's next field at
- * 0x110e88b); FUN_0141ea00 begins with the same five */
-struct Axes016d5cb0 { /* derived name */
-
-    Axes016d5cb0()
-    {
-        _mm_store_ps(&unknown0.x, VECTOR_W.v);
-        _mm_store_ps(&unknown10.x, VECTOR_W.v);
-        _mm_store_ps(&unknown20.x, _mm_setzero_ps());
-        _mm_store_ps(&unknown30.x, _mm_setzero_ps());
-        reset();
-    }
-
-    /* defined in func_0113d440.cpp, over that unit's VECTOR_X and VECTOR_W */
-    void reset(); /* derived name */
-
-    Float4A unknown0;  /* +0x0 */
-    Float4A unknown10; /* +0x10 */
-    Float4A unknown20; /* +0x20 */
-    Float4A unknown30; /* +0x30 */
-    int unknown40;     /* +0x40 */
-};
-
-/* derived names: the class whose vtable is at 0x16d5cb0 (four slots, slot 3 0x1431a70 its own), over
- * Part016d5ce0: the member at +0xf40 of Object016c1640, its one user. One class to the end: FUN_0110cc00 stores its
- * vtable once, at 0x110e73f, ahead of the first field behind the part's (a class between would leave the later store,
- * behind 0x110e881). The fields cleared or set, the array made 7 long (FUN_0113e450), then nine fields set. Its
- * destructor is held inlined: the array's block at +0x1a8, then Part016d5ce0's. */
-class Object016d5cb0 : public Part016d5ce0 /* derived name */
-{
-  public:
-    Object016d5cb0()
-        : looks198(), unknown1c0(_mm_setzero_ps()), unknown1d0(VECTOR_W.v),
-          unknown230(_mm_setzero_ps()), unknown300(), unknown350(VECTOR_W), unknown360(VECTOR_W.v),
-          unknown370(VECTOR_W.v), unknown380(1.0f, 1.0f, 1.0f, 0.0f), unknown394(0), unknown398(0),
-          unknown39c(0), unknown3f0(0), unknown400(), unknown420(_mm_setzero_ps())
-    {
-        elements.resize(7);
-        unknown340 = Float4(2.0f, 45.0f, 0.1f, 1.5f);
-        unknown350 = Vector4(-0.00072606053f, -0.002784724f, -0.29869977f, 0.9543428f);
-        unknown3a8 = 0.2f;
-        unknown3a0 = 0.0f;
-        unknown3a4 = 0;
-        unknown400 = Vector4(0.815f, -0.045f, 0.0f, 1.0f);
-        unknown410[0] = 0;
-        unknown410[1] = 0;
-        unknown410[2] = 0;
-        unknown420 = _mm_setzero_ps();
-    }
-
-    /* slot 3: each of the seven frame sets' frame set between two of its
-     * frames, at seven steps from start to end (func_0113d440.cpp) */
-    virtual void FUN_01431a70(int frame, int from, int to, float start, float end);
-
-    /* FUN_0141ea00: the four axes set again and the value at +0x220
-     * cleared, then each of the 7 elements reset */
-    void FUN_0141ea00();
-
-  protected:
-  public:
-    /* +0x198: null from the constructor; the second read by FUN_01114f30 (0x1116d19), the first INFERRED as its kind */
-    const struct Look016c1640 *looks198[2];
-
-    /* +0x1a8: 7 long (FUN_0113e450); its lock 0x110e778; filled by FUN_01114f30 (0x11153d0) */
-    Array01343a80<Element016d5cb0> elements;
-
-  protected:
-    Vec4 unknown1c0;      /* +0x1c0: zero from the constructor */
-    Vec4 unknown1d0;      /* +0x1d0: VECTOR_W from the constructor */
-    Axes016d5cb0 axes1e0; /* +0x1e0 */
-    Vec4 unknown230;      /* +0x230: zero from the constructor */
-
-  public:
-    Frame016c1128 frames240[6]; /* +0x240: the second read by FUN_0112bcd0 (0x112ddc6) */
-
-  protected:
-    Vec4 unknown300[4]; /* +0x300: zero from the constructor */
-    Float4 unknown340;  /* +0x340: 2, 45, 0.1, 1.5 */
-    Vector4 unknown350; /* +0x350: a turn */
-    Vec4 unknown360;    /* +0x360: VECTOR_W from the constructor */
-    Vec4 unknown370;    /* +0x370: VECTOR_W from the constructor */
-    Float4 unknown380;  /* +0x380: 1, 1, 1, 0 */
-    u8 unknown390[0x4];
-    int unknown394;             /* +0x394: 0; read alone (0x112495e) */
-    int unknown398;             /* +0x398: 0; read alone (0x112494a) */
-    int unknown39c;             /* +0x39c: 0; a state (0x111e1e1, 0x1120fda) */
-    float unknown3a0;           /* +0x3a0: read as a float (0x111da97, 0x111e48e) */
-    int unknown3a4;             /* +0x3a4 */
-    float unknown3a8;           /* +0x3a8: 0.2 */
-    Frame016c1128 frames3b0[2]; /* +0x3b0 */
-    int unknown3f0;             /* +0x3f0 */
-    Vector4 unknown400;         /* +0x400: cleared whole (0x110e9c7), then 0.815, -0.045, 0, 1 */
-    int unknown410[3];          /* +0x410 */
-    Vec4 unknown420;            /* +0x420: zero */
-};
 
 /* derived names: the class whose vtable is at 0x16d5d38 (five slots: slot 1
  * 0x1431ca0, slots 3 and 4 its own; stored by FUN_0110cc00), over

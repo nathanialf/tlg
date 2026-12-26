@@ -82,16 +82,14 @@ void FUN_00a67170(Array01343a80<Record01344560> *contacts, Array01343a80<u32> *f
                   const Array01343a80<Record00220c10> *triangles, const Record0020c3c0 *place,
                   const void *unknown4, const void *unknown5); /* derived name */
 
-/* not written. Declared from its one call here (0x209af6): a count in edi (made unsigned from a
+/* leaf_00a68d00.cpp. Its first call here (0x209af6): a count in edi (made unsigned from a
  * float, 0x209aeb, 0x209af0), the contacts' array by its address in rsi (0x209ad8), the contact's
  * copy by its address in rdx (0x209ad0, 0x209ae0) and the worker's heap in rcx (0x209ac8). It
  * hands back a pointer: rax is stored as 8 bytes at 0x209b15 and read at 0x209f1c, 0x20a0bf and
  * 0x20c088. It is of a square grid of cells, as many a side as the count: the second answer goes to
- * FUN_00a6de40 with the count and the heap (0x20b504 to 0x20b517), which empties one. Inferred:
- * whether the two addresses are of constants (its body is not read) */
-Cell0021f190 **FUN_00a68d00(u32 number, Array01343a80<Record01344560> *contacts,
-                            const Record0020c3c0 *place,
-                            const Owner05943280 *heap); /* derived name */
+ * FUN_00a6de40 with the count and the heap (0x20b504 to 0x20b517), which empties one */
+Cell0021f190 **FUN_00a68d00(u32 number, const Array01343a80<Record01344560> *contacts,
+                            const Record0020c3c0 *contact, Owner05943280 *heap); /* derived name */
 
 void FUN_00a6de40(Cell0021f190 **cells, u32 size,
                   const Owner05943280 *heap); /* derived name: leaf_00a6de40.cpp */
@@ -283,8 +281,6 @@ static void drawContactCell(const Record0020c3c0 *contact, const Cell0021f190 *h
 {
     if (shown >= 0 && cell != shown)
         return;
-    const Matrix01343ce0 frame = contact->frame;
-    const float middle = contact->x;
     const float left = x * 0.1f;
     const float right = left + 0.1f;
     const float back = z * 0.1f;
@@ -295,10 +291,13 @@ static void drawContactCell(const Record0020c3c0 *contact, const Cell0021f190 *h
         Float4A(left, 0.0f, back, 1.0f),
     };
     for (int k = 0; k < 5; ++k) {
-        corners[k] = pointBy(
-            frame, Float4A(corners[k].x - middle, corners[k].y, corners[k].z - middle, 1.0f));
-        debugDrawPoint(corners[k], k);
+        corners[k] = pointBy(contact->frame, Float4A(corners[k].x - contact->x, corners[k].y,
+                                                     corners[k].z - contact->x, 1.0f));
     }
+    /* INFERRED: shown behind the walk, not in it: the contact is read once ahead of the walk and the
+     * fourth row added first (0x20bff9), which a call in the walk would not leave so */
+    for (int k = 0; k < 5; ++k)
+        debugDrawPoint(corners[k], k);
     /* INFERRED: what the cell holds is shown as well, where it holds something. x went to a place in
      * a table: its step is of 64 bits (0x20c06e) and its compare of 32 (0x20c071), where the row's
      * and the number's are of 32 (0x20c06c, 0x20c07d) */
@@ -376,10 +375,10 @@ static void pathOfJoined(Array01343a80<Record01344560> *path, Array01343a80<int>
  * their addresses (0x20a102, 0x20a10a, 0x20a095). The words found beside the contacts
  * ([rsp+0x280]) are read at 0x20ad78, 0x20ada0 */
 void nearestToContact(Array01343a80<Record01344560> *contacts, const Array01343a80<u32> *found,
-                      const Record0020c3c0 *contact, const Owner05943280 *heap,
-                      const void *unknown0, Array01343a80<Record01344560> &records,
-                      Array01343a80<int> *words, Array01343a80<Record013398d0> *results,
-                      int unknown48, const Array01343a80<Record00220c10> *triangles, int groundMask,
+                      const Record0020c3c0 *contact, Owner05943280 *heap, const void *unknown0,
+                      Array01343a80<Record01344560> &records, Array01343a80<int> *words,
+                      Array01343a80<Record013398d0> *results, int unknown48,
+                      const Array01343a80<Record00220c10> *triangles, int groundMask,
                       float unknown44, int triangle, const Float4A &direction, const void *extra8,
                       const void *extra18, const void *extra20, const void *extra48,
                       const Extra016a7790 *extra) /* derived name */
@@ -642,11 +641,13 @@ void nearestToContact(Array01343a80<Record01344560> *contacts, const Array01343a
     /* the first grid's cells shown, for a debug build: each cell, or the one the +0x58 word names
      * (0x20bd9a to 0x20c082) */
     if (extra8) {
-        int cell = 0; /* counted over the rows (0x20bdb2, 0x20c06c, 0x20c07a) */
+        int row = 0; /* the row's first cell (0x20bdb2), a row on at its foot (0x20c07a) */
         for (u32 z = 0; z < number; ++z) {
+            int cell = row; /* 0x20bdca, 0x20c06c */
             for (u32 x = 0; x < number; ++x) {
                 drawContactCell(contact, answer[z * number + x], x, z, cell++, unknown58);
             }
+            row += number;
         }
     }
 
@@ -691,7 +692,7 @@ void FUN_00a72830(Array01343a80<Record01344560> &records, Array01343a80<int> *in
                   int groundMask, int unknown50, const void *unknown58, const void *unknown60,
                   const void *unknown68, const void *unknown70, const void *unknown78,
                   const void *unknown80, int unknown88, int unknown90,
-                  const Owner05943280 *heap) /* derived name */
+                  Owner05943280 *heap) /* derived name */
 {
     path.removeAll();
     pathIndices->removeAll();

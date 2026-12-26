@@ -107,15 +107,6 @@ static void FUN_00790760(Float4 *out, const Float4 &direction, const Float4A &re
     out->w = rotation.xyzw.w;
 }
 
-/* derived name: a share held between nothing and all, by value: FUN_0078e160 has it twice in line
- * with its user below (`vminss` with one, `vcmpltss` with zero, the choice at the join: 0x78e5ef
- * and 0x78e5f7, 0x78e9ac and 0x78e9b4); file-local, as every caller is this unit's and the base
- * holds no body of it */
-static float saturate(float value)
-{
-    return value < 0.0f ? 0.0f : (value < 1.0f ? value : 1.0f);
-}
-
 /* derived name: how far `point` stands off the plane whose normal is `side` and which lies
  * `offset` along it. FUN_0078e160 has it four times in line, each time as one chain that starts
  * with the first product less the offset (0x78e59b to 0x78e5a7 and 0x78e5ba to 0x78e5c2 in the
@@ -137,17 +128,22 @@ static float offPlane(const Float4 &side, const Float4A &point, float offset)
  * test and, negated, by the quotient (0x78e58b, 0x78e5af and 0x78e5d8; 0x78e96b, 0x78e970 and
  * 0x78e99c). FUN_0078e160 has it twice in line: 0x78e557 to 0x78e68d over the walker's member,
  * 0x78e8e0 to 0x78ea43 over an edge's own two points; file-local, as every caller is this unit's
- * and the base holds no body of it */
-static float shareOfWay(const Float4 &side, const Float4A &point, const Float4A &from,
-                        const Float4A &to)
+ * and the base holds no body of it. The share is written into the caller's local, as pointOfWay
+ * writes its point: inferred from the products behind it, which have the share as their first
+ * operand and the length read behind the share (0x78e691 and 0x78e69c, 0x78f866 and 0x78f86c) */
+static void shareOfWay(float *share, const Float4 &side, const Float4A &point, const Float4A &from,
+                       const Float4A &to)
 {
     const float pointSide = side.x * point.x + side.y * point.y + side.z * point.z;
     const float fromSide = from.x * side.x + from.y * side.y + from.z * side.z;
     const float fromOff = fromSide - pointSide;
     if (offPlane(side, to, pointSide) * fromOff <= 0.0f) {
         const float way = offPlane(side, to, fromSide);
-        if (fabsf(way) > 0.00001f)
-            return saturate(-fromOff / way);
+        if (fabsf(way) > 0.00001f) {
+            /* held between nothing and all (0x78e5ef and 0x78e5f7, 0x78e9ac and 0x78e9b4) */
+            *share = fade013e7030::clamp(-fromOff / way, 0.0f, 1.0f);
+            return;
+        }
     }
     const float fromX = from.x - point.x;
     const float fromY = from.y - point.y;
@@ -155,10 +151,10 @@ static float shareOfWay(const Float4 &side, const Float4A &point, const Float4A 
     const float toX = to.x - point.x;
     const float toY = to.y - point.y;
     const float toZ = to.z - point.z;
-    return sqrtf(toX * toX + toY * toY + toZ * toZ) >
-                   sqrtf(fromX * fromX + fromY * fromY + fromZ * fromZ)
-               ? 0.0f
-               : 1.0f;
+    *share = sqrtf(toX * toX + toY * toY + toZ * toZ) >
+                     sqrtf(fromX * fromX + fromY * fromY + fromZ * fromZ)
+                 ? 0.0f
+                 : 1.0f;
 }
 
 /* derived name: the point of the way from `from` to `to` that `plane` cuts;
@@ -176,7 +172,7 @@ static void pointOfWay(Float4A *cut, const Float4A &plane, const Float4A &beside
     if (offPlane(plane.unaligned(), to, plane.w) * fromOff <= 0.0f) {
         const float way = offPlane(plane.unaligned(), to, fromSide);
         if (fabsf(way) > 0.00001f) {
-            const float share = saturate(-fromOff / way);
+            const float share = fade013e7030::clamp(-fromOff / way, 0.0f, 1.0f);
             *cut = Float4A((to.x - from.x) * share + from.x, (to.y - from.y) * share + from.y,
                            (to.z - from.z) * share + from.z, from.w);
             return;
@@ -233,12 +229,10 @@ static void pointOfWay(Float4A *cut, const Float4A &plane, const Float4A &beside
  * left as it is in any other. The rotation at +0xc0 is the made rotation turned back (x, y and z
  * negated, w copied: 0x78ebd8 to 0x78ec36) times the start's (0x78ec3c), times the one at +0xb0
  * turned back the same way (0x78ec41 to 0x78ecaa), stored whole (0x78ecbe). */
-// NONMATCHING: every stretch has its statements (2,952 bytes in the base; rounds 2504S to 2600S); not
-// equal: of the products beside fmodf's call the way gone's has its operands turned (0x78e69c); in the
-// second share the point's side is summed ahead of the choice of the two ends in the base (0x78e8e0 to
-// 0x78e8f8), behind their loads and from the frame's copy of the point here; 0x78eb22 stands behind
-// 0x78eb29 here; round 2600S's run: 2,918 bytes, 567 instructions of the base's 577, a frame of 0x118
-// against the base's 0x128
+// NONMATCHING: every stretch of the base has its statements; not equal: in the second share the two ends'
+// products are packed two at a time here and made one by one in the base (0x78e8b2 to 0x78e9e7);
+// 0x78eb22 stands behind 0x78eb29 here; round 2604S's run: 2,863 bytes, 554 instructions of the base's
+// 577, a frame of 0x128 against 0x128
 void Object016ad548::slot6(const Start00774760 *start)
 {
     Object00774560::slot6(start);
@@ -275,8 +269,9 @@ void Object016ad548::slot6(const Start00774760 *start)
     bool counted = true;
     if (unknown68->unknown1c18 == 25)
         counted = unknown68->unknown678 == 3 && 0.00001f < unknown68->position.y;
-    const float share = shareOfWay(way.side, start->pointe0, walker.member1c0.unknown10,
-                                   walker.member1c0.unknown20);
+    float share;
+    shareOfWay(&share, way.side, start->pointe0, walker.member1c0.unknown10,
+               walker.member1c0.unknown20);
     const float length = walker.member1c0.unknown60;
     const float gone = share * length;
     /* the step is read behind the way gone (0x78e69c, 0x78e6a8) */
@@ -315,13 +310,13 @@ void Object016ad548::slot6(const Start00774760 *start)
         const Float4 point = record.point;
         FUN_0078ecf0(&found, Float4A(point));
         const bool rising = found.end.y > found.position.y;
-        const float part = shareOfWay(found.side, Float4A(point),
-                                      Float4A((rising ? found.position : found.end).unaligned()),
-                                      Float4A((rising ? found.end : found.position).unaligned()));
+        float part;
+        shareOfWay(&part, found.side, Float4A(point),
+                   Float4A((rising ? found.position : found.end).unaligned()),
+                   Float4A((rising ? found.end : found.position).unaligned()));
         unknown130 = static_cast<u32>(part * found.length / walker.step);
     }
-    const int index =
-        indexOfPoint(walker.edges, walker.edgeCount, link100.unknown0, link100.held8.get());
+    const int index = walker.indexOfEdge(link100.unknown0, link100.held8);
     const PathPoint00b0bbf0 &edge = walker.edges[index];
     /* taken ahead of the call (0x78eb22), kept over it and the choice, handed on at 0x78ec0c */
     const Float4A &startRotation = start->rotationd0.xyzw;
@@ -407,10 +402,7 @@ void Object016ad548::slot9(const Start00774760 *step)
     Object01367690 &walker = unknown68->walker53c0;
     /* taken ahead of the search too (0x78efe4), read behind it (0x78f298) */
     Array05943280<Element01367690> &elements = walker.elements;
-    /* the linked object is taken ahead of the walker's edges (0x78efd5, 0x78efdd), as slot 17 takes it
-     * (leaf_00790260.cpp) */
-    const Object016b9108 *linked = link100.held8.get();
-    const int index = indexOfPoint(walker.edges, walker.edgeCount, link100.unknown0, linked);
+    const int index = walker.indexOfEdge(link100.unknown0, link100.held8);
     if (index == -1)
         return;
     unknown68->rotation.xyzw = step->rotation80;
@@ -513,8 +505,9 @@ void Object016ad548::slot9(const Start00774760 *step)
         const Float4A plane(found.side.x, found.side.y, found.side.z,
                             found.side.x * step->pointe0.x + found.side.y * step->pointe0.y +
                                 found.side.z * step->pointe0.z);
-        const float share = shareOfWay(found.side, step->pointe0, from, to);
-        const float gone = clampBetween(share * found.length + step->unknown74, 0.0f, found.length);
+        float share;
+        shareOfWay(&share, found.side, step->pointe0, from, to);
+        const float gone = clampBetween(found.length * share + step->unknown74, 0.0f, found.length);
         const float rest = fmodf(gone, stride);
         if (!IsTransitioning && (foundIndex != index || fabsf(height) < 0.1f)) {
             u32 steps = static_cast<u32>(gone / stride);

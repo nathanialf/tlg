@@ -55,7 +55,7 @@ void Part016d5ce0::FUN_01436470(int index)
     const Float4A &third = frames40[2].unknown0;
     const Float4A lower((third.x + second.x) * 0.5f, (third.y + second.y) * 0.5f,
                         (third.z + second.z) * 0.5f, second.w);
-    const float rate = 1.0f / unknowna0;
+    const float rate = 1.0f / stretch;
 
     Float4A onUpper = upper;
     FUN_0113e080(&onUpper, &frames40[6].unknown0, &frames40[3].unknown0);

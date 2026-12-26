@@ -25,6 +25,19 @@ struct Element01367690 { /* derived name */
  * member at +0x5580) */
 struct Object01367690 { /* derived name */
 
+    /* derived names: the index of the edge whose support is what `object` holds and `value`, or -1:
+     * the held object is read ahead of the edges, both behind the number's test (0x78eab3 to
+     * 0x78eb04, 0x78efcd to 0x78efdd), and the support's own object is compared first (0x78eaeb) */
+    template <class Holder> int indexOfEdge(u64 value, const Holder &object) const
+    {
+        for (unsigned i = 0; i < edgeCount; ++i) {
+            const Object016b9108 *held = object.get();
+            if (edges[(int)i].support.is(value, held))
+                return i;
+        }
+        return -1;
+    }
+
     void FUN_00758e20(Member01367690 *target, int index, const PathPoint00b0bbf0 *edge,
                       const Float4A &a, const Float4A &b, const Float4A &c,
                       const Float4A &d); /* derived name */

@@ -494,7 +494,11 @@ class Object016a8430 : public Object016b2930 /* derived name */
 
   private:
     /* three Names, released by the destructor (0x2ffda2 to 0x2ffe59) */
-    Name name728;          /* +0x728: not registered */
+
+  public:
+    Name name728; /* +0x728: not registered; held against a name by FUN_01114f30 (0x1118c85) */
+
+  private:
     Name aiModeName;       /* +0x72c: registered */
     Name movementModeName; /* +0x730: registered */
     u8 unknown734[0x4];

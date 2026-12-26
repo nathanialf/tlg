@@ -6,7 +6,6 @@
 #include <algorithm>
 #include "tlg_game_array.h"
 #include "tlg_game_block.h"
-#include "tlg_game_chain010efa90.h"
 #include "tlg_game_fade013e7030.h"
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
@@ -16,8 +15,10 @@
 #include "tlg_game_frame.h"
 #include "tlg_game_object016a8430.h"
 #include "tlg_game_object016b85e0.h"
+#include "tlg_game_object016d4d28.h"
 #include "tlg_game_object016cde08.h"
 #include "tlg_game_vector00fdab40.h"
+#include "tlg_math.h"
 
 /* derived names: the base of the member at +0x470 of Object016c1640, whose
  * vtable is at 0x16d5e30 (config/vtables.derived.base.txt): Object016d59b0's
@@ -40,7 +41,8 @@ class Object016d5e30 /* derived name */
     virtual void slot3(); /* derived name; not traced */
 
     /* public: FUN_01114f30 reads the control's state (0x1114f5d) and the two vectors (0x1115795) */
-    void *owner;                  /* +0x8 */
+    class Object016c1640
+        *owner; /* +0x8: the instance: its +0x460, +0x1c0, +0x30c (0x1118b72 to 0x1118ceb) */
     FadeControl013e7030 *control; /* +0x10 */
     int unknown18;                /* +0x18 */
     Vec4 unknown20;               /* +0x20: cleared */
@@ -67,7 +69,7 @@ class Object016d5d08 : public Object016d5e30 /* derived name */
     Object016d5d08()
         : unknown70(0), unknown80(), unknowna0(0), unknownb0(), unknownc4(),
           factors120{1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f}, unknown158(0),
-          unknown1c0(0.0f), unknown1c4(0), frame1c8(0), unknown1d0(0), unknown1d4(0),
+          unknown1c0(0.0f), unknown1c4(0), frame1c8(0), unknown1d0(0.0f), unknown1d4(0.0f),
           unknown1d8(0.0f)
     {
         values140.resize(2);
@@ -115,9 +117,11 @@ class Object016d5d08 : public Object016d5e30 /* derived name */
   public:
     const Frame016c1128 *frame1c8; /* +0x1c8: null; read by FUN_01114f30 (0x1116d5b, 0x11178b9) */
 
+    /* two shares, each drawn to its target step by step by FUN_01114f30 (0x1119362, 0x1119393) */
+    float unknown1d0; /* +0x1d0: cleared */
+    float unknown1d4; /* +0x1d4: cleared */
+
   private:
-    int unknown1d0;   /* +0x1d0: cleared; this and the next INFERRED as ints */
-    int unknown1d4;   /* +0x1d4 */
     float unknown1d8; /* +0x1d8: a float (0x141e9ac, 0x141e9e4) */
 };
 
@@ -211,6 +215,116 @@ struct Look016c1640 { /* derived name */
     u8 unknown10c[0x4];
     int unknown110
         [12]; /* +0x110: cleared, with the next part's pointer (0x110d884, 0x110d88c); INFERRED as ints */
+};
+
+/* derived names: the four axes and the value at +0x1e0 of Object016d5cb0: each axis copied whole, then
+ * reset(), as Element016d5cb0 is built (0x110e7a1 to 0x110e881, ahead of the clear of the holder's next field at
+ * 0x110e88b); FUN_0141ea00 begins with the same five */
+struct Axes016d5cb0 { /* derived name */
+
+    Axes016d5cb0()
+    {
+        _mm_store_ps(&unknown0.x, VECTOR_W.v);
+        _mm_store_ps(&unknown10.x, VECTOR_W.v);
+        _mm_store_ps(&unknown20.x, _mm_setzero_ps());
+        _mm_store_ps(&unknown30.x, _mm_setzero_ps());
+        reset();
+    }
+
+    /* defined in func_0113d440.cpp, over that unit's VECTOR_X and VECTOR_W */
+    void reset(); /* derived name */
+
+    Float4A unknown0;  /* +0x0 */
+    Float4A unknown10; /* +0x10 */
+    Float4A unknown20; /* +0x20 */
+    Float4A unknown30; /* +0x30 */
+    int unknown40;     /* +0x40 */
+};
+
+/* derived names: the class whose vtable is at 0x16d5cb0 (four slots, slot 3 0x1431a70 its own), over
+ * Part016d5ce0: the member at +0xf40 of Object016c1640, its one user. One class to the end: FUN_0110cc00 stores its
+ * vtable once, at 0x110e73f, ahead of the first field behind the part's (a class between would leave the later store,
+ * behind 0x110e881). The fields cleared or set, the array made 7 long (FUN_0113e450), then nine fields set. Its
+ * destructor is held inlined: the array's block at +0x1a8, then Part016d5ce0's. */
+class Object016d5cb0 : public Part016d5ce0 /* derived name */
+{
+  public:
+    Object016d5cb0()
+        : source198(0), look1a0(0), unknown230(_mm_setzero_ps()), unknown300(),
+          unknown350(VECTOR_W), unknown360(VECTOR_W.v), unknown370(VECTOR_W.v),
+          unknown380(1.0f, 1.0f, 1.0f, 0.0f), unknown394(0), unknown398(0), unknown39c(0),
+          unknown3f0(0), unknown400(), unknown420(_mm_setzero_ps())
+    {
+        elements.resize(7);
+        unknown340 = Float4(2.0f, 45.0f, 0.1f, 1.5f);
+        unknown350 = Vector4(-0.00072606053f, -0.002784724f, -0.29869977f, 0.9543428f);
+        unknown3a8 = 0.2f;
+        unknown3a0 = 0.0f;
+        unknown3a4 = 0;
+        unknown400 = Vector4(0.815f, -0.045f, 0.0f, 1.0f);
+        unknown410[0] = 0;
+        unknown410[1] = 0;
+        unknown410[2] = 0;
+        unknown420 = _mm_setzero_ps();
+    }
+
+    /* slot 3: each of the seven frame sets' frame set between two of its
+     * frames, at seven steps from start to end (func_0113d440.cpp) */
+    virtual void FUN_01431a70(int frame, int from, int to, float start, float end);
+
+    /* FUN_0141ea00: the four axes set again and the value at +0x220
+     * cleared, then each of the 7 elements reset */
+    void FUN_0141ea00();
+
+    /* derived names (leaf_010efa90.cpp): pose `pose` of the seven keys set from segments, the frames, the lengths and the
+     * stretches with them: from a list handed over (FUN_0112bcd0 makes seven so, 0x11306c8, 0x11308f5), and from the neck's
+     * own */
+    void FUN_01431450(int pose, const Array05943280<Element016d5cb0> &segments);
+    void FUN_014362f0(int pose);
+
+  protected:
+  public:
+    /* null from the constructor, both read by FUN_01114f30: the first an object with the int at +0xc4
+     * (0x11194a0), the second one with a source (0x1116d19) */
+    const Object016d5d08 *source198; /* +0x198 */
+    const Look016c1640 *look1a0;     /* +0x1a0 */
+
+    /* +0x1a8: 7 long (FUN_0113e450); its lock 0x110e778; filled by FUN_01114f30 (0x11153d0) */
+    Array01343a80<Element016d5cb0> elements;
+
+    /* derived names: not written; called one after another by FUN_01114f30 (0x11194b3, 0x11194bb, 0x11194c3) */
+    void FUN_014270b0();
+    void FUN_01428de0();
+    void FUN_0142c5b0();
+
+    /* public, as +0x230 is: FUN_01114f30 sets them (0x11193d5, 0x11193e7, 0x111947e) */
+    /* +0x1c0: the root's, taken again ahead of the segments' placing (0x111abbc, 0x111abd8, 0x111ad8d) */
+    Frame016c1128 frame1c0;
+    Axes016d5cb0 axes1e0; /* +0x1e0 */
+    Vec4 unknown230;      /* +0x230: zero from the constructor */
+
+  public:
+    Frame016c1128 frames240[6]; /* +0x240: the second read by FUN_0112bcd0 (0x112ddc6) */
+
+  protected:
+    Vec4 unknown300[4]; /* +0x300: zero from the constructor */
+    Float4 unknown340;  /* +0x340: 2, 45, 0.1, 1.5 */
+    Vector4 unknown350; /* +0x350: a turn */
+    Vec4 unknown360;    /* +0x360: VECTOR_W from the constructor */
+    Vec4 unknown370;    /* +0x370: VECTOR_W from the constructor */
+    Float4 unknown380;  /* +0x380: 1, 1, 1, 0 */
+    u8 unknown390[0x4];
+    int unknown394;             /* +0x394: 0; read alone (0x112495e) */
+    int unknown398;             /* +0x398: 0; read alone (0x112494a) */
+    int unknown39c;             /* +0x39c: 0; a state (0x111e1e1, 0x1120fda) */
+    float unknown3a0;           /* +0x3a0: read as a float (0x111da97, 0x111e48e) */
+    int unknown3a4;             /* +0x3a4 */
+    float unknown3a8;           /* +0x3a8: 0.2 */
+    Frame016c1128 frames3b0[2]; /* +0x3b0 */
+    int unknown3f0;             /* +0x3f0 */
+    Vector4 unknown400;         /* +0x400: cleared whole (0x110e9c7), then 0.815, -0.045, 0, 1 */
+    int unknown410[3];          /* +0x410 */
+    Vec4 unknown420;            /* +0x420: zero */
 };
 
 /* derived name: the first four values of Reach016c1640. INFERRED from two stores: FUN_0110cc00 writes these four and the
@@ -341,8 +455,8 @@ class Track016d5d38 : public Object016d5d38 /* derived name */
 {
   public:
     Track016d5d38()
-        : unknown128(0), look130(0), neck138(0), unknown180(VECTOR_W), unknown190(VECTOR_W),
-          spread1a8(), unknown1b8(), rig(0)
+        : source128(0), look130(0), neck138(0), unknown180(VECTOR_W), unknown190(VECTOR_W),
+          spread1a8(), shares1b8(0), rig(0)
     {
         unknown1a0 = 6.0f;
         unknown1a4 = 30.0f;
@@ -353,7 +467,8 @@ class Track016d5d38 : public Object016d5d38 /* derived name */
     }
 
     /* public: FUN_01114f30 writes them (0x11157b9, 0x111607f to 0x11160db) */
-    void *unknown128;              /* +0x128: null from the constructor, as the next two */
+    const Object016d5d08 *
+        source128; /* +0x128: null from the constructor, as the next two; its control's step (0x11189ba) */
     const Look016c1640 *look130;   /* +0x130: derived name (0x11181e6) */
     const Object016d5cb0 *neck138; /* +0x138: derived name (0x1118229, 0x11182f8) */
     Frame016c1128 frame140;        /* +0x140: on the way from key 2 to key 6 */
@@ -365,8 +480,9 @@ class Track016d5d38 : public Object016d5d38 /* derived name */
     /* +0x1a8: cleared; derived name: how far keys 3 to 5 lie off the way from key 2 to key 6, along the
      * y axis of frame140 (up, down) and along its z axis (down, up) (0x11162cb to 0x1116304) */
     float spread1a8[4];
-    int unknown1b8[2]; /* +0x1b8: cleared */
-    Rig0113d440 *rig;  /* +0x1c0: the owner's at +0x1a00 (0x11157b9) */
+    /* +0x1b8: cleared; the first element's two floats behind its first (0x1118980, 0x11189c1): INFERRED as the shares */
+    const Array01343a80<Share01112260> *shares1b8;
+    Rig0113d440 *rig; /* +0x1c0: the owner's at +0x1a00 (0x11157b9) */
 };
 
 /* derived names: the object at +0x458 of Object016c1640, whose counted
@@ -389,7 +505,9 @@ struct Object0112d76c {
 /* derived names: an object whose int at +0xcc sets a bit of the head's command (0x112bd5a), with the point the head
  * stands at (0x112ce61: one unaligned load of 16 bytes) */
 struct Object0112bd56 { /* derived name */
-    u8 unknown0[0x10];
+    u8 unknown0[0x8];
+    const Object016c1640
+        *owner; /* +0x8: the instance: its +0x194, +0x1cc, +0x1d5 (0x111c8b2 to 0x111ca64) */
     Object0112d76c *unknown10; /* +0x10 (0x112d76c) */
     u8 unknown18[0x8];
     Float4Data position20; /* +0x20 */
@@ -402,7 +520,10 @@ struct Object0112bd56 { /* derived name */
     u8 unknown90[0x38];
     float unknownc8; /* +0xc8: its square scales the ratios of the neck and the head (0x112cbaa) */
     int unknowncc;   /* +0xcc */
-    u8 unknownd0[0x3c];
+    u8 unknownd0[0x2c];
+    float
+        unknownfc; /* +0xfc: how far the keys' pose 1 goes over to their pose 7 (0x111d151, 0x111d1a8) */
+    u8 unknown100[0xc];
     float
         parentRatio; /* +0x10c: derived name: held against the registered parentValidRatio (0x112d84d) */
 };
@@ -437,7 +558,9 @@ struct Object0112cbb2 {
     float unknown1dc8; /* +0x1dc8: scales the head's (0x112cbd3) */
     u8 unknown1dcc[0x29c];
     float unknown2068; /* +0x2068: scales the share of the followed pose (0x1132d69) */
-    u8 unknown206c[0x74];
+    u8 unknown206c[0x34];
+    Frame016c1128 frame20a0; /* +0x20a0: where the head is asked to be (0x1119632, 0x1119643) */
+    u8 unknown20c0[0x20];
     float unknown20e0; /* +0x20e0: the turn of the head's place in degrees (0x112f062, 0x112f0c9) */
     float unknown20e4; /* +0x20e4: the command's +0x1a60 (0x112ebb6) */
     float unknown20e8; /* +0x20e8: the pivot set's neckBoneLenMin (0x112f130) */
@@ -522,6 +645,13 @@ class Command016c1640 /* derived name */
         float timeStep); /* derived name (func_0113d440.cpp): called by FUN_01114f30 (0x1119602) */
     void
     followTarget(); /* derived name: the last part but one of FUN_0112bcd0, in line there (0x1130933 to 0x1133162) */
+    void
+    drawToAsked(); /* derived name: in line in FUN_01114f30 behind FUN_0112bcd0 (0x1119607 on) */
+    void drawRotationToAsked(const Float4A &asked); /* derived name: a part of it */
+    void
+    poseToAsked(); /* derived name: in line in FUN_01114f30 behind the neck's root (0x111d0d9 on) */
+    void layNeckToAsked(Object016d5cb0 &neck,
+                        const Frame016c1128 &asked); /* derived name: a part of it */
     /* derived names: parts of FUN_0112bcd0, in line there, INFERRED (0x112cba3 to 0x112e734, 0x112e735 to 0x1130656) */
     void placeHead();
     void layNeck();
@@ -537,9 +667,12 @@ class Command016c1640 /* derived name */
     int checkPivotSet(lua_State *state);
 
     Object016c1640
-        *owner;     /* +0x0: the instance that holds it (its registered Status at 0x112bd3d) */
-    void *unknown8; /* +0x8: the owner's +0x40 (0x11195ec) */
-    Chain010efa90
+        *owner; /* +0x0: the instance that holds it (its registered Status at 0x112bd3d) */
+  public:
+    Object013cd320 *unknown8; /* +0x8: the owner's second base, at +0x40 (0x11195ec) */
+
+  private:
+    Object016d5cb0
         *unknown10; /* +0x10: the neck's chain (0x112de61): handed to FUN_01431450 (0x11308f1) */
     Object0112bd56 *unknown18; /* +0x18 */
     u8 unknown20[0x8];
@@ -557,11 +690,20 @@ class Command016c1640 /* derived name */
     Object016a8430 *condor13d8;
     float timeStep; /* +0x13e0 (0x112bd13) */
     float rate;     /* +0x13e4: 1 / timeStep (0x112bd1f) */
-    u8 unknown13e8[0x18];
+    u8 unknown13e8[0x8];
+
+  public:
+    float unknown13f0; /* +0x13f0: held against 0.6 (0x1118ba4) */
+
+  private:
+    u8 unknown13f4[0xc];
     Float4A point1400;    /* +0x1400: the head's place, drawn to +0xe60 (0x112e012) */
     Float4A rotation1410; /* +0x1410: the head's rotation, turned by its ratio (0x112e711) */
-    u8 unknown1420[0x40];
-    Frame016c1128 frame1460; /* +0x1460 (0x112d7da, 0x112d7eb) */
+    u8 unknown1420[0x20];
+    Vector4Loop
+        point1440; /* +0x1440: drawn to the place the parameters ask for (0x11197cb, 0x1119826) */
+    Vector4Loop rotation1450; /* +0x1450: and to its rotation (0x11197d6) */
+    Frame016c1128 frame1460;  /* +0x1460 (0x112d7da, 0x112d7eb) */
     u8 unknown1480[0x10];
     Float4A rotation1490; /* +0x1490: half the turn of the last step (0x112e722) */
     Float4A
@@ -689,8 +831,11 @@ class Object016c1640 : public Object00c1b7f0, public Object013cd320 /* derived n
     void FUN_01114f30();
     virtual ~Object016c1640();
 
+  public:
+    int unknown194; /* +0x194: in the tail padding of Object013cd320; held against 1 (0x11195c5, 0x111a459) */
+
   private:
-    u8 unknown194[0x24]; /* +0x194: in the tail padding of Object013cd320; not traced */
+    u8 unknown198[0x20];
 
   public:
     AtomicRef0045c470<Object016b9108> owner; /* +0x1b8: the owner, a counted reference */

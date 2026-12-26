@@ -39,10 +39,10 @@ static inline int contactOfTriangle(const Array01343a80<Record01344560> &contact
  * The task's +0x68 is handed over as the pointer: it is tested and read behind them (0x209a4a to
  * 0x209ab9) */
 void nearestToContact(Array01343a80<Record01344560> *contacts, const Array01343a80<u32> *found,
-                      const Record0020c3c0 *contact, const Owner05943280 *heap,
-                      const void *unknown0, Array01343a80<Record01344560> &records,
-                      Array01343a80<int> *words, Array01343a80<Record013398d0> *results,
-                      int unknown48, const Array01343a80<Record00220c10> *triangles, int groundMask,
+                      const Record0020c3c0 *contact, Owner05943280 *heap, const void *unknown0,
+                      Array01343a80<Record01344560> &records, Array01343a80<int> *words,
+                      Array01343a80<Record013398d0> *results, int unknown48,
+                      const Array01343a80<Record00220c10> *triangles, int groundMask,
                       float unknown44, int triangle, const Float4A &direction, const void *extra8,
                       const void *extra18, const void *extra20, const void *extra48,
                       const Extra016a7790 *extra); /* derived name */

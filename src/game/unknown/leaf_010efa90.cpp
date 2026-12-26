@@ -6,6 +6,7 @@
 #include "tlg_game_quaternion.h"
 #include "tlg_game_placeframe.h"
 #include "tlg_game_chain010efa90.h"
+#include "tlg_game_object016c1640.h"
 
 /* derived names: poses the chain from a root: each segment's pose (the
  * given frame of its set) placed under the one before it, the first under
@@ -30,11 +31,11 @@ void Chain010efa90::FUN_010efa90()
     updateStretches();
 }
 
-/* derived names: sets the chain's seven segments from records: pose
+/* derived names: sets the neck's seven segments from records: pose
  * `pose` of each list a straight offset of the segment's length turned by
  * the record's rotation, the rest pose and the length, then the stretches;
  * called by 0x111ce41, 0x11308f5 and 0x1132d09 */
-void Chain010efa90::FUN_01431450(int pose, const Array05943280<Element016d5cb0> &segments)
+void Object016d5cb0::FUN_01431450(int pose, const Array05943280<Element016d5cb0> &segments)
 {
     for (int i = 0; i < 7; ++i) {
         sets28.at(i).frames.at(pose).unknown0.set(segments.at(i).reach94, 0.0f, 0.0f, 1.0f);
@@ -45,17 +46,17 @@ void Chain010efa90::FUN_01431450(int pose, const Array05943280<Element016d5cb0> 
     updateStretches();
 }
 
-/* derived names: the same from the chain's own records at +0x1a8; called by
+/* derived names: the same from the neck's own at +0x1a8; called by
  * 0x1122d38 and 0x142c364, and the tail jump at 0x142c59a */
-void Chain010efa90::FUN_014362f0(int pose)
+void Object016d5cb0::FUN_014362f0(int pose)
 {
     for (int i = 0; i < 7; ++i) {
-        sets28.at(i).frames.at(pose).unknown0.set(segments.at(i).reach94, 0.0f, 0.0f, 1.0f);
-        sets28.at(i).frames.at(pose).unknown10.xyzw = segments.at(i).unknown70;
-        const Frame016c1128 &rest = segments.at(i).unknown50;
+        sets28.at(i).frames.at(pose).unknown0.set(elements.at(i).reach94, 0.0f, 0.0f, 1.0f);
+        sets28.at(i).frames.at(pose).unknown10.xyzw = elements.at(i).unknown70;
+        const Frame016c1128 &rest = elements.at(i).unknown50;
         Frame016c1128 &restFrame = frames40.at(i); /* derived name */
         restFrame = rest;
-        values80.at(i) = segments.at(i).reach94;
+        values80.at(i) = elements.at(i).reach94;
     }
     updateStretches();
 }

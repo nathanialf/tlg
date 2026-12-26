@@ -5,6 +5,7 @@
 #include "tlg_game_curve00517a50.h"
 #include "tlg_game_debugcolor013e8e90.h"
 #include "tlg_game_directionto.h"
+#include "tlg_game_ease01401530.h"
 #include "tlg_game_fade013d2490.h"
 #include "tlg_game_fade013e7030.h"
 #include "tlg_game_joint013eb0a0.h"
@@ -232,6 +233,9 @@ void FUN_0113e290(Vector4Loop *value, const Vector4Loop &target, float speed,
 
 void FUN_00616e70(Float4A *rotation, const Float4A *by); /* derived name; leaf_00616e70.cpp */
 
+void FUN_0113ef30(Float4 *point, const Float4 *goal, const Float4A *turn, float level,
+                  float time); /* derived name; leaf_0113ef30.cpp */
+
 void FUN_013707d0(Quaternion *out, float degrees); /* derived name; leaf_013707d0.cpp */
 
 /* derived name: the path the condor follows, as a reference of the caller's own: taken for a test and dropped
@@ -266,15 +270,17 @@ static inline float shareOf(float angle, float from, float to)
 /* derived name: the chain's seven frames of a pose as segments, each its length and its rotation. INFERRED as a function
  * from its two sites in FUN_0112bcd0 (pose 3, 0x1130b3d to 0x1130e21; pose 6, 0x1130e29 on): the chain is read once for
  * the seven and the list of its sets at each. */
-static inline void segmentsOf(const Chain010efa90 &chain, int pose,
+static inline void segmentsOf(const Object016d5cb0 &chain, int pose,
                               Array05943280<Element016d5cb0> &segments)
 {
     for (int i = 0; i < 7; ++i) {
         const Frame016c1128 &local = chain.local(i, pose);
-        segments[i].reach94 =
+        Element016d5cb0 &segment =
+            segments[i]; /* read once for the two stores (0x1119e1a, 0x1119e8e) */
+        segment.reach94 =
             sqrtf(local.unknown0.x * local.unknown0.x + local.unknown0.y * local.unknown0.y +
                   local.unknown0.z * local.unknown0.z);
-        segments[i].unknown70 = local.unknown10.xyzw;
+        segment.unknown70 = local.unknown10.xyzw;
     }
 }
 
@@ -707,7 +713,7 @@ inline void Command016c1640::followTarget()
         /* every key's pose 6 moved toward its pose 8 (0x1133015 to 0x1133097): the chain read once ahead of them
          * (0x1133024), its count and its frames at each (0x1133040, 0x113308f); the weight handed on is the value just
          * stored, kept over the calls (0x113301c, 0x113306e) */
-        Chain010efa90 *const chain = unknown10;
+        Object016d5cb0 *const chain = unknown10;
         for (unsigned i = 0; i < chain->keyCount(); ++i) {
             Frame016c1128 &frame = chain->frame(i, 6);
             JointFrame013eb0a0 between;
@@ -768,7 +774,7 @@ inline void Command016c1640::layNeck()
         Array01343a80<Element016d5cb0> chain;
         chain.resize(7);
         /* read once for the seven, its array at each (0x112ec81; 0x112ec93, 0x112ed0b) */
-        const Chain010efa90 &way = *unknown10;
+        const Object016d5cb0 &way = *unknown10;
         for (int i = 0; i < 7; ++i) {
             const Frame016c1128 &joint = way.local(i, 0);
             chain[i].reach94 =
@@ -1553,7 +1559,7 @@ void Object016d5cb0::FUN_01431a70(int frame, int from, int to, float start, floa
  * after it (Object016c1520's constructor, func_010ef520.cpp, with this
  * class's members) */
 Object016c1640::Object016c1640(const Name &name)
-    : Object00c1b7f0(name), unknown194(), unknown1c0(),
+    : Object00c1b7f0(name), unknown194(0), unknown198(), unknown1c0(),
       tuning1e0{1.65f, -0.375f, 0.0f,  0.0f,  0.225f, 0.45f, 0.0f,  0.0f,   0.15f, 0.3f,
                 0.0f,  0.0f,    0.0f,  0.33f, 0.0f,   0.0f,  0.0f,  0.225f, 0.0f,  0.0f,
                 0.35f, 0.2f,    0.4f,  0.2f,  0.2f,   0.65f, 0.45f, 0.85f,  0.55f, 0.55f,
@@ -2586,11 +2592,320 @@ inline void Object016d5dc0::poseUnder(const Frame016c1128 &under)
     drawKeys(*this, debugColor(0));
 }
 
+/* derived name: what the states of an instance's parameters are to the shares of its gaze. INFERRED as a function: the
+ * six from 4 on are read from a table whose entries for 5, 6 and 7 differ from the other three (0x1118d10 to 0x1118d2f);
+ * what it hands back for them is not in the bytes */
+static inline int gazeKindOf(int state)
+{
+    switch (state) {
+    case 4:
+    case 8:
+    case 9:
+        return 1;
+    case 5:
+    case 6:
+    case 7:
+        return 2;
+    default:
+        return 0;
+    }
+}
+
+/* derived name: whether a vector has no length: three sites, one after another (0x111919b, 0x11191b9, 0x11191ee) */
+static inline bool vanishes(const Float4A &v)
+{
+    return v.x == 0.0f && v.y == 0.0f && v.z == 0.0f;
+}
+
+/* derived name: the head's rotation walked to the one asked for: its x axis and its y axis each by FUN_0113e290 (0x111996a,
+ * 0x111999a), and the rotation that looks along the first with the second above (0x11199d6), VECTOR_W where there is none
+ * (0x1119ab2). INFERRED as a function of its own from its four vectors' slots, taken again behind it (0x111abcd, 0x111ad5b,
+ * 0x111a6cf). */
+inline void Command016c1640::drawRotationToAsked(const Float4A &asked)
+{
+    Vector4Loop front;
+    Vector4Loop up;
+    Vector4Loop askedFront;
+    Vector4Loop askedUp;
+    front.floats() = static_cast<const Float4Data &>(axisX(rotation1450.floats()));
+    up.floats() = static_cast<const Float4Data &>(axisY(rotation1450.floats()));
+    askedFront.floats() = static_cast<const Float4Data &>(axisX(asked));
+    askedUp.floats() = static_cast<const Float4Data &>(axisY(asked));
+    FUN_0113e290(&front, askedFront, 8.5f, unknown18->unknown10->step14);
+    FUN_0113e290(&up, askedUp, 8.5f, unknown18->unknown10->step14);
+    Matrix010c25d0 matrix;
+    if (FUN_00f52470(&matrix, &up.floats(), 0.0f, 0.0f, 0.0f, front.v[0], front.v[1], front.v[2],
+                     1)) {
+        matrix.getRotation(rotation1450);
+    } else {
+        const Float4A w(VECTOR_W);
+        rotation1450.set(w.x, w.y, w.z, w.w);
+    }
+}
+
+/* derived name: the neck's seven frames from its root (0x111a1a0 to 0x111a447): each at its segment's reach along the x axis
+ * of the one before it, turned by the segment's two rotations. INFERRED as a function of its own: it reads the neck alone.
+ * Then the seven laid back from the last, which is the frame asked for: each as it stands to the one behind it (0x111a531 to
+ * 0x111a97a); and each segment's rotation at +0x120 the one that takes it there from the one before (0x111a980 to 0x111aaf2). */
+inline void Command016c1640::layNeckToAsked(Object016d5cb0 &neck, const Frame016c1128 &asked)
+{
+    Array01343a80<Frame016c1128> frames;
+    frames.resize(7);
+    Frame016c1128 above(neck.root());
+    for (int i = 0; i < 7; ++i) {
+        JointFrame013eb0a0 placed;
+        placed.rotation = Float4A(VECTOR_W);
+        const AxisValue01353470 axis = axisX(above.unknown10.xyzw);
+        const float reach = neck.elements[i].reach94;
+        const float x = above.unknown0.x + reach * axis.x;
+        const float y = above.unknown0.y + reach * axis.y;
+        const float z = above.unknown0.z + reach * axis.z;
+        const float w = above.unknown0.w;
+        placed.position.x = x;
+        placed.position.y = y;
+        placed.position.z = z;
+        placed.position.w = w;
+        placed.rotation = product(above.unknown10.xyzw, neck.elements[i].unknowna0);
+        placed.rotation = product(placed.rotation, neck.elements[i].unknownb0);
+        above = Frame016c1128(placed.position, placed.rotation);
+        frames[i] = Frame016c1128(placed.position, placed.rotation);
+    }
+
+    /* drawn for the debugger: nothing in this build but the colours made (0x111a44d to 0x111a52c); which of them is not in
+     * the bytes */
+    const Object016c1640 &drawn = *neck.source198->owner;
+    if (drawn.unknown194 == 1 && (drawn.unknown1c0[3] & 0x40))
+        drawKeys(neck, debugColor(0));
+
+    Array01343a80<Frame016c1128> goals;
+    goals.resize(7);
+    goals[6] = asked;
+    Frame016c1128 behind(frames[6]);
+    Frame016c1128 behindGoal(static_cast<const Float4Data &>(asked.unknown0),
+                             static_cast<const Float4Data &>(asked.unknown10.xyzw));
+    for (int i = 5; i >= 0; --i) {
+        Frame016c1128 goal = toParentSpace(frames[i], behind);
+        fromParentSpace(goal, behindGoal);
+        behind = frames[i];
+        behindGoal = Frame016c1128(static_cast<const Float4Data &>(goal.unknown0),
+                                   static_cast<const Float4Data &>(goal.unknown10.xyzw));
+        goals[i] = goal;
+    }
+
+    above = neck.root();
+    for (int i = 0; i < 7; ++i) {
+        const Frame016c1128 local = toParentSpace(goals[i], above);
+        neck.elements[i].unknown120 = local.unknown10.xyzw;
+        above = goals[i];
+    }
+}
+
+/* derived name: the head's frame drawn to the one the parameters ask for, taken at once where the followed object says so
+ * (0x111979e to 0x11197d6); nothing under the flag 0x20 (0x111960e). The frame drawn so is placed by the followed object's
+ * (0x1119ae7 to 0x1119bf6), and the neck's segments are its pose 6 (0x1119e0e to 0x111a16a). The segments are placed from the root twice, by
+ * FUN_01435930 (0x111abea to 0x111ad78) and by FUN_01435a60 (0x111adad to 0x111af44). What parts the two is
+ * blended in along the neck (0x111b3fe to 0x111b9a0) and added to its next pose (0x111c1d0 to 0x111c41b), whose frames are then
+ * turned along it and handed to the chain as its pose 7 (0x111c421 to 0x111ce41), as followTarget() does with pose 8. */
+inline void Command016c1640::drawToAsked()
+{
+    Object016c1640 *const self = owner;
+    if (!(self->unknown1c0[0] & 0x20)) {
+        Frame016c1128 asked(self->unknown460->frame20a0);
+        normalizeRotation(asked.unknown10.xyzw);
+        if (unknown18->unknown6c) {
+            point1440 = asked.unknown0;
+            rotation1450 = asked.unknown10.xyzw;
+        }
+        const Vector4Loop place(asked.unknown0.vector());
+        FUN_0113e290(&point1440, place, 8.5f, unknown18->unknown10->step14);
+        drawRotationToAsked(asked.unknown10.xyzw);
+        asked.unknown0 = point1440.floats();
+        asked.unknown10.xyzw = rotation1450.floats();
+        const Frame016c1128 under(unknown18->position20,
+                                  static_cast<const Float4Data &>(unknown18->rotation30));
+        fromParentSpace(asked, under);
+
+        /* three lists, empty ahead of both blocks (0x1119bfc to 0x1119c66); the third made seven long behind the bend
+         * (0x111b73f) */
+        Array01343a80<Frame016c1128> turned;
+        Array01343a80<Frame016c1128> placed;
+        Array01343a80<Frame016c1128>
+            offsets; /* derived name: from each of placed to that of turned */
+        turned.resize(7);
+        placed.resize(7);
+        Object016d5cb0 &neck = *unknown10;
+        segmentsOf(neck, 6, neck.elements);
+        const int toAsked = !(neck.source198->owner->unknown1c0[0] & 0x100); /* derived name */
+        if (toAsked)
+            layNeckToAsked(neck, asked);
+        neck.frame1c0 = neck.root();
+        for (int i = 0; i < 7; ++i) {
+            const JointFrame013eb0a0 frame = FUN_01435930(&neck.elements[i], toAsked);
+            placed[i] = Frame016c1128(frame.position, frame.rotation);
+        }
+        neck.frame1c0 = neck.root();
+        for (int i = 0; i < 7; ++i) {
+            const JointFrame013eb0a0 frame = FUN_01435a60(&neck.elements[i], toAsked);
+            turned[i] = Frame016c1128(frame.position, frame.rotation);
+        }
+
+        {
+            /* the neck's pose 6 placed again (0x111af4c to 0x111b5ec); both lists released behind the offsets (0x111b9a6 to
+             * 0x111ba2a), ahead of the next part */
+            Array01343a80<Frame016c1128> next;
+            Array01343a80<Element016d5cb0> nextSegments;
+            next.resize(7);
+            nextSegments.resize(7);
+            segmentsOf(*unknown10, 6, nextSegments);
+            Frame016c1128 above(unknown10->root());
+            for (int i = 0; i < 7; ++i) {
+                Frame016c1128 frame = frameOf(nextSegments[i]);
+                fromParentSpace(frame, above);
+                next[i] = frame;
+                above = Frame016c1128(static_cast<const Float4Data &>(frame.unknown0),
+                                      static_cast<const Float4Data &>(frame.unknown10.xyzw));
+            }
+
+            /* derived name: from the last of placed's x axis to the pose's (0x111b602 to 0x111b716) */
+            Float4A bend(VECTOR_W);
+            const Frame016c1128 last(placed[6]);
+            const AxisValue01353470 lastAxis = axisX(last.unknown10.xyzw);
+            const AxisValue01353470 poseAxis = axisX(above.unknown10.xyzw);
+            FUN_013d0100(bend, &lastAxis, poseAxis.unaligned());
+
+            /* the rotation first (0x111b874), then the way (0x111b88b); an offset with a length is bent, none at the first
+             * and wholly at the last (0x111b913 to 0x111b98c), as FUN_0112bcd0's are */
+            offsets.resize(7);
+            for (int i = 0; i < 7; ++i) {
+                offsets[i].unknown10.xyzw =
+                    *FUN_013cf1d0(&turned[i].unknown10.xyzw, conjugate(placed[i].unknown10.xyzw));
+                offsets[i].unknown0 =
+                    Float4A(turned[i].unknown0.x - placed[i].unknown0.x,
+                            turned[i].unknown0.y - placed[i].unknown0.y,
+                            turned[i].unknown0.z - placed[i].unknown0.z, turned[i].unknown0.w);
+                Float4A &offset = offsets[i].unknown0;
+                if (sqrtf(offset.x * offset.x + offset.y * offset.y + offset.z * offset.z) >
+                    1e-10f) {
+                    const float share = i / 6.0f;
+                    offset = weighted(offset, turnedPoint(offset, bend), share);
+                }
+            }
+        }
+
+        /* pose 6 kept as pose 7 (0x111ba2f to 0x111ba87), and its segments (0x111bad2 to 0x111be0c) */
+        unknown10->copyFrames(7, 6);
+        Array01343a80<Element016d5cb0> movedSegments;
+        movedSegments.resize(7);
+        segmentsOf(*unknown10, 7, movedSegments);
+
+        /* the pose as it stands (0x111be59) and as it is moved (0x111bf3e): both written alone */
+        Array01343a80<Frame016c1128> standing;
+        standing.resize(7);
+        Array01343a80<Frame016c1128> result;
+        result.resize(7);
+
+        /* each placed under the one before it, kept as it stands, then moved by its offset (0x111c1d0 to 0x111c41b) */
+        Frame016c1128 above(unknown10->root());
+        Frame016c1128 aboveMoved(static_cast<const Float4Data &>(above.unknown0),
+                                 static_cast<const Float4Data &>(above.unknown10.xyzw));
+        Frame016c1128 moved[7]; /* derived name */
+        for (int i = 0; i < 7; ++i) {
+            Frame016c1128 frame = frameOf(movedSegments[i]);
+            fromParentSpace(frame, aboveMoved);
+            aboveMoved = Frame016c1128(static_cast<const Float4Data &>(frame.unknown0),
+                                       static_cast<const Float4Data &>(frame.unknown10.xyzw));
+            moved[i] = aboveMoved;
+            standing[i] = moved[i];
+            moved[i].unknown0.unaligned() += offsets[i].unknown0.unaligned();
+        }
+
+        /* each frame's x axis laid along its way to the next (0x111c440 to 0x111c5a3), the axis itself where there is no way
+         * (0x111c53c to 0x111c557); the last one's turned by the x axis of its offset's rotation (0x111c5a9 to 0x111c63e) */
+        for (int i = 0; i < 6; ++i) {
+            const Float4A axis = axisX(moved[i].unknown10.xyzw);
+            Float4A way = directionTo(moved[i].unknown0, moved[i + 1].unknown0);
+            if (vanishes(way))
+                way = axis;
+            Float4A turn;
+            FUN_01401f60(&turn, &axis, way.unaligned());
+            moved[i].unknown10.xyzw = product(turn, moved[i].unknown10.xyzw);
+        }
+        const Float4A lastAxis = axisX(offsets[6].unknown10.xyzw);
+        const Quaternion lastTurn = turnTo(lastAxis.unaligned());
+        moved[6].unknown10 = product(moved[6].unknown10, lastTurn);
+
+        /* kept as the command moves them (0x111c660), or each at its segment's reach along the one before it (0x111c7b0 to
+         * 0x111c8a7) */
+        if (!(self->unknown1c0[0] & 0x2000)) {
+            FUN_0113d0f0(moved);
+            for (int i = 0; i < 7; ++i)
+                result[i] = moved[i];
+        } else {
+            for (int i = 0; i < 6; ++i) {
+                const AxisValue01353470 axis = axisX(moved[i].unknown10.xyzw);
+                const float reach = movedSegments[i + 1].reach94;
+                moved[i + 1].unknown0 = Float4A(
+                    moved[i].unknown0.x + reach * axis.x, moved[i].unknown0.y + reach * axis.y,
+                    moved[i].unknown0.z + reach * axis.z, moved[i].unknown0.w);
+                result[i + 1] = moved[i + 1];
+            }
+            result[0] = moved[0];
+        }
+
+        /* drawn for the debugger: nothing in this build but the colours made (0x111c8ab to 0x111cb2a); which of them is not in
+         * the bytes */
+        if (unknown18->owner->unknown194 == 1 && (unknown18->owner->unknown1c0[5] & 0x100)) {
+            drawKeys(*unknown10, debugColor(0));
+            drawKeys(*unknown10, debugColor(0));
+        }
+        if (unknown18->owner->unknown194 == 1 && (unknown18->owner->unknown1c0[3] & 0x40))
+            drawKeys(*unknown10, debugColor(0));
+
+        /* what an offset's rotation turns beyond its x axis goes into each frame (0x111cb2f to 0x111cc44) */
+        for (int i = 0; i < 7; ++i) {
+            const Float4A axis = axisX(offsets[i].unknown10.xyzw);
+            const Quaternion &turn = turnTo(axis.unaligned());
+            const Float4A twist = product(conjugate(turn.xyzw), offsets[i].unknown10.xyzw);
+            moved[i].unknown10.xyzw = product(moved[i].unknown10.xyzw, twist);
+        }
+
+        /* the frames handed to the chain as its pose 7, each in the space of the one before it (0x111cc4a to 0x111ce41) */
+        for (int i = 0; i < 7; ++i) {
+            const Frame016c1128 local = toParentSpace(moved[i], above);
+            storeAsSegment(JointFrame013eb0a0(local.unknown0, local.unknown10.xyzw),
+                           movedSegments[i]);
+            above = moved[i];
+        }
+        unknown10->FUN_01431450(7, movedSegments);
+    }
+}
+
+/* derived name: the keys' pose 1 taken from their pose 6 (0x111d0d9 to 0x111d131) and, but for two of the instance's flags, moved toward
+ * their pose 7 (0x111d133 to 0x111d1f0). INFERRED as a function of the command's: it reads its members alone, the instance again
+ * (0x111d0e0) though the caller holds it. */
+inline void Command016c1640::poseToAsked()
+{
+    Object016c1640 *const self = owner;
+    unknown10->copyFrames(1, 6);
+    if (!(self->unknown1c0[0] & 0x20) && !(self->unknown1c0[0] & 0x80)) {
+        const float weight = unknown18->unknownfc;
+        if (weight > 1e-10f) {
+            Object016d5cb0 *const chain = unknown10;
+            for (unsigned i = 0; i < chain->keyCount(); ++i) {
+                Frame016c1128 &frame = chain->frame(i, 1);
+                JointFrame013eb0a0 between;
+                FUN_00f861d0(between, frame, chain->frame(i, 7), weight);
+                setFrame(frame, between);
+            }
+        }
+    }
+}
+
 /* derived name: the step of the bird's gaze: nothing while its control is at rest; the keys of the
  * neck and of the track behind it from the model's pose, the four tracks after them the same way, then
  * the neck's elements and seven frames from the parameters at +0x460 */
-// NONMATCHING: written from the entry to 0x11186e6 alone; what follows (0x11186eb to 0x11249ff) is not
-// written.
+// NONMATCHING: written from the entry to 0x111d209 (drawToAsked() from 0x1119607 to 0x111cfc6); what
+// follows (to 0x11249ff) is not written.
 void Object016c1640::FUN_01114f30()
 {
     Object016d5e30 &fade = member470;
@@ -2767,7 +3082,7 @@ void Object016c1640::FUN_01114f30()
     /* that frame in the space of the frame the gaze's source hangs on */
     if (member470.restarted)
         trackf40.frames240[2] =
-            toParentSpace(trackf40.frames240[0], *trackf40.looks198[1]->source0->frame1c8);
+            toParentSpace(trackf40.frames240[0], *trackf40.look1a0->source0->frame1c8);
 
     /* the same way along the seven frames of the parameters */
     Frame016c1128 along(rig1a00.frames20[0]);
@@ -2849,7 +3164,7 @@ void Object016c1640::FUN_01114f30()
 
     /* what is looked at, out of the space of the frame the gaze's source hangs on */
     if (member470.unknownc4[0]) {
-        const Frame016c1128 &above1c8 = *trackf40.looks198[1]->source0->frame1c8;
+        const Frame016c1128 &above1c8 = *trackf40.look1a0->source0->frame1c8;
         Float4A goal;
         goal = static_cast<const Float4Data &>(trackf40.frames240[2].unknown0);
         FUN_0134b990(&above1c8.unknown10.xyzw, &goal);
@@ -2907,7 +3222,7 @@ void Object016c1640::FUN_01114f30()
     track1370.frame160.unknown0 = track1370.frames40.at(6).unknown0;
     track1370.frame160.unknown10.xyzw = track1370.look130->source0->frame1c8->unknown10.xyzw;
     Float4A held160 = pointWithin(track1370.frame160, track1370.neck138->frames240[0].unknown0);
-    const Frame016c1128 &source160 = *track1370.neck138->looks198[1]->source0->frame1c8;
+    const Frame016c1128 &source160 = *track1370.neck138->look1a0->source0->frame1c8;
     Float4A asked160 =
         pointWithin(track1370.frame160,
                     Float4A(::placed(source160.unknown0, source160.unknown10.xyzw,
@@ -2938,4 +3253,136 @@ void Object016c1640::FUN_01114f30()
     asked160 = turnedBy(track1370.frame160.unknown10.xyzw, asked160.unaligned());
     Float4A between;
     FUN_01401f60(&between, &held160, asked160.unaligned());
+
+    /* that turn held softly under the track's limits, its share of it taken, and the track's own turn led by it */
+    makeWPositive(between);
+    const float turnedBy160 = degreesOf(between.w) * 2.0f;
+    if (turnedBy160 > 0.02f) {
+        const float kept =
+            softLimit01403bc0(turnedBy160, track1370.unknown1a0, track1370.unknown1a4);
+        Float4A scaled;
+        FUN_013f33a0(&scaled, &between,
+                     kept * track1370.shares1b8->at(0).unknown0[1] / turnedBy160);
+        between = scaled;
+    }
+    FUN_0113ef30(&track1370.unknown180.floats().unaligned(),
+                 &track1370.unknown190.floats().unaligned(), &between,
+                 track1370.shares1b8->at(0).unknown0[2], track1370.source128->control->step);
+
+    /* the two frames the posed neck hangs on, and what is looked at as the source's frame has it */
+    rig1a60.frames20[0] = track1370.frames40.at(6);
+    rig1a60.frames20[1] = track1370.frames40.at(0);
+    Frame016c1128 asked;
+    place(asked, *trackf40.look1a0->source0->frame1c8, trackf40.frames240[2]);
+
+    /* the two shares: what the instance's state leaves of them */
+    float headShare = member470.owner->unknown460->unknown4 != 34 ? 1.0f : 0.0f;
+    float neckShare = 1.0f;
+    if (member470.owner->unknown460->unknown2c) {
+        neckShare = member470.owner->command1ac0.unknown13f0 < 0.6f ? 0.0f : 1.0f;
+        const int flags = member470.owner->unknown1c0[0];
+        if (flags & 0x40000)
+            neckShare = 0.0f;
+        if (!(flags & 0x20000)) {
+            if (const Object016a8430 *const condor =
+                    static_cast<const Object016a8430 *>(member470.owner->componentd8)) {
+                static const Name D_5ad3b60(D_15ca420, false);
+                if (condor->name728 == D_5ad3b60) {
+                    member470.owner->unknown30c = clampTo(member470.owner->unknown30c, 0.0f, 1.0f);
+                    neckShare = std::max(neckShare, member470.owner->unknown30c);
+                }
+            }
+        }
+    }
+
+    /* in some states the neck's is what is left of the turns on the ground from the head's way back to the neck's root
+     * and from there to what is asked for */
+    if (gazeKindOf(member470.owner->unknown460->unknown4) == 1 &&
+        !member470.owner->unknown460->unknown2c && !(member470.owner->unknown1c0[0] & 0x8000)) {
+        const Float4A behind160(axisX(track1370.frame160.unknown10.xyzw));
+        const Float4A backWay = normalized(Float4A(-behind160.x, 0.0f, -behind160.z, behind160.w));
+        const Float4A rootAxis(axisX(rig1a60.frames20[0].unknown10.xyzw));
+        const Float4A rootWay = normalized(Float4A(rootAxis.x, 0.0f, rootAxis.z, rootAxis.w));
+        const Float4A askedAxis(axisX(asked.unknown10.xyzw));
+        const Float4A askedWay = normalized(Float4A(askedAxis.x, 0.0f, askedAxis.z, askedAxis.w));
+        neckShare = 1.0f;
+        if (!vanishes(askedWay) && !vanishes(rootWay) && !vanishes(backWay))
+            neckShare =
+                (clampBetween(askedWay.x * rootWay.x + askedWay.y * rootWay.y +
+                                  askedWay.z * rootWay.z,
+                              -0.5f, 0.5f) +
+                 0.5f) *
+                (clampBetween(rootWay.x * backWay.x + rootWay.y * backWay.y + rootWay.z * backWay.z,
+                              -0.5f, 0.5f) +
+                 0.5f);
+    }
+
+    /* what the parameters leave of them (the table at 0x155c4b4) */
+    switch (member470.owner->unknown310[2]) {
+    case 1:
+        if (member470.owner->unknown460->unknown1d90 < 1e-10f)
+            headShare = 0.0f;
+        break;
+    case 2:
+        if (member470.owner->unknown460->unknown1d90 < 1e-10f) {
+            neckShare = 0.0f;
+            headShare = 0.0f;
+        }
+        break;
+    case 3:
+        headShare *= member470.owner->unknown460->unknown1d90;
+        break;
+    case 4:
+        headShare *= member470.owner->unknown460->unknown1d90;
+        neckShare *= member470.owner->unknown460->unknown1dc8;
+        break;
+    }
+    FUN_0113d640(&member470.unknown1d0, headShare, 6.5f, member470.control->step, 0.001f);
+    FUN_0113d640(&member470.unknown1d4, neckShare, 6.5f, member470.control->step, 0.001f);
+
+    /* the neck posed from the first of the two frames: by its own steps, or by the head's command; its slots are called
+     * through the object (0x11193aa, 0x11194c8) */
+    Object016d5cb0 &neck = trackf40;
+    neck.FUN_013e7660(rig1a60.frames20[0]);
+    if (!(baseParamOf(*this)->ctrlFlags & 1)) {
+        neck.frame1c0 = neck.frame60;
+        Float4A root60(neck.sets28.at(0).frames.at(0).unknown0);
+        FUN_0134b990(&neck.frame60.unknown10.xyzw, &root60);
+        root60.x = neck.frame60.unknown0.x + root60.x;
+        root60.y = neck.frame60.unknown0.y + root60.y;
+        root60.z = neck.frame60.unknown0.z + root60.z;
+        lane(neck.unknown230, 0) = root60.x;
+        lane(neck.unknown230, 1) = root60.y;
+        lane(neck.unknown230, 2) = root60.z;
+        lane(neck.unknown230, 3) = root60.w;
+        if (neck.source198->unknownc4[0])
+            neck.FUN_014270b0();
+        neck.FUN_01428de0();
+        neck.FUN_0142c5b0();
+        const Float4A &colour = debugColor(4);
+        neck.FUN_001af750(Float4A(colour.x, colour.y, colour.z, 1.0f),
+                          member470.owner->unknown194 == 1 && (member470.owner->unknown1c0[5] & 2),
+                          0.15f);
+    } else {
+        command1ac0.unknown8 = this;
+        command1ac0.FUN_0112bcd0(member470.control->step);
+        command1ac0.drawToAsked();
+
+        /* the root's place as above, from the frame the neck was posed from (0x111cfc6 to 0x111d0d4) */
+        neck.frame1c0 = neck.frame60;
+        Float4A root60(neck.sets28.at(0).frames.at(0).unknown0);
+        FUN_0134b990(&neck.frame60.unknown10.xyzw, &root60);
+        root60.x = neck.frame60.unknown0.x + root60.x;
+        root60.y = neck.frame60.unknown0.y + root60.y;
+        root60.z = neck.frame60.unknown0.z + root60.z;
+        lane(neck.unknown230, 0) = root60.x;
+        lane(neck.unknown230, 1) = root60.y;
+        lane(neck.unknown230, 2) = root60.z;
+        lane(neck.unknown230, 3) = root60.w;
+        if (neck.source198->unknownc4[0])
+            neck.FUN_014270b0();
+        neck.FUN_01428de0();
+        neck.FUN_0142c5b0();
+        command1ac0.poseToAsked();
+    }
 }

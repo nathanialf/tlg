@@ -62,18 +62,6 @@ inline int indexOfPoint(const Array05943280<PathPoint00b0bbf0> &points, u64 valu
     return -1;
 }
 
-/* derived name: the same over points an owner only borrows, a block and a
- * number (the walker's, FUN_00790260: 0x79032c to 0x790374, and FUN_0078ef00
- * at 0x78efa5 to 0x78efdd) */
-inline int indexOfPoint(const PathPoint00b0bbf0 *points, unsigned number, u64 value,
-                        const Object016b9108 *object)
-{
-    for (unsigned i = 0; i < number; ++i)
-        if (points[(int)i].support.is(value, object))
-            return i;
-    return -1;
-}
-
 /* derived name: into out[0..3], the path's direction at a distance along
  * the point at index, turned towards the next point's (forward) or the
  * previous one's within reach of either end; the neighbour must carry one of

@@ -31,43 +31,8 @@ struct Curve01445ff0 {   /* derived name */
 class Chain010efa90 : public Object016d4d28 /* derived name */
 {
   public:
-    void FUN_010efa90(); /* derived name */
-    /* the records are the 384-byte elements FUN_0113e450 makes: FUN_0112bcd0 makes seven so and hands them over
-     * (0x11306c8, 0x11308f5) */
-    void FUN_01431450(int pose, const Array05943280<Element016d5cb0> &segments); /* derived name */
-    void FUN_014362f0(int pose);                                                 /* derived name */
-    void FUN_01445ff0(int index);                                                /* derived name */
-
-    /* derived name: the frame the first key stands under, copied whole by FUN_0112bcd0 (0x113066a to 0x1130680) */
-    const Frame016c1128 &root() const
-    {
-        return frame60;
-    }
-
-    /* derived name: a key's bone of the skeleton, INFERRED from its use as the index of a bone in FUN_0112bcd0 (0x112ebdf,
-     * 0x112fc20, 0x11308b8: widened with its sign) */
-    int bone(int key) const
-    {
-        return values10.at(key);
-    }
-
-    /* derived name: a key's frame in a pose, under the key before it (0x112ec93, 0x112ed0b) */
-    const Frame016c1128 &local(int key, int pose) const
-    {
-        return sets28.at(key).frames.at(pose);
-    }
-
-    /* derived names: the number of keys and a key's frame in a pose, to write (0x1133040 to 0x1133097: both read anew at
-     * each key) */
-    unsigned keyCount() const
-    {
-        return count;
-    }
-
-    Frame016c1128 &frame(int key, int pose)
-    {
-        return sets28.at(key).frames.at(pose);
-    }
+    void FUN_010efa90();          /* derived name */
+    void FUN_01445ff0(int index); /* derived name */
 
   protected:
     void measure(int segment) /* derived name */
@@ -100,8 +65,6 @@ class Chain010efa90 : public Object016d4d28 /* derived name */
     float restTotal; /* +0xe0 */
     u8 unknowne4[0x1c];
     float *stretches; /* +0x100 */
-    u8 unknown108[0xa0];
-    Array05943280<Element016d5cb0> segments; /* +0x1a8 */
 };
 
 #endif

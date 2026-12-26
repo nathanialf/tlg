@@ -28,10 +28,11 @@ void Object016ad548::slot17(Pose0077bac0 *pose)
     /* the point twice in the frame (-0x60 and -0x70, 0x790308 to 0x790329) */
     const Float4A point = offset + Vector0077bac0(unknown68->position);
     const Float4A last = point;
-    Object01367690 &walker = unknown68->walker53c0;
     const Target00777cb0 *held = link100.held8.get();
-    const int index = indexOfPoint(walker.edges, walker.edgeCount, link100.unknown0, held);
-    /* its address is made behind the search, in both arms (0x790376, 0x790484) */
+    const int index = unknown68->walker53c0.indexOfEdge(link100.unknown0, link100.held8);
+    /* the walker's address is made behind the search, for the call alone (0x790494), the member's in
+     * both arms (0x790376, 0x790484) */
+    Object01367690 &walker = unknown68->walker53c0;
     Member01367690 &member = walker.member1c0;
     if (index != -1)
         walker.FUN_00759270(&member, index, &walker.edges[index], point, turn.xyzw, point, last);

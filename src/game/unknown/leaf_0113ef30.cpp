@@ -16,12 +16,11 @@ const float D_1525190[11] = {
 #include "gen/D_1525190.inc"
 };
 
-struct Target011424a0; /* derived name: not traced */
-
 /* derived name: one step of the given length (FUN_011424a0, 0x675 bytes, not
- * written): the point and the goal are four floats each */
-void FUN_011424a0(Float4 *point, const Float4 *goal, Target011424a0 *target, float speed,
-                  float ratio, float step); /* derived name */
+ * written): the point and the goal are four floats each, the third a rotation
+ * (handed to FUN_00616e70 at 0x1142596) */
+void FUN_011424a0(Float4 *point, const Float4 *goal, const Float4A *turn, float speed, float ratio,
+                  float step); /* derived name */
 
 /* derived name: the length of a whole step, a sixtieth of a second */
 static const float STEP_011424a0 = 1.0f / 60.0f; /* derived name */
@@ -31,7 +30,7 @@ static const float STEP_011424a0 = 1.0f / 60.0f; /* derived name */
  * fraction between two entries blended), a whole step taken while more than
  * a sixtieth of a second is left, then the rest as one last step with the
  * ratio rescaled to its length. Called by FUN_01114f30. */
-void FUN_0113ef30(Float4 *point, const Float4 *goal, Target011424a0 *target, float level,
+void FUN_0113ef30(Float4 *point, const Float4 *goal, const Float4A *turn, float level,
                   float time) /* derived name */
 {
     level = level < 0.0f ? 0.0f : (level < 10.0f ? level : 10.0f);
@@ -42,9 +41,9 @@ void FUN_0113ef30(Float4 *point, const Float4 *goal, Target011424a0 *target, flo
     const float speed = D_1525160[index] * (1.0f - t) + D_1525160[index + 1] * t;
     const float ratio = D_1525190[index] * (1.0f - t) + D_1525190[index + 1] * t;
     while (time > STEP_011424a0) {
-        FUN_011424a0(point, goal, target, speed, ratio, STEP_011424a0);
+        FUN_011424a0(point, goal, turn, speed, ratio, STEP_011424a0);
         time -= STEP_011424a0;
     }
-    FUN_011424a0(point, goal, target, speed,
+    FUN_011424a0(point, goal, turn, speed,
                  ratio / (ratio + (1.0f - ratio) * (time / STEP_011424a0)), time);
 }
