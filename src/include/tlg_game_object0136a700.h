@@ -16,7 +16,7 @@
 #include "tlg_game_value004af700.h"
 
 /* derived names: a record FUN_01360fd0, FUN_01364e80 and FUN_0136a700
- * reset (their bodies not traced): three pointers, three points, a fourth
+ * reset (their bodies not traced): the movement's and the tracking point's values, two points, a
  * pointer, a counted reference, a name, two pairs of ints, a point, an int and
  * two more pairs */
 struct Record01364660 { /* derived name */
@@ -31,11 +31,14 @@ struct Record01364660 { /* derived name */
         reset();
     }
 
-    void *unknown0;  /* +0x0 */
-    void *unknown8;  /* +0x8 */
-    void *unknown10; /* +0x10 */
+    float velocityXZ;        /* +0x0: registered "Move_velocityXZ" */
+    float velocityXZAngleMS; /* +0x4: "Move_velocityXZAngleMS" */
+    float velocityY;         /* +0x8: "Move_velocityY" */
+    float animationVelocity; /* +0xc: "Animation_Velocity" */
+    float velocityNorm;      /* +0x10: "TrackingPoint_VelocityNorm" */
+    int type;                /* +0x14: "TrackingPoint_Type" */
     u8 unknown18[0x8];
-    Float4 point20;                           /* +0x20 */
+    Float4A trackingPointVelocity;            /* +0x20: "TrackingPoint_Velocity" */
     Float4 point30;                           /* +0x30 */
     Float4 point40;                           /* +0x40 */
     void *unknown50;                          /* +0x50 */

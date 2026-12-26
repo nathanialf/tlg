@@ -1,4 +1,4 @@
-/* src/game/unknown/soundlistenerframe.cpp: a sound emitter's place in the
+/* src/game/sndx/soundlistenerframe.cpp: a sound emitter's place in the
  * listener's frame (game region; docs/TARGETS.md). */
 #include "tlg_game_object016ba7f8.h"
 #include "tlg_game_soundlistenerext.h"
@@ -17,15 +17,20 @@
  * The place comes by value: its three floats are read behind slot 13's calls
  * (0xeb8f9b, 0xeb8fa3, 0xeb8fd3; 0xeb9043, 0xeb904b, 0xeb9084), while the
  * caller holds its own point in parts and not in memory (0xeb8b28, 0xeb8b30,
- * 0xeb8b44). */
+ * 0xeb8b44). The unit is one built without -ffast-math, as this directory's
+ * are: at all three sites the sums stand in the text's order, the first
+ * product plus the second, then the third, the place ahead of the row in
+ * each (0xeb7854 to 0xeb7883, 0xeb8fcb to 0xeb8fff, 0xeb907c to 0xeb90b0) */
 float Object016ba7f8::angleIn(const SoundListenerFrame *frame, Float4A place,
                               float *width) /* derived name */
 {
     const float radius = FUN_000790c0() >= 0.0f ? FUN_000790c0() : frame->unknown80;
-    const float front = place.x * frame->rows[0].z + place.y * frame->rows[1].z +
-                        place.z * frame->rows[2].z + frame->rows[3].z;
-    const float side = place.x * frame->rows[0].x + place.y * frame->rows[1].x +
-                       place.z * frame->rows[2].x + frame->rows[3].x;
+    float side =
+        place.x * frame->rows[0].x + place.y * frame->rows[1].x + place.z * frame->rows[2].x;
+    float front =
+        place.x * frame->rows[0].z + place.y * frame->rows[1].z + place.z * frame->rows[2].z;
+    side += frame->rows[3].x;
+    front += frame->rows[3].z;
     const float angle = atan2f(side, -front);
     if (width && radius > 0.0f) {
         const float square = side * side + front * front;

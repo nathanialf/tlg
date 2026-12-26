@@ -348,7 +348,7 @@ void FUN_00fa5620(Object00fa5620 *self, Object016d4b58 *context,
             amount = *context->faded(&target->unknown21c);
     }
     Object013cd320 &skeleton = *self->model;
-    const float step = skeleton.owner28->rateOf(skeleton.name30)->values.period;
+    const float step = skeleton.owner28->rateOf(skeleton.name30)->values.step;
     FUN_00fbcff0(&self->unknown70, limit * weight * amount, 6.0f, step);
     plane.plane = slerp(unitRotation(), difference, self->unknown70);
     plane.unknown14 = self->unknown70;

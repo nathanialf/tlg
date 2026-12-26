@@ -1,4 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include <algorithm>
 #include <float.h>
 #include "tlg_game_array.h"
 #include "tlg_game_array01368c90.h"
@@ -126,30 +127,21 @@ void FUN_00a67170(Array01343a80<Record01344560> *contacts, Array01343a80<u32> *f
             const u32 next = (side + 1) % 3;
             const Vector01063ac0 &first = triangle.corners[side];
             const Vector01063ac0 &second = triangle.corners[next];
-            const Float4A toFirst(first.x - middle.x, first.y - middle.y, first.z - middle.z, 0.0f);
-            const Float4A toSecond(second.x - middle.x, second.y - middle.y, second.z - middle.z,
-                                   0.0f);
+            /* both corners copied, then measured (0xa674af to 0xa674e6 ahead of 0xa674f5) */
+            Float4A high(first.x, first.y, first.z, first.w);
+            Float4A low(second.x, second.y, second.z, second.w);
+            const Float4A toFirst(high.x - middle.x, high.y - middle.y, high.z - middle.z, 0.0f);
+            const Float4A toSecond(low.x - middle.x, low.y - middle.y, low.z - middle.z, 0.0f);
             const float firstHeight = toFirst.x * up.x + toFirst.y * up.y + toFirst.z * up.z;
             const float secondHeight = toSecond.x * up.x + toSecond.y * up.y + toSecond.z * up.z;
 
-            /* the two corners by their heights, the higher one first (0xa67532 to 0xa6755f) */
-            Float4A high;
-            Float4A low;
-            float highHeight;
-            float lowHeight;
-            u32 lower;
-            if (firstHeight > secondHeight) {
-                high = Float4A(first.x, first.y, first.z, first.w);
-                low = Float4A(second.x, second.y, second.z, second.w);
-                highHeight = firstHeight;
-                lowHeight = secondHeight;
-                lower = next;
-            } else {
-                high = Float4A(second.x, second.y, second.z, second.w);
-                low = Float4A(first.x, first.y, first.z, first.w);
-                highHeight = secondHeight;
-                lowHeight = firstHeight;
-                lower = side;
+            /* the two corners by their heights, the higher one first: the points themselves
+             * changed round where they stand the other way (0xa67536 to 0xa6755f) */
+            float highHeight = firstHeight;
+            float lowHeight = secondHeight;
+            if (highHeight <= lowHeight) {
+                std::swap(high, low);
+                std::swap(highHeight, lowHeight);
             }
 
             if (highHeight != 0.0f && lowHeight == 0.0f) {
@@ -159,7 +151,7 @@ void FUN_00a67170(Array01343a80<Record01344560> *contacts, Array01343a80<u32> *f
                 if (count < 2) {
                     isNear[count] = sqrtf(toFirst.x * toFirst.x + toFirst.y * toFirst.y +
                                           toFirst.z * toFirst.z) <= contact->x;
-                    ends[count] = Float4A(low.x, low.y, low.z, triangle.corners[lower].w);
+                    ends[count] = low;
                 }
                 ++count;
             } else if (highHeight * lowHeight < 0.0f) {
@@ -171,7 +163,7 @@ void FUN_00a67170(Array01343a80<Record01344560> *contacts, Array01343a80<u32> *f
                     const float part = fabsf(lowHeight) / (fabsf(lowHeight) + fabsf(highHeight));
                     const Float4A place = lowFoot + (highFoot - lowFoot) * part;
                     isNear[count] = distanceBetween(place, middle) <= contact->x;
-                    ends[count] = Float4A(place.x, place.y, place.z, triangle.corners[lower].w);
+                    ends[count] = Float4A(place.x, place.y, place.z, low.w);
                 }
                 ++count;
             }
@@ -190,8 +182,11 @@ void FUN_00a67170(Array01343a80<Record01344560> *contacts, Array01343a80<u32> *f
             record.unknown20 = turnedBy(contact->frame, record.unknown70);
 
             /* across the normal, turned toward the second place (0xa67b17 to 0xa67bbf) */
-            record.unknown80 =
-                turnedToward(sideOf(record.unknown70), record.unknown60 - record.unknown50);
+            Float4A along = sideOf(record.unknown70);
+            const Float4A way = record.unknown60 - record.unknown50;
+            if (way.x * along.x + way.y * along.y + way.z * along.z < 0.0f)
+                along = Float4A(-along.x, -along.y, -along.z, along.w);
+            record.unknown80 = along;
             record.unknown30 = turnedBy(contact->frame, record.unknown80);
 
             record.unknownb0 = distanceBetween(record.unknown50, record.unknown60);

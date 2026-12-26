@@ -1,6 +1,7 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include <algorithm>
 
+#include "tlg_game_charactersensorext.h"
 #include "tlg_game_component002a45c0.h"
 #include "tlg_game_simplesoldierai2ext.h"
 #include "tlg_game_direction.h"
@@ -507,7 +508,7 @@ extern Name D_57d8554;
 extern Name D_57d85a0;
 
 extern Type00503fb0 *D_57d5968;       /* derived name: Object016a9b50's type */
-extern Type00503fb0 *D_5814678;       /* derived name: Component05814678's type */
+extern Type00503fb0 *D_5814678;       /* derived name: CharacterSensorExt's type */
 extern Type00503fb0 *D_581b510;       /* derived name: GameObjectExt's type */
 extern Type00503fb0 *D_5939080;       /* derived name: the node's type */
 extern const Type00503fb0 *D_57d7b20; /* derived name: SoldierTargetCondor's type */
@@ -520,12 +521,6 @@ extern const int D_14efc00[3][4];
 extern const int D_14efc30[3][4][4];
 extern const int D_15572a0[4];
 extern const int D_14f0ae0[8][9];
-
-/* derived names: a component of the entity, an int at +0xfa4 compared with 3 */
-struct Component05814678 : Object01343880 { /* derived name */
-    u8 unknown34[0xf70];
-    int unknownfa4; /* +0xfa4 */
-};
 
 /* derived names: an object with an array of names at +0x50 */
 struct Object05827190 { /* derived name */
@@ -1196,9 +1191,9 @@ bool FUN_0043c7b0(SimpleSoldierAi2Ext *self) /* derived name */
                         strength = std::max(strength, 2);
                     bool heavy = false;
                     if (self->node) {
-                        const Component05814678 *own = static_cast<const Component05814678 *>(
+                        const CharacterSensorExt *own = static_cast<const CharacterSensorExt *>(
                             self->node->component(D_5814678));
-                        heavy = own && own->unknownfa4 == 3;
+                        heavy = own && own->move.record0.type == 3;
                         if (heavy && self->hitSide == side)
                             strength = 3;
                     }

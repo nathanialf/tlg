@@ -57,7 +57,13 @@ class Member01362e30 /* derived name */
 
   private:
     u8 unknown1c8[0xf40 - 0x1c8];
-    Object0136a700 move; /* +0xf40: its arrays at +0x14c8 and +0x14e0 of the class below */
+
+  public:
+    /* +0xf40: its arrays at +0x14c8 and +0x14e0 of the class below; FUN_013e5710 reads the first
+     * state's tracking point's velocity and the ground's mark (+0xfb0, +0x1050 of the class) */
+    Object0136a700 move;
+
+  private:
     u8 unknown14b0[0xe00];
 
   public:

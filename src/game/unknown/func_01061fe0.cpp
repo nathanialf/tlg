@@ -1021,7 +1021,7 @@ inline int Object01052d30::takeHold(const FadeState016c1040 *state, Object013f70
         const FadePull01052d30 *pull = model->unknown220->unknown28;
         if (!pull)
             return 3;
-        const float step = model->owner28->rateOf(model->name30)->values.period;
+        const float step = model->owner28->rateOf(model->name30)->values.step;
         Object013f7390 &hand = member.unknown100;
         setPulls(hand, pull->position, pull->rotation);
         if (hand.slots[0].count != 0) {
@@ -1104,7 +1104,7 @@ inline int Object01052d30::keepHold(const FadeState016c1040 *state, Object013f70
         return 1;
     }
     if (unknown418 > 0.0f) {
-        unknown418 -= model->owner28->rateOf(model->name30)->values.period;
+        unknown418 -= model->owner28->rateOf(model->name30)->values.step;
         if (unknown418 > 0.0f) {
             reach.unknown60 = 1;
             return 2;
@@ -1337,7 +1337,7 @@ inline void Object01052d30::leanAfter(const Object013f7070 &member, Reach010532f
 // NONMATCHING: the whole body is written (round 2398D); what differs is named by part in the rounds' notes.
 void Object01052d30::FUN_010532f0(FadeState016c1040 *state)
 {
-    const float period = model->owner28->rateOf(model->name30)->values.period;
+    const float period = model->owner28->rateOf(model->name30)->values.step;
     Frame016c1128 root;
     placeAtRoot(root, *model);
     /* kept for the loop's body (rsp+0x1b0, made at 0x10534d6, read at 0x1056b1e and 0x1056cc0) */
@@ -1701,7 +1701,7 @@ void Object01052d30::FUN_010532f0(FadeState016c1040 *state)
                             (1.0f - (near - 0.2f) / (0.5f - 0.2f)) * twistForceCloseToWall;
                         amount = amount > forced ? amount : forced;
                     }
-                    const float step = model->owner28->rateOf(model->name30)->values.period * 20.0f;
+                    const float step = model->owner28->rateOf(model->name30)->values.step * 20.0f;
                     const float drawn = 1.0f < step ? 1.0f : step;
                     member.unknown84.x = member.unknown84.x * (1.0f - drawn) + amount * drawn;
 

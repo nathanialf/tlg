@@ -3,6 +3,7 @@
 #include "tlg_math.h"
 #include "tlg_types.h"
 #include "tlg_game_fade013d2490.h"
+#include "tlg_game_object016c0ed8.h"
 #include "tlg_game_object016d7a28.h"
 
 static inline float length3(const Float4A &v) /* derived name */
@@ -16,7 +17,7 @@ void Object016d5458::FUN_01047010()
 {
     const int index = unknowna4;
     for (unsigned i = 0; i < size(); ++i) {
-        FadeModel013d4610 *const rest = posed();
+        Object016c0ed8 *const rest = posed();
         Frame016c1128 &frame = kept(i, index);
         const int k = bone(i);
         frame.unknown10 = rest->model->transforms->at(k).rotation;

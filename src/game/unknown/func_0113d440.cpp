@@ -3503,10 +3503,22 @@ inline void Object016d5cb0::bendToHeld()
         lane(fitted.unknown20, 1) = inner.y;
         lane(fitted.unknown20, 2) = inner.z;
         lane(fitted.unknown20, 3) = inner.w;
-        const Float4A springRoot(lane(fitted.unknown0, 0), lane(fitted.unknown0, 1),
-                                 lane(fitted.unknown0, 2), lane(fitted.unknown0, 3));
-        const Float4A toTip = directionTo(springRoot, tip.unknown0);
-        const Float4A toGoal = directionTo(springRoot, goal.unknown0);
+        /* the two ways from the spring's root, each made one long with no test (0x1121378, 0x11213f8) */
+        const float rootX = lane(fitted.unknown0, 0);
+        const float rootY = lane(fitted.unknown0, 1);
+        const float rootZ = lane(fitted.unknown0, 2);
+        Float4A toTip(tip.unknown0.x - rootX, tip.unknown0.y - rootY, tip.unknown0.z - rootZ,
+                      tip.unknown0.w);
+        const float tipScale = 1.0f / length(toTip);
+        toTip.x = tipScale * toTip.x;
+        toTip.y = tipScale * toTip.y;
+        toTip.z = tipScale * toTip.z;
+        Float4A toGoal(goal.unknown0.x - rootX, goal.unknown0.y - rootY, goal.unknown0.z - rootZ,
+                       goal.unknown0.w);
+        const float goalScale = 1.0f / length(toGoal);
+        toGoal.x = goalScale * toGoal.x;
+        toGoal.y = goalScale * toGoal.y;
+        toGoal.z = goalScale * toGoal.z;
         Float4A turn;
         FUN_01401f60(&turn, &toTip, toGoal.unaligned());
         Float4A part;

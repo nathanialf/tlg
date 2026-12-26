@@ -426,7 +426,7 @@ class Object016c1520 : public Object00c1b7f0, public Object013cd320 /* derived n
     void readRate() /* derived name */
     {
         rate1b0 = owner28->rateOf(name210)->values.state;
-        rate1b4 = owner28->rateOf(name210)->values.on;
+        rate1b4 = owner28->rateOf(name210)->values.direction;
     }
 
     void FUN_010dbbd0(); /* derived name: called once the slots are made; not traced */

@@ -285,7 +285,7 @@ class Object016d5498 /* derived name */
         return count;
     }
 
-    FadeModel013d4610 *posed() const
+    Object016c0ed8 *posed() const
     {
         return model;
     }
@@ -311,7 +311,7 @@ class Object016d5498 /* derived name */
     virtual void FUN_001af750(const Float4A &colour, int isDrawn, float size);
 
   protected:
-    FadeModel013d4610 *model;               /* +0x8: null from the constructor, set by slot 3 */
+    Object016c0ed8 *model;                  /* +0x8: null from the constructor, set by slot 3 */
     Array01343a80<u32> values10;            /* +0x10: one for each key, cleared */
     Array01343a80<FrameSet00fda5c0> sets28; /* +0x28: one for each key (FUN_013e71b0) */
     Array01343a80<Frame016c1128> frames40;  /* +0x40: one for each key */
@@ -353,7 +353,7 @@ class Object016d54c0 : public Object016d5498 /* derived name */
     /* slot 3: the model and two values kept, then each key's frame set
      * made `frames` frames long (func_01046bb0.cpp, the unit of the VECTOR_W
      * its frames are built from) */
-    virtual void FUN_013f5e70(FadeModel013d4610 *model, unsigned frames, int value9c, int valuea0);
+    virtual void FUN_013f5e70(Object016c0ed8 *model, unsigned frames, int value9c, int valuea0);
     /* slot 4, FUN_013f6030 (leaf_013f6030.cpp): the lengths of the six keys'
      * positions in frame `index` of their sets, then the keys placed: key 1
      * under frame60, keys 2 to 5 each under the one before, key 0 under
@@ -770,7 +770,7 @@ class Object016d5458 : public Object016d5498 /* derived name */
     /* slot 3: the model and three values kept, then each key's frame set
      * made `frames` frames long (func_01046bb0.cpp, the unit of the VECTOR_W its
      * frames are built from) */
-    virtual void FUN_013f66a0(FadeModel013d4610 *model, int value9c, unsigned frames, int valuea0,
+    virtual void FUN_013f66a0(Object016c0ed8 *model, int value9c, unsigned frames, int valuea0,
                               int valuea4);
     /* slot 4, FUN_013f44a0 (leaf_013f44a0.cpp): the lengths of the keys' positions
      * in frame `index` of their sets, then the keys placed, the first under

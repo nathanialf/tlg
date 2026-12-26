@@ -1,4 +1,5 @@
-/* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+/* src/game/sndx/leaf_00d5c340.cpp: a sound emitter's destructor (game region; docs/TARGETS.md). In
+ * this directory by the same INFERENCE as func_00d5ce40.cpp. */
 #include "tlg_game_object016ba7f8.h"
 
 /* derived name: the complete destructor: FUN_00d5c810 first, then the

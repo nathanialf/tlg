@@ -328,7 +328,13 @@ class Object016ac7c8 : public CharacterProxyExt /* derived name */
     /* +0x14d0: put back by FUN_00214e10 (0x7208f3), then stepped by FUN_00216780 while its int
      * at +0x8 is set (0x7208f8 to 0x72090e) */
     Object00214e10 unknown14d0;
-    u8 unknown1790[0x2c0];
+    u8 unknown1790[0x8];
+    /* +0x1798, +0x1a20: whether a demo gives the walk an offset, and the one, for a step but for its w
+     * (FUN_013e5710). No field is registered at the two */
+    int isDemoOffsetOn; /* derived name */
+    u8 unknown179c[0x284];
+    Float4 demoOffset; /* derived name */
+    u8 unknown1a30[0x20];
     /* +0x1a50: the animation the character's own follows, taken anew each step (0x71e111, 0x71e1b0,
      * 0x71e2f0); +0x1a58: what the character's own had at its +0x54 before (0x71e39e, 0x71e3af).
      * INFERRED: its class, from the int at +0x54 both have */

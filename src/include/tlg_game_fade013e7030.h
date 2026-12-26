@@ -8,14 +8,17 @@
 
 #include <algorithm>
 
-/* derived names: the control a fade reads at +0x10 of its object: the
- * direction, a state the fade writes back, a restart flag and the step. */
+/* derived names: the control a fade reads at +0x10 of its object, 0x1c bytes: the values of a rate
+ * the owner keeps under a name (Rate00f707b0, tlg_game_owner00f707b0.h, whose constructor clears
+ * them in one piece; FUN_01035ba0 hands a track the rate it finds). */
 struct FadeControl013e7030 { /* derived name */
-    int direction;           /* +0x0: 1 fading in */
-    int state;               /* +0x4 */
-    int restart;             /* +0x8 */
-    u8 unknownc[0x8];
-    float step; /* +0x14 */
+    int direction;           /* +0x0: 1 fading in: whether the rate is on (FUN_014753f0) */
+    int state; /* +0x4: 0, 1 or 2, written back by the fade and from a rig's mode (FUN_013d5f10) */
+    int restart; /* +0x8: 1 from the start of the rate */
+    int ended;   /* +0xc: whether it went off at this step (FUN_014753f0) */
+    int wasOn;   /* +0x10: the direction at the step before (FUN_014753f0) */
+    float step;  /* +0x14: a thirtieth of a second from the start */
+    float rate;  /* +0x18: 30 from the start */
 };
 
 /* derived names: the object at +0x8 of a track that some slot 3 variants

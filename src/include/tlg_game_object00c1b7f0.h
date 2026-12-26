@@ -12,6 +12,7 @@
 #include "tlg_game_array01343a80.h"
 #include "tlg_game_block.h"
 #include "tlg_game_frame.h"
+#include "tlg_game_hits013685a0.h"
 #include "tlg_game_joints0148a5e0.h"
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
@@ -65,8 +66,8 @@ struct Element013cd320 {      /* derived name */
     int unknown8;             /* +0x8: tested before the element is handed on (0x10ea3fa) */
     int unknownc; /* +0xc: cleared with +0x0 and +0x8 by FUN_013cd5c0 (one 16-byte store) */
     u8 unknown10[0x4];
-    int unknown14;                     /* +0x14 */
-    Ref00503fb0<Object016b9108> ref18; /* +0x18 */
+    int unknown14;                   /* +0x14 */
+    Ref00503fb0<Hits013685a0> ref18; /* +0x18: what the rays are cast against and hit */
     int unknown20; /* +0x20: tested before FUN_013cdc40 is given the element (0x10ea432) */
     u8 unknown24[0x4];
 };
@@ -242,6 +243,14 @@ class Object013cd320 : public Skeleton0148a5e0 /* derived name */
     {
         memset(world.states, 7, count10);
     }
+
+    /* derived names: bodies in line in FUN_013e5710 (leaf_013e5710.cpp): whether the body's target
+     * plays a demo; whether the demo's component gives an offset; whether either component does; the
+     * offset: the demo's at the instance's rate, else the game's own while it is on, else zero */
+    bool isDemoPlaying() const;
+    bool isDemoOffsetOn() const;
+    int isWalkOffsetOn() const;
+    void walkOffset(Float4A &out) const;
 
   public:
     Object016d2178 *rig8; /* +0x8: the node's ragdoll (FUN_013cd810) */

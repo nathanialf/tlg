@@ -28,7 +28,9 @@ struct Second0059d4e0; /* derived name: what a target's array at +0xf0 holds; no
 /* derived names: the first record of a target's limits (+0x48 FUN_005a4e70,
  * +0x58 FUN_005a5b90, +0x68 and +0x6c FUN_0059d4e0, +0x74 FUN_005a4b00) */
 struct Limits0059d4e0 {
-    u8 unknown0[0x48];
+    u8 unknown0[0x28];
+    int action; /* +0x28: 0x24 to 0x26 a demo (FUN_013e5710); derived name */
+    u8 unknown2c[0x1c];
     float unknown48; /* +0x48 */
     u8 unknown4c[0xc];
     float unknown58; /* +0x58 */

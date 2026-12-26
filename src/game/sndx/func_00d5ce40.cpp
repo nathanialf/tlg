@@ -1,4 +1,6 @@
-/* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+/* src/game/sndx/func_00d5ce40.cpp: a sound emitter's constructor and this file's names (game region;
+ * docs/TARGETS.md). In this directory by INFERENCE: its rows are equal with and without -ffast-math,
+ * and Object016ba7f8::angleIn() (soundlistenerframe.cpp) shows a unit built without it. */
 #include "tlg_game_object013b9d70.h"
 #include "tlg_game_name.h"
 #include "tlg_game_object016ba7f8.h"

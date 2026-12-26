@@ -89,10 +89,13 @@ void Slot013672d0::FUN_01361760()
  * pairs set */
 void Record01364660::reset()
 {
-    unknown0 = 0;
-    unknown8 = 0;
-    unknown10 = 0;
-    point20 = VECTOR_W;
+    velocityXZ = 0.0f;
+    velocityXZAngleMS = 0.0f;
+    velocityY = 0.0f;
+    animationVelocity = 0.0f;
+    velocityNorm = 0.0f;
+    type = 0;
+    trackingPointVelocity = VECTOR_W;
     point30 = VECTOR_W;
     point40 = VECTOR_W;
     unknown50 = 0;

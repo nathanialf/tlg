@@ -7,6 +7,7 @@
 #define TLG_GAME_OWNER00F707B0_H
 
 #include "tlg_game_array.h"
+#include "tlg_game_fade013e7030.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object00c1b7f0.h"
 #include "tlg_game_pose0145a690.h"
@@ -33,19 +34,6 @@ struct Record00f707b0 { /* derived name */
     u8 unknown8[0xa0];
 };
 
-/* derived names: the values of a rate, 0x1c bytes, value-initialised by
- * the rate's constructor (FUN_010e9860: the 0x1c bytes cleared in one
- * piece, two overlapping 16-byte stores, before the rate is started) */
-struct RateValues00f707b0 { /* derived name */
-    int on;                 /* +0x0: whether the rate is on (FUN_014753f0) */
-    int state;              /* +0x4: 0, 1 or 2 from a rig's mode (FUN_013d5f10) */
-    int active;             /* +0x8 */
-    int ended;              /* +0xc: whether it went off at this step (FUN_014753f0) */
-    int wasOn;              /* +0x10: `on` at the step before (FUN_014753f0) */
-    float period;           /* +0x14 */
-    float rate;             /* +0x18 */
-};
-
 /* derived names: a rate the owner keeps under a name, 0x24 bytes
  * (FUN_010e9860: `mov edi, 0x24` before operator new; the values cleared,
  * the Name copied to +0x1c and the int at +0x20 cleared, then the rate
@@ -56,15 +44,17 @@ struct Rate00f707b0 { /* derived name */
 
     void start() /* derived name */
     {
-        values.active = 1;
+        values.restart = 1;
         values.wasOn = 0;
-        values.period = 1.0f / 30.0f;
+        values.step = 1.0f / 30.0f;
         values.rate = 30.0f;
     }
 
-    RateValues00f707b0 values; /* +0x0 */
-    Name name;                 /* +0x1c */
-    int unknown20;             /* +0x20 */
+    /* +0x0: cleared by the constructor (FUN_010e9860: the 0x1c bytes in one piece, two overlapping
+     * 16-byte stores, before the rate is started) */
+    FadeControl013e7030 values;
+    Name name;     /* +0x1c */
+    int unknown20; /* +0x20 */
 };
 
 /* derived names: what the owner's pointer at +0x188 points to: two ints
