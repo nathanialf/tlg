@@ -64,6 +64,15 @@ void FUN_00a67170(Array01343a80<Record01344560> *contacts, Array01343a80<u32> *f
                   const Array01343a80<Record00220c10> *triangles, const Record0020c3c0 *place,
                   const void *unknown4, const void *unknown5); /* derived name */
 
+/* not written. Declared from its one call here (0x209af6): a count in edi (made unsigned from a
+ * float, 0x209aeb, 0x209af0), the contacts' array by its address in rsi (0x209ad8), the contact's
+ * copy by its address in rdx (0x209ad0, 0x209ae0) and the worker's heap in rcx (0x209ac8). It
+ * hands back a pointer: rax is stored as 8 bytes at 0x209b15 and read at 0x209f1c, 0x20a0bf and
+ * 0x20c088. Inferred: what the pointer is of, and whether the two addresses are of constants (its
+ * body is not read) */
+void *FUN_00a68d00(u32 number, Array01343a80<Record01344560> *contacts, const Record0020c3c0 *place,
+                   const Owner05943280 *heap); /* derived name */
+
 /* derived name: the record of a triangle among the contacts, negative where none is of it. It
  * stands in line at 0x208fe1 to 0x20901e and again, on other registers, at 0x209d23 to 0x209d62
  * (the count tested, an int index sign-extended, the record's +0xb4 compared, an unsigned compare
@@ -81,12 +90,15 @@ static int contactOfTriangle(const Array01343a80<Record01344560> &contacts,
 
 /* derived name: the job of one record of a section's contacts: FUN_013398d0 below makes one for
  * each (0x133d1bc); no call reaches it and no table holds its address. */
-// NONMATCHING: a draft written from the entry to 0x209955 (the worker's heap, the two words of
+// NONMATCHING: a draft written from the entry to 0x209afb (the worker's heap, the two words of
 // the task's +0x68 that the calls take, the two arrays, the contact's copy, the search for the
 // task's triangle, its nearest point, the copy's point moved off it, the copy's second four rows
 // made again as the inverse of its first four, the triangles met again, the blocks for two
-// hundred records and two hundred words, which have no reader yet and are folded for it);
-// 0x209955 to 0x20c3af is not written and the four other words of +0x68 are not read yet.
+// hundred records, two hundred words and two results, which have no reader yet and are folded
+// for it, and the call of FUN_00a68d00, whose answer is not kept yet); 0x209afb to 0x20c3af is
+// not written: the task's +0x48, +0x30, +0x40, +0x44 and +0x60 (0x209a09 to 0x209a1f) and the
+// five words of what 0x209a2a reads (0x209a4f to 0x209a5c) have no reader yet, and the four
+// other words of +0x68 are not read yet.
 void FUN_00208ba0(Object016a7790 *task) /* derived name */
 {
     /* the calling worker's heap: the thread's number less one (0x208bd7 to 0x208be3, the index
@@ -171,6 +183,20 @@ void FUN_00208ba0(Object016a7790 *task) /* derived name */
      * aligned to 4, 0x2098ee to 0x209955), read first at 0x20a10a */
     Array01343a80<u32> words(200, heap);
     words.makeBlock();
+
+    /* and for two results (0x20993f to 0x2099fe: the count 0 and the capacity 2 in one store,
+     * 0x20993f and 0x209960; the block of 2 * 0x1c bytes, aligned to 4, 0x2099af to 0x2099fb).
+     * Inferred: that the element is the section's result. It is main's one record of 0x1c bytes
+     * with an alignment of 4 that this job is handed (the task's +0x18 is an array of them and
+     * the section keeps two for each contact, 0x133d0ff); the array's first reader (0x20a095) is
+     * not written yet */
+    Array01343a80<Record013398d0> results(2, heap);
+    results.makeBlock();
+
+    /* one more than twenty for each unit of the contact's first float (0x209abf to 0x209af0: the
+     * product made an unsigned number, 0x209aeb), with the contacts, the copy and the heap
+     * (0x209af6). The answer (rax, stored at 0x209b15) is not kept yet */
+    FUN_00a68d00(static_cast<u32>(contact.x * 20.0f) + 1, &contacts, &contact, heap);
 }
 
 /* a result for each triangle of the object that has an area: its corners and plane, its element, its
