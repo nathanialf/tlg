@@ -103,8 +103,8 @@ void FUN_00a6de40(Cell0021f190 **cells, u32 size,
  * task's triangles, the contacts, the contact's copy, the task's +0x40 (4 bytes), the first word
  * of the task's +0x68 and the heap. Its answer in rax is not read (0x209f92). Inferred: which
  * pointer is to a constant and what the 1 and the 0 are (its body is not read) */
-void FUN_00a69120(int *index, float *distance, Float4A *place, const Float4A *first,
-                  const Float4A *second, const Float4A *direction, int unknown6, u32 number,
+void FUN_00a69120(int *index, float *distance, Float4A *place, const Float4A &first,
+                  const Float4A &second, const Float4A &direction, int unknown6, u32 number,
                   void *unknown8, const void *unknown9,
                   const Array01343a80<Record00220c10> *triangles,
                   Array01343a80<Record01344560> *contacts, const Record0020c3c0 *contact,
@@ -271,6 +271,20 @@ static inline void boxSecondSegment(Record01344560 &record) /* derived name */
     record.unknowna0 = box.maximum;
 }
 
+/* derived name: one record of an array shown, for a debug build; none for a negative index. The base
+ * keeps the walk as an empty count (0x20bcf0 in nearestToContact()); FUN_00a72830 writes two of its
+ * own (0xa72db0, 0xa73440). INFERRED: which draw it was and what of the record it took */
+static inline void drawRecord(const Array01343a80<Record01344560> &records,
+                              int index) /* derived name */
+{
+    for (u32 i = 0; i < records.size(); ++i) {
+        if (index < 0)
+            return;
+        if ((int)i == index)
+            debugDrawPoint(records.at(i).unknown50, i);
+    }
+}
+
 /* derived name: what the job of one record of a section's contacts (FUN_00208ba0,
  * leaf_00208ba0.cpp) does behind its arrays, 0x209abf on. It stands in this unit because its body
  * reads this file's own copies of the vector constants (VECTOR_EPSILON at 0x209b05, VECTOR_ONE at
@@ -337,7 +351,7 @@ void nearestToContact(Array01343a80<Record01344560> *contacts, const Array01343a
          * along the two ends, against the direction turned about with w 1 (0x209f24 to
          * 0x209f60), sixteen arguments (0x209f8d) */
         const Float4A away(-level.x, -level.y, -level.z, 1.0f);
-        FUN_00a69120(&index, &distance, &place, &behind, &ahead, &away, 1, number, answer, 0,
+        FUN_00a69120(&index, &distance, &place, behind, ahead, away, 1, number, answer, 0,
                      triangles, contacts, contact, groundMask, unknown0, heap);
     }
 
@@ -519,7 +533,7 @@ void nearestToContact(Array01343a80<Record01344560> *contacts, const Array01343a
                 int hit = -1;
                 float hitDistance;
                 Float4A hitPlace;
-                FUN_00a69120(&hit, &hitDistance, &hitPlace, &nearPlace, &target, &away, 0, number,
+                FUN_00a69120(&hit, &hitDistance, &hitPlace, nearPlace, target, away, 0, number,
                              pathAnswer, 0, triangles, &pathRecords, contact, groundMask,
                              extra20 && unknown64 == 12 ? extra20 : 0, heap);
                 if (hit >= 0) {
@@ -546,16 +560,9 @@ void nearestToContact(Array01343a80<Record01344560> *contacts, const Array01343a
                     }
                 }
 
-                /* the records shown, for a debug build: the loop over their count is left (0x20bcf0
-                 * to 0x20bcf4) with nothing read in it, behind the word, 14, the count and the int
-                 * (0x20bcb5 to 0x20bcdd: the count ahead of the int, so the int was asked in the
-                 * loop). INFERRED: which draw it was and what of a record it was handed */
-                if (extra18 && unknown64 == 14) {
-                    for (u32 i = 0; i < records->size(); ++i) {
-                        if (unknown54 >= 0)
-                            debugDrawPoint(records->at(i).unknown50, i);
-                    }
-                }
+                /* one of the records shown, for a debug build (0x20bcb5 to 0x20bcf4) */
+                if (extra18 && unknown64 == 14)
+                    drawRecord(*records, unknown54);
 
                 /* the third grid given back (0x20bcf6 to 0x20bd09) */
                 FUN_00a6de40(pathAnswer, number, heap);
@@ -616,17 +623,17 @@ void FUN_00a710f0(Array01343a80<Record01344560> *records, Array01343a80<int> *in
 
 void FUN_00a6cc50(float *offset, Float4A *point, int *index, const Record01344560 *records,
                   u32 count, const int *order, const int *levels, int limit,
-                  const void *unused); /* derived name: leaf_00a6cc50.cpp */
+                  const void *shown); /* derived name: leaf_00a6cc50.cpp */
 
 /* derived name: a path made of joined records moved along their +0x70 by a distance, each put through
  * the contact's matrix, boxed and joined to the one before it (0xa728c0 to 0xa72d4c); then the
  * results: the record of that path met from its first one (0xa72ded to 0xa7325e), what FUN_00a710f0
  * makes from it, and the point put on them (0xa73490). The words at [rbp+0x68] and [rbp+0x80] are read
- * nowhere */
-// NONMATCHING: a draft, measured in a mini alone: what its two draws for a debug build (0xa72d99 to
-// 0xa72db4, 0xa73427 to 0xa73444) were is inferred, and FUN_00a710f0 is declared from its call
-void FUN_00a72830(Array01343a80<Record01344560> *records, Array01343a80<int> *indices,
-                  Array01343a80<Record01344560> *path, Array01343a80<int> *pathIndices,
+ * nowhere. The path and the results are references: the base keeps the two walks over them
+ * (0xa72db0, 0xa73440), as FUN_00a680d0 does over its own. None of the six arrays is asked for null.
+ * Inferred: what its two draws for a debug build were (0xa72d99 to 0xa72db4, 0xa73427 to 0xa73444) */
+void FUN_00a72830(Array01343a80<Record01344560> &records, Array01343a80<int> *indices,
+                  Array01343a80<Record01344560> &path, Array01343a80<int> *pathIndices,
                   const int *whole, float *offset, float distance, Float4A *point, int *index,
                   const Array01343a80<Record01344560> *joined, int limit, u32 number,
                   const Array01343a80<Record00220c10> *triangles, const Record0020c3c0 *contact,
@@ -635,7 +642,7 @@ void FUN_00a72830(Array01343a80<Record01344560> *records, Array01343a80<int> *in
                   const void *unknown80, int unknown88, int unknown90,
                   const Owner05943280 *heap) /* derived name */
 {
-    path->removeAll();
+    path.removeAll();
     pathIndices->removeAll();
     const int closed = *whole; /* read once, ahead of the loop (0xa7289b) */
     for (int i = 0; i < (int)joined->size(); ++i) {
@@ -653,70 +660,80 @@ void FUN_00a72830(Array01343a80<Record01344560> *records, Array01343a80<int> *in
         made.unknown30 = one.unknown30;
         made.unknownb4 = one.unknownb4;
         boxSecondSegment(made);
-        if (path->size() != 0)
-            FUN_00a6d870(path, pathIndices, &made, &path->at(path->size() - 1), contact);
-        path->add(made);
+        if (path.size() != 0)
+            FUN_00a6d870(&path, pathIndices, &made, &path.at(path.size() - 1), contact);
+        path.add(made);
         pathIndices->push(i); /* grown with no question of the header's tag (0xa72cca) */
     }
     /* the first joined to the last (0xa72d56 to 0xa72d87) */
-    if (closed != 0 && path->size() != 0)
-        FUN_00a6d870(path, pathIndices, &path->at(0), &path->at(path->size() - 1), contact);
+    if (closed != 0 && path.size() != 0)
+        FUN_00a6d870(&path, pathIndices, &path.at(0), &path.at(path.size() - 1), contact);
 
-    /* the path shown, for a debug build: an empty loop is left (0xa72db0 to 0xa72db4). INFERRED:
-     * which draw it was */
-    if (unknown58) {
-        for (u32 i = 0; i < path->size(); ++i) {
-            if (unknown88 >= 0)
-                debugDrawPoint(path->at(i).unknown50, i);
+    /* one of the path's records shown, for a debug build (0xa72d99 to 0xa72db4): the count asked,
+     * then the index's sign (0xa72da1, 0xa72da5), as FUN_00a680d0 does for its links */
+    if (unknown58 && path.size() != 0) {
+        for (u32 i = 0; i < path.size(); ++i) {
+            if (unknown88 < 0)
+                break;
+            if ((int)i == unknown88)
+                debugDrawPoint(path.at(i).unknown50, i);
         }
     }
 
-    records->removeAll();
-    if (path->size() == 0)
+    records.removeAll();
+    if (path.size() == 0)
         return;
 
     /* the path's own grid, and the search from its first record's start (0xa72dda to 0xa73041) */
-    Cell0021f190 **const answer = FUN_00a68d00(number, path, contact, heap);
-    Record01344560 nearest(path->at(0));
-    const Float4A first = nearest.unknown50 + nearest.unknown70 * distance;
+    Cell0021f190 **const answer = FUN_00a68d00(number, &path, contact, heap);
+    Record01344560 nearest(path.at(0));
     int hit = -1;
     float hitDistance;
     Float4A hitPlace;
-    FUN_00a69120(&hit, &hitDistance, &hitPlace, &first, &nearest.unknown50, &nearest.unknown70, 0,
-                 number, answer, 0, triangles, path, contact, groundMask, unknown70, heap);
+    /* the first end is made in the call: its slot lies behind the three answers' (0xa7302a) */
+    FUN_00a69120(&hit, &hitDistance, &hitPlace, nearest.unknown50 + nearest.unknown70 * distance,
+                 nearest.unknown50, nearest.unknown70, 0, number, answer, 0, triangles, &path,
+                 contact, groundMask, unknown70, heap);
+    int met; /* the answer read once (0xa73046), the first record where nothing is met (0xa73271) */
     float along;
     if (hit >= 0) {
-        nearest = path->at(hit);
+        met = hit;
+        nearest = path.at(met);
         nearest.unknown50 = hitPlace;
         along = hitDistance;
         nearest.unknown0 = pointBy(contact->frame, nearest.unknown50);
         boxSecondSegment(nearest);
     } else {
-        hit = 0;
+        met = 0;
         along = -0.5f;
     }
     nearest.unknownb8 = unknown50;
 
     /* the first of the results, its index kept for the call behind it (0xa732a0, 0xa733e7) */
-    const int added = records->add(nearest);
+    const int added = records.add(nearest);
     indices->removeAll();
-    indices->push(hit);
+    indices->push(met);
     float length = nearest.unknownb0;
     float behind = 0.0f;
-    FUN_00a710f0(records, indices, &length, &behind, number, answer, along, 0, added, hit, 0,
-                 Value0134a530(0xff00ff00, 1.0f), Value0134a530(0xff006400, 1.0f),
-                 Float4A(0.0f, -1.0f, 0.0f, 1.0f), triangles, path, contact, groundMask, unknown50,
-                 0, 0, unknown70, unknown88, unknown90, heap);
+    const Value0134a530 colour(0xff00ff00, 1.0f);    /* one word of 8 (0xa73305) */
+    const Value0134a530 endColour(0xff006400, 1.0f); /* the same (0xa73318) */
+    const Float4A down(0.0f, -1.0f, 0.0f, 1.0f);
+    FUN_00a710f0(&records, indices, &length, &behind, number, answer, along, 0, added, met, 0,
+                 colour, endColour, down, triangles, &path, contact, groundMask, unknown50, 0, 0,
+                 unknown70, unknown88, unknown90, heap);
 
-    /* the results shown, for a debug build (0xa73427 to 0xa73444). INFERRED: which draw it was */
-    if (unknown60) {
-        for (u32 i = 0; i < records->size(); ++i) {
-            if (unknown88 >= 0)
-                debugDrawPoint(records->at(i).unknown50, i);
+    /* one of the results shown, for a debug build (0xa73427 to 0xa73444), asked in the same order
+     * (0xa73432, 0xa73436) */
+    if (unknown60 && records.size() != 0) {
+        for (u32 i = 0; i < records.size(); ++i) {
+            if (unknown88 < 0)
+                break;
+            if ((int)i == unknown88)
+                debugDrawPoint(records.at(i).unknown50, i);
         }
     }
     FUN_00a6de40(answer, number, heap);
-    FUN_00a6cc50(offset, point, index, &records->at(0), records->size(), &indices->at(0),
+    FUN_00a6cc50(offset, point, index, &records.at(0), records.size(), &indices->at(0),
                  &pathIndices->at(0), limit, unknown78);
 }
 

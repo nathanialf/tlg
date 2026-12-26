@@ -5,6 +5,7 @@
 
 #include "tlg_game_color0134a530.h"
 #include "tlg_game_curve00517a50.h"
+#include "tlg_game_result013685a0.h"
 #include "tlg_libc.h"
 #include "tlg_math.h"
 
@@ -38,30 +39,34 @@ struct Box00a67e40 { /* derived name */
 };
 
 /* derived names: the element of an array appended to by FUN_00208ba0, FUN_00a67170 and six more:
- * four 16-byte aligned points copied lane by lane, an 8-byte word, six more points, then three ints copied as one 4-byte and one 8-byte move; the fields are not traced */
+ * four 16-byte aligned points copied lane by lane, an 8-byte word, six more points, then three ints
+ * copied as one 4-byte and one 8-byte move; the fields are not traced. Assigned, each point moves
+ * whole by an assignment of its own and the last twelve bytes as one block (FUN_00a72830: 0xa7307d
+ * to 0xa73138), as Result013685a0's vectors and its last twelve bytes do */
 struct Record01344560 { /* derived name */
 
     /* a record of nothing yet. Defined in func_00a682a0.cpp, whose own copy of VECTOR_W it reads
      * at both of its sites (FUN_00a734c0; 0x20ac81 and 0x20acc5 in FUN_00208ba0) */
     Record01344560();
 
-    Float4A unknown0;  /* +0x0 */
-    Float4A unknown10; /* +0x10 */
-    Float4A unknown20; /* +0x20 */
-    Float4A unknown30; /* +0x30: the direction from the first point to the second (0x20cb12) */
+    Vector013685a0 unknown0;  /* +0x0 */
+    Vector013685a0 unknown10; /* +0x10 */
+    Vector013685a0 unknown20; /* +0x20 */
+    /* +0x30: the direction from the first point to the second (0x20cb12) */
+    Vector013685a0 unknown30;
     /* +0x40: a colour's word and its scale, copied as one word of 8 (FUN_01344560); its two numbers
      * are two stores where the record is made (0xa735a7, 0xa735af). That it is the registered kind's
      * class is inferred from the two values and the copy */
     Value0134a530 color;
-    Float4A unknown50; /* +0x50 */
-    Float4A unknown60; /* +0x60 */
-    Float4A unknown70; /* +0x70 */
-    Float4A unknown80; /* +0x80 */
-    Float4A unknown90; /* +0x90 */
-    Float4A unknowna0; /* +0xa0 */
-    float unknownb0;   /* +0xb0: how far apart the two are: a float's compare (0x20cb5f) */
-    int unknownb4;     /* +0xb4: its triangle among the grid's, negative for none (0x20cacb) */
-    int unknownb8;     /* +0xb8 */
+    Vector013685a0 unknown50; /* +0x50 */
+    Vector013685a0 unknown60; /* +0x60 */
+    Vector013685a0 unknown70; /* +0x70 */
+    Vector013685a0 unknown80; /* +0x80 */
+    Vector013685a0 unknown90; /* +0x90 */
+    Vector013685a0 unknowna0; /* +0xa0 */
+    float unknownb0;          /* +0xb0: how far apart the two are: a float's compare (0x20cb5f) */
+    int unknownb4; /* +0xb4: its triangle among the grid's, negative for none (0x20cacb) */
+    int unknownb8; /* +0xb8 */
 };
 
 /* derived name: the point of a record's second segment nearest to `point`:

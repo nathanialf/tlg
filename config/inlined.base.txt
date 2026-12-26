@@ -86,5 +86,7 @@ _Z24sceSndxInstanceDoReleasej
 _Z26sceSndxInstanceGetFadeInfoj
 # What the job of one record of a section's contacts does behind its arrays, inlined in FUN_00208ba0 (0x209abf on):
 _Z16nearestToContactP13Array01343a80I14Record01344560EPKS_IjEPK14Record0020c3c0PK13Owner05943280PKvS2_PS_IiEPS_I14Record013398d0EiPKS_I14Record00220c10EifiRK7Float4ASD_SD_SD_SD_iiiii
-# The place's side and front in the listener's frame, inlined in FUN_00eb6be0 (0xeb7831, 0xeb8fab, 0xeb905c):
-_ZNK18SoundListenerFrame12sideAndFrontEfff
+# The place's angle in the listener's frame, inlined in FUN_00eb6be0 (0xeb7831, 0xeb8fab, 0xeb905c):
+_ZN14Object016ba7f87angleInEPK18SoundListenerFrame7Float4APf
+# A side's test of its weight and target, inlined in FUN_0136b4f0, FUN_00773aa0 and FUN_00790260 (0x136b523, 0x136b533, 0x136b569):
+_ZNK12Side0136b4f06activeEv

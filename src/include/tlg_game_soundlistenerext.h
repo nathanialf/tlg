@@ -24,13 +24,6 @@ class SoundListenerFrame /* derived name */
     u8 unknown00[0x20];
 
   public:
-    /* a place's side and front in the frame: the place through the rows'
-     * first and third floats, as one pair. FUN_00eb6be0 holds the two as
-     * the lanes of one register at its three sites (0xeb7831 to 0xeb7898,
-     * 0xeb8fab to 0xeb900f, 0xeb905c to 0xeb90c0); no body of its own is
-     * found in the executable (INFERRED: in line at every site) */
-    Float2 sideAndFront(float x, float y, float z) const; /* derived name */
-
     Float4 rows[4]; /* +0x20 */
     Float4 offset;  /* +0x60 */
     /* +0x70: three floats FUN_00eb6be0 adds to the offset's for the place one step on

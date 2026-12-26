@@ -23,22 +23,37 @@ struct Component00a45d90 : public Object01343880 { /* derived name */
 extern Type00503fb0 *D_5939080; /* derived name: the scene node's type */
 extern Type00503fb0 *D_5946a58; /* derived name: the component's type */
 
-// NONMATCHING: (module probe) the base keeps the argument's string as a phi with its null (`mov ebx, 0` at the top, the jae to `test rbx, rbx`), the build threads the null path past the name's tests; the build keeps the guard's address in r14 and stores a 0 to the frame before the first format, the node and the component in r13/r12 for the base's r12/r13. The sqrt, the formats and the post are the base's.
-int FUN_00a45d90(lua_State *state) /* derived name */
+/* derived name: posts the impulse of the node a string names. The script
+ * function hands its argument on, as FUN_00a462e0's setFlag and FUN_00a44f20's
+ * setDebugFlag: the string's null is a value where the body begins (`mov ebx,
+ * 0` at 0xa45dae, the jae at 0xa45dc2 to the test at 0xa45dce). */
+static void putImpulse(const char *string)
 {
-    const char *string = state->base < state->top ? FUN_00db6b20(state, state->base, 0) : 0;
     Name name(Name::intern(string));
     if (Object016b85e0 *node = findNamed<Object016b85e0>(name, D_5939080)) {
         if (Component00a45d90 *component =
                 static_cast<Component00a45d90 *>(node->findComponent(D_5946a58))) {
-            const float *v = component->velocity;
-            float impulse = sqrtf(v[0] * v[0] + v[1] * v[1] + v[2] * v[2]);
-            String01331840 text("Impulse.Sound.enter");
-            Name event(text);
-            String01331840 valueText("%s|%.3f", "chainHangerGate_01", impulse);
-            Name value(valueText);
-            D_5938c40->links->post(event, component->node->name, value);
+            /* the three read together (0xa45ee6, 0xa45eef, 0xa45ef8) */
+            const float x = component->velocity[0];
+            const float y = component->velocity[1];
+            const float z = component->velocity[2];
+            float impulse = sqrtf(x * x + y * y + z * z);
+            Name event(String01331840("Impulse.Sound.enter"));
+            Name value(String01331840("%s|%.3f", "chainHangerGate_01", impulse));
+            /* read ahead of the post's copies (0xa46007, the first raise at 0xa46036) */
+            const Object016b85e0 *sender = component->node;
+            D_5938c40->links->post(event, sender->name, value);
         }
     }
+}
+
+// NONMATCHING: 1145 bytes of 1145, 274 instructions for 276, 199 alike (mini of 126 units, round 2622C);
+// every block and call is the base's. Left: the registers: the node in r13 and the component in r12, the
+// base the other way round; the value's index, which the base has in eax over the text's test (0xa45fcc),
+// is a frame slot here, its 0 stored ahead of the first format; and in the post the base keeps the sender's
+// index in rbx and makes the name table's address anew behind operator new (0xa46078), the build the reverse.
+int FUN_00a45d90(lua_State *state) /* derived name */
+{
+    putImpulse(state->base < state->top ? FUN_00db6b20(state, state->base, 0) : 0);
     return 0;
 }

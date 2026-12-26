@@ -109,6 +109,11 @@ class Object016ba7f8 : public Object01343880, public Base016d2068 /* derived nam
     slot14(const Motion00b4b9b0 *motion); /* derived name; FUN_00b4b9b0 in Object016b64f8 */
     virtual void slot15();                /* derived name; the emitter has ended (0xeb680a) */
 
+    /* the angle of a place seen from the listener's frame, in radians, and
+     * where the width is asked for, the way's length over the radius for a
+     * place inside it (soundlistenerframe.cpp) */
+    float angleIn(const SoundListenerFrame *frame, Float4A place, float *width); /* derived name */
+
     /* The members FUN_00eb6be0 (the sound manager's, called once, 0xebd4a2)
      * reaches at +0x48, +0x50, +0x58, +0x60, +0x64, +0x6c, +0x70, +0x78,
      * +0xd4, +0xd8, +0xec, +0x140, +0x174 and +0x17c are public from that ONE

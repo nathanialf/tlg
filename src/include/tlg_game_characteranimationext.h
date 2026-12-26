@@ -16,6 +16,7 @@
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object016b7e70.h"
+#include "tlg_game_transform00c14000.h"
 #include "tlg_math.h"
 
 /* the type "CharacterAnimationExt" registers (0x52537e) */
@@ -32,7 +33,9 @@ struct AnimationExt : Object01343880 {
     u8 unknown68[0x20];                /* +0x68: "BhvNode", not traced */
     Name userdata;                     /* +0x88 */
     u8 unknown8c[0xc];
-    void *unknown98; /* +0x98: tested by FUN_007204d0 (0x720841); its class not traced */
+    /* +0x98: the transforms of its joints, the entry of a node that of its index: FUN_00719c40 reads
+     * an entry's rotation and position (0x71ecf1 to 0x71ed2b); tested by FUN_007204d0 (0x720841) */
+    const Transforms00beee10 *unknown98;
     /* +0xa0: a pose: FUN_00719c40 keeps its address (0x719ec6), hands it to the ragdoll's driver
      * and constraint controller (0x71a9ce, 0x71af89) and copies its first table into the
      * character's own (0x71b098 to 0x71b246: its count, parents, entries38, marks and first

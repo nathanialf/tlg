@@ -481,10 +481,12 @@ void Object016ad548::slot9(const Start00774760 *step)
         } else {
             rotateBy(unknownb0, stepTurn);
         }
+        /* read ahead of the joint's search (0x78f4c6), used behind it (0x78f5aa) */
+        const Entry00c14000 *transforms = step->transforms;
         const s16 joint = step->skeleton.jointIndex(namefc);
         /* read whole once (0x78f5aa) and kept (0x78f5b0) for its height, which is read behind the
          * products (0x78f5f7, 0x78f608); the point is a copy of it (0x78f5b8) */
-        const Float4A jointPlace(step->transforms[joint].transform.position.unaligned());
+        const Float4A jointPlace(transforms[joint].transform.position.unaligned());
         Float4A foot;
         foot = jointPlace;
         const Float4A left = FUN_0136b280();

@@ -73,9 +73,9 @@ void FUN_00a67170(Array01343a80<Record01344560> *contacts, Array01343a80<u32> *f
 // again as the inverse of its first four, the triangles met again, the blocks for two hundred
 // records, two hundred words and two results) and the one call of nearestToContact()
 // (func_00a682a0.cpp), which holds 0x209abf to 0x20c09b, and the task's end (0x20c0a0 to 0x20c261):
-// every stretch is written. Unequal: ours draws the grid in two copies of the loop (one at 0x20bd9a),
-// has no loop at 0x20bcdd, and has registers and orders of its own in most stretches. What the two
-// draws for a debug build (0x20bcb5 to 0x20bcf4, 0x20bd9a to 0x20c082) were is inferred.
+// every stretch is written. Unequal: ours draws the grid in two copies of the loop (one at 0x20bd9a)
+// and has registers and orders of its own in most stretches. What the two draws for a debug build
+// (0x20bcb5 to 0x20bcf4, 0x20bd9a to 0x20c082) were is inferred.
 void FUN_00208ba0(Object016a7790 *task) /* derived name */
 {
     /* the calling worker's heap: the thread's number less one (0x208bd7 to 0x208be3, the index

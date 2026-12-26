@@ -260,7 +260,7 @@ static void endStandalone(Object00eb3c90 *manager, Object016ba7f8 *emitter) /* d
  * and 2 the volume to 0 (0xebafb6); without it 1 has the volume set to 0
  * (0xebaed4) ahead of the searches for "rev_send" and on (0xebaee1),
  * which are not written. */
-// NONMATCHING: the head, the "LoopEnd" message and its other arm, the start through the callback handler's call, the join's first test, the category and the request's first tests, the direction's angle, the "ragdoll_hit" value, the category flags read again, the volume with its factor, the five calls of FUN_00eb6250, the "footcontact_speed" and the spell_rate and the scale values with their prints, the "no_buss" search and the category's arms (0xeb6be0 to 0xeb7995, 0xeb83ed to 0xeb85fe, 0xeb8a38 to 0xeb8adf, 0xeb99a3 to 0xeb9a9b and 0xeba9dc to 0xebaee1 and 0xebaf9e to 0xebafc0; of the arm of bit 2 set the component's look-up, the two speeds, the move factor and the position's copy, 0xeb7995 to 0xeb7a0e, 0xeb85fe to 0xeb861e and 0xeb8735 to 0xeb88cd, the emitter's own points and their store, 0xeb83ba to 0xeb83ed, 0xeb895b to 0xeb8a38, 0xebbaa8 to 0xebbadc and 0xeb8b59 to 0xeb8b85, the darkness_distance value, 0xeb8d50 to 0xeb8dcd, the two distances, 0xeb88cd to 0xeb8956 and 0xeb8b10 to 0xeb8bed, the distance's share under the owner's id 0, 0xeb8dfd to 0xeb8ef0, the manager's +0x2f8, 0xeb8ef0 to 0xeb8f22, the turn, 0xeb8f4e to 0xeb91a9, the value under the owner's id 1, 0xeb91a9 to 0xeb935f, and the direction's level with the arm's volume, 0xeb8f22 to 0xeb8f48 and 0xeb935f to 0xeb9ae2 less 0xeb99a3 to 0xeb9a9b, and the arm's volume's factors and its set, 0xeb9ae2 to 0xeb9cde, with the two ways out at 0xebba5d and 0xebbadc written as the other arm's and not read, and the owner's id 4 with the "impulse" and the "velocity" values, 0xeb9cde to 0xeba14e, and the owner's id 5 with the "ang_velocity" value, 0xeba14e to 0xeba40d, and the owner's ids 13 and 12 with the manager's slots 21 and 23 or the "ragdoll_slide" value, 0xeba40d to 0xeba706, and the owner's ids 15 and 10 with the "ragdoll_hit" value of this arm and the listener's depth_boy or depth_condor, 0xeba706 to 0xeba9dc, and the "rev_send" and "rev_send_ratio" values with their product given to the send 1, 0xebaee1 to 0xebb103 less 0xebaf9e to 0xebafc0, and the "del_send" and "del_send_ratio" values with their product given to the send 2, 0xebb103 to 0xebb30e, the "room_send_sub" value given to the send 3, 0xebb30e to 0xebb3fd, the filter (sceSndxInstanceSetFilter, in line), 0xebb3fd to 0xebb596, the instance's flags and the two calls of FUN_00ed6ef0, 0xebb596 to 0xebb635, and the motion handed to slot 14, 0xebb635 to 0xebb647; of 20,362 bytes, round 2556E): the matrices of 0xeb7a0e to 0xeb83ab and 0xeb861e to 0xeb8735 with their use and the pitch of 0xeb8be4 to 0xeb8d50 are written (round 2566E; neither stretch is equal); the call of FUN_00f0df90 with more than two points, 0xeb8adf to 0xeb8af8, is written (round 2584E: the runtime's header tlg_sndx.h declares it and the vectors are cast at the call); no stretch named here is equal as a whole; ours is shorter than the base's 20,362 bytes; the request's second switch from 0xebb647 is written whole and the fade's test behind it (to 0xebba51; sceSndxInstanceDoRelease and sceSndxInstanceGetFadeInfo in line; rounds 2562E and 2564E)
+// NONMATCHING: the head, the "LoopEnd" message and its other arm, the start through the callback handler's call, the join's first test, the category and the request's first tests, the direction's angle, the "ragdoll_hit" value, the category flags read again, the volume with its factor, the five calls of FUN_00eb6250, the "footcontact_speed" and the spell_rate and the scale values with their prints, the "no_buss" search and the category's arms (0xeb6be0 to 0xeb7995, 0xeb83ed to 0xeb85fe, 0xeb8a38 to 0xeb8adf, 0xeb99a3 to 0xeb9a9b and 0xeba9dc to 0xebaee1 and 0xebaf9e to 0xebafc0; of the arm of bit 2 set the component's look-up, the two speeds, the move factor and the position's copy, 0xeb7995 to 0xeb7a0e, 0xeb85fe to 0xeb861e and 0xeb8735 to 0xeb88cd, the emitter's own points and their store, 0xeb83ba to 0xeb83ed, 0xeb895b to 0xeb8a38, 0xebbaa8 to 0xebbadc and 0xeb8b59 to 0xeb8b85, the darkness_distance value, 0xeb8d50 to 0xeb8dcd, the two distances, 0xeb88cd to 0xeb8956 and 0xeb8b10 to 0xeb8bed, the distance's share under the owner's id 0, 0xeb8dfd to 0xeb8ef0, the manager's +0x2f8, 0xeb8ef0 to 0xeb8f22, the turn, 0xeb8f4e to 0xeb91a9, the value under the owner's id 1, 0xeb91a9 to 0xeb935f, and the direction's level with the arm's volume, 0xeb8f22 to 0xeb8f48 and 0xeb935f to 0xeb9ae2 less 0xeb99a3 to 0xeb9a9b, and the arm's volume's factors and its set, 0xeb9ae2 to 0xeb9cde, with the two ways out at 0xebba5d and 0xebbadc written as the other arm's and not read, and the owner's id 4 with the "impulse" and the "velocity" values, 0xeb9cde to 0xeba14e, and the owner's id 5 with the "ang_velocity" value, 0xeba14e to 0xeba40d, and the owner's ids 13 and 12 with the manager's slots 21 and 23 or the "ragdoll_slide" value, 0xeba40d to 0xeba706, and the owner's ids 15 and 10 with the "ragdoll_hit" value of this arm and the listener's depth_boy or depth_condor, 0xeba706 to 0xeba9dc, and the "rev_send" and "rev_send_ratio" values with their product given to the send 1, 0xebaee1 to 0xebb103 less 0xebaf9e to 0xebafc0, and the "del_send" and "del_send_ratio" values with their product given to the send 2, 0xebb103 to 0xebb30e, the "room_send_sub" value given to the send 3, 0xebb30e to 0xebb3fd, the filter (sceSndxInstanceSetFilter, in line), 0xebb3fd to 0xebb596, the instance's flags and the two calls of FUN_00ed6ef0, 0xebb596 to 0xebb635, and the motion handed to slot 14, 0xebb635 to 0xebb647; of 20,362 bytes, round 2556E): the matrices of 0xeb7a0e to 0xeb83ab and 0xeb861e to 0xeb8735 with their use and the pitch of 0xeb8be4 to 0xeb8d50 are written (round 2566E; neither stretch is equal); the call of FUN_00f0df90 with more than two points, 0xeb8adf to 0xeb8af8, is written (round 2584E: the runtime's header tlg_sndx.h declares it and the vectors are cast at the call); no stretch named here is equal as a whole; the direction of 0xeb937d to 0xeb9448 is held as one vector (round 2616E: its product is the base's in kind, its lanes leave by other instructions than the base's at 0xeb9801 to 0xeb9836, and the frame is 0x300 bytes for the base's 0x2e0); ours is shorter than the base's 20,362 bytes; the request's second switch from 0xebb647 is written whole and the fade's test behind it (to 0xebba51; sceSndxInstanceDoRelease and sceSndxInstanceGetFadeInfo in line; rounds 2562E and 2564E)
 void Object00eb3c90::FUN_00eb6be0(Object016ba7f8 *emitter) /* derived name */
 {
     if (emitter->unknown68 != 0 || emitter->unknown6c >= 3) {
@@ -385,19 +385,15 @@ void Object00eb3c90::FUN_00eb6be0(Object016ba7f8 *emitter) /* derived name */
         const int flags = emitter->flags;
         if (!(flags & 4)) {
             if ((flags & 0x42) == 0x40) {
-                const float x = frame->offset.x + emitter->direction.x;
-                const float y = frame->offset.y + emitter->direction.y;
-                const float z = frame->offset.z + emitter->direction.z;
-                /* slot 13 asked, and asked again when its answer is not
-                 * below 0 (0xeb781a to 0xeb782e); neither answer is read
-                 * after 0xeb7831 */
-                if (emitter->FUN_000790c0() >= 0.0f)
-                    emitter->FUN_000790c0();
-                /* the place's side and front in the listener's frame as one
-                 * pair (two lanes of one register from 0xeb7831 to 0xeb7894,
-                 * the front taken out at 0xeb7898) */
-                const Float2 flat = frame->sideAndFront(x, y, z);
-                const float turn = atan2f(flat.x, -flat.y) * 0.15915494f;
+                /* the place's three sums are made ahead of slot 13's call
+                 * (0xeb77cb to 0xeb7811); its fourth float is read by nothing,
+                 * 1.0 as the function's other points have it */
+                const Float4A place(frame->offset.x + emitter->direction.x,
+                                    frame->offset.y + emitter->direction.y,
+                                    frame->offset.z + emitter->direction.z, 1.0f);
+                /* the width is not asked for: slot 13's answers are read by
+                 * nothing (0xeb781a to 0xeb782e) */
+                const float turn = emitter->angleIn(frame, place, 0) * 0.15915494f;
                 FUN_00ed73d0(entry->handle(), turn, 1.0f);
             }
             if (owner->variables20[15] >= 0) {
@@ -585,13 +581,16 @@ void Object00eb3c90::FUN_00eb6be0(Object016ba7f8 *emitter) /* derived name */
              * way from the emitter's +0x110 to the node's +0x120 (0xeb8824 to
              * 0xeb889e) over it, 1.0 at most (`vdivss`, `vminss` with
              * 0x14da0fc: 0xeb88a2, 0xeb88a6), else 0 (0xeb8807), is the
-             * emitter's +0x120 (0xeb88ae) */
+             * emitter's +0x120 (0xeb88ae). The node's floats are read by
+             * subscript, as positionOf (node_place.cpp) reads them: INFERRED
+             * from the third one's address, which the base forms at each of its
+             * two reads (0xeb8836, 0xeb88d4) and does not share */
                 const float step = emitter->speed * D_5938c40->unknown19c;
                 float factor = 0.0f;
                 if (step > 0.0f) {
-                    const float x = node->unknown120.x - emitter->unknown110.x;
-                    const float y = node->unknown120.y - emitter->unknown110.y;
-                    const float z = node->unknown120.z - emitter->unknown110.z;
+                    const float x = node->unknown120[0] - emitter->unknown110.x;
+                    const float y = node->unknown120[1] - emitter->unknown110.y;
+                    const float z = node->unknown120[2] - emitter->unknown110.z;
                     const float ratio = sqrtf(x * x + y * y + z * z) / step;
                     factor = ratio < 1.0f ? ratio : 1.0f;
                 }
@@ -684,16 +683,6 @@ void Object00eb3c90::FUN_00eb6be0(Object016ba7f8 *emitter) /* derived name */
                                  reinterpret_cast<const Point00f0df90 *>(points), count,
                                  reinterpret_cast<Point00f0df90 *>(&nearest));
                 }
-                /* the point kept by the emitter, with 1 at +0x150 and 1.0 as
-                 * the move factor (0xeb8b59 to 0xeb8b85): its four floats one
-                 * by one (four dword stores, 0xeb8b65 to 0xeb8b7d, out of the
-                 * two words read at 0xeb8b00 and 0xeb8b08) */
-                emitter->unknown150 = 1;
-                emitter->unknown160.x = nearest.x;
-                emitter->unknown160.y = nearest.y;
-                emitter->unknown160.z = nearest.z;
-                emitter->unknown160.w = nearest.w;
-                emitter->move_factor = 1.0f;
                 point = nearest;
                 /* the way from the point to the frame's offset (0xeb8b10 to
                  * 0xeb8b55, 0xeb8b99), its length the same way (0xeb8b91 to
@@ -703,6 +692,19 @@ void Object00eb3c90::FUN_00eb6be0(Object016ba7f8 *emitter) /* derived name */
                 const float wy = to.y - point.y;
                 const float wz = to.z - point.z;
                 distance = sqrtf(wx * wx + wy * wy + wz * wz);
+                /* the point kept by the emitter, with 1 at +0x150 and 1.0 as
+                 * the move factor (0xeb8b59 to 0xeb8b85): its four floats one
+                 * by one (four dword stores, 0xeb8b65 to 0xeb8b7d, out of the
+                 * two words read at 0xeb8b00 and 0xeb8b08), behind the
+                 * distance: the frame's offset is loaded ahead of them
+                 * (0xeb8b10, 0xeb8b18, 0xeb8b50), and again for the pitch
+                 * (0xeb8c0e on) */
+                emitter->unknown150 = 1;
+                emitter->unknown160.x = nearest.x;
+                emitter->unknown160.y = nearest.y;
+                emitter->unknown160.z = nearest.z;
+                emitter->unknown160.w = nearest.w;
+                emitter->move_factor = 1.0f;
             }
             /* the emitter's additional_distance added (0xeb8bda), the sum kept
              * (`vmovss [rsp+0x1e0], xmm0` at 0xeb8bed) */
@@ -769,8 +771,7 @@ void Object00eb3c90::FUN_00eb6be0(Object016ba7f8 *emitter) /* derived name */
              * +0x80 (0xeb8f76), is the radius: above 0 and the way's square
              * under its square (0xeb90f3, 0xeb911b) the width is the way's
              * length over it (0xeb9121 to 0xeb9152), else 1.0 (0x14da0fc).
-             * That the two arms are two copies in the developers' text is
-             * INFERRED from the bytes holding the rows' lines twice */
+             * The two arms are one body's (soundlistenerframe.cpp) */
             const int mode = emitter->flags;
             /* the arm's volume: the emitter's gain times the float at +0x84 of
              * the listener's frame (0xeb8f2a, 0xeb8f37), kept at [rsp+0x1b0]
@@ -780,22 +781,10 @@ void Object00eb3c90::FUN_00eb6be0(Object016ba7f8 *emitter) /* derived name */
             if (!(mode & 2)) {
                 float angle;
                 float width = 1.0f;
-                if (mode & 0x20000) {
-                    if (emitter->FUN_000790c0() >= 0.0f)
-                        emitter->FUN_000790c0();
-                    const Float2 flat = frame->sideAndFront(point.x, point.y, point.z);
-                    angle = atan2f(flat.x, -flat.y);
-                } else {
-                    const float radius = emitter->FUN_000790c0() >= 0.0f ? emitter->FUN_000790c0()
-                                                                         : frame->unknown80;
-                    const Float2 flat = frame->sideAndFront(point.x, point.y, point.z);
-                    angle = atan2f(flat.x, -flat.y);
-                    if (radius > 0.0f) {
-                        const float square = flat.x * flat.x + flat.y * flat.y;
-                        if (square < radius * radius)
-                            width = sqrtf(square) / radius;
-                    }
-                }
+                if (mode & 0x20000)
+                    angle = emitter->angleIn(frame, point, 0);
+                else
+                    angle = emitter->angleIn(frame, point, &width);
                 /* the angle in turns (0x14da114, 1 over 2 pi) and the width to
                  * the entry's handle (0xeb916c to 0xeb917f); with bit 19 of the
                  * flags, read again (`test byte [r12+0xd6], 8` at 0xeb9184),
@@ -855,12 +844,12 @@ void Object00eb3c90::FUN_00eb6be0(Object016ba7f8 *emitter) /* derived name */
              * written, the two lengths' form and the order of the operands
              * (the volume's readers stand from 0xeb9ae2, round 2556E) */
             if (emitter->flags & 0x80) {
-                Float4A heading; /* derived name */
+                Vector4 heading; /* derived name */
                 if (emitter->flags & 0x200) {
                     const Float4A axis(VECTOR_Z);
                     Rows0134b9f0 rows;
                     FUN_0134b9f0(&rows, node->unknown140.xyzw);
-                    heading = Float4A(rows.rows[0].x * axis.x + rows.rows[1].x * axis.y +
+                    heading = Vector4(rows.rows[0].x * axis.x + rows.rows[1].x * axis.y +
                                           rows.rows[2].x * axis.z + rows.rows[3].x * axis.w,
                                       rows.rows[0].y * axis.x + rows.rows[1].y * axis.y +
                                           rows.rows[2].y * axis.z + rows.rows[3].y * axis.w,
@@ -869,8 +858,7 @@ void Object00eb3c90::FUN_00eb6be0(Object016ba7f8 *emitter) /* derived name */
                                       rows.rows[0].w * axis.x + rows.rows[1].w * axis.y +
                                           rows.rows[2].w * axis.z + rows.rows[3].w * axis.w);
                 } else {
-                    heading = Float4A(emitter->direction.x, emitter->direction.y,
-                                      emitter->direction.z, emitter->direction.w);
+                    heading = Vector4(emitter->direction);
                 }
                 float dirLevel0;
                 float dirLevel1;
@@ -912,10 +900,10 @@ void Object00eb3c90::FUN_00eb6be0(Object016ba7f8 *emitter) /* derived name */
                     const float wx = frame->offset.x - point.x;
                     const float wy = frame->offset.y - point.y;
                     const float wz = frame->offset.z - point.z;
-                    const float dot = wx * heading.x + wy * heading.y + wz * heading.z;
+                    const Float4A along(heading); /* derived name */
+                    const float dot = wx * along.x + wy * along.y + wz * along.z;
                     const float way = wx * wx + wy * wy + wz * wz;
-                    const float length =
-                        heading.x * heading.x + heading.y * heading.y + heading.z * heading.z;
+                    const float length = along.x * along.x + along.y * along.y + along.z * along.z;
                     const float turn = fraction(
                         acosf(dot * (1.0f / sqrtf(way)) * (1.0f / sqrtf(length))) * 0.15915494f);
                     const float turn0 = fraction(angle0 * 0.15915494f);

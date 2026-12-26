@@ -47,10 +47,7 @@ struct Side0136b4f0 { /* derived name */
 
     /* a weight outside [0, 1] rules the side out (0x773cf9: `vucomiss
      * xmm0(0), w; ja` and `vucomiss w, [1.0]; ja` to the failure) */
-    bool active() const /* derived name */
-    {
-        return isInRange(weight, 0.0f, 1.0f) && target && target->unknown30 != 0;
-    }
+    bool active() const; /* derived name */
 };
 
 /* derived names: the object at +0x5c70 of the callers' (FUN_00773aa0 and

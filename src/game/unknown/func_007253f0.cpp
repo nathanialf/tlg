@@ -101,6 +101,7 @@ Name D_5816dd4(D_15cb5e6, false);
 extern Name D_5826494;                /* derived name: a message's kind (func_00a04340.cpp) */
 extern const Type00503fb0 *D_581cb60; /* derived name: Volume's type (regs) */
 extern const Type00503fb0 *D_5946a58; /* RigidBodyExt's registered type */
+extern Type00503fb0 *D_5948b00;       /* SceneRoot's registered type */
 extern const Type00503fb0 *D_5946cc8; /* PhysicsShapeCapsule's registered type */
 extern const Type00503fb0 *D_5946d70; /* PhysicsShapeSphere's registered type */
 extern const Type00503fb0 *D_58143e0; /* CharacterControllerExt's registered type */
@@ -265,8 +266,7 @@ static inline void commandAll(Object016a76f8 *geometry, int kind) /* derived nam
  * (0x719e7a joins at 0x719ee9, ahead of 0x719f01). To 0x71a0ef: the object at +0xb38 put under the
  * node where it is under another, a mass asked for given to the body, the four nodes of the
  * character's own put under its node. */
-// NONMATCHING: written to 0x71e712 of 0x719c40 to 0x71f1f8, but for what is followed on a body whose
-// int at +0xac is 2 (0x71e23f to 0x71e295, which goes on at 0x71ec85 and 0x71f151).
+// NONMATCHING: written to 0x71e712 of 0x719c40 to 0x71f1f8, with the arm at 0x71ec85 to 0x71f1ed.
 // The two names' second argument is `false`: the zero in ecx where
 // each name is made (0x71a5a1, 0x71a70c). The driver's elements are made with an aligned 16-byte
 // store where the base's is unaligned (0x71abce).
@@ -281,7 +281,7 @@ void Object016ac7c8::FUN_00719c40(float elapsed)
     Object016b7e70 *pose = 0; /* derived name: the animation's pose */
     /* what the animation holds at +0x98, null where the node has none: kept beside the component
      * (the base's [rsp + 0x80]) and tested at 0x71b27b */
-    void *unknown98 = 0;
+    const Transforms00beee10 *unknown98 = 0;
     Model0148a5e0 *model = 0;
     Object016b8c98 *character = 0; /* derived name: the node as its model's class */
     /* two answers kept as bytes and tested together at 0x71b26a: that the node is of the model's
@@ -1028,14 +1028,80 @@ void Object016ac7c8::FUN_00719c40(float elapsed)
             limits.unknownc = onLand;
         const AnimationExt *followedBefore = followed1a50.get(); /* derived name */
         if (limits.unknownc) {
-            /* 0x71e29a to 0x71e2da: at the turn and the place the limits hold, or the step's own */
-            if (unknown14d0.FUN_002155f0(limits.hit)) {
-                if (limits.unknown80)
-                    unknown14d0.FUN_00215b90(limits.unknown90, limits.unknowna0);
-                else
-                    unknown14d0.FUN_00215b90(stepTurn.xyzw, stepPlace);
+            Object016b9108 *hit = limits.hit.object;
+            const RigidBodyExt *body = /* derived name */
+                hit && hit->isKindOf(D_5946a58) ? static_cast<const RigidBodyExt *>(hit) : 0;
+            if (body && body->unknownac == 2 && !(CustomProxyFlags & 0x8000)) {
+                /* 0x71e252 to 0x71e295, 0x71ec85 to 0x71f1ed: a body moved by the animation of what its
+                 * node hangs under */
+                const Object016b85e0 *bodyNode = body->node;
+                Object016b85e0 *root = bodyNode->parent;  /* derived name */
+                CharacterAnimationExt *rootAnimation = 0; /* derived name */
+                if (root && root->isKindOf(D_5948b00))
+                    rootAnimation =
+                        static_cast<CharacterAnimationExt *>(root->componentInLine(D_57db090));
+                if (rootAnimation) {
+                    if (const Transforms00beee10 *transforms = rootAnimation->unknown98) {
+                        /* 0x71ed02 to 0x71ee19: where the animation has the body's node */
+                        const unsigned joint = bodyNode->index;
+                        const Float4Data &jointLanes =
+                            transforms->entries[joint].transform.rotation.xyzw;
+                        const Quaternion jointTurn(jointLanes);
+                        const Float4Data &placeLanes =
+                            transforms->entries[joint].transform.position;
+                        const Float4A jointPlace(placeLanes);
+                        const Float4Data &rootLanes = root->unknown140.xyzw;
+                        const Quaternion rootTurn(rootLanes);
+                        const Float4 rootPlace(root->unknown120);
+                        const Quaternion bodyTurn = product(rootTurn, jointTurn);
+                        const Float4A offset = turnedPoint(jointPlace, rootTurn.xyzw);
+                        const Float4 bodyPlace(rootPlace.x + offset.x, rootPlace.y + offset.y,
+                                               rootPlace.z + offset.z, 1.0f);
+                        /* 0x71eda8 to 0x71ef2c: the step's turn and place as the body's node has them */
+                        const Quaternion inverse(
+                            -bodyNode->unknown140.xyzw.x, -bodyNode->unknown140.xyzw.y,
+                            -bodyNode->unknown140.xyzw.z, bodyNode->unknown140.xyzw.w);
+                        const Quaternion localTurn = product(inverse, stepTurn);
+                        const Matrix01343890 &matrix = bodyNode->worldMatrix;
+                        const Float4A localPlace(
+                            stepPlace.x * matrix.rows[0].x + stepPlace.y * matrix.rows[1].x +
+                                stepPlace.z * matrix.rows[2].x + matrix.rows[3].x,
+                            stepPlace.x * matrix.rows[0].y + stepPlace.y * matrix.rows[1].y +
+                                stepPlace.z * matrix.rows[2].y + matrix.rows[3].y,
+                            stepPlace.x * matrix.rows[0].z + stepPlace.y * matrix.rows[1].z +
+                                stepPlace.z * matrix.rows[2].z + matrix.rows[3].z,
+                            1.0f);
+                        /* 0x71ef37 to 0x71f0aa: the same two on the body moved, and what the step gains */
+                        const Quaternion movedTurn = product(bodyTurn, localTurn);
+                        const Float4A carried = turnedPoint(localPlace, bodyTurn.xyzw);
+                        const Float4 movedPlace(bodyPlace.x + carried.x, bodyPlace.y + carried.y,
+                                                bodyPlace.z + carried.z, 1.0f);
+                        const Quaternion undone(-stepTurn.xyzw.x, -stepTurn.xyzw.y,
+                                                -stepTurn.xyzw.z, stepTurn.xyzw.w);
+                        const Quaternion gainedTurn = product(undone, movedTurn);
+                        const float gainedX = movedPlace.x - stepPlace.x;
+                        const float gainedY = movedPlace.y - stepPlace.y;
+                        const float gainedZ = movedPlace.z - stepPlace.z;
+                        rotDelta = product(rotDelta, gainedTurn);
+                        posDelta.x += gainedX;
+                        posDelta.y += gainedY;
+                        posDelta.z += gainedZ;
+                    }
+                    followed1a50.set(rootAnimation);
+                } else {
+                    followed1a50.clear();
+                }
+                FUN_00214e10(&unknown14d0);
+            } else {
+                /* 0x71e29a to 0x71e2da: at the turn and the place the limits hold, or the step's own */
+                if (unknown14d0.FUN_002155f0(limits.hit)) {
+                    if (limits.unknown80)
+                        unknown14d0.FUN_00215b90(limits.unknown90, limits.unknowna0);
+                    else
+                        unknown14d0.FUN_00215b90(stepTurn.xyzw, stepPlace);
+                }
+                followed1a50.clear();
             }
-            followed1a50.clear();
         } else {
             FUN_00214e10(&unknown14d0);
             followed1a50.clear();
@@ -1058,11 +1124,13 @@ void Object016ac7c8::FUN_00719c40(float elapsed)
          * hit was */
         if (unknown14d0.unknown8 == 2) {
             const Vector013685a0 &point = unknown14d0.records130[0].point;
-            const float x = step.pointe0.x - point.x + rayX + posDelta.x;
+            const float x = step.pointe0.x - point.x;
             const float y = step.pointe0.y - point.y;
-            const float z = step.pointe0.z - point.z + rayZ + posDelta.z;
-            const Float4A from(x, y + rayStart + posDelta.y, z, step.pointe0.w);
-            const Float4A to(x, y + rayEnd + posDelta.y, z, step.pointe0.w);
+            const float z = step.pointe0.z - point.z;
+            const Float4A from(x + posDelta.x + rayX, y + posDelta.y + rayStart,
+                               z + posDelta.z + rayZ, step.pointe0.w);
+            const Float4A to(x + posDelta.x + rayX, y + posDelta.y + rayEnd, z + posDelta.z + rayZ,
+                             step.pointe0.w);
             FUN_00215f30(&unknown14d0, landingHits->objects);
             unknown14d0.FUN_002160f0(from, to);
         }
@@ -1567,7 +1635,7 @@ void Object016ac7c8::FUN_007204d0(float elapsed)
             }
         }
         /* read once, ahead of the dynamics, and tested behind them (0x7230e8, 0x724174) */
-        void *const moved = animation->unknown98; /* derived name */
+        const Transforms00beee10 *const moved = animation->unknown98; /* derived name */
         step.standing = standing;
         step.ground = ground;
         if (onLand) {

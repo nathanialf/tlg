@@ -1,14 +1,36 @@
-/* src/game/unknown/soundlistenerframe.cpp: the listener's frame's own
- * function (game region; docs/TARGETS.md). */
+/* src/game/unknown/soundlistenerframe.cpp: a sound emitter's place in the
+ * listener's frame (game region; docs/TARGETS.md). */
+#include "tlg_game_object016ba7f8.h"
 #include "tlg_game_soundlistenerext.h"
+#include "tlg_libc.h"
+#include "tlg_math.h"
 
-/* A place's side and front in the frame: the place through the rows' first
- * and third floats, with the fourth row added, as one pair. No body of its
- * own is found in the executable: FUN_00eb6be0 holds it in line at three
- * sites, the pair as the two lanes of one register (0xeb7831 to 0xeb7898,
- * 0xeb8fab to 0xeb900f, 0xeb905c to 0xeb90c0). */
-Float2 SoundListenerFrame::sideAndFront(float x, float y, float z) const /* derived name */
+/* The angle of a place seen from the listener's frame: the place through the
+ * rows' first and third floats, with the fourth row added, gives its side and
+ * its front. The radius is slot 13's answer, or the frame's where that is
+ * below 0; the width, where it is asked for, becomes the way's length over
+ * the radius for a place inside it. No body of its own is found in the
+ * executable: FUN_00eb6be0 holds it in line at three sites (0xeb781a to
+ * 0xeb78a4, 0xeb8f55 to 0xeb901f, 0xeb9031 to 0xeb9152), and at the first two
+ * slot 13 is asked with its answer read by nothing. That one body with a
+ * width that may be left out stands behind the three is INFERRED from that.
+ * The place comes by value: its three floats are read behind slot 13's calls
+ * (0xeb8f9b, 0xeb8fa3, 0xeb8fd3; 0xeb9043, 0xeb904b, 0xeb9084), while the
+ * caller holds its own point in parts and not in memory (0xeb8b28, 0xeb8b30,
+ * 0xeb8b44). */
+float Object016ba7f8::angleIn(const SoundListenerFrame *frame, Float4A place,
+                              float *width) /* derived name */
 {
-    return Float2(x * rows[0].x + y * rows[1].x + z * rows[2].x + rows[3].x,
-                  x * rows[0].z + y * rows[1].z + z * rows[2].z + rows[3].z);
+    const float radius = FUN_000790c0() >= 0.0f ? FUN_000790c0() : frame->unknown80;
+    const float front = place.x * frame->rows[0].z + place.y * frame->rows[1].z +
+                        place.z * frame->rows[2].z + frame->rows[3].z;
+    const float side = place.x * frame->rows[0].x + place.y * frame->rows[1].x +
+                       place.z * frame->rows[2].x + frame->rows[3].x;
+    const float angle = atan2f(side, -front);
+    if (width && radius > 0.0f) {
+        const float square = side * side + front * front;
+        if (square < radius * radius)
+            *width = sqrtf(square) / radius;
+    }
+    return angle;
 }
