@@ -427,11 +427,11 @@ static inline void startContact(const JobDescriptor00d680b0 &descriptor,
 /* derived name: slot 5 of Object016c66e8 (its table's word at 0x16c6720): each section entered
  * (D_57c9f70, tlg_game_section013398d0.h) is moved to its body and gathers the triangles about it.
  * The task itself is not read */
-// NONMATCHING: the walk at 0x133b3ca: what it draws a cell is inferred; registers,
-// spills, the order of some sums and two tests made again. Left, by address: which registers hold the
-// body and its rotation's address from 0x1339a1e to 0x1339dc5, the second tests the base makes at
-// 0x133c6a7 and 0x133ccb0 where ours goes past them, the products' order from 0x133bdaf to
-// 0x133c37a, and which of the two selects at 0x133c39b and 0x133c3a0 is the outer one
+// NONMATCHING: 15,104 bytes for the base's 15,022. What the walk at 0x133b3ca draws a cell is
+// inferred. Left, by address: the section's register (r10, saved round each call, in the base:
+// 0x133a4fa, 0x133b45b, 0x133c566; rsi or r13 in ours), the up vector's order (0x1339e6f
+// to 0x1339ebd) and the products' from 0x133bdaf to 0x133c37a, the third walk's select (0x133c67c to
+// 0x133c685), and, not read again this round, which select of 0x133c39b and 0x133c3a0 is the outer
 void FUN_013398d0(Object013a6a50 *) /* derived name */
 {
     D_57c9f70.lock.lock();
@@ -624,11 +624,15 @@ void FUN_013398d0(Object013a6a50 *) /* derived name */
             pairs.clearOwned();
         }
 
+        /* whether the section follows what it stands on is read once for both tests below: the base
+         * tests one register at 0x133c57c and again at 0x133c6a7, with no load of the section's +0xc0
+         * between the two */
+        const int following = section->following;
         /* the triangle the section stood on, then the one it stands on now */
         int stood = -1;
         /* both flags are ints to the end: joined by an `or` (0x133c573), the first tested again as
          * four bytes (0x133cbd5) */
-        if (atHeld == 0 && carriedAlong == 0 && section->following) {
+        if (atHeld == 0 && carriedAlong == 0 && following) {
             /* the last of several: the walk goes on behind a match (0x133c5fc), and a triangle of
              * the drawn object under another number is still held against the physics object
              * (0x133c5e2, 0x133c5e8) */
@@ -644,7 +648,7 @@ void FUN_013398d0(Object013a6a50 *) /* derived name */
         }
         int triangle = stood;
         const Float4A &placed = section->place.rotation; /* one address for all, 0x133c6a0 */
-        if (section->following) {
+        if (following) {
             /* the turn from this file's VECTOR_Y to the way the section faces, seen from its place.
              * The same statements stand behind the search (0x133ccc0 to 0x133cf0e). The axis is
              * copied ahead of the call (0x133c7af, 0x133cde3) */

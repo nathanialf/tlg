@@ -991,12 +991,19 @@ void Object016c0ed8::FUN_01035ba0(Context016b4560 *context) /* derived name */
                     Float4A turn;
                     turn = foot.unknown10.xyzw;
                     const FootMark &mark = found.marks[i];
-                    const float along = mark.flags & 1 ? found.rays[i].record20.unknown10 : 2.0f;
+                    /* whether the ray's own share is the one taken: 0 ahead of the test of bit 0
+                     * (0x1038590), 1 in its arm (0x10385af), asked for the second arm (0x1038633) */
+                    int ofRay = 0; /* derived name */
+                    float along = 2.0f;
+                    if (mark.flags & 1) {
+                        ofRay = 1;
+                        along = found.rays[i].record20.unknown10;
+                    }
                     if ((mark.flags & 2) && along > found.hit(i).unknown0.w) {
                         results.clear();
                         const Result013685a0 result(*found.hits, mark.index);
                         FUN_00f91500(&results, &result, &point, &turn, 2);
-                    } else if (mark.flags & 1) {
+                    } else if (ofRay) {
                         results.clear();
                         Result013685a0 result;
                         takeRay(result, found.rays[i]);
