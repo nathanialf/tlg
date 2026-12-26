@@ -66,6 +66,13 @@ struct Record01364660 { /* derived name */
  * reset stores, typed from its store's width and constant, but for the two
  * points and the int its owner's FUN_01364e80 sets after it (0x1364ebe,
  * 0x1364ef0, 0x1364f1b) */
+struct GroundAngles01364830 { /* derived name */
+    float Angle;              /* +0x0: registered "Ground_Angle" */
+    float PitchAngle;         /* +0x4: "Ground_PitchAngle"; FUN_00719c40 turns by it (0x71ce03) */
+    float RollAngle;          /* +0x8: "Ground_RollAngle" */
+    float AngleToSlope;       /* +0xc: "Ground_AngleToSlope" */
+};
+
 struct Record01364830 { /* derived name */
     Record01364830();   /* in FUN_01360fd0 (func_006dbd70.cpp) */
 
@@ -78,7 +85,7 @@ struct Record01364830 { /* derived name */
     Value004af700 point30;                    /* +0x30 */
     Float4 point40;                           /* +0x40 */
     Float4 point50;                           /* +0x50 */
-    u8 cleared60[0x10];                       /* +0x60 */
+    GroundAngles01364830 groundAngles;        /* +0x60 (derived name): cleared whole by reset */
     AtomicRef0045c470<Object016b9108> held70; /* +0x70 */
     AtomicRef0045c470<Object016b9108> held78; /* +0x78 */
     Pair01364660 pair80;                      /* +0x80 */

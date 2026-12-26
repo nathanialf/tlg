@@ -102,6 +102,26 @@ void FUN_00b09040(Ease00b09040 *self, const Start00774760 *step); /* derived nam
  * another object's, one it allocates. Its constructor and its destructor
  * (slot 0, 23,170 bytes) are not written; of its fields only the ones slots
  * 7 and 10 and the step read are traced. */
+class Object016ac7c8;
+
+/* derived names: one of the two rays a jump is tried along, in two parts. The first three members carry
+ * the names registered behind "GroundFrontJumpRay_" (+0x2cf0 of the character) and
+ * "GroundStickJumpRay_" (+0x2e80); behind them FUN_00774fd0 keeps what each part is cast with and
+ * finds, 0xb0 bytes a part (0x775005 to 0x7750bc empties the first): not typed */
+struct JumpRay00774fd0 {
+    Float4A StartOs; /* +0x0 */
+    Float4A ViaOs;   /* +0x10 */
+    Float4A EndOs;   /* +0x20 */
+    u8 unknown30[0x160];
+};
+
+static_assert(sizeof(JumpRay00774fd0) == 0x190, "JumpRay00774fd0");
+
+/* derived name: the ray cast from the place, turned by the rotation. INFERRED from its calls (0x71ce66,
+ * 0x71d0ed) and its head (0x774fe8 to 0x774ff2): four pointers, the last the character */
+void FUN_00774fd0(JumpRay00774fd0 *ray, const Quaternion &rotation, const Float4A &place,
+                  Object016ac7c8 *owner);
+
 class Object016ac7c8 : public CharacterProxyExt /* derived name */
 {
   public:
@@ -352,7 +372,14 @@ class Object016ac7c8 : public CharacterProxyExt /* derived name */
     Hits013685a0 *landingHits; /* derived name */
     u8 unknown2598[0x18];
     float GeneralSensor_GroundDetectRayStartOffset; /* +0x25b0: registered name */
-    u8 unknown25b4[0x40];
+    float GeneralSensor_GroundDetectRayEndOffset;   /* +0x25b4: registered name */
+    u8 unknown25b8[0x8];
+    /* +0x25c0 to +0x25f3: what the association moves that ray by, eased as its start is
+     * (0x71cb31 to 0x71cce8). The first two have no registered field */
+    Float4A groundRayOffsetFrom;                                     /* derived name */
+    Float4A groundRayOffsetTo;                                       /* derived name */
+    Float4A GeneralSensor_GroundDetectRayOffsetMsCurrent;            /* +0x25e0: registered name */
+    float GeneralSensor_GroundDetectRayOffsetMsInterpolateTimeCount; /* +0x25f0: registered name */
     /* +0x25f4 to +0x2603: the start of the ray that looks for the ground, eased from the association
      * left to the one taken by FUN_00719c40 (0x71c74b to 0x71c85e): where it began, where it goes to,
      * where it is and for how long it has gone. No field is registered at the four */
@@ -379,7 +406,10 @@ class Object016ac7c8 : public CharacterProxyExt /* derived name */
     float shapeRadiusScale; /* derived name */
     u8 unknown28f4[0xc];
     Object016cb318 secondFallDetector; /* derived name */
-    u8 unknown2af0[0xdf8];
+    u8 unknown2af0[0x200];
+    JumpRay00774fd0 GroundFrontJumpRay; /* +0x2cf0: registered "GroundFrontJumpRay_..." */
+    JumpRay00774fd0 GroundStickJumpRay; /* +0x2e80: registered "GroundStickJumpRay_..." */
+    u8 unknown3010[0x8d8];
     /* +0x38e8, +0x3900: the volumes listed and what slot 16 of each names it by, one index for
      * both (0x721607 on): added to at 0x7213c9 and 0x7213e5, taken from at 0x7215b1 and 0x72160f */
     RefArray0134f620<Counted007262a0> volumes;

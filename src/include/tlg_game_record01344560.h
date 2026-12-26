@@ -3,6 +3,7 @@
 #ifndef TLG_GAME_RECORD01344560_H
 #define TLG_GAME_RECORD01344560_H
 
+#include "tlg_game_color0134a530.h"
 #include "tlg_game_curve00517a50.h"
 #include "tlg_libc.h"
 #include "tlg_math.h"
@@ -19,8 +20,10 @@ struct Record01344560 { /* derived name */
     Float4A unknown10; /* +0x10 */
     Float4A unknown20; /* +0x20 */
     Float4A unknown30; /* +0x30: the direction from the first point to the second (0x20cb12) */
-    u32 unknown40;     /* +0x40: a colour (0xff00ff00, 0x20ac90) */
-    float unknown44;   /* +0x44: 1 at first (0x20ac90) */
+    /* +0x40: a colour's word and its scale, copied as one word of 8 (FUN_01344560); its two numbers
+     * are two stores where the record is made (0xa735a7, 0xa735af). That it is the registered kind's
+     * class is inferred from the two values and the copy */
+    Value0134a530 color;
     Float4A unknown50; /* +0x50 */
     Float4A unknown60; /* +0x60 */
     Float4A unknown70; /* +0x70 */

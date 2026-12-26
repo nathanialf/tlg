@@ -19,7 +19,7 @@ void Record01364830::reset()
     point10.set(D_5814c80);
     point20.set(D_5814c90);
     point30.set(D_5814c90);
-    memset(cleared60, 0, sizeof(cleared60));
+    memset(&groundAngles, 0, sizeof(groundAngles));
     held70.clear();
     held78.clear();
     pair80 = Pair01364660(-1, -1);

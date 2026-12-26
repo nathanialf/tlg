@@ -182,11 +182,14 @@ class AnimationAssociationData : public Object016b9108
   public:
     Name controlMode; /* +0x24: "ControlMode" */
     int proxyState;   /* +0x28: "ProxyState" */
-    u8 unknown2c[0x40 - 0x2c];
-    /* +0x40: "GroundDetectRayStartOffset" (registered); FUN_00719c40 takes the character's own where it
-     * is below zero (0x71c72d to 0x71c743) */
+    u8 unknown2c[0x30 - 0x2c];
+    /* +0x30, +0x40, +0x44: the ray that looks for the ground (registered names): what it is moved by
+     * (0x71cb4d, 0x71cbbd), its start and its end; FUN_00719c40 takes the character's own where the
+     * last two are below zero (0x71c72d to 0x71c743, 0x71c865) */
+    Float4A GroundDetectRayOffsetMs;
     float GroundDetectRayStartOffset;
-    u8 unknown44[0x1d0 - 0x44];
+    float GroundDetectRayEndOffset;
+    u8 unknown48[0x1d0 - 0x48];
     Source0075ee90 FrontSensor; /* +0x1d0: "FrontSensor_..." (above); derived name */
     u8 unknown1f8[0x200 - 0x1f8];
     /* +0x200: "ColliderRigidBodyShapeInterpolateTime" (registered); the character's default where it is

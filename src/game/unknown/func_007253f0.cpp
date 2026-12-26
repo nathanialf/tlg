@@ -3,12 +3,14 @@
 #include "tlg_game_array.h"
 #include "tlg_game_characteranimationext.h"
 #include "tlg_game_charactercontrollerext.h"
+#include "tlg_game_charactersensorext.h"
 #include "tlg_game_commandtable0135f060.h"
 #include "tlg_game_fade013d2490.h"
 #include "tlg_game_hits013685a0.h"
 #include "tlg_game_joints0148a5e0.h"
 #include "tlg_game_mover0059d4e0.h"
 #include "tlg_game_name.h"
+#include "tlg_game_named008eba90.h"
 #include "tlg_game_namedobject00726360.h"
 #include "tlg_game_object007ac460.h"
 #include "tlg_game_object00c14000.h"
@@ -29,6 +31,7 @@
 #include "tlg_game_object05945a38.h"
 #include "tlg_game_physicsshape.h"
 #include "tlg_game_pointrotation.h"
+#include "tlg_game_quaternion.h"
 #include "tlg_game_query01345900.h"
 #include "tlg_game_rdnode.h"
 #include "tlg_game_rig00ca30a0.h"
@@ -146,6 +149,8 @@ void FUN_00733470(Object016ac7c8 *self);
 void FUN_00b04920(Object016ac7c8 *self, Start00774760 *step); /* derived name */
 
 Quaternion FUN_00725d60(const Quaternion &rotation, const Object0136b6f0 *limits);
+void FUN_00725f00(Object016cb318 *drawer, const Float4 *from, const Float4 *to, int kind,
+                  void *owner);
 
 extern const Type00503fb0
     *D_5946918;                 /* derived name: the snooper's type (tlg_game_object00cf14d0.h) */
@@ -240,10 +245,8 @@ static inline void commandAll(Object016a76f8 *geometry, int kind) /* derived nam
  * (0x719e7a joins at 0x719ee9, ahead of 0x719f01). To 0x71a0ef: the object at +0xb38 put under the
  * node where it is under another, a mass asked for given to the body, the four nodes of the
  * character's own put under its node. */
-// NONMATCHING: written to the easing of the ground ray's start (0x71c71d to 0x71c865) of 0x719c40 to
-// 0x71f1f8. What stands behind it (0x71c865 to 0x71e810) is not written, nor what is made ahead of it
-// for that alone: the step's turn and place at the end of the move (0x71c599 to 0x71c5ff), the ray's
-// end (0x71c60f, 0x71c644, 0x71c734) and the start as chosen (0x71c7c4, 0x71c84f).
+// NONMATCHING: written to the two fall detectors given their segment (0x71d0f2 to 0x71d168) of 0x719c40
+// to 0x71f1f8. What stands behind them (0x71d168 to 0x71e810) is not written.
 // The two names' second argument is `false`: the zero in ecx where
 // each name is made (0x71a5a1, 0x71a70c). The driver's elements are made with an aligned 16-byte
 // store where the base's is unaligned (0x71abce).
@@ -714,9 +717,18 @@ void Object016ac7c8::FUN_00719c40(float elapsed)
          * the target is the ground's where "DivideRayFilterTargetToGroundAndWall" is set */
         unknown14d0.reset(rayFilterSelf,
                           CustomProxyFlags & 0x200 ? groundRayFilterTarget : rayFilterTarget);
-        /* 0x71c606 to 0x71c70a: the ray's own start read ahead of the reference let go (kept over the
-         * call, 0x71c67b), then what the last look for the ground left put back */
+        /* 0x71c599 to 0x71c5ff: where the step leaves the character: its turn, and its place */
+        const Quaternion stepTurn = product(step.rotationd0, rotDelta);
+        const Float4A stepPlace(step.pointe0.x + posDelta.x, step.pointe0.y + posDelta.y,
+                                step.pointe0.z + posDelta.z, step.pointe0.w);
+        /* 0x71c606 to 0x71c70a: the ray's own start and end read ahead of the reference let go (kept
+         * over the call, 0x71c67b), then what the last look for the ground left put back */
         const float ownStart = GeneralSensor_GroundDetectRayStartOffset;
+        const float ownEnd = GeneralSensor_GroundDetectRayEndOffset;
+        float rayStart = ownStart;
+        float rayEnd = -ownEnd;
+        float rayX = 0.0f;
+        float rayZ = 0.0f;
         unknown66e0 = -1.0f;
         unknown6748.clear();
         unknown6730 = 0;
@@ -727,23 +739,130 @@ void Object016ac7c8::FUN_00719c40(float elapsed)
          * CustomProxyFlags is set (0x71c73b) it is eased to: begun anew where the association has
          * changed (0x71c74b), over the association's time or the default (0x71c78e) */
         if (associated) {
-            const float start = association->GroundDetectRayStartOffset < 0.0f
-                                    ? ownStart
-                                    : association->GroundDetectRayStartOffset;
+            rayStart = association->GroundDetectRayStartOffset < 0.0f
+                           ? ownStart
+                           : association->GroundDetectRayStartOffset;
             if (!(CustomProxyFlags & 0x100)) {
                 if (transitContext.m_Changed) {
                     groundRayStartFrom = groundRayStartCurrent;
-                    groundRayStartTo = start;
+                    groundRayStartTo = rayStart;
                     groundRayStartTime = 0.0f;
                 }
-                float duration = association->ColliderRigidBodyShapeInterpolateTime;
-                if (duration < 0.0f)
-                    duration = ColliderRigidBodyShapeInterpolateDefaultTime;
+                const float duration = association->ColliderRigidBodyShapeInterpolateTime < 0.0f
+                                           ? ColliderRigidBodyShapeInterpolateDefaultTime
+                                           : association->ColliderRigidBodyShapeInterpolateTime;
                 const float ratio = duration > 0.0f ? groundRayStartTime / duration : 1.0f;
                 groundRayStartCurrent =
                     groundRayStartFrom + (groundRayStartTo - groundRayStartFrom) * ratio;
                 groundRayStartTime = clampTo(groundRayStartTime + elapsed, 0.0f, duration);
+                rayStart = groundRayStartCurrent;
             }
+            /* 0x71c865 to 0x71cb1d: the ray's end, below the character: the association's where it
+             * gives one; else, unless bit 10 of CustomProxyFlags is set (0x71c891) or the box at
+             * +0x1310 is empty (0x71c881), the box's lowest corner, turned as the step leaves the
+             * character, is taken in where it is below him (0x71caf7), with his own length under it */
+            if (association->GroundDetectRayEndOffset >= 0.0f) {
+                rayEnd = -association->GroundDetectRayEndOffset;
+            } else {
+                float lowest = 1000000000.0f;
+                if (!(unknown1310.x > unknown1320.x) && !(CustomProxyFlags & 0x400)) {
+                    const Float4A corners[8] = {
+                        unknown1310,
+                        Float4A(unknown1320.x, unknown1310.y, unknown1310.z, 1.0f),
+                        Float4A(unknown1310.x, unknown1320.y, unknown1310.z, 1.0f),
+                        Float4A(unknown1320.x, unknown1320.y, unknown1310.z, 1.0f),
+                        Float4A(unknown1310.x, unknown1310.y, unknown1320.z, 1.0f),
+                        Float4A(unknown1320.x, unknown1310.y, unknown1320.z, 1.0f),
+                        Float4A(unknown1310.x, unknown1320.y, unknown1320.z, 1.0f),
+                        unknown1320,
+                    };
+                    for (int i = 0; i < 8; i++) {
+                        const float height = turnedPoint(corners[i], stepTurn.xyzw).y;
+                        lowest = lowest < height ? lowest : height;
+                    }
+                }
+                const float below = -lowest;
+                if (!(below <= 0.0f))
+                    rayEnd = -below - ownEnd;
+            }
+            /* 0x71cb27 to 0x71cd21: what the association moves the ray by, eased as the start is
+             * unless bit 8 is set (0x71cb27), and turned as the step leaves the character */
+            if (CustomProxyFlags & 0x100) {
+                const Float4A offset =
+                    turnedPoint(association->GroundDetectRayOffsetMs, stepTurn.xyzw);
+                rayX = offset.x;
+                rayStart += offset.y;
+                rayEnd += offset.y;
+                rayZ = offset.z;
+            } else {
+                if (transitContext.m_Changed) {
+                    groundRayOffsetFrom = GeneralSensor_GroundDetectRayOffsetMsCurrent;
+                    groundRayOffsetTo = association->GroundDetectRayOffsetMs;
+                    GeneralSensor_GroundDetectRayOffsetMsInterpolateTimeCount = 0.0f;
+                }
+                const float duration = association->ColliderRigidBodyShapeInterpolateTime < 0.0f
+                                           ? ColliderRigidBodyShapeInterpolateDefaultTime
+                                           : association->ColliderRigidBodyShapeInterpolateTime;
+                const float ratio =
+                    duration > 0.0f
+                        ? GeneralSensor_GroundDetectRayOffsetMsInterpolateTimeCount / duration
+                        : 1.0f;
+                GeneralSensor_GroundDetectRayOffsetMsCurrent = Float4A(
+                    groundRayOffsetFrom.x + (groundRayOffsetTo.x - groundRayOffsetFrom.x) * ratio,
+                    groundRayOffsetFrom.y + (groundRayOffsetTo.y - groundRayOffsetFrom.y) * ratio,
+                    groundRayOffsetFrom.z + (groundRayOffsetTo.z - groundRayOffsetFrom.z) * ratio,
+                    groundRayOffsetFrom.w);
+                GeneralSensor_GroundDetectRayOffsetMsInterpolateTimeCount =
+                    clampTo(GeneralSensor_GroundDetectRayOffsetMsInterpolateTimeCount + elapsed,
+                            0.0f, duration);
+                const Float4A offset =
+                    turnedPoint(GeneralSensor_GroundDetectRayOffsetMsCurrent, stepTurn.xyzw);
+                rayX = offset.x;
+                rayStart += offset.y;
+                rayEnd += offset.y;
+                rayZ = offset.z;
+            }
+        }
+        /* 0x71cd25 to 0x71cda0: the two ends, from the place the step leaves the character at */
+        fallFromLocal =
+            Float4A(stepPlace.x + rayX, stepPlace.y + rayStart, stepPlace.z + rayZ, stepPlace.w);
+        fallToLocal =
+            Float4A(stepPlace.x + rayX, stepPlace.y + rayEnd, stepPlace.z + rayZ, stepPlace.w);
+        /* 0x71cda7 to 0x71ce66: the ray of a jump to the front, as the step's record has the character
+         * turned, brought down by the ground's pitch where that is below zero (0x71ce0c) */
+        if (stepFlags & 0x100000) {
+            Quaternion turn = step.rotationd0;
+            if (sensors.recordC0.groundAngles.PitchAngle < 0.0f) {
+                Quaternion pitch;
+                FUN_013503a0(&pitch, sensors.recordC0.groundAngles.PitchAngle);
+                turn = product(turn, pitch);
+            }
+            FUN_00774fd0(&GroundFrontJumpRay, turn, step.pointe0, this);
+        }
+        /* 0x71ce96 to 0x71d0ed: the ray of a jump the stick asks for: turned to the stick's side where
+         * the character has a sensor (0x71cf00), from the turn set upright along the short way */
+        if (stepFlags & 0x200000) {
+            const CharacterSensorExt *sensor =
+                static_cast<CharacterSensorExt *>(holder->componentInLine(D_5814678));
+            const Quaternion yaw =
+                sensor ? Quaternion(rotationY(sensor->AnalogStickLeft_degree2YawAngularRS).xyzw)
+                       : Quaternion(Float4A(VECTOR_W));
+            const Float4A up = turnedPoint(
+                Float4A(VECTOR_Y), Float4A(-step.rotationd0.xyzw.x, -step.rotationd0.xyzw.y,
+                                           -step.rotationd0.xyzw.z, step.rotationd0.xyzw.w));
+            const Quaternion upright(Object0020d4b0(VECTOR_Y.floats(), up).rotation);
+            FUN_00774fd0(&GroundStickJumpRay, product(product(step.rotationd0, upright), yaw),
+                         step.pointe0, this);
+        }
+        /* 0x71d0f2 to 0x71d163: both fall detectors given the ray, unless bit 5 of CustomProxyFlags is
+         * set; what they look for is the ground's where bit 9 is */
+        if (!(CustomProxyFlags & 0x20)) {
+            FUN_00725f00(&fallDetector, &fallFromLocal.unaligned(), &fallToLocal.unaligned(),
+                         CustomProxyFlags & 0x200 ? groundRayFilterTarget : rayFilterTarget,
+                         limits.ref100.get());
+            FUN_00725f00(&secondFallDetector, &fallFromLocal.unaligned(), &fallToLocal.unaligned(),
+                         CustomProxyFlags & 0x200 ? groundRayFilterTarget : rayFilterTarget,
+                         limits.ref100.get());
         }
     }
 }

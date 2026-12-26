@@ -7,6 +7,9 @@
 
 void FUN_0134b900(Quaternion *out, float degrees); /* derived name; leaf_0134b900.cpp */
 
+/* derived name: the rotation about X by an angle in degrees; leaf_013503a0.cpp */
+void FUN_013503a0(Quaternion *out, float degrees);
+
 /* the rotation about Y by an angle in degrees */
 inline Quaternion rotationY(float degrees) /* derived name */
 {

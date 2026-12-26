@@ -44,11 +44,10 @@ inline Record01344560::Record01344560()
 {
     unknown90 = Float4A(1e9f, 1e9f, 1e9f, 1.0f);
     unknowna0 = Float4A(-1e9f, -1e9f, -1e9f, 1.0f);
-    unknown80 = Float4A(0.0f, 0.0f, 0.0f, 0.0f);
-    unknown20 = Float4A(0.0f, 0.0f, 0.0f, 0.0f);
-    unknown30 = Float4A(0.0f, 0.0f, 0.0f, 0.0f);
-    unknown40 = 0xff00ff00u;
-    unknown44 = 1.0f;
+    unknown80 = Float4A::zero();
+    unknown20 = Float4A::zero();
+    unknown30 = Float4A::zero();
+    color = Value0134a530(0xff00ff00, 1.0f);
     unknownb0 = -1.0f;
     unknown0 = Float4A(VECTOR_W);
     unknown50 = Float4A(VECTOR_W);
@@ -60,7 +59,6 @@ inline Record01344560::Record01344560()
 
 /* FUN_00a734c0: default elements appended (the count raised by the number,
  * the block grown when it is too small, then each new element built) */
-// NONMATCHING: 3 compiles (round 1004E), same size class: the stores of +0x40 (0xff00ff00) and +0x44 (1.0f) come out merged into one 64-bit store here (`movabs`), two dword stores in the base; the rest of the element's stores in the base's order. With the members set in the initialiser list (compile 2, 97/105, 437 bytes) the two stayed apart but the vector stores came out in offset order (0x20, 0x80, 0x90; the base 0x90, 0x80, 0x20).
 template void Array05943280<Record01344560>::addDefault(unsigned);
 
 /* FUN_0020c570 stands here because it reads this file's own copies of the vector constants (VECTOR_W

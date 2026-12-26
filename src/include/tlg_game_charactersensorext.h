@@ -32,7 +32,15 @@ class Member01362e30 /* derived name */
     }
 
   private:
-    u8 unknown0[0xf40];
+    u8 unknown0[0x1b0];
+
+  public:
+    /* +0x1b0: "AnalogStickLeft_degree2YawAngularRS", registered for the second state (+0x2d90 of the
+     * class below); FUN_00719c40 reads the first's, +0x200 of it (0x71cf05) */
+    float AnalogStickLeft_degree2YawAngularRS;
+
+  private:
+    u8 unknown1b4[0xf40 - 0x1b4];
     Object0136a700 move; /* +0xf40: its arrays at +0x14c8 and +0x14e0 of the class below */
     u8 unknown14b0[0xe00];
 
