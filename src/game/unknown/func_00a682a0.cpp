@@ -278,8 +278,8 @@ static inline void boxSecondSegment(Record01344560 &record) /* derived name */
  * 0x20bf99). Nothing reads the points behind that. INFERRED: which draw took them. That it is a
  * function in line in nearestToContact() is read from its sums, the fourth row added first and x
  * last (0x20bff9 to 0x20c052) */
-static void drawContactCell(const Record0020c3c0 *contact, u32 x, u32 z, int cell,
-                            int shown) /* derived name */
+static void drawContactCell(const Record0020c3c0 *contact, const Cell0021f190 *held, u32 x, u32 z,
+                            int cell, int shown) /* derived name */
 {
     if (shown >= 0 && cell != shown)
         return;
@@ -299,6 +299,11 @@ static void drawContactCell(const Record0020c3c0 *contact, u32 x, u32 z, int cel
             frame, Float4A(corners[k].x - middle, corners[k].y, corners[k].z - middle, 1.0f));
         debugDrawPoint(corners[k], k);
     }
+    /* INFERRED: what the cell holds is shown as well, where it holds something. x went to a place in
+     * a table: its step is of 64 bits (0x20c06e) and its compare of 32 (0x20c071), where the row's
+     * and the number's are of 32 (0x20c06c, 0x20c07d) */
+    if (held)
+        debugDrawObject(held);
 }
 
 /* The path made from the joined records (0x20ac34 to 0x20b4ff of FUN_00208ba0): each one that has a
@@ -640,7 +645,7 @@ void nearestToContact(Array01343a80<Record01344560> *contacts, const Array01343a
         int cell = 0; /* counted over the rows (0x20bdb2, 0x20c06c, 0x20c07a) */
         for (u32 z = 0; z < number; ++z) {
             for (u32 x = 0; x < number; ++x) {
-                drawContactCell(contact, x, z, cell++, unknown58);
+                drawContactCell(contact, answer[z * number + x], x, z, cell++, unknown58);
             }
         }
     }

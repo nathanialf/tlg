@@ -721,8 +721,10 @@ static inline Vec4 vector3(float x, float y, float z) /* derived name */
 /* derived name: 0x1038488 to 0x1038853: what is under a foot kept in its results, the ray's own share
  * or the hit, in the turn of the leg's third frame. INFERRED, that it is a function: the leg's frames'
  * block is read at 0x1038488 and read again for its release (0x10388d4), where the sets' block, read
- * at 0x103885b, is carried over the same calls to its release (0x10389a4) */
-void layFoot(Results013da830 &results, Track016d5458 &leg, const FootHits &found, int i)
+ * at 0x103885b, is carried over the same calls to its release (0x10389a4). The foot's number is as wide
+ * as a pointer: the base indexes by it with no widening of its own (0x10384af, 0x10384ca, 0x1038506,
+ * 0x10385d3), where staysPut()'s int is widened (0x1037d26) */
+void layFoot(Results013da830 &results, Track016d5458 &leg, const FootHits &found, unsigned long i)
 {
     const Frame016c1128 foot(leg.frame(2));
     /* the point set lane by lane (0x103855e to 0x1038589), the turn assigned whole
@@ -740,8 +742,11 @@ void layFoot(Results013da830 &results, Track016d5458 &leg, const FootHits &found
         along = found.rays[i].record20.unknown10;
     }
     if ((mark.flags & 2) && along > found.hit(i).unknown0.w) {
+        /* read a second time (0x10385d3, 0x10385f0), ahead of the results' let-go (0x1038605), and
+         * handed on behind it (0x1038617) */
+        const int index = found.held(i).index;
         results.clear();
-        const Result013685a0 result(*found.hits, mark.index);
+        const Result013685a0 result(*found.hits, index);
         FUN_00f91500(&results, &result, &point, &turn, 2);
     } else if (ofRay) {
         results.clear();
@@ -755,7 +760,7 @@ void layFoot(Results013da830 &results, Track016d5458 &leg, const FootHits &found
  * its own members: bound and set up in its first pass 1, its first pass handed to FUN_01039fe0;
  * in the others the ground under each foot taken from the rays cast before, the legs moved to it
  * and the body moved by what they went down. */
-// NONMATCHING: its size is not the base's 17,471 bytes (round 2658B). In the feet's loop (0x1037af2) `this` stays in one register, where
+// NONMATCHING: its size is not the base's 17,471 bytes (round 2662B). In the feet's loop (0x1037af2) `this` stays in one register, where
 // the base reads it back from the frame, and the set-up of the colour table stands once for the base's two. Three
 // callees' own models (FUN_01047010, FUN_013e5710, the set of hits behind an element's reference) are not joined with
 // the ones here: each is reached by a cast that has to go before a row.

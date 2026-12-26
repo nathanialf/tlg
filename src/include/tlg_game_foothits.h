@@ -34,20 +34,21 @@ struct FootHits {
 
     /* the mark by value. INFERRED from the read at 0x10379d3: four bytes read once behind the
      * plane's normal, stored (0x10379d7) and tested (0x10379dc), where the first read (0x103922d)
-     * stands in a register still (0x1037968); one site */
-    FootMark held(int foot) const /* derived name */
+     * stands in a register still (0x1037968); and the index at 0x10385f0, read again behind
+     * hit()'s read of it at 0x10385d3 */
+    FootMark held(unsigned long foot) const /* derived name */
     {
         return marks[foot];
     }
 
-    const Entry013685a0 &hit(int foot) const
+    const Entry013685a0 &hit(unsigned long foot) const
     {
         return hits->entries.at(marks[foot].index);
     }
 
     /* how far down its ray the ground is: the ray's own, 2 without one, or the set's where that is
      * nearer (0x10384af, 0x1038acd, 0x1038c45, 0x1038d67) */
-    float share(int foot) const
+    float share(unsigned long foot) const
     {
         float share = 2.0f;
         if (marks[foot].flags & 1)
@@ -58,7 +59,7 @@ struct FootHits {
     }
 
     /* the point there (0x10384fe, 0x1038b2a, 0x1038c9c, 0x1038dae) */
-    Float4A point(int foot) const
+    Float4A point(unsigned long foot) const
     {
         const float along = share(foot);
         const Float4A &from = rays[foot].rotation0;

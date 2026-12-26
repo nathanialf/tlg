@@ -14,10 +14,9 @@ template <class V> static inline float squareOf(const V &v)
     return v.x * v.x + v.y * v.y + v.z * v.z;
 }
 
-/* derived name: a point's x, y and z set, its w kept: the three values are formed before the first is
- * stored (0x21dc04 to 0x21dc0c, 0x21dc1c; 0x21dc10 to 0x21dc18, 0x21dc26). leaf_007a88e0.cpp's helper
- * of the same name, read there from RagdollNodeConstraint::move (0x7a8ada to 0x7a8afd) */
-static inline void setPoint(Float4A &position, float x, float y, float z)
+/* leaf_007a88e0.cpp's helper of the same name, read there from RagdollNodeConstraint::move
+ * (0x7a8ada to 0x7a8afd), does the same */
+void setPoint(Float4A &position, float x, float y, float z)
 {
     position.x = x;
     position.y = y;

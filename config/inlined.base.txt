@@ -98,5 +98,7 @@ _ZNK14Object016d54f84paceEv
 _Z13pointDistance7Float4AS_
 _Z10dotProductRK7Float4AS1_
 _ZpLR7Float4ARK14Vector01063ac0
-_Z7layFootR15Results013da830R13Track016d5458RK8FootHitsi
+_Z7layFootR15Results013da830R13Track016d5458RK8FootHitsm
 _ZplRK14Vector0077bac07Float4A
+# A point's x, y and z set, FUN_0021da40's helper, inlined in FUN_00208ba0 (0x20917c to 0x20918e, 0x2092c5 to 0x2092d7):
+_Z8setPointR7Float4Afff

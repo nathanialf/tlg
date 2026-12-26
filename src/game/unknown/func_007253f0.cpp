@@ -9,6 +9,7 @@
 #include "tlg_game_commandtable0135f060.h"
 #include "tlg_game_direction.h"
 #include "tlg_game_fade013d2490.h"
+#include "tlg_game_ground003cc8f0.h"
 #include "tlg_game_hits013685a0.h"
 #include "tlg_game_joints0148a5e0.h"
 #include "tlg_game_mover0059d4e0.h"
@@ -991,17 +992,9 @@ void Object016ac7c8::FUN_00719c40(float elapsed)
                 const float magnitude = sensor->AnalogStickLeft_NormMagnitude;
                 const Float4A view =
                     turnedPoint(Float4A(oppositeZ()), D_57c9390->cameras()->rotation.xyzw);
-                Float4A look;
-                if (magnitude < VECTOR_EPSILON_VALUE) {
-                    /* four floats in turn (0x71dc66 to 0x71dc9b) */
-                    look.set(front.x, front.y, front.z, front.w);
-                } else {
-                    const float lengthSquared = view.x * view.x + view.z * view.z;
-                    const float scale = lengthSquared - VECTOR_EPSILON_SQ_VALUE > 0.0f
-                                            ? 1.0f / sqrtf(lengthSquared)
-                                            : 0.0f;
-                    look = Float4A(scale * view.x, 0.0f, scale * view.z, 1.0f);
-                }
+                const Float4A look = magnitude < VECTOR_EPSILON_VALUE
+                                         ? front
+                                         : groundDirection(Float4A(view.x, 0.0f, view.z, 1.0f));
                 const Quaternion yaw =
                     sensor
                         ? Quaternion(rotationY(sensor->AnalogStickLeft_degree2RollAngularVS).xyzw)

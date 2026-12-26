@@ -66,6 +66,17 @@ void FUN_00a67170(Array01343a80<Record01344560> *contacts, Array01343a80<u32> *f
                   const Array01343a80<Record00220c10> *triangles, const Record0020c3c0 *place,
                   const void *unknown4, const void *unknown5); /* derived name */
 
+/* derived name: the way from one point to another, the first one's last lane kept: the first one's
+ * three lanes are read ahead of the differences (0x2090a3, 0x2090e2 and 0x2090eb ahead of 0x2090f4),
+ * as FUN_0021d210's own does (0x21d233, 0x21d23d, 0x21d24b) */
+static inline Float4A wayFrom(const Float4A &from, const Float4A &to)
+{
+    const float x = from.x;
+    const float y = from.y;
+    const float z = from.z;
+    return Float4A(to.x - x, to.y - y, to.z - z, from.w);
+}
+
 /* derived name: the job of one record of a section's contacts: FUN_013398d0 below makes one for
  * each (0x133d1bc); no call reaches it and no table holds its address. */
 // NONMATCHING: a draft written from the entry to 0x209abf (the worker's heap, the words of the
@@ -139,15 +150,20 @@ void FUN_00208ba0(Object016a7790 *task) /* derived name */
         Float4A sum(corner.x, corner.y, corner.z, 1.0f);
         sum += ground.corners[1];
         sum += ground.corners[2];
-        const Float4A direction = unitDirection(Float4A(
-            sum.x / 3.0f - nearest.x, sum.y / 3.0f - nearest.y, sum.z / 3.0f - nearest.z, sum.w));
+        /* the middle whole, then the way to it: the thirds and the differences each three at a time
+         * (0x2090d6 to 0x2090de, 0x2090f4 to 0x2090fd), as in FUN_0021d210 (0x21d3c8 to 0x21d40b) */
+        const Float4A middle(sum.x / 3.0f, sum.y / 3.0f, sum.z / 3.0f, sum.w);
+        const Float4A direction = unitDirection(wayFrom(nearest, middle));
         const float ox = direction.x * 0.001f;
         const float oy = direction.y * 0.001f;
         const float oz = direction.z * 0.001f;
-        nearest.x = ox + nearest.x;
-        nearest.y = oy + nearest.y;
-        nearest.z = oz + nearest.z;
-        contact.frame.rows[3] = Float4A(nearest.x, nearest.y, nearest.z, 1.0f);
+        /* by FUN_0021da40's own helper, a call in this unit: the inverse's products hold the row's
+         * lanes as loads when they are made vectors (the cofactors stand left of them in all eight
+         * lanes, 0x209458 to 0x2094cc, as in FUN_01343ce0). The row takes three floats from their
+         * registers (0x20917c to 0x20918e), then its w by itself (0x209197), as there (0x1343d59) */
+        setPoint(nearest, ox + nearest.x, oy + nearest.y, oz + nearest.z);
+        setPoint(contact.frame.rows[3], nearest.x, nearest.y, nearest.z);
+        contact.frame.rows[3].w = 1.0f;
 
         /* the copy's second matrix made again from its first with the moved point: its inverse
          * (the sixteen floats read at 0x2091ab to 0x20934a, the fourth row from the registers

@@ -233,15 +233,12 @@ static void pointOfWay(Float4A *cut, const Float4A &plane, const Float4A &beside
  * left as it is in any other. The rotation at +0xc0 is the made rotation turned back (x, y and z
  * negated, w copied: 0x78ebd8 to 0x78ec36) times the start's (0x78ec3c), times the one at +0xb0
  * turned back the same way (0x78ec41 to 0x78ecaa), stored whole (0x78ecbe). */
-// NONMATCHING: every stretch has its statements (2,952 bytes in the base; rounds 2504S to 2530S); not
-// equal: `start` is stored to the frame at the entry here, kept in a register in the base until
-// 0x78e5e0; in the first share the start's point is read behind the side's lanes here,
-// ahead of the member's ends in the base (0x78e4fd to 0x78e50f); of the products beside fmodf's call the
-// way gone's has its operands turned (0x78e69c); the record's point is one aligned move in the base
-// (0x78e812); in the second share the point's side is summed ahead of the choice of the two ends in
-// the base (0x78e8e0 to 0x78e8f8), behind their loads and from the frame's copy of the point here;
-// round 2552S's run: 2,931 bytes, 566 instructions of the base's 577, a frame of 0x118 against the
-// base's 0x128
+// NONMATCHING: every stretch has its statements (2,952 bytes in the base; rounds 2504S to 2600S); not
+// equal: of the products beside fmodf's call the way gone's has its operands turned (0x78e69c); in the
+// second share the point's side is summed ahead of the choice of the two ends in the base (0x78e8e0 to
+// 0x78e8f8), behind their loads and from the frame's copy of the point here; 0x78eb22 stands behind
+// 0x78eb29 here; round 2600S's run: 2,918 bytes, 567 instructions of the base's 577, a frame of 0x118
+// against the base's 0x128
 void Object016ad548::slot6(const Start00774760 *start)
 {
     Object00774560::slot6(start);
@@ -304,8 +301,8 @@ void Object016ad548::slot6(const Start00774760 *start)
             reference.x * way.side.x + reference.z * way.side.z + reference.y * way.side.y < 0.0f;
         record.edge = current;
         record.unknown4 = against;
-        const Float4 &target = (against ? way.end : way.position).unaligned();
-        record.target = Float4A(target);
+        /* the way's own point, chosen by address (0x78e805) and moved whole (0x78e812) */
+        record.target = against ? way.end : way.position;
         record.id = walker.id;
         record.unknownc = 0.1f;
         FUN_007a5270(&walker.elements, &record);
@@ -326,6 +323,8 @@ void Object016ad548::slot6(const Start00774760 *start)
     const int index =
         indexOfPoint(walker.edges, walker.edgeCount, link100.unknown0, link100.held8.get());
     const PathPoint00b0bbf0 &edge = walker.edges[index];
+    /* taken ahead of the call (0x78eb22), kept over it and the choice, handed on at 0x78ec0c */
+    const Float4A &startRotation = start->rotationd0.xyzw;
     Float4 rotation;
     FUN_00790760(&rotation, edge.side, reference, walker.member1c0.unknown30);
     const int state = unknown68->unknown1c18;
@@ -340,7 +339,7 @@ void Object016ad548::slot6(const Start00774760 *start)
     }
     const Float4A back(-rotation.x, -rotation.y, -rotation.z, rotation.w);
     Float4A turned;
-    FUN_013439c0(&turned, &back, &start->rotationd0.xyzw);
+    FUN_013439c0(&turned, &back, &startRotation);
     const Float4A held(-unknownb0.x, -unknownb0.y, -unknownb0.z, unknownb0.w);
     Float4A product;
     FUN_013439c0(&product, &turned, &held);
@@ -390,8 +389,8 @@ void Object016ad548::slot6(const Start00774760 *start)
  * (0x78ffbc to 0x78fff3) is put behind the step's (0x78fff8 to 0x79003e), as trackMember
  * (func_00775420.cpp) makes its own, and the sides are handed on with it, the step's point and the
  * body, read again (0x790043 to 0x790059). */
-// NONMATCHING: every stretch of the base's 4,479 bytes has its statements; not equal: the rotation
-// chosen for +0xb0 is kept in the frame here, in a register in the base (0x78f472 to 0x78f4a8)
+// NONMATCHING: every stretch of the base's 4,479 bytes has its statements; not equal: the order of
+// the lanes' operations at the place (0x78fa5a to 0x78faa6) and at the reference (0x78f149 to 0x78f20f)
 void Object016ad548::slot9(const Start00774760 *step)
 {
     unknown68->rotation.xyzw = Float4A(VECTOR_W);
@@ -466,7 +465,7 @@ void Object016ad548::slot9(const Start00774760 *step)
         const int foundIndex = record.found;
         const PathPoint00b0bbf0 &found = walker.edges[foundIndex];
         Float4A up;
-        FUN_007a5d90(&up.x, walker.edges, foundIndex, record.unknown50, 0, unknown68->unknown5694,
+        FUN_007a5d90(&up.x, walker.edges, foundIndex, record.unknown50, 0, walker.edgeReach,
                      record.unknown34);
         const bool rising =
             reference.x * found.side.x + reference.y * found.side.y + reference.z * found.side.z >=
@@ -480,19 +479,14 @@ void Object016ad548::slot9(const Start00774760 *step)
             way.z = -way.z;
         }
         FUN_00790760(&rotation.unaligned(), found.side, reference, up);
-        /* chosen in the arms, each of which sets the product's two arguments itself (0x78f446 and
-         * 0x78f44d; 0x78f47f and 0x78f486), read whole in each (0x78f472, 0x78f49d) and stored once
-         * behind the choice (0x78f4a8) */
-        Float4A next;
-        if (unknown68->unknown1c18 == 25) {
-            if (!(held->unknown14c & 1))
-                next = rotationY(180.0f).xyzw;
-            else
-                next = product(unknownb0, stepTurn);
-        } else {
-            next = product(unknownb0, stepTurn);
-        }
-        unknownb0 = next;
+        /* the object's rotation is taken behind the condition, on each way to the choice (0x78f44d,
+         * 0x78f486), stored once (0x78f4a8) and kept in a register for the products (0x78f5de) */
+        const bool half = unknown68->unknown1c18 == 25 && !(held->unknown14c & 1);
+        Float4A &own = unknownb0;
+        if (half)
+            own = rotationY(180.0f).xyzw;
+        else
+            own = product(own, stepTurn);
         /* read ahead of the joint's search (0x78f4c6), used behind it (0x78f5aa) */
         const Entry00c14000 *transforms = step->transforms;
         const s16 joint = step->skeleton.jointIndex(namefc);
@@ -505,12 +499,12 @@ void Object016ad548::slot9(const Start00774760 *step)
         Float4A turned;
         FUN_013439c0(&turned, &rotation, &left);
         Float4A facing;
-        FUN_013439c0(&facing, &turned, &unknownb0);
+        FUN_013439c0(&facing, &turned, &own);
         const float stride = walker.step;
         const float height = fmodf(jointPlace.y, stride);
         foot.y = height;
         Float4A turn;
-        FUN_013439c0(&turn, &rotation, &unknownb0);
+        FUN_013439c0(&turn, &rotation, &own);
         Float4A offset;
         FUN_01343bb0(&offset, foot, turn);
         /* the plane through the start's point: made here (0x78f67b to 0x78f6e6), its four floats kept

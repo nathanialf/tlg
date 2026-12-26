@@ -6,9 +6,10 @@
 /* derived names: a direction laid on the ground plane and made of unit
  * length, zero where its squared length is not over the squared epsilon, its
  * w kept: the end of rotationSide() (rotation_side.cpp) as a function of its
- * own. It has no address: the executable keeps no copy of it; the one site
- * known to hold it in line is FUN_003cc8f0 (0x3cc90b to 0x3cc958). That it is
- * of another unit is read there: its result was in memory at the caller's
+ * own. It has no address: the executable keeps no copy of it; the two sites
+ * known to hold it in line are FUN_003cc8f0 (0x3cc90b to 0x3cc958) and
+ * FUN_00719c40 (0x71dca7 to 0x71dd24). That it is of another unit is read at
+ * the first: its result was in memory at the caller's
  * unit stage, so the reach along the direction is a pair put together from
  * the two scalars (0x3cc954, 0x3cc958, `vinsertps` at 0x3ccabf), where two
  * products seen in one unit are made as one pair from the start. No stack

@@ -24,7 +24,8 @@
  * first row's four cofactors are made once, for the determinant and for the result (0xeb8095,
  * 0xeb80b9, 0xeb80ee, 0xeb8115), where FUN_01343ce0 makes one again; and in the result's third and
  * fourth rows the product with the first row's element is added last (0xeb828f to 0xeb8394). The
- * size is taken by a comparison (0xeb811d to 0xeb812f), not by fabsf() as inverseOf()'s is */
+ * size is taken by a comparison (0xeb811d to 0xeb812f), not by fabsf() as inverseOf()'s is. The
+ * executable has the same cofactors, comparison and bound a second time at 0xd4fa51 (FUN_00d4f420) */
 static inline Matrix01343ce0 inverseOfFrame(const Matrix01343ce0 &matrix)
 {
     const Float4A *m = matrix.rows;
@@ -478,12 +479,11 @@ void Object00eb3c90::FUN_00eb6be0(Object016ba7f8 *emitter) /* derived name */
                 FUN_00ed76a0(entry->handle(), speed);
             }
             float volume = frame->unknown84 * emitter->gain;
-            if (FUN_013ba1f0()) {
-                if (categories & 0x3fffc4)
-                    volume *= unknown2f0;
-            } else if ((categories & 0x3ffff4) || (FUN_013ba1e0() && (categories & 0x2c00000))) {
+            /* one multiplication, reached from both tests (0xeb857a, 0xeb858d, 0xeb85ae to 0xeb85bd) */
+            if (FUN_013ba1f0()
+                    ? (categories & 0x3fffc4) != 0
+                    : (categories & 0x3ffff4) || (FUN_013ba1e0() && (categories & 0x2c00000)))
                 volume *= unknown2f0;
-            }
             if (categories & 0x3ff7d6)
                 volume *= listener->volume_se;
             else if (categories & 0x2c00000)
@@ -1107,9 +1107,9 @@ void Object00eb3c90::FUN_00eb6be0(Object016ba7f8 *emitter) /* derived name */
                     if (found) {
                         if (!pushed) {
                             const int axes = emitter->arrayA0.at(i).get()->flags;
-                            float x = (axes & 8) ? motion.linear.x : motion.position.x;
-                            float y = (axes & 8) ? motion.linear.y : motion.position.y;
-                            float z = (axes & 8) ? motion.linear.z : motion.position.z;
+                            float x = (axes & 8) == 0 ? motion.position.x : motion.linear.x;
+                            float y = (axes & 8) == 0 ? motion.position.y : motion.linear.y;
+                            float z = (axes & 8) == 0 ? motion.position.z : motion.linear.z;
                             if (!(axes & 1))
                                 x = 0.0f;
                             if (!(axes & 2))

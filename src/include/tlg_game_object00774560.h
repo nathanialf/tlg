@@ -444,10 +444,7 @@ struct Body0077bac0 { /* derived name */
     TrackerB0079c700 trackerB2; /* +0x51e0 */
     u8 unknown5240[0x53c0 - 0x5240];
     Object01367690 walker53c0; /* +0x53c0: walked by Object016ad548's slot 17 (FUN_00790260) */
-    u8 unknown5680[0x14];
-    /* +0x5694: the reach Object016ad548's slot 9 asks FUN_007a5d90 with (0x78f310) */
-    float unknown5694;
-    u8 unknown5698[0x68];
+    u8 unknown56a0[0x60];
     /* +0x5700: a direction, four floats read whole without the vector's
      * alignment (`vmovdqu` at 0x77c001, FUN_0077bec0) */
     Float4 unknown5700;

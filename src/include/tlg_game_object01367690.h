@@ -51,6 +51,11 @@ struct Object01367690 { /* derived name */
      * number and drops no edge's support (FUN_01367690) */
     PathPoint00b0bbf0 *edges;
     unsigned edgeCount;
+    u8 unknown2bc[0x18];
+    /* +0x2d4: the reach FUN_007a5d90 is asked with beside the edges, 0x24 behind them as the body's
+     * +0x46f4 is behind its path at +0x46d0; read through the walker's own register (0x78f310, the
+     * edges' at 0x78f309) */
+    float edgeReach; /* derived name */
 };
 
 #endif

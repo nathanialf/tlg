@@ -24,6 +24,12 @@ int FUN_0021e060(const Vector01063ac0 *a, const Vector01063ac0 *b, const Vector0
 void FUN_0021da40(Float4A *nearest, const Record00220c10 *triangle, const Float4A &point,
                   int *part);
 
+/* derived name: a point's x, y and z set, its w kept: the three values are formed before the first is
+ * stored (0x21dc04 to 0x21dc0c, 0x21dc1c; 0x21dc10 to 0x21dc18, 0x21dc26). Defined in
+ * leaf_0021f350.cpp beside FUN_0021da40, which moves its own two ends by it, and in line at the link
+ * in FUN_00208ba0 (0x20917c to 0x20918e, 0x2092c5 to 0x2092d7) */
+void setPoint(Float4A &position, float x, float y, float z);
+
 /* derived name: the way from a point to a corner */
 static inline Float4A wayTo(const Vector01063ac0 &corner, const Float4A &point)
 {
