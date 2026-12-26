@@ -15,7 +15,7 @@
  * the second record's last two points (0xa6e1f6, 0xa6e1fd). Both colours are the way's, the darker
  * one for a record with no triangle (0xa6e683, 0xa6ea1d, 0xa6ed5b) */
 // NONMATCHING: the place's sums (0xa6e07a, 0xa6e20a), the second record's box (0xa6e183), the colour's
-// choice (0xa6e686), the order of the turned directions (0xa6ed77) and registers
+// choice (0xa6e686) and registers
 void FUN_00a6dff0(Array01343a80<Record01344560> *records, Array01343a80<int> *words,
                   Array01343a80<Record013398d0> *results, int index, const Float4A *place,
                   int whole, Array01343a80<Record01344560> *path, const Record0020c3c0 *contact,
@@ -76,8 +76,12 @@ void FUN_00a6dff0(Array01343a80<Record01344560> *records, Array01343a80<int> *wo
                 const Record01344560 &one = path->at(next);
                 Record01344560 added(one);
                 added.color = one.unknownb4 < 0 ? darkColour : colour;
-                /* its ends change places and its directions are turned about (0xa6ed9a to
-                 * 0xa6eead) */
+                /* its directions are turned about (0xa6ed7f to 0xa6ed8d, 0xa6edf4 to 0xa6edfc), then its
+                 * ends change places (0xa6ed9a to 0xa6ee80) */
+                added.unknown30 = Float4A(-added.unknown30.x, -added.unknown30.y,
+                                          -added.unknown30.z, added.unknown30.w);
+                added.unknown80 = Float4A(-added.unknown80.x, -added.unknown80.y,
+                                          -added.unknown80.z, added.unknown80.w);
                 const Float4A start(added.unknown10);
                 const Float4A end(added.unknown0);
                 added.unknown0 = start;
@@ -86,10 +90,6 @@ void FUN_00a6dff0(Array01343a80<Record01344560> *records, Array01343a80<int> *wo
                 const Float4A ownEnd(added.unknown50);
                 added.unknown50 = ownStart;
                 added.unknown60 = ownEnd;
-                added.unknown30 = Float4A(-added.unknown30.x, -added.unknown30.y,
-                                          -added.unknown30.z, added.unknown30.w);
-                added.unknown80 = Float4A(-added.unknown80.x, -added.unknown80.y,
-                                          -added.unknown80.z, added.unknown80.w);
                 records->add(added);
                 words->push(next);
                 length += one.unknownb0;
