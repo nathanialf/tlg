@@ -42,8 +42,16 @@ struct Extra016a7790 { /* derived name */ /* field names derived */
     const void *unknown20;                /* +0x20 */
     u8 pad28[0x20];
     const void *unknown48; /* +0x48 */
-    u8 pad50[0xc];
+    /* +0x50, +0x54, +0x58, +0x60 and +0x64: five words of 4 bytes each that FUN_00208ba0 reads
+     * where the task's +0x68 is not null (0x209a2a to 0x209ab9; -1, -1, -1, -1 and 0 stand in for
+     * them where it is). Inferred: that they are signed (the -1) and that the record ends behind
+     * +0x64; it is only pointed at */
+    int unknown50;
+    int unknown54;
+    int unknown58;
     int unknown5c; /* +0x5c: the record of the section it is for, negative for every one */
+    int unknown60;
+    int unknown64;
 };
 
 /* derived names: the task of the job for one record of a section's contacts (vtable 0x16a7790,
@@ -55,7 +63,7 @@ class Object016a7790 : public JobTask00d680b0 /* derived name */
   public:
     Object016a7790(Array01343a80<u32> *unknown10_, Array01343a80<Record013398d0> *results_,
                    u32 index_, int *unknown28_, const Array01343a80<Record00220c10> *triangles_,
-                   Record0020c3c0 *contact_, int groundMask_, int unknown44_, int unknown48_,
+                   Record0020c3c0 *contact_, int groundMask_, float unknown44_, int unknown48_,
                    const Float4A &direction_, int triangle_, const Extra016a7790 *unknown68_)
         : unknown10(unknown10_), results(results_), index(index_), unknown28(unknown28_),
           triangles(triangles_), contact(contact_), groundMask(groundMask_), unknown44(unknown44_),
@@ -70,11 +78,11 @@ class Object016a7790 : public JobTask00d680b0 /* derived name */
     const Array01343a80<Record00220c10> *triangles; /* +0x30 */
     Record0020c3c0 *contact;                        /* +0x38 */
     int groundMask;                                 /* +0x40 */
-    int unknown44;                                  /* +0x44 */
-    int unknown48;                                  /* +0x48 */
-    Float4A direction;                              /* +0x50 */
-    int triangle;                                   /* +0x60 */
-    const Extra016a7790 *unknown68;                 /* +0x68 */
+    float unknown44;   /* +0x44: a float (loaded by `vmovss` at 0x209a18, compared at 0x20a091) */
+    int unknown48;     /* +0x48 */
+    Float4A direction; /* +0x50 */
+    int triangle;      /* +0x60 */
+    const Extra016a7790 *unknown68; /* +0x68 */
 };
 
 #endif

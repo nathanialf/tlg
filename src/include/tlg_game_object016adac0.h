@@ -19,7 +19,7 @@ class Object016adac0 : public Object00774560 /* derived name */
   public:
     Object016adac0(const Name &name); /* 0x79dac0, its row named after it (D15) */
     virtual ~Object016adac0();
-    virtual void slot9(); /* FUN_0079ec40 */
+    virtual void slot9(const Start00774760 *start); /* FUN_0079ec40 */
 
   private:
     Name namefc;               /* +0xfc */

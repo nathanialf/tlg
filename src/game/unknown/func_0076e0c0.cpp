@@ -49,7 +49,7 @@ Object016acbe8::Object016acbe8(const Name &name) : Object00774560(name), unknown
  * its two objects and the body's at +0x660, then each constraint, its
  * pivots put back to the origin, its bodies let go and the constraint taken
  * out of its node, then both arrays, and the body's state and name */
-void Object016acbe8::slot9()
+void Object016acbe8::slot9(const Start00774760 *)
 {
     if (!slot22())
         return;

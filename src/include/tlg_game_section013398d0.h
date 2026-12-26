@@ -22,10 +22,11 @@ struct Section013398d0 : Counted00c14bc0 { /* derived name */
     u8 unknown20[0x8];
     Array01343a80<Float4Data> angles; /* +0x28: the turn of each of its points, in degrees */
     int groundMask; /* +0x40: handed on with the search for the ground (0x133cb5e, 0x133cc02) */
-    int unknown44;  /* +0x44: goes to the jobs as the other two do (0x133d18e, 0x133d183) */
-    int unknown48;  /* +0x48 */
-    int only;       /* +0x4c: the one point to do, negative for all */
-    int mask;       /* +0x50: the search's */
+    float
+        unknown44; /* +0x44: goes to the jobs as the other two do (0x133d18e, 0x133d183), a float there (0x209a18) */
+    int unknown48; /* +0x48 */
+    int only;      /* +0x4c: the one point to do, negative for all */
+    int mask;      /* +0x50: the search's */
     u8 unknown54[0x1c];
     Array01343a80<Name> names;                /* +0x70: the nodes it is for; none names them all */
     int filtered;                             /* +0x88: whether the two filters below are used */

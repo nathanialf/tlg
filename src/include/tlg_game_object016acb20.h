@@ -20,8 +20,8 @@ class Object016acb20 : public Object00774560 /* derived name */
   public:
     Object016acb20(const Name &name); /* 0x7658a0, its row named after it (D15) */
     virtual ~Object016acb20();
-    virtual void slot9();                    /* FUN_00766c90 */
-    virtual void slot14(Pose0077bac0 *pose); /* FUN_00766e50 */
+    virtual void slot9(const Start00774760 *start); /* FUN_00766c90 */
+    virtual void slot14(Pose0077bac0 *pose);        /* FUN_00766e50 */
 
   private:
     Name namefc;               /* +0xfc */

@@ -10,7 +10,10 @@
 /* derived names: an object with two arrays (counted references at +0x10,
  * plain pointers at +0x28) and two of Record013625c0 at +0x220 and +0x2c0 */
 struct Holder013678f0 { /* derived name */
-    u8 unknown0[0x10];
+    /* +0x0: the sensor's flags: what the character's step leaves of its sensorAvailableFlags
+     * (FUN_00719c40, 0x71be7b) */
+    int unknown0;
+    u8 unknown4[0xc];
     Array05943280<Ref00503fb0<Counted00c14bc0>> references; /* +0x10 */
     Array05943280<void *> pointers;                         /* +0x28 */
     u8 unknown40[0x1e0];

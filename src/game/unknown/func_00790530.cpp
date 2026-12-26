@@ -224,7 +224,7 @@ void Object016ad548::slot6(const Start00774760 *start)
     bool counted = true;
     if (unknown68->unknown1c18 == 25)
         counted = unknown68->unknown678 == 3 && 0.00001f < unknown68->position.y;
-    const float share = shareOfWay(way.side, start->unknowne0, walker.member1c0.unknown10,
+    const float share = shareOfWay(way.side, start->pointe0, walker.member1c0.unknown10,
                                    walker.member1c0.unknown20);
     const float length = walker.member1c0.unknown60;
     const float gone = share * length;

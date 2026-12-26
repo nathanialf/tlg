@@ -202,7 +202,7 @@ void Object016ad868::slot6(const Start00774760 *start)
     if (unknown68->unknown678 == 2)
         unknown110 = unknown68->unknown2120;
     else
-        unknown110 = start->unknowne0;
+        unknown110 = start->pointe0;
 }
 
 /* derived names: the movers' type (leaf_007a88e0.cpp); a mover's velocity
@@ -236,7 +236,7 @@ void Object016ad9f8::slot6(const Start00774760 *start)
     unknown68->unknownc00->setUnknown64(unknown68->unknownb0c);
     float high = 1.0f;
     float low = 1.0f;
-    if (const Mode00785d40 *mode = start->unknown58) {
+    if (const Held00773d80 *mode = start->unknown58) {
         low = mode->unknown140;
         high = mode->unknown144;
     }
@@ -248,7 +248,7 @@ void Object016ad9f8::slot6(const Start00774760 *start)
     low = low > 0.0f ? low : 0.0f;
     high = high > 0.0f ? high : 0.0f;
     scale100 = Float4A(low, high, low, 1.0f);
-    unknown110 = start->unknown100;
+    unknown110 = start->fallStep;
     const int mode = unknown68->unknown1c18;
     const int kind = unknown68->unknown678;
     if (mode >= 42 && mode <= 45 && (kind == 2 || kind == 3 || kind == 24) && start->node30) {

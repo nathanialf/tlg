@@ -114,7 +114,7 @@ class Object016ac7c8 : public CharacterProxyExt /* derived name */
     void FUN_00b02470(float elapsed); /* derived name */
     /* what FUN_00719c40 calls with the step's record behind FUN_0072bd40 (0x71bdc8), not written
      * yet. INFERRED a member from that one call (`this` in rdi, the record in rsi) */
-    void FUN_0072c040(Step007755e0 *step); /* derived name */
+    void FUN_0072c040(Start00774760 *step); /* derived name */
 
     unsigned FUN_00724a90(Array05943280<Object016b9108 *> &objects) const;
 
@@ -184,7 +184,11 @@ class Object016ac7c8 : public CharacterProxyExt /* derived name */
     /* +0xae4: what the step leaves out behind the dynamics, a bit each and bit 0 all of it (0x723fa1 to
      * 0x72416f) */
     int leftOut; /* derived name */
-    u8 unknownae8[0x10];
+    u8 unknownae8[0x8];
+    /* +0xaf0: "sensorAvailableFlags" (registered); the step gives every sensor what the dynamics
+     * in force do not mask of it (FUN_00719c40, 0x71be09) */
+    int sensorAvailableFlags;
+    u8 unknownaf4[0x4];
     int rayFilterTarget;       /* +0xaf8: "rayFilterTarget" */
     int groundRayFilterTarget; /* +0xafc: "groundRayFilterTarget" */
     u8 unknownb00[0x38];
@@ -341,7 +345,37 @@ class Object016ac7c8 : public CharacterProxyExt /* derived name */
      * both (0x721607 on): added to at 0x7213c9 and 0x7213e5, taken from at 0x7215b1 and 0x72160f */
     RefArray0134f620<Counted007262a0> volumes;
     Array05943280<Name> volumeNames;
-    u8 unknown3918[0x2198];
+    u8 unknown3918[0x8];
+    /* +0x3920 to +0x5a90: thirteen of the ints the step stores the sensors' flags to
+     * (FUN_00719c40, 0x71be19 to 0x71be9e). INFERRED: each is the first int of an object not
+     * typed yet (the registered Chain_HeightDiff and Entity stand at +0x4f80 and +0x5120; their
+     * types were not read) */
+    int unknown3920;
+    u8 unknown3924[0x36c];
+    int unknown3c90;
+    u8 unknown3c94[0x48c];
+    int unknown4120;
+    u8 unknown4124[0x50c];
+    int unknown4630;
+    u8 unknown4634[0x94c];
+    int unknown4f80;
+    u8 unknown4f84[0xfc];
+    int unknown5080;
+    u8 unknown5084[0x9c];
+    int unknown5120;
+    u8 unknown5124[0x22c];
+    int unknown5350;
+    u8 unknown5354[0x6c];
+    int unknown53c0;
+    u8 unknown53c4[0x2dc];
+    int unknown56a0;
+    u8 unknown56a4[0x8c];
+    int unknown5730;
+    u8 unknown5734[0x9c];
+    int unknown57d0;
+    u8 unknown57d4[0x2bc];
+    int unknown5a90;
+    u8 unknown5a94[0x1c];
     int unknown5ab0; /* +0x5ab0: 1 once the three below are set (FUN_007251f0) */
     u8 unknown5ab4[0x4];
     /* +0x5ab8, +0x5ac0, +0x5ac8: a pair of nodes and a name FUN_007251f0
@@ -349,7 +383,9 @@ class Object016ac7c8 : public CharacterProxyExt /* derived name */
     AtomicRef0045c470<Object016b9108> unknown5ab8;
     AtomicRef0045c470<Object016b9108> unknown5ac0;
     Name unknown5ac8;
-    u8 unknown5acc[0x74];
+    u8 unknown5acc[0x4];
+    int unknown5ad0; /* +0x5ad0: the sensors' flags (0x71be6d) */
+    u8 unknown5ad4[0x6c];
     int pairSet; /* +0x5b40: 1 once the pair is set (FUN_00725050) */
     u8 unknown5b44[0x4];
     /* +0x5b48, +0x5b50: the pair of nodes FUN_00725050 sets; each node's
@@ -357,14 +393,17 @@ class Object016ac7c8 : public CharacterProxyExt /* derived name */
      * argument first) */
     AtomicRef0045c470<Object016b9108> first;  /* +0x5b48 */
     AtomicRef0045c470<Object016b9108> second; /* +0x5b50 */
-    u8 unknown5b58[0x68];
+    u8 unknown5b58[0x8];
+    int unknown5b60; /* +0x5b60: the sensors' flags (0x71be74) */
+    u8 unknown5b64[0x5c];
     /* +0x5bc0: zeroed by FUN_00719c40 ahead of the step's record (0x71bda2); int INFERRED from the
      * 32-bit store; the registration was not searched for it */
     int unknown5bc0;
     u8 unknown5bc4[0x2c];
     Holder013678f0
         chainSensor; /* +0x5bf0, derived name: "IsReleaseRequestChainSensor" resets it (0x7249f8) */
-    u8 unknown5f50[0x84];
+    int unknown5f50; /* +0x5f50: the sensors' flags (0x71be82) */
+    u8 unknown5f54[0x80];
     /* +0x5fd4, +0x5fd8, +0x5fdc: the kinds of three messages about the array behind them: one
      * keeps the message (0x7211a6), one drops those kept with its second name (0x720b4a), one
      * empties the array and keeps itself alone (0x720caf) */
@@ -372,9 +411,20 @@ class Object016ac7c8 : public CharacterProxyExt /* derived name */
     Name removeKind;
     Name setKind;
     Array01343a80<Ref00503fb0<Counted007261e0>> kept; /* +0x5fe0 */
-    u8 unknown5ff8[0x310];
+    u8 unknown5ff8[0x98];
+    /* +0x6090, +0x60f0, +0x6220, +0x626c: the sensors' flags (0x71be89 to 0x71bea5) */
+    int unknown6090;
+    u8 unknown6094[0x5c];
+    int unknown60f0;
+    u8 unknown60f4[0x12c];
+    int unknown6220;
+    u8 unknown6224[0x48];
+    int unknown626c;
+    u8 unknown6270[0x98];
     Name namedObject; /* +0x6308: the name the last such message gave (0x721975 to 0x7219d2) */
-    u8 unknown630c[0x24];
+    u8 unknown630c[0x4];
+    int unknown6310; /* +0x6310: the sensors' flags (0x71beac) */
+    u8 unknown6314[0x1c];
     /* +0x6330: "IsAllowShapeParameterUpdate": FUN_00719c40 tests it against 0 as a word behind the
      * transit's call (`cmp dword [r13 + 0x6330], 0`, 0x71b7ca). INFERRED: int, as the three behind it */
     int IsAllowShapeParameterUpdate;

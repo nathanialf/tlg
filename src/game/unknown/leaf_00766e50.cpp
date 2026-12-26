@@ -38,7 +38,7 @@ Object016acb20::~Object016acb20() {}
  * (FUN_00214e10); then, when the second reference holds a state, the
  * state's int at +0x60 given bit 0, the int at +0x3d0 cleared and both
  * references emptied */
-void Object016acb20::slot9()
+void Object016acb20::slot9(const Start00774760 *)
 {
     if (slot22()) {
         FUN_00214e10(&unknown100);

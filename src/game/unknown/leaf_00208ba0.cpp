@@ -451,7 +451,7 @@ static inline void startContact(const JobDescriptor00d680b0 &descriptor,
                                 Array01343a80<u32> *unknown10,
                                 Array01343a80<Record013398d0> *results, u32 index, int *unknown28,
                                 const Array01343a80<Record00220c10> *triangles,
-                                Record0020c3c0 *contact, int groundMask, int unknown44,
+                                Record0020c3c0 *contact, int groundMask, float unknown44,
                                 int unknown48, const Float4A &direction, int triangle,
                                 const Extra016a7790 *unknown68)
 {

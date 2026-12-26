@@ -235,9 +235,9 @@ static inline void commandAll(Object016a76f8 *geometry, int kind) /* derived nam
  * (0x719e7a joins at 0x719ee9, ahead of 0x719f01). To 0x71a0ef: the object at +0xb38 put under the
  * node where it is under another, a mass asked for given to the body, the four nodes of the
  * character's own put under its node. */
-// NONMATCHING: written to the step's record and the two calls behind it (0x71bd80 to
-// 0x71bdcd; the load of the dynamics in force at 0x71bd9e is not written: its first reader is
-// 0x71bdfa) of 0x719c40 to 0x71f1f8. What stands behind it (0x71bdcd to 0x71e810)
+// NONMATCHING: written to the sensors' flags and the collection's reset behind them (0x71bdcd
+// to 0x71bec5: the two slots handed the step's record, the 23 stores, FUN_00214e10) of
+// 0x719c40 to 0x71f1f8. What stands behind it (0x71bec5 to 0x71e810)
 // is not written, and so the byte the base sets at 0x71b7d2 (kept at [rsp + 0x48] for
 // 0x71c0b4) has no reader in this text yet. The two names'
 // second argument is `false`: the zero in ecx where
@@ -576,10 +576,49 @@ void Object016ac7c8::FUN_00719c40(float elapsed)
          * resumed by what the record has at +0x50 (0x71bdb2 to 0x71bdbd) and FUN_0072c040 with
          * the record (0x71bdc8). INFERRED: that this stands inside the animation's block (the
          * base indexes the dynamics at 0x71bd9e by the register the new state's dynamics is in) */
+        Object00774560 *current = dynamicsList.at(dynamics).get();
         unknown5bc0 = 0;
-        Step007755e0 step(this, elapsed);
+        Start00774760 step(this, elapsed);
         FUN_0072bd40(this, step.unknown50);
         FUN_0072c040(&step);
+        /* 0x71bdcd to 0x71be06: where the dynamics changed, the ones left are handed the record
+         * by their slot 9 (0x71bdd7 to 0x71bdf7) and the ones in force by their slot 6 (0x71bdfa
+         * to 0x71be03); the ones in force were read ahead of the record (0x71bd9e, above) */
+        if (dynamicsChanged) {
+            dynamicsList.at(PreviousFrameDynamicsState).get()->slot9(&step);
+            current->slot6(&step);
+        }
+        /* 0x71be06 to 0x71beb3: what the dynamics in force do not mask (+0x60) of the registered
+         * sensorAvailableFlags, stored to 23 ints in this order (0x5730 behind 0x57d0, 0x5350
+         * behind 0x6220) */
+        const int sensorFlags = ~current->unknown24.unknown3c & sensorAvailableFlags;
+        stepFlags = sensorFlags;
+        unknown3920 = sensorFlags;
+        unknown3c90 = sensorFlags;
+        unknown4120 = sensorFlags;
+        unknown4630 = sensorFlags;
+        unknown4f80 = sensorFlags;
+        unknown5080 = sensorFlags;
+        unknown5120 = sensorFlags;
+        unknown53c0 = sensorFlags;
+        unknown56a0 = sensorFlags;
+        unknown57d0 = sensorFlags;
+        unknown5730 = sensorFlags;
+        unknown5a90 = sensorFlags;
+        unknown5ad0 = sensorFlags;
+        unknown5b60 = sensorFlags;
+        chainSensor.unknown0 = sensorFlags;
+        unknown5f50 = sensorFlags;
+        unknown6090 = sensorFlags;
+        unknown60f0 = sensorFlags;
+        unknown6220 = sensorFlags;
+        unknown5350 = sensorFlags;
+        unknown626c = sensorFlags;
+        unknown6310 = sensorFlags;
+        /* 0x71beb3 to 0x71bec5: the collection at +0x14d0 put back unless the dynamics' int at
+         * +0x28 is set */
+        if (!current->unknown24.unknown4)
+            FUN_00214e10(&unknown14d0);
     }
 }
 

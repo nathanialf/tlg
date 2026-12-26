@@ -21,7 +21,7 @@ Object016adac0::~Object016adac0() {}
 
 /* derived name: slot 9, as Object016acb20's (FUN_00766c90) with its int at
  * +0x3d8 */
-void Object016adac0::slot9()
+void Object016adac0::slot9(const Start00774760 *)
 {
     if (slot22()) {
         FUN_00214e10(&unknown100);

@@ -24,7 +24,7 @@ void Object007ac460::FUN_00d15950(Object016b85e0 *ragdoll, float elapsed)
     Object016ac7c8 *proxy = static_cast<Object016ac7c8 *>(node->component(D_5814e08));
     if (!proxy)
         return;
-    const Step007755e0 step(proxy, elapsed);
+    const Start00774760 step(proxy, elapsed);
     Object016b85e0 *parent =
         proxy->unknown14d0.unknown8 ? proxy->unknown14d0.node38.get()->parent : node->parent;
     if (!RagdollNodeConstraint.size())
