@@ -343,14 +343,9 @@ void Object00eb3c90::FUN_00eb6be0(Object016ba7f8 *emitter) /* derived name */
      * the speed at +0x20 by one 32-byte store and a word (0xeb7677 to
      * 0xeb7688), the vector at +0x30 and the speed at +0x40 (0xeb7693,
      * 0xeb769c); the bytes between the members are not written. That the
-     * members are cleared one by one here, and not by a constructor of the
-     * struct, is inferred */
+     * members are cleared by the struct's constructor (this is its one site)
+     * is read from the two copies' stores (tlg_game_object016ba7f8.h) */
     Motion00b4b9b0 motion;
-    memset(&motion.position, 0, sizeof(motion.position));
-    memset(&motion.linear, 0, sizeof(motion.linear));
-    motion.velocity = 0.0f;
-    memset(&motion.angular, 0, sizeof(motion.angular));
-    motion.angularVelocity = 0.0f;
     const int request = emitter->unknownD0;
     emitter->unknownD0 = 0;
     switch (request) {
@@ -498,7 +493,7 @@ void Object00eb3c90::FUN_00eb6be0(Object016ba7f8 *emitter) /* derived name */
                  * 0xeb8735 and 0xeb873d) */
                     /* each a load and a store of the four floats as one vector,
                      * the store by the frame's displacement (0xeb7a5a, 0xeb873d) */
-                    _mm_store_ps(&motion.linear.x, body->unknown130.vector());
+                    motion.linear = body->unknown130;
                     /* the object at 0x5a8dd60 taken by value ahead of the rows' call (its
                      * sixteen loads at 0xeb7a0e to 0xeb7b21, FUN_0134b9f0 at 0xeb7b3b with
                      * the node's +0x140), their product (sixteen sums, 0xeb7b40 on) and its
@@ -553,7 +548,7 @@ void Object00eb3c90::FUN_00eb6be0(Object016ba7f8 *emitter) /* derived name */
                         motion.linear.x * back.rows[0].z + motion.linear.y * back.rows[1].z +
                             motion.linear.z * back.rows[2].z + back.rows[3].z,
                         1.0f);
-                    _mm_store_ps(&motion.angular.x, body->unknown140.vector());
+                    motion.angular = body->unknown140;
                 }
                 /* the two lengths: a square root by its estimate with one
              * refinement and 0 for 0 (`vrsqrtss`, the constants at 0x14da104

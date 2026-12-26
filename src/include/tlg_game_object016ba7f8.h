@@ -55,6 +55,20 @@ struct Motion00b4b9b0 {    /* derived name; field names derived */
     float velocity;        /* +0x20 */
     Float4A angular;       /* +0x30 */
     float angularVelocity; /* +0x40 */
+
+    /* everything 0 until the body's speeds are known (0xeb7684 to 0xeb769c in
+     * FUN_00eb6be0: 32 bytes at +0x00, the word at +0x20, 16 bytes at +0x30,
+     * the word at +0x40). The constructor has ONE site; its witness is that
+     * function's frame: behind it the two whole copies store by the frame's
+     * displacement (0xeb7a5a, 0xeb873d) and the three floats are read back
+     * (0xeb87a9, 0xeb87b2, 0xeb87bb), where a clearing written in the
+     * function's own body leaves the members' addresses formed at the
+     * declaration */
+    Motion00b4b9b0()
+        : position(0.0f, 0.0f, 0.0f, 0.0f), linear(0.0f, 0.0f, 0.0f, 0.0f), velocity(0.0f),
+          angular(0.0f, 0.0f, 0.0f, 0.0f), angularVelocity(0.0f)
+    {
+    }
 };
 
 static_assert(offsetof(Motion00b4b9b0, velocity) == 0x20 &&
