@@ -198,7 +198,7 @@ void FUN_00b01310(Object016ac7c8 *self, Start00774760 *step);
 
 /* derived name: not written yet; the two ints are flags (ecx and r8d, each 0 or 1: 0x71e768 to
  * 0x71e7b9) */
-void FUN_00b06810(Object016ac7c8 *self, Start00774760 *step, const Quaternion *rotation, int first,
+void FUN_00b06810(Object016ac7c8 *self, Start00774760 *step, const Quaternion &rotation, int first,
                   int second);
 
 /* derived names: the segment from `from` to `to` set with each end pulled in by the shape's radius
@@ -502,8 +502,7 @@ void Object016ac7c8::FUN_00719c40(float elapsed)
          * +0x1310 in one 32-byte store (0x71b344) */
         commandsRotation.xyzw = Float4A(VECTOR_W);
         commandsPosition = Float4A(VECTOR_W);
-        unknown1310 = Float4A(1000000000.0f, 1000000000.0f, 1000000000.0f, 1.0f);
-        unknown1320 = Float4A(-1000000000.0f, -1000000000.0f, -1000000000.0f, 1.0f);
+        box1310 = Box013398d0();
         /* 0x71b34d: the record at +0x1330 emptied; 0x71b352 to 0x71b3d6: the reference at +0xc10
          * exchanged with null and let go */
         record1330.reset();
@@ -806,16 +805,16 @@ void Object016ac7c8::FUN_00719c40(float elapsed)
                 rayEnd.y = -associationEnd;
             } else {
                 float lowest = 1000000000.0f;
-                if (!(unknown1310.x > unknown1320.x) && !(CustomProxyFlags & 0x400)) {
+                if (!(box1310.low.x > box1310.high.x) && !(CustomProxyFlags & 0x400)) {
                     Float4A corners[8];
-                    corners[0] = unknown1310;
-                    corners[1] = Float4A(unknown1320.x, unknown1310.y, unknown1310.z, 1.0f);
-                    corners[2] = Float4A(unknown1310.x, unknown1320.y, unknown1310.z, 1.0f);
-                    corners[3] = Float4A(unknown1320.x, unknown1320.y, unknown1310.z, 1.0f);
-                    corners[4] = Float4A(unknown1310.x, unknown1310.y, unknown1320.z, 1.0f);
-                    corners[5] = Float4A(unknown1320.x, unknown1310.y, unknown1320.z, 1.0f);
-                    corners[6] = Float4A(unknown1310.x, unknown1320.y, unknown1320.z, 1.0f);
-                    corners[7] = unknown1320;
+                    corners[0] = box1310.low;
+                    corners[1] = Float4A(box1310.high.x, box1310.low.y, box1310.low.z, 1.0f);
+                    corners[2] = Float4A(box1310.low.x, box1310.high.y, box1310.low.z, 1.0f);
+                    corners[3] = Float4A(box1310.high.x, box1310.high.y, box1310.low.z, 1.0f);
+                    corners[4] = Float4A(box1310.low.x, box1310.low.y, box1310.high.z, 1.0f);
+                    corners[5] = Float4A(box1310.high.x, box1310.low.y, box1310.high.z, 1.0f);
+                    corners[6] = Float4A(box1310.low.x, box1310.high.y, box1310.high.z, 1.0f);
+                    corners[7] = box1310.high;
                     for (int i = 0; i < 8; i++) {
                         const Float4A corner = turnedPoint(corners[i], stepTurn.xyzw);
                         lowest = lowest < corner.y ? lowest : corner.y;
@@ -1164,10 +1163,8 @@ void Object016ac7c8::FUN_00719c40(float elapsed)
         /* 0x71e712 to 0x71e7b9: the turn the limits hold, or none; the two flags are the dynamics'
          * own or the collider's, each with a bit that keeps it down */
         const Float4Data &limitLanes = limits.unknownf0;
-        const Quaternion limitTurn = /* derived name */
-            !(ColliderFlags & 0x40) ? Quaternion(limitLanes) : Quaternion(VECTOR_W);
         FUN_00b06810(
-            this, &step, &limitTurn,
+            this, &step, !(ColliderFlags & 0x40) ? Quaternion(limitLanes) : Quaternion(VECTOR_W),
             ColliderFlags & 0x10 ? 0 : ((ColliderFlags & 8) | current->unknown24.unknown30) != 0,
             ColliderFlags & 0x100 ? 0
                                   : ((ColliderFlags & 0x80) | current->unknown24.unknown34) != 0);
@@ -1194,10 +1191,7 @@ void Object016ac7c8::FUN_00719c40(float elapsed)
         const Quaternion inverse(-before.xyzw.x, -before.xyzw.y, -before.xyzw.z, before.xyzw.w);
         const Quaternion turn(normalized(product(turned, inverse).xyzw));
         /* the turn's angles, degrees to radians (0x71eb1b) */
-        const Float4A angles = anglesOf(turn.xyzw);
-        const float radians = rate * 0.017453292f;
-        angularVelocity =
-            Float4A(radians * angles.x, radians * angles.y, radians * angles.z, angles.w);
+        angularVelocity = anglesOf(turn.xyzw) * (rate * 0.017453292f);
         preProcessRotation = before;
         preProcessPosition = place;
     }

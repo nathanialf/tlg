@@ -5,9 +5,6 @@
  * this one cleared, then the reference dropped (the object read again after
  * the store); the base's destructor (leaf_00cef280.cpp) follows. The
  * destructor is the class's key function, so this file emits the vtable. */
-// NONMATCHING (FUN_00eb13f0 only): the base ends in Object00cef280's vptr
-// store (0xeb1456), the parked class of 0xcef280 (D16: its body is empty
-// here); the deleting destructor FUN_00eb1470 drops it before the delete
 Object016be818::~Object016be818()
 {
     if (kind == 0)

@@ -6,6 +6,7 @@
 #include <algorithm>
 #include "tlg_game_array.h"
 #include "tlg_game_block.h"
+#include "tlg_game_condorpavariableext.h"
 #include "tlg_game_fade013e7030.h"
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
@@ -628,20 +629,6 @@ class Track016d5d38 : public Object016d5d38 /* derived name */
     Rig0113d440 *rig; /* +0x1c0: the owner's at +0x1a00 (0x11157b9) */
 };
 
-/* derived names: the object at +0x458 of Object016c1640, whose counted
- * reference at +0x1e0 the command's destructor empties (FUN_0112a9b0) */
-struct Holder0112a9b0 { /* derived name */
-    u8 unknown0[0x1e0];
-    AtomicRef0045c470<Object016b9108> ref1e0; /* +0x1e0 */
-    u8 unknown1e8[0x2c0];
-    /* set by FUN_01114f30 (0x1124951, 0x1124965, 0x1124979, 0x1124994) */
-    int unknown4a8; /* +0x4a8 */
-    int unknown4ac; /* +0x4ac */
-    int unknown4b0; /* +0x4b0 */
-    u8 unknown4b4[0x50];
-    int unknown504; /* +0x504: 0 or 1 */
-};
-
 class Object016c1640;
 
 /* derived name: the object at +0x10 of the next, its class not traced */
@@ -1140,8 +1127,8 @@ class Object016c1640 : public Object00c1b7f0, public Object013cd320 /* derived n
     void *unknown450; /* +0x450: null from the constructor */
 
   public:
-    Holder0112a9b0 *holder;     /* +0x458 (FUN_0112a9b0) */
-    Object0112cbb2 *unknown460; /* +0x460 (0x112cbb2) */
+    CondorPaVariableExt *holder; /* +0x458 (FUN_0112a9b0): the type by its registered fields */
+    Object0112cbb2 *unknown460;  /* +0x460 (0x112cbb2) */
 
   private:
     u8 unknown468[0x8];

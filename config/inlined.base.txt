@@ -122,3 +122,5 @@ _ZNK18SoundListenerFrame12dopplerRatioE7Float4AS0_
 # The two ends of a way in walking order and the share of the way, functions of leaf_00759270.cpp, inlined in FUN_0078e160 and FUN_0078ef00 (the whole reads at 0x78e8fc, 0x78e900 behind the caller's sum); inferred:
 _ZN15WayEnds013676907orderedERK7Float4AS2_b
 _Z10shareOfWayPfRK6Float4fRK7Float4ARK15WayEnds01367690
+# The product of two directions, a function of heading.cpp, inlined in FUN_01114f30 (0x1117c05 to 0x1117c30; the loop at 0x1117b70 is kept only with the product a call in the unit); inferred:
+_Z13dotProductXYZRK7Float4AS1_

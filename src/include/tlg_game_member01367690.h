@@ -38,6 +38,21 @@ inline float offPlane(const Float4 &side, const Float4A &point, float offset)
     return point.x * side.x + point.y * side.y + point.z * side.z - offset;
 }
 
+/* derived name: how far along the way from `from` to `to` the plane through `point` whose normal
+ * is `side` cuts it, as a share of the way; where both ends stand on one side of the plane, or the
+ * way runs along it (their difference within 0.00001), nothing for the end `from` nearer to the
+ * point and all for the other. The plane lies `offset` along its normal, as offPlane has it: the
+ * caller's value, made ahead of the choice of the two ends and of their reads (0x78e8e0 to
+ * 0x78e8f8, 0x78e8fc and 0x78e900). How far `from` stands off the plane is one value, read by the
+ * test and, negated, by the quotient (0x78e58b, 0x78e5af and 0x78e5d8; 0x78e96b, 0x78e970 and
+ * 0x78e99c). FUN_0078e160 has it twice in line: 0x78e557 to 0x78e68d over the walker's member,
+ * 0x78e8e0 to 0x78ea43 over an edge's own two points; in line at the link, as the base holds
+ * no body of it (leaf_00759270.cpp). The share is written into the caller's local, as pointOfWay
+ * writes its point: inferred from the products behind it, which have the share as their first
+ * operand and the length read behind the share (0x78e691 and 0x78e69c, 0x78f866 and 0x78f86c) */
+void shareOfWay(float *share, const Float4 &side, float offset, const Float4A &point,
+                const WayEnds01367690 &ends);
+
 /* derived names: the member at +0x1c0 of the object FUN_01367690 resets
  * (leaf_01367690.cpp): five vectors at +0x0, a
  * vector at +0x80, two Names, a counted reference at +0xa0 and plain

@@ -34,4 +34,9 @@ float degreesBetweenXYZ(const Float4 &a, const Float4 &b); /* derived name */
  * FUN_0043c7b0 tests a flag again behind it (0x43ff68) that the link would know had the unit put the body in line */
 float degreesBetweenXYZ(const Float4A &a, const Float4A &b); /* derived name */
 
+/* the product of two directions by their three lanes. That it is a function of a file of its own is INFERRED from one
+ * site: the walk that takes three such products is still a loop behind its unit's unrollers (0x1117b70 to 0x1117c9b in
+ * FUN_01114f30), which a product in line in that unit is not */
+float dotProductXYZ(const Float4A &a, const Float4A &b); /* derived name */
+
 #endif

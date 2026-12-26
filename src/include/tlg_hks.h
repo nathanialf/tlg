@@ -1799,14 +1799,17 @@ size_t FUN_00d96ff0(lua_State *state, const HksObject *value);
  * the globals, the registry, the running function's environment (set in
  * the state's slot for it) or one of its upvalues for a pseudo-index; the
  * registry written before the globals (the base compares -10002 first: the
- * case written first is tested last) */
+ * case written first is tested last). An argument's slot is tested for the
+ * result and again for the value (`setae al`, then `cmovb rsi, rcx` at
+ * 0xdd376e; `setae sil` at 0xdee1fc, then `cmp rcx, rax; cmovb rsi, rcx` at
+ * 0xdee21b) */
 inline int indexToHksObjectSafe(lua_State *s, int index, HksObject **object)
 {
     if (index > LUA_REGISTRYINDEX) {
         if (index > 0) {
             HksObject *value = s->base + index - 1;
-            const int outside = !(value < s->top);
-            *object = outside ? 0 : value;
+            const int outside = value >= s->top;
+            *object = value < s->top ? value : 0;
             return outside;
         }
         if (index < 0) {

@@ -1,6 +1,7 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_types.h"
 #include "tlg_game_listslot.h"
+#include "tlg_game_object00cef280.h"
 
 /* derived names: a job callback (its address taken by FUN_00cdde30, lea at
  * 0xce0546): runs FUN_00ce50e0 on its record with the two ints at +0x20 and +0x24,
@@ -23,3 +24,6 @@ void FUN_00ce53a0(Record00ce53a0 *record) /* derived name */
 
 /* the list slot's destructor (tlg_game_listslot.h): it does nothing */
 ListSlot::~ListSlot() {}
+
+/* the same of the constraint motor's member (tlg_game_object00cef280.h) */
+Member00cef280::~Member00cef280() {}

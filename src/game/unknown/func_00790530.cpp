@@ -107,21 +107,6 @@ static void FUN_00790760(Float4 *out, const Float4 &direction, const Float4A &re
     out->w = rotation.xyzw.w;
 }
 
-/* derived name: how far along the way from `from` to `to` the plane through `point` whose normal
- * is `side` cuts it, as a share of the way; where both ends stand on one side of the plane, or the
- * way runs along it (their difference within 0.00001), nothing for the end `from` nearer to the
- * point and all for the other. The plane lies `offset` along its normal, as offPlane has it: the
- * caller's value, made ahead of the choice of the two ends and of their reads (0x78e8e0 to
- * 0x78e8f8, 0x78e8fc and 0x78e900). How far `from` stands off the plane is one value, read by the
- * test and, negated, by the quotient (0x78e58b, 0x78e5af and 0x78e5d8; 0x78e96b, 0x78e970 and
- * 0x78e99c). FUN_0078e160 has it twice in line: 0x78e557 to 0x78e68d over the walker's member,
- * 0x78e8e0 to 0x78ea43 over an edge's own two points; in line at the link, as the base holds
- * no body of it (leaf_00759270.cpp). The share is written into the caller's local, as pointOfWay
- * writes its point: inferred from the products behind it, which have the share as their first
- * operand and the length read behind the share (0x78e691 and 0x78e69c, 0x78f866 and 0x78f86c) */
-void shareOfWay(float *share, const Float4 &side, float offset, const Float4A &point,
-                const WayEnds01367690 &ends); /* leaf_00759270.cpp */
-
 /* derived name: the point of the way from `from` to `to` that `plane` cuts;
  * where both ends stand on one side of the plane, or the way runs along it, the end
  * nearer to `beside`. The test, the quotient and its bounds are shareOfWay's (0x78fd55 to 0x78fdee),
@@ -194,10 +179,10 @@ static void pointOfWay(Float4A *cut, const Float4A &plane, const Float4A &beside
  * left as it is in any other. The rotation at +0xc0 is the made rotation turned back (x, y and z
  * negated, w copied: 0x78ebd8 to 0x78ec36) times the start's (0x78ec3c), times the one at +0xb0
  * turned back the same way (0x78ec41 to 0x78ecaa), stored whole (0x78ecbe). */
-// NONMATCHING: every stretch of the base has its statements; 2,952 bytes of its 2,952, 513 of its 577
+// NONMATCHING: every stretch of the base has its statements; 2,952 bytes of its 2,952, 565 of its 577
 // instructions alike with registers masked; not equal: the way's end is addressed ahead of the
 // products in the base (0x78e7ac), the found point's halves are the other way round (0x78e844 to
-// 0x78e8ad), and the side is read ahead of the end's address here (0x78e8b6 to 0x78e9fb)
+// 0x78e8bc), and the reference's x is read again at the block's top (0x78eb10)
 void Object016ad548::slot6(const Start00774760 *start)
 {
     Object00774560::slot6(start);
@@ -239,11 +224,14 @@ void Object016ad548::slot6(const Start00774760 *start)
     bool counted = true;
     if (unknown68->unknown1c18 == 25)
         counted = unknown68->unknown678 == 3 && 0.00001f < unknown68->position.y;
+    /* the plane through the start's point, as FUN_0078ef00 makes its own (0x78f67b to 0x78f6e6): the
+     * point's three lanes are read together (0x78e4fd to 0x78e50f), and so are the side's (0x78e542
+     * to 0x78e550) */
+    const Float4A plane(way.side.x, way.side.y, way.side.z,
+                        way.side.x * start->pointe0.x + way.side.y * start->pointe0.y +
+                            way.side.z * start->pointe0.z);
     float share;
-    shareOfWay(&share, way.side,
-               way.side.x * start->pointe0.x + way.side.y * start->pointe0.y +
-                   way.side.z * start->pointe0.z,
-               start->pointe0, walker.member1c0.ends);
+    shareOfWay(&share, way.side, plane.w, start->pointe0, walker.member1c0.ends);
     const float length = walker.member1c0.unknown60;
     const float gone = share * length;
     /* the step is read behind the way gone (0x78e69c, 0x78e6a8) */
@@ -283,11 +271,14 @@ void Object016ad548::slot6(const Start00774760 *start)
         const Float4 target = record.point;
         const Float4A point(target);
         FUN_0078ecf0(&found, point);
-        const bool rising = found.end.y > found.position.y;
+        /* the plane through the point found, made the same way (0x78e8c5 to 0x78e8f8) */
+        const Float4A foundPlane(found.side.x, found.side.y, found.side.z,
+                                 found.side.x * point.x + found.side.y * point.y +
+                                     found.side.z * point.z);
         float part;
-        shareOfWay(&part, found.side,
-                   found.side.x * point.x + found.side.y * point.y + found.side.z * point.z, point,
-                   WayEnds01367690::ordered(found.position, found.end, rising));
+        shareOfWay(
+            &part, found.side, foundPlane.w, point,
+            WayEnds01367690::ordered(found.position, found.end, found.end.y > found.position.y));
         unknown130 = static_cast<u32>(part * found.length / walker.step);
     }
     const int index = walker.indexOfEdge(link100.unknown0, link100.held8);

@@ -10,6 +10,7 @@
 #include "tlg_game_array.h"
 #include "tlg_game_array01343a80.h"
 #include "tlg_game_bhvnode.h"
+#include "tlg_game_boxquery013398d0.h"
 #include "tlg_game_characteranimationext.h"
 #include "tlg_game_collection00214e10.h"
 #include "tlg_game_commandtable0135f060.h"
@@ -313,9 +314,9 @@ class Object016ac7c8 : public CharacterProxyExt /* derived name */
     u8 unknown12c8[0x48];
     /* +0x1310, +0x1320: set by FUN_00719c40 in one 32-byte store ahead of the record's reset
      * (0x71b2bf, 0x71b344): a thousand million along each axis, then the same below zero, each
-     * with a w of 1 (the constant at 0x14e4800). INFERRED: two vectors of four floats */
-    Float4A unknown1310;
-    Float4A unknown1320;
+     * with a w of 1 (the constant at 0x14e4800): a box made empty; whether it is empty is asked
+     * by its x alone (0x71c86f to 0x71c885), and its eight corners are turned (0x71c89c on) */
+    Box013398d0 box1310; /* derived name */
     /* +0x1330: emptied by FUN_013665e0 (0x71b34d). Body0077bac0 holds fields of its offsets
      * (tlg_game_object00774560.h) */
     Record013665e0 record1330;              /* derived name */
@@ -614,7 +615,7 @@ static_assert(offsetof(Object016ac7c8, commands) == 0xe8 &&
                   offsetof(Object016ac7c8, bodye80) == 0xe80 &&
                   offsetof(Object016ac7c8, namedObjects) == 0x1190 &&
                   offsetof(Object016ac7c8, body12c0) == 0x12c0 &&
-                  offsetof(Object016ac7c8, unknown1310) == 0x1310 &&
+                  offsetof(Object016ac7c8, box1310) == 0x1310 &&
                   offsetof(Object016ac7c8, record1330) == 0x1330 &&
                   offsetof(Object016ac7c8, entity1490) == 0x1490 &&
                   offsetof(Object016ac7c8, shapeRadiusScale) == 0x28f0 &&

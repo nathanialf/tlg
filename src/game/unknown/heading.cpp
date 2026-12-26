@@ -43,6 +43,12 @@ float degreesBetweenXYZ(const Float4 &a, const Float4 &b)
     return acosf(cosine < -1.0f ? -1.0f : (cosine < 1.0f ? cosine : 1.0f)) * 57.295776f;
 }
 
+/* y leads the sum, then x, then z (0x1117c24, 0x1117c30) */
+float dotProductXYZ(const Float4A &a, const Float4A &b)
+{
+    return a.x * b.x + a.y * b.y + a.z * b.z;
+}
+
 /* the same clamps (0x441c5e to 0x441c72, 0x441c7a to 0x441c97) */
 float degreesBetweenXYZ(const Float4A &a, const Float4A &b)
 {

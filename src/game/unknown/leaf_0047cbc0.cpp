@@ -59,12 +59,11 @@ static inline const void *pointerOf(lua_State *state, int argument)
  * numbers before every other type, other types by Lua's numbering; within
  * a type false before true, numbers and strings by value, objects by
  * address; pushes the answer, returns 1 */
-// NONMATCHING: 61/186, 613 bytes for 610 in a mini with leaf_00c91140.cpp and hks_lua_pushboolean.cpp
-// (round 2158B, two compiles): every block and test is the base's. Left: (1) the push is laid after the
+// NONMATCHING: 97/186, 616 bytes for 610, 170 of 186 aligned, in a mini with leaf_00c91140.cpp,
+// hks_lua_pushboolean.cpp and hks_assert.cpp (round 2714E). Left: (1) the push is laid after the
 // pointer case's compare where the base has it after the test of two different types (the shared `setl` at
-// 0x47ccd7); (2) lua_lessthan's first slot is `cmovb` over the zero in the base (0x47cda6), `cmovae` here: the
-// select of leaf_00dee190.cpp's first lookup, the same open class; the two lookups as `a || b` in one test
-// lose the pair of `setae`
+// 0x47ccd7); (2) the two booleans' `and sil, al` at 0x47ce16 is `and al, sil` here; the two lookups as
+// `a || b` in one test lose the pair of `setae`
 int FUN_0047cbc0(lua_State *state) /* derived name */
 {
     const int first = scriptKind(hksi_lua_type(state, 1));

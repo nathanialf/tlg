@@ -9,6 +9,7 @@
 #include "tlg_game_ease01401530.h"
 #include "tlg_game_fade013d2490.h"
 #include "tlg_game_fade013e7030.h"
+#include "tlg_game_heading.h"
 #include "tlg_game_joint013eb0a0.h"
 #include "tlg_game_level0140b610.h"
 #include "tlg_game_frames013fb310.h"
@@ -3057,6 +3058,15 @@ static inline float shareLeft(float value, float low, float high)
     return 1.0f - (clamp0113f6f0(value, low, high) - low) / (high - low);
 }
 
+/* derived name: a share eased in over its first half and out over its second, as func_00f84b30.cpp's (0xf84720 to 0xf84790) and
+ * func_01061fe0.cpp's; here 0x111fe9d to 0x111ff04 with 0x112001c to 0x1120065, and 0x1122795 to 0x112285b */
+static inline float easeInOutSine(float x)
+{
+    using fade013e7030::easeInSine;
+    using fade013e7030::easeOutSine;
+    return x < 0.5f ? easeInSine(x * 2.0f) * 0.5f : easeOutSine((x - 0.5f) * 2.0f) * 0.5f + 0.5f;
+}
+
 /* derived name: how far a point is from the root of the last step: three sites (0x111f9bd to 0x111fad3, 0x111fbf8 to 0x111fc5b,
  * 0x112020d to 0x112027b), the root read from the member at each */
 inline float Object016d5cb0::fromRoot(const Float4A &point) const
@@ -3095,7 +3105,6 @@ inline void Object016d5cb0::stepReach()
                               asked.unknown2140.w);
         Frame016c1128 body;
         _mm_store_ps(&body.unknown0.x, asked.unknown3ae0.vector());
-        _mm_store_ps(&body.unknown10.xyzw.x, VECTOR_W.v);
         FUN_00fc6e40(&body.unknown10.xyzw, &asked.unknown3af0);
         place(body, frames3b0[0], body);
 
@@ -3366,8 +3375,10 @@ inline void Object016d5cb0::stepReach()
         unknown410[0] = 0.0f;
         unknown410[2] = 0.0f;
     } else {
-        FUN_0113f4e0(&unknown410[0], &unknown410[1], push, push >= unknown410[0] ? 10.0f : 2.5f,
-                     source198->control->step);
+        float time = 2.5f; /* derived name */
+        if (push >= unknown410[0])
+            time = 10.0f;
+        FUN_0113f4e0(&unknown410[0], &unknown410[1], push, time, source198->control->step);
         push = unknown410[0];
         unknown410[2] = clampTo(push / farthest, 0.0f, 1.0f);
     }
@@ -3444,11 +3455,7 @@ inline void Object016d5cb0::stepDrawnBack()
                                (acrossX * met.x + acrossY * met.y + acrossZ * met.z);
             static const Float4A D_5ad3b70(0.0f, 0.75f, 0.0f, 1.0f);
             if (past > -0.8f) {
-                const float share = shareOf(past, -0.8f, 0.15f);
-                /* slow at both ends: a quarter wave in, a quarter wave out (0x111fe9d to 0x111ff04, 0x112001c to 0x1120065) */
-                const float eased =
-                    share < 0.5f ? 0.5f * fade013e7030::easeInSine(2.0f * share)
-                                 : 0.5f * fade013e7030::easeOutSine(2.0f * (share - 0.5f)) + 0.5f;
+                const float eased = easeInOutSine(shareOf(past, -0.8f, 0.15f));
                 Float4A lifted(D_5ad3b70);
                 FUN_0134b990(&root.unknown10.xyzw, &lifted);
                 lifted = Float4A(root.unknown0.x + lifted.x, root.unknown0.y + lifted.y,
@@ -3467,7 +3474,8 @@ inline void Object016d5cb0::stepDrawnBack()
          * (0x112027f to 0x1120716) */
         const float limit = minimum(heldFar, restTotal * 0.775f);
         if (far < limit) {
-            const float softness = restTotal * 0.2f;
+            /* the constant is 1 less 0.8 as floats (0x3e4ccccc at 0x11202ac), not 0.2 */
+            const float softness = restTotal * (1.0f - 0.8f);
             const float softened = soften01401530(limit - far, softness);
             const float missing =
                 fade013e7030::easeSmooth(softened / softness * (1.0f - 0.85f * pushedShare));
@@ -3741,15 +3749,6 @@ inline void Object016d5cb0::drawToPose5()
     frames240[3] = frames40.at(6);
 }
 
-/* derived name: a share eased in over its first half and out over its second, as func_00f84b30.cpp's (0xf84720 to 0xf84790) and
- * func_01061fe0.cpp's; here 0x1122795 to 0x112285b */
-static inline float easeInOutSine(float x)
-{
-    using fade013e7030::easeInSine;
-    using fade013e7030::easeOutSine;
-    return x < 0.5f ? easeInSine(x * 2.0f) * 0.5f : easeOutSine((x - 0.5f) * 2.0f) * 0.5f + 0.5f;
-}
-
 /* derived name: the elements set from the neck's pose 1, how much of what its limits let it each is bent by, and what the seven together
  * leave of the source's share (0x112228a to 0x1122879) */
 inline void Object016d5cb0::measureBend()
@@ -3876,16 +3875,20 @@ inline void Track016d5d38::placeWay()
         z = z + up.z * 5.0f + next.unknown0.z;
     }
     const Float4A up(x * 0.2f - point.x, y * 0.2f - point.y, z * 0.2f - point.z, 0.0f);
-    Vector4Loop rotation;
+    /* the matrix's rotation is turned over where it stands (0x1116000 to 0x1116015): its w is made not negative in the local
+     * it was written to; the other way does not write that local (0x111601e to 0x1116036) */
     Matrix010c25d0 matrix;
+    Vector4Loop turned;
+    Float4A rotation;
     if (FUN_00f52470(&matrix, &up, 0.0f, 0.0f, 0.0f, wayX, wayY, wayZ, 1)) {
-        matrix.getRotation(rotation);
+        FUN_013cee80(turned.v, &matrix);
+        makeWPositive(turned);
+        rotation = Float4A(turned.v[0], turned.v[1], turned.v[2], turned.v[3]);
     } else {
-        const Float4A w(VECTOR_W);
-        rotation.set(w.x, w.y, w.z, w.w);
+        rotation = Float4A(VECTOR_W);
     }
     frame140.unknown0 = point;
-    frame140.unknown10.xyzw = Float4A(rotation.v[0], rotation.v[1], rotation.v[2], rotation.v[3]);
+    frame140.unknown10.xyzw = rotation;
     for (int i = 0; i < 4; ++i)
         spread1a8[i] = 0.0f;
 
@@ -4134,9 +4137,9 @@ static inline void carryOn(Frame016c1128 &placed, const Frame016c1128 &local)
 /* derived name: the step of the bird's gaze: nothing while its control is at rest; the keys of the
  * neck and of the track behind it from the model's pose, the four tracks after them the same way, then
  * the neck's elements and seven frames from the parameters at +0x460 */
-// NONMATCHING: written whole (0x1114f30 to 0x11249ff) and not equal: round 2690Q, 64,913 bytes of 64,207. Open: ours is
-// longer by 71 instructions at 0x1117a9e (the walk over the look's three points is kept as a loop in the base) and by 37 at
-// 0x1115f72 (FUN_0113e080 is called there, in line here).
+// NONMATCHING: written whole (0x1114f30 to 0x11249ff) and not equal: round 2700Q, 64,528 bytes of 64,207. Open: ours is
+// longer by 39 instructions at 0x1115f72 (FUN_0113e080 is called there, in line here) and by 14 at 0x11161a0; at 0x1117c62
+// the lower bound of a turn stands in the frame, in a register in the base.
 void Object016c1640::FUN_01114f30()
 {
     Object016d5e30 &fade = member470;
@@ -4221,8 +4224,7 @@ void Object016c1640::FUN_01114f30()
         float turns[3];
         for (int i = 0; i < 3; ++i) {
             const Float4A ahead0 = directionTo(from, gaze650.points7c0[i]);
-            turns[i] = std::max(
-                degreesOf(ahead0.x * way0.x + ahead0.y * way0.y + ahead0.z * way0.z) - 0.5f, 0.0f);
+            turns[i] = std::max(degreesOf(dotProductXYZ(way0, ahead0)) - 0.5f, 0.0f);
             way0 = ahead0;
         }
         targets.at(6) = 0.0f;
@@ -4443,9 +4445,9 @@ void Object016c1640::FUN_01114f30()
         unknown460->unknown2110 = gaze650.look.unknown20;
         unknown460->unknown212c = gaze650.look.unknownfc.x < 1.0f ? gaze650.look.unknownfc.x : 1.0f;
         unknown460->unknown2130 = gaze650.reach.unknown88;
-        holder->unknown4a8 = trackf40.unknown398;
-        holder->unknown4ac = trackf40.unknown394;
-        holder->unknown4b0 = gaze650.unknown888;
-        holder->unknown504 = trackf40.unknown410[2] > 0.575f;
+        holder->setGazeIsRoughComplete(trackf40.unknown398);
+        holder->setGazeIsComplete(trackf40.unknown394);
+        holder->setGazeNeckSide(gaze650.unknown888);
+        holder->setSignal_isAvoiding(trackf40.unknown410[2] > 0.575f);
     }
 }

@@ -11,8 +11,8 @@
  * FUN_00ea6700, FUN_00ea7260, FUN_00ea8520 and FUN_00eb1170). Its
  * destructor is defined, empty, in leaf_00ce53a0.cpp, once for every list:
  * the destructor of a class holding one does not see its body elsewhere, so
- * it keeps its own vtable store (0xcef1f0, 0xcef210, 0xcef230, 0xcef2a0,
- * 0xcef280), the empty call gone after the link. */
+ * it keeps its own vtable store (0xcef1f0, 0xcef210, 0xcef230, 0xcef2a0),
+ * the empty call gone after the link. */
 struct ListSlot /* derived name */
 {
     ListSlot() : index(-1) {}

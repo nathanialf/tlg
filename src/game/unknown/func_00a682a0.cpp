@@ -136,12 +136,14 @@ void FUN_00a67170(Array01343a80<Record01344560> *contacts, Array01343a80<u32> *f
             const Float4A toSecond(high.x - middle.x, high.y - middle.y, high.z - middle.z, 0.0f);
             const float firstHeight = toFirst.x * up.x + toFirst.y * up.y + toFirst.z * up.z;
             const float secondHeight = toSecond.x * up.x + toSecond.y * up.y + toSecond.z * up.z;
+            const float firstDistance =
+                sqrtf(toFirst.x * toFirst.x + toFirst.y * toFirst.y + toFirst.z * toFirst.z);
 
             /* the two corners by their heights: the points themselves changed round where the
              * first is the higher (0xa67536 to 0xa6755f). The high one is asked first (0xa67566,
              * 0xa6756d) */
-            float highHeight = secondHeight;
             float lowHeight = firstHeight;
+            float highHeight = secondHeight;
             if (lowHeight > highHeight) {
                 const Float4A higher = low;
                 low = high;
@@ -151,12 +153,11 @@ void FUN_00a67170(Array01343a80<Record01344560> *contacts, Array01343a80<u32> *f
             }
 
             if (highHeight != 0.0f && lowHeight == 0.0f) {
-                /* the lower corner is in the plane. How far it is off is measured to the side's
-                 * first corner, whichever is the lower one (0xa67731 to 0xa6774f: the first lanes
-                 * of 0xa674f5, 0xa67505 and 0xa67515) */
+                /* the lower corner is in the plane. The distance asked is the side's first
+                 * corner's, whichever is the lower one (0xa67731 to 0xa6774f: the first lanes of
+                 * 0xa674f5, 0xa67505 and 0xa67515): it was measured ahead of the change */
                 if (count < 2) {
-                    isNear[count] = sqrtf(toFirst.x * toFirst.x + toFirst.y * toFirst.y +
-                                          toFirst.z * toFirst.z) <= contact->x;
+                    isNear[count] = firstDistance <= contact->x;
                     ends[count] = low;
                 }
                 ++count;
@@ -164,13 +165,22 @@ void FUN_00a67170(Array01343a80<Record01344560> *contacts, Array01343a80<u32> *f
                 /* the side goes through the plane: both corners put on it, and the place between
                  * them by their heights (0xa675cb to 0xa67682) */
                 if (count < 2) {
-                    const Float4A lowFoot = low - up * lowHeight;
-                    const Float4A highFoot = high - up * highHeight;
-                    const float part = fabsf(lowHeight) / (fabsf(lowHeight) + fabsf(highHeight));
-                    const Float4A place = lowFoot + (highFoot - lowFoot) * part;
+                    const Float4A &normal = contact->frame.rows[1];
+                    Float4A lowFoot;
+                    setPoint(lowFoot, low.x - normal.x * lowHeight, low.y - normal.y * lowHeight,
+                             low.z - normal.z * lowHeight);
+                    Float4A highFoot;
+                    setPoint(highFoot, high.x - normal.x * highHeight,
+                             high.y - normal.y * highHeight, high.z - normal.z * highHeight);
+                    const float highSize = fabsf(highHeight);
+                    const float lowSize = fabsf(lowHeight);
+                    const float part = lowSize / (lowSize + highSize);
+                    const Float4A place(lowFoot.x + (highFoot.x - lowFoot.x) * part,
+                                        lowFoot.y + (highFoot.y - lowFoot.y) * part,
+                                        lowFoot.z + (highFoot.z - lowFoot.z) * part, low.w);
                     /* the answer first, stored behind the place (0xa676d5 to 0xa67710) */
                     const int isPlaceNear = distanceBetween(place, middle) <= contact->x;
-                    ends[count] = Float4A(place.x, place.y, place.z, low.w);
+                    ends[count] = place;
                     isNear[count] = isPlaceNear;
                 }
                 ++count;

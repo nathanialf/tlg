@@ -41,16 +41,25 @@ struct Target00ea8480 : Object016b9108 { /* derived name */
  * owner sets it when it appends the object made by slot 9 (FUN_00ce4970,
  * 0xce4b37); FUN_013b05f0 takes the object out of its list. */
 
+/* derived name: the class of the four bytes at +0x1c of Object00cef280, which its
+ * constructor (0xeb1188 to 0xeb11ab) leaves as they are; its destructor is
+ * defined in another unit (leaf_00ce53a0.cpp, beside the list slot's), empty */
+struct Member00cef280 { /* derived name */
+    ~Member00cef280();
+
+    u32 unknown0;
+};
+
 /* derived names: a class whose vtable is at 0x16b9850 (stored by FUN_00cef280
  * FUN_00eb1170 FUN_00eb13f0): slot 0, FUN_00cef280, the complete destructor,
  * slot 1, FUN_00cef290, the deleting one (operator delete of the object). The
- * complete destructor stores the vptr and returns, the shape of a body holding
- * a statement that emits nothing (D16): its slot, a base here, does not keep
- * the store as the other classes' member does (clang 3.7.1
- * CanSkipVTablePointerInitialization, CGClass.cpp:1356, reads the class's
- * own fields, not its bases); that statement is not recovered, so
- * the body (leaf_00cef280.cpp) is empty and FUN_00cef280 stays unclaimed (its
- * vtable is not named either). The deleting destructor is the same either way:
+ * complete destructor stores the vptr and returns: the destructor of its
+ * member at +0x1c is defined in another unit, so the store stays, and the
+ * empty call goes after the link (docs/DECISIONS-2.md D107, the second use).
+ * The slot, a base here, does not keep the store as the other classes'
+ * member does (clang 3.7.1 CanSkipVTablePointerInitialization,
+ * CGClass.cpp:1356, reads the class's own fields, not its bases). The
+ * deleting destructor is the same either way:
  * dead store elimination drops the vptr store before operator delete. The
  * constructor, inlined in Object016be818's (FUN_00eb1170), sets +0x8 to -1 and
  * +0x10 to null, takes the target's kind and the target and links the target
@@ -75,7 +84,8 @@ class Object00cef280 : public ListLink<Object00cef280> /* derived name */
         }
     }
 
-    int kind;               /* +0x18: the target's kind */
+    int kind; /* +0x18: the target's kind */
+    Member00cef280 unknown1c;
     Target00ea8480 *target; /* +0x20 */
 };
 
