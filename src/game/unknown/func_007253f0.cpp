@@ -35,6 +35,7 @@
 #include "tlg_game_object016ce938.h"
 #include "tlg_game_object016d21d8.h"
 #include "tlg_game_object05945a38.h"
+#include "tlg_game_part0134af20.h"
 #include "tlg_game_physicsshape.h"
 #include "tlg_game_pointrotation.h"
 #include "tlg_game_quaternion.h"
@@ -843,11 +844,8 @@ void Object016ac7c8::FUN_00719c40(float elapsed)
                     duration > 0.0f
                         ? GeneralSensor_GroundDetectRayOffsetMsInterpolateTimeCount / duration
                         : 1.0f;
-                GeneralSensor_GroundDetectRayOffsetMsCurrent = Float4A(
-                    groundRayOffsetFrom.x + (groundRayOffsetTo.x - groundRayOffsetFrom.x) * ratio,
-                    groundRayOffsetFrom.y + (groundRayOffsetTo.y - groundRayOffsetFrom.y) * ratio,
-                    groundRayOffsetFrom.z + (groundRayOffsetTo.z - groundRayOffsetFrom.z) * ratio,
-                    groundRayOffsetFrom.w);
+                GeneralSensor_GroundDetectRayOffsetMsCurrent =
+                    lerpPoint(groundRayOffsetFrom, groundRayOffsetTo, ratio);
                 GeneralSensor_GroundDetectRayOffsetMsInterpolateTimeCount =
                     clampTo(GeneralSensor_GroundDetectRayOffsetMsInterpolateTimeCount + elapsed,
                             0.0f, duration);

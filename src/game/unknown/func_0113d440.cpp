@@ -2847,7 +2847,8 @@ inline void Command016c1640::drawToAsked()
             }
 
             /* derived name: from the last of placed's x axis to the pose's (0x111b602 to 0x111b716) */
-            Float4A bend(VECTOR_W);
+            Float4A bend;
+            _mm_store_ps(&bend.x, VECTOR_W.v);
             const Frame016c1128 last(placed[6]);
             const Frame016c1128 pose(above);
             const AxisValue01353470 lastAxis = axisX(last.unknown10.xyzw);
@@ -3161,16 +3162,9 @@ inline void Object016d5cb0::stepReach()
     /* the way from the parameters' frame, in its own space, to the neck's point and to its end, each of unit length */
     const Frame016c1128 pose(source198->owner->unknown460->frame3ab0);
     const Float4A up(axisY(pose.unknown10.xyzw));
-    Float4A point;
-    point.unaligned() = unknown400.floats().unaligned();
-    FUN_0134b990(&frames3b0[0].unknown10.xyzw, &point);
-    point.x = frames3b0[0].unknown0.x + point.x;
-    point.y = frames3b0[0].unknown0.y + point.y;
-    point.z = frames3b0[0].unknown0.z + point.z;
-    point = Float4A(point.x - pose.unknown0.x, point.y - pose.unknown0.y, point.z - pose.unknown0.z,
-                    point.w);
-    FUN_0135b050(&pose.unknown10, &point);
-    Float4A aim(point);
+    const Float4A point(
+        pointOutOf(frames3b0[0].unknown0, frames3b0[0].unknown10, unknown400.floats()));
+    Float4A aim(pointInto(pose, point));
     const float reached = length(aim);
     if (reached < 1e-10f) {
         aim = Float4A(VECTOR_Z);
@@ -3180,11 +3174,7 @@ inline void Object016d5cb0::stepReach()
         aim.y = scale * aim.y;
         aim.z = scale * aim.z;
     }
-    Float4A toEnd(frames3b0[0].unknown0.x - pose.unknown0.x,
-                  frames3b0[0].unknown0.y - pose.unknown0.y,
-                  frames3b0[0].unknown0.z - pose.unknown0.z, frames3b0[0].unknown0.w);
-    FUN_0135b050(&pose.unknown10, &toEnd);
-    Float4A endAim(toEnd);
+    Float4A endAim(pointInto(pose, frames3b0[0].unknown0));
     const float endLength = length(endAim);
     if (endLength < 1e-10f) {
         endAim = Float4A(VECTOR_Z);
@@ -4139,7 +4129,7 @@ static inline void carryOn(Frame016c1128 &placed, const Frame016c1128 &local)
 /* derived name: the step of the bird's gaze: nothing while its control is at rest; the keys of the
  * neck and of the track behind it from the model's pose, the four tracks after them the same way, then
  * the neck's elements and seven frames from the parameters at +0x460 */
-// NONMATCHING: written whole (0x1114f30 to 0x11249ff) and not equal: round 2706Q, 63,496 bytes of 64,207. Open: at 0x1115c3d
+// NONMATCHING: written whole (0x1114f30 to 0x11249ff) and not equal: round 2708Q, 63,855 bytes of 64,207. Open: at 0x1115c3d
 // the base adds the link's point up ahead of the first axis' call, ours behind the last one; at 0x1116000 it keeps the four
 // stores of the turned lanes, ours has none; at 0x1117c62 the lower bound of a turn stands in the frame, in a register in
 // the base.

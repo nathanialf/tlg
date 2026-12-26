@@ -36,19 +36,15 @@ void FUN_00c67ff0(Gui00c67ff0 *gui, unsigned colour, float x, float y, float wid
 /* derived name: the node named "_white_texture" added to the current list,
  * then a light grey line one pixel high drawn with it, 900 pixels long from
  * (116, 242) of a 1920 by 1080 screen */
-// NONMATCHING: 70/123 in a mini with func_00503fb0.cpp and leaf_00c67c10.cpp (round 2118S), 500 bytes
-// for 492: the texture's walk is the base's with its registered class; left: the base keeps the screen's
-// sizes zero-extended to 64 bits on the frame (`mov qword [rbp-0x68], rcx`, then `vcvtsi2ss` from the
-// qword), the build as 32-bit words extended at the conversion; a size_t local folds back
 void FUN_008ad800()
 {
     const unsigned width = D_5938c40->screen->width;
     const unsigned height = D_5938c40->screen->height;
+    const float scaleY = height / 1080.0f;
+    const float scaleX = width / 1920.0f;
     Object00d6eeb0 *texture = findNamed<Object00d6eeb0>(Name(D_15b6d9e), D_5989e80);
     if (!texture)
         return;
-    const float scaleY = height / 1080.0f;
-    const float scaleX = width / 1920.0f;
     FUN_00c67c10(D_5938c40->guis[D_5938c40->currentGui], Name(), texture, texture,
                  Float4A(0.0f, 0.0f, 0.0f, 0.0f), Float4A(0.0f, 0.0f, 0.0f, 0.0f));
     FUN_00c67ff0(D_5938c40->guis[D_5938c40->currentGui], 0xffe0e0e0, 116.0f * scaleX,

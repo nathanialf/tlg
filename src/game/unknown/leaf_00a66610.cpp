@@ -16,10 +16,17 @@ class Object00a66610 /* derived name */
     virtual ~Object00a66610();
 
   private:
-    /* how far the point lies in front of the plane */
-    float distanceTo(const Float4 &p) const /* derived name */
+    /* the point's distance from the origin along the normal */
+    float along(const Float4 &p) const /* derived name */
     {
-        return normalX * p.x + normalY * p.y + normalZ * p.z - distance;
+        return normalX * p.x + normalY * p.y + normalZ * p.z;
+    }
+
+    /* how far the point lies along the normal beyond a distance: the
+     * plane's (0xa66688, 0xa666b6) or another point's (0xa666e1) */
+    float beyond(const Float4 &p, float from) const /* derived name */
+    {
+        return normalX * p.x + normalY * p.y + normalZ * p.z - from;
     }
 
     u8 unknown8[0x8];
@@ -33,28 +40,28 @@ Object00a66610::~Object00a66610() {}
  * moved onto it (its w kept from a): 0 when both ends are behind the plane,
  * else 1, the ends left alone when both are in front or the segment runs
  * along the plane */
-// NONMATCHING: 8/77 single-file, 339 bytes against 328 (round 674B): the branches and the products' operands are the
-// base's (db tested again under da < 0 and merged by GVN; the normal loaded first); the sums group differently: the
-// base keeps a's dot product apart from the distance and works out db as (bx*nx - d) + (by*ny + bz*nz) and the
-// denominator from bx*nx, the build as the dot product less d and dotB - dotA; then a's y is spilled
+// NONMATCHING: 347 bytes against 328, 42 of 76 (round 2714C): every sum is the base's (a's distance along the
+// normal whole, 0xa66665; b's first product less the plane's distance, 0xa66688 and 0xa666b6, or less a's,
+// 0xa666e1). Left: the base's join (0xa666ba) takes b's first product and that less the distance from both of
+// its paths, the build makes both again behind it: one register more, so a's y is spilled
 int Object00a66610::clip(Float4 *a, Float4 *b) const
 {
-    const float da = distanceTo(*a);
-    if (da < 0.0f && distanceTo(*b) < 0.0f)
+    const float alongA = along(*a);
+    const float da = alongA - distance;
+    if (da < 0.0f && beyond(*b, distance) < 0.0f)
         return 0;
-    const float db = distanceTo(*b);
-    if (db * da > 0.0f)
+    if (beyond(*b, distance) * da > 0.0f)
         return 1;
-    const float denominator = db - da;
-    if (!(fabsf(denominator) > 1e-5f))
-        return 1;
-    float t = -da / denominator;
-    t = t < 0.0f ? 0.0f : (t > 1.0f ? 1.0f : t);
-    const Float4 point(a->x + (b->x - a->x) * t, a->y + (b->y - a->y) * t, a->z + (b->z - a->z) * t,
-                       a->w);
-    if (da < 0.0f)
-        *a = point;
-    else
-        *b = point;
+    const float denominator = beyond(*b, alongA);
+    if (fabsf(denominator) > 1e-5f) {
+        const float ratio = -da / denominator;
+        const float t = ratio < 0.0f ? 0.0f : (ratio < 1.0f ? ratio : 1.0f);
+        const Float4 point(a->x + t * (b->x - a->x), a->y + t * (b->y - a->y),
+                           a->z + t * (b->z - a->z), a->w);
+        if (da < 0.0f)
+            *a = point;
+        else
+            *b = point;
+    }
     return 1;
 }

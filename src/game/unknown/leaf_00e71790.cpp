@@ -35,22 +35,11 @@ static inline Gui00c67ff0 *currentGui()
  * sixth's the text, drawn by the current GUI (the colour is read after
  * the text's string is taken: `mov eax, [rbp-0x64]` at 0xe718dd). Returns
  * 0 (no results). */
-// NONMATCHING: 115/211 in a mini with leaf_00c67c10.cpp (883 bytes against 867; rounds 1767E and
-// 1769E, six compiles). Landed in 1769E: the texture's width and height converted to float where
-// they are read, before the text's test (the base's 64-bit `vcvtsi2ss xmm0, xmm0, r13` at 0xe7195c
-// with no re-extension: the conversion is sunk by the back end, the zero-extending load is not);
-// the line feed's branch written before the tab's (the tab is tested first: 0xe719a1, 0xe719c3).
-// What remains, in the function's order: (1) the two selects of the size's addresses: the base
-// has `cmovne rdx, rsi; cmove rcx, rax` (0xe71929: the image's own width as the default, the
-// level's height as the default; FUN_008a9930 has the same pair at 0x8a9a27), here `cmove rsi,
-// rdx; cmovne rax, rcx`; the IR is `select (levels == null), own, level` for both, the first is
-// left by the two-address pass and the second commuted; the two tests written in drawText's own
-// body (compiled once) give the same bytes; (2) the reciprocals: the base converts, divides and
-// stores one, then the other (0xe7195c to 0xe7197a), here both conversions first; (3) the base
-// keeps the running x in xmm0 (saved at [rbp-0x7c] over the call), here xmm8 with a copy to xmm0;
-// in the glyph's block the base converts the four corners one after another into the argument
-// registers with xmm0 as the pass-through operand (0xe71a77 to 0xe71a83) and multiplies after,
-// here each conversion goes through xmm0 behind a `vxorps` and is multiplied at once.
+// NONMATCHING: 883 bytes for 867, 173 of 201 instructions aligned (round 2724E): up to the loop every instruction is
+// the base's (both reciprocals worked out ahead of the text's test: 0xe7195c to 0xe7197a). Left: the base keeps the
+// running x in xmm0 (0xe71982), saves it over the call at [rbp-0x7c] and converts the glyph's four corners one after
+// another into the argument registers (0xe71a77 to 0xe71a83); here x stands in xmm8 and each conversion goes through
+// xmm0. The running x as the parameter itself gives the same bytes.
 int FUN_00e71790(lua_State *state) /* derived name */
 {
     float x = toNumber(state, 1);

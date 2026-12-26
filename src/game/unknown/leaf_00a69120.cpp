@@ -74,19 +74,24 @@ void FUN_00a69120(int *index, float *distance, Float4A *place, const Float4A &fi
     if (unknown6) {
         for (u32 i = 0; i < meetings.size(); ++i) {
             const Meeting00a69120 &meeting = meetings.at(i);
-            if (meeting.against && meeting.along >= 0.0f && meeting.along < nearest) {
+            if (meeting.against && meeting.along >= 0.0f && nearest > meeting.along) {
                 nearest = meeting.along;
                 reached = meeting.distance;
             }
         }
     }
 
+    /* whether no place was met at all: true ahead of the walk (0xa696b8), false behind it (0xa697ae) */
+    const bool isNoneMet = meetings.size() == 0;
     int found = -1;
     float least = 1e9f;
     for (u32 i = 0; i < meetings.size(); ++i) {
         const Meeting00a69120 &meeting = meetings.at(i);
         const int triangleIndex = contacts->at(meeting.index).unknownb4;
-        const Record00220c10 *triangle = triangleIndex < 0 ? 0 : &triangles->at(triangleIndex);
+        /* the address is made for every index (0xa69727) and kept for one that is not negative
+         * (0xa6972b): it is the address that is asked behind them (0xa69736) */
+        const Record00220c10 *const address = triangles->begin() + triangleIndex;
+        const Record00220c10 *triangle = triangleIndex >= 0 ? address : 0;
         if (meeting.against || (triangle && !(triangle->mark.mask & groundMask)))
             continue;
         if (meeting.distance >= reached && meeting.distance < least) {
@@ -100,7 +105,7 @@ void FUN_00a69120(int *index, float *distance, Float4A *place, const Float4A &fi
         *distance = meeting.ratio;
         *place = meeting.place;
         *index = meeting.index;
-    } else if (unknown14 && meetings.size() == 0) {
+    } else if (unknown14 && isNoneMet) {
         for (u32 i = 0; i < near.size(); ++i) {
             const Record01344560 &record = contacts->at(near.at(i));
             Float4A places[2];

@@ -136,15 +136,13 @@ inline void Gui00c67ff0::drawText(float x, float y, float scaleX, float scaleY, 
                                   const char *text)
 {
     setTexture(fontTexture.get());
-    const float width = fontTexture.get()->pixelWidth();
-    const float height = fontTexture.get()->pixelHeight();
+    const float pixelU = 1.0f / fontTexture.get()->pixelWidth();
+    const float pixelV = 1.0f / fontTexture.get()->pixelHeight();
     if (!text)
         return;
     const unsigned length = strlen(text);
     if (!length)
         return;
-    const float pixelU = 1.0f / width;
-    const float pixelV = 1.0f / height;
     float left = x;
     for (int i = 0; i < length && text[i]; ++i) {
         const int c = text[i];
@@ -154,13 +152,14 @@ inline void Gui00c67ff0::drawText(float x, float y, float scaleX, float scaleY, 
         } else if (c == '\t') {
             left += fontHeight * 2.0f;
         } else if (c >= ' ') {
+            const float height = scaleY * fontHeight;
             const Glyph00e71790 &glyph = font->glyphs[c - ' '];
             const float offset = glyph.offset;
             const float advance = glyph.advance;
+            const float width = glyph.width;
             left += (advance + offset) * scaleX;
-            FUN_00c67ff0(this, colour, left, y, glyph.width * scaleX, scaleY * fontHeight,
-                         glyph.left * pixelU, glyph.top * pixelV, glyph.right * pixelU,
-                         glyph.bottom * pixelV);
+            FUN_00c67ff0(this, colour, left, y, width * scaleX, height, glyph.left * pixelU,
+                         glyph.top * pixelV, glyph.right * pixelU, glyph.bottom * pixelV);
         }
     }
 }

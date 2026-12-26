@@ -557,16 +557,14 @@ inline Float4A Object016c0ed8::underFoot(const FootHits &found, int foot, bool i
     if (isHit) {
         Float4A point(found.point(foot));
         if (!isFree) {
-            /* the lanes are put together behind the share's read (0x1038dc2; 0x1038dd6, 0x1038ddc,
-             * 0x1038df4) */
             const Float4A under(found.point(foot));
             const float share = unknown1810[foot];
-            Vector4 blend(under.x, under.y, under.z, under.w);
-            /* the frame's part is made first (0x1038de2, 0x1038de7), then the point's (0x1038df0,
-             * 0x1038e00) */
-            Vector4 placed(stand.unknown0);
-            placed.v = _mm_set1_ps(share) * placed.v;
-            blend.v = _mm_set1_ps(1.0f - share) * blend.v + placed.v;
+            /* one expression: what is left of the share is made ahead of the lanes it multiplies
+             * (0x1038dce, 0x1038df0 and 0x1038dfa stand in one register, taken while the sum of x
+             * and the share are held) */
+            Vector4 blend;
+            blend.v = _mm_set1_ps(1.0f - share) * Vector4(under.x, under.y, under.z, under.w).v +
+                      _mm_set1_ps(share) * Vector4(stand.unknown0).v;
             point = blend;
         }
         return point;
@@ -605,6 +603,23 @@ static inline int isCrack(const Object016b85e0 *node)
 /* derived name: the state of a foot drawn in a colour: nothing in this build; the palette is made
  * for its argument (0x1037b24, 0x1037d59, 0x1037e7b) */
 static inline void drawState(int, const Float4A &) {}
+
+/* derived name: a point put at another height and taken into a frame, as pointInto() does
+ * (0x1039d7a to 0x1039df1, 0x1039e63 to 0x1039f07). A function of its own: both raises have its
+ * local in one place of the frame, [rsp + 0x240], and the point is read behind the local's start */
+static inline AxisValue01353470 raisedInto(const Frame016c1128 &frame, const Float4A &point,
+                                           float height)
+{
+    Float4A moved(point.x, height, point.z, point.w);
+    const float x = moved.x - frame.unknown0.x;
+    const float y = moved.y - frame.unknown0.y;
+    const float z = moved.z - frame.unknown0.z;
+    moved.x = x;
+    moved.y = y;
+    moved.z = z;
+    FUN_0135b050(&frame.unknown10, &moved);
+    return moved;
+}
 
 /* derived name: the frames a leg's keys were moved to laid in the model's poses (0x1039971 to
  * 0x1039aa3, 0x1039aa9 to 0x1039bdb) */
@@ -1227,10 +1242,7 @@ void Object016c0ed8::FUN_01035ba0(Context016b4560 *context) /* derived name */
                 const float lift = height - drop;
                 const float top = lift + frames1070[0].unknown0.y;
                 raised.y = top - position.y;
-                /* the point at its new height taken into the root's frame (pointInto(),
-                 * tlg_game_aimslot00fef530.h: 0x1039d7a to 0x1039df1; the second 0x1039e63 to
-                 * 0x1039f07) */
-                position = pointInto(root, Float4A(position.x, top, position.z, position.w));
+                position = raisedInto(root, position, top);
                 /* the bone's index is read once and handed on (0x1039df8, 0x1039e0f, 0x1039e23), the
                  * poses' pointer once (0x1039dff) */
                 const int bone = track270.bone();
@@ -1241,8 +1253,7 @@ void Object016c0ed8::FUN_01035ba0(Context016b4560 *context) /* derived name */
                 if (!unknown1008[2]) {
                     Float4A attached(0.0f, 0.0f, 0.0f, 0.0f);
                     FUN_013ce2d0(&attached, unknownfd4, poses);
-                    attached = pointInto(root, Float4A(attached.x, lift + frames1070[1].unknown0.y,
-                                                       attached.z, attached.w));
+                    attached = raisedInto(root, attached, lift + frames1070[1].unknown0.y);
                     /* as above (0x1039f0e, 0x1039f25, 0x1039f39; the pointer 0x1039f15) */
                     const int attachedBone = unknownfd4;
                     Float4A &attachedOut = poses[attachedBone].transform.position;
