@@ -22,6 +22,7 @@
 #include "tlg_game_query013da830.h"
 #include "tlg_game_owner00f707b0.h"
 #include "tlg_game_reachframe.h"
+#include "tlg_game_aimslot00fef530.h"
 #include "tlg_game_rotation.h"
 
 /* derived names: FUN_01046bb0 is this file's static initializer. It builds
@@ -675,8 +676,10 @@ static inline void drawState(int, const Float4A &) {}
 static inline void layPoses(Track016d5458 &leg)
 {
     for (unsigned i = 0; i < leg.size(); ++i) {
-        const Frame016c1128 &frame = leg.kept(i, 1);
+        /* the bone's index is read and shifted ahead of the rotation's lanes (0x10399b1, 0x10399bc;
+         * 0x1039ae9, 0x1039af4) */
         const int bone = leg.bone(i);
+        const Frame016c1128 &frame = leg.kept(i, 1);
         FadeModel013d4610 *model = leg.posed();
         model->setRotation(bone, frame.unknown10.xyzw, false);
         /* a local assigned whole and assigned on whole: one slot (rsp + 0xf0) stored at 0x1039a76
@@ -696,18 +699,6 @@ inline void Object016c0ed8::readRate()
 {
     unknown194.rate1b0 = owner28->rateOf(name21c)->values.state;
     unknown194.rate1b4 = owner28->rateOf(name21c)->values.on;
-}
-
-/* derived name: a point taken from the root's place at a height of its own and turned with the root
- * (0x1039d7a to 0x1039df1, 0x1039e63 to 0x1039f07). INFERRED, that it is a function: the same steps
- * stand twice, and the point turned stands in one slot both times (rsp + 0x240: 0x1039d95,
- * 0x1039eb2), the first dead where the second is made */
-static inline void setUnder(Float4A &point, Frame016c1128 &root, float height)
-{
-    Float4A local(point.x - root.unknown0.x, height - root.unknown0.y, point.z - root.unknown0.z,
-                  point.w);
-    FUN_0135b050(&root.unknown10, &local);
-    point = local;
 }
 
 /* derived name: a colour drawn solid, its own alpha left out (0x1039773 to 0x103978c, 0x103991e to
@@ -1248,14 +1239,18 @@ void Object016c0ed8::FUN_01035ba0(Context016b4560 *context) /* derived name */
                 const float lift = height - drop;
                 const float top = lift + frames1070[0].unknown0.y;
                 raised.y = top - position.y;
-                setUnder(position, root, top);
+                /* the point at its new height taken into the root's frame (pointInto(),
+                 * tlg_game_aimslot00fef530.h: 0x1039d7a to 0x1039df1; the second 0x1039e63 to
+                 * 0x1039f07) */
+                position = pointInto(root, Float4A(position.x, top, position.z, position.w));
                 poses[track270.bone()].transform.position = position;
                 poses[track270.bone()].transform.position.w = 1.0f;
                 FUN_013d0160(&world, track270.bone(), 1);
                 if (!unknown1008[2]) {
                     Float4A attached(0.0f, 0.0f, 0.0f, 0.0f);
                     FUN_013ce2d0(&attached, unknownfd4, poses);
-                    setUnder(attached, root, lift + frames1070[1].unknown0.y);
+                    attached = pointInto(root, Float4A(attached.x, lift + frames1070[1].unknown0.y,
+                                                       attached.z, attached.w));
                     poses[unknownfd4].transform.position = attached;
                     poses[unknownfd4].transform.position.w = 1.0f;
                     FUN_013d0160(&world, unknownfd4, 1);

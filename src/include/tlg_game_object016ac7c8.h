@@ -108,6 +108,11 @@ class Object016ac7c8 : public CharacterProxyExt /* derived name */
      * so it is a plain member here */
     void FUN_007204d0(float elapsed); /* derived name */
 
+    /* what FUN_00719c40 calls behind the markers' gathering (0x71bd1c), not written yet. INFERRED
+     * from that one call: a member given the step's time (rdi is `this`, xmm0 the 16-byte slot
+     * the step's time is kept in) */
+    void FUN_00b02470(float elapsed); /* derived name */
+
     unsigned FUN_00724a90(Array05943280<Object016b9108 *> &objects) const;
 
     /* whether an object of the table at +0x1190 has the name given: 1 or 0
@@ -148,13 +153,18 @@ class Object016ac7c8 : public CharacterProxyExt /* derived name */
      * slot 13 of the one in force (0x723188 to 0x7231be). INFERRED from those two calls: that the one
      * is left and the other entered */
     int dynamicsChanged; /* derived name */
-    u8 unknown674[0x4];
+    /* +0x674: registered name; FUN_00719c40 stores it where the dynamics change (0x71bd72) */
+    int PreviousDynamicsState;
     int previousDynamics; /* derived name */
     /* +0x67c: the one of them in force: the step reads it once, ahead of all it does (0x7208aa to
      * 0x7208e0) */
     int currentDynamics;                                           /* derived name */
     Array01343a80<AtomicRef0045c470<Object00774560>> dynamicsList; /* +0x680 (derived name) */
-    u8 unknown698[0x18];
+    /* +0x698: the dynamics of each state of the proxy: FUN_00719c40 reads it by the state left
+     * and by the new one (0x71bd48 to 0x71bd55). INFERRED: the array's class (0x18 bytes, made
+     * with the one above by the constructor) and its element, an int (32-bit loads compared
+     * with each other, the new one sign-extended as dynamicsList's index, 0x71bd58) */
+    Array01343a80<int> stateDynamics; /* derived name */
     /* +0x6b0: the same dynamics by the names of their types: filled in line
      * by the constructor (0x711c04 to 0x712410) */
     Table00205f60<AtomicRef0045c470<Object00774560>, 128> dynamics;
@@ -274,7 +284,13 @@ class Object016ac7c8 : public CharacterProxyExt /* derived name */
     u8 unknown1be4[0xc];
     Float4A unknown1bf0;
     Float4A unknown1c00;
-    u8 unknown1c10[0x10];
+    /* +0x1c10 to +0x1c1b: the three registered states of the proxy, taken over by FUN_00719c40
+     * (0x71bd21 to 0x71bd41). INFERRED: that each is an int (32-bit loads and stores; the one
+     * at +0x1c18 sign-extended as an index, 0x71bd2c) */
+    int PreviousState;
+    int PreviousFrameState;
+    int State;
+    u8 unknown1c1c[0x4];
     /* +0x1c20: the change from the association left to the one the clip has now: FUN_006e1f00
      * registers its three m_ fields at +0x1c20, +0x1c28 and +0x1c34 of this class
      * (tlg_game_animassoctransitcontext.h); FUN_00719c40 hands its address to FUN_01367c70 with the

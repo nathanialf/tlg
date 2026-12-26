@@ -235,12 +235,10 @@ static inline void commandAll(Object016a76f8 *geometry, int kind) /* derived nam
  * (0x719e7a joins at 0x719ee9, ahead of 0x719f01). To 0x71a0ef: the object at +0xb38 put under the
  * node where it is under another, a mass asked for given to the body, the four nodes of the
  * character's own put under its node. */
-// NONMATCHING: written to the markers' gathering by name (0x71b8bd to 0x71bd10: its walk and
-// the arm of a name the table holds, to 0x71b9e0) of 0x719c40 to 0x71f1f8. The arm of a new
-// name (0x71b9e0 to 0x71bcfe) and what stands behind the walk (0x71bd10 to 0x71e810) are not
-// written, and so the state made at 0x71b755 to 0x71b7ac has no reader in this text yet (the
-// base keeps it at [rsp + 0x30] for 0x71bd49 on), nor has the byte the base sets at 0x71b7d2
-// (kept at [rsp + 0x48] for 0x71c0b4). The two names'
+// NONMATCHING: written to the dynamics' state taken over behind the proxy's (0x71bd48 to
+// 0x71bd80) of 0x719c40 to 0x71f1f8. What stands behind it (0x71bd80 to 0x71e810)
+// is not written, and so the byte the base sets at 0x71b7d2 (kept at [rsp + 0x48] for
+// 0x71c0b4) has no reader in this text yet. The two names'
 // second argument is `false`: the zero in ecx where
 // each name is made (0x71a5a1, 0x71a70c). The driver's elements are made with an aligned 16-byte
 // store where the base's is unaligned (0x71abce).
@@ -489,12 +487,16 @@ void Object016ac7c8::FUN_00719c40(float elapsed)
          * association, and a float out of a 16-byte slot of the frame, [rsp + 0xc0]). INFERRED:
          * the element type of the animation's markers (the registered AnimationMarker, by its
          * names at +0x34 and +0x38); that the float is the step's time (its store into the slot
-         * was not read) */
+         * was not read). The state is declared ahead of the clip's test and is zero where
+         * there is no association: the three ways round it (0x71b708, 0x71b726, 0x71b74a) join
+         * at 0x71b808 with zero in eax, kept at [rsp + 0x30] (0x71b80b) for its reader at
+         * 0x71bd28 */
+        int state = 0;
         CustomAnimationClip *clip = animation->customAnimationClip.get();
         if (clip && clip->animationAssociationDatas.size()) {
             AnimationAssociationData *association = clip->animationAssociationDatas[0].get();
             if (association) {
-                int state = association->proxyState;
+                state = association->proxyState;
                 const unsigned count = animation->markers.size();
                 for (unsigned i = 0; i < count; i++) {
                     const Object016b7c98 *marker = animation->markers.at(i).get();
@@ -525,16 +527,48 @@ void Object016ac7c8::FUN_00719c40(float elapsed)
          * (+0x34, 0x71b903): the table searched in line (0x71b90a to 0x71b934: the bucket by the
          * name's low bits, the hash then the name compared) and, where the name has its entry,
          * a reference to the marker made (0x71b93a to 0x71b95b) and pushed into the entry's
-         * array (the array read first, 0x71b936; the call at 0x71b966). NOT WRITTEN: the arm of
-         * a name the table has not (0x71b9e0 to 0x71bcfe) */
+         * array (the array read first, 0x71b936; the call at 0x71b966). A name the table has
+         * not (0x71b9e0 to 0x71bcfe) gets a new array (operator new at 0x71b9e5, its
+         * constructor in line to 0x71ba18), the marker pushed into it (0x71ba5b) and the array
+         * set under the name: the table's set() in line from 0x71bb10 (the second search's
+         * compares at 0x71bb39 and 0x71bb3e, the value's store at 0x71bb4c, a free entry taken
+         * at 0x71bb87 or a block added at 0x71bbcd). 0x71bc2c to 0x71bcfe was not read
+         * instruction by instruction: it is taken as set()'s end by its anchors */
         for (const Ref00503fb0<Object016b7c98> *it = animation->markers.begin(),
                                                *last = animation->markers.end();
              it != last; ++it) {
             Object016b7c98 *marker = it->get();
             MarkerEntry00719c40 *entry = markersByName.find(marker->marker.index);
-            if (entry)
+            if (entry) {
                 entry->value->push(Ref00503fb0<Object016b7c98>(marker));
+            } else {
+                RefArray0134f620<Object016b7c98> *array = new RefArray0134f620<Object016b7c98>;
+                array->push(Ref00503fb0<Object016b7c98>(marker));
+                markersByName.set(marker->marker, marker->marker.index, array);
+            }
         }
+        /* 0x71bd10 to 0x71bd48: FUN_00b02470 with the step's time (0x71bd1c), then the proxy's
+         * state taken over: the registered PreviousFrameState takes State (0x71bd2f),
+         * PreviousState takes it too where the new state differs (0x71bd36 to 0x71bd3a), and
+         * State takes the new one (0x71bd41: the reader of [rsp + 0x30] is 0x71bd28). INFERRED:
+         * that this stands inside the animation's block, where the state is made */
+        FUN_00b02470(elapsed);
+        PreviousFrameState = State;
+        if (State != state)
+            PreviousState = State;
+        State = state;
+        /* 0x71bd48 to 0x71bd80: the dynamics' state follows the proxy's: the dynamics of the
+         * state left and of the new one read out of one table (its data loaded once, 0x71bd48;
+         * 0x71bd4f, 0x71bd55), whether they differ kept as an int (0x71bd5a to 0x71bd62), the
+         * one left stored (0x71bd69) and, where they differ, stored as the registered
+         * PreviousDynamicsState too (0x71bd70 to 0x71bd72), then the new one (0x71bd79) */
+        const int previous = stateDynamics.at(PreviousFrameState);
+        const int dynamics = stateDynamics.at(State);
+        dynamicsChanged = previous != dynamics;
+        previousDynamics = previous;
+        if (previous != dynamics)
+            PreviousDynamicsState = previous;
+        currentDynamics = dynamics;
     }
 }
 

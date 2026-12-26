@@ -427,11 +427,12 @@ static inline void startContact(const JobDescriptor00d680b0 &descriptor,
 /* derived name: slot 5 of Object016c66e8 (its table's word at 0x16c6720): each section entered
  * (D_57c9f70, tlg_game_section013398d0.h) is moved to its body and gathers the triangles about it.
  * The task itself is not read */
-// NONMATCHING: 15,104 bytes for the base's 15,022. What the walk at 0x133b3ca draws a cell is
+// NONMATCHING: 15,120 bytes for the base's 15,022. What the walk at 0x133b3ca draws a cell is
 // inferred. Left, by address: the section's register (r10, saved round each call, in the base:
 // 0x133a4fa, 0x133b45b, 0x133c566; rsi or r13 in ours), the up vector's order (0x1339e6f
-// to 0x1339ebd) and the products' from 0x133bdaf to 0x133c37a, the third walk's select (0x133c67c to
-// 0x133c685), and, not read again this round, which select of 0x133c39b and 0x133c3a0 is the outer
+// to 0x1339ebd), the registers and spill slots of the products from 0x133bdaf to 0x133c37a
+// (the middle's sums at 0x133bf0c stand in the base's order) and the third walk's select
+// (0x133c67c to 0x133c685)
 void FUN_013398d0(Object013a6a50 *) /* derived name */
 {
     D_57c9f70.lock.lock();
@@ -606,14 +607,15 @@ void FUN_013398d0(Object013a6a50 *) /* derived name */
                 const int found =
                     FUN_0021e060(&pair.now.corners[0], &pair.now.corners[1], &pair.now.corners[2],
                                  &pair.now.plane, &from, &met, &met, 1);
-                if (found)
+                /* the test of +0x108 stands inside the answer's: the base's outer select is on the
+                 * answer (0x133c3a0), its inner on +0x108 (0x133c39b). The one is in a register a
+                 * second time for the inner arm's way (0x133c390 beside 0x133c38b) and both reach
+                 * one register with one reader (0x133c3ba): one variable, set once. That a drawing
+                 * stood in the inner arm, empty in this build, is inferred */
+                if (found) {
                     any = 1;
-                /* the base writes the one a second time (0x133c390 beside 0x133c38b), for an answer
-                 * with +0x108 set (tested at 0x133c398, the answer again at 0x133c39e): an arm of its
-                 * own. That a drawing stood in it, empty in this build, is inferred */
-                if (found && shown) {
-                    debugDrawVector(met);
-                    any = 1;
+                    if (shown)
+                        debugDrawVector(met);
                 }
             }
             if (any) {

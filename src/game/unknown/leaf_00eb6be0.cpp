@@ -582,8 +582,10 @@ void Object00eb3c90::FUN_00eb6be0(Object016ba7f8 *emitter) /* derived name */
                 emitter->move_factor = factor;
                 /* the node's +0x120 copied whole to the emitter's +0x110
              * (`vmovaps xmm1, [r13+0x120]; vmovaps [rax], xmm1` at 0xeb88c0
-             * and 0xeb88c9, rax the address formed at 0xeb875e) */
-                emitter->unknown110 = Float4(node->unknown120);
+             * and 0xeb88c9, rax the address formed at 0xeb875e): the vector
+             * read whole and stored whole, as the aim slot's rotation is
+             * (tlg_game_aimslot00fef530.h) */
+                _mm_store_ps(&emitter->unknown110.x, node->unknown120.vector());
                 /* the way from the listener's frame's offset to the node's
                  * +0x120 (its three floats read again at 0xeb88cd and
                  * 0xeb88d4, the differences at 0xeb88df to 0xeb8908), its
@@ -592,9 +594,13 @@ void Object00eb3c90::FUN_00eb6be0(Object016ba7f8 *emitter) /* derived name */
                 point.y = node->unknown120.y;
                 point.z = node->unknown120.z;
                 const Float4 &from = frame->offset;
-                const float wx = point.x - from.x;
-                const float wy = point.y - from.y;
-                const float wz = point.z - from.z;
+                /* the differences taken from the node's own floats: the third
+                 * is loaded as a word and moved to the vector register
+                 * (`mov ecx, [r13+0x128]; vmovd xmm3, ecx` at 0xeb88d4 and
+                 * 0xeb88e4) and kept as a word (0xeb88f8) */
+                const float wx = node->unknown120.x - from.x;
+                const float wy = node->unknown120.y - from.y;
+                const float wz = node->unknown120.z - from.z;
                 distance = sqrtf(wx * wx + wy * wy + wz * wz);
             } else {
                 /* with bit 3 the emitter's own points: their count at +0x12c,
