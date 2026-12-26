@@ -548,13 +548,13 @@ void nearestToContact(Array01343a80<Record01344560> *contacts, const Array01343a
                  * past it as the contact's first float (0x20b862 to 0x20ba54), as the first search
                  * above. The place's lanes are read once, ahead of the call, and used again behind
                  * it (0x20bac4 to 0x20bad6): a copy, as the call takes the place's address */
+                int hit = -1; /* set ahead of the direction (0x20b899) */
+                float hitDistance;
+                Float4A hitPlace;
                 const Float4A start(nearPlace);
                 const Float4A toward = directionTo(start, place);
                 const Float4A target = place + toward * contact->x;
                 const Float4A away(-toward.x, -toward.y, -toward.z, toward.w);
-                int hit = -1;
-                float hitDistance;
-                Float4A hitPlace;
                 FUN_00a69120(&hit, &hitDistance, &hitPlace, nearPlace, target, away, 0, number,
                              pathAnswer, 0, triangles, &pathRecords, contact, groundMask,
                              extra20 && unknown64 == 12 ? extra20 : 0, heap);
@@ -603,9 +603,10 @@ void nearestToContact(Array01343a80<Record01344560> *contacts, const Array01343a
     /* the first grid's cells shown, for a debug build: each cell, or the one the +0x58 word names
      * (0x20bd9a to 0x20c082) */
     if (extra8) {
+        int cell = 0; /* counted over the rows (0x20bdb2, 0x20c06c, 0x20c07a) */
         for (u32 z = 0; z < number; ++z) {
-            for (u32 x = 0; x < number; ++x) {
-                drawContactCell(contact, x, z, z * number + x, unknown58);
+            for (u32 x = 0; x < number; ++x, ++cell) {
+                drawContactCell(contact, x, z, cell, unknown58);
             }
         }
     }

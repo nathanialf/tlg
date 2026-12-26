@@ -1,5 +1,6 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_aimslot00fef530.h"
+#include "tlg_game_direction.h"
 #include "tlg_game_dispatcher00c644d0.h"
 #include "tlg_game_log.h"
 #include "tlg_game_matrix01343890.h"
@@ -648,29 +649,14 @@ void Object00eb3c90::FUN_00eb6be0(Object016ba7f8 *emitter) /* derived name */
                      * fourth float (`mov dword [rsp+0x27c], 0x3f800000` at
                      * 0xebbb54), where the two ends keep their own (0xeb8a29,
                      * 0xebbacd) */
-                    const Float4 &a = points[0];
-                    const Float4 &b = points[1];
-                    if (a.x == b.x && a.y == b.y && a.z == b.z) {
-                        nearest = a;
-                    } else {
-                        const Float4 &from = frame->offset;
-                        const float dx = b.x - a.x;
-                        const float dy = b.y - a.y;
-                        const float dz = b.z - a.z;
-                        const float t =
-                            ((from.x - a.x) * dx + (from.y - a.y) * dy + (from.z - a.z) * dz) /
-                            (dx * dx + dy * dy + dz * dz);
-                        if (t < 0.0f)
-                            nearest = a;
-                        else if (t > 1.0f)
-                            nearest = b;
-                        else {
-                            nearest.x = a.x + dx * t;
-                            nearest.y = a.y + dy * t;
-                            nearest.z = a.z + dz * t;
-                            nearest.w = 1.0f;
-                        }
-                    }
+                    /* the body is the runtime's FUN_00f0de80, which FUN_00f0df90 calls for
+                     * each pair: its six loads ahead of the first test (0xf0de80 to
+                     * 0xf0de97, here 0xeb8964 to 0xeb897c), its one copy of the first point
+                     * for both ways to it, its three sums; it comes in line here */
+                    FUN_00f0de80(reinterpret_cast<const Point00f0df90 *>(&frame->offset),
+                                 reinterpret_cast<const Point00f0df90 *>(&points[0]),
+                                 reinterpret_cast<const Point00f0df90 *>(&points[1]),
+                                 reinterpret_cast<Point00f0df90 *>(&nearest));
                 } else {
                     /* more than two go through the runtime's FUN_00f0df90 with
                      * the frame's offset, the block, the count and the point
@@ -720,14 +706,13 @@ void Object00eb3c90::FUN_00eb6be0(Object016ba7f8 *emitter) /* derived name */
             if (emitter->flags & 0x20) {
                 const Float4 &from = frame->offset;
                 const Float4 &step = frame->unknown70;
-                const float nx = from.x - point.x;
-                const float ny = from.y - point.y;
-                const float nz = from.z - point.z;
-                const float now = sqrtf(nx * nx + ny * ny + nz * nz);
-                const float lx = (from.x + step.x) - (point.x + motion.linear.x);
-                const float ly = (from.y + step.y) - (point.y + motion.linear.y);
-                const float lz = (from.z + step.z) - (point.z + motion.linear.z);
-                const float later = sqrtf(lx * lx + ly * ly + lz * lz);
+                /* the two ways as vectors: the frame's sum (0xeb8c52, 0xeb8c65, 0xeb8c6a) and
+                 * the point's (0xeb8c73, 0xeb8c7c, 0xeb8cd0) are each made whole before the
+                 * one is taken from the other (0xeb8c99, 0xeb8c9d, 0xeb8cdd) */
+                const Float4A way = from - point; /* derived name */
+                const float now = sqrtf(way.x * way.x + way.y * way.y + way.z * way.z);
+                const Float4A next = (from + step) - (point + motion.linear); /* derived name */
+                const float later = sqrtf(next.x * next.x + next.y * next.y + next.z * next.z);
                 pitch = 343.2f / (later + 343.2f - now) * pitch * doppler2e8;
             }
             FUN_00ed7550(entry->handle(), pitch < 0.0f ? 0.0f : pitch < 4.0f ? pitch : 4.0f);

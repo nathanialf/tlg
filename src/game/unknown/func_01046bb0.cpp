@@ -17,6 +17,7 @@
 #include "tlg_game_condorpavariableext.h"
 #include "tlg_game_fademodel01052d30.h"
 #include "tlg_game_fieldtable.h"
+#include "tlg_game_foothits.h"
 #include "tlg_game_hits013685a0.h"
 #include "tlg_game_query01345900.h"
 #include "tlg_game_query013da830.h"
@@ -509,15 +510,6 @@ struct Component05814e08 : Object01343880 {
     Float4A offset; /* +0xba0 (0x10393a2) */
 };
 
-/* derived names: what was found under a foot, eight bytes (0x10377aa): bit 0 a ray's hit, bit 1 a
- * hit of the set, whose index stands beside it and is not made at rest (0x10377c6) */
-struct FootMark {
-    FootMark() : flags(0) {}
-
-    int flags;
-    int index;
-};
-
 /* derived name: whether the set's hits hold one for the foot. The mark comes by value: the base reads
  * it whole, eight bytes, where this is asked (0x1038f7d, 0x1039190), and apart from the read of its
  * flags alone ahead of it (0x1037fe2, 0x1037fe9). */
@@ -526,74 +518,25 @@ static inline bool holdsHit(FootMark mark)
     return (mark.flags & 2) != 0;
 }
 
-/* derived names: the rays of both feet, the hits of the set they were cast with, and the marks */
-struct FootHits {
-    const Member013455b0 *rays;
-    const Hits013685a0 *hits;
-    FootMark *marks;
-
-    /* the index taken unsigned: `mov edx, ecx` ahead of the store at 0x103780e, `mov edx, [...]` of
-     * the hit's ray at 0x1037863 */
-    FootMark &mark(unsigned foot) const
-    {
-        return marks[foot];
-    }
-
-    /* the mark by value. INFERRED from the read at 0x10379d3: four bytes read once behind the
-     * plane's normal, stored (0x10379d7) and tested (0x10379dc), where the first read (0x103922d)
-     * stands in a register still (0x1037968); one site */
-    FootMark held(int foot) const /* derived name */
-    {
-        return marks[foot];
-    }
-
-    const Entry013685a0 &hit(int foot) const
-    {
-        return hits->entries.at(marks[foot].index);
-    }
-
-    /* how far down its ray the ground is: the ray's own, 2 without one, or the set's where that is
-     * nearer (0x10384af, 0x1038acd, 0x1038c45, 0x1038d67) */
-    float share(int foot) const
-    {
-        float share = 2.0f;
-        if (marks[foot].flags & 1)
-            share = rays[foot].record20.unknown10;
-        if ((marks[foot].flags & 2) && share > hit(foot).unknown0.w)
-            share = hit(foot).unknown0.w;
-        return share;
-    }
-
-    /* the point there (0x10384fe, 0x1038b2a, 0x1038c9c, 0x1038dae) */
-    Float4A point(int foot) const
-    {
-        const float along = share(foot);
-        const Float4A &from = rays[foot].rotation0;
-        const Float4A &to = rays[foot].rotation10;
-        return Float4A(from.x + (to.x - from.x) * along, from.y + (to.y - from.y) * along,
-                       from.z + (to.z - from.z) * along, from.w);
-    }
-
-    /* the ground's normal there: the ray's own, upright without one, or the set's where that is
+/* the ground's normal there: the ray's own, upright without one, or the set's where that is
      * nearer (0x10378e2 to 0x10379b3). INFERRED, that it is a function as share() and point() are:
      * the base reads the upright one as two halves beside the ray's lanes (0x103791f to 0x1037939);
      * the same statements written where it is asked for part from the base at 0x10378e2, an address
      * made for each lane in place of the halves */
-    Float4A normal(int foot) const
-    {
-        Float4A normal(VECTOR_Y);
-        float share = 2.0f;
-        if (marks[foot].flags & 1) {
-            normal = rays[foot].record20.unknown0;
-            share = rays[foot].record20.unknown10;
-        }
-        if ((marks[foot].flags & 2) && share > hit(foot).unknown0.w) {
-            const Float4A &nearer = hit(foot).unknown0;
-            normal = Float4A(nearer.x, nearer.y, nearer.z, 1.0f);
-        }
-        return normal;
+inline Float4A FootHits::normal(int foot) const
+{
+    Float4A normal(VECTOR_Y);
+    float share = 2.0f;
+    if (marks[foot].flags & 1) {
+        normal = rays[foot].record20.unknown0;
+        share = rays[foot].record20.unknown10;
     }
-};
+    if ((marks[foot].flags & 2) && share > hit(foot).unknown0.w) {
+        const Float4A &nearer = hit(foot).unknown0;
+        normal = Float4A(nearer.x, nearer.y, nearer.z, 1.0f);
+    }
+    return normal;
+}
 
 /* derived name: a ray's hit as a query's result (0x1038658 to 0x103882a) */
 static inline void takeRay(Result013685a0 &result, const Member013455b0 &ray)
@@ -762,11 +705,25 @@ inline int Object016c0ed8::staysPut(int foot)
     return 1;
 }
 
+/* derived name: a vector of three lanes, the fourth not set. The base clears +0xfe0, +0xff0,
+ * +0x1040 and +0x1050 with a 16-byte store each (0x103732a, 0x1037333, 0x1037359, 0x1037362):
+ * zeros in all four lanes would be cleared as one block. The same function stands in
+ * leaf_01407640.cpp and leaf_013e2650.cpp (0x1407652, 0x13e266a). */
+static inline Vec4 vector3(float x, float y, float z) /* derived name */
+{
+    Vec4 v;
+    lane(v, 0) = x;
+    lane(v, 1) = y;
+    lane(v, 2) = z;
+    return v;
+}
+
 /* derived names: one step of the instance, the run of tlg_game_object016c1520's FUN_010e9860 over
  * its own members: bound and set up in its first pass 1, its first pass handed to FUN_01039fe0;
  * in the others the ground under each foot taken from the rays cast before, the legs moved to it
  * and the body moved by what they went down. */
-// NONMATCHING: written whole in round 2510B, the first draft; the figures by address stand in the round's notes. Three
+// NONMATCHING: 17,243 bytes for 17,471 (round 2636B). In the feet's loop (0x1037af2) `this` stays in one register, where
+// the base reads it back from the frame, and the set-up of the colour table stands once for the base's two. Three
 // callees' own models (FUN_01047010, FUN_013e5710, the set of hits behind an element's reference) are not joined with
 // the ones here: each is reached by a cast that has to go before a row.
 void Object016c0ed8::FUN_01035ba0(Context016b4560 *context) /* derived name */
@@ -866,18 +823,19 @@ void Object016c0ed8::FUN_01035ba0(Context016b4560 *context) /* derived name */
         unknownfd4 = jointIndex(Name(D_15c9d96));
 
         /* 0x1037318 to 0x1037498: the rest cleared, the condor's variables found */
-        unknownfe0 = Float4A(0.0f, 0.0f, 0.0f, 0.0f);
-        unknownff0 = Float4A(0.0f, 0.0f, 0.0f, 0.0f);
+        _mm_store_ps(&unknownfe0.x, vector3(0.0f, 0.0f, 0.0f));
+        _mm_store_ps(&unknownff0.x, vector3(0.0f, 0.0f, 0.0f));
         unknown1168 = 0.0f;
         unknown1004 = 0.0f;
         for (int i = 0; i < 11; ++i)
             unknown1008[i] = 0;
         unknown1034 = 0.0f;
-        unknown1040 = Float4A(0.0f, 0.0f, 0.0f, 0.0f);
-        unknown1050 = Float4A(0.0f, 0.0f, 0.0f, 0.0f);
+        _mm_store_ps(&unknown1040.x, vector3(0.0f, 0.0f, 0.0f));
+        _mm_store_ps(&unknown1050.x, vector3(0.0f, 0.0f, 0.0f));
         unknown1060 = 0;
         Object016b85e0 *condor = findNamed<Object016b85e0>(Name(D_15c8db4), D_59453d8);
-        unknown1060 = condor ? condor->component(D_57db6d8) : 0;
+        /* the count is dropped through the one address (0x103744a, 0x1037494) */
+        unknown1060 = condor ? condor->findComponent(D_57db6d8) : 0;
 
         /* 0x103749f to 0x1037696 */
         unknown10b0 = -1;
@@ -918,9 +876,9 @@ void Object016c0ed8::FUN_01035ba0(Context016b4560 *context) /* derived name */
         const int count = array108.size();
         for (int i = 0; i < count; ++i) {
             Element013cd320 &element = array108[i];
-            if (element.unknown8) {
-                View010ef7f0 view = {element.unknown0, unsigned(element.unknown8), 0,
-                                     element.unknown14};
+            const unsigned rayCount = element.unknown8;
+            if (rayCount) {
+                View010ef7f0 view = {element.unknown0, rayCount, 0, element.unknown14};
                 FUN_01046d70(&view);
             }
             if (array108[i].unknown20)
@@ -930,33 +888,14 @@ void Object016c0ed8::FUN_01035ba0(Context016b4560 *context) /* derived name */
         if (unknown10b0 != -1) {
             /* 0x1037769 to 0x1037877: what the rays and the set of hits found, by foot */
             const unsigned index = unknown10b0;
-            const Member013455b0 *rays = 0;
             unsigned count = 0;
+            const Member013455b0 *rays = 0;
             if (array108.size() > index) {
                 rays = array108.at(index).unknown0;
                 count = array108.at(index).unknown8;
             }
-            FootHits found;
-            found.rays = rays;
-            found.hits = reinterpret_cast<const Hits013685a0 *>(array108.at(index).ref18.get());
-            found.marks = new FootMark[count];
-            for (unsigned i = 0; i < count; ++i) {
-                const Record00503860 &result = rays[i].record20;
-                if (0.0f > result.unknown10 || result.unknown10 > 1.0f)
-                    continue;
-                const Object01343880 *object =
-                    static_cast<const Object01343880 *>(result.unknown78.get());
-                if (object && object->unknown30)
-                    found.mark(i).flags |= 1;
-            }
-            if (found.hits) {
-                const unsigned hitCount = found.hits->entries.size();
-                for (unsigned i = 0; i < hitCount; ++i) {
-                    FootMark &mark = found.mark(found.hits->entries.at(i).ray);
-                    mark.flags |= 2;
-                    mark.index = i;
-                }
-            }
+            FootHits found(rays, count,
+                           reinterpret_cast<const Hits013685a0 *>(array108.at(index).ref18.get()));
 
             for (int i = 0; i < 2; ++i) {
                 /* 0x1037af2 */
@@ -1057,8 +996,11 @@ void Object016c0ed8::FUN_01035ba0(Context016b4560 *context) /* derived name */
                         unknown116c[i] = 0;
                     } else {
                         unknown116c[i] = 1;
+                        /* the plane's height is read ahead of the test (0x1038ff7, 0x1038ffb) and
+                         * taken from the ground behind it (0x1039014) */
+                        const float last = plane.point.y;
                         const float rate = track270.isRestarted() ? 0.0f : unknown117c;
-                        unknown1174[i] = rate * (ground - plane.point.y) * track270.step() + ground;
+                        unknown1174[i] = rate * (ground - last) * track270.step() + ground;
                     }
                     if (!crack) {
                         float sink = 0.0f;
@@ -1086,7 +1028,10 @@ void Object016c0ed8::FUN_01035ba0(Context016b4560 *context) /* derived name */
                 }
 
                 /* 0x103915b to 0x10391dc */
-                const float speed2 = lengthSquared(unknown1040.x, unknown1040.y, unknown1040.z);
+                /* written out, as the length at 0x1046a5b is: z is read behind the first sum
+                 * (0x103917a, 0x103917e) */
+                const float speed2 = unknown1040.x * unknown1040.x + unknown1040.y * unknown1040.y +
+                                     unknown1040.z * unknown1040.z;
                 if (plane.flags & 2) {
                     /* asked ahead of the speed's test (0x1039190 to 0x10391a1) */
                     const bool isHeld = holdsHit(mark);
@@ -1119,8 +1064,8 @@ void Object016c0ed8::FUN_01035ba0(Context016b4560 *context) /* derived name */
                     plane.flags = 0;
                 }
             }
-            delete[] found.marks;
             unknown10b0 = -1;
+            delete[] found.marks;
         }
 
         /* 0x103927c */

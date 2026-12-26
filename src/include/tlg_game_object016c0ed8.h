@@ -270,6 +270,14 @@ class Object016c0ed8 : public Object00c1b7f0, public Object013cd320 /* derived n
         return unknown1034;
     }
 
+    /* the index of the model's joint with the name: the skeleton's look-up on the instance itself,
+     * in line in FUN_01035ba0 (the model's word read at the call, `mov rsi, [r13+0x40]` at
+     * 0x103667d, and at fourteen more sites of the three tracks' bones) */
+    int jointIndex(const Name &name) const /* derived name */
+    {
+        return Skeleton0148a5e0::jointIndex(name);
+    }
+
     /* where a foot stands on its plane (func_01046bb0.cpp); called for each of the two by
      * FUN_01035ba0 (0x10394cf, 0x1039512) */
     Frame016c1128 FUN_01045bf0(const FootPlane010391bd &plane, int foot,

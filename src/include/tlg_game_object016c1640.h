@@ -7,6 +7,7 @@
 #include "tlg_game_array.h"
 #include "tlg_game_block.h"
 #include "tlg_game_chain010efa90.h"
+#include "tlg_game_fade013e7030.h"
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object00c1b7f0.h"
@@ -39,18 +40,18 @@ class Object016d5e30 /* derived name */
     virtual void slot2(); /* derived name; not traced */
     virtual void slot3(); /* derived name; not traced */
 
-  protected:
-    void *owner;    /* +0x8 */
-    void *control;  /* +0x10 */
-    int unknown18;  /* +0x18 */
-    Vec4 unknown20; /* +0x20: cleared */
-    Vec4 unknown30; /* +0x30: VECTOR_W */
-    Vec4 unknown40; /* +0x40: cleared */
-    Vec4 unknown50; /* +0x50: cleared */
-    float value;    /* +0x60 */
-    float time;     /* +0x64 */
-    float duration; /* +0x68: 0.75 */
-    int restarted;  /* +0x6c */
+    /* public: FUN_01114f30 reads the control's state (0x1114f5d) and the two vectors (0x1115795) */
+    void *owner;                  /* +0x8 */
+    FadeControl013e7030 *control; /* +0x10 */
+    int unknown18;                /* +0x18 */
+    Vec4 unknown20;               /* +0x20: cleared */
+    Vec4 unknown30;               /* +0x30: VECTOR_W */
+    Vec4 unknown40;               /* +0x40: cleared */
+    Vec4 unknown50;               /* +0x50: cleared */
+    float value;                  /* +0x60 */
+    float time;                   /* +0x64 */
+    float duration;               /* +0x68: 0.75 */
+    int restarted;                /* +0x6c */
 };
 
 /* derived names: the class over it whose vtable is at 0x16d5d08 (four
@@ -373,6 +374,24 @@ struct Object0112bd56 { /* derived name */
         parentRatio; /* +0x10c: derived name: held against the registered parentValidRatio (0x112d84d) */
 };
 
+/* derived names: what the object below holds for each of the bird's seven neck elements, 0xb0 bytes
+ * each (FUN_01114f30's walk of seven, 0x11153d0 to 0x1115555, and the seven after it) */
+struct Element011153d0 {
+    float reach; /* +0x0: the element's +0x94 (0x11153e6) */
+    u8 unknown4[0xc];
+    Float4A unknown10; /* +0x10: the element's +0xa0 (0x1115401) */
+    Float4A unknown20; /* +0x20: its +0xb0 (0x1115420) */
+    float unknown30;   /* +0x30: its +0xc0 (0x111543f) */
+    u8 unknown34[0xc];
+    Float4A unknown40; /* +0x40: turned by +0x10 for a frame of its own (0x111557b) */
+    Float4A unknown50; /* +0x50: the element's +0xd0 (0x111545a) */
+    Float4A unknown60; /* +0x60: its +0xe0 (0x11154d6) */
+    u8 unknown70[0x10];
+    Float4 unknown80; /* +0x80: its +0x80 (0x1115479 to 0x11154a8) */
+    float unknown90;  /* +0x90: its +0x90 (0x11154bb) */
+    u8 unknown94[0x1c];
+};
+
 /* derived name: the object an instance holds at +0x460, its class not traced */
 struct Object0112cbb2 {
     u8 unknown0[0x4];
@@ -394,6 +413,8 @@ struct Object0112cbb2 {
     float unknown3ba4; /* +0x3ba4 (0x112da56) */
     u8 unknown3ba8[0x38];
     float unknown3be0; /* +0x3be0 (0x112da5e) */
+    u8 unknown3be4[0x680c];
+    Element011153d0 elementsa3f0[7]; /* +0xa3f0 */
 };
 
 /* derived names: a value that follows a target step by step: the way it made in the last step and the way left to the
@@ -631,6 +652,8 @@ class Object016c1640 : public Object00c1b7f0, public Object013cd320 /* derived n
      * the members built in member order, then the flags, the Name from a
      * string and the pointers after it */
     Object016c1640(const Name &name);
+    /* derived name: the instance's step; called by FUN_01124b60 alone (0x11252e6) */
+    void FUN_01114f30();
     virtual ~Object016c1640();
 
   private:

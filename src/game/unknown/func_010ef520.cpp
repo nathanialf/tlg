@@ -258,7 +258,7 @@ static void run(Object016c1520 *object, Context016b4560 *context) /* derived nam
 
 /* derived names: slot 5, the slot 5 of FUN_00fc5680 (leaf_00fc5a20.cpp) for
  * the objects of Object016c1520's type, the object's run inlined */
-// NONMATCHING: 450/766 in a mini module (3118 bytes, base 3137): the rate's 1/30 and 30.0f are stored as one paired qword (movabs) where the base keeps two dword stores, and the values' 0x1c clear is cut short by the stores after it (one vmovups where the base has two overlapping); the rate push's growth reads the block's owner with the null default (`cmp edx, 0xa`, the open split of tlg_game_block.h); the slot loop has two first iterations peeled where the base has three; register choices around them
+// NONMATCHING: the rate's 1/30 and 30.0f are stored as one paired qword (movabs) where the base keeps two dword stores, and the values' 0x1c clear is cut short by the stores after it (one vmovups where the base has two overlapping); the rate push's growth reads the block's owner with the null default (`cmp edx, 0xa`, the open split of tlg_game_block.h); register choices around them
 void Object016c1558::slot5(Context016b4560 *context)
 {
     if (!context)

@@ -13,8 +13,8 @@ Object013cd320::~Object013cd320()
         delete[] world.poses;
         world.poses = 0;
     }
-    if (array138) {
-        delete[] array138;
-        array138 = 0;
+    if (world.states) {
+        delete[] world.states;
+        world.states = 0;
     }
 }

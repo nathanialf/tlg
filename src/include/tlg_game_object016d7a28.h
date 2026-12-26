@@ -428,10 +428,7 @@ class Object016d54f8 : public FadeTrack013e8390 /* derived name */
     virtual void FUN_013f56a0();
 
     /* read by FUN_01045bf0 (0x1045ce4, 0x1045e31) and FUN_01045f90 (0x1046958, 0x10469fd) */
-    const FadeControl013e7030 *pace() const /* derived name (0x1039288) */
-    {
-        return control;
-    }
+    const FadeControl013e7030 *pace() const; /* derived name (0x1039288) */
 
     float share60() const /* derived name (0x1039c31) */
     {

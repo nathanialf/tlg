@@ -30,3 +30,11 @@ void Object016d54f8::FUN_013f56a0()
     else
         control->state = value > 1e-8f ? 2 : 0;
 }
+
+/* derived name: the rate the track goes by. Out of line in the class's unit (no copy of it is left
+ * in the executable): FUN_01035ba0 reads the pointer again behind its store of the rate (0x103927c,
+ * 0x1039288), which a body seen by the caller's own unit does not leave. */
+const FadeControl013e7030 *Object016d54f8::pace() const
+{
+    return control;
+}

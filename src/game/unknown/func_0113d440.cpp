@@ -1840,9 +1840,12 @@ int FUN_014312a0(const Float4 &rotation, Float4 &axisAngle) /* derived name */
  * result a temporary copied whole: two functions that hand a frame back, not
  * two constructors of one signature */
 // NONMATCHING: 297 bytes for 294: every instruction of the base's and one more, `mov rax, rbx`, the
-// result's address handed back. The base's is local (inferred) to the file of its one caller, FUN_01114f30
-// (seven calls, 0x111abea to 0x111ad45, each result a temporary copied whole), where the link drops that
-// copy: static, with a caller, it is equal (77 of 77, round 2486F). It waits for FUN_01114f30 to be written.
+// result's address handed back. The base's is local to the file of its one caller, FUN_01114f30 (seven
+// calls, 0x111abea to 0x111ad45, each result a temporary copied whole; both read the one VECTOR_W at
+// 0x5ad3520, 0x1435980 and 0x1114fcd), where the link drops that copy: static, with a caller, it is equal
+// (77 of 77, round 2486F). With an out parameter instead it is 74 of 77 (round 2628Q): the base moves the
+// frame's store at 0x143598e below a store through rbx, which only a result's pointer lets it do. It waits
+// for FUN_01114f30 to be written.
 JointFrame013eb0a0 FUN_01435930(Element016d5cb0 *self, int second)
 {
     const JointFrame013eb0a0 frame(self->frame->position, self->frame->rotation);
@@ -1874,11 +1877,9 @@ JointFrame013eb0a0 FUN_01435930(Element016d5cb0 *self, int second)
 /* derived name: FUN_01435930's move and turn, then out's rotation turned
  * further by the rotation at +0xe0 conjugated by the turn that takes the x
  * axis to that rotation's own x axis; stored back as FUN_01435930 does */
-// NONMATCHING: 558 bytes for 522. By value as FUN_01435930 (seven calls in FUN_01114f30, 0x111adad to
-// 0x111af22), whose `mov rax, rbx` it has too until that caller is written. Left: the turn FUN_0140b340
-// writes is handed to FUN_013439c0 itself in the base (`lea rsi, [rbp-0x40]`, 0x1435bfb), where its Float4
-// type needs a Float4A copy here (16 bytes more frame, four stores). Lead: FUN_0140b340's out is untyped
-// since round 1928C, so the turn can be the aligned vector FUN_013439c0 is handed.
+// NONMATCHING: 525 bytes for 522: the base's and `mov rax, rbx`. By value as FUN_01435930 (seven calls
+// in FUN_01114f30, 0x111adad to 0x111af22), local with it to that caller's file; it waits for that
+// caller to be written.
 JointFrame013eb0a0 FUN_01435a60(Element016d5cb0 *self, int second)
 {
     const JointFrame013eb0a0 frame(self->frame->position, self->frame->rotation);
@@ -1900,11 +1901,11 @@ JointFrame013eb0a0 FUN_01435a60(Element016d5cb0 *self, int second)
         out.rotation = product(frame.rotation, self->unknown70);
     Float4 aim;
     setAxis(aim, axisX(self->unknowne0));
-    Float4 turn;
+    Float4A turn;
     FUN_0140b340(&turn, aim);
-    const Float4A back(-turn.x, -turn.y, -turn.z, turn.w);
-    const Float4A rotation =
-        product(out.rotation, product(Float4A(turn), product(back, self->unknowne0)));
+    const Float4A own = product(Float4A(-turn.x, -turn.y, -turn.z, turn.w), self->unknowne0);
+    const Float4A offset = product(turn, own);
+    const Float4A rotation = product(out.rotation, offset);
     out.rotation = rotation;
     Frame01435930 &target = *self->frame;
     target.position = out.position;
@@ -2501,4 +2502,71 @@ void Object016d5dc0::FUN_0141e100(int side)
     FrameEntry0113d440 &record = entries.at(unknowne4);
     unknown10c[0] = distance(record.frames[1].unknown0, record.frames[3].unknown0);
     record.unknown80 = distance(record.frames[2].unknown0, record.frames[1].unknown0);
+}
+
+inline void Object016d5ce0::takePoses(int frame)
+{
+    for (unsigned i = 0; i < count; ++i)
+        takePose(sets28.at(i).frames.at(frame), *model, values10.at(i));
+}
+
+inline void Object016d5ce0::copyFrames(int to, int from)
+{
+    for (unsigned i = 0; i < count; ++i)
+        setFrame(sets28.at(i).frames.at(to), sets28.at(i).frames.at(from));
+}
+
+/* defined in leaf_0141ec90.cpp and leaf_0141ee00.cpp */
+struct Object0141ec90;
+struct Object0141ee00;
+void FUN_0141ec90(Object0141ec90 *self);
+void FUN_0141ee00(Object0141ee00 *self);
+
+/* derived name: the step of the bird's gaze: nothing while its control is at rest; the keys of the
+ * neck and of the track behind it from the model's pose, the four legs' links on their joints, then
+ * the neck's elements and seven frames from the parameters at +0x460 */
+// NONMATCHING: written from the entry to 0x11157b0 alone; what follows (0x11157b9 to 0x11249ff) is not
+// written.
+void Object016c1640::FUN_01114f30()
+{
+    Object016d5e30 &fade = member470;
+    if (fade.control->state == 0)
+        return;
+    fade.slot1();
+    Array01343a80<Frame016c1128> frames;
+    frames.resize(7);
+    trackf40.takePoses(0);
+    trackf40.copyFrames(1, 0);
+    track1370.takePoses(0);
+    track1370.copyFrames(1, 0);
+    FUN_0141ec90(reinterpret_cast<Object0141ec90 *>(&track1540));
+    FUN_0141ec90(reinterpret_cast<Object0141ec90 *>(&track1670));
+    FUN_0141ee00(reinterpret_cast<Object0141ee00 *>(&track17a0));
+    FUN_0141ee00(reinterpret_cast<Object0141ee00 *>(&track18d0));
+    Float4A turn = VECTOR_W.floats();
+    for (int i = 0; i < 7; ++i) {
+        trackf40.elements.at(i).reach94 = unknown460->elementsa3f0[i].reach;
+        trackf40.elements.at(i).unknowna0 = unknown460->elementsa3f0[i].unknown10;
+        trackf40.elements.at(i).unknownb0 = unknown460->elementsa3f0[i].unknown20;
+        trackf40.elements.at(i).unknownc0 = unknown460->elementsa3f0[i].unknown30;
+        trackf40.elements.at(i).unknownd0 = unknown460->elementsa3f0[i].unknown50;
+        trackf40.elements.at(i).unknown80 = unknown460->elementsa3f0[i].unknown80;
+        trackf40.elements.at(i).unknown90 = unknown460->elementsa3f0[i].unknown90;
+        trackf40.elements.at(i).unknowne0 = unknown460->elementsa3f0[i].unknown60;
+        const Element011153d0 &from = unknown460->elementsa3f0[i];
+        const float reach = from.reach;
+        FUN_013439c0(&turn, &from.unknown10, &from.unknown20);
+        Frame016c1128 &frame = trackf40.sets28.at(i).frames.at(3);
+        frame.unknown0 = Float4A(reach, 0.0f, 0.0f, 1.0f);
+        frame.unknown10.xyzw = turn;
+    }
+    for (int i = 0; i < 7; ++i) {
+        const Element011153d0 &from = unknown460->elementsa3f0[i];
+        const float reach = from.reach;
+        const Float4A rotation = product(from.unknown10, from.unknown40);
+        frames.at(i).unknown0 = Float4A(reach, 0.0f, 0.0f, 1.0f);
+        frames.at(i).unknown10.xyzw = rotation;
+    }
+    _mm_store_ps(&track1370.frame60.unknown0.x, member470.unknown20);
+    _mm_store_ps(&track1370.frame60.unknown10.xyzw.x, member470.unknown30);
 }

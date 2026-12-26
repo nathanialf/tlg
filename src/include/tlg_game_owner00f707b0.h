@@ -52,11 +52,7 @@ struct RateValues00f707b0 { /* derived name */
  * started: 1 at +0x8, 0 at +0x10, 1/30 and 30.0f at +0x14 and +0x18, the
  * stores a found rate gets too) */
 struct Rate00f707b0 { /* derived name */
-
-    explicit Rate00f707b0(const Name &name) : values(), name(name), unknown20(0)
-    {
-        start();
-    }
+    explicit Rate00f707b0(const Name &name);
 
     void start() /* derived name */
     {

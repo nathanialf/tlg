@@ -725,6 +725,13 @@ class Object016d5ce0 /* derived name */
     virtual void toLocal(int index); /* derived name */
     virtual void FUN_001af750();     /* slot 2, not written */
 
+    /* derived names: frame `frame` of every key's set from the model's pose, and one frame of every
+     * set from another; in line in FUN_01114f30 for the members at +0xf40 (0x1115058 to 0x111519e)
+     * and +0x1370 (0x11151a0 to 0x11152de); defined in func_0113d440.cpp, the unit of the
+     * VECTOR_ZERO the first reads */
+    void takePoses(int frame);
+    void copyFrames(int to, int from);
+
   protected:
     /* derived name: Object016d56e8's layKey, in line four times in
      * FUN_0142fc20 (0x142fc65..) */
@@ -740,12 +747,21 @@ class Object016d5ce0 /* derived name */
                     previous.unknown0.z + axis.z * length, previous.unknown0.w);
     }
 
-    FadeModel013d4610 *model;               /* +0x8: null from the constructor */
-    Array01343a80<u32> values10;            /* +0x10: one for each key, cleared */
-    Array01343a80<FrameSet00fda5c0> sets28; /* +0x28: one for each key (FUN_013e71b0) */
-    Array01343a80<Frame016c1128> frames40;  /* +0x40: one for each key */
+    FadeModel013d4610 *model;    /* +0x8: null from the constructor */
+    Array01343a80<u32> values10; /* +0x10: one for each key, cleared */
+
+  public:
+    /* +0x28: one for each key (FUN_013e71b0); written by FUN_01114f30 (0x111550a) */
+    Array01343a80<FrameSet00fda5c0> sets28;
+
+  protected:
+    Array01343a80<Frame016c1128> frames40; /* +0x40: one for each key */
     u8 unknown58[0x8];
-    Frame016c1128 frame60; /* +0x60 */
+
+  public:
+    Frame016c1128 frame60; /* +0x60: set by FUN_01114f30 (0x111579e, 0x11157b0) */
+
+  protected:
     /* +0x80: one for each key, cleared: the lengths between the keys, read
      * as floats (`vmovss xmm0, [rcx+8]` and `[rax+4]`: FUN_0142fc20 (0x142fc65..)) */
     Array01343a80<float> values80;
@@ -1061,7 +1077,8 @@ struct Element016d5cb0 { /* derived name */
     float reach94;           /* +0x94: how far FUN_01435930 moves the frame along its x axis */
     Float4A unknowna0;       /* +0xa0 */
     Float4A unknownb0;       /* +0xb0 */
-    u8 unknownc0[0x10];
+    float unknownc0;         /* +0xc0: one 32-bit move from the parameters (0x1115447) */
+    u8 unknownc4[0xc];
     Float4A unknownd0;  /* +0xd0 */
     Float4A unknowne0;  /* +0xe0 (0x11228b1) */
     Float4A unknownf0;  /* +0xf0 (0x1112481) */
@@ -1145,12 +1162,17 @@ class Object016d5cb0 : public Part016d5ce0 /* derived name */
     void FUN_0141ea00();
 
   protected:
-    void *unknown198[2];                     /* +0x198: null from the constructor */
-    Array01343a80<Element016d5cb0> elements; /* +0x1a8: 7 long (FUN_0113e450); its lock 0x110e778 */
-    Vec4 unknown1c0;                         /* +0x1c0: zero from the constructor */
-    Vec4 unknown1d0;                         /* +0x1d0: VECTOR_W from the constructor */
-    Axes016d5cb0 axes1e0;                    /* +0x1e0 */
-    Vec4 unknown230;                         /* +0x230: zero from the constructor */
+    void *unknown198[2]; /* +0x198: null from the constructor */
+
+  public:
+    /* +0x1a8: 7 long (FUN_0113e450); its lock 0x110e778; filled by FUN_01114f30 (0x11153d0) */
+    Array01343a80<Element016d5cb0> elements;
+
+  protected:
+    Vec4 unknown1c0;      /* +0x1c0: zero from the constructor */
+    Vec4 unknown1d0;      /* +0x1d0: VECTOR_W from the constructor */
+    Axes016d5cb0 axes1e0; /* +0x1e0 */
+    Vec4 unknown230;      /* +0x230: zero from the constructor */
 
   public:
     Frame016c1128 frames240[6]; /* +0x240: the second read by FUN_0112bcd0 (0x112ddc6) */

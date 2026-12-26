@@ -97,15 +97,34 @@ struct Slot013cd320 { /* derived name */
 
 /* derived names: a model's poses with their parents' applied (the callers
  * of FUN_013d0160 pass the one at +0x120 of Object013cd320): the model, the
- * count and the slots, made together; the pointers null until then */
+ * count, the slots and their marks, made together; the pointers null until
+ * then */
 struct BoneMarks013d0160 { /* derived name */
 
-    BoneMarks013d0160() : model(0), poses(0) {}
+    BoneMarks013d0160() : model(0), poses(0), states(0) {}
+
+    /* the slots and their marks made for a model of `size` bones, each slot
+     * given its mark, then every mark set to 7 (0x1036213 to 0x1036317,
+     * 0x10ea297 to 0x10ea383: `mov rdx, r15`, the count not read again) */
+    void make(Model0148a5e0 *made, int size) /* derived name */
+    {
+        model = made;
+        count = size;
+        poses = new Slot013cd320[size];
+        states = new u8[size];
+        /* the slot is found ahead of its mark (0x10362d5, 0x10362dc) */
+        for (int i = 0; i < size; ++i) {
+            Slot013cd320 &slot = poses[i];
+            slot.state = &states[i];
+        }
+        memset(states, 7, size);
+    }
 
     Model0148a5e0 *model; /* +0x0 */
     int count;            /* +0x8 */
     u8 unknownc[0x4];
     Slot013cd320 *poses; /* +0x10: made with new[] */
+    u8 *states;          /* +0x18: a mark for each slot, made with new[] */
 };
 
 /* derived name: the pose `index` and every pose below it marked with `bits`
@@ -157,7 +176,7 @@ class Object013cd320 : public Skeleton0148a5e0 /* derived name */
      * FUN_012a7b10's `vmovaps xmm0, [0x5ad8dc0]`, func_012a9c00.cpp's), the
      * five arrays empty (each with the calling thread's heap and its lock
      * free), the pointers null */
-    Object013cd320() : array138(0) {}
+    Object013cd320() {}
 
     ~Object013cd320();
 
@@ -167,20 +186,11 @@ class Object013cd320 : public Skeleton0148a5e0 /* derived name */
     void FUN_013cd810(Context016b4560 *context, Owner00f707b0 *owner, const Name &name, int flag);
     void FUN_013cdc40(Element013cd320 *element); /* derived name: leaf_013cdc40.cpp */
 
-    /* the slots made for the count at +0x10 (FUN_010e9860 at 0x10ea297: the
-     * pointer at +0x0 and the count copied to +0x120 and +0x128, then the
-     * two arrays made, each slot given its byte), then the bytes set to 7
-     * for that count (0x10ea383: `mov rdx, r15`, the count not read again) */
+    /* the slots made for the model at +0x0 and the count at +0x10
+     * (FUN_010e9860 at 0x10ea297) */
     void makeSlots() /* derived name */
     {
-        world.model = model;
-        world.count = count10;
-        const int count = count10;
-        world.poses = new Slot013cd320[count];
-        array138 = new u8[count];
-        for (int i = 0; i < count; ++i)
-            world.poses[i].state = &array138[i];
-        memset(array138, 7, count);
+        world.make(model, count10);
     }
 
     /* derived name: an entry's rotation, the object read before the index
@@ -230,7 +240,7 @@ class Object013cd320 : public Skeleton0148a5e0 /* derived name */
     /* every slot's byte set to 7 (0x10ea03a) */
     void resetSlots() /* derived name */
     {
-        memset(array138, 7, count10);
+        memset(world.states, 7, count10);
     }
 
   public:
@@ -272,7 +282,6 @@ class Object013cd320 : public Skeleton0148a5e0 /* derived name */
     BoneMarks013d0160 world; /* +0x120: the poses with their parents' applied */
 
   private:
-    u8 *array138; /* +0x138: made with new[] */
     u8 unknown140[0x14];
 };
 

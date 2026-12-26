@@ -392,8 +392,10 @@ void Object016ad548::slot6(const Start00774760 *start)
  * (func_00775420.cpp) makes its own, and the sides are handed on with it, the step's point and the
  * body, read again (0x790043 to 0x790059). */
 // NONMATCHING: every stretch of the base's 4,479 bytes has its statements; not equal: the nearer end
-// is taken apart ahead of the share here, kept whole in the base (0x78f3d4); the rotation at
-// +0xb0 is stored at its member's offset here, through a register in the base (0x78f4a8)
+// is kept whole in the base (0x78f3d4) and its w read out of that copy (0x78f972), its lanes apart
+// here; the rotation at +0xb0 is stored at its member's offset here, through a register in the base
+// (0x78f4a8); the start's point and the side are read by turns here, ahead of the share's products
+// in the base (0x78f67b)
 void Object016ad548::slot9(const Start00774760 *step)
 {
     unknown68->rotation.xyzw = Float4A(VECTOR_W);
@@ -420,36 +422,36 @@ void Object016ad548::slot9(const Start00774760 *step)
     unknown68->position = step->point90;
     const PathPoint00b0bbf0 &edge = walker.edges[index];
     const float distance = link100.distance;
-    /* one local for the point asked for and, at the end, the cut's (0x78f0ae to 0x78f0c6, 0x78fe18 to
-     * 0x78fed0: the same slot); its four lanes are made ahead of the first store (0x78f093 to
-     * 0x78f0a4) */
-    Float4A point(edge.side.x * distance + edge.position.x,
-                  edge.side.y * distance + edge.position.y,
-                  edge.side.z * distance + edge.position.z, edge.position.w);
-    Float4A rotation(step->rotationd0.xyzw.unaligned());
-    /* chosen, then copied whole: the lanes of either are moved once behind the choice (0x78f1c5 to
-     * 0x78f1cd) */
-    Float4A reference;
-    reference = name138 == D_5818344 ? Float4A(VECTOR_Y) : upOf(step->rotationd0.xyzw);
-    const float along =
-        edge.side.y * reference.y + (edge.side.x * reference.x + edge.side.z * reference.z);
-    const float side = step->unknown74;
-    Matrix01343890 matrix;
-    FUN_01343890(&matrix, stepRotation, stepPoint);
-    /* the step's float is tested a second time in the arm of its own sign (0x78f246), and the product
-     * there by the complement of the other arm's test (0x78f250, 0x78f265) */
-    int against = 0;
-    if (side < 0.0f) {
-        if (!(side >= 0.0f))
-            against = !(along >= 0.0f);
-    } else {
-        against = along >= 0.0f;
-    }
-    /* the record has a scope of its own: the base gives its values back at 0x78fedf to 0x78ff1b, ahead
-     * of the next statement at 0x78ff20, which has its local in the record's slot (0x78ff2f); no
-     * branch from the record's making (0x78f277) on goes past that end, and the exits ahead of it
-     * (0x78ef9a, 0x78efae, 0x78f02d) go behind the last statement (0x79005e) */
+    /* the record and the point have a scope of their own: the base gives the record's values back at
+     * 0x78fedf to 0x78ff1b, ahead of the next statement at 0x78ff20, which has its local in the
+     * record's slot (0x78ff2f), and the last product is made in the point's (0x790006); no branch
+     * from the point's making (0x78f087) on goes past that end, and the exits ahead of it (0x78ef9a,
+     * 0x78efae, 0x78f02d) go behind the last statement (0x79005e) */
     {
+        /* one local for the point asked for and, at the end, the cut's (0x78f0ae to 0x78f0c6,
+         * 0x78fe18 to 0x78fed0: the same slot); the three products are made first (0x78f087 to
+         * 0x78f08f), then the four lanes ahead of the first store (0x78f093 to 0x78f0a4) */
+        Float4A point(distance * Vector0077bac0(edge.side.x, edge.side.y, edge.side.z) +
+                      edge.position);
+        Float4A rotation(step->rotationd0.xyzw.unaligned());
+        /* chosen, then copied whole: the lanes of either are moved once behind the choice
+         * (0x78f1c5 to 0x78f1cd) */
+        Float4A reference;
+        reference = name138 == D_5818344 ? Float4A(VECTOR_Y) : upOf(step->rotationd0.xyzw);
+        const float along =
+            edge.side.y * reference.y + (edge.side.x * reference.x + edge.side.z * reference.z);
+        const float side = step->unknown74;
+        Matrix01343890 matrix;
+        FUN_01343890(&matrix, stepRotation, stepPoint);
+        /* the step's float is tested a second time in the arm of its own sign (0x78f246), and the
+         * product there by the complement of the other arm's test (0x78f250, 0x78f265) */
+        int against = 0;
+        if (side < 0.0f) {
+            if (!(side >= 0.0f))
+                against = !(along >= 0.0f);
+        } else {
+            against = along >= 0.0f;
+        }
         Record0136ad80 record;
         record.edge = index;
         record.unknown4 = against;
@@ -510,8 +512,7 @@ void Object016ad548::slot9(const Start00774760 *step)
             unknown130 = steps;
         }
         const float moved = static_cast<float>(unknown130) * stride;
-        const Float4A place(moved * way.x + from.x, moved * way.y + from.y, moved * way.z + from.z,
-                            from.w);
+        const Float4A place(moved * Vector0077bac0(way.x, way.y, way.z) + from);
         if (IsTransitEnter)
             unknownd0 =
                 Float4(offset.x - place.x + step->pointe0.x, offset.y - place.y + step->pointe0.y,
@@ -545,8 +546,7 @@ void Object016ad548::slot9(const Start00774760 *step)
     FUN_01343bb0(&turned, Float4A(VECTOR_Y),
                  Float4A(-step->rotationd0.xyzw.x, -step->rotationd0.xyzw.y,
                          -step->rotationd0.xyzw.z, step->rotationd0.xyzw.w));
-    const Object0020d4b0 between(VECTOR_Y.floats(), turned);
-    const Float4A lean(between.rotation.xyzw);
+    const Float4A lean(Object0020d4b0(VECTOR_Y.floats(), turned).rotation.xyzw);
     Float4A product;
     FUN_013439c0(&product, &stepRotation, &lean);
     FUN_00774fd0(&unknown68->walker53c0.sides30, product, stepPoint, unknown68);

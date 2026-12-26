@@ -17,3 +17,12 @@ Object00c1b7f0 *Owner00f707b0::object(unsigned name) const
             return registry.at(i).object;
     return 0;
 }
+
+/* derived name: a rate made and started. Out of line in the class's unit, as object() above (no copy
+ * of it is left in the executable): each of the 52 bodies that make a rate clears the whole 0x1c
+ * bytes of the values (0x103604e, 0x10ea0b0) though `rate` is stored again behind them, a store the
+ * unit stage takes off the clear where it sees both beside the operator new. */
+Rate00f707b0::Rate00f707b0(const Name &name) : values(), name(name), unknown20(0)
+{
+    start();
+}
