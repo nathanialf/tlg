@@ -1218,7 +1218,10 @@ void Object016c0ed8::FUN_01035ba0(Context016b4560 *context) /* derived name */
             }
 
             /* 0x1039bf0 to 0x1039f50: the body moved up and down with them */
-            float raised = 0.0f;
+            /* the four lanes zeroed whole and the second set in the arm; the owner's member
+             * takes them as plain data: x a dword, y from its register, z and w ONE quadword
+             * (0x1039f57, 0x1039f61, 0x1039f69) */
+            Float4Data raised = {0.0f, 0.0f, 0.0f, 0.0f};
             /* the owner's word is made a value ahead of the test of [7] (0x1039c08, 0x1039c0b), an
              * int (0x1039c19) that one block clears for [8] and for [7] both (0x1039c15, entered from
              * 0x1039bf8 and 0x1039c13), tested once behind the join (0x1039c20). INFERRED, that the
@@ -1240,7 +1243,7 @@ void Object016c0ed8::FUN_01035ba0(Context016b4560 *context) /* derived name */
                 FUN_013ce2d0(&position, track270.bone(), poses);
                 const float lift = height - drop;
                 const float top = lift + frames1070[0].unknown0.y;
-                raised = top - position.y;
+                raised.y = top - position.y;
                 setUnder(position, root, top);
                 poses[track270.bone()].transform.position = position;
                 poses[track270.bone()].transform.position.w = 1.0f;
@@ -1254,8 +1257,7 @@ void Object016c0ed8::FUN_01035ba0(Context016b4560 *context) /* derived name */
                     FUN_013d0160(&world, unknownfd4, 1);
                 }
             }
-            reinterpret_cast<FadeOwned01052d30 *>(unknown268)->unknown1cb0 =
-                Float4A(0.0f, raised, 0.0f, 0.0f);
+            reinterpret_cast<FadeOwned01052d30 *>(unknown268)->unknown1cb0.data() = raised;
         } else {
             /* 0x103936d */
             reinterpret_cast<FadeOwned01052d30 *>(unknown268)->unknown1cb0 =

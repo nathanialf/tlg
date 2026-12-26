@@ -603,10 +603,18 @@ void Object00eb3c90::FUN_00eb6be0(Object016ba7f8 *emitter) /* derived name */
                  * (0xeb83db, 0xeb8964 to 0xeb897c, 0xeb8a29, 0xebbacd) */
                 const unsigned count = emitter->unknown12c;
                 const Float4 *points = emitter->unknown130;
+                /* the nearest of them is a local of this arm: its slot at
+                 * [rsp+0x270] is written and read from 0xeb83db to 0xeb8b08
+                 * and nowhere behind, and the rows of 0xeb7a30 and 0xeb93ae
+                 * stand in it; the later statements read the three words
+                 * kept at 0xeb8b28, 0xeb8b30 and 0xeb8b44 (0xeb8c06, 0xeb8f9b,
+                 * 0xeb9043, 0xeb91bb, 0xeb9774), which the other arm sets at
+                 * 0xeb88f0 to 0xeb890d */
+                Float4A nearest; /* derived name */
                 if (count < 2) {
                     /* one: copied whole (0xeb83db, 0xeb83df), the join reading
                      * its lanes from the local again (0xeb8b00, 0xeb8b08) */
-                    point.unaligned() = points[0];
+                    nearest.unaligned() = points[0];
                 } else if (count < 3) {
                     /* two: the first when both are one place (0xeb8981 to
                      * 0xeb8993, 0xeb8a0e to 0xeb8a2c); else the place on the
@@ -622,7 +630,7 @@ void Object00eb3c90::FUN_00eb6be0(Object016ba7f8 *emitter) /* derived name */
                     const Float4 &a = points[0];
                     const Float4 &b = points[1];
                     if (a.x == b.x && a.y == b.y && a.z == b.z) {
-                        point = a;
+                        nearest = a;
                     } else {
                         const Float4 &from = frame->offset;
                         const float dx = b.x - a.x;
@@ -632,14 +640,14 @@ void Object00eb3c90::FUN_00eb6be0(Object016ba7f8 *emitter) /* derived name */
                             ((from.x - a.x) * dx + (from.y - a.y) * dy + (from.z - a.z) * dz) /
                             (dx * dx + dy * dy + dz * dz);
                         if (t < 0.0f)
-                            point = a;
+                            nearest = a;
                         else if (t > 1.0f)
-                            point = b;
+                            nearest = b;
                         else {
-                            point.x = a.x + dx * t;
-                            point.y = a.y + dy * t;
-                            point.z = a.z + dz * t;
-                            point.w = 1.0f;
+                            nearest.x = a.x + dx * t;
+                            nearest.y = a.y + dy * t;
+                            nearest.z = a.z + dz * t;
+                            nearest.w = 1.0f;
                         }
                     }
                 } else {
@@ -652,18 +660,19 @@ void Object00eb3c90::FUN_00eb6be0(Object016ba7f8 *emitter) /* derived name */
                      * over by a cast at the call */
                     FUN_00f0df90(reinterpret_cast<const Point00f0df90 *>(&frame->offset),
                                  reinterpret_cast<const Point00f0df90 *>(points), count,
-                                 reinterpret_cast<Point00f0df90 *>(&point));
+                                 reinterpret_cast<Point00f0df90 *>(&nearest));
                 }
                 /* the point kept by the emitter, with 1 at +0x150 and 1.0 as
                  * the move factor (0xeb8b59 to 0xeb8b85): its four floats one
                  * by one (four dword stores, 0xeb8b65 to 0xeb8b7d, out of the
                  * two words read at 0xeb8b00 and 0xeb8b08) */
                 emitter->unknown150 = 1;
-                emitter->unknown160.x = point.x;
-                emitter->unknown160.y = point.y;
-                emitter->unknown160.z = point.z;
-                emitter->unknown160.w = point.w;
+                emitter->unknown160.x = nearest.x;
+                emitter->unknown160.y = nearest.y;
+                emitter->unknown160.z = nearest.z;
+                emitter->unknown160.w = nearest.w;
                 emitter->move_factor = 1.0f;
+                point = nearest;
                 /* the way from the point to the frame's offset (0xeb8b10 to
                  * 0xeb8b55, 0xeb8b99), its length the same way (0xeb8b91 to
                  * 0xeb8bd6) */
