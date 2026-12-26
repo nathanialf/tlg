@@ -636,13 +636,6 @@ inline void Object016c0ed8::readRate()
     unknown194.rate1b4 = owner28->rateOf(name21c)->values.direction;
 }
 
-/* derived name: a colour drawn solid, its own alpha left out (0x1039773 to 0x103978c, 0x103991e to
- * 0x1039937) */
-static inline Float4A solid(const Float4A &colour)
-{
-    return Float4A(colour.x, colour.y, colour.z, 1.0f);
-}
-
 /* derived name: a leg drawn for the debug view (0x1039760 to 0x10397b0, 0x1039913 to 0x103995b).
  * The colour is made in the call's own arguments (the table's slot is read ahead of the palette's
  * guard: 0x1039689 and 0x103968d, 0x103983c and 0x1039840) and is an object of this function: both
@@ -745,6 +738,33 @@ void layFoot(Results013da830 &results, Track016d5458 &leg, const FootHits &found
     }
 }
 
+/* derived name: a foot laid on what is under it and its leg's third place kept (0x1038488 to
+ * 0x1038881). The leg is a copy that nothing changes (made ahead of 0x1038488, let go from
+ * 0x103888a to 0x10389f9). INFERRED, that it is a parameter handed on by value. */
+inline void Object016c0ed8::layLeg(Track016d5458 leg, const FootHits &found, int foot)
+{
+    layFoot(collections1190[foot], leg, found, foot);
+    unknown17f0[foot] = Vector4(leg.kept(2, 0).unknown0);
+}
+
+/* derived name: whether a foot has a hit under it (0x1037fe2 to 0x10389fe). Without one nothing
+ * holds the foot; a foot that moved is laid on what is under it now. INFERRED, that it is a
+ * function: the leg's place in the frame (rsp + 0x100) is given to the stand made behind it
+ * (0x1038a15). */
+inline bool Object016c0ed8::groundFoot(int foot, const FootHits &found, int &stays)
+{
+    if (!found.marks[foot].flags || !holdsHit(found.marks[foot])) {
+        /* the two let go side by side, behind the call (0x103801a, 0x103801d); INFERRED, that
+         * they are two statements */
+        collections1190[foot].clear();
+        stays = 0;
+        return false;
+    }
+    if (!stays)
+        layLeg(foot == 0 ? trackd50 : tracke90, found, foot);
+    return true;
+}
+
 /* derived name: the feet laid on their planes and the legs moved to them, in line in FUN_01035ba0
  * (0x10393c5 to 0x1039bf0). What is returned is how far the body goes down, nothing where the step
  * is not taken: that zero is made behind the first of the two tests (0x10393cd), apart from the one
@@ -818,8 +838,7 @@ inline float Object016c0ed8::stepLegs() /* derived name */
  * its own members: bound and set up in its first pass 1, its first pass handed to FUN_01039fe0;
  * in the others the ground under each foot taken from the rays cast before, the legs moved to it
  * and the body moved by what they went down. */
-// NONMATCHING: its size is not the base's 17,471 bytes (round 2662B). In the feet's loop (0x1037af2) `this` stays in one register, where
-// the base reads it back from the frame, and the set-up of the colour table stands once for the base's two.
+// NONMATCHING: its size is not the base's 17,471 bytes (round 2700B).
 // The track's slot 0 is typed for another model: the cast at its call has to go before a row.
 void Object016c0ed8::FUN_01035ba0(Context016b4560 *context) /* derived name */
 {
@@ -1001,18 +1020,7 @@ void Object016c0ed8::FUN_01035ba0(Context016b4560 *context) /* derived name */
 
                 /* 0x1037fe2 to 0x10389fe: without a hit nothing holds the foot; a foot that moved
                  * is put on what is under it now */
-                bool isHit = true; /* 0x1038025 */
-                if (!found.marks[i].flags || !holdsHit(found.marks[i])) {
-                    /* the two let go side by side, behind the call (0x103801a, 0x103801d); INFERRED,
-                     * that they are two statements */
-                    collections1190[i].clear();
-                    isHit = false;
-                    stays = 0;
-                } else if (!stays) {
-                    Track016d5458 leg(i == 0 ? trackd50 : tracke90);
-                    layFoot(collections1190[i], leg, found, i);
-                    unknown17f0[i] = Vector4(leg.kept(2, 0).unknown0);
-                }
+                const bool isHit = groundFoot(i, found, stays);
 
                 /* 0x1038a01 to 0x1038c3a: the frame it stands in, let go where the ray is over 0.1
                  * from it on the ground */

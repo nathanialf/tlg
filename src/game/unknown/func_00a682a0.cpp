@@ -69,6 +69,7 @@ template void Array05943280<Record01344560>::addDefault(unsigned);
  * at 0x20ca1c, VECTOR_EPSILON at 0x20cddf, VECTOR_ONE at 0x20cdeb, VECTOR_Z at 0x20cf57), which the
  * initializer fills */
 extern const Type00503fb0 *D_5946a58; /* derived name: RigidBodyExt's type */
+extern const Float4Data FLOAT4_ZERO;  /* derived name: float4_points.cpp */
 
 /* derived name: the task of the job for one section (vtable 0x16a77b0, stored by FUN_0133dc50 with the
  * section behind it, 0x133dd8d) */
@@ -141,7 +142,8 @@ void FUN_00a67170(Array01343a80<Record01344560> *contacts, Array01343a80<u32> *f
             float lowHeight = secondHeight;
             if (highHeight <= lowHeight) {
                 std::swap(high, low);
-                std::swap(highHeight, lowHeight);
+                highHeight = secondHeight;
+                lowHeight = firstHeight;
             }
 
             if (highHeight != 0.0f && lowHeight == 0.0f) {
@@ -162,8 +164,10 @@ void FUN_00a67170(Array01343a80<Record01344560> *contacts, Array01343a80<u32> *f
                     const Float4A highFoot = high - up * highHeight;
                     const float part = fabsf(lowHeight) / (fabsf(lowHeight) + fabsf(highHeight));
                     const Float4A place = lowFoot + (highFoot - lowFoot) * part;
-                    isNear[count] = distanceBetween(place, middle) <= contact->x;
+                    /* the answer first, stored behind the place (0xa676d5 to 0xa67710) */
+                    const int isPlaceNear = distanceBetween(place, middle) <= contact->x;
                     ends[count] = Float4A(place.x, place.y, place.z, low.w);
+                    isNear[count] = isPlaceNear;
                 }
                 ++count;
             }
@@ -177,14 +181,28 @@ void FUN_00a67170(Array01343a80<Record01344560> *contacts, Array01343a80<u32> *f
             record.unknown50.y = 0.0f;
             record.unknown60.y = 0.0f;
 
-            const Vector01063ac0 &plane = triangle.plane;
-            record.unknown70 = levelBy(contact->back, Float4A(plane.x, plane.y, plane.z, plane.w));
+            /* the plane read first (0xa67912, 0xa67918, 0xa67932), then the answer's w set
+             * (0xa6794a), its lanes copied behind the division (0xa67a5e, 0xa67a6f, 0xa67a7e) */
+            const Float4A plane(triangle.plane.x, triangle.plane.y, triangle.plane.z,
+                                triangle.plane.w);
+            record.unknown70.w = 1.0f;
+            const Float4A level = levelBy(contact->back, plane);
+            record.unknown70.x = level.x;
+            record.unknown70.y = level.y;
+            record.unknown70.z = level.z;
             record.unknown20 = turnedBy(contact->frame, record.unknown70);
 
-            /* across the normal, turned toward the second place (0xa67b17 to 0xa67bbf) */
-            Float4A along = sideOf(record.unknown70);
+            /* across the normal, turned toward the second place (0xa67b17 to 0xa67bbf). Its y is
+             * the zero vector's, copied as a word: the turned y is chosen as one (0xa67b9b,
+             * 0xa67bae, stored at 0xa67bb9) */
+            Float4A along(FLOAT4_ZERO);
+            along.x = -record.unknown70.z;
+            along.z = record.unknown70.x;
+            /* which side of the normal the way to the second place lies on, over the level alone:
+             * z's product first, and no y is read ahead of the distance's (0xa67b17 to 0xa67b4f,
+             * 0xa67c36) */
             const Float4A way = record.unknown60 - record.unknown50;
-            if (way.x * along.x + way.y * along.y + way.z * along.z < 0.0f)
+            if (way.z * record.unknown70.x - way.x * record.unknown70.z < 0.0f)
                 along = Float4A(-along.x, -along.y, -along.z, along.w);
             record.unknown80 = along;
             record.unknown30 = turnedBy(contact->frame, record.unknown80);
@@ -196,12 +214,14 @@ void FUN_00a67170(Array01343a80<Record01344560> *contacts, Array01343a80<u32> *f
                 if (isNear[0] || isNear[1]) {
                     index = contacts->add(record);
                 } else {
-                    const Float4A offset = middle - record.unknown0;
+                    /* the contact's place, read again behind the calls (0xa671e7 to 0xa671f1) */
+                    const Float4A place(contact->frame.rows[3]);
+                    const Float4A offset = place - record.unknown0;
                     const float distance = offset.x * record.unknown30.x +
                                            offset.y * record.unknown30.y +
                                            offset.z * record.unknown30.z;
                     if (distance >= 0.0f && distance <= record.unknownb0 &&
-                        distanceBetween(middle, record.unknown0 + record.unknown30 * distance) <=
+                        distanceBetween(place, record.unknown0 + record.unknown30 * distance) <=
                             contact->x)
                         index = contacts->add(record);
                 }

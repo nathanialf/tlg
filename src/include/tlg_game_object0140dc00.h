@@ -733,6 +733,15 @@ class Object016d5ce0 /* derived name */
     void takePoses(int frame);
     void copyFrames(int to, int from);
 
+    /* derived name: one frame of every set drawn back toward another by a weight; in line twice in FUN_01114f30, for the
+     * members at +0xf40 (0x1122ece to 0x1122f4e) and +0x1370 (0x11230bc to 0x112312e); defined in func_0113d440.cpp */
+    void drawBack(int to, int from, float weight);
+
+    /* derived name: one frame of every set given to the model's poses, the other way of takePoses(); in line six times in
+     * FUN_01114f30 (0x11241c0, 0x11242f0, 0x1124420, 0x1124550, 0x1124680, 0x11247b0); defined in func_0113d440.cpp, the
+     * unit of the VECTOR_W it reads */
+    void givePoses(int frame);
+
     /* derived name: Object016d4d28's member of the address (tlg_game_object016d4d28.h), called on this
      * class too (0x111645a, 0x1116627, 0x11167d1, 0x111698c, 0x1116b3f) */
     void FUN_013e7a70(const Frame016c1128 *root, int pose);
@@ -882,6 +891,16 @@ class Object016d5d70 : public Object016d5ce0 /* derived name */
      * 0x11166ed); defined in func_0113d440.cpp */
     void poseUnder(const Frame016c1128 &under);
 
+    /* derived names: the same with the frame the limb's end goes to kept; then the limb solved for
+     * that frame and the keys set from the record; each in line twice in FUN_01114f30 (0x11233fe to
+     * 0x11235a9 and 0x112374a to 0x1123919; 0x11235ae to 0x1123745 and 0x112391e to 0x1123aba) */
+    void poseBetween(const Frame016c1128 &under, const Frame016c1128 &end);
+    void reachEnd();
+
+    /* derived name: not written; the current record's limb turned to reach a frame, INFERRED from its
+     * place between the limb's making and the keys' (0x11235b4) */
+    void FUN_0113d700(const Frame016c1128 &end);
+
   protected:
     int unknown9c;                            /* +0x9c: in the base's tail padding; 0 */
     Frame016c1128 framea0;                    /* +0xa0 */
@@ -920,6 +939,16 @@ class Object016d5dc0 : public Object016d5ce0 /* derived name */
     /* derived name: Object016d5d70's poseUnder over this class's record; in line twice in
      * FUN_01114f30 (0x11166f2 to 0x1116897, 0x111689c to 0x1116a52); defined in func_0113d440.cpp */
     void poseUnder(const Frame016c1128 &under);
+
+    /* derived names: Object016d5d70's two over this class's record; each in line twice in
+     * FUN_01114f30 (0x1123aba to 0x1123c89 and 0x1123e2a to 0x1123ff9; 0x1123c8e to 0x1123e25 and
+     * 0x1123ffe to 0x112419a) */
+    void poseBetween(const Frame016c1128 &under, const Frame016c1128 &end);
+    void reachEnd();
+
+    /* derived name: not written; Object016d5d70's FUN_0113d700 over this class's record, INFERRED
+     * from its place (0x1123c94) */
+    void FUN_0142ed50(const Frame016c1128 &end);
 
     /* slot 3: the model kept at +0x8 and the int at +0x9c (FUN_014328e0,
      * leaf_014328e0.cpp, holds the body); the key function, defined in
@@ -1054,106 +1083,6 @@ class Part016d5ce0 : public Object016d5ce0 /* derived name */
     float cosines[7];                      /* +0x15c: their cosines */
     float unknown178[7];                   /* +0x178 */
 };
-
-struct Element016d5cb0;
-
-/* derived names: the position and the rotation (32 bytes) an element of
- * Object016d5cb0's array points at; FUN_01435930 (func_0113d440.cpp) places
- * it again, its position, then its rotation */
-struct Frame01435930 { /* derived name */
-
-    /* a copy is the two vectors one after the other (two 16-byte moves at
-     * 0x1435972 and at 0x1435a25, the other frame's address read once) */
-    Frame01435930(const Frame01435930 &other)
-    {
-        position = other.position;
-        rotation = other.rotation;
-    }
-
-    Frame01435930 &operator=(const Frame01435930 &other)
-    {
-        position = other.position;
-        rotation = other.rotation;
-        return *this;
-    }
-
-    Float4A position; /* +0x0 */
-    Float4A rotation; /* +0x10 */
-};
-
-/* derived names: an element of Object016d5cb0's array at +0x1a8: 0x180
- * bytes, 16-byte aligned (FUN_0113e450, the array made 7 long, builds each
- * one and then sets it as reset() does). The members' widths and first values
- * are the constructor's stores (0x113e4ef to 0x113e5ea); the pointers' types
- * are not traced. */
-struct Element016d5cb0 { /* derived name */
-
-    /* the members in their order, each VECTOR_W one aligned store (as
-     * Slot013cd320's, tlg_game_object00c1b7f0.h), then reset(), whose stores
-     * follow (0x113e5f3 to 0x113e6bd); +0xc0, +0x134 and +0x170 are left as
-     * they are */
-    Element016d5cb0() : unknown0(0), unknown8(0), frame(0), unknown18(0), unknown20(0)
-    {
-        _mm_store_ps(&unknown70.x, VECTOR_W.v);
-        unknown80 = Float4(120.0f, 120.0f, 120.0f, 120.0f);
-        unknown90 = 0.0f;
-        reach94 = 0.0f;
-        _mm_store_ps(&unknowna0.x, VECTOR_W.v);
-        _mm_store_ps(&unknownb0.x, VECTOR_W.v);
-        _mm_store_ps(&unknownd0.x, VECTOR_W.v);
-        _mm_store_ps(&unknowne0.x, VECTOR_W.v);
-        _mm_store_ps(&unknownf0.x, VECTOR_W.v);
-        _mm_store_ps(&unknown100.x, VECTOR_W.v);
-        _mm_store_ps(&unknown110.x, VECTOR_W.v);
-        _mm_store_ps(&unknown120.x, VECTOR_W.v);
-        unknown130 = 0;
-        _mm_store_ps(&unknown140.x, _mm_setzero_ps());
-        unknown150 = _mm_setzero_ps();
-        _mm_store_ps(&unknown160.x, _mm_setzero_ps());
-        reset();
-    }
-
-    /* inlined in FUN_0113e450 and FUN_0141ea00 (func_0113d440.cpp, over
-     * that unit's VECTOR_X and VECTOR_W) */
-    void reset(); /* derived name */
-
-    void *unknown0;          /* +0x0 (0x1112244) */
-    void *unknown8;          /* +0x8 (0x111224e) */
-    Frame01435930 *frame;    /* +0x10: placed again by FUN_01435930 */
-    int unknown18;           /* +0x18: the element's place in the array (0x1112259, 0x11122a0) */
-    void *unknown20;         /* +0x20 (0x111226e) */
-    Frame016c1128 unknown30; /* +0x30 (0x1428e57, 0x1428e63) */
-    Frame016c1128 unknown50; /* +0x50 (0x1428e71, 0x1428e7f) */
-    Float4A unknown70;       /* +0x70: the turn FUN_01435930 takes without its flag */
-    Float4 unknown80;        /* +0x80: 120 four times from the constructor (0x14296b5) */
-    float unknown90;         /* +0x90: 0 from the constructor, one store with the next */
-    float reach94;           /* +0x94: how far FUN_01435930 moves the frame along its x axis */
-    Float4A unknowna0;       /* +0xa0 */
-    Float4A unknownb0;       /* +0xb0 */
-    float unknownc0;         /* +0xc0: one 32-bit move from the parameters (0x1115447) */
-    u8 unknownc4[0xc];
-    Float4A unknownd0;  /* +0xd0 */
-    Float4A unknowne0;  /* +0xe0 (0x11228b1) */
-    Float4A unknownf0;  /* +0xf0 (0x1112481) */
-    Float4A unknown100; /* +0x100 */
-    Float4A unknown110; /* +0x110 */
-    Float4A unknown120; /* +0x120 */
-    int unknown130;     /* +0x130 (0x11154c3) */
-    u8 unknown134[0xc];
-    Float4A unknown140; /* +0x140 */
-    Vec4 unknown150;    /* +0x150 */
-    Float4A unknown160; /* +0x160 */
-    u8 unknown170[0x10];
-};
-
-static_assert(offsetof(Element016d5cb0, frame) == 0x10 &&
-                  offsetof(Element016d5cb0, unknown70) == 0x70 &&
-                  offsetof(Element016d5cb0, reach94) == 0x94 &&
-                  offsetof(Element016d5cb0, unknownd0) == 0xd0 &&
-                  offsetof(Element016d5cb0, unknown110) == 0x110 &&
-                  offsetof(Element016d5cb0, unknown140) == 0x140 &&
-                  sizeof(Element016d5cb0) == 0x180,
-              "Element016d5cb0");
 
 /* derived names: the class whose vtable is at 0x16d5d38 (five slots: slot 1
  * 0x1431ca0, slots 3 and 4 its own; stored by FUN_0110cc00), over

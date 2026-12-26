@@ -298,6 +298,8 @@ class Object016c0ed8 : public Object00c1b7f0, public Object013cd320 /* derived n
     void readRate();
     float stepLegs();
     int staysPut(int foot);
+    void layLeg(Track016d5458 leg, const FootHits &found, int foot);
+    bool groundFoot(int foot, const FootHits &found, int &stays);
     Float4A underFoot(const FootHits &found, int foot, bool isHit, bool isFree,
                       const Frame016c1128 &stand) const;
 };

@@ -303,16 +303,18 @@ void Object016ac7c8::FUN_00719c40(float elapsed)
     Object016b8c98 *character = 0; /* derived name: the node as its model's class */
     /* two answers tested together at 0x71b26a: that the node is of the model's type (the base's
      * [rsp + 0x90]: 1 at 0x719e08, 0 at 0x719de1 and 0x719e8a) and that there is a node (r12b: 1 at
-     * 0x719eaa, 0 at 0x719e7c), joined by the 8-bit `and` at 0x71b272 */
-    const bool hasModel = holder && holder->isKindOf(D_59453d8);
+     * 0x719eaa, 0 at 0x719e7c), joined by the 8-bit `and` at 0x71b272. The node is tested once
+     * (0x719d9a), as in FUN_007204d0 */
+    bool hasModel = false;
     bool hasNode = false;
-    if (hasModel) {
-        character = static_cast<Object016b8c98 *>(holder);
-        model = FUN_00ca2f80(holder);
-        child = FUN_00ca30a0(holder);
-    }
     if (holder) {
         hasNode = true;
+        if (holder->isKindOf(D_59453d8)) {
+            character = static_cast<Object016b8c98 *>(holder);
+            model = FUN_00ca2f80(holder);
+            child = FUN_00ca30a0(holder);
+            hasModel = true;
+        }
         /* 0x719eb7 to 0x719ecd: the component kept, and the address of its pose (+0xa0) beside it */
         if (CharacterAnimationExt *found =
                 static_cast<CharacterAnimationExt *>(holder->component(D_57db090))) {
@@ -493,7 +495,7 @@ void Object016ac7c8::FUN_00719c40(float elapsed)
      * animation holds at +0x98 (0x71b27b), bit 0 of the node's word at +0x24 (0x71b28a) and a mass
      * that is not at or under 0.00001 (`vucomiss` with the constant first, then `jae` out:
      * 0x71b295 to 0x71b2a6) */
-    if (model && (hasModel & hasNode) && unknown98 && (holder->unknown24 & 1) &&
+    if (model && hasModel && hasNode && unknown98 && (holder->unknown24 & 1) &&
         !(mass <= 0.00001f)) {
         /* 0x71b2ac to 0x71b344: the commands' turn and move put back to this file's VECTOR_W, each
          * from both its 64-bit halves as four words (0x71b2db to 0x71b338), then the two vectors at
@@ -817,9 +819,8 @@ void Object016ac7c8::FUN_00719c40(float elapsed)
                         lowest = lowest < corner.y ? lowest : corner.y;
                     }
                 }
-                const float below = -lowest;
-                if (!(below <= 0.0f))
-                    rayEnd = -below - ownEnd;
+                if (!(-lowest <= 0.0f))
+                    rayEnd = lowest - ownEnd;
             }
             /* 0x71cb27 to 0x71cd21: what the association moves the ray by, eased as the start is
              * unless bit 8 is set (0x71cb27), and turned as the step leaves the character */

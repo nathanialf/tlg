@@ -36,10 +36,10 @@ void setPoint(Float4A &position, float x, float y, float z);
 Float4A sideOf(Float4A direction);
 
 /* derived name: a direction or its opposite, the one that does not go against a way. Defined in
- * leaf_0029e4a0.cpp; in line at the link in FUN_00a6d870 (0xa6db81 to 0xa6dbca) and in FUN_00a67170
- * (0xa67b37 to 0xa67bbf): in both the way is the first factor of each product (0xa6db81, 0xa6db85;
- * 0xa67b43, 0xa67b4b), so its lanes were read behind the direction's; that it is a function of
- * another file is INFERRED from that */
+ * leaf_0029e4a0.cpp; in line at the link in FUN_00a6d870 (0xa6db81 to 0xa6dbca): the way is the
+ * first factor of each product there (0xa6db81, 0xa6db85), so its lanes were read behind the
+ * direction's; that it is a function of another file is INFERRED from that. FUN_00a67170 turns its
+ * direction in its own body (0xa67b17 to 0xa67bbf) */
 Float4A turnedToward(const Float4A &direction, const Float4A &way);
 
 /* derived name: the way from a point to a corner */

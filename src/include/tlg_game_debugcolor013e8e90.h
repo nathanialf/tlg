@@ -44,4 +44,11 @@ struct JointDraw013e8e90 { /* derived name */
  * is still called for its argument, 0x13e8ec3, 0x13e8f9b, 0x13e9073) */
 static inline void drawAxis(const AxisValue01353470 &, const Float4A &) {}
 
+/* derived name: a colour drawn solid, its own alpha left out (0x1039773 to 0x103978c, 0x103991e to
+ * 0x1039937; 0x1122214 to 0x1122233) */
+static inline Float4A solid(const Float4A &colour)
+{
+    return Float4A(colour.x, colour.y, colour.z, 1.0f);
+}
+
 #endif

@@ -13,6 +13,7 @@
 #include "tlg_game_object016ba7c0.h"
 #include "tlg_game_object016ba7f8.h"
 #include "tlg_game_object016d3628.h"
+#include "tlg_game_point007560c0.h"
 #include "tlg_game_rows0134b9f0.h"
 #include "tlg_game_soundlistenerext.h"
 #include "tlg_game_vector.h"
@@ -762,12 +763,9 @@ void Object00eb3c90::FUN_00eb6be0(Object016ba7f8 *emitter) /* derived name */
                     point = nearest;
                     /* the way from the point to the frame's offset (0xeb8b10 to
                  * 0xeb8b55, 0xeb8b99), its length the same way (0xeb8b91 to
-                 * 0xeb8bd6) */
-                    const Float4 &to = frame->offset;
-                    const float wx = to.x - point.x;
-                    const float wy = to.y - point.y;
-                    const float wz = to.z - point.z;
-                    distance = sqrtf(wx * wx + wy * wy + wz * wz);
+                 * 0xeb8bd6). The point goes in as its three lanes, made floats
+                 * ahead of the offset's reads (0xeb8b1d, 0xeb8b21, 0xeb8b40) */
+                    distance = ::distance(frame->offset, point.x, point.y, point.z);
                     /* the point kept by the emitter, with 1 at +0x150 and 1.0 as
                  * the move factor (0xeb8b59 to 0xeb8b85): its four floats one
                  * by one (four dword stores, 0xeb8b65 to 0xeb8b7d, out of the
@@ -794,19 +792,8 @@ void Object00eb3c90::FUN_00eb6be0(Object016ba7f8 *emitter) /* derived name */
              * 4.0 (0xeb8d32 to 0xeb8d47, 4.0 at 0x14da110) and set (FUN_00ed7550 at 0xeb8d4b) */
                 float pitch = emitter->pitch;
                 if (emitter->flags & 0x20) {
-                    const Float4 &from = frame->offset;
-                    const Float4 &step = frame->unknown70;
-                    /* the second distance's two places are each made whole, the frame's
-                 * (0xeb8c52, 0xeb8c65, 0xeb8c6a) and the point's (0xeb8c73, 0xeb8c7c,
-                 * 0xeb8cd0), before the one is taken from the other (0xeb8c99, 0xeb8c9d,
-                 * 0xeb8cdd). The present way is made first (0xeb8c5b, 0xeb8c60, 0xeb8c6f);
-                 * the lengths are terms of the sum (0xeb8d19, 0xeb8d1d) */
-                    const Float4A now = from - point;
-                    const float later = pointDistance(from + step, point + motion.linear);
-                    /* the present way's squares are summed y and z first, then x (0xeb8c91,
-                     * 0xeb8c95), as dotProduct()'s are */
-                    pitch = 343.2f / (later + 343.2f - sqrtf(dotProduct(now, now))) * pitch *
-                            doppler2e8;
+                    /* the ratio is the listener's frame's own (0xeb8c1e to 0xeb8d21) */
+                    pitch = frame->dopplerRatio(point, motion.linear) * pitch * doppler2e8;
                 }
                 FUN_00ed7550(entry->handle(), pitch < 0.0f ? 0.0f : pitch < 4.0f ? pitch : 4.0f);
                 /* the owner's id at +0x80 (`cmp dword

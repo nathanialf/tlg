@@ -1,4 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_aim010c25d0.h"
 #include "tlg_game_array.h"
 #include "tlg_game_array01343a80.h"
 #include "tlg_game_axis01353470.h"
@@ -1521,7 +1522,7 @@ inline void Axes016d5cb0::reset()
     unknown10 = VECTOR_W;
     unknown20 = VECTOR_X;
     unknown30 = VECTOR_X;
-    unknown40 = 0;
+    unknown40 = 0.0f;
 }
 
 inline void Element016d5cb0::reset()
@@ -2527,6 +2528,33 @@ inline void Object016d5ce0::copyFrames(int to, int from)
         setFrame(sets28.at(i).frames.at(to), sets28.at(i).frames.at(from));
 }
 
+inline void Object016d5ce0::drawBack(int to, int from, float weight)
+{
+    for (unsigned i = 0; i < count; ++i) {
+        Frame016c1128 &frame = sets28.at(i).frames.at(to);
+        JointFrame013eb0a0 between;
+        FUN_00f861d0(between, sets28.at(i).frames.at(from), frame, weight);
+        setFrame(frame, between);
+    }
+}
+
+/* as FUN_01408960 (func_010c30a0.cpp) gives its frames to its own model: the rotation made a unit, the position with w 1 */
+inline void Object016d5ce0::givePoses(int frame)
+{
+    for (unsigned i = 0; i < count; ++i) {
+        FadeModel013d4610 *const skeleton = model;
+        const Frame016c1128 &given = sets28.at(i).frames.at(frame);
+        const int index = bone(i);
+        const Float4A rotation = given.unknown10.xyzw;
+        skeleton->poses[index].transform.rotation.xyzw = normalizedRotation(rotation);
+        Float4A position;
+        position = given.unknown0;
+        Float4A &target = skeleton->poses[index].transform.position;
+        target = position;
+        target.w = 1.0f;
+    }
+}
+
 /* defined in leaf_0141ec90.cpp and leaf_0141ee00.cpp */
 struct Object0141ec90;
 struct Object0141ee00;
@@ -2582,6 +2610,48 @@ inline void Object016d5d70::poseUnder(const Frame016c1128 &under)
         values80.at(i) = length(sets28.at(i).frames.at(0).unknown0);
     FUN_013e7a70(&frame60, 0);
     FUN_0141ef70();
+    drawKeys(*this, debugColor(0));
+}
+
+inline void Object016d5d70::poseBetween(const Frame016c1128 &under, const Frame016c1128 &end)
+{
+    frame60 = under;
+    framea0 = end;
+    unknowne8 = 2;
+    for (unsigned i = 0; i < count; ++i)
+        values80.at(i) = length(sets28.at(i).frames.at(0).unknown0);
+    FUN_013e7a70(&frame60, 0);
+    FUN_0141ef70();
+    drawKeys(*this, debugColor(0));
+}
+
+inline void Object016d5d70::reachEnd()
+{
+    FUN_0113d700(framea0);
+    FUN_0142e6c0();
+    Object016d5ce0::toLocal(1);
+    drawKeys(*this, debugColor(0));
+    drawKeys(*this, debugColor(0));
+}
+
+inline void Object016d5dc0::poseBetween(const Frame016c1128 &under, const Frame016c1128 &end)
+{
+    frame60 = under;
+    framea0 = end;
+    unknowne8 = 2;
+    for (unsigned i = 0; i < count; ++i)
+        values80.at(i) = length(sets28.at(i).frames.at(0).unknown0);
+    FUN_013e7a70(&frame60, 0);
+    FUN_0141f2a0(reinterpret_cast<JointChain *>(this));
+    drawKeys(*this, debugColor(0));
+}
+
+inline void Object016d5dc0::reachEnd()
+{
+    FUN_0142ed50(framea0);
+    FUN_0142fc20();
+    Object016d5ce0::toLocal(1);
+    drawKeys(*this, debugColor(0));
     drawKeys(*this, debugColor(0));
 }
 
@@ -3496,12 +3566,12 @@ inline void Object016d5cb0::bendToHeld()
         inner.z = lane(fitted.unknown20, 2);
         inner.w = lane(fitted.unknown20, 3);
         FUN_0134b990(&goal.unknown10.xyzw, &inner);
-        inner.x = goal.unknown0.x + inner.x;
-        inner.y = goal.unknown0.y + inner.y;
-        inner.z = goal.unknown0.z + inner.z;
-        lane(fitted.unknown20, 0) = inner.x;
-        lane(fitted.unknown20, 1) = inner.y;
-        lane(fitted.unknown20, 2) = inner.z;
+        const float goalX = goal.unknown0.x + inner.x;
+        const float goalY = goal.unknown0.y + inner.y;
+        const float goalZ = goal.unknown0.z + inner.z;
+        lane(fitted.unknown20, 0) = goalX;
+        lane(fitted.unknown20, 1) = goalY;
+        lane(fitted.unknown20, 2) = goalZ;
         lane(fitted.unknown20, 3) = inner.w;
         /* the two ways from the spring's root, each made one long with no test (0x1121378, 0x11213f8) */
         const float rootX = lane(fitted.unknown0, 0);
@@ -3535,13 +3605,14 @@ inline void Object016d5cb0::bendToHeld()
         inner.z = lane(fitted.unknown10, 2);
         inner.w = lane(fitted.unknown10, 3);
         const Float4A &turnedInner = *FUN_0134b990(&turn, &inner);
-        const Float4A placedInner(turnedInner.x + lane(fitted.unknown0, 0),
-                                  turnedInner.y + lane(fitted.unknown0, 1),
-                                  turnedInner.z + lane(fitted.unknown0, 2), turnedInner.w);
-        lane(fitted.unknown10, 0) = placedInner.x;
-        lane(fitted.unknown10, 1) = placedInner.y;
-        lane(fitted.unknown10, 2) = placedInner.z;
-        lane(fitted.unknown10, 3) = placedInner.w;
+        const Float4A carried(turnedInner.x, turnedInner.y, turnedInner.z, turnedInner.w);
+        lane(fitted.unknown10, 3) = carried.w;
+        const float innerX = carried.x + lane(fitted.unknown0, 0);
+        const float innerY = carried.y + lane(fitted.unknown0, 1);
+        const float innerZ = carried.z + lane(fitted.unknown0, 2);
+        lane(fitted.unknown10, 0) = innerX;
+        lane(fitted.unknown10, 1) = innerY;
+        lane(fitted.unknown10, 2) = innerZ;
         kept = goal;
         /* drawn for the debugger: nothing in this build but the colours made (0x112154b to 0x1121604); which of them is not in the
          * bytes */
@@ -3589,12 +3660,12 @@ inline void Object016d5cb0::bendToHeld()
         inner.z = lane(bent.unknown20, 2);
         inner.w = lane(bent.unknown20, 3);
         FUN_0134b990(&held.unknown10.xyzw, &inner);
-        inner.x = held.unknown0.x + inner.x;
-        inner.y = held.unknown0.y + inner.y;
-        inner.z = held.unknown0.z + inner.z;
-        lane(bent.unknown20, 0) = inner.x;
-        lane(bent.unknown20, 1) = inner.y;
-        lane(bent.unknown20, 2) = inner.z;
+        const float heldX = held.unknown0.x + inner.x;
+        const float heldY = held.unknown0.y + inner.y;
+        const float heldZ = held.unknown0.z + inner.z;
+        lane(bent.unknown20, 0) = heldX;
+        lane(bent.unknown20, 1) = heldY;
+        lane(bent.unknown20, 2) = heldZ;
         lane(bent.unknown20, 3) = inner.w;
         FUN_013f33a0(&part, &turn, 0.35f);
         const float offsetX = lane(bent.unknown10, 0) - lane(bent.unknown0, 0);
@@ -3640,6 +3711,120 @@ inline void Object016d5cb0::bendToHeld()
         FUN_014369d0(unknownc4);
         Object016d5ce0::toLocal(5);
     }
+}
+
+/* derived name: the neck drawn over to its pose 5 by the larger of the two shares its own step and the drawing back are made by (0x1121e3f
+ * to 0x112210c), whole at once from 1 on; the lengths, the frames and the stretches made again from pose 1. Its last frame is kept with
+ * it (0x1122115 to 0x1122140). A member: it writes the lengths and the stretches, which the chain keeps to itself. */
+inline void Object016d5cb0::drawToPose5()
+{
+    const Object0112cbb2 &asked = *source198->owner->unknown460;
+    const float share =
+        std::max(asked.unknown3b94 * asked.unknown3bac * minimum(unknown3a0 * 20.0f, 1.0f),
+                 asked.unknown3ba4 * asked.unknown3be0 * minimum(unknown410[0] * 4.0f, 1.0f));
+    if (share >= 1e-10f) {
+        if (share > 1.0f) {
+            copyFrames(1, 5);
+        } else {
+            for (unsigned i = 0; i < count; ++i) {
+                Frame016c1128 &frame = sets28.at(i).frames.at(1);
+                JointFrame013eb0a0 between;
+                FUN_00f861d0(between, frame, sets28.at(i).frames.at(5), share);
+                setFrame(frame, between);
+            }
+        }
+        for (unsigned i = 0; i < count; ++i)
+            values80.at(i) = length(sets28.at(i).frames.at(1).unknown0);
+        FUN_013e7a70(&frame60, 1);
+        updateStretches();
+    }
+    frames240[3] = frames40.at(6);
+}
+
+/* derived name: a share eased in over its first half and out over its second, as func_00f84b30.cpp's (0xf84720 to 0xf84790) and
+ * func_01061fe0.cpp's; here 0x1122795 to 0x112285b */
+static inline float easeInOutSine(float x)
+{
+    using fade013e7030::easeInSine;
+    using fade013e7030::easeOutSine;
+    return x < 0.5f ? easeInSine(x * 2.0f) * 0.5f : easeOutSine((x - 0.5f) * 2.0f) * 0.5f + 0.5f;
+}
+
+/* derived name: the elements set from the neck's pose 1, how much of what its limits let it each is bent by, and what the seven together
+ * leave of the source's share (0x112228a to 0x1122879) */
+inline void Object016d5cb0::measureBend()
+{
+    frame1c0 = frame60;
+    segmentsOf(*this, 1, elements);
+    float bent = 0.0f;
+    for (int i = 0; i < 7; ++i) {
+        Element016d5cb0 &element = elements[i];
+        const Float4A axis = axisX(product(conjugate(element.unknowna0), element.unknown70));
+        const float angle = degreesOf(axis.x);
+        const Float4 limits(element.unknown80);
+        const float limit = FUN_013e8270(axis.unaligned(), limits);
+        element.unknown20->bent = clamp0113f6f0(angle, 0.0f, limit) / limit;
+        bent += shareOf(elements[i].unknown20->bent, 0.45f, 1.0f);
+    }
+    axes1e0.unknown40 = easeInOutSine(1.0f - bent / 7.0f) * source198->unknownfc;
+
+    /* each element's frame taken anew, then carried along its own x axis and turned (0x1122890 to 0x1122949) */
+    for (int i = 0; i < 7; ++i) {
+        Element016d5cb0 &element = elements[i];
+        element.unknown30.unknown0 = element.frame->position;
+        element.unknown30.unknown10.xyzw = element.frame->rotation;
+        const AxisValue01353470 along = axisX(element.unknown30.unknown10.xyzw);
+        const float reach = element.reach94;
+        element.unknown50.unknown0 =
+            Float4A(reach * along.x + element.unknown30.unknown0.x,
+                    reach * along.y + element.unknown30.unknown0.y,
+                    reach * along.z + element.unknown30.unknown0.z, element.unknown30.unknown0.w);
+        element.unknown50.unknown10.xyzw =
+            product(element.unknown30.unknown10.xyzw, element.unknown70);
+
+        /* the element's own turn as two, the one its x axis makes and what is left about that axis, each made less by how
+         * far the element is bent, then put together again (0x1122969 to 0x1122c40); the elements are read again */
+        Element016d5cb0 &bending = elements[i];
+        const Float4A axis = axisX(bending.unknownd0);
+        Float4A swing(turnTo(axis.unaligned()).xyzw);
+        const Share01112260 &share = *bending.unknown20;
+        const float swingFall = 1.0f - (minimum(share.bent, 0.925f) - 0.15f) / (0.925f - 0.15f);
+        const float swingLeft = share.bent < 0.15f ? 1.0f : swingFall;
+        Float4A lessSwing;
+        FUN_013f33a0(&lessSwing, &swing,
+                     swingLeft * bending.frame->axes.unknown40 *
+                         ((1.0f - share.unknown0[0]) +
+                          share.unknown0[0] *
+                              (1.0f - 0.8f * bending.unknown0->owner->unknown460->unknowna8c8)));
+        Float4A twist(VECTOR_W);
+        const Float4A undone = conjugate(swing);
+        swing = lessSwing;
+        FUN_013439c0(&twist, &undone, &bending.unknownd0);
+        const Share01112260 &twistShare = *bending.unknown20;
+        const float twistFall = 1.0f - (minimum(twistShare.bent, 0.75f) - 0.05f) / (0.75f - 0.05f);
+        const float twistLeft = twistShare.bent < 0.05f ? 1.0f : twistFall;
+        Float4A lessTwist;
+        FUN_013f33a0(&lessTwist, &twist,
+                     twistLeft *
+                         ((1.0f - twistShare.unknown0[0]) +
+                          twistShare.unknown0[0] *
+                              (1.0f - 0.45f * bending.unknown0->owner->unknown460->unknowna8c8)) *
+                         bending.frame->axes.unknown40);
+        twist = lessTwist;
+        bending.unknownd0 = product(swing, twist);
+
+        /* the turn added to the element's, its own taken again from it (0x1122c2d to 0x1122ce4), and the frame the next
+         * element starts from (0x1122cee to 0x1122d1d) */
+        bending.unknown50.unknown10.xyzw =
+            product(bending.unknown50.unknown10.xyzw, bending.unknownd0);
+        bending.unknown70 =
+            product(conjugate(bending.unknown30.unknown10.xyzw), bending.unknown50.unknown10.xyzw);
+        const Element016d5cb0 &placed = elements[i];
+        Frame01435930 &next = *placed.frame; /* read once (0x1122cf5) */
+        next.position = placed.unknown50.unknown0;
+        next.rotation = placed.unknown50.unknown10.xyzw;
+    }
+    FUN_014362f0(1);
 }
 
 /* derived name: the middle of the track's link (0x11158c5 to 0x1115b92). INFERRED as a function of the
@@ -3917,7 +4102,7 @@ inline void Object016c1640::aimGaze(Frame016c1128 &gaze, const Frame016c1128 &up
     unknownf30 = gaze.unknown10.xyzw.vector();
 
     /* what is looked at, out of the space of the frame the gaze's source hangs on */
-    if (member470.unknownc4[0]) {
+    if (member470.unknownc4) {
         const Frame016c1128 &above1c8 = *trackf40.look1a0->source0->frame1c8;
         Float4A goal;
         goal = static_cast<const Float4Data &>(trackf40.frames240[2].unknown0);
@@ -3930,11 +4115,28 @@ inline void Object016c1640::aimGaze(Frame016c1128 &gaze, const Frame016c1128 &up
     }
 }
 
+/* derived name: a frame carried on by another in its own space, in place (0x1123181 to 0x1123209, 0x1123286 to 0x1123312,
+ * 0x1123324 to 0x11233af) */
+static inline void carryOn(Frame016c1128 &placed, const Frame016c1128 &local)
+{
+    Float4A point;
+    point = static_cast<const Float4Data &>(local.unknown0);
+    FUN_0134b990(&placed.unknown10.xyzw, &point);
+    const float x = point.x + placed.unknown0.x;
+    const float y = point.y + placed.unknown0.y;
+    const float z = point.z + placed.unknown0.z;
+    placed.unknown0.x = x;
+    placed.unknown0.y = y;
+    placed.unknown0.z = z;
+    FUN_00616e70(&placed.unknown10.xyzw, &local.unknown10.xyzw);
+}
+
 /* derived name: the step of the bird's gaze: nothing while its control is at rest; the keys of the
  * neck and of the track behind it from the model's pose, the four tracks after them the same way, then
  * the neck's elements and seven frames from the parameters at +0x460 */
-// NONMATCHING: written from the entry to 0x1121e3f (drawToAsked() from 0x1119607 to 0x111cfc6); what
-// follows (to 0x11249ff) is not written.
+// NONMATCHING: written whole (0x1114f30 to 0x11249ff) and not equal: round 2690Q, 64,913 bytes of 64,207. Open: ours is
+// longer by 71 instructions at 0x1117a9e (the walk over the look's three points is kept as a loop in the base) and by 37 at
+// 0x1115f72 (FUN_0113e080 is called there, in line here).
 void Object016c1640::FUN_01114f30()
 {
     Object016d5e30 &fade = member470;
@@ -4008,7 +4210,7 @@ void Object016c1640::FUN_01114f30()
     /* how much of its share each of the neck's seven elements has: none while the source asks for that; else drawn
      * to what the look's first point and the three behind it ask for, each by the turn from the way before it, the
      * last element's first */
-    if (gaze650.look.source0->unknownc4[2]) {
+    if (gaze650.look.source0->unknowncc[0]) {
         for (int i = 0; i < 7; ++i)
             valuesf08.at(i).share = 0.0f;
     } else {
@@ -4135,7 +4337,7 @@ void Object016c1640::FUN_01114f30()
         lane(neck.unknown230, 1) = root60.y;
         lane(neck.unknown230, 2) = root60.z;
         lane(neck.unknown230, 3) = root60.w;
-        if (neck.source198->unknownc4[0])
+        if (neck.source198->unknownc4)
             neck.FUN_014270b0();
         neck.FUN_01428de0();
         neck.FUN_0142c5b0();
@@ -4159,24 +4361,91 @@ void Object016c1640::FUN_01114f30()
         lane(neck.unknown230, 1) = root60.y;
         lane(neck.unknown230, 2) = root60.z;
         lane(neck.unknown230, 3) = root60.w;
-        if (neck.source198->unknownc4[0])
+        if (neck.source198->unknownc4)
             neck.FUN_014270b0();
         neck.FUN_01428de0();
         neck.FUN_0142c5b0();
         command1ac0.poseToAsked();
-        neck.stepReach();
+    }
 
-        /* the neck put under the track's last frame, and its root's place taken again (0x1120ef9 to 0x1120fd3) */
-        neck.FUN_013e7660(track1370.frames40.at(6));
-        Float4A rootNow(neck.sets28.at(0).frames.at(0).unknown0);
-        FUN_0134b990(&neck.frame60.unknown10.xyzw, &rootNow);
-        rootNow.x = neck.frame60.unknown0.x + rootNow.x;
-        rootNow.y = neck.frame60.unknown0.y + rootNow.y;
-        rootNow.z = neck.frame60.unknown0.z + rootNow.z;
-        lane(neck.unknown230, 0) = rootNow.x;
-        lane(neck.unknown230, 1) = rootNow.y;
-        lane(neck.unknown230, 2) = rootNow.z;
-        lane(neck.unknown230, 3) = rootNow.w;
-        neck.bendToHeld();
+    /* from here on both ways are one (0x1119720, 0x111d6c2) */
+    neck.stepReach();
+
+    /* the neck put under the track's last frame, and its root's place taken again (0x1120ef9 to 0x1120fd3) */
+    neck.FUN_013e7660(track1370.frames40.at(6));
+    Float4A rootNow(neck.sets28.at(0).frames.at(0).unknown0);
+    FUN_0134b990(&neck.frame60.unknown10.xyzw, &rootNow);
+    const float rootX = neck.frame60.unknown0.x + rootNow.x;
+    const float rootY = neck.frame60.unknown0.y + rootNow.y;
+    const float rootZ = neck.frame60.unknown0.z + rootNow.z;
+    lane(neck.unknown230, 0) = rootX;
+    lane(neck.unknown230, 1) = rootY;
+    lane(neck.unknown230, 2) = rootZ;
+    lane(neck.unknown230, 3) = rootNow.w;
+    neck.bendToHeld();
+    neck.drawToPose5();
+    neck.FUN_001af750(solid(debugColor(9)),
+                      member470.owner->unknown194 == 1 && (member470.owner->unknown1c0[5] & 2),
+                      0.15f);
+    if (unknown1c0[0] & 0x20) {
+        neck.measureBend();
+        neck.frames240[3] = neck.frames40.at(6);
+        neck.FUN_001af750(solid(debugColor(0)),
+                          member470.owner->unknown194 == 1 && (member470.owner->unknown1c0[5] & 2),
+                          0.15f);
+    }
+
+    /* while the gaze comes in or goes out: the neck and the track behind it drawn back toward the model's pose, and the
+     * two frames the four limbs hang on made again from the source's own along the track's keys (0x1122eb3 to 0x11233fa).
+     * The time is held against 1 twice, below it and not from it on (0x1122ec4, 0x1122f69) */
+    if (member470.time < 1.0f)
+        trackf40.drawBack(1, 0, member470.value);
+    if (!(member470.time >= 1.0f)) {
+        const float share = member470.control->state == 2
+                                ? easeInOutSine(clamp0113f6f0(member470.time, 0.0f, 0.65f) / 0.65f)
+                                : member470.time;
+        track1370.drawBack(1, 0, share);
+        Frame016c1128 head;
+        _mm_store_ps(&head.unknown0.x, member470.unknown20);
+        _mm_store_ps(&head.unknown10.xyzw.x, member470.unknown30);
+        for (int i = 1; i < 7; ++i)
+            carryOn(head, track1370.sets28.at(i).frames.at(1));
+        rig1a60.frames20[0] = head;
+        Frame016c1128 root;
+        _mm_store_ps(&root.unknown0.x, member470.unknown20);
+        _mm_store_ps(&root.unknown10.xyzw.x, member470.unknown30);
+        carryOn(root, track1370.sets28.at(1).frames.at(1));
+        carryOn(root, track1370.sets28.at(0).frames.at(1));
+        rig1a60.frames20[1] = root;
+    }
+
+    /* the four limbs, two under each of the two frames, each to its own end */
+    track1540.poseBetween(rig1a60.frames20[0], rig1a60.set.frames.at(0));
+    track1540.reachEnd();
+    track1670.poseBetween(rig1a60.frames20[0], rig1a60.set.frames.at(1));
+    track1670.reachEnd();
+    track17a0.poseBetween(rig1a60.frames20[1], rig1a60.set.frames.at(2));
+    track17a0.reachEnd();
+    track18d0.poseBetween(rig1a60.frames20[1], rig1a60.set.frames.at(3));
+    track18d0.reachEnd();
+
+    /* the model posed from the six tracks (0x112419a to 0x11248bf) */
+    trackf40.givePoses(1);
+    track1370.givePoses(1);
+    track1540.givePoses(1);
+    track1670.givePoses(1);
+    track17a0.givePoses(1);
+    track18d0.givePoses(1);
+
+    /* what the gaze came to, left for the two others to read (0x11248c5 to 0x1124994) */
+    if (member470.unknownc4 == 1) {
+        unknown460->unknown2124 = member470.unknownc8 * member470.unknownc8;
+        unknown460->unknown2110 = gaze650.look.unknown20;
+        unknown460->unknown212c = gaze650.look.unknownfc.x < 1.0f ? gaze650.look.unknownfc.x : 1.0f;
+        unknown460->unknown2130 = gaze650.reach.unknown88;
+        holder->unknown4a8 = trackf40.unknown398;
+        holder->unknown4ac = trackf40.unknown394;
+        holder->unknown4b0 = gaze650.unknown888;
+        holder->unknown504 = trackf40.unknown410[2] > 0.575f;
     }
 }

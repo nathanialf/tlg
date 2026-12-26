@@ -36,6 +36,10 @@ class SoundListenerFrame /* derived name */
      * holds for an emitter without one (INFERRED from that use) */
     float unknown80;
     float unknown84; /* +0x84 */
+
+    /* the sound's speed over that speed with the way the distance to a place grows in
+     * one step (soundlistenerframe.cpp) */
+    float dopplerRatio(Float4A place, Float4A way) const; /* derived name */
 };
 
 static_assert(offsetof(SoundListenerFrame, rows) == 0x20 &&

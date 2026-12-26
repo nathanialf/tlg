@@ -336,13 +336,11 @@ void Object016ad548::slot6(const Start00774760 *start)
         unknownb0 = rotationY(180.0f).xyzw;
         break;
     }
-    const Float4A back(-rotation.x, -rotation.y, -rotation.z, rotation.w);
-    Float4A turned;
-    FUN_013439c0(&turned, &back, &startRotation);
-    const Float4A held(-unknownb0.x, -unknownb0.y, -unknownb0.z, unknownb0.w);
-    Float4A product;
-    FUN_013439c0(&product, &turned, &held);
-    unknownc0 = product;
+    /* the operands are made in the calls of their results: the result's slot stands ahead of the
+     * inner product's, then the two turned back (0x78ec62, 0x78ebfe, 0x78ec05, 0x78ec69) */
+    unknownc0 =
+        product(product(Float4A(-rotation.x, -rotation.y, -rotation.z, rotation.w), startRotation),
+                Float4A(-unknownb0.x, -unknownb0.y, -unknownb0.z, unknownb0.w));
 }
 
 /* FUN_0078ef00: slot 9 of the vtable at 0x16ad548 (the word at 0x16ad590), handed the step in rsi
@@ -388,8 +386,10 @@ void Object016ad548::slot6(const Start00774760 *start)
  * (0x78ffbc to 0x78fff3) is put behind the step's (0x78fff8 to 0x79003e), as trackMember
  * (func_00775420.cpp) makes its own, and the sides are handed on with it, the step's point and the
  * body, read again (0x790043 to 0x790059). */
-// NONMATCHING: every stretch of the base's 4,479 bytes has its statements; not equal: the order of
-// the lanes' operations at the place (0x78fa5a to 0x78faa6) and at the reference (0x78f149 to 0x78f20f)
+// NONMATCHING: every stretch of the base has its statements; 4,495 bytes of its 4,479, 740 of its 828
+// instructions alike with registers masked; not equal: the reference (0x78f036 to 0x78f20f), the
+// stride's home (0x78f8d0 to 0x78f932), the place (0x78f998 to 0x78faa6), the cut's share
+// (0x78fdfd to 0x78fe05)
 void Object016ad548::slot9(const Start00774760 *step)
 {
     unknown68->rotation.xyzw = Float4A(VECTOR_W);
@@ -433,10 +433,12 @@ void Object016ad548::slot9(const Start00774760 *step)
         Float4A point(aside.x + edge.position.x, aside.y + edge.position.y,
                       aside.z + edge.position.z, edge.position.w);
         Float4A rotation(step->rotationd0.xyzw.unaligned());
-        /* chosen, then copied whole: the lanes of either are moved once behind the choice
-         * (0x78f1c5 to 0x78f1cd) */
+        /* the step's up axis is made ahead of the name's test (its 1.0 is loaded at 0x78f036, the
+         * test is at 0x78f0fc); the reference is chosen, then copied whole: the lanes of either are
+         * moved once behind the choice (0x78f1c5 to 0x78f1cd) */
+        const Float4A risen = upOf(step->rotationd0.xyzw); /* derived name */
         Float4A reference;
-        reference = name138 == D_5818344 ? Float4A(VECTOR_Y) : upOf(step->rotationd0.xyzw);
+        reference = name138 == D_5818344 ? Float4A(VECTOR_Y) : risen;
         const float along =
             reference.x * edge.side.x + reference.y * edge.side.y + reference.z * edge.side.z;
         const float side = step->unknown74;
@@ -482,7 +484,7 @@ void Object016ad548::slot9(const Start00774760 *step)
         if (half)
             own = rotationY(180.0f).xyzw;
         else
-            own = product(own, stepTurn);
+            rotateBy(own, stepTurn); /* its product in the frame's first free slot (0x78f48e) */
         /* read ahead of the joint's search (0x78f4c6), used behind it (0x78f5aa) */
         const Entry00c14000 *transforms = step->transforms;
         const s16 joint = step->skeleton.jointIndex(namefc);
@@ -492,17 +494,14 @@ void Object016ad548::slot9(const Start00774760 *step)
         Float4A foot;
         foot = jointPlace;
         const Float4A left = FUN_0136b280();
-        Float4A turned;
-        FUN_013439c0(&turned, &rotation, &left);
-        Float4A facing;
-        FUN_013439c0(&facing, &turned, &own);
+        /* the operand is made in the call of the result: its slot stands behind the result's
+         * (0x78f5c5 and 0x78f5e5; so at 0x78f61f and 0x78f648, 0x78fa45 and 0x78fa4c) */
+        const Float4A facing = product(product(rotation, left), own);
         const float stride = walker.step;
         const float height = fmodf(jointPlace.y, stride);
         foot.y = height;
-        Float4A turn;
-        FUN_013439c0(&turn, &rotation, &own);
         Float4A offset;
-        FUN_01343bb0(&offset, foot, turn);
+        FUN_01343bb0(&offset, foot, product(rotation, own));
         /* the plane through the start's point: made here (0x78f67b to 0x78f6e6), its four floats kept
          * over the calls (0x78f6b2, 0x78f6ba, 0x78f6de, 0x78f706) for the cut at the end (0x78fd1e,
          * 0x78fd2d, 0x78fd3c, 0x78fd69) */
@@ -538,12 +537,12 @@ void Object016ad548::slot9(const Start00774760 *step)
          * 0x78fae3, 0x78faf7) and stored behind it (0x78fb45 to 0x78fb6d) */
         const Float4A position(goal.x - step->pointe0.x, goal.y - step->pointe0.y,
                                goal.z - step->pointe0.z, goal.w);
-        const Float4A back(-step->rotationd0.xyzw.x, -step->rotationd0.xyzw.y,
-                           -step->rotationd0.xyzw.z, step->rotationd0.xyzw.w);
-        Float4A product;
-        FUN_013439c0(&product, &back, &facing);
+        const Float4A leftOver = /* derived name */
+            product(Float4A(-step->rotationd0.xyzw.x, -step->rotationd0.xyzw.y,
+                            -step->rotationd0.xyzw.z, step->rotationd0.xyzw.w),
+                    facing);
         unknown68->position = position;
-        unknown68->rotation.xyzw = product;
+        unknown68->rotation.xyzw = leftOver;
         trackMember(step);
         const Float4A at(unknown68->position.x + step->pointe0.x,
                          unknown68->position.y + step->pointe0.y,

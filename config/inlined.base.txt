@@ -116,3 +116,5 @@ _Z6sideOf7Float4A
 _Z12turnedTowardRK7Float4AS1_
 # The object registered under a name, a function of leaf_00c6c310_named.cpp, inlined in FUN_00c72290; inferred:
 _Z11objectNamedRK4Name
+# The pitch's ratio of two distances, a member of soundlistenerframe.cpp (no -ffast-math there: the sum at 0xeb8d19 keeps its order), inlined in FUN_00eb6be0 (0xeb8c06 to 0xeb8d29); inferred:
+_ZNK18SoundListenerFrame12dopplerRatioE7Float4AS0_

@@ -1,5 +1,7 @@
 /* src/game/sndx/soundlistenerframe.cpp: a sound emitter's place in the
  * listener's frame (game region; docs/TARGETS.md). */
+#include "tlg_game_direction.h"
+#include "tlg_game_distance.h"
 #include "tlg_game_object016ba7f8.h"
 #include "tlg_game_soundlistenerext.h"
 #include "tlg_libc.h"
@@ -38,4 +40,20 @@ float Object016ba7f8::angleIn(const SoundListenerFrame *frame, Float4A place,
             *width = sqrtf(square) / radius;
     }
     return angle;
+}
+
+/* The sound's speed (343.2 at 0x14da10c) over that speed with the way the distance to a
+ * place grows in one step. No body of its own is found in the executable: FUN_00eb6be0
+ * holds it in line at one place (0xeb8c1e to 0xeb8d21), where the frame's pointer is kept
+ * for its reads of +0x60 to +0x78 (0xeb8c3f to 0xeb8c6a). The frame's place one step on
+ * is made ahead of the present length (0xeb8c52, 0xeb8c65, 0xeb8c6a; 0xeb8ca1 to 0xeb8cd9),
+ * the later length behind it (0xeb8ce9 to 0xeb8d15). The sum stands in the text's order
+ * (0xeb8d19, 0xeb8d1d), as this unit's do. */
+float SoundListenerFrame::dopplerRatio(Float4A place, Float4A way) const /* derived name */
+{
+    const Float4A apart = offset - place;
+    const Float4A next = offset + unknown70; /* derived name */
+    const float now = sqrtf(dotProduct(apart, apart));
+    const float later = pointDistance(next, place + way);
+    return 343.2f / (later + 343.2f - now);
 }
