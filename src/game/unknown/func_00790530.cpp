@@ -194,7 +194,10 @@ static float shareOfWay(const Float4 &side, const Float4A &point, const Float4A 
 // way gone's has its operands turned (0x78e69c); the record's point is one aligned move in the base
 // (0x78e812); in the second share the point's side is summed ahead of the choice of the two ends in
 // the base (0x78e8e0 to 0x78e8f8), behind their loads and from the frame's copy of the point here;
-// the frame is the base's 0x128; 2,979 bytes here (round 2542S)
+// the computed reference's arm stands in other registers and order (0x78e482 to 0x78e4aa) and its
+// 1.0f is loaded inside it here, ahead of the name's compare in the base (0x78e3e0); round 2546S's
+// run, ahead of the edge's index kept in a local: 2,915 bytes, 564 instructions of the base's 577, a
+// frame of 0x118 against the base's 0x128
 void Object016ad548::slot6(const Start00774760 *start)
 {
     Object00774560::slot6(start);
@@ -222,9 +225,9 @@ void Object016ad548::slot6(const Start00774760 *start)
     name138.release();
     if (component)
         name138 = component->name58;
-    Float4A reference;
+    Float4 reference;
     if (name138 == D_5818344) {
-        reference = Float4A(VECTOR_Y);
+        reference = Float4(VECTOR_Y);
     } else {
         const float x = start->rotationd0.xyzw.x;
         const float y = start->rotationd0.xyzw.y;
@@ -235,7 +238,10 @@ void Object016ad548::slot6(const Start00774760 *start)
         reference.y = (y * y - x * x - z * z + w * w) * scale;
         reference.z = scale * ((w * x + z * y) * 2.0f);
     }
-    const PathPoint00b0bbf0 &way = walker.edges[walker.member1c0.unknown58];
+    /* the walker's edge is read once as an integer (0x78e4b9), widened for the element (0x78e4d5),
+     * kept in the frame (0x78e4cf) and read from there for the record (0x78e7a2) */
+    const int current = walker.member1c0.unknown58;
+    const PathPoint00b0bbf0 &way = walker.edges[current];
     bool counted = true;
     if (unknown68->unknown1c18 == 25)
         counted = unknown68->unknown678 == 3 && 0.00001f < unknown68->position.y;
@@ -263,7 +269,7 @@ void Object016ad548::slot6(const Start00774760 *start)
         Record0136ad80 record;
         const bool against =
             reference.x * way.side.x + reference.z * way.side.z + reference.y * way.side.y < 0.0f;
-        record.edge = walker.member1c0.unknown58;
+        record.edge = current;
         record.unknown4 = against;
         const Float4 &target = against ? way.end : way.position;
         record.target = Float4A(target);
@@ -356,9 +362,9 @@ void Object016ad548::slot9(const Start00774760 *step)
     point.z = edge.side.z * distance + edge.position.z;
     point.w = edge.position.w;
     Vector4 rotation(step->rotationd0.xyzw.unaligned());
-    Float4A reference;
+    Float4 reference;
     if (name138 == D_5818344) {
-        reference = Float4A(VECTOR_Y);
+        reference = Float4(VECTOR_Y);
     } else {
         const float x = rotation.floats().x;
         const float y = rotation.floats().y;
