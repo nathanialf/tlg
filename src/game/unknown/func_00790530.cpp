@@ -229,7 +229,7 @@ static void pointOfWay(Float4A *cut, const Float4A &plane, const Float4A &beside
  * left as it is in any other. The rotation at +0xc0 is the made rotation turned back (x, y and z
  * negated, w copied: 0x78ebd8 to 0x78ec36) times the start's (0x78ec3c), times the one at +0xb0
  * turned back the same way (0x78ec41 to 0x78ecaa), stored whole (0x78ecbe). */
-// NONMATCHING: every stretch of the base has its statements; 2,913 bytes of its 2,952, 476 of its 577
+// NONMATCHING: every stretch of the base has its statements; 2,927 bytes of its 2,952, 484 of its 577
 // instructions alike with registers masked; not equal: in the second share the point's place along the
 // side is made behind the ends' whole reads here and ahead of them in the base (0x78e8e0 to 0x78e900);
 // 0x78eb22 stands behind 0x78eb29 here
@@ -266,6 +266,8 @@ void Object016ad548::slot6(const Start00774760 *start)
      * kept in the frame (0x78e4cf) and read from there for the record (0x78e7a2) */
     const int current = walker.member1c0.unknown58;
     const PathPoint00b0bbf0 &way = walker.edges[current];
+    /* taken ahead of the record (0x78e752, 0x78e772), read for the request (0x78e7b1) */
+    Array05943280<Element01367690> &elements = walker.elements;
     bool counted = true;
     if (unknown68->unknown1c18 == 25)
         counted = unknown68->unknown678 == 3 && 0.00001f < unknown68->position.y;
@@ -299,7 +301,7 @@ void Object016ad548::slot6(const Start00774760 *start)
         record.target = against ? way.end : way.position;
         record.id = walker.id;
         record.unknownc = 0.1f;
-        FUN_007a5270(&walker.elements, &record);
+        FUN_007a5270(&elements, &record);
         const PathPoint00b0bbf0 &found = walker.edges[record.found];
         /* the point found is kept by value: its halves are read once (0x78e844,
          * 0x78e848), the low one kept over the call (stored at 0x78e861, read

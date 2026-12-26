@@ -226,7 +226,7 @@ void FUN_00a67170(Array01343a80<Record01344560> *contacts, Array01343a80<u32> *f
  * 0xa6db71), and those two lanes are read whether or not they are used, so the records are references.
  * Its colour is the next one's, each of red, green and blue halved (0xa6dd3c to 0xa6dd6e). It reads
  * this file's own copies of the vector constants (0xa6da1e, 0xa6da34), so it stands here */
-// NONMATCHING: a first draft of the whole body; the base reads the colour byte by byte (0xa6dd3c)
+// NONMATCHING: the base takes the box's lanes from the distance's reads (0xa6d900 to 0xa6d91f)
 void FUN_00a6d870(Array01343a80<Record01344560> *records, Array01343a80<int> *indices,
                   const Record01344560 &next, const Record01344560 &last,
                   const Record0020c3c0 *contact) /* derived name */
@@ -261,8 +261,10 @@ void FUN_00a6d870(Array01343a80<Record01344560> *records, Array01343a80<int> *in
     made.unknown20 = turnedBy(contact->frame, made.unknown70);
     boxSecondSegment(made);
 
-    const u32 colour = next.color.color;
-    made.color = Value0134a530((colour & 0xff000000) | ((colour >> 1) & 0x7f7f7f), 1.0f);
+    const u8 red = next.color.channels[2] / 2;
+    const u8 green = next.color.channels[1] / 2;
+    const u8 blue = next.color.channels[0] / 2;
+    made.color = Value0134a530(next.color.channels[3] << 24 | red << 16 | green << 8 | blue, 1.0f);
     records->add(made);
     indices->push(-1);
 }
@@ -425,10 +427,11 @@ void nearestToContact(Array01343a80<Record01344560> *contacts, const Array01343a
     /* five words of the task's +0x68, whichever record it is for, in two arms on the one test of
      * its pointer (0x209a4a, 0x209a4d): where the task has one, loaded at 0x209a4f to 0x209a5c and
      * kept at 0x209a67 to 0x209a7c; where it has none, 0 for the last and -1 for the others
-     * (0x209a8d to 0x209ab9) */
+     * (0x209a8d to 0x209ab9). INFERRED: the order they are declared in, from the order of those
+     * (+0x64, +0x60, +0x54, +0x50, +0x58) */
+    int unknown58; /* kept in r15d for 0x20be00 */
     int unknown50;
     int unknown54;
-    int unknown58; /* kept in r15d for 0x20be00 */
     int unknown60;
     int unknown64;
     if (extra) {

@@ -494,11 +494,9 @@ extern const char D_15c8db4[7];  /* "Condor" */
 extern const char D_15c676f[21]; /* "cdrA_armor_crack_low" */
 extern const char D_15c6784[20]; /* "cdrA_mask_crack_low" */
 
-struct Object01047010;  /* leaf_01047010.cpp */
 struct Context013e5710; /* leaf_013e5710.cpp */
 
-/* derived names: leaf_01047010.cpp, leaf_013e5710.cpp, func_00f909f0.cpp's not written one */
-void FUN_01047010(Object01047010 *self);
+/* derived names: leaf_013e5710.cpp, func_00f909f0.cpp's not written one */
 void FUN_013e5710(Float4A &out, const Context013e5710 *context);
 void FUN_01046d70(View010ef7f0 *batch); /* leaf_01046d70.cpp */
 void FUN_00f91500(Results013da830 *results, const Result013685a0 *hit, const Float4A *from,
@@ -755,13 +753,82 @@ void layFoot(Results013da830 &results, Track016d5458 &leg, const FootHits &found
     }
 }
 
+/* derived name: the feet laid on their planes and the legs moved to them, in line in FUN_01035ba0
+ * (0x10393c5 to 0x1039bf0). What is returned is how far the body goes down, nothing where the step
+ * is not taken: that zero is made behind the first of the two tests (0x10393cd), apart from the one
+ * its caller has made already (0x10393bb). */
+inline float Object016c0ed8::stepLegs() /* derived name */
+{
+    if (isDisabled(1) || track270.kind() == 7)
+        return 0.0f;
+    /* the step is read in each arm (0x10393fd and 0x1039fc0) and summed in each: the
+     * first store is through `this` (0x1039439), the bounded one through the address
+     * both arms made (0x1039416, 0x1039466) */
+    if (planes10c0[0].unknown24 || planes10c0[1].unknown24)
+        unknown1164 += track270.step() * 2.0f;
+    else
+        unknown1164 += track270.step() * -0.5f;
+    /* by reference to one of the three (0x1039416 to 0x1039466: the two bounds stand in
+     * the frame, rsp + 0xec and rsp + 0xe8, the select takes an address and the value
+     * is copied through it): main's clampTo */
+    unknown1164 = clampTo(unknown1164, 0.0f, 1.0f);
+    if (track270.isRestarted())
+        unknown1164 = 0.0f;
+    Frame016c1128 feet[2];
+    float drops[2];
+    for (int i = 0; i < 2; ++i) {
+        /* a local of its own: it stands where the ray's result stood in the loop above
+         * (rsp + 0x240: 0x1038668, 0x10394d4, 0x1039517) */
+        const Frame016c1128 frame(FUN_01045bf0(planes10c0[i], i, &drops[i]));
+        feet[i] = frame;
+    }
+    FUN_01047160(&unknown1160, fabsf(drops[1]) < fabsf(drops[0]) ? drops[1] : drops[0], 6.0f,
+                 track270.step());
+    if (track270.isRestarted())
+        unknown1160 = 0.0f;
+    Frame016c1128 hip(trackc60.frame(0));
+    const int bone = trackc60.bone(0);
+    FUN_013ce2d0(&hip.unknown0, bone, poses);
+    FUN_013ce660(&hip.unknown10, bone, poses);
+    /* each leg moved with the hip so that its foot reaches its frame, the two one after
+     * the other in line (0x10395fb to 0x10397b0, 0x10397b3 to 0x103995b): a function
+     * called twice stays a function under this compiler (measured, round 2578B) and
+     * the base has none. Each leg is reached through a reference of its own: its calls
+     * go through the table (0x103964b, 0x1039665, 0x1039683, 0x10397b0; 0x1039803,
+     * 0x1039818, 0x1039836, 0x103995b) and its address is made behind its own test
+     * (0x1039603, 0x10397bb). Each leg's draw is drawLeg(), in line. */
+    Track016d5458 &first = trackd50; /* derived name */
+    first.shiftFrames();
+    first.FUN_013e7660(hip);
+    first.Object016d5458::toWorld(0);
+    first.reachTo(feet[0]);
+    first.FUN_013f4950();
+    first.FUN_013f51e0();
+    first.toLocal(1);
+    drawLeg(first);
+    Track016d5458 &second = tracke90; /* derived name */
+    second.shiftFrames();
+    second.FUN_013e7660(hip);
+    second.Object016d5458::toWorld(0);
+    second.reachTo(feet[1]);
+    second.FUN_013f4950();
+    second.FUN_013f51e0();
+    second.toLocal(1);
+    drawLeg(second);
+    if (unknown1164 > 0.0f) {
+        layPoses(trackd50);
+        layPoses(tracke90);
+    }
+    return isDisabled(0x40) ? unknown1160 : 0.0f;
+}
+
 /* derived names: one step of the instance, the run of tlg_game_object016c1520's FUN_010e9860 over
  * its own members: bound and set up in its first pass 1, its first pass handed to FUN_01039fe0;
  * in the others the ground under each foot taken from the rays cast before, the legs moved to it
  * and the body moved by what they went down. */
 // NONMATCHING: its size is not the base's 17,471 bytes (round 2662B). In the feet's loop (0x1037af2) `this` stays in one register, where
-// the base reads it back from the frame, and the set-up of the colour table stands once for the base's two. Three
-// callees' own models (FUN_01047010, FUN_013e5710, the set of hits behind an element's reference) are not joined with
+// the base reads it back from the frame, and the set-up of the colour table stands once for the base's two. Two
+// callees' own models (FUN_013e5710, the set of hits behind an element's reference) are not joined with
 // the ones here: each is reached by a cast that has to go before a row.
 void Object016c0ed8::FUN_01035ba0(Context016b4560 *context) /* derived name */
 {
@@ -840,13 +907,13 @@ void Object016c0ed8::FUN_01035ba0(Context016b4560 *context) /* derived name */
         trackd50.setBone(1, jointIndex(Name(D_15cb083)));
         trackd50.setBone(2, jointIndex(Name(D_15cb078)));
         trackd50.setBone(3, jointIndex(Name(D_15ca25a)));
-        FUN_01047010(reinterpret_cast<Object01047010 *>(&trackd50));
+        trackd50.FUN_01047010();
         tracke90.FUN_013f66a0(self, 1, 3, 0, 2);
         tracke90.setBone(0, jointIndex(Name(D_15cb0dd)));
         tracke90.setBone(1, jointIndex(Name(D_15cb0d0)));
         tracke90.setBone(2, jointIndex(Name(D_15cb0c5)));
         tracke90.setBone(3, jointIndex(Name(D_15ca264)));
-        FUN_01047010(reinterpret_cast<Object01047010 *>(&tracke90));
+        tracke90.FUN_01047010();
 
         /* 0x10371dc to 0x1037318 */
         slopeab0.unknown8 = &recordb60;
@@ -1106,68 +1173,8 @@ void Object016c0ed8::FUN_01035ba0(Context016b4560 *context) /* derived name */
 
             /* 0x10393b3 to 0x1039bf0: the feet and the legs */
             float drop = 0.0f;
-            if (!unknown1008[3] && !isDisabled(1) && track270.kind() != 7) {
-                /* the step is read in each arm (0x10393fd and 0x1039fc0) and summed in each: the
-                 * first store is through `this` (0x1039439), the bounded one through the address
-                 * both arms made (0x1039416, 0x1039466) */
-                if (planes10c0[0].unknown24 || planes10c0[1].unknown24)
-                    unknown1164 += track270.step() * 2.0f;
-                else
-                    unknown1164 += track270.step() * -0.5f;
-                /* by reference to one of the three (0x1039416 to 0x1039466: the two bounds stand in
-                 * the frame, rsp + 0xec and rsp + 0xe8, the select takes an address and the value
-                 * is copied through it): main's clampTo */
-                unknown1164 = clampTo(unknown1164, 0.0f, 1.0f);
-                if (track270.isRestarted())
-                    unknown1164 = 0.0f;
-                Frame016c1128 feet[2];
-                float drops[2];
-                for (int i = 0; i < 2; ++i) {
-                    /* a local of its own: it stands where the ray's result stood in the loop above
-                     * (rsp + 0x240: 0x1038668, 0x10394d4, 0x1039517) */
-                    const Frame016c1128 frame(FUN_01045bf0(planes10c0[i], i, &drops[i]));
-                    feet[i] = frame;
-                }
-                FUN_01047160(&unknown1160, fabsf(drops[1]) < fabsf(drops[0]) ? drops[1] : drops[0],
-                             6.0f, track270.step());
-                if (track270.isRestarted())
-                    unknown1160 = 0.0f;
-                Frame016c1128 hip(trackc60.frame(0));
-                const int bone = trackc60.bone(0);
-                FUN_013ce2d0(&hip.unknown0, bone, poses);
-                FUN_013ce660(&hip.unknown10, bone, poses);
-                /* each leg moved with the hip so that its foot reaches its frame, the two one after
-                 * the other in line (0x10395fb to 0x10397b0, 0x10397b3 to 0x103995b): a function
-                 * called twice stays a function under this compiler (measured, round 2578B) and
-                 * the base has none. Each leg is reached through a reference of its own: its calls
-                 * go through the table (0x103964b, 0x1039665, 0x1039683, 0x10397b0; 0x1039803,
-                 * 0x1039818, 0x1039836, 0x103995b) and its address is made behind its own test
-                 * (0x1039603, 0x10397bb). Each leg's draw is drawLeg(), in line. */
-                Track016d5458 &first = trackd50; /* derived name */
-                first.shiftFrames();
-                first.FUN_013e7660(hip);
-                first.Object016d5458::toWorld(0);
-                first.reachTo(feet[0]);
-                first.FUN_013f4950();
-                first.FUN_013f51e0();
-                first.toLocal(1);
-                drawLeg(first);
-                Track016d5458 &second = tracke90; /* derived name */
-                second.shiftFrames();
-                second.FUN_013e7660(hip);
-                second.Object016d5458::toWorld(0);
-                second.reachTo(feet[1]);
-                second.FUN_013f4950();
-                second.FUN_013f51e0();
-                second.toLocal(1);
-                drawLeg(second);
-                if (unknown1164 > 0.0f) {
-                    layPoses(trackd50);
-                    layPoses(tracke90);
-                }
-                if (isDisabled(0x40))
-                    drop = unknown1160;
-            }
+            if (!unknown1008[3])
+                drop = stepLegs();
 
             /* 0x1039bf0 to 0x1039f50: the body moved up and down with them */
             /* the four lanes zeroed whole and the second set in the arm; the owner's member

@@ -19,7 +19,13 @@ struct Value0134a530 { /* derived name */
      * each of its seven through a value of the class: 0xd0b39e, 0xd0b3ef) */
     Value0134a530(u32 color, float scale) : color(color), scale(scale) {}
 
-    u32 color;   /* +0x0 */
+    /* the word, or its bytes, blue to alpha: FUN_00a6d870 reads each of the four by itself
+     * (0xa6dd3c, 0xa6dd3f, 0xa6dd42, 0xa6dd45) */
+    union {
+        u32 color;      /* +0x0 */
+        u8 channels[4]; /* derived name */
+    };
+
     float scale; /* +0x4 */
 };
 

@@ -981,8 +981,11 @@ void Object00eb3c90::FUN_00eb6be0(Object016ba7f8 *emitter) /* derived name */
                             fraction(acosf(dot * (1.0f / sqrtf(way)) * (1.0f / sqrtf(length))) *
                                      0.15915494f);
                         const float turn0 = fraction(angle0 * 0.15915494f);
+                        /* ahead of the first test: its zero, its 1.0 and its factor are the
+                         * registers the other two were made with (0xeb9968, 0xeb9981,
+                         * 0xeb9986; made at 0xeb98af to 0xeb98bf) */
+                        const float turn1 = fraction(angle1 * 0.15915494f);
                         if (turn >= turn0) {
-                            const float turn1 = fraction(angle1 * 0.15915494f);
                             if (turn1 >= turn)
                                 level = level + (level1 - level) * (turn - turn0) / (turn1 - turn0);
                             else

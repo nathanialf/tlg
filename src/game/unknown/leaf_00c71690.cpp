@@ -6,6 +6,7 @@
 #include "tlg_game_filedata00d44b30.h"
 #include "tlg_game_flagtext00d0c910.h"
 #include "tlg_game_names05949950.h"
+#include "tlg_game_object05945a38.h"
 #include "tlg_game_property00e78f90.h"
 #include "tlg_game_record00c71690.h"
 #include "tlg_game_log.h"
@@ -72,6 +73,57 @@ void Record00c71690::clear()
         places.clear();
     }
     size = 0;
+}
+
+/* derived names: the object of an entry found in the record and put in the
+ * reference (leaf_00d43f90.cpp) */
+int FUN_00d43f90(Member05938c40_38 *record, Ref00503fb0<Object016b9108> *reference,
+                 const Name &entry, int mode);
+
+/* derived name: whether a text has a character in it, 1 or 0: the answer of
+ * the search itself, as NameTable::contains() has it (0xc723b9 in the loop,
+ * 0xc723d0 past its end) */
+static inline int containsCharacter(const char *text, char character)
+{
+    for (; *text; ++text)
+        if (*text == character)
+            return 1;
+    return 0;
+}
+
+/* FUN_00c72290: the places that wait for the object of a name given it, of
+ * the names with a '/' in them alone or of the others alone (0xc723d4). The
+ * object is the one the name names, looked up under the registry's lock,
+ * else it is asked of the resources; a place marked plain takes the pointer,
+ * another a counted reference */
+// NONMATCHING: 1,322 bytes of 1,338, 334 instructions of 336, 178 aligned (round 2678C, r78e). Left: the registers of
+// the bucket, the entry, the name table and the object (r14, r13, r12, r15 there from 0xc722af on); at 0xc7238e the
+// count's address is made and stored ahead of the raise there, behind it here; the slots of the reference and the
+// key (rbp-0x38 and rbp-0x40 there) stand the other way round
+void FUN_00c72290(Record00c71690 *record, int paths) /* derived name */
+{
+    NameTable<Entry00c7abc0, 128>::Iterator each(record->places);
+    Name name;
+    while (Entry00c7abc0 *entry = each.next()) {
+        name = entry->name;
+        const Name key(name);
+        const Place00c781c0 *place = entry->value;
+        if (containsCharacter(key.string(), '/') != paths)
+            continue;
+        D_5945a38->lock201028.lock();
+        Ref00503fb0<Object016b9108> found(key);
+        D_5945a38->lock201028.unlock();
+        if (!found.get())
+            FUN_00d43f90(D_5938c40->unknown38, &found, key, 0);
+        /* read once, ahead of the places (0xc724b8) */
+        Object016b9108 *object = found.get();
+        for (; place; place = place->next) {
+            if (place->unknown10)
+                *static_cast<Object016b9108 **>(place->data) = object;
+            else
+                static_cast<Ref00503fb0<Object016b9108> *>(place->data)->set(object);
+        }
+    }
 }
 
 extern Type00503fb0 *D_5948af8; /* derived name: InstanceCtx's type (leaf_00e10cd0.cpp) */

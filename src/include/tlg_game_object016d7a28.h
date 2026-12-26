@@ -786,6 +786,10 @@ class Object016d5458 : public Object016d5498 /* derived name */
      * (Object016d4c68, tlg_game_object016d4d28.h), the same bytes */
     void FUN_013f51e0();
 
+    /* FUN_01047010 (leaf_01047010.cpp; called twice by FUN_01035ba0): each key's kept frame laid from
+     * its bone's rest pose, then the reach */
+    void FUN_01047010();
+
   protected:
     /* derived name: Object016d4c68's holdWithin (tlg_game_object016d4d28.h) */
     void holdWithin(Float4A &point, const Float4A &root);

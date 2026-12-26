@@ -296,6 +296,7 @@ class Object016c0ed8 : public Object00c1b7f0, public Object013cd320 /* derived n
      * the stay holds a Name of its own (0x1037b1c to 0x1037fe2); the point under a foot,
      * inferred to be one (0x1038c3c to 0x1038e11) */
     void readRate();
+    float stepLegs();
     int staysPut(int foot);
     Float4A underFoot(const FootHits &found, int foot, bool isHit, bool isFree,
                       const Frame016c1128 &stand) const;
