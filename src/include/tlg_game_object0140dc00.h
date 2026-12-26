@@ -732,6 +732,10 @@ class Object016d5ce0 /* derived name */
     void takePoses(int frame);
     void copyFrames(int to, int from);
 
+    /* derived name: Object016d4d28's member of the address (tlg_game_object016d4d28.h), called on this
+     * class too (0x111645a, 0x1116627, 0x11167d1, 0x111698c, 0x1116b3f) */
+    void FUN_013e7a70(const Frame016c1128 *root, int pose);
+
   protected:
     /* derived name: Object016d56e8's layKey, in line four times in
      * FUN_0142fc20 (0x142fc65..) */
@@ -841,6 +845,11 @@ class Object016d5d70 : public Object016d5ce0 /* derived name */
      * current record, FUN_01410130's twin */
     void FUN_0142e6c0(); /* derived name */
 
+    /* derived name: the keys posed under a frame, the lengths between them taken and the current
+     * record's limb set from them; in line twice in FUN_01114f30 (0x111633d to 0x1116528, 0x111652d to
+     * 0x11166ed); defined in func_0113d440.cpp */
+    void poseUnder(const Frame016c1128 &under);
+
   protected:
     int unknown9c;                            /* +0x9c: in the base's tail padding; 0 */
     Frame016c1128 framea0;                    /* +0xa0 */
@@ -875,6 +884,10 @@ class Object016d5dc0 : public Object016d5ce0 /* derived name */
 
     /* FUN_0142fc20 (func_0113d440.cpp; FUN_01114f30 calls it twice): FUN_01400700's form */
     void FUN_0142fc20();
+
+    /* derived name: Object016d5d70's poseUnder over this class's record; in line twice in
+     * FUN_01114f30 (0x11166f2 to 0x1116897, 0x111689c to 0x1116a52); defined in func_0113d440.cpp */
+    void poseUnder(const Frame016c1128 &under);
 
     /* slot 3: the model kept at +0x8 and the int at +0x9c (FUN_014328e0,
      * leaf_014328e0.cpp, holds the body); the key function, defined in
@@ -1129,7 +1142,7 @@ class Object016d5cb0 : public Part016d5ce0 /* derived name */
 {
   public:
     Object016d5cb0()
-        : unknown198(), unknown1c0(_mm_setzero_ps()), unknown1d0(VECTOR_W.v),
+        : looks198(), unknown1c0(_mm_setzero_ps()), unknown1d0(VECTOR_W.v),
           unknown230(_mm_setzero_ps()), unknown300(), unknown350(VECTOR_W), unknown360(VECTOR_W.v),
           unknown370(VECTOR_W.v), unknown380(1.0f, 1.0f, 1.0f, 0.0f), unknown394(0), unknown398(0),
           unknown39c(0), unknown3f0(0), unknown400(), unknown420(_mm_setzero_ps())
@@ -1156,9 +1169,10 @@ class Object016d5cb0 : public Part016d5ce0 /* derived name */
     void FUN_0141ea00();
 
   protected:
-    void *unknown198[2]; /* +0x198: null from the constructor */
-
   public:
+    /* +0x198: null from the constructor; the second read by FUN_01114f30 (0x1116d19), the first INFERRED as its kind */
+    const struct Look016c1640 *looks198[2];
+
     /* +0x1a8: 7 long (FUN_0113e450); its lock 0x110e778; filled by FUN_01114f30 (0x11153d0) */
     Array01343a80<Element016d5cb0> elements;
 

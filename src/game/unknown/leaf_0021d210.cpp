@@ -1,5 +1,6 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_hit0021d210.h"
+#include "tlg_game_trianglenormal.h"
 
 /* derived name: the way from a triangle's first corner to a point, the corner's last lane kept. The corner's three
  * lanes are read first, each into a register the three ways share (0x21d233, 0x21d23d, 0x21d24b ahead of 0x21d238,
@@ -57,12 +58,6 @@ static inline Float4A pointOf(const Vector01063ac0 &corner)
     return Float4A(corner.x, corner.y, corner.z, corner.w);
 }
 
-/* derived name: a point and a corner added, lane by lane (0x21d3d9 to 0x21d3e3, 0x21d3e8 to 0x21d3f2) */
-static inline Float4A added(const Float4A &a, const Vector01063ac0 &b)
-{
-    return Float4A(a.x + b.x, a.y + b.y, a.z + b.z, a.w);
-}
-
 /* a hit filled from a triangle and a place on it: what was met, the place, how much of the second and of
  * the third corner it is, the place made again from those, the direction out of the triangle's middle to
  * its first corner, and its normal */
@@ -100,7 +95,9 @@ void FUN_0021d210(const Vector01063ac0 *corners, QuerySource013da830 *hit, void 
     /* from the middle to the first corner: the sums, the thirds and the differences each three at a time
      * (0x21d3c8 to 0x21d40b) */
     const Float4A corner = pointOf(corners[0]);
-    const Float4A sum = added(added(corner, corners[1]), corners[2]);
+    Float4A sum = corner;
+    sum += corners[1];
+    sum += corners[2];
     const Float4A middle(sum.x * (1.0f / 3.0f), sum.y * (1.0f / 3.0f), sum.z * (1.0f / 3.0f),
                          sum.w);
     Vector01063ac0 outward(corner.x - middle.x, corner.y - middle.y, corner.z - middle.z, corner.w);

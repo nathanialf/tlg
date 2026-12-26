@@ -274,15 +274,17 @@ static inline void boxSecondSegment(Record01344560 &record) /* derived name */
 /* One cell of a contact's grid shown, for a debug build: every cell, or the one of the number asked
  * for (0x20be00 to 0x20be08), a tenth wide: its corners and the first of them again (0x20be80 to
  * 0x20bf4f), less the contact's first float in x and z and through the contact's matrix (0x20bfb0
- * to 0x20c066). Nothing reads the points behind that. INFERRED: which draw took them. The link
- * inlined it in nearestToContact(), its one caller, and the base holds no copy
- * (config/inlined.base.txt): the number is asked in every cell there, which the unit's passes
- * would have asked once, ahead of the cells */
-void drawContactCell(const Record0020c3c0 *contact, u32 x, u32 z, int cell,
-                     int shown) /* derived name */
+ * to 0x20c066), which are read ahead of the corners' walk (0x20be21 to 0x20be60, 0x20bf1e to
+ * 0x20bf99). Nothing reads the points behind that. INFERRED: which draw took them. That it is a
+ * function in line in nearestToContact() is read from its sums, the fourth row added first and x
+ * last (0x20bff9 to 0x20c052) */
+static void drawContactCell(const Record0020c3c0 *contact, u32 x, u32 z, int cell,
+                            int shown) /* derived name */
 {
     if (shown >= 0 && cell != shown)
         return;
+    const Matrix01343ce0 frame = contact->frame;
+    const float middle = contact->x;
     const float left = x * 0.1f;
     const float right = left + 0.1f;
     const float back = z * 0.1f;
@@ -293,8 +295,8 @@ void drawContactCell(const Record0020c3c0 *contact, u32 x, u32 z, int cell,
         Float4A(left, 0.0f, back, 1.0f),
     };
     for (int k = 0; k < 5; ++k) {
-        corners[k] = pointBy(contact->frame, Float4A(corners[k].x - contact->x, corners[k].y,
-                                                     corners[k].z - contact->x, 1.0f));
+        corners[k] = pointBy(
+            frame, Float4A(corners[k].x - middle, corners[k].y, corners[k].z - middle, 1.0f));
         debugDrawPoint(corners[k], k);
     }
 }

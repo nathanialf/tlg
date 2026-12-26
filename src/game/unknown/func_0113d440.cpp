@@ -3,6 +3,7 @@
 #include "tlg_game_array01343a80.h"
 #include "tlg_game_axis01353470.h"
 #include "tlg_game_curve00517a50.h"
+#include "tlg_game_debugcolor013e8e90.h"
 #include "tlg_game_directionto.h"
 #include "tlg_game_fade013d2490.h"
 #include "tlg_game_fade013e7030.h"
@@ -1474,12 +1475,11 @@ inline void Fan016c1640::setDirections(Vector4 &turn)
 
 /* the first part of the member at +0x650 (inlined in FUN_0110cc00) */
 inline Look016c1640::Look016c1640()
-    : source0(0), unknown10(_mm_setzero_ps()), unknown20(lanes(VECTOR_X)),
-      unknown30(lanes(VECTOR_X)), unknown40(0.0f), unknown50(_mm_setzero_ps()), unknown60(0),
-      unknown64(1), unknown68(1), unknown6c(1), unknown70(_mm_setzero_ps()),
-      unknown90(_mm_setzero_ps()), unknowna0(0), sourceb0(0), unknownb8(0), unknownc0(),
-      unknowne0(VECTOR_W.v), unknownf0(0), unknownf4(0), unknownf8(0),
-      unknownfc(1.0f, 1.0f, 10.0f, 2.4f), unknown110()
+    : source0(0), unknown10(), unknown20(lanes(VECTOR_X)), unknown30(lanes(VECTOR_X)),
+      unknown40(0.0f), unknown50(_mm_setzero_ps()), unknown60(0), unknown64(1), unknown68(1),
+      unknown6c(1), unknown70(_mm_setzero_ps()), unknown90(_mm_setzero_ps()), unknowna0(0),
+      sourceb0(0), unknownb8(0), unknownc0(), unknowne0(VECTOR_W.v), unknownf0(0), unknownf4(0),
+      unknownf8(0), unknownfc(1.0f, 1.0f, 10.0f, 2.4f), unknown110()
 {
 }
 
@@ -2522,10 +2522,46 @@ struct Object0141ee00;
 void FUN_0141ec90(Object0141ec90 *self);
 void FUN_0141ee00(Object0141ee00 *self);
 
+/* defined in leaf_0113e920.cpp; the second not written */
+void FUN_0113e920(Float4 &out, const Float4 &v, float nx, float ny, float nz); /* derived name */
+void FUN_0141f490(Gaze016c1640 *self);                                         /* derived name */
+
+/* defined in leaf_0141f2a0.cpp and leaf_0113e080.cpp */
+struct JointChain;
+void FUN_0141f2a0(JointChain *self);
+void FUN_0113e080(Float4A *point, const Float4A *a, const Float4A *b);
+
+/* derived name: a track's keys drawn in a colour: nothing in this build, where its call still makes the
+ * palette for its argument, its table filled with no reader behind (0x1116491, 0x1116656, 0x1116800,
+ * 0x11169bb). INFERRED: the entry asked for, which the bytes do not show */
+static inline void drawKeys(const Object016d5ce0 &, const Float4A &) {}
+
+inline void Object016d5d70::poseUnder(const Frame016c1128 &under)
+{
+    frame60 = under;
+    unknowne8 = 1;
+    for (unsigned i = 0; i < count; ++i)
+        values80.at(i) = length(sets28.at(i).frames.at(0).unknown0);
+    FUN_013e7a70(&frame60, 0);
+    FUN_0141ef70();
+    drawKeys(*this, debugColor(0));
+}
+
+inline void Object016d5dc0::poseUnder(const Frame016c1128 &under)
+{
+    frame60 = under;
+    unknowne8 = 1;
+    for (unsigned i = 0; i < count; ++i)
+        values80.at(i) = length(sets28.at(i).frames.at(0).unknown0);
+    FUN_013e7a70(&frame60, 0);
+    FUN_0141f2a0(reinterpret_cast<JointChain *>(this));
+    drawKeys(*this, debugColor(0));
+}
+
 /* derived name: the step of the bird's gaze: nothing while its control is at rest; the keys of the
  * neck and of the track behind it from the model's pose, the four tracks after them the same way, then
  * the neck's elements and seven frames from the parameters at +0x460 */
-// NONMATCHING: written from the entry to 0x11160db alone; what follows (0x11160e4 to 0x11249ff) is not
+// NONMATCHING: written from the entry to 0x1117942 alone; what follows (0x1117947 to 0x11249ff) is not
 // written.
 void Object016c1640::FUN_01114f30()
 {
@@ -2543,7 +2579,8 @@ void Object016c1640::FUN_01114f30()
     FUN_0141ec90(reinterpret_cast<Object0141ec90 *>(&track1670));
     FUN_0141ee00(reinterpret_cast<Object0141ee00 *>(&track17a0));
     FUN_0141ee00(reinterpret_cast<Object0141ee00 *>(&track18d0));
-    Float4A turn = VECTOR_W.floats();
+    Float4A turn;
+    _mm_store_ps(&turn.x, VECTOR_W.v);
     for (int i = 0; i < 7; ++i) {
         trackf40.elements.at(i).reach94 = unknown460->elementsa3f0[i].reach;
         trackf40.elements.at(i).unknowna0 = unknown460->elementsa3f0[i].unknown10;
@@ -2570,7 +2607,7 @@ void Object016c1640::FUN_01114f30()
     _mm_store_ps(&track1370.frame60.unknown0.x, member470.unknown20);
     _mm_store_ps(&track1370.frame60.unknown10.xyzw.x, member470.unknown30);
     track1370.rig = &rig1a00;
-    for (int i = 0; i < track1370.count; ++i)
+    for (unsigned i = 0; i < track1370.count; ++i)
         track1370.values80.at(i) = length(track1370.sets28.at(i).frames.at(0).unknown0);
     track1370.FUN_01432050(track1370.frame60, 0);
     track1370.scale = track1370.values80.at(3) + track1370.values80.at(4) +
@@ -2634,5 +2671,164 @@ void Object016c1640::FUN_01114f30()
     track1370.frame140.unknown10.xyzw =
         Float4A(rotation.v[0], rotation.v[1], rotation.v[2], rotation.v[3]);
     for (int i = 0; i < 4; ++i)
-        track1370.unknown1a8[i] = 0;
+        track1370.spread1a8[i] = 0.0f;
+
+    /* how far keys 3 to 5 lie off the straight way from key 2 to key 6, in the frame on that way and
+     * scaled by the root of 2: the farthest to each side is kept */
+    for (int i = 3; i < 6; ++i) {
+        /* each point copied whole (0x1116105, 0x1116113, 0x1116121) */
+        Float4A nearest, from, to;
+        _mm_store_ps(&nearest.x, track1370.frames40.at(i).unknown0.vector());
+        _mm_store_ps(&from.x, track1370.frames40.at(2).unknown0.vector());
+        _mm_store_ps(&to.x, track1370.frames40.at(6).unknown0.vector());
+        FUN_0113e080(&nearest, &from, &to);
+        const Float4A &place = track1370.frames40.at(i).unknown0;
+        Float4A away(place.x - nearest.x, place.y - nearest.y, place.z - nearest.z, place.w);
+        const Float4A &local = *FUN_0135b050(&track1370.frame140.unknown10, &away);
+        const float localY = local.y;
+        const float localZ = local.z;
+        if (fabsf(sqrtf(localY * localY + localZ * localZ)) > 1e-5f) {
+            const float acrossZ = fabsf(localZ);
+            const float acrossY = fabsf(localY);
+            static const float D_5ad35b8 = sqrtf(2.0f);
+            const float farZ = D_5ad35b8 * acrossZ;
+            const float farY = D_5ad35b8 * acrossY;
+            const int sideZ = localZ >= 0.0f ? 3 : 2;
+            if (farZ > track1370.spread1a8[sideZ])
+                track1370.spread1a8[sideZ] = farZ;
+            const int sideY = localY >= 0.0f ? 0 : 1;
+            if (farY > track1370.spread1a8[sideY])
+                track1370.spread1a8[sideY] = farY;
+        }
+    }
+
+    /* the two frames the four tracks behind the neck hang on: keys 6 and 0 of the track */
+    rig1a00.frames20[0] = track1370.frames40.at(6);
+    rig1a00.frames20[1] = track1370.frames40.at(0);
+    track1540.poseUnder(rig1a00.frames20[0]);
+    track1670.poseUnder(rig1a00.frames20[0]);
+    track17a0.poseUnder(rig1a00.frames20[1]);
+    track18d0.poseUnder(rig1a00.frames20[1]);
+    rig1a00.set.frames.at(0) = track1540.frames40.at(4);
+    rig1a00.set.frames.at(1) = track1670.frames40.at(4);
+    rig1a00.set.frames.at(2) = track17a0.frames40.at(4);
+    rig1a00.set.frames.at(3) = track18d0.frames40.at(4);
+
+    /* the neck's keys under the first of the two, then what its frames 3 add up to from there */
+    trackf40.FUN_013e7660(rig1a00.frames20[0]);
+    trackf40.FUN_013e7a70(&rig1a00.frames20[0], 0);
+    trackf40.frames240[3] = trackf40.frames40.at(6);
+    Frame016c1128 placed(rig1a00.frames20[0]);
+    float placedX = placed.unknown0.x;
+    float placedY = placed.unknown0.y;
+    float placedZ = placed.unknown0.z;
+    for (int i = 0; i < 7; ++i) {
+        Float4A offset;
+        offset = static_cast<const Float4Data &>(trackf40.sets28.at(i).frames.at(3).unknown0);
+        const Float4A &moved = *FUN_0134b990(&placed.unknown10.xyzw, &offset);
+        placedX += moved.x;
+        placedY += moved.y;
+        placedZ += moved.z;
+        placed.unknown0.x = placedX;
+        placed.unknown0.y = placedY;
+        placed.unknown0.z = placedZ;
+        rotateBy(placed.unknown10.xyzw, trackf40.sets28.at(i).frames.at(3).unknown10.xyzw);
+    }
+    trackf40.frames240[0] = placed;
+
+    /* that frame in the space of the frame the gaze's source hangs on */
+    if (member470.restarted)
+        trackf40.frames240[2] =
+            toParentSpace(trackf40.frames240[0], *trackf40.looks198[1]->source0->frame1c8);
+
+    /* the same way along the seven frames of the parameters */
+    Frame016c1128 along(rig1a00.frames20[0]);
+    float alongX = along.unknown0.x;
+    float alongY = along.unknown0.y;
+    float alongZ = along.unknown0.z;
+    for (int i = 0; i < 7; ++i) {
+        Float4A offset(frames.at(i).unknown0);
+        const Float4A &moved = *FUN_0134b990(&along.unknown10.xyzw, &offset);
+        alongX += moved.x;
+        alongY += moved.y;
+        alongZ += moved.z;
+        along.unknown0.x = alongX;
+        along.unknown0.y = alongY;
+        along.unknown0.z = alongZ;
+        rotateBy(along.unknown10.xyzw, frames.at(i).unknown10.xyzw);
+    }
+    trackf40.frames240[1] = along;
+
+    /* where the neck's root looks: its x axis laid flat across the fade's up, or toward the fade's own
+     * way where little of it is left; then kept near the way of the track's frame set upright */
+    const Frame016c1128 upright(track1370.frame140);
+    Frame016c1128 gaze(Float4A(0.0f, 0.0f, 0.0f, 0.0f), VECTOR_W.floats());
+    const Float4A above = alignedLanes(member470.unknown50);
+    Float4A way(axisX(rig1a00.frames20[0].unknown10.xyzw));
+    Float4A flat;
+    FUN_0113e920(flat.unaligned(), way.unaligned(), above.x, above.y, above.z);
+    way = flat;
+    const float flatLength = sqrtf(way.x * way.x + way.y * way.y + way.z * way.z);
+    if (flatLength > 0.35f) {
+        const float scale = 1.0f / flatLength;
+        way.x = scale * way.x;
+        way.y = scale * way.y;
+        way.z = scale * way.z;
+    } else {
+        way = weighted(member470.unknown40.floats(), way, minimum(flatLength, 0.35f) / 0.35f);
+        const float scale = 1.0f / sqrtf(way.x * way.x + way.y * way.y + way.z * way.z);
+        way.x = scale * way.x;
+        way.y = scale * way.y;
+        way.z = scale * way.z;
+    }
+    const Float4A upward(axisY(upright.unknown10.xyzw));
+    Float4A swing;
+    FUN_01401f60(&swing, &upward, above.unaligned());
+    rotateBy(swing, upright.unknown10.xyzw);
+    const Float4A ahead(axisX(swing));
+    Float4A toward;
+    FUN_0113e970(&toward, &way.unaligned(), &ahead.unaligned(), 0.4f);
+    const float off = degreesOf(toward.x * way.x + toward.y * way.y + toward.z * way.z);
+    if (off > 6.4f) {
+        const float crossX = way.y * toward.z - way.z * toward.y;
+        const float crossY = way.z * toward.x - way.x * toward.z;
+        const float crossZ = way.x * toward.y - way.y * toward.x;
+        const float scale = 1.0f / sqrtf(crossX * crossX + crossY * crossY + crossZ * crossZ);
+        Float4A back;
+        _mm_store_ps(&back.x, VECTOR_W.v);
+        setTurn(back, Float4(scale * crossX, scale * crossY, scale * crossZ, 0.0f),
+                (off + 6.4f) * 0.5f);
+        Float4A held(way);
+        toward = static_cast<const Float4Data &>(*FUN_0134b990(&back, &held));
+    }
+    Matrix010c25d0 gazeMatrix;
+    if (FUN_00f52470(&gazeMatrix, &above, 0.0f, 0.0f, 0.0f, toward.x, toward.y, toward.z, 1)) {
+        Vector4Loop facing;
+        gazeMatrix.getRotation(facing);
+        _mm_store_ps(&gaze.unknown10.xyzw.x, facing.vector());
+    } else {
+        gaze.unknown10.xyzw = Float4A(VECTOR_W);
+    }
+
+    /* the gaze's frame stands a little before and under the first of the two */
+    static const Float4A D_5ad35d0(0.5f, -0.25f, 0.0f, 1.0f);
+    Float4A before0(D_5ad35d0);
+    const Float4A &placed0 = *FUN_0134b990(&gaze.unknown10.xyzw, &before0);
+    const Float4A &root = rig1a00.frames20[0].unknown0;
+    gaze.unknown0 = Float4A(placed0.x + root.x, placed0.y + root.y, placed0.z + root.z, root.w);
+    unknownf20 = gaze.unknown0.vector();
+    unknownf30 = gaze.unknown10.xyzw.vector();
+
+    /* what is looked at, out of the space of the frame the gaze's source hangs on */
+    if (member470.unknownc4[0]) {
+        const Frame016c1128 &above1c8 = *trackf40.looks198[1]->source0->frame1c8;
+        Float4A goal;
+        goal = static_cast<const Float4Data &>(trackf40.frames240[2].unknown0);
+        FUN_0134b990(&above1c8.unknown10.xyzw, &goal);
+        goal.x = above1c8.unknown0.x + goal.x;
+        goal.y = above1c8.unknown0.y + goal.y;
+        goal.z = above1c8.unknown0.z + goal.z;
+        gaze650.look.unknown10.floats().set(goal.x, goal.y, goal.z, goal.w);
+        FUN_0141f490(&gaze650);
+    }
 }

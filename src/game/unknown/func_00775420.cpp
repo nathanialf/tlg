@@ -320,3 +320,8 @@ void Object00774560::trackMember(const Start00774760 *pose)
     }
     unknown24.unknown0 = found;
 }
+
+Float4A operator+(const Vector0077bac0 &v, Float4A point)
+{
+    return Float4A(v.x + point.x, v.y + point.y, v.z + point.z, point.w);
+}

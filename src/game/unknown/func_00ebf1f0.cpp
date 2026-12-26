@@ -2,6 +2,7 @@
 #include "tlg_game_aimslot00fef530.h"
 #include "tlg_game_direction.h"
 #include "tlg_game_dispatcher00c644d0.h"
+#include "tlg_game_distance.h"
 #include "tlg_game_log.h"
 #include "tlg_game_matrix01343890.h"
 #include "tlg_game_module00cb57e0.h"
@@ -706,13 +707,13 @@ void Object00eb3c90::FUN_00eb6be0(Object016ba7f8 *emitter) /* derived name */
             if (emitter->flags & 0x20) {
                 const Float4 &from = frame->offset;
                 const Float4 &step = frame->unknown70;
-                /* the two ways as vectors: the frame's sum (0xeb8c52, 0xeb8c65, 0xeb8c6a) and
-                 * the point's (0xeb8c73, 0xeb8c7c, 0xeb8cd0) are each made whole before the
-                 * one is taken from the other (0xeb8c99, 0xeb8c9d, 0xeb8cdd) */
-                const Float4A way = from - point; /* derived name */
-                const float now = sqrtf(way.x * way.x + way.y * way.y + way.z * way.z);
-                const Float4A next = (from + step) - (point + motion.linear); /* derived name */
-                const float later = sqrtf(next.x * next.x + next.y * next.y + next.z * next.z);
+                /* the second distance's two places are each made whole, the frame's
+                 * (0xeb8c52, 0xeb8c65, 0xeb8c6a) and the point's (0xeb8c73, 0xeb8c7c,
+                 * 0xeb8cd0), before the one is taken from the other (0xeb8c99, 0xeb8c9d,
+                 * 0xeb8cdd). The later one is worked out first: the present one is the last
+                 * term of the sum (0xeb8d19, 0xeb8d1d) */
+                const float later = pointDistance(from + step, point + motion.linear);
+                const float now = pointDistance(from, point);
                 pitch = 343.2f / (later + 343.2f - now) * pitch * doppler2e8;
             }
             FUN_00ed7550(entry->handle(), pitch < 0.0f ? 0.0f : pitch < 4.0f ? pitch : 4.0f);
@@ -882,13 +883,11 @@ void Object00eb3c90::FUN_00eb6be0(Object016ba7f8 *emitter) /* derived name */
                     dirAngle1 < 0.0f ? 0.0f : (dirAngle1 > 3.1415927f ? 3.1415927f : dirAngle1);
                 if (point.x != frame->offset.x || frame->offset.y != point.y ||
                     frame->offset.z != point.z) {
-                    const float wx = frame->offset.x - point.x;
-                    const float wy = frame->offset.y - point.y;
-                    const float wz = frame->offset.z - point.z;
-                    const Float4A along(heading); /* derived name */
-                    const float dot = wx * along.x + wy * along.y + wz * along.z;
-                    const float way = wx * wx + wy * wy + wz * wz;
-                    const float length = along.x * along.x + along.y * along.y + along.z * along.z;
+                    const Float4A away = frame->offset - point; /* derived name */
+                    const Float4A along(heading);               /* derived name */
+                    const float dot = dotProduct(away, along);
+                    const float way = dotProduct(away, away);
+                    const float length = dotProduct(along, along);
                     const float turn = fraction(
                         acosf(dot * (1.0f / sqrtf(way)) * (1.0f / sqrtf(length))) * 0.15915494f);
                     const float turn0 = fraction(angle0 * 0.15915494f);

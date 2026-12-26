@@ -28,9 +28,12 @@ static void putImpulse(const char *string)
             float impulse = sqrtf(x * x + y * y + z * z);
             Name event(String01331840("Impulse.Sound.enter"));
             Name value(String01331840("%s|%.3f", "chainHangerGate_01", impulse));
-            /* read ahead of the post's copies (0xa46007, the first raise at 0xa46036) */
+            /* both read ahead of the post's copies, the dispatcher first
+             * (0xa45ffd, 0xa46007, the first raise at 0xa46036), as in
+             * FUN_00333580 */
+            Dispatcher00c644d0 *links = D_5938c40->links;
             const Object016b85e0 *sender = body->node;
-            D_5938c40->links->post(event, sender->name, value);
+            links->post(event, sender->name, value);
         }
     }
 }
@@ -38,7 +41,7 @@ static void putImpulse(const char *string)
 /* the script C function "Sound_PutImpulse" (its usage "Sound_PutImpulse()";
  * FUN_00a44ab0's registration through FUN_00c87e30, lea at 0xa44c3a). No
  * results. */
-// NONMATCHING: 1145 bytes of 1145, 274 instructions for 276, 199 alike (mini of 126 units, round 2624C);
+// NONMATCHING: 1145 bytes of 1145, 274 instructions for 276, 198 alike (mini of 127 units, round 2634C);
 // every block and call is the base's. Left: the registers: the node in r13 and the body in r12, the base
 // the other way round; the value's index, which the base has in eax over the text's test (0xa45fcc), is a
 // frame slot here, its 0 stored ahead of the first format; and in the post the base keeps the sender's

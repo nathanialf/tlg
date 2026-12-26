@@ -16,4 +16,11 @@
  * Its normal is scaled by the vector's normalize() */
 Vector01063ac0 trianglePlane(Float4Data a, Float4Data b, Float4Data c);
 
+/* a corner added to a point in place, the point's last lane kept. A triangle's middle is its first corner with the
+ * other two added so, one behind the other, at two sites: FUN_00208ba0 (0x209087 to 0x2090cf) and FUN_0021d210
+ * (0x21d3c8 on). That it is a function of a file of its own, taken in line at the link, is inferred from the first:
+ * the first corner's lanes are loaded and the second's added to them, where a unit that sees the whole sum adds
+ * the first to the second. Which file is not known: it stands beside the triangle's plane */
+Float4A &operator+=(Float4A &sum, const Vector01063ac0 &by);
+
 #endif

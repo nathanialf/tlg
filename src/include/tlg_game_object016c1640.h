@@ -30,8 +30,7 @@ class Object016d5e30 /* derived name */
   public:
     Object016d5e30()
         : owner(0), control(0), unknown18(0), unknown20(_mm_setzero_ps()), unknown30(VECTOR_W.v),
-          unknown40(_mm_setzero_ps()), unknown50(_mm_setzero_ps()), value(0.0f), time(0.0f),
-          duration(0.75f), restarted(0)
+          unknown40(), unknown50(), value(0.0f), time(0.0f), duration(0.75f), restarted(0)
     {
     }
 
@@ -46,8 +45,8 @@ class Object016d5e30 /* derived name */
     int unknown18;                /* +0x18 */
     Vec4 unknown20;               /* +0x20: cleared */
     Vec4 unknown30;               /* +0x30: VECTOR_W */
-    Vec4 unknown40;               /* +0x40: cleared */
-    Vec4 unknown50;               /* +0x50: cleared */
+    Vector4 unknown40;            /* +0x40: cleared; a way (0x1117189) */
+    Vector4 unknown50;            /* +0x50: cleared; the up of it (0x111701b) */
     float value;                  /* +0x60 */
     float time;                   /* +0x64 */
     float duration;               /* +0x68: 0.75 */
@@ -68,8 +67,8 @@ class Object016d5d08 : public Object016d5e30 /* derived name */
     Object016d5d08()
         : unknown70(0), unknown80(), unknowna0(0), unknownb0(), unknownc4(),
           factors120{1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f}, unknown158(0),
-          unknown1c0(0.0f), unknown1c4(0), unknown1c8(0), unknown1cc(0), unknown1d0(0),
-          unknown1d4(0), unknown1d8(0.0f)
+          unknown1c0(0.0f), unknown1c4(0), frame1c8(0), unknown1d0(0), unknown1d4(0),
+          unknown1d8(0.0f)
     {
         values140.resize(2);
         values160.resize(7);
@@ -96,9 +95,13 @@ class Object016d5d08 : public Object016d5e30 /* derived name */
     Vec4 unknown80[2]; /* +0x80: cleared */
     int unknowna0;     /* +0xa0 */
     u8 unknowna4[0xc];
-    int unknownb0[4];             /* +0xb0: cleared */
-    Name namec0;                  /* +0xc0 */
-    int unknownc4[23];            /* +0xc4: cleared */
+    int unknownb0[4]; /* +0xb0: cleared */
+    Name namec0;      /* +0xc0 */
+
+  public:
+    int unknownc4[23]; /* +0xc4: cleared; the first read by FUN_01114f30 (0x1117889) */
+
+  private:
     float factors120[8];          /* +0x120: one each */
     Array01343a80<int> values140; /* +0x140: two, cleared */
     void *unknown158;             /* +0x158 */
@@ -108,11 +111,14 @@ class Object016d5d08 : public Object016d5e30 /* derived name */
     Array01343a80<int> values1a8; /* +0x1a8: seven, cleared */
     float unknown1c0;             /* +0x1c0: a float (0x141ec22, 0x141ec55) */
     int unknown1c4;               /* +0x1c4: an int (0x141ec7b) */
-    int unknown1c8;               /* +0x1c8: cleared; this and the next three INFERRED as ints */
-    int unknown1cc;               /* +0x1cc */
-    int unknown1d0;               /* +0x1d0 */
-    int unknown1d4;               /* +0x1d4 */
-    float unknown1d8;             /* +0x1d8: a float (0x141e9ac, 0x141e9e4) */
+
+  public:
+    const Frame016c1128 *frame1c8; /* +0x1c8: null; read by FUN_01114f30 (0x1116d5b, 0x11178b9) */
+
+  private:
+    int unknown1d0;   /* +0x1d0: cleared; this and the next INFERRED as ints */
+    int unknown1d4;   /* +0x1d4 */
+    float unknown1d8; /* +0x1d8: a float (0x141e9ac, 0x141e9e4) */
 };
 
 /* derived names: 0x100 bytes, five of them from +0x880 of Object016c1640: a
@@ -161,7 +167,7 @@ struct Look016c1640 { /* derived name */
 
     Object016d5d08 *source0; /* +0x0: derived name (0x1110299) */
     u8 unknown8[0x8];
-    Vec4 unknown10;    /* +0x10: cleared */
+    Vector4 unknown10; /* +0x10: cleared; written lane by lane (0x1117920) */
     Float4A unknown20; /* +0x20: VECTOR_X */
     Float4A unknown30; /* +0x30: VECTOR_X */
     float unknown40;   /* +0x40: read as a float (0x141f621, 0x141f971) */
@@ -316,7 +322,7 @@ class Track016d5d38 : public Object016d5d38 /* derived name */
 {
   public:
     Track016d5d38()
-        : unknown128(), unknown180(VECTOR_W), unknown190(VECTOR_W), unknown1a8(), unknown1b8(),
+        : unknown128(), unknown180(VECTOR_W), unknown190(VECTOR_W), spread1a8(), unknown1b8(),
           rig(0)
     {
         unknown1a0 = 6.0f;
@@ -335,9 +341,11 @@ class Track016d5d38 : public Object016d5d38 /* derived name */
     Vector4 unknown190;     /* +0x190: whole, then lane by lane (0x110edaa, 0x110edd6) */
     float unknown1a0;       /* +0x1a0: 6 */
     float unknown1a4;       /* +0x1a4: 30 */
-    int unknown1a8[4];      /* +0x1a8: cleared */
-    int unknown1b8[2];      /* +0x1b8: cleared */
-    Rig0113d440 *rig;       /* +0x1c0: the owner's at +0x1a00 (0x11157b9) */
+    /* +0x1a8: cleared; derived name: how far keys 3 to 5 lie off the way from key 2 to key 6, along the
+     * y axis of frame140 (up, down) and along its z axis (down, up) (0x11162cb to 0x1116304) */
+    float spread1a8[4];
+    int unknown1b8[2]; /* +0x1b8: cleared */
+    Rig0113d440 *rig;  /* +0x1c0: the owner's at +0x1a00 (0x11157b9) */
 };
 
 /* derived names: the object at +0x458 of Object016c1640, whose counted

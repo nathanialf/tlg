@@ -39,6 +39,7 @@
 #include "tlg_game_query01345900.h"
 #include "tlg_game_rdnode.h"
 #include "tlg_game_rig00ca30a0.h"
+#include "tlg_game_rotation.h"
 #include "tlg_game_rotationproduct.h"
 #include "tlg_game_scopedlock059458a4.h"
 #include "tlg_game_segment0135ead0.h"
@@ -717,9 +718,7 @@ void Object016ac7c8::FUN_00719c40(float elapsed)
                                          rotDelta.xyzw.w);
                 Quaternion turn;
                 FUN_013439c0(&turn.xyzw, &inverse.xyzw, &delta.rotDelta.xyzw);
-                Quaternion product;
-                FUN_013439c0(&product.xyzw, &commandsRotation.xyzw, &turn.xyzw);
-                commandsRotation = product;
+                rotateBy(commandsRotation.xyzw, turn.xyzw);
                 add(commandsPosition,
                     Float4A(delta.posDelta.x - posDelta.x, delta.posDelta.y - posDelta.y,
                             delta.posDelta.z - posDelta.z, 0.0f));
@@ -731,7 +730,8 @@ void Object016ac7c8::FUN_00719c40(float elapsed)
          * between the limits, as FUN_007204d0 does behind the dynamics (FUN_00725d60, 0x71c448) */
         if (current->unknown24.unknown0) {
             const Quaternion turned = product(step.rotationd0, rotDelta);
-            rotDelta = product(rotDelta, FUN_00725d60(turned, &limits));
+            const Quaternion limited = FUN_00725d60(turned, &limits); /* derived name */
+            rotateBy(rotDelta.xyzw, limited.xyzw);
         }
         current->slot8(&step);
         /* 0x71c48e to 0x71c4f0: the raise the step before left at +0x1b90 taken into the move, where
@@ -805,8 +805,8 @@ void Object016ac7c8::FUN_00719c40(float elapsed)
                         unknown1320,
                     };
                     for (int i = 0; i < 8; i++) {
-                        const float height = turnedPoint(corners[i], stepTurn.xyzw).y;
-                        lowest = lowest < height ? lowest : height;
+                        const Float4A corner = turnedPoint(corners[i], stepTurn.xyzw);
+                        lowest = lowest < corner.y ? lowest : corner.y;
                     }
                 }
                 const float below = -lowest;
@@ -863,7 +863,7 @@ void Object016ac7c8::FUN_00719c40(float elapsed)
             if (sensors.recordC0.groundAngles.PitchAngle < 0.0f) {
                 Quaternion pitch;
                 FUN_013503a0(&pitch, sensors.recordC0.groundAngles.PitchAngle);
-                turn = product(turn, pitch);
+                rotateBy(turn.xyzw, pitch.xyzw);
             }
             FUN_00774fd0(&GroundFrontJumpRay, turn, step.pointe0, this);
         }
@@ -1094,7 +1094,7 @@ void Object016ac7c8::FUN_00719c40(float elapsed)
                         const float gainedX = movedPlace.x - stepPlace.x;
                         const float gainedY = movedPlace.y - stepPlace.y;
                         const float gainedZ = movedPlace.z - stepPlace.z;
-                        rotDelta = product(rotDelta, gainedTurn);
+                        rotateBy(rotDelta.xyzw, gainedTurn.xyzw);
                         posDelta.x += gainedX;
                         posDelta.y += gainedY;
                         posDelta.z += gainedZ;

@@ -192,7 +192,7 @@ void Object016ac8c8::slot7(Start00774760 *pose)
         const float time = held && held->convergeTime >= 0.0f
                                ? held->convergeTime
                                : GravityAccelerationConvergeToZeroTime;
-        const float speed = (Vector0077bac0(fallVelocity) + scale * inheritVelocity).y;
+        const float speed = (fallVelocity + Vector0077bac0(scale * inheritVelocity)).y;
         const float gravity = pose->acceleration.y;
         const float threshold = std::min(-limit.y - 0.5f * time * gravity, 0.0f);
         float share = 1.0f;

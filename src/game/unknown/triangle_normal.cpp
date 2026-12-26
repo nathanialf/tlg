@@ -1,4 +1,5 @@
-/* src/game/unknown/triangle_normal.cpp: the plane of a triangle (tlg_game_trianglenormal.h). derived names */
+/* src/game/unknown/triangle_normal.cpp: the plane of a triangle and the sum of its corners
+ * (tlg_game_trianglenormal.h). derived names */
 #include "tlg_game_trianglenormal.h"
 
 Vector01063ac0 trianglePlane(Float4Data a, Float4Data b, Float4Data c) /* derived name */
@@ -17,4 +18,12 @@ Vector01063ac0 trianglePlane(Float4Data a, Float4Data b, Float4Data c) /* derive
     normal.normalize();
     return Vector01063ac0(normal.x, normal.y, normal.z,
                           -(normal.x * a.x + normal.y * a.y + normal.z * a.z));
+}
+
+Float4A &operator+=(Float4A &sum, const Vector01063ac0 &by)
+{
+    sum.x += by.x;
+    sum.y += by.y;
+    sum.z += by.z;
+    return sum;
 }

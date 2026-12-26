@@ -98,11 +98,11 @@ inline Float4A operator/(const Float4A &v, float s)
 
 /* derived names: the same with the vector first, its lanes read before the
  * point's (0x7a9777 to 0x7a97a3: the point's lanes in registers, the
- * vector's added from memory; Reassociate puts the later load first) */
-inline Float4A operator+(const Vector0077bac0 &v, const Float4A &point)
-{
-    return Float4A(v.x + point.x, v.y + point.y, v.z + point.z, point.w);
-}
+ * vector's added from memory; Reassociate puts the later load first). Defined
+ * in func_00775420.cpp and in line at the link: FUN_0078ef00 keeps the point it
+ * hands on whole over its calls (0x78f3d4, 0x78f673) and takes the w out of
+ * that copy (0x78f972) */
+Float4A operator+(const Vector0077bac0 &v, Float4A point);
 
 /* derived names: a tracker of the body's (+0x50e0): its value at +0x30
  * set by slot 17 of the holders, the whole cleared to its start when the

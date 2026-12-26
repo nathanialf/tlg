@@ -391,11 +391,9 @@ void Object016ad548::slot6(const Start00774760 *start)
  * (0x78ffbc to 0x78fff3) is put behind the step's (0x78fff8 to 0x79003e), as trackMember
  * (func_00775420.cpp) makes its own, and the sides are handed on with it, the step's point and the
  * body, read again (0x790043 to 0x790059). */
-// NONMATCHING: every stretch of the base's 4,479 bytes has its statements; not equal: the nearer end
-// is kept whole in the base (0x78f3d4) and its w read out of that copy (0x78f972), its lanes apart
-// here; the rotation at +0xb0 is stored at its member's offset here, through a register in the base
-// (0x78f4a8); the start's point and the side are read by turns here, ahead of the share's products
-// in the base (0x78f67b)
+// NONMATCHING: every stretch of the base's 4,479 bytes has its statements; not equal: the rotation
+// chosen for +0xb0 is kept in the frame here, in a register in the base (0x78f472 to 0x78f4a8); the
+// start's point and the side are read by turns here, ahead of the share's products in the base (0x78f67b)
 void Object016ad548::slot9(const Start00774760 *step)
 {
     unknown68->rotation.xyzw = Float4A(VECTOR_W);
@@ -435,9 +433,12 @@ void Object016ad548::slot9(const Start00774760 *step)
     {
         /* one local for the point asked for and, at the end, the cut's (0x78f0ae to 0x78f0c6,
          * 0x78fe18 to 0x78fed0: the same slot); the three products are made first (0x78f087 to
-         * 0x78f08f), then the four lanes ahead of the first store (0x78f093 to 0x78f0a4) */
-        Float4A point(distance * Vector0077bac0(edge.side.x, edge.side.y, edge.side.z) +
-                      edge.position);
+         * 0x78f08f), then the four lanes ahead of the first store (0x78f093 to 0x78f0a4): lane by
+         * lane, as slot 7 of Object016ad2f0 makes the same point (leaf_0077ac30.cpp) */
+        const Vector0077bac0 aside(distance * edge.side.x, distance * edge.side.y,
+                                   distance * edge.side.z);
+        Float4A point(aside.x + edge.position.x, aside.y + edge.position.y,
+                      aside.z + edge.position.z, edge.position.w);
         Float4A rotation(step->rotationd0.xyzw.unaligned());
         /* chosen, then copied whole: the lanes of either are moved once behind the choice
          * (0x78f1c5 to 0x78f1cd) */
@@ -481,11 +482,19 @@ void Object016ad548::slot9(const Start00774760 *step)
             way.z = -way.z;
         }
         FUN_00790760(&rotation.unaligned(), found.side, reference, up);
-        if (unknown68->unknown1c18 == 25 && !(held->unknown14c & 1)) {
-            unknownb0 = rotationY(180.0f).xyzw;
+        /* chosen in the arms, each of which sets the product's two arguments itself (0x78f446 and
+         * 0x78f44d; 0x78f47f and 0x78f486), read whole in each (0x78f472, 0x78f49d) and stored once
+         * behind the choice (0x78f4a8) */
+        Float4A next;
+        if (unknown68->unknown1c18 == 25) {
+            if (!(held->unknown14c & 1))
+                next = rotationY(180.0f).xyzw;
+            else
+                next = product(unknownb0, stepTurn);
         } else {
-            rotateBy(unknownb0, stepTurn);
+            next = product(unknownb0, stepTurn);
         }
+        unknownb0 = next;
         /* read ahead of the joint's search (0x78f4c6), used behind it (0x78f5aa) */
         const Entry00c14000 *transforms = step->transforms;
         const s16 joint = step->skeleton.jointIndex(namefc);

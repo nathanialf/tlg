@@ -718,11 +718,44 @@ static inline Vec4 vector3(float x, float y, float z) /* derived name */
     return v;
 }
 
+/* derived name: 0x1038488 to 0x1038853: what is under a foot kept in its results, the ray's own share
+ * or the hit, in the turn of the leg's third frame. INFERRED, that it is a function: the leg's frames'
+ * block is read at 0x1038488 and read again for its release (0x10388d4), where the sets' block, read
+ * at 0x103885b, is carried over the same calls to its release (0x10389a4) */
+void layFoot(Results013da830 &results, Track016d5458 &leg, const FootHits &found, int i)
+{
+    const Frame016c1128 foot(leg.frame(2));
+    /* the point set lane by lane (0x103855e to 0x1038589), the turn assigned whole
+     * from the frame's own copy (0x10384a3 to 0x10384ab, 0x1038585 to 0x1038594) */
+    const Float4A point(found.point(i));
+    Float4A turn;
+    turn = foot.unknown10.xyzw;
+    const FootMark &mark = found.marks[i];
+    /* whether the ray's own share is the one taken: 0 ahead of the test of bit 0
+     * (0x1038590), 1 in its arm (0x10385af), asked for the second arm (0x1038633) */
+    int ofRay = 0; /* derived name */
+    float along = 2.0f;
+    if (mark.flags & 1) {
+        ofRay = 1;
+        along = found.rays[i].record20.unknown10;
+    }
+    if ((mark.flags & 2) && along > found.hit(i).unknown0.w) {
+        results.clear();
+        const Result013685a0 result(*found.hits, mark.index);
+        FUN_00f91500(&results, &result, &point, &turn, 2);
+    } else if (ofRay) {
+        results.clear();
+        Result013685a0 result;
+        takeRay(result, found.rays[i]);
+        FUN_00f91500(&results, &result, &point, &turn, 1);
+    }
+}
+
 /* derived names: one step of the instance, the run of tlg_game_object016c1520's FUN_010e9860 over
  * its own members: bound and set up in its first pass 1, its first pass handed to FUN_01039fe0;
  * in the others the ground under each foot taken from the rays cast before, the legs moved to it
  * and the body moved by what they went down. */
-// NONMATCHING: 17,243 bytes for 17,471 (round 2636B). In the feet's loop (0x1037af2) `this` stays in one register, where
+// NONMATCHING: 17,383 bytes for 17,471 (round 2644B). In the feet's loop (0x1037af2) `this` stays in one register, where
 // the base reads it back from the frame, and the set-up of the colour table stands once for the base's two. Three
 // callees' own models (FUN_01047010, FUN_013e5710, the set of hits behind an element's reference) are not joined with
 // the ones here: each is reached by a cast that has to go before a row.
@@ -917,35 +950,7 @@ void Object016c0ed8::FUN_01035ba0(Context016b4560 *context) /* derived name */
                     stays = 0;
                 } else if (!stays) {
                     Track016d5458 leg(i == 0 ? trackd50 : tracke90);
-                    const Frame016c1128 foot(leg.frame(2));
-                    /* declared ahead of the point: the element's offset is made ahead of the lanes'
-                     * loads (0x103850d against 0x103851f); used in either arm: emptied (0x10385f5)
-                     * and handed on (0x1038628, 0x1038838) */
-                    Results013da830 &results = collections1190[i];
-                    /* the point set lane by lane (0x103855e to 0x1038589), the turn assigned whole
-                     * from the frame's own copy (0x10384a3 to 0x10384ab, 0x1038585 to 0x1038594) */
-                    const Float4A point(found.point(i));
-                    Float4A turn;
-                    turn = foot.unknown10.xyzw;
-                    const FootMark &mark = found.marks[i];
-                    /* whether the ray's own share is the one taken: 0 ahead of the test of bit 0
-                     * (0x1038590), 1 in its arm (0x10385af), asked for the second arm (0x1038633) */
-                    int ofRay = 0; /* derived name */
-                    float along = 2.0f;
-                    if (mark.flags & 1) {
-                        ofRay = 1;
-                        along = found.rays[i].record20.unknown10;
-                    }
-                    if ((mark.flags & 2) && along > found.hit(i).unknown0.w) {
-                        results.clear();
-                        const Result013685a0 result(*found.hits, mark.index);
-                        FUN_00f91500(&results, &result, &point, &turn, 2);
-                    } else if (ofRay) {
-                        results.clear();
-                        Result013685a0 result;
-                        takeRay(result, found.rays[i]);
-                        FUN_00f91500(&results, &result, &point, &turn, 1);
-                    }
+                    layFoot(collections1190[i], leg, found, i);
                     unknown17f0[i] = Vector4(leg.kept(2, 0).unknown0);
                 }
 

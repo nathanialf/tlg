@@ -126,20 +126,19 @@ void FUN_00208ba0(Object016a7790 *task) /* derived name */
 
         /* the contact's point: the nearest one moved a thousandth toward the middle of the
          * triangle (0x209087 to 0x20918e; moved in place, its three lanes written back at 0x2092c5
-         * to 0x2092d7), its w 1 (0x209197). The three corners are summed lane
-         * by lane and scaled by the float at 0x14d332c, 0.33333334: the third's reciprocal is the
+         * to 0x2092d7), its w 1 (0x209197). The second corner and the third are added to the
+         * first (0x2090ac to 0x2090cf), whose last lane is not read (0x209087 to 0x209094), and
+         * the sum scaled by the float at 0x14d332c, 0.33333334: the third's reciprocal is the
          * compiler's, as the root's is beside it (the estimate refined with -0.5 and -3.0,
          * 0x209133 and 0x209143). The length's test takes 1e-10 off the square (0x209119) and the
          * inverse root is 0 where it fails (0x209125) */
-        const float middleX =
-            (ground.corners[0].x + ground.corners[1].x + ground.corners[2].x) / 3.0f;
-        const float middleY =
-            (ground.corners[0].y + ground.corners[1].y + ground.corners[2].y) / 3.0f;
-        const float middleZ =
-            (ground.corners[0].z + ground.corners[1].z + ground.corners[2].z) / 3.0f;
-        const float dx = middleX - nearest.x;
-        const float dy = middleY - nearest.y;
-        const float dz = middleZ - nearest.z;
+        const Vector01063ac0 &corner = ground.corners[0];
+        Float4A sum(corner.x, corner.y, corner.z, 1.0f);
+        sum += ground.corners[1];
+        sum += ground.corners[2];
+        const float dx = sum.x / 3.0f - nearest.x;
+        const float dy = sum.y / 3.0f - nearest.y;
+        const float dz = sum.z / 3.0f - nearest.z;
         const float squared = dx * dx + dy * dy + dz * dz;
         const float inverse = squared - 1e-10f > 0.0f ? 1.0f / sqrtf(squared) : 0.0f;
         nearest.x += dx * 0.001f * inverse;
