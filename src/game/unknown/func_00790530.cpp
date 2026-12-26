@@ -422,6 +422,11 @@ void Object016ad548::slot9(const Start00774760 *step)
     unknown68->position = step->point90;
     const PathPoint00b0bbf0 &edge = walker.edges[index];
     const float distance = link100.distance;
+    /* made in the record's scope (0x78f224) and not given back with it: the record's slot, the point's
+     * and the joint's are taken again behind its end (0x78ff2f, 0x790006, 0x79000d), this one's
+     * (0x78f1d1) is not; the two functions that ask the edge with a request hold theirs ahead of its
+     * scope too (leaf_007540e0.cpp, leaf_007563b0.cpp) */
+    Matrix01343890 matrix;
     /* the record and the point have a scope of their own: the base gives the record's values back at
      * 0x78fedf to 0x78ff1b, ahead of the next statement at 0x78ff20, which has its local in the
      * record's slot (0x78ff2f), and the last product is made in the point's (0x790006); no branch
@@ -441,7 +446,6 @@ void Object016ad548::slot9(const Start00774760 *step)
         const float along =
             edge.side.y * reference.y + (edge.side.x * reference.x + edge.side.z * reference.z);
         const float side = step->unknown74;
-        Matrix01343890 matrix;
         FUN_01343890(&matrix, stepRotation, stepPoint);
         /* the step's float is tested a second time in the arm of its own sign (0x78f246), and the
          * product there by the complement of the other arm's test (0x78f250, 0x78f265) */

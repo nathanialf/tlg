@@ -125,7 +125,8 @@ void FUN_00208ba0(Object016a7790 *task) /* derived name */
         FUN_0021da40(&nearest, &ground, &point, 0);
 
         /* the contact's point: the nearest one moved a thousandth toward the middle of the
-         * triangle (0x209087 to 0x20918e), its w 1 (0x209197). The three corners are summed lane
+         * triangle (0x209087 to 0x20918e; moved in place, its three lanes written back at 0x2092c5
+         * to 0x2092d7), its w 1 (0x209197). The three corners are summed lane
          * by lane and scaled by the float at 0x14d332c, 0.33333334: the third's reciprocal is the
          * compiler's, as the root's is beside it (the estimate refined with -0.5 and -3.0,
          * 0x209133 and 0x209143). The length's test takes 1e-10 off the square (0x209119) and the
@@ -141,9 +142,10 @@ void FUN_00208ba0(Object016a7790 *task) /* derived name */
         const float dz = middleZ - nearest.z;
         const float squared = dx * dx + dy * dy + dz * dz;
         const float inverse = squared - 1e-10f > 0.0f ? 1.0f / sqrtf(squared) : 0.0f;
-        contact.frame.rows[3] =
-            Float4A(nearest.x + dx * 0.001f * inverse, nearest.y + dy * 0.001f * inverse,
-                    nearest.z + dz * 0.001f * inverse, 1.0f);
+        nearest.x += dx * 0.001f * inverse;
+        nearest.y += dy * 0.001f * inverse;
+        nearest.z += dz * 0.001f * inverse;
+        contact.frame.rows[3] = Float4A(nearest.x, nearest.y, nearest.z, 1.0f);
 
         /* the copy's second matrix made again from its first with the moved point: its inverse
          * (the sixteen floats read at 0x2091ab to 0x20934a, the fourth row from the registers
@@ -185,38 +187,15 @@ void FUN_00208ba0(Object016a7790 *task) /* derived name */
      * vector constants (0x209b05 and 0x209b0d: 0x5828b40 and 0x5828b50; 0x209b25: 0x5828b50). What
      * it is handed by value is read here, ahead of its first call, in this order: the task's
      * +0x48 (0x209a09, kept at [rsp+0x140]), the triangles (0x209a0e, [rsp+0x1f0]), the mask
-     * (0x209a13, [rsp+0x1e0]), the task's +0x44 (0x209a18, [rsp+0x210]), the triangle, read anew
-     * (0x209a1f, kept in r12d), and three words of the task's +0x68 (0x209a4f, 0x209a52,
-     * 0x209a59), or -1 for each where the task has none: the pointer tested is the task's own,
-     * kept at [rsp+0x1c0] (0x208bf5, 0x208ca9, 0x209a2a, 0x209a4a), whichever record it is for */
-    /* four words in two arms on the one test of the pointer (0x209a4a, 0x209a4d): where the task
-     * has one, its +0x50, +0x54, +0x60 and +0x64 (loaded at 0x209a4f, 0x209a52, 0x209a59 and
-     * 0x209a5c, kept at 0x209a67, 0x209a6e, 0x209a75 and 0x209a7c); where it has none, -1 for the
-     * first three (0x209aae, 0x209aa3, 0x209a98) and 0 for the fourth (0x209a8d). With them go the
-     * fourth and fifth 8-byte words of it and the sixth, which is kept at [rsp+0x190] in both arms
-     * (0x208df5, 0x209a5f, 0x209a85): FUN_00a6ad30 takes them (0x20a504 to 0x20a525) */
-    int unknown50;
-    int unknown54;
-    int unknown58; /* 0x209a55, or -1 (0x209ab9): kept in r15d for 0x20be00 */
-    int unknown60;
-    int unknown64;
-    if (extra) {
-        unknown50 = extra->unknown50;
-        unknown54 = extra->unknown54;
-        unknown58 = extra->unknown58;
-        unknown60 = extra->unknown60;
-        unknown64 = extra->unknown64;
-    } else {
-        unknown50 = -1;
-        unknown54 = -1;
-        unknown58 = -1;
-        unknown60 = -1;
-        unknown64 = 0;
-    }
+     * (0x209a13, [rsp+0x1e0]), the task's +0x44 (0x209a18, [rsp+0x210]) and the triangle, read
+     * anew (0x209a1f, kept in r12d); then the task's +0x68 by its pointer, kept at [rsp+0x1c0]
+     * (0x208bf5, 0x208ca9, 0x209a2a), which is tested behind them all (0x209a4a): the function
+     * takes its words itself. The fourth and fifth 8-byte words of it and the sixth, kept at
+     * [rsp+0x190] (0x208df5, 0x209a5f, 0x209a85), go on to FUN_00a6ad30 (0x20a504 to 0x20a525) */
     nearestToContact(&contacts, &found, &contact, heap, unknown0, records, &words, &results,
                      task->unknown48, task->triangles, task->groundMask, task->unknown44,
                      task->triangle, task->direction, unknown8, unknown18, unknown20, unknown48,
-                     unknown50, unknown54, unknown58, unknown60, unknown64);
+                     extra);
 
     /* what the job made goes to its section, under the lock that the section's jobs share (taken at
      * 0x20c0b5, given back at 0x20c261 through the pointer read once, 0x20c0a0 and 0x20c24b) */

@@ -101,13 +101,16 @@ template <class T> class Array01343a80 : public Array05943280<T> /* derived name
     Array01343a80(unsigned size, const Owner05943280 *heap) : Array05943280<T>(size, heap) {}
 
     /* derived name: the block for the capacity the array has, made through the owner its header
-     * would name (0x133b241 to 0x133b2a3: the capacity, the index and the block read back). That it
-     * is a member is inferred: one site is known */
+     * would name (0x133b241 to 0x133b2a3: the capacity, the index and the block read back). The
+     * owner is looked up by ownerOfBlock() (tlg_game_block.h): the tag's test is gone where the
+     * function that makes the array is the final one (FUN_00208ba0: 0x208d4a, 0x208e16, 0x209855,
+     * 0x20990c, 0x2099cb) and stays where the link takes that function in line once more
+     * (nearestToContact(): 0x20a877, 0x20a943, 0x20aa1b) */
     void makeBlock()
     {
         const unsigned bytes = this->capacity * sizeof(T);
         Owner05943280 *first = D_5943280[this->allocator].get();
-        this->data = static_cast<T *>(reallocateOwnedBlock(this->data, bytes, alignof(T), first));
+        this->data = static_cast<T *>(reallocateThroughOwner(this->data, bytes, alignof(T), first));
     }
 
     /* an array that has no block yet put on the calling thread's heap

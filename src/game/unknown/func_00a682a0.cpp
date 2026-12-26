@@ -303,18 +303,21 @@ void drawContactCell(const Record0020c3c0 *contact, u32 x, u32 z, int cell,
  * triangle is put on its contact's own second segment and joined to the one before it, and the
  * first to the last where FUN_00a6ce30 set the int. The link inlined it in nearestToContact(), its
  * one caller, and the base holds no copy (config/inlined.base.txt): there the path's add() is a
- * call (0x20b3d5), as in FUN_00a72830, which is handed its path too. The count, the int and the
- * block are handed over by value: each is read once and kept over the loop (0x20ac10, 0x20ac17,
+ * call (0x20b3d5), as in FUN_00a72830, which is handed its path too. The joined ones come as their
+ * array: a record's triangle is read again behind the stores to the one made (0x20ac63, 0x20ad88,
+ * 0x20b2f9), while the array's count and block are read once, ahead of the loop (0x20ac10,
  * 0x20ac34) */
 void pathOfJoined(Array01343a80<Record01344560> *path, Array01343a80<int> *pathIndices,
-                  u32 joinedCount, int whole, const Record01344560 *joined,
+                  const Array01343a80<Record01344560> *joined, int whole,
                   const Array01343a80<Record01344560> *contacts, const Array01343a80<u32> *found,
                   const Record0020c3c0 *contact) /* derived name */
 {
+    const u32 joinedCount = joined->size();
+    const Record01344560 *const joinedRecords = &joined->at(0);
     for (u32 i = 0; i < joinedCount; ++i) {
         /* the index as an int: sign-extended (0x20ac58) and kept so (0x20b4a8) */
         const int index = i;
-        const Record01344560 &one = joined[index];
+        const Record01344560 &one = joinedRecords[index];
         if (one.unknownb4 < 0) /* no triangle (0x20ac63) */
             continue;
 
@@ -361,21 +364,42 @@ void pathOfJoined(Array01343a80<Record01344560> *path, Array01343a80<int> *pathI
  * it in FUN_00208ba0, its one caller, and the base holds no copy (config/inlined.base.txt).
  * Written to its end (0x20c09b). What it is handed by
  * value the base reads ahead of 0x209abf, in this order: the task's +0x48 (0x209a09), its
- * triangles (0x209a0e), its mask (0x209a13), its +0x44 (0x209a18), its triangle (0x209a1f) and
- * three words of the task's +0x68, or -1 where it is null (0x209a4f, 0x209a52, 0x209a59;
- * 0x209aae, 0x209aa3, 0x209a98); the three arrays by their addresses (0x20a102, 0x20a10a,
- * 0x20a095). The words found beside the contacts ([rsp+0x280]) are read at 0x20ad78, 0x20ada0.
- * The three 8-byte words stand ahead of the four 4-byte ones, as FUN_00a6ad30's slots
- * have them (0x20a504 to 0x20a525 for the first three, 0x20a4d9 to 0x20a4fd for the four) */
+ * triangles (0x209a0e), its mask (0x209a13), its +0x44 (0x209a18) and its triangle (0x209a1f);
+ * the task's +0x68 by its pointer (0x209a2a), tested behind them (0x209a4a); the three arrays by
+ * their addresses (0x20a102, 0x20a10a, 0x20a095). The words found beside the contacts
+ * ([rsp+0x280]) are read at 0x20ad78, 0x20ada0 */
 void nearestToContact(Array01343a80<Record01344560> *contacts, const Array01343a80<u32> *found,
                       const Record0020c3c0 *contact, const Owner05943280 *heap,
                       const void *unknown0, Array01343a80<Record01344560> &records,
                       Array01343a80<int> *words, Array01343a80<Record013398d0> *results,
                       int unknown48, const Array01343a80<Record00220c10> *triangles, int groundMask,
                       float unknown44, int triangle, const Float4A &direction, const void *extra8,
-                      const void *extra18, const void *extra20, const void *extra48, int unknown50,
-                      int unknown54, int unknown58, int unknown60, int unknown64) /* derived name */
+                      const void *extra18, const void *extra20, const void *extra48,
+                      const Extra016a7790 *extra) /* derived name */
 {
+    /* five words of the task's +0x68, whichever record it is for, in two arms on the one test of
+     * its pointer (0x209a4a, 0x209a4d): where the task has one, loaded at 0x209a4f to 0x209a5c and
+     * kept at 0x209a67 to 0x209a7c; where it has none, 0 for the last and -1 for the others
+     * (0x209a8d to 0x209ab9) */
+    int unknown50;
+    int unknown54;
+    int unknown58; /* kept in r15d for 0x20be00 */
+    int unknown60;
+    int unknown64;
+    if (extra) {
+        unknown50 = extra->unknown50;
+        unknown54 = extra->unknown54;
+        unknown58 = extra->unknown58;
+        unknown60 = extra->unknown60;
+        unknown64 = extra->unknown64;
+    } else {
+        unknown50 = -1;
+        unknown54 = -1;
+        unknown58 = -1;
+        unknown60 = -1;
+        unknown64 = 0;
+    }
+
     /* one more than twenty for each unit of the contact's first float (0x209abf to 0x209af0: the
      * product made an unsigned number, 0x209aeb), with the contacts, the copy and the heap
      * (0x209af6). The answer (rax, stored at 0x209b15) goes to the calls behind (0x209f1c,
@@ -521,8 +545,8 @@ void nearestToContact(Array01343a80<Record01344560> *contacts, const Array01343a
                     FUN_00a6ce30(&joined, &nearWhole, &nearLast, &nearRecords, &nearWords,
                                  &nearResults, 0, heap);
 
-                    pathOfJoined(&pathRecords, &pathIndices, joined.size(), nearWhole,
-                                 &joined.at(0), contacts, found, contact);
+                    pathOfJoined(&pathRecords, &pathIndices, &joined, nearWhole, contacts, found,
+                                 contact);
 
                     /* the second grid given back (0x20b504 to 0x20b517) */
                     FUN_00a6de40(nearAnswer, number, heap);
@@ -553,11 +577,14 @@ void nearestToContact(Array01343a80<Record01344560> *contacts, const Array01343a
                 Float4A hitPlace;
                 const Float4A start(nearPlace);
                 const Float4A toward = directionTo(start, place);
+                /* what the search is shown with, chosen ahead of the target (0x20b93e to 0x20b98b,
+                 * the target's products from 0x20b96b) */
+                const void *const shown = extra20 && unknown64 == 12 ? extra20 : 0;
                 const Float4A target = place + toward * contact->x;
                 const Float4A away(-toward.x, -toward.y, -toward.z, toward.w);
                 FUN_00a69120(&hit, &hitDistance, &hitPlace, nearPlace, target, away, 0, number,
-                             pathAnswer, 0, triangles, &pathRecords, contact, groundMask,
-                             extra20 && unknown64 == 12 ? extra20 : 0, heap);
+                             pathAnswer, 0, triangles, &pathRecords, contact, groundMask, shown,
+                             heap);
                 if (hit >= 0) {
                     FUN_00a6dff0(&records, words, results, hit, &hitPlace, nearWhole, &pathRecords,
                                  contact, unknown48);

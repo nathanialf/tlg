@@ -2523,9 +2523,9 @@ void FUN_0141ec90(Object0141ec90 *self);
 void FUN_0141ee00(Object0141ee00 *self);
 
 /* derived name: the step of the bird's gaze: nothing while its control is at rest; the keys of the
- * neck and of the track behind it from the model's pose, the four legs' links on their joints, then
+ * neck and of the track behind it from the model's pose, the four tracks after them the same way, then
  * the neck's elements and seven frames from the parameters at +0x460 */
-// NONMATCHING: written from the entry to 0x11157b0 alone; what follows (0x11157b9 to 0x11249ff) is not
+// NONMATCHING: written from the entry to 0x11160db alone; what follows (0x11160e4 to 0x11249ff) is not
 // written.
 void Object016c1640::FUN_01114f30()
 {
@@ -2569,4 +2569,70 @@ void Object016c1640::FUN_01114f30()
     }
     _mm_store_ps(&track1370.frame60.unknown0.x, member470.unknown20);
     _mm_store_ps(&track1370.frame60.unknown10.xyzw.x, member470.unknown30);
+    track1370.rig = &rig1a00;
+    for (int i = 0; i < track1370.count; ++i)
+        track1370.values80.at(i) = length(track1370.sets28.at(i).frames.at(0).unknown0);
+    track1370.FUN_01432050(track1370.frame60, 0);
+    track1370.scale = track1370.values80.at(3) + track1370.values80.at(4) +
+                      track1370.values80.at(5) + track1370.values80.at(6);
+    track1370.unknowncc =
+        track1370.unknowne8 < 1e-5f ? 1.0f : track1370.scale / track1370.unknowne8;
+    track1370.links.at(track1370.current).first = track1370.frames40.at(6);
+    track1370.links.at(track1370.current).second = track1370.frames40.at(2);
+    track1370.framef0 =
+        toParentSpace(track1370.frames40.at(0), track1370.links.at(track1370.current).second);
+
+    /* the mean of the link's two ends and of a point along the x axis of each */
+    const int current = track1370.current;
+    Link01078df0 &link = track1370.links.at(current);
+    Float4A sum(link.first.unknown0.x + link.second.unknown0.x,
+                link.first.unknown0.y + link.second.unknown0.y,
+                link.first.unknown0.z + link.second.unknown0.z, link.first.unknown0.w);
+    Float4A before(-1.3913406f, 0.0f, 0.0f, 1.0f);
+    FUN_0134b990(&link.first.unknown10.xyzw, &before);
+    sum.x = sum.x + before.x + link.first.unknown0.x;
+    sum.y = sum.y + before.y + link.first.unknown0.y;
+    sum.z = sum.z + before.z + link.first.unknown0.z;
+    const Frame016c1128 &second = track1370.links.at(current).second;
+    Float4A behind(1.3913406f, 0.0f, 0.0f, 1.0f);
+    FUN_0134b990(&second.unknown10.xyzw, &behind);
+    sum.x = sum.x + behind.x + second.unknown0.x;
+    sum.y = sum.y + behind.y + second.unknown0.y;
+    sum.z = sum.z + behind.z + second.unknown0.z;
+    link.vector.floats() = Float4A(sum.x * 0.25f, sum.y * 0.25f, sum.z * 0.25f, sum.w);
+
+    /* a point on the way from key 2 to key 6, and there a rotation along that way, its up toward
+     * the mean of the five keys' points 5 along their y axes */
+    const Frame016c1128 &key = track1370.frames40.at(2);
+    const Float4A &end = track1370.frames40.at(6).unknown0;
+    const float wayX = end.x - key.unknown0.x;
+    const float wayY = end.y - key.unknown0.y;
+    const float wayZ = end.z - key.unknown0.z;
+    const Float4A point(key.unknown0.x + wayX * 0.35f, key.unknown0.y + wayY * 0.35f,
+                        key.unknown0.z + wayZ * 0.35f, key.unknown0.w);
+    const AxisValue01353470 axis = axisY(key.unknown10.xyzw);
+    float x = axis.x * 5.0f + key.unknown0.x;
+    float y = axis.y * 5.0f + key.unknown0.y;
+    float z = axis.z * 5.0f + key.unknown0.z;
+    for (int i = 3; i < 7; ++i) {
+        const Frame016c1128 &next = track1370.frames40.at(i);
+        const AxisValue01353470 up = axisY(next.unknown10.xyzw);
+        x = x + up.x * 5.0f + next.unknown0.x;
+        y = y + up.y * 5.0f + next.unknown0.y;
+        z = z + up.z * 5.0f + next.unknown0.z;
+    }
+    const Float4A up(x * 0.2f - point.x, y * 0.2f - point.y, z * 0.2f - point.z, 0.0f);
+    Vector4Loop rotation;
+    Matrix010c25d0 matrix;
+    if (FUN_00f52470(&matrix, &up, 0.0f, 0.0f, 0.0f, wayX, wayY, wayZ, 1)) {
+        matrix.getRotation(rotation);
+    } else {
+        const Float4A w(VECTOR_W);
+        rotation.set(w.x, w.y, w.z, w.w);
+    }
+    track1370.frame140.unknown0 = point;
+    track1370.frame140.unknown10.xyzw =
+        Float4A(rotation.v[0], rotation.v[1], rotation.v[2], rotation.v[3]);
+    for (int i = 0; i < 4; ++i)
+        track1370.unknown1a8[i] = 0;
 }

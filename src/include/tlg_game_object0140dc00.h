@@ -753,15 +753,9 @@ class Object016d5ce0 /* derived name */
   public:
     /* +0x28: one for each key (FUN_013e71b0); written by FUN_01114f30 (0x111550a) */
     Array01343a80<FrameSet00fda5c0> sets28;
-
-  protected:
     Array01343a80<Frame016c1128> frames40; /* +0x40: one for each key */
     u8 unknown58[0x8];
-
-  public:
     Frame016c1128 frame60; /* +0x60: set by FUN_01114f30 (0x111579e, 0x11157b0) */
-
-  protected:
     /* +0x80: one for each key, cleared: the lengths between the keys, read
      * as floats (`vmovss xmm0, [rcx+8]` and `[rax+4]`: FUN_0142fc20 (0x142fc65..)) */
     Array01343a80<float> values80;
@@ -1208,7 +1202,8 @@ class Object016d5d38 : public Object016d5ce0 /* derived name */
 {
   public:
     Object016d5d38()
-        : Object016d5ce0(7), unknown9c(0), unknowna0(0), scale(0.0f), unknowncc(1.0f), unknowne8(0)
+        : Object016d5ce0(7), unknown9c(0), unknowna0(0), scale(0.0f), unknowncc(1.0f),
+          unknowne8(0.0f)
     {
         valuesd0.resize(7);
         for (int i = 0; i < 7; ++i)
@@ -1234,16 +1229,16 @@ class Object016d5d38 : public Object016d5ce0 /* derived name */
     virtual void FUN_01432050(const Frame016c1128 &under, int index);
     virtual void slot4(); /* derived name; not traced */
 
-  protected:
+    /* public: FUN_01114f30 writes them for the member at +0x1370 (0x1115896 to 0x1115a40) */
     int unknown9c;                     /* +0x9c: in the base's tail padding */
     int unknowna0;                     /* +0xa0 */
     Array01343a80<Link01078df0> links; /* +0xa8: one */
     int unknownc0;                     /* +0xc0: 1 from the constructor */
     int current;                       /* +0xc4: the current link */
-    float scale;                       /* +0xc8 */
-    float unknowncc;                   /* +0xcc: 1.0 from the constructor */
+    float scale;                       /* +0xc8: the sum of the last four lengths (0x1115896) */
+    float unknowncc;                   /* +0xcc: scale over unknowne8 (0x11158bc) */
     Array01343a80<int> valuesd0;       /* +0xd0: seven, cleared */
-    int unknowne8;                     /* +0xe8: 0 from the constructor */
+    float unknowne8;                   /* +0xe8: read as a float (0x111589f) */
     Frame016c1128 framef0;             /* +0xf0 */
     int unknown110;                    /* +0x110: 3 from the constructor */
     float shortest;                    /* +0x114 */

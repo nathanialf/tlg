@@ -310,12 +310,14 @@ struct Gaze016c1640 : Sight016c1640 { /* derived name */
  * VECTOR_W, two factors and eight ints cleared, then the points set again
  * and the two ints made 0 and 2 (Track016d5b90's form,
  * tlg_game_object016c15c0.h) */
+struct Rig0113d440;
+
 class Track016d5d38 : public Object016d5d38 /* derived name */
 {
   public:
     Track016d5d38()
-        : unknown128(), unknown150(VECTOR_W.v), unknown180(VECTOR_W), unknown190(VECTOR_W),
-          unknown1a8()
+        : unknown128(), unknown180(VECTOR_W), unknown190(VECTOR_W), unknown1a8(), unknown1b8(),
+          rig(0)
     {
         unknown1a0 = 6.0f;
         unknown1a4 = 30.0f;
@@ -325,15 +327,17 @@ class Track016d5d38 : public Object016d5d38 /* derived name */
         unknowna0 = 2;
     }
 
-  private:
-    void *unknown128[5];    /* +0x128: null from the constructor */
-    Vec4 unknown150;        /* +0x150: VECTOR_W */
+    /* public: FUN_01114f30 writes them (0x11157b9, 0x111607f to 0x11160db) */
+    void *unknown128[3];    /* +0x128: null from the constructor */
+    Frame016c1128 frame140; /* +0x140: on the way from key 2 to key 6 */
     Frame016c1128 frame160; /* +0x160 */
     Vector4 unknown180;     /* +0x180: whole from the constructor (0x110ed9a) */
     Vector4 unknown190;     /* +0x190: whole, then lane by lane (0x110edaa, 0x110edd6) */
     float unknown1a0;       /* +0x1a0: 6 */
     float unknown1a4;       /* +0x1a4: 30 */
-    int unknown1a8[8];      /* +0x1a8: cleared */
+    int unknown1a8[4];      /* +0x1a8: cleared */
+    int unknown1b8[2];      /* +0x1b8: cleared */
+    Rig0113d440 *rig;       /* +0x1c0: the owner's at +0x1a00 (0x11157b9) */
 };
 
 /* derived names: the object at +0x458 of Object016c1640, whose counted

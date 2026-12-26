@@ -35,16 +35,17 @@ static inline int contactOfTriangle(const Array01343a80<Record01344560> &contact
  * copies of the vector constants its body reads (0x209b05, 0x209b0d, 0x209b25); the link inlined
  * it in FUN_00208ba0, its one caller, and the base holds no copy (config/inlined.base.txt). That
  * it is a function is INFERRED from those places and from the values the base reads ahead of
- * FUN_00a68d00's call and keeps in the frame (0x209a09 to 0x209aae): arguments handed by value */
+ * FUN_00a68d00's call and keeps in the frame (0x209a09 to 0x209a41): arguments handed by value.
+ * The task's +0x68 is handed over as the pointer: it is tested and read behind them (0x209a4a to
+ * 0x209ab9) */
 void nearestToContact(Array01343a80<Record01344560> *contacts, const Array01343a80<u32> *found,
                       const Record0020c3c0 *contact, const Owner05943280 *heap,
                       const void *unknown0, Array01343a80<Record01344560> &records,
                       Array01343a80<int> *words, Array01343a80<Record013398d0> *results,
                       int unknown48, const Array01343a80<Record00220c10> *triangles, int groundMask,
                       float unknown44, int triangle, const Float4A &direction, const void *extra8,
-                      const void *extra18, const void *extra20, const void *extra48, int unknown50,
-                      int unknown54, int unknown58, int unknown60,
-                      int unknown64); /* derived name */
+                      const void *extra18, const void *extra20, const void *extra48,
+                      const Extra016a7790 *extra); /* derived name */
 
 /* derived name: how far two points are from each other (0x20cb35 to 0x20cc25 twice side by side,
  * 0x20cce1 to 0x20cd32, 0x20d0b6 to 0x20d11c), by the class's own difference, which takes its right

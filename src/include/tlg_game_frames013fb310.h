@@ -62,6 +62,12 @@ struct ZeroVector013ef6b0 { /* derived name */
 
     ZeroVector013ef6b0() : v(_mm_setzero_ps()) {}
 
+    /* the four lanes, as Vector4's floats(): written one by one by FUN_01114f30 (0x1115bbc to 0x1115bd1) */
+    Float4A &floats() /* derived name */
+    {
+        return *reinterpret_cast<Float4A *>(this);
+    }
+
     Vec4 v;
 };
 

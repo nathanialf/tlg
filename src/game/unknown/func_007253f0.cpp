@@ -111,6 +111,15 @@ extern Name D_581736c;
 extern Object016ce938 *D_582d990;
 extern Type00503fb0
     *D_5947508; /* RdNodePropertyWriter's registered type, as leaf_00d15970.cpp has it */
+
+/* derived name: a new writer, the making as its own inline function (the name's temporary ends inside
+ * it, as makeSensor002dab30()'s): the three names of 0x71a358, 0x71a4d5 and 0x71a63c stand in stack slots
+ * that other objects use as well */
+static inline Object016d21d8 *makeNodePropertyWriter()
+{
+    return static_cast<Object016d21d8 *>(FUN_00cbc5a0(D_5945a38, D_5947508, Name(), 0));
+}
+
 extern Type00503fb0
     *D_5947510; /* RagdollController's registered type, as leaf_00d15970.cpp has it */
 
@@ -348,19 +357,16 @@ void Object016ac7c8::FUN_00719c40(float elapsed)
             controller->writers().setSize(count);
             /* 0x71a316 on: the index signed (`movsxd r14, r12d`, 0x71a36f), the count read again (0x71a316) */
             for (int i = 0; i < child->rdNodes().size(); ++i) {
-                Object016d21d8 *writer = /* derived name */
-                    static_cast<Object016d21d8 *>(FUN_00cbc5a0(D_5945a38, D_5947508, Name(), 0));
+                Object016d21d8 *writer = makeNodePropertyWriter(); /* derived name */
                 writer->boneName = child->rdNodes().at(i).get()->boneName;
                 controller->writers().slot(i).set(writer);
             }
             /* 0x71a4bd to 0x71a621: the controller's own writer made (the slot's address ahead of the
              * call, 0x71a4e0), read back out of its slot (0x71a58a) and named */
-            controller->ragdollPropertyWriter.set(
-                static_cast<Object016d21d8 *>(FUN_00cbc5a0(D_5945a38, D_5947508, Name(), 0)));
+            controller->ragdollPropertyWriter.set(makeNodePropertyWriter());
             controller->ragdollPropertyWriter.get()->boneName = Name(D_15b64a0, false);
             /* 0x71a621 on: the debug writer, the same (0x71a647, 0x71a6f5) */
-            controller->debugPropertyWriter.set(
-                static_cast<Object016d21d8 *>(FUN_00cbc5a0(D_5945a38, D_5947508, Name(), 0)));
+            controller->debugPropertyWriter.set(makeNodePropertyWriter());
             controller->debugPropertyWriter.get()->boneName = Name(D_15b9838, false);
             /* 0x71a78c to 0x71a94b: the controller marked (0x71a794); the node read again out of
              * the object (0x71a79c) and its snooper found by the walk in line (0x71a7a9 to
