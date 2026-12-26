@@ -30,6 +30,18 @@ void FUN_0021da40(Float4A *nearest, const Record00220c10 *triangle, const Float4
  * in FUN_00208ba0 (0x20917c to 0x20918e, 0x2092c5 to 0x2092d7) */
 void setPoint(Float4A &position, float x, float y, float z);
 
+/* derived name: a direction turned a quarter about the vertical, level. Defined in leaf_0029e4a0.cpp;
+ * in line there in FUN_0029e630, and at the link in FUN_00a6d870 (0xa6db67 to 0xa6db91: the unit did
+ * not know its y to be 0, inferred from the order of the sum at 0xa6db81 to 0xa6db8d) */
+Float4A sideOf(Float4A direction);
+
+/* derived name: a direction or its opposite, the one that does not go against a way. Defined in
+ * leaf_0029e4a0.cpp; in line at the link in FUN_00a6d870 (0xa6db81 to 0xa6dbca) and in FUN_00a67170
+ * (0xa67b37 to 0xa67bbf): in both the way is the first factor of each product (0xa6db81, 0xa6db85;
+ * 0xa67b43, 0xa67b4b), so its lanes were read behind the direction's; that it is a function of
+ * another file is INFERRED from that */
+Float4A turnedToward(const Float4A &direction, const Float4A &way);
+
 /* derived name: the way from a point to a corner */
 static inline Float4A wayTo(const Vector01063ac0 &corner, const Float4A &point)
 {

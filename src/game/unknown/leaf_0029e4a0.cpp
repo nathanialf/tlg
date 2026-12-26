@@ -3,6 +3,7 @@
 #include "tlg_game_decal.h"
 #include "tlg_game_direction.h"
 #include "tlg_game_object016a7be0.h"
+#include "tlg_game_triangle0021e060.h"
 #include "tlg_libc.h"
 #include "tlg_math.h"
 
@@ -156,9 +157,16 @@ static inline Float4A unitOrZero(const Float4A &v)
 /* derived name: a direction turned a quarter about the vertical, level. The
  * direction is a copy: its x is read ahead of its z (0x29e696, 0x29e69b; z's
  * square stands first in the sum, 0x29e6bb) */
-static inline Float4A sideOf(Float4A direction)
+Float4A sideOf(Float4A direction)
 {
     return Float4A(-direction.z, 0.0f, direction.x, 0.0f);
+}
+
+Float4A turnedToward(const Float4A &direction, const Float4A &way)
+{
+    return direction.x * way.x + direction.y * way.y + direction.z * way.z < 0.0f
+               ? Float4A(-direction.x, -direction.y, -direction.z, direction.w)
+               : direction;
 }
 
 /* derived name: the level direction across the path a length along it, 1

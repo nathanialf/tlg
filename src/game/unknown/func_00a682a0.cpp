@@ -21,6 +21,7 @@
 #include "tlg_game_directionto.h"
 #include "tlg_game_rotation.h"
 #include "tlg_game_section0020c570.h"
+#include "tlg_game_triangle0021e060.h"
 #include "tlg_game_vector.h"
 #include "tlg_libc.h"
 
@@ -189,11 +190,8 @@ void FUN_00a67170(Array01343a80<Record01344560> *contacts, Array01343a80<u32> *f
             record.unknown20 = turnedBy(contact->frame, record.unknown70);
 
             /* across the normal, turned toward the second place (0xa67b17 to 0xa67bbf) */
-            Float4A along(-record.unknown70.z, 0.0f, record.unknown70.x, 0.0f);
-            const Float4A way = record.unknown60 - record.unknown50;
-            if (way.x * along.x + way.y * along.y + way.z * along.z < 0.0f)
-                along = Float4A(-along.x, -along.y, -along.z, along.w);
-            record.unknown80 = along;
+            record.unknown80 =
+                turnedToward(sideOf(record.unknown70), record.unknown60 - record.unknown50);
             record.unknown30 = turnedBy(contact->frame, record.unknown80);
 
             record.unknownb0 = distanceBetween(record.unknown50, record.unknown60);
@@ -226,7 +224,6 @@ void FUN_00a67170(Array01343a80<Record01344560> *contacts, Array01343a80<u32> *f
  * 0xa6db71), and those two lanes are read whether or not they are used, so the records are references.
  * Its colour is the next one's, each of red, green and blue halved (0xa6dd3c to 0xa6dd6e). It reads
  * this file's own copies of the vector constants (0xa6da1e, 0xa6da34), so it stands here */
-// NONMATCHING: the base takes the box's lanes from the distance's reads (0xa6d900 to 0xa6d91f)
 void FUN_00a6d870(Array01343a80<Record01344560> *records, Array01343a80<int> *indices,
                   const Record01344560 &next, const Record01344560 &last,
                   const Record0020c3c0 *contact) /* derived name */
@@ -251,11 +248,7 @@ void FUN_00a6d870(Array01343a80<Record01344560> *records, Array01343a80<int> *in
         normal = last.unknown80;
 
     /* across it, turned toward the second place, as FUN_00a67170 does (0xa6db5d to 0xa6dbca) */
-    Float4A along(-normal.z, 0.0f, normal.x, 0.0f);
-    const Float4A way = made.unknown60 - made.unknown50;
-    if (way.x * along.x + way.y * along.y + way.z * along.z < 0.0f)
-        along = Float4A(-along.x, -along.y, -along.z, along.w);
-    made.unknown80 = along;
+    made.unknown80 = turnedToward(sideOf(normal), made.unknown60 - made.unknown50);
     made.unknown30 = turnedBy(contact->frame, made.unknown80);
     made.unknown70 = Float4A(-made.unknown80.z, 0.0f, made.unknown80.x, 0.0f);
     made.unknown20 = turnedBy(contact->frame, made.unknown70);
@@ -264,7 +257,7 @@ void FUN_00a6d870(Array01343a80<Record01344560> *records, Array01343a80<int> *in
     const u8 red = next.color.channels[2] / 2;
     const u8 green = next.color.channels[1] / 2;
     const u8 blue = next.color.channels[0] / 2;
-    made.color = Value0134a530(next.color.channels[3] << 24 | red << 16 | green << 8 | blue, 1.0f);
+    made.color = Value0134a530(blue | green << 8 | red << 16 | next.color.channels[3] << 24, 1.0f);
     records->add(made);
     indices->push(-1);
 }

@@ -229,7 +229,7 @@ static void pointOfWay(Float4A *cut, const Float4A &plane, const Float4A &beside
  * left as it is in any other. The rotation at +0xc0 is the made rotation turned back (x, y and z
  * negated, w copied: 0x78ebd8 to 0x78ec36) times the start's (0x78ec3c), times the one at +0xb0
  * turned back the same way (0x78ec41 to 0x78ecaa), stored whole (0x78ecbe). */
-// NONMATCHING: every stretch of the base has its statements; 2,927 bytes of its 2,952, 484 of its 577
+// NONMATCHING: every stretch of the base has its statements; 2,927 bytes of its 2,952, 490 of its 577
 // instructions alike with registers masked; not equal: in the second share the point's place along the
 // side is made behind the ends' whole reads here and ahead of them in the base (0x78e8e0 to 0x78e900);
 // 0x78eb22 stands behind 0x78eb29 here
@@ -260,8 +260,11 @@ void Object016ad548::slot6(const Start00774760 *start)
     name138.release();
     if (component)
         name138 = component->name58;
-    const Float4A reference =
-        name138 == D_5818344 ? Float4A(VECTOR_Y) : rotationUp(start->rotationd0.xyzw);
+    /* made ahead of the name's test (its 1.0 is loaded before the compare, 0x78e3e0 and 0x78e3e8)
+     * and written over where the name is D_5818344 (0x78e3f0) */
+    Float4A reference = rotationUp(start->rotationd0.xyzw);
+    if (name138 == D_5818344)
+        reference = Float4A(VECTOR_Y);
     /* the walker's edge is read once as an integer (0x78e4b9), widened for the element (0x78e4d5),
      * kept in the frame (0x78e4cf) and read from there for the record (0x78e7a2) */
     const int current = walker.member1c0.unknown58;

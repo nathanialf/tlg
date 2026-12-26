@@ -2,6 +2,7 @@
 #include "tlg_game_node.h"
 #include "tlg_game_object016b9108.h"
 #include "tlg_game_record00c71690.h"
+#include "tlg_game_object05945a38.h"
 
 /* derived name: findNamedOf()'s look-up out of line, its answer in `object`.
  * Its body has no address in the executable: the link inlined it at the
@@ -21,4 +22,14 @@ void findObjectOf(const Name &name, const Type00503fb0 *type, void *&object)
         if (named && ((named->flags16 & 4) || D_16dc098) && named->type == type)
             object = named;
     }
+}
+
+/* the reference is read again behind the lock's end where the link brings
+ * this in line (0xc72495) */
+Ref00503fb0<Object016b9108> objectNamed(const Name &name) /* derived name */
+{
+    D_5945a38->lock201028.lock();
+    Ref00503fb0<Object016b9108> found(name);
+    D_5945a38->lock201028.unlock();
+    return found;
 }

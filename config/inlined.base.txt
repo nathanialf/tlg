@@ -110,3 +110,9 @@ _ZN14Record01344560C2Ev
 _Z12clampBetweenfff
 # HalfAxes0111e0ed::toward(), a member defined in leaf_0113fa30.cpp, inlined in FUN_01114f30:
 _ZNK16HalfAxes0111e0ed6towardERK7Float4A
+# A direction turned a quarter about the vertical, a function of leaf_0029e4a0.cpp, inlined in FUN_00a6d870 (0xa6db67 to 0xa6db91); inferred:
+_Z6sideOf7Float4A
+# A direction or its opposite, the one not against a way, a function of leaf_0029e4a0.cpp, inlined in FUN_00a6d870 (0xa6db81 to 0xa6dbca); inferred:
+_Z12turnedTowardRK7Float4AS1_
+# The object registered under a name, a function of leaf_00c6c310_named.cpp, inlined in FUN_00c72290; inferred:
+_Z11objectNamedRK4Name

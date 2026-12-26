@@ -48,12 +48,15 @@ if ! alive 30 && ! alive 60; then
     say "$HOST is not reachable: the gate runs here"
     exit $UNUSABLE
 fi
-cfree="$(timeout -k 3 30 ssh -o BatchMode=yes -o ConnectTimeout=8 "$HOST" 'powershell -NoProfile -Command "[int]((Get-PSDrive C).Free/1GB)"' 2>/dev/null | tr -d '\r\0 ')"
-case "$cfree" in
+cstate="$(printf '%s\n' '$f=[int]((Get-PSDrive C).Free/1GB); $s=0; Get-ChildItem C:\Users\sshuser -Recurse -Force -File -ErrorAction SilentlyContinue | ForEach-Object { $s+=$_.Length }; Write-Output ("{0} {1}" -f $f, [int]($s/1MB))' | timeout -k 3 30 ssh -o BatchMode=yes -o ConnectTimeout=8 "$HOST" 'powershell -NoProfile -ExecutionPolicy Bypass -Command -' 2>/dev/null | tr -d '\r\0' | tail -1)"
+cfree="${cstate%% *}"; cmine="${cstate##* }"
+case "$cfree$cmine" in
 '' | *[!0-9]*) ;;
 *)
-    if [ "$cfree" -lt 10 ]; then
-        say "$HOST has $cfree GB free on C: (floor 10): not used"
+    # Our own footprint on C: is the measure, not the drive's free space (the
+    # owner's page file moves that).
+    if [ "$cmine" -gt 2048 ] || [ "$cfree" -lt 2 ]; then
+        say "$HOST: our account holds $cmine MB on C: (limit 2048), C: has $cfree GB free (floor 2): not used"
         exit $UNUSABLE
     fi
     ;;

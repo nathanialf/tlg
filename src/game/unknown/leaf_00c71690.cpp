@@ -91,38 +91,47 @@ static inline int containsCharacter(const char *text, char character)
     return 0;
 }
 
+/* derived name: the places of one name given its object, each as it is
+ * marked. The ways out of it, no place (0xc724c2) and the ends of its two
+ * walks (0xc725cd, 0xc726ad), all read the reference again (0xc726af) */
+static inline void fillPlaces(const Place00c781c0 *place, Object016b9108 *object)
+{
+    for (; place; place = place->next) {
+        if (place->unknown10)
+            *static_cast<Object016b9108 **>(place->data) = object;
+        else
+            static_cast<Ref00503fb0<Object016b9108> *>(place->data)->set(object);
+    }
+}
+
+/* the object of a name put into the places that wait for it, for the names with
+ * a '/' in them alone or for the others alone. The name comes by value: its
+ * copy is raised at 0xc72397, ahead of the read of the places (0xc723a0), and
+ * dropped last, on the way out for the wrong kind of name as well (0xc72746) */
+static inline void fillPlacesOf(Name key, const Place00c781c0 *place, int paths) /* derived name */
+{
+    if (containsCharacter(key.string(), '/') != paths)
+        return;
+    Ref00503fb0<Object016b9108> found(objectNamed(key));
+    if (!found.get())
+        FUN_00d43f90(D_5938c40->unknown38, &found, key, 0);
+    fillPlaces(place, found.get());
+}
+
 /* FUN_00c72290: the places that wait for the object of a name given it, of
  * the names with a '/' in them alone or of the others alone (0xc723d4). The
  * object is the one the name names, looked up under the registry's lock,
  * else it is asked of the resources; a place marked plain takes the pointer,
  * another a counted reference */
-// NONMATCHING: 1,322 bytes of 1,338, 334 instructions of 336, 178 aligned (round 2678C, r78e). Left: the registers of
-// the bucket, the entry, the name table and the object (r14, r13, r12, r15 there from 0xc722af on); at 0xc7238e the
-// count's address is made and stored ahead of the raise there, behind it here; the slots of the reference and the
-// key (rbp-0x38 and rbp-0x40 there) stand the other way round
+// NONMATCHING: 1,338 bytes of 1,338, 336 instructions of 336, 326 aligned (round 2682C, r82c). Left: at 0xc7238e the
+// count's address is made and stored ahead of the raise there, behind it here
 void FUN_00c72290(Record00c71690 *record, int paths) /* derived name */
 {
     NameTable<Entry00c7abc0, 128>::Iterator each(record->places);
     Name name;
     while (Entry00c7abc0 *entry = each.next()) {
         name = entry->name;
-        const Name key(name);
-        const Place00c781c0 *place = entry->value;
-        if (containsCharacter(key.string(), '/') != paths)
-            continue;
-        D_5945a38->lock201028.lock();
-        Ref00503fb0<Object016b9108> found(key);
-        D_5945a38->lock201028.unlock();
-        if (!found.get())
-            FUN_00d43f90(D_5938c40->unknown38, &found, key, 0);
-        /* read once, ahead of the places (0xc724b8) */
-        Object016b9108 *object = found.get();
-        for (; place; place = place->next) {
-            if (place->unknown10)
-                *static_cast<Object016b9108 **>(place->data) = object;
-            else
-                static_cast<Ref00503fb0<Object016b9108> *>(place->data)->set(object);
-        }
+        fillPlacesOf(name, entry->value, paths);
     }
 }
 

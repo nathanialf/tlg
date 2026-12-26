@@ -229,8 +229,10 @@ static NOINLINE void FUN_0113e1a0(Float4 *point, const Float4A &normal,
 void FUN_0113d640(float *value, float target, float speed, float step,
                   float threshold); /* derived name */
 
-void FUN_0113e290(Vector4Loop *value, const Vector4Loop &target, float speed,
+void FUN_0113e290(Float4A *value, const Float4A &target, float speed,
                   float step); /* derived name */
+
+void FUN_00fbd3b0(Float4A *rotation, float sine, float cosine, int axis); /* derived name */
 
 void FUN_00616e70(Float4A *rotation, const Float4A *by); /* derived name; leaf_00616e70.cpp */
 
@@ -370,7 +372,8 @@ static inline Float4A conjugate(const Float4A &q)
 
 /* derived name: two vectors' four lanes added by their shares. INFERRED as a function: the turned offset is made
  * (0x11322a3) ahead of the offset's read (0x11322e4) and of what is left of the share (0x11322cc), as an argument is, and
- * its slot (-0x460) is no other object's. The base holds no second site of it. */
+ * its slot (-0x460) is no other object's. Two more sites one after the other in FUN_01114f30 (0x1120123 to 0x11201b4,
+ * 0x11201b8 to 0x1120200). */
 static inline Float4A weighted(const Float4A &from, const Float4A &to, float share)
 {
     return Float4A(from.x * (1.0f - share) + to.x * share, from.y * (1.0f - share) + to.y * share,
@@ -1070,12 +1073,12 @@ inline void Command016c1640::placeHead()
     if (bird->ref2d0.get())
         forced = bird->ref2d0.get()->forceParentCheck == 1;
 
-    const Vector4Loop radius(param->parentRadiusNeck[0], param->parentRadiusNeck[1],
-                             param->parentRadiusHead[0], param->parentRadiusHead[1]);
+    Vector4Loop radius(param->parentRadiusNeck[0], param->parentRadiusNeck[1],
+                       param->parentRadiusHead[0], param->parentRadiusHead[1]);
     if (unknown18->unknown6c)
         parentRadius = radius;
     float head = eased * headScale;
-    FUN_0113e290(&parentRadius, radius, 4.0f, unknown18->unknown10->step14);
+    FUN_0113e290(&parentRadius.floats(), radius.floats(), 4.0f, unknown18->unknown10->step14);
 
     /* the way to the parent's place, parentOfs turned with its frame: under the radii each ratio falls with it */
     const Float4A from = unknown18->position80;
@@ -2632,8 +2635,8 @@ inline void Command016c1640::drawRotationToAsked(const Float4A &asked)
     up.floats() = static_cast<const Float4Data &>(axisY(rotation1450.floats()));
     askedFront.floats() = static_cast<const Float4Data &>(axisX(asked));
     askedUp.floats() = static_cast<const Float4Data &>(axisY(asked));
-    FUN_0113e290(&front, askedFront, 8.5f, unknown18->unknown10->step14);
-    FUN_0113e290(&up, askedUp, 8.5f, unknown18->unknown10->step14);
+    FUN_0113e290(&front.floats(), askedFront.floats(), 8.5f, unknown18->unknown10->step14);
+    FUN_0113e290(&up.floats(), askedUp.floats(), 8.5f, unknown18->unknown10->step14);
     Matrix010c25d0 matrix;
     if (FUN_00f52470(&matrix, &up.floats(), 0.0f, 0.0f, 0.0f, front.v[0], front.v[1], front.v[2],
                      1)) {
@@ -2717,8 +2720,8 @@ inline void Command016c1640::drawToAsked()
             point1440 = asked.unknown0;
             rotation1450 = asked.unknown10.xyzw;
         }
-        const Vector4Loop place(asked.unknown0.vector());
-        FUN_0113e290(&point1440, place, 8.5f, unknown18->unknown10->step14);
+        Vector4Loop place(asked.unknown0.vector());
+        FUN_0113e290(&point1440.floats(), place.floats(), 8.5f, unknown18->unknown10->step14);
         drawRotationToAsked(asked.unknown10.xyzw);
         asked.unknown0 = point1440.floats();
         asked.unknown10.xyzw = rotation1450.floats();
@@ -2984,6 +2987,23 @@ static inline float shareLeft(float value, float low, float high)
     return 1.0f - (clamp0113f6f0(value, low, high) - low) / (high - low);
 }
 
+/* derived name: how far a point is from the root of the last step: three sites (0x111f9bd to 0x111fad3, 0x111fbf8 to 0x111fc5b,
+ * 0x112020d to 0x112027b), the root read from the member at each */
+inline float Object016d5cb0::fromRoot(const Float4A &point) const
+{
+    const float x = lane(unknown230, 0) - point.x;
+    const float y = lane(unknown230, 1) - point.y;
+    const float z = lane(unknown230, 2) - point.z;
+    return sqrtf(x * x + y * y + z * z);
+}
+
+/* derived name: an axis made `far` long, its w kept: four sites (0x1120a8e to 0x1120ade, 0x1120aea to 0x1120b41, 0x1120b4d to
+ * 0x1120ba1, 0x1120bad to 0x1120c02) */
+static inline Vector4Loop axisReaching(const AxisValue01353470 &axis, float far)
+{
+    return Vector4Loop(far * axis.x, far * axis.y, far * axis.z, axis.w);
+}
+
 /* derived name: the neck's end as it is held (+0x3b0), pushed along the parameters' way where an ellipsoid at it comes over a height
  * (0x111d6c2 to 0x111dac5, 0x111e46d to 0x111e66b); then the way to its point from the parameters' frame, kept within 11 degrees of the
  * way to the end itself (0x111dad0 to 0x111e0c6). INFERRED as a function of the neck's: it reads its members alone. */
@@ -3105,6 +3125,8 @@ inline void Object016d5cb0::stepReach()
 
     float push =
         0.0f; /* derived name: how far the probes ask the neck to be drawn back (0x111e0ce) */
+    /* derived name: the farthest they may: with them, by the end's own depth more (0x111e424, 0x111e920) */
+    float farthest = reached;
     if (source198->owner->unknown460->unknown3ba0 == 1) {
         /* two bodies round the way, at its start and at its end, each with an inner and an outer half axis every way */
         const HalfAxes0111e0ed inner(std::max(source198->owner->tuning1e0[21], 0.01f),
@@ -3165,6 +3187,8 @@ inline void Object016d5cb0::stepReach()
                 outerEnd.up = held;
             }
         }
+
+        farthest = reached + innerEnd.depth;
 
         /* the farthest any of the probes that hit asks (0x111ea60 to 0x111f459) */
         for (int i = 0; i < 13; ++i) {
@@ -3259,13 +3283,13 @@ inline void Object016d5cb0::stepReach()
                     push = asks;
             }
         }
-        push = softLimit01403bc0(push, reached, reached + innerEnd.depth);
+        push = softLimit01403bc0(push, reached, farthest);
         /* the palette made ready twice (0x111f606, 0x111f6c4): two things drawn, nothing in this build. INFERRED: which entries */
         drawKeys(*this, debugColor(0));
         drawKeys(*this, debugColor(0));
     }
 
-    /* what is asked followed, faster up than down (0x111f79c to 0x111f82c) */
+    /* what is asked followed, faster up than down, and what share of the farthest it is (0x111f79c to 0x111f89b) */
     const Object0112cbb2 &follow = *source198->owner->unknown460;
     if (follow.unknown3be0 * follow.unknown3ba4 < 1e-10f) {
         unknown410[1] = 0.0f;
@@ -3274,6 +3298,335 @@ inline void Object016d5cb0::stepReach()
     } else {
         FUN_0113f4e0(&unknown410[0], &unknown410[1], push, push >= unknown410[0] ? 10.0f : 2.5f,
                      source198->control->step);
+        push = unknown410[0];
+        unknown410[2] = clampTo(push / farthest, 0.0f, 1.0f);
+    }
+
+    /* the way the end is drawn back by, against the way to it, out of the parameters' frame (0x111f8a2 to 0x111f995) */
+    const Object0112cbb2 &shares = *source198->owner->unknown460;
+    const float drawn = push * shares.unknown3be0 * shares.unknown3ba4 * source198->unknown100;
+    if (drawn > 1e-5f && !(source198->owner->unknown1c0[0] & 8)) {
+        unknown3f0 = 1;
+        /* one value: its lanes are made (0x111f903 to 0x111f91c), then stored */
+        const Float4A drawnWay(-drawn * aim.x, -drawn * aim.y, -drawn * aim.z, aim.w);
+        lane(unknown420, 0) = drawnWay.x;
+        lane(unknown420, 1) = drawnWay.y;
+        lane(unknown420, 2) = drawnWay.z;
+        lane(unknown420, 3) = drawnWay.w;
+        Float4A turned(drawnWay);
+        unknown420 =
+            static_cast<const Float4Data &>(*FUN_0134b990(&pose.unknown10.xyzw, &turned)).vector();
+    } else {
+        unknown3f0 = 0;
+        unknown420 = _mm_setzero_ps();
+    }
+    stepDrawnBack();
+}
+
+/* derived name: the neck's end drawn back where it is asked to be, lifted over the root's plane and kept from its root, then walked to in the
+ * source's space (0x111f99e to 0x1120ef9; what follows is not written). INFERRED as a function of its own: the state is read again behind the two arms that set
+ * it, and tested once (0x111f97b to 0x111f9b0); it reads its members alone. */
+inline void Object016d5cb0::stepDrawnBack()
+{
+    if (unknown3f0 == 1) {
+        /* the end drawn back, by half in height in the source's frame (0x111f9b6 to 0x111fbef) */
+        const Float4A rootPlace(lane(unknown230, 0), lane(unknown230, 1), lane(unknown230, 2),
+                                lane(unknown230, 3));
+        const Frame016c1128 root(
+            static_cast<const Float4Data &>(rootPlace),
+            static_cast<const Float4Data &>(look1a0->source0->frame1c8->unknown10.xyzw));
+        const Frame016c1128 held(static_cast<const Float4Data &>(frames3b0[0].unknown0),
+                                 static_cast<const Float4Data &>(frames3b0[0].unknown10.xyzw));
+        Frame016c1128 drawnEnd(held);
+        const float heldFar = fromRoot(frames3b0[0].unknown0);
+        const Object0112cbb2 &pulls = *source198->owner->unknown460;
+        const float pushedShare = clamp0113f6f0(
+            pulls.unknown3b94 * pulls.unknown3bac * unknown3a0 / (0.5f * unknown3a8), 0.0f, 1.0f);
+        Float4A back(lane(unknown420, 0), lane(unknown420, 1), lane(unknown420, 2),
+                     lane(unknown420, 3));
+        Float4A level(static_cast<const Float4Data &>(*FUN_0135b050(&root.unknown10, &back)));
+        level.y *= 0.5f;
+        const Float4A moved(
+            static_cast<const Float4Data &>(*FUN_0134b990(&root.unknown10.xyzw, &level)));
+        drawnEnd.unknown0.x = held.unknown0.x + moved.x;
+        drawnEnd.unknown0.y = held.unknown0.y + moved.y;
+        drawnEnd.unknown0.z = held.unknown0.z + moved.z;
+        float far = fromRoot(drawnEnd.unknown0);
+
+        const float movedLength = length(moved);
+        if (movedLength > 1e-5f) {
+            /* over the root's plane across the way, the end is lifted over it, the more the farther past it (0x111fca4 to
+             * 0x112027b) */
+            const float scale = 1.0f / movedLength;
+            const float wayX = scale * moved.x;
+            const float wayY = scale * moved.y;
+            const float wayZ = scale * moved.z;
+            Float4A met(0.0f, 0.0f, 0.0f, 0.0f);
+            FUN_01142390(&met, &held.unknown0, root.unknown0.x, root.unknown0.y, root.unknown0.z,
+                         wayX, wayY, wayZ, drawnEnd.unknown0.x, drawnEnd.unknown0.y,
+                         drawnEnd.unknown0.z);
+            const float unit = 1.0f / sqrtf(wayX * wayX + wayY * wayY + wayZ * wayZ);
+            const float acrossX = unit * wayX;
+            const float acrossY = unit * wayY;
+            const float acrossZ = unit * wayZ;
+            const float past = acrossX * drawnEnd.unknown0.x + acrossY * drawnEnd.unknown0.y +
+                               acrossZ * drawnEnd.unknown0.z -
+                               (acrossX * met.x + acrossY * met.y + acrossZ * met.z);
+            static const Float4A D_5ad3b70(0.0f, 0.75f, 0.0f, 1.0f);
+            if (past > -0.8f) {
+                const float share = shareOf(past, -0.8f, 0.15f);
+                /* slow at both ends: a quarter wave in, a quarter wave out (0x111fe9d to 0x111ff04, 0x112001c to 0x1120065) */
+                const float eased =
+                    share < 0.5f ? 0.5f * fade013e7030::easeInSine(2.0f * share)
+                                 : 0.5f * fade013e7030::easeOutSine(2.0f * (share - 0.5f)) + 0.5f;
+                Float4A lifted(D_5ad3b70);
+                FUN_0134b990(&root.unknown10.xyzw, &lifted);
+                lifted = Float4A(root.unknown0.x + lifted.x, root.unknown0.y + lifted.y,
+                                 root.unknown0.z + lifted.z, lifted.w);
+                if (pushedShare > 1e-5f)
+                    lifted = weighted(lifted,
+                                      Float4A(met.x - 0.8f * wayX, met.y - 0.8f * wayY,
+                                              met.z - 0.8f * wayZ, met.w),
+                                      pushedShare);
+                drawnEnd.unknown0 = weighted(drawnEnd.unknown0, lifted, eased);
+                far = fromRoot(drawnEnd.unknown0);
+            }
+        }
+
+        /* nearer the root than it was, or than a share of the neck's whole length: raised to make up for it, and turned down
+         * (0x112027f to 0x1120716) */
+        const float limit = minimum(heldFar, restTotal * 0.775f);
+        if (far < limit) {
+            const float softness = restTotal * 0.2f;
+            const float softened = soften01401530(limit - far, softness);
+            const float missing =
+                fade013e7030::easeSmooth(softened / softness * (1.0f - 0.85f * pushedShare));
+            far = limit - softened;
+            Float4A way(drawnEnd.unknown0.x - root.unknown0.x,
+                        drawnEnd.unknown0.y - root.unknown0.y,
+                        drawnEnd.unknown0.z - root.unknown0.z, drawnEnd.unknown0.w);
+            FUN_0135b050(&root.unknown10, &way);
+            const Float4A local(static_cast<const Float4Data &>(way));
+            const float flatSquared = local.x * local.x + local.z * local.z;
+            const float flat = sqrtf(flatSquared);
+            float height;
+            if (flat < 1e-10f)
+                height = local.y * (1.0f - missing) + missing * far;
+            else
+                height = sqrtf(std::max(far * far - flatSquared, 0.0f)) * missing +
+                         local.y * (1.0f - missing);
+            Float4A raised(local.x, height, local.z, local.w);
+            FUN_0134b990(&root.unknown10.xyzw, &raised);
+            drawnEnd.unknown0 = Float4A(root.unknown0.x + raised.x, root.unknown0.y + raised.y,
+                                        root.unknown0.z + raised.z, raised.w);
+            const float turn = missing * (-30.0f * 0.017453292f);
+            FUN_00fbd3b0(&drawnEnd.unknown10.xyzw, sinf(turn), cosf(turn), 2);
+        }
+
+        /* and never nearer than a softened share of it (0x112072d to 0x1120956) */
+        const float nearest = restTotal * unknown118[1];
+        if (far < nearest) {
+            const float kept =
+                (soften01401530(far - nearest, (unknown118[1] - unknown118[0]) * restTotal) +
+                 nearest) /
+                far;
+            const float x = lane(unknown230, 0);
+            const float y = lane(unknown230, 1);
+            const float z = lane(unknown230, 2);
+            drawnEnd.unknown0.x = kept * (drawnEnd.unknown0.x - x) + x;
+            drawnEnd.unknown0.y = kept * (drawnEnd.unknown0.y - y) + y;
+            drawnEnd.unknown0.z = kept * (drawnEnd.unknown0.z - z) + z;
+        }
+
+        /* the frame kept in the source's space walked to it: its place, then its x and y axes (0x112095f to 0x1120da2) */
+        drawnEnd = toParentSpace(drawnEnd, *look1a0->source0->frame1c8);
+        FUN_0113e290(&frames3b0[1].unknown0, drawnEnd.unknown0, 8.5f, source198->control->step);
+        Vector4Loop askedFront(axisReaching(axisX(drawnEnd.unknown10.xyzw), 6.0f));
+        Vector4Loop askedUp(axisReaching(axisY(drawnEnd.unknown10.xyzw), 6.0f));
+        Vector4Loop front(axisReaching(axisX(frames3b0[1].unknown10.xyzw), 6.0f));
+        Vector4Loop above(axisReaching(axisY(frames3b0[1].unknown10.xyzw), 6.0f));
+        FUN_0113e290(&front.floats(), askedFront.floats(), 8.0f, source198->control->step);
+        FUN_0113e290(&above.floats(), askedUp.floats(), 8.0f, source198->control->step);
+        Matrix010c25d0 matrix;
+        if (FUN_00f52470(&matrix, &above.floats(), 0.0f, 0.0f, 0.0f, front.v[0], front.v[1],
+                         front.v[2], 1)) {
+            Vector4Loop rotation;
+            matrix.getRotation(rotation);
+            _mm_store_ps(&frames3b0[1].unknown10.xyzw.x, rotation.vector());
+        } else {
+            frames3b0[1].unknown10.xyzw = Float4A(VECTOR_W);
+        }
+        place(drawnEnd, *look1a0->source0->frame1c8, frames3b0[1]);
+        frames3b0[0] = drawnEnd;
+    } else {
+        frames3b0[1] = toParentSpace(frames3b0[0], *look1a0->source0->frame1c8);
+    }
+}
+
+/* derived name: the neck's spring bent so that its tip goes from the frame kept with the neck to the end as it is held, where the held end
+ * is moved at all (0x1120fda to 0x1121e3f): the frames and the stretches made again from pose 1 and the spring fitted to them; its two
+ * inner points taken from the chain's last frame to the kept one, then from the kept one to the held end; the neck's pose 5 made of it.
+ * INFERRED as a function of the neck's: it reads its members alone, its stretches among them. */
+inline void Object016d5cb0::bendToHeld()
+{
+    if (unknown39c || unknown3f0) {
+        FUN_013e7a70(&frame60, 1);
+        updateStretches();
+        FUN_01436470(unknownc4);
+
+        /* the tip put at the kept frame: the second inner point carried with the frame, the first turned by 0.65 of what the way to
+         * the tip turns (0x11210e4 to 0x1121542) */
+        Frame016c1128 kept(frames240[3]);
+        const Frame016c1128 tip(frames40.at(6));
+        const Frame016c1128 goal(kept);
+        Spring0113d440 &fitted = springs.at(unknownc4);
+        fitted.unknown30 = kept.unknown0.vector();
+        Float4A inner(lane(fitted.unknown20, 0) - tip.unknown0.x,
+                      lane(fitted.unknown20, 1) - tip.unknown0.y,
+                      lane(fitted.unknown20, 2) - tip.unknown0.z, lane(fitted.unknown20, 3));
+        FUN_0135b050(&tip.unknown10, &inner);
+        const Float4A inTip(static_cast<const Float4Data &>(inner));
+        lane(fitted.unknown20, 0) = inTip.x;
+        lane(fitted.unknown20, 1) = inTip.y;
+        lane(fitted.unknown20, 2) = inTip.z;
+        lane(fitted.unknown20, 3) = inTip.w;
+        /* read back lane by lane (0x1121256 to 0x112127a) */
+        inner.x = lane(fitted.unknown20, 0);
+        inner.y = lane(fitted.unknown20, 1);
+        inner.z = lane(fitted.unknown20, 2);
+        inner.w = lane(fitted.unknown20, 3);
+        FUN_0134b990(&goal.unknown10.xyzw, &inner);
+        inner.x = goal.unknown0.x + inner.x;
+        inner.y = goal.unknown0.y + inner.y;
+        inner.z = goal.unknown0.z + inner.z;
+        lane(fitted.unknown20, 0) = inner.x;
+        lane(fitted.unknown20, 1) = inner.y;
+        lane(fitted.unknown20, 2) = inner.z;
+        lane(fitted.unknown20, 3) = inner.w;
+        const Float4A springRoot(lane(fitted.unknown0, 0), lane(fitted.unknown0, 1),
+                                 lane(fitted.unknown0, 2), lane(fitted.unknown0, 3));
+        const Float4A toTip = directionTo(springRoot, tip.unknown0);
+        const Float4A toGoal = directionTo(springRoot, goal.unknown0);
+        Float4A turn;
+        FUN_01401f60(&turn, &toTip, toGoal.unaligned());
+        Float4A part;
+        FUN_013f33a0(&part, &turn, 0.65f);
+        turn = part;
+        const float fromRootX = lane(fitted.unknown10, 0) - lane(fitted.unknown0, 0);
+        const float fromRootY = lane(fitted.unknown10, 1) - lane(fitted.unknown0, 1);
+        const float fromRootZ = lane(fitted.unknown10, 2) - lane(fitted.unknown0, 2);
+        lane(fitted.unknown10, 0) = fromRootX;
+        lane(fitted.unknown10, 1) = fromRootY;
+        lane(fitted.unknown10, 2) = fromRootZ;
+        inner.x = lane(fitted.unknown10, 0);
+        inner.y = lane(fitted.unknown10, 1);
+        inner.z = lane(fitted.unknown10, 2);
+        inner.w = lane(fitted.unknown10, 3);
+        const Float4A &turnedInner = *FUN_0134b990(&turn, &inner);
+        const Float4A placedInner(turnedInner.x + lane(fitted.unknown0, 0),
+                                  turnedInner.y + lane(fitted.unknown0, 1),
+                                  turnedInner.z + lane(fitted.unknown0, 2), turnedInner.w);
+        lane(fitted.unknown10, 0) = placedInner.x;
+        lane(fitted.unknown10, 1) = placedInner.y;
+        lane(fitted.unknown10, 2) = placedInner.z;
+        lane(fitted.unknown10, 3) = placedInner.w;
+        kept = goal;
+        /* drawn for the debugger: nothing in this build but the colours made (0x112154b to 0x1121604); which of them is not in the
+         * bytes */
+        drawKeys(*this, debugColor(0));
+
+        /* the tip put at the held end: the same, but by 0.35 of what the way from the root turns, the first inner point moved by a
+         * quarter of the second's way and kept at the mean of its two lengths (0x1121609 to 0x1121d02) */
+        Spring0113d440 &bent = springs.at(unknownc4);
+        const float secondX = lane(bent.unknown20, 0);
+        const float secondY = lane(bent.unknown20, 1);
+        const float secondZ = lane(bent.unknown20, 2);
+        const Frame016c1128 from(kept);
+        const Frame016c1128 held(frames3b0[0]);
+        Float4A toFrom(from.unknown0.x - lane(unknown230, 0), from.unknown0.y - lane(unknown230, 1),
+                       from.unknown0.z - lane(unknown230, 2), from.unknown0.w);
+        Float4A toHeld(held.unknown0.x - lane(unknown230, 0), held.unknown0.y - lane(unknown230, 1),
+                       held.unknown0.z - lane(unknown230, 2), held.unknown0.w);
+        const float fromLength = length(toFrom);
+        const float heldLength = length(toHeld);
+        if (fromLength > 1e-5f) {
+            const float scale = 1.0f / fromLength;
+            toFrom.x = scale * toFrom.x;
+            toFrom.y = scale * toFrom.y;
+            toFrom.z = scale * toFrom.z;
+        }
+        if (heldLength > 1e-5f) {
+            const float scale = 1.0f / heldLength;
+            toHeld.x = scale * toHeld.x;
+            toHeld.y = scale * toHeld.y;
+            toHeld.z = scale * toHeld.z;
+        }
+        FUN_01401f60(&turn, &toFrom, toHeld.unaligned());
+        bent.unknown30 = held.unknown0.vector();
+        inner = Float4A(lane(bent.unknown20, 0) - from.unknown0.x,
+                        lane(bent.unknown20, 1) - from.unknown0.y,
+                        lane(bent.unknown20, 2) - from.unknown0.z, lane(bent.unknown20, 3));
+        FUN_0135b050(&from.unknown10, &inner);
+        const Float4A inFrom(static_cast<const Float4Data &>(inner));
+        lane(bent.unknown20, 0) = inFrom.x;
+        lane(bent.unknown20, 1) = inFrom.y;
+        lane(bent.unknown20, 2) = inFrom.z;
+        lane(bent.unknown20, 3) = inFrom.w;
+        inner.x = lane(bent.unknown20, 0);
+        inner.y = lane(bent.unknown20, 1);
+        inner.z = lane(bent.unknown20, 2);
+        inner.w = lane(bent.unknown20, 3);
+        FUN_0134b990(&held.unknown10.xyzw, &inner);
+        inner.x = held.unknown0.x + inner.x;
+        inner.y = held.unknown0.y + inner.y;
+        inner.z = held.unknown0.z + inner.z;
+        lane(bent.unknown20, 0) = inner.x;
+        lane(bent.unknown20, 1) = inner.y;
+        lane(bent.unknown20, 2) = inner.z;
+        lane(bent.unknown20, 3) = inner.w;
+        FUN_013f33a0(&part, &turn, 0.35f);
+        const float offsetX = lane(bent.unknown10, 0) - lane(bent.unknown0, 0);
+        const float offsetY = lane(bent.unknown10, 1) - lane(bent.unknown0, 1);
+        const float offsetZ = lane(bent.unknown10, 2) - lane(bent.unknown0, 2);
+        lane(bent.unknown10, 0) = offsetX;
+        lane(bent.unknown10, 1) = offsetY;
+        lane(bent.unknown10, 2) = offsetZ;
+        inner.x = lane(bent.unknown10, 0);
+        inner.y = lane(bent.unknown10, 1);
+        inner.z = lane(bent.unknown10, 2);
+        inner.w = lane(bent.unknown10, 3);
+        const Float4A &turnedOffset = *FUN_0134b990(&part, &inner);
+        const Float4A offset(turnedOffset.x, turnedOffset.y, turnedOffset.z, turnedOffset.w);
+        lane(bent.unknown10, 3) = offset.w;
+        const Float4A moved((lane(bent.unknown20, 0) - secondX) * 0.25f + offset.x,
+                            (lane(bent.unknown20, 1) - secondY) * 0.25f + offset.y,
+                            (lane(bent.unknown20, 2) - secondZ) * 0.25f + offset.z, offset.w);
+        lane(bent.unknown10, 0) = moved.x;
+        lane(bent.unknown10, 1) = moved.y;
+        lane(bent.unknown10, 2) = moved.z;
+        const float movedLength = length(moved);
+        if (movedLength > 1e-10f) {
+            const float scale = (length(offset) + movedLength) * 0.5f / movedLength;
+            lane(bent.unknown10, 0) = scale * lane(bent.unknown10, 0);
+            lane(bent.unknown10, 1) = scale * lane(bent.unknown10, 1);
+            lane(bent.unknown10, 2) = scale * lane(bent.unknown10, 2);
+        }
+        const float placedX = lane(bent.unknown10, 0) + lane(bent.unknown0, 0);
+        const float placedY = lane(bent.unknown10, 1) + lane(bent.unknown0, 1);
+        const float placedZ = lane(bent.unknown10, 2) + lane(bent.unknown0, 2);
+        lane(bent.unknown10, 0) = placedX;
+        lane(bent.unknown10, 1) = placedY;
+        lane(bent.unknown10, 2) = placedZ;
+        /* as above (0x1121d06 to 0x1121dbf) */
+        drawKeys(*this, debugColor(0));
+
+        /* the held end kept with the neck and as the spring's tip, and pose 5 made (0x1121dc4 to 0x1121e3f) */
+        frames240[3] = held;
+        Spring0113d440 &spring = springs.at(unknownc4);
+        spring.unknown30 = held.unknown0.vector();
+        spring.unknown40 = held.unknown10.xyzw;
+        FUN_014369d0(unknownc4);
+        Object016d5ce0::toLocal(5);
     }
 }
 
@@ -3568,7 +3921,7 @@ inline void Object016c1640::aimGaze(Frame016c1128 &gaze, const Frame016c1128 &up
 /* derived name: the step of the bird's gaze: nothing while its control is at rest; the keys of the
  * neck and of the track behind it from the model's pose, the four tracks after them the same way, then
  * the neck's elements and seven frames from the parameters at +0x460 */
-// NONMATCHING: written from the entry to 0x111f831 (drawToAsked() from 0x1119607 to 0x111cfc6); what
+// NONMATCHING: written from the entry to 0x1121e3f (drawToAsked() from 0x1119607 to 0x111cfc6); what
 // follows (to 0x11249ff) is not written.
 void Object016c1640::FUN_01114f30()
 {
@@ -3800,5 +4153,18 @@ void Object016c1640::FUN_01114f30()
         neck.FUN_0142c5b0();
         command1ac0.poseToAsked();
         neck.stepReach();
+
+        /* the neck put under the track's last frame, and its root's place taken again (0x1120ef9 to 0x1120fd3) */
+        neck.FUN_013e7660(track1370.frames40.at(6));
+        Float4A rootNow(neck.sets28.at(0).frames.at(0).unknown0);
+        FUN_0134b990(&neck.frame60.unknown10.xyzw, &rootNow);
+        rootNow.x = neck.frame60.unknown0.x + rootNow.x;
+        rootNow.y = neck.frame60.unknown0.y + rootNow.y;
+        rootNow.z = neck.frame60.unknown0.z + rootNow.z;
+        lane(neck.unknown230, 0) = rootNow.x;
+        lane(neck.unknown230, 1) = rootNow.y;
+        lane(neck.unknown230, 2) = rootNow.z;
+        lane(neck.unknown230, 3) = rootNow.w;
+        neck.bendToHeld();
     }
 }

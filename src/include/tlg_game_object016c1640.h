@@ -67,8 +67,8 @@ class Object016d5d08 : public Object016d5e30 /* derived name */
 {
   public:
     Object016d5d08()
-        : unknown70(0), unknown80(), unknowna0(0), unknownb0(), unknownc4(),
-          factors120{1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f}, unknown158(0),
+        : unknown70(0), unknown80(), unknowna0(0), unknownb0(), unknownc4(), unknown100(0.0f),
+          unknown104(), factors120{1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f}, unknown158(0),
           unknown1c0(0.0f), unknown1c4(0), frame1c8(0), unknown1d0(0.0f), unknown1d4(0.0f),
           unknown1d8(0.0f)
     {
@@ -101,9 +101,12 @@ class Object016d5d08 : public Object016d5e30 /* derived name */
     Name namec0;      /* +0xc0 */
 
   public:
-    int unknownc4[23]; /* +0xc4: cleared; the first read by FUN_01114f30 (0x1117889) */
+    int unknownc4[15]; /* +0xc4: cleared; the first read by FUN_01114f30 (0x1117889) */
+    float
+        unknown100; /* +0x100: cleared; a share of how far the neck's end is drawn back (0x111f8bd) */
 
   private:
+    int unknown104[7];            /* +0x104: cleared */
     float factors120[8];          /* +0x120: one each */
     Array01343a80<int> values140; /* +0x140: two, cleared */
     void *unknown158;             /* +0x158 */
@@ -299,6 +302,16 @@ class Object016d5cb0 : public Part016d5ce0 /* derived name */
 
     /* derived name (func_0113d440.cpp): the neck's own step, in line in FUN_01114f30 behind the command's (0x111d6c2 on) */
     void stepReach();
+    void
+    stepDrawnBack(); /* derived name (func_0113d440.cpp): the end of that step (0x111f99e on) */
+    void
+    bendToHeld(); /* derived name (func_0113d440.cpp): in line in FUN_01114f30 (0x1120fda on) */
+
+    /* derived name: not written; the frames laid along the spring at `index`, INFERRED from its place (0x1121e2d) */
+    void FUN_014369d0(int index);
+
+    /* derived name (func_0113d440.cpp): how far a point is from the root of the last step (+0x230) */
+    float fromRoot(const Float4A &point) const;
 
     /* derived names (func_0113d440.cpp): its frames 3, or frames handed over, added up from a root */
     void placeFrom(const Frame016c1128 &root);
