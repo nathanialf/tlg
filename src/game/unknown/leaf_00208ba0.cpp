@@ -5,6 +5,7 @@
 #include "tlg_game_array01343a80.h"
 #include "tlg_game_array01368c90.h"
 #include "tlg_game_collection00214e10.h"
+#include "tlg_game_contactnearest0020c570.h"
 #include "tlg_game_debug_draw.h"
 #include "tlg_game_fieldtable.h"
 #include "tlg_game_heaparray0029ce80.h"
@@ -64,41 +65,18 @@ void FUN_00a67170(Array01343a80<Record01344560> *contacts, Array01343a80<u32> *f
                   const Array01343a80<Record00220c10> *triangles, const Record0020c3c0 *place,
                   const void *unknown4, const void *unknown5); /* derived name */
 
-/* not written. Declared from its one call here (0x209af6): a count in edi (made unsigned from a
- * float, 0x209aeb, 0x209af0), the contacts' array by its address in rsi (0x209ad8), the contact's
- * copy by its address in rdx (0x209ad0, 0x209ae0) and the worker's heap in rcx (0x209ac8). It
- * hands back a pointer: rax is stored as 8 bytes at 0x209b15 and read at 0x209f1c, 0x20a0bf and
- * 0x20c088. Inferred: what the pointer is of, and whether the two addresses are of constants (its
- * body is not read) */
-void *FUN_00a68d00(u32 number, Array01343a80<Record01344560> *contacts, const Record0020c3c0 *place,
-                   const Owner05943280 *heap); /* derived name */
-
-/* derived name: the record of a triangle among the contacts, negative where none is of it. It
- * stands in line at 0x208fe1 to 0x20901e and again, on other registers, at 0x209d23 to 0x209d62
- * (the count tested, an int index sign-extended, the record's +0xb4 compared, an unsigned compare
- * with the count, and the index's sign tested behind the hit), so it has no address of its own.
- * Inferred to be a function: the sign test behind a hit is what an index handed back as an int
- * leaves; the second site is its warrant */
-static int contactOfTriangle(const Array01343a80<Record01344560> &contacts,
-                             int triangle) /* derived name */
-{
-    for (int i = 0; static_cast<unsigned>(i) < contacts.size(); ++i)
-        if (contacts.at(i).unknownb4 == triangle)
-            return i;
-    return -1;
-}
-
 /* derived name: the job of one record of a section's contacts: FUN_013398d0 below makes one for
  * each (0x133d1bc); no call reaches it and no table holds its address. */
-// NONMATCHING: a draft written from the entry to 0x209afb (the worker's heap, the two words of
-// the task's +0x68 that the calls take, the two arrays, the contact's copy, the search for the
-// task's triangle, its nearest point, the copy's point moved off it, the copy's second four rows
-// made again as the inverse of its first four, the triangles met again, the blocks for two
-// hundred records, two hundred words and two results, which have no reader yet and are folded
-// for it, and the call of FUN_00a68d00, whose answer is not kept yet); 0x209afb to 0x20c3af is
-// not written: the task's +0x48, +0x30, +0x40, +0x44 and +0x60 (0x209a09 to 0x209a1f) and the
-// five words of what 0x209a2a reads (0x209a4f to 0x209a5c) have no reader yet, and the four
-// other words of +0x68 are not read yet.
+// NONMATCHING: a draft written from the entry to 0x209abf (the worker's heap, the words of the
+// task's +0x68 that the calls take, the two arrays, the contact's copy, the search for the task's
+// triangle, its nearest point, the copy's point moved off it, the copy's second four rows made
+// again as the inverse of its first four, the triangles met again, the blocks for two hundred
+// records, two hundred words and two results, which have no reader yet) and the one call of
+// nearestToContact() (func_00a682a0.cpp), which holds what stands behind 0x209abf as far as it is
+// written (to 0x209f8d, without the place on the triangle's record). The three blocks, the task's
+// +0x48 and +0x44 (0x209a09, 0x209a18) and the five words of what 0x209a2a reads (0x209a4f to
+// 0x209a5c) are not handed over yet: they have no reader in the text written; three other words
+// of +0x68 are not read yet.
 void FUN_00208ba0(Object016a7790 *task) /* derived name */
 {
     /* the calling worker's heap: the thread's number less one (0x208bd7 to 0x208be3, the index
@@ -109,10 +87,12 @@ void FUN_00208ba0(Object016a7790 *task) /* derived name */
 
     /* the words of the task's +0x68, where it is there and is for every record or for this one
      * (0x208c1b to 0x208c59); null otherwise (0x208bfa to 0x208c16) */
+    const void *unknown0 = 0;
     const void *unknown10 = 0;
     const void *unknown48 = 0;
     const Extra016a7790 *extra = task->unknown68;
     if (extra && (extra->unknown5c < 0 || static_cast<u32>(extra->unknown5c) == task->index)) {
+        unknown0 = extra->unknown0;
         unknown10 = extra->unknown10;
         unknown48 = extra->unknown48;
     }
@@ -193,10 +173,14 @@ void FUN_00208ba0(Object016a7790 *task) /* derived name */
     Array01343a80<Record013398d0> results(2, heap);
     results.makeBlock();
 
-    /* one more than twenty for each unit of the contact's first float (0x209abf to 0x209af0: the
-     * product made an unsigned number, 0x209aeb), with the contacts, the copy and the heap
-     * (0x209af6). The answer (rax, stored at 0x209b15) is not kept yet */
-    FUN_00a68d00(static_cast<u32>(contact.x * 20.0f) + 1, &contacts, &contact, heap);
+    /* what stands behind the arrays (0x209abf to the function's end) is one function of
+     * func_00a682a0.cpp, taken in here by the link: its places name THAT unit's copies of the
+     * vector constants (0x209b05 and 0x209b0d: 0x5828b40 and 0x5828b50; 0x209b25: 0x5828b50). What
+     * it is handed by value is read here, ahead of its first call: the triangles (0x209a0e, kept
+     * at [rsp+0x1f0]), the mask (0x209a13, [rsp+0x1e0]) and the triangle, read anew (0x209a1f,
+     * kept in r12d) */
+    nearestToContact(&contacts, &contact, heap, unknown0, task->triangles, task->groundMask,
+                     task->triangle, task->direction);
 }
 
 /* a result for each triangle of the object that has an area: its corners and plane, its element, its

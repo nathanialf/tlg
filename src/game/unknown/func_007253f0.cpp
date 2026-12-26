@@ -235,9 +235,9 @@ static inline void commandAll(Object016a76f8 *geometry, int kind) /* derived nam
  * (0x719e7a joins at 0x719ee9, ahead of 0x719f01). To 0x71a0ef: the object at +0xb38 put under the
  * node where it is under another, a mass asked for given to the body, the four nodes of the
  * character's own put under its node. */
-// NONMATCHING: written to slot 7 of the dynamics in force behind its transition's clock (0x71bec5
-// to 0x71bf8a: the clock's members, then slot 7 handed the step's record) of
-// 0x719c40 to 0x71f1f8. What stands behind it (0x71bf8a to 0x71e810)
+// NONMATCHING: written to the emptying of the controller's proxy commands behind slot 7 (0x71bf8a
+// to 0x71c011: the look-up in line, then FUN_01344d90; the loop of 0x71c011 is not written) of
+// 0x719c40 to 0x71f1f8. What stands behind it (0x71c011 to 0x71e810)
 // is not written, and so the byte the base sets at 0x71b7d2 (kept at [rsp + 0x48] for
 // 0x71c0b4) has no reader in this text yet. The two names'
 // second argument is `false`: the zero in ecx where
@@ -623,6 +623,16 @@ void Object016ac7c8::FUN_00719c40(float elapsed)
          * step's time (in line in the base), then its slot 7 with the record */
         current->advance(&step);
         current->slot7(&step);
+        /* 0x71bf8a to 0x71c011: where bit 6 of +0xae0 is set, the node's CharacterControllerExt
+         * (the walk in line under the readers' count, 0x71bfa2 to 0x71c009) has its
+         * "ProxyCommands" emptied, their block kept (FUN_01344d90 with 0, 0x71c00c). The component
+         * is not tested (`add r15, 0x50` at 0x71bff9, r15 zero where none is found). INFERRED,
+         * not read: that the statement stands in this block (it follows slot 7's call directly) */
+        if (unknownae0 & 0x40) {
+            CharacterControllerExt *commanded = /* derived name */
+                static_cast<CharacterControllerExt *>(holder->componentInLine(D_58143e0));
+            commanded->proxyCommands.clear(0);
+        }
     }
 }
 

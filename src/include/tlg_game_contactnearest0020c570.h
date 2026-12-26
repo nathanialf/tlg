@@ -3,9 +3,54 @@
 #ifndef TLG_GAME_CONTACTNEAREST0020C570_H
 #define TLG_GAME_CONTACTNEAREST0020C570_H
 
+#include "tlg_game_array01343a80.h"
+#include "tlg_game_array01368c90.h"
+#include "tlg_game_block.h"
 #include "tlg_game_curve00517a50.h"
+#include "tlg_game_record0020c3c0.h"
 #include "tlg_game_record01344560.h"
+#include "tlg_game_vector.h"
 #include "tlg_libc.h"
+
+/* derived name: a direction through a matrix's first three rows, made level (y is 0: 0x20cedf,
+ * 0x209c4a) and w 1 (0x20cec6), then of unit length over the vector constants (0x20cdcb to
+ * 0x20ce2a in FUN_0020c570; 0x209afb to 0x209cb5 in FUN_00208ba0: two sites, and no address of its
+ * own). That it is ONE function of external linkage defined in a header is INFERRED from the
+ * second site: FUN_00208ba0 stands in another unit and reads func_00a682a0.cpp's copies of
+ * VECTOR_EPSILON and VECTOR_ONE there (0x209b05, 0x209b0d, 0x209b25) */
+inline Float4A levelBy(const Matrix01343ce0 &matrix, const Float4A &v) /* derived name */
+{
+    return normalized(
+        Float4A(v.x * matrix.rows[0].x + v.y * matrix.rows[1].x + v.z * matrix.rows[2].x, 0.0f,
+                v.x * matrix.rows[0].z + v.y * matrix.rows[1].z + v.z * matrix.rows[2].z, 1.0f));
+}
+
+/* derived name: the record of a triangle among the contacts, negative where none is of it. It
+ * stands in line at 0x208fe1 to 0x20901e (FUN_00208ba0, leaf_00208ba0.cpp) and again, on other
+ * registers, at 0x209d23 to 0x209d62 (nearestToContact(), func_00a682a0.cpp): the count tested,
+ * an int index sign-extended, the record's +0xb4 compared, an unsigned compare with the count,
+ * and the index's sign tested behind the hit; it has no address of its own. Inferred to be a
+ * function: the sign test behind a hit is what an index handed back as an int leaves; the second
+ * site is its warrant, and its two sites stand in two units, so it is the header's */
+static inline int contactOfTriangle(const Array01343a80<Record01344560> &contacts,
+                                    int triangle) /* derived name */
+{
+    for (int i = 0; static_cast<unsigned>(i) < contacts.size(); ++i)
+        if (contacts.at(i).unknownb4 == triangle)
+            return i;
+    return -1;
+}
+
+/* derived name: what the job of one record of a section's contacts (FUN_00208ba0,
+ * leaf_00208ba0.cpp) does behind its arrays, from 0x209abf on. Defined in func_00a682a0.cpp, whose
+ * copies of the vector constants its body reads (0x209b05, 0x209b0d, 0x209b25); the link inlined
+ * it in FUN_00208ba0, its one caller, and the base holds no copy (config/inlined.base.txt). That
+ * it is a function is INFERRED from those places and from the values the base reads ahead of
+ * FUN_00a68d00's call and keeps in the frame (0x209a09 to 0x209aae): arguments handed by value */
+void nearestToContact(Array01343a80<Record01344560> *contacts, const Record0020c3c0 *contact,
+                      const Owner05943280 *heap, const void *unknown0,
+                      const Array01343a80<Record00220c10> *triangles, int groundMask, int triangle,
+                      const Float4A &direction); /* derived name */
 
 /* derived name: how far two points are from each other (0x20cb35 to 0x20cc25 twice side by side,
  * 0x20cce1 to 0x20cd32, 0x20d0b6 to 0x20d11c), by the class's own difference, which takes its right

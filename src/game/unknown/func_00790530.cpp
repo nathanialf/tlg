@@ -189,13 +189,12 @@ static float shareOfWay(const Float4 &side, const Float4A &point, const Float4A 
  * turned back the same way (0x78ec41 to 0x78ecaa), stored whole (0x78ecbe). */
 // NONMATCHING: every stretch has its statements (2,952 bytes in the base; rounds 2504S to 2530S); not
 // equal: `start` is stored to the frame at the entry here, kept in a register in the base until
-// 0x78e5e0; in the third stretch the point is read and stored ahead of the index here, behind it in the
-// base (0x78e2e1, 0x78e309); in the first share the start's point is read behind the side's lanes here,
+// 0x78e5e0; in the first share the start's point is read behind the side's lanes here,
 // ahead of the member's ends in the base (0x78e4fd to 0x78e50f); of the products beside fmodf's call the
 // way gone's has its operands turned (0x78e69c); the record's point is one aligned move in the base
 // (0x78e812); in the second share the point's side is summed ahead of the choice of the two ends in
 // the base (0x78e8e0 to 0x78e8f8), behind their loads and from the frame's copy of the point here;
-// the frame is the base's 0x128; 2,979 bytes here, 2,952 in the base
+// the frame is the base's 0x128; 2,979 bytes here (round 2542S)
 void Object016ad548::slot6(const Start00774760 *start)
 {
     Object00774560::slot6(start);
@@ -213,9 +212,10 @@ void Object016ad548::slot6(const Start00774760 *start)
     unknown68->unknownc00->setUnknown64(unknown68->unknownb0c);
     Object01367690 &walker = unknown68->walker53c0;
     if (slot22()) {
+        const PathPoint00b0bbf0 &edge = walker.edges[walker.member1c0.unknown58];
         Float4A point;
         point = walker.member1c0.unknown0.unaligned();
-        FUN_0078ecf0(&walker.edges[walker.member1c0.unknown58], point);
+        FUN_0078ecf0(&edge, point);
     }
     const GameObjectExt *component =
         static_cast<const GameObjectExt *>(FUN_0075d110(link100.held8.get()->node, D_5818340, 1));

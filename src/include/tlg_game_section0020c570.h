@@ -11,6 +11,7 @@
 #include "tlg_game_node.h"
 #include "tlg_game_object016b9108.h"
 #include "tlg_game_query013da830.h"
+#include "tlg_game_record0020c3c0.h"
 #include "tlg_game_record01344560.h"
 #include "tlg_math.h"
 #include "tlg_types.h"
@@ -43,9 +44,12 @@ struct Section0020c570 : Counted00c14bc0 { /* derived name */
     const void *unknowna8;                    /* +0xa8 */
     const Object0020c5aa *unknownb0;          /* +0xb0 */
     u8 unknownb8[0x8];
-    Matrix01343890 unknownc0;  /* +0xc0: goes to the search for contacts (0x20c9aa) */
-    Matrix01343890 unknown100; /* +0x100: a direction is taken through it (0x20cdcb) */
-    u8 unknown140[0x10];
+    /* +0xc0: the section's contact, the record a task of the other section's job is handed
+     * (tlg_game_object016a7790.h): it goes whole to the search for contacts (0x20c9a8) and a
+     * direction is taken through its second matrix (+0x100, 0x20cdcb). Inferred from the fit
+     * (0x90 bytes, to the grid at +0x150) and from FUN_00a67170 reading floats through it up to
+     * +0x80 (0xa671e7 to 0xa672a3) */
+    Record0020c3c0 contact;
     Object0021e350 grid;                    /* +0x150 */
     Array01343a80<Record01344560> contacts; /* +0x1b0 */
     u8 unknown1c8[0x8];

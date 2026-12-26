@@ -27,11 +27,13 @@ void between(Float4 *out, const Float4 &a, const Float4 &b, float t) /* derived 
  * on (the middle when the two ends lie level with it), or whichever end is
  * the nearer when both lie on one side; a record whose place is farther from
  * the origin than the limit, or not nearer than what the tracker holds, is
- * passed over. The two ends are taken out of the record before anything is
- * asked of them (0x75613f, 0x756144: each read whole, every later use a lane
- * of the copy); the nearer end is stored with its own distance in each arm
+ * passed over. The two ends and the normal are taken out of the record
+ * before anything is asked of them (0x75613f, 0x756144: each end read whole,
+ * every later use a lane of the copy; 0x75612d to 0x756139: the normal's
+ * three lanes, each then made a pair where it was read, 0x756156 to
+ * 0x756160); the nearer end is stored with its own distance in each arm
  * (0x756234, 0x756330 to 0x756334) */
-// NONMATCHING: 770 of 748 bytes, 80 of 175 instructions alike as last measured on the text kept before this one (p82b: the nearer end asked of nearer()): there the end was a chosen value stored once and the place's distance was worked behind the join for all three ways, where the base stores the end in each arm with that arm's distance (0x75622e to 0x756239, 0x756330 to 0x756334)
+// NONMATCHING: 744 of 748 bytes, 123 of 175 instructions alike as last measured on the text kept before this one (p84a: the normal's lanes read out of the record at each use): there one lane of the normal was made a pair ahead of the height's sums and the other two late, each before its product, where the base makes the three together (0x756156 to 0x756160); the two tests at the end are two blocks where the base reads the tracker's float before the limit's test (0x756340, 0x756347)
 void FUN_007560c0(Part00799560 *part, TrackerC00799560 *tracker, const Float4A &turn,
                   const Float4A &point, const Float4A &origin, float limit) /* derived name */
 {
@@ -39,23 +41,21 @@ void FUN_007560c0(Part00799560 *part, TrackerC00799560 *tracker, const Float4A &
         PathPoint00b0bbf0 &record = part->records.at(i);
         const Float4 a = record.position;
         const Float4 b = record.end;
-        const float height =
-            record.normal.x * origin.x + record.normal.y * origin.y + record.normal.z * origin.z;
-        const float sideA =
-            record.normal.x * a.x + record.normal.y * a.y + record.normal.z * a.z - height;
-        const float sideB =
-            record.normal.x * b.x + record.normal.y * b.y + record.normal.z * b.z - height;
+        const Float4 normal = record.normal;
+        const float height = normal.x * origin.x + normal.y * origin.y + normal.z * origin.z;
+        const float sideA = normal.x * a.x + normal.y * a.y + normal.z * a.z - height;
+        const float sideB = normal.x * b.x + normal.y * b.y + normal.z * b.z - height;
         Float4A place;
         float away;
         if (sideB * sideA > 0.0f) {
             const float distanceA = distance(a, origin.x, origin.y, origin.z);
             const float distanceB = distance(b, origin.x, origin.y, origin.z);
             if (distanceA < distanceB) {
-                place = a;
                 away = distanceA;
+                place = a;
             } else {
-                place = b;
                 away = distanceB;
+                place = b;
             }
         } else {
             float t = 0.5f;

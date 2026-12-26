@@ -12,6 +12,7 @@
 #include "tlg_math.h"
 #include "tlg_game_array.h"
 #include "tlg_game_array01343a80.h"
+#include "tlg_game_clamp.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object016a7620.h"
 #include "tlg_game_object016b7e70.h"
@@ -725,12 +726,30 @@ class Object00774560 : public Object016b9108 /* derived name */
     /* FUN_00774760 (func_00775420.cpp): the object made ready to start again from what rsi
      * carries (every body of the slot reads it: the float at +0x8 here) */
     virtual void slot6(const Start00774760 *start); /* derived name */
+
     /* derived name: the transition's clock moved on by the step's time, ahead of slot 7 (in line in
-     * FUN_00719c40, 0x71bec5 to 0x71bf7e: its one site among the seven callers of FUN_007755e0; a
-     * member because it writes the class's private members at +0x88, +0x94, +0xf4 and +0xf8) */
-    void advance(const Start00774760 *start); /* derived name */
-    virtual void slot7(Start00774760 *pose);  /* derived name; FUN_00774820 (func_00775420.cpp) */
-    virtual void slot8();                     /* derived name; FUN_00774890, not traced */
+     * FUN_00719c40, 0x71bec5 to 0x71bf7e, the stores in this order: its one site among the seven
+     * callers of FUN_007755e0; the base holds the body out of line nowhere, so it is defined here,
+     * in the class; a member because it writes the class's private members at +0x88, +0x94, +0xf4
+     * and +0xf8): whether the transition is entered now, the time, the fraction's old value kept,
+     * the fraction (the time over the length slot 6 took, kept between zero and one: `vminss`, then
+     * `vcmpltss` and `vandnps`; one where the length is zero), whether it still ran before this
+     * step and whether it ended in it, then the count of steps. The constant at 0x14d6e38 (both
+     * operands, 0x71bee7 and 0x71bf1a) is 1.0, read from the base (00 00 80 3f) */
+    void advance(const Start00774760 *start) /* derived name */
+    {
+        IsTransitEnter = ElapsedTime == 0.0f;
+        ElapsedTime += start->unknown4;
+        unknown88 = unknown84;
+        unknown84 = unknown80 != 0.0f ? clampBetween(ElapsedTime / unknown80, 0.0f, 1.0f) : 1.0f;
+        IsTransitioning = unknown88 < 1.0f;
+        unknown94 = IsTransitioning && unknown84 == 1.0f;
+        unknownf4 = unknownf8 == 0;
+        ++unknownf8;
+    }
+
+    virtual void slot7(Start00774760 *pose); /* derived name; FUN_00774820 (func_00775420.cpp) */
+    virtual void slot8();                    /* derived name; FUN_00774890, not traced */
     virtual void slot9(const Start00774760 *start); /* derived name; FUN_007748a0, not traced */
     virtual void slot10(Pose0077bac0 *pose);        /* derived name; FUN_007748b0, not traced */
     virtual void slot11(Pose0077bac0 *pose);        /* derived name; FUN_007748c0, not traced */
