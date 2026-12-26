@@ -1,4 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_animassoctransitcontext.h"
 #include "tlg_game_array.h"
 #include "tlg_game_characteranimationext.h"
 #include "tlg_game_charactercontrollerext.h"
@@ -126,6 +127,10 @@ void FUN_00726050();
 void FUN_01368190(Float4 *out, const Float4A &rotation, const Float4 &centre, const Float4 &point,
                   float radius, float halfHeight, float margin);
 
+/* derived name: the transit's context told which association is the target now and how long the
+ * step took (leaf_01367c70.cpp; called by FUN_00719c40 at 0x71b7c5) */
+void FUN_01367c70(AnimAssocTransitContext *context, Object016b9108 *target, float duration);
+
 /* derived names: what "IsResetRequest" and "IsReleaseRequestAllSensor" ask for (0x7249c5, 0x7249e0). Not written */
 void FUN_007196a0(Object016ac7c8 *self);
 void FUN_00733470(Object016ac7c8 *self);
@@ -225,10 +230,11 @@ static inline void commandAll(Object016a76f8 *geometry, int kind) /* derived nam
  * (0x719e7a joins at 0x719ee9, ahead of 0x719f01). To 0x71a0ef: the object at +0xb38 put under the
  * node where it is under another, a mass asked for given to the body, the four nodes of the
  * character's own put under its node. */
-// NONMATCHING: written to the proxy state's making from the clip's association and its marker
-// (0x71b7af) of 0x719c40 to 0x71f1f8. What stands behind it (the association's transit at
-// 0x71b7b2 and on to 0x71e810) is not written, and so the state made at 0x71b755 to 0x71b7ac has
-// no reader in this text yet (the base keeps it at [rsp + 0x30] for 0x71bd49 on). The two names'
+// NONMATCHING: written to the association's transit (the call at 0x71b7c5, to 0x71b7ca) of
+// 0x719c40 to 0x71f1f8. What stands behind it (the shape parameters' update under
+// "IsAllowShapeParameterUpdate", 0x71b7ca to 0x71b802, and on to 0x71e810) is not written, and so
+// the state made at 0x71b755 to 0x71b7ac has no reader in this text yet (the base keeps it at
+// [rsp + 0x30] for 0x71bd49 on), nor has the byte the base sets at 0x71b7d2. The two names'
 // second argument is `false`: the zero in ecx where
 // each name is made (0x71a5a1, 0x71a70c). The driver's elements are made with an aligned 16-byte
 // store where the base's is unaligned (0x71abce).
@@ -466,26 +472,32 @@ void Object016ac7c8::FUN_00719c40(float elapsed)
         unknownadd8->resetLayer();
         commandAll(unknownadd8, 0);
         commandAll(unknownadd8, 1);
-        /* 0x71b6e8 to 0x71b7af: the animation's clip (0x71b6f2) and, where it holds any, its
+        /* 0x71b6e8 to 0x71b7ca: the animation's clip (0x71b6f2) and, where it holds any, its
          * first association (0x71b710, 0x71b72c to 0x71b738: as FUN_0071f220 reads them); the
          * proxy's state is the association's (0x71b755) or, where the animation holds a marker
-         * named D_581736c (0x71b759 to 0x71b785: the count read once, the index signed under an
-         * unsigned compare), what the proxy states' names answer for that marker's argument
-         * (0x71b789 to 0x71b7ac). INFERRED: the element type of the animation's markers (the
-         * registered AnimationMarker, by its names at +0x34 and +0x38) */
+         * named D_581736c (0x71b759 to 0x71b785: the count read once; the index a 32-bit counter
+         * sign-extended at its use, `movsxd rdi, edx` at 0x71b775, as at() takes an int, and
+         * counted up in 32 bits under an unsigned compare, `inc edx; cmp edx, eax; jb`), what the
+         * proxy states' names answer for that marker's argument (0x71b789 to 0x71b7ac); then the
+         * transit's context is told the association (0x71b7b2 to 0x71b7c5: its address, the
+         * association, and a float out of a 16-byte slot of the frame, [rsp + 0xc0]). INFERRED:
+         * the element type of the animation's markers (the registered AnimationMarker, by its
+         * names at +0x34 and +0x38); that the float is the step's time (its store into the slot
+         * was not read) */
         CustomAnimationClip *clip = animation->customAnimationClip.get();
         if (clip && clip->animationAssociationDatas.size()) {
-            const AnimationAssociationData *association = clip->animationAssociationDatas[0].get();
+            AnimationAssociationData *association = clip->animationAssociationDatas[0].get();
             if (association) {
                 int state = association->proxyState;
                 const unsigned count = animation->markers.size();
-                for (int i = 0; (unsigned)i < count; i++) {
+                for (unsigned i = 0; i < count; i++) {
                     const Object016b7c98 *marker = animation->markers.at(i).get();
                     if (marker->marker == D_581736c) {
                         state = D_582d990->find(marker->eventArg.string());
                         break;
                     }
                 }
+                FUN_01367c70(&transitContext, association, elapsed);
             }
         }
     }

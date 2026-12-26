@@ -6,6 +6,7 @@
 
 #include <stddef.h>
 
+#include "tlg_game_animassoctransitcontext.h"
 #include "tlg_game_array.h"
 #include "tlg_game_array01343a80.h"
 #include "tlg_game_collection00214e10.h"
@@ -250,7 +251,14 @@ class Object016ac7c8 : public CharacterProxyExt /* derived name */
     u8 unknown1be4[0xc];
     Float4A unknown1bf0;
     Float4A unknown1c00;
-    u8 unknown1c10[0x400];
+    u8 unknown1c10[0x10];
+    /* +0x1c20: the change from the association left to the one the clip has now: FUN_006e1f00
+     * registers its three m_ fields at +0x1c20, +0x1c28 and +0x1c34 of this class
+     * (tlg_game_animassoctransitcontext.h); FUN_00719c40 hands its address to FUN_01367c70 with the
+     * clip's first association (`lea rdi, [r13 + 0x1c20]`, 0x71b7bb). The member's own name is not
+     * registered */
+    AnimAssocTransitContext transitContext; /* derived name */
+    u8 unknown1c40[0x3d0];
     /* +0x2010: flags with the bits of CustomProxyFlags, a word of their own: FUN_00719c40 writes them
      * (0x71be12) and tests bit 5 (0x71d168), as FUN_0071f220 (0x71fdfe) and FUN_007204d0 (0x7229f0) do */
     int stepFlags; /* derived name */
@@ -314,7 +322,10 @@ class Object016ac7c8 : public CharacterProxyExt /* derived name */
     Array01343a80<Ref00503fb0<Counted007261e0>> kept; /* +0x5fe0 */
     u8 unknown5ff8[0x310];
     Name namedObject; /* +0x6308: the name the last such message gave (0x721975 to 0x7219d2) */
-    u8 unknown630c[0x28];
+    u8 unknown630c[0x24];
+    /* +0x6330: "IsAllowShapeParameterUpdate": FUN_00719c40 tests it against 0 as a word behind the
+     * transit's call (`cmp dword [r13 + 0x6330], 0`, 0x71b7ca). INFERRED: int, as the three behind it */
+    int IsAllowShapeParameterUpdate;
     /* +0x6334, +0x6338, +0x633c: asked for by name, served and put back at the step's end (0x7249b1 to
      * 0x724a04) */
     int IsResetRequest;
@@ -413,6 +424,10 @@ static_assert(offsetof(Object016ac7c8, penetrationHistory) == 0x9360 &&
                   offsetof(Object016ac7c8, unknownadd0) == 0xadd0 &&
                   offsetof(Object016ac7c8, unknownadd8) == 0xadd8,
               "Object016ac7c8 penetration history");
+static_assert(offsetof(Object016ac7c8, transitContext) == 0x1c20 &&
+                  offsetof(Object016ac7c8, stepFlags) == 0x2010 &&
+                  offsetof(Object016ac7c8, IsAllowShapeParameterUpdate) == 0x6330,
+              "Object016ac7c8 transit context");
 
 /* derived names: one of the character's rigid bodies entered in a snooper's array under its lock
  * unless it is there (FUN_007267f0 the one at +0xe80, FUN_00b00e00 the one at +0x1498, FUN_00b01ae0
