@@ -525,11 +525,26 @@ struct Held00773d80 { /* derived name */
     int unknown120;    /* +0x120: picks the body's second tracker when it is 1 (FUN_0079c700) */
 };
 
+/* derived names: an element of Other0072bd40's array: bit 0 of +0x24 */
+struct Element0072bd40 { /* derived name */
+    u8 unknown0[0x24];
+    u8 flags24; /* +0x24 */
+};
+
+/* derived names: what the step's record has at +0x50 and FUN_0072bd40 is given second
+ * (FUN_00719c40, 0x71bdb2 to 0x71bdbd): an array at +0xd8 whose first element it reads. Moved
+ * here from func_0072bec0.cpp, where it was typed, for the record's member */
+struct Other0072bd40 { /* derived name */
+    u8 unknown0[0xd8];
+    Array05943280<Element0072bd40 *> elements; /* +0xd8 */
+};
+
 /* the character's step; its class is made of what this header declares, so it can only be named here
  * (tlg_game_object016ac7c8.h) */
 class Object016ac7c8;
 struct Step007755e0;                                                             /* derived name */
 void FUN_007755e0(Step007755e0 *self, Object016ac7c8 *character, float elapsed); /* derived name */
+void FUN_0072bd40(Object016ac7c8 *self, Other0072bd40 *other);                   /* derived name */
 
 /* derived names: a character's step as FUN_007755e0 sets it up (its last store is at +0x120): the
  * first part of what the dynamics' slots are handed. Its group at +0x38, the object at +0x58
@@ -556,9 +571,9 @@ struct Step007755e0 { /* derived name */
     /* +0x48: the joints' transforms, 0x40 bytes each, by joint index
      * (FUN_0077b4f0, FUN_007a01e0) */
     const Entry00c14000 *transforms;
-    u8 unknown50[0x8];
-    Held00773d80 *unknown58; /* +0x58 */
-    Float4A rotation60;      /* +0x60: turns the object's +0xb0 (FUN_0077b4f0) */
+    Other0072bd40 *unknown50; /* +0x50: handed to FUN_0072bd40 by FUN_00719c40 (0x71bdb2) */
+    Held00773d80 *unknown58;  /* +0x58 */
+    Float4A rotation60;       /* +0x60: turns the object's +0xb0 (FUN_0077b4f0) */
     u8 unknown70[0x10];
     Float4A rotation80; /* +0x80 */
     Float4A point90;    /* +0x90 */

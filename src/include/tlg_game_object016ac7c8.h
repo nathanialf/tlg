@@ -112,6 +112,9 @@ class Object016ac7c8 : public CharacterProxyExt /* derived name */
      * from that one call: a member given the step's time (rdi is `this`, xmm0 the 16-byte slot
      * the step's time is kept in) */
     void FUN_00b02470(float elapsed); /* derived name */
+    /* what FUN_00719c40 calls with the step's record behind FUN_0072bd40 (0x71bdc8), not written
+     * yet. INFERRED a member from that one call (`this` in rdi, the record in rsi) */
+    void FUN_0072c040(Step007755e0 *step); /* derived name */
 
     unsigned FUN_00724a90(Array05943280<Object016b9108 *> &objects) const;
 
@@ -155,10 +158,10 @@ class Object016ac7c8 : public CharacterProxyExt /* derived name */
     int dynamicsChanged; /* derived name */
     /* +0x674: registered name; FUN_00719c40 stores it where the dynamics change (0x71bd72) */
     int PreviousDynamicsState;
-    int previousDynamics; /* derived name */
+    int PreviousFrameDynamicsState; /* +0x678: registered name */
     /* +0x67c: the one of them in force: the step reads it once, ahead of all it does (0x7208aa to
      * 0x7208e0) */
-    int currentDynamics;                                           /* derived name */
+    int DynamicsState;                                             /* +0x67c: registered name */
     Array01343a80<AtomicRef0045c470<Object00774560>> dynamicsList; /* +0x680 (derived name) */
     /* +0x698: the dynamics of each state of the proxy: FUN_00719c40 reads it by the state left
      * and by the new one (0x71bd48 to 0x71bd55). INFERRED: the array's class (0x18 bytes, made
@@ -354,7 +357,11 @@ class Object016ac7c8 : public CharacterProxyExt /* derived name */
      * argument first) */
     AtomicRef0045c470<Object016b9108> first;  /* +0x5b48 */
     AtomicRef0045c470<Object016b9108> second; /* +0x5b50 */
-    u8 unknown5b58[0x98];
+    u8 unknown5b58[0x68];
+    /* +0x5bc0: zeroed by FUN_00719c40 ahead of the step's record (0x71bda2); int INFERRED from the
+     * 32-bit store; the registration was not searched for it */
+    int unknown5bc0;
+    u8 unknown5bc4[0x2c];
     Holder013678f0
         chainSensor; /* +0x5bf0, derived name: "IsReleaseRequestChainSensor" resets it (0x7249f8) */
     u8 unknown5f50[0x84];

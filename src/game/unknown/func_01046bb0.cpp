@@ -681,7 +681,10 @@ static inline void layPoses(Track016d5458 &leg)
         const int bone = leg.bone(i);
         const Frame016c1128 &frame = leg.kept(i, 1);
         FadeModel013d4610 *model = leg.posed();
-        model->setRotation(bone, frame.unknown10.xyzw, false);
+        /* the rotation's four lanes are read together ahead of the squares (0x10399c0 to 0x10399cf,
+         * 0x1039af8 to 0x1039b07): taken by value, as the position below */
+        const Float4A rotation(frame.unknown10.xyzw);
+        model->setRotation(bone, rotation, false);
         /* a local assigned whole and assigned on whole: one slot (rsp + 0xf0) stored at 0x1039a76
          * and 0x1039bae and read back at 0x1039a86 and 0x1039bbe, behind the poses' load
          * (0x1039a7f, 0x1039bb7); w is set in the pose behind it (0x1039a94, 0x1039bcc) */
@@ -1243,17 +1246,24 @@ void Object016c0ed8::FUN_01035ba0(Context016b4560 *context) /* derived name */
                  * tlg_game_aimslot00fef530.h: 0x1039d7a to 0x1039df1; the second 0x1039e63 to
                  * 0x1039f07) */
                 position = pointInto(root, Float4A(position.x, top, position.z, position.w));
-                poses[track270.bone()].transform.position = position;
-                poses[track270.bone()].transform.position.w = 1.0f;
-                FUN_013d0160(&world, track270.bone(), 1);
+                /* the bone's index is read once and handed on (0x1039df8, 0x1039e0f, 0x1039e23), the
+                 * poses' pointer once (0x1039dff) */
+                const int bone = track270.bone();
+                Float4A &out = poses[bone].transform.position;
+                out = position;
+                out.w = 1.0f;
+                FUN_013d0160(&world, bone, 1);
                 if (!unknown1008[2]) {
                     Float4A attached(0.0f, 0.0f, 0.0f, 0.0f);
                     FUN_013ce2d0(&attached, unknownfd4, poses);
                     attached = pointInto(root, Float4A(attached.x, lift + frames1070[1].unknown0.y,
                                                        attached.z, attached.w));
-                    poses[unknownfd4].transform.position = attached;
-                    poses[unknownfd4].transform.position.w = 1.0f;
-                    FUN_013d0160(&world, unknownfd4, 1);
+                    /* as above (0x1039f0e, 0x1039f25, 0x1039f39; the pointer 0x1039f15) */
+                    const int attachedBone = unknownfd4;
+                    Float4A &attachedOut = poses[attachedBone].transform.position;
+                    attachedOut = attached;
+                    attachedOut.w = 1.0f;
+                    FUN_013d0160(&world, attachedBone, 1);
                 }
             }
             reinterpret_cast<FadeOwned01052d30 *>(unknown268)->unknown1cb0.data() = raised;

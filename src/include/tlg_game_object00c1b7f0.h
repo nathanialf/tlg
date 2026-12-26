@@ -207,8 +207,10 @@ class Object013cd320 : public Skeleton0148a5e0 /* derived name */
      * the call at 0xfe0632) */
     void setRotation(int index, const Float4A &rotation, bool mark)
     {
-        const float length2 = dotLanes(rotation, rotation);
+        /* the pose's place is taken ahead of the lanes' reads (FUN_01035ba0: 0x10399b1 and
+         * 0x10399bc ahead of 0x10399c0, 0x1039ae9 and 0x1039af4 ahead of 0x1039af8) */
         Float4A &out = poses[index].transform.rotation.xyzw;
+        const float length2 = dotLanes(rotation, rotation);
         Float4A q;
         if (length2 > VECTOR_EPSILON_SQ_VALUE) {
             const float scale = 1.0f / sqrtf(length2);

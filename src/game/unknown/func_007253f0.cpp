@@ -235,8 +235,9 @@ static inline void commandAll(Object016a76f8 *geometry, int kind) /* derived nam
  * (0x719e7a joins at 0x719ee9, ahead of 0x719f01). To 0x71a0ef: the object at +0xb38 put under the
  * node where it is under another, a mass asked for given to the body, the four nodes of the
  * character's own put under its node. */
-// NONMATCHING: written to the dynamics' state taken over behind the proxy's (0x71bd48 to
-// 0x71bd80) of 0x719c40 to 0x71f1f8. What stands behind it (0x71bd80 to 0x71e810)
+// NONMATCHING: written to the step's record and the two calls behind it (0x71bd80 to
+// 0x71bdcd; the load of the dynamics in force at 0x71bd9e is not written: its first reader is
+// 0x71bdfa) of 0x719c40 to 0x71f1f8. What stands behind it (0x71bdcd to 0x71e810)
 // is not written, and so the byte the base sets at 0x71b7d2 (kept at [rsp + 0x48] for
 // 0x71c0b4) has no reader in this text yet. The two names'
 // second argument is `false`: the zero in ecx where
@@ -565,10 +566,20 @@ void Object016ac7c8::FUN_00719c40(float elapsed)
         const int previous = stateDynamics.at(PreviousFrameState);
         const int dynamics = stateDynamics.at(State);
         dynamicsChanged = previous != dynamics;
-        previousDynamics = previous;
+        PreviousFrameDynamicsState = previous;
         if (previous != dynamics)
             PreviousDynamicsState = previous;
-        currentDynamics = dynamics;
+        DynamicsState = dynamics;
+        /* 0x71bd80 to 0x71bdcd: the int at +0x5bc0 zeroed (0x71bda2), the step's record made at
+         * [rsp + 0x430] with the step's time (0x71bdad: FUN_007755e0 called alone, no array made
+         * behind it, so the record is the first part only), the node's snooper suspended or
+         * resumed by what the record has at +0x50 (0x71bdb2 to 0x71bdbd) and FUN_0072c040 with
+         * the record (0x71bdc8). INFERRED: that this stands inside the animation's block (the
+         * base indexes the dynamics at 0x71bd9e by the register the new state's dynamics is in) */
+        unknown5bc0 = 0;
+        Step007755e0 step(this, elapsed);
+        FUN_0072bd40(this, step.unknown50);
+        FUN_0072c040(&step);
     }
 }
 
@@ -617,7 +628,7 @@ void Object016ac7c8::FUN_0071f220(float elapsed)
     const Skeleton0148a5e0 skeleton = {model};
     const s16 joint = skeleton.jointIndex(fallJoint);
     /* the dynamics in force, read ahead of the record's making (0x71f55f to 0x71f57f) */
-    Object00774560 *current = dynamicsList.at(currentDynamics).get();
+    Object00774560 *current = dynamicsList.at(DynamicsState).get();
     Pose0077bac0 step(this, elapsed);
     Array01343a80<Ref00503fb0<Object016a7620>> messages;
     Ref00503fb0<Object016a7620> message;
@@ -701,7 +712,7 @@ void Object016ac7c8::FUN_0071f220(float elapsed)
     record1330.fallFrom = Float4A(from.x, from.y, from.z, from.w);
     record1330.fallTo = Float4A(to.x, to.y, to.z, to.w);
     if (dynamicsChanged) {
-        dynamicsList.at(previousDynamics).get()->slot12(&step);
+        dynamicsList.at(PreviousFrameDynamicsState).get()->slot12(&step);
         current->slot10(&step);
     }
     current->slot11(&step);
@@ -802,7 +813,7 @@ void Object016ac7c8::FUN_007204d0(float elapsed)
         Float4 standing(VECTOR_W); /* derived name */
         const Float4 position(holder->unknown120);
         /* the dynamics in force, read once and kept over the whole step (0x7208aa to 0x7208e0) */
-        Object00774560 *current = dynamicsList.at(currentDynamics).get();
+        Object00774560 *current = dynamicsList.at(DynamicsState).get();
         if (unknownae0 & 4)
             FUN_00214e10(&unknown14d0);
         if (unknown14d0.unknown8)
@@ -1070,7 +1081,7 @@ void Object016ac7c8::FUN_007204d0(float elapsed)
         /* the record is handed to the dynamics: to the one left and the one entered when they have
          * changed, then to the one in force (0x723188 to 0x7231d2) */
         if (dynamicsChanged) {
-            dynamicsList.at(previousDynamics).get()->slot15(&step);
+            dynamicsList.at(PreviousFrameDynamicsState).get()->slot15(&step);
             current->slot13(&step);
         }
         current->slot14(&step);
@@ -1142,7 +1153,7 @@ void Object016ac7c8::FUN_007204d0(float elapsed)
         /* the record is handed round again: to the one left and the one entered, then twice to the one in
          * force (0x723ef2 to 0x723f51) */
         if (dynamicsChanged) {
-            dynamicsList.at(previousDynamics).get()->slot18(&step);
+            dynamicsList.at(PreviousFrameDynamicsState).get()->slot18(&step);
             current->slot16(&step);
         }
         current->slot17(&step);
