@@ -27,7 +27,8 @@ struct Support00776990 { /* derived name */
 
 /* derived names: a point of a path, 0x90 bytes (`lea rax, [rax+rax*8]; shl
  * rax, 4`): its position, the direction of the path there at +0x20, the side
- * a holder stands off to at +0x30 (FUN_0077b4f0), and at
+ * a holder stands off to at +0x30 (FUN_0077b4f0), the normal of the plane a
+ * place between its two ends is looked for on at +0x40 (FUN_007560c0), and at
  * +0x50 to +0x64 its flags, the length to the next point and the links to the
  * next and previous points, each with a flag saying it is there */
 struct PathPoint00b0bbf0 { /* derived name */
@@ -35,13 +36,13 @@ struct PathPoint00b0bbf0 { /* derived name */
     Float4 end;            /* +0x10: where the way from it ends (FUN_00759270) */
     Float4A direction;     /* +0x20: copied whole by an aligned move (0x756447) */
     Float4 side;           /* +0x30 */
-    u8 unknown40[0x10];
-    u32 flags;       /* +0x50 */
-    float length;    /* +0x54 */
-    int hasNext;     /* +0x58 */
-    int hasPrevious; /* +0x5c */
-    int next;        /* +0x60 */
-    int previous;    /* +0x64 */
+    Float4 normal;         /* +0x40: x, y and z read one by one (0x75612d to 0x756139) */
+    u32 flags;             /* +0x50 */
+    float length;          /* +0x54 */
+    int hasNext;           /* +0x58 */
+    int hasPrevious;       /* +0x5c */
+    int next;              /* +0x60 */
+    int previous;          /* +0x64 */
     u8 unknown68[0x10];
     Support00776990 support; /* +0x78 */
     u8 unknown88[0x8];

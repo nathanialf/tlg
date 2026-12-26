@@ -33,17 +33,28 @@ void FUN_013439c0(Float4A *out, const Float4A *a, const Float4A *b); /* derived 
 
 Object01343880 *FUN_0075d110(Object016b85e0 *node, const Name &name, int active); /* derived name */
 
-/* the walker's elements asked with a record: the record, the point asked
- * for and the edge's first point go in by address (0x78e834: rdi the
- * elements at +0x298 of the walker, rsi the record, rdx the point the record
- * holds a copy of, rcx the edge); the answer comes back in the record */
-void FUN_007a5270(Array05943280<Element01367690> *elements, Record0136ad80 *record,
-                  const Float4 *target, const Float4 *from); /* derived name */
+/* the walker's elements asked with a record, which goes in by address
+ * (0x78e834, 0x78f2fd: rdi the elements at +0x298 of the walker, rsi the
+ * record; the function writes rcx and rdx in its entry block, 0x7a52ae and
+ * 0x7a52c2, ahead of any read of them: two parameters); the answer comes
+ * back in the record */
+void FUN_007a5270(Array05943280<Element01367690> *elements,
+                  Record0136ad80 *record); /* derived name */
 
 /* derived names: the rotation whose axes are a direction (turned to the
  * side of a reference direction), the up axis, and the two crosses between:
  * the matrix's rows are the cross of the direction with the up axis, the
  * cross of the up axis with that, the up axis itself and this file's w axis.
+ * File-local, its two directions by reference: the base's body takes three
+ * lanes of each in registers and the up axis by address, which is what the
+ * link's argument promotion makes of a local function's references (three
+ * loads of each; the up axis, copied whole at 0x790843, is left a pointer),
+ * and both of the base's callers are this file's (0x78eb63, 0x78f42c). The
+ * test has the reference's lane first in each product, as the walker's test
+ * of its way has: the lanes are read in that order, and the base keeps each
+ * product with the lane read last as its first operand (0x790772, 0x790776,
+ * 0x790781) and the sum with the second product ahead of the first
+ * (0x79077d), then the third (0x790788).
  * Both crosses are made whole before the matrix is filled, each product
  * with the second vector's lane first (the six of the second row at
  * 0x7907f7 to 0x79080b, ahead of the first row's stores at 0x79080f); the
@@ -52,16 +63,20 @@ void FUN_007a5270(Array05943280<Element01367690> *elements, Record0136ad80 *reco
  * 0x7907bc and 0x7907c3, four dword stores at 0x790850 to 0x790861); the
  * result is copied lane after lane (z and w are read at 0x790876, behind
  * the stores of x and y) */
-// NONMATCHING: 78/81 in the mini, 316 bytes as the base's (rounds 2500S and 2502S): the test's three products
-// have the direction's lane first in the base (0x790772, 0x790776, 0x790781: `vmulss xmm3, xmm0, xmm3`) and the
-// reference's first here, whichever way the text has them
-void FUN_00790760(Float4 *out, float x, float y, float z, float referenceX, float referenceY,
-                  float referenceZ, const Float4A &up) /* derived name */
+static void FUN_00790760(Float4 *out, const Float4 &direction, const Float4A &reference,
+                         const Float4A &up) /* derived name */
 {
-    if (x * referenceX + y * referenceY + z * referenceZ < 0.0f) {
-        x = -x;
-        y = -y;
-        z = -z;
+    float x;
+    float y;
+    float z;
+    if (reference.x * direction.x + reference.y * direction.y + reference.z * direction.z < 0.0f) {
+        x = -direction.x;
+        y = -direction.y;
+        z = -direction.z;
+    } else {
+        x = direction.x;
+        y = direction.y;
+        z = direction.z;
     }
     const Float4A side(up.z * y - up.y * z, up.x * z - up.z * x, up.y * x - up.x * y, 0.0f);
     const Float4A top(side.z * up.y - side.y * up.z, side.x * up.z - side.z * up.x,
@@ -180,7 +195,7 @@ static float shareOfWay(const Float4 &side, const Float4A &point, const Float4A 
 // way gone's has its operands turned (0x78e69c); the record's point is one aligned move in the base
 // (0x78e812); in the second share the point's side is summed ahead of the choice of the two ends in
 // the base (0x78e8e0 to 0x78e8f8), behind their loads and from the frame's copy of the point here;
-// the frame is 0x118 here, 0x128 in the base
+// the frame is the base's 0x128; 2,979 bytes here, 2,952 in the base
 void Object016ad548::slot6(const Start00774760 *start)
 {
     Object00774560::slot6(start);
@@ -254,7 +269,7 @@ void Object016ad548::slot6(const Start00774760 *start)
         record.target = Float4A(target);
         record.id = walker.id;
         record.unknownc = 0.1f;
-        FUN_007a5270(&walker.elements, &record, &target, &way.position);
+        FUN_007a5270(&walker.elements, &record);
         const PathPoint00b0bbf0 &found = walker.edges[record.found];
         /* the point found is kept by value: its halves are read once (0x78e844,
          * 0x78e848), the low one kept over the call (stored at 0x78e861, read
@@ -273,8 +288,7 @@ void Object016ad548::slot6(const Start00774760 *start)
         indexOfPoint(walker.edges, walker.edgeCount, link100.unknown0, link100.held8.get());
     const PathPoint00b0bbf0 &edge = walker.edges[index];
     Float4 rotation;
-    FUN_00790760(&rotation, edge.side.x, edge.side.y, edge.side.z, reference.x, reference.y,
-                 reference.z, walker.member1c0.unknown30);
+    FUN_00790760(&rotation, edge.side, reference, walker.member1c0.unknown30);
     const int state = unknown68->unknown1c18;
     switch (state) {
     case 26:
@@ -292,4 +306,86 @@ void Object016ad548::slot6(const Start00774760 *start)
     Float4A product;
     FUN_013439c0(&product, &turned, &held);
     unknownc0 = product;
+}
+
+/* FUN_0078ef00: slot 9 of the vtable at 0x16ad548 (the word at 0x16ad590), handed the step in rsi
+ * (0x78ef1e). The body's rotation and point at +0xb90 and +0xba0 are this file's VECTOR_W first
+ * (0x78ef28 to 0x78ef88: two qword loads of 0x5818330 and four dword stores each, the body read
+ * again for the second). Where slot 22 answers (0x78ef92) and the walker holds the edge of the
+ * link's support (slot 17's search in line, 0x78efa5 to 0x78f02d: the count's test at 0x78efac,
+ * the answer's at 0x78f029), they are the step's rotation and point at +0x80 and +0x90, each one
+ * aligned move (0x78f03e to 0x78f05c). The point asked for stands the link's distance off the edge
+ * along its side (0x78f064 to 0x78f0c6: each product with the side's lane first, each sum with the
+ * product first, the w the edge's own). The step's rotation is copied whole with a float's
+ * alignment (0x78f0e4, as slot 17 reads the pose's) and the reference direction is made of it as
+ * slot 6 makes its own (0x78f0f4 to 0x78f1c1; the squares summed as y with x and z with w,
+ * 0x78f16f to 0x78f181). The edge's side times the reference (x with z, then y ahead of the sum:
+ * 0x78f1f3 to 0x78f20b) and the step's float at +0x74 (0x78f20f) are read ahead of the matrix made
+ * of the step's rotation and point (0x78f224); the record is made behind the choice of the side
+ * (0x78f277) and filled in its members' order of use: the edge's index, the side, the point, the
+ * walker's id and the float's size (0x78f284 to 0x78f2f5), and the walker's elements are asked
+ * with it (0x78f2fd: rdi and rsi alone). The edge found (the record's +0x30) is asked its
+ * direction near the point (0x78f358: the walker's edges, the index, the record's +0x50, no
+ * mask, the body's float at +0x5694 and the record's float at +0x34), and the rotation is made of
+ * the found edge's side, the reference and that direction, into the local that held the step's
+ * rotation (0x78f40a, 0x78f42c). */
+// NONMATCHING: written as far as the call at 0x78f42c of the base's 4,479 bytes (round 2540S): the
+// choice of the side is the plain one here, where the base tests the step's float a second time
+// (0x78f246) and has the unordered form of the product's test (0x78f250); the matrix has no reader
+// yet; the record's +0x30 and +0x34 are one 8-byte read in the base (0x78f302); the found edge's
+// two points chosen by its side's sense (0x78f3bd to 0x78f3e0) and the side's lanes negated
+// (0x78f3ee) have no reader yet and are not written; everything behind 0x78f431 is not written
+void Object016ad548::slot9(const Start00774760 *step)
+{
+    unknown68->rotation.xyzw = Float4A(VECTOR_W);
+    unknown68->position = Float4A(VECTOR_W);
+    if (!slot22())
+        return;
+    Object01367690 &walker = unknown68->walker53c0;
+    const int index =
+        indexOfPoint(walker.edges, walker.edgeCount, link100.unknown0, link100.held8.get());
+    if (index == -1)
+        return;
+    unknown68->rotation.xyzw = step->rotation80;
+    unknown68->position = step->point90;
+    const PathPoint00b0bbf0 &edge = walker.edges[index];
+    const float distance = link100.distance;
+    Float4 point;
+    point.x = edge.side.x * distance + edge.position.x;
+    point.y = edge.side.y * distance + edge.position.y;
+    point.z = edge.side.z * distance + edge.position.z;
+    point.w = edge.position.w;
+    Float4 rotation;
+    rotation = step->rotationd0.xyzw.unaligned();
+    Float4A reference;
+    if (name138 == D_5818344) {
+        reference = Float4A(VECTOR_Y);
+    } else {
+        const float x = rotation.x;
+        const float y = rotation.y;
+        const float z = rotation.z;
+        const float w = rotation.w;
+        const float scale = 1.0f / ((y * y + x * x) + (z * z + w * w));
+        reference.x = scale * ((y * x - w * z) * 2.0f);
+        reference.y = (y * y - x * x - z * z + w * w) * scale;
+        reference.z = scale * ((w * x + z * y) * 2.0f);
+    }
+    const float along =
+        edge.side.y * reference.y + (edge.side.x * reference.x + edge.side.z * reference.z);
+    const float side = step->unknown74;
+    Matrix01343890 matrix;
+    FUN_01343890(&matrix, step->rotationd0.xyzw, step->pointe0);
+    const bool against = side < 0.0f ? along < 0.0f : along >= 0.0f;
+    Record0136ad80 record;
+    record.edge = index;
+    record.unknown4 = against;
+    record.target = Float4A(point);
+    record.id = walker.id;
+    record.unknownc = fabsf(step->unknown74);
+    FUN_007a5270(&walker.elements, &record);
+    const PathPoint00b0bbf0 &found = walker.edges[record.found];
+    Float4A up;
+    FUN_007a5d90(&up.x, walker.edges, record.found, record.unknown50, 0, unknown68->unknown5694,
+                 record.unknown34);
+    FUN_00790760(&rotation, found.side, reference, up);
 }

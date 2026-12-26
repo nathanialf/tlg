@@ -67,6 +67,7 @@ class Object016ad548 : public Object00774560 /* derived name */
     Object016ad548(const Name &name); /* FUN_0078de30 */
     virtual ~Object016ad548();
     virtual void slot6(const Start00774760 *start); /* FUN_0078e160 (func_00790530.cpp) */
+    virtual void slot9(const Start00774760 *step);  /* FUN_0078ef00 (func_00790530.cpp) */
     virtual void slot14(Pose0077bac0 *pose);        /* FUN_00790150 */
     virtual void slot17(Pose0077bac0 *pose);        /* FUN_00790260 */
 

@@ -1,0 +1,74 @@
+/* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_object00774560.h"
+#include "tlg_game_path00b0bbf0.h"
+#include "tlg_game_point007560c0.h"
+
+/* derived name, not traced (as leaf_00799560.cpp declares it) */
+void FUN_00755d60(Part00799560 *part, TrackerC00799560 *tracker, int index,
+                  PathPoint00b0bbf0 *record, const Float4A &offset, const Float4A &turn,
+                  const Float4A &point, const Float4A &offset2); /* derived name */
+
+const Float4 &nearer(const Float4 &a, const Float4 &b, const Float4 &c) /* derived name */
+{
+    return distance(b, c.x, c.y, c.z) > distance(a, c.x, c.y, c.z) ? a : b;
+}
+
+void between(Float4 *out, const Float4 &a, const Float4 &b, float t) /* derived name */
+{
+    out->x = (b.x - a.x) * t + a.x;
+    out->y = (b.y - a.y) * t + a.y;
+    out->z = (b.z - a.z) * t + a.z;
+    out->w = a.w;
+}
+
+/* derived names: each record of the part is handed to FUN_00755d60 with the
+ * place on it that answers the origin: where the stretch between its two
+ * ends crosses the plane through the origin that the record's normal stands
+ * on (the middle when the two ends lie level with it), or whichever end is
+ * the nearer when both lie on one side; a record whose place is farther from
+ * the origin than the limit, or not nearer than what the tracker holds, is
+ * passed over. The two ends are taken out of the record before anything is
+ * asked of them (0x75613f, 0x756144: each read whole, every later use a lane
+ * of the copy); the nearer end is stored with its own distance in each arm
+ * (0x756234, 0x756330 to 0x756334) */
+// NONMATCHING: 770 of 748 bytes, 80 of 175 instructions alike as last measured on the text kept before this one (p82b: the nearer end asked of nearer()): there the end was a chosen value stored once and the place's distance was worked behind the join for all three ways, where the base stores the end in each arm with that arm's distance (0x75622e to 0x756239, 0x756330 to 0x756334)
+void FUN_007560c0(Part00799560 *part, TrackerC00799560 *tracker, const Float4A &turn,
+                  const Float4A &point, const Float4A &origin, float limit) /* derived name */
+{
+    for (unsigned i = 0; i < part->records.size(); ++i) {
+        PathPoint00b0bbf0 &record = part->records.at(i);
+        const Float4 a = record.position;
+        const Float4 b = record.end;
+        const float height =
+            record.normal.x * origin.x + record.normal.y * origin.y + record.normal.z * origin.z;
+        const float sideA =
+            record.normal.x * a.x + record.normal.y * a.y + record.normal.z * a.z - height;
+        const float sideB =
+            record.normal.x * b.x + record.normal.y * b.y + record.normal.z * b.z - height;
+        Float4A place;
+        float away;
+        if (sideB * sideA > 0.0f) {
+            const float distanceA = distance(a, origin.x, origin.y, origin.z);
+            const float distanceB = distance(b, origin.x, origin.y, origin.z);
+            if (distanceA < distanceB) {
+                place = a;
+                away = distanceA;
+            } else {
+                place = b;
+                away = distanceB;
+            }
+        } else {
+            float t = 0.5f;
+            if (absolute(sideB - sideA) > 1e-5f) {
+                t = -sideA / (sideB - sideA);
+                t = t < 0.0f ? 0.0f : (t < 1.0f ? t : 1.0f);
+            }
+            between(&place.unaligned(), a, b, t);
+            away = distance(place.unaligned(), origin.x, origin.y, origin.z);
+        }
+        if (away > limit)
+            continue;
+        if (tracker->values.unknown34 > away)
+            FUN_00755d60(part, tracker, i, &record, place, turn, point, origin);
+    }
+}

@@ -443,7 +443,10 @@ struct Body0077bac0 { /* derived name */
     TrackerB0079c700 trackerB2; /* +0x51e0 */
     u8 unknown5240[0x53c0 - 0x5240];
     Object01367690 walker53c0; /* +0x53c0: walked by Object016ad548's slot 17 (FUN_00790260) */
-    u8 unknown5680[0x80];
+    u8 unknown5680[0x14];
+    /* +0x5694: the reach Object016ad548's slot 9 asks FUN_007a5d90 with (0x78f310) */
+    float unknown5694;
+    u8 unknown5698[0x68];
     /* +0x5700: a direction, four floats read whole without the vector's
      * alignment (`vmovdqu` at 0x77c001, FUN_0077bec0) */
     Float4 unknown5700;
@@ -584,7 +587,10 @@ struct Start00774760 { /* derived name */
     Other0072bd40 *unknown50; /* +0x50: handed to FUN_0072bd40 by FUN_00719c40 (0x71bdb2) */
     Held00773d80 *unknown58;  /* +0x58 */
     Float4A rotation60;       /* +0x60: turns the object's +0xb0 (FUN_0077b4f0) */
-    u8 unknown70[0x10];
+    u8 unknown70[0x4];
+    float
+        unknown74; /* +0x74: its sign chooses the side of the edge and its size goes into the record (FUN_0078ef00, 0x78f20f) */
+    u8 unknown78[0x8];
     Float4A rotation80; /* +0x80 */
     Float4A point90;    /* +0x90 */
     u8 unknowna0[0x30];
