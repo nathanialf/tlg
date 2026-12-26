@@ -118,11 +118,11 @@ void Object007540e0::FUN_00753b90(Target007540e0 *target, int index, const PathP
                                   const Float4A &point, const Float4A &turn,
                                   const Float4A &position, const Float4A &d)
 {
-    Float4A nearEnd(edge->position);
-    Float4A farEnd(edge->end);
+    Float4A nearEnd(edge->position.unaligned());
+    Float4A farEnd(edge->end.unaligned());
     if (distance(farEnd, point) < distance(nearEnd, point)) {
-        nearEnd = Float4A(edge->end);
-        farEnd = Float4A(edge->position);
+        nearEnd = Float4A(edge->end.unaligned());
+        farEnd = Float4A(edge->position.unaligned());
     }
     /* the way from the nearer end to the farther, made in place: the nearer end's lane is read ahead of
      * the farther's in each pair (0x753ca8, 0x753cad), as in triangle_normal.cpp */
@@ -199,7 +199,8 @@ void Object007540e0::FUN_007540e0(Target007540e0 *target, int index, const PathP
     Matrix01343890 frame;
     FUN_01343890(&frame, turn, position);
     const Matrix01343890 back = inverse(frame);
-    const int upward = transformPoint(back, edge->end).x >= transformPoint(back, edge->position).x;
+    const int upward = transformPoint(back, edge->end.unaligned()).x >=
+                       transformPoint(back, edge->position.unaligned()).x;
     {
         Request00759270 request;
         request.index = index;

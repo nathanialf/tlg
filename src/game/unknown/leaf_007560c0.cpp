@@ -49,8 +49,8 @@ void FUN_007560c0(Part00799560 &part, TrackerC00799560 &tracker, const Float4A &
 {
     for (unsigned i = 0; i < part.records.size(); ++i) {
         PathPoint00b0bbf0 &record = part.records.at(i);
-        const Float4A a = record.position;
-        const Float4A b = record.end;
+        const Float4A a = record.position.unaligned();
+        const Float4A b = record.end.unaligned();
         const Float4 normal = record.normal;
         const float height = normal.x * origin.x + normal.y * origin.y + normal.z * origin.z;
         const Float4 productA(normal.x * a.x, normal.y * a.y, normal.z * a.z, 0.0f);

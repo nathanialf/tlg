@@ -257,17 +257,18 @@ static inline Float4A pointBy(const Matrix01343ce0 &matrix, const Float4A &v) /*
         1.0f);
 }
 
-/* derived name: a record's box made to hold a point, the lanes in turn, w 1 at both corners
- * (0x20b2f1 to 0x20b37d, for the two ends of its second segment; w at 0x20b357 and 0x20b36b). That
- * it is a function is inferred */
-static inline void holdPoint(Record01344560 &record, const Float4A &point) /* derived name */
+/* derived name: a record's box made that of its second segment's two ends: made apart, then put in
+ * the record, each lane stored once (0x20b2f1 to 0x20b37d; 0xa72b87 to 0xa72c40 and 0xa731c2 to
+ * 0xa73259 in FUN_00a72830). That it is a function is inferred from the three sites */
+static inline void boxSecondSegment(Record01344560 &record) /* derived name */
 {
-    Float4A &low = record.unknown90;
-    Float4A &high = record.unknowna0;
-    low = Float4A(point.x < low.x ? point.x : low.x, point.y < low.y ? point.y : low.y,
-                  point.z < low.z ? point.z : low.z, 1.0f);
-    high = Float4A(point.x > high.x ? point.x : high.x, point.y > high.y ? point.y : high.y,
-                   point.z > high.z ? point.z : high.z, 1.0f);
+    Box00a67e40 box;
+    box.minimum = Float4A(1e9f, 1e9f, 1e9f, 1.0f);
+    box.maximum = Float4A(-1e9f, -1e9f, -1e9f, 1.0f);
+    box.add(record.unknown50.x, record.unknown50.y, record.unknown50.z);
+    box.add(record.unknown60.x, record.unknown60.y, record.unknown60.z);
+    record.unknown90 = box.minimum;
+    record.unknowna0 = box.maximum;
 }
 
 /* derived name: what the job of one record of a section's contacts (FUN_00208ba0,
@@ -469,8 +470,8 @@ void nearestToContact(Array01343a80<Record01344560> *contacts, const Array01343a
                         made.unknown80 = one.unknown80;
                         made.unknown30 = one.unknown30;
                         made.unknownb4 = one.unknownb4;
-                        holdPoint(made, made.unknown50);
-                        holdPoint(made, made.unknown60);
+
+                        boxSecondSegment(made); /* 0x20b2f1 to 0x20b37d */
                         made.color = one.color; /* 0x20b388 */
 
                         /* joined to the last one put in, where there is one (0x20b395 to 0x20b3ca), then
@@ -593,6 +594,130 @@ void nearestToContact(Array01343a80<Record01344560> *contacts, const Array01343a
 
     /* the first grid given back (0x20c088 to 0x20c09b) */
     FUN_00a6de40(answer, number, heap);
+}
+
+/* not written. Declared from its one call in FUN_00a72830 (0xa73422), twenty-four arguments. In
+ * registers: the records and the ints by their addresses (rdi, rsi), those of a length and of a zero
+ * (rdx, rcx: 0xa733ce, 0xa733f2), the count (r8d), the grid (r9) and the place along (xmm0). On the
+ * stack: 0 (8 bytes), the index add() handed back (0xa733e7), the index of the record hit (0xa733e2),
+ * 0, the addresses of two colours and of a direction (0xa73305 to 0xa73353), the triangles, the
+ * records searched, the contact, the mask, a level, two zeros, a word, two ints and the heap. Inferred:
+ * where the float stands among the others, which pointer is to a constant, what the zeros are and that
+ * nothing is handed back (its body is not read) */
+void FUN_00a710f0(Array01343a80<Record01344560> *records, Array01343a80<int> *indices,
+                  float *length, float *behind, u32 number, void *answer, float along,
+                  const void *unknown7, int added, int index, int unknown10,
+                  const Value0134a530 &colour, const Value0134a530 &endColour,
+                  const Float4A &direction, const Array01343a80<Record00220c10> *triangles,
+                  const Array01343a80<Record01344560> *path, const Record0020c3c0 *contact,
+                  int groundMask, int unknown18, int unknown19, int unknown20,
+                  const void *unknown21, int unknown22, int unknown23,
+                  const Owner05943280 *heap); /* derived name */
+
+void FUN_00a6cc50(float *offset, Float4A *point, int *index, const Record01344560 *records,
+                  u32 count, const int *order, const int *levels, int limit,
+                  const void *unused); /* derived name: leaf_00a6cc50.cpp */
+
+/* derived name: a path made of joined records moved along their +0x70 by a distance, each put through
+ * the contact's matrix, boxed and joined to the one before it (0xa728c0 to 0xa72d4c); then the
+ * results: the record of that path met from its first one (0xa72ded to 0xa7325e), what FUN_00a710f0
+ * makes from it, and the point put on them (0xa73490). The words at [rbp+0x68] and [rbp+0x80] are read
+ * nowhere */
+// NONMATCHING: a draft, measured in a mini alone: what its two draws for a debug build (0xa72d99 to
+// 0xa72db4, 0xa73427 to 0xa73444) were is inferred, and FUN_00a710f0 is declared from its call
+void FUN_00a72830(Array01343a80<Record01344560> *records, Array01343a80<int> *indices,
+                  Array01343a80<Record01344560> *path, Array01343a80<int> *pathIndices,
+                  const int *whole, float *offset, float distance, Float4A *point, int *index,
+                  const Array01343a80<Record01344560> *joined, int limit, u32 number,
+                  const Array01343a80<Record00220c10> *triangles, const Record0020c3c0 *contact,
+                  int groundMask, int unknown50, const void *unknown58, const void *unknown60,
+                  const void *unknown68, const void *unknown70, const void *unknown78,
+                  const void *unknown80, int unknown88, int unknown90,
+                  const Owner05943280 *heap) /* derived name */
+{
+    path->removeAll();
+    pathIndices->removeAll();
+    const int closed = *whole; /* read once, ahead of the loop (0xa7289b) */
+    for (int i = 0; i < (int)joined->size(); ++i) {
+        const Record01344560 &one = joined->at(i);
+        Record01344560 made;
+        const Float4A moved = one.unknown70 * distance; /* made once for both ends (0xa7299a) */
+        made.unknown50 = one.unknown50 + moved;
+        made.unknown60 = one.unknown60 + moved;
+        made.unknown0 = pointBy(contact->frame, made.unknown50);
+        made.unknown10 = pointBy(contact->frame, made.unknown60);
+        made.unknownb0 = one.unknownb0;
+        made.unknown70 = one.unknown70;
+        made.unknown20 = one.unknown20;
+        made.unknown80 = one.unknown80;
+        made.unknown30 = one.unknown30;
+        made.unknownb4 = one.unknownb4;
+        boxSecondSegment(made);
+        if (path->size() != 0)
+            FUN_00a6d870(path, pathIndices, &made, &path->at(path->size() - 1), contact);
+        path->add(made);
+        pathIndices->push(i); /* grown with no question of the header's tag (0xa72cca) */
+    }
+    /* the first joined to the last (0xa72d56 to 0xa72d87) */
+    if (closed != 0 && path->size() != 0)
+        FUN_00a6d870(path, pathIndices, &path->at(0), &path->at(path->size() - 1), contact);
+
+    /* the path shown, for a debug build: an empty loop is left (0xa72db0 to 0xa72db4). INFERRED:
+     * which draw it was */
+    if (unknown58) {
+        for (u32 i = 0; i < path->size(); ++i) {
+            if (unknown88 >= 0)
+                debugDrawPoint(path->at(i).unknown50, i);
+        }
+    }
+
+    records->removeAll();
+    if (path->size() == 0)
+        return;
+
+    /* the path's own grid, and the search from its first record's start (0xa72dda to 0xa73041) */
+    Cell0021f190 **const answer = FUN_00a68d00(number, path, contact, heap);
+    Record01344560 nearest(path->at(0));
+    const Float4A first = nearest.unknown50 + nearest.unknown70 * distance;
+    int hit = -1;
+    float hitDistance;
+    Float4A hitPlace;
+    FUN_00a69120(&hit, &hitDistance, &hitPlace, &first, &nearest.unknown50, &nearest.unknown70, 0,
+                 number, answer, 0, triangles, path, contact, groundMask, unknown70, heap);
+    float along;
+    if (hit >= 0) {
+        nearest = path->at(hit);
+        nearest.unknown50 = hitPlace;
+        along = hitDistance;
+        nearest.unknown0 = pointBy(contact->frame, nearest.unknown50);
+        boxSecondSegment(nearest);
+    } else {
+        hit = 0;
+        along = -0.5f;
+    }
+    nearest.unknownb8 = unknown50;
+
+    /* the first of the results, its index kept for the call behind it (0xa732a0, 0xa733e7) */
+    const int added = records->add(nearest);
+    indices->removeAll();
+    indices->push(hit);
+    float length = nearest.unknownb0;
+    float behind = 0.0f;
+    FUN_00a710f0(records, indices, &length, &behind, number, answer, along, 0, added, hit, 0,
+                 Value0134a530(0xff00ff00, 1.0f), Value0134a530(0xff006400, 1.0f),
+                 Float4A(0.0f, -1.0f, 0.0f, 1.0f), triangles, path, contact, groundMask, unknown50,
+                 0, 0, unknown70, unknown88, unknown90, heap);
+
+    /* the results shown, for a debug build (0xa73427 to 0xa73444). INFERRED: which draw it was */
+    if (unknown60) {
+        for (u32 i = 0; i < records->size(); ++i) {
+            if (unknown88 >= 0)
+                debugDrawPoint(records->at(i).unknown50, i);
+        }
+    }
+    FUN_00a6de40(answer, number, heap);
+    FUN_00a6cc50(offset, point, index, &records->at(0), records->size(), &indices->at(0),
+                 &pathIndices->at(0), limit, unknown78);
 }
 
 /* derived name: the angle in degrees between two directions of unit length, the cosine held to

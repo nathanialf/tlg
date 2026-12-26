@@ -3,6 +3,25 @@
 #include "tlg_game_object016b85e0.h"
 #include "tlg_game_object0136b4f0.h"
 
+/* derived names: an attribute packed into one word; a shape's kind gives a
+ * word with one field set (0x40 and 0xc0 action, 0x200 grip, 0x800 stair,
+ * 0x1000 beam) */
+union PackedAttribute0136b4f0 { /* derived name */
+
+    struct Fields {
+        u32 material : 6;
+        u32 action : 3;
+        u32 grip : 1;
+        u32 : 1;
+        u32 stair : 1;
+        u32 beam : 1;
+        u32 : 3;
+        u32 bgParts : 5;
+    } fields;
+
+    int word;
+};
+
 /* derived names: the fields of the component of the type D_5826b50 holds,
  * "RBAttributeExt" (func_00a06650.cpp registers them at these offsets:
  * material, action, beam, bgParts, grip, stair) */
@@ -15,11 +34,19 @@ struct RBAttributeExt0136b4f0 { /* derived name */
     int grip;     /* +0x44 */
     int stair;    /* +0x48 */
 
-    /* the six packed into one word */
+    /* the six packed into one word, set in their own order; in line at five
+     * places (0x136b642, 0x232699, 0x743cfa, 0x855a05, 0x92c81c) */
     int packed() const /* derived name */
     {
-        return (material & 0x3f) | (action & 7) << 6 | (grip & 1) << 9 | (stair & 1) << 11 |
-               (beam & 1) << 12 | (bgParts & 0x1f) << 16;
+        PackedAttribute0136b4f0 packed;
+        packed.word = 0;
+        packed.fields.material = material;
+        packed.fields.action = action;
+        packed.fields.beam = beam;
+        packed.fields.bgParts = bgParts;
+        packed.fields.grip = grip;
+        packed.fields.stair = stair;
+        return packed.word;
     }
 };
 
@@ -27,12 +54,8 @@ extern Type00503fb0 *D_5826b50; /* derived name */
 
 /* derived name: the flags of the first active side: its own, or packed
  * from its target's attribute component, or by the shape's kind */
-// NONMATCHING: 499 bytes as the base in a probe with func_00503fb0.cpp (isKindOf in line):
-// left: side 1's weight test, which the base branches on its failures (`vucomiss xmm0(0), x;
-// ja; vucomiss x, [1.0]; ja`, the single-expression active()) while side 0's is the kept and of
-// the two passes (setae/setbe/and, cmp 1: weighted() apart); here both take one form, and the
-// registers after it. Round 1357C: active() is now the branching form FUN_00773aa0 proves for both
-// sides (tlg_game_object0136b4f0.h), so side 0 is the one left (still 499 bytes in the probe)
+// NONMATCHING: left: side 0 asks 0 first, the base 1.0 (0x136b507 to 0x136b519), and registers
+// up to 0x136b565; packed() reads grip after the first or, the base before it (0x136b64b)
 int FUN_0136b4f0(const Object0136b4f0 *self) /* derived name */
 {
     if (!self->sides[0].active() && !self->sides[1].active())
@@ -55,17 +78,24 @@ int FUN_0136b4f0(const Object0136b4f0 *self) /* derived name */
         if (attribute)
             return attribute->packed();
     }
+    /* 0 before the kind is asked (0x136b693, ahead of 500's test) */
+    int flags = 0;
     switch (shape->kind) {
     case 5:
-        return 0x40;
+        flags = 0x40;
+        break;
     case 6:
-        return 0x800;
+        flags = 0x800;
+        break;
     case 7:
-        return 0x200;
+        flags = 0x200;
+        break;
     case 8:
-        return 0x1000;
+        flags = 0x1000;
+        break;
     case 500:
-        return 0xc0;
+        flags = 0xc0;
+        break;
     }
-    return 0;
+    return flags;
 }

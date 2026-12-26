@@ -32,8 +32,8 @@ void FUN_007563b0(Part00799560 *part, TrackerC00799560 *tracker, const Float4A &
     Matrix01343890 frame;
     FUN_01343890(&frame, turn, point);
     const Matrix01343890 back = inverse(frame);
-    const int upward =
-        transformPoint(back, record.end).x >= transformPoint(back, record.position).x;
+    const int upward = transformPoint(back, record.end.unaligned()).x >=
+                       transformPoint(back, record.position.unaligned()).x;
     {
         Request00759270 request;
         request.index = tracker->values.index;

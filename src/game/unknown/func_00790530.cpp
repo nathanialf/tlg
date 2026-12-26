@@ -7,6 +7,7 @@
 #include "tlg_math.h"
 #include "tlg_game_vector.h"
 #include "tlg_game_quaternion.h"
+#include "tlg_game_rotationaxis.h"
 #include "tlg_game_up0078e160.h"
 #include "tlg_game_object016ad548.h"
 #include "tlg_game_object00c14000.h"
@@ -163,20 +164,22 @@ static float shareOfWay(const Float4 &side, const Float4A &point, const Float4A 
  * is `side` cuts; where both ends stand on one side of the plane, or the way runs along it, the end
  * nearer to `beside`. The test, the quotient and its bounds are shareOfWay's (0x78fd55 to 0x78fdee),
  * the point is made lane by lane with the first end's w (0x78fdd5 to 0x78fe30) or is one of the two
- * ends whole (0x78fec0 to 0x78fec8). FUN_0078ef00 has it once in line, over an edge's own two points;
- * file-local, as its caller is this unit's and the base holds no body of it */
-static Float4A pointOfWay(const Float4 &side, const Float4A &point, const Float4A &beside,
-                          const Float4 &from, const Float4 &to)
+ * ends whole (0x78fec0 to 0x78fec8), each written straight into the caller's local. FUN_0078ef00 has
+ * it once in line, over an edge's own two points; file-local, as its caller is this unit's and the
+ * base holds no body of it */
+static void pointOfWay(Float4A *cut, const Float4 &side, const Float4A &point,
+                       const Float4A &beside, const Float4A &from, const Float4A &to)
 {
     const float pointSide = side.x * point.x + side.y * point.y + side.z * point.z;
     const float fromSide = from.x * side.x + from.y * side.y + from.z * side.z;
     const float fromOff = fromSide - pointSide;
-    if (offPlane(side, Float4A(to), pointSide) * fromOff <= 0.0f) {
-        const float way = offPlane(side, Float4A(to), fromSide);
+    if (offPlane(side, to, pointSide) * fromOff <= 0.0f) {
+        const float way = offPlane(side, to, fromSide);
         if (fabsf(way) > 0.00001f) {
             const float share = saturate(-fromOff / way);
-            return Float4A((to.x - from.x) * share + from.x, (to.y - from.y) * share + from.y,
+            *cut = Float4A((to.x - from.x) * share + from.x, (to.y - from.y) * share + from.y,
                            (to.z - from.z) * share + from.z, from.w);
+            return;
         }
     }
     const float fromX = from.x - beside.x;
@@ -185,10 +188,10 @@ static Float4A pointOfWay(const Float4 &side, const Float4A &point, const Float4
     const float toX = to.x - beside.x;
     const float toY = to.y - beside.y;
     const float toZ = to.z - beside.z;
-    return Float4A(sqrtf(toX * toX + toY * toY + toZ * toZ) >
-                           sqrtf(fromX * fromX + fromY * fromY + fromZ * fromZ)
-                       ? from
-                       : to);
+    *cut = sqrtf(toX * toX + toY * toY + toZ * toZ) >
+                   sqrtf(fromX * fromX + fromY * fromY + fromZ * fromZ)
+               ? from
+               : to;
 }
 
 /* FUN_0078e160: slot 6 of the vtable at 0x16ad548 (the word at 0x16ad588). It starts with the base's
@@ -301,7 +304,7 @@ void Object016ad548::slot6(const Start00774760 *start)
             reference.x * way.side.x + reference.z * way.side.z + reference.y * way.side.y < 0.0f;
         record.edge = current;
         record.unknown4 = against;
-        const Float4 &target = against ? way.end : way.position;
+        const Float4 &target = (against ? way.end : way.position).unaligned();
         record.target = Float4A(target);
         record.id = walker.id;
         record.unknownc = 0.1f;
@@ -315,9 +318,9 @@ void Object016ad548::slot6(const Start00774760 *start)
         const Float4 point = record.point;
         FUN_0078ecf0(&found, Float4A(point));
         const bool rising = found.end.y > found.position.y;
-        const float part =
-            shareOfWay(found.side, Float4A(point), Float4A(rising ? found.position : found.end),
-                       Float4A(rising ? found.end : found.position));
+        const float part = shareOfWay(found.side, Float4A(point),
+                                      Float4A((rising ? found.position : found.end).unaligned()),
+                                      Float4A((rising ? found.end : found.position).unaligned()));
         unknown130 = static_cast<u32>(part * found.length / walker.step);
     }
     const int index =
@@ -353,7 +356,7 @@ void Object016ad548::slot6(const Start00774760 *start)
  * aligned move (0x78f03e to 0x78f05c). The point asked for stands the link's distance off the edge
  * along its side (0x78f064 to 0x78f0c6: each product with the side's lane first, each sum with the
  * product first, the w the edge's own). The step's rotation is copied whole with a float's
- * alignment (0x78f0e4, as slot 17 reads the pose's) and the reference direction is made of it as
+ * alignment (0x78f0e4, as slot 17 reads the pose's) and the reference direction is made of the step's as
  * slot 6 makes its own (0x78f0f4 to 0x78f1c1; the squares summed as y with x and z with w,
  * 0x78f16f to 0x78f181). The edge's side times the reference (x with z, then y ahead of the sum:
  * 0x78f1f3 to 0x78f20b) and the step's float at +0x74 (0x78f20f) are read ahead of the matrix made
@@ -408,21 +411,28 @@ void Object016ad548::slot9(const Start00774760 *step)
     Object01367690 &walker = unknown68->walker53c0;
     /* taken ahead of the search too (0x78efe4), read behind it (0x78f298) */
     Array05943280<Element01367690> &elements = walker.elements;
-    const int index =
-        indexOfPoint(walker.edges, walker.edgeCount, link100.unknown0, link100.held8.get());
+    /* the linked object is taken ahead of the walker's edges (0x78efd5, 0x78efdd), as slot 17 takes it
+     * (leaf_00790260.cpp) */
+    const Object016b9108 *linked = link100.held8.get();
+    const int index = indexOfPoint(walker.edges, walker.edgeCount, link100.unknown0, linked);
     if (index == -1)
         return;
     unknown68->rotation.xyzw = step->rotation80;
     unknown68->position = step->point90;
     const PathPoint00b0bbf0 &edge = walker.edges[index];
     const float distance = link100.distance;
-    Float4 point;
+    /* one local for the point asked for and, at the end, the cut's (0x78f0ae to 0x78f0c6, 0x78fe18 to
+     * 0x78fed0: the same slot) */
+    Float4A point;
     point.x = edge.side.x * distance + edge.position.x;
     point.y = edge.side.y * distance + edge.position.y;
     point.z = edge.side.z * distance + edge.position.z;
     point.w = edge.position.w;
     Float4A rotation(step->rotationd0.xyzw.unaligned());
-    const Float4A reference = name138 == D_5818344 ? Float4A(VECTOR_Y) : rotationUp(rotation);
+    /* chosen, then copied whole: the lanes of either are moved once behind the choice (0x78f1c5 to
+     * 0x78f1cd) */
+    Float4A reference;
+    reference = name138 == D_5818344 ? Float4A(VECTOR_Y) : upOf(step->rotationd0.xyzw);
     const float along =
         edge.side.y * reference.y + (edge.side.x * reference.x + edge.side.z * reference.z);
     const float side = step->unknown74;
@@ -450,8 +460,8 @@ void Object016ad548::slot9(const Start00774760 *step)
         const bool rising = found.side.y * reference.y +
                                 (found.side.x * reference.x + found.side.z * reference.z) >=
                             0.0f;
-        const Float4A from(rising ? found.position : found.end);
-        const Float4A to(rising ? found.end : found.position);
+        const Float4A from((rising ? found.position : found.end).unaligned());
+        const Float4A to((rising ? found.end : found.position).unaligned());
         Float4 way(found.side);
         if (!rising) {
             way.x = -way.x;
@@ -520,8 +530,8 @@ void Object016ad548::slot9(const Start00774760 *step)
         unknown70->hit.unknown40 = found.direction;
         unknown70->hit.object = found.support.object.get();
         unknown70->hit.setKind();
-        FUN_0078ecf0(&found,
-                     pointOfWay(found.side, step->pointe0, goal, found.position, found.end));
+        pointOfWay(&point, found.side, step->pointe0, goal, found.position, found.end);
+        FUN_0078ecf0(&found, point);
     }
     Float4A turned;
     FUN_01343bb0(&turned, Float4A(VECTOR_Y),

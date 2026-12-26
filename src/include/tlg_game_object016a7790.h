@@ -5,8 +5,10 @@
 
 #include "tlg_game_array01343a80.h"
 #include "tlg_game_array01368c90.h"
+#include "tlg_game_creation.h"
 #include "tlg_game_job00d680b0.h"
 #include "tlg_game_record0020c3c0.h"
+#include "tlg_game_record01344560.h"
 #include "tlg_math.h"
 #include "tlg_types.h"
 
@@ -61,20 +63,23 @@ struct Extra016a7790 { /* derived name */ /* field names derived */
 class Object016a7790 : public JobTask00d680b0 /* derived name */
 {
   public:
-    Object016a7790(Array01343a80<u32> *unknown10_, Array01343a80<Record013398d0> *results_,
-                   u32 index_, int *unknown28_, const Array01343a80<Record00220c10> *triangles_,
-                   Record0020c3c0 *contact_, int groundMask_, float unknown44_, int unknown48_,
-                   const Float4A &direction_, int triangle_, const Extra016a7790 *unknown68_)
+    Object016a7790(Array01343a80<Record01344560> *unknown10_,
+                   Array01343a80<Record013398d0> *results_, u32 index_, Lock059458a4 *unknown28_,
+                   const Array01343a80<Record00220c10> *triangles_, Record0020c3c0 *contact_,
+                   int groundMask_, float unknown44_, int unknown48_, const Float4A &direction_,
+                   int triangle_, const Extra016a7790 *unknown68_)
         : unknown10(unknown10_), results(results_), index(index_), unknown28(unknown28_),
           triangles(triangles_), contact(contact_), groundMask(groundMask_), unknown44(unknown44_),
           unknown48(unknown48_), direction(direction_), triangle(triangle_), unknown68(unknown68_)
     {
     }
 
-    Array01343a80<u32> *unknown10;                  /* +0x10 */
-    Array01343a80<Record013398d0> *results;         /* +0x18 */
-    u32 index;                                      /* +0x20 */
-    int *unknown28;                                 /* +0x28 */
+    /* +0x10: the records of every job of the section: each job adds its own (0x20c1ac, 0x20c1d3) */
+    Array01343a80<Record01344560> *unknown10;
+    Array01343a80<Record013398d0> *results; /* +0x18 */
+    u32 index;                              /* +0x20 */
+    /* +0x28: held while a job puts its records and results in the section's (0x20c0b5, 0x20c261) */
+    Lock059458a4 *unknown28;
     const Array01343a80<Record00220c10> *triangles; /* +0x30 */
     Record0020c3c0 *contact;                        /* +0x38 */
     int groundMask;                                 /* +0x40 */

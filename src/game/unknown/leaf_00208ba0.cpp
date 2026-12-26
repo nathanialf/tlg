@@ -72,10 +72,10 @@ void FUN_00a67170(Array01343a80<Record01344560> *contacts, Array01343a80<u32> *f
 // triangle, its nearest point, the copy's point moved off it, the copy's second four rows made
 // again as the inverse of its first four, the triangles met again, the blocks for two hundred
 // records, two hundred words and two results) and the one call of nearestToContact()
-// (func_00a682a0.cpp), which holds 0x209abf to 0x20c09b. NOT
-// written: 0x20c0a0 to 0x20c17b, which opens with a locked exchange on what the task's +0x28
-// points to. What its two draws for a debug build (0x20bcb5 to 0x20bcf4, 0x20bd9a to 0x20c082)
-// were is inferred.
+// (func_00a682a0.cpp), which holds 0x209abf to 0x20c09b, and the task's end (0x20c0a0 to 0x20c261):
+// every stretch is written. Unequal: ours draws the grid in two copies of the loop (one at 0x20bd9a),
+// has no loop at 0x20bcdd, and has registers and orders of its own in most stretches. What the two
+// draws for a debug build (0x20bcb5 to 0x20bcf4, 0x20bd9a to 0x20c082) were is inferred.
 void FUN_00208ba0(Object016a7790 *task) /* derived name */
 {
     /* the calling worker's heap: the thread's number less one (0x208bd7 to 0x208be3, the index
@@ -179,7 +179,7 @@ void FUN_00208ba0(Object016a7790 *task) /* derived name */
     Array01343a80<Record013398d0> results(2, heap);
     results.makeBlock();
 
-    /* what stands behind the arrays (0x209abf to the function's end) is one function of
+    /* what stands behind the arrays (0x209abf to 0x20c09b) is one function of
      * func_00a682a0.cpp, taken in here by the link: its places name THAT unit's copies of the
      * vector constants (0x209b05 and 0x209b0d: 0x5828b40 and 0x5828b50; 0x209b25: 0x5828b50). What
      * it is handed by value is read here, ahead of its first call, in this order: the task's
@@ -216,6 +216,33 @@ void FUN_00208ba0(Object016a7790 *task) /* derived name */
                      task->unknown48, task->triangles, task->groundMask, task->unknown44,
                      task->triangle, task->direction, unknown8, unknown18, unknown20, unknown48,
                      unknown50, unknown54, unknown58, unknown60, unknown64);
+
+    /* what the job made goes to its section, under the lock that the section's jobs share (taken at
+     * 0x20c0b5, given back at 0x20c261 through the pointer read once, 0x20c0a0 and 0x20c24b) */
+    Lock059458a4 &lock = *task->unknown28;
+    lock.lock();
+
+    /* the records behind those of the jobs before it (0x20c17c to 0x20c1dd). The count and the
+     * block are read once and kept over the calls (0x20c184, 0x20c1a1) */
+    const u32 first = task->unknown10->size();
+    const u32 recordCount = records.size();
+    const Record01344560 *const recordBlock = &records.at(0);
+    for (u32 i = 0; i < recordCount; ++i) {
+        const int number = i; /* sign-extended, 0x20c1c4 */
+        task->unknown10->add(recordBlock[number]);
+    }
+
+    /* the two results in their places, their +0x4 counted from the job's first record (0x20c1df to
+     * 0x20c23f): the count and the block are read once here too (0x20c1df, 0x20c1ec) */
+    const u32 resultCount = results.size();
+    Record013398d0 *const resultBlock = &results.at(0);
+    for (u32 i = 0; i < resultCount; ++i) {
+        const int number = i; /* sign-extended, 0x20c200 */
+        Record013398d0 &result = resultBlock[number];
+        result.unknown4 += first;
+        task->results->at(2 * task->index + i) = result;
+    }
+    lock.unlock();
 }
 
 /* a result for each triangle of the object that has an area: its corners and plane, its element, its
@@ -466,13 +493,12 @@ static inline Float4A directionOf(const Section013398d0 &section, const Float4A 
 
 /* derived name: a job for one contact: the values are read ahead of the job's making (0x133d183 to
  * 0x133d1a6, the call at 0x133d1bc), as startSlot6() of leaf_00ce5af0.cpp has them */
-static inline void startContact(const JobDescriptor00d680b0 &descriptor,
-                                Array01343a80<u32> *unknown10,
-                                Array01343a80<Record013398d0> *results, u32 index, int *unknown28,
-                                const Array01343a80<Record00220c10> *triangles,
-                                Record0020c3c0 *contact, int groundMask, float unknown44,
-                                int unknown48, const Float4A &direction, int triangle,
-                                const Extra016a7790 *unknown68)
+static inline void
+startContact(const JobDescriptor00d680b0 &descriptor, Array01343a80<Record01344560> *unknown10,
+             Array01343a80<Record013398d0> *results, u32 index, Lock059458a4 *unknown28,
+             const Array01343a80<Record00220c10> *triangles, Record0020c3c0 *contact,
+             int groundMask, float unknown44, int unknown48, const Float4A &direction, int triangle,
+             const Extra016a7790 *unknown68)
 {
     Job00d680b0 *job = FUN_00d680b0(descriptor);
     Object016a7790 *task = new (job->space())

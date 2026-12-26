@@ -10,6 +10,7 @@
 #include "tlg_game_level0140b610.h"
 #include "tlg_game_frames013fb310.h"
 #include "tlg_game_name.h"
+#include "tlg_game_unit_x.h"
 #include "tlg_game_vector.h"
 #include "tlg_game_object014068b0.h"
 #include "tlg_game_object0140dc00.h"
@@ -1521,35 +1522,6 @@ inline void Element016d5cb0::reset()
     unknown120 = VECTOR_W;
 }
 
-/* FUN_01435930: the element's frame moved along its own x axis by the
- * element's reach (the w kept) and turned by one of the element's two
- * turns, then given back to the element */
-// NONMATCHING: 74/77 single-unit, 294 bytes of 294 (round 1680E; 42/77 at 277 before). The two products are
-// tlg_game_rotation.h's by-value product() now (the call's temporary has no lifetime end: two calls, two
-// slots, -0x70 and -0x80, as the base). LEFT, one thing (three lines, 0x1435987..0x143598e): the copy's
-// rotation is stored to -0x50 AFTER the identity's first lane is stored to +0x10 (and before the second),
-// its load still before. Measured on the link-stage IR through the code generator alone: the copy's second
-// 16-byte move as a vector load in place and its store put after the identity's first store is the base, 77/77
-// (e1680/v2_1435930.ll); the same load and store side by side is this build; the whole move after the first
-// store is one other line off. So in the base's IR the rotation's read and its write to the copy were two
-// instructions with the identity's first store between them. Excluded by bytes: the frame's copy as an
-// initialiser list (Float4A's lane-wise copy: 322 bytes, 16/89). Not found: the source that reads the
-// frame's rotation before the identity is begun and writes the copy after its first lane.
-Frame01435930::Frame01435930(const Element016d5cb0 &element, int turned)
-{
-    const Frame01435930 from = *element.frame;
-    rotation = VECTOR_W;
-    const AxisValue01353470 axis = axisX(from.rotation);
-    const float reach = element.reach94;
-    position.set(reach * axis.x + from.position.x, reach * axis.y + from.position.y,
-                 reach * axis.z + from.position.z, from.position.w);
-    if (turned)
-        rotation = product(from.rotation, element.unknown120);
-    else
-        rotation = product(from.rotation, element.unknown70);
-    *element.frame = *this;
-}
-
 /* FUN_0141ea00: the axes set again from this file's VECTOR_W and VECTOR_X,
  * the value at +0x220 cleared, then each of the 7 elements reset */
 void Object016d5cb0::FUN_0141ea00()
@@ -1860,36 +1832,24 @@ int FUN_014312a0(const Float4 &rotation, Float4 &axisAngle) /* derived name */
     return 1;
 }
 
-/* derived names: an object that carries a frame at +0x10 forward along the
- * frame's x axis by the length at +0x94 and turns it by one of two rotations
- * (+0x70, or +0x120 when asked); the rest is not traced */
-struct Mover01435930 { /* derived name */
-    u8 unknown0[0x10];
-    JointFrame013eb0a0 *frame; /* +0x10 */
-    u8 unknown18[0x58];
-    Float4A turn70; /* +0x70 */
-    u8 unknown80[0x14];
-    float reach; /* +0x94 */
-    u8 unknown98[0x48];
-    Float4A aime0; /* +0xe0: its x axis is the direction FUN_01435a60 turns to */
-    u8 unknownf0[0x30];
-    Float4A turn120; /* +0x120 */
-};
-
-/* derived name: the object's frame moved forward along its x axis and
- * turned, handed back and stored back; the result's rotation first this
- * file's VECTOR_W */
+/* derived name: the element's frame moved forward along its x axis by the
+ * element's reach and turned by one of its two turns, handed back and stored
+ * back; the result's rotation first this file's VECTOR_W. FUN_01114f30 calls
+ * it over the seven elements (0x111abea to 0x111ad45) and FUN_01435a60, with
+ * the same arguments, over the seven again (0x111adad to 0x111af22), each
+ * result a temporary copied whole: two functions that hand a frame back, not
+ * two constructors of one signature */
 // NONMATCHING: 297 bytes for 294: every instruction of the base's and one more, `mov rax, rbx`, the
 // result's address handed back. The base's is local (inferred) to the file of its one caller, FUN_01114f30
 // (seven calls, 0x111abea to 0x111ad45, each result a temporary copied whole), where the link drops that
 // copy: static, with a caller, it is equal (77 of 77, round 2486F). It waits for FUN_01114f30 to be written.
-JointFrame013eb0a0 FUN_01435930(Mover01435930 *self, int second)
+JointFrame013eb0a0 FUN_01435930(Element016d5cb0 *self, int second)
 {
     const JointFrame013eb0a0 frame(self->frame->position, self->frame->rotation);
     JointFrame013eb0a0 out;
     out.rotation = Float4A(VECTOR_W);
     const AxisValue01353470 axis = axisX(frame.rotation);
-    const float reach = self->reach;
+    const float reach = self->reach94;
     const float x = frame.position.x + reach * axis.x;
     const float y = frame.position.y + reach * axis.y;
     const float z = frame.position.z + reach * axis.z;
@@ -1899,10 +1859,10 @@ JointFrame013eb0a0 FUN_01435930(Mover01435930 *self, int second)
     out.position.z = z;
     out.position.w = w;
     if (second)
-        out.rotation = product(frame.rotation, self->turn120);
+        out.rotation = product(frame.rotation, self->unknown120);
     else
-        out.rotation = product(frame.rotation, self->turn70);
-    JointFrame013eb0a0 &target = *self->frame;
+        out.rotation = product(frame.rotation, self->unknown70);
+    Frame01435930 &target = *self->frame;
     target.position = out.position;
     target.rotation = out.rotation;
     return out;
@@ -1919,13 +1879,13 @@ JointFrame013eb0a0 FUN_01435930(Mover01435930 *self, int second)
 // writes is handed to FUN_013439c0 itself in the base (`lea rsi, [rbp-0x40]`, 0x1435bfb), where its Float4
 // type needs a Float4A copy here (16 bytes more frame, four stores). Lead: FUN_0140b340's out is untyped
 // since round 1928C, so the turn can be the aligned vector FUN_013439c0 is handed.
-JointFrame013eb0a0 FUN_01435a60(Mover01435930 *self, int second)
+JointFrame013eb0a0 FUN_01435a60(Element016d5cb0 *self, int second)
 {
     const JointFrame013eb0a0 frame(self->frame->position, self->frame->rotation);
     JointFrame013eb0a0 out;
     out.rotation = Float4A(VECTOR_W);
     const AxisValue01353470 axis = axisX(frame.rotation);
-    const float reach = self->reach;
+    const float reach = self->reach94;
     const float x = frame.position.x + reach * axis.x;
     const float y = frame.position.y + reach * axis.y;
     const float z = frame.position.z + reach * axis.z;
@@ -1935,18 +1895,18 @@ JointFrame013eb0a0 FUN_01435a60(Mover01435930 *self, int second)
     out.position.z = z;
     out.position.w = w;
     if (second)
-        out.rotation = product(frame.rotation, self->turn120);
+        out.rotation = product(frame.rotation, self->unknown120);
     else
-        out.rotation = product(frame.rotation, self->turn70);
+        out.rotation = product(frame.rotation, self->unknown70);
     Float4 aim;
-    setAxis(aim, axisX(self->aime0));
+    setAxis(aim, axisX(self->unknowne0));
     Float4 turn;
     FUN_0140b340(&turn, aim);
     const Float4A back(-turn.x, -turn.y, -turn.z, turn.w);
     const Float4A rotation =
-        product(out.rotation, product(Float4A(turn), product(back, self->aime0)));
+        product(out.rotation, product(Float4A(turn), product(back, self->unknowne0)));
     out.rotation = rotation;
-    JointFrame013eb0a0 &target = *self->frame;
+    Frame01435930 &target = *self->frame;
     target.position = out.position;
     target.rotation = rotation;
     return out;
@@ -2103,11 +2063,6 @@ NOINLINE const Float4Data &FUN_01436020(Float4A &result, const Float4 &value) /*
  * read (0x14360f9 to 0x143610f): four plain floats. FUN_014270b0
  * (0x1427443) and FUN_01428de0 (0x14295f2) call it; nothing is left in rax
  * for them. */
-// NONMATCHING: 627 bytes for 622, 137 of 139 instructions aligned: one store apart. The allocator spills the
-// axis's x behind its definition in each arm. INFERRED for the base, from FUN_00ec3870 (a row, 0xec391a), where
-// this compiler does it: a store that ends both arms is merged into the join by branch folding (0x1436193). Here
-// the second arm ends with it, but the first reads VECTOR_X's x ahead of y and z; the base reads y, z, x
-// (0x1436133 to 0x1436140). Open: the text that reads x last.
 void FUN_01436080(Float4A *out, const Float4Data &direction, float limit, float inner,
                   float outer) /* derived name */
 {
@@ -2119,7 +2074,7 @@ void FUN_01436080(Float4A *out, const Float4Data &direction, float limit, float 
     Float4 axis(0.0f, -direction.z, direction.y, 0.0f);
     const float square = axis.x * axis.x + axis.y * axis.y + axis.z * axis.z;
     if (square < 1e-10f) {
-        axis = Float4(VECTOR_X);
+        axis = unitX();
     } else {
         const float scale = 1.0f / sqrtf(square);
         axis = Float4(axis.x * scale, axis.y * scale, axis.z * scale, 0.0f);

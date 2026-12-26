@@ -6,11 +6,13 @@
 #include "tlg_game_array01343a80.h"
 #include "tlg_game_array01368c90.h"
 #include "tlg_game_collection00214e10.h"
+#include "tlg_game_creation.h"
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object016a7790.h"
 #include "tlg_game_object016b9108.h"
 #include "tlg_game_record0020c3c0.h"
+#include "tlg_game_record01344560.h"
 #include "tlg_math.h"
 
 /* derived names: a section of a mesh that looks for what is about it: entered in the list below by
@@ -57,13 +59,13 @@ struct Section013398d0 : Counted00c14bc0 { /* derived name */
     int triangle;         /* +0x1b4: the one it stands on, an index of the grid's results */
     Array05943280<Record0020c3c0> contacts; /* +0x1b8 */
     Object0021e350 grid;                    /* +0x1d0 */
-    Array01343a80<u32>
-        unknown230; /* +0x230: emptied ahead of the jobs (0x133d01a); its elements are
-                                    * not traced */
+    /* +0x230: emptied ahead of the jobs (0x133d01a), which add their records to it (0x20c1ac) */
+    Array01343a80<Record01344560> unknown230;
     Array01343a80<Record013398d0> results; /* +0x248: two for each record of contacts */
     const Object0021e410 *source;          /* +0x260 */
     u8 unknown268[0x28];
-    int unknown290; /* +0x290: its address goes to the jobs (0x133d14e); the class is not traced */
+    /* +0x290: its address goes to the jobs (0x133d14e), which take it at their end (0x20c0b5) */
+    Lock059458a4 unknown290;
 };
 
 /* derived name: the sections entered (the block at 0x57c9f70, the count at 0x57c9f78, the lock at

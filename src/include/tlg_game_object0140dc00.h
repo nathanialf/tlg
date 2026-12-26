@@ -988,15 +988,10 @@ class Part016d5ce0 : public Object016d5ce0 /* derived name */
 
 struct Element016d5cb0;
 
-/* derived names: a position and a rotation (32 bytes) built from an
- * element of Object016d5cb0's array by FUN_01435930 (func_0113d440.cpp;
- * called six times by FUN_01114f30 over the array, each result copied into
- * its own array as a whole; the element's frame copied as two vectors):
- * the rotation starts as the unit's VECTOR_W, copied lane by lane (two
- * 64-bit loads, four 32-bit stores at 0x1435980), and the element's own
- * frame is given the result, its position, then its rotation */
+/* derived names: the position and the rotation (32 bytes) an element of
+ * Object016d5cb0's array points at; FUN_01435930 (func_0113d440.cpp) places
+ * it again, its position, then its rotation */
 struct Frame01435930 { /* derived name */
-    Frame01435930(const Element016d5cb0 &element, int turned);
 
     /* a copy is the two vectors one after the other (two 16-byte moves at
      * 0x1435972 and at 0x1435a25, the other frame's address read once) */

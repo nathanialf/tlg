@@ -8,6 +8,35 @@
 #include "tlg_libc.h"
 #include "tlg_math.h"
 
+/* derived names: a box, empty at (1e9, 1e9, 1e9) to (-1e9, -1e9, -1e9) as Cell003ea9b0's; used by
+ * the areas of leaf_00a67e40.cpp and for the box of a record's second segment (0x20b2f1) */
+struct Box00a67e40 { /* derived name */
+    Float4A minimum;
+    Float4A maximum;
+
+    void add(float x, float y, float z)
+    {
+        minimum.x = minimum.x < x ? minimum.x : x;
+        minimum.y = minimum.y < y ? minimum.y : y;
+        minimum.z = minimum.z < z ? minimum.z : z;
+        maximum.x = maximum.x > x ? maximum.x : x;
+        maximum.y = maximum.y > y ? maximum.y : y;
+        maximum.z = maximum.z > z ? maximum.z : z;
+    }
+
+    /* grown to hold another box, minimum by minimum and maximum by maximum
+     * (0xa681ab to 0xa681fb) */
+    void add(const Box00a67e40 &box)
+    {
+        minimum.x = minimum.x < box.minimum.x ? minimum.x : box.minimum.x;
+        minimum.y = minimum.y < box.minimum.y ? minimum.y : box.minimum.y;
+        minimum.z = minimum.z < box.minimum.z ? minimum.z : box.minimum.z;
+        maximum.x = maximum.x > box.maximum.x ? maximum.x : box.maximum.x;
+        maximum.y = maximum.y > box.maximum.y ? maximum.y : box.maximum.y;
+        maximum.z = maximum.z > box.maximum.z ? maximum.z : box.maximum.z;
+    }
+};
+
 /* derived names: the element of an array appended to by FUN_00208ba0, FUN_00a67170 and six more:
  * four 16-byte aligned points copied lane by lane, an 8-byte word, six more points, then three ints copied as one 4-byte and one 8-byte move; the fields are not traced */
 struct Record01344560 { /* derived name */

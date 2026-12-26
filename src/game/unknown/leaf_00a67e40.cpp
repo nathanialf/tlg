@@ -1,4 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_record01344560.h"
 #include "tlg_math.h"
 #include "tlg_types.h"
 #include "tlg_game_array.h"
@@ -17,34 +18,6 @@ struct Area00a67e40 {
     float halfSize;  /* +0x80 */
     float thickness; /* +0x84 */
     u8 pad88[0x8];
-};
-
-/* a box, empty at (1e9, 1e9, 1e9) to (-1e9, -1e9, -1e9) as Cell003ea9b0's */
-struct Box00a67e40 {
-    Float4A minimum;
-    Float4A maximum;
-
-    void add(float x, float y, float z)
-    {
-        minimum.x = minimum.x < x ? minimum.x : x;
-        minimum.y = minimum.y < y ? minimum.y : y;
-        minimum.z = minimum.z < z ? minimum.z : z;
-        maximum.x = maximum.x > x ? maximum.x : x;
-        maximum.y = maximum.y > y ? maximum.y : y;
-        maximum.z = maximum.z > z ? maximum.z : z;
-    }
-
-    /* grown to hold another box, minimum by minimum and maximum by maximum
-     * (0xa681ab to 0xa681fb) */
-    void add(const Box00a67e40 &box)
-    {
-        minimum.x = minimum.x < box.minimum.x ? minimum.x : box.minimum.x;
-        minimum.y = minimum.y < box.minimum.y ? minimum.y : box.minimum.y;
-        minimum.z = minimum.z < box.minimum.z ? minimum.z : box.minimum.z;
-        maximum.x = maximum.x > box.maximum.x ? maximum.x : box.maximum.x;
-        maximum.y = maximum.y > box.maximum.y ? maximum.y : box.maximum.y;
-        maximum.z = maximum.z > box.maximum.z ? maximum.z : box.maximum.z;
-    }
 };
 
 static inline float difference00a67e40(float a, float b) /* derived name */

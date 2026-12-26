@@ -42,16 +42,14 @@ struct Side0136b4f0 { /* derived name */
     /* the weight inside [0, 1] */
     bool weighted() const /* derived name */
     {
-        return weight >= 0.0f && weight <= 1.0f;
+        return weight <= 1.0f && weight >= 0.0f;
     }
 
     /* a weight outside [0, 1] rules the side out (0x773cf9: `vucomiss
      * xmm0(0), w; ja` and `vucomiss w, [1.0]; ja` to the failure) */
     bool active() const /* derived name */
     {
-        if (weight < 0.0f || weight > 1.0f)
-            return false;
-        return target && target->unknown30 != 0;
+        return weighted() && target && target->unknown30 != 0;
     }
 };
 
