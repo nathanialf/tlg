@@ -78,6 +78,9 @@ class Object00214e10 /* derived name */
 
 void FUN_00214e10(Object00214e10 *self);
 
+/* derived name: a collection of kind 2 takes a copy of the array (leaf_00215f30.cpp) */
+void FUN_00215f30(Object00214e10 *self, const Array01343a80<Ref00503fb0<Object016b9108>> &objects);
+
 static_assert(sizeof(Object00214e10) == 0x2c0, "Object00214e10");
 
 #endif

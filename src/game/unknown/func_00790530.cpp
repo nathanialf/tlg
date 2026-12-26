@@ -7,6 +7,7 @@
 #include "tlg_math.h"
 #include "tlg_game_vector.h"
 #include "tlg_game_quaternion.h"
+#include "tlg_game_rotation.h"
 #include "tlg_game_rotationaxis.h"
 #include "tlg_game_up0078e160.h"
 #include "tlg_game_object016ad548.h"
@@ -390,11 +391,9 @@ void Object016ad548::slot6(const Start00774760 *start)
  * (0x78ffbc to 0x78fff3) is put behind the step's (0x78fff8 to 0x79003e), as trackMember
  * (func_00775420.cpp) makes its own, and the sides are handed on with it, the step's point and the
  * body, read again (0x790043 to 0x790059). */
-// NONMATCHING: every stretch of the base's 4,479 bytes has its statements; not equal: the choice of
-// the side is the plain one here, where the base tests the step's float a second time (0x78f246) and
-// has the unordered form of the product's test (0x78f250); the matrix has no reader; the rotation at
-// +0xb0 is stored at its member's offset here, through a register in the base (0x78f4a8); the
-// joint's height is read from the local here, from the copy's kept value in the base (0x78f608)
+// NONMATCHING: every stretch of the base's 4,479 bytes has its statements; not equal: the nearer end
+// is taken apart ahead of the share here, kept whole in the base (0x78f3d4); the rotation at
+// +0xb0 is stored at its member's offset here, through a register in the base (0x78f4a8)
 void Object016ad548::slot9(const Start00774760 *step)
 {
     unknown68->rotation.xyzw = Float4A(VECTOR_W);
@@ -438,7 +437,15 @@ void Object016ad548::slot9(const Start00774760 *step)
     const float side = step->unknown74;
     Matrix01343890 matrix;
     FUN_01343890(&matrix, stepRotation, stepPoint);
-    const bool against = side < 0.0f ? along < 0.0f : along >= 0.0f;
+    /* the step's float is tested a second time in the arm of its own sign (0x78f246), and the product
+     * there by the complement of the other arm's test (0x78f250, 0x78f265) */
+    int against = 0;
+    if (side < 0.0f) {
+        if (!(side >= 0.0f))
+            against = !(along >= 0.0f);
+    } else {
+        against = along >= 0.0f;
+    }
     /* the record has a scope of its own: the base gives its values back at 0x78fedf to 0x78ff1b, ahead
      * of the next statement at 0x78ff20, which has its local in the record's slot (0x78ff2f); no
      * branch from the record's making (0x78f277) on goes past that end, and the exits ahead of it
@@ -472,21 +479,21 @@ void Object016ad548::slot9(const Start00774760 *step)
         if (unknown68->unknown1c18 == 25 && !(held->unknown14c & 1)) {
             unknownb0 = rotationY(180.0f).xyzw;
         } else {
-            Float4A turned;
-            FUN_013439c0(&turned, &unknownb0, &stepTurn);
-            unknownb0 = turned;
+            rotateBy(unknownb0, stepTurn);
         }
         const s16 joint = step->skeleton.jointIndex(namefc);
-        /* copied whole (0x78f5aa, 0x78f5b8) */
+        /* read whole once (0x78f5aa) and kept (0x78f5b0) for its height, which is read behind the
+         * products (0x78f5f7, 0x78f608); the point is a copy of it (0x78f5b8) */
+        const Float4A jointPlace(step->transforms[joint].transform.position.unaligned());
         Float4A foot;
-        foot.unaligned() = step->transforms[joint].transform.position.unaligned();
+        foot = jointPlace;
         const Float4A left = FUN_0136b280();
         Float4A turned;
         FUN_013439c0(&turned, &rotation, &left);
         Float4A facing;
         FUN_013439c0(&facing, &turned, &unknownb0);
         const float stride = walker.step;
-        const float height = fmodf(foot.y, stride);
+        const float height = fmodf(jointPlace.y, stride);
         foot.y = height;
         Float4A turn;
         FUN_013439c0(&turn, &rotation, &unknownb0);

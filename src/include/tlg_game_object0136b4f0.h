@@ -26,6 +26,12 @@ struct Target0136b4f0 { /* derived name */
     Shape0136b4f0 *shape; /* +0x68 */
 };
 
+/* derived name: whether a value lies between two bounds, both included */
+inline bool isInRange(float value, float min, float max)
+{
+    return value >= min && value <= max;
+}
+
 /* derived names: one of the two 0xb0-byte sides: a weight at +0x40 in
  * [0, 1], flags at +0xa0 used when the int at +0xa4 is not negative, the
  * target at +0xa8. Where a side starts is inferred: the target is its last
@@ -39,17 +45,11 @@ struct Side0136b4f0 { /* derived name */
     int unknown74;          /* +0xa4 */
     Target0136b4f0 *target; /* +0xa8 */
 
-    /* the weight inside [0, 1] */
-    bool weighted() const /* derived name */
-    {
-        return weight <= 1.0f && weight >= 0.0f;
-    }
-
     /* a weight outside [0, 1] rules the side out (0x773cf9: `vucomiss
      * xmm0(0), w; ja` and `vucomiss w, [1.0]; ja` to the failure) */
     bool active() const /* derived name */
     {
-        return weighted() && target && target->unknown30 != 0;
+        return isInRange(weight, 0.0f, 1.0f) && target && target->unknown30 != 0;
     }
 };
 

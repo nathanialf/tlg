@@ -22,7 +22,11 @@
 extern Type00503fb0 *D_57db090;
 
 struct AnimationExt : Object01343880 {
-    u8 unknown34[0x2c];
+    u8 unknown34[0x20];
+    /* +0x54: what one animation has is given to another one more: FUN_00719c40 sets the character's
+     * own to that of the one it follows and one (0x71e3a5 to 0x71e3aa) */
+    int unknown54;
+    u8 unknown58[0x8];
     /* +0x60: "BhvNode", the graph its states are found in (FUN_004c0160) */
     Ref00503fb0<AnimationGraph> graph; /* derived name */
     u8 unknown68[0x20];                /* +0x68: "BhvNode", not traced */

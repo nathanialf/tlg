@@ -115,7 +115,9 @@ struct Record01364830 { /* derived name */
     /* +0x1f4: registered "Ground_ContinuationDirectionTime" */
     float continuationDirectionTime;
     u8 cleared1f8[0x10]; /* +0x1f8 */
-    u8 unknown208[0x4];
+    /* +0x208: registered "Ground_CondorLandingPlaceSensorAngle"; FUN_00719c40 stores it, 0 to 360
+     * (0x71db64) */
+    float condorLandingPlaceSensorAngle;
     int unknown20c[4]; /* +0x20c */
 
     void reset(); /* derived name: FUN_01364830 */

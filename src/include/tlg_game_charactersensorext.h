@@ -32,7 +32,15 @@ class Member01362e30 /* derived name */
     }
 
   private:
-    u8 unknown0[0x1b0];
+    u8 unknown0[0x164];
+
+  public:
+    /* +0x164: "AnalogStickLeft_NormMagnitude", registered for the second state (+0x2d44 of the class
+     * below); FUN_00719c40 reads the first's, +0x1b4 of it (0x71dbe9) */
+    float AnalogStickLeft_NormMagnitude;
+
+  private:
+    u8 unknown168[0x48];
 
   public:
     /* +0x1b0: "AnalogStickLeft_degree2YawAngularRS", registered for the second state (+0x2d90 of the
@@ -40,7 +48,15 @@ class Member01362e30 /* derived name */
     float AnalogStickLeft_degree2YawAngularRS;
 
   private:
-    u8 unknown1b4[0xf40 - 0x1b4];
+    u8 unknown1b4[0x10];
+
+  public:
+    /* +0x1c4: "AnalogStickLeft_degree2RollAngularVS", registered for the second state (+0x2da4);
+     * FUN_00719c40 reads the first's, +0x214 (0x71dd34) */
+    float AnalogStickLeft_degree2RollAngularVS;
+
+  private:
+    u8 unknown1c8[0xf40 - 0x1c8];
     Object0136a700 move; /* +0xf40: its arrays at +0x14c8 and +0x14e0 of the class below */
     u8 unknown14b0[0xe00];
 

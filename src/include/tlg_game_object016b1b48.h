@@ -5,6 +5,25 @@
 
 #include "tlg_game_object01343880.h"
 
+/* derived names: an attribute packed into one word; a shape's kind gives a
+ * word with one field set (FUN_0136b4f0: 0x40 and 0xc0 action, 0x200 grip,
+ * 0x800 stair, 0x1000 beam) */
+union PackedAttribute016b1b48 { /* derived name */
+
+    struct Fields {
+        u32 material : 6;
+        u32 action : 3;
+        u32 grip : 1;
+        u32 : 1;
+        u32 stair : 1;
+        u32 beam : 1;
+        u32 : 3;
+        u32 bgParts : 5;
+    } fields;
+
+    int word;
+};
+
 /* derived names: the class whose vtable is at 0x16b1b48
  * (config/vtables.derived.base.txt, stored by FUN_00a064d0),
  * RBAttributeExt by its registration (0x5826b50: 0x50 bytes, parent
@@ -18,7 +37,7 @@ class Object016b1b48 : public Object01343880 /* derived name */
      * then the six ints cleared (one xmm and one quadword store, 0xa06602,
      * 0xa06608) */
     Object016b1b48(const Name &name)
-        : Object01343880(name), unknown34(0), action(0), beam(0), bgParts(0), grip(0), stair(0)
+        : Object01343880(name), material(0), action(0), beam(0), bgParts(0), grip(0), stair(0)
     {
     }
 
@@ -27,13 +46,28 @@ class Object016b1b48 : public Object01343880 /* derived name */
     void FUN_001af750(); /* derived name: slot 7, FUN_00a07380; not traced */
     void slot8();        /* derived name: FUN_00a07390; not traced */
 
+    /* the six packed into one word, set in their own order; in line at five
+     * places (0x136b642, 0x232699, 0x743cfa, 0x855a05, 0x92c81c) */
+    int packed() const /* derived name */
+    {
+        PackedAttribute016b1b48 packed;
+        packed.word = 0;
+        packed.fields.material = material;
+        packed.fields.action = action;
+        packed.fields.beam = beam;
+        packed.fields.bgParts = bgParts;
+        packed.fields.grip = grip;
+        packed.fields.stair = stair;
+        return packed.word;
+    }
+
   private:
-    int unknown34; /* +0x34: registered, its name "None" */
-    int action;    /* +0x38: registered */
-    int beam;      /* +0x3c: registered */
-    int bgParts;   /* +0x40: registered */
-    int grip;      /* +0x44: registered */
-    int stair;     /* +0x48: registered */
+    int material; /* +0x34: registered (func_00a06650.cpp) */
+    int action;   /* +0x38: registered */
+    int beam;     /* +0x3c: registered */
+    int bgParts;  /* +0x40: registered */
+    int grip;     /* +0x44: registered */
+    int stair;    /* +0x48: registered */
 };
 
 extern Type00503fb0 *D_5826b50;

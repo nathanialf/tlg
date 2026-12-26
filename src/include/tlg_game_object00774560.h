@@ -659,7 +659,8 @@ struct Object0136b6f0 { /* derived name */
     /* +0x4: zero from the reset (two overlapping 32-byte stores that go on
      * through the first members of the hit); 0.01 and 0.4 in the first two
      * from FUN_00778370 */
-    float unknown4[3];
+    float unknown4[2];
+    int unknownc; /* +0xc: whether the character follows what it is on (0x71e0f2 to 0x71e15a) */
     Result013685a0 hit; /* +0x10: what the body is on (FUN_0077b4f0) */
     int unknown80;      /* +0x80: 0 from the reset */
     u8 unknown84[0xc];

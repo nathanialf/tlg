@@ -10,6 +10,7 @@
 #include "tlg_game_array.h"
 #include "tlg_game_object01343880.h"
 #include "tlg_game_object016b9108.h"
+#include "tlg_math.h"
 
 /* derived names: the class whose vtable is at 0x16abe10
  * (config/vtables.derived.base.txt, stored by its creator FUN_00617960,
@@ -51,11 +52,16 @@ class Cameras00617af0 : public Object016b9108 /* derived name */
     Array05943280<Object016abe10 *> cameras; /* +0x1d0 */
     Object016abe10 *slots[5];                /* +0x1e8 */
     Object016abe10 *current;                 /* +0x210 */
+    u8 unknown218[0x8];
+    /* +0x220: what the view looks along is turned by: FUN_00719c40 turns the z axis' opposite by it
+     * (0x71dc3d to 0x71dc4e). INFERRED from that one call: a rotation, the current camera's */
+    Quaternion rotation; /* derived name */
 };
 
 static_assert(offsetof(Cameras00617af0, cameras) == 0x1d0 &&
                   offsetof(Cameras00617af0, slots) == 0x1e8 &&
-                  offsetof(Cameras00617af0, current) == 0x210,
+                  offsetof(Cameras00617af0, current) == 0x210 &&
+                  offsetof(Cameras00617af0, rotation) == 0x220,
               "Cameras00617af0: the cameras, the slots and the current one");
 
 /* appends a camera to the cameras (leaf_00613060.cpp: tlg_game_array.h's

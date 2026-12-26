@@ -9,6 +9,8 @@
 #include "tlg_game_animassoctransitcontext.h"
 #include "tlg_game_array.h"
 #include "tlg_game_array01343a80.h"
+#include "tlg_game_bhvnode.h"
+#include "tlg_game_characteranimationext.h"
 #include "tlg_game_collection00214e10.h"
 #include "tlg_game_commandtable0135f060.h"
 #include "tlg_game_counted007262a0.h"
@@ -27,6 +29,7 @@
 #include "tlg_game_object016b7e70.h"
 #include "tlg_game_object016b85e0.h"
 #include "tlg_game_object016bdb18.h"
+#include "tlg_game_object016cb9c8.h"
 #include "tlg_game_part0134af20.h"
 #include "tlg_game_record013665e0.h"
 #include "tlg_game_result013685a0.h"
@@ -219,7 +222,7 @@ class Object016ac7c8 : public CharacterProxyExt /* derived name */
      * FUN_007d6590 (`lock cmpxchg [rcx+0xad0]` at 0x7d67f2) and around
      * FUN_007251f0 by FUN_007d6b30 (0x7d6ddf) */
     Lock059458a4 lockad0;
-    u8 unknownad4[0x4];
+    int unknownad4; /* +0xad4: bit 0 has the animation follow the one at +0x1a50 (0x71e387) */
     /* +0xad8: "CustomProxyFlags": its bit 5 is "FallDetectorAfterPhysics", its bit 9
      * "DivideRayFilterTargetToGroundAndWall" */
     int CustomProxyFlags;
@@ -265,7 +268,9 @@ class Object016ac7c8 : public CharacterProxyExt /* derived name */
     Float4A posDeltaOs;    /* +0xb80: "posDeltaOs" */
     Quaternion rotDelta;   /* +0xb90: "rotDelta", its flag 0x20 */
     Float4A posDelta;      /* +0xba0: "posDelta" */
-    u8 unknownbb0[0x40];
+    u8 unknownbb0[0x10];
+    Float4A preProcessPosDelta; /* +0xbc0: registered name */
+    u8 unknownbd0[0x20];
     /* +0xbf0: "RequestColliderMass": a mass asked for the body at +0xc00, -1 once it is given
      * (0x71a02c to 0x71a084); +0xbf4: the one given last (0x71a07d) */
     float RequestColliderMass;
@@ -287,7 +292,8 @@ class Object016ac7c8 : public CharacterProxyExt /* derived name */
      * name: a node put under the character's node where it has no parent (0x71a0a7 to 0x71a0ef) */
     Ref00503fb0<Object016b85e0> entitye78; /* derived name */
     Ref00503fb0<RigidBodyExt> bodye80;     /* +0xe80: "RigidBodyExt" (leaf_007267f0.cpp) */
-    u8 unknowne88[0x38];
+    Name impactParameters; /* +0xe88: the marker whose texts FUN_00726d00 looks for; derived name */
+    u8 unknowne8c[0x34];
     /* +0xec0: "Entity": the nodes whose rigid bodies FUN_00719c40 enters in the node's snooper
      * (0x71a830 to 0x71a865: the count at +0xec8, eight bytes an element). Inferred: references,
      * as the other members registered "Entity" are */
@@ -318,7 +324,13 @@ class Object016ac7c8 : public CharacterProxyExt /* derived name */
     /* +0x14d0: put back by FUN_00214e10 (0x7208f3), then stepped by FUN_00216780 while its int
      * at +0x8 is set (0x7208f8 to 0x72090e) */
     Object00214e10 unknown14d0;
-    u8 unknown1790[0x2d0];
+    u8 unknown1790[0x2c0];
+    /* +0x1a50: the animation the character's own follows, taken anew each step (0x71e111, 0x71e1b0,
+     * 0x71e2f0); +0x1a58: what the character's own had at its +0x54 before (0x71e39e, 0x71e3af).
+     * INFERRED: its class, from the int at +0x54 both have */
+    AtomicRef0045c470<AnimationExt> followed1a50; /* derived name */
+    int kept1a58;                                 /* derived name */
+    u8 unknown1a5c[0x4];
     /* +0x1a60, +0x1a70: the velocity of what the character stands on, at its place, and the normal it
      * landed on (0x7224f8 to 0x72250d, 0x72254e) */
     Float4A groundVelocity; /* derived name */
@@ -358,7 +370,11 @@ class Object016ac7c8 : public CharacterProxyExt /* derived name */
      * clip's first association (`lea rdi, [r13 + 0x1c20]`, 0x71b7bb). The member's own name is not
      * registered */
     AnimAssocTransitContext transitContext; /* derived name */
-    u8 unknown1c40[0x298];
+    u8 unknown1c40[0x30];
+    /* +0x1c70, +0x1c78: registered names (leaf_006e1f00.cpp) */
+    Ref00503fb0<PhysicsAssociationData> DefaultPhysicsAssociationData;
+    Ref00503fb0<Object016cb9c8> ImpactRigidBodyParams;
+    u8 unknown1c80[0x258];
     /* +0x1ed8: the animation's markers gathered by name, 32 buckets (0x120 bytes: the free
      * entries' list at +0x1fe0, the count at +0x1ff0); FUN_00719c40 empties it in line (0x71b802
      * to 0x71b8bd) and fills it from the animation's markers (0x71b8bd to 0x71bd10). The member's
@@ -375,7 +391,9 @@ class Object016ac7c8 : public CharacterProxyExt /* derived name */
     /* +0x2590: the hits a landing's result is made from when the collection at +0x14d0 has none
      * (0x722ae7 to 0x722b05) */
     Hits013685a0 *landingHits; /* derived name */
-    u8 unknown2598[0x18];
+    /* +0x2598: the same for the places a condor may land on (0x71d546 to 0x71e06f) */
+    Hits013685a0 *condorLandingHits; /* derived name */
+    u8 unknown25a0[0x10];
     float GeneralSensor_GroundDetectRayStartOffset; /* +0x25b0: registered name */
     float GeneralSensor_GroundDetectRayEndOffset;   /* +0x25b4: registered name */
     u8 unknown25b8[0x8];
@@ -414,7 +432,17 @@ class Object016ac7c8 : public CharacterProxyExt /* derived name */
     u8 unknown2af0[0x200];
     Record00774db0 GroundFrontJumpRay; /* +0x2cf0: registered "GroundFrontJumpRay_..." */
     Record00774db0 GroundStickJumpRay; /* +0x2e80: registered "GroundStickJumpRay_..." */
-    u8 unknown3010[0x8d8];
+    u8 unknown3010[0x4e0];
+    /* +0x34f0, +0x36e0: what looks for a place a condor may land on, ahead of the character as he moves
+     * and where the stick points (0x71daa3, 0x71e0d6), and how far ahead, from how high, to how far
+     * under and how wide */
+    Object016cb318 condorLandingDetector;                /* derived name */
+    Object016cb318 stickCondorLandingDetector;           /* derived name */
+    float General_CondorLandingPlaceSensorFrontDistance; /* +0x38d0: registered name */
+    float General_CondorLandingPlaceSensorHeight;        /* +0x38d4: registered name */
+    float General_CondorLandingPlaceSensorUnderDistance; /* +0x38d8: registered name */
+    float General_CondorLandingPlaceSensorSphereRadius;  /* +0x38dc: registered name */
+    u8 unknown38e0[0x8];
     /* +0x38e8, +0x3900: the volumes listed and what slot 16 of each names it by, one index for
      * both (0x721607 on): added to at 0x7213c9 and 0x7213e5, taken from at 0x7215b1 and 0x72160f */
     RefArray0134f620<Counted007262a0> volumes;
@@ -520,7 +548,11 @@ class Object016ac7c8 : public CharacterProxyExt /* derived name */
     /* +0x63c0: landing on a node with an "AreaFx" of one of these names is no landing (0x722c8d to
      * 0x722d3c) */
     Array05943280<Name> areasNotLandedOn; /* derived name */
-    u8 unknown63d8[0x2d8];
+    u8 unknown63d8[0x8];
+    /* +0x63e0: the collection at +0x14d0 is put back where its node's parent has one of these names
+     * (0x71e3d0 to 0x71e3f0) */
+    Array05943280<Name> parentsNotFollowed; /* derived name */
+    u8 unknown63f8[0x2b8];
     /* +0x66b0: the ray the ground is looked for along: reset by FUN_00719c40 (0x71c618 to 0x71c70a),
      * its two ends the fall detectors' segment as set, before the step moves them (0x71f8de to
      * 0x71f96f) */
@@ -590,6 +622,12 @@ static_assert(offsetof(Object016ac7c8, commands) == 0xe8 &&
                   offsetof(Object016ac7c8, namedObjectKind) == 0x26c0 &&
                   offsetof(Object016ac7c8, fallDetector) == 0x2700 &&
                   offsetof(Object016ac7c8, secondFallDetector) == 0x2900 &&
+                  offsetof(Object016ac7c8, preProcessPosDelta) == 0xbc0 &&
+                  offsetof(Object016ac7c8, condorLandingHits) == 0x2598 &&
+                  offsetof(Object016ac7c8, condorLandingDetector) == 0x34f0 &&
+                  offsetof(Object016ac7c8, General_CondorLandingPlaceSensorFrontDistance) ==
+                      0x38d0 &&
+                  offsetof(Object016ac7c8, volumes) == 0x38e8 &&
                   offsetof(Object016ac7c8, unknown5ab0) == 0x5ab0 &&
                   offsetof(Object016ac7c8, second) == 0x5b50 &&
                   offsetof(Object016ac7c8, chainSensor) == 0x5bf0 &&

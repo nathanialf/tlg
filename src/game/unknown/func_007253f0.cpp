@@ -1,10 +1,12 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_animassoctransitcontext.h"
 #include "tlg_game_array.h"
+#include "tlg_game_bodyparams00726d00.h"
 #include "tlg_game_characteranimationext.h"
 #include "tlg_game_charactercontrollerext.h"
 #include "tlg_game_charactersensorext.h"
 #include "tlg_game_commandtable0135f060.h"
+#include "tlg_game_direction.h"
 #include "tlg_game_fade013d2490.h"
 #include "tlg_game_hits013685a0.h"
 #include "tlg_game_joints0148a5e0.h"
@@ -20,11 +22,13 @@
 #include "tlg_game_object01388080.h"
 #include "tlg_game_object014068b0.h"
 #include "tlg_game_object016a7650.h"
+#include "tlg_game_object016abe10.h"
 #include "tlg_game_object016ac7c8.h"
 #include "tlg_game_object016adec8.h"
 #include "tlg_game_object016b9f78.h"
 #include "tlg_game_object016b9fe8.h"
 #include "tlg_game_object016ba0e8.h"
+#include "tlg_game_object016c70f8.h"
 #include "tlg_game_object016c7cb8.h"
 #include "tlg_game_object016ce938.h"
 #include "tlg_game_object016d21d8.h"
@@ -33,7 +37,6 @@
 #include "tlg_game_pointrotation.h"
 #include "tlg_game_quaternion.h"
 #include "tlg_game_query01345900.h"
-#include "tlg_game_object016c70f8.h"
 #include "tlg_game_rdnode.h"
 #include "tlg_game_rig00ca30a0.h"
 #include "tlg_game_rotationproduct.h"
@@ -149,6 +152,10 @@ void FUN_00733470(Object016ac7c8 *self);
  * nothing is returned (rax is written over at 0x71c500) */
 void FUN_00b04920(Object016ac7c8 *self, Start00774760 *step); /* derived name */
 
+/* what FUN_00719c40 hands the character and the step's record to behind the condor's places
+ * (0x71e0db to 0x71e0ed). Not written; INFERRED from that one call, as the one above */
+void FUN_0073ea20(Object016ac7c8 *self, Start00774760 *step); /* derived name */
+
 Quaternion FUN_00725d60(const Quaternion &rotation, const Object0136b6f0 *limits);
 void FUN_00725f00(Object016cb318 *drawer, const Float4 *from, const Float4 *to, int kind,
                   void *owner);
@@ -166,6 +173,15 @@ extern Type00503fb0 *D_5817460;
 
 int FUN_0075d750(Object016b85e0 *node, const Array05943280<Name> *names,
                  int skipMarked); /* derived name (leaf_0075d750.cpp) */
+
+/* derived names: not written yet; what each is handed is read at its call in FUN_00719c40: the
+ * parameters gathered and their count (0x71e5c2 to 0x71e5e2), their table (0x71e5e7), the step
+ * alone (0x71e600) */
+void FUN_007275d0(Object016ac7c8 *self, Start00774760 *step, Object016cb958 **params,
+                  unsigned count);
+void FUN_0072d3d0(Object016ac7c8 *self, Start00774760 *step,
+                  NameTable<BodyParams00726d00, 16> *byName);
+void FUN_00b01310(Object016ac7c8 *self, Start00774760 *step);
 
 /* derived names: the segment from `from` to `to` set with each end pulled in by the shape's radius
  * along it. The step holds the body twice in line, for two drawers over the same ends (0x721c73 to
@@ -188,6 +204,9 @@ static inline void setPulledSegment(Object016cb318 *drawer, const Float4 &from, 
     setSegment(drawer, Float4A(from.x + ox, from.y + oy, from.z + oz, from.w),
                Float4A(to.x - ox, to.y - oy, to.z - oz, to.w), kind, owner, unknown2);
 }
+
+void FUN_01367e50(Object016cb318 *drawer, const Float4 *from, const Float4 *to, int kind,
+                  int unknown2); /* derived name */
 
 /* derived name: the character's step, under the lock at +0xad0. Without a time or an active node
  * only the queue at +0xb40 is emptied (0x720610 to 0x720647). READ and written to 0x721fc2: the
@@ -246,8 +265,8 @@ static inline void commandAll(Object016a76f8 *geometry, int kind) /* derived nam
  * (0x719e7a joins at 0x719ee9, ahead of 0x719f01). To 0x71a0ef: the object at +0xb38 put under the
  * node where it is under another, a mass asked for given to the body, the four nodes of the
  * character's own put under its node. */
-// NONMATCHING: written to the ray at the character's place put in the queue (0x71d346 to 0x71d538) of 0x719c40
-// to 0x71f1f8. What stands behind it (0x71d538 to 0x71e810) is not written.
+// NONMATCHING: written to 0x71e712 of 0x719c40 to 0x71f1f8, but for what is followed on a body whose
+// int at +0xac is 2 (0x71e23f to 0x71e295, which goes on at 0x71ec85 and 0x71f151).
 // The two names' second argument is `false`: the zero in ecx where
 // each name is made (0x71a5a1, 0x71a70c). The driver's elements are made with an aligned 16-byte
 // store where the base's is unaligned (0x71abce).
@@ -896,6 +915,166 @@ void Object016ac7c8::FUN_00719c40(float elapsed)
             command.unknown24 = CustomProxyFlags & 0x200 ? groundRayFilterTarget : rayFilterTarget;
             D_5938c40->queue->push(&command, 1);
         }
+        /* 0x71d538 to 0x71e0d6: the places a condor may land on, looked for where there are objects
+         * within 40 of the step's place: along the way the character moves, or his front where he
+         * hardly does (0x71d624), and where the stick points */
+        if (stepFlags & 0x8000) {
+            FUN_013544e0(condorLandingHits);
+            FUN_0075de10(&condorLandingHits->objects, &step.pointe0, 40.0f);
+            if (condorLandingHits->objects.size()) {
+                const Float4A front = turnedPoint(Float4A(VECTOR_Z), step.rotationd0.xyzw);
+                const float speed = sqrtf(preProcessPosDelta.x * preProcessPosDelta.x +
+                                          preProcessPosDelta.z * preProcessPosDelta.z);
+                Float4A way;
+                if (speed < VECTOR_EPSILON_VALUE)
+                    way = front;
+                else
+                    way = normalizedOr(
+                        Float4A(preProcessPosDelta.x, 0.0f, preProcessPosDelta.z, 1.0f),
+                        turnedPoint(Float4A(VECTOR_Z), step.rotationd0.xyzw));
+                /* 0x71d797 to 0x71daa3: a place looked for along that way from the step's place: from
+                 * over the point that far ahead to under it, along the character's own up; the
+                 * segment is handed to the view beside the objects near him, and to the detector */
+                const float distance = General_CondorLandingPlaceSensorFrontDistance;
+                const float aheadX = way.x * distance;
+                const float aheadY = way.y * distance;
+                const float aheadZ = way.z * distance;
+                const Float4A up = turnedPoint(Float4A(VECTOR_Y), step.rotationd0.xyzw);
+                const Float4A ahead(aheadX + step.pointe0.x, aheadY + step.pointe0.y,
+                                    aheadZ + step.pointe0.z, step.pointe0.w);
+                const float height = General_CondorLandingPlaceSensorHeight;
+                const Float4A top(ahead.x + up.x * height, ahead.y + up.y * height,
+                                  ahead.z + up.z * height, ahead.w);
+                const float under = General_CondorLandingPlaceSensorUnderDistance;
+                const Float4A bottom(ahead.x - up.x * under, ahead.y - up.y * under,
+                                     ahead.z - up.z * under, ahead.w);
+                Segment013cdc40 segment;
+                segment.start = top;
+                segment.dx = bottom.x - top.x;
+                segment.dy = bottom.y - top.y;
+                segment.dz = bottom.z - top.z;
+                segment.w = bottom.w;
+                *condorLandingHits->rays.append() = segment;
+                FUN_00c20a30(&D_57c9390->currentView()->holder31e30, condorLandingHits);
+                condorLandingDetector.setRadius(General_CondorLandingPlaceSensorSphereRadius);
+                FUN_01367e50(&condorLandingDetector, &top.unaligned(), &bottom.unaligned(),
+                             0x402080, 0);
+                /* 0x71daa8 to 0x71db64: how far that way is turned from his front, 0 to 360 */
+                const Quaternion turn(Object0020d4b0(front, way).rotation);
+                const float angle = anglesOf(turn.xyzw).y;
+                sensors.recordC0.condorLandingPlaceSensorAngle =
+                    clampTo(angle < 0.0f ? angle + 360.0f : angle, 0.0f, 360.0f);
+                /* 0x71db6d to 0x71ddca: the way the camera looks, level, turned to the stick's side;
+                 * his front where the stick is let go (0x71dc5b). The stick is read ahead of the
+                 * test for a sensor (0x71dbe9, 0x71dd2f) */
+                const CharacterSensorExt *sensor =
+                    static_cast<CharacterSensorExt *>(holder->componentInLine(D_5814678));
+                const float magnitude = sensor->AnalogStickLeft_NormMagnitude;
+                const Float4A view = turnedPoint(Float4A(-VECTOR_Z.floats().x, -VECTOR_Z.floats().y,
+                                                         -VECTOR_Z.floats().z, VECTOR_Z.floats().w),
+                                                 D_57c9390->cameras()->rotation.xyzw);
+                Float4A look;
+                if (magnitude < VECTOR_EPSILON_VALUE) {
+                    look = front;
+                } else {
+                    const float lengthSquared = view.x * view.x + view.z * view.z;
+                    const float scale = lengthSquared - VECTOR_EPSILON_SQ_VALUE > 0.0f
+                                            ? 1.0f / sqrtf(lengthSquared)
+                                            : 0.0f;
+                    look = Float4A(scale * view.x, 0.0f, scale * view.z, 1.0f);
+                }
+                const Quaternion yaw =
+                    sensor
+                        ? Quaternion(rotationY(sensor->AnalogStickLeft_degree2RollAngularVS).xyzw)
+                        : Quaternion(Float4A(VECTOR_W));
+                const Float4A stickWay = turnedPoint(look, yaw.xyzw);
+                /* 0x71ddcf to 0x71e0d6: a place looked for along the stick's way, as along his own */
+                const float stickDistance = General_CondorLandingPlaceSensorFrontDistance;
+                const float stickAheadX = stickWay.x * stickDistance;
+                const float stickAheadY = stickWay.y * stickDistance;
+                const float stickAheadZ = stickWay.z * stickDistance;
+                const Float4A stickUp = turnedPoint(Float4A(VECTOR_Y), step.rotationd0.xyzw);
+                const Float4A stickAhead(stickAheadX + step.pointe0.x, stickAheadY + step.pointe0.y,
+                                         stickAheadZ + step.pointe0.z, step.pointe0.w);
+                const float stickHeight = General_CondorLandingPlaceSensorHeight;
+                const Float4A stickTop(stickAhead.x + stickUp.x * stickHeight,
+                                       stickAhead.y + stickUp.y * stickHeight,
+                                       stickAhead.z + stickUp.z * stickHeight, stickAhead.w);
+                const float stickUnder = General_CondorLandingPlaceSensorUnderDistance;
+                const Float4A stickBottom(stickAhead.x - stickUp.x * stickUnder,
+                                          stickAhead.y - stickUp.y * stickUnder,
+                                          stickAhead.z - stickUp.z * stickUnder, stickAhead.w);
+                Segment013cdc40 stickSegment;
+                stickSegment.start = stickTop;
+                stickSegment.dx = stickBottom.x - stickTop.x;
+                stickSegment.dy = stickBottom.y - stickTop.y;
+                stickSegment.dz = stickBottom.z - stickTop.z;
+                stickSegment.w = stickBottom.w;
+                *condorLandingHits->rays.append() = stickSegment;
+                FUN_00c20a30(&D_57c9390->currentView()->holder31e30, condorLandingHits);
+                stickCondorLandingDetector.setRadius(General_CondorLandingPlaceSensorSphereRadius);
+                FUN_01367e50(&stickCondorLandingDetector, &stickTop.unaligned(),
+                             &stickBottom.unaligned(), 0x402080, 0);
+            }
+        }
+        FUN_0073ea20(this, &step);
+        /* 0x71e0f2 to 0x71e15a: whether what the character is on is followed: as the dynamics say,
+         * or while he stands on land */
+        if (!current->unknown24.unknown4)
+            limits.unknownc = 0;
+        else if (current->unknown24.unknown8)
+            limits.unknownc = 1;
+        else
+            limits.unknownc = onLand;
+        const AnimationExt *followedBefore = followed1a50.get(); /* derived name */
+        if (limits.unknownc) {
+            /* 0x71e29a to 0x71e2da: at the turn and the place the limits hold, or the step's own */
+            if (unknown14d0.FUN_002155f0(limits.hit)) {
+                if (limits.unknown80)
+                    unknown14d0.FUN_00215b90(limits.unknown90, limits.unknowna0);
+                else
+                    unknown14d0.FUN_00215b90(stepTurn.xyzw, stepPlace);
+            }
+            followed1a50.clear();
+        } else {
+            FUN_00214e10(&unknown14d0);
+            followed1a50.clear();
+        }
+        /* 0x71e378 to 0x71e3bb */
+        if (followed1a50.get() != followedBefore && unknownad4 & 1) {
+            if (followed1a50.get()) {
+                kept1a58 = animation->unknown54;
+                animation->unknown54 = followed1a50->unknown54 + 1;
+            } else {
+                animation->unknown54 = kept1a58;
+            }
+        }
+        if (unknown14d0.unknown8 &&
+            FUN_0075d750(unknown14d0.node38.get()->parent, &parentsNotFollowed, 0))
+            FUN_00214e10(&unknown14d0);
+        if (unknownae0 & 4)
+            FUN_00214e10(&unknown14d0);
+        /* 0x71e410 to 0x71e501: the ray that looks for the ground, set out from where the collection's
+         * hit was */
+        if (unknown14d0.unknown8 == 2) {
+            const Vector013685a0 &point = unknown14d0.records130[0].point;
+            const float x = step.pointe0.x - point.x + rayX + posDelta.x;
+            const float y = step.pointe0.y - point.y;
+            const float z = step.pointe0.z - point.z + rayZ + posDelta.z;
+            const Float4A from(x, y + rayStart + posDelta.y, z, step.pointe0.w);
+            const Float4A to(x, y + rayEnd + posDelta.y, z, step.pointe0.w);
+            FUN_00215f30(&unknown14d0, landingHits->objects);
+            unknown14d0.FUN_002160f0(from, to);
+        }
+        /* 0x71e506 to 0x71e600: the impact parameters of the bodies that the clip's name picks
+         * gathered, those of no name of their own in the array, the others in the table */
+        Array01343a80<Object016cb958 *> impactParams;
+        NameTable<BodyParams00726d00, 16> impactParamsByName;
+        if (clip)
+            FUN_00726d00(this, clip, &impactParams, &impactParamsByName);
+        FUN_007275d0(this, &step, impactParams.begin(), impactParams.size());
+        FUN_0072d3d0(this, &step, &impactParamsByName);
+        FUN_00b01310(this, &step);
     }
 }
 

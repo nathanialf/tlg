@@ -39,10 +39,25 @@ compilers_cmd='cd "$1" && find tools/cc/llvm-3.3-src/bin tools/cc/llvm-3.7.1-src
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 
-if ! remote true >/dev/null 2>&1; then
+# The host's health, asked before anything is sent (2026-12-26: a full C: froze
+# the shared VM and a gate hung in its layout step): the distro answers within
+# 30 s, or within 60 s when asked again (a busy host answers late), and the
+# system drive holds 10 GB or more.
+alive() { timeout -k 5 "$1" ssh -o BatchMode=yes -o ConnectTimeout=8 "$HOST" wsl.exe -d "$DISTRO" -u "$RUSER" -- true >/dev/null 2>&1; }
+if ! alive 30 && ! alive 60; then
     say "$HOST is not reachable: the gate runs here"
     exit $UNUSABLE
 fi
+cfree="$(timeout -k 3 30 ssh -o BatchMode=yes -o ConnectTimeout=8 "$HOST" 'powershell -NoProfile -Command "[int]((Get-PSDrive C).Free/1GB)"' 2>/dev/null | tr -d '\r\0 ')"
+case "$cfree" in
+'' | *[!0-9]*) ;;
+*)
+    if [ "$cfree" -lt 10 ]; then
+        say "$HOST has $cfree GB free on C: (floor 10): not used"
+        exit $UNUSABLE
+    fi
+    ;;
+esac
 
 bash -c "$manifest_cmd" _ "$ROOT" > "$TMP/local.txt" || exit $UNUSABLE
 if ! printf '%s\n' "$manifest_cmd" | remote bash -s "$ROOT" > "$TMP/remote.txt" 2> "$TMP/remote.err"; then
