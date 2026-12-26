@@ -37,8 +37,10 @@ void FUN_00206df0(Record0078b710 *record); /* derived name: not traced */
 /* derived names: the 0x90-byte record Object016ad480 holds at +0x250 and
  * +0x5a0, set back by slot 15 (FUN_0078ce00): the ints at +0x0 and +0x70
  * to -1, two rotations to the identity, the pointers at +0x20 and +0x28
- * (set by FUN_00784d50) to null and the nine floats at +0x4c to the identity
- * matrix; the point at +0x30 (FUN_00784d50) is left alone */
+ * (set by FUN_00784d50) to null, the three floats at +0x40 to zero, the two
+ * directions at +0x4c and +0x5c to the x axis (the base builds (1, 0, 0, 0)
+ * as integers at 0x78ce0f: copies of a constant) and the float at +0x6c to 1;
+ * the point at +0x30 (FUN_00784d50) is left alone */
 struct Track0078ce00 { /* derived name */
 
     void reset() /* derived name */
@@ -48,18 +50,13 @@ struct Track0078ce00 { /* derived name */
         unknown10.set(0.0f, 0.0f, 0.0f, 1.0f);
         unknown20 = 0;
         unknown28 = 0;
-        unknown40 = 0;
-        unknown44 = 0;
-        unknown48 = 0;
-        matrix4c[0] = 1.0f;
-        matrix4c[1] = 0.0f;
-        matrix4c[2] = 0.0f;
-        matrix4c[3] = 0.0f;
-        matrix4c[4] = 1.0f;
-        matrix4c[5] = 0.0f;
-        matrix4c[6] = 0.0f;
-        matrix4c[7] = 0.0f;
-        matrix4c[8] = 1.0f;
+        unknown40 = 0.0f;
+        unknown44 = 0.0f;
+        unknown48 = 0.0f;
+        const Float4Data axisX = {1.0f, 0.0f, 0.0f, 0.0f};
+        unknown4c = axisX;
+        unknown5c = axisX;
+        unknown6c = 1.0f;
         unknown70 = -1;
         unknown74 = 0;
         unknown78 = 0;
@@ -73,10 +70,12 @@ struct Track0078ce00 { /* derived name */
     void *unknown20;   /* +0x20 */
     void *unknown28;   /* +0x28 */
     Float4A unknown30; /* +0x30 */
-    int unknown40;     /* +0x40 */
-    int unknown44;     /* +0x44 */
-    int unknown48;     /* +0x48 */
-    float matrix4c[9]; /* +0x4c */
+    float unknown40;   /* +0x40 */
+    float unknown44;   /* +0x44 */
+    float unknown48;   /* +0x48 */
+    Float4 unknown4c;  /* +0x4c */
+    Float4 unknown5c;  /* +0x5c */
+    float unknown6c;   /* +0x6c */
     int unknown70;     /* +0x70 */
     int unknown74;     /* +0x74 */
     int unknown78;     /* +0x78 */

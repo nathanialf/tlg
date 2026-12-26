@@ -182,9 +182,17 @@ class AnimationAssociationData : public Object016b9108
   public:
     Name controlMode; /* +0x24: "ControlMode" */
     int proxyState;   /* +0x28: "ProxyState" */
-    u8 unknown2c[0x1d0 - 0x2c];
+    u8 unknown2c[0x40 - 0x2c];
+    /* +0x40: "GroundDetectRayStartOffset" (registered); FUN_00719c40 takes the character's own where it
+     * is below zero (0x71c72d to 0x71c743) */
+    float GroundDetectRayStartOffset;
+    u8 unknown44[0x1d0 - 0x44];
     Source0075ee90 FrontSensor; /* +0x1d0: "FrontSensor_..." (above); derived name */
-    u8 unknown1f8[0x210 - 0x1f8];
+    u8 unknown1f8[0x200 - 0x1f8];
+    /* +0x200: "ColliderRigidBodyShapeInterpolateTime" (registered); the character's default where it is
+     * below zero (0x71c780 to 0x71c794) */
+    float ColliderRigidBodyShapeInterpolateTime;
+    u8 unknown204[0x210 - 0x204];
 };
 
 /* the registered "PhysicsAssociationData" (FUN_005ccd60, 0x5d05f7; 0x30

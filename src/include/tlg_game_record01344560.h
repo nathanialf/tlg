@@ -10,20 +10,26 @@
 /* derived names: the element of an array appended to by FUN_00208ba0, FUN_00a67170 and six more:
  * four 16-byte aligned points copied lane by lane, an 8-byte word, six more points, then three ints copied as one 4-byte and one 8-byte move; the fields are not traced */
 struct Record01344560 { /* derived name */
-    Float4A unknown0;   /* +0x0 */
-    Float4A unknown10;  /* +0x10 */
-    Float4A unknown20;  /* +0x20 */
-    Float4A unknown30;  /* +0x30: the direction from the first point to the second (0x20cb12) */
-    void *unknown40;    /* +0x40 */
-    Float4A unknown50;  /* +0x50 */
-    Float4A unknown60;  /* +0x60 */
-    Float4A unknown70;  /* +0x70 */
-    Float4A unknown80;  /* +0x80 */
-    Float4A unknown90;  /* +0x90 */
-    Float4A unknowna0;  /* +0xa0 */
-    float unknownb0;    /* +0xb0: how far apart the two are: a float's compare (0x20cb5f) */
-    int unknownb4;      /* +0xb4: its triangle among the grid's, negative for none (0x20cacb) */
-    int unknownb8;      /* +0xb8 */
+
+    /* a record of nothing yet. Defined in func_00a682a0.cpp, whose own copy of VECTOR_W it reads
+     * at both of its sites (FUN_00a734c0; 0x20ac81 and 0x20acc5 in FUN_00208ba0) */
+    Record01344560();
+
+    Float4A unknown0;  /* +0x0 */
+    Float4A unknown10; /* +0x10 */
+    Float4A unknown20; /* +0x20 */
+    Float4A unknown30; /* +0x30: the direction from the first point to the second (0x20cb12) */
+    u32 unknown40;     /* +0x40: a colour (0xff00ff00, 0x20ac90) */
+    float unknown44;   /* +0x44: 1 at first (0x20ac90) */
+    Float4A unknown50; /* +0x50 */
+    Float4A unknown60; /* +0x60 */
+    Float4A unknown70; /* +0x70 */
+    Float4A unknown80; /* +0x80 */
+    Float4A unknown90; /* +0x90 */
+    Float4A unknowna0; /* +0xa0 */
+    float unknownb0;   /* +0xb0: how far apart the two are: a float's compare (0x20cb5f) */
+    int unknownb4;     /* +0xb4: its triangle among the grid's, negative for none (0x20cacb) */
+    int unknownb8;     /* +0xb8 */
 };
 
 /* derived name: the point of a record's second segment nearest to `point`:

@@ -91,6 +91,12 @@ struct alignas(16) Float4A { /* derived name */
 
     Float4A(float x_, float y_, float z_, float w_) : x(x_), y(y_), z(z_), w(w_) {}
 
+    /* the zero as a value (the position of a Frame016c1128) */
+    static Float4A zero() /* derived name */
+    {
+        return Float4A(0.0f, 0.0f, 0.0f, 0.0f);
+    }
+
     /* the four lanes one value, set through the subscript, whose stores
      * carry a float's alignment: BoundingVolume's "size", all ones, is one
      * `vmovups` at the aligned +0x240 (0xe989df), and "aiLclDemoPos", all

@@ -207,16 +207,17 @@ class Object016ac7c8 : public CharacterProxyExt /* derived name */
     /* +0xaf0: "sensorAvailableFlags" (registered); the step gives every sensor what the dynamics
      * in force do not mask of it (FUN_00719c40, 0x71be09) */
     int sensorAvailableFlags;
-    /* +0xaf4: goes into the collection at +0x14d0 beside the target chosen of the two below
-     * (0x71c557, 0x71c586). INFERRED: int, as those two are */
-    int rayFilterSelf;         /* derived name */
+    /* +0xaf4: "rayFilterSelf" (registered): goes into the collection at +0x14d0 beside the target
+     * chosen of the two below (0x71c557, 0x71c586). INFERRED: int, as those two are */
+    int rayFilterSelf;
     int rayFilterTarget;       /* +0xaf8: "rayFilterTarget" */
     int groundRayFilterTarget; /* +0xafc: "groundRayFilterTarget" */
     u8 unknownb00[0x24];
-    /* +0xb24, +0xb28: what FUN_00719c40 sets the sensor's selfFilter and targetFilter to (0x71c507 to
-     * 0x71c537). INFERRED: unsigned, as those two are */
-    unsigned sensorSelfFilter;   /* derived name */
-    unsigned sensorTargetFilter; /* derived name */
+    /* +0xb24, +0xb28: "sensorFilterSelf" and "sensorFilterTarget" (registered): what FUN_00719c40 sets
+     * the sensor's selfFilter and targetFilter to (0x71c507 to 0x71c537). INFERRED: unsigned, as those
+     * two are */
+    unsigned sensorFilterSelf;
+    unsigned sensorFilterTarget;
     u8 unknownb2c[0xc];
     /* +0xb38: what slot 10 hands out: an object of a node (its node at +0x28 is read at 0x719f7b and
      * it is FUN_00c5a160's argument at 0x719f85), put under the character's node where it is under
@@ -250,7 +251,9 @@ class Object016ac7c8 : public CharacterProxyExt /* derived name */
     /* +0xc10: a counted reference FUN_00719c40 empties behind the record's reset: exchanged with
      * null, then let go (0x71b352 to 0x71b3d6). INFERRED: the class it refers to (not read) */
     AtomicRef0045c470<Object016b9108> unknownc10;
-    u8 unknownc18[0x10];
+    u8 unknownc18[0x8];
+    float ColliderRigidBodyShapeInterpolateDefaultTime; /* +0xc20: registered name */
+    u8 unknownc24[0x4];
     /* +0xc28: a physics shape, a sphere or a capsule by its type (0x7233a6, 0x72336e): what the
      * step looks along its raise with. Who holds it is not traced */
     Object016b9108 *unknownc28;
@@ -347,7 +350,17 @@ class Object016ac7c8 : public CharacterProxyExt /* derived name */
     /* +0x2590: the hits a landing's result is made from when the collection at +0x14d0 has none
      * (0x722ae7 to 0x722b05) */
     Hits013685a0 *landingHits; /* derived name */
-    u8 unknown2598[0x110];
+    u8 unknown2598[0x18];
+    float GeneralSensor_GroundDetectRayStartOffset; /* +0x25b0: registered name */
+    u8 unknown25b4[0x40];
+    /* +0x25f4 to +0x2603: the start of the ray that looks for the ground, eased from the association
+     * left to the one taken by FUN_00719c40 (0x71c74b to 0x71c85e): where it began, where it goes to,
+     * where it is and for how long it has gone. No field is registered at the four */
+    float groundRayStartFrom;    /* derived name */
+    float groundRayStartTo;      /* derived name */
+    float groundRayStartCurrent; /* derived name */
+    float groundRayStartTime;    /* derived name */
+    u8 unknown2604[0xa4];
     /* +0x26a8, +0x26ac: "General_EventIdVolumeEnter", "General_EventIdVolumeLeave": the kinds of the
      * two messages of the second queue that name a volume (the type D_581cb60): one lists it below
      * (0x7217ea), the other takes it off (0x7218a0) */
@@ -477,7 +490,19 @@ class Object016ac7c8 : public CharacterProxyExt /* derived name */
      * (0x71f8de to 0x71f96f) */
     Float4A fallFromLocal; /* derived name */
     Float4A fallToLocal;   /* derived name */
-    u8 unknown66d0[0x2c90];
+    u8 unknown66d0[0x10];
+    /* +0x66e0, +0x66e4, +0x6730, +0x6748, +0x6750: put back together by FUN_00719c40 ahead of the look for
+     * the ground (0x71c618 to 0x71c70a): the two to -1, the reference let go, the others to nothing. Their
+     * readers are not read. INFERRED: that the two eight-byte words are pointers, and the class the
+     * reference counts */
+    float unknown66e0;
+    int unknown66e4;
+    u8 unknown66e8[0x48];
+    void *unknown6730;
+    u8 unknown6738[0x10];
+    AtomicRef0045c470<Object016b9108> unknown6748;
+    void *unknown6750;
+    u8 unknown6758[0x2c08];
     /* +0x9360: the collider's last sixty penetrations, which the script function
      * "CharacterColliderPenetrationHistoryPicker" picks among (0x7d89a1 to 0x7d8bae) */
     Ring00b0c450 penetrationHistory; /* derived name */

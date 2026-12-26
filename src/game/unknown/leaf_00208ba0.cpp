@@ -210,8 +210,8 @@ void FUN_00208ba0(Object016a7790 *task) /* derived name */
     }
     nearestToContact(&contacts, &contact, heap, unknown0, &records, &words, &results,
                      task->unknown48, task->triangles, task->groundMask, task->unknown44,
-                     task->triangle, task->direction, unknown50, unknown54, unknown60, unknown64,
-                     unknown18, unknown20, unknown48);
+                     task->triangle, task->direction, unknown18, unknown20, unknown48, unknown50,
+                     unknown54, unknown60, unknown64);
 }
 
 /* a result for each triangle of the object that has an area: its corners and plane, its element, its

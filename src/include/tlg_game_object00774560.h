@@ -536,6 +536,8 @@ struct Held00773d80 { /* derived name */
      * own is below zero (FUN_0079cbe0) */
     float unknown140;
     float unknown144;
+    u8 unknown148[0x4];
+    int unknown14c; /* +0x14c: its bit 0 tested by Object016ad548's slot 9 (0x78f456) */
 };
 
 /* derived names: an element of Other0072bd40's array: bit 0 of +0x24 */
@@ -752,7 +754,8 @@ class Object00774560 : public Object016b9108 /* derived name */
     }
 
     virtual void slot7(Start00774760 *pose); /* derived name; FUN_00774820 (func_00775420.cpp) */
-    /* FUN_00774890, not traced; handed the step's record by FUN_00719c40 (0x71c47d to 0x71c48b) */
+    /* FUN_00774890 (leaf_00774890.cpp), empty; handed the step's record by FUN_00719c40 (0x71c47d to
+     * 0x71c48b) */
     virtual void slot8(Start00774760 *pose);        /* derived name */
     virtual void slot9(const Start00774760 *start); /* derived name; FUN_007748a0, not traced */
     virtual void slot10(Pose0077bac0 *pose);        /* derived name; FUN_007748b0, not traced */
@@ -884,10 +887,8 @@ class Object00774560 : public Object016b9108 /* derived name */
      * Object016acfd0 and of Object016ad3b8 (FUN_00778370, FUN_0077bec0) */
     Float4A unknownc0;
 
-  private:
-    Float4 unknownd0;
+    Float4 unknownd0; /* +0xd0: written by Object016ad548's slot 9 (0x78f9bf to 0x78f9dd) */
 
-  protected:
     Name namee0; /* +0xe0: released by the destructor (`mov eax, [rbx+0xe0]; shl 5`) */
 
   private:

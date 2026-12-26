@@ -33,55 +33,35 @@ extern const char D_15cb5e6[13];
 Name D_5828c60(D_15cb5dd, false);
 Name D_5828c64(D_15cb5e6, false);
 
-/* derived names: the 0xc0-byte element of the array FUN_00a734c0 extends.
- * Its constructor sets, in this order (the base's stores, all before the
- * first read of this unit's VECTOR_W): the bounds (1e9, 1e9, 1e9, 1) and
- * (-1e9, -1e9, -1e9, 1) at +0x90 and +0xa0, zero at +0x80 and from +0x20 to
- * +0x40, the colour 0xff00ff00 at +0x40, 1 at +0x44 and -1 at +0xb0; then
- * the four vectors at +0x0, +0x50, +0x10 and +0x60 to VECTOR_W, then -1 and
- * 0 at +0xb4 and +0xb8. The fields are not traced. */
-struct Record00a734c0 { /* derived name */
-
-    Record00a734c0()
-    {
-        unknown90 = Float4(1e9f, 1e9f, 1e9f, 1.0f);
-        unknowna0 = Float4(-1e9f, -1e9f, -1e9f, 1.0f);
-        unknown80 = _mm_setzero_ps();
-        unknown20 = Float4(0.0f, 0.0f, 0.0f, 0.0f);
-        unknown30 = Float4(0.0f, 0.0f, 0.0f, 0.0f);
-        unknown40 = 0xff00ff00u;
-        unknown44 = 1.0f;
-        unknownb0 = -1.0f;
-        setLanes(unknown0, VECTOR_W);
-        setLanes(unknown50, VECTOR_W);
-        setLanes(unknown10, VECTOR_W);
-        setLanes(unknown60, VECTOR_W);
-        unknownb4 = -1;
-        unknownb8 = 0;
-    }
-
-    Vec4 unknown0;    /* +0x0 */
-    Vec4 unknown10;   /* +0x10 */
-    Float4 unknown20; /* +0x20 */
-    Float4 unknown30; /* +0x30 */
-    u32 unknown40;    /* +0x40: a colour */
-    float unknown44;  /* +0x44 */
-    u8 unknown48[8];
-    Vec4 unknown50;   /* +0x50 */
-    Vec4 unknown60;   /* +0x60 */
-    Vec4 unknown70;   /* +0x70: not set */
-    Vec4 unknown80;   /* +0x80 */
-    Float4 unknown90; /* +0x90: a box's lowest point */
-    Float4 unknowna0; /* +0xa0: its highest */
-    float unknownb0;  /* +0xb0 */
-    int unknownb4;    /* +0xb4 */
-    int unknownb8;    /* +0xb8 */
-};
+/* the contact's record as it is made (FUN_00a734c0, the element of the array it extends; in line
+ * in FUN_00208ba0, 0x20ac71 to 0x20ad6d, where the record made so is then put in an array by
+ * FUN_01344560, 0x20b3d5: one class). It sets, in this order (FUN_00a734c0's stores, all before
+ * the first read of this unit's VECTOR_W): the box's lowest and highest point (1e9, 1e9, 1e9, 1)
+ * and (-1e9, -1e9, -1e9, 1) at +0x90 and +0xa0, zero at +0x80 and from +0x20 to +0x40, the colour
+ * 0xff00ff00 at +0x40, 1 at +0x44 and -1 at +0xb0; then the four points at +0x0, +0x50, +0x10 and
+ * +0x60 to VECTOR_W, lane by lane, then -1 and 0 at +0xb4 and +0xb8. +0x70 is not set */
+inline Record01344560::Record01344560()
+{
+    unknown90 = Float4A(1e9f, 1e9f, 1e9f, 1.0f);
+    unknowna0 = Float4A(-1e9f, -1e9f, -1e9f, 1.0f);
+    unknown80 = Float4A(0.0f, 0.0f, 0.0f, 0.0f);
+    unknown20 = Float4A(0.0f, 0.0f, 0.0f, 0.0f);
+    unknown30 = Float4A(0.0f, 0.0f, 0.0f, 0.0f);
+    unknown40 = 0xff00ff00u;
+    unknown44 = 1.0f;
+    unknownb0 = -1.0f;
+    unknown0 = Float4A(VECTOR_W);
+    unknown50 = Float4A(VECTOR_W);
+    unknown10 = Float4A(VECTOR_W);
+    unknown60 = Float4A(VECTOR_W);
+    unknownb4 = -1;
+    unknownb8 = 0;
+}
 
 /* FUN_00a734c0: default elements appended (the count raised by the number,
  * the block grown when it is too small, then each new element built) */
 // NONMATCHING: 3 compiles (round 1004E), same size class: the stores of +0x40 (0xff00ff00) and +0x44 (1.0f) come out merged into one 64-bit store here (`movabs`), two dword stores in the base; the rest of the element's stores in the base's order. With the members set in the initialiser list (compile 2, 97/105, 437 bytes) the two stayed apart but the vector stores came out in offset order (0x20, 0x80, 0x90; the base 0x90, 0x80, 0x20).
-template void Array05943280<Record00a734c0>::addDefault(unsigned);
+template void Array05943280<Record01344560>::addDefault(unsigned);
 
 /* FUN_0020c570 stands here because it reads this file's own copies of the vector constants (VECTOR_W
  * at 0x20ca1c, VECTOR_EPSILON at 0x20cddf, VECTOR_ONE at 0x20cdeb, VECTOR_Z at 0x20cf57), which the
@@ -204,7 +184,7 @@ void FUN_00a6ad30(Array01343a80<Record01344560> *unknown0, Array01343a80<int> *u
  * the heap (0x20abcf). Inferred: that the number is unsigned and a count of results to leave
  * out, and that nothing is handed back (its body is not read past 0xa6cfc0, and what follows
  * its call in the caller is not read) */
-void FUN_00a6ce30(Array01343a80<Record00a734c0> *joined, int *whole, int *last,
+void FUN_00a6ce30(Array01343a80<Record01344560> *joined, int *whole, int *last,
                   Array01343a80<Record01344560> *records, Array01343a80<int> *words,
                   Array01343a80<Record013398d0> *results, u32 resultsBefore,
                   const Owner05943280 *heap); /* derived name */
@@ -219,15 +199,16 @@ void FUN_00a6ce30(Array01343a80<Record00a734c0> *joined, int *whole, int *last,
  * triangles (0x209a0e), its mask (0x209a13), its +0x44 (0x209a18), its triangle (0x209a1f) and
  * three words of the task's +0x68, or -1 where it is null (0x209a4f, 0x209a52, 0x209a59;
  * 0x209aae, 0x209aa3, 0x209a98); the three arrays by their addresses (0x20a102, 0x20a10a,
- * 0x20a095) */
+ * 0x20a095). The three 8-byte words stand ahead of the four 4-byte ones, as FUN_00a6ad30's slots
+ * have them (0x20a504 to 0x20a525 for the first three, 0x20a4d9 to 0x20a4fd for the four) */
 void nearestToContact(Array01343a80<Record01344560> *contacts, const Record0020c3c0 *contact,
                       const Owner05943280 *heap, const void *unknown0,
                       Array01343a80<Record01344560> *records, Array01343a80<int> *words,
                       Array01343a80<Record013398d0> *results, int unknown48,
                       const Array01343a80<Record00220c10> *triangles, int groundMask,
-                      float unknown44, int triangle, const Float4A &direction, int unknown50,
-                      int unknown54, int unknown60, int unknown64, const void *extra18,
-                      const void *extra20, const void *extra48) /* derived name */
+                      float unknown44, int triangle, const Float4A &direction, const void *extra18,
+                      const void *extra20, const void *extra48, int unknown50, int unknown54,
+                      int unknown60, int unknown64) /* derived name */
 {
     /* one more than twenty for each unit of the contact's first float (0x209abf to 0x209af0: the
      * product made an unsigned number, 0x209aeb), with the contacts, the copy and the heap
@@ -362,7 +343,7 @@ void nearestToContact(Array01343a80<Record01344560> *contacts, const Record0020c
 
                 /* an empty array on the heap (0x20ab78 to 0x20abc4) for FUN_00a6ce30 to fill
                  * from the three, with the two ints (0x20ac0b) */
-                Array01343a80<Record00a734c0> joined(heap);
+                Array01343a80<Record01344560> joined(heap);
                 FUN_00a6ce30(&joined, &nearWhole, &nearLast, &nearRecords, &nearWords, &nearResults,
                              0, heap);
             }

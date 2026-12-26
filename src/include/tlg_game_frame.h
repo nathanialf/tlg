@@ -17,7 +17,7 @@ struct Frame016c1128 { /* derived name */
 
     /* the rotation a copy of the constant whole, as FrameValue013fac20's: fourteen local frames made in a row read
      * VECTOR_W anew for each (0x1131779 to 0x1131a23), where a value loaded as one vector is read once and kept */
-    Frame016c1128() : unknown0(0.0f, 0.0f, 0.0f, 0.0f)
+    Frame016c1128() : unknown0(Float4A::zero())
     {
         unknown10.xyzw = VECTOR_W.floats();
     }
@@ -70,7 +70,7 @@ struct Frame016c1128 { /* derived name */
      * unit's VECTOR_W read after the zero is stored (FUN_01353240) */
     void reset() /* derived name */
     {
-        unknown0 = Float4A(0.0f, 0.0f, 0.0f, 0.0f);
+        unknown0 = Float4A::zero();
         _mm_store_ps(&unknown10.xyzw.x, VECTOR_W.v);
     }
 

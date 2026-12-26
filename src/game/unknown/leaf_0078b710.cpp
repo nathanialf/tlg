@@ -22,13 +22,6 @@ void Object016ad480::slot11(Pose0077bac0 *)
 /* derived names: slot 15 of the vtable at 0x16ad480: both records set
  * back, the object at +0x2e0 reset (FUN_00214e10) and the reference at
  * +0x650 emptied */
-// NONMATCHING: 495 bytes as the base, every store as the base's; the
-// vector (1, 0, 0, 0) of the first matrix is loaded (`vmovss xmm2, [pool]`)
-// where the base builds it as integers (`mov eax, 0x3f800000; vmovd xmm2,
-// eax`). The matrix copied from an identity constant (integer stores) moves
-// SLP's 16-store chunks: a static constant gives +0x29c as the base's, then
-// +0x2b8..+0x2c4 as one vector; an extern one folded at the link, one 8-wide
-// vector at +0x29c
 void Object016ad480::slot15(Pose0077bac0 *)
 {
     unknown250.reset();

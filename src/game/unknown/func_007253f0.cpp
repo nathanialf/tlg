@@ -240,9 +240,11 @@ static inline void commandAll(Object016a76f8 *geometry, int kind) /* derived nam
  * (0x719e7a joins at 0x719ee9, ahead of 0x719f01). To 0x71a0ef: the object at +0xb38 put under the
  * node where it is under another, a mass asked for given to the body, the four nodes of the
  * character's own put under its node. */
-// NONMATCHING: written to the filters of the sensor and of the collection at +0x14d0 (0x71c500 to
-// 0x71c599) of 0x719c40 to 0x71f1f8. What stands behind it (0x71c599 to 0x71e810)
-// is not written. The two names' second argument is `false`: the zero in ecx where
+// NONMATCHING: written to the easing of the ground ray's start (0x71c71d to 0x71c865) of 0x719c40 to
+// 0x71f1f8. What stands behind it (0x71c865 to 0x71e810) is not written, nor what is made ahead of it
+// for that alone: the step's turn and place at the end of the move (0x71c599 to 0x71c5ff), the ray's
+// end (0x71c60f, 0x71c644, 0x71c734) and the start as chosen (0x71c7c4, 0x71c84f).
+// The two names' second argument is `false`: the zero in ecx where
 // each name is made (0x71a5a1, 0x71a70c). The driver's elements are made with an aligned 16-byte
 // store where the base's is unaligned (0x71abce).
 void Object016ac7c8::FUN_00719c40(float elapsed)
@@ -704,13 +706,45 @@ void Object016ac7c8::FUN_00719c40(float elapsed)
         FUN_00b04920(this, &step);
         /* 0x71c500 to 0x71c542: the sensor's two filters, each marked in its flags where it changes
          * (0x71c519, 0x71c533), then marked whatever they were (0x71c53e) */
-        OverlapSensorExt->setSelfFilter(sensorSelfFilter);
-        OverlapSensorExt->setTargetFilter(sensorTargetFilter);
+        OverlapSensorExt->setSelfFilter(sensorFilterSelf);
+        OverlapSensorExt->setTargetFilter(sensorFilterTarget);
         OverlapSensorExt->flags |= 4;
-        /* 0x71c542 to 0x71c599: the two filters of the collection at +0x14d0 (its +0x64 and +0x68):
+        /* 0x71c542 to 0x71c599: the two filters of the collection at +0x14d0 (its +0x64 and +0x68), set
+         * together: both are read (0x71c557, 0x71c566 to 0x71c57f) before either is stored (0x71c586);
          * the target is the ground's where "DivideRayFilterTargetToGroundAndWall" is set */
-        unknown14d0.unknown64 = rayFilterSelf;
-        unknown14d0.unknown68 = CustomProxyFlags & 0x200 ? groundRayFilterTarget : rayFilterTarget;
+        unknown14d0.reset(rayFilterSelf,
+                          CustomProxyFlags & 0x200 ? groundRayFilterTarget : rayFilterTarget);
+        /* 0x71c606 to 0x71c70a: the ray's own start read ahead of the reference let go (kept over the
+         * call, 0x71c67b), then what the last look for the ground left put back */
+        const float ownStart = GeneralSensor_GroundDetectRayStartOffset;
+        unknown66e0 = -1.0f;
+        unknown6748.clear();
+        unknown6730 = 0;
+        unknown66e4 = -1;
+        unknown6750 = 0;
+        /* 0x71c715 to 0x71c865: where the transit was told an association, the start of the ray is the
+         * association's, or the character's own where that is below zero (0x71c743); unless bit 8 of
+         * CustomProxyFlags is set (0x71c73b) it is eased to: begun anew where the association has
+         * changed (0x71c74b), over the association's time or the default (0x71c78e) */
+        if (associated) {
+            const float start = association->GroundDetectRayStartOffset < 0.0f
+                                    ? ownStart
+                                    : association->GroundDetectRayStartOffset;
+            if (!(CustomProxyFlags & 0x100)) {
+                if (transitContext.m_Changed) {
+                    groundRayStartFrom = groundRayStartCurrent;
+                    groundRayStartTo = start;
+                    groundRayStartTime = 0.0f;
+                }
+                float duration = association->ColliderRigidBodyShapeInterpolateTime;
+                if (duration < 0.0f)
+                    duration = ColliderRigidBodyShapeInterpolateDefaultTime;
+                const float ratio = duration > 0.0f ? groundRayStartTime / duration : 1.0f;
+                groundRayStartCurrent =
+                    groundRayStartFrom + (groundRayStartTo - groundRayStartFrom) * ratio;
+                groundRayStartTime = clampTo(groundRayStartTime + elapsed, 0.0f, duration);
+            }
+        }
     }
 }
 

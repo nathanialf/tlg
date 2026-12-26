@@ -8,6 +8,7 @@
 #include "tlg_game_quaternion.h"
 #include "tlg_game_up0078e160.h"
 #include "tlg_game_object016ad548.h"
+#include "tlg_game_object00c14000.h"
 #include "tlg_game_record0136ad80.h"
 #include "tlg_game_fade013e7030.h"
 
@@ -31,6 +32,9 @@ void FUN_013435f0(Quaternion *out, const Matrix01343890 *matrix); /* derived nam
 
 /* the product of two rotations (func_01249ca0.cpp) */
 void FUN_013439c0(Float4A *out, const Float4A *a, const Float4A *b); /* derived name */
+
+/* a point turned by a rotation */
+void FUN_01343bb0(Float4A *out, const Float4A &point, const Float4A &q); /* derived name */
 
 Object01343880 *FUN_0075d110(Object016b85e0 *node, const Name &name, int active); /* derived name */
 
@@ -322,13 +326,25 @@ void Object016ad548::slot6(const Start00774760 *start)
  * direction near the point (0x78f358: the walker's edges, the index, the record's +0x50, no
  * mask, the body's float at +0x5694 and the record's float at +0x34), and the rotation is made of
  * the found edge's side, the reference and that direction, into the local that held the step's
- * rotation (0x78f40a, 0x78f42c). */
-// NONMATCHING: written as far as the call at 0x78f42c of the base's 4,479 bytes (round 2540S): the
+ * rotation (0x78f40a, 0x78f42c). Ahead of that call the found edge is read the way its side faces
+ * the reference: its two points in that order and the side's lanes, negated where it faces away
+ * (0x78f3bd to 0x78f402). The object's rotation at +0xb0 is half a turn about the y axis in the
+ * body's state 25 without bit 0 of the held object's +0x14c, else turned by the step's at +0x60
+ * (0x78f431 to 0x78f4a8). The place of the joint named at +0xfc (0x78f4d9 to 0x78f5b8; its search in
+ * line) has its height taken modulo the walker's step (0x78f61a) and is turned by the edge's
+ * rotation after the one at +0xb0 (0x78f659). The start's point's share of the edge's way times its
+ * length, with the step's float at +0x74 added and kept on the edge (0x78f65e to 0x78f87e), is the
+ * way gone; outside a transition the steps are counted from it as slot 6 counts them, where the
+ * edge is another one or the joint's height is within 0.1 of a step (0x78f897 to 0x78f910). The
+ * place is that many steps along the way (0x78f918 to 0x78f962); where the transition is entered
+ * the joint's offset from it is kept at +0xd0 (0x78f9bf), which fades with the transition's fraction
+ * (0x78fa1d to 0x78fa7f), and the body gets the place and the rotation left over the start's
+ * (0x78fb45 to 0x78fb81). */
+// NONMATCHING: written as far as the body's rotation at 0x78fb81 of the base's 4,479 bytes: the
 // choice of the side is the plain one here, where the base tests the step's float a second time
 // (0x78f246) and has the unordered form of the product's test (0x78f250); the matrix has no reader
-// yet; the record's +0x30 and +0x34 are one 8-byte read in the base (0x78f302); the found edge's
-// two points chosen by its side's sense (0x78f3bd to 0x78f3e0) and the side's lanes negated
-// (0x78f3ee) have no reader yet and are not written; everything behind 0x78f431 is not written
+// yet; the record's +0x30 and +0x34 are one 8-byte read in the base (0x78f302); everything from
+// trackMember's call at 0x78fb89 on is not written
 void Object016ad548::slot9(const Start00774760 *step)
 {
     unknown68->rotation.xyzw = Float4A(VECTOR_W);
@@ -368,5 +384,65 @@ void Object016ad548::slot9(const Start00774760 *step)
     Float4A up;
     FUN_007a5d90(&up.x, walker.edges, record.found, record.unknown50, 0, unknown68->unknown5694,
                  record.unknown34);
+    const bool rising =
+        found.side.y * reference.y + (found.side.x * reference.x + found.side.z * reference.z) >=
+        0.0f;
+    const Float4A from(rising ? found.position : found.end);
+    const Float4A to(rising ? found.end : found.position);
+    Float4 way(found.side);
+    if (!rising) {
+        way.x = -way.x;
+        way.y = -way.y;
+        way.z = -way.z;
+    }
     FUN_00790760(&rotation.unaligned(), found.side, reference, up);
+    if (unknown68->unknown1c18 == 25 && !(step->unknown58->unknown14c & 1)) {
+        unknownb0 = rotationY(180.0f).xyzw;
+    } else {
+        Float4A turned;
+        FUN_013439c0(&turned, &unknownb0, &step->rotation60);
+        unknownb0 = turned;
+    }
+    const s16 joint = step->skeleton.jointIndex(namefc);
+    Float4A foot(step->transforms[joint].transform.position.unaligned());
+    const Float4A left = FUN_0136b280();
+    Float4A turned;
+    FUN_013439c0(&turned, &rotation, &left);
+    Float4A facing;
+    FUN_013439c0(&facing, &turned, &unknownb0);
+    const float stride = walker.step;
+    const float height = fmodf(foot.y, stride);
+    foot.y = height;
+    Float4A turn;
+    FUN_013439c0(&turn, &rotation, &unknownb0);
+    Float4A offset;
+    FUN_01343bb0(&offset, foot, turn);
+    const float share = shareOfWay(found.side, step->pointe0, from, to);
+    const float gone = clampBetween(share * found.length + step->unknown74, 0.0f, found.length);
+    const float rest = fmodf(gone, stride);
+    if (!IsTransitioning && (record.found != index || fabsf(height) < 0.1f)) {
+        u32 steps = static_cast<u32>(gone / stride);
+        if (clampBetween(rest / stride, 0.0f, 1.0f) > unknown134)
+            ++steps;
+        unknown130 = steps;
+    }
+    const float moved = static_cast<float>(unknown130) * stride;
+    const Float4A place(moved * way.x + from.x, moved * way.y + from.y, moved * way.z + from.z,
+                        from.w);
+    if (IsTransitEnter)
+        unknownd0 =
+            Float4(offset.x - place.x + step->pointe0.x, offset.y - place.y + step->pointe0.y,
+                   offset.z - place.z + step->pointe0.z, step->pointe0.w);
+    const Float4A &still = VECTOR_W.floats();
+    const Float4A goal((still.x - unknownd0.x) * unknown84 + unknownd0.x + place.x - offset.x,
+                       (still.y - unknownd0.y) * unknown84 + unknownd0.y + place.y - offset.y,
+                       (still.z - unknownd0.z) * unknown84 + unknownd0.z + place.z - offset.z,
+                       place.w);
+    const Float4A back(-step->rotationd0.xyzw.x, -step->rotationd0.xyzw.y, -step->rotationd0.xyzw.z,
+                       step->rotationd0.xyzw.w);
+    Float4A product;
+    FUN_013439c0(&product, &back, &facing);
+    unknown68->position = Float4A(goal.x - step->pointe0.x, goal.y - step->pointe0.y,
+                                  goal.z - step->pointe0.z, goal.w);
+    unknown68->rotation.xyzw = product;
 }

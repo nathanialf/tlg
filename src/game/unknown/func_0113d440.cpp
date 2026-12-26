@@ -1959,8 +1959,6 @@ void FUN_013f3530(Float4 &out, const Float4 &direction); /* derived name */
  * each frame taken from the poses given or else from the skeleton's poses,
  * the bone's frame kept as the locator's local frame and, taken into the
  * parent bone's space, as its pose (FUN_011331c0 calls it four times) */
-// NONMATCHING: 124/126 at the base's 568 bytes. Left: the first frame's zero (`vxorps xmm0`) stands ahead
-// of the address of its rotation in the base (0x113e70d, 0x113e711), behind it here.
 void FUN_0113e6e0(Locator014310d0 *locator, Object013cd320 *skeleton, int bone,
                   const Frame016c1128 *poses) /* derived name */
 {
