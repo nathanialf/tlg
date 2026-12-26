@@ -103,15 +103,17 @@ static float offPlane(const Float4 &side, const Float4A &point, float offset)
 /* derived name: how far along the way from `from` to `to` the plane through `point` whose normal
  * is `side` cuts it, as a share of the way; where both ends stand on one side of the plane, or the
  * way runs along it (their difference within 0.00001), nothing for the end `from` nearer to the
- * point and all for the other. How far `from` stands off the plane is one value, read by the test
- * and, negated, by the quotient (0x78e58b, 0x78e5af and 0x78e5d8; 0x78e96b, 0x78e970 and
+ * point and all for the other. Where the plane lies along its normal is the side's lane times the
+ * point's, lane after lane: each product has the point's lane as its first operand in the base
+ * (0x78e557, 0x78e55b and 0x78e563). How far `from` stands off the plane is one value, read by the
+ * test and, negated, by the quotient (0x78e58b, 0x78e5af and 0x78e5d8; 0x78e96b, 0x78e970 and
  * 0x78e99c). FUN_0078e160 has it twice in line: 0x78e557 to 0x78e68d over the walker's member,
  * 0x78e8e0 to 0x78ea43 over an edge's own two points; file-local, as every caller is this unit's
  * and the base holds no body of it */
 static float shareOfWay(const Float4 &side, const Float4A &point, const Float4A &from,
                         const Float4A &to)
 {
-    const float pointSide = point.x * side.x + point.y * side.y + point.z * side.z;
+    const float pointSide = side.x * point.x + side.y * point.y + side.z * point.z;
     const float fromSide = from.x * side.x + from.y * side.y + from.z * side.z;
     const float fromOff = fromSide - pointSide;
     if (offPlane(side, to, pointSide) * fromOff <= 0.0f) {
@@ -170,15 +172,13 @@ static float shareOfWay(const Float4 &side, const Float4A &point, const Float4A 
  * left as it is in any other. The rotation at +0xc0 is the made rotation turned back (x, y and z
  * negated, w copied: 0x78ebd8 to 0x78ec36) times the start's (0x78ec3c), times the one at +0xb0
  * turned back the same way (0x78ec41 to 0x78ecaa), stored whole (0x78ecbe). */
-// NONMATCHING: every stretch has its statements (2,952 bytes in the base; rounds 2504S to 2522S); not
+// NONMATCHING: every stretch has its statements (2,952 bytes in the base; rounds 2504S to 2526S); not
 // equal: `start` is stored to the frame at the entry here, kept in a register in the base until
 // 0x78e5e0; in the third stretch the point is read and stored ahead of the index here, behind it in the
-// base (0x78e2e1, 0x78e309); the first share's three products of the point have the point's lane first
-// in the base (0x78e557 to 0x78e563); of the products beside fmodf's call the way gone's has its
-// operands turned (0x78e69c); the record's point is one aligned move in the base (0x78e812); in the
-// second share the point's side is summed ahead of the choice of the two ends in the base (0x78e8e0 to
-// 0x78e8f8), behind their loads and from the frame's copy of the point here; the frame is 0x118 here,
-// 0x128 in the base
+// base (0x78e2e1, 0x78e309); of the products beside fmodf's call the way gone's has its operands turned
+// (0x78e69c); the record's point is one aligned move in the base (0x78e812); in the second share the
+// point's side is summed ahead of the choice of the two ends in the base (0x78e8e0 to 0x78e8f8), behind
+// their loads and from the frame's copy of the point here; the frame is 0x118 here, 0x128 in the base
 void Object016ad548::slot6(const Start00774760 *start)
 {
     Object00774560::slot6(start);

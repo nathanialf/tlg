@@ -6977,7 +6977,8 @@ struct BodyPairEntry000717d0 /* derived name */
 
     bool operator<(const BodyPairEntry000717d0 &other) const
     {
-        return getKey() < other.getKey();
+        return *reinterpret_cast<const u64 *>(&bodyA) <
+               *reinterpret_cast<const u64 *>(&other.bodyA);
     }
 
     int value0; /* compared signed (0x72b43) */
@@ -7090,7 +7091,7 @@ struct Value0ThenKeyLess000717d0 /* derived name */
     bool operator()(const BodyPairEntry000717d0 &a, const BodyPairEntry000717d0 &b) const
     {
         if (a.value0 == b.value0) {
-            return a.getKey() < b.getKey();
+            return a < b;
         }
         return a.value0 < b.value0;
     }

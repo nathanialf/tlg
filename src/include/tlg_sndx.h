@@ -381,4 +381,15 @@ inline void sceSndxInstanceSetCallbackHandler(int handle, SndxCallbackHandler ha
                      handle, handler, argument);
 }
 
+/* derived names: a position, x, y, z and w (its y is read again behind the
+ * store of another's x: 0xf0df24, 0xf0df68) */
+struct Point00f0df90 { /* derived name */
+    f32 v[4];
+};
+
+void FUN_00f0de80(const Point00f0df90 *listener, const Point00f0df90 *a, const Point00f0df90 *b,
+                  Point00f0df90 *out); /* derived name */
+void FUN_00f0df90(const Point00f0df90 *listener, const Point00f0df90 *points, u32 count,
+                  Point00f0df90 *out); /* derived name */
+
 #endif

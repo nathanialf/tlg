@@ -1,12 +1,7 @@
 /* src/game/sndx/: functions inside the sndx sound runtime (0xec18b0 to 0xf15220; its assert strings name sndx_buss_fx.c, sndx_player_sequence.c and sndx_audioout_orbis.c), built without -ffast-math (config/flags.base.txt); matched before their translation unit is known. */
 #include "tlg_libc.h"
+#include "tlg_sndx.h"
 #include "tlg_types.h"
-
-/* derived names: a position, x, y, z and w (its y is read again behind the
- * store of another's x: 0xf0df24, 0xf0df68) */
-struct Point00f0df90 { /* derived name */
-    f32 v[4];
-};
 
 /* derived name: a point copied field by field */
 static inline void copyPoint(Point00f0df90 *to, const Point00f0df90 *from) /* derived name */
