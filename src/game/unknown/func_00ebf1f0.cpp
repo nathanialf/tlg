@@ -804,7 +804,10 @@ void Object00eb3c90::FUN_00eb6be0(Object016ba7f8 *emitter) /* derived name */
                  * the lengths are terms of the sum (0xeb8d19, 0xeb8d1d) */
                     const Float4A now = from - point;
                     const float later = pointDistance(from + step, point + motion.linear);
-                    pitch = 343.2f / (later + 343.2f - length(now)) * pitch * doppler2e8;
+                    /* the present way's squares are summed y and z first, then x (0xeb8c91,
+                     * 0xeb8c95), as dotProduct()'s are */
+                    pitch = 343.2f / (later + 343.2f - sqrtf(dotProduct(now, now))) * pitch *
+                            doppler2e8;
                 }
                 FUN_00ed7550(entry->handle(), pitch < 0.0f ? 0.0f : pitch < 4.0f ? pitch : 4.0f);
                 /* the owner's id at +0x80 (`cmp dword

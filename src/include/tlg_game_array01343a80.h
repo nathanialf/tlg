@@ -205,22 +205,20 @@ class RefArray0134f620 : public Array01343a80<Ref00503fb0<Object016b9108>> /* de
     /* the shared array's clear(size) as the layer's own: held in line by
      * FUN_002ae3c0, whose array of entities is made room for ten (0x2ae92f
      * to 0x2aea55: `mov dword [r14+0x310], 0; cmp dword [r14+0x314], 0xa;
-     * je` after the releases), and by FUN_0022f260 for its emitters' and its
-     * bullets' (0x22f5d9, 0x22f710). Declared inline as the shared array's
-     * clear() is (tlg_game_array.h): the entities' has two users (0x2ae92f,
-     * 0x22f710), both hold it in line and no copy of it is left in the
-     * executable, where without the hint both call it */
-    inline void clear(unsigned size)
+     * je` after the releases), by FUN_0022f260 for its emitters' and its
+     * bullets' (0x22f5d9, 0x22f710), and through operator= by FUN_00215f30.
+     * Two steps, removeAll() and then the block, whose owner is looked up by
+     * ownerOfBlock() (tlg_game_block.h): FUN_00215f30 has no test of the
+     * block's tag (0x216062) */
+    void clear(unsigned size)
     {
-        for (unsigned i = 0; i < count; ++i)
-            data[i].~Ref00503fb0();
-        count = 0;
+        removeAll();
         if (capacity != size) {
             capacity = size;
             const unsigned bytes = size * sizeof(Ref00503fb0<Object016b9108>);
             Owner05943280 *first = D_5943280[allocator].get();
             data = static_cast<Ref00503fb0<Object016b9108> *>(
-                reallocateBlock(data, bytes, alignof(Ref00503fb0<Object016b9108>), first));
+                reallocateThroughOwner(data, bytes, alignof(Ref00503fb0<Object016b9108>), first));
         }
     }
 

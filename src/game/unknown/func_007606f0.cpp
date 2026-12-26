@@ -97,9 +97,6 @@ float FUN_0075cee0(const Float4A &rotation, const Float4A &direction) /* derived
  * way's direction is made of unit length, this file's VECTOR_Z where the ends are closer than its
  * VECTOR_EPSILON (0x75cd33 to 0x75cdfe); the point's own way along it is held between nothing and the
  * way's length (0x75ce31 to 0x75ce3b), and the point found keeps the first end's w (0x75ce5b) */
-// NONMATCHING: 632 bytes of the base's 635, 142 instructions of 142, 103 alike with registers masked:
-// the way's length stands in xmm7 for the base's xmm6 (0x75cd3b), the clamp's zero in xmm7 for xmm8
-// (0x75ce2c), and the limits are loaded in another order (0x75ccb0, 0x75cd33)
 void FUN_0075cc60(const Float4A &from, const Float4A &to, float x, float y, float z,
                   Float4A *nearest, float *distance) /* derived name */
 {
@@ -107,12 +104,11 @@ void FUN_0075cc60(const Float4A &from, const Float4A &to, float x, float y, floa
      * read together (0x75cc81 to 0x75cc8a); read behind the way's direction (0x75ce14) */
     const Float4 offset = Float4(x, y, z, 0.0f) - from.unaligned();
     const Float4A difference = to - from;
-    const float length = lengthOf(difference);
     const Float4A direction = normalizedOr(difference, Float4A(VECTOR_Z));
-    const float along = clampBetween(
-        direction.x * offset.x + direction.y * offset.y + direction.z * offset.z, 0.0f, length);
-    const Float4A reached(direction.x * along + from.x, direction.y * along + from.y,
-                          direction.z * along + from.z, from.w);
+    const float along =
+        clampBetween(direction.x * offset.x + direction.y * offset.y + direction.z * offset.z, 0.0f,
+                     lengthOf(difference));
+    const Float4A reached = from + direction * along;
     /* made ahead of both answers' tests: its root is held against the zero of the clamp (0x75ce2c,
      * 0x75ceb4) */
     const float apartX = reached.x - x;
