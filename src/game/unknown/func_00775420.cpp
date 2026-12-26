@@ -301,7 +301,7 @@ float FUN_0134bb20(const Float4A &rotation, Float4A &axis);              /* deri
 // NONMATCHING: 91/103 single-unit, 428 bytes as the base's (round 1194C, 3 compiles): the rotation's slot and
 // its copy's are swapped (the base fills -0x80 and copies it to -0x70; func_00751590.cpp's 0x7518ce has the same
 // open residual), and the step's product is made in xmm0 in the base (the angle read into xmm1)
-void Object00774560::trackMember(const Pose0077bac0 *pose)
+void Object00774560::trackMember(const Start00774760 *pose)
 {
     int found = 0;
     if (const Group00790150 *group = pose->group) {

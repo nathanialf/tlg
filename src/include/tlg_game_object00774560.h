@@ -813,7 +813,7 @@ class Object00774560 : public Object016b9108 /* derived name */
      * rotation between this file's VECTOR_Y and VECTOR_Y turned back by the
      * pose's rotation after the body's) and then lowered by the pose's step
      * times +0xe8, not below zero; +0x24 says whether it was set */
-    void trackMember(const Pose0077bac0 *pose); /* derived name */
+    void trackMember(const Start00774760 *pose); /* derived name */
 
     /* the body at +0x68 turned by the pose's rotation (the body read once
      * for the product and its store) and moved by the pose's position (the

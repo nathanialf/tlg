@@ -73,8 +73,7 @@ void FUN_00a67170(Array01343a80<Record01344560> *contacts, Array01343a80<u32> *f
 // again as the inverse of its first four, the triangles met again, the blocks for two hundred
 // records, two hundred words and two results) and the one call of nearestToContact()
 // (func_00a682a0.cpp), which holds what stands behind 0x209abf as far as it is written (to
-// FUN_00a6ce30's call at 0x20ac0b, without the two arrays that are made ahead of
-// FUN_00a6ad30's call for readers behind 0x20ac0b). One of the five words that 0x209a4f
+// FUN_00a6de40's call at 0x20b517). One of the five words that 0x209a4f
 // to 0x209a5c read (+0x58, 0x209a55) is not handed over yet: it has no reader in the text
 // written; the second 8-byte word of +0x68 (0x208c5e) is not kept yet.
 void FUN_00208ba0(Object016a7790 *task) /* derived name */
@@ -208,7 +207,7 @@ void FUN_00208ba0(Object016a7790 *task) /* derived name */
         unknown60 = -1;
         unknown64 = 0;
     }
-    nearestToContact(&contacts, &contact, heap, unknown0, &records, &words, &results,
+    nearestToContact(&contacts, &found, &contact, heap, unknown0, &records, &words, &results,
                      task->unknown48, task->triangles, task->groundMask, task->unknown44,
                      task->triangle, task->direction, unknown18, unknown20, unknown48, unknown50,
                      unknown54, unknown60, unknown64);

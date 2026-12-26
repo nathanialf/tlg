@@ -18,7 +18,7 @@ static inline void releaseToOwner(void *block)
 // test r14, r14; cmove rax, r14; movzx eax, word [rax+2]`) where releaseToOwner reads [r14-0xe]:
 // a cast with an offset (a static_cast between a block and a class 16 bytes into it) is the
 // lead; each cell's release reads it plainly, as here.
-void FUN_00a6de40(Cell0021f190 **cells, u32 size, void *heap) /* derived name */
+void FUN_00a6de40(Cell0021f190 **cells, u32 size, const Owner05943280 *heap) /* derived name */
 {
     if (heap) {
         for (u32 i = 0; i < size * size; ++i) {

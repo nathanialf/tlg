@@ -36,11 +36,11 @@ static inline int contactOfTriangle(const Array01343a80<Record01344560> &contact
  * it in FUN_00208ba0, its one caller, and the base holds no copy (config/inlined.base.txt). That
  * it is a function is INFERRED from those places and from the values the base reads ahead of
  * FUN_00a68d00's call and keeps in the frame (0x209a09 to 0x209aae): arguments handed by value */
-void nearestToContact(Array01343a80<Record01344560> *contacts, const Record0020c3c0 *contact,
-                      const Owner05943280 *heap, const void *unknown0,
-                      Array01343a80<Record01344560> *records, Array01343a80<int> *words,
-                      Array01343a80<Record013398d0> *results, int unknown48,
-                      const Array01343a80<Record00220c10> *triangles, int groundMask,
+void nearestToContact(Array01343a80<Record01344560> *contacts, const Array01343a80<u32> *found,
+                      const Record0020c3c0 *contact, const Owner05943280 *heap,
+                      const void *unknown0, Array01343a80<Record01344560> *records,
+                      Array01343a80<int> *words, Array01343a80<Record013398d0> *results,
+                      int unknown48, const Array01343a80<Record00220c10> *triangles, int groundMask,
                       float unknown44, int triangle, const Float4A &direction, const void *extra18,
                       const void *extra20, const void *extra48, int unknown50, int unknown54,
                       int unknown60, int unknown64); /* derived name */
