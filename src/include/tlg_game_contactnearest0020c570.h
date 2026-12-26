@@ -38,7 +38,7 @@ static inline int contactOfTriangle(const Array01343a80<Record01344560> &contact
  * FUN_00a68d00's call and keeps in the frame (0x209a09 to 0x209aae): arguments handed by value */
 void nearestToContact(Array01343a80<Record01344560> *contacts, const Record0020c3c0 *contact,
                       const Owner05943280 *heap, const void *unknown0,
-                      Array01343a80<Record01344560> *records, Array01343a80<u32> *words,
+                      Array01343a80<Record01344560> *records, Array01343a80<int> *words,
                       Array01343a80<Record013398d0> *results, int unknown48,
                       const Array01343a80<Record00220c10> *triangles, int groundMask,
                       float unknown44, int triangle, const Float4A &direction, int unknown50,

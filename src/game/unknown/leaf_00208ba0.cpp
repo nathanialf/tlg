@@ -73,10 +73,10 @@ void FUN_00a67170(Array01343a80<Record01344560> *contacts, Array01343a80<u32> *f
 // again as the inverse of its first four, the triangles met again, the blocks for two hundred
 // records, two hundred words and two results) and the one call of nearestToContact()
 // (func_00a682a0.cpp), which holds what stands behind 0x209abf as far as it is written (to
-// FUN_00a6ad30's call at 0x20a5bf, without the two arrays and the record that are made ahead of
-// it for readers behind it). One of the five words that 0x209a4f to 0x209a5c read (+0x58,
-// 0x209a55) is not handed over yet: it has no reader in the text written; the second 8-byte
-// word of +0x68 (0x208c5e) is not kept yet.
+// FUN_00a6ce30's call at 0x20ac0b, without the two arrays that are made ahead of
+// FUN_00a6ad30's call for readers behind 0x20ac0b). One of the five words that 0x209a4f
+// to 0x209a5c read (+0x58, 0x209a55) is not handed over yet: it has no reader in the text
+// written; the second 8-byte word of +0x68 (0x208c5e) is not kept yet.
 void FUN_00208ba0(Object016a7790 *task) /* derived name */
 {
     /* the calling worker's heap: the thread's number less one (0x208bd7 to 0x208be3, the index
@@ -166,7 +166,7 @@ void FUN_00208ba0(Object016a7790 *task) /* derived name */
 
     /* and for two hundred words beside them (0x20988e to 0x2098e3; the block of 200 * 4 bytes,
      * aligned to 4, 0x2098ee to 0x209955), read first at 0x20a10a */
-    Array01343a80<u32> words(200, heap);
+    Array01343a80<int> words(200, heap);
     words.makeBlock();
 
     /* and for two results (0x20993f to 0x2099fe: the count 0 and the capacity 2 in one store,
