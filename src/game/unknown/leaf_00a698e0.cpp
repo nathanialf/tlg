@@ -9,14 +9,6 @@
 #include "tlg_game_record0020c3c0.h"
 #include "tlg_game_record01344560.h"
 
-/* derived name: a record's direction as it is, or turned about, its w kept (0xa69cc6 to 0xa69cfc,
- * 0xa69d2b to 0xa69d71, 0xa6a4b3 to 0xa6a4e6 and 0xa6a517 to 0xa6a53b) */
-static inline Float4A towards(const Float4A &direction, bool asItIs)
-{
-    return asItIs ? Float4A(direction)
-                  : Float4A(-direction.x, -direction.y, -direction.z, direction.w);
-}
-
 /* The way along the contacts followed both ways from a place on one of them, a result for each: the
  * contact's own record is made twice, from the place to each of its ends, the two in the order the
  * level direction gives (0xa69f1d to 0xa69f47); one with no length is made again from the contact

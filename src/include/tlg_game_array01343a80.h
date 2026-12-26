@@ -138,6 +138,15 @@ template <class T> class Array01343a80 : public Array05943280<T> /* derived name
      * typed layer's shared one) */
     void removeUnordered(unsigned index); /* derived name */
 
+    /* the array cut to a number of elements where it holds more, its block kept (FUN_00a710f0: the
+     * records 0xa723b1 to 0xa723be and 0xa725dd to 0xa725e9, the indices 0xa723c2 to 0xa723c8 and
+     * 0xa725f9 to 0xa725fe, the steps 0xa7261c) */
+    void cutTo(unsigned size) /* derived name */
+    {
+        if (this->count > size)
+            this->count = size;
+    }
+
     Lock059458a4 lock; /* +0x14 */
 };
 

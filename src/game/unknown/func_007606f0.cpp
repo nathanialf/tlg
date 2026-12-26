@@ -88,30 +88,36 @@ float FUN_0075cee0(const Float4A &rotation, const Float4A &direction) /* derived
     return angles.y;
 }
 
-/* derived names: FUN_0075cc60: the point of the way from `from` to `to` nearest to `point`, and how far
- * `point` stands off it. Each answer is optional: its pointer is tested ahead of its store (0x75cdf3,
- * 0x75ce6f), and FUN_00758e20 asks for the distance alone (0x758e6c) and for the point alone
- * (0x758ecf). The way's direction is made of unit length, this file's VECTOR_Z where the ends are
- * closer than its VECTOR_EPSILON (0x75cd33 to 0x75cdfe); the point's own way along it is held between
- * nothing and the way's length (0x75ce31 to 0x75ce3b), and the point found keeps the first end's w
- * (0x75ce5b) */
-// NONMATCHING: 650 bytes of the base's 635, 146 instructions for 142, 55 alike with registers masked:
-// `point` is a pointer here and three floats in the base (none of its callers is written); its
-// differences are made behind the direction here and ahead of it there (0x75cca0 to 0x75ccac)
-void FUN_0075cc60(const Float4A &from, const Float4A &to, const Float4A &point, Float4A *nearest,
-                  float *distance) /* derived name */
+/* derived names: FUN_0075cc60: the point of the way from `from` to `to` nearest to the point at x, y
+ * and z, and how far that point stands off it. The point is three floats: each stands in a register
+ * of its own at the calls (0x758ea0 to 0x758ea9, 0x758eba to 0x758ec5) and in the body (0x75cca0 to
+ * 0x75ccac). Each answer is optional: its pointer is tested ahead of its store (0x75cdf3, 0x75ce6f),
+ * and FUN_00758e20 asks for the distance alone (0x758e6c) and for the point alone (0x758ecf). The
+ * way's direction is made of unit length, this file's VECTOR_Z where the ends are closer than its
+ * VECTOR_EPSILON (0x75cd33 to 0x75cdfe); the point's own way along it is held between nothing and the
+ * way's length (0x75ce31 to 0x75ce3b), and the point found keeps the first end's w (0x75ce5b) */
+// NONMATCHING: a draft with every statement written: the frame, and the order of the loads and of the
+// limits' tests at its head, are not the base's (0x75cc64 to 0x75cdc1)
+void FUN_0075cc60(const Float4A &from, const Float4A &to, float x, float y, float z,
+                  Float4A *nearest, float *distance) /* derived name */
 {
     const Float4A difference = to - from;
+    /* made ahead of the direction (0x75cca0, 0x75cca4, 0x75ccac), read behind it (0x75ce14) */
+    const float offsetX = x - from.x;
+    const float offsetY = y - from.y;
+    const float offsetZ = z - from.z;
     const float length = lengthOf(difference);
     const Float4A direction = normalizedOr(difference, Float4A(VECTOR_Z));
-    const float along =
-        clampBetween(direction.x * (point.x - from.x) + direction.y * (point.y - from.y) +
-                         direction.z * (point.z - from.z),
-                     0.0f, length);
+    const float along = clampBetween(
+        direction.x * offsetX + direction.y * offsetY + direction.z * offsetZ, 0.0f, length);
     const Float4A reached(direction.x * along + from.x, direction.y * along + from.y,
                           direction.z * along + from.z, from.w);
     if (nearest)
         *nearest = reached;
-    if (distance)
-        *distance = lengthOf(reached - point);
+    if (distance) {
+        const float apartX = reached.x - x;
+        const float apartY = reached.y - y;
+        const float apartZ = reached.z - z;
+        *distance = sqrtf(apartX * apartX + apartY * apartY + apartZ * apartZ);
+    }
 }

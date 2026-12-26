@@ -219,14 +219,53 @@ void FUN_00a67170(Array01343a80<Record01344560> *contacts, Array01343a80<u32> *f
     }
 }
 
-/* not written. Declared from its call at 0x20b3ca (and 0x20b4ff), five arguments; no unit of main
- * declares it: the records' array and the ints' beside it by their addresses (rdi [rsp+0x460], rsi
- * [rsp+0x440]), a record (rdx) and the array's last (rcx, 0x20b3a0 to 0x20b3c2) and the contact's
- * copy (r8, [rsp+0x4d0]). Inferred: which pointer is to a constant and that nothing is handed back
- * (rax is not read behind it, 0x20b3cf; its body is not read) */
+/* derived name: the record that joins one record's end to another's start (0xa6d8d0 to 0xa6d8f8), put
+ * behind a path's records with -1 among its indices (0xa6de0f), where the two are apart (0xa6d983).
+ * It goes along the level of the two records' middle normal, turned toward the start (0xa6db8d to
+ * 0xa6dbbe); where that has no level the last record's own direction stands for it (0xa6db67,
+ * 0xa6db71), and those two lanes are read whether or not they are used, so the records are references.
+ * Its colour is the next one's, each of red, green and blue halved (0xa6dd3c to 0xa6dd6e). It reads
+ * this file's own copies of the vector constants (0xa6da1e, 0xa6da34), so it stands here */
+// NONMATCHING: a first draft of the whole body; the base reads the colour byte by byte (0xa6dd3c)
 void FUN_00a6d870(Array01343a80<Record01344560> *records, Array01343a80<int> *indices,
-                  const Record01344560 *next, const Record01344560 *last,
-                  const Record0020c3c0 *contact); /* derived name */
+                  const Record01344560 &next, const Record01344560 &last,
+                  const Record0020c3c0 *contact) /* derived name */
+{
+    Record01344560 made;
+    made.unknown50 = last.unknown60;
+    made.unknown60 = next.unknown50;
+    made.unknown0 = last.unknown10;
+    made.unknown10 = next.unknown0;
+    made.unknownb0 = distanceBetween(made.unknown50, made.unknown60);
+    if (made.unknownb0 == 0.0f)
+        return;
+
+    /* between the two normals, of unit length, then made level (0xa6d98d to 0xa6db12); the square of
+     * 1e-5 is directionTo()'s (0x14d8798) */
+    const Float4A middle = (last.unknown70 + next.unknown70) * 0.5f;
+    const float lengthSquared = middle.x * middle.x + middle.y * middle.y + middle.z * middle.z;
+    const float scale = lengthSquared - 1e-5f * 1e-5f > 0.0f ? 1.0f / sqrtf(lengthSquared) : 0.0f;
+    const Float4A unit = middle * scale;
+    Float4A normal = normalized(Float4A(unit.x, 0.0f, unit.z, unit.w));
+    if (normal.x == 0.0f && normal.y == 0.0f && normal.z == 0.0f)
+        normal = last.unknown80;
+
+    /* across it, turned toward the second place, as FUN_00a67170 does (0xa6db5d to 0xa6dbca) */
+    Float4A along(-normal.z, 0.0f, normal.x, 0.0f);
+    const Float4A way = made.unknown60 - made.unknown50;
+    if (way.x * along.x + way.y * along.y + way.z * along.z < 0.0f)
+        along = Float4A(-along.x, -along.y, -along.z, along.w);
+    made.unknown80 = along;
+    made.unknown30 = turnedBy(contact->frame, made.unknown80);
+    made.unknown70 = Float4A(-made.unknown80.z, 0.0f, made.unknown80.x, 0.0f);
+    made.unknown20 = turnedBy(contact->frame, made.unknown70);
+    boxSecondSegment(made);
+
+    const u32 colour = next.color.color;
+    made.color = Value0134a530((colour & 0xff000000) | ((colour >> 1) & 0x7f7f7f), 1.0f);
+    records->add(made);
+    indices->pushOwned(-1);
+}
 
 /* leaf_00a6dff0.cpp. Its one call instruction here is 0x20bcb0, reached from two places, with nine
  * arguments. In registers: the job's three arrays by their
@@ -353,14 +392,14 @@ static void pathOfJoined(Array01343a80<Record01344560> *path, Array01343a80<int>
         /* joined to the last one put in, where there is one (0x20b395 to 0x20b3ca), then put in
          * itself (0x20b3d5) with the index beside it (0x20b3da to 0x20b4a8) */
         if (path->size() != 0)
-            FUN_00a6d870(path, pathIndices, &made, &path->at(path->size() - 1), contact);
+            FUN_00a6d870(path, pathIndices, made, path->at(path->size() - 1), contact);
         path->add(made);
         pathIndices->pushOwned(index);
     }
 
     /* and the first to the last (0x20b4ba to 0x20b4ff) */
     if (whole != 0 && path->size() != 0)
-        FUN_00a6d870(path, pathIndices, &path->at(0), &path->at(path->size() - 1), contact);
+        FUN_00a6d870(path, pathIndices, path->at(0), path->at(path->size() - 1), contact);
 }
 
 /* derived name: what the job of one record of a section's contacts (FUN_00208ba0,
@@ -695,13 +734,13 @@ void FUN_00a72830(Array01343a80<Record01344560> &records, Array01343a80<int> *in
         made.unknownb4 = one.unknownb4;
         boxSecondSegment(made);
         if (path.size() != 0)
-            FUN_00a6d870(&path, pathIndices, &made, &path.at(path.size() - 1), contact);
+            FUN_00a6d870(&path, pathIndices, made, path.at(path.size() - 1), contact);
         path.add(made);
         pathIndices->push(i); /* grown with no question of the header's tag (0xa72cca) */
     }
     /* the first joined to the last (0xa72d56 to 0xa72d87) */
     if (closed != 0 && path.size() != 0)
-        FUN_00a6d870(&path, pathIndices, &path.at(0), &path.at(path.size() - 1), contact);
+        FUN_00a6d870(&path, pathIndices, path.at(0), path.at(path.size() - 1), contact);
 
     /* one of the path's records shown, for a debug build (0xa72d99 to 0xa72db4): the count asked,
      * then the index's sign (0xa72da1, 0xa72da5), as FUN_00a680d0 does for its links */

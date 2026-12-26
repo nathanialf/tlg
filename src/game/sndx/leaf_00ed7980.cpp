@@ -146,12 +146,42 @@ static const u32 kTraceInstance = 0x1000; /* derived name */
 /* volatile: no code of the executable stores to it (as D_5a8e0b0) */
 extern volatile s32 D_5a8e0c4; /* derived name */
 
+/* derived names: what the commands of an automation carry: a send's levels
+ * (command 28: the level of `mask`'s bit set), a pair (command 29) and a
+ * value written into the instance (command 22: `size` bytes at `offset`,
+ * the `index`th of them) */
+struct SendArgument00edb680 { /* derived name */
+    s32 index;
+    f32 levels[5];
+    u32 mask; /* +0x18 */
+};
+
+struct PairArgument00edb680 { /* derived name */
+    s32 index;
+    f32 values[2];
+    u32 mask; /* +0xc */
+};
+
+struct BlockArgument00edb680 { /* derived name */
+    s32 kind;
+    u64 offset; /* +0x8 */
+    s32 size;   /* +0x10 */
+    s32 index;  /* +0x14 */
+    f32 value;  /* +0x18 */
+};
+
 /* derived name: what a command of an instance carries (FUN_00ed8e50's third
- * parameter), 0x48 bytes read by the command's kind */
+ * parameter), 0x48 bytes read by the command's kind; one union for every
+ * sender: command 22 holds eight bytes at +8 (0xedb754, 0xedb773), so the
+ * filter's words at +4 and +8 are no two neighbours of one array to the
+ * compiler and its four zeros stay four stores (0xebb490 to 0xebb4b1) */
 union Argument00ed8e50 { /* derived name */
     f32 floats[18];
     s32 numbers[18];
     bool flag; /* command 2's (a pause) */
+    SendArgument00edb680 send;
+    PairArgument00edb680 pair;
+    BlockArgument00edb680 block;
 };
 
 int FUN_00ed8e50(u32 handle, u32 unknown1, void *unknown2, bool unknown3, const char *caller);
@@ -447,37 +477,6 @@ void FUN_00ed77f0(u32 handle, u32 send, float level) /* derived names */
     }
 }
 
-/* derived names: what the commands of an automation carry: a send's levels
- * (command 28: the level of `mask`'s bit set), a pair (command 29) and a
- * value written into the instance (command 22: `size` bytes at `offset`,
- * the `index`th of them) */
-struct SendArgument00edb680 { /* derived name */
-    s32 index;
-    f32 levels[5];
-    u32 mask; /* +0x18 */
-};
-
-struct PairArgument00edb680 { /* derived name */
-    s32 index;
-    f32 values[2];
-    u32 mask; /* +0xc */
-};
-
-struct BlockArgument00edb680 { /* derived name */
-    s32 kind;
-    u64 offset; /* +0x8 */
-    s32 size;   /* +0x10 */
-    s32 index;  /* +0x14 */
-    f32 value;  /* +0x18 */
-};
-
-union Automation00edb680 { /* derived name */
-    Argument00ed8e50 plain;
-    SendArgument00edb680 send;
-    PairArgument00edb680 pair;
-    BlockArgument00edb680 block;
-};
-
 /* derived name: the command of each of the first eleven automation types */
 static const u32 D_1520f80[11] = {
 #include "gen/D_1520f80.inc"
@@ -492,9 +491,9 @@ extern const char D_15c2da8[]; /* "Invalid automation type (%d)\n" */
  * other type is reported (line 2201) */
 int FUN_00edb680(SndxInstance05a8e008 *instance, u32 type, float value) /* derived name */
 {
-    Automation00edb680 argument;
+    Argument00ed8e50 argument;
     u32 command;
-    argument.plain.floats[0] = value;
+    argument.floats[0] = value;
     const bool listed = type < 11;
     if (!listed) {
         switch (type & ~7u) {

@@ -9,6 +9,20 @@
 #include "tlg_game_object016b9108.h"
 #include "tlg_math.h"
 
+/* derived names: the two ends of a way, in the order it is gone. FUN_00758e20 chooses both of an
+ * edge's by one test, the lower first, and stores both into the member's +0x10 and +0x20 (0x758f0b to
+ * 0x758f85); FUN_0078e160 chooses them so for a share of its own (0x78e8da to 0x78e900), FUN_0078ef00
+ * by the side it stands on. That the two are one type is inferred from the three */
+struct WayEnds01367690 { /* derived name */
+
+    WayEnds01367690() {}
+
+    WayEnds01367690(const Float4 &from_, const Float4 &to_) : from(from_), to(to_) {}
+
+    Float4A from; /* +0x0 */
+    Float4A to;   /* +0x10 */
+};
+
 /* derived names: the member at +0x1c0 of the object FUN_01367690 resets
  * (leaf_01367690.cpp): five vectors at +0x0, a
  * vector at +0x80, two Names, a counted reference at +0xa0 and plain
@@ -20,15 +34,15 @@
  * (0x7593be, 0x759533); that those at +0x10, +0x20 and +0x40, stored lane by
  * lane there, are of the same type is inferred. The fields' meaning is not
  * traced. */
-struct Member01367690 { /* derived name */
-    Float4A unknown0;   /* +0x0 */
-    Float4A unknown10;  /* +0x10 */
-    Float4A unknown20;  /* +0x20 */
-    Float4A unknown30;  /* +0x30 */
-    Float4A unknown40;  /* +0x40 */
-    void *unknown50;    /* +0x50 */
-    int unknown58;      /* +0x58 */
-    Name name5c;        /* +0x5c */
+struct Member01367690 {   /* derived name */
+    Float4A unknown0;     /* +0x0 */
+    WayEnds01367690 ends; /* +0x10, +0x20 */
+    Float4A unknown30;    /* +0x30 */
+    Float4A unknown40;    /* +0x40 */
+    int unknown50;        /* +0x50: 1 where the member is filled (0x75920b) */
+    u32 edgeFlags;        /* +0x54: the edge's own (0x759213) */
+    int unknown58;        /* +0x58 */
+    Name name5c;          /* +0x5c */
     /* +0x60 to +0x7c: one 32-byte store of a constant (0, then six
      * FLT_MAX, then 0) */
     float unknown60;

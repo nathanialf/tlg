@@ -28,3 +28,18 @@ FootHits::FootHits(const Member013455b0 *rays, unsigned count, const Hits013685a
         }
     }
 }
+
+/* The ray's own share, 2 without one, or the set's where that is nearer. In line in FUN_01035ba0
+ * (0x10384af, 0x1038acd, 0x1038c45, 0x1038d67); the base holds it at no address. INFERRED, that it is
+ * a function of this file, as the constructor is: both of the points made at 0x1038ce8 and 0x1038dae
+ * multiply the ray's difference by the share in the one order, where a share worked out in the
+ * caller's unit has the second turned about. */
+float FootHits::share(unsigned long foot) const
+{
+    float share = 2.0f;
+    if (marks[foot].flags & 1)
+        share = rays[foot].record20.unknown10;
+    if ((marks[foot].flags & 2) && share > hit(foot).unknown0.w)
+        share = hit(foot).unknown0.w;
+    return share;
+}

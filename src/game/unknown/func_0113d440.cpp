@@ -3213,8 +3213,9 @@ inline void Object016d5cb0::stepReach()
                         const float acrossZ = z - along * aim.z;
                         const float away =
                             sqrtf(acrossX * acrossX + acrossY * acrossY + acrossZ * acrossZ);
-                        asks = reached - along + innerEnd.depth;
-                        if (away >= 1e-10f) {
+                        if (away < 1e-10f) {
+                            asks = reached - along + innerEnd.depth;
+                        } else {
                             const float share = along / reached;
                             const float scale = 1.0f / away;
                             Float4A turned(scale * acrossX, scale * acrossY, scale * acrossZ, 0.0f);
@@ -3239,7 +3240,7 @@ inline void Object016d5cb0::stepReach()
                                 FUN_0113fa30(farX, farY, outer.depth, local.x, local.y, local.z);
                             const float near =
                                 FUN_0113fa30(nearX, nearY, inner.depth, local.x, local.y, local.z);
-                            asks = asks * shareLeft(away, near, far);
+                            asks = (reached - along + innerEnd.depth) * shareLeft(away, near, far);
                         }
                     } else {
                         /* past the end: the way from it (0x111efd8 to 0x111f1dc) */

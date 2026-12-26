@@ -29,11 +29,12 @@ Name D_5814cb0(D_15ca367, false);
 void Member01367690::reset()
 {
     unknown0 = VECTOR_W;
-    unknown10 = VECTOR_W;
-    unknown20 = VECTOR_W;
+    ends.from = VECTOR_W;
+    ends.to = VECTOR_W;
     unknown30 = VECTOR_W;
     unknown40 = VECTOR_W;
     unknown50 = 0;
+    edgeFlags = 0;
     unknown58 = -1;
     name5c.release();
     unknown60 = 0.0f;

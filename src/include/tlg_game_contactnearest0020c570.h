@@ -52,14 +52,15 @@ void nearestToContact(Array01343a80<Record01344560> *contacts, const Array01343a
  * where it is not negative */
 struct Found00a6f1b0 { /* derived name */ /* field names derived */
     int index;                            /* +0x0 */
-    u8 pad4[4];
+    float ratio; /* +0x4: where the asked one ends, along it (0xa715b1, 0xa7171b) */
     float along; /* +0x8: the place along that contact (0xa6a662) */
-    u8 padc[0x14];
+    u8 padc[4];
+    Float4A ownEnd;   /* +0x10: the asked one's end in the contact's frame (0xa715d0) */
     Float4A ownPlace; /* +0x20: in the contact's frame (0xa6a474) */
-    u8 pad30[0x10];
-    Float4A place; /* +0x40: in the world (0xa6a41a) */
-    int side;      /* +0x50: which of its two ends the way goes to (0xa6a408 to 0xa6a464) */
-    float length;  /* +0x54: from the place to that end (0xa6a446, 0xa6a578) */
+    Float4A end;      /* +0x30: the asked one's end in the world (0xa715b5) */
+    Float4A place;    /* +0x40: in the world (0xa6a41a) */
+    int side;         /* +0x50: which of its two ends the way goes to (0xa6a408 to 0xa6a464) */
+    float length;     /* +0x54: from the place to that end (0xa6a446, 0xa6a578) */
 };
 
 /* not written. Declared from its one call in FUN_00a698e0 (0xa6a3ef), sixteen arguments: the answer
@@ -74,7 +75,16 @@ void FUN_00a6f1b0(Found00a6f1b0 *found, int index, int side, u32 number, void *a
                   int groundMask, int unknown13, const void *unknown14,
                   const Owner05943280 *heap); /* derived name */
 
-/* not written. Declared from its calls in FUN_00a72830 (0xa73422) and FUN_00a698e0 (0xa6a95b),
+/* derived name: a record's direction as it is, or turned about, its w kept (0xa69cc6 to 0xa69cfc,
+ * 0xa69d2b to 0xa69d71, 0xa6a4b3 to 0xa6a4e6 and 0xa6a517 to 0xa6a53b in FUN_00a698e0; 0xa71914 to
+ * 0xa7195b and 0xa7196c to 0xa719b8 in FUN_00a710f0) */
+static inline Float4A towards(const Float4A &direction, bool asItIs) /* derived name */
+{
+    return asItIs ? Float4A(direction)
+                  : Float4A(-direction.x, -direction.y, -direction.z, direction.w);
+}
+
+/* leaf_00a710f0.cpp. Its calls in FUN_00a72830 (0xa73422) and FUN_00a698e0 (0xa6a95b),
  * twenty-four arguments. In registers: the records and the ints by their addresses (rdi, rsi), those
  * of a length and of an int that is 0 (rdx, rcx: 0xa733ce, 0xa733f2; read behind the call as an int,
  * 0xa6a960, and kept as one, 0xa6ace2: whether the way closed), the count (r8d), the grid (r9) and
@@ -82,8 +92,8 @@ void FUN_00a6f1b0(Found00a6f1b0 *found, int index, int side, u32 number, void *a
  * (0xa733e7, 0xa6a937), the index of the record hit (0xa733e2, 0xa6a932), which of its ends is behind
  * (0xa6a92e), the addresses of two colours and of a direction (0xa73305 to 0xa73353), the triangles,
  * the records searched, the contact, the mask, a level, a flag, an int, a word, two ints and the
- * heap. Inferred: where the float stands among the others, which pointer is to a constant, what the
- * zeros are and that nothing is handed back (its body is not read) */
+ * heap. The 8-byte word is an array of indices to leave out (0xa713f1 to 0xa71400). Inferred: where
+ * the float stands among the others and which pointer is to a constant */
 void FUN_00a710f0(Array01343a80<Record01344560> *records, Array01343a80<int> *indices,
                   float *length, int *closed, u32 number, void *answer, float along,
                   const void *unknown7, int added, int index, int side, const Value0134a530 &colour,

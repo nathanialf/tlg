@@ -1,0 +1,204 @@
+/* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_array01343a80.h"
+#include "tlg_game_array01368c90.h"
+#include "tlg_game_color0134a530.h"
+#include "tlg_game_contactnearest0020c570.h"
+#include "tlg_game_curve00517a50.h"
+#include "tlg_game_record0020c3c0.h"
+#include "tlg_game_record01344560.h"
+
+/* derived name: one contact on the way: 0x18 bytes (0xa71ca4 to 0xa71cc2) */
+struct Step00a710f0 { /* derived name */ /* field names derived */
+    int record;                          /* +0x0: its record among those made */
+    int index;                           /* +0x4: the contact's */
+    int side;                            /* +0x8: which of its ends the way goes to */
+    float from;                          /* +0xc: where along it the way comes in */
+    float to;                            /* +0x10: and where it leaves */
+    float length;                        /* +0x14: the whole way's so far */
+
+    /* whether the way passes a place along the contact (0xa71cf0 to 0xa71d88, 0xa71deb to
+     * 0xa71e22) */
+    bool passes(float along) const /* derived name */
+    {
+        return along >= (&from)[side == 0 ? 0 : 1] && along <= (&from)[side == 0 ? 1 : 0];
+    }
+};
+
+/* derived name: a record's length made again after its end has moved, the way's with it (0xa715db to
+ * 0xa71669, 0xa7227f to 0xa722fb) */
+static inline void endMoved(Record01344560 &record, float *length) /* derived name */
+{
+    const float whole = distanceBetween(record.unknown50, record.unknown60);
+    *length += whole - record.unknownb0;
+    record.unknownb0 = whole;
+    boxSecondSegment(record);
+}
+
+/* The way on from the last record made, contact by contact: each is asked what it meets
+ * (FUN_00a6f1b0), ended there, and the contact met goes on from it. Where the way crosses itself it is
+ * closed, if it is back on its first record and is not of a place's size, else it is cut back to the
+ * crossing and that turn kept, so that it is not taken again; the same turn twice, or twenty of them,
+ * ends it, as the length, two hundred records and nothing met do */
+// NONMATCHING: a first draft of the whole body
+void FUN_00a710f0(Array01343a80<Record01344560> *records, Array01343a80<int> *indices,
+                  float *length, int *closed, u32 number, void *answer, float along,
+                  const void *unknown7, int added, int index, int side, const Value0134a530 &colour,
+                  const Value0134a530 &endColour, const Float4A &direction,
+                  const Array01343a80<Record00220c10> *triangles,
+                  const Array01343a80<Record01344560> *path, const Record0020c3c0 *contact,
+                  int groundMask, int unknown18, int unknown19, int unknown20,
+                  const void *unknown21, int unknown22, int unknown23,
+                  const Owner05943280 *heap) /* derived name */
+{
+    Array01343a80<int> lastTurn(heap);
+    Array01343a80<Array01343a80<int>> turns(heap);
+    Array01343a80<Step00a710f0> steps(heap);
+
+    Step00a710f0 first;
+    first.record = added;
+    first.index = index;
+    first.side = side;
+    first.from = along;
+    first.length = *length;
+    steps.push(first);
+
+    int turnCount = 0;
+    bool more = true;
+    while (more) {
+        const void *shown = 0;
+        if ((unknown23 < 0 || turnCount == unknown23) &&
+            (unknown22 < 0 || records->size() - added - 1 == static_cast<u32>(unknown22)))
+            shown = unknown21;
+
+        const int last = records->size() - 1;
+        Record01344560 &ended = records->at(last);
+        Found00a6f1b0 found;
+        found.index = -1;
+        {
+            /* not back to the contact before, nor to those left out (0xa713f1 to 0xa714f1) */
+            Array01343a80<int> leftOut(heap);
+            if (unknown7)
+                leftOut.append(*static_cast<const Array01343a80<int> *>(unknown7));
+            Step00a710f0 &step = steps.at(last - added);
+            if (indices->size() - added >= 2)
+                leftOut.push(indices->at(indices->size() - 2));
+            FUN_00a6f1b0(&found, step.index, step.side, number, answer, &leftOut, step.from, &turns,
+                         direction, triangles, path, contact, groundMask, unknown20, shown, heap);
+            if (found.index >= 0) {
+                ended.unknown10 = found.end;
+                ended.unknown60 = found.ownEnd;
+                endMoved(ended, length);
+                step.to = found.ratio;
+            }
+        }
+        if (found.index < 0)
+            break;
+        if (unknown19 && *length >= contact->x)
+            break;
+        if (records->size() - added >= 200)
+            break;
+
+        const Record01344560 &next = path->at(found.index);
+        Record01344560 made;
+        made.unknown0 = found.end;
+        made.unknown10 = (&next.unknown0)[found.side];
+        made.unknown50 = found.ownEnd;
+        made.unknown60 = (&next.unknown50)[found.side];
+        made.unknown70 = next.unknown70;
+        made.unknown20 = next.unknown20;
+        made.unknown80 = towards(next.unknown80, found.side != 0);
+        made.unknown30 = towards(next.unknown30, found.side != 0);
+        made.unknownb0 = found.length;
+        boxSecondSegment(made);
+        made.color = next.unknownb4 >= 0 ? colour : endColour;
+        made.unknownb4 = next.unknownb4;
+        made.unknownb8 = unknown18;
+        records->add(made);
+        indices->push(found.index);
+        *length += made.unknownb0;
+
+        Step00a710f0 on;
+        on.record = records->size() - 1;
+        on.index = found.index;
+        on.side = (found.side + 1) % 2;
+        on.from = found.along;
+        on.to = found.side == 0 ? -0.5f : 0.5f;
+        on.length = *length;
+        steps.push(on);
+
+        /* the first step on the same contact whose stretch and this one's meet (0xa71cb6 to
+         * 0xa71db0) */
+        const Step00a710f0 &newest = steps.at(steps.size() - 1);
+        int crossed = -1;
+        for (int i = steps.size() - 2; i >= 0; --i) {
+            const Step00a710f0 &step = steps.at(i);
+            if (step.index != newest.index)
+                continue;
+            if (newest.passes(step.to))
+                crossed = i;
+            if (newest.passes(step.from))
+                crossed = i;
+            if (step.passes(newest.to))
+                crossed = i;
+            if (step.passes(newest.from))
+                crossed = i;
+        }
+        if (crossed < 0)
+            continue;
+
+        const int start = steps.at(crossed).record;
+        const int end = newest.record;
+        if (start == added && newest.passes(along)) {
+            /* the size of what lies between the first record and this one (0xa71e28 to 0xa71f31) */
+            Box00a67e40 box;
+            box.minimum = Float4A(1e9f, 1e9f, 1e9f, 1.0f);
+            box.maximum = Float4A(-1e9f, -1e9f, -1e9f, 1.0f);
+            for (u32 i = added + 1; i <= static_cast<u32>(end); ++i) {
+                const Record01344560 &one = records->at(i);
+                Box00a67e40 ones;
+                ones.minimum = one.unknown90;
+                ones.maximum = one.unknowna0;
+                box.add(ones);
+            }
+            if (distanceBetween(box.maximum, box.minimum) >= 0.1f) {
+                /* closed: the last one ends where the first begins, and goes where nothing is left of
+                 * it (0xa7221d to 0xa723dd) */
+                Record01344560 &closing = records->at(end);
+                closing.unknown60 = records->at(added).unknown50;
+                closing.unknown10 = records->at(added).unknown0;
+                endMoved(closing, length);
+                if (closing.unknownb0 == 0.0f) {
+                    records->cutTo(end);
+                    indices->cutTo(end);
+                }
+                *closed = 1;
+                more = false;
+                continue;
+            }
+        }
+
+        /* the turn's contacts (0xa71fb2 to 0xa720eb), and whether it is the last turn again (0xa72106
+         * to 0xa72137) */
+        Array01343a80<int> turn(heap);
+        for (u32 i = start; i <= static_cast<u32>(end - 1); ++i)
+            turn.push(indices->at(i));
+        u32 alike = 0;
+        if (lastTurn.size() != 0 && lastTurn.size() == turn.size())
+            while (alike < lastTurn.size() && lastTurn.at(alike) == turn.at(alike))
+                ++alike;
+        if (lastTurn.size() != 0 && lastTurn.size() == turn.size() && alike == lastTurn.size()) {
+            more = false;
+        } else {
+            turns.push(turn);
+            lastTurn = turn;
+            /* back to the record crossed (0xa725cd to 0xa72626) */
+            records->cutTo(start + 1);
+            indices->cutTo(start + 1);
+            *length = steps.at(start - added).length;
+            steps.cutTo(start - added + 1);
+            ++turnCount;
+            if (turnCount == 20)
+                more = false;
+        }
+    }
+}

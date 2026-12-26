@@ -3,20 +3,6 @@
 #include "tlg_game_object016c7c78.h"
 #include "tlg_game_string01331840.h"
 
-/* derived names: a message's three names held by value: the event, its
- * sender and its value */
-struct Event00a2a410 { /* derived name */
-
-    Event00a2a410(const Name &event, const Name &sender, const Name &value)
-        : event(event), sender(sender), value(value)
-    {
-    }
-
-    Name event;
-    Name sender;
-    Name value;
-};
-
 /* FUN_00a2a410: the state given, inverted with bit 0 of +0x28; when it is
  * the state held the time is cleared, else the frame's time (+0x19c of the
  * object at 0x5938c40) is counted and once it reaches the delay of the new
@@ -40,8 +26,8 @@ void Object016c7c78::update(int active, const Object016b9108 *owner) /* derived 
         state = target;
         if (unknown28 & 4) {
             String01331840 text("Condition.%s.%s", name24.string(), target ? "enter" : "leave");
-            const Event00a2a410 message(Name(text), owner->name, Name());
-            D_5938c40->links->send(message.event, message.sender, message.value);
+            const Object016a7620 message(Name(text), owner->name, Name());
+            D_5938c40->links->sendCopy(message);
         }
     }
 }

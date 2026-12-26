@@ -12,6 +12,11 @@
 #include "tlg_types.h"
 #include <algorithm>
 
+float clampBetween(float value, float low, float high)
+{
+    return value < low ? low : (value < high ? value : high);
+}
+
 /* derived names: FUN_00762e20 is this file's static initializer. It builds
  * the vector constants of tlg_game_vector.h into the file's own copies
  * (config/header_statics.base.txt), then 3 names from strings, in this order,

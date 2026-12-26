@@ -6,6 +6,7 @@
 
 #include "tlg_game_array.h"
 #include "tlg_game_node.h"
+#include "tlg_game_object016b85e0.h"
 #include "tlg_game_object016b9108.h"
 #include "tlg_math.h"
 #include "tlg_types.h"
@@ -45,7 +46,10 @@ struct PathPoint00b0bbf0 { /* derived name */
     int hasPrevious;   /* +0x5c */
     int next;          /* +0x60 */
     int previous;      /* +0x64 */
-    u8 unknown68[0x10];
+    u8 unknown68[0x8];
+    /* +0x70: what a component is searched for from (FUN_00755ac0); its rotation in the world is
+     * kept with a walker's answers (0x75922a, 0x75922e) */
+    Object016b85e0 *node;
     Support00776990 support; /* +0x78 */
     u8 unknown88[0x8];
 };

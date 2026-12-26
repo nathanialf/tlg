@@ -46,17 +46,8 @@ struct FootHits {
         return hits->entries.at(marks[foot].index);
     }
 
-    /* how far down its ray the ground is: the ray's own, 2 without one, or the set's where that is
-     * nearer (0x10384af, 0x1038acd, 0x1038c45, 0x1038d67) */
-    float share(unsigned long foot) const
-    {
-        float share = 2.0f;
-        if (marks[foot].flags & 1)
-            share = rays[foot].record20.unknown10;
-        if ((marks[foot].flags & 2) && share > hit(foot).unknown0.w)
-            share = hit(foot).unknown0.w;
-        return share;
-    }
+    /* how far down its ray the ground is (0x10384af, 0x1038acd, 0x1038c45, 0x1038d67): foothits.cpp */
+    float share(unsigned long foot) const;
 
     /* the point there (0x10384fe, 0x1038b2a, 0x1038c9c, 0x1038dae) */
     Float4A point(unsigned long foot) const
