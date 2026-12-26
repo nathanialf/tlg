@@ -496,7 +496,9 @@ void Object00eb3c90::FUN_00eb6be0(Object016ba7f8 *emitter) /* derived name */
                 if (body) {
                     /* its +0x130 and +0x140 copied whole (0xeb7a1e and 0xeb7a5a,
                  * 0xeb8735 and 0xeb873d) */
-                    motion.linear = body->unknown130;
+                    /* each a load and a store of the four floats as one vector,
+                     * the store by the frame's displacement (0xeb7a5a, 0xeb873d) */
+                    _mm_store_ps(&motion.linear.x, body->unknown130.vector());
                     /* the object at 0x5a8dd60 taken by value ahead of the rows' call (its
                      * sixteen loads at 0xeb7a0e to 0xeb7b21, FUN_0134b9f0 at 0xeb7b3b with
                      * the node's +0x140), their product (sixteen sums, 0xeb7b40 on) and its
@@ -551,7 +553,7 @@ void Object00eb3c90::FUN_00eb6be0(Object016ba7f8 *emitter) /* derived name */
                         motion.linear.x * back.rows[0].z + motion.linear.y * back.rows[1].z +
                             motion.linear.z * back.rows[2].z + back.rows[3].z,
                         1.0f);
-                    motion.angular = body->unknown140;
+                    _mm_store_ps(&motion.angular.x, body->unknown140.vector());
                 }
                 /* the two lengths: a square root by its estimate with one
              * refinement and 0 for 0 (`vrsqrtss`, the constants at 0x14da104

@@ -27,13 +27,10 @@ struct Pose00752440 { /* derived name */
 
 void FUN_01343bb0(Float4A *out, const Float4A &point, const Float4A &q); /* derived name */
 
-/* derived name: into `out`, the point of the target's joint in the model: the pose's
- * point when the target's mode is set, else the joint's position less the
- * point (x, y, z) turned back by the rotation; the owner's point when there
- * is no target, name, model or joint of that name. A point is copied whole
- * as plain floats (`vmovups` at 0x7524ff, 0x752507 and 0x75250f) */
-// NONMATCHING: round 2574C: each way stores the point itself; the base stores it once behind
-// the two ways' join (0x752505 `jmp`, 0x75250f).
+/* derived name: into `out`, the point of the target's joint in the model: the
+ * joint's position less the point (x, y, z) turned back by the rotation when
+ * the target's mode is clear, else the pose's point; the owner's point when
+ * there is no target, name, model or joint of that name */
 void FUN_00752440(Float4A *out, const Owner00752440 *owner, const Float4A &rotation,
                   const Target00752440 *target, Skeleton0148a5e0 skeleton,
                   const Pose00752440 *poses, float x, float y, float z) /* derived name */
@@ -41,14 +38,14 @@ void FUN_00752440(Float4A *out, const Owner00752440 *owner, const Float4A &rotat
     if (target && target->name.index && skeleton.model) {
         const s16 index = skeleton.jointIndex(target->name);
         if (index >= 0) {
-            if (target->mode88) {
-                out->data() = poses[index].point;
+            if (!target->mode88) {
+                const Float4 &position = skeleton.model->joints.at(index)->position();
+                const Float4A offset(position.x - x, position.y - y, position.z - z, position.w);
+                const Float4A back(-rotation.x, -rotation.y, -rotation.z, rotation.w);
+                FUN_01343bb0(out, offset, back);
                 return;
             }
-            const Float4 &position = skeleton.model->joints.at(index)->position();
-            const Float4A offset(position.x - x, position.y - y, position.z - z, position.w);
-            const Float4A back(-rotation.x, -rotation.y, -rotation.z, rotation.w);
-            FUN_01343bb0(out, offset, back);
+            out->data() = poses[index].point;
             return;
         }
     }

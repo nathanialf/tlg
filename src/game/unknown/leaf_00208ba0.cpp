@@ -81,11 +81,12 @@ static int contactOfTriangle(const Array01343a80<Record01344560> &contacts,
 
 /* derived name: the job of one record of a section's contacts: FUN_013398d0 below makes one for
  * each (0x133d1bc); no call reaches it and no table holds its address. */
-// NONMATCHING: a draft written from the entry to 0x2097c8 (the worker's heap, the two words of
+// NONMATCHING: a draft written from the entry to 0x209955 (the worker's heap, the two words of
 // the task's +0x68 that the calls take, the two arrays, the contact's copy, the search for the
 // task's triangle, its nearest point, the copy's point moved off it, the copy's second four rows
-// made again as the inverse of its first four, the triangles met again); 0x2097c8 to 0x20c3af is
-// not written and the four other words of +0x68 are not read yet.
+// made again as the inverse of its first four, the triangles met again, the blocks for two
+// hundred records and two hundred words, which have no reader yet and are folded for it);
+// 0x209955 to 0x20c3af is not written and the four other words of +0x68 are not read yet.
 void FUN_00208ba0(Object016a7790 *task) /* derived name */
 {
     /* the calling worker's heap: the thread's number less one (0x208bd7 to 0x208be3, the index
@@ -158,6 +159,18 @@ void FUN_00208ba0(Object016a7790 *task) /* derived name */
         found.removeAll();
         FUN_00a67170(&contacts, &found, task->triangles, &contact, unknown10, unknown48);
     }
+
+    /* room for two hundred records on the worker's heap: the count 0 and the capacity 200 in one
+     * store (0x2097d0, 0x2097e6), the heap's index or the thread's (0x2097ee to 0x20981b), the
+     * lock free (0x209822), the block of 200 * 0xc0 bytes made (0x20982d to 0x2098a4). Its first
+     * reader is the call at 0x20a102, not written yet */
+    Array01343a80<Record01344560> records(200, heap);
+    records.makeBlock();
+
+    /* and for two hundred words beside them (0x20988e to 0x2098e3; the block of 200 * 4 bytes,
+     * aligned to 4, 0x2098ee to 0x209955), read first at 0x20a10a */
+    Array01343a80<u32> words(200, heap);
+    words.makeBlock();
 }
 
 /* a result for each triangle of the object that has an area: its corners and plane, its element, its
