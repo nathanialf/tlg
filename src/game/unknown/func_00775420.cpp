@@ -323,5 +323,5 @@ void Object00774560::trackMember(const Start00774760 *pose)
 
 Float4A operator+(const Vector0077bac0 &v, Float4A point)
 {
-    return Float4A(v.x + point.x, v.y + point.y, v.z + point.z, point.w);
+    return Float4A(point.x + v.x, point.y + v.y, point.z + v.z, point.w);
 }

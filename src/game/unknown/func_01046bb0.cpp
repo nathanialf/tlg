@@ -755,7 +755,7 @@ void layFoot(Results013da830 &results, Track016d5458 &leg, const FootHits &found
  * its own members: bound and set up in its first pass 1, its first pass handed to FUN_01039fe0;
  * in the others the ground under each foot taken from the rays cast before, the legs moved to it
  * and the body moved by what they went down. */
-// NONMATCHING: 17,383 bytes for 17,471 (round 2644B). In the feet's loop (0x1037af2) `this` stays in one register, where
+// NONMATCHING: its size is not the base's 17,471 bytes (round 2658B). In the feet's loop (0x1037af2) `this` stays in one register, where
 // the base reads it back from the frame, and the set-up of the colour table stands once for the base's two. Three
 // callees' own models (FUN_01047010, FUN_013e5710, the set of hits behind an element's reference) are not joined with
 // the ones here: each is reached by a cast that has to go before a row.
@@ -1105,11 +1105,13 @@ void Object016c0ed8::FUN_01035ba0(Context016b4560 *context) /* derived name */
             /* 0x10393b3 to 0x1039bf0: the feet and the legs */
             float drop = 0.0f;
             if (!unknown1008[3] && !isDisabled(1) && track270.kind() != 7) {
-                /* the step is read in each arm (0x10393fd and 0x1039fc0) and the arms join at the
-                 * sum (0x103940d) */
-                unknown1164 += planes10c0[0].unknown24 || planes10c0[1].unknown24
-                                   ? track270.step() * 2.0f
-                                   : track270.step() * -0.5f;
+                /* the step is read in each arm (0x10393fd and 0x1039fc0) and summed in each: the
+                 * first store is through `this` (0x1039439), the bounded one through the address
+                 * both arms made (0x1039416, 0x1039466) */
+                if (planes10c0[0].unknown24 || planes10c0[1].unknown24)
+                    unknown1164 += track270.step() * 2.0f;
+                else
+                    unknown1164 += track270.step() * -0.5f;
                 /* by reference to one of the three (0x1039416 to 0x1039466: the two bounds stand in
                  * the frame, rsp + 0xec and rsp + 0xe8, the select takes an address and the value
                  * is copied through it): main's clampTo */

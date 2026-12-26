@@ -534,14 +534,15 @@ void Object016ad548::slot9(const Start00774760 *step)
             unknownd0 =
                 Float4(offset.x - place.x + step->pointe0.x, offset.y - place.y + step->pointe0.y,
                        offset.z - place.z + step->pointe0.z, step->pointe0.w);
-        const Float4A &still = VECTOR_W.floats();
+        const Vector0077bac0 start(unknownd0.x, unknownd0.y, unknownd0.z);
         /* the fade's three lanes are read (0x78f9e7 to 0x78f9fb) ahead of the offset's (0x78fa05 to
-         * 0x78fa15) */
-        const Vector0077bac0 faded((still.x - unknownd0.x) * unknown84 + unknownd0.x,
-                                   (still.y - unknownd0.y) * unknown84 + unknownd0.y,
-                                   (still.z - unknownd0.z) * unknown84 + unknownd0.z);
-        const Float4A goal(faded.x + place.x - offset.x, faded.y + place.y - offset.y,
-                           faded.z + place.z - offset.z, place.w);
+         * 0x78fa15), which are read again on the way that does not enter; the place is added first
+         * (0x78fa76 to 0x78fa8d), its w kept, then the offset taken off (0x78fa83 to 0x78faa6) */
+        const Vector0077bac0 faded =
+            unknown84 * (Vector0077bac0(VECTOR_W.floats()) - start) + start;
+        const Float4A reached = faded + place;
+        const Float4A goal(reached.x - offset.x, reached.y - offset.y, reached.z - offset.z,
+                           reached.w);
         /* made ahead of the product (0x78fa9e, 0x78fabb, 0x78fad3), kept over its call (0x78facb,
          * 0x78fae3, 0x78faf7) and stored behind it (0x78fb45 to 0x78fb6d) */
         const Float4A position(goal.x - step->pointe0.x, goal.y - step->pointe0.y,

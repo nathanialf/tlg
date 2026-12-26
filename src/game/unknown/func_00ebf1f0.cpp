@@ -19,6 +19,62 @@
 #include "tlg_math.h"
 #include "tlg_sndx.h"
 
+/* derived name: a turned frame's inverse by cofactors, the unit's axes where the determinant's size
+ * is not over 1e-5. A text of its own beside inverse() of tlg_game_vector.h, by the base's bytes: the
+ * first row's four cofactors are made once, for the determinant and for the result (0xeb8095,
+ * 0xeb80b9, 0xeb80ee, 0xeb8115), where FUN_01343ce0 makes one again; and in the result's third and
+ * fourth rows the product with the first row's element is added last (0xeb828f to 0xeb8394). The
+ * size is taken by a comparison (0xeb811d to 0xeb812f), not by fabsf() as inverseOf()'s is */
+static inline Matrix01343ce0 inverseOfFrame(const Matrix01343ce0 &matrix)
+{
+    const Float4A *m = matrix.rows;
+    Matrix01343ce0 result;
+    const float zw01 = m[0][2] * m[1][3] - m[0][3] * m[1][2];
+    const float zw02 = m[0][2] * m[2][3] - m[0][3] * m[2][2];
+    const float zw03 = m[0][2] * m[3][3] - m[0][3] * m[3][2];
+    const float zw12 = m[1][2] * m[2][3] - m[1][3] * m[2][2];
+    const float zw13 = m[1][2] * m[3][3] - m[1][3] * m[3][2];
+    const float zw23 = m[2][2] * m[3][3] - m[2][3] * m[3][2];
+    const float cofactor0 = m[1][1] * zw23 - m[2][1] * zw13 + m[3][1] * zw12;
+    const float cofactor1 = m[0][1] * zw23 - m[2][1] * zw03 + m[3][1] * zw02;
+    const float cofactor2 = m[0][1] * zw13 - m[1][1] * zw03 + m[3][1] * zw01;
+    const float cofactor3 = m[0][1] * zw12 - m[1][1] * zw02 + m[2][1] * zw01;
+    const float determinant =
+        m[0][0] * cofactor0 - m[1][0] * cofactor1 + m[2][0] * cofactor2 - m[3][0] * cofactor3;
+    if ((determinant > 0.0f ? determinant : -determinant) > 1e-5f) {
+        const float xy01 = m[0][0] * m[1][1] - m[0][1] * m[1][0];
+        const float xy02 = m[0][0] * m[2][1] - m[0][1] * m[2][0];
+        const float xy03 = m[0][0] * m[3][1] - m[0][1] * m[3][0];
+        const float xy12 = m[1][0] * m[2][1] - m[1][1] * m[2][0];
+        const float xy13 = m[1][0] * m[3][1] - m[1][1] * m[3][0];
+        const float xy23 = m[2][0] * m[3][1] - m[2][1] * m[3][0];
+        const float scale = 1.0f / determinant;
+        const float negatedScale = -scale;
+        result.rows[0][0] = cofactor0 * scale;
+        result.rows[0][1] = cofactor1 * negatedScale;
+        result.rows[0][2] = cofactor2 * scale;
+        result.rows[0][3] = cofactor3 * negatedScale;
+        result.rows[1][0] = (m[1][0] * zw23 - m[2][0] * zw13 + m[3][0] * zw12) * negatedScale;
+        result.rows[1][1] = (m[0][0] * zw23 - m[2][0] * zw03 + m[3][0] * zw02) * scale;
+        result.rows[1][2] = (m[0][0] * zw13 - m[1][0] * zw03 + m[3][0] * zw01) * negatedScale;
+        result.rows[1][3] = (m[0][0] * zw12 - m[1][0] * zw02 + m[2][0] * zw01) * scale;
+        result.rows[2][0] = (m[1][3] * xy23 - m[2][3] * xy13 + m[3][3] * xy12) * scale;
+        result.rows[2][1] = (m[3][3] * xy02 - m[2][3] * xy03 + m[0][3] * xy23) * negatedScale;
+        result.rows[2][2] = (m[3][3] * xy01 - m[1][3] * xy03 + m[0][3] * xy13) * scale;
+        result.rows[2][3] = (m[2][3] * xy01 - m[1][3] * xy02 + m[0][3] * xy12) * negatedScale;
+        result.rows[3][0] = (m[1][2] * xy23 - m[2][2] * xy13 + m[3][2] * xy12) * negatedScale;
+        result.rows[3][1] = (m[3][2] * xy02 - m[2][2] * xy03 + m[0][2] * xy23) * scale;
+        result.rows[3][2] = (m[3][2] * xy01 - m[1][2] * xy03 + m[0][2] * xy13) * negatedScale;
+        result.rows[3][3] = (m[2][2] * xy01 - m[1][2] * xy02 + m[0][2] * xy12) * scale;
+    } else {
+        result.rows[0] = VECTOR_X.floats();
+        result.rows[1] = VECTOR_Y.floats();
+        result.rows[2] = VECTOR_Z.floats();
+        result.rows[3] = VECTOR_W.floats();
+    }
+    return result;
+}
+
 /* derived names: FUN_00ebf1f0 is this file's static initializer. It builds
  * the vector constants of tlg_game_vector.h into the file's own copies
  * (config/header_statics.base.txt), then a name from the string at 0x15c1a52
@@ -517,8 +573,8 @@ void Object00eb3c90::FUN_00eb6be0(Object016ba7f8 *emitter) /* derived name */
                      * rows' call (sixteen loads at 0xeb7a0e to 0xeb7b21, FUN_0134b9f0 at
                      * 0xeb7b3b with the node's +0x140), their product (sixteen sums,
                      * 0xeb7b40 on) and its inverse, or the axes read anew (0xeb861e to
-                     * 0xeb8680 where the determinant is too small: the vectors' matrix's
-                     * inverse()); the body's +0x130 through that matrix
+                     * 0xeb8680 where the determinant is too small:
+                     * inverseOfFrame()); the body's +0x130 through that matrix
                      * as a point is the motion's position, its fourth float 1.0 (0xeb868a
                      * to 0xeb872a) */
                         Matrix01343ce0 object;
@@ -578,7 +634,7 @@ void Object00eb3c90::FUN_00eb6be0(Object016ba7f8 *emitter) /* derived name */
                             rows.rows[0].w * object.rows[3].x + rows.rows[1].w * object.rows[3].y +
                                 rows.rows[2].w * object.rows[3].z +
                                 rows.rows[3].w * object.rows[3].w);
-                        const Matrix01343ce0 back = inverse(turned);
+                        const Matrix01343ce0 back = inverseOfFrame(turned);
                         motion.position = Float4A(
                             motion.linear.x * back.rows[0].x + motion.linear.y * back.rows[1].x +
                                 motion.linear.z * back.rows[2].x + back.rows[3].x,
@@ -1051,10 +1107,15 @@ void Object00eb3c90::FUN_00eb6be0(Object016ba7f8 *emitter) /* derived name */
                     if (found) {
                         if (!pushed) {
                             const int axes = emitter->arrayA0.at(i).get()->flags;
-                            const Float4A &from = (axes & 8) ? motion.linear : motion.position;
-                            const float x = (axes & 1) ? from.x : 0.0f;
-                            const float y = (axes & 2) ? from.y : 0.0f;
-                            const float z = (axes & 4) ? from.z : 0.0f;
+                            float x = (axes & 8) ? motion.linear.x : motion.position.x;
+                            float y = (axes & 8) ? motion.linear.y : motion.position.y;
+                            float z = (axes & 8) ? motion.linear.z : motion.position.z;
+                            if (!(axes & 1))
+                                x = 0.0f;
+                            if (!(axes & 2))
+                                y = 0.0f;
+                            if (!(axes & 4))
+                                z = 0.0f;
                             speed = sqrtf(x * x + y * y + z * z) * emitter->move_factor;
                             emitter->speed = speed;
                         }

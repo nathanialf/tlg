@@ -33,6 +33,7 @@
 #include "tlg_game_transform00c587f0.h"
 #include "tlg_game_triangle0021e060.h"
 #include "tlg_game_trianglenormal.h"
+#include "tlg_game_unitdirection.h"
 #include "tlg_game_vector.h"
 #include "tlg_libc.h"
 
@@ -131,20 +132,21 @@ void FUN_00208ba0(Object016a7790 *task) /* derived name */
          * first (0x2090ac to 0x2090cf), whose last lane is not read (0x209087 to 0x209094), and
          * the sum scaled by the float at 0x14d332c, 0.33333334: the third's reciprocal is the
          * compiler's, as the root's is beside it (the estimate refined with -0.5 and -3.0,
-         * 0x209133 and 0x209143). The length's test takes 1e-10 off the square (0x209119) and the
-         * inverse root is 0 where it fails (0x209125) */
+         * 0x209133 and 0x209143). The direction is unitDirection()'s: its constant off the square
+         * is 1e-5f * 1e-5f (0xaedbe6fe at 0x14d3330, read at 0x209119), the scale 0 where the test
+         * fails (0x209125). The offset stands first in y's sum (0x209178) */
         const Vector01063ac0 &corner = ground.corners[0];
         Float4A sum(corner.x, corner.y, corner.z, 1.0f);
         sum += ground.corners[1];
         sum += ground.corners[2];
-        const float dx = sum.x / 3.0f - nearest.x;
-        const float dy = sum.y / 3.0f - nearest.y;
-        const float dz = sum.z / 3.0f - nearest.z;
-        const float squared = dx * dx + dy * dy + dz * dz;
-        const float inverse = squared - 1e-10f > 0.0f ? 1.0f / sqrtf(squared) : 0.0f;
-        nearest.x += dx * 0.001f * inverse;
-        nearest.y += dy * 0.001f * inverse;
-        nearest.z += dz * 0.001f * inverse;
+        const Float4A direction = unitDirection(Float4A(
+            sum.x / 3.0f - nearest.x, sum.y / 3.0f - nearest.y, sum.z / 3.0f - nearest.z, sum.w));
+        const float ox = direction.x * 0.001f;
+        const float oy = direction.y * 0.001f;
+        const float oz = direction.z * 0.001f;
+        nearest.x = ox + nearest.x;
+        nearest.y = oy + nearest.y;
+        nearest.z = oz + nearest.z;
         contact.frame.rows[3] = Float4A(nearest.x, nearest.y, nearest.z, 1.0f);
 
         /* the copy's second matrix made again from its first with the moved point: its inverse

@@ -96,9 +96,9 @@ inline Float4A operator/(const Float4A &v, float s)
     return Float4A(v.x * inverse, v.y * inverse, v.z * inverse, v.w);
 }
 
-/* derived names: the same with the vector first, its lanes read before the
+/* derived names: the same with the vector first, its lanes read behind the
  * point's (0x7a9777 to 0x7a97a3: the point's lanes in registers, the
- * vector's added from memory; Reassociate puts the later load first). Defined
+ * vector's added from memory; on the left at 0x78fa76 to 0x78fa8d). Defined
  * in func_00775420.cpp and in line at the link: FUN_0078ef00 keeps the point it
  * hands on whole over its calls (0x78f3d4, 0x78f673) and takes the w out of
  * that copy (0x78f972) */
