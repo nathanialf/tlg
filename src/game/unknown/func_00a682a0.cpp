@@ -596,13 +596,14 @@ void nearestToContact(Array01343a80<Record01344560> *contacts, const Array01343a
                     /* where it meets none: the first record of the path whose index is not negative
                      * and not under the int FUN_00a6ce30 set, else the last (0x20baad to 0x20bb0c),
                      * and the place put on that record's second segment (0x20bb12 to 0x20bc9c).
-                     * The records' block is read ahead of the walk (0x20bab4) */
+                     * The int and the records' block are read ahead of the walk (0x20baad, 0x20bab4) */
+                    const int last = nearLast;
                     const Record01344560 *const pathBlock = &pathRecords.at(0);
                     int step = -1;
                     for (u32 i = 0; i < pathCount; ++i) {
                         step = i;
                         const int joinedIndex = pathIndices.at(step);
-                        if (joinedIndex >= 0 && joinedIndex >= nearLast)
+                        if (joinedIndex >= 0 && joinedIndex >= last)
                             break;
                     }
                     if (step >= 0) {
@@ -638,8 +639,8 @@ void nearestToContact(Array01343a80<Record01344560> *contacts, const Array01343a
     if (extra8) {
         int cell = 0; /* counted over the rows (0x20bdb2, 0x20c06c, 0x20c07a) */
         for (u32 z = 0; z < number; ++z) {
-            for (u32 x = 0; x < number; ++x, ++cell) {
-                drawContactCell(contact, x, z, cell, unknown58);
+            for (u32 x = 0; x < number; ++x) {
+                drawContactCell(contact, x, z, cell++, unknown58);
             }
         }
     }

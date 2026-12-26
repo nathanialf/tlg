@@ -801,16 +801,15 @@ void Object016ac7c8::FUN_00719c40(float elapsed)
             } else {
                 float lowest = 1000000000.0f;
                 if (!(unknown1310.x > unknown1320.x) && !(CustomProxyFlags & 0x400)) {
-                    const Float4A corners[8] = {
-                        unknown1310,
-                        Float4A(unknown1320.x, unknown1310.y, unknown1310.z, 1.0f),
-                        Float4A(unknown1310.x, unknown1320.y, unknown1310.z, 1.0f),
-                        Float4A(unknown1320.x, unknown1320.y, unknown1310.z, 1.0f),
-                        Float4A(unknown1310.x, unknown1310.y, unknown1320.z, 1.0f),
-                        Float4A(unknown1320.x, unknown1310.y, unknown1320.z, 1.0f),
-                        Float4A(unknown1310.x, unknown1320.y, unknown1320.z, 1.0f),
-                        unknown1320,
-                    };
+                    Float4A corners[8];
+                    corners[0] = unknown1310;
+                    corners[1] = Float4A(unknown1320.x, unknown1310.y, unknown1310.z, 1.0f);
+                    corners[2] = Float4A(unknown1310.x, unknown1320.y, unknown1310.z, 1.0f);
+                    corners[3] = Float4A(unknown1320.x, unknown1320.y, unknown1310.z, 1.0f);
+                    corners[4] = Float4A(unknown1310.x, unknown1310.y, unknown1320.z, 1.0f);
+                    corners[5] = Float4A(unknown1320.x, unknown1310.y, unknown1320.z, 1.0f);
+                    corners[6] = Float4A(unknown1310.x, unknown1320.y, unknown1320.z, 1.0f);
+                    corners[7] = unknown1320;
                     for (int i = 0; i < 8; i++) {
                         const Float4A corner = turnedPoint(corners[i], stepTurn.xyzw);
                         lowest = lowest < corner.y ? lowest : corner.y;
@@ -975,7 +974,8 @@ void Object016ac7c8::FUN_00719c40(float elapsed)
                 segment.w = bottom.w;
                 *condorLandingHits->rays.append() = segment;
                 FUN_00c20a30(&D_57c9390->currentView()->holder31e30, condorLandingHits);
-                condorLandingDetector.setRadius(General_CondorLandingPlaceSensorSphereRadius);
+                if (condorLandingDetector.radius() != General_CondorLandingPlaceSensorSphereRadius)
+                    condorLandingDetector.setRadius(General_CondorLandingPlaceSensorSphereRadius);
                 FUN_01367e50(&condorLandingDetector, &top.unaligned(), &bottom.unaligned(),
                              0x402080, 0);
                 /* 0x71daa8 to 0x71db64: how far that way is turned from his front, 0 to 360 */
@@ -1031,7 +1031,10 @@ void Object016ac7c8::FUN_00719c40(float elapsed)
                 stickSegment.w = stickBottom.w;
                 *condorLandingHits->rays.append() = stickSegment;
                 FUN_00c20a30(&D_57c9390->currentView()->holder31e30, condorLandingHits);
-                stickCondorLandingDetector.setRadius(General_CondorLandingPlaceSensorSphereRadius);
+                if (stickCondorLandingDetector.radius() !=
+                    General_CondorLandingPlaceSensorSphereRadius)
+                    stickCondorLandingDetector.setRadius(
+                        General_CondorLandingPlaceSensorSphereRadius);
                 FUN_01367e50(&stickCondorLandingDetector, &stickTop.unaligned(),
                              &stickBottom.unaligned(), 0x402080, 0);
             }

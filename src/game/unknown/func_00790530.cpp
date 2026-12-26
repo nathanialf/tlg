@@ -116,44 +116,36 @@ static float saturate(float value)
     return value < 0.0f ? 0.0f : (value < 1.0f ? value : 1.0f);
 }
 
-/* derived name: the plane through `point` whose normal is `side`: the normal's lanes, and in w how far
- * along the normal it lies, the side's lane times the point's, lane after lane: each product has the
- * point's lane as its first operand in the base (0x78e557, 0x78e55b and 0x78e563). A value:
- * FUN_0078ef00 makes it once (0x78f67b to 0x78f6e6), keeps its four floats (0x78f6b2, 0x78f6ba,
- * 0x78f6de, 0x78f706) and reads them again for its second cut (0x78fd1e, 0x78fd2d, 0x78fd3c,
- * 0x78fd69) */
-static Float4A planeThrough(const Float4 &side, const Float4A &point)
-{
-    return Float4A(side.x, side.y, side.z, side.x * point.x + side.y * point.y + side.z * point.z);
-}
-
-/* derived name: how far `point` stands off the plane whose normal is that of `plane` and which lies
+/* derived name: how far `point` stands off the plane whose normal is `side` and which lies
  * `offset` along it. FUN_0078e160 has it four times in line, each time as one chain that starts
  * with the first product less the offset (0x78e59b to 0x78e5a7 and 0x78e5ba to 0x78e5c2 in the
  * first share, 0x78e95e to 0x78e967 and 0x78e97e to 0x78e986 in the second): the sum of the three
  * products is never a value of its own there, so the two readers of one end are two calls of
  * this, not one sum read twice; file-local, as every caller is this unit's and the base holds
  * no body of it */
-static float offPlane(const Float4A &plane, const Float4A &point, float offset)
+static float offPlane(const Float4 &side, const Float4A &point, float offset)
 {
-    return point.x * plane.x + point.y * plane.y + point.z * plane.z - offset;
+    return point.x * side.x + point.y * side.y + point.z * side.z - offset;
 }
 
-/* derived name: how far along the way from `from` to `to` the plane `plane` through `point` cuts it,
- * as a share of the way; where both ends stand on one side of the plane, or the
+/* derived name: how far along the way from `from` to `to` the plane through `point` whose normal
+ * is `side` cuts it, as a share of the way; where both ends stand on one side of the plane, or the
  * way runs along it (their difference within 0.00001), nothing for the end `from` nearer to the
- * point and all for the other. How far `from` stands off the plane is one value, read by the
+ * point and all for the other. Where the plane lies along its normal is the side's lane times the
+ * point's, lane after lane: each product has the point's lane as its first operand in the base
+ * (0x78e557, 0x78e55b and 0x78e563). How far `from` stands off the plane is one value, read by the
  * test and, negated, by the quotient (0x78e58b, 0x78e5af and 0x78e5d8; 0x78e96b, 0x78e970 and
  * 0x78e99c). FUN_0078e160 has it twice in line: 0x78e557 to 0x78e68d over the walker's member,
  * 0x78e8e0 to 0x78ea43 over an edge's own two points; file-local, as every caller is this unit's
  * and the base holds no body of it */
-static float shareOfWay(const Float4A &plane, const Float4A &point, const Float4A &from,
+static float shareOfWay(const Float4 &side, const Float4A &point, const Float4A &from,
                         const Float4A &to)
 {
-    const float fromSide = from.x * plane.x + from.y * plane.y + from.z * plane.z;
-    const float fromOff = fromSide - plane.w;
-    if (offPlane(plane, to, plane.w) * fromOff <= 0.0f) {
-        const float way = offPlane(plane, to, fromSide);
+    const float pointSide = side.x * point.x + side.y * point.y + side.z * point.z;
+    const float fromSide = from.x * side.x + from.y * side.y + from.z * side.z;
+    const float fromOff = fromSide - pointSide;
+    if (offPlane(side, to, pointSide) * fromOff <= 0.0f) {
+        const float way = offPlane(side, to, fromSide);
         if (fabsf(way) > 0.00001f)
             return saturate(-fromOff / way);
     }
@@ -181,8 +173,8 @@ static void pointOfWay(Float4A *cut, const Float4A &plane, const Float4A &beside
 {
     const float fromSide = from.x * plane.x + from.y * plane.y + from.z * plane.z;
     const float fromOff = fromSide - plane.w;
-    if (offPlane(plane, to, plane.w) * fromOff <= 0.0f) {
-        const float way = offPlane(plane, to, fromSide);
+    if (offPlane(plane.unaligned(), to, plane.w) * fromOff <= 0.0f) {
+        const float way = offPlane(plane.unaligned(), to, fromSide);
         if (fabsf(way) > 0.00001f) {
             const float share = saturate(-fromOff / way);
             *cut = Float4A((to.x - from.x) * share + from.x, (to.y - from.y) * share + from.y,
@@ -286,8 +278,8 @@ void Object016ad548::slot6(const Start00774760 *start)
     bool counted = true;
     if (unknown68->unknown1c18 == 25)
         counted = unknown68->unknown678 == 3 && 0.00001f < unknown68->position.y;
-    const float share = shareOfWay(planeThrough(way.side, start->pointe0), start->pointe0,
-                                   walker.member1c0.unknown10, walker.member1c0.unknown20);
+    const float share = shareOfWay(way.side, start->pointe0, walker.member1c0.unknown10,
+                                   walker.member1c0.unknown20);
     const float length = walker.member1c0.unknown60;
     const float gone = share * length;
     /* the step is read behind the way gone (0x78e69c, 0x78e6a8) */
@@ -326,7 +318,7 @@ void Object016ad548::slot6(const Start00774760 *start)
         const Float4 point = record.point;
         FUN_0078ecf0(&found, Float4A(point));
         const bool rising = found.end.y > found.position.y;
-        const float part = shareOfWay(planeThrough(found.side, Float4A(point)), Float4A(point),
+        const float part = shareOfWay(found.side, Float4A(point),
                                       Float4A((rising ? found.position : found.end).unaligned()),
                                       Float4A((rising ? found.end : found.position).unaligned()));
         unknown130 = static_cast<u32>(part * found.length / walker.step);
@@ -399,8 +391,7 @@ void Object016ad548::slot6(const Start00774760 *start)
  * (func_00775420.cpp) makes its own, and the sides are handed on with it, the step's point and the
  * body, read again (0x790043 to 0x790059). */
 // NONMATCHING: every stretch of the base's 4,479 bytes has its statements; not equal: the rotation
-// chosen for +0xb0 is kept in the frame here, in a register in the base (0x78f472 to 0x78f4a8); the
-// far end's lanes are kept one by one here, whole in the base (0x78f712 to 0x78f732)
+// chosen for +0xb0 is kept in the frame here, in a register in the base (0x78f472 to 0x78f4a8)
 void Object016ad548::slot9(const Start00774760 *step)
 {
     unknown68->rotation.xyzw = Float4A(VECTOR_W);
@@ -522,9 +513,13 @@ void Object016ad548::slot9(const Start00774760 *step)
         FUN_013439c0(&turn, &rotation, &unknownb0);
         Float4A offset;
         FUN_01343bb0(&offset, foot, turn);
-        /* made once (0x78f67b to 0x78f6e6) and kept over the calls for the cut at the end */
-        const Float4A plane = planeThrough(found.side, step->pointe0);
-        const float share = shareOfWay(plane, step->pointe0, from, to);
+        /* the plane through the start's point: made here (0x78f67b to 0x78f6e6), its four floats kept
+         * over the calls (0x78f6b2, 0x78f6ba, 0x78f6de, 0x78f706) for the cut at the end (0x78fd1e,
+         * 0x78fd2d, 0x78fd3c, 0x78fd69) */
+        const Float4A plane(found.side.x, found.side.y, found.side.z,
+                            found.side.x * step->pointe0.x + found.side.y * step->pointe0.y +
+                                found.side.z * step->pointe0.z);
+        const float share = shareOfWay(found.side, step->pointe0, from, to);
         const float gone = clampBetween(share * found.length + step->unknown74, 0.0f, found.length);
         const float rest = fmodf(gone, stride);
         if (!IsTransitioning && (foundIndex != index || fabsf(height) < 0.1f)) {
@@ -540,16 +535,22 @@ void Object016ad548::slot9(const Start00774760 *step)
                 Float4(offset.x - place.x + step->pointe0.x, offset.y - place.y + step->pointe0.y,
                        offset.z - place.z + step->pointe0.z, step->pointe0.w);
         const Float4A &still = VECTOR_W.floats();
-        const Float4A goal((still.x - unknownd0.x) * unknown84 + unknownd0.x + place.x - offset.x,
-                           (still.y - unknownd0.y) * unknown84 + unknownd0.y + place.y - offset.y,
-                           (still.z - unknownd0.z) * unknown84 + unknownd0.z + place.z - offset.z,
-                           place.w);
+        /* the fade's three lanes are read (0x78f9e7 to 0x78f9fb) ahead of the offset's (0x78fa05 to
+         * 0x78fa15) */
+        const Vector0077bac0 faded((still.x - unknownd0.x) * unknown84 + unknownd0.x,
+                                   (still.y - unknownd0.y) * unknown84 + unknownd0.y,
+                                   (still.z - unknownd0.z) * unknown84 + unknownd0.z);
+        const Float4A goal(faded.x + place.x - offset.x, faded.y + place.y - offset.y,
+                           faded.z + place.z - offset.z, place.w);
+        /* made ahead of the product (0x78fa9e, 0x78fabb, 0x78fad3), kept over its call (0x78facb,
+         * 0x78fae3, 0x78faf7) and stored behind it (0x78fb45 to 0x78fb6d) */
+        const Float4A position(goal.x - step->pointe0.x, goal.y - step->pointe0.y,
+                               goal.z - step->pointe0.z, goal.w);
         const Float4A back(-step->rotationd0.xyzw.x, -step->rotationd0.xyzw.y,
                            -step->rotationd0.xyzw.z, step->rotationd0.xyzw.w);
         Float4A product;
         FUN_013439c0(&product, &back, &facing);
-        unknown68->position = Float4A(goal.x - step->pointe0.x, goal.y - step->pointe0.y,
-                                      goal.z - step->pointe0.z, goal.w);
+        unknown68->position = position;
         unknown68->rotation.xyzw = product;
         trackMember(step);
         const Float4A at(unknown68->position.x + step->pointe0.x,

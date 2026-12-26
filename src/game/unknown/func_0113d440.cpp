@@ -2591,14 +2591,24 @@ inline void Object016d5dc0::poseUnder(const Frame016c1128 &under)
  * the neck's elements and seven frames from the parameters at +0x460 */
 // NONMATCHING: written from the entry to 0x11186e6 alone; what follows (0x11186eb to 0x11249ff) is not
 // written.
+/* derived name: the seven frames FUN_01114f30 works in, made seven long by their constructor as
+ * FrameSet0113d440 makes its four (FUN_0141d410) and FrameSet01078df0 its one: the block is asked
+ * of the heap with no test of an older block (0x1114f98 to 0x1114fc2) */
+struct FrameSet01114f30 : FrameSet013fa8d0 { /* derived name */
+
+    FrameSet01114f30()
+    {
+        frames.resize(7);
+    }
+};
+
 void Object016c1640::FUN_01114f30()
 {
     Object016d5e30 &fade = member470;
     if (fade.control->state == 0)
         return;
     fade.slot1();
-    Array01343a80<Frame016c1128> frames;
-    frames.resize(7);
+    FrameSet01114f30 poses;
     trackf40.takePoses(0);
     trackf40.copyFrames(1, 0);
     track1370.takePoses(0);
@@ -2629,8 +2639,8 @@ void Object016c1640::FUN_01114f30()
         const Element011153d0 &from = unknown460->elementsa3f0[i];
         const float reach = from.reach;
         const Float4A rotation = product(from.unknown10, from.unknown40);
-        frames.at(i).unknown0 = Float4A(reach, 0.0f, 0.0f, 1.0f);
-        frames.at(i).unknown10.xyzw = rotation;
+        poses.frames.at(i).unknown0 = Float4A(reach, 0.0f, 0.0f, 1.0f);
+        poses.frames.at(i).unknown10.xyzw = rotation;
     }
     _mm_store_ps(&track1370.frame60.unknown0.x, member470.unknown20);
     _mm_store_ps(&track1370.frame60.unknown10.xyzw.x, member470.unknown30);
@@ -2775,7 +2785,7 @@ void Object016c1640::FUN_01114f30()
     float alongY = along.unknown0.y;
     float alongZ = along.unknown0.z;
     for (int i = 0; i < 7; ++i) {
-        Float4A offset(frames.at(i).unknown0);
+        Float4A offset(poses.frames.at(i).unknown0);
         const Float4A &moved = *FUN_0134b990(&along.unknown10.xyzw, &offset);
         alongX += moved.x;
         alongY += moved.y;
@@ -2783,7 +2793,7 @@ void Object016c1640::FUN_01114f30()
         along.unknown0.x = alongX;
         along.unknown0.y = alongY;
         along.unknown0.z = alongZ;
-        rotateBy(along.unknown10.xyzw, frames.at(i).unknown10.xyzw);
+        rotateBy(along.unknown10.xyzw, poses.frames.at(i).unknown10.xyzw);
     }
     trackf40.frames240[1] = along;
 
