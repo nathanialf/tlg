@@ -705,11 +705,14 @@ float sceSndxInstanceGetFadeInfo(u32 handle)
     float progress = 0.0f; /* derived name */
     if (sndxEnter(current, next) == 0) {
         if (FUN_00ed88e0(handle, true, D_15c2a06, &instance) >= 0) {
-            sndxInstanceLock(instance);
-            progress = instance->unknown450 >= instance->unknown454
+            /* held in a register from its lock to its unlock (0xebb8f2, read at
+             * 0xebb96b and 0xebb974); the release takes it anew (0xebb99e) */
+            SndxInstance05a8e008 *const locked = instance; /* derived name */
+            sndxInstanceLock(locked);
+            progress = locked->unknown450 >= locked->unknown454
                            ? 1.0f
-                           : instance->unknown450 / instance->unknown454;
-            sndxInstanceUnlock(instance);
+                           : locked->unknown450 / locked->unknown454;
+            sndxInstanceUnlock(locked);
             sndxInstanceRelease(instance);
         }
         sndxLeave(current, next);

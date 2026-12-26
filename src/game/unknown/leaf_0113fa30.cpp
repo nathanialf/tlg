@@ -1,9 +1,13 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_libc.h"
+#include "tlg_types.h"
 
 /* derived names: a copy of FUN_00fdad10 (leaf_00fdad10.cpp, where it is
  * described) over its own unit's constants: the reciprocal length of b
- * divided by a component by component. Called only from its own unit. */
+ * divided by a component by component.
+ * NOINLINE (D106): the base calls it at all nine sites (seven in FUN_01114f30: 0x111da0d, 0x111eeb8, 0x111eefc,
+ * 0x111f15e, 0x111f1a2, 0x111f357, 0x111f39b; two in FUN_0141f490: 0x142391a, 0x1423957) and jumps to it nowhere, and
+ * neither caller holds a copy of the body; without the mark this build takes it in line at the seven. */
 /* The magnitude written out, not fabsf: the library call's fold of
  * fabsf(x * x) to x * x (SimplifyLibCalls) would drop the base's mask of
  * each square; the select becomes the mask in code generation. */
@@ -18,7 +22,8 @@ static inline float quotientSquared(float n, float d) /* derived name */
     return absolute(dd) > 1e-10f ? n * n / dd : 0.0f;
 }
 
-float FUN_0113fa30(float ax, float ay, float az, float bx, float by, float bz) /* derived name */
+NOINLINE float FUN_0113fa30(float ax, float ay, float az, float bx, float by,
+                            float bz) /* derived name */
 {
     if (!(absolute(ax * bx + ay * by + az * bz) > 1e-10f))
         return 0.0f;

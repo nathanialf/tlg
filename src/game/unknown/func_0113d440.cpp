@@ -1572,7 +1572,7 @@ Object016c1640::Object016c1640(const Name &name)
       points380{alignedLanes(VECTOR_W), alignedLanes(VECTOR_W), alignedLanes(VECTOR_W),
                 alignedLanes(VECTOR_W), alignedLanes(VECTOR_W), alignedLanes(VECTOR_W),
                 alignedLanes(VECTOR_W)},
-      unknown3f0(0.0f, 10.0f, 1.0f, 1.0f), unknown400(0), unknown404(0.5f), unknown408(1),
+      unknown3f0(0.0f, 10.0f, 1.0f, 1.0f), unknown400(0.0f), unknown404(0.5f), unknown408(1),
       unknown40c(0.2f), unknown410(2.5f), unknownf20(_mm_setzero_ps()), unknownf30(VECTOR_W.v)
 {
     done418 = false;
@@ -2880,9 +2880,23 @@ inline void Command016c1640::drawToAsked()
     }
 }
 
+/* derived names: a magnitude, and whether two numbers are one within 1e-5 of the larger, or 1e-5 itself. INFERRED as functions from two
+ * sites, one after the other (0x111d2c2 to 0x111d2e2, 0x111d2c6 to 0x111d2e8), each held against 0, whose own magnitude is the -0.0 of
+ * 0x111d2b2: the magnitude is written out, not fabsf(), as in main's leaf_0113fa30.cpp */
+static inline float absolute(float x)
+{
+    return x > 0.0f ? x : -x;
+}
+
+static inline bool isNear(float a, float b)
+{
+    return absolute(a - b) < std::max(1e-5f, std::max(absolute(a), absolute(b)) * 1e-5f);
+}
+
 /* derived name: the keys' pose 1 taken from their pose 6 (0x111d0d9 to 0x111d131) and, but for two of the instance's flags, moved toward
- * their pose 7 (0x111d133 to 0x111d1f0). INFERRED as a function of the command's: it reads its members alone, the instance again
- * (0x111d0e0) though the caller holds it. */
+ * their pose 7 (0x111d133 to 0x111d1f0); then toward their pose 0 by what the neck's and the head's ratios leave (0x111d209 to
+ * 0x111d4f2); the frames made from it (0x111d4f9 to 0x111d52d), and what the instance keeps (0x111d679 to 0x111d6b9). INFERRED as a
+ * function of the command's: it reads its members alone, the instance again (0x111d0e0) though the caller holds it. */
 inline void Command016c1640::poseToAsked()
 {
     Object016c1640 *const self = owner;
@@ -2899,12 +2913,378 @@ inline void Command016c1640::poseToAsked()
             }
         }
     }
+    if (!(self->unknown1c0[0] & 0x200)) {
+        /* the two ratios: the debugger's in place of both (0x111d25e to 0x111d270), the parameters' once the parent's time is out
+         * (0x111d246 to 0x111d25a) */
+        const Object0112cbb2 &asked = *self->unknown460;
+        const float &head = self->unknown310[0] & 0x20
+                                ? self->unknown3f0.w
+                                : (parentTime > 0.0f ? headRatio.value : asked.unknown1dc8);
+        const float &neck = self->unknown310[0] & 0x20
+                                ? self->unknown3f0.z
+                                : (parentTime > 0.0f ? neckRatio.value : asked.unknown1d90);
+
+        /* whole where neither turns the bird, nothing from a tenth of either on (0x111d274 to 0x111d330) */
+        float share = 0.0f; /* derived name */
+        if (!unknown18->unknown6c && !(neck > 0.1f) && !(head > 0.1f)) {
+            if (isNear(neck, 0.0f) && isNear(head, 0.0f))
+                share = 1.0f;
+            else if (isNear(head, 0.0f))
+                share = 1.0f - neck * 10.0f;
+            else if (isNear(neck, 0.0f))
+                share = 1.0f - head * 10.0f;
+            else
+                share = 1.0f - (neck * 10.0f) * (head * 10.0f);
+        }
+        askedShare.target = share;
+        askedShare.step(unknown18->unknown10->step14);
+        askedShare.value = clampTo(askedShare.value, 0.0f, 1.0f);
+        const float weight = askedShare.value;
+        Object016d5cb0 *const chain = unknown10;
+        for (unsigned i = 0; i < chain->keyCount(); ++i) {
+            Frame016c1128 &frame = chain->frame(i, 1);
+            JointFrame013eb0a0 between;
+            FUN_00f861d0(between, frame, chain->frame(i, 0), weight);
+            setFrame(frame, between);
+        }
+        self->unknown400 = askedShare.value;
+    }
+
+    /* the neck's frames from its pose 1, the last of them kept (0x111d4f9 to 0x111d52d); its object is read again for the
+     * drawing (0x111d535) */
+    Object016d5cb0 &posed = *unknown10; /* derived name */
+    posed.FUN_013e7a70(&posed.frame60, 1);
+    posed.frames240[3] = posed.frames40.at(6);
+    const Float4A &colour = debugColor(4);
+    unknown10->FUN_001af750(
+        Float4A(colour.x, colour.y, colour.z, 1.0f),
+        unknown18->owner->unknown194 == 1 && (unknown18->owner->unknown1c0[5] & 2), 0.15f);
+    self->unknown324[0] = neckRatio.value;
+    self->unknown324[1] = headRatio.value;
+    frame1460 = unknown10->frames40.at(6);
+}
+
+/* not written: where a line from a point to another meets a plane, INFERRED from its arguments (0x111e6b7 to 0x111e75f) */
+void FUN_01142390(Float4A *met, const Float4A *from, float planeX, float planeY, float planeZ,
+                  float normalX, float normalY, float normalZ, float toX, float toY,
+                  float toZ); /* derived name */
+
+/* defined in leaf_0113fa30.cpp and leaf_0113f4e0.cpp */
+float FUN_0113fa30(float ax, float ay, float az, float bx, float by, float bz); /* derived name */
+void FUN_0113f4e0(float *value, float *previous, float target, float time,
+                  float rate); /* derived name */
+
+/* derived name: what is left of a whole as a value goes from one bound to another: four sites (0x111da59 to 0x111da8b, 0x111ef13 to
+ * 0x111ef2e, 0x111f1b9 to 0x111f1d4, 0x111f3c1 to 0x111f3ee) */
+static inline float shareLeft(float value, float low, float high)
+{
+    return 1.0f - (clamp0113f6f0(value, low, high) - low) / (high - low);
+}
+
+/* derived names: a body's half axes, none under 0.01: four of them (0x111e109 to 0x111e190), read by a way's signs at four sites
+ * (0x111ee09 to 0x111eefc, 0x111f0af to 0x111f1a2) */
+struct HalfAxes0111e0ed {
+    HalfAxes0111e0ed(const float *from)
+        : depth(std::max(from[0], 0.01f)), up(std::max(from[1], 0.01f)),
+          down(std::max(from[2], 0.01f)), right(std::max(from[3], 0.01f)),
+          left(std::max(from[4], 0.01f))
+    {
+    }
+
+    float toward(const Float4A &way) const
+    {
+        return FUN_0113fa30(way.x < 0.0f ? left : right, way.y < 0.0f ? down : up, depth, way.x,
+                            way.y, way.z);
+    }
+
+    float depth;
+    float up;
+    float down;
+    float right;
+    float left;
+};
+
+/* derived name: the neck's end as it is held (+0x3b0), pushed along the parameters' way where an ellipsoid at it comes over a height
+ * (0x111d6c2 to 0x111dac5, 0x111e46d to 0x111e66b); then the way to its point from the parameters' frame, kept within 11 degrees of the
+ * way to the end itself (0x111dad0 to 0x111e0c6). INFERRED as a function of the neck's: it reads its members alone. */
+inline void Object016d5cb0::stepReach()
+{
+    unknown39c = 0;
+    unknown3f0 = 0;
+    frames3b0[0] = frames240[3];
+    unknown410[2] = 0.0f;
+
+    const Object0112cbb2 &asked = *source198->owner->unknown460;
+    if (asked.unknown3bac * asked.unknown3b94 >= 1e-5f && !(source198->owner->unknown1c0[0] & 8)) {
+        const float top = asked.unknown2234;
+        const float low = asked.unknown223c;
+        const float high = asked.unknown2240;
+        const float alongY = asked.unknown2140.y;
+        /* against the way (0x111d7b7 to 0x111d7dd) */
+        const Float4A against(-asked.unknown2140.x, -alongY, -asked.unknown2140.z,
+                              asked.unknown2140.w);
+        Frame016c1128 body;
+        _mm_store_ps(&body.unknown0.x, asked.unknown3ae0.vector());
+        _mm_store_ps(&body.unknown10.xyzw.x, VECTOR_W.v);
+        FUN_00fc6e40(&body.unknown10.xyzw, &asked.unknown3af0);
+        place(body, frames3b0[0], body);
+
+        /* how far the ellipsoid reaches against the way (0x111d8f5 to 0x111da0d) */
+        Float4A turned(against);
+        const Float4A back(
+            static_cast<const Float4Data &>(*FUN_0135b050(&body.unknown10, &turned)));
+        const Object0112cbb2 &axes = *source198->owner->unknown460;
+        const float reach = FUN_0113fa30(back.x < 0.0f ? axes.unknown3b60 : axes.unknown3b5c,
+                                         back.y < 0.0f ? axes.unknown3b6c : axes.unknown3b68,
+                                         axes.unknown3b64, back.x, back.y, back.z);
+        const float height = body.unknown0.y - reach * alongY;
+        float push = 0.0f;
+        if (height + unknown3a8 > top)
+            push = shareLeft(top, low, high) * absolute(top - unknown3a8 - height);
+        FUN_0113f4e0(&unknown3a0, &unknown3a4, push, push > unknown3a0 ? 9.0f : 3.5f,
+                     source198->control->step);
+        unknown39c = unknown3a0 > 0.001f;
+        if (unknown39c) {
+            /* no nearer the root than a share of what it was (0x111e4b9 to 0x111e66b) */
+            Frame016c1128 pushed(frames3b0[0]);
+            const Object0112cbb2 &scaled = *source198->owner->unknown460;
+            const float share = scaled.unknown3bac * scaled.unknown3b94 * unknown3a0;
+            const Float4A root(lane(unknown230, 0), lane(unknown230, 1), lane(unknown230, 2),
+                               lane(unknown230, 3));
+            const float placeX = pushed.unknown0.x + share * scaled.unknown2140.x;
+            const float placeY = pushed.unknown0.y + share * scaled.unknown2140.y;
+            const float placeZ = pushed.unknown0.z + share * scaled.unknown2140.z;
+            const float wayX = placeX - root.x;
+            const float wayY = placeY - root.y;
+            const float wayZ = placeZ - root.z;
+            const float pushedLength = sqrtf(wayX * wayX + wayY * wayY + wayZ * wayZ);
+            const float heldLength = distance(root, pushed.unknown0);
+            const float kept =
+                (pushedLength > heldLength ? heldLength + (pushedLength - heldLength) * 0.15f
+                                           : pushedLength * 0.2f + heldLength * 0.8f) /
+                pushedLength;
+            pushed.unknown0 =
+                Float4A(root.x + kept * wayX, root.y + kept * wayY, root.z + kept * wayZ, root.w);
+            frames3b0[0] = pushed;
+        }
+    } else {
+        unknown3a4 = 0.0f;
+        unknown39c = 0;
+        unknown3a0 = 0.0f;
+    }
+
+    /* the way from the parameters' frame, in its own space, to the neck's point and to its end, each of unit length */
+    const Frame016c1128 pose(source198->owner->unknown460->frame3ab0);
+    const Float4A up(axisY(pose.unknown10.xyzw));
+    Float4A point;
+    point.unaligned() = unknown400.floats().unaligned();
+    FUN_0134b990(&frames3b0[0].unknown10.xyzw, &point);
+    point.x = frames3b0[0].unknown0.x + point.x;
+    point.y = frames3b0[0].unknown0.y + point.y;
+    point.z = frames3b0[0].unknown0.z + point.z;
+    point = Float4A(point.x - pose.unknown0.x, point.y - pose.unknown0.y, point.z - pose.unknown0.z,
+                    point.w);
+    FUN_0135b050(&pose.unknown10, &point);
+    Float4A aim(point);
+    const float reached = length(aim);
+    if (reached < 1e-10f) {
+        aim = Float4A(VECTOR_Z);
+    } else {
+        const float scale = 1.0f / reached;
+        aim.x = scale * aim.x;
+        aim.y = scale * aim.y;
+        aim.z = scale * aim.z;
+    }
+    Float4A toEnd(frames3b0[0].unknown0.x - pose.unknown0.x,
+                  frames3b0[0].unknown0.y - pose.unknown0.y,
+                  frames3b0[0].unknown0.z - pose.unknown0.z, frames3b0[0].unknown0.w);
+    FUN_0135b050(&pose.unknown10, &toEnd);
+    Float4A endAim(toEnd);
+    const float endLength = length(endAim);
+    if (endLength < 1e-10f) {
+        endAim = Float4A(VECTOR_Z);
+    } else {
+        const float scale = 1.0f / endLength;
+        endAim.x = scale * endAim.x;
+        endAim.y = scale * endAim.y;
+        endAim.z = scale * endAim.z;
+    }
+    const float off = degreesOf(aim.x * endAim.x + aim.y * endAim.y + aim.z * endAim.z);
+    if (off > 11.0f) {
+        Float4A turn;
+        FUN_01401f60(&turn, &aim, endAim.unaligned());
+        Float4A part;
+        FUN_013f33a0(&part, &turn, (off - 11.0f) / off);
+        turn = part;
+        Float4A turned(aim);
+        aim = Float4A(static_cast<const Float4Data &>(*FUN_0134b990(&turn, &turned)));
+        /* the point again by the turned way: the call is the base's (0x111e09c), what it makes is not read there */
+        Float4A again(aim.x * reached, aim.y * reached, aim.z * reached, aim.w);
+        FUN_0134b990(&pose.unknown10.xyzw, &again);
+    }
+
+    float push =
+        0.0f; /* derived name: how far the probes ask the neck to be drawn back (0x111e0ce) */
+    if (source198->owner->unknown460->unknown3ba0 == 1) {
+        /* two bodies round the way, at its start and at its end, each with an inner and an outer half axis every way */
+        const Object016c1640 &bird = *source198->owner;
+        const HalfAxes0111e0ed inner(bird.tuning1e0 + 20);
+        const HalfAxes0111e0ed outer(bird.tuning1e0 + 25);
+        HalfAxes0111e0ed innerEnd(bird.tuning1e0 + 30);
+        HalfAxes0111e0ed outerEnd(bird.tuning1e0 + 35);
+
+        /* the end's upper ones less where the way up from it meets the height (0x111e198 to 0x111e847) */
+        const Object0112cbb2 &limits = *bird.unknown460;
+        if (limits.unknown3bac * limits.unknown3b94 > 1e-10f && unknown39c == 1) {
+            const float top = limits.unknown2234;
+            Float4A turned(aim);
+            const Float4A way(
+                static_cast<const Float4Data &>(*FUN_0134b990(&pose.unknown10.xyzw, &turned)));
+            const Float4A tip(way.x * reached + pose.unknown0.x, way.y * reached + pose.unknown0.y,
+                              way.z * reached + pose.unknown0.z, pose.unknown0.w);
+            Float4A facing;
+            _mm_store_ps(&facing.x, VECTOR_W.v);
+            Matrix010c25d0 matrix;
+            if (FUN_00f52470(&matrix, &up, 0.0f, 0.0f, 0.0f, way.x, way.y, way.z, 1)) {
+                Vector4Loop rotation;
+                matrix.getRotation(rotation);
+                _mm_store_ps(&facing.x, rotation.vector());
+            } else {
+                facing = Float4A(VECTOR_W);
+            }
+            const AxisValue01353470 above = axisY(facing);
+            const float overX = outerEnd.up * above.x + tip.x;
+            const float overY = outerEnd.up * above.y + tip.y;
+            const float overZ = outerEnd.up * above.z + tip.z;
+            Float4A met(0.0f, 0.0f, 0.0f, 0.0f);
+            const Float4A normal(source198->owner->unknown460->unknown2140);
+            FUN_01142390(&met, &tip, overX, top, overZ, normal.x, normal.y, normal.z, overX, overY,
+                         overZ);
+            const float room = distance(tip, met);
+            if (room < outerEnd.up) {
+                const Object0112cbb2 &scaled = *source198->owner->unknown460;
+                const float held = std::max(
+                    outerEnd.up + (room - outerEnd.up) * scaled.unknown3bac * scaled.unknown3b94,
+                    unknown3a8);
+                innerEnd.up = held * (innerEnd.up / outerEnd.up);
+                outerEnd.up = held;
+            }
+        }
+
+        /* the farthest any of the probes that hit asks (0x111ea60 to 0x111f459) */
+        for (int i = 0; i < 13; ++i) {
+            for (int j = 0; j < 10; ++j) {
+                const Probe0111eaee &probe = source198->owner->unknown460->probes2250[i][j];
+                if (!probe.hit)
+                    continue;
+                const float x = probe.length * probe.way.x;
+                const float y = probe.length * probe.way.y;
+                const float z = probe.length * probe.way.z;
+                const float along = (x * aim.x + y * aim.y + z * aim.z) / length(aim);
+                float asks = 0.0f;
+                if (along >= -outer.depth && along <= reached + outerEnd.depth) {
+                    Quaternion facing;
+                    _mm_store_ps(&facing.xyzw.x, VECTOR_W.v);
+                    Matrix010c25d0 matrix;
+                    if (FUN_00f52470(&matrix, &up, 0.0f, 0.0f, 0.0f, aim.x, aim.y, aim.z, 33)) {
+                        Vector4Loop rotation;
+                        matrix.getRotation(rotation);
+                        _mm_store_ps(&facing.xyzw.x, rotation.vector());
+                    } else {
+                        facing.xyzw = Float4A(VECTOR_W);
+                    }
+                    if (along < 0.0f) {
+                        /* behind the start: the way from it (0x111ed4d to 0x111ef3f) */
+                        const float away = sqrtf(x * x + y * y + z * z);
+                        asks = reached + innerEnd.depth;
+                        if (away >= 1e-10f) {
+                            const float scale = 1.0f / away;
+                            Float4A turned(x * scale, y * scale, z * scale, 0.0f);
+                            const Float4A local(
+                                static_cast<const Float4Data &>(*FUN_0135b050(&facing, &turned)));
+                            const float far = outer.toward(local);
+                            const float near = inner.toward(local);
+                            asks = shareLeft(away, near, far) * asks;
+                        }
+                    } else if (along < reached) {
+                        /* beside the way: across it, the half axes between the two ends' (0x111ef4f to 0x111f3f6) */
+                        const float acrossX = x - along * aim.x;
+                        const float acrossY = y - along * aim.y;
+                        const float acrossZ = z - along * aim.z;
+                        const float away =
+                            sqrtf(acrossX * acrossX + acrossY * acrossY + acrossZ * acrossZ);
+                        asks = reached - along + innerEnd.depth;
+                        if (away >= 1e-10f) {
+                            const float share = along / reached;
+                            const float scale = 1.0f / away;
+                            Float4A turned(scale * acrossX, scale * acrossY, scale * acrossZ, 0.0f);
+                            const Float4A local(
+                                static_cast<const Float4Data &>(*FUN_0135b050(&facing, &turned)));
+                            float nearY, farY, nearX, farX;
+                            if (local.y < 0.0f) {
+                                nearY = share * innerEnd.down + (1.0f - share) * inner.down;
+                                farY = share * outerEnd.down + (1.0f - share) * outer.down;
+                            } else {
+                                nearY = share * innerEnd.up + (1.0f - share) * inner.up;
+                                farY = share * outerEnd.up + (1.0f - share) * outer.up;
+                            }
+                            if (local.x < 0.0f) {
+                                nearX = share * innerEnd.left + (1.0f - share) * inner.left;
+                                farX = share * outerEnd.left + (1.0f - share) * outer.left;
+                            } else {
+                                nearX = share * innerEnd.right + (1.0f - share) * inner.right;
+                                farX = share * outerEnd.right + (1.0f - share) * outer.right;
+                            }
+                            const float far =
+                                FUN_0113fa30(farX, farY, outer.depth, local.x, local.y, local.z);
+                            const float near =
+                                FUN_0113fa30(nearX, nearY, inner.depth, local.x, local.y, local.z);
+                            asks = asks * shareLeft(away, near, far);
+                        }
+                    } else {
+                        /* past the end: the way from it (0x111efd8 to 0x111f1dc) */
+                        const float pastX = x - reached * aim.x;
+                        const float pastY = y - reached * aim.y;
+                        const float pastZ = z - reached * aim.z;
+                        const float away = sqrtf(pastX * pastX + pastY * pastY + pastZ * pastZ);
+                        asks = innerEnd.depth;
+                        if (away >= 1e-10f) {
+                            const float scale = 1.0f / away;
+                            Float4A turned(scale * pastX, scale * pastY, scale * pastZ, 0.0f);
+                            const Float4A local(
+                                static_cast<const Float4Data &>(*FUN_0135b050(&facing, &turned)));
+                            const float far = outerEnd.toward(local);
+                            const float near = innerEnd.toward(local);
+                            asks = shareLeft(away, near, far) * asks;
+                        }
+                    }
+                }
+                if (asks > push)
+                    push = asks;
+            }
+        }
+        push = softLimit01403bc0(push, reached, reached + innerEnd.depth);
+        /* the palette made ready twice (0x111f606, 0x111f6c4): two things drawn, nothing in this build. INFERRED: which entries */
+        drawKeys(*this, debugColor(0));
+        drawKeys(*this, debugColor(0));
+    }
+
+    /* what is asked followed, faster up than down (0x111f79c to 0x111f82c) */
+    const Object0112cbb2 &follow = *source198->owner->unknown460;
+    if (follow.unknown3be0 * follow.unknown3ba4 < 1e-10f) {
+        unknown410[1] = 0.0f;
+        unknown410[0] = 0.0f;
+        unknown410[2] = 0.0f;
+    } else {
+        FUN_0113f4e0(&unknown410[0], &unknown410[1], push, push >= unknown410[0] ? 10.0f : 2.5f,
+                     source198->control->step);
+    }
 }
 
 /* derived name: the step of the bird's gaze: nothing while its control is at rest; the keys of the
  * neck and of the track behind it from the model's pose, the four tracks after them the same way, then
  * the neck's elements and seven frames from the parameters at +0x460 */
-// NONMATCHING: written from the entry to 0x111d209 (drawToAsked() from 0x1119607 to 0x111cfc6); what
+// NONMATCHING: written from the entry to 0x111f831 (drawToAsked() from 0x1119607 to 0x111cfc6); what
 // follows (to 0x11249ff) is not written.
 void Object016c1640::FUN_01114f30()
 {
@@ -3384,5 +3764,6 @@ void Object016c1640::FUN_01114f30()
         neck.FUN_01428de0();
         neck.FUN_0142c5b0();
         command1ac0.poseToAsked();
+        neck.stepReach();
     }
 }

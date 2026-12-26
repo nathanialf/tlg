@@ -42,7 +42,7 @@ Name D_5828c64(D_15cb5e6, false);
  * and (-1e9, -1e9, -1e9, 1) at +0x90 and +0xa0, zero at +0x80 and from +0x20 to +0x40, the colour
  * 0xff00ff00 at +0x40, 1 at +0x44 and -1 at +0xb0; then the four points at +0x0, +0x50, +0x10 and
  * +0x60 to VECTOR_W, lane by lane, then -1 and 0 at +0xb4 and +0xb8. +0x70 is not set */
-inline Record01344560::Record01344560()
+Record01344560::Record01344560()
 {
     unknown90 = Float4A(1e9f, 1e9f, 1e9f, 1.0f);
     unknowna0 = Float4A(-1e9f, -1e9f, -1e9f, 1.0f);
@@ -201,14 +201,13 @@ void FUN_00a6d870(Array01343a80<Record01344560> *records, Array01343a80<int> *in
                   const Record01344560 *next, const Record01344560 *last,
                   const Record0020c3c0 *contact); /* derived name */
 
-/* not written. Declared from its one call instruction here (0x20bcb0, reached from two places),
- * nine arguments; no unit of main declares it. In registers: the job's three arrays by their
+/* leaf_00a6dff0.cpp. Its one call instruction here is 0x20bcb0, reached from two places, with nine
+ * arguments. In registers: the job's three arrays by their
  * addresses (rdi, rsi, rdx: [rsp+0x258], [rsp+0x240], [rsp+0x228]), the index of a record of the
  * path (ecx), a place's address (r8: [rsp+0x560], 0x20ba8b, or [rsp+0x420], 0x20bc69) and the int
  * that FUN_00a6ce30 sets (r9d, 0x20ba6b, 0x20bc59). On the stack: the path's records (0x20ba9c,
  * 0x20bc95), the contact's copy (0x20ba97, 0x20bc90) and the task's +0x48 (4 bytes, 0x20ba93,
- * 0x20bc8c). Inferred: which pointer is to a constant and that nothing is handed back (rax is not
- * read behind it, 0x20bcb5; its body is not read) */
+ * 0x20bc8c). Nothing is handed back (rax is not read behind it, 0x20bcb5) */
 void FUN_00a6dff0(Array01343a80<Record01344560> *records, Array01343a80<int> *words,
                   Array01343a80<Record013398d0> *results, int index, const Float4A *place,
                   int whole, Array01343a80<Record01344560> *path, const Record0020c3c0 *contact,
@@ -241,32 +240,6 @@ static inline void nearestOfSegment(const Record01344560 &record, const Float4A 
     } else {
         nearest = record.unknown50 + record.unknown80 * along;
     }
-}
-
-/* derived name: a point through a matrix, its fourth row added, w 1 (0x20b06f to 0x20b19b and
- * 0x20b1a6 to 0x20b286, both in nearestToContact()). That it is a function is inferred from the two
- * sites */
-static inline Float4A pointBy(const Matrix01343ce0 &matrix, const Float4A &v) /* derived name */
-{
-    return Float4A(
-        v.x * matrix.rows[0].x + v.y * matrix.rows[1].x + v.z * matrix.rows[2].x + matrix.rows[3].x,
-        v.x * matrix.rows[0].y + v.y * matrix.rows[1].y + v.z * matrix.rows[2].y + matrix.rows[3].y,
-        v.x * matrix.rows[0].z + v.y * matrix.rows[1].z + v.z * matrix.rows[2].z + matrix.rows[3].z,
-        1.0f);
-}
-
-/* derived name: a record's box made that of its second segment's two ends: made apart, then put in
- * the record, each lane stored once (0x20b2f1 to 0x20b37d; 0xa72b87 to 0xa72c40 and 0xa731c2 to
- * 0xa73259 in FUN_00a72830). That it is a function is inferred from the three sites */
-static inline void boxSecondSegment(Record01344560 &record) /* derived name */
-{
-    Box00a67e40 box;
-    box.minimum = Float4A(1e9f, 1e9f, 1e9f, 1.0f);
-    box.maximum = Float4A(-1e9f, -1e9f, -1e9f, 1.0f);
-    box.add(record.unknown50.x, record.unknown50.y, record.unknown50.z);
-    box.add(record.unknown60.x, record.unknown60.y, record.unknown60.z);
-    record.unknown90 = box.minimum;
-    record.unknowna0 = box.maximum;
 }
 
 /* One cell of a contact's grid shown, for a debug build: every cell, or the one of the number asked

@@ -17,7 +17,7 @@
 struct Record013398d0 { /* derived name */
 
     Record013398d0()
-        : unknown0(0), unknown4(0), unknown8(0), unknownc(0), unknown10(0), unknown14(0),
+        : unknown0(0), unknown4(0), unknown8(0), unknownc(0.0f), unknown10(0.0f), unknown14(0),
           unknown18(0)
     {
     }
@@ -25,8 +25,10 @@ struct Record013398d0 { /* derived name */
     int unknown0;
     int unknown4;
     int unknown8;
-    int unknownc;
-    int unknown10;
+    /* +0xc, +0x10: two floats (0xa6f15d, 0xa6f163): how long its records are together, and the
+     * same, or the contact's length where the last one is drawn out to it */
+    float unknownc;
+    float unknown10;
     int unknown14;
     int unknown18;
 };

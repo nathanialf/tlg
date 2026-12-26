@@ -260,11 +260,11 @@ class Object016d5cb0 : public Part016d5ce0 /* derived name */
         unknown350 = Vector4(-0.00072606053f, -0.002784724f, -0.29869977f, 0.9543428f);
         unknown3a8 = 0.2f;
         unknown3a0 = 0.0f;
-        unknown3a4 = 0;
+        unknown3a4 = 0.0f;
         unknown400 = Vector4(0.815f, -0.045f, 0.0f, 1.0f);
-        unknown410[0] = 0;
-        unknown410[1] = 0;
-        unknown410[2] = 0;
+        unknown410[0] = 0.0f;
+        unknown410[1] = 0.0f;
+        unknown410[2] = 0.0f;
         unknown420 = _mm_setzero_ps();
     }
 
@@ -297,6 +297,9 @@ class Object016d5cb0 : public Part016d5ce0 /* derived name */
     void FUN_01428de0();
     void FUN_0142c5b0();
 
+    /* derived name (func_0113d440.cpp): the neck's own step, in line in FUN_01114f30 behind the command's (0x111d6c2 on) */
+    void stepReach();
+
     /* public, as +0x230 is: FUN_01114f30 sets them (0x11193d5, 0x11193e7, 0x111947e) */
     /* +0x1c0: the root's, taken again ahead of the segments' placing (0x111abbc, 0x111abd8, 0x111ad8d) */
     Frame016c1128 frame1c0;
@@ -314,17 +317,19 @@ class Object016d5cb0 : public Part016d5ce0 /* derived name */
     Vec4 unknown370;    /* +0x370: VECTOR_W from the constructor */
     Float4 unknown380;  /* +0x380: 1, 1, 1, 0 */
     u8 unknown390[0x4];
-    int unknown394;             /* +0x394: 0; read alone (0x112495e) */
-    int unknown398;             /* +0x398: 0; read alone (0x112494a) */
-    int unknown39c;             /* +0x39c: 0; a state (0x111e1e1, 0x1120fda) */
-    float unknown3a0;           /* +0x3a0: read as a float (0x111da97, 0x111e48e) */
-    int unknown3a4;             /* +0x3a4 */
+    int unknown394;   /* +0x394: 0; read alone (0x112495e) */
+    int unknown398;   /* +0x398: 0; read alone (0x112494a) */
+    int unknown39c;   /* +0x39c: 0; a state (0x111e1e1, 0x1120fda) */
+    float unknown3a0; /* +0x3a0: read as a float (0x111da97, 0x111e48e) */
+    float
+        unknown3a4; /* +0x3a4: the value before the last step, FUN_0113f4e0's `previous` (0x111e479) */
     float unknown3a8;           /* +0x3a8: 0.2 */
     Frame016c1128 frames3b0[2]; /* +0x3b0 */
     int unknown3f0;             /* +0x3f0 */
     Vector4 unknown400;         /* +0x400: cleared whole (0x110e9c7), then 0.815, -0.045, 0, 1 */
-    int unknown410[3];          /* +0x410 */
-    Vec4 unknown420;            /* +0x420: zero */
+    float unknown410
+        [3]; /* +0x410: how far the end is drawn back, and what is kept with it (0x111f7e4 to 0x111f831) */
+    Vec4 unknown420; /* +0x420: zero */
 };
 
 /* derived name: the first four values of Reach016c1640. INFERRED from two stores: FUN_0110cc00 writes these four and the
@@ -546,6 +551,17 @@ struct Element011153d0 {
     u8 unknown94[0x1c];
 };
 
+/* derived names: a ray's end about the bird's root, 0x30 bytes, thirteen rows of ten (0x111eaee to 0x111eb0e, 0x111f42e,
+ * 0x111f44e) */
+struct Probe0111eaee {
+    int hit; /* +0x0 */
+    u8 unknown4[0xc];
+    Float4A way; /* +0x10 */
+    u8 unknown20[0x4];
+    float length; /* +0x24 */
+    u8 unknown28[0x8];
+};
+
 /* derived name: the object an instance holds at +0x460, its class not traced */
 struct Object0112cbb2 {
     u8 unknown0[0x4];
@@ -565,9 +581,38 @@ struct Object0112cbb2 {
     float unknown20e4; /* +0x20e4: the command's +0x1a60 (0x112ebb6) */
     float unknown20e8; /* +0x20e8: the pivot set's neckBoneLenMin (0x112f130) */
     float unknown20ec; /* +0x20ec: its neckBoneLenMax (0x112f13f) */
-    u8 unknown20f0[0x1ab4];
+    u8 unknown20f0[0x50];
+    Float4Data
+        unknown2140; /* +0x2140: a way: read lane by lane (0x111d761 to 0x111d7d1) and whole (0x111e72d) */
+    u8 unknown2150[0xe4];
+    float
+        unknown2234; /* +0x2234: a height the neck's point is held against (0x111d751, 0x111da3d) */
+    u8 unknown2238[0x4];
+    float unknown223c; /* +0x223c: that height's share is whole up to here (0x111d784) */
+    float unknown2240; /* +0x2240: and nothing from here on (0x111d79e) */
+    u8 unknown2244[0xc];
+    Probe0111eaee probes2250[13][10]; /* +0x2250 (0x111e87f, 0x111f42e to 0x111f459) */
+    Frame016c1128
+        frame3ab0; /* +0x3ab0: what the neck's point is aimed from (0x111daee, 0x111daff) */
+    u8 unknown3ad0[0x10];
+    Float4A unknown3ae0; /* +0x3ae0: a place under the neck's frame (0x111d7f7) */
+    Float4A unknown3af0; /* +0x3af0: its rotation, in degrees (0x111d7ff) */
+    u8 unknown3b00[0x5c];
+    /* +0x3b5c: the half axes of an ellipsoid: x ahead and behind, z, y up and down (0x111d9c1 to 0x111d9f0) */
+    float unknown3b5c;
+    float unknown3b60;
+    float unknown3b64;
+    float unknown3b68;
+    float unknown3b6c;
+    u8 unknown3b70[0x24];
+    float
+        unknown3b94; /* +0x3b94: with +0x3bac, how much of the neck's own step is made (0x111d726, 0x111e4fe) */
+    u8 unknown3b98[0x8];
+    int unknown3ba0;   /* +0x3ba0: 1 where the probes are asked (0x111e0e0) */
     float unknown3ba4; /* +0x3ba4 (0x112da56) */
-    u8 unknown3ba8[0x38];
+    u8 unknown3ba8[0x4];
+    float unknown3bac; /* +0x3bac (0x111d72e, 0x111e506) */
+    u8 unknown3bb0[0x30];
     float unknown3be0; /* +0x3be0 (0x112da5e) */
     u8 unknown3be4[0x680c];
     Element011153d0 elementsa3f0[7]; /* +0xa3f0 */
@@ -729,7 +774,9 @@ class Command016c1640 /* derived name */
     u8 unknown1858[0x18];
     Follow0112db81 neckRatio; /* +0x1870: derived name */
     Follow0112db81 headRatio; /* +0x1888: derived name */
-    u8 unknown18a0[0x40];
+    Follow0112db81
+        askedShare; /* +0x18a0: derived name: how far the keys' pose 1 goes over to their pose 0 (0x111d338 to 0x111d439) */
+    u8 unknown18b8[0x28];
     int unknown18e0; /* +0x18e0: cleared, its value kept in the next (0x112bd27 to 0x112bd33) */
     int unknown18e4; /* +0x18e4: +0x18e0 as the last call left it */
     Ref00503fb0<Object016b9108> ref18e8; /* +0x18e8 */
@@ -844,8 +891,13 @@ class Object016c1640 : public Object00c1b7f0, public Object013cd320 /* derived n
 
   private:
     u8 unknown1dc[0x4];
-    float tuning1e0[40]; /* +0x1e0: tuning values */
-    int unknown280;      /* +0x280 */
+
+  public:
+    float tuning1e0
+        [40]; /* +0x1e0: tuning values; the last twenty: the half axes of four bodies, five each (0x111e109 to 0x111e190) */
+
+  private:
+    int unknown280; /* +0x280 */
     u8 unknown284[0xc];
     Float4 unknown290; /* +0x290: 0, 1, 0, 0 */
     float unknown2a0;  /* +0x2a0: 60 */
@@ -876,11 +928,16 @@ class Object016c1640 : public Object00c1b7f0, public Object013cd320 /* derived n
     int unknown310[3]; /* +0x310: cleared; the first is registered "Dbg_Flag" */
 
   private:
-    Name name31c;      /* +0x31c */
-    Name name320;      /* +0x320 */
-    int unknown324[3]; /* +0x324: cleared */
-    void *unknown330;  /* +0x330 */
-    float unknown338;  /* +0x338: 1 */
+    Name name31c; /* +0x31c */
+    Name name320; /* +0x320 */
+
+  public:
+    /* +0x324: cleared; the first two the command's neckRatio and headRatio (0x111d680, 0x111d68e) */
+    float unknown324[3];
+
+  private:
+    void *unknown330; /* +0x330 */
+    float unknown338; /* +0x338: 1 */
 
   public:
     float parentRatio33c[4]; /* +0x33c: cleared; the first the ratio of the parent (0x112d890) */
@@ -893,12 +950,8 @@ class Object016c1640 : public Object00c1b7f0, public Object013cd320 /* derived n
 
   public:
     Float4 unknown3f0; /* +0x3f0: 0, 10, 1, 1; its x is registered "Dbg_OwOutputRatio" */
-
-  private:
-    int unknown400; /* +0x400 */
-
-  public:
-    float unknown404; /* +0x404: 0.5: the time in which what is held is left (0x113151c) */
+    float unknown400;  /* +0x400: the command's askedShare (0x111d4f2) */
+    float unknown404;  /* +0x404: 0.5: the time in which what is held is left (0x113151c) */
 
   private:
     int unknown408; /* +0x408: 1 */

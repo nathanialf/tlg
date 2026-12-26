@@ -57,6 +57,32 @@ static inline float distanceBetween(const Float4A &a, const Float4A &b)
     return sqrtf(way.x * way.x + way.y * way.y + way.z * way.z);
 }
 
+/* derived name: a point through a matrix, its fourth row added, w 1 (0x20b06f to 0x20b19b and
+ * 0x20b1a6 to 0x20b286, both in nearestToContact()). That it is a function is inferred from the two
+ * sites */
+static inline Float4A pointBy(const Matrix01343ce0 &matrix, const Float4A &v) /* derived name */
+{
+    return Float4A(
+        v.x * matrix.rows[0].x + v.y * matrix.rows[1].x + v.z * matrix.rows[2].x + matrix.rows[3].x,
+        v.x * matrix.rows[0].y + v.y * matrix.rows[1].y + v.z * matrix.rows[2].y + matrix.rows[3].y,
+        v.x * matrix.rows[0].z + v.y * matrix.rows[1].z + v.z * matrix.rows[2].z + matrix.rows[3].z,
+        1.0f);
+}
+
+/* derived name: a record's box made that of its second segment's two ends: made apart, then put in
+ * the record, each lane stored once (0x20b2f1 to 0x20b37d; 0xa72b87 to 0xa72c40 and 0xa731c2 to
+ * 0xa73259 in FUN_00a72830). That it is a function is inferred from the three sites */
+static inline void boxSecondSegment(Record01344560 &record) /* derived name */
+{
+    Box00a67e40 box;
+    box.minimum = Float4A(1e9f, 1e9f, 1e9f, 1.0f);
+    box.maximum = Float4A(-1e9f, -1e9f, -1e9f, 1.0f);
+    box.add(record.unknown50.x, record.unknown50.y, record.unknown50.z);
+    box.add(record.unknown60.x, record.unknown60.y, record.unknown60.z);
+    record.unknown90 = box.minimum;
+    record.unknowna0 = box.maximum;
+}
+
 /* derived name: the place on a contact's segment that is nearest to a position, and how far it is
  * (0x20caf7 to 0x20cd32: in line in FUN_0020c570 and at no other place of the base, so it has no
  * address of its own). That it is a function, and one defined in a header, is INFERRED: the tests

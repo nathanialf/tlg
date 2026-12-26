@@ -569,6 +569,14 @@ not recursive; without the mark this build inlines it at the three sites (cost 8
 311 units: the same 1,004 of 1,009 rows equal before and after, FUN_01063f20 itself equal, the caller's part at
 0x105573d from 131 to 169 of 267 aligned. Its twin FUN_0101e320 is not marked.
 
+**Added 2026-12-26 (round 2666Q).** FUN_0113fa30 and FUN_0113f4e0 (both rows) take the mark on the same evidence:
+all nine references to FUN_0113fa30 and all six to FUN_0113f4e0 in the base are calls, with no jump and no data
+word; no caller holds a copy of either body (the two candidates at 0x1118f27 and 0x1119092 are another
+computation); without the mark this build takes both in line at their nine sites in FUN_01114f30 (0x111da0d,
+0x111eeb8, 0x111eefc, 0x111f15e, 0x111f1a2, 0x111f357, 0x111f39b; 0x111e489, 0x111f82c). Measured in a mini of 175
+units: the same 762 of 819 rows equal before and after, both callees equal, the caller's frame from 0x880 to the
+base's 0x800.
+
 **Not covered.** The class's other causes stay as they were: recursion and noreturn sites (the compiler's own
 refusal), callers in another object (D91), late devirtualisation, and costs at the threshold.
 
