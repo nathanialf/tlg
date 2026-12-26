@@ -35,23 +35,24 @@ struct Plane016b2328 { /* derived name */
  * (its w kept: the first point's, `mov ecx, [rsi+0xc]`), and 1. The
  * second end's side is found again after the test (0xa666a8: both paths
  * compute it) */
-// NONMATCHING: 428 bytes against 328 single-unit (round 1177C, 3 compiles): the shape (both ends' sides, the
-// second recomputed on both paths, the clamp, the cut) is the base's; the base keeps the first end's dot product
-// whole (0xa66665, xmm14) and forms the length as `(to.x*n.x - dotA) + to.y*n.y + to.z*n.z`, this build
-// subtracts the first end's three products one by one (spilled), and multiplies normal by point where the base
-// multiplies point by normal
+// NONMATCHING: 344 bytes for 328, 37 of 76 instructions alike: the first end's distance along the
+// normal is one value as in the base (0xa66665). Left: the second side and the length share the second
+// end's whole sum here, where the base takes the distance (0xa666b6) and the first end's sum (0xa666e1)
+// from the first product and adds the other two behind; a spill (from->y); the products' operands,
+// point by normal in the base (0xa66650), normal by point here
 int FUN_00a66630(const Plane016b2328 *self, Float4 *from, Float4 *to) /* derived name */
 {
     /* the first end's side from its distance along the normal (kept whole
      * for the segment's length below, 0xa66665), the second end's through
      * side() */
-    const float fromSide = self->along(*from) - self->distance;
+    const float fromAlong = self->along(*from);
+    const float fromSide = fromAlong - self->distance;
     if (fromSide < 0.0f && self->side(*to) < 0.0f)
         return 0;
     const float toSide = self->side(*to);
     if (fromSide * toSide > 0.0f)
         return 1;
-    const float along = self->along(*to) - self->along(*from);
+    const float along = self->along(*to) - fromAlong;
     if (fabsf(along) > 1e-5f) {
         const float ratio = -fromSide / along;
         const float t = ratio < 0.0f ? 0.0f : (ratio < 1.0f ? ratio : 1.0f);

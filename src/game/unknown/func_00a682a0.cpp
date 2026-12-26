@@ -194,12 +194,14 @@ void FUN_00a67170(Array01343a80<Record01344560> *contacts, Array01343a80<u32> *f
             record.unknown50.y = 0.0f;
             record.unknown60.y = 0.0f;
 
-            /* the plane read first (0xa67912, 0xa67918, 0xa67932), then the answer's w set
-             * (0xa6794a), its lanes copied behind the division (0xa67a5e, 0xa67a6f, 0xa67a7e) */
+            /* the triangle's normal in the same frame, level like the two places (w 1, 0xa6794a),
+             * then of unit length: its three lanes are put back behind the division (0xa67a5e,
+             * 0xa67a6f, 0xa67a7e). x's square is added ahead of z's (0xa67971) */
             const Float4A plane(triangle.plane.x, triangle.plane.y, triangle.plane.z,
                                 triangle.plane.w);
-            record.unknown70.w = 1.0f;
-            const Float4A level = levelBy(contact->back, plane);
+            record.unknown70 = turnedBy(contact->back, plane);
+            record.unknown70.y = 0.0f;
+            const Float4A level = normalized(record.unknown70);
             record.unknown70.x = level.x;
             record.unknown70.y = level.y;
             record.unknown70.z = level.z;

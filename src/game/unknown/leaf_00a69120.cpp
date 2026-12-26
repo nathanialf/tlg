@@ -45,9 +45,12 @@ void FUN_00a69120(int *index, float *distance, Float4A *place, const Float4A &fi
     Array01343a80<Meeting00a69120> meetings(heap);
     for (u32 i = 0; i < near.size(); ++i) {
         const int one = near.at(i);
-        if (one == -1 || (unknown9 && unknown9->contains(one)))
+        if (one == -1)
             continue;
+        /* the record first, then whether its index is to be left out (0xa6930c ahead of 0xa6930f) */
         const Record01344560 &record = contacts->at(one);
+        if (unknown9 && unknown9->contains(one))
+            continue;
         Float4A places[2];
         float ratios[2];
         if (!FUN_00a68460(places, ratios, first, second, record.unknown50, record.unknown60))

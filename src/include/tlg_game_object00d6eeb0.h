@@ -95,15 +95,17 @@ class Object00d6eeb0 : public Object016ba268 /* derived name; registered as Text
 
     /* the width and the height in pixels: the first level's, else the
      * image's own (FUN_00e981c0 selects the address, then loads:
-     * `lea rsi, [rax+0x10]; cmove rsi, rcx`; as leaf_008a9930.cpp) */
+     * `lea rsi, [rax+0x10]; cmove rsi, rcx`; as leaf_008a9930.cpp); the case
+     * without levels first (0xb1a3ff, 0xb1a405: `cmovne` for the width, `cmove`
+     * for the height) */
     const unsigned &pixelWidth() const /* derived name */
     {
-        return levels ? levels->width : width;
+        return !levels ? width : levels->width;
     }
 
     const unsigned &pixelHeight() const /* derived name */
     {
-        return levels ? levels->height : height;
+        return !levels ? height : levels->height;
     }
 };
 

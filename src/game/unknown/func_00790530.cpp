@@ -1,5 +1,6 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_gameobjectext.h"
+#include "tlg_game_matrix010c25d0.h"
 #include "tlg_game_matrix01343890.h"
 #include "tlg_game_mover0059d4e0.h"
 #include "tlg_game_name.h"
@@ -58,11 +59,14 @@ void FUN_007a5270(Array05943280<Element01367690> *elements,
  * side of a reference direction), the up axis, and the two crosses between:
  * the matrix's rows are the cross of the direction with the up axis, the
  * cross of the up axis with that, the up axis itself and this file's w axis.
- * File-local, its two directions by reference: the base's body takes three
- * lanes of each in registers and the up axis by address, which is what the
- * link's argument promotion makes of a local function's references (three
- * loads of each; the up axis, copied whole at 0x790843, is left a pointer),
- * and both of the base's callers are this file's (0x78eb63, 0x78f42c). The
+ * File-local: the base's body takes three lanes of each direction in
+ * registers and the up axis by address. The first is a reference, whose
+ * three loads the link's argument promotion puts at the call (0x78eb42 to
+ * 0x78eb4e; the up axis, copied whole at 0x790843, is left a pointer); the
+ * reference direction comes in as three lanes, as FUN_0075cc60 takes its
+ * point: FUN_0078e160 reads its x and y ahead of the first's loads, while
+ * the edges' register is still held (rdx at 0x78eb10 and 0x78eb58). Both of
+ * the base's callers are this file's (0x78eb63, 0x78f42c). The
  * test has the reference's lane first in each product, as the walker's test
  * of its way has: the lanes are read in that order, and the base keeps each
  * product with the lane read last as its first operand (0x790772, 0x790776,
@@ -76,13 +80,13 @@ void FUN_007a5270(Array05943280<Element01367690> *elements,
  * 0x7907bc and 0x7907c3, four dword stores at 0x790850 to 0x790861); the
  * result is copied lane after lane (z and w are read at 0x790876, behind
  * the stores of x and y) */
-static void FUN_00790760(Float4 *out, const Float4 &direction, const Float4A &reference,
-                         const Float4A &up) /* derived name */
+static void FUN_00790760(Float4 *out, const Float4 &direction, float referenceX, float referenceY,
+                         float referenceZ, const Float4A &up) /* derived name */
 {
     float x;
     float y;
     float z;
-    if (reference.x * direction.x + reference.y * direction.y + reference.z * direction.z < 0.0f) {
+    if (referenceX * direction.x + referenceY * direction.y + referenceZ * direction.z < 0.0f) {
         x = -direction.x;
         y = -direction.y;
         z = -direction.z;
@@ -179,9 +183,6 @@ static void pointOfWay(Float4A *cut, const Float4A &plane, const Float4A &beside
  * left as it is in any other. The rotation at +0xc0 is the made rotation turned back (x, y and z
  * negated, w copied: 0x78ebd8 to 0x78ec36) times the start's (0x78ec3c), times the one at +0xb0
  * turned back the same way (0x78ec41 to 0x78ecaa), stored whole (0x78ecbe). */
-// NONMATCHING: every stretch of the base has its statements; 2,952 bytes of its 2,952, 576 of its 577
-// instructions alike with registers masked; not equal: the reference's x is read again at the block's
-// top, into rdx (0x78eb10), and its y into the same register (0x78eb58)
 void Object016ad548::slot6(const Start00774760 *start)
 {
     Object00774560::slot6(start);
@@ -289,7 +290,8 @@ void Object016ad548::slot6(const Start00774760 *start)
     /* taken ahead of the call (0x78eb22), kept over it and the choice, handed on at 0x78ec0c */
     const Float4A &startRotation = start->rotationd0.xyzw;
     Float4 rotation;
-    FUN_00790760(&rotation, edge.side, reference, walker.member1c0.unknown30);
+    FUN_00790760(&rotation, edge.side, reference.x, reference.y, reference.z,
+                 walker.member1c0.unknown30);
     const int state = unknown68->unknown1c18;
     switch (state) {
     case 26:
@@ -350,7 +352,7 @@ void Object016ad548::slot6(const Start00774760 *start)
  * (0x78ffbc to 0x78fff3) is put behind the step's (0x78fff8 to 0x79003e), as trackMember
  * (func_00775420.cpp) makes its own, and the sides are handed on with it, the step's point and the
  * body, read again (0x790043 to 0x790059). */
-// NONMATCHING: every stretch of the base has its statements; 4,495 bytes of its 4,479, 740 of its 828
+// NONMATCHING: every stretch of the base has its statements; 4,495 bytes of its 4,479, 741 of its 828
 // instructions alike with registers masked; not equal: the reference (0x78f036 to 0x78f20f), the
 // stride's home (0x78f8d0 to 0x78f932), the place (0x78f998 to 0x78faa6), the cut's share
 // (0x78fdfd to 0x78fe05)
@@ -403,8 +405,10 @@ void Object016ad548::slot9(const Start00774760 *step)
         const Float4A risen = upOf(step->rotationd0.xyzw); /* derived name */
         Float4A reference;
         reference = name138 == D_5818344 ? Float4A(VECTOR_Y) : risen;
+        /* the reference's three lanes are read ahead of the first product (0x78f1c5 to 0x78f1cd,
+         * 0x78f1f3) */
         const float along =
-            reference.x * edge.side.x + reference.y * edge.side.y + reference.z * edge.side.z;
+            dot(reference.x, reference.y, reference.z, edge.side.x, edge.side.y, edge.side.z);
         const float side = step->unknown74;
         FUN_01343890(&matrix, stepRotation, stepPoint);
         /* the step's float is tested a second time in the arm of its own sign (0x78f246), and the
@@ -439,7 +443,7 @@ void Object016ad548::slot9(const Start00774760 *step)
             way.y = -way.y;
             way.z = -way.z;
         }
-        FUN_00790760(&rotation.unaligned(), found.side, reference, up);
+        FUN_00790760(&rotation.unaligned(), found.side, reference.x, reference.y, reference.z, up);
         /* the object's rotation is taken behind the condition, on each way to the choice (0x78f44d,
          * 0x78f486), stored once (0x78f4a8) and kept in a register for the products (0x78f5de) */
         const bool half = unknown68->unknown1c18 == 25 && !(held->unknown14c & 1);

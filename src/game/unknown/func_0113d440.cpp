@@ -1,5 +1,6 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_aim010c25d0.h"
+#include "tlg_game_aimslot00fef530.h"
 #include "tlg_game_array.h"
 #include "tlg_game_array01343a80.h"
 #include "tlg_game_axis01353470.h"
@@ -2580,9 +2581,9 @@ static inline void drawKeys(const Object016d5ce0 &, const Float4A &) {}
 void FUN_0113f570(Array05943280<float> *values, const Array05943280<float> *targets, float speed,
                   float step); /* derived name */
 
-/* derived name: a point turned by a rotation, both copied: the rotation whole as the aligned vector (0x1118067,
- * 0x1118623, 0x111867e), the point whole as the engine's four-byte aligned one (0x1118089); what comes back is
- * read whole the same way (0x11180a0, 0x1118669, 0x11186bb) */
+/* derived name: a point turned by a rotation, both copied: the rotation whole as the aligned vector (0x1118067),
+ * the point whole as the engine's four-byte aligned one (0x1118089); what comes back is read whole the same way
+ * (0x11180a0) */
 static inline Float4A turnedBy(const Float4A &rotation, const Float4 &point)
 {
     Float4A by;
@@ -2816,12 +2817,15 @@ inline void Command016c1640::drawToAsked()
         neck.frame1c0 = neck.root();
         for (int i = 0; i < 7; ++i) {
             const JointFrame013eb0a0 frame = FUN_01435930(&neck.elements[i], toAsked);
-            placed[i] = Frame016c1128(frame.position, frame.rotation);
+            /* each half moved as one vector (0x111abef to 0x111ac0c) */
+            _mm_store_ps(&placed[i].unknown0.x, frame.position.vector());
+            _mm_store_ps(&placed[i].unknown10.xyzw.x, frame.rotation.vector());
         }
         neck.frame1c0 = neck.root();
         for (int i = 0; i < 7; ++i) {
             const JointFrame013eb0a0 frame = FUN_01435a60(&neck.elements[i], toAsked);
-            turned[i] = Frame016c1128(frame.position, frame.rotation);
+            _mm_store_ps(&turned[i].unknown0.x, frame.position.vector());
+            _mm_store_ps(&turned[i].unknown10.xyzw.x, frame.rotation.vector());
         }
 
         {
@@ -2835,7 +2839,8 @@ inline void Command016c1640::drawToAsked()
             Frame016c1128 above(unknown10->root());
             for (int i = 0; i < 7; ++i) {
                 Frame016c1128 frame = frameOf(nextSegments[i]);
-                fromParentSpace(frame, above);
+                const Frame016c1128 under(above); /* copied for each (0x111b489 to 0x111b4be) */
+                fromParentSpace(frame, under);
                 next[i] = frame;
                 above = Frame016c1128(static_cast<const Float4Data &>(frame.unknown0),
                                       static_cast<const Float4Data &>(frame.unknown10.xyzw));
@@ -2844,8 +2849,9 @@ inline void Command016c1640::drawToAsked()
             /* derived name: from the last of placed's x axis to the pose's (0x111b602 to 0x111b716) */
             Float4A bend(VECTOR_W);
             const Frame016c1128 last(placed[6]);
+            const Frame016c1128 pose(above);
             const AxisValue01353470 lastAxis = axisX(last.unknown10.xyzw);
-            const AxisValue01353470 poseAxis = axisX(above.unknown10.xyzw);
+            const AxisValue01353470 poseAxis = axisX(pose.unknown10.xyzw);
             FUN_013d0100(bend, &lastAxis, poseAxis.unaligned());
 
             /* the rotation first (0x111b874), then the way (0x111b88b); an offset with a length is bent, none at the first
@@ -3863,11 +3869,10 @@ inline void Track016d5d38::placeWay()
     const float wayZ = end.z - key.unknown0.z;
     const Float4A point(key.unknown0.x + wayX * 0.35f, key.unknown0.y + wayY * 0.35f,
                         key.unknown0.z + wayZ * 0.35f, key.unknown0.w);
-    const AxisValue01353470 axis = axisY(key.unknown10.xyzw);
-    float x = axis.x * 5.0f + key.unknown0.x;
-    float y = axis.y * 5.0f + key.unknown0.y;
-    float z = axis.z * 5.0f + key.unknown0.z;
-    for (int i = 3; i < 7; ++i) {
+    float x = 0.0f;
+    float y = 0.0f;
+    float z = 0.0f;
+    for (int i = 2; i < 7; ++i) {
         const Frame016c1128 &next = frames40.at(i);
         const AxisValue01353470 up = axisY(next.unknown10.xyzw);
         x = x + up.x * 5.0f + next.unknown0.x;
@@ -3875,20 +3880,10 @@ inline void Track016d5d38::placeWay()
         z = z + up.z * 5.0f + next.unknown0.z;
     }
     const Float4A up(x * 0.2f - point.x, y * 0.2f - point.y, z * 0.2f - point.z, 0.0f);
-    /* the matrix's rotation is turned over where it stands (0x1116000 to 0x1116015): its w is made not negative in the local
-     * it was written to; the other way does not write that local (0x111601e to 0x1116036) */
-    Matrix010c25d0 matrix;
-    Vector4Loop turned;
-    Float4A rotation;
-    if (FUN_00f52470(&matrix, &up, 0.0f, 0.0f, 0.0f, wayX, wayY, wayZ, 1)) {
-        FUN_013cee80(turned.v, &matrix);
-        makeWPositive(turned);
-        rotation = Float4A(turned.v[0], turned.v[1], turned.v[2], turned.v[3]);
-    } else {
-        rotation = Float4A(VECTOR_W);
-    }
+    Vector4Loop rotation;
+    look(rotation, up, Float4(wayX, wayY, wayZ, 0.0f), 1);
     frame140.unknown0 = point;
-    frame140.unknown10.xyzw = rotation;
+    frame140.unknown10.xyzw = rotation.floats();
     for (int i = 0; i < 4; ++i)
         spread1a8[i] = 0.0f;
 
@@ -3957,10 +3952,15 @@ inline void Track016d5d38::turnHead()
         asked160.y = scale * asked160.y;
         asked160.z = scale * asked160.z;
     } else {
-        asked160 = Float4A(VECTOR_X);
+        asked160 = held160; /* the held way as it stands (0x11185f3 to 0x11185fc) */
     }
-    held160 = turnedBy(frame160.unknown10.xyzw, held160.unaligned());
-    asked160 = turnedBy(frame160.unknown10.xyzw, asked160.unaligned());
+    /* each turned where it stands, by a copy of the frame's rotation (0x1118623 to 0x1118675, 0x111867e to 0x11186bb) */
+    Float4A heldTurn;
+    heldTurn = frame160.unknown10.xyzw;
+    turnInto0113f6f0(held160, heldTurn, held160);
+    Float4A askedTurn;
+    askedTurn = frame160.unknown10.xyzw;
+    turnInto0113f6f0(asked160, askedTurn, asked160);
     Float4A between;
     FUN_01401f60(&between, &held160, asked160.unaligned());
 
@@ -4139,9 +4139,10 @@ static inline void carryOn(Frame016c1128 &placed, const Frame016c1128 &local)
 /* derived name: the step of the bird's gaze: nothing while its control is at rest; the keys of the
  * neck and of the track behind it from the model's pose, the four tracks after them the same way, then
  * the neck's elements and seven frames from the parameters at +0x460 */
-// NONMATCHING: written whole (0x1114f30 to 0x11249ff) and not equal: round 2702Q, 64,385 bytes of 64,207. Open: at 0x111601e
-// the base loads a unit rotation as two 64-bit words and stores four lanes, ours one vector; at 0x1117c62 the lower bound of
-// a turn stands in the frame, in a register in the base.
+// NONMATCHING: written whole (0x1114f30 to 0x11249ff) and not equal: round 2706Q, 63,496 bytes of 64,207. Open: at 0x1115c3d
+// the base adds the link's point up ahead of the first axis' call, ours behind the last one; at 0x1116000 it keeps the four
+// stores of the turned lanes, ours has none; at 0x1117c62 the lower bound of a turn stands in the frame, in a register in
+// the base.
 void Object016c1640::FUN_01114f30()
 {
     Object016d5e30 &fade = member470;

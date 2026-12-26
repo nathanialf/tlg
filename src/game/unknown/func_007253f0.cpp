@@ -363,7 +363,7 @@ void Object016ac7c8::FUN_00719c40(float elapsed)
             if (controller && !controller->unknown34) {
                 /* 0x71a1aa to 0x71a314: one writer's place for each RdNode, the count read once (0x71a1aa) */
                 const unsigned count = child->rdNodes().size();
-                controller->writers().setSize(count);
+                controller->writers().resize(count);
                 /* 0x71a316 on: the index signed (`movsxd r14, r12d`, 0x71a36f), the count read again (0x71a316) */
                 for (int i = 0; i < child->rdNodes().size(); ++i) {
                     Object016d21d8 *writer = makeNodePropertyWriter(); /* derived name */

@@ -3,10 +3,9 @@
 
 /* The names asked for are read through an int index under an unsigned
  * counter (`movsxd rbx, ecx` at each use). */
-// NONMATCHING: 191 bytes for 195, 54 of 64 instructions alike: the walk down the stack is the
-// base's (its two arms are this one loop unswitched on the last parameter, then on the count of
-// names). Left: the stack's pointer and the depth change places (r9 and r8 at 0xabbfd1, here r8 and
-// r9), and the second walk's empty case has a block of its own in the base (0xabc08f)
+// NONMATCHING: 195 bytes for 195, 56 of 64 instructions alike. Left: registers alone: the stack's pointer
+// and the depth change places (r9 and r8 at 0xabbfd1, here r8 and r9). The list's entry is a value
+// read ahead of the walk over the names: read inside that walk, the block at 0xabc08f is missing
 int FUN_00abbfd0(IdHolder00abbfd0 *holder, const Name *names, u32 count,
                  int wholeStack) /* derived name */
 {
@@ -20,8 +19,9 @@ int FUN_00abbfd0(IdHolder00abbfd0 *holder, const Name *names, u32 count,
             break;
     }
     for (u32 i = 0; i < holder->count; i++) {
+        const int id = holder->listAt(i);
         for (u32 j = 0; j < count; j++) {
-            if (holder->list[int(i)] == int(names[int(j)].index))
+            if (id == int(names[int(j)].index))
                 return 1;
         }
     }
