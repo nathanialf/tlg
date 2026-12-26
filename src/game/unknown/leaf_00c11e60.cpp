@@ -30,16 +30,13 @@ struct Total00c11e60 { /* derived name */
 /* derived name: each object of the list adds its value's amount to the
  * total when it is of the counted type and its int at +0x30 is set; an
  * object of the group type has its own list walked the same way */
-// NONMATCHING: in the whole module the same instructions but for two registers: the base walks the
-// list in r12 and keeps its end in r15, this build the other way round (the index form and the end
-// formed first measured, round 484D)
-// Round 552C, module dump: all four are global; greedy queues them by size, objects (from the
-// entry copy) the longest, so it takes the earlier callee-saved register; the base gives end the
-// earlier one.
+// The list's end is formed ahead of the test of the count (0xc11e73), the counted type read behind it.
 void FUN_00c11e60(Total00c11e60 *self, Object00c11e60 **objects, unsigned count)
 {
-    const Type00503fb0 *counted = D_598c670;
     Object00c11e60 **end = objects + count;
+    if (count == 0)
+        return;
+    const Type00503fb0 *counted = D_598c670;
     for (Object00c11e60 **object = objects; object != end; ++object) {
         Object00c11e60 *it = *object;
         if (isKindOf(it->type, counted)) {

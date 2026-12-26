@@ -557,11 +557,17 @@ inline Float4A Object016c0ed8::underFoot(const FootHits &found, int foot, bool i
     if (isHit) {
         Float4A point(found.point(foot));
         if (!isFree) {
-            Vector4 under(found.point(foot));
+            /* the lanes are put together behind the share's read (0x1038dc2; 0x1038dd6, 0x1038ddc,
+             * 0x1038df4) */
+            const Float4A under(found.point(foot));
             const float share = unknown1810[foot];
-            under.v = _mm_set1_ps(1.0f - share) * under.v +
-                      _mm_set1_ps(share) * Vector4(stand.unknown0).v;
-            point = under;
+            Vector4 blend(under.x, under.y, under.z, under.w);
+            /* the frame's part is made first (0x1038de2, 0x1038de7), then the point's (0x1038df0,
+             * 0x1038e00) */
+            Vector4 placed(stand.unknown0);
+            placed.v = _mm_set1_ps(share) * placed.v;
+            blend.v = _mm_set1_ps(1.0f - share) * blend.v + placed.v;
+            point = blend;
         }
         return point;
     }

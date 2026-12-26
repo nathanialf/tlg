@@ -15,6 +15,7 @@
 #include "tlg_game_object0139b6b0.h"
 #include "tlg_game_object013b3a80.h"
 #include "tlg_game_object016b85e0.h"
+#include "tlg_game_part0134af20.h"
 #include "tlg_game_physicsshape.h"
 #include "tlg_game_record01344560.h"
 #include "tlg_game_rigidbodyext.h"
@@ -166,7 +167,7 @@ void FUN_00a67170(Array01343a80<Record01344560> *contacts, Array01343a80<u32> *f
                  * them by their heights (0xa675cb to 0xa67682) */
                 if (count < 2) {
                     const Float4A &normal = contact->frame.rows[1];
-                    Float4A lowFoot;
+                    Float4A lowFoot(low);
                     setPoint(lowFoot, low.x - normal.x * lowHeight, low.y - normal.y * lowHeight,
                              low.z - normal.z * lowHeight);
                     Float4A highFoot;
@@ -175,9 +176,7 @@ void FUN_00a67170(Array01343a80<Record01344560> *contacts, Array01343a80<u32> *f
                     const float highSize = fabsf(highHeight);
                     const float lowSize = fabsf(lowHeight);
                     const float part = lowSize / (lowSize + highSize);
-                    const Float4A place(lowFoot.x + (highFoot.x - lowFoot.x) * part,
-                                        lowFoot.y + (highFoot.y - lowFoot.y) * part,
-                                        lowFoot.z + (highFoot.z - lowFoot.z) * part, low.w);
+                    const Float4A place(lerpPoint(lowFoot, highFoot, part));
                     /* the answer first, stored behind the place (0xa676d5 to 0xa67710) */
                     const int isPlaceNear = distanceBetween(place, middle) <= contact->x;
                     ends[count] = place;

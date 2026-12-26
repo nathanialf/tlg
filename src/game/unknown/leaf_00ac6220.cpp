@@ -41,21 +41,19 @@ struct Mode00ac6220 { /* derived name */
     int unknown24;
 };
 
-// NONMATCHING: 78 bytes for 87. The base calls FUN_00abf840 and returns behind a frame (0xac6270) where this
-// jumps to it, and reads the owner's record a second time (0xac623d) ahead of the +0x90 test. The callee's type is
-// not the cause: a sibling's slot 2 joins the same call with a loaded pointer and jumps (0xac0fcf). Of the game's
-// small functions five keep a last call this way; the two that are rows do it for a returned structure
-// (FUN_00db99b0) and a loop made memset (FUN_00cffd00). Round 1290D: with FUN_00abf840's body in the link (mini with
-// leaf_00abf750.cpp and func_00503fb0.cpp) the same bytes. Suspected, no witness: an escaped local of stage 1.
+// NONMATCHING: 81 bytes for 87, all alike but the frame and the last call: the base calls FUN_00abf840
+// and returns behind a frame (0xac6270) where this jumps to it. The callee's type is not the cause: a
+// sibling's slot 2 joins the same call with a loaded pointer and jumps (0xac0fcf). The rowed
+// FUN_013f33a0 ends so because an address left the function in its own file and the link took it out
+// again (func_0102fcb0.cpp); what would do it here is not found.
 State00abf750 *FUN_00ac6220(Mode00ac6220 *self) /* derived name */
 {
     Object00abf490 *owner = self->unknown8;
-    Record00ac6220 *record = static_cast<Record00ac6220 *>(owner->owner);
-    if (record->unknown480 != 0) {
+    if (static_cast<Record00ac6220 *>(owner->owner)->unknown480 != 0) {
         return owner->unknown70;
     }
-    if (record->unknown90 != 0 || D_57c9390->unknown38->unknown900->unknown1e6 ||
-        self->unknown24 != 4) {
+    if (static_cast<Record00ac6220 *>(owner->owner)->unknown90 != 0 ||
+        D_57c9390->unknown38->unknown900->unknown1e6 || self->unknown24 != 4) {
         return 0;
     }
     return owner->FUN_00abf840();

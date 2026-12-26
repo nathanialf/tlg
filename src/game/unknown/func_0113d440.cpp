@@ -3930,11 +3930,13 @@ inline void Track016d5d38::turnHead()
      * ends, the way up counted for less than the way down */
     frame160.unknown0 = frames40.at(6).unknown0;
     frame160.unknown10.xyzw = look130->source0->frame1c8->unknown10.xyzw;
-    Float4A held160 = pointWithin(frame160, neck138->frames240[0].unknown0);
+    /* each kept lane by lane out of the point handed back (0x1118290 to 0x11182cd, 0x1118403 to 0x1118442) */
+    Float4A held160(
+        static_cast<const Float4Data &>(pointWithin(frame160, neck138->frames240[0].unknown0)));
     const Frame016c1128 &source160 = *neck138->look1a0->source0->frame1c8;
-    Float4A asked160 =
+    Float4A asked160(static_cast<const Float4Data &>(
         pointWithin(frame160, Float4A(placed(source160.unknown0, source160.unknown10.xyzw,
-                                             neck138->frames240[2].unknown0.unaligned())));
+                                             neck138->frames240[2].unknown0.unaligned())))));
     held160.y = (held160.y >= 0.0f ? 0.2f : 0.4f) * held160.y;
     asked160.y = (asked160.y >= 0.0f ? 0.2f : 0.4f) * asked160.y;
     const float heldLength =
@@ -4137,9 +4139,9 @@ static inline void carryOn(Frame016c1128 &placed, const Frame016c1128 &local)
 /* derived name: the step of the bird's gaze: nothing while its control is at rest; the keys of the
  * neck and of the track behind it from the model's pose, the four tracks after them the same way, then
  * the neck's elements and seven frames from the parameters at +0x460 */
-// NONMATCHING: written whole (0x1114f30 to 0x11249ff) and not equal: round 2700Q, 64,528 bytes of 64,207. Open: ours is
-// longer by 39 instructions at 0x1115f72 (FUN_0113e080 is called there, in line here) and by 14 at 0x11161a0; at 0x1117c62
-// the lower bound of a turn stands in the frame, in a register in the base.
+// NONMATCHING: written whole (0x1114f30 to 0x11249ff) and not equal: round 2702Q, 64,385 bytes of 64,207. Open: at 0x111601e
+// the base loads a unit rotation as two 64-bit words and stores four lanes, ours one vector; at 0x1117c62 the lower bound of
+// a turn stands in the frame, in a register in the base.
 void Object016c1640::FUN_01114f30()
 {
     Object016d5e30 &fade = member470;

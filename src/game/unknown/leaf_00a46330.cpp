@@ -16,7 +16,7 @@ extern const char D_15adb15[17];
  * object (0xa4665d, the hashed strings' slot) */
 static SoundSourceLiner *makeLiner(const Name &parentName, const Name &firstName,
                                    const Name &secondName, const Name &file, const Name &request,
-                                   bool looped)
+                                   int type)
 {
     Object016b85e0 *parent = findNamed<Object016b85e0>(parentName, D_5939080);
     Object016b85e0 *first = findNamed<Object016b85e0>(firstName, D_5939080);
@@ -29,7 +29,7 @@ static SoundSourceLiner *makeLiner(const Name &parentName, const Name &firstName
         return 0;
     liner->flags16 |= 1;
     liner->unknown24 |= 0x800;
-    liner->type = looped ? 4 : 3;
+    liner->type = type;
     liner->speedtype = 4;
     liner->file = file;
     liner->request = request;
@@ -47,12 +47,11 @@ static SoundSourceLiner *makeLiner(const Name &parentName, const Name &firstName
  * when there are six arguments), handed the second and third nodes
  * (FUN_00b51aa0) and put under the first (FUN_00c55dd0); its name's string
  * is pushed, 1 result, else none. */
-// NONMATCHING: 1,559 bytes for 1,600, 399 instructions for 424, 254 alike in a mini of 229 units (round
-// 2704C). The base's: the one way out of makeLiner() (0xa46833), the empty name in the hashed strings'
-// slot (0xa4665d), the guard's address loaded twice (0xa46341, 0xa46916). Left: the choice of the
-// liner's type is folded into the sixth argument's truth (3 and 4 are made where the argument is read);
-// the base keeps the truth (0xa464b5) and adds 3 at the store (0xa4670a, 0xa4670d). The registers (the
-// state in r12, the fifth name in edi) differ behind it.
+// NONMATCHING: 1,557 bytes for 1,600, 399 instructions for 424, 269 alike in a mini (round 2706C). The
+// base's: the one way out of makeLiner() (0xa46833), the empty name in the hashed strings' slot
+// (0xa4665d), the sixth argument's truth kept (0xa464b5) and 3 added at the store (0xa4670a, 0xa4670d).
+// Left, registers: the state in r12, the third name in r13d, the fifth in edi, D_17ac870's address held
+// (0xa464c9, 0xa466af); here the allocator splits the stack guard's address first and gives it r12.
 int FUN_00a46330(lua_State *state) /* derived name */
 {
     Name first = nameArgument(state, 1);
@@ -61,7 +60,12 @@ int FUN_00a46330(lua_State *state) /* derived name */
     Name fourth = nameArgument(state, 4);
     Name fifth = nameArgument(state, 5);
     bool sixth = argumentCount(state) == 6 ? toBoolean(state, 6) : false;
-    if (SoundSourceLiner *liner = makeLiner(first, second, third, fourth, fifth, sixth)) {
+    int type;
+    if (sixth)
+        type = 4;
+    else
+        type = 3;
+    if (SoundSourceLiner *liner = makeLiner(first, second, third, fourth, fifth, type)) {
         pushString(state, liner->name.string());
         return 1;
     }

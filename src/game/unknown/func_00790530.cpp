@@ -179,10 +179,9 @@ static void pointOfWay(Float4A *cut, const Float4A &plane, const Float4A &beside
  * left as it is in any other. The rotation at +0xc0 is the made rotation turned back (x, y and z
  * negated, w copied: 0x78ebd8 to 0x78ec36) times the start's (0x78ec3c), times the one at +0xb0
  * turned back the same way (0x78ec41 to 0x78ecaa), stored whole (0x78ecbe). */
-// NONMATCHING: every stretch of the base has its statements; 2,952 bytes of its 2,952, 565 of its 577
-// instructions alike with registers masked; not equal: the way's end is addressed ahead of the
-// products in the base (0x78e7ac), the found point's halves are the other way round (0x78e844 to
-// 0x78e8bc), and the reference's x is read again at the block's top (0x78eb10)
+// NONMATCHING: every stretch of the base has its statements; 2,952 bytes of its 2,952, 576 of its 577
+// instructions alike with registers masked; not equal: the reference's x is read again at the block's
+// top, into rdx (0x78eb10), and its y into the same register (0x78eb58)
 void Object016ad548::slot6(const Start00774760 *start)
 {
     Object00774560::slot6(start);
@@ -252,24 +251,28 @@ void Object016ad548::slot6(const Start00774760 *start)
     unknown130 = steps < all ? steps : all;
     if (unknown68->unknown1c14 == 7 && static_cast<int>(unknown130 - 1) < 0) {
         Record0136ad80 record;
-        const bool against =
+        /* the record's own type, as FUN_0078ef00 keeps its flag (made at 0x78e7ff, ahead of the
+         * second test at 0x78e801) */
+        const int against =
             reference.x * way.side.x + reference.y * way.side.y + reference.z * way.side.z < 0.0f;
+        /* the way's end is aimed at, its address taken ahead of the edge's store (0x78e7ac,
+         * 0x78e7e2), and the first point's put over it where the reference points along the
+         * side (0x78e805: the end's register is the one written); moved whole (0x78e812) */
+        const Float4A *aim = &way.end; /* derived name */
         record.edge = current;
         record.unknown4 = against;
-        /* the way's own point, chosen by address (0x78e805) and moved whole (0x78e812) */
-        record.target = against ? way.end : way.position;
+        if (!against)
+            aim = &way.position;
+        record.target = *aim;
         record.id = walker.id;
         record.unknownc = 0.1f;
         FUN_007a5270(&elements, &record);
         const PathPoint00b0bbf0 &found = walker.edges[record.found];
-        /* the point found is kept by value: its halves are read once (0x78e844,
-         * 0x78e848), the low one kept over the call (stored at 0x78e861, read
-         * again at 0x78e8a6; the high one stays in a register, read at 0x78e8ad);
-         * its aligned copy, stored by lanes at [rbp-0xb0] (0x78e868, 0x78e881,
-         * 0x78e887, 0x78e891), is handed on at 0x78e84c and read for the share behind the
-         * side's lanes (each product has the point's lane first, 0x78e8e0 to 0x78e8e8) */
-        const Float4 target = record.point;
-        const Float4A point(target);
+        /* the point found is copied lane by lane into an aligned local at [rbp-0xb0]
+         * (0x78e868, 0x78e881, 0x78e887, 0x78e891), handed on by its address (0x78e84c)
+         * and read for the share behind the side's lanes (each product has the point's
+         * lane first, 0x78e8e0 to 0x78e8e8) */
+        const Float4A point(record.point);
         FUN_0078ecf0(&found, point);
         /* the plane through the point found, made the same way (0x78e8c5 to 0x78e8f8) */
         const Float4A foundPlane(found.side.x, found.side.y, found.side.z,
