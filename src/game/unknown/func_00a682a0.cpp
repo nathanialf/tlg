@@ -126,17 +126,59 @@ void FUN_00a69120(int *index, float *distance, Float4A *place, const Float4A *fi
                   int groundMask, const void *unknown14,
                   const Owner05943280 *heap); /* derived name */
 
+/* derived name: a direction through a matrix's first three rows, made level (y is 0: 0x20cedf,
+ * 0x209c4a) and w 1 (0x20cec6), then of unit length over the vector constants (0x20cdcb to
+ * 0x20ce2a in FUN_0020c570; 0x209afb to 0x209cb5 in nearestToContact(), which the link took into
+ * FUN_00208ba0: two sites, and no address of its own). Both sites are this unit's, so it is this
+ * unit's own. That it is a function is inferred from the two sites */
+static inline Float4A levelBy(const Matrix01343ce0 &matrix, const Float4A &v) /* derived name */
+{
+    return normalized(
+        Float4A(v.x * matrix.rows[0].x + v.y * matrix.rows[1].x + v.z * matrix.rows[2].x, 0.0f,
+                v.x * matrix.rows[0].z + v.y * matrix.rows[1].z + v.z * matrix.rows[2].z, 1.0f));
+}
+
+/* not written. Declared from its one call here (0x20a11d), twenty-three arguments. In registers:
+ * the addresses of the job's three arrays (rdi, rsi, rdx: [rsp+0x258], [rsp+0x240], [rsp+0x228]:
+ * the records, the words and the results, by their first writers at 0x2097da, 0x209898 and
+ * 0x209949), the count (ecx, 0x20a112), FUN_00a68d00's answer (r8, 0x20a0bf) and 0 (r9d,
+ * 0x20a0de); the distance or the place along (xmm0) and the level direction's first and third
+ * lanes (xmm1, xmm2: 0x20a09d, 0x20a0a1). On the stack: the index (4 bytes, 0x20a0fb), the
+ * place's address (0x20a0f6), the task's triangles (0x20a0f1), the contacts (0x20a0e1), the
+ * contact's copy (0x20a0d9), the task's +0x40 (4 bytes, 0x20a0ba), whether the task's +0x44 is
+ * not above zero (0x20a091, 0x20a0ce, 0x20a0e6, 0x20a0fe), the task's +0x48 (4 bytes, 0x20a0b6),
+ * 0 (4 bytes, 0x20a115), the first word of the task's +0x68 (0x20a0b1), three words of it or -1
+ * (4 bytes each: 0x20a0a5, 0x20a078, 0x20a06d) and the heap (0x20a068). Inferred: where the three
+ * floats stand among the others (the registers do not say), which pointer is to a constant, what
+ * the two zeros are, that the flag is a bool and that nothing is handed back (0x20a122 on is not
+ * written; its body is not read) */
+void FUN_00a698e0(Array01343a80<Record01344560> *records, Array01343a80<u32> *words,
+                  Array01343a80<Record013398d0> *results, u32 number, void *unknown4,
+                  const void *unknown5, int index, float distance, Float4A *place, float levelX,
+                  float levelZ, const Array01343a80<Record00220c10> *triangles,
+                  Array01343a80<Record01344560> *contacts, const Record0020c3c0 *contact,
+                  int groundMask, bool unknown15, int unknown48, int unknown17,
+                  const void *unknown18, int unknown50, int unknown54, int unknown60,
+                  const Owner05943280 *heap); /* derived name */
+
 /* derived name: what the job of one record of a section's contacts (FUN_00208ba0,
  * leaf_00208ba0.cpp) does behind its arrays, 0x209abf on. It stands in this unit because its body
  * reads this file's own copies of the vector constants (VECTOR_EPSILON at 0x209b05, VECTOR_ONE at
  * 0x209b0d and 0x209b25: 0x5828b40 and 0x5828b50), which the initializer fills; the link inlined
  * it in FUN_00208ba0, its one caller, and the base holds no copy (config/inlined.base.txt).
- * Written to 0x20a02f: 0x20a036 on is not written, so the index, the distance and the place have
- * no reader yet */
+ * Written to FUN_00a698e0's call (0x20a11d): 0x20a122 on is not written. What it is handed by
+ * value the base reads ahead of 0x209abf, in this order: the task's +0x48 (0x209a09), its
+ * triangles (0x209a0e), its mask (0x209a13), its +0x44 (0x209a18), its triangle (0x209a1f) and
+ * three words of the task's +0x68, or -1 where it is null (0x209a4f, 0x209a52, 0x209a59;
+ * 0x209aae, 0x209aa3, 0x209a98); the three arrays by their addresses (0x20a102, 0x20a10a,
+ * 0x20a095) */
 void nearestToContact(Array01343a80<Record01344560> *contacts, const Record0020c3c0 *contact,
                       const Owner05943280 *heap, const void *unknown0,
-                      const Array01343a80<Record00220c10> *triangles, int groundMask, int triangle,
-                      const Float4A &direction) /* derived name */
+                      Array01343a80<Record01344560> *records, Array01343a80<u32> *words,
+                      Array01343a80<Record013398d0> *results, int unknown48,
+                      const Array01343a80<Record00220c10> *triangles, int groundMask,
+                      float unknown44, int triangle, const Float4A &direction, int unknown50,
+                      int unknown54, int unknown60) /* derived name */
 {
     /* one more than twenty for each unit of the contact's first float (0x209abf to 0x209af0: the
      * product made an unsigned number, 0x209aeb), with the contacts, the copy and the heap
@@ -185,6 +227,17 @@ void nearestToContact(Array01343a80<Record01344560> *contacts, const Record0020c
         FUN_00a69120(&index, &distance, &place, &behind, &ahead, &away, 1, number, answer, 0,
                      triangles, contacts, contact, groundMask, unknown0, heap);
     }
+
+    /* nothing nearest: no more is done (0x209fab, 0x209fad) */
+    if (index < 0)
+        return;
+
+    /* the three arrays filled from the place found (0x20a036 to 0x20a11d, twenty-three
+     * arguments): the task's +0x44 goes as whether it is not above zero (0x20a091, `setbe` at
+     * 0x20a0ce) */
+    FUN_00a698e0(records, words, results, number, answer, 0, index, distance, &place, level.x,
+                 level.z, triangles, contacts, contact, groundMask, !(unknown44 > 0.0f), unknown48,
+                 0, unknown0, unknown50, unknown54, unknown60, heap);
 }
 
 /* derived name: the angle in degrees between two directions of unit length, the cosine held to
@@ -261,7 +314,7 @@ void FUN_0020c570(Object016a77b0 *task) /* derived name */
                                   place.z - section->position.z, 1.0f);
             toward.normalize();
             if (toward.x != 0.0f || toward.y != 0.0f || toward.z != 0.0f) {
-                /* levelBy() is tlg_game_contactnearest0020c570.h's, which takes the lanes as the
+                /* levelBy() (this unit's own, above) takes the lanes as the
                  * record's own vector class: this unit's direction is of the other one */
                 const Float4A level =
                     levelBy(section->contact.back, Float4A(toward.x, toward.y, toward.z, toward.w));

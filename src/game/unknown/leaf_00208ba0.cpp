@@ -71,12 +71,11 @@ void FUN_00a67170(Array01343a80<Record01344560> *contacts, Array01343a80<u32> *f
 // task's +0x68 that the calls take, the two arrays, the contact's copy, the search for the task's
 // triangle, its nearest point, the copy's point moved off it, the copy's second four rows made
 // again as the inverse of its first four, the triangles met again, the blocks for two hundred
-// records, two hundred words and two results, which have no reader yet) and the one call of
-// nearestToContact() (func_00a682a0.cpp), which holds what stands behind 0x209abf as far as it is
-// written (to 0x20a02f, with the place on the triangle's record). The three blocks, the task's
-// +0x48 and +0x44 (0x209a09, 0x209a18) and the five words of what 0x209a2a reads (0x209a4f to
-// 0x209a5c) are not handed over yet: they have no reader in the text written; three other words
-// of +0x68 are not read yet.
+// records, two hundred words and two results) and the one call of nearestToContact()
+// (func_00a682a0.cpp), which holds what stands behind 0x209abf as far as it is written (to
+// FUN_00a698e0's call at 0x20a11d). Two of the five words that 0x209a4f to 0x209a5c read (+0x58
+// and +0x64, 0x209a55 and 0x209a5c) are not handed over yet: they have no reader in the text
+// written; three other words of +0x68 are not read yet.
 void FUN_00208ba0(Object016a7790 *task) /* derived name */
 {
     /* the calling worker's heap: the thread's number less one (0x208bd7 to 0x208be3, the index
@@ -154,8 +153,9 @@ void FUN_00208ba0(Object016a7790 *task) /* derived name */
 
     /* room for two hundred records on the worker's heap: the count 0 and the capacity 200 in one
      * store (0x2097d0, 0x2097e6), the heap's index or the thread's (0x2097ee to 0x20981b), the
-     * lock free (0x209822), the block of 200 * 0xc0 bytes made (0x20982d to 0x2098a4). Its first
-     * reader is the call at 0x20a102, not written yet */
+     * lock free (0x209822), the block of 200 * 0xc0 bytes made (0x20982d to 0x2098a4). It stands
+     * at [rsp+0x258] (0x2097da) and its first reader is FUN_00a698e0's call, by its address
+     * (0x20a102) */
     Array01343a80<Record01344560> records(200, heap);
     records.makeBlock();
 
@@ -168,19 +168,24 @@ void FUN_00208ba0(Object016a7790 *task) /* derived name */
      * 0x20993f and 0x209960; the block of 2 * 0x1c bytes, aligned to 4, 0x2099af to 0x2099fb).
      * Inferred: that the element is the section's result. It is main's one record of 0x1c bytes
      * with an alignment of 4 that this job is handed (the task's +0x18 is an array of them and
-     * the section keeps two for each contact, 0x133d0ff); the array's first reader (0x20a095) is
-     * not written yet */
+     * the section keeps two for each contact, 0x133d0ff); the array stands at [rsp+0x228]
+     * (0x209949) and its first reader is FUN_00a698e0's call, by its address (0x20a095) */
     Array01343a80<Record013398d0> results(2, heap);
     results.makeBlock();
 
     /* what stands behind the arrays (0x209abf to the function's end) is one function of
      * func_00a682a0.cpp, taken in here by the link: its places name THAT unit's copies of the
      * vector constants (0x209b05 and 0x209b0d: 0x5828b40 and 0x5828b50; 0x209b25: 0x5828b50). What
-     * it is handed by value is read here, ahead of its first call: the triangles (0x209a0e, kept
-     * at [rsp+0x1f0]), the mask (0x209a13, [rsp+0x1e0]) and the triangle, read anew (0x209a1f,
-     * kept in r12d) */
-    nearestToContact(&contacts, &contact, heap, unknown0, task->triangles, task->groundMask,
-                     task->triangle, task->direction);
+     * it is handed by value is read here, ahead of its first call, in this order: the task's
+     * +0x48 (0x209a09, kept at [rsp+0x140]), the triangles (0x209a0e, [rsp+0x1f0]), the mask
+     * (0x209a13, [rsp+0x1e0]), the task's +0x44 (0x209a18, [rsp+0x210]), the triangle, read anew
+     * (0x209a1f, kept in r12d), and three words of the task's +0x68 (0x209a4f, 0x209a52,
+     * 0x209a59), or -1 for each where the task has none: the pointer tested is the task's own,
+     * kept at [rsp+0x1c0] (0x208bf5, 0x208ca9, 0x209a2a, 0x209a4a), whichever record it is for */
+    nearestToContact(&contacts, &contact, heap, unknown0, &records, &words, &results,
+                     task->unknown48, task->triangles, task->groundMask, task->unknown44,
+                     task->triangle, task->direction, extra ? extra->unknown50 : -1,
+                     extra ? extra->unknown54 : -1, extra ? extra->unknown60 : -1);
 }
 
 /* a result for each triangle of the object that has an area: its corners and plane, its element, its
