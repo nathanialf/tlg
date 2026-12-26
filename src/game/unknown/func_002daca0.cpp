@@ -61,20 +61,20 @@ struct Holder002d7a90 { /* derived name */
 struct Owner002d7cd0; /* derived name: not traced */
 
 /* derived name: makes an object of the kind for the owner (not written) */
-Ref00503fb0<Object0075f0b0> FUN_002d7cd0(Owner002d7cd0 *owner);
+Ref00503fb0<PhysicsShapeSphere> FUN_002d7cd0(Owner002d7cd0 *owner);
 
 /* the type the objects are looked for by (leaf_00a05e80.cpp) */
 extern Type00503fb0 *D_5946d70;
 
 /* derived name: the colour into +0x50 when a lane is off by the tolerance
  * or more, the change marked (the first half of the object's takeVectors) */
-static inline void takeColour(Object0075f0b0 *object, const Float4A &colour)
+static inline void takeColour(PhysicsShape *object, const Float4A &colour)
 {
-    if (difference(object->vector50.x, colour.x) >= kTolerance ||
-        difference(object->vector50.y, colour.y) >= kTolerance ||
-        difference(object->vector50.z, colour.z) >= kTolerance ||
-        difference(object->vector50.w, colour.w) >= kTolerance) {
-        object->vector50 = colour;
+    if (difference(object->rotation.x, colour.x) >= kTolerance ||
+        difference(object->rotation.y, colour.y) >= kTolerance ||
+        difference(object->rotation.z, colour.z) >= kTolerance ||
+        difference(object->rotation.w, colour.w) >= kTolerance) {
+        object->rotation = colour;
         object->flags |= 1;
     }
 }
@@ -90,19 +90,20 @@ static inline void takeColour(Object0075f0b0 *object, const Float4A &colour)
 // wanted type in rdi, the counter in ebx: the found value joins in rax).
 void FUN_002d7a90(Owner002d7cd0 *owner, Holder002d7a90 *holder, float key) /* derived name */
 {
-    Object0075f0b0 *object = 0;
+    PhysicsShapeSphere *object = 0;
     for (unsigned i = 0; i < holder->objects350.size(); ++i) {
         Object016b9108 *candidate = holder->objects350.at(i);
-        if (isA(candidate, D_5946d70) && static_cast<Object0075f0b0 *>(candidate)->valuec8 == key) {
-            object = static_cast<Object0075f0b0 *>(candidate);
+        if (isA(candidate, D_5946d70) &&
+            static_cast<PhysicsShapeSphere *>(candidate)->radius == key) {
+            object = static_cast<PhysicsShapeSphere *>(candidate);
             break;
         }
     }
     if (!object)
         object = FUN_002d7cd0(owner).get();
-    if (fabsf(object->vector40.x) >= kTolerance || fabsf(object->vector40.y) >= kTolerance ||
-        fabsf(object->vector40.z) >= kTolerance) {
-        object->vector40 = Float4A(0.0f, 0.0f, 0.0f, 0.0f);
+    if (fabsf(object->translation.x) >= kTolerance || fabsf(object->translation.y) >= kTolerance ||
+        fabsf(object->translation.z) >= kTolerance) {
+        object->translation = Float4A(0.0f, 0.0f, 0.0f, 0.0f);
         object->flags |= 1;
     }
     takeColour(object, Float4A(VECTOR_W));

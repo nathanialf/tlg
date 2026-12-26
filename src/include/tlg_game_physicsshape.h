@@ -46,6 +46,12 @@ class PhysicsShape : public Object016b9108, public Base016d2068
         }
     }
 
+    /* derived name: the rotation taken where one of its four lanes is
+     * 0.0001 or more apart, then the translation where x, y or z is, each
+     * change marked. Defined in leaf_0075f0b0.cpp, whose FUN_0075ee90 holds
+     * it in line for a sphere and for a capsule */
+    void takeVectors(const Float4A &rotation_, const Float4A &translation_);
+
     u8 unknown38[0x8];
     Float4A translation; /* +0x40: "translation" */
     Float4A rotation;    /* +0x50: "rotation" */
@@ -111,6 +117,15 @@ class PhysicsShapeSphere : public PhysicsShape
         }
     }
 
+    /* the radius, then the rotation and the translation (FUN_0075ee90's
+     * shape of type 0, whose row holds this in line) */
+    void set(float radius_, const Float4A &rotation_,
+             const Float4A &translation_) /* derived name */
+    {
+        setRadius(radius_);
+        takeVectors(rotation_, translation_);
+    }
+
     float radius; /* +0xc8 */
 };
 
@@ -139,6 +154,16 @@ class PhysicsShapeCapsule : public PhysicsShape
             radius = value;
             flags |= 1;
         }
+    }
+
+    /* the half height and the radius, then the rotation and the translation
+     * (FUN_0075ee90's shape of type 2, whose row holds this in line) */
+    void set(float halfHeight_, float radius_, const Float4A &rotation_,
+             const Float4A &translation_) /* derived name */
+    {
+        setHalfHeight(halfHeight_);
+        setRadius(radius_);
+        takeVectors(rotation_, translation_);
     }
 
     float halfHeight; /* +0xc8 */

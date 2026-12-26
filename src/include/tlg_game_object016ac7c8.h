@@ -97,7 +97,7 @@ class Object016ac7c8 : public CharacterProxyExt /* derived name */
      * grows) */
     Object016b9108 *object() const /* derived name */
     {
-        return unknownb38;
+        return OverlapSensorExt;
     }
 
     /* the node held at +0xbf8, null when none is (leaf_00719ab0.cpp, the
@@ -157,7 +157,9 @@ class Object016ac7c8 : public CharacterProxyExt /* derived name */
     /* +0xb38: what slot 10 hands out: an object of a node (its node at +0x28 is read at 0x719f7b and
      * it is FUN_00c5a160's argument at 0x719f85), put under the character's node where it is under
      * another (FUN_00719c40) */
-    Object01343880 *unknownb38;
+    /* registered "OverlapSensorExt" (the class is tlg_game_rigidbodyext.h's); its shape at +0x68
+     * is read for FUN_0075ee90 at 0x71b7f1 */
+    class OverlapSensorExt *OverlapSensorExt;
     /* +0xb40, +0xb48, +0xb50: three queues of messages: the step takes the first's and the
      * second's (0x720aea, 0x72131b), or empties the first when no step is made (0x720640); slot 9
      * empties the first and the third (leaf_007204a0.cpp) */
@@ -383,7 +385,7 @@ static_assert(offsetof(Object016ac7c8, commands) == 0xe8 &&
                   offsetof(Object016ac7c8, lockad0) == 0xad0 &&
                   offsetof(Object016ac7c8, CustomProxyFlags) == 0xad8 &&
                   offsetof(Object016ac7c8, rayFilterTarget) == 0xaf8 &&
-                  offsetof(Object016ac7c8, unknownb38) == 0xb38 &&
+                  offsetof(Object016ac7c8, OverlapSensorExt) == 0xb38 &&
                   offsetof(Object016ac7c8, unknownb40) == 0xb40 &&
                   offsetof(Object016ac7c8, rotDelta) == 0xb90 &&
                   offsetof(Object016ac7c8, Entity) == 0xbf8 &&

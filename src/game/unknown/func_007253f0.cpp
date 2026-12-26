@@ -131,6 +131,11 @@ void FUN_01368190(Float4 *out, const Float4A &rotation, const Float4 &centre, co
  * step took (leaf_01367c70.cpp; called by FUN_00719c40 at 0x71b7c5) */
 void FUN_01367c70(AnimAssocTransitContext *context, Object016b9108 *target, float duration);
 
+/* a sensor's shape set from an association's FrontSensor fields (leaf_0075f0b0.cpp; called by
+ * FUN_00719c40 at 0x71b7fd) */
+void FUN_0075ee90(const Source0075ee90 *source, PhysicsShape *self, float scale, float second,
+                  float third);
+
 /* derived names: what "IsResetRequest" and "IsReleaseRequestAllSensor" ask for (0x7249c5, 0x7249e0). Not written */
 void FUN_007196a0(Object016ac7c8 *self);
 void FUN_00733470(Object016ac7c8 *self);
@@ -230,9 +235,9 @@ static inline void commandAll(Object016a76f8 *geometry, int kind) /* derived nam
  * (0x719e7a joins at 0x719ee9, ahead of 0x719f01). To 0x71a0ef: the object at +0xb38 put under the
  * node where it is under another, a mass asked for given to the body, the four nodes of the
  * character's own put under its node. */
-// NONMATCHING: written to the association's transit (the call at 0x71b7c5, to 0x71b7ca) of
-// 0x719c40 to 0x71f1f8. What stands behind it (the shape parameters' update under
-// "IsAllowShapeParameterUpdate", 0x71b7ca to 0x71b802, and on to 0x71e810) is not written, and so
+// NONMATCHING: written to the shape parameters' update under "IsAllowShapeParameterUpdate" (the
+// call at 0x71b7fd, to 0x71b802) of 0x719c40 to 0x71f1f8. What stands behind it (the name
+// table's emptying, 0x71b802 to 0x71b8bd, and on to 0x71e810) is not written, and so
 // the state made at 0x71b755 to 0x71b7ac has no reader in this text yet (the base keeps it at
 // [rsp + 0x30] for 0x71bd49 on), nor has the byte the base sets at 0x71b7d2. The two names'
 // second argument is `false`: the zero in ecx where
@@ -279,9 +284,9 @@ void Object016ac7c8::FUN_00719c40(float elapsed)
     unknownb68 = snooper ? snooper->requests4c & 1 : 1;
     /* 0x719f74 to 0x71a02c: taken out of the node it is under (FUN_00c5a160), then added to this
      * one under the world's write lock */
-    if (unknownb38->node != holder) {
-        FUN_00c5a160(unknownb38);
-        addLocked(holder, unknownb38);
+    if (OverlapSensorExt->node != holder) {
+        FUN_00c5a160(OverlapSensorExt);
+        addLocked(holder, OverlapSensorExt);
     }
     /* 0x71a02c to 0x71a08f: none is asked where it is below zero (`ja` at 0x71a03d: whatever is
      * not below zero is given); read again behind the body's stores (0x71a070) */
@@ -498,6 +503,13 @@ void Object016ac7c8::FUN_00719c40(float elapsed)
                     }
                 }
                 FUN_01367c70(&transitContext, association, elapsed);
+                /* 0x71b7ca to 0x71b802: where the registered IsAllowShapeParameterUpdate is set,
+                 * the sensor's shape (the OverlapSensorExt's, +0x68 read at 0x71b7f1) takes the
+                 * association's FrontSensor fields, each factor 1.0 (the call at 0x71b7fd). The
+                 * byte the base sets at 0x71b7d2 is not written: its reader was not read */
+                if (IsAllowShapeParameterUpdate)
+                    FUN_0075ee90(&association->FrontSensor, OverlapSensorExt->PhysicsShape.get(),
+                                 1.0f, 1.0f, 1.0f);
             }
         }
     }
@@ -753,7 +765,7 @@ void Object016ac7c8::FUN_007204d0(float elapsed)
             if (message.get()->second() == bodye80.get()->name) {
                 if (message.get()->first() == D_5826494)
                     step.messages140.push(message);
-            } else if (message.get()->second() == unknownb38->name) {
+            } else if (message.get()->second() == OverlapSensorExt->name) {
                 step.messages128.push(message);
             } else if (message.get()->first() == flagKind) {
                 flagged = 1;

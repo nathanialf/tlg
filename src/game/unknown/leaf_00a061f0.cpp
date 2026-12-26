@@ -7,46 +7,65 @@
  * values of the object's own kind, then the two vectors and the value at
  * +0x60. Called by FUN_00b02470 (three objects from one, 0xb02dec) and the
  * function at 0x704230. */
-// NONMATCHING: 109/141, 732 bytes for 729: kind 1's vector: the base forms the other's address once (`lea rax, [rsi+0xd0]` before the first compare) and reads y and the copy's source through it (`[rax+4]`, `vmovaps xmm0, [rax]` before the destination's lea); the build folds both into rsi+0xd4 and forms the two leas at the copy. The rest (the jump table, the other copies' lea order, the four-lane colour) is the base's.
-void FUN_00a061f0(Object0075f0b0 *self, const Object0075f0b0 *other)
+// NONMATCHING: 13/141, 794 bytes for 729 (run c30 of round 2626F, the first measure over main's PhysicsShape classes: type 1's member is the box's registered FieldVector). With a Float4A at +0xd0 the note before read 109/141 and 732 bytes: the base forms the other's address once (`lea rax, [rsi+0xd0]` before the first compare) and reads y and the copy's source through it (`[rax+4]`, `vmovaps xmm0, [rax]` before the destination's lea). What this text's build makes there was not read in round 2626F.
+void FUN_00a061f0(PhysicsShape *self, const PhysicsShape *other)
 {
-    switch (self->kind) {
+    switch (self->shapeType) {
     case 0:
-        self->follow(self->valuec8, other->valuec8);
+        static_cast<PhysicsShapeSphere *>(self)->setRadius(
+            static_cast<const PhysicsShapeSphere *>(other)->radius);
         break;
     case 1: {
-        const Float4A &direction = other->vectord0;
-        if (difference(self->vectord0.x, direction.x) >= kTolerance ||
-            difference(self->vectord0.y, direction.y) >= kTolerance ||
-            difference(self->vectord0.z, direction.z) >= kTolerance) {
-            self->vectord0 = direction;
+        const FieldVector &halfSize = static_cast<const PhysicsShapeBox *>(other)->halfSize;
+        if (difference(static_cast<PhysicsShapeBox *>(self)->halfSize.v[0], halfSize.v[0]) >=
+                kTolerance ||
+            difference(static_cast<PhysicsShapeBox *>(self)->halfSize.v[1], halfSize.v[1]) >=
+                kTolerance ||
+            difference(static_cast<PhysicsShapeBox *>(self)->halfSize.v[2], halfSize.v[2]) >=
+                kTolerance) {
+            static_cast<PhysicsShapeBox *>(self)->halfSize = halfSize;
             self->flags |= 1;
         }
         break;
     }
     case 2:
-        self->follow(self->valuec8, other->valuec8);
-        self->follow(self->valuecc, other->valuecc);
+        static_cast<PhysicsShapeCapsule *>(self)->setHalfHeight(
+            static_cast<const PhysicsShapeCapsule *>(other)->halfHeight);
+        static_cast<PhysicsShapeCapsule *>(self)->setRadius(
+            static_cast<const PhysicsShapeCapsule *>(other)->radius);
         break;
     case 3:
-        self->follow(self->valuec8, other->valuec8);
-        self->follow(self->valuecc, other->valuecc);
+        if (fabsf(static_cast<PhysicsShapeCylinder *>(self)->halfHeight -
+                  static_cast<const PhysicsShapeCylinder *>(other)->halfHeight) > kTolerance) {
+            static_cast<PhysicsShapeCylinder *>(self)->halfHeight =
+                static_cast<const PhysicsShapeCylinder *>(other)->halfHeight;
+            self->flags |= 1;
+        }
+        if (fabsf(static_cast<PhysicsShapeCylinder *>(self)->radius -
+                  static_cast<const PhysicsShapeCylinder *>(other)->radius) > kTolerance) {
+            static_cast<PhysicsShapeCylinder *>(self)->radius =
+                static_cast<const PhysicsShapeCylinder *>(other)->radius;
+            self->flags |= 1;
+        }
         break;
     }
-    const Float4A &vector = other->vector40;
-    if (difference(self->vector40.x, vector.x) >= kTolerance ||
-        difference(self->vector40.y, vector.y) >= kTolerance ||
-        difference(self->vector40.z, vector.z) >= kTolerance) {
-        self->vector40 = vector;
+    const Float4A &translation = other->translation;
+    if (difference(self->translation.x, translation.x) >= kTolerance ||
+        difference(self->translation.y, translation.y) >= kTolerance ||
+        difference(self->translation.z, translation.z) >= kTolerance) {
+        self->translation = translation;
         self->flags |= 1;
     }
-    const Float4A &colour = other->vector50;
-    if (difference(self->vector50.x, colour.x) >= kTolerance ||
-        difference(self->vector50.y, colour.y) >= kTolerance ||
-        difference(self->vector50.z, colour.z) >= kTolerance ||
-        difference(self->vector50.w, colour.w) >= kTolerance) {
-        self->vector50 = colour;
+    const Float4A &rotation = other->rotation;
+    if (difference(self->rotation.x, rotation.x) >= kTolerance ||
+        difference(self->rotation.y, rotation.y) >= kTolerance ||
+        difference(self->rotation.z, rotation.z) >= kTolerance ||
+        difference(self->rotation.w, rotation.w) >= kTolerance) {
+        self->rotation = rotation;
         self->flags |= 1;
     }
-    self->follow(self->value60, other->value60);
+    if (fabsf(self->scale - other->scale) > kTolerance) {
+        self->scale = other->scale;
+        self->flags |= 1;
+    }
 }

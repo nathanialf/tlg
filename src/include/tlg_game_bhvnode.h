@@ -25,6 +25,7 @@
 #include "tlg_game_object016b7c98.h"
 #include "tlg_game_object016b9108.h"
 #include "tlg_game_readlock.h"
+#include "tlg_math.h"
 
 class Object016b85e0;
 
@@ -159,6 +160,20 @@ class AnimationClip : public BhvNode
  * found (1,942 bytes, not written; its third argument is zero from slot 7) */
 Object016b7a40 *FUN_00be0220(AnimationClip *self, const Name &name, Object016b85e0 *node);
 
+/* derived name: what a sensor's shape is set from (FUN_0075ee90,
+ * leaf_0075f0b0.cpp): the four fields an association registers at +0x1d0,
+ * +0x1e0, +0x1f0 and +0x1f4 as "FrontSensor_Rotation",
+ * "FrontSensor_Translation", "FrontSensor_halfHeight" and
+ * "FrontSensor_Radius". The field names are the registered names behind the
+ * prefix; that the developers held the four as one record is inferred from
+ * the one address FUN_00719c40 hands on (0x71b7ca to 0x71b7fd) */
+struct Source0075ee90 {     /* derived name */
+    Float4Data Rotation;    /* +0x0 */
+    Float4Data Translation; /* +0x10: scaled by the first factor, its w as it is */
+    float halfHeight;       /* +0x20: scaled by the third factor */
+    float Radius;           /* +0x24: scaled by the second factor */
+};
+
 /* the registered "AnimationAssociationData" (FUN_00ad9d20, 0xae5919; 0x210):
  * a clip's association, its proxy state read for the demo test
  * (FUN_002dbfe0: 36 to 38) */
@@ -167,7 +182,9 @@ class AnimationAssociationData : public Object016b9108
   public:
     Name controlMode; /* +0x24: "ControlMode" */
     int proxyState;   /* +0x28: "ProxyState" */
-    u8 unknown2c[0x210 - 0x2c];
+    u8 unknown2c[0x1d0 - 0x2c];
+    Source0075ee90 FrontSensor; /* +0x1d0: "FrontSensor_..." (above); derived name */
+    u8 unknown1f8[0x210 - 0x1f8];
 };
 
 /* the registered "PhysicsAssociationData" (FUN_005ccd60, 0x5d05f7; 0x30
