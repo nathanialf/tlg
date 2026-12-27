@@ -140,3 +140,5 @@ _ZN10ChunkStackI18BlockScope016bb0c0Li16ELi2EE8previousENS1_12BackIteratorE
 # The turn between two edges of FUN_007a5270 (leaf_007a5270.cpp, a draft), a function of its own inlined at the link (frame witness 0x7a5444, 0x7a54db):
 _Z11turnBetweenRK7Float4ARK17PathPoint00b0bbf0S1_S4_
 _Z14findImpactListPK14Object016ac7c8PK22PhysicsAssociationData
+# How far one point is from another, a function of end_distance.cpp, in line in FUN_007a4c40, FUN_007a4fa0 (0x7a5039, 0x7a5174) and FUN_007a5aa0
+_Z21distanceBetweenPointsffffff

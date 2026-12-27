@@ -1,145 +1,71 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
-#include "tlg_math.h"
-#include "tlg_types.h"
+#include "tlg_game_object016b2430.h"
+#include "tlg_game_object016b2930.h"
 #include "tlg_game_request00912740.h"
+#include "tlg_math.h"
 
 extern const Float4Data FLOAT4_ZERO; /* derived name: float4_points.cpp */
 
-/* derived names: a request cast down from a point by an offset, 0x90 bytes:
- * what it hit comes back in +0x44 (1 for a hit) and the point at +0x50 */
-class DownRay00a7beb0 : public Request00912740 /* derived name */
-{
-  public:
-    u8 unknownc[0x4];
-    Float4A from;       /* +0x10 */
-    Float4A offset;     /* +0x20 */
-    float unknown30[4]; /* +0x30 */
-    int unknown40;      /* +0x40 */
-    int hit;            /* +0x44 */
-    u8 unknown48[0x8];
-    Float4A hitPoint; /* +0x50 */
-    int unknown60;    /* +0x60 */
-    u8 unknown64[0xc];
-    int unknown70; /* +0x70 */
-    u8 unknown74[0xc];
-    int unknown80; /* +0x80 */
-    u8 unknown84[0xc];
-};
-
-/* derived names: a request along a segment, 0xb0 bytes from +0x180: a hit
- * at +0x58 gives the fraction at +0x5c, else +0x70 and +0x90 together give
- * a whole one */
-class SegmentRay00a7beb0 : public Request00912740 /* derived name */
-{
-  public:
-    u8 unknownc[0x4];
-    Float4A from;  /* +0x10 */
-    Float4A to;    /* +0x20 */
-    int unknown30; /* +0x30 */
-    int unknown34; /* +0x34 */
-    int unknown38; /* +0x38 */
-    u8 unknown3c[0x14];
-    int unknown50;    /* +0x50 */
-    int unknown54;    /* +0x54 */
-    int hit;          /* +0x58 */
-    float fraction;   /* +0x5c */
-    int unknown60[4]; /* +0x60 */
-    int unknown70;    /* +0x70 */
-    u8 unknown74[0x1c];
-    int unknown90; /* +0x90 */
-    u8 unknown94[0x1c];
-};
-
-/* derived names: a segment of the list the caller hands over, 0xb0 bytes */
-struct Segment00a7beb0 { /* derived name */
-    Float4A from;        /* +0x0 */
-    Float4A to;          /* +0x10 */
-    u8 unknown20[0x90];
-};
-
-/* derived names: the world the requests go to, at +0x118 */
-struct World00a7beb0 { /* derived name */
-    u8 unknown0[0x118];
-    Mesh00912740 *target; /* +0x118 */
-};
-
-struct Object00a7beb0 { /* derived name */
-    u8 unknown0[0x24];
-    float weight;   /* +0x24 */
-    unsigned count; /* +0x28 */
-    u8 unknown2c[0x24];
-    Float4A position; /* +0x50 */
-    u8 unknown60[0x80];
-    int grounded; /* +0xe0 */
-    u8 unknowne4[0x4];
-    int state; /* +0xe8 */
-    u8 unknownec[0x4];
-    DownRay00a7beb0 down;       /* +0xf0 */
-    SegmentRay00a7beb0 segment; /* +0x180 */
-};
-
-/* derived name: in state 1, whether the object stands where a ray cast down
- * from its position lands (x and z the same), then each segment's weight:
- * the object's own, times what the segment request finds when the object
+/* derived name: in state 1, whether the point at +0x50 stands where a ray
+ * cast down from it lands (x and z the same), then each ray's weight: the
+ * length at +0x24, times what the segment request finds when the point
  * stands, written to weights[i] */
-// NONMATCHING: 525 bytes for 525, 98 of 102: the three null tests come segments, weights, world here, whatever
-// their order in the text, where the base asks the world, the weights, then the segments (0xa7beca to 0xa7bedf),
+// NONMATCHING: 525 bytes for 525, 98 of 102: the three null tests come members, weights, holder here, whatever
+// their order in the text, where the base asks the holder, the weights, then the members (0xa7beca to 0xa7bedf),
 // and moves its second and third arguments the other way about (0xa7bec1, 0xa7bec4)
-void FUN_00a7beb0(Object00a7beb0 *self, const Segment00a7beb0 *segments, float *weights,
-                  const World00a7beb0 *world)
+void Object016b2430::FUN_00a7beb0(const Member013455b0 *members, float *weights,
+                                  const Object016b2930 *holder)
 {
-    if (!world || !weights || !segments || self->state != 1)
+    static_assert(__builtin_offsetof(Object016b2430, unknowne0) == 0xe0 &&
+                      __builtin_offsetof(Object016b2430, memberf0) == 0xf0 &&
+                      __builtin_offsetof(Object016b2430, member180) == 0x180,
+                  "Object016b2430::unknowne0");
+    if (!holder || !weights || !members || unknowne8 != 1)
         return;
-    self->grounded = 0;
-    Mesh00912740 *target = world->target;
-    if (target) {
-        DownRay00a7beb0 &down = self->down;
-        _mm_store_ps(&down.from.x, self->position.vector());
-        down.offset = Float4A(0.0f, 10.0f, 0.0f, 1.0f);
-        down.unknown30[0] = 0.0f;
-        down.unknown30[1] = 0.0f;
-        down.unknown30[2] = 0.0f;
-        down.unknown30[3] = 0.0f;
+    unknowne0 = 0;
+    Mesh00912740 *mesh = holder->navmesh.get();
+    if (mesh) {
+        Object0134a810 &down = memberf0;
+        _mm_store_ps(&down.unknown10.x, unknown50.vector());
+        down.unknown20 = Float4A(0.0f, 10.0f, 0.0f, 1.0f);
+        down.unknown30 = 0;
+        down.unknown38 = 0;
+        down.unknown3c = 0.0f;
         down.unknown40 = 1;
-        down.hit = 0;
-        down.hitPoint = FLOAT4_ZERO;
-        down.unknown80 = 0;
-        down.unknown70 = 0;
+        down.unknown44 = 0;
+        reinterpret_cast<Float4A &>(down.hit) = FLOAT4_ZERO; /* one aligned store (0xa7bf63) */
+        down.areaId = 0;
+        down.vectors.removeAll();
         down.unknown60 = 0;
-        FUN_00912740(target, &down);
-        if (down.hit == 1 && down.hitPoint.x == self->position.x &&
-            down.hitPoint.z == self->position.z)
-            self->grounded = 1;
+        FUN_00912740(mesh, &down);
+        if (down.unknown44 == 1 && down.hit.x == unknown50.x && down.hit.z == unknown50.z)
+            unknowne0 = 1;
     }
-    for (unsigned i = 0; i < self->count; ++i) {
-        weights[i] = self->weight;
-        if (self->grounded != 1)
+    for (unsigned i = 0; i < unknown28; ++i) {
+        weights[i] = unknown24;
+        if (unknowne0 != 1)
             continue;
-        SegmentRay00a7beb0 &segment = self->segment;
-        segment.from = segments[i].from;
-        segment.to = segments[i].to;
+        Object016c7368 &segment = member180;
+        segment.unknown10 = members[i].rotation0;
+        segment.unknown20 = members[i].rotation10;
         segment.unknown30 = 0;
-        segment.unknown34 = 0;
         segment.unknown38 = 0;
         segment.unknown50 = 0;
-        segment.unknown54 = 0;
-        segment.hit = 0;
-        segment.fraction = 0.0f;
-        segment.unknown60[0] = 0;
-        segment.unknown60[1] = 0;
-        segment.unknown60[2] = 0;
-        segment.unknown60[3] = 0;
+        segment.unknown54 = 0.0f;
+        segment.found = 0;
+        segment.hitTime = 0.0f;
+        segment.hitNormal.set(0.0f, 0.0f, 0.0f, 0.0f);
         segment.unknown70 = 0;
         segment.unknown90 = 0;
-        FUN_00912740(target, &segment);
+        FUN_00912740(mesh, &segment);
         float found;
-        if (segment.hit)
-            found = segment.fraction;
+        if (segment.found)
+            found = segment.hitTime;
         else if (segment.unknown70 && segment.unknown90)
             found = 1.0f;
         else
             found = 0.0f;
         weights[i] *= found;
     }
-    self->state = 1;
+    unknowne8 = 1;
 }

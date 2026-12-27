@@ -1,9 +1,6 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_compiler00da5b20.h"
 
-// NONMATCHING: 2959 bytes of 2959, 633/654: the two walks keep the event's place and its chunk in the other order (0xdb4baf,
-// 0xdb4bb2, 0xdb553c, 0xdb553e, 0xdb5651, 0xdb5655) and r12 and r15 with it; with the replay written first (count < 2) both walks
-// are the base's by register, but the branch and the blocks are not (0xdb4b26, 0xdb4b29)
 /* derived name: closes the log on top of the recorder's stack: with a log
  * below it, its events are appended to that one (which then waits for one
  * event more unless the last appended closes a level, 0x80); with none,
@@ -14,17 +11,8 @@
 void FUN_00db4b00(Object016bb578 *self) /* derived name */
 {
     EventLog016bb578 *log = self->logs.top;
-    if (self->logs.count >= 2) {
-        EventLog016bb578 &below = self->logs.at(self->logs.count - 2);
-        ChunkStack<Event016bb0c0, 32>::Iterator it = log->events.begin();
-        while (it.get()) {
-            below.events.push(*it.get());
-            if (it.next() == it.end())
-                it.clear();
-        }
-        if (below.events.top->kind != 0x80)
-            ++below.pending;
-    } else {
+    EventLog016bb578 *below = self->logs.count >= 2 ? &self->logs.at(self->logs.count - 2) : 0;
+    if (!below) {
         self->listener->setSource(&self->replaySource);
         ChunkStack<Event016bb0c0, 32>::Iterator it = log->events.begin();
         while (Event016bb0c0 *e = it.get()) {
@@ -477,6 +465,15 @@ void FUN_00db4b00(Object016bb578 *self) /* derived name */
                 it.clear();
         }
         self->listener->setSource(self->source);
+    } else {
+        ChunkStack<Event016bb0c0, 32>::Iterator it = log->events.begin();
+        while (it.get()) {
+            below->events.push(*it.get());
+            if (it.next() == it.end())
+                it.clear();
+        }
+        if (below->events.top->kind != 0x80)
+            ++below->pending;
     }
     self->logs.destroyTop();
 }

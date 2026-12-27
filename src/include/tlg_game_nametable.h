@@ -121,22 +121,7 @@ template <class E, size_t N> class NameTable /* derived name */
      * out as remove() above takes one (FUN_0072d130: the hash alone picks
      * the bucket, `mov eax, edx; and eax, 0x1f`; then `cmp [rbx], edx` and
      * `cmp [rbx+4], esi`) */
-    void remove(unsigned index, unsigned hash) /* derived name */
-    {
-        E *previous = 0;
-        for (E *entry = buckets[hash % N]; entry; previous = entry, entry = entry->next)
-            if (entry->hash == hash && entry->name.index == index) {
-                if (previous)
-                    previous->next = entry->next;
-                else
-                    buckets[hash % N] = entry->next;
-                entry->~E();
-                entry->next = pool.freeList;
-                pool.freeList = entry;
-                --count;
-                return;
-            }
-    }
+    void remove(unsigned index, unsigned hash); /* derived name */
 
     /* the entry of a hash, the names not compared (FUN_00c63e20), null for
      * none */
@@ -444,6 +429,23 @@ template <class E, size_t N> class NameTable /* derived name */
     Pool pool; /* +N*8 */ /* derived name */
     u32 count;            /* +N*8 + 0x18 */
 };
+
+template <class E, size_t N> void NameTable<E, N>::remove(unsigned index, unsigned hash)
+{
+    E *previous = 0;
+    for (E *entry = buckets[hash % N]; entry; previous = entry, entry = entry->next)
+        if (entry->hash == hash && entry->name.index == index) {
+            if (previous)
+                previous->next = entry->next;
+            else
+                buckets[hash % N] = entry->next;
+            entry->~E();
+            entry->next = pool.freeList;
+            pool.freeList = entry;
+            --count;
+            return;
+        }
+}
 
 template <class E, size_t N>
 template <class T>

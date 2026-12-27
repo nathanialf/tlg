@@ -17,8 +17,8 @@ struct Object013d02c0 { /* derived name */
     Target013d02c0 *unknown8;
 };
 
-bool FUN_013d02c0(Object013d02c0 *self, const Float4 *point, const Pair013d02c0 *pair, int *index,
-                  int *end) /* derived name */
+int FUN_013d02c0(Object013d02c0 *self, const Float4 *point, const Pair013d02c0 *pair, int *index,
+                 int *end) /* derived name */
 {
     return FUN_007a4c40(self->unknown8, point, pair->skipped, pair->count, index, end);
 }

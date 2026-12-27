@@ -66,15 +66,14 @@ class Object0134a810 : public Request00912740 /* derived name */
      * one 16-byte store with the array's (0x134b551) */
     Float4 hit;
 
-  private:
-    int unknown60; /* +0x60 */
+    int unknown60; /* +0x60: zero again before a second search (0xa7bf6b) */
     /* +0x68: its block released by the destructor. Inferred: Float4A, as the
      * points of "Ai2DrawPolygon"'s command are (tlg_game_command003e4440.h);
      * a plain vector's size and alignment are the same, but its copy in
-     * FUN_00b36600 leaves no test of the count behind */
+     * FUN_00b36600 leaves no test of the count behind. Emptied before a
+     * second search (its count at 0xa7bf59) */
     Array01343a80<Float4A> vectors;
 
-  public:
     /* +0x80: pushed as "areaId" by FUN_003e5050 when its fourth argument
      * (the int at +0x38) is not zero */
     int areaId;

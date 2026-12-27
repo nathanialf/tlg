@@ -28,8 +28,8 @@ struct Target013d02c0 { /* derived name */
 };
 
 /* derived name: the nearest open end (leaf_007a4c40.cpp) */
-bool FUN_007a4c40(Target013d02c0 *target, const Float4 *point, const int *skipped,
-                  unsigned skippedCount, int *index, int *end);
+int FUN_007a4c40(Target013d02c0 *target, const Float4 *point, const int *skipped,
+                 unsigned skippedCount, int *index, int *end);
 
 /* derived name: the nearest end whose flag is not set (leaf_007a4fa0.cpp) */
 int FUN_007a4fa0(Target013d02c0 *target, float x, float y, float z, const int *skipped,

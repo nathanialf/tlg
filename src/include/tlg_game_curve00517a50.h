@@ -3,6 +3,7 @@
 #ifndef TLG_GAME_CURVE00517A50_H
 #define TLG_GAME_CURVE00517A50_H
 
+#include "tlg_game_float4a_sums.h"
 #include "tlg_math.h"
 #include "tlg_types.h"
 
@@ -13,16 +14,6 @@
 static inline Float4A operator-(const Float4A &a, Float4A b)
 {
     return Float4A(a.x - b.x, a.y - b.y, a.z - b.z, a.w);
-}
-
-static inline Float4A operator+(const Float4A &a, Float4A b)
-{
-    return Float4A(a.x + b.x, a.y + b.y, a.z + b.z, a.w);
-}
-
-static inline Float4A operator*(const Float4A &a, float scale)
-{
-    return Float4A(a.x * scale, a.y * scale, a.z * scale, a.w);
 }
 
 /* derived names: the point at `t` of the cubic Bezier curve from `from` to `to` whose inner control

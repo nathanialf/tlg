@@ -4,6 +4,9 @@
 #include "tlg_game_scriptcode.h"
 #include "tlg_types.h"
 
+/* the logs' element at an index, for FUN_00db4b00 */
+template EventLog016bb578 &ChunkStack<EventLog016bb578, 4, 1>::at(u32);
+
 /* FUN_00db4100: the replay source made from the source, then the names of the list
  * counted and each interned in the state's table of names */
 Object016bb578::Object016bb578(lua_State *state_, Listener016bb0c0 *listener_,
@@ -27,9 +30,7 @@ Object016bb578::Object016bb578(lua_State *state_, Listener016bb0c0 *listener_,
     }
 }
 
-// NONMATCHING: 615 bytes for 615, 89/151: the walk is the base's but for one way back: the base makes the
-// element's copy in the step's own arm (`mov rax, r12` at 0xdb43f2) and jumps to the compare at 0xdb4330;
-// this build jumps to the copy the other arm makes (+0x197); the deleting destructor FUN_00db44f0 is equal
+/* FUN_00db4280: the strings given back, then the logs */
 Object016bb578::~Object016bb578()
 {
     if (strings) {

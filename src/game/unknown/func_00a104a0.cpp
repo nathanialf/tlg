@@ -13,6 +13,7 @@
 #include "tlg_game_object016c7cb8.h"
 #include "tlg_game_rigidbodyext.h"
 #include "tlg_game_transform00c587f0.h"
+#include "tlg_game_transformpoint.h"
 #include "tlg_game_object01388080.h"
 #include "tlg_game_vector.h"
 
@@ -120,16 +121,6 @@ struct WindPush00a092d0 {
 template <class V> static inline Float4 scaledBy(const V &v, float scale)
 {
     return Float4(v.x * scale, v.y * scale, v.z * scale, v.w);
-}
-
-/* derived name: a point given in a node's space taken through the node's
- * matrix */
-static inline Float4 transformPoint(const Matrix01343890 &matrix, const Float4 &point)
-{
-    const Float4A *m = matrix.rows;
-    return Float4(point.x * m[0][0] + point.y * m[1][0] + point.z * m[2][0] + m[3][0],
-                  point.x * m[0][1] + point.y * m[1][1] + point.z * m[2][1] + m[3][1],
-                  point.x * m[0][2] + point.y * m[1][2] + point.z * m[2][2] + m[3][2], 1.0f);
 }
 
 /* derived name: the command of kind 7 queued for the body of a name a force

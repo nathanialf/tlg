@@ -33,7 +33,7 @@ class Item016b6ac8 : public Object016b9108 /* derived name */
  * (the creator clears +0x38 to +0x48 before the vptr store, 0xb563b5;
  * FUN_00a50a90 puts the object in its list through it). Slots 7 to 10 are its own (FUN_00b5bc40, FUN_00b5bc80,
  * FUN_00b5db20, FUN_00b5db10; the matched ones written as free functions on
- * views of their own) and are not declared here. */
+ * views of their own); 7 and 8 are not declared here. */
 class Object016b6ac8 : public Object01343880, public Base016d2068 /* derived name */
 {
   public:
@@ -47,6 +47,8 @@ class Object016b6ac8 : public Object01343880, public Base016d2068 /* derived nam
     Object016b6ac8(const Name &name);
 
     virtual ~Object016b6ac8(); /* FUN_00b5b3f0 */
+    virtual void slot9();      /* derived name; FUN_00b5db20 */
+    virtual void slot10();     /* derived name; FUN_00b5db10 */
 
     /* the node's "_snd_buss" records replaced by a new one */
     void FUN_00b5bc90();

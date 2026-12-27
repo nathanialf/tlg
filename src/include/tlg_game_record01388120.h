@@ -6,6 +6,7 @@
 #include "tlg_math.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object016b9108.h"
+#include "tlg_game_projectiles00a14760.h"
 
 /* derived names: a record FUN_009f8e00, FUN_009f9c50 and FUN_009fa9f0
  * destroy: five counted references, one at +0xa8 and four from +0xc0; the
@@ -23,7 +24,8 @@ struct Record01388120 /* derived name */
     u8 unknownb0[0x10];
     Ref00503fb0<Object016b9108> heldc0; /* +0xc0 */
     Ref00503fb0<Object016b9108> heldc8; /* +0xc8 */
-    Ref00503fb0<Object016b9108> heldd0; /* +0xd0 */
+    /* +0xd0: the projectile FUN_009ff4d0 lists (`imul rdx, rax, 0xf0; mov rcx, [rcx + rdx + 0xd0]`) */
+    Ref00503fb0<Projectile00a14760> heldd0;
     Ref00503fb0<Object016b9108> heldd8; /* +0xd8 */
     u8 unknowne0[0x10];
 };

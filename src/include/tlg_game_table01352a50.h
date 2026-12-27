@@ -30,4 +30,8 @@ struct TableEntry01352a50 {                  /* derived name */
 extern template void NameTable<TableEntry01352a50, 32>::clear();
 extern template void NameTable<TableEntry01352a50, 1024>::clear();
 
+/* an entry taken out by its name's index and its hash: compiled once (leaf_0072d130.cpp) and called by
+ * FUN_0072c040 (0x72c781, 0x72c865, 0x72c95e) */
+extern template void NameTable<TableEntry01352a50, 32>::remove(unsigned, unsigned);
+
 #endif

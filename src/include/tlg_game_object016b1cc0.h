@@ -27,7 +27,8 @@ class Object016b1cc0 : public Object016c7c78 /* derived name */
     }
 
     virtual ~Object016b1cc0();
-    virtual void slot5(); /* derived name; FUN_00a2a820, not traced */
+    virtual void slot5(int active,
+                       const Object016b9108 *owner); /* derived name; FUN_00a2a820, not traced */
 
   private:
     Name name50;     /* +0x50: released by the destructor (`mov eax, [rbx+0x50]; shl 5`) */

@@ -6,6 +6,7 @@
 #ifndef TLG_GAME_DIRECTION_H
 #define TLG_GAME_DIRECTION_H
 
+#include "tlg_game_float4a_sums.h"
 #include "tlg_game_transform00c587f0.h"
 #include "tlg_game_vector.h"
 
@@ -17,16 +18,6 @@
 static inline Float4A operator-(const Float4A &a, const Float4A &b)
 {
     return Float4A(a.x - b.x, a.y - b.y, a.z - b.z, a.w);
-}
-
-static inline Float4A operator+(const Float4A &a, Float4A b)
-{
-    return Float4A(a.x + b.x, a.y + b.y, a.z + b.z, a.w);
-}
-
-static inline Float4A operator*(const Float4A &a, float scale)
-{
-    return Float4A(a.x * scale, a.y * scale, a.z * scale, a.w);
 }
 
 /* derived name: v's first three lanes set from the vector chosen, `second`

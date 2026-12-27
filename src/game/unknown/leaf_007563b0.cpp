@@ -3,15 +3,7 @@
 #include "tlg_game_object00774560.h"
 #include "tlg_game_request00759270.h"
 #include "tlg_game_transform00c587f0.h"
-
-/* derived name: a point put through a matrix, w 1, as func_00a104a0.cpp's */
-static inline Float4 transformPoint(const Matrix01343890 &matrix, const Float4 &point)
-{
-    const Float4A *m = matrix.rows;
-    return Float4(point.x * m[0][0] + point.y * m[1][0] + point.z * m[2][0] + m[3][0],
-                  point.x * m[0][1] + point.y * m[1][1] + point.z * m[2][1] + m[3][1],
-                  point.x * m[0][2] + point.y * m[1][2] + point.z * m[2][2] + m[3][2], 1.0f);
-}
+#include "tlg_game_transformpoint.h"
 
 /* derived names: the tracker taken over by the part, with the direction of
  * its record; then, seen from the rotation and the point, whether the record

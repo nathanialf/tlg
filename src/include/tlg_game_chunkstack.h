@@ -69,8 +69,10 @@ template <class T, int N, int Kept = 2> struct ChunkStack {
                     return 0;
                 }
                 e = chunk->start;
-            } else
-                ++e;
+                element = e;
+                return e;
+            }
+            ++e;
             element = e;
             return e;
         }
@@ -85,6 +87,23 @@ template <class T, int N, int Kept = 2> struct ChunkStack {
         {
             element = 0;
             chunk = 0;
+        }
+    };
+
+    /* derived name: a walk that counts the elements it has moved over: a step
+     * that finds none leaves the count (0xda4e55 and 0xda4ea3 in FUN_00da47f0,
+     * 0xdb490f and 0xdb4963, 0xdb4a09 and 0xdb49e3 in FUN_00db47a0) */
+    struct CountingIterator : Iterator {
+        u32 index;
+
+        explicit CountingIterator(ChunkStack *stack) : Iterator(stack), index(0) {}
+
+        T *next()
+        {
+            T *e = Iterator::next();
+            if (this->chunk)
+                ++index;
+            return e;
         }
     };
 
@@ -264,18 +283,11 @@ template <class T, int N, int Kept = 2> struct ChunkStack {
 
     /* derived name: the element at an index, found in the chunk in use when
      * the index falls in the chunk the count falls in, else by walking from
-     * the first chunk */
-    T &at(u32 index)
-    {
-        u32 chunkIndex = index / N;
-        u32 slot = index % N;
-        if (count / N == chunkIndex)
-            return current->start[slot];
-        Chunk *chunk = first;
-        for (u32 i = 0; i < chunkIndex; ++i)
-            chunk = chunk->next;
-        return chunk->start[slot];
-    }
+     * the first chunk. Defined in tlg_game_scriptcode.h for the script
+     * compiler; the recorder's unit knows its declaration alone and the link
+     * inlines it there (0xdb4b2b to 0xdb4b5d, 0xdb54c3: the log below is
+     * tested against null nowhere) */
+    T &at(u32 index);
 
     /* derived name: the elements copied out in order, a chunk at a time,
      * to a block with room for all of them (FUN_00da47f0: the function's

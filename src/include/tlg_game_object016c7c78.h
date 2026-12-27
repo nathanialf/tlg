@@ -33,6 +33,9 @@ class Object016c7c78 : public Object016b9108 /* derived name */
     }
 
     virtual ~Object016c7c78();
+    /* derived name: slot 5: the condition's input and the owner it is asked
+     * for, handed on to every condition of a group (FUN_00a2b500, 0xa2b694) */
+    virtual void slot5(int active, const Object016b9108 *owner) = 0;
 
     /* FUN_00a2a410 (leaf_00a2a410.cpp; called by the slots 5 of
      * Object016b1cc0 and Object016b1d00): the condition's new state, its
@@ -42,19 +45,37 @@ class Object016c7c78 : public Object016b9108 /* derived name */
      * ".leave" posted with the owner's name */
     void update(int active, const Object016b9108 *owner); /* derived name */
 
-  private:
-    Name name24;   /* +0x24: released by the destructor (`mov eax, [rbx+0x24]; shl 5`) */
-    int unknown28; /* +0x28: zero from the constructor; not traced */
-    u8 unknown2c[0x4];
+    /* derived names: what a group reads of each of its conditions behind the
+     * condition's own slot 5 (0xa2b69f, 0xa2b6bb) */
+    int getUnknown3c() const
+    {
+        return unknown3c;
+    }
+
+    int getState() const
+    {
+        return state;
+    }
+
+  protected:
+    Name name24; /* +0x24: released by the destructor (`mov eax, [rbx+0x24]; shl 5`) */
+    /* +0x28: bits: 0 inverts the state (FUN_00a2a410), 1 keeps slot 5 from
+     * doing anything (0xa2b529), 2 posts the two messages */
+    int unknown28;
+    /* +0x2c: the input last handed to slot 5 (0xa2b63c, 0xa2b646); not set by
+     * the constructor */
+    int unknown2c;
     /* +0x30: a lock, made free by the constructor: the word's release is an
      * atomic store (`mov dword [rbx+0x30], 0` apart from the clear of +0x34
      * to +0x50, and the base's vptr store kept before the derived one) */
     Lock059458a4 lock30;
     /* +0x34 to +0x50: zero from the constructor (two overlapping 16-byte
      * stores) */
-    float enterTime;             /* +0x34: the delay before the state becomes 1 (derived name) */
-    float leaveTime;             /* +0x38: the delay before it becomes 0 (derived name) */
-    int unknown3c;               /* +0x3c: not traced */
+    float enterTime; /* +0x34: the delay before the state becomes 1 (derived name) */
+    float leaveTime; /* +0x38: the delay before it becomes 0 (derived name) */
+    /* +0x3c: while set, slot 5 starts anew for another owner (0xa2b605); a
+     * group's is its conditions' put together (0xa2b6a2) */
+    int unknown3c;
     const Object016b9108 *owner; /* +0x40: compared with the owner by the slots 5 (derived name) */
     int state;                   /* +0x48: the state taken (derived name) */
     float time;                  /* +0x4c: the time counted toward it (derived name) */

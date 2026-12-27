@@ -503,7 +503,8 @@ struct Body0077bac0 { /* derived name */
  * not traced */
 struct Member00790150 { /* derived name */
     u8 unknown0[0x34];
-    Name name; /* +0x34 */
+    Name name;     /* +0x34 */
+    Name eventArg; /* +0x38: the volume it names (FUN_0072c040, 0x72c9e4) */
 };
 
 /* derived names: a pose's group: its members, an array at +0x4dc0 (the

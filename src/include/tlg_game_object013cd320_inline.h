@@ -6,6 +6,7 @@
 #ifndef TLG_GAME_OBJECT013CD320_INLINE_H
 #define TLG_GAME_OBJECT013CD320_INLINE_H
 
+#include "tlg_game_float4a_sums.h"
 #include "tlg_game_object00c1b7f0.h"
 #include "tlg_game_rotation.h"
 #include "tlg_game_rotationproduct.h"
@@ -56,21 +57,14 @@ inline void Object013cd320::FUN_013ce660(Quaternion *rotation, int index,
  * by the parent's rotation and added to the parent's position (each made the
  * same way), or for a root turned by the skeleton's rotation times its
  * data's and added to the sum of their positions; w is the first row's */
-// NONMATCHING: 925 bytes for 900 single-unit, 87 of 186 (round 1806F: the identity copies are VECTOR_W
-// assigned whole, as in FUN_013ce660; 975 bytes in round 1804F): the flow, the callees and their order, the
-// fields, the bit, the copies and the sums' order in x and y are the base's. Left: the base reads the first
-// row's z and w as ONE 64-bit load in each arm (`mov rax, [rbp-0x68]`, z by `vmovd xmm4, eax` at 0x13ce425
-// and 0x13ce5ba, w by `shr rax, 0x20` and an integer store at 0x13ce617): GVN's widening of an earlier
-// INTEGER load of z (MemoryDependenceAnalysis getLoadLoadClobberFullWidthSize returns 0 for a float load;
-// the rows' 16-byte alignment, 0x134bb12, is the other half of its test); here z is a float load and the z
-// sums take another order through Reassociate (base 0x13ce5d2: (x*z0 + y*z1) + (z*z2 + origin z)). Lead:
-// the source form that reads z as an integer (a lane copy of the row) in each arm, not found. Round 1808F
-// (1 compile, taken back): `world.position = rows.rows[0];` after FUN_0134b9f0 in each arm (the lanes then
-// overwritten) gives four separate dword loads, each kept by the store to world between them (rows escapes
-// to FUN_0134b9f0, so a store through world may alias it): 50/203. So in the base nothing is stored between
-// z's integer load and w's, and x and y are float loads (memory operands, 0x13ce40c): only z's first read is
-// integer, which GVN forwards to the z products and widens with w's (the copy's x and y loads would have been
-// forwarded from earlier float reads of x and y, z having none before the copy).
+// NONMATCHING: 920 bytes for 900, 183 instructions for 186, 56 equal with their registers (round 2754B, in a mini). The
+// place is made by the vector's operators (tlg_game_float4a_sums.h): the base's products stand row by row (the second
+// row by y at 0x13ce3f5, the first by x at 0x13ce40c, the third by z at 0x13ce416; again from 0x13ce58a), w is the
+// first row's and the root's place is the skeleton's own plus the data's (0x13ce52f to 0x13ce551). Left: the base reads
+// the first row's z and w as one 64-bit load in each arm (0x13ce3ea, 0x13ce586; z by `vmovd` at 0x13ce425 and 0x13ce5ba,
+// w by `shr rax, 0x20` at 0x13ce601), here z is a float of its own and w a 32-bit load; and x, y and z of the pose's own
+// place stand in other registers at 0x13ce337. FUN_013ef880 and its copies show the same paired load of a frame's lanes
+// copied and then summed (0x13efa1e; place(), tlg_game_placeframe.h).
 inline void Object013cd320::FUN_013ce2d0(Float4A *position, int index,
                                          const Entry00c14000 *given) /* derived name */
 {
@@ -85,9 +79,7 @@ inline void Object013cd320::FUN_013ce2d0(Float4A *position, int index,
     const float z = own.z;
     const int parent = bone(index)->parentIndex;
     Rows0134b9f0 rows;
-    float worldX;
-    float worldY;
-    float worldZ;
+    Float4A turned;
     if (parent >= 0) {
         Quaternion parentRotation;
         parentRotation.xyzw = reinterpret_cast<const Float4A &>(VECTOR_W);
@@ -95,23 +87,17 @@ inline void Object013cd320::FUN_013ce2d0(Float4A *position, int index,
         FUN_013ce660(&parentRotation, parent, given);
         FUN_013ce2d0(&parentPosition, parent, given);
         FUN_0134b9f0(&rows, parentRotation.xyzw);
-        worldX = rows.rows[0].x * x + rows.rows[1].x * y + rows.rows[2].x * z + parentPosition.x;
-        worldY = rows.rows[0].y * x + rows.rows[1].y * y + rows.rows[2].y * z + parentPosition.y;
-        worldZ = rows.rows[0].z * x + rows.rows[1].z * y + rows.rows[2].z * z + parentPosition.z;
+        turned = rows.rows[0] * x + rows.rows[1] * y + rows.rows[2] * z + parentPosition;
     } else {
         Quaternion root;
         root.xyzw = reinterpret_cast<const Float4A &>(VECTOR_W);
         FUN_013439c0(&root.xyzw, &rootFrame.unknown10.xyzw, &model->unknown140.xyzw);
         makeWPositive(root.xyzw);
-        const float originX = rootFrame.unknown0.x + model->unknown120.x;
-        const float originY = rootFrame.unknown0.y + model->unknown120.y;
-        const float originZ = rootFrame.unknown0.z + model->unknown120.z;
+        const Float4A origin = rootFrame.unknown0 + model->unknown120;
         FUN_0134b9f0(&rows, root.xyzw);
-        worldX = rows.rows[0].x * x + rows.rows[1].x * y + rows.rows[2].x * z + originX;
-        worldY = rows.rows[0].y * x + rows.rows[1].y * y + rows.rows[2].y * z + originY;
-        worldZ = rows.rows[0].z * x + rows.rows[1].z * y + rows.rows[2].z * z + originZ;
+        turned = rows.rows[0] * x + rows.rows[1] * y + rows.rows[2] * z + origin;
     }
-    slot.position.set(worldX, worldY, worldZ, rows.rows[0].w);
+    slot.position = turned;
     *slot.state &= ~1;
     *position = slot.position;
 }

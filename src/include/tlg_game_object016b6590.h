@@ -38,7 +38,9 @@ class Object016b6590 : public Base016b64a0 /* derived name */
     virtual void FUN_001af750();
 
     /* slot 8, FUN_00b4c750 (leaf_00b4bf60.cpp) */
-    virtual void slot8(); /* derived name */
+    virtual void slot8();  /* derived name */
+    virtual void slot9();  /* derived name */
+    virtual void slot10(); /* derived name */
 
   private:
     int unknown48; /* +0x48: zero from the constructor; cleared by slot 8 (`mov dword`) */

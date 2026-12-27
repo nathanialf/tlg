@@ -22,14 +22,18 @@ class Object016b1d00 : public Object016c7c78 /* derived name */
     Object016b1d00(const Name &name) : Object016c7c78(name), unknown68(0) {}
 
     virtual ~Object016b1d00();
-    virtual void slot5(); /* derived name; FUN_00a2b500, not traced */
+    virtual void slot5(int active, const Object016b9108 *owner); /* derived name; FUN_00a2b500 */
 
   private:
     /* +0x50: an array of counted references with its lock at +0x64 (the
      * creator's `mov dword [r15+0x64], 0` after the owner's index), torn
-     * down by the destructor (`lea rdi, [rbx+0x50]; call 0x134f620`) */
+     * down by the destructor (`lea rdi, [rbx+0x50]; call 0x134f620`): the
+     * conditions of the group (slot 5 calls slot 5 of each, 0xa2b694) */
     Array01343a80<Ref00503fb0<Object016b9108>> record50;
-    int unknown68; /* +0x68: zero from the constructor; not traced */
+    /* +0x68: how the conditions' states are put together, zero from the
+     * constructor: 0 all, 1 any, 2 none, 3 not all (slot 5's two switches,
+     * 0xa2b6a6 and 0xa2b6f7) */
+    int unknown68;
     u8 unknown6c[0x4];
 };
 

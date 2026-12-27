@@ -14,6 +14,8 @@
 #include "tlg_game_object016b9108.h"
 #include "tlg_game_part0134af20.h"
 
+class Object016b2930; /* tlg_game_object016b2930.h */
+
 /* derived names: the class whose vtable is at 0x16b2430
  * (config/vtables.derived.base.txt, stored by FUN_00a7b670 and its two
  * destructors), derived from Object016b9108: its slots 2 to 4 are the
@@ -49,6 +51,10 @@ class Object016b2430 : public Object016b9108 /* derived name */
     /* the rays set into the members (FUN_00a7bc00) */
     void setRays(Member013455b0 *members); /* derived name */
 
+    /* the weights of those rays (FUN_00a7beb0), written to weights[i] */
+    void FUN_00a7beb0(const Member013455b0 *members, float *weights,
+                      const Object016b2930 *holder); /* derived names: the arguments */
+
     /* the distances of the records at +0x60 from the one whose ray points
      * nearest the point (FUN_00a7cc90, called twice by FUN_00336820) */
     int FUN_00a7cc90(const Float4 *point, Array01343a80<float> *right,
@@ -82,7 +88,7 @@ class Object016b2430 : public Object016b9108 /* derived name */
     void *unknownc8; /* +0xc8 */
     void *unknownd0; /* +0xd0 */
     void *unknownd8; /* +0xd8 */
-    int unknowne0;   /* +0xe0 */
+    int unknowne0;   /* +0xe0: 1 when the point at +0x50 stands on the mesh (FUN_00a7beb0) */
     /* +0xe4, +0xe8: 1 once FUN_00a7bc00 has set the rays (one 8-byte
      * store) */
     int unknowne4;

@@ -1,9 +1,9 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include <float.h>
+#include "tlg_game_lanedistance.h"
 #include "tlg_game_object00774560.h"
 #include "tlg_game_path00b0bbf0.h"
 #include "tlg_game_request00759270.h"
-#include "tlg_libc.h"
 #include "tlg_math.h"
 #include "tlg_types.h"
 
@@ -11,10 +11,9 @@
  * from there, the way asked for, until the reach is used up (no answer), an
  * edge's flags end the walk (2) or an edge has no neighbour at its far end
  * (1) */
-// NONMATCHING: 745 of 749 bytes, 155 of 186 instructions alike with registers masked (a mini, round
-// 2676S). Left: in both loops the edge has its address made ahead of the index compare in the base
-// (0x7a5bcd, 0x7a5c9d), behind it here; the choice of the flag of the link is `cmove` there (0x7a5c07),
-// `cmovne` here; r12 is not used here; the point has its x in xmm1 at the entry there (0x7a5aab), in xmm0 here
+// NONMATCHING: 745 of 749 bytes, 8 of 189 instructions, 155 of 186 with registers masked (a mini, round
+// 2684S). Left: in both loops the edge has its address made ahead of the index compare in the base (0x7a5bcd,
+// 0x7a5c9d), not here; r12 is not used here; the point has its x in xmm1 at the entry there (0x7a5aab), in xmm0 here
 void FUN_007a5aa0(const PathPoint00b0bbf0 *edges, Request00759270 *request)
 {
     int index = request->index;
@@ -27,10 +26,7 @@ void FUN_007a5aa0(const PathPoint00b0bbf0 *edges, Request00759270 *request)
     Float4A place(first.position +
                   Vector0077bac0(along * first.side.x, along * first.side.y, along * first.side.z));
     const Float4A &end = forward ? first.end : first.position;
-    const float dx = place.x - end.x;
-    const float dy = place.y - end.y;
-    const float dz = place.z - end.z;
-    float distance = sqrtf(dx * dx + dy * dy + dz * dz);
+    float distance = distanceBetweenPoints(place.x, place.y, place.z, end.x, end.y, end.z);
     int answered = 0;
     int edgeFlags = 0;
     while (distance < request->reach) {
@@ -41,7 +37,7 @@ void FUN_007a5aa0(const PathPoint00b0bbf0 *edges, Request00759270 *request)
             edgeFlags = edge.flags;
             break;
         }
-        if (index != request->index)
+        if (request->index != index)
             distance += edge.length;
         place = forward ? edge.end : edge.position;
         if (!(forward ? edge.hasPrevious : edge.hasNext)) {

@@ -12,6 +12,19 @@
 #include "tlg_libc.h"
 #include "tlg_types.h"
 
+/* the element at an index (tlg_game_chunkstack.h) */
+template <class T, int N, int Kept> T &ChunkStack<T, N, Kept>::at(u32 index)
+{
+    u32 chunkIndex = index / N;
+    u32 slot = index % N;
+    if (count / N == chunkIndex)
+        return current->start[slot];
+    Chunk *chunk = first;
+    for (u32 i = 0; i < chunkIndex; ++i)
+        chunk = chunk->next;
+    return chunk->start[slot];
+}
+
 /* derived names: the compiler's reporter at +0x18: slot 3 reports an error
  * message, slot 6 returns the line the code is generated for (the other
  * slots are not traced) */
@@ -94,6 +107,15 @@ struct Expression016bb0c0 { /* derived name */
     Expression016bb0c0(int kind_, int info_, int type_, HksStructurePrototype *structure_ = 0)
         : kind(kind_), trueJumps(-1), falseJumps(-1), type(type_), structure(structure_)
     {
+        info = info_;
+    }
+
+    /* derived name: an expression of a kind and its info, of no type yet
+     * (FUN_00da5ee0: the structure at 0xda5f5d, then the type at 0xda5f65) */
+    Expression016bb0c0(int kind_, int info_) : kind(kind_), trueJumps(-1), falseJumps(-1)
+    {
+        structure = 0;
+        type = -1;
         info = info_;
     }
 };

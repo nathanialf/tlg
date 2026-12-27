@@ -46,7 +46,10 @@ struct Member057c9390_78 : public Object016b9108 { /* derived name */
     ObjectList00ce2900<Object016b2060> objects160;  /* +0x160 */
     ObjectList00ce2900<Object016b6590> objects198;  /* +0x198 */
     ObjectList00ce2900<Object016b1d98> objects1d0;  /* +0x1d0: its lock at +0x204, 0xa514e0 */
-    u8 unknown208[0x18];
+    /* +0x208: walked from the last to the first by FUN_00a48350 under its
+     * lock at +0x21c (0xa4838d); its elements' class is not traced: read
+     * as FUN_00a48350 reads them, the +0x30 and slot 10 of the lists' */
+    Array01343a80<Ref00503fb0<Object016b6590>> objects208;
     /* +0x220: the sound volumes in use, their lock at +0x234 (FUN_00a537e0
      * appends one through FUN_00a51bc0, the array's push, 0xa53a05) */
     Array01343a80<Ref00503fb0<Object016b20d0>> volumes220;
@@ -95,5 +98,9 @@ void FUN_00a50a90(Member057c9390_78 *member, Object016b6ac8 *object);
 /* derived name: the same for an Object016b1d98 in the list at +0x1d0
  * (leaf_00a50a90.cpp; its constructor's call, 0xa2f7d3) */
 void FUN_00a51450(Member057c9390_78 *member, Object016b1d98 *object);
+
+/* derived name: runs a slot of every object the array at +0x208 and five of
+ * the lists hold (leaf_00a48350.cpp) */
+void FUN_00a48350(Member057c9390_78 *member);
 
 #endif

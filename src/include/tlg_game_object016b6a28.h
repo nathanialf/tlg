@@ -37,6 +37,8 @@ class Object016b6a28 : public Object016b9108, public Base016d2068 /* derived nam
     Object016b6a28(const Name &name);
 
     virtual ~Object016b6a28();
+    virtual void slot5(); /* derived name */
+    virtual void slot6(); /* derived name */
 
   private:
     int posted; /* +0x38: "posted" */

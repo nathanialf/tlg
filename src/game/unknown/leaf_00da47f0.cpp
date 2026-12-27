@@ -19,7 +19,7 @@ void FUN_00dcb620(Writer00dcaee0 *writer, HksProto *proto);   /* derived name */
  * constants and the closed functions copied out of their stacks; then the
  * debugger and the profiler are told of it, as the loader does
  * (leaf_00d97940.cpp) */
-// NONMATCHING: 115/444, 1915 bytes for 1937 (round 1766D, 3 compiles): every statement, store and
+// NONMATCHING: 147/444, 1921 bytes for 1937 (round 2776E): every statement, store and
 // loop is the base's (the five copies in the base's form: ChunkStack::copyTo); what remains is the
 // allocation of the function and of what it leaves across the copies: the base keeps the function in
 // rbx and saves it at once (`mov rbx, [r12+0x7dc8]; ...; mov [rbp-0x38], rbx` before the first
@@ -88,23 +88,11 @@ void FUN_00da47f0(Object016bb0c0 *self) /* derived name */
             reinterpret_cast<char *>(proto->debugInfo) + sizeof(HksDebugInfo) +
             proto->debugInfo->lineInfoCount * sizeof(int) +
             proto->debugInfo->localVariableCount * sizeof(HksLocalVariable));
-        if (fs->upvalues.top) {
-            ChunkStack<Upvalue016bb0c0, 8>::Chunk *chunk = fs->upvalues.first;
-            Upvalue016bb0c0 *upvalue = chunk->start;
-            u32 i = 0;
-            while (upvalue) {
-                proto->debugInfo->upvalueNames[i] = upvalue->name;
-                if (upvalue == chunk->start + 7) {
-                    chunk = chunk->next;
-                    upvalue = chunk ? chunk->start : 0;
-                } else
-                    ++upvalue;
-                ++i;
-                if (upvalue == fs->upvalues.free) {
-                    upvalue = 0;
-                    chunk = 0;
-                }
-            }
+        ChunkStack<Upvalue016bb0c0, 8>::CountingIterator upvalue(&fs->upvalues);
+        while (upvalue.get()) {
+            proto->debugInfo->upvalueNames[upvalue.index] = upvalue.get()->name;
+            if (upvalue.next() == upvalue.end())
+                upvalue.clear();
         }
     }
 

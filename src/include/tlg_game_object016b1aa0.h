@@ -26,6 +26,9 @@ class Object016b1aa0 : public Counted00c14bc0 /* derived name */
   public:
     virtual ~Object016b1aa0();
 
+    /* +0x10: the projectiles held, under the array's own lock (+0x24): FUN_009ff4d0 lists them */
+    Array01343a80<Record01388120> records10;
+
   private:
     /* an element of the array at +0x58: 16 bytes (`shl rcx, 4`), its name
      * first */
@@ -48,8 +51,7 @@ class Object016b1aa0 : public Counted00c14bc0 /* derived name */
         AtomicRef0045c470<Object016b9108> held8; /* +0x8 */
     };
 
-    Array01343a80<Record01388120> records10; /* +0x10 */
-    Array01343a80<u32> unknown28;            /* +0x28: elements not traced */
+    Array01343a80<u32> unknown28; /* +0x28: elements not traced */
 
   public:
     /* +0x40: the projectiles to attach: the physics' member at +0x18 is handed to FUN_009fa810
@@ -72,5 +74,8 @@ extern AtomicRef0045c470<Source00d47a90> D_5823c28;
 /* derived name: the record appended when both its pointers are set
  * (leaf_009fa810.cpp) */
 void FUN_009fa810(Object016b1aa0 *self, const Record009fa810 &record);
+
+/* derived name: the projectiles listed (leaf_009ff4d0.cpp) */
+void FUN_009ff4d0(Object016b1aa0 *projectiles, Array01343a80<Projectile00a14760 *> *list);
 
 #endif

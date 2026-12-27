@@ -10,6 +10,7 @@
 #include "tlg_game_quaternion.h"
 #include "tlg_game_rotationproduct.h"
 #include "tlg_game_rows0134b9f0.h"
+#include "tlg_game_transformpoint.h"
 #include "tlg_game_vector.h"
 #include "tlg_libc.h"
 
@@ -239,23 +240,6 @@ static inline Float4A cubicPoint(const Float4A &from, const Float4A &to, const F
     return from * b0 + to * t3 + first * b1 + second * b2;
 }
 
-/* derived name: a point put through a matrix, w 1: the function that
- * func_00a104a0.cpp has under this name, the result four floats. That it is a
- * function shows in the last loop too, which stays scalar (0x519750): the 1
- * goes into the array as an integer, copied out of the returned value, and
- * the vectoriser takes no loop whose loads and stores of one array differ in
- * type */
-static inline Float4 transformPoint(const Matrix01343890 &matrix, const Float4A &point)
-{
-    return Float4(point.x * matrix.rows[0].x + point.y * matrix.rows[1].x +
-                      point.z * matrix.rows[2].x + matrix.rows[3].x,
-                  point.x * matrix.rows[0].y + point.y * matrix.rows[1].y +
-                      point.z * matrix.rows[2].y + matrix.rows[3].y,
-                  point.x * matrix.rows[0].z + point.y * matrix.rows[1].z +
-                      point.z * matrix.rows[2].z + matrix.rows[3].z,
-                  1.0f);
-}
-
 /* derived name: the point `along` lies on, walked by the points' lengths from
  * `point` ahead (along above 0) or behind it (below 0), `offset` set as
  * Object016ab1d8::pointAtLength() sets it. The sum is handed in, as
@@ -432,7 +416,9 @@ void FUN_00517c40(Object016ab1d8 *path, Object016ab1d8 *from, Object016ab1d8 *to
         Matrix01343890 matrix;
         FUN_01343890(&matrix, noTurn, at);
         for (int i = 0; i < total; ++i) {
-            points[i] = transformPoint(matrix, points[i] - origin);
+            /* a function here too: this loop stays scalar (0x519750), the 1 copied out of the value
+             * returned as an integer */
+            points[i] = transformPoint(matrix, (points[i] - origin).unaligned());
         }
         FUN_00516950(path, points, total, current, Float4A(0.0f, 0.0f, 0.0f, 0.0f), 0, mode);
     }

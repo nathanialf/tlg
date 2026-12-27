@@ -5,6 +5,7 @@
 #include "tlg_game_path00b0bbf0.h"
 #include "tlg_game_request00759270.h"
 #include "tlg_game_transform00c587f0.h"
+#include "tlg_game_transformpoint.h"
 #include "tlg_libc.h"
 #include "tlg_math.h"
 #include "tlg_types.h"
@@ -58,15 +59,6 @@ struct Object007540e0 { /* derived name */
     u8 unknown30[0x70];
     const PathPoint00b0bbf0 *edges; /* +0xa0 */
 };
-
-/* derived name: a point put through a matrix, w 1, as func_00a104a0.cpp's */
-static inline Float4 transformPoint(const Matrix01343890 &matrix, const Float4 &point)
-{
-    const Float4A *m = matrix.rows;
-    return Float4(point.x * m[0][0] + point.y * m[1][0] + point.z * m[2][0] + m[3][0],
-                  point.x * m[0][1] + point.y * m[1][1] + point.z * m[2][1] + m[3][1],
-                  point.x * m[0][2] + point.y * m[1][2] + point.z * m[2][2] + m[3][2], 1.0f);
-}
 
 /* derived name: the angle from ahead to a direction seen from a rotation
  * (func_007606f0.cpp); given the path point's own where it stands (0x753e6b) */
