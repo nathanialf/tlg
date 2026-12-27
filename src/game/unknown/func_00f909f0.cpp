@@ -215,11 +215,11 @@ void Results013da830::FUN_013da610(Frame016c1128 &out) const
  * inverse, 0xf91635 to 0xf91aa0, the point through it, 0xf91aa4 to 0xf91b56, the rotation behind the frame's conjugate,
  * 0xf91b60 to 0xf91bbc), kept as the frame found last (0xf91bd2 to 0xf91bf7), nothing moved yet (0xf91bff to 0xf91c45),
  * and the set brought up to date (0xf91c4b) */
-// NONMATCHING: 1,913 bytes for 1,912, 351 instructions for 349, 66 equal with their registers (round 2768B, in a mini).
-// The calls and their order, the head to 0xf91630 and the tail from 0xf91b60 are the base's; the determinant's size is taken
-// by a comparison as there (0xf917b9 to 0xf917ca). Left: the determinant's first three products, summed from the third here
-// and from the first in the base (0xf91767 to 0xf9179f); the inverse's rows 1 to 3, two vectors of four in the base
-// (0xf918b2 to 0xf91a14), one here; the unit's axes read as floats (0xf91a38 to 0xf91a9a).
+// NONMATCHING: 1,876 bytes for 1,912, 348 instructions for 349, 67 equal with their registers (round 2770B, in a mini).
+// The calls and their order, the head to 0xf91630 and the tail from 0xf91b60 are the base's; the determinant is summed in the
+// base's order (0xf91767 to 0xf917b9) and its size taken by a comparison as there (0xf917b9 to 0xf917ca). Left: the inverse's
+// rows 1 to 3, two vectors of four in the base (0xf918b2 to 0xf91a14), one here; the unit's axes with them (0xf91a38 to
+// 0xf91a9a).
 void FUN_00f91500(Results013da830 *results, const Result013685a0 *hit, const Float4A *from,
                   const Float4A *to, int mode) /* derived name */
 {
@@ -232,9 +232,8 @@ void FUN_00f91500(Results013da830 *results, const Result013685a0 *hit, const Flo
     /* the place first, then the three turned rows: the product with its x is the determinant's last, taken from the
      * other three both ways (0xf917b4 to 0xf917bd) */
     placed.rows[3].set(frame.position.x, frame.position.y, frame.position.z, rows.rows[3].w);
-    placed.rows[0] = rows.rows[0];
-    placed.rows[1] = rows.rows[1];
-    placed.rows[2] = rows.rows[2];
+    for (int i = 0; i < 3; ++i)
+        placed.rows[i] = rows.rows[i];
     const Matrix01343ce0 back = inverseOfFrame(placed);
     results->frame2d0.unknown0.set(from->x * back.rows[0].x + from->y * back.rows[1].x +
                                        from->z * back.rows[2].x + back.rows[3].x,

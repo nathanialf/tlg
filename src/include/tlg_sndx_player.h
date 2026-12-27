@@ -221,14 +221,20 @@ struct Loop00ee0190 {       /* derived name */
  * reads it */
 struct Owner00edd500 { /* derived name */
     u32 id;            /* +0x0: named in a track's trace (FUN_00ee5650) */
-    u8 unknown4[0xcc];
+    u8 unknown4[0x34];
+    /* +0x38: the object its players' resource holds, one user of it (FUN_00edf320 takes it,
+     * FUN_00edf120 gives it back) */
+    Object00efb0a0 *object;
+    u8 unknown40[0x90];
     /* +0xd0: 0x20: its players' crossfaders are left alone; 0x80: its
      * players' +0xb3 is set (FUN_00edd0c0: `test byte ptr [rdx+0xd0], 0x80`,
      * a bit test of a word wider than a byte) */
     u32 flags;
     u8 unknownd4[0x4];
     PlayerLink00edc860 players; /* +0xd8: its players that have no parent (FUN_00edd0c0) */
-    u8 unknownf0[0x458 - 0xf0];
+    u8 unknownf0[0x438 - 0xf0];
+    void *userData; /* +0x438: handed to the resource it registers (FUN_00edf320) */
+    u8 unknown440[0x18];
     /* +0x458: told a track's markers (kind 16, FUN_00ee22d0) and its loops'
      * turns (FUN_00ee0190); may be null */
     void (*notify)(u32 id, u32 kind, s32 value, u32 unknown3, u32 unknown4, void *context);
@@ -272,21 +278,32 @@ struct SequenceSource00ee0d50 { /* derived name */
     u32 index;                  /* +0x4 */
 };
 
-/* derived name: what a player is made from (FUN_00edd0c0); FUN_00edbff0
- * takes the kinds from 0x80 on, which name a request, and makes the others
- * from them */
-struct PlayerSetup00edd0c0 { /* derived name */
-    u64 size;                /* +0x0: 0x50 for kind 0, 0x30 for the others */
-    u32 id;                  /* +0x8 */
-    f32 fade;                /* +0xc */
-    u32 unknown10;           /* +0x10: the player's +0xa8 */
-    u8 unknown14;            /* +0x14: the player's +0xb0 */
-    u8 kind;                 /* +0x15: which of the runtime's pools the player comes from */
+/* derived names: what every setup of a player begins with; what follows it
+ * at +0x28 is by `kind`, and `size` tells the whole (FUN_00edf320 keeps one
+ * of 0x30 bytes in its frame, at rbp-0x78) */
+struct PlayerSetupHead00edbff0 { /* derived name */
+    u64 size;                    /* +0x0: 0x50 for kind 0, 0x30 for the others */
+    u32 id;                      /* +0x8 */
+    f32 fade;                    /* +0xc */
+    u32 unknown10;               /* +0x10: the player's +0xa8 */
+    u8 unknown14;                /* +0x14: the player's +0xb0 */
+    u8 kind;                     /* +0x15: which of the runtime's pools the player comes from */
     /* +0x16: 0x80 the player's +0xb3, 0x400 its +0xb2, bits 13 and 14 its
      * +0xb1 */
     u16 flags;
     u64 unknown18;              /* +0x18 */
     const Range00ee0d50 *range; /* +0x20: may be null */
+};
+
+/* derived name: the setup of a player that plays a request by its index */
+struct RequestSetup00edf320 : PlayerSetupHead00edbff0 { /* derived name */
+    u32 request;                                        /* +0x28 */
+};
+
+/* derived name: what a player is made from (FUN_00edd0c0); FUN_00edbff0
+ * takes the kinds from 0x80 on, which name a request, and makes the others
+ * from them */
+struct PlayerSetup00edd0c0 : PlayerSetupHead00edbff0 { /* derived name */
 
     union {                              /* +0x28: by `kind` */
         WaveformSource00edbff0 waveform; /* 0 */
@@ -298,7 +315,8 @@ struct PlayerSetup00edd0c0 { /* derived name */
 };
 
 static_assert(sizeof(PlayerSetup00edd0c0) == 0x50, "the size of kind 0's");
-static_assert(offsetof(PlayerSetup00edd0c0, key) == 0x28, "what is played");
+static_assert(sizeof(RequestSetup00edf320) == 0x30, "the size of a request's");
+static_assert(sizeof(PlayerSetupHead00edbff0) == 0x28, "what is played follows");
 
 /* derived names: a player's functions; only the one FUN_00edd500 calls is
  * traced */

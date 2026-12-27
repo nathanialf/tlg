@@ -11,7 +11,7 @@ Object016acb20::Object016acb20(const Name &name) : Object00774560(name), unknown
     namefc = Name("jt_AttachA", false);
     averageWeight = 0.95f;
     validDistance = 1.5f;
-    unknown430 = Float4(0.0f, 1.0f, 0.0f, 0.0f);
+    unknown430 = Float4A(0.0f, 1.0f, 0.0f, 0.0f);
     unknown440 = Float4(0.0f, 0.0f, 0.0f, 1.0f);
 }
 

@@ -3806,8 +3806,7 @@ inline void Object016d5cb0::measureBend()
         const float swingShare = share.unknown0[0];
         const float swingRest =
             1.0f - swingShare; /* derived name: ahead of the fall (0x1122a6b, 0x1122a6f) */
-        const float swingFall = 1.0f - (minimum(share.bent, 0.925f) - 0.15f) / (0.925f - 0.15f);
-        const float swingLeft = share.bent < 0.15f ? 1.0f : swingFall;
+        const float swingLeft = 1.0f - shareOf(share.bent, 0.15f, 0.925f);
         Float4A lessSwing;
         FUN_013f33a0(
             &lessSwing, &swing,
@@ -3825,8 +3824,7 @@ inline void Object016d5cb0::measureBend()
             twistShare.unknown0[0]; /* derived name: as the swing's (0x1122b8d) */
         const float twistRest =
             1.0f - twistPart; /* derived name: as the swing's (0x1122bb5, 0x1122bb9) */
-        const float twistFall = 1.0f - (minimum(twistShare.bent, 0.75f) - 0.05f) / (0.75f - 0.05f);
-        const float twistLeft = twistShare.bent < 0.05f ? 1.0f : twistFall;
+        const float twistLeft = 1.0f - shareOf(twistShare.bent, 0.05f, 0.75f);
         Float4A lessTwist;
         FUN_013f33a0(
             &lessTwist, &twist,
@@ -4173,7 +4171,7 @@ static inline void carryOn(Frame016c1128 &placed, const Frame016c1128 &local)
  * neck and of the track behind it from the model's pose, the four tracks after them the same way, then
  * the neck's elements and seven frames from the parameters at +0x460 */
 // NONMATCHING: written whole (0x1114f30 to 0x11249ff) and not equal. Open: at 0x1116000 the base keeps the four stores of the turned lanes, ours has none; at 0x111ea9a four of the half
-// axes' shuffles stand in the outer loop, ours are all ahead of it.
+// axes' shuffles stand in the outer loop, ours are all ahead of it; at 0x1122bed the twist's product by its frame's weight is the last, ours multiplies the choice by it first.
 void Object016c1640::FUN_01114f30()
 {
     Object016d5e30 &fade = member470;

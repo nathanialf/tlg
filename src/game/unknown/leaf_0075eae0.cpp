@@ -67,7 +67,7 @@ ObjectRef0075eae0::ObjectRef0075eae0(Object016b85e0 *node, const Name &name)
  * (`mov r12d, 0` in the latch), so a hit is returned without a test */
 extern Type00503fb0 *D_58143c8; /* derived name */
 
-Object016b9108 *FUN_0075e950(Object016b85e0 *node, const Name &name) /* derived name */
+Object016ce0b0 *FUN_0075e950(Object016b85e0 *node, const Name &name) /* derived name */
 {
     if (!node)
         return 0;
@@ -84,7 +84,7 @@ Object016b9108 *FUN_0075e950(Object016b85e0 *node, const Name &name) /* derived 
                 break;
             attribute = 0;
         }
-        return attribute;
+        return static_cast<Object016ce0b0 *>(attribute);
     }
     return 0;
 }

@@ -25,8 +25,8 @@ void Object016adac0::slot9(const Start00774760 *)
 {
     if (slot22()) {
         FUN_00214e10(&unknown100);
-        if (State00774760 *state = unknown3c8.get()) {
-            state->setUnknown60(state->unknown60 | 1);
+        if (RigidBodyExt *body = unknown3c8.get()) {
+            body->setTargetFilter(body->targetFilter | 1);
             unknown3d8 = 0;
             unknown3c0.clear();
             unknown3c8.clear();

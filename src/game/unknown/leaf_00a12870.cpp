@@ -1,4 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_forcefield00a12cb0.h"
 #include "tlg_hks.h"
 
 /* derived names: the script C function "PhysicsSetCondorTailPulseForceField"
@@ -9,20 +10,16 @@
  * object at 0x57c9390 (0x100 bytes a slot, 0x80 a side, the first at
  * +0x120) is set from the table by FUN_00a12cb0, FUN_00a13410 and
  * FUN_00a13970, each with 0. Returns 0. */
-struct ForceField00a12870 { /* derived name */
-    u8 unknown0[0x80];
-};
-
 struct ForceFields00a12870 { /* derived name */
 
     /* the field of a slot and a side (derived name) */
-    ForceField00a12870 *field(unsigned slot, unsigned side)
+    ForceField00a12cb0 *field(unsigned slot, unsigned side)
     {
         return &fields[slot][side];
     }
 
     u8 unknown0[0x120];
-    ForceField00a12870 fields[4][2]; /* +0x120 */
+    ForceField00a12cb0 fields[4][2]; /* +0x120 */
 };
 
 struct Member057c9390_38 { /* derived name */
@@ -49,9 +46,9 @@ static inline bool isTable(lua_State *state, int argument)
     return type == 12 || type == 5;
 }
 
-void FUN_00a12cb0(ForceField00a12870 *field, lua_State *state, int unknown2); /* derived name */
-void FUN_00a13410(ForceField00a12870 *field, lua_State *state, int unknown2); /* derived name */
-void FUN_00a13970(ForceField00a12870 *field, lua_State *state, int unknown2); /* derived name */
+bool FUN_00a12cb0(ForceField00a12cb0 *field, lua_State *state, bool complete); /* derived name */
+bool FUN_00a13410(ForceField00a12cb0 *field, lua_State *state, bool complete); /* derived name */
+bool FUN_00a13970(ForceField00a12cb0 *field, lua_State *state, bool complete); /* derived name */
 
 /* The field through field(slot, side): the indexes are extended in its
  * body, after the global and its chain are loaded (a subscript emits its
@@ -66,10 +63,10 @@ int FUN_00a12870(lua_State *state) /* derived name */
         const unsigned slot = int(toNumber(state, 3)) - 1;
         if (slot > 3)
             return 0;
-        ForceField00a12870 *field = D_57c9390->unknown38->unknown8c8->field(slot, side);
-        FUN_00a12cb0(field, state, 0);
-        FUN_00a13410(field, state, 0);
-        FUN_00a13970(field, state, 0);
+        ForceField00a12cb0 *field = D_57c9390->unknown38->unknown8c8->field(slot, side);
+        FUN_00a12cb0(field, state, false);
+        FUN_00a13410(field, state, false);
+        FUN_00a13970(field, state, false);
     }
     return 0;
 }

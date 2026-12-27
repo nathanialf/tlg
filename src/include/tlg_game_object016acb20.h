@@ -22,6 +22,7 @@ class Object016acb20 : public Object00774560 /* derived name */
     virtual ~Object016acb20();
     virtual void slot9(const Start00774760 *start); /* FUN_00766c90 */
     virtual void slot14(Pose0077bac0 *pose);        /* FUN_00766e50 */
+    virtual void slot19(Pose0077bac0 *pose);        /* FUN_00767650 */
 
   private:
     Name namefc;               /* +0xfc */
@@ -39,8 +40,8 @@ class Object016acb20 : public Object00774560 /* derived name */
     float averageWeight; /* +0x420: 0.95 */
     float validDistance; /* +0x424: 1.5 */
     u8 unknown428[0x8];
-    Float4 unknown430; /* +0x430: (0, 1, 0, 0) */
-    Float4 unknown440; /* +0x440: (0, 0, 0, 1) */
+    Float4A unknown430; /* +0x430: (0, 1, 0, 0) */
+    Float4 unknown440;  /* +0x440: (0, 0, 0, 1) */
 };
 
 #endif

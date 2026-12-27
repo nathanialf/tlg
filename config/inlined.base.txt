@@ -150,3 +150,7 @@ _ZN10ChunkStackI12Slot016bb0c0Li4ELi2EE8previousENS1_12BackIteratorE
 _ZN14Object016ab1d813pointAtLengthEfRf
 # The work of FUN_00a7beb0 with the holder first, in line in it; its unit a derived placing (379d)
 _ZN14Object016b24309weighRaysEPK14Object016b2930PfPK14Member013455b0
+# sceSndxResourceSetUserData, in line in FUN_00edf320 (0xedf5b0 to 0xedf6c0; p397e_b)
+_Z26sceSndxResourceSetUserDatajPv
+# A point carried through a matrix, in line in FUN_0079f570 (378f_d)
+_Z15transformVectorP14Vector0136b1d0RK14Matrix01343890RKS_

@@ -379,19 +379,15 @@ void Foot016c0f58::FUN_01045f90()
  * the track's own (0x13f4a24 to 0x13f4d6e), the fourth frame taken under the third (0x13f4e00 to
  * 0x13f4ed9), the third moved toward the placed one by the product (0x13f4f17), the fourth placed
  * under it again and the second turned so that its x axis points at it (0x13f505f to 0x13f51a4) */
-// NONMATCHING: 2,175 bytes for 2,178, 348 instructions for 349, 80 equal with their registers (round 2768B, in a mini).
-// Every place in the frame is the base's, and every instruction but one is there. Left: xmm1 and xmm2 the other way round in
-// the two parts (0x13f499c to 0x13f49eb); r13 and r15 the other way round in the three placements (0x13f4a5c, 0x13f4a71); in
-// the second of them the rotation's address made in rcx and moved, the one instruction missing here (0x13f4bcd, 0x13f4bdc);
-// two addresses the other way round (0x13f4d98, 0x13f4da0).
+// NONMATCHING: 2,178 bytes for 2,178, 349 instructions for 349, 347 equal with their registers (round 2770B, in a mini).
+// Left, inferred from the runs before it: two addresses the other way round (0x13f4d98, 0x13f4da0).
 void Track016d5458::FUN_013f4950()
 {
-    const float share = owner->share();
-    const float shareBeside = owner->shareBeside(unknown9c);
     /* the side's part is a division by its span: 0x154cdd4 holds 0x401fffff, 1 / (0.6f - 0.2f), not 2.5; the leg's 1.5 is
      * its own part's 2 with the 0.75 (0x154cdd0) */
-    const float amount =
-        partBetween(share, 0.0f, 0.5f) * partBetween(shareBeside, 0.2f, 0.6f) * 0.75f;
+    const float part = partBetween(owner->share(), 0.0f, 0.5f);
+    const float partBeside = partBetween(owner->shareBeside(unknown9c), 0.2f, 0.6f);
+    const float amount = part * partBeside * 0.75f;
     if (amount < 1e-10f)
         return;
     Frame016c1128 rest(frame60);
@@ -400,9 +396,10 @@ void Track016d5458::FUN_013f4950()
      * (0x13f4a4b) and the third key's result (0x13f4da8) */
     Frame016c1128 placed(static_cast<const Float4Data &>(rest.unknown0),
                          static_cast<const Float4Data &>(rest.unknown10.xyzw));
-    place(placed, placed, kept(0, 0));
-    place(placed, placed, kept(1, 0));
-    place(rest, placed, kept(2, 0));
+    for (int i = 0; i < 3; ++i)
+        place(placed, placed, kept(i, 0));
+    rest = Frame016c1128(static_cast<const Float4Data &>(placed.unknown0),
+                         static_cast<const Float4Data &>(placed.unknown10.xyzw));
     framesb0[3] =
         underRotation(offsetFrom(framesb0[3], framesb0[2].unknown0), framesb0[2].unknown10);
     const JointFrame013eb0a0 &between = blend(framesb0[2], rest, amount);
@@ -740,7 +737,7 @@ inline int Object016c0ed8::staysPut(int foot)
     }
     const Float4A &now = foot == 0 ? trackd50.kept(2, 0).unknown0 : tracke90.kept(2, 0).unknown0;
     const Float4A &last = reinterpret_cast<const Float4A &>(unknown17f0[foot]);
-    if (lengthSquared(now.x - last.x, now.y - last.y, now.z - last.z) > 0.04f) {
+    if (lengthSquared(now.x - last.x, now.y - last.y, now.z - last.z) > 0.2f * 0.2f) {
         drawState(0, debugColor(6));
         return 0;
     }

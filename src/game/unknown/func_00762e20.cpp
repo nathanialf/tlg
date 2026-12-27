@@ -5,6 +5,7 @@
 #include "tlg_game_object00774560.h"
 #include "tlg_game_object00c14000.h"
 #include "tlg_game_object016ac8c8.h"
+#include "tlg_game_record0136a480.h"
 #include "tlg_game_rotation.h"
 #include "tlg_game_upright.h"
 #include "tlg_game_vector.h"
@@ -213,33 +214,6 @@ void Object016ac8c8::slot7(Start00774760 *pose)
     unknown68->move(Vector0077bac0(offset));
 }
 
-/* derived names: what FUN_0136a480 is handed: a target, this file's
- * VECTOR_W (copied whole as plain floats, then lane by lane: two 64-bit
- * loads, four 32-bit stores), a point, then a scale and two flags; the
- * fields' meaning is not traced */
-struct Request0136a480 { /* derived name */
-    void *target;        /* +0x0 */
-    Float4A rotation;    /* +0x10 */
-    Float4A position;    /* +0x20 */
-    int unknown30;       /* +0x30 */
-    float scale;         /* +0x34 */
-    float unknown38;     /* +0x38 */
-    float unknown3c;     /* +0x3c */
-    int unknown40;       /* +0x40 */
-    int unknown44;       /* +0x44 */
-};
-
-struct Queue0136a480 { /* derived name: not traced */
-};
-
-void FUN_0136a480(Queue0136a480 *queue, const Request0136a480 *request); /* derived name */
-
-/* derived names: the object at +0x70 of slot 19's: the queue at +0xb0 */
-struct Owner0136a480 { /* derived name */
-    u8 unknown0[0xb0];
-    Queue0136a480 queue; /* +0xb0 */
-};
-
 /* derived names: slot 19's argument: the step's length at +0x4, a point at
  * +0x180 and a target at +0x190 */
 struct Step00762d20 { /* derived name */
@@ -265,8 +239,8 @@ struct Object00762d20 { /* derived name */
     u8 unknown0[0x44];
     int requested; /* +0x44 */
     u8 unknown48[0x20];
-    Body00762d20 *body;   /* +0x68 */
-    Owner0136a480 *owner; /* +0x70 */
+    Body00762d20 *body;    /* +0x68 */
+    Object0136b6f0 *owner; /* +0x70 */
     u8 unknown78[0x8c];
     float unknown104; /* +0x104 */
 };
@@ -274,7 +248,9 @@ struct Object00762d20 { /* derived name */
 /* derived names: slot 19 of the vtable at 0x16ac8c8: the body's total
  * raised by the float at +0x104, at most zero, times the body's float at
  * +0xd0, over the step's length (the reciprocal taken first); with a
- * target the request handed to the owner's queue first and +0x44 set */
+ * target a request handed to the owner's list first and +0x44 set: this
+ * file's VECTOR_W for its rotation, the step's point, the amount as the
+ * offset's y */
 void FUN_00762d20(Object00762d20 *self, const Step00762d20 *step) /* derived name */
 {
     const float amount =
@@ -283,17 +259,14 @@ void FUN_00762d20(Object00762d20 *self, const Step00762d20 *step) /* derived nam
     self->requested = 0;
     if (target) {
         const Float4A unit(VECTOR_W);
-        Request0136a480 request;
-        request.rotation = unit;
-        request.target = target;
-        request.position = step->position;
-        request.unknown30 = 0;
-        request.scale = amount;
-        request.unknown38 = 0.0f;
-        request.unknown3c = 1.0f;
+        Record0136a480 request;
+        request.unknown10 = unit;
+        request.unknown0 = target;
+        request.unknown20 = step->position;
+        request.unknown30 = Float4A(0.0f, amount, 0.0f, 1.0f);
         request.unknown40 = 1;
         request.unknown44 = 0;
-        FUN_0136a480(&self->owner->queue, &request);
+        self->owner->arrayb0.add(request);
         self->requested = 1;
     }
     self->body->total += amount;

@@ -426,7 +426,7 @@ int FUN_00ee0190(Track00ee5770 *track, s64 at);
 
 /* derived name: a request played under a parent; the players it made stored through the last
  * argument when that is not null */
-int FUN_00edbff0(Player00edd500 *parent, Owner00edd500 *owner, const PlayerSetup00edd0c0 *setup,
+int FUN_00edbff0(Player00edd500 *parent, Owner00edd500 *owner, const PlayerSetupHead00edbff0 *setup,
                  Player00edd500 **out);
 
 /* derived names: what a play command names (a setup's kind) */

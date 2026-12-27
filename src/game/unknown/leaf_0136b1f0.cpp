@@ -10,7 +10,7 @@
  * floats. The types beyond the widths are not traced. */
 struct Node0136b1f0 { /* derived name */
     u8 unknown0[0xb0];
-    Transform0136b1f0 transform; /* +0xb0 */
+    Matrix01343890 transform; /* +0xb0 */
 };
 
 struct Holder0136b1f0 { /* derived name */
@@ -42,6 +42,6 @@ void FUN_0136b1f0(Object0136b1d0 *self, const Vector0136b1d0 *v, float a, float 
     if (!node)
         return;
     Vector0136b1d0 p;
-    node->transform.apply(&p, *v);
+    transformVector(&p, node->transform, *v);
     FUN_008f05f0(self, a, p.x, p.z, b, c);
 }

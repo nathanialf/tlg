@@ -21,13 +21,16 @@ class Object016adac0 : public Object00774560 /* derived name */
     virtual ~Object016adac0();
     virtual void slot7(Start00774760 *pose);        /* FUN_0079e430 */
     virtual void slot9(const Start00774760 *start); /* FUN_0079ec40 */
+    virtual void slot19(Pose0077bac0 *pose);        /* FUN_0079f570 */
 
   private:
     Name namefc;               /* +0xfc */
     Object00214e10 unknown100; /* +0x100 */
     /* +0x3c0: a scene node, its rotation in the world read by slot 7 (0x79e4c6, 0x79e4cd) */
     AtomicRef0045c470<Object016b85e0> unknown3c0;
-    AtomicRef0045c470<State00774760> unknown3c8;
+    /* +0x3c8: the body held: its node at +0x28 and its "centerOfMass" at +0x80 read by slot 19
+     * (0x79f626, 0x79f84f), its "targetFilter" at +0x60 set by slot 9 */
+    AtomicRef0045c470<RigidBodyExt> unknown3c8;
     AtomicRef0045c470<Object016b9108> unknown3d0;
     int unknown3d8; /* +0x3d8: zero from slot 9 */
     u8 unknown3dc[0x24];

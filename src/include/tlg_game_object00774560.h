@@ -55,6 +55,11 @@ struct Vector0077bac0 { /* derived name */
 
     /* a point's x, y and z */
     explicit Vector0077bac0(const Float4A &p) : x(p.x), y(p.y), z(p.z) {}
+
+    /* the same with a float's alignment: three 4-byte loads of a body's vector (0x79f5c4 to 0x79f5d0
+     * of +0x13d0 in FUN_0079f570; 0x7614e3 to 0x7614f0 and 0x761543 to 0x761550 of +0x1bb0 in
+     * FUN_00761220) */
+    explicit Vector0077bac0(const Float4 &p) : x(p.x), y(p.y), z(p.z) {}
 };
 
 inline Vector0077bac0 operator+(const Vector0077bac0 &a, const Vector0077bac0 &b)
@@ -353,7 +358,9 @@ struct Body0077bac0 { /* derived name */
     /* +0xae0: bit 8 lets DynamicsAerial's slot 7 add the inherited velocity
      * to the root motion (0x7624f3) */
     unsigned flagsae0;
-    u8 unknownae4[0x14];
+    /* +0xae4: bit 8 lets Object016acb20's slot 19 turn the step into the frame of its up (0x7677e6) */
+    unsigned flagsae4;
+    u8 unknownae8[0x10];
     /* +0xaf8, +0xafc, +0xb00: flags Object016ad480's slot 6 joins to those at +0x3928 (FUN_00785d40) */
     int unknownaf8;
     int unknownafc;
@@ -432,7 +439,9 @@ struct Body0077bac0 { /* derived name */
     u8 unknown22cc[0xc4];
     Vector0077bac0
         unknown2390; /* +0x2390: the offsets of slot 20's requests added up (FUN_00774950) */
-    u8 unknown239c[0x158c];
+    u8 unknown239c[0x300];
+    Name name269c; /* +0x269c: the held node's attribute is found by it (0x79f611) */
+    u8 unknown26a0[0x1288];
     int unknown3928; /* +0x3928: flags Object016ad480's slot 6 copies (FUN_00785d40) */
     u8 unknown392c[0xda4];
     Array05943280<PathPoint00b0bbf0> path; /* +0x46d0 */
@@ -619,8 +628,9 @@ struct Pose0077bac0 : Start00774760 { /* derived name */
     Quaternion rotation; /* +0x160 */
     Float4A position;    /* +0x170 */
     /* +0x180, +0x190: the place stood on and the body there, as the step's detectors and hits leave
-     * them (0x7230fc to 0x723119: four floats, then the body); no body to begin with */
-    Float4 standing;      /* derived name */
+     * them (0x7230fc to 0x723119: four floats, then the body); no body to begin with. The place is
+     * read whole by an aligned load at 0x767755 */
+    Float4A standing;     /* derived name */
     RigidBodyExt *ground; /* derived name */
     u8 unknown198[0x8];
     Result013685a0 result1a0; /* +0x1a0 */
@@ -657,7 +667,7 @@ struct Object0136b6f0 { /* derived name */
     Float4A unknowna0; /* +0xa0: VECTOR_W from the reset */
     /* +0xb0: the requests slot 20 queues (FUN_00774950); emptied, its
      * block released, by the reset */
-    Array05943280<Record0136a480> arrayb0;
+    RequestList0136a480 arrayb0;
     int unknownc8; /* +0xc8: cleared by Object016ad480's slot 6 (FUN_00785d40) and the reset */
     u8 unknowncc[0x4];
     Float4A unknownd0; /* +0xd0: VECTOR_W from the reset */

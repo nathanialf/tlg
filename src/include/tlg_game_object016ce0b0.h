@@ -9,6 +9,9 @@
 #include "tlg_game_object016b9108.h"
 #include "tlg_math.h"
 
+class Object016b85e0;
+class RigidBodyExt;
+
 /* derived name: the class whose vtable is at 0x16ce0b0
  * (config/vtables.derived.base.txt, stored by its creator FUN_00a04b00,
  * leaf_00a04b00.cpp, and its destructor FUN_01388880), derived from
@@ -37,6 +40,13 @@ class Object016ce0b0 : public Object016b9108 /* derived name */
     {
     }
 
+    /* the body, by a reference of its own (FUN_0079f570 makes one to test and one to read, 0x79f677
+     * and 0x79f748) */
+    Ref00503fb0<RigidBodyExt> rigidBody() const /* derived name */
+    {
+        return unknownc8;
+    }
+
   private:
     int acceptImpulse;         /* +0x24 */
     float overrideMass;        /* +0x28 */
@@ -60,9 +70,13 @@ class Object016ce0b0 : public Object016b9108 /* derived name */
     Ref00503fb0<Object016b9108> physicsShape;      /* +0xb0: registered "PhysicsShape" */
     float unknownb8;                               /* +0xb8: -1 from the constructor */
     Ref00503fb0<Object016b9108> unknownc0;         /* +0xc0 */
-    Ref00503fb0<Object016b9108> unknownc8;         /* +0xc8 */
+    Ref00503fb0<RigidBodyExt> unknownc8;           /* +0xc8: registered "RigidBodyExt" */
     Ref00503fb0<Object016b9108> unknownd0;         /* +0xd0 */
     u8 unknownd8[0x8];
 };
+
+/* derived name: the first one held by the node's active component named `name`
+ * (leaf_0075eae0.cpp) */
+Object016ce0b0 *FUN_0075e950(Object016b85e0 *node, const Name &name);
 
 #endif

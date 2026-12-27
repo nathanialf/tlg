@@ -149,7 +149,9 @@ struct Entry05a8e0d8 { /* derived name */
     u8 unknown30[0x40];
     u8 unknown70[0x10];
     s32 unknown80; /* +0x80 */
-    u8 unknown84[0x1c];
+    u8 unknown84[0x4];
+    void *userData; /* +0x88: sceSndxResourceSetUserData's */
+    u8 unknown90[0x10];
     Object00efb0a0 *object; /* +0xa0: what the resource holds once it is registered */
     Object00efb0a0 own;     /* +0xa8: its own object (the one at +0xa0 may be another's) */
 };
