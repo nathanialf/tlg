@@ -199,12 +199,19 @@ class AnimationAssociationData : public Object016b9108
 };
 
 /* the registered "PhysicsAssociationData" (FUN_005ccd60, 0x5d05f7; 0x30
- * bytes) and "AnimationExtraTrack" (0x5d8a5a; 0xd8): what a custom clip's
- * arrays hold; not traced */
+ * bytes) with its three registered fields: FUN_0072bd40 tests bit 0 of the
+ * flag, FUN_0072d250 looks for the list named ImpactParamName. INFERRED: the
+ * flag's type, from its width */
 class PhysicsAssociationData : public Object016b9108
 {
-    u8 unknown24[0x30 - 0x24];
+  public:
+    int Flag;              /* +0x24 */
+    Name ImpactParamName;  /* +0x28 */
+    Name ImpulseParamName; /* +0x2c */
 };
+
+/* the registered "AnimationExtraTrack" (0x5d8a5a; 0xd8): what a custom clip's
+ * last array but one holds; not traced */
 
 class AnimationExtraTrack : public Object016b9108
 {

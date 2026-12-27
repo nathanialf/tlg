@@ -20,7 +20,6 @@ struct Meeting00a69120 { /* field names derived */
  * taken from the grid, each asked for a meeting, and the nearest one is kept whose triangle has a bit
  * of the mask. Asked so by `unknown6`, only those behind the nearest record that is turned against the
  * direction count (0xa69670 to 0xa696b6) */
-// NONMATCHING: a first draft of the whole body
 void FUN_00a69120(int *index, float *distance, Float4A *place, const Float4A &first,
                   const Float4A &second, const Float4A &direction, int unknown6, u32 number,
                   void *unknown8, const Array01343a80<int> *unknown9,
@@ -83,9 +82,12 @@ void FUN_00a69120(int *index, float *distance, Float4A *place, const Float4A &fi
 
     /* whether no place was met at all: true ahead of the walk (0xa696b8), false behind it (0xa697ae) */
     const bool isNoneMet = meetings.size() == 0;
-    int found = -1;
+    /* the nearest place, the walk's number and the place kept: 1e9, 0 and -1 are made in this order
+     * (0xa696cf, 0xa696e2, 0xa696e5) */
     float least = 1e9f;
-    for (u32 i = 0; i < meetings.size(); ++i) {
+    u32 i = 0;
+    int found = -1;
+    for (; i < meetings.size(); ++i) {
         const Meeting00a69120 &meeting = meetings.at(i);
         const int triangleIndex = contacts->at(meeting.index).unknownb4;
         /* the address is made for every index (0xa69727) and kept for one that is not negative
@@ -105,13 +107,7 @@ void FUN_00a69120(int *index, float *distance, Float4A *place, const Float4A &fi
         *distance = meeting.ratio;
         *place = meeting.place;
         *index = meeting.index;
-    } else if (unknown14 && isNoneMet) {
-        for (u32 i = 0; i < near.size(); ++i) {
-            const Record01344560 &record = contacts->at(near.at(i));
-            Float4A places[2];
-            float ratios[2];
-            if (!FUN_00a68460(places, ratios, first, second, record.unknown50, record.unknown60))
-                FUN_00c831d0(unknown14, "intersect ratio = r(%f) s(%f)\n", ratios[0], ratios[1]);
-        }
+    } else if (unknown14) {
+        reportMisses00a69120(unknown14, isNoneMet, near, contacts, first, second);
     }
 }

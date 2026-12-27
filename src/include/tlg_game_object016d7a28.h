@@ -296,6 +296,12 @@ class Object016d5498 /* derived name */
         return values10.at(key);
     }
 
+    /* derived name: the bones' block (0x103999b, 0x1039ad3) */
+    const u32 *bones() const
+    {
+        return values10.begin();
+    }
+
     /* the frame of a key (0x1045def) */
     const Frame016c1128 &frame(int key) /* derived name */
     {

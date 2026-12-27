@@ -26,11 +26,13 @@ extern const Type00503fb0 *D_5946918; /* derived name: the snooper's type */
  * of the character's node (+0x28). The character is FUN_00719c40's `this`
  * (0x71bdbd); the other is what the step's record has at +0x50
  * (tlg_game_object00774560.h has it and this function's declaration). */
-void FUN_0072bd40(Object016ac7c8 *self, Other0072bd40 *other) /* derived name */
+void FUN_0072bd40(Object016ac7c8 *self, CustomAnimationClip *clip) /* derived name */
 {
-    Element0072bd40 *first = other && other->elements.size() ? other->elements[0] : 0;
+    const PhysicsAssociationData *first = clip && clip->physicsAssociationDatas.size()
+                                              ? clip->physicsAssociationDatas.at(0).get()
+                                              : 0;
     const int named = self->markersByName.contains(D_5816f38.index);
-    const bool flagged = first ? first->flags24 & 1 : false;
+    const bool flagged = first ? first->Flag & 1 : false;
     const bool suspended = self->leftOut & 0x1000;
     if (!named && !flagged) {
         if (suspended) {

@@ -23,6 +23,7 @@
 #include "tlg_game_object00774560.h"
 #include "tlg_game_object00cf14d0.h"
 #include "tlg_game_object0135e680.h"
+#include "tlg_game_object01367090.h"
 #include "tlg_game_object0136a700.h"
 #include "tlg_game_object013d35e0.h"
 #include "tlg_game_object016a7620.h"
@@ -58,6 +59,23 @@ struct MarkerEntry00719c40 /* derived name */
     Name name;                               /* +0x4 */
     RefArray0134f620<Object016b7c98> *value; /* +0x8 */
     MarkerEntry00719c40 *next;               /* +0x10 */
+};
+
+/* derived names: a body of the character's impacts, the joint it stands at and the joint's index, and
+ * the entry of the table at +0xed8 of Object016ac7c8 that holds them under the joint's name
+ * (FUN_0072d3d0: the pair's destructor called at 0x72d598 and 0x72db2b, the index at +0x10 of it) */
+struct ImpactBody0072d3d0 /* derived name */
+{
+    Object01367090 objects; /* +0x0: the body, then its joint */
+    int index;              /* +0x10: left as it is in a new entry (0x72d95f, 0x72d965) */
+};
+
+struct ImpactBodyEntry0072d3d0 /* derived name */
+{
+    u32 hash;                      /* +0x0 */
+    Name name;                     /* +0x4 */
+    ImpactBody0072d3d0 value;      /* +0x8 */
+    ImpactBodyEntry0072d3d0 *next; /* +0x20 */
 };
 
 /* derived names: a message the character keeps in its array at +0x5fe0, from
@@ -243,7 +261,12 @@ class Object016ac7c8 : public CharacterProxyExt /* derived name */
     int rayFilterSelf;
     int rayFilterTarget;       /* +0xaf8: "rayFilterTarget" */
     int groundRayFilterTarget; /* +0xafc: "groundRayFilterTarget" */
-    u8 unknownb00[0x24];
+    u8 unknownb00[0x18];
+    /* +0xb18, +0xb1c: registered names: what FUN_0072d3d0 sets a body's selfFilter and targetFilter to
+     * (0x72e528 to 0x72e54a) */
+    unsigned impactRigidBodyFilterSelf;
+    unsigned impactRigidBodyFilterTarget;
+    u8 unknownb20[0x4];
     /* +0xb24, +0xb28: "sensorFilterSelf" and "sensorFilterTarget" (registered): what FUN_00719c40 sets
      * the sensor's selfFilter and targetFilter to (0x71c507 to 0x71c537). INFERRED: unsigned, as those
      * two are */
@@ -298,12 +321,18 @@ class Object016ac7c8 : public CharacterProxyExt /* derived name */
     Ref00503fb0<Object016b85e0> entitye78; /* derived name */
     Ref00503fb0<RigidBodyExt> bodye80;     /* +0xe80: "RigidBodyExt" (leaf_007267f0.cpp) */
     Name impactParameters; /* +0xe88: the marker whose texts FUN_00726d00 looks for; derived name */
-    u8 unknowne8c[0x34];
+    u8 unknowne8c[0x1c];
+    /* +0xea8: registered name: the joints whose bodies FUN_0072d3d0 carries with the character, one
+     * for each node of the array behind it */
+    Array01343a80<Name> MultiImpactRigidBodyJointNames;
     /* +0xec0: "Entity": the nodes whose rigid bodies FUN_00719c40 enters in the node's snooper
      * (0x71a830 to 0x71a865: the count at +0xec8, eight bytes an element). Inferred: references,
      * as the other members registered "Entity" are */
     Array01343a80<Ref00503fb0<Object016b85e0>> entitiesec0; /* derived name */
-    u8 unknowned8[0x2b8];
+    /* +0xed8: the bodies and the joints of the array above by the joints' names, made again where
+     * their number is not the array's (0x72d53f to 0x72db48) */
+    NameTable<ImpactBodyEntry0072d3d0, 32> impactBodies; /* derived name */
+    u8 unknownff8[0x1190 - 0xed8 - sizeof(NameTable<ImpactBodyEntry0072d3d0, 32>)];
     /* +0x1190: walked whole for an object's own name by FUN_0072cf70 (`lea r15, [rdi+0x1190]`);
      * FUN_0072c040 walks it too and takes entries out (FUN_0072d130) */
     NameTable<TableEntry01352a50, 32> namedObjects; /* derived name */

@@ -13,11 +13,14 @@ struct HalfAxes0111e0ed {
     {
     }
 
-    float toward(const Float4A &way) const; /* leaf_0113fa30.cpp */
-
     float up;
     float down;
     float right;
     float left;
     float depth;
 };
+
+/* derived names: how far each of two such bodies reaches along a way, one within the other: two sites (0x111ee09 to 0x111eefc, 0x111f0af to
+ * 0x111f1a2). leaf_0113fa30.cpp */
+void reachesAlong(const HalfAxes0111e0ed &inner, const HalfAxes0111e0ed &outer, const Float4A &way,
+                  float &near, float &far);

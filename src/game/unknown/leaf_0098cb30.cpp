@@ -45,17 +45,14 @@ void FUN_0097acd0(Owner0098cb30 *owner, Element0098cb30 *element, unsigned index
 
 /* derived name: each element of the work's slot handed to FUN_0097acd0
  * with the owner, the slot's index and the shared object's member, then the
- * work counted finished (`lock inc`).
- * NONMATCHING: greedy's assignment: the base takes the owner into rcx and
- * copies it to r13 in the loop's preheader, the constant 0x1a0 into rdx;
- * the build takes the owner straight into r13 and the constant into rax
- * (the instructions and the spills are the base's otherwise). */
+ * work counted finished (`lock inc`). The slot's count is read (0x98cb5a)
+ * before the shared object (0x98cb77). */
 void FUN_0098cb30(Work0098cb30 *work) /* derived name */
 {
     Owner0098cb30 *owner = work->owner;
     const unsigned index = work->index;
-    u8 *member = owner->shared->member1a0;
     const int count = owner->slots[index].count;
+    u8 *member = owner->shared->member1a0;
     for (int i = 0; i < count; ++i)
         FUN_0097acd0(owner, &owner->slots[index].elements[i], index, member);
     __sync_fetch_and_add(work->finished, 1);

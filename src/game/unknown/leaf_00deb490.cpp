@@ -28,8 +28,8 @@ inline bool setEnvironment(lua_State *state, int index)
 
 // NONMATCHING: 139 bytes for 137 (round 2726E): the helper's result a bool puts the short arm's zero in place (no zero in
 // r14 across the calls any more). Left, the zero of the count's test: the base makes it in the block both paths reach
-// (`xor eax, eax; jmp` at 0xdeb4f9), the build at the entry ahead of the stack's reads. MachineSink moves a zero over a
-// critical edge only when it is a copy (an 8-bit result); FUN_00ff0ab0 and FUN_0125d180 have the same residual
+// (`xor eax, eax; jmp` at 0xdeb4f9), the build at the entry ahead of the stack's reads. FUN_00ff0ab0 and FUN_0125d180
+// have the same residual
 int FUN_00deb490(lua_State *state)
 {
     if (argumentCount(state) >= 2) {

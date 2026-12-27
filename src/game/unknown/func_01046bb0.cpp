@@ -626,10 +626,12 @@ static inline AxisValue01353470 raisedInto(const Frame016c1128 &frame, const Flo
 static inline void layPoses(Track016d5458 &leg)
 {
     for (unsigned i = 0; i < leg.size(); ++i) {
-        /* the bone's index is read and shifted ahead of the rotation's lanes (0x10399b1, 0x10399bc;
-         * 0x1039ae9, 0x1039af4) */
-        const int bone = leg.bone(i);
-        const Frame016c1128 &frame = leg.kept(i, 1);
+        const int key = i; /* the members take it signed (0x1039998, 0x1039ad0) */
+        const u32 *bones = leg.bones();
+        const Frame016c1128 &frame = leg.kept(key, 1);
+        /* the bone's index is read behind the frame's place and shifted ahead of the rotation's
+         * lanes (0x10399ad, 0x10399b1, 0x10399bc; 0x1039ae5, 0x1039ae9, 0x1039af4) */
+        const int bone = bones[key];
         Object016c0ed8 *model = leg.posed();
         /* the rotation's four lanes are read together ahead of the squares (0x10399c0 to 0x10399cf,
          * 0x1039af8 to 0x1039b07): taken by value, as the position below */
@@ -765,22 +767,25 @@ inline void Object016c0ed8::layLeg(Track016d5458 leg, const FootHits &found, int
     unknown17f0[foot] = Vector4(leg.kept(2, 0).unknown0);
 }
 
-/* derived name: whether a foot has a hit under it (0x1037fe2 to 0x10389fe). Without one nothing
- * holds the foot; a foot that moved is laid on what is under it now. INFERRED, that it is a
- * function: the leg's place in the frame (rsp + 0x100) is given to the stand made behind it
- * (0x1038a15). */
-inline bool Object016c0ed8::groundFoot(int foot, const FootHits &found, int &stays)
+/* derived name: a foot put on the ground, and whether there is a hit under it (0x1037fe2 to
+ * 0x10389fe). Without one nothing holds the foot; a foot that moved is laid on what is under it
+ * now. INFERRED, that it is a function: the leg's place in the frame (rsp + 0x100) is given to the
+ * stand made behind it (0x1038a15), and that the mark is read in it: its flags are tested where
+ * they lie, both times (0x1037fe2, 0x1037fe9). */
+inline void Object016c0ed8::groundFoot(int foot, const FootHits &found, int &stays, int &hits)
 {
     if (!found.marks[foot].flags || !holdsHit(found.marks[foot])) {
-        /* the two let go side by side, behind the call (0x103801a, 0x103801d); INFERRED, that
-         * they are two statements */
+        /* the two let go side by side behind the call, the hit first (0x103801a), then the stay
+         * (0x103801d) */
         collections1190[foot].clear();
+        hits = 0;
         stays = 0;
-        return false;
+        return;
     }
+    /* set ahead of the test (0x1038025, 0x1038028) */
+    hits = 1;
     if (!stays)
         layLeg(foot == 0 ? trackd50 : tracke90, found, foot);
-    return true;
 }
 
 /* derived name: the instance bound to the context's node, in line in FUN_01035ba0 (0x1035bd7 to
@@ -1066,7 +1071,9 @@ void Object016c0ed8::FUN_01035ba0(Context016b4560 *context) /* derived name */
 
                 /* 0x1037fe2 to 0x10389fe: without a hit nothing holds the foot; a foot that moved
                  * is put on what is under it now */
-                const bool isHit = groundFoot(i, found, stays);
+                int hits;
+                groundFoot(i, found, stays, hits);
+                const bool isHit = hits != 0;
 
                 /* 0x1038a01 to 0x1038c3a: the frame it stands in, let go where the ray is over 0.1
                  * from it on the ground */

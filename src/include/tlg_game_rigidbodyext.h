@@ -220,6 +220,34 @@ class RigidBodyExt : public VolumeExt
         }
     }
 
+    /* derived names: the same of the greatest angular velocity (0x72e458 to 0x72e483 in FUN_0072d3d0),
+     * and the inverse inertia set and marked where x, y or z differs by 0.0001 or more (0x72e487 to
+     * 0x72e524) */
+    void setMaxAngularVelocity(float value)
+    {
+        if (fabsf(maxAngularVelocity - value) > 0.0001f) {
+            maxAngularVelocity = value;
+            flags |= 2;
+        }
+    }
+
+    void setInverseInertia(const Float4A &value)
+    {
+        if (distance(inverseInertia.x, value.x) >= 0.0001f ||
+            distance(inverseInertia.y, value.y) >= 0.0001f ||
+            distance(inverseInertia.z, value.z) >= 0.0001f) {
+            inverseInertia = value;
+            flags |= 2;
+        }
+    }
+
+    /* derived name: the magnitude of a difference, as PhysicsShape's */
+    static float distance(float a, float b)
+    {
+        const float d = a - b;
+        return d > 0.0f ? d : -d;
+    }
+
     /* derived name: the velocity of a point the body carries: its own and what its turning adds at that
      * point, about the node's place, or this vector's zeros without a node (0x722428 to 0x7224ec in
      * FUN_007204d0, 0x750254 to 0x750332 in FUN_00742080, both in line by the link: the zeros are leaf_00cf2ea0.cpp's VECTOR_W, 0x5946aa0;
@@ -238,7 +266,7 @@ class RigidBodyExt : public VolumeExt
     float angularDamping;       /* +0xc4: "angularDamping" */
     float maxLinearVelocity;    /* +0xc8: "maxLinearVelocity" */
     float maxAngularVelocity;   /* +0xcc: "maxAngularVelocity" */
-    Float4 inverseInertia;      /* +0xd0: "inverseInertia" */
+    Float4A inverseInertia;     /* +0xd0: "inverseInertia" */
     Float4 inverseInertiaRatio; /* +0xe0: "inverseInertiaRatio" */
     float restitution;          /* +0xf0: "restitution" */
     float friction;             /* +0xf4: "friction" */

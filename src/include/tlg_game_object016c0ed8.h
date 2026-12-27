@@ -8,6 +8,7 @@
 #include "tlg_game_array01343a80.h"
 #include "tlg_game_block.h"
 #include "tlg_game_collection012ec7e0.h"
+#include "tlg_game_condorpavariableext.h"
 #include "tlg_game_fademodel01052d30.h"
 #include "tlg_game_frame.h"
 #include "tlg_game_frames013fb310.h"
@@ -230,7 +231,8 @@ class Object016c0ed8 : public Object00c1b7f0, public Object013cd320 /* derived n
     u8 unknown1038[0x8];
     Float4A unknown1040; /* +0x1040: zero from the constructor */
     Float4A unknown1050; /* +0x1050: zero from the constructor */
-    void *unknown1060;
+    /* +0x1060: the condor's CondorPaVariableExt, held as the search hands it out (0x1037498) */
+    Object01343880 *unknown1060;
     u8 unknown1068[0x8];
     Frame016c1128 frames1070[2];
     int unknown10b0; /* +0x10b0: -1 where no foot holds the edge */
@@ -302,7 +304,7 @@ class Object016c0ed8 : public Object00c1b7f0, public Object013cd320 /* derived n
     void offsetByWalk();
     void bindTo(Object016b85e0 *node);
     void layLeg(Track016d5458 leg, const FootHits &found, int foot);
-    bool groundFoot(int foot, const FootHits &found, int &stays);
+    void groundFoot(int foot, const FootHits &found, int &stays, int &hits);
     Float4A underFoot(const FootHits &found, int foot, bool isHit, bool isFree,
                       const Frame016c1128 &stand) const;
 };

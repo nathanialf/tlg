@@ -46,6 +46,16 @@ class PhysicsShape : public Object016b9108, public Base016d2068
         }
     }
 
+    /* derived name: the rotation set and the shape marked where one of its four lanes differs by 0.0001
+     * or more (0x72e2d0 to 0x72e390 in FUN_0072d3d0, and the first half of takeVectors() below) */
+    void setRotation(const Float4A &value)
+    {
+        if (isApart(rotation, value) || distance(rotation.w, value.w) >= 0.0001f) {
+            rotation = value;
+            flags |= 1;
+        }
+    }
+
     /* derived name: the rotation taken where one of its four lanes is
      * 0.0001 or more apart, then the translation where x, y or z is, each
      * change marked. Defined in leaf_0075f0b0.cpp, whose FUN_0075ee90 holds

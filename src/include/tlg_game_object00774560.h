@@ -12,6 +12,7 @@
 #include "tlg_math.h"
 #include "tlg_game_array.h"
 #include "tlg_game_array01343a80.h"
+#include "tlg_game_bhvnode.h"
 #include "tlg_game_clamp.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object016a7620.h"
@@ -537,26 +538,17 @@ struct Held00773d80 { /* derived name */
     int unknown14c; /* +0x14c: its bit 0 tested by Object016ad548's slot 9 (0x78f456) */
 };
 
-/* derived names: an element of Other0072bd40's array: bit 0 of +0x24 */
-struct Element0072bd40 { /* derived name */
-    u8 unknown0[0x24];
-    u8 flags24; /* +0x24 */
-};
-
-/* derived names: what the step's record has at +0x50 and FUN_0072bd40 is given second
- * (FUN_00719c40, 0x71bdb2 to 0x71bdbd): an array at +0xd8 whose first element it reads. Moved
- * here from func_0072bec0.cpp, where it was typed, for the record's member */
-struct Other0072bd40 { /* derived name */
-    u8 unknown0[0xd8];
-    Array05943280<Element0072bd40 *> elements; /* +0xd8 */
-};
-
 /* the character's step; its class is made of what this header declares, so it can only be named here
  * (tlg_game_object016ac7c8.h) */
 class Object016ac7c8;
 struct Start00774760;                                                             /* derived name */
 void FUN_007755e0(Start00774760 *self, Object016ac7c8 *character, float elapsed); /* derived name */
-void FUN_0072bd40(Object016ac7c8 *self, Other0072bd40 *other);                    /* derived name */
+void FUN_0072bd40(Object016ac7c8 *self, CustomAnimationClip *clip);               /* derived name */
+
+/* derived name: the list of parameters the association names, in the group named as the clip, else in
+ * the character's own list (leaf_0072d250.cpp) */
+Object016b9108 *FUN_0072d250(Object016ac7c8 *self, const CustomAnimationClip *clip,
+                             const PhysicsAssociationData *association);
 
 /* derived names: a character's step as FUN_007755e0 sets it up (its last store is at +0x120): the
  * first part of what the dynamics' slots are handed. Its group at +0x38, the object at +0x58
@@ -587,9 +579,11 @@ struct Start00774760 { /* derived name */
     /* +0x48: the joints' transforms, 0x40 bytes each, by joint index
      * (FUN_0077b4f0, FUN_007a01e0) */
     const Entry00c14000 *transforms;
-    Other0072bd40 *unknown50; /* +0x50: handed to FUN_0072bd40 by FUN_00719c40 (0x71bdb2) */
-    Held00773d80 *unknown58;  /* +0x58 */
-    Float4A rotation60;       /* +0x60: turns the object's +0xb0 (FUN_0077b4f0) */
+    /* +0x50: the clip, handed to FUN_0072bd40 by FUN_00719c40 (0x71bdb2): its array at +0xd8 is the
+     * registered one of PhysicsAssociationData, its name at +0x28 AnimationClip's */
+    CustomAnimationClip *unknown50;
+    Held00773d80 *unknown58; /* +0x58 */
+    Float4A rotation60;      /* +0x60: turns the object's +0xb0 (FUN_0077b4f0) */
     u8 unknown70[0x4];
     float
         unknown74; /* +0x74: its sign chooses the side of the edge and its size goes into the record (FUN_0078ef00, 0x78f20f) */

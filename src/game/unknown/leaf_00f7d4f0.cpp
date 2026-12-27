@@ -67,9 +67,6 @@ int FUN_00f7c020(Object00f7d4f0 *self, const Float4A *point, int unknown);
  * itself when no segment is found, else the point moved onto the segment
  * found, with the segment and its index. The product of the two rotations
  * is made and not used here. */
-// NONMATCHING: two registers exchanged (57/67, 272 bytes both): the base keeps the path and then the
-// segments in rcx and the scaled index in rdx (0xf7d547 to 0xf7d57e), this the reverse; every
-// instruction and its order are the base's
 void FUN_00f7d4f0(Hit00f7d4f0 *hit, Object00f7d4f0 *self, const Float4A *point) /* derived name */
 {
     hit->index = -1;
@@ -77,7 +74,8 @@ void FUN_00f7d4f0(Hit00f7d4f0 *hit, Object00f7d4f0 *self, const Float4A *point) 
     hit->point = *point;
     const int index = FUN_00f7c020(self, point, 0);
     if (index != -1) {
-        const Segment00f7d4f0 &segment = self->path->segments[index];
+        const Segment00f7d4f0 *segments = self->path->segments;
+        const Segment00f7d4f0 &segment = segments[index];
         const Vec4 from = segment.from;
         const Float4A to(segment.to);
         hit->segment = &segment;

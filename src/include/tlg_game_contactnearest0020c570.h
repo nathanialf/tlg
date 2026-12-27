@@ -84,11 +84,13 @@ int FUN_00a710d0(const void *a, const void *b); /* derived name: leaf_00a710d0.c
 /* derived name: a record's direction as it is, or turned about, its w kept (0xa69cc6 to 0xa69cfc,
  * 0xa69d2b to 0xa69d71, 0xa6a4b3 to 0xa6a4e6 and 0xa6a517 to 0xa6a53b in FUN_00a698e0; 0xa71914 to
  * 0xa7195b and 0xa7196c to 0xa719b8 in FUN_00a710f0) */
-static inline Float4A towards(const Float4A &direction, bool asItIs) /* derived name */
-{
-    return asItIs ? Float4A(direction)
-                  : Float4A(-direction.x, -direction.y, -direction.z, direction.w);
-}
+Float4A towards(const Float4Data &direction, bool asItIs); /* derived name: func_00a682a0.cpp */
+
+/* func_00a682a0.cpp. Where no place was met: the ratios of every record near that the segment misses,
+ * printed (0xa697bc to 0xa69834 in FUN_00a69120, in line there) */
+void reportMisses00a69120(const void *log, bool isNoneMet, const Array01343a80<int> &near,
+                          const Array01343a80<Record01344560> *contacts, const Float4A &first,
+                          const Float4A &second); /* derived name */
 
 /* leaf_00a710f0.cpp. Its calls in FUN_00a72830 (0xa73422) and FUN_00a698e0 (0xa6a95b),
  * twenty-four arguments. In registers: the records and the ints by their addresses (rdi, rsi), those

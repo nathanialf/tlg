@@ -3054,8 +3054,7 @@ inline void Command016c1640::poseToAsked()
  * here, the plane and the second point by reference: the link passes their lanes in registers, as FUN_0113e1a0's. Never
  * inlined (D106): both its references in the base are calls (0x111e75f, 0x111fd66), no copy of the body in line in the
  * base; without the mark both are taken in line. */
-// NONMATCHING: 267 bytes of 267, every operation the base's (round 2712Q). Open: at 0x1142451 the base adds the
-// plane's y product and its x, ours x and y; the registers from 0x1142390 on.
+// NONMATCHING: 267 of 267 bytes, 56 of 56 instructions in the base's order; the registers differ from the entry on.
 static NOINLINE void FUN_01142390(Float4A *met, const Float4A *from, const Float4A &origin,
                                   const Float4A &normal, const Float4A &to) /* derived name */
 {
@@ -3072,7 +3071,7 @@ static NOINLINE void FUN_01142390(Float4A *met, const Float4A *from, const Float
     const float slope = x * normal.x + y * normal.y + z * normal.z;
     if (fabsf(slope) > 1e-10f) {
         const float d = -(from->x * normal.x + from->y * normal.y + from->z * normal.z);
-        const float height = origin.x * normal.x + origin.y * normal.y + origin.z * normal.z;
+        const float height = origin.y * normal.y + origin.x * normal.x + origin.z * normal.z;
         const float along = (height + d) / slope;
         *met = Float4A(along * x + from->x, along * y + from->y, along * z + from->z, from->w);
     }
@@ -3233,16 +3232,16 @@ inline void Object016d5cb0::stepReach()
                                      std::max(source198->owner->tuning1e0[23], 0.01f),
                                      std::max(source198->owner->tuning1e0[24], 0.01f),
                                      std::max(source198->owner->tuning1e0[20], 0.01f));
-        const HalfAxes0111e0ed outer(std::max(source198->owner->tuning1e0[26], 0.01f),
-                                     std::max(source198->owner->tuning1e0[27], 0.01f),
-                                     std::max(source198->owner->tuning1e0[28], 0.01f),
-                                     std::max(source198->owner->tuning1e0[29], 0.01f),
-                                     std::max(source198->owner->tuning1e0[25], 0.01f));
         HalfAxes0111e0ed innerEnd(std::max(source198->owner->tuning1e0[31], 0.01f),
                                   std::max(source198->owner->tuning1e0[32], 0.01f),
                                   std::max(source198->owner->tuning1e0[33], 0.01f),
                                   std::max(source198->owner->tuning1e0[34], 0.01f),
                                   std::max(source198->owner->tuning1e0[30], 0.01f));
+        const HalfAxes0111e0ed outer(std::max(source198->owner->tuning1e0[26], 0.01f),
+                                     std::max(source198->owner->tuning1e0[27], 0.01f),
+                                     std::max(source198->owner->tuning1e0[28], 0.01f),
+                                     std::max(source198->owner->tuning1e0[29], 0.01f),
+                                     std::max(source198->owner->tuning1e0[25], 0.01f));
         HalfAxes0111e0ed outerEnd(std::max(source198->owner->tuning1e0[36], 0.01f),
                                   std::max(source198->owner->tuning1e0[37], 0.01f),
                                   std::max(source198->owner->tuning1e0[38], 0.01f),
@@ -3317,10 +3316,11 @@ inline void Object016d5cb0::stepReach()
                         if (away >= 1e-10f) {
                             const float scale = 1.0f / away;
                             Float4A turned(x * scale, y * scale, z * scale, 0.0f);
-                            const Float4A local(
-                                static_cast<const Float4Data &>(*FUN_0135b050(&facing, &turned)));
-                            const float far = outer.toward(local);
-                            const float near = inner.toward(local);
+                            const Float4Data &placed = *FUN_0135b050(&facing, &turned);
+                            /* its four lanes read as one (0x111edf8) */
+                            const Float4A local(placed.x, placed.y, placed.z, placed.w);
+                            float near, far;
+                            reachesAlong(inner, outer, local, near, far);
                             asks = shareLeft(away, near, far) * asks;
                         }
                     } else if (along < reached) {
@@ -3369,10 +3369,11 @@ inline void Object016d5cb0::stepReach()
                         if (away >= 1e-10f) {
                             const float scale = 1.0f / away;
                             Float4A turned(scale * pastX, scale * pastY, scale * pastZ, 0.0f);
-                            const Float4A local(
-                                static_cast<const Float4Data &>(*FUN_0135b050(&facing, &turned)));
-                            const float far = outerEnd.toward(local);
-                            const float near = innerEnd.toward(local);
+                            const Float4Data &placed = *FUN_0135b050(&facing, &turned);
+                            /* its four lanes read as one (0x111f09e) */
+                            const Float4A local(placed.x, placed.y, placed.z, placed.w);
+                            float near, far;
+                            reachesAlong(innerEnd, outerEnd, local, near, far);
                             asks = shareLeft(away, near, far) * asks;
                         }
                     }
@@ -4150,10 +4151,10 @@ static inline void carryOn(Frame016c1128 &placed, const Frame016c1128 &local)
 /* derived name: the step of the bird's gaze: nothing while its control is at rest; the keys of the
  * neck and of the track behind it from the model's pose, the four tracks after them the same way, then
  * the neck's elements and seven frames from the parameters at +0x460 */
-// NONMATCHING: written whole (0x1114f30 to 0x11249ff) and not equal: round 2712Q, 63,882 bytes of 64,207. Open: at 0x1115c3d
-// the base adds the link's point up ahead of the first axis' call, ours behind the last one; at 0x1116000 it keeps the four
-// stores of the turned lanes, ours has none; at 0x1117c62 the lower bound of a turn stands in the frame, in a register in
-// the base.
+// NONMATCHING: written whole (0x1114f30 to 0x11249ff) and not equal: round 2714Q, 63,997 bytes of 64,207, 10,705 instructions of
+// 10,687. Open: at 0x1115c3d the base adds the link's point up ahead of the first axis' call, ours behind the last one; at
+// 0x1116000 it keeps the four stores of the turned lanes, ours has none; at 0x111ea9a four of the half axes' shuffles stand
+// in the outer loop, ours are all ahead of it.
 void Object016c1640::FUN_01114f30()
 {
     Object016d5e30 &fade = member470;

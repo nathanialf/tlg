@@ -37,9 +37,26 @@ NOINLINE float FUN_0113fa30(float ax, float ay, float az, float bx, float by,
     return 1.0f / sqrtf(sum < 0.0f ? 0.0f : sum);
 }
 
-/* in line in FUN_01114f30 at its four sites (0x111ee09 to 0x111eefc, 0x111f0af to 0x111f1a2), brought there by the link */
-float HalfAxes0111e0ed::toward(const Float4A &way) const
+/* in line in FUN_01114f30 at its two sites (0x111ee09 to 0x111eefc, 0x111f0af to 0x111f1a2), brought there by the link: y's side
+ * is asked first, then x's, each for both bodies */
+void reachesAlong(const HalfAxes0111e0ed &inner, const HalfAxes0111e0ed &outer, const Float4A &way,
+                  float &near, float &far)
 {
-    return FUN_0113fa30(way.x < 0.0f ? left : right, way.y < 0.0f ? down : up, depth, way.x, way.y,
-                        way.z);
+    float farY, nearY, farX, nearX;
+    if (way.y < 0.0f) {
+        farY = outer.down;
+        nearY = inner.down;
+    } else {
+        farY = outer.up;
+        nearY = inner.up;
+    }
+    if (way.x < 0.0f) {
+        farX = outer.left;
+        nearX = inner.left;
+    } else {
+        farX = outer.right;
+        nearX = inner.right;
+    }
+    far = FUN_0113fa30(farX, farY, outer.depth, way.x, way.y, way.z);
+    near = FUN_0113fa30(nearX, nearY, inner.depth, way.x, way.y, way.z);
 }

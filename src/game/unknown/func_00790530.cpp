@@ -112,7 +112,9 @@ static void FUN_00790760(Float4 *out, const Float4 &direction, float referenceX,
 
 /* derived name: the point of the way from `from` to `to` that `plane` cuts;
  * where both ends stand on one side of the plane, or the way runs along it, the end
- * nearer to `beside`. The test, the quotient and its bounds are shareOfWay's (0x78fd55 to 0x78fdee),
+ * nearer to `beside`. The test, the quotient and its bounds are shareOfWay's (0x78fd55 to 0x78fdee);
+ * the bounds are clampBetween's, behind which the two ends are read again, as FUN_00758e20 reads its
+ * step: each lane's difference is the first factor of its product (0x78fdfd to 0x78fe05);
  * the point is made lane by lane with the first end's w (0x78fdd5 to 0x78fe30) or is one of the two
  * ends whole (0x78fec0 to 0x78fec8), each written straight into the caller's local. FUN_0078ef00 has
  * it once in line, over an edge's own two points; file-local, as its caller is this unit's and the
@@ -125,7 +127,7 @@ static void pointOfWay(Float4A *cut, const Float4A &plane, const Float4A &beside
     if (offPlane(plane.unaligned(), to, plane.w) * fromOff <= 0.0f) {
         const float way = offPlane(plane.unaligned(), to, fromSide);
         if (fabsf(way) > 0.00001f) {
-            const float share = fade013e7030::clamp(-fromOff / way, 0.0f, 1.0f);
+            const float share = clampBetween(-fromOff / way, 0.0f, 1.0f);
             *cut = Float4A((to.x - from.x) * share + from.x, (to.y - from.y) * share + from.y,
                            (to.z - from.z) * share + from.z, from.w);
             return;
@@ -350,11 +352,9 @@ void Object016ad548::slot6(const Start00774760 *start)
  * (0x78ffbc to 0x78fff3) is put behind the step's (0x78fff8 to 0x79003e), as trackMember
  * (func_00775420.cpp) makes its own, and the sides are handed on with it, the step's point and the
  * body, read again (0x790043 to 0x790059). */
-// NONMATCHING: every stretch of the base has its statements; 4,495 bytes of its 4,479, 809 of its 828
-// instructions alike with registers masked; not equal: the sum along the edge's side (0x78f1c5 to
-// 0x78f20b, and by registers 0x78f075 to 0x78f08f), the edges' register (0x78f334, 0x78f44d to
-// 0x78f4bb), the stride's home (0x78f897 to 0x78f932), the order of the cut's factors (0x78fdfd to
-// 0x78fe05)
+// NONMATCHING: every stretch of the base has its statements; 4,495 bytes of its 4,479, 825 of its 828
+// instructions alike with registers masked; not equal: the edges' register (0x78f334, 0x78f44d to
+// 0x78f4bb) and the stride's home (0x78f897 to 0x78f932)
 void Object016ad548::slot9(const Start00774760 *step)
 {
     unknown68->rotation.xyzw = Float4A(VECTOR_W);
@@ -391,12 +391,10 @@ void Object016ad548::slot9(const Start00774760 *step)
     {
         /* one local for the point asked for and, at the end, the cut's (0x78f0ae to 0x78f0c6,
          * 0x78fe18 to 0x78fed0: the same slot); the three products are made first (0x78f087 to
-         * 0x78f08f), then the four lanes ahead of the first store (0x78f093 to 0x78f0a4): lane by
-         * lane, as slot 7 of Object016ad2f0 makes the same point (leaf_0077ac30.cpp) */
-        const Vector0077bac0 aside(distance * edge.side.x, distance * edge.side.y,
-                                   distance * edge.side.z);
-        Float4A point(aside.x + edge.position.x, aside.y + edge.position.y,
-                      aside.z + edge.position.z, edge.position.w);
+         * 0x78f08f), then the four lanes ahead of the first store (0x78f093 to 0x78f0a4): the
+         * edge's position moved along its side, its w kept as an integer */
+        Float4A point(edge.position + Vector0077bac0(distance * edge.side.x, distance * edge.side.y,
+                                                     distance * edge.side.z));
         Float4A rotation(step->rotationd0.xyzw.unaligned());
         /* the step's up axis is made ahead of the name's test, as slot 6 makes its own (its 1.0 is
          * loaded at 0x78f036, the test is at 0x78f0fc), of a copy of the rotation, whose lanes are
@@ -413,12 +411,10 @@ void Object016ad548::slot9(const Start00774760 *step)
         /* the step's float is tested a second time in the arm of its own sign (0x78f246), and the
          * product there by the complement of the other arm's test (0x78f250, 0x78f265) */
         int against = 0;
-        if (side < 0.0f) {
-            if (!(side >= 0.0f))
-                against = !(along >= 0.0f);
-        } else {
+        if (!(side < 0.0f))
             against = along >= 0.0f;
-        }
+        else if (!(side >= 0.0f))
+            against = !(along >= 0.0f);
         Record0136ad80 record;
         record.edge = index;
         record.unknown4 = against;

@@ -3,7 +3,9 @@
 #include <float.h>
 #include "tlg_game_array.h"
 #include "tlg_game_array01368c90.h"
+#include "tlg_game_axes_data.h"
 #include "tlg_game_contactnearest0020c570.h"
+#include "tlg_game_log.h"
 #include "tlg_game_curve00517a50.h"
 #include "tlg_game_debug_draw.h"
 #include "tlg_game_heaparray0029ce80.h"
@@ -941,5 +943,30 @@ void FUN_0020c570(Object016a77b0 *task) /* derived name */
         FUN_0021d210(found.corners, &section->hit, found.unknown40,
                      static_cast<Object016b9108 *>(found.unknown48), found.unknown50,
                      found.mark.index, &nearestPlace);
+    }
+}
+
+/* The direction as it is, or turned about, w kept: x, y and z of the one chosen (0xa69cd6 to 0xa69cfc
+ * in FUN_00a698e0), w of the direction itself, read once behind them (0xa69d09). Defined here and in
+ * line at the link: the lanes are joined as integers. That it is this unit's is inferred: sideOf()
+ * and turnedToward() are */
+Float4A towards(const Float4Data &direction, bool asItIs)
+{
+    const Float4A way = asItIs ? Float4A(direction) : -direction;
+    return Float4A(way.x, way.y, way.z, direction.w);
+}
+
+void reportMisses00a69120(const void *log, bool isNoneMet, const Array01343a80<int> &near,
+                          const Array01343a80<Record01344560> *contacts, const Float4A &first,
+                          const Float4A &second) /* derived name */
+{
+    if (!isNoneMet)
+        return;
+    for (u32 i = 0; i < near.size(); ++i) {
+        const Record01344560 &record = contacts->at(near.at(i));
+        Float4A places[2];
+        float ratios[2];
+        if (!FUN_00a68460(places, ratios, first, second, record.unknown50, record.unknown60))
+            FUN_00c831d0(log, "intersect ratio = r(%f) s(%f)\n", ratios[0], ratios[1]);
     }
 }
