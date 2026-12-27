@@ -395,7 +395,9 @@ struct Body0077bac0 { /* derived name */
     /* +0x1508: a node whose parent's mover takes slot 20's requests, its
      * point at +0x120 their base (FUN_00774950) */
     Object016b85e0 *node1508;
-    u8 unknown1510[0x590];
+    u8 unknown1510[0x250];
+    Float4A unknown1760; /* +0x1760: a vector FUN_007786b0 hands on while it is longer than 5e-5 */
+    u8 unknown1770[0x330];
     Object016b7e70
         joints1aa0; /* +0x1aa0: the joints' placements, handed to FUN_00c14490 (0x762267) */
     u8 unknown1af8[0x14];

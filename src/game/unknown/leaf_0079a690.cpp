@@ -21,21 +21,6 @@ static inline int signOf(float value)
     return (bits.i >> 31) | 1;
 }
 
-/* derived name: a direction made of unit length in place, its w kept; zero
- * where it is shorter than 0.00001. A function of its own: the two vectors it
- * chooses between are an inlined callee's locals (0x79a83a, 0x79a843: they
- * alone ask for the caller's stack guard, 0x79a6a1) */
-static inline void makeUnitOrZero(Float4A &direction)
-{
-    const float length = lengthOf(direction);
-    const bool tiny = length < 0.00001f;
-    const Vec4 lengths = _mm_set1_ps(length);
-    const Vec4 divisor = tiny ? _mm_set1_ps(1.0f) : lengths;
-    setXYZ(direction.unaligned(),
-           _mm_div_ps(_mm_setr_ps(direction.x, direction.y, direction.z, direction.w), divisor),
-           Vector4().v, tiny);
-}
-
 /* derived name: slot 17 (FUN_0079a690): when the body's int at +0x20e8 is
  * set, the body's offset is this object's point at +0x110 less the
  * pose's position, and +0x100 is marked; when the body's int at +0x20e0

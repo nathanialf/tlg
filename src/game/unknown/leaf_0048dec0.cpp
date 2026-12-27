@@ -2,13 +2,7 @@
 #include "tlg_game_joints0148a5e0.h"
 #include "tlg_game_object016b85e0.h"
 #include "tlg_game_object016d16a0.h"
-
-/* derived names: a component with a skeleton at +0xc0 (as
- * leaf_002d4140.cpp's holder) */
-struct Holder0048dec0 : Object01343880 { /* derived name */
-    u8 unknown34[0x8c];
-    Skeleton0148a5e0 skeleton; /* +0xc0 */
-};
+#include "tlg_game_simplesoldierai2ext.h"
 
 /* derived names: the component of the type D_5946a58 points to, as far as
  * this function writes it: an int at +0x58, bit 0 of the flags at +0x20
@@ -27,7 +21,7 @@ extern Type00503fb0 *D_5946a58; /* derived name: the part's type */
  * points to (or one derived from it) has the int of its component of the
  * type D_5946a58 points to set to `state`, its flag bit 0 set (the counts
  * read once each, the outer one's index not used) */
-void FUN_0048dec0(Holder0048dec0 *self, int state) /* derived name */
+void FUN_0048dec0(SimpleSoldierAi2Ext *self, int state) /* derived name */
 {
     const unsigned count = self->node->children.size();
     for (unsigned i = 0; i < count; ++i) {

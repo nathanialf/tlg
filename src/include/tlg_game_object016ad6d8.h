@@ -6,6 +6,7 @@
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object00774560.h"
+#include "tlg_game_object016b85e0.h"
 
 /* derived names: the class whose vtable is at 0x16ad6d8
  * (config/vtables.derived.base.txt, stored by FUN_00794290 FUN_00794380),
@@ -20,6 +21,7 @@ class Object016ad6d8 : public Object00774560 /* derived name */
   public:
     Object016ad6d8(const Name &name);        /* FUN_00794290 */
     virtual ~Object016ad6d8();               /* FUN_00794380 */
+    virtual void slot7(Start00774760 *pose); /* FUN_00794b50 */
     virtual void slot14(Pose0077bac0 *pose); /* FUN_007950a0 */
 
   private:
@@ -27,8 +29,9 @@ class Object016ad6d8 : public Object00774560 /* derived name */
         namefc; /* +0xfc: set by the constructor, released by the destructor (`mov eax, [rbx+0xfc]; shl 5`) */
     /* +0x100: a counted reference, empty from the constructor, released by
      * the destructor (the pointer cleared, `cmp dword [r+8], 0xdeadc0de`, the
-     * count dropped) */
-    Ref00503fb0<Object016b9108> held100;
+     * count dropped): a scene node, its parent, point and rotation in the world read by slot 7
+     * (0x794c22, 0x794d1e, 0x794c34) */
+    Ref00503fb0<Object016b85e0> held100;
     u8 unknown108[0x8];
 };
 

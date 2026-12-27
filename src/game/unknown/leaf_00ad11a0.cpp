@@ -6,6 +6,7 @@
 #include "tlg_game_joints0148a5e0.h"
 #include "tlg_game_log.h"
 #include "tlg_game_markerevent00ad3090.h"
+#include "tlg_game_tokenizer00cbf480.h"
 #include "tlg_game_mutex.h"
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
@@ -1615,4 +1616,42 @@ void FUN_00ad4580(Name *first, Name *second, Name *third) /* derived name */
     }
     setTopAt(state, top);
     D_5938c40->functions->mutex.unlock();
+}
+
+/* derived name: a soldier's part taken off, the soldier's node, the part's
+ * name and the marker's two flags handed over (0x48c380, not written) */
+void FUN_0048c380(Member057c9390_38_900 *record, Object016b85e0 *node, const Name &part, u8 first,
+                  u8 second); /* derived name */
+
+/* derived names: the "Marker.phy_DetachSoldierParts" handlers' work
+ * (FUN_00ad1ec0, FUN_00ad1ed0, FUN_00ad1ee0): for a soldier whose int at
+ * +0x480 is 1 to 5 or 10, each of the parts the event's second name lists
+ * between commas */
+// NONMATCHING: 722 bytes against 720, 144 of 171 instructions in place (round 2776C, a mini without
+// FUN_0048c380, which main has not): the part's name is read from its slot again behind that call
+// (0xad4a10 tests r13d in the base, kept over it), and the registers and spills follow
+void FUN_00ad47b0(MarkerEvent00ad3090 *event, int first, int second) /* derived name */
+{
+    if (event) {
+        if (Object01343880 *found = markerComponent(event)) {
+            Component057d4a68 *component = static_cast<Component057d4a68 *>(found);
+            switch (component->unknown480) {
+            case 1:
+            case 2:
+            case 3:
+            case 4:
+            case 5:
+            case 10: {
+                const NameTableEntry017ac870 &entry = D_17ac870[event->unknown14.index];
+                Tokenizer00cbf480 parts(entry.string0, entry.length14);
+                while (FUN_00cbf480(&parts, ',')) {
+                    const Name part(Name::intern(parts.word));
+                    if (Member057c9390_38_900 *record = D_57c9390->unknown38->unknown900)
+                        FUN_0048c380(record, component->node, part, first, second);
+                }
+                break;
+            }
+            }
+        }
+    }
 }

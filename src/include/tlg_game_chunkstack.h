@@ -341,9 +341,8 @@ template <class T, int N, int Kept = 2> struct ChunkStack {
      * code, lines, constants, closed functions and local variables into
      * what it leaves: `mov edx, 0x400; call memcpy` for each whole chunk of
      * 256 instructions, then the rest of the last one) */
-    void copyTo(void *destination) const
+    void copyTo(T *elements) const
     {
-        T *elements = static_cast<T *>(destination);
         const Chunk *chunk = first;
         const u32 size = count;
         u32 copied = 0;

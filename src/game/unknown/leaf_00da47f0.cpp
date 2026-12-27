@@ -19,16 +19,6 @@ void FUN_00dcb620(Writer00dcaee0 *writer, HksProto *proto);   /* derived name */
  * constants and the closed functions copied out of their stacks; then the
  * debugger and the profiler are told of it, as the loader does
  * (leaf_00d97940.cpp) */
-// NONMATCHING: 145/444, 1921 bytes for 1937 (round 2780E): every statement, store and
-// loop is the base's (the five copies in the base's form: ChunkStack::copyTo); what remains is the
-// allocation of the function and of what it leaves across the copies: the base keeps the function in
-// rbx and saves it at once (`mov rbx, [r12+0x7dc8]; ...; mov [rbp-0x38], rbx` before the first
-// allocation, read back into r13 after the code's copy) with the new object in r15; this build
-// keeps the function in r15 and saves the new object (`mov [rbp-0x30], r14`). One difference of
-// order under it: the base reads the debug block before the lines' count
-// (`mov rcx, [r15+0x48]; mov eax, [r13+0xc30]; mov [rcx+8], eax` at 0xda4a67), the build the count
-// first; at the local variables' count (0xda4cd9) both read the count first. Lead: a source form of
-// that one statement that evaluates the block first.
 void FUN_00da47f0(Object016bb0c0 *self) /* derived name */
 {
     for (int i = self->functions.top->activeCount - 1; i >= 0; --i)
@@ -87,7 +77,7 @@ void FUN_00da47f0(Object016bb0c0 *self) /* derived name */
         proto->debugInfo->upvalueNames = reinterpret_cast<HksString **>(
             reinterpret_cast<char *>(proto->debugInfo) + sizeof(HksDebugInfo) +
             proto->debugInfo->lineInfoCount * sizeof(int) +
-            proto->debugInfo->localVariableCount * sizeof(HksLocalVariable));
+            static_cast<unsigned>(proto->debugInfo->localVariableCount) * sizeof(HksLocalVariable));
         ChunkStack<Upvalue016bb0c0, 8>::CountingIterator upvalue(&fs->upvalues);
         while (upvalue.get()) {
             proto->debugInfo->upvalueNames[upvalue.index] = upvalue.get()->name;

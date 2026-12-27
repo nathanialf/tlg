@@ -9,6 +9,7 @@
 #define TLG_GAME_SCRIPTCODE_H
 
 #include "tlg_game_chunkstack.h"
+#include "tlg_hks.h"
 #include "tlg_libc.h"
 #include "tlg_types.h"
 
@@ -152,16 +153,6 @@ struct BlockScope016bb0c0 { /* derived name */
     ~BlockScope016bb0c0() {} /* the empty walk at 0xda408d */
 };
 
-/* derived names: a local variable's record: its name, the pc it is live
- * from at +0x8 */
-struct LocalVariable016bb0c0 { /* derived name */
-    HksString *name;           /* +0x0 (FUN_00db1c80) */
-    int startPc;               /* +0x8 */
-    int endPc;                 /* +0xc: set when its block is left (FUN_00dae7e0) */
-
-    ~LocalVariable016bb0c0() {} /* the empty walk at 0xda3e17 */
-};
-
 /* derived names: the 24-byte records of the stack at +0x1708 (the blocks of
  * tlg_game_compiler00da5b20.h's pushBlock): a kind, a line or a jump list by
  * the loop at +0x4, the loop's start, the base register at +0xc, the count
@@ -237,9 +228,9 @@ struct ScriptFunction016bb0c0 { /* derived name */
     /* FUN_00da3790 (leaf_00da3790.cpp) */
     ~ScriptFunction016bb0c0();
 
-    lua_State *state; /* +0x0: the script state, a table pushed on it while compiling */
-    void *unknown8;   /* +0x8 */
-    void *unknown10;  /* +0x10: the table's object */
+    lua_State *state;   /* +0x0: the script state, a table pushed on it while compiling */
+    HksProto *unknown8; /* +0x8 */
+    void *unknown10;    /* +0x10: the table's object */
     ChunkStack<HksObject, 32> constants;       /* +0x18: its count Lua's nk (FUN_00da9130) */
     ChunkStack<BlockScope016bb0c0, 16> scopes; /* +0x260 */
     ChunkStack<u32, 256> code;                 /* +0x3a8: its count the pc */
@@ -249,11 +240,11 @@ struct ScriptFunction016bb0c0 { /* derived name */
     u32 freeRegister;           /* +0xc44 */
     u32 maxStack;               /* +0xc48 */
     u8 unknownc4c[4];
-    ChunkStack<void *, 8>
+    ChunkStack<HksProto *, 8>
         protos; /* +0xc50: the functions closed inside it (what each left at +0x8) */
-    ChunkStack<LocalVariable016bb0c0, 16> locals; /* +0xcd8 */
-    ChunkStack<u16, 16> activeIndexes;            /* +0xe20 */
-    u32 activeCount;                              /* +0xe88 */
+    ChunkStack<HksLocalVariable, 16> locals; /* +0xcd8 */
+    ChunkStack<u16, 16> activeIndexes;       /* +0xe20 */
+    u32 activeCount;                         /* +0xe88 */
     u8 unknowne8c[4];
     ChunkStack<Upvalue016bb0c0, 8> upvalues; /* +0xe90 */
     u8 vararg; /* +0xf58: bit 0 an "arg" parameter, bit 2 the implicit "arg" needed */
@@ -774,7 +765,7 @@ u32 globalSlot(Object016bb0c0 *self, u32 index); /* derived name */
 int stringConstant(Object016bb0c0 *self, void *string);
 
 /* derived name: the local variable of an active index */
-static inline LocalVariable016bb0c0 &localVariable(ScriptFunction016bb0c0 *fs, u32 i)
+static inline HksLocalVariable &localVariable(ScriptFunction016bb0c0 *fs, u32 i)
 {
     return fs->locals.at(fs->activeIndexes.at(i));
 }

@@ -10,12 +10,10 @@ void FUN_00784d50(Object016ad480 *self, const Start00774760 *start);
  * of 16 stores starts at +0x44 only when the inlined body's stores are not
  * in the block). The flags at +0x21c are the body's at +0x3928, with more
  * bits unless the argument's object says not to. */
-// NONMATCHING: not equal (its figure in round 2504S's mini: that round's state). Before the class's one
-// model (round 2504S) it stood at 99/102 in the whole module, same size: case 7's read of
-// +0x3928 is scheduled before the compare of +0x13c (base: `cmp [rax+0x13c],
-// 0; mov eax, [rcx+0x3928]`, the pointer in rax); with the test written the
-// other way the order is the base's but the case's store is not tail-merged
-// into case 3's (base `jne 0x785f39`)
+/* the cases stand in the order of their numbers, 8 with a body of its own behind
+ * 7 (0x785f27, 0x785f2c), and the plain way of case 7 stands first: the compare
+ * of +0x13c is ahead of the read of the flags (0x785f07, 0x785f0e) and the plain
+ * way ends in the last store of the body of case 8 (0x785f14, 0x785f39) */
 void Object016ad480::slot6(const Start00774760 *start)
 {
     Object00774560::slot6(start);
@@ -49,7 +47,6 @@ void Object016ad480::slot6(const Start00774760 *start)
     case 4:
     case 5:
     case 6:
-    case 8:
         unknown204 = 1;
         unknown208 = 1;
         unknown21c = body->unknown3928;
@@ -57,12 +54,17 @@ void Object016ad480::slot6(const Start00774760 *start)
     case 7:
         unknown204 = -1;
         unknown208 = -1;
-        if (!start->unknown58->unknown13c)
+        if (start->unknown58->unknown13c)
+            unknown21c = body->unknown3928;
+        else
             unknown21c =
                 body->unknown3928 |
                 ((body->unknownad9 & 2) ? (body->unknownafc | body->unknownb00) : body->unknownaf8);
-        else
-            unknown21c = body->unknown3928;
+        break;
+    case 8:
+        unknown204 = 1;
+        unknown208 = 1;
+        unknown21c = body->unknown3928;
         break;
     }
     FUN_00784d50(this, start);

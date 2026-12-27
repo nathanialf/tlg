@@ -19,36 +19,6 @@
  * is made at every call that reads both from memory (0x13da698, 0xf91581) */
 Float4A FUN_00315840(float x, float y, float z, Float4A up);
 
-/* derived name: the frame a query is placed by: its own position with the turn toward its
- * direction (mode 2), its object's node's (mode 1), else the including unit's VECTOR_W for
- * both. The same body inlined in FUN_013da610 (0x13da658) and FUN_00f91500 (0xf91541). */
-static inline JointFrame013eb0a0 queryFrame(const Result013685a0 &query, int mode)
-{
-    JointFrame013eb0a0 frame;
-    /* one vector zero, stored before the rotation's address is formed (0x13da660, 0xf91549) */
-    _mm_store_ps(&frame.position.x, _mm_setzero_ps());
-    frame.rotation = VECTOR_W.floats();
-    switch (mode) {
-    case 1: {
-        const Object016b85e0 *node = static_cast<const Object01343880 *>(query.object)->node;
-        frame.position = node->unknown120;
-        frame.rotation = node->unknown140.xyzw;
-        break;
-    }
-    case 2: {
-        frame.position = query.point;
-        frame.rotation =
-            FUN_00315840(query.unknown50.x, query.unknown50.y, query.unknown50.z, query.up());
-        break;
-    }
-    default:
-        frame.position = Float4A(VECTOR_W);
-        frame.rotation = Float4A(VECTOR_W);
-        break;
-    }
-    return frame;
-}
-
 /* derived names: the caller's description of the hit a query starts from:
  * a component, or a second one that comes with a range. At rest four points
  * at VECTOR_W and an index of -1, the range left alone (FUN_010532f0,
@@ -129,5 +99,36 @@ struct Results013da830 { /* derived name */
 };
 
 static_assert(sizeof(Results013da830) == 0x330, "Results013da830");
+
+/* derived name: the frame a query is placed by: its own position with the turn toward its
+ * direction (mode 2), its object's node's (mode 1), else the including unit's VECTOR_W for
+ * both. The same body inlined in FUN_013da610 (0x13da658) and FUN_00f91500 (0xf91541). */
+static inline JointFrame013eb0a0 queryFrame(const Results013da830 &results,
+                                            const Result013685a0 &query)
+{
+    JointFrame013eb0a0 frame;
+    /* one vector zero, stored before the rotation's address is formed (0x13da660, 0xf91549) */
+    _mm_store_ps(&frame.position.x, _mm_setzero_ps());
+    frame.rotation = VECTOR_W.floats();
+    switch (results.mode) {
+    case 1: {
+        const Object016b85e0 *node = static_cast<const Object01343880 *>(query.object)->node;
+        frame.position = node->unknown120;
+        frame.rotation = node->unknown140.xyzw;
+        break;
+    }
+    case 2: {
+        frame.position = query.point;
+        frame.rotation =
+            FUN_00315840(query.unknown50.x, query.unknown50.y, query.unknown50.z, query.up());
+        break;
+    }
+    default:
+        frame.position = Float4A(VECTOR_W);
+        frame.rotation = Float4A(VECTOR_W);
+        break;
+    }
+    return frame;
+}
 
 #endif

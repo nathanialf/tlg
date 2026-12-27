@@ -7,6 +7,7 @@
 
 #include <stddef.h>
 
+#include "tlg_sndx_arena.h"
 #include "tlg_sndx_variable.h"
 #include "tlg_types.h"
 
@@ -303,7 +304,13 @@ static_assert(offsetof(PlayerSetup00edd0c0, key) == 0x28, "what is played");
  * traced */
 
 struct PlayerOps00edd500 { /* derived name */
-    u8 unknown0[0x18];
+    u32 kind;              /* +0x0: the pool of its players (FUN_00edbb70) */
+    u8 unknown4[0x4];
+    /* +0x8: takes its players from the arena and gives back the table, one's
+     * size and their count; negative when it fails (FUN_00edbb70) */
+    int (*initialize)(SndxArena *arena, void *config, void **players, u64 *stride, u32 *count);
+    /* +0x10: gives a pool's players back; may be null (FUN_00edbf60) */
+    void (*finalize)(void *players, u64 stride, u32 count);
     /* +0x18: may be null; a negative result gives the player back (FUN_00edd0c0) */
     int (*create)(Player00edd500 *player, const PlayerSetup00edd0c0 *setup);
     void (*stop)(Player00edd500 *player); /* +0x20: may be null (FUN_00edc860) */
@@ -335,11 +342,30 @@ struct Slot00edd500 { /* derived name */
 /* derived names: the players' pool (a player's +0x88): the free players
  * and the count of those in use */
 struct PlayerPool00edc860 { /* derived name */
-    u8 unknown0[0x18];
+    void *players;          /* +0x0: `count` of them, `stride` bytes each (FUN_00edbb70) */
+    u64 stride;             /* +0x8 */
+    u32 count;              /* +0x10 */
+    u8 unknown14[0x4];
     const PlayerOps00edd500 *ops; /* +0x18 */
     PlayerLink00edc860 free;      /* +0x20 */
     s32 used;                     /* +0x38 */
 };
+
+/* derived names: the runtime's state at D_5a8e010: the pools of the players
+ * (FUN_00edbb70 fills them, FUN_00edbf60 empties them), every player, the
+ * ramps not in use and the count of those in use (FUN_00eddac0) */
+struct RampPool00eddac0 { /* derived name */
+    u8 unknown0[0x8];
+    PlayerPool00edc860 *pools; /* +0x8: one for each kind of player (FUN_00edd0c0) */
+    u32 poolCount;             /* +0x10 */
+    u8 unknown14[0x4];
+    PlayerLink00edc860 players; /* +0x18: every player (FUN_00edd7f0; each one's link at +0x28) */
+    u8 unknown30[0x10];
+    RampLink00eddac0 free; /* +0x40 */
+    s32 active;            /* +0x58 */
+};
+
+extern RampPool00eddac0 *D_5a8e010; /* derived name */
 
 /* derived names: a player (sndx_player.c, named by the file's report
  * FUN_00edcfe0); leaf_00edcf70.cpp, leaf_00eddfb0.cpp and
@@ -355,9 +381,9 @@ struct Player00edd500 {     /* derived name */
     /* +0x28: on the runtime's list of every player (FUN_00ee5950 walks
      * D_5a8e010's by it); FUN_00edc860 takes it off */
     PlayerLink00edc860 sibling;
-    PlayerLink00edc860 children; /* +0x40 */
-    RampLink00eddac0 ramps;      /* +0x58: its parameters' ramps */
-    u8 unknown70[0x18];
+    PlayerLink00edc860 children;  /* +0x40 */
+    RampLink00eddac0 ramps;       /* +0x58: its parameters' ramps */
+    PlayerLink00edc860 unknown70; /* a third list's head, emptied by FUN_00edbb70 */
     PlayerPool00edc860 *pool;     /* +0x88 */
     const PlayerOps00edd500 *ops; /* +0x90 */
     /* +0x98: FUN_00ee5950 sets the players of the caller's own id */

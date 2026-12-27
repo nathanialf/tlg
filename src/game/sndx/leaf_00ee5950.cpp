@@ -11,16 +11,6 @@ struct SoundRecord00ee5950 { /* derived name */
     u16 index; /* +0x4 */
 };
 
-/* derived name: the runtime's state at D_5a8e010: the link at +0x20 that
- * leads to the first of its players (each player's link at +0x28 to the
- * next); the words around it are not read here */
-struct Runtime00ee5950 { /* derived name */
-    u8 unknown0[0x20];
-    PlayerLink00edc860 *players; /* +0x20 */
-};
-
-extern Runtime00ee5950 *D_5a8e010; /* derived name */
-
 int FUN_00efb0a0(Object00efb0a0 *object); /* derived name */
 int FUN_00efb300(Object00efb0a0 *object, const SoundKey00ee5950 *key,
                  const SoundRecord00ee5950 **record, int count); /* derived name */
@@ -36,7 +26,7 @@ static int setSoundState(Player00edd500 *player, u32 sound, int state) /* derive
     SndxStateChange00ede020 change;
     change.state = state;
     int count = 0;
-    for (Player00edd500 *other = D_5a8e010->players->player; other;
+    for (Player00edd500 *other = D_5a8e010->players.prev->player; other;
          other = other->sibling.prev->player) {
         if (other->sound == sound && other->id == player->id) {
             const int result = FUN_00edd740(other, &change.state, 0x2000000);

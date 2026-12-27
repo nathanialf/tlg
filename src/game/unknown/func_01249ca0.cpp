@@ -150,7 +150,7 @@ TreeNode0147ba30::~TreeNode0147ba30() {}
 
 /* derived name: rotated by the inverse of the rotation, in place
  * (leaf_0135b050.cpp) */
-const Float4 *FUN_0135b050(const Quaternion *rotation, const Float4A *point); /* derived name */
+Float4A *FUN_0135b050(const Quaternion *rotation, Float4A *point); /* derived name */
 
 // NONMATCHING: the node's copy constructor (FUN_0147ef10 in the base, the
 // children's copy inlined into it and a call to itself per child) is inlined
@@ -426,7 +426,7 @@ static inline Vec4 turnedLanes(const Float4A &rotation, const Float4 &vector) /*
 static inline void turnBack(Float4 &out, const Quaternion &rotation, const Float4A &vector)
 {
     Float4A point(vector);
-    out = *FUN_0135b050(&rotation, &point);
+    out = FUN_0135b050(&rotation, &point)->unaligned();
 }
 
 /* derived name: tlg_game_vector.h's normalized with what a length under the

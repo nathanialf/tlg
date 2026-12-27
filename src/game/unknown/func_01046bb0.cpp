@@ -379,21 +379,19 @@ void Foot016c0f58::FUN_01045f90()
  * the track's own (0x13f4a24 to 0x13f4d6e), the fourth frame taken under the third (0x13f4e00 to
  * 0x13f4ed9), the third moved toward the placed one by the product (0x13f4f17), the fourth placed
  * under it again and the second turned so that its x axis points at it (0x13f505f to 0x13f51a4) */
-// NONMATCHING: 2,175 bytes for 2,178, 348 instructions for 349 (round 2762B, in a mini). Every place in the frame is the
-// base's. Left: the side's minimum ahead of the shares' pair (0x13f49ad, 0x13f49b3); the mask's shuffle and shift behind
-// the zero (0x13f49e6, 0x13f49f9); r13 and r15 the other way round in the three placements (0x13f4a5c, 0x13f4a71); in the
-// second of them the rotation's address made in rcx and moved, the one instruction missing here (0x13f4bcd, 0x13f4bdc);
+// NONMATCHING: 2,175 bytes for 2,178, 348 instructions for 349, 80 equal with their registers (round 2768B, in a mini).
+// Every place in the frame is the base's, and every instruction but one is there. Left: xmm1 and xmm2 the other way round in
+// the two parts (0x13f499c to 0x13f49eb); r13 and r15 the other way round in the three placements (0x13f4a5c, 0x13f4a71); in
+// the second of them the rotation's address made in rcx and moved, the one instruction missing here (0x13f4bcd, 0x13f4bdc);
 // two addresses the other way round (0x13f4d98, 0x13f4da0).
 void Track016d5458::FUN_013f4950()
 {
-    const float shareBeside = owner->shareBeside(unknown9c);
     const float share = owner->share();
-    /* both held under their most whatever the tests against their least say (0x13f49a5, 0x13f49b3) */
-    const float shareMost = std::min(0.5f, share);
-    const float besideMost = std::min(0.6f, shareBeside) - 0.2f;
-    const float own = (share < 0.0f ? 0.0f : shareMost) * 1.5f;
-    const float beside = (shareBeside < 0.2f ? 0.0f : besideMost) * 2.5f;
-    const float amount = own * beside;
+    const float shareBeside = owner->shareBeside(unknown9c);
+    /* the side's part is a division by its span: 0x154cdd4 holds 0x401fffff, 1 / (0.6f - 0.2f), not 2.5; the leg's 1.5 is
+     * its own part's 2 with the 0.75 (0x154cdd0) */
+    const float amount =
+        partBetween(share, 0.0f, 0.5f) * partBetween(shareBeside, 0.2f, 0.6f) * 0.75f;
     if (amount < 1e-10f)
         return;
     Frame016c1128 rest(frame60);

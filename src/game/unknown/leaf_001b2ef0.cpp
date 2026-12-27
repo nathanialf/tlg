@@ -7,7 +7,7 @@
  * +0x108 of the object the pointer at 0x57c9390 holds to FUN_00a26970, then
  * sets that object's int at +0x5c to 1 (the pointer reloaded after the call),
  * and returns 0 (no results). The C function's own name is unknown; the
- * callee's return type is not traced. */
+ * callee's answer, 1 when the progress was loaded, is not used. */
 struct lua_State;
 
 struct Object057c9390 { /* derived name */
@@ -17,7 +17,7 @@ struct Object057c9390 { /* derived name */
 
 extern Object057c9390 *D_57c9390;
 
-void FUN_00a26970(Object016b1c18 *member); /* derived name */
+int FUN_00a26970(Object016b1c18 *record); /* derived name */
 
 int FUN_001b2ef0(lua_State *) /* derived name */
 {

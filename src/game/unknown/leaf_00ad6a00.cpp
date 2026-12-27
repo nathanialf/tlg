@@ -18,7 +18,7 @@ extern const Type00503fb0 *D_581cb60; /* derived name: the entries' flagged type
  * D_581cb60 points to, bit 0 of its flags set where its pointer at +0x250 is
  * null and cleared where it is not (set only when it changes), and is handed
  * to FUN_00c55dd0 under this object. */
-// NONMATCHING: mini (with func_00503fb0.cpp) 210 bytes against 267. Left: the base tests `this` for
+// NONMATCHING: 52 of 77 instructions, 210 bytes against 267 (round 2764C, a mini). Left: the base tests `this` for
 // null after the clears (0xad7807) and keeps a second copy of the loop for a null object that only
 // checks the seven entries and traps (ud2) on one that is there: an unswitched loop whose condition
 // is not in this source; and it reads the pointer at +0x250 at the top of the body with a 64-bit
@@ -38,7 +38,7 @@ void Object016b3a88::FUN_00ad77d0()
             Counted007262a0 *flagged = static_cast<Counted007262a0 *>(child);
             const u32 flags = flagged->flags();
             const u32 wanted = held ? flags & ~1u : flags | 1u;
-            if (wanted != flags)
+            if (flags != wanted)
                 flagged->setFlags(wanted);
         }
         FUN_00c55dd0(static_cast<Object016b85e0 *>(child), this, 0);

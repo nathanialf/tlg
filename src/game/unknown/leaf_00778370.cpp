@@ -30,7 +30,7 @@ void Object016acfd0::slot6(const Start00774760 *start)
     unknown68->unknownc00->setUnknown60(first);
     const int second = unknown68->unknownb0c; /* derived name */
     unknown68->unknownc00->setUnknown64(second);
-    unknown100 = _mm_setr_ps(0.0f, 1.0f, 0.0f, 0.0f);
+    unknown100 = Float4A(0.0f, 1.0f, 0.0f, 0.0f);
     const Quaternion &rotation = start->rotationd0;
     const Float4A local =
         turnedPoint(Float4A(0.0f, 1.0f, 0.0f, 0.0f),

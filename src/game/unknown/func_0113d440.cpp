@@ -164,7 +164,6 @@ void FUN_0141ce50(FramePoser013fccf0 *self, int count) /* derived name */
         self->sets.at(i).frames.resize(count);
 }
 
-const Float4 *FUN_0134b990(void *field, const Float4A *point);            /* derived name */
 void FUN_00fdae80(Float4A &rotation, int axis, float sine, float cosine); /* derived name */
 
 extern int D_5945a14; /* derived name: the count of the objects made */
@@ -1444,9 +1443,9 @@ inline void Fan016c1640::setDirections(Vector4 &turn)
         const float sine = sinf(radians);
         const float cosine = cosf(radians);
         Float4A left(-sine, 0.0f, cosine, 1.0f);
-        const Float4 turnedLeft = *FUN_0134b990(&turn, &left);
+        const Float4 turnedLeft = FUN_0134b990(&turn.floats(), &left)->unaligned();
         Float4A right(sine, 0.0f, cosine, 1.0f);
-        const Float4 turnedRight = *FUN_0134b990(&turn, &right);
+        const Float4 turnedRight = FUN_0134b990(&turn.floats(), &right)->unaligned();
         directions[3 - j].set(turnedLeft.x, turnedLeft.y, turnedLeft.z, turnedLeft.w);
         sines[3 - j] = -sine;
         cosines[3 - j] = cosine;
@@ -3642,9 +3641,10 @@ inline void Object016d5cb0::bendToHeld()
         /* the tip put at the held end: the same, but by 0.35 of what the way from the root turns, the first inner point moved by a
          * quarter of the second's way and kept at the mean of its two lengths (0x1121609 to 0x1121d02) */
         Spring0113d440 &bent = springs.at(unknownc4);
-        const float secondX = lane(bent.unknown20, 0);
-        const float secondY = lane(bent.unknown20, 1);
-        const float secondZ = lane(bent.unknown20, 2);
+        /* the second inner point as it stood, a point of four lanes: the place of its w is
+         * made with the others (0x112186d, 0x1121872, 0x112189e, 0x11218ab) */
+        const Float4A second(lane(bent.unknown20, 0), lane(bent.unknown20, 1),
+                             lane(bent.unknown20, 2), lane(bent.unknown20, 3));
         const Frame016c1128 from(kept);
         const Frame016c1128 held(frames3b0[0]);
         Float4A toFrom(from.unknown0.x - lane(unknown230, 0), from.unknown0.y - lane(unknown230, 1),
@@ -3666,7 +3666,7 @@ inline void Object016d5cb0::bendToHeld()
             toHeld.z = scale * toHeld.z;
         }
         FUN_01401f60(&turn, &toFrom, toHeld.unaligned());
-        bent.unknown30 = held.unknown0.vector();
+        reinterpret_cast<Float4A &>(bent.unknown30) = held.unknown0;
         inner = Float4A(lane(bent.unknown20, 0) - from.unknown0.x,
                         lane(bent.unknown20, 1) - from.unknown0.y,
                         lane(bent.unknown20, 2) - from.unknown0.z, lane(bent.unknown20, 3));
@@ -3701,9 +3701,9 @@ inline void Object016d5cb0::bendToHeld()
         const Float4A &turnedOffset = *FUN_0134b990(&part, &inner);
         const Float4A offset(turnedOffset.x, turnedOffset.y, turnedOffset.z, turnedOffset.w);
         lane(bent.unknown10, 3) = offset.w;
-        const Float4A moved((lane(bent.unknown20, 0) - secondX) * 0.25f + offset.x,
-                            (lane(bent.unknown20, 1) - secondY) * 0.25f + offset.y,
-                            (lane(bent.unknown20, 2) - secondZ) * 0.25f + offset.z, offset.w);
+        const Float4A moved((lane(bent.unknown20, 0) - second.x) * 0.25f + offset.x,
+                            (lane(bent.unknown20, 1) - second.y) * 0.25f + offset.y,
+                            (lane(bent.unknown20, 2) - second.z) * 0.25f + offset.z, offset.w);
         lane(bent.unknown10, 0) = moved.x;
         lane(bent.unknown10, 1) = moved.y;
         lane(bent.unknown10, 2) = moved.z;
@@ -3802,28 +3802,38 @@ inline void Object016d5cb0::measureBend()
         const Float4A axis = axisX(bending.unknownd0);
         Float4A swing(turnTo(axis.unaligned()).xyzw);
         const Share01112260 &share = *bending.unknown20;
+        /* derived name: read once, ahead of the fall (0x1122a49; the bend 0x1122a4d) */
+        const float swingShare = share.unknown0[0];
+        const float swingRest =
+            1.0f - swingShare; /* derived name: ahead of the fall (0x1122a6b, 0x1122a6f) */
         const float swingFall = 1.0f - (minimum(share.bent, 0.925f) - 0.15f) / (0.925f - 0.15f);
         const float swingLeft = share.bent < 0.15f ? 1.0f : swingFall;
         Float4A lessSwing;
-        FUN_013f33a0(&lessSwing, &swing,
-                     swingLeft * bending.frame->axes.unknown40 *
-                         ((1.0f - share.unknown0[0]) +
-                          share.unknown0[0] *
-                              (1.0f - 0.8f * bending.unknown0->owner->unknown460->unknowna8c8)));
-        Float4A twist(VECTOR_W);
+        FUN_013f33a0(
+            &lessSwing, &swing,
+            swingLeft * bending.frame->axes.unknown40 *
+                (swingRest +
+                 swingShare * (1.0f - 0.8f * bending.unknown0->owner->unknown460->unknowna8c8)));
+        /* assigned: both words of the constant are read (0x1122ab4, 0x1122ac2) ahead of the first store (0x1122b11) */
+        Float4A twist;
+        twist = Float4A(VECTOR_W);
         const Float4A undone = conjugate(swing);
         swing = lessSwing;
         FUN_013439c0(&twist, &undone, &bending.unknownd0);
         const Share01112260 &twistShare = *bending.unknown20;
+        const float twistPart =
+            twistShare.unknown0[0]; /* derived name: as the swing's (0x1122b8d) */
+        const float twistRest =
+            1.0f - twistPart; /* derived name: as the swing's (0x1122bb5, 0x1122bb9) */
         const float twistFall = 1.0f - (minimum(twistShare.bent, 0.75f) - 0.05f) / (0.75f - 0.05f);
         const float twistLeft = twistShare.bent < 0.05f ? 1.0f : twistFall;
         Float4A lessTwist;
-        FUN_013f33a0(&lessTwist, &twist,
-                     twistLeft *
-                         ((1.0f - twistShare.unknown0[0]) +
-                          twistShare.unknown0[0] *
-                              (1.0f - 0.45f * bending.unknown0->owner->unknown460->unknowna8c8)) *
-                         bending.frame->axes.unknown40);
+        FUN_013f33a0(
+            &lessTwist, &twist,
+            twistLeft *
+                (twistRest +
+                 twistPart * (1.0f - 0.45f * bending.unknown0->owner->unknown460->unknowna8c8)) *
+                bending.frame->axes.unknown40);
         twist = lessTwist;
         bending.unknownd0 = product(swing, twist);
 
@@ -3934,6 +3944,17 @@ inline void Track016d5d38::placeWay()
     }
 }
 
+/* derived name: an angle past a limit let on softly toward an end; one of no size, or within the limit, stays. The size is asked
+ * first and the limit second (0x1118827, 0x1118842), as where a direction is held inside its limits (func_010c30a0.cpp's and
+ * func_012cef10.cpp's softened()) */
+static inline float softened(float angle, float limit, float end)
+{
+    const float size = fabsf(angle);
+    if (size > 1e-10f && size >= limit)
+        return softLimit01403bc0(angle, limit, end);
+    return angle;
+}
+
 /* derived name: the head's frame and the turn it asks of the track (0x11181cd to 0x11189d6). INFERRED as a function of the
  * track's: it reads its members alone. */
 inline void Track016d5d38::turnHead()
@@ -3985,7 +4006,7 @@ inline void Track016d5d38::turnHead()
     makeWPositive(between);
     const float turnedBy160 = degreesOf(between.w) * 2.0f;
     if (turnedBy160 > 0.02f) {
-        const float kept = softLimit01403bc0(turnedBy160, unknown1a0, unknown1a4);
+        const float kept = softened(turnedBy160, unknown1a0, unknown1a4);
         Float4A scaled;
         FUN_013f33a0(&scaled, &between, kept * shares1b8->at(0).unknown0[1] / turnedBy160);
         between = scaled;

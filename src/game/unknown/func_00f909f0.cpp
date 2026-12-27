@@ -7,6 +7,7 @@
 #include "tlg_game_object016bfe58.h"
 #include "tlg_game_rotation.h"
 #include "tlg_game_vector.h"
+#include "tlg_game_inverseofframe.h"
 #include "tlg_game_joint013eb0a0.h"
 #include "tlg_game_query013da830.h"
 #include "tlg_game_rows0134b9f0.h"
@@ -195,7 +196,7 @@ void Results013da830::FUN_013da610(Frame016c1128 &out) const
         out.unknown10.xyzw = frame2d0.unknown10.xyzw;
         return;
     }
-    const JointFrame013eb0a0 frame = queryFrame(set.records130[1], mode);
+    const JointFrame013eb0a0 frame = queryFrame(*this, set.records130[1]);
     Rows0134b9f0 rows;
     FUN_0134b9f0(&rows, frame.rotation);
     const Float4A &offset = frame2d0.unknown0;
@@ -207,6 +208,48 @@ void Results013da830::FUN_013da610(Frame016c1128 &out) const
                                          rows.rows[2].z * offset.z),
                      1.0f);
     out.unknown10.xyzw = product(frame.rotation, frame2d0.unknown10.xyzw);
+}
+
+/* derived name: the results begun from a hit: the mode kept and the hit put into the set (0xf91532, 0xf9153c), the point
+ * and the rotation given taken into the space of the frame the hit is placed by (the frame as a matrix, 0xf91630, its
+ * inverse, 0xf91635 to 0xf91aa0, the point through it, 0xf91aa4 to 0xf91b56, the rotation behind the frame's conjugate,
+ * 0xf91b60 to 0xf91bbc), kept as the frame found last (0xf91bd2 to 0xf91bf7), nothing moved yet (0xf91bff to 0xf91c45),
+ * and the set brought up to date (0xf91c4b) */
+// NONMATCHING: 1,913 bytes for 1,912, 351 instructions for 349, 66 equal with their registers (round 2768B, in a mini).
+// The calls and their order, the head to 0xf91630 and the tail from 0xf91b60 are the base's; the determinant's size is taken
+// by a comparison as there (0xf917b9 to 0xf917ca). Left: the determinant's first three products, summed from the third here
+// and from the first in the base (0xf91767 to 0xf9179f); the inverse's rows 1 to 3, two vectors of four in the base
+// (0xf918b2 to 0xf91a14), one here; the unit's axes read as floats (0xf91a38 to 0xf91a9a).
+void FUN_00f91500(Results013da830 *results, const Result013685a0 *hit, const Float4A *from,
+                  const Float4A *to, int mode) /* derived name */
+{
+    results->mode = mode;
+    results->set.FUN_002155f0(*hit);
+    const JointFrame013eb0a0 frame = queryFrame(*results, *hit);
+    Rows0134b9f0 rows;
+    FUN_0134b9f0(&rows, frame.rotation);
+    Matrix01343ce0 placed;
+    /* the place first, then the three turned rows: the product with its x is the determinant's last, taken from the
+     * other three both ways (0xf917b4 to 0xf917bd) */
+    placed.rows[3].set(frame.position.x, frame.position.y, frame.position.z, rows.rows[3].w);
+    placed.rows[0] = rows.rows[0];
+    placed.rows[1] = rows.rows[1];
+    placed.rows[2] = rows.rows[2];
+    const Matrix01343ce0 back = inverseOfFrame(placed);
+    results->frame2d0.unknown0.set(from->x * back.rows[0].x + from->y * back.rows[1].x +
+                                       from->z * back.rows[2].x + back.rows[3].x,
+                                   from->x * back.rows[0].y + from->y * back.rows[1].y +
+                                       from->z * back.rows[2].y + back.rows[3].y,
+                                   from->x * back.rows[0].z + from->y * back.rows[1].z +
+                                       from->z * back.rows[2].z + back.rows[3].z,
+                                   1.0f);
+    results->frame2d0.unknown10.xyzw = product(
+        Float4A(-frame.rotation.x, -frame.rotation.y, -frame.rotation.z, frame.rotation.w), *to);
+    results->last2f0 = Frame016c1128(*from, *to);
+    const Float4A still(VECTOR_W);
+    results->moved310.unknown0 = still;
+    results->moved310.unknown10.xyzw = still;
+    results->set.FUN_00216780();
 }
 
 /* derived name: a rotation made unit length, or this file's VECTOR_W when it is

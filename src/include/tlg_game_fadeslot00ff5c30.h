@@ -8,6 +8,7 @@
 #define TLG_GAME_FADESLOT00FF5C30_H
 
 #include "tlg_game_axis01353470.h"
+#include "tlg_game_rotation.h"
 #include "tlg_math.h"
 #include "tlg_types.h"
 #include "tlg_game_object016d5140.h"
@@ -19,7 +20,7 @@ struct Source00ff5c30 { /* derived name */
 
 struct Target00ff5c30 { /* derived name */
     u8 unknown0[0x10];
-    u8 unknown10; /* type not traced; its address is passed */
+    Quaternion unknown10; /* +0x10: the rotation handed to FUN_0134b990 */
 };
 
 /* the object (Object00ff18f0) as these slots read it; its fade's class is
@@ -30,8 +31,7 @@ struct Object00ff5c30 { /* derived name */
     Object016d5140 *fade; /* +0x10 */
 };
 
-const Float4 *FUN_0134b990(void *field, const Float4A *point);                /* derived name */
-const Float4 *FUN_0135b050(const Quaternion *rotation, const Float4A *point); /* derived name */
+Float4A *FUN_0135b050(const Quaternion *rotation, Float4A *point); /* derived name */
 
 /* derived name: the fade's first target entry, its position and rotation
  * computed from the model's pose on first use. The skeleton is named before
@@ -70,7 +70,7 @@ static inline const Float4A *rootPose(Object016d5140 *fade)
 static inline const Float4 &lookup(Target00ff5c30 *target, const Float4 &position)
 {
     Float4A point(position.x, position.y, position.z, position.w);
-    return *FUN_0134b990(&target->unknown10, &point);
+    return FUN_0134b990(&target->unknown10.xyzw, &point)->unaligned();
 }
 
 #endif

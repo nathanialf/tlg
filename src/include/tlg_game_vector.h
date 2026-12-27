@@ -262,7 +262,7 @@ static FORCEINLINE T slerp(const T &from, const U &to, float weight) /* derived 
     T target(end.x, end.y, end.z, end.w);
     if (d < 0.0f)
         target.set(-target[0], -target[1], -target[2], -target[3]);
-    const float cosine = fabsf(d);
+    const float cosine = d < 0.0f ? -d : d;
     if (cosine >= 0.95f)
         return nlerp(source, target, weight);
     const float angle = acosf(cosine < -1.0f ? -1.0f : (cosine < 1.0f ? cosine : 1.0f));

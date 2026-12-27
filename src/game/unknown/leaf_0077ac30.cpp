@@ -47,7 +47,8 @@ void Object016ad2f0::slot7(Start00774760 *pose)
     const s16 joint = pose->skeleton.jointIndex(namefc);
     Float4A direction;
     FUN_007a5d90(&direction.x, &body->path.at(0), index, 1, 0, body->reach, distance);
-    const Float4A facing = FUN_00755ac0(point, direction);
+    Float4A facing;
+    FUN_00755ac0(&facing, point, direction);
     const Entry00c14000 *transforms = pose->transforms;
     const Float4Data &at = transforms[joint].transform.position;
     const Float4A jointPoint(at.x, at.y, at.z, at.w);

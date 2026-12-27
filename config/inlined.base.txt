@@ -146,3 +146,7 @@ _Z21distanceBetweenPointsffffff
 _Z15defineStructureP9lua_StatePK21HksStructurePrototype
 # The slots' walk backwards, ChunkStack's previous() for a BackIterator, in line in FUN_00dad350 (p389e)
 _ZN10ChunkStackI12Slot016bb0c0Li4ELi2EE8previousENS1_12BackIteratorE
+# Object016ab1d8's pointAtLength(), in line in FUN_00a73680 (377d)
+_ZN14Object016ab1d813pointAtLengthEfRf
+# The work of FUN_00a7beb0 with the holder first, in line in it; its unit a derived placing (379d)
+_ZN14Object016b24309weighRaysEPK14Object016b2930PfPK14Member013455b0

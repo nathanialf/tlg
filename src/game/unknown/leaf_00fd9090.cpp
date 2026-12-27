@@ -48,7 +48,7 @@ void FUN_00fd9090(Object00fd9090 *self, const Float4 &point) /* derived name */
 {
     if (self->owner->unknown268 == 0)
         return;
-    const Float4A aligned(point.x, point.y, point.z, point.w);
+    Float4A aligned(point.x, point.y, point.z, point.w);
     FUN_0135b050(&self->rotation, &aligned);
     debugLine();
     self->unknown36c += 17.0f;

@@ -8,6 +8,7 @@
 #include "tlg_simd.h"
 #include "tlg_game_name.h"
 #include "tlg_game_object00774560.h"
+#include "tlg_game_vector.h"
 
 /* derived names: the class whose vtable is at 0x16acfd0
  * (config/vtables.derived.base.txt, stored by its creator FUN_007781c0, where
@@ -25,18 +26,20 @@ class Object016acfd0 : public Object00774560 /* derived name */
     {
         unknown7c = 0.2f;
         unknownfc = 0.95f;
-        unknown100 = _mm_setr_ps(0.0f, 1.0f, 0.0f, 0.0f);
+        unknown100 = Vector4(0.0f, 1.0f, 0.0f, 0.0f).floats();
     }
 
     virtual ~Object016acfd0();
     virtual void slot6(const Start00774760 *start); /* FUN_00778370 */
+    virtual void slot7(Start00774760 *pose);        /* FUN_007786b0 */
 
     /* FUN_00778c40 (leaf_00778c40.cpp) */
     virtual void slot14(Pose0077bac0 *pose);
 
   private:
-    float unknownfc; /* +0xfc: 0.95 from the constructor */
-    Vec4 unknown100; /* +0x100: (0, 1, 0, 0) from the constructor; not traced */
+    float
+        unknownfc; /* +0xfc: 0.95 from the constructor; the rate the direction follows by (slot 7) */
+    Float4A unknown100; /* +0x100: (0, 1, 0, 0) from the constructor; a direction (slot 7) */
 };
 
 #endif

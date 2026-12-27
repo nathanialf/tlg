@@ -1,4 +1,5 @@
 /* src/game/sndx/: functions inside the sndx sound runtime (0xec18b0 to 0xf15220; its assert strings name sndx_buss_fx.c, sndx_player_sequence.c and sndx_audioout_orbis.c), built without -ffast-math (config/flags.base.txt); matched before their translation unit is known. */
+#include "tlg_sndx_request00ecd8d0.h"
 #include "tlg_types.h"
 
 /* derived names: a callback whose address FUN_00ec9630 stores in a request it
@@ -6,13 +7,6 @@
  * have a bit of 0xc, passes the record at +0x8 to FUN_00f05e30 when a bit of
  * 0x3 is set, then that record and the pointer at +0x0 to FUN_00f06160;
  * returns 0. The types and the callees' return types are not traced. */
-struct Request00ecd8d0 { /* derived name */
-    void *unknown0;
-    void *unknown8;
-    u8 unknown10[0x10];
-    unsigned unknown20;
-};
-
 struct Record00f05e30;                        /* derived name: leaf_00f05e30.cpp */
 void FUN_00f05e30(Record00f05e30 *record);    /* derived name */
 void FUN_00f06160(void *record, void *value); /* derived name */

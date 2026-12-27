@@ -76,3 +76,37 @@ void FUN_0051b500(Object016ab1d8 *path, u32 colour, u32 flags) /* derived name *
 {
     debugDrawPath(path, path->DebugDraw, colour, flags);
 }
+
+/* derived name; its note stands at the declaration */
+PathPoint0051b980 *Object016ab1d8::pointAtLength(float distance, float &offset)
+{
+    PathPoint0051b980 *point = unknown270;
+    offset = 0.0f;
+    if (!point)
+        return 0;
+    float along = distance + unknown278;
+    if (along == 0.0f)
+        return point;
+    if (along > 0.0f) {
+        for (; point; point = static_cast<PathPoint0051b980 *>(point->next0)) {
+            if (!(along > point->length10)) {
+                offset = along;
+                return point;
+            }
+            along -= point->length10;
+        }
+        offset = along + tail288->length10;
+        return 0;
+    }
+    along = -along;
+    for (point = static_cast<PathPoint0051b980 *>(point->previous8); point;
+         point = static_cast<PathPoint0051b980 *>(point->previous8)) {
+        if (!(along > point->length10)) {
+            offset = point->length10 - along;
+            return point;
+        }
+        along -= point->length10;
+    }
+    offset = along;
+    return 0;
+}

@@ -6,6 +6,7 @@
 #include "tlg_game_object00c14000.h"
 #include "tlg_game_object016ac8c8.h"
 #include "tlg_game_rotation.h"
+#include "tlg_game_upright.h"
 #include "tlg_game_vector.h"
 #include "tlg_game_vector00fdab40.h"
 #include "tlg_math.h"
@@ -100,19 +101,6 @@ static inline Float4A limitedIn(const Float4A &rotation, const Float4A &point, c
     Float4A local = turnedPoint(point, Float4A(-rotation.x, -rotation.y, -rotation.z, rotation.w));
     local = clampLanes(local, -bound, bound);
     return turnedPoint(local, rotation);
-}
-
-/* derived name: a rotation turned upright: the turn from VECTOR_Y to VECTOR_Y
- * seen from the rotation put behind it. Its five objects are the frame's first
- * in this order (the turned axis, the axis, the opposite, the copy of the
- * turn, the turn: -0x40 to -0x80) and their slots are used again after it.
- * Object00774560::trackMember() makes the same turn for its angle */
-static inline Float4A uprighted(const Float4A &rotation)
-{
-    const Float4A turned =
-        turnedPoint(Float4A(VECTOR_Y), Float4A(-rotation.x, -rotation.y, -rotation.z, rotation.w));
-    const Float4A upright(Object0020d4b0(VECTOR_Y.floats(), turned).rotation.xyzw);
-    return product(rotation, upright);
 }
 
 /* derived names: slot 7 of the registered "DynamicsAerial": the body in the

@@ -54,6 +54,10 @@ class Object016b2430 : public Object016b9108 /* derived name */
     /* the weights of those rays (FUN_00a7beb0), written to weights[i] */
     void FUN_00a7beb0(const Member013455b0 *members, float *weights,
                       const Object016b2930 *holder); /* derived names: the arguments */
+    /* derived name: FUN_00a7beb0's work, its arguments the other way about: the base moves the
+     * second and third of its own (0xa7bec1, 0xa7bec4) and asks the holder, the weights, then
+     * the members (0xa7beca, 0xa7bed3, 0xa7bedc) */
+    void weighRays(const Object016b2930 *holder, float *weights, const Member013455b0 *members);
 
     /* the distances of the records at +0x60 from the one whose ray points
      * nearest the point (FUN_00a7cc90, called twice by FUN_00336820) */

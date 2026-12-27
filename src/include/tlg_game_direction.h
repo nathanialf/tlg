@@ -34,6 +34,22 @@ static inline void setXYZ(Float4 &v, const Vec4 &first, const Vec4 &second, bool
     v.z = z;
 }
 
+/* derived name: a direction made of unit length in place, its w kept; zero
+ * where it is shorter than 0.00001. A function of its own: the two vectors it
+ * chooses between are an inlined callee's locals (0x79a83a, 0x79a843: they
+ * alone ask for the caller's stack guard, 0x79a6a1). Two sites: FUN_0079a690 and
+ * FUN_007786b0 (0x778a2f to 0x778b00) */
+static inline void makeUnitOrZero(Float4A &direction)
+{
+    const float length = lengthOf(direction);
+    const bool tiny = length < 0.00001f;
+    const Vec4 lengths = _mm_set1_ps(length);
+    const Vec4 divisor = tiny ? _mm_set1_ps(1.0f) : lengths;
+    setXYZ(direction.unaligned(),
+           _mm_div_ps(_mm_setr_ps(direction.x, direction.y, direction.z, direction.w), divisor),
+           Vector4().v, tiny);
+}
+
 /* derived names: the unit direction from one point to another (zero where
  * they are closer than 0.00001, its w the difference's) and the length
  * between them, given back for the caller to keep: FUN_0051de70 (0x51dfa8,

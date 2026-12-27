@@ -174,9 +174,9 @@ template void Array05943280<Plane00fbb4b0>::operator=(const Array05943280<Plane0
 /* FUN_00fbb590 */
 template void Array05943280<Plane00fbb4b0>::push(const Plane00fbb4b0 &);
 
-/* derived name: rotated by the inverse of the rotation, in place (its
- * definition is not written; leaf_00ff5c30.cpp declares it the same way) */
-const Float4 *FUN_0135b050(const Quaternion *rotation, const Float4A *point); /* derived name */
+/* derived name: rotated by the inverse of the rotation, in place
+ * (leaf_0135b050.cpp) */
+Float4A *FUN_0135b050(const Quaternion *rotation, Float4A *point); /* derived name */
 
 /* derived names: the fade's target entry of a joint, its position (+0x50)
  * and rotation (+0x60) computed from the model's pose on first use, the
@@ -628,7 +628,7 @@ void FUN_00fbd180(Float4A &out, const Float4A &v, float nx, float ny, float nz);
 static inline Float4A turnedBack(const Quaternion &rotation, const Float4 &vector)
 {
     Float4A point(vector.x, vector.y, vector.z, vector.w);
-    const Float4 &moved = *FUN_0135b050(&rotation, &point);
+    const Float4 &moved = FUN_0135b050(&rotation, &point)->unaligned();
     return Float4A(moved.x, moved.y, moved.z, moved.w);
 }
 

@@ -1128,9 +1128,11 @@ struct HksUpvalue {
  * records from +0x40: the name (a string), the first instruction and the
  * last that see it */
 struct HksLocalVariable {
-    HksString *name;
-    int startPc;
-    int endPc;
+    HksString *name; /* +0x0 (FUN_00db1c80) */
+    int startPc;     /* +0x8 */
+    int endPc;       /* +0xc: set when its block is left (FUN_00dae7e0) */
+
+    ~HksLocalVariable() {} /* the compiler's stack of them: the empty walk at 0xda3e17 */
 };
 
 struct HksDebugInfo {

@@ -31,9 +31,10 @@ AtomicRef0045c470<Object016b9108> D_5823c28; /* derived name */
  * node, the shorter turn from the node's own y axis, after the node's
  * rotation; with none, the turn from VECTOR_Y, by way of the direction laid
  * flat where it does not stand straight up or down. */
-// NONMATCHING: 652 bytes for 660, 81 of 149 instructions in a mini (rounds 2754C and 2756C). From 0xa0032c on
-// only two spill slots and the frame differ. Left: the first turn's products (0xa001cd to 0xa00316): the
-// base makes half's w last and keeps the turned -x in a slot (0xa00222, 0xa002cd; frame 0x50 for 0x40).
+// NONMATCHING: 651 bytes for 660, 80 of 149 instructions in a mini (round 2770C). The second product has the
+// base's form: half's x term, last in each lane, is one vector product (0xa002ea to 0xa00321). Left: the
+// base makes half's w last (0xa00269 to 0xa0027f) and keeps the turned -x in a slot (0xa00222, 0xa002cd;
+// frame 0x50 for 0x40). From 0xa0032c on only two spill slots and the frame differ.
 void FUN_00a001a0(Object0020d4b0 *out, const Float4A &direction,
                   const Object016b85e0 *node) /* derived name */
 {
@@ -48,10 +49,10 @@ void FUN_00a001a0(Object0020d4b0 *out, const Float4A &direction,
         const float halfZ = q.x * axis.y - q.y * axis.x + q.w * axis.z;
         const Float4A half(halfX, halfY, halfZ, halfW);
         const Float4A back(-q.x, -q.y, -q.z, q.w);
-        const Float4A up(half.x * back.w + half.w * back.x - half.z * back.y + half.y * back.z,
-                         half.y * back.w + half.z * back.x + half.w * back.y - half.x * back.z,
-                         half.z * back.w - half.y * back.x + half.x * back.y + half.w * back.z,
-                         half.w * back.w - half.x * back.x - half.y * back.y - half.z * back.z);
+        const Float4A up(half.w * back.x - half.z * back.y + half.y * back.z + half.x * back.w,
+                         half.w * back.y + half.z * back.x + half.y * back.w - half.x * back.z,
+                         half.w * back.z + half.z * back.w - half.y * back.x + half.x * back.y,
+                         half.w * back.w - half.z * back.z - half.y * back.y - half.x * back.x);
         const Object0020d4b0 turn(up, direction);
         FUN_013439c0(&out->rotation.xyzw, &turn.rotation.xyzw, &rotation.xyzw);
     } else if (direction.x == 0.0f && direction.z == 0.0f) {

@@ -44,22 +44,6 @@ static int FUN_00edee40(int code, int, int line, const char *format, ...) /* der
     return code;
 }
 
-/* derived names: the runtime's state at D_5a8e010 (leaf_00ee5950.cpp,
- * leaf_00edbf60.cpp) as FUN_00eddac0 reads it: the ramps not in use and the
- * count of those in use */
-struct RampPool00eddac0 { /* derived name */
-    u8 unknown0[0x8];
-    PlayerPool00edc860 *pools; /* +0x8: one for each kind of player (FUN_00edd0c0) */
-    u32 poolCount;             /* +0x10 */
-    u8 unknown14[0x4];
-    PlayerLink00edc860 players; /* +0x18: every player (FUN_00edd7f0; each one's link at +0x28) */
-    u8 unknown30[0x10];
-    RampLink00eddac0 free; /* +0x40 */
-    s32 active;            /* +0x58 */
-};
-
-extern RampPool00eddac0 *D_5a8e010; /* derived name */
-
 /* derived name: a slot's first values */
 static inline void slotReset(Slot00edd500 *slot) /* derived name */
 {

@@ -78,9 +78,9 @@ inline int indexOfPoint(const Array05943280<PathPoint00b0bbf0> &points, u64 valu
 void FUN_007a5d90(float *out, const PathPoint00b0bbf0 *path, int index, int forward, unsigned mask,
                   float reach, float distance); /* derived name */
 
-/* derived name: the rotation of the point's frame that faces the direction
- * (0x755ac0: the point's object at +0x70 searched for a component; the
- * result written through the hidden pointer) */
-Float4A FUN_00755ac0(const PathPoint00b0bbf0 &point, const Float4A &direction);
+/* derived name: into *out, the rotation of the point's frame that faces the
+ * direction (the point's object at +0x70 searched for a component). rax is not
+ * set at the return (0x755d3a to 0x755d4a), as FUN_007a5d90's is not. */
+void FUN_00755ac0(Float4A *out, const PathPoint00b0bbf0 &point, const Float4A &direction);
 
 #endif
