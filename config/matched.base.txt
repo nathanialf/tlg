@@ -16304,3 +16304,6 @@ FUN_00e70cc0 src/game/unknown/leaf_00e70cc0.cpp _Z12FUN_00e70cc0P9lua_State
 FUN_00aab780 src/game/unknown/leaf_00aab780.cpp _Z12FUN_00aab780P13Trail00aab780
 FUN_00b0a860 src/game/unknown/leaf_00b0a830.cpp _ZNK14Object00b0a8305applyEP12Step00b0a860
 FUN_00daf910 src/game/unknown/leaf_00dacb80.cpp _Z12FUN_00daf910P14Object016bb0c0
+FUN_00d6c620 src/game/unknown/leaf_00d6c620.cpp _ZN14Object016c82085orderEP14Object016c81c0
+FUN_00b1f530 src/game/unknown/leaf_00b1f530.cpp _ZN14Object016b53806slot12Ef
+FUN_00db1090 src/game/unknown/leaf_00dacb80.cpp _Z12FUN_00db1090P14Object016bb0c0iiP18Expression016bb0c0S2_

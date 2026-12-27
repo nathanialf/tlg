@@ -13,9 +13,6 @@ static inline float fraction(float value)
  * by the step times the speeds at +0x68 and +0x70, the object at +0x60 all
  * four (the speeds at +0x78, +0x68 and +0x80, +0x70), each kept in [0, 1).
  * Both are read into one reference, assigned twice */
-// NONMATCHING: 911 bytes for 911, 107 of them unlike in a mini (round 2728C; its lines not read one by one). The
-// offsets are of a float's alignment: the base loads the first two lanes of each as two 32-bit values (0xb1f63e,
-// 0xb1f644). It makes both sums (0xb1f64a, 0xb1f658) ahead of the first fraction (0xb1f66c)
 void Object016b5380::slot12(float step)
 {
     if (!unknown50)
@@ -23,22 +20,24 @@ void Object016b5380::slot12(float step)
     Ref00503fb0<Scroll00b1f530> held;
     held = held58;
     if (held.get()) {
-        const Float4 &first = held.get()->offsetf0;
-        held.get()->offsetf0 = Float4(first.x, first.y, fraction(first.z + step * unknown68),
-                                      fraction(first.w + step * unknown6c));
-        const Float4 &second = held.get()->offset100;
-        held.get()->offset100 = Float4(second.x, second.y, fraction(second.z + step * unknown70),
-                                       fraction(second.w + step * unknown74));
+        Float4 first(held.get()->offsetf0);
+        first.z += step * unknown68;
+        first.w += step * unknown6c;
+        held.get()->offsetf0 = Float4A(first.x, first.y, fraction(first.z), fraction(first.w));
+        Float4 second(held.get()->offset100);
+        second.z += step * unknown70;
+        second.w += step * unknown74;
+        held.get()->offset100 = Float4A(second.x, second.y, fraction(second.z), fraction(second.w));
     }
     held = held60;
     if (Scroll00b1f530 *scroll = held.get()) {
-        const Float4 &first = scroll->offsetf0;
+        const Float4A &first = scroll->offsetf0;
         scroll->offsetf0 =
-            Float4(fraction(first.x + step * unknown78), fraction(first.y + step * unknown7c),
-                   fraction(first.z + step * unknown68), fraction(first.w + step * unknown6c));
-        const Float4 &second = scroll->offset100;
+            Float4A(fraction(first.x + step * unknown78), fraction(first.y + step * unknown7c),
+                    fraction(first.z + step * unknown68), fraction(first.w + step * unknown6c));
+        const Float4A &second = scroll->offset100;
         scroll->offset100 =
-            Float4(fraction(second.x + step * unknown80), fraction(second.y + step * unknown84),
-                   fraction(second.z + step * unknown70), fraction(second.w + step * unknown74));
+            Float4A(fraction(second.x + step * unknown80), fraction(second.y + step * unknown84),
+                    fraction(second.z + step * unknown70), fraction(second.w + step * unknown74));
     }
 }

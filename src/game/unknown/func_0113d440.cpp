@@ -3424,7 +3424,6 @@ inline void Object016d5cb0::stepReach()
         unknown3f0 = 0;
         unknown420 = _mm_setzero_ps();
     }
-    stepDrawnBack();
 }
 
 /* derived name: the neck's end drawn back where it is asked to be, lifted over the root's plane and kept from its root, then walked to in the
@@ -3739,6 +3738,9 @@ inline void Object016d5cb0::bendToHeld()
         spring.unknown40 = held.unknown10.xyzw;
         FUN_014369d0(unknownc4);
         Object016d5ce0::toLocal(5);
+    } else {
+        /* nothing held: pose 5 is pose 1 as it stands (0x112301e to 0x1123066) */
+        copyFrames(5, 1);
     }
 }
 
@@ -4162,7 +4164,7 @@ static inline void carryOn(Frame016c1128 &placed, const Frame016c1128 &local)
 /* derived name: the step of the bird's gaze: nothing while its control is at rest; the keys of the
  * neck and of the track behind it from the model's pose, the four tracks after them the same way, then
  * the neck's elements and seven frames from the parameters at +0x460 */
-// NONMATCHING: written whole (0x1114f30 to 0x11249ff) and not equal: round 2720Q, 63,917 bytes of 64,207, 10,696 instructions of
+// NONMATCHING: written whole (0x1114f30 to 0x11249ff) and not equal: round 2724Q, 63,714 bytes of 64,207, 10,596 instructions of
 // 10,687. Open: at 0x1116000 the base keeps the four stores of the turned lanes, ours has none; at 0x111ea9a four of the half
 // axes' shuffles stand in the outer loop, ours are all ahead of it.
 void Object016c1640::FUN_01114f30()
@@ -4397,6 +4399,7 @@ void Object016c1640::FUN_01114f30()
 
     /* from here on both ways are one (0x1119720, 0x111d6c2) */
     neck.stepReach();
+    neck.stepDrawnBack();
 
     /* the neck put under the track's last frame, and its root's place taken again (0x1120ef9 to 0x1120fd3) */
     neck.FUN_013e7660(track1370.frames40.at(6));

@@ -725,10 +725,12 @@ static inline int codeABx(Object016bb0c0 *self, int op, int a, int bx)
     return code(self, SCRIPT_ABX(op, a, bx));
 }
 
-/* derived name: codes an instruction of three arguments (Lua's luaK_codeABC) */
+/* derived name: codes an instruction of three arguments (Lua's luaK_codeABC),
+ * C or'ed ahead of B as in FUN_00db1090 (0xdb1164) */
 static inline int codeABC(Object016bb0c0 *self, int op, int a, int b, int c)
 {
-    return code(self, SCRIPT_ABC(op, a, b, c));
+    return code(self, ((u32)op << 25) | ((u32)a & 0xff) | (((u32)c << 8) & 0x1ff00) |
+                          (((u32)b << 17) & 0x3fe0000));
 }
 
 /* derived names: the index of a number constant and of a string constant

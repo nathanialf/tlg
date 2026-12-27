@@ -24,15 +24,15 @@ void FUN_00a6dff0(Array01343a80<Record01344560> *records, Array01343a80<int> *wo
     const Record01344560 &from = path->at(index);
     /* the record's two ends in the contact's frame and in its own, taken by the way's number
      * (0xa6e348 and 0xa6e367, 16 bytes back a turn: 0xa6e4aa) */
-    const Vector013685a0 *const ends = &from.unknown0;
-    const Vector013685a0 *const ownEnds = &from.unknown50;
+    const Vector013685a0 *const ends = from.ends;
+    const Vector013685a0 *const ownEnds = from.ownEnds;
     Record01344560 made[2];
     for (int i = 0; i < 2; ++i) {
         Record01344560 &one = made[i];
-        one.unknown0 = pointBy(contact->frame, *place);
-        one.unknown10 = ends[1 - i];
-        one.unknown50 = *place;
-        one.unknown60 = ownEnds[1 - i];
+        one.ends[0] = pointBy(contact->frame, *place);
+        one.ends[1] = ends[1 - i];
+        one.ownEnds[0] = *place;
+        one.ownEnds[1] = ownEnds[1 - i];
         one.unknown70 = from.unknown70;
         one.unknown20 = from.unknown20;
         /* the second way's directions are turned about. The +0x30 one is set twice (0xa6e398 to
@@ -46,7 +46,7 @@ void FUN_00a6dff0(Array01343a80<Record01344560> *records, Array01343a80<int> *wo
         one.unknown30 = i == 1 ? Float4A(-from.unknown30.x, -from.unknown30.y, -from.unknown30.z,
                                          from.unknown30.w)
                                : Float4A(from.unknown30);
-        one.unknownb0 = distanceBetween(one.unknown50, one.unknown60);
+        one.unknownb0 = distanceBetween(one.ownEnds[0], one.ownEnds[1]);
         boxSecondSegment(one);
         one.unknownb4 = from.unknownb4;
     }
@@ -82,14 +82,14 @@ void FUN_00a6dff0(Array01343a80<Record01344560> *records, Array01343a80<int> *wo
                                           -added.unknown30.z, added.unknown30.w);
                 added.unknown80 = Float4A(-added.unknown80.x, -added.unknown80.y,
                                           -added.unknown80.z, added.unknown80.w);
-                const Float4A start(added.unknown10);
-                const Float4A end(added.unknown0);
-                added.unknown0 = start;
-                added.unknown10 = end;
-                const Float4A ownStart(added.unknown60);
-                const Float4A ownEnd(added.unknown50);
-                added.unknown50 = ownStart;
-                added.unknown60 = ownEnd;
+                const Float4A start(added.ends[1]);
+                const Float4A end(added.ends[0]);
+                added.ends[0] = start;
+                added.ends[1] = end;
+                const Float4A ownStart(added.ownEnds[1]);
+                const Float4A ownEnd(added.ownEnds[0]);
+                added.ownEnds[0] = ownStart;
+                added.ownEnds[1] = ownEnd;
                 records->add(added);
                 words->push(next);
                 length += one.unknownb0;
@@ -103,8 +103,8 @@ void FUN_00a6dff0(Array01343a80<Record01344560> *records, Array01343a80<int> *wo
             reached = contact->x;
             const float rest = reached - length;
             Record01344560 &last = records->at(records->size() - 1);
-            last.unknown10 = last.unknown10 + last.unknown30 * rest;
-            last.unknown60 = last.unknown60 + last.unknown80 * rest;
+            last.ends[1] = last.ends[1] + last.unknown30 * rest;
+            last.ownEnds[1] = last.ownEnds[1] + last.unknown80 * rest;
             last.unknownb0 += rest;
         }
 

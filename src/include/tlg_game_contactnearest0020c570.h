@@ -258,8 +258,8 @@ static inline void boxSecondSegment(Record01344560 &record) /* derived name */
     Box00a67e40 box;
     box.minimum = Float4A(1e9f, 1e9f, 1e9f, 1.0f);
     box.maximum = Float4A(-1e9f, -1e9f, -1e9f, 1.0f);
-    box.add(record.unknown50.x, record.unknown50.y, record.unknown50.z);
-    box.add(record.unknown60.x, record.unknown60.y, record.unknown60.z);
+    box.add(record.ownEnds[0].x, record.ownEnds[0].y, record.ownEnds[0].z);
+    box.add(record.ownEnds[1].x, record.ownEnds[1].y, record.ownEnds[1].z);
     record.unknown90 = box.minimum;
     record.unknowna0 = box.maximum;
 }
@@ -286,31 +286,31 @@ inline void nearestOnContact(const Record01344560 &contact, const Float4A &posit
      * ahead of the position's (0x20caf7, 0x20cafd; 0x20cb04, 0x20cb0b; 0x20cb20, 0x20cb27), the
      * three differences stand together (0x20cb35 to 0x20cb3d) and the first distance takes them
      * again (0x20cbcc, 0x20cbd2, 0x20cbe4) */
-    const Float4A offset = position - contact.unknown0;
+    const Float4A offset = position - contact.ends[0];
     const float along = offset.x * direction.x + offset.y * direction.y + offset.z * direction.z;
     if (along < 0.0f || along > contact.unknownb0) {
         /* beyond an end: the nearer one, moved a little inwards (0x20cc2f, 0x20cc70) */
-        const float first = distanceBetween(position, contact.unknown0);
-        const float second = distanceBetween(position, contact.unknown10);
+        const float first = distanceBetween(position, contact.ends[0]);
+        const float second = distanceBetween(position, contact.ends[1]);
         if (first > second) {
             /* the end's point whole, its w's address ahead of the products (0x20cc3f), then the three
              * members moved (0x20cc48 to 0x20cc68); the same at the start (0x20cc78 to 0x20cc9d) */
-            place = contact.unknown10;
+            place = contact.ends[1];
             place.x -= direction.x * 0.00001f;
             place.y -= direction.y * 0.00001f;
             place.z -= direction.z * 0.00001f;
             distance = second;
         } else {
-            place = contact.unknown0;
+            place = contact.ends[0];
             place.x += direction.x * 0.00001f;
             place.y += direction.y * 0.00001f;
             place.z += direction.z * 0.00001f;
             distance = first;
         }
     } else {
-        place = Float4A(contact.unknown0.x + direction.x * along,
-                        contact.unknown0.y + direction.y * along,
-                        contact.unknown0.z + direction.z * along, contact.unknown0.w);
+        place = Float4A(contact.ends[0].x + direction.x * along,
+                        contact.ends[0].y + direction.y * along,
+                        contact.ends[0].z + direction.z * along, contact.ends[0].w);
         distance = distanceBetween(position, place);
     }
 }

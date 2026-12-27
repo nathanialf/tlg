@@ -23,12 +23,10 @@ static inline unsigned powerOfTwoAtLeast(unsigned v) /* derived name */
  * sizes, the caustics made when they are on and either reference is empty;
  * an existing simulation brought up to date (rebuilt when a size changed),
  * else one made and, with cells, set up; active when it is ready */
-// NONMATCHING: in a mini with leaf_0139e0d0.cpp (currentHeapIndex) 124/147, 665 bytes for 665: the
-// width converted before the size compares as the base (round 1614C); left: the height's copy for its
-// conversion (`mov edi, edx`) scheduled after the compares into eax, and the simulation's zero stores
-// in the members' order where the base stores +0x150 first, then the references, +0x158, +0x1c0, +0x248
-// and +0x268, then the buffers (MemCpyOpt's memsets made at the scan's end: the references' stores in
-// the scan's block in the base, a memset of their own in place here)
+// NONMATCHING: 665 bytes for 665, 121/147 in a mini (round 2730C). Left: the height's copy for its
+// conversion (`mov edi, edx`, 0xb207a1), here behind the compares in eax; the order of the simulation's
+// zero stores: the base has +0x150, the references, +0x158, +0x1c0, +0x248, +0x268, then the buffers
+// (0xb20831 to 0xb208c2), here the references stand behind +0x248 and the buffers behind +0x158
 int Object016b54b8::slot10()
 {
     if (unknown50)

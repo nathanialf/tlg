@@ -31,8 +31,7 @@ Float4A &operator+=(Float4A &sum, const Vector01063ac0 &by)
 
 Float4A towards(const Float4Data &direction, bool asItIs)
 {
-    /* x, y and z of the one chosen (0xa69cd6 to 0xa69cfc in FUN_00a698e0), w of the direction itself,
-     * read once behind them (0xa69d09) */
+    /* x, y and z of the one chosen (0xa6a4b3 to 0xa6a4e6 in FUN_00a698e0), w of the direction itself */
     const Float4A way = asItIs ? Float4A(direction) : -direction;
     return Float4A(way.x, way.y, way.z, direction.w);
 }

@@ -17,6 +17,7 @@
 #include "tlg_game_counted007262a0.h"
 #include "tlg_game_creation.h"
 #include "tlg_game_holder013678f0.h"
+#include "tlg_game_joints0148a5e0.h"
 #include "tlg_game_name.h"
 #include "tlg_game_nametable.h"
 #include "tlg_game_node.h"
@@ -64,10 +65,18 @@ struct MarkerEntry00719c40 /* derived name */
 /* derived names: a body of the character's impacts, the joint it stands at and the joint's index, and
  * the entry of the table at +0xed8 of Object016ac7c8 that holds them under the joint's name
  * (FUN_0072d3d0: the pair's destructor called at 0x72d598 and 0x72db2b, the index at +0x10 of it) */
+struct ImpactObjects0072d3d0 /* derived name */
+{
+    ~ImpactObjects0072d3d0();
+
+    AtomicRef0045c470<RigidBodyExt> body; /* +0x0: made from the component of its type (0x72dc39) */
+    AtomicRef0045c470<Joint0148a5e0> joint; /* +0x8: one of the skeleton's joints (0x72dc46) */
+};
+
 struct ImpactBody0072d3d0 /* derived name */
 {
-    Object01367090 objects; /* +0x0: the body, then its joint */
-    int index;              /* +0x10: left as it is in a new entry (0x72d95f, 0x72d965) */
+    ImpactObjects0072d3d0 objects; /* +0x0 */
+    int index;                     /* +0x10: left as it is in a new entry (0x72d95f, 0x72d96d) */
 };
 
 struct ImpactBodyEntry0072d3d0 /* derived name */
@@ -619,8 +628,7 @@ class Object016ac7c8 : public CharacterProxyExt /* derived name */
      * entry of its table on (0x71b5a3 to 0x71b6e8: the layer at +0x48, the flags at +0x100, the 128
      * lists at +0x110). INFERRED: that they are ProxyDebugMesh, the class over this one that the
      * node is asked for; the bytes show DebugGeometry's fields */
-    Object016a76f8 *unknownadd0;
-    Object016a76f8 *unknownadd8;
+    Object016a76f8 *unknownadd0[2];
 };
 
 static_assert(offsetof(Object016ac7c8, commands) == 0xe8 &&
@@ -680,8 +688,7 @@ static_assert(offsetof(Object016ac7c8, commands) == 0xe8 &&
               "Object016ac7c8");
 static_assert(offsetof(Object016ac7c8, penetrationHistory) == 0x9360 &&
                   offsetof(Object016ac7c8, penetrationMargin) == 0xa630 &&
-                  offsetof(Object016ac7c8, unknownadd0) == 0xadd0 &&
-                  offsetof(Object016ac7c8, unknownadd8) == 0xadd8,
+                  offsetof(Object016ac7c8, unknownadd0) == 0xadd0,
               "Object016ac7c8 penetration history");
 static_assert(offsetof(Object016ac7c8, transitContext) == 0x1c20 &&
                   offsetof(Object016ac7c8, stepFlags) == 0x2010 &&

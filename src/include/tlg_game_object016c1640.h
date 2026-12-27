@@ -414,8 +414,7 @@ class Object016d5cb0 : public Part016d5ce0 /* derived name */
 
     /* derived name (func_0113d440.cpp): the neck's own step, in line in FUN_01114f30 behind the command's (0x111d6c2 on) */
     void stepReach();
-    void
-    stepDrawnBack(); /* derived name (func_0113d440.cpp): the end of that step (0x111f99e on) */
+    void stepDrawnBack(); /* derived name (func_0113d440.cpp): behind that step (0x111f99e on) */
     void
     bendToHeld(); /* derived name (func_0113d440.cpp): in line in FUN_01114f30 (0x1120fda on) */
     void drawToPose5(); /* derived name (func_0113d440.cpp): the same (0x1121e3f on) */

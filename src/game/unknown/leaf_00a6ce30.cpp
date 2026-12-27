@@ -21,14 +21,14 @@ static inline void appendTurned(Array01343a80<Record01344560> &joined,
         joinedWords.at(at) = words.at(from);
 
         Record01344560 &one = joined.at(at);
-        const Float4A start(one.unknown0);
-        const Float4A end(one.unknown10);
-        one.unknown0 = end;
-        one.unknown10 = start;
-        const Float4A ownStart(one.unknown50);
-        const Float4A ownEnd(one.unknown60);
-        one.unknown50 = ownEnd;
-        one.unknown60 = ownStart;
+        const Float4A start(one.ends[0]);
+        const Float4A end(one.ends[1]);
+        one.ends[0] = end;
+        one.ends[1] = start;
+        const Float4A ownStart(one.ownEnds[0]);
+        const Float4A ownEnd(one.ownEnds[1]);
+        one.ownEnds[0] = ownEnd;
+        one.ownEnds[1] = ownStart;
         one.unknown80.x = -one.unknown80.x;
         one.unknown80.y = -one.unknown80.y;
         one.unknown80.z = -one.unknown80.z;
@@ -94,8 +94,8 @@ void FUN_00a6ce30(Array01343a80<Record01344560> *joined, int *whole, int *last,
             if (words->at(first) == words->at(otherFirst)) {
                 const Record01344560 &other = records->at(otherFirst);
                 Record01344560 &one = joined->at(*last);
-                one.unknown50 = other.unknown60;
-                one.unknown0 = other.unknown10;
+                one.ownEnds[0] = other.ownEnds[1];
+                one.ends[0] = other.ends[1];
                 one.unknownb0 += other.unknownb0;
                 boxSecondSegment(one);
             }

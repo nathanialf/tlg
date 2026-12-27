@@ -515,19 +515,18 @@ void Object016ac7c8::FUN_00719c40(float elapsed)
          * +0xadd8 are put under it, each under the world's write lock (0x71b45b to 0x71b4f7,
          * 0x71b4fc to 0x71b59e), each read ahead of its lock's call (0x71b462, 0x71b503) */
         if (!holder->componentInLine(D_5817460)) {
-            addLocked(holder, unknownadd0);
-            addLocked(holder, unknownadd8);
+            for (int i = 0; i < 2; ++i)
+                addLocked(holder, unknownadd0[i]);
         }
         /* 0x71b5a3 to 0x71b6e8: each one's layer set again (0x71b5aa to 0x71b5c2, 0x71b64b to
          * 0x71b663), then every entry of its table handed on with the command 0 and with the
          * command 1; the member is read anew for each of the three (0x71b5a3, 0x71b5c5, 0x71b605;
          * 0x71b648, 0x71b666, 0x71b6a5) */
-        unknownadd0->resetLayer();
-        commandAll(unknownadd0, 0);
-        commandAll(unknownadd0, 1);
-        unknownadd8->resetLayer();
-        commandAll(unknownadd8, 0);
-        commandAll(unknownadd8, 1);
+        for (Object016a76f8 **geometry = unknownadd0; geometry != unknownadd0 + 2; ++geometry) {
+            (*geometry)->resetLayer();
+            commandAll(*geometry, 0);
+            commandAll(*geometry, 1);
+        }
         /* 0x71b6e8 to 0x71b7ca: the animation's clip (0x71b6f2) and, where it holds any, its
          * first association (0x71b710, 0x71b72c to 0x71b738: as FUN_0071f220 reads them); the
          * proxy's state is the association's (0x71b755) or, where the animation holds a marker

@@ -49,8 +49,9 @@ struct Record01344560 { /* derived name */
      * at both of its sites (FUN_00a734c0; 0x20ac81 and 0x20acc5 in FUN_00208ba0) */
     Record01344560();
 
-    Vector013685a0 unknown0;  /* +0x0 */
-    Vector013685a0 unknown10; /* +0x10 */
+    /* +0x0: the segment's two ends in the world, taken by their number (0xa676ee to 0xa67709,
+     * 0xa6f976) */
+    Vector013685a0 ends[2];
     Vector013685a0 unknown20; /* +0x20 */
     /* +0x30: the direction from the first point to the second (0x20cb12) */
     Vector013685a0 unknown30;
@@ -58,8 +59,9 @@ struct Record01344560 { /* derived name */
      * are two stores where the record is made (0xa735a7, 0xa735af). That it is the registered kind's
      * class is inferred from the two values and the copy */
     Value0134a530 color;
-    Vector013685a0 unknown50; /* +0x50 */
-    Vector013685a0 unknown60; /* +0x60 */
+    /* +0x50: the two in the contact's own frame, taken by their number with the others
+     * (FUN_00a710f0's next record) */
+    Vector013685a0 ownEnds[2];
     Vector013685a0 unknown70; /* +0x70 */
     Vector013685a0 unknown80; /* +0x80 */
     Vector013685a0 unknown90; /* +0x90 */
@@ -103,9 +105,9 @@ static inline void nearestOnSegment(const Record01344560 &record, const Float4A 
     const float dirX = record.unknown80.x;
     const float dirY = record.unknown80.y;
     const float dirZ = record.unknown80.z;
-    const float sx = record.unknown50.x;
-    const float sy = record.unknown50.y;
-    const float sz = record.unknown50.z;
+    const float sx = record.ownEnds[0].x;
+    const float sy = record.ownEnds[0].y;
+    const float sz = record.ownEnds[0].z;
     const float dx = point.x - sx;
     const float dy = point.y - sy;
     const float dz = point.z - sz;
@@ -116,7 +118,7 @@ static inline void nearestOnSegment(const Record01344560 &record, const Float4A 
         /* the foot by the class's operators: the three products together
          * (0xa6cdd5 to 0xa6cddf), then the three sums (0xa6cde9 to 0xa6cdf3);
          * the sum's w is the start's (0xa6cde4) */
-        const Float4A foot = record.unknown50 + record.unknown80 * along;
+        const Float4A foot = record.ownEnds[0] + record.unknown80 * along;
         x = foot.x;
         y = foot.y;
         z = foot.z;
@@ -126,7 +128,7 @@ static inline void nearestOnSegment(const Record01344560 &record, const Float4A 
          * right side by value: the end's three lanes are read together
          * (0xa6cd25 to 0xa6cd33) ahead of the three differences (0xa6cd3a to
          * 0xa6cd43) */
-        const Float4A fromEnd = point - record.unknown60;
+        const Float4A fromEnd = point - record.ownEnds[1];
         const float toStart = sqrtf(dx * dx + dy * dy + dz * dz);
         const float toEnd =
             sqrtf(fromEnd.x * fromEnd.x + fromEnd.y * fromEnd.y + fromEnd.z * fromEnd.z);
@@ -138,13 +140,13 @@ static inline void nearestOnSegment(const Record01344560 &record, const Float4A 
             x = sx;
             y = sy;
             z = sz;
-            w = record.unknown50.w;
+            w = record.ownEnds[0].w;
         } else {
             place = 0.5f;
-            x = record.unknown60.x;
-            y = record.unknown60.y;
-            z = record.unknown60.z;
-            w = record.unknown60.w;
+            x = record.ownEnds[1].x;
+            y = record.ownEnds[1].y;
+            z = record.ownEnds[1].z;
+            w = record.ownEnds[1].w;
         }
     }
     nearest.x = x;

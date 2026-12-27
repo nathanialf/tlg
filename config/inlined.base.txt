@@ -126,7 +126,7 @@ _Z10shareOfWayPfRK6Float4fRK7Float4ARK15WayEnds01367690
 _Z13dotProductXYZRK7Float4AS1_
 # The reference along a side, a function of leaf_00759270.cpp, inlined in FUN_0078ef00 (0x78f104 to 0x78f1ad) and FUN_0078e160 (0x78e7ef), whose row stays equal with it:
 _Z9alongSideRK7Float4ARK6Float4
-# A direction as it is or turned about, a function of triangle_normal.cpp, inlined in FUN_00a698e0 (0xa6a4b3, 0xa6a517) and FUN_00a6f1b0 (0xa70743, 0xa709e0); inferred:
+# A direction as it is or turned about, a function of triangle_normal.cpp, inlined in FUN_00a698e0 (0xa6a4b3, 0xa6a517) and FUN_00a710f0 (0xa71914, 0xa7196c); inferred:
 _Z7towardsRK10Float4Datab
 # The report of the misses, a function of func_00a682a0.cpp, inlined in FUN_00a69120 (0xa697bc to 0xa69834); inferred, no second site: the flag at 0xa69647 to 0xa697c0 comes only with it:
 _Z20reportMisses00a69120PKvbRK13Array01343a80IiEPKS1_I14Record01344560ERK7Float4ASB_

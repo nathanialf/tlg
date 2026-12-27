@@ -54,14 +54,14 @@ Record01344560::Record01344560()
     unknown90 = Float4A(1e9f, 1e9f, 1e9f, 1.0f);
     unknowna0 = Float4A(-1e9f, -1e9f, -1e9f, 1.0f);
     unknown80 = Float4A::zero();
-    unknown20 = Float4A::zero();
-    unknown30 = Float4A::zero();
-    color = Value0134a530(0xff00ff00, 1.0f);
+    unknown30 = unknown20 = Float4A::zero();
+    color.color = 0xff00ff00;
+    color.scale = 1.0f;
     unknownb0 = -1.0f;
-    unknown0 = Float4A(VECTOR_W);
-    unknown50 = Float4A(VECTOR_W);
-    unknown10 = Float4A(VECTOR_W);
-    unknown60 = Float4A(VECTOR_W);
+    for (int i = 0; i < 2; ++i) {
+        ends[i] = Float4A(VECTOR_W);
+        ownEnds[i] = Float4A(VECTOR_W);
+    }
     unknownb4 = -1;
     unknownb8 = 0;
 }
@@ -127,7 +127,6 @@ void FUN_00a67170(Array01343a80<Record01344560> *contacts, Array01343a80<u32> *f
         const Float4A up(contact->frame.rows[1]);
         /* the record's first two points, taken by their number (0xa676ee to 0xa67709), and whether
          * each is within reach (0xa67710, 0xa67793) */
-        Vector013685a0 *const ends = &record.unknown0;
         int isNear[2];
         u32 count = 0;
         for (u32 side = 0; side < 3; ++side) {
@@ -163,7 +162,7 @@ void FUN_00a67170(Array01343a80<Record01344560> *contacts, Array01343a80<u32> *f
                  * 0xa674f5, 0xa67505 and 0xa67515): it was measured ahead of the change */
                 if (count < 2) {
                     isNear[count] = firstDistance <= contact->x;
-                    ends[count] = low;
+                    record.ends[count] = low;
                 }
                 ++count;
             } else if (highHeight * lowHeight < 0.0f) {
@@ -171,19 +170,23 @@ void FUN_00a67170(Array01343a80<Record01344560> *contacts, Array01343a80<u32> *f
                  * them by their heights (0xa675cb to 0xa67682) */
                 if (count < 2) {
                     const Float4A &normal = contact->frame.rows[1];
+                    /* each corner's way off the plane whole, then taken from it (0xa675cb to
+                     * 0xa675d5 ahead of 0xa675ea) */
+                    const Float4A lowOff = normal * lowHeight;
                     Float4A lowFoot(low);
-                    setPoint(lowFoot, low.x - normal.x * lowHeight, low.y - normal.y * lowHeight,
-                             low.z - normal.z * lowHeight);
-                    Float4A highFoot;
-                    setPoint(highFoot, high.x - normal.x * highHeight,
-                             high.y - normal.y * highHeight, high.z - normal.z * highHeight);
+                    setPoint(lowFoot, low.x - lowOff.x, low.y - lowOff.y, low.z - lowOff.z);
+                    /* both sizes ahead of the high one's foot (the mask at 0xa67612, ahead of
+                     * 0xa6761a), the high one's first: the low one stands first in the sum (0xa6763d) */
                     const float highSize = fabsf(highHeight);
                     const float lowSize = fabsf(lowHeight);
+                    const Float4A highOff = normal * highHeight;
+                    Float4A highFoot;
+                    setPoint(highFoot, high.x - highOff.x, high.y - highOff.y, high.z - highOff.z);
                     const float part = lowSize / (lowSize + highSize);
                     const Float4A place(lerpPoint(lowFoot, highFoot, part));
                     /* the answer first, stored behind the place (0xa676d5 to 0xa67710) */
                     const int isPlaceNear = distanceBetween(place, middle) <= contact->x;
-                    ends[count] = place;
+                    record.ends[count] = place;
                     isNear[count] = isPlaceNear;
                 }
                 ++count;
@@ -193,10 +196,10 @@ void FUN_00a67170(Array01343a80<Record01344560> *contacts, Array01343a80<u32> *f
         int index = -1;
         if (count == 2) {
             /* both places in the contact's own frame, level (0xa678fe, 0xa67908) */
-            record.unknown50 = pointBy(contact->back, record.unknown0);
-            record.unknown60 = pointBy(contact->back, record.unknown10);
-            record.unknown50.y = 0.0f;
-            record.unknown60.y = 0.0f;
+            record.ownEnds[0] = pointBy(contact->back, record.ends[0]);
+            record.ownEnds[1] = pointBy(contact->back, record.ends[1]);
+            record.ownEnds[0].y = 0.0f;
+            record.ownEnds[1].y = 0.0f;
 
             /* the triangle's normal in the same frame, level like the two places (w 1, 0xa6794a),
              * then of unit length: its three lanes are put back behind the division (0xa67a5e,
@@ -220,7 +223,7 @@ void FUN_00a67170(Array01343a80<Record01344560> *contacts, Array01343a80<u32> *f
             /* which side of the normal the way to the second place lies on, over the level alone:
              * z's product first, and no y is read ahead of the distance's (0xa67b17 to 0xa67b4f,
              * 0xa67c36) */
-            const Float4A way = record.unknown60 - record.unknown50;
+            const Float4A way = record.ownEnds[1] - record.ownEnds[0];
             if (way.z * record.unknown70.x - way.x * record.unknown70.z < 0.0f)
                 along = Float4A(-along.x, -along.y, -along.z, along.w);
             record.unknown80 = along;
@@ -229,7 +232,7 @@ void FUN_00a67170(Array01343a80<Record01344560> *contacts, Array01343a80<u32> *f
             const Float4A ahead = turnedBy(contact->frame, record.unknown80);
             record.unknown30 = ahead;
 
-            record.unknownb0 = distanceBetween(record.unknown50, record.unknown60);
+            record.unknownb0 = distanceBetween(record.ownEnds[0], record.ownEnds[1]);
             if (record.unknownb0 > 0.0f) {
                 boxSecondSegment(record);
                 record.unknownb4 = i;
@@ -238,11 +241,11 @@ void FUN_00a67170(Array01343a80<Record01344560> *contacts, Array01343a80<u32> *f
                 } else {
                     /* the contact's place, read again behind the calls (0xa671e7 to 0xa671f1) */
                     const Float4A place(contact->frame.rows[3]);
-                    const Float4A offset = place - record.unknown0;
+                    const Float4A offset = place - record.ends[0];
                     const float distance =
                         offset.x * ahead.x + offset.y * ahead.y + offset.z * ahead.z;
                     if (distance >= 0.0f && distance <= record.unknownb0 &&
-                        distanceBetween(place, record.unknown0 + ahead * distance) <= contact->x)
+                        distanceBetween(place, record.ends[0] + ahead * distance) <= contact->x)
                         index = contacts->add(record);
                 }
             }
@@ -264,11 +267,11 @@ void FUN_00a6d870(Array01343a80<Record01344560> *records, Array01343a80<int> *in
                   const Record0020c3c0 *contact) /* derived name */
 {
     Record01344560 made;
-    made.unknown50 = last.unknown60;
-    made.unknown60 = next.unknown50;
-    made.unknown0 = last.unknown10;
-    made.unknown10 = next.unknown0;
-    made.unknownb0 = distanceBetween(made.unknown50, made.unknown60);
+    made.ownEnds[0] = last.ownEnds[1];
+    made.ownEnds[1] = next.ownEnds[0];
+    made.ends[0] = last.ends[1];
+    made.ends[1] = next.ends[0];
+    made.unknownb0 = distanceBetween(made.ownEnds[0], made.ownEnds[1]);
     if (made.unknownb0 == 0.0f)
         return;
 
@@ -283,7 +286,7 @@ void FUN_00a6d870(Array01343a80<Record01344560> *records, Array01343a80<int> *in
         normal = last.unknown80;
 
     /* across it, turned toward the second place, as FUN_00a67170 does (0xa6db5d to 0xa6dbca) */
-    made.unknown80 = turnedToward(sideOf(normal), made.unknown60 - made.unknown50);
+    made.unknown80 = turnedToward(sideOf(normal), made.ownEnds[1] - made.ownEnds[0]);
     made.unknown30 = turnedBy(contact->frame, made.unknown80);
     made.unknown70 = Float4A(-made.unknown80.z, 0.0f, made.unknown80.x, 0.0f);
     made.unknown20 = turnedBy(contact->frame, made.unknown70);
@@ -323,18 +326,18 @@ static inline void nearestOfSegment(const Record01344560 &record, const Float4A 
     const float dirX = record.unknown80.x;
     const float dirY = record.unknown80.y;
     const float dirZ = record.unknown80.z;
-    const float dx = point.x - record.unknown50.x;
-    const float dy = point.y - record.unknown50.y;
-    const float dz = point.z - record.unknown50.z;
+    const float dx = point.x - record.ownEnds[0].x;
+    const float dy = point.y - record.ownEnds[0].y;
+    const float dz = point.z - record.ownEnds[0].z;
     const float along = dx * dirX + dy * dirY + dz * dirZ;
     if (along < 0.0f || along > record.unknownb0) {
         /* the end only where the start is farther (0x20aeab, 0x20aeaf) */
-        if (sqrtf(dx * dx + dy * dy + dz * dz) > distanceBetween(point, record.unknown60))
-            nearest = record.unknown60;
+        if (sqrtf(dx * dx + dy * dy + dz * dz) > distanceBetween(point, record.ownEnds[1]))
+            nearest = record.ownEnds[1];
         else
-            nearest = record.unknown50;
+            nearest = record.ownEnds[0];
     } else {
-        nearest = record.unknown50 + record.unknown80 * along;
+        nearest = record.ownEnds[0] + record.unknown80 * along;
     }
 }
 
@@ -401,15 +404,15 @@ static void pathOfJoined(Array01343a80<Record01344560> *path, Array01343a80<int>
          * between the two places on it nearest to this one's ends (0x20ad8b to 0x20b068) */
         Record01344560 made;
         const Record01344560 &touched = contacts->at(found->at(one.unknownb4));
-        nearestOfSegment(touched, one.unknown50, made.unknown50);
-        nearestOfSegment(touched, one.unknown60, made.unknown60);
+        nearestOfSegment(touched, one.ownEnds[0], made.ownEnds[0]);
+        nearestOfSegment(touched, one.ownEnds[1], made.ownEnds[1]);
 
         /* its first segment is the second through the contact's matrix (0x20b06f to 0x20b286),
          * then its length (0x20b22f to 0x20b2a1) and what it keeps of the joined one (0x20b2aa to
          * 0x20b310) */
-        made.unknown0 = pointBy(contact->frame, made.unknown50);
-        made.unknown10 = pointBy(contact->frame, made.unknown60);
-        made.unknownb0 = distanceBetween(made.unknown60, made.unknown50);
+        made.ends[0] = pointBy(contact->frame, made.ownEnds[0]);
+        made.ends[1] = pointBy(contact->frame, made.ownEnds[1]);
+        made.unknownb0 = distanceBetween(made.ownEnds[1], made.ownEnds[0]);
         made.unknown70 = one.unknown70;
         made.unknown20 = one.unknown20;
         made.unknown80 = one.unknown80;
@@ -698,7 +701,7 @@ void nearestToContact(Array01343a80<Record01344560> *contacts, const Array01343a
                         if (unknown54 < 0)
                             break;
                         if ((int)i == unknown54)
-                            debugDrawPoint(records.at(i).unknown50, i);
+                            debugDrawPoint(records.at(i).ownEnds[0], i);
                     }
                 }
 
@@ -753,10 +756,10 @@ void FUN_00a72830(Array01343a80<Record01344560> &records, Array01343a80<int> *in
         const Record01344560 &one = joined->at(i);
         Record01344560 made;
         const Float4A moved = one.unknown70 * distance; /* made once for both ends (0xa7299a) */
-        made.unknown50 = one.unknown50 + moved;
-        made.unknown60 = one.unknown60 + moved;
-        made.unknown0 = pointBy(contact->frame, made.unknown50);
-        made.unknown10 = pointBy(contact->frame, made.unknown60);
+        made.ownEnds[0] = one.ownEnds[0] + moved;
+        made.ownEnds[1] = one.ownEnds[1] + moved;
+        made.ends[0] = pointBy(contact->frame, made.ownEnds[0]);
+        made.ends[1] = pointBy(contact->frame, made.ownEnds[1]);
         made.unknownb0 = one.unknownb0;
         made.unknown70 = one.unknown70;
         made.unknown20 = one.unknown20;
@@ -780,7 +783,7 @@ void FUN_00a72830(Array01343a80<Record01344560> &records, Array01343a80<int> *in
             if (unknown88 < 0)
                 break;
             if ((int)i == unknown88)
-                debugDrawPoint(path.at(i).unknown50, i);
+                debugDrawPoint(path.at(i).ownEnds[0], i);
         }
     }
 
@@ -795,17 +798,17 @@ void FUN_00a72830(Array01343a80<Record01344560> &records, Array01343a80<int> *in
     float hitDistance;
     Float4A hitPlace;
     /* the first end is made in the call: its slot lies behind the three answers' (0xa7302a) */
-    FUN_00a69120(&hit, &hitDistance, &hitPlace, nearest.unknown50 + nearest.unknown70 * distance,
-                 nearest.unknown50, nearest.unknown70, 0, number, answer, 0, triangles, &path,
+    FUN_00a69120(&hit, &hitDistance, &hitPlace, nearest.ownEnds[0] + nearest.unknown70 * distance,
+                 nearest.ownEnds[0], nearest.unknown70, 0, number, answer, 0, triangles, &path,
                  contact, groundMask, unknown70, heap);
     int met; /* the answer read once (0xa73046), the first record where nothing is met (0xa73271) */
     float along;
     if (hit >= 0) {
         met = hit;
         nearest = path.at(met);
-        nearest.unknown50 = hitPlace;
+        nearest.ownEnds[0] = hitPlace;
         along = hitDistance;
-        nearest.unknown0 = pointBy(contact->frame, nearest.unknown50);
+        nearest.ends[0] = pointBy(contact->frame, nearest.ownEnds[0]);
         boxSecondSegment(nearest);
     } else {
         met = 0;
@@ -833,7 +836,7 @@ void FUN_00a72830(Array01343a80<Record01344560> &records, Array01343a80<int> *in
             if (unknown88 < 0)
                 break;
             if ((int)i == unknown88)
-                debugDrawPoint(records.at(i).unknown50, i);
+                debugDrawPoint(records.at(i).ownEnds[0], i);
         }
     }
     FUN_00a6de40(answer, number, heap);
@@ -970,8 +973,8 @@ void FUN_00a698e0(Array01343a80<Record01344560> *records, Array01343a80<int> *wo
     const Record01344560 &from = contacts->at(index);
     const Float4A point = pointBy(contact->frame, *place);
     /* the record's two ends in the world and in the contact's frame, taken by the way's number */
-    const Vector013685a0 *const ends = &from.unknown0;
-    const Vector013685a0 *const ownEnds = &from.unknown50;
+    const Vector013685a0 *const ends = from.ends;
+    const Vector013685a0 *const ownEnds = from.ownEnds;
     Record01344560 made[2];
     /* for each way: the contact it is on, which of its ends is behind, and the place along it */
     int ids[2];
@@ -979,19 +982,21 @@ void FUN_00a698e0(Array01343a80<Record01344560> *records, Array01343a80<int> *wo
     float alongs[2];
     for (u32 i = 0; i < 2; ++i) {
         Record01344560 &one = made[i];
-        one.unknown0 = point;
-        one.unknown10 = ends[i];
-        one.unknown50 = *place;
-        one.unknown60 = ownEnds[i];
+        one.ends[0] = point;
+        one.ends[1] = ends[i];
+        one.ownEnds[0] = *place;
+        one.ownEnds[1] = ownEnds[i];
         one.unknown70 = from.unknown70;
         one.unknown20 = from.unknown20;
         one.unknown80 = i != 0 ? Float4A(from.unknown80) : -from.unknown80;
         one.unknown30 = i != 0 ? Float4A(from.unknown30) : -from.unknown30;
-        one.unknownb0 = distanceBetween(one.unknown50, one.unknown60);
+        one.unknownb0 = distanceBetween(one.ownEnds[0], one.ownEnds[1]);
         boxSecondSegment(one);
         one.unknownb4 = from.unknownb4;
+        /* made ahead of the ids' place (the walk's counters, 0xa69eec ahead of 0xa69ef0) */
+        const int behind = 1 - i;
         ids[i] = index;
-        sides[i] = 1 - i;
+        sides[i] = behind;
         alongs[i] = distance;
     }
     if (levelZ * from.unknown80.x - levelX * from.unknown80.z < 0.0f) {
@@ -1015,10 +1020,10 @@ void FUN_00a698e0(Array01343a80<Record01344560> *records, Array01343a80<int> *wo
         if (found.index < 0)
             continue;
         const Record01344560 &next = contacts->at(found.index);
-        one.unknown0 = found.places[1];
-        one.unknown10 = (&next.unknown0)[found.side];
-        one.unknown50 = found.ownPlaces[1];
-        one.unknown60 = (&next.unknown50)[found.side];
+        one.ends[0] = found.places[1];
+        one.ends[1] = next.ends[found.side];
+        one.ownEnds[0] = found.ownPlaces[1];
+        one.ownEnds[1] = next.ownEnds[found.side];
         one.unknown70 = next.unknown70;
         one.unknown20 = next.unknown20;
         one.unknown80 = towards(next.unknown80, found.side != 0);
@@ -1080,8 +1085,8 @@ void FUN_00a698e0(Array01343a80<Record01344560> *records, Array01343a80<int> *wo
             /* read once and kept as the new length (0xa6ab3d, 0xa6abe1) */
             const float whole = contact->x;
             const float rest = whole - length;
-            last.unknown10 = last.unknown10 + last.unknown30 * rest;
-            last.unknown60 = last.unknown60 + last.unknown80 * rest;
+            last.ends[1] = last.ends[1] + last.unknown30 * rest;
+            last.ownEnds[1] = last.ownEnds[1] + last.unknown80 * rest;
             last.unknownb0 += rest;
             length = whole;
         }
@@ -1104,7 +1109,7 @@ void reportMisses00a69120(const void *log, bool isNoneMet, const Array01343a80<i
         const Record01344560 &record = contacts->at(near.at(i));
         Float4A places[2];
         float ratios[2];
-        if (!FUN_00a68460(places, ratios, first, second, record.unknown50, record.unknown60))
+        if (!FUN_00a68460(places, ratios, first, second, record.ownEnds[0], record.ownEnds[1]))
             FUN_00c831d0(log, "intersect ratio = r(%f) s(%f)\n", ratios[0], ratios[1]);
     }
 }

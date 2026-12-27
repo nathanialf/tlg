@@ -11,8 +11,9 @@
 #include "tlg_game_object016cb958.h"
 #include "tlg_game_object016cb9c8.h"
 #include "tlg_game_physicsshape.h"
+#include "tlg_game_pointrotation.h"
 #include "tlg_game_rigidbodyext.h"
-#include "tlg_game_rotationproduct.h"
+#include "tlg_game_rotation.h"
 #include "tlg_game_transform00c14000.h"
 #include "tlg_math.h"
 #include "tlg_types.h"
@@ -36,14 +37,6 @@ static inline const Object016cb958 *paramNamed(const Object016b9108 *list, unsig
     return 0;
 }
 
-/* derived name: a point turned by a rotation, handed back (five sites, 0x72dc82 to 0x72df97) */
-static inline Float4A turnedBy(const Float4A &point, const Quaternion &rotation)
-{
-    Float4A out;
-    FUN_01343bb0(&out, point, rotation.xyzw);
-    return out;
-}
-
 /* derived name: the bodies that stand for the character's joints in its impacts, one for each joint
  * named in MultiImpactRigidBodyJointNames, carried with the step. The table of the bodies and the
  * joints is made again where its size is not the names'. Then each body's node is put where the
@@ -52,8 +45,9 @@ static inline Float4A turnedBy(const Float4A &point, const Quaternion &rotation)
  * place in the animation at the step's end, and the mass, the inertia and the capsule of its
  * parameters: those of its name in `byName`, else in the clip's list, else in the character's own.
  * Its caller is FUN_00719c40 (0x71e5f3). */
-// NONMATCHING: 4925 bytes for 4932 in a mini of 431 units, 986 instructions for 985, 850 of them
-// aligned; written whole. Left: the frame is 0x1e8 for 0x1d8.
+// NONMATCHING: 4932 bytes for 4932 in a mini of 432 units, 987 instructions for 985, 867 of them
+// aligned; written whole. Left: in the first loop the joint's index and the counter are in each
+// other's place (0x72d6e2, 0x72d76f, 0x72d776); 0x72d4a7 to 0x72d4aa; slots of the frame.
 void FUN_0072d3d0(Object016ac7c8 *self, Start00774760 *step,
                   NameTable<BodyParams00726d00, 16> *byName)
 {
@@ -82,12 +76,12 @@ void FUN_0072d3d0(Object016ac7c8 *self, Start00774760 *step,
     if (count != self->impactBodies.size()) {
         self->impactBodies.clear();
         for (unsigned i = 0; i < count; ++i) {
-            const int index = skeleton.jointIndex(self->MultiImpactRigidBodyJointNames.at(i));
+            const s16 index = skeleton.jointIndex(self->MultiImpactRigidBodyJointNames.at(i));
             Joint0148a5e0 *joint = skeleton.model->joints.at(index);
             const ImpactBody0072d3d0 body = {
-                {AtomicRef0045c470<Object016b9108>(
-                     self->entitiesec0.at(i).get()->component(D_5946a58)),
-                 AtomicRef0045c470<Object016b9108>(joint)},
+                {AtomicRef0045c470<RigidBodyExt>(static_cast<RigidBodyExt *>(
+                     self->entitiesec0.at(i).get()->componentInLine(D_5946a58))),
+                 AtomicRef0045c470<Joint0148a5e0>(joint)},
                 index};
             const Name &name = self->MultiImpactRigidBodyJointNames.at(i);
             self->impactBodies.setCopy<const ImpactBody0072d3d0 &>(name, name.index, body);
@@ -101,21 +95,23 @@ void FUN_0072d3d0(Object016ac7c8 *self, Start00774760 *step,
             self->impactBodies.find(self->MultiImpactRigidBodyJointNames.at(i).index);
         if (!entry || !node)
             continue;
-        RigidBodyExt *body = static_cast<RigidBodyExt *>(entry->value.objects.first.get());
+        RigidBodyExt *body = entry->value.objects.body.get();
         if (!body)
             continue;
-        const Joint0148a5e0 *joint =
-            static_cast<const Joint0148a5e0 *>(entry->value.objects.second.get());
-        const Transform00c14000 &posed = transforms[entry->value.index].transform;
+        const Joint0148a5e0 *joint = entry->value.objects.joint.get();
+        const int index = entry->value.index; /* read ahead of the turns (0x72dc57) */
 
         /* the address formed ahead of the first turn (0x72dc5f), kept for the product and for the
          * capsule's middle (0x72dc9f, 0x72de12) */
-        const Quaternion &restRotation = joint->rootRotation; /* derived name */
-        const Float4A place = turnedBy(joint->rootPosition, step->rotationd0) + step->pointe0;
-        const Quaternion rotation = product(step->rotationd0, restRotation);
+        const Float4A &restRotation = joint->rootRotation.xyzw; /* derived name */
+        const Float4A place =
+            turnedPoint(joint->rootPosition, step->rotationd0.xyzw) + step->pointe0;
+        const Float4A rotation = product(step->rotationd0.xyzw, restRotation);
+        /* the joint's place in the animation, found behind the two turns (0x72dcf4 to 0x72dd07) */
+        const Transform00c14000 &posed = transforms[index].transform;
         const Quaternion nextRotation = product(turn, posed.rotation);
         node->setPosition(place);
-        node->setRotation(rotation.xyzw);
+        node->setRotation(rotation);
         node->FUN_00c59010();
 
         if (self->leftOut & 0x400) {
@@ -131,18 +127,17 @@ void FUN_0072d3d0(Object016ac7c8 *self, Start00774760 *step,
         PhysicsShapeCapsule *capsule = static_cast<PhysicsShapeCapsule *>(body->PhysicsShape.get());
         const Float4Data &lanes = capsule->translation;
         const Float4A middle(lanes);
-        const Float4A atRest = turnedBy(middle, restRotation) + joint->rootPosition;
-        const Float4A atPose = turnedBy(middle, posed.rotation) + posed.position;
+        const Float4A atRest = turnedPoint(middle, restRotation) + joint->rootPosition;
+        const Float4A atPose = turnedPoint(middle, posed.rotation.xyzw) + posed.position;
         /* what the capsule's middle is to move: the way from the step's place to its end, with the turn
          * about the character's own place taken out and the next one put in (the place read behind the
          * first turn, 0x72df37, the second's lanes ahead of the next product, 0x72df9c) */
-        const Float4A before = turnedBy(atRest, step->rotationd0);
+        const Float4A before = turnedPoint(atRest, step->rotationd0.xyzw);
         const Float4A moved = start + move - step->pointe0 - before;
-        const Float4A after = turnedBy(atPose, turn);
+        const Float4A after = turnedPoint(atPose, turn.xyzw);
         const Float4A way(moved.x + after.x, moved.y + after.y, moved.z + after.z, after.w);
         const Quaternion change =
-            product(nextRotation, Quaternion(-rotation.xyzw.x, -rotation.xyzw.y, -rotation.xyzw.z,
-                                             rotation.xyzw.w));
+            product(nextRotation, Quaternion(-rotation.x, -rotation.y, -rotation.z, rotation.w));
 
         /* none: the constant's words (0x72e140 to 0x72e186) */
         Float4A velocity(VOLUME_ORIGIN);

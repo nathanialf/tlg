@@ -1,7 +1,7 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_command003e4440.h"
 #include "tlg_game_links002e1b30.h"
-#include "tlg_game_mesh00912740.h"
+#include "tlg_game_object016b85e0.h"
 #include "tlg_game_object016c7d08.h"
 #include "tlg_game_soldiers00481ec0.h"
 #include "tlg_hks.h"
@@ -19,13 +19,13 @@ extern Type00503fb0 *D_581fe00; /* derived name: the navigation mesh's type (lea
  * otherwise the soldier at +0x10 of the holder (when every soldier counted
  * has a flag of +0x36 or +0x3c set), the one at +0x8, or with a soldier of
  * kind 7 the one at +0x10, and the average is held within the smaller of
- * the mesh's extent's x and z (times 0.25 with a soldier of kind 3 or 6,
+ * the mesh's scale's x and z (times 0.25 with a soldier of kind 3 or 6,
  * else 0.375) of it; with none of them the average itself. Returns 0 */
-// NONMATCHING: 977 bytes for 961 in a mini (round 2732B). The two switches, the chosen soldier's
-// position and the point made of it stand as in the base. Left: the soldiers' holder is kept in the
-// frame over the loop here and in r15 in the base (0x46709d), which has the cursor in rbx and reads
-// the guard's address again behind the loop (0x4671a9, 0x4671c6); the sums' registers are the other
-// way round (0x467186); the test of the kinds 3 and 6 is turned over there (0x467245).
+// NONMATCHING: 954 bytes for 961 in a mini (round 2736B), 224 instructions for 225, all 224 the
+// base's but for registers. Left: the guard's address made a third time where no soldier is walked
+// (0x4671c6: the seven bytes); the mesh is in r8 here and in r11 in the base (0x467059), the
+// soldiers' holder in r10 for r15 (0x46709d), the kind in r15 for r8 (0x467113), counted in r11 for
+// r10 (0x4670e5), the soldier in rdx for rsi (0x467100), the countdown in esi for edx (0x4670dd).
 int FUN_00467000(lua_State *state) /* derived name */
 {
     Object016b9108 *object = 0;
@@ -33,7 +33,8 @@ int FUN_00467000(lua_State *state) /* derived name */
     FUN_00c8c290(&reader, &object);
     if (!object || !object->isKindOf(D_581fe00))
         return 0;
-    Mesh00912740 *navmesh = static_cast<Mesh00912740 *>(object);
+    /* the type's registered parent is an entity: a node, its position and scale the node's */
+    Object016b85e0 *navmesh = static_cast<Object016b85e0 *>(object);
     Object00481ec0 *holder = D_57c9390->world38->soldiers900;
     const int count = holder->soldiers.size();
     if (count == 0)
@@ -42,14 +43,12 @@ int FUN_00467000(lua_State *state) /* derived name */
     if (count == 1) {
         chosen = holder->soldiers[0].get();
     } else {
-        float sumX = 0.0f;
-        float sumY = 0.0f;
-        float sumZ = 0.0f;
-        int counted = 0;
+        Float4A sum(0.0f, 0.0f, 0.0f, 0.0f);
+        SimpleSoldierAi2Ext *taken = 0;
         int flagged = 0;
         bool close = false;  /* derived name */
         bool follow = false; /* derived name */
-        SimpleSoldierAi2Ext *taken = 0;
+        int counted = 0;
         for (int i = 0; i < count; ++i) {
             SimpleSoldierAi2Ext *soldier = holder->soldiers[i].get();
             if (!soldier)
@@ -73,9 +72,9 @@ int FUN_00467000(lua_State *state) /* derived name */
             }
             flagged += soldier->state390->unknown36 || soldier->state390->unknown3c;
             ++counted;
-            sumX += soldier->pos.x;
-            sumY += soldier->pos.y;
-            sumZ += soldier->pos.z;
+            sum.x += soldier->pos.x;
+            sum.y += soldier->pos.y;
+            sum.z += soldier->pos.z;
         }
         if (taken) {
             chosen = taken;
@@ -88,14 +87,13 @@ int FUN_00467000(lua_State *state) /* derived name */
                 chosen = follow ? holder->unknown10 : 0;
             if (counted > 0) {
                 const float scale = 1.0f / counted;
-                const float x = sumX * scale;
-                const float z = sumZ * scale;
-                Float4A &target = navmesh->unknownf0;
+                const float x = sum.x * scale;
+                const float z = sum.z * scale;
                 if (chosen) {
+                    const float extent =
+                        navmesh->scale.z < navmesh->scale.x ? navmesh->scale.z : navmesh->scale.x;
+                    const float reach = extent * (!close ? 0.375f : 0.25f);
                     Float4A point(chosen->pos);
-                    const float extent = navmesh->extent.z < navmesh->extent.x ? navmesh->extent.z
-                                                                               : navmesh->extent.x;
-                    const float reach = extent * (close ? 0.25f : 0.375f);
                     float dx = x - point.x;
                     float dz = z - point.z;
                     if (dx < -reach)
@@ -108,28 +106,17 @@ int FUN_00467000(lua_State *state) /* derived name */
                         dz = reach;
                     point.x += dx;
                     point.z += dz;
-                    if (point.x == target.x && point.y == target.y && point.z == target.z)
-                        return 0;
-                    target = point;
+                    navmesh->setPosition(point);
                 } else {
-                    const Float4A point(x, sumY * scale, z, 1.0f);
-                    if (point.x == target.x && point.y == target.y && point.z == target.z)
-                        return 0;
-                    target = point;
+                    navmesh->setPosition(Float4A(x, sum.y * scale, z, 1.0f));
                 }
-                navmesh->flags |= 1;
                 return 0;
             }
             if (count > 0 && !chosen)
                 chosen = holder->soldiers[0].get();
         }
     }
-    if (chosen) {
-        Float4A &target = navmesh->unknownf0;
-        if (target.x != chosen->pos.x || target.y != chosen->pos.y || target.z != chosen->pos.z) {
-            target = chosen->pos;
-            navmesh->flags |= 1;
-        }
-    }
+    if (chosen)
+        navmesh->setPosition(chosen->pos);
     return 0;
 }

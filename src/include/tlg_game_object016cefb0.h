@@ -50,10 +50,22 @@ class Base016cefb0_30 /* derived name */
     virtual void FUN_01393b00() = 0; /* derived name; its thunk 0x13937b0, parameters not traced */
 };
 
+/* The base holds the two pointers behind its vptr: FUN_00b383d0 stores them
+ * as one pair (0xb385ab) before the vptrs of the class made (0xb385b0 on),
+ * the pointer at +0x50 after them (0xb385eb). */
 class Base016cefb0_38 /* derived name */
 {
   public:
+    Base016cefb0_38(Object01393820_40 *first, Object01393820_48 *second)
+        : unknown40(first), unknown48(second)
+    {
+    }
+
     virtual int slot0() = 0; /* derived name; 0x58a0, not traced */
+
+  protected:
+    Object01393820_40 *unknown40; /* +0x8, +0x40 of Object016cefb0 */
+    Object01393820_48 *unknown48; /* +0x10, +0x48 of Object016cefb0 */
 };
 
 class Object05832ea8; /* leaf_01393820.cpp */
@@ -70,10 +82,10 @@ class Object016cefb0 /* derived name */
      * then the owner's collisionY tested and its linked object's wholeScale
      * copied (the two read after the clears are stored) */
     Object016cefb0(Object016b57c0 *owner, const Request016cefb0 &request)
-        : Object016cc6c0(owner, request), unknown40(request.unknown10),
-          unknown48(request.unknown18), unknown50(request.unknown20), unknown58(owner),
-          unknown64(0), unknown68(0.0f), unknown6c(0), unknown70(0), unknown74(0.0f), unknown78(0),
-          unknown80(0.0f), unknown84(0.0f)
+        : Object016cc6c0(owner, request), Base016cefb0_38(request.unknown10, request.unknown18),
+          unknown50(request.unknown20), unknown58(owner), unknown64(0), unknown68(0.0f),
+          unknown6c(0), unknown70(0), unknown74(0.0f), unknown78(0), unknown80(0.0f),
+          unknown84(0.0f)
     {
         unknown60 = owner->collisionY != 0;
         wholeScale = static_cast<Object016b5860 *>(owner->linked)->wholeScale;
@@ -108,9 +120,7 @@ class Object016cefb0 /* derived name */
         return static_cast<Records016cf9f8 *>(unknown20.get());
     }
 
-    Object01393820_40 *unknown40; /* +0x40 */
-    Object01393820_48 *unknown48; /* +0x48 */
-    void *unknown50;              /* +0x50: not traced */
+    void *unknown50; /* +0x50: not traced */
     /* +0x58: the information object that made this one (FUN_00b383d0's
      * this); FUN_013939a0 does nothing without it */
     Object016b57c0 *unknown58;

@@ -145,7 +145,7 @@ void FUN_00a6ad30(Array01343a80<Record01344560> *unknown0, Array01343a80<int> *u
                 float metDistance;
                 Float4A metPlace;
                 FUN_00a69120(
-                    &met, &metDistance, &metPlace, one.unknown50, one.unknown60,
+                    &met, &metDistance, &metPlace, one.ownEnds[0], one.ownEnds[1],
                     Float4A(-one.unknown80.x, -one.unknown80.y, -one.unknown80.z, one.unknown80.w),
                     0, number, answer, unknown8, triangles, contacts, contact, groundMask,
                     shownAt(extra20, unknown64, 8), heap);

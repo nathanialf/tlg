@@ -4,6 +4,8 @@
 #include "tlg_libc.h"
 #include "tlg_types.h"
 
+#include <utility>
+
 /* derived names: the jump-list code of the code generator, Object016bb0c0 of
  * tlg_game_scriptcode.h, whose vtable is at 0x16bb0c0 (home
  * BytecodeReader.cpp). Its instructions are kept in chunks of 256 words; an
@@ -362,17 +364,20 @@ void FUN_00db1710(Object016bb0c0 *self, int list, int target, int reg, int defau
     }
 }
 
+/* derived name: a test coded and the jump behind it (Lua's condjump); the same two
+ * steps stand in FUN_00db1f70 (leaf_00db1f70.cpp) */
+static int condJump(Object016bb0c0 *self, int op, int a, int b, int c)
+{
+    codeABC(self, op, a, b, c);
+    return codeJump(self);
+}
+
 /* derived names: a comparison coded (Lua's codecomp): both operands made
  * registers or constants, their registers given back, the operands swapped
  * for a false condition unless the opcode is 4 or 5 (the equalities), the
  * test coded (opcode, A the condition, B and C the operands) and a jump
  * after it; the first expression made the jump (kind 11) of a boolean
  * (type 1). Called by FUN_00da56c0 */
-// NONMATCHING: 30/104, 366 bytes as the base: the base keeps the opcode in r15d and the condition in
-// r12d across both operands' calls and spills the first operand's register (`mov [rbp-0x38], eax`);
-// this build keeps the first operand in ebx and spills the condition. The base chooses B, then A, then
-// C behind a test of its own (0xdb113f, 0xdb1143, 0xdb1148); here C comes ahead of B. The operands
-// chosen by selects in the instruction give that order but spill both (16/104)
 void FUN_00db1090(Object016bb0c0 *self, int op, int condition, Expression016bb0c0 *left,
                   Expression016bb0c0 *right) /* derived name */
 {
@@ -382,13 +387,10 @@ void FUN_00db1090(Object016bb0c0 *self, int op, int condition, Expression016bb0c
     freeExpression(self, left);
     const bool swap = condition == 0 && (op & ~1) != 4;
     if (swap) {
-        const int first = o1;
-        o1 = o2;
-        o2 = first;
+        std::swap(o1, o2);
         condition = 1;
     }
-    code(self, SCRIPT_ABC(op, condition, o1, o2));
-    left->info = codeJump(self);
+    left->info = condJump(self, op, condition, o1, o2);
     left->kind = 11;
     left->type = 1;
 }

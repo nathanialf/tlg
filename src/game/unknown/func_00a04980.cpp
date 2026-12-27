@@ -28,22 +28,23 @@ struct End00a04750 : Object016b9108 { /* derived name */
  * when that is its second end). A copy goes to the dispatcher at 0x59396d0,
  * deleted when no receiver kept it. Nothing is posted when both ends or
  * neither are on side 1. */
-// NONMATCHING: the choice of end (base: each arm sets from, to and reversed, then tests the second end's side, the
-// test threaded into both arms: 0xa04785 to 0xa047a2); here the tests come first, 562 bytes for 558
+// NONMATCHING: 558 bytes for 558, 111/125 in a mini (round 2730C). Left: registers: the base has the second
+// end in rcx and the first in rdi (0xa04775, 0xa04779) and moves the end the message is sent from into rsi;
+// here the two are the other way round
 void FUN_00a04750(const Record008e3510 *record) /* derived name */
 {
-    End00a04750 *first = static_cast<End00a04750 *>(record->first.get());
-    End00a04750 *second = static_cast<End00a04750 *>(record->second.get());
-    End00a04750 *from, *to;
+    Object016b9108 *first = record->first.get();
+    Object016b9108 *second = record->second.get();
+    Object016b9108 *from, *to;
     int reversed;
-    if (first->side == 1) {
-        if (second->side == 1)
+    if (static_cast<End00a04750 *>(first)->side == 1) {
+        if (static_cast<End00a04750 *>(second)->side == 1)
             return;
         from = first;
         to = second;
         reversed = 0;
     } else {
-        if (second->side != 1)
+        if (static_cast<End00a04750 *>(second)->side != 1)
             return;
         from = second;
         to = first;

@@ -18,10 +18,6 @@ static float D_5989d40;
  * raised; 0 when a task is met again while it is being visited (a cycle)
  * and the report's time has run out (it starts again at 3 seconds). The
  * mode: 0 not visited, 1 being visited, 2 ordered */
-// NONMATCHING: one instruction's place (66/69, 294 bytes both): in the free list's join block the
-// base sets the result (`mov eax, 1`) before the tail and next stores, this build after them. Round 1640D,
-// one compile: the result 0 at the top and set to 1 on each succeeding path (cookbook 36786's form) gives the
-// same code, 66/69: the phi mem2reg builds is the same either way.
 int Object016c8208::order(Object016c81c0 *task)
 {
     int result = 1;
@@ -29,9 +25,7 @@ int Object016c8208::order(Object016c81c0 *task)
     if (mode == 0) {
         task->mode = 1;
         const unsigned count = task->array40.size();
-        if (count == 0) {
-            finished.append(task);
-        } else {
+        if (count > 0) {
             for (unsigned i = 0; i < count; ++i) {
                 if (!order(static_cast<Object016c81c0 *>(task->array40.at(i).get()))) {
                     result = 0;
@@ -39,6 +33,8 @@ int Object016c8208::order(Object016c81c0 *task)
                 }
             }
             pending.append(task);
+        } else {
+            finished.append(task);
         }
         task->mode = 2;
         __sync_fetch_and_add(&task->waiter.count, 1);

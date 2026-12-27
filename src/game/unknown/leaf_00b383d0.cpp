@@ -13,13 +13,9 @@ extern Type00503fb0 *D_5832ff8;
  * object when it is a ParticleGenerateObjectInformation; then a particle
  * object (Object016cefb0, 0xa0 bytes) made for this information object and
  * the request, and returned */
-// NONMATCHING: 126/157, 626 bytes for 627, in a mini with func_00503fb0.cpp and leaf_0139e0d0.cpp
-// (isKindOf inlined there; a call single-unit), round 2068C, 4 compiles. Left: (a) the lock's address
-// in r15 and the queue in r12 where the base has r12 and r15 (0xb3840d, 0xb38464); (b) the base loads
-// the request's +0x10 pair and stores it at +0x40 BEFORE the class's own vptr stores (0xb38590 to
-// 0xb385b3) and stores the zeros +0x64, +0x74, +0x80 in that order (the build: +0x80 first), so its
-// zero is `vpxor` after `vpunpcklqdq`. Lead for (b): whether +0x40/+0x48 belong to a base constructed
-// before the vptrs (the base at +0x38 has one slot and would hold them at +0x40); not compiled.
+// NONMATCHING: 626 bytes for 627, 142/157 in a mini (round 2730C). Left: the eight zero bytes at +0x80
+// (0xb38600), stored here ahead of the zeros from +0x64 (0xb385f3), in the base behind them; the lock's
+// address in r15 and the queue in r12, where the base has r12 and r15 (0xb3840d, 0xb38464)
 void *Object016b57c0::slot9(void *context)
 {
     const Request016cefb0 *request = static_cast<const Request016cefb0 *>(context);

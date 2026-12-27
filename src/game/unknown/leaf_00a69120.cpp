@@ -52,7 +52,7 @@ void FUN_00a69120(int *index, float *distance, Float4A *place, const Float4A &fi
             continue;
         Float4A places[2];
         float ratios[2];
-        if (!FUN_00a68460(places, ratios, first, second, record.unknown50, record.unknown60))
+        if (!FUN_00a68460(places, ratios, first, second, record.ownEnds[0], record.ownEnds[1]))
             continue;
         const Float4A &met = places[1];
         const float length = sqrtf(met.x * met.x + met.y * met.y + met.z * met.z);

@@ -18,10 +18,8 @@ class Scroll00b1f530 : public Object016b9108 /* derived name */
 {
   public:
     u8 unknown24[0xcc];
-    /* of a float's alignment: slot 12 reads the first two lanes of each as two
-     * 32-bit values (0xb1f63e, 0xb1f644; 0xb1f6a8, 0xb1f6ae) */
-    Float4 offsetf0;  /* +0xf0 */
-    Float4 offset100; /* +0x100 */
+    Float4A offsetf0;  /* +0xf0 */
+    Float4A offset100; /* +0x100 */
 };
 
 static_assert(offsetof(Scroll00b1f530, offsetf0) == 0xf0, "Scroll00b1f530::offsetf0");

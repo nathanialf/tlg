@@ -29,7 +29,7 @@ struct Step00a710f0 { /* derived name */ /* field names derived */
  * 0xa71669, 0xa7227f to 0xa722fb) */
 static inline void endMoved(Record01344560 &record, float *length) /* derived name */
 {
-    const float whole = distanceBetween(record.unknown50, record.unknown60);
+    const float whole = distanceBetween(record.ownEnds[0], record.ownEnds[1]);
     *length += whole - record.unknownb0;
     record.unknownb0 = whole;
     boxSecondSegment(record);
@@ -86,8 +86,8 @@ void FUN_00a710f0(Array01343a80<Record01344560> *records, Array01343a80<int> *in
             FUN_00a6f1b0(&found, step.index, step.side, number, answer, &leftOut, step.from, &turns,
                          direction, triangles, path, contact, groundMask, unknown20, shown, heap);
             if (found.index >= 0) {
-                ended.unknown10 = found.places[0];
-                ended.unknown60 = found.ownPlaces[0];
+                ended.ends[1] = found.places[0];
+                ended.ownEnds[1] = found.ownPlaces[0];
                 endMoved(ended, length);
                 step.to = found.ratio;
             }
@@ -101,10 +101,10 @@ void FUN_00a710f0(Array01343a80<Record01344560> *records, Array01343a80<int> *in
 
         const Record01344560 &next = path->at(found.index);
         Record01344560 made;
-        made.unknown0 = found.places[0];
-        made.unknown10 = (&next.unknown0)[found.side];
-        made.unknown50 = found.ownPlaces[0];
-        made.unknown60 = (&next.unknown50)[found.side];
+        made.ends[0] = found.places[0];
+        made.ends[1] = next.ends[found.side];
+        made.ownEnds[0] = found.ownPlaces[0];
+        made.ownEnds[1] = next.ownEnds[found.side];
         made.unknown70 = next.unknown70;
         made.unknown20 = next.unknown20;
         made.unknown80 = towards(next.unknown80, found.side != 0);
@@ -165,8 +165,8 @@ void FUN_00a710f0(Array01343a80<Record01344560> *records, Array01343a80<int> *in
                 /* closed: the last one ends where the first begins, and goes where nothing is left of
                  * it (0xa7221d to 0xa723dd) */
                 Record01344560 &closing = records->at(end);
-                closing.unknown60 = records->at(added).unknown50;
-                closing.unknown10 = records->at(added).unknown0;
+                closing.ownEnds[1] = records->at(added).ownEnds[0];
+                closing.ends[1] = records->at(added).ends[0];
                 endMoved(closing, length);
                 if (closing.unknownb0 == 0.0f) {
                     records->cutTo(end);

@@ -7,15 +7,10 @@
  * last point's and there are two or more, two points are appended along the
  * last segment, half its length and its whole length beyond the last point,
  * each with the last point's w */
-// NONMATCHING: 117/147, 602 bytes against 604. The two tests are one `and`
-// at the unit stage (`and i1 (icmp ugt count, 1), (icmp eq (count - 1),
-// index)`, SimplifyCFG's FoldBranchToCommonDest), lowered in the and's
-// operand order: the build tests the count first (`cmp rbx, 2; jb` on the
-// widened count), the base the index first (`lea eax, [rbx-1]; cmp eax,
-// esi; jne`, then `cmp ebx, 2; jb`), whichever order the tests are written
-// in or the count read. Second: the half segment's three products before
-// the three sums in the base (`vmulss` x3 then `vaddss` x3), interleaved
-// here, and the registers after them.
+// NONMATCHING: 605 bytes for 604, 142/147 in a mini (round 2730C). Left: the two tests alone. The base
+// tests the index first (0xab4ec9), then the count in 32 bits (0xab4ed1); here the count is tested
+// first, in 64. With the last point's address taken between the two tests they come as the base's,
+// but the append's test of the block for null (0xab4f9f) is then gone
 void FUN_00ab4eb0(Array05943280<Float4A> *points, int index) /* derived name */
 {
     if (index == int(points->size() - 1) && points->size() >= 2) {
@@ -24,8 +19,13 @@ void FUN_00ab4eb0(Array05943280<Float4A> *points, int index) /* derived name */
         const float dx = last.x - before.x;
         const float dy = last.y - before.y;
         const float dz = last.z - before.z;
-        points->push(Float4A(last.x + dx * 0.5f, last.y + dy * 0.5f, last.z + dz * 0.5f, last.w));
+        const float halfX = dx * 0.5f;
+        const float halfY = dy * 0.5f;
+        const float halfZ = dz * 0.5f;
+        const Float4A middle(last.x + halfX, last.y + halfY, last.z + halfZ, last.w);
+        new (points->append()) Float4A(middle);
         const Float4A &end = points->at(index);
-        points->push(Float4A(end.x + dx, end.y + dy, end.z + dz, end.w));
+        const Float4A whole(end.x + dx, end.y + dy, end.z + dz, end.w);
+        new (points->append()) Float4A(whole);
     }
 }

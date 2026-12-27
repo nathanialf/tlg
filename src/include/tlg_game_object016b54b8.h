@@ -112,17 +112,35 @@ struct Object01392d50 /* derived name */
     void FUN_00b240a0(Object016b54b8 *modifier, bool reset); /* derived name */
 
     u8 unknown0[0xe0];
-    Ref00503fb0<Object016b9108> references[13]; /* +0xe0 */
-    void *unknown148;                           /* +0x148 */
-    void *unknown150;                           /* +0x150 */
-    int unknown158;                             /* +0x158 */
-    Buffer01392d50 buffers[4];                  /* +0x160 */
-    void *unknown1c0;                           /* +0x1c0: counted as the buffers' objects */
-    u8 unknown1c8[0x80];                        /* +0x1c8 */
-    u32 unknown248[7];                          /* +0x248 */
-    u8 unknown264[0x4];                         /* +0x264 */
-    void *block268;                             /* +0x268 */
-    void *block270;                             /* +0x270 */
+    /* thirteen members, not an array: the destructor releases them one after the
+     * other with no loop (from 0x1392f49, +0x140 first), as it does the buffers
+     * (0x1392e6d to 0x1392f3e) */
+    Ref00503fb0<Object016b9108> unknowne0;  /* +0xe0 */
+    Ref00503fb0<Object016b9108> unknowne8;  /* +0xe8 */
+    Ref00503fb0<Object016b9108> unknownf0;  /* +0xf0 */
+    Ref00503fb0<Object016b9108> unknownf8;  /* +0xf8 */
+    Ref00503fb0<Object016b9108> unknown100; /* +0x100 */
+    Ref00503fb0<Object016b9108> unknown108; /* +0x108 */
+    Ref00503fb0<Object016b9108> unknown110; /* +0x110 */
+    Ref00503fb0<Object016b9108> unknown118; /* +0x118 */
+    Ref00503fb0<Object016b9108> unknown120; /* +0x120 */
+    Ref00503fb0<Object016b9108> unknown128; /* +0x128 */
+    Ref00503fb0<Object016b9108> unknown130; /* +0x130 */
+    Ref00503fb0<Object016b9108> unknown138; /* +0x138 */
+    Ref00503fb0<Object016b9108> unknown140; /* +0x140 */
+    void *unknown148;                       /* +0x148 */
+    void *unknown150;                       /* +0x150 */
+    int unknown158;                         /* +0x158 */
+    Buffer01392d50 buffer160;               /* +0x160 */
+    Buffer01392d50 buffer178;               /* +0x178 */
+    Buffer01392d50 buffer190;               /* +0x190 */
+    Buffer01392d50 buffer1a8;               /* +0x1a8 */
+    void *unknown1c0;                       /* +0x1c0: counted as the buffers' objects */
+    u8 unknown1c8[0x80];                    /* +0x1c8 */
+    u32 unknown248[7];                      /* +0x248 */
+    u8 unknown264[0x4];                     /* +0x264 */
+    void *block268;                         /* +0x268 */
+    void *block270;                         /* +0x270 */
     /* +0x278: the ripples FUN_00b21930 adds (0x24 bytes apart: `lea rcx,
      * [r14+r14*8]` and the element's 0x24-byte copy at 0xb21b9f) */
     Array01343a80<Ripple008f2f80> ripples;
@@ -131,7 +149,7 @@ struct Object01392d50 /* derived name */
     int unknown298;    /* +0x298 */
 };
 
-static_assert(offsetof(Object01392d50, buffers) == 0x160 &&
+static_assert(offsetof(Object01392d50, buffer160) == 0x160 &&
                   offsetof(Object01392d50, ripples) == 0x278 &&
                   offsetof(Object01392d50, lock) == 0x294 && sizeof(Object01392d50) == 0x2a0,
               "Object01392d50");
