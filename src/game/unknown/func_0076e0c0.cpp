@@ -129,11 +129,13 @@ void Object016acbe8::slot14(Pose0077bac0 *pose)
  * times what the easing gives (between the clip's start of the impulse and 1), in the frame the held
  * node's parent stands in or the pose's, is asked of the object at +0x110 at the node's point
  * (0x76db30 to 0x76e015), and the way is kept; with nothing asked it is put back to VECTOR_W's lanes.
- * NONMATCHING: 503 instructions for 496, 2576 bytes for 2544, 478 of them in the base's order (round
- * 2818F, in a mini). Left: the step back from 1 is added as -1 (0x76d914); the new start stands ahead
- * of the way that goes on (0x76d92b to 0x76d935); the time's store, by one address in the base
- * (0x76d961); the last sums of the second curve (0x76da2d to 0x76da3d). The count is ahead of the
- * link: the thread variable at 0x76df9b and 0x76e061 is a call there. */
+ * NONMATCHING: 501 instructions for 496, 2576 bytes for 2544, 483 of them in the base's order (round
+ * 2838F, in a mini). Left: the step back from 1 is added as -1 where the base subtracts the 1 it holds
+ * (0x76d914); that 1 is made again at 0x76d96f, where the base makes one in the new start (0x76d937);
+ * the end is read a second time where the value divides (0x76d9ad), its address made on both ways
+ * (0x76d824, 0x76d878); the order of one square (0x76d799) and of the sums in the two curves (0x76d8cc
+ * to 0x76d8dc, 0x76da2d to 0x76da3d); registers with them. The count is ahead of the link: the
+ * thread variable at 0x76df9b and 0x76e061 is a call there. */
 void Object016acbe8::slot19(Pose0077bac0 *pose)
 {
     if (!slot22())
@@ -146,14 +148,16 @@ void Object016acbe8::slot19(Pose0077bac0 *pose)
     const Held00773d80 *clip = pose->unknown58;
     const int asked = held180.get() && held180.get()->acceptImpulse ? 1 : unknown188;
     const float along = way.x * unknown200.x + way.y * unknown200.y + way.z * unknown200.z;
-    float eased = 0.0f;
-    if (along >= 1e-5f)
-        eased = follow230.value();
+    const float eased = along < 1e-5f ? 0.0f : follow230.value();
+    /* read ahead of the 1 the end is held against (0x76d8fc, 0x76d902) */
+    const float elapsed = pose->unknown4; /* derived name */
     /* the end is read ahead of the test, on both ways to it (0x76d81c, 0x76d8e0) */
     const float distance = difference(1.0f, follow230.unknown20); /* derived name */
-    /* read ahead of the new start's stores (0x76d8fc) */
-    const float elapsed = pose->unknown4; /* derived name */
-    if (along < 1e-5f || distance > follow230.unknown18) {
+    /* one value of both questions: the zero of the new start stands ahead of the first branch
+     * (0x76d90a, 0x76d90e) */
+    bool onward = along >= 1e-5f; /* derived name */
+    onward &= distance <= follow230.unknown18;
+    if (!onward) {
         follow230.unknown14 = 0.0f;
         follow230.unknown1c = eased;
         follow230.unknown20 = 1.0f;

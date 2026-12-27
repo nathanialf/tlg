@@ -19,8 +19,9 @@ class Object016adb88 : public Object00774560 /* derived name */
   public:
     Object016adb88(const Name &name); /* FUN_0079fb60 */
     virtual ~Object016adb88();
-    virtual void slot7(Start00774760 *pose); /* FUN_007a01e0 */
-    virtual void slot14(Pose0077bac0 *pose); /* FUN_007a0710 */
+    virtual void slot6(const Start00774760 *start); /* FUN_0079fdd0 */
+    virtual void slot7(Start00774760 *pose);        /* FUN_007a01e0 */
+    virtual void slot14(Pose0077bac0 *pose);        /* FUN_007a0710 */
 
   private:
     Float4A putOnNode(Start00774760 *pose); /* derived name: slot 7's first part */
@@ -29,10 +30,11 @@ class Object016adb88 : public Object00774560 /* derived name */
     /* +0x100: a counted reference, released by the destructor (the pointer
      * cleared, `cmp dword [r+8], 0xdeadc0de`, the count dropped): the node
      * whose place slot 7 follows (its +0x120 and +0x140 read at 0x7a0231 to
-     * 0x7a0256) */
+     * 0x7a0256); slot 6 takes it from the body's +0x5758 */
     Ref00503fb0<Object016b85e0> held100;
     /* +0x108: a counted reference, released by the destructor (the pointer
-     * cleared, `cmp dword [r+8], 0xdeadc0de`, the count dropped) */
+     * cleared, `cmp dword [r+8], 0xdeadc0de`, the count dropped); slot 6
+     * takes it from the body's +0x5760 */
     Ref00503fb0<Object016b9108> held108;
 };
 

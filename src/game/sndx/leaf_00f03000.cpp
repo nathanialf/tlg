@@ -10,8 +10,8 @@
  * last one again, 3 in turn. The choices made are kept in a generator's slot,
  * the least recently used one taken where none is theirs yet, and the slot
  * moved to the ring's front */
-// NONMATCHING: 1331 bytes of 1291, 350 instructions of the base's 352, 236 of them in line with it: the
-// base's search tests the index once for both ways in (0xf03106), and its two divisions stand apart (0xf0325e, 0xf0327c)
+// NONMATCHING: 1282 bytes of 1291, 352 instructions of the base's 352, 301 of them in line with it: the base
+// loads the slot's mode again for the switch (0xf031fa), and its two divisions stand apart (0xf0325e, 0xf0327c)
 u32 FUN_00f03000(u32 key, u32 part, u32 mode, u32 count) /* derived name */
 {
     if (count < 2)
@@ -27,15 +27,14 @@ u32 FUN_00f03000(u32 key, u32 part, u32 mode, u32 count) /* derived name */
     Generator05a8e170 *slot = slots;
     bool found = false;
     u16 index = slots[0].next;
-    while (index) {
+    while (!found && index) {
         slot = &slots[index];
         if (!slot->key)
             break;
-        if (slot->key == key && slot->part == part) {
+        if (slot->key == key && slot->part == part)
             found = true;
-            break;
-        }
-        index = slot->next;
+        else
+            index = slot->next;
     }
     if (!found) {
         index = slots[0].prev;

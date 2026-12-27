@@ -12,8 +12,8 @@
 #include "tlg_math.h"
 #include "tlg_types.h"
 
-/* NONMATCHING: 2,704 of 2,731 bytes, 467 of 513 instructions in the base's order. The base's frame
- * is 0x118 bytes, ours 0x168: the base uses its first stack slots again (0x7667f2, 0x76685d). It
+/* NONMATCHING: 2,703 of 2,731 bytes, 487 of 513 instructions in the base's order. The base's frame
+ * is 0x118 bytes, ours 0x158: the base uses its first stack slots again (0x7667f2, 0x76685d). It
  * keeps the target's z as an integer from ahead of the turn (0x76652b, 0x766533) to the step
  * (0x7668cb), where it is read again here. */
 /* FUN_007661e0, slot 7 of Object016acb20: the body at +0x68 starts from no turn and no offset; it
@@ -64,11 +64,14 @@ void Object016acb20::slot7(Start00774760 *pose)
         if (unknown68->result2170.found) {
             unknown70->hit = unknown68->result2170;
             if (unknown68->flagsae0 & 0x20) {
-                unknown430 =
-                    Float4A(lerpPoint(unknown70->hit.unknown40, unknown430, averageWeight));
+                const Float4A up = unknown70->hit.unknown40;
+                const float weight = averageWeight;
+                const Float4A average = unknown430;
+                unknown430 = lerpPoint(up, average, weight);
                 makeUnitOrZero(unknown430);
                 const Float4A upright(Object0020d4b0(rotationUp(own), unknown430).rotation.xyzw);
-                unknown68->position = turnedPoint(unknown68->position, upright);
+                const Float4A turned = turnedPoint(unknown68->position, upright);
+                unknown68->position = turned; /* the body read again behind the turn (0x766bca) */
             }
         }
         if (unknown100.unknown8)

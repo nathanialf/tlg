@@ -12,12 +12,12 @@ void Object016b5ae8::FUN_00b3f420()
     Entry016b5ae8 *entries = table->entries;
     if (!entries)
         return;
-    unsigned count = records->records.size();
+    unsigned count = records()->records.size();
     if (!count)
         return;
     const Entry016b5ae8 *source = table->source;
     for (unsigned i = 0; i < count; ++i) {
-        const Array05943280<unsigned> &list = records->records.at(i).lists[records->variant];
+        const Array05943280<unsigned> &list = records()->records.at(i).lists[records()->variant];
         const unsigned *indices = list.begin();
         for (unsigned n = list.size(); n; --n) {
             const unsigned index = *indices++;

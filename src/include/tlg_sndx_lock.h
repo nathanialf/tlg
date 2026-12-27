@@ -14,8 +14,8 @@
 extern s32 D_179efe0;
 
 /* the old value of *value, `replacement` stored in it when that was
- * `expected` (`lock cmpxchg; cmove`) */
-inline s32 sndxCompareAndSwap(s32 *value, s32 expected, s32 replacement) /* derived name */
+ * `expected` (`lock cmpxchg; cmove`). volatile: other threads change *value */
+inline s32 sndxCompareAndSwap(volatile s32 *value, s32 expected, s32 replacement) /* derived name */
 {
     __atomic_compare_exchange_n(value, &expected, replacement, false, __ATOMIC_SEQ_CST,
                                 __ATOMIC_SEQ_CST);
@@ -100,7 +100,7 @@ inline void sndxSpinUnlock(s32 *lock)
  * more once no writer holds it (backing off as sndxSpinLock while one does),
  * one less after. The values read and written and the count of tries are
  * volatile as in sndxStepCallers and sndxSpinLock (0xefaf33, 0xefaff0) */
-inline void sndxReadLock(s32 *readers)
+inline void sndxReadLock(volatile s32 *readers)
 {
     /* volatile: the count other threads change, as read (see above) */
     volatile s32 current;
@@ -122,7 +122,8 @@ inline void sndxReadLock(s32 *readers)
     }
 }
 
-inline void sndxReadUnlock(s32 *readers)
+/* volatile: the readers count is shared between threads (Block05a8e008) */
+inline void sndxReadUnlock(volatile s32 *readers)
 {
     /* volatile: the count other threads change, as read (see above) */
     volatile s32 current;

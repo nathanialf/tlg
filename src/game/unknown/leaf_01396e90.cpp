@@ -25,17 +25,17 @@ const float D_15cf210[6] = {
 int Object016b5ae8::FUN_01396e90(Context013984e0 *context)
 {
     if (View013984e0 *view = context->view)
-        view->scale = Float4(1.0f / count, D_15cf210[index], unknownd8[0], unknownd8[1]);
+        view->scale = Float4(1.0f / sceneNum, D_15cf210[dir8symmetry], tileRatio.x, tileRatio.y);
     Constants01376390 *constants = context->view->constants;
     FrameValues01376390 &values = constants->frame.values;
-    const int frames = unknownac + 1;
-    values.counts.count = count;
+    const int frames = stillNum + 1;
+    values.counts.count = sceneNum;
     values.counts.frames = frames < 0 ? 0 : frames;
-    values.counts.index = index;
+    values.counts.index = dir8symmetry;
     values.counts.unknownc = unknown94;
-    values.vector = Float4A(unknownc0.x, unknownc0.y, unknownc0.z, unknownc0.w);
-    values.vector20 = Float4(unknownd0[0], unknownd0[1], unknownb0[0], unknownb0[1]);
-    values.vector30 = Float4(unknownb0[2], unknownb0[3], 0.0f, 0.0f);
+    values.vector = Float4A(orientTime, orientTimeRange, velocityA, velocityARange);
+    values.vector20 = Float4(velocityB, velocityBRange, stillInt, stillIntRange);
+    values.vector30 = Float4(stillTime, stillTimeRange, 0.0f, 0.0f);
     values.vector40 = Float4(unknown7c, unknown80, unknown8c, 0.0f);
     constants->setFrame(values);
     return 1;

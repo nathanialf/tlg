@@ -12,7 +12,7 @@ void Object016b5ae8::FUN_00b3f5a0(Output016b5ae8 *output, int, int record)
     Entry016b5ae8 *entries = table->entries;
     if (!entries)
         return;
-    const Array05943280<unsigned> &list = records->records.at(record).list(records->variant);
+    const Array05943280<unsigned> &list = records()->records.at(record).list(records()->variant);
     unsigned count = list.size();
     if (!count)
         return;

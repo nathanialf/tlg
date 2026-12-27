@@ -43,9 +43,9 @@ static inline void endMoved(Record01344560 &record, float *length) /* derived na
 // NONMATCHING: a first draft of the whole body
 void FUN_00a710f0(Array01343a80<Record01344560> *records, Array01343a80<int> *indices,
                   float *length, int *closed, u32 number, void *answer, float along,
-                  const void *unknown7, int added, int index, int side, const Value0134a530 &colour,
-                  const Value0134a530 &endColour, const Float4A &direction,
-                  const Array01343a80<Record00220c10> *triangles,
+                  const Array01343a80<int> *unknown7, int added, int index, int side,
+                  const Value0134a530 &colour, const Value0134a530 &endColour,
+                  const Float4A &direction, const Array01343a80<Record00220c10> *triangles,
                   const Array01343a80<Record01344560> *path, const Record0020c3c0 *contact,
                   int groundMask, int unknown18, int unknown19, int unknown20,
                   const void *unknown21, int unknown22, int unknown23,
@@ -79,7 +79,7 @@ void FUN_00a710f0(Array01343a80<Record01344560> *records, Array01343a80<int> *in
             /* not back to the contact before, nor to those left out (0xa713f1 to 0xa714f1) */
             Array01343a80<int> leftOut(heap);
             if (unknown7)
-                leftOut.append(*static_cast<const Array01343a80<int> *>(unknown7));
+                leftOut.append(*unknown7);
             Step00a710f0 &step = steps.at(last - added);
             if (indices->size() - added >= 2)
                 leftOut.push(indices->at(indices->size() - 2));

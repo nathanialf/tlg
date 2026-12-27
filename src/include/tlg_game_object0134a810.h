@@ -38,6 +38,10 @@ class Object0134a810 : public Request00912740 /* derived name */
 
     virtual ~Object0134a810();
 
+    /* made ready for another search, all but its two points: FUN_00a7c0c0 (0xa7cb8a to 0xa7cbaf) and
+     * FUN_00a7beb0 (0xa7bf30 to 0xa7bf6b) */
+    void startAgain(); /* derived name */
+
     /* the int at +0x44 (FUN_00441580: `cmp dword [rbp-0x6c], 0` after
      * FUN_00912740 is given the object) */
     int unknown44Value() const /* derived name */

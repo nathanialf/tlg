@@ -168,3 +168,5 @@ _Z12sortSpeakersP15Speaker00f0cdd0j
 _ZN14Vector0136b1d0C1Efff
 # and its base-object form:
 _ZN14Vector0136b1d0C2Efff
+# Object0134a810::startAgain(), defined in leaf_0134a810.cpp, in line in FUN_00a7c0c0 (0xa7cb82 to 0xa7cbaf) and FUN_00a7beb0 (0xa7bf30 to 0xa7bf6b).
+_ZN14Object0134a81010startAgainEv

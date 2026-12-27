@@ -9,3 +9,16 @@
  * the class's key function, so this file emits the vtable; the deleting one
  * is the compiler's. */
 Object0134a810::~Object0134a810() {}
+
+void Object0134a810::startAgain()
+{
+    unknown30 = 0;
+    unknown38 = 0;
+    unknown3c = 0.0f;
+    unknown40 = 1;
+    unknown44 = 0;
+    _mm_store_ps(&hit.x, _mm_setzero_ps()); /* one aligned store (0xa7bf63) */
+    areaId = 0;
+    vectors.removeAll();
+    unknown60 = 0;
+}

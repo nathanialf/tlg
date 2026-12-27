@@ -25,27 +25,27 @@ void Object016b5ae8::FUN_01397000()
     Entry016b5ae8 *source = table->source;
     if (!source)
         return;
-    unsigned records_ = records->records.size();
+    unsigned records_ = records()->records.size();
     if (!records_)
         return;
     for (unsigned i = 0; i < records_; ++i) {
-        const Record016cf9f8 &record = records->records.at(i);
-        const Array05943280<unsigned> &list = record.list(records->variant ^ 1);
+        const Record016cf9f8 &record = records()->records.at(i);
+        const Array05943280<unsigned> &list = record.list(records()->variant ^ 1);
         unsigned size = list.size();
         const unsigned *indices = list.begin();
         for (unsigned j = record.cursor.start; j < size; ++j) {
             Entry016b5ae8 *entry = &source[indices[j]];
             memset(entry, 0, sizeof(Entry016b5ae8));
-            entry->unknown0 = unknowna8 == 0 ? 0 : (short)(rand() % count);
-            entry->unknown4 = randomIn013989c0(unknownb0[0], unknownb0[1]);
-            entry->unknown8 = randomIn013989c0(unknownb0[2], unknownb0[3]);
+            entry->unknown0 = startIndexRandom == 0 ? 0 : (short)(rand() % sceneNum);
+            entry->unknown4 = randomIn013989c0(stillInt, stillIntRange);
+            entry->unknown8 = randomIn013989c0(stillTime, stillTimeRange);
             entry->unknown14 = 0;
             entry->unknown10 = 0;
             entry->unknownc = 0;
-            const float first = std::max(randomIn013989c0(unknownc0.z, unknownc0.w), 0.0f);
+            const float first = std::max(randomIn013989c0(velocityA, velocityARange), 0.0f);
             entry->unknown24 = entry->unknown0 / first;
-            const float second = std::max(1e-5f, randomIn013989c0(unknownc0.z, unknownc0.w));
-            entry->unknown28 = count / second;
+            const float second = std::max(1e-5f, randomIn013989c0(velocityA, velocityARange));
+            entry->unknown28 = sceneNum / second;
             Vector016b5ae8 &angles = entry->position; /* pitch, yaw, roll */
             if (unknown94) {
                 angles.x = randomIn013989c0(pitchCentre, pitchExtent) * DEGREES_TO_RADIANS;

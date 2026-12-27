@@ -36,10 +36,10 @@ extern template void Array05943280<Ref00503fb0<Object016b9108>>::clear(unsigned)
  * rays, one a ray: each ray's angle, length, direction and ends, its distance (`distances`, no more than
  * the hit's), the average with three neighbours on either side; then the records whose end does not
  * stand on the mesh marked (+0xa0) */
-// NONMATCHING: in a module with this file and the callees' units, 2976 bytes for 3011, 10/644 (round 2842D). Left: the
-// list's address in r11 and its slot here, in r15 in the base (0xa7c105, 0xa7c920); `this` spilled at the entry in
-// the base (0xa7c0e9, 0xa7c634) and not here; the mesh in a slot in the base (0xa7caa4), in r12 here; the last
-// length's registers (0xa7c642); the hit's first read by the object's address in the base (0xa7cbc5)
+// NONMATCHING: in a module with this file and the callees' units, leaf_0134a810 among them, 3012 bytes for 3011,
+// 426/644 (round 2850D). Left: the second walk's counter, record and list in r14, r15 and r12 in the base (0xa7cacd,
+// 0xa7caf6, 0xa7caf3), in r15, r12 and r14 here; the hit's first read by the object's address in the base (0xa7cbc5),
+// by the hit's own here
 void Object016b2430::FUN_00a7c0c0(const Member013455b0 *members, const float *distances,
                                   const Object016b2930 *holder)
 {
@@ -179,15 +179,7 @@ void Object016b2430::FUN_00a7c0c0(const Member013455b0 *members, const float *di
         const float z = along.z + record->start.z;
         memberf0.unknown10.set(x, y, z, record->start.w);
         memberf0.unknown20.set(0.05f, 6.0f, 0.05f, 1.0f);
-        memberf0.unknown30 = 0;
-        memberf0.unknown38 = 0;
-        memberf0.unknown3c = 0;
-        memberf0.unknown40 = 1;
-        memberf0.unknown44 = 0;
-        memberf0.areaId = 0;
-        memberf0.vectors.removeAll();
-        _mm_store_ps(&memberf0.hit.x, _mm_setzero_ps());
-        memberf0.unknown60 = 0;
+        memberf0.startAgain();
         FUN_00912740(mesh, &memberf0);
         if (memberf0.unknown44 != 1 ||
             std::max(x, memberf0.hit.x) - std::min(x, memberf0.hit.x) > 0.01f ||

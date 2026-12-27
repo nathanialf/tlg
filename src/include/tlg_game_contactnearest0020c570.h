@@ -103,9 +103,9 @@ void reportMisses00a69120(const void *log, bool isNoneMet, const Array01343a80<i
  * the float stands among the others and which pointer is to a constant */
 void FUN_00a710f0(Array01343a80<Record01344560> *records, Array01343a80<int> *indices,
                   float *length, int *closed, u32 number, void *answer, float along,
-                  const void *unknown7, int added, int index, int side, const Value0134a530 &colour,
-                  const Value0134a530 &endColour, const Float4A &direction,
-                  const Array01343a80<Record00220c10> *triangles,
+                  const Array01343a80<int> *unknown7, int added, int index, int side,
+                  const Value0134a530 &colour, const Value0134a530 &endColour,
+                  const Float4A &direction, const Array01343a80<Record00220c10> *triangles,
                   const Array01343a80<Record01344560> *path, const Record0020c3c0 *contact,
                   int groundMask, int unknown18, int unknown19, int unknown20,
                   const void *unknown21, int unknown22, int unknown23,
@@ -163,8 +163,8 @@ void FUN_00a69120(int *index, float *distance, Float4A *place, const Float4A &fi
  * 0x20a15b). The flag is an int: its 4 bytes are compared (0xa6a695, 0xa6a966) */
 void FUN_00a698e0(Array01343a80<Record01344560> *records, Array01343a80<int> *words,
                   Array01343a80<Record013398d0> *results, u32 number, void *unknown4,
-                  const void *unknown5, int index, float distance, Float4A *place, float levelX,
-                  float levelZ, const Array01343a80<Record00220c10> *triangles,
+                  const Array01343a80<int> *unknown5, int index, float distance, Float4A *place,
+                  float levelX, float levelZ, const Array01343a80<Record00220c10> *triangles,
                   Array01343a80<Record01344560> *contacts, const Record0020c3c0 *contact,
                   int groundMask, int unknown15, int unknown48, int unknown17,
                   const void *unknown18, int unknown50, int unknown54, int unknown60,

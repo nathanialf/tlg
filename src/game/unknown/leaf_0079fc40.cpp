@@ -2,6 +2,7 @@
 #include "tlg_game_front0042da30.h"
 #include "tlg_game_nodeplace.h"
 #include "tlg_game_object016adb88.h"
+#include "tlg_game_quaternion.h"
 #include "tlg_game_rotation.h"
 
 /* derived name: the constructor (tlg_game_object016adb88.h): its base
@@ -21,6 +22,41 @@ Object016adb88::Object016adb88(const Name &name) : Object00774560(name)
  * the deleting one. The destructor is the class's key function, so this file
  * emits the vtable. */
 Object016adb88::~Object016adb88() {}
+
+/* FUN_0079fdd0: slot 6 of the vtable at 0x16adb88: after the body's reset,
+ * flags and the object at +0x70 set, slot 22 asked: the node and the object
+ * the body holds at +0x5758 and +0x5760 are held here too; the rotation at
+ * +0xb0 is the half turn about Y, and the one at +0xc0 is the argument's
+ * rotation relative to the node's, taken relative to that half turn. The
+ * base's body (FUN_00774760) reads func_00775420.cpp's VECTOR_W (0x5817a20):
+ * it reaches this one at the link, as FUN_0077bec0's */
+void Object016adb88::slot6(const Start00774760 *start)
+{
+    Object00774560::slot6(start);
+    unknown24.unknown4 = 1;
+    unknown24.unknown8 = 1;
+    unknown24.unknownc = 1;
+    unknown24.requested = 1;
+    unknown24.unknown24 = 1;
+    unknown70->unknownc8 = 0;
+    if (!slot22())
+        return;
+    held100 = unknown68->held5758;
+    held108 = unknown68->held5760;
+    const int value = unknown68->unknownb08; /* derived name */
+    unknown68->unknownc00->setUnknown60(value);
+    unknown68->unknownc00->setUnknown64(unknown68->unknownb0c);
+    const Float4A &own = start->rotationd0.xyzw;
+    const Float4A nodeRotation = rotationOf(held100.get());
+    unknownb0 = rotationY(180.0f).xyzw;
+    Quaternion result, relative;
+    const Quaternion inverse(-nodeRotation.x, -nodeRotation.y, -nodeRotation.z, nodeRotation.w);
+    FUN_013439c0(&relative.xyzw, &inverse.xyzw, &own);
+    const Float4A &before = unknownb0;
+    const Quaternion beforeBack(-before.x, -before.y, -before.z, before.w);
+    FUN_013439c0(&result.xyzw, &relative.xyzw, &beforeBack.xyzw);
+    unknownc0 = result.xyzw;
+}
 
 /* derived name: the body put on the node held: its rotation the node's, then
  * the turn left over, then the one at +0xb0, with the pose's own taken out;

@@ -48,11 +48,11 @@ void Object016b5ae8::FUN_00b3f660(float *output, int, int record)
     const Entry016b5ae8 *entries = table->entries;
     if (!entries)
         return;
-    const Array05943280<unsigned> &list = records->records.at(record).list(records->variant);
+    const Array05943280<unsigned> &list = records()->records.at(record).list(records()->variant);
     unsigned count = list.size();
     if (!count)
         return;
-    const Entry0137c090 *bodies = records->table->entries;
+    const Entry0137c090 *bodies = records()->table->entries;
     float *rows = output + unknown64;
     const unsigned *indices = list.begin();
     unsigned written = 0;
@@ -74,11 +74,11 @@ void Object016b5ae8::FUN_00b3f660(float *output, int, int record)
         float scale = entry.unknown0;
         float frame = 0.0f;
         const float turn = angle < 0.0f ? angle + 6.2831855f : angle;
-        switch (index) {
+        switch (dir8symmetry) {
         case 1:
         case 4: {
             const float at = sector(turn, 8.0f);
-            switch (index) {
+            switch (dir8symmetry) {
             case 1:
                 frame = D_14f0d60[(int)at];
                 break;
@@ -92,7 +92,7 @@ void Object016b5ae8::FUN_00b3f660(float *output, int, int record)
         case 2:
         case 5: {
             const float at = sector(turn, 16.0f);
-            switch (index) {
+            switch (dir8symmetry) {
             case 2:
                 frame = D_14f0dc0[(int)at];
                 break;

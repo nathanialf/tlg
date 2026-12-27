@@ -31,12 +31,12 @@ void Object016b5ae8::simulate(float dt)
     Entry016b5ae8 *source = table->source;
     if (!source)
         return;
-    unsigned records_ = records->records.size();
+    unsigned records_ = records()->records.size();
     if (!records_)
         return;
-    const Entry0137c090 *particles = records->table->source;
+    const Entry0137c090 *particles = records()->table->source;
     for (unsigned i = 0; i < records_; ++i) {
-        const Array05943280<unsigned> &list = records->records.at(i).list(records->variant ^ 1);
+        const Array05943280<unsigned> &list = records()->records.at(i).list(records()->variant ^ 1);
         unsigned size = list.size();
         const unsigned *indices = list.begin();
         for (unsigned j = 0; j < size; ++j) {
@@ -47,48 +47,47 @@ void Object016b5ae8::simulate(float dt)
             Entry016b5ae8 &entry = source[index];
             entry.unknown4 -= dt;
             entry.unknown24 += dt;
-            if (entry.unknown0 <= unknownac && entry.unknown4 <= 0.0f) {
+            if (entry.unknown0 <= stillNum && entry.unknown4 <= 0.0f) {
                 entry.unknown8 -= dt;
                 if (entry.unknown8 <= 0.0f) {
                     ++entry.unknown0;
-                    if (count <= entry.unknown0)
+                    if (sceneNum <= entry.unknown0)
                         entry.unknown0 = 0;
                     entry.unknownc = fabsf(entry.unknown14);
-                    entry.unknown4 = randomIn013989c0(unknownb0[0], unknownb0[1]);
-                    entry.unknown8 = randomIn013989c0(unknownb0[2], unknownb0[3]);
+                    entry.unknown4 = randomIn013989c0(stillInt, stillIntRange);
+                    entry.unknown8 = randomIn013989c0(stillTime, stillTimeRange);
                 }
             } else {
                 entry.unknownc -= dt;
                 entry.unknown10 -= dt;
                 if (entry.unknown10 <= 0.0f) {
-                    const float hold = randomIn013989c0(unknownc0.x, unknownc0.y);
+                    const float hold = randomIn013989c0(orientTime, orientTimeRange);
                     if (hold > 0.0f) {
                         if (entry.unknown14 < 0.0f) {
                             const float rate =
-                                1.0f /
-                                std::max(1e-5f, randomIn013989c0(unknownd0[0], unknownd0[1]));
+                                1.0f / std::max(1e-5f, randomIn013989c0(velocityB, velocityBRange));
                             entry.unknown14 = rate;
-                            entry.unknown28 = count * rate;
+                            entry.unknown28 = sceneNum * rate;
                             entry.unknown10 = hold;
                         } else {
                             const float rate =
-                                1.0f / std::max(1e-5f, randomIn013989c0(unknownc0.z, unknownc0.w));
+                                1.0f / std::max(1e-5f, randomIn013989c0(velocityA, velocityARange));
                             entry.unknown14 = -rate;
-                            entry.unknown28 = count * rate;
+                            entry.unknown28 = sceneNum * rate;
                             entry.unknown10 = hold;
                         }
                     } else {
                         const float rate =
-                            1.0f / std::max(1e-5f, randomIn013989c0(unknownc0.z, unknownc0.w));
+                            1.0f / std::max(1e-5f, randomIn013989c0(velocityA, velocityARange));
                         entry.unknown14 = -rate;
                         entry.unknown10 = 1.0f;
-                        entry.unknown28 = count * rate;
+                        entry.unknown28 = sceneNum * rate;
                     }
                 }
                 entry.unknown0 =
-                    floorf(std::max(count * (entry.unknown24 / entry.unknown28), 0.0f));
-                if (entry.unknown0 >= count) {
-                    entry.unknown0 -= count;
+                    floorf(std::max(sceneNum * (entry.unknown24 / entry.unknown28), 0.0f));
+                if (entry.unknown0 >= sceneNum) {
+                    entry.unknown0 -= sceneNum;
                     entry.unknown0 = std::max<int>(entry.unknown0, 0);
                     entry.unknown24 = 0.0f;
                 }

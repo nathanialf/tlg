@@ -14,6 +14,8 @@
 #include "tlg_types.h"
 #include "tlg_game_array.h"
 #include "tlg_game_constants01376390.h"
+#include "tlg_game_object01397620.h"
+#include "tlg_game_object016cc6c0.h"
 #include "tlg_game_object016cf9f8.h"
 #include "tlg_math.h"
 
@@ -81,31 +83,13 @@ struct Output016b5ae8 /* derived name */
     Vertex016b5ae8 *vertices; /* +0x18 */
 };
 
-class Base016b5ae8_0 /* derived name */
-{
-  public:
-    /* Slots 0 and 1: FUN_01397490, FUN_013974a0. */
-    virtual ~Base016b5ae8_0();
-
-    u8 unknown8[8];
-};
-
-class Base016b5ae8_10 /* derived name */
-{
-  public:
-    virtual void slot0(); /* derived name; the thunk of FUN_01397400 (leaf_01397400.cpp) */
-    virtual void slot1(); /* derived name; FUN_01396d00, not traced */
-    virtual void slot2(); /* derived name; FUN_01396d20, not traced */
-
-    u8 unknown8[8];
-    Records016cf9f8 *records; /* +0x10 (+0x20 of the class) */
-};
-
 class Base016b5ae8_28 /* derived name */
 {
   public:
     virtual void slot0(); /* derived name; FUN_00953720, not traced */
     virtual void slot1(); /* derived name; FUN_00953820, not traced */
+
+    Base016b5ae8_28() : table(0) {}
 
     Table016b5ae8 *table; /* +0x8 (+0x30 of the class) */
 };
@@ -149,17 +133,95 @@ class Base016b5ae8_58 /* derived name */
     virtual void FUN_00b3f660(float *output, int, int record) = 0; /* derived name */
 };
 
-class Object016b5ae8 /* derived name */
-    : public Base016b5ae8_0,
-      public Base016b5ae8_10,
-      public Base016b5ae8_28,
-      public Base016b5ae8_38,
-      public Base016b5ae8_40,
-      public Base016b5ae8_48,
-      public Base016b5ae8_50,
-      public Base016b5ae8_58
+/* derived name: what FUN_00b3f8e0 is given: Object016cc6c0's request, a second object and one more pointer */
+struct Request016b5ae8 : Request016cc6c0 {
+    Object016b9108 *second; /* +0x10 */
+    void *unknown18;        /* +0x18: not traced */
+};
+
+/* derived name: the bases of the class, 0x6c bytes: Object016cc6c0, whose vptrs FUN_00b3f8e0 stores (0xb3fafe,
+ * 0xb3fb05), and those from +0x28 on */
+class Body016b5ae8 : public Object016cc6c0,
+                     public Base016b5ae8_28,
+                     public Base016b5ae8_38,
+                     public Base016b5ae8_40,
+                     public Base016b5ae8_48,
+                     public Base016b5ae8_50,
+                     public Base016b5ae8_58
+{
+  protected:
+    explicit Body016b5ae8(const Request016cc6c0 &request)
+        : Object016cc6c0(0, request), unknown64(0), unknown68(0)
+    {
+    }
+
+    /* the object at +0x20 as its own class */
+    Records016cf9f8 *records() const /* derived name */
+    {
+        return static_cast<Records016cf9f8 *>(unknown20.get());
+    }
+
+    int active; /* +0x60: simulate does nothing while it is zero */
+
+  public:
+    unsigned unknown64; /* +0x64: where FUN_00b3f660 starts in its output, in floats */
+    int unknown68;      /* +0x68: the floats between two of FUN_00b3f660's rows */
+};
+
+/* derived name: made ahead of Body016b5ae8 (0xb3fb0c to 0xb3fb16, before 0xb3fb20) and laid behind it at +0x6c: a
+ * first base that is not polymorphic. The ranges of the angles FUN_01397000 draws, in degrees (the fields of
+ * Ranges013989c0, tlg_game_ranges013989c0.h) */
+struct Angles016b5ae8 {
+    Angles016b5ae8()
+        : pitchCentre(0.0f), pitchExtent(0.0f), yawCentre(0.0f), yawExtent(0.0f), unknown7c(1.0f),
+          unknown80(1.0f), rollLow(0.0f), rollHigh(0.0f), unknown8c(-1.0f)
+    {
+    }
+
+    float pitchCentre; /* +0x6c */
+    float pitchExtent; /* +0x70 */
+    float yawCentre;   /* +0x74 */
+    float yawExtent;   /* +0x78 */
+    float unknown7c;   /* +0x7c */
+    float unknown80;   /* +0x80 */
+    float rollLow;     /* +0x84 */
+    float rollHigh;    /* +0x88 */
+    float unknown8c;   /* +0x8c */
+};
+
+/* derived name: 0xa0 bytes */
+class Drawn016b5ae8 : public Angles016b5ae8, public Body016b5ae8
+{
+  protected:
+    explicit Drawn016b5ae8(const Request016cc6c0 &request)
+        : Body016b5ae8(request), unknown90(0), unknown94(0), unknown98(false), unknown9c(0)
+    {
+    }
+
+  public:
+    int unknown90; /* +0x90 */
+    /* +0x94: 0 no angles drawn, 1 pitch and yaw, 2 or more roll too (FUN_01397000) */
+    unsigned unknown94;
+    bool unknown98; /* +0x98 */
+    int unknown9c;  /* +0x9c */
+};
+
+/* derived name: made first (0xb3fa7f to 0xb3faef) and laid at +0xa0, as Held00b40050 (tlg_game_object00b40050.h): the
+ * maker's fields and the maker itself, counted */
+struct Held016b5ae8 : Params016b5a40 {
+    explicit Held016b5ae8(Object016b5a40 *maker) : Params016b5a40(*maker), maker(maker) {}
+
+    Ref00503fb0<Object016b5a40> maker; /* +0x108 */
+};
+
+class Object016b5ae8 /* derived name */ : public Held016b5ae8, public Drawn016b5ae8
 {
   public:
+    Object016b5ae8(Object016b5a40 *maker, const Request016b5ae8 &request)
+        : Held016b5ae8(maker), Drawn016b5ae8(request), unknown110(request.unknown18)
+    {
+    }
+
     /* Slot 9 of the primary vtable (its pointer at 0x16b5b40). */
     void FUN_00b3f420();
     /* Slot 13 of the primary vtable (its pointer at 0x16b5b60). */
@@ -172,40 +234,13 @@ class Object016b5ae8 /* derived name */
     void FUN_01397000();
     /* Slot 8 of the primary vtable (its pointer at 0x16b5b38). */
     void simulate(float dt); /* derived name */
+    /* Slots 14 to 16 of the primary vtable (0x1397400, 0x1397450, 0x1397470). */
+    int FUN_0137ba60();
+    void FUN_0137ba50();
+    void FUN_0137ba70(int bits);
 
   private:
-    int active; /* +0x60: simulate does nothing while it is zero */
-
-  public:
-    unsigned unknown64; /* +0x64: where FUN_00b3f660 starts in its output, in floats */
-    int unknown68;      /* +0x68: the floats between two of FUN_00b3f660's rows */
-
-  private:
-    /* +0x6c to +0x88: the ranges of the angles FUN_01397000 draws, in degrees
-     * (the fields of Ranges013989c0, tlg_game_ranges013989c0.h) */
-    float pitchCentre; /* +0x6c */
-    float pitchExtent; /* +0x70 */
-    float yawCentre;   /* +0x74 */
-    float yawExtent;   /* +0x78 */
-
-  public:
-    float unknown7c; /* +0x7c */
-    float unknown80; /* +0x80 */
-    float rollLow;   /* +0x84 */
-    float rollHigh;  /* +0x88 */
-    float unknown8c; /* +0x8c */
-    u8 unknown90[0x4];
-    /* +0x94: 0 no angles drawn, 1 pitch and yaw, 2 or more roll too (FUN_01397000) */
-    unsigned unknown94;
-    u8 unknown98[0x8];
-    int index;          /* +0xa0: into D_15cf210 */
-    unsigned count;     /* +0xa4 */
-    int unknowna8;      /* +0xa8: the short at +0x0 of an entry drawn below the count when set */
-    int unknownac;      /* +0xac */
-    float unknownb0[4]; /* +0xb0: two ranges, each a centre and a half extent (FUN_01397000) */
-    Float4 unknownc0;   /* +0xc0: z and w a range, a centre and a half extent (FUN_01397000) */
-    float unknownd0[2]; /* +0xd0 */
-    float unknownd8[2]; /* +0xd8 */
+    void *unknown110; /* +0x110: the request's +0x18 (0xb3fc01) */
 };
 
 #endif

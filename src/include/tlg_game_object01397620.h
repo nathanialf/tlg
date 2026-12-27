@@ -71,6 +71,18 @@ class Object016b5ce8 /* derived name */ : public Object016b5c48
     Ref00503fb0<Class137ba70> unknown80;                  /* +0x80 */
 };
 
+/* derived name: a pair copied number by number between the two blocks of
+ * Params016b5a40's copy (0xb3faa1 to 0xb3fab5); Float2 (tlg_game_float2.h) has no copy of its own and goes whole
+ * with the fields beside it */
+struct Ratio016b5a40 {
+    Ratio016b5a40(float x, float y) : x(x), y(y) {}
+
+    Ratio016b5a40(const Ratio016b5a40 &other) : x(other.x), y(other.y) {}
+
+    float x;
+    float y;
+};
+
 /* derived name: the fields "TricoTextureAnimationNormal" registers (regs.txt:
  * FUN_0092ddb0 0x941e4e, 0xd0 bytes, parent "TricoTextureRotationNormal", the
  * 0x68 bytes of Object016b5c48), set by a constructor of their own that runs
@@ -85,26 +97,26 @@ struct Params016b5a40 /* derived name */
     Params016b5a40()
         : dir8symmetry(0), sceneNum(1), startIndexRandom(0), stillNum(-1), stillInt(0),
           stillIntRange(0), stillTime(0), stillTimeRange(0), orientTime(0), orientTimeRange(0),
-          velocityA(0), velocityARange(0), velocityB(0), velocityBRange(0), tileRatio{1.0f, 1.0f},
+          velocityA(0), velocityARange(0), velocityB(0), velocityBRange(0), tileRatio(1.0f, 1.0f),
           rotationType(0)
     {
     }
 
     int dir8symmetry;            /* +0x68: "dir8symmetry" */
-    int sceneNum;                /* +0x6c: "sceneNum" */
+    unsigned sceneNum;           /* +0x6c: "sceneNum" */
     int startIndexRandom;        /* +0x70: "startIndexRandom" */
     int stillNum;                /* +0x74: "stillNum" */
-    u32 stillInt;                /* +0x78: "stillInt" */
-    u32 stillIntRange;           /* +0x7c: "stillIntRange" */
-    u32 stillTime;               /* +0x80: "stillTime" */
-    u32 stillTimeRange;          /* +0x84: "stillTimeRange" */
-    u32 orientTime;              /* +0x88: "orientTime" */
-    u32 orientTimeRange;         /* +0x8c: "orientTimeRange" */
-    u32 velocityA;               /* +0x90: "velocityA" */
-    u32 velocityARange;          /* +0x94: "velocityARange" */
-    u32 velocityB;               /* +0x98: "velocityB" */
-    u32 velocityBRange;          /* +0x9c: "velocityBRange" */
-    float tileRatio[2];          /* +0xa0: "tileRatio" */
+    float stillInt;              /* +0x78: "stillInt" */
+    float stillIntRange;         /* +0x7c: "stillIntRange" */
+    float stillTime;             /* +0x80: "stillTime" */
+    float stillTimeRange;        /* +0x84: "stillTimeRange" */
+    float orientTime;            /* +0x88: "orientTime" */
+    float orientTimeRange;       /* +0x8c: "orientTimeRange" */
+    float velocityA;             /* +0x90: "velocityA" */
+    float velocityARange;        /* +0x94: "velocityARange" */
+    float velocityB;             /* +0x98: "velocityB" */
+    float velocityBRange;        /* +0x9c: "velocityBRange" */
+    Ratio016b5a40 tileRatio;     /* +0xa0: "tileRatio" */
     u32 rotationType;            /* +0xa8: "rotationType" */
     u32 rotationOffset;          /* +0xac: "rotationOffset" */
     u32 rotationOffsetRange;     /* +0xb0: "rotationOffsetRange" */
@@ -132,6 +144,7 @@ class Object016b5a40 /* derived name */ : public Params016b5a40, public Object01
     Object016b5a40(const Name &name) : Object016b5c48(name) {}
 
     virtual ~Object016b5a40();
+    void *FUN_00b3f8e0(void *context); /* derived name; slot 9 of the vtable */
 };
 
 #endif

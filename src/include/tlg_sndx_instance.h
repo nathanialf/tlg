@@ -161,7 +161,9 @@ struct Buffers00ed4be0 { /* derived name */
 };
 
 struct Block05a8e008 { /* derived name */
-    s32 readers;       /* +0x0: sndxReadLock's around the chain of instances (FUN_00ed8280) */
+    /* +0x0: sndxReadLock's around the chain of instances (FUN_00ed8280). volatile: other threads
+     * change it, and the block's pointer is loaded again behind its store (0xed4f4c, 0xed4f52) */
+    volatile s32 readers;
     InstanceLink05a8e008 used; /* +0x8: the chain of instances in use, the newest at its next */
     InstanceLink05a8e008 free; /* +0x20: the instances not in use */
     SndxInstance05a8e008 *instances; /* +0x38 */
@@ -170,7 +172,9 @@ struct Block05a8e008 { /* derived name */
     u32 lastIndex;     /* +0x48 */
     u32 indexMask;     /* +0x4c: a handle's bits that are its index */
     u32 handleShift;   /* +0x50: a handle's bits above its index (0xed4fa6) */
-    s32 volume;        /* +0x54: every instance's, 1.0 as 16384 (FUN_00ed8520) */
+    /* +0x54: every instance's, 1.0 as 16384 (FUN_00ed8520). volatile: the block's pointer is
+     * loaded again behind its store (0xed4d60, 0xed4d7e) */
+    volatile s32 volume;
     /* +0x58: the categories' volumes, 1.0 as 16384 (FUN_00ebdeb0 exchanges one) */
     s32 categoryVolumes[32]; /* derived name */
     /* +0xd8: the categories' levels, 1.0 as 16384; bit 16 set: the low 16

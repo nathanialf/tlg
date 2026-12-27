@@ -466,7 +466,13 @@ struct Body0077bac0 { /* derived name */
     /* +0x5700: a direction, four floats read whole without the vector's
      * alignment (`vmovdqu` at 0x77c001, FUN_0077bec0) */
     Float4 unknown5700;
-    u8 unknown5710[0x57d4 - 0x5710];
+    u8 unknown5710[0x5758 - 0x5710];
+    /* +0x5758, +0x5760: counted references Object016adb88's slot 6 takes
+     * over into its own at +0x100 and +0x108 (0x79ff03, 0x79ffc3): a node,
+     * by its rotation at +0x140, and an object */
+    Ref00503fb0<Object016b85e0> held5758;
+    Ref00503fb0<Object016b9108> held5760;
+    u8 unknown5768[0x57d4 - 0x5768];
     int unknown57d4; /* +0x57d4: its bit 0 has FUN_0076d6d0 turn a direction it does not use */
     u8 unknown57d8[0x58fc - 0x57d8];
     int unknown58fc; /* +0x58fc: cleared by Object016acbe8's slot 15 (FUN_0076cd70) */

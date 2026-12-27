@@ -31,8 +31,6 @@ static const u32 kInstanceWords = 16;    /* derived name */
  * and of buffers with their size; from the arena the block, the instances
  * (all on the free list), their crossfaders and the buffers. With no arena,
  * or one that only measures, nothing is filled; returns 0 */
-// NONMATCHING: 1641 bytes of 1657, 409 instructions of the base's 412, 404 of them in line with it: the block's
-// pointer loaded again (0xed4d7e behind the volume's store, 0xed4f52 behind the readers')
 int FUN_00ed4be0(SndxArena *arena, void *config, Handles00ed4be0 *handles) /* derived name */
 {
     u32 count;
