@@ -9,7 +9,7 @@
  * +0x0 widened (as FUN_01398150 does for the class at 0x16cf9f8). */
 void Object016b5ae8::FUN_00b3f5a0(Output016b5ae8 *output, int, int record)
 {
-    Entry016b5ae8 *entries = table->entries;
+    Entry016b5ae8 *entries = drawn();
     if (!entries)
         return;
     const Array05943280<unsigned> &list = records()->records.at(record).list(records()->variant);

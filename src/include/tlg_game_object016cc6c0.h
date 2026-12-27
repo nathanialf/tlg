@@ -48,11 +48,8 @@ class Object016cc6c0 /* derived name */
 {
   public:
     /* the creators' order (FUN_009240a0): the bases, then the reference
-     * at +0x20 */
-    Object016cc6c0(Object016b9108 *owner, const Request016cc6c0 &request)
-        : Object016cc450(owner), unknown20(request.held)
-    {
-    }
+     * at +0x20; a function of the class's unit, in line at the link */
+    Object016cc6c0(Object016b9108 *owner, const Request016cc6c0 &request);
 
     virtual ~Object016cc6c0();
 

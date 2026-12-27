@@ -53,7 +53,10 @@ static inline bool isAgainst(const Float4A &normal, const Float4Data &direction,
  * goes on to: the contacts near the asked one are taken from the grid, each asked for a meeting; the
  * meetings are sorted along the asked one and the nearest is kept that turns to the direction's side.
  * Among those at one place the one is kept that no turn kept knows, then the one of the least turn */
-// NONMATCHING: a first draft of the whole body
+// NONMATCHING: 7362 bytes for 7436, 1159 of 1471 instructions in the base's order. Open: the walk over
+// the four ends (0xa6f7a4 to 0xa6f92b), the places' sums (0xa6fa25 to 0xa6fb85), the meetings' count
+// (0xa70045, 0xa70c86), what is kept where a meeting is not taken (0xa7086a, 0xa708c2), the second
+// test of the ends' walk (0xa705ac, 0xa705e1) and the frame slot of the first own point (0xa70c09)
 void FUN_00a6f1b0(Found00a6f1b0 *found, int index, int side, float along, u32 number, void *answer,
                   const Array01343a80<int> *leftOut, const Array01343a80<Array01343a80<int>> *turns,
                   const Float4A &direction, const Array01343a80<Record00220c10> *triangles,
@@ -65,7 +68,18 @@ void FUN_00a6f1b0(Found00a6f1b0 *found, int index, int side, float along, u32 nu
     Array01343a80<int> unmet(heap);
     Array01343a80<Passed00a6f1b0> passed(heap);
     Array01343a80<int> skipped(heap);
-    Found00a6f1b0 best;
+    /* a fifth list, made with the four (its word at +0x14 cleared at 0xa6f313 as theirs at 0xa6f211,
+     * 0xa6f225, 0xa6f239 and 0xa6f309): nothing is added to it here */
+    Array01343a80<int> unused(heap);
+    /* the nearest one so far: its two ratios and its two pairs of points stand apart (0xa70c04 to
+     * 0xa70c11) and are taken and given in walks of two */
+    int bestIndex = -1;
+    float bestRatios[2];
+    Float4A bestOwnPlaces[2];
+    Float4A bestPlaces[2];
+    int bestSide = -1;
+    float bestLength = 1e9f;
+    int bestJoined = 0;
     {
         const Record01344560 &asked = path->at(index);
         const Float4A normal = asked.unknown70;
@@ -151,37 +165,44 @@ void FUN_00a6f1b0(Found00a6f1b0 *found, int index, int side, float along, u32 nu
         if (meetings.size() > 1)
             qsort(meetings.begin(), meetings.size(), sizeof(Meeting00a6f1b0), FUN_00a710d0);
 
-        best.index = -1;
-        best.side = -1;
-        best.length = 1e9f;
-        best.joined = 0;
         float nearest = 1e9f;
         int nearestKnown = 0;
         for (u32 i = 0; i < meetings.size(); ++i) {
-            /* moved whole, a point at a time (0xa70146 to 0xa70192) */
-            Meeting00a6f1b0 meeting;
-            meeting = meetings.at(i);
-            if (meeting.along < along || meeting.along > nearest) {
+            /* read whole ahead of the tests (0xa70146 to 0xa70192), its points one at a time */
+            const Meeting00a6f1b0 &meeting = meetings.at(i);
+            const int id = meeting.index;
+            const int known = meeting.known;
+            const float at = meeting.along;
+            const int joined = meeting.joined;
+            float ratios[2];
+            Float4A ownPlaces[2];
+            Float4A places[2];
+            for (int j = 0; j < 2; ++j) {
+                ratios[j] = meeting.ratios[j];
+                ownPlaces[j] = meeting.ownPlaces[j];
+                places[j] = meeting.places[j];
+            }
+            if (at < along || at > nearest) {
                 Passed00a6f1b0 one;
-                one.behind = meeting.along <= along;
-                one.joined = meeting.joined;
-                one.index = meeting.index;
+                one.behind = at <= along;
+                one.joined = joined;
+                one.index = id;
                 passed.push(one);
                 continue;
             }
-            const Record01344560 &other = path->at(meeting.index);
-            if (unknown14 && !meeting.joined) {
-                Float4A places[2];
-                float ratios[2];
-                FUN_00a68460(places, ratios, asked.ownEnds[0], asked.ownEnds[1], other.ownEnds[0],
-                             other.ownEnds[1]);
+            const Record01344560 &other = path->at(id);
+            if (unknown14 && !joined) {
+                Float4A againPlaces[2];
+                float againRatios[2];
+                FUN_00a68460(againPlaces, againRatios, asked.ownEnds[0], asked.ownEnds[1],
+                             other.ownEnds[0], other.ownEnds[1]);
             }
 
             /* the end to go on to: the way there turns to the direction's side of the triangle, and
              * where the two only cross it does not go against the asked one's normal (0xa7029c to
              * 0xa706bb) */
-            const float lengths[2] = {distanceBetween(meeting.ownPlaces[1], other.ownEnds[0]),
-                                      distanceBetween(meeting.ownPlaces[1], other.ownEnds[1])};
+            const float lengths[2] = {distanceBetween(ownPlaces[1], other.ownEnds[0]),
+                                      distanceBetween(ownPlaces[1], other.ownEnds[1])};
             int end = -1;
             float length = 0.0f;
             for (int j = 0; j < 2; ++j) {
@@ -196,9 +217,8 @@ void FUN_00a6f1b0(Found00a6f1b0 *found, int index, int side, float along, u32 nu
                         (direction.x * way.y - direction.y * way.x) * up.z <=
                     0.0f)
                     continue;
-                if (!meeting.joined &&
-                    (meeting.known ||
-                     way.x * normal.x + way.y * normal.y + way.z * normal.z < 0.0f))
+                if (!joined &&
+                    (known || way.x * normal.x + way.y * normal.y + way.z * normal.z < 0.0f))
                     continue;
                 /* the end's length is taken with it (0xa70609 for the first one, kept in a register to
                  * its store at 0xa70c40) */
@@ -209,11 +229,11 @@ void FUN_00a6f1b0(Found00a6f1b0 *found, int index, int side, float along, u32 nu
             if (end < 0)
                 continue;
 
-            if (meeting.along == nearest) {
+            if (at == nearest) {
                 /* known where the nearest one is not (0xa706cc to 0xa706e2, asked again at 0xa708c0),
                  * or the other way round (0xa706e8 to 0xa706ed); where neither holds, by the turns
                  * (0xa70be5) */
-                const bool isKnown = meeting.known != 0;
+                const bool isKnown = known != 0;
                 const bool isNearestUnknown = nearestKnown == 0;
                 const bool isWorse = isKnown && isNearestUnknown;
                 const bool isBetter = !(isKnown || isNearestUnknown);
@@ -224,12 +244,12 @@ void FUN_00a6f1b0(Found00a6f1b0 *found, int index, int side, float along, u32 nu
                 } else {
                     /* the two angles (0xa709cf, 0xa70a7e), then each put in its half of the whole
                      * turn (0xa70a89 to 0xa70be1) */
-                    const Float4A &bestWay = path->at(best.index).unknown80;
-                    float bestTurn = angleFrom(asked.unknown80, bestWay, best.side != 0);
+                    const Float4A &bestWay = path->at(bestIndex).unknown80;
+                    float bestTurn = angleFrom(asked.unknown80, bestWay, bestSide != 0);
                     float turn = angleFrom(asked.unknown80, other.unknown80, end != 0);
                     /* both sides are asked (0xa70b92, 0xa70bc7) ahead of both turns (0xa70bd1,
                      * 0xa70bdb) */
-                    const bool isBestAgainst = isAgainst(normal, bestWay, best.side != 0);
+                    const bool isBestAgainst = isAgainst(normal, bestWay, bestSide != 0);
                     const bool isOtherAgainst = isAgainst(normal, other.unknown80, end != 0);
                     if (isBestAgainst)
                         bestTurn = 6.2831853f - bestTurn;
@@ -238,20 +258,41 @@ void FUN_00a6f1b0(Found00a6f1b0 *found, int index, int side, float along, u32 nu
                     if (bestTurn <= turn)
                         continue; /* 0xa70be5, 0xa70be9 */
                 }
+                /* the tie won (0xa70beb to 0xa70c5c) */
+                bestIndex = id;
+                for (int j = 0; j < 2; ++j) {
+                    bestRatios[j] = ratios[j];
+                    bestOwnPlaces[j] = ownPlaces[j];
+                    bestPlaces[j] = places[j];
+                }
+                bestSide = end;
+                bestLength = length;
+                bestJoined = joined;
+                nearest = at;
+                nearestKnown = known;
+            } else {
+                /* nearer (0xa70877 to 0xa708bb) */
+                bestIndex = id;
+                for (int j = 0; j < 2; ++j) {
+                    bestRatios[j] = ratios[j];
+                    bestOwnPlaces[j] = ownPlaces[j];
+                    bestPlaces[j] = places[j];
+                }
+                bestSide = end;
+                bestLength = length;
+                bestJoined = joined;
+                nearest = at;
+                nearestKnown = known;
             }
-            best.index = meeting.index;
-            best.ratio = meeting.ratios[0];
-            best.along = meeting.ratios[1];
-            best.ownPlaces[0] = meeting.ownPlaces[0];
-            best.ownPlaces[1] = meeting.ownPlaces[1];
-            best.places[0] = meeting.places[0];
-            best.places[1] = meeting.places[1];
-            best.side = end;
-            best.length = length;
-            best.joined = meeting.joined;
-            nearest = meeting.along;
-            nearestKnown = meeting.known;
         }
     }
-    *found = best;
+    found->index = bestIndex;
+    for (int i = 0; i < 2; ++i) {
+        found->ratios[i] = bestRatios[i];
+        found->ownPlaces[i] = bestOwnPlaces[i];
+        found->places[i] = bestPlaces[i];
+    }
+    found->side = bestSide;
+    found->length = bestLength;
+    found->joined = bestJoined;
 }

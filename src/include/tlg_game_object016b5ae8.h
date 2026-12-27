@@ -35,7 +35,7 @@ struct Vector016b5ae8 { /* derived name */
     }
 };
 
-/* A 44-byte entry of the table at +0x30 (FUN_013984d0, slot 4, returns 44):
+/* A 44-byte entry of the session held at +0x30 (FUN_013984d0, slot 4, returns 44):
  * FUN_00b3f420 copies the words before the vector and after it as blocks
  * (`vmovups` of +0x0, the quad at +0x10, the quad at +0x24), the vector
  * member by member; FUN_00b3f5a0 reads the short at +0x0 sign-extended.
@@ -51,15 +51,6 @@ struct Entry016b5ae8 /* derived name */
     Vector016b5ae8 position; /* +0x18: a point, w 0 in the vertex */
     float unknown24;         /* +0x24: the short at +0x0 over a draw (FUN_01397000) */
     float unknown28;         /* +0x28: the object's count over a draw (FUN_01397000) */
-};
-
-/* The object at +0x30 (the base at +0x28's +0x8). */
-struct Table016b5ae8 /* derived name */
-{
-    u8 unknown0[0x10];
-    /* +0x10: the entries FUN_00b3f420 copies from (FUN_01397000 sets them) */
-    Entry016b5ae8 *source;
-    Entry016b5ae8 *entries; /* +0x18 */
 };
 
 /* A 48-byte element of the output's array at +0x18 (FUN_00b3f5a0). */
@@ -81,17 +72,6 @@ struct Output016b5ae8 /* derived name */
 {
     u8 unknown0[0x18];
     Vertex016b5ae8 *vertices; /* +0x18 */
-};
-
-class Base016b5ae8_28 /* derived name */
-{
-  public:
-    virtual void slot0(); /* derived name; FUN_00953720, not traced */
-    virtual void slot1(); /* derived name; FUN_00953820, not traced */
-
-    Base016b5ae8_28() : table(0) {}
-
-    Table016b5ae8 *table; /* +0x8 (+0x30 of the class) */
 };
 
 class Base016b5ae8_38 /* derived name */
@@ -139,10 +119,9 @@ struct Request016b5ae8 : Request016cc6c0 {
     void *unknown18;        /* +0x18: not traced */
 };
 
-/* derived name: the bases of the class, 0x6c bytes: Object016cc6c0, whose vptrs FUN_00b3f8e0 stores (0xb3fafe,
- * 0xb3fb05), and those from +0x28 on */
-class Body016b5ae8 : public Object016cc6c0,
-                     public Base016b5ae8_28,
+/* derived name: the bases of the class, 0x6c bytes: Object016c7ae8 (slots 2, 5 and 6 of its vtable, 0x69a0,
+ * 0x9531c0 and 0x953730, are this class's too), then those from +0x38 on */
+class Body016b5ae8 : public Object016c7ae8,
                      public Base016b5ae8_38,
                      public Base016b5ae8_40,
                      public Base016b5ae8_48,
@@ -151,7 +130,7 @@ class Body016b5ae8 : public Object016cc6c0,
 {
   protected:
     explicit Body016b5ae8(const Request016cc6c0 &request)
-        : Object016cc6c0(0, request), unknown64(0), unknown68(0)
+        : Object016c7ae8(0, request), unknown64(0), unknown68(0)
     {
     }
 
@@ -159,6 +138,18 @@ class Body016b5ae8 : public Object016cc6c0,
     Records016cf9f8 *records() const /* derived name */
     {
         return static_cast<Records016cf9f8 *>(unknown20.get());
+    }
+
+    /* the block of the session held at +0x30: the entries FUN_00b3f420 copies from (FUN_01397000 sets them) */
+    Entry016b5ae8 *sources() const /* derived name */
+    {
+        return reinterpret_cast<Entry016b5ae8 *>(held.get()->block);
+    }
+
+    /* its second place: the entries drawn */
+    Entry016b5ae8 *drawn() const /* derived name */
+    {
+        return reinterpret_cast<Entry016b5ae8 *>(held.get()->back);
     }
 
     int active; /* +0x60: simulate does nothing while it is zero */
@@ -222,25 +213,33 @@ class Object016b5ae8 /* derived name */ : public Held016b5ae8, public Drawn016b5
     {
     }
 
-    /* Slot 9 of the primary vtable (its pointer at 0x16b5b40). */
-    void FUN_00b3f420();
-    /* Slot 13 of the primary vtable (its pointer at 0x16b5b60). */
-    void FUN_00b3f5a0(Output016b5ae8 *output, int, int record);
-    /* Slot 12 of the primary vtable (its pointer at 0x16b5b58; leaf_00b3f660.cpp). */
-    void FUN_00b3f660(float *output, int, int record);
     /* Slot 7 of the primary vtable (its pointer at 0x16b5b30). */
     int FUN_01396e90(Context013984e0 *context);
-    /* Slot 11 of the primary vtable (its pointer at 0x16b5b50). */
-    void FUN_01397000();
     /* Slot 8 of the primary vtable (its pointer at 0x16b5b38). */
     void simulate(float dt); /* derived name */
+    /* Slot 9 of the primary vtable (its pointer at 0x16b5b40). */
+    void FUN_00b3f420();
+    /* Slot 10 of the primary vtable (its pointer at 0x16b5b48): no base declares it. */
+    virtual void FUN_01396ff0(); /* derived name */
+    /* Slot 11 of the primary vtable (its pointer at 0x16b5b50). */
+    void FUN_01397000();
+    /* Slot 12 of the primary vtable (its pointer at 0x16b5b58; leaf_00b3f660.cpp). */
+    void FUN_00b3f660(float *output, int, int record);
+    /* Slot 13 of the primary vtable (its pointer at 0x16b5b60). */
+    void FUN_00b3f5a0(Output016b5ae8 *output, int, int record);
     /* Slots 14 to 16 of the primary vtable (0x1397400, 0x1397450, 0x1397470). */
     int FUN_0137ba60();
     void FUN_0137ba50();
     void FUN_0137ba70(int bits);
+    /* Slots 3 and 4, Object016c7ae8's pure pair (0x365d0; 0x13984d0, an entry's 44 bytes). */
+    unsigned slot3(); /* derived name */
+    unsigned slot4(); /* derived name */
 
   private:
     void *unknown110; /* +0x110: the request's +0x18 (0xb3fc01) */
 };
+
+/* derived name: 0xb3fc40, called with the object and its maker (0xb3fc0c, 0x1396ff0); not written */
+void FUN_00b3fc40(Object016b5ae8 *object, Object016b5a40 *maker);
 
 #endif

@@ -7,3 +7,8 @@
  * the base at +0x10's (Object016cc450's vptr stored, its reference at +0x18
  * released). */
 Object016cc6c0::~Object016cc6c0() {}
+
+Object016cc6c0::Object016cc6c0(Object016b9108 *owner, const Request016cc6c0 &request)
+    : Object016cc450(owner), unknown20(request.held)
+{
+}

@@ -37,9 +37,10 @@ extern template void Array05943280<Ref00503fb0<Object016b9108>>::clear(unsigned)
  * the hit's), the average with three neighbours on either side; then the records whose end does not
  * stand on the mesh marked (+0xa0) */
 // NONMATCHING: in a module with this file and the callees' units, leaf_0134a810 among them, 3012 bytes for 3011,
-// 426/644 (round 2850D). Left: the second walk's counter, record and list in r14, r15 and r12 in the base (0xa7cacd,
-// 0xa7caf6, 0xa7caf3), in r15, r12 and r14 here; the hit's first read by the object's address in the base (0xa7cbc5),
-// by the hit's own here
+// 426/644 (round 2854D). Left: the list in r15 behind the first walk in the base (0xa7ca82), in r12 here; the second
+// walk's counter, record and list in r14, r15 and r12 in the base (0xa7cacd, 0xa7caf6, 0xa7caf3), in r15, r12 and r14
+// here; the hit's first read by the object's address in the base (0xa7cbc5), by the hit's own here; the last length's
+// registers (0xa7c642 to 0xa7c650)
 void Object016b2430::FUN_00a7c0c0(const Member013455b0 *members, const float *distances,
                                   const Object016b2930 *holder)
 {
@@ -189,6 +190,30 @@ void Object016b2430::FUN_00a7c0c0(const Member013455b0 *members, const float *di
     }
 }
 
+/* derived name: which of the first `count` records has its ray nearest the direction to `point` on the ground. In line
+ * in FUN_00a7cc90, its only caller: the length's vector shares its slot with the rotation (rbp-0x40 at 0xa7cde2 and
+ * 0xa7ce76), and the turned direction (rbp-0x70 at 0xa7cee3) stands behind the quotient and the zero (rbp-0x50 at
+ * 0xa7ce2f, rbp-0x60 at 0xa7ce44) and ahead of the caller's two arrays (rbp-0x90 at 0xa7cccc, rbp-0xb0 at 0xa7cd02) */
+int nearestRecord(const RefArray0134f620<Object016b23f8> &records, int count, const Float4A &axis,
+                  const Float4A &ray, const Float4A &center, const Float4 &point) /* derived name */
+{
+    const Float4A flat(point.x - center.x, 0.0f, point.z - center.z, point.w);
+    const Float4A toward = normalized(flat);
+    float best = 360.0f;
+    int nearest = 0;
+    for (int i = 0; i < count; ++i) {
+        Object00206a90 rotation;
+        FUN_00206950(&rotation, axis.x, axis.y, axis.z, records.at(i)->angle);
+        const float cosine = dot(unitDirection(turnedPoint(ray, rotation.rotation)), toward);
+        const float angle = acosf(cosine < -1.0f ? -1.0f : (cosine < 1.0f ? cosine : 1.0f));
+        if (best > angle) {
+            best = angle;
+            nearest = i;
+        }
+    }
+    return nearest;
+}
+
 /* derived names: FUN_00a7cc90: of the records at +0x60 (Ai2DistanceInformation,
  * one per ray), the one whose ray (the vector at +0x40 turned about the axis
  * at +0x30 by the record's angle) makes the least angle with the direction
@@ -196,13 +221,14 @@ void Object016b2430::FUN_00a7c0c0(const Member013455b0 *members, const float *di
  * half the divide count ahead of it and behind it (modulo the count at
  * +0x28), those past half a turn (or one step) dropped from both lists, and
  * their distances appended to `right` and `left`. 0 with no records, else 1. */
-// NONMATCHING: 31/579, 2025 bytes for 2543, in a module with this file and the callees' units (round 2840D). The
-// step is worked out ahead of the flat direction (+0x28 read at 0xa7cd6e, ahead of the first subtraction at 0xa7cd85;
-// converted at 0xa7ce6c, divided at 0xa7cfc8), and the dropping loop runs only where the first list holds something
+// NONMATCHING: 40/579, 2028 bytes for 2543, in a module with this file and the callees' units (round 2854D). The
+// step is worked out ahead of the search (+0x28 read at 0xa7cd6e, converted at 0xa7ce6c) and divided behind it, ahead
+// of the second loop (0xa7cfc8), where the limit reads it; the dropping loop runs only where the first list holds something
 // (0xa7d03d, 0xa7d040: past the right list's loop; the way out at 0xa7d057 enters that loop without a test) and
 // compares the limit with the product, the limit first (0xa7d0b1, 0xa7d0b5). Left:
-// the two local arrays' destructors, in line in the base (0xa7d453 to 0xa7d651) and called here (0x134f620); the
-// turned direction's slot, ahead of the two arrays in the base (rbp-0x70 at 0xa7cee3) and behind them here (rbp-0xb0).
+// the two local arrays' destructors, in line in the base (0xa7d453 to 0xa7d651) and called here (0x134f620); `left` in
+// its slot from the entry in the base (0xa7ccaf), in r15 here; the point's w read ahead of +0x28 in the base (0xa7cd68,
+// 0xa7cd6e), behind it here; the first list in rbx in the dropping loop in the base (0xa7d06c), in rsi here.
 int Object016b2430::FUN_00a7cc90(const Float4 *point, Array01343a80<float> *right,
                                  Array01343a80<float> *left)
 {
@@ -212,20 +238,8 @@ int Object016b2430::FUN_00a7cc90(const Float4 *point, Array01343a80<float> *righ
     if (count <= 0)
         return 0;
     const float step = 360.0f / unknown28;
-    const Float4A flat(point->x - unknown50.x, 0.0f, point->z - unknown50.z, point->w);
-    const Float4A toward = normalized(flat);
-    float best = 360.0f;
-    int nearest = 0;
-    for (int i = 0; i < count; ++i) {
-        Object00206a90 rotation;
-        FUN_00206950(&rotation, unknown30.x, unknown30.y, unknown30.z, record60.at(i)->angle);
-        const float cosine = dot(unitDirection(turnedPoint(unknown40, rotation.rotation)), toward);
-        const float angle = acosf(cosine < -1.0f ? -1.0f : (cosine < 1.0f ? cosine : 1.0f));
-        if (best > angle) {
-            best = angle;
-            nearest = i;
-        }
-    }
+    const int nearest = nearestRecord(record60, count, unknown30, unknown40, unknown50, *point);
+    const float limit = step > 180.0f ? step : 180.0f;
     const unsigned half = unknown28 / 2;
     for (unsigned i = 0; i <= half; ++i) {
         const int next = (nearest + i) % unknown28;
@@ -233,7 +247,6 @@ int Object016b2430::FUN_00a7cc90(const Float4 *point, Array01343a80<float> *righ
         ahead.push(record60.slot(next));
         behind.push(record60.slot(previous));
     }
-    const float limit = step > 180.0f ? step : 180.0f;
     if (ahead.size() > 0) {
         for (int i = ahead.size() - 1; i >= 0; --i) {
             if (limit < (float)i * step) {

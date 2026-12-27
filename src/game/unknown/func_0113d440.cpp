@@ -2551,17 +2551,15 @@ void FUN_0113f570(Array05943280<float> *values, const Array05943280<float> *targ
                   float step); /* derived name */
 
 /* derived name: a point turned by a rotation, both copied: the rotation whole as the aligned vector (0x1118067),
- * the point whole as the engine's four-byte aligned one (0x1118089); what comes back is read whole the same way
- * (0x11180a0) */
+ * the point whole as the engine's four-byte aligned one (0x1118089); what comes back is made the aligned vector of the
+ * engine's one (0x11180a0, 0x11180a4) */
 static inline Float4A turnedBy(const Float4A &rotation, const Float4 &point)
 {
     Float4A by;
     by = rotation;
     Float4A turned;
     turned.unaligned() = point;
-    Float4A reached;
-    reached.unaligned() = FUN_0134b990(&by, &turned)->unaligned();
-    return reached;
+    return Float4A(FUN_0134b990(&by, &turned)->unaligned());
 }
 
 /* derived name: a point in a frame's own space, the frame a copy (0x1118205 to 0x111828b, 0x11182d4 to 0x11183e0) */
@@ -3416,10 +3414,13 @@ inline void Object016d5cb0::stepDrawnBack()
             pulls.unknown3b94 * pulls.unknown3bac * unknown3a0 / (0.5f * unknown3a8), 0.0f, 1.0f);
         Float4A back(lane(unknown420, 0), lane(unknown420, 1), lane(unknown420, 2),
                      lane(unknown420, 3));
-        Float4A level(static_cast<const Float4Data &>(*FUN_0135b050(&root.unknown10, &back)));
+        /* each copied whole, the height halved between (0x111fb58 to 0x111fb86), the two turned in one place */
+        Float4A level;
+        level = *FUN_0135b050(&root.unknown10, &back);
         level.y *= 0.5f;
+        back = level;
         const Float4A moved(
-            static_cast<const Float4Data &>(*FUN_0134b990(&root.unknown10.xyzw, &level)));
+            static_cast<const Float4Data &>(*FUN_0134b990(&root.unknown10.xyzw, &back)));
         drawnEnd.unknown0.x = held.unknown0.x + moved.x;
         drawnEnd.unknown0.y = held.unknown0.y + moved.y;
         drawnEnd.unknown0.z = held.unknown0.z + moved.z;
@@ -4184,7 +4185,7 @@ static inline void carryOn(Frame016c1128 &placed, const Frame016c1128 &local)
 /* derived name: the step of the bird's gaze: nothing while its control is at rest; the keys of the
  * neck and of the track behind it from the model's pose, the four tracks after them the same way, then
  * the neck's elements and seven frames from the parameters at +0x460 */
-// NONMATCHING: written whole (0x1114f30 to 0x11249ff) and not equal: 63,842 of 64,207 bytes, 10,613 of 10,687 instructions. Open: at 0x1116000 the base keeps the four stores of the turned lanes, ours has none; at
+// NONMATCHING: written whole (0x1114f30 to 0x11249ff) and not equal: 63,826 of 64,207 bytes, 10,614 of 10,687 instructions. Open: at
 // 0x111ea9a four of the half axes' shuffles stand in the outer loop, ours are all ahead of it; at 0x1121868 the base copies four lanes, ours has no
 // such copy; at 0x1122bed the twist's product by its frame's weight is the last, ours multiplies the choice by it first.
 void Object016c1640::FUN_01114f30()
@@ -4222,8 +4223,9 @@ void Object016c1640::FUN_01114f30()
         track1370.unknowne8 < 1e-5f ? 1.0f : track1370.scale / track1370.unknowne8;
     track1370.links.at(track1370.current).first = track1370.frames40.at(6);
     track1370.links.at(track1370.current).second = track1370.frames40.at(2);
-    track1370.framef0 =
-        toParentSpace(track1370.frames40.at(0), track1370.links.at(track1370.current).second);
+    /* its place lessened in a frame of its own, the rest of it copied in one piece (0x1115959 to 0x11159af) */
+    const Frame016c1128 &linked = track1370.links.at(track1370.current).second; /* derived name */
+    track1370.framef0 = underParent(offsetFrom(track1370.frames40.at(0), linked), linked);
 
     track1370.placeLink();
     track1370.placeWay();

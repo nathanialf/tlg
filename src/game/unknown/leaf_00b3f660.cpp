@@ -45,7 +45,7 @@ static inline float sector(float angle, float count)
  * sign for the indices 4 and 5), the sector's frame, the entry's x and z */
 void Object016b5ae8::FUN_00b3f660(float *output, int, int record)
 {
-    const Entry016b5ae8 *entries = table->entries;
+    const Entry016b5ae8 *entries = drawn();
     if (!entries)
         return;
     const Array05943280<unsigned> &list = records()->records.at(record).list(records()->variant);

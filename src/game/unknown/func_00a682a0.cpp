@@ -1034,7 +1034,7 @@ void FUN_00a698e0(Array01343a80<Record01344560> *records, Array01343a80<int> *wo
                 one.unknownb4 = next.unknownb4;
                 ids[i] = found.index;
                 sides[i] = (found.side + 1) % 2;
-                alongs[i] = found.along;
+                alongs[i] = found.ratios[1];
             }
         }
     }

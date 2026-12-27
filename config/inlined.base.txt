@@ -170,3 +170,11 @@ _ZN14Vector0136b1d0C1Efff
 _ZN14Vector0136b1d0C2Efff
 # Object0134a810::startAgain(), defined in leaf_0134a810.cpp, in line in FUN_00a7c0c0 (0xa7cb82 to 0xa7cbaf) and FUN_00a7beb0 (0xa7bf30 to 0xa7bf6b).
 _ZN14Object0134a81010startAgainEv
+# nearestRecord(), in line in FUN_00a7cc90 (its loop 0xa7ceb0 to 0xa7cfb2; admitted on the frame's witness).
+_Z13nearestRecordRK16RefArray0134f620I14Object016b23f8EiRK7Float4AS6_S6_RK6Float4
+# Object016cc6c0's constructor, defined beside its destructor (leaf_0137be20.cpp), in line at its makers.
+_ZN14Object016cc6c0C1EP14Object016b9108RK15Request016cc6c0
+# The same, its base form.
+_ZN14Object016cc6c0C2EP14Object016b9108RK15Request016cc6c0
+# Object016cd290's constructor, defined beside its destructor (leaf_01380670.cpp), in line in FUN_0096e710.
+_ZN14Object016cd290C2EP14Object016b9108RK15Request016cd1b0

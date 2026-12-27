@@ -266,6 +266,38 @@ void Object016adc50::slot6(const Start00774760 *start)
     unknown68->unknownc00->setUnknown64(unknown68->unknownb0c);
 }
 
+/* Slot 20: a request of a rotation, a point and an offset queued to the mover of the node at the
+ * body's +0x1508 (its parent's component of D_5946a58's type): the point moved by the node's at
+ * +0x120, the offset added up in the body at +0x2390; 1 when it is queued, 0 while the body's int
+ * at +0x14d8 is zero and without a parent or a mover. The record starts from this file's VECTOR_W
+ * (0x774a34 to 0x774a53) */
+int Object00774560::slot20(const Float4A &rotation, const Float4A &point, const Float4A &offset,
+                           int unknown, int flag)
+{
+    if (!unknown68->unknown14d8)
+        return 0;
+    Object016b85e0 *parent = unknown68->node1508->parent;
+    if (!parent)
+        return 0;
+    Object01343880 *mover = parent->component(D_5946a58);
+    if (!mover)
+        return 0;
+    Record0136a480 request = {
+        0, Float4A(lanes(VECTOR_W)), Float4A(lanes(VECTOR_W)), Float4A(lanes(VECTOR_W)), 0, 0};
+    request.unknown0 = mover;
+    request.unknown10 = rotation;
+    request.unknown20 = unknown68->node1508->unknown120 + Vector0077bac0(point);
+    request.unknown30 = offset;
+    request.unknown40 = unknown;
+    request.unknown44 = flag;
+    unknown70->arrayb0.add(request);
+    unknown24.requested = 1;
+    const Vector0077bac0 &queued = unknown68->unknown2390;
+    unknown68->unknown2390 =
+        Vector0077bac0(queued.x + offset.x, queued.y + offset.y, queued.z + offset.z);
+    return 1;
+}
+
 /* Slot 21: slot 20 given a copy of this file's VECTOR_W (as plain floats,
  * lane by lane) and the offset (0, lift, 0, 1), the lift the source's
  * +0x94 when below zero plus its +0x104, times the body's scale */

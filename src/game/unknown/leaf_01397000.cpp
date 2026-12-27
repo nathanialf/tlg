@@ -22,7 +22,7 @@
 // branch does not either (an index scale of 44 is not an addressing mode, so nothing is sunk back).
 void Object016b5ae8::FUN_01397000()
 {
-    Entry016b5ae8 *source = table->source;
+    Entry016b5ae8 *source = sources();
     if (!source)
         return;
     unsigned records_ = records()->records.size();

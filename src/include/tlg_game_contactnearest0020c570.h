@@ -52,8 +52,10 @@ void nearestToContact(Array01343a80<Record01344560> *contacts, const Array01343a
  * where it is not negative */
 struct Found00a6f1b0 { /* derived name */ /* field names derived */
     int index;                            /* +0x0 */
-    float ratio; /* +0x4: where the asked one ends, along it (0xa715b1, 0xa7171b) */
-    float along; /* +0x8: the place along that contact (0xa6a662) */
+    /* +0x4: where the asked one ends, along it (0xa715b1, 0xa7171b); +0x8: the place along that
+     * contact (0xa6a662). Filled with the points below by one walk of two: the first of each, then the
+     * second of each (0xa70d38, 0xa70d49, 0xa70d53, then 0xa70d60, 0xa70d69, 0xa70d73) */
+    float ratios[2];
     /* on the asked one and on that contact, in the contact's frame (+0x10: 0xa715d0; +0x20: 0xa6a474)
      * and in the world (+0x30: 0xa715b5; +0x40: 0xa6a41a): each copied as one 16-byte move (0xa70d41
      * to 0xa70d73). No field stands at +0xc: that copy leaves it out */

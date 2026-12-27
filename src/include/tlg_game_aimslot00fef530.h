@@ -210,13 +210,25 @@ static inline Float4A directionInto(const Frame016c1128 &frame, const Float4A &d
 Contact00ff5660 contactOutOf(const Float4A &position, const Quaternion &rotation,
                              const Contact00ff5660 &contact);
 
+/* derived name: a matrix's rotation handed back by value, w not negative: the value keeps its four
+ * lanes behind the choice (0x1116000 to 0x1116015; the other arm, 0x111601e, writes nothing to it).
+ * FUN_01225d40 has the same four stores, a jump and no later use of the slot (0x1225f3b to
+ * 0x1225f4d) */
+static inline Vector4Loop rotationOf(const Matrix010c25d0 &matrix)
+{
+    Vector4Loop q;
+    FUN_013cee80(q.v, &matrix);
+    makeWPositive(q);
+    return q;
+}
+
 /* derived name: the rotation looking along `toward` with its up along `up`,
  * the unit's VECTOR_W when there is none */
 static inline void look(Vector4Loop &rotation, const Float4A &up, const Float4 &toward, int axes)
 {
     Matrix010c25d0 matrix;
     if (FUN_00f52470(&matrix, &up, 0.0f, 0.0f, 0.0f, toward.x, toward.y, toward.z, axes)) {
-        matrix.getRotation(rotation);
+        rotation = rotationOf(matrix);
     } else {
         const Float4A unit(VECTOR_W);
         rotation.set(unit.x, unit.y, unit.z, unit.w);

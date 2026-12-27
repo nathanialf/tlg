@@ -30,8 +30,9 @@ struct Step00a710f0 { /* derived name */ /* field names derived */
 static inline void endMoved(Record01344560 &record, float *length) /* derived name */
 {
     const float whole = distanceBetween(record.ownEnds[0], record.ownEnds[1]);
-    *length += whole - record.unknownb0;
-    record.unknownb0 = whole;
+    const float change = whole - record.unknownb0;
+    record.unknownb0 = whole; /* set ahead of the way's (0xa7165b, 0xa71669) */
+    *length += change;
     boxSecondSegment(record);
 }
 
@@ -40,7 +41,8 @@ static inline void endMoved(Record01344560 &record, float *length) /* derived na
  * closed, if it is back on its first record and is not of a place's size, else it is cut back to the
  * crossing and that turn kept, so that it is not taken again; the same turn twice, or twenty of them,
  * ends it, as the length, two hundred records and nothing met do */
-// NONMATCHING: a first draft of the whole body
+// NONMATCHING: a first draft of the whole body. Open: the append of the contacts left out, a call in the
+// base (0xa71400) and in line here
 void FUN_00a710f0(Array01343a80<Record01344560> *records, Array01343a80<int> *indices,
                   float *length, int *closed, u32 number, void *answer, float along,
                   const Array01343a80<int> *unknown7, int added, int index, int side,
@@ -64,7 +66,7 @@ void FUN_00a710f0(Array01343a80<Record01344560> *records, Array01343a80<int> *in
     steps.push(first);
 
     int turnCount = 0;
-    bool more = true;
+    int more = 1; /* kept as it is where the turns are not twenty (0xa7263e to 0xa7264a) */
     while (more) {
         const void *shown = 0;
         if ((unknown23 < 0 || turnCount == unknown23) &&
@@ -89,7 +91,7 @@ void FUN_00a710f0(Array01343a80<Record01344560> *records, Array01343a80<int> *in
                 ended.ends[1] = found.places[0];
                 ended.ownEnds[1] = found.ownPlaces[0];
                 endMoved(ended, length);
-                step.to = found.ratio;
+                step.to = found.ratios[0];
             }
         }
         if (found.index < 0)
@@ -122,7 +124,7 @@ void FUN_00a710f0(Array01343a80<Record01344560> *records, Array01343a80<int> *in
         on.record = records->size() - 1;
         on.index = found.index;
         on.side = (found.side + 1) % 2;
-        on.from = found.along;
+        on.from = found.ratios[1];
         on.to = found.side == 0 ? -0.5f : 0.5f;
         on.length = *length;
         steps.push(on);
@@ -173,7 +175,7 @@ void FUN_00a710f0(Array01343a80<Record01344560> *records, Array01343a80<int> *in
                     indices->cutTo(end);
                 }
                 *closed = 1;
-                more = false;
+                more = 0;
                 continue;
             }
         }
@@ -188,7 +190,7 @@ void FUN_00a710f0(Array01343a80<Record01344560> *records, Array01343a80<int> *in
             while (alike < lastTurn.size() && lastTurn.at(alike) == turn.at(alike))
                 ++alike;
         if (lastTurn.size() != 0 && lastTurn.size() == turn.size() && alike == lastTurn.size()) {
-            more = false;
+            more = 0;
         } else {
             turns.push(turn);
             lastTurn = turn;
@@ -199,7 +201,7 @@ void FUN_00a710f0(Array01343a80<Record01344560> *records, Array01343a80<int> *in
             steps.cutTo(start - added + 1);
             ++turnCount;
             if (turnCount == 20)
-                more = false;
+                more = 0;
         }
     }
 }

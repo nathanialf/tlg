@@ -9,13 +9,13 @@
  * class at 0x16cf9f8). */
 void Object016b5ae8::FUN_00b3f420()
 {
-    Entry016b5ae8 *entries = table->entries;
+    Entry016b5ae8 *entries = drawn();
     if (!entries)
         return;
     unsigned count = records()->records.size();
     if (!count)
         return;
-    const Entry016b5ae8 *source = table->source;
+    const Entry016b5ae8 *source = sources();
     for (unsigned i = 0; i < count; ++i) {
         const Array05943280<unsigned> &list = records()->records.at(i).lists[records()->variant];
         const unsigned *indices = list.begin();

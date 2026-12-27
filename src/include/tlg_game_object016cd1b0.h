@@ -215,10 +215,8 @@ class Object016cd290 /* derived name */
       public ObjectBase016cd290
 {
   public:
-    Object016cd290(Object016b9108 *owner, const Request016cd1b0 &request)
-        : ObjectBase016cd290(owner, request), unknownd0(0), unknowne0(request.held20)
-    {
-    }
+    /* a function of the class's unit, as its destructor is */
+    Object016cd290(Object016b9108 *owner, const Request016cd1b0 &request);
 
     virtual ~Object016cd290();
     virtual void slot3();            /* derived name; 0x1380850, not traced */

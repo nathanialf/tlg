@@ -28,7 +28,7 @@ void Object016b5ae8::simulate(float dt)
 {
     if (!active)
         return;
-    Entry016b5ae8 *source = table->source;
+    Entry016b5ae8 *source = sources();
     if (!source)
         return;
     unsigned records_ = records()->records.size();

@@ -74,9 +74,9 @@ int FUN_00ebf6b0() /* derived name */
     return 0;
 }
 
-void FUN_00efc440(int id, ResourceInfo00efc440 *info);       /* derived name */
-int FUN_00ec0c60(int unknown0, u32 patch, const char *name); /* derived name */
-int FUN_00ec0f00(u32 patch, const char *name);               /* derived name */
+void FUN_00efc440(int id, ResourceInfo00efc440 *info);   /* derived name */
+int FUN_00ec0c60(u32 half, u32 patch, const char *name); /* derived name */
+int FUN_00ec0f00(u32 patch, const char *name);           /* derived name */
 
 static const u32 kTraceBussFx = 0x2000; /* derived name */
 
@@ -538,6 +538,62 @@ static inline void copyName(char *to, const char *from, size_t size) /* derived 
     }
     if (n)
         *to = 0;
+}
+
+/* derived name: whether two strings are the same (sndx/leaf_00ed3380.cpp) */
+static inline bool sameString(const char *a, const char *b) /* derived name */
+{
+    while (*a && *a == *b && *b) {
+        ++a;
+        ++b;
+    }
+    return *a == *b;
+}
+
+/* derived name: applies a patch to a half of the record; `handle` is the
+ * half's resource (sndx_buss_fx.c) */
+int FUN_00ec18b0(u32 half, const Patch00efba20 *patch, u32 handle); /* derived name */
+
+/* derived names: the patch `patch` (or the one named `name`: nothing to do
+ * for an empty name, line 1061 reports an unknown one) of the resource of
+ * the half `half` applied to it: its size asked, the patch read into the
+ * stack, and its name kept as the second name of the scope's slot; the
+ * resource's object let go */
+// NONMATCHING: 620 bytes for 667, 181 instructions for 188 in the mini
+int FUN_00ec0c60(u32 half, u32 patch, const char *name) /* derived name */
+{
+    Record05a8df90 *record = D_5a8df90;
+    if (!record)
+        return -3;
+    RecordHalf05a8df90 &place = record->halves[half];
+    if (name && sameString(name, D_15251ec))
+        return 0;
+    Object00efb0a0 *object;
+    int result = FUN_00efab60(place.id, &object);
+    if (result < 0)
+        return result;
+    FUN_00efb0a0(object);
+    if (name) {
+        const int index = FUN_00efb8e0(object, name);
+        if (index < 0) {
+            result = FUN_00ec1170(index, 0, 1061, D_15c1afb, name);
+            goto release;
+        }
+        patch = index;
+    }
+    size_t size;
+    result = FUN_00efba20(object, patch, 0, &size);
+    if (result >= 0) {
+        Patch00efba20 *info = static_cast<Patch00efba20 *>(alloca(size));
+        FUN_00efba20(object, patch, info, 0);
+        result = FUN_00ec18b0(half, info, place.id);
+        BussFxSlot00ebff80 *slot = &place.slots[info->scope];
+        copyName(slot->name70, info->name ? info->name : D_15251ec, sizeof(slot->name70));
+    }
+release:
+    sndxObjectReadUnlock(object);
+    sndxObjectRelease(object);
+    return result;
 }
 
 /* derived names: the patch `patch` (or the one named `name`, line 858
