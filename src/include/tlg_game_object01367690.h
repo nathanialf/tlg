@@ -18,6 +18,15 @@ struct Element01367690 { /* derived name */
     Ref00503fb0<Object016b9108> reference; /* +0x8 */
 };
 
+/* derived names: the walker's elements and its edges behind them, one record: FUN_007a5270 is handed
+ * the address of the whole (the walker's +0x298, 0x78f2fd) and reads the edges at +0x18 of it
+ * (0x7a52a2). The edges are inferred to be borrowed: the reset drops no edge's support
+ * (FUN_01367690) */
+struct Edges007a5270 { /* derived name */
+    Array05943280<Element01367690> elements;
+    PathPoint00b0bbf0 *edges; /* +0x18 */
+};
+
 /* derived names: the walker: flags at +0x2, an id at +0x8, two sides at
  * +0x30, where its answers go at +0x1c0, a reach at +0x28c and its edges at
  * +0x2b0. FUN_01367690 resets it (leaf_01367690.cpp); the body's at +0x53c0
@@ -32,7 +41,7 @@ struct Object01367690 { /* derived name */
     {
         for (unsigned i = 0; i < edgeCount; ++i) {
             const Object016b9108 *held = object.get();
-            if (edges[(int)i].support.is(value, held))
+            if (route.edges[(int)i].support.is(value, held))
                 return i;
         }
         return -1;
@@ -59,11 +68,8 @@ struct Object01367690 { /* derived name */
     u8 unknown280[0xc];
     float reach; /* +0x28c */
     u8 unknown290[0x8];
-    Array05943280<Element01367690> elements; /* +0x298 */
-    /* +0x2b0, +0x2b8: the edges and their number, inferred to be borrowed: the reset clears the
-     * number and drops no edge's support (FUN_01367690) */
-    PathPoint00b0bbf0 *edges;
-    unsigned edgeCount;
+    Edges007a5270 route; /* +0x298: its edges at +0x2b0 */
+    unsigned edgeCount;  /* +0x2b8: the number of the edges, cleared by the reset (FUN_01367690) */
     u8 unknown2bc[0x18];
     /* +0x2d4: the reach FUN_007a5d90 is asked with beside the edges, 0x24 behind them as the body's
      * +0x46f4 is behind its path at +0x46d0; read through the walker's own register (0x78f310, the

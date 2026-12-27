@@ -130,3 +130,10 @@ _Z9alongSideRK7Float4ARK6Float4
 _Z7towardsRK10Float4Datab
 # The report of the misses, a function of func_00a682a0.cpp, inlined in FUN_00a69120 (0xa697bc to 0xa69834); inferred, no second site: the flag at 0xa69647 to 0xa697c0 comes only with it:
 _Z20reportMisses00a69120PKvbRK13Array01343a80IiEPKS1_I14Record01344560ERK7Float4ASB_
+# The slot of a global, a function of leaf_00daf320.cpp, inlined in FUN_00da7fc0 (0xda821d to 0xda85e3); inferred from the frame:
+_Z10globalSlotP14Object016bb0c0j
+# The two points past a line's last one, a function of leaf_00ab4eb0.cpp, inlined in FUN_00ab4eb0 (0xab4ed1 to 0xab50fa); inferred, no second site: the tests' order at 0xab4ec9 and 0xab4ed1 comes only with it:
+_Z18extendLine00ab4eb0P13Array05943280I7Float4AEi
+# The step back over a chunk stack, functions of leaf_00daf320.cpp, inlined in the three backward walks (0xda6c90, 0xdaca80, 0xdb1e40):
+_ZN10ChunkStackI18Expression016bb0c0Li4ELi2EE8previousENS1_12BackIteratorE
+_ZN10ChunkStackI18BlockScope016bb0c0Li16ELi2EE8previousENS1_12BackIteratorE

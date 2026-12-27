@@ -24,6 +24,51 @@ int stringConstant(Object016bb0c0 *self, void *string)
     return FUN_00da9130(self, &constant);
 }
 
+/* derived name: the slot of a global in the function cache of globals: the
+ * one its table holds, else two nil constants are added for it and the
+ * first one is set in the table */
+u32 globalSlot(Object016bb0c0 *self, u32 index)
+{
+    ScriptFunction016bb0c0 *fs = self->functions.top;
+    HksObject key;
+    key.value.integer = index;
+    key.type = 2;
+    HksObject found = FUN_00d9bf30(static_cast<HksTable *>(fs->unknown10), &key);
+    u32 slot;
+    if ((found.type & 0xf) == 2) {
+        slot = found.value.boolean;
+    } else {
+        HksObject nil;
+        nil.type = 0;
+        slot = fs->constants.push(nil);
+        self->functions.top->constants.push(nil);
+        HksObject value;
+        value.value.integer = slot;
+        value.type = 2;
+        FUN_00d9c0e0(static_cast<HksTable *>(fs->unknown10),
+                     reinterpret_cast<lua_State *>(self->state), &key, &value);
+    }
+    return slot;
+}
+
+/* derived name: the step back of a walk over the chunks */
+template <class T, int N, int Kept>
+typename ChunkStack<T, N, Kept>::BackIterator ChunkStack<T, N, Kept>::previous(BackIterator it)
+{
+    T *e = it.get();
+    if (e == it.chunk->start) {
+        it.chunk = it.chunk->prev;
+        it.element = it.chunk ? it.chunk->start + (N - 1) : 0;
+    } else
+        it.element = e - 1;
+    return it;
+}
+
+template ChunkStack<Expression016bb0c0, 4>::BackIterator
+    ChunkStack<Expression016bb0c0, 4>::previous(BackIterator);
+template ChunkStack<BlockScope016bb0c0, 16>::BackIterator
+    ChunkStack<BlockScope016bb0c0, 16>::previous(BackIterator);
+
 void FUN_00daf320(Object016bb0c0 *self) /* derived name */
 {
     codeABx(self, 0x19, self->functions.top->freeRegister, numberConstant(self, 1.0f));

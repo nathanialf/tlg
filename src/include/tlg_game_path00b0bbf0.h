@@ -46,7 +46,10 @@ struct PathPoint00b0bbf0 { /* derived name */
     int hasPrevious;   /* +0x5c */
     int next;          /* +0x60 */
     int previous;      /* +0x64 */
-    u8 unknown68[0x8];
+    /* +0x68, +0x6c: whether the next and the previous one are walked forward from here (0x7a53f5,
+     * 0x7a53c1, 0x7a542b) */
+    int nextForward;
+    int previousForward;
     /* +0x70: what a component is searched for from (FUN_00755ac0); its rotation in the world is
      * kept with a walker's answers (0x75922a, 0x75922e) */
     Object016b85e0 *node;

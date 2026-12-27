@@ -14,11 +14,6 @@ int FUN_00cb7d00(const Type00503fb0 *type, unsigned key, Property00e78f90 *prope
  * leaves through the property's cleanup (`mov ebx, 2`, then `test ebx,
  * ebx; jne` after the names' releases). The loop is unswitched on `set` at
  * the unit stage, where the search is a call; the link inlines it in both */
-// NONMATCHING: 874 bytes for 842 in a mini with enumeration00e78f90.cpp (7 compiles, rounds 1390B
-// and 1397B): with the flags' address worked out before the kind test and a `break` out of the
-// loop, the streams are equal but for the search's -1, still tested after the inlined search
-// (`test ecx, ecx; js`, twice, one per unswitched copy) and the alignment nop after it: next, a
-// search whose found arm is control flow (the base leaves the inlined loop straight into the store)
 void FUN_00726360(const NamedObject00726360 *entries, unsigned count, const Name &value, int set)
 {
     for (const NamedObject00726360 *entry = entries, *end = entries + count; entry != end;
@@ -31,13 +26,13 @@ void FUN_00726360(const NamedObject00726360 *entries, unsigned count, const Name
                 reinterpret_cast<unsigned *>(reinterpret_cast<char *>(object) + property.offset);
             const Enumeration00e78f90 *enumeration = property.enumeration;
             if (enumeration && enumeration->kind == 1) {
-                const int bit =
-                    static_cast<const Object016c7020 *>(enumeration)->indexOf(value.index);
-                if (bit >= 0) {
+                const unsigned flag =
+                    static_cast<const Object016c7020 *>(enumeration)->bit(value.index);
+                if (flag) {
                     if (set)
-                        *flags |= 1u << bit;
+                        *flags |= flag;
                     else
-                        *flags &= ~(1u << bit);
+                        *flags &= ~flag;
                     break;
                 }
             }

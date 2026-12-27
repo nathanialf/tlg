@@ -70,6 +70,25 @@ class Base016cefb0_38 /* derived name */
 
 class Object05832ea8; /* leaf_01393820.cpp */
 
+/* The six values at +0x64: cleared as one block of 24 bytes ahead of the zeros
+ * at +0x80 (FUN_00b383d0, 0xb385f3 and 0xb385f8 against 0xb38600); the last
+ * three are copied together from the source (FUN_01393820, 0x13938f2 to
+ * 0x139390d). Field names derived. */
+struct Motion016cefb0 /* derived name */
+{
+    Motion016cefb0()
+        : unknown0(0), unknown4(0.0f), unknown8(0), unknownc(0), unknown10(0.0f), unknown14(0)
+    {
+    }
+
+    int unknown0;    /* +0x0 */
+    float unknown4;  /* +0x4 */
+    int unknown8;    /* +0x8 */
+    int unknownc;    /* +0xc */
+    float unknown10; /* +0x10 */
+    int unknown14;   /* +0x14 */
+};
+
 class Object016cefb0 /* derived name */
     : public Object016cc6c0,
       public Base016cefb0_28,
@@ -83,9 +102,7 @@ class Object016cefb0 /* derived name */
      * copied (the two read after the clears are stored) */
     Object016cefb0(Object016b57c0 *owner, const Request016cefb0 &request)
         : Object016cc6c0(owner, request), Base016cefb0_38(request.unknown10, request.unknown18),
-          unknown50(request.unknown20), unknown58(owner), unknown64(0), unknown68(0.0f),
-          unknown6c(0), unknown70(0), unknown74(0.0f), unknown78(0), unknown80(0.0f),
-          unknown84(0.0f)
+          unknown50(request.unknown20), unknown58(owner), unknown80(0.0f), unknown84(0.0f)
     {
         unknown60 = owner->collisionY != 0;
         wholeScale = static_cast<Object016b5860 *>(owner->linked)->wholeScale;
@@ -109,7 +126,7 @@ class Object016cefb0 /* derived name */
     void FUN_0137ba70(int bits);
 
   private:
-    /* +0x70, +0x74 and +0x78 from the target when it is of the type at
+    /* the motion's last three (+0x70 on) from the target when it is of the type at
      * 0x5832ea8 (leaf_01393820.cpp) */
     void keepSource(const Object05832ea8 *source); /* derived name */
 
@@ -124,14 +141,9 @@ class Object016cefb0 /* derived name */
     /* +0x58: the information object that made this one (FUN_00b383d0's
      * this); FUN_013939a0 does nothing without it */
     Object016b57c0 *unknown58;
-    int unknown60;    /* +0x60: its collisionY set; FUN_01393820 ors it into +0x48's flags */
-    int unknown64;    /* +0x64 */
-    float unknown68;  /* +0x68 */
-    int unknown6c;    /* +0x6c */
-    int unknown70;    /* +0x70 */
-    float unknown74;  /* +0x74 */
-    int unknown78;    /* +0x78 */
-    float wholeScale; /* +0x7c: the linked object's (ParticleGenerateObjectInformation) */
+    int unknown60;         /* +0x60: its collisionY set; FUN_01393820 ors it into +0x48's flags */
+    Motion016cefb0 motion; /* +0x64 */
+    float wholeScale;      /* +0x7c: the linked object's (ParticleGenerateObjectInformation) */
     float unknown80; /* +0x80: a sum (FUN_01393b00: `vaddss xmm0, xmm0, [r14 + 0x80]`, 0x1395655) */
     float unknown84; /* +0x84: cleared by FUN_01393820; a float to FUN_01393b00 (0x13954c3) */
     u8 unknown88[8];

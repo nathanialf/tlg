@@ -207,10 +207,18 @@ void FUN_00a6f1b0(Found00a6f1b0 *found, int index, int side, u32 number, void *a
                 continue;
 
             if (meeting.along == nearest) {
-                /* known where the nearest one is not (0xa706cc to 0xa706e2, asked again at 0xa708c0);
-                 * where that does not settle it, by the turns (0xa706e8 to 0xa706ed) */
-                const bool isWorse = meeting.known && !nearestKnown;
-                if (!isWorse && (meeting.known || !nearestKnown)) {
+                /* known where the nearest one is not (0xa706cc to 0xa706e2, asked again at 0xa708c0),
+                 * or the other way round (0xa706e8 to 0xa706ed); where neither holds, by the turns
+                 * (0xa70be5) */
+                const bool isKnown = meeting.known != 0;
+                const bool isNearestUnknown = nearestKnown == 0;
+                const bool isWorse = isKnown && isNearestUnknown;
+                const bool isBetter = !(isKnown || isNearestUnknown);
+                const bool isDecided = isWorse || isBetter;
+                if (isDecided) {
+                    if (isWorse)
+                        continue;
+                } else {
                     /* the two angles (0xa709cf, 0xa70a7e), then each put in its half of the whole
                      * turn (0xa70a89 to 0xa70be1) */
                     const Float4A &bestWay = path->at(best.index).unknown80;
@@ -226,8 +234,6 @@ void FUN_00a6f1b0(Found00a6f1b0 *found, int index, int side, u32 number, void *a
                         turn = 6.2831853f - turn;
                     if (bestTurn <= turn)
                         continue; /* 0xa70be5, 0xa70be9 */
-                } else if (isWorse) {
-                    continue;
                 }
             }
             best.index = meeting.index;

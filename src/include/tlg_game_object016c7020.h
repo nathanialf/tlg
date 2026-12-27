@@ -43,11 +43,11 @@ class Object016c7020 : public Enumeration00e78f90 /* derived name */
     void set(const Name &name, unsigned index, u32 flags, int value);
     u32 bits(const char *list) const;
 
-    /* the index of the flag a value names, or -1 (enumeration00e78f90.cpp).
+    /* the bit of the flag a value names, 0 for none (enumeration00e78f90.cpp).
      * Read out of line, as scriptKind is: the link inlines it at its calls
      * and the executable keeps no copy of it (FUN_00726360's two loops,
      * made at the unit stage around the call, each hold the search) */
-    int indexOf(const int &value) const; /* derived name */
+    u32 bit(const int &value) const; /* derived name */
 
     unsigned size() const /* derived name */
     {

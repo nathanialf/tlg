@@ -417,6 +417,8 @@ class Object016d5cb0 : public Part016d5ce0 /* derived name */
     void stepDrawnBack(); /* derived name (func_0113d440.cpp): behind that step (0x111f99e on) */
     void
     bendToHeld(); /* derived name (func_0113d440.cpp): in line in FUN_01114f30 (0x1120fda on) */
+    void
+    placeRoot(); /* derived name (func_0113d440.cpp): the same at three sites (0x111cff9, 0x1120f1f) */
     void drawToPose5(); /* derived name (func_0113d440.cpp): the same (0x1121e3f on) */
     void measureBend(); /* derived name (func_0113d440.cpp): the same (0x112228a on) */
 

@@ -54,10 +54,9 @@ struct Found00a6f1b0 { /* derived name */ /* field names derived */
     int index;                            /* +0x0 */
     float ratio; /* +0x4: where the asked one ends, along it (0xa715b1, 0xa7171b) */
     float along; /* +0x8: the place along that contact (0xa6a662) */
-    u8 padc[4];
     /* on the asked one and on that contact, in the contact's frame (+0x10: 0xa715d0; +0x20: 0xa6a474)
      * and in the world (+0x30: 0xa715b5; +0x40: 0xa6a41a): each copied as one 16-byte move (0xa70d41
-     * to 0xa70d73) */
+     * to 0xa70d73). No field stands at +0xc: that copy leaves it out */
     Vector013685a0 ownPlaces[2];
     Vector013685a0 places[2];
     int side;     /* +0x50: which of its two ends the way goes to (0xa6a408 to 0xa6a464) */

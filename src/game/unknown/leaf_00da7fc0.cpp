@@ -27,16 +27,9 @@ static inline void freeRegister(Object016bb0c0 *self, int reg)
  * for the last; a name the instances cannot be indexed with reported), any
  * other index by opcode 0x0c and two words after it; a call or varargs
  * made one value (FUN_00da77f0) */
-// NONMATCHING: 379 instructions for 375 single-unit (3 compiles): the cases, the records' loop (the last
-// index read before the first record's test) and the cache of globals are the base's; residual: the frame
-// (the base keeps the message next to the guard at -0x440 with the key in its slot and the nil constant at
-// -0x40, the type result below at -0x5c8; this build puts the type result on top), the one record's 0x54
-// word not merged with the upvalue's code() tail, the GETTABLE word built over B's register (this build
-// over C's), fs kept in rbx through the cache, and the message's size argument (FUN_00d95b60 in the module)
 void FUN_00da7fc0(Object016bb0c0 *self, Expression016bb0c0 *e)
 {
-    int kind = e->kind;
-    switch (kind) {
+    switch (e->kind) {
     case 6:
         e->kind = 13;
         break;
@@ -52,73 +45,51 @@ void FUN_00da7fc0(Object016bb0c0 *self, Expression016bb0c0 *e)
             break;
         }
         e->info = codeABx(self, self->unknown30 ? 0x5b : 6, 0, index);
-        ScriptFunction016bb0c0 *fs = self->functions.top;
-        HksObject key;
-        key.type = 2;
-        key.value.integer = index;
-        HksObject found = FUN_00d9bf30(static_cast<HksTable *>(fs->unknown10), &key);
-        u32 slot;
-        if ((found.type & 0xf) == 2) {
-            slot = found.value.boolean;
-        } else {
-            slot = fs->constants.count;
-            fs->constants.free->type = 0;
-            fs->constants.push();
-            HksObject nil;
-            nil.type = 0;
-            self->functions.top->constants.push(nil);
-            HksObject value;
-            value.type = 2;
-            value.value.integer = slot;
-            FUN_00d9c0e0(static_cast<HksTable *>(fs->unknown10),
-                         reinterpret_cast<lua_State *>(self->state), &key, &value);
-        }
-        codeABx(self, 0x4c, 0x14, slot);
+        codeABx(self, 0x4c, 0x14, globalSlot(self, index));
         e->kind = 12;
         break;
     }
     case 9:
-    case 10:
-        if (kind == 10) {
-            freeRegister(self, e->aux);
-            freeRegister(self, e->info);
-        } else {
-            freeRegister(self, e->info);
-            freeRegister(self, e->aux);
-        }
-        if (kind == 9 && (e->keyConstant.type & 0xf) == 4) {
+        freeRegister(self, e->info);
+        freeRegister(self, e->aux);
+        if ((e->keyConstant.type & 0xf) == 4) {
             HksString *name = static_cast<HksString *>(e->keyConstant.value.pointer);
             TypeResult016bb0c0 result;
             int check = FUN_00db1200(self, e->keyStructure, name, &result);
             if (check == 0) {
                 if (result.records.size() == 1) {
                     HksStructSlot *slot = result.records.start->slot;
-                    e->info = code(self, SCRIPT_ABC(0x54, 0, e->info, slot->index));
-                } else {
-                    e->info = codeABC(self, 0x55, 0, e->info, result.records.size() / 3);
-                    for (u32 i = 0; i / 3 < result.records.size() / 3; i += 3) {
-                        u32 last = result.records.start[i + 2].slot->index;
-                        HksStructSlot *first = result.records.start[i].slot;
-                        code(self, SCRIPT_ABC(0x4c, first ? first->index : 0, 0, last));
-                    }
-                    code(self,
-                         SCRIPT_ABC(0x4c,
-                                    result.records.start[result.records.size() - 1].slot->index, 0,
-                                    0));
+                    e->info = codeABC(self, 0x54, 0, e->info, slot->index);
+                    e->kind = 12;
+                    break;
                 }
+                e->info = codeABC(self, 0x55, 0, e->info, result.records.size() / 3);
+                for (u32 i = 0; i / 3 < result.records.size() / 3; i += 3) {
+                    u32 last = result.records.start[i + 2].slot->index;
+                    HksStructSlot *first = result.records.start[i].slot;
+                    code(self, SCRIPT_ABC(0x4c, first ? first->index : 0, 0, last));
+                }
+                code(self,
+                     SCRIPT_ABC(0x4c, result.records.start[result.records.size() - 1].slot->index,
+                                0, 0));
                 e->kind = 12;
                 break;
             }
             if (check == 2) {
-                char message[0x400];
-                FUN_00d95b60(message, sizeof(message), "Cannot index instances of '%s' with '%s'",
-                             e->keyStructure->name->data, name->data);
-                self->lexer->error(message);
+                indexError(self, e->keyStructure, name);
                 e->kind = 12;
                 break;
             }
         }
-        e->info = code(self, SCRIPT_ABC(0x0c, 0, e->info, e->aux));
+        e->info = codeABC(self, 0x0c, 0, e->info, e->aux);
+        code(self, SCRIPT_ABC(0x4c, 0, 0, 0));
+        code(self, SCRIPT_ABC(0x4c, 0, 0, 0));
+        e->kind = 12;
+        break;
+    case 10:
+        freeRegister(self, e->aux);
+        freeRegister(self, e->info);
+        e->info = codeABC(self, 0x0c, 0, e->info, e->aux);
         code(self, SCRIPT_ABC(0x4c, 0, 0, 0));
         code(self, SCRIPT_ABC(0x4c, 0, 0, 0));
         e->kind = 12;

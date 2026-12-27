@@ -170,7 +170,7 @@ void FUN_00b04920(Object016ac7c8 *self, Start00774760 *step); /* derived name */
  * (0x71e0db to 0x71e0ed). Not written; INFERRED from that one call, as the one above */
 void FUN_0073ea20(Object016ac7c8 *self, Start00774760 *step); /* derived name */
 
-Quaternion FUN_00725d60(const Quaternion &rotation, const Object0136b6f0 *limits);
+static Quaternion FUN_00725d60(const Quaternion &rotation, const Object0136b6f0 *limits);
 void FUN_00725f00(Object016cb318 *drawer, const Float4 *from, const Float4 *to, int kind,
                   void *owner);
 
@@ -957,14 +957,12 @@ void Object016ac7c8::FUN_00719c40(float elapsed)
                 const float aheadY = way.y * distance;
                 const float aheadZ = way.z * distance;
                 const Float4A up = turnedPoint(Float4A(VECTOR_Y), step.rotationd0.xyzw);
+                const float height = General_CondorLandingPlaceSensorHeight;
                 const Float4A ahead(aheadX + step.pointe0.x, aheadY + step.pointe0.y,
                                     aheadZ + step.pointe0.z, step.pointe0.w);
-                const float height = General_CondorLandingPlaceSensorHeight;
-                const Float4A top(ahead.x + up.x * height, ahead.y + up.y * height,
-                                  ahead.z + up.z * height, ahead.w);
+                const Float4A top = ahead + up * height;
                 const float under = General_CondorLandingPlaceSensorUnderDistance;
-                const Float4A bottom(ahead.x - up.x * under, ahead.y - up.y * under,
-                                     ahead.z - up.z * under, ahead.w);
+                const Float4A bottom = ahead - up * under;
                 Segment013cdc40 segment;
                 segment.start = top;
                 segment.dx = bottom.x - top.x;
@@ -1004,16 +1002,12 @@ void Object016ac7c8::FUN_00719c40(float elapsed)
                 const float stickAheadY = stickWay.y * stickDistance;
                 const float stickAheadZ = stickWay.z * stickDistance;
                 const Float4A stickUp = turnedPoint(Float4A(VECTOR_Y), step.rotationd0.xyzw);
+                const float stickHeight = General_CondorLandingPlaceSensorHeight;
                 const Float4A stickAhead(stickAheadX + step.pointe0.x, stickAheadY + step.pointe0.y,
                                          stickAheadZ + step.pointe0.z, step.pointe0.w);
-                const float stickHeight = General_CondorLandingPlaceSensorHeight;
-                const Float4A stickTop(stickAhead.x + stickUp.x * stickHeight,
-                                       stickAhead.y + stickUp.y * stickHeight,
-                                       stickAhead.z + stickUp.z * stickHeight, stickAhead.w);
+                const Float4A stickTop = stickAhead + stickUp * stickHeight;
                 const float stickUnder = General_CondorLandingPlaceSensorUnderDistance;
-                const Float4A stickBottom(stickAhead.x - stickUp.x * stickUnder,
-                                          stickAhead.y - stickUp.y * stickUnder,
-                                          stickAhead.z - stickUp.z * stickUnder, stickAhead.w);
+                const Float4A stickBottom = stickAhead - stickUp * stickUnder;
                 Segment013cdc40 stickSegment;
                 stickSegment.start = stickTop;
                 stickSegment.dx = stickBottom.x - stickTop.x;
@@ -1228,7 +1222,7 @@ void Object016ac7c8::FUN_0071f220(float elapsed)
 {
     ScopedLock059458a4 guard(lockad0);
     if (fabsf(elapsed) < 0.00001f || !node || !(node->unknown24 & 1)) {
-        FUN_01367fa0(unknownb50);
+        FUN_01367fa0(unknownb50.get());
         return;
     }
     Object016b85e0 *holder = node;
@@ -1267,7 +1261,7 @@ void Object016ac7c8::FUN_0071f220(float elapsed)
     Pose0077bac0 step(this, elapsed);
     Array01343a80<Ref00503fb0<Object016a7620>> messages;
     Ref00503fb0<Object016a7620> message;
-    while (FUN_0134d990(unknownb50, &message)) {
+    while (FUN_0134d990(unknownb50.get(), &message)) {
         messages.push(message);
         if (message.get()->second() == bodyc00.get()->name) {
             if (message.get()->first() == D_5826494)
@@ -1395,7 +1389,7 @@ void Object016ac7c8::FUN_007204d0(float elapsed)
     const int noTime = fabsf(elapsed) < 0.00001f;
     const int inactive = node ? !(node->unknown24 & 1) : 1;
     if (noTime | inactive) {
-        FUN_01367fa0(unknownb40);
+        FUN_01367fa0(unknownb40.get());
         return;
     }
     const NamedObject00726360 proxyFlags = {"CustomProxyFlags", this};
@@ -1465,8 +1459,8 @@ void Object016ac7c8::FUN_007204d0(float elapsed)
         /* one message for both queues: emptied at 0x720ad6, handed to the second at 0x721329,
          * released with the locals (0x724647) */
         Ref00503fb0<Object016a7620> message;
-        step.unknown158 = unknownb40->unknown44;
-        while (FUN_0134d990(unknownb40, &message)) {
+        step.unknown158 = unknownb40.get()->unknown44;
+        while (FUN_0134d990(unknownb40.get(), &message)) {
             messages.push(message);
             if (message.get()->second() == bodye80.get()->name) {
                 if (message.get()->first() == D_5826494)
@@ -1512,7 +1506,7 @@ void Object016ac7c8::FUN_007204d0(float elapsed)
         /* every message of the second (0x7216f0): the volume its third name names is held while the
          * character's arrays and its flags take it (0x7213b5) or let it go (0x721498); or its second
          * name is kept, when an object of the character's table has it (0x721950 to 0x7219d2) */
-        while (FUN_0134d990(unknownb48, &message)) {
+        while (FUN_0134d990(unknownb48.get(), &message)) {
             messages.push(message);
             if (message.get()->second() == holder->name &&
                 message.get()->first() == General_EventIdVolumeEnter) {
@@ -1880,11 +1874,8 @@ void Object016ac7c8::FUN_007204d0(float elapsed)
  * rotation (turned by its inverse), back to within the lean of up: none
  * (VECTOR_W) when it is already up, else the arc from up to it less the
  * lean, kept to [0, 180] degrees (called by FUN_00719c40 and FUN_007204d0) */
-// NONMATCHING: 414 bytes for 411: every instruction of the base's and one more, `mov rax, rbx`, the
-// result's address handed back. The base's is local (inferred) to the file of its two callers, FUN_00719c40
-// (0x71c448) and FUN_007204d0 (0x723e8b), which hand the result on as an operand of a product; the link drops
-// that copy there. It waits for one of them to be written (round 2486F).
-Quaternion FUN_00725d60(const Quaternion &rotation, const Object0136b6f0 *limits) /* derived name */
+static Quaternion FUN_00725d60(const Quaternion &rotation,
+                               const Object0136b6f0 *limits) /* derived name */
 {
     Quaternion out;
     out.xyzw = Float4A(VECTOR_W);

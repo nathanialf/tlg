@@ -13,9 +13,9 @@ extern Type00503fb0 *D_5832ff8;
  * object when it is a ParticleGenerateObjectInformation; then a particle
  * object (Object016cefb0, 0xa0 bytes) made for this information object and
  * the request, and returned */
-// NONMATCHING: 626 bytes for 627, 142/157 in a mini (round 2730C). Left: the eight zero bytes at +0x80
-// (0xb38600), stored here ahead of the zeros from +0x64 (0xb385f3), in the base behind them; the lock's
-// address in r15 and the queue in r12, where the base has r12 and r15 (0xb3840d, 0xb38464)
+// NONMATCHING: 626 bytes for 627, 145/157 in a mini (round 2732C). Left: registers alone: the lock's
+// address in r15 and the queue in r12, where the base has r12 and r15 (0xb3840d, 0xb38464); the one
+// byte is the locked compare's through r12
 void *Object016b57c0::slot9(void *context)
 {
     const Request016cefb0 *request = static_cast<const Request016cefb0 *>(context);

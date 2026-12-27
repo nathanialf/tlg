@@ -169,19 +169,19 @@ void FUN_00a67170(Array01343a80<Record01344560> *contacts, Array01343a80<u32> *f
                 /* the side goes through the plane: both corners put on it, and the place between
                  * them by their heights (0xa675cb to 0xa67682) */
                 if (count < 2) {
-                    const Float4A &normal = contact->frame.rows[1];
-                    /* each corner's way off the plane whole, then taken from it (0xa675cb to
-                     * 0xa675d5 ahead of 0xa675ea) */
-                    const Float4A lowOff = normal * lowHeight;
+                    /* each corner's way back to the plane whole, then put to it (0xa675cb to
+                     * 0xa675d5 ahead of 0xa675ea): along the up by the height negated, the up on
+                     * the products' left */
+                    const Float4A lowOff = up * -lowHeight;
                     Float4A lowFoot(low);
-                    setPoint(lowFoot, low.x - lowOff.x, low.y - lowOff.y, low.z - lowOff.z);
+                    setPoint(lowFoot, low.x + lowOff.x, low.y + lowOff.y, low.z + lowOff.z);
                     /* both sizes ahead of the high one's foot (the mask at 0xa67612, ahead of
                      * 0xa6761a), the high one's first: the low one stands first in the sum (0xa6763d) */
                     const float highSize = fabsf(highHeight);
                     const float lowSize = fabsf(lowHeight);
-                    const Float4A highOff = normal * highHeight;
+                    const Float4A highOff = up * -highHeight;
                     Float4A highFoot;
-                    setPoint(highFoot, high.x - highOff.x, high.y - highOff.y, high.z - highOff.z);
+                    setPoint(highFoot, high.x + highOff.x, high.y + highOff.y, high.z + highOff.z);
                     const float part = lowSize / (lowSize + highSize);
                     const Float4A place(lerpPoint(lowFoot, highFoot, part));
                     /* the answer first, stored behind the place (0xa676d5 to 0xa67710) */

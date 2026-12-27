@@ -5,6 +5,7 @@
 #define TLG_GAME_RECORD0136AD80_H
 
 #include "tlg_game_array01343a80.h"
+#include "tlg_game_object01367690.h"
 #include "tlg_math.h"
 #include "tlg_types.h"
 
@@ -41,5 +42,10 @@ struct Record0136ad80 { /* derived name */ /* field names derived */
     u8 unknown54[0x4];
     Array01343a80<u32> values; /* +0x58 */
 };
+
+/* derived name: the walker's edges walked from the record's point, the answer left in the record. The
+ * record goes in by address (0x78e834, 0x78f2fd); rcx and rdx are written ahead of any read
+ * (0x7a52ae, 0x7a52c2): two parameters */
+void FUN_007a5270(const Edges007a5270 *way, Record0136ad80 *record);
 
 #endif

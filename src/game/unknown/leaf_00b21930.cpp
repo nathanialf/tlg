@@ -12,9 +12,9 @@ void FUN_00b21930(Object01392d50 **simulation, const Ripple008f2f80 *ripple)
 {
     Lock059458a4 &simulationLock = (*simulation)->lock;
     simulationLock.lock();
-    Lock059458a4 &ripplesLock = (*simulation)->ripples.lock;
+    Lock059458a4 &ripplesLock = (*simulation)->queue.ripples.lock;
     ripplesLock.lock();
-    (*simulation)->ripples.push(*ripple);
+    (*simulation)->queue.ripples.push(*ripple);
     ripplesLock.unlock();
     simulationLock.unlock();
 }

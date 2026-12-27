@@ -7,17 +7,6 @@
 int FUN_00db1200(Object016bb0c0 *self, HksStructurePrototype *structure, void *name,
                  TypeResult016bb0c0 *result);
 
-/* derived name: reports a name the instances of a structure cannot be
- * indexed with */
-static inline void indexError(Object016bb0c0 *self, HksStructurePrototype *structure,
-                              HksString *name)
-{
-    char message[0x400];
-    FUN_00d95b60(message, sizeof(message), "Cannot index instances of '%s' with '%s'",
-                 structure->name->data, name->data);
-    self->lexer->error(message);
-}
-
 /* derived name: codes the method of a name on an object declared a
  * structure, in the register func: by the records of the slot the name
  * declares (0x56 with one record's word, else 0x57 with their count by

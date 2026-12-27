@@ -738,6 +738,7 @@ static inline int codeABC(Object016bb0c0 *self, int op, int a, int b, int c)
  * the link inlines them, after each caller's unit has marked its own calls
  * tail calls, as 0xda87e0's `jmp` to FUN_00da88a0 shows) */
 int numberConstant(Object016bb0c0 *self, float number);
+u32 globalSlot(Object016bb0c0 *self, u32 index); /* derived name */
 int stringConstant(Object016bb0c0 *self, void *string);
 
 /* derived name: the local variable of an active index */
@@ -770,6 +771,18 @@ static inline void declareLocal(Object016bb0c0 *self, const char *name, size_t l
 {
     FUN_00daba60(self, FUN_00dd0a60(&self->state->global->strings, self->state, name, length),
                  index, type, 0);
+}
+
+/* derived name: reports a name the instances of a structure cannot be
+ * indexed with: a value read (FUN_00da7fc0, 0xda8158) and a method called
+ * (FUN_00da8a80) */
+static inline void indexError(Object016bb0c0 *self, HksStructurePrototype *structure,
+                              HksString *name)
+{
+    char message[0x400];
+    FUN_00d95b60(message, sizeof(message), "Cannot index instances of '%s' with '%s'",
+                 structure->name->data, name->data);
+    self->lexer->error(message);
 }
 
 /* derived name: reports a count over its limit (Lua's luaY_checklimit and

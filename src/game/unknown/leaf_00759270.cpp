@@ -119,7 +119,7 @@ void Object01367690::FUN_00759270(Member01367690 *target, int index, const PathP
                                   const Float4A &d)
 {
     FUN_00758e20(target, index, ends, a, b, c, d);
-    const PathPoint00b0bbf0 &edge = edges[index];
+    const PathPoint00b0bbf0 &edge = route.edges[index];
     {
         Request00759270 request;
         request.index = index;
@@ -127,7 +127,7 @@ void Object01367690::FUN_00759270(Member01367690 *target, int index, const PathP
         request.point = target->unknown0;
         request.flags = id;
         request.reach = reach;
-        FUN_007a5aa0(edges, &request);
+        FUN_007a5aa0(route.edges, &request);
         target->unknown64[4] = request.found;
     }
     {
@@ -137,7 +137,7 @@ void Object01367690::FUN_00759270(Member01367690 *target, int index, const PathP
         request.point = target->unknown0;
         request.flags = id;
         request.reach = reach;
-        FUN_007a5aa0(edges, &request);
+        FUN_007a5aa0(route.edges, &request);
         target->unknown64[5] = request.found;
     }
 }

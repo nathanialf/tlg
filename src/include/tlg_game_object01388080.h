@@ -592,7 +592,10 @@ struct World05938c40 : public Object016b85e0 { /* derived name */
      * world under the array's lock (FUN_013bbee0, the lock word at +0x31c,
      * 0x13bbf11) */
     Array01343a80<Ref00503fb0<Object016b9108>> references;
-    u8 unknown320[0x8338 - 0x320]; /* +0x320: not traced */
+    /* +0x320: what the world's own pass and those of its trees add up to
+     * (FUN_00d8d490: stored at 0xd8d7d6, added to at 0xd8dc49 and by its jobs) */
+    int updated;                   /* derived name */
+    u8 unknown324[0x8338 - 0x324]; /* +0x324: not traced */
     /* +0x8338: the entries FUN_00c56e70 appends under the array's lock
      * (+0x834c, 0xc56ec2) */
     Array01343a80<Event00c56e70> events;

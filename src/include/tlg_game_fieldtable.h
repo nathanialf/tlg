@@ -44,10 +44,12 @@ class Words0057ca430 : public Object016b9108 /* derived name */
         return (source && mode != 1 && mode != 2) ? source->table->words : own;
     }
 
-    /* the word at an index (zero-extended at 0x75e923) */
+    /* the word at an index (zero-extended at 0x75e923), the words chosen before the index is
+     * widened (0x7260ea, behind the choice's end at 0x7260e7) */
     unsigned word(unsigned index) const /* derived name */
     {
-        return words()[index];
+        const unsigned *chosen = words();
+        return chosen[index];
     }
 
     /* the value of one of the table's fields in the word at an index: the field's number is read

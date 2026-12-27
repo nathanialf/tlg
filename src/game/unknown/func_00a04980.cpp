@@ -28,26 +28,23 @@ struct End00a04750 : Object016b9108 { /* derived name */
  * when that is its second end). A copy goes to the dispatcher at 0x59396d0,
  * deleted when no receiver kept it. Nothing is posted when both ends or
  * neither are on side 1. */
-// NONMATCHING: 558 bytes for 558, 111/125 in a mini (round 2730C). Left: registers: the base has the second
-// end in rcx and the first in rdi (0xa04775, 0xa04779) and moves the end the message is sent from into rsi;
-// here the two are the other way round
+// NONMATCHING: 558 bytes for 558, 123/125 in a mini (round 2732C). Left: one instruction's place: the
+// record's copy for the call (`mov rsi, rax`, 0xa0480b) stands ahead of the third name's `lock inc`
+// (0xa0480e) in the base and behind it here; the last scheduler places it
 void FUN_00a04750(const Record008e3510 *record) /* derived name */
 {
-    Object016b9108 *first = record->first.get();
-    Object016b9108 *second = record->second.get();
-    Object016b9108 *from, *to;
-    int reversed;
-    if (static_cast<End00a04750 *>(first)->side == 1) {
-        if (static_cast<End00a04750 *>(second)->side == 1)
+    Object016b9108 *to = record->second.get();
+    Object016b9108 *from = record->first.get();
+    int reversed = 0;
+    if (static_cast<End00a04750 *>(from)->side == 1) {
+        if (static_cast<End00a04750 *>(to)->side == 1)
             return;
-        from = first;
-        to = second;
-        reversed = 0;
     } else {
-        if (static_cast<End00a04750 *>(second)->side != 1)
+        if (static_cast<End00a04750 *>(to)->side != 1)
             return;
-        from = second;
-        to = first;
+        Object016b9108 *sender = to;
+        to = from;
+        from = sender;
         reversed = 1;
     }
     Object016ce088 message(D_58265d0, from->name, Name());

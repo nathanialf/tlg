@@ -72,9 +72,9 @@ class Object05832eb0 : public Object016b9108 /* derived name */
  * to 0x139390d; the last read back for the division) */
 inline void Object016cefb0::keepSource(const Object05832ea8 *source)
 {
-    unknown70 = source->unknown28;
-    unknown78 = source->unknown30;
-    unknown74 = source->unknown24;
+    motion.unknownc = source->unknown28;
+    motion.unknown14 = source->unknown30;
+    motion.unknown10 = source->unknown24;
 }
 
 /* derived names: slot 4 of the vtable at 0x16cefb0 and, through the thunk
@@ -111,13 +111,13 @@ int Object016cefb0::FUN_01393820()
                 return 1;
             Object05832ea8 *source = static_cast<Object05832ea8 *>(target);
             keepSource(source);
-            unknown68 =
-                fabsf(generator->unknown34 * 4.0f * (1.0f / unknown74) + generator->unknown30);
+            motion.unknown4 = fabsf(generator->unknown34 * 4.0f * (1.0f / motion.unknown10) +
+                                    generator->unknown30);
         } else {
             if (!target || !target->isKindOf(D_5832eb0))
                 return 1;
-            unknown78 = 0;
-            unknown68 = static_cast<Object05832eb0 *>(target)->unknown28;
+            motion.unknown14 = 0;
+            motion.unknown4 = static_cast<Object05832eb0 *>(target)->unknown28;
         }
     }
     unknown84 = 0.0f;

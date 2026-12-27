@@ -35,7 +35,8 @@ void Object016ad548::slot17(Pose0077bac0 *pose)
     Object01367690 &walker = unknown68->walker53c0;
     Member01367690 &member = walker.member1c0;
     if (index != -1)
-        walker.FUN_00759270(&member, index, &walker.edges[index], point, turn.xyzw, point, last);
+        walker.FUN_00759270(&member, index, &walker.route.edges[index], point, turn.xyzw, point,
+                            last);
     const GameObjectExt *component =
         static_cast<const GameObjectExt *>(FUN_0075d110(held->node, D_5818360, 1));
     if (component && component->name58.index != 0)

@@ -28,8 +28,8 @@ void Object0134b370::search(Mesh00912740 *mesh, Object0134b370 *query, const Flo
     query->unknown10 = from;
     query->unknown20 = to;
     query->unknown70 = 0.2f;
-    const Float4A extent(mesh->extent);
-    const Float4A center(mesh->center);
+    const Float4A extent(mesh->scale);
+    const Float4A center(mesh->unknown120);
     const Float4A nearOffset = from - center;
     const Float4A farOffset = to - center;
     query->unknown50.set(largerOf(extent.x, magnitudeOf(nearOffset.x) + 3.0f),

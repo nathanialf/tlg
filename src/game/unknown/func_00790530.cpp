@@ -46,14 +46,6 @@ void FUN_00774fd0(Object0136b4f0 *sides, const Float4A &rotation, const Float4A 
 
 Object01343880 *FUN_0075d110(Object016b85e0 *node, const Name &name, int active); /* derived name */
 
-/* the walker's elements asked with a record, which goes in by address
- * (0x78e834, 0x78f2fd: rdi the elements at +0x298 of the walker, rsi the
- * record; the function writes rcx and rdx in its entry block, 0x7a52ae and
- * 0x7a52c2, ahead of any read of them: two parameters); the answer comes
- * back in the record */
-void FUN_007a5270(Array05943280<Element01367690> *elements,
-                  Record0136ad80 *record); /* derived name */
-
 /* derived names: the rotation whose axes are a direction (turned to the
  * side of a reference direction), the up axis, and the two crosses between:
  * the matrix's rows are the cross of the direction with the up axis, the
@@ -201,7 +193,7 @@ void Object016ad548::slot6(const Start00774760 *start)
     unknown68->unknownc00->setUnknown64(unknown68->unknownb0c);
     Object01367690 &walker = unknown68->walker53c0;
     if (slot22()) {
-        const PathPoint00b0bbf0 &edge = walker.edges[walker.member1c0.unknown58];
+        const PathPoint00b0bbf0 &edge = walker.route.edges[walker.member1c0.unknown58];
         Float4A point;
         point = walker.member1c0.unknown0.unaligned();
         FUN_0078ecf0(&edge, point);
@@ -219,9 +211,9 @@ void Object016ad548::slot6(const Start00774760 *start)
     /* the walker's edge is read once as an integer (0x78e4b9), widened for the element (0x78e4d5),
      * kept in the frame (0x78e4cf) and read from there for the record (0x78e7a2) */
     const int current = walker.member1c0.unknown58;
-    const PathPoint00b0bbf0 &way = walker.edges[current];
+    const PathPoint00b0bbf0 &way = walker.route.edges[current];
     /* taken ahead of the record (0x78e752, 0x78e772), read for the request (0x78e7b1) */
-    Array05943280<Element01367690> &elements = walker.elements;
+    const Edges007a5270 &route = walker.route;
     bool counted = true;
     if (unknown68->unknown1c18 == 25)
         counted = unknown68->unknown678 == 3 && 0.00001f < unknown68->position.y;
@@ -267,8 +259,8 @@ void Object016ad548::slot6(const Start00774760 *start)
         record.target = *aim;
         record.id = walker.id;
         record.unknownc = 0.1f;
-        FUN_007a5270(&elements, &record);
-        const PathPoint00b0bbf0 &found = walker.edges[record.found];
+        FUN_007a5270(&route, &record);
+        const PathPoint00b0bbf0 &found = walker.route.edges[record.found];
         /* the point found is copied lane by lane into an aligned local at [rbp-0xb0]
          * (0x78e868, 0x78e881, 0x78e887, 0x78e891), handed on by its address (0x78e84c)
          * and read for the share behind the side's lanes (each product has the point's
@@ -286,7 +278,7 @@ void Object016ad548::slot6(const Start00774760 *start)
         unknown130 = static_cast<u32>(part * found.length / walker.step);
     }
     const int index = walker.indexOfEdge(link100.unknown0, link100.held8);
-    const PathPoint00b0bbf0 &edge = walker.edges[index];
+    const PathPoint00b0bbf0 &edge = walker.route.edges[index];
     /* taken ahead of the call (0x78eb22), kept over it and the choice, handed on at 0x78ec0c */
     const Float4A &startRotation = start->rotationd0.xyzw;
     Float4 rotation;
@@ -370,13 +362,13 @@ void Object016ad548::slot9(const Start00774760 *step)
     const Held00773d80 *held = step->unknown58;
     Object01367690 &walker = unknown68->walker53c0;
     /* taken ahead of the search too (0x78efe4), read behind it (0x78f298) */
-    Array05943280<Element01367690> &elements = walker.elements;
+    const Edges007a5270 &route = walker.route;
     const int index = walker.indexOfEdge(link100.unknown0, link100.held8);
     if (index == -1)
         return;
     unknown68->rotation.xyzw = step->rotation80;
     unknown68->position = step->point90;
-    const PathPoint00b0bbf0 &edge = walker.edges[index];
+    const PathPoint00b0bbf0 &edge = walker.route.edges[index];
     const float distance = link100.distance;
     /* made in the record's scope (0x78f224) and not given back with it: the record's slot, the point's
      * and the joint's are taken again behind its end (0x78ff2f, 0x790006, 0x79000d), this one's
@@ -422,12 +414,12 @@ void Object016ad548::slot9(const Start00774760 *step)
         record.target = Float4A(point);
         record.id = walker.id;
         record.unknownc = fabsf(step->unknown74);
-        FUN_007a5270(&elements, &record);
+        FUN_007a5270(&route, &record);
         /* read once (0x78f302) and kept over the calls (0x78f326) for the test at 0x78f8a9 */
         const int foundIndex = record.found;
-        const PathPoint00b0bbf0 &found = walker.edges[foundIndex];
+        const PathPoint00b0bbf0 &found = walker.route.edges[foundIndex];
         Float4A up;
-        FUN_007a5d90(&up.x, walker.edges, foundIndex, record.unknown50, 0, walker.edgeReach,
+        FUN_007a5d90(&up.x, walker.route.edges, foundIndex, record.unknown50, 0, walker.edgeReach,
                      record.unknown34);
         const bool rising = alongSide(reference, found.side) >= 0.0f;
         /* the first end is chosen and copied (0x78f3c5, 0x78f3c9) ahead of the second's choice

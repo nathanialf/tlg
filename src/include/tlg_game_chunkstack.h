@@ -75,21 +75,6 @@ template <class T, int N, int Kept = 2> struct ChunkStack {
             return e;
         }
 
-        /* derived name: steps back to the element before, the last of the
-         * chunk before from a chunk's first; null before the first chunk; a
-         * null place stays (`test rdx, rdx` on the free element, 0xdb1e0d) */
-        void prev()
-        {
-            T *e = get();
-            if (e) {
-                if (e == chunk->start) {
-                    chunk = chunk->prev;
-                    element = chunk ? chunk->start + (N - 1) : 0;
-                } else
-                    element = e - 1;
-            }
-        }
-
         /* derived name: the walk's end: the stack's next free element */
         T *end() const
         {
@@ -100,6 +85,29 @@ template <class T, int N, int Kept = 2> struct ChunkStack {
         {
             element = 0;
             chunk = 0;
+        }
+    };
+
+    /* derived name: a place in a walk of the stack from its top down: the
+     * element and its chunk; the next free element, tested once (0xda6c49,
+     * 0xdaca49, 0xdb1e0d), stepped back; null for an empty stack */
+    struct BackIterator {
+        void *element;
+        Chunk *chunk;
+
+        explicit BackIterator(ChunkStack *stack) : element(0), chunk(0)
+        {
+            if (stack->top) {
+                chunk = stack->current;
+                element = stack->free;
+                if (element)
+                    *this = previous(*this);
+            }
+        }
+
+        T *get() const
+        {
+            return static_cast<T *>(element);
         }
     };
 
@@ -131,16 +139,18 @@ template <class T, int N, int Kept = 2> struct ChunkStack {
 
     /* derived name: the place of the element on top: the next free one's,
      * stepped back; null for an empty stack */
-    Iterator last()
+    BackIterator last()
     {
-        Iterator it(this);
-        if (top) {
-            it.chunk = current;
-            it.element = free;
-            it.prev();
-        }
-        return it;
+        return BackIterator(this);
     }
+
+    /* derived name: the place of the element before one, the last of the
+     * chunk before from a chunk's first; null before the first chunk.
+     * Taken and handed back by value: no address of the place leaves the
+     * walk (the calls behind it are jumps: 0xdacadc, 0xda6e9e). Defined in
+     * leaf_00daf320.cpp: the link inlines it (the walks at 0xda6c90,
+     * 0xdaca80 and 0xdb1e40) */
+    static BackIterator previous(BackIterator it);
 
     /* derived name: pushes an element, the next free one moving to the next
      * chunk (allocated and linked after the one in use when there is none)

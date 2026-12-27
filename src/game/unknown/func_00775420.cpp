@@ -12,6 +12,7 @@
 #include "tlg_game_object016ad868.h"
 #include "tlg_game_object016ad9f8.h"
 #include "tlg_game_object016adc50.h"
+#include "tlg_game_object016cb5f0.h"
 #include "tlg_game_mover0059d4e0.h"
 #include "tlg_game_part0134af20.h"
 #include "tlg_math.h"
@@ -56,10 +57,10 @@ Object00774560::Object00774560(const Name &name) : Object016b9108(name), unknown
 }
 
 Record00774db0::Record00774db0()
-    : StartOs(lanes(VECTOR_W)), ViaOs(lanes(VECTOR_W)), EndOs(lanes(VECTOR_W))
+    : StartOs(alignedLanes(VECTOR_W)), ViaOs(alignedLanes(VECTOR_W)), EndOs(alignedLanes(VECTOR_W))
 {
-    member30.reset();
-    membere0.reset();
+    queries[0].reset();
+    queries[1].reset();
 }
 
 /* derived names: slot 6 of the vtable at 0x16acd78 (FUN_00774760) and of
@@ -286,10 +287,8 @@ float FUN_0134bb20(const Float4A &rotation, Float4A &axis);              /* deri
  * the pose's group named as +0xe4: set when the member is first found, from
  * the rotation between this file's VECTOR_Y and VECTOR_Y turned back by the
  * pose's rotation after the body's (the product's conjugate, w kept), then
- * lowered by the pose's step times +0xe8 to no less than zero */
-// NONMATCHING: 91/103 single-unit, 428 bytes as the base's (round 1194C, 3 compiles): the rotation's slot and
-// its copy's are swapped (the base fills -0x80 and copies it to -0x70; func_00751590.cpp's 0x7518ce has the same
-// open residual), and the step's product is made in xmm0 in the base (the angle read into xmm1)
+ * lowered by the pose's step times +0xe8 to no less than zero (the product is
+ * made first, 0x774c74, 0x774c79; the angle is read behind it, 0x774c82) */
 void Object00774560::trackMember(const Start00774760 *pose)
 {
     int found = 0;
@@ -303,7 +302,8 @@ void Object00774560::trackMember(const Start00774760 *pose)
     }
     if (found) {
         if (unknown24.unknown0) {
-            const float angle = unknown70->unknowne0 - unknowne8 * pose->unknown4;
+            const float lowered = unknowne8 * pose->unknown4; /* derived name */
+            const float angle = unknown70->unknowne0 - lowered;
             unknown70->unknowne0 = angle < 0.0f ? 0.0f : angle;
         } else {
             Quaternion product;
@@ -312,8 +312,7 @@ void Object00774560::trackMember(const Start00774760 *pose)
             FUN_01343bb0(
                 &turned, Float4A(VECTOR_Y),
                 Float4A(-product.xyzw.x, -product.xyzw.y, -product.xyzw.z, product.xyzw.w));
-            const Object0020d4b0 between(VECTOR_Y.floats(), turned);
-            const Float4A rotation(between.rotation.xyzw);
+            const Float4A rotation(Object0020d4b0(VECTOR_Y.floats(), turned).rotation.xyzw);
             Float4A axis;
             unknown70->unknowne0 = FUN_0134bb20(rotation, axis);
         }

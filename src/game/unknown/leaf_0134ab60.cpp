@@ -9,37 +9,32 @@
  * 0.00001 of half the length) the heading is twice the angle of (x, w) and
  * the attitude a quarter turn, the bank 0. The w written is 0. Called by
  * LuaBindings::QuatToEuler (leaf_00e7ffa0.cpp), FUN_00e72510, FUN_007517d0
- * and FUN_00c09230. */
-// NONMATCHING: registers and spill slots only (431 bytes, the base's; round 1209D, 2 compiles):
-// y and w loaded into xmm6 and xmm4 (the base's xmm4 and xmm6), x*x and y*y in each other's
-// registers, and the general arm's spills in other slots (the test at -0xc, the base's -0x10);
-// every instruction and operand order is the base's.
+ * and FUN_00c09230. The lanes are read from the argument at each use; the
+ * two functions called are pure, so each is one load (0x134ab69 to 0x134ab77). */
 void FUN_0134ab60(Float4A *angles, const Float4A *rotation) /* derived name */
 {
-    const float x = rotation->x;
-    const float y = rotation->y;
-    const float z = rotation->z;
-    const float w = rotation->w;
-    const float xx = x * x;
-    const float yy = y * y;
-    const float zz = z * z;
-    const float ww = w * w;
+    const float xx = rotation->x * rotation->x;
+    const float yy = rotation->y * rotation->y;
+    const float zz = rotation->z * rotation->z;
+    const float ww = rotation->w * rotation->w;
     const float unit = xx + yy + zz + ww;
-    const float test = x * y + z * w;
+    const float test = rotation->x * rotation->y + rotation->z * rotation->w;
     float bank;
     float heading;
     float attitude;
     if (test > 0.49999f * unit) {
         bank = 0.0f;
-        heading = 2.0f * atan2f(x, w);
+        heading = 2.0f * atan2f(rotation->x, rotation->w);
         attitude = 3.14159265f / 2.0f;
     } else if (test < -0.49999f * unit) {
         bank = 0.0f;
-        heading = -2.0f * atan2f(x, w);
+        heading = -2.0f * atan2f(rotation->x, rotation->w);
         attitude = -3.14159265f / 2.0f;
     } else {
-        bank = atan2f(2.0f * (w * x - y * z), yy - xx - zz + ww);
-        heading = atan2f(2.0f * (y * w - x * z), xx - yy - zz + ww);
+        bank = atan2f(2.0f * (rotation->w * rotation->x - rotation->y * rotation->z),
+                      yy - xx - zz + ww);
+        heading = atan2f(2.0f * (rotation->y * rotation->w - rotation->x * rotation->z),
+                         xx - yy - zz + ww);
         const float sine = 2.0f * test / unit;
         attitude = asinf(sine < -1.0f ? -1.0f : (sine < 1.0f ? sine : 1.0f));
     }

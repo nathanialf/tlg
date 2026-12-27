@@ -140,15 +140,17 @@ class Object016ac7c8;
  * constructor (0x705354 and on). The first three members carry the names registered behind
  * "GroundFrontJumpRay_" (+0x2cf0 of the character) and "GroundStickJumpRay_" (+0x2e80).
  * FUN_00774db0 sets the three to its file's VECTOR_W and resets both queries after their
- * constructors (FUN_013455b0, called); FUN_00774fd0 resets the first again (0x775005 to 0x7750bc) */
+ * constructors (FUN_013455b0, called); FUN_00774fd0 resets each again (0x775005 to 0x7750bc,
+ * 0x77518b to 0x775247) */
 struct Record00774db0 { /* derived name */
     Record00774db0();   /* FUN_00774db0 */
 
-    Float4 StartOs;          /* +0x0 */
-    Float4 ViaOs;            /* +0x10 */
-    Float4 EndOs;            /* +0x20 */
-    Member013455b0 member30; /* +0x30 */
-    Member013455b0 membere0; /* +0xe0 */
+    /* 16-byte aligned: each is copied whole by an aligned move (0x7750dd, 0x7750ea, 0x77526b) */
+    Float4A StartOs; /* +0x0 */
+    Float4A ViaOs;   /* +0x10 */
+    Float4A EndOs;   /* +0x20 */
+    /* +0x30, +0xe0: handed on as one array of two (0x775386, the count beside it) */
+    Member013455b0 queries[2];
 };
 
 static_assert(sizeof(Record00774db0) == 0x190, "Record00774db0");
@@ -281,7 +283,9 @@ class Object016ac7c8 : public CharacterProxyExt /* derived name */
      * two are */
     unsigned sensorFilterSelf;
     unsigned sensorFilterTarget;
-    u8 unknownb2c[0xc];
+    int unknownb2c; /* +0xb2c, +0xb30: a ray's command is given both (0x775329, 0x775330) */
+    int unknownb30;
+    u8 unknownb34[0x4];
     /* +0xb38: what slot 10 hands out: an object of a node (its node at +0x28 is read at 0x719f7b and
      * it is FUN_00c5a160's argument at 0x719f85), put under the character's node where it is under
      * another (FUN_00719c40) */
@@ -290,10 +294,11 @@ class Object016ac7c8 : public CharacterProxyExt /* derived name */
     class OverlapSensorExt *OverlapSensorExt;
     /* +0xb40, +0xb48, +0xb50: three queues of messages: the step takes the first's and the
      * second's (0x720aea, 0x72131b), or empties the first when no step is made (0x720640); slot 9
-     * empties the first and the third (leaf_007204a0.cpp) */
-    Object016bdb18 *unknownb40;
-    Object016bdb18 *unknownb48;
-    Object016bdb18 *unknownb50;
+     * empties the first and the third (leaf_007204a0.cpp). References: FUN_00712b60 hands each one's
+     * address on as the links' (0x712bec, 0x712df8, 0x712ee2) */
+    AtomicRef0045c470<Object016bdb18> unknownb40;
+    AtomicRef0045c470<Object016bdb18> unknownb48;
+    AtomicRef0045c470<Object016bdb18> unknownb50;
     u8 unknownb58[0x10];
     /* +0xb68, +0xb6c: bit 0 of the requests of the node's snooper, 1 where the node has none
      * (0x719f58 to 0x719f6d), and what it was the time before (0x719efa, 0x719f0a); FUN_00719c40 */
@@ -367,13 +372,10 @@ class Object016ac7c8 : public CharacterProxyExt /* derived name */
     /* +0x14d0: put back by FUN_00214e10 (0x7208f3), then stepped by FUN_00216780 while its int
      * at +0x8 is set (0x7208f8 to 0x72090e) */
     Object00214e10 unknown14d0;
-    u8 unknown1790[0x8];
-    /* +0x1798, +0x1a20: whether a demo gives the walk an offset, and the one, for a step but for its w
-     * (FUN_013e5710). No field is registered at the two */
-    int isDemoOffsetOn; /* derived name */
-    u8 unknown179c[0x284];
-    Float4 demoOffset; /* derived name */
-    u8 unknown1a30[0x20];
+    /* +0x1790: a second one, put back beside the first (FUN_007196a0, 0x7199b8). Its int at +0x8 and its
+     * vector at +0x290 are what a demo gives the walk: whether there is an offset, and the one, for a step
+     * but for its w (FUN_013e5710) */
+    Object00214e10 demoOffset; /* derived name */
     /* +0x1a50: the animation the character's own follows, taken anew each step (0x71e111, 0x71e1b0,
      * 0x71e2f0); +0x1a58: what the character's own had at its +0x54 before (0x71e39e, 0x71e3af).
      * INFERRED: its class, from the int at +0x54 both have */

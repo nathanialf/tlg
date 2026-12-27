@@ -65,30 +65,28 @@ Object016b9108 *FUN_00b1f8c0(void *, const Name &name)
     return new (memory) Object01392720(name);
 }
 
-// NONMATCHING: 416 bytes against 367 (round 1501C, two compiles): the frame, the unswitched loops over
-// the range test, the wrap and the call are the base's; left: the base copies the vector with one
-// unaligned 16-byte load (`vmovups xmm0, [rax+r14]; vmovaps [rbp-0x40], xmm0`, the SLP form of a
-// copy field by field) where this build moves four ints, and it reads low and high (+0x78, +0x7c)
-// before the step's product
 /* derived names: while the object is on (+0x50), moves the one float of
  * each held object's vector by the step times the speed, wrapped into
  * [low, high) when the range is not empty, and sets the vector back
- * (FUN_00c9c8d0); an object whose array is too short is passed over */
+ * (FUN_00c9c8d0); an object whose array is too short is passed over. The
+ * vector is copied whatever its alignment (`vmovups` at 0xb1fb13, 0xb1fb8a)
+ * and the held object read again for the call (0xb1fb53, 0xb1fba8) */
 void Object01392720::slot12(float step)
 {
     if (!unknown50)
         return;
     const unsigned index = component70 / 4;
     const unsigned lane = component70 % 4;
-    const float delta = step * speed74;
     const float low = low78;
     const float high = high7c;
     const float range = high - low;
+    const float delta = step * speed74;
     for (Ref00503fb0<Object016b9108> &held : unknown58) {
-        Object016b8b70 *object = static_cast<Object016b8b70 *>(held.get());
-        if (index >= object->customParamArray.size())
+        Array01343a80<Float4A> &values =
+            static_cast<Object016b8b70 *>(held.get())->customParamArray;
+        if (index >= values.size())
             continue;
-        Float4A value(object->customParamArray[index]);
+        Float4A value(values[index].unaligned());
         float moved = delta + (&value.x)[lane];
         if (range > 0.0f) {
             if (moved >= high)
@@ -97,6 +95,6 @@ void Object01392720::slot12(float step)
                 moved += range;
         }
         (&value.x)[lane] = moved;
-        FUN_00c9c8d0(object, index, value);
+        FUN_00c9c8d0(static_cast<Object016b8b70 *>(held.get()), index, value);
     }
 }

@@ -21,14 +21,14 @@ inline bool Object013cd320::isDemoPlaying() const
 inline bool Object013cd320::isDemoOffsetOn() const
 {
     const Object016ac7c8 *proxy = static_cast<const Object016ac7c8 *>(componentd0);
-    return proxy && proxy->isDemoOffsetOn;
+    return proxy && proxy->demoOffset.unknown8;
 }
 
 inline int Object013cd320::isWalkOffsetOn() const
 {
     if (isDemoPlaying()) {
         const Object016ac7c8 *proxy = static_cast<const Object016ac7c8 *>(componentd0);
-        return proxy ? proxy->isDemoOffsetOn != 0 : 0;
+        return proxy ? proxy->demoOffset.unknown8 != 0 : 0;
     }
     return static_cast<const CharacterSensorExt *>(componentc8)->move.recordC0.isDetect;
 }
@@ -39,8 +39,8 @@ inline void Object013cd320::walkOffset(Float4A &out) const
         if (isDemoOffsetOn()) {
             const Object016ac7c8 *proxy = static_cast<const Object016ac7c8 *>(componentd0);
             const float rate = owner28->rateOf(name30)->values.rate;
-            out.set(rate * proxy->demoOffset.x, rate * proxy->demoOffset.y,
-                    rate * proxy->demoOffset.z, proxy->demoOffset.w);
+            out.set(rate * proxy->demoOffset.unknown290.x, rate * proxy->demoOffset.unknown290.y,
+                    rate * proxy->demoOffset.unknown290.z, proxy->demoOffset.unknown290.w);
         } else {
             out.set(0.0f, 0.0f, 0.0f, 0.0f);
         }

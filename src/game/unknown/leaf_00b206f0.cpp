@@ -23,10 +23,6 @@ static inline unsigned powerOfTwoAtLeast(unsigned v) /* derived name */
  * sizes, the caustics made when they are on and either reference is empty;
  * an existing simulation brought up to date (rebuilt when a size changed),
  * else one made and, with cells, set up; active when it is ready */
-// NONMATCHING: 665 bytes for 665, 121/147 in a mini (round 2730C). Left: the height's copy for its
-// conversion (`mov edi, edx`, 0xb207a1), here behind the compares in eax; the order of the simulation's
-// zero stores: the base has +0x150, the references, +0x158, +0x1c0, +0x248, +0x268, then the buffers
-// (0xb20831 to 0xb208c2), here the references stand behind +0x248 and the buffers behind +0x158
 int Object016b54b8::slot10()
 {
     if (unknown50)
@@ -37,10 +33,9 @@ int Object016b54b8::slot10()
     const float rows = std::max(tessellation.y, 4.0f);
     const unsigned width = powerOfTwoAtLeast((unsigned)columns - 1);
     const unsigned height = powerOfTwoAtLeast((unsigned)rows - 1);
-    const float columnsUsed = (float)width;
-    const bool resized = width != oldWidth || height != oldHeight;
-    tessellation.x = columnsUsed;
+    tessellation.x = (float)width;
     tessellation.y = (float)height;
+    const bool resized = width != oldWidth || height != oldHeight;
     unknown54 = width;
     unknown58 = height;
     if ((unknown5c & 0x10) && (!unknownc0.held30.get() || !unknownc0.held38.get()))

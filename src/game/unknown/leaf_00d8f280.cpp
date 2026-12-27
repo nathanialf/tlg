@@ -12,13 +12,11 @@
  * array (pointers at +0x3c8, count at +0x3d0) and returns 1; any other kind
  * returns 0. FUN_00cb8490 is taken to visit each object of the class with the
  * callback; the slot's return type is not traced. */
-class Object00d8f280; /* derived name */
-
 extern Type00503fb0 *D_5939080;
 extern Type00503fb0 *D_5946600;
 extern Type00503fb0 *D_5948b00;
 
-void FUN_00d8d490(Object00d8f280 *self);                  /* derived name */
+void FUN_00d8d490(World05938c40 *world);                  /* derived name */
 void FUN_00ce1fd0(CommandQueue05938c40 *queue);           /* derived name */
 int FUN_00d8ff10(Object016b9108 *object, void *argument); /* derived name */
 int FUN_00d8ff30(Object016b9108 *object, void *argument); /* derived name */
@@ -28,7 +26,7 @@ int FUN_00d8ff50(Object016b9108 *object, void *argument); /* derived name */
  * the link inlines it into 1 rowed caller where the base calls it (round 513D: cause not found;
  * not its address range, its callers' count, its cost or its unit: a single block, cost 5 under
  * the link's threshold of 262 with its bonuses, and with it outside the module every row holds) */
-int FUN_00d8f280(Object00d8f280 *self, int busy, int kind) /* derived name */
+int FUN_00d8f280(World05938c40 *world, int busy, int kind) /* derived name */
 {
     if (busy != 0)
         return 1;
@@ -43,7 +41,7 @@ int FUN_00d8f280(Object00d8f280 *self, int busy, int kind) /* derived name */
         FUN_00cb8490(D_5948b00, FUN_00d8ff50, 0);
         return 0;
     case 3: {
-        FUN_00d8d490(self);
+        FUN_00d8d490(world);
         FUN_00ce1fd0(D_5938c40->queue);
         CommandQueue05938c40 *queue = D_5938c40->queue;
         Entry05938c40 **end = queue->entries + queue->count;

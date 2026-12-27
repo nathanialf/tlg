@@ -218,39 +218,20 @@ void FUN_00dae680(Object016bb0c0 *self) /* derived name */
     self->functions.top->loops.pop();
 }
 
-/* derived name: the block before one in the stack of block records, the
- * last of the chunk before when it is a chunk's first, none past the first */
-static inline void previousScope(ChunkStack<BlockScope016bb0c0, 16>::Chunk *&chunk,
-                                 BlockScope016bb0c0 *&scope)
-{
-    if (scope == chunk->start) {
-        chunk = chunk->prev;
-        scope = chunk ? chunk->start + 15 : 0;
-    } else {
-        --scope;
-    }
-}
-
 /* derived names: slot 73 of the vtable at 0x16bb0c0, the break statement
  * (Lua's breakstat; the message is a fact): the innermost breakable block
  * found from the block on top, an error when there is none; a close of its
  * locals (opcode 0x41) when a block left holds an upvalue, then a jump
  * joined to the block's breaks */
-// NONMATCHING: the walk of the blocks: this build splits it into a loop within a chunk (rotated, the
-// breakable test at its latch) inside one over the chunks; the base keeps one loop whose header tests
-// the block and whose two back edges (the step within a chunk, the step to the chunk before) reach it
 void Object016bb0c0::breakStatement()
 {
-    ScriptFunction016bb0c0 *fs = functions.top;
-    ChunkStack<BlockScope016bb0c0, 16>::Chunk *chunk = fs->scopes.current;
-    BlockScope016bb0c0 *scope = fs->scopes.top ? fs->scopes.free : 0;
-    if (scope)
-        previousScope(chunk, scope);
+    ChunkStack<BlockScope016bb0c0, 16>::BackIterator it = functions.top->scopes.last();
     int upvalues = 0;
-    while (scope && !scope->breakable) {
-        upvalues |= scope->upvalues;
-        previousScope(chunk, scope);
+    while (it.get() && !it.get()->breakable) {
+        upvalues |= it.get()->upvalues;
+        it = functions.top->scopes.previous(it);
     }
+    BlockScope016bb0c0 *scope = it.get();
     if (!scope) {
         lexer->error("Break instruction not allowed: no enclosing loop to break.");
         return;
