@@ -105,7 +105,7 @@ int FUN_005a4e70(void *vm, const CallArguments583950 *arguments) /* derived name
     if (!mover || !limits)
         return 1;
     if (mover->unknown1b4 > limits->unknown48)
-        body->position = body->position + step * mover->velocity;
+        body->position = body->position + step * Vector0077bac0(mover->velocity);
     return 0;
 }
 

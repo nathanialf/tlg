@@ -3,7 +3,7 @@
 #include "tlg_game_object016acb20.h"
 #include "tlg_game_pointrotation.h"
 #include "tlg_game_record0136a480.h"
-#include "tlg_game_rotationaxis.h"
+#include "tlg_game_up0078e160.h"
 #include "tlg_game_rotationproduct.h"
 
 /* derived name: slot 19 (the word at 0x16acbc8 of the vtable at 0x16acb20): when slot 22 says so,
@@ -14,9 +14,9 @@
  * character's rotation, turned with the step from its own up to the up at +0x430 where the body's
  * flag says so (0x7677e6 to 0x7678bf), at the point of the second hit, or of the first without it.
  * The step is added up in the body at +0x2390.
- * NONMATCHING: 166 instructions for 164, 913 bytes for 899, 162 of them in the base's order (round
- * 2802F, in a mini). Left: the up at +0x430 is read y last (0x767893), the registers of the up made of
- * the rotation (0x767803 to 0x76788f), and the loads of two constants (0x7677c7, 0x7678b7, 0x7678ed). */
+ * NONMATCHING: 166 instructions for 164, 912 bytes for 899, 163 of them in the base's order (round
+ * 2806F, in a mini). Left: the first value of the second request's +0x30 is stored (behind 0x7678e8,
+ * where the base stores +0x10 to +0x2f alone), its constant loaded again for it */
 void Object016acb20::slot19(Pose0077bac0 *pose)
 {
     if (!slot22())
@@ -49,7 +49,7 @@ void Object016acb20::slot19(Pose0077bac0 *pose)
     Float4A offset = step;
     Float4A rotation(0.0f, 0.0f, 0.0f, 1.0f);
     if (unknown68->flagsae4 & 8) {
-        rotation = Object0020d4b0(upOf(standing), unknown430).rotation.xyzw;
+        rotation = Object0020d4b0(rotationUp(standing), unknown430).rotation.xyzw;
         offset = turnedPoint(offset, rotation);
     }
     const Result013685a0 *hits = unknown100.records130;

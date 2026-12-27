@@ -5,7 +5,9 @@
 #include "tlg_game_mover0059d4e0.h"
 #include "tlg_game_name.h"
 #include "tlg_game_object016b2430.h"
+#include "tlg_game_links00aabe40.h"
 #include "tlg_game_object016b2468.h"
+#include "tlg_game_object016b2930.h"
 #include "tlg_game_object05945a38.h"
 #include "tlg_game_vector.h"
 #include "tlg_libc.h"
@@ -28,6 +30,172 @@ Name D_5828e08(D_15ca420, false);
 /* the references' emptying is compiled once, in its own unit (leaf_0134f620.cpp) */
 extern template void Array05943280<Ref00503fb0<Object016b9108>>::clear(unsigned);
 
+/* derived names: FUN_00a7c0c0 (three calls in FUN_00a7eaa0): the distance records filled from the members'
+ * rays, one a ray: each ray's angle, length, direction and ends, its distance (`distances`, no more than
+ * the hit's), the average with three neighbours on either side; then the records whose end does not
+ * stand on the mesh marked (+0xa0) */
+// NONMATCHING: 2,975 bytes for 3,011, 565 of 627 instructions with registers masked (round 2826D, r373). Left, by address:
+// `this` in r13 throughout (0xa7c0db; ours in r15), the count of the neighbour behind (0xa7c78f: the kept value
+// tested against 0, then one taken), the remainder asked above 4 (0xa7c883), the approach data's three lanes read
+// once ahead of the loop (0xa7c8e2 to 0xa7c90d), and the hit first in the x and z ranges (0xa7cbd3, 0xa7cbf7)
+void Object016b2430::FUN_00a7c0c0(const Member013455b0 *members, const float *distances,
+                                  const Object016b2930 *holder)
+{
+    if (!members)
+        return;
+    unsigned count = unknown28;
+    if (record60.size() != count) {
+        record60.removeAll();
+        count = unknown28;
+        for (unsigned i = 0; i < count; ++i)
+            record60.push(
+                Ref00503fb0<Object016b9108>(FUN_00cbc5a0(D_5945a38, D_5828c78, Name(), 0)));
+    }
+    for (unsigned i = 0; i < count; ++i)
+        record60.at(i)->reset();
+    const float step = 360.0f / unknown28;
+    for (unsigned i = 0; i < unknown28; ++i) {
+        const Member013455b0 &member = members[i];
+        const Float4A &from = member.rotation0;
+        const Float4A &to = member.rotation10;
+        const float &fraction = member.record20.unknown10;
+        float distance = distances[i];
+        if (!(fraction < 0.0f) && !(fraction > 1.0f)) {
+            const Holder0134af20 *held =
+                static_cast<const Holder0134af20 *>(member.record20.unknown78.get());
+            if (held && held->unknown30 != 0) {
+                const float x = (to.x - from.x) * fraction;
+                const float y = (to.y - from.y) * fraction;
+                const float z = (to.z - from.z) * fraction;
+                const float hitLength = sqrtf(x * x + y * y + z * z);
+                distance = distance < hitLength ? distance : hitLength;
+            }
+        }
+        Object016b23f8 *record = record60.at(i);
+        record->angle = i * step;
+        const float x = to.x - from.x;
+        const float y = to.y - from.y;
+        const float z = to.z - from.z;
+        record->range = sqrtf(x * x + y * y + z * z);
+        record->distance = distance;
+        const Float4 along(to.x - from.x, to.y - from.y, to.z - from.z, to.w);
+        const float lengthSquared = along.x * along.x + along.y * along.y + along.z * along.z;
+        const float scale =
+            lengthSquared - VECTOR_EPSILON_SQ_VALUE > 0.0f ? 1.0f / sqrtf(lengthSquared) : 0.0f;
+        const Float4 direction(along.x * scale, along.y * scale, along.z * scale, along.w);
+        record->direction.set(direction.x, direction.y, direction.z, direction.w);
+        record->start = from;
+        record->end.set(direction.x * distance + from.x, direction.y * distance + from.y,
+                        direction.z * distance + from.z, from.w);
+        int isHit = 0;
+        if (!(fraction < 0.0f) && !(fraction > 1.0f)) {
+            const Holder0134af20 *held =
+                static_cast<const Holder0134af20 *>(member.record20.unknown78.get());
+            isHit = held && held->unknown30 != 0;
+        }
+        record->isHit = isHit;
+        const float hitX = (to.x - from.x) * fraction;
+        const float hitY = (to.y - from.y) * fraction;
+        const float hitZ = (to.z - from.z) * fraction;
+        record->unknown94 = sqrtf(hitX * hitX + hitY * hitY + hitZ * hitZ);
+        record->isHitNaviMesh = distance < unknown24;
+        record->naviMeshRayLength = distances[i];
+        record->unknown84 = 0;
+        record->unknown88 = 0;
+    }
+    for (int i = 0; i < (int)unknown28; ++i) {
+        Object016b23f8 *record = record60.at(i);
+        float sum = record->distance;
+        int next = i;
+        int previous = i;
+        for (int k = 0; k < 3; ++k) {
+            next = (next + 1) % unknown28;
+            previous = (previous > 0 ? previous : (int)unknown28) - 1;
+            sum += record60.at(next)->distance;
+            sum += record60.at(previous)->distance;
+            record->unknown84 += record60.at(next)->isHit == 1;
+            record->unknown88 += record60.at(previous)->isHit == 1;
+        }
+        record->average = sum / 7.0f;
+        record->length = std::min(record->average, record->distance);
+        const int hundredths = (int)(record->length * 100.0f);
+        record->intLength = hundredths % 10 < 5 ? hundredths / 10 * 10 : hundredths / 10 * 10 + 10;
+    }
+    const Object016b2388 *approach = holder->approachData128.get();
+    if (approach) {
+        const float halfAngle = approach->centerAngle * 0.5f;
+        if (halfAngle < 180.0f) {
+            const Float4A &rotation = reinterpret_cast<const Float4A &>(
+                static_cast<const Links00aabe40 *>(holder->interestSystem.get())
+                    ->unknown28.get()
+                    ->node28.get()
+                    ->unknown140);
+            for (int i = 0; i < (int)unknown28; ++i) {
+                Object016b23f8 *record = record60.at(i);
+                const float cosine = approach->dir.x * record->direction.x +
+                                     approach->dir.y * record->direction.y +
+                                     approach->dir.z * record->direction.z;
+                if (acosf(cosine < -1.0f ? -1.0f : (cosine < 1.0f ? cosine : 1.0f)) * 57.29578f >
+                    halfAngle) {
+                    bool isOutside = true;
+                    for (int j = 0; j < approach->localDirs.size(); ++j) {
+                        Float4A direction;
+                        FUN_01343bb0(&direction,
+                                     reinterpret_cast<const Float4A &>(approach->localDirs.at(j)),
+                                     rotation);
+                        const float lengthSquared = direction.x * direction.x +
+                                                    direction.y * direction.y +
+                                                    direction.z * direction.z;
+                        const float scale = lengthSquared - VECTOR_EPSILON_SQ_VALUE > 0.0f
+                                                ? 1.0f / sqrtf(lengthSquared)
+                                                : 0.0f;
+                        const float turned =
+                            (direction.x * record->direction.x + direction.y * record->direction.y +
+                             direction.z * record->direction.z) *
+                            scale;
+                        if (acosf(turned < -1.0f ? -1.0f : (turned < 1.0f ? turned : 1.0f)) *
+                                57.29578f <=
+                            halfAngle) {
+                            isOutside = false;
+                            break;
+                        }
+                    }
+                    if (isOutside)
+                        record->unknowna0 = 1;
+                }
+            }
+        }
+    }
+    Mesh00912740 *mesh = holder->navmesh.get();
+    if (!mesh)
+        return;
+    const float height = unknown50.y;
+    for (int i = 0; i < (int)unknown28; ++i) {
+        Object016b23f8 *record = record60.at(i);
+        if (record->unknowna0)
+            continue;
+        const float x = record->direction.x * record->length + record->start.x;
+        const float y = record->direction.y * record->length + record->start.y;
+        const float z = record->direction.z * record->length + record->start.z;
+        memberf0.unknown10.set(x, y, z, record->start.w);
+        memberf0.unknown20.set(0.05f, 6.0f, 0.05f, 1.0f);
+        memberf0.unknown30 = 0;
+        memberf0.unknown38 = 0;
+        memberf0.unknown3c = 0;
+        memberf0.unknown40 = 1;
+        memberf0.areaId = 0;
+        memberf0.vectors.removeAll();
+        memberf0.hit = Float4(0.0f, 0.0f, 0.0f, 0.0f);
+        memberf0.unknown60 = 0;
+        FUN_00912740(mesh, &memberf0);
+        if (memberf0.unknown44 != 1 ||
+            std::max(memberf0.hit.x, x) - std::min(memberf0.hit.x, x) > 0.01f ||
+            std::max(memberf0.hit.z, z) - std::min(memberf0.hit.z, z) > 0.01f ||
+            std::max(height, memberf0.hit.y) - std::min(height, memberf0.hit.y) >= 4.0f)
+            record->unknowna0 = 1;
+    }
+}
+
 /* derived names: FUN_00a7cc90: of the records at +0x60 (Ai2DistanceInformation,
  * one per ray), the one whose ray (the vector at +0x40 turned about the axis
  * at +0x30 by the record's angle) makes the least angle with the direction
@@ -35,15 +203,14 @@ extern template void Array05943280<Ref00503fb0<Object016b9108>>::clear(unsigned)
  * half the divide count ahead of it and behind it (modulo the count at
  * +0x28), those past half a turn (or one step) dropped from both lists, and
  * their distances appended to `right` and `left`. 0 with no records, else 1. */
-// NONMATCHING: 26/679, 3036 bytes for 2543, in a module with this file and the constructor's other units (round
-// 1888E): the blocks are the base's in order (the count kept from the top and converted unsigned after the loop,
-// 0xa7ce6c), but the base hands the append record60's slot itself (0xa7d010: `lea rsi, [rcx+rax*8]`, then call
-// 0xa83630), where the layer's at() gives the object and a new reference is made and released around each append.
-// With the appends' instances in this file the stage before the link inlines both appends here (their reference
-// argument a temporary of this function, an alloca) and keeps the two local arrays' destructors as calls of the
-// shared one (0x134f620), where the base calls the append (two sites) and runs both destructors in line
-// (0xa7d45b..0xa7d651). Lead: the layer's element as the base sees it (the append taking the slot's own
-// reference type), a header-wide model question.
+// NONMATCHING: 29/579, 2009 bytes for 2543, in a module with this file and the callees' units (round 2826D). The
+// step is worked out ahead of the flat direction (+0x28 read at 0xa7cd6e, ahead of the first subtraction at 0xa7cd85;
+// converted at 0xa7ce6c, divided at 0xa7cfc8), and the dropping loop runs only where the first list holds something
+// (0xa7d03d, 0xa7d040: past the right list's loop; the way out at 0xa7d057 enters that loop without a test) and
+// compares the limit with the product, the limit first (0xa7d0b1, 0xa7d0b5). Left:
+// the two local arrays' destructors, in line in the base (0xa7d453 to 0xa7d651) and called here (0x134f620); the
+// turned direction's slot, its own in the base (0xa7cee3) and shared with the quotient's here; the dot product, y and
+// z joined first in the base (0xa7cf5f).
 int Object016b2430::FUN_00a7cc90(const Float4 *point, Array01343a80<float> *right,
                                  Array01343a80<float> *left)
 {
@@ -52,6 +219,7 @@ int Object016b2430::FUN_00a7cc90(const Float4 *point, Array01343a80<float> *righ
     const int count = record60.size();
     if (count <= 0)
         return 0;
+    const float step = 360.0f / unknown28;
     const Float4A flat(point->x - unknown50.x, 0.0f, point->z - unknown50.z, point->w);
     const Float4A toward = normalized(flat);
     float best = 360.0f;
@@ -68,23 +236,25 @@ int Object016b2430::FUN_00a7cc90(const Float4 *point, Array01343a80<float> *righ
         const float cosine =
             (direction.x * toward.x + direction.y * toward.y + direction.z * toward.z) * scale;
         const float angle = acosf(cosine < -1.0f ? -1.0f : (cosine < 1.0f ? cosine : 1.0f));
-        if (angle < best) {
+        if (best > angle) {
             best = angle;
             nearest = i;
         }
     }
-    const float step = 360.0f / (float)record60.size();
     const unsigned half = unknown28 / 2;
     for (unsigned i = 0; i <= half; ++i) {
-        ahead.push(Ref00503fb0<Object016b9108>(record60.at((nearest + i) % unknown28)));
-        behind.push(
-            Ref00503fb0<Object016b9108>(record60.at((nearest - i + unknown28) % unknown28)));
+        const int next = (nearest + i) % unknown28;
+        const int previous = (nearest - i + unknown28) % unknown28;
+        ahead.push(record60.slot(next));
+        behind.push(record60.slot(previous));
     }
     const float limit = step > 180.0f ? step : 180.0f;
-    for (int i = ahead.size() - 1; i >= 0; --i) {
-        if ((float)i * step > limit) {
-            ahead.removeAt(i);
-            behind.removeAt(i);
+    if (ahead.size() > 0) {
+        for (int i = ahead.size() - 1; i >= 0; --i) {
+            if (limit < (float)i * step) {
+                ahead.removeAt(i);
+                behind.removeAt(i);
+            }
         }
     }
     for (unsigned i = 0; i < ahead.size(); ++i)

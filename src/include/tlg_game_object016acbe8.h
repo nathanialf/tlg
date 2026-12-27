@@ -4,17 +4,22 @@
 #define TLG_GAME_OBJECT016ACBE8_H
 
 #include "tlg_game_array01343a80.h"
+#include "tlg_game_clamp.h"
 #include "tlg_game_constraint.h"
 #include "tlg_game_links00c63970.h"
 #include "tlg_game_name.h"
 #include "tlg_game_object00774560.h"
+#include "tlg_game_object016b85e0.h"
+#include "tlg_game_object016ce0b0.h"
 #include "tlg_game_rotation.h"
+#include "tlg_game_vector.h"
 
 /* derived names: the state at +0x230 of the class below, as its constructor
  * leaves it: a vector of VECTOR_W's lanes and five floats of zero, the
- * vector and the float at +0x18 set again in the class's own body
- * (FUN_0076d6d0 moves the floats at +0x10, +0x14 and +0x1c towards values
- * and stores 1.0 at +0x20) */
+ * vector and the float at +0x18 set again in the class's own body. A value
+ * eased from one to another over a time, by a cubic curve whose two inner
+ * points are the vector's (x, y) and (z, w) (FUN_0076d6d0, 0x76d82d to
+ * 0x76d8f0 and 0x76d993 to 0x76da49) */
 struct Follow016acbe8 { /* derived name */
 
     Follow016acbe8()
@@ -27,12 +32,32 @@ struct Follow016acbe8 { /* derived name */
         unknown20 = 0.0f;
     }
 
-    Vec4 unknown0;   /* +0x0 */
-    float unknown10; /* +0x10 */
-    float unknown14; /* +0x14 */
-    float unknown18; /* +0x18 */
-    float unknown1c; /* +0x1c */
-    float unknown20; /* +0x20 */
+    /* derived name: a lane of the curve from 0 to 1 with the two inner points' given, at t */
+    static float curve(float first, float second, float t) /* derived name */
+    {
+        const float left = 1.0f - t;
+        const float t2 = t * t;
+        return 3.0f * left * (left * t * first + t2 * second) + t2 * t;
+    }
+
+    /* derived name: the value at the time reached */
+    float value() const /* derived name */
+    {
+        const float share =
+            unknown10 <= 1e-5f ? 1.0f : clampBetween(unknown14 / unknown10, 0.0f, 1.0f);
+        /* the two ends are read behind the curve (0x76d8cc, 0x76d8e0; 0x76da31) */
+        const float eased = curve(lane(unknown0, 1), lane(unknown0, 3),
+                                  curve(lane(unknown0, 0), lane(unknown0, 2), share));
+        return eased * (unknown20 - unknown1c) + unknown1c;
+    }
+
+    Vec4 unknown0;   /* +0x0: the two inner points */
+    float unknown10; /* +0x10: the time it takes */
+    float unknown14; /* +0x14: the time so far */
+    float
+        unknown18; /* +0x18: how far the end may be from the one asked before it is started again */
+    float unknown1c; /* +0x1c: the value it starts at */
+    float unknown20; /* +0x20: the value it ends at */
 };
 
 /* derived names: the class whose vtable is at 0x16acbe8
@@ -47,24 +72,31 @@ class Object016acbe8 : public Object00774560 /* derived name */
     Object016acbe8(const Name &name); /* 0x767b40, its row named after it (D15) */
     virtual ~Object016acbe8();
     virtual void slot9(const Start00774760 *start); /* FUN_0076c070 (func_0076e0c0.cpp) */
+    virtual void slot14(Pose0077bac0 *pose);        /* FUN_0076c940 (func_0076e0c0.cpp) */
     virtual void slot15(Pose0077bac0 *pose);        /* FUN_0076cd70 */
+    virtual void slot19(Pose0077bac0 *pose);        /* FUN_0076d6d0 (func_0076e0c0.cpp) */
 
   private:
     Name namefc;  /* +0xfc */
     Name name100; /* +0x100 */
     u8 unknown104[0x4];
-    Ref00503fb0<Object016b9108> held108; /* +0x108 */
+    Ref00503fb0<Object016b85e0>
+        held108; /* +0x108: a node (its matrix and its parent, 0x76db30, 0x76dbea) */
     Ref00503fb0<Object016b9108> held110; /* +0x110 */
     Ref00503fb0<Object016b9108> held118; /* +0x118 */
     int unknown120;                      /* +0x120: 0 from slot 9 */
-    u8 unknown124[0x2c];
-    int unknown150;                    /* +0x150: -1 from the constructor */
+    u8 unknown124[0xc];
+    Float4A unknown130; /* +0x130: a point in the node's frame (0x76db37) */
+    Float4A unknown140; /* +0x140: a direction in the same frame (0x76caca to 0x76cb1e) */
+    int unknown150;     /* +0x150: -1 from the constructor */
     float posDeltaBiasValidRangeStart; /* +0x154: "posDeltaBiasValidRangeStart" */
     float posDeltaBiasValidRangeEnd;   /* +0x158: "posDeltaBiasValidRangeEnd" */
     u8 unknown15c[0x14];
-    Vec4 unknown170;                     /* +0x170: VECTOR_W from the constructor */
-    Ref00503fb0<Object016b9108> held180; /* +0x180 */
-    int unknown188;                      /* +0x188 */
+    Vec4 unknown170; /* +0x170: VECTOR_W from the constructor */
+    /* +0x180: the extra attributes of what is held: its +0x24, +0x8c, +0x90 and +0xc8 are read as
+     * that class registers them (0x76d7e1, 0x76dfe5, 0x76dbdb, 0x76df51) */
+    Ref00503fb0<Object016ce0b0> held180;
+    int unknown188; /* +0x188 */
     u8 unknown18c[0x24];
     /* +0x1b0: the data of each constraint (slot 9 takes each one's
      * "ConstraintBallSocket"), +0x1c8: the constraints themselves */

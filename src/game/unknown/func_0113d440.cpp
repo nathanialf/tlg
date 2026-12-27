@@ -3495,13 +3495,11 @@ inline void Object016d5cb0::stepDrawnBack()
                 (soften01401530(far - nearest, (unknown118[1] - unknown118[0]) * restTotal) +
                  nearest) /
                 far;
-            const float x = lane(unknown230, 0);
-            const float y = lane(unknown230, 1);
-            const float z = lane(unknown230, 2);
-            /* the three made ahead of the first store, the fourth read with them (0x11208e7 to 0x1120956) */
-            drawnEnd.unknown0 =
-                Float4A(kept * (drawnEnd.unknown0.x - x) + x, kept * (drawnEnd.unknown0.y - y) + y,
-                        kept * (drawnEnd.unknown0.z - z) + z, drawnEnd.unknown0.w);
+            /* the way from the root scaled and put back on it, each step whole ahead of the next: the three differences
+             * (0x1120920), the three products (0x112092c), the three sums (0x1120938), then the stores (0x1120944) */
+            const Float4 place(lane(unknown230, 0), lane(unknown230, 1), lane(unknown230, 2),
+                               lane(unknown230, 3));
+            drawnEnd.unknown0 = Float4A((Float4(drawnEnd.unknown0) - place) * kept + place);
         }
 
         /* the frame kept in the source's space walked to it: its place, then its x and y axes (0x112095f to 0x1120da2) */

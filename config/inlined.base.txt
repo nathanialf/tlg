@@ -154,3 +154,5 @@ _ZN14Object016b24309weighRaysEPK14Object016b2930PfPK14Member013455b0
 _Z26sceSndxResourceSetUserDatajPv
 # A point carried through a matrix, in line in FUN_0079f570 (378f_d)
 _Z15transformVectorP14Vector0136b1d0RK14Matrix01343890RKS_
+# The exponential series of FUN_00ed3a00, three times in line in it; its unit a derived placing (p401e_c)
+_Z7sndxExpf

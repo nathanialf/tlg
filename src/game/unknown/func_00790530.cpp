@@ -398,7 +398,7 @@ void Object016ad548::slot9(const Start00774760 *step)
         /* the reference is handed on by its address: its three lanes are integers up to here
          * (0x78f1b9 to 0x78f1cd) and read ahead of the first product (0x78f1f3) */
         const float along = alongSide(reference, edge.side);
-        const float side = step->unknown74;
+        const float side = step->unknown70.y;
         FUN_01343890(&matrix, stepRotation, stepPoint);
         /* both tests are of the side below nothing: the first compares nothing with the side
          * (0x78f235, jbe), the second, in the arm of its own sign, the side with nothing (0x78f246,
@@ -413,7 +413,7 @@ void Object016ad548::slot9(const Start00774760 *step)
         record.unknown4 = against;
         record.target = Float4A(point);
         record.id = walker.id;
-        record.unknownc = fabsf(step->unknown74);
+        record.unknownc = fabsf(step->unknown70.y);
         FUN_007a5270(&route, &record);
         /* read once (0x78f302) and kept over the calls (0x78f326) for the test at 0x78f8a9 */
         const int foundIndex = record.found;
@@ -466,7 +466,8 @@ void Object016ad548::slot9(const Start00774760 *step)
                                 found.side.z * step->pointe0.z);
         float share;
         shareOfWay(&share, found.side, plane.w, step->pointe0, ends);
-        const float gone = clampBetween(found.length * share + step->unknown74, 0.0f, found.length);
+        const float gone =
+            clampBetween(found.length * share + step->unknown70.y, 0.0f, found.length);
         const float rest = fmodf(gone, stride);
         /* how far the joint stands from a step, either way (0x78f8b6): the steps are counted again on
          * another edge (0x78f8a9) or with the joint near a step (0x78f8be) */

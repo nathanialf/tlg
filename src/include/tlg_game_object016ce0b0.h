@@ -47,7 +47,6 @@ class Object016ce0b0 : public Object016b9108 /* derived name */
         return unknownc8;
     }
 
-  private:
     int acceptImpulse;         /* +0x24 */
     float overrideMass;        /* +0x28 */
     float impulseScale;        /* +0x2c */

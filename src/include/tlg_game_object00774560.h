@@ -466,7 +466,9 @@ struct Body0077bac0 { /* derived name */
     /* +0x5700: a direction, four floats read whole without the vector's
      * alignment (`vmovdqu` at 0x77c001, FUN_0077bec0) */
     Float4 unknown5700;
-    u8 unknown5710[0x58fc - 0x5710];
+    u8 unknown5710[0x57d4 - 0x5710];
+    int unknown57d4; /* +0x57d4: its bit 0 has FUN_0076d6d0 turn a direction it does not use */
+    u8 unknown57d8[0x58fc - 0x57d8];
     int unknown58fc; /* +0x58fc: cleared by Object016acbe8's slot 15 (FUN_0076cd70) */
     u8 unknown5900[0x5bf2 - 0x5900];
     u8 flags5bf2; /* +0x5bf2: bit 0x10 makes FUN_00773aa0 ask the object at +0x5c70 */
@@ -540,6 +542,12 @@ struct Held00773d80 { /* derived name */
     int unknown14c; /* +0x14c: its bit 0 tested by Object016ad548's slot 9 (0x78f456) */
     u8 unknown150[0x28];
     int unknown178; /* +0x178: whether the wind pushes the bodies (0x728549) */
+    u8 unknown17c[0x4];
+    /* +0x180, +0x188: where the impulse's easing starts, going in and out (0x76d978 to 0x76d98b);
+     * the names are the fields' that "AnimationAssociationData" registers there */
+    float EaseImpulseStart;
+    float EaseImpulseTime;
+    float EaseImpulseOutStart;
 };
 
 /* the character's step; its class is made of what this header declares, so it can only be named here
@@ -591,10 +599,9 @@ struct Start00774760 { /* derived name */
     CustomAnimationClip *unknown50;
     Held00773d80 *unknown58; /* +0x58 */
     Float4A rotation60;      /* +0x60: turns the object's +0xb0 (FUN_0077b4f0) */
-    u8 unknown70[0x4];
-    float
-        unknown74; /* +0x74: its sign chooses the side of the edge and its size goes into the record (FUN_0078ef00, 0x78f20f) */
-    u8 unknown78[0x8];
+    /* +0x70: a direction (FUN_0076d6d0, 0x76d77f, 0x76e021); its y's sign chooses the side of the
+     * edge and its size goes into the record (FUN_0078ef00, 0x78f20f) */
+    Float4A unknown70;
     Float4A rotation80; /* +0x80 */
     Float4A point90;    /* +0x90 */
     u8 unknowna0[0x30];

@@ -33,7 +33,15 @@ struct Owner00b0a9f0 { /* derived name */
     float turnRate; /* +0x520: degrees a second at most (FUN_00b0a9f0, 0xb0ab78) */
     u8 unknown524[0xae8 - 0x524];
     unsigned flagsae8; /* +0xae8: bit 0x20 tested by FUN_00b09d20 (0xb09f3a) */
-    u8 unknownaec[0x2550 - 0xaec];
+    u8 unknownaec[0xb64 - 0xaec];
+    float slideSpeed; /* +0xb64: down a slope; negative, the limits' (FUN_00b0a4f0, 0xb0a635) */
+    u8 unknownb68[0x14e0 - 0xb68];
+    Float4A rotation14e0; /* +0x14e0: its up the slope's normal (0xb0a523 to 0xb0a5a2) */
+    u8 unknown14f0[0x20e0 - 0x14f0];
+    int hasNormal; /* +0x20e0: the next one is set (0xb0a5a8) */
+    u8 unknown20e4[0x2110 - 0x20e4];
+    Float4A normal; /* +0x2110: the slope's (0xb0a5b5) */
+    u8 unknown2120[0x2550 - 0x2120];
     int mode; /* +0x2550 */
     u8 unknown2554[0x3ad0 - 0x2554];
     Mark00b0a9f0 fifthMark; /* +0x3ad0 */
@@ -68,6 +76,7 @@ struct Reference00b0a9f0 { /* derived name */
     const Limits0059d4e0 *limits; /* +0x8 */
     float step;                   /* +0x10 */
     Float4A rotation;             /* +0x20 */
+    Float4A position;             /* +0x30: moved by FUN_00b0a4f0 (0xb0a7e5) */
 };
 
 /* derived names: the object: a vector at +0x10, relative to the owner's

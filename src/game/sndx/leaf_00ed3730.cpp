@@ -1,5 +1,6 @@
 /* src/game/sndx/: functions inside the sndx sound runtime (0xec18b0 to 0xf15220; its assert strings name sndx_buss_fx.c, sndx_player_sequence.c and sndx_audioout_orbis.c), built without -ffast-math (config/flags.base.txt); matched before their translation unit is known. */
 #include "tlg_types.h"
+#include "tlg_sndx_math.h"
 
 static const float kSndxPi = 3.1415927f; /* derived name */
 
@@ -93,55 +94,23 @@ static inline float sndxLog(float x) /* derived name */
     bits.f = x;
     if (bits.i <= 0)
         return (bits.i & 0x7fffffff) == 0 ? -__builtin_inff() : -__builtin_nanf("");
-    s32 word = bits.i;
-    const s32 fraction = word & 0x7fffff;
-    s32 above = fraction - 0x800000;
+    const s32 fraction = bits.i & 0x7fffff;
     s32 below = fraction;
+    s32 above = fraction - 0x800000;
+    s32 word = bits.i;
     if (fraction < 0x3504f4) {
-        above = fraction;
         below = fraction - 0x800000;
+        above = fraction;
         word -= 0x800000;
     }
     const float s = static_cast<float>(above) / static_cast<float>(below + 0x1800000);
-    const float s2 = s * s;
     /* 0xb17218: the logarithm of 2, in 2^-24 */
-    return static_cast<float>(((word >> 23) - 126) * 0xb17218) * 5.9604645e-08f +
-           s * (s2 * (s2 * 0.41397473f + 0.66647732f) + 2.0000005f);
-}
-
-/* derived name: e to the power `x` by its series, to the fourteenth power */
-static inline float sndxExpSeries(float x) /* derived name */
-{
-    return 1.0f + x + x * x * 0.5f + x * x * x * 0.16666667f + x * x * x * x * 0.041666668f +
-           x * x * x * x * x * 0.0083333338f + x * x * x * x * x * x * 0.0013888889f +
-           x * x * x * x * x * x * x * 0.0001984127f +
-           x * x * x * x * x * x * x * x * 2.4801588e-05f +
-           x * x * x * x * x * x * x * x * x * 2.7557319e-06f +
-           x * x * x * x * x * x * x * x * x * x * 2.755732e-07f +
-           x * x * x * x * x * x * x * x * x * x * x * 2.5052108e-08f +
-           x * x * x * x * x * x * x * x * x * x * x * x * 2.0876756e-09f +
-           x * x * x * x * x * x * x * x * x * x * x * x * x * 1.6059044e-10f +
-           x * x * x * x * x * x * x * x * x * x * x * x * x * x * 1.1470746e-11f;
-}
-
-/* derived name: e to the power `x` */
-static inline float sndxExp(float x) /* derived name */
-{
-    if (x < 0.0f)
-        return 1.0f / sndxExpSeries(-x);
-    if (x < 1.0f)
-        return sndxExpSeries(x);
-    const int whole = static_cast<int>(x);
-    float power = 1.0f;
-    for (int i = 0; i < whole; i++)
-        power *= 2.7182817f;
-    return sndxExpSeries(x - static_cast<float>(whole)) * power;
+    const float power = static_cast<float>(((word >> 23) - 126) * 0xb17218) * 5.9604645e-08f;
+    const float s2 = s * s;
+    return power + s * (s2 * (s2 * 0.41397473f + 0.66647732f) + 2.0000005f);
 }
 
 /* derived name: `x` to the power `y`; multiplied out where `y` is whole */
-// NONMATCHING: in the module of src/game/sndx/ 225 of 225 instructions, 197 in place, 200 aligned, 1093 of 1093 bytes
-// (round 2816E). Left: the logarithm's selects stand in another order (0xed3aa5 to 0xed3ac2) and two of its registers
-// are exchanged; the second series multiplies the power by x (0xed3c79 to 0xed3d19), the build x by the power
 float FUN_00ed3a00(float x, float y) /* derived name */
 {
     const int whole = static_cast<int>(y);

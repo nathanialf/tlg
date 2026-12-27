@@ -1,11 +1,16 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_direction.h"
 #include "tlg_game_fade013e7030.h"
+#include "tlg_game_float4a_sums.h"
+#include "tlg_game_heading.h"
 #include "tlg_game_mover0059d4e0.h"
 #include "tlg_game_name.h"
 #include "tlg_game_nametable.h"
 #include "tlg_game_object00b0a9f0.h"
 #include "tlg_game_object016ac7c8.h"
 #include "tlg_game_rotation.h"
+#include "tlg_game_rotationaxis.h"
+#include "tlg_game_unitdirection.h"
 #include "tlg_game_vector.h"
 
 /* derived names: FUN_00b0bd60 is this file's static initializer. It builds
@@ -106,6 +111,133 @@ void FUN_00b09d20(Object00b09d20 *self, Reference00b0a9f0 *step) /* derived name
     self->angle *= 0.9f;
 }
 
+/* derived names: the object that turns a character on a slope */
+struct Object00b09fe0 { /* derived name */
+    u8 unknown0[0xc];
+    int facesDown; /* +0xc: down the slope, else up it */
+};
+
+/* derived names: the step's rotation set toward the slope the owner stands on, up it or down it by
+ * the object's flag. The normal is FUN_00b0a4f0's; nothing is turned on the flat. The way up the
+ * slope is brought into the frame of the node's rotation, laid flat (its y dropped) and made unit;
+ * the arc from z to it, as an axis and an angle, is held to the owner's rate over the step. With
+ * bit 0x20 of the owner's flags the node's rotation, the direction and z are turned by the outcome
+ * and the products not used, as in FUN_00b09d20 (0xb0a404 to 0xb0a45b). */
+// NONMATCHING: 1182 bytes against 1186, 174 of 244 instructions in place (round 2784C, a mini)
+void FUN_00b09fe0(Object00b09fe0 *self, Reference00b0a9f0 *reference) /* derived name */
+{
+    const Owner00b0a9f0 *owner = reference->owner;
+    const Limits0059d4e0 *limits = reference->limits;
+    const float elapsed = reference->step;
+    Float4A normal;
+    if (limits->slideByRotation)
+        normal = upOf(owner->rotation14e0);
+    else if (owner->hasNormal)
+        normal = owner->normal;
+    else
+        return;
+    const Float4A &up = VECTOR_Y.floats();
+    const float along = normal.x * up.x + normal.y * up.y + normal.z * up.z;
+    const float cosine = along > 0.0f ? along : -along;
+    if (cosine < 0.0f || cosine >= 0.99999f)
+        return;
+    const Float4A nodeRotation(owner->body->unknown140.xyzw.data());
+    const Float4A across =
+        unitDirection(Float4A(up.y * normal.z - up.z * normal.y, up.z * normal.x - up.x * normal.z,
+                              up.x * normal.y - up.y * normal.x, 0.0f));
+    const Float4A slope(across.z * normal.y - across.y * normal.z,
+                        across.x * normal.z - across.z * normal.x,
+                        across.y * normal.x - across.x * normal.y, 0.0f);
+    Float4A local;
+    FUN_01343bb0(&local, slope,
+                 Float4A(-nodeRotation.x, -nodeRotation.y, -nodeRotation.z, nodeRotation.w));
+    const Float4A forward(VECTOR_Z);
+    const Float4A flat(local.x, 0.0f, local.z, 1.0f);
+    Float4A direction;
+    if (self->facesDown) {
+        const Float4A unit = unitDirection(flat);
+        direction = Float4A(-unit.x, -unit.y, -unit.z, unit.w);
+    } else {
+        direction = unitDirection(flat);
+    }
+    Object00206a90 turn(Object0020d4b0(forward, direction).rotation.xyzw);
+    Float4A axis;
+    const float angle = FUN_0134bb20(turn.rotation, axis);
+    const float limit = elapsed * owner->turnRate;
+    const float held = fade013e7030::clamp(angle, -limit, limit);
+    turn.set(axis.x, axis.y, axis.z, held);
+    reference->rotation = turn.rotation;
+    if (owner->flagsae8 & 0x20) {
+        Float4A nodeTurned;
+        FUN_013439c0(&nodeTurned, &nodeRotation, &reference->rotation);
+        Float4A directionTurned;
+        FUN_01343bb0(&directionTurned, direction, nodeRotation);
+        Float4A forwardTurned;
+        FUN_01343bb0(&forwardTurned, Float4A(VECTOR_Z), nodeTurned);
+    }
+}
+
+/* derived names: the object that slows a character down a slope: the part of the speed kept a
+ * step where the limits name none, and the speed kept from step to step */
+struct Object00b0a4f0 { /* derived name */
+    u8 unknown0[0xc];
+    float keep;  /* +0xc */
+    float speed; /* +0x10 */
+};
+
+/* derived names: the step's place moved down the slope the owner stands on. The slope's normal is
+ * the up of the owner's rotation at +0x14e0 where the limits ask for it, else the normal at
+ * +0x2110 where one is set; nothing is moved on the flat or under an overhang. The speed is the
+ * owner's own, or the limits' where that is negative, by the slope's steepness; where the limits
+ * ask for it, a sensor's float at +0x1b4 no greater than the limits' at +0x48 has the last step's
+ * speed slowed in its place. */
+// NONMATCHING: 808 bytes against 808, 155 of 179 instructions in place (round 2778C, a mini)
+void FUN_00b0a4f0(Object00b0a4f0 *self, Reference00b0a9f0 *reference) /* derived name */
+{
+    const Owner00b0a9f0 *owner = reference->owner;
+    const Limits0059d4e0 *limits = reference->limits;
+    const float elapsed = reference->step;
+    Float4A normal;
+    if (limits->slideByRotation)
+        normal = upOf(owner->rotation14e0);
+    else if (owner->hasNormal)
+        normal = owner->normal;
+    else
+        return;
+    const Float4A &up = VECTOR_Y.floats();
+    const float cosine = normal.x * up.x + normal.y * up.y + normal.z * up.z;
+    if (cosine < 0.0f || cosine >= 0.99999f)
+        return;
+    const float steepness = fade013e7030::clamp(1.0f - cosine, 0.0f, 1.0f);
+    const float limitsSpeed = limits ? limits->unknown74 : 0.0f;
+    float speed = (owner->slideSpeed < 0.0f ? limitsSpeed : owner->slideSpeed) * steepness;
+    if (limits->slideSlows) {
+        const Mover0059d4e0 *mover =
+            static_cast<Mover0059d4e0 *>(owner->body->component(D_5814678));
+        if (mover) {
+            if (mover->unknown1b4 <= limits->unknown48) {
+                float keep = limits->slideKeep;
+                if (keep < 0.0f)
+                    keep = self->keep;
+                speed = keep * self->speed;
+                self->speed = speed;
+            } else {
+                self->speed = speed;
+            }
+        }
+    }
+    const Float4A across(up.y * normal.z - up.z * normal.y, up.z * normal.x - up.x * normal.z,
+                         up.x * normal.y - up.y * normal.x, 0.0f);
+    const float square = across.x * across.x + across.y * across.y + across.z * across.z;
+    const float scale = square - VECTOR_EPSILON_SQ_VALUE > 0.0f ? 1.0f / sqrtf(square) : 0.0f;
+    const Float4A axis(scale * across.x, scale * across.y, scale * across.z, 0.0f);
+    const Float4A down(axis.y * normal.z - axis.z * normal.y, axis.z * normal.x - axis.x * normal.z,
+                       axis.x * normal.y - axis.y * normal.x, 0.0f);
+    const float distance = speed * elapsed;
+    reference->position = reference->position +
+                          Float4A(down.x * distance, down.y * distance, down.z * distance, 0.0f);
+}
+
 /* derived names: the rotation of the step turned about the upright toward the object's mark: the
  * mark is brought into the frame of the node's rotation and the step's one after the other, laid
  * flat (its y dropped) and made unit, nothing where it is shorter than the epsilon; the arc from z
@@ -138,4 +270,69 @@ void FUN_00b0a9f0(Object00b0a9f0 *self, Reference00b0a9f0 *reference)
     Float4A nodeTurned;
     if (owner->flagsae8 & 0x20)
         FUN_013439c0(&nodeTurned, &nodeRotation, &reference->rotation);
+}
+
+/* derived name: two vectors' product lane by lane, the first's w kept; the same product stands in line in
+ * FUN_00e7e8d0 (leaf_00e7e8d0.cpp, the script's product of two vectors) */
+static inline Float4A operator*(const Float4A &a, const Float4A &b)
+{
+    return Float4A(a.x * b.x, a.y * b.y, a.z * b.z, a.w);
+}
+
+/* derived names: the object that carries what pushes a character: how fast the place kept follows
+ * the sensor's, and that place */
+struct Object00b0b6c0 { /* derived name */
+    u8 unknown0[0x10];
+    float fastest; /* +0x10: a step, where the two are a unit from nothing or more */
+    float slowest; /* +0x14 */
+    u8 unknown18[0x8];
+    Float4A velocity; /* +0x20 */
+};
+
+/* derived names: the sensor's velocity followed by the object's: it is brought into the frame of
+ * the node's rotation and the step's, and the object's is moved toward it by a step that grows with
+ * the lengths of the two, never past it. The outcome, by the limits' four floats and the step's
+ * time, is turned back and added to the step's place. Where the sensor's float at +0x1b4 is no
+ * greater than the limits' (0.2 without limits) the velocity kept is none (VECTOR_W). */
+// NONMATCHING: 1254 bytes against 1254, 200 of 268 instructions in place (round 2786C, a mini)
+void FUN_00b0b6c0(Object00b0b6c0 *self, Reference00b0a9f0 *reference) /* derived name */
+{
+    Object016b85e0 *node = reference->owner->body;
+    const float elapsed = reference->step;
+    const Limits0059d4e0 *limits = reference->limits;
+    const SensorState007aa900 *sensor = static_cast<Mover0059d4e0 *>(node->component(D_5814678));
+    if (!sensor)
+        return;
+    const float least = limits ? limits->unknown48 : 0.2f;
+    if (least >= sensor->unknown1b4) {
+        self->velocity = Float4A(VECTOR_W);
+        return;
+    }
+    const Float4A nodeRotation(node->unknown140.xyzw.data());
+    Float4A rotation;
+    FUN_013439c0(&rotation, &nodeRotation, &reference->rotation);
+    Float4A local;
+    FUN_01343bb0(&local, sensor->velocity,
+                 Float4A(-rotation.x, -rotation.y, -rotation.z, rotation.w));
+    const Float4A kept = self->velocity;
+    const Float4A difference = local - kept;
+    const float square =
+        difference.x * difference.x + difference.y * difference.y + difference.z * difference.z;
+    const Float4A direction = normalized<Float4A>(difference);
+    Float4A next = local;
+    if (sqrtf(square) >= 1e-5f) {
+        const float lengths = sqrtf(kept.x * kept.x + kept.y * kept.y + kept.z * kept.z) +
+                              sqrtf(local.x * local.x + local.y * local.y + local.z * local.z);
+        const float rate =
+            (self->fastest - self->slowest) * (lengths < 1.0f ? lengths : 1.0f) + self->slowest;
+        const Float4A move = direction * rate;
+        if (!(dotProductXYZ(move, move) > square))
+            next = kept + move;
+    }
+    self->velocity = next;
+    const Float4A scale = limits ? limits->pushScale * elapsed : Float4A(1.0f, 1.0f, 1.0f, 1.0f);
+    const Float4A moved = scale * next;
+    Float4A push;
+    FUN_01343bb0(&push, moved, rotation);
+    reference->position = reference->position + push;
 }

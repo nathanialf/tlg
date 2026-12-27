@@ -1,8 +1,18 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_name.h"
+#include "tlg_game_direction.h"
+#include "tlg_game_mover0059d4e0.h"
 #include "tlg_game_object01343880.h"
 #include "tlg_game_object016acbe8.h"
 #include "tlg_game_object016d1a08.h"
+#include "tlg_game_placeframe.h"
+#include "tlg_game_pointrotation.h"
+#include "tlg_game_pointthrough.h"
+#include "tlg_game_pose0102fae0.h"
+#include "tlg_game_record0136a480.h"
+#include "tlg_game_front0042da30.h"
+#include "tlg_game_up0078e160.h"
+#include "tlg_game_unitdirection.h"
 #include "tlg_game_vector.h"
 
 /* derived names: FUN_0076e0c0 is this file's static initializer. It builds
@@ -79,4 +89,121 @@ void Object016acbe8::slot9(const Start00774760 *)
     const int value = unknown68->unknownb0c & 0x7fffffff;
     unknown68->unknownc00->setUnknown64(value);
     unknown68->name6304.release();
+}
+
+/* derived name: 0x76c940, slot 14 (word 16 at 0x16acbe8): the body put back to where it was, a quarter
+ * of the height kept while the int at +0x3c is not set (0x76c966 to 0x76c9b3); where what is held asks
+ * for it, turned from VECTOR_Z to the held node's direction at +0x140, laid flat, made unit (what is in
+ * front of the pose's rotation where it has no length), seen from the pose's rotation and reversed
+ * (0x76c9ec to 0x76ccc9); then turned and moved by the pose, as each slot 14 does */
+void Object016acbe8::slot14(Pose0077bac0 *pose)
+{
+    unknown24.unknown18 = unknown68->unknown1b0c;
+    goHome();
+    if (!unknown24.unknown18)
+        unknown68->position.y *= 0.25f;
+    if (((held180.get() && held180.get()->carryFeatureFlags & 2) || unknown188) && unknown1ec) {
+        const Float4A &standing = pose->rotationd0.xyzw;
+        const Float4A front = rotationFront(standing);
+        /* copied ahead of the lengths (0x76ca18, 0x76ca23), read at the call (0x76cc7f to 0x76cc8d) */
+        const Float4A forward(VECTOR_Z);
+        const Float4A *rows = held108.get()->localMatrix.rows;
+        const Float4A &side = unknown140;
+        const Float4A flat(side.x * rows[0].x + side.y * rows[1].x + side.z * rows[2].x, 0.0f,
+                           side.x * rows[0].z + side.y * rows[1].z + side.z * rows[2].z, 1.0f);
+        const Float4A level = normalizedOr(flat, front);
+        const Float4A seen = turnedPoint(level, conjugate(standing));
+        const Quaternion turned(
+            Object0020d4b0(forward, Float4A(-seen.x, -seen.y, -seen.z, seen.w)).rotation);
+        unknown68->rotation = turned;
+    }
+    if (!unknown68->unknown1330)
+        follow(pose);
+}
+
+/* derived name: 0x76d6d0, slot 19 (word 21 at 0x16acbe8): when slot 22 says so, the push on what the
+ * character holds. The way asked is the pose's direction at +0x70 made unit, none where the step at
+ * +0x90 is under 1e-5 (0x76d709 to 0x76d7cd). While it goes on along the way of the frame before
+ * (+0x200) the push eases towards 1; else the easing starts again (0x76d7f2 to 0x76d961). The step
+ * times what the easing gives (between the clip's start of the impulse and 1), in the frame the held
+ * node's parent stands in or the pose's, is asked of the object at +0x110 at the node's point
+ * (0x76db30 to 0x76e015), and the way is kept; with nothing asked it is put back to VECTOR_W's lanes.
+ * NONMATCHING: 494 instructions for 496, 2528 bytes for 2544, 430 of them in the base's order (round
+ * 2806F, in a mini that holds no definition of the thread variable read at 0x76df9b and 0x76e061).
+ * Left: the curve's order (0x76d870 to 0x76d8e0, 0x76d9c6 to 0x76da41), the size of what is left of
+ * the way (0x76d914 to 0x76d91d), the time so far read and stored by one address (0x76d92d, 0x76d961),
+ * the clip's two floats (0x76d981, 0x76d98b), the choice of the frame (0x76dc1a to 0x76dc22), the
+ * rotation's first value (0x76dcab to 0x76dcd3), the frame */
+void Object016acbe8::slot19(Pose0077bac0 *pose)
+{
+    if (!slot22())
+        return;
+    Vector0077bac0 way(0.0f, 0.0f, 0.0f);
+    if (length(pose->point90) > 1e-5f) {
+        const Vector0077bac0 ahead(pose->unknown70);
+        way = 1.0f / sqrtf(ahead.x * ahead.x + ahead.y * ahead.y + ahead.z * ahead.z) * ahead;
+    }
+    const Held00773d80 *clip = pose->unknown58;
+    const int asked = held180.get() && held180.get()->acceptImpulse ? 1 : unknown188;
+    const float along = way.x * unknown200.x + way.y * unknown200.y + way.z * unknown200.z;
+    float eased = 0.0f;
+    if (along >= 1e-5f)
+        eased = follow230.value();
+    const float left = 1.0f - follow230.unknown20;
+    /* read ahead of the new start's stores (0x76d8fc) */
+    const float elapsed = pose->unknown4; /* derived name */
+    if (along < 1e-5f || (left > 0.0f ? left : -left) > follow230.unknown18) {
+        follow230.unknown14 = 0.0f;
+        follow230.unknown1c = eased;
+        follow230.unknown20 = 1.0f;
+    }
+    follow230.unknown14 += elapsed;
+    if (asked) {
+        float start = 1.0f;
+        if (clip)
+            start = unknown264 ? clip->EaseImpulseOutStart : clip->EaseImpulseStart;
+        const float ratio = follow230.value() * (1.0f - start) + start;
+        const Float4A step = ratio * pose->point90;
+        const float size = length(step);
+        /* asked ahead of the store, which stands on both ways (0x76dadd, 0x76daf7) */
+        const bool enough = size >= 1e-5f && unknown84 >= 1.0f; /* derived name */
+        ImpulseRatio = ratio;
+        if (enough) {
+            const Float4A point = pointThrough(held108.get()->localMatrix, unknown130);
+            const bool lifted = held180.get() && held180.get()->carryFeatureFlags & 0x800;
+            const Ref00503fb0<Object016b85e0> parent(held108.get()->parent);
+            Float4A direction = parent.get() && parent.get()->parent && lifted
+                                    ? turnedPoint(size * VECTOR_Z.floats(),
+                                                  held108.get()->parent->parent->unknown140.xyzw)
+                                    : turnedPoint(step, pose->rotation80);
+            Object0020d4b0 upright;
+            upright.rotation.xyzw = VECTOR_W.floats();
+            if (unknown68->flagsae4 & 8 ||
+                (held180.get() && held180.get()->carryFeatureFlags & 0x400)) {
+                upright = Object0020d4b0(rotationUp(pose->rotationd0.xyzw), unknown68->unknown2110);
+                direction = turnedPoint(direction, upright.rotation.xyzw);
+            }
+            Float4A unit(direction);
+            makeUnit(unit);
+            const Object0020d4b0 turn(VECTOR_Z.floats(), unit);
+            if (unknown68->unknown57d4 & 1)
+                turnedPoint(Float4A(VECTOR_Z), turn.rotation.xyzw);
+            Record0136a480 request = {0, Float4A(VECTOR_W), Float4A(VECTOR_W), Float4A(VECTOR_W), 0,
+                                      0};
+            request.unknown0 = held110.get();
+            request.unknown10 = turn.rotation.xyzw;
+            request.unknown20 = point;
+            request.unknown30 = direction;
+            request.unknown40 = 0;
+            request.unknown44 =
+                held180.get()
+                    ? (held180.get()->rigidBody().get() ? 2 : held180.get()->generalImpulseTarget)
+                    : 0;
+            unknown70->arrayb0.add(request);
+            unknown24.requested = 1;
+            unknown200 = pose->unknown70;
+            return;
+        }
+    }
+    unknown200 = Float4A(0.0f, 0.0f, 0.0f, 1.0f);
 }

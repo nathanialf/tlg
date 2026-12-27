@@ -40,7 +40,7 @@ static void setNumbers(lua_State *state, const char *name, const Array01343a80<f
 // with no capacity test). Left: the base's loops keep i 32-bit (`lea r14d, [rbx+1]; movsxd rax, ebx`,
 // the count tested `test r12d; je`) and the block hoisted and spilled to [rbp-0xd8] (frame 0xb8 for
 // this build's 0xa8, the canary in r15 for r12); here i is widened to 64 bits. Lead: the base reads
-// the block and the count once because FUN_00a7cc90 (unwritten) is in its module and leaves the
+// the block and the count once because FUN_00a7cc90 (func_00a83430.cpp) is in its module and leaves the
 // arrays uncaptured; with its body the plain loop (`for (unsigned i = 0; i < numbers.size(); ++i)`,
 // numbers.at(i), the key i + 1: unsigned i stays 32-bit, at(int) gives the movsxd) is the form to
 // measure against this text's local count and block.

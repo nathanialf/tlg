@@ -20,10 +20,12 @@ struct Speaker00f0cdd0 { /* derived name */
 struct Speakers00f0cdd0 {         /* derived name */
     Speaker00f0cdd0 speakers[20]; /* +0x0: in the order of their angles */
     u32 count;                    /* +0xa0 */
-    /* +0xa4: each of the eight channels' angle (0x2000 a turn), added to a
-     * sound's own by FUN_00f0c9f0 (0xf0cb95: `movsx eax, word [rdi+rdx*2+0xa4]`) */
-    s16 offsets[8];
-    u8 unknownb4[0x4];
+    /* +0xa4: each speaker's angle (0x2000 a turn), added to a sound's own by
+     * FUN_00f0c9f0 (0xf0cb95: `movsx eax, word [rdi+rdx*2+0xa4]`); nine, set
+     * by FUN_00f035f0 (18 bytes copied at 0xf036e4, a speaker past 8 refused
+     * at 0xf0375d) */
+    s16 offsets[9];
+    u8 unknownb6[0x2];
 };
 
 /* 0xb8 bytes: an output holds two at +0x0 and +0xb8 (tlg_sndx_record05a8e170.h) */

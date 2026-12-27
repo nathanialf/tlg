@@ -56,6 +56,8 @@ class Object016b2388 : public Object016b9108 /* derived name */
     /* the constructor of "Ai2Ext" (func_00a8b610.cpp) names the two names
      * of the one it makes "debug" */
     friend class Object016b2930;
+    /* FUN_00a7c0c0 reads the centre angle, the direction and the local directions */
+    friend class Object016b2430;
 
   private:
     u8 unknown24[0xc];

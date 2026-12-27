@@ -331,7 +331,12 @@ class Object016ac7c8 : public CharacterProxyExt /* derived name */
     /* +0xc28: a physics shape, a sphere or a capsule by its type (0x7233a6, 0x72336e): what the
      * step looks along its raise with. Who holds it is not traced */
     Object016b9108 *unknownc28;
-    u8 unknownc30[0x248];
+    u8 unknownc30[0x40];
+    /* +0xc70: what looks for the way of the capture collider (FUN_00b08b70, 0xb08ca3), and the bits its
+     * filter leaves out of the body's (+0xe60, 0xb08d33) */
+    Object016cb318 colliderDetector; /* derived name */
+    int colliderFilterOff;           /* derived name */
+    u8 unknowne64[0x14];
     /* +0xe78, +0x12b8, +0x1490: "Entity" each, as the member at +0xbf8 is registered, which has the
      * name: a node put under the character's node where it has no parent (0x71a0a7 to 0x71a0ef) */
     Ref00503fb0<Object016b85e0> entitye78; /* derived name */
@@ -361,7 +366,8 @@ class Object016ac7c8 : public CharacterProxyExt /* derived name */
     /* +0x1190: walked whole for an object's own name by FUN_0072cf70 (`lea r15, [rdi+0x1190]`);
      * FUN_0072c040 walks it too and takes entries out (FUN_0072d130) */
     NameTable<TableEntry01352a50, 32> namedObjects; /* derived name */
-    u8 unknown12b0[0x12b8 - 0x1190 - sizeof(NameTable<TableEntry01352a50, 32>)];
+    Object016b9108
+        *unknown12b0; /* +0x12b0: none and FUN_00b08b70 does nothing (0xb08ba3); not traced */
     Ref00503fb0<Object016b85e0> entity12b8; /* derived name; +0x12b8: "Entity" */
     /* +0x12c0: "RigidBodyExt": a body messages of the third queue name (0x71f85b) */
     Ref00503fb0<RigidBodyExt> body12c0;

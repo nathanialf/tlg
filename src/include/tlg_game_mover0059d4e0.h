@@ -38,7 +38,12 @@ struct Limits0059d4e0 {
     float deadZone; /* +0x68: below it a tilt is no tilt (FUN_0059d4e0) */
     float turnRate; /* +0x6c: degrees a step at most (FUN_0059d4e0) */
     u8 unknown70[0x4];
-    float unknown74; /* +0x74 */
+    float unknown74;     /* +0x74 */
+    float slideKeep;     /* +0x78: the part of a slide's speed kept a step (FUN_00b0a4f0) */
+    int slideSlows;      /* +0x7c: a slide slows by the float above */
+    int slideByRotation; /* +0x80: a slide goes by the owner's rotation at +0x14e0 */
+    u8 unknown84[0x6c];
+    Float4A pushScale; /* +0xf0: what a push moves by, lane by lane (FUN_00b0b6c0) */
 };
 
 /* derived names: the object a body's slot refers to, a clip played on a
@@ -145,8 +150,8 @@ struct SensorState007aa900 {
     u8 unknown0[0xd4];
     float tilt; /* +0xd4 */
     u8 unknownd8[0x8];
-    Vector0077bac0 velocity; /* +0xe0 */
-    u8 unknownec[0x78];
+    Float4A velocity; /* +0xe0 */
+    u8 unknownf0[0x74];
     float unknown1b4; /* +0x164 */
     u8 unknown168[0x1308];
     int targetKind; /* +0x1470: which of the records below is the target, 1 to 5 */
