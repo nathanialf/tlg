@@ -43,9 +43,11 @@ struct Segment013cdc40 { /* derived name */
 struct Hits013685a0 : Counted00c23800 {  /* derived name */
     Array01343a80<Segment013cdc40> rays; /* +0x10 */
     RefArray0134f620<Counted00760920>
-        objects;         /* +0x28: the class FUN_0075de10 appends (0x760920) */
-    Float4A unknown40;   /* +0x40 */
-    void (*unknown50)(); /* +0x50: a function's address (0x71fe84); its arguments are not read */
+        objects;       /* +0x28: the class FUN_0075de10 appends (0x760920) */
+    Float4A unknown40; /* +0x40 */
+    /* +0x50: what FUN_00b95110 asks of a hit's object with the lower half of the hit's word (0xb952fe,
+     * 0xb95301; the answer an int, 0xb95305); FUN_00726050 is one (0x71fe84) */
+    int (*unknown50)(Counted00760920 *object, unsigned index);
     Array01343a80<Entry013685a0> entries; /* +0x58 */
 };
 

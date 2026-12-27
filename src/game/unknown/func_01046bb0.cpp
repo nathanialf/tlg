@@ -143,32 +143,38 @@ void FUN_01047230(Vector4Loop *value, const Vector4Loop &target, float speed, fl
  * plane, toward the bone's own; `drop` is how far it went down. Returned by
  * value: the link makes the hidden pointer of a function local to its file an
  * ordinary one (no rax at 0x1045edb). */
-// NONMATCHING: 767 bytes for 776, 114/174 aligned (round 2492B, two runs in a mini with a stand-in for the caller's two
-// calls). No object of its own until FUN_01035ba0 (17,471 bytes, the draft below, not equal yet) is in the module: the link then makes it
-// local. What is left, by address: `foot` is sign-extended once ahead of the first test (0x1045cef), here at each use;
-// the copy handed to the walk without a plane has a slot of its own (-0x50, 0x1045e24), here the axis's; the bone and
-// `plane` stand in registers over the calls (0x1045c0c, 0x1045c7e) for the same reason (inferred).
+// NONMATCHING: 706 bytes for 776, 157 instructions for 174 (run C150, FUN_01035ba0's draft in the module). From the
+// restart's test on (0x1045cf7) every instruction is the base's but for registers and two frame slots. Ahead of it: the
+// base keeps `foot` and `plane` in registers over the calls (0x1045c15, 0x1045c0c) and the turn's address in the frame
+// (0x1045c27), here the other way about; the two arms, apart in the base to the second call (0x1045cda), then come out
+// alike and are joined.
 inline Frame016c1128 Object016c0ed8::FUN_01045bf0(const FootPlane010391bd &plane, int foot,
                                                   float *drop) /* derived name */
 {
+    /* bound ahead of the frame: its address (0x1045c18) comes before the turn's (0x1045c1c) */
+    Object013cd320 &skeleton = *this;
     Frame016c1128 frame(Float4Data(VECTOR_W.data()), Float4Data(VECTOR_W.data()));
     if (foot) {
         const int bone = tracke90.bone(2);
-        FUN_013ce2d0(&frame.unknown0, bone, poses);
-        FUN_013ce660(&frame.unknown10, bone, poses);
+        skeleton.FUN_013ce2d0(&frame.unknown0, bone, skeleton.poses);
+        skeleton.FUN_013ce660(&frame.unknown10, bone, skeleton.poses);
     } else {
         const int bone = trackd50.bone(2);
-        FUN_013ce2d0(&frame.unknown0, bone, poses);
-        FUN_013ce660(&frame.unknown10, bone, poses);
+        skeleton.FUN_013ce2d0(&frame.unknown0, bone, skeleton.poses);
+        skeleton.FUN_013ce660(&frame.unknown10, bone, skeleton.poses);
     }
     const float height = frame.unknown0.y;
     if (track270.isRestarted())
         goals1120[foot] = frame;
     const Float4A offset = track270.offset();
-    if (plane.unknown24) {
+    const float own = feeta90.at(foot).height;
+    if (!plane.unknown24) {
+        FUN_01047230(&goals1120[foot].position, Vector4Loop(frame.unknown0.vector()), 9.8f,
+                     track270.step());
+        frame.unknown0.y = goals1120[foot].position[1] + offset.y;
+    } else {
         Vector4Loop target;
         target = frame.unknown0;
-        const float own = feeta90.at(foot).height;
         const AxisValue01353470 up = axisY(frames1070[0].unknown10.xyzw);
         const float lean =
             1.0f - (up.x * plane.normal.x + up.y * plane.normal.y + up.z * plane.normal.z);
@@ -198,13 +204,8 @@ inline Frame016c1128 Object016c0ed8::FUN_01045bf0(const FootPlane010391bd &plane
         else if (target[1] < hip - 0.6f)
             target[1] = hip - 0.6f;
         FUN_01047230(&goals1120[foot].position, target, 8.5f, track270.step());
-        _mm_store_ps(&frame.unknown0.x, _mm_load_ps(goals1120[foot].position.v));
+        frame.unknown0 = goals1120[foot].position.floats();
         frame.unknown0.y += offset.y;
-    } else {
-        Vector4Loop target;
-        target = frame.unknown0;
-        FUN_01047230(&goals1120[foot].position, target, 9.8f, track270.step());
-        frame.unknown0.y = goals1120[foot].position[1] + offset.y;
     }
     *drop = height - frame.unknown0.y;
     return frame;

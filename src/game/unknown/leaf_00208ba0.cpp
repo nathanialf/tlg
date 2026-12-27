@@ -2,6 +2,7 @@
 #include <algorithm>
 #include <float.h>
 
+#include "tlg_game_pointthrough.h"
 #include "tlg_game_array01343a80.h"
 #include "tlg_game_array01368c90.h"
 #include "tlg_game_collection00214e10.h"
@@ -465,16 +466,6 @@ static inline Matrix01343890 axesOf(const Facet013398d0 &facet)
     return Matrix01343890(n.y * e.z - n.z * e.y, n.z * e.x - n.x * e.z, n.x * e.y - n.y * e.x, 0.0f,
                           n.x, n.y, n.z, 0.0f, e.x, e.y, e.z, 0.0f, (p.x + q.x + r.x) / 3.0f,
                           (p.y + q.y + r.y) / 3.0f, (p.z + q.z + r.z) / 3.0f, p.w);
-}
-
-/* derived name: a point through a matrix, its last lane one (0x133c108 to 0x133c1f7, 0x133c2b7 to
- * 0x133c37a) */
-static inline Float4A pointThrough(const Matrix01343890 &matrix, const Float4A &point)
-{
-    const Float4A *m = matrix.rows;
-    return Float4A(point.x * m[0].x + point.y * m[1].x + point.z * m[2].x + m[3].x,
-                   point.x * m[0].y + point.y * m[1].y + point.z * m[2].y + m[3].y,
-                   point.x * m[0].z + point.y * m[1].z + point.z * m[2].z + m[3].z, 1.0f);
 }
 
 /* derived name: the way the section faces: its own direction, or the opposite of what is up where

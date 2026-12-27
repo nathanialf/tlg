@@ -1,4 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_pointthrough.h"
 #include "tlg_game_command003e4440.h"
 #include "tlg_game_creation.h"
 #include "tlg_game_node.h"
@@ -20,17 +21,6 @@ static inline Object016b85e0 *placedUnder(const Object016b85e0 *node) /* derived
     if (!(node->unknown24 & 2))
         return node->parent;
     return 0;
-}
-
-/* derived name: a point taken through a matrix: its rows by the point's x, y
- * and z and the translation added, w 1 (0xc57e0e to 0xc57eb1 and 0xc5867d to
- * 0xc58726, the same instructions) */
-static inline Float4A pointThrough(const Matrix01343890 &matrix, const Float4A &point)
-{
-    const Float4A *m = matrix.rows;
-    return Float4A(point.x * m[0].x + point.y * m[1].x + point.z * m[2].x + m[3].x,
-                   point.x * m[0].y + point.y * m[1].y + point.z * m[2].y + m[3].y,
-                   point.x * m[0].z + point.y * m[1].z + point.z * m[2].z + m[3].z, 1.0f);
 }
 
 /* the node's position (+0xf0) set relative to the node it is placed under:

@@ -28,7 +28,7 @@ static inline void fade(float &level, float &seconds, float time) /* derived nam
         float left = seconds - time;
         seconds = left < 0.0f ? 0.0f : left;
     } else if (level > 0.0f && seconds < 0.0f) {
-        float down = level + time / seconds * level;
+        float down = level - time / -seconds * level;
         level = down < 0.0f ? 0.0f : down;
         float left = seconds + time;
         seconds = left > 0.0f ? 0.0f : left;
@@ -38,12 +38,10 @@ static inline void fade(float &level, float &seconds, float time) /* derived nam
 /* derived name: slot 10, FUN_00a535c0: when bit 0 of +0x24 is set, the
  * base's slot 10, then the levels of the two components faded by the
  * frame's time, the first one's +0x38 held at or under its +0x5c */
-// NONMATCHING: 143/145 in a module with func_00503fb0.cpp (isKindOf inlined
-// there; single-unit it stays a call), 533 bytes as the base's: both
-// components' fade down add `level + product` (`vaddss xmm0, xmm0, xmm2`)
-// where this build gives `vaddss xmm0, xmm2, xmm0`. Writing the sum the other
-// way round in the source changes nothing (rounds 1207C and 1212C): the
-// operand order comes from a later stage than the IR's operand order.
+// NONMATCHING: 140/145, 538 bytes for 533 (round 2738C, a mini with isKindOf in line): the fade down is a
+// difference with the seconds' sign turned (`vaddss xmm0, xmm0, xmm2` at 0xa536c7 and 0xa537ac). Left:
+// where the time is spilled: the base stores it at 0xa535db, behind the flag's test, and reads it once for
+// both arms of the second fade (0xa5373f); this build stores it at the entry and reads it in each arm.
 void Object016b20d0::slot10(float time)
 {
     if (!(unknown24 & 1))

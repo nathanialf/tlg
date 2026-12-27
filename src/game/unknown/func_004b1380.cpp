@@ -1,4 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_findnode.h"
 #include "tlg_game_name.h"
 #include "tlg_game_object007b2d50.h"
 #include "tlg_game_object01388080.h"
@@ -40,18 +41,7 @@ Object01343880 *Object016aa140::linked()
                     Object016b85e0 *child = root->childAt(i);
                     if (!child)
                         continue;
-                    D_5938c40->world->lockRead();
-                    Object016b85e0 *named = 0;
-                    for (Ref00503fb0<Object016b9108> *entry = child->children.begin(),
-                                                     *end = entry + child->children.size();
-                         entry != end; ++entry) {
-                        Object016b85e0 *object = static_cast<Object016b85e0 *>(entry->get());
-                        if (object && object->name210 == D_57d79cc) {
-                            named = object;
-                            break;
-                        }
-                    }
-                    D_5938c40->world->unlockRead();
+                    Object016b85e0 *named = findChildNode(D_57d79cc, child);
                     if (named) {
                         found = named->component(D_57db090);
                         break;

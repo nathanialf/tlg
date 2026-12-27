@@ -3,6 +3,8 @@
 #include "tlg_types.h"
 #include "tlg_game_request00912740.h"
 
+extern const Float4Data FLOAT4_ZERO; /* derived name: float4_points.cpp */
+
 /* derived names: a request cast down from a point by an offset, 0x90 bytes:
  * what it hit comes back in +0x44 (1 for a hit) and the point at +0x50 */
 class DownRay00a7beb0 : public Request00912740 /* derived name */
@@ -80,22 +82,19 @@ struct Object00a7beb0 { /* derived name */
  * from its position lands (x and z the same), then each segment's weight:
  * the object's own, times what the segment request finds when the object
  * stands, written to weights[i] */
-// NONMATCHING: 31/105, 541 bytes for 525: the null tests come out segments,
-// weights, world here (in either source order: one or-chain) where the base
-// tests world first; the hit point's and the position's addresses kept in
-// registers for the compare (`lea rcx, [rbx+0x140]; lea rax, [rbx+0x50]`):
-// with the hit point zeroed by set() (no memcpy) they fold as in the base
-// (compile 3), but the position's copy then goes lane by lane
+// NONMATCHING: 525 bytes for 525, 98 of 102: the three null tests come segments, weights, world here, whatever
+// their order in the text, where the base asks the world, the weights, then the segments (0xa7beca to 0xa7bedf),
+// and moves its second and third arguments the other way about (0xa7bec1, 0xa7bec4)
 void FUN_00a7beb0(Object00a7beb0 *self, const Segment00a7beb0 *segments, float *weights,
                   const World00a7beb0 *world)
 {
-    if (!segments || !weights || !world || self->state != 1)
+    if (!world || !weights || !segments || self->state != 1)
         return;
     self->grounded = 0;
     Mesh00912740 *target = world->target;
     if (target) {
         DownRay00a7beb0 &down = self->down;
-        down.from = self->position;
+        _mm_store_ps(&down.from.x, self->position.vector());
         down.offset = Float4A(0.0f, 10.0f, 0.0f, 1.0f);
         down.unknown30[0] = 0.0f;
         down.unknown30[1] = 0.0f;
@@ -103,7 +102,7 @@ void FUN_00a7beb0(Object00a7beb0 *self, const Segment00a7beb0 *segments, float *
         down.unknown30[3] = 0.0f;
         down.unknown40 = 1;
         down.hit = 0;
-        down.hitPoint = Float4A(0.0f, 0.0f, 0.0f, 0.0f);
+        down.hitPoint = FLOAT4_ZERO;
         down.unknown80 = 0;
         down.unknown70 = 0;
         down.unknown60 = 0;

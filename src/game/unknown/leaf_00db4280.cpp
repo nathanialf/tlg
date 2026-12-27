@@ -27,11 +27,9 @@ Object016bb578::Object016bb578(lua_State *state_, Listener016bb0c0 *listener_,
     }
 }
 
-// NONMATCHING: the walk of the elements: the base keeps a second copy of the element for the compare with
-// the next free one (`mov rax, r12; cmp rax, [r13+0x19f8]`, and `xor eax, eax` beside the two zeros of the
-// last chunk's arm), where the build compares the element itself (`cmp r12, [r13+0x19f8]`, the zeros set
-// before the branch); the same residual in FUN_00da4250's three walks; the deleting destructor FUN_00db44f0
-// is equal
+// NONMATCHING: 615 bytes for 615, 89/151: the walk is the base's but for one way back: the base makes the
+// element's copy in the step's own arm (`mov rax, r12` at 0xdb43f2) and jumps to the compare at 0xdb4330;
+// this build jumps to the copy the other arm makes (+0x197); the deleting destructor FUN_00db44f0 is equal
 Object016bb578::~Object016bb578()
 {
     if (strings) {

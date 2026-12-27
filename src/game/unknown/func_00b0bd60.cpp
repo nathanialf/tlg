@@ -55,17 +55,7 @@ void FUN_00b09040(Ease00b09040 *self, const Start00774760 *step)
 extern const Type00503fb0
     *D_5814678; /* derived name: the mover's type (tlg_game_mover0059d4e0.h) */
 
-/* derived names: what slot 4 of the vtable at 0x16b4780 is handed: the owner
- * and the limits as FUN_00b0b5e0's reference has them, the step and the
- * rotation the function turns */
-struct Step00b09d20 {             /* derived name */
-    const Owner00b0a9f0 *owner;   /* +0x0 */
-    const Limits0059d4e0 *limits; /* +0x8 */
-    float step;                   /* +0x10 */
-    Float4A rotation;             /* +0x20 */
-};
-
-/* derived names: the object of that class: its angle, kept from step to step */
+/* derived names: the object of the vtable at 0x16b4780: its angle, kept from step to step */
 struct Object00b09d20 { /* derived name */
     u8 unknown0[0xc];
     float angle; /* +0xc */
@@ -91,7 +81,7 @@ static inline Float4A normalized(const Float4A &q) /* derived name */
  * owner's flags the node's rotation at +0x140 is multiplied by the turn and
  * the product not used (0xb09f55: [rbp - 0x70] is never read). Slot 4 of the
  * vtable at 0x16b4780, reached through it only. */
-void FUN_00b09d20(Object00b09d20 *self, Step00b09d20 *step) /* derived name */
+void FUN_00b09d20(Object00b09d20 *self, Reference00b0a9f0 *step) /* derived name */
 {
     const Owner00b0a9f0 *owner = step->owner;
     const Limits0059d4e0 *limits = step->limits;
@@ -114,4 +104,38 @@ void FUN_00b09d20(Object00b09d20 *self, Step00b09d20 *step) /* derived name */
         FUN_013439c0(&nodeTurned.xyzw, &node->unknown140.xyzw, &turn.xyzw);
     rotateBy(step->rotation, turn.xyzw);
     self->angle *= 0.9f;
+}
+
+/* derived names: the rotation of the step turned about the upright toward the object's mark: the
+ * mark is brought into the frame of the node's rotation and the step's one after the other, laid
+ * flat (its y dropped) and made unit, nothing where it is shorter than the epsilon; the arc from z
+ * to it, as an axis and an angle, is held to the owner's rate over the step (0xb0ab78 to 0xb0ab91)
+ * and the step's rotation multiplied by it. With bit 0x20 of the owner's flags the node's rotation
+ * is multiplied by the outcome and the product not used, as in FUN_00b09d20 (0xb0abe2). */
+void FUN_00b0a9f0(Object00b0a9f0 *self, Reference00b0a9f0 *reference)
+{
+    const Owner00b0a9f0 *owner = reference->owner;
+    const float elapsed = reference->step;
+    const Float4A nodeRotation(owner->body->unknown140.xyzw.data());
+    Float4A rotation;
+    FUN_013439c0(&rotation, &nodeRotation, &reference->rotation);
+    const Float4A forward(VECTOR_Z);
+    Float4A direction;
+    FUN_01343bb0(&direction, reinterpret_cast<const Float4A &>(self->offset),
+                 Float4A(-rotation.x, -rotation.y, -rotation.z, rotation.w));
+    const Float4A flat(direction.x, 0.0f, direction.z, direction.w);
+    const float square = flat.x * flat.x + flat.y * flat.y + flat.z * flat.z;
+    const float scale = square - VECTOR_EPSILON_SQ_VALUE > 0.0f ? 1.0f / sqrtf(square) : 0.0f;
+    Object00206a90 turn(
+        Object0020d4b0(forward, Float4A(scale * flat.x, scale * flat.y, scale * flat.z, flat.w))
+            .rotation.xyzw);
+    Float4A axis;
+    const float angle = FUN_0134bb20(turn.rotation, axis);
+    const float limit = elapsed * owner->turnRate;
+    const float held = fade013e7030::clamp(angle, -limit, limit);
+    turn.set(axis.x, axis.y, axis.z, held);
+    rotateBy(reference->rotation, turn.rotation);
+    Float4A nodeTurned;
+    if (owner->flagsae8 & 0x20)
+        FUN_013439c0(&nodeTurned, &nodeRotation, &reference->rotation);
 }

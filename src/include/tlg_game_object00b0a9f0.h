@@ -29,7 +29,9 @@ struct alignas(16) Mark00b0a9f0 { /* derived name */
 struct Owner00b0a9f0 { /* derived name */
     u8 unknown0[0x28];
     Object016b85e0 *body; /* +0x28 */
-    u8 unknown30[0xae8 - 0x30];
+    u8 unknown30[0x520 - 0x30];
+    float turnRate; /* +0x520: degrees a second at most (FUN_00b0a9f0, 0xb0ab78) */
+    u8 unknown524[0xae8 - 0x524];
     unsigned flagsae8; /* +0xae8: bit 0x20 tested by FUN_00b09d20 (0xb09f3a) */
     u8 unknownaec[0x2550 - 0xaec];
     int mode; /* +0x2550 */
@@ -57,11 +59,15 @@ struct Owner00b0a9f0 { /* derived name */
 
 struct Limits0059d4e0;
 
-/* the record of limits at +0x8 is FUN_00b0b5e0's reading (its float at
- * +0x48, tlg_game_mover0059d4e0.h) */
+/* derived names: what the entries of the tables and slot 4 of the vtable at
+ * 0x16b4780 are handed: the owner, the record of limits (FUN_00b0b5e0's
+ * reading, its float at +0x48, tlg_game_mover0059d4e0.h), the step's time and
+ * the rotation the functions turn (FUN_00b09d20; FUN_00b0a9f0, 0xb0abc8) */
 struct Reference00b0a9f0 { /* derived name */
     Owner00b0a9f0 *owner;
     const Limits0059d4e0 *limits; /* +0x8 */
+    float step;                   /* +0x10 */
+    Float4A rotation;             /* +0x20 */
 };
 
 /* derived names: the object: a vector at +0x10, relative to the owner's
@@ -76,6 +82,6 @@ struct Object00b0a9f0 { /* derived name */
  * others: it takes the object and the reference alone (no read of rdx before
  * 0xb0aa2f writes it, and FUN_00b0ac30 and FUN_00b0aef0 set no rdx before
  * their calls) */
-void FUN_00b0a9f0(Object00b0a9f0 *self, const Reference00b0a9f0 *reference);
+void FUN_00b0a9f0(Object00b0a9f0 *self, Reference00b0a9f0 *reference);
 
 #endif

@@ -47,16 +47,15 @@ class Object00a66790 /* derived name */
 /* derived names: a point turned by a rotation (leaf_01343bb0.cpp) */
 void FUN_01343bb0(Float4A *out, const Float4A &point, const Float4A &q); /* derived name */
 
-/* derived name: the point mirrored through the origin, its w kept */
-static inline Float4A operator-(const Float4A &point)
+/* derived name: the point mirrored through the origin, its w kept: the four floats, from which a
+ * Float4A is made lane by lane. A face made so is not joined with the plain face beside it: the
+ * constants of two neighbours are stored one by one (0xa66fc0 to 0xa66fd5, 0xa66fff to 0xa67014) */
+static inline Float4Data operator-(const Float4A &point)
 {
-    return Float4A(-point.x, -point.y, -point.z, point.w);
+    const Float4Data mirrored = {-point.x, -point.y, -point.z, point.w};
+    return mirrored;
 }
 
-// NONMATCHING: 304 bytes for 336 single-unit, every instruction equal but two runs of four constant stores
-// (+0x7c to +0x70 and +0x58 to +0x4c below the frame, each spanning two faces) that the build merges into
-// one `vmovups` each; the base keeps eight `mov dword` (0xa66fc0, 0xa66fff). Copying named Float4A locals
-// instead loads the extents as integers (`xor esi, 0x80000000`) (round 1136C, 3 compiles)
 /* derived name: slot 1, FUN_00a66f50: the centres of the six faces, each
  * axis's negative side first, turned by the rotation in turn for the first
  * +0x48 of them; the turned point is not kept */

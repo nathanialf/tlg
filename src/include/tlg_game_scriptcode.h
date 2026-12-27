@@ -85,6 +85,8 @@ struct Expression016bb0c0 { /* derived name */
 
     Expression016bb0c0() {}
 
+    ~Expression016bb0c0() {} /* the empty walks of its stacks: 0xda3a27, 0xda3b1d, 0xda43f7 */
+
     /* derived name: an expression of a kind, its info and its type with no
      * jumps pending, the structure of type 12 given (the info, in the union,
      * set in the body: FUN_00daac00's stores in this order, FUN_00da9a30's
@@ -124,6 +126,8 @@ struct BlockScope016bb0c0 { /* derived name */
         : breaks(-1), upvalues(0), breakable(breakable), activeLocals(activeLocals)
     {
     }
+
+    ~BlockScope016bb0c0() {} /* the empty walk at 0xda408d */
 };
 
 /* derived names: a local variable's record: its name, the pc it is live
@@ -132,6 +136,8 @@ struct LocalVariable016bb0c0 { /* derived name */
     HksString *name;           /* +0x0 (FUN_00db1c80) */
     int startPc;               /* +0x8 */
     int endPc;                 /* +0xc: set when its block is left (FUN_00dae7e0) */
+
+    ~LocalVariable016bb0c0() {} /* the empty walk at 0xda3e17 */
 };
 
 /* derived names: the 24-byte records of the stack at +0x1708 (the blocks of
@@ -146,6 +152,8 @@ struct Loop016bb0c0 { /* derived name */
     u16 hidden;       /* +0xe */
     int unknown10;    /* +0x10 */
     int unknown14;    /* +0x14 */
+
+    ~Loop016bb0c0() {} /* the empty walk at 0xda392d */
 };
 
 /* derived names: the 24-byte records of a declared type: the type (-1 and 0
@@ -187,6 +195,8 @@ struct Upvalue016bb0c0 { /* derived name */
     HksString *name;     /* +0x0: FUN_00da7bc0 */
     int index;           /* +0x8 */
     int local;           /* +0xc */
+
+    ~Upvalue016bb0c0() {} /* the empty walks at 0xda3c9d, 0xda4e27 */
 };
 
 /* derived names: the function being compiled (0x1e10 bytes, as Lua's
@@ -203,6 +213,8 @@ struct ScriptFunction016bb0c0 { /* derived name */
     /* FUN_00da3370 (leaf_00da3370.cpp): an empty function of a compiler,
      * with its name */
     ScriptFunction016bb0c0(lua_State *s, Object016bb0c0 *self, HksString *functionName);
+    /* FUN_00da3790 (leaf_00da3790.cpp) */
+    ~ScriptFunction016bb0c0();
 
     lua_State *state; /* +0x0: the script state, a table pushed on it while compiling */
     void *unknown8;   /* +0x8 */
@@ -569,8 +581,7 @@ class Object016bb0c0 /* derived name */
 };
 
 /* derived names: the callees, not written */
-void FUN_00da3790(ScriptFunction016bb0c0 *fs); /* derived name: destroys a function's state */
-void FUN_00da47f0(Object016bb0c0 *self);       /* derived name: ends the function on top */
+void FUN_00da47f0(Object016bb0c0 *self); /* derived name: ends the function on top */
 int FUN_00db1aa0(Object016bb0c0 *self, u32 instruction, int line); /* derived name: codes */
 void FUN_00da7fc0(Object016bb0c0 *self, Expression016bb0c0 *e);    /* derived name */
 void FUN_00da77f0(Object016bb0c0 *self,

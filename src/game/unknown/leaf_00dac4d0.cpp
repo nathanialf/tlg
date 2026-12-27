@@ -30,5 +30,5 @@ void FUN_00dac4d0(Object016bb0c0 *self) /* derived name */
             it.clear();
     }
     hksi_lua_pop(fs->state, 1);
-    FUN_00da3790(fs);
+    fs->~ScriptFunction016bb0c0();
 }

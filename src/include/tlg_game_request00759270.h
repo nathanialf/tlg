@@ -14,8 +14,8 @@
  * way along it, the flags each edge's own are tested against (0x7a5bc4,
  * 0x7a5c94) and which answer ends the walk (0x7a5b9f: with +0x8 zero the first
  * edge without one of them, else the first with one), the reach, the point
- * sought; it answers at +0x38 and keeps the indices it passed in its array of
- * 64 at +0x58. The constructor's values are 0, 1, 0, 0 (0x1535880), 2.0 at +0x10, the point
+ * sought; it answers from +0x30 to +0x50 and at +0x70, and leaves the array of
+ * 64 at +0x58 alone. The constructor's values are 0, 1, 0, 0 (0x1535880), 2.0 at +0x10, the point
  * 0, 0, 0, 1 (0x1535890) and 0 at +0x30. */
 struct Request00759270 { /* derived name */
 
@@ -48,9 +48,12 @@ struct Request00759270 { /* derived name */
     u8 unknown14[0xc];
     Float4A point; /* +0x20 */
     int answered;  /* +0x30: not zero when it answers (read at 0x7567f6 and 0x75697e) */
-    u8 unknown34[0x4];
-    float found; /* +0x38: stored as a float (0x7a5d4b) */
-    u8 unknown3c[0x1c];
+    int endIndex;  /* +0x34: the edge the walk ended on (0x7a5d37) */
+    float found;   /* +0x38: stored as a float (0x7a5d4b) */
+    u8 unknown3c[0x4];
+    Float4A place; /* +0x40: where it ended (0x7a5d50 to 0x7a5d5f) */
+    int endUpward; /* +0x50: which way along that edge (0x7a5d3b) */
+    u8 unknown54[0x4];
     Array002e2940<int, 64> visited; /* +0x58 */
     int unknown70;                  /* +0x70: set by FUN_007a5aa0 (0x7a5d63) */
 };

@@ -137,3 +137,6 @@ _Z18extendLine00ab4eb0P13Array05943280I7Float4AEi
 # The step back over a chunk stack, functions of leaf_00daf320.cpp, inlined in the three backward walks (0xda6c90, 0xdaca80, 0xdb1e40):
 _ZN10ChunkStackI18Expression016bb0c0Li4ELi2EE8previousENS1_12BackIteratorE
 _ZN10ChunkStackI18BlockScope016bb0c0Li16ELi2EE8previousENS1_12BackIteratorE
+# The turn between two edges of FUN_007a5270 (leaf_007a5270.cpp, a draft), a function of its own inlined at the link (frame witness 0x7a5444, 0x7a54db):
+_Z11turnBetweenRK7Float4ARK17PathPoint00b0bbf0S1_S4_
+_Z14findImpactListPK14Object016ac7c8PK22PhysicsAssociationData

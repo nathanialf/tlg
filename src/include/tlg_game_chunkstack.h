@@ -304,20 +304,12 @@ template <class T, int N, int Kept = 2> struct ChunkStack {
  * stacks) */
 template <class T, int N, int Kept> ChunkStack<T, N, Kept>::~ChunkStack()
 {
-    if (!__has_trivial_destructor(T) && top) {
-        Chunk *chunk = first;
-        T *element = chunk->start;
-        while (element) {
-            element->~T();
-            if (element == chunk->start + (N - 1)) {
-                chunk = chunk->next;
-                element = chunk ? chunk->start : 0;
-            } else
-                ++element;
-            if (element == free) {
-                element = 0;
-                chunk = 0;
-            }
+    if (!__has_trivial_destructor(T)) {
+        Iterator it = begin();
+        while (it.get()) {
+            it.get()->~T();
+            if (it.next() == it.end())
+                it.clear();
         }
     }
     if (Chunk *chunk = first->next) {

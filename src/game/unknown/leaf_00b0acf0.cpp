@@ -9,7 +9,7 @@
  * and FUN_00b0a9f0 runs on the object (a tail call), as FUN_00b0adf0 does
  * with its points. What the modes and the int mean is not
  * traced. */
-void FUN_00b0acf0(Object00b0a9f0 *self, const Reference00b0a9f0 *reference) /* derived name */
+void FUN_00b0acf0(Object00b0a9f0 *self, Reference00b0a9f0 *reference) /* derived name */
 {
     const Owner00b0a9f0 *owner = reference->owner;
     Mark00b0a9f0 mark;

@@ -536,6 +536,8 @@ struct Held00773d80 { /* derived name */
     float unknown144;
     u8 unknown148[0x4];
     int unknown14c; /* +0x14c: its bit 0 tested by Object016ad548's slot 9 (0x78f456) */
+    u8 unknown150[0x28];
+    int unknown178; /* +0x178: whether the wind pushes the bodies (0x728549) */
 };
 
 /* the character's step; its class is made of what this header declares, so it can only be named here
@@ -571,7 +573,8 @@ struct Start00774760 { /* derived name */
     float length;   /* +0x8: the length slot 6 starts the object with (FUN_00774760) */
     u8 unknownc[0x14];
     Skeleton0148a5e0 skeleton; /* +0x20 */
-    u8 unknown28[0x8];
+    /* +0x28: the node whose children the named bodies are looked for among (0x728875) */
+    Object016b85e0 *node28;
     Object016b85e0
         *node30;          /* +0x30: its part of D_5946a58's type read by Object016ad868's slot 17 */
     Group00790150 *group; /* +0x38 */

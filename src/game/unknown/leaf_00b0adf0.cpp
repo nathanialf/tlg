@@ -10,7 +10,7 @@
  * the body, before either is tested (`mov edx, [rax + 0x4130]; test edx,
  * edx` at 0xb0ae01, not a compare of the memory). Classes and methods
  * unknown. */
-static inline void place(Object00b0a9f0 *self, const Reference00b0a9f0 *reference,
+static inline void place(Object00b0a9f0 *self, Reference00b0a9f0 *reference,
                          const Mark00b0a9f0 &point) /* derived name */
 {
     const Float4A &position = reference->owner->body->unknown120;
@@ -20,7 +20,7 @@ static inline void place(Object00b0a9f0 *self, const Reference00b0a9f0 *referenc
     FUN_00b0a9f0(self, reference);
 }
 
-void FUN_00b0adf0(Object00b0a9f0 *self, const Reference00b0a9f0 *reference) /* derived name */
+void FUN_00b0adf0(Object00b0a9f0 *self, Reference00b0a9f0 *reference) /* derived name */
 {
     const Owner00b0a9f0 *owner = reference->owner;
     if (owner) {
@@ -31,7 +31,7 @@ void FUN_00b0adf0(Object00b0a9f0 *self, const Reference00b0a9f0 *reference) /* d
     }
 }
 
-void FUN_00b0ae70(Object00b0a9f0 *self, const Reference00b0a9f0 *reference) /* derived name */
+void FUN_00b0ae70(Object00b0a9f0 *self, Reference00b0a9f0 *reference) /* derived name */
 {
     const Owner00b0a9f0 *owner = reference->owner;
     if (owner) {
@@ -42,7 +42,7 @@ void FUN_00b0ae70(Object00b0a9f0 *self, const Reference00b0a9f0 *reference) /* d
     }
 }
 
-void FUN_00b0b550(Object00b0a9f0 *self, const Reference00b0a9f0 *reference) /* derived name */
+void FUN_00b0b550(Object00b0a9f0 *self, Reference00b0a9f0 *reference) /* derived name */
 {
     const Owner00b0a9f0 *owner = reference->owner;
     if (owner) {

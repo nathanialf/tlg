@@ -3601,7 +3601,7 @@ inline void Object016d5cb0::bendToHeld()
         const Frame016c1128 tip(frames40.at(6));
         const Frame016c1128 goal(kept);
         Spring0113d440 &fitted = springs.at(unknownc4);
-        fitted.unknown30 = kept.unknown0.vector();
+        reinterpret_cast<Float4A &>(fitted.unknown30) = kept.unknown0;
         Float4A inner(lane(fitted.unknown20, 0) - tip.unknown0.x,
                       lane(fitted.unknown20, 1) - tip.unknown0.y,
                       lane(fitted.unknown20, 2) - tip.unknown0.z, lane(fitted.unknown20, 3));
@@ -4092,15 +4092,17 @@ inline void Object016c1640::restNeck()
     }
 }
 
-/* derived name: the gaze's frame, a little before and under the first of the two the tracks hang on, and what is looked at (from 0x111701b on) */
-inline void Object016c1640::aimGaze(Frame016c1128 &gaze, const Frame016c1128 &upright)
+/* derived name: the gaze's frame, a little before and under the first of the two the tracks hang on (from 0x111701b on) */
+inline Frame016c1128 Object016c1640::aimGaze(Frame016c1128 upright)
 {
     /* where the neck's root looks: its x axis laid flat across the fade's up, or toward the fade's own
      * way where little of it is left; then kept near the way of the track's frame set upright */
-    const Float4A above = alignedLanes(member470.unknown50);
+    const Vector4 above(member470.unknown50.data());
+    Frame016c1128 gaze; /* made behind the up is read (0x111703a, 0x1117043) */
     Float4A way(axisX(rig1a00.frames20[0].unknown10.xyzw));
     Float4A flat;
-    FUN_0113e920(flat.unaligned(), way.unaligned(), above.x, above.y, above.z);
+    FUN_0113e920(flat.unaligned(), way.unaligned(), lane(above.v, 0), lane(above.v, 1),
+                 lane(above.v, 2));
     way = flat;
     const float flatLength = sqrtf(way.x * way.x + way.y * way.y + way.z * way.z);
     if (flatLength > 0.35f) {
@@ -4117,7 +4119,7 @@ inline void Object016c1640::aimGaze(Frame016c1128 &gaze, const Frame016c1128 &up
     }
     const Float4A upward(axisY(upright.unknown10.xyzw));
     Float4A swing;
-    FUN_01401f60(&swing, &upward, above.unaligned());
+    FUN_01401f60(&swing, &upward, above.floats().unaligned());
     rotateBy(swing, upright.unknown10.xyzw);
     const Float4A ahead(axisX(swing));
     Float4A toward;
@@ -4136,7 +4138,8 @@ inline void Object016c1640::aimGaze(Frame016c1128 &gaze, const Frame016c1128 &up
         toward.unaligned() = FUN_0134b990(&back, &held)->unaligned();
     }
     Matrix010c25d0 gazeMatrix;
-    if (FUN_00f52470(&gazeMatrix, &above, 0.0f, 0.0f, 0.0f, toward.x, toward.y, toward.z, 1)) {
+    if (FUN_00f52470(&gazeMatrix, &above.floats(), 0.0f, 0.0f, 0.0f, toward.x, toward.y, toward.z,
+                     1)) {
         Vector4Loop facing;
         gazeMatrix.getRotation(facing);
         _mm_store_ps(&gaze.unknown10.xyzw.x, facing.vector());
@@ -4150,21 +4153,7 @@ inline void Object016c1640::aimGaze(Frame016c1128 &gaze, const Frame016c1128 &up
     const Float4A &placed0 = *FUN_0134b990(&gaze.unknown10.xyzw, &before0);
     const Float4A &root = rig1a00.frames20[0].unknown0;
     gaze.unknown0 = Float4A(placed0.x + root.x, placed0.y + root.y, placed0.z + root.z, root.w);
-    unknownf20 = gaze.unknown0.vector();
-    unknownf30 = gaze.unknown10.xyzw.vector();
-
-    /* what is looked at, out of the space of the frame the gaze's source hangs on */
-    if (member470.unknownc4) {
-        const Frame016c1128 &above1c8 = *trackf40.look1a0->source0->frame1c8;
-        Float4A goal;
-        goal = static_cast<const Float4Data &>(trackf40.frames240[2].unknown0);
-        FUN_0134b990(&above1c8.unknown10.xyzw, &goal);
-        goal.x = above1c8.unknown0.x + goal.x;
-        goal.y = above1c8.unknown0.y + goal.y;
-        goal.z = above1c8.unknown0.z + goal.z;
-        gaze650.look.unknown10.floats().set(goal.x, goal.y, goal.z, goal.w);
-        FUN_0141f490(&gaze650);
-    }
+    return gaze;
 }
 
 /* derived name: a frame carried on by another in its own space, in place (0x1123181 to 0x1123209, 0x1123286 to 0x1123312,
@@ -4186,8 +4175,7 @@ static inline void carryOn(Frame016c1128 &placed, const Frame016c1128 &local)
 /* derived name: the step of the bird's gaze: nothing while its control is at rest; the keys of the
  * neck and of the track behind it from the model's pose, the four tracks after them the same way, then
  * the neck's elements and seven frames from the parameters at +0x460 */
-// NONMATCHING: written whole (0x1114f30 to 0x11249ff) and not equal: round 2734Q, 63,730 bytes of 64,207, 10,592 instructions of
-// 10,687. Open: at 0x1116000 the base keeps the four stores of the turned lanes, ours has none; at 0x111ea9a four of the half
+// NONMATCHING: written whole (0x1114f30 to 0x11249ff) and not equal. Open: at 0x1116000 the base keeps the four stores of the turned lanes, ours has none; at 0x111ea9a four of the half
 // axes' shuffles stand in the outer loop, ours are all ahead of it.
 void Object016c1640::FUN_01114f30()
 {
@@ -4251,21 +4239,34 @@ void Object016c1640::FUN_01114f30()
     /* that frame in the space of the frame the gaze's source hangs on */
     if (member470.restarted) {
         const Frame016c1128 &source = *trackf40.look1a0->source0->frame1c8; /* derived name */
-        Float4A place(trackf40.frames240[0].unknown0);                      /* derived name */
         const Float4A turn(trackf40.frames240[0].unknown10.xyzw);           /* derived name */
-        place.x -= source.unknown0.x;
-        place.y -= source.unknown0.y;
-        place.z -= source.unknown0.z;
-        trackf40.frames240[2] = underParent(Frame016c1128(static_cast<const Float4Data &>(place),
-                                                          static_cast<const Float4Data &>(turn)),
-                                            source);
+        /* w and the rotation stored ahead of the three differences (0x1116d62 to 0x1116db9) */
+        trackf40.frames240[2] = underParent(
+            offsetFrom(
+                Frame016c1128(static_cast<const Float4Data &>(trackf40.frames240[0].unknown0),
+                              static_cast<const Float4Data &>(turn)),
+                source),
+            source);
     }
 
     trackf40.placeAlong(frames, rig1a00.frames20[0]);
 
-    const Frame016c1128 upright(track1370.frame140);
-    Frame016c1128 gaze(Float4A(0.0f, 0.0f, 0.0f, 0.0f), VECTOR_W.floats());
-    aimGaze(gaze, upright);
+    const Frame016c1128 gaze = aimGaze(track1370.frame140);
+    unknownf20 = gaze.unknown0.vector();
+    unknownf30 = gaze.unknown10.xyzw.vector();
+
+    /* what is looked at, out of the space of the frame the gaze's source hangs on */
+    if (member470.unknownc4) {
+        const Frame016c1128 &above1c8 = *trackf40.look1a0->source0->frame1c8;
+        Float4A goal;
+        goal = static_cast<const Float4Data &>(trackf40.frames240[2].unknown0);
+        FUN_0134b990(&above1c8.unknown10.xyzw, &goal);
+        goal.x = above1c8.unknown0.x + goal.x;
+        goal.y = above1c8.unknown0.y + goal.y;
+        goal.z = above1c8.unknown0.z + goal.z;
+        gaze650.look.unknown10.floats().set(goal.x, goal.y, goal.z, goal.w);
+        FUN_0141f490(&gaze650);
+    }
 
     /* how much of its share each of the neck's seven elements has: none while the source asks for that; else drawn
      * to what the look's first point and the three behind it ask for, each by the turn from the way before it, the

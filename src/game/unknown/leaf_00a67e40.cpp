@@ -4,25 +4,23 @@
 #include "tlg_types.h"
 #include "tlg_game_array.h"
 #include "tlg_game_debug_draw.h"
+#include "tlg_game_pointthrough.h"
 
 /* derived names throughout: an area of the array FUN_00a680d0 walks
  * (0x90-byte elements, `lea rsi, [rax+rax*8]; shl rsi, 4`): a square in the
  * plane of its transform's first and third axes, half a side from its
  * position, and a thickness. */
 struct Area00a67e40 {
-    Float4A axisX;    /* +0x0 */
-    Float4A axisY;    /* +0x10 */
-    Float4A axisZ;    /* +0x20 */
-    Float4A position; /* +0x30 */
+    Matrix01343890 frame; /* +0x0: its three axes, then its position */
     u8 pad40[0x40];
     float halfSize;  /* +0x80 */
     float thickness; /* +0x84 */
     u8 pad88[0x8];
 };
 
-static inline float difference00a67e40(float a, float b) /* derived name */
+static inline float size00a67e40(float a) /* derived name */
 {
-    return a - b > 0.0f ? a - b : b - a;
+    return a > 0.0f ? a : -a;
 }
 
 static inline float widest00a67e40(float a, float b) /* derived name */
@@ -32,34 +30,50 @@ static inline float widest00a67e40(float a, float b) /* derived name */
 
 /* the box of an area: its four corners, then each side grown to at least
  * half the thickness */
-// NONMATCHING: the base keeps the corners' difference as two products (`vmulss` of each axis by the half size, then `vsubss`) where -ffast-math's FAddCombine factors it here (InstCombineAddSub.cpp:440, performFactorization), and leaves the empty box's maximum as four 4-byte stores where the compile merges two
+// NONMATCHING: the statements are the base's; the first half's loads and products come in another order and take other registers (0xa67e7f to 0xa67fd5)
 void FUN_00a67e40(Box00a67e40 *box, const Area00a67e40 *area) /* derived name */
 {
     box->minimum = Float4A(1000000000.0f, 1000000000.0f, 1000000000.0f, 1.0f);
     box->maximum = Float4A(-1000000000.0f, -1000000000.0f, -1000000000.0f, 1.0f);
-    float s = area->halfSize;
-    const Float4A &x = area->axisX;
-    const Float4A &z = area->axisZ;
-    const Float4A &p = area->position;
-    float dx = x.x * s - z.x * s;
-    float dy = x.y * s - z.y * s;
-    float dz = x.z * s - z.z * s;
-    float ex = s * (x.x + z.x);
-    float ey = s * (x.y + z.y);
-    float ez = s * (x.z + z.z);
-    box->add(p.x - dx, p.y - dy, p.z - dz);
-    box->add(p.x + ex, p.y + ey, p.z + ez);
-    box->add(p.x + dx, p.y + dy, p.z + dz);
-    box->add(p.x - ex, p.y - ey, p.z - ez);
+    /* gathered in a box of its own and given back once: no store of the box stands between the
+     * corners (0xa67e77 to 0xa67fa6), and its last lanes are not written again (0xa67faa to 0xa67fe8) */
+    Box00a67e40 corners;
+    corners.minimum = box->minimum;
+    corners.maximum = box->maximum;
+    const float side = area->halfSize;
+    /* the four corners in turn round the square, on the area's own axes, each added
+     * before the next is made (0xa67f04 to 0xa67f3c ahead of 0xa67f46) */
+    const Float4A backRight(pointThrough(area->frame, Float4A(-side, 0.0f, side, 1.0f)));
+    corners.add(backRight.x, backRight.y, backRight.z);
+    const Float4A frontRight(pointThrough(area->frame, Float4A(side, 0.0f, side, 1.0f)));
+    corners.add(frontRight.x, frontRight.y, frontRight.z);
+    const Float4A frontLeft(pointThrough(area->frame, Float4A(side, 0.0f, -side, 1.0f)));
+    corners.add(frontLeft.x, frontLeft.y, frontLeft.z);
+    const Float4A backLeft(pointThrough(area->frame, Float4A(-side, 0.0f, -side, 1.0f)));
+    corners.add(backLeft.x, backLeft.y, backLeft.z);
+    box->minimum.x = corners.minimum.x;
+    box->minimum.y = corners.minimum.y;
+    box->minimum.z = corners.minimum.z;
+    box->maximum.x = corners.maximum.x;
+    box->maximum.y = corners.maximum.y;
+    box->maximum.z = corners.maximum.z;
     if (area->thickness <= 0.0f)
         return;
     float r = area->thickness * 0.5f;
     float sx = box->maximum.x - box->minimum.x;
     float sy = box->maximum.y - box->minimum.y;
     float sz = box->maximum.z - box->minimum.z;
-    float gx = difference00a67e40(widest00a67e40(sx, r), sx);
-    float gy = difference00a67e40(widest00a67e40(sy, r), sy);
-    float gz = difference00a67e40(widest00a67e40(sz, r), sz);
+    /* the three widths, what each side lacks of its own, then the sizes of those (0xa68016 to
+     * 0xa6801e, 0xa68022 to 0xa6802e, 0xa68032 to 0xa6805d) */
+    const float wx = widest00a67e40(sx, r);
+    const float wy = widest00a67e40(sy, r);
+    const float wz = widest00a67e40(sz, r);
+    const float dx = wx - sx;
+    const float dy = wy - sy;
+    const float dz = wz - sz;
+    const float gx = size00a67e40(dx);
+    const float gy = size00a67e40(dy);
+    const float gz = size00a67e40(dz);
     box->add(box->maximum.x + gx, box->maximum.y + gy, box->maximum.z + gz);
     box->add(box->minimum.x - gx, box->minimum.y - gy, box->minimum.z - gz);
 }

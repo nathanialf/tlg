@@ -16,7 +16,7 @@ struct Mover00b0ac30 : Object01343880 { /* derived name */
  * the pointer at 0x5814678 holds, the object's offset becomes that
  * component's mark at +0xf0 and FUN_00b0a9f0 runs on the object (a tail
  * call). */
-void FUN_00b0ac30(Object00b0a9f0 *self, const Reference00b0a9f0 *reference) /* derived name */
+void FUN_00b0ac30(Object00b0a9f0 *self, Reference00b0a9f0 *reference) /* derived name */
 {
     if (const Owner00b0a9f0 *owner = reference->owner) {
         if (Object016b85e0 *body = owner->body) {

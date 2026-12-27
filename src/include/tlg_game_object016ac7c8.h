@@ -26,6 +26,7 @@
 #include "tlg_game_object0135e680.h"
 #include "tlg_game_object01367090.h"
 #include "tlg_game_object0136a700.h"
+#include "tlg_game_object0139d760.h"
 #include "tlg_game_object013d35e0.h"
 #include "tlg_game_object016a7620.h"
 #include "tlg_game_object016b7c98.h"
@@ -425,7 +426,10 @@ class Object016ac7c8 : public CharacterProxyExt /* derived name */
     /* +0x1c70, +0x1c78: registered names (leaf_006e1f00.cpp) */
     Ref00503fb0<PhysicsAssociationData> DefaultPhysicsAssociationData;
     Ref00503fb0<Object016cb9c8> ImpactRigidBodyParams;
-    u8 unknown1c80[0x258];
+    u8 unknown1c80[0x10];
+    /* +0x1c90: registered name: the children whose bodies the wind pushes (0x72886e, the count at 0x728556) */
+    Array05943280<Name> WindImpulseReceiveRdNodeNames;
+    u8 unknown1ca8[0x230];
     /* +0x1ed8: the animation's markers gathered by name, 32 buckets (0x120 bytes: the free
      * entries' list at +0x1fe0, the count at +0x1ff0); FUN_00719c40 empties it in line (0x71b802
      * to 0x71b8bd) and fills it from the animation's markers (0x71b8bd to 0x71bd10). The member's
@@ -471,7 +475,10 @@ class Object016ac7c8 : public CharacterProxyExt /* derived name */
     /* +0x26c0: the kind of the message of the second queue whose second name is kept at +0x6308
      * when an object of namedObjects has it (0x721950) */
     Name namedObjectKind;
-    u8 unknown26c4[0x3c];
+    u8 unknown26c4[0x8];
+    /* +0x26cc: the name of the component that receives the wind (0x7286b9) */
+    Name windReceiverName; /* derived name */
+    u8 unknown26d0[0x30];
     /* +0x2700, +0x2900: what looks for the ground under the character: they are given their
      * segment here only with the flag "FallDetectorAfterPhysics" (0x721c0b); FUN_00719c40 gives
      * it to them too. INFERRED from that flag: that they are the fall detectors it names */
@@ -595,7 +602,10 @@ class Object016ac7c8 : public CharacterProxyExt /* derived name */
     Name flagKind; /* +0x6358: the kind of the message that sets the int below (0x7210f3) */
     u8 unknown635c[0x18];
     int flagged; /* +0x6374: 1 from 0x721104 */
-    u8 unknown6378[0x48];
+    u8 unknown6378[0x10];
+    /* +0x6388: the receiver of the wind, kept once found (0x728722 to 0x728734): "WindRecvExt" */
+    AtomicRef0045c470<Object016bab08> windReceiver; /* derived name */
+    u8 unknown6390[0x30];
     /* +0x63c0: landing on a node with an "AreaFx" of one of these names is no landing (0x722c8d to
      * 0x722d3c) */
     Array05943280<Name> areasNotLandedOn; /* derived name */
@@ -666,6 +676,9 @@ static_assert(offsetof(Object016ac7c8, commands) == 0xe8 &&
                   offsetof(Object016ac7c8, onLand) == 0x1b0c &&
                   offsetof(Object016ac7c8, result1b20) == 0x1b20 &&
                   offsetof(Object016ac7c8, unknown1b90) == 0x1b90 &&
+                  offsetof(Object016ac7c8, WindImpulseReceiveRdNodeNames) == 0x1c90 &&
+                  offsetof(Object016ac7c8, windReceiverName) == 0x26cc &&
+                  offsetof(Object016ac7c8, windReceiver) == 0x6388 &&
                   offsetof(Object016ac7c8, unknown1c00) == 0x1c00 &&
                   offsetof(Object016ac7c8, sensors) == 0x2020 &&
                   offsetof(Object016ac7c8, landingHits) == 0x2590 &&

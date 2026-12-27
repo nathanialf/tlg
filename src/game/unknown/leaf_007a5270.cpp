@@ -6,10 +6,11 @@
 #include "tlg_libc.h"
 #include "tlg_math.h"
 
-/* derived name: where a walk along the edge starts (0x7a52d7, 0x7a5979) */
-static inline const Float4A &startOf(const PathPoint00b0bbf0 &edge, int forward)
+/* derived name: of an edge's two ends the one a walk starts from or goes to, both handed in (0x7a52ce to
+ * 0x7a52d7, 0x7a538c to 0x7a5391, 0x7a596f to 0x7a5979) */
+static inline const Float4A &eitherOf(int forward, const Float4A &ahead, const Float4A &back)
 {
-    return forward ? edge.position : edge.end;
+    return forward ? ahead : back;
 }
 
 /* derived name: x, y and z turned round, w kept: a direction the other way (0x7a5470 to 0x7a549b,
@@ -34,22 +35,45 @@ static inline float unitScale(float lengthSquared)
     return lengthSquared - epsilon * epsilon > 0.0f ? 1.0f / sqrtf(lengthSquared) : 0.0f;
 }
 
+/* derived name: the angle about the height between two ways walked, each turned into the frame of its own
+ * edge's node and laid flat; its sign from the first edge's direction (0x7a555f to 0x7a58db) */
+float turnBetween(const Float4A &ahead, const PathPoint00b0bbf0 &edge, const Float4A &after,
+                  const PathPoint00b0bbf0 &other)
+{
+    Float4A from; /* derived name */
+    FUN_01343bb0(&from, ahead, reversed(edge.node->unknown140.xyzw.unaligned()));
+    const float fromScale = unitScale(from.x * from.x + from.z * from.z);
+    Float4A to; /* derived name */
+    FUN_01343bb0(&to, after, reversed(other.node->unknown140.xyzw.unaligned()));
+    const float toScale = unitScale(to.x * to.x + to.z * to.z);
+    const Float4A flatFrom(from.x * fromScale, 0.0f, from.z * fromScale, 0.0f);
+    Float4A facing; /* derived name */
+    FUN_01343bb0(&facing, edge.direction, reversed(edge.node->unknown140.xyzw.unaligned()));
+    const float facingScale = unitScale(facing.x * facing.x + facing.z * facing.z);
+    const Float4A flatTo(to.x * toScale, 0.0f, to.z * toScale, 0.0f);
+    const Float4A flatFacing(facing.x * facingScale, 0.0f, facing.z * facingScale, 0.0f);
+    const float across = flatFacing.z * flatFrom.x - flatFacing.x * flatFrom.z;
+    const float side = across * unitScale(across * across);
+    const Float4A turn = Object0020d4b0(flatFrom, flatTo).rotation.xyzw;
+    return side >= 0.0f ? anglesOf(turn).y : -anglesOf(turn).y;
+}
+
 /* derived name: a way along the edges walked from the record's point: over the record's distance
  * from edge to edge by their links, each edge asked for the record's flags and, where the record
  * says so, for the angle between the two ways within its bounds. The answer: 1 the way was walked
  * whole, 2 no further edge, 3 an edge without the flags, 4 an angle out of bounds; the edge, the
  * sense it is walked in, how far along it and the point there */
-// NONMATCHING: 2,111 of 2,088 bytes, 340 of 415 instructions alike with registers masked (a mini, round 2672S): an
-// edge's end is one 16-byte load here, two quadwords in the base (0x7a5395, 0x7a5398) whose halves are parted where
-// they are stored (0x7a5a48); the two tests of the angle leave through a flag here, by two jumps in the base
-// (0x7a591b, 0x7a5926); whether the edge is walked forward is kept as a flag of its own here, tested again in the base
-// (0x7a5389)
+// NONMATCHING: 2,157 of 2,088 bytes, 327 of 415 instructions alike with registers masked (a mini, round 2674S), the frame
+// the base's: the walk's end on the edge (0x7a5960 to 0x7a59fd) is laid out ahead of the loop here; the
+// distance is the first operand of the first sum here, the way walked in the base (0x7a5355); an edge's length is held in
+// xmm0 here and put by ahead of the first way's lanes, in xmm3 in the base and put by behind them (0x7a54c4)
 void FUN_007a5270(const Edges007a5270 *way, Record0136ad80 *record)
 {
     int index = record->edge;
     int forward = record->unknown4;
     const Float4 from(record->target);
-    const Float4A &start = startOf(way->edges[index], forward);
+    const PathPoint00b0bbf0 &first = way->edges[index];
+    const Float4A &start = eitherOf(forward, first.position, first.end);
     const float dx = from.x - start.x;
     const float dy = from.y - start.y;
     const float dz = from.z - start.z;
@@ -58,14 +82,14 @@ void FUN_007a5270(const Edges007a5270 *way, Record0136ad80 *record)
     Float4 place;
     const float distance = fabsf(record->unknownc);
     if (distance > 1e-5f) {
-        along = distance + along;
+        along += distance;
         const u32 mask = record->id; /* read once (0x7a5363) */
         for (;;) {
             const PathPoint00b0bbf0 &edge = way->edges[index];
             const float length = edge.length;
             if (along <= length) {
-                const Float4A from =
-                    startOf(edge, forward); /* read whole first (0x7a597d to 0x7a598b) */
+                /* read whole first (0x7a597d to 0x7a598b) */
+                const Float4A from = eitherOf(forward, edge.position, edge.end);
                 const Float4A ahead = wayOf(edge, forward);
                 /* three products, then three sums (0x7a59d7 to 0x7a59eb) */
                 place = from + along * Vector0077bac0(ahead);
@@ -74,7 +98,8 @@ void FUN_007a5270(const Edges007a5270 *way, Record0136ad80 *record)
             }
             /* the far end read whole (0x7a5395, 0x7a5398), its lanes parted where they are stored
              * (0x7a5a48) */
-            place = Vector4(forward ? edge.end : edge.position);
+            const Float4A end = eitherOf(forward, edge.end, edge.position);
+            place = end;
             answer = 2;
             int next;
             int sense;
@@ -106,24 +131,7 @@ void FUN_007a5270(const Edges007a5270 *way, Record0136ad80 *record)
             if (record->unknown20) {
                 const Float4A ahead = wayOf(edge, forward);
                 const Float4A after = wayOf(other, sense);
-                Float4A from; /* derived name */
-                FUN_01343bb0(&from, ahead, reversed(edge.node->unknown140.xyzw.unaligned()));
-                const float fromScale = unitScale(from.x * from.x + from.z * from.z);
-                Float4A to; /* derived name */
-                FUN_01343bb0(&to, after, reversed(other.node->unknown140.xyzw.unaligned()));
-                const float toScale = unitScale(to.x * to.x + to.z * to.z);
-                const Float4A flatFrom(from.x * fromScale, 0.0f, from.z * fromScale, 0.0f);
-                Float4A facing; /* derived name */
-                FUN_01343bb0(&facing, edge.direction,
-                             reversed(edge.node->unknown140.xyzw.unaligned()));
-                const float facingScale = unitScale(facing.x * facing.x + facing.z * facing.z);
-                const Float4A flatTo(to.x * toScale, 0.0f, to.z * toScale, 0.0f);
-                const float across =
-                    facing.z * facingScale * flatFrom.x - facing.x * facingScale * flatFrom.z;
-                const float side = across * unitScale(across * across);
-                const Object0020d4b0 arc(flatFrom, flatTo);
-                const Float4A turn = arc.rotation.xyzw;
-                const float angle = side >= 0.0f ? anglesOf(turn).y : -anglesOf(turn).y;
+                const float angle = turnBetween(ahead, edge, after, other);
                 if (angle < record->lower || angle > record->upper) {
                     answer = 4;
                     along = length;

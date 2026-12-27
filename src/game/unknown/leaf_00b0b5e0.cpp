@@ -12,7 +12,7 @@ extern Value004af700 D_58312b0; /* derived name */
  * the reference's record (the float at +0x48, 0.2 without a record) is not
  * below the component's float at +0x1b4, the object's four values at +0x20
  * become those at 0x58312b0. Called through a pointer only. */
-void FUN_00b0b5e0(Object00b0a9f0 *self, const Reference00b0a9f0 *reference) /* derived name */
+void FUN_00b0b5e0(Object00b0a9f0 *self, Reference00b0a9f0 *reference) /* derived name */
 {
     if (const Owner00b0a9f0 *owner = reference->owner) {
         if (Object016b85e0 *body = owner->body) {

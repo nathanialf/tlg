@@ -179,3 +179,24 @@ void FUN_0072d3d0(Object016ac7c8 *self, Start00774760 *step,
         queue->lock.unlock();
     }
 }
+
+/* derived name: the type of Object016cb9c8 (leaf_007a24b0.cpp) */
+extern Type00503fb0 *D_58187d0;
+
+/* derived name: the list of the character's ImpactRigidBodyParams that has the name the association
+ * gives, or null */
+Object016b9108 *findImpactList(const Object016ac7c8 *self,
+                               const PhysicsAssociationData *association)
+{
+    if (!association)
+        return 0;
+    const Object016cb9c8 *list = self->ImpactRigidBodyParams.get();
+    for (unsigned i = 0; i < list->record28.size(); ++i) {
+        Object016b9108 *object = list->record28.at(i).get();
+        if (object && object->isKindOf(D_58187d0)) {
+            if (association->ImpactParamName == static_cast<Object016cb9c8 *>(object)->name24)
+                return object;
+        }
+    }
+    return 0;
+}

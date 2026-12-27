@@ -9,11 +9,6 @@
  * table constructors (0x110 bytes, the one on top at +0x4b8), of entries (at
  * +0x4d0) and of function states (at +0x558, the one on top at +0x7dc8),
  * given back in that order */
-// NONMATCHING: the walks of the constructors and the function states: the base keeps an empty walk of the
-// constructors (their destructor does nothing) and calls FUN_00da3790 for each function state (its
-// destructor, the header's free function until its row is named for the class), keeping a second copy of the
-// element for the compare with the next free one (`mov rax, rbx; cmp rax, [r14+0x7dd0]`), as FUN_00db4280;
-// this build inlines the function states' member stacks; the deleting destructor FUN_00da4530 is equal
 Object016bb0c0::~Object016bb0c0()
 {
     state->global->collector.unknownf8 = saved;

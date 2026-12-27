@@ -1023,7 +1023,7 @@ class Object016c1640 : public Object00c1b7f0, public Object013cd320 /* derived n
 
     /* derived names (func_0113d440.cpp): two of its steps, in line in it */
     void restNeck();
-    void aimGaze(Frame016c1128 &gaze, const Frame016c1128 &upright);
+    Frame016c1128 aimGaze(Frame016c1128 upright);
     virtual ~Object016c1640();
 
   public:

@@ -142,7 +142,7 @@ void FUN_00729190(Object016ac7c8 *self, Pose0077bac0 *step);
 /* derived names: called by the step's first half (0x71f8c2; the address stored at 0x71fe84). Not
  * written; what the second takes was not read */
 void FUN_00b073e0(Object016ac7c8 *self, Pose0077bac0 *step);
-void FUN_00726050();
+int FUN_00726050(Counted00760920 *object, unsigned index);
 
 /* derived name: leaf_01368190.cpp */
 void FUN_01368190(Float4 *out, const Float4A &rotation, const Float4 &centre, const Float4 &point,

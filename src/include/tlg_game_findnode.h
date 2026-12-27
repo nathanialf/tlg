@@ -50,4 +50,27 @@ static inline Object016b9108 *findChild(const Name &name,
     return found;
 }
 
+/* the same child kept as the node it is: the reader count of the child found
+ * is taken and given back through the register that holds the child
+ * (FUN_00728510, 0x728947 and 0x7289a0; Object016aa140::linked(),
+ * FUN_004b1030). As findChild() has it the count's address is one value for
+ * both, and FUN_00ac5be0 is not equal with this one */
+static inline Object016b85e0 *findChildNode(const Name &name,
+                                            const Object016b85e0 *node) /* derived name */
+{
+    D_5938c40->world->lockRead();
+    Object016b85e0 *found = 0;
+    for (const Ref00503fb0<Object016b9108> *child = node->children.begin(),
+                                           *end = child + node->children.size();
+         child != end; ++child) {
+        Object016b85e0 *object = static_cast<Object016b85e0 *>(child->get());
+        if (object && object->name210 == name) {
+            found = object;
+            break;
+        }
+    }
+    D_5938c40->world->unlockRead();
+    return found;
+}
+
 #endif
