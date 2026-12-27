@@ -31,9 +31,8 @@ static const u32 kInstanceWords = 16;    /* derived name */
  * and of buffers with their size; from the arena the block, the instances
  * (all on the free list), their crossfaders and the buffers. With no arena,
  * or one that only measures, nothing is filled; returns 0 */
-// NONMATCHING: 1646 bytes of 1657, 410 instructions of the base's 412, 394 of them in line with it: which of two
-// zeros is set first (0xed4ce3 with 0xed4cef, 0xed509f with 0xed50a2), the block's pointer loaded again (0xed4d59 to
-// 0xed4d7e, 0xed4f42 to 0xed4f5d), 0xed4f88 to 0xed4f95, a store of ours behind 0xed5021, and 0xed509b with 0xed50a7
+// NONMATCHING: 1641 bytes of 1657, 409 instructions of the base's 412, 404 of them in line with it: the block's
+// pointer loaded again (0xed4d7e behind the volume's store, 0xed4f52 behind the readers')
 int FUN_00ed4be0(SndxArena *arena, void *config, Handles00ed4be0 *handles) /* derived name */
 {
     u32 count;
@@ -88,8 +87,10 @@ int FUN_00ed4be0(SndxArena *arena, void *config, Handles00ed4be0 *handles) /* de
         block->used.instance = 0;
         linkInit(&block->free);
         block->free.instance = 0;
-        block->firstIndex = handles->firstIndex;
-        block->lastIndex = count + block->firstIndex;
+        const u32 firstIndex = handles->firstIndex;
+        const u32 lastIndex = count + firstIndex;
+        block->firstIndex = firstIndex;
+        block->lastIndex = lastIndex;
         block->indexMask = (1u << handles->indexBits) - 1;
         block->handleShift = handles->indexBits + 1;
         for (u32 i = 0; i < count; ++i) {
@@ -101,7 +102,7 @@ int FUN_00ed4be0(SndxArena *arena, void *config, Handles00ed4be0 *handles) /* de
             instance->lock10c = 0;
             linkInit(&instance->nodes);
             instance->nodes.first = 0;
-            linkInit(&instance->link);
+            instance->link.next = &instance->link; /* in no list: linkRemove()'s test */
             instance->link.instance = instance;
             block = D_5a8e008; /* loaded again for each instance (0xed502b) */
             linkInsert(&block->free, &instance->link);
@@ -113,9 +114,9 @@ int FUN_00ed4be0(SndxArena *arena, void *config, Handles00ed4be0 *handles) /* de
         D_179ef94 = xfaderCount;
     }
 
-    void *memory = 0;
     Buffers00ed4be0 *buffers = 0;
-    const u64 bytes = bufferCount * bufferSize; /* multiplied in 32 bits (0xed50a7) */
+    void *memory = 0;
+    const u64 bytes = bufferSize * bufferCount; /* multiplied in 32 bits (0xed50a7) */
     if (arena) {
         const u64 size = (arena->size + 7) & ~static_cast<u64>(7);
         if (arena->cursor) {

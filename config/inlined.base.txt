@@ -164,3 +164,7 @@ _Z7localOfRK13Frame016c1128S1_
 _Z13sndxArenaTakeP9SndxArenam
 # The entry of the speakers' sort (FUN_00ed4240 over first and last), in line in FUN_00f035f0 (0xf03949 to 0xf0395e); its unit a derived placing
 _Z12sortSpeakersP15Speaker00f0cdd0j
+# Vector0136b1d0's constructor from three floats, in line at the link in FUN_0079f570 (387f):
+_ZN14Vector0136b1d0C1Efff
+# and its base-object form:
+_ZN14Vector0136b1d0C2Efff

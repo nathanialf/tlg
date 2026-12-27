@@ -12,11 +12,6 @@
  * by their strings (+0xb8 cleared once none are left); when it is false the
  * name is taken out of the names at +0xd8. The removals are the array's
  * removeSwap, out of line (FUN_002db3e0). */
-// NONMATCHING: registers (module, 595 bytes against 617): the base clears r13d at the entry (the
-// truth's select's null and its false, widened to r13d by `movzx r13d, cl` and tested after the
-// search, 0xb16ca1) and makes the name's 0 there too (`mov r12d, 0`), spilling the index whole
-// (`mov [rbp-0x30], r12`); the build keeps the truth in al and makes the select's null in its own
-// block. The search, the push and the removal loop are the base's in shape
 void Object016b4ce0::setIgnoreFade(lua_State *state)
 {
     const char *string = 0;
@@ -24,7 +19,7 @@ void Object016b4ce0::setIgnoreFade(lua_State *state)
         string = FUN_00db6b20(state, state->base, 0);
     const unsigned interned = Name::intern(string);
     Name name(interned);
-    const bool ignore = toBoolean(state, 2);
+    const int ignore = truthOfArgument(state, 2);
     const int index = fadeB8.ignored.indexOf(name);
     if (ignore) {
         if (index < 0) {

@@ -7,13 +7,18 @@
 #include "tlg_game_matrix01343890.h"
 
 struct Vector0136b1d0 { /* derived name */
+
+    Vector0136b1d0() {}
+
+    Vector0136b1d0(float x, float y, float z);
+
     float x;
     float y;
     float z;
 };
 
-/* derived name: out set to v carried through the matrix's rows: the products of x and y summed,
- * then z's product with the translation (FUN_0136b1f0, FUN_0079f570) */
+/* derived name: out set to v carried through the matrix's rows, the last the translation
+ * (FUN_0136b1f0, FUN_0079f570) */
 void transformVector(Vector0136b1d0 *out, const Matrix01343890 &matrix, const Vector0136b1d0 &v);
 
 #endif

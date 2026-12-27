@@ -145,23 +145,21 @@ void FUN_01047230(Vector4Loop *value, const Vector4Loop &target, float speed, fl
  * plane, toward the bone's own; `drop` is how far it went down. Returned by
  * value: the link makes the hidden pointer of a function local to its file an
  * ordinary one (no rax at 0x1045edb). */
-// NONMATCHING: 706 bytes for 776, 157 instructions for 174 (run C150, FUN_01035ba0's draft in the module). From the
-// restart's test on (0x1045cf7) every instruction is the base's but for registers and two frame slots. Ahead of it: the
-// base keeps `foot` and `plane` in registers over the calls (0x1045c15, 0x1045c0c) and the turn's address in the frame
-// (0x1045c27), here the other way about; the two arms, apart in the base to the second call (0x1045cda), then come out
-// alike and are joined.
+// NONMATCHING: 754 bytes for 776, 169 instructions for 174 (round 2782B, in a mini). The two arms stand apart to the
+// second call as in the base (0x1045c85, 0x1045cc1, 0x1045cda). Left: the base keeps `plane` in a register over the calls
+// (0x1045c0c) and the turn's address in the frame (0x1045c27), here the other way about.
 inline Frame016c1128 Object016c0ed8::FUN_01045bf0(const FootPlane010391bd &plane, int foot,
                                                   float *drop) /* derived name */
 {
     /* bound ahead of the frame: its address (0x1045c18) comes before the turn's (0x1045c1c) */
     Object013cd320 &skeleton = *this;
     Frame016c1128 frame(Float4Data(VECTOR_W.data()), Float4Data(VECTOR_W.data()));
-    if (foot) {
-        const int bone = tracke90.bone(2);
+    if (foot == 0) {
+        const int bone = trackd50.bone(2);
         skeleton.FUN_013ce2d0(&frame.unknown0, bone, skeleton.poses);
         skeleton.FUN_013ce660(&frame.unknown10, bone, skeleton.poses);
     } else {
-        const int bone = trackd50.bone(2);
+        const int bone = tracke90.bone(2);
         skeleton.FUN_013ce2d0(&frame.unknown0, bone, skeleton.poses);
         skeleton.FUN_013ce660(&frame.unknown10, bone, skeleton.poses);
     }

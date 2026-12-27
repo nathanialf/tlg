@@ -1,4 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_object016b4ce0.h"
 #include "tlg_types.h"
 
 /* derived names: a script C function that passes the object the pointer at
@@ -10,14 +11,8 @@
  * The C function's own name is unknown. */
 struct lua_State;
 
-struct Object0581e3a8; /* derived name */
-
-extern Object0581e3a8 *D_581e3a8;
-
-void FUN_00b16bd0(Object0581e3a8 *object, lua_State *state); /* derived name */
-
 int FUN_00875780(lua_State *state) /* derived name */
 {
-    FUN_00b16bd0(D_581e3a8, state);
+    D_581e3a8->setIgnoreFade(state);
     return 0;
 }

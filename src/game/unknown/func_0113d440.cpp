@@ -3471,7 +3471,7 @@ inline void Object016d5cb0::stepDrawnBack()
                         drawnEnd.unknown0.y - root.unknown0.y,
                         drawnEnd.unknown0.z - root.unknown0.z, drawnEnd.unknown0.w);
             FUN_0135b050(&root.unknown10, &way);
-            const Float4A local(static_cast<const Float4Data &>(way));
+            Float4A local(static_cast<const Float4Data &>(way));
             const float flatSquared = local.x * local.x + local.z * local.z;
             const float flat = sqrtf(flatSquared);
             float height;
@@ -3480,12 +3480,14 @@ inline void Object016d5cb0::stepDrawnBack()
             else
                 height = sqrtf(std::max(far * far - flatSquared, 0.0f)) * missing +
                          local.y * (1.0f - missing);
-            Float4A raised(local.x, height, local.z, local.w);
-            FUN_0134b990(&root.unknown10.xyzw, &raised);
+            /* the turned way with its height replaced, written over the way whole (0x112061e to 0x1120635) */
+            local.y = height;
+            way = static_cast<const Float4Data &>(local);
+            FUN_0134b990(&root.unknown10.xyzw, &way);
             /* moved by the root in its own place (0x112067b, 0x1120696, 0x112069f), then its four lanes copied
              * (0x1120684 to 0x11206c9) */
-            add(raised, root.unknown0);
-            drawnEnd.unknown0 = static_cast<const Float4Data &>(raised);
+            add(way, root.unknown0);
+            drawnEnd.unknown0 = static_cast<const Float4Data &>(way);
             const float turn = missing * (-30.0f * 0.017453292f);
             FUN_00fbd3b0(&drawnEnd.unknown10.xyzw, sinf(turn), cosf(turn), 2);
         }
@@ -3493,15 +3495,15 @@ inline void Object016d5cb0::stepDrawnBack()
         /* and never nearer than a softened share of it (0x112072d to 0x1120956) */
         const float nearest = unknown118[1] * restTotal;
         if (far < nearest) {
-            const float kept =
-                (soften01401530(far - nearest, (unknown118[1] - unknown118[0]) * restTotal) +
-                 nearest) /
-                far;
+            const float softened =
+                soften01401530(far - nearest, (unknown118[1] - unknown118[0]) * restTotal) +
+                nearest;
             /* the way from the root scaled and put back on it, each step whole ahead of the next: the three differences
              * (0x1120920), the three products (0x112092c), the three sums (0x1120938), then the stores (0x1120944) */
             const Float4 place(lane(unknown230, 0), lane(unknown230, 1), lane(unknown230, 2),
                                lane(unknown230, 3));
-            drawnEnd.unknown0 = Float4A((Float4(drawnEnd.unknown0) - place) * kept + place);
+            drawnEnd.unknown0 =
+                Float4A((Float4(drawnEnd.unknown0) - place) * (softened / far) + place);
         }
 
         /* the frame kept in the source's space walked to it: its place, then its x and y axes (0x112095f to 0x1120da2) */
@@ -3597,18 +3599,16 @@ inline void Object016d5cb0::bendToHeld()
         const float rootX = lane(fitted.unknown0, 0);
         const float rootY = lane(fitted.unknown0, 1);
         const float rootZ = lane(fitted.unknown0, 2);
-        Float4A toTip(tip.unknown0.x - rootX, tip.unknown0.y - rootY, tip.unknown0.z - rootZ,
-                      tip.unknown0.w);
-        const float tipScale = 1.0f / length(toTip);
-        toTip.x = tipScale * toTip.x;
-        toTip.y = tipScale * toTip.y;
-        toTip.z = tipScale * toTip.z;
-        Float4A toGoal(goal.unknown0.x - rootX, goal.unknown0.y - rootY, goal.unknown0.z - rootZ,
-                       goal.unknown0.w);
-        const float goalScale = 1.0f / length(toGoal);
-        toGoal.x = goalScale * toGoal.x;
-        toGoal.y = goalScale * toGoal.y;
-        toGoal.z = goalScale * toGoal.z;
+        const Float4A tipWay(tip.unknown0.x - rootX, tip.unknown0.y - rootY, tip.unknown0.z - rootZ,
+                             tip.unknown0.w);
+        const float tipScale = 1.0f / length(tipWay);
+        const Float4A toTip(tipScale * tipWay.x, tipScale * tipWay.y, tipScale * tipWay.z,
+                            tipWay.w);
+        const Float4A goalWay(goal.unknown0.x - rootX, goal.unknown0.y - rootY,
+                              goal.unknown0.z - rootZ, goal.unknown0.w);
+        const float goalScale = 1.0f / length(goalWay);
+        const Float4A toGoal(goalScale * goalWay.x, goalScale * goalWay.y, goalScale * goalWay.z,
+                             goalWay.w);
         Float4A turn;
         FUN_01401f60(&turn, &toTip, toGoal.unaligned());
         Float4A part;
@@ -3654,16 +3654,23 @@ inline void Object016d5cb0::bendToHeld()
         const float fromLength = length(toFrom);
         const float heldLength = length(toHeld);
         if (fromLength > 1e-5f) {
+            /* the three products, then the stores (0x1121836 to 0x1121857) */
             const float scale = 1.0f / fromLength;
-            toFrom.x = scale * toFrom.x;
-            toFrom.y = scale * toFrom.y;
-            toFrom.z = scale * toFrom.z;
+            const float x = scale * toFrom.x;
+            const float y = scale * toFrom.y;
+            const float z = scale * toFrom.z;
+            toFrom.x = x;
+            toFrom.y = y;
+            toFrom.z = z;
         }
         if (heldLength > 1e-5f) {
             const float scale = 1.0f / heldLength;
-            toHeld.x = scale * toHeld.x;
-            toHeld.y = scale * toHeld.y;
-            toHeld.z = scale * toHeld.z;
+            const float x = scale * toHeld.x;
+            const float y = scale * toHeld.y;
+            const float z = scale * toHeld.z;
+            toHeld.x = x;
+            toHeld.y = y;
+            toHeld.z = z;
         }
         FUN_01401f60(&turn, &toFrom, toHeld.unaligned());
         reinterpret_cast<Float4A &>(bent.unknown30) = held.unknown0;
@@ -3710,9 +3717,9 @@ inline void Object016d5cb0::bendToHeld()
         const float movedLength = length(moved);
         if (movedLength > 1e-10f) {
             const float scale = (length(offset) + movedLength) * 0.5f / movedLength;
-            lane(bent.unknown10, 0) = scale * lane(bent.unknown10, 0);
-            lane(bent.unknown10, 1) = scale * lane(bent.unknown10, 1);
-            lane(bent.unknown10, 2) = scale * lane(bent.unknown10, 2);
+            lane(bent.unknown10, 0) = scale * moved.x;
+            lane(bent.unknown10, 1) = scale * moved.y;
+            lane(bent.unknown10, 2) = scale * moved.z;
         }
         const float placedX = lane(bent.unknown10, 0) + lane(bent.unknown0, 0);
         const float placedY = lane(bent.unknown10, 1) + lane(bent.unknown0, 1);
@@ -4170,8 +4177,8 @@ static inline void carryOn(Frame016c1128 &placed, const Frame016c1128 &local)
 /* derived name: the step of the bird's gaze: nothing while its control is at rest; the keys of the
  * neck and of the track behind it from the model's pose, the four tracks after them the same way, then
  * the neck's elements and seven frames from the parameters at +0x460 */
-// NONMATCHING: written whole (0x1114f30 to 0x11249ff) and not equal: 63,826 of 64,207 bytes, 10,601 of 10,687 instructions. Open: at 0x1116000 the base keeps the four stores of the turned lanes, ours has none; at
-// 0x111ea9a four of the half axes' shuffles stand in the outer loop, ours are all ahead of it; at 0x1120513 the turned way is read in two 8-byte words, ours in four lanes; at 0x1120990 the copied rotation is stored ahead of the
+// NONMATCHING: written whole (0x1114f30 to 0x11249ff) and not equal: 63,826 of 64,207 bytes, 10,607 of 10,687 instructions. Open: at 0x1116000 the base keeps the four stores of the turned lanes, ours has none; at
+// 0x111ea9a four of the half axes' shuffles stand in the outer loop, ours are all ahead of it; at 0x1120990 the copied rotation is stored ahead of the
 // place's differences, ours behind them; at 0x1122bed the twist's product by its frame's weight is the last, ours multiplies the choice by it first.
 void Object016c1640::FUN_01114f30()
 {

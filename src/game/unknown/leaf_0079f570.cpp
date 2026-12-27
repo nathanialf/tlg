@@ -13,9 +13,10 @@
  * itself without it (0x79f64e to 0x79f84f), through the matrix of its node (0x79f8fa to 0x79f931);
  * the step is asked level, its y left out (0x79f955), and added up whole in the character at
  * +0x2390.
- * NONMATCHING: 231 instructions for 237, 1164 bytes for 1154, 208 of them in the base's order (round
- * 2802F, in a mini). Left: the pose's rotation's address made ahead of the pose's reads (0x79f5e2), the
- * held body's way (0x79f6a8 to 0x79f6e3), and the places of the center's lanes (0x79f87f to 0x79f917). */
+ * NONMATCHING: 237 instructions for 237, 1153 bytes for 1154, 229 of them in the base's order (round
+ * 2828F, in a mini; six of the other eight are the thread variable's address, which the linker
+ * rewrites). Left: the body's zero ahead of the first reference's count (0x79f674), and three
+ * registers turned round from 0x79f66b on (the count's rbx, the body's r15, the held one's r14). */
 void Object016adac0::slot19(Pose0077bac0 *pose)
 {
     if (!slot22())
@@ -23,11 +24,12 @@ void Object016adac0::slot19(Pose0077bac0 *pose)
     Vector0077bac0 moved(0.0f, 0.0f, 0.0f);
     if (unknown68->unknown1330)
         moved = Vector0077bac0(unknown68->unknown13d0.unaligned());
+    /* its address is made here, ahead of the pose's point's read, and kept to the product's call
+     * (0x79f5e2, 0x79f618, 0x79f86a) */
+    const Float4A &standing = pose->rotationd0.xyzw;
     const Float4A reached = pose->point90 + moved; /* derived name */
     const Float4A step = unknown68->unknownd0 * reached;
     unknown24.requested = 0;
-    /* its address is made here and kept to the product's call (0x79f5e2, 0x79f618, 0x79f86a) */
-    const Float4A &standing = pose->rotationd0.xyzw;
     Object016ce0b0 *attribute = FUN_0075e950(unknown3c8->node, unknown68->name269c);
     /* each reference is a copy let go at the expression's end, the last made first (0x79f763, then
      * 0x79f7ff) */
@@ -35,8 +37,7 @@ void Object016adac0::slot19(Pose0077bac0 *pose)
                                    ? attribute->rigidBody().get()
                                    : AtomicRef0045c470<RigidBodyExt>(unknown3c8).get();
     /* read ahead of the product's call (0x79f84f to 0x79f861) */
-    const Vector0136b1d0 center = {body->centerOfMass.x, body->centerOfMass.y,
-                                   body->centerOfMass.z};
+    const Vector0136b1d0 center(body->centerOfMass.x, body->centerOfMass.y, body->centerOfMass.z);
     Float4A rotation(0.0f, 0.0f, 0.0f, 1.0f);
     /* the rotation and the point in one 32-byte store of constants (0x79f8a7), the offset in a
      * 16-byte one of its own (0x79f8ac): a copy of the points' origin */
@@ -50,8 +51,8 @@ void Object016adac0::slot19(Pose0077bac0 *pose)
     Float4A turned;
     FUN_013439c0(&turned, &rotation, &standing);
     request.unknown10 = turned;
-    /* the products of x and y summed, then z's with the translation (0x79f8fe to 0x79f931), ahead
-     * of the place's read (0x79f935): main's helper, in line by the link */
+    /* 0x79f8fe to 0x79f931, ahead of the place's read (0x79f935): main's helper, in line by the
+     * link */
     Vector0136b1d0 carried;
     transformVector(&carried, body->node->localMatrix, center);
     request.unknown20 = unknown100.frame10.position;

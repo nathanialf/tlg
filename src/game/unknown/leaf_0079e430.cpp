@@ -10,8 +10,8 @@
 #include "tlg_types.h"
 
 /* NONMATCHING: 2,079 of 2,058 bytes, 356 of 383 instructions in the base's order. The base uses the
- * first part's stack slots again behind it (0x79ea25, 0x79ea49, 0x79ea4d), has the node's rotation
- * above the direction (0x79e47c, 0x79e480) and adds the dot product's x to its z (0x79e651). */
+ * first part's stack slots again behind it (0x79ea25, 0x79ea49, 0x79ea4d) and adds the dot product's
+ * x to its z (0x79e651). */
 /* FUN_0079e430, slot 7 of Object016adac0: the body at +0x68 starts from no turn and no offset; it
  * is turned from where the pose looks toward the opposite of the direction at +0x400 seen from the
  * node at +0x3c0, laid flat, where that direction is not steep, by a small part of the way while
@@ -27,8 +27,8 @@ void Object016adac0::slot7(Start00774760 *pose)
         const Float4A target(node->unknown120.unaligned());
         unknown68->rotation.xyzw = Float4A(0.0f, 0.0f, 0.0f, 1.0f);
         unknown68->position = Float4A(0.0f, 0.0f, 0.0f, 1.0f);
-        const Float4A away =
-            turnedPoint(unknown400, Float4A(unknown3c0.get()->unknown140.xyzw.unaligned()));
+        const Float4A frame(unknown3c0.get()->unknown140.xyzw.unaligned());
+        const Float4A away = turnedPoint(unknown400, frame);
         const float rise = away.y;
         float level = 0.0f;
         if (held)

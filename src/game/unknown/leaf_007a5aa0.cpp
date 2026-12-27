@@ -8,14 +8,19 @@
 #include "tlg_math.h"
 #include "tlg_types.h"
 
+/* a point moved by an offset given as three floats, the point's w kept: relativeTo()'s other way. x and y
+ * are summed offset first and z point first, the w moved as an int, here (0x7a5b2d to 0x7a5b39, 0x7a5aea)
+ * and in FUN_003aa2c0 (0x3ac58c to 0x3ac5b8), FUN_003c42d0 (0x3c4c85 to 0x3c4cae) and FUN_01061610
+ * (0x1061d4d to 0x1061d7d) */
+static inline Float4A movedBy(const Float4A &point, float x, float y, float z) /* derived name */
+{
+    return Float4A(point.x + x, point.y + y, point.z + z, point.w);
+}
+
 /* the request's point is laid on its edge's line, and the edges are walked
  * from there, the way asked for, until the reach is used up (no answer), an
  * edge's flags end the walk (2) or an edge has no neighbour at its far end
  * (1) */
-// NONMATCHING: 746 of 749 bytes, 24 of 189 instructions, 178 of 186 with registers masked (a mini, round
-// 2734S). Left: the address of the edge's end is made behind the test of the way in the base (0x7a5bdf, 0x7a5caf),
-// ahead of it here; the edge's flags are in eax there (0x7a5bc0), in ebp here, and the address of the link's flag
-// in rbp there (0x7a5bf2), in rax here; r12 is not used here
 void FUN_007a5aa0(const PathPoint00b0bbf0 *edges, Request00759270 *request)
 {
     int index = request->index;
@@ -23,9 +28,9 @@ void FUN_007a5aa0(const PathPoint00b0bbf0 *edges, Request00759270 *request)
     const PathPoint00b0bbf0 &first = edges[index];
     const Float4A offset =
         relativeTo(request->point, first.position.x, first.position.y, first.position.z);
-    const float along = first.side.x * offset.x + first.side.y * offset.y + first.side.z * offset.z;
-    Float4A place(first.position +
-                  Vector0077bac0(along * first.side.x, along * first.side.y, along * first.side.z));
+    const float along = offset.x * first.side.x + offset.y * first.side.y + offset.z * first.side.z;
+    Float4A place =
+        movedBy(first.position, along * first.side.x, along * first.side.y, along * first.side.z);
     const Float4A &end = forward ? first.end : first.position;
     float distance = distanceBetweenPoints(place.x, place.y, place.z, end.x, end.y, end.z);
     int answered = 0;
@@ -43,10 +48,11 @@ void FUN_007a5aa0(const PathPoint00b0bbf0 *edges, Request00759270 *request)
         const Float4A *farEnd = &edge.position;
         if (request->index != index)
             distance += edge.length;
+        const int linked = forward == 0 ? edge.hasNext : edge.hasPrevious;
         if (forward)
             farEnd = &edge.end;
         place = *farEnd;
-        if (!(forward == 0 ? edge.hasNext : edge.hasPrevious)) {
+        if (!linked) {
             answered = 1;
             break;
         }

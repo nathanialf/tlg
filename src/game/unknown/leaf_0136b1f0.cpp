@@ -27,11 +27,6 @@ struct Object0136b1d0 { /* derived name */
 void FUN_008f05f0(Object0136b1d0 *self, float a, float x, float z, float b,
                   float c); /* derived name */
 
-// NONMATCHING: equal in a module with transform0136b1f0.cpp (the helper out of line in its unit and inlined by the
-// link: the frame and the call that is not a tail call, the escaping local of stage 1, cookbook 6339) but for the
-// schedule of the z products: the base multiplies z by +0xd0, adds +0xe0 and sums the z lane's x and y products
-// before z's product with +0xd8; the build forms both z products first and xmm8 takes x's (138 bytes, base 137).
-// The helper's lane order (x and y sums of all three lanes first) moves it further (13/30).
 void FUN_0136b1f0(Object0136b1d0 *self, const Vector0136b1d0 *v, float a, float b,
                   float c) /* derived name */
 {

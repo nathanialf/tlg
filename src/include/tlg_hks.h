@@ -1006,6 +1006,28 @@ inline bool toBoolean(lua_State *state, int argument)
     return truth;
 }
 
+/* derived name: an argument's truth as an int answer, 0 past the frame's top
+ * and for nil or a false boolean. The base holds an int that never was a bool
+ * where FUN_00b16bd0 has it in line: a 32-bit 0 ahead of the test of the
+ * frame's top (0xb16be4), the slot made null past the top (0xb16c4b to
+ * 0xb16c4f), the way out with that 0 (0xb16c6a), the answer tested as an int
+ * (0xb16ca1). toBoolean() is the form whose answer is a bool */
+inline int truthOfArgument(lua_State *state, int argument)
+{
+    const HksObject *slot = state->base + (argument - 1);
+    const HksObject *value = slot < state->top ? slot : 0;
+    if (slot >= state->top)
+        return 0;
+    const int type = value->type & 0xf;
+    bool truth = false;
+    if (type != 0) {
+        truth = true;
+        if (type == 1)
+            truth = value->value.boolean != 0;
+    }
+    return truth;
+}
+
 /* derived name: the count of the running function's arguments (the frame's
  * top less its base, `sub; shr 4` at 0xe73a57) */
 inline int argumentCount(lua_State *state)

@@ -9,6 +9,8 @@
 #include "tlg_game_object016b2468.h"
 #include "tlg_game_object016b2930.h"
 #include "tlg_game_object05945a38.h"
+#include "tlg_game_pointrotation.h"
+#include "tlg_game_unitdirection.h"
 #include "tlg_game_vector.h"
 #include "tlg_libc.h"
 #include "tlg_math.h"
@@ -34,9 +36,10 @@ extern template void Array05943280<Ref00503fb0<Object016b9108>>::clear(unsigned)
  * rays, one a ray: each ray's angle, length, direction and ends, its distance (`distances`, no more than
  * the hit's), the average with three neighbours on either side; then the records whose end does not
  * stand on the mesh marked (+0xa0) */
-// NONMATCHING: in a module with this file and the callees' units, 2976 bytes for 3011, 10/644 (round 2836D). Left: the
-// list's address in r11 and its slot here, in r15 in the base (0xa7c105, 0xa7c920); the last length's registers
-// (0xa7c642); the hit's first read by the object's address in the base (0xa7cbc5)
+// NONMATCHING: in a module with this file and the callees' units, 2976 bytes for 3011, 10/644 (round 2842D). Left: the
+// list's address in r11 and its slot here, in r15 in the base (0xa7c105, 0xa7c920); `this` spilled at the entry in
+// the base (0xa7c0e9, 0xa7c634) and not here; the mesh in a slot in the base (0xa7caa4), in r12 here; the last
+// length's registers (0xa7c642); the hit's first read by the object's address in the base (0xa7cbc5)
 void Object016b2430::FUN_00a7c0c0(const Member013455b0 *members, const float *distances,
                                   const Object016b2930 *holder)
 {
@@ -180,6 +183,7 @@ void Object016b2430::FUN_00a7c0c0(const Member013455b0 *members, const float *di
         memberf0.unknown38 = 0;
         memberf0.unknown3c = 0;
         memberf0.unknown40 = 1;
+        memberf0.unknown44 = 0;
         memberf0.areaId = 0;
         memberf0.vectors.removeAll();
         _mm_store_ps(&memberf0.hit.x, _mm_setzero_ps());
@@ -200,14 +204,13 @@ void Object016b2430::FUN_00a7c0c0(const Member013455b0 *members, const float *di
  * half the divide count ahead of it and behind it (modulo the count at
  * +0x28), those past half a turn (or one step) dropped from both lists, and
  * their distances appended to `right` and `left`. 0 with no records, else 1. */
-// NONMATCHING: 29/579, 2009 bytes for 2543, in a module with this file and the callees' units (round 2834D). The
+// NONMATCHING: 31/579, 2025 bytes for 2543, in a module with this file and the callees' units (round 2840D). The
 // step is worked out ahead of the flat direction (+0x28 read at 0xa7cd6e, ahead of the first subtraction at 0xa7cd85;
 // converted at 0xa7ce6c, divided at 0xa7cfc8), and the dropping loop runs only where the first list holds something
 // (0xa7d03d, 0xa7d040: past the right list's loop; the way out at 0xa7d057 enters that loop without a test) and
 // compares the limit with the product, the limit first (0xa7d0b1, 0xa7d0b5). Left:
 // the two local arrays' destructors, in line in the base (0xa7d453 to 0xa7d651) and called here (0x134f620); the
-// turned direction's slot, its own in the base (0xa7cee3) and shared with the quotient's here; the dot product, y and
-// z joined first in the base (0xa7cf5f).
+// turned direction's slot, ahead of the two arrays in the base (rbp-0x70 at 0xa7cee3) and behind them here (rbp-0xb0).
 int Object016b2430::FUN_00a7cc90(const Float4 *point, Array01343a80<float> *right,
                                  Array01343a80<float> *left)
 {
@@ -224,15 +227,7 @@ int Object016b2430::FUN_00a7cc90(const Float4 *point, Array01343a80<float> *righ
     for (int i = 0; i < count; ++i) {
         Object00206a90 rotation;
         FUN_00206950(&rotation, unknown30.x, unknown30.y, unknown30.z, record60.at(i)->angle);
-        Float4A direction;
-        FUN_01343bb0(&direction, unknown40, rotation.rotation);
-        const float lengthSquared =
-            direction.x * direction.x + direction.y * direction.y + direction.z * direction.z;
-        const float scale =
-            lengthSquared - VECTOR_EPSILON_SQ_VALUE > 0.0f ? 1.0f / sqrtf(lengthSquared) : 0.0f;
-        const Float4 products(direction.x * toward.x, direction.y * toward.y,
-                              direction.z * toward.z, direction.w);
-        const float cosine = (products.x + products.y + products.z) * scale;
+        const float cosine = dot(unitDirection(turnedPoint(unknown40, rotation.rotation)), toward);
         const float angle = acosf(cosine < -1.0f ? -1.0f : (cosine < 1.0f ? cosine : 1.0f));
         if (best > angle) {
             best = angle;

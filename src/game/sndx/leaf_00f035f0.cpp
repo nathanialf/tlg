@@ -25,7 +25,7 @@ static inline s32 layoutAngle(f32 degrees) /* derived name */
  * speaker at its angle and, where no other place stands there, a turn on; then
  * sorted by angle, the last one repeated ahead of the first and the first one
  * behind the last */
-// NONMATCHING: 1145 bytes of 1130, 249 instructions of the base's 247, 161 of them in line with it: the
+// NONMATCHING: 1129 bytes of 1130, 248 instructions of the base's 247, 160 of them in line with it: the
 // base keeps made in the frame over the two searches (0xf03832, 0xf038ac), here a register holds it
 int FUN_00f035f0(u32 output, u32 side, const SpeakerPlace00f035f0 *places,
                  u32 count) /* derived name */
@@ -39,11 +39,13 @@ int FUN_00f035f0(u32 output, u32 side, const SpeakerPlace00f035f0 *places,
     if (count > 8)
         return FUN_00f03510(-7, 0, 1243, D_15c4690, count);
 
-    Speakers00f0cdd0 *const layout = &D_5a8e170->outputs[output].layouts[side];
+    Output05a8e170 &out = D_5a8e170->outputs[output];
+    Speakers00f0cdd0 *const layout = &out.layouts[side];
     FUN_00ed1a40(layout->offsets, D_1523900, sizeof(D_1523900));
 
+    u32 i = 0;
     u32 made = 0;
-    for (u32 i = 0; i < count; i++) {
+    for (; i < count; i++) {
         const SpeakerPlace00f035f0 &place = places[i];
         if (place.speaker >= sizeof(D_1523900) / sizeof(D_1523900[0]) || place.speaker == 3 ||
             place.channel < -1 || place.channel > 7)
@@ -53,7 +55,9 @@ int FUN_00f035f0(u32 output, u32 side, const SpeakerPlace00f035f0 *places,
             return FUN_00f03510(-7, 0, 1273, D_15c46cf, angle);
 
         s32 position;
-        if (place.channel >= 0) {
+        if (place.channel < 0) {
+            position = layoutAngle(angle);
+        } else {
             speakers[made].unknown0 = place.speaker;
             speakers[made].channel = place.channel;
             position = layoutAngle(angle);
@@ -73,8 +77,6 @@ int FUN_00f035f0(u32 output, u32 side, const SpeakerPlace00f035f0 *places,
                 speakers[made].scale = scale;
                 made++;
             }
-        } else {
-            position = layoutAngle(angle);
         }
         layout->offsets[place.speaker] = position;
     }
